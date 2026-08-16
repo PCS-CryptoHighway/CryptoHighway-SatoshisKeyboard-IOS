@@ -120,6 +120,103 @@ def kasitli_K(satirlar, idx, pencere=8):
     return False
 
 
+BLOK_K_ISARETI = "i18n:[K-BLOK]"
+
+
+def bloklu_K(satirlar):
+    """`[K-BLOK]` mührünün kapsadığı satır numaraları (1-tabanlı).
+
+    NEDEN VAR (2026-08-16): `kasitli_K` yalnız 8 satır YUKARI bakar. Bu, tek
+    bir literal için doğru ama ÇOK KALEMLİ bir bildirim için yetmez —
+    `MantraVault.earnable` bunun canlı örneğiydi: mühür dizinin hemen
+    üstündeydi, dizinin ilk kalemi muaf sayıldı, sonraki ÜÇÜ sayılmadı.
+    Yani muafiyet mesafeye göre veriliyordu, KARARA göre değil.
+
+    `[K-BLOK]`, mühürden sonra açılan ilk bildirimin TAMAMINI kapsar
+    (parantez derinliği sıfıra dönene kadar). Kapsam koda yazılıdır ve
+    dosyanın kendi yapısıyla sınırlıdır — "her yeri muaf tut" diye
+    kullanılamaz.
+    """
+    kapsam, i = set(), 0
+    while i < len(satirlar):
+        st = satirlar[i].lstrip()
+        if (st.startswith("//") or st.startswith("*") or st.startswith("///")) \
+                and BLOK_K_ISARETI in satirlar[i]:
+            # ⚠ YORUM SATIRLARI SAYILMAZ. İlk yazımda sayılıyordu ve mühür
+            # KENDİ İŞARETİNİ yedi: `i18n:[K-BLOK]` metnindeki `[` `]` çifti
+            # derinliği 0'a döndürüyor, blok mühür satırında kapanıyordu.
+            # Sonuç ölçüldü: muafiyet daralmak yerine TAMAMEN kayboldu
+            # (MantraVault 3 → 4). Sayaç yalnız KODU okur.
+            derinlik, basladi, j = 0, False, i
+            while j < len(satirlar):
+                st_j = satirlar[j].lstrip()
+                if not (st_j.startswith("//") or st_j.startswith("*")
+                        or st_j.startswith("///")):
+                    for ch in satirlar[j]:
+                        if ch in "{[(":
+                            derinlik += 1
+                            basladi = True
+                        elif ch in "}])":
+                            derinlik -= 1
+                    if basladi and derinlik <= 0:
+                        break
+                j += 1
+            kapsam.update(range(i + 1, j + 2))
+            i = j + 1
+        else:
+            i += 1
+    return kapsam
+
+
+"""Ölü yüzey mührü. `[K]` ile AYNI sözleşme: tarihli, gerekçeli, greplenebilir.
+Fark: `[K]` "çevrilmeyecek KANONİK ad" der, bu ise "oyuncuya ULAŞMAYAN yüzey"."""
+OLU_ISARETI = "i18n:[ÖLÜ]"
+PREVIEW_BAS = re.compile(
+    r'^\s*(?:@available[^\n]*\)\s*)?(?:#Preview\b'
+    r'|struct\s+\w*_?Preview[sS]?\s*:\s*(?:\w+\.)?PreviewProvider)')
+
+
+def gorunmez_satirlar(satirlar):
+    """Dil cırcırlarının GÖRMEYECEĞİ satır numaraları (1-tabanlı küme).
+
+    İki mekanizma; ikisi de 2026-08-16'da ÖLÇÜMLE doğdu, tahminle değil:
+
+    1. `#Preview` / `PreviewProvider` blokları. Bu kod yalnız Xcode tuvalinde
+       canlanır; oyuncu o dizeyi HİÇBİR koşulda okumaz. Ölçüldü: C10'un 121
+       kaleminin **18'i**, C11'in 38'inin 1'i preview içindeydi — yani kapı,
+       çevrilmesi anlamsız olan kodu borç sayıyordu. Bu, C8'in kendi dersinin
+       tersten hâli: yanlış sayan kapı önce güvenilmez, sonra kapatılır.
+
+    2. `i18n:[ÖLÜ]` mührü taşıyan dosya (mühür ilk 40 satırda, yorumda).
+       Rotayla ulaşılamayan yüzey SİLİNMEZ ([[feedback-transform-dont-delete]])
+       ama çevrilmez de: ölü yüzeyin çevirisi, sürüme giren `.strings`
+       tablosunu hiç okunmayacak satırlarla şişirir ve gerçek borcu gizler.
+
+    Muafiyet BEDAVA DEĞİL: mühür koda yazılır, tarihlidir, denetlenebilir.
+    """
+    for l in satirlar[:40]:
+        st = l.lstrip()
+        if (st.startswith("//") or st.startswith("*") or st.startswith("///")) \
+                and OLU_ISARETI in l:
+            return set(range(1, len(satirlar) + 2))   # dosyanın tamamı
+    atla, i = set(), 0
+    while i < len(satirlar):
+        if PREVIEW_BAS.match(satirlar[i]):
+            derinlik, basladi, j = 0, False, i
+            while j < len(satirlar):
+                derinlik += satirlar[j].count("{") - satirlar[j].count("}")
+                if "{" in satirlar[j]:
+                    basladi = True
+                if basladi and derinlik <= 0:
+                    break
+                j += 1
+            atla.update(range(i + 1, j + 2))
+            i = j + 1
+        else:
+            i += 1
+    return atla
+
+
 def swift_sources():
     for dirpath, dirnames, filenames in os.walk(SRC):
         dirnames[:] = [d for d in dirnames if d not in {".build", "Pods", "DerivedData"}]
@@ -130,6 +227,11 @@ def swift_sources():
 
 def main():
     strict = "--strict" in sys.argv
+    # ⚠ `--tam`: listeler varsayılan olarak 10-15 satırda kesilir; bu, KAPI için
+    # doğru (build çıktısı kısa olmalı) ama BORÇ KAPATMAK için körlüktür —
+    # 121 kalemin 111'i görünmeden hangi dosyaya gidileceği bilinemez.
+    # (2026-08-16: C10 turuna başlarken tam liste alınamadığı için eklendi.)
+    KES = 10**9 if "--tam" in sys.argv else None
     tables = {lang: parse(p) for lang, p in TABLES.items()}
     findings = defaultdict(list)
 
@@ -165,6 +267,7 @@ def main():
 
     # ── C3 ölü anahtar + C7 yasak çağrı ───────────────────────────────
     used = set()
+    dinamik_onekler = set()
     for path in swift_sources():
         rel = os.path.relpath(path, ROOT)
         with open(path, encoding="utf-8") as f:
@@ -173,9 +276,22 @@ def main():
                     findings["C7"].append(f"{rel}:{i}")
                 for m in re.finditer(r'"([a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+)"', line):
                     used.add(m.group(1))
+                # ⚠ DİNAMİK KURULAN ANAHTAR (2026-08-16): kod anahtarı
+                # `"settings.graphics.preset.d.\(ad).\($0)"` gibi kurabilir.
+                # Düz arama bunu göremez ve 23 CANLI anahtarı "ölü" ilan eder —
+                # ölçüldü. Sonuç yalnız gürültü değil TEHLİKELİ: bir sonraki
+                # temizlik turu o anahtarları siler ve ekran boş basar.
+                # Çözüm: enterpolasyondan ÖNCEKİ statik önek kaydedilir.
+                for m in re.finditer(r'"([a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+\.)\\\(', line):
+                    onek = m.group(1)
+                    if len(onek) >= 8:      # "a.b." gibi her şeyi yutan önek olamaz
+                        dinamik_onekler.add(onek)
     for key in sorted(en_keys | tr_keys):
-        if DOT_KEY.match(key) and key not in used:
-            findings["C3"].append(f'"{key}"')
+        if not DOT_KEY.match(key) or key in used:
+            continue
+        if any(key.startswith(o) for o in dinamik_onekler):
+            continue
+        findings["C3"].append(f'"{key}"')
 
     BLOCKING = {"C1", "C2", "C6", "C7"}
     LABEL = {
@@ -209,9 +325,11 @@ def main():
     for path in swift_sources():
         rel = os.path.relpath(path, ROOT)
         with open(path, encoding="utf-8") as f:
-            for i, line in enumerate(f, 1):
+            satirlar = f.read().split("\n")
+        gizli = gorunmez_satirlar(satirlar) | bloklu_K(satirlar)
+        for i, line in enumerate(satirlar, 1):
                 stripped = line.lstrip()
-                if stripped.startswith("//"):
+                if stripped.startswith("//") or i in gizli:
                     continue
                 for m in PROSE.finditer(line):
                     lit = m.group(1)
@@ -293,7 +411,11 @@ def main():
     # Cırcır, bloklayıcı değil (C8/C9 ile aynı gerekçe).
     DISPLAY_ARG = (r'(?:title|label|subtitle|message|text|body|hint|caption'
                    r'|placeholder|description|desc|cta|bullets|actionTitle'
-                   r'|prompt|header|footer)')
+                   r'|prompt|header|footer'
+                   # `detail` KÖR NOKTAYDI (2026-08-16): GraphicsSettingsView'ın
+                   # yedi efekt satırı `detail:` ile taşınıyordu — hepsi ekranda,
+                   # hiçbiri sayaçta. Kapı, metnin NEREYE GİTTİĞİNE bakar.
+                   r'|detail|detailText|body2|sub|note)')
     C10_PARAM = re.compile(rf'\b{DISPLAY_ARG}\s*:\s*"([^"\\]{{6,}})"')
     C10_TUPLE = re.compile(r'\(\s*"[^"\\]{1,3}"\s*,\s*"([^"\\]{6,})"\s*\)')
     C10_SKIP = re.compile(r'AppLocale\.t\(|LocalizedStringKey\(|NSLocalizedString\('
@@ -307,8 +429,9 @@ def main():
         if kendi_tr:
             continue
         satirlar = src.split("\n")
+        gizli = gorunmez_satirlar(satirlar) | bloklu_K(satirlar)
         for i, line in enumerate(satirlar, 1):
-            if kasitli_K(satirlar, i - 1):
+            if i in gizli or kasitli_K(satirlar, i - 1):
                 continue
             if line.lstrip().startswith("//") or C10_SKIP.search(line):
                 continue
@@ -366,8 +489,9 @@ def main():
         rel = os.path.relpath(path, ROOT)
         with open(path, encoding="utf-8") as f:
             satirlar = f.read().split("\n")
+        gizli = gorunmez_satirlar(satirlar) | bloklu_K(satirlar)
         for i, line in enumerate(satirlar, 1):
-                if line.lstrip().startswith("//") or INTERP_SKIP.search(line):
+                if i in gizli or line.lstrip().startswith("//") or INTERP_SKIP.search(line):
                     continue
                 if kasitli_K(satirlar, i - 1):
                     continue
@@ -416,8 +540,9 @@ def main():
         rel = os.path.relpath(path, ROOT)
         with open(path, encoding="utf-8") as f:
             satirlar = f.read().split("\n")
+        gizli = gorunmez_satirlar(satirlar) | bloklu_K(satirlar)
         for i, line in enumerate(satirlar, 1):
-                if line.lstrip().startswith("//") or C12_SKIP.search(line):
+                if i in gizli or line.lstrip().startswith("//") or C12_SKIP.search(line):
                     continue
                 if kasitli_K(satirlar, i - 1):
                     continue
@@ -466,10 +591,10 @@ def main():
         mark = "🔴" if (cls in BLOCKING and items) else ("·" if not items else "⚠")
         blocking = " [BLOKLAYICI]" if cls in BLOCKING else ""
         print(f"{mark} {cls} {LABEL[cls]}{blocking}: {len(items)}")
-        for it in items[:15]:
+        for it in items[:(KES or 15)]:
             print(f"      {it}")
-        if len(items) > 15:
-            print(f"      … +{len(items) - 15} daha")
+        if len(items) > (KES or 15):
+            print(f"      … +{len(items) - (KES or 15)} daha")
         if cls in BLOCKING and items:
             failed = True
 
@@ -483,10 +608,10 @@ def main():
     else:
         mark, note = "·", f" [taban {c8_base} ile eşit]"
     print(f"{mark} C8 {LABEL['C8']}: {c8_now}{note}")
-    for it in c8_items[:10]:
+    for it in c8_items[:(KES or 10)]:
         print(f"      {it}")
-    if len(c8_items) > 10:
-        print(f"      … +{len(c8_items) - 10} daha")
+    if len(c8_items) > (KES or 10):
+        print(f"      … +{len(c8_items) - (KES or 10)} daha")
 
     # C9 cırcır raporu
     c9_items = findings["C9"]
@@ -498,10 +623,10 @@ def main():
     else:
         mark9, note9 = "·", f" [taban {c9_base} ile eşit]"
     print(f"{mark9} C9 {LABEL['C9']}: {c9_now}{note9}")
-    for it in c9_items[:10]:
+    for it in c9_items[:(KES or 10)]:
         print(f"      {it}")
-    if len(c9_items) > 10:
-        print(f"      … +{len(c9_items) - 10} daha")
+    if len(c9_items) > (KES or 10):
+        print(f"      … +{len(c9_items) - (KES or 10)} daha")
 
     # C10 cırcır raporu
     c10_items = findings["C10"]
@@ -513,10 +638,10 @@ def main():
     else:
         mark10, note10 = "·", f" [taban {c10_base} ile eşit]"
     print(f"{mark10} C10 {LABEL['C10']}: {c10_now}{note10}")
-    for it in c10_items[:10]:
+    for it in c10_items[:(KES or 10)]:
         print(f"      {it}")
-    if len(c10_items) > 10:
-        print(f"      … +{len(c10_items) - 10} daha")
+    if len(c10_items) > (KES or 10):
+        print(f"      … +{len(c10_items) - (KES or 10)} daha")
 
     # C11 cırcır raporu
     c11_items = findings["C11"]
@@ -528,10 +653,10 @@ def main():
     else:
         mark11, note11 = "·", f" [taban {c11_base} ile eşit]"
     print(f"{mark11} C11 {LABEL['C11']}: {c11_now}{note11}")
-    for it in c11_items[:10]:
+    for it in c11_items[:(KES or 10)]:
         print(f"      {it}")
-    if len(c11_items) > 10:
-        print(f"      … +{len(c11_items) - 10} daha")
+    if len(c11_items) > (KES or 10):
+        print(f"      … +{len(c11_items) - (KES or 10)} daha")
 
     # C12 cırcır raporu
     c12_items = findings["C12"]
@@ -543,10 +668,10 @@ def main():
     else:
         mark12, note12 = "·", f" [taban {c12_base} ile eşit]"
     print(f"{mark12} C12 {LABEL['C12']}: {c12_now}{note12}")
-    for it in c12_items[:10]:
+    for it in c12_items[:(KES or 10)]:
         print(f"      {it}")
-    if len(c12_items) > 10:
-        print(f"      … +{len(c12_items) - 10} daha")
+    if len(c12_items) > (KES or 10):
+        print(f"      … +{len(c12_items) - (KES or 10)} daha")
 
     if strict and failed:
         print("\n🔴 Bloklayıcı sınıf ya da kırılmış cırcır var — build durur.")

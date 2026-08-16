@@ -2615,3 +2615,107 @@
 /* ── Karusel tempo paneli eyebrow'u. Kardeşi (◇ LFA — LASER FOCUS
    AGAIN ◇) [K] olduğu için bu tek kalmıştı. */
 "carousel.tempo.eyebrow" = "◇  SENİN TEMPON  ◇";
+
+/* ── SubscriptionCompareStrip — paywall içi kademe karşılaştırması
+   (PurchaseScreen:880). PARA YÜZEYİ: bu şerit oyuncunun hangi kademeyi
+   aldığına karar verdiği yer ve TR cihazda tamamen İngilizce basıyordu.
+   [K] kalanlar: BASIC/PREMIUM/PRO/ULTIMATE (kademe adları) · Gold · Master
+   · Paragon/Standard (tier adları) · Streak. */
+"purchase.compare.firstDrop" = "İlk teslim";
+"purchase.compare.month2Gold" = "2. ay+ Gold";
+"purchase.compare.firstGear" = "İlk teçhizat";
+"purchase.compare.month2Gear" = "2. ay+ teçhizat";
+"purchase.compare.masters" = "Master'lar";
+"purchase.compare.allStd" = "Tüm Std";
+"purchase.compare.closing" = "Ultimate teçhizatı ilk gün verir. Streak'i veremez — o yalnızca senindir.";
+
+/* ── GraphicsSettingsView + EffectsSettings — AN-9 (ayarlar/çıkış).
+   Ekranın TAMAMI ham İngilizceydi: 5 preset adı, 5 alt başlık, 26 döküm
+   satırı, 7 efekt kanalı, 4 uzun açıklama. Kapı bunların yalnız bir kısmını
+   görüyordu (`detail:` parametresi C10 listesinde yoktu) — bu yüzden birim
+   BULGU LİSTESİ değil EKRAN alındı.
+   [K] kalanlar: ProMotion · GPU · FPS/Hz/px · Matrix · LFA · Combo · Ultra
+   · dōjō. "Realize" burada TİCARET fiili değil ödül pop'udur; `pro.zone.realize`
+   TR'de "KAPAT" olarak mühürlü olduğu için satır ADIYLA anılır ("Ödül Pop'ları")
+   ve iki anlam çakışmaz. */
+"settings.graphics.section.display" = "Ekran";
+"settings.graphics.section.preset" = "Kalite Ön Ayarı";
+"settings.graphics.section.effects" = "Efektler";
+"settings.graphics.spec.refreshCeiling" = "TAZELEME TAVANI";
+"settings.graphics.spec.nativePanel" = "PANEL ÇÖZÜNÜRLÜĞÜ";
+"settings.graphics.frameRateLimit" = "Kare Hızı Sınırı";
+"settings.graphics.renderScale" = "Render Ölçeği";
+"settings.graphics.native" = "DOĞAL";
+"settings.graphics.fpsCounter.detail" = "Canlı kare hızı ve kare süresi, ekranın sağ üstünde. Yeşil = panel tavanına kilitli, amber = 55+ fps, kırmızı = bütçe aşımı. Sayaç saniyede iki kez örnekler — kendisi hiçbir şeye mal olmaz.";
+"settings.graphics.fps.60" = "Sürekli çalışan ortam katmanları (dōjō warp amblemi, arena sahnesi, yükleme tuvalleri) saniyede en fazla 60 kez güncellenir. Arayüz geçişleri ve jestler daima sistemi izler. ProMotion panellerde belirgin pil tasarrufu.";
+"settings.graphics.fps.30" = "Ortam katmanları 30 fps ile sınırlı — azami pil koruması. Tek atışlık kutlama efektleri ve arayüz geçişleri etkilenmez.";
+"settings.graphics.fps.native" = "Ortam katmanları ekranın doğal tavanında çalışır — bu panelde %d Hz'e kadar. En zengin hareket, en yüksek enerji tüketimi.";
+"settings.graphics.scale.75" = "Tam ekran ortam tuvalleri (Matrix perdesi) %75 iç çözünürlükte — piksellerin yaklaşık %56'sı — rasterize edilip büyütülür. Biraz daha yumuşak glifler, hatırı sayılır ölçüde az GPU yükü.";
+"settings.graphics.scale.50" = "Ortam tuvalleri %50 iç çözünürlükte rasterize edilir — piksellerin yaklaşık %25'i. Gözle görülür ölçüde yumuşak, mümkün olan en hafif GPU yükü.";
+"settings.graphics.scale.100" = "Ortam tuvalleri panelin tam doğal çözünürlüğünde rasterize edilir. Mümkün olan en keskin glif render'ı.";
+"settings.graphics.custom" = "ÖZEL — elle yapılan değişiklikler etkin. Her kontrolü ayarlanmış bir profile döndürmek için bir ön ayar seç.";
+"settings.graphics.chip.intensity" = "ŞİDDET";
+"settings.graphics.chip.ambient" = "ORTAM";
+"settings.graphics.chip.scale" = "ÖLÇEK";
+"settings.graphics.ch.pops" = "POP";
+"settings.graphics.ch.flash" = "PARLAMA";
+"settings.graphics.ch.shake" = "SARSINTI";
+"settings.graphics.ch.glow" = "PARILTI";
+"settings.graphics.ch.slash" = "DARBE";
+"settings.graphics.ch.ambient" = "ORTAM";
+"settings.graphics.ch.celebrate" = "KUTLAMA";
+"settings.graphics.fx.pops" = "Ödül Pop'ları";
+"settings.graphics.fx.pops.detail" = "Merkezdeki ödül pop'ları — kanonik +N geri bildirimi";
+"settings.graphics.fx.flash" = "Tam Ekran Parlaması";
+"settings.graphics.fx.flash.detail" = "Büyük kapanışlarda kısa beyaz parlama";
+"settings.graphics.fx.shake" = "Ekran Sarsıntısı";
+"settings.graphics.fx.shake.detail" = "Büyük kazançlarda ve likidasyonlarda dünya sarsılır";
+"settings.graphics.fx.glow" = "Parıltı";
+"settings.graphics.fx.glow.detail" = "Combo kademeleri ve kartların çevresinde aksan parıltısı";
+"settings.graphics.fx.slash" = "Darbe Efekti";
+"settings.graphics.fx.slash.detail" = "LFA vuruşlarında darbe izleri";
+"settings.graphics.fx.ambient" = "Ortam Dünyası";
+"settings.graphics.fx.ambient.detail" = "Sürekli animasyonlu arka plan katmanları";
+"settings.graphics.fx.celebrations" = "Kutlamalar";
+"settings.graphics.fx.celebrations.detail" = "Kilometre taşı törenleri ve başarım patlamaları";
+"settings.graphics.intensity" = "Efekt Şiddeti";
+"settings.graphics.intensity.detail" = "Parlama zirveleri, parıltı yarıçapları, sarsıntı mesafesi ve darbe ağırlığı için ana çarpan. %100 ayarlanmış taban; %130 Ultra artışıdır.";
+"settings.graphics.footer" = "Kare hızı sınırı ve render ölçeği sürekli çalışan ortam katmanlarını yönetir. Tek atışlık kutlamalar, arayüz geçişleri ve jestler sistem tarafından zamanlanır ve daima tepkisel kalır.";
+
+/* ── EffectQuality — Graphics ekranındaki 5 ön ayar kartı: ad, alt başlık ve
+   TAM spec dökümü (23 satır). Kart döküm satırları `detailLines`ten geliyor
+   ve hiçbiri kapının görüş alanında değildi (dizi elemanı, parametre değil).
+   [K]: Ultra · ProMotion · CryptoHighway · fps/Hz. */
+"settings.graphics.preset.lowPower" = "Düşük Güç";
+"settings.graphics.preset.balanced" = "Dengeli";
+"settings.graphics.preset.medium" = "Orta";
+"settings.graphics.preset.max" = "Maksimum";
+"settings.graphics.preset.ultra" = "Ultra";
+"settings.graphics.preset.sub.lowPower" = "Azami pil — yalnız temel geri bildirim";
+"settings.graphics.preset.sub.balanced" = "Hafif — ekran sarsıntısı yok";
+"settings.graphics.preset.sub.medium" = "Tüm efektler, orta şiddet";
+"settings.graphics.preset.sub.max" = "Her şey açık, tam şiddet";
+"settings.graphics.preset.sub.ultra" = "Artırılmış şiddet";
+"settings.graphics.preset.d.lowPower.1" = "Merkezdeki ödül pop'ları ve kilometre taşı kutlamaları açık kalır — hiçbir kazancı kaçırmazsın";
+"settings.graphics.preset.d.lowPower.2" = "Tam ekran parlama, parıltı, darbe ve ortam dünyası katmanları kapalı";
+"settings.graphics.preset.d.lowPower.3" = "Ortam animasyonu 30 fps ile sınırlı";
+"settings.graphics.preset.d.lowPower.4" = "Ortam tuvalleri %50 iç çözünürlükte render edilir (piksellerin ~%25'i)";
+"settings.graphics.preset.d.lowPower.5" = "Efekt şiddeti %50";
+"settings.graphics.preset.d.lowPower.6" = "Maraton seanslar için en uzun pil ömrü";
+"settings.graphics.preset.d.balanced.1" = "Ekran sarsıntısı dışında her efekt açık";
+"settings.graphics.preset.d.balanced.2" = "Yumuşatılmış şiddet (%70)";
+"settings.graphics.preset.d.balanced.3" = "Ortam animasyonu 60 fps ile sınırlı";
+"settings.graphics.preset.d.balanced.4" = "Ortam tuvalleri %75 iç çözünürlükte (piksellerin ~%56'sı)";
+"settings.graphics.preset.d.balanced.5" = "En iyi pil / his dengesi";
+"settings.graphics.preset.d.medium.1" = "Tüm efektler orta şiddette açık (%85)";
+"settings.graphics.preset.d.medium.2" = "Ortam animasyonu 60 fps ile sınırlı";
+"settings.graphics.preset.d.medium.3" = "Tam iç çözünürlük";
+"settings.graphics.preset.d.medium.4" = "ProMotion olmayan cihazlarda önerilir";
+"settings.graphics.preset.d.max.1" = "Tüm efektler tam şiddette (%100)";
+"settings.graphics.preset.d.max.2" = "Ortam animasyonu ekranın doğal hızında (ProMotion'da 120 Hz'e kadar)";
+"settings.graphics.preset.d.max.3" = "Tam iç çözünürlük";
+"settings.graphics.preset.d.max.4" = "Amaçlanan CryptoHighway deneyimi";
+"settings.graphics.preset.d.ultra.1" = "Maksimum'daki her şey, üstüne +%30 şiddet artışı";
+"settings.graphics.preset.d.ultra.2" = "Daha güçlü parlamalar, daha derin sarsıntılar, daha geniş parıltılar";
+"settings.graphics.preset.d.ultra.3" = "Doğal kare hızı, tam iç çözünürlük";
+"settings.graphics.preset.d.ultra.4" = "En yüksek enerji tüketimi — tam şarjlı ProMotion cihazda en iyisi";

@@ -46,9 +46,15 @@ enum MantraVault {
     /// (yeni oyuncunun ilk teması — yukarıdaki K2 notu), kazanılmış mantralar
     /// BİLEREK çevrilmez — ustanın sesi tek dilde konuşur; kazanılan ve verilen
     /// aynı dili paylaşmaz. Denetim korunanlar listesine eklenmeli.
-    // DİL [K] · i18n:[K] — BİLEREK ÇEVRİLMEZ. Bu satırların HEPSİ "— The Reader"
-    // imzalıdır: kazanılmış mantra, betimleyici chrome değil. F3.1 `MantraVault
-    // .earnable`ı adıyla [K] listesine koyar. Denetim "çevrilmemiş" derse REDDEDİLİR.
+    // DİL [K] · i18n:[K-BLOK] — BİLEREK ÇEVRİLMEZ. Bu satırların HEPSİ
+    // "— The Reader" imzalıdır: kazanılmış mantra, betimleyici chrome değil.
+    // F3.1 `MantraVault.earnable`ı adıyla [K] listesine koyar. Denetim
+    // "çevrilmemiş" derse REDDEDİLİR.
+    //
+    // ⚠ MÜHÜR NEDEN `[K]` DEĞİL `[K-BLOK]` (2026-08-16): `[K]` yalnız 8 satır
+    // aşağıyı korur; dizinin İLK kalemi muaf sayılıyor, sonraki ÜÇÜ borç
+    // sayılıyordu. Yani muafiyet mesafeye göre veriliyordu, karara göre değil.
+    // `[K-BLOK]` mühürden sonraki bildirimin TAMAMINI kapsar.
     static let earnable: [EarnableMantra] = [
         EarnableMantra(
             id: "zanshin",

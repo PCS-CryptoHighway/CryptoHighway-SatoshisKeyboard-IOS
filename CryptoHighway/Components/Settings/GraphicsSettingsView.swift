@@ -111,22 +111,22 @@ struct GraphicsSettingsView: View {
 
     private var displaySection: some View {
         Group {
-            SettingsSectionTitle(title: "Display", accent: worn != nil ? Color.brandCyan : nil)
+            SettingsSectionTitle(title: AppLocale.t("settings.graphics.section.display"), accent: worn != nil ? Color.brandCyan : nil)
 
             Settings.SettingsSectionCard {
                 // Gerçek panel spec'i — cihazdan okunur, süs değil.
-                specRow(label: "REFRESH CEILING",
+                specRow(label: AppLocale.t("settings.graphics.spec.refreshCeiling"),
                         value: "\(displayMaxHz) Hz\(displayMaxHz >= 120 ? " · ProMotion" : "")")
                 Settings.SettingsDivider()
-                specRow(label: "NATIVE PANEL",
+                specRow(label: AppLocale.t("settings.graphics.spec.nativePanel"),
                         value: "\(Int(UIScreen.main.nativeBounds.width)) × \(Int(UIScreen.main.nativeBounds.height)) px · @\(Int(UIScreen.main.scale))x")
 
                 Settings.SettingsDivider()
 
                 // FRAME RATE LIMIT — ambient katman tavanı.
-                optionHeader(icon: "gauge.with.dots.needle.67percent", title: "Frame Rate Limit")
+                optionHeader(icon: "gauge.with.dots.needle.67percent", title: AppLocale.t("settings.graphics.frameRateLimit"))
                 segmented(
-                    options: [(0, "NATIVE"), (60, "60"), (30, "30")],
+                    options: [(0, AppLocale.t("settings.graphics.native")), (60, "60"), (30, "30")],
                     selection: fxMaxFPS
                 ) { picked in
                     fxMaxFPS = picked
@@ -142,7 +142,7 @@ struct GraphicsSettingsView: View {
                 Settings.SettingsDivider()
 
                 // RENDER SCALE — ambient canvas iç çözünürlüğü.
-                optionHeader(icon: "rectangle.compress.vertical", title: "Render Scale")
+                optionHeader(icon: "rectangle.compress.vertical", title: AppLocale.t("settings.graphics.renderScale"))
                 segmented(
                     options: [(100, "100%"), (75, "75%"), (50, "50%")],
                     selection: Int((fxRenderScale * 100).rounded())
@@ -178,7 +178,7 @@ struct GraphicsSettingsView: View {
                         if on { SFXManager.shared.haptic(.light) }
                     }
                 }
-                Text("Live frame rate and frame time, top right of the screen. Green = locked to the panel ceiling, amber = 55+ fps, red = over budget. The counter samples twice a second — it costs nothing itself.")
+                Text(AppLocale.t("settings.graphics.fpsCounter.detail"))
                     .font(.inter(normalize(11), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -190,11 +190,11 @@ struct GraphicsSettingsView: View {
     private var fpsLimitDescription: String {
         switch fxMaxFPS {
         case 60:
-            return "Continuously-running ambient layers (dojo warp emblem, arena stage, loading canvases) update at most 60 times per second. UI transitions and gestures always follow the system. Solid battery saving on ProMotion panels."
+            return AppLocale.t("settings.graphics.fps.60")
         case 30:
-            return "Ambient layers capped at 30 fps — maximum battery preservation. One-shot celebration effects and UI transitions are not affected."
+            return AppLocale.t("settings.graphics.fps.30")
         default:
-            return "Ambient layers run at the display's native ceiling — up to \(displayMaxHz) Hz on this panel. The richest motion, the highest energy draw."
+            return String(format: AppLocale.t("settings.graphics.fps.native"), displayMaxHz)
         }
     }
 
@@ -202,11 +202,11 @@ struct GraphicsSettingsView: View {
         let pct = Int((fxRenderScale * 100).rounded())
         switch pct {
         case 75:
-            return "Full-screen ambient canvases (the Matrix curtain) rasterize at 75% internal resolution — about 56% of the pixels — then scale up. Slightly softer glyphs, meaningfully less GPU work."
+            return AppLocale.t("settings.graphics.scale.75")
         case 50:
-            return "Ambient canvases rasterize at 50% internal resolution — about 25% of the pixels. Visibly softer, lightest possible GPU load."
+            return AppLocale.t("settings.graphics.scale.50")
         default:
-            return "Ambient canvases rasterize at the panel's full native resolution. Sharpest possible glyph rendering."
+            return AppLocale.t("settings.graphics.scale.100")
         }
     }
 
@@ -214,7 +214,7 @@ struct GraphicsSettingsView: View {
 
     private var presetSection: some View {
         Group {
-            SettingsSectionTitle(title: "Quality Preset", accent: worn != nil ? Color.brandCyan : nil)
+            SettingsSectionTitle(title: AppLocale.t("settings.graphics.section.preset"), accent: worn != nil ? Color.brandCyan : nil)
                 .padding(.top, normalizeHeight(16))
 
             if isCustom {
@@ -222,7 +222,7 @@ struct GraphicsSettingsView: View {
                     Image(systemName: "slider.horizontal.3")
                         .font(.system(size: normalize(12), weight: .bold))
                         .foregroundStyle(Color.brandAmberBright)
-                    Text("CUSTOM — manual overrides active. Pick a preset to reset every control to a tuned profile.")
+                    Text(AppLocale.t("settings.graphics.custom"))
                         .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(.colorTextDark.opacity(0.75))
                         .fixedSize(horizontal: false, vertical: true)
@@ -279,9 +279,9 @@ struct GraphicsSettingsView: View {
                 if showSpec {
                     // Spec çipleri — preset'in sayısal omurgası.
                     HStack(spacing: normalizeWidth(6)) {
-                        specChip("INTENSITY", "\(Int((q.intensity * 100).rounded()))%")
-                        specChip("AMBIENT", q.maxFPS == 0 ? "NATIVE" : "\(q.maxFPS) FPS")
-                        specChip("SCALE", "\(Int((q.renderScale * 100).rounded()))%")
+                        specChip(AppLocale.t("settings.graphics.chip.intensity"), "\(Int((q.intensity * 100).rounded()))%")
+                        specChip(AppLocale.t("settings.graphics.chip.ambient"), q.maxFPS == 0 ? AppLocale.t("settings.graphics.native") : "\(q.maxFPS) FPS")
+                        specChip(AppLocale.t("settings.graphics.chip.scale"), "\(Int((q.renderScale * 100).rounded()))%")
                     }
 
                     // Efekt matrisi — hangi kanal açık/kapalı.
@@ -349,9 +349,13 @@ struct GraphicsSettingsView: View {
     /// Efekt kanal matrisi — ✓/✗ mini çipler (AAA panel dili).
     private func effectMatrix(_ c: EffectsConfig) -> some View {
         let channels: [(String, Bool)] = [
-            ("POPS", c.pops), ("FLASH", c.flashes), ("SHAKE", c.screenShake),
-            ("GLOW", c.glow), ("SLASH", c.slash), ("AMBIENT", c.ambient),
-            ("CELEBRATE", c.celebrations),
+            (AppLocale.t("settings.graphics.ch.pops"), c.pops),
+            (AppLocale.t("settings.graphics.ch.flash"), c.flashes),
+            (AppLocale.t("settings.graphics.ch.shake"), c.screenShake),
+            (AppLocale.t("settings.graphics.ch.glow"), c.glow),
+            (AppLocale.t("settings.graphics.ch.slash"), c.slash),
+            (AppLocale.t("settings.graphics.ch.ambient"), c.ambient),
+            (AppLocale.t("settings.graphics.ch.celebrate"), c.celebrations),
         ]
         return FlowChips(items: channels.map { ch in
             (label: "\(ch.1 ? "✓" : "✕") \(ch.0)", on: ch.1)
@@ -362,35 +366,35 @@ struct GraphicsSettingsView: View {
 
     private var effectsSection: some View {
         Group {
-            SettingsSectionTitle(title: "Effects", accent: worn != nil ? Color.brandCyan : nil)
+            SettingsSectionTitle(title: AppLocale.t("settings.graphics.section.effects"), accent: worn != nil ? Color.brandCyan : nil)
                 .padding(.top, normalizeHeight(16))
 
             Settings.SettingsSectionCard {
-                effectToggleRow(icon: "plus.circle.fill", title: "Realize Pops",
-                                detail: "Center reward pops — the canonical +N feedback", isOn: $fxPops)
+                effectToggleRow(icon: "plus.circle.fill", title: AppLocale.t("settings.graphics.fx.pops"),
+                                detail: AppLocale.t("settings.graphics.fx.pops.detail"), isOn: $fxPops)
                 Settings.SettingsDivider()
-                effectToggleRow(icon: "rays", title: "Full-screen Flash",
-                                detail: "Brief white flash on big realizes", isOn: $fxFlashes)
+                effectToggleRow(icon: "rays", title: AppLocale.t("settings.graphics.fx.flash"),
+                                detail: AppLocale.t("settings.graphics.fx.flash.detail"), isOn: $fxFlashes)
                 Settings.SettingsDivider()
-                effectToggleRow(icon: "waveform.path.ecg", title: "Screen Shake",
-                                detail: "World shake on massive wins and liquidations", isOn: $fxShake)
+                effectToggleRow(icon: "waveform.path.ecg", title: AppLocale.t("settings.graphics.fx.shake"),
+                                detail: AppLocale.t("settings.graphics.fx.shake.detail"), isOn: $fxShake)
                 Settings.SettingsDivider()
-                effectToggleRow(icon: "sun.max.fill", title: "Glow",
-                                detail: "Accent glow around combo tiers and cards", isOn: $fxGlow)
+                effectToggleRow(icon: "sun.max.fill", title: AppLocale.t("settings.graphics.fx.glow"),
+                                detail: AppLocale.t("settings.graphics.fx.glow.detail"), isOn: $fxGlow)
                 Settings.SettingsDivider()
-                effectToggleRow(icon: "scribble.variable", title: "Slash FX",
-                                detail: "Strike slashes on LFA hits", isOn: $fxSlash)
+                effectToggleRow(icon: "scribble.variable", title: AppLocale.t("settings.graphics.fx.slash"),
+                                detail: AppLocale.t("settings.graphics.fx.slash.detail"), isOn: $fxSlash)
                 Settings.SettingsDivider()
-                effectToggleRow(icon: "circle.hexagongrid.fill", title: "Ambient World",
-                                detail: "Continuously animated background layers", isOn: $fxAmbient)
+                effectToggleRow(icon: "circle.hexagongrid.fill", title: AppLocale.t("settings.graphics.fx.ambient"),
+                                detail: AppLocale.t("settings.graphics.fx.ambient.detail"), isOn: $fxAmbient)
                 Settings.SettingsDivider()
-                effectToggleRow(icon: "party.popper.fill", title: "Celebrations",
-                                detail: "Milestone ceremonies and achievement bursts", isOn: $fxCelebrations)
+                effectToggleRow(icon: "party.popper.fill", title: AppLocale.t("settings.graphics.fx.celebrations"),
+                                detail: AppLocale.t("settings.graphics.fx.celebrations.detail"), isOn: $fxCelebrations)
 
                 Settings.SettingsDivider()
 
                 // INTENSITY — global şiddet çarpanı (flash peak/glow radius/shake travel).
-                optionHeader(icon: "dial.high.fill", title: "Effect Intensity")
+                optionHeader(icon: "dial.high.fill", title: AppLocale.t("settings.graphics.intensity"))
                 HStack(spacing: normalizeWidth(12)) {
                     Slider(value: $fxIntensity, in: 0.5...1.3, step: 0.05)
                         .tint(.brand)
@@ -402,7 +406,7 @@ struct GraphicsSettingsView: View {
                         .foregroundStyle(.brand)
                         .frame(width: normalizeWidth(48), alignment: .trailing)
                 }
-                Text("Master multiplier for flash peaks, glow radii, shake travel and slash weight. 100% is the tuned baseline; 130% is the Ultra boost.")
+                Text(AppLocale.t("settings.graphics.intensity.detail"))
                     .font(.inter(normalize(11), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -412,7 +416,7 @@ struct GraphicsSettingsView: View {
     }
 
     private var footerNote: some View {
-        Text("Frame rate limit and render scale govern continuously-running ambient layers. One-shot celebrations, UI transitions and gestures are scheduled by the system and always stay responsive.")
+        Text(AppLocale.t("settings.graphics.footer"))
             .font(.inter(normalize(10), weight: .regular))
             .foregroundStyle(.colorTextDark.opacity(0.35))
             .frame(maxWidth: .infinity, alignment: .leading)

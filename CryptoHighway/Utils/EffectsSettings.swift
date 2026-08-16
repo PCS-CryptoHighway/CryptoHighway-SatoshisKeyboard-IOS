@@ -34,62 +34,44 @@ enum EffectQuality: String, CaseIterable, Identifiable {
     /// Graphics panelinde herhangi bir bireysel kontrol oynadığında yazılır.
     static let customRaw = "custom"
 
+    // DİL (2026-08-16): ön ayar adı/alt başlığı/döküm satırları TR cihazda
+    // İngilizce basıyordu. Ad ve alt başlık BETİMLEYİCİ (F3.1 [Ç]) — kazanılmış
+    // ad değil, kalite kademesi. `Ultra` iki dilde de aynı ([K]: marka gibi
+    // okunur, TR karşılığı bilgi katmaz).
     var title: String {
         switch self {
-        case .lowPower: return "Low Power"
-        case .balanced: return "Balanced"
-        case .medium:   return "Medium"
-        case .max:      return "Max"
-        case .ultra:    return "Ultra"
+        case .lowPower: return AppLocale.t("settings.graphics.preset.lowPower")
+        case .balanced: return AppLocale.t("settings.graphics.preset.balanced")
+        case .medium:   return AppLocale.t("settings.graphics.preset.medium")
+        case .max:      return AppLocale.t("settings.graphics.preset.max")
+        case .ultra:    return AppLocale.t("settings.graphics.preset.ultra")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .lowPower: return "Max battery — essential feedback only"
-        case .balanced: return "Light — no screen shake"
-        case .medium:   return "Full effects, moderate intensity"
-        case .max:      return "Everything on, full intensity"
-        case .ultra:    return "Boosted intensity"
+        case .lowPower: return AppLocale.t("settings.graphics.preset.sub.lowPower")
+        case .balanced: return AppLocale.t("settings.graphics.preset.sub.balanced")
+        case .medium:   return AppLocale.t("settings.graphics.preset.sub.medium")
+        case .max:      return AppLocale.t("settings.graphics.preset.sub.max")
+        case .ultra:    return AppLocale.t("settings.graphics.preset.sub.ultra")
         }
     }
 
     /// AAA panel detayı — preset'in TAM spec dökümü (Graphics ekranı kartları).
     var detailLines: [String] {
+        // Döküm satırları dizidir — kapı (C8/C10/C12) dizi elemanını GÖRMEZ.
+        // Bu yüzden 23 satır ham İngilizce kalmıştı ve hiçbir sayaçta
+        // görünmüyordu. Anahtarlar sıralı: `…preset.d.<ad>.<n>`.
+        func d(_ ad: String, _ adet: Int) -> [String] {
+            (1...adet).map { AppLocale.t("settings.graphics.preset.d.\(ad).\($0)") }
+        }
         switch self {
-        case .lowPower: return [
-            "Center reward pops & milestone celebrations stay on — you never miss a win",
-            "Full-screen flash, glow, slash and ambient world layers disabled",
-            "Ambient animation capped at 30 fps",
-            "Ambient canvases render at 50% internal resolution (~25% of the pixels)",
-            "Effect intensity 50%",
-            "Longest battery life for marathon sessions",
-        ]
-        case .balanced: return [
-            "Every effect enabled except screen shake",
-            "Softened intensity (70%)",
-            "Ambient animation capped at 60 fps",
-            "Ambient canvases at 75% internal resolution (~56% of the pixels)",
-            "Best battery / feel compromise",
-        ]
-        case .medium: return [
-            "All effects enabled at moderate intensity (85%)",
-            "Ambient animation capped at 60 fps",
-            "Full internal resolution",
-            "Recommended on non-ProMotion devices",
-        ]
-        case .max: return [
-            "All effects at full intensity (100%)",
-            "Ambient animation at the display's native rate (up to 120 Hz ProMotion)",
-            "Full internal resolution",
-            "The intended CryptoHighway experience",
-        ]
-        case .ultra: return [
-            "Everything from Max, plus a +30% intensity boost",
-            "Stronger flashes, deeper shakes, wider glows",
-            "Native frame rate, full internal resolution",
-            "Highest energy draw — best on ProMotion with a full charge",
-        ]
+        case .lowPower: return d("lowPower", 6)
+        case .balanced: return d("balanced", 5)
+        case .medium:   return d("medium", 4)
+        case .max:      return d("max", 4)
+        case .ultra:    return d("ultra", 4)
         }
     }
 

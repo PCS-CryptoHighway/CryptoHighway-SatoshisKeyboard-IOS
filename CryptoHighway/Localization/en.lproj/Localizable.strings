@@ -2638,3 +2638,107 @@
 /* ── Karusel tempo paneli eyebrow'u. Kardeşi (◇ LFA — LASER FOCUS
    AGAIN ◇) [K] olduğu için bu tek kalmıştı. */
 "carousel.tempo.eyebrow" = "◇  YOUR TEMPO  ◇";
+
+/* ── SubscriptionCompareStrip — paywall içi kademe karşılaştırması
+   (PurchaseScreen:880). PARA YÜZEYİ: bu şerit oyuncunun hangi kademeyi
+   aldığına karar verdiği yer ve TR cihazda tamamen İngilizce basıyordu.
+   [K] kalanlar: BASIC/PREMIUM/PRO/ULTIMATE (kademe adları) · Gold · Master
+   · Paragon/Standard (tier adları) · Streak. */
+"purchase.compare.firstDrop" = "First drop";
+"purchase.compare.month2Gold" = "Month 2+ Gold";
+"purchase.compare.firstGear" = "First gear";
+"purchase.compare.month2Gear" = "Month 2+ gear";
+"purchase.compare.masters" = "Masters";
+"purchase.compare.allStd" = "All Std";
+"purchase.compare.closing" = "Ultimate hands you the gear on day one. It cannot hand you the streak — that one is only ever yours.";
+
+/* ── GraphicsSettingsView + EffectsSettings — AN-9 (ayarlar/çıkış).
+   Ekranın TAMAMI ham İngilizceydi: 5 preset adı, 5 alt başlık, 26 döküm
+   satırı, 7 efekt kanalı, 4 uzun açıklama. Kapı bunların yalnız bir kısmını
+   görüyordu (`detail:` parametresi C10 listesinde yoktu) — bu yüzden birim
+   BULGU LİSTESİ değil EKRAN alındı.
+   [K] kalanlar: ProMotion · GPU · FPS/Hz/px · Matrix · LFA · Combo · Ultra
+   · dōjō. "Realize" burada TİCARET fiili değil ödül pop'udur; `pro.zone.realize`
+   TR'de "KAPAT" olarak mühürlü olduğu için satır ADIYLA anılır ("Ödül Pop'ları")
+   ve iki anlam çakışmaz. */
+"settings.graphics.section.display" = "Display";
+"settings.graphics.section.preset" = "Quality Preset";
+"settings.graphics.section.effects" = "Effects";
+"settings.graphics.spec.refreshCeiling" = "REFRESH CEILING";
+"settings.graphics.spec.nativePanel" = "NATIVE PANEL";
+"settings.graphics.frameRateLimit" = "Frame Rate Limit";
+"settings.graphics.renderScale" = "Render Scale";
+"settings.graphics.native" = "NATIVE";
+"settings.graphics.fpsCounter.detail" = "Live frame rate and frame time, top right of the screen. Green = locked to the panel ceiling, amber = 55+ fps, red = over budget. The counter samples twice a second — it costs nothing itself.";
+"settings.graphics.fps.60" = "Continuously-running ambient layers (dojo warp emblem, arena stage, loading canvases) update at most 60 times per second. UI transitions and gestures always follow the system. Solid battery saving on ProMotion panels.";
+"settings.graphics.fps.30" = "Ambient layers capped at 30 fps — maximum battery preservation. One-shot celebration effects and UI transitions are not affected.";
+"settings.graphics.fps.native" = "Ambient layers run at the display's native ceiling — up to %d Hz on this panel. The richest motion, the highest energy draw.";
+"settings.graphics.scale.75" = "Full-screen ambient canvases (the Matrix curtain) rasterize at 75% internal resolution — about 56% of the pixels — then scale up. Slightly softer glyphs, meaningfully less GPU work.";
+"settings.graphics.scale.50" = "Ambient canvases rasterize at 50% internal resolution — about 25% of the pixels. Visibly softer, lightest possible GPU load.";
+"settings.graphics.scale.100" = "Ambient canvases rasterize at the panel's full native resolution. Sharpest possible glyph rendering.";
+"settings.graphics.custom" = "CUSTOM — manual overrides active. Pick a preset to reset every control to a tuned profile.";
+"settings.graphics.chip.intensity" = "INTENSITY";
+"settings.graphics.chip.ambient" = "AMBIENT";
+"settings.graphics.chip.scale" = "SCALE";
+"settings.graphics.ch.pops" = "POPS";
+"settings.graphics.ch.flash" = "FLASH";
+"settings.graphics.ch.shake" = "SHAKE";
+"settings.graphics.ch.glow" = "GLOW";
+"settings.graphics.ch.slash" = "SLASH";
+"settings.graphics.ch.ambient" = "AMBIENT";
+"settings.graphics.ch.celebrate" = "CELEBRATE";
+"settings.graphics.fx.pops" = "Realize Pops";
+"settings.graphics.fx.pops.detail" = "Center reward pops — the canonical +N feedback";
+"settings.graphics.fx.flash" = "Full-screen Flash";
+"settings.graphics.fx.flash.detail" = "Brief white flash on big realizes";
+"settings.graphics.fx.shake" = "Screen Shake";
+"settings.graphics.fx.shake.detail" = "World shake on massive wins and liquidations";
+"settings.graphics.fx.glow" = "Glow";
+"settings.graphics.fx.glow.detail" = "Accent glow around combo tiers and cards";
+"settings.graphics.fx.slash" = "Slash FX";
+"settings.graphics.fx.slash.detail" = "Strike slashes on LFA hits";
+"settings.graphics.fx.ambient" = "Ambient World";
+"settings.graphics.fx.ambient.detail" = "Continuously animated background layers";
+"settings.graphics.fx.celebrations" = "Celebrations";
+"settings.graphics.fx.celebrations.detail" = "Milestone ceremonies and achievement bursts";
+"settings.graphics.intensity" = "Effect Intensity";
+"settings.graphics.intensity.detail" = "Master multiplier for flash peaks, glow radii, shake travel and slash weight. 100% is the tuned baseline; 130% is the Ultra boost.";
+"settings.graphics.footer" = "Frame rate limit and render scale govern continuously-running ambient layers. One-shot celebrations, UI transitions and gestures are scheduled by the system and always stay responsive.";
+
+/* ── EffectQuality — Graphics ekranındaki 5 ön ayar kartı: ad, alt başlık ve
+   TAM spec dökümü (23 satır). Kart döküm satırları `detailLines`ten geliyor
+   ve hiçbiri kapının görüş alanında değildi (dizi elemanı, parametre değil).
+   [K]: Ultra · ProMotion · CryptoHighway · fps/Hz. */
+"settings.graphics.preset.lowPower" = "Low Power";
+"settings.graphics.preset.balanced" = "Balanced";
+"settings.graphics.preset.medium" = "Medium";
+"settings.graphics.preset.max" = "Max";
+"settings.graphics.preset.ultra" = "Ultra";
+"settings.graphics.preset.sub.lowPower" = "Max battery — essential feedback only";
+"settings.graphics.preset.sub.balanced" = "Light — no screen shake";
+"settings.graphics.preset.sub.medium" = "Full effects, moderate intensity";
+"settings.graphics.preset.sub.max" = "Everything on, full intensity";
+"settings.graphics.preset.sub.ultra" = "Boosted intensity";
+"settings.graphics.preset.d.lowPower.1" = "Center reward pops & milestone celebrations stay on — you never miss a win";
+"settings.graphics.preset.d.lowPower.2" = "Full-screen flash, glow, slash and ambient world layers disabled";
+"settings.graphics.preset.d.lowPower.3" = "Ambient animation capped at 30 fps";
+"settings.graphics.preset.d.lowPower.4" = "Ambient canvases render at 50% internal resolution (~25% of the pixels)";
+"settings.graphics.preset.d.lowPower.5" = "Effect intensity 50%";
+"settings.graphics.preset.d.lowPower.6" = "Longest battery life for marathon sessions";
+"settings.graphics.preset.d.balanced.1" = "Every effect enabled except screen shake";
+"settings.graphics.preset.d.balanced.2" = "Softened intensity (70%)";
+"settings.graphics.preset.d.balanced.3" = "Ambient animation capped at 60 fps";
+"settings.graphics.preset.d.balanced.4" = "Ambient canvases at 75% internal resolution (~56% of the pixels)";
+"settings.graphics.preset.d.balanced.5" = "Best battery / feel compromise";
+"settings.graphics.preset.d.medium.1" = "All effects enabled at moderate intensity (85%)";
+"settings.graphics.preset.d.medium.2" = "Ambient animation capped at 60 fps";
+"settings.graphics.preset.d.medium.3" = "Full internal resolution";
+"settings.graphics.preset.d.medium.4" = "Recommended on non-ProMotion devices";
+"settings.graphics.preset.d.max.1" = "All effects at full intensity (100%)";
+"settings.graphics.preset.d.max.2" = "Ambient animation at the display's native rate (up to 120 Hz ProMotion)";
+"settings.graphics.preset.d.max.3" = "Full internal resolution";
+"settings.graphics.preset.d.max.4" = "The intended CryptoHighway experience";
+"settings.graphics.preset.d.ultra.1" = "Everything from Max, plus a +30% intensity boost";
+"settings.graphics.preset.d.ultra.2" = "Stronger flashes, deeper shakes, wider glows";
+"settings.graphics.preset.d.ultra.3" = "Native frame rate, full internal resolution";
+"settings.graphics.preset.d.ultra.4" = "Highest energy draw — best on ProMotion with a full charge";

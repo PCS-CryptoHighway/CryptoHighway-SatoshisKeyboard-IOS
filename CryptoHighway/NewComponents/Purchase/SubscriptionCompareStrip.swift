@@ -38,13 +38,30 @@ struct SubscriptionCompareStrip: View {
     private static let tiers = ["BASIC", "PREMIUM", "PRO", "ULTIMATE"]
     private static let tierColors: [Color] = [.brand, .tierPremium, .tierPro, .tierUltimate]
 
-    private static let rows: [Row] = [
-        Row(label: "First drop", values: ["1K", "10K", "100K", "10M"], highlightLast: true),
-        Row(label: "Month 2+ Gold", values: ["200", "2K", "10K", "1M"], highlightLast: false),
-        Row(label: "First gear", values: ["1", "All Std", "Paragon", "Paragon"], highlightLast: false),
-        Row(label: "Month 2+ gear", values: ["—", "All Std", "All Std", "Paragon"], highlightLast: true),
-        Row(label: "Masters", values: ["—", "1", "2", "4"], highlightLast: false),
-    ]
+    // DİL (2026-08-16): satır adları TR cihazda İngilizce basıyordu ve burası
+    // PARA YÜZEYİ — oyuncunun hangi kademeyi alacağına karar verdiği şerit.
+    // `rows` artık `static let` DEĞİL, hesaplanmış: `AppLocale.t` uygulamanın
+    // dil ayarını okur ve o ayar çalışırken değişebilir; `static let` bir kez
+    // hesaplanıp süreç ömrü boyunca donar (F3.3'ün bayat-metin tuzağı).
+    //
+    // [K] kalanlar — kademe ve tier ADLARI çevrilmez (F3.1):
+    // BASIC/PREMIUM/PRO/ULTIMATE · Paragon · Std(=Standard) · Gold · Master.
+    // "All" niceleyicidir, ada ait değildir → çevrilir ("Tüm Std").
+    private static var rows: [Row] {
+        let allStd = AppLocale.t("purchase.compare.allStd")
+        return [
+            Row(label: AppLocale.t("purchase.compare.firstDrop"),
+                values: ["1K", "10K", "100K", "10M"], highlightLast: true),
+            Row(label: AppLocale.t("purchase.compare.month2Gold"),
+                values: ["200", "2K", "10K", "1M"], highlightLast: false),
+            Row(label: AppLocale.t("purchase.compare.firstGear"),
+                values: ["1", allStd, "Paragon", "Paragon"], highlightLast: false),
+            Row(label: AppLocale.t("purchase.compare.month2Gear"),
+                values: ["—", allStd, allStd, "Paragon"], highlightLast: true),
+            Row(label: AppLocale.t("purchase.compare.masters"),
+                values: ["—", "1", "2", "4"], highlightLast: false),
+        ]
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
@@ -112,7 +129,7 @@ struct SubscriptionCompareStrip: View {
             // LFA'ya HİÇ dokunmuyor — yani "MAX" bir rozet rengi. Satılmayan bir zirveyi
             // çıpa yapmak fiyat-uydurma sınıfına girer. Cümle, aboneliğin GERÇEKTEN
             // verdiği şeye ve GERÇEKTEN veremediği şeye indirildi.
-            Text("Ultimate hands you the gear on day one. It cannot hand you the streak — that one is only ever yours.")
+            Text(AppLocale.t("purchase.compare.closing"))
                 .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(Color.tierUltimate.opacity(0.9))
         }
