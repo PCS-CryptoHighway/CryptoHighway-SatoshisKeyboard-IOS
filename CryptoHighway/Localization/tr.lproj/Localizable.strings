@@ -1039,6 +1039,9 @@
 "auth.gate.usernameTakenBody" = "Sen avatarını seçerken başkası bu adı kaydetti. Yeni bir ad seç ve devam et.";
 "auth.gate.changeUsername" = "Kullanıcı adını değiştir";
 "trade.fault.rejectBid" = "Ret işlemi tamamlanamadı";
+"trade.bid.cancel.a11y" = "Bu teklifi geri çek";
+"trade.bid.cancel.confirm" = "Teklifi geri çekmek istiyor musun? Tuttuğu P1X sana geri döner.";
+"trade.fault.cancelBid" = "Geri çekme tamamlanamadı";
 "trade.fault.acceptBid" = "Satış tamamlanamadı";
 "account.delete.confirm.body" = "Hesabını silmek istediğine emin misin? Bu işlem geri alınamaz.";
 "Open Orders" = "Açık Emirler";

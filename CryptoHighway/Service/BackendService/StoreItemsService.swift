@@ -354,4 +354,20 @@ final class StoreItemsService {
         let endpoint = Endpoint(path: "/users/\(userId)/store/items/bids/\(id)/reject", method: .POST)
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
+
+    //MARK: CANCEL BID (giden teklifi geri çek)
+    //
+    // 🔴 NEDEN VAR (2026-08-17): teklif verilirken oyuncunun P1X'i REZERVE
+    // ediliyor. Sunucu tarafındaki iptal ucu ölü bir tabloyu yazdığı için
+    // HER ZAMAN 409 dönüyordu ve emirlere `expiresAt` konmuyordu (prod:
+    // 91/91 null) — yani teklif ne görünüyor ne iptal edilebiliyor ne de
+    // süresi doluyordu. Sunucu onarıldı; ama İSTEMCİDE bu çağrı HİÇ YOKTU,
+    // yani oyuncu parasını yine çözemiyordu. Zincirin son halkası budur.
+    //
+    // ⚠ Rota accept/reject'ten FARKLI: onlar `/store/items/bids/...` (GELEN
+    // teklif), bu `/store/bids/...` (GİDEN teklif). Karıştırmak 404 verir.
+    func cancelBid(id: String, userId: String, bearerToken: String) -> AnyPublisher<AcceptOrRejectBidResponse, APIError> {
+        let endpoint = Endpoint(path: "/users/\(userId)/store/bids/\(id)/cancel", method: .POST)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
 }

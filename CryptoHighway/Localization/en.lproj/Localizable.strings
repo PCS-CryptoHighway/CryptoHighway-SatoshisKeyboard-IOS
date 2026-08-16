@@ -1019,6 +1019,9 @@
 "auth.gate.usernameTakenBody" = "Someone claimed it while you were choosing your avatar. Pick another and continue.";
 "auth.gate.changeUsername" = "Change username";
 "trade.fault.rejectBid" = "Rejection didn't settle";
+"trade.bid.cancel.a11y" = "Withdraw this bid";
+"trade.bid.cancel.confirm" = "Withdraw this bid? The P1X it holds returns to you.";
+"trade.fault.cancelBid" = "Withdrawal didn't settle";
 "trade.fault.acceptBid" = "Sale didn't settle";
 "account.delete.confirm.body" = "Are you sure you want to delete your account? This action cannot be undone.";
 "Open Orders" = "Open Orders";

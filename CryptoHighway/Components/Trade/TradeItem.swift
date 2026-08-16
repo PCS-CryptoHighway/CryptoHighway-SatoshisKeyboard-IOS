@@ -83,6 +83,9 @@ struct InteractiveTradeItem: View {
     var requestPrice: String = "5200 USD"
     var acceptAction: () -> Void = {}
     var rejectAction: () -> Void = {}
+    /// GİDEN teklif satırı için tek eylem: teklifi geri çek.
+    /// nil ise hiçbir şey çizilmez — mevcut çağrı yerleri etkilenmez.
+    var cancelAction: (() -> Void)? = nil
 
     var body: some View {
         HStack(alignment: .center) {
@@ -133,6 +136,25 @@ struct InteractiveTradeItem: View {
                         )
                         .contentShape(Circle())
                 }
+                .padding(.trailing, normalizeWidth(6))
+            }
+
+            // GERİ ÇEK — yalnız KENDİ açık teklifimde. Teklif verirken P1X
+            // rezerve ediliyor; bu buton olmadan oyuncu parasını çözemiyordu
+            // (sunucu 2026-08-17'de onarıldı, istemcide karşılığı YOKTU).
+            if let cancelAction {
+                Button {
+                    cancelAction()
+                } label: {
+                    Image("rejectButton")
+                        .resizable()
+                        .frame(
+                            width: normalizeWidth(24),
+                            height: normalizeHeight(24)
+                        )
+                        .contentShape(Circle())
+                }
+                .accessibilityLabel(Text(AppLocale.t("trade.bid.cancel.a11y")))
                 .padding(.trailing, normalizeWidth(6))
             }
 

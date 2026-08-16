@@ -69,6 +69,8 @@ final class StoreItemsViewModel: ObservableObject {
     //MARK: Reject Bid States
     @Published var isRejectingBid: Bool = false
     @Published var rejectBidError: String? = nil
+    @Published var isCancellingBid: Bool = false
+    @Published var cancelBidError: String? = nil
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -705,6 +707,55 @@ final class StoreItemsViewModel: ObservableObject {
             } receiveValue: { [weak self] resp in
                 guard let self else {return}
                 self.userStoreItemsBids.removeAll { $0.id == resp.data.id }
+            }
+            .store(in: &cancellables)
+    }
+
+    /// GİDEN teklifi geri çeker — rezerve edilen P1X serbest kalır.
+    ///
+    /// 🔴 Zincirin son halkası (2026-08-17). Teklif verilirken P1X REZERVE
+    /// ediliyor; sunucudaki iptal ucu ölü bir tabloyu yazdığı için her zaman
+    /// 409 dönüyordu ve emirde `expiresAt` yoktu → para süresiz kilitliydi.
+    /// Sunucu onarıldı, ama istemcide bu çağrı HİÇ YOKTU.
+    ///
+    /// `rejectBid`in birebir emsali; TEK farkı hangi listeden düştüğü:
+    /// reject GELEN tekliftir (`userStoreItemsBids`), bu GİDEN (`userStoreBids`).
+    func cancelBid(id: String, onSuccess: (()->Void)? = nil, onFailure: ((String)->Void)? = nil){
+        // Çift-ateş kilidi — istek uçuştayken ikinci tap no-op.
+        guard !isCancellingBid else { return }
+        isCancellingBid = true
+        cancelBidError = nil
+
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
+            self.isCancellingBid = false
+            self.cancelBidError = "User Not Logged In"
+            onFailure?("User Not Logged In")
+            return
+        }
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                StoreItemsService.shared.cancelBid(id: id, userId: userId, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else {return}
+                self.isCancellingBid = false
+                if case .failure(let error) = completion {
+                    let appError = ErrorMapper.toAppError(error)
+                    self.cancelBidError = appError.localizedMessage
+                    // Sessiz asılma yasak — başarısızlık çağırana da söylenir.
+                    onFailure?(appError.localizedMessage)
+                } else {
+                    // Geri çekme nötr bir eylem: soft-pop, kutlama değil.
+                    SFXManager.shared.playEnhanced(.dismiss, haptic: .light)
+                    onSuccess?()
+                }
+            } receiveValue: { [weak self] resp in
+                guard let self else {return}
+                self.userStoreBids.removeAll { $0.id == resp.data.id }
             }
             .store(in: &cancellables)
     }

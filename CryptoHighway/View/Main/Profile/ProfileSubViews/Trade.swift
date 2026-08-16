@@ -11,6 +11,10 @@ struct Trade: View {
 
     @State private var acceptSelectedBid: BidStoreItem?
     @State private var rejectSelectedBid: BidStoreItem?
+    /// GİDEN teklifin geri çekilmesi — rezerve P1X'i serbest bırakır.
+    /// ⚠ Tip `UserStoreBids` (giden), `BidStoreItem` (gelen) DEĞİL — iki
+    /// liste iki farklı model taşıyor; karıştırmak derleme hatası verir.
+    @State private var cancelSelectedBid: UserStoreBids?
 
     var body: some View {
         ZStack {
@@ -95,6 +99,40 @@ struct Trade: View {
                     }
                 }
 
+            }
+        )
+        .sheet(
+            item: $cancelSelectedBid,
+            onDismiss: {
+                cancelSelectedBid = nil
+            },
+            content: { item in
+                AcceptOrRejectSheet(
+                    text: AppLocale.t("trade.bid.cancel.confirm")
+                ) {
+                    cancelSelectedBid = nil
+                } mainAction: {
+                    storeItemsVM.cancelBid(id: item.id) {
+                        cancelSelectedBid = nil
+                        // Geri çekilen teklif GİDEN listede yaşar.
+                        storeItemsVM.refreshUserStoreBids()
+                    } onFailure: { message in
+                        // Sessiz asılma yasak: sheet kapanır, hata söylenir.
+                        cancelSelectedBid = nil
+                        SFXManager.shared.playEnhanced(ActionSound.error)
+                        HapticManager.fire(.error)
+                        NotificationCenter.default.post(
+                            name: .showInAppToast,
+                            object: nil,
+                            userInfo: [
+                                "title": AppLocale.t("trade.fault.cancelBid"),
+                                "message": message,
+                                "icon": "exclamationmark.triangle.fill",
+                                "color": "FF6467",
+                            ]
+                        )
+                    }
+                }
             }
         )
         .sheet(
@@ -382,7 +420,12 @@ struct Trade: View {
                                 item.storeItemName,
                             price:
                                 "\(item.storeItemPrice) \(P1XSymbol.displayCode(item.storeItemCurrency))",
-                            requestPrice: "\(item.bid) \(P1XSymbol.displayCode(item.currency))"
+                            requestPrice: "\(item.bid) \(P1XSymbol.displayCode(item.currency))",
+                            // Yalnız AÇIK teklif geri çekilebilir; kapanmış
+                            // teklifin rezervi zaten iade edilmiştir.
+                            cancelAction: item.status == "PLACED"
+                                ? { cancelSelectedBid = item }
+                                : nil
                         )
                         .onAppear {
                             DispatchQueue.main.async {
