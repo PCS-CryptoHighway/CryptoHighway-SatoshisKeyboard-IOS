@@ -28,10 +28,24 @@ struct CreatePassword: View {
         }
     }
 
+    /// İKİZ EKRAN KURALI (2026-08-17) — yordamlar `ResetPassword`ün içinde
+    /// kapalıydı; `PasswordPolicy`ye alındı ve bu ekran da artık okuyor.
+    private var policy: PasswordPolicy { PasswordPolicy(password) }
+
     var isButtonDisabled: Bool {
         // FIX (audit HIGH): min uzunluk/güç politikası yoktu ('1' gibi tek karakter kabul
         // ediliyordu). En az 8 karakter zorunlu.
-        error || password.isEmpty || confirmPassword.isEmpty || password.count < 8
+        //
+        // 🔴 KAPI BİLEREK SIKILMADI (2026-08-17). İkiz (`ResetPassword`)
+        // sunucunun 5 kurallı politikasını dayatıyor; burası dayatmıyor çünkü
+        // kayıt şifresi sunucuya HİÇ gitmiyor (`createUserSchema`da alan yok),
+        // yalnız Firebase'e gidiyor (min 6 < bizim 8 → ÇIKMAZ YOK).
+        // Kapıyı burada da sıkmak zincirin EN ZAYIF halkasına (E4) sürtünme
+        // ekler ve dönüşüm ölçümü YOK (§4.10.D.5) → HUNİ kararı, Reader kapısı.
+        // Karar gelene kadar ekran YALAN SÖYLEMEZ: zorunlu olan yeşile döner,
+        // tavsiye olan kimlik aksanına — ikisi AYNI RENK DEĞİL.
+        error || password.isEmpty || confirmPassword.isEmpty
+            || !policy.hasMinimumLength
     }
 
     var body: some View {
@@ -83,10 +97,27 @@ struct CreatePassword: View {
                         .foregroundStyle(Color.brandCyan.opacity(0.85))
                         .tracking(2.5)
 
-                    Text(
-                        "1. Mix numbers, texts and symbols in your password."
+                    // 🔴 ÖLÇÜLMEYEN TAVSİYE (2026-08-17, İKİZ EKRAN KURALI).
+                    // Bu satır "sayı, metin ve sembol karıştır" DİYOR ama
+                    // söylediği şey ölçülmüyordu — oysa İKİZ (`ResetPassword`)
+                    // tam bunu ölçüp yeşile döndürüyor (`hasDigit` +
+                    // `hasSpecialCharacter`). Yani alet vardı, bu ekran onu
+                    // görmüyordu. Artık ölçülüyor.
+                    //
+                    // Ama .recommended: bu bir KAPI DEĞİL, tavsiye. Kapı
+                    // yeşili (`brandTunes500`) yalnız zorunlu kuralın; tavsiye
+                    // kimlik aksanına döner. Aynı rengi vermek tavsiyeyi kapı
+                    // gibi gösterir ve buton açıldığında oyuncunun kafasını
+                    // karıştırır.
+                    PasswordRuleLine(
+                        "1. Mix numbers, texts and symbols in your password.",
+                        isMet: policy.mixesNumbersAndSymbols,
+                        weight: .recommended
                     )
 
+                    // ÖLÇÜLEMEZ TAVSİYE — düz kalır. Ad-soyad/doğum tarihi
+                    // içerip içermediğini bilemem; ölçemediğim şeye yeşil
+                    // vermek kapıyı değersizleştirir.
                     Text(
                         "2. We recommend that you do not use data such as date of birth, name-surname."
                     )
@@ -95,11 +126,11 @@ struct CreatePassword: View {
                     // kural kullanıcıya HİÇBİR YERDE söylenmiyordu: buton ölü,
                     // sebep yok. Numaralı listenin ALTINDA (numaralandırma
                     // bozulmaz); metin öğretmiyor, olanı isimlendiriyor.
-                    Text(LocalizedStringKey("At least 8 characters."))
-                        .foregroundStyle(password.count >= 8
-                            ? Color.brandTunes500
-                            : Color.colorTextDark.opacity(0.6))
-                        .animation(.easeOut(duration: 0.2), value: password.count >= 8)
+                    // ⚠ Bu ekranın TEK zorunlu kuralı → .required (kapı yeşili).
+                    PasswordRuleLine(
+                        "At least 8 characters.",
+                        isMet: policy.hasMinimumLength
+                    )
                 }
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))

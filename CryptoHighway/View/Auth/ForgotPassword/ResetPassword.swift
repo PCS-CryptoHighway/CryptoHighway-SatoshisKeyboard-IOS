@@ -35,46 +35,15 @@ struct ResetPassword: View {
     // metni kuralı SÖYLEMİYORDU bile. Şifresini unutmuş kullanıcı, hesabına
     // geri dönemiyordu. İstemci sunucudan DAHA GEVŞEK olamaz.
     //
-    // NEDEN ASCII: sunucunun regex'leri `[a-z]` / `[A-Z]` / `\d` — hepsi
-    // ASCII. Swift'in `isLowercase`/`isNumber` Unicode'dur ("ç" küçük harf,
-    // "٣" rakam sayılır). Unicode kullansaydık istemci "geçerli" derken sunucu
-    // yine reddederdi; yani tam da kapattığımız tuzağı yeniden açardık.
-    private var hasMinimumLength: Bool { password.count >= 8 }
-    private var hasLowercase: Bool {
-        password.contains { $0.isASCII && $0.isLowercase }
-    }
-    private var hasUppercase: Bool {
-        password.contains { $0.isASCII && $0.isUppercase }
-    }
-    private var hasDigit: Bool {
-        password.contains { $0.isASCII && $0.isNumber }
-    }
-    /// Sunucu kuralı `[^A-Za-z0-9]`: ASCII harf/rakam OLMAYAN her şey özel
-    /// karakter sayılır (bu yüzden "ç" de geçer — sunucu da öyle sayıyor).
-    private var hasSpecialCharacter: Bool {
-        password.contains { !($0.isASCII && ($0.isLetter || $0.isNumber)) }
-    }
-    /// Ekranda dört satır gösterilir; büyük/küçük harf tek bir satırda
-    /// birleştirilir çünkü kullanıcı için tek bir eylemdir.
-    private var hasBothCases: Bool { hasLowercase && hasUppercase }
-
-    private var meetsServerPolicy: Bool {
-        hasMinimumLength && hasBothCases && hasDigit && hasSpecialCharacter
-    }
+    // 🔴 YORDAMLAR ARTIK BURADA DEĞİL (2026-08-17, İKİZ EKRAN KURALI):
+    // `PasswordPolicy`ye taşındı — ASCII gerekçesi de oraya AYNEN gitti.
+    // Sebep: `CreatePassword` bu ekranın İKİZİDİR ve yordamlar burada
+    // kapalı kalınca kayıt ekranı kendi tavsiyesini ÖLÇEMİYORDU. Kopyalamak
+    // dördüncü ayrışmayı hazırlardı; tek kaynak engelliyor.
+    private var policy: PasswordPolicy { PasswordPolicy(password) }
 
     var isButtonDisabled: Bool {
-        error || confirmPassword.isEmpty || !meetsServerPolicy
-    }
-
-    /// Tek bir politika satırı. Sağlandığında marka yeşiline döner —
-    /// CreatePassword'daki "At least 8 characters." satırının aynı dili.
-    @ViewBuilder
-    private func ruleLine(_ key: String, isMet: Bool) -> some View {
-        Text(LocalizedStringKey(key))
-            .foregroundStyle(
-                isMet ? Color.brandTunes500 : Color.colorTextDark.opacity(0.6)
-            )
-            .animation(.easeOut(duration: 0.2), value: isMet)
+        error || confirmPassword.isEmpty || !policy.meetsServerPolicy
     }
 
     var body: some View {
@@ -138,7 +107,17 @@ struct ResetPassword: View {
 
                 ///öneriler
                 VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                    // T11(c) TAMAMLANDI (2026-08-17, İKİZ EKRAN KURALI).
+                    // İkiz (`CreatePassword`) generik "Suggestions" başlığını
+                    // RDL mono doktrin başlığıyla değiştirmişti ve gerekçesini
+                    // yazmıştı ("T11(c) — 'Suggestions' yerine RDL mono
+                    // başlık"). Bu ekran düz gri "Öneriler" ile kalmıştı: aynı
+                    // karar, YARIM inmiş. Reçete ikizden BİREBİR alındı —
+                    // 10pt/.black/monospaced · brandCyan 0.85 · tracking 2.5.
                     Text(AppLocale.t("auth.reset.tips.title"))
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color.brandCyan.opacity(0.85))
+                        .tracking(2.5)
 
                     Text(
                         AppLocale.t("auth.reset.tips.1")
@@ -158,17 +137,19 @@ struct ResetPassword: View {
                     // kontrol listesi gibi okunuyor, hem de dört satırın küçük
                     // ekranlarda ürettiği yükseklik baskısı azalıyor.
                     VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-                        ruleLine(
-                            "At least 8 characters.", isMet: hasMinimumLength)
-                        ruleLine(
+                        // Dördü de KAPININ kuralı (sunucu dayatıyor) → .required.
+                        PasswordRuleLine(
+                            "At least 8 characters.",
+                            isMet: policy.hasMinimumLength)
+                        PasswordRuleLine(
                             "Upper and lower case letters.",
-                            isMet: hasBothCases
-                        )
-                        ruleLine("At least one number.", isMet: hasDigit)
-                        ruleLine(
+                            isMet: policy.hasBothCases)
+                        PasswordRuleLine(
+                            "At least one number.",
+                            isMet: policy.hasDigit)
+                        PasswordRuleLine(
                             "At least one special character.",
-                            isMet: hasSpecialCharacter
-                        )
+                            isMet: policy.hasSpecialCharacter)
                     }
                 }
                 .font(.inter(normalize(13), weight: .regular))

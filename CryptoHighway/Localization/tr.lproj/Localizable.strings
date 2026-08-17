@@ -2106,7 +2106,8 @@
 "auth.reset.new" = "Yeni Şifre";
 "auth.reset.confirm" = "Yeni Şifreyi Onayla";
 "auth.reset.mismatch" = "Şifreler eşleşmiyor";
-"auth.reset.tips.title" = "Öneriler";
+/* bkz. en.lproj ayni blok — T11(c) kurtarma ikizinde de indi. */
+"auth.reset.tips.title" = "YENİDEN DÖV";
 "auth.reset.tips.1" = "1. Şifrende rakam, harf ve sembol karıştır.";
 "auth.reset.tips.2" = "2. Doğum tarihi, ad-soyad gibi bilgileri kullanmamanı öneririz.";
 "auth.reset.setting" = "Yeni şifren ayarlanıyor…";

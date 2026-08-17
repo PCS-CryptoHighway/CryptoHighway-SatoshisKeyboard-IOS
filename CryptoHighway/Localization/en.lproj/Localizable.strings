@@ -2137,7 +2137,11 @@
 "auth.reset.new" = "New Password";
 "auth.reset.confirm" = "Confirm New Password";
 "auth.reset.mismatch" = "Passwords do not match";
-"auth.reset.tips.title" = "Suggestions";
+/* T11(c) TAMAMLANDI (2026-08-17): ikiz CreatePassword generik "Suggestions"i
+   RDL mono doktrin basligiyla degistirmisti ("FORGE YOUR KEY"); kurtarma ikizi
+   dus gri "Suggestions" ile kalmisti. Ayni karar burada da inde -- kurtarma
+   register (kapi adi "A NEW KEY" ve "PROVE IT AGAIN" ile ayni gramer). */
+"auth.reset.tips.title" = "FORGE IT AGAIN";
 "auth.reset.tips.1" = "1. Mix numbers, texts and symbols in your password.";
 "auth.reset.tips.2" = "2. We recommend that you do not use data such as date of birth, name-surname.";
 "auth.reset.setting" = "Setting your new password…";
