@@ -541,7 +541,7 @@ struct LFAPlayView: View {
                 // (sayılar, pencereler, merdiven) — iki özdeş ⓘ 40pt arayla
                 // dururken hangisinin ne olduğu bilinemezdi. Overlay deseni
                 // :412-415 ile birebir; chamber DIŞI, gesture eklenmez.
-                LFAModeStickyHeader(currentMode: .core)
+                LFAModeStickyHeader(currentMode: .core, chrome: .lintel)
                     .overlay(alignment: .trailing) {
                         RDLInfoButton(
                             systemName: "text.book.closed",

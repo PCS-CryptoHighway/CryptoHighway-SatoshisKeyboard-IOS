@@ -72,10 +72,28 @@ enum LFAMode: String, CaseIterable, Identifiable {
 // MARK: - LFAPairSelectCard
 
 struct LFAPairSelectCard: View {
+    /// V21 (2026-08-17) — KAPIDAKİ SLAB, LENTO OLUR.
+    ///
+    /// Bu bileşen Pro'nun coin seçicisi ve Terminal'in tüccar satırıyla BİREBİR
+    /// aynı dolguyu (`.colorBlack.opacity(0.2)` slab) taşıyor. LFA Core'da dünya
+    /// full-bleed ve sahne ışıklı — üstteki slab dōjōnun içindeki EN GÜRÜLTÜLÜ
+    /// chrome oluyor. Lento (kapı üstü kiriş) bir MEKÂNIN işaretidir; slab bir
+    /// LİSTENİN.
+    ///
+    /// Varsayılan `.card`: diğer 5 mode ve tüm mevcut çağrı yerleri BİREBİR aynı.
+    /// Yalnız `.core` sahnesi `.lintel` geçer.
+    enum Chrome { case card, lintel }
+
     let mode: LFAMode
+    var chrome: Chrome = .card
     var action: () -> Void = {}
 
     private let accent = Color.brandCyan
+    /// Lentonun hairline'ı kuşanılan kimliğin tonunu taşır (kuşanmamışta
+    /// `brandCyan`e düşer — LFAPlayView'daki `wornAccent` ile aynı kaynak).
+    private var wornAccent: Color {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? .brandCyan
+    }
 
     var body: some View {
         Button(action: action) {
@@ -121,10 +139,20 @@ struct LFAPairSelectCard: View {
                 Spacer()
             }
             .padding(normalizeWidth(12))
-            .background(
-                RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(.colorBlack.opacity(0.2))
-            )
+            .background(alignment: .bottom) {
+                switch chrome {
+                case .card:
+                    // AYNEN — diğer 5 mode ve Pro/Terminal paritesi bozulmaz.
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .fill(.colorBlack.opacity(0.2))
+                case .lintel:
+                    // Dolgu KALKAR; yerine tek alt hairline. Aynı ikon/başlık/
+                    // caret, aynı dokunma alanı, aynı sheet — yalnız AĞIRLIK gider.
+                    Rectangle()
+                        .fill(wornAccent.opacity(0.18))
+                        .frame(height: 0.5)
+                }
+            }
         }
         .buttonStyle(LFAPressStyle())
     }
@@ -185,11 +213,13 @@ enum LFAModeRouter {
 //
 struct LFAModeStickyHeader: View {
     let currentMode: LFAMode
+    /// V21 — varsayılan `.card`; yalnız LFA Core sahnesi `.lintel` geçer.
+    var chrome: LFAPairSelectCard.Chrome = .card
     @State private var showModeSheet = false
     @EnvironmentObject var router: MainFlowRouter
 
     var body: some View {
-        LFAPairSelectCard(mode: currentMode) {
+        LFAPairSelectCard(mode: currentMode, chrome: chrome) {
             hapticFeedback()
             showModeSheet = true
         }
