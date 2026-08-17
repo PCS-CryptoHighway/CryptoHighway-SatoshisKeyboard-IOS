@@ -1026,6 +1026,7 @@
 "carousel.tempo.title" = "Temponu kur.";
 "carousel.tempo.body" = "Abonelik tırmanışı hızlandırır — envanter ve LFA buff seviyeleri ilk günden. İsteğe bağlı, daima. Antrenman sonsuza dek ücretsiz.";
 "carousel.cta.start" = "OYNAMAYA BAŞLA";
+/* bkz. en.lproj — C3 kabul edilmis borc (I-13 muhru). */
 "carousel.cta.plans" = "PLANLARI GÖR";
 "carousel.next" = "İleri";
 "error.ledger.title" = "Deftere şu an ulaşılamıyor.";
@@ -1272,6 +1273,7 @@
 "forge.empty.items.reason" = "Yalnız Master eşyalar işlenir: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard.";
 "forge.empty.items.how" = "Omegatsu düşüşlerinden ya da abonelik ödüllerinden kazanılır.";
 "forge.empty.sacrifice.title" = "Feda adayı yok";
+/* bkz. en.lproj — C3 kabul edilmis borc (D4 bekleyen copy). */
 "forge.copyscroll.locked" = "Copy Scroll kilitli. Omegatsu düşüşlerinden ya da abonelikten kazanılır.";
 "forge.copyscroll.range" = "(yalnız Standard +0 → +9)";
 "forge.copyscroll.use" = "YERİNE COPY SCROLL KULLAN";

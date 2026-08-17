@@ -1006,6 +1006,9 @@
 "carousel.tempo.title" = "Set your tempo.";
 "carousel.tempo.body" = "Subscriptions speed the climb — inventory and LFA buff levels from day one. Optional, always. The training is free forever.";
 "carousel.cta.start" = "START PLAYING";
+/* C3 KABUL EDILMIS BORC (2026-08-17): kodda cagrisiz AMA BILEREK.
+   WelcomeCarouselHost:190 muhru: "I-13 SEE PLANS blogu KALDIRILDI... anahtar
+   tabloda KALDI (geri donus tek satir)". Silinmesi tarihli bir karari ciger. */
 "carousel.cta.plans" = "SEE PLANS";
 "carousel.next" = "Next";
 "error.ledger.title" = "The ledger is out of reach.";
@@ -1261,6 +1264,9 @@
 "forge.empty.items.reason" = "Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard.";
 "forge.empty.items.how" = "Earn them via Omegatsu drops or subscription rewards.";
 "forge.empty.sacrifice.title" = "No sacrifice candidates";
+/* C3 KABUL EDILMIS BORC (2026-08-17): cagrisiz ama muhtemelen BAGLANMAYI
+   BEKLIYOR -- plan D4 "QuantumForgeView Copy Scroll metinleri" bos-durum
+   kalemi olarak bekletiyor. Silmek yazilmis copy'yi kaybetmek olur. */
 "forge.copyscroll.locked" = "Copy Scroll locked. Earn from Omegatsu drops or subs.";
 "forge.copyscroll.range" = "(Standard +0 to +9 only)";
 "forge.copyscroll.use" = "USE COPY SCROLL INSTEAD";
