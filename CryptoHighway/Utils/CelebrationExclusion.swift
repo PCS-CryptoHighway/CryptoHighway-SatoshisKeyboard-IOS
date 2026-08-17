@@ -33,6 +33,50 @@ enum CelebrationExclusion {
     /// Purchase Ascension taç-giyme töreni görünür (MONEY IN). Achievement host
     /// bu pencerede sahnesini ERTELER (grant milestone'u çift full-screen olmasın).
     static var purchaseAscensionActive = false
+
+    /// 🔴 PARA KARARI EKRANDA (2026-08-17) — satın alma yüzeyi görünürken
+    /// auto-present tören AÇILMAZ.
+    ///
+    /// NASIL BULUNDU: yeni `sim-probe` aleti ilk koşuşunda `karne/probe/store.png`
+    /// karesini üretti ve satın alma ekranının ÜSTÜNDE set-tamamlama töreni
+    /// duruyordu — tier kartının metniyle üst üste binmiş, ikisi de okunmuyordu.
+    /// (İlk okumamda "iki tören birden" sandım; ölçtüm, ÇÜRÜDÜ: beş metnin
+    /// tamamı TEK törenden — `SetCompletionCeremonyView` başlık + set adı +
+    /// gövde + doktrin satırı + "devam için dokun"u birlikte çiziyor. Yarış
+    /// YOK; sorun törenin İNDİĞİ YER.)
+    ///
+    /// NEDEN BU BİR KUSUR — iki gerekçe, ikisi de deponun kendi yasası:
+    ///  1. OKUNABİLİRLİK: iki katman üst üste; oyuncu ne ödediğini ne
+    ///     kazandığını okuyamıyor.
+    ///  2. BASKI: bu depo ödeme butonunun 40pt üstündeki kimlik-aidiyet
+    ///     baskısını BİLEREK kaldırdı (`InsufficientBalanceSheet:60-75` —
+    ///     "ödeme butonunun 40pt üstünde baskı aracı olamaz"). Tam ekranı
+    ///     kaplayan bir kimlik töreni AYNI baskının daha güçlü hâlidir.
+    ///
+    /// NEDEN ERTELEME KAYIP DEĞİL: her iki host `quietForAutoPresent`i
+    /// DENEME ANINDA okuyor ve sessizlik gelene kadar yeniden deniyor —
+    /// tören kaybolmaz, para kararından SONRAYA kalır. Kazanılmış bir tören
+    /// silinmiyor, SIRAYA giriyor.
+    ///
+    /// ⚠ SIZMA RİSKİ VE NEDEN KABUL EDİLEBİLİR: bu bayrak `true` kalıp
+    /// temizlenmezse TÜM auto-present törenler sessizce ölür — kapsam
+    /// kaybının en pahalı biçimi. Üç koruma: (a) tek yazıcı var
+    /// (`PurchaseScreen`), (b) yazım `onAppear`/`onDisappear` ÇİFTİ (pushed
+    /// rota pop'ta onDisappear'ı ateşler; `modalSheetActive`in
+    /// `IdentityClaimCeremonyHost`teki deseniyle aynı), (c) DEBUG'da her iki
+    /// geçiş loglanır ki asılı kalan bayrak görünür olsun.
+    /// Router singleton OLMADIĞI için durumsuz (rota okuyan) alternatif yok;
+    /// ve bu dosyanın kendi kararı merkez bayraktan yana ("her host'un tek tek
+    /// hatırlaması yerine tek merkez kural").
+    static var moneySurfaceActive = false {
+        didSet {
+            #if DEBUG
+            if oldValue != moneySurfaceActive {
+                print("[CelebrationExclusion] moneySurfaceActive=\(moneySurfaceActive)")
+            }
+            #endif
+        }
+    }
     /// Celebration-anchored reveal kartı görünür (yeni hat tanıtımı).
     static var identityRevealActive = false
     /// Dalga 7 fix — Item drop popup'ı görünür: omegatsuActive modal
@@ -145,5 +189,8 @@ enum CelebrationExclusion {
             // sırasında FounderPeak/Daily/DojoReturn gibi auto-present kartlar
             // açılamaz (her host'un tek tek hatırlaması yerine tek merkez kural).
             && !purchaseAscensionActive
+            // 2026-08-17 — PARA KARARI: satın alma yüzeyi görünürken tören
+            // inmez (gerekçe `moneySurfaceActive` tanımında).
+            && !moneySurfaceActive
     }
 }

@@ -427,6 +427,19 @@ struct PurchaseScreen: View {
             // Girişte seçili sekme bir kez "senin" ışığıyla canlı gelir
             // (MLBB lobide main-hero'n parlar). Kuşanılmamışsa no-op.
             triggerTabBloom()
+
+            // 🔴 PARA KARARI EKRANDA (2026-08-17) — auto-present tören inmez.
+            // Bulgu `karne/probe/store.png` ile ÖLÇÜLDÜ: set-tamamlama töreni
+            // tam bu ekranın üstünde duruyordu, metinler üst üste binmişti.
+            // Gerekçe ve sızma korumaları `CelebrationExclusion` tanımında.
+            // BU EKRAN TEK YAZICIDIR; temizlik aşağıdaki `onDisappear`da.
+            CelebrationExclusion.moneySurfaceActive = true
+        }
+        .onDisappear {
+            // ÇİFTİN İKİNCİ YARISI — bu satır olmadan bayrak asılı kalır ve
+            // TÜM auto-present törenler sessizce ölür. `modalSheetActive`in
+            // `IdentityClaimCeremonyHost`teki set/clear deseniyle aynı.
+            CelebrationExclusion.moneySurfaceActive = false
         }
     }
 
