@@ -35,6 +35,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         // gönderim .utility kuyruğuna devredilir → 400 ms soğuk açılış bütçesi
         // korunur. FirebaseApp.configure()'dan ÖNCE çağrılır ki o zincirde
         // olabilecek bir çöküş bile bir sonraki açılışta görünsün.
+        // ÖLÇÜM ALTYAPISI (2026-08-17, DEBUG-only) — anlatım perdelerinin
+        // "görüldü" tohumu. Buraya konuyor çünkü perdelerin kararı sonradan
+        // OKUNUYOR (`DisclaimerViewModel.checkFirstLaunch`, carousel host,
+        // coachmark motoru); tohum onlardan ÖNCE yazılmazsa kare yine perde
+        // gösterir. Release'de gövdesi BOŞ, davranış değişmez.
+        // Gerekçe ve sözleşme: `Utils/ProbeDefaultsSeed.swift`.
+        ProbeDefaultsSeed.applyIfRequested()
+
         FunnelTelemetry.shared.beginSession()
         FunnelTelemetry.shared.installCrashHandlers()
         // 2026-08-16 — `unclean_shutdown` gerçek kurulumlarda %70'ti ve NEDENİ
