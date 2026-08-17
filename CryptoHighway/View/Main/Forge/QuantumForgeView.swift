@@ -20,6 +20,9 @@ struct QuantumForgeView: View {
     @State private var showForgeAnimation = false
     @State private var showForgeTutorial = false
     @State private var showFullPathCost = false
+    /// B3 — dövülen item'ın **kuşanma sahnesi**. `nil` = kapalı.
+    /// Emsal `Inventory.swift`: satıra tık → `fullScreenCover(item:)`.
+    @State private var stageItem: UserItem? = nil
     /// DI tören girişi — altar tek-atış reveal bayrağı (repeatForever YOK).
     @State private var didRevealEntry = false
 
@@ -174,7 +177,23 @@ struct QuantumForgeView: View {
                     onDismiss: {
                         showForgeAnimation = false
                         vm.resetForgeState()
-                    }
+                    },
+                    // B3 — dövülen gücü KUŞAN. Hedef `ItemStageView`, çünkü
+                    // kuşanmanın gerçekten olduğu tek yüzey orası ve İKİ oyunu
+                    // birden taşıyor (`EquipGame { dojo, market }`) — `UserItem`
+                    // hangi oyuna ait olduğunu SÖYLEMİYOR (ölçüldü: modelde
+                    // `gameSlug` yok), yani oyuncuyu iki ekipman ekranından
+                    // birine yollamak TAHMİN olurdu.
+                    //
+                    // ⚠ TAZELİK: dövülen item'ın SEVİYESİ değişti; elimizdeki
+                    // `vm.selectedItem` bayat olabilir ve bayat tier göstermek
+                    // yalandır. Defter `receiveValue`da (sonucun geldiği an,
+                    // yani bu törenden SANİYELER önce) `loadRefinableItems()`
+                    // ile yeniden okunuyor → taze kayıt `refinableItems`ta.
+                    // `resetForgeState` de zaten TAM BU aramaya güveniyor.
+                    // Bulunamazsa (item artık dövülemez = tavanda) sahne
+                    // AÇILMAZ, envantere inilir — orası sunucudan taze okur.
+                    onEquip: { b3OpenStage() }
                 )
                 .transition(.opacity)
             }
@@ -189,6 +208,40 @@ struct QuantumForgeView: View {
         .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
             if !showing { coachmark.startIfNeeded(.forge) }
         }
+        // B3 — kuşanma sahnesi. Envanterle AYNI sunum (fullScreenCover),
+        // çünkü oyuncunun gördüğü şey aynı ekran olmalı; forge'a özel ikinci
+        // bir item sahnesi ikilik üretirdi.
+        .fullScreenCover(item: $stageItem) { item in
+            ItemStageView(item: item)
+        }
+        #if DEBUG
+        // `-uiProbe forgenow` (2026-08-18) — B3'ün KANIT KARESİ kapısı.
+        // Sahne GERÇEK yolundan kurulur: aynı `forgeResult`, aynı overlay,
+        // aynı `onEquip`. Hedef item listeden alınır (uydurulmaz) — yoksa
+        // sahne kurulmaz, çünkü kanıt karesi gerçek veriyle çekilmelidir.
+        .onReceive(NotificationCenter.default.publisher(for: .debugStageForgeSuccess)) { _ in
+            guard let hedef = vm.selectedItem ?? vm.refinableItems.first else { return }
+            vm.selectedItem = hedef
+            vm.forgeResult = RefinementResultResponse(
+                success: true,
+                newLevel: hedef.level + 1,
+                tier: ItemTier.ancient.rawValue,
+                displayLevel: hedef.level + 1,
+                costPaid: RefinementCost(p1xAmount: 0, goldAmount: 0),
+                message: "",
+                boostItemsUsed: 0,
+                effectiveChance: 100,
+                equalLevelBonus: false
+            )
+            withAnimation { showForgeAnimation = true }
+        }
+        // `-uiProbe forgegate` — kapının ROTASINI sınar (B1'deki `dropgate`
+        // ile aynı sözleşme): törenin `onTapGesture`ının çağırdığı gövdenin
+        // AYNISI koşar. Kare `ItemStageView`ı gösteriyorsa kapı canlıdır.
+        .onReceive(NotificationCenter.default.publisher(for: .debugForgeEquipGate)) { _ in
+            b3OpenStage()
+        }
+        #endif
         .pageTitle(AppLocale.t("page.quantumForge"))
         .sheet(isPresented: $showItemPicker) {
             itemPickerSheet
@@ -237,6 +290,25 @@ struct QuantumForgeView: View {
     }
 
     // MARK: - Hero Section (LFALaserView mirror)
+
+    /// B3 — "kuşan" kapısının TEK gövdesi. Hem törenin `onEquip`i hem de
+    /// `-uiProbe forgegate` nöbeti BURAYI çağırır; nöbet kendi yolunu değil
+    /// ÜRETİM yolunu koşar, aksi hâlde kanıt değeri sıfır olurdu.
+    ///
+    /// ⚠ TAZELİK: dövülen item'ın seviyesi değişti ve bayat tier göstermek
+    /// yalandır. Defter sonucun geldiği an `loadRefinableItems()` ile
+    /// yeniden okunuyor (bu törenden saniyeler önce) → taze kayıt orada.
+    /// Bulunamazsa (item artık dövülemez = tavanda) sahne AÇILMAZ, envantere
+    /// inilir; orası sunucudan taze okur. Arama `vm.selectedItem` üzerinden
+    /// yapılıyor ki `resetForgeState`in ÖNCE ya da SONRA koşması fark etmesin.
+    private func b3OpenStage() {
+        let hedefId = vm.selectedItem?.id
+        if let hedefId, let taze = vm.refinableItems.first(where: { $0.id == hedefId }) {
+            stageItem = taze
+        } else {
+            router.pushInventory()
+        }
+    }
 
     private var heroSection: some View {
         VStack(spacing: normalizeHeight(20)) {

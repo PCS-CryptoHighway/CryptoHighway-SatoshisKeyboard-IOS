@@ -1427,6 +1427,26 @@ struct MainTabView: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 9.0) {
                             NotificationCenter.default.post(name: .dropOpenInventory, object: nil)
                         }
+                    // B3 KANIT KARESİ — forge başarısından sonra "kuşan"
+                    // kapısı çiziliyor mu. Önce Forge ekranına inilir,
+                    // defter yüklensin diye beklenir, sonra tören sahnelenir.
+                    case "forgenow":
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                            router.pushQuantumForge()
+                        }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
+                            NotificationCenter.default.post(name: .debugStageForgeSuccess, object: nil)
+                        }
+                    case "forgegate":
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                            router.pushQuantumForge()
+                        }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
+                            NotificationCenter.default.post(name: .debugStageForgeSuccess, object: nil)
+                        }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 9.0) {
+                            NotificationCenter.default.post(name: .debugForgeEquipGate, object: nil)
+                        }
                     default: break
                     }
                 }

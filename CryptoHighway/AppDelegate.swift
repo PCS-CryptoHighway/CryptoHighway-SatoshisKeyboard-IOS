@@ -204,6 +204,14 @@ extension Notification.Name {
     /// (Omegatsu sonucu beklemeden). Emsal: `postFounderRealizePop`.
     /// **Release'e derlenmez.** Kanıt karesi olmadan B1 "indi" sayılmaz.
     static let debugStageItemDrop = Notification.Name("debugStageItemDrop")
+
+    /// `-uiProbe forgenow` — forge BAŞARI törenini sahneye koyar.
+    /// Aynı gerekçe: tören yalnız gerçek bir dövme başarısında doğuyor,
+    /// yani B3'ün kapısı simülatörde kanıtlanamazdı. **Release'e derlenmez.**
+    static let debugStageForgeSuccess = Notification.Name("debugStageForgeSuccess")
+
+    /// `-uiProbe forgegate` — B3 kapısının ROTA nöbeti.
+    static let debugForgeEquipGate = Notification.Name("debugForgeEquipGate")
     #endif
     static let gameActionPerformed = Notification.Name("gameActionPerformed")
     static let barbellToggled = Notification.Name("barbellToggled")

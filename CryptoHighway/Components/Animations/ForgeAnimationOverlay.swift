@@ -14,6 +14,10 @@ struct ForgeAnimationOverlay: View {
     var itemCode: String? = nil
     var imageUrl: String = ""
     let onDismiss: () -> Void
+    /// B3 — BAĞ ZİNCİRİ: başarıdan sonraki **ileri kapı** (kuşan).
+    /// `nil` ise satır HİÇ çizilmez → çağıranı olmayan yerde sıfır değişiklik,
+    /// ıska dalında zaten hiç mount olmaz (`successContent` içinde).
+    var onEquip: (() -> Void)? = nil
 
     /// Erken dismiss'te (t≈1.2 tap) Primal'ın t=1.4-3.0 gecikmeli haptik/ses
     /// closure'ları hayalet titreşim atmasın — lifecycle guard.
@@ -135,6 +139,37 @@ struct ForgeAnimationOverlay: View {
                         tierUpgradeText
                     } else {
                         normalSuccessText
+                    }
+                    // B3 — BAĞ ZİNCİRİ (2026-08-18): dövdüğün güç KUŞANILSIN.
+                    // Ölçüm: bu törenin `onDismiss`i yalnız `resetForgeState()`
+                    // çağırıyordu ve `QuantumForgeView`in TEK çıkışı
+                    // `pushPurchase` idi — yani oyuncu item'ını güçlendiriyor,
+                    // tören bitiyor ve önündeki tek kapı MAĞAZA oluyordu.
+                    // Güç kullanılmadan kalıyordu; `ItemDropPopup`ta kapatılan
+                    // kopmanın (B1) birebir ikizi.
+                    //
+                    // Kapı YALNIZ BAŞARIDA çizilir (bu blok `successContent`
+                    // içinde) — ıskada kuşanacak yeni bir şey yok ve o an
+                    // ileri kapı göstermek bedeli örtmek olurdu.
+                    //
+                    // Dil B1 ile AYNI gramerde: `<durum> · <sonraki eylem>` +
+                    // chevron; buton değil. İki tören tek dil konuşur.
+                    if let onEquip {
+                        HStack(spacing: normalizeWidth(4)) {
+                            Text(AppLocale.t("forge.success.wear"))
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: normalize(7), weight: .bold))
+                        }
+                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .tracking(2)
+                        .padding(.top, normalizeHeight(6))
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            guard phase == .result else { return }
+                            onDismiss()
+                            onEquip()
+                        }
                     }
                 }
             }
