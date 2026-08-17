@@ -581,7 +581,15 @@ struct LFAPlayView: View {
                     .allowsHitTesting(false)
                     .aspectRatio(1, contentMode: .fit)
                     // Ayarlardan "Ambient World" kapalıysa volumetrik aura render edilmez.
-                    .background { if EffectsSettings.ambientOn { focusChamberAura } }
+                    // V23(a) (2026-08-17) — DIŞ KAPI KALDIRILDI. Eskiden AURANIN
+                    // TAMAMI `ambientOn`a bağlıydı: ayar kapatılınca sayının KENDİ
+                    // IŞIK KAYNAĞI yok oluyor, 72pt hero DÜZ METNE düşüyor ve
+                    // oyuncunun kendi dokunuşunun görsel cevabı (L3 tap flash)
+                    // SÖNÜYORDU. Oysa panel "Ambient World" (İDLE HAREKET) diyor,
+                    // "ışıksız oda" DEMİYOR — kapı sözünden fazlasını alıyordu.
+                    // Ayrım artık auranın İÇİNDE: statik çekirdek + tap flash her
+                    // zaman; yalnız NEFES TERİMİ ve L1 skirt ambient'e bağlı.
+                    .background { focusChamberAura }
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(4))
                     .coachmarkAnchor("lfa.game")
@@ -1615,15 +1623,27 @@ struct LFAPlayView: View {
         // (tap vuruşu → sıcak çekirdek), glowBreath (ambient nefes), chamberAccent
         // (faz rengi cyan/amber/purple). Emblem/sayıyı ÖRTMEZ — additive haleler.
         let accent = chamberAccent
-        let breath = glowBreath
+        // V23(a) — NEFES TERİMİ ambient'e bağlı, IŞIĞIN KENDİSİ değil.
+        // `glowBreath` sürücüsü zaten `AmbientGate.legacyLoopAllowed` ile
+        // sarılı (N-02), yani kapalıyken statik başlangıç değerinde kalır;
+        // burada terimi SIFIRLAMAK panelin sözünü birebir tutar: "idle
+        // hareket" gider, oda ışıksız KALMAZ.
+        let ambient = EffectsSettings.ambientOn
+        let breath = ambient ? glowBreath : 0
         let flash = chamberFlash
         return ZStack {
-            // L1 SKIRT — plain blend, nefesle yaşayan geniş gövde (blur YOK, gradient yumuşak).
-            RadialGradient(
-                colors: [accent.opacity(0.06 + breath * 0.55), accent.opacity(0.02), .clear],
-                center: .center, startRadius: 0, endRadius: normalize(240)
-            )
+            // L1 SKIRT — nefesle YAŞAYAN geniş gövde → bu bir ambient hareket,
+            // ayar kapalıyken çizilmez (tek gerçek "idle hareket" katmanı).
+            if ambient {
+                RadialGradient(
+                    colors: [accent.opacity(0.06 + breath * 0.55), accent.opacity(0.02), .clear],
+                    center: .center, startRadius: 0, endRadius: normalize(240)
+                )
+            }
             // L2 MID BODY — faz-renkli kalp (cyan/amber/purple), plusLighter.
+            // V23(a): TABAN GENLİĞİ (0.10) + flash HER ZAMAN render; `breath`
+            // terimi ambient kapalıyken 0'a düşer. Sayı ışık kaynağı OLMAYA
+            // devam eder.
             // BLUR KALDIRILDI (perf: blur GPU'da pahalı, kullanıcı "kasıyor" — radial
             // zaten yumuşak). endRadius biraz büyütüldü ki yumuşaklık korunsun.
             RadialGradient(
@@ -1632,6 +1652,10 @@ struct LFAPlayView: View {
             )
             .blendMode(.plusLighter)
             // L3 HOT CORE — beyaza patlayan ışık kaynağı (her tap blow-out). BLUR YOK.
+            // V23(a): nefes terimi HİÇ YOK, tamamen TAP-SÜRÜCÜLÜ → ambient
+            // ayarıyla ilgisi yok ve her zaman çizilir. Bu katman oyuncunun
+            // kendi dokunuşuna DÜNYANIN CEVABIDIR; onu ambient'e bağlamak
+            // "eylemin cevabını süs sayma" hatasıydı.
             RadialGradient(
                 colors: [Color.white.opacity(0.10 + flash * 0.42), accent.opacity(0.14 + flash * 0.30), .clear],
                 center: .center, startRadius: 0, endRadius: normalize(80) + flash * normalize(22)
