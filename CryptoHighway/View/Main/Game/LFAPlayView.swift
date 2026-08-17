@@ -119,6 +119,23 @@ struct LFAPlayView: View {
     private let coachTimer = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
     private let apsTimer = Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()
 
+    // ── V19 GİRİŞ KADANSI (2026-08-17) — üç TEK-ATIŞ bayrağı.
+    //
+    // `ItemStageView.enter()` tek-atış bir VARIŞ kuruyor (lit → heroIn → bandIn
+    // → actionsIn); LFA Play'de hiçbir şey yoktu: tüm ekran AYNI frame'de
+    // beliriyordu. Yani sahne, oyuncu ODAYA GİRMEDEN önce zaten kurulmuş
+    // oluyordu.
+    //
+    // 🔴 KRİTİK KISIT (spec R5 — "EN PAHALI OLASI HATA"): `MultiTouchTapView`
+    // ZStack'te AYRI bir kardeştir (`:440`) ve kadansa DAHİL EDİLMEZ — 0.
+    // frame'den itibaren canlı kalır. Varış hiçbir tap'i yemez. Ölçüldü:
+    // tap yüzeyi VStack'in dışında, `gameArea` zaten `.allowsHitTesting(false)`.
+    // Ayrıca `actionButtons` opacity-0 iken de hit-test'e AÇIK kalır (SwiftUI
+    // davranışı) — yani güvenli tarafa düşüyor: girdi KAYBOLMUYOR.
+    @State private var floorLit = false
+    @State private var heroSettled = false
+    @State private var railIn = false
+
     fileprivate enum CoachIntensity { case soft, medium, hard }
 
     /// Pencere AÇIK ya da faz KOŞUYOR — OMEG künyesinin doğru olduğu iki hâl.
@@ -421,6 +438,10 @@ struct LFAPlayView: View {
                 // pencere kapanınca snap bırakır. COARSE pencere bayrağı (tap-frekansı
                 // DEĞİL), LFA mekaniğine temassız.
                 anticipating: lfaStore.canOmegatsu && !lfaStore.isOmegatsuActive,
+                // V19 — varışın İLK beat'i ("önce ışık"). Düz Bool, reaktif
+                // kaynak DEĞİL. Sıra struct'taki bildirim sırasına uyar
+                // (derleyici bunu yakaladı: 'anticipating must precede floorLit').
+                floorLit: floorLit,
                 // TAP-DRIVEN — her tap/swipe: logo ring 2&3 yön çevirir + tap-hızıyla
                 // İÇİNE girer (video animasyonu). Tetik .chwWarpPulse (triggerPump'ta
                 // post; chamberFlash "dünya cevabı" emsali); tap-zone'a temassız.
@@ -553,6 +574,10 @@ struct LFAPlayView: View {
                 // Kart görseli — chamber bg + combo display. Hit-test off;
                 // boş alanlar altındaki MultiTouchTapView'e tap'i geçirir.
                 gameArea
+                    // V19 — İKİNCİ beat: "sen". `gameArea` ZATEN hit-test kapalı,
+                    // yani bu salt görsel; tap yüzeyi etkilenmez.
+                    .opacity(heroSettled ? 1 : 0)
+                    .offset(y: heroSettled ? 0 : normalizeHeight(10))
                     .allowsHitTesting(false)
                     .aspectRatio(1, contentMode: .fit)
                     // Ayarlardan "Ambient World" kapalıysa volumetrik aura render edilmez.
@@ -576,6 +601,10 @@ struct LFAPlayView: View {
 
                 // Action buttons — kart dışında, alt kısımda. Button hit-region korunur.
                 actionButtons
+                    // V19 — ÜÇÜNCÜ beat: "araçların". Butonlar opacity-0 iken de
+                    // hit-test'e AÇIK kalır → varış bir dokunuşu YEMEZ.
+                    .opacity(railIn ? 1 : 0)
+                    .offset(y: railIn ? 0 : normalizeHeight(10))
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(8))
                     .padding(.bottom, normalizeHeight(40))
@@ -617,6 +646,12 @@ struct LFAPlayView: View {
         .onAppear {
             haptic.prepare()
             heavyHaptic.prepare()
+            // SAHNE VARIŞI — "bir yere geldim" bir SIRALAMADIR: önce ışık,
+            // sonra sen, sonra araçların. Aynı anda gelirse hiçbiri gelmemiş
+            // olur. Üçü de TEK ATIŞ (repeatForever YOK).
+            withAnimation(.easeOut(duration: 0.35)) { floorLit = true }
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.85).delay(0.12)) { heroSettled = true }
+            withAnimation(.easeOut(duration: 0.40).delay(0.28)) { railIn = true }
             // K2 — kalıcı isimlendirme bayrakları @State'e bir kez tohumlanır
             // (tap yolunda AppStorage okuması yasak).
             apsNamed = apsNamedStored
@@ -725,6 +760,11 @@ struct LFAPlayView: View {
                 idleSubtitleBreath = 0.45
                 tierRing = 0
                 comboTierPulse = 1.0
+                // V19 ZORUNLU CLEANUP — hızlı tab geçişinde YARIM KADANS
+                // kalmasın (S15: LFA ↔ Activity 10 kez geçiş → ghost yok).
+                floorLit = false
+                heroSettled = false
+                railIn = false
             }
         }
         .onReceive(coachTimer) { _ in

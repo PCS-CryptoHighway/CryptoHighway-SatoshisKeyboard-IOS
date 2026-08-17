@@ -92,6 +92,13 @@ struct FocusChamberEnvironment: View {
     /// snap ile bırakır. State-driven COARSE bayrak (tap-frekansı DEĞİL); repeatForever
     /// YOK. LFA-only sinyal; diğer call-site'larda default false.
     var anticipating: Bool = false
+
+    /// V19 (2026-08-17) — GİRİŞ KADANSININ İLK BEAT'İ ("önce ışık").
+    /// Düz `Bool`, reaktif kaynak DEĞİL — dosyanın kendi deseni (`worn`,
+    /// `phase`, `bossActive`, `anticipating` hepsi düz değer). Varsayılan
+    /// `true`: `ActivityView` ve `CryptoView` çağrıları BİREBİR aynı kalır,
+    /// yalnız `LFAPlayView` kadansı sürer.
+    var floorLit: Bool = true
     /// İçine-giriş (drive-into) YALNIZ LFA + Activity'de (attack/skill anı). Heater
     /// vb. yalnız zıt-dönen logoyu gösterir (derinlik yok). Video animasyonu bu true
     /// iken; tetik `.chwWarpPulse` notification'ı (LFAPlayView + InstantComboView post eder).
@@ -264,6 +271,9 @@ struct FocusChamberEnvironment: View {
             // Sıfır @State, sıfır animasyon, sıfır YENİ blur (tetsu'nun mevcut
             // blur 12'si korunur). `energy` YALNIZ opacity'yi ölçekler.
             floor(cfg, w: w, h: h, energy: energy)
+                // V19 — varışın İLK beat'i: oda ışığı. Zemin belirmeden hero
+                // gelmez; "bir yere geldim" bir SIRALAMADIR.
+                .opacity(floorLit ? 1 : 0)
 
             // 3+4) İmza motif + ambient parçacıklar — "Ambient World" ayarına tabi
             // (panel dürüstlüğü: kapalıyken yaşayan dünya katmanları çizilmez).
