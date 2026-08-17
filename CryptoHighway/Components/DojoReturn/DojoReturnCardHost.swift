@@ -35,6 +35,34 @@ struct DojoReturnCardHost: View {
     // Z-12 — aradan geçen süre İSİMLENDİRİLİR (suçlamaz): son chain damgası
     // yerel gerçek; 2+ günse tek soluk satır. Veri yoksa satır hiç çizilmez.
     @AppStorage("lfaLastChainTs") private var lastChainTs: Double = 0
+    /// 🔒 SÜRE MATEMATİĞİ DOĞRUDUR — UTC'ye ÇEVRİLMEYECEK (2026-08-17).
+    ///
+    /// Bu satır bir K1 sınıfı kusur SANILDI ve UTC'ye çevrildi; ölçüm
+    /// ÇÜRÜTTÜ ve değişiklik GERİ ALINDI. Kayda geçer, çünkü aynı yanlış
+    /// düzeltme bir sonraki denetimde tekrar önerilecektir.
+    ///
+    /// REFERANSI EKRANDAKİ CÜMLE BELİRLER, ve cümle bir SÜRE iddiasıdır:
+    ///     EN "%d DAYS AWAY"  ·  TR "%d GÜN ARADAN SONRA"
+    /// "N gün uzaktaydın" — takvim atlaması değil, GEÇEN SÜRE. UTC gün farkı
+    /// bunu ABARTIR:
+    ///     pazartesi 23:59 zincir · çarşamba 00:01 dönüş
+    ///       gerçek yokluk ≈ **24 saat** (1 gün)
+    ///       UTC gün farkı  = **2**  → ekranda "2 DAYS AWAY" = YANLIŞ
+    /// Yani UTC'ye çevirmek kusuru düzeltmez, cümleyi yalancı yapar.
+    ///
+    /// ⚖ KURAL — GÜN SAYISI, REFERANSININ SAATİNDE ÖLÇÜLÜR (tam metni
+    /// `DayClock.swift` başlığında): sunucunun PUANLADIĞI şeyi sayıyorsan UTC
+    /// (`MainTabView.streakAtRisk` · `StreakHubView.computeActivityPhase` —
+    /// K1 orada haklıydı, seri UTC'de kesiliyor); oyuncunun YAŞADIĞI süreyi
+    /// söylüyorsan süre matematiği (burası). İkisini karıştırmak, K1'in
+    /// kapattığı hatanın AYNA GÖRÜNTÜSÜDÜR.
+    ///
+    /// ⓘ Ve doktrin belgesinin (`CHAIN_NESTING_VERDICTS.md:79`) `lastChainTs`
+    /// şikâyeti BU SATIR İÇİN DEĞİL: orada eleştirilen şey, cihaz-yerel
+    /// damganın FAZ 1.7 YÖNLENDİRME KAPISINA tek kaynak yapılmasıydı
+    /// (yeniden kurulumda 0 → o gün antrenman yapan oyuncu yine yönlendirilir).
+    /// O genişletmeye HAYIR hükmü verildi — gerekçesi `MainTabView`
+    /// `handleRootAppear` içindeki mühürde.
     private var daysAway: Int {
         guard lastChainTs > 0 else { return 0 }
         return Int((Date().timeIntervalSince1970 - lastChainTs) / 86_400)

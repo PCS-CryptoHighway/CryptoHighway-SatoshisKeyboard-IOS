@@ -1103,6 +1103,42 @@ struct MainTabView: View {
             // karşı exactly-once; carousel bitmese bile 2. oturumda re-land yok).
             // Doğrudan @State ataması tabBinding.set'i çağırmaz → sessiz landing.
             // Mekanik/gesture/combo temassız; yalnız başlangıç tab seçimi.
+            //
+            // ═══ 🔒 GENİŞLETME HÜKMÜ — "GÜNÜN İLK İNİŞİ" (FAZ 1.7) = HAYIR ═══
+            // 2026-08-17. Envanter kalemi [161] bu genişletmeyi ("her kullanıcı
+            // / her gün", `dojoLandedDayKey`) bir EVET/HAYIR onayı olarak
+            // taşıyordu. Uygulanmadı ve UYGULANMAYACAK. Gerekçe tercih değil;
+            // üçü de `Doctrine/CHAIN_NESTING_VERDICTS.md`in KENDİ hükmünden:
+            //
+            //  1. ÜRÜN ZARARI — belge bunu "TEK GERÇEK ÜRÜN ZARARI" ilan ediyor
+            //     (:41): genişletmek, "AÇIK KALDIRAÇLI POZİSYONU olan abonenin
+            //     uygulamayı pozisyonunu kontrol etmek için açtığında önce
+            //     oyuna düşmesi" demek. ÖDEYEN oyuncunun canlı pozisyonu
+            //     üstündeki kontrolünü bir alışkanlık döngüsü için almak,
+            //     dürüst-Octalysis kararının tam karşıtı.
+            //  2. KABUL ÖLÇÜTÜ KENDİ VERİSİYLE KARŞILANAMIYOR — belge (:79) iki
+            //     BAĞIMSIZ ihlal sayıyor: (i) `dojoLandedDayKey` ile sunucunun
+            //     `dayKeyUtc` sınırı uyuşmazsa zinciri az önce bitiren oyuncu
+            //     yönlendirilir; (ii) `lastChainTs` cihaz-yerel `@AppStorage` →
+            //     YENİDEN KURULUMDA/YENİ CİHAZDA 0, yani o gün antrenman yapmış
+            //     oyuncu YİNE yönlendirilir. İkisi de özelliğin §10 kabul
+            //     satırını ("bugün zincir yapmış oyuncu yönlendirilmez") ihlal
+            //     eder. Kabul ölçütü kendi veri kaynağıyla karşılanamayan
+            //     özellik hazır DEĞİLDİR.
+            //  3. GETİRİ ÖLÇÜLMEMİŞ — D1/D7 tutma §4.10.D.5'te ARAŞTIRILMADI.
+            //     Bilinen bir zararı bilinmeyen bir kazanç için almak, ölçümün
+            //     verebileceği bir karar değil.
+            //
+            // VE AŞAĞIDAKİ DAR KAPSAM ZATEN NİYETİ TESLİM EDİYOR: onboarding'in
+            // "LFA = kalp" vaadi ilk oturumda kapanıyor; genişletmenin eklediği
+            // tek şey mevcut (ve ödeyen) oyuncuya sürtünme.
+            //
+            // YENİDEN AÇILIRSA ÖN KOŞUL (belgenin kendi FIX'leri, ikisi birden):
+            //   · `positionsVM.openPositions` boş değilse yönlendirme ATLANIR
+            //     (ya da likidasyon bildiriminden gelindiyse),
+            //   · gün anahtarı sunucu `signalProgress`/streak ile CROSS-CHECK
+            //     edilir — cihaz-yerel damga tek kaynak olamaz.
+            // Reader'ın vetosu saklı; denetim gerekçesiz genişletirse: REJECTED.
             if showStreakTab, welcomeCarouselPending, !firstSessionLanded {
                 firstSessionLanded = true
                 selectedTab = .streak

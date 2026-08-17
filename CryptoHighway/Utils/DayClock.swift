@@ -18,6 +18,39 @@
 //  zaten uyguladığı kesim anını oyuncunun KENDİ SAAT DİLİMİNDE göstermek.
 //  Yani bu dosya bir mekanik değiştirmez; **görünmeyen bir kuralı görünür kılar.**
 //
+//  ═══ ⚖ KURAL — GÜN SAYISI, REFERANSININ SAATİNDE ÖLÇÜLÜR (2026-08-17) ════
+//  Bu dosya "her gün sayımı UTC olsun" DEMEZ; o aşırı düzeltme olurdu. Ayrım
+//  REFERANSTA:
+//
+//    · Saydığın şeyi SUNUCU PUANLIYORSA (chain · streak · quest ilerlemesi)
+//      → **UTC** (`utcDayDifference`). Sunucu günü `Date.UTC(y,m,d)` ile
+//      kesiyor; cihaz saatiyle saymak oyuncunun ALEYHİNE yanlış cevap verir
+//      ve seri sessizce kırılır. K1 (2026-08-12) bu sınıfı
+//      `MainTabView.streakAtRisk` + `StreakHubView.computeActivityPhase`te
+//      kapattı ve orada HAKLIYDI.
+//
+//    · Saydığın şey oyuncunun KENDİ YAŞADIĞI SÜREYSE ("kaç gün uzaktaydın",
+//      "bu ekrana en son ne zaman baktın") → **süre / cihaz-yerel MEŞRUDUR**.
+//      İki emsal, ikisi de bilerek öyle ve gerekçesi yerinde yazılı:
+//      `DojoReturnCardHost.daysAway` (süre matematiği) ·
+//      `OrderHubView.computeDiff` (cihaz-yerel takvim).
+//
+//  ═══ 🔴 VE BU KURAL BİR KEZ YANLIŞ UYGULANDI — KAYDA GEÇER ══════════════
+//  2026-08-17'de `DojoReturnCardHost.daysAway` "K1'in atladığı üçüncü site"
+//  sanılıp UTC'ye çevrildi, sonra ÖLÇÜMLE geri alındı. Çürüten şey EKRANDAKİ
+//  CÜMLEYDİ: `"%d DAYS AWAY"` / `"%d GÜN ARADAN SONRA"` bir SÜRE iddiasıdır.
+//    pazartesi 23:59 zincir · çarşamba 00:01 dönüş → gerçek yokluk ≈ 24 saat
+//    ama UTC gün farkı 2 → ekran "2 DAYS AWAY" derdi = YALAN.
+//  DERS: referansı belirleyen şey verinin kaynağı değil, **CÜMLENİN NE İDDİA
+//  ETTİĞİ**. Aynı `lastChainTs` damgası bir yerde UTC'yle (streak risk), başka
+//  yerde süreyle (yokluk anlatısı) okunmalıdır — ve bu bir tutarsızlık değil.
+//
+//  ⚠ SÜRE ≠ TAKVİM: `interval / 86400` bir SÜREdir ("2g kaldı", "72 saat
+//  geçti"); repoda 11 kullanımı ölçüldü, hepsi süre ve hepsi doğru. Bir TAKVİM
+//  sorusunu ("bugün zincir yapıldı mı") süreyle cevaplamak gün sınırlarını
+//  kaydırır — ama tersi de geçerlidir: bir SÜRE cümlesini takvimle cevaplamak
+//  cümleyi abartır.
+//
 
 import Foundation
 

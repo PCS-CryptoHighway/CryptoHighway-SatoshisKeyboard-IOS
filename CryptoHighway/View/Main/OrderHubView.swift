@@ -724,6 +724,23 @@ private struct OrderHomecomingBanner: View {
 
         guard let prevSeen else { return ([], 0) } // ilk ziyaret → tohumla, banner yok
         let last = Date(timeIntervalSince1970: prevSeen)
+        // 🔒 SEALED-by-referent (2026-08-17): `Calendar.current` (cihaz-yerel)
+        // BURADA DOĞRUDUR ve UTC'ye çevrilmeyecek. Gerekçe, K1'in söktüğü
+        // `Calendar.current.isDateInToday` ile ARADAKİ FARK:
+        //
+        //   · K1'in kapattığı yerlerde referans SUNUCUNUN puanladığı şeydi
+        //     (chain/streak, `Date.UTC` ile kesiliyor) → cihaz saati yanlış
+        //     cevap veriyordu ve seri sessizce kırılıyordu.
+        //   · BURADA referans `ordersHomecomingLastSeen`: oyuncunun BU EKRANA
+        //     en son ne zaman baktığı. Tamamen yerel bir olgu, sunucu
+        //     karşılığı YOK, ve anlatı "sen yokken şunlar oldu" — yani
+        //     oyuncunun KENDİ günleri. Bunu UTC'ye çevirmek cümleyi daha
+        //     doğru değil daha SOĞUK yapardı (00:00 UTC = TR 03:00; gece
+        //     bakan oyuncuya "1 gün önce" yerine "2 gün önce" denirdi).
+        //
+        // KURAL (tek cümle, `DojoReturnCardHost.daysAway` başlığında da yazılı):
+        // **gün sayısı, REFERANSININ saatinde ölçülür.** Denetim burayı UTC'ye
+        // çevirmek isterse: REJECTED — referans yerel.
         let away = Calendar.current.dateComponents([.day], from: last, to: Date()).day ?? 0
         guard away >= 1 else { return ([], 0) } // aynı gün → dönüş anlatısı yok
 
