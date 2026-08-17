@@ -48,15 +48,15 @@ struct LFAItemEquipSection: View {
             isPresented: $showActionSheet,
             titleVisibility: .visible
         ) {
-            Button("Swap Item") {
+            Button(AppLocale.t("item.swap")) {
                 lfaVM.fetchAvailableItems()
                 showPickerSheet = true
             }
-            Button("Unequip", role: .destructive) {
+            Button(AppLocale.t("item.unequip"), role: .destructive) {
                 guard let slot = selectedSlot else { return }
                 lfaVM.unequipItem(slot: slot)
             }
-            Button("Cancel", role: .cancel) {}
+            Button(AppLocale.t("common.cancel"), role: .cancel) {}
         }
     }
 

@@ -121,7 +121,7 @@ struct TutorialHubView: View {
                 }
             }
         }
-        .navigationTitle("Tutorials")
+        .navigationTitle(AppLocale.t("chrome.tutorials"))
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $selectedDestination) { destination in
             destinationView(for: destination)

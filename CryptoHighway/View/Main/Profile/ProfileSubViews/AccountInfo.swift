@@ -288,13 +288,13 @@ struct AccountInfo: View {
             // bayrakları sıfırlıyordu → oyuncu, sunucuda karşılığı olmayan
             // bir oturumla oyunun içinde kalıyordu (her istek düşer, hiçbir
             // şey söylenmez). Çıkış artık ilerleten aksiyondur.
-            Button("Sign Out", role: .cancel) {
+            Button(AppLocale.t("account.signOut"), role: .cancel) {
                 userVM.isDeleteAuthUserLoading = false
                 reauthPassword = ""
                 SessionManager.shared.signOut()
             }
 
-            Button("Confirm and Delete", role: .destructive) {
+            Button(AppLocale.t("account.confirmDelete"), role: .destructive) {
                 userVM.confirmReauthAndDelete(password: reauthPassword) {
                     SessionManager.shared.signOut()
                 }

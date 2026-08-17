@@ -54,7 +54,7 @@ struct AchievementsTeaserCard: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Text("Achievements")
+                        Text(AppLocale.t("chrome.achievements"))
                             .font(.dmSans(normalize(15), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                         Spacer()

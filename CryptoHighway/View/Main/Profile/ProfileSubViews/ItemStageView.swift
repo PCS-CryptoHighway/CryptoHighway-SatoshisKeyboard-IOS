@@ -125,7 +125,7 @@ struct ItemStageView: View {
                     if let game = slotDialogGame { equip(game, slot: slot) }
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(AppLocale.t("common.cancel"), role: .cancel) {}
         }
         // LIST ON TERMINAL — MEVCUT OpenMerchant + createStoreItem akışının
         // ön-dolu sürümü (envanter picker'ı atlanır; sahiplik dili).
@@ -438,7 +438,7 @@ struct ItemStageView: View {
             } else if let slot = dojoEquippedSlot {
                 HStack(spacing: normalizeWidth(8)) {
                     bandStatus("EQUIPPED · DOJO SLOT \(slot)", color: accent)
-                    bandButton("UNEQUIP", prominent: false) {
+                    bandButton(AppLocale.t("item.unequip.upper"), prominent: false) {
                         inlineError = nil
                         lfaVM.unequipItem(slot: slot)
                     }
@@ -447,16 +447,16 @@ struct ItemStageView: View {
             } else if let slot = marketEquippedSlot {
                 HStack(spacing: normalizeWidth(8)) {
                     bandStatus("EQUIPPED · MARKET SLOT \(slot)", color: accent)
-                    bandButton("UNEQUIP", prominent: false) {
+                    bandButton(AppLocale.t("item.unequip.upper"), prominent: false) {
                         inlineError = nil
                         lfaVM.unequipCryptoItem(slot: slot)
                     }
                     .frame(width: normalizeWidth(110))
                 }
             } else if isDojoRelic {
-                bandButton("EQUIP TO DOJO", prominent: true) { requestEquip(.dojo) }
+                bandButton(AppLocale.t("item.equip.dojo"), prominent: true) { requestEquip(.dojo) }
             } else if isMarketRelic {
-                bandButton("EQUIP TO MARKET", prominent: true) { requestEquip(.market) }
+                bandButton(AppLocale.t("item.equip.market"), prominent: true) { requestEquip(.market) }
             }
             // Üyelik henüz çözülmediyse (listeler yükleniyor) İDDİA YOK —
             // bant yalnız kanıtlanmış aksiyonu gösterir.

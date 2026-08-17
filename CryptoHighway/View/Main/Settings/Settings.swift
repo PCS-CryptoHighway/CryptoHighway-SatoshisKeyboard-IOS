@@ -113,7 +113,7 @@ extension Settings {
                 SettingsSectionTitle(title: "General", accent: worn != nil ? Color.brandCyan : nil)
 
                 SettingsSectionCard {
-                    SettingsSectionRow(title: "Notifications") {
+                    SettingsSectionRow(title: AppLocale.t("chrome.notifications")) {
                         router.pushNotificationsSettings()
                     }
                     SettingsDivider()

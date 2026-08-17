@@ -172,7 +172,7 @@ extension Profile {
 
             ProfileItem(
                 itemImageName: "email",
-                itemTitle: "Notifications",
+                itemTitle: AppLocale.t("chrome.notifications"),
                 buttonVisible: false,
                 isExpanded: $vm.notificationsExpanded,
                 section: vm.notificationsSection,
@@ -280,7 +280,7 @@ extension Profile {
             // player always finds guides in one tap.
             ProfileItem(
                 itemImageName: "Logo",
-                itemTitle: "Tutorials",
+                itemTitle: AppLocale.t("chrome.tutorials"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $vm.tutorialsExpanded,

@@ -64,7 +64,7 @@ struct AchievementsView: View {
                 }
             }
         }
-        .navigationTitle("Achievements")
+        .navigationTitle(AppLocale.t("chrome.achievements"))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             vm.recompute(userVM: userVM, signalVM: signalVM)

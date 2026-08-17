@@ -47,7 +47,7 @@ struct Friends: View {
                                 )
                                 .foregroundStyle(.red)
                                 .padding(.top, normalizeHeight(16))
-                            Button("Retry") {
+                            Button(AppLocale.t("common.retry")) {
                                 friendsVM.loadFirstPage(forceRefresh: true)
                             }
                             .font(.dmSans(normalize(14), weight: .semibold))
@@ -133,7 +133,7 @@ struct Friends: View {
                                 )
                                 .foregroundStyle(.red)
                                 .padding(.top, normalizeHeight(16))
-                            Button("Retry") {
+                            Button(AppLocale.t("common.retry")) {
                                 friendsVM.loadRequestFirstPage(
                                     forceRefresh: true
                                 )

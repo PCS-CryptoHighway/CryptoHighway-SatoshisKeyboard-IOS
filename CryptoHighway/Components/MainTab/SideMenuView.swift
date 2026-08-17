@@ -145,7 +145,7 @@ struct SideMenuView: View {
                                         handleAction { router.pushLeaderBoard(context: .lfa) }
                                     }
                                     // C-10 — okunmamis bildirim yapragi (notice: okununca soner).
-                                    MenuRowButton(icon: "bell", title: "Notifications",
+                                    MenuRowButton(icon: "bell", title: AppLocale.t("chrome.notifications"),
                                                   pulseCount: pulse.count(.unreadNotices),
                                                   pulseKind: .notice) {
                                         handleAction { router.pushNotificationsScreen() }

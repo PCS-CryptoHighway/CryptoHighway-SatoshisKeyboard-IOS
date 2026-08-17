@@ -116,8 +116,8 @@ struct NotificationsSettingsView: View {
             }
         }
         .alert("Notifications Disabled", isPresented: $showSettingsAlert) {
-            Button("Cancel", role: .cancel) {}
-            Button("Settings") {
+            Button(AppLocale.t("common.cancel"), role: .cancel) {}
+            Button(AppLocale.t("common.settings")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
                     UIApplication.shared.open(url)
                 }

@@ -225,7 +225,7 @@ struct Trade: View {
                     .font(.dmSans(normalize(14), weight: .regular))
                     .foregroundStyle(.colorError)
                     .multilineTextAlignment(.center)
-                Button("Retry") {
+                Button(AppLocale.t("common.retry")) {
                     storeItemsVM.loadUserStoreItemsFirstPage(forceRefresh: true)
                 }
                 .font(.dmSans(normalize(14), weight: .medium))
@@ -275,7 +275,7 @@ struct Trade: View {
                         }
                         .padding(.vertical, normalizeHeight(16))
                     } else if storeItemsVM.canLoadMoreUserItems {
-                        Button("Retry loading more") {
+                        Button(AppLocale.t("common.retryMore")) {
                             storeItemsVM.loadMoreUserStoreItems()
                         }
                         .font(.dmSans(normalize(12), weight: .medium))
@@ -305,7 +305,7 @@ struct Trade: View {
                     .font(.dmSans(normalize(14), weight: .regular))
                     .foregroundStyle(.colorError)
                     .multilineTextAlignment(.center)
-                Button("Retry") {
+                Button(AppLocale.t("common.retry")) {
                     storeItemsVM.loadUserStoreItemsBidsFirstPage(
                         forceRefresh: true
                     )
@@ -365,7 +365,7 @@ struct Trade: View {
                         }
                         .padding(.vertical, normalizeHeight(16))
                     } else if storeItemsVM.canLoadMoreUserItemsBids {
-                        Button("Retry loading more") {
+                        Button(AppLocale.t("common.retryMore")) {
                             storeItemsVM.loadMoreUserStoreItemsBids()
                         }
                         .font(.dmSans(normalize(12), weight: .medium))
@@ -395,7 +395,7 @@ struct Trade: View {
                     .font(.dmSans(normalize(14), weight: .regular))
                     .foregroundStyle(.colorError)
                     .multilineTextAlignment(.center)
-                Button("Retry") {
+                Button(AppLocale.t("common.retry")) {
                     storeItemsVM.loadUserStoreBidsFirstPage(forceRefresh: true)
                 }
                 .font(.dmSans(normalize(14), weight: .medium))
@@ -450,7 +450,7 @@ struct Trade: View {
                         }
                         .padding(.vertical, normalizeHeight(16))
                     } else if storeItemsVM.canLoadMoreUserStoreBids {
-                        Button("Retry loading more") {
+                        Button(AppLocale.t("common.retryMore")) {
                             storeItemsVM.loadMoreUserStoreBids()
                         }
                         .font(.dmSans(normalize(12), weight: .medium))

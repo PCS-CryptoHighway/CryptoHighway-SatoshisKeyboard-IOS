@@ -169,7 +169,7 @@ struct LFAGame: View {
                     }
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button(AppLocale.t("common.cancel"), role: .cancel) {}
         }
     }
 

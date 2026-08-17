@@ -84,7 +84,7 @@ struct DailyChallengeView: View {
         .onReceive(NotificationCenter.default.publisher(for: .gameActionPerformed)) { _ in
             vm.fetchStatus()
         }
-        .navigationTitle("Daily Challenge")
+        .navigationTitle(AppLocale.t("chrome.dailyChallenge"))
         .navigationBarTitleDisplayMode(.inline)
     }
 

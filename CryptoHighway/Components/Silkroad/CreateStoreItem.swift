@@ -19,7 +19,7 @@ struct CreateStoreItem: View {
             
             VStack{
                 
-                Text("Inventory")
+                Text(AppLocale.t("chrome.inventory"))
                     .font(.dmSans(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(30))

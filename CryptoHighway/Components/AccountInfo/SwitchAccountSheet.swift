@@ -85,7 +85,7 @@ struct SwitchAccountSheet: View {
             } label: {
                 Text(LocalizedStringKey("guest.signout.anyway"))
             }
-            Button("Cancel", role: .cancel) {}
+            Button(AppLocale.t("common.cancel"), role: .cancel) {}
         } message: {
             Text(LocalizedStringKey("guest.signout.body"))
         }

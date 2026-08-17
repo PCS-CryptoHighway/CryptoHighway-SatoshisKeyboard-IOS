@@ -2783,7 +2783,7 @@ private struct StoreGuideModal: View {
 
             VStack(spacing: 0) {
                 HStack {
-                    Button("Done") {
+                    Button(AppLocale.t("common.done")) {
                         dismiss()
                     }
                     .font(.inter(normalize(14), weight: .semibold))

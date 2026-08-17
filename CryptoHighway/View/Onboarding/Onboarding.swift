@@ -30,7 +30,7 @@ struct Onboarding: View {
                 HStack {
                     Spacer()
                     if currentPage < totalPages - 1 {
-                        Button("Skip") {
+                        Button(AppLocale.t("common.skip")) {
                             FunnelTelemetry.shared.emit(
                                 .onboardingDone,
                                 props: ["how": "skip", "ix": String(currentPage)],

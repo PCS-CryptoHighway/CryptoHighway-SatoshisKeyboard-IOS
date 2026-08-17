@@ -75,7 +75,7 @@ struct OAuthReauthSheet: View {
             .disabled(isLoading)
             .overlay { if isLoading { ProgressView() } }
 
-            Button("Cancel", role: .cancel, action: onCancel)
+            Button(AppLocale.t("common.cancel"), role: .cancel, action: onCancel)
                 .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .padding(.bottom, normalizeHeight(24))
