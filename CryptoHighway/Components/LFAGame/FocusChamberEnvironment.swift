@@ -344,7 +344,7 @@ struct FocusChamberEnvironment: View {
                     base: w * 0.92, lineWidth: normalize(1.4),
                     driveEnabled: driveEnabled
                 )
-                .position(x: w * 0.5, y: h * 0.4)
+                .position(x: w * 0.5, y: h * 0.34)   // V24 — shōmen: ARKA DUVAR yüksekliği
             }
             // Odak vinyeti — kuşanılı dünyaların sakin ucuyla aynı dil (statik).
             RadialGradient(
@@ -456,7 +456,14 @@ struct FocusChamberEnvironment: View {
                         .blur(radius: 0.5)
                         .shadow(color: cfg.accent.opacity(0.6), radius: normalize(10))
                 }
-                // CryptoHighway amblemi — sayıyı çerçeveler (intro birebir).
+                // CryptoHighway amblemi — ARKA DUVAR ARMASI (shōmen), intro birebir.
+                // V24 (2026-08-17): eski yorum "sayıyı çerçeveler" diyordu ve
+                // YANLIŞTI. Amblem TAM EKRAN yüksekliğinin kesrinden konumlanıyor
+                // (GeometryReader + ignoresSafeArea); aura + hero sayı ise
+                // `gameArea`'nın merkezinden (aspectRatio(1) akışı). İkisi FARKLI
+                // koordinat sistemlerinden geliyor — hizalanmaları KAZA eseriydi ve
+                // cihaz yüksekliğine göre kayıyordu. Göz bunu "kompozisyon" değil
+                // "az ıskalamış hizalama" diye okur.
                 chwEmblem(cfg, w: w, h: h, energy: energy)
             }
 
@@ -476,14 +483,22 @@ struct FocusChamberEnvironment: View {
                 // TAŞINDI — bileşimi BİREBİR aynı (gradient + h*0.22 + blur 12).
                 // Sebep: TETSU tek "yer" gibi okunan dünyaydı; zemin artık dört
                 // dünyanın ORTAK yapısı ve `fxAmbientOn` kapısının DIŞINDA.
-                // CryptoHighway amblemi — sayıyı çerçeveler (intro birebir).
+                // CryptoHighway amblemi — ARKA DUVAR ARMASI (shōmen), intro birebir.
+                // V24 (2026-08-17): eski yorum "sayıyı çerçeveler" diyordu ve
+                // YANLIŞTI. Amblem TAM EKRAN yüksekliğinin kesrinden konumlanıyor
+                // (GeometryReader + ignoresSafeArea); aura + hero sayı ise
+                // `gameArea`'nın merkezinden (aspectRatio(1) akışı). İkisi FARKLI
+                // koordinat sistemlerinden geliyor — hizalanmaları KAZA eseriydi ve
+                // cihaz yüksekliğine göre kayıyordu. Göz bunu "kompozisyon" değil
+                // "az ıskalamış hizalama" diye okur.
                 chwEmblem(cfg, w: w, h: h, energy: energy)
             }
 
         case .chamber:
             // Kuşanmasız NÖTR oda — kazanılmış doktrin motifi YOK (ensō/şimşek/
-            // örs earned-only); yalnız herkese ait CryptoHighway amblemi sayıyı
-            // çerçeveler (intro dili). Dünya canlı, kimlik iddiası sıfır.
+            // örs earned-only); yalnız herkese ait CryptoHighway amblemi ARKA
+            // DUVAR ARMASI olarak durur (V24; eski yorum "sayıyı çerçeveler"
+            // diyordu, yanlıştı). Dünya canlı, kimlik iddiası sıfır.
             chwEmblem(cfg, w: w, h: h, energy: energy)
         }
     }
@@ -513,13 +528,15 @@ struct FocusChamberEnvironment: View {
 
     // [KALDIRILDI] convergence() — peak ikinci amblem (kullanıcı isteği + perf).
 
-    // MARK: - CryptoHighway amblemi (merkez — sayıyı çerçeveler, intro birebir)
+    // MARK: - CryptoHighway amblemi (ARKA DUVAR ARMASI / shōmen — intro birebir)
 
     /// Giriş animasyonunun (v3.mp4) BİREBİR yapısı: İÇ KATI tam çember + ÜST-SAĞ
     /// & ALT-SOL iki karşıt ÇİFT-kırık ark kümesi (intro'nun yörünge kabuğu).
     /// Arklar yavaşça döner (drift) + amblem sana doğru DRIVE-nefes alır (tunnel
     /// sin-pulse = karadelikten geçiş hissi sürer). HER doktrinde ortak; sayıyı
-    /// çerçeveler; coşkuyla parlar. "Too busy" 5-halka tünel DEĞİL — tek amblem.
+    /// ARKA DUVARDA durur (shōmen, V24 — "sayıyı çerçeveler" DEĞİL: farklı
+    /// koordinat sistemi); coşkuyla parlar. "Too busy" 5-halka tünel DEĞİL —
+    /// tek amblem.
     @ViewBuilder
     private func chwEmblem(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, energy: CGFloat) -> some View {
         let base = w * 0.92 * (0.97 + 0.05 * breath + 0.06 * intensity)
@@ -534,7 +551,7 @@ struct FocusChamberEnvironment: View {
                     accent: cfg.accent, energy: energy, base: base, lineWidth: lw,
                     driveEnabled: driveEnabled
                 )
-                .position(x: w * 0.5, y: h * 0.4)
+                .position(x: w * 0.5, y: h * 0.34)   // V24 — shōmen: ARKA DUVAR yüksekliği
                 .shadow(color: cfg.accent.opacity(0.3 * energy), radius: normalize(8 * energy))
             }
         }
@@ -654,7 +671,8 @@ private struct Bolt: Shape {
 
 // MARK: - CryptoHighway logosu (Logo.svg birebir — 3 halka, ayrı döndürülebilir)
 
-/// Ring 1 — iç KATI tam çember (r≈7.88). Sabit; sayıyı çerçeveler.
+/// Ring 1 — iç KATI tam çember (r≈7.88). Sabit; amblemin ÇEKİRDEĞİ
+/// (V24: hero sayıyı çerçevelemez — amblem arka duvarda durur).
 private struct CHLogoInner: Shape {
     func path(in rect: CGRect) -> Path {
         let s = min(rect.width, rect.height) / 32.0
