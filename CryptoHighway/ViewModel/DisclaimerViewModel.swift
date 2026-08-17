@@ -23,23 +23,48 @@ final class DisclaimerViewModel: ObservableObject {
     // MARK: - First-launch fields (backend > fallback)
 
     // app_language (default cihaz dili/bölgesinden — LanguageManager) → first-launch
-    // disclaimer dili. Backend metni şu an yalnızca İngilizce; TR kullanıcıya statik
-    // Türkçe fallback gösterilir (compliance: kullanıcı şartları KENDİ dilinde okumalı,
-    // "başlamadan önce Türkçe"). Backend bilingual olunca burası dil-bilen fetch'e döner.
+    // disclaimer dili. Compliance: kullanıcı şartları KENDİ dilinde okumalı.
     private var lang: String { UserDefaults.standard.string(forKey: "app_language") ?? "en" }
 
+    /// ✅ BU DOSYANIN KENDİ TARİF ETTİĞİ DÖNÜŞÜM İNDİ (2026-08-17).
+    ///
+    /// Buradaki yorum aylarca şunu yazıyordu: *"Backend bilingual olunca burası
+    /// dil-bilen fetch'e döner."* Sunucu yarısı indi (`disclaimer.config.ts`
+    /// `DEFAULT_DISCLAIMERS_TR` + handler `req.locale` okuyor) — dönüşüm bu.
+    ///
+    /// ═══ KAPATILAN ŞEY BİR DİL KUSURU DEĞİL, KONTROL KUSURUYDU ══════════
+    /// TR metni eksik DEĞİLDİ (aşağıda, `fallbackTR`). Kusur şuydu: TR dalı
+    /// backend'i TAMAMEN yok sayıyordu → hukuken zorunlu metnin UZAKTAN
+    /// GÜNCELLEME YOLU Türkçe için ÖLÜYDÜ. Apple bir düzeltme isterse ya da
+    /// bir hüküm yanlış çıkarsa, `Configuration` satırı EN oyuncuya ulaşır,
+    /// TR oyuncuya ULAŞMAZDI — yeni bir uygulama sürümü çıkmadan.
+    ///
+    /// ═══ NİYE `locale` ALANINA BAĞLI (tahmin değil BEYAN) ═══════════════
+    /// Yalnız `disclaimerData != nil` diye backend'e güvenmek REGRESYON
+    /// olurdu: TR bilmeyen ESKİ bir sunucu İngilizce döner, istemci onu basar
+    /// ve Türk oyuncu compliance metnini İngilizce okur. Sunucu artık servis
+    /// ettiği dili payload'da BEYAN EDİYOR; alan `"tr"` değilse yerel Türkçe
+    /// yedek KAZANIR. İki yarı böylece birbirinden BAĞIMSIZ güvenlidir —
+    /// hangisi önce deploy edilirse edilsin, oyuncu doğru dili görür.
+    private var backendTR: DisclaimerData? {
+        guard let d = disclaimerData, d.locale == "tr" else { return nil }
+        return d
+    }
+
     var firstLaunchTitle: String {
-        if lang == "tr" { return Self.fallbackTR.firstLaunch.title }
+        if lang == "tr" { return backendTR?.firstLaunch.title ?? Self.fallbackTR.firstLaunch.title }
         return disclaimerData?.firstLaunch.title ?? Self.fallback.firstLaunch.title
     }
 
     var firstLaunchBody: String {
-        if lang == "tr" { return Self.fallbackTR.firstLaunch.body }
+        if lang == "tr" { return backendTR?.firstLaunch.body ?? Self.fallbackTR.firstLaunch.body }
         return disclaimerData?.firstLaunch.body ?? Self.fallback.firstLaunch.body
     }
 
     var firstLaunchAcceptLabel: String {
-        if lang == "tr" { return Self.fallbackTR.firstLaunch.acceptLabel }
+        if lang == "tr" {
+            return backendTR?.firstLaunch.acceptLabel ?? Self.fallbackTR.firstLaunch.acceptLabel
+        }
         return disclaimerData?.firstLaunch.acceptLabel ?? Self.fallback.firstLaunch.acceptLabel
     }
 
@@ -60,20 +85,18 @@ final class DisclaimerViewModel: ObservableObject {
     // Ve Türkçesi ZATEN REPODA: `fallbackTR.tradingFooter.text` +
     // `priceTag: "Simüle"`. Yeni metin YAZILMADI, var olan SEÇİLDİ.
     //
-    // ⚠ SINIR: backend payload'ı hâlâ EN ve locale desteği YOK (ölçüldü:
-    // `disclaimer.config.ts`de locale dalı yok). Bu yüzden TR'de yerel
-    // fallback KAZANIR — tıpkı `firstLaunch`ta olduğu gibi. Bedeli yazılı:
-    // sunucu metni değişirse TR kullanıcı onu GÖRMEZ. Alternatif — yarı
-    // Türkçe bir compliance yüzeyi — daha kötüdür ve zaten risk sınıfı.
-    // Kalıcı çözüm sunucu locale'i (Y-09'un SUNUCU yarısı; istemci yarısı
-    // `APIClient:168`de İNMİŞ durumda).
+    // ✅ SINIR KALKTI (2026-08-17): yukarıdaki blok *"backend payload'ı hâlâ EN
+    // ve locale desteği YOK … kalıcı çözüm sunucu locale'i (Y-09'un SUNUCU
+    // yarısı)"* diyordu. O yarı İNDİ. Bu iki alan da artık `backendTR`
+    // üzerinden geçiyor — yani sunucu metni değişirse Türk oyuncu ONU GÖRÜR,
+    // yerel yedek yalnız sunucu TR beyan ETMEZSE devreye girer.
     var tradingFooterText: String {
-        if lang == "tr" { return Self.fallbackTR.tradingFooter.text }
+        if lang == "tr" { return backendTR?.tradingFooter.text ?? Self.fallbackTR.tradingFooter.text }
         return disclaimerData?.tradingFooter.text ?? Self.fallback.tradingFooter.text
     }
 
     var priceTag: String {
-        if lang == "tr" { return Self.fallbackTR.priceTag }
+        if lang == "tr" { return backendTR?.priceTag ?? Self.fallbackTR.priceTag }
         return disclaimerData?.priceTag ?? Self.fallback.priceTag
     }
 
@@ -94,13 +117,17 @@ final class DisclaimerViewModel: ObservableObject {
     //
     // Bu turun GERÇEK düzeltmesi YALNIZ `tradingFooterText`tir ve karneyle
     // önce/sonra doğrulandı.
+    // Bu ikisi iki dilde de "P1X" (F3.1 [K], kanonik ad — ÇEVRİLMEZ), yani
+    // `backendTR`e geçiş DAVRANIŞI DEĞİŞTİRMEZ. Yine de geçiriliyor: "bazı
+    // dallar backend okur, bazıları okumaz" asimetrisi tam olarak bu turda
+    // kapattığım sınıf. Beş alanın beşi aynı yoldan geçer.
     var currencySymbol: String {
-        if lang == "tr" { return Self.fallbackTR.currencySymbol }
+        if lang == "tr" { return backendTR?.currencySymbol ?? Self.fallbackTR.currencySymbol }
         return disclaimerData?.currencySymbol ?? Self.fallback.currencySymbol
     }
 
     var currencyName: String {
-        if lang == "tr" { return Self.fallbackTR.currencyName }
+        if lang == "tr" { return backendTR?.currencyName ?? Self.fallbackTR.currencyName }
         return disclaimerData?.currencyName ?? Self.fallback.currencyName
     }
 
@@ -190,7 +217,12 @@ final class DisclaimerViewModel: ObservableObject {
         ),
         priceTag: "Simulated",
         currencySymbol: "P1X",
-        currencyName: "P1X"
+        currencyName: "P1X",
+        // Yerel yedek kendi dilini BEYAN EDER. `backendTR` yalnız AĞDAN gelen
+        // `disclaimerData`ya bakar, yani bu değer bugün karar vermiyor — ama
+        // "hangi dil?" sorusunun cevabı her `DisclaimerData` örneğinde
+        // taşınır. Boş bırakmak, alanın sözleşmesini yarım uygulamak olurdu.
+        locale: "en"
     )
 
     // Türkçe first-launch fallback (TR cihaz/bölge). EN fallback ile lock-step güncellenir.
@@ -220,6 +252,7 @@ final class DisclaimerViewModel: ObservableObject {
         ),
         priceTag: "Simüle",
         currencySymbol: "P1X",
-        currencyName: "P1X"
+        currencyName: "P1X",
+        locale: "tr"
     )
 }
