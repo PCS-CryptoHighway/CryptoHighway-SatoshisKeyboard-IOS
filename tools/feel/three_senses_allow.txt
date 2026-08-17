@@ -1,0 +1,37 @@
+# ÜÇ-DUYU İSTİSNALARI — haptiksiz ses çağrıları ve NEDEN öyle kaldıkları.
+#
+# Biçim:  <dosya>:<satır> | gerekçe
+#
+# KURAL: "her sese haptik" DEĞİL. RDL'nin katman yasası (§4.10.D.1) ŞERİT
+# katmanının (tab bar / navigatör) hareket etmesini ve titremesini YASAKLIYOR;
+# sekme sesi haptiksizdir ve öyle KALMALIDIR. Bu dosyanın işi başka:
+#
+#     haptiksizlik bir KARAR olmalı, kaza değil.
+#
+# Satır numarası kayarsa doktor "bayat izin" der ve satır YENİDEN gerekçelenir.
+# Gerekçesiz satır kabul edilmez; boş gerekçe = gerekçe yok.
+#
+# ─────────────────────────────────────────────────────────────────────────────
+# ŞERİT / NAVİGASYON — titremez (RDL katman yasası)
+
+View/MainTabView.swift:266 | Sekme geçişi. ŞERİT katmanı: %100 ekranda kalır, haptik kalıcı pil vergisi ve dikkat gürültüsüdür. Ses tek başına yeterli sinyal.
+NewComponents/Terminal/TerminalMerchantsCard.swift:68 | Tüccar sekmesi geçişi — aynı ŞERİT kuralı.
+NewComponents/Terminal/TerminalMerchantsCard.swift:166 | Tüccar sekmesi geçişi — aynı ŞERİT kuralı.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# SEÇİM — sonucu olmayan, geri alınabilir dokunuş
+
+NewComponents/Sheets/SelectPairSheet.swift:204 | Parite seçimi: hiçbir şey taahhüt etmez, sheet kapanır ve seçim geri alınabilir. Haptik burada "bir şey oldu" der ve YALAN söyler — hiçbir şey olmadı, yalnız kadraj değişti.
+Service/Ads/RewardedAdsRail.swift:43 | Ray kartına dokunuş = navigasyon; ödül anı AYRI yüzeydedir ve kendi üç duyusunu taşır.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# ÖĞRETİM — adım ilerletme
+
+Components/Tutorial/CoachmarkEngine.swift:508 | Coachmark adımı ilerledi. Tur zaten dikkat talep ediyor; her adımda titremek maliyet eşiğini (çaba+zaman+kafa karışıklığı) yükseltir — turun kendi araştırma bulgusu bunu yasaklıyor.
+Components/Tutorial/CoachmarkEngine.swift:526 | Aynı tur, aynı gerekçe.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# BİLİNÇLİ TASARIM — kodun kendi cümlesiyle
+
+Components/Identity/IdentityRevealHost.swift:97 | İKİ AŞAMALI TASARIM, kasıtlı. Dosyanın kendi yorumu: "kimlik önce KULAKLA tanışır." REVEAL bir ipucudur (yalnız ses); MÜHÜR ise investiture anıdır ve orada imza haptiği basılır (DoctrineInvestitureHost `signatureHaptic(for:)`). Buraya haptik eklemek iki anı birbirinin aynısı yapar ve merdivenin basamağını siler.
+View/Main/Game/LFAPlayView.swift:741 | Mantra sting'i. LFA MEKANİKLERİ DONUK ve tap-zone'a yeni geri bildirim eklemek iki kez geri alındı; mantra ayrıca bir eylem onayı değil ATMOSFER satırıdır — titreşim onu eyleme benzetirdi.
