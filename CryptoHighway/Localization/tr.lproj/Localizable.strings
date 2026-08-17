@@ -1068,6 +1068,7 @@
 "orders.mine.confirm.sell" = "İlanı geri çekmek istiyor musun? Tuttuğu item'lar sana geri döner.";
 "orders.mine.cancel.a11y" = "Bu emri geri çek";
 "orders.mine.fault.cancel" = "Geri çekme tamamlanamadı";
+"signal.execute.failTitle" = "Sinyal uygulanamadı";
 "pulse.source.openOrders" = "KİLİTLİ";
 "trade.bid.cancel.confirm" = "Teklifi geri çekmek istiyor musun? Tuttuğu P1X sana geri döner.";
 "trade.fault.cancelBid" = "Geri çekme tamamlanamadı";

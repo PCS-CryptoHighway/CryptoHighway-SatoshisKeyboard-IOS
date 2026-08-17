@@ -129,7 +129,22 @@ final class SignalViewModel: ObservableObject {
     }
 
     // MARK: - Execute Signal (V3)
-    func executeSignal(onSuccess: (() -> Void)? = nil) {
+    /// ⚠ `onFailure` ZORUNLU DEĞİL ama SESSİZLİK YASAK (2026-08-17).
+    ///
+    /// Denetim şunu buldu: başarısızlıkta YALNIZ `executeError` set ediliyordu
+    /// ve o alan **hiçbir view'da okunmuyordu**. `ApplySignalSheet` yalnız
+    /// `isExecuteLoading` spinner'ını okuyor — yani istek düşünce spinner
+    /// durur ve oyuncuya **HİÇBİR ŞEY söylenmez**. Sinyal uygulamak pozisyon
+    /// AÇAR (para eylemi); sessiz başarısızlık burada bir çıkmazdır
+    /// (alert sözleşmesi: ne oldu · ne yapılacak · ilerleten aksiyon).
+    ///
+    /// Çözüm ev deseni: VM `onFailure` çağırır, YÜZEY üç-duyu toast'ını atar
+    /// (`cancelBid` emsali). Ek olarak çağıran `onFailure` geçmese bile
+    /// sessizlik kalmasın diye VM'in kendisi üç-duyu sinyalini verir.
+    func executeSignal(
+        onSuccess: (() -> Void)? = nil,
+        onFailure: ((String) -> Void)? = nil
+    ) {
         isExecuteLoading = true
         executeError = nil
         lastExecuteResult = nil
@@ -150,6 +165,20 @@ final class SignalViewModel: ObservableObject {
                 case .failure(let error):
                     let appError = ErrorMapper.toAppError(error)
                     self.executeError = appError.localizedMessage
+                    // SESSİZLİK YASAK — üç duyu + çağırana haber.
+                    SFXManager.shared.playEnhanced(ActionSound.error)
+                    HapticManager.fire(.error)
+                    NotificationCenter.default.post(
+                        name: .showInAppToast,
+                        object: nil,
+                        userInfo: [
+                            "title": AppLocale.t("signal.execute.failTitle"),
+                            "message": appError.localizedMessage,
+                            "icon": "exclamationmark.triangle.fill",
+                            "color": "FF6467",
+                        ]
+                    )
+                    onFailure?(appError.localizedMessage)
                 }
             } receiveValue: { [weak self] response in
                 guard let self else { return }
@@ -384,8 +413,8 @@ final class SignalViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    // MARK: - Legacy Apply (deprecated)
-    func applySignal(onSuccess: (() -> Void)? = nil) {
-        executeSignal(onSuccess: onSuccess)
+    // MARK: - Legacy Apply (deprecated ama CANLI: TruePositionCard:38)
+    func applySignal(onSuccess: (() -> Void)? = nil, onFailure: ((String) -> Void)? = nil) {
+        executeSignal(onSuccess: onSuccess, onFailure: onFailure)
     }
 }

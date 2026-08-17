@@ -1048,6 +1048,7 @@
 "orders.mine.confirm.sell" = "Withdraw this listing? The items it holds return to you.";
 "orders.mine.cancel.a11y" = "Withdraw this order";
 "orders.mine.fault.cancel" = "Withdrawal didn't settle";
+"signal.execute.failTitle" = "Signal didn't execute";
 "pulse.source.openOrders" = "LOCKED";
 "trade.bid.cancel.confirm" = "Withdraw this bid? The P1X it holds returns to you.";
 "trade.fault.cancelBid" = "Withdrawal didn't settle";
