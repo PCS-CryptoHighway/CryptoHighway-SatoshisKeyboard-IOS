@@ -33,18 +33,54 @@ CONFIG=Debug
 DD=${CHW_DERIVED:-$HOME/Library/Developer/Xcode/DerivedData/chw-device}
 
 echo "== 1/4 cihaz erişilebilir mi =="
-# YALANCI-KAPI DERSİ (2026-08-14, İKİNCİ KEZ): `grep -o "available[^ ]*"`
-# "unavailable" kelimesinin İÇİNDEKİ "available"ı yakalıyordu — cihaz
-# erişilemezken kapı "available" yazıp geçiyor, hata sonra CoreDevice 1011
-# olarak patlıyordu. İlk düzeltme bir revert'le silindi (arşiv notu İŞ-1B/2).
-# Ölçü: State alanı TAM KELİME okunur; "available" dışında her şey kırmızı.
-STATE=$(xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -oE '\b(un)?available\b' | head -1)
-if [ "$STATE" != "available" ]; then
-  echo "🔴 Cihaz erişilebilir DEĞİL (state: ${STATE:-görünmüyor})."
+# ─────────────────────────────────────────────────────────────────────────────
+# YALANCI-KAPI DERSİ, ÜÇÜNCÜ TUR (2026-08-17) — VE BU KEZ TERS YÖNDE.
+#
+# 1. tur (yalancı POZİTİF): `grep -o "available[^ ]*"` "unavailable" kelimesinin
+#    İÇİNDEKİ "available"ı yakalıyordu → cihaz erişilemezken kapı geçiyor, hata
+#    sonra CoreDevice 1011 olarak patlıyordu.
+# 2. tur: düzeltme bir revert'le silindi (arşiv notu İŞ-1B/2), 1. tur geri geldi.
+# 3. tur (yalancı NEGATİF — bugün): düzeltme `\b(un)?available\b` idi, yani
+#    sözlüğü İKİ KELİMEYE çivilemişti. `devicectl` cihazı **`connected`** diye
+#    bildiriyor; regex HİÇBİR ŞEY bulamayınca STATE boş kalıyor ve kapı
+#    "görünmüyor" deyip GERÇEKTEN BAĞLI CİHAZI REDDEDİYORDU.
+#    Ölçüldü (2026-08-17): satır `… A94F063D-… connected iPhone Air`,
+#    regex çıktısı BOŞ. Bu yüzden bir turun tamamı "telefon erişilemez" diye
+#    raporlandı — oysa telefon oradaydı.
+#
+# 🔴 DERS: durum SÖZLÜĞÜ Apple'ın elinde ve GENİŞLİYOR. Beyaz listeye çivilenen
+# kapı, sözlük her genişlediğinde işi TAMAMEN durdurur. Doğru asimetri:
+#
+#   · BİLİNEN-KÖTÜ (`unavailable`) → HIZLI RED, sebebini söyle.
+#   · BİLİNEN-İYİ (`available` · `connected`) → geç.
+#   · TANIMADIĞIM KELİME → UYAR ve DEVAM ET. Hükmü kuruluma bırak: install
+#     komutu kullanılamayan cihazda ZATEN gürültülü patlar (aşağıda 3/4 adımı
+#     onu yakalıyor ve logluyor). Bilinmeyen kelimede durmak, ölçemediğim bir
+#     şey için tüm işi bloklamaktır.
+# ─────────────────────────────────────────────────────────────────────────────
+DEV_LINE=$(xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | head -1)
+if [ -z "$DEV_LINE" ]; then
+  echo "🔴 Cihaz LİSTEDE YOK (UDID $DEVICE)."
   echo "   Telefonu uyandır, kilidini aç, kabloyu tak ya da Mac ile aynı ağda olduğunu doğrula."
   exit 1
 fi
-echo "   $STATE"
+# State alanı: satırın sonundaki "iPhone Air (iPhone18,4)" modelinden ÖNCEKİ alan.
+STATE=$(echo "$DEV_LINE" | awk '{print $4}')
+case "$STATE" in
+  unavailable)
+    echo "🔴 Cihaz erişilebilir DEĞİL (state: unavailable)."
+    echo "   Telefonu uyandır, kilidini aç, kabloyu tak ya da Mac ile aynı ağda olduğunu doğrula."
+    exit 1
+    ;;
+  available|connected)
+    echo "   $STATE"
+    ;;
+  *)
+    echo "   ⚠ TANIMADIĞIM DURUM: '${STATE:-boş}' — bilinen-kötü değil, DEVAM EDİLİYOR."
+    echo "     Hüküm kuruluma bırakıldı (3/4 adımı patlarsa sebebini loglar)."
+    echo "     Sözlük genişlediyse bu satır case'e eklenmeli."
+    ;;
+esac
 
 echo "== 2/4 build ($CONFIG) =="
 xcodebuild -scheme CryptoHighway -configuration "$CONFIG" \
