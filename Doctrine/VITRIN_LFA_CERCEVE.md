@@ -981,16 +981,36 @@ oyunun kalbi. 6. Kural'ın bu spec'teki karşılığı **hiyerarşi ve zamanlama
 
 | # | Yüzey | Bugün | Bu spec'ten sonra |
 |---|---|---|---|
-| 1 | Hero combo (72pt) | **ham tam sayı**, `minimumScaleFactor(0.35)` | 0'da **kelime** (`NOT YET`, V1) · >0'da **ölçekli** (`12.4K`, floor, V2) |
+| 1 | Hero combo (72pt) | **ham tam sayı**, `minimumScaleFactor(0.35)` | 0'da **BOŞ** (glif yok — `LFAPlayView:1052` `comboValue == 0 ? ""`) · >0'da **HAM TAM SAYI, ÖLÇEKLENMİYOR** — hero `rawCombo` basıyor, `displayCombo`'yu değil ⟨düzeltildi 2026-08-17, koda karşı ölçüldü⟩ |
 | 2 | `N APS` (sağ üst) | tam sayı, 5Hz | **AYNEN** — biyolojik dürüstlük sinyali, ısı semantiği |
 | 3 | `SCORE N` (kart altı) | tam güç | zincirin içinde **%28'e çekilir** (V14), çıkınca geri gelir |
 | 4 | Merkez `+N` pop | K/M/B, 0.28s coalesce | **AYNEN** — KORUNAN kanal, dokunulmadı |
 | 5 | Tier kelimesi | kelime (sayı değil) | idle etiketi `TAKE THE POSITION` (V4) |
 | 6 | `×N combo` (DROP LOCKED) | count-up | **AYNEN** — kilidin gerçekleştiği **olgu**, analiz değil |
-| 7-9 | **3 tier drop yüzdesi** (4 ondalık) | 6.0s boyunca, do-or-die zincirinin üstünde | **T+3.0'a ertelenir** + boss fazında susar (V17) |
+| 7-9 | **3 tier drop yüzdesi** (4 ondalık) | 6.0s boyunca, do-or-die zincirinin üstünde | **TAMAMEN KALDIRILDI** — erteleme DEĞİL. Bu dosyanın R7 satırı zaten *"reveal tasarımı iptal, yüzdeler zincirden tamamen kalktı"* diyor; `LFAPlayView`de yüzde/`ratesRevealed` yüzeyi YOK (grep 0) ⟨düzeltildi 2026-08-17⟩ |
 
-**Eşzamanlı sayısal yüzey: 7-9 → 4.** Karar anında ekranda kalanlar: hero (ölçekli),
-APS, `+N` pop, `×N` kilit olgusu. Skor geri planda, oranlar sustu.
+**Eşzamanlı sayısal yüzey: 7-9 → 4.** Karar anında ekranda kalanlar: hero (**ham**),
+APS, `+N` pop, `×N` kilit olgusu. Skor geri planda, oranlar **kalktı**.
+
+> 🔴 **DÜRÜST MUHASEBE — bu tablo bir kez fazla güçlü göstermişti (düzeltme 2026-08-17,
+> her satır koda karşı ölçüldü).** Üç iddia bayattı ve üçü de tabloyu olduğundan
+> iyi gösteriyordu:
+>
+> 1. **Hero ÖLÇEKLENMİYOR.** V2 iptal edildi; `comboDisplay` (`LFAPlayView:1052`)
+>    `lfaStore.rawCombo` basıyor — ölçekleyen `displayCombo`/`formatCombo`
+>    (`LFAStore:215`) mevcut ama **hero onu kullanmıyor**. Tablo "12.4K" vaat
+>    ediyordu; ekranda ham tam sayı var.
+> 2. **Yüzdeler ERTELENMEDİ, KALDIRILDI.** Dosyanın kendi R7 satırı bunu söylüyor
+>    ama tablo hâlâ "T+3.0'a ertelenir" diyordu — aynı dosyada iki gerçek.
+> 3. **⟨1000 ALTINDA KISALTMA ETKİSİZ.** `formatCombo` (`LFAStore:225`) 1000'in
+>    altında değeri **birebir** döndürüyor ("yeni oyuncu için sıfır değişim").
+>    Yani ölçekleme yeni oyuncunun ekranında hiç devreye girmez — "7-9 → 4"
+>    kazancının bir kısmı **hiç oyuncuya değmeyen** bir kazançtır.
+>
+> Ve hero'nun sıfır hâli **ZATEN** ZeroLaw'a uygun: kelime değil **boşluk**
+> (`comboValue == 0 ? ""`). Bu, ZERO LAW kaleminin (`LFAButton:324` `0X` ·
+> `LFAGame:76` `0`) doğru muamelesinin **kelime değil GİZLEME** olduğuna üçüncü
+> emsaldir — diğer ikisi `scoreBubble` (`:993`) ve buradaki hero.
 
 ### Kalan / taşınan / ölçeklenen
 
@@ -1043,7 +1063,7 @@ bu turda **kapsam dışı** bırakıldı: APS anlık bir **ölçüm**dür, birik
 | R7 | ~~**V17 reveal timer banner ömrüyle çakışır**~~ — **DÜŞTÜ (2026-08-05):** reveal tasarımı iptal, yüzdeler zincirden tamamen kalktı; çakışacak timer yok | Banner 6.0s linear fade; `omegatsuResult` gelince 0.35s'de kapanır. T+3.0 reveal, kapanışa denk gelirse flash | Reveal `withAnimation(.easeOut(0.35))` + `.transition(.opacity)`; banner kapanışında `ratesRevealed = false` reset ZORUNLU |
 | R8 | **V22 kazanılmışlığı sulandırıyor** | Nötr ritüel, kimlik hattının değerini düşürebilir | Unvan/motif/doktrin rengi/doktrin davulu nötr sürümde YOK; yalnız "buraya girdin". §9 soru 2'de The Reader'a sorulur. |
 | R9 | **V25 lazer drain giriş koreografisiyle çakışır** | `laserScaleX` t=0'da 0.08s'lik giriş animasyonu var; ikinci bir scaleEffect üstüne binerse giriş bozulur | **Ayrı** `@State windowDrain` + **ayrı** `.scaleEffect(x:anchor:)`, mevcut değişkene dokunulmaz. Sim'de yavaş çekim gözlemi. |
-| R10 | **V18 zemin ambient-off'ta yeni katman** | `ambientOn` kapalı oyuncu bugün 3 katman görüyor, sonra 4 | Zemin statik, animasyonsuz, blur'suz (tetsu hariç, o zaten vardı) — per-frame maliyet 0 |
+| R10 | **V18 zemin ambient-off'ta yeni katman** | `ambientOn` kapalı oyuncu bugün 3 katman görüyor, sonra 4 | Zemin statik, animasyonsuz, blur'suz (tetsu hariç, o zaten vardı) — per-frame maliyet 0. ⚠ **KABUL (2026-08-17):** bu, ambient'i KAPATMIŞ oyuncu için bir **davranış değişikliğidir** — per-frame maliyet 0 olsa da gördüğü sahne değişir. R10'un ilk yazımı bunu "birebir aynı" gibi okutuyordu; öyle değil. Bilinçli fark olarak işaretlenir ve V18 land ederken ambient-off ekran görüntüsü ZORUNLUDUR. |
 | R11 | **`ComboScale` ile `displayCombo` ayrışması** | İki formatter aynı anda yaşarsa ileride biri unutulur | `displayCombo` bırakılıyor ama tüm LFA görsel yüzeyleri `ComboScale`'e geçiyor; `LFAStore` gövdesi dokunulmaz olduğu için migration yorumla işaretlenir |
 | R12 | **Coach spam** | V5+V6+V7+V10 dört yeni/değişmiş prompt yolu | `showCoachPrompt` zaten görünür prompt varken no-op (`:1326`) + 4.5s cooldown. Yeni çağrı YOLU eklenmedi — hepsi VAR OLAN handler'lara bağlandı. |
 
@@ -1150,6 +1170,23 @@ künye **kaybolur**. `$` işareti HİÇBİR YERDE yok.
 **S14 — Faz penceresi görünürlüğü (V25, Faz 3).**
 Omegatsu ateşle → beyaz overlay içinde siyah lazer **kısalarak** tükenir; ekranın
 üstünde artık şerit yok. Faz içinde tap/swipe **birebir çalışır** (4 parmak dahil).
+
+> ⚠ **KABUL — FALLBACK KENARI GÖSTERGESİZ KALIR (2026-08-17, koda karşı ölçüldü).**
+> `LFAStore.sendOmegatsu` fazı açarken **4,0 saniyelik** bir fallback kuruyor
+> (`LFAStore.swift:263-266`: *"sunucu yanıtı gelmezse bile"* overlay'i kapat) —
+> ama fazın kendisi **3,7 saniye** (`lfa.config.ts:3` `OMEGATSU_PHASE_MS`, aynası
+> `LFACost.omegatsuPhaseMs`). İki süre **eşit değil** ve olmaması bilinçli: fallback
+> bir güvenlik ağı, faz süresi bir mekanik.
+>
+> Şerit V25'te sökülünce faz göstergesi **yalnız** overlay olur. Fallback overlay'i
+> fazdan **önce** kapatırsa (sunucu yanıtı hiç gelmediği kenar durum) o kenarda
+> oyuncu **hiçbir faz göstergesi görmez** — tap'leri hâlâ sayılır ama ekran suskun
+> kalır. **Bu kabul edilir ve gizlenmez.**
+>
+> 🚫 Fallback süresini faz sonuna hizalamak (4,0 → 3,7) **BU SPEC'İN İŞİ DEĞİL**:
+> `sendOmegatsu` gövdesi mekanik yüzeyidir ve **LFA MEKANİKLERİ DONUK**. Hizalama
+> istenirse ayrı bir karar olarak açılır; o zaman `LFACost.omegatsuPhaseMs` zaten
+> tek kaynak olarak hazırdır (2026-08-17'de indi), yani iş bir sayıyı okumaya iner.
 
 **S15 — Hızlı tab geçişi (R5, V19, V25 cleanup).**
 LFA Play ↔ Activity arasında 10 kez hızlı geçiş → yarım kadans/ghost loop yok,
