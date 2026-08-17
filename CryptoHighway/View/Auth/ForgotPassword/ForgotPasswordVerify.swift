@@ -24,8 +24,9 @@ struct ForgotPasswordVerify: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            Color.colorTabBar
-                .ignoresSafeArea()
+            // VİTRİN-6 (2026-08-17) — düz `colorTabBar` zemin, zincirin tek
+            // gökyüzüne bağlandı (kalemin doğru tespit ettiği tek ekran buydu).
+            ThresholdBackdrop()
 
             VStack {
                 buttonContent
@@ -121,12 +122,20 @@ extension ForgotPasswordVerify {
     @ViewBuilder
     private var checkEmailContent: some View {
         HStack {
+            // VİTRİN-6 — zincirin eyebrow grameri (VerifyEmail emsali).
+            // Mevcut yapı korunur: ek bir HStack, sarmalayıcı YOK.
+            ThresholdEyebrow(.again)
+            Spacer()
+        }
+        .padding(.top, normalizeHeight(30))
+
+        HStack {
             Text(AppLocale.t("auth.verify.checkEmail"))
                 .font(.dmSans(normalize(24), weight: .bold))
                 .foregroundColor(.colorTextDark)
             Spacer()
         }
-        .padding(.top, normalizeHeight(36))
+        .padding(.top, normalizeHeight(6))
 
         HStack {
             Text(String(format: AppLocale.t("auth.verify.sentTo"), $router.forgotEmail.wrappedValue))

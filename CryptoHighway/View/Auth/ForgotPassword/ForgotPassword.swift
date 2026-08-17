@@ -29,7 +29,11 @@ struct ForgotPassword: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            DoctrineAtmosphere()
+            // VİTRİN-6 (2026-08-17) — zincirin TEK GÖKYÜZÜ. Buradaki ekranlar
+                // `DoctrineAtmosphere` (DÜNYA atmosferi) kullanıyordu; ama burası
+                // PRE-AUTH: kuşanılmış doktrin yok, o yüzden zaten düz düşüyordu.
+                // Auth zincirinin kanonik zemini `ThresholdBackdrop`tur.
+                ThresholdBackdrop()
                 // E-posta taşıması — Login/CreateAccount'ta yazılan buraya gelir;
                 // tek seferlik tüketim (oku ve boşalt — prefillSignInEmail deseni).
                 .onAppear {
@@ -43,6 +47,14 @@ struct ForgotPassword: View {
                 Arrow_Header(title: AppLocale.t("auth.forgot.title")) {
                     router.pop()
                 }
+
+                HStack {
+                    // VİTRİN-6 — zincirin eyebrow grameri (VerifyEmail emsali).
+                    ThresholdEyebrow(.back)
+                    Spacer()
+                }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(8))
 
                 HStack {
                     Text(

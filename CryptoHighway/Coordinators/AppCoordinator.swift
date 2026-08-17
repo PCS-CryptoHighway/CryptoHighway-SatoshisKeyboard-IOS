@@ -312,6 +312,38 @@ final class AppCoordinator: Coordinator {
         // etkilenmez — orada splash tam oynar, startAuthFlow çağrılmaz).
         isVideoFinished = true
         let router = AuthFlowRouter()
+        #if DEBUG
+        // ── AUTH UI-PROBE (2026-08-17, vitrin-6) — YALNIZ DEBUG.
+        //
+        // `MainTabView`in `-uiProbe`u POST-AUTH akışı açıyor; auth zincirinin
+        // 11 ekranına ulaşmanın TEK yolu elle dokunmaktı ve simülatörde
+        // programatik dokunuş yok. Sonuç: giriş zincirinin hiçbir kaleminin
+        // GÖRSEL kanıtı alınamıyordu — oysa karne disiplini "rapor metin değil
+        // GÖRÜNTÜDÜR" diyor. Bu kanca o boşluğu kapatır.
+        //
+        // Kullanım:
+        //   simctl launch <sim> com.pcs.cryptohighway -authProbe forgotPassword
+        //
+        // Release'e DERLENMEZ. Reaktif kaynak değil: tek imperatif push,
+        // akışın kendi router'ı üzerinden (yeni mekanizma yok).
+        if let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-authProbe"),
+           ProcessInfo.processInfo.arguments.indices.contains(ix + 1) {
+            let probe = ProcessInfo.processInfo.arguments[ix + 1]
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                switch probe {
+                case "signIn":                router.pushSignIn()
+                case "createAccount":         router.pushCreateAccount()
+                case "verifyEmail":           router.pushVerifyEmail()
+                case "forgotPassword":        router.pushForgotPassword()
+                case "forgotPasswordVerify":  router.pushForgotPasswordVerify()
+                case "resetPassword":         router.pushResetPassword()
+                case "resetPasswordSuccess":  router.pushResetPasswordSuccess()
+                case "guestEntry":            router.pushGuestEntry()
+                default:                      break
+                }
+            }
+        }
+        #endif
         // MÜHÜR (2026-08-11) — `onSignedIn` KASITLI olarak boştur; ölü değil,
         // GEREKSİZ. Auth sonrası kök geçişini `SessionManager`ın Firebase
         // `addStateDidChangeListener`ı (`:90-92`) sürüyor; bu closure onun

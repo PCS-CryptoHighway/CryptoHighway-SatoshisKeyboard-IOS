@@ -12,11 +12,17 @@ struct ResetPasswordSuccess: View {
     @State private var appeared = false
     var body: some View {
         ZStack(alignment: .top) {
-            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
+            // VİTRİN-6 (2026-08-17) — `worn:` burada HER ZAMAN boş: şifre sıfırlama
+            // PRE-AUTH akışıdır, kuşanılmış doktrin okunamaz. Zincirin gökyüzü.
+            ThresholdBackdrop()
             VStack(spacing: 0) {
                 Arrow_Header(title: "") {
                     router.pop()
                 }
+
+                // VİTRİN-6 — zincirin eyebrow grameri (VerifyEmail emsali).
+                ThresholdEyebrow(.open)
+                    .padding(.bottom, normalizeHeight(6))
 
                 Text(AppLocale.t("auth.resetDone.title"))
                     .font(.inter(normalize(28), weight: .bold))

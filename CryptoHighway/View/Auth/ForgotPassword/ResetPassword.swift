@@ -79,13 +79,25 @@ struct ResetPassword: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            DoctrineAtmosphere()
+            // VİTRİN-6 (2026-08-17) — zincirin TEK GÖKYÜZÜ. Buradaki ekranlar
+                // `DoctrineAtmosphere` (DÜNYA atmosferi) kullanıyordu; ama burası
+                // PRE-AUTH: kuşanılmış doktrin yok, o yüzden zaten düz düşüyordu.
+                // Auth zincirinin kanonik zemini `ThresholdBackdrop`tur.
+                ThresholdBackdrop()
 
             VStack(spacing: 0) {
 
                 Arrow_Header(title: AppLocale.t("Set a new password")) {
                     router.pop()
                 }
+
+                HStack {
+                    // VİTRİN-6 — zincirin eyebrow grameri (VerifyEmail emsali).
+                    ThresholdEyebrow(.newKey)
+                    Spacer()
+                }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(8))
 
                 HStack {
                     Text(

@@ -81,6 +81,18 @@ enum ThresholdGate: String {
     case key     = "THE KEY IS YOURS ALONE"     // CreatePassword
     case face    = "THE FACE YOU WEAR"          // AvatarSelection
     case welcome = "WELCOME TO CRYPTOHIGHWAY"   // StartView (mevcut çapa)
+
+    // ── KURTARMA ZİNCİRİ (2026-08-17, vitrin-6) — dört ekran zincirin tek
+    // gökyüzüne bağlanır. Adlandırma mevcut kümenin grameriyle aynı: ANI
+    // isimlendirir, mekanizmayı değil. [K] EN kalır (K3: kanonik doktrin dili).
+    //
+    // Neden bir eşik daha: kilitlenmiş oyuncu zincirin EN KAYGILI anındadır.
+    // Orada zincirin gökyüzünü kaybetmek — ve "kayıt olurken görülen dünya"
+    // yerine düz renk görmek — güven eşiğini tam da en kırılgan yerde düşürür.
+    case back    = "THE ROAD BACK"               // ForgotPassword
+    case again   = "PROVE IT AGAIN"              // ForgotPasswordVerify
+    case newKey  = "A NEW KEY"                   // ResetPassword
+    case open    = "THE ROAD IS OPEN"            // ResetPasswordSuccess
 }
 
 /// Kanonik RDL mono eyebrow — StartView/CreateAccount/Onboarding ile birebir
