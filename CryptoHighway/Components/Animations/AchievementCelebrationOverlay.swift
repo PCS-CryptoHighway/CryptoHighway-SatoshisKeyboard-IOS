@@ -405,6 +405,55 @@ private struct AchievementCelebrationOverlay: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, normalizeWidth(40))
                     }
+                    // 🔴 OPAK ZEMİN — D-3 / SEÇ-3 (2026-08-17).
+                    //
+                    // ÖLÇÜLEN KUSUR (`karne/probe/activity.png`): bu törenin
+                    // metni ALTINDAKİ Activity kartlarının metniyle aynı
+                    // düzlemde okunuyordu — "ACHIEVEMENT UNLOCKED" ile
+                    // "@decision", "First Omegatsu" ile istatistik satırları,
+                    // ve alt satırda iki metnin üst üste binmiş hâli.
+                    // Sebep ölçüldü: bu yüzeyin KART KAPSAYICISI YOK —
+                    // rozet ve metin doğrudan 0.55'lik perdenin üstünde
+                    // yüzüyor. Perdeyi koyultmak çözmez (koyu arayüzde
+                    // karartma GÖRELİ kontrastı korur; 0.7'de bile okunuyordu).
+                    //
+                    // ⚠ ZEMİN YALNIZ METNİN ALTINA KONDU, TÜM VSTACK'İN
+                    // ALTINA DEĞİL — ve bu bilinçli: rozetin yörünge halkaları
+                    // + radyal glow'u 150pt çerçeveden DIŞA taşıyor
+                    // (`endRadius: 80`, milestone ışınları). Onları bir kartın
+                    // içine almak törenin ÖLÇEĞİNİ değiştirirdi ve
+                    // "zamanlama/spring/ölçek/ses AYNEN" korumasının ihlali
+                    // olurdu. Rozet dokunulmadan kaldı; okunabilirlik kusuru
+                    // metin düzleminde olduğu için orada kapandı.
+                    //
+                    // Reçete `IdentityRevealHost:251` ile aynı (RoundedRectangle
+                    // + `Color.deepNavy` opak + accent stroke); gölge YOK —
+                    // plaka yüzmüyor, yalnız okutuyor (§4.11-T4: offscreen
+                    // pass'i hak etmeyen yere koymam).
+                    // `allowsHitTesting(false)`: bugün metne dokunmak HİÇBİR
+                    // ŞEY yapmıyor (perde ALTTA), zemin o davranışı korur.
+                    .padding(.horizontal, normalizeWidth(18))
+                    .padding(.vertical, normalizeHeight(16))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(18))
+                            .fill(Color.deepNavy)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: normalize(18))
+                                    .stroke(
+                                        LinearGradient(
+                                            colors: [
+                                                Color(hex: payload.categoryColor).opacity(0.55),
+                                                Color(hex: payload.categoryColor).opacity(0.08),
+                                            ],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        ),
+                                        lineWidth: 0.7
+                                    )
+                            )
+                            .allowsHitTesting(false)
+                    )
+                    .padding(.horizontal, normalizeWidth(24))
                     .transition(.opacity.combined(with: .offset(y: 12)))
                 }
 
@@ -432,8 +481,19 @@ private struct AchievementCelebrationOverlay: View {
                         .padding(.horizontal, normalizeWidth(28))
                         .padding(.vertical, normalizeHeight(10))
                         .background(
+                            // D-3 İKİNCİ ÖRTÜŞME ZONU (2026-08-17, "sonra"
+                            // karesiyle görüldü): metin plakası indikten SONRA
+                            // alınan karede CONTINUE hâlâ alttaki istatistik
+                            // satırlarının (661 ZİNCİR · 112 ZİRVE COMBO ·
+                            // 35 ZİRVE APS · 1.1K OYUN) üstünde okunuyordu —
+                            // buton zemini yalnız `stroke` taşıyordu, DOLGU YOK.
+                            // Kapsül aynı, ölçü aynı, yalnız opak zemin eklendi.
                             Capsule()
-                                .stroke(Color(hex: payload.categoryColor).opacity(0.6), lineWidth: 1)
+                                .fill(Color.deepNavy)
+                                .overlay(
+                                    Capsule()
+                                        .stroke(Color(hex: payload.categoryColor).opacity(0.6), lineWidth: 1)
+                                )
                         )
                 }
                 .opacity(showText ? 1 : 0)

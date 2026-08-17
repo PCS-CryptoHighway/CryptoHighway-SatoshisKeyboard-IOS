@@ -16,6 +16,14 @@
 #  1. OTURUM      → `-fbCustomToken` (mint: sunucu deposu mint-sim-token.sh)
 #  2. PERDELER    → `-seedProbeDefaults` (disclaimer + carousel + coachmark)
 #  3. ROTA        → `-uiProbe <ekran>`
+#  4. SLOT         -> `-noAutoDailyReturn` (DEBUG) — Gunluk Donus sahnesi
+#                    SUNUCU durumundan dogar (home.available + claimable),
+#                    yerel bayrakla susturulamaz ve claim etmek CANLI VERIYE
+#                    yazmak olurdu. Claim edilebilir bir gun varken slotu HER
+#                    ZAMAN o sahne aliyordu -> probe TOREN yuzeylerine hic
+#                    ulasamiyordu. 2026-08-17: D-3un "sonra" karesi tam bu
+#                    yuzden KANIT DEGILDI. Yalniz OTOMATIK sunum bastirilir;
+#                    kart/bildirim tap ve claim mantigi aynen calisir.
 #
 # 2026-08-17'de bu üçlünün eksik hâli ölçüldü: yalnız (1) verildi, oturum
 # kuruldu ama kare DISCLAIMER + coachmark gösterdi. (2)'nin hiçbir yerde
@@ -86,7 +94,7 @@ echo "   token uzunluğu ${#TOK} bayt (değer BASILMADI)"
 echo "== 2/4 perde tohumu =="
 xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
 sleep 1
-xcrun simctl launch "$SIM" "$BUNDLE" -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt >/dev/null
+xcrun simctl launch "$SIM" "$BUNDLE" -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn >/dev/null
 sleep 6
 xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
 sleep 1
@@ -101,7 +109,7 @@ for ROTA in "${ROTALAR[@]}"; do
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
   sleep 1
   xcrun simctl launch "$SIM" "$BUNDLE" \
-    -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -uiProbe "$ROTA" >/dev/null
+    -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -uiProbe "$ROTA" >/dev/null
   sleep 10
   PNG="$OUT_DIR/$ROTA.png"
   xcrun simctl io "$SIM" screenshot "$PNG" >/dev/null 2>&1

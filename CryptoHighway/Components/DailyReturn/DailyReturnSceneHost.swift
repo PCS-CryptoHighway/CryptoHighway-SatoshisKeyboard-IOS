@@ -72,7 +72,31 @@ struct DailyReturnSceneHost: View {
         }
     }
 
+    /// ÖLÇÜM ALTYAPISI — `-noAutoDailyReturn` (DEBUG-only, 2026-08-17).
+    /// Emsal `-noPushPrompt` (`MainTabView:104`) ile AYNI SINIF ve aynı gerekçe.
+    ///
+    /// NİYE VAR: bu sahne SUNUCU DURUMUNDAN doğuyor (`home.available` +
+    /// `today.claimable`), yani yerel bir "görüldü" bayrağıyla susturulamaz —
+    /// `ProbeDefaultsSeed`in kapsamı dışında. Ve claim etmek CANLI VERİYE
+    /// yazmak olurdu. Sonuç: claim edilebilir bir gün varken probe TÖREN
+    /// yüzeylerine HİÇ ULAŞAMIYOR; slotu her zaman bu sahne alıyor.
+    /// Bu ölçüldü (2026-08-17): D-3'ün "sonra" karesini almaya çalıştım ve
+    /// kare achievement törenini değil bu sahneyi gösterdi — yani kanıt
+    /// DEĞİLDİ (`sim-probe.sh`in kendi uyarısı).
+    ///
+    /// Bayrak YALNIZ OTOMATİK sunumu bastırır: kart tap'i / bildirim tap'i
+    /// (manuel yol) ve claim mantığı aynen çalışır; sunucu durumu, ödül,
+    /// streak ve Release davranışı DEĞİŞMEZ. Release'e derlenmez.
+    private static var autoDailyReturnSuppressed: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-noAutoDailyReturn")
+        #else
+        return false
+        #endif
+    }()
+
     private func tryAutoPresent() {
+        guard !Self.autoDailyReturnSuppressed else { return }
         guard
             let home = vm.home,
             home.available,

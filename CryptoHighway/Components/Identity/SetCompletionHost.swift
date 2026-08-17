@@ -268,6 +268,51 @@ private struct SetCompletionCeremonyView: View {
                     .padding(.top, normalizeHeight(6))
             }
             .allowsHitTesting(false)
+            // 🔴 OPAK ZEMİN — D-3 / SEÇ-3 (2026-08-17).
+            //
+            // ÖLÇÜLEN KUSUR (`karne/probe/activity.png` + satın alma karesi):
+            // bu tören metni ALTINDAKİ ekranın kart metniyle aynı düzlemde
+            // okunuyordu — "ACHIEVEMENT UNLOCKED" ile "@decision", tören
+            // satırlarıyla istatistik satırları üst üste bindi. Sebep: perde
+            // yetersizliği DEĞİL, KARTIN OLMAMASI — içerik doğrudan 0.7'lik
+            // perdenin üstünde yüzüyordu.
+            //
+            // NİYE PERDEYİ KOYULTMADIM: koyu arayüzde karartma parlaklığı
+            // düşürür ama GÖRELİ kontrastı KORUR — 0.7'nin ardından tier kartı
+            // yine okunuyordu (ölçüldü). Perde bu sorunu çözemez.
+            // NİYE BLUR DEĞİL: §4.11-T4 — "ağır efekt yalnız küçük öğeye";
+            // tam ekran material bir offscreen pass'tir. SEÇ-3 bedeli KART
+            // ölçeğine hapseder ve dünyayı arkada BIRAKIR (bu oyunun estetiği).
+            //
+            // ⚠ REÇETE İCAT EDİLMEDİ — `IdentityRevealHost:251-266` ve
+            // `LFAOmegatsuResultHost:815` ile BİREBİR aynı: RoundedRectangle
+            // + `Color.deepNavy` (opak) + accent gradyan stroke. İki tören
+            // zaten böyle; bu ikisinde eksikti.
+            //
+            // ⚠ VE `maxWidth` BİLEREK KONMADI: emsal 320pt sınır taşıyor ama
+            // buradaki `set.doctrineLine` kendi `.padding(.horizontal, 30)`
+            // ile sarıyor — sınır koymak satırı YENİDEN SARARDI ve "tören
+            // ölçeği AYNEN" korumasının ihlali olurdu. Zemin eklendi,
+            // yerleşim DEĞİŞMEDİ; zamanlama/spring/ses'e dokunulmadı.
+            .padding(.horizontal, normalizeWidth(20))
+            .padding(.vertical, normalizeHeight(22))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(20))
+                    .fill(Color.deepNavy)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(20))
+                            .stroke(
+                                LinearGradient(
+                                    colors: [set.accent.opacity(0.55), set.accent.opacity(0.08)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                ),
+                                lineWidth: 0.7
+                            )
+                    )
+                    .allowsHitTesting(false)
+            )
+            .padding(.horizontal, normalizeWidth(24))
         }
         .onAppear {
             revealed = true
