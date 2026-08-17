@@ -127,6 +127,26 @@ enum FunnelEvent: String {
     /// İKİSİ DE kullanıcının "geliştiricilerle paylaş" iznine bağlıdır ve
     /// çoğu kullanıcı onu açmaz — bu olay İZNE BAĞLI DEĞİLDİR.
     case memoryWarning = "memory_warning"
+    /// 🔴 2026-08-17 — DÖNÜŞ KARTININ TETİK ORANI (plan §2B).
+    ///
+    /// `DojoReturnCardHost.tryPresent()` içinde HİÇBİR telemetri yoktu:
+    /// kart aday mı oldu, neden düştü, gösterildi mi, kabul edildi mi —
+    /// hiçbiri bilinmiyordu. Ve Reforge Trial'ın aksine bu **sunucudan
+    /// TÜRETİLEMEZ**: karar tamamen istemcide, `@AppStorage("lfaLastChainTs")`
+    /// ve tören dışlama bayraklarından veriliyor. Türetilemeyen tek şey için
+    /// olay eklenir — türetilebilene eklenmez (trial'da eklenmedi).
+    ///
+    /// `k` KAPALI sözlüktür (AuthTelemetry kanonu — serbest metin ASLA):
+    ///   `candidate`   — kart adaylığı doğdu (dönüş algılandı)
+    ///   `in_dojo`     — oyuncu ZATEN dōjō'da → aday DÜŞÜRÜLDÜ (davet gereksiz)
+    ///   `busy`        — tören/disclaimer meşgul → retry kuyruğuna alındı
+    ///   `shown`       — kart GERÇEKTEN görüldü
+    ///   `enter`       — oyuncu dōjō'ya girdi (kartın işini yaptığı an)
+    ///   `dismiss`     — kapatıldı
+    ///
+    /// "Tetik oranı" = `shown / candidate`. Kartın DEĞERİ ise `enter / shown`.
+    /// İkisi ayrı sorudur ve tek sayıya sıkıştırılmaz.
+    case dojoReturn = "dojo_return"
 }
 
 /// Sürecin ANLIK bellek durumu. İki sayı da tek bir syscall'dır (µs);

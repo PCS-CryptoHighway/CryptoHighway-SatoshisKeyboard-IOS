@@ -63,6 +63,13 @@ struct DojoReturnCardHost: View {
             guard !isPresented else { return }
             firstHurt = (note.object as? Bool) ?? false
             retryBudget = 12
+            // ADAYLIK — "tetik oranı"nın PAYDASI. `dedupe` şart: retry döngüsü
+            // aynı adaylığı 12 kez sayarsa oran uydurma olur.
+            FunnelTelemetry.shared.emit(
+                .dojoReturn,
+                props: ["k": "candidate", "d": String(daysAway)],
+                dedupe: "dojoReturn.candidate"
+            )
             schedulePresentAttempt(after: 0.6)
         }
         // Denetim fix — kart açıkken achievement kutlaması gelirse (full-screen,
@@ -202,7 +209,13 @@ struct DojoReturnCardHost: View {
         // Denetim fix (HIGH, build 205) — zaten dōjō'daysa davet GEREKSİZ ve
         // retry ile "LFA'dan çıkınca takip eden kart" olurdu (davet→takip,
         // dark-pattern kokusu). Retry DEĞİL, adayı DÜŞÜR.
-        if router.selectedBottomTab == .streak { return }
+        if router.selectedBottomTab == .streak {
+            // Aday DÜŞTÜ (retry değil): oyuncu zaten dōjō'da, davet gereksiz.
+            FunnelTelemetry.shared.emit(
+                .dojoReturn, props: ["k": "in_dojo"], dedupe: "dojoReturn.in_dojo"
+            )
+            return
+        }
 
         let disclaimerPending =
             !UserDefaults.standard.bool(forKey: "hasSeenFirstLaunchDisclaimer")
@@ -215,12 +228,22 @@ struct DojoReturnCardHost: View {
         let dailySceneOpen = DailyReturnViewModel.shared.isScenePresented
 
         if disclaimerPending || busy || dailySceneOpen {
+            // Kaybın NEREDE olduğunu ayırır: kart gösterilmediyse sebebi
+            // "aday yoktu" mu, "meşguldü" mü? İkisi farklı iş kalemidir.
+            FunnelTelemetry.shared.emit(
+                .dojoReturn, props: ["k": "busy"], dedupe: "dojoReturn.busy"
+            )
             retryScheduleIfBudget()
             return
         }
 
         CelebrationExclusion.dojoReturnActive = true
         SFXManager.shared.haptic(.light)
+        // "Tetik oranı" = shown / candidate — PAYI burasıdır.
+        FunnelTelemetry.shared.emit(
+            .dojoReturn, props: ["k": "shown", "d": String(daysAway)],
+            dedupe: "dojoReturn.shown"
+        )
         isPresented = true
     }
 
@@ -233,12 +256,16 @@ struct DojoReturnCardHost: View {
     // MARK: - Actions
 
     private func dismiss(reason: String) {
+        FunnelTelemetry.shared.emit(.dojoReturn, props: ["k": "dismiss"])
         CelebrationExclusion.dojoReturnActive = false
         isPresented = false
     }
 
     private func enterDojo() {
         hapticFeedback()
+        // Kartın DEĞERİ = enter / shown. Tetik oranından AYRI bir sorudur:
+        // biri "kart görünebiliyor mu", diğeri "görününce işe yarıyor mu".
+        FunnelTelemetry.shared.emit(.dojoReturn, props: ["k": "enter"])
         CelebrationExclusion.dojoReturnActive = false
         isPresented = false
         // KANITLANMIŞ tab-switch (DailyChallenge "Take Today's Position" deseni:
