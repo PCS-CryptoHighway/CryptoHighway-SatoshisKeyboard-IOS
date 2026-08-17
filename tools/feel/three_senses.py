@@ -117,6 +117,56 @@ def tara():
     return sesli, hapticsiz
 
 
+# ── SINIF 2: ömür döngüsü. §4.14.D'nin adıyla verdiği otomatik kapı:
+#    "repeatForever ⇒ aynı dosyada onDisappear var mı".
+#    Gerekçe [[feedback-animation-lifecycle]]: onDisappear'sız sonsuz animasyon
+#    ekrandan çıktıktan sonra da dönmeye devam eder — görünmeyen pil vergisi.
+def omur_dongusu():
+    kirik, saglam = [], []
+    for d, _, fs in os.walk(KOK):
+        for f in sorted(fs):
+            if not f.endswith(".swift"):
+                continue
+            p = os.path.join(d, f)
+            tam = "\n".join(kod_satirlari(io.open(p, encoding="utf-8").read()))
+            n = len(re.findall(r"repeatForever", tam))
+            if not n:
+                continue
+            rel = os.path.relpath(p, os.path.join(KOK, "..")).replace("CryptoHighway/", "")
+            (saglam if "onDisappear" in tam else kirik).append((rel, n))
+    return saglam, kirik
+
+
+# ── SINIF 3: IŞIK sütunu — BİLGİ, kapı DEĞİL.
+#    "Görsel var mı" mekanik olarak kesin cevaplanamaz (her SwiftUI değişikliği
+#    bir şeyi görsel olarak oynatır). O yüzden bu sütun RAPORLANIR, build
+#    KIRMAZ — ölçemediğim şeye kapı koymak, kapıyı değersizleştirir.
+GORSEL = re.compile(
+    r"withAnimation|showInAppToast|RealizePop|realizePop|Celebration"
+    r"|Overlay|Popup|doctrineStrike|NotificationCenter\.default\.post"
+)
+
+
+def isik_sutunu():
+    ile, ilesiz = 0, []
+    for d, _, fs in os.walk(KOK):
+        for f in sorted(fs):
+            if not f.endswith(".swift"):
+                continue
+            p = os.path.join(d, f)
+            satirlar = kod_satirlari(io.open(p, encoding="utf-8").read())
+            for i, l in enumerate(satirlar):
+                if not SES.search(l):
+                    continue
+                blok = "\n".join(satirlar[max(0, i - BAGLAM):i + BAGLAM + 1])
+                if GORSEL.search(blok):
+                    ile += 1
+                else:
+                    rel = os.path.relpath(p, os.path.join(KOK, "..")).replace("CryptoHighway/", "")
+                    ilesiz.append(f"{rel}:{i + 1}")
+    return ile, ilesiz
+
+
 def main():
     strict = "--strict" in sys.argv
     sesli, hapticsiz = tara()
@@ -156,7 +206,28 @@ def main():
     else:
         print("\n✅ Gerekçesiz haptiksiz ses çağrısı yok.")
 
-    if strict and kayip_izin:
+    # ── SINIF 2 — ÖMÜR DÖNGÜSÜ (kapı)
+    saglam, kirik = omur_dongusu()
+    toplam = sum(n for _, n in saglam) + sum(n for _, n in kirik)
+    print(f"\n─── ÖMÜR DÖNGÜSÜ  ·  repeatForever {toplam} isabet /"
+          f" {len(saglam) + len(kirik)} dosya")
+    if kirik:
+        print("\n🔴 `onDisappear` TAŞIMAYAN dosyalar — ekrandan çıkınca animasyon DÖNMEYE DEVAM EDER:\n")
+        for f, n in kirik:
+            print(f"   {n}×  {f}")
+    else:
+        print("   ✅ repeatForever taşıyan her dosyada `onDisappear` var.")
+
+    # ── SINIF 3 — IŞIK (bilgi)
+    isikli, isiksiz = isik_sutunu()
+    print(f"\n─── IŞIK SÜTUNU (bilgi, kapı değil)  ·  görsel eşlikli {isikli}"
+          f" · eşliksiz {len(isiksiz)}")
+    if isiksiz:
+        print("   ⓘ Eşliksiz sayılanların çoğu MEŞRUDUR (sekme sesi görsel istemez);"
+              "\n     bu sütun kapı DEĞİL çünkü 'görsel var mı' mekanik olarak kesin"
+              "\n     cevaplanamaz. Ölçemediğim şeye kapı koymak kapıyı değersizleştirir.")
+
+    if strict and (kayip_izin or kirik):
         return 1
     return 0
 
