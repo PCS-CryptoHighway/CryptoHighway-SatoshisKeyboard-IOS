@@ -64,7 +64,12 @@ import sys
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "CryptoHighway")
 IZIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "three_senses_allow.txt")
 
-SES = re.compile(r"SFXManager\.shared\.play(?:Enhanced)?\(")
+# 🔴 KÖR NOKTA KAPANDI (2026-08-17): regex yalnız `play(` ve `playEnhanced(`
+# arıyordu; `SFXManager` DÖRT ayrı çalma ailesi sunuyor ve alet ikisini HİÇ
+# görmüyordu — en çok da `playAttackThrottled`ı, yani OYUNUN EN SIK ÇALAN SESİNİ
+# (tap yolu). V12 landing'inde yakalandı: yeni bir ses çağrısı eklendi ama sayı
+# 208'de KALDI. Ölçemediği şeyi ölçtüğünü sanan alet, en tehlikeli alettir.
+SES = re.compile(r"SFXManager\.shared\.play\w*\(")
 
 # Haptiğin gelebileceği ALTI yol (yukarıdaki gerekçede sayıldı).
 HAPTIK = re.compile(
@@ -76,6 +81,15 @@ HAPTIK = re.compile(
     r"|UIImpactFeedbackGenerator"                # 6
     r"|UINotificationFeedbackGenerator"          # 6
     r"|SFXManager\.shared\.haptic\("
+    # 7 — ÖNCEDEN YARATILMIŞ generator ÖRNEĞİ üzerinden çağrı. 2026-08-17'de
+    #     bulundu: `haptic.impactOccurred()` · `heavyHaptic` · `lightFeedback` ·
+    #     `heavyFeedback`. Tip adını (UIImpact...) aramak YETMİYOR çünkü
+    #     örnek başka yerde kurulup burada YALNIZ çağrılıyor.
+    r"|\.impactOccurred\(|\.notificationOccurred\(|\.selectionChanged\("
+    # 8 — HAPTİĞİ KENDİ İÇİNDE TAŞIYAN ses API'si: `playEquip` tier'a göre
+    #     yükselen seremoni çalıyor (Standard klik → Primal "üçlü titreşim
+    #     kaskadı"). Çağrı yerinde ayrı haptik BEKLENMEZ.
+    r"|SFXManager\.shared\.playEquip\("
 )
 
 # Pencere DEĞİL, BLOK: ses çağrısını çevreleyen kapanış/fonksiyon gövdesi

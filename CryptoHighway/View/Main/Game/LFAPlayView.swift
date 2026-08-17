@@ -1283,6 +1283,12 @@ struct LFAPlayView: View {
         let isActive = activeActionSlot == .center
         return Button {
             lfaStore.sendNormal()
+            // V12 (2026-08-17) — AYNI EYLEM, AYNI DUYU. Ekran tap'i (`:464-470`)
+            // ses+haptik veriyordu, TAP butonu YALNIZ haptik: aynı `sendNormal()`
+            // iki farklı yüzeyden farklı hissediliyordu. `playAttackThrottled`
+            // ZATEN throttled (tap-frekans yasağı korunur — yeni mekanizma yok,
+            // ekranın kullandığı yol birebir).
+            SFXManager.shared.playAttackThrottled(.lfaHit)
             SFXManager.shared.haptic(.medium)
             triggerPump()
             recordTap()
