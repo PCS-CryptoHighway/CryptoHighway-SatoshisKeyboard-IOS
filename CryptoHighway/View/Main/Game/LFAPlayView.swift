@@ -1753,6 +1753,12 @@ struct LFAPlayView: View {
             rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.title
         let line: String
         if let title {
+            // i18n:[K] — DŌJŌ KOÇUNUN SESİ, K4 HÜKMÜYLE EN-KANONİK (2026-08-17).
+            // Plan ADIM 5'te karar verilmiş: "(a) HAVUZ EN-KANONİK… koç
+            // USTANIN SESİDİR, `MantraVault.swift:42-48`'in mühürlü kararıyla
+            // AYNI SINIF." Bu satırı çevirmek verilmiş bir kararı tersine
+            // çevirmek olur. C13 cırcırı onu nesir sayıyordu; muafiyet BEDAVA
+            // DEĞİL — gerekçe burada, tarihli ve denetlenebilir.
             line = "\(peakStr). You passed \(prevStr), \(title). The master keeps this one."
         } else {
             line = "\(peakStr). A new mark. Past \(prevStr)."
@@ -1853,6 +1859,7 @@ struct LFAPlayView: View {
             if senseiRememberedPeak >= 100, lfaStore.localCombo <= senseiRememberedPeak {
                 let peakStr = NumberFormatter.localizedString(
                     from: NSNumber(value: senseiRememberedPeak), number: .decimal)
+                // i18n:[K] — koç havuzu, K4 hükmü (yukarıdaki mühürle aynı gerekçe).
                 senseiLines.append("Last time the chain reached \(peakStr). Surpass it, \(worn.title).")
                 senseiLines.append("The master remembers \(peakStr), \(worn.title). Go past it.")
             }

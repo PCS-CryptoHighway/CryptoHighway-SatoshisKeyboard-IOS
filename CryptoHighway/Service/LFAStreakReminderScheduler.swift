@@ -84,8 +84,8 @@ enum LFAStreakReminderScheduler {
             // Convergence override (real near settlement + real close race).
             // Otherwise the canonical streak reminder stands, unchanged — and it
             // reuses this single reminder slot, so there is never a double alert.
-            content.title = orderOverride?.title ?? "Your streak is at risk"
-            content.body = orderOverride?.body ?? "Complete one Omegatsu today to keep the streak alive."
+            content.title = orderOverride?.title ?? AppLocale.t("push.streakRisk.title")
+            content.body = orderOverride?.body ?? AppLocale.t("push.streakRisk.body")
             content.sound = .default
             content.threadIdentifier = "lfa.streak"
             // C-18 — bildirime dokunan oyuncu LFA'ya İNER (bildirimin

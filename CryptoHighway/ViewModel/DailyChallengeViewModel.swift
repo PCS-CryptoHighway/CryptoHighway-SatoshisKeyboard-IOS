@@ -123,10 +123,11 @@ final class DailyChallengeViewModel: ObservableObject {
 
                     let payload = AchievementUnlockPayload(
                         id: "daily-claim-\(self.challenge?.date ?? UUID().uuidString)",
-                        title: isFirstEverClaim ? "Daily Champion" : "Daily Operation Complete",
-                        description: isFirstEverClaim
-                            ? "First daily challenge claimed — +\(result.rewardP1x) P1X. The streak is yours."
-                            : "+\(result.rewardP1x) P1X added to your wallet",
+                        title: AppLocale.t(isFirstEverClaim ? "daily.claim.title.first" : "daily.claim.title"),
+                        description: String(
+                            format: AppLocale.t(isFirstEverClaim
+                                ? "daily.claim.body.first" : "daily.claim.body"),
+                            "\(result.rewardP1x)"),
                         categoryColor: isFirstEverClaim ? "8B5CF6" : "FFD700",
                         icon: isFirstEverClaim ? "flame.fill" : "calendar.badge.clock",
                         headerLabel: isFirstEverClaim

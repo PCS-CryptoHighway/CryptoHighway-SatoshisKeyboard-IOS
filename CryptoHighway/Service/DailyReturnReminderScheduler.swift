@@ -92,12 +92,13 @@ enum DailyReturnReminderScheduler {
 
             let content = UNMutableNotificationContent()
             if let worn, streakCurrent >= 2 {
-                content.title = "The Order awaits, \(worn.title)"
-                content.body =
-                    "Day \(streakCurrent) of your vigil — Day \(nextCycleDay) reward is ready.\(hintSuffix)"
+                content.title = String(format: AppLocale.t("push.daily.worn.title"), worn.title)
+                content.body = String(
+                    format: AppLocale.t("push.daily.worn.body"),
+                    "\(streakCurrent)", "\(nextCycleDay)", hintSuffix)
             } else {
-                content.title = "Your Daily Return is ready"
-                content.body = "Day \(nextCycleDay) reward is ready.\(hintSuffix)"
+                content.title = AppLocale.t("push.daily.title")
+                content.body = String(format: AppLocale.t("push.daily.body"), "\(nextCycleDay)", hintSuffix)
             }
             content.sound = .default
             content.threadIdentifier = "dailyreturn.reset"

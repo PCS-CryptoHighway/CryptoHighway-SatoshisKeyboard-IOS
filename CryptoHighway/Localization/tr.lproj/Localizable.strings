@@ -3046,3 +3046,29 @@
 "trial.feel.body" = "%@x ile işlem aç — %@ Keyboard hissi, %@ kullanım. Simüle — yalnızca sanal para birimi.";
 "trial.feel.topTier" = "en üst tier";
 "positions.closeAll.body" = "Tüm %@ pozisyonu güncel fiyatlardan kapatır. P1X bakiyesi güncellenir.";
+
+/* bkz. en.lproj ayni blok — yerel bildirimlerin TR karsiliklari. */
+"push.daily.worn.title" = "Order seni bekliyor, %@";
+"push.daily.worn.body" = "Nöbetinin %@. günü — %@. gün ödülü hazır.%@";
+"push.daily.title" = "Günlük Dönüşün hazır";
+"push.daily.body" = "%@. gün ödülü hazır.%@";
+"push.streakRisk.title" = "Streak'in risk altında";
+"push.streakRisk.body" = "Streak'i canlı tutmak için bugün bir Omegatsu tamamla.";
+
+/* bkz. en.lproj ayni blok — C13 erimesi. */
+"daily.claim.title.first" = "Günlük Şampiyon";
+"daily.claim.title" = "Günlük Görev Tamam";
+"daily.claim.body.first" = "İlk günlük meydan alındı — +%@ P1X. Streak senin.";
+"daily.claim.body" = "Cüzdanına +%@ P1X eklendi";
+"orders.closingSoon.body" = "%@ haftası neredeyse kapanıyor — her zincir hâlâ sayılıyor.";
+"tpsl.hint.noRoom" = "Bu kaldıraçta bu simülasyonda stop için yer yok: likidasyon girişinden %@ uzakta. Likidasyon ZATEN senin stop'un — marjının %%100'ünde kapatır.";
+"tpsl.hint.narrow" = "%@ ile %@ arasında · ⚠︎ bu simülasyonda fiyatın %@ kadarı. Tek bir tick onu atlayıp doğrudan likidasyona girebilir.";
+"orderhub.away.joined" = "Sen yokken +%@ kişi daha doktrini kuşandı.";
+"orderhub.gap.behind" = "Liderden %@ geridesin — bu haftayı disiplinin belirler.";
+"orderhub.gap.ahead" = "%@ %@ geride — hattı tut, hafta neredeyse mühürlendi.";
+"games.bouts.used" = "BUGÜN %@/%@ TAM-ÖDÜLLÜ MÜSABAKA";
+"games.bouts.allOpen" = "BUGÜN %@ TAM-ÖDÜLLÜ MÜSABAKANIN HEPSİ AÇIK";
+/* bkz. en.lproj — market hasat onayi. */
+"market.harvest.confirm" = "%@ pozisyon hasat edilecek, kazanç %@ P1X. Ücret: %@ GOLD. Devam edilsin mi?";
+"market.harvest.cta" = "Onayla";
+"market.harvest.cta.busy" = "Realize ediliyor...";

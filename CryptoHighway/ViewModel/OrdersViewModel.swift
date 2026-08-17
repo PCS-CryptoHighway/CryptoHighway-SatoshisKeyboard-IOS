@@ -154,7 +154,7 @@ final class OrdersViewModel: ObservableObject {
 
         return ConvergenceReminderOverride(
             title: AppLocale.t("orders.closingSoon.title"),
-            body: "\(people)'s week is nearly settled — every chain still counts."
+            body: String(format: AppLocale.t("orders.closingSoon.body"), people)
         )
     }
 }

@@ -636,7 +636,13 @@ def main():
     C13_LIT = re.compile(r'"((?:[^"\\]|\\\()*\\\([^"]*)"')
     C13_SKIP = re.compile(r'AppLocale\.t\(|LocalizedStringKey\(|NSLocalizedString\('
                           r'|verbatim:|logger\.|print\(|Analytics|track\(|http|URL\('
-                          r'|idempotency|idempotencyKey')
+                          r'|idempotency|idempotencyKey'
+                          # HASSASİYET (2026-08-17): `logger.` yetmiyordu —
+                          # `IAPManager` kendi kanalını `iapLog.error/.info`
+                          # diye adlandırıyor ve ÜÇ geliştirici log satırı
+                          # oyuncu metni sayılıyordu. Kalıp isim yerine BİÇİM
+                          # yakalar: `<bir şey>Log.` / `<bir şey>Logger.`
+                          r'|\w*[Ll]og(?:ger)?\.')
     for path in swift_sources():
         rel = os.path.relpath(path, ROOT)
         with open(path, encoding="utf-8") as f:

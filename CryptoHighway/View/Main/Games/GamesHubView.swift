@@ -98,8 +98,8 @@ struct GamesHubView: View {
                         // yalnız sıfır glifi kalkar.
                         let used = min(daily.fullSlotsUsed, daily.fullSlots)
                         Text(used > 0
-                             ? "TODAY \(used)/\(daily.fullSlots) FULL-REWARD BOUTS"
-                             : "TODAY ALL \(daily.fullSlots) FULL-REWARD BOUTS OPEN")
+                             ? String(format: AppLocale.t("games.bouts.used"), "\(used)", "\(daily.fullSlots)")
+                             : String(format: AppLocale.t("games.bouts.allOpen"), "\(daily.fullSlots)"))
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.45))
                             .tracking(0.8)

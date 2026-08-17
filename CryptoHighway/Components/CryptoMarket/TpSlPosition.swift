@@ -107,13 +107,13 @@ struct TpSlPosition: View {
                 // 3) Bant boş — alan kilitli. (3 coin kapsamında pratikte
                 // erişilemez; kapı yine de dürüstlük için duruyor.)
                 hint(
-                    "At this leverage there is no room for a stop in this simulation: liquidation sits \(roomText(band)) from your entry. Liquidation IS your stop — it closes at 100% of your margin.",
+                    String(format: AppLocale.t("tpsl.hint.noRoom"), roomText(band)),
                     warning: true
                 )
             } else if band.isNarrow {
                 // 2) Dar bant — mümkün ama tek tick atlayabilir.
                 hint(
-                    "Between \(canonicalLevelText(band.stopLossMin)) and \(canonicalLevelText(band.stopLossMax)) · ⚠︎ that's \(roomText(band)) of price in this simulation. One tick can jump straight past it into liquidation."
+                    String(format: AppLocale.t("tpsl.hint.narrow"), canonicalLevelText(band.stopLossMin), canonicalLevelText(band.stopLossMax), roomText(band))
                 )
             } else {
                 // 1) Normal.

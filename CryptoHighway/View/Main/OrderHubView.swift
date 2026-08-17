@@ -740,7 +740,7 @@ private struct OrderHomecomingBanner: View {
         }
         let dm = members - d.integer(forKey: kMembers)
         if dm > 0 {
-            out.append("+\(dm) more took the doctrine while you were gone.")
+            out.append(String(format: AppLocale.t("orderhub.away.joined"), "\(dm)"))
         }
         let dc = crests - d.integer(forKey: kCrests)
         if dc > 0 {
@@ -953,8 +953,8 @@ private struct OrderConvergenceUrgencyCard: View {
     }
     private var detail: String {
         behind
-            ? "You are \(gapPct)% from the lead — your discipline this week decides it."
-            : "\(rivalPeople) are \(gapPct)% behind — hold the line, the week is almost sealed."
+            ? String(format: AppLocale.t("orderhub.gap.behind"), "%\(gapPct)")
+            : String(format: AppLocale.t("orderhub.gap.ahead"), rivalPeople, "%\(gapPct)")
     }
 
     var body: some View {

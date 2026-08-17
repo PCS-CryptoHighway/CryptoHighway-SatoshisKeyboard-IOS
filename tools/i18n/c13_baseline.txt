@@ -1,4 +1,13 @@
-15
-# strings_doctor C13 tabanı — argüman/atama/ternary
-# pozisyonunda enterpolasyonlu nesir (≥6 kelime).
-# ARTAMAZ; düşürmek teşvik edilir.
+0
+# strings_doctor C13 tabanı — argüman/atama/ternary pozisyonunda
+# enterpolasyonlu nesir (≥6 kelime). Bu sayı ARTAMAZ.
+#
+# 2026-08-17 · DOĞDU 15, AYNI GÜN 0'A ERİDİ.
+# Sınıf ilk ölçümde 15 kalem gösterdi. İşlenmesi:
+#   · 3 GELİŞTİRİCİ LOGU muaf (`iapLog.` — SKIP `logger.`yi arıyordu, biçim
+#     yakalayan `\w*[Ll]og(ger)?\.` ile düzeltildi)
+#   · 2 [K] MÜHÜRLENDİ: dōjō koç satırları. K4 hükmü "havuz EN-kanonik" diyor;
+#     çevirmek verilmiş bir kararı tersine çevirmek olurdu (`i18n:[K]`)
+#   · 10 ÇEVRİLDİ ve TUTARLI BİRİM olarak: yalnız işaretli satırı çevirmek
+#     yarım kart bırakırdı (başlık EN, gövde TR) — komşu başlıklar ve buton
+#     adları da aynı turda anahtarlandı. Toplam 21 yeni dize çifti.
