@@ -338,6 +338,11 @@ final class AppCoordinator: Coordinator {
                 case "forgotPasswordVerify":  router.pushForgotPasswordVerify()
                 case "resetPassword":         router.pushResetPassword()
                 case "resetPasswordSuccess":  router.pushResetPasswordSuccess()
+                case "createName":            router.pushCreateName()
+                case "createUsername":        router.pushCreateUsername()
+                case "createPassword":        router.pushCreatePassword()
+                case "avatarSelection":       router.pushAvatarSelection()
+                case "start":                 router.pushStart()
                 case "guestEntry":            router.pushGuestEntry()
                 default:                      break
                 }
