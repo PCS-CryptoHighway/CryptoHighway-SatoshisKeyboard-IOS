@@ -86,6 +86,7 @@ struct PulseCollectStrip: View {
 
     private func sourceKey(for key: PulseKey) -> String {
         switch key {
+        case .openOrders: return "pulse.source.openOrders"
         case .dailyReturn: return "pulse.source.dailyReturn"
         case .questBoard: return "pulse.source.questBoard"
         case .dailyChallenge: return "pulse.source.dailyChallenge"

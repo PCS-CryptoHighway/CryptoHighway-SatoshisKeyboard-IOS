@@ -1,0 +1,167 @@
+import SwiftUI
+
+/// EMİRLERİM — "kilitli olan her şey burada".
+///
+/// ─────────────────────────────────────────────────────────────────────────
+/// NUMUNE (motor §6) — EKRAN 2
+///   Oyuncu Seviye 4 ile gelir: ürünü de çözümü de bilir, eksik olan KENDİ
+///   durumudur. İstenen TEK eylem: bir emri geri çekmek.
+///   • kesinlik eşiği ölçüldü **2/10** — emirlerin 91/91'inde `expiresAt`
+///     YOK, yani "kendiliğinden çözülür mü?" sorusunun cevabı HAYIR ve
+///     hiçbir yerde yazmıyordu. Satır bunu açıkça söyler.
+///   • güven eşiği 4/10 — para yüzeyinde geri dönülemezlik korkusu; onay
+///     sheet'i ve karşılığın birebir yazılması şart.
+///   ⭐ tetikleyici: satırın ✕ düğmesi → onay → bakiye hareketi.
+///
+/// Kapsam kararı motorundur (§7 karar yükü · §3.1 zincir · §3.3 ürün≠çözüm):
+/// BUY ve SELL AYRI ekranlara bölünmez. Oyuncunun sorusu *"teklifim ne
+/// oldu"* değil **"param nerede"** — tek zihinsel model.
+struct MyOrdersView: View {
+    @EnvironmentObject private var router: MainFlowRouter
+    @StateObject private var vm = MyOrdersViewModel.shared
+    @State private var pendingCancel: MarketOrder?
+
+    var body: some View {
+        ZStack {
+            DoctrineAtmosphere(
+                worn: IdentitySet(
+                    rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""
+                )
+            )
+
+            VStack(spacing: 0) {
+                Spacer().frame(height: normalizeHeight(12))
+                content
+                Spacer(minLength: 0)
+            }
+        }
+        .pageTitle(AppLocale.t("orders.mine.title"))
+        .onAppear { vm.fetchIfStale() }
+        .sheet(item: $pendingCancel) { order in
+            AcceptOrRejectSheet(text: onayMetni(order)) {
+                pendingCancel = nil
+            } mainAction: {
+                let id = order.id
+                pendingCancel = nil
+                vm.cancel(id: id) {
+                    vm.load(force: true)
+                } onFailure: { message in
+                    SFXManager.shared.playEnhanced(ActionSound.error)
+                    HapticManager.fire(.error)
+                    NotificationCenter.default.post(
+                        name: .showInAppToast,
+                        object: nil,
+                        userInfo: [
+                            "title": AppLocale.t("orders.mine.fault.cancel"),
+                            "message": message,
+                            "icon": "exclamationmark.triangle.fill",
+                            "color": "FF6467",
+                        ]
+                    )
+                }
+            }
+        }
+    }
+
+    // MARK: - İçerik
+
+    @ViewBuilder
+    private var content: some View {
+        if vm.isLoading && vm.orders.isEmpty {
+            ProgressView().tint(.colorPrimary2).padding(.top, normalizeHeight(24))
+
+        } else if let err = vm.errorMessage, vm.orders.isEmpty {
+            VStack(spacing: normalizeHeight(12)) {
+                Text(err)
+                    .font(.dmSans(normalize(14), weight: .regular))
+                    .foregroundStyle(.colorError)
+                    .multilineTextAlignment(.center)
+                Button(AppLocale.t("common.retry")) { vm.load(force: true) }
+                    .font(.dmSans(normalize(14), weight: .medium))
+                    .foregroundStyle(.colorPrimary1)
+            }
+            .padding(.top, normalizeHeight(24))
+
+        } else if vm.openOrders.isEmpty {
+            // AN-5 boş durum sözleşmesi: glif → başlık → SEBEP → ilerleten buton.
+            EmptyListView(
+                title: AppLocale.t("orders.mine.empty.title"),
+                subtitle: AppLocale.t("orders.mine.empty.body"),
+                actionTitle: AppLocale.t("orders.mine.empty.cta"),
+                action: { router.pushTerminalCaravan() }
+            )
+            .padding(.top, normalizeHeight(24))
+
+        } else {
+            ScrollView {
+                LazyVStack(spacing: normalizeHeight(8)) {
+                    ForEach(vm.openOrders) { order in
+                        satir(order)
+                    }
+                }
+                .padding(.top, normalizeHeight(12))
+                .padding(.bottom, normalizeHeight(12))
+            }
+        }
+    }
+
+    private func satir(_ order: MarketOrder) -> some View {
+        HStack(alignment: .center, spacing: normalizeWidth(8)) {
+            ItemIcon(
+                itemCode: order.baseItemCode,
+                imageUrl: order.baseItemImageUrl ?? "",
+                size: normalizeWidth(36)
+            )
+            .clipShape(Circle())
+            .padding(.leading, normalizeWidth(8))
+
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                Text(order.baseItemName ?? "—")
+                    .font(.dmSans(normalize(15), weight: .medium))
+                    .foregroundStyle(.colorTextDark)
+                // Emrin KİLİTLEDİĞİ şey — satırın tek cümlelik gerçeği.
+                Text(kilitCumlesi(order))
+                    .font(.dmSans(normalize(11), weight: .regular))
+                    .foregroundStyle(.colorTextMutedDark2)
+            }
+
+            Spacer()
+
+            Button {
+                pendingCancel = order
+            } label: {
+                Image("rejectButton")
+                    .resizable()
+                    .frame(width: normalizeWidth(24), height: normalizeHeight(24))
+                    .contentShape(Circle())
+            }
+            .disabled(vm.cancellingId == order.id)
+            .opacity(vm.cancellingId == order.id ? 0.4 : 1)
+            .accessibilityLabel(Text(AppLocale.t("orders.mine.cancel.a11y")))
+            .padding(.trailing, normalizeWidth(10))
+        }
+        .padding(.vertical, normalizeHeight(10))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(4))
+                .foregroundStyle(.colorSurfaceDark2)
+        )
+        .padding(.horizontal, normalizeWidth(16))
+    }
+
+    // MARK: - Copy
+
+    /// BUY P1X kilitler, SELL item kilitler. Ayrım oyuncuya SÖYLENİR —
+    /// "emir" soyut bir kelimedir, "10 P1X tutuluyor" değildir.
+    private func kilitCumlesi(_ order: MarketOrder) -> String {
+        let miktar = order.price ?? "0"
+        return order.isBuy
+            ? String(format: AppLocale.t("orders.mine.locks.p1x"), miktar)
+            : String(format: AppLocale.t("orders.mine.locks.item"), order.remainingQty)
+    }
+
+    private func onayMetni(_ order: MarketOrder) -> String {
+        order.isBuy
+            ? AppLocale.t("orders.mine.confirm.buy")
+            : AppLocale.t("orders.mine.confirm.sell")
+    }
+}

@@ -137,6 +137,7 @@ final class MainFlowRouter: ObservableObject {
         case liveEventDetail(code: String) // FAZ-4 — event detay + leaderboard
         case vipStatus         // FAZ-5 — VIP Hub / durum
         case orderHub          // Community — Doctrine Orders aidiyet salonu
+        case myOrders          // EMİRLERİM — oyuncunun varlığını KİLİTLEYEN açık emirler
         case gamesHub          // Faz A — Activity > GAME MODULES → üç oyun vitrini
         case fightArenaGate    // Faz A — DŌJŌ giriş (kata merdiveni + Stance Chamber)
         case stanceChamber     // Faz A — duruş vitrini (MLBB skin-preview damarı)
@@ -478,6 +479,15 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.vipStatus)
     }
 
+    /// EMİRLERİM — kilitli P1X/item'ın tek ulaşılabilir yüzeyi (2026-08-17).
+    /// Bid ekranı (`Trade.swift`) `Profile.swift:125-129` kararıyla ölü koda
+    /// düşmüştü; bu rota o boşluğun yerine geçer.
+    func pushMyOrders() {
+        if activePath.last == .myOrders { return }
+        triggerNavLoading()
+        activePath.append(.myOrders)
+    }
+
     func pushOrderHub() {
         // Denetim fix — dedup guard (standart desen): Convergence-victory
         // "ENTER THE HALL" CTA'sı Hub zaten üstteyken çift push yapmasın.
@@ -594,6 +604,7 @@ final class MainFlowRouter: ObservableObject {
             case .liveEventDetail(let code): LiveEventDetailView(code: code)
             case .vipStatus: VIPStatusView()
             case .orderHub: OrderHubView()
+            case .myOrders: MyOrdersView()
             case .gamesHub: GamesHubView()
             case .fightArenaGate: DojoGateView()
             case .stanceChamber: StanceChamberView()

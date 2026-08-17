@@ -104,4 +104,25 @@ final class MarketPlaceService {
         
         return client.send(endpoint, body: requestBody, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
+
+    //MARK: MY ORDERS — "EMİRLERİM" (2026-08-17)
+    //
+    // 🔴 Bu iki uç SUNUCUDA ZATEN VARDI ve istemci İKİSİNİ DE çağırmıyordu:
+    //   GET    /marketplace/deployments      → kendi emirlerim
+    //   DELETE /marketplace/deployments/:id  → emri geri çek (rezerv iade)
+    // Yani eksik olan tesisat değil YÜZEYDİ. Oyuncunun kilitli P1X'i
+    // görünmez ve geri alınamaz kalıyordu (prod: 91/91 emirde expiresAt yok).
+    func getMyOrders(bearerToken: String, limit: Int = 50, cursor: String? = nil) -> AnyPublisher<MarketOrdersResponse, APIError> {
+        var queryItems: [URLQueryItem] = [URLQueryItem(name: "limit", value: String(limit))]
+        if let cursor, !cursor.isEmpty {
+            queryItems.append(URLQueryItem(name: "cursor", value: cursor))
+        }
+        let endpoint = Endpoint(path: "/marketplace/deployments", method: .GET, queryItems: queryItems)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    func cancelOrder(bearerToken: String, orderId: String) -> AnyPublisher<EmptyResponseBody, APIError> {
+        let endpoint = Endpoint(path: "/marketplace/deployments/\(orderId)", method: .DELETE)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
 }

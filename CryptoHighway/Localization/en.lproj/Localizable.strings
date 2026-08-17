@@ -1020,6 +1020,17 @@
 "auth.gate.changeUsername" = "Change username";
 "trade.fault.rejectBid" = "Rejection didn't settle";
 "trade.bid.cancel.a11y" = "Withdraw this bid";
+"orders.mine.title" = "MY ORDERS";
+"orders.mine.empty.title" = "Nothing is locked";
+"orders.mine.empty.body" = "Open bids hold your P1X and open listings hold your items — until they fill or you withdraw them. You have none.";
+"orders.mine.empty.cta" = "Go to the market";
+"orders.mine.locks.p1x" = "HOLDING %@ P1X · does not expire";
+"orders.mine.locks.item" = "HOLDING %d ITEM · does not expire";
+"orders.mine.confirm.buy" = "Withdraw this bid? The P1X it holds returns to you.";
+"orders.mine.confirm.sell" = "Withdraw this listing? The items it holds return to you.";
+"orders.mine.cancel.a11y" = "Withdraw this order";
+"orders.mine.fault.cancel" = "Withdrawal didn't settle";
+"pulse.source.openOrders" = "LOCKED";
 "trade.bid.cancel.confirm" = "Withdraw this bid? The P1X it holds returns to you.";
 "trade.fault.cancelBid" = "Withdrawal didn't settle";
 "trade.fault.acceptBid" = "Sale didn't settle";

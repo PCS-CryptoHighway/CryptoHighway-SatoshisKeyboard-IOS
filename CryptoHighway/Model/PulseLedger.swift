@@ -63,6 +63,7 @@ enum PulseKey: String, CaseIterable {
     /// C-10 — okunmamis bildirim(ler): .notice (okununca soner; sunucu
     /// sayaci zaten okundu-bilgisini dusuyor). Kaynak: UserViewModel
     /// `unreadNotificationCount` → `setUnreadNotices` koprusu.
+    case openOrders
     case unreadNotices
 
     /// Sondurme semantigi — kanonun iki turu ASLA karistirilmaz:
@@ -70,7 +71,7 @@ enum PulseKey: String, CaseIterable {
     /// .notice gorunce/katilinca sonebilir (haber okununca biter).
     var kind: PulseMark.Kind {
         switch self {
-        case .dailyReturn, .questBoard, .dailyChallenge, .seasonTiers: return .claim
+        case .dailyReturn, .questBoard, .dailyChallenge, .seasonTiers, .openOrders: return .claim
         case .liveEventJoin, .reforgeTrial, .unreadNotices: return .notice
         }
     }
@@ -85,6 +86,8 @@ enum PulseKey: String, CaseIterable {
         case .dailyReturn, .questBoard: return .activityHub
         case .dailyChallenge, .seasonTiers, .liveEventJoin: return .daily
         case .reforgeTrial: return .tryTrain
+        // Kilitli varlık hesap durumudur — günlük döngüye ait değil.
+        case .openOrders: return .accountManagement
         case .unreadNotices: return .accountManagement
         }
     }
@@ -92,13 +95,18 @@ enum PulseKey: String, CaseIterable {
     /// Rota onceligi — kazanilmis-ve-gunle-sinirli olan ONCE (dusuk = once).
     var priority: Int {
         switch self {
-        case .dailyReturn: return 0
-        case .questBoard: return 1
-        case .dailyChallenge: return 2
-        case .seasonTiers: return 3
-        case .liveEventJoin: return 4
-        case .reforgeTrial: return 5
-        case .unreadNotices: return 6
+        // KİLİTLİ VARLIK EN ÖNDE (2026-08-17): diğer yapraklar oyuncunun
+        // KAZANACAĞI şeyi işaret eder; bu, ZATEN ONUN OLAN ve tutulan şeyi.
+        // Bir oyuncu "bugün ne toplayabilirim"den önce "param nerede"nin
+        // cevabını hak eder.
+        case .openOrders: return 0
+        case .dailyReturn: return 1
+        case .questBoard: return 2
+        case .dailyChallenge: return 3
+        case .seasonTiers: return 4
+        case .liveEventJoin: return 5
+        case .reforgeTrial: return 6
+        case .unreadNotices: return 7
         }
     }
 
@@ -113,6 +121,8 @@ enum PulseKey: String, CaseIterable {
             // kabuk kaldirmisti, cagri SESSIZ NO-OP oluyordu. Activity artik
             // push destination. dailyChallenge'in kendi ekrani var — dogrudan.
             if self == .dailyChallenge { router.pushDailyChallenge() } else { router.pushActivity() }
+        case .openOrders:
+            router.pushMyOrders()
         case .seasonTiers:
             router.pushHighwayPass()
         case .liveEventJoin:
@@ -240,12 +250,24 @@ final class PulseLedger: ObservableObject {
         // defter ogrenemezdi. Flag kapaliyken sunucu available=false doner →
         // pulse 0; istek 60s throttle'li hafif GET (firtina yok).
         ReforgeTrialViewModel.shared.fetchIfStale()
+        Task { @MainActor in MyOrdersViewModel.shared.fetchIfStale() }
     }
 
     // MARK: - Okuma (agac API'si — kategori sayilari HER ZAMAN turetilir)
 
     /// C-10 koprusu — UserViewModel.unreadNotificationCount buraya akar.
     private var unreadNoticesBridge: Int = 0
+    /// EMİRLERİM köprüsü — MyOrdersViewModel'den akar (2026-08-17).
+    /// Kilitli P1X/item bir SATIŞ yüzeyi DEĞİL, oyuncunun KENDİ varlığının
+    /// geri alınmasıdır; ekonomi korkuluğu #5 ("satış yüzeyi ledger'a girmez")
+    /// bu yaprağı kapsamaz. Ayrım burada yazılı ki denetim söküp atmasın.
+    private var openOrdersBridge: Int = 0
+    func setOpenOrders(_ n: Int) {
+        guard openOrdersBridge != n else { return }
+        openOrdersBridge = n
+        recompute()
+    }
+
     func setUnreadNotices(_ n: Int) {
         guard unreadNoticesBridge != n else { return }
         unreadNoticesBridge = n
@@ -307,6 +329,10 @@ final class PulseLedger: ObservableObject {
     /// kaynak SIFIR iz birakir (cift karanlik aynen korunur).
     private func recompute() {
         var next: [PulseKey: Int] = [:]
+
+        // Açık emir — oyuncunun KİLİTLİ varlığı. Prod: 91/91 emirde
+        // `expiresAt` YOK, yani kendiliğinden sönmez; görünmezse kayıptır.
+        if openOrdersBridge > 0 { next[.openOrders] = openOrdersBridge }
 
         // Daily Return — bugun claim-hazir (server `claimable`).
         if let home = DailyReturnViewModel.shared.home, home.available,
