@@ -998,7 +998,16 @@ struct LFAPlayView: View {
                     .tracking(2)
                 Text(lfaStore.displayScore)
                     .font(.system(size: normalize(14), weight: .heavy, design: .monospaced))
-                    .foregroundStyle(Color.brandCyan)
+                    // V13 (2026-08-17) — SKOR KAZANILMIŞ KİMLİĞİN DİLİNDE konuşur:
+                    // `brandCyan` → `wornAccent`. Kuşanmamış oyuncuda `wornAccent`
+                    // ZATEN `.brandCyan`e düşüyor (`:1030`), yani doğrulanmış
+                    // hesapların %92'si için değişiklik PİKSEL-FARKSIZ; fark yalnız
+                    // kuşanmış oyuncuda doğar ve orada bir ÖDÜLDÜR (kimlik merdiveni
+                    // B0→B1, §4.10.D.2).
+                    // ⚠ `apsAccent` (:947) ISI SEMANTİĞİDİR ve DOKUNULMADI — o renk
+                    // kimliği değil EFORU söyler; ikisini birleştirmek iki ayrı
+                    // gerçeği tek renge indirirdi.
+                    .foregroundStyle(wornAccent)
                     .contentTransition(.numericText())
             }
             .padding(.horizontal, normalizeWidth(14))
@@ -1012,7 +1021,8 @@ struct LFAPlayView: View {
                     .overlay(Capsule().fill(Color.bgDeepEnd.opacity(0.35)))
                     .overlay(
                         Capsule()
-                            .strokeBorder(Color.brandCyan.accentBorder(), lineWidth: 0.5)
+                            // V13 — kapsül kenarı da aynı kimliği taşır (tek dil).
+                            .strokeBorder(wornAccent.accentBorder(), lineWidth: 0.5)
                     )
             )
         }
