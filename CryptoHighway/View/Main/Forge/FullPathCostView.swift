@@ -53,8 +53,8 @@ struct FullPathCostView: View {
             span: "+1 → +9",
             firstTarget: 1,
             lastTarget: TierConstants.standardMax - 1,
-            chanceNote: "100% success — deterministic",
-            extrasNote: "Copy Scroll allowed"
+            chanceNote: AppLocale.t("forge.path.chance.deterministic"),
+            extrasNote: AppLocale.t("forge.path.extras.copyAllowed")
         ),
         PathSegment(
             id: "paragon",
@@ -62,8 +62,8 @@ struct FullPathCostView: View {
             span: "Paragon +0 → +999",
             firstTarget: TierConstants.standardMax,
             lastTarget: TierConstants.paragonMax - 1,
-            chanceNote: "99% → 25% — shown before every attempt",
-            extrasNote: "Sacrifice item required"
+            chanceNote: AppLocale.t("forge.path.chance.shownBefore"),
+            extrasNote: AppLocale.t("forge.path.extras.sacrifice")
         ),
         PathSegment(
             id: "ancient",
@@ -71,8 +71,8 @@ struct FullPathCostView: View {
             span: "Ancient +0 → +9999",
             firstTarget: TierConstants.paragonMax,
             lastTarget: TierConstants.ancientMax - 1,
-            chanceNote: "25% per attempt — always shown",
-            extrasNote: "Sacrifice + Refine Fire required"
+            chanceNote: AppLocale.t("forge.path.chance.always25"),
+            extrasNote: AppLocale.t("forge.path.extras.sacrificeFire")
         ),
         PathSegment(
             id: "primal",
@@ -80,8 +80,8 @@ struct FullPathCostView: View {
             span: "The summit",
             firstTarget: TierConstants.ancientMax,
             lastTarget: TierConstants.ancientMax,
-            chanceNote: "25% per attempt — always shown",
-            extrasNote: "Sacrifice + Refine Fire required"
+            chanceNote: AppLocale.t("forge.path.chance.always25"),
+            extrasNote: AppLocale.t("forge.path.extras.sacrificeFire")
         ),
     ]
 

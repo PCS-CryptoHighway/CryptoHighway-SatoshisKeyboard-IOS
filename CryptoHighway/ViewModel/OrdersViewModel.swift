@@ -93,7 +93,7 @@ final class OrdersViewModel: ObservableObject {
                 // guard'ının içinde → asla boş/kapalı hub'a yönlendirmez. Yalnız bu
                 // zafer payload'ı set eder (diğer tüm achievement'lar nötr).
                 ctaRoute: .orderHub,
-                ctaLabel: "ENTER THE HALL →"
+                ctaLabel: AppLocale.t("orders.cta.enterHall")
             )
         )
     }

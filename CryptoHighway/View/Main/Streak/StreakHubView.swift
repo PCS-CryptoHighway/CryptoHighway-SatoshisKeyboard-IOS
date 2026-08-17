@@ -200,7 +200,7 @@ struct StreakHubView: View {
                         description: AppLocale.t("streak.sustainedFocus"),
                         categoryColor: worn?.accentHex ?? "35E0FF",
                         icon: "flame.fill",
-                        headerLabel: "◇  STREAK MILESTONE  ◇",
+                        headerLabel: AppLocale.t("streak.header.milestone"),
                         isMilestone: true
                     )
                     NotificationCenter.default.post(name: .achievementUnlocked, object: payload)

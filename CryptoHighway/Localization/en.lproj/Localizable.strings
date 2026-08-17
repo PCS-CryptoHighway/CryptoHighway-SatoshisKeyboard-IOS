@@ -3066,3 +3066,15 @@
 "forge.path.honesty" = "One success per level, 0 → Primal. Every price below is the fixed per-attempt price — summed across the entire path. Nothing is hidden.";
 "forge.path.fixedPrices" = "Fixed prices, listed before you forge. No randomized pricing. No hidden costs.";
 "gamesHub.sub" = "Five katas. Three verbs. The opponent is your own hesitation.";
+
+/* C10 SON-EK KOR NOKTASI (2026-08-17): *Note/*Label ile tasinan 11 ekran
+   metni C10'un beyaz listesinde olmadigi icin gorunmuyordu. */
+"orders.cta.enterHall" = "ENTER THE HALL →";
+"records.header.newRecord" = "◇  NEW RECORD  ◇";
+"streak.header.milestone" = "◇  STREAK MILESTONE  ◇";
+"forge.path.chance.deterministic" = "100% success — deterministic";
+"forge.path.extras.copyAllowed" = "Copy Scroll allowed";
+"forge.path.chance.shownBefore" = "99% → 25% — shown before every attempt";
+"forge.path.extras.sacrifice" = "Sacrifice item required";
+"forge.path.chance.always25" = "25% per attempt — always shown";
+"forge.path.extras.sacrificeFire" = "Sacrifice + Refine Fire required";

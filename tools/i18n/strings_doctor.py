@@ -430,7 +430,16 @@ def main():
                    # `detail` KÖR NOKTAYDI (2026-08-16): GraphicsSettingsView'ın
                    # yedi efekt satırı `detail:` ile taşınıyordu — hepsi ekranda,
                    # hiçbiri sayaçta. Kapı, metnin NEREYE GİTTİĞİNE bakar.
-                   r'|detail|detailText|body2|sub|note)')
+                   r'|detail|detailText|body2|sub|note'
+                   # 🔴 SON-EK KURALI (2026-08-17): ad ad saymak BAYATLAR —
+                   # `detail` 2026-08-16'da tam böyle bulundu, ve bu turda
+                   # ONBİR kalem daha aynı kör noktada çıktı (`chanceNote` ·
+                   # `extrasNote` · `headerLabel` · `ctaLabel`). Beyaz liste
+                   # her yeni parametre adında yeniden delinir; SON-EK kuralı
+                   # sınıfı kapatır: `*Note` / `*Label` / `*Line` / `*Blurb` /
+                   # `*Copy` ile taşınan çok kelimeli literal EKRANA gider.
+                   # ÖLÇÜLDÜ: C12 değişmedi (5→5) → yan etki YOK.
+                   r'|[a-zA-Z]*(?:Note|Label|Line|Blurb|Copy))')
     C10_PARAM = re.compile(rf'\b{DISPLAY_ARG}\s*:\s*"([^"\\]{{6,}})"')
     C10_TUPLE = re.compile(r'\(\s*"[^"\\]{1,3}"\s*,\s*"([^"\\]{6,})"\s*\)')
     C10_SKIP = re.compile(r'AppLocale\.t\(|LocalizedStringKey\(|NSLocalizedString\('

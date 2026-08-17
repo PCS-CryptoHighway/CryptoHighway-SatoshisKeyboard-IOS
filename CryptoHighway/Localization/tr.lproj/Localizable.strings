@@ -3030,3 +3030,14 @@
 "forge.path.honesty" = "Her seviye için bir başarı, 0 → Primal. Aşağıdaki her fiyat deneme başına SABİT fiyattır — yolun tamamı boyunca toplanmıştır. Hiçbir şey gizli değil.";
 "forge.path.fixedPrices" = "Sabit fiyatlar, forge etmeden ÖNCE listelenir. Rastgele fiyatlandırma yok. Gizli maliyet yok.";
 "gamesHub.sub" = "Beş kata. Üç fiil. Rakip, kendi tereddüdün.";
+
+/* bkz. en.lproj ayni blok — C10 son-ek kor noktasinin 11 kalemi. */
+"orders.cta.enterHall" = "SALONA GİR →";
+"records.header.newRecord" = "◇  YENİ REKOR  ◇";
+"streak.header.milestone" = "◇  STREAK KİLOMETRE TAŞI  ◇";
+"forge.path.chance.deterministic" = "%100 başarı — deterministik";
+"forge.path.extras.copyAllowed" = "Copy Scroll'a izin var";
+"forge.path.chance.shownBefore" = "%99 → %25 — her denemeden önce gösterilir";
+"forge.path.extras.sacrifice" = "Feda eşyası gerekir";
+"forge.path.chance.always25" = "Deneme başına %25 — her zaman gösterilir";
+"forge.path.extras.sacrificeFire" = "Feda + Refine Fire gerekir";

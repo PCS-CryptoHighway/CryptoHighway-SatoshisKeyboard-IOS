@@ -139,7 +139,7 @@ enum RecordsLedger {
             description: AppLocale.t("records.newPersonalRecord"),
             categoryColor: accentHex,
             icon: metric.icon,
-            headerLabel: "◇  NEW RECORD  ◇",
+            headerLabel: AppLocale.t("records.header.newRecord"),
             isMilestone: false
         )
         // Next-tick post — detectAndFireUnlocks disipliniyle aynı (onChange
