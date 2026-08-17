@@ -289,10 +289,45 @@ bugün aynı havuz konuşuyor — kaçıran oyuncu zinciri tebrik eden bir cüml
 Ekran ona **olmayan bir şeyi** tebrik ediyor; dalgınlığın bedeli (§11'de kayıtlı)
 ekranda hiç iz bırakmıyor.
 
-**Ayrım için yeni state gerekmez:** `sendOmegatsu()` senkron olarak
-`isOverlayVisible = true` yazar (`LFAStore.swift:232`); pencere zaman aşımına
-uğradığında `openOmegatsuWindow`'un DispatchWorkItem'ı yalnız `canOmegatsu = false`
-yapar. Bayrak zaten orada.
+~~**Ayrım için yeni state gerekmez:** `sendOmegatsu()` senkron olarak
+`isOverlayVisible = true` yazar; bayrak zaten orada.~~
+
+> 🔴 **BU GEREKÇE ÇÜRÜDÜ — LAND ÖNCESİ ÜÇ ŞART (2026-08-17, koda karşı ölçüldü).**
+>
+> Bayrak gerçekten senkron yazılıyor, **ama SIRASI TERS**. `sendOmegatsu()`
+> gövdesinde (`LFAStore.swift:256-261`):
+>
+> ```
+> canOmegatsu = false        // :259  ← ÖNCE
+> omegatsuTimer?.cancel()
+> isOverlayVisible = true    // :261  ← SONRA
+> ```
+>
+> `canOmegatsu`nun düşen kenarını gözleyen handler, `isOverlayVisible`ı **henüz
+> yazılmamış** (`false`) görebilir → **tüketme, KAÇIRMA sanılır** ve V5 tam olarak
+> önlemek istediği yanlış cümleyi kendisi üretir. Ayrım `@Published` yayın
+> sıralamasına yaslanamaz; sıralama SwiftUI'ın güncelleme turuna bağlıdır ve
+> sözleşme değildir.
+>
+> **ŞART 1 — AÇIK LATCH.** Ayrım `omegatsuConsumedAt` gibi bir **damgaya** bağlanır
+> (`sendOmegatsu` içinde yazılır, tüketici zaman penceresiyle okur). Yeni state
+> **gerekiyor**; "gerekmez" cümlesi kaldırıldı.
+> *(Sıra takası — `isOverlayVisible`ı yukarı almak — daha küçük görünür ama
+> `sendOmegatsu` gövdesi MEKANİK YÜZEYİDİR ve LFA MEKANİKLERİ DONUK; damga
+> ADDITIVE olduğu için tercih edilir.)*
+>
+> **ŞART 2 — FAZ İÇİ DARALTMA (`küçük 2`).** Düşen-kenar dalı
+> `&& !lfaStore.isOmegatsuActive` ile daraltılır. Yoksa boss fazı sürerken
+> kaçırılan **yeni** bir Ultimate penceresi, oyuncuya *"Chain completed"* tebriği
+> okutur — yani ikinci bir yanlış cümle.
+>
+> **ŞART 3 — TEK VURUŞ (`küçük 1`).** V7'nin coach satırı ile V8'in modal
+> eyebrow'u **aynı cümleyi** (`THAT WAS ONE.`) taşıyor; ikisi birlikte inerse
+> **eşzamanlı çift vuruş** olur. Kural: `omegatsuResult` gelince coach satırı
+> DÜŞÜRÜLÜR (`.onChange(of: omegatsuResult) → coachVisible = false`), ya da
+> eyebrow'a farklı bir cümle verilir.
+> ✅ **2026-08-17'de V8 TEK BAŞINA indi ve V7 BİLEREK alınmadı** — tek vuruş bu
+> yüzden bugün korunuyor. V7 land edileceği gün bu şart aynı turda uygulanır.
 
 ```swift
 if old {
