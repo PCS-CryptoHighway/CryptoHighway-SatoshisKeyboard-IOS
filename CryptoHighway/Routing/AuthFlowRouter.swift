@@ -70,6 +70,34 @@ final class AuthFlowRouter: ObservableObject {
     func pushStart() { path.append(Screen.start) }
     func pushGuestEntry() { path.append(Screen.guestEntry) }
 
+    // ── T19 (2026-08-17) — SignIn ↔ CreateAccount KARDEŞTİR, İNİŞ DEĞİL.
+    //
+    // Beş çağrı yeri (SignIn footer + alert, CreateAccount footer + inline köprü
+    // + alert) `path.append` yapıyordu. İki ekran birbirini push ettiği için
+    // ping-pong'da `NavigationPath` SINIRSIZ BÜYÜYOR:
+    //   signIn → createAccount → signIn → createAccount → …
+    // ve "geri" tuşu oyuncuyu kendi geçmişinin içinde gezdiriyordu (çıkış
+    // AuthOptions'a değil, bir önceki takasa gidiyordu).
+    //
+    // İkisi de kökün (AuthOptions) HEMEN altında, DERİNLİK 1'de yaşıyor. O
+    // yüzden geçiş bir EKLEME değil TAKASTIR: path yeniden kurulur, "geri"
+    // her zaman AuthOptions'a çıkar.
+    //
+    // Emsal bu dosyanın kendi `returnToSignIn()`i (:76) — path'i yeniden kurma
+    // deseni oradan alındı. Fark: orası PROGRAMATİK bir sıfırlama olduğu için
+    // animasyonu kapatıyor; bu KULLANICI dokunuşudur, geçiş animasyonu kalır.
+    private func swapAuthEntry(to screen: Screen) {
+        var newPath = NavigationPath()
+        newPath.append(screen)
+        path = newPath
+    }
+
+    /// CreateAccount'tan SignIn'e geçiş (footer / "zaten hesabın var" köprüsü).
+    func swapToSignIn() { swapAuthEntry(to: .signIn) }
+
+    /// SignIn'den CreateAccount'a geçiş (footer / "hesabın yok mu" köprüsü).
+    func swapToCreateAccount() { swapAuthEntry(to: .createAccount) }
+
     func pop() { if !path.isEmpty { path.removeLast() } }
     func popToRoot() { path = .init() }
 

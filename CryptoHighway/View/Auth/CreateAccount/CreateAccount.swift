@@ -105,7 +105,7 @@ struct CreateAccount: View {
                             HStack(spacing: normalizeWidth(20)) {
                                 Button {
                                     router.prefillSignInEmail = AuthViewModel.normalizedEmail(email)
-                                    router.pushSignIn()
+                                    router.swapToSignIn()
                                 } label: {
                                     Text(LocalizedStringKey("auth.gate.signIn"))
                                         .font(.inter(normalize(13), weight: .bold))
@@ -228,7 +228,7 @@ struct CreateAccount: View {
                         firstText: "Already have an account?",
                         secondText: "Sign In",
                         action: {
-                            router.pushSignIn()
+                            router.swapToSignIn()
                         }
                     )
                     .padding(.top, normalizeHeight(12))
@@ -260,7 +260,7 @@ struct CreateAccount: View {
                     primaryButton: .default(Text(LocalizedStringKey("auth.gate.signIn"))) {
                         authVM.errorMessage = nil
                         router.prefillSignInEmail = AuthViewModel.normalizedEmail(email)
-                        router.pushSignIn()
+                        router.swapToSignIn()
                     },
                     secondaryButton: .cancel(Text("OK"))
                 )

@@ -115,7 +115,7 @@ struct SignIn: View {
                 vm.errorMessage = nil
                 signInVM.showAlert = false
                 router.prefillCreateAccountEmail = AuthViewModel.normalizedEmail(vm.email)
-                router.pushCreateAccount()
+                router.swapToCreateAccount()
             }
             }
             Button("OK", role: .cancel) {
@@ -349,7 +349,7 @@ extension SignIn {
             firstText: "Don't you have an account?",
             secondText: "Sign Up",
             action: {
-                router.pushCreateAccount()
+                router.swapToCreateAccount()
             }
         )
         .padding(.top, normalizeHeight(12))

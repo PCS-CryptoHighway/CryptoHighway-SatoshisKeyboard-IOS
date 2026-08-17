@@ -79,9 +79,12 @@ struct VerifyEmail: View {
                     }
                     
                     // OTP input
-                    OTPInput(code: $code, status: $otpStatus) { _ in
-                        
-                    }
+                    // T20 (2026-08-17) — açık BOŞ closure kaldırıldı.
+                    // `OTPInput.onComplete`in ZATEN `= { _ in }` varsayılanı var
+                    // (OTPInput.swift:9) ve kod-okuma `onChange(of: code)`a
+                    // taşınmış (aşağıda). Boş gövde, "burada bir şey olmalı"
+                    // izlenimi veren ölü bir çağrıydı. Davranış DEĞİŞMEZ.
+                    OTPInput(code: $code, status: $otpStatus)
                     .padding(.top, normalizeHeight(60))
                     // D-7 — in-flight sırasında kutular ölü değil, susturulmuş.
                     .opacity(vm.isLoading ? 0.65 : 1)
