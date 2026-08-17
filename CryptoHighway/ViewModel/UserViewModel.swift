@@ -92,6 +92,19 @@ final class UserViewModel: ObservableObject {
     //MARK: Delete Auth User States
     @Published var isDeleteAuthUserLoading: Bool = false
     @Published var deleteAuthUserError: String? = nil
+    /// Silme hatası İKİ AYRI HÂLDİ, tek alert'te konuşuyordu (2026-08-17):
+    ///
+    ///   `false` → BACKEND silme düştü. Hiçbir şey silinmedi, hesap sağlam;
+    ///            ilerleten aksiyon "yeniden dene".
+    ///   `true`  → backend SİLDİ, Firebase kalıntısı sürüyor. Oyuncu artık
+    ///            sunucuda karşılığı olmayan bir oturumda: her istek düşer.
+    ///            "Yeniden dene" burada YANLIŞ cevap — ilerleten aksiyon
+    ///            ÇIKIŞ'tır (aynı dosyadaki reauth istemi bu dersi zaten
+    ///            taşıyor, `AccountInfo:285-291`).
+    ///
+    /// Ayrım olmadan alert ikisine de "Hata → OK" diyordu; ikinci hâlde bu
+    /// bir çıkmazdır.
+    @Published var deleteStrandedAfterDataWipe: Bool = false
     /// requiresRecentLogin tetiklendiğinde mevcut provider'ları tutar.
     /// View bu listeye bakarak hangi reauth UI'ını göstereceğine karar verir.
     @Published var reauthProviderIDs: [String] = []
@@ -304,6 +317,8 @@ final class UserViewModel: ObservableObject {
     func deleteAuthUser(onSuccess: (() -> Void)? = nil) {
         isDeleteAuthUserLoading = true
         deleteAuthUserError = nil
+        // Bayat bayrak yanlış çıkış kapısı çizer: yeni denemede sıfırlanır.
+        deleteStrandedAfterDataWipe = false
 
         guard let id = FirebaseAuthService.shared.currentUser?.uid else {
             // SESSİZ KİLİT — bayrak true bırakılırsa Apply kilidi sonsuza
@@ -329,6 +344,8 @@ final class UserViewModel: ObservableObject {
                     self.deleteFirebaseAccount(onSuccess: onSuccess)
                 case .failure(let error):
                     self.isDeleteAuthUserLoading = false
+                    // Backend silme DÜŞTÜ → hiçbir şey silinmedi, hesap sağlam.
+                    self.deleteStrandedAfterDataWipe = false
                     self.deleteAuthUserError =
                         ErrorMapper.toAppError(error).localizedMessage
                 }
@@ -419,6 +436,10 @@ final class UserViewModel: ObservableObject {
                         self.showReauthAlert = true
                     } else {
                         self.isDeleteAuthUserLoading = false
+                        // Buraya GELMENİN ÖN KOŞULU backend silmenin BAŞARILI
+                        // olmasıdır (bu fonksiyon yalnız ondan sonra çağrılır).
+                        // Yani veri gitti, oturum kaldı → MAHSUR.
+                        self.deleteStrandedAfterDataWipe = true
                         self.deleteAuthUserError =
                             ErrorMapper.toAppError(error).localizedMessage
                     }

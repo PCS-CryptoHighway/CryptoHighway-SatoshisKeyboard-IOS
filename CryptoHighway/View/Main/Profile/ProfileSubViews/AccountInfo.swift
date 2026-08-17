@@ -333,7 +333,32 @@ struct AccountInfo: View {
                 set: { _ in userVM.reauthError = nil }
             )
         ) {
-            Button("OK", role: .cancel) {}
+            // 🔴 ÇIKMAZ KAPANDI (2026-08-17, alert sözleşmesi denetimi).
+            //
+            // Bu alert YALNIZ hesap-silme reauth'u başarısız olunca çıkar ve
+            // oraya gelmenin ön koşulu backend silmenin BAŞARILI olmasıdır.
+            // Yani oyuncu bu alert'i gördüğünde verisi ZATEN GİTMİŞ, oturumu
+            // duruyor. Tek buton "OK" idi ve `showReauthAlert`i geri açan
+            // TEK satır (`UserViewModel:433`) yalnız silme akışında koşuyor —
+            // yani şifreyi yanlış yazan oyuncu istemi bir daha HİÇ göremiyor,
+            // sunucuda karşılığı olmayan bir oturumda kalıyordu (her istek
+            // düşer, hiçbir şey söylenmez).
+            //
+            // Aynı tuzak bu dosyanın 15 satır yukarısında İPTAL butonu için
+            // zaten teşhis edilmişti (`:285-291`); yanlış-şifre yolu onu
+            // yeniden üretiyordu. İki çıkış da oradaki dersle aynı: ya istemi
+            // geri aç (yeniden dene), ya temiz çık.
+            Button(AppLocale.t("auth.signin.fault.action.retry")) {
+                // Sunum devri: bu alert kapanmadan ikincisini istemek SwiftUI'da
+                // sessizce düşer (emsal `LongShortSheet:91-92`, aynı 0.3 sn).
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    userVM.showReauthAlert = true
+                }
+            }
+            Button(AppLocale.t("account.signOut"), role: .cancel) {
+                userVM.isDeleteAuthUserLoading = false
+                SessionManager.shared.signOut()
+            }
         } message: {
             Text(userVM.reauthError ?? "")
         }
@@ -346,7 +371,26 @@ struct AccountInfo: View {
                 set: { _ in userVM.deleteAuthUserError = nil }
             )
         ) {
-            Button("OK", role: .cancel) {}
+            // İKİ HÂL, TEK CÜMLE İDİ (2026-08-17). `deleteStrandedAfterDataWipe`
+            // ayrımı olmadan bu alert hem "hiçbir şey silinmedi" hem "veri
+            // gitti, oturum kaldı" durumuna aynı şeyi söylüyordu — ve ikincisi
+            // OK'le kapanınca oyuncu mahsur kalıyordu.
+            if userVM.deleteStrandedAfterDataWipe {
+                // Veri gitti: yeniden denemek YANLIŞ cevap (silinecek bir şey
+                // yok). İlerleten aksiyon temiz çıkıştır.
+                Button(AppLocale.t("account.signOut"), role: .cancel) {
+                    userVM.isDeleteAuthUserLoading = false
+                    SessionManager.shared.signOut()
+                }
+            } else {
+                // Hesap sağlam: silme istemi yeniden açılır.
+                Button(AppLocale.t("auth.signin.fault.action.retry")) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        showDeleteAccountSheet = true
+                    }
+                }
+                Button("OK", role: .cancel) {}
+            }
         } message: {
             Text(userVM.deleteAuthUserError ?? "")
         }

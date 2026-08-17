@@ -24,6 +24,10 @@ struct LiveEventDetailView: View {
     /// `PurchaseScreen`in dürüst deseninin (`purchase.fault.titlePaid` /
     /// `titleUnpaid`) bu yüzeydeki karşılığı.
     @State private var purchaseErrorPaymentTaken = false
+    /// Para-alındı hatasının ilerleten aksiyonu (alert sözleşmesi) — çift
+    /// tetiklemeyi `isRestoring` kilitler, `PurchaseScreen:1949` deseni.
+    @State private var isRestoring = false
+    @State private var showRestoreDone = false
     /// Sahne girişi tek-atış reveal bayrağı — hero content fade + hafif ölçek (repeatForever YOK).
     @State private var heroRevealed = false
 
@@ -64,9 +68,30 @@ struct LiveEventDetailView: View {
                 set: { if !$0 { purchaseError = nil; purchaseErrorPaymentTaken = false } }
             )
         ) {
+            // ALERT SÖZLEŞMESİNİN İKİNCİ YARISI (2026-08-17).
+            //
+            // Başlık yarısı 11 Ağustos'ta bu yüzeye taşınmıştı; AKSİYON yarısı
+            // taşınmadı. Sonuç: "ödemen alındı, teslimat kuyrukta" diyen en
+            // kritik hâlde tek çıkış OK'ti — yani bir ÇIKMAZ. Oysa o durumu
+            // fiilen düzelten mekanizma bu ekranda da erişilebilir: `iapManager`
+            // zaten enjekte (satın alma yolu onu kullanıyor), Restore bitmemiş
+            // işlemi Apple'dan yeniden çeker ve backend'e teslim ettirir.
+            //
+            // `PurchaseScreen:2223` ile BİREBİR aynı koşul: yalnız para
+            // alındıysa gösterilir — alınmadıysa geri yüklenecek bir şey yok
+            // ve düğme boş bir vaat olurdu.
+            if purchaseErrorPaymentTaken {
+                Button(LocalizedStringKey("purchase.fault.action.restore")) { runRestore() }
+            }
             Button("OK", role: .cancel) {}
         } message: {
             Text(purchaseError ?? "")
+        }
+        // Restore SESSİZ OLMAZ (KALKAN §6-7): tarama bitince ne olduğu söylenir.
+        .alert(AppLocale.t("purchase.restore.doneTitle"), isPresented: $showRestoreDone) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(AppLocale.t("purchase.restore.doneBody"))
         }
         .onAppear { if vm.detail == nil { vm.load(code: code) } }
         // AKIŞ AVI: event pack StoreKit ID'lerini hiçbir yüzey yüklemiyordu —
@@ -352,6 +377,22 @@ struct LiveEventDetailView: View {
         }
         .buttonStyle(ScaleButtonStyle())
         .disabled(busy)
+    }
+
+    /// Para alındı ama teslim düştüyse tek gerçek çare: bitmemiş işlemi
+    /// Apple'dan yeniden çek. Yeni mekanizma YOK — `IAPManager.restorePurchases()`
+    /// zaten `Transaction.unfinished`'ı backend'e dispatch ediyor; burada
+    /// yalnız o yola bir kapı açılıyor (`PurchaseScreen:1948` ikizi).
+    private func runRestore() {
+        guard !isRestoring else { return }
+        isRestoring = true
+        Task {
+            await iapManager.restorePurchases()
+            userVM.getUserWallet(forceRefresh: true)
+            userVM.getUserItems(forceRefresh: true)
+            isRestoring = false
+            showRestoreDone = true
+        }
     }
 
     /// Mevcut ITEM IAP yolu (starter pack deseni): StoreKit purchase → backend
