@@ -931,47 +931,18 @@ private struct SubscriptionsContent: View {
         // DÖRT AYRI SONUÇ, DÖRT AYRI CÜMLE (2026-08-17). Tek metin, taramanın
         // hiç yapılamadığı hâli başarı gibi gösteriyordu; copy tek kaynakta
         // (`IAPManager.RestoreOutcome`) ki üç çağrı yeri sürüklenmesin.
-        .alert(
-            restoreOutcome?.alertTitle ?? "",
-            isPresented: Binding(
-                get: { restoreOutcome != nil },
-                set: { if !$0 { restoreOutcome = nil } }
-            )
-        ) {
-            if restoreOutcome?.offersRetry == true {
-                Button(AppLocale.t("common.retry")) {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { runRestore() }
-                }
-            }
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(restoreOutcome?.alertBody ?? "")
-        }
-        .alert(
-            purchaseErrorPaymentTaken
-                ? AppLocale.t("purchase.fault.titlePaid")
-                : AppLocale.t("purchase.fault.titleUnpaid"),
-            isPresented: $showError
-        ) {
-            // ALERT SÖZLEŞMESİ (2026-08-12, F0-F alert denetimi).
-            //
-            // Bu alert'in tek butonu "OK" idi. En kritik hâlinde — PARA
-            // ALINDI, TESLİM DÜŞTÜ — oyuncuya "ödemen alındı ama ürün gelmedi"
-            // deniyor ve tek çıkış kapatmaktı. Oysa o durumu FİİLEN düzelten
-            // mekanizma bu ekranda ZATEN var: Restore, bitirilmemiş işlemi
-            // Apple'dan yeniden çeker ve backend'e teslim ettirir.
-            //
-            // Yani ilerleten aksiyon icat edilmedi — var olan ama o anda
-            // görünmeyen çözüm alert'in içine kondu. Yalnız para alındıysa
-            // gösterilir: alınmadıysa restore edilecek bir şey yok ve
-            // düğme boş bir vaat olurdu.
-            if purchaseErrorPaymentTaken {
-                Button(LocalizedStringKey("purchase.fault.action.restore")) { runRestore() }
-            }
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(purchaseError ?? AppLocale.t("purchase.fault.bodyUnpaid"))
-        }
+        // TEK KAYNAK (2026-08-17): sunum `PurchaseAlerts.swift`te.
+        // Burada ÜÇ kopya vardı (bu dosyada iki, LiveEventDetailView'de bir) —
+        // metin tek kaynaktaydı ama SÖZLEŞME değildi ([[feedback-ikiz-ekran]]).
+        .restoreOutcomeAlert($restoreOutcome) { runRestore() }
+        // TEK KAYNAK (2026-08-17): sunum + ALERT SÖZLEŞMESİNİN gerekçesi
+        // `PurchaseAlerts.swift`te. Para alındıysa Restore ilerleten aksiyonu
+        // orada; koşul ve buton sırası AYNEN taşındı (davranış farkı SIFIR).
+        .purchaseFaultAlert(
+            isPresented: $showError,
+            paymentTaken: purchaseErrorPaymentTaken,
+            body: purchaseError
+        ) { runRestore() }
     }
 }
 
@@ -1041,7 +1012,28 @@ private struct SubscriptionTierCard: View {
     var rank: Int = 0
     /// Kullanıcının BİR SONRAKİ basamağı mı — "YOUR NEXT ASCENSION" vurgusu.
     var isNextAscension: Bool = false
-    /// MONEY IN — çıpa kurdelesi ("MOST POPULAR" / "BEST VALUE"); nil = yok.
+    /// ⚠️ MÜHÜRLÜ SLOT — ÇAĞRISIZ, VE BİLEREK ÖYLE (2026-08-17).
+    ///
+    /// Bu alan "MOST POPULAR" / "BEST VALUE" gibi bir çıpa kurdelesi çizmek
+    /// için var ve render yolu AŞAĞIDA CANLI (`:1203`) — ama `ribbon:` HİÇBİR
+    /// yerden geçilmiyor (repo taraması: tek isabet bu tanım satırı). Dizeler
+    /// de yok: `grep "MOST POPULAR"` → 0.
+    ///
+    /// 🔴 NEDEN AÇILMAZ: motorun hükmü (`skill iç-dünya` 🟡13/14) bu şeritleri
+    /// **kanıtsız** diye kaldırttı. "En popüler" bir SOSYAL KANIT iddiasıdır ve
+    /// bugün onu doğrulayacak veri YOK: satın alma sayısı 9 ve dağılımı
+    /// ölçülmüyor. Kanıtsız sosyal kanıt, para yüzeyinde uydurma bir çapadır —
+    /// DÜRÜST yasasının ihlali, ve tam olarak fiyat-uydurma sınıfının kardeşi.
+    ///
+    /// 🔓 GERİ AÇILIRSA ÖN KOŞUL (tek satır flag YETMEZ): kurdele metni GERÇEK
+    /// bir dağılımdan doğmalı — sunucu tarafında "hangi tier en çok satıldı"
+    /// sayacı + eşik (anlamlı bir N'in altında hiç gösterilmez). O sayaç
+    /// yazılmadan buraya bir dize geçmek, ölçülmemiş bir iddiayı ekrana
+    /// basmaktır.
+    ///
+    /// Silinmedi ([[feedback-transform-dont-delete]]): korunan şey render yolu
+    /// değil, yukarıdaki ÖN KOŞUL. Slot silinirse o koşul da kaybolur ve şerit
+    /// bir gün gerekçesiz geri gelir.
     var ribbon: String? = nil
     /// Grind-atlama kancası — backend gerçeği (ücretsiz yol Lv2=316g, Lv3=640g seri).
     var grindSkipLine: String? = nil
@@ -2218,51 +2210,22 @@ private struct PacksContent: View {
             founderVM.fetchIfStale()
             packCatalogVM.fetchIfStale()
         }
-        .alert(
-            purchaseErrorPaymentTaken
-                ? AppLocale.t("purchase.fault.titlePaid")
-                : AppLocale.t("purchase.fault.titleUnpaid"),
-            isPresented: $showError
-        ) {
-            // ALERT SÖZLEŞMESİ (2026-08-12, F0-F alert denetimi).
-            //
-            // Bu alert'in tek butonu "OK" idi. En kritik hâlinde — PARA
-            // ALINDI, TESLİM DÜŞTÜ — oyuncuya "ödemen alındı ama ürün gelmedi"
-            // deniyor ve tek çıkış kapatmaktı. Oysa o durumu FİİLEN düzelten
-            // mekanizma bu ekranda ZATEN var: Restore, bitirilmemiş işlemi
-            // Apple'dan yeniden çeker ve backend'e teslim ettirir.
-            //
-            // Yani ilerleten aksiyon icat edilmedi — var olan ama o anda
-            // görünmeyen çözüm alert'in içine kondu. Yalnız para alındıysa
-            // gösterilir: alınmadıysa restore edilecek bir şey yok ve
-            // düğme boş bir vaat olurdu.
-            if purchaseErrorPaymentTaken {
-                Button(LocalizedStringKey("purchase.fault.action.restore")) { runRestore() }
-            }
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(purchaseError ?? AppLocale.t("purchase.fault.bodyUnpaid"))
-        }
+        // TEK KAYNAK (2026-08-17): sunum + ALERT SÖZLEŞMESİNİN gerekçesi
+        // `PurchaseAlerts.swift`te. Para alındıysa Restore ilerleten aksiyonu
+        // orada; koşul ve buton sırası AYNEN taşındı (davranış farkı SIFIR).
+        .purchaseFaultAlert(
+            isPresented: $showError,
+            paymentTaken: purchaseErrorPaymentTaken,
+            body: purchaseError
+        ) { runRestore() }
         // Restore SESSİZ OLMAZ (KALKAN §6-7): tarama bitince ne olduğu söylenir.
         // DÖRT AYRI SONUÇ, DÖRT AYRI CÜMLE (2026-08-17). Tek metin, taramanın
         // hiç yapılamadığı hâli başarı gibi gösteriyordu; copy tek kaynakta
         // (`IAPManager.RestoreOutcome`) ki üç çağrı yeri sürüklenmesin.
-        .alert(
-            restoreOutcome?.alertTitle ?? "",
-            isPresented: Binding(
-                get: { restoreOutcome != nil },
-                set: { if !$0 { restoreOutcome = nil } }
-            )
-        ) {
-            if restoreOutcome?.offersRetry == true {
-                Button(AppLocale.t("common.retry")) {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { runRestore() }
-                }
-            }
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(restoreOutcome?.alertBody ?? "")
-        }
+        // TEK KAYNAK (2026-08-17): sunum `PurchaseAlerts.swift`te.
+        // Burada ÜÇ kopya vardı (bu dosyada iki, LiveEventDetailView'de bir) —
+        // metin tek kaynaktaydı ama SÖZLEŞME değildi ([[feedback-ikiz-ekran]]).
+        .restoreOutcomeAlert($restoreOutcome) { runRestore() }
     }
 
     // MARK: - Genesis Founder Card (FAZ-1)

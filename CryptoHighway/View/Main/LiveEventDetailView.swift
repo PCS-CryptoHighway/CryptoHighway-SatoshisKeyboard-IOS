@@ -61,52 +61,28 @@ struct LiveEventDetailView: View {
         // alert'in EN GÖRÜNÜR satırından okuyamıyordu. `PurchaseScreen`e
         // inen dürüst desen (`titlePaid` / `titleUnpaid`) bu yüzeye hiç
         // ulaşmamıştı — aynı hata sınıfı, iki farklı ekran.
-        .alert(
-            purchaseErrorPaymentTaken
-                ? AppLocale.t("purchase.fault.titlePaid")
-                : AppLocale.t("purchase.fault.titleUnpaid"),
+        // TEK KAYNAK (2026-08-17): sunum + sözleşme gerekçesi
+        // `PurchaseAlerts.swift`te. Bu yüzeyin bağlaması DİĞERLERİNDEN FARKLI
+        // ve öyle KALIYOR: görünürlük `purchaseError != nil`den türer ve
+        // kapanış İKİ state'i birden sıfırlar (para-alındı bayrağı asılı
+        // kalmasın). Tek değişen: boş gövde fallback'i `""` yerine dürüst
+        // varsayılan (`purchase.fault.bodyUnpaid`) — bugünkü bağlamada gövde
+        // hiç nil olamadığı için davranış farkı YOK, ama üç yüzey artık aynı
+        // dürüst cümleyi taşıyor.
+        .purchaseFaultAlert(
             isPresented: Binding(
                 get: { purchaseError != nil },
                 set: { if !$0 { purchaseError = nil; purchaseErrorPaymentTaken = false } }
-            )
-        ) {
-            // ALERT SÖZLEŞMESİNİN İKİNCİ YARISI (2026-08-17).
-            //
-            // Başlık yarısı 11 Ağustos'ta bu yüzeye taşınmıştı; AKSİYON yarısı
-            // taşınmadı. Sonuç: "ödemen alındı, teslimat kuyrukta" diyen en
-            // kritik hâlde tek çıkış OK'ti — yani bir ÇIKMAZ. Oysa o durumu
-            // fiilen düzelten mekanizma bu ekranda da erişilebilir: `iapManager`
-            // zaten enjekte (satın alma yolu onu kullanıyor), Restore bitmemiş
-            // işlemi Apple'dan yeniden çeker ve backend'e teslim ettirir.
-            //
-            // `PurchaseScreen:2223` ile BİREBİR aynı koşul: yalnız para
-            // alındıysa gösterilir — alınmadıysa geri yüklenecek bir şey yok
-            // ve düğme boş bir vaat olurdu.
-            if purchaseErrorPaymentTaken {
-                Button(LocalizedStringKey("purchase.fault.action.restore")) { runRestore() }
-            }
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(purchaseError ?? "")
-        }
+            ),
+            paymentTaken: purchaseErrorPaymentTaken,
+            body: purchaseError
+        ) { runRestore() }
         // Restore SESSİZ OLMAZ (KALKAN §6-7) ve YALAN da söylemez: tarama
         // bitince ne olduğu DÖRT AYRI hâlle söylenir (IAPManager.RestoreOutcome).
-        .alert(
-            restoreOutcome?.alertTitle ?? "",
-            isPresented: Binding(
-                get: { restoreOutcome != nil },
-                set: { if !$0 { restoreOutcome = nil } }
-            )
-        ) {
-            if restoreOutcome?.offersRetry == true {
-                Button(AppLocale.t("common.retry")) {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { runRestore() }
-                }
-            }
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(restoreOutcome?.alertBody ?? "")
-        }
+        // Restore SESSİZ OLMAZ (KALKAN §6-7) ve YALAN da söylemez: tarama
+        // bitince ne olduğu DÖRT AYRI hâlle söylenir (RestoreOutcome).
+        // Sunum TEK KAYNAKTA — `PurchaseAlerts.swift`.
+        .restoreOutcomeAlert($restoreOutcome) { runRestore() }
         .onAppear { if vm.detail == nil { vm.load(code: code) } }
         // AKIŞ AVI: event pack StoreKit ID'lerini hiçbir yüzey yüklemiyordu —
         // Caravan'a hiç girmemiş kullanıcıda BUY daima ürün-yok dalına düşerdi.
