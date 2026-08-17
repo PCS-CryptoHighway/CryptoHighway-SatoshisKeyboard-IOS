@@ -253,6 +253,18 @@ struct RankUserScore: View {
                             .background(
                                 Capsule()
                                     .fill(selfAccent.opacity(0.12))
+                                    // 🔒 SEALED-by-design (2026-08-17): stroke
+                                    // 0.7 / 1pt, `BrandChip` kanonik 0.4 / 0.5
+                                    // değerinden BİLEREK ayrıktır. Sayım turunda
+                                    // "sapma" diye işaretlenip normalize
+                                    // edilmesi teklif edildi ve REDDEDİLDİ:
+                                    // yukarıdaki yorumun dediği gibi bu satır
+                                    // "kendini tanı" işaretidir ve tek işi GÖZE
+                                    // ÇARPMAKTIR. Jenerik mikro-etiket
+                                    // reçetesine indirmek, işlevini zayıflatır.
+                                    // Aynı istisna sınıfı: BrandChip başlığının
+                                    // "dolu-gold unvan kapsülü ayrı kalıptır"
+                                    // notu. Denetim yeniden açarsa: REJECTED.
                                     .overlay(Capsule().stroke(selfAccent.opacity(0.7), lineWidth: 1))
                             )
                             .fixedSize()

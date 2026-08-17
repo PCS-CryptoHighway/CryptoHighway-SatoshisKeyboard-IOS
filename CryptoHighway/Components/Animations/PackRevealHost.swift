@@ -356,7 +356,15 @@ struct PackRevealHost: View {
                     Capsule()
                         .fill(Color.brandAmber.opacity(0.12))
                         .overlay(
-                            Capsule().strokeBorder(Color.brandAmber.opacity(0.35), lineWidth: 0.5)
+                            // RDL çip reçetesi hizalandı (2026-08-17): stroke
+                            // 0.35 → 0.4 (`BrandChip` kanonik değeri). Sayımda
+                            // gerekçesi OLMAYAN tek değer sapmasıydı — "üç ayrı
+                            // çip reçetesi" kalıntısı. Komponente GEÇİRİLMEDİ:
+                            // buradaki padding 14/7, BrandChip'in boyutları
+                            // 6/2 ve 10/5 → geçiş görünür bir boyut değişimi
+                            // olurdu (tören ölçeği korunuyor). Yalnız değer
+                            // hizalandı; 0.5pt kenarda 0.05 alfa algı-altıdır.
+                            Capsule().strokeBorder(Color.brandAmber.opacity(0.4), lineWidth: 0.5)
                         )
                 )
                 .opacity(goldOpacity)

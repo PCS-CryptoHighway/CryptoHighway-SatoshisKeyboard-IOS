@@ -50,10 +50,18 @@ enum SubscriptionProductID: String, CaseIterable {
     /// rank/renk/başlığı paylaşır → browse tarafı satın alınca DÜŞECEK TACI önizler.
     var ascension: (accentHex: String, rank: Int, title: String, subtitle: String) {
         switch self {
-        case .basic:    return ("2DD4A8", 0, AppLocale.t("purchase.asc.basic.title"), AppLocale.t("purchase.asc.basic.sub"))
-        case .premium:  return ("00BFFF", 1, AppLocale.t("purchase.asc.premium.title"), AppLocale.t("purchase.asc.premium.sub"))
-        case .pro:      return ("A78BFA", 2, AppLocale.t("purchase.asc.pro.title"), AppLocale.t("purchase.asc.pro.sub"))
-        case .ultimate: return ("FF0033", 3, AppLocale.t("purchase.asc.ultimate.title"), AppLocale.t("purchase.asc.ultimate.sub"))
+        // 🔴 HEX LİTERALLERİ SÖKÜLDÜ (2026-08-17) — palet artık `Color.swift`te
+        // ve BURASI ONU OKUR. Sebep ölçüldü: bu tabloda Pro `A78BFA` (mor)
+        // yazarken `Color.tierPro` `FF8C00` (turuncu) taşıyordu ve İKİSİ AYNI
+        // EKRANDA kullanılıyordu (`:835 tierColor: .tierPro` + `:854 rank:
+        // …ascension.rank`). Sonuç: browse'da turuncu, taç töreninde mor —
+        // yani bu bloğun kendi sözü ("browse satın alınca DÜŞECEK TACI
+        // önizler") yalnız Pro'da KIRIKTI. Token'a bağlanınca iki yerde iki
+        // değer yazmak imkânsız hâle geldi. Gerekçe zinciri Color.swift'te.
+        case .basic:    return (Color.tierBasicHex, 0, AppLocale.t("purchase.asc.basic.title"), AppLocale.t("purchase.asc.basic.sub"))
+        case .premium:  return (Color.tierPremiumHex, 1, AppLocale.t("purchase.asc.premium.title"), AppLocale.t("purchase.asc.premium.sub"))
+        case .pro:      return (Color.tierProHex, 2, AppLocale.t("purchase.asc.pro.title"), AppLocale.t("purchase.asc.pro.sub"))
+        case .ultimate: return (Color.tierUltimateHex, 3, AppLocale.t("purchase.asc.ultimate.title"), AppLocale.t("purchase.asc.ultimate.sub"))
         }
     }
 }

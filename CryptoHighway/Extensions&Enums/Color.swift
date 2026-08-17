@@ -198,10 +198,38 @@ extension View {
 // Kasıtlı marka renkleri — PurchaseScreen kartlarından token'a çıkarıldı
 // (görsel fark yok; tek kaynak hijyeni).
 extension Color {
+    // ═══ 🔴 TEK KAYNAK GERÇEKTEN TEK OLDU (2026-08-17) ════════════════════
+    // Yukarıdaki blok "tek kaynak hijyeni" diyordu ama ÜÇÜNCÜ bir değer
+    // gözden kaçmıştı: `PurchaseScreen.SubscriptionProductID.ascension` her
+    // kademe için AYRI bir accentHex taşıyor — ve **Pro'da ÇELİŞİYORDU**:
+    //     token `tierPro` = FF8C00 (turuncu)  ·  ascension.pro = A78BFA (mor)
+    //
+    // Ve ikisi AYNI EKRANDA kullanılıyordu: `PurchaseScreen` Pro kartında
+    // `rank`ı ascension'dan, `tierColor`/`accent`i token'dan okuyor. Yani
+    // oyuncu browse'da TURUNCU görüyor, satın alınca taç töreni
+    // (`PackRevealHost:147` → `ascension.accentHex`) MOR açıyordu — oysa
+    // ascension'ın kendi sözü birebir: *"browse tarafı satın alınca DÜŞECEK
+    // TACI önizler"*. Söz YALNIZ Pro'da kırıktı (Premium/Ultimate eşleşiyor).
+    //
+    // HÜKÜM: kazanan `ascension`ın MOR'u. Üç gerekçe: (1) taç töreninin
+    // fiilen gösterdiği renk odur — oyuncunun ALDIĞI şey; (2) tasarlanmış
+    // merdiven tutarlı (teal → mavi → mor → kırmızı), turuncu o dizide bir
+    // sıçrama; (3) turuncu `tierAncient` (F97316) ile ÇAKIŞIYOR — "tier"
+    // adının iki ayrı ailesi (abonelik / item) aynı renge düşmemeli.
+    //
+    // VE SAPMA YAPISAL OLARAK KAPANDI: palet artık BURADA (doğru katman) ve
+    // `ascension` bu sabitleri OKUR, kendi literalini taşımaz. İki yerde iki
+    // değer yazma imkânı kalktı.
     /// C-17 — toast payload'ı hex STRING taşıdığı için tek-kaynak sabit:
-    /// AppDelegate bu değeri kullanır; renk ile string ayrışamaz.
+    /// AppDelegate bu değeri kullanır; renk ile string ayrışamaz. Aynı
+    /// gerekçe dördüne de uygulandı: taç töreni payload'ı hex taşıyor.
+    static let tierBasicHex = "2DD4A8"
     static let tierPremiumHex = "00BFFF"
+    static let tierProHex = "A78BFA"
+    static let tierUltimateHex = "FF0033"
+
+    static let tierBasic = Color(hex: tierBasicHex)
     static let tierPremium = Color(hex: tierPremiumHex)
-    static let tierPro = Color(hex: "FF8C00")
-    static let tierUltimate = Color(hex: "FF0033")
+    static let tierPro = Color(hex: tierProHex)
+    static let tierUltimate = Color(hex: tierUltimateHex)
 }
