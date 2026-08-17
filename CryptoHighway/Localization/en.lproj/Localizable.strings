@@ -1436,8 +1436,9 @@
 /* LFA action buttons — permanent names, not abbreviations (İ-01) */
 "lfa.action.tap.sub" = "ATTACK";
 "lfa.action.ulti.sub" = "BURN COMBO";
-"lfa.action.one.sub" = "1M P1X";
-"lfa.action.omeg.sub" = "BOSS · 3.7s";
+"lfa.action.one.sub" = "%@ P1X";
+"lfa.action.omeg.sub" = "BOSS · %@s";
+"lfa.onegetsu.insufficient" = "Not enough P1X for Onegetsu — %@ required.";
 "purchase.guide.a11y" = "How the store works";
 "auth.signup.fault.title" = "Sign-Up Failed";
 

@@ -133,8 +133,20 @@ struct LFAPlayView: View {
     /// Sayılar KODDAN: `lfa.service.ts:23` ONEGETSU_P1X_COST = 1_000_000 ·
     /// `lfa.config.ts:3` OMEGATSU_PHASE_MS = 3700 (ikisi de bu turda okundu).
     @ViewBuilder
+    /// V15 (2026-08-17) — SAYI TAŞIYAN alt-etiketler için format-arg'lı kardeş.
+    /// Gerekçe: "1M P1X" ve "BOSS · 3.7s" dizeleri sayıyı .strings dosyasının
+    /// İÇİNE gömüyordu (EN+TR ayrı ayrı, dört yer) ve otorite sunucudaydı.
+    /// Sayı artık `LFACost`tan gelir; dize yalnız KADRAJI taşır ("%@ P1X").
+    private func actionSubLabel(_ key: String, arg: String, active: Bool, tint: Color) -> some View {
+        actionSubLabelBody(String(format: AppLocale.t(key), arg), active: active, tint: tint)
+    }
+
     private func actionSubLabel(_ key: String, active: Bool, tint: Color) -> some View {
-        Text(LocalizedStringKey(key))
+        actionSubLabelBody(AppLocale.t(key), active: active, tint: tint)
+    }
+
+    private func actionSubLabelBody(_ metin: String, active: Bool, tint: Color) -> some View {
+        Text(verbatim: metin)
             .font(.system(size: normalize(7), weight: .heavy, design: .monospaced))
             .foregroundStyle(active ? tint.opacity(0.8) : tint.opacity(0.35))
             .tracking(0.8)
@@ -1305,11 +1317,19 @@ struct LFAPlayView: View {
                     )
                     .tracking(1.5)
                     .contentTransition(.identity)
-                // İki hâl, iki GERÇEK: kapalıyken bedeli (1M P1X), açıkken
-                // pencereyi (BOSS · 3.7s) söyler. Sayılar sunucu config'inden.
-                actionSubLabel(lfaStore.canOmegatsu ? "lfa.action.omeg.sub" : "lfa.action.one.sub",
-                               active: lfaStore.canOmegatsu,
-                               tint: lfaStore.canOmegatsu ? .white : Color.brandPurple)
+                // İki hâl, iki GERÇEK: kapalıyken BEDELİ, açıkken PENCEREYİ söyler.
+                // V15 (2026-08-17): eski yorum "sayılar sunucu config'inden" diyordu
+                // ama YANLIŞTI — sayılar .strings içine gömülüydü (EN+TR, dört yer).
+                // Artık gerçekten tek kaynaktan: `LFACost` (sunucu aynası + sunucu
+                // tarafında değeri çivileyen test).
+                actionSubLabel(
+                    lfaStore.canOmegatsu ? "lfa.action.omeg.sub" : "lfa.action.one.sub",
+                    arg: lfaStore.canOmegatsu
+                        ? LFACost.omegatsuPhaseSecondsText
+                        : LFACost.onegetsuP1XShort,
+                    active: lfaStore.canOmegatsu,
+                    tint: lfaStore.canOmegatsu ? .white : Color.brandPurple
+                )
             }
             .frame(width: normalizeWidth(80), height: normalizeWidth(56))
             .background(

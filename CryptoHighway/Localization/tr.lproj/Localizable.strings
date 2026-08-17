@@ -1444,8 +1444,9 @@
 /* LFA aksiyon butonları — kısaltma değil kalıcı ad (İ-01) */
 "lfa.action.tap.sub" = "SALDIR";
 "lfa.action.ulti.sub" = "COMBO'YU YAK";
-"lfa.action.one.sub" = "1M P1X";
-"lfa.action.omeg.sub" = "BOSS · 3,7 sn";
+"lfa.action.one.sub" = "%@ P1X";
+"lfa.action.omeg.sub" = "BOSS · %@ sn";
+"lfa.onegetsu.insufficient" = "Onegetsu için P1X yetmiyor — %@ gerekiyor.";
 "purchase.guide.a11y" = "Mağaza nasıl çalışır";
 "auth.signup.fault.title" = "Kayıt başarısız";
 

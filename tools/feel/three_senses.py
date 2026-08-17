@@ -15,7 +15,7 @@ zaten tamdı. Ama asıl bulgu tabloda değil, TABLOYU ÇIKARMA DENEMESİNDEYDİ 
 
 🔴 **NAİF GREP BU KALEMDE DÖRT KEZ YANILTTI.** `playEnhanced(...)` çağrılarını
 "haptic: parametresi var mı" diye taramak **107 sahte boşluk** üretti. Çünkü
-haptik bu depoda BEŞ ayrı yoldan gelebiliyor:
+haptik bu depoda ALTI ayrı yoldan gelebiliyor:
 
   1. `playEnhanced(x, haptic: .y)`          — aynı çağrıda
   2. `playEnhanced(x, haptic: kosul ? a : b)` — ternary (regex'i kaçırır)
@@ -42,6 +42,18 @@ haptiksizdir ve öyle KALMALIDIR. Alet yalnız şunu sorar:
     "Haptiksiz bir ses çağrısı EKLENDİ mi ve gerekçesi YAZILDI mı?"
 
 Gerekçe `three_senses_allow.txt`e yazılır. Boş gerekçe kabul edilmez.
+
+İZİN BİÇİMİ (üç parça, satır numarası YOK):
+
+    <dosya yolu> | <ses çağrısının kendisi> | gerekçe
+
+⚠ DÜRÜST SINIR: anahtar imza-tabanlı olduğu için AYNI dosyadaki BİREBİR AYNI
+çağrı tek anahtara iner. Yani `TerminalMerchantsCard`taki iki `.tab` çağrısı
+tek satırla kapanır — ve o dosyaya eklenecek ÜÇÜNCÜ bir aynı çağrı da sessizce
+kapsanır. Bu bilinçli bir takas: satır-tabanlı anahtar iki turda iki kez
+bayatladı (yorum eklemek bile kaydırıyordu) ve sürekli yanlış-sebeple kırılan
+bir kapı, görmezden gelinen bir kapıya dönüşür. Hassasiyetten bir tutam verip
+SAĞLAMLIK alındı.
 """
 
 import io
@@ -54,7 +66,7 @@ IZIN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "three_senses_al
 
 SES = re.compile(r"SFXManager\.shared\.play(?:Enhanced)?\(")
 
-# Haptiğin gelebileceği BEŞ yol (yukarıdaki gerekçede sayıldı).
+# Haptiğin gelebileceği ALTI yol (yukarıdaki gerekçede sayıldı).
 HAPTIK = re.compile(
     r"haptic:"                                   # 1 + 2 (ternary dâhil)
     r"|HapticManager\.fire"                      # 3
@@ -82,6 +94,17 @@ def kod_satirlari(metin):
     return out
 
 
+# ── İZİN ANAHTARI: dosya + ÇAĞRININ KENDİSİ, satır numarası DEĞİL.
+#
+# 🔴 İLK TASARIM SATIR NUMARASINA ÇİVİLİYDİ VE İKİ TURDA İKİ KEZ BAYATLADI
+# (2026-08-17): yalnızca bir YORUM eklemek `LFAPlayView`in satırlarını kaydırdı,
+# izin satırı geçersizleşti, kapı kırıldı. Kapı doğru şeyi söylüyordu ama
+# YANLIŞ SEBEPLE — ve böyle bir kapı zamanla "görmezden gelinen kapı" olur.
+# Anahtar artık taşınmaya dayanıklı: aynı dosyada aynı ses çağrısı.
+def izin_anahtari(rel_yol, cagri_metni):
+    return f"{rel_yol}|{cagri_metni.strip()}"
+
+
 def izinleri_oku():
     izin = {}
     if not os.path.exists(IZIN):
@@ -90,10 +113,14 @@ def izinleri_oku():
         s = satir.strip()
         if not s or s.startswith("#"):
             continue
-        if "|" not in s:
+        # Biçim: <dosya> | <çağrı> | gerekçe   (üç parça)
+        parcalar = [p.strip() for p in s.split("|")]
+        if len(parcalar) < 3:
             continue
-        anahtar, gerekce = s.split("|", 1)
-        izin[anahtar.strip()] = gerekce.strip()
+        yol, cagri, gerekce = parcalar[0], parcalar[1], "|".join(parcalar[2:]).strip()
+        if not gerekce:
+            continue
+        izin[izin_anahtari(yol, cagri)] = gerekce
     return izin
 
 
@@ -113,7 +140,9 @@ def tara():
                 blok = "\n".join(satirlar[max(0, i - BAGLAM):i + BAGLAM + 1])
                 if not HAPTIK.search(blok):
                     rel = os.path.relpath(p, os.path.join(KOK, "..")).replace("CryptoHighway/", "")
-                    hapticsiz.append((f"{rel}:{i + 1}", l.strip()[:78]))
+                    cagri = l.strip()
+                    # (anahtar, gösterilecek konum, çağrı metni)
+                    hapticsiz.append((izin_anahtari(rel, cagri), f"{rel}:{i + 1}", cagri[:78]))
     return sesli, hapticsiz
 
 
@@ -176,23 +205,23 @@ def main():
     print(f"    ses çağrısı: {sesli}  ·  haptik eşlikli: {sesli - len(hapticsiz)}"
           f"  ·  haptiksiz: {len(hapticsiz)}")
 
-    gerekcesiz = [(k, s) for k, s in hapticsiz if k not in izin]
+    gerekcesiz = [x for x in hapticsiz if x[0] not in izin]
     kayip_izin = [k for k in izin if k not in {x[0] for x in hapticsiz}]
 
     if hapticsiz:
         print("\n─── HAPTİKSİZ SES ÇAĞRILARI\n")
-        for k, s in hapticsiz:
-            g = izin.get(k)
+        for anahtar, konum, cagri in hapticsiz:
+            g = izin.get(anahtar)
             isaret = "✅" if g else "🔴"
-            print(f"  {isaret} {k}")
-            print(f"      {s}")
+            print(f"  {isaret} {konum}")
+            print(f"      {cagri}")
             if g:
                 print(f"      gerekçe: {g}")
 
     if kayip_izin:
         print("\n─── ⚠ BAYAT İZİN SATIRI (o site artık haptiksiz değil ya da silindi)\n")
         for k in kayip_izin:
-            print(f"  {k}")
+            print(f"  {k.replace('|', '  →  ')}")
         print("  → `tools/feel/three_senses_allow.txt`ten düşülmeli (bayat izin,"
               "\n    gerçek bir gerilemeyi gizleyebilir).")
 

@@ -153,8 +153,13 @@ class LFAStore: ObservableObject {
                     object: nil,
                     userInfo: [
                         "title": "Action Rejected",
+                        // V15 (2026-08-17) — sayı İngilizce cümlenin İÇİNE gömülüydü
+                        // ("(1M required)") ve sunucu bedeli değiştirirse burası
+                        // sessizce yalan söylerdi. Artık tek kaynaktan + anahtarlı
+                        // (hata metni [Ç] ÇEVRİLİR — F3.1).
                         "message": rejection.reason == "INSUFFICIENT_P1X_FOR_ONEGETSU"
-                            ? "Not enough P1X for Onegetsu (1M required)"
+                            ? String(format: AppLocale.t("lfa.onegetsu.insufficient"),
+                                     LFACost.onegetsuP1XShort)
                             : rejection.reason,
                         "icon": "xmark.circle.fill",
                         "color": "FF6467"

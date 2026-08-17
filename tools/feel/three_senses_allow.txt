@@ -1,6 +1,12 @@
 # ÜÇ-DUYU İSTİSNALARI — haptiksiz ses çağrıları ve NEDEN öyle kaldıkları.
 #
-# Biçim:  <dosya>:<satır> | gerekçe
+# Biçim:  <dosya yolu> | <ses çağrısının kendisi> | gerekçe
+#
+# ⚠ SATIR NUMARASI YOK — ve bu bilinçli. İlk tasarım satıra çivilenmişti ve
+# 2026-08-17'de İKİ TURDA İKİ KEZ bayatladı: yalnızca bir YORUM eklemek
+# `LFAPlayView`in satırlarını kaydırdı, izin geçersizleşti, kapı kırıldı.
+# Kapı doğru şeyi söylüyordu ama YANLIŞ SEBEPLE — ve öyle bir kapı zamanla
+# görmezden gelinir.
 #
 # KURAL: "her sese haptik" DEĞİL. RDL'nin katman yasası (§4.10.D.1) ŞERİT
 # katmanının (tab bar / navigatör) hareket etmesini ve titremesini YASAKLIYOR;
@@ -8,30 +14,30 @@
 #
 #     haptiksizlik bir KARAR olmalı, kaza değil.
 #
-# Satır numarası kayarsa doktor "bayat izin" der ve satır YENİDEN gerekçelenir.
-# Gerekçesiz satır kabul edilmez; boş gerekçe = gerekçe yok.
+# Çağrı metni değişirse (ses adı, sarmalayıcı) doktor "bayat izin" der ve
+# satır YENİDEN gerekçelenir. Gerekçesiz satır kabul edilmez; boş gerekçe =
+# gerekçe yok. Bayat izin GERÇEK bir gerilemeyi gizler, o yüzden kapıdır.
 #
 # ─────────────────────────────────────────────────────────────────────────────
 # ŞERİT / NAVİGASYON — titremez (RDL katman yasası)
 
-View/MainTabView.swift:266 | Sekme geçişi. ŞERİT katmanı: %100 ekranda kalır, haptik kalıcı pil vergisi ve dikkat gürültüsüdür. Ses tek başına yeterli sinyal.
-NewComponents/Terminal/TerminalMerchantsCard.swift:68 | Tüccar sekmesi geçişi — aynı ŞERİT kuralı.
-NewComponents/Terminal/TerminalMerchantsCard.swift:166 | Tüccar sekmesi geçişi — aynı ŞERİT kuralı.
+View/MainTabView.swift | SFXManager.shared.playEnhanced(ActionSound.tab) | Sekme geçişi. ŞERİT katmanı: %100 ekranda kalır, haptik kalıcı pil vergisi ve dikkat gürültüsüdür. Ses tek başına yeterli sinyal.
+NewComponents/Terminal/TerminalMerchantsCard.swift | SFXManager.shared.playEnhanced(.tab) | Tüccar sekmesi geçişi — aynı ŞERİT kuralı.
 
 # ─────────────────────────────────────────────────────────────────────────────
 # SEÇİM — sonucu olmayan, geri alınabilir dokunuş
 
-NewComponents/Sheets/SelectPairSheet.swift:204 | Parite seçimi: hiçbir şey taahhüt etmez, sheet kapanır ve seçim geri alınabilir. Haptik burada "bir şey oldu" der ve YALAN söyler — hiçbir şey olmadı, yalnız kadraj değişti.
-Service/Ads/RewardedAdsRail.swift:43 | Ray kartına dokunuş = navigasyon; ödül anı AYRI yüzeydedir ve kendi üç duyusunu taşır.
+NewComponents/Sheets/SelectPairSheet.swift | SFXManager.shared.playEnhanced(ActionSound.select) | Parite seçimi: hiçbir şey taahhüt etmez, sheet kapanır ve seçim geri alınabilir. Haptik burada "bir şey oldu" der ve YALAN söyler — hiçbir şey olmadı, yalnız kadraj değişti.
+Service/Ads/RewardedAdsRail.swift | SFXManager.shared.playEnhanced(ActionSound.select) | Ray kartına dokunuş = navigasyon; ödül anı AYRI yüzeydedir ve kendi üç duyusunu taşır.
 
 # ─────────────────────────────────────────────────────────────────────────────
 # ÖĞRETİM — adım ilerletme
 
-Components/Tutorial/CoachmarkEngine.swift:508 | Coachmark adımı ilerledi. Tur zaten dikkat talep ediyor; her adımda titremek maliyet eşiğini (çaba+zaman+kafa karışıklığı) yükseltir — turun kendi araştırma bulgusu bunu yasaklıyor.
-Components/Tutorial/CoachmarkEngine.swift:526 | Aynı tur, aynı gerekçe.
+Components/Tutorial/CoachmarkEngine.swift | SFXManager.shared.playEnhanced(ActionSound.step) | Coachmark adımı ilerledi. Tur zaten dikkat talep ediyor; her adımda titremek maliyet eşiğini (çaba+zaman+kafa karışıklığı) yükseltir — turun kendi araştırma bulgusu bunu yasaklıyor.
+Components/Tutorial/CoachmarkEngine.swift | if activeScreen != nil { SFXManager.shared.playEnhanced(ActionSound.step) } | Aynı tur, aynı gerekçe.
 
 # ─────────────────────────────────────────────────────────────────────────────
 # BİLİNÇLİ TASARIM — kodun kendi cümlesiyle
 
-Components/Identity/IdentityRevealHost.swift:97 | İKİ AŞAMALI TASARIM, kasıtlı. Dosyanın kendi yorumu: "kimlik önce KULAKLA tanışır." REVEAL bir ipucudur (yalnız ses); MÜHÜR ise investiture anıdır ve orada imza haptiği basılır (DoctrineInvestitureHost `signatureHaptic(for:)`). Buraya haptik eklemek iki anı birbirinin aynısı yapar ve merdivenin basamağını siler.
-View/Main/Game/LFAPlayView.swift:749 | Mantra sting'i. LFA MEKANİKLERİ DONUK ve tap-zone'a yeni geri bildirim eklemek iki kez geri alındı; mantra ayrıca bir eylem onayı değil ATMOSFER satırıdır — titreşim onu eyleme benzetirdi.
+Components/Identity/IdentityRevealHost.swift | SFXManager.shared.playEnhanced(candidate.sting) | İKİ AŞAMALI TASARIM, kasıtlı. Dosyanın kendi yorumu: "kimlik önce KULAKLA tanışır." REVEAL bir ipucudur (yalnız ses); MÜHÜR ise investiture anıdır ve orada imza haptiği basılır (DoctrineInvestitureHost `signatureHaptic(for:)`). Buraya haptik eklemek iki anı birbirinin aynısı yapar ve merdivenin basamağını siler.
+View/Main/Game/LFAPlayView.swift | SFXManager.shared.playEnhanced(ActionSound.mantra) | Mantra sting'i. LFA MEKANİKLERİ DONUK ve tap-zone'a yeni geri bildirim eklemek iki kez geri alındı; mantra ayrıca bir eylem onayı değil ATMOSFER satırıdır — titreşim onu eyleme benzetirdi.
