@@ -183,6 +183,31 @@ struct Notifications: View {
                 if userVM.isNotificationsLoading {
                     ProgressView().tint(.colorPrimary2)
                         .padding(.top, normalizeHeight(12))
+                } else if userVM.notificationsErrorMessage != nil {
+                    // 🔴 YALANCI BOŞ DURUM KAPANDI (2026-08-17). Çekim
+                    // düşünce liste boş kalıyor ve ekran "No notifications
+                    // yet" diyordu — oyuncunun VERİSİ HAKKINDA olgusal bir
+                    // iddia, ve destekleyemediğimiz bir iddia.
+                    // "Bildirimin yok" ≠ "yükleyemedik".
+                    Spacer()
+                    VStack(spacing: normalizeHeight(10)) {
+                        Image(systemName: "exclamationmark.triangle.fill")
+                            .resizable()
+                            .scaledToFit()
+                            .foregroundStyle(.colorError)
+                            .frame(width: normalizeWidth(34), height: normalizeWidth(34))
+                        Text(AppLocale.t("notif.list.loadFail"))
+                            .font(.inter(normalize(15), weight: .semibold))
+                            .foregroundStyle(.colorTextDark)
+                            .multilineTextAlignment(.center)
+                        Button(AppLocale.t("common.retry")) {
+                            userVM.getUserNotifications(forceRefresh: true)
+                        }
+                        .font(.inter(normalize(13), weight: .semibold))
+                        .foregroundStyle(.colorPrimary1)
+                    }
+                    .padding(.horizontal, normalizeWidth(28))
+                    Spacer()
                 } else if userVM.notificationsItems.isEmpty {
                     Spacer()
                     VStack(spacing: normalizeHeight(10)) {
@@ -200,14 +225,12 @@ struct Notifications: View {
                                     .foregroundStyle(.brand.opacity(0.2))
                             )
 
-                        Text("No notifications yet")
+                        Text(AppLocale.t("notif.list.empty.title"))
                             .font(.inter(normalize(17), weight: .semibold))
                             .foregroundStyle(.colorTextDark)
                             .padding(.top, normalizeHeight(14))
 
-                        Text(
-                            "Streak reminders, leaderboard wins, and system updates will appear here."
-                        )
+                        Text(AppLocale.t("notif.list.empty.body"))
                         .font(.inter(normalize(13), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                         .multilineTextAlignment(.center)

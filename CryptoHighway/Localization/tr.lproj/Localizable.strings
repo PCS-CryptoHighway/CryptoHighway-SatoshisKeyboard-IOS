@@ -1072,6 +1072,9 @@
 "notif.prefs.saveFailTitle" = "Ayar kaydedilemedi";
 "signal.history.empty" = "Henüz sinyal geçmişin yok";
 "signal.history.loadFail" = "Sinyal geçmişin yüklenemedi.";
+"notif.list.loadFail" = "Bildirimlerin yüklenemedi.";
+"notif.list.empty.title" = "Henüz bildirimin yok";
+"notif.list.empty.body" = "Streak hatırlatmaları, leaderboard kazançları ve sistem güncellemeleri burada görünür.";
 "pulse.source.openOrders" = "KİLİTLİ";
 "trade.bid.cancel.confirm" = "Teklifi geri çekmek istiyor musun? Tuttuğu P1X sana geri döner.";
 "trade.fault.cancelBid" = "Geri çekme tamamlanamadı";

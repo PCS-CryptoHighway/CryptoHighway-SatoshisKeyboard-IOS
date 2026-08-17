@@ -1052,6 +1052,9 @@
 "notif.prefs.saveFailTitle" = "Setting didn't save";
 "signal.history.empty" = "No signal history yet";
 "signal.history.loadFail" = "Couldn't load your signal history.";
+"notif.list.loadFail" = "Couldn't load your notifications.";
+"notif.list.empty.title" = "No notifications yet";
+"notif.list.empty.body" = "Streak reminders, leaderboard wins, and system updates will appear here.";
 "pulse.source.openOrders" = "LOCKED";
 "trade.bid.cancel.confirm" = "Withdraw this bid? The P1X it holds returns to you.";
 "trade.fault.cancelBid" = "Withdrawal didn't settle";
