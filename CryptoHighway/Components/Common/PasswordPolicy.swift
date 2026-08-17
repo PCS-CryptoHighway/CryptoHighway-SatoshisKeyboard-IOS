@@ -51,22 +51,39 @@ struct PasswordPolicy {
         hasMinimumLength && hasBothCases && hasDigit && hasSpecialCharacter
     }
 
-    /// Kayıt ekranının kendi tavsiyesinin ("sayı, metin ve sembol karıştır")
-    /// ÖLÇÜLEBİLİR yarısı. İkinci tavsiye ("doğum tarihi / ad-soyad kullanma")
-    /// tasarımı gereği ölçülemez ve düz tavsiye olarak kalır — ölçemediğim
-    /// şeye yeşil vermek, kapıyı değersizleştirmektir.
-    var mixesNumbersAndSymbols: Bool { hasDigit && hasSpecialCharacter }
-
-    /// 🔴 ASİMETRİ, KAYDA GEÇER (ölçüldü 2026-08-17): KAYIT şifresi sunucuya
-    /// HİÇ gitmiyor (`createUserSchema`da şifre alanı YOK) — yalnız Firebase'e
-    /// gidiyor (varsayılan min 6; istemci 8 istediği için ÇIKMAZ YOK).
-    /// Ama KURTARMA `meetsServerPolicy`yi dayatıyor. Sonuç: oyuncu kayıtta
-    /// `abcd1234` ile hesap açabilir ve o şifreyi bir daha ASLA KURAMAZ.
-    /// Kilitlenme değil (yeni şifre koyar) ama ürün kendi anahtar politikasını
-    /// iki farklı şey olarak söylüyor. Kapıyı kayıtta da sıkmak HUNİ kararıdır
-    /// (zincirin en zayıf halkası E4) ve dönüşüm ölçümü YOK → Reader kapısı.
-    /// Bu satır o kararın yerini tutar; karar gelince buraya işlenir.
-    static let kayitKapisiReaderdaBekliyor = true
+    // ═══════════════════════════════════════════════════════════════════════
+    // 🔒 MÜHÜR — ASİMETRİ KARARI VERİLDİ (2026-08-17). YENİDEN AÇILMAZ.
+    // ═══════════════════════════════════════════════════════════════════════
+    //
+    // Burada bir `static let kayitKapisiReaderdaBekliyor = true` duruyordu:
+    // tek işi "bu karar Reader'ı bekliyor" demek olan bir sabit. SİLİNDİ,
+    // çünkü karar hiç Reader'ın değildi — eşik kararları motorun yetki
+    // alanında (§4.10.A/E) ve bir kararı koda bekleme sabiti olarak park
+    // etmek kusurun kendisiydi ([[feedback-route-at-birth]]).
+    //
+    // ÖLÇÜLEN GERÇEK (üç yüzey, üç farklı politika):
+    //   · KAYIT (`CreatePassword`)      min 8            → Firebase'e gider
+    //   · AYARLAR (`UpdatePasswordView`) min 6 ⟵ EN GEVŞEK → Firebase'e gider
+    //   · KURTARMA (`ResetPassword`)     `meetsServerPolicy` → SUNUCU dayatır
+    // Yani ürün kendi anahtar politikasını ÜÇ farklı sayıyla söylüyordu.
+    //
+    // HÜKÜM — üç parça:
+    //  1. KAYIT KAPISI SIKILMAZ (min 8 kalır). Kayıt şifresi sunucuya HİÇ
+    //     gitmiyor (`createUserSchema`da alan YOK), Firebase min 6 < bizim 8
+    //     → ÇIKMAZ YOK; ve burası zincirin EN ZAYIF halkası (E4, 21 dokunuş).
+    //     Dönüşüm ölçümü YOK (§4.10.D.5) → ölçümsüz sürtünme eklenmez.
+    //  2. AYARLAR KAPISI KAYITLA HİZALANIR (6 → 8). Buradaki gerekçe TERS:
+    //     AN-9 zaten bağlanmış oyuncunun bilinçli eylemi, sürtünmenin dönüşüm
+    //     bedeli yok — ve en gevşek kapı olması hiçbir şeye hizmet etmiyordu.
+    //  3. ASİMETRİ BEYANA DÖNÜŞÜR. `mixesNumbersAndSymbols` (rakam + özel)
+    //     SİLİNDİ: kurtarma bundan fazlasını (+BÜYÜK/küçük harf) dayattığı
+    //     için o predikat, uyulduğunda DAHİ sözünü tutmayan bir tavsiye
+    //     üretiyordu (`abcd123!` tavsiyeye tam uyar, kurtarmada REDDEDİLİR).
+    //     Yerine üç yüzey de `meetsServerPolicy` okur ve paylaşılan metin
+    //     (`auth.password.tip.mix`) SEBEBİ söyler: kurtarma bunu ister.
+    //
+    // Bir sonraki denetim "kayıtta politika neden gevşek" derse cevap
+    // burasıdır: BİLEREK, gerekçesi yazılı, ölçüsü ekranda. REJECTED.
 }
 
 /// Tek bir şifre kuralı satırı: sağlandığında renk döner, kural ÖĞRETİLMEZ —

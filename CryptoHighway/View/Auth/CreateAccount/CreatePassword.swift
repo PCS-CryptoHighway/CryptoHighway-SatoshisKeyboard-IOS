@@ -97,30 +97,46 @@ struct CreatePassword: View {
                         .foregroundStyle(Color.brandCyan.opacity(0.85))
                         .tracking(2.5)
 
-                    // 🔴 ÖLÇÜLMEYEN TAVSİYE (2026-08-17, İKİZ EKRAN KURALI).
-                    // Bu satır "sayı, metin ve sembol karıştır" DİYOR ama
-                    // söylediği şey ölçülmüyordu — oysa İKİZ (`ResetPassword`)
-                    // tam bunu ölçüp yeşile döndürüyor (`hasDigit` +
-                    // `hasSpecialCharacter`). Yani alet vardı, bu ekran onu
-                    // görmüyordu. Artık ölçülüyor.
+                    // 🔴 TAVSİYE YANLIŞ PREDİKATI OKUYORDU (HÜKÜM 2026-08-17).
+                    // Satır `mixesNumbersAndSymbols` ölçüyordu (rakam + özel
+                    // karakter) ama KURTARMA yolu bundan FAZLASINI dayatıyor:
+                    // `meetsServerPolicy` = min8 + BÜYÜK/küçük + rakam + özel
+                    // (`auth.schema.ts · resetPasswordSchema`). Ölçülen sonuç:
+                    // tavsiyeye TAM UYAN oyuncu bile (örn. `abcd123!`) o
+                    // şifreyi bir daha KURAMIYOR — büyük harf yok. Yani
+                    // tavsiye, uyulduğunda DAHİ sözünü tutmuyordu.
                     //
-                    // Ama .recommended: bu bir KAPI DEĞİL, tavsiye. Kapı
-                    // yeşili (`brandTunes500`) yalnız zorunlu kuralın; tavsiye
-                    // kimlik aksanına döner. Aynı rengi vermek tavsiyeyi kapı
-                    // gibi gösterir ve buton açıldığında oyuncunun kafasını
-                    // karıştırır.
+                    // KARAR (skill · §4.10.A eşik yetkisi; yanlışlıkla Reader'a
+                    // yönlendirilmişti): KAPI SIKILMAZ. Kayıt şifresi sunucuya
+                    // hiç gitmiyor, dönüşüm ölçümü YOK (§4.10.D.5) ve burası
+                    // zincirin EN ZAYIF halkası (E4, 21 dokunuşluk duvar) —
+                    // ölçümsüz sürtünme eklemek 13-esikler'in maliyet eşiği
+                    // kuralının ihlali olurdu. Onun yerine tavsiye DOĞRU
+                    // predikatı okur ve SEBEBİNİ söyler → asimetri sürpriz
+                    // olmaktan çıkıp BEYAN olur.
+                    //
+                    // .recommended KORUNUR: bu bir KAPI DEĞİL. Kapı yeşili
+                    // (`brandTunes500`) yalnız zorunlu kuralın; tavsiye kimlik
+                    // aksanına döner. Aynı rengi vermek tavsiyeyi kapı gibi
+                    // gösterir ve buton açıldığında kafa karıştırır.
+                    //
+                    // Anahtar İKİZLE PAYLAŞILIR (`auth.password.tip.*`): aynı
+                    // iki cümle İKİ AYRI anahtar ailesinde yaşıyordu — burada
+                    // cümle-anahtar, `ResetPassword`de `auth.reset.tips.*`. Bu,
+                    // `PasswordPolicy` başlığının uyardığı DÖRDÜNCÜ ayrışmanın
+                    // ta kendisiydi ("metin kopyalayarak kapatmak bir
+                    // sonrakini hazırlar") ve burada kapanıyor.
                     PasswordRuleLine(
-                        "1. Mix numbers, texts and symbols in your password.",
-                        isMet: policy.mixesNumbersAndSymbols,
+                        "auth.password.tip.mix",
+                        isMet: policy.meetsServerPolicy,
                         weight: .recommended
                     )
 
                     // ÖLÇÜLEMEZ TAVSİYE — düz kalır. Ad-soyad/doğum tarihi
                     // içerip içermediğini bilemem; ölçemediğim şeye yeşil
-                    // vermek kapıyı değersizleştirir.
-                    Text(
-                        "2. We recommend that you do not use data such as date of birth, name-surname."
-                    )
+                    // vermek kapıyı değersizleştirir. İkizle AYNI anahtar,
+                    // AYNI mekanizma (`AppLocale.t`).
+                    Text(AppLocale.t("auth.password.tip.personalData"))
 
                     // CANLI KURAL — isButtonDisabled min-8 istiyordu ama bu
                     // kural kullanıcıya HİÇBİR YERDE söylenmiyordu: buton ölü,

@@ -123,14 +123,43 @@ struct UpdatePasswordView: View {
                         
                         ///öneriler
                         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-                            Text("Suggestions")
-                            
-                            Text(
-                                "1. Mix numbers, texts and symbols in your password."
+                            // 🔴 ÜÇÜNCÜ İKİZ (2026-08-17, İKİZ EKRAN KURALI).
+                            // Şifre yüzeyi bir ÇİFT değil ÜÇLÜDÜR:
+                            // CreatePassword ↔ ResetPassword ↔ BURASI. Üçlünün
+                            // üçüncüsü iki hükmü birden kaçırmıştı:
+                            //  (1) T11(c) — generik düş-gri "Suggestions" iki
+                            //      ikizde RDL mono doktrin başlığına döndü,
+                            //      burada ham EN literal olarak kaldı;
+                            //  (2) canlı kural satırı — iki ikizde var, burada
+                            //      hiç yok (üç tavsiye, sıfır ölçüm).
+                            // Aynı üç metin artık İKİZLERLE PAYLAŞILAN
+                            // `auth.password.tip.*` ailesinden geliyor.
+                            Text(LocalizedStringKey("settings.password.tips.title"))
+                                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                                .foregroundStyle(Color.brandCyan.opacity(0.85))
+                                .tracking(2.5)
+
+                            // Kayıt ekranıyla BİREBİR aynı sözleşme: doğru
+                            // predikat (`meetsServerPolicy` = kurtarmanın
+                            // dayattığı dördü) + tavsiye ağırlığı. Buradaki
+                            // şifre de sunucuya HİÇ gitmiyor
+                            // (`FirebaseAuthService.updatePassword`), yani kapı
+                            // değil BEYAN — ama beyan artık doğru olanı beyan
+                            // ediyor.
+                            PasswordRuleLine(
+                                "auth.password.tip.mix",
+                                isMet: policy.meetsServerPolicy,
+                                weight: .recommended
                             )
-                            
-                            Text(
-                                "2. We recommend that you do not use data such as date of birth, name-surname."
+
+                            Text(AppLocale.t("auth.password.tip.personalData"))
+
+                            // ZORUNLU KURAL — kapı min-8 istiyor ama bunu
+                            // kullanıcıya söyleyen tek satır yoktu: buton ölü,
+                            // sebep yok (iki ikizde kapatılan aynı kusur).
+                            PasswordRuleLine(
+                                "At least 8 characters.",
+                                isMet: policy.hasMinimumLength
                             )
                         }
                         .font(.inter(normalize(13), weight: .regular))
@@ -226,10 +255,22 @@ struct UpdatePasswordView: View {
         .pageTitle(AppLocale.t("page.updatePassword"))
     }
 
+    /// İKİZ EKRAN KURALI — üçlünün üçü de TEK kaynaktan okur
+    /// (`Components/Common/PasswordPolicy.swift`).
+    private var policy: PasswordPolicy { PasswordPolicy(newPassword) }
+
     private var isButtonDisabled: Bool {
+        // 🔴 ÜÇÜNCÜ EŞİK ÇELİŞKİSİ KAPANDI (2026-08-17). Burada kapı
+        // `count < 6` idi — yani ürün kendi anahtar politikasını ÜÇ farklı
+        // sayıyla söylüyordu: kayıt 8 · burası 6 · kurtarma 8+4 kural.
+        // HÜKÜM (skill · eşik yetkisi): burası kayıtla HİZALANIR (min 8).
+        // Gerekçe kayıttan FARKLI ve daha kolay: burası zincirin zayıf halkası
+        // DEĞİL — AN-9, zaten bağlanmış oyuncunun bilinçli eylemi; sürtünme
+        // dönüşüme mal olmuyor. Ve çıkmaz yok: şifre yalnız Firebase'e gidiyor
+        // (min 6 < bizim 8), tıpkı kayıtta olduğu gibi.
         return passwordMismatchError || currentPassword.isEmpty
             || newPassword.isEmpty || confirmPassword.isEmpty
-            || newPassword.count < 6  // Firebase min 6 karakter ister
+            || !policy.hasMinimumLength
     }
 
     private func validate() {

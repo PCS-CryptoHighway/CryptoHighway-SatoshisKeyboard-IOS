@@ -106,9 +106,11 @@
 "Use 8 or more characters with a mix of letters, numbers, and symbols." = "Use 8 or more characters with a mix of letters, numbers, and symbols.";
 "Password Changed" = "Password Changed";
 "Your password has been changed successfully" = "Your password has been changed successfully";
-"Suggestions" = "Suggestions";
-"1. Mix numbers, texts and symbols in your password." = "1. Mix numbers, texts and symbols in your password.";
-"2. We recommend that you do not use data such as date of birth, name-surname." = "2. We recommend that you do not use data such as date of birth, name-surname.";
+/* ŞİFRE ÜÇLÜSÜNÜN CÜMLE-ANAHTARLARI SİLİNDİ (2026-08-17). Üç anahtar
+   ("Suggestions" + iki tavsiye) üç ekranda birden kullanılıyordu ve aynı
+   metinler AYRICA `auth.reset.tips.*` ailesinde de yaşıyordu — iki aile, tek
+   metin. Tekilleşti: `auth.password.tip.*` (aşağıda) + doktrin başlıkları
+   ekran başına. F3.2: yeni kalem cümle-anahtarla land edilmez. */
 
 //Reset Password Success View
 "Your Password Has Been\nSuccessfully Changed" = "Your Password Has Been\nSuccessfully Changed";
@@ -1434,6 +1436,11 @@
 "settings.password.fault.title" = "Couldn't update password";
 "settings.password.fault.body" = "An error occurred. Try again.";
 "settings.password.success.title" = "Success";
+/* T11(c) ÜÇÜNCÜ İKİZ (2026-08-17): generik "Suggestions" başlığı iki ikizde
+   RDL mono doktrin başlığına dönmüştü ("FORGE YOUR KEY" / "FORGE IT AGAIN");
+   ayarlar ikizi atlanmıştı. Aynı gramer, kendi eylemi: burada var olan bir
+   anahtar DEĞİŞTİRİLİYOR, ilk kez dövülmüyor. */
+"settings.password.tips.title" = "FORGE A NEW KEY";
 "settings.password.fault.action.mail" = "E-mail me a reset link";
 "settings.password.reset.sent.title" = "Reset link sent";
 "settings.password.reset.failed.title" = "Couldn't send the link";
@@ -2148,8 +2155,17 @@
    dus gri "Suggestions" ile kalmisti. Ayni karar burada da inde -- kurtarma
    register (kapi adi "A NEW KEY" ve "PROVE IT AGAIN" ile ayni gramer). */
 "auth.reset.tips.title" = "FORGE IT AGAIN";
-"auth.reset.tips.1" = "1. Mix numbers, texts and symbols in your password.";
-"auth.reset.tips.2" = "2. We recommend that you do not use data such as date of birth, name-surname.";
+/* ŞİFRE ÜÇLÜSÜNÜN PAYLAŞILAN TAVSİYELERİ (2026-08-17). Üç yüzey de bunları
+   okur: CreateAccount/CreatePassword · ForgotPassword/ResetPassword ·
+   Settings/UpdatePasswordView. Bir cümle değişirse ÜÇ ekranda birden değişir
+   — eskiden aynı metin iki ayrı anahtar ailesinde yaşıyordu ve ayrışmanın
+   eşiğindeydi (İKİZ EKRAN KURALI).
+   `.mix` cümlesi SEBEBİ söylüyor: kayıtta/ayarlarda bu bir TAVSİYEDİR ama
+   kurtarma yolu onu DAYATIR (`auth.schema.ts · resetPasswordSchema`). Eski
+   metin yalnız "sayı ve sembol" diyordu — büyük/küçük harfi atlıyordu, yani
+   tavsiyeye tam uyan oyuncu bile şifresini yeniden kuramıyordu. */
+"auth.password.tip.mix" = "1. Mix upper and lower case, numbers and symbols — password recovery requires this.";
+"auth.password.tip.personalData" = "2. We recommend that you do not use data such as date of birth, name-surname.";
 "auth.reset.setting" = "Setting your new password…";
 "auth.reset.cta" = "Reset Password";
 "auth.reset.cta.setting" = "Setting password…";

@@ -119,13 +119,22 @@ struct ResetPassword: View {
                         .foregroundStyle(Color.brandCyan.opacity(0.85))
                         .tracking(2.5)
 
-                    Text(
-                        AppLocale.t("auth.reset.tips.1")
-                    )
+                    // İKİZLE PAYLAŞILAN ANAHTARLAR (2026-08-17). Bu iki cümle
+                    // `CreatePassword`de de yaşıyordu — ama AYRI bir anahtar
+                    // ailesinde (cümle-anahtar). İki aile, tek metin: ikizler
+                    // ayrışmanın eşiğindeydi. Artık ikisi de
+                    // `auth.password.tip.*` okuyor; bir cümle değişirse İKİ
+                    // ekranda birden değişir.
+                    //
+                    // ⚠ Burada `.mix` DÜZ METİN kalır, `PasswordRuleLine`
+                    // olmaz: altındaki dört zorunlu satır aynı şeyi ZATEN
+                    // ölçüyor (`meetsServerPolicy`in dört bileşeni) — üstüne
+                    // beşinci bir yeşil satır koymak aynı olguyu iki kez
+                    // sayar. Kayıt ekranında ise o dört satır YOK, o yüzden
+                    // orada canlı predikat taşır. Aynı metin, iki bağlam.
+                    Text(AppLocale.t("auth.password.tip.mix"))
 
-                    Text(
-                        AppLocale.t("auth.reset.tips.2")
-                    )
+                    Text(AppLocale.t("auth.password.tip.personalData"))
 
                     // CANLI KONTROL LİSTESİ — CreatePassword'daki desenin
                     // aynısı. Kural öğretilmiyor, OLAN isimlendiriliyor:

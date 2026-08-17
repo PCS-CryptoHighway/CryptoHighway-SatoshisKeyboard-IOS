@@ -106,9 +106,8 @@
 "Use 8 or more characters with a mix of letters, numbers, and symbols." = "Harf, sayı ve simgelerin karışımından oluşan 8 veya daha fazla karakter kullanın.";
 "Password Changed" = "Şifre Değiştirildi";
 "Your password has been changed successfully" = "Şifreniz başarıyla değiştirildi";
-"Suggestions" = "Öneriler";
-"1. Mix numbers, texts and symbols in your password." = "1. Şifrenizde sayılar, yazılar ve semboller karışık olsun.";
-"2. We recommend that you do not use data such as date of birth, name-surname." = "2. Doğum tarihi, isim-soyisim gibi verileri kullanmamanızı tavsiye ederiz.";
+/* bkz. en.lproj aynı blok — üç cümle-anahtar SİLİNDİ, `auth.password.tip.*`
+   ailesine tekilleşti (2026-08-17). */
 
 //Reset Password Success View
 "Your Password Has Been\nSuccessfully Changed" = "Şifreniz Başarıyla\nDeğiştirildi";
@@ -1438,6 +1437,8 @@
 "settings.password.fault.title" = "Şifre güncellenemedi";
 "settings.password.fault.body" = "Bir hata oluştu. Tekrar dene.";
 "settings.password.success.title" = "Tamamlandı";
+/* bkz. en.lproj — T11(c) üçüncü ikizde de indi. */
+"settings.password.tips.title" = "YENİ ANAHTAR DÖV";
 "settings.password.fault.action.mail" = "Sıfırlama bağlantısı gönder";
 "settings.password.reset.sent.title" = "Sıfırlama bağlantısı gönderildi";
 "settings.password.reset.failed.title" = "Bağlantı gönderilemedi";
@@ -2110,8 +2111,9 @@
 "auth.reset.mismatch" = "Şifreler eşleşmiyor";
 /* bkz. en.lproj ayni blok — T11(c) kurtarma ikizinde de indi. */
 "auth.reset.tips.title" = "YENİDEN DÖV";
-"auth.reset.tips.1" = "1. Şifrende rakam, harf ve sembol karıştır.";
-"auth.reset.tips.2" = "2. Doğum tarihi, ad-soyad gibi bilgileri kullanmamanı öneririz.";
+/* bkz. en.lproj aynı blok — şifre ÜÇLÜSÜNÜN paylaşılan tavsiyeleri. */
+"auth.password.tip.mix" = "1. Büyük/küçük harf, rakam ve sembol karıştır — şifre kurtarma bunu ister.";
+"auth.password.tip.personalData" = "2. Doğum tarihi, ad-soyad gibi bilgileri kullanmamanı öneririz.";
 "auth.reset.setting" = "Yeni şifren ayarlanıyor…";
 "auth.reset.cta" = "Şifreyi Sıfırla";
 "auth.reset.cta.setting" = "Ayarlanıyor…";
