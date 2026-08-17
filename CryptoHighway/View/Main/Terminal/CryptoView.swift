@@ -890,13 +890,13 @@ private struct SimulationNoticeSheet: View {
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
-            Text("This is a practice environment. All positions and balances are simulated with virtual in-game currency. There is no real money, no real cryptocurrency, and no real trading, deposits, or withdrawals. Coin prices shown are live market reference data (Binance public API), for display only.")
+            Text(AppLocale.t("pro.simSheet.body1"))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
 
-            Text("Prices are live and update in real time, and trades and PnL follow the same mechanics as a real exchange — so the focus, decisions and skills you practice here are authentic. Everything is still virtual: no real money, no real trades, no withdrawals.")
+            Text(AppLocale.t("pro.simSheet.body2"))
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)

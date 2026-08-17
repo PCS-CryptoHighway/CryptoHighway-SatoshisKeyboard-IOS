@@ -40,7 +40,7 @@ struct GameModulesCard: View {
                             .foregroundStyle(Color.brandCyan)
                             .tracking(1.2)
 
-                        Text("The Dōjō is open. Train the reflex, keep the discipline.")
+                        Text(AppLocale.t("activity.gameModules.sub"))
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark2)
                             .lineLimit(1)

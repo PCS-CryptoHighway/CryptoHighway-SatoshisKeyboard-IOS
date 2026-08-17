@@ -301,7 +301,7 @@ struct AccountInfo: View {
                 reauthPassword = ""
             }
         } message: {
-            Text("Your account data has been deleted. Enter your password to remove your sign-in as well, or sign out to finish.")
+            Text(AppLocale.t("account.delete.strandedBody"))
         }
         // Apple / Google reauth sheet'i
         .sheet(isPresented: Binding(

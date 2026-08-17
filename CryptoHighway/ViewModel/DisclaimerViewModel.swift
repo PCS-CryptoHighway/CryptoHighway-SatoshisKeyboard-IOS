@@ -45,20 +45,63 @@ final class DisclaimerViewModel: ObservableObject {
 
     // MARK: - Inline footer fields (every "simulated price" surface uses this)
 
+    // 🔴 YARIM KARARIN İKİNCİ YARISI (2026-08-17).
+    //
+    // Yukarıdaki `firstLaunch` alanlarının ÜÇÜ de TR dalını taşıyor ve
+    // gerekçesi bu dosyada yazılı: *"compliance: kullanıcı şartları KENDİ
+    // dilinde okumalı"*. Ama SATIR-İÇİ bildirim alanları o dalı TAŞIMIYORDU
+    // — aynı dosya, aynı karar, YARIM uygulanmış.
+    //
+    // KARNEYLE GÖRÜLDÜ (`karne/probe/pro.png`, 2026-08-17): Pro ekranının
+    // altında "Simulated prices for gameplay only…" İngilizce basıyor ve
+    // HEMEN ÜSTÜNDE "Açık pozisyon yok." Türkçe — yan yana iki satır, iki
+    // dil. `TermsOfUseSheet:7-9` bunu App Review RİSK SINIFI ilan etmiş.
+    //
+    // Ve Türkçesi ZATEN REPODA: `fallbackTR.tradingFooter.text` +
+    // `priceTag: "Simüle"`. Yeni metin YAZILMADI, var olan SEÇİLDİ.
+    //
+    // ⚠ SINIR: backend payload'ı hâlâ EN ve locale desteği YOK (ölçüldü:
+    // `disclaimer.config.ts`de locale dalı yok). Bu yüzden TR'de yerel
+    // fallback KAZANIR — tıpkı `firstLaunch`ta olduğu gibi. Bedeli yazılı:
+    // sunucu metni değişirse TR kullanıcı onu GÖRMEZ. Alternatif — yarı
+    // Türkçe bir compliance yüzeyi — daha kötüdür ve zaten risk sınıfı.
+    // Kalıcı çözüm sunucu locale'i (Y-09'un SUNUCU yarısı; istemci yarısı
+    // `APIClient:168`de İNMİŞ durumda).
     var tradingFooterText: String {
-        disclaimerData?.tradingFooter.text ?? Self.fallback.tradingFooter.text
+        if lang == "tr" { return Self.fallbackTR.tradingFooter.text }
+        return disclaimerData?.tradingFooter.text ?? Self.fallback.tradingFooter.text
     }
 
     var priceTag: String {
-        disclaimerData?.priceTag ?? Self.fallback.priceTag
+        if lang == "tr" { return Self.fallbackTR.priceTag }
+        return disclaimerData?.priceTag ?? Self.fallback.priceTag
     }
 
+    // ⚠ DÜRÜST MUHASEBE — AŞAĞIDAKİ ÜÇ DAL BUGÜN HİÇBİR ŞEYİ DEĞİŞTİRMİYOR
+    // (ölçüldü 2026-08-17; "fix" diye raporlanmasınlar):
+    //
+    //  · `priceTag` → TÜKETİCİSİ SIFIR. Repo taraması: tek isabet kendi DTO
+    //    tanımı (`DisclaimerService:26`). Backend bu alanı gönderiyor, VM
+    //    açıyor, HİÇBİR yüzey okumuyor — ölü bir compliance kanalı.
+    //    Grafikteki "SIMULATED" çipi/filigranı bu alandan DEĞİL, kanonik EN
+    //    literalden geliyor ve öyle olması BİLİNÇLİ
+    //    (`SimulatedChartWatermark:26`: "'SIMULATED' kanonik EN", F3.1 [K]).
+    //    Silinmedi ([[feedback-transform-dont-delete]]): alan bir gün
+    //    okunacaksa dilinin doğru gelmesi gerekir; ölü olduğu BURAYA yazıldı.
+    //  · `currencySymbol`/`currencyName` → iki dilde de "P1X". Kanonik ad,
+    //    F3.1 [K] gereği ÇEVRİLMEZ; dal yalnız iki fallback bir gün
+    //    ayrışırsa davranışın tek yerde kalması için var.
+    //
+    // Bu turun GERÇEK düzeltmesi YALNIZ `tradingFooterText`tir ve karneyle
+    // önce/sonra doğrulandı.
     var currencySymbol: String {
-        disclaimerData?.currencySymbol ?? Self.fallback.currencySymbol
+        if lang == "tr" { return Self.fallbackTR.currencySymbol }
+        return disclaimerData?.currencySymbol ?? Self.fallback.currencySymbol
     }
 
     var currencyName: String {
-        disclaimerData?.currencyName ?? Self.fallback.currencyName
+        if lang == "tr" { return Self.fallbackTR.currencyName }
+        return disclaimerData?.currencyName ?? Self.fallback.currencyName
     }
 
     // MARK: - Lifecycle

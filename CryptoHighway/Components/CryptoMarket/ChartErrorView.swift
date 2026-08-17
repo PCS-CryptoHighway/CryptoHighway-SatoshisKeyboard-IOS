@@ -19,7 +19,7 @@ struct ChartErrorView: View {
                 .tracking(2)
                 .foregroundStyle(Color.colorError.opacity(0.85))
             
-            Text("The chart feed dropped. Your balance and positions are untouched — re-read when ready.")
+            Text(AppLocale.t("chart.err.feedDropped"))
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)

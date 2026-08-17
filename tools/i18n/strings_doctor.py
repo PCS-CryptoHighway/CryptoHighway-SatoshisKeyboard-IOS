@@ -327,6 +327,16 @@ def main():
     # Kapsam: yalnız NESİR. Tek kelimelik etiketler, sayı/sembol dizeleri,
     # SF Symbol adları, `verbatim:` ve zaten anahtarlı olanlar sayılmaz.
     PROSE = re.compile(r'(?<![\w.])Text\(\s*"([^"\\]{6,})"\s*\)')
+    # 🔴 C9'UN KÖR NOKTASI BURADA DOĞUYORDU (onarıldı 2026-08-17).
+    # C8 kaydını `lit[:56]` ile KIRPIYOR — bu bir RAPORLAMA biçimidir (uzun
+    # satır terminali taşırır), veri sınırı DEĞİL. Ama C9 üyelik testini o
+    # kırpılmış kayıttan okuyordu ve karar veremediği için `len >= 56` olan
+    # HER literali atlıyordu. Sonuç: en uzun dizeler — compliance paragrafları,
+    # hukuki bildirimler, anlatım nesri — C9'un HİÇ göremediği kümeydi ve kapı
+    # "çevirisiz nesir: 0" damgası basıyordu.
+    # Çözüm: tam literal AYRI bir listede taşınır; C8'in görüntü kaydı aynen
+    # kırpılı kalır (taban dosyası biçimi bozulmaz).
+    c8_full: list[tuple[str, str]] = []
     for path in swift_sources():
         rel = os.path.relpath(path, ROOT)
         with open(path, encoding="utf-8") as f:
@@ -342,7 +352,9 @@ def main():
                         continue
                     if not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3,}", lit):
                         continue                   # sayı/sembol dizesi
-                    findings["C8"].append(f'{rel}:{i} "{lit[:56]}"')
+                    kayit = f'{rel}:{i} "{lit[:56]}"'
+                    findings["C8"].append(kayit)
+                    c8_full.append((kayit, lit))
 
     BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c8_baseline.txt")
     # ── C9 ÇEVİRİSİZ NESİR — KAPININ EKSİK YARISI ──────────────────────
@@ -363,16 +375,14 @@ def main():
     # Cırcır, bloklayıcı değil — C8 ile aynı gerekçe: borç büyük, önce donar
     # sonra erir. Ama artık GÖRÜNÜR ve sayısı artarsa build kırılır.
     tr_keyset = set(tables.get('tr', {}).keys())
-    for it in findings["C8"]:
-        # kayıt biçimi: 'yol:satır "literal"'
-        q = it.find('"')
-        lit = it[q + 1:-1] if q != -1 else ""
-        # C8 kaydı 56 karakterde kırpıyor → kırpılmışsa üyelik kararı
-        # verilemez; o satır C9'a SAYILMAZ (yanlış alarm üretmemek için).
-        if len(lit) >= 56:
-            continue
+    # 🔴 UZUNLUK DIŞLAMASI KALDIRILDI (2026-08-17). Eskiden burada
+    # `if len(lit) >= 56: continue` vardı: C8'in KIRPILMIŞ kaydından üyelik
+    # kararı verilemediği için uzun literaller sessizce muaf tutuluyordu —
+    # yani kapının kör noktası tam olarak EN KRİTİK metinlerdi.
+    # Artık tam literal `c8_full`dan okunuyor; muafiyet YOK.
+    for kayit, lit in c8_full:
         if lit not in tr_keyset:
-            findings["C9"].append(it)
+            findings["C9"].append(kayit)
 
     c9_now = len(findings["C9"])
     C9_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c9_baseline.txt")

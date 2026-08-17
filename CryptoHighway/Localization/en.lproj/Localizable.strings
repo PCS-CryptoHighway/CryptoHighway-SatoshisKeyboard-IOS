@@ -3049,3 +3049,20 @@
    götürmeyen bir aksiyon: T0-8'in kapattığı çıkmazın aynı sınıfı. */
 "auth.signin.fault.action.retry" = "Try again";
 "auth.signin.fault.oauth" = "Sign-in with that provider didn't complete. Try again, or use your email and password.";
+
+/* C9 KÖR NOKTASI (2026-08-17) — aletin 56-karakter kirpma artefakti
+   yuzunden bu 12 nesir C9'a HIC girmiyordu; kapi 'cevirisiz: 0' diyordu.
+   Dordu COMPLIANCE bildirimi, biri hesap-silme talimati, biri hata hali. */
+
+"sim.notice.positions" = "Simulated positions — virtual currency, no real money or exchange.";
+"activity.gameModules.sub" = "The Dōjō is open. Train the reflex, keep the discipline.";
+"trial.complete.forgePath" = "TRIAL COMPLETE · THE FORGE PATH: REFINE MASTER → KEYBOARD";
+"sim.notice.trade" = "Simulated trade — virtual currency, no real money or exchange.";
+"chart.err.feedDropped" = "The chart feed dropped. Your balance and positions are untouched — re-read when ready.";
+"pro.simSheet.body1" = "This is a practice environment. All positions and balances are simulated with virtual in-game currency. There is no real money, no real cryptocurrency, and no real trading, deposits, or withdrawals. Coin prices shown are live market reference data (Binance public API), for display only.";
+"pro.simSheet.body2" = "Prices are live and update in real time, and trades and PnL follow the same mechanics as a real exchange — so the focus, decisions and skills you practice here are authentic. Everything is still virtual: no real money, no real trades, no withdrawals.";
+"cryptoEquip.intro" = "Equip CryptoMarket items to amplify Pro trading edge. Tier color and refinement level set the strength.";
+"account.delete.strandedBody" = "Your account data has been deleted. Enter your password to remove your sign-in as well, or sign out to finish.";
+"forge.path.honesty" = "One success per level, 0 → Primal. Every price below is the fixed per-attempt price — summed across the entire path. Nothing is hidden.";
+"forge.path.fixedPrices" = "Fixed prices, listed before you forge. No randomized pricing. No hidden costs.";
+"gamesHub.sub" = "Five katas. Three verbs. The opponent is your own hesitation.";

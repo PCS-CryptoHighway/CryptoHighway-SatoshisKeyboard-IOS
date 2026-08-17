@@ -86,7 +86,7 @@ struct GamesHubView: View {
                     .foregroundStyle(.colorTextDark)
                     .tracking(4)
 
-                Text("Five katas. Three verbs. The opponent is your own hesitation.")
+                Text(AppLocale.t("gamesHub.sub"))
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                     .fixedSize(horizontal: false, vertical: true)

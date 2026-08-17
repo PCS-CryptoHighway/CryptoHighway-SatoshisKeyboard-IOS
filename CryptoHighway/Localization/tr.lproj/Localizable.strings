@@ -3015,3 +3015,18 @@
    götürmeyen bir aksiyon: T0-8'in kapattığı çıkmazın aynı sınıfı. */
 "auth.signin.fault.action.retry" = "Tekrar dene";
 "auth.signin.fault.oauth" = "O sağlayıcıyla giriş tamamlanmadı. Tekrar dene ya da e-posta ve şifrenle gir.";
+
+/* bkz. en.lproj ayni blok — C9 kor noktasinin acikladigi 12 kalem. */
+
+"sim.notice.positions" = "Simüle pozisyonlar — sanal para birimi; gerçek para ya da takas yok.";
+"activity.gameModules.sub" = "DŌJŌ açık. Refleksi çalıştır, disiplini koru.";
+"trial.complete.forgePath" = "DENEME TAMAM · FORGE YOLU: REFINE MASTER → KEYBOARD";
+"sim.notice.trade" = "Simüle işlem — sanal para birimi; gerçek para ya da takas yok.";
+"chart.err.feedDropped" = "Grafik akışı düştü. Bakiyen ve pozisyonların ELLENMEDİ — hazır olduğunda yeniden oku.";
+"pro.simSheet.body1" = "Burası bir antrenman ortamıdır. Tüm pozisyonlar ve bakiyeler sanal oyun-içi para birimiyle simüle edilir. Gerçek para, gerçek kripto para ve gerçek işlem, yatırma ya da çekme YOKTUR. Gösterilen coin fiyatları canlı piyasa referans verisidir (Binance public API) ve yalnızca görüntüleme amaçlıdır.";
+"pro.simSheet.body2" = "Fiyatlar canlıdır ve gerçek zamanlı güncellenir; işlemler ve PnL gerçek bir borsanın mekaniğini izler — yani burada çalıştırdığın odak, kararlar ve beceriler GERÇEKTİR. Her şey yine de sanaldır: gerçek para yok, gerçek işlem yok, çekme yok.";
+"cryptoEquip.intro" = "Pro ticaret üstünlüğünü büyütmek için CryptoMarket item'larını kuşan. Tier rengi ve refine seviyesi gücü belirler.";
+"account.delete.strandedBody" = "Hesap verilerin silindi. Girişini de kaldırmak için şifreni gir; ya da bitirmek için çıkış yap.";
+"forge.path.honesty" = "Her seviye için bir başarı, 0 → Primal. Aşağıdaki her fiyat deneme başına SABİT fiyattır — yolun tamamı boyunca toplanmıştır. Hiçbir şey gizli değil.";
+"forge.path.fixedPrices" = "Sabit fiyatlar, forge etmeden ÖNCE listelenir. Rastgele fiyatlandırma yok. Gizli maliyet yok.";
+"gamesHub.sub" = "Beş kata. Üç fiil. Rakip, kendi tereddüdün.";

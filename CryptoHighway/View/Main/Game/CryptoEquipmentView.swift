@@ -136,7 +136,7 @@ struct CryptoEquipmentView: View {
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
-                Text("Equip CryptoMarket items to amplify Pro trading edge. Tier color and refinement level set the strength.")
+                Text(AppLocale.t("cryptoEquip.intro"))
                     .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)

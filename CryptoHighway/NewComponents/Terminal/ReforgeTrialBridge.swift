@@ -18,7 +18,7 @@ struct ReforgeTrialBridgeLine: View {
 
     var body: some View {
         if let s = trialVM.status, s.available, s.pathOpen {
-            Text("TRIAL COMPLETE · THE FORGE PATH: REFINE MASTER → KEYBOARD")
+            Text(AppLocale.t("trial.complete.forgePath"))
                 .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.35))
                 .tracking(2)

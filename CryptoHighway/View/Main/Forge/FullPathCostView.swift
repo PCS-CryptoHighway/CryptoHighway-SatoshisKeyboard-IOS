@@ -127,7 +127,7 @@ struct FullPathCostView: View {
                 .foregroundStyle(Color.textBright)
                 .tracking(1)
 
-            Text("One success per level, 0 → Primal. Every price below is the fixed per-attempt price — summed across the entire path. Nothing is hidden.")
+            Text(AppLocale.t("forge.path.honesty"))
                 .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(Color.brandMuted)
                 .multilineTextAlignment(.center)
@@ -221,7 +221,7 @@ struct FullPathCostView: View {
 
     private var complianceFooter: some View {
         VStack(spacing: normalizeHeight(6)) {
-            Text("Fixed prices, listed before you forge. No randomized pricing. No hidden costs.")
+            Text(AppLocale.t("forge.path.fixedPrices"))
                 .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
                 .foregroundStyle(Color.brandMuted)
                 .multilineTextAlignment(.center)
