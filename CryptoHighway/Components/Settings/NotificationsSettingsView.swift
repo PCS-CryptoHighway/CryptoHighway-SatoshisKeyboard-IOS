@@ -482,6 +482,23 @@ extension NotificationsSettingsView {
             allowedTopics: selectedTopics
         ) {
             action()
+        } onFailure: { message in
+            // ARAYÜZ YALAN SÖYLEMEZ: kayıt düşünce toggle'ı olduğu yerde
+            // BIRAKMAK, sunucuda olmayan bir durumu iddia etmektir. Sunucu
+            // gerçeği yeniden yüklenir → ekran neyse onu gösterir.
+            notificationsPreferencesVM.getUserNotificationsPreferences()
+            SFXManager.shared.playEnhanced(ActionSound.error)
+            HapticManager.fire(.error)
+            NotificationCenter.default.post(
+                name: .showInAppToast,
+                object: nil,
+                userInfo: [
+                    "title": AppLocale.t("notif.prefs.saveFailTitle"),
+                    "message": message,
+                    "icon": "exclamationmark.triangle.fill",
+                    "color": "FF6467",
+                ]
+            )
         }
     }
 }

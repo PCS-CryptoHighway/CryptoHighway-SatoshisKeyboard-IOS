@@ -46,7 +46,19 @@ final class NotificationsPreferencesViewModel: ObservableObject {
             .store(in: &cancellables)
     }
     
-    func createOrUpdateNotificationsPreferences(pushEnabled: Bool, locale: String, timezone: String, allowedTopics: [String], onSuccess: (()-> Void)? = nil) {
+    /// ⚠ `onFailure` EKLENDİ — SESSİZLİK ARAYÜZÜ YALANCI YAPIYORDU (2026-08-17).
+    ///
+    /// Denetim: başarısızlıkta yalnız `createOrUpdateNotificationsPreferencesError`
+    /// set ediliyordu ve o alan HİÇBİR view'da okunmuyordu. Ama toggle
+    /// `@State` ve ANINDA çevriliyor (`NotificationsSettingsView:81`
+    /// `.onChange` ile kaydediliyor) — yani istek düşünce:
+    ///   • hiçbir şey söylenmiyor,
+    ///   • toggle YENİ konumda kalıyor,
+    ///   • yani arayüz SUNUCUDA OLMAYAN bir durumu iddia ediyor.
+    /// Sonraki açılışta gerçek değer yüklenince ayar kendiliğinden geri
+    /// dönüyor ve oyuncu sebebini ASLA öğrenmiyor. Bu sessiz bir hata değil,
+    /// DÜRÜSTLÜK ihlalidir (T4) ve çıkmazdır (T10).
+    func createOrUpdateNotificationsPreferences(pushEnabled: Bool, locale: String, timezone: String, allowedTopics: [String], onSuccess: (()-> Void)? = nil, onFailure: ((String) -> Void)? = nil) {
         createOrUpdateNotificationsPreferencesError = nil
         createOrUpdateNotificationsPreferencesLoading = true
         
@@ -66,6 +78,7 @@ final class NotificationsPreferencesViewModel: ObservableObject {
                 case .failure(let error):
                     let appError = ErrorMapper.toAppError(error)
                     self.createOrUpdateNotificationsPreferencesError = appError.localizedDescription
+                    onFailure?(appError.localizedMessage)
                 }
             } receiveValue: { _ in
                 //
