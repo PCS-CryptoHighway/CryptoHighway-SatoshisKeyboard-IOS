@@ -1131,6 +1131,17 @@ struct LFAPlayView: View {
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(wornAccent.opacity(comboValue == 0 ? idleSubtitleBreath : 0.85))
                     .tracking(tier.tracking)
+                    // 🔴 KARNE BULGUSU (2026-08-17, sim karesi karne/zerolaw/):
+                    // idle etiketi ekranda "◇ BEGIN THE WOR…" diye KESİLİYORDU.
+                    // Sebep: 20 karakter + per-tier `tracking`, ve bu satırda ne
+                    // `lineLimit` ne `minimumScaleFactor` vardı — hiçbir grep bunu
+                    // bulamazdı, yalnız EKRAN GÖRÜNTÜSÜ gösterdi.
+                    // Çözüm KISALTMA DEĞİL SIĞDIRMA: V4 bu etiketi daha UZUN bir
+                    // ifadeye ("TAKE THE POSITION") çevirmek istiyor ve TR karşılığı
+                    // da uzun; dizeyi budamak borcu ertelemek olurdu.
+                    // Emsal aynı dosyada: `actionSubLabelBody` (0.7).
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 if !tier.rung.isEmpty {
                     Text(tier.rung)
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))

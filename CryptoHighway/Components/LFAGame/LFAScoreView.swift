@@ -58,10 +58,27 @@ struct LFAScoreView: View {
                             .contentTransition(.numericText())
                     }
 
-                    Text("\(formatToShortNumber(score))")
-                        .font(.dmSans(normalize(hasRank ? 12 : 15), weight: .black))
-                        .foregroundStyle(LinearGradient(colors: [.lfaFirstBlue, .lfaSecondBlue, .lfaThirdBlue], startPoint: .leading, endPoint: .trailing))
-                        .contentTransition(.numericText())
+                    // ZERO LAW (2026-08-17) — 2. Kural: SIFIR YOK. Skor/combo
+                    // sıfırken bu satır "0" basıyordu; vazgeçmenin glifi ekranda
+                    // belirmez. MUAMELE **GİZLEME**, kelime DEĞİL — ve gerekçesi
+                    // ölçülmüş: combo her zincirden ve her erimeden sonra sıfıra
+                    // döner (LFAStore.comboPhase `.idle`), yani `NOT YET`
+                    // ("henüz kımıldamadı") ilk zincirden sonra YALAN olurdu.
+                    //
+                    // Emsal DÖRT yerde: (1) bu bileşenin KENDİ `hasRank` mantığı
+                    // (üstte, "gerçek rank yoksa satırı gizle"), (2) scoreBubble
+                    // (LFAPlayView:993 `rawScore != "0"`), (3) hero sayacı
+                    // (LFAPlayView:1052 `comboValue == 0 ? ""`), (4) burası.
+                    //
+                    // Kutu + başlık KALIR: kart HStack içinde ve tamamen gizlemek
+                    // layout zıplaması üretirdi (RDL okunabilirlik sözleşmesi).
+                    let hasScore = score != "0" && !score.isEmpty
+                    if hasScore {
+                        Text("\(formatToShortNumber(score))")
+                            .font(.dmSans(normalize(hasRank ? 12 : 15), weight: .black))
+                            .foregroundStyle(LinearGradient(colors: [.lfaFirstBlue, .lfaSecondBlue, .lfaThirdBlue], startPoint: .leading, endPoint: .trailing))
+                            .contentTransition(.numericText())
+                    }
                 }
       
             }

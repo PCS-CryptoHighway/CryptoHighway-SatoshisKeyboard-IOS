@@ -321,12 +321,21 @@ struct LFAButton: View {
                             .opacity(lfaStore.canUltimate ? 1.0 : 0.45)
                             .scaleEffect(lfaStore.canUltimate ? ultimatePulse * 0.95 : 1.0)
 
-                        Text("\(lfaStore.displayCombo)X")
-                            .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                            // Endgame merdiveni tuşta da yaşar (1K+ renklenir).
-                            .foregroundStyle(comboAccent(Int(lfaStore.rawCombo) ?? 0))
-                            .contentTransition(.numericText())
-                            .shadow(color: .black.opacity(0.5), radius: 1)
+                        // ZERO LAW (2026-08-17) — çip sıfırda "0X" basıyordu.
+                        // Muamele GİZLEME (kelime değil): combo her zincirden sonra
+                        // sıfıra döner, `NOT YET` ilk zincirden sonra yalan olurdu.
+                        // Emsal: scoreBubble:993 · hero:1052 · LFAScoreView.hasRank.
+                        // `electric` ikonu KALIR → buton okunur; ZStack olduğu için
+                        // gizleme hiçbir şeyi kaydırmaz. Yeni animasyon/gesture YOK
+                        // ([[feedback-lfa-tapzone-gesture]]).
+                        if (Int(lfaStore.rawCombo) ?? 0) > 0 {
+                            Text("\(lfaStore.displayCombo)X")
+                                .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                                // Endgame merdiveni tuşta da yaşar (1K+ renklenir).
+                                .foregroundStyle(comboAccent(Int(lfaStore.rawCombo) ?? 0))
+                                .contentTransition(.numericText())
+                                .shadow(color: .black.opacity(0.5), radius: 1)
+                        }
                     }
                 }
                 .buttonStyle(LFAPressStyle())
