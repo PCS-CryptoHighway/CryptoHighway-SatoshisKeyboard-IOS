@@ -250,6 +250,21 @@ struct FocusChamberEnvironment: View {
                 endRadius: max(w, h) * (0.5 + 0.14 * energy + 0.06 * breath)
             )
 
+            // 2.5) ZEMİN — V18 (2026-08-17). Dört dünyanın üçü HAVADA DURUYORDU:
+            // gradient → vinyet → boşluk. Ensō ışık huzmeleri "üstten" iniyordu
+            // ama indikleri bir YER yoktu. TETSU'nun zemini vardı ve tek "yer"
+            // gibi okunan dünya oydu.
+            //
+            // ⚠ `fxAmbientOn` kapısının DIŞINDA, ve bu bilinçli: zemin bir
+            // AMBIENT HAREKET değil odanın YAPISIDIR — "Ambient World" kapalı
+            // oyuncu da bir odada durmalıdır. R10 KABULÜ (spec'te yazılı): bu,
+            // ambient-kapalı oyuncu için bir DAVRANIŞ DEĞİŞİKLİĞİDİR (3 katman
+            // → 4); per-frame maliyet 0 olsa da gördüğü sahne değişir.
+            //
+            // Sıfır @State, sıfır animasyon, sıfır YENİ blur (tetsu'nun mevcut
+            // blur 12'si korunur). `energy` YALNIZ opacity'yi ölçekler.
+            floor(cfg, w: w, h: h, energy: energy)
+
             // 3+4) İmza motif + ambient parçacıklar — "Ambient World" ayarına tabi
             // (panel dürüstlüğü: kapalıyken yaşayan dünya katmanları çizilmez).
             if fxAmbientOn {
@@ -341,6 +356,58 @@ struct FocusChamberEnvironment: View {
         }
     }
 
+    // MARK: - Zemin (V18)
+    //
+    // "Duruş"un fiziksel ön şartı: ölçü POZİSYONLA tutulur (§5b) — pozisyon
+    // alacak bir YER olmalı. Her dünya kendi zeminini alır, hiçbiri hareket
+    // etmez.
+    @ViewBuilder
+    private func floor(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, energy: CGFloat) -> some View {
+        switch cfg.motif {
+        case .enso:
+            // BUSHIDŌ — tatami dikiş hattı. İki hairline, perspektif için
+            // FARKLI genişlik (uzak dikiş daha kısa okunur).
+            ZStack {
+                Rectangle()
+                    .fill(Color(hex: "E8E0CD").opacity(0.05 * min(1, 0.6 + 0.4 * energy)))
+                    .frame(width: w * 0.62, height: 0.5)
+                    .position(x: w * 0.5, y: h * 0.72)
+                Rectangle()
+                    .fill(Color(hex: "E8E0CD").opacity(0.05 * min(1, 0.6 + 0.4 * energy)))
+                    .frame(width: w * 0.86, height: 0.5)
+                    .position(x: w * 0.5, y: h * 0.78)
+            }
+
+        case .storm:
+            // TEMPEST — ıslak zemin yansıması: accent aşağı doğru solar.
+            LinearGradient(
+                colors: [.clear, cfg.accent.opacity(0.10 * energy)],
+                startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: h * 0.26)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+
+        case .forge:
+            // TETSU — BUGÜNKÜ kor hattı, BİREBİR (gradient + h*0.22 + blur 12).
+            // Tek mevcut blur; V18 yeni blur EKLEMEZ.
+            LinearGradient(
+                colors: [.clear, cfg.accent.opacity(0.18 * energy)],
+                startPoint: .top, endPoint: .bottom
+            )
+            .frame(height: h * 0.22)
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .blur(radius: 12)
+
+        case .chamber:
+            // NÖTR ODA — tek soluk ufuk hairline. Doktrin iddiası yok, yalnız
+            // "burası bir yer" bilgisi.
+            Rectangle()
+                .fill(Color.brandCyan.opacity(0.06))
+                .frame(height: 0.5)
+                .position(x: w * 0.5, y: h * 0.76)
+        }
+    }
+
     // MARK: - İmza motif
 
     @ViewBuilder
@@ -405,14 +472,10 @@ struct FocusChamberEnvironment: View {
                     startRadius: 0,
                     endRadius: max(w, h) * (0.42 + 0.16 * energy)
                 )
-                // Sıcak taban çizgisi — demir ocağı ağzı.
-                LinearGradient(
-                    colors: [.clear, cfg.accent.opacity(0.18 * energy)],
-                    startPoint: .top, endPoint: .bottom
-                )
-                .frame(height: h * 0.22)
-                .frame(maxHeight: .infinity, alignment: .bottom)
-                .blur(radius: 12)
+                // [V18 · 2026-08-17] Kor hattı buradan `floor(...)` katmanına
+                // TAŞINDI — bileşimi BİREBİR aynı (gradient + h*0.22 + blur 12).
+                // Sebep: TETSU tek "yer" gibi okunan dünyaydı; zemin artık dört
+                // dünyanın ORTAK yapısı ve `fxAmbientOn` kapısının DIŞINDA.
                 // CryptoHighway amblemi — sayıyı çerçeveler (intro birebir).
                 chwEmblem(cfg, w: w, h: h, energy: energy)
             }
