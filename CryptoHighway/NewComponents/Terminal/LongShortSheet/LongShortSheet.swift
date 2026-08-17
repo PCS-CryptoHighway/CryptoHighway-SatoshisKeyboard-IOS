@@ -230,6 +230,19 @@ struct LongShortSheet: View {
                 let price = selectedOrderType == .limit
                     ? limitPriceInput.replacingOccurrences(of: ",", with: ".")
                     : nil
+                // 🔴 GERÇEK GÖNDERİM ANI (2026-08-17). Bu yüzeyde
+                // `trade_submit` BAŞARI KAPANIŞININ İÇİNDE ateşleniyordu —
+                // yani AYNI OLAY ADI iki yüzeyde İKİ FARKLI ANI sayıyordu:
+                //   terminal → dokunma (doğrulama öncesi, redler dahil)
+                //   pro      → BAŞARI
+                // ve `trade_filled` YALNIZ terminal'de vardı. Sonuç: huninin
+                // `trade_filled / trade_submit` oranı üç şeyi birden karıştırıyor
+                // ve Pro'nun doluluğu YAPISAL OLARAK cevapsız kalıyordu.
+                // Artık sözleşme tek: SUBMIT = istek çıktı · FILLED = doldu.
+                AnalyticsManager.shared.track(
+                    "trade_submit",
+                    props: ["surface": "pro", "kind": selectedOrderType == .limit ? "limit" : "market"]
+                )
                 orderVM.createOrder(
                     symbol: backendSymbol,
                     // HAM ENUM — her backend sürümünde aynı satırı üretir.
@@ -242,7 +255,10 @@ struct LongShortSheet: View {
                     price: price
                 ) {
                     SFXManager.shared.playEnhanced(ActionSound.tradeOpen, haptic: .successPop)
-                    AnalyticsManager.shared.track("trade_submit", props: ["surface": "pro"])
+                    // Bu AN doluluktur, gönderim değil → `trade_filled`.
+                    // (Eskiden burada `trade_submit` yazıyordu; Pro'nun huni
+                    // PAYI bu yüzden hiç yoktu.)
+                    AnalyticsManager.shared.track("trade_filled", props: ["surface": "pro"])
                     userVM.refreshAfterAction()
                     // RDL §lifecycle (2026-05-11) — Animation payload sadece
                     // badgeSlots cache hazırsa post edilir. Cache yoksa skip:

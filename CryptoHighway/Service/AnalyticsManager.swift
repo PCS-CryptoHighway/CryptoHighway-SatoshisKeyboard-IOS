@@ -23,6 +23,27 @@
 //  trade_submit, trade_filled, purchase_success, purchase_fail.
 //  Yenileri eklerken backend zod regex'ine uy (/^[a-z][a-z0-9_]*$/).
 //
+//  🔴 OLAY ADI = AN. SÖZLEŞME BURADA YAŞAR (2026-08-17).
+//  Bir olayın ADI yetmez; HANGİ ANI saydığı da tek olmak zorunda. 2026-08-17'de
+//  ölçüldü: `trade_submit` İKİ YÜZEYDE İKİ FARKLI ANI sayıyordu —
+//    terminal → DOKUNMA anı (doğrulama koşmadan; miktar-0 ve bayat-snapshot
+//               ile REDDEDİLEN her tap "gönderim" sayılıyordu)
+//    pro      → BAŞARI anı (`createOrder` success closure'ının içinde)
+//  ve `trade_filled` YALNIZ terminal'de vardı. Sonuç: `trade_filled /
+//  trade_submit` oranı üç şeyi birden karıştırıyor ve Pro'nun doluluğu
+//  YAPISAL OLARAK cevapsız kalıyordu. Depo bunu kendi diliyle yasaklıyor:
+//  *"eksik-iddia da bir yanlış beyandır — FAZLA İDDİA KADAR."*
+//
+//  KANONİK ANLAR (ihlal edilirse huni sessizce yalan söyler):
+//    `trade_submit`  = TÜM kapılar geçti, istek AĞA çıktı. Reddedilen tap
+//                      gönderim DEĞİLDİR. `props.surface` + `props.kind`
+//                      (market|limit) taşır.
+//    `trade_filled`  = işlem DOLDU (success closure). Her `submit`in bir
+//                      `filled`i olmak zorunda değil — aradaki fark ZATEN
+//                      ölçmek istediğimiz şeydir.
+//  Yeni bir trade yüzeyi eklenirse İKİ olayı da bağlar; yalnız birini
+//  bağlamak, o yüzeyi huniden görünmez kılar (Pro'nun başına gelen buydu).
+//
 //  ────────────────────────────────────────────────────────────────────────
 //  props KAPISI (2026-08-06). Sunucu şeması `props`'u SERBEST bırakıyor
 //  (analytics.route.ts: `z.record(z.unknown())`); olay ADI sıkı doğrulanıyor

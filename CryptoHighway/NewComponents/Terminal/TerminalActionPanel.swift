@@ -43,7 +43,16 @@ struct TerminalActionPanel: View {
                 emitDefaultHaptic: false,
                 action: {
                     SFXManager.shared.playEnhanced(vm.isBuyMode ? ActionSound.buy : ActionSound.sell)
-                    AnalyticsManager.shared.track("trade_submit", props: ["surface": "terminal"])
+                    // 🔴 `trade_submit` BURADAN SÖKÜLDÜ (2026-08-17). Dokunma
+                    // anında ateşleniyordu — yani doğrulama daha KOŞMAMIŞTI ve
+                    // miktar-0 / bayat-snapshot ile REDDEDİLEN her tap bir
+                    // "gönderim" olarak sayılıyordu. Depo bunu kendi diliyle
+                    // yasaklıyor: *"eksik-iddia da bir yanlış beyandır — FAZLA
+                    // İDDİA KADAR"* (`subscription-grant.service` başlığı).
+                    // Olay artık ViewModel'de, kapı GEÇTİKTEN sonra ateşleniyor;
+                    // gerçeğin yaşadığı yer orası. Ses/haptik burada KALIR —
+                    // onlar "dokundum" geri bildirimidir, "gönderdim" iddiası
+                    // değil (ve red dalı kendi uyarı haptiğini basıyor).
                     HapticManager.fire(.heavy)
                     vm.validateAndExecuteTrade(
                         marketplaceVM: marketplaceVM,

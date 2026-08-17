@@ -234,6 +234,11 @@ class NewTerminalViewModel: ObservableObject {
             isTrading = false
             return
         }
+        // GERÇEK GÖNDERİM ANI — tüm kapılar geçti, istek çıkıyor.
+        // (Olay dokunmada değil BURADA: reddedilen tap gönderim değildir.)
+        AnalyticsManager.shared.track(
+            "trade_submit", props: ["surface": "terminal", "kind": "market"]
+        )
         let tradePairId = snapshot.tradePairId
 
         let completion = {
@@ -303,6 +308,11 @@ class NewTerminalViewModel: ObservableObject {
             return
         }
 
+        // GERÇEK GÖNDERİM ANI (limit dalı) — market dalıyla AYNI sözleşme.
+        // `kind` ayrımı taşınıyor ki huni market/limit karışımını çözebilsin.
+        AnalyticsManager.shared.track(
+            "trade_submit", props: ["surface": "terminal", "kind": "limit"]
+        )
         let expiresAt = limitExpiresAt ?? "2099-12-31T23:59:59Z"
 
         marketplaceVM.createOrder(
