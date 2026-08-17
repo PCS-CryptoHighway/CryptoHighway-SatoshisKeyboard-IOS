@@ -1184,6 +1184,43 @@ struct LFAPlayView: View {
             rightButton
         }
         .padding(.horizontal, normalizeWidth(24))
+        // ── V20 (2026-08-17) RAY PLAKASI ─────────────────────────────────────
+        // Üç `.ultraThinMaterial` kapsül BOŞLUKTA ASILIYDI. `TierFrameView`in
+        // `.display` sahneleme dili tam bunu çözüyor ve LFA'ya hiç uğramamıştı:
+        // (1) oturma gölgesi — "relic havada asılı değil, sahnede DURUR",
+        // (2) dövülmüş-metal bevel stroke.
+        // Silah rafı duvara monteli olur; rafı monte edince aletler "UI"
+        // olmaktan çıkıp EKİPMAN olur.
+        //
+        // 🔴 R6 RİSKİ VE KARŞILIĞI — TAP-ZONE KURALININ İKİ REVERT GEÇMİŞİ VAR
+        // ([[feedback-lfa-tapzone-gesture]]). Plaka `.background` İÇİNDE ve
+        // `.allowsHitTesting(false)`: üç Button'un kendi hit-region'ları ve
+        // ALTINDAKİ full-screen `MultiTouchTapView` birebir korunur. Yeni
+        // gesture YOK, mevcut hiçbir gesture'a temas YOK.
+        //
+        // PERF: tek statik `blur(14)` (küçük ellips, animasyonsuz) → GPU'da bir
+        // kez kompoze edilir, per-frame maliyeti yok. Sıfır @State.
+        .background {
+            ZStack {
+                RoundedRectangle(cornerRadius: normalize(34), style: .continuous)
+                    .fill(.black.opacity(0.22))
+                RoundedRectangle(cornerRadius: normalize(34), style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [.white.opacity(0.35), .clear, .black.opacity(0.45)],
+                            startPoint: .top, endPoint: .bottom
+                        ),
+                        lineWidth: 1
+                    )
+            }
+            .background(alignment: .bottom) {
+                Ellipse().fill(.black.opacity(0.45))
+                    .frame(height: normalize(18))
+                    .blur(radius: normalize(14))
+                    .offset(y: normalizeHeight(18))
+            }
+            .allowsHitTesting(false)
+        }
         // 2026-05-07 — Main-navigator selected indicator slide. Slot
         // değişimi spring smooth (Apple Music tab bar dili).
         .animation(.spring(response: 0.42, dampingFraction: 0.78), value: activeActionSlot)
