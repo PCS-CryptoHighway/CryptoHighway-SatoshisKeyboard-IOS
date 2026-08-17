@@ -1607,6 +1607,11 @@
 "forge.fullPath.total" = "◇  TAM YOL TOPLAMI  ◇";
 "forge.fullPath.primalLaw" = "PRIMAL SATIN ALINAMAZ. YALNIZCA DÖVÜLÜR.";
 "onboarding.s1.eyebrow" = "SİMÜLE EDİLMİŞ ODAK ANTRENMANI";
+"onboarding.s1.promise.lfa" = "Dokun, odağını çalıştır.";
+"onboarding.s1.promise.discipline" = "Bir gün kaçır — sıfıra dön.";
+"onboarding.s1.promise.identity" = "Üç yol. Birini kazan.";
+"onboarding.s1.position" = "Gerçek fiyatlar. Sahte para. Gerçek disiplin.";
+"onboarding.s1.tagline" = "Odağını çalıştır. Streak'ini büyüt.";
 "onboarding.s2.eyebrow" = "OYUNUN KALBİ";
 "onboarding.s3.eyebrow" = "DİSİPLİN PROTOKOLÜ";
 "onboarding.s4.eyebrow" = "ÜÇ YOL · BİRİNİ KAZAN";

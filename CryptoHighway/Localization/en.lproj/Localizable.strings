@@ -1639,6 +1639,11 @@
 "forge.fullPath.total" = "◇  FULL PATH TOTAL  ◇";
 "forge.fullPath.primalLaw" = "PRIMAL CANNOT BE PURCHASED. IT CAN ONLY BE FORGED.";
 "onboarding.s1.eyebrow" = "SIMULATED FOCUS TRAINING";
+"onboarding.s1.promise.lfa" = "Tap to train your focus.";
+"onboarding.s1.promise.discipline" = "Miss a day — back to zero.";
+"onboarding.s1.promise.identity" = "Three paths. Earn one.";
+"onboarding.s1.position" = "Real prices. Fake money. Real discipline.";
+"onboarding.s1.tagline" = "Train your focus. Build your streak.";
 "onboarding.s2.eyebrow" = "THE HEART OF THE GAME";
 "onboarding.s3.eyebrow" = "DISCIPLINE PROTOCOL";
 "onboarding.s4.eyebrow" = "THREE PATHS · EARN ONE";

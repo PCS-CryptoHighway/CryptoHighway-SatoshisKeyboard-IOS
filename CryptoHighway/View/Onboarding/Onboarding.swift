@@ -139,16 +139,46 @@ struct Onboarding: View {
                     .font(.dmSans(34, weight: .bold))
                     .foregroundStyle(Color.brandCyan)
 
-                // Plan §60 PASS 11 — Localizable.strings line 372 ile sync
-                // ("Build" not "Forge" — TR locale fallback English'i önler)
-                Text("Train your focus. Build your streak.")
+                // Plan §60 PASS 11 — "Build" not "Forge" (TR fallback'i önler).
+                Text(AppLocale.t("onboarding.s1.tagline"))
                     .font(.dmSans(18, weight: .medium))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
             }
 
-            Text("A simulated sci-fi focus-training game.\nNothing here is real money — just deep play.")
-                .font(.dmSans(14, weight: .regular))
+            // ─────────────────────────────────────────────────────────────
+            // 🔴 ÜÇ VAAT BURAYA TAŞINDI (2026-08-17) — NUMUNE, ölçüm sonucu.
+            //
+            // ÖLÇÜLDÜ: bu ekrana %100 varıyor ama **%95 buradan ATLIYOR**
+            // (atlayanların %82'si tam bu panelde) ve ekran medyan **26 sn**
+            // tutuyor. Yani külliyatın AN-0'da özenle yazdığı üç eşik-oynatan
+            // vaat — LFA (panel 1) · disiplin (panel 2) · kimlik (panel 4) —
+            // oyuncuların ~%5'ine ulaşıyordu. Vaat, kimsenin gitmediği yerde
+            // duruyordu.
+            //
+            // Motor hükmü (referans/24 §3.4): Seviye 1→4 sıkıştırması ANLATARAK
+            // değil olur; üç ekran yerine ÜÇ SATIR. §7 karar yükü: üçten fazla
+            // seçenek kesilir — üç vaat, tek ekran, tek eylem.
+            //
+            // ⚠ TEK DEĞİŞKEN: yalnız İÇERİĞİN YERİ değişti. Paneller DURUYOR
+            // (transform-don't-delete), CTA/Skip yapısı DOKUNULMADI — yoksa
+            // sonraki ölçümde neyin işe yaradığı okunamazdı.
+            VStack(spacing: normalizeHeight(4)) {
+                Text(AppLocale.t("onboarding.s1.promise.lfa"))
+                Text(AppLocale.t("onboarding.s1.promise.discipline"))
+                Text(AppLocale.t("onboarding.s1.promise.identity"))
+            }
+            .font(.dmSans(15, weight: .medium))
+            .foregroundStyle(.colorTextDark.opacity(0.9))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, normalizeWidth(28))
+            .fixedSize(horizontal: false, vertical: true)
+
+            // Konumlama cümlesi (§4.5 ADIM 2 kararı) + SIMULATED çerçevesi.
+            // Güven eşiği bu ekranda ZATEN 7/10 — o yüzden cümle korunur,
+            // yalnız kanonik hâline getirilir.
+            Text(AppLocale.t("onboarding.s1.position"))
+                .font(.dmSans(13, weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.55))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(28))
