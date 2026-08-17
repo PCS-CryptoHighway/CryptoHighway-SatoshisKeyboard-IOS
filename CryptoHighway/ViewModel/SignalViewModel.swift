@@ -56,6 +56,13 @@ final class SignalViewModel: ObservableObject {
     // Signal History Cards
     @Published var signalCards: [SignalCard] = []
     @Published var isCardsLoading: Bool = false
+    /// 🔴 YALANCI BOŞ DURUM KAPANDI (2026-08-17). `fetchSignalCards`
+    /// başarısızlıkta YALNIZ `hasMoreCards = false` yapıyordu — hata
+    /// hiçbir yere KAYDEDİLMİYORDU bile. Sonuç: liste boş kalıyor ve ekran
+    /// *"No signal history yet"* diyor. Yani uygulama, oyuncunun VERİSİ
+    /// HAKKINDA OLGUSAL BİR İDDİADA bulunuyor ve o iddiayı destekleyemiyor.
+    /// "Hiçbir şeyin yok" ile "yükleyemedik" AYNI ŞEY DEĞİLDİR.
+    @Published var cardsError: String? = nil
     private var cardsCursor: String? = nil
     private var hasMoreCards: Bool = true
 
@@ -401,11 +408,13 @@ final class SignalViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 self?.isCardsLoading = false
-                if case .failure = completion {
+                if case .failure(let error) = completion {
                     self?.hasMoreCards = false
+                    self?.cardsError = ErrorMapper.toAppError(error).localizedMessage
                 }
             } receiveValue: { [weak self] response in
                 guard let self else { return }
+                self.cardsError = nil
                 self.signalCards.append(contentsOf: response.data)
                 self.cardsCursor = response.cursor
                 self.hasMoreCards = response.cursor != nil

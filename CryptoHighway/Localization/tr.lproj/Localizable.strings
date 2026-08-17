@@ -1070,6 +1070,8 @@
 "orders.mine.fault.cancel" = "Geri çekme tamamlanamadı";
 "signal.execute.failTitle" = "Sinyal uygulanamadı";
 "notif.prefs.saveFailTitle" = "Ayar kaydedilemedi";
+"signal.history.empty" = "Henüz sinyal geçmişin yok";
+"signal.history.loadFail" = "Sinyal geçmişin yüklenemedi.";
 "pulse.source.openOrders" = "KİLİTLİ";
 "trade.bid.cancel.confirm" = "Teklifi geri çekmek istiyor musun? Tuttuğu P1X sana geri döner.";
 "trade.fault.cancelBid" = "Geri çekme tamamlanamadı";

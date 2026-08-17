@@ -16,7 +16,14 @@ struct SignalHistorySection: View {
                 .padding(.top, normalizeHeight(20))
 
             if signalVM.signalCards.isEmpty && !signalVM.isCardsLoading {
-                emptyState
+                // İKİ DURUM AYRI: "yükleyemedik" bir olgu iddiası DEĞİL,
+                // "geçmişin yok" ise ÖYLE. İkisini aynı ekrana koymak
+                // uygulamayı yalancı yapar (T4 DÜRÜST).
+                if signalVM.cardsError != nil {
+                    hataState
+                } else {
+                    emptyState
+                }
             } else {
                 LazyVStack(spacing: normalizeHeight(10)) {
                     ForEach(signalVM.signalCards) { card in
@@ -38,9 +45,33 @@ struct SignalHistorySection: View {
         }
     }
 
+    /// ULAŞILAMIYOR hâli — depo bu primitife zaten sahip (`EmptyListView`
+    /// `isError:/retry:`, emsal `CryptoView`), ama bu bölüm kendi kutusunu
+    /// çiziyor; aynı gramer korunur, YALNIZ dürüstlük eklenir.
+    private var hataState: some View {
+        VStack(spacing: normalizeHeight(8)) {
+            Text(AppLocale.t("signal.history.loadFail"))
+                .font(.inter(normalize(14), weight: .medium))
+                .foregroundStyle(.colorError)
+                .multilineTextAlignment(.center)
+            Button(AppLocale.t("common.retry")) {
+                signalVM.cardsError = nil
+                signalVM.fetchSignalCards()
+            }
+            .font(.inter(normalize(13), weight: .semibold))
+            .foregroundStyle(.colorPrimary1)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, normalizeHeight(24))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(12))
+                .foregroundStyle(.colorBlack.opacity(0.2))
+        )
+    }
+
     private var emptyState: some View {
         VStack(spacing: normalizeHeight(8)) {
-            Text("No signal history yet")
+            Text(AppLocale.t("signal.history.empty"))
                 .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
         }

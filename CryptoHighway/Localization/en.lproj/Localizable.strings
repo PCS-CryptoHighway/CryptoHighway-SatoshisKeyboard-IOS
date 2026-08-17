@@ -1050,6 +1050,8 @@
 "orders.mine.fault.cancel" = "Withdrawal didn't settle";
 "signal.execute.failTitle" = "Signal didn't execute";
 "notif.prefs.saveFailTitle" = "Setting didn't save";
+"signal.history.empty" = "No signal history yet";
+"signal.history.loadFail" = "Couldn't load your signal history.";
 "pulse.source.openOrders" = "LOCKED";
 "trade.bid.cancel.confirm" = "Withdraw this bid? The P1X it holds returns to you.";
 "trade.fault.cancelBid" = "Withdrawal didn't settle";
