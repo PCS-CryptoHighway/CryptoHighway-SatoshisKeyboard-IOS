@@ -87,6 +87,17 @@ enum AuthStep: String {
     case notificationPermission = "notification_permission"
     case signOut = "sign_out"
     case apnsRegister = "apns_register"
+    /// 🔴 MİSAFİR YOLU (2026-08-17) — külliyatın 21-dokunuşluk duvara verdiği
+    /// KENDİ cevabı hunide GÖRÜNMÜYORDU: `GuestEntryView` ve `GuestSession`
+    /// içinde tek bir telemetri çağrısı yoktu.
+    ///
+    /// Bedeli ölçüldü: ilk-60sn raporu *"%15 çekirdeğe ulaşıyor, hedefin
+    /// ~50 sn'si onboarding+auth'ta"* diyor — ama misafir yolu auth'un
+    /// ÇOĞUNU atlıyor. İki tamamen farklı yol AYNI kovaya düşüyordu, yani
+    /// "misafir gerçekten hızlı mı" sorusu (duvarın en pahalı kararı)
+    /// CEVAPLANAMIYORDU. Prod: 36 kullanıcının 7'si `anonymous`, son 12
+    /// kaydın 6'sı — yol canlı ve KULLANILIYOR, ama ölçüsüz.
+    case guestBootstrap = "guest_bootstrap"
 }
 
 final class AuthTelemetry {

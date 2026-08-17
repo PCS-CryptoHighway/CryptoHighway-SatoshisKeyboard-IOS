@@ -115,6 +115,8 @@ final class GuestSession: ObservableObject {
         guard !bootstrapInFlight else { throw GuestSessionError.alreadyInFlight }
         bootstrapInFlight = true
         defer { bootstrapInFlight = false }
+        // Misafir yolunun PAYDASI — kapıya gelen oyuncu.
+        FunnelTelemetry.shared.authStep(.guestBootstrap, .enter)
 
         // 1. Anonim Firebase oturumu. Mevcut anonim oturum varsa AYNI uid
         //    döner (Firebase semantiği) — uç idempotent olduğu için (B7)
@@ -147,6 +149,9 @@ final class GuestSession: ObservableObject {
             if let apiError = error as? APIError,
                case .server(let status, let message) = apiError,
                status == 403, message?.contains("GUEST_DISABLED") == true {
+                // Kapı SUNUCUDAN kapalı — bu bir hata değil, POLİTİKA.
+                // Ayrı kovada durur ki "misafir çalışmıyor" ile karışmasın.
+                FunnelTelemetry.shared.authStep(.guestBootstrap, .blocked)
                 throw GuestSessionError.guestEntryDisabled
             }
             throw error
@@ -154,6 +159,10 @@ final class GuestSession: ObservableObject {
 
         // Bootstrap TAMAMLANDI işareti — degraded açılış kararı buna bakar.
         UserDefaults.standard.set(true, forKey: Self.bootstrapMarkerKey)
+        // PAY — misafir GERÇEKTEN içeri girdi. `t` alanı sayesinde bu olayla
+        // `first_core_action` arasındaki fark, misafir yolunun GERÇEK
+        // maliyetini verir (kayıt yolunun ~50 sn'siyle karşılaştırılabilir).
+        FunnelTelemetry.shared.authStep(.guestBootstrap, .ok)
     }
 
     // MARK: - Bağlama (S7)
