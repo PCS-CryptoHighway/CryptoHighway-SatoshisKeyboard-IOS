@@ -207,6 +207,15 @@ struct SelectPairSheet: View {
                                     } label: {
                                         PairRowItem(pair: pair)
                                     }
+                                    // §3C — BASILI-HÂLİ OLMAYAN BUTON ÖLÜ PİKSELDİR.
+                                    // Emsal 11 satır yukarıda, AYNI sheet'te: hero
+                                    // kartı `ScaleButtonStyle()` taşıyordu, liste
+                                    // satırları taşımıyordu. Aynı eylem (parite seç),
+                                    // iki farklı his. Kart benzeri etikette varsayılan
+                                    // sönümleme fark edilmez — ölü piksel tam orada doğar
+                                    // (metin butonlarında doğmaz, o yüzden onlara
+                                    // dokunulmadı).
+                                    .buttonStyle(ScaleButtonStyle())
                                 }
                             }
                         }
