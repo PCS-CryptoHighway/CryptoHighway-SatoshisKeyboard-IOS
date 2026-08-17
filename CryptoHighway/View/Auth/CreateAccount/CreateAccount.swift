@@ -51,10 +51,10 @@ struct CreateAccount: View {
                     .frame(width: geo.size.width, height: geo.size.height)
                     .clipped()
                     .overlay(alignment: .top) {
-                        LinearGradient(colors: [Color(hex: "#031822"), .clear], startPoint: .bottom, endPoint: .top)
+                        LinearGradient(colors: [Color.colorTabBar, .clear], startPoint: .bottom, endPoint: .top)
                     }
                     .overlay(alignment: .bottom) {
-                        LinearGradient(colors: [Color(hex: "#031822").opacity(0.6), .clear], startPoint: .top, endPoint: .bottom)
+                        LinearGradient(colors: [Color.colorTabBar.opacity(0.6), .clear], startPoint: .top, endPoint: .bottom)
                     }
                     .ignoresSafeArea()
                     .allowsHitTesting(false)

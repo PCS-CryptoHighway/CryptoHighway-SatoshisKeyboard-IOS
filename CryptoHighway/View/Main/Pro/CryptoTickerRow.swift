@@ -41,7 +41,7 @@ struct CryptoTickerRow: View {
         .padding(normalize(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color(hex: "031822"))
+                .fill(Color.colorTabBar)
                 .stroke(Color.white.opacity(0.05), lineWidth: 1)
         )
     }

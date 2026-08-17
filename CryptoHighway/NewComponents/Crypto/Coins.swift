@@ -28,7 +28,7 @@ struct Coins: View {
                         .background {
                             if selectedCoin == coin {
                                 RoundedRectangle(cornerRadius: normalize(12))
-                                    .fill(Color(hex: "031822"))
+                                    .fill(Color.colorTabBar)
                                     .matchedGeometryEffect(id: "coinBackground", in: coinNamespace)
                             }
                         }

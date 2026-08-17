@@ -45,13 +45,13 @@ struct ThresholdBackdrop: View {
                         .clipped()
                         .overlay(alignment: .top) {
                             LinearGradient(
-                                colors: [Color(hex: "#031822"), .clear],
+                                colors: [Color.colorTabBar, .clear],
                                 startPoint: .bottom, endPoint: .top
                             )
                         }
                         .overlay(alignment: .bottom) {
                             LinearGradient(
-                                colors: [Color(hex: "#031822").opacity(0.6), .clear],
+                                colors: [Color.colorTabBar.opacity(0.6), .clear],
                                 startPoint: .top, endPoint: .bottom
                             )
                         }
