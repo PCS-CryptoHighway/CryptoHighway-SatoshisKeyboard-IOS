@@ -218,6 +218,30 @@ final class PulseLedger: ObservableObject {
         //    watcher view YOK): LFA zincir bitisi + tum claim akislari
         //    .gameActionPerformed atar; pozisyon kapanisi .positionClosed;
         //    Daily Return sahnesi kapanisi .dailyReturnSceneDismissed.
+        //
+        //    ─────────────────────────────────────────────────────────────
+        //    🔴 CLAIM SÖZLEŞMESİ (2026-08-17, plan §2B denetimi) — YAZILI
+        //    DEĞİLDİ ve tam o yüzden bir yol kopmuştu.
+        //
+        //    Her claim yolu İKİ ŞEYİ birden yapmak zorunda:
+        //      (a) KENDİ VM'ini tazelemek → objectWillChange → recompute →
+        //          ROZET SÖNER. (Bunu yapmayan yol, claim'den sonra da
+        //          yanan bir nokta bırakır: sahte sinyal.)
+        //      (b) `.gameActionPerformed` atmak → 1 sn debounce → refresh()
+        //          → DİĞER kaynaklar tazelenir → YENİ ROZET DOĞAR.
+        //          (Bunu yapmayan yol rozetini söndürür ama turu kapatmaz;
+        //          MLBB kadansının — "topladım, hemen yenisi geldi" —
+        //          sessizce kırıldığı yer burasıdır.)
+        //
+        //    DENETİM SONUCU (koda karşı, 2026-08-17):
+        //      Quest ............... (a) fetch()  (b) ✅
+        //      DailyChallenge ...... (a) ✅       (b) ✅
+        //      DailyReturn ......... (a) apply() home'u YERİNDE günceller
+        //                            (b) .dailyReturnSceneDismissed ile karşılar
+        //      HighwayPass ......... (a) fetch()  (b) 🔴 YOKTU → EKLENDİ
+        //
+        //    Yeni bir claim yolu yazan: bu iki maddeyi karşıla, yoksa tur
+        //    senin yolunda kopar ve kimse fark etmez.
         for name: Notification.Name in [.gameActionPerformed, .positionClosed, .dailyReturnSceneDismissed] {
             NotificationCenter.default.publisher(for: name)
                 .debounce(for: .seconds(1.0), scheduler: DispatchQueue.main)

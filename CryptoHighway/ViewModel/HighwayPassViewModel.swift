@@ -230,6 +230,15 @@ final class HighwayPassViewModel: ObservableObject {
                     onGold(gold)
                 }
                 self.fetch(showLoading: false) // claimed durumu server'dan
+                // 🔴 PULSE DÖNGÜSÜ (2026-08-17, plan §2B "turun kesintisizliği").
+                // `fetch` YALNIZ bu VM'i tazeler → rozet söner. Ama defterin
+                // "topladın, hemen yenisi var" turu DİĞER kaynakların da
+                // tazelenmesini ister ve o tur `.gameActionPerformed` ile
+                // dönüyor (PulseLedger.activate 2. blok, 1 sn debounce).
+                // Bu sinyal dosyada HİÇ YOKTU: Quest ve DailyChallenge atıyor,
+                // DailyReturn `.dailyReturnSceneDismissed` ile karşılıyor —
+                // sezon kademesi claim edildiğinde tur SESSİZCE KOPUYORDU.
+                NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
             }
             .store(in: &cancellables)
     }
@@ -270,6 +279,8 @@ final class HighwayPassViewModel: ObservableObject {
                     onTotal(total)
                 }
                 self.fetch(showLoading: false)
+                // Aynı gerekçe (claimAll dalı) — toplu claim turu de kapatır.
+                NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
             }
             .store(in: &cancellables)
     }
