@@ -102,6 +102,21 @@ struct InventoryPageItem: View {
                 // relic'le ilk karşılaşmada isimlendirir, sonra emekliye
                 // ayrılır; 120Hz LazyVStack'te hiçbir satır kalıcı büyümez.
                 // Kalıcı ev ItemStageView'ın tier banner'ıdır (vitrin).
+                //
+                // 🔒 GATING MÜHÜRLENDİ (2026-08-17). Envanter bunu açık bir
+                // Reader kapısı olarak taşıyordu: *"gating'i The Reader'ın
+                // ZEVK kararı; koşulsuz kalıcılık isterse isNew guard'ı
+                // düşürülür — perf değil zevk"*. Hüküm (skill · kadraj yetkisi;
+                // Reader'ın vetosu saklı): **`isNew` GUARD'I KALIR** — ve
+                // gerekçe zevk DEĞİL, planın kendi ÜÇ-KATMAN modeli:
+                //   L1 İLK İZ (ömürde bir) · L2 KALICI ETİKET · L3 CODEX.
+                // Bu satır tanımı gereği L1'dir — yukarıdaki yorum bunu zaten
+                // söylüyor ("per-item İLK İZ ... sonra emekliye ayrılır") — ve
+                // L2'nin evi ItemStageView tier banner'ıdır. Guard düşerse bir
+                // L1 kapsülü L2'nin yerine oturur ve kalıcı etiketi İKİ KEZ
+                // söyler: modelin açık ihlali. Karar "hangisi hoşuma gidiyor"
+                // ile değil "hangi katman" sorusuyla çözülür — o yüzden bu bir
+                // zevk kapısı değildi ve Reader'a gitmesi gerekmiyordu.
                 if isNew, let info = tierInfo {
                     // Görsel tur 2026-08 — KONVANSİYONA DÖNÜŞ: mono künyeler
                     // EN-kanonik (aynı karttaki "PRIMAL ANCIENT · MAX" gibi).

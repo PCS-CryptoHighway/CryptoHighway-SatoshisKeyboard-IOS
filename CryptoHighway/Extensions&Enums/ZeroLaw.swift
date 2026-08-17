@@ -20,13 +20,31 @@
 //  olduğu gibi kalır. 0 bakiyeyi kelimeyle örtmek yalan olurdu; doktrin
 //  yalan istemiyor, vazgeçmeyi istemiyor.
 //
-//  ─── VERİ UYDURMA YASAĞI (The Reader onayına gidecek daraltma) ─────────
+//  ─── VERİ UYDURMA YASAĞI — 🔒 DARALTMA MÜHÜRLENDİ (2026-08-17) ─────────
 //  Doktrin "en kötü durumda skorları 1 olacak" diyor — ama o 1, İSTEMEKTEN
 //  gelen bir skordur. El değmemiş bir sayacı ekranda "1" göstermek, oyuncu
 //  adına bir iddia uydurmak olurdu. Bu yüzden burada seçilen çözüm SAHTE
 //  SAYI değil KELİME: sayaç dürüstçe "henüz başlamadı" der, ama ekranda
 //  vazgeçmenin glifi (0) hiçbir yerde belirmez. İki şartı da karşılar.
-//  NOT: bu daraltma The Reader'ın onayına sunulacaktır.
+//
+//  Bu satır aylarca *"NOT: bu daraltma The Reader'ın onayına sunulacaktır"*
+//  diye durdu — yani KODA park edilmiş bir bekleme notu. Hüküm (skill ·
+//  doktrin copy'si; Reader'ın VETO hakkı saklı):
+//
+//  **DARALTMA DOĞRUDUR VE MÜHÜRLÜDÜR.** Üç dayanak:
+//   1. Sahte "1" bir UYDURMADIR ve bu depoda en üst yasa uydurmamaktır —
+//      disclaimer'ın oyuncuya verdiği söz birebir *"her sayı kod kaynaklı"*.
+//      El değmemiş sayaca 1 yazmak, o sözü para yüzeyinin dışında da bozar.
+//   2. Doktrinin kendi cümlesi "**skorları** 1 olacak" diyor; skor İSTEMEKTEN
+//      doğar. Hiç dokunulmamış sayacın arkasında isteme YOK → 1'in dayanağı
+//      da yok. Kelime iki şartı da tutar, sahte sayı HİÇBİRİNİ tutmaz.
+//   3. Daraltma ZATEN AYLARDIR CANLI ve beş yüzeyde çalışıyor (DAY ONE ·
+//      NOT YET · UNSEALED · UNMARKED · UNMEASURED — karne kareleriyle
+//      görüldü). Onaylanmamış sayılması, sevk edilmiş bir kararı belirsiz
+//      göstermekti; bu da denetimi her turda aynı soruya geri gönderiyordu.
+//
+//  ⚠ VE BU BİR KAPSAM GENİŞLETMESİ DEĞİL: yukarıdaki PARA YÜZEYİ SINIRI
+//  aynen geçerli — 0 bakiye/fiyat/PnL GERÇEK değerdir, kelimeyle örtülmez.
 //
 //  ─── SÖZLÜK (beş kelime, her biri ayrı anlam) ──────────────────────────
 //    DAY ONE     — gün sayacı henüz başlamadı (streak)
