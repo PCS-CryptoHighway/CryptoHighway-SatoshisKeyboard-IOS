@@ -180,16 +180,48 @@ extension ForgotPasswordVerify {
                 }
                 .transition(.opacity)
             } else {
-                // Sayaç çalışıyor → "Send code again" + timer
-                HStack(spacing: normalizeWidth(8)) {
-                    Text(AppLocale.t("auth.verify.sendAgain"))
-                        .font(.inter(normalize(13), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
-                        .opacity(0.6)
+                // Sayaç çalışıyor → "Send code again" + timer + doktrin satırı.
+                // VStack: doktrin satırı sayacın ALTINDA yaşar (ikizin
+                // `VerifyEmail:176` yerleşimi birebir), yani iki kardeş
+                // view'ın sarmalayıcısı ZORUNLU — `Group` dalına iki view
+                // sarmasız konursa `expected declaration` alınır (ölçüldü).
+                VStack(spacing: normalizeHeight(6)) {
+                    HStack(spacing: normalizeWidth(8)) {
+                        Text(AppLocale.t("auth.verify.sendAgain"))
+                            .font(.inter(normalize(13), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .opacity(0.6)
 
-                    Text(timeString(remainingSec))
-                        .font(.inter(normalize(13), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        // 🔴 ZERO LAW (2026-08-17) — İKİZDEN AKTARILDI. `VerifyEmail`in
+                        // aynı bloğu bu korumayı taşıyor ve sebebini de yazıyor:
+                        // "ticker `remainingSec = 0` ile `canResend = true`'yu AYNI
+                        // tick'te yazıyor; crossfade sırasında ekranda 00:00
+                        // YANABİLİYORDU." Kurtarma ikizinde koruma YOKTU → aynı
+                        // sıfır glifi burada da basılabiliyordu.
+                        Text(timeString(max(1, remainingSec)))
+                            .font(.inter(normalize(13), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                    }
+
+                    // ── DOKTRİN SATIRI (2026-08-17) — kurtarma bekleyişi SESSİZ
+                    // geçiyordu. İkiz ekran (`VerifyEmail`) bu anı konuşuyor ve
+                    // `referans/24` ADIM 3/E5 o cümleyi ÖZELLİKLE ÖVÜP "KALIR"
+                    // demiş ("This wait is free. The rest will not be.").
+                    //
+                    // Kurtarma bekleyişi de bir BEKLEYİŞTİR — ama AN farklı: burada
+                    // oyuncu KİLİTLİ ve gerçek korkusu "kazandıklarımı kaybettim
+                    // mi?"dir. Cümle o korkuya DOĞRU cevabı verir: şifre sıfırlama
+                    // ilerlemeye DOKUNMAZ, hesap ve kaydı yerinde kalır. Yani yeni
+                    // bir tez uydurulmuyor — onaylı tezin gramerinde EKSİK KALAN an
+                    // konuşuyor (§8: copy motorun alanı).
+                    //
+                    // Anahtar `nokta.anahtar` biçiminde: ikizin eski CÜMLE-anahtarı
+                    // emsal alınmadı (F3.2 — yeni kalemde cümle-anahtar YASAK).
+                    Text(AppLocale.t("auth.forgotVerify.waitLine"))
+                        .font(.inter(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
                 }
                 .transition(.opacity)
             }

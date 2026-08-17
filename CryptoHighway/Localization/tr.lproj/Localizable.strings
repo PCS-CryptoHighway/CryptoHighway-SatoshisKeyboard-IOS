@@ -2088,6 +2088,8 @@
 "identity.loadout.cta.earn" = "Bir doktrin kazan — Still Hand, Stormborn ya da Unbroken ol.";
 /* ŞİFRE KURTARMA ZİNCİRİ (2026-08-16) — kilitlenmiş oyuncu artık kendi
    dilinde okuyor. CryptoHighway [K] marka adı, çevrilmez. */
+/* bkz. en.lproj ayni blok — kurtarma bekleyisinin doktrin satiri. */
+"auth.forgotVerify.waitLine" = "Bu bekleyiş bedava. Kazandığın hiçbir şey kaybolmadı.";
 "auth.forgot.title" = "Şifremi Unuttum";
 "auth.forgot.body" = "CryptoHighway şifreni bu menüden sıfırlayabilirsin. E-posta adresine bir doğrulama kodu gönderilecek.";
 "auth.forgot.sending" = "Kod gönderiliyor…";

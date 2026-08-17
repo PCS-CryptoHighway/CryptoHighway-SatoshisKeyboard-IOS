@@ -2116,6 +2116,11 @@
 /* ŞİFRE KURTARMA ZİNCİRİ (2026-08-16) — kayıt hunisi TR'ye çevrildi ama
    KURTARMA hunisi baştan sona İngilizce kalmıştı: kilitlenmiş oyuncu, en
    çaresiz anında yabancı dil okuyordu. Dört ekran, 23 dize. */
+/* Kurtarma bekleyisinin doktrin satiri (2026-08-17). Ikiz ekranin onayli
+   cumlesinin ("This wait is free. The rest will not be.") KURTARMA karsiligi:
+   burada oyuncu KILITLI ve gercek korkusu "kazandiklarimi kaybettim mi?" —
+   sifre sifirlama ilerlemeye DOKUNMAZ, yani cumle DOGRU. */
+"auth.forgotVerify.waitLine" = "This wait is free. Nothing you earned was lost.";
 "auth.forgot.title" = "Forgot Password";
 "auth.forgot.body" = "You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address.";
 "auth.forgot.sending" = "Sending the code…";
