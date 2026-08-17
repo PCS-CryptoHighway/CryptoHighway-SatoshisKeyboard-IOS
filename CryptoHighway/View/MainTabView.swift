@@ -1158,7 +1158,40 @@ struct MainTabView: View {
             if let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-uiProbe"),
                ProcessInfo.processInfo.arguments.indices.contains(ix + 1) {
                 let probe = ProcessInfo.processInfo.arguments[ix + 1]
+                // ═══ PROBE İZİ — "alet kendini ölçemiyor" borcunun kapısı ═══
+                // 2026-08-17. `-uiProbe streak` iki kez Terminal'e indi ve KÖK
+                // BULUNAMADI; üç hipotez tahminle çürütüldü, dördüncüsü için
+                // envanter reçetesi şuydu: *"probe'a geçici bir logger koy
+                // (push öncesi/sonrası activeTab + mainPath.count) ve simctl
+                // konsolundan oku — semptomu TAHMİN etmek yerine SAYIYLA gör."*
+                // Bu blok o reçete. Kalıcı, çünkü sorun tek seferlik değil:
+                // bir rota sessizce çalışmadığında kare PERDE gösterir ve
+                // "yüzey böyle" diye raporlanır — aletin en pahalı yalanı.
+                // Ölçüm ÜÇ ANDA alınır: push'tan hemen önce, hemen sonra ve
+                // +2 sn sonra (sonradan gelen bir sıfırlamayı yakalamak için).
+                // ⚠ Tek uzun interpolasyon `unable to type-check in reasonable
+                // time` verdi (planın kayıtlı derleyici sınırı). Parçalar ayrı
+                // ayrı `String`e çevrilip birleştiriliyor — davranış aynı.
+                func probeTrace(_ an: String) {
+                    let tabs = "activeTab=" + String(describing: router.activeTab)
+                        + " selectedTab=" + String(describing: selectedTab)
+                    let counts = " main=" + String(router.mainPath.count)
+                        + " streak=" + String(router.streakPath.count)
+                        + " lfa=" + String(router.lfaPath.count)
+                        + " activity=" + String(router.activityPath.count)
+                        + " pro=" + String(router.proPath.count)
+                    // `activePath` router içinde `private` — dışarıdan okunamaz;
+                    // bu yüzden BEŞ yığın tek tek sayılıyor. Bilgi kaybı yok:
+                    // hangi yığının büyüdüğü zaten `activeTab` ile eşleşir.
+                    let mainSon = router.mainPath.last.map { String(describing: $0) } ?? "—"
+                    let streakSon = router.streakPath.last.map { String(describing: $0) } ?? "—"
+                    print("[uiProbe:" + probe + "] " + an + " " + tabs + counts
+                          + " mainSon=" + mainSon + " streakSon=" + streakSon)
+                }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                    probeTrace("ÖNCE ")
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { probeTrace("SONRA") }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { probeTrace("+2sn ") }
                     switch probe {
                     // ÇÖKME NÖBETİ (2026-08-14, DEBUG-only).
                     // Telefonda ölçülen çökmeyi otomatik üretir: Activity'yi
