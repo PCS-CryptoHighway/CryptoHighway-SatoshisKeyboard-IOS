@@ -273,12 +273,12 @@
           "introductoryOffer": null,
           "localizations": [
             {
-              "description": "10M Gold + tüm ekipman Paragon +0 + 4 Master (APS+Fire+Omegatsu+Ultimate) — endgame (sanal içerik)",
+              "description": "225K Gold + tüm ekipman Paragon +0 + 4 Master (APS+Fire+Omegatsu+Ultimate) — endgame (sanal içerik)",
               "displayName": "LFA Ultimate",
               "locale": "tr"
             },
             {
-              "description": "10M Gold + all equipment Paragon +0 + 4 Masters (APS+Fire+Omegatsu+Ultimate) — endgame (virtual content)",
+              "description": "225K Gold + all equipment Paragon +0 + 4 Masters (APS+Fire+Omegatsu+Ultimate) — endgame (virtual content)",
               "displayName": "LFA Ultimate",
               "locale": "en_US"
             }
