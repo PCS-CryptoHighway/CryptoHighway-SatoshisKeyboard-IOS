@@ -392,7 +392,10 @@ struct InstantComboView: View {
 
         case .again:
             HStack(spacing: normalize(8)) {
-                Text("AGAIN.")
+                // V11 (2026-08-17) — "AGAIN." bir emirdi; soru hâli oyuncuyu
+                // MEKANİZMAYA döndürür (dōjō koçunun kanonik iki-kelime kalıbı).
+                // [K] EN kalır: koç ustanın sesidir (K4 hükmü, havuz EN-kanonik).
+                Text(AppLocale.t("lfa.card.again"))
                     .foregroundStyle(LFACorePalette.textBright)
                     .font(.inter(normalize(12), weight: .bold))
                 comboCounter

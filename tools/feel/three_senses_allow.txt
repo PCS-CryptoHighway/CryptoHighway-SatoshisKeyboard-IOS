@@ -34,4 +34,4 @@ Components/Tutorial/CoachmarkEngine.swift:526 | Aynı tur, aynı gerekçe.
 # BİLİNÇLİ TASARIM — kodun kendi cümlesiyle
 
 Components/Identity/IdentityRevealHost.swift:97 | İKİ AŞAMALI TASARIM, kasıtlı. Dosyanın kendi yorumu: "kimlik önce KULAKLA tanışır." REVEAL bir ipucudur (yalnız ses); MÜHÜR ise investiture anıdır ve orada imza haptiği basılır (DoctrineInvestitureHost `signatureHaptic(for:)`). Buraya haptik eklemek iki anı birbirinin aynısı yapar ve merdivenin basamağını siler.
-View/Main/Game/LFAPlayView.swift:741 | Mantra sting'i. LFA MEKANİKLERİ DONUK ve tap-zone'a yeni geri bildirim eklemek iki kez geri alındı; mantra ayrıca bir eylem onayı değil ATMOSFER satırıdır — titreşim onu eyleme benzetirdi.
+View/Main/Game/LFAPlayView.swift:749 | Mantra sting'i. LFA MEKANİKLERİ DONUK ve tap-zone'a yeni geri bildirim eklemek iki kez geri alındı; mantra ayrıca bir eylem onayı değil ATMOSFER satırıdır — titreşim onu eyleme benzetirdi.

@@ -214,11 +214,16 @@ struct LFAPlayView: View {
     ]
 
     /// canOmegatsu açıldığı an — chain demand.
+    /// V10 (2026-08-17) — havuz TALİMAT veriyordu ("ASK. NOW.", "CHAIN. ASK.").
+    /// referans/24 §3.3: talimat ürünü anlatır, mekanizmayı anlatmaz. Bu satırlar
+    /// artık AÇILAN ŞEYİ isimlendiriyor — oyuncu neyin açıldığını öğrenirse
+    /// bir dahaki sefere kendisi arar. "+ + +" KORUNUR (onaylı işaret).
+    /// 🚫 OMEG pill'ine geri sayım halkası ASLA eklenmez (spec yasağı).
     private let coachOmegatsuPrompts: [String] = [
         "+ + +",
-        "ASK. NOW.",
-        "CHAIN. ASK.",
-        "DO NOT QUIT. CHAIN.",
+        "it is open.",
+        "the window.",
+        "the window. ask.",
     ]
 
     /// canOmegatsu false'a düştü — chain consume veya miss.
@@ -715,7 +720,10 @@ struct LFAPlayView: View {
             // Active → idle düşüşü (combo loss): "where?" tipi soru.
             let nowPositive = lfaStore.rawCombo != "0"
             if coachLastComboPositive && !nowPositive {
-                showCoachPrompt("where?", intensity: .hard, holdSec: 2.5)
+                // V9 (2026-08-17) — combo ERİDİĞİ an bir KAYIP anıdır. "where?"
+                // suçlar (.hard); doktrinin cevabı davet eder. Yumuşak ton +
+                // daha uzun tutuş: acı zaten var, ses onu artırmaz.
+                showCoachPrompt("again. how?", intensity: .soft, holdSec: 3.0)
             }
             coachLastComboPositive = nowPositive
         }

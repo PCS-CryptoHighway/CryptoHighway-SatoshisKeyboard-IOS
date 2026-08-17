@@ -1797,7 +1797,10 @@
 "lfa.card.firstCombo" = "İlk combo. Sayılır.";
 "lfa.hint.ultiNow" = "ULTIMATE. ŞİMDİ.";
 "lfa.hint.omegNow" = "OMEGATSU. ŞİMDİ.";
-"lfa.mode.sub.core" = "Zincir vur. Drop kazan.";
+"lfa.mode.sub.core" = "İlk disiplin. Yine sor.";
+/* V8/V11 (2026-08-17) — bkz. en.lproj aynı blok: [K], EN kalır. */
+"lfa.omegatsu.eyebrow" = "◇  THAT WAS ONE  ◇";
+"lfa.card.again" = "AGAIN. HOW?";
 "lfa.mode.sub.hub" = "Kırılmamış günlerin.";
 "lfa.mode.sub.laser" = "Kazanılmış lazerler. Nöbette.";
 "lfa.mode.sub.equipment" = "Teçhizat ve istatistikler.";

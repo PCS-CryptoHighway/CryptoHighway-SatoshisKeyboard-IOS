@@ -859,8 +859,13 @@ struct LFAOmegatsuResultHost: View {
         )?.accent ?? cyan
 
         return VStack(spacing: normalizeHeight(10)) {
-            // "◇ TRY AGAIN ◇" header — kompakt mono caps
-            Text("◇  TRY AGAIN  ◇")
+            // V8 (2026-08-17) — "◇ TRY AGAIN ◇" bir TALİMATTI; referans/24 §3.3'ün
+            // adını koyduğu hata: ürünü anlatır ("şu düğmeye bas"), mekanizmayı
+            // anlatmaz. "THAT WAS ONE" olan şeyi İSİMLENDİRİR — bir zincir kapandı.
+            // ⚠ HERO (:870) ve footer AYNEN kalır: V7'nin coach satırı bu turda
+            // BİLEREK alınmadı, yoksa aynı cümle eşzamanlı ÇİFT basılırdı
+            // (VERDICTS "küçük 1" tuzağı).
+            Text(AppLocale.t("lfa.omegatsu.eyebrow"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(cyan)
                 .tracking(3)

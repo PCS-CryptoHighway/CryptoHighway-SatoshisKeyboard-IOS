@@ -1824,7 +1824,13 @@
 "lfa.card.firstCombo" = "First combo. It counts.";
 "lfa.hint.ultiNow" = "ULTIMATE. NOW.";
 "lfa.hint.omegNow" = "OMEGATSU. NOW.";
-"lfa.mode.sub.core" = "Tap chains. Earn drops.";
+"lfa.mode.sub.core" = "The first discipline. Ask again.";
+/* V8/V11 (2026-08-17) — DOKTRİN SESİ, [K] ÇEVRİLMEZ (F3.1 + K4 hükmü:
+   dōjō koçu havuzu EN-kanoniktir). TR değeri EN ile AYNIDIR ve bu bir
+   eksik DEĞİL karardır — 57 anahtar bu sınıfta. Anahtarlanma sebebi
+   çeviri değil TESLİM: ham nesir C8/C9 cırcırını kırıyordu. */
+"lfa.omegatsu.eyebrow" = "◇  THAT WAS ONE  ◇";
+"lfa.card.again" = "AGAIN. HOW?";
 "lfa.mode.sub.hub" = "Your unbroken days.";
 "lfa.mode.sub.laser" = "Earned lasers. On watch.";
 "lfa.mode.sub.equipment" = "Loadout & stats.";
