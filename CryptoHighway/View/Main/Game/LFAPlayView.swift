@@ -17,12 +17,16 @@ struct LFAPlayView: View {
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
     @EnvironmentObject var coachmark: TutorialCoordinator
 
-    @StateObject private var tycoonVM = TycoonViewModel()
 
     @State private var pumpScale: CGFloat = 1.0
     @State private var pumpWorkItem: DispatchWorkItem? = nil
     @State private var showTutorial = false
-    @State private var showHarvestSheet = false
+    // V26 (2026-08-17) — `showHarvestSheet` + `tycoonVM` + `.sheet(PassiveHarvestSheet)`
+    // SÖKÜLDÜ. Kanıt: bayrak hiçbir yerde `true` yapılmıyordu (repo taraması),
+    // yani sheet AÇILMASI İMKÂNSIZDI. Pasif hasadın gerçek evi `LFALaserView`
+    // (kendi `harvestCard`ı + kendi TycoonViewModel'i + `claimPassiveHarvest()`)
+    // ve o ekran ÜÇ yerden erişilebilir (`pushLFALaser`). `PassiveHarvestSheet.swift`
+    // SİLİNMEDİ, tarihli mühürle korundu — korunan şey render yolu değil BİLGİ.
     // omegatsu result + item drop artık global — LFAOmegatsuResultHost MainTabView'da
 
     // Plan §29.2 — first-time only chain hints. Each shown for 2 s the
@@ -116,6 +120,11 @@ struct LFAPlayView: View {
     private let apsTimer = Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()
 
     fileprivate enum CoachIntensity { case soft, medium, hard }
+
+    /// Pencere AÇIK ya da faz KOŞUYOR — OMEG künyesinin doğru olduğu iki hâl.
+    /// Ayrı bir özellik olması bilinçli: koşul üç yerde okunuyor (anahtar, arg,
+    /// tint) ve üçünün ayrışması tam olarak bu turda düzeltilen hatanın sınıfı.
+    private var fazGercegi: Bool { lfaStore.canOmegatsu || lfaStore.isOmegatsuActive }
 
     /// Idle prompts (combo == 0): davet, sakin sorgu.
     /// İ-01 — KALICI ALT-ETİKET (2026-08-12).
@@ -602,12 +611,6 @@ struct LFAPlayView: View {
             // sürükleme göstergesi + doktrin atmosferi); çıplak sheet kalmaz.
             LFATutorialView()
                 .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
-                .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
-        }
-        .sheet(isPresented: $showHarvestSheet) {
-            PassiveHarvestSheet(tycoonVM: tycoonVM)
-                .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
                 .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
@@ -1322,13 +1325,21 @@ struct LFAPlayView: View {
                 // ama YANLIŞTI — sayılar .strings içine gömülüydü (EN+TR, dört yer).
                 // Artık gerçekten tek kaynaktan: `LFACost` (sunucu aynası + sunucu
                 // tarafında değeri çivileyen test).
+                // V15 KÜNYE KOŞULU (2026-08-17) — koşul YALNIZ `canOmegatsu`ya
+                // bakıyordu ve `sendOmegatsu()` fazı tetiklerken onu ANINDA false
+                // yapıyor (`LFAStore.swift:259`). Sonuç: 3,7 saniyelik BOSS FAZI
+                // boyunca alt-etiket FİYATA geri dönüyordu. Fazın gerçeği fiyat
+                // değil FAZIN KENDİSİDİR. `fazGercegi` iki hâli birleştirir.
+                //
+                // ⚠ Yalnız hangi ETİKETİN gösterildiği değişti — combo/drop/tier
+                // mekaniğine dokunulmadı (LFA MEKANİKLERİ DONUK).
                 actionSubLabel(
-                    lfaStore.canOmegatsu ? "lfa.action.omeg.sub" : "lfa.action.one.sub",
-                    arg: lfaStore.canOmegatsu
+                    fazGercegi ? "lfa.action.omeg.sub" : "lfa.action.one.sub",
+                    arg: fazGercegi
                         ? LFACost.omegatsuPhaseSecondsText
                         : LFACost.onegetsuP1XShort,
-                    active: lfaStore.canOmegatsu,
-                    tint: lfaStore.canOmegatsu ? .white : Color.brandPurple
+                    active: fazGercegi,
+                    tint: fazGercegi ? .white : Color.brandPurple
                 )
             }
             .frame(width: normalizeWidth(80), height: normalizeWidth(56))

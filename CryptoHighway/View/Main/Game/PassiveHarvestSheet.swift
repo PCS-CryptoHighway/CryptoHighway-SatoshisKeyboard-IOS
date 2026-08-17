@@ -2,6 +2,27 @@
 //  PassiveHarvestSheet.swift
 //  CryptoHighway
 //
+//  ⚠️ MÜHÜRLÜ — ÇAĞRISIZ YÜZEY (2026-08-17, V26)
+//
+//  Bu sheet'i sunan TEK yol `LFAPlayView`deki `.sheet(isPresented:
+//  $showHarvestSheet)` idi ve o bayrak **hiçbir yerde `true` yapılmıyordu**
+//  (repo taraması: iki isabet, ikisi de tanım + sunum). Yani sheet'in
+//  açılması YAPISAL OLARAK İMKÂNSIZDI — ölü olduğu iddia değil, ölçüm.
+//
+//  Pasif hasadın GERÇEK EVİ `LFALaserView`dir: kendi `harvestCard`ı, kendi
+//  `TycoonViewModel`i ve `claimPassiveHarvest()` çağrısı var; o ekran ÜÇ
+//  yerden erişilebilir (`LFAPairSelectCard` .laser · `SideMenuView` ·
+//  `LFATutorialView`). Yani bu dosya eksik bir yüzey değil, AŞILMIŞ bir kopya.
+//
+//  🚫 NEDEN SİLİNMEDİ ([[feedback-transform-dont-delete]]): korunan şey render
+//  yolu değil **BİLGİ** — `lfa.laser.harvestTitle`/`harvestBody` anahtarlarını
+//  ve hasat sonucunun sunum dilini bu dosya taşıyor. Silinseydi iki anahtar
+//  yetim kalır (C3) ve gelecekte hasat bir sheet olarak geri gelmek isterse
+//  bu kadraj sıfırdan yeniden keşfedilirdi. `NewCustomTabBar` emsali aynıdır.
+//
+//  🔓 GERİ AÇILIRSA: yeni bir bayrak yetmez — `LFALaserView.harvestCard` ile
+//  ÇİFT YÜZEY olurdu. O gün karar önce verilir: ya kart ya sheet.
+//
 
 import SwiftUI
 
