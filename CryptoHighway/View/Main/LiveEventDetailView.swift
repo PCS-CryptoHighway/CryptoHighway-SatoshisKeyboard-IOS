@@ -27,7 +27,9 @@ struct LiveEventDetailView: View {
     /// Para-alındı hatasının ilerleten aksiyonu (alert sözleşmesi) — çift
     /// tetiklemeyi `isRestoring` kilitler, `PurchaseScreen:1949` deseni.
     @State private var isRestoring = false
-    @State private var showRestoreDone = false
+    /// Restore SONUCU — `Bool` değil. Bayrak, taramanın hiç yapılamadığı hâlde
+    /// bile "tamamlandı" diyordu; sonuç tipi o yalanı yapısal olarak imkânsız kılar.
+    @State private var restoreOutcome: IAPManager.RestoreOutcome?
     /// Sahne girişi tek-atış reveal bayrağı — hero content fade + hafif ölçek (repeatForever YOK).
     @State private var heroRevealed = false
 
@@ -87,11 +89,23 @@ struct LiveEventDetailView: View {
         } message: {
             Text(purchaseError ?? "")
         }
-        // Restore SESSİZ OLMAZ (KALKAN §6-7): tarama bitince ne olduğu söylenir.
-        .alert(AppLocale.t("purchase.restore.doneTitle"), isPresented: $showRestoreDone) {
+        // Restore SESSİZ OLMAZ (KALKAN §6-7) ve YALAN da söylemez: tarama
+        // bitince ne olduğu DÖRT AYRI hâlle söylenir (IAPManager.RestoreOutcome).
+        .alert(
+            restoreOutcome?.alertTitle ?? "",
+            isPresented: Binding(
+                get: { restoreOutcome != nil },
+                set: { if !$0 { restoreOutcome = nil } }
+            )
+        ) {
+            if restoreOutcome?.offersRetry == true {
+                Button(AppLocale.t("common.retry")) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { runRestore() }
+                }
+            }
             Button("OK", role: .cancel) {}
         } message: {
-            Text(AppLocale.t("purchase.restore.doneBody"))
+            Text(restoreOutcome?.alertBody ?? "")
         }
         .onAppear { if vm.detail == nil { vm.load(code: code) } }
         // AKIŞ AVI: event pack StoreKit ID'lerini hiçbir yüzey yüklemiyordu —
@@ -387,11 +401,11 @@ struct LiveEventDetailView: View {
         guard !isRestoring else { return }
         isRestoring = true
         Task {
-            await iapManager.restorePurchases()
+            let sonuc = await iapManager.restorePurchases()
             userVM.getUserWallet(forceRefresh: true)
             userVM.getUserItems(forceRefresh: true)
             isRestoring = false
-            showRestoreDone = true
+            restoreOutcome = sonuc
         }
     }
 

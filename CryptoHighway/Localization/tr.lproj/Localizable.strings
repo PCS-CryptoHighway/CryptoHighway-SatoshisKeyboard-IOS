@@ -1176,6 +1176,12 @@
 "purchase.fault.paidQueued" = "Ödemen alındı. Teslimat kuyruğa alındı ve bir sonraki açılışta kendiliğinden tamamlanır — hiçbir şey kaybolmaz.";
 "purchase.restore.doneTitle" = "Restore tamamlandı";
 "purchase.restore.doneBody" = "Satın alımların tarandı. Aktif abonelikler ve teslim bekleyenler yeniden işleme alındı.";
+/* RESTORE DÖRT AYRI ŞEY SÖYLER (2026-08-17) — bkz. en.lproj aynı blok. */
+"purchase.restore.nothingBody" = "Satın alımların tarandı. Bekleyen bir şey yoktu.";
+"purchase.restore.fault.syncTitle" = "App Store'a ulaşılamadı";
+"purchase.restore.fault.syncBody" = "Satın alımların taranamadı — bu, geri yüklenecek bir şey olmadığı anlamına GELMEZ. Bağlantını kontrol edip Restore'u yeniden çalıştır.";
+"purchase.restore.fault.ownedTitle" = "Başka bir hesaba ait";
+"purchase.restore.fault.ownedBody" = "En az bir satın alma başka bir hesaba ait. Almak için o hesapla giriş yap — burada tekrar denemek onu teslim edemez.";
 
 /* Skill koşusu 2026-08-10 — karanlık vaat / kanıtsız iddia temizliği */
 "Sealed." = "Mühürlü.";

@@ -141,35 +141,134 @@ class IAPManager: ObservableObject {
         }
     }
 
-    /// Restore Purchases — current entitlement'ları backend'e yansıtır.
-    /// Kullanıcı "Restore" butonuna basınca çağrılır.
-    func restorePurchases() async {
+    /// Restore'un GERÇEKTE ne olduğu — çağıran buna göre konuşur.
+    ///
+    /// Bu tip 2026-08-17'de doğdu çünkü `restorePurchases()` `Void` dönüyordu:
+    /// `AppStore.sync()` düşse bile hata yalnız loglanıyor, çağıran koşulsuz
+    /// "Restore tamamlandı · teslim bekleyenler yeniden işleme alındı" yazıyordu.
+    /// Yani taramanın HİÇ yapılamadığı durumda bile başarı ilan ediliyordu — ve
+    /// bu cümle, paranın alınıp teslimin düştüğü, oyuncunun doğruya en muhtaç
+    /// olduğu anda çıkıyor.
+    enum RestoreOutcome {
+        /// n teslim backend'e yeniden dispatch edildi (gerçekten bir şey oldu).
+        case restored(Int)
+        /// Tarama BAŞARILI, geri yüklenecek bir şey yok. Bu bir hata değil.
+        case nothingToRestore
+        /// `AppStore.sync()` düştü — tarama yapılamadı. "Bir şey yok" DEMEK DEĞİL.
+        case syncFailed
+        /// En az bir işlem BAŞKA bir hesaba ait. Tek çözüm doğru hesaba girmek;
+        /// tekrar denemek bunu asla çözmez, o yüzden ayrı hâl.
+        case ownedByAnotherAccount
+
+        /// Copy TEK KAYNAKTA. Üç çağrı yeri var (PurchaseScreen ×2,
+        /// LiveEventDetailView); metni her birine ayrı yazmak, dördüncüsü
+        /// eklendiğinde sürüklenmenin garantisidir.
+        var alertTitle: String {
+            switch self {
+            case .restored, .nothingToRestore: return AppLocale.t("purchase.restore.doneTitle")
+            case .syncFailed:                  return AppLocale.t("purchase.restore.fault.syncTitle")
+            case .ownedByAnotherAccount:       return AppLocale.t("purchase.restore.fault.ownedTitle")
+            }
+        }
+
+        var alertBody: String {
+            switch self {
+            case .restored:              return AppLocale.t("purchase.restore.doneBody")
+            case .nothingToRestore:      return AppLocale.t("purchase.restore.nothingBody")
+            case .syncFailed:            return AppLocale.t("purchase.restore.fault.syncBody")
+            case .ownedByAnotherAccount: return AppLocale.t("purchase.restore.fault.ownedBody")
+            }
+        }
+
+        /// Alert sözleşmesi: taranamayan hâlin ilerleten aksiyonu YENİDEN
+        /// DENEMEKTİR (bağlantı düzelince gerçekten çözer). Diğer üç hâlde
+        /// tekrar denemek hiçbir şeyi değiştirmez — düğme boş vaat olurdu.
+        var offersRetry: Bool {
+            if case .syncFailed = self { return true }
+            return false
+        }
+    }
+
+    /// Restore Purchases — oyuncunun kastettiği şey: *"ödediğim şeyi bana ver."*
+    ///
+    /// 🔴 EKSİK OLAN YARI (2026-08-17): burası yalnız `currentEntitlements`
+    /// tarıyordu. Ama tüketilebilir satın almalar (Gold, starter/event pack)
+    /// entitlement'ta **GÖRÜNMEZ** — para alınıp teslim düşen işlem
+    /// `Transaction.unfinished`'da yaşar ve onu `processUnfinishedTransactions()`
+    /// kurtarır. Yani "ödemen alındı, teslimat kuyrukta" alert'indeki Restore
+    /// düğmesi, tam olarak tarif ettiği arızayı çalıştırmıyordu.
+    /// Restore artık İKİSİNİ birden tarar; sıra bilinçli: önce PARA
+    /// (bitmemiş teslim), sonra hak (abonelik/non-consumable).
+    @discardableResult
+    func restorePurchases() async -> RestoreOutcome {
+        var syncOK = true
         do {
             try await AppStore.sync()
         } catch {
+            syncOK = false
             iapLog.error("AppStore.sync failed: \(error.localizedDescription)")
         }
 
-        for await verification in StoreKit.Transaction.currentEntitlements {
-            await handleIncoming(verification)
+        var teslimEdilen = 0
+        var sahiplikCakismasi = false
+        // Aynı işlem her iki taramada da çıkabilir (backend'e dispatch'i düşmüş
+        // bir non-consumable). Çift dispatch ve çift SAYIM engellenir.
+        var gorulen = Set<UInt64>()
+
+        func tara(_ akis: StoreKit.Transaction.Transactions) async {
+            for await verification in akis {
+                if case .verified(let t) = verification {
+                    if gorulen.contains(t.id) { continue }
+                    gorulen.insert(t.id)
+                }
+                switch await handleIncoming(verification) {
+                case .delivered: teslimEdilen += 1
+                case .ownedByAnother: sahiplikCakismasi = true
+                case .alreadyProcessed, .failed, .unverified: break
+                }
+            }
         }
+
+        await tara(StoreKit.Transaction.unfinished)
+        await tara(StoreKit.Transaction.currentEntitlements)
+
+        // Sıra = oyuncunun eylem sırası. Sahiplik çakışması her şeyi yener
+        // (tekrar denemek çözmez, hesap değiştirmek çözer). Sonra gerçekten
+        // bir şey geldiyse o söylenir — sync düşmüş olsa bile, çünkü sorusunun
+        // cevabı "evet, geldi". Hiçbiri yoksa sync durumu ayırt eder:
+        // "tarayamadım" ile "taradım, yok" AYNI CÜMLE OLAMAZ.
+        if sahiplikCakismasi { return .ownedByAnotherAccount }
+        if teslimEdilen > 0 { return .restored(teslimEdilen) }
+        return syncOK ? .nothingToRestore : .syncFailed
+    }
+
+    /// Tek işlemin akıbeti — `restorePurchases()` bunları toplayıp oyuncuya
+    /// ne söyleyeceğine karar verir. (Dinleyici yolları sonucu kullanmaz.)
+    enum IncomingOutcome {
+        case delivered          // backend kabul etti + finish edildi
+        case alreadyProcessed   // 409 idempotent — zaten teslim edilmişti
+        case ownedByAnother     // 409 sahiplik — BİLEREK finish EDİLMEDİ
+        case failed             // transient — unfinished bırakıldı, StoreKit retry eder
+        case unverified
     }
 
     /// Tek bir verification'ı işler: doğrula → backend'e gönder → finish.
     /// Backend fail → finish ETMEZ, Apple otomatik retry yapar.
-    private func handleIncoming(_ verification: VerificationResult<StoreKit.Transaction>) async {
+    @discardableResult
+    private func handleIncoming(_ verification: VerificationResult<StoreKit.Transaction>) async -> IncomingOutcome {
         let transaction: StoreKit.Transaction
         do {
             transaction = try checkVerified(verification)
         } catch {
             iapLog.error("Unverified transaction — ignored")
-            return
+            return .unverified
         }
         do {
             try await notifyBackend(transaction)
             await transaction.finish()
             purchasedProductsID.insert(transaction.productID)
             iapLog.info("Transaction processed + finished: \(transaction.id) productID: \(transaction.productID)")
+            return .delivered
         } catch {
             // 409 = backend'de bu transaction ZATEN işlenmiş (abonelik zaten var /
             // TRANSACTION_ALREADY_CLAIMED). Consumable /purchases idempotent-200 döner
@@ -195,13 +294,16 @@ class IAPManager: ObservableObject {
                 // koda bakılıyor (PurchaseOwnershipConflict).
                 if PurchaseOwnershipConflict.matches(apiError) {
                     iapLog.error("Purchase owned by another account (409) → left unfinished: \(transaction.id)")
+                    return .ownedByAnother
                 } else {
                     await transaction.finish()
                     purchasedProductsID.insert(transaction.productID)
                     iapLog.info("Transaction already processed (409) → finished to stop redelivery: \(transaction.id)")
+                    return .alreadyProcessed
                 }
             } else {
                 iapLog.error("Transaction dispatch failed: \(error.localizedDescription) — left unfinished for retry")
+                return .failed
             }
         }
     }

@@ -450,8 +450,10 @@ private struct SubscriptionsContent: View {
     // olarak çerçeveler. Kuşanılmamışsa nil → nötr paywall BİREBİR korunur.
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     @State private var isRestoring = false
-    // KALKAN §6-7 — restore geri bildirimi.
-    @State private var showRestoreDone = false
+    // KALKAN §6-7 — restore geri bildirimi. `Bool` DEĞİL sonuç (2026-08-17):
+    // bayrak, `AppStore.sync()` düşüp tarama hiç yapılamadığında bile
+    // "tamamlandı · teslim bekleyenler yeniden işleme alındı" diyordu.
+    @State private var restoreOutcome: IAPManager.RestoreOutcome?
 
     /// Restore akışı — hem alt buton hem PARA ALINDI hata alert'i çağırır.
     /// Tek yerden: iki kopya arasında davranış ayrışmasın.
@@ -459,12 +461,12 @@ private struct SubscriptionsContent: View {
         guard !isRestoring else { return }
         isRestoring = true
         Task {
-            await iapManager.restorePurchases()
+            let sonuc = await iapManager.restorePurchases()
             subscriptionVM.fetchActiveSubscription()
             userVM.getUserWallet(forceRefresh: true)
             userVM.getUserItems(forceRefresh: true)
             isRestoring = false
-            showRestoreDone = true
+            restoreOutcome = sonuc
         }
     }
     @State private var purchaseError: String?
@@ -926,10 +928,24 @@ private struct SubscriptionsContent: View {
             subscriptionVM.fetchActiveSubscription()
         }
         .pageTitle(AppLocale.t("page.store"))
-        .alert(AppLocale.t("purchase.restore.doneTitle"), isPresented: $showRestoreDone) {
+        // DÖRT AYRI SONUÇ, DÖRT AYRI CÜMLE (2026-08-17). Tek metin, taramanın
+        // hiç yapılamadığı hâli başarı gibi gösteriyordu; copy tek kaynakta
+        // (`IAPManager.RestoreOutcome`) ki üç çağrı yeri sürüklenmesin.
+        .alert(
+            restoreOutcome?.alertTitle ?? "",
+            isPresented: Binding(
+                get: { restoreOutcome != nil },
+                set: { if !$0 { restoreOutcome = nil } }
+            )
+        ) {
+            if restoreOutcome?.offersRetry == true {
+                Button(AppLocale.t("common.retry")) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { runRestore() }
+                }
+            }
             Button("OK", role: .cancel) {}
         } message: {
-            Text(AppLocale.t("purchase.restore.doneBody"))
+            Text(restoreOutcome?.alertBody ?? "")
         }
         .alert(
             purchaseErrorPaymentTaken
@@ -1943,17 +1959,17 @@ private struct PacksContent: View {
     /// Bu struct'ın kendi restore durumu var; iki sekme birbirinin durumunu
     /// paylaşmaz, davranış AYNIDIR.
     @State private var isRestoring = false
-    @State private var showRestoreDone = false
+    @State private var restoreOutcome: IAPManager.RestoreOutcome?
 
     private func runRestore() {
         guard !isRestoring else { return }
         isRestoring = true
         Task {
-            await iapManager.restorePurchases()
+            let sonuc = await iapManager.restorePurchases()
             userVM.getUserWallet(forceRefresh: true)
             userVM.getUserItems(forceRefresh: true)
             isRestoring = false
-            showRestoreDone = true
+            restoreOutcome = sonuc
         }
     }
     @State private var purchaseError: String?
@@ -2228,10 +2244,24 @@ private struct PacksContent: View {
             Text(purchaseError ?? AppLocale.t("purchase.fault.bodyUnpaid"))
         }
         // Restore SESSİZ OLMAZ (KALKAN §6-7): tarama bitince ne olduğu söylenir.
-        .alert(AppLocale.t("purchase.restore.doneTitle"), isPresented: $showRestoreDone) {
+        // DÖRT AYRI SONUÇ, DÖRT AYRI CÜMLE (2026-08-17). Tek metin, taramanın
+        // hiç yapılamadığı hâli başarı gibi gösteriyordu; copy tek kaynakta
+        // (`IAPManager.RestoreOutcome`) ki üç çağrı yeri sürüklenmesin.
+        .alert(
+            restoreOutcome?.alertTitle ?? "",
+            isPresented: Binding(
+                get: { restoreOutcome != nil },
+                set: { if !$0 { restoreOutcome = nil } }
+            )
+        ) {
+            if restoreOutcome?.offersRetry == true {
+                Button(AppLocale.t("common.retry")) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { runRestore() }
+                }
+            }
             Button("OK", role: .cancel) {}
         } message: {
-            Text(AppLocale.t("purchase.restore.doneBody"))
+            Text(restoreOutcome?.alertBody ?? "")
         }
     }
 

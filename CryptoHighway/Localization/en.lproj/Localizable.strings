@@ -1156,6 +1156,14 @@
 "purchase.fault.paidQueued" = "Payment received. Delivery is queued and completes automatically on next launch — nothing is lost.";
 "purchase.restore.doneTitle" = "Restore complete";
 "purchase.restore.doneBody" = "Your purchases were scanned. Active subscriptions and any pending deliveries have been re-queued.";
+/* RESTORE DÖRT AYRI ŞEY SÖYLER (2026-08-17). Eskiden dördü de yukarıdaki
+   tek cümleyi alıyordu — tarama HİÇ yapılamadığında bile "yeniden işleme
+   alındı" deniyordu. "Tarayamadım" ile "taradım, yok" aynı cümle olamaz. */
+"purchase.restore.nothingBody" = "Your purchases were scanned. Nothing was pending.";
+"purchase.restore.fault.syncTitle" = "Could not reach the App Store";
+"purchase.restore.fault.syncBody" = "Your purchases were not scanned — that is not the same as having nothing to restore. Check your connection and run Restore again.";
+"purchase.restore.fault.ownedTitle" = "Owned by another account";
+"purchase.restore.fault.ownedBody" = "At least one purchase belongs to a different account. Sign in with that account to receive it — retrying here cannot deliver it.";
 
 /* Skill koşusu 2026-08-10 — karanlık vaat / kanıtsız iddia temizliği */
 "Sealed." = "Sealed.";
