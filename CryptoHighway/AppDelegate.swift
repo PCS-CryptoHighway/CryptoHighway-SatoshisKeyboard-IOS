@@ -193,6 +193,18 @@ extension Notification.Name {
     /// bunu post eder; MainTabView LinkAccountSheet'i açar (T0-8 dersi:
     /// yalnız-mesajlı hata bir çıkmazdır — her kapı İLERLETEN aksiyon taşır).
     static let presentAccountLink = Notification.Name("presentAccountLink")
+    /// B1 — BAĞ ZİNCİRİ (2026-08-18): drop popup'ının köprü satırı bunu
+    /// post eder, `MainTabView` envantere route eder. Router host'a enjekte
+    /// EDİLMEZ — kökte yeni reaktif kaynak yasağı (AttributeGraph dersi);
+    /// kanonik emsal `.achievementCTA`.
+    static let dropOpenInventory = Notification.Name("dropOpenInventory")
+
+    #if DEBUG
+    /// `-uiProbe dropnow` — drop popup'ını GERÇEK yolundan sahneye koyar
+    /// (Omegatsu sonucu beklemeden). Emsal: `postFounderRealizePop`.
+    /// **Release'e derlenmez.** Kanıt karesi olmadan B1 "indi" sayılmaz.
+    static let debugStageItemDrop = Notification.Name("debugStageItemDrop")
+    #endif
     static let gameActionPerformed = Notification.Name("gameActionPerformed")
     static let barbellToggled = Notification.Name("barbellToggled")
     static let uPnlUpdated = Notification.Name("uPnlUpdated")

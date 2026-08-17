@@ -24,6 +24,36 @@ struct ItemDropPopup: View {
     let tier: ItemTier
     let onDismiss: () -> Void
 
+    /// 🔴 ZİNCİRİN KOPMA NOKTASI KAPANIYOR — B1 (2026-08-18).
+    ///
+    /// The Reader: *"envanter - equipment - forge - activityScreen -
+    /// LFAScreen bağ kurabilmeli … authenticity is true power birbirleri
+    /// arasında olmalı."*
+    ///
+    /// ÖLÇÜLDÜ: bu popup'ın HER dokunuşu `dismissNow()` idi. Oyuncu item
+    /// kazanıyor, kutlama oluyor, popup kapanıyor — ve *"bununla ne
+    /// yapacağım"* sorusunun cevabı YOK. `LFAPlayView`in `router.push`
+    /// sayısı da SIFIR: LFA bir ÇIKMAZ SOKAK. Zincir
+    /// `(LFA(ItemTerminal(CryptoMarket)))` diye tasarlanmış ama LFA'da
+    /// KAPANIYOR.
+    ///
+    /// Skill hükmü (`referans/24 §3.1`) bunu birebir yasaklıyor: *"her
+    /// zihinsel adımın bir tetikleyicisi olmalı; bir adım eksikse zincir
+    /// kopar … sonraki adımı tetikleyen somut öğe ne? Adlandıramıyorsan o
+    /// adım gerçekleşmez."*
+    ///
+    /// ⚠ VE "BUTON YOK" KARARI KORUNUYOR: aşağıdaki köprü satırının kendi
+    /// yorumu *"baskı yok, buton yok; yalnız bilgi"* diyor ve bu DOĞRU bir
+    /// karardı — satış CTA'sı bir kutlamanın içine girmez. Bu yüzden buton
+    /// EKLENMİYOR; var olan köprü satırı DOKUNULABİLİR oluyor. Varış da
+    /// mağaza değil **ENVANTER**: oyuncu kazandığı şeyi GÖRÜR, satın almaya
+    /// itilmez. MLBB deseni "tıkladıkça yönleniyorlar" — yönlendirme, satış
+    /// değil.
+    ///
+    /// `nil` ise davranış BİREBİR eskisi gibi (düz yazı, tıklanamaz) —
+    /// çağrı yerleri kademeli geçebilsin.
+    var onOpenInventory: (() -> Void)? = nil
+
     @State private var showContent = false
     @State private var showParticles = false
     @State private var overlayOpacity: Double = 0
@@ -308,7 +338,32 @@ struct ItemDropPopup: View {
                     // Dalga 4 (eleştirmen mercek-1): ilk drop anından
                     // ekonomiye TEK sessiz köprü — sahiplik + yol. Baskı
                     // yok, buton yok; yalnız bilgi (MONEY IN hunisi).
-                    Text(AppLocale.t("drop.owned.bridge"))
+                    //
+                    // B1 (2026-08-18): satır artık DOKUNULABİLİR — gerekçe
+                    // `onOpenInventory` tanımında. Görsel dil AYNEN: aynı
+                    // punto, aynı opaklık, aynı tracking; yalnız köprü
+                    // olduğunu söyleyen bir chevron eklendi (kapı varsa).
+                    // Tören zamanlaması/spring/ses'e DOKUNULMADI.
+                    Group {
+                        if let openInventory = onOpenInventory {
+                            HStack(spacing: normalizeWidth(4)) {
+                                Text(AppLocale.t("drop.owned.bridge"))
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: normalize(7), weight: .bold))
+                            }
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                // Önce törenin kendi kapanışı (bayraklar
+                                // temizlenir), SONRA rota — `AchievementCTA`
+                                // dersi: navigasyon dismiss'ten SONRA olur,
+                                // yoksa exclusion gate açık kalır.
+                                dismissNow()
+                                openInventory()
+                            }
+                        } else {
+                            Text(AppLocale.t("drop.owned.bridge"))
+                        }
+                    }
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.35))
                         .tracking(2)

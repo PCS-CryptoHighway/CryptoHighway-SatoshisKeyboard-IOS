@@ -491,7 +491,16 @@ struct MainTabView: View {
         // (alert sözleşmesi). Tek modifier: MainTabView'ın bilinen
         // type-check sınırına takılmamak için state+onReceive+sheet üçlüsü
         // AccountLinkBridge içinde kapsüllü (kökte yeni reaktif kaynak yok).
-        .modifier(AccountLinkBridge())
+        // B1 (2026-08-18) — drop→envanter köprüsü de bu zincire katıldı ve
+        // argümanları BURADAN geçiyor. Kök ifadeye YENİ `.modifier(...)`
+        // EKLENMEDİ: denendi ve type-check bütçesi patladı (:319) — tek bir
+        // modifier çağrısının bile bütçeyi aştığı, AccountLinkBridge'in kendi
+        // başlığında zaten yazılıydı. `router` bu view'da ZATEN observe
+        // ediliyor (:33) → closure yeni abonelik AÇMAZ.
+        .modifier(AccountLinkBridge(
+            showSidebar: $showSidebar,
+            openInventory: { router.pushInventory() }
+        ))
         .onReceive(NotificationCenter.default.publisher(for: .achievementCTA)) { note in
             // Convergence zaferi gibi ctaRoute'lu kutlamalarda CONTINUE bir VARIŞ:
             // aidiyet salonuna (Order Hub) yürü — zirve-duyguda geri-dönüş hook'u.
@@ -1379,6 +1388,45 @@ struct MainTabView: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 9.5) {
                             Self.postFounderRealizePop()
                         }
+                    // B1 KANIT KARESİ (2026-08-18) — drop popup'ının köprü
+                    // satırı artık bir KAPI mı? Sahne `foundernow` ile aynı
+                    // desende kurulur: önce iniş otursun (üç idempotent set),
+                    // sonra drop sahnelensin. Kareye bakılacak şey: köprü
+                    // satırında chevron VAR mı ve dokunulunca envantere
+                    // iniyor mu.
+                    case "dropnow":
+                        for delay in [1.5, 2.8, 4.0] {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                                selectedTab = .streak
+                                router.activeTab = .streak
+                            }
+                        }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 6.0) {
+                            NotificationCenter.default.post(name: .debugStageItemDrop, object: nil)
+                        }
+                    // B1 KAPI NÖBETİ — köprü satırının DOKUNUŞU gerçekten
+                    // envantere iniyor mu? Simülatörde sentetik dokunuş yolu
+                    // YOK (idb kurulu değil · System Events −25204 · Quartz
+                    // yok), yani `dropnow` karesi yalnız kapının VARLIĞINI
+                    // kanıtlıyor — chevron ancak `onOpenInventory != nil`
+                    // iken çiziliyor. Bu nöbet kalan yarıyı kanıtlar:
+                    // popup'ın `onTapGesture`ının attığı SİNYALİN AYNISINI
+                    // atar; kare envanteri gösteriyorsa alıcı + rota canlıdır.
+                    // Kanıtlamadığı tek şey parmağın kendisi — ve o, kapının
+                    // çizildiği kareyle birlikte okunur.
+                    case "dropgate":
+                        for delay in [1.5, 2.8, 4.0] {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                                selectedTab = .streak
+                                router.activeTab = .streak
+                            }
+                        }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 6.0) {
+                            NotificationCenter.default.post(name: .debugStageItemDrop, object: nil)
+                        }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 9.0) {
+                            NotificationCenter.default.post(name: .dropOpenInventory, object: nil)
+                        }
                     default: break
                     }
                 }
@@ -1547,8 +1595,49 @@ private struct OmegatsuTransparencyModifier: ViewModifier {
 /// Misafir köprüsü (2026-08-15) — ACCOUNT_LINK_REQUIRED'ın İLERLETEN kapısı.
 /// state + onReceive + sheet üçlüsü kapsüllü: MainTabView zincirine tek
 /// modifier ekler (bilinen type-check sınırı) ve köke reaktif kaynak sokmaz.
+/// B1 — BAĞ ZİNCİRİ (2026-08-18): item düştü → **envanterde gör**.
+///
+/// ═══ NEDEN VAR ═══════════════════════════════════════════════════════════
+/// Ölçüm: `LFAPlayView`ın `router.push*` sayısı **0**'dı — üç ekran LFA'ya
+/// gidiyor, LFA hiçbir yere gitmiyordu. `ItemDropPopup`ın HER dokunuşu
+/// `dismissNow()` idi: oyuncu item kazanıyor, kutlama oluyor, popup
+/// kapanıyor — *"bununla ne yapacağım"*ın cevabı YOK. Skill hükmü
+/// (`referans/24 §3.1`) bunu birebir yasaklıyor: *"her zihinsel adımın bir
+/// tetikleyicisi olmalı… sonraki adımı tetikleyen somut öğe ne?"*
+///
+/// Köprü `ItemDropPopup`ın köprü satırından post edilir, rota burada iner.
+/// Router **host'a enjekte EDİLMEZ** — host MainTabView kökünde mount
+/// oluyor ve orada yeni reaktif kaynak yasak; kanonik emsal `.achievementCTA`.
+private struct DropInventoryBridge: ViewModifier {
+    @Binding var showSidebar: Bool
+    let openInventory: () -> Void
+
+    func body(content: Content) -> some View {
+        content
+            .onReceive(NotificationCenter.default.publisher(for: .dropOpenInventory)) { _ in
+                // `.achievementCTA`nın denetim fix'i BİREBİR: drawer açıkken
+                // route menünün ARKASINA gömülür. Drop popup'ı Omegatsu
+                // host'unun içinde (:856) yaşıyor ve drawer'dan (:466) SONRA
+                // mount oluyor — yani popup görünürken menü tıklanamaz ama
+                // faz sırasında açılmış olabilir; guard o kenar için.
+                if showSidebar {
+                    withAnimation(.easeInOut(duration: 0.3)) { showSidebar = false }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
+                        openInventory()
+                    }
+                } else {
+                    openInventory()
+                }
+            }
+    }
+}
+
 private struct AccountLinkBridge: ViewModifier {
     @State private var show = false
+    /// B1 köprüsünün ihtiyaçları — kök ifadeye ikinci bir `.modifier(...)`
+    /// eklemek yerine BURADAN geçiriliyor (aynı bütçe dersi, aşağıya bak).
+    @Binding var showSidebar: Bool
+    let openInventory: () -> Void
 
     func body(content: Content) -> some View {
         content
@@ -1557,6 +1646,12 @@ private struct AccountLinkBridge: ViewModifier {
             // (:312 hatasıyla ölçüldü). ViewModifier gövdesi AYRI ifade =
             // taze bütçe; köprüler bu yüzden burada zincirlenir.
             .modifier(StreakGuardBridge())
+            // B1 (2026-08-18) — aynı ders ikinci kez ölçüldü (:319): drop→
+            // envanter köprüsü de kök yerine BU zincire katıldı.
+            .modifier(DropInventoryBridge(
+                showSidebar: $showSidebar,
+                openInventory: openInventory
+            ))
             .onReceive(NotificationCenter.default.publisher(for: .presentAccountLink)) { _ in
                 show = true
             }

@@ -248,6 +248,24 @@ struct LFAOmegatsuResultHost: View {
                         }
                         dropItem = nil
                         CelebrationExclusion.dropPopupActive = false
+                    },
+                    // B1 — ZİNCİRİN İLK HALKASI (2026-08-18): drop → envanter.
+                    // Popup'ın köprü satırı artık bir KAPI; buraya kadar
+                    // oyuncu item kazanıp "ne yapacağım" sorusuyla baş başa
+                    // kalıyordu (`LFAPlayView`in push sayısı SIFIR).
+                    //
+                    // ⚠ ROUTER BURAYA ENJEKTE EDİLMEDİ ve bu bilinçli: bu
+                    // host `MainTabView` KÖKÜNDE mount ve köke yeni reaktif
+                    // kaynak eklemek YASAK (AttributeGraph / cihaz donması
+                    // dersi, 8 ayrı yerde yazılı). Kanonik emsal
+                    // `AchievementCelebrationOverlay`: host `NotificationCenter`
+                    // post eder, `MainTabView` route eder — router'ı ZATEN
+                    // observe ettiği için yeni observation doğmaz.
+                    //
+                    // Popup kendi `dismissNow()`unu ÖNCE çağırıyor, sinyal
+                    // SONRA gider — exclusion gate temiz kapanır.
+                    onOpenInventory: {
+                        NotificationCenter.default.post(name: .dropOpenInventory, object: nil)
                     }
                 )
                 .zIndex(100)
@@ -265,6 +283,31 @@ struct LFAOmegatsuResultHost: View {
             let n = Int(v) ?? 0
             if n > Self.globalPeakWatch { Self.globalPeakWatch = n }
         }
+        #if DEBUG
+        // `-uiProbe dropnow` (2026-08-18) — B1'in KANIT KARESİ kapısı.
+        // Drop popup'ı yalnız gerçek bir Omegatsu düşüşünde doğuyor; onu
+        // simülatörde beklemek kareyi imkânsız kılıyordu, kanıtsız iniş de
+        // "indi" sayılmaz. Bu blok sahneyi GERÇEK yolundan kurar: aynı
+        // state, aynı spring, aynı exclusion bayrağı, aynı ses.
+        // Release'e derlenmez → sıfır sürüm maliyeti.
+        .onReceive(NotificationCenter.default.publisher(for: .debugStageItemDrop)) { _ in
+            self.dropItem = LFADropInfo(
+                itemName: "Keyboard",
+                itemCode: "KEYBOARD",
+                imageUrl: "",
+                level: 6,
+                tierDisplay: "Ancient"
+            )
+            self.dropTier = TierDisplayInfo.from(internalLevel: 6).tier
+            CelebrationExclusion.dropPopupActive = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                SFXManager.shared.play(.combo, haptic: .selectionChange)
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) {
+                    self.showItemDrop = true
+                }
+            }
+        }
+        #endif
         // MAĞAZA SAYFASI ÇEKİM ROTASI (2026-08-12, DEBUG-only).
         //
         // `screenshot-captions.md` #3 karesi ("P1X is never sold.") bu töreni
