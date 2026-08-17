@@ -159,6 +159,25 @@ extension Signal {
                     onTapPosition: { onOpenMarket() }
                 )
                 .padding(.horizontal, -normalizeWidth(16))
+            } else if signalVM.positionsError != nil && !signalVM.isPositionsLoading {
+                // 🔴 GEREKÇELİ YALAN (2026-08-17). Boş dal yalnız "pozisyonun
+                // yok" demiyor, SEBEBİNİ de söylüyor (`signal.empty.reason`).
+                // Çekim düştüğünde bu cümle oyuncunun durumu hakkında
+                // destekleyemediğimiz GEREKÇELİ bir iddiaya dönüşüyordu.
+                // "Pozisyonun yok" ≠ "yükleyemedik".
+                VStack(spacing: normalizeHeight(8)) {
+                    Text(AppLocale.t("signal.positions.loadFail"))
+                        .font(.dmSans(normalize(15), weight: .semibold))
+                        .foregroundStyle(.colorError)
+                        .multilineTextAlignment(.center)
+                    Button(AppLocale.t("common.retry")) {
+                        signalVM.positionsError = nil
+                        signalVM.fetchSignalPositions()
+                    }
+                    .font(.dmSans(normalize(13), weight: .semibold))
+                    .foregroundStyle(.colorPrimary1)
+                }
+                .padding(.vertical, normalizeHeight(16))
             } else if !signalVM.isPositionsLoading {
                 Text(LocalizedStringKey("signal.empty.title"))
                     .font(.dmSans(normalize(20), weight: .bold))

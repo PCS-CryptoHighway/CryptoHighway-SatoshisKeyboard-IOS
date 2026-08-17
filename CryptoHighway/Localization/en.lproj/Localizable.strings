@@ -1052,6 +1052,7 @@
 "notif.prefs.saveFailTitle" = "Setting didn't save";
 "signal.history.empty" = "No signal history yet";
 "signal.history.loadFail" = "Couldn't load your signal history.";
+"signal.positions.loadFail" = "Couldn't load your positions.";
 "notif.list.loadFail" = "Couldn't load your notifications.";
 "notif.list.empty.title" = "No notifications yet";
 "notif.list.empty.body" = "Streak reminders, leaderboard wins, and system updates will appear here.";
