@@ -670,7 +670,7 @@ struct CryptoView: View {
             )
             .padding(.horizontal, normalizeWidth(24))
 
-            Text("Closes all \(count) position\(count == 1 ? "" : "s") at current prices. P1X balance updates.")
+            Text(String(format: AppLocale.t("positions.closeAll.body"), "\(count)"))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)

@@ -3078,3 +3078,10 @@
 "forge.path.extras.sacrifice" = "Sacrifice item required";
 "forge.path.chance.always25" = "25% per attempt — always shown";
 "forge.path.extras.sacrificeFire" = "Sacrifice + Refine Fire required";
+
+/* C11 IC ICE DIZE KOR NOKTASI (2026-08-17): enterpolasyon icindeki tirnak
+   C11'in kalibini kiriyordu; LongShortSheet:480 HICBIR sinifta gorunmuyordu
+   ve bir COMPLIANCE cumlesi tasiyordu. */
+"trial.feel.body" = "Trade at %@x — the %@ Keyboard feel, %@ uses. Simulated — virtual currency only.";
+"trial.feel.topTier" = "top-tier";
+"positions.closeAll.body" = "Closes all %@ positions at current prices. P1X balance updates.";

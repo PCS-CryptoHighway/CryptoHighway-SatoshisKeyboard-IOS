@@ -3041,3 +3041,8 @@
 "forge.path.extras.sacrifice" = "Feda eşyası gerekir";
 "forge.path.chance.always25" = "Deneme başına %25 — her zaman gösterilir";
 "forge.path.extras.sacrificeFire" = "Feda + Refine Fire gerekir";
+
+/* bkz. en.lproj ayni blok — C11 ic ice dize kor noktasi. */
+"trial.feel.body" = "%@x ile işlem aç — %@ Keyboard hissi, %@ kullanım. Simüle — yalnızca sanal para birimi.";
+"trial.feel.topTier" = "en üst tier";
+"positions.closeAll.body" = "Tüm %@ pozisyonu güncel fiyatlardan kapatır. P1X bakiyesi güncellenir.";

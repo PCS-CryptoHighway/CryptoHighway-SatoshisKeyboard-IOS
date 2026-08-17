@@ -308,6 +308,7 @@ def main():
         "C10": "GÖRÜNÜR PARAMETREDE ÇEVİRİSİZ NESİR — CIRCIR",
         "C11": "ENTERPOLASYONLU HAM NESİR — CIRCIR",
         "C12": "DÖNDÜRÜLEN HAM CÜMLE (≥4 kelime) — CIRCIR",
+        "C13": "ARGÜMAN/ATAMA POZİSYONUNDA ENTERPOLASYONLU NESİR — CIRCIR",
     }
 
     # ── C8 ham Text("nesir") — CIRCIR KAPISI ───────────────────────────
@@ -507,8 +508,27 @@ def main():
     # üç-harfli Latin kelime. `"\(a) / \(b)"` gibi saf birleştirmeler
     # nesir değildir, sayılmaz.
     INTERP = re.compile(r'(?<![\w.])Text\(\s*"((?:[^"\\]|\\\()*\\\((?:[^"\\]|\\\()*[^"]*)"\s*\)')
+    # 🔴 DÖRDÜNCÜ KÖR NOKTA (2026-08-17): İÇ İÇE DİZE.
+    #
+    # Yukarıdaki kalıbın karakter sınıfı `"` görünce durur. Ama enterpolasyonun
+    # İÇİNDE bir dize olabilir — `\(s.tierLabel ?? "top-tier")` gibi — ve o
+    # iç tırnak kalıbı kırar. Ölçüldü: `LongShortSheet:480` HİÇBİR sınıfta
+    # rapor edilmiyordu (grep = 0) ve o satır bir COMPLIANCE cümlesi taşıyor:
+    # "… Simulated — virtual currency only."
+    # Sekiz kalem bu boşluktaydı; ikisi gerçek nesir, kalanı enterpolasyonlu
+    # etiket (C11'in kendi kelime eşiği onları zaten ayıklar).
+    #
+    # Çözüm: iç içe tırnağa İZİN VEREN ikinci bir kalıp; sonuç kümesi
+    # birleştirilir ve (dosya, satır, literal) ile tekilleştirilir.
+    INTERP_NESTED = re.compile(r'(?<![\w.])Text\(\s*"([^"]*\\\([^)]*"[^"]*"[^)]*\)[^"]*)"\s*\)')
     INTERP_SKIP = re.compile(r'AppLocale\.t\(|LocalizedStringKey\(|NSLocalizedString\('
-                             r'|verbatim:|logger\.|print\(')
+                             r'|verbatim:|logger\.|print\('
+                             # ÖLÇÜM ARACININ KENDİ OKUMASI ÇEVRİLMEZ (2026-08-17).
+                             # `FpsCounterOverlay` bir GELİŞTİRİCİ HUD'udur
+                             # (`FpsDebug.on` kapısı) ve "118 FPS · H 2.1" onun
+                             # ölçüm çıktısıdır — oyuncu kopyası değil. Bir aletin
+                             # kendi göstergesini çevirmek, ölçümü okunmaz yapar.
+                             r'|tracker\.fps|FpsDebug|FPSCounter')
     for path in swift_sources():
         rel = os.path.relpath(path, ROOT)
         with open(path, encoding="utf-8") as f:
@@ -519,7 +539,11 @@ def main():
                     continue
                 if kasitli_K(satirlar, i - 1):
                     continue
-                for m in INTERP.finditer(line):
+                gorulen_c11 = set()
+                for m in list(INTERP.finditer(line)) + list(INTERP_NESTED.finditer(line)):
+                    if m.group(1) in gorulen_c11:
+                        continue
+                    gorulen_c11.add(m.group(1))
                     lit = m.group(1)
                     kalan = re.sub(r"\\\([^)]*\)", "", lit).strip()
                     if len(kalan.split()) < 2:
@@ -582,6 +606,75 @@ def main():
                     findings["C12"].append(f'{rel}:{i} "{lit[:56]}"')
 
     C12_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c12_baseline.txt")
+    # ── C13 ARGÜMAN/ATAMA POZİSYONUNDA ENTERPOLASYONLU NESİR ───────────
+    #
+    # 🔴 DÖRDÜNCÜ KÖR NOKTA — VE ÖNCEKİ ÜÇÜNÜN ARASINDAKİ BOŞLUK (2026-08-17).
+    #
+    # C11 yalnız `Text("… \(x) …")` biçimini görür (literal, Text içinde).
+    # C12 yalnız `return "… \(x) …"` biçimini görür (döndürülen).
+    # Ama enterpolasyonlu nesir ÜÇÜNCÜ bir pozisyonda da yaşar: bir
+    # fonksiyona ARGÜMAN olarak, bir değişkene ATANARAK, ya da bir TERNARY
+    # dalında. O pozisyonda ne `Text("` var ne `return ` — üç sınıfın da
+    # altından geçer.
+    #
+    # NASIL BULUNDU: `MarketProvenanceLine:174` (`let stamp = ternary ?
+    # "KEYBOARD \(rung) RAISED" : …`) C12 listesinde YOKTU ama komşusu :175
+    # vardı. Tek satır farkı bir POZİSYON farkıydı. Tarandı ve 16 kalem çıktı;
+    # içlerinde bir COMPLIANCE cümlesi ("Simulated — virtual currency only.")
+    # ve 19/14 kelimelik iki ticaret açıklaması var.
+    #
+    # EŞİK NEDEN ≥6 KELİME (ölçüldü, tahmin değil):
+    #   ≥5 → 23 isabet ama gürültü giriyor (idempotency anahtarları, HUD
+    #        parçaları, debug print'leri)
+    #   ≥6 → 16 isabet, örneklerin tamamı oyuncu metni
+    #   ≥8 →  6 isabet: GERÇEK kalemler düşüyor (toast'lar, order satırları)
+    # "Gürültülü bir kapı, kapı olmamaktan kötüdür" (C8'in kendi dersi) —
+    # eşik o yüzden ölçümle seçildi.
+    #
+    # POZİSYON AYRIMI: aynı satırda `Text("` varsa C11'in, satır `return `
+    # ile başlıyorsa C12'nin işidir → ÇİFTE SAYIM YOK.
+    C13_LIT = re.compile(r'"((?:[^"\\]|\\\()*\\\([^"]*)"')
+    C13_SKIP = re.compile(r'AppLocale\.t\(|LocalizedStringKey\(|NSLocalizedString\('
+                          r'|verbatim:|logger\.|print\(|Analytics|track\(|http|URL\('
+                          r'|idempotency|idempotencyKey')
+    for path in swift_sources():
+        rel = os.path.relpath(path, ROOT)
+        with open(path, encoding="utf-8") as f:
+            src = f.read()
+        if ("isTR" in src or "isTurkish" in src) and len(TR_CHARS.findall(src)) > 40:
+            continue
+        satirlar = src.split("\n")
+        gizli = gorunmez_satirlar(satirlar) | bloklu_K(satirlar)
+        for i, line in enumerate(satirlar, 1):
+            if i in gizli or kasitli_K(satirlar, i - 1):
+                continue
+            st = line.lstrip()
+            if st.startswith("//") or st.startswith("*") or st.startswith("///"):
+                continue
+            if C13_SKIP.search(line):
+                continue
+            if 'Text("' in line or st.startswith("return "):
+                continue                      # C11 / C12 alanı — çifte sayım yok
+            for m in C13_LIT.finditer(line):
+                lit = m.group(1)
+                duz = re.sub(r'\\\([^)]*\)', ' ', lit)
+                kelime = re.findall(r"[A-Za-z]{3,}", duz)
+                if len(kelime) < 6:
+                    continue
+                if TR_CHARS.search(duz):
+                    continue                  # zaten TR
+                findings["C13"].append(f'{rel}:{i} "{lit[:56]}"')
+
+    c13_now = len(findings["C13"])
+    C13_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c13_baseline.txt")
+    c13_base = None
+    if os.path.exists(C13_BASELINE):
+        for l in open(C13_BASELINE, encoding="utf-8"):
+            l = l.strip()
+            if l.isdigit():
+                c13_base = int(l)
+                break
+
     c12_now = len(findings["C12"])
     c12_base = None
     if os.path.exists(C12_BASELINE):
@@ -696,6 +789,27 @@ def main():
         print(f"      {it}")
     if len(c12_items) > (KES or 10):
         print(f"      … +{len(c12_items) - (KES or 10)} daha")
+
+    # C13 cırcır raporu — C11/C12 arasındaki POZİSYON boşluğu
+    if c13_base is None:
+        c13_base = c13_now
+        with open(C13_BASELINE, "w", encoding="utf-8") as f:
+            f.write("%d\n# strings_doctor C13 tabanı — argüman/atama/ternary\n"
+                    "# pozisyonunda enterpolasyonlu nesir (≥6 kelime).\n"
+                    "# ARTAMAZ; düşürmek teşvik edilir.\n" % c13_now)
+    c13_items = findings["C13"]
+    if c13_now > c13_base:
+        mark13, note13 = "🔴", f" [CIRCIR KIRILDI — taban {c13_base}, +{c13_now - c13_base}]"
+        failed = True
+    elif c13_now < c13_base:
+        mark13, note13 = "✅", f" [taban {c13_base} → {c13_now}; tabanı güncelle: tools/i18n/c13_baseline.txt]"
+    else:
+        mark13, note13 = "·", f" [taban {c13_base} ile eşit]"
+    print(f"{mark13} C13 {LABEL['C13']}: {c13_now}{note13}")
+    for it in c13_items[:(KES or 10)]:
+        print(f"      {it}")
+    if len(c13_items) > (KES or 10):
+        print(f"      … +{len(c13_items) - (KES or 10)} daha")
 
     if strict and failed:
         print("\n🔴 Bloklayıcı sınıf ya da kırılmış cırcır var — build durur.")

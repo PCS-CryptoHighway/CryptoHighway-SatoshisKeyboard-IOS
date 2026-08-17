@@ -1,0 +1,4 @@
+15
+# strings_doctor C13 tabanı — argüman/atama/ternary
+# pozisyonunda enterpolasyonlu nesir (≥6 kelime).
+# ARTAMAZ; düşürmek teşvik edilir.

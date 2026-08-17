@@ -1,22 +1,23 @@
-0
+7
 # strings_doctor C11 tabanı — enterpolasyonlu ham nesir.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
 #
-# 2026-08-16 · TABAN NEDEN DÜŞTÜ (üçü birden aynı turda)
-#   1. Alet üç KÖR NOKTASINI kapattı: `#Preview` blokları (oyuncu o dizeyi
-#      hiçbir koşulda okumaz), `i18n:[ÖLÜ]` mühürlü ölü yüzeyler (MineRift/
-#      MergeFall — rota yok), `i18n:[K-BLOK]` (çok kalemli [K] bildirimleri).
-#      Bu üçü BORÇ DEĞİLDİ; sayaç doğru kodu borç sayıyordu.
-#   2. Gerçek iş indi: SubscriptionCompareStrip (PARA YÜZEYİ) +
-#      GraphicsSettingsView + EffectsSettings tamamen anahtarlandı (76 çift).
-#   3. Kapı GENİŞLEDİ: `detail:` parametresi eklendi → 9 YENİ gerçek bulgu.
-#      Yani bu taban daha küçük AMA daha dürüst.
+# 🔴 TABAN 0 → 7 YÜKSELTİLDİ (2026-08-17) — VE SEBEBİ KOD DEĞİL, ALET.
 #
-# 2026-08-16 · SIFIRA İNDİ. Kalan tek şey MarketProvenanceLine'ın 5 kalemi
-# (C12) ve o dosya READER KARARI bekliyor (plan KATMAN 2 — "THE DEEP
-# sızıntısı", :177). Karar gelmeden çevirmek işi ikinci kez yaptırır.
+# C11'in kalıbı enterpolasyon İÇİNDEKİ tırnakta kırılıyordu
+# (`\(s.tierLabel ?? "top-tier")`). Ölçüldü: `LongShortSheet:480` HİÇBİR
+# sınıfta rapor edilmiyordu (grep = 0) ve o satır bir COMPLIANCE cümlesi
+# taşıyor ("… Simulated — virtual currency only."). Kalıp genişletildi →
+# 10 kalem göründü.
 #
-# ⚠ SIFIR "iş bitti" DEMEK DEĞİL, "kapının gördüğü kırık kalmadı" demektir.
-# C8'in 149'u hâlâ duruyor ama onlar CÜMLE-ANAHTARLA ÇALIŞIYOR (C9 = 0 bunu
-# kanıtlar): kırık değil, KIRILGAN — cümle değişirse çeviri sessizce düşer.
-# O borç F3.2'nin işidir (nokta-anahtara geçiş), bu sayaçların değil.
+# O 10'un işlenmesi:
+#   · 2 GERÇEK NESİR ÇEVRİLDİ (compliance + pozisyon-kapatma açıklaması)
+#   · 1 muaf tutuldu: `FpsCounterOverlay` bir GELİŞTİRİCİ HUD'u; bir aletin
+#     kendi ölçüm çıktısı oyuncu kopyası değildir (gerekçe INTERP_SKIP'te)
+#   · 7 DONDURULDU: enterpolasyonlu ETİKETLER (TRIAL ACTIVE · MANTRAS
+#     EARNED · "/ member" · STAND THIS WEEK · +N Gold · iki achievement
+#     sayacı). Nesir değil etiket oldukları için toplu çeviri format-argüman
+#     riski taşır; repo doktrini "borç DONAR, sonra ERİR" (C8: 445→133).
+#
+# YÜKSELTME BİLİNÇLİ BİR KARARDIR (dosyanın kendi kuralı). Buradaki gerekçe:
+# sayı ARTMADI, GÖRÜNÜR OLDU. Kod dünkünden kötü değil; kapı dünkünden keskin.

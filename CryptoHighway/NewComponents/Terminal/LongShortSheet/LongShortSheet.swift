@@ -477,7 +477,7 @@ struct LongShortSheet: View {
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.5))
                     }
-                    Text("Trade at \(lev)x — the \(s.tierLabel ?? "top-tier") Keyboard feel, \(uses) uses. Simulated — virtual currency only.")
+                    Text(String(format: AppLocale.t("trial.feel.body"), "\(lev)", s.tierLabel ?? AppLocale.t("trial.feel.topTier"), "\(uses)"))
                         .font(.inter(normalize(11), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                         .fixedSize(horizontal: false, vertical: true)
