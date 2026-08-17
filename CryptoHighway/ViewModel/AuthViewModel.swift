@@ -118,7 +118,15 @@ final class AuthViewModel: ObservableObject {
 
         FunnelTelemetry.shared.authStep(.firebaseSignIn, .enter)
 
-        auth.signIn(email: email, password: password)
+        // 🔴 SINIR NORMALİZASYONU (2026-08-17, İKİZ EKRAN KURALI).
+        // Buraya kadar e-posta HAM gidiyordu ve normalizasyon ÇAĞIRANIN
+        // İNSAFINA bırakılmıştı: `CreateAccount:195` ve `ForgotPassword:105`
+        // kanonik `normalizedEmail`i kullanıyor, `SignIn` KULLANMIYORDU.
+        // Zincir ölçüldü: `isFormValid:71` yalnız "trim edilince boş mu"
+        // diye bakıyor → " Yusuf@Recla.app" GEÇİYOR → Firebase'e boşluklu
+        // gidiyor → doğru e-postası olan dönen oyuncu giriş yapamıyor.
+        // Kural artık SINIRDA: hiçbir çağıran unutamaz.
+        auth.signIn(email: Self.normalizedEmail(email), password: password)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self = self else { return }
@@ -158,7 +166,11 @@ final class AuthViewModel: ObservableObject {
         onError: ((String) -> Void)? = nil,
         onEmailInUse: (() -> Void)? = nil
     ) {
-        self.email = email
+        // Aynı sınır kuralı kayıt yolunda da. Bugün DOĞRU çalışıyordu ama
+        // yalnız ÇAĞIRANIN DİSİPLİNİ sayesinde (`StartView:139` normalize
+        // edilmiş `router.createEmail`i geçiyor). Sınırda değilse, yeni bir
+        // çağıran eklendiği gün sessizce bozulur.
+        self.email = Self.normalizedEmail(email)
         self.password = password
         guard isFormValid else {
             let msg = "Please enter a valid email and at least 6-char password."

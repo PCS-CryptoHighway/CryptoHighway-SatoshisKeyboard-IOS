@@ -134,7 +134,16 @@ struct SignIn: View {
         armGateWatchdog()
         vm.signIn {
             // Sign in başarılı, şimdi email verification durumunu kontrol et
-            let email = vm.email.lowercased()
+            // 🔴 KANONİK NORMALİZER (2026-08-17). Burada elle `lowercased()`
+            // vardı — TRIM YOK. Bu ekran normalizer'ı ZATEN dört yerde
+            // kullanıyor (`:95`, `:117`, `:225` prefill'ler) ama tam da
+            // DOĞRULAMA KARARINI veren yerde kullanmıyordu. Sonucu ölçüldü:
+            // boşluklu dizede `isEmailVerified(for:)` HER İKİ dalında da
+            // kaçırıyor (store anahtarı ≠ , `user.email?.lowercased() ≠`)
+            // → DOĞRULANMIŞ oyuncu VerifyEmail'e düşüyor ve o bozuk adrese
+            // kod isteniyor. Aşağıdaki `router.verifyEmail`/`createEmail`
+            // atamaları da bu değişkenden besleniyor.
+            let email = AuthViewModel.normalizedEmail(vm.email)
 
             if SessionManager.shared.isEmailVerified(for: email) {
                 // Email doğrulanmış, ana uygulamaya geç
