@@ -11,6 +11,21 @@
 import SwiftUI
 
 struct OrderHubView: View {
+    /// B7 KANIT NÖBETİ — `joinState` yalnız **hiç doktrin parçası olmayana**
+    /// görünüyor; sim hesabının 20 parçası var, yani kapı kare ile
+    /// kanıtlanamıyordu. `-uiProbe orderjoin` bu dalı zorlar.
+    /// **Release'de sabit `false`** (derleyici katlar) → sıfır sürüm etkisi.
+    private var b7ForceJoinState: Bool {
+        #if DEBUG
+        return b7DebugForceJoin
+        #else
+        return false
+        #endif
+    }
+    #if DEBUG
+    @State private var b7DebugForceJoin = false
+    #endif
+
     @ObservedObject private var vm = OrdersViewModel.shared
 
     /// Order string → IdentitySet (accent/title/doctrineLine/sting).
@@ -39,13 +54,24 @@ struct OrderHubView: View {
                 unavailableState
             }
         }
+        #if DEBUG
+        .onReceive(NotificationCenter.default.publisher(for: .debugForceOrderJoinState)) { _ in
+            b7DebugForceJoin = true
+        }
+        #endif
         .pageTitle(AppLocale.t("page.orders"))
         .onAppear { vm.fetchIfStale() }
     }
 
     @ViewBuilder
     private func content(_ s: OrderStandingsData, orders: [OrderStandingDTO]) -> some View {
-        let myOrder = s.me?.order
+        // B7 nöbeti KAYNAKTA gate'lenir: `me` bu ekrandaki her şeyin türediği
+        // tek değer (`myOrder`, hero aksanı, üye sayısı, arma salonu, standing).
+        // Aşağıdaki `me` yerine `s.me` kullanmak nöbeti MELEZ bir sayfa üretir
+        // (üyeye ait hero + üye-olmayan boş durumu) — yani kanıtladığı şey
+        // hiçbir oyuncunun görmediği bir ekran olurdu.
+        let me = b7ForceJoinState ? nil : s.me
+        let myOrder = me?.order
         let heroAccent = myOrder.map(accent) ?? .brandPurple
         // Kendi Order'ının GERÇEK üye sayısı (server-authoritative) — aidiyet sayıya döner.
         let myMembers = myOrder.flatMap { mo in orders.first(where: { $0.order == mo })?.members }
@@ -90,7 +116,7 @@ struct OrderHubView: View {
                     )
                 }
                 convergence(orders: orders, myOrder: myOrder, weekKey: s.weekKey)
-                if let me = s.me {
+                if let me {
                     myStanding(me, accent: accent(me.order))
                     if let vanguard = s.vanguard, !vanguard.isEmpty {
                         vanguardSection(vanguard, accent: accent(me.order))
@@ -1141,6 +1167,8 @@ private struct OrderHeroBanner: View {
 /// kendi gerçek aksanlarında sırayla belirir (kilidini açabileceğin üç kart),
 /// arkada nötr mor bloom bir kez açılıp söner. Kopya korunur; repeatForever/ses YOK.
 private struct OrderJoinPromise: View {
+    /// B7 — bu boş durumun **yönlendiren butonu** için (AN-5 şablonu).
+    @EnvironmentObject private var router: MainFlowRouter
     @State private var bloom: CGFloat = 0
     @State private var orbsIn = false
     @State private var textIn = false
@@ -1183,6 +1211,41 @@ private struct OrderJoinPromise: View {
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(32))
+
+                // ═══ B7 — BAĞ ZİNCİRİ: "oyuncuların da bağ kurabileceği" ═══
+                //
+                // Bu ekran glif ✅ + başlık ✅ + SEBEP ✅ taşıyordu ama AN-5 boş
+                // durum sözleşmesinin DÖRDÜNCÜ parçası — **yönlendiren buton** —
+                // yoktu. Yani oyunun TEK oyuncu-oyuncu bağı olan Orders, üye
+                // olmayana *"doktrin kazan"* diyor ve **nereden** kazanılacağını
+                // söylemiyordu. `referans/24 §3.1`in yasakladığı hâlin kendisi:
+                // *"sonraki adımı tetikleyen somut öğe ne?"*
+                //
+                // KOŞULSUZ, ve bu SUNUCUDAN doğrulandı (tahmin değil):
+                // `orders.service.ts resolveUserOrder` üyeliği **SAHİPLİKTEN**
+                // türetiyor (`userItem.quantity > 0`, BUSHIDO_/TEMPEST_/TETSU_
+                // önekleri) — kuşanmadan değil. Yani bu dal (`me == nil`)
+                // yalnız **hiç doktrin parçası olmayana** görünür; "önce
+                // envanterine bak" demek yanlış olurdu. Ekrandaki metin de
+                // aynı şeyi söylüyor ve DOĞRU söylüyor: *"Own BUSHIDŌ, TEMPEST
+                // or TETSU pieces and you belong."*
+                //
+                // Metin YENİ ANAHTAR DEĞİL: `equip.empty.cta` birebir aynı
+                // eylemi (LFA'ya git) ve aynı varışı anlatıyor; yeni bir dize
+                // eklemek 58-mükerrer borcunun doğuş şeklidir (F3.2).
+                Button {
+                    hapticFeedback()
+                    router.pushLFAPlay()
+                } label: {
+                    Text(AppLocale.t("equip.empty.cta"))
+                        .font(.inter(normalize(13), weight: .black))
+                        .foregroundStyle(Color.colorBackgroundDark)
+                        .padding(.horizontal, normalizeWidth(18))
+                        .padding(.vertical, normalizeHeight(12))
+                        .background(Capsule().fill(Color.brandCyan))
+                }
+                .buttonStyle(LFAPressStyle())
+                .padding(.top, normalizeHeight(14))
             }
             .opacity(textIn ? 1 : 0)
             .offset(y: textIn ? 0 : normalizeHeight(6))

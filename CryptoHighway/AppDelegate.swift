@@ -212,6 +212,9 @@ extension Notification.Name {
 
     /// `-uiProbe forgegate` — B3 kapısının ROTA nöbeti.
     static let debugForgeEquipGate = Notification.Name("debugForgeEquipGate")
+
+    /// `-uiProbe orderjoin` — B7: Orders'ın üye-olmayan dalını zorlar.
+    static let debugForceOrderJoinState = Notification.Name("debugForceOrderJoinState")
     #endif
     static let gameActionPerformed = Notification.Name("gameActionPerformed")
     static let barbellToggled = Notification.Name("barbellToggled")

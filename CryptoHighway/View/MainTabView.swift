@@ -1447,6 +1447,13 @@ struct MainTabView: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 9.0) {
                             NotificationCenter.default.post(name: .debugForgeEquipGate, object: nil)
                         }
+                    case "orderjoin":
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                            router.pushOrderHub()
+                        }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
+                            NotificationCenter.default.post(name: .debugForceOrderJoinState, object: nil)
+                        }
                     default: break
                     }
                 }

@@ -4,7 +4,8 @@
 //
 //  Activity sayfasındaki 3 equipment slot'u (premium görsel dil):
 //  Slot 1 (LFA)      → tıkla → LFA core settings
-//  Slot 2 (TERMINAL) → henüz aktif değil (Soon)
+//  Slot 2 (TERMINAL) → varış yüzeyi YOK: SEALED (rozet 2026-08'de
+//  'Soon'dan çevrildi — 'soon' zımni vaattir, SideMenu hüküm 5 ile aynı sınıf)
 //  Slot 3 (PRO)      → tıkla → Crypto/Pro equipment sayfası
 //
 
@@ -35,7 +36,8 @@ struct LFAEquipmentSection: View {
             )
 
             // Slot 2: TERMINAL equipment — Item Terminal (swap) için.
-            // Henüz aktif değil (Soon badge); fonksiyon korunur.
+            // Varış yüzeyi henüz YOK → SEALED rozeti (zımni vaat taşımayan
+            // dil); yuva SİLİNMEZ, işlev korunur ([[feedback-transform-dont-delete]]).
             premiumSlotCard(
                 name: "TERMINAL",
                 icon: "arrow.left.arrow.right",
@@ -62,7 +64,7 @@ struct LFAEquipmentSection: View {
     /// Premium equipment slot — deep navy gradient bg + cyan laser stroke
     /// gradient + pulsing accent glow + concentric ring around icon. Frame
     /// 80×variable, 10pt vertical padding, icon→name→count akışı korunur.
-    /// `onTap == nil` ise disabled state + Soon badge gösterilir (fonksiyon
+    /// `onTap == nil` ise disabled state + SEALED rozeti gösterilir (fonksiyon
     /// korunur, görsel premium kalır).
     @ViewBuilder
     private func premiumSlotCard(
