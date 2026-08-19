@@ -8,6 +8,26 @@
 //  Sheet artık @AppStorage("app_language") flag'iyle EN/TR content render eder.
 //  TR-only state Apple ban-blocker idi; bilingual switch ile mitigated.
 //
+//  ═══ 🔴 BU BELGE İKİZDİR VE AYRIŞTI (2026-08-19) ═════════════════════════
+//  Yayında İKİ Kullanım Şartları var:
+//    · ASC formundaki URL  → sunucu `legal.route.ts` (kanonik, locale-duyarlı)
+//    · BURASI              → paywall'dan linklenen uygulama-içi kopya
+//  Bu kopya 7 ay bayat kalmıştı (23.01.2026 ↔ sunucuda 09.08.2026) ve Apple'ın
+//  paywall belgesinden İSTEDİĞİ iki maddeyi taşımıyordu:
+//    · 17+ uygunluk beyanı
+//    · Apple Standart EULA atfı + Apple'ın üçüncü-taraf lehdar olduğu
+//  Ayrıca §7 "Google Play Store" diyordu — Guideline 2.3.10 (başka mobil
+//  platform referansı) ve tam da reviewer'ın 3.1.2 için ZORUNLU gittiği ekran.
+//  Üçü de kapatıldı; tarih sunucuyla hizalandı.
+//
+//  ⚠ KALICI RİSK — SÖZLEŞME BURAYA YAZILIR: bu iki belge AYRI YAŞIYOR ve
+//  hiçbir kapı onları karşılaştırmıyor. `legal.route.ts` değişirse BURASI DA
+//  değişmeli; yoksa aynı submission iki farklı sözleşme sunar ve reviewer
+//  hangisinin bağlayıcı olduğunu sormaz, reddeder.
+//  Kalıcı çözüm bu kopyayı sunucudan beslemektir (offline yedekle) — inceleme
+//  açıkken yapılmadı, çünkü compliance yüzeyini aceleyle yeniden kurmak
+//  düzeltmekten daha risklidir. Borç olarak YAZILIYOR, gizlenmiyor.
+//
 
 import SwiftUI
 
@@ -22,7 +42,7 @@ struct TermsOfUseSheet: View {
     }
 
     private var lastUpdatedLabel: String {
-        isTurkish ? "Son Güncelleme: 23.01.2026" : "Last Updated: 2026-01-23"
+        isTurkish ? "Son Güncelleme: 19.08.2026" : "Last Updated: 2026-08-19"
     }
 
     private struct TermSection {
@@ -112,8 +132,28 @@ struct TermsOfUseSheet: View {
                 title: "INTRODUCTION AND PARTIES",
                 content: "These Terms of Use (\"Terms\") govern the use of the CryptoHighway mobile app (\"App\" or \"Service\") developed and operated by PCS Yazılım Organizasyon Limited Şirketi (\"Company\").\n\nBy downloading the App, creating an account, or using it, you confirm that you have read, understood, and accepted these Terms and our Privacy Policy."
             ),
+            // ═══ 🔴 APPLE'IN İKİ ZORUNLU MADDESİ (2026-08-19) ══════════════
+            // Bu sheet paywall'dan linkleniyor — yani Apple 3.1.2'nin EULA
+            // yükümlülüğünü karşılaması gereken belge BU. Ama iki madde
+            // YOKTU ve ikisi de yayındaki /terms belgesinde VARDI:
+            //   · 17+ uygunluk beyanı
+            //   · Apple Standart EULA atfı + Apple'ın üçüncü-taraf lehdar
+            //     olduğu (özel EULA kullanılıyorsa asgari şart)
+            // Reviewer paywall'dan bu belgeyi, ASC formundan ise 15 bölümlük
+            // BAŞKA bir belgeyi görüyordu. Aynı submission iki farklı sözleşme
+            // sunduğunda reviewer hangisinin bağlayıcı olduğunu sormaz.
             TermSection(
                 number: "2.",
+                title: "ELIGIBILITY (17+)",
+                content: "The App is rated 17+ because of its simulated trading and gambling-themed content. You must be at least 17 years old to use the App. By using the App you represent that you are 17 or older and legally permitted to enter into these Terms. If you use the App in a jurisdiction where such use is restricted, you are responsible for compliance with applicable local laws."
+            ),
+            TermSection(
+                number: "3.",
+                title: "LICENSE AND APPLE STANDARD EULA",
+                content: "The Company grants you a limited, non-exclusive, non-transferable, revocable licence to use the App on Apple-branded devices you own or control, as permitted by the App Store Terms of Service.\n\nExcept where these Terms state otherwise, Apple's Standard End User Licence Agreement applies:\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nApple is not a party to these Terms and is not responsible for the App or its content. Apple is a third-party beneficiary of these Terms and is entitled to enforce them against you."
+            ),
+            TermSection(
+                number: "4.",
                 title: "SERVICE DESCRIPTION AND GAME STRUCTURE",
                 // ÇELİŞKİ DÜZELTİLDİ (2026-08-12): bu cümle P1X'in de satın
                 // alınabildiğini söylüyordu. Mağaza tam tersini yazıyor
@@ -125,7 +165,7 @@ struct TermsOfUseSheet: View {
                 content: "CryptoHighway is a mobile strategy game with various mini-games and activities. Players progress by making strategic decisions in a virtual environment.\n\nThe app uses two virtual units: \"Gold\" and \"P1X\". Gold can be earned in play or acquired through in-app purchases. P1X is earned in play only and is never sold for real money. These units are used for in-game mechanics and to spend on in-game items."
             ),
             TermSection(
-                number: "3.",
+                number: "5.",
                 title: "VIRTUAL ASSETS, VIRTUAL CURRENCY AND OWNERSHIP",
                 content: """
                 A. No Real-World Monetary Value
@@ -142,12 +182,12 @@ struct TermsOfUseSheet: View {
                 """
             ),
             TermSection(
-                number: "4.",
+                number: "6.",
                 title: "GAME MECHANICS AND VIRTUAL ECONOMY",
                 content: "This app is a fully virtual gameplay experience. In-game currencies (P1X, Gold) and items hold no real-world value. In-game buy-and-sell mechanics are entirely part of the gameplay experience and are unrelated to real financial transactions."
             ),
             TermSection(
-                number: "5.",
+                number: "7.",
                 title: "USER ACCOUNT AND PROHIBITED ACTIVITIES",
                 content: """
                 A. Account Security
@@ -161,12 +201,12 @@ struct TermsOfUseSheet: View {
                 """
             ),
             TermSection(
-                number: "6.",
+                number: "8.",
                 title: "WARRANTY DISCLAIMER AND LIABILITY LIMIT",
                 content: "The app is provided \"as-is\". The Company does not warrant flawlessness regarding technical errors, server outages, or data losses (including virtual balance errors). To the extent permitted by law, the Company is not liable for any damages arising from the loss of in-game virtual assets."
             ),
             TermSection(
-                number: "7.",
+                number: "9.",
                 title: "IN-APP PURCHASES AND REFUNDS",
                 // ABONELİK ŞARTLARI (2026-08-12) — Apple 3.1.2, bu belge
                 // paywall'dan linklenen EULA'dır ve abonelik hakkında TEK
@@ -174,20 +214,20 @@ struct TermsOfUseSheet: View {
                 // Metin uydurulmadı: paywall şeridinin (`PurchaseScreen:200`)
                 // ve ASC ürün kopyasının (`docs/asc-product-metadata.md:49`)
                 // aynı cümlesi.
-                content: "In-app purchases are made through Apple App Store and Google Play Store payment systems. Refund requests are subject to the refund policy of the relevant store. The Company does not issue direct cash refunds at its own initiative.\n\nSubscriptions are billed monthly and renew automatically unless auto-renew is turned off at least 24 hours before the end of the current period. Your account is charged for renewal within 24 hours prior to the end of the current period. You can manage or cancel a subscription at any time in Settings → Apple ID → Subscriptions; cancellation takes effect at the end of the paid period, and the remaining days stay available until then."
+                content: "In-app purchases are processed by Apple through the App Store using StoreKit. Refund requests are handled by Apple and can be submitted at https://reportaproblem.apple.com. The Company does not issue direct cash refunds at its own initiative.\n\nSubscriptions are billed monthly and renew automatically unless auto-renew is turned off at least 24 hours before the end of the current period. Your account is charged for renewal within 24 hours prior to the end of the current period. You can manage or cancel a subscription at any time in Settings → Apple ID → Subscriptions; cancellation takes effect at the end of the paid period, and the remaining days stay available until then."
             ),
             TermSection(
-                number: "8.",
+                number: "10.",
                 title: "CHANGES AND TERMINATION",
                 content: "The Company reserves the right to update these Terms at any time. If the user violates these Terms, the Company may suspend or terminate the user's account, which may result in the forfeiture of any virtual items in that account. Virtual items are licensed, not owned, and have no real-world monetary value."
             ),
             TermSection(
-                number: "9.",
+                number: "11.",
                 title: "GOVERNING JURISDICTION",
                 content: "In the resolution of any disputes arising from these Terms, the laws of the Republic of Türkiye apply, and the courts and execution offices of Istanbul are competent."
             ),
             TermSection(
-                number: "10.",
+                number: "12.",
                 title: "CONTACT",
                 content: """
                 For app-related support, suggestions, and complaints:
@@ -211,11 +251,21 @@ struct TermsOfUseSheet: View {
             ),
             TermSection(
                 number: "2.",
+                title: "UYGUNLUK (17+)",
+                content: "Uygulama, simüle ticaret ve kumar temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olmanız gerekir. Uygulamayı kullanarak 17 yaşından büyük olduğunuzu ve bu Şartları kabul etmeye hukuken ehil olduğunuzu beyan edersiniz. Uygulamayı, bu tür kullanımın kısıtlandığı bir ülkede kullanıyorsanız yerel mevzuata uyum sizin sorumluluğunuzdadır."
+            ),
+            TermSection(
+                number: "3.",
+                title: "LİSANS VE APPLE STANDART EULA",
+                content: "Şirket size, App Store Hizmet Şartlarının izin verdiği ölçüde, sahibi olduğunuz veya kontrol ettiğiniz Apple markalı cihazlarda Uygulamayı kullanmanız için sınırlı, münhasır olmayan, devredilemez ve geri alınabilir bir lisans verir.\n\nBu Şartlarda aksi belirtilmedikçe Apple'ın Standart Son Kullanıcı Lisans Sözleşmesi geçerlidir:\nhttps://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n\nApple bu Şartların tarafı değildir ve Uygulamadan ya da içeriğinden sorumlu değildir. Apple bu Şartların üçüncü-taraf lehdarıdır ve Şartları size karşı icra etme hakkına sahiptir."
+            ),
+            TermSection(
+                number: "4.",
                 title: "HİZMETİN TANIMI VE OYUN YAPISI",
                 content: "CryptoHighway, çeşitli mini oyunlar ve aktiviteler içeren bir mobil strateji oyunudur. Oyuncular sanal bir ortamda stratejik kararlar alarak ilerler.\n\nUygulama içerisinde iki temel sanal birim bulunmaktadır: \"Gold\" ve \"P1X\". Gold, oyun içi aktivitelerle kazanılabilir ya da uygulama içi satın alma yoluyla edinilebilir. P1X yalnızca oyun içinde kazanılır ve gerçek parayla asla satılmaz. Bu birimler, oyun içi mekaniklerde kullanılır ve oyun içi öğeler (Itemler) satın almak için harcanır."
             ),
             TermSection(
-                number: "3.",
+                number: "5.",
                 title: "SANAL VARLIKLAR, SANAL PARA VE MÜLKİYET",
                 content: """
                 A. Gerçek Parasal Değeri Yoktur
@@ -232,12 +282,12 @@ struct TermsOfUseSheet: View {
                 """
             ),
             TermSection(
-                number: "4.",
+                number: "6.",
                 title: "OYUN MEKANİKLERİ VE SANAL EKONOMİ",
                 content: "Bu uygulama tamamen sanal bir oyun deneyimidir. Oyun içi para birimleri (P1X, Gold) ve item'lar gerçek dünyada herhangi bir değer taşımaz. Oyun içi alım-satım mekanikleri tamamen oyun deneyiminin bir parçasıdır ve gerçek finansal işlemlerle ilişkisi yoktur."
             ),
             TermSection(
-                number: "5.",
+                number: "7.",
                 title: "KULLANICI HESABI VE YASAKLI FAALİYETLER",
                 content: """
                 A. Hesap Güvenliği
@@ -251,27 +301,27 @@ struct TermsOfUseSheet: View {
                 """
             ),
             TermSection(
-                number: "6.",
+                number: "8.",
                 title: "GARANTİDEN FERAGAT VE SORUMLULUK SINIRI",
                 content: "Uygulama \"olduğu gibi\" sunulmaktadır. Şirket; teknik hatalar, sunucu kesintileri veya veri kayıpları (sanal bakiye hataları dahil) konusunda kusursuzluk garantisi vermez. Hukukun izin verdiği ölçüde Şirket, oyun içi sanal varlıkların kaybından doğabilecek hiçbir zarardan sorumlu tutulamaz."
             ),
             TermSection(
-                number: "7.",
+                number: "9.",
                 title: "UYGULAMA İÇİ SATIN ALIMLAR VE İADELER",
-                content: "Uygulama içi satın alımlar, Apple App Store ve Google Play Store ödeme sistemleri üzerinden gerçekleştirilir. İade talepleri, ilgili mağazanın (Store) iade politikalarına tabidir. Şirket, kendi inisiyatifiyle doğrudan nakit iadesi yapmaz.\n\nAbonelikler aylık faturalandırılır ve mevcut dönemin bitiminden en az 24 saat önce otomatik yenileme kapatılmadıkça kendiliğinden yenilenir. Yenileme ücreti, mevcut dönemin bitiminden önceki 24 saat içinde hesabınızdan tahsil edilir. Aboneliğinizi istediğiniz zaman Ayarlar → Apple Kimliği → Abonelikler üzerinden yönetebilir ya da iptal edebilirsiniz; iptal, ödenmiş dönemin sonunda geçerli olur ve kalan günler o ana dek kullanılabilir kalır."
+                content: "Uygulama içi satın alımlar, Apple tarafından App Store üzerinden StoreKit ile işlenir. İade talepleri Apple tarafından karşılanır ve https://reportaproblem.apple.com adresinden iletilebilir. Şirket, kendi inisiyatifiyle doğrudan nakit iadesi yapmaz.\n\nAbonelikler aylık faturalandırılır ve mevcut dönemin bitiminden en az 24 saat önce otomatik yenileme kapatılmadıkça kendiliğinden yenilenir. Yenileme ücreti, mevcut dönemin bitiminden önceki 24 saat içinde hesabınızdan tahsil edilir. Aboneliğinizi istediğiniz zaman Ayarlar → Apple Kimliği → Abonelikler üzerinden yönetebilir ya da iptal edebilirsiniz; iptal, ödenmiş dönemin sonunda geçerli olur ve kalan günler o ana dek kullanılabilir kalır."
             ),
             TermSection(
-                number: "8.",
+                number: "10.",
                 title: "DEĞİŞİKLİKLER VE FESİH",
                 content: "Şirket, bu şartları dilediği zaman güncelleme hakkını saklı tutar. Kullanıcının bu Şartları ihlal etmesi durumunda, Şirket kullanıcının hesabını askıya alabilir veya sonlandırabilir; bu durumda hesaptaki sanal öğeler geçerliliğini yitirebilir. Sanal öğeler lisanslıdır, mülkiyet konusu değildir ve gerçek dünyada parasal değeri yoktur."
             ),
             TermSection(
-                number: "9.",
+                number: "11.",
                 title: "YETKİLİ MAHKEME",
                 content: "Bu Şartlardan doğabilecek her türlü ihtilafın çözümünde, Türkiye Cumhuriyeti Kanunları geçerli olup, İstanbul Mahkemeleri ve İcra Daireleri yetkilidir."
             ),
             TermSection(
-                number: "10.",
+                number: "12.",
                 title: "İLETİŞİM",
                 content: """
                 Uygulama ile ilgili destek, öneri ve şikayetleriniz için:
