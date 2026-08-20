@@ -3141,3 +3141,13 @@
 "market.harvest.confirm" = "Harvest %@ positions for %@ P1X earned. Fee: %@ GOLD. Proceed?";
 "market.harvest.cta" = "Confirm";
 "market.harvest.cta.busy" = "Realizing...";
+
+/* ── ABONELİK DURUMU — çelişik etiket düzeltmesi (2026-08-20) ──────────────
+   Eski hâl "Expires" + "Auto-Renew: On" satırlarını YAN YANA basıyordu:
+   biri "biter" diyor, öteki "yenilenir". Yenileme açıkken tarih bir BİTİŞ
+   değil, SONRAKİ TAHSİLAT tarihidir. Etiket artık durumu okur.            */
+"subs.renewsOn" = "Renews";
+"subs.expiresOn" = "Expires";
+"subs.autoRenew" = "Auto-Renew";
+"subs.autoRenew.on" = "On";
+"subs.autoRenew.off" = "Off";

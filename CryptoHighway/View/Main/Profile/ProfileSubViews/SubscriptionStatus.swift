@@ -128,9 +128,27 @@ struct SubscriptionStatus: View {
             } else {
                 // Paid IAP subscription — show expiry + auto-renew + Apple
                 // subscription management deep-link.
+                // 🔴 AYNI KARTTA İKİ ÇELİŞİK CÜMLE (2026-08-20).
+                //
+                // Eski hâl bu iki satırı YAN YANA basıyordu:
+                //     Expires      18 Sep 2026
+                //     Auto-Renew   On
+                // Oyuncu için bu bir çelişkidir: biri "biter" diyor, öteki
+                // "kendini yeniler". Otomatik yenileme AÇIKKEN o tarih bir
+                // BİTİŞ değil, bir SONRAKİ TAHSİLAT tarihidir.
+                //
+                // Bedeli para yüzeyinde: ödemiş abone "aboneliğim bitiyor"
+                // sanıp ya iptal eder ya ikinci kez satın alır. Ve bu, oyunun
+                // "ekrandaki her sayı doğruyu söyler" sözünün geçerli olduğu
+                // en hassas yer — abonenin kendi kartı.
+                //
+                // Etiket artık DURUMU okuyor: yenileme açıksa "Renews",
+                // kapalıysa "Expires". Aynı tarih, doğru ad.
                 if let expiryDate = sub.expiryDate {
                     HStack {
-                        Text("Expires")
+                        Text(sub.isAutoRenewing
+                             ? AppLocale.t("subs.renewsOn")
+                             : AppLocale.t("subs.expiresOn"))
                             .font(.inter(normalize(14), weight: .medium))
                             .foregroundStyle(.colorTextDark.opacity(0.6))
                         Spacer()
@@ -141,11 +159,13 @@ struct SubscriptionStatus: View {
                 }
 
                 HStack {
-                    Text("Auto-Renew")
+                    Text(AppLocale.t("subs.autoRenew"))
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                     Spacer()
-                    Text(sub.isAutoRenewing ? "On" : "Off")
+                    Text(sub.isAutoRenewing
+                         ? AppLocale.t("subs.autoRenew.on")
+                         : AppLocale.t("subs.autoRenew.off"))
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(sub.isAutoRenewing ? .brand : .colorTextDark.opacity(0.5))
                 }

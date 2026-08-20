@@ -3077,3 +3077,10 @@
 "market.harvest.confirm" = "%@ pozisyon hasat edilecek, kazanç %@ P1X. Ücret: %@ GOLD. Devam edilsin mi?";
 "market.harvest.cta" = "Onayla";
 "market.harvest.cta.busy" = "Realize ediliyor...";
+
+/* ── ABONELİK DURUMU — çelişik etiket düzeltmesi (2026-08-20) ────────────── */
+"subs.renewsOn" = "Yenilenir";
+"subs.expiresOn" = "Bitiş";
+"subs.autoRenew" = "Otomatik Yenileme";
+"subs.autoRenew.on" = "Açık";
+"subs.autoRenew.off" = "Kapalı";
