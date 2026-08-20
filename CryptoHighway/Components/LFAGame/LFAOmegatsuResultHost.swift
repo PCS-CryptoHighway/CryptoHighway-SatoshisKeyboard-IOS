@@ -620,11 +620,22 @@ struct LFAOmegatsuResultHost: View {
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(Color.brandAmber)
                             .shadow(color: Color.brandAmber.opacity(0.6), radius: 8)
-                        Text("FIRST STREAK!")
+                        // GEREK-0283 (2026-08-20) — DOĞRULANAMAYAN İDDİA KALDIRILDI.
+                        // Eski metin "FIRST STREAK!" idi: uygulamanın BİLEMEYECEĞİ
+                        // bir üstünlük iddiası. Tetikleyici sunucunun `currentStreak
+                        // == 1`i + cihaz-yerel tek-atış bayrağı; üçüncü zincirini
+                        // kuran ve uygulamayı silip kurmuş bir oyuncu "İLK" ibaresini
+                        // yanlış olarak okur. `DAY ONE` ise HER KOŞULDA doğrudur —
+                        // streak fiilen 1'dir. Deponun kendi kanonik dili
+                        // (`streak.phase.dayOne` · StreakHubView "BEGIN THE CHAIN").
+                        // ZeroLaw glifi olduğu için [K] — iki dilde de EN kalır;
+                        // altındaki betimleyici satır [Ç] ve artık çevrili.
+                        // ⚠ Tören zamanlaması/spring/ölçek/ses AYNEN — yalnız metin.
+                        Text(verbatim: "DAY ONE")
                             .font(.inter(normalize(11), weight: .black))
                             .foregroundStyle(.colorTextDark)
                             .tracking(2)
-                        Text("Show up tomorrow to keep it alive")
+                        Text(AppLocale.t("streak.first.keepAlive"))
                             .font(.inter(normalize(10), weight: .medium))
                             .foregroundStyle(.colorTextDark.opacity(0.6))
                     }

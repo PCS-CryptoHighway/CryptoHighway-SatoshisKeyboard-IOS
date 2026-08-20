@@ -1412,6 +1412,7 @@
 /* PnL Analizi — ekranın ileri yolu yoktu (ADIM 7) */
 "pnl.analysis.cta.terminal" = "TERMİNALE DÖN";
 "streak.phase.dayOne" = "Birinci gün — bugün başla";
+"streak.first.keepAlive" = "Zinciri yaşatmak için yarın da gel";
 "streak.phase.activeToday" = "Bugün aktif";
 "streak.phase.playToday" = "Streak'ini korumak için bugün oyna";
 "streak.phase.broken" = "Streak kırıldı — bugün yeniden başlat";
