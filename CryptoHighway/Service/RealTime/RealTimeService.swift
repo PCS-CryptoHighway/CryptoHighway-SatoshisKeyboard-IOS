@@ -354,7 +354,9 @@ public final class RealTimeService: NSObject {
         if currentState == .connected || isConnecting {
             return
         }
+        #if DEBUG
         print("🔵 WS connect() called")
+        #endif
         workQueue.async { [weak self] in
             guard let self else { return }
             self.isUserInitiatedClose = false
@@ -477,12 +479,16 @@ public final class RealTimeService: NSObject {
             return
         }
         guard task == nil, !isConnecting else {
+            #if DEBUG
             print("🔵 WS connectInternal SKIPPED - task:\(task != nil) isConnecting:\(isConnecting)")
+            #endif
             return
         }
         isConnecting = true
         isSessionReplaced = false   // Yeni bağlantıda flag'i sıfırla
+        #if DEBUG
         print("🔵 WS connectInternal START - getting token...")
+        #endif
         statePublisher.send(.connecting)
 
         Task { [weak self] in
@@ -502,7 +508,9 @@ public final class RealTimeService: NSObject {
 
                 self.workQueue.async { [weak self] in
                     guard let self else { return }
+                    #if DEBUG
                     print("🟢 WS creating task for URL: \(request.url?.absoluteString ?? "nil")")
+                    #endif
                     let t = self.session.webSocketTask(with: request)
                     self.task = t
                     self.isConnecting = false
@@ -516,7 +524,9 @@ public final class RealTimeService: NSObject {
                     // (handleText case "subscribed") — handshake ≠ alive.
                 }
             } catch {
+                #if DEBUG
                 print("🔴 WS connectInternal FAILED: \(error)")
+                #endif
                 self.isConnecting = false
                 self.handleFailure(error)
             }
@@ -571,10 +581,14 @@ public final class RealTimeService: NSObject {
 
     private func sendSubscribe(topics: [Topic], positionIds: [String]?) {
         guard task != nil else {
+            #if DEBUG
             print("🔴 WS sendSubscribe SKIPPED (no task) topics: \(topics.map { $0.rawValue })")
+            #endif
             return
         }
+        #if DEBUG
         print("🟢 WS sendSubscribe topics: \(topics.map { $0.rawValue })")
+        #endif
         let msg = SubscribeMessage(
             payload: .init(topics: topics, positionIds: positionIds)
         )
@@ -641,7 +655,9 @@ public final class RealTimeService: NSObject {
             case "lfa:state_update", "lfa:action_rejected", "pnlUpdate", "equityUpdate", "market:price_update":
                 break
             default:
+                #if DEBUG
                 print("🔵 WS received: \(peek.type)")
+                #endif
             }
             switch peek.type {
             case "onlineCount":
@@ -686,9 +702,13 @@ public final class RealTimeService: NSObject {
                     let domainModel = env.payload.toDomain()
                     equityUpdates.send(domainModel)
                 } catch {
+                    #if DEBUG
                     print("🔴 WS equityUpdate DECODE FAILED: \(error)")
+                    #endif
                     if let text = String(data: data, encoding: .utf8) {
+                        #if DEBUG
                         print("🔴 WS equityUpdate raw: \(text.prefix(300))")
+                        #endif
                     }
                 }
 
@@ -707,9 +727,13 @@ public final class RealTimeService: NSObject {
                         fireStacks: p.fireStacks ?? 0
                     ))
                 } catch {
+                    #if DEBUG
                     print("🔴 WS lfa:state_update DECODE FAILED: \(error)")
+                    #endif
                     if let text = String(data: data, encoding: .utf8) {
+                        #if DEBUG
                         print("🔴 WS lfa:state_update raw: \(text.prefix(300))")
+                        #endif
                     }
                 }
 
@@ -732,9 +756,13 @@ public final class RealTimeService: NSObject {
                         isFirstChainOfDay: p.isFirstChainOfDay ?? false
                     ))
                 } catch {
+                    #if DEBUG
                     print("🔴 WS lfa:omegatsu_result DECODE FAILED: \(error)")
+                    #endif
                     if let text = String(data: data, encoding: .utf8) {
+                        #if DEBUG
                         print("🔴 WS lfa:omegatsu_result raw: \(text.prefix(300))")
+                        #endif
                     }
                 }
 
@@ -743,9 +771,13 @@ public final class RealTimeService: NSObject {
                     let env = try decoder.decode(LFAActionRejectionEnvelope.self, from: data)
                     lfaActionRejections.send(LFAActionRejection(reason: env.payload.reason))
                 } catch {
+                    #if DEBUG
                     print("🔴 WS lfa:action_rejected DECODE FAILED: \(error)")
+                    #endif
                     if let text = String(data: data, encoding: .utf8) {
+                        #if DEBUG
                         print("🔴 WS lfa:action_rejected raw: \(text.prefix(300))")
+                        #endif
                     }
                 }
 
@@ -753,7 +785,9 @@ public final class RealTimeService: NSObject {
                 // Server bizi yeni bir session ile replace etti (aynı kullanıcı yeni bağlantı açtı).
                 // Bu close() intentional — reconnect loop'u tetiklememeli.
                 // isUserInitiatedClose ile aynı etkiyi yaratıyoruz ama semantik ayrı tutuyoruz.
+                #if DEBUG
                 print("🟡 WS sessionReplaced — suppressing reconnect")
+                #endif
                 self.workQueue.async { [weak self] in
                     guard let self else { return }
                     self.isSessionReplaced = true
@@ -769,7 +803,9 @@ public final class RealTimeService: NSObject {
                 // Server token'ın expire olmak üzere olduğunu bildiriyor.
                 // Yeni WS AÇMA — bu replacement loop'unu tetikler.
                 // Mevcut connection üzerinden token'ı yenile ve refreshAuth gönder.
+                #if DEBUG
                 print("🟡 WS reauthRequired — refreshing token inline")
+                #endif
                 Task { [weak self] in
                     guard let self else { return }
                     do {
@@ -782,10 +818,14 @@ public final class RealTimeService: NSObject {
                         self.workQueue.async { [weak self] in
                             guard let self else { return }
                             self.sendJSON(RefreshAuthMsg(payload: .init(token: freshToken)))
+                            #if DEBUG
                             print("🟢 WS refreshAuth sent inline")
+                            #endif
                         }
                     } catch {
+                        #if DEBUG
                         print("🔴 WS reauthRequired token refresh failed: \(error)")
+                        #endif
                     }
                 }
 

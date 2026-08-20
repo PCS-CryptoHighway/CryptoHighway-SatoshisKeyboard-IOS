@@ -28,10 +28,11 @@ struct UserPastRankEntry: Codable, Identifiable {
     var id: String { "\(periodStart)-\(rank)" }
 
     var formattedScore: String {
-        let value = Double(score) ?? 0
-        if value >= 1_000_000 { return String(format: "%.1fM", value / 1_000_000) }
-        if value >= 1_000 { return String(format: "%.1fK", value / 1_000) }
-        return String(format: "%.0f", value)
+        // SAYI POLİTİKASI §7b.5 — HALF-UP İHLALİ FIX (2026-08-20).
+        // bestScore 1_999_999 iken ekran "2.0M" yazıyordu: oyuncuya YAPMADIĞI
+        // işin kredisi. Kanonik geçit floor'lar → "1.9M". EFFORT sınıfı sayı
+        // asla yukarı yuvarlanmaz.
+        formatToShortNumber(Double(score) ?? 0)
     }
 
     var formattedPeriod: String {
@@ -52,10 +53,11 @@ struct AllTimeRankInfo: Codable {
 
     var formattedScore: String {
         guard let score else { return "-" }
-        let value = Double(score) ?? 0
-        if value >= 1_000_000 { return String(format: "%.1fM", value / 1_000_000) }
-        if value >= 1_000 { return String(format: "%.1fK", value / 1_000) }
-        return String(format: "%.0f", value)
+        // SAYI POLİTİKASI §7b.5 — HALF-UP İHLALİ FIX (2026-08-20).
+        // bestScore 1_999_999 iken ekran "2.0M" yazıyordu: oyuncuya YAPMADIĞI
+        // işin kredisi. Kanonik geçit floor'lar → "1.9M". EFFORT sınıfı sayı
+        // asla yukarı yuvarlanmaz.
+        return formatToShortNumber(Double(score) ?? 0)
     }
 }
 

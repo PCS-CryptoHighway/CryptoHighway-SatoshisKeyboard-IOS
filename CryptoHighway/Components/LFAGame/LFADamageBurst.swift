@@ -80,9 +80,11 @@ enum DamageBurstEmitter {
 
     /// Burst sayı formatı — pixel-art kısaltma (B/M/K). "$" yok (sim/no-real-money).
     static func formatBurst(_ value: Int) -> String {
-        if value >= 1_000_000_000 { return String(format: "%.1fB", Double(value) / 1e9) }
-        if value >= 1_000_000     { return String(format: "%.1fM", Double(value) / 1e6) }
-        if value >= 1_000         { return String(format: "%.1fK", Double(value) / 1e3) }
-        return "\(value)"
+        // SAYI POLİTİKASI §7b.5 — HALF-UP İHLALİ FIX (2026-08-20).
+        // Yerel `String(format: "%.1fK")` HALF-UP yuvarlar: 1_999_999 → "2.0M".
+        // "hiçbir yuvarlama oyuncunun LEHİNE olamaz" (TrueScale.swift başlığı) →
+        // kanonik geçit floor'lar ve kademe atlamasını da klipler (999_999 → "999.9K",
+        // yereldeki hâli "1000.0K" idi).
+        formatToShortNumber(value)
     }
 }

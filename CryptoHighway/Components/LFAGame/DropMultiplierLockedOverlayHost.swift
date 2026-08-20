@@ -250,10 +250,12 @@ struct DropMultiplierLockedOverlayHost: View {
     }
 
     private func formatMul(_ value: Double) -> String {
-        if value >= 1_000_000_000 { return String(format: "%.1fB", value / 1_000_000_000) }
-        if value >= 1_000_000     { return String(format: "%.1fM", value / 1_000_000) }
-        if value >= 1_000         { return String(format: "%.1fK", value / 1_000) }
-        return "\(Int(value))"
+        // SAYI POLİTİKASI §7b.5 — HALF-UP İHLALİ FIX (2026-08-20).
+        // Yerel `String(format: "%.1fK")` HALF-UP yuvarlar: 1_999_999 → "2.0M".
+        // "hiçbir yuvarlama oyuncunun LEHİNE olamaz" (TrueScale.swift başlığı) →
+        // kanonik geçit floor'lar ve kademe atlamasını da klipler (999_999 → "999.9K",
+        // yereldeki hâli "1000.0K" idi).
+        formatToShortNumber(value)
     }
 
     // MARK: - Snapshot

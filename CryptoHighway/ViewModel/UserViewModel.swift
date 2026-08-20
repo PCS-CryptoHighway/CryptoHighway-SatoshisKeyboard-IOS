@@ -371,7 +371,9 @@ final class UserViewModel: ObservableObject {
             Auth.auth().revokeToken(withAuthorizationCode: authCode) { [weak self] error in
                 if let error {
                     // Non-fatal (kod süresi dolmuş olabilir); log yeter.
+                    #if DEBUG
                     print("SIWA revoke failed (non-fatal): \(error.localizedDescription)")
+                    #endif
                 }
                 Task { @MainActor [weak self] in
                     self?.performFirebaseDelete(onSuccess: onSuccess)

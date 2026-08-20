@@ -246,8 +246,14 @@ struct ForgeAnimationOverlay: View {
         let cost = result.costPaid
         let parts: [String] = {
             var p: [String] = []
-            if cost.p1xAmount > 0 { p.append("\(formatCompact(cost.p1xAmount)) P1X") }
-            if cost.goldAmount > 0 { p.append("\(formatCompact(Double(cost.goldAmount))) GOLD") }
+            // SAYI POLİTİKASI §7b.2 — LEDGER LINE FIX (2026-08-20).
+            // Bu satır FİİLEN ÖDENEN bedeli basar → "maliyet/fiyat etiketi"
+            // FACT'tir: "ASLA ölçeklenmez, ASLA gizlenmez, ASLA kısaltılmaz."
+            // Eskiden `formatCompact` hem kısaltıyor hem HALF-UP yuvarlıyordu
+            // (45_600 GOLD → "46K"). Oyuncunun ıska attığı anda ne ödediğini
+            // TAM görmesi bu ekranın tek işi.
+            if cost.p1xAmount > 0 { p.append("\(TrueScale.exactAmount(cost.p1xAmount)) P1X") }
+            if cost.goldAmount > 0 { p.append("\(TrueScale.exact(cost.goldAmount)) GOLD") }
             if result.boostItemsUsed > 0 { p.append("\(result.boostItemsUsed)× BOOST SCROLL") }
             return p
         }()
@@ -276,13 +282,6 @@ struct ForgeAnimationOverlay: View {
             .foregroundStyle(.colorTextDark.opacity(0.4))
             .tracking(1)
         }
-    }
-
-    /// 1.2M / 45K / 900 — para satırında genişlik zıplamasını da önler.
-    private func formatCompact(_ v: Double) -> String {
-        if v >= 1_000_000 { return String(format: "%.1fM", v / 1_000_000) }
-        if v >= 1_000 { return String(format: "%.0fK", v / 1_000) }
-        return String(format: "%.0f", v)
     }
 
     private var failContent: some View {

@@ -774,23 +774,18 @@ struct StreakHubView: View {
     /// bilgisi burada mühürlü kalır (silinmez): streak çarpanı ileride
     /// SUNUCUDAN gelen bir alanla geri döndüğünde basılacağı yer burasıdır.
     private func formatMultiplier(_ value: Double) -> String {
-        if value >= 1_000_000_000 {
-            return String(format: "%.1fB", value / 1_000_000_000)
-        }
-        if value >= 1_000_000 {
-            return String(format: "%.1fM", value / 1_000_000)
-        }
-        if value >= 1_000 {
-            return String(format: "%.1fK", value / 1_000)
-        }
-        return "\(Int(value))"
+        // SAYI POLİTİKASI §7b.5 (2026-08-20): mühür KORUNDU (silinmez), ama
+        // gövde kanonik floor geçidine devredildi — diriltildiği gün HALF-UP
+        // ile dirilmesin. Kusurlu biçimi mühürlemek, kusuru mühürlemektir.
+        formatToShortNumber(value)
     }
 
     /// Tier rate formatı: 0.001% → 1.5K% → 1M%
     /// Cap %1.000.000; 100 üstü değerler "guaranteed" anlamı taşır ama büyüklük gösterilir.
     private func formatTierRate(_ value: Double) -> String {
         if value >= 1_000_000 { return "1M%" }
-        if value >= 1_000 { return String(format: "%.1fK%%", value / 1_000) }
+        // §7b.5: floor geçidi + "%" — yerel "%.1fK%%" HALF-UP idi (2_950 → "3.0K%").
+        if value >= 1_000 { return formatToShortNumber(value) + "%" }
         if value >= 100 { return String(format: "%.0f%%", value) }
         if value >= 1 { return String(format: "%.1f%%", value) }
         if value >= 0.01 { return String(format: "%.2f%%", value) }

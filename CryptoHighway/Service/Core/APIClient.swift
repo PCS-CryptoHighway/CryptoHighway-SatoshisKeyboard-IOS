@@ -226,9 +226,15 @@ final class APIClient {
                 }
                 guard (200..<300).contains(http.statusCode) else {
                     let msg = String(data: output.data, encoding: .utf8)
+                    #if DEBUG
                     print("🚨 BACKEND API ERROR 🚨 Status: \(http.statusCode)")
+                    #endif
+                    #if DEBUG
                     print("🚨 URL: \(http.url?.absoluteString ?? "Unknown URL")")
+                    #endif
+                    #if DEBUG
                     print("🚨 PAYLOAD: \(msg ?? "No payload")")
+                    #endif
                     throw APIError.server(status: http.statusCode, message: msg)
                 }
                 if http.statusCode == 204 || output.data.isEmpty {

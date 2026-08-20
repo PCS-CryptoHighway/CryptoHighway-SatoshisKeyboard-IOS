@@ -150,11 +150,14 @@ struct CoinStatsCard: View {
     }
 
     private func formatCount(_ value: Int) -> String {
-        switch value {
-        case 1_000_000...: return String(format: "%.1fM", Double(value) / 1_000_000)
-        case 1_000...:     return String(format: "%.2fK", Double(value) / 1_000)
-        default:           return "\(value)"
-        }
+        // SAYI POLİTİKASI §7b.5 — HALF-UP İHLALİ FIX (2026-08-20).
+        // Yerel `String(format: "%.1fK")` HALF-UP yuvarlar: 1_999_999 → "2.0M".
+        // "hiçbir yuvarlama oyuncunun LEHİNE olamaz" (TrueScale.swift başlığı) →
+        // kanonik geçit floor'lar ve kademe atlamasını da klipler (999_999 → "999.9K",
+        // yereldeki hâli "1000.0K" idi).
+        // Kardeşi `formatShort` (para yolu) zaten bu geçitten geçiyordu;
+        // 24s işlem ADEDİ olan bu yol geride kalmıştı.
+        formatToShortNumber(value)
     }
 }
 

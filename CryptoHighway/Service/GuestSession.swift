@@ -199,7 +199,9 @@ final class GuestSession: ObservableObject {
             AnalyticsManager.shared.track("guest_link_self_repaired")
         } catch {
             // 403 EMAIL_PROOF_REQUIRED dahil: işaret kalır, sessiz log.
+            #if DEBUG
             print("[GuestSession] pending link repair failed: " + error.localizedDescription)
+            #endif
         }
     }
 
