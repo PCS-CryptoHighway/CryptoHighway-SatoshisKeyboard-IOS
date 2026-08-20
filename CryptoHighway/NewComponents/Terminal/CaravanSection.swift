@@ -226,14 +226,40 @@ struct CaravanSection: View {
     // MARK: - Dalga 8 (FAZ-1) — OFFERS mini-ray
 
     /// En iyi Gold/USD oranlı paket (dalga 4'ün gerçek-oran hesabı).
+    // GEREK-1218 FIX (2026-08-20) — "BEST RATE" KATALOĞA DEĞİL ÖDENENE BAKAR.
+    //
+    // Eski hâl `pack.defaultPrice`i (katalog USD'si) okuyordu; oyuncu ise
+    // StoreKit'in storefront fiyatını öder. Apple fiyat bantları storefront'lar
+    // arasında doğrusal eşlenmez → rozet, oyuncunun PARA BİRİMİNDE en iyi
+    // olmayan paketi "BEST RATE" diye işaretleyebiliyordu.
+    //
+    // Bu dosya AYNI kusuru `starterDisplayPrice` için ZATEN kapatmıştı
+    // (*"TR/EU storefront'ta gördüğün ≠ ödediğin oluyordu"*) — ikizi geride
+    // kalmıştı. [[feedback-ikiz-ekran]]
+    //
+    // Emsal birebir `PurchaseScreen.bestRateID`: (a) fiyat StoreKit'ten gelir,
+    // (b) paketlerin HEPSİ fiyatlanamıyorsa rozet HİÇ çizilmez — eski
+    // `guard … else { return 0 }` fiyatsız paketi elemek yerine 0 puanlıyordu,
+    // yani `max` yine bir şey döndürüyordu. Ölçülemeyeni "en kötü" saymak da
+    // bir iddiadır. (c) tek paket varken "en iyisi" demek anlamsızdır.
     private var bestGoldPack: CaravanTopups? {
-        caravanTopupsVM.gold.max { goldRate($0) < goldRate($1) }
+        let paketler = caravanTopupsVM.gold
+        guard paketler.count > 1 else { return nil }
+        let oranli = paketler.compactMap { p -> (CaravanTopups, Double)? in
+            guard let r = goldRate(p) else { return nil }
+            return (p, r)
+        }
+        guard oranli.count == paketler.count else { return nil }
+        return oranli.max { $0.1 < $1.1 }?.0
     }
 
-    private func goldRate(_ pack: CaravanTopups) -> Double {
+    /// Gold/para-birimi kuru — fiyatlanamıyorsa `nil` (0 DEĞİL).
+    private func goldRate(_ pack: CaravanTopups) -> Double? {
         let amount = Double(pack.amount) ?? 0
-        let price = Double(pack.defaultPrice) ?? .infinity
-        guard price > 0, price.isFinite else { return 0 }
+        guard let product = iapManager.products.first(where: { $0.id == pack.appleProductId })
+        else { return nil }
+        let price = NSDecimalNumber(decimal: product.price).doubleValue
+        guard price > 0, amount > 0 else { return nil }
         return amount / price
     }
 
