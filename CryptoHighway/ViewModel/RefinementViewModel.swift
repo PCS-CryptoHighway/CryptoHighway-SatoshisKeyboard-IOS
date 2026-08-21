@@ -209,27 +209,51 @@ final class RefinementViewModel: ObservableObject {
         // GOLD Cost: targetLevel
         let goldCost = targetLevel
 
-        // Base Chance (matches backend):
-        // Standard (0-9): 100% always success
-        // Level 10+: 99 - (distFromParagon - 1) × 0.0748
-        // Level 1000+: fixed 25%
+        // 🔴 SUNUCUYA BİREBİR HİZALANDI (2026-08-21, envanter [141]).
+        //
+        // Bu blok "matches backend" diyordu ama DÖRT NOKTADA sapıyordu ve
+        // sapmaların üçü oyuncuya YANLIŞ MALİYET gösteriyordu:
+        //
+        //  (a) `distFromParagon` +1 fazla sayılıyordu. Sunucu
+        //      (`refinement.service.ts` `calcBaseChance`):
+        //          dist = level - STANDARD_MAX ; dist <= 0 → 99
+        //      İstemci `- standardMax + 1` diyordu → level 11'de istemci
+        //      98,9252 gösterirken sunucu 99,0 uyguluyordu. Her seviyede
+        //      0,0748 puanlık sabit sapma.
+        //  (b) `copyScrollAllowed` — sunucu: `isStandard && !isTransitionToParagon`
+        //      (`isTransitionToParagon = currentLevel === 9`). İstemci yalnız
+        //      `< standardMax` diyordu → **+9→+10 geçişinde oyuncu "Copy
+        //      Scroll kullanabilirsin" görüyor, sunucu REDDEDİYORDU.**
+        //  (c) `requiresSacrifice` — sunucu KOŞULSUZ `true`. İstemci
+        //      `>= standardMax` diyordu → Standard seviyede oyuncu "feda
+        //      gerekmez" görüyor, sunucu feda istiyordu.
+        //  (d) `refineFireRequired` — sunucu KOŞULSUZ `currentLevel`.
+        //      İstemci Ancient altında `0` diyordu.
+        //
+        // ⚠ Bu gövde bir FALLBACK'tir: yalnız `/refinement/preview` isteği
+        // DÜŞTÜĞÜNDE çalışır. Ama düştüğünde oyuncu bu sayılara bakarak
+        // karar veriyor — "nadiren görünür" bir yalan yine yalandır.
+        //
+        // ⚠ Sabitler iki tarafta da eşit ve bu nöbetle çivili:
+        //   standardMax 10 ↔ STANDARD_MAX 10 · paragonMax 1010 ↔ PARAGON_MAX 1010
         let baseChance: Double = {
             if currentLevel < TierConstants.standardMax {
                 return 100.0
             }
-            let distFromParagon = currentLevel - TierConstants.standardMax + 1
-            if distFromParagon >= 1000 {
-                return 25.0
+            let distFromParagon = currentLevel - TierConstants.standardMax
+            if distFromParagon <= 0 {
+                return 99.0
             }
             return max(99.0 - Double(distFromParagon - 1) * 0.0748, 25.0)
         }()
 
-        // Sacrifice required from Paragon onwards
-        let requiresSacrifice = currentLevel >= TierConstants.standardMax
-        // Copy scroll only for Standard range
-        let copyScrollAllowed = currentLevel < TierConstants.standardMax
-        // RefineFire required from Ancient onwards
-        let refineFireRequired = currentLevel >= TierConstants.paragonMax ? targetLevel : 0
+        let isStandard = currentLevel < TierConstants.standardMax
+        // +9 → +10 geçişi: Standard'ın son adımı ama Copy Scroll KABUL EDİLMEZ.
+        let isTransitionToParagon = currentLevel == TierConstants.standardMax - 1
+        // Sunucu koşulsuz feda ister — istemci de öyle söyler.
+        let requiresSacrifice = true
+        let copyScrollAllowed = isStandard && !isTransitionToParagon
+        let refineFireRequired = currentLevel
 
         let preview = RefinementPreviewResponse(
             currentLevel: currentLevel,
