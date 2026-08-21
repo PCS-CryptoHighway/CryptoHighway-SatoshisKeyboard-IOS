@@ -546,7 +546,9 @@ struct LFAPlayView: View {
 
             VStack(spacing: 0) {
                 // Top-Navigator (Button hit-region'ları default true; tap zone'a düşmez)
-                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+                HeaderView(showsCounts: false, avatarUrl: authVM.user?.avatarUrl ?? "")
+                    // ↑ R0 MUTE: LFA zinciri bir PERFORMANS penceresidir (P1).
+                    // Online rakamı burada bir karar üretmez, yalnız göz kırpar.
                     .overlay(alignment: .trailing) {
                         CoachmarkReplayButton(screen: .lfaPlay)
                             .padding(.trailing, normalizeWidth(12))
@@ -1107,7 +1109,27 @@ struct LFAPlayView: View {
         // ZIPLAMAZ. Altındaki idle kompozisyonu ("ÇALIŞMAYA BAŞLA" +
         // nameplate + nefes alan tier etiketi) zaten konuşuyor; sıfır onun
         // üstüne bir yokluk damgası koyuyordu.
-        let numeralText = comboValue == 0 ? "" : lfaStore.rawCombo
+        // ══ R1 SHORT REGISTER (2026-08-21, §7b.3) ═══════════════════════
+        //
+        // Hero sayaç HAM `rawCombo` basıyordu. Register yasası: bir yüzey
+        // "tasarımcının zevkinin değil, PERFORMANS PENCERESİNİN" fonksiyonudur.
+        // Combo bir EFOR sayacıdır ve performans (P1: LFA zinciri) SÜRERKEN
+        // görünür → R1 SHORT. Bakiye ise bir KARAR sayısıdır → R2 LEDGER,
+        // asla kısaltılmaz (dün `fact_balance` nöbetiyle çivilendi). İki kural
+        // birbirinin tersi DEĞİL; ikisi de aynı yasadan türüyor.
+        //
+        // ⚠ DÜRÜST ÖLÇÜM: bugün görsel fark ÜRETMEZ. Prod'da `bestScore`
+        // max **187**, medyan **23** — `formatToShortNumber` 1000'in altını
+        // olduğu gibi basar. Kazanç iki yerde: (a) combo dört haneyi geçtiğinde
+        // 72pt monospace hero TAŞMAZ, (b) ekran okuyucu TAM değeri okur.
+        //
+        // ⚠ HİÇBİR ŞEY GİZLENMİYOR — rakam BASILMIYOR: `.accessibilityValue`
+        // tam değeri taşır (§7b.3'ün kendi cümlesi).
+        //
+        // ⚠ `liveAPS` BU DEĞİŞİKLİĞİN DIŞINDA: `apsReadout` kendi REJECTED
+        // mührünü taşıyor ("canlı bir göstergedir; sayıyı silmek göstergeyi
+        // bozuk gibi gösterirdi"). Mühür kazanır — [[feedback-protected-lfacard-pop]].
+        let numeralText = comboValue == 0 ? "" : formatToShortNumber(comboValue)
         let tier = ComboTier.forCombo(comboValue)
         // Living Numeral — hero sayısı + sheen mask'ı aynı fontu paylaşır (birebir
         // hizalı foil süpürme). Weight .black → $+5 realize pop hero'suyla birebir.
@@ -1128,6 +1150,9 @@ struct LFAPlayView: View {
                     .minimumScaleFactor(0.35)
                     .allowsTightening(true)
                     .contentTransition(.numericText())
+                    // R1'in şartı: kısaltılan her yüzey TAM değeri taşır.
+                    // Sıfırda etiket de susar — boş dize okunmaz.
+                    .accessibilityValue(comboValue == 0 ? "" : TrueScale.exact(comboValue))
                     // GODLIKE+ tier-geçiş metalik foil sheen — sayı şeklinde mask'lı,
                     // bir kez süpürür (tek atış, plusLighter, repeatForever YOK).
                     .overlay {

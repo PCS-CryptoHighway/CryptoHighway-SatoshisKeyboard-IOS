@@ -13,6 +13,10 @@
 import SwiftUI
 
 struct HeaderView: View {
+    /// R0 MUTE (§7b.3) — performans SÜRERKEN online sayısı rakamla basılmaz.
+    /// Varsayılan `true`: hiçbir mevcut çağıran değişmez, yalnız `LFAPlayView`
+    /// `false` geçer. `TopNavigatorBar`a DOKUNULMAZ (belgenin kendi sınırı).
+    var showsCounts: Bool = true
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var realTimeVM: RealTimeViewModel
@@ -196,7 +200,7 @@ struct HeaderView: View {
             Spacer()
 
             // 4. Online-Count (centered at 393/2) — scoped observation
-            HeaderOnlineCount()
+            HeaderOnlineCount(showsCounts: showsCounts)
                 .onTapGesture {
                     hapticFeedback()
                     router.pushLeaderBoard(context: activeContext)
@@ -363,16 +367,27 @@ struct HeaderP1XCoin: View {
 
 struct HeaderOnlineCount: View {
     @EnvironmentObject var realTimeVM: RealTimeViewModel
+    /// R0 MUTE anahtarı — varsayılan AÇIK; yalnız performans yüzeyi kapatır.
+    var showsCounts: Bool = true
 
     var body: some View {
         HStack(spacing: 3) {
             Circle()
                 .fill(.brand)
                 .frame(width: 6, height: 6)
-            Text(formatOnlineCount(realTimeVM.onlineCount))
-                .font(.dmSans(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
-                .contentTransition(.numericText())
+            // ══ R0 MUTE (2026-08-21, §7b.3) ═══════════════════════════════
+            // Performans SÜRERKEN (P1: LFA zinciri) rakam basılmaz — nokta
+            // ve renk "dünya açık" demeye yeter. Sayının kendisi orada bir
+            // KARAR üretmiyor, yalnız göz kırpıyor.
+            // ⚠ Yalnız LFAPlayView `false` geçer; `TopNavigatorBar`a ve diğer
+            // ekranlara DOKUNULMAZ (belgenin kendi sınırı).
+            // ⚠ Gizlenmiyor: erişilebilirlik değeri tam sayıyı taşır.
+            if showsCounts {
+                Text(formatOnlineCount(realTimeVM.onlineCount))
+                    .font(.dmSans(normalize(10), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .contentTransition(.numericText())
+            }
         }
         .frame(width: normalizeWidth(40))
     }
