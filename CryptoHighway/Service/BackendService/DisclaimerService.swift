@@ -26,7 +26,6 @@ struct DisclaimerData: Decodable {
     let priceTag: String
     let currencySymbol: String
     let currencyName: String
-
     /// SUNUCUNUN SERVİS ETTİĞİ DİL — sözleşme alanı (2026-08-17).
     ///
     /// `Optional` olması ZORUNLU ve alanın bütün amacı budur: TR desteği
@@ -38,6 +37,21 @@ struct DisclaimerData: Decodable {
     /// döner, istemci "backend var" diye onu basar ve Türk oyuncu compliance
     /// metnini İngilizce okur. Tahmin etmiyoruz, SORUYORUZ.
     let locale: String?
+
+    /// 🔴 POLİTİKA SÜRÜMÜ (2026-08-21, envanter [94]).
+    ///
+    /// Gizlilik Politikası §11 ve Kullanım Şartları §14 şunu taahhüt ediyor:
+    /// *"When we make material changes … we will notify you within the App."*
+    /// Ama istemcinin "değişti mi" sorusunu soracak bir alanı YOKTU —
+    /// `policyVersion` iki repoda da 0 isabet veriyordu, yani taahhüt
+    /// KARŞILIKSIZDI.
+    ///
+    /// ⚠ OPSİYONEL ve `?? 0` YOK: alan gelmiyorsa (eski sunucu) `nil`dir ve
+    /// `nil` "bilinmiyor"dur. Bilinmeyeni 0 saymak, sürüm 1 karşısında
+    /// "artış" üretir ve HERKESE sahte bir "politika değişti" bildirimi
+    /// gönderirdi.
+    let policyVersion: Int?
+    let policyLastUpdated: String?
 }
 
 final class DisclaimerService {

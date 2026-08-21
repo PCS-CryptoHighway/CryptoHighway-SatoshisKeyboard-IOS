@@ -159,12 +159,21 @@ final class DisclaimerViewModel: ObservableObject {
                 } else {
                     self.disclaimerData = response.data
                 }
+                // 🔴 POLİTİKA DEĞİŞTİYSE BİLDİR (2026-08-21, envanter [94]).
+                self.politikaSurumunuDegerlendir(response.data.policyVersion)
             }
             .store(in: &cancellables)
     }
 
     func dismissFirstLaunch() {
         UserDefaults.standard.set(true, forKey: hasSeenKey)
+        // Kabul edilen SÜRÜM damgalanır — bir sonraki materyal değişikliğe
+        // kadar bir daha sorulmaz. Damga burada atılır çünkü oyuncu metni
+        // GÖRÜP kapattığı an, taahhüdün karşılığı verilmiş olur.
+        if let s = bekleyenPolitikaSurumu {
+            UserDefaults.standard.set(s, forKey: Self.gorulenSurumAnahtari)
+            bekleyenPolitikaSurumu = nil
+        }
         showFirstLaunchModal = false
         if let pending = pendingDisclaimerData {
             disclaimerData = pending
@@ -176,6 +185,42 @@ final class DisclaimerViewModel: ObservableObject {
     /// QuantumForge "See disclaimer" footer link, etc.). Does NOT clear
     /// the hasSeen flag — accepting this view does not re-prompt later.
     func presentDisclaimerAgain() {
+        showFirstLaunchModal = true
+    }
+
+    // MARK: - [94] Politika sürümü
+
+    /// Oyuncunun GÖRDÜĞÜ politika sürümü. 0 = hiç damgalanmamış.
+    static let gorulenSurumAnahtari = "policy.seenVersion"
+
+    /// Modal kapanınca damgalanacak sürüm (kabul anına kadar bekler).
+    private var bekleyenPolitikaSurumu: Int?
+
+    /// 🔴 MATERYAL DEĞİŞİKLİK BİLDİRİMİ — §11/§14'ün karşılığı.
+    ///
+    /// Politika metni değişip sürüm arttığında oyuncuya YENİDEN gösterilir.
+    /// Yeni bir yüzey icat edilmedi: gösterilecek şey zaten disclaimer
+    /// metninin kendisi ve politikanın kendi cümlesi *"continued use after
+    /// an update means you accept the revised policy"* diyor — yani doğru
+    /// eylem yeniden onaydır, bir bilgi çubuğu değil.
+    ///
+    /// ⚠ ÜÇ HÂL AYRI TUTULUR:
+    ///  · Sunucu sürüm GÖNDERMEDİ (`nil`) → eski sunucu; hiçbir şey yapma.
+    ///    `?? 0` yazmak burada sahte bir "artış" üretirdi.
+    ///  · Oyuncuda damga YOK (0) → bu mekanizmadan ÖNCEKİ kullanıcı ya da
+    ///    ilk kurulum. Sessizce benimse — geçmiş sürümler numaralanmamıştı,
+    ///    "değişti" demek YALAN olurdu.
+    ///  · Damga var ve gelen sürüm BÜYÜK → gerçek materyal değişiklik: bildir.
+    func politikaSurumunuDegerlendir(_ gelen: Int?) {
+        guard let gelen else { return }
+        let gorulen = UserDefaults.standard.integer(forKey: Self.gorulenSurumAnahtari)
+        if gorulen == 0 {
+            // Sessiz benimseme — bildirim YOK.
+            UserDefaults.standard.set(gelen, forKey: Self.gorulenSurumAnahtari)
+            return
+        }
+        guard gelen > gorulen else { return }
+        bekleyenPolitikaSurumu = gelen
         showFirstLaunchModal = true
     }
 
@@ -222,7 +267,12 @@ final class DisclaimerViewModel: ObservableObject {
         // `disclaimerData`ya bakar, yani bu değer bugün karar vermiyor — ama
         // "hangi dil?" sorusunun cevabı her `DisclaimerData` örneğinde
         // taşınır. Boş bırakmak, alanın sözleşmesini yarım uygulamak olurdu.
-        locale: "en"
+        locale: "en",
+        // Yerel yedek SUNUCUDAN gelmez → politika sürümü BİLİNMİYOR.
+        // `0` yazmak sahte bir "politika değişti" bildirimi üretirdi;
+        // `nil` "bilinmiyor"dur ve hiçbir karar tetiklemez.
+        policyVersion: nil,
+        policyLastUpdated: nil
     )
 
     // Türkçe first-launch fallback (TR cihaz/bölge). EN fallback ile lock-step güncellenir.
@@ -253,6 +303,11 @@ final class DisclaimerViewModel: ObservableObject {
         priceTag: "Simüle",
         currencySymbol: "P1X",
         currencyName: "P1X",
-        locale: "tr"
+        locale: "tr",
+        // Yerel yedek SUNUCUDAN gelmez → politika sürümü BİLİNMİYOR.
+        // `0` yazmak sahte bir "politika değişti" bildirimi üretirdi;
+        // `nil` "bilinmiyor"dur ve hiçbir karar tetiklemez.
+        policyVersion: nil,
+        policyLastUpdated: nil
     )
 }
