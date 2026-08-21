@@ -118,6 +118,19 @@ struct ErrorMapper {
                 key: "errors.backend.accountLinkRequired"
             ),
 
+            // Misafir bağlama — dürüst karşılıkları ZATEN yazılıydı
+            // (`guest.link.*`) ama bu haritada karşılığı olmadığı için o
+            // dala ULAŞILAMIYORDU: sheet yalnız Firebase kodlarını tanıyor,
+            // sunucunun 409/403'ü ham cümleye düşüyordu.
+            "EMAIL_TAKEN": (
+                code: .emailTaken,
+                key: "guest.link.takenBody"
+            ),
+            "EMAIL_PROOF_REQUIRED": (
+                code: .emailProofRequired,
+                key: "guest.link.proofRequired"
+            ),
+
             // Refinement / Quantum Forge (Plan §35)
             "ALREADY_MAX_LEVEL": (
                 code: .alreadyMaxLevel,

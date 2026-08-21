@@ -235,13 +235,13 @@ struct UpdatePasswordView: View {
                     return Alert(
                         title: Text(LocalizedStringKey("settings.password.reset.sent.title")),
                         message: Text(verbatim: email),
-                        dismissButton: .default(Text("OK"))
+                        dismissButton: .default(Text(LocalizedStringKey("common.ok")))
                     )
                 case .failed:
                     return Alert(
                         title: Text(LocalizedStringKey("settings.password.reset.failed.title")),
                         message: Text(LocalizedStringKey("settings.password.reset.failed.body")),
-                        dismissButton: .default(Text("OK"))
+                        dismissButton: .default(Text(LocalizedStringKey("common.ok")))
                     )
                 }
             }

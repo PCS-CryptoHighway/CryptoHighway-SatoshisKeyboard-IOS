@@ -3095,3 +3095,10 @@
 "account.email.verification.sent" = "Bağlantı gönderildi. Gelen kutundan aç, sonra buraya dön — bu ekran yeniden bakar.";
 "onboarding.s4.locked.a11y" = "Kilitli — bu yolu kazan";
 "market.price.stale.a11y" = "Eski fiyat — son 24 saatte işlem yok";
+
+/* --- Misafir bağlama köprüsü (2026-08-22) — alert ÇIKMAZI kapatıldı --- */
+"guest.link.tryAnother" = "BAŞKA E-POSTA KULLAN";
+"guest.link.proofRequired" = "Önce bu e-postaya gelen kodu onayla — bağlama, posta kutusunun senin olduğunun kanıtını ister.";
+"common.notNow" = "Şimdi değil";
+"common.error" = "Hata";
+"common.ok" = "Tamam";

@@ -164,16 +164,34 @@ struct LinkAccountSheet: View {
         )) {
             if registeredBridge {
                 // R12 — merge Faz 1'de yok: kayıtlı e-postaya bağlanılamaz.
+                //
+                // 🔴 ÇIKMAZ KAPATILDI (2026-08-22): burada tek `OK` vardı.
+                // Metin *"Farklı bir e-posta kullan"* diyordu ama oyuncuya
+                // KULLANACAK bir yol vermiyordu — alert sözleşmesinin
+                // ihlali (*"yalnız OK taşıyan alert bir çıkmazdır"*, T0-8'in
+                // kök nedeni). Üstelik bu, misafir→kalıcı DÖNÜŞÜM yolunun
+                // tam ortası: dönüşüm bugün %0.
+                //
+                // İlerleten aksiyon alanı BOŞALTIP ilk adıma döndürür; ikincil
+                // düğme vazgeçmek isteyeni serbest bırakır. Misafir ilerlemesi
+                // İKİ dalda da korunur — bu ekran hiçbir şeyi silmez.
                 Alert(
                     title: Text(LocalizedStringKey("guest.link.takenTitle")),
                     message: Text(LocalizedStringKey("guest.link.takenBody")),
-                    dismissButton: .default(Text("OK"))
+                    primaryButton: .default(Text(LocalizedStringKey("guest.link.tryAnother"))) {
+                        email = ""
+                        password = ""
+                        code = ""
+                        step = .credentials
+                        registeredBridge = false
+                    },
+                    secondaryButton: .cancel(Text(LocalizedStringKey("common.notNow")))
                 )
             } else {
                 Alert(
-                    title: Text("Error"),
-                    message: Text(errorMessage ?? AppLocale.t("An unknown error occurred.")),
-                    dismissButton: .default(Text("OK"))
+                    title: Text(LocalizedStringKey("common.error")),
+                    message: Text(errorMessage ?? AppLocale.t("errors.unknown")),
+                    dismissButton: .default(Text(LocalizedStringKey("common.ok")))
                 )
             }
         }
@@ -268,7 +286,25 @@ struct LinkAccountSheet: View {
         }
     }
 
+    /// 🔴 SHEET SUNUCUNUN HATA DİLİNİ KONUŞMUYORDU (2026-08-22).
+    ///
+    /// Burada YALNIZ Firebase `AuthErrorCode`ları eşleniyordu. Ama bağlama
+    /// İKİ kapıdan geçiyor: önce Firebase `linkWithCredential`, sonra bizim
+    /// `POST /users/me/link`. İkincisi `409 EMAIL_TAKEN` /
+    /// `403 EMAIL_PROOF_REQUIRED` döndürüyor ve bunlar `AuthErrorCode`
+    /// DEĞİL → `error.localizedDescription`e düşüyordu: oyuncu, dilinden
+    /// bağımsız, ham sunucu cümlesi görüyordu.
+    ///
+    /// Dürüst karşılıklar ZATEN YAZILMIŞTI (`guest.link.takenBody`) — yalnız
+    /// o dala ULAŞILAMIYORDU. Kod eşlemesi ikisini birleştirir.
     private static func friendlyLinkError(_ error: Error) -> String {
+        // Sunucu kodu (varsa) ÖNCE — daha spesifik olan kazanır. Eşleme
+        // KANONİK haritada yaşar (`ErrorMapper.backendErrorMap`), bu ekrana
+        // özel değil: aynı kod başka bir yüzeyde de doğru cümleyi bulur.
+        let esleme = ErrorMapper.toAppError(error)
+        if esleme.code == .emailTaken || esleme.code == .emailProofRequired {
+            return AppLocale.t(esleme.key)
+        }
         let code = (error as NSError).code
         if code == AuthErrorCode.emailAlreadyInUse.rawValue
             || code == AuthErrorCode.credentialAlreadyInUse.rawValue {

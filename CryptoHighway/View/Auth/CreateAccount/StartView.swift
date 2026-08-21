@@ -236,7 +236,7 @@ struct StartView: View {
                         router.prefillSignInEmail = router.createEmail
                         router.returnToSignIn()
                     },
-                    secondaryButton: .cancel(Text("OK"))
+                    secondaryButton: .cancel(Text(LocalizedStringKey("common.ok")))
                 )
             } else if usernameConflictBridge {
                 // 409 köprüsü — OAuth akış yığını deterministik:
@@ -249,7 +249,7 @@ struct StartView: View {
                         router.pop()  // start düşer
                         router.pop()  // avatarSelection düşer → CreateUsername
                     },
-                    secondaryButton: .cancel(Text("OK"))
+                    secondaryButton: .cancel(Text(LocalizedStringKey("common.ok")))
                 )
             } else {
                 // GENEL DAL — SINIR YAZILI (2026-08-12 doğrulama turu).
@@ -272,7 +272,7 @@ struct StartView: View {
                 Alert(
                     title: Text(LocalizedStringKey("auth.signup.fault.title")),
                     message: Text(errorMessage ?? AppLocale.t("errors.unknown")),
-                    dismissButton: .default(Text("OK"))
+                    dismissButton: .default(Text(LocalizedStringKey("common.ok")))
                 )
             }
         }

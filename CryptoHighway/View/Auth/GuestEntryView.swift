@@ -117,13 +117,17 @@ struct GuestEntryView: View {
                     primaryButton: .default(Text(LocalizedStringKey("guest.entry.register"))) {
                         router.pushCreateAccount()
                     },
-                    secondaryButton: .cancel(Text("OK"))
+                    secondaryButton: .cancel(Text(LocalizedStringKey("common.ok")))
                 )
             } else {
+                // İKİZ EKRAN (2026-08-22): hemen ÜSTTEKİ dal yerelleştirilmiş,
+                // bu dal ham İngilizce kalmıştı — TR oyuncu misafir hunisinin
+                // ÖN KAPISINDA karışık dil görüyordu. Ayrıca gövde bir
+                // CÜMLE-ANAHTARDI (F3.2 yasağı); `errors.unknown`a bağlandı.
                 Alert(
-                    title: Text("Error"),
-                    message: Text(errorMessage ?? AppLocale.t("An unknown error occurred.")),
-                    dismissButton: .default(Text("OK"))
+                    title: Text(LocalizedStringKey("common.error")),
+                    message: Text(errorMessage ?? AppLocale.t("errors.unknown")),
+                    dismissButton: .default(Text(LocalizedStringKey("common.ok")))
                 )
             }
         }

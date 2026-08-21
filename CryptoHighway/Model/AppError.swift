@@ -39,6 +39,12 @@ enum AppErrorCode: String {
     // Misafir kapısı (account-link.guard.ts): claim/emir yolları adlı hesap
     // ister; istemci bu kodu "önce hesabını bağla" köprüsüne çevirir.
     case accountLinkRequired = "ACCOUNT_LINK_REQUIRED"
+    // Misafir BAĞLAMA kapıları (guest.service.ts). Bunlar `AuthErrorCode`
+    // DEĞİL sunucu kodudur; eşlenmedikleri sürece oyuncu ham İngilizce
+    // `localizedDescription` görüyordu — üstelik misafir→kalıcı DÖNÜŞÜM
+    // yolunun tam ortasında.
+    case emailTaken = "EMAIL_TAKEN"
+    case emailProofRequired = "EMAIL_PROOF_REQUIRED"
     case slotLFAOnly = "SLOT_1_LFA_ONLY"
     case alreadyMaxLevel = "ALREADY_MAX_LEVEL"
     case positionNotFound = "POSITION_NOT_FOUND"

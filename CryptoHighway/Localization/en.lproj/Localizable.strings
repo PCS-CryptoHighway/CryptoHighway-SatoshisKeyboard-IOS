@@ -3162,3 +3162,10 @@
 "account.email.verification.sent" = "Link sent. Open it from your inbox, then come back here — this screen checks again.";
 "onboarding.s4.locked.a11y" = "Locked — earn this path";
 "market.price.stale.a11y" = "Old price — no trades in the last 24 hours";
+
+/* --- Misafir bağlama köprüsü (2026-08-22) — alert ÇIKMAZI kapatıldı --- */
+"guest.link.tryAnother" = "USE ANOTHER E-MAIL";
+"guest.link.proofRequired" = "Confirm the code sent to this e-mail first — linking needs proof the inbox is yours.";
+"common.notNow" = "Not now";
+"common.error" = "Error";
+"common.ok" = "OK";

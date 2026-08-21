@@ -262,7 +262,7 @@ struct CreateAccount: View {
                         router.prefillSignInEmail = AuthViewModel.normalizedEmail(email)
                         router.swapToSignIn()
                     },
-                    secondaryButton: .cancel(Text("OK"))
+                    secondaryButton: .cancel(Text(LocalizedStringKey("common.ok")))
                 )
             }
             .onTapGesture {
