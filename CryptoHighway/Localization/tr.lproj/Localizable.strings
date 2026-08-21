@@ -1471,8 +1471,8 @@
 "errors.http.gone" = "Bu ürün artık satışta değil. Bunun için bir ücret alınmadı.";
 
 // E-16 (2026-08-12) — lock-step karşılığı.
-"lfa.laser.blurb" = "Sen yokken lazer yanmaya devam eder. Verimi 12 saate kadar birikir — dön ve inşa ettiğini topla.";
-"lfa.laser.status.none" = "Bekleyen çevrimdışı verim yok. Bir süre uzak kaldıktan sonra dön.";
+"lfa.laser.blurb" = "Lazer, senin kurduğun şeyle çalışır. En fazla 12 saat tutar — dön ve al.";
+"lfa.laser.status.none" = "Bekleyen bir şey yok. Lazer sen yokken dolar.";
 "lfa.laser.status.ready" = "Sen yokken lazerin biriktirdiğini toplamak için dokun.";
 
 // B6 (2026-08-12) — lock-step karşılığı.
@@ -1759,8 +1759,8 @@
 /* KARAR (skill, 2026-08-16) — bkz. en.lproj gerekçesi. Üç doktrin satırı [K]
    EN kalır (kazanılmış ses tek dildedir), yalnız nötr davet çevrilir. */
 "lfa.card.invite.neutral" = "oda açık. başlamak için dokun";
-"lfa.laser.harvestBody" = "Sen yokken biriken Laser verimi. En fazla 12 saat birikir.";
-"lfa.laser.harvestEmpty" = "Henüz verim yok — son toplamadan beri 1+ saat gerekmeli. Sonra yine gel.";
+"lfa.laser.harvestBody" = "Sen yokken lazerin ürettiği. 12 saatte dolmayı bırakır.";
+"lfa.laser.harvestEmpty" = "Henüz bir şey yok — son toplamandan bu yana lazerin bir dakikaya ihtiyacı var.";
 "wallet.barbell.what.title" = "Barbell Strategy nedir?";
 "wallet.barbell.what.body" = "Barbell Strategy kaynaklarını iki havuza böler: güvenli havuz (%90) ve hamle havuzu (%10). Tüm P1X'ini tek hamlede riske atmanı engeller.";
 "wallet.barbell.how.title" = "Nasıl çalışır?";
