@@ -259,7 +259,9 @@ struct TerminalCashCardInfo: View {
         volume24h: "1200000",
         priceChange24h: "2.5",
         high24h: "97500",
-        low24h: "94000"
+        low24h: "94000",
+        // [54] — preview mock'u: taze bir çift (bayat değil).
+        lastPriceStale: false
     )
 
     VStack(spacing: 16) {

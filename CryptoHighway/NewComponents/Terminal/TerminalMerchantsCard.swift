@@ -221,9 +221,27 @@ struct TerminalMerchantsCard: View {
                 // Görsel tur 2 — ham "60000" kur satırının "60,000.00"
                 // biçimiyle çelişiyordu (girilen tutar sanılıyordu);
                 // aynı yüzey = aynı formatter (formattedPrice).
+                // 🔴 BAYAT FİYAT İŞARETLENİR (2026-08-21, envanter [54]).
+                // Sunucu 24 saatte işlem görmeyen çiftte `lastPrice`ı KORUYOR
+                // ama artık "son fiyat" değil ESKİ bir fiyattır. Prod'da 26
+                // çift bunu 38-626 SAATLİK yaşlarla taşıyordu ve hiçbir yüzey
+                // söylemiyordu — sayı gerçek, bağlamı yalandı.
+                // ⚠ `== true` KONTROLÜ: alan gelmezse (eski sunucu) `nil`dir
+                // ve `nil` "bilinmiyor"dur; bilinmeyeni "bayat" saymak sağlam
+                // bir fiyatı soldurur, "taze" saymak yalanı geri getirir.
+                if pair.lastPriceStale == true {
+                    Image(systemName: "clock.badge.exclamationmark")
+                        .font(.system(size: normalize(9), weight: .semibold))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .accessibilityLabel(AppLocale.t("market.price.stale.a11y"))
+                }
                 Text(formattedPrice(lastPrice))
                     .font(.inter(normalize(13), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    // Bayat fiyat SÖNÜK basılır — silinmez (tarihsel bilgi
+                    // değerlidir), ama bugünün fiyatı gibi de parlamaz.
+                    .foregroundStyle(pair.lastPriceStale == true
+                                     ? Color.colorTextMutedDark
+                                     : Color.colorTextDark)
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     // Roll animasyonu — contentTransition animasyonsuz

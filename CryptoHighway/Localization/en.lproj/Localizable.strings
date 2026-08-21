@@ -3161,3 +3161,4 @@
 "account.email.verification.resend" = "SEND IT AGAIN";
 "account.email.verification.sent" = "Link sent. Open it from your inbox, then come back here — this screen checks again.";
 "onboarding.s4.locked.a11y" = "Locked — earn this path";
+"market.price.stale.a11y" = "Old price — no trades in the last 24 hours";

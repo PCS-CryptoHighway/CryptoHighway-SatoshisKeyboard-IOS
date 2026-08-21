@@ -15,6 +15,8 @@ struct PairSnapshotData: Decodable {
     let volume24h: String?
     let priceChange24h: String?
     let high24h: String?
+    /// İKİZ — bkz. `PairData.lastPriceStale`. Aynı gerçek, aynı sözleşme.
+    let lastPriceStale: Bool?
     let low24h: String?
     let bestBid: String?
     let bestAsk: String?
@@ -31,6 +33,7 @@ struct PairSnapshotData: Decodable {
         case volume24h
         case priceChange24h
         case high24h
+        case lastPriceStale
         case low24h
         case bestBid
         case bestAsk

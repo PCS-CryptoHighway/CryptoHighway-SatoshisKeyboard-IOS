@@ -26,4 +26,14 @@ struct PairData: Decodable, Identifiable, Equatable {
     let priceChange24h: String
     let high24h: String?
     let low24h: String?
+    /// 🔴 `lastPrice` TAZE Mİ? (2026-08-21, envanter [54])
+    ///
+    /// Sunucu 24 saatte işlem görmeyen çiftte `lastPrice`ı KORUYOR ama
+    /// `high24h`ı nullıyor. Prod ölçümü: 42 aktif çiftin 40'ı ıssız,
+    /// **26'sı 38-626 SAATLİK** bir fiyatı "son fiyat" diye taşıyordu.
+    ///
+    /// ⚠ OPSİYONEL ve `?? false` YOK: alan gelmiyorsa (eski sunucu) `nil`
+    /// kalır ve yüzeyler "bilinmiyor" diye davranır — bilinmeyeni "taze"
+    /// saymak bu turda kapatılan yalanı geri getirirdi.
+    let lastPriceStale: Bool?
 }
