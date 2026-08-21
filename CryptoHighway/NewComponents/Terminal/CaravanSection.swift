@@ -275,8 +275,38 @@ struct CaravanSection: View {
     /// ray boşsa (flag kapalı / kesinti) statik fallback ikilisi. Kıtlık
     /// dili yok, sahte değer iddiası yok (Omnibus); fiyatlar StoreKit'ten;
     /// endsAt yalnız GERÇEK kişisel pencereyi gösterir (server yazdı).
+    /// 🔴 ÖLÜ ÜRÜNE İŞARET EDEN KART ÇİZİLMEZ.
+    ///
+    /// Üç hâl vardır ve üçü BİRBİRİNDEN AYRI:
+    ///  · `pid == nil` → teklif bir SKU'ya değil bir SEKMEYE gidiyor
+    ///    (`gold_best_rate` böyle) → **meşru navigasyon kartı**, çizilir.
+    ///  · `pid` Apple'ın tanıdığı bir ürün → fiyatlı kart, çizilir.
+    ///  · `pid` var ve `unknownProductIDs` içinde → **Apple sorduğumuzda bu
+    ///    ürünü tanımadı** → kart ÇİZİLMEZ; basılsa mağazada karşılığı yok.
+    ///
+    /// ⚠ Dördüncü bir hâl daha var ve kasten bu listede DEĞİL: cevap henüz
+    /// gelmedi (ya da ağ düştü). Orada `unknownProductIDs` boştur ve kart
+    /// çizilir — bilinmeyeni "yok" saymak sağlam bir teklifi raydan silerdi.
+    private func teklifCizilebilir(_ offer: RailOfferDTO) -> Bool {
+        guard let pid = offer.payload?.appleProductId else { return true }
+        return !iapManager.unknownProductIDs.contains(pid)
+    }
+
     @ViewBuilder
     private var offersMiniRail: some View {
+        // Ray tamamen boşalabiliyorsa (her teklif ölü + starter ölü + gold kuru
+        // okunamıyor) eyebrow'lu BOŞ bir şerit bırakmak dürüst değil — başlık
+        // bir şey vaat edip altında hiçbir şey göstermez. Boş ray hiç çizilmez.
+        let sunucuKartlari = offersVM.offers.filter(teklifCizilebilir)
+        let fallbackVar = !iapManager.unknownProductIDs.contains(starterPackProductID)
+            || bestGoldPack != nil
+        if !sunucuKartlari.isEmpty || fallbackVar {
+            offersMiniRailGovde(sunucuKartlari)
+        }
+    }
+
+    @ViewBuilder
+    private func offersMiniRailGovde(_ sunucuKartlari: [RailOfferDTO]) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             // Dalga X — OFFERS rayı kuşanılan doktrinin SESİYLE selamlar:
             // kimlik giyiliyse eyebrow'a doktrin unvanı + aidiyet satırı
@@ -287,10 +317,13 @@ struct CaravanSection: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: normalizeWidth(10)) {
-                    if !offersVM.offers.isEmpty {
+                    if !sunucuKartlari.isEmpty {
                         // Hüküm 6 (karar yükü ≤3): sunucu kaç teklif gönderirse
                         // göndersin ray 3 kartla sınırlı — priority sırası sunucudan.
-                        ForEach(offersVM.offers.prefix(3)) { offer in
+                        // ⚠ Eleme `prefix`ten ÖNCE: ölü teklif önce elenir, sonra
+                        // üç sayılır. Ters sırada ilk teklif ölüyse ray sessizce
+                        // iki karta düşerdi — kotayı bir hayalet yerdi.
+                        ForEach(sunucuKartlari.prefix(3)) { offer in
                             serverOfferCard(offer)
                         }
                     } else {
@@ -352,15 +385,21 @@ struct CaravanSection: View {
     /// Flag kapalı / ray boş — dalga 8'in statik gerçek-teklif ikilisi.
     @ViewBuilder
     private var staticFallbackCards: some View {
-        offerCard(
-            icon: "shippingbox.fill",
-            accent: Color.brandAmber,
-            title: AppLocale.t("purchase.starter.name"),
-            line: AppLocale.t("caravan.static.starter.line"),
-            price: starterDisplayPrice,
-            analyticsKey: "starter"
-        ) {
-            router.pushPurchase(tab: .packs)
+        // İKİZ: sunucu kartına uygulanan kural buraya da uygulanır. Starter
+        // fallback'i somut bir SKU'ya (`starterPackProductID`) işaret ediyor —
+        // Apple onu tanımıyorsa kart bir ölü butondur. Tek yerde kapatılan
+        // kusur ikizinde yaşar; iki dal aynı `unknownProductIDs`i okur.
+        if !iapManager.unknownProductIDs.contains(starterPackProductID) {
+            offerCard(
+                icon: "shippingbox.fill",
+                accent: Color.brandAmber,
+                title: AppLocale.t("purchase.starter.name"),
+                line: AppLocale.t("caravan.static.starter.line"),
+                price: starterDisplayPrice,
+                analyticsKey: "starter"
+            ) {
+                router.pushPurchase(tab: .packs)
+            }
         }
 
         if let best = bestGoldPack {

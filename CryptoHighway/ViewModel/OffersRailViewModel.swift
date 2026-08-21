@@ -107,8 +107,35 @@ final class OffersRailViewModel: ObservableObject {
                     self.serverOffset = serverNow.timeIntervalSinceNow
                 }
                 self.offers = response.data.offers.sorted { $0.priority < $1.priority }
+                self.storeKitUrunleriniSor()
             }
             .store(in: &cancellables)
+    }
+
+    /// 🔴 RAY KENDİ ÜRÜNÜNÜ SORAR — bugüne dek HİÇ sormuyordu.
+    ///
+    /// Ray, `IAPManager.products` **paylaşımlı** listesine bakıyor ama o listeyi
+    /// yalnız BAŞKA ekranlar dolduruyor: pack kimliklerini `PackCatalogViewModel`
+    /// (yalnız `PurchaseScreen` içinde `@StateObject`), abonelik+starter'ı
+    /// `PurchaseScreen.onAppear`, GOLD'u `CaravanTopupsViewModel`.
+    ///
+    /// Sonuç ölçüldü: ray Terminal'de yaşıyor, prod'daki aktif teklif
+    /// (`starter_099`) bir PACK kimliği taşıyor, ve Terminal'de o kimlik hiç
+    /// sorulmuyordu → fiyat `nil` → kart `"VIEW"` yazıyordu. Yani **rayın fiyat
+    /// gösterip göstermemesi, oyuncunun daha önce mağazaya girmiş olmasına
+    /// bağlıydı.** Mağazaya hiç girmemiş oyuncu — yani rayın tam hedef kitlesi —
+    /// fiyatı ASLA görmüyordu.
+    ///
+    /// `loadProducts` MERGE'li; başka setleri klobber etmez (dosyanın kendi
+    /// kayıtlı dersi).
+    private func storeKitUrunleriniSor() {
+        // Ray boş dönse bile `CaravanSection.staticFallbackCards` starter
+        // kartını çiziyor ve fiyatını AYNI paylaşımlı listeden okuyor — o
+        // yüzden fallback kimliği de sorulur, yoksa kusurun ikizi yaşar.
+        var kimlikler = Set(offers.compactMap { $0.payload?.appleProductId })
+        kimlikler.insert(starterPackProductID)
+        guard !kimlikler.isEmpty else { return }
+        Task { await IAPManager.shared.loadProducts(ids: Array(kimlikler)) }
     }
 
     /// Ray görünümü hunisi — oturum başına teklif başına BİR view event'i.

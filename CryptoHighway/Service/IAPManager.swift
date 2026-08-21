@@ -27,6 +27,20 @@ class IAPManager: ObservableObject {
 
     @Published var isLoading = false
 
+    /// 🔴 APPLE'IN **TANIMADIĞI** ÜRÜN KİMLİKLERİ — kesin bilgi, tahmin değil.
+    ///
+    /// `Product.products(for:)` bilmediği ID'yi **sessizce atlar**: hata
+    /// fırlatmaz, `catch` çalışmaz, dönen dizide o ID yoktur. Yani aracın
+    /// BAŞARISIZLIĞI başarısıyla aynı şekle sahiptir — bu deponun kayıtlı
+    /// vakum sınıfı. Sonuç: "ürün henüz yüklenmedi" ile "ürün Apple'da YOK"
+    /// bugüne dek ne ekranda ne logda ayırt edilebiliyordu; `products.first`
+    /// ikisinde de `nil` dönüyordu.
+    ///
+    /// Bu küme yalnız **cevap geldiğinde** yazılır: sorduk, Apple döndü, o ID
+    /// listede yoktu. Ağ hatası (`catch`) buraya HİÇBİR ŞEY yazmaz — orada
+    /// cevap hiç gelmedi ve "bilinmiyor", "yok" demek değildir.
+    @Published private(set) var unknownProductIDs = Set<String>()
+
     private var updates: Task<Void, Never>? = nil
 
     private init() {
@@ -59,9 +73,28 @@ class IAPManager: ObservableObject {
             for p in storeProducts { merged[p.id] = p }
             self.products = merged.values.sorted(by: { $0.price < $1.price })
 
+            // 🔴 SORDUK ↔ DÖNDÜ FARKI — sessiz eksiği KAYDA GEÇİR.
+            // Bu satırlar olmadan `Product.products` eksik ürünü hiç bildirmez
+            // ve "Loaded 3 products" logu 5 sorulduğunu söylemez. Fark burada
+            // hesaplanır ki ekran, ölü bir ürüne işaret eden kartı çizmesin.
+            let donen = Set(storeProducts.map(\.id))
+            let tanimayan = Set(ids).subtracting(donen)
+            if !tanimayan.isEmpty {
+                unknownProductIDs.formUnion(tanimayan)
+                iapLog.error(
+                    "StoreKit \(tanimayan.count)/\(ids.count) ürünü TANIMADI: \(tanimayan.sorted().joined(separator: ", "))"
+                )
+            }
+            // Sonradan gelen ürün kümeden ÇIKAR — ASC'de yeni yayına alınan bir
+            // SKU kalıcı olarak "yok" damgası taşımamalı.
+            if !unknownProductIDs.isDisjoint(with: donen) { unknownProductIDs.subtract(donen) }
+
             iapLog.info("Loaded \(storeProducts.count) products (merged total \(self.products.count))")
 
         } catch {
+            // ⚠ `unknownProductIDs`e BURADA YAZILMAZ. Ağ düştüğünde Apple'ın o
+            // ürünü tanıyıp tanımadığını BİLMİYORUZ; bilinmeyeni "yok" saymak
+            // sağlam bir ürünü raydan siler. Yalnız kesin bilgi konuşur.
             iapLog.error("Failed to load products: \(error.localizedDescription)")
         }
         isLoading = false
