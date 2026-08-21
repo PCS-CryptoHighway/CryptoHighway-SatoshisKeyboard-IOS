@@ -111,8 +111,8 @@ enum CoachmarkText {
         "pro.reinforce": ("Reinforce — Long", "Long açmak için R'ye dokun — fiyat yükselirse kazanırsın. Simüle, 2–50x kaldıraç."),
         "pro.tabs": ("İşlemlerin", "Açık pozisyonların, bekleyen emirlerin ve geçmişin burada."),
         // Streak
-        "streak.hero": ("Streak'in", "Günlük oynama sayın. Streak'i canlı tutmak için günde bir LFA zinciri tamamla."),
-        "streak.drop": ("Drop Bonusu", "Her streak günü item drop oranlarını çarpar — uzun streak, daha iyi ganimet."),
+        "streak.hero": ("Streak'in", "Günde bir hareket yeter: bir LFA zinciri, kapanmış bir pozisyon ya da bir günlük görev."),
+        "streak.drop": ("Drop Bonusu", "Streak, Omegatsu içinde combo'yu daha hızlı büyütür — drop oranlarını yükselten şey combo'dur."),
         "streak.play": ("Devam Ettir", "LFA'ya atla ve günün zincirini gece yarısından önce tamamla."),
         // Forge
         "forge.hero": ("Quantum Forge", "Eşyalarını Ancient ve Primal seviyelerine itmek için kopyalarını feda et."),
@@ -287,12 +287,12 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "streak.hero",
                     title: "Your Streak",
-                    body: "Your daily play count. Complete one LFA chain a day to keep it alive."
+                    body: "One activity a day keeps it: an LFA chain, a closed position, or a daily challenge."
                 ),
                 CoachmarkStep(
                     anchorID: "streak.drop",
                     title: "Drop Boost",
-                    body: "Every streak day multiplies your item drop rates — longer streak, better loot.",
+                    body: "Streak makes combo grow faster inside Omegatsu — and combo is what lifts drop odds.",
                     scrollID: "streak.drop"
                 ),
                 CoachmarkStep(

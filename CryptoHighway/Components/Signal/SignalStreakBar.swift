@@ -24,30 +24,37 @@ struct SignalStreakBar: View {
         }
     }
 
-    // Level thresholds: L1=0, L2=316, L3=640
-    private var nextLevelThreshold: Int {
-        switch progress.signalLevel {
-        case 1: return 316
-        case 2: return 640
-        default: return 640
-        }
-    }
-
-    private var currentLevelBase: Int {
-        switch progress.signalLevel {
-        case 2: return 316
-        case 3: return 640
-        default: return 0
-        }
-    }
-
-    private var levelProgress: Double {
-        if progress.signalLevel >= 3 { return 1.0 }
-        let range = Double(nextLevelThreshold - currentLevelBase)
-        guard range > 0 else { return 0 }
-        let current = Double(progress.currentStreak - currentLevelBase)
-        return min(max(current / range, 0), 1.0)
-    }
+    /* 🗄 SÖKÜLDÜ — 316/640 EŞİK AYNASI (2026-08-21, envanter [196])
+     *
+     * Burada üç hesap duruyordu: `nextLevelThreshold` (L1→316, L2→640),
+     * `currentLevelBase` ve `levelProgress`. Üçü de `signalLevel`in backend
+     * eşiklerini (`mission.progress.service.ts` `STREAK_LEVEL_2 = 316`,
+     * `STREAK_LEVEL_3 = 640`) İSTEMCİDE İKİNCİ KEZ yazıyordu.
+     *
+     * ⚠ ÖLÇÜM KALEMİN İDDİASINI DARALTTI. Envanter "bar oyuncuya seri
+     * hedefini 316/640 diye GÖSTERİYOR" diyordu — göstermiyordu: `body`
+     * yalnız `streakPill · levelBadge · xpPill` çiziyor, ilerleme barı YOK.
+     * Üç hesabın da ÇAĞIRANI yoktu. Yani sayılar ekranda değil, ÖLÜ KODDA
+     * yaşıyordu. Kusur "yanlış sayı göstermek" değil, iki yerde tutulan
+     * ve sessizce ayrışabilecek bir eşik kopyasıydı.
+     *
+     * NEDEN SİLİNDİ (mühürlenmedi): [[feedback-transform-dont-delete]]
+     * KAPALI BİR ÖZELLİĞİ korur — burada özellik yok, yalnız çağrısız bir
+     * hesap vardı. Korunması gereken şey KOD değil BİLGİ; bilgi bu blokta.
+     *
+     * VE ASIL GEREKÇE — emsal repoda yazılı (`SubscriptionCompareStrip.swift`,
+     * 2026-08-11): *"o eşikler signalLevel'in eşikleri ve signalLevel LFA'ya
+     * HİÇ dokunmuyor — yani 'MAX' bir rozet rengi. Satılmayan bir zirveyi
+     * çıpa yapmak fiyat-uydurma sınıfına girer."* Bugün de doğru: sunucunun
+     * kendi yorumu (`mission.progress.service.ts`) birebir *"`signalLevel`in
+     * `src/` içinde OKUYUCUSU YOK"* diyor ve grep bunu doğruluyor — değer
+     * yalnız YAZILIYOR, hiçbir kapı/ödül onu okumuyor.
+     *
+     * `levelBadge` (Lv.N + Bronze/Silver/Gold) KALIYOR: o gerçekten
+     * hesaplanan bir değeri gösteriyor ve Ultimate aboneliği onu 4'e
+     * çıkarıyor. Sökülen şey, karşılığı olmayan bir zirveye ÇAPA atan
+     * eşik kopyasıydı.
+     */
 
     var body: some View {
         HStack(spacing: normalizeWidth(12)) {

@@ -135,6 +135,60 @@ def main() -> int:
     if re.search(r"Streak/Leaderboard yok|streak yok", tr_ac, re.I):
         ihlaller.append("`streak.tut.anticheat.1` TR hâlâ mutlak — ikiz açık.")
 
+    # ── 4b. 🔴 ÜÇÜNCÜ KOPYA: COACHMARK — tek yeri denetlemek YETMEZ.
+    # Aynı iki yalan (`multiplies your item drop rates` + `one LFA chain a day`)
+    # `Localizable.strings`ten BAĞIMSIZ olarak `CoachmarkEngine.swift`te de
+    # yaşıyordu: EN metin INLINE, TR karşılığı `CoachmarkText.tr` sözlüğünde.
+    # Nöbetin ilk hâli yalnız beş anahtara bakıyordu ve bu kopyayı görmüyordu —
+    # tek yerde kapatılan kusur ikizinde yaşar.
+    coach = IOS_KOK / "CryptoHighway" / "Components" / "Tutorial" / "CoachmarkEngine.swift"
+    if not coach.exists():
+        ihlaller.append("ÖLÇÜLEMEDİ: CoachmarkEngine.swift yok — coachmark kopyası denetlenemedi.")
+    else:
+        ck = coach.read_text(encoding="utf-8")
+        if "streak.drop" not in ck or "streak.hero" not in ck:
+            ihlaller.append("🔴 VAKUM: CoachmarkEngine'de streak adımları bulunamadı — denetim anlamsız.")
+        else:
+            if re.search(r"multipl\w*\s+your\s+item\s+drop", ck, re.I):
+                ihlaller.append(
+                    "Coachmark `streak.drop` hâlâ 'streak drop oranlarını ÇARPAR' diyor — "
+                    "streak drop'a DOĞRUDAN etki etmez, faz içi combo üzerinden dolaylıdır."
+                )
+            if re.search(r"drop\s+oranlarını\s+çarpar", ck, re.I):
+                ihlaller.append("Coachmark `streak.drop` TR ikizi hâlâ 'çarpar' diyor.")
+            if re.search(r"Complete one LFA chain a day", ck, re.I):
+                ihlaller.append(
+                    "Coachmark `streak.hero` zinciri yalnız LFA'ya bağlıyor — pozisyon "
+                    "kapanışı ve günlük görev de `recordActivity` üzerinden ilerletiyor."
+                )
+            if re.search(r"günde bir LFA zinciri tamamla", ck, re.I):
+                ihlaller.append("Coachmark `streak.hero` TR ikizi hâlâ yalnız LFA diyor.")
+
+    # ── 4c. 🔴 EŞİK KOPYASI GERİ GELMEZ [196]
+    # `signalLevel` eşikleri (316/640) SUNUCUDA yaşar; istemcide ikinci bir
+    # kopya tutmak iki gerçeğin sessizce ayrışması demektir. Emsal repoda
+    # yazılı (`SubscriptionCompareStrip`, 2026-08-11): signalLevel LFA'ya
+    # hiç dokunmuyor — satılmayan bir zirveyi çıpa yapmak fiyat-uydurmadır.
+    bar = IOS_KOK / "CryptoHighway" / "Components" / "Signal" / "SignalStreakBar.swift"
+    if not bar.exists():
+        ihlaller.append("ÖLÇÜLEMEDİ: SignalStreakBar.swift yok — eşik kopyası denetlenemedi.")
+    else:
+        bar_ham = bar.read_text(encoding="utf-8")
+        # Yorumları sök: kuralı ANLATAN blok ihlal değildir.
+        bar_kod = re.sub(r"/\*[\s\S]*?\*/", "", bar_ham)
+        bar_kod = "\n".join(
+            (l if l.find("//") < 0 else l[: l.find("//")]) for l in bar_kod.split("\n")
+        )
+        if "signalLevel" not in bar_kod:
+            ihlaller.append("🔴 VAKUM: SignalStreakBar okunamadı ya da ayrıştırılamadı.")
+        else:
+            for esik in ("316", "640"):
+                if esik in bar_kod:
+                    ihlaller.append(
+                        f"`SignalStreakBar` istemcide `{esik}` eşiğini yeniden tutuyor — "
+                        "sunucudaki `STREAK_LEVEL_*` ile sessizce ayrışabilir."
+                    )
+
     # ── 5. İKİZ TUTARLILIĞI [132]: iki anahtar aynı gerçeği söylemeli
     en_rank, _ = degerler["lfa.tut.mech.rank.d"]
     for ad, metin in (("streak.tut.anticheat.1", en_ac), ("lfa.tut.mech.rank.d", en_rank)):
