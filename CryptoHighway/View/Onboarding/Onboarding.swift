@@ -407,11 +407,17 @@ struct Onboarding: View {
             }
             Spacer(minLength: 0)
 
-            HStack(spacing: normalizeWidth(3)) {
-                Image(systemName: "lock.fill").font(.system(size: normalize(8)))
-                Text("EARN").font(.system(size: normalize(9), weight: .black, design: .monospaced)).tracking(1)
-            }
-            .foregroundStyle(set.accent.opacity(0.75))
+            // 🔴 `Text("EARN")` SİLİNDİ (2026-08-21, envanter [150]).
+            // İki sebep: (a) HAM İNGİLİZCE ve anahtarsızdı — TR oyuncu kartta
+            // "EARN" okuyordu; (b) TEKRARDI: aynı sayfanın eyebrow'u zaten
+            // `onboarding.s4.eyebrow` ile "THREE PATHS · EARN ONE" / "ÜÇ YOL ·
+            // BİRİNİ KAZAN" diyor (bu görünümün 337. satırı).
+            // Kilit glifi mesajı tek başına taşıyor; bilgi GİZLENMESİN diye
+            // ekran okuyucuya açık etiket verildi ("gizleme değil, basmama").
+            Image(systemName: "lock.fill")
+                .font(.system(size: normalize(8)))
+                .accessibilityLabel(AppLocale.t("onboarding.s4.locked.a11y"))
+                .foregroundStyle(set.accent.opacity(0.75))
             .padding(.horizontal, normalizeWidth(8))
             .padding(.vertical, normalizeHeight(4))
             .background(Capsule().strokeBorder(set.accent.opacity(0.4), lineWidth: 1))

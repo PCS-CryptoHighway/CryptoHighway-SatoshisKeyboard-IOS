@@ -3093,3 +3093,4 @@
 "account.email.verification.send" = "DOĞRULAMA BAĞLANTISI GÖNDER";
 "account.email.verification.resend" = "TEKRAR GÖNDER";
 "account.email.verification.sent" = "Bağlantı gönderildi. Gelen kutundan aç, sonra buraya dön — bu ekran yeniden bakar.";
+"onboarding.s4.locked.a11y" = "Kilitli — bu yolu kazan";
