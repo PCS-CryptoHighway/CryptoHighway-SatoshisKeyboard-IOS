@@ -2142,7 +2142,7 @@
    bozardı. Bu yüzden render'dan `.uppercased()` SÖKÜLDÜ. */
 "streak.tut.eyebrow" = "STREAK SİSTEMİ";
 "streak.tut.title" = "Günlük odak nasıl birikir";
-"streak.tut.sub" = "Günde bir zincir. Her gün drop havuzunu yığar.";
+"streak.tut.sub" = "Günde bir hareket. Her gün Omegatsu'yu daha sert vurdurur.";
 "streak.tut.sec.streak" = "STREAK";
 "streak.tut.sec.chains" = "ZİNCİRLER";
 "streak.tut.sec.drop" = "DROP ÇARPANI";
@@ -2151,7 +2151,7 @@
 "streak.tut.sec.frames" = "STREAK ÇERÇEVELERİ";
 "streak.tut.sec.anticheat" = "HİLE ÖNLEME";
 "streak.tut.sec.tips" = "İPUÇLARI";
-"streak.tut.streak.1" = "Günde 1 zincir (Omegatsu) tamamla → Streak +1";
+"streak.tut.streak.1" = "Bir zincir, bir kapanmış pozisyon ya da bir günlük görev → Streak +1";
 "streak.tut.streak.2" = "Bir gün kaçır → Streak 1'e döner";
 "streak.tut.streak.3" = "Gün sınırı: 00:00 UTC";
 "streak.tut.streak.4" = "En uzun Streak kalıcı olarak saklanır";
@@ -2176,11 +2176,11 @@
 "streak.tut.frames.silver" = "Silver   — Gün 30+";
 "streak.tut.frames.gold" = "Gold     — Gün 365+";
 "streak.tut.frames.diamond" = "Diamond  — Gün 1280+";
-"streak.tut.anticheat.1" = "APS > 35 hesabı işaretler → Streak/Leaderboard yok";
+"streak.tut.anticheat.1" = "APS > 35 koşuyu işaretler — o koşu sıralanmaz ve zinciri ilerletmez";
 "streak.tut.anticheat.2" = "Sürekli düz-çizgi deseni hesabı işaretler";
 "streak.tut.anticheat.3" = "Drop yine ödül verir; yalnız sıralama durur";
 "streak.tut.tips.1" = "Streak'i yaşatmak için günde 1 zincir yeter";
-"streak.tut.tips.2" = "Yüksek Streak → her zincirde daha büyük drop havuzu";
+"streak.tut.tips.2" = "Yüksek Streak → Omegatsu içindeki her dokunuş daha çok combo yığar → daha zengin drop";
 "streak.tut.tips.3" = "Günlük P1X birikir — erken başlamak kazandırır";
 "streak.frame.dayPlus" = "Gün %d+";
 

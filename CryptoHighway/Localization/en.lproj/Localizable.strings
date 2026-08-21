@@ -2194,7 +2194,7 @@
    bozardı. Bu yüzden render'dan `.uppercased()` SÖKÜLDÜ. */
 "streak.tut.eyebrow" = "STREAK SYSTEM";
 "streak.tut.title" = "How daily focus stacks";
-"streak.tut.sub" = "One chain a day. Each day stacks your drop pool.";
+"streak.tut.sub" = "One activity a day. Each day makes Omegatsu hit harder.";
 "streak.tut.sec.streak" = "STREAK";
 "streak.tut.sec.chains" = "CHAINS";
 "streak.tut.sec.drop" = "DROP MULTIPLIER";
@@ -2203,7 +2203,7 @@
 "streak.tut.sec.frames" = "STREAK FRAMES";
 "streak.tut.sec.anticheat" = "ANTI-CHEAT";
 "streak.tut.sec.tips" = "TIPS";
-"streak.tut.streak.1" = "Complete 1 Chain (Omegatsu) per day → streak +1";
+"streak.tut.streak.1" = "One chain, one closed position, or one daily challenge → streak +1";
 "streak.tut.streak.2" = "Miss a day → streak resets to 1";
 "streak.tut.streak.3" = "Day boundary: 00:00 UTC";
 "streak.tut.streak.4" = "Longest streak ever is preserved";
@@ -2228,11 +2228,11 @@
 "streak.tut.frames.silver" = "Silver   — Day 30+";
 "streak.tut.frames.gold" = "Gold     — Day 365+";
 "streak.tut.frames.diamond" = "Diamond  — Day 1280+";
-"streak.tut.anticheat.1" = "APS > 35 flags account → no streak/leaderboard";
+"streak.tut.anticheat.1" = "APS > 35 flags the run — that run does not rank and does not advance the chain";
 "streak.tut.anticheat.2" = "Sustained flatline pattern flags account";
 "streak.tut.anticheat.3" = "Drop still rewards; only ranking is paused";
 "streak.tut.tips.1" = "1 chain/day is enough to keep streak alive";
-"streak.tut.tips.2" = "Higher streak → bigger drop pool every chain";
+"streak.tut.tips.2" = "Higher streak → every tap inside Omegatsu builds more combo → richer drops";
 "streak.tut.tips.3" = "Daily P1X compounds — early start pays off";
 "streak.frame.dayPlus" = "Day %d+";
 
