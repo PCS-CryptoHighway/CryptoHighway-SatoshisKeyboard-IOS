@@ -3087,3 +3087,9 @@
 "subs.autoRenew.off" = "Kapalı";
 
 "lfa.run.notRanked" = "BU KOŞU SIRALAMAYA GİRMEDİ";
+"account.registration.title" = "Kayıt Bilgisi";
+"account.email.unverified.badge" = "DOĞRULANMADI";
+"account.email.unverified.body" = "Bu adres henüz doğrulanmadı. Doğrulanana kadar bazı hesap işlemleri kapalı kalır. Bağlantıyı gönder ve gelen kutundan aç.";
+"account.email.verification.send" = "DOĞRULAMA BAĞLANTISI GÖNDER";
+"account.email.verification.resend" = "TEKRAR GÖNDER";
+"account.email.verification.sent" = "Bağlantı gönderildi. Gelen kutundan aç, sonra buraya dön — bu ekran yeniden bakar.";

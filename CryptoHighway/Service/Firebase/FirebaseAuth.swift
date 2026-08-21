@@ -241,6 +241,58 @@ final class FirebaseAuthService {
         fetchIDToken(completion: completion)
     }
 
+    /// E-POSTA DOĞRULAMA DURUMUNU **SUNUCUNUN GÖRECEĞİ** HÂLE GETİRİR
+    /// (2026-08-21, envanter [85]/[109]).
+    ///
+    /// `fetchIDToken` yukarıda BİLEREK `forceRefresh: false` kullanıyor (audit
+    /// HIGH perf/quota fix'i) ve kendi yorumu şunu yazıyor: *"Rol/claim
+    /// değişiminden sonra explicit force gerekirse **ayrı çağrı yapılır**."*
+    /// O ayrı çağrı bugüne dek YAZILMAMIŞTI — ve onsuz doğrulama zinciri
+    /// sessizce kopuyordu:
+    ///
+    ///   1. Oyuncu doğrulama bağlantısına tıklar → Firebase `email_verified`
+    ///      claim'ini TRUE yapar.
+    ///   2. Ama elimizdeki ID token hâlâ ESKİ claim'i taşır (1 saate kadar).
+    ///   3. Sunucu `isVerified`i tam o claim'den türetiyor
+    ///      (`user.mapper.ts`: `isVerified: user.email_verified ?? false`).
+    ///   4. Sonuç: oyuncu tıklar, döner ve HÂLÂ "doğrulanmamış" görür.
+    ///
+    /// Bu fonksiyon zinciri kapatır: önce `reload()` (Firebase'in kendi
+    /// kullanıcı kaydını tazeler), sonra **zorla** token yeniler ki bir
+    /// sonraki istek yeni claim'le gitsin. Döndürdüğü değer Firebase'in
+    /// TAZE `isEmailVerified`ıdır; backend `isVerified`i çağıran taraf
+    /// `getAuthUser(forceRefresh: true)` ile ayrıca tazeler.
+    ///
+    /// ⚠ ÖLÇÜM SINIRI: e-postanın GERÇEKTEN teslim edildiği burada
+    /// doğrulanamaz (SMTP tarafı; bkz. canlı raporun D1-D3 mail hattı).
+    /// Bu fonksiyon yalnız "tıklandıysa uygulama görür"ü garanti eder.
+    func refreshEmailVerification(completion: @escaping (Result<Bool, Error>) -> Void) {
+        guard let user = Auth.auth().currentUser else {
+            completion(.failure(NSError(
+                domain: "FirebaseAuthService",
+                code: 401,
+                userInfo: [NSLocalizedDescriptionKey: "You need to be signed in."]
+            )))
+            return
+        }
+        user.reload { error in
+            if let error {
+                completion(.failure(error))
+                return
+            }
+            // ⚠ `forcingRefresh: true` ŞART — cache'li token eski claim'i taşır
+            // ve sunucu tam o claim'i okur. `false` ile bu fonksiyon hiçbir
+            // şey yapmamış olurdu (sessiz no-op).
+            user.getIDTokenForcingRefresh(true) { _, tokenError in
+                if let tokenError {
+                    completion(.failure(tokenError))
+                    return
+                }
+                completion(.success(Auth.auth().currentUser?.isEmailVerified ?? false))
+            }
+        }
+    }
+
     func getDeviceToken() -> Future<String, Error> {
         return Future { promise in
             Messaging.messaging().token { token, error in

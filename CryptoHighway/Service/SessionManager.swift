@@ -151,9 +151,26 @@ final class SessionManager: ObservableObject {
         RealTimeCenter.shared.disconnect()
     }
 
-    /// Doğrulama e-postası gönder (opsiyonel yardımcı)
+    /// Doğrulama e-postası gönder.
+    ///
+    /// 🔴 KARA DELİK KAPATILDI (2026-08-21). Gövde şuydu:
+    ///     `Auth.auth().currentUser?.sendEmailVerification(completion: completion)`
+    /// Optional chaining yüzünden `currentUser` NIL ise `completion` **hiç
+    /// çağrılmıyordu** — çağıran taraf sonsuza dek bekler. Bu fonksiyonun
+    /// bugüne dek ÇAĞIRANI YOKTU, yani kilit hiç görülmemişti; [85]/[109]
+    /// ile ilk çağıran doğduğunda "gönderiliyor" göstergesi kalıcı olarak
+    /// dönerdi. Aynı sınıfın kardeşi `FirebaseAuth.fetchIDToken` başlığında
+    /// zaten yazılı ("KARA DELİK", denetim bulgusu 2026-08-05).
     func sendEmailVerification(completion: ((Error?) -> Void)? = nil) {
-        Auth.auth().currentUser?.sendEmailVerification(completion: completion)
+        guard let user = Auth.auth().currentUser else {
+            completion?(NSError(
+                domain: "SessionManager",
+                code: 401,
+                userInfo: [NSLocalizedDescriptionKey: "You need to be signed in."]
+            ))
+            return
+        }
+        user.sendEmailVerification(completion: completion)
     }
 
     /// SessionManager durumunu yenile (VerifyEmail'den çağrılır)

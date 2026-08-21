@@ -15,6 +15,13 @@ struct AccountInfo: View {
     @EnvironmentObject var avatarVM: AvatarViewModel
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
 
+    // [85]/[109] — doğrulama satırının kendi durumu. Leaf: yalnız bu satır
+    // yeniden çizilir, ekranın kalanı etkilenmez.
+    @State private var dogrulamaGonderiliyor = false
+    @State private var dogrulamaGonderildi = false
+    @State private var dogrulamaHatasi: String?
+    @Environment(\.scenePhase) private var scenePhase
+
     @State private var showAccountSwitch = false
     @State private var showDeleteAccountSheet = false
     @State private var showUpdateAvatar = false
@@ -95,10 +102,29 @@ struct AccountInfo: View {
                         .padding(.top, normalizeHeight(8))
                     } else {
                         EditItem(
-                            title: "Registration Info",
+                            title: "account.registration.title",
                             info: authVM.user?.email ?? ""
                         )
                         .padding(.top, normalizeHeight(8))
+
+                        // 🔴 DOĞRULAMA DURUMU GÖRÜNÜR OLDU (envanter [85]/[109]).
+                        //
+                        // E-posta bugüne dek DURUMSUZ basılıyordu. Oysa
+                        // `isVerified` gerçek bir kapı: `account-link.guard.ts`
+                        // doğrulanmamış bağlı hesabı reddediyor. Yani oyuncu
+                        // bazı şeylerin neden çalışmadığını göremiyordu ve
+                        // düzeltmenin yolu hiçbir yüzeyde yoktu —
+                        // `sendEmailVerification` deposunda ÇAĞIRANI OLMAYAN
+                        // bir fonksiyon olarak duruyordu.
+                        //
+                        // Kaynak BACKEND'in `isVerified`i: haklar ona bağlı.
+                        // Firebase'in yerel `isEmailVerified`i tek başına
+                        // yeterli olsaydı sunucu farklı düşünürken ekran
+                        // "doğrulandı" diyebilirdi.
+                        if authVM.user?.isVerified == false {
+                            dogrulamaSatiri
+                                .padding(.top, normalizeHeight(10))
+                        }
                     }
                 }
                 .padding(.horizontal, normalizeWidth(10))
@@ -395,6 +421,105 @@ struct AccountInfo: View {
             Text(userVM.deleteAuthUserError ?? "")
         }
         .pageTitle(AppLocale.t("page.account"))
+        // Oyuncu posta uygulamasına gidip bağlantıya tıklayınca BURAYA döner.
+        // Firebase claim'i değişmiş olur ama elimizdeki token hâlâ eskidir —
+        // zorla tazelenmezse ekran "hâlâ doğrulanmamış" der ve az önce
+        // kapattığımız yalanın yenisi doğar.
+        .onChange(of: scenePhase) { _, yeni in
+            guard yeni == .active, authVM.user?.isVerified == false else { return }
+            dogrulamaDurumunuTazele()
+        }
+    }
+
+    // MARK: - [85]/[109] Doğrulama satırı
+    /// Alert sözleşmesi: NE OLDU · NE YAPILACAK · en az bir İLERLETEN aksiyon.
+    private var dogrulamaSatiri: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack(spacing: normalizeWidth(6)) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: normalize(11), weight: .semibold))
+                    .foregroundStyle(Color.brandAmber)
+                Text(AppLocale.t("account.email.unverified.badge"))
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .tracking(1)
+                    .foregroundStyle(Color.brandAmber)
+            }
+            // NE OLDU + NE YAPILACAK — tek cümle, vaat yok.
+            Text(AppLocale.t("account.email.unverified.body"))
+                .font(.dmSans(normalize(11), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .fixedSize(horizontal: false, vertical: true)
+
+            if let hata = dogrulamaHatasi {
+                // Hata metni SEBEBİ söyler; "bir hata oluştu" demez.
+                Text(hata)
+                    .font(.dmSans(normalize(11), weight: .medium))
+                    .foregroundStyle(Color.colorError)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if dogrulamaGonderildi {
+                // ⚠ "Gönderildi" TESLİM KANITI DEĞİLDİR — bu deponun kayıtlı
+                // dersi. Metin de öyle söylüyor: kutunu kontrol et, dön.
+                Text(AppLocale.t("account.email.verification.sent"))
+                    .font(.dmSans(normalize(11), weight: .medium))
+                    .foregroundStyle(Color.brandCyan)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Button {
+                hapticFeedback()
+                dogrulamaBaglantisiGonder()
+            } label: {
+                HStack(spacing: normalizeWidth(6)) {
+                    if dogrulamaGonderiliyor {
+                        ProgressView().scaleEffect(0.6).tint(Color.colorBackgroundDark)
+                    }
+                    Text(AppLocale.t(dogrulamaGonderildi
+                                     ? "account.email.verification.resend"
+                                     : "account.email.verification.send"))
+                        .font(.inter(normalize(12), weight: .black))
+                        .foregroundStyle(Color.colorBackgroundDark)
+                }
+                .padding(.horizontal, normalizeWidth(14))
+                .padding(.vertical, normalizeHeight(9))
+                .background(Capsule().fill(Color.brandAmber))
+            }
+            .buttonStyle(LFAPressStyle())
+            .disabled(dogrulamaGonderiliyor)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(normalize(10))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(10))
+                .fill(Color.brandAmber.opacity(0.08))
+        )
+    }
+
+    private func dogrulamaBaglantisiGonder() {
+        dogrulamaGonderiliyor = true
+        dogrulamaHatasi = nil
+        SessionManager.shared.sendEmailVerification { hata in
+            DispatchQueue.main.async {
+                dogrulamaGonderiliyor = false
+                if let hata {
+                    dogrulamaHatasi = hata.localizedDescription
+                } else {
+                    dogrulamaGonderildi = true
+                }
+            }
+        }
+    }
+
+    /// Firebase claim'ini zorla tazeler, sonra BACKEND kaydını yeniden çeker.
+    /// İki adım da şart: claim tazelenmezse sunucu eski `email_verified`i
+    /// okur; backend çekilmezse ekran eski `isVerified`i gösterir.
+    private func dogrulamaDurumunuTazele() {
+        FirebaseAuthService.shared.refreshEmailVerification { sonuc in
+            DispatchQueue.main.async {
+                if case .success(true) = sonuc {
+                    authVM.getAuthUser(forceRefresh: true)
+                }
+            }
+        }
     }
 }
 

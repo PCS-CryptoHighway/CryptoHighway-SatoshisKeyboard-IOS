@@ -3154,3 +3154,9 @@
 "subs.autoRenew.off" = "Off";
 
 "lfa.run.notRanked" = "THIS RUN DID NOT COUNT FOR RANKING";
+"account.registration.title" = "Registration Info";
+"account.email.unverified.badge" = "UNVERIFIED";
+"account.email.unverified.body" = "This address is not verified yet. Some account actions stay closed until it is. Send the link and open it from your inbox.";
+"account.email.verification.send" = "SEND VERIFICATION LINK";
+"account.email.verification.resend" = "SEND IT AGAIN";
+"account.email.verification.sent" = "Link sent. Open it from your inbox, then come back here — this screen checks again.";

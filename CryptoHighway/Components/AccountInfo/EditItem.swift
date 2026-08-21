@@ -17,7 +17,11 @@ struct EditItem: View {
                 .foregroundStyle(.colorTextMutedDark2)
             Spacer()
             
-            Text(LocalizedStringKey(info))
+            // ⚠ `info` VERİDİR (e-posta adresi), anahtar DEĞİL. `LocalizedStringKey`e
+            // sarmak deponun kayıtlı tuzağı: bir gün "History" adlı bir değer
+            // TR'de "Geçmiş" olur ve `%` içeren dize format'ı çökertir.
+            // `title` anahtar olduğu için LSK kalır — ikisi AYNI tip değildir.
+            Text(verbatim: info)
                 .font(.dmSans(normalize(12), weight: .medium))
                 .tint(.colorTextDark)
         }
