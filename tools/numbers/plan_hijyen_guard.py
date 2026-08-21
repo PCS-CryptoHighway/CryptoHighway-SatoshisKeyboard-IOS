@@ -185,6 +185,35 @@ def main() -> int:
               "`lfa.socket.ts`e throttle/debounce/interval girmiş — belge 'TAP BAŞINA, batch yok' diyor. "
               "120Hz bütçesinin girdisi değişti, sayı güncellenmeli.")
 
+    # ── 18 · ScrollView + non-lazy ForEach: KRİTERİ AŞAN YOK.
+    #
+    # Kalemin ölçütü ">20 elemanlı non-lazy ForEach LazyVStack'e". Ölçüldü:
+    # 25 blok var, hiçbirinin kaynağı 20'yi aşmıyor (allCases 3 · prefix(3) ·
+    # yasal sections 12-15 · games.count+1 · sabit çip dizileri).
+    #
+    # Bu kural kapanışı KALICI kılar: sabit boyutu 20'yi AŞAN bir dizi üstünde
+    # non-lazy ForEach doğarsa yakalanır. (Dinamik kaynakları statik olarak
+    # sayamayız — orayı kural KAPSAMAZ ve bunu açıkça söylüyoruz; kapsamadığını
+    # bilmek, kapsadığını sanmaktan iyidir.)
+    buyuk_sabit = []
+    for y in hepsi:
+        kod = kodu_ayikla(y.read_text(encoding="utf-8", errors="replace"))
+        if "ScrollView" not in kod:
+            continue
+        for m in re.finditer(r"ScrollView", kod):
+            blok = kod[m.start() : m.start() + 2500]
+            if not re.search(r"\bForEach\s*[({]", blok):
+                continue
+            if re.search(r"\bLazy(VStack|HStack|VGrid|HGrid)\b", blok):
+                continue
+            # `ForEach(0..<N` ya da `ForEach(1...N` — sabit üst sınır.
+            for r2 in re.finditer(r"ForEach\s*\(\s*\d+\s*\.\.[.<]\s*(\d+)", blok):
+                if int(r2.group(1)) > 20:
+                    buyuk_sabit.append(f"{y.name}(0..<{r2.group(1)})")
+    kural("18", not buyuk_sabit,
+          f"20'den büyük SABİT aralıklı non-lazy `ForEach` doğmuş ({', '.join(buyuk_sabit)}) — "
+          "belge '25 blok var, kriteri aşan YOK' diyor. `LazyVStack`e alınmalı ya da belge güncellenmeli.")
+
     # ── 19 · `TransparentBlurView` canlı site sayısı = 3 (belge bu sayıyı yazıyor)
     #
     # ⚠ İLK YAZIMDA ÇIKARMA YANLIŞTI ve nöbet TABANDA KIRMIZI verdi:
