@@ -35,7 +35,25 @@ struct GetPnlAnalysisResponse: Decodable {
 
     struct PnlAnalysisBalance: Decodable {
         let value: Int
-        let goldValue: Int
+        /// 🔴 `Int` DEĞİL — SUNUCU BİR ORAN ÜRETİYOR (2026-08-22).
+        ///
+        /// `p1xelScore.service.ts#getUnifiedPnlStats`: `goldValue = balanceValue / goldPrice`
+        /// — JS kayan-nokta bölmesi, yani neredeyse HER ZAMAN kesirli
+        /// (ör. `26.266033333333332`). Swift `JSONDecoder` kesirli bir JSON
+        /// sayısını `Int`e sokmayı REDDEDER ve hatayı TEK ALANA değil TÜM
+        /// `GetPnlAnalysisResponse` çözümlemesine yayar: `pnlAnalysis` nil
+        /// kalır ve PnL Analiz ekranı BOŞ açılır.
+        ///
+        /// Gerçek Swift decoder ile ölçüldü:
+        ///   `{"goldValue":26.266033333333332}` → ❌ dataCorrupted
+        ///   `{"goldValue":26}`                 → ✅
+        /// Kusur yalnız `goldPrice > 0` iken görünür; GOLD/P1X paritesinin
+        /// `lastPrice`ı yokken sunucu `0` gönderir ve decode kazara başarılı
+        /// olur — yani hata SESSİZ ve VERİYE BAĞLI ortaya çıkıyordu.
+        ///
+        /// `Double` her iki hâli de kabul eder; bu yüzden düzeltme prod
+        /// verisinden BAĞIMSIZ olarak doğrudur.
+        let goldValue: Double
     }
 
     struct PnlAnalysisSubData: Decodable {

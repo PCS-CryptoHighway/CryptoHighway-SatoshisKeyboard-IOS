@@ -1,9 +1,23 @@
 //
 //  🗄 ÖLÜ YÜZEY MÜHÜRÜ (ADIM-6 [54], 2026-08-14) — üretimde SIFIR çağrı
 //  (tek referans kendi preview'u). Silinmedi (feedback_transform_dont_delete):
-//  canlandırılırsa iki şart — (1) onOpenTerminal zaten ZORUNLU parametre,
+//  canlandırılırsa ÜÇ şart — (1) onOpenTerminal zaten ZORUNLU parametre,
 //  (2) insufficientUSD dalındaki CTA "Top Up" OLAMAZ: P1X satın alınabilir
 //  İMASI verir (P1X asla satılmaz). Bu commit'te o buton dürüstleştirildi.
+//  (3) 🔴 HARVEST SÖZLEŞMESİ KIRIK (2026-08-22 ölçümü — canlandırma ÖNCESİ
+//      düzeltilmeli): `HarvestProfitsPreviewData` sunucunun GÖNDERMEDİĞİ iki
+//      ZORUNLU alan istiyor. Sunucu `previewHarvestOpenProfits` şunu döner:
+//          { harvested, totalCraftedP1x, fee: { GOLD } }
+//      iOS modeli ise `totalProfitUsd: String` ve `fee.PCS: Int` bekliyor.
+//      Gerçek Swift decoder ile ölçüldü:
+//          sunucu gövdesi → ❌ keyNotFound: 'totalProfitUsd'
+//          beklenen gövde → ✅
+//      İkisi de OPSİYONEL DEĞİL, yani decode TÜMÜYLE düşer ve "Harvest"
+//      önizlemesi hiç dolmaz. Bugün CANLI DEĞİL — yalnız bu ölü yüzeyden
+//      çağrılıyor (GEREK-0065: ulaşılamayan yoldaki kusur canlı ihlal
+//      değildir), o yüzden model DEĞİŞTİRİLMEDİ: ulaşılamayan bir kodu
+//      kanıtsız değiştirmek bu programın kuralına aykırı. Ama diriliş günü
+//      bu mayına basılmasın diye BURAYA yazıldı.
 //
 //
 //  Market.swift

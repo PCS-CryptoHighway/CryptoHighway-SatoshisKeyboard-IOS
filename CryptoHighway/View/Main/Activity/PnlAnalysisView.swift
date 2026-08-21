@@ -52,7 +52,7 @@ struct PnlAnalysisView: View {
                             title: "Balance",
                             value: P1XSymbol.markSigned(TrueScale.exactMoney(Double(analysis.data.balance.value))),
                             description:
-                                "\(TrueScale.exact(analysis.data.balance.goldValue)) GOLD"
+                                "\(TrueScale.exactAmount(analysis.data.balance.goldValue)) GOLD"
                         )
                         PnlInfoCard(
                             title: "Total PnL",
