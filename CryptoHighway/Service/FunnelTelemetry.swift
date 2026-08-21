@@ -153,22 +153,20 @@ enum FunnelEvent: String {
 /// `emit` seyrek çağrılır (tap yolunda DEĞİL), 120 Hz bütçesine etkisi yok.
 extension FunnelTelemetry {
     /// Derleme zamanı gerçeği — çalışma zamanı tahmini DEĞİL.
-    /// Derleme yapılandırması — geliştirme telefonu Debug, TestFlight Release.
-    static let isDebugBuild: Bool = {
-        #if DEBUG
-        return true
-        #else
-        return false
-        #endif
-    }()
-
-    static let isSimulator: Bool = {
-        #if targetEnvironment(simulator)
-        return true
-        #else
-        return false
-        #endif
-    }()
+    ///
+    /// ⚠ TEK KAYNAK `AuthTelemetry`DİR (2026-08-21). Bu iki sabit burada
+    /// TANIMLIYKEN yalnız TEK bir meta bloğunda kullanılıyordu; diğer iki
+    /// gönderim yolu (çökme yolu `enqueueSynchronously` ve `AuthTelemetry`)
+    /// bayrağı hiç koymuyordu. Sonucu prod'da ölçüldü: bayrak build 246'da
+    /// doğduğu hâlde 246-250 arasında **340 satır** bayraksız gitti ve sunucu
+    /// tarafında aktivasyon oranının paydasının **%83'ü** sınıflandırılamaz
+    /// hâle geldi.
+    ///
+    /// Kopya SİLİNMEDİ, DELEGE edildi: ikinci bir tanım ikinci bir gerçek
+    /// üretir ve zamanla kayar. Bir gün biri `FunnelTelemetry.isSimulator`
+    /// yazarsa artık aynı cevabı alır.
+    static var isDebugBuild: Bool { AuthTelemetry.isDebugBuild }
+    static var isSimulator: Bool { AuthTelemetry.isSimulator }
 }
 
 enum MemoryProbe {
@@ -433,7 +431,7 @@ final class FunnelTelemetry {
                 //
                 // Bir daha karışmasın diye kaynak artık kendini söylüyor.
                 // Ayrım OLMADAN bu metrik bir daha okunmamalıdır.
-                "sim": Self.isSimulator ? "1" : "0",
+                "sim": AuthTelemetry.ortamBayraklari["sim"] ?? "0",
                 // 🔴 SON KİRLİLİK KAYNAĞI (2026-08-17). `sim` simülatörü
                 // ayırdı ama GELİŞTİRME TELEFONU hâlâ karışıyordu:
                 // `device-deploy.sh` her koşusunda uygulamayı ÖN PLANDAYKEN
@@ -444,7 +442,7 @@ final class FunnelTelemetry {
                 // `dbg` ayrımı derleme zamanındadır: geliştirme telefonu
                 // Debug koşar, TestFlight/App Store DAİMA Release. Yani
                 // gerçek kullanıcı verisi artık kendi başına süzülebilir.
-                "dbg": Self.isDebugBuild ? "1" : "0",
+                "dbg": AuthTelemetry.ortamBayraklari["dbg"] ?? "0",
             ]
             // props DIŞARIDAN gelir → kapıdan geçer. Kapı temizlemez; uymayan
             // çift SESSİZCE DÜŞÜRÜLÜR (kırpılıp gönderilmez).
@@ -558,6 +556,11 @@ final class FunnelTelemetry {
             "install_id": AuthTelemetry.installId,
             "stage": defaults.string(forKey: Self.lastStageKey) ?? "unknown",
         ]
+        // 🔴 ÇÖKME YOLU DA BAYRAK TAŞIR. Bu blok onları koymuyordu — yani
+        // `unclean_shutdown` ve `uncaughtException` sınıflandırılamıyordu,
+        // tam da bu dosyanın 424-435. satırlardaki yorumunun simülatör
+        // kirliliği diye anlattığı olaylar.
+        meta.merge(AuthTelemetry.ortamBayraklari) { mevcut, _ in mevcut }
         for (key, value) in props {
             guard let safeKey = AuthTelemetry.acceptToken(key),
                 let safeValue = AuthTelemetry.acceptToken(value)

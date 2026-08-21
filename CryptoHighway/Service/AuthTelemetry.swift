@@ -32,7 +32,14 @@
 //
 //  GÖNDERİLİR : olay adı, huni adımı, hata kodu/sınıfı, HTTP status,
 //               sağlayıcı (password/google/apple), app sürümü + build,
-//               iOS sürümü, dil, çevrimiçi/çevrimdışı, anonim kurulum kimliği.
+//               iOS sürümü, dil, çevrimiçi/çevrimdışı, anonim kurulum kimliği,
+//               ve ORTAM BAYRAKLARI: `sim` (simülatör mü) + `dbg` (Debug
+//               derleme mi). İkisi de DERLEME ZAMANI sabitidir — cihazdan
+//               ya da kullanıcıdan okunan hiçbir şey taşımazlar, kişiye
+//               bağlanamazlar ve beyan kapsamını GENİŞLETMEZLER.
+//               (2026-08-21'de listeye eklendi; alanlar daha önce yalnız
+//                FunnelTelemetry'nin bir bloğunda vardı ve bu sözleşme
+//                onları hiç anmıyordu — belge kodun gerisinde kalmıştı.)
 //
 //  GÖNDERİLMEZ: e-posta, şifre, kullanıcı adı, isim, doğum tarihi, avatar
 //               URL'i, Firebase uid, ID token, OTP kodu, reset token, sunucu
@@ -181,6 +188,9 @@ final class AuthTelemetry {
             "online": NetworkMonitor.shared.isConnected ? "1" : "0",
             "build": AuthTelemetry.appBuild ?? "?",
         ]
+        // Ortam bayrakları TEK KAYNAKTAN — bu blok onları hiç koymuyordu ve
+        // auth olayları (auth_step/auth_fail) sınıflandırılamıyordu.
+        meta.merge(AuthTelemetry.ortamBayraklari) { mevcut, _ in mevcut }
         if let status { meta["http_status"] = String(status) }
         if let provider { meta["provider"] = AuthTelemetry.sanitize(provider) }
         // `extra` DIŞARIDAN gelir; burada karakter değiştirme YAPILMAZ.
@@ -384,6 +394,43 @@ final class AuthTelemetry {
     static let userAgent: String = {
         "CryptoHighway/\(appVersion ?? "?") (\(appBuild ?? "?"); iOS \(osVersion))"
     }()
+
+    static let isSimulator: Bool = {
+        #if targetEnvironment(simulator)
+        return true
+        #else
+        return false
+        #endif
+    }()
+
+    static let isDebugBuild: Bool = {
+        #if DEBUG
+        return true
+        #else
+        return false
+        #endif
+    }()
+
+    /// ORTAM BAYRAKLARI — her telemetri gönderiminde AYNI, tek kaynaktan.
+    ///
+    /// 🔴 NEDEN TEK KAYNAK (2026-08-21, prod ölçümü): bu iki bayrak
+    /// `FunnelTelemetry`nin **yalnız bir** meta bloğunda vardı; diğer iki
+    /// gönderim yolu (`enqueueSynchronously` = ÇÖKME yolu, ve `AuthTelemetry`
+    /// = auth olayları) onları hiç koymuyordu. Sonucu ölçüldü:
+    /// bayrak build 246'da doğduğu hâlde **build 246-250'de 340 satır
+    /// bayraksız** gitti — ve aynı olay hem bayraklı hem bayraksız görünüyordu
+    /// (`app_launch`: 130 bayraklı / 15 bayraksız).
+    ///
+    /// Sunucu tarafında bedeli somut: aktivasyon oranının paydasının **%83'ü**
+    /// "simülatör mü gerçek cihaz mı" sorusuna cevap veremiyordu
+    /// (`funnel.service.ts` → `unclassified.paydaKirliligiYuzde`).
+    ///
+    /// ⚠ İRONİ KAYDA GEÇER: `FunnelTelemetry`nin kendi yorumu tam da
+    /// simülatörün `unclean_shutdown` kirliliğini anlatıyor — ama ÇÖKME
+    /// yolunda bayrak yoktu. Kural yazılmış, tek yerde uygulanmıştı.
+    static var ortamBayraklari: [String: String] {
+        ["sim": isSimulator ? "1" : "0", "dbg": isDebugBuild ? "1" : "0"]
+    }
 
     /// BİZİM ürettiğimiz kod dizeleri için (hata alanları, sağlayıcı adı).
     /// Girdi zaten sabit sözlükten gelir; bu yalnız kaza güvenliğidir.
