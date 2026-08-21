@@ -3134,7 +3134,7 @@
 "tpsl.hint.narrow" = "Between %@ and %@ · ⚠︎ that's %@ of price in this simulation. One tick can jump straight past it into liquidation.";
 "orderhub.away.joined" = "+%@ more took the doctrine while you were gone.";
 "orderhub.gap.behind" = "You are %@ from the lead — your discipline this week decides it.";
-"orderhub.gap.ahead" = "%@ are %@ behind — hold the line, the week is almost sealed.";
+"orderhub.gap.ahead" = "%@ are %@ behind — hold the line, the week closes soon.";
 "games.bouts.used" = "TODAY %@/%@ FULL-REWARD BOUTS";
 "games.bouts.allOpen" = "TODAY ALL %@ FULL-REWARD BOUTS OPEN";
 /* Market hasat ONAY diyalogu — sayi politikasi §7b.2 FACT-5/6 korunur:

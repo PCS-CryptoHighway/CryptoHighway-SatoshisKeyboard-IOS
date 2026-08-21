@@ -3071,7 +3071,7 @@
 "tpsl.hint.narrow" = "%@ ile %@ arasında · ⚠︎ bu simülasyonda fiyatın %@ kadarı. Tek bir tick onu atlayıp doğrudan likidasyona girebilir.";
 "orderhub.away.joined" = "Sen yokken +%@ kişi daha doktrini kuşandı.";
 "orderhub.gap.behind" = "Liderden %@ geridesin — bu haftayı disiplinin belirler.";
-"orderhub.gap.ahead" = "%@ %@ geride — hattı tut, hafta neredeyse mühürlendi.";
+"orderhub.gap.ahead" = "%@ %@ geride — hattı tut, hafta birazdan kapanıyor.";
 "games.bouts.used" = "BUGÜN %@/%@ TAM-ÖDÜLLÜ MÜSABAKA";
 "games.bouts.allOpen" = "BUGÜN %@ TAM-ÖDÜLLÜ MÜSABAKANIN HEPSİ AÇIK";
 /* bkz. en.lproj — market hasat onayi. */

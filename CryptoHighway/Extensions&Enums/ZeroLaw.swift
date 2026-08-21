@@ -69,6 +69,40 @@ enum ZeroLaw {
     /// İlerleme sayacı henüz kımıldamadı.
     static let notYet = "NOT YET"
     /// Henüz bir sıralama mühürlenmedi.
+    ///
+    /// ═══ MÜHÜR SÖZLÜĞÜ — ÜÇ KOVA, YAZIYA GEÇTİ (2026-08-21, envanter [107])
+    ///
+    /// `SEALED` bu oyunda ÜÇ ayrı anlamda kullanılıyor ve ikisi birbirinin
+    /// TERSİ. Ölçüldü (18 anahtar + 3 Swift literali):
+    ///
+    ///   A · MÜHÜR = KAZANILDI, ARTIK KALICI
+    ///      `identity.claim.sealed` ("The board carries this name from now on")
+    ///      `activity.dailyReturn.sealed` ("Sealed for today — gate reopens at …")
+    ///      Burada mühür bir BAŞARI damgasıdır: iş bitti, kayıt kapandı.
+    ///
+    ///   B · MÜHÜR = HENÜZ AÇILMADI
+    ///      `menu.sealed` · `events.sealed` · `caravan.sealed` · `vip.sealed`
+    ///      `guest.entry.disabledBody` · `Text("SEALED")` (3 yer)
+    ///      Burada mühür bir KAPIDIR. Kelime BİLİNÇLİ seçildi:
+    ///      `SideMenuView`in kendi yorumu *"'SOON' zımni vaatti — mühür
+    ///      bugünün gerçeği"* diyor. "Yet"in vaadinden kaçınmak için.
+    ///
+    ///   C · MÜHÜRSÜZ = HENÜZ YOK  ← BU ALAN
+    ///      `unsealed` / `a11y.rank.zero` ("No rank yet, unsealed")
+    ///      Sıralama kazanılmamış: yokluğun kendisi.
+    ///
+    /// ⚠ A ile C AYNI EKRANDA BULUŞMAZ. Buluştuğu TEK yer ölçümle bulundu ve
+    /// düzeltildi: `OrderHubView` hem `ZeroLaw.rank()` → "UNSEALED" (satır
+    /// ~388) hem *"the week is almost sealed"* (satır ~1000) basıyordu —
+    /// oyuncu aynı ekranda mührü hem yokluk hem tamamlanma olarak okuyordu.
+    /// O dize "the week closes soon" oldu. Nöbet
+    /// (`tools/numbers/muhur_sozlugu_guard.py`) bu buluşmayı bir daha
+    /// yakalar.
+    ///
+    /// ⚠ B KOVASI DEĞİŞTİRİLMEDİ: ana planın sözlük kararı yazılı —
+    /// *"'Sealed' çift anlamı kayıt altında, KOD DEĞİŞMEZ."* Bu blok o
+    /// kararı SİLMİYOR, EKSİĞİNİ kapatıyor: karar A ve B'yi kabul etmişti,
+    /// C ile A'nın çakışması hiç ele alınmamıştı.
     static let unsealed = "UNSEALED"
     /// Henüz bir all-time rekor işaretlenmedi.
     static let unmarked = "UNMARKED"
