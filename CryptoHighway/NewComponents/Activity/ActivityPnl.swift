@@ -88,19 +88,6 @@ struct ActivityPnl: View, Equatable {
 
     }
 
-    // MARK: - PnL Short Format
-    /// SAYI POLİTİKASI §7b.5 — HALF-UP İHLALİ FIX.
-    /// Eski gövde `String(format: "%.1fK", abs/1000)` ile HALF-UP yuvarlıyor **ve**
-    /// bunu MUTLAK değer üzerinde yapıyordu: −1.250,00 zarar ekranda "−1.2K"
-    /// görünüyordu (kayıp oyuncunun LEHİNE hafifletilmiş). Kanonik
-    /// `formatToShortNumber` floor'u İŞARETLİ değer üzerinde uygular:
-    /// −1.250 → "−1.3K" (zarar asla küçük görünmez), +1.250 → "1.2K".
-    /// Bu satır R1'dir (özet çip); TAM değer bir dokunuş ötede
-    /// `PnlAnalysisView`'da (R2) ve `accessibilityValue`'da daima tamdır.
-    private func formatPnlShort(_ v: Double) -> String {
-        formatToShortNumber(v)
-    }
-
     // MARK: - Helper View (Değer veya Loading Gösterir)
     @ViewBuilder
     func PnlValueView(value: Double) -> some View {
@@ -115,17 +102,37 @@ struct ActivityPnl: View, Equatable {
                 value < 0
                 ? .colorError
                 : (value > 0 ? .colorPrimary1 : .colorTextMutedDark2)
-            // 2026-05-02 — Number short format (1128421.27 → 1.1M).
-            // Eski %.2f format taşan büyük sayıları olduğu gibi gösteriyordu.
-            // PARA İŞARETİ (P1XSymbol.swift) — bu çip P1X kâr/zararıdır ve
-            // birimsiz basıyordu; işaret ± önekinin ARDINA girer ("-X⃒1.3K").
-            Text(P1XSymbol.markSigned(formatPnlShort(value)))
+            // 🔴 PnL ARTIK KISALTILMIYOR — FACT-BALANCE (2026-08-21).
+            //
+            // Buradaki çip 2026-05-02'de `formatToShortNumber`a bağlanmıştı
+            // (1128421.27 → "1.1M") ve gerekçesi "R1 özet çip; tam değer bir
+            // dokunuş ötede" idi. Ama SAYI POLİTİKASI §7b.5'in FACT listesi
+            // PnL'i ADIYLA sayıyor: *"bakiye · fiyat/kotasyon · **PnL** ·
+            // maliyet … FACT'tir; ASLA ölçeklenmez, ASLA gizlenmez, ASLA
+            // kısaltılmaz."* Spesifik kural genel register kuralını yener.
+            //
+            // Ve register yasasının kendi şartı da tutmuyordu: R1'in hakkı
+            // "performans SÜRERKEN"dir; bu çip bir özet kartıdır, performans
+            // penceresi değil. `TrueScale.exactMoney`in kendi başlığı zaten
+            // "FACT — PARA (PnL / bakiye / değer)" diyor — doğru yardımcı
+            // yerinde duruyordu, çip onu kullanmıyordu.
+            //
+            // ⚠ Kısaltmanın GERÇEK gerekçesi TAŞMAYDI ("eski %.2f taşan büyük
+            // sayıları olduğu gibi gösteriyordu") ve o sorun gerçekti. Çözümü
+            // sayıyı kesmek değil: TME yasası "sayma yok, GÖRSEL ÖLÇEKLENDİRME
+            // var" der → tam değer + `minimumScaleFactor`. Aynı desen bu
+            // oturumda `HeaderCoin`/`WalletCoin`e uygulandı.
+            //
+            // İşaret ± önekinin ARDINA girer ("-X⃒1,250.50"), tıpkı "-$" gibi.
+            Text(P1XSymbol.markSigned(TrueScale.exactMoney(value)))
                 .foregroundStyle(color)
                 .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
                 .monospacedDigit()
-                // §7b.3 — R1 yüzeyi TAM değeri taşımak ZORUNDA
-                // ("gizleme değil, basmama"). VoiceOver daima tam okur.
-                // Birim düzeltildi: değer P1X'tir, USD DEĞİL.
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                // VoiceOver ile EKRAN artık aynı sayıyı söylüyor; bu satır
+                // birimi ("P1X") taşıdığı için korunur, farkı kapatmak için
+                // değil. Birim: değer P1X'tir, USD DEĞİL.
                 .accessibilityValue(P1XSymbol.plain(TrueScale.exactMoney(value)))
                 .contentTransition(
                     .numericText(countsDown: value < 0)
