@@ -3152,3 +3152,5 @@
 "subs.autoRenew" = "Auto-Renew";
 "subs.autoRenew.on" = "On";
 "subs.autoRenew.off" = "Off";
+
+"lfa.run.notRanked" = "THIS RUN DID NOT COUNT FOR RANKING";

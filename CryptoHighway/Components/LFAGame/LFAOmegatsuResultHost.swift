@@ -500,7 +500,10 @@ struct LFAOmegatsuResultHost: View {
             currentStreak: 12,
             currentChainCount: 3,
             dailyP1xReward: "0",
-            isFirstChainOfDay: false
+            isFirstChainOfDay: false,
+            // DEBUG önizleme: sayılan koşu. Sayılmayan hâli görmek için
+            // `false` yapılır — satır o zaman görünür.
+            ranked: true
         )
     }
     #endif
@@ -595,6 +598,31 @@ struct LFAOmegatsuResultHost: View {
                         .font(.inter(normalize(22), weight: .black))
                         .foregroundStyle(.colorTextDark)
                         .tracking(1)
+
+                    // 🔴 SESSİZ CEZA BİTTİ (2026-08-21) — turnusol T4 DÜRÜST.
+                    //
+                    // Sunucu bir koşuyu işaretlediğinde skor sıralamaya
+                    // eklenmiyor ve streak ilerlemiyor; drop ve ödül devam
+                    // ediyor. Bugüne dek oyuncuya ulaşan TEK BİR işaret yoktu
+                    // ve "sıralamada neden yokum" sorusunun cevabı hiçbir
+                    // ekranda değildi. Prod ölçümü: işaretli oyuncu **1**.
+                    //
+                    // ⚠ `ranked == false` KONTROLÜ, `!= true` DEĞİL: eski
+                    // sunucu alanı göndermez (nil) ve nil "bilinmiyor"dur.
+                    // Bilinmeyeni ceza gibi göstermek, kapatılan sessizliğin
+                    // aynası olurdu — yalnız KESİN bilgi konuşur.
+                    //
+                    // ⚠ TÖRENE DOKUNULMADI: zamanlama, spring, ses, ölçek
+                    // aynen. Eklenen tek şey bir satır METİN.
+                    if result.ranked == false {
+                        Text(AppLocale.t("lfa.run.notRanked"))
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .foregroundStyle(Color.brandMuted)
+                            .tracking(1.5)
+                            .multilineTextAlignment(.center)
+                            .padding(.top, normalizeHeight(4))
+                            .allowsHitTesting(false)
+                    }
 
                     // Chain count duplicate header'dan kaldırıldı — Try Again
                     // band'da `chain #N` capsule olarak tek yerde gösterilir.

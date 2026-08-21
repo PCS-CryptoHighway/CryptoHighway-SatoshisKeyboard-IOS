@@ -3085,3 +3085,5 @@
 "subs.autoRenew" = "Otomatik Yenileme";
 "subs.autoRenew.on" = "Açık";
 "subs.autoRenew.off" = "Kapalı";
+
+"lfa.run.notRanked" = "BU KOŞU SIRALAMAYA GİRMEDİ";

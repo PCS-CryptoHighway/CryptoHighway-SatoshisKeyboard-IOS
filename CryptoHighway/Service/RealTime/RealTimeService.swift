@@ -204,6 +204,19 @@ public struct LFAOmegatsuResult: Equatable {
     public let dailyP1xReward: String?
     /// Bu chain o UTC günün ilki miydi?
     public let isFirstChainOfDay: Bool
+    /// 🔴 Bu koşu SIRALAMAYA GİRDİ Mİ (2026-08-21).
+    ///
+    /// Sunucu bir koşuyu `lfa:flagged_users` üzerinden işaretlediğinde skor
+    /// sıralamaya eklenmez ve streak ilerlemez — ama drop ve gameplay ödülü
+    /// DEVAM EDER. Bugüne dek bunun oyuncuya ulaşan hiçbir izi yoktu: sunucu
+    /// yalnız log yazıyordu. Prod'da o kümenin üye sayısı **1**, yani ceza
+    /// canlı ve bir oyuncu koşusunun sayılmadığını bilmeden oynuyordu.
+    ///
+    /// ⚠ Eski sunucu bu alanı göndermez → `nil`. `nil` "SAYILDI" demek
+    /// DEĞİLDİR, "BİLİNMİYOR" demektir; ekran yalnız `false` olduğunda konuşur.
+    /// Bilinmeyeni "iyi haber" saymak, tam da kapatılan sessizliğin ta kendisi
+    /// olurdu.
+    public let ranked: Bool?
 }
 
 private struct LFAOmegatsuResultEnvelope: Decodable {
@@ -221,6 +234,8 @@ private struct LFAOmegatsuResultPayload: Decodable {
     let currentChainCount: Int?
     let dailyP1xReward: String?
     let isFirstChainOfDay: Bool?
+    /// Eski sunucuda YOK → nil (bkz. `LFAOmegatsuResult.ranked`).
+    let ranked: Bool?
 }
 
 private struct LFADropPayload: Decodable {
@@ -753,7 +768,10 @@ public final class RealTimeService: NSObject {
                         currentStreak: p.currentStreak,
                         currentChainCount: p.currentChainCount,
                         dailyP1xReward: p.dailyP1xReward,
-                        isFirstChainOfDay: p.isFirstChainOfDay ?? false
+                        isFirstChainOfDay: p.isFirstChainOfDay ?? false,
+                        // ⚠ `?? true` YAZILMADI: bilinmeyeni "sayıldı" saymak
+                        // kapatılan sessizliği geri getirirdi.
+                        ranked: p.ranked
                     ))
                 } catch {
                     #if DEBUG
