@@ -129,7 +129,59 @@ final class NotificationsDevicesViewModel: ObservableObject {
             }
         } receiveValue: { [weak self] response in
             self?.registeredDevice = response.data
+            // 🔴 KALICI SAKLA (2026-08-21): eskiden kimlik yalnız BU VM'in
+            // belleğindeydi ve uygulama kapanınca kayboluyordu. Çıkışta cihaz
+            // token'ını iptal edebilmek için kimliğin oturumdan uzun yaşaması
+            // gerekir — yoksa "revoke et" diyecek bir adres kalmaz.
+            UserDefaults.standard.set(response.data.id, forKey: Self.kayitliCihazIdKey)
         }
         .store(in: &cancellables)
+    }
+
+    // MARK: - Çıkışta iptal
+
+    /// Son kaydedilen cihaz kimliği (oturumlar arası yaşar).
+    static let kayitliCihazIdKey = "chw.device.registeredId"
+
+    /**
+     Çıkışta cihaz token'ını sunucuda iptal eder — EN İYİ ÇABA.
+
+     🔴 NEDEN GEREKLİ (2026-08-21): `SessionManager.signOut()` ne yerel
+     hatırlatıcıları iptal ediyor ne sunucu token'ını düşürüyordu. Çıkmış
+     oyuncunun cihazı push almaya devam ediyordu; prod'da 12 cihaz kayıtlı ve
+     push fiilen gidiyor.
+
+     ⚠ NEDEN "EN İYİ ÇABA" VE ÇIKIŞI BEKLETMEZ: `Authorization` başlığı geçerli
+     bir Firebase token'ı ister, o da `Auth.signOut()`tan SONRA alınamaz. Bu
+     yüzden istek çıkıştan ÖNCE ateşlenir ve sonucu beklenmez. Yarış olursa
+     revoke başarısız olabilir — ve bu KABUL EDİLEBİLİR, çünkü savunma tek
+     katmanlı değil:
+       · yerel hatırlatıcılar zaten iptal edildi (asıl kazanç, ağ gerektirmez),
+       · aynı cihazda YENİ giriş olduğunda sunucu sahipliği devralıp eski
+         token'ı devre dışı bırakıyor (`createOrRefreshDeviceToken`).
+     Kapanan senaryo şudur: **çıkış yapılır ve kimse girmez.**
+     */
+    static func cikistaCihazIptalEtBestEffort() {
+        let defaults = UserDefaults.standard
+        guard let deviceId = defaults.string(forKey: kayitliCihazIdKey), !deviceId.isEmpty else {
+            return
+        }
+        // Kimliği HEMEN düş: istek başarısız olsa bile bu cihaz artık bu
+        // hesabın kaydı sayılmaz; sonraki giriş yeniden kaydeder.
+        defaults.removeObject(forKey: kayitliCihazIdKey)
+
+        var abone: AnyCancellable?
+        abone = FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<EmptyResponseBody, Error> in
+                NotificationsDevicesService.shared
+                    .revokeDeviceToken(bearerToken: token, deviceId: deviceId)
+                    .mapError { $0 as Error }
+                    .eraseToAnyPublisher()
+            }
+            .sink(
+                receiveCompletion: { _ in abone?.cancel(); abone = nil },
+                receiveValue: { _ in }
+            )
     }
 }

@@ -125,6 +125,22 @@ final class SessionManager: ObservableObject {
 
     /// Oturum kapat
     func signOut() {
+        // 🔴 ÇIKIŞ, OYUNCUYA SESLENMEYİ DE BİTİRİR (2026-08-21).
+        //
+        // Eski hâl dört satırdı ve hiçbiri bildirimlere dokunmuyordu:
+        //  · yerel hatırlatıcılar zamanlanmış kalıyordu → ÇIKMIŞ oyuncuya
+        //    "streak'ini koru" bildirimi gidiyordu (`cancel()`in tek çağıranı
+        //    ayarlar ekranıydı),
+        //  · sunucu cihaz token'ı `enabled: true` kalıyordu → push gidiyordu.
+        // Prod'da 12 cihaz kayıtlı (hepsi iOS, bugün güncellenmiş).
+        //
+        // SIRA ÖNEMLİ: ikisi de `Auth.signOut()`tan ÖNCE. Yerel iptal ağ
+        // gerektirmez ve kesindir; sunucu iptali `Authorization` başlığı için
+        // hâlâ geçerli bir token ister.
+        LFAStreakReminderScheduler.cancel()
+        DailyReturnReminderScheduler.cancel()
+        NotificationsDevicesViewModel.cikistaCihazIptalEtBestEffort()
+
         do { try Auth.auth().signOut() } catch {
             // sign out failed silently
         }
