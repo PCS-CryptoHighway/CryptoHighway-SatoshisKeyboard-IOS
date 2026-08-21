@@ -105,7 +105,7 @@ extension Profile {
             // commented out during the rebrand and never restored.
             ProfileItem(
                 itemImageName: "Wallet",
-                itemTitle: "\(formatToShortNumber(userVM.wallet?.p1xBalance ?? "0")) P1X",
+                itemTitle: "\(TrueScale.exactAmount(userVM.wallet?.p1xBalance ?? "0")) P1X",
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $vm.walletExpanded,

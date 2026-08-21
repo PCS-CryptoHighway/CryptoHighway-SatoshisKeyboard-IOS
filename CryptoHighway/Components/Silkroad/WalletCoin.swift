@@ -22,6 +22,11 @@ struct WalletCoin: View {
                     .foregroundStyle(.colorTextMutedDark2)
                 Text(coinValue)
                     .font(.dmSans(normalize(10), weight: .medium))
+                    // 🔴 FACT-BALANCE SIĞDIRMASI (2026-08-21) — bkz. HeaderCoin.
+                    // Bakiye TAM gösterilir; sığmazsa KISALMAZ, ÖLÇEKLENİR.
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                     .foregroundStyle(color ?? .colorTextMutedDark2)
                 
             }

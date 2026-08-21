@@ -136,7 +136,7 @@ struct ProfileItem: View {
                     .font(.dmSans(normalize(16), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                 Spacer()
-                Text("\(formatToShortNumber(userVM.wallet?.p1xBalance ?? "0")) P1X")
+                Text("\(TrueScale.exactAmount(userVM.wallet?.p1xBalance ?? "0")) P1X")
                     .font(.dmSans(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .contentTransition(.numericText())
@@ -149,7 +149,7 @@ struct ProfileItem: View {
                     .foregroundStyle(.colorTextMutedDark2)
                 Spacer()
                 Text(
-                    "\(formatToShortNumber(userVM.goldItem?.availableQuantity ?? 0))"
+                    "\(TrueScale.exact(userVM.goldItem?.availableQuantity ?? 0))"
                 )
                 .font(.dmSans(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)

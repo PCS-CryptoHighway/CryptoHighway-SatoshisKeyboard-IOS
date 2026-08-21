@@ -62,7 +62,7 @@ struct ScoreHeading: View, Equatable {
                 WalletCoin(
                     coinName: "GOLD",
                     coinValue: userVM.goldItem.map {
-                        formatToShortNumber($0.availableQuantity)
+                        TrueScale.exact($0.availableQuantity)
                     } ?? "…",
                     color: .colorPrimary2
                 )
@@ -89,7 +89,7 @@ struct ScoreHeading: View, Equatable {
                 WalletCoin(
                     coinName: "P1X",
                     coinValue: userVM.wallet.map {
-                        formatToShortNumber($0.p1xBalance)
+                        TrueScale.exactAmount($0.p1xBalance)
                     } ?? "…",
                     color: .colorTextDark
                 )

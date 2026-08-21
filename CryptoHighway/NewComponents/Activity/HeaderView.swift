@@ -288,7 +288,7 @@ struct HeaderGoldCoin: View {
     var body: some View {
         HeaderCoin(
             label: "GOLD",
-            value: userVM.goldItem.map { formatToShortNumber($0.availableQuantity) } ?? "-",
+            value: userVM.goldItem.map { TrueScale.exact($0.availableQuantity) } ?? "-",
             valueColor: .colorPrimary2
         )
         // Statik mikro-kapsül — animasyonsuz (120Hz), layout kaydırmaz (overlay).
@@ -342,7 +342,7 @@ struct HeaderP1XCoin: View {
     var body: some View {
         HeaderCoin(
             label: "P1X",
-            value: userVM.wallet.map { formatToShortNumber($0.p1xBalance) } ?? "-",
+            value: userVM.wallet.map { TrueScale.exactAmount($0.p1xBalance) } ?? "-",
             valueColor: .colorTextDark
         )
         .onTapGesture {
@@ -434,6 +434,17 @@ struct HeaderCoin: View {
                 .foregroundStyle(.colorTextMutedDark2)
             Text(value)
                 .font(.dmSans(normalize(10), weight: .medium))
+                // 🔴 FACT-BALANCE SIĞDIRMASI (2026-08-21). Bakiye artık TAM
+                // gösteriliyor (`TrueScale`), yani dize uzayabilir. Kural
+                // "asla kısaltılmaz" der — ama "asla taşmaz" da demek gerekir,
+                // yoksa tam sayı okunamaz hâle gelir ve gizlenmiş olur.
+                // Çözüm KISALTMA DEĞİL ÖLÇEK: her basamak ekranda kalır,
+                // yalnız punto küçülür.
+                // `monospacedDigit` üst barın kayıtlı kuralı: genişlik
+                // rakam değiştikçe ZIPLAMAZ.
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .foregroundStyle(valueColor)
                 .contentTransition(.numericText())
         }
