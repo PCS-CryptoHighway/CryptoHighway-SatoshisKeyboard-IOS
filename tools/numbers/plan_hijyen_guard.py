@@ -47,11 +47,33 @@ def swift_dosyalari() -> list[Path]:
     ]
 
 
-def isabet(desen: str, dosyalar: list[Path] | None = None) -> int:
+def kodu_ayikla(src: str) -> str:
+    """Yorumları söker.
+
+    ⚠ BU NÖBET İLK YAZIMDA HAM SAYIYORDU ve bu, deponun KAYITLI dersinin
+    ihlaliydi: *"`grep -c repeatForever` yalancıdır; bu depo yasağı yorumda
+    tekrar tekrar yazdığı için sayım şişer."* Aynı tuzak burada da patladı —
+    `NSLocalizedString` için 19 isabet çıktı ve **19'unun 19'u YORUMDU**
+    (çoğu *"NSLocalizedString KULLANILMAZ"* diyen kurallardı). Gerçek çağrı: 0.
+    """
+    src = re.sub(r"/\*[\s\S]*?\*/", "", src)
+    cikti = []
+    for satir in src.split("\n"):
+        i = satir.find("//")
+        if i < 0:
+            cikti.append(satir)
+            continue
+        once = satir[:i]
+        cikti.append(satir if once.count('"') % 2 == 1 else once)
+    return "\n".join(cikti)
+
+
+def isabet(desen: str, dosyalar: list[Path] | None = None, kod_only: bool = True) -> int:
     d = re.compile(desen)
     n = 0
     for y in dosyalar if dosyalar is not None else swift_dosyalari():
-        n += len(d.findall(y.read_text(encoding="utf-8", errors="replace")))
+        g = y.read_text(encoding="utf-8", errors="replace")
+        n += len(d.findall(kodu_ayikla(g) if kod_only else g))
     return n
 
 
@@ -76,6 +98,10 @@ def main() -> int:
     # ── 🔴 VAKUM 2: sayaç gerçekten sayıyor mu?
     if isabet(r"\bstruct\b") < 100:
         print("🔴 DEDEKTÖR KÖR: `struct` bile sayılamıyor.")
+        return 1
+    # 🔴 VAKUM 3: yorum ayıklayıcı gerçekten söküyor mu?
+    if kodu_ayikla('// NSLocalizedString("x")').strip():
+        print("🔴 DEDEKTÖR KÖR: yorum ayıklayıcı bozuk — sayımlar yorumla şişer.")
         return 1
 
     sunucu = next((a for a in SUNUCU_ADAYLARI if (a / PLAN_REL).exists()), None)
@@ -178,9 +204,52 @@ def main() -> int:
           "`Text(AttributedString)+strokeWidth` kullanılmaya başlanmış — "
           "belge 'premis askıda' diyor; R5-B yeniden açıldıysa kalem de açılmalı.")
 
-    # ── SAYIM SATIRI belgede DURUYOR olmalı (bölüm elle budanırsa yakalanır)
-    kural("sayım", re.search(r"22 kalem → ✅ \*\*10 kapandı\*\*", b10) is not None,
-          "§10'un sayım satırı kaybolmuş/değişmiş — hüküm dağılımı belgeden okunamıyor.")
+    # ── 10 · DİL DEĞİŞİMİ TAM — "yeniden açılana kadar bayat kalır" ARTIK YOK.
+    #
+    # §7.3 *"`NSLocalizedString` `Bundle.main` tablosunu önbelleğe alır →
+    # 135 çağrı yeniden açılana kadar BAYAT kalır"* diyordu. ÖLÇÜLDÜ
+    # (yorumlar sökülerek): gerçek `NSLocalizedString(` çağrısı **0**,
+    # `Bundle.main.localizedString` **0**, `AppLocale.t(` **1509**.
+    # `AppLocale.code` her erişimde `UserDefaults`tan OKUNUYOR ve bundle
+    # önbelleği DİL KODUYLA anahtarlı → bayat kalamaz. Yani mekanizma
+    # iddiası tümüyle geçersiz ve dil değişimi TAM.
+    #
+    # Bu kural o kazanımı çivileyip geri gidişi yakalar.
+    kural("10", isabet(r"NSLocalizedString\s*\(") == 0,
+          "`NSLocalizedString(` geri gelmiş — o çağrı `Bundle.main` tablosunu önbelleğe alır ve "
+          "dil değişince YENİDEN AÇILANA KADAR bayat kalır. Belge dil değişiminin TAM olduğunu "
+          "söylüyor; tek bir çağrı bile o cümleyi yalanlar. Yerine `AppLocale.t` kullanılır.")
+    kural("10", isabet(r"Bundle\.main\.localizedString") == 0,
+          "`Bundle.main.localizedString` doğrudan çağrılmış — aynı bayatlama, farklı kapı.")
+    al = dosya("AppLocale.swift")
+    if al is None:
+        ihlaller.append("§10 madde 10: `AppLocale.swift` YOK — dil çözümünün tek kaynağı kaybolmuş.")
+    else:
+        g = al.read_text(encoding="utf-8")
+        kural("10", re.search(r"static var code: String\s*\{", g) is not None,
+              "`AppLocale.code` artık HESAPLANAN bir özellik değil — depolanmış olursa dil "
+              "değişimi o değeri güncellemez ve çözüm bayat kalır.")
+        kural("10", re.search(r"cache\[code\]", g) is not None,
+              "`AppLocale` bundle önbelleği artık DİL KODUYLA anahtarlı değil — anahtarsız "
+              "önbellek ilk dili sonsuza dek döndürür.")
+
+    # ── SAYIM SATIRI: VARLIĞI + KENDİ İÇİNDE TUTARLILIĞI
+    #
+    # ⚠ İLK YAZIMDA SAYIYI DONDURUYORDU (`✅ 10 kapandı` birebir aranıyordu) ve
+    # kalem kapanır kapanmaz TABANDA KIRMIZI verdi. Yanlış çivi: ilerleme
+    # meşrudur, ONU yakalamak nöbetin işi değil. Doğru çivi, satırın VAR olması
+    # ve dört hükmün TOPLAMININ kalem sayısını tutmasıdır — böylece bir kalem
+    # sessizce düşürülürse ya da iki kez sayılırsa yakalanır, ilerleme ise geçer.
+    m = re.search(r"(\d+) kalem → ✅ \*\*(\d+) kapandı\*\* · 🔴 \*\*(\d+) açık\*\* · "
+                  r"⚪ \*\*(\d+) premisi[^*]*\*\* · 👤 \*\*(\d+) Reader", b10)
+    if m is None:
+        ihlaller.append("§10 madde sayım: sayım satırı bulunamadı ya da biçimi değişmiş — "
+                        "hüküm dağılımı belgeden okunamıyor.")
+    else:
+        toplam, *dagitim = (int(x) for x in m.groups())
+        kural("sayım", sum(dagitim) == toplam,
+              f"§10 sayımı KENDİ İÇİNDE tutmuyor: {'+'.join(map(str, dagitim))} = {sum(dagitim)} "
+              f"ama toplam {toplam} deniyor. Bir kalem düşürülmüş ya da iki kez sayılmış.")
 
     if ihlaller:
         print(f"🔴 PLAN HİJYENİ İHLALİ: {len(ihlaller)}\n")
