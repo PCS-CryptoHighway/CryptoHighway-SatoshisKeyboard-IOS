@@ -242,11 +242,30 @@ struct DropMultiplierLockedOverlayHost: View {
 
     // MARK: - Helpers (backend formula mirrors)
 
+    /// Sunucunun drop çarpanının AYNASI.
+    ///
+    /// 🔴 AYNA BOZUKTU (2026-08-22). Sunucu (`lfa.waterfall.ts#applyComboBonus`):
+    ///     base × combo × 0.0001 + base   ≡   base × (1 + combo × 0.0001)
+    /// yani çarpan **1 + combo×0.0001**. Buradaki hâli `max(1, combo × 0.0001)`
+    /// idi — `+ base` terimi düşmüştü. Sonuç, banner'ın HER ZAMAN düşük
+    /// göstermesi:
+    ///     combo   5.000 → gerçek 1,5×   ekranda 1×
+    ///     combo  10.000 → gerçek 2×     ekranda 1×
+    ///     combo  20.000 → gerçek 3×     ekranda 2×
+    ///     combo 100.000 → gerçek 11×    ekranda 10×
+    /// 10.000'in altındaki her combo için banner sabit "1×" diyordu — yani
+    /// oyuncunun combo biriktirmesinin drop'a etkisi HİÇ GÖRÜNMÜYORDU, oysa
+    /// tam da o an ödüllendiriliyordu.
+    ///
+    /// ⚠ LFA MEKANİĞİNE SIFIR TEMAS: sunucunun formülü değişmedi, drop oranları
+    /// değişmedi. Düzeltilen şey AYNANIN kendisi — bu dosya zaten bir kez
+    /// (2026-05-05) `streakMul` yalanı için düzeltilmişti; o tur `+ base`
+    /// terimi gözden kaçmıştı.
     private func computeComboMul(_ combo: Double) -> Double {
         guard combo.isFinite, combo >= 0 else { return 1 }
-        if combo > 1_000_000_000 { return 1_000_000 }
-        if combo == 0 { return 1 }
-        return max(1, combo * 0.0001)
+        // Taşma koruması — sunucu tarafında oran zaten %100'de kırpılıyor.
+        if combo > 1_000_000_000 { return 1 + 1_000_000_000 * 0.0001 }
+        return 1 + combo * 0.0001
     }
 
     private func formatMul(_ value: Double) -> String {
