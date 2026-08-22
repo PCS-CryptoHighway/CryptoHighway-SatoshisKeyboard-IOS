@@ -50,10 +50,26 @@ struct SubscriptionCompareStrip: View {
     private static var rows: [Row] {
         let allStd = AppLocale.t("purchase.compare.allStd")
         return [
+            // 🔴 SAYILAR `TIER_GRANTS`E HİZALANDI (2026-08-22).
+            //
+            // Bu iki satır sunucunun FİİLEN verdiği Gold'dan sapıyordu ve
+            // burası satın alma ekranı — yani yalanın en gürültülü yüzeyi.
+            // Sunucudaki tek kaynak (`grant/tier-grant.config.ts` TIER_GRANTS):
+            //   Basic 1.500 · Premium 4.000 · Pro 22.500 · Ultimate 225.000
+            // ve DÖRT kademede de `monthly.gold === firstGrant.gold`.
+            //
+            // Eskiden "1K/10K/100K/10M" ve "200/2K/10K/1M" yazıyordu; ikinci
+            // satır "2. ay ÇOK DAHA AZ" diye bir azalan-koli anlatıyordu ve o
+            // anlatı config'te ARTIK YOK. Sapma yalnız Gold'daydı — teçhizat/
+            // master satırları doğrudur, o yüzden onlara DOKUNULMADI.
+            //
+            // ⚠ Ultimate içeriği DONMUŞ bir Reader kararıdır (K1). Burada
+            // içerik DEĞİŞMİYOR; metin, o kararın kodda yazılı hâline
+            // hizalanıyor.
             Row(label: AppLocale.t("purchase.compare.firstDrop"),
-                values: ["1K", "10K", "100K", "10M"], highlightLast: true),
+                values: ["1.5K", "4K", "22.5K", "225K"], highlightLast: true),
             Row(label: AppLocale.t("purchase.compare.month2Gold"),
-                values: ["200", "2K", "10K", "1M"], highlightLast: false),
+                values: ["1.5K", "4K", "22.5K", "225K"], highlightLast: false),
             Row(label: AppLocale.t("purchase.compare.firstGear"),
                 values: ["1", allStd, "Paragon", "Paragon"], highlightLast: false),
             Row(label: AppLocale.t("purchase.compare.month2Gear"),
