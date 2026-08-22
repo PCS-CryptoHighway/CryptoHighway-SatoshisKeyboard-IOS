@@ -32,12 +32,39 @@ enum PageContext: String, CaseIterable, Equatable {
 struct MainTabView: View {
     @EnvironmentObject private var router: MainFlowRouter
 
-    @EnvironmentObject var userVM: UserViewModel
     // Not: lfaStore observation'ı LFAOnegetsuOverlayHost ve LFAOmegatsuResultHost leaf'lerine
     // taşındı. MainTabView artık her LFA tap'inde re-render olmuyor (30 APS × kayıp).
-    @EnvironmentObject var notificationsVM: NotificationsDevicesViewModel
+    //
+    // ═══ ÜÇ ABONELİK DAHA SÖKÜLDÜ (2026-08-22 · PK-teknik-02) ══════════════
+    //
+    // KUSUR: kökte BEŞ `@EnvironmentObject` vardı; üçü GÖZLENİYOR ama HİÇ
+    // OKUNMUYORDU — kullanımlarının tamamı metot çağrısıydı:
+    //   · `userVM`         (16 @Published) → yalnız `getUnreadNotificationCount()` ×2
+    //   · `notificationsVM` (3 @Published) → yalnız `requestPermissionAndRegister(…)`
+    //   · `coachmark`       (3 @Published) → yalnız `startIfNeeded(…)` ×2 +
+    //                                        `updateAnchorFrames(…)`
+    // Tek bir property okuması yoktu. Yani bu üç sınıfın HER yayını 1690
+    // satırlık kökü ve altındaki ~20 overlay host'unu geçersiz kılıyor,
+    // ekranda hiçbir şeyi değiştirmiyordu. `coachmark` en sinsisiydi:
+    // `updateAnchorFrames` tur AKTİFKEN her scroll karesinde
+    // `objectWillChange.send()` yolluyor → 120Hz bütçesinde kök her karede
+    // yeniden değerlendiriliyordu.
+    //
+    // ÇÖZÜM İKİ YOLLU, ÇÜNKÜ SINIFLARIN SAHİPLİĞİ FARKLI:
+    //   · `userVM` / `notificationsVM` → sınıfın kendisinde yayınsız
+    //     `static shared` (bkz. o dosyaların başlıkları). Referans AÇILIŞTAN
+    //     itibaren doludur; `onAppear` sırası hiçbir şeyi bekletmez.
+    //   · `coachmark` → `CoachmarkBridge` (bu dosyanın sonunda). Emsal
+    //     `OmegatsuTransparencyModifier`: modifier KENDİ
+    //     `@EnvironmentObject`unu okur, yalnız modifier gövdesi yeniden
+    //     değerlendirilir, kök gövdesi ELLENMEZ.
+    //
+    // KALANLAR MEŞRUDUR — ikisi de GERÇEK property okuyor:
+    //   · `router`      → 83 kullanım (`router.activeTab` …)
+    //   · `disclaimerVM` → `disclaimerVM.showFirstLaunchModal` (onChange + if)
+    // Kuralı `tools/numbers/kok_gozlem_guard.py` çiviler: kökteki her
+    // `@EnvironmentObject` EN AZ BİR property okumak ZORUNDA.
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
-    @EnvironmentObject var coachmark: TutorialCoordinator
 
     @State private var showSidebar = false
     @State private var showToast: Bool = false
@@ -51,6 +78,14 @@ struct MainTabView: View {
     /// present eder. Maximinimalist: tek seferde tek sinyal.
     @State private var pendingToast: PendingToast? = nil
     @State private var pendingBarbell: PendingBarbell? = nil
+
+    /// PK-teknik-02 (2026-08-22) — ikinci-dokunuş kapsülünün TETİĞİ.
+    /// `coachmark.startIfNeeded(.secondTap)` eskiden burada, kökün kendi
+    /// `@EnvironmentObject`u üzerinden çağrılıyordu; o abonelik söküldü.
+    /// Koşul (hangi sekme + disclaimer engeli) KÖKTE kalır, çağrı
+    /// `CoachmarkBridge` leaf'inde yapılır — token yalnız oyuncu ikinci kez
+    /// dokunduğunda artar, yani turun kendi yayınları kökü artık ellemez.
+    @State private var coachSecondTapToken: Int = 0
 
     // Barbell feedback
     @State private var showBarbellFeedback: Bool = false
@@ -281,7 +316,9 @@ struct MainTabView: View {
         // .activity (drawer) ve ölü .lfa dalı tetiklemez; done-flag motorda.
         if tab == .main || tab == .pro || tab == .streak,
            !CelebrationExclusion.firstLaunchDisclaimerBlocking {
-            coachmark.startIfNeeded(.secondTap)
+            // PK-teknik-02 — koşul burada, çağrı `CoachmarkBridge`de.
+            // Kök artık TutorialCoordinator'ı GÖZLEMİYOR (bkz. :34 başlığı).
+            coachSecondTapToken += 1
         }
         switch tab {
         case .activity:
@@ -730,7 +767,11 @@ struct MainTabView: View {
                 // Subtle SFX + selection haptic — bayağı değil
                 SFXManager.shared.play(.combo, haptic: .selectionChange)
                 withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) { self.showToast = true }
-                userVM.getUnreadNotificationCount()
+                // PK-teknik-02 — abonesiz çağrı. `shared` açılışta dolar
+                // (AppCoordinator'ın örneği), bu yüzden burada nil olamaz;
+                // yine de opsiyonel zincir, testte/preview'da sessiz çakmayı
+                // önler.
+                UserViewModel.shared?.getUnreadNotificationCount()
             }
         }
         .onReceive(
@@ -820,9 +861,19 @@ struct MainTabView: View {
         // kalıcı AttributeGraph döngüsü yaratıyordu (Terminal donması, build
         // 71-78). ASENKRON .onPreferenceChange + coordinator'da yayınsız
         // saklama + düz .overlay bu döngüyü yapısal olarak kırar.
-        .onPreferenceChange(CoachmarkAnchorKey.self) { frames in
-            coachmark.updateAnchorFrames(frames)
-        }
+        // PK-teknik-02 (2026-08-22) — burada eskiden düz bir
+        // `.onPreferenceChange(CoachmarkAnchorKey.self)` vardı ve closure'ı
+        // kökün `@EnvironmentObject var coachmark`ını okuyordu. Modifier
+        // AYNI YERDE durur (preference akışı değişmez), ama artık
+        // TutorialCoordinator'ı `CoachmarkBridge` tutar. Kök ifadeye YENİ
+        // bir `.modifier(...)` EKLENMEDİ — bire bir TAKAS: bu dosyanın
+        // bilinen type-check bütçesi (:312 / :319 ölçümleri) korunur.
+        .modifier(CoachmarkBridge(
+            secondTapToken: $coachSecondTapToken,
+            chainBadgeGate: {
+                streakAtRisk && !CelebrationExclusion.firstLaunchDisclaimerBlocking
+            }
+        ))
         .overlay {
             CoachmarkOverlayView()
         }
@@ -1099,7 +1150,8 @@ struct MainTabView: View {
         toastColor = pending.color
         SFXManager.shared.play(.combo, haptic: .selectionChange)
         withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) { showToast = true }
-        userVM.getUnreadNotificationCount()
+        // PK-teknik-02 — abonesiz çağrı (bkz. :34 başlığı).
+        UserViewModel.shared?.getUnreadNotificationCount()
     }
 
 
@@ -1498,9 +1550,14 @@ struct MainTabView: View {
             // ADIM-6 kapsül — "!" rozeti şu an EKRANDAYSA bir kez adlanır
             // (streakAtRisk = rozetin kendi koşulu; gün içinde sonradan
             // doğarsa sonraki açılış yakalar — kök zincire reaktif bağ YOK).
-            if streakAtRisk, !CelebrationExclusion.firstLaunchDisclaimerBlocking {
-                coachmark.startIfNeeded(.chainBadge)
-            }
+            //
+            // PK-teknik-02 (2026-08-22) — ÇAĞRI BURADAN TAŞINDI, SİLİNMEDİ:
+            // aynı koşul `CoachmarkBridge`in KENDİ `.onAppear`ında koşuyor
+            // (kapı `chainBadgeGate` closure'ı). Sebep: kök artık
+            // TutorialCoordinator'a abone değil ve bu çağrı `onAppear`
+            // anında yapılıyor — referansı "sonra dolacak bir kutudan"
+            // okumak sessiz kayıp riski doğururdu. Nesneyi ZATEN elinde
+            // tutan leaf'in kendi appear'ı bu riski yapısal olarak siler.
             // PULSE — defter aktivasyonu: TEK imperatif cagri (reaktif bag
             // degil; tum watcher'lar PulseLedger sinifinin icinde yasar).
             PulseLedger.shared.activate()
@@ -1514,7 +1571,11 @@ struct MainTabView: View {
     /// ViewBuilder zincirinde iç-closure type-check bütçesini aşıyordu;
     /// gövde bu yüzden üye fonksiyonda yaşar.
     private func requestPushPermissionContextual() {
-        notificationsVM.requestPermissionAndRegister(onNotDetermined: {
+        // PK-teknik-02 — abonesiz çağrı. Bu yol `handleRootAppear`dan da
+        // çağrılır; sıra bağımlılığı YOKTUR çünkü `shared` uygulama
+        // AÇILIŞINDA dolar (AppCoordinator'ın stored property'si, SwiftUI
+        // ağacı kurulmadan ÖNCE) — MainTabView göründüğünde çoktan doludur.
+        NotificationsDevicesViewModel.shared?.requestPermissionAndRegister(onNotDetermined: {
             NotificationCenter.default.post(name: .streakGuardAsk, object: nil)
         })
     }
@@ -1621,6 +1682,67 @@ private struct OmegatsuTransparencyModifier: ViewModifier {
         content
             .opacity(lfaStore.omegatsuResult != nil ? 0.08 : 1.0)
             .animation(.easeInOut(duration: 0.30), value: lfaStore.omegatsuResult != nil)
+    }
+}
+
+// MARK: - Coachmark Bridge (PK-teknik-02 · 2026-08-22)
+//
+// ═══ NEDEN VAR ═══════════════════════════════════════════════════════════
+// `MainTabView` kökü `TutorialCoordinator`a `@EnvironmentObject` ile
+// ABONEYDİ ama tek bir property'sini bile okumuyordu: dört kullanımın
+// dördü de metot/yorumdu. Karşılığında ödediği bedel sessiz ve BÜYÜKTÜ —
+// `updateAnchorFrames` tur AKTİFKEN elle `objectWillChange.send()`
+// yolluyor ve anchor frame'leri SCROLL'un HER KARESİNDE üretiliyor. Yani
+// bir tutorial turu boyunca 1690 satırlık kök ve altındaki ~20 overlay
+// host'u her karede yeniden değerlendiriliyordu (120Hz = 8.33ms bütçe).
+//
+// ═══ NEDEN BU ÇÖZÜM (emsal: OmegatsuTransparencyModifier) ════════════════
+// Aynı dosyada aynı ders zaten yazılı: nesneyi MODIFIER tutar, kök
+// tutmaz — yayın gelince yalnız modifier gövdesi yeniden değerlendirilir,
+// `content` opak kalır ve kök gövdesi ELLENMEZ. İkinci bir mekanizma
+// icat edilmedi.
+//
+// ⚠ NEDEN `shared` DEĞİL (userVM/notificationsVM'den farklı yol):
+// `TutorialCoordinator` `CoachmarkEngine.swift`te yaşıyor ve o dosya bu
+// turun dokunma kapsamı DIŞINDA. Ama fark yalnız pratik değil: bu üç
+// çağrının biri (`.chainBadge`) `onAppear` ANINDA koşuyor. Sonradan
+// dolan bir referans kutusundan okumak, kutu boşken çağrıyı SESSİZCE
+// yutardı — turun hiç açılmaması ile her şeyin yolunda olması aynı şekle
+// sahip olurdu. Nesneyi zaten elinde tutan leaf'in KENDİ `.onAppear`ı bu
+// yarışı yapısal olarak yok eder.
+//
+// KÖKTE KALAN: yalnız KOŞULLAR (hangi sekme · disclaimer engeli ·
+// streakAtRisk). Karar kökün, çağrı leaf'in.
+private struct CoachmarkBridge: ViewModifier {
+    @EnvironmentObject private var coachmark: TutorialCoordinator
+
+    /// Kökten gelen ikinci-dokunuş tetiği. Değer ANLAMSIZ, ARTIŞI anlamlı:
+    /// oyuncu ikinci kez dokundu demektir. `startIfNeeded` kendi done-flag
+    /// guard'ını taşıdığı için tekrar-güvenlidir.
+    @Binding var secondTapToken: Int
+    /// `.chainBadge` kapsülünün kök koşulu — closure olarak geçer, çünkü
+    /// `streakAtRisk` APPEAR ANINDA okunmalı (body anında değil).
+    let chainBadgeGate: () -> Bool
+
+    func body(content: Content) -> some View {
+        content
+            // Anchor frame akışı: modifier ZİNCİRDE AYNI YERDE durduğu için
+            // preference yayılımı değişmez; yalnız alıcı kök yerine bu leaf.
+            .onPreferenceChange(CoachmarkAnchorKey.self) { frames in
+                coachmark.updateAnchorFrames(frames)
+            }
+            .onChange(of: secondTapToken) { _, _ in
+                coachmark.startIfNeeded(.secondTap)
+            }
+            .onAppear {
+                // Kökün `handleRootAppear`ından TAŞINDI (silinmedi).
+                // `.onAppear` bu depoda tek-atış DEĞİLDİR (kök başlığında
+                // yazılı) — davranış birebir aynı kalsın diye koşul her
+                // görünüşte yeniden okunur.
+                if chainBadgeGate() {
+                    coachmark.startIfNeeded(.chainBadge)
+                }
+            }
     }
 }
 

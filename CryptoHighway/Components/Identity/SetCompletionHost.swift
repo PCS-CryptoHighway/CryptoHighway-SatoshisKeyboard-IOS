@@ -108,6 +108,19 @@ enum IdentitySet: String, CaseIterable {
     ///
     /// Bir sonraki denetim bunu yeniden "bug" olarak açarsa: REJECTED,
     /// kanıt yukarıda.
+    ///
+    /// ⚠ 2026-08-22 — BU MÜHÜR ARTIK BİR KAPIDIR (kalem PK-doktrin-31).
+    /// KUSUR: karar yalnız bu yorumda yaşıyordu; ölçüldü — `grep -rn
+    /// 'SetCompletionHost' tools/` TEK alakasız isabet veriyordu. Yorum
+    /// silinse ya da tetikleyici sessizce `kuşanma`ya kaysa hiçbir araç
+    /// kırmızıya dönmezdi; "karar kazandı" ile "karar unutuldu" AYNI ŞEKLE
+    /// sahipti. ÇÖZÜM: `tools/numbers/muhur_sozlugu_guard.py` →
+    /// `REJECTED_KALEMLER` kütüğü İKİSİNİ birden ölçer:
+    /// (a) yukarıdaki `REJECTED-BY-DESIGN` literalinin varlığı,
+    /// (b) tetikleyicinin sahiplikten beslendiği
+    /// (`isComplete(in: userVM.userItems)` + burada `quantity > 0` /
+    /// `codes.allSatisfy`) ve kuşanma ekseninin sızmadığı.
+    /// Aşağıdaki iki satırı değiştirmek nöbeti KIRMIZIYA çevirir — kasıtlıdır.
     func isComplete(in items: [UserItem]) -> Bool {
         let owned = Set(items.filter { $0.quantity > 0 }.map(\.itemCode))
         return codes.allSatisfy { owned.contains($0) }

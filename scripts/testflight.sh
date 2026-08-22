@@ -158,10 +158,20 @@ echo "   🔐 kimlik: bundle=$BID · aps-environment=$APS"
 #   durdurmuyordu: build yeşil geçer, export geçer, TestFlight dağıtır; kusur
 #   yalnız OYUNCUNUN ekranında görünür. Ağırlığı bu yüzden "sessiz kayıp".
 #
-# NEDEN BAĞLANAN ŞEY `nobetler.sh` DEĞİL: diskte 22 nöbet var. Hepsini teslime
-#   bağlamak, ilgisiz bir nöbetin kırmızısının TestFlight'ı durdurması demektir;
-#   böyle bir kapı ilk gürültüde SÖKÜLÜR ve geriye yine kapısızlık kalır.
-#   Kapı bilerek DAR: yalnız dil hattı.
+# NEDEN AYRICA BURADA (nöbet kapısı 0/4 zaten `strings_doctor`ı koşuyorken):
+#   ⚠ BU YORUM 2026-08-22'de DÜZELTİLDİ. Önceki hâli *"diskte 22 nöbet var,
+#   hepsini teslime bağlamak ilgisiz bir kırmızının TestFlight'ı durdurması
+#   demektir; kapı bilerek DAR"* diyordu. O gerekçe ÖLÇÜMLE çürüdü: aynı gün
+#   `bash tools/nobetler.sh` → **51 nöbet, 0 kırmızı, 23 sn**. Yani korkulan
+#   gürültü YOKTU; "dar tut" kararı ölçüme değil tahmine dayanıyordu ve
+#   Apple'a binary gönderen tek ritüeli 50 nöbete KAPALI bırakıyordu.
+#   Aşağıya 0/4 NÖBET kapısı eklendi (bkz. o blok).
+#
+#   Bu dar kapı yine de SÖKÜLMEDİ, çünkü koştuğu şey aynı olsa da ÖLÇTÜĞÜ şey
+#   farklı: 0/4 doctor'ın HÜKMÜNÜ okur, bu blok doctor'ın KÖRLÜĞÜNÜ kapatır —
+#   aşağıdaki VAKUM (2) çivisi (silinmiş tablo = boş sözlük = "temiz") nöbet
+#   koşucusunda YOKTUR. İki tablo silinseydi 0/4 YEŞİL yanardı, bu blok
+#   KIRMIZI. Yani yedeklilik değil, kapsam farkı.
 #
 # NEDEN BORU YOK: `… | tail` yazılsaydı pipeline'ın exit kodu tail'in olurdu,
 #   doctor'ınki YUTULURDU ve kapı sessizce yeşil yanardı. Bu betik o dersi
@@ -189,6 +199,84 @@ echo "== 0/3 dil kapısı (strings_doctor --strict) =="
 python3 "$DOCTOR" --strict || {
   echo "🔴 DİL KAPISI KIRMIZI (yukarıdaki bloklayıcı sınıf / kırılmış cırcır) — arşiv BAŞLATILMADI"
   echo "   Bu sessiz bir kusurdur: kapı olmasaydı arşiv de export da TestFlight de GEÇERDİ."; exit 1; }
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── 🔴 KAPI 0/4 — NÖBETLER (2026-08-22 eklendi) ──────────────────────────────
+#
+# KUSUR NEYDİ: Apple'a binary gönderen TEK ritüel diskteki nöbetlerin
+#   HİÇBİRİNİ koşmuyordu. O gün bu dosyada ölçüldü:
+#     grep -nE 'nobetler|catalog_parity' scripts/testflight.sh → 0 ÇAĞRI
+#   ve bu betikteki üç `exit 1`in tamamı arşivden SONRAKİ varlık kontrolüydü
+#   (`[ -d "$ARCHIVE" ]`, `.ipa üretilmedi`). Tetikleyecek başka yol da yoktu:
+#   `.github` dizini YOK · `.git/hooks` altında `.sample` dışı dosya YOK.
+#   Yani sürüm kapısı BOŞTU; nöbetleri koşan tek şey bir insanın hatırlamasıydı.
+#
+# NASIL GÖRÜNÜYORDU: HİÇ — kusurun şekli "hata" değil SESSİZLİK. 51 nöbetin
+#   herhangi biri kırmızıya dönse (bayat fiyat, mühür envanteri, IAP taşıyıcı
+#   sözleşmesi, ölü teklif kartı…) arşiv YEŞİL geçer, export geçer, ASC kabul
+#   eder, TestFlight dağıtır. Kusur yalnız OYUNCUNUN ekranında görünür.
+#   Ağırlığı bu yüzden "sessiz kayıp".
+#
+# NEDEN "DAR TUT" DEĞİL (önceki karar ÖLÇÜMLE çürütüldü): 0/3 bloğunda
+#   *"ilgisiz bir nöbetin kırmızısı TestFlight'ı durdurur, kapı ilk gürültüde
+#   SÖKÜLÜR"* yazıyordu. Aynı gün ölçüldü: 51/51 YEŞİL, 23 saniye. Korkulan
+#   gürültü yoktu. Ve "ilgisiz nöbet" diye bir şey de yok: kırmızı bir nöbet,
+#   sürümün TAŞIDIĞI bir kusuru gösterir — teslimi durdurması kapının ARIZASI
+#   değil GÖREVİDİR.
+#
+# NEDEN BUMP'TAN DA ÖNCE: 0/2 ve 0/3 ile aynı gerekçe — KIRMIZI bir kapı yan
+#   etki BIRAKMAMALI. Buradan sonra CURRENT_PROJECT_VERSION artıyor; kapı
+#   sonraya konsaydı her kırmızı bir build numarası yakar ve `git diff`i
+#   kirletirdi. Arşivden önce olması ZATEN sağlanıyor (arşiv çok daha aşağıda).
+#
+# NEDEN `| tail` / `| head` YOK: bu betiğin 2/3 adımı o dersi kanla taşıyor
+#   ("BU KAPI YALAN SÖYLÜYORDU" — pipeline'ın exit kodu süzgecin olur,
+#   xcodebuild'inki YUTULUR; build 240 ✅ basıldı, ASC'de yoktu). Çıktı dosyaya
+#   yazılır, `cat` ile basılır, hüküm DOĞRUDAN exit kodundan okunur.
+NOBETLER=tools/nobetler.sh
+# VAKUM (1) — koşucu yoksa kapı ATLANMAZ. "Koşamadım" ile "geçti" aynı şekle
+#   sahip olamaz; eksik dosya (exit 127) da KIRMIZI'dır.
+[ -f "$NOBETLER" ] || { echo "🔴 $NOBETLER YOK — nöbet kapısı KOŞULAMADI; arşiv BAŞLATILMADI"; exit 1; }
+
+# VAKUM (2) — BAĞIMSIZ İKİNCİ SAYIM. Kapı, koşucunun kendi hakkındaki
+#   raporuna GÜVENMEZ: nöbet sayısını diskten KENDİ sayar. Nöbet tanımı
+#   mekaniktir ve koşucununkiyle aynıdır (`sys.exit(main())` deseni taşıyan
+#   her `tools/**/*.py`) — bu bir İKİZ SÖZLÜK değil, ÇAPRAZ ÖLÇÜMDÜR: iki
+#   sayım AYRIŞIRSA kapı kırmızı yanar. Koşucunun keşfi bir gün sessizce
+#   daralırsa (tam bunun bir emsali var: `tools/numbers/` dışındaki iki nöbet
+#   aylarca hiç görülmemişti) koşucu YİNE exit 0 verir — bu satır vermez.
+#   `|| true`: grep hiç eşleşmezse boru exit 1 verir ve `set -e` betiği
+#   öldürürdü; boşluk aşağıda AÇIKÇA kırmızıya çevrilsin diye yutuluyor.
+DISK_NOBET=$(find tools -name '*.py' -not -path '*/__pycache__/*' -exec grep -l 'sys\.exit(main())' {} + 2>/dev/null | grep -c . || true)
+[ "${DISK_NOBET:-0}" -gt 0 ] || {
+  echo "🔴 VAKUM: diskte HİÇ nöbet bulunamadı (tools/**/*.py) — yol yanlış ya da dosyalar silinmiş."
+  echo "   'Sıfır kırmızı' burada iyi haber DEĞİLDİR — arşiv BAŞLATILMADI"; exit 1; }
+
+echo "== 0/4 nöbet kapısı ($DISK_NOBET nöbet, tools/nobetler.sh) =="
+NOB_LOG="$WORK/nobetler.log"
+set +e
+bash "$NOBETLER" > "$NOB_LOG" 2>&1
+NOB_RC=$?
+set -e
+cat "$NOB_LOG"
+[ "$NOB_RC" = 0 ] || {
+  echo "🔴 NÖBET KAPISI KIRMIZI (çıkış $NOB_RC) — arşiv BAŞLATILMADI"
+  echo "   Bu sessiz bir kusurdur: kapı olmasaydı arşiv de export da TestFlight de GEÇERDİ."; exit 1; }
+
+# ── 🔴 SAYILABİLİR HÜKÜM. exit 0 tek başına yetmez: "hepsi geçti" ile
+#   "hiç bulunamadı / liste küçüldü" AYNI ŞEKLE sahip olabilir. Koşucudan
+#   SAYI istenir ve o sayı yukarıdaki bağımsız disk sayımıyla EŞLEŞMELİDİR.
+#   Çapa ASCII: özet satırı satır başında başlar (`^[^ ]`), nöbet satırları
+#   iki boşlukla girintilidir — böylece bir nöbetin kendi metni özet sanılmaz.
+NOB_OZET=$(grep -m1 -E '^[^ ].*KIRMIZI YOK' "$NOB_LOG" || true)
+KOSAN_NOBET=$(printf '%s' "$NOB_OZET" | grep -oE '[0-9]+' | head -1 || true)
+[ -n "$KOSAN_NOBET" ] || {
+  echo "🔴 VAKUM: koşucu 0 ile döndü ama SAYILABİLİR hüküm basmadı ('N NÖBET, KIRMIZI YOK' yok)."
+  echo "   Sessiz bir exit 0 kapı değildir — arşiv BAŞLATILMADI"; exit 1; }
+[ "$KOSAN_NOBET" = "$DISK_NOBET" ] || {
+  echo "🔴 VAKUM: diskte $DISK_NOBET nöbet var ama koşucu $KOSAN_NOBET tanesini koştu."
+  echo "   Koşucu YEŞİL yandı; atlanan $((DISK_NOBET - KOSAN_NOBET)) nöbet hiç ölçülmedi — arşiv BAŞLATILMADI"; exit 1; }
+echo "   🛡 nöbet: $KOSAN_NOBET koştu · diskte $DISK_NOBET keşfedildi (iki bağımsız sayım EŞİT)"
 # ─────────────────────────────────────────────────────────────────────────────
 
 CUR=$(grep -m1 -o "CURRENT_PROJECT_VERSION = [0-9]*" "$PBX" | grep -o "[0-9]*")

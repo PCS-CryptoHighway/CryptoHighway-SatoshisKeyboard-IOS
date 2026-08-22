@@ -10,8 +10,31 @@ struct NotificationsSettingsView: View {
 
     // MARK: - State Properties
 
-    // 1. Cihazın Gerçek İzin Durumu (Sadece Okuma Amaçlı Kontrol)
-    @State private var isSystemPermissionAuthorized: Bool = false
+    // 1. Cihazın GERÇEK izin durumu — artık ÜÇ DURUMLU (PK-surec-12).
+    //
+    // KUSUR NEYDİ: burada yalnız bir `Bool` vardı ve `.notDetermined` ile
+    // `.denied` onun içinde AYNI değere (false) çöküyordu. Master toggle'a
+    // basan oyuncu, izin HİÇ SORULMAMIŞKEN bile "Notifications Disabled →
+    // Ayarlar" uyarısını görüyordu: iOS Ayarlar'da bu uygulamanın bildirim
+    // satırı henüz DOĞMAMIŞKEN oraya yollanıyordu. İki farklı gerçeği tek
+    // bit'e sıkıştırmak ekranın olmayan bir durumu iddia etmesine yol açtı.
+    //
+    // ÇÖZÜM: kaydın kendisi `UNAuthorizationStatus` olarak tutulur.
+    @State private var systemPermissionStatus: UNAuthorizationStatus = .notDetermined
+
+    // Eski `Bool` SİLİNMEDİ, TÜRETİLDİ. Ayrı bir `@State` olarak kalsaydı iki
+    // kayıt aynı olguyu iddia ederdi ve biri güncellenip diğeri bayat
+    // kalabilirdi — tek gerçek kuralı.
+    private var isSystemPermissionAuthorized: Bool {
+        switch systemPermissionStatus {
+        case .authorized, .provisional, .ephemeral: return true
+        default: return false
+        }
+    }
+
+    // Sistem diyaloğundan ÖNCE gösterilen kendi açıklamamız. Sistem izin
+    // diyaloğu kurulum başına TEK ATIŞTIR; bağlam ondan önce verilir.
+    @State private var showPermissionPrimer = false
 
     // 2. Backend'deki "Push Enabled" Ayarı (Toggle buna bağlanacak)
     @State private var isBackendPushEnabled: Bool = false
@@ -74,6 +97,19 @@ struct NotificationsSettingsView: View {
                 .allowsHitTesting(false)
                 .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
+
+            // PK-surec-12 — SİSTEM DİYALOĞUNDAN ÖNCE BİZİM CÜMLEMİZ.
+            //
+            // Neden sistem `alert`i DEĞİL: bu depoda RDL mandalı
+            // (tools/numbers/rdl_alert_guard.py) sistem alert'ini TEK YÖNLÜ
+            // geri çekiyor ve bu dosyanın tabanı 1. İkinci bir markasız iOS
+            // kutusu eklemek o mandalı kırardı; doğru cevabı zaten mandalın
+            // kendisi yazıyor: "yüzeyi RDL kart/overlay diline çevir".
+            if showPermissionPrimer {
+                permissionPrimerOverlay
+                    .transition(.opacity)
+                    .zIndex(10)
+            }
         }
         .presentationDragIndicator(.visible)
         // W8 — kullanıcı dokunuşunda teyitli autosave (tek onChange; Bool
@@ -93,17 +129,27 @@ struct NotificationsSettingsView: View {
                 updateUIToggles(with: existingData)
             }
 
-            // Gecikmeli yükleme ve İzin Kontrolü
+            // Gecikmeli yükleme ve izin durumu OKUMASI.
+            //
+            // Buradaki çağrı eskiden `checkAndRequestPermission()`di ve adı
+            // gibi davranıyordu: sayfaya girer girmez sistem izin diyaloğunu
+            // patlatıyordu (eski yorum bile "Sayfaya girince izin iste"
+            // diyordu). Artık YALNIZ OKUR — istek yolu oyuncunun toggle'ına
+            // bağlı.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                checkAndRequestPermission()  // Sayfaya girince izin iste
+                refreshPermissionState()
                 refreshBackendData()
             }
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
-                //                print("App Active: İzinler ve Veriler kontrol ediliyor...")
+                // İKİNCİ TETİK (kalemin bilmediği): uygulamaya geri dönmek
+                // bile diyaloğu tetikleyebiliyordu — oyuncu bu ekranı açık
+                // bırakıp başka uygulamaya geçip döndüğünde. Burada da
+                // yalnızca okuma kaldı; Ayarlar'dan izin verip dönen oyuncu
+                // ekranı GERÇEK durumuyla bulur.
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    checkAndRequestPermission()
+                    refreshPermissionState()
                     refreshBackendData()
                 }
             }
@@ -255,6 +301,71 @@ extension NotificationsSettingsView {
         HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
     }
 
+    /// PK-surec-12 — İZİN PRIMER'I. Sistem diyaloğundan ÖNCE ne
+    /// göndereceğimizi DÜRÜSTÇE sayar; sahte aciliyet ve "tek dokunuş"
+    /// zahmetsizlik dili yoktur, çünkü sorulan şey bir kolaylık değil bir
+    /// izindir. Görsel dil emsali `CurrencyPrimerSheet` (başlık dmSans bold
+    /// + iki kapsül kapı + LFAPressStyle) — yeni bir dil doğmaz.
+    ///
+    /// CTA `brandCyan`dir, `brandGold` DEĞİL: altın yalnız KAZANILANA aittir.
+    private var permissionPrimerOverlay: some View {
+        ZStack {
+            Color.colorBlack.opacity(0.55)
+                .ignoresSafeArea()
+                .onTapGesture { dismissPermissionPrimer() }
+
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                Text(AppLocale.t("notifications.primer.title"))
+                    .font(.dmSans(normalize(20), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+
+                Text(AppLocale.t("notifications.primer.body"))
+                    .font(.dmSans(normalize(13), weight: .regular))
+                    .foregroundStyle(.colorTextMutedDark)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: normalizeWidth(10)) {
+                    Button {
+                        dismissPermissionPrimer()
+                    } label: {
+                        // İKİNCİ SÖZLÜK KALEMİ AÇILMADI: `common.notNow`
+                        // zaten "Not now" / "Şimdi değil" diyor. Aynı cümle
+                        // için ikinci anahtar, ikinci gerçektir.
+                        Text(AppLocale.t("common.notNow"))
+                            .font(.inter(normalize(12), weight: .black))
+                            .foregroundStyle(.colorTextDark)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, normalizeHeight(12))
+                            .background(
+                                Capsule().stroke(
+                                    Color.colorTextDark.opacity(0.25),
+                                    lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(LFAPressStyle())
+
+                    Button {
+                        dismissPermissionPrimer()
+                        requestSystemPermissionAfterPrimer()
+                    } label: {
+                        Text(AppLocale.t("notifications.primer.cta"))
+                            .font(.inter(normalize(12), weight: .black))
+                            .foregroundStyle(.colorBackgroundDark)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, normalizeHeight(12))
+                            .background(Capsule().fill(Color.brandCyan))
+                    }
+                    .buttonStyle(LFAPressStyle())
+                }
+                .padding(.top, normalizeHeight(4))
+            }
+            .padding(.horizontal, normalizeWidth(18))
+            .padding(.vertical, normalizeHeight(20))
+            .cardStyle(cornerRadius: normalize(24), accent: .brandCyan)
+            .padding(.horizontal, normalizeWidth(20))
+        }
+    }
+
     private var masterToggleSection: some View {
         VStack(alignment: .leading) {
             Text("General")
@@ -364,31 +475,63 @@ extension NotificationsSettingsView {
 // MARK: - Logic Functions
 extension NotificationsSettingsView {
 
-    // 1. İzinleri Kontrol Et ve Gerekirse İste
-    private func checkAndRequestPermission() {
+    // 1. İZİN DURUMUNU YALNIZCA OKU — buradan ASLA istek çıkmaz.
+    //
+    // KUSUR NEYDİ: bu fonksiyonun adı `checkAndRequestPermission()`di ve
+    // adının ikinci yarısını da yapıyordu — durumu okuyor, `.notDetermined`
+    // görünce AYNI BLOKTA `requestAuthorization` çağırıyordu. Çağrıldığı
+    // yerler ise `.onAppear` ve `.onChange(of: scenePhase)`ti: yani ekran
+    // AÇILIR AÇILMAZ ve uygulamaya her geri dönüşte, oyuncu hiçbir şeye
+    // basmadan sistem izin diyaloğu patlıyordu.
+    //
+    // NEDEN ÖNEMLİ: iOS bu diyaloğu kurulum başına BİR KEZ gösterir.
+    // Bağlamsız patlayan bir istek reddedilirse kanal KALICI olarak kapanır
+    // ve tek dönüş yolu iOS Ayarlar'dır. Yani "sonra sorarız" diye bir şey
+    // yok; ilk soru tek sorudur ve bağlamıyla birlikte sorulmalıdır.
+    //
+    // ÇÖZÜM: okuma ile isteme AYRILDI. İstek tek bir yerden çıkar:
+    // `requestSystemPermissionAfterPrimer()` — ve oraya yalnız primer'ın
+    // onay düğmesinden gidilir.
+    private func refreshPermissionState() {
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             DispatchQueue.main.async {
-                // Durumu güncelle
-                self.isSystemPermissionAuthorized =
-                    (settings.authorizationStatus == .authorized
-                        || settings.authorizationStatus == .provisional)
-
-                // Eğer hiç sorulmamışsa, hemen sor
-                if settings.authorizationStatus == .notDetermined {
-                    UNUserNotificationCenter.current().requestAuthorization(
-                        options: [.alert, .sound, .badge]) { granted, _ in
-                            DispatchQueue.main.async {
-                                self.isSystemPermissionAuthorized = granted
-                                // İzin verildiyse APNS kaydı yapabilirsin (AppDelegate'de yoksa)
-                                if granted {
-                                    UIApplication.shared
-                                        .registerForRemoteNotifications()
-                                }
-                            }
-                        }
-                }
+                self.systemPermissionStatus = settings.authorizationStatus
             }
         }
+    }
+
+    /// Sistem izin diyaloğunun TEK çıkış noktası.
+    ///
+    /// Yalnız `permissionPrimerOverlay`in onay düğmesinden çağrılır: oyuncu
+    /// master toggle'a bastı, ne gönderileceğini okudu ve "sor" dedi.
+    private func requestSystemPermissionAfterPrimer() {
+        UNUserNotificationCenter.current().requestAuthorization(
+            options: [.alert, .sound, .badge]
+        ) { granted, _ in
+            DispatchQueue.main.async {
+                // Durum ÇIKARIMLA değil, sistemden OKUMAYLA tazelenir:
+                // `granted` yalnız bu çağrının sonucudur; kaydın kendisi
+                // UNUserNotificationCenter'dadır ve tek gerçek odur.
+                self.refreshPermissionState()
+
+                if granted {
+                    // İzin verildiyse APNS kaydı (AppDelegate'de yoksa)
+                    UIApplication.shared.registerForRemoteNotifications()
+                    self.isBackendPushEnabled = true
+                    // Opt-in başarı chime'ı — izin VAR + ON geçişi (AYNEN).
+                    SFXManager.shared.playEnhanced(.success, haptic: .successPop)
+                }
+                // Reddedildiyse hiçbir şey İDDİA EDİLMEZ: toggle kapalı
+                // kalır (zaten kapatılmıştı) ve oyuncu Ayarlar'a
+                // YOLLANMAZ — az önce kendi kararıyla hayır dedi.
+            }
+        }
+    }
+
+    /// Primer'ı kapatır. "Şimdi değil" de, perdeye dokunmak da buraya düşer —
+    /// tek kapanış yolu, iki farklı davranış doğmasın diye.
+    private func dismissPermissionPrimer() {
+        withAnimation(RDLMotion.state) { showPermissionPrimer = false }
     }
 
     private func refreshBackendData() {
@@ -436,25 +579,49 @@ extension NotificationsSettingsView {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2, execute: work)
     }
 
-    // 3. Kullanıcı Master Toggle'a bastığında
+    // 3. Kullanıcı Master Toggle'a bastığında — İZNİN TEK KAPISI.
+    //
+    // KUSUR NEYDİ: burası izin durumunu tek bir `Bool` üzerinden okuyordu ve
+    // `.notDetermined` ile `.denied`i AYIRAMIYORDU — ikisinde de
+    // "Notifications Disabled → Ayarlar" diyordu. İzin hiç sorulmamış bir
+    // oyuncu, iOS Ayarlar'da o uygulama için bildirim satırı DAHA YOKKEN
+    // oraya yollanıyordu: gidip yapacak bir şey bulamıyordu.
+    //
+    // ÇÖZÜM: üç durum, üç farklı yol.
     private func handleBackendToggleChange(_ newValue: Bool) {
-        if newValue {
-            // Kullanıcı AÇMAK istiyor.
-            // ÖNCE Cihaz İzni var mı kontrol et.
+        guard newValue else {
+            // Kullanıcı KAPATMAK istiyor. Her zaman kapatabilir
+            // (Backend'e false gidecek).
+            self.isBackendPushEnabled = false
+            return
+        }
+
+        switch systemPermissionStatus {
+        case .notDetermined:
+            // Hiç sorulmamış → ÖNCE ne göndereceğimizi söyle. Sistem
+            // diyaloğu buradan değil, primer onaylanınca çıkar. Toggle
+            // sonuç belli olana kadar kapalı kalır: arayüz yalan söylemez.
+            self.isBackendPushEnabled = false
+            withAnimation(RDLMotion.reveal) { self.showPermissionPrimer = true }
+
+        case .denied:
+            // Gerçekten reddedilmiş → Ayarlar TEK dönüş yolu ve o satır
+            // artık iOS Ayarlar'da GERÇEKTEN var.
+            self.isBackendPushEnabled = false
+            self.showSettingsAlert = true
+
+        default:
+            // .authorized / .provisional / .ephemeral → aç.
+            // İleride eklenecek bilinmeyen bir durum türetilmiş Bool'a
+            // düşer ve muhafazakâr dalı seçer.
             if isSystemPermissionAuthorized {
-                // İzin var -> Açmasına izin ver
                 self.isBackendPushEnabled = true
                 // Opt-in başarı chime'ı (yalnız izin VAR + ON geçişinde).
                 SFXManager.shared.playEnhanced(.success, haptic: .successPop)
             } else {
-                // İzin yok -> Açamazsın, Ayarlara gitmelisin
-                self.isBackendPushEnabled = false  // Geri kapat
+                self.isBackendPushEnabled = false
                 self.showSettingsAlert = true
             }
-        } else {
-            // Kullanıcı KAPATMAK istiyor.
-            // Her zaman kapatabilir (Backend'e false gidecek)
-            self.isBackendPushEnabled = false
         }
     }
 

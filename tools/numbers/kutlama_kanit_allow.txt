@@ -1,0 +1,12 @@
+# KUTLAMA KANITI — KAPI C İSTİSNALARI
+# Biçim:  <CryptoHighway'e göreli yol> | <ÇAPA SEMBOL> | <gerekçe (≥40 karakter)>
+#
+# ÇAPA SATIR NUMARASI DEĞİL SEMBOLDÜR ([[feedback-satir-referansi-curur]]):
+# nöbet çapayı ihlalin en fazla 60 satır üstünde arar, satır kayarsa af kalır.
+#
+# 🔴 İSTİSNA BEDAVA DEĞİLDİR. Nöbet af verdiği satırın gerçekten
+#    `#if DEBUG` … `#endif` içinde olduğunu AYRICA ölçer. Koşul düşerse af
+#    düşer ve kapı kırılır. Ayrıca KARŞILIĞI OLMAYAN af kaydı da ihlaldir
+#    (ölü susturucu birikmez).
+
+View/MainTabView.swift | case "packreveal" | -uiProbe teslim töreni ÇEKİM rotası (DEBUG-only, Release'e derlenmez). Gerçek pack satın alması simülatörde uçtan uca koşamaz — StoreKit test makbuzu Apple'a doğrulatılamaz, backend 400 verir — ama tören GÖRSEL olarak kanıtlanmalı. Bu rota yalnız SAHNEYİ açar; hiçbir satın alma, grant ya da cüzdan hareketi tetiklemez, o yüzden payload sayıları temsilîdir. `#if DEBUG` sarmalı kalkarsa oyuncuya verilmemiş bir "+3,000 GOLD" teslimi iddia edilirdi.

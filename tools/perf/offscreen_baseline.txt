@@ -1,0 +1,65 @@
+# OFFSCREEN PASS TABANI — MANDAL + ELLE KARAR TABLOSU
+# Okuyucu: tools/perf/offscreen_census.py   (2026-08-22, PK-teknik-20)
+#
+# ═══ NE YAPAR ════════════════════════════════════════════════════════════════
+# [KOVA] MANDALDIR: `BUYUK` sayısı buranın ÜSTÜNE çıkarsa nöbet kırmızı yanar
+# (büyük bir yüzeye yeni bir shadow/blur eklenmiş demektir); ALTINA düşerse
+# nöbet bu dosyayı KENDİ günceller. Elle YUKARI çekilmez — mandalın anlamı bu.
+#
+# `KUCUK` ve `BELIRSIZ` MANDAL DEĞİL, KAYITTIR: her koşuda yeniden yazılır.
+# BELIRSIZ sıfıra inmeden nöbet KESİN hüküm cümlesi basmaz.
+#
+# [KARAR] ELLE SINIFLANDIRMADIR. Otomatik çözülemeyen (kökü özel bir görünüm
+# ya da değişken olan) her isabet buraya yazılarak KUCUK ya da BUYUK kovasına
+# taşınır. Gerekçesiz satır kabul edilmez — sınıflandırma bir KARARDIR.
+#
+# Karar satırı biçimi:
+#   <dosya> · <bildirim> · <kök> · #<n> · <KUCUK|BUYUK> · <gerekçe>
+#
+# Çapa SEMBOLDÜR, satır numarası DEĞİL: satır sessizce kayar ve kalemi
+# yanlışlıkla "açık" gösterir. `#<n>` aynı bildirim içindeki kaçıncı isabet
+# olduğudur. Karşılığı kalmayan karar satırı BAYAT olarak bildirilir (kırmızı
+# değil — aynı turda 17 ajan bu dosyalara dokunuyor).
+
+[KOVA]
+BUYUK=77
+KUCUK=128
+BELIRSIZ=0
+
+[KARAR]
+CryptoHighway/Components/Animations/ItemDropPopup.swift · refinedCard · Group · #1 · KUCUK · TierFrameView(size: .hero/.large) içinde; çerçeve TierFrameSize.dim = 100 ya da 60 pt — ikon bandı
+CryptoHighway/Components/Animations/MarketAttackOverlay.swift · body · Path · #1 · BUYUK · GeometryReader; uçlar -100 ile geo.size.width+100 arası — tam ekran çapraz kesik
+CryptoHighway/Components/Animations/MarketAttackOverlay.swift · body · Path · #2 · BUYUK · GeometryReader; uçlar geo.size.height+200'e kadar — tam ekran çapraz kesik
+CryptoHighway/Components/Animations/MarketAttackOverlay.swift · body · RadialGradient · #1 · BUYUK · endRadius 200 → 400pt çaplı flash, tam ekran ZStack'te
+CryptoHighway/Components/Common/TierFrameView.swift · body · RoundedRectangle · #1 · KUCUK · frame = size.dim + 6; TierFrameSize.dim en fazla 148 (stage) — item çerçevesi
+CryptoHighway/Components/Common/TierFrameView.swift · body · RoundedRectangle · #2 · KUCUK · PrimalBorderOverlay; frame = size.dim + 6, dim en fazla 148 — item çerçevesi
+CryptoHighway/Components/Identity/DoctrineInvestitureHost.swift · investitureCard · ItemIcon · #1 · KUCUK · ItemIcon(size: normalize(64)) — 64pt ikon
+CryptoHighway/Components/LFAGame/FocusChamberEnvironment.swift · chwEmblem · ChwWarpEmblem · #1 · BUYUK · base = w*0.92 — oda genişliğinin %92'si, arka duvar arması
+CryptoHighway/Components/LFAGame/FocusChamberEnvironment.swift · motif · Bolt · #1 · BUYUK · frame(width: w*0.5, height: h*0.46) — ekranın yarısı
+CryptoHighway/Components/LFAGame/FocusChamberEnvironment.swift · motif · Bolt · #2 · BUYUK · frame(width: w*0.44, height: h*0.5) — ekranın yarısı
+CryptoHighway/Components/LFAGame/FocusChamberEnvironment.swift · motif · Bolt · #3 · BUYUK · frame(width: w*0.5, height: h*0.46) — ekranın yarısı
+CryptoHighway/Components/LFAGame/FocusChamberEnvironment.swift · motif · Bolt · #4 · BUYUK · frame(width: w*0.4, height: h*0.4) — ekranın %40'ı
+CryptoHighway/Components/LFAGame/FocusChamberEnvironment.swift · motif · Bolt · #5 · BUYUK · frame(width: w*0.44, height: h*0.5) — ekranın yarısı
+CryptoHighway/Components/LFAGame/FocusChamberEnvironment.swift · motif · LinearGradient · #1 · BUYUK · frame(width: w*0.10, height: h*0.55) — oda yüksekliğinin %55'i
+CryptoHighway/Components/LFAGame/LaserFocusLine.swift · body · Rectangle · #1 · KUCUK · frame(width: w, height: 0.5) — yarım punto çizgi, alan bir ikondan küçük
+CryptoHighway/Components/LFAGame/LaserFocusLine.swift · body · Rectangle · #2 · KUCUK · frame(width: w*0.9, height: 2) — 2pt çizgi
+CryptoHighway/Components/LeaderBoard/RankUserScore.swift · body · RoundedRectangle · #1 · KUCUK · frame(width: normalize(3)) — satır kenarındaki 3pt aksan şeridi
+CryptoHighway/Components/Signal/OnegetsuOverlay.swift · body · Rectangle · #1 · KUCUK · frame(width: geo.width*1.4, height: 1.5) — tam en, 1,5pt yükseklik: alan bir 96pt ikonun altında
+CryptoHighway/Components/Signal/OnegetsuOverlay.swift · body · Rectangle · #2 · KUCUK · frame(width: geo.width*1.4, height: 4) — 4pt bant
+CryptoHighway/Components/Tutorial/CoachmarkEngine.swift · glowRing · RoundedRectangle · #1 · BUYUK · frame = spotlight hedef rect + 16; hedef bir KART kadar olabilir, ölçülemiyor — karar kırmızı yönünde
+CryptoHighway/NewComponents/Activity/CharacterHeroCard.swift · avatar · Avatar · #1 · KUCUK · Avatar(frame: 104) + overlay Circle frame 120 — 120pt halka
+CryptoHighway/NewComponents/Activity/CharacterHeroCard.swift · avatar · FrameMogCornerGem · #1 · KUCUK · FrameMogCornerGem(size: normalize(7)) — 7pt köşe taşı
+CryptoHighway/NewComponents/Activity/CharacterHeroCard.swift · panel · RoundedRectangle · #1 · BUYUK · hero kartın tam genişlikteki arka paneli
+CryptoHighway/NewComponents/Activity/CharacterHeroCard.swift · panel · RoundedRectangle · #2 · BUYUK · AYNI panel üzerinde İKİNCİ shadow — tek yüzey, iki offscreen pass
+CryptoHighway/NewComponents/Activity/LFASlashFX.swift · boltBlade · LightningBolt · #1 · KUCUK · dış frame(width: length, height: length*0.72); length en fazla genişliğin 0.56'sı
+CryptoHighway/NewComponents/Activity/LFASlashFX.swift · boltBlade · LightningBolt · #2 · KUCUK · dış frame(width: length, height: length*0.72) — aynı sınırlı kutu
+CryptoHighway/NewComponents/Activity/LFASlashFX.swift · vesicaBlade · SlashBlade · #1 · KUCUK · frame(width: length, height: th); length = container.width * lengthRatio (0.34…0.56), th = max(2, length*0.052)
+CryptoHighway/NewComponents/Activity/LFASlashFX.swift · vesicaBlade · SlashBlade · #2 · KUCUK · frame(width: length, height: th*2.6) — ince blade
+CryptoHighway/NewComponents/Common/PulseMark.swift · body · Group · #1 · KUCUK · 6pt Circle ya da tek haneli Capsule rozet
+CryptoHighway/NewComponents/Settings/UserCard.swift · body · RoundedRectangle · #1 · KUCUK · frame(width: 2) — sol kenar doktrin barı
+CryptoHighway/NewComponents/Terminal/TerminalActionPanel.swift · body · NewActionButton · #1 · BUYUK · NewActionButton kendi içinde .frame(maxWidth: .infinity) taşıyor — tam genişlik aksiyon butonu
+CryptoHighway/View/Main/Games/FightArena/StanceChamberView.swift · body · FighterGlyph · #1 · KUCUK · frame(96 x 150) ÖLÇÜLÜ; otomatik eşiğin (140) hemen üstünde ama kapsayıcı değil, sabit bant
+CryptoHighway/View/Main/HighwayPassView.swift · nodeBackground · RoundedRectangle · #1 · BUYUK · .background(nodeBackground(...)) — satır genişliğinde Highway Pass düğüm kartı
+CryptoHighway/View/Main/Profile/ProfileSubViews/Inventory.swift · itemList · <ifade> · #1 · BUYUK · ForEach satırı: InventoryPageItem tam genişlikte liste satırı, grid hücresi DEĞİL
+CryptoHighway/View/Main/Streak/StreakHubView.swift · streakHero · Group · #1 · KUCUK · frame(height: normalize(96)) — 80pt Streak sayı bloğu
+CryptoHighway/View/Main/Terminal/NewTerminalView.swift · body · CountingText · #1 · KUCUK · CountingText 20pt sayaç metni

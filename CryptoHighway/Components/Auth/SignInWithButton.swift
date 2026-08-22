@@ -4,9 +4,34 @@
 //
 //  Created by Mahmut Özkan on 27.08.2025.
 //
+//  ⚠ DOSYA CANLI — ÖLÜ OLAN YALNIZ İLK TİPTİR.
+//  Bu dosya İKİ tip barındırır: aşağıdaki `SignInWithButton` (çağrısız) ve
+//  dosyanın altındaki daire düğmesi — giriş kapısının GERÇEK sağlayıcı
+//  düğmesi, iki ekranda toplam dört kez mount ediliyor. Bu yüzden damga
+//  dosya başına DEĞİL, ölü tipin kendi bildiriminin üstüne yazıldı: dosya
+//  başına yazılsaydı canlı bir bileşeni "sökülmüş" ilan ederdi.
 
 import SwiftUI
 
+//  ═══ MÜHÜR (2026-08-22) — ÇAĞRISIZ · kalem PK-compliance-13 ═══
+//
+//  KUSUR NEYDİ: `SignInWithButton` tipinin depodaki TÜM geçişleri üç tane —
+//  dosya başlığı yorumu, aşağıdaki bildirim, ve kendi `#Preview`ı. Dış çağrı
+//  SIFIR; hiçbir ekran onu mount etmiyor.
+//
+//  NASIL GÖRÜNÜYORDU: hiç görünmüyordu — kusurun türü tam olarak buydu.
+//  `#Preview`dan çağrılmak bir kullanım DEĞİLDİR (yalnız Xcode kanvası çizer),
+//  ama düz "çağrı sayısı" ölçümü onu 1 sayıp tipi CANLI gösteriyordu. Ölü ile
+//  canlı aynı şekle sahipti ([[feedback_vakum_basari]], [[feedback_ham_sayi_yaniltir]]).
+//
+//  NEDEN BU ÇÖZÜM: silinmiyor ([[feedback_transform_dont_delete]]). Korunan şey
+//  render yolu değil KARAR: sağlayıcı düğmesinin GENİŞ etiketli biçimi
+//  ("Continue with …", 54pt yükseklik, ikon + metin) burada yazılı duruyor.
+//  Kapı daire düğmeye geçtiği için sökük; etiketli biçim geri istenirse
+//  ölçüler ve tipografi sıfırdan keşfedilmek zorunda kalmaz.
+//
+//  Ölçen kapı: `tools/numbers/auth_saglayici_esitlik_guard.py` — `#Preview`
+//  bloklarını SÖKEREK sayar, bu yüzden bu tipi ölü görebilen tek nöbettir.
 struct SignInWithButton: View {
     var iconName: String = ""
     var title: String = ""

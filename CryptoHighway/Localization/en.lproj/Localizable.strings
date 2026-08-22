@@ -1038,6 +1038,14 @@
 "common.done" = "Done";
 "common.skip" = "Skip";
 "common.settings" = "Settings";
+/* PK-surec-12 — izin PRIMER'i. Sistem izin diyalogu kurulum basina TEK ATIS;
+   bu satirlar o atistan once verilen baglamdir. Ne gonderilecegi DURUSTCE
+   sayilir; sahte aciliyet ve "tek dokunus" zahmetsizlik dili yoktur.
+   Ikinci kapi ("Not now") icin yeni anahtar ACILMADI: `common.notNow` zaten
+   var ve ayni cumleyi soyluyor — ikinci sozluk kalemi ikinci gercektir. */
+"notifications.primer.title" = "What we will send";
+"notifications.primer.body" = "Five topics, each with its own switch: System, MarketPlace, Trade, Marketing, Social — plus the local Streak and Daily Return reminders. A topic left off sends nothing, and every switch stays on this screen. iOS asks next, and iOS asks once.";
+"notifications.primer.cta" = "Ask iOS now";
 "chrome.achievements" = "Achievements";
 "chrome.tutorials" = "Tutorials";
 "chrome.notifications" = "Notifications";

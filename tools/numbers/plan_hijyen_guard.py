@@ -22,6 +22,18 @@ güncelleneceğini söyler.
 Her biri belgede bir HÜKÜM olarak duruyor; burada karşılığı ölçülür.
 
 Çıkış kodu: ihlal varsa 1.
+
+═══ İKİNCİ GÖREV — TABAN FPS OKUMASI (2026-08-22 eklendi) ═══════════════════
+Aynı kusurun performans hattındaki ikizi: GEREK-1878 *"taban FPS okuması
+alınmadan hiçbir chrome ya da hareket dokunuşu land edilemez"* diyor, ama bu
+kuralın hiçbir kapısı yoktu (anayasa: `mevcutKapi: "YOK"`). Sonuç ölçüldü:
+`karne/` altında 32 dizin vardı ve `find karne -name 'OLCUM*'` BOŞ dönüyordu —
+yani taban HİÇ alınmamışken 2026-07-23'ten bu yana iOS deposuna **479 commit**
+indi. Kural sessizce çiğnendi çünkü ihlali GÖREN bir alet yoktu.
+
+Bu nöbet artık `karne/perf-taban-*/OLCUM.md` dosyasını da okur ve eksikliği/
+bayatlığı HER koşumda basar. 🔴 UYARIR, BLOKLAMAZ (çıkış kodunu DEĞİŞTİRMEZ):
+bloklayıcı olsaydı her build bir cihaz oturumu ister ve MONEY IN dururdu.
 """
 from __future__ import annotations
 
@@ -84,6 +96,150 @@ def dosya(ad: str) -> Path | None:
     return None
 
 
+# ═══ TABAN FPS OKUMASI ═══════════════════════════════════════════════════════
+#
+# ⚠ GLOB PYTHON'DA ÇÖZÜLÜR, KABUKTA DEĞİL. Bu kalemin ilk ölçümü tam olarak
+#   burada tuzağa düştü: `ls -d karne/perf-taban*` zsh'te tırnaksız yazılınca
+#   `no matches found` ile ÖLDÜ — komut hiç koşmadı, çıktı boştu ve "boş" ile
+#   "bakamadım" aynı şekle sahipti. `Path.glob` böyle bir kabuk davranışı
+#   taşımaz; eşleşme yoksa boş liste döner ve bunu AYIRT EDEBİLİRİZ.
+#
+# ⚠ `karne/` .gitignore'da (satır SEMBOL `karne/`) — bu ağacın TEK bir izlenen
+#   dosyası yok. Yani taban dosyası YEREL yaşar ve başka bir makinede/temiz
+#   klonda YOK görünür. Bu nöbet için tehlikesizdir çünkü "dosya yok" hâli
+#   YEŞİLE değil UYARIYA gider (aşağıdaki TABAN YOK dalı); yanlış yeşil
+#   üretmesi imkânsızdır. Ama Reader cihazda ölçümü aldığında sayılar
+#   depoya girmez: `karne/perf-taban-*/OLCUM.md` için bir negatif desen
+#   (`!karne/perf-taban-*/OLCUM.md`) gerekir. .gitignore bu turda BAŞKA bir
+#   ajanın dosyası olduğu için burada değiştirilmedi.
+TABAN_GLOB = "karne/perf-taban-*/OLCUM.md"
+MIN_FPS_ESIK = 110.0      # kriterin birinci yarısı
+HITCH_ESIK = 5.0          # ikinci yarısı (Apple'ın sabit ms/s eşiği)
+BEKLENEN_OKUMA = 9        # 3 sahne (LFA Play · Terminal · Side Navigator) × 3 tekrar
+
+
+def taban_olcumu_ayristir(metin: str) -> dict:
+    """`OLCUM.md`yi okur: build no + ölçülen/eksik/kırmızı okumalar.
+
+    🔴 "DOSYA VAR" ≠ "ÖLÇÜM VAR". Bu ayrıştırıcının bütün varlık sebebi budur:
+    dosyanın varlığını ölçümün varlığı sanmak, deponun kayıtlı dersinin
+    (*"var olmak anlamlı olmak değildir"*) bu hattaki hâli olurdu — taban
+    dosyası bugün DOĞDU ama içindeki dokuz satırın dokuzu `OLCULEMEDI`.
+    Bir satır ancak min fps VE hitch birlikte SAYI ise ölçülmüş sayılır.
+    """
+    build = None
+    m = re.search(r"^BUILD:\s*(\d+)\s*$", metin, re.M)
+    if m:
+        build = int(m.group(1))
+
+    olculen: list[str] = []
+    eksik: list[str] = []
+    kirmizi: list[str] = []
+    for satir in metin.split("\n"):
+        s = satir.strip()
+        if not s.startswith("|"):
+            continue
+        h = [c.strip() for c in s.strip("|").split("|")]
+        # Ölçüm satırı: ilk hücre SIRA NUMARASI. Başlık (`| # | Sahne |`),
+        # ayraç (`|---|`) ve belgedeki diğer tablolar böyle elenir — sayıyı
+        # nereden aldığımızı bilmeden sayı toplamak, yanlış tabloyu ölçmenin
+        # sessiz yoludur.
+        if len(h) < 6 or not re.fullmatch(r"\d+", h[0]):
+            continue
+        ad = f"{h[1]} #{h[2]}"
+        try:
+            mn = float(h[3])
+            ht = float(h[4])
+        except ValueError:
+            eksik.append(ad)
+            continue
+        olculen.append(ad)
+        if mn < MIN_FPS_ESIK or ht > HITCH_ESIK:
+            kirmizi.append(f"{ad} (min {mn:g} · hitch {ht:g})")
+    return {"build": build, "olculen": olculen, "eksik": eksik, "kirmizi": kirmizi}
+
+
+# Ayrıştırıcının KENDİ sınavı — bilerek üç farklı hâl taşır: geçen okuma,
+# eşiği düşen okuma, hiç alınmamış okuma. (VAKUM 4'te koşulur.)
+TABAN_ORNEK = (
+    "BUILD: 999\n"
+    "| # | Sahne | Tekrar | min fps | hitch ms/s | Hüküm |\n"
+    "|---|---|---|---|---|---|\n"
+    "| 1 | LFA Play | 1 | 118.4 | 1.2 | PASS |\n"
+    "| 2 | Terminal | 1 | 97.0 | 9.5 | FAIL |\n"
+    "| 3 | Side Navigator | 1 | OLCULEMEDI | OLCULEMEDI | cihaz yok |\n"
+)
+
+
+def mevcut_build() -> int | None:
+    """Xcode projesindeki CURRENT_PROJECT_VERSION — tabanın bayatlığı buna göre."""
+    pb = IOS_KOK / "CryptoHighway.xcodeproj" / "project.pbxproj"
+    if not pb.exists():
+        return None
+    n = [int(x) for x in re.findall(r"CURRENT_PROJECT_VERSION\s*=\s*(\d+)", pb.read_text(encoding="utf-8", errors="replace"))]
+    return max(n) if n else None
+
+
+def taban_uyarilari() -> list[str]:
+    """UYARI üretir — İHLAL değil. Çıkış koduna DOKUNMAZ (bkz. modül başlığı)."""
+    uyarilar: list[str] = []
+    adaylar = sorted(IOS_KOK.glob(TABAN_GLOB))
+    if not adaylar:
+        uyarilar.append(
+            f"TABAN YOK: `{TABAN_GLOB}` hiç yok — GEREK-1878 'taban alınmadan chrome/hareket "
+            "dokunuşu land edilemez' diyor. Kural şu an ÖLÇÜSÜZ çiğneniyor.")
+        return uyarilar
+
+    y = adaylar[-1]   # en yeni tarihli dizin (ad sıralaması = tarih sıralaması)
+    rel = y.relative_to(IOS_KOK)
+    d = taban_olcumu_ayristir(y.read_text(encoding="utf-8", errors="replace"))
+
+    if not d["olculen"]:
+        uyarilar.append(
+            f"TABAN BOŞ: `{rel}` VAR ama içinde tek bir SAYI yok ({len(d['eksik'])} satır "
+            "OLCULEMEDI). Dosyanın varlığı ölçümün varlığı DEĞİLDİR — cihaz oturumu bekliyor.")
+    elif len(d["olculen"]) < BEKLENEN_OKUMA:
+        uyarilar.append(
+            f"TABAN EKSİK: `{rel}` {len(d['olculen'])}/{BEKLENEN_OKUMA} okuma taşıyor. "
+            "Eksik sahne 'sorun yok' sayılmaz; tek okuma kararsızlığı gizler.")
+
+    if d["kirmizi"]:
+        uyarilar.append(
+            f"TABAN KAPISI KIRMIZI ({len(d['kirmizi'])} okuma): {', '.join(d['kirmizi'])} — "
+            f"kapı min fps ≥ {MIN_FPS_ESIK:g} VE hitch ≤ {HITCH_ESIK:g} ms/s istiyor.")
+
+    guncel = mevcut_build()
+    if guncel is None:
+        uyarilar.append(
+            "BUILD ÖLÇÜLEMEDİ: `project.pbxproj` içinde CURRENT_PROJECT_VERSION okunamadı — "
+            "tabanın bayat olup olmadığı SÖYLENEMEZ. (Bu satır 'taban taze' demek DEĞİLDİR.)")
+    elif d["build"] is None:
+        uyarilar.append(
+            f"TABAN BUILDSİZ: `{rel}` içinde `BUILD:` satırı yok — hangi build'de ölçüldüğü "
+            "bilinmeden 'sonra' okuması ile karşılaştırılamaz.")
+    elif d["build"] < guncel:
+        uyarilar.append(
+            f"TABAN BAYAT: ölçüm build {d['build']}'te alınmış, mevcut build {guncel}. "
+            f"Aradaki {guncel - d['build']} build ölçüsüz indi — hangisinin hitch ürettiği "
+            "belirsiz. Taban yeniden alınmalı.")
+    return uyarilar
+
+
+def uyarilari_bas(uyarilar: list[str]) -> None:
+    """Hükümden ÖNCE ve HER İKİ çıkış yolunda basılır.
+
+    Yalnız temiz yolda basılsaydı, plan ihlali olan bir turda taban uyarısı
+    görünmez olurdu — yani kusur kusuru gizlerdi.
+    """
+    if not uyarilar:
+        return
+    print(f"⚠ TABAN FPS OKUMASI — {len(uyarilar)} UYARI (bloklamaz, çıkış kodu değişmez)\n")
+    for u in uyarilar:
+        print(f"   ⚠ {u}")
+    print("\n   REÇETE: `karne/perf-taban-<tarih>/OLCUM.md` içindeki ADIM ADIM bölümü.")
+    print("   Cihaz oturumu gerekir (iPhone Air · Release); simülatör okuması KABUL EDİLMEZ.\n")
+
+
 def main() -> int:
     hepsi = swift_dosyalari()
 
@@ -102,6 +258,18 @@ def main() -> int:
     # 🔴 VAKUM 3: yorum ayıklayıcı gerçekten söküyor mu?
     if kodu_ayikla('// NSLocalizedString("x")').strip():
         print("🔴 DEDEKTÖR KÖR: yorum ayıklayıcı bozuk — sayımlar yorumla şişer.")
+        return 1
+    # 🔴 VAKUM 4: taban ayrıştırıcısı gerçekten ayrıştırıyor mu?
+    #
+    # Bu kontrol İHLAL sayılır (return 1) — oysa tabanın KENDİSİ yalnız uyarı
+    # üretir. Fark bilinçli: eksik taban bir DURUMDUR, kör ayrıştırıcı ise bu
+    # nöbetin YALAN SÖYLEMESİDİR. Regex tek harf kayarsa "0 uyarı" basılır ve
+    # bu, "taban tamam"la aynı şekle sahiptir — kalemin ilk ölçümünde ölen
+    # tırnaksız globun ta kendisi. Üç hâl birden sınanır: geçen okuma, eşiği
+    # düşen okuma, hiç alınmamış okuma.
+    _t = taban_olcumu_ayristir(TABAN_ORNEK)
+    if (_t["build"], len(_t["olculen"]), len(_t["eksik"]), len(_t["kirmizi"])) != (999, 2, 1, 1):
+        print(f"🔴 DEDEKTÖR KÖR: taban ayrıştırıcısı örneği okuyamadı → {_t}")
         return 1
 
     sunucu = next((a for a in SUNUCU_ADAYLARI if (a / PLAN_REL).exists()), None)
@@ -280,6 +448,11 @@ def main() -> int:
               f"§10 sayımı KENDİ İÇİNDE tutmuyor: {'+'.join(map(str, dagitim))} = {sum(dagitim)} "
               f"ama toplam {toplam} deniyor. Bir kalem düşürülmüş ya da iki kez sayılmış.")
 
+    # ── TABAN FPS OKUMASI: uyarı hattı. Hükümden ÖNCE basılır ve çıkış kodunu
+    #    DEĞİŞTİRMEZ (GEREK-1878'in kapısı uyarıcıdır, bloklayıcı değil).
+    uyarilar = taban_uyarilari()
+    uyarilari_bas(uyarilar)
+
     if ihlaller:
         print(f"🔴 PLAN HİJYENİ İHLALİ: {len(ihlaller)}\n")
         for i in ihlaller:
@@ -292,6 +465,12 @@ def main() -> int:
     print(f"   · {len(hepsi)} swift dosyası okundu (vakum korumalı)")
     print("   · §10'un ölçülebilir 8 iddiası koda karşı doğrulandı")
     print("   · kapanan kalemler kapalı, açık kalemler açık — belge kodla aynı şeyi söylüyor")
+    # 🔴 YEŞİL SATIR TABANI KAPSAMAZ. Uyarı varken sessiz kalmak, "PLAN HİJYENİ
+    #    TEMİZ" cümlesini taban için de geçerliymiş gibi okutur.
+    if uyarilar:
+        print(f"   · ⚠ TABAN FPS OKUMASI AYRI: {len(uyarilar)} uyarı yukarıda (bu satır onları KAPSAMAZ)")
+    else:
+        print("   · taban FPS okuması mevcut build'de alınmış ve kapıyı geçiyor")
     return 0
 
 

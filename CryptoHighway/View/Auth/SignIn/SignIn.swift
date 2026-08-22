@@ -288,6 +288,26 @@ extension SignIn {
 
     }
 
+    // ═══ GEREK-0014 — SAĞLAYICI EŞİTLİĞİ · BURASI CANLI YÜZEY ═══
+    //
+    // KUSUR NEYDİ: uyum kaydı GEREK-0014 ("Sign in with Apple diğer
+    // sağlayıcılarla eşit konumda sunulmalı"; ihlali Guideline 4.8 → ret)
+    // kanıtını `Components/Auth/AppleAndGoogleSquare.swift`e dayandırıyordu.
+    // O bileşenin dış çağrısı SIFIR — yalnız kendi `#Preview`ından doğuyor.
+    // Kural sağlansa da ihlal edilse de kanıt aynı görünüyordu.
+    //
+    // GERÇEK: eşitlik BU blokta doğar. İki sağlayıcı da AYNI bileşenden
+    // (`SignInWithCircleButton`) ve AYNI modifier zinciriyle çiziliyor —
+    // yani aynı ölçü. "Apple küçük/aşağıda görünür" ihlali buradan doğardı.
+    // İkizi `View/Auth/CreateAccount/CreateAccount.swift` aynı bileşeni
+    // kullanır ([[feedback_ikiz_ekran]]).
+    //
+    // ⚠ SIRA (Google→Apple) BU KAYDIN KONUSU DEĞİLDİR: Apple 4.8 eşitlik
+    // dayatır, sıra dayatmaz. Sıra giriş kapısının ilk karesidir ve Reader
+    // kararıdır — değişirse İKİ ekranda birden değişir.
+    //
+    // Ölçen kapı: `tools/numbers/auth_saglayici_esitlik_guard.py`
+    // (anayasadaki `mevcutKapi: "YOK"` bu kalemle kapandı).
     @ViewBuilder
     private var googleAndAppleSection: some View {
         VStack(spacing: normalizeHeight(16)) {

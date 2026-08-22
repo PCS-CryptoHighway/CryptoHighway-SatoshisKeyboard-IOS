@@ -42,6 +42,38 @@ bir yüzey işaretlenip başka biri işaretsiz doğduğunda toplam AYNI kalır.
 (2026-08-14, üretimde sıfır çağrı). Kapsama katkısı yine de gerçektir: ölü
 yüzeyin işaretini SÖKMEK, dirildiği gün kusuru geri getirir.
 
+═══ EK BÖLÜM (2026-08-22, kalem PK-compliance-09): AİLE KÖKÜ ÖLÜ ════════════
+🔴 KAPATILAN KUSUR — "kusur GERÇEK ama ULAŞILAMAZ" hâli ölçüsüzdü.
+Kalem "SearchAndFavoritesSheet CANLI fiyat listeliyor, SIMULATED yok" dedi.
+Rozetin yokluğu doğrulandı; "CANLI" ÇÜRÜTÜLDÜ. `LivePriceText(` tam DÖRT
+yerden çağrılıyor ve dördü de tek bir köke iniyor:
+
+    FavoritesRowContainer  → SearchAndFavoritesSheet  → Market.swift
+    CoinAction             → MarketBottomControls     → Market.swift
+    SelectableTickerPicker → FavoritesCoinsAndSearch  → Market.swift
+    PriceLineChart         → MarketChartSection       → Market.swift
+
+`Market(` ise tüm ağaçta TEK kez doğuyor — Market.swift'in KENDİ #Preview'ı.
+O dosya 2026-08-14'ten beri ÖLÜ YÜZEY MÜHÜRÜ taşıyor. Yani dört yaprağı
+bugün hiçbir oyuncu görmüyor (GEREK-0065).
+
+NİYE BU NÖBET GEREKLİ — İKİ KÖRLÜK:
+  1. YUKARIDAKİ CIRCIR BUNU GÖREMEZ. Cırcır "işaretsiz yüzey SAYISI artmasın"
+     der; ölü kökün canlanması sayıyı ARTIRMAZ (yapraklar zaten borç
+     listesinde). Yani Market dirildiği gün dört çıplak `$` yüzeyi CANLIYA
+     çıkar ve nöbet YEŞİL kalır — başarısızlık başarıyla aynı şekle sahip
+     ([[feedback_vakum_basari]]).
+  2. `SearchAndFavoritesSheet` cırcırda "host-kapsar" görünüyor, çünkü
+     Market.swift `TradingDisclaimerFooter()` taşıyor. Ama o bir `.sheet`:
+     host'un footer'ı MODALIN ARKASINDA kalır. Kalıtım burada bir VARSAYIM,
+     ölçüm değil — bu yüzden diriliş günü yaprakların KENDİ işareti şart
+     koşulur, host'unki sayılmaz.
+
+⚠ Bu bölüm bugün hiçbir dosyayı DEĞİŞTİRMEZ ve doğduğu gün YEŞİL doğar:
+ulaşılamayan kodu kanıtsız değiştirmek bu programın kuralına aykırı. Yaptığı
+tek şey, Market.swift'in başındaki "canlandırılırsa ÜÇ şart" listesine
+ÖLÇÜLEN bir DÖRDÜNCÜ şart eklemek.
+
 Çıkış kodu: ihlal varsa 1.
 """
 from __future__ import annotations
@@ -102,6 +134,57 @@ BORC_ADLARI = {
 }
 
 
+# ── AİLE KÖKÜ ÖLÜ (PK-compliance-09) — ölçülen kütük.
+# Yaprak = `LivePriceText(` ÇAĞIRAN dosya (bileşenin kendi tanımı değil).
+LPT_YAPRAKLARI = {
+    "Components/CryptoMarket/CandleStickGraph.swift",
+    "Components/CryptoMarket/CoinAction.swift",
+    "Components/CryptoMarket/SearchAndFavoritesSheet/SearchAndFavoritesSheet.swift",
+    "Components/CryptoMarket/SelectableTickerPicker.swift",
+}
+LPT_KOK_ADI = "Market"  # View/Main/Market/Market.swift — ÖLÜ YÜZEY MÜHÜRLÜ
+
+# Lookbehind'da `"` de var: `Text("Market (Beta)")` gibi bir DİZE doğum
+# sayılmamalı. Kök adı kısa ve yaygın bir sözcük olduğu için bu tuzak gerçek —
+# `CryptoMarket(` ise `\w` ile zaten eleniyor.
+CAGRI_LPT = re.compile(r"(?<![\w.\"])LivePriceText\s*\(")
+CAGRI_KOK = re.compile(rf"(?<![\w.\"]){LPT_KOK_ADI}\s*\(")
+ONIZLEME_BAS = re.compile(r"#Preview\b")
+
+
+def onizlemeyi_ayikla(src: str) -> str:
+    """`#Preview { … }` bloklarını süslü parantez eşleyerek söker.
+
+    🔴 ZORUNLU: bir View'ın TEK doğum yeri kendi `#Preview`ı olabilir —
+    `Market()` tam olarak öyle. Önizleme sayılırsa ölü kök CANLI görünür ve
+    bu bölüm hiçbir zaman kırmızıya dönmez.
+    """
+    cikti: list[str] = []
+    i, n = 0, len(src)
+    while i < n:
+        m = ONIZLEME_BAS.search(src, i)
+        if not m:
+            cikti.append(src[i:])
+            break
+        cikti.append(src[i:m.start()])
+        acilis = src.find("{", m.end())
+        if acilis < 0:
+            i = m.end()
+            continue
+        derinlik, k = 0, acilis
+        while k < n:
+            if src[k] == "{":
+                derinlik += 1
+            elif src[k] == "}":
+                derinlik -= 1
+                if derinlik == 0:
+                    k += 1
+                    break
+            k += 1
+        i = k
+    return "".join(cikti)
+
+
 def kodu_ayikla(src: str) -> str:
     """Blok + satır yorumlarını söker. Satır yorumu ararken tırnak sayısı tek
     ise `//` bir DİZENİN İÇİNDEDİR (ör. bir URL) ve kesilmez."""
@@ -155,6 +238,23 @@ def main() -> int:
     # kalır; bu depoda tam olarak o tuzak kayıtlı ([[feedback_vakum_basari]]).
     if len(kod) < 200:
         print(f"🔴 VAKUM: yalnız {len(kod)} .swift okundu — tarama yola çıkmamış.")
+        return 1
+
+    # ── 🔴 VAKUM 2b — ÖNİZLEME SÖKÜCÜ SAĞLAM MI? İki yönden de bozulabilir:
+    # hiç sökmezse ölü kök CANLI görünür (nöbet asla kızarmaz); fazla sökerse
+    # gerçek gövde kaybolur ve aile SIFIR yaprağa iner (yine yeşil). İkisi de
+    # sessizdir, o yüzden ikisi de burada sınanır.
+    _yem = (
+        'struct A: View { var body: some View { Market() } }\n'
+        '#Preview("ad") {\n    Market()\n}\n'
+    )
+    _sonuc = onizlemeyi_ayikla(_yem)
+    if "#Preview" in _sonuc:
+        print("🔴 DEDEKTÖR KÖR: #Preview bloğu sökülmüyor — ölü kök canlı görünür.")
+        return 1
+    if _sonuc.count("Market()") != 1:
+        print("🔴 DEDEKTÖR KÖR: #Preview sökücü gövdeyi de yiyor "
+              f"({_sonuc.count('Market()')} kalan, 1 beklenir).")
         return 1
 
     muaf: dict[Path, str] = {}
@@ -282,6 +382,48 @@ def main() -> int:
             f"🔴 CIRCIR KIRILDI — açık borç {BORC_TABANI} → {len(acik)}."
         )
 
+    # ══ 3) AİLE KÖKÜ ÖLÜ — `LivePriceText` zinciri (PK-compliance-09) ═════
+    # Cırcır bu ekseni GÖREMEZ (sayı artmaz), bu yüzden ayrı ölçülür.
+    onizlemesiz = {p: onizlemeyi_ayikla(t) for p, t in kod.items()}
+    lpt_yaprak = {
+        str(p.relative_to(SWIFT_KOK))
+        for p, t in onizlemesiz.items()
+        if CAGRI_LPT.search(t)
+    }
+    kok_dogum = sorted(
+        str(p.relative_to(SWIFT_KOK))
+        for p, t in onizlemesiz.items()
+        if CAGRI_KOK.search(t)
+    )
+
+    if lpt_yaprak != LPT_YAPRAKLARI:
+        eksik = sorted(LPT_YAPRAKLARI - lpt_yaprak)
+        fazla = sorted(lpt_yaprak - LPT_YAPRAKLARI)
+        ihlaller.append(
+            "🔴 LivePriceText AİLESİ DEĞİŞTİ — kütük bayat, ÖNCE SINIFLANDIR "
+            "([[feedback_ham_sayi_yaniltir]]): "
+            + (f"yeni çağrı yeri: {', '.join(fazla)}. " if fazla else "")
+            + (f"kaybolan: {', '.join(eksik)}. " if eksik else "")
+            + "Yeni yaprak CANLI bir köke bağlıysa `Text(\"SIMULATED\")` "
+            "taşımadan inemez; ölü kökteyse LPT_YAPRAKLARI güncellensin."
+        )
+
+    if kok_dogum:
+        # Kök canlandı. Host kalıtımı BURADA SAYILMAZ: yaprakların en az biri
+        # `.sheet` ile sunuluyor ve host'un footer'ı modalın ARKASINDA kalır.
+        isaretsiz = sorted(
+            y for y in lpt_yaprak
+            if not ISARET.search(kod.get(SWIFT_KOK / y, ""))
+        )
+        if isaretsiz:
+            ihlaller.append(
+                f"🔴 AİLE KÖKÜ CANLANDI ({LPT_KOK_ADI} — önizleme DIŞI doğum: "
+                + ", ".join(kok_dogum)
+                + f") ama {len(isaretsiz)} yaprak hâlâ çıplak `$` basıyor: "
+                + ", ".join(isaretsiz)
+                + ". Apple 3.1.5(a) — emsal CoinValue.swift `Text(\"SIMULATED\")`."
+            )
+
     if ihlaller:
         print(f"🔴 SİMÜLE KAPSAM İHLALİ: {len(ihlaller)}\n")
         for i in ihlaller:
@@ -296,6 +438,8 @@ def main() -> int:
           f"{len(kapsanan - isaretli)} · açık borç {len(acik)}/{BORC_TABANI}")
     print("   · History zinciri MUTLAK: kart oran satırında · liste HUD'da · "
           "detay ekranında")
+    print(f"   · LivePriceText ailesi {len(lpt_yaprak)} yaprak · kök "
+          f"{LPT_KOK_ADI} ÖLÜ (önizleme dışı doğum {len(kok_dogum)})")
     if len(acik) < BORC_TABANI:
         print(f"   ✅ BORÇ ERİDİ: {BORC_TABANI} → {len(acik)}. BORC_TABANI ve "
               "BORC_ADLARI güncellensin (cırcır ancak sıkılırsa cırcırdır).")

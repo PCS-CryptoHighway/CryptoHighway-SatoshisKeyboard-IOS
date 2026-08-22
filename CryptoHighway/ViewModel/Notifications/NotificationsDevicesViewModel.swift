@@ -11,11 +11,39 @@ import UIKit
 import UserNotifications
 
 final class NotificationsDevicesViewModel: ObservableObject {
+    // ═══ ABONESİZ ERİŞİM — TEK GERÇEK KAYNAĞI (2026-08-22 · PK-teknik-02) ═══
+    //
+    // KUSUR NEYDİ: `MainTabView` kökü bu sınıfa `@EnvironmentObject` ile
+    // ABONEYDİ ve dosyadaki TEK kullanımı bir metot çağrısıydı
+    // (`requestPermissionAndRegister(onNotDetermined:)`). Üç `@Published`
+    // alanının (`isRegistering` · `errorMessage` · `registeredDevice`)
+    // hiçbiri kökte okunmuyordu — cihaz kaydı sırasında `isRegistering`
+    // iki kez yayın yapıyor ve her yayın 1690 satırlık kökü geçersiz
+    // kılıyordu. Ekranda görünen karşılığı: SIFIR.
+    //
+    // NEDEN BU ÇÖZÜM: metot çağrısı gözlemci olmayı gerektirmez.
+    //
+    // ⚠ İLK-KAZANIR VE BURADA GERÇEKTEN ÖNEMLİ: bu sınıfın uygulamada İKİ
+    // canlı örneği var — `AppCoordinator` (uygulama ömrü, environment'a
+    // enjekte edilen) ve `StartView`ın `@StateObject`'i (kayıt akışı).
+    // AppCoordinator örneği açılışta, StartView örneği ilk render'da doğar;
+    // İLK-KAZANIR olduğu için `shared` HER ZAMAN environment'a enjekte
+    // edilen örnektir. Son-kazanır olsaydı auth akışına girildiği anda
+    // `shared` sessizce ikinci örneğe kayar, `isRegistering` guard'ı yanlış
+    // nesnede tutulurdu.
+    private(set) static weak var shared: NotificationsDevicesViewModel?
+
     @Published var isRegistering: Bool = false
     @Published var errorMessage: String? = nil
     @Published var registeredDevice: NotificationsDeviceData? = nil
 
     private var cancellables = Set<AnyCancellable>()
+
+    init() {
+        // Bkz. `shared` başlığı — `nil` kontrolü hem "hiç kaydedilmedi" hem
+        // "kaydedilen örnek öldü" hâlini karşılar (`weak` boşalır).
+        if Self.shared == nil { Self.shared = self }
+    }
 
     /// ADIM-6 [22] — `onNotDetermined` verilirse .notDetermined'da sistem
     /// diyaloğu YAKILMAZ; karar bağlamlı ön-karta (GUARD THE STREAK)

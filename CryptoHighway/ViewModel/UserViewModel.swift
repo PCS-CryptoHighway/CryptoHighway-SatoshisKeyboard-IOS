@@ -11,6 +11,31 @@ import Foundation
 
 @MainActor
 final class UserViewModel: ObservableObject {
+    // ═══ ABONESİZ ERİŞİM — TEK GERÇEK KAYNAĞI (2026-08-22 · PK-teknik-02) ═══
+    //
+    // KUSUR NEYDİ: `MainTabView` kökü bu sınıfa `@EnvironmentObject` ile
+    // ABONEYDİ ama 16 `@Published` alanının HİÇBİRİNİ okumuyordu. Dosyadaki
+    // tek kullanımı iki adet `getUnreadNotificationCount()` METOT çağrısıydı.
+    //
+    // NASIL GÖRÜNÜYORDU: hiç görünmüyordu — sessiz kayıp. `wallet` her
+    // yenilendiğinde, `unreadNotificationCount` her değiştiğinde SwiftUI
+    // 1690 satırlık kökü ve altındaki ~20 overlay host'unu geçersiz kılıyor,
+    // oyuncu bunun karşılığında EKRANDA hiçbir şey kazanmıyordu. Var olmak
+    // anlamlı olmak değildir: abonelik VARDI, okuma YOKTU.
+    //
+    // NEDEN BU ÇÖZÜM: bir METODU çağırmak için gözlemci olmak gerekmez.
+    // Enjekte edilen örneğin kendisi burada YAYINSIZ bir referans olarak
+    // tutulur; çağrı yeri aynı nesneye imperatif erişir, abonelik kurmaz.
+    //
+    // ⚠ İLK-KAZANIR, ÇÜNKÜ İKİ GERÇEK OLAMAZ: kayıt `init()`te yapılır ve
+    // yalnız İLK örnek kazanır. Ölçüldü — uygulamada `UserViewModel()`
+    // üretimi TEK yerdedir (`AppCoordinator`, açılışta, stored property);
+    // kalan 39 üretimin hepsi `#Preview` gövdesindedir. Son-kazanır olsaydı
+    // bir preview örneği canlı örneği gölgeler, unread sayacı iki ayrı
+    // nesneden okunurdu. `weak`: sahiplik AppCoordinator'da kalır, ölü
+    // referans kendiliğinden boşalır ve sonraki gerçek örnek yerini alır.
+    private(set) static weak var shared: UserViewModel?
+
     @Published var wallet: UserWallet? = nil
     @Published var userItems: [UserItem] = []
     @Published var goldItem: UserItem? = nil
@@ -40,6 +65,10 @@ final class UserViewModel: ObservableObject {
     private var walletRefreshCancellable: AnyCancellable?
 
     init() {
+        // İLK-KAZANIR kayıt (bkz. `shared` başlığı). `Self.shared == nil`
+        // koşulu iki hâli birden karşılar: hiç kayıt yapılmamış olması ve
+        // kaydedilen örneğin ölmüş olması (`weak` boşalır).
+        if Self.shared == nil { Self.shared = self }
         walletRefreshCancellable = walletRefreshSubject
             .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
             .map { [weak self] request -> AnyPublisher<(UserWallet?, (() -> Void)?), Never> in

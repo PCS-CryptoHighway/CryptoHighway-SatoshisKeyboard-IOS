@@ -25,6 +25,33 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         self.window = window
 
         startAppCoordinator(window: window)
+
+        // 🔴 SOĞUK AÇILIŞ DEEP LINK (2026-08-22).
+        // `cryptohighway://` şeması `Info.plist`te KAYITLIYDI ama hiçbir OS
+        // giriş noktası onu işletmiyordu (`onOpenURL` 0 isabet): link uygulamayı
+        // AÇIYOR ve hiçbir yere GİTMİYORDU — paylaşılan/tıklanan her link ölüydü.
+        //
+        // ⚠ Bu uygulama UIKit yaşam döngüsüdür (SwiftUI `App` DEĞİL), o yüzden
+        // doğru kanca `.onOpenURL` değil `SceneDelegate`tir. VE İKİ AYRI KANCA
+        // GEREKİR: uygulama KAPALIYKEN gelen link buradan (`connectionOptions`),
+        // AÇIKKEN gelen link `scene(_:openURLContexts:)`ten düşer. Yalnız biri
+        // bağlanırsa linklerin yarısı sessizce ölü kalır.
+        //
+        // Hedef, `PushDeepLinkRouter.pendingPath`e yazılıp `PushDeepLinkHost`
+        // mount olunca tüketilir — o bekletme hattı ZATEN kurulu, yeniden
+        // kurulmuyor (ikiz yol yasağı).
+        for ctx in connectionOptions.urlContexts {
+            _ = DeepLinkRouter.handle(ctx.url)
+        }
+    }
+
+    /// SICAK AÇILIŞ — uygulama zaten ayaktayken gelen link.
+    /// Soğuk açılış dalıyla AYNI yönlendiriciye gider; ikinci bir eşleme
+    /// sözlüğü yazılmaz.
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        for ctx in URLContexts {
+            _ = DeepLinkRouter.handle(ctx.url)
+        }
     }
 
     private func startAppCoordinator(window: UIWindow) {

@@ -1053,6 +1053,12 @@
 "common.done" = "Tamam";
 "common.skip" = "Atla";
 "common.settings" = "Ayarlar";
+/* PK-surec-12 — izin PRIMER'i (EN ile lock-step). Konu adlari ekranda
+   gorulen etiketlerin AYNISI: Sistem / MarketPlace / Trade / Pazarlama /
+   Sosyal. Streak kanonik ad — cevrilmez. Ikinci kapi `common.notNow`. */
+"notifications.primer.title" = "Ne göndereceğiz";
+"notifications.primer.body" = "Beş konu, her birinin kendi anahtarı var: Sistem, MarketPlace, Trade, Pazarlama, Sosyal — ayrıca yerel Streak ve Günlük Dönüş hatırlatmaları. Kapalı bıraktığın konu hiçbir şey göndermez, anahtarların hepsi bu ekranda kalır. Sırada iOS soracak ve iOS bir kez sorar.";
+"notifications.primer.cta" = "iOS'a şimdi sor";
 "chrome.achievements" = "Başarımlar";
 "chrome.tutorials" = "Rehberler";
 "chrome.notifications" = "Bildirimler";

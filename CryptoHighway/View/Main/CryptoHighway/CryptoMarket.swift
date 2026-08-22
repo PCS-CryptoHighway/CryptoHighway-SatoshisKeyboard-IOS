@@ -1,4 +1,39 @@
 //
+//  🗄 ÖLÜ YÜZEY MÜHÜRÜ (PK-surec-15, 2026-08-22) — `CryptoMarket` üretimde
+//  SIFIR kez doğuyor. Silinmedi ([[feedback_transform_dont_delete]]); neden
+//  karanlıkta olduğu ve neyin ÖNCE ölçülmesi gerektiği buraya yazıldı, çünkü
+//  kayıtsız ölü kod "bilerek bırakıldı" ile "unutuldu"yu aynı şekle sokar.
+//
+//  ⚠ Kardeş dosya `Market.swift`in mührü BURAYA KOPYALANMADI. O mühür kendi
+//  üç şartını taşır (onOpenTerminal · "Top Up" P1X iması · Harvest decode
+//  sözleşmesi) ve bu dosyada ÜÇÜ DE YOK — bu yüzeyin şartları ayrıca ölçüldü.
+//  Kopyalanmış bir mühür yalan söyler.
+//
+//  ── NEDEN KARANLIK (ölçüldü, 2026-08-22) ─────────────────────────────────
+//  1. ROTA YOK. `MainFlowRouter.Screen` 47 case bildiriyor; `market` ya da
+//     `cryptoMarket` diye bir case YOK. `CryptoMarket(` diye geçtiği TEK yer
+//     bu dosyanın kendi `#Preview` bloğu. Hiçbir yoldan açılamaz.
+//  2. HALEFİ CANLI. Bugünün market yüzeyi `CryptoView`: `MainTabView` PRO
+//     sekmesinde `CryptoView()` çiziliyor ve oradaki yorum o sekmeyi zaten
+//     "CryptoMarket sandbox sim" diye adlandırıyor. Bunu diriltmek İKİ market
+//     ekranı demek — iki yüzey kaçınılmaz olarak iki farklı gerçeğe ayrışır.
+//  3. GÖVDE ZATEN SÖKÜLMÜŞ. `body` bugün `VStack { Text("MARKET") }`; gerçek
+//     ekranın 285 satırı altta YORUMDA duruyor.
+//
+//  ── DİRİLİŞ ÖNCESİ ÖLÇÜLECEK ŞARTLAR ─────────────────────────────────────
+//  Yorumdaki gövde OLDUĞU GİBİ geri açılırsa DERLENMEZ. İki kırık ölçüldü:
+//  (a) `router.pushProfile(from: .crypto)` — `MainFlowRouter` yalnız
+//      `func pushProfile(context: PageContext)` bildiriyor; `from:` etiketi
+//      hiç var olmadı. Çağrı, rota sözleşmesinin ESKİ hâline yazılmış.
+//  (b) `pricesVM` üç kez çağrılıyor (`pricesVM.startTracking(…)`) ama bu
+//      struct'ta HİÇ bildirilmiyor — ne `@EnvironmentObject` ne `@StateObject`.
+//  Bugün CANLI DEĞİL, o yüzden ikisi de DÜZELTİLMEDİ: ulaşılamayan bir yoldaki
+//  kusur canlı ihlal değildir ve kanıtsız değiştirmek bu programın kuralına
+//  aykırı. Ama diriliş günü bu iki mayına basılmasın diye BURAYA yazıldı.
+//
+//  Nöbet: `tools/numbers/olu_yuzey_muhur_guard.py` — bu damga silinirse
+//  `CryptoMarket` "mühürsüz ölü yüzey" olarak KIRMIZI yanar.
+//
 //  CryptoMarket.swift
 //  CryptoHighway
 //

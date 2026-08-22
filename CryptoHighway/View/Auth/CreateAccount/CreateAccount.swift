@@ -153,6 +153,17 @@ struct CreateAccount: View {
                     orText()
                         .padding(.top, normalizeHeight(36))
                     
+                    // ═══ GEREK-0014 — SAĞLAYICI EŞİTLİĞİ · İKİZ YÜZEY ═══
+                    // Eşitliğin ölçüldüğü ikinci canlı yüzey; kardeşi
+                    // `View/Auth/SignIn/SignIn.swift` → `googleAndAppleSection`.
+                    // Gerekçenin tamamı orada. Özet: uyum kaydının kanıtı ÖLÜ
+                    // koda (`AppleAndGoogleSquare`, dış çağrısı sıfır) bakıyordu;
+                    // eşitlik aslında BURADA doğar — iki sağlayıcı da AYNI
+                    // bileşenden ve AYNI modifier zinciriyle, yani aynı ölçüde.
+                    // Tek yerde kapatılan kusur ikizinde yaşar; bu yüzden nöbet
+                    // İKİ ekranı da okur ve bileşen adlarının EŞİT olmasını
+                    // şart koşar ([[feedback_ikiz_ekran]]).
+                    // Ölçen kapı: `tools/numbers/auth_saglayici_esitlik_guard.py`
                     HStack(spacing: normalizeWidth(16)){
                         SignInWithCircleButton(iconName: "google") {
                             authVM.handleGoogleSignIn(

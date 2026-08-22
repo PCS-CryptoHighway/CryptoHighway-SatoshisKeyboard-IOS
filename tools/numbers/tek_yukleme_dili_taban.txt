@@ -1,0 +1,21 @@
+# TEK YÜKLEME DİLİ — RATCHET TABANI
+#
+# Ölçüm: 2026-08-22 · kapsam CryptoHighway/{View,Components,NewComponents}
+# Yorumlar ve #Preview blokları düşürülerek, kelime-sınırlı desenle sayıldı.
+#
+#   spinner = BELİRSİZ `ProgressView(` sayısı.
+#             `ProgressView(value:)` belirlenimli çubuktur, BURAYA DAHİL DEĞİL
+#             (ölçüm gününde 3 tane: VIPStatusView · AchievementsView ·
+#             PurchaseScreen). `TimerProgressView(` yanlış pozitiftir, desen
+#             kelime-sınırlı olduğu için sayılmaz.
+#   kanon   = `ReaderLoadingView(` gerçek çağrı yeri sayısı.
+#             (GlobalLoadingOverlayHost · GuestEntryView · StartView —
+#             ReaderLoadingView.swift'in kendi #Preview'ı DAHİL DEĞİL.)
+#
+# 🔴 BU SAYILAR BİR HEDEF DEĞİL, BİR TAVAN VE BİR TABANDIR.
+#    spinner ARTAMAZ · kanon DÜŞEMEZ · spinner düşerken kanon artmalıdır.
+#    Benimseme bugün 3/80 ≈ %4'tür. Ratchet bunun KÖTÜLEŞMEMESİNİ çiviler;
+#    iyi olduğunu iddia etmez. Borç açıktır ve ölçülüdür.
+
+spinner=77
+kanon=3

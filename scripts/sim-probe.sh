@@ -7,6 +7,9 @@
 #   bash scripts/sim-probe.sh packs gold      # birden çok rota
 #   CHW_SIM=<udid> bash scripts/sim-probe.sh activity
 #
+#   bash scripts/sim-probe.sh --b0 store      # B0 (kuşanmasız) KAPISI
+#   bash scripts/sim-probe.sh --b0-dondur store   # referans kareyi dondur
+#
 # NE İŞE YARAR: planın kanıt yasası *"rapor metin değil GÖRÜNTÜDÜR"* ama
 # Purchase / Packs / Gold / Activity gibi yüzeyler KİMLİK ARKASINDA ve
 # simülatörde oturum yoktu → tek görsel doğrulama yolu The Reader'ın telefonu
@@ -37,6 +40,40 @@
 # ── GÜVENLİK ───────────────────────────────────────────────────────────────
 # Token EKRANA BASILMAZ (yalnız uzunluğu doğrulanır). `.sim-token` git-dışı.
 # Tohum yalnız "görüldü" bayrakları yazar — bakiye/sahiplik/izin ASLA.
+#
+# ═══ B0 KAPISI (`--b0`, 2026-08-22 · envanter [PK-görsel-27]) ═══════════════
+# SORU: "kuşanmamış (B0) hâl birebir nötr mü?" — 113 dosya doktrin hattını
+# okuyor ve B0 hiç kimsenin ekranında doğmuyor (herkesin cihazında bir doktrin
+# kuşanılı). Bu mod o hâli GÖRÜNÜR kılar:
+#
+#   1. Aynı rota İKİ KEZ çekilir: `-identityAmbienceLine ""` (B0) ve
+#      `-identityAmbienceLine bushido` (kuşanılı).
+#      → Foundation'ın NSArgumentDomain'i `-anahtar değer` çiftini
+#        `UserDefaults.standard`ın EN ÜSTÜNE koyar; `@AppStorage` da oradan
+#        okur. Uygulama kodunda DEĞİŞİKLİK GEREKMEZ. Argüman alanı UÇUCUDUR
+#        (yalnız o koşum) — cihazdaki kalıcı kuşanma bozulmaz.
+#   2. 🔴 ÖNCE VAKUM KAPISI: iki kare BİRBİRİNDEN FARKLI olmalı. Aynıysa
+#      argüman hiç uygulanmamıştır ve "B0 referansa eşit" iddiası BOŞLUKTA
+#      doğrulanmış olur — aracın başarısızlığı başarısıyla aynı şekle
+#      sahiptir. Bu kapı önce koşar; düşerse rota RET.
+#   3. SONRA B0 karesi DONDURULMUŞ referansla (`karne/b0-ref/<rota>.png`)
+#      piksel-diff'lenir. Eşik: kanal Δ>2/255 olan piksel oranı > %0,1 → RET.
+#      Ölçü betiğin AYNI KOŞUMDAKİ ikinci çıktısına karşı DEĞİL, dondurulmuş
+#      kareye karşıdır — bir kapı kendi kurulumunu ölçmez.
+#   4. REFERANS YOKSA GEÇMEZ. Eksik referans "fark yok" değildir; rota RET
+#      verir ve `--b0-dondur <rota>` reçetesini basar (dondurmak İNSAN
+#      kararıdır: o kare "nötr hâl budur" demektir).
+#
+# ⚠ REFERANSIN SINIRI (bilinerek bırakıldı): `karne/` .gitignore'da (satır 80)
+#   — yani `karne/b0-ref/*.png` VERSİYONLANMAZ. Ölçüt şu an ÖLÇEN MAKİNEYE
+#   aittir: taze bir klonda referans yoktur ve kapı "REFERANS YOK" deyip RET
+#   verir (sessizce geçmez — yanlış tarafa düşmesi bilinçlidir). Referansın
+#   incelenebilir/paylaşılabilir olması isteniyorsa `.gitignore` kararı
+#   Reader'ındır; bu betik o kararı kendi başına almaz.
+#
+# KARARI BU BETİK VERMEZ: eşik ve piksel karşılaştırma
+# `tools/numbers/b0_dusus_guard.py --kare-diff` içinde yaşar ve orada
+# sentetik karelerle her nöbet turunda sınanır. Betik KAREYİ ÇEKER.
 # ═══════════════════════════════════════════════════════════════════════════
 set -euo pipefail
 
@@ -45,10 +82,30 @@ IOS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUNDLE=com.pcs.cryptohighway
 TOKEN_FILE="$IOS_DIR/.sim-token"
 OUT_DIR="$IOS_DIR/karne/probe"
+B0_DIR="$IOS_DIR/karne/probe/b0"
+REF_DIR="$IOS_DIR/karne/b0-ref"
+KAPI="$IOS_DIR/tools/numbers/b0_dusus_guard.py"
+KUSANMA_ORNEGI=bushido
+
+# ── mod seçimi ─────────────────────────────────────────────────────────────
+# Varsayılan yol (tek kare) BİREBİR korunur: `--b0` verilmedikçe aşağıdaki
+# hiçbir satır davranışı değiştirmez. Bu betiği kare aracı olarak çağıran
+# başka ölçümler etkilenmez.
+MOD=tek
+case "${1:-}" in
+  --b0)        MOD=ikili;  shift ;;
+  --b0-dondur) MOD=dondur; shift ;;
+esac
+
 ROTALAR=("$@")
 
 if [ ${#ROTALAR[@]} -eq 0 ]; then
-  echo "kullanım: bash scripts/sim-probe.sh <rota> [rota...]"
+  echo "kullanım: bash scripts/sim-probe.sh [--b0|--b0-dondur] <rota> [rota...]"
+  exit 1
+fi
+
+if [ "$MOD" != "tek" ] && [ ! -f "$KAPI" ]; then
+  echo "🔴 karar kapısı yok: $KAPI"
   exit 1
 fi
 
@@ -99,28 +156,118 @@ sleep 6
 xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
 sleep 1
 
-# ── 3/4 + 4/4 rota başına ölçüm koşusu + kare ─────────────────────────────
-mkdir -p "$OUT_DIR"
-for ROTA in "${ROTALAR[@]}"; do
-  echo "== 3/4 rota: $ROTA =="
-  # `terminate` ZORUNLU: çalışan uygulamaya `launch` launch-arg'ları YENİDEN
-  # UYGULAMAZ (ölçüldü — iki çağrı aynı PID'i döndürüyordu ve probe hiç
-  # koşmuyordu). Her rota kendi taze sürecinde açılır.
+# ── kare çekici — TEK yerde ────────────────────────────────────────────────
+# `terminate` ZORUNLU: çalışan uygulamaya `launch` launch-arg'ları YENİDEN
+# UYGULAMAZ (ölçüldü — iki çağrı aynı PID'i döndürüyordu ve probe hiç
+# koşmuyordu). Her kare kendi taze sürecinde açılır. B0 modu bu kuralın tam
+# üstünde durur: iki kare AYNI süreçte alınsaydı ikinci argüman hiç
+# uygulanmaz, iki kare özdeş çıkar ve kapı boşlukta yeşil verirdi.
+kare_cek() {   # $1 rota · $2 çıktı png · $3.. ek launch argümanı
+  local rota="$1" png="$2"
+  shift 2
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
   sleep 1
   xcrun simctl launch "$SIM" "$BUNDLE" \
-    -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -uiProbe "$ROTA" >/dev/null
+    -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn \
+    -uiProbe "$rota" "$@" >/dev/null
   sleep 10
-  PNG="$OUT_DIR/$ROTA.png"
-  xcrun simctl io "$SIM" screenshot "$PNG" >/dev/null 2>&1
-  if [ ! -f "$PNG" ]; then
-    echo "   🔴 kare alınamadı"
-    continue
-  fi
-  sips -Z 900 "$PNG" >/dev/null
-  echo "== 4/4 $PNG ($(wc -c < "$PNG" | tr -d ' ') bayt) =="
+  # ESKİ KAREYİ SİL: dosyanın VARLIĞI çekimin BAŞARISI değildir. Silinmezse
+  # başarısız bir çekim önceki turun karesini "taze" diye ölçtürür.
+  rm -f "$png"
+  xcrun simctl io "$SIM" screenshot "$png" >/dev/null 2>&1
+  [ -f "$png" ] || return 1
+  sips -Z 900 "$png" >/dev/null
+  return 0
+}
+
+# ── 3/4 + 4/4 rota başına ölçüm koşusu + kare ─────────────────────────────
+mkdir -p "$OUT_DIR"
+CIKIS=0
+for ROTA in "${ROTALAR[@]}"; do
+  case "$MOD" in
+
+  tek)
+    echo "== 3/4 rota: $ROTA =="
+    PNG="$OUT_DIR/$ROTA.png"
+    if ! kare_cek "$ROTA" "$PNG"; then
+      echo "   🔴 kare alınamadı"
+      continue
+    fi
+    echo "== 4/4 $PNG ($(wc -c < "$PNG" | tr -d ' ') bayt) =="
+    ;;
+
+  dondur)
+    mkdir -p "$REF_DIR"
+    REF="$REF_DIR/$ROTA.png"
+    # Referansın ÜSTÜNE yazmak, karşılaştırılan şeyi silmektir: sapmış bir
+    # kare sessizce "yeni nötr" olurdu. Bilinçli tazeleme açık bayrak ister.
+    if [ -f "$REF" ] && [ "${CHW_B0_UST:-0}" != "1" ]; then
+      echo "🔴 referans ZATEN VAR: $REF"
+      echo "   üstüne yazmak ölçütü değiştirmektir; bilerek istiyorsan:"
+      echo "   CHW_B0_UST=1 bash scripts/sim-probe.sh --b0-dondur $ROTA"
+      CIKIS=1
+      continue
+    fi
+    echo "== B0 referansı donduruluyor: $ROTA =="
+    if ! kare_cek "$ROTA" "$REF" -identityAmbienceLine ""; then
+      echo "   🔴 kare alınamadı — referans YAZILMADI"
+      CIKIS=1
+      continue
+    fi
+    echo "   ✅ $REF ($(wc -c < "$REF" | tr -d ' ') bayt)"
+    echo "   ⚠ BU KARE ARTIK 'NÖTR HÂL BUDUR' DEMEKTİR. Perde/auth/yükleme"
+    echo "     ekranı gösteriyorsa ölçüt YANLIŞ dondurulmuş olur — GÖZLE BAK."
+    ;;
+
+  ikili)
+    mkdir -p "$B0_DIR"
+    B0_PNG="$B0_DIR/$ROTA.b0.png"
+    B1_PNG="$B0_DIR/$ROTA.$KUSANMA_ORNEGI.png"
+    REF="$REF_DIR/$ROTA.png"
+    echo "== B0 KAPISI rota: $ROTA =="
+
+    if ! kare_cek "$ROTA" "$B0_PNG" -identityAmbienceLine ""; then
+      echo "   🔴 B0 karesi alınamadı"; CIKIS=1; continue
+    fi
+    if ! kare_cek "$ROTA" "$B1_PNG" -identityAmbienceLine "$KUSANMA_ORNEGI"; then
+      echo "   🔴 kuşanma karesi alınamadı"; CIKIS=1; continue
+    fi
+
+    # 1) VAKUM KAPISI — önce bu koşar. İki kare ayrışmıyorsa argüman
+    #    uygulanmamıştır ve 2. kapı boşlukta yeşil verirdi.
+    echo "   [1/2] vakum: kuşanma karesi B0'dan ayrışıyor mu?"
+    if ! python3 "$KAPI" --kare-diff "$B0_PNG" "$B1_PNG" --ters; then
+      echo "        → rota RET. (Argüman alanı uygulanmıyorsa B0 ölçümü"
+      echo "          KANIT DEĞİLDİR; referans karşılaştırması koşturulmaz.)"
+      CIKIS=1
+      continue
+    fi
+
+    # 2) DONDURULMUŞ REFERANS — ölçüt bu koşumun kendi çıktısı DEĞİL.
+    echo "   [2/2] B0 karesi dondurulmuş referansla eşleşiyor mu?"
+    if [ ! -f "$REF" ]; then
+      echo "        🔴 REFERANS YOK: $REF"
+      echo "        Eksik referans 'fark yok' DEĞİLDİR. Dondur:"
+      echo "        bash scripts/sim-probe.sh --b0-dondur $ROTA"
+      CIKIS=1
+      continue
+    fi
+    if ! python3 "$KAPI" --kare-diff "$REF" "$B0_PNG"; then
+      echo "        → rota RET: kuşanmamış hâl dondurulmuş nötr kareden sapmış."
+      CIKIS=1
+      continue
+    fi
+    echo "   ✅ $ROTA: B0 nötr (kareler $B0_DIR)"
+    ;;
+
+  esac
 done
 
-echo "== PROBE OK — kareler $OUT_DIR =="
-echo "   ⚠ KARE, YÜZEYİN KANITIDIR ANCAK O YÜZEYİ GÖSTERİYORSA. Perde ya da"
-echo "     auth ekranı çıktıysa kanıt DEĞİLDİR; öyle raporlanmaz."
+if [ "$MOD" = "tek" ]; then
+  echo "== PROBE OK — kareler $OUT_DIR =="
+  echo "   ⚠ KARE, YÜZEYİN KANITIDIR ANCAK O YÜZEYİ GÖSTERİYORSA. Perde ya da"
+  echo "     auth ekranı çıktıysa kanıt DEĞİLDİR; öyle raporlanmaz."
+else
+  echo "== B0 KAPISI BİTTİ — çıkış $CIKIS =="
+fi
+exit $CIKIS
