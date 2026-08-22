@@ -142,6 +142,34 @@ class IAPManager: ObservableObject {
             return transaction
 
         case .userCancelled:
+            // ═══ 🔴 İPTAL ARTIK ÖLÇÜLÜYOR (2026-08-22) ═══════════════════════
+            // KUSUR NEYDİ: bu dal çıplak `return nil`di. Oyuncu Apple'ın ödeme
+            // sayfasını AÇIP vazgeçtiğinde hiçbir olay doğmuyordu.
+            // NASIL GÖRÜNÜYORDU: $0 gelirde "kimse butona basmadı" ile "herkes
+            // Apple sayfasında vazgeçti" AYNI şekle sahipti — `purchase_start`
+            // ile `purchase_success` arasındaki uçurumun sebebi okunamıyordu.
+            // Fiyat direnci mi, ödeme sürtünmesi mi, ürün yüklenmiyor mu:
+            // üçü de aynı sessizliği üretiyordu.
+            //
+            // NİYE BURADA (kaynakta), çağıranda değil: `purchase(_:)`in 7 çağrı
+            // yeri var ve nil dönüşü YALNIZ 3'ü (PurchaseScreen) ölçüyordu.
+            // LiveEventDetailView `else { return } // iptal` ile, Caravan /
+            // CaravanTopups / FounderOffer ise `if let` ile SESSİZCE düşüyor —
+            // İKİZ EKRAN KURALI: tek yüzeyde kapatılan kusur diğer 4'ünde
+            // yaşardı. Kaynağa yazılınca yedi yüzey tek hamlede ölçüye girer.
+            //
+            // ⚠ DÖNÜŞ SÖZLEŞMESİ DEĞİŞMEDİ — `.pending`in `throw`u ÖRNEK
+            // ALINMAZ. `nil` = "iptal" sözleşmesi 7 çağrı yerinin tamamının
+            // dayandığı davranıştır; `throw`a çevirmek hepsini kırardı.
+            AnalyticsManager.shared.trackPurchase(
+                "purchase_cancel",
+                productID: product.id,
+                kind: Self.storeKitKind(product),
+                // Fiyat/para birimi İPTALDE de yazılır: hangi fiyat noktasında
+                // vazgeçildiği, fiyat direncinin TEK doğrudan ölçüsüdür.
+                price: "\(product.price)",
+                currency: product.priceFormatStyle.currencyCode
+            )
             return nil
 
         case .pending:
@@ -152,7 +180,40 @@ class IAPManager: ObservableObject {
             throw StoreError.purchasePending
 
         @unknown default:
+            // 🔴 İPTAL DEĞİL, BİLİNMEYEN. Apple bu enum'a yeni bir sonuç
+            // eklediğinde eski binary buraya düşer ve `nil` döner — yani
+            // çağıran onu İPTAL sanar. Bu dal `purchase_cancel`den AYRI bir ad
+            // taşır ki "vazgeçti" sayısı, aslında hiç anlamadığımız bir StoreKit
+            // sonucuyla kirlenmesin (ölçüm ancak ayırdığı kadar ölçüdür).
+            // Bu olayın prod'da GÖRÜLMESİ tek başına bir alarmdır: SDK sözleşmesi
+            // altımızdan değişmiş demektir.
+            iapLog.error("StoreKit BİLİNMEYEN purchase sonucu: \(String(describing: result))")
+            AnalyticsManager.shared.trackPurchase(
+                "purchase_unknown_result",
+                productID: product.id,
+                kind: Self.storeKitKind(product)
+            )
             return nil
+        }
+    }
+
+    /// StoreKit'in KENDİ ürün tipini olay etiketine çevirir.
+    ///
+    /// ⚠ NİYE `sk.` ÖNEKİ VAR: ekranlar `kind`i oyun sözlüğüyle yazıyor
+    /// ("sub" · "pack" · "gold" · "event"). `IAPManager` o sözlüğü BİLMEZ —
+    /// eline yalnız bir `Product` geçer. Oyun etiketini burada uydurmak
+    /// (ör. abonelik olmayan bir ürüne "pack" demek) ölçüye sahte bir kesinlik
+    /// katardı. Bunun yerine Apple'ın söylediği tip, kaynağını açık eden bir
+    /// önekle yazılır: analizde iki sözlük kazara aynı kovaya düşmez.
+    private static func storeKitKind(_ product: Product) -> String {
+        switch product.type {
+        case .consumable: return "sk.consumable"
+        case .nonConsumable: return "sk.nonConsumable"
+        case .nonRenewable: return "sk.nonRenewable"
+        case .autoRenewable: return "sk.autoRenewable"
+        // `ProductType` bir enum DEĞİL (RawRepresentable struct) — Apple yeni
+        // tip eklerse burada patlamak yerine adlandırılmış bir kovaya düşer.
+        default: return "sk.other"
         }
     }
 

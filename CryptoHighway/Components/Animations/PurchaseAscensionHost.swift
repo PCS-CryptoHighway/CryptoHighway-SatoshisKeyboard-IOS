@@ -56,6 +56,41 @@ struct PurchaseAscensionHost: View {
 
     private func present(_ p: PurchaseAscensionPayload) {
         dismissTask?.cancel()
+        // ═══ MEKANİZMA 3(a) — BU HOST BİLEREK SORMAZ ═══════════════════════
+        // (2026-08-22 denetimi. `CelebrationExclusion`in doktrin bloğu bu
+        //  dosyayı ADIYLA mekanizma 3(a) emsali sayıyor — ama gerekçe BURADA
+        //  yazılı değildi, o yüzden ikinci kez "kusur" diye raporlandı. Aynı
+        //  blok zaten uyarıyor: 2026-08-11'de "katman temiz çıktı, ama AYRIM
+        //  YAZILI DEĞİLDİ; o yüzden boşluk gibi görünüyordu". Artık burada.)
+        //
+        // NASIL GÖRÜNÜYOR: bu dosyada `CelebrationExclusion.` TAM İKİ kez geçer
+        // ve İKİSİ DE ATAMA — okuma sıfır. Dışarıdan bakınca "yazan ama okumayan
+        // host", yani build 205'te canlı hataya yol açan tek-yönlü exclusion'ın
+        // ta kendisi gibi durur. Değildir: oradaki kusur BEKLEYİP KENDİNİ İLAN
+        // ETMEMEKTİ; buradaki desen İLAN EDİP BEKLEMEMEK — okun yönü ters.
+        //
+        // NEDEN OKUMUYOR: taç töreni oyuncunun KENDİ tetiklediği SONUÇ ekranıdır.
+        // Kafes tek yönlüdür ve TEPESİ burasıdır — altı okuyucu bize yol verir
+        // (SEMBOL `CelebrationExclusion.purchaseAscensionActive` okuma yönünde):
+        // PackRevealHost · AchievementCelebrationOverlay · DojoHandoffHost ·
+        // DojoReturnCardHost · HighwayPassViewModel · VIPStatusView; ayrıca
+        // `quietForAutoPresent` bayrağı merkezden sarar. Bekleyecek olan DİĞERLERİ.
+        //
+        // 🔴 OKUMA EKLEMEK ÖDENMİŞ AKIŞI DÜŞÜRÜR — ölçüldü, varsayılmadı:
+        //  1. `PurchaseScreen` `moneySurfaceActive`i `.onAppear`da yakar ve yalnız
+        //     `.onDisappear`da söndürür; `.purchaseAscension`ı EKRAN HÂLÂ AÇIKKEN
+        //     post eder (SEMBOL `post(name: .purchaseAscension`). O bayrak
+        //     `quietForAutoPresent`in TERİMİDİR → tören, kendi ödemesinin yüzeyi
+        //     yüzünden ertelenirdi. En pahalı IAP töreni hiç inmezdi.
+        //  2. Dar kapı da düşer: paket satın alma SHEET'ten gelir
+        //     (`modalSheetActive`) — PackRevealHost'un kendi yorumu bunu yazıyor.
+        //  3. `achievementActive` / `packRevealActive` okumak KARŞILIKLI BEKLEME
+        //     kurardı: o iki host zaten `purchaseAscensionActive`i bekliyor.
+        //     Bugünkü sıralı kafes ÇEVRİME dönerdi.
+        //
+        // Yani "ertelenir, kaybolmaz" burada geçerli DEĞİL — pratikte hiç inmez.
+        // KAPI: `tools/numbers/toren_yaz_oku_guard.py` bu gerekçenin silinmesini
+        // VE bize yol veren okuyucuların yok olmasını kırmızıya çevirir.
         CelebrationExclusion.purchaseAscensionActive = true
         withAnimation(.easeOut(duration: 0.22)) { current = p }
         let dwell: UInt64 = p.rank >= 2 ? 3_200_000_000 : 2_500_000_000

@@ -22,21 +22,41 @@ struct AccountInfo: View {
     @State private var dogrulamaHatasi: String?
     @Environment(\.scenePhase) private var scenePhase
 
-    @State private var showAccountSwitch = false
-    @State private var showDeleteAccountSheet = false
-    @State private var showUpdateAvatar = false
+    // MARK: - TEK SUNUM YUVASI (PK-teknik-04)
+    //
+    // KUSUR: bu ekranın modifier zincirinde ALTI ayrı sheet sunumu asılıydı —
+    // `$showAccountSwitch` · `$showLinkSheet` · `$showClaimSheet` ·
+    // `$showDeleteAccountSheet` · `$showUpdateAvatar` ve zincirin dibinde satır
+    // içi `Binding` ile sunulan OAuth reauth sheet'i (altıncısı, envanterde bile
+    // yoktu). SwiftUI'da aynı güncelleme turunda iki sunum istenirse İKİNCİSİ
+    // SESSİZCE DÜŞER; hata yok, log yok, ekran hiç oluşmaz. Dosyanın kendi
+    // notları bunu zaten itiraf ediyordu: `asyncAfter(0.35)` (SwitchAccountSheet
+    // → delete/link) ve `asyncAfter(0.3)` (Error alert → retry) yamaları vardı.
+    // Düşen sunumun bedeli iki yerde PARA/RED: `deleteAccount` dalı Apple
+    // 5.1.1(v) (in-app hesap silme ZORUNLU, ekran oluşmazsa RET), `link` dalı
+    // misafir→kalıcı dönüşümün TEK kapısı (prod: 0/14).
+    //
+    // ÇÖZÜM: yuva TEK. Aynı anda iki sunum artık TEMSİL EDİLEMEZ — gecikmeler
+    // bir kuralı değil yalnız geçiş animasyonunu koruyor. Kaçan dal enum'a
+    // eklenmeden yazılamaz; zincir sessizce yeniden doğamaz.
+    private enum AccountSheet: String, Identifiable {
+        case accountSwitch, link, claim, deleteAccount, updateAvatar, oauthReauth
+        var id: String { rawValue }
+    }
+
+    /// Yerel (kullanıcı dokunuşuyla açılan) dallar. `oauthReauth` BURADA
+    /// TUTULMAZ — kaynağı `userVM`dir, aşağıdaki `sheetYuvasi` onu türetir.
+    @State private var aktifSheet: AccountSheet?
     @State private var selectedAvatarUrl: String = ""
     @State private var reauthPassword: String = ""
     // MİSAFİR S7 — bağlama girişi + misafir kimliği. Kaynak Firebase oturumu:
     // backend user modeli isGuest taşımıyor ve taşısa da bayat olabilirdi.
-    @State private var showLinkSheet = false
     private var isGuestSession: Bool { Auth.auth().currentUser?.isAnonymous == true }
     // MİSAFİR S8 — töreni erteleyen/kaçıran oyuncu için KALICI giriş.
     // Nadir-yayınlı throttled singleton; AccountInfo push ekranı (MainTabView
     // kökü değil) — observation güvenli. Flag kapalıyken enabled:false →
     // giriş görünmez (dark-launch sıfır iz).
     @ObservedObject private var claimVM = IdentityClaimViewModel.shared
-    @State private var showClaimSheet = false
 
     var body: some View {
         ZStack {
@@ -48,7 +68,7 @@ struct AccountInfo: View {
                 VStack {
                     HStack {
                         EditAvatar {
-                            showUpdateAvatar = true
+                            aktifSheet = .updateAvatar
                         }
                         Text(authVM.user?.username ?? "—")
                             .font(.inter(normalize(16), weight: .bold))
@@ -58,7 +78,7 @@ struct AccountInfo: View {
                         if claimVM.state?.enabled == true,
                            claimVM.isCeremonyReady || claimVM.isRenameEntryVisible {
                             Button {
-                                showClaimSheet = true
+                                aktifSheet = .claim
                             } label: {
                                 Image(systemName: claimVM.isCeremonyReady ? "seal" : "pencil")
                                     .font(.system(size: normalize(13), weight: .semibold))
@@ -73,7 +93,7 @@ struct AccountInfo: View {
                         // Misafirde e-posta YOK — satır yalan söylemesin; yerine
                         // bağlama çağrısı: ilerlemenin kalıcılaşacağı tek kapı.
                         Button {
-                            showLinkSheet = true
+                            aktifSheet = .link
                         } label: {
                             HStack(spacing: normalizeWidth(10)) {
                                 Image(systemName: "link.badge.plus")
@@ -182,7 +202,7 @@ struct AccountInfo: View {
                 // hem Logout hem Delete Account içeriyor; bu satır
                 // entry-point yokluğunu kapatır (kritik launch blocker).
                 Button {
-                    showAccountSwitch = true
+                    aktifSheet = .accountSwitch
                 } label: {
                     HStack(spacing: normalizeWidth(12)) {
                         Image(systemName: "rectangle.portrait.and.arrow.right")
@@ -227,79 +247,28 @@ struct AccountInfo: View {
                 authVM.getAuthUser()
             }
         }
-        .sheet(isPresented: $showAccountSwitch) {
-            SwitchAccountSheet(
-                // TEK SHEET KURALI (2026-08-12): ikinci sunum AYNI güncelleme
-                // turunda yapılırsa SwiftUI onu yutabilir — bu dosyanın kendi
-                // notu zaten bunu söylüyor (aşağıda `showDeleteAccountSheet`
-                // kapanışı). Sunum bir tur ertelenir; emsal
-                // `PackRevealHost.swift:201`. Silme akışının SON adımı ekranda
-                // hiç oluşmazsa hesap silinemez → Apple 5.1.1(v) reddi.
-                deleteAccount: {
-                    showAccountSwitch = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        showDeleteAccountSheet = true
-                    }
-                },
-                linkAccount: {
-                    showAccountSwitch = false
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        showLinkSheet = true
-                    }
-                }
-            )
-        }
-        .sheet(isPresented: $showLinkSheet) {
-            LinkAccountSheet()
-        }
-        .sheet(isPresented: $showClaimSheet) {
-            IdentityClaimSheet()
-                .environmentObject(authVM)
-                // Bkz. IdentityClaimCeremonyHost — aynı gerekçe.
-                .environmentObject(router)
+        // ⬇︎ ALTI SUNUM, TEK YUVA. Dalların gövdesi `sheetIcerigi(_:)`de.
+        .sheet(item: sheetYuvasi) { hangi in
+            sheetIcerigi(hangi)
         }
         .onAppear {
             // Kalıcı girişin görünürlüğü sunucudan; 60sn throttle — ekran
             // her açılışta ağı dövmez. Flag kapalıyken tek GET, sıfır iz.
             claimVM.fetchIfStale()
         }
-        .sheet(isPresented: $showDeleteAccountSheet) {
-            DeleteItemSheet(
-                title: "Delete Account",
-                // 5.1.1(v) — aktif abonelikler silmeyle İPTAL OLMAZ; onay
-                // metni bunu açıkça söylemek zorunda. Anahtarlar
-                // Localizable.strings'e ayrıca eklenir.
-                description:
-                    AppLocale.t("account.delete.confirm.body")
-                    + "\n\n"
-                    + AppLocale.t("account.delete.confirm.subscriptionWarning"),
-                actionButtonName: "Apply",
-                sheetHeight: 300
-            ) {
-                // In-flight kilidi: çift tap çift DELETE atmasın.
-                guard !userVM.isDeleteAuthUserLoading else { return }
-                // Sheet kapanır ki hata alert'i / reauth sheet'i AccountInfo
-                // üzerinde gerçekten sunulabilsin (tek sheet kuralı).
-                showDeleteAccountSheet = false
-                userVM.deleteAuthUser {
-                    SessionManager.shared.signOut()
-                }
-            }
-        }
-        .sheet(isPresented: $showUpdateAvatar) {
-            AvatarUpdateView(
-                selectedAvatarUrl: $selectedAvatarUrl,
-                action: {
-                    authVM.updateAuthUser(avatarUrl: selectedAvatarUrl) {
-                        // Kimlik commit'i sessiz kalmasın — onay imzası (feeling).
-                        SFXManager.shared.playEnhanced(.success, haptic: .successPop)
-                        showUpdateAvatar = false
-                        authVM.getAuthUser(forceRefresh: true)
-                    }
-                }
-            )
-            .environmentObject(avatarVM)
-        }
+        // SHEET ↔ ALERT ÇAKIŞMASI — KAYDA GEÇTİ (PK-teknik-04 adım 2).
+        // Alert'ler enum'a TAŞINMADI: SwiftUI'da alert ayrı bir sunum
+        // yüzeyidir, sheet yuvasıyla aynı yarışı paylaşmaz. Zincirde üç
+        // alert kaldı ve reauth dalında hangisinin kazandığı ŞANSA
+        // BIRAKILMADI — iki yüzeyin koşulu BİRBİRİNİ DIŞLAR:
+        //   alert  →  showReauthAlert &&  providerIDs.contains("password")
+        //   sheet  →  showReauthAlert && !providerIDs.contains("password")
+        // Aynı `showReauthAlert` bayrağı, tümleyen iki yordam. Parola
+        // sağlayıcısı olan hesap ALERT görür, olmayan SHEET; ikisi birden
+        // ASLA sunulamaz, ve hiçbir sağlayıcı ikisini birden kaçıramaz.
+        // Kalan iki alert (`reauthError` · `deleteAuthUserError`) sheet
+        // KAPANDIKTAN sonra doğar: her iki dal da bayrağı/yuvayı önce
+        // temizler (`onCancel` · `onCredential` · DeleteItemSheet eylemi).
         // Email/password reauth alert
         .alert("Security Verification", isPresented: Binding(
             get: { userVM.showReauthAlert && userVM.reauthProviderIDs.contains("password") },
@@ -328,29 +297,6 @@ struct AccountInfo: View {
             }
         } message: {
             Text(AppLocale.t("account.delete.strandedBody"))
-        }
-        // Apple / Google reauth sheet'i
-        .sheet(isPresented: Binding(
-            get: { userVM.showReauthAlert && !userVM.reauthProviderIDs.contains("password") },
-            set: { if !$0 { userVM.showReauthAlert = false } }
-        )) {
-            OAuthReauthSheet(
-                providerIDs: userVM.reauthProviderIDs,
-                onCancel: {
-                    // Parola dalıyla aynı gerçek: backend satırı bu noktada
-                    // zaten silinmiş. Oturumda bırakmak sessiz kırık hâldir.
-                    userVM.showReauthAlert = false
-                    userVM.isDeleteAuthUserLoading = false
-                    SessionManager.shared.signOut()
-                },
-                onCredential: { credential in
-                    userVM.showReauthAlert = false
-                    userVM.confirmOAuthReauthAndDelete(credential: credential) {
-                        SessionManager.shared.signOut()
-                    }
-                },
-                authVM: authVM
-            )
         }
         .alert(
             "Error",
@@ -412,7 +358,7 @@ struct AccountInfo: View {
                 // Hesap sağlam: silme istemi yeniden açılır.
                 Button(AppLocale.t("auth.signin.fault.action.retry")) {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        showDeleteAccountSheet = true
+                        aktifSheet = .deleteAccount
                     }
                 }
                 Button("OK", role: .cancel) {}
@@ -428,6 +374,138 @@ struct AccountInfo: View {
         .onChange(of: scenePhase) { _, yeni in
             guard yeni == .active, authVM.user?.isVerified == false else { return }
             dogrulamaDurumunuTazele()
+        }
+    }
+
+    // MARK: - Sunum yuvası
+
+    /// OAuth reauth İSTENİYOR mu. Kaynak `userVM` — silme akışında bayrak
+    /// ViewModel'de doğar, kullanıcı dokunuşuyla değil.
+    /// Tümleyeni aşağıdaki "Security Verification" alert'idir: parola
+    /// sağlayıcısı VARSA alert, YOKSA bu sheet. İkisi aynı anda ASLA.
+    private var oauthReauthIsteniyor: Bool {
+        userVM.showReauthAlert && !userVM.reauthProviderIDs.contains("password")
+    }
+
+    /// TEK sunum yuvası.
+    ///
+    /// NEDEN türetilmiş `Binding`, neden `.onChange` köprüsü değil: reauth'un
+    /// kaynağı yerel `@State` değil `userVM`. Köprü kurulsaydı bayrağın
+    /// doğduğu tur ile yuvanın yazıldığı tur arasında bir kare kayma olurdu —
+    /// tam da bu dosyanın `asyncAfter` yamalarını doğuran sınıf hata. Yuva
+    /// doğrudan okuyunca kayacak bir şey kalmıyor.
+    ///
+    /// ÖNCELİK: reauth her şeyi bastırır. Silme akışının kilit adımıdır;
+    /// altında kalan bir sheet onu görünmez kılarsa oyuncunun verisi
+    /// sunucuda silinmiş, oturumu açık kalır (bu dosyanın "stranded" dersi).
+    private var sheetYuvasi: Binding<AccountSheet?> {
+        Binding(
+            get: { oauthReauthIsteniyor ? .oauthReauth : aktifSheet },
+            set: { yeni in
+                guard yeni == nil else {
+                    aktifSheet = yeni
+                    return
+                }
+                // Aşağı kaydırarak kapatma yuvaya YALNIZ `nil` olarak ulaşır;
+                // SwiftUI hangi dalın kapandığını söylemez. Reauth dalında
+                // `showReauthAlert` temizlenmezse `get:` bir sonraki turda
+                // yine `.oauthReauth` döner ve sheet ANINDA yeniden doğar —
+                // sökülen satır içi Binding'in `set:` dalının tek işi buydu,
+                // AYNEN korunuyor.
+                if oauthReauthIsteniyor {
+                    userVM.showReauthAlert = false
+                } else {
+                    aktifSheet = nil
+                }
+            }
+        )
+    }
+
+    @ViewBuilder
+    private func sheetIcerigi(_ hangi: AccountSheet) -> some View {
+        switch hangi {
+        case .accountSwitch:
+            SwitchAccountSheet(
+                // Sunum bir tur ertelenir; emsal `PackRevealHost.swift`.
+                // Yuva artık tek olduğu için bu gecikme bir KURALI değil
+                // yalnız kapanış animasyonunu koruyor: sheet kapanmadan
+                // ikincisini yazmak yeni sunumu görsel olarak yutardı.
+                deleteAccount: {
+                    aktifSheet = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        aktifSheet = .deleteAccount
+                    }
+                },
+                linkAccount: {
+                    aktifSheet = nil
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        aktifSheet = .link
+                    }
+                }
+            )
+        case .link:
+            LinkAccountSheet()
+        case .claim:
+            IdentityClaimSheet()
+                .environmentObject(authVM)
+                // Bkz. IdentityClaimCeremonyHost — aynı gerekçe.
+                .environmentObject(router)
+        case .deleteAccount:
+            DeleteItemSheet(
+                title: "Delete Account",
+                // 5.1.1(v) — aktif abonelikler silmeyle İPTAL OLMAZ; onay
+                // metni bunu açıkça söylemek zorunda. Anahtarlar
+                // Localizable.strings'e ayrıca eklenir.
+                description:
+                    AppLocale.t("account.delete.confirm.body")
+                    + "\n\n"
+                    + AppLocale.t("account.delete.confirm.subscriptionWarning"),
+                actionButtonName: "Apply",
+                sheetHeight: 300
+            ) {
+                // In-flight kilidi: çift tap çift DELETE atmasın.
+                guard !userVM.isDeleteAuthUserLoading else { return }
+                // Yuva boşalır ki hata alert'i / reauth sheet'i AccountInfo
+                // üzerinde gerçekten sunulabilsin.
+                aktifSheet = nil
+                userVM.deleteAuthUser {
+                    SessionManager.shared.signOut()
+                }
+            }
+        case .updateAvatar:
+            AvatarUpdateView(
+                selectedAvatarUrl: $selectedAvatarUrl,
+                action: {
+                    authVM.updateAuthUser(avatarUrl: selectedAvatarUrl) {
+                        // Kimlik commit'i sessiz kalmasın — onay imzası (feeling).
+                        SFXManager.shared.playEnhanced(.success, haptic: .successPop)
+                        aktifSheet = nil
+                        authVM.getAuthUser(forceRefresh: true)
+                    }
+                }
+            )
+            .environmentObject(avatarVM)
+        case .oauthReauth:
+            // Apple / Google reauth. `onCancel`ın `signOut()` YAN ETKİSİ
+            // KORUNDU: bu istem yalnız backend silme 204 döndükten SONRA
+            // çıkar — hesap verisi ZATEN GİTTİ. İptalde oturumda bırakmak
+            // sunucuda karşılığı olmayan bir kullanıcı üretir (her istek
+            // düşer, hiçbir şey söylenmez). Çıkış ilerleten aksiyondur.
+            OAuthReauthSheet(
+                providerIDs: userVM.reauthProviderIDs,
+                onCancel: {
+                    userVM.showReauthAlert = false
+                    userVM.isDeleteAuthUserLoading = false
+                    SessionManager.shared.signOut()
+                },
+                onCredential: { credential in
+                    userVM.showReauthAlert = false
+                    userVM.confirmOAuthReauthAndDelete(credential: credential) {
+                        SessionManager.shared.signOut()
+                    }
+                },
+                authVM: authVM
+            )
         }
     }
 

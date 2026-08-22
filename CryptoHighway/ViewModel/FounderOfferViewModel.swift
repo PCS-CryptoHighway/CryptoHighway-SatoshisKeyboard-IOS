@@ -177,6 +177,18 @@ final class FounderOfferViewModel: ObservableObject {
         storeMissCount = 0
         isPurchasing = true
         errorMessage = nil
+        // ⚠ AÇIK HALKA (PK-teknik-17, 2026-08-22). Bu satır KANONİK `purchase_start`
+        // ANIdır — yeniden-giriş kilidi geçildi, ürün doğrulandı, StoreKit çağrısı
+        // henüz yapılmadı — ama `purchase_start` ADIYLA yazılmıyor. Aşağıdaki başarı
+        // olayı artık `purchase_success` bastığı için `AnalyticsManager`in sözleşmesi
+        // ("`purchase_success` basan HER RAY `purchase_start` da basar") bu rayı da
+        // bağlıyor. KAPATILAMADI çünkü `trackPurchaseStart` bir `PaywallSurface`
+        // ister ve bu rayın yüzeyi enum'da YOK (teklif üç yerde çizilir: Caravan
+        // rail · FounderPeakCardHost · PurchaseScreen) — uyduracak tek dürüst case
+        // yok, yeni case ise `AnalyticsManager.swift`e yazmayı gerektirir ve o dosya
+        // bu turun sınırının dışında. Ölçüm KAYBOLMADI: bu ad hâlâ aynı anı sayıyor;
+        // eksik olan tek şey `start`ın ortak adıdır. `PaywallSurface.founderRail`
+        // eklendiğinde burası `trackPurchaseStart`a çevrilir.
         AnalyticsManager.shared.track("founder_offer_purchase_tap", props: ["pack": pack.key])
 
         Task {
@@ -206,9 +218,42 @@ final class FounderOfferViewModel: ObservableObject {
                         return
                     }
 
-                    AnalyticsManager.shared.track(
-                        "founder_offer_purchase_success",
-                        props: ["pack": pack.key]
+                    // 🔴 KUSUR NEYDİ (PK-teknik-17, 2026-08-22) — TEK AN, ÜÇ AD.
+                    //
+                    // Burası `track("founder_offer_purchase_success")` yazıyordu.
+                    // Aynı AN (gerçek parayla satın alma BAŞARILI oldu) oyunda üç
+                    // farklı adla kaydediliyordu: `purchase_success` (Purchase-
+                    // Screen ×4) · `founder_offer_purchase_success` (burası) ·
+                    // `event_pack_purchase` (LiveEventDetailView). Sonuç:
+                    // `purchase_success` üzerinden kurulan HER huni sorgusu —
+                    // `funnel.service.ts`in `payerRate`'i dahil — oyunun EN PAHALI
+                    // satın almasını HİÇ saymıyordu. Gelir vardı, ölçüde yoktu.
+                    //
+                    // NEDEN BU ÇÖZÜM. `AnalyticsManager`in mühürlü kuralı
+                    // **OLAY ADI = AN**'dır. Üç ad üç AN değildi, tek ANın üç
+                    // lehçesiydi; kural birleştirmeyi YASAKLAMAZ, EMREDER.
+                    // Ayrım kaybolmuyor: kanonik yazıcı `kind` propsunu zaten
+                    // taşıyor (`sub`/`gold`/`pack` yanına `founder`), `pack.key`
+                    // de `extra` ile aynı olayda duruyor — olay İKİYE BÖLÜNMEDİ.
+                    // Yan kazanç: `track()` düz çağrısı `product`/`price`/`cur`
+                    // props'larını HİÇ taşımıyordu; kanonik yazıcı taşır.
+                    //
+                    // ⚠ SESSİZ DEĞİL: eski ad sunucudaki `ALLOWED_EVENTS`
+                    // defterinde LEGACY olarak duruyor (sahadaki eski build'ler
+                    // 400 yemez) ve `scripts/report-founder-funnel.ts`in
+                    // `buyers` sorgusu `purchase_success` + `props.kind='founder'`
+                    // olarak güncellenmelidir — aksi hâlde o rapor SESSİZ SIFIR
+                    // basar. (O dosya bu turun dosya sınırının dışında.)
+                    //
+                    // Kimlik EKRANDAN değil Apple'ın imzalı transaction'ından
+                    // okunur — yukarıdaki zehirli-kuyruk kuralının aynısı.
+                    AnalyticsManager.shared.trackPurchase(
+                        "purchase_success",
+                        productID: transaction.productID,
+                        kind: "founder",
+                        price: "\(product.price)",
+                        currency: product.priceFormatStyle.currencyCode,
+                        extra: ["pack": pack.key]
                     )
                     // MONEY IN — Ryu: oyunun en pahalı satın alması artık 2.2s'lik
                     // makbuz onayı yerine rank-3 SUPERNOVA TAÇ TÖRENİ ateşler.

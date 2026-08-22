@@ -324,10 +324,16 @@ struct LiveEventDetailView: View {
         // pack'siz her etkinlik ziyareti paydaya girer ve ÖDEYEN% olduğundan
         // düşük çıkardı.
         //
-        // ⚠ BU RAYIN SATIŞ OLAYI FARKLI ADLA YAZILIYOR (`event_pack_purchase`,
-        // bkz. `buyPack`). Ad DEĞİŞTİRİLMEDİ — geçmiş seriyi sessizce başka
-        // bir şeye çevirmek bu depoda yasak. Sonuç bilinçli bir asimetridir:
-        // bu yüzey paydaya girer, payı kendi adıyla ayrı okunur.
+        // ✅ ASİMETRİ KAPANDI (PK-teknik-17, 2026-08-22). Bu yorum eskiden
+        // *"bu rayın satış olayı farklı adla yazılıyor (`event_pack_purchase`),
+        // bu yüzey paydaya girer, payı kendi adıyla ayrı okunur"* diyordu —
+        // yani PAY ile PAYDA bilerek farklı kanallardaydı. Ölçüldü: kimse o
+        // "ayrı payı" okumuyordu (`event_pack_purchase` grep'i sunucunun
+        // src/ + tests/ + scripts/ ağacında SIFIR isabet), oysa payda
+        // `funnel.service.ts` `payerRate`inin içindeydi. Bilinçli asimetri
+        // pratikte tek yönlü bir kayıptı. `buyPack` artık `purchase_success`
+        // (`kind: "event"`) ve `purchase_start` basıyor: bu yüzey artık
+        // paydaya da paya da AYNI kanaldan giriyor.
         .paywallView(.liveEvent)
     }
 
@@ -416,6 +422,22 @@ struct LiveEventDetailView: View {
                 return
             }
             var paymentTaken = false
+            // SÖZLEŞMENİN İKİNCİ YARISI (PK-teknik-17, 2026-08-22).
+            // Aşağıdaki başarı olayı artık `purchase_success` adını taşıyor;
+            // `AnalyticsManager.trackPurchaseStart`ın mühürlü kuralı bu rayı da
+            // bağlar: *"`purchase_success` basan HER RAY bunu da basmak
+            // zorundadır — yalnız birini bağlamak `success > start` gibi
+            // İMKÂNSIZ bir oran üretir."* Bu ray dün muaftı (başarısı farklı
+            // adla yazılıyordu), bugün değil. KANONİK AN: ürün doğrulandı,
+            // niyet gerçek, StoreKit çağrısı henüz yapılmadı — SONRA basılsaydı
+            // iptaller paydaya hiç girmezdi. Kimlik burada EKRANIN ürünüdür
+            // (`product.id`): henüz transaction YOK, imzalı kimlik ancak
+            // satın alma dönünce doğar.
+            AnalyticsManager.shared.trackPurchaseStart(
+                productID: product.id,
+                kind: "event",
+                surface: .liveEvent
+            )
             do {
                 guard let transaction = try await iapManager.purchase(product) else { return } // iptal
                 paymentTaken = true
@@ -438,8 +460,30 @@ struct LiveEventDetailView: View {
                 // ÜRÜNÜ taşımıyordu; gelir tarafında hangi SKU'nun döndüğü
                 // bilinmiyordu. Kimlik yine Apple'ın imzalı transaction'ından
                 // okunur (yukarıdaki T0-6 kuralıyla aynı kaynak, ekran değil).
+                // 🔴 AD BİRLEŞTİ (PK-teknik-17, 2026-08-22): `event_pack_purchase`
+                // → `purchase_success`.
+                //
+                // KUSUR NEYDİ — ve neden tam BURADA en pahalıya mal oluyordu:
+                // yukarıdaki `.paywallView(.liveEvent)` bu rafı ÖDEYEN%'in
+                // PAYDASINA sokuyor, ama satış kendi adıyla yazıldığı için PAYA
+                // hiç girmiyordu. `funnel.service.ts` `payerRate`i
+                // `purchase_success` üzerinden okur. Yani bu yüzey oranı YALNIZ
+                // aşağı çekebiliyordu: her etkinlik pack'i satıldığında payda
+                // büyüyor, pay sabit kalıyordu. Kırık oranın adı yoktu ama yönü
+                // belliydi — ölçü, satış arttıkça daha çok yalan söylüyordu.
+                //
+                // NEDEN AD DEĞİŞİMİ MEŞRU. Bu dosyanın eski yorumu adı bilerek
+                // korumuştu ("geçmiş seriyi SESSİZCE başka bir şeye çevirmek
+                // yasak") — ve o kural burada ÇİĞNENMİYOR: değişim sessiz değil
+                // (bu yorum + sunucudaki `ALLOWED_EVENTS` defterinde LEGACY
+                // kaydı), seri kaybolmuyor (`kind: "event"` ayrımı AYNEN taşır,
+                // `code` de öyle), ve yasaklanan şey bir ADIN ANLAMINI genişletmek
+                // idi; burada tersi yapılıyor: TEK AN'ın üç lehçesi tek ada
+                // indiriliyor. `AnalyticsManager`in mühürlü kuralı: OLAY ADI = AN.
+                //
+                // Kimlik yine Apple'ın imzalı transaction'ından (T0-6 kuralı).
                 AnalyticsManager.shared.trackPurchase(
-                    "event_pack_purchase",
+                    "purchase_success",
                     productID: transaction.productID,
                     kind: "event",
                     price: "\(product.price)",
