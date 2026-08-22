@@ -316,6 +316,19 @@ struct LiveEventDetailView: View {
             }
             .padding(.horizontal, normalizeWidth(16))
         }
+        // 🔴 ÖDEYEN%'in PAYDASI (2026-08-22) — EKRANA DEĞİL, RAFA BAĞLI.
+        //
+        // Etkinlik ekranı her oyuncuya açıktır (sıralama, ödül tablosu,
+        // kayıt); ödeme yüzeyi yalnız bu raftır ve `content(...)` onu
+        // SADECE `packs` boş değilken çizer. Ekranın köküne bağlansaydı
+        // pack'siz her etkinlik ziyareti paydaya girer ve ÖDEYEN% olduğundan
+        // düşük çıkardı.
+        //
+        // ⚠ BU RAYIN SATIŞ OLAYI FARKLI ADLA YAZILIYOR (`event_pack_purchase`,
+        // bkz. `buyPack`). Ad DEĞİŞTİRİLMEDİ — geçmiş seriyi sessizce başka
+        // bir şeye çevirmek bu depoda yasak. Sonuç bilinçli bir asimetridir:
+        // bu yüzey paydaya girer, payı kendi adıyla ayrı okunur.
+        .paywallView(.liveEvent)
     }
 
     private func packCard(_ pack: EventPackDTO, accent: Color) -> some View {

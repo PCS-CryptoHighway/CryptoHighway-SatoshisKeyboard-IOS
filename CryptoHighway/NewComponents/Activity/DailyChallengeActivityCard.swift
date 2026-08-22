@@ -13,12 +13,13 @@
 //   • Title: vm.challenge.modifier.title (varsa) / fallback "Today's Mission"
 //   • Description: modifier.description (2 line max)
 //   • Bonus chip: "+X% BONUS" (gold gradient capsule)
-//   • Countdown pill: live UTC reset timer (1s timer text update)
+//   • Countdown pill: live UTC reset timer (kadans kalan süreye göre —
+//     CountdownCadence; uzakken dakikalık, son 5 dakikada saniyelik)
 //   • CTA: "ENTER →" (amber→gold gradient capsule)
 //
 //  Performans: HoloFrame docstring'i repeatForever animasyonların AttributeGraph
 //  cycle warning'ine yol açtığını söylüyor → bu kartta hiç repeatForever yok,
-//  sadece numeric text content transition (countdown saniyede bir).
+//  sadece numeric text content transition (countdown tik'i kadans-uyumlu).
 //
 
 import SwiftUI
@@ -26,8 +27,9 @@ import SwiftUI
 struct DailyChallengeActivityCard: View {
     // Sinyal ağı adım 1 — paylaşılan tek gerçek (defter de aynı örneği okur).
     @ObservedObject private var vm = DailyChallengeViewModel.shared
-    // Sayaç tik'i countdownPill içindeki 1Hz TimelineView LEAF'inde — kart
-    // gövdesi artık saniyede bir yeniden kurulmaz (Activity scroll bütçesi).
+    // Sayaç tik'i countdownPill içindeki TimelineView LEAF'inde — kart gövdesi
+    // sayaç yüzünden yeniden kurulmaz (Activity scroll bütçesi). Kadans artık
+    // sabit 1Hz değil, kalan süreye göre (CountdownCadence).
 
     private let amber = Color.brandAmber
     private let gold  = Color.brandGold
@@ -165,12 +167,23 @@ struct DailyChallengeActivityCard: View {
 
     // MARK: - Countdown pill
 
+    /// Kadans kaynağı — GÖSTERİLEN metnin ta kendisinin kaynağı. `vm.resetCountdown`
+    /// de bu ISO'dan türüyor (DailyChallengeViewModel), yani ayrı bir "saat"
+    /// icat edilmedi; ikinci bir gerçek doğmuyor. Çözülemezse nil → saniyelik.
+    private var resetDeadline: Date? {
+        vm.challenge.flatMap { TimeWindow.parse($0.resetsAt) }
+    }
+
     private var countdownPill: some View {
         HStack(spacing: normalizeWidth(6)) {
             Image(systemName: "timer")
                 .font(.system(size: normalize(11), weight: .bold))
                 .foregroundStyle(amber)
-            TimelineView(.periodic(from: .now, by: 1)) { _ in
+            // KADANS (PK-teknik-21): reset 20 saat ötedeyken saniyede bir uyanmak
+            // hiçbir fark üretmiyordu — "19:23:45"→"19:23:44" için saatte 3.600
+            // render. Artık uzakken dakikalık, 5dk–1sa arası 10sn, son 5 dakikada
+            // saniyelik. Metin ve tören AYNEN; değişen yalnız uyanma sıklığı.
+            TimelineView(.countdown(deadline: resetDeadline)) { _ in
                 // ZERO LAW — "—" bir yokluk işareti; saat henüz çözülmediyse
                 // durumu söyle. (Bu bir efor sayacı değil, yükleme hâlidir.)
                 Text(vm.resetCountdown ?? "SYNCING")

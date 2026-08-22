@@ -1,0 +1,31 @@
+760
+# strings_doctor C4 tabanı — CÜMLE-ANAHTAR (anahtarın kendisi bir cümle).
+# Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir: yeni sayıyı buraya yaz.
+#
+# BORÇ NEDİR
+# ──────────
+# Sağlıklı anahtar `nokta.anahtar` şeklindedir (`lfa.card.again`). Cümle-anahtar
+# ise anahtarı CÜMLENİN KENDİSİ yapar: `"24h High" = "24s Yüksek";`. İki bedeli
+# var ve ikisi de SESSİZ:
+#   1. Copy bir gün değişirse (bir kelime, bir nokta) anahtar da değişir ve
+#      çeviri kimseye haber vermeden düşer — SwiftUI hata vermez, ekrana
+#      İngilizce basar. C8 tabanının 2026-08-17 notu bunun canlı örneğidir:
+#      "TRY AGAIN" → "THAT WAS ONE" tek bir copy turunda eşiği geçti.
+#   2. EN tablosunda anahtar = değer olduğu için "çeviri var" görüntüsü verir;
+#      eksiklik ancak TR tarafında fark edilir.
+#
+# NEDEN BLOKLAYICI DEĞİL, CIRCIR
+# ──────────────────────────────
+# 2026-08-22 ölçümü: 760 cümle-anahtar / 2534 anahtar = kataloğun **%30'u**.
+# Tek turda kapanmaz. Hepsini bloklayan bir kapı her build'i kırar ve kapatılır
+# ("gürültülü bir bloklayıcı kapı, kapı olmamaktan kötüdür" — C8'in kendi
+# dersi). Bunun yerine sayı donar: kapı yalnız sayı ARTARSA kırılır.
+# Borç DONAR, sonra ERİR (C8: 445 → 131 bu yolla indi).
+#
+# 2026-08-22 · TABAN NEDEN BUGÜN DOĞUYOR
+#   Sınıf C4 aletin ilk gününden beri SAYILIYORDU ama yalnız jenerik döngüde
+#   `⚠ C4 CÜMLE-ANAHTAR: 760` diye BASILIYORDU — karşılaştırılacak bir taban
+#   yoktu. Yani hükmün ölçülebilir yarısı ("yeni cümle-anahtar AÇILAMAZ")
+#   ölçülmüyordu: bugün 780 olsa da hiçbir şey kırmızıya dönmezdi. C8/C9/C10/
+#   C11/C12/C13'ün altı taban dosyası vardı; C4'ünki eksikti.
+#   Sayı bugün ARTMADI — ÖLÇÜLEBİLİR oldu.

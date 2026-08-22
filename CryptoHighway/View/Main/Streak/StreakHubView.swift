@@ -567,10 +567,17 @@ struct StreakHubView: View {
     /// oyuncu serisini kaybediyor ve neden kaybettiğini bilmiyordu. Kaybın
     /// kendisi doktrinin parçası; kaybın SEBEBİNİN gizli olması değil.
     ///
-    /// 1 Hz TimelineView — `repeatForever` YOK, 120Hz bütçesine etkisi sıfır.
-    /// Saat oyuncunun KENDİ diliminde yazılır; sabit dize değildir.
+    /// TimelineView — `repeatForever` YOK. Saat oyuncunun KENDİ diliminde
+    /// yazılır; sabit dize değildir.
+    ///
+    /// KADANS (PK-teknik-21): burası günün büyük kısmında reset'ten SAATLER
+    /// uzakta duruyor ve Streak Hub uzun bakılan bir ekran — sabit 1Hz'in en
+    /// pahalı sitesiydi. Kadans artık kalan süreden türer. Kritik incelik:
+    /// `DayClock.isFinalHour` tam 3.600'de dönüyor ve adım bir sonraki eşiğe
+    /// KIRPILDIĞI için (CountdownCadence.step) "son saat" amber vurgusu geç
+    /// değil TAM zamanında yanar; son 5 dakikada tik yine saniyeliktir.
     private var dayBoundaryLine: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
+        TimelineView(.countdown(deadline: DayClock.nextResetUTC())) { context in
             let final = DayClock.isFinalHour(from: context.date)
             HStack(spacing: normalizeWidth(6)) {
                 Image(systemName: "clock")

@@ -33,31 +33,45 @@ struct CreateAccount: View {
     }
 
     var body: some View {
-        GeometryReader { geo in
+        // ⚠ GeometryReader DURUYOR ama artık ÖLÇÜM OKUMUYOR (`_`): kafes
+        // ThresholdBackdrop'a taşınınca `geo.size` burada gereksizleşti.
+        // Kaldırılmadı — bu düğüm greedy sığdırmayı ve `.topLeading`
+        // yerleşimini kuruyor; altındaki VStack `Spacer()` + bottom
+        // `safeAreaInset` ile ona dayanıyor. Kaldırmak, bu dosyanın kayıtlı
+        // 219→220 yerleşim kırılmasıyla aynı sınıfta bir risktir; bedeli
+        // olmayan bir sadeleştirme için alınmaz.
+        GeometryReader { _ in
             ZStack {
-                // Authenticity D1 (yasa 2) — düz colorTabBar zemin yerine
-                // StartView'ın atmosfer dili (startBG + üst/alt gradient perde);
-                // kayıt ekranı ilk-60-saniye yüzeyinde jenerik form gibi durmaz.
-                Color.colorTabBar
-                    .ignoresSafeArea()
-
-                // REGRESYON FIX (build 220) — scaledToFill frame'siz kullanılınca
-                // görselin ideal genişliği ZStack'i itiyor ve TÜM içerik sağa
-                // taşıyordu (Apple butonu ekran dışı, yazılar kesik). Kural:
-                // scaledToFill DAİMA geo-frame + clipped ile kafeslenir.
-                Image("startBG")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geo.size.width, height: geo.size.height)
-                    .clipped()
-                    .overlay(alignment: .top) {
-                        LinearGradient(colors: [Color.colorTabBar, .clear], startPoint: .bottom, endPoint: .top)
-                    }
-                    .overlay(alignment: .bottom) {
-                        LinearGradient(colors: [Color.colorTabBar.opacity(0.6), .clear], startPoint: .top, endPoint: .bottom)
-                    }
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
+                // ZİNCİR ATMOSFERİ (2026-08-22, PK-görsel-18) — bu ekranın kendi
+                // zemini vardı ve `identityAmbienceLine`ı HİÇ okumuyordu.
+                //
+                // KUSUR NASIL GÖRÜNÜYORDU: doktrin kuşanmış oyuncu
+                // AuthOptions → StartView → CreateAccount → CreateName zincirini
+                // yürürken atmosferi İKİ KEZ kaybediyordu: ThresholdBackdrop'lu
+                // 10 ekranda DoctrineAtmosphere (sıcak), burada koşulsuz startBG
+                // (soğuk). Zıplama tam zincirin başındaydı — kuşanmamış oyuncuda
+                // üç dosya da aynı görseli bastığı için kusur görünmezdi.
+                //
+                // NEDEN BU ÇÖZÜM: karar (worn → hangi gökyüzü) TEK yerde yaşamalı.
+                // Kopya zemini burada `worn` okuyacak şekilde büyütmek üçüncü bir
+                // kopya üretirdi; zincirin gökyüzü zaten ThresholdBackdrop'ta.
+                //
+                // ⚠ DEVREDİLEN İKİ SÖZLEŞME — ikisi de ThresholdBackdrop'ta AYNEN
+                // duruyor, silinmedi, TAŞINDI:
+                //   1. DEMİR KURAL / build 219→220 regresyonu: `scaledToFill`
+                //      frame'siz kullanılınca görselin ideal genişliği ZStack'i
+                //      itiyor, TÜM içerik sağa taşıyordu (Apple butonu ekran
+                //      dışı). Kafes (geo-frame + `clipped()`) artık orada, tek
+                //      geçit olarak yazılı.
+                //   2. Aşağıdaki `.onTapGesture { hideKeyboard() }` bu ZStack'in
+                //      dokunma bölgesine dayanır ve o bölge çocuklarının
+                //      BİRLEŞİMİdir: ThresholdBackdrop'un tam-ekran
+                //      `Color.colorTabBar` katmanı DOKUNULABİLİR kalır, yalnız
+                //      görsel/atmosfer katmanı temassızdır. Aynı çift bugün
+                //      CreateName · CreateUsername · CreatePassword · SignIn ·
+                //      ResetPassword'de canlı çalışıyor — desen kanıtlı.
+                // Nöbet: tools/numbers/zincir_atmosferi_guard.py
+                ThresholdBackdrop()
 
                 VStack(spacing: 0) {
                     Arrow_Header(title: AppLocale.t("Create a new account")){

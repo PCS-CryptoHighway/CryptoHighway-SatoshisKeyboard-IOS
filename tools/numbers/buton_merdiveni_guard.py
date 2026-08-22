@@ -1,0 +1,380 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+BUTON MERDİVENİ NÖBETİ — bası GÖRÜNÜR mü? (2026-08-22, envanter [PK-gorsel-07])
+
+═══ KAPATILAN KUSUR ═════════════════════════════════════════════════════════
+`CustomButton` giriş zincirinin BİRİNCİL CTA'sıdır (29 çağrı / 26 dosya; 18'i
+`View/Auth/` altında). Gövdesinde `hapticFeedback()` VARDI ama `.buttonStyle(`
+YOKTU: parmak titreşim hissediyor, GÖZ hiçbir şey görmüyordu — basılı kare ile
+bırakılmış kare piksel olarak AYNIYDI. `CustomBorderButton`da üç duyunun İKİSİ
+birden eksikti (ne bası, ne haptik).
+
+Bu nöbet o sözleşmeyi çiviler. Çivilenen şey "bir stil var mı" DEĞİL,
+MERDİVENİN KENDİSİDİR: birincil basamak ikincilden DAHA ÇOK sıkışmalı.
+
+═══ NEDEN SEMBOLLE ÇAPALI ═══════════════════════════════════════════════════
+Hiçbir yerde satır numarası yok ([[feedback_satir_referansi_curur]]). Dosya
+bile yolla değil SEMBOLLE bulunur: `struct CustomButton: View` deseni tüm
+ağaçta aranır. Dosya taşınırsa nöbet susmaz, bulur.
+
+═══ VAKUM KORUMALARI (aracın başarısızlığı başarısıyla aynı şekle sahiptir) ══
+1. Sembol bulunamazsa "ihlal yok" DEĞİL, **"SEMBOL KAYBOLDU" → exit 1**.
+   Yeniden adlandırma sessiz bir yeşil üretemez.
+2. Sembol BİRDEN ÇOK dosyada bulunursa exit 1 — hangisini ölçtüğü belirsiz
+   bir nöbet ölçmüyordur.
+3. Stil adı çözülemezse (`struct X: ButtonStyle` diskte yoksa) exit 1;
+   merdiven "ölçülemedi" hâli yeşil sayılmaz.
+4. Ölçülen basınç değerleri < 1.0 olmalı — `scaleEffect(isPressed ? 1.0 : 1.0)`
+   diye bir "stil" sözleşmeyi lafzen geçip ruhen hiçbir şey yapmazdı.
+5. YORUMLAR SÖKÜLÜR. Bu kalemin kendi gerekçe yorumu içinde `.buttonStyle(` ve
+   `hapticFeedback()` dizeleri GEÇİYOR — yorumu okuyan bir nöbet KENDİ
+   KURULUMUNU ölçerdi ve düzeltme geri alınsa bile yeşil kalırdı.
+6. Yayılma taramasında taranan dosya sayısı 0 ise, ya da TABAN listesi taranan
+   dosyaların TAMAMINI kapsıyorsa exit 1 — hiçbir şey ölçmeyen bir liste.
+
+═══ NEDEN `PrimaryCTAStyle` YASAK (bu dosyada) ══════════════════════════════
+`PrimaryCTAStyle` kendi başlığında SERT SINIR taşır: "LFA tap zone'ları … ve
+CryptoMarket/Pro tab bu stili KULLANMAZ." `CustomButton` tam oralarda yaşıyor
+(`View/Main/Pro/CoinDetailView` Trade CTA · `View/Main/Terminal/CryptoView`).
+Sheen'i bu bileşene koymak, belgeli sınırı tek hamlede delerdi. Nöbet bunu
+ölçer ve sınırın GEREKÇESİNİ de sayar (Pro/CryptoMarket çağrı yeri sayısı).
+
+Çıkış kodu: ihlal varsa 1.
+"""
+from __future__ import annotations
+
+import os
+import re
+import sys
+
+KOK = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+SWIFT_KOK = os.path.join(KOK, "CryptoHighway")
+
+# Yayılma taramasının kovaları (kalem: "View/ ve Components/ altında").
+YAYILMA_KOVALARI = ["View", "Components", "NewComponents"]
+
+# ── TABAN: 2026-08-22'de ÖLÇÜLEN borç. Buton taşıyıp HİÇ `.buttonStyle(`
+# taşımayan dosyalar, ADIYLA. Bu liste bir "izin" değil bir RÖPER NOKTASIDIR:
+# listede OLMAYAN yeni bir dosya doğarsa nöbet KIRMIZI yanar (yeni borç
+# sessizce eklenemez). Listedeki bir dosya düzelirse nöbet UYARI basar ama
+# bloklamaz — 19 ajanın paralel çalıştığı bir turda düzelme cezalandırılmaz,
+# yalnız görünür kılınır.
+#
+# ⚠ HAM SAYI YANILTIR ([[feedback_ham_sayi_yaniltir.md]]): bu 80 dosya
+# "80 kusur" DEĞİLDİR ve öyle raporlanmaz. İçlerinde `CustomButton(` gibi
+# stilini KENDİ TAŞIYAN sarmalayıcıları çağıranlar da var, gerçek çıplak
+# `Button {` de var. Sınıflandırma yapılmadan hiçbiri "ihlal" sayılmaz;
+# nöbet yalnız BÜYÜMEYİ bloklar.
+TABAN_STILSIZ = {
+    "Components/AccountInfo/EditAvatar.swift",
+    "Components/AccountInfo/OAuthReauthSheet.swift",
+    "Components/AccountInfo/SwitchAccountSheet.swift",
+    "Components/Animations/AchievementCelebrationOverlay.swift",
+    "Components/Auth/FooterButton.swift",
+    "Components/Auth/SignInWithButton.swift",
+    "Components/Auth/SquareButton.swift",
+    "Components/Common/ArrowHeader.swift",
+    "Components/Common/ArrowLeft.swift",
+    "Components/Common/ArrowUserHeader.swift",
+    "Components/Common/AvatarCategory.swift",
+    "Components/Common/CircularButton.swift",
+    "Components/Common/CustomSegmentedPicker.swift",
+    "Components/Common/CustomSheetView.swift",
+    "Components/Common/FloatingPlusButton.swift",
+    "Components/Common/GradientButton.swift",
+    "Components/Common/ImageButton.swift",
+    "Components/Common/PurchaseAlerts.swift",
+    "Components/Common/SecondaryTextButton.swift",
+    "Components/Common/UnderlineButton.swift",
+    "Components/CryptoMarket/ActionButton.swift",
+    "Components/CryptoMarket/CandleStickGraph.swift",
+    "Components/CryptoMarket/CloseBearBullButton.swift",
+    "Components/CryptoMarket/CustomRoundedTextField.swift",
+    "Components/CryptoMarket/FavoritesCoinsAndSearch.swift",
+    "Components/CryptoMarket/Positions/PositionsDataRow.swift",
+    "Components/CryptoMarket/TimeButtons.swift",
+    "Components/CryptoMarket/TpSlPosition.swift",
+    "Components/CryptoMarket/TpSlSheet.swift",
+    "Components/CryptoMarket/TradesCard.swift",
+    "Components/Friends/FriendsDetailItem.swift",
+    "Components/Identity/IdentityClaimSheet.swift",
+    "Components/LFAGame/LFASelectionCard.swift",
+    "Components/LeaderBoard/ExpandablePicker.swift",
+    "Components/MainTab/CustomTabBar.swift",
+    "Components/MineRift/MineRiftGameOptions.swift",
+    "Components/MineRift/MineRiftSecondPage.swift",
+    "Components/Profile/ProfileHeader.swift",
+    "Components/Settings/NotificationsSettingsView.swift",
+    "Components/Settings/UpdatePasswordView.swift",
+    "Components/Signal/BarbellToggleCard.swift",
+    "Components/Signal/SignalLeaderboardSheet.swift",
+    "Components/Signal/TruePositionCard.swift",
+    "Components/Silkroad/DeleteItemSheet.swift",
+    "Components/Silkroad/InsufficientBalanceSheet.swift",
+    "Components/Silkroad/ItemDetailView.swift",
+    "Components/Silkroad/OpenMerchant.swift",
+    "Components/Trade/AcceptOrRejectSheet.swift",
+    "Components/Trade/TradeItem.swift",
+    "Components/Tutorial/CoachmarkEngine.swift",
+    "NewComponents/Activity/ActivityPnl.swift",
+    "NewComponents/Common/Arrow+Header.swift",
+    "NewComponents/Common/CircularStrokeImageButton.swift",
+    "NewComponents/Common/CustomTextButton.swift",
+    "NewComponents/Crypto/Coins.swift",
+    "NewComponents/Settings/ChooseLanguageView.swift",
+    "NewComponents/Sheets/ApplySignalSheet.swift",
+    "NewComponents/Sheets/PriceInfoSheet.swift",
+    "NewComponents/Sheets/PriceSheet.swift",
+    "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift",
+    "NewComponents/Terminal/TerminalTabs.swift",
+    "View/Auth/AuthOptions.swift",
+    "View/Auth/CreateAccount/AvatarSelection.swift",
+    "View/Auth/CreateAccount/CreateAccount.swift",
+    "View/Auth/GuestEntryView.swift",
+    "View/Auth/SignIn/SignIn.swift",
+    "View/Main/CryptoHighway/CryptoHighwayHome.swift",
+    "View/Main/Game/LFALaserView.swift",
+    "View/Main/Game/PassiveHarvestSheet.swift",
+    "View/Main/History/HistoryDetailView.swift",
+    "View/Main/MyOrdersView.swift",
+    "View/Main/Pro/CoinDetailView.swift",
+    "View/Main/Profile/ProfileSubViews/Friends.swift",
+    "View/Main/Profile/ProfileSubViews/Notifications.swift",
+    "View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift",
+    "View/Main/Profile/ProfileSubViews/SubscriptionStatus.swift",
+    "View/Main/Profile/ProfileSubViews/UserStats.swift",
+    "View/Main/Signal/Signal.swift",
+    "View/Main/Tutorials/SubscriptionTutorialView.swift",
+    "View/Onboarding/Onboarding.swift",
+}
+# ⚠ `Components/Common/CustomButton.swift` bu listede YOKTUR — bugün düzeldi.
+# Bu, ikinci bir kilit demek: düzeltme geri alınırsa dosya "YENİ stilsiz"
+# olarak doğar ve yayılma kapısı da kırmızı yanar.
+
+# ── Merdiven sözleşmesi: (yapı adı, `.buttonStyle(` ŞART, `hapticFeedback(` ŞART)
+SOZLESME = [
+    ("CustomButton", True, True),
+    ("CustomBorderButton", True, True),
+]
+# Bu dosyada YASAK stil + gerekçesi (belgeli sert sınır).
+YASAK_STIL = "PrimaryCTAStyle"
+
+
+def kodu_ayikla(src: str) -> str:
+    """Yorumları ve dize gövdelerini SÖKER.
+
+    🔴 Bu fonksiyon olmadan nöbet KENDİ KURULUMUNU ölçerdi: düzeltmenin
+    gerekçe yorumu içinde `.buttonStyle(` ve `hapticFeedback()` dizeleri
+    geçiyor. Yorumu okuyan bir kapı, düzeltme geri alınsa bile yeşil kalırdı.
+    """
+    src = re.sub(r"/\*[\s\S]*?\*/", " ", src)
+    cikti = []
+    for satir in src.split("\n"):
+        i = satir.find("//")
+        if i >= 0 and satir[:i].count('"') % 2 == 0:
+            satir = satir[:i]
+        # dize gövdeleri de sökülür (içinde `{` `}` olabilir → denge bozardı)
+        satir = re.sub(r'"(?:\\.|[^"\\])*"', '""', satir)
+        cikti.append(satir)
+    return "\n".join(cikti)
+
+
+def swift_dosyalari(kok: str):
+    for r, _, fs in os.walk(kok):
+        for f in sorted(fs):
+            if f.endswith(".swift"):
+                yield os.path.join(r, f)
+
+
+def govde_cikar(kod: str, desen: str):
+    """`desen` ile başlayan yapının gövdesini SÜSLÜ PARANTEZ DENGESİYLE keser.
+
+    Metin arama (`split`) yerine denge sayımı: `CustomButton`ın gövdesi
+    `CustomBorderButton`ınkine sızarsa, birinden alınan stil ötekini yeşil
+    gösterirdi — kapı iki yapıyı ayırt edemezse hiçbir şey ölçmüyordur.
+    """
+    m = re.search(desen, kod)
+    if not m:
+        return None
+    i = kod.find("{", m.end() - 1)
+    if i < 0:
+        return None
+    derinlik = 0
+    for j in range(i, len(kod)):
+        if kod[j] == "{":
+            derinlik += 1
+        elif kod[j] == "}":
+            derinlik -= 1
+            if derinlik == 0:
+                return kod[i : j + 1]
+    return None
+
+
+def stil_indeksi(kok: str):
+    """`struct X: ButtonStyle` → basınç ölçeği. Yolla değil SEMBOLLE."""
+    indeks = {}
+    for p in swift_dosyalari(kok):
+        try:
+            kod = kodu_ayikla(open(p, encoding="utf-8").read())
+        except OSError:
+            continue
+        for m in re.finditer(r"struct\s+(\w+)\s*:\s*ButtonStyle\b", kod):
+            ad = m.group(1)
+            govde = govde_cikar(kod, r"struct\s+%s\s*:\s*ButtonStyle\b" % re.escape(ad))
+            if govde is None:
+                continue
+            olcekler = [
+                float(x)
+                for x in re.findall(
+                    r"scaleEffect\(\s*configuration\.isPressed\s*\?\s*([0-9.]+)", govde
+                )
+            ]
+            indeks[ad] = (min(olcekler) if olcekler else None, os.path.relpath(p, kok))
+    return indeks
+
+
+def main() -> int:
+    ihlaller = []
+    notlar = []
+
+    # ── 1) SEMBOLLE dosya bul (yol sabiti YOK).
+    tasiyicilar = []
+    for p in swift_dosyalari(SWIFT_KOK):
+        try:
+            ham = open(p, encoding="utf-8").read()
+        except OSError:
+            continue
+        if re.search(r"struct\s+CustomButton\s*:\s*View\b", kodu_ayikla(ham)):
+            tasiyicilar.append(p)
+
+    if not tasiyicilar:
+        print("🔴 VAKUM — SEMBOL KAYBOLDU: `struct CustomButton: View` ağaçta YOK.")
+        print("   Bu 'ihlal yok' DEĞİLDİR; nöbet ölçeceği şeyi bulamadı.")
+        return 1
+    if len(tasiyicilar) > 1:
+        print("🔴 VAKUM: `struct CustomButton: View` %d dosyada — hangisi ölçülecek?" % len(tasiyicilar))
+        for p in tasiyicilar:
+            print("   ✕ %s" % os.path.relpath(p, KOK))
+        return 1
+
+    hedef = tasiyicilar[0]
+    kod = kodu_ayikla(open(hedef, encoding="utf-8").read())
+    indeks = stil_indeksi(SWIFT_KOK)
+
+    olculen = {}
+    for ad, stil_sart, haptik_sart in SOZLESME:
+        govde = govde_cikar(kod, r"struct\s+%s\s*:\s*View\b" % re.escape(ad))
+        if govde is None:
+            ihlaller.append(
+                "SEMBOL KAYBOLDU: `struct %s: View` gövdesi okunamadı — "
+                "yeniden adlandırma sessiz yeşil üretemez." % ad
+            )
+            continue
+
+        kullanilan = re.findall(r"\.buttonStyle\(\s*(\w+)\s*\(", govde)
+        if stil_sart and not kullanilan:
+            ihlaller.append(
+                "`%s` gövdesinde `.buttonStyle(` YOK — basılı hâl ile bırakılmış "
+                "hâl piksel olarak AYNI. Göz hiçbir şey görmüyor." % ad
+            )
+        if haptik_sart and "hapticFeedback(" not in govde:
+            ihlaller.append("`%s` gövdesinde `hapticFeedback(` YOK — dokunma duyusu sessiz." % ad)
+        if YASAK_STIL in govde:
+            ihlaller.append(
+                "`%s` gövdesinde `%s` — bu stilin BELGELİ sert sınırı var "
+                "(CryptoMarket/Pro tab KULLANMAZ) ve bu bileşen tam oraya iniyor."
+                % (ad, YASAK_STIL)
+            )
+
+        for s in kullanilan:
+            if s not in indeks:
+                ihlaller.append(
+                    "VAKUM: `%s` `%s` kullanıyor ama `struct %s: ButtonStyle` diskte YOK — "
+                    "merdiven ÖLÇÜLEMEDİ, bu yeşil sayılmaz." % (ad, s, s)
+                )
+            elif indeks[s][0] is None:
+                ihlaller.append(
+                    "VAKUM: `%s` basınçta ölçek DEĞİŞTİRMİYOR (`scaleEffect(isPressed…)` yok) — "
+                    "stil lafzen var, ruhen hiçbir şey yapmıyor." % s
+                )
+            elif indeks[s][0] >= 1.0:
+                ihlaller.append("`%s` basınç ölçeği %.2f ≥ 1.0 — sıkışma YOK." % (s, indeks[s][0]))
+            else:
+                olculen[ad] = (s, indeks[s][0])
+
+    # ── 2) MERDİVEN: birincil ikincilden DAHA ÇOK sıkışmalı.
+    if "CustomButton" in olculen and "CustomBorderButton" in olculen:
+        (bs, bo), (is_, io) = olculen["CustomButton"], olculen["CustomBorderButton"]
+        if not bo < io:
+            ihlaller.append(
+                "MERDİVEN BOZUK: birincil `%s` %.2f, ikincil `%s` %.2f — birincil "
+                "DAHA ÇOK sıkışmalı (küçük ölçek), hiyerarşi parmakta ölçülmeli."
+                % (bs, bo, is_, io)
+            )
+        else:
+            notlar.append("merdiven: birincil %s %.2f < ikincil %s %.2f" % (bs, bo, is_, io))
+
+    # ── 3) Sert sınırın GEREKÇESİ hâlâ duruyor mu (kural kargo olmasın).
+    pro_isabet = 0
+    for p in swift_dosyalari(SWIFT_KOK):
+        rel = os.path.relpath(p, SWIFT_KOK)
+        if not (rel.startswith("View/Main/Pro") or rel.startswith("View/Main/Terminal") or rel.startswith("Components/CryptoMarket")):
+            continue
+        try:
+            pro_isabet += len(re.findall(r"\bCustomButton\(", kodu_ayikla(open(p, encoding="utf-8").read())))
+        except OSError:
+            pass
+    notlar.append("`%s` yasağının gerekçesi: CustomButton'ın Pro/CryptoMarket çağrı yeri = %d" % (YASAK_STIL, pro_isabet))
+
+    # ── 4) YAYILMA (rapor + BÜYÜME kilidi). Ham fark hüküm DEĞİL.
+    taranan, stilsiz = 0, set()
+    for kova in YAYILMA_KOVALARI:
+        kok_kova = os.path.join(SWIFT_KOK, kova)
+        if not os.path.isdir(kok_kova):
+            continue
+        for p in swift_dosyalari(kok_kova):
+            try:
+                g = kodu_ayikla(open(p, encoding="utf-8").read())
+            except OSError:
+                continue
+            if not re.search(r"\bButton\s*[({]", g):
+                continue
+            taranan += 1
+            if ".buttonStyle(" not in g:
+                stilsiz.add(os.path.relpath(p, SWIFT_KOK))
+
+    if taranan == 0:
+        print("🔴 VAKUM: yayılma taramasında HİÇ buton taşıyan dosya bulunamadı — yol yanlış.")
+        return 1
+    if len(TABAN_STILSIZ) >= taranan:
+        ihlaller.append(
+            "VAKUM: TABAN listesi (%d) taranan dosyaların (%d) tamamını kapsıyor — "
+            "nöbet hiçbir şey ölçmüyor." % (len(TABAN_STILSIZ), taranan)
+        )
+
+    yeni = sorted(stilsiz - TABAN_STILSIZ)
+    duzelen = sorted(TABAN_STILSIZ - stilsiz)
+    if yeni:
+        ihlaller.append(
+            "YENİ STİLSİZ BUTON DOSYASI (%d) — borç sessizce büyüyemez: %s"
+            % (len(yeni), ", ".join(yeni))
+        )
+
+    if ihlaller:
+        print("🔴 BUTON MERDİVENİ İHLALİ: %d\n" % len(ihlaller))
+        for i in ihlaller:
+            print("   ✕ %s" % i)
+        return 1
+
+    print("✅ BUTON MERDİVENİ TEMİZ  (%s)" % os.path.relpath(hedef, KOK))
+    for n in notlar:
+        print("   · %s" % n)
+    print("   · yayılma: %d buton dosyası tarandı, %d stilsiz (taban %d)" % (taranan, len(stilsiz), len(TABAN_STILSIZ)))
+    if duzelen:
+        print("   ⚠ TABAN GEVŞEDİ — düzelmiş %d dosya listeden çıkarılmalı: %s" % (len(duzelen), ", ".join(duzelen[:6])))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,106 @@
+# ═══ ALTIN YASASI — SINIFLANDIRILMIŞ İZİN LİSTESİ ═══════════════════════════
+# (2026-08-22, envanter kalemi PK-gorsel-22 · nöbet: altin_yasasi_guard.py)
+#
+# YASA: `Color.brandGold` "yalnız KAZANILANA" ayrılmış bir aksandır; bir
+# satın-alma CTA'sını SÜSLEYEMEZ.
+#
+# Bu dosya, `Color.brandGold`un kaynak ağacındaki 171 isabetinin (47 dosya,
+# 53 çapa) ELLE yapılmış sınıflandırmasıdır. ELLE — çünkü otomatik
+# sınıflandırma ÖLÇÜLDÜ ve yanlış çıktı; gerekçesi guard'ın başlığında:
+# `PrimaryCTAStyle` ödül CLAIM butonunda da var, `purchase.*` anahtarı
+# "bu ekran mağaza" demek, ve satın-alma tetiği butona kapanış olarak
+# enjekte edildiği için YAPISAL tespit sıfır isabet (= vakum) veriyor.
+#
+# BİÇİM:  SINIF | dosya (CryptoHighway/ göreli) | kapsayan tip | TINT,YUZEY,TANIM | gerekçe
+#
+#   KAZANILDI    → altın bir KAZANIMI işaretliyor (rank, set, streak, tier,
+#                  başarım, claim, unvan). Yasanın TA KENDİSİ.
+#   NOTR-KROM    → altın burada "kazanıldı" demiyor: para biriminin/tier
+#                  merdiveninin kendi rengi ya da marka gradyanı.
+#   OLU-YUZEY    → kod yolu render EDİLEMİYOR. Canlı ihlal SAYILMAZ.
+#                  [[feedback-transform-dont-delete]] gereği SİLİNMEZ, mühürlenir.
+#   TANIM        → token'ın kendi bildirimi; yasa kendini ölçmez.
+#   SUPHELI      → hüküm bekliyor (aşağıdaki NOT'a bak). Kırmızı yakmaz,
+#                  HER KOŞUDA basılır, ratchet ile büyüyemez.
+#   SATIN-ALINDI → ihlal → çıkış 1.
+#
+# ⚠ NOT — SUPHELI KOVASI TEK BİR SORUYA BAĞLI (dört çapa, hepsi aynı soru):
+#   "Gold" bu oyunda hem PARA BİRİMİNİN ADI hem de altın rengin adı. Satılan
+#   şey Gold olduğunda, altın renk "kazanıldı" mı diyor yoksa ÜRÜNÜN KENDİ
+#   rengi mi? Yasa bu istisnayı hiç yazmadı ve kod iki farklı cevap veriyor:
+#     · PurchaseScreen `vaultAccent` yorumu: *"nötr brandGold — RDL token …
+#       satın alınan Gold'a 'kazanıldı' görseli vermez"* → istisna KABUL,
+#       üstelik ters yöndeki bir değişiklik REVERT EDİLMİŞ.
+#     · Aynı dosyanın `PathLedger`/`VaultProvisionLine` yorumları:
+#       *"brandGold DEĞİL — satın-alınan değere 'kazanıldı' boyası yok"*
+#       → istisna RET.
+#   Bu bir kod hatası değil, VERİLMEMİŞ BİR HÜKÜM. Nöbet hükmü uydurmaz;
+#   görünür tutar ve büyümesini engeller. Reader karar verince: ya bu satırlar
+#   NOTR-KROM olur (istisna yazılır), ya SATIN-ALINDI olur (ve düzeltilir,
+#   `--suphe-kirmizi` ile zorlanır).
+#   🔴 KOORDİNASYON: PK-gorsel-08 `RewardedPlacement.dailyWheel`i TEK BAŞINA
+#   düzeltmeyi planlıyor. Ölçüm gösteriyor ki o isabet bu dört-çapalı ailenin
+#   bir üyesi; yalnız onu değiştirmek tutarsızlığı AZALTMAZ, ARTIRIR
+#   (ücretsiz Gold altınsız, satın alınan Gold altınlı kalır).
+
+TANIM|Extensions&Enums/Color.swift|Color|0,0,1|token'ın kendi bildirimi (`static let brandGold`); ölçülen tanım, tüketici değil.
+
+# ── KAZANILDI — yasanın örnek uygulamaları ──────────────────────────────────
+KAZANILDI|NewComponents/Activity/CharacterHeroCard.swift|CharacterHeroCard|4,8,2|`isEarned ? Color.brandGold : accent` — altın DOĞRUDAN kazanım bayrağına kapılı; yasanın kanonik uygulaması.
+KAZANILDI|NewComponents/Activity/CharacterHeroCard.swift|DeedsMonument|0,0,1|`monumentColor = isEarned ? .brandGold : accent`; anıt yalnız kazanılmışsa yaldızlı.
+KAZANILDI|NewComponents/Common/IdentityTitleNameplate.swift|IdentityTitleNameplate|0,0,1|`earned ? Color.brandGold : worn.accent` — kazanılmamış unvan doktrin aksanında kalır.
+KAZANILDI|Components/MainTab/SideMenuView.swift|SideMenuView|0,1,0|kodda yazılı: "kazanılmış unvan brandGold kapsül; ilerleme/henüz-yok mono eyebrow". `status.isTitle` kapısı kazanımı ölçüyor.
+KAZANILDI|Components/Identity/SetCompletionHost.swift|SetCompletionCeremonyView|1,0,0|5/5 set tamamlama töreni — "altın yalnız 5/5 kazanımın dili" cümlesinin kaynağı.
+KAZANILDI|Components/Identity/DoctrineInvestitureHost.swift|DoctrineInvestitureHost|0,1,0|doktrin kuşanma töreni; kuşanma KAZANILIR (etkinlik/rank), satılmaz.
+KAZANILDI|Components/Profile/IdentityShowcaseCard.swift|IdentityShowcaseCard|2,2,0|kazanılmış unvan/kimlik vitrini.
+KAZANILDI|NewComponents/Common/IdentityLinesRail.swift|IdentityLinesRail|0,1,0|`complete` — hat tamamlandığında kapsül altına döner.
+KAZANILDI|NewComponents/Activity/InstantComboView.swift|InstantComboView|0,1,0|`identityEyebrow` — kazanılmış kimlik satırı kapsülü.
+KAZANILDI|Components/Common/ItemIcon.swift|ItemIcon|1,0,0|gilded ★ işareti — item yaldızı KAZANIMLA gelir.
+KAZANILDI|Components/Inventory/InventoryPageItem.swift|InventoryPageItem|1,0,0|envanterde kazanılmış/gilded item işareti.
+KAZANILDI|View/Main/Profile/ProfileSubViews/ItemStageView.swift|ItemStageView|0,1,0|`statCell("GILDED ★", …, "EARNED")` — etiketin kendisi EARNED diyor.
+KAZANILDI|View/Main/Profile/ProfileSubViews/Inventory.swift|Inventory|0,1,1|`.master: return Color.brandGold` (ustalık kademesi) + set `complete` kapsülü.
+KAZANILDI|Components/Common/TierFrameView.swift|TierFrameView|0,1,0|tier çerçevesi — tier düşüşle/ilerlemeyle KAZANILIR.
+KAZANILDI|Components/Common/TierFrameView.swift|PrimalBorderOverlay|0,0,3|Primal tier taç + köşe gemleri.
+KAZANILDI|Components/LeaderBoard/RankUserScore.swift|RankUserScore|1,1,0|sıralama rozeti — sıra KAZANILIR (çiğ APS).
+KAZANILDI|View/Main/LeaderBoard/LeaderBoard.swift|LeaderBoard|2,1,0|Hall/zirve vurgusu — sıralama kazanımı.
+KAZANILDI|View/Main/OrderHubView.swift|OrderHubView|3,0,0|`rank == 1 ? Color.brandGold` — Order sıralaması.
+KAZANILDI|View/Main/Signal/Signal.swift|Signal|1,0,0|trophy.fill → leaderboard butonu; kupa kazanımın simgesi.
+KAZANILDI|Components/Signal/SignalStreakBar.swift|SignalStreakBar|0,0,1|`case 3: return Color.brandGold` — Streak kademe 3.
+KAZANILDI|View/Main/Streak/StreakHubView.swift|StreakHubView|0,0,2|Streak "Gold" çerçevesi (365 gün eşiği) + Paragon drop tier merdiveni.
+KAZANILDI|Components/DailyReturn/DailyReturnCalendarGrid.swift|DayCell|1,1,1|Daily Return zincirinde sıradaki hak edilen gün.
+KAZANILDI|Components/DailyReturn/DailyReturnSceneHost.swift|DailyReturnSceneView|5,2,0|Daily Return claim sahnesi — ödül KAZANILIR (giriş zinciri).
+KAZANILDI|Components/DailyReturn/DailyReturnGoldBurst.swift|DailyReturnGoldBurst|0,0,1|claim töreninin patlama tonu.
+KAZANILDI|NewComponents/Activity/DailyReturnActivityCard.swift|DailyReturnActivityCard|3,1,1|Activity'deki Daily Return kartı; `today.claimable` kapılı.
+KAZANILDI|NewComponents/Activity/QuestStripView.swift|QuestStripView|3,1,1|Quest ödül CLAIM şeridi — kuşanılmış aksan yoksa altına düşer. (⚠ `PrimaryCTAStyle` burada da var; naif CTA regex'inin yanıldığı yer.)
+KAZANILDI|NewComponents/Activity/LFABadgeSection.swift|LFABadgeSection|4,5,0|`badge.setComplete` — LFA rozet seti tamamlandığında altın.
+KAZANILDI|NewComponents/Activity/DailyChallengeActivityCard.swift|DailyChallengeActivityCard|0,0,1|ödül/bonus çipi + "ENTER →" gradyanı; giriş ÜCRETSİZ oynanışa, satın almaya değil.
+KAZANILDI|View/Main/DailyChallenge/DailyChallengeView.swift|DailyChallengeView|0,4,3|günlük meydan okuma ödülü + claim butonu; ödül oynayarak KAZANILIR.
+KAZANILDI|View/Main/Games/FightArena/DojoGateView.swift|DojoGateView|2,1,3|dōjō ödül tablosu + "S" bandı — bant dövüşle KAZANILIR.
+KAZANILDI|View/Main/Games/FightArena/FightBoutView.swift|FightBoutView|2,1,2|"FIRST CLEAR" + "PERFECT" tören çipleri, parry vurgusu.
+KAZANILDI|View/Main/Games/FightArena/StanceChamberView.swift|StanceChamberView|0,1,0|kuşanılmış hat başlığı çipi.
+KAZANILDI|View/Main/HighwayPassView.swift|HighwayPassView|8,7,0|Highway Pass ÜCRETSİZ şerit aksanı — `track == "PREMIUM" ? .tierPremium : .brandGold`; altın PARALI şeride DEĞİL, ilerleyerek kazanılan şeride ait. Yasanın doğru uygulaması.
+KAZANILDI|View/Main/HighwayPassView.swift|HeroXPBar|0,2,0|HXP ilerleme çubuğu — ilerleme oynayarak kazanılır.
+KAZANILDI|View/Main/HighwayPassView.swift|SeasonPromiseState|0,1,0|sezon ilerleme durumu aksanı.
+KAZANILDI|View/Main/LiveEventCalendarView.swift|EventVisual|0,0,1|`"TRADING_COMPETITION": return .brandGold` — yarışma sıralaması kazanımdır.
+KAZANILDI|View/Main/LiveEventDetailView.swift|LiveEventDetailView|2,0,0|ödül tablosu + `entry.rank <= 3` podyum vurgusu.
+KAZANILDI|View/Main/Profile/ProfileSubViews/UserStats.swift|UserStats|5,4,1|all-time rekor kartı + `case 1: return Color.brandGold` (1. sıra).
+KAZANILDI|View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift|ShowcaseManagement|3,2,0|vitrine konan kazanılmış item/unvan yönetimi.
+KAZANILDI|View/Main/Profile/ProfileSubViews/SubscriptionStatus.swift|SubscriptionStatus|3,5,0|ağırlığı `isEarlyAdopter` bloğu; kodda yazılı gerekçe: "brandGold BURADA meşru: launch-only, sahiplikten türeyen kazanım (satın-alınabilir değil) — kanona uygun". ⚠ ÇAPA GRANÜLERLİĞİ: aynı tipteki abonelik `crown.fill` tinti de bu çapaya düşüyor; o bir DURUM kartı, satın-alma CTA'sı değil.
+KAZANILDI|NewComponents/Common/PulseCollectStrip.swift|PulseCollectStrip|0,0,1|`kind == .claim ? Color.brandGold : Color.brandRed` — toplama/claim anı.
+KAZANILDI|NewComponents/Common/PulseMark.swift|PulseMark|0,1,0|aynı claim/kayıp ikiliği; claim tarafı altın.
+
+# ── NOTR-KROM — altın burada "kazanıldı" demiyor ────────────────────────────
+NOTR-KROM|View/Main/Forge/QuantumForgeView.swift|QuantumForgeView|4,2,2|Gold MALİYETİ (`formattedGoldCost`) ve "+50% Equal" bonus çipi; altın burada harcanan PARA BİRİMİNİN rengi ve şans merdiveni tonu.
+NOTR-KROM|View/Main/Purchase/PurchaseScreen.swift|LFADropRatesSection|0,0,1|`DropRateRow(tier: "Paragon", …)` — TIER MERDİVENİ rengi; `StreakHubView`deki Paragon ile birebir aynı. Mağaza ekranında durması onu CTA yapmaz.
+NOTR-KROM|Components/Silkroad/MerchantItems.swift|MerchantItems|0,2,0|`marketStateView` — BOŞ PAZAR / HATA durumunun ikonu ve "tekrar dene" aksiyonu; kervanın amber→gold marka gradyanı. Aksiyon satın alma başlatmaz.
+NOTR-KROM|View/Main/Tutorials/ForgeTutorialView.swift|ForgeTutorialView|0,1,0|öğretici hero gradyanı (`tierAncient → brandGold`); tier paletinin anlatımı, kazanım iddiası yok.
+
+# ── OLU-YUZEY — render edilemez; canlı ihlal SAYILMAZ, mühürlenir ───────────
+OLU-YUZEY|NewComponents/Activity/HeaderView.swift|HeaderGoldCoin|0,1,0|`isLowGold` kapılı "GET GOLD" kapsülü (`activity.header.getGold`) altın gradyanla dolduruluyor — ŞEKLEN bir satın-alma CTA'sı. ÖLÇÜLDÜ: `isLowGold` yalnız KENDİ dosyasında geçiyor (tanım + iki kullanım), hiçbir yerden true'ya sürülmüyor → yüzey render EDİLEMİYOR. MÜHÜRLENDİ 2026-08-22: silinmez, düzeltilmez; canlandırılırsa rol kovası/ratchet kırmızı yanar ve o gün SATIN-ALINDI olarak sınıflandırılmalıdır.
+OLU-YUZEY|NewComponents/Activity/CryptoMarketActivityCard.swift|CryptoMarketActivityCard|0,0,1|`private let gold = Color.brandGold` bildirilmiş ama dosyada HİÇ referans edilmiyor (ölçüldü: tek geçiş bildirimin kendisi) — ölü bağ. MÜHÜRLENDİ 2026-08-22: silinmez; kullanılırsa ratchet kırmızı yanar ve sınıflandırma istenir.
+
+# ── SUPHELI — "Gold para birimi" istisnası: HÜKÜM BEKLİYOR (yukarıdaki NOT) ──
+SUPHELI|View/Main/Purchase/PurchaseScreen.swift|GoldTierRow|2,4,0|Gold paketi satırı: satın-alma butonunun DOLGUSU (`price` + `PrimaryCTAStyle` → `.fill(Color.brandGold)`), "BEST RATE" rozet kapsülü, kart stroke'u ve jeton yığını. Yasanın harfiyle bu bir satın-alma CTA'sı SÜSLEMESİ; ama satılan ürün Gold'un KENDİSİ ve aynı dosya bu tonu bilinçli seçtiğini yazıyor.
+SUPHELI|View/Main/Purchase/PurchaseScreen.swift|GoldContent|1,1,3|Vault ambiyansı: `vaultAccent` + başlık tinti + radyal gradyan/stroke. Kodda yazılı karar: "nötr brandGold — RDL token … satın alınan Gold'a 'kazanıldı' görseli vermez; yapısal doktrin sızıntısı REVERT EDİLDİ". Reader kararı olduğu için denetim tek başına bozmaz.
+SUPHELI|NewComponents/Terminal/CaravanSection.swift|CaravanSection|0,2,0|`offer.kind == "GOLD" ? Color.brandGold : Color.brandAmber` ve `bestGoldPack` teklif kartı aksanı — kart `appleProductId`/`displayPrice` taşıyor ve `router.pushPurchase(tab:)`e gidiyor. Yine "ürün Gold olduğu için altın" gerekçesi.
+SUPHELI|Service/Ads/RewardedPlacement.swift|RewardedPlacement|0,0,1|`case .dailyWheel: return .brandGold` — `isShopRail: true` olan ÜCRETSİZ-Gold (reklam ödüllü) yerleşimi; ödül reklam izleyerek kazanılıyor ama yüzey mağaza rayında ve ödül Gold. PK-gorsel-08 bunu tek başına düzeltmeyi planlıyor; ölçüm bunun dört-çapalı ailenin üyesi olduğunu gösteriyor.

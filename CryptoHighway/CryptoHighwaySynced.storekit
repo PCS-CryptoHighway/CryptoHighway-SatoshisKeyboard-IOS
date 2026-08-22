@@ -212,7 +212,13 @@
           "familyShareable": false,
           "groupNumber": 1,
           "internalID": "6758090101",
-          "introductoryOffer": null,
+          "introductoryOffer": {
+            "displayPrice": "0.00",
+            "internalID": "0CB61587",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
           "localizations": [
             {
               "description": "1.000 Gold + 3 Boost Scroll + 3 Copy Scroll + ITM_001 (sanal içerik)",
@@ -238,7 +244,13 @@
           "familyShareable": false,
           "groupNumber": 2,
           "internalID": "6758090102",
-          "introductoryOffer": null,
+          "introductoryOffer": {
+            "displayPrice": "0.00",
+            "internalID": "48AE3539",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
           "localizations": [
             {
               "description": "10.000 Gold + 13 ekipman + APS Master + scroll'lar (sanal içerik)",
@@ -264,7 +276,13 @@
           "familyShareable": false,
           "groupNumber": 3,
           "internalID": "6758090103",
-          "introductoryOffer": null,
+          "introductoryOffer": {
+            "displayPrice": "0.00",
+            "internalID": "E9EBCB89",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
           "localizations": [
             {
               "description": "100.000 Gold + tüm ekipman Paragon +0 + APS+Omegatsu Master (sanal içerik)",
@@ -290,7 +308,13 @@
           "familyShareable": false,
           "groupNumber": 4,
           "internalID": "6758090104",
-          "introductoryOffer": null,
+          "introductoryOffer": {
+            "displayPrice": "0.00",
+            "internalID": "3F4CDB01",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
           "localizations": [
             {
               "description": "225K Gold + tüm ekipman Paragon +0 + 4 Master (APS+Fire+Omegatsu+Ultimate) — endgame (sanal içerik)",

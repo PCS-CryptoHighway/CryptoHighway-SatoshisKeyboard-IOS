@@ -20,7 +20,8 @@
 //  disk kuyruklu. Buraya yeni bir ilk-oturum olayı EKLENMEZ — görünmez olur.
 //
 //  Taksonomi (snake_case): app_open, screen_view(tab), login, signup,
-//  trade_submit, trade_filled, purchase_success, purchase_fail.
+//  trade_submit, trade_filled, paywall_view, purchase_start,
+//  purchase_success, purchase_fail, purchase_fail_post.
 //  Yenileri eklerken backend zod regex'ine uy (/^[a-z][a-z0-9_]*$/).
 //
 //  🔴 OLAY ADI = AN. SÖZLEŞME BURADA YAŞAR (2026-08-17).
@@ -72,6 +73,7 @@
 import Combine
 import Foundation
 import StoreKit
+import SwiftUI
 import UIKit
 
 @MainActor
@@ -299,6 +301,77 @@ final class AnalyticsManager: ObservableObject {
         track(name, props: props)
     }
 
+    // MARK: - ÖDEYEN%'in PAYDASI (2026-08-22)
+
+    /// 🔴 KUSUR NEYDİ. Bu hat `purchase_success` · `purchase_fail` ·
+    /// `purchase_fail_post`'u sebep koduyla birlikte taşıyordu — huninin PAYI
+    /// eksiksizdi. PAYDASI ise tek yüzeyden geliyordu: `store_view`, yalnız
+    /// `PurchaseScreen`de. Oyunun diğer üç gelir yüzeyi (Highway Pass premium
+    /// CTA'sı · Live Event pack rafı · Caravan'ın yetersiz-bakiye duvarı)
+    /// GÖRÜLDÜĞÜ hâlde ölçüye hiç girmiyordu; satın almanın BAŞLADIĞI an ise
+    /// hiçbir yerde yazılmıyordu. Sonuç: "kaç kişi ödeme yüzeyini gördü, kaçı
+    /// başlattı, kaçı ödedi" zincirinin ilk iki halkası YAPISAL olarak
+    /// cevapsızdı — pay vardı, payda yoktu.
+    ///
+    /// ⚠ `store_view` YERİNDE DURUYOR, ANLAMI DEĞİŞMEDİ. Onu "her gelir
+    /// yüzeyi" demeye zorlamak daha ucuzdu ama bu dosyanın mühürlü kuralını
+    /// çiğnerdi: **OLAY ADI = AN**. `store_view = 23` bugün "Store ekranı 23
+    /// kişide açıldı" demektir; kapsamı genişletmek geçmiş seriyi SESSİZCE
+    /// başka bir şeye çevirirdi. Yeni soru → yeni ad.
+    ///
+    /// ⚠ İki olay da `FunnelTelemetry`ye DEĞİL buraya kondu (bilinçli karar).
+    /// `paywall_view`in yanında durması gereken `purchase_success` bu
+    /// tablodadır (`AnalyticsEvent`); iki halkayı iki kanala bölmek ikinci bir
+    /// lehçe doğurur ve oranın payı ile paydası yine farklı yerlerde dururdu —
+    /// N-17'nin kapattığı yaranın aynısı. (`FunnelTelemetry.FunnelEvent`
+    /// enum'u okundu: `appLaunch`…`dojoReturn` arası hiçbir case satın almaya
+    /// değmiyor; o kanal AUTH ÖNCESİ ilk oturumun kanalı.)
+    enum PaywallSurface: String {
+        /// `PurchaseScreen` — abonelik/Gold/paket vitrininin tamamı.
+        case store = "store"
+        /// Highway Pass premium CTA'sı. Ekranın kendisi DEĞİL: CTA yalnız
+        /// `premiumPurchasable && !progress.premium` iken çizilir. Ekrana
+        /// bağlansaydı premium'u ZATEN olan oyuncu da paydaya girer ve ÖDEYEN%
+        /// olduğundan düşük çıkardı.
+        case highwayPass = "highway_pass"
+        /// Live Event pack rafı — yalnız etkinlikte satılacak pack VARSA çizilir.
+        case liveEvent = "live_event"
+        /// Caravan yetersiz-bakiye duvarı. Caravan EKRANI bir paywall değildir
+        /// (oyun-içi para ile alışveriş); paywall ANI, oyuncunun duvara çarpıp
+        /// GERÇEK PARAYLA Gold teklifini gördüğü sheet'tir.
+        case caravanWall = "caravan_wall"
+    }
+
+    /// `paywall_view{surface}` — ÖDEYEN%'in paydası.
+    ///
+    /// ⚠ ÇAĞIRAN DEĞİL, GÖRÜNÜRLÜK sayılır ve TEK SEFER sayılır: doğrudan
+    /// çağırmak yerine `.paywallView(_:)` modifier'ını kullan (aşağıda) —
+    /// `.onAppear` aynı sunumda birden çok kez ateşlenebilir ve payda şişerse
+    /// ÖDEYEN% olduğundan DÜŞÜK çıkar, yani "gelir yok" teşhisi ölçüm
+    /// hatasından doğar.
+    func trackPaywallView(_ surface: PaywallSurface) {
+        track("paywall_view", props: ["surface": surface.rawValue])
+    }
+
+    /// `purchase_start{product,kind,surface}` — `purchase_fail`in paydası.
+    ///
+    /// KANONİK AN: oyuncu SATIN ALMAYA BAŞLADI — yeniden-giriş kilidi geçildi,
+    /// niyet gerçek. StoreKit çağrısından ÖNCE basılır; SONRA basılsaydı
+    /// iptaller ve "ürün katalogda yok" dalı paydaya hiç girmez, `fail/start`
+    /// oranı da yalan söylerdi.
+    ///
+    /// ⚠ SÖZLEŞME: `purchase_success` basan HER RAY bunu da basmak zorundadır.
+    /// Yalnız birini bağlamak `success > start` gibi imkânsız bir oran üretir
+    /// — `trade_submit`/`trade_filled`in Pro'da başına gelen tam olarak buydu.
+    func trackPurchaseStart(productID: String, kind: String, surface: PaywallSurface) {
+        trackPurchase(
+            "purchase_start",
+            productID: productID,
+            kind: kind,
+            extra: ["surface": surface.rawValue]
+        )
+    }
+
     func flush() {
         guard !isSending, !buffer.isEmpty else { return }
         let batch = Array(buffer.prefix(50))
@@ -373,5 +446,49 @@ final class AnalyticsManager: ObservableObject {
         guard let events = try? JSONDecoder().decode([PendingEvent].self, from: data)
         else { return }
         buffer.insert(contentsOf: events, at: 0)
+    }
+}
+
+// MARK: - paywall_view'in TEK KURULUM YERİ (2026-08-22)
+
+/// `paywall_view`i SUNUM BAŞINA BİR KEZ yazar.
+///
+/// 🔴 NEDEN BİR MODIFIER — dört çağrı yerine kopyalanmış dört `if !logged`
+/// bloğundan daha fazlası: `.onAppear` bir SUNUMDA birden çok kez ateşlenir
+/// (sekme geri dönüşü, üstteki sheet kapanması, gövdenin yeniden çizimi).
+/// Payda, olay sayısıyla değil KİŞİ kümesiyle hesaplandığı için tekrar eden
+/// yazım oranı bozmaz — ama batch'i ve `Json` sütununu şişirir, ve dört yerde
+/// dört ayrı kural yazılırsa biri er geç yanlış katmana bağlanır. Sözleşme
+/// TEK yerde durur: *bir sunum = bir görünürlük.*
+///
+/// `@State` görünüm KİMLİĞİNE bağlıdır: aynı sunumda ikinci `.onAppear`
+/// bayrağı hâlâ `true` bulur (çift sayım yok); ekrandan çıkılıp YENİDEN
+/// girildiğinde görünüm yeni kimlikle doğar, bayrak sıfırlanır ve ikinci
+/// görünürlük GERÇEKTEN sayılır (iki giriş = 2, 4 değil).
+struct PaywallViewOnce: ViewModifier {
+    let surface: AnalyticsManager.PaywallSurface
+    /// Yüzey gerçekten GERÇEK PARA teklif ediyor mu. `false` iken hiç yazılmaz
+    /// (Caravan duvarının P1X dalı gibi: orası oyuncuyu LFA'ya yollar, mağazaya
+    /// değil — onu paydaya koymak paydayı şişirir ve ÖDEYEN%'i düşürürdü).
+    let when: Bool
+    @State private var fired = false
+
+    func body(content: Content) -> some View {
+        content.onAppear {
+            guard when, !fired else { return }
+            fired = true
+            AnalyticsManager.shared.trackPaywallView(surface)
+        }
+    }
+}
+
+extension View {
+    /// Bu görünüm bir ÖDEME yüzeyidir — görüldüğü an ÖDEYEN%'in paydasına
+    /// girer. Ekranın köküne değil, SATIŞI YAPAN bloğa bağlanır.
+    func paywallView(
+        _ surface: AnalyticsManager.PaywallSurface,
+        when: Bool = true
+    ) -> some View {
+        modifier(PaywallViewOnce(surface: surface, when: when))
     }
 }

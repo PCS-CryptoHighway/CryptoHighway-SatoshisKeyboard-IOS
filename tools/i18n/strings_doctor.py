@@ -20,7 +20,7 @@ SINIFLAR
   C1  MÜKERRER      bir tabloda aynı anahtar iki kez            [BLOKLAYICI]
   C2  ÇELİŞEN       aynı anahtar, aynı tabloda FARKLI değerle   [BLOKLAYICI]
   C3  ÖLÜ           tabloda var, kodda hiç çağrılmıyor
-  C4  CÜMLE-ANAHTAR anahtarın kendisi bir cümle (nokta.yok)     [F3.2]
+  C4  CÜMLE-ANAHTAR anahtarın kendisi bir cümle (nokta.yok)     [CIRCIR]
   C5  KÜME FARKI    bir tabloda olup diğerinde olmayan anahtar
   C6  KARIŞIK DİL   tek dizede TR diakritiği + İngilizce kelime [BLOKLAYICI]
   C7  YASAK ÇAĞRI   `NSLocalizedString` (F3.3 tuzağı)           [BLOKLAYICI]
@@ -301,7 +301,7 @@ def main():
     BLOCKING = {"C1", "C2", "C6", "C7"}
     LABEL = {
         "C1": "MÜKERRER", "C2": "ÇELİŞEN", "C3": "ÖLÜ",
-        "C4": "CÜMLE-ANAHTAR", "C5": "KÜME FARKI", "C6": "KARIŞIK DİL",
+        "C4": "CÜMLE-ANAHTAR — CIRCIR", "C5": "KÜME FARKI", "C6": "KARIŞIK DİL",
         "C7": "YASAK ÇAĞRI (NSLocalizedString)",
         "C8": "HAM Text(\"nesir\") — CIRCIR",
         "C9": "ÇEVİRİSİZ NESİR — TR'de karşılığı YOK — CIRCIR",
@@ -566,6 +566,34 @@ def main():
             f.write(f"{c11_now}\n# strings_doctor C11 tabanı — enterpolasyonlu ham nesir.\n"
                     f"# ARTAMAZ; düşürmek teşvik edilir.\n")
 
+    # ── C4 TABANI — SAYILIYORDU AMA ÖLÇÜLMÜYORDU (2026-08-22) ──────────
+    #
+    # KUSUR NEYDİ: C4 bulguları en baştan toplanıyordu (`DOT_KEY` eşleşmeyen
+    # her anahtar), ama sonuç YALNIZ jenerik döngüde `⚠ C4 CÜMLE-ANAHTAR: 760`
+    # olarak basılıyordu. Karşılaştırılacak taban YOKTU → sayı yarın 780 olsa
+    # da `--strict` exit 0 verirdi. Yani sınıfın hükmü iki yarımdır — "mevcut
+    # borç tarihseldir" (raporlanır) ve "YENİSİ EKLENMEMELİDİR" (dosyanın en
+    # üstündeki SINIFLAR bloğu bunu yazıyor) — ve ikinci yarısı ölçülmüyordu.
+    # C8/C9/C10/C11/C12/C13'ün altısında da taban dosyası vardı; C4'ünki yoktu.
+    #
+    # ÇÖZÜM NEDEN BU: yeni bir kalıp/eşik icat edilmedi — sınıf zaten doğru
+    # sayıyordu. Eksik olan tek şey CIRCIRDI, o yüzden C11 bloğunun birebir
+    # emsali kuruldu (aynı dosya biçimi, aynı üç dal, aynı mesaj sözlüğü).
+    # Böylece C4 raporu jenerik döngüden çıkar ve kendi cırcır satırına geçer.
+    C4_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c4_baseline.txt")
+    c4_now = len(findings["C4"])
+    c4_base = None
+    if os.path.exists(C4_BASELINE):
+        try:
+            c4_base = int(open(C4_BASELINE, encoding="utf-8").read().strip().split()[0])
+        except (ValueError, IndexError):
+            c4_base = None
+    if c4_base is None:
+        c4_base = c4_now
+        with open(C4_BASELINE, "w", encoding="utf-8") as f:
+            f.write(f"{c4_now}\n# strings_doctor C4 tabanı — cümle-anahtar sayısı.\n"
+                    f"# ARTAMAZ; düşürmek teşvik edilir.\n")
+
     # ── C12 `return "cümle"` — DÖRDÜNCÜ KÖR NOKTA ──────────────────────
     #
     # Highway Pass turunda (2026-08-16) ~50 dize söküldü, C11 KIMILDAMADI:
@@ -709,7 +737,11 @@ def main():
 
     failed = False
     print(f"strings_doctor — EN {len(en_keys)} anahtar · TR {len(tr_keys)} anahtar\n")
-    for cls in ("C1", "C2", "C7", "C6", "C4", "C5", "C3"):
+    # ⚠ C4 BU DÖNGÜDEN ÇIKARILDI (2026-08-22): jenerik döngü yalnız SAYI basar,
+    # tabanla karşılaştırmaz. C4 artık kendi cırcır satırında raporlanır
+    # (aşağıda, C8'den hemen önce). Buraya geri eklenirse sınıf iki kez basılır
+    # ve cırcır dalı gölgede kalır.
+    for cls in ("C1", "C2", "C7", "C6", "C5", "C3"):
         items = findings[cls]
         mark = "🔴" if (cls in BLOCKING and items) else ("·" if not items else "⚠")
         blocking = " [BLOKLAYICI]" if cls in BLOCKING else ""
@@ -720,6 +752,21 @@ def main():
             print(f"      … +{len(items) - (KES or 15)} daha")
         if cls in BLOCKING and items:
             failed = True
+
+    # C4 cırcır raporu — "yeni cümle-anahtar AÇILAMAZ" hükmünün ölçüsü
+    c4_items = findings["C4"]
+    if c4_now > c4_base:
+        mark4, note4 = "🔴", f" [CIRCIR KIRILDI — taban {c4_base}, +{c4_now - c4_base}]"
+        failed = True
+    elif c4_now < c4_base:
+        mark4, note4 = "✅", f" [taban {c4_base} → {c4_now}; tabanı güncelle: tools/i18n/c4_baseline.txt]"
+    else:
+        mark4, note4 = "·", f" [taban {c4_base} ile eşit]"
+    print(f"{mark4} C4 {LABEL['C4']}: {c4_now}{note4}")
+    for it in c4_items[:(KES or 10)]:
+        print(f"      {it}")
+    if len(c4_items) > (KES or 10):
+        print(f"      … +{len(c4_items) - (KES or 10)} daha")
 
     # C8 cırcır raporu
     c8_items = findings["C8"]

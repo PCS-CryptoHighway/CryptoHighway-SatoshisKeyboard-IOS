@@ -81,8 +81,29 @@ struct HistoryCard: View {
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorTextDark)
 
+                    // 🔴 Apple 3.1.5(a) — SİMÜLE FİYAT İŞARETİ (2026-08-22).
+                    //
+                    // KUSUR NEYDİ: bu kart bir DEĞİŞİM ORANI basıyor
+                    // (`formattedPrice(price)`) ama History üçlüsünün
+                    // hiçbirinde "simüle" sinyali YOKTU — ölçüldü:
+                    // `SIMULATED|TradingDisclaimerFooter` → HistoryView 0 ·
+                    // HistoryDetailView 0 · HistoryCard 0. Aynı anda CoinValue,
+                    // TerminalValueCard ve grafik filigranı ibareyi TAŞIYOR;
+                    // yani yasa vardı, bu zincire İNMEMİŞTİ. Ekran tarih ·
+                    // çift · oran · miktar ile tam bir işlem defteri gibi
+                    // okunuyordu.
+                    //
+                    // NİYE AYRI ROZET DEĞİL, METNİN İÇİNDE: oran satırı dar ve
+                    // tek satır; yanına kapsül koymak dar ekranda sağdaki
+                    // miktar sütununu kırpıyordu. İbare fiyatın KENDİ metnine
+                    // yazılınca fiyattan AYRILAMAZ — kart nereye taşınırsa
+                    // taşınsın işaret onunla gider. (Emsal: PositionsCard
+                    // "SIMULATED ibaresi metnin İÇİNDE (Apple 3.1.5(a))".)
+                    //
+                    // "SIMULATED" kanonik EN ([K] yasası, emsal
+                    // SimulatedChartWatermark) → yeni i18n anahtarı YOK.
                     Text(
-                        "\(baseItemName) / \(quoteItemName) · \(formattedPrice(price))"
+                        "\(baseItemName) / \(quoteItemName) · \(formattedPrice(price)) · SIMULATED"
                     )
                     .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.4))

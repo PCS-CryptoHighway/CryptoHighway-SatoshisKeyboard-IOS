@@ -294,6 +294,15 @@ struct PurchaseScreen: View {
         .task {
             await iapManager.loadProducts(ids: allPurchaseProductIDs)
         }
+        // 🔴 ÖDEYEN%'in PAYDASI (2026-08-22). `store_view` yukarıda (HUD
+        // şeridinin `.onAppear`ında) DURUYOR ve anlamı değişmedi — "Store
+        // ekranı açıldı". `paywall_view` ondan BAŞKA bir soruyu yanıtlar:
+        // "oyuncu bir ödeme yüzeyi gördü mü?" — ve bu ekran o yüzeylerden
+        // yalnız BİRİ. Diğer üçü (Highway Pass CTA · Live Event pack rafı ·
+        // Caravan yetersiz-bakiye duvarı) aynı adı `surface` ile taşır, yani
+        // payda dört yüzeyden toplanır ama yüzeye göre dilimlenebilir kalır.
+        // Kök zincire bağlı: bu ekranın TAMAMI vitrindir, bir alt bloğu değil.
+        .paywallView(.store)
     }
 
     // MARK: - Tab Bar
@@ -530,6 +539,18 @@ private struct SubscriptionsContent: View {
     private func purchase(_ productID: SubscriptionProductID) {
         guard !isPurchasing else { return }
         isPurchasing = true
+        // 🔴 PAYDA BURADA DOĞAR (2026-08-22) — `purchase_fail`in ve
+        // `purchase_success`in ikisi de bu ana bölünür.
+        //
+        // YER SEÇİMİ BİLEREK ÜRÜN ARAMASINDAN ÖNCE: aşağıdaki
+        // `client.product_not_found` dalı da bir BAŞARISIZ satın almadır ve
+        // start'ı StoreKit çağrısının dibine koysaydık o başarısızlığın
+        // paydası olmazdı — `fail/start` 1'i aşabilir, yani imkânsız bir oran
+        // basardık. Yeniden-giriş kilidi (`guard !isPurchasing`) YUKARIDA
+        // olduğu için çift dokunuş burayı ikinci kez ateşleyemez.
+        AnalyticsManager.shared.trackPurchaseStart(
+            productID: productID.rawValue, kind: "sub", surface: .store
+        )
         Task {
             guard let product = iapManager.products.first(where: { $0.id == productID.rawValue }) else {
                 // KALKAN §6-2 + 2.1 riski: "birazdan gelir" vaadi yalan olabilirdi;
@@ -554,6 +575,21 @@ private struct SubscriptionsContent: View {
             var paymentTaken = false
             do {
                 guard let transaction = try await iapManager.purchase(product) else {
+                    // 🔴 SESSİZ SON KAPANDI (2026-08-22). Bu dal bugüne dek
+                    // HİÇBİR ŞEY yazmıyordu: `purchase_start` gelince bu ray
+                    // "başlayan ama hiç bitmeyen" satın almalarla dolar ve
+                    // aradaki fark ÇÖKME mi İPTAL mi ayırt edilemezdi.
+                    //
+                    // SEBEP UYDURULMADI: `IAPManager.purchase` iki hâlde `nil`
+                    // döner — `.userCancelled` ve `@unknown default`. Çağrı
+                    // yeri ikisini AYIRT EDEMEZ, o yüzden ad çağrı yerinin
+                    // BİLDİĞİ şeydir: işlem dönmedi. (Bugün tek gerçek üretici
+                    // iptaldir; `.pending` ve misafir duvarı `throw` eder ve
+                    // aşağıdaki `catch`e düşer.)
+                    AnalyticsManager.shared.trackPurchase(
+                        "purchase_fail", productID: productID.rawValue, kind: "sub",
+                        extra: ["reason": "client.no_transaction"]
+                    )
                     isPurchasing = false
                     return // User cancelled
                 }
@@ -1756,6 +1792,15 @@ private struct GoldContent: View {
                     coversLine: String(format: AppLocale.t("purchase.gold.forgeLevels"), "\(forgeLevels(pack.amount))"),
                     justBought: purchasedGoldID == pack.id
                 ) {
+                    // PAYDA — Gold rayı da `purchase_success` basıyor (aşağı
+                    // bak), dolayısıyla `purchase_start` basmak ZORUNDA:
+                    // yalnız başarıyı sayan bir ray `success > start` gibi
+                    // imkânsız bir oran üretirdi. StoreKit çağrısı
+                    // `CaravanTopupsViewModel.buyItem` içinde başlar; bu satır
+                    // ona giden son andır.
+                    AnalyticsManager.shared.trackPurchaseStart(
+                        productID: pack.appleProductId, kind: "gold", surface: .store
+                    )
                     caravanTopupsVM.buyItem(pack) {
                         userVM.getUserWallet(forceRefresh: true)
                         userVM.getUserItems(forceRefresh: true)
@@ -2074,6 +2119,11 @@ private struct PacksContent: View {
                     hapticFeedback()
                     guard !isPurchasing else { return }
                     isPurchasing = true
+                    // PAYDA — abonelik rayıyla AYNI an ve AYNI sıra: ürün
+                    // aramasından ÖNCE (bkz. `purchase(_:)` gerekçesi).
+                    AnalyticsManager.shared.trackPurchaseStart(
+                        productID: starterPackProductID, kind: "pack", surface: .store
+                    )
                     Task {
                         guard let product = iapManager.products.first(where: { $0.id == starterPackProductID }) else {
                             purchaseError = AppLocale.t("offer.fault.productUnavailable")
@@ -2092,6 +2142,12 @@ private struct PacksContent: View {
                         var paymentTaken = false
                         do {
                             guard let transaction = try await iapManager.purchase(product) else {
+                                // Sessiz son kapandı — abonelik rayının ikizi;
+                                // sebep çağrı yerinin BİLDİĞİ addır.
+                                AnalyticsManager.shared.trackPurchase(
+                                    "purchase_fail", productID: starterPackProductID, kind: "pack",
+                                    extra: ["reason": "client.no_transaction"]
+                                )
                                 isPurchasing = false
                                 return // User cancelled
                             }
@@ -2516,6 +2572,12 @@ private struct PacksContent: View {
     private func buyDynamicPack(_ pack: PackCatalogPackDTO) {
         hapticFeedback()
         guard purchasingPackKey == nil else { return }
+        // PAYDA — yeniden-giriş kilidinden SONRA, ürün aramasından ÖNCE
+        // (bkz. `purchase(_:)` gerekçesi). Highway Pass premium'u da bu raydan
+        // satılır: CTA `router.pushPurchase(tab: .packs)` ile buraya getirir.
+        AnalyticsManager.shared.trackPurchaseStart(
+            productID: pack.appleProductId, kind: "pack", surface: .store
+        )
         guard let product = iapManager.products.first(where: { $0.id == pack.appleProductId }) else {
             // Kart yalnız ürün yüklüyken render edilir — bu dal yarış artığı.
             purchaseError = AppLocale.t("offer.fault.productUnavailable")
@@ -2535,6 +2597,11 @@ private struct PacksContent: View {
             var paymentTaken = false
             do {
                 guard let transaction = try await iapManager.purchase(product) else {
+                    // Sessiz son kapandı — abonelik/starter raylarının ikizi.
+                    AnalyticsManager.shared.trackPurchase(
+                        "purchase_fail", productID: pack.appleProductId, kind: "pack",
+                        extra: ["reason": "client.no_transaction"]
+                    )
                     purchasingPackKey = nil
                     return // User cancelled
                 }

@@ -7,8 +7,10 @@
 //  sezon kapanışı, live event, server-yazımlı offer endsAt). Kurallar:
 //   • Süre yalnız server verisinden türer (ISO endsAt / serverOffset closure).
 //   • Kalıcı içeriğe sayaç KONMAZ; ≤48h canlı tik, uzak pencere statik metin.
-//   • 1Hz TimelineView LEAF — yalnız bu satır tiklar (FounderCountdownLabel
-//     P7 dersi: kart gövdeleri statik). repeatForever YOK, saniyelik tick.
+//   • TimelineView LEAF — yalnız bu satır tiklar (FounderCountdownLabel
+//     P7 dersi: kart gövdeleri statik). repeatForever YOK.
+//   • Tik KADANSI kalan süreden türer (CountdownCadence, PK-teknik-21):
+//     >1sa dakikalık · 5dk–1sa 10sn · son 5dk saniyelik. Sabit 1Hz değil.
 //   • Süre dolunca onExpire BİR KEZ; expiredText yoksa görünmez olur.
 //  Görsel imza (RDL): hourglass + monospaced-black + tracking + accent
 //  (varsayılan brandAmber; brandGold DEĞİL — altın yalnız kazanılana).
@@ -97,7 +99,15 @@ struct TimeWindowLabel: View {
     @State private var fired = false
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+        // KADANS (PK-teknik-21) — PAYLAŞILAN bileşen, o yüzden kural burada
+        // en dikkatli: gösterilen metin HÂLÂ her tikte `remaining(ctx.date)`
+        // ile taze türetilir; değişen yalnız TİKİN NE ZAMAN geldiğidir.
+        // Kadans için kalan süre gövde değerlendirmesinde BİR KEZ okunur
+        // (`remaining` closure'ı çağıranın state'ini kapatır → state değişince
+        // gövde zaten yeniden koşar, takvim de tazelenir). Alt eşik korunur:
+        // son 5 dakikada saniyelik, yani son saniyeler ATLAMAZ ve `onExpire`
+        // en fazla 1 sn'de ateşlenir.
+        TimelineView(.countdown(secondsLeft: remaining(Date()).map { TimeInterval($0) })) { ctx in
             if let secs = remaining(ctx.date) {
                 if secs > 0 {
                     row(text: composed(TimeWindow.text(secs, format: format)))

@@ -39,6 +39,41 @@ struct HistoryDetailView: View {
                         .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)
                     Spacer()
+
+                    // 🔴 Apple 3.1.5(a) — EKRAN DÜZEYİ SİMÜLE ÇERÇEVESİ (2026-08-22).
+                    //
+                    // KUSUR NEYDİ: bu ekran zincirin EN AÇIK fiyat beyanını
+                    // basıyor — "Rate: 1 X = <fiyat> Y" (`formattedPrice(
+                    // params.price)`) — üstelik "Status: Success" ve "Paid /
+                    // Received" satırlarıyla birlikte. Yani bir MAKBUZ gibi
+                    // okunuyordu ve `SIMULATED|TradingDisclaimerFooter`
+                    // isabeti SIFIRDI.
+                    //
+                    // İKİZ EKRAN KURALI: HistoryView ile bu ekran aynı HUD
+                    // şeridini paylaşan ikizlerdir. Kusur tek yerde
+                    // kapatılsaydı ikizinde YAŞARDI — bu yüzden işaret
+                    // ikisine de AYNI biçimde kondu.
+                    //
+                    // ⚠ `TradingDisclaimerFooter()` BİLEREK KULLANILMADI:
+                    // metni "Price data via public market data feeds (e.g.
+                    // Binance)" diyor; buradaki oran SANAL EŞYA takasıdır
+                    // (`params.baseName`/`quoteName`), Binance'ten gelmez.
+                    // Yanlış yüzeye konan doğru bileşen, uyumluluk metnini
+                    // yanlış bir KÖKEN BEYANINA çevirirdi.
+                    //
+                    // Ekran kaydırılmıyor (sabit VStack) → tek rozet oran
+                    // satırıyla AYNI ANDA görünür. "SIMULATED" kanonik EN →
+                    // yeni i18n anahtarı YOK.
+                    Text("SIMULATED")
+                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                        .tracking(2)
+                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .padding(.horizontal, normalizeWidth(6))
+                        .padding(.vertical, normalizeHeight(2))
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(.colorTextDark.opacity(0.18), lineWidth: 0.5)
+                        )
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(8))

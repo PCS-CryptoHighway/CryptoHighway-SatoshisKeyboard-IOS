@@ -25,8 +25,16 @@ struct DailyChallengeView: View {
     @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
     private var identityAccent: Color { Color.brandCyan }
 
-    // Sayaç tik'i countdownCard içindeki 1Hz TimelineView LEAF'inde (P7 dersi:
+    // Sayaç tik'i countdownCard içindeki TimelineView LEAF'inde (P7 dersi:
     // yalnız Text tiklar, ekran gövdesi statik). Timer.publish + @State kaldırıldı.
+    // Kadans sabit 1Hz DEĞİL — kalan süreden türer (CountdownCadence).
+
+    /// Kadans kaynağı — `vm.resetCountdown`ın türediği ISO'nun ta kendisi;
+    /// ikinci bir "saat" icat edilmedi. Çözülemezse nil → saniyelik (bilinmeyen
+    /// aceledir; SYNCING hâli bir dakika donmaz).
+    private var resetDeadline: Date? {
+        vm.challenge.flatMap { TimeWindow.parse($0.resetsAt) }
+    }
 
     var body: some View {
         ZStack {
@@ -414,8 +422,11 @@ struct DailyChallengeView: View {
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandBlue.opacity(0.8))
                     .tracking(2)
-                // 1Hz leaf — yalnız bu Text tiklar (kanonik TimeWindow deseni).
-                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                // Leaf — yalnız bu Text tiklar (kanonik TimeWindow deseni).
+                // KADANS (PK-teknik-21): reset saatler ötedeyken saniyelik
+                // uyanmanın karşılığı yoktu; kadans kalan süreden türer,
+                // son 5 dakikada yine saniyelik (hiçbir saniye atlanmaz).
+                TimelineView(.countdown(deadline: resetDeadline)) { _ in
                     // ZERO LAW — saat çözülene kadar "—" değil durum.
                     Text(vm.resetCountdown ?? "SYNCING")
                         .font(.system(size: normalize(22), weight: .black, design: .monospaced))

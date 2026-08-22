@@ -243,6 +243,22 @@ struct HighwayPassView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
         }
+        // 🔴 ÖDEYEN%'in PAYDASI (2026-08-22) — EKRANA DEĞİL, CTA'YA BAĞLI.
+        //
+        // Bu ekran bugüne dek ölçüde HİÇ yoktu: sezonun tek gelir ürünü
+        // görülüyor, tıklanıyor, satılıyordu ama "kaç kişi bu teklifi gördü"
+        // sorusunun cevabı hiçbir tabloda doğmuyordu.
+        //
+        // Bağlantı yeri kasıtlı: `content(...)` bu bloğu YALNIZ
+        // `premiumPurchasable == true && !progress.premium` iken çizer. Ekranın
+        // `.onAppear`ına koysaydık premium'u ZATEN olan oyuncu ve pass'in
+        // satılmadığı sezon da paydaya girer, ÖDEYEN% olduğundan DÜŞÜK
+        // görünürdü — "gelir yok" teşhisi ölçüm hatasından doğardı.
+        //
+        // Sayım sunum başına TEK (bkz. `PaywallViewOnce`): CTA gövde yeniden
+        // çizildiğinde tekrar sayılmaz, ekrandan çıkıp yeniden girildiğinde
+        // ikinci görünürlük gerçekten sayılır.
+        .paywallView(.highwayPass)
     }
 
     private var claimAllButton: some View {

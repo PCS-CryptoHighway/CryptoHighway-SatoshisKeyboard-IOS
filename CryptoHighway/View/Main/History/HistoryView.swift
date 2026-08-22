@@ -87,6 +87,40 @@ struct HistoryView: View {
                         .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)
                     Spacer()
+
+                    // 🔴 Apple 3.1.5(a) — EKRAN DÜZEYİ SİMÜLE ÇERÇEVESİ (2026-08-22).
+                    //
+                    // KUSUR NEYDİ: bu ekran fiyat GÖSTERİYOR (kart `price`i
+                    // basıyor, dokunuş `HistoryDetailParams.price`i taşıyor)
+                    // ama üç dosyada da `SIMULATED|TradingDisclaimerFooter`
+                    // isabeti SIFIRDI. Reviewer'ın gördüğü şey tarih · çift ·
+                    // oran · miktar — yani gerçek bir işlem defteri.
+                    //
+                    // NİYE HUD ŞERİDİNE: şerit `ScrollView`un DIŞINDA, yani
+                    // liste kaydırılsa da ibare ekranda KALIR. Kart-içi ibare
+                    // tek başına bırakılsaydı ilk kaydırmada gözden kaybolurdu.
+                    //
+                    // ⚠ `TradingDisclaimerFooter()` BİLEREK KULLANILMADI —
+                    // beş emsalin hepsi onu kullanıyor ama metni şunu diyor:
+                    // "Price data via public market data feeds (e.g. Binance)."
+                    // Burada basılan fiyat SANAL EŞYA takas oranıdır
+                    // (`baseItemName`/`quoteItemName`), Binance'ten GELMEZ.
+                    // Doğru bileşeni yanlış yüzeye koymak, uyumluluk metnini
+                    // yanlış bir KÖKEN BEYANINA çevirirdi.
+                    //
+                    // Biçim TerminalValueCard'ın kanıtlanmış künye kapsülünden
+                    // BİREBİR (7pt · tracking 2 · hairline). "SIMULATED"
+                    // kanonik EN → yeni i18n anahtarı YOK.
+                    Text("SIMULATED")
+                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                        .tracking(2)
+                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .padding(.horizontal, normalizeWidth(6))
+                        .padding(.vertical, normalizeHeight(2))
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(.colorTextDark.opacity(0.18), lineWidth: 0.5)
+                        )
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(12))

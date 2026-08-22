@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+#
+# PRE-PUSH KANCASI (iOS) — nöbetleri OPT-IN olmaktan çıkarır.
+# (2026-08-22, envanter PK-surec-17 turunda doğdu)
+#
+# ═══ KUSUR NEYDİ ═════════════════════════════════════════════════════════════
+# Bu depoda `.github` YOK, `.husky` YOK, `.git/hooks` altında sample DIŞINDA
+# tek dosya YOK (ölçüldü: 14 dosyanın 14'ü `.sample`). Yani diskteki 30 nöbet
+# — strings_doctor ve three_senses dahil — TAMAMEN opt-in'di: hiçbiri
+# kendiliğinden koşmuyordu.
+#
+# Kusurun görünüşü buydu: "nöbetleri koştum" ile "koşmayı unuttum" push
+# anında AYNI ŞEKLE sahipti — ikisi de sessizce başarılı bir push. Aracın
+# başarısızlığı başarısıyla aynı şekildeydi ([[feedback-vakum-basari]]).
+# Kırmızı bir nöbet, kimse elle çağırmadığı sürece uzaktaki dala GİRERDİ.
+#
+# ═══ NEDEN BU ÇÖZÜM ══════════════════════════════════════════════════════════
+# Kanca `.git/hooks` içine DOĞRUDAN yazılmaz: orası versiyonlanmaz, bir
+# sonraki clone'da sessizce kaybolur ve depo yine korumasız doğar. Kaynak
+# BURADA, versiyonlu durur; `tools/hooks/install.sh` `.git/hooks/pre-push`i
+# buraya symlink eder. Klonlayan kişi kancayı dosya olarak ALIR, tek gereken
+# installer'ı bir kez koşturmaktır.
+#
+# Kaçış kapısı git'in KENDİ `--no-verify`ıdır. Buraya ikinci bir "atla"
+# değişkeni koyulmadı: iki kaçış kapısı, kapının kapalı olduğunu sanma
+# hakkı verir.
+#
+# Kullanım:  git push       (git kendiliğinden çağırır)
+#            bash tools/hooks/pre-push < /dev/null    (elle sınamak için)
+# Çıkış   :  nöbetlerden biri kırmızıysa 1 — push REDDEDİLİR.
+
+set -uo pipefail
+
+SECONDS=0
+
+# ── Depo kökü. Kanca symlink olarak `.git/hooks/pre-push`ten çağrılır, o
+# yüzden `$0`nın dizinine GÜVENİLMEZ; git'e sorulur.
+KOK="$(git rev-parse --show-toplevel 2>/dev/null)"
+if [ -z "$KOK" ] || [ ! -d "$KOK" ]; then
+  echo "🔴 PRE-PUSH VAKUM: depo kökü bulunamadı — kanca neyi denetleyeceğini bilmiyor."
+  exit 1
+fi
+cd "$KOK" || exit 1
+
+# ── git, itilecek ref listesini kancaya STDIN'den yazar. Bu kanca TÜM çalışma
+# ağacını denetler, hangi ref'in itildiği hükmü değiştirmez; ama boru
+# okunmadan dolarsa git bekleyebilir. Terminalden elle koşuluyorsa (TTY)
+# boşaltmaya kalkmak kancayı asardı — o yüzden yalnız boru hâlinde boşaltılır.
+if [ ! -t 0 ]; then
+  cat > /dev/null 2>&1 || true
+fi
+
+KOSUCU="tools/nobetler.sh"
+
+# ── 🔴 VAKUM: koşucu yoksa ya da BOŞSA, `bash bos.sh` çıkış 0 verir ve push
+# "her şey yeşil" diye geçerdi. Yokluğun sessiz kalmasına izin verilmez.
+if [ ! -f "$KOSUCU" ]; then
+  echo "🔴 PRE-PUSH VAKUM: $KOSUCU YOK — nöbet koşmadan push edilmez."
+  echo "   'Sıfır kırmızı' burada iyi haber DEĞİLDİR."
+  exit 1
+fi
+if [ ! -s "$KOSUCU" ]; then
+  echo "🔴 PRE-PUSH VAKUM: $KOSUCU BOŞ (0 bayt) — boş betik çıkış 0 verir, yeşil sanılır."
+  exit 1
+fi
+
+echo "══ PRE-PUSH: NÖBETLER ══  (atlamak için: git push --no-verify)"
+
+# ── Çıkış kodu BORUYA sokulmadan yakalanır. `| tee` / `| head` kullanılsaydı
+# `$?` borunun SON halkasının kodu olurdu ve kırmızı bir nöbet yeşil okunurdu.
+# Bu yüzden çıktı önce dosyaya yazılır, kod ORADAN alınır, sonra basılır.
+GUNLUK="$(mktemp "${TMPDIR:-/tmp}/chw-prepush.XXXXXX")" || {
+  echo "🔴 PRE-PUSH VAKUM: geçici dosya açılamadı — çıktı güvenle yakalanamıyor."
+  exit 1
+}
+trap 'rm -f "$GUNLUK"' EXIT
+
+bash "$KOSUCU" > "$GUNLUK" 2>&1
+KOD=$?
+
+cat "$GUNLUK"
+
+# ── 🔴 İKİNCİ VAKUM: çıkış 0 YETMEZ, hüküm SÖYLENMİŞ olmalı.
+# Koşucu budanır/kırpılırsa (ya da hüküm satırından önce çıkarsa) çıkış 0
+# ile "sessiz yeşil" üretebilir. Yeşil, ancak koşucu KENDİ ağzıyla kaç nöbet
+# koştuğunu söylediğinde kabul edilir.
+if [ $KOD -eq 0 ] && ! grep -q 'NÖBET, KIRMIZI YOK' "$GUNLUK"; then
+  echo
+  echo "🔴 PRE-PUSH VAKUM: koşucu çıkış 0 verdi ama HÜKÜM satırını basmadı."
+  echo "   Sessiz bir sıfır, koşulmuş bir nöbet değildir."
+  exit 1
+fi
+
+# ── SÜRE BÜTÇESİ, İDDİA DEĞİL ÖLÇÜM olarak basılır.
+# İlk yazımda buraya "bu kapı 10s altında kalmalı" diye bir İDDİA konmuştu ve
+# kapı ilk koşusunda 13s sürdü — kendi bastığı cümleyi çiğneyen bir kayıt,
+# süs olmaktan da kötüdür. Artık bütçe bir sayı olarak durur, geçilirse
+# kancanın KENDİSİ söyler. Bu sayı büyürse (nöbet sayısı artıyor: bir turda
+# 30→35 oldu) uyarı görünür ve kapı yavaşlamadan önce fark edilir —
+# yavaş kapı, Reader'a `--no-verify` alışkanlığı öğretir.
+BUTCE=30
+
+echo
+if [ $KOD -eq 0 ]; then
+  echo "✅ PRE-PUSH GEÇTİ — ${SECONDS}s (bütçe ${BUTCE}s)."
+  if [ "$SECONDS" -gt "$BUTCE" ]; then
+    echo "   ⚠ BÜTÇE AŞILDI. Düzeltilecek olan nöbetler değil KOŞUCU/KANCADIR:"
+    echo "     yavaş kapı, atlanan kapıya dönüşür."
+  fi
+else
+  echo "🔴 PRE-PUSH REDDETTİ — nöbet kırmızı (çıkış $KOD, ${SECONDS}s). Push YAPILMADI."
+  echo "   Düzelt ve tekrar dene; bilerek geçmek gerekiyorsa: git push --no-verify"
+fi
+
+exit $KOD

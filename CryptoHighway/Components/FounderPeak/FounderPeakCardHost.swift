@@ -225,7 +225,13 @@ private struct FounderPeakCardView: View {
         }
 
         // GERÇEK geri sayım — server-authoritative pencere.
-        TimelineView(.periodic(from: .now, by: 1)) { context in
+        //
+        // KADANS (PK-teknik-21): pencere saatler ötedeyken saniyelik tik
+        // hiçbir fark üretmiyordu. Kadans artık kalan süreden türer; son 5
+        // dakikada saniyelik olduğu için aşağıdaki `remaining <= 0` dalı
+        // (peakVM.dismiss) en fazla 1 sn gecikmeyle ateşlenir — bitiş
+        // davranışı AYNEN korunur.
+        TimelineView(.countdown(secondsLeft: founderVM.remainingSeconds())) { context in
             let remaining = founderVM.remainingSeconds(now: context.date) ?? 0
             HStack(spacing: normalizeWidth(4)) {
                 Image(systemName: "hourglass")

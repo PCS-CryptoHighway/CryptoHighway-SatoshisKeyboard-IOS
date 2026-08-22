@@ -23,7 +23,12 @@ struct FounderCountdownLabel: View {
     @State private var expired = false
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+        // KADANS (PK-teknik-21): pencere 48 saat ötedeyken de saniyede bir
+        // uyanılıyordu — "71:59:59"→"71:59:58" için saatte 3.600 render, hiçbir
+        // karar değişmeden. Kadans artık kalan süreden türer (CountdownCadence):
+        // uzakta dakikalık, son 5 dakikada saniyelik. onExpire dalı AYNEN —
+        // sıfıra 1sn'lik adımlarla inilir, bitiş en fazla 1 sn'de görülür.
+        TimelineView(.countdown(secondsLeft: founderVM.remainingSeconds())) { ctx in
             if let remaining = founderVM.remainingSeconds(now: ctx.date) {
                 if remaining > 0 {
                     HStack(spacing: normalizeWidth(4)) {
@@ -77,7 +82,12 @@ struct RailOfferCountdownLabel: View {
     @State private var expired = false
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+        // KADANS (PK-teknik-21) — kardeş leaf ile aynı: kalan süreye göre
+        // seyrelen tik. 48h'lik görünürlük penceresinin üst ucunda sayaç
+        // zaten çizilmiyor; çizildiği aralıkta bile 47 saat boyunca saniyelik
+        // uyanmanın karşılığı yoktu. `endsAt` nil ise kalan da nil → bu leaf
+        // parent tarafından zaten kurulmaz.
+        TimelineView(.countdown(secondsLeft: offersVM.remainingSeconds(endsAt: endsAt))) { ctx in
             if let remaining = offersVM.remainingSeconds(endsAt: endsAt, now: ctx.date) {
                 if remaining > 0 {
                     if remaining < visibleWindow {

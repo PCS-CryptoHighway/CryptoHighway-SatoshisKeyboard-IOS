@@ -10,7 +10,19 @@
 
 import SwiftUI
 
-/// Zincirin 9 ekranının ortak zemini.
+/// Zincirin ortak zemini — ve 2026-08-22'den beri zincirin TEK gökyüzü.
+///
+/// ZİNCİR TEKİLLEŞTİ (2026-08-22, PK-görsel-18). Bu görünüm 10 ekranda
+/// çağrılıyordu ama zincirin BAŞINDAKİ iki ekran (`StartView` ·
+/// `CreateAccount`) kendi zeminini çiziyor ve `identityAmbienceLine`ı HİÇ
+/// okumuyordu. Sonuç: doktrin kuşanmış oyuncu AuthOptions → StartView →
+/// CreateAccount → CreateName yürürken atmosferi iki kez kaybediyordu
+/// (sıcak → SOĞUK → SOĞUK → sıcak). Kuşanmamış oyuncuda üç dosya da aynı
+/// görseli bastığı için ayrışma GÖRÜNMEZDİ — kusur yalnız kimlik sahibinde
+/// vardı. O iki blok buraya devredildi; artık 12 çağrı yeri var ve "hangi
+/// gökyüzü" kararı TEK yerde yaşıyor.
+/// Nöbet: `tools/numbers/zincir_atmosferi_guard.py` (kafesin tekilliğini,
+/// dokunma sözleşmesini ve zincir-başı iki çağrıyı ölçer).
 ///
 /// DEMİR KURAL — `scaledToFill` DAİMA geo-frame + `clipped()` ile kafeslenir.
 /// (build 219→220 regresyonu: kafessiz scaledToFill ideal genişliğiyle ZStack'i
@@ -19,10 +31,15 @@ import SwiftUI
 /// DENETİM FIX 1 (YÜKSEK) — kök seviyede `.allowsHitTesting(false)` YOKTUR.
 /// Bir ZStack'in dokunma bölgesi çocuklarının BİRLEŞİMİdir; bugün boş alana
 /// dokununca `hideKeyboard()` çalışmasının sebebi tam-ekran, dokunulabilir
-/// `Color.colorTabBar` katmanıdır (CreateAccount:30 bunu ALTTA tutuyor, :49'daki
-/// görselde `allowsHitTesting(false)` var). Bu yüzden burada da yalnız
-/// görsel/atmosfer katmanları dokunulmaz; `Color.colorTabBar` DOKUNULABİLİR
-/// kalır ki call-site'lardaki `.onTapGesture { hideKeyboard() }` ölmesin.
+/// `Color.colorTabBar` katmanıdır. (Bu satırdaki `CreateAccount:30 … :49`
+/// atfı 2026-08-22'de ÖLDÜ — o iki blok buraya devredildi ve satır referansı
+/// zaten çürür; sözleşme artık SEMBOLLE çapalı: taban katman
+/// `Color.colorTabBar` çıplak kalır, görsel katman `allowsHitTesting(false)`
+/// taşır.) Bu yüzden burada da yalnız görsel/atmosfer katmanları dokunulmaz;
+/// `Color.colorTabBar` DOKUNULABİLİR kalır ki call-site'lardaki
+/// `.onTapGesture { hideKeyboard() }` ölmesin — bugün `CreateAccount` ·
+/// `CreateName` · `CreateUsername` · `CreatePassword` · `SignIn` ·
+/// `ResetPassword` bu çifte dayanıyor.
 struct ThresholdBackdrop: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }

@@ -9,6 +9,25 @@
 //  (app killed mid-purchase) backend'e dispatch eder, başarısız olursa unfinished
 //  bırakır — Apple StoreKit otomatik retry yapar.
 //
+//  ═══ 🔴 BU DOSYA NÖBET ALTINDA (2026-08-22) ═══════════════════════════════
+//  `tools/storekit/iap_contract_guard.py` — dört TAŞIYICI sözleşmeyi çiviler:
+//    (1) misafir kapısı `product.purchase()`ten ÖNCE (SIRA ölçülür, varlık değil)
+//    (2) `loadProducts` MERGE eder — `self.products`e her atama `merged`den gelir
+//    (3) `purchase(_:)` finish ETMEZ · `finishTransaction(_:)` finish EDER
+//    (4) teslim yolları (handleIncoming/notifyBackend/deliverForeignTransaction)
+//        misafir kontrolü İÇERMEZ — parası alınmış işlem koşulsuz teslim edilir
+//
+//  NİYE YAZILDI: dördü de zaten DOĞRUYDU ama hiçbir nöbet BAKMIYORDU. iOS'ta
+//  test target'ı yok; IAPManager'a bakan üç alet başka şey tutuyordu
+//  (rail_product_guard → unknownProductIDs · misafir_odeme_koprusu_guard bu
+//  dosyayı AÇIKÇA atlıyor · cta_sku_yukleme_guard → yalnız `.products` okuması).
+//  `merged` / `.finish()` / `product.purchase()` sözcüklerinin tools/ ağacında
+//  0 isabeti vardı: bu dördünü bozan bir refactor TÜM nöbetleri yeşil bırakırdı.
+//  Yeşil "denetlendi" değil, "kimse bakmadı" demekti.
+//
+//  Aşağıdaki dört bölgeyi değiştirirken nöbeti koş: kırmızı yanıyorsa
+//  düzeltmen değil, sözleşme kırılmıştır — para hattı orada duruyor.
+//
 
 import FirebaseAuth
 import os

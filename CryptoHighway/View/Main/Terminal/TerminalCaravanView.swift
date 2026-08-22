@@ -418,6 +418,17 @@ struct TerminalCaravanView: View {
             )
             .presentationDragIndicator(.visible)
             .onAppear { userVM.getUserWallet() }
+            // 🔴 ÖDEYEN%'in PAYDASI (2026-08-22) — CARAVAN EKRANI BİR PAYWALL
+            // DEĞİLDİR. Merchant Zone oyun-içi parayla alışveriştir; ekranı
+            // paydaya koymak, mağazayı hiç görmemiş yüzlerce ziyareti "ödeme
+            // yüzeyi görüldü" saydırır ve ÖDEYEN%'i olduğundan DÜŞÜK
+            // gösterirdi.
+            //
+            // GERÇEK PAYWALL ANI BUDUR: oyuncu duvara çarptı ve karşısına
+            // GERÇEK PARAYLA Gold teklifi çıktı. `when:` şartı o yüzden var —
+            // USD (P1X) dalında bu sheet oyuncuyu LFA'ya yollar, yani hiçbir
+            // şey satmaz; o dal paydaya GİRMEZ.
+            .paywallView(.caravanWall, when: item.currency != "USD")
         }
     }
 }

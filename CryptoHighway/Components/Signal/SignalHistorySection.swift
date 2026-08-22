@@ -8,6 +8,15 @@ import SwiftUI
 struct SignalHistorySection: View {
     @EnvironmentObject var signalVM: SignalViewModel
 
+    /// BOŞ DURUMUN ÇIKIŞ KAPISI (2026-08-22). Boş hâl artık çıkmaz değil
+    /// KAPIDIR ve kapının arkası EKRANIN KENDİ apply akışıdır — bu bölüm
+    /// kendi rotasını AÇMAZ ([[feedback_route_at_birth]]: yeni rota/gesture
+    /// doğurmuyoruz, var olanı çağırıyoruz).
+    /// Additive-opsiyonel: verilmezse mevcut çağrı yerleri (ve #Preview)
+    /// birebir aynı derlenir; `emptyState` kapıyı yalnız gerçekten
+    /// uygulanacak bir sinyal VARKEN çizer.
+    var onApply: () -> Void = {}
+
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text("Streak History")
@@ -69,11 +78,67 @@ struct SignalHistorySection: View {
         )
     }
 
+    /// BOŞ hâli — ALTIN STANDART (glif → başlık → SEBEP → kapı).
+    ///
+    /// KUSUR (PK-gorsel-10, 2026-08-22 ölçümü): burada TEK soluk satır vardı
+    /// (`signal.history.empty`, opacity 0.4). Glif YOK, sebep YOK, çıkış YOK
+    /// — oyuncu "geçmişim neden boş, nasıl dolar" sorusunun cevabını EKRANDA
+    /// bulamıyordu. Bu bir görme kusuru değil, bir SESSİZ KAYIPTI: depoda bu
+    /// standardın beş emsali var (Inventory · History · Trade · LeaderBoard ·
+    /// Forge) ve bu yüzey standardın SIFIR maddesini karşılıyordu.
+    ///
+    /// NEDEN BU ÇÖZÜM: kutu grameri korunur — ikizi `hataState` ile aynı
+    /// kalsın ([[feedback_ikiz_ekran]]: tek yerde kapatılan kusur ikizinde
+    /// yaşar; burada tersi de geçerli, tek yerde DEĞİŞEN gramer ikizi yalnız
+    /// bırakır). Kanonik primitif `EmptyListView` yerine dört parça elle
+    /// çizilir, çünkü primitif kendi 40pt dikey boşluğunu ve doktrin
+    /// satırını getiriyor; bu bölüm bir kart-içi kutu, tam-ekran boşluk
+    /// değil.
+    ///
+    /// KAPI KOŞULLU: uygulanacak bir sinyal yoksa (`signalData == nil`)
+    /// buton ÇİZİLMEZ — `ApplySignalSheet` o hâlde "Total 0%" ile ölü açılır
+    /// ve "Güncel Sinyali İncele" demek ortada sinyal yokken YALAN olurdu
+    /// ([[feedback_var_olmak_anlamli_degil]]).
     private var emptyState: some View {
         VStack(spacing: normalizeHeight(8)) {
+            Image(systemName: "clock.arrow.circlepath")
+                .font(.system(size: normalize(28), weight: .light))
+                .foregroundStyle(.colorTextDark.opacity(0.35))
+                .padding(.bottom, normalizeHeight(2))
+
             Text(AppLocale.t("signal.history.empty"))
-                .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .font(.inter(normalize(14), weight: .bold))
+                .foregroundStyle(.colorTextDark.opacity(0.75))
+
+            // SEBEP — "boş" bir olgu; oyuncunun bilmediği ŞART bu satırdadır.
+            // Sahte kıtlık ya da zahmetsizlik dili YOK: yalnızca mekanik.
+            Text(AppLocale.t("signal.history.empty.body"))
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, normalizeWidth(24))
+
+            if signalVM.signalData != nil {
+                Button {
+                    hapticFeedback()
+                    onApply()
+                } label: {
+                    HStack(spacing: normalizeWidth(6)) {
+                        Image(systemName: "arrow.right.circle.fill")
+                            .font(.system(size: normalize(11), weight: .semibold))
+                        Text(AppLocale.t("signal.history.empty.cta"))
+                            .font(.inter(normalize(11), weight: .black))
+                            .tracking(1)
+                    }
+                    .foregroundStyle(.colorBackgroundDark)
+                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.vertical, normalizeHeight(8))
+                    .background(Capsule().fill(Color.brandCyan))
+                }
+                .buttonStyle(LFAPressStyle())
+                .padding(.top, normalizeHeight(6))
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, normalizeHeight(24))

@@ -492,7 +492,13 @@ struct DailyReturnSceneView: View {
 
             // Countdown pill — yalnız sahne görünürken tiklar (kozmetik;
             // claimability her zaman server alanından).
-            TimelineView(.periodic(from: .now, by: 1)) { context in
+            //
+            // KADANS (PK-teknik-21): bir sonraki claim genellikle SAATLER
+            // ötede (00:00 UTC). Saniyede bir uyanmak "19:23:45"→"19:23:44"
+            // dışında hiçbir şey üretmiyordu; sahne açık kaldıkça saf pil
+            // yakıyordu. Kadans artık kalan süreden türer — son 5 dakikada
+            // yine saniyelik, yani gece yarısına inişte hiçbir saniye atlanmaz.
+            TimelineView(.countdown(secondsLeft: vm.secondsUntilNextClaim())) { context in
                 Text(vm.countdownText(now: context.date))
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandGold)

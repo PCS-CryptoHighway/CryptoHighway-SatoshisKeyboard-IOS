@@ -228,9 +228,52 @@ struct RealizeSpec: Identifiable {
     var heatBand: String? = nil
     /// İLK LİKİDASYON — vizyonun öğretme anı (tek-sefer, "THE FIRST FALL"). true iken
     /// render (startAnimation) hasSeenFirstLiquidation flag'ini yazar (superseded spec değil).
+    ///
+    /// 🔒 MÜHÜR — İLK-İDDİA ÇAPASI CİHAZ YERELİ, BİLEREK DÜZELTİLMEDİ (2026-08-22)
+    ///
+    /// Bu iki bayrak oyuncuya AÇIK BİR "İLK" BEYANI yaptırır: ekrana
+    /// `pnl.first.fall` ("THE FIRST FALL" / "İLK DÜŞÜŞ") ve `pnl.first.edge`
+    /// ("THE FIRST EDGE" / "İLK ÜSTÜNLÜK") basılır, ders satırı değişir ve
+    /// tören SÜRESİ bile buna bağlıdır (`duration = (firstHurt || firstTriumph)
+    /// ? 2.6 : …`). Yani burası "henüz kurulmamış bir tören" değil, CANLI bir
+    /// iddiadır. İddia KİMLİĞE aittir — ama çapası CİHAZA: `UserDefaults`
+    /// (`hasSeenFirstLiquidation` · `hasSeenFirstTriumph`).
+    ///
+    /// ÖLÇÜLEN İKİ KUSUR (2026-08-22 — ikisi de bugün CANLI, ters yönlerde):
+    ///   A · FAZLA-İDDİA — sil/yeniden kur ya da ikinci cihaz, AYNI hesap:
+    ///       bayrak 0'dan doğar → oyuncuya "THE FIRST FALL" İKİNCİ KEZ denir.
+    ///       Hesap aynı olduğu için "yeni oyuncu" mazereti YOK; oyunun en
+    ///       ağır cümlesi yalan söyler.
+    ///   B · EKSİK-İDDİA (sessiz kayıp) — aynı cihazda İKİNCİ hesap: bayrak
+    ///       zaten true ve çıkışta hiçbir yer temizlemiyor (ölçüldü: depoda
+    ///       `removePersistentDomain` = 0 isabet, bu iki anahtar için
+    ///       `removeObject` = 0) → GERÇEKTEN ilk düşüşünü yaşayan oyuncu
+    ///       töreni HİÇ görmez.
+    ///
+    /// DOĞRU ÇAPA sunucuda kullanıcı-başına MONOTONİK bir alandır ("halka":
+    /// `UserRingState.deepestIndex`; geçiş anını YALNIZ sunucu üretir).
+    /// Ölçüm 2026-08-22: sunucuda `UserRingState|deepestIndex|crossedNow|
+    /// getRingState` = 0 isabet (src/ + prisma/ + tests/) — VAKUM KONTROLÜ
+    /// `grep -c '^model ' prisma/schema.prisma` = 129, yani tarama gerçekten
+    /// koştu; iOS'ta da 0. Kararın kendisi ve KALDIRMA KOŞULU
+    /// `prisma/schema.prisma` sonundaki "HALKA (RING) KURULMADI" mühründedir.
+    ///
+    /// ⛔ CAZİP AMA YANLIŞ DÜZELTME — anahtarı kullanıcıyla adlamak
+    /// (`"hasSeenFirstLiquidation.<userId>"`): B'yi kapatır, A'yı KAPATMAZ ve
+    /// aynı hamlede MEVCUT HER OYUNCUNUN bayrağını sıfırlar → bir sonraki
+    /// likidasyonda hepsine toplu "THE FIRST FALL" denir. Yerel depo kimliğe
+    /// ait bir iddiayı taşıyamaz; çözüm daha iyi bir anahtar ADI değil,
+    /// SUNUCU ALANIDIR.
+    /// ⛔ Ve töreni AĞA BAĞLAMA: çevrimdışı ilk likidasyonda tören HİÇ
+    /// oynamazsa kusur yalnızca yön değiştirir (sessiz kayıp — B'nin ikizi).
+    /// Sunucu alanı yerel aynayı TOHUMLAR; tören yereli okumaya devam eder.
+    ///
+    /// NÖBET: `tools/numbers/ilk_iddia_capasi_guard.py` — çapalı "ilk" iddiası
+    /// kümesi TAM OLARAK bu ikisidir; üçüncü bir iddia doğarsa kırmızı yanar.
     var firstHurt: Bool = false
     /// İLK ANLAMLI KAZANÇ — "THE FIRST EDGE" (fall'ın simetriği). true iken render
-    /// hasSeenFirstTriumph flag'ini yazar.
+    /// hasSeenFirstTriumph flag'ini yazar. Çapa mührü: yukarıda (`firstHurt`) —
+    /// bu bayrak AYNI cihaz-yerel kusuru paylaşır (A: tekrar, B: sessiz kayıp).
     var firstTriumph: Bool = false
 
     // MARK: PnL adapter — mevcut $+5 davranışı BİREBİR korunur.
@@ -269,6 +312,10 @@ struct RealizeSpec: Identifiable {
         // hissettiği pivotal an; tek-sefer persisted → daha uzun + daha açık ders beat'i.
         // Flag'ler SALT-OKUNUR burada (fabrika saf) — render'da set edilir (startAnimation),
         // superseded/gösterilmeyen spec "ilk" anları tüketmesin (heat fix ile aynı desen).
+        // ⚠ ÇAPA CİHAZ YERELİ (bilinen, mühürlü): yeniden kurulum/ikinci cihaz →
+        // "İLK" ikinci kez; aynı cihazda ikinci hesap → tören hiç oynamaz. Gerekçe ve
+        // kaldırma koşulu `RealizeSpec.firstHurt` tanımındaki mühürde — buraya
+        // userId eklemek kusuru BÜYÜTÜR (mühre bak).
         let firstHurt = isLiq && !UserDefaults.standard.bool(forKey: "hasSeenFirstLiquidation")
         // İLK KAZANÇ (anlamlı, >=strong ≈ >=%50) — THE FIRST EDGE: eğitilen elin gerçek
         // pazarda İLK KEZ karşılığını bulduğu an. THE FIRST FALL'ın SİMETRİĞİ: fall+rise =

@@ -6,6 +6,18 @@ Developer: **PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ** — Istanbul, Turki
 Age rating: **17+** (simulated trading / gambling-like theme)
 Version: **1.0**
 
+> **MAKİNE SÖZLEŞMESİ (2026-08-22) — bu dosyanın başlıkları artık ÇAPADIR.**
+> `CryptoHighwayServer/scripts/asc-metadata-drift.ts` bu dosyayı okuyup CANLI App
+> Store sayfasıyla karşılaştırır (nöbet: `tests/app/asc-metadata-drift.test.ts`).
+> Ayrıştırıcı satır numarasına değil ŞU SEMBOLLERE bağlıdır — biçim değişirse
+> nöbet **sessizce boş geçmez, KIRILIR** (`SPEC EKSİK ALAN`):
+> - yerel başlığı: tek `#` ile `LOCALE:` ve parantez içinde kod — ör. `(en-US)`, `(tr)`
+> - alan başlığı: üç `#` ile `App Name` · `Subtitle` · `Keywords` · `Promotional Text`,
+>   ardından `(limit N…)` ve hemen altında ``` çitli değer
+> Değeri değiştirmek serbesttir (metin zaten değişsin diye var); **başlığı yeniden
+> adlandıran, ayrıştırıcıyı da güncellemelidir.** Çitin altındaki gerekçe satırları
+> değere DAHİL DEĞİLDİR.
+>
 > Compliance note: every field below frames the app as a **game / simulator** played with **virtual in-game currency**. Nothing implies real money, real crypto, real-stakes gambling, deposits/withdrawals, cash-out, or financial returns. Live BTC/ETH/SOL ticker prices (via public market data) appear only as aesthetic context for simulated gameplay. A mandatory first-launch disclaimer (EN + TR) must be accepted before playing — copy is grounded in `DisclaimerViewModel.swift`.
 
 ---

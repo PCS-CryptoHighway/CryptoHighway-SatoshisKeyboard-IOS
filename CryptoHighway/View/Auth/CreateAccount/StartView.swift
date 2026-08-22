@@ -278,23 +278,26 @@ struct StartView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(alignment: .top) {
-            // D-16 — DEMİR KURAL: scaledToFill DAİMA geo-frame + clipped ile
-            // kafeslenir (build 219→220 regresyonunun tek sebebi). Burada
-            // .background içinde olduğu için bugün patlamıyordu; kafeslendi.
-            GeometryReader { geo in
-                Image("startBG")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: geo.size.width, height: geo.size.height)
-                    .clipped()
-                    .overlay(alignment: .top) {
-                        LinearGradient(colors: [Color.colorTabBar, .clear], startPoint: .bottom, endPoint: .top)
-                    }
-                    .overlay(alignment: .bottom) {
-                        LinearGradient(colors: [Color.colorTabBar.opacity(0.6), .clear], startPoint: .top, endPoint: .bottom)
-                    }
-            }
-            .ignoresSafeArea()
+            // ZİNCİR ATMOSFERİ (2026-08-22, PK-görsel-18) — burada zincirin
+            // gökyüzünün ÜÇÜNCÜ kopyası duruyordu ve `identityAmbienceLine`ı
+            // HİÇ okumuyordu.
+            //
+            // KUSUR NASIL GÖRÜNÜYORDU: doktrin kuşanmış oyuncu için StartView
+            // zincirin SON ekranıdır (hesabın doğduğu an) ama tek başına soğuk
+            // startBG basıyordu; bir önceki CreateName/CreateUsername/
+            // CreatePassword ve bir sonrası ThresholdBackdrop üzerinden
+            // DoctrineAtmosphere gösteriyordu. Kuşanmamış oyuncuda üç dosya da
+            // aynı görseli bastığı için kusur GÖRÜNMEZDİ.
+            //
+            // NEDEN BU ÇÖZÜM: "hangi gökyüzü" kararı tek yerde yaşar; kopyayı
+            // burada `worn` okuyacak şekilde büyütmek kararı üçe bölerdi.
+            //
+            // ⚠ DEVREDİLEN SÖZLEŞME (D-16, silinmedi — TAŞINDI): DEMİR KURAL
+            // `scaledToFill` DAİMA geo-frame + `clipped()` ile kafeslenir
+            // (build 219→220 regresyonunun tek sebebi). Kafes artık
+            // ThresholdBackdrop'ta, tek geçit olarak yazılı.
+            // Nöbet: tools/numbers/zincir_atmosferi_guard.py
+            ThresholdBackdrop()
         }
         .fullScreenCover(isPresented: $showPrivacyPolicy) {
             PrivacyPolicySheet()

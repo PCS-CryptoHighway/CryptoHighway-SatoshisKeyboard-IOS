@@ -35,6 +35,112 @@ PBX=CryptoHighway.xcodeproj/project.pbxproj
 WORK=${CHW_WORK:-$HOME/Library/Developer/Xcode/DerivedData/chw-tf}
 mkdir -p "$WORK"
 
+# ── 🔴 KAPI 0/3 — ENTITLEMENTS + KİMLİK (2026-08-22 eklendi) ─────────────────
+#
+# KUSUR NEYDİ: bu betik arşive kadar TEK BİR entitlements doğrulaması
+#   yapmıyordu. Ölçüm (o gün, bu dosyada):
+#     grep -nE 'plutil|aps-environment|entitlement' scripts/testflight.sh → 0 isabet
+#   Değer bugün DOĞRU (aps-environment=production) ama KORUMASIZDI.
+#
+# NASIL GÖRÜNÜYORDU: HİÇ. `aps-environment` yanlışlıkla `development`
+#   olsaydı arşiv YEŞİL geçer, export geçer, App Store Connect kabul eder,
+#   TestFlight dağıtır. Ölen tek şey PUSH BİLDİRİMİ olurdu — ve bu istemciye
+#   HATA olarak düşmez, SESSİZDİR. Kusuru üreten commit ile fark edildiği an
+#   arasında haftalar olabilir. Bu yüzden ağırlığı "sessiz kayıp".
+#
+# NEDEN BU ÇÖZÜM (ve neden BURADA duruyor):
+#   Aynı sınıf ders bu betiğin 2/3 export adımında ZATEN yazılı:
+#   "BU KAPI YALAN SÖYLÜYORDU" — bir kontrol, ölçtüğünü sandığı şeyi
+#   ölçmüyorsa sessizce "geçti" der. Entitlements o dersin uygulanmadığı
+#   boşluktu; kapatıldı.
+#
+# NEDEN ARŞİVDEN DE ÖNCE, BUMP'TAN DA ÖNCE: kapı build numarası artışının
+#   ÖNÜNE kondu. Böylece KIRMIZI bir kapı hiçbir yan etki bırakmaz —
+#   pbxproj kirlenmez, build numarası yakılmaz, `git diff` temiz kalır.
+#   (Bump'tan sonra dursaydı her başarısız koşu bir build numarası yer.)
+ENT=CryptoHighway/CryptoHighway.entitlements
+[ -f "$ENT" ] || { echo "🔴 $ENT YOK — arşiv BAŞLATILMADI"; exit 1; }
+
+# (0a) DOĞRU DOSYAYI MI ÖLÇÜYORUZ? — kapı kendi kurulumunu ölçmemeli.
+#   Bu kapı yalnızca bir dosyayı okur; o dosyayı BUILD gerçekten tüketmiyorsa
+#   kapı yeşil yanar ama hiçbir şeyi korumaz. Bu yüzden pbxproj'un
+#   CODE_SIGN_ENTITLEMENTS'ının bu dosyayı işaret ettiği DOĞRULANIR.
+#   HAM SAYI SINIFLANDIRILDI (2026-08-22): anahtar pbxproj'da 2 KEZ geçiyor
+#   (Debug + Release) ama BENZERSİZ DEĞER 1 → küme karşılaştırılır, ham sayı değil.
+#   VAKUM: grep hiç eşleşmezse boru hattı yine exit 0 verir (çıkış sort'undur)
+#   ve ENT_REF boş kalır; boşluk aşağıda "eşit değil" diye KIRMIZI yanar.
+ENT_REF=$(grep -o 'CODE_SIGN_ENTITLEMENTS = [^;]*;' "$PBX" | sed 's/.*= //; s/;$//' | sort -u)
+[ "$ENT_REF" = "$ENT" ] || {
+  echo "🔴 pbxproj CODE_SIGN_ENTITLEMENTS='${ENT_REF:-<hiç>}' ama kapı '$ENT' dosyasını ölçüyor."
+  echo "   YANLIŞ DOSYAYI DOĞRULAMA RİSKİ (kapı korumadığı şeyi ölçer) — arşiv BAŞLATILMADI"; exit 1; }
+
+# (0b) SERT KAPI — aps-environment.
+#   plutil'in KENDİ başarısızlığı da KIRMIZIDIR: aksi hâlde "dosya yok" /
+#   "anahtar yok" ile "değer doğru" aynı şekle sahip olur (vakum başarı).
+APS=$(plutil -extract aps-environment raw "$ENT" 2>/dev/null) || {
+  echo "🔴 aps-environment OKUNAMADI ($ENT) — arşiv BAŞLATILMADI"; exit 1; }
+[ "$APS" = production ] || {
+  echo "🔴 aps-environment=${APS:-<boş>} (production bekleniyordu) — arşiv BAŞLATILMADI"
+  echo "   Bu sessiz bir kusurdur: yanlış değerle arşiv/TestFlight GEÇER, yalnız push bildirimi ÖLÜR."; exit 1; }
+
+# (0c) KAPSAM KAPISI — kısmi kapsam, TAM kapsam gibi görünmesin.
+#   ⚠ ÖLÇÜLMÜŞ İKİ TUZAK (2026-08-22, bu makinede birebir denendi):
+#     T1) `plutil -extract` NOKTAYI key-path AYIRICISI sayar. Yani
+#         `plutil -extract com.apple.developer.applesignin raw …` anahtar
+#         VAR OLMASINA RAĞMEN exit 1 verir. Kaçış (`com\.apple\.…`) gerekir.
+#     T2) Kaçışla bile, `raw` bir DİZİ için değeri değil ELEMAN SAYISINI
+#         basar (ölçüm: çıktı `1`, "Default" değil). Yani `raw`, diziler için
+#         altın değer üretemez.
+#   Bu yüzden kapsam/değer karşılaştırması JSON üzerinden yapılır: nokta-güvenli
+#   ve değer-tam. (Naif bir `-extract` kapısı SÜREKLİ kırmızı yanıp her arşivi
+#   bloke ederdi — kapının kendisi kusur olurdu.)
+#
+#   ALTIN DEĞERLER ÖLÇÜLEREK yazıldı, uydurulmadı — `plutil -p` çıktısı:
+#     aps-environment                 => "production"   (string)
+#     com.apple.developer.applesignin => ["Default"]    (array, 1 eleman)
+#   Anahtar sayısı 2; aşağıdaki iddia da 2. Yeni bir entitlement eklenirse
+#   küme farkı "kapsanmayan N anahtar" diye KIRMIZI yanar ve buraya
+#   eklenmeden arşiv koşmaz — sessiz sapma imkânsız.
+ENT_GOLD='{"aps-environment":"production","com.apple.developer.applesignin":["Default"]}'
+PY=/usr/bin/python3
+# VAKUM: yorumlayıcı yoksa kapı ATLANMAZ, KIRMIZI yanar. "Koşamadım" = "geçti" DEĞİLDİR.
+[ -x "$PY" ] || { echo "🔴 $PY yok — entitlements kapsam kapısı KOŞULAMADI; sessiz geçiş YOK"; exit 1; }
+ENT_JSON=$(plutil -convert json -o - "$ENT" 2>/dev/null) || {
+  echo "🔴 $ENT JSON'a çevrilemedi (bozuk plist?) — arşiv BAŞLATILMADI"; exit 1; }
+[ -n "$ENT_JSON" ] || { echo "🔴 $ENT JSON çıktısı BOŞ — arşiv BAŞLATILMADI"; exit 1; }
+printf '%s' "$ENT_JSON" | "$PY" -c '
+import json,sys
+g=json.loads(sys.argv[1])
+try:
+    c=json.loads(sys.stdin.read())
+except Exception as e:
+    print("   entitlements JSON cozulemedi: %s" % e); sys.exit(1)
+if not isinstance(c,dict) or not c:
+    print("   entitlements BOS ya da sozluk degil - vakum: bos kume tam kapsam gibi gorunmesin"); sys.exit(1)
+extra=sorted(set(c)-set(g)); missing=sorted(set(g)-set(c))
+diff=sorted(k for k in set(g)&set(c) if c[k]!=g[k])
+if extra:   print("   kapsanmayan %d anahtar: %s  (ALTIN DEGERE eklenmeden arsiv YOK)" % (len(extra), ", ".join(extra)))
+if missing: print("   kaybolan %d anahtar: %s" % (len(missing), ", ".join(missing)))
+for k in diff: print("   %s = %s  (beklenen: %s)" % (k, json.dumps(c[k]), json.dumps(g[k])))
+if extra or missing or diff: sys.exit(1)
+print("   entitlements: %d/%d anahtar altin degerde (%s)" % (len(c), len(g), ", ".join(sorted(c))))
+' "$ENT_GOLD" || {
+  echo "🔴 entitlements ALTIN DEĞER kapısı KIRMIZI — arşiv BAŞLATILMADI"; exit 1; }
+
+# (0d) BUNDLE IDENTIFIER — ikizi atlama.
+#   HAM SAYI SINIFLANDIRILDI (2026-08-22): `PRODUCT_BUNDLE_IDENTIFIER`
+#   pbxproj'da 2 KEZ geçiyor (Debug + Release), BENZERSİZ DEĞER 1:
+#   com.pcs.cryptohighway. Kapı ham 2'yi değil BENZERSİZ DEĞER KÜMESİNİ
+#   doğrular — ileride ikinci bir identifier sızarsa küme 2 olur ve kırmızı yanar.
+BID=$(grep -o 'PRODUCT_BUNDLE_IDENTIFIER = [^;]*;' "$PBX" | sed 's/.*= //; s/;$//' | sort -u)
+BID_N=$(printf '%s\n' "$BID" | grep -c . || true)
+[ "$BID_N" = 1 ] || {
+  echo "🔴 PRODUCT_BUNDLE_IDENTIFIER benzersiz değer sayısı=$BID_N (1 bekleniyordu): ${BID//$'\n'/ , } — arşiv BAŞLATILMADI"; exit 1; }
+[ "$BID" = com.pcs.cryptohighway ] || {
+  echo "🔴 bundle id=$BID (com.pcs.cryptohighway bekleniyordu) — arşiv BAŞLATILMADI"; exit 1; }
+echo "   🔐 kimlik: bundle=$BID · aps-environment=$APS"
+# ─────────────────────────────────────────────────────────────────────────────
+
 CUR=$(grep -m1 -o "CURRENT_PROJECT_VERSION = [0-9]*" "$PBX" | grep -o "[0-9]*")
 BUILD=${CHW_BUILD:-$((CUR + 1))}
 if [ "$BUILD" != "$CUR" ]; then

@@ -222,7 +222,11 @@ extension Signal {
                 .padding(.top, normalizeHeight(16))
 
             // Signal History Cards
-            SignalHistorySection()
+            // Boş geçmişin çıkış kapısı EKRANIN KENDİ apply akışına bağlanır
+            // (2026-08-22, PK-gorsel-10). Yeni rota/sheet DOĞMAZ: aynı
+            // `applySignalSheet` bayrağı, TruePositionCard'ın kullandığı
+            // akışın ta kendisi.
+            SignalHistorySection(onApply: { applySignalSheet = true })
                 .padding(.bottom, normalizeHeight(24))
         }
     }

@@ -402,6 +402,28 @@ enum CoachmarkScreen: String, CaseIterable {
                 ),
             ]
         case .secondTap:
+            // Anchor'sız (native tab bar işaretlenemez) → overlay tam-dim +
+            // kart alt kenara pinlenir (rect nil yolu) — kart sekmelerin dibinde.
+            //
+            // 🔴 BU KAYIT BİR DENETİM BULGUSUNU KAPATIYOR (2026-08-22, PK-doktrin-13).
+            // Denetim `secondtap.lfa/.terminal/.pro` anchorID'lerinin hiçbir yerde
+            // `.coachmarkAnchor(...)` ile KAYITLI OLMADIĞINI ölçtü ve bunu "spotlight
+            // kayboldu" kusuru sandı; önerilen düzeltme anchor'ları `.tabItem { }`
+            // içine koymaktı. UYGULANMADI, çünkü ölçüm doğru, TEŞHİS yanlıştı:
+            //   • `.tabItem { }` gövdesi UITabBarItem'a (image + text) çevrilir;
+            //     içindeki GeometryReader SwiftUI ağacına MOUNT EDİLMEZ →
+            //     preference hiç yayılmaz. Nöbet yeşil yanar, çalışan hiçbir şey
+            //     değişmez: aracın başarısızlığı başarısıyla aynı şekle sahip olur.
+            //   • Anchor `.tabItem` DIŞINA (NavigationStack'e) konursa TÜM SAYFA
+            //     hedef olur; dim deliği ekranı yutar, kart üste kaçar — bugünkü
+            //     hâlden KÖTÜ. Ayrıca kök TabView'a yeni preference yayıcı ekler
+            //     (build 71-78 AttributeGraph donması sınıfı).
+            // Yani nil-rect BU YÜZEYİN DOĞRU YOLU. `.chainBadge` aynı kararı zaten
+            // taşıyordu; eksik olan anchor değil, BU KAYITTI — üç kapsül de tab
+            // bar'ı hedefler ve kart 110pt alt padding'le rozetlerin dibine oturur.
+            // tools/numbers/tab_gorunurluk_guard.py bu satırı ("Anchor'sız") arar:
+            // silinirse nöbet kırmızı yanar, çünkü kayıtsız anchor'ın SEBEBİ
+            // ortadan kalkmış olur.
             return [
                 CoachmarkStep(
                     anchorID: "secondtap.lfa",

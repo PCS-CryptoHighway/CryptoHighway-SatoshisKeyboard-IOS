@@ -25,6 +25,28 @@
 //    kendi dojoReturnActive bayrağını yakar (simetrik gate).
 //  - Kuşanmasız → nötr (brandCyan dōjō aksanı, sıfır regresyon). brandGold YOK.
 //
+//  🔒 MÜHÜR — BU HOST BİR "İLK" İDDİASI TAŞIMAZ (2026-08-22)
+//
+//  Buradaki `firstHurt` bir DEPOLANMIŞ GERÇEK DEĞİL, bildirim yükünden gelen
+//  bir kopya seçicisidir (`note.object as? Bool` → `returnLine(worn:firstHurt:)`).
+//  Kart oyuncuya "ilk" demez, saymaz, hiçbir bayrak yazmaz; yalnız daveti bir
+//  tık daha açık kurar. Bu AYRIM KASITLIDIR ve korunur.
+//
+//  NEDEN yazılı: "halka" (ring) sistemi — tören yasalarının kullanıcı-başına
+//  monotonik sunucu çapası — İKİ DEPODA DA YOKTUR (ölçüm 2026-08-22:
+//  `UserRingState|deepestIndex|crossedNow|getRingState` = 0 isabet; VAKUM:
+//  `grep -c '^model ' prisma/schema.prisma` = 129, tarama gerçekten koştu).
+//  Tek gerçek çapa `PnLCelebrationOverlay`in CİHAZ YEREL `hasSeenFirstLiquidation`
+//  bayrağıdır ve iki yönde de yanılır (yeniden kurulumda İKİNCİ KEZ "ilk" der;
+//  aynı cihazdaki ikinci hesapta töreni HİÇ oynatmaz). Mührün tamamı
+//  `RealizeSpec.firstHurt` tanımındadır.
+//
+//  ⛔ Dolayısıyla bu karta "THE FIRST FALL" rozeti/başlığı EKLENMEZ ve
+//  `firstHurt` burada kalıcılaştırılmaz: çapasız bir "ilk" iddiasını ikinci
+//  bir yüzeye kopyalamak, yanlışı iki yerde söylemek olur. Halka kurulduğunda
+//  (sunucu alanı + yalnız-sunucu geçiş anı) bu paragraf birlikte güncellenir.
+//  NÖBET: `tools/numbers/ilk_iddia_capasi_guard.py`.
+//
 
 import SwiftUI
 
