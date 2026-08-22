@@ -44,19 +44,24 @@ struct UserWallet: Decodable, Identifiable {
         Double(p1xBalance) ?? 0
     }
 
-    /// CryptoMarket'te GÖSTERİLEN bakiye.
+    /// MARKET havuzunun BÜYÜKLÜĞÜ — Cüzdan'da "%10" şeridinin sayısı.
     ///
-    /// 🔴 ESKİDEN DAĞITIM YÜZDESİNDEN TÜRETİLİYORDU ve harcama tavanıyla
-    /// AYRIŞIYORDU (2026-08-22): bu hesap `totalBalance * percentage / 100`
-    /// diyordu, `marketAvailableBalance` ise MARKET havuz satırını okuyordu —
-    /// iki ekran aynı para için iki farklı sayı gösteriyordu. Ölçüm ikisinin
-    /// de YANLIŞ kaynağa baktığını gösterdi; sunucu tavanı toplam sermayenin
-    /// %10'undan açık marjı düşerek buluyor ve istemci onu hesaplayamıyor.
+    /// ⚠ `marketAvailableBalance` İLE AYNI ŞEY DEĞİLDİR ve olmamalıdır.
+    /// Havuzda duran para ile ŞU AN harcanabilen para farklıdır: açık bir
+    /// pozisyonun marjı havuzdadır ama yeni emre veremezsin.
     ///
-    /// Artık sunucunun söylediği sayı KULLANILIR; eski türetme yalnız o sayı
-    /// gelmediğinde (eski sunucu) devrede kalır — davranış geriye uyumlu.
+    /// 🔴 BU AYRIM BİR KEZ SİLİNDİ (2026-08-22, aynı gün geri alındı).
+    /// Önce ikisi "aynı para için iki farklı sayı" sanıldı ve İKİSİ DE
+    /// sunucunun `marketAvailableP1x` alanına bağlandı. O alan
+    /// `getAvailableMarketMargin` = `maxRisk − usedMargin`, yani havuzun
+    /// boyu değil KALANI. Sonuç: 1.000 P1X'i olan ve 40 P1X'i açık
+    /// pozisyonda duran oyuncunun Cüzdan'ında %90 şeridi 900, %10 şeridi
+    /// 60 yazıyordu — toplam 960. **60 P1X ekranda buharlaşıyordu.**
+    ///
+    /// Ders: iki sayının farklı olması tek başına kusur değildir; önce
+    /// NEYİ ölçtükleri sorulur. Bu satır bir daha birleştirilmez —
+    /// `tools/numbers/cuzdan_havuz_guard.py` nöbeti kırılmadan olmaz.
     var marketPoolAllocation: Double {
-        if let sunucu = marketAvailableP1x, let v = Double(sunucu) { return v }
         guard isBarbellActive else { return 0 }
         if let dist = distributions?.first(where: { $0.pool == "MARKET" }) {
             return totalBalanceDouble * Double(dist.percentage) / 100.0
@@ -76,9 +81,17 @@ struct UserWallet: Decodable, Identifiable {
     ///
     /// 🔴 BARBELL KAPALIYKEN TÜM BAKİYEYİ DÖNÜYORDU — oysa sunucu o hâlde
     /// manuel emri TAMAMEN reddediyor (403 BARBELL_OFF). Yani istemci,
-    /// sunucunun onurlandırmayacağı bir tavan vaat ediyordu; oyuncu sayıyı
-    /// yazıp dokunduğunda hata alırdı. Sunucunun söylediği sayı artık
-    /// birinci sırada ve o hâlde "0" geliyor.
+    /// sunucunun onurlandırmayacağı bir tavan vaat ediyordu. Sunucunun
+    /// söylediği sayı artık birinci sırada ve o hâlde "0" geliyor.
+    ///
+    /// ⚠ VE DÜRÜST SINIR (ölçüldü): barbell kapalıyken bu dal oyuncuya
+    /// ULAŞMIYOR — `CryptoView` LONG/SHORT'u önden yakalayıp `switch.2`
+    /// sayfasını açıyor ("Cüzdana git" butonlu), `LongShortSheet` hiç
+    /// doğmuyor. Yani buradaki "0" bir çıkmaz ÜRETMEZ; yalnız model
+    /// sunucuyla aynı şeyi söylesin diye doğru. Numpad'in tavanı
+    /// görünürken barbell daima AÇIKTIR.
+    ///
+    /// ⚠ Havuzun BÜYÜKLÜĞÜ için `marketPoolAllocation` — birleştirilmez.
     var marketAvailableBalance: Double {
         if let sunucu = marketAvailableP1x, let v = Double(sunucu) { return v }
         if isBarbellActive {
