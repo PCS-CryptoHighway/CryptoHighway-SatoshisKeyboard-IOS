@@ -15,6 +15,7 @@ struct SwitchAccountSheet: View {
     // DÖNÜŞSÜZDÜR (anonim uid'e bir daha girilemez). Onaysız çıkış yasak.
     var linkAccount: () -> Void = {}
     @State private var showGuestSignOutConfirm = false
+    @State private var showMemberSignOutConfirm = false
     var body: some View {
         VStack(spacing: 0){
 
@@ -26,10 +27,18 @@ struct SwitchAccountSheet: View {
                     showGuestSignOutConfirm = true
                     return
                 }
-                // FIX (audit LOW): sheet signOut'tan ÖNCE kapatılır (önceden açık kalıp
-                // yalnız app-wide nav-reset'e güveniyordu).
-                dismiss()
-                SessionManager.shared.signOut()
+                // 🔴 KAYITLI OYUNCU DA ONAY GÖRÜR (2026-08-22).
+                // Onay YALNIZ misafir dalında vardı; kayıtlı oyuncu tek dokunuşla
+                // oturumdan düşüyordu ([[feedback-ikiz-ekran]]: tek yerde kapatılan
+                // kusur ikizinde yaşar — burada ikiz başka ekran değil, AYNI butonun
+                // öbür kolu).
+                //
+                // ⚠ GEREKÇE GERİ-DÖNÜŞSÜZLÜK DEĞİL. Misafirin metni
+                // (`guest.signout.body`) *"there is no way back in"* diyor ve bu
+                // kayıtlı oyuncu için YANLIŞ olur — e-posta/Apple/Google ile geri
+                // girer. Onayın sebebi YANLIŞ DOKUNUŞ: bu sheet 180pt ve "Logout"
+                // ile "Delete Account" 16pt aralıkla yan yana duruyor.
+                showMemberSignOutConfirm = true
             } label: {
                 Text("Logout")
                     .font(.dmSans(normalize(16), weight: .bold))
@@ -88,6 +97,25 @@ struct SwitchAccountSheet: View {
             Button(AppLocale.t("common.cancel"), role: .cancel) {}
         } message: {
             Text(LocalizedStringKey("guest.signout.body"))
+        }
+        // Kayıtlı oyuncunun onayı — misafirinkiyle AYNI iskelet, İKİ buton.
+        // `guest.signout.linkFirst` BURAYA KONMAZ: kayıtlı oyuncunun bağlayacağı
+        // bir kayıt yok, o seçenek yalnız misafir dalının anlamını taşır.
+        .confirmationDialog(
+            Text(LocalizedStringKey("account.signout.title")),
+            isPresented: $showMemberSignOutConfirm,
+            titleVisibility: .visible
+        ) {
+            Button(role: .destructive) {
+                // Sıra misafir dalıyla AYNI: önce sheet kapanır, sonra oturum.
+                dismiss()
+                SessionManager.shared.signOut()
+            } label: {
+                Text(LocalizedStringKey("account.signout.confirm"))
+            }
+            Button(AppLocale.t("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(LocalizedStringKey("account.signout.body"))
         }
     }
 }

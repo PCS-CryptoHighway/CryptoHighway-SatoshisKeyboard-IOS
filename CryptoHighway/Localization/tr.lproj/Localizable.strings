@@ -1155,6 +1155,9 @@
 "guest.signout.body" = "Misafir ilerlemesi bu oturuma bağlı. Şimdi çıkarsan geri dönüş yok — önce e-posta bağla, kazandığın her şey kalsın.";
 "guest.signout.linkFirst" = "Önce kaydımı bağla";
 "guest.signout.anyway" = "Yine de çık";
+"account.signout.title" = "Çıkış yapılsın mı?";
+"account.signout.body" = "Kaydın hesapta kalır. Aynı e-posta, Apple ya da Google ile geri gir, her şey bıraktığın yerde.";
+"account.signout.confirm" = "Çıkış yap";
 
 /* MİSAFİR S8 — isim töreni */
 "identity.claim.title" = "İsmini talep et.";

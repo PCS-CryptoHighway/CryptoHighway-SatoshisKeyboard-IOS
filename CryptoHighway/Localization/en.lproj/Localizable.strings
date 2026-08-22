@@ -1140,6 +1140,9 @@
 "guest.signout.body" = "Guest progress is tied to this session. Sign out now and there is no way back in — link an e-mail first to keep everything you earned.";
 "guest.signout.linkFirst" = "Link my record first";
 "guest.signout.anyway" = "Sign out anyway";
+"account.signout.title" = "Sign out?";
+"account.signout.body" = "Your record stays on the account. Sign back in with the same e-mail, Apple or Google and everything is where you left it.";
+"account.signout.confirm" = "Sign out";
 
 /* MİSAFİR S8 — isim töreni */
 "identity.claim.title" = "Claim your name.";
