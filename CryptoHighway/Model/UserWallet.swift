@@ -63,18 +63,44 @@ struct UserWallet: Decodable, Identifiable {
     /// `tools/numbers/cuzdan_havuz_guard.py` nöbeti kırılmadan olmaz.
     var marketPoolAllocation: Double {
         guard isBarbellActive else { return 0 }
-        if let dist = distributions?.first(where: { $0.pool == "MARKET" }) {
-            return totalBalanceDouble * Double(dist.percentage) / 100.0
-        }
+        if let pay = dagitimPayi("MARKET") { return totalBalanceDouble * pay }
         return totalBalanceDouble * 0.1
     }
 
-    /// Allocated balance for SIGNAL pool based on distribution percentages.
+    /// SIGNAL havuzunun büyüklüğü — Cüzdan'da "%90" şeridinin sayısı.
     var signalPoolAllocation: Double {
-        if let dist = distributions?.first(where: { $0.pool == "SIGNAL" }) {
-            return totalBalanceDouble * Double(dist.percentage) / 100.0
-        }
+        if let pay = dagitimPayi("SIGNAL") { return totalBalanceDouble * pay }
         return totalBalanceDouble * (isBarbellActive ? 0.9 : 1.0)
+    }
+
+    /// Dağıtım tablosundaki pay — **tablo anlamlı DEĞİLSE `nil`**.
+    ///
+    /// 🔴 BU KAPI OLMADAN CÜZDAN TÜM PARAYI SIFIR GÖSTERİYORDU (2026-08-22).
+    /// Zincir üç halkalıydı ve üçü de tek tek ölçüldü:
+    ///   1. Sunucu her hesabı `percentage: pool === 'MAIN' ? 100 : 0` ile
+    ///      yaratıyor → MARKET ve SIGNAL satırları VAR, değerleri **0**.
+    ///   2. `setDistribution` ucu var ama iOS onu **hiç çağırmıyor**
+    ///      (repo taraması: 0 çağrı) → sıfırlar ömür boyu kalıyor.
+    ///   3. Sunucunun GERÇEK kuralı sabit: `BARBELL_RISK_PERCENT = 0.10`.
+    ///      `getMaxMarketRisk` dağıtım tablosuna **bakmıyor** bile.
+    /// Yani istemci, sunucunun kullanmadığı ölü bir tabloyu birinci sırada
+    /// okuyordu: `first(where:)` satırı BULUYOR, yüzde 0, sonuç 0. Ekran
+    /// "%90" yazıp altına 0, "%10" yazıp altına 0 basıyordu — 1.000 P1X'i
+    /// olan oyuncunun Cüzdan'ında **hiçbir yerde para görünmüyordu**.
+    ///
+    /// Ders (`?? 0` ailesinin akrabası): bir kaydın VAR OLMASI, o kaydın
+    /// ANLAMLI olduğunu göstermez. `first(where:)` bulduğu için "veri var"
+    /// sanılıyordu; oysa bulunan şey hiç doldurulmamış bir varsayılandı.
+    ///
+    /// Kapı toplam üzerinedir, tek havuz üzerine değil: bir gün
+    /// `setDistribution` kullanılırsa (%70/%30 gibi) tablo devreye girer;
+    /// bugün olduğu gibi hepsi 0 iken barbell kuralı konuşur.
+    private func dagitimPayi(_ havuz: String) -> Double? {
+        guard let dagitimlar = distributions else { return nil }
+        let oyunHavuzlari = dagitimlar.filter { $0.pool == "MARKET" || $0.pool == "SIGNAL" }
+        guard oyunHavuzlari.reduce(0, { $0 + $1.percentage }) > 0 else { return nil }
+        guard let d = oyunHavuzlari.first(where: { $0.pool == havuz }) else { return nil }
+        return Double(d.percentage) / 100.0
     }
 
     /// Manuel (MARKET) işlemler için harcanabilir tavan.

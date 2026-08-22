@@ -98,8 +98,34 @@ def main() -> int:
 
     havuz = govde(kod, "var marketPoolAllocation: Double")
     tavan = govde(kod, "var marketAvailableBalance: Double")
+    sinyal = govde(kod, "var signalPoolAllocation: Double")
+    pay = govde(kod, "private func dagitimPayi(")
 
     ihlaller: list[str] = []
+
+    # ── 5. ÖLÜ DAĞITIM TABLOSU KAPISI
+    # Sunucu her hesabı `percentage: pool === 'MAIN' ? 100 : 0` ile yaratır ve
+    # iOS `setDistribution`u HİÇ çağırmaz → MARKET/SIGNAL satırları VAR ama 0.
+    # Kapı olmadan `first(where:)` o satırı bulur, `× 0/100` yapar ve Cüzdan
+    # oyuncunun TÜM parasını sıfır gösterir ("%90 · 0" · "%10 · 0").
+    if pay is None:
+        ihlaller.append(
+            "`dagitimPayi(_:)` yok. Havuz payları dağıtım tablosunu doğrudan okuyorsa, "
+            "sunucunun hiç doldurmadığı 0'lar Cüzdan'da tüm parayı sıfır gösterir."
+        )
+    elif not re.search(r">\s*0", pay):
+        ihlaller.append(
+            "`dagitimPayi(_:)` anlamlılık kapısı taşımıyor (`> 0` yok). Bir kaydın VAR "
+            "OLMASI anlamlı olduğunu göstermez — doldurulmamış varsayılan 0'lar geçer."
+        )
+    for ad, g in (("marketPoolAllocation", havuz), ("signalPoolAllocation", sinyal)):
+        if g is None:
+            ihlaller.append(f"`{ad}` bulunamadı — yeniden adlandırıldıysa nöbet güncellenmeli.")
+        elif "dagitimPayi" not in g:
+            ihlaller.append(
+                f"`{ad}` dağıtım tablosunu KAPISIZ okuyor (`dagitimPayi` çağrısı yok). "
+                "Sunucudaki 0'lar doğrudan ekrana düşer."
+            )
     if havuz is None:
         ihlaller.append("`marketPoolAllocation` bulunamadı — yeniden adlandırıldıysa nöbet güncellenmeli.")
     if tavan is None:
