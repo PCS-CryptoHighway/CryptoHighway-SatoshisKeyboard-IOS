@@ -75,13 +75,17 @@ ANAHTAR_CAGRISI = re.compile(r'(?:AppLocale\.t|LocalizedStringKey)\(\s*"([^"\n]+
 # sahibi başka bir kalem" demektir. Liste ÇÜRÜRSE nöbet kırmızı yanar:
 # izinli bir yüzey dört parçayı kazandığı anda satırın SİLİNMESİ istenir,
 # yoksa liste zamanla gerçek bulguları gömen bir battaniyeye dönüşür.
-IZIN = {
-    "CryptoHighway/View/Main/Profile/ProfileSubViews/RewardsView.swift::emptyState":
-        "2026-08-22 · Ödül kampanyaları boş durumu glif+iki metin taşıyor ama "
-        "KAPISI yok. Kapı 'nereye' gitmeli sorusu ölçülmedi (kampanya listesi "
-        "sunucudan gelir; oyuncunun tetikleyebileceği bir eylem OLMAYABİLİR). "
-        "PK-gorsel-10'un dosya kapsamı dışında — uydurma bir CTA eklemektense "
-        "borç ADIYLA yazılıyor.",
+IZIN: dict[str, str] = {
+    # ÖDENDİ · 2026-08-22 · PK-gorsel-11 — RewardsView::emptyState buradaydı:
+    # "glif+iki metin var ama KAPISI yok; kapı NEREYE gitmeli ölçülmedi".
+    # Cevap ölçüldü ve kapı takıldı: SEASON canlıysa Highway Pass, değilse LFA
+    # (her koşulda canlı olan tek yüzey). Satır SİLİNDİ — çünkü bu nöbet
+    # bayat izni İHLAL sayar; borç kapandığı an listede kalmak, gerçek
+    # bulguları gömen bir battaniye üretirdi.
+    #
+    # Sözlük BOŞ ama YAŞIYOR (dönüştür-silme): mekanizma yerinde durur, bir
+    # sonraki bilinen-borç gerekçesiyle buraya yazılır. Boş olması ölçümü
+    # zayıflatmaz — ölçümün tabanı ADAY_TABANI'dır, bu liste değil.
 }
 
 

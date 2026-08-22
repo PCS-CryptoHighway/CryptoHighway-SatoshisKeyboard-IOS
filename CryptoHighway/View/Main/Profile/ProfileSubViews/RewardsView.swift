@@ -9,6 +9,10 @@ struct RewardsView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @StateObject private var rewardVM = RewardViewModel()
+    // Boş durumun çıkış kapısı SEASON'ın canlı olup olmadığına göre dallanır
+    // (bkz. `sezonCanli`). Singleton + 30sn bayatlık penceresi: ekran başına
+    // yeni bir ağ yükü değil, uygulama genelinde zaten sıcak olan kaynak.
+    @ObservedObject private var passVM = HighwayPassViewModel.shared
 
     var body: some View {
         ZStack {
@@ -65,11 +69,24 @@ struct RewardsView: View {
         }
         .onAppear {
             rewardVM.fetchCampaigns()
+            // Kampanya listesi boş çıkarsa `emptyState` SEASON'ın canlı olup
+            // olmadığını bilmek zorunda: bilmeden basılan buton oyuncuyu boş
+            // ekrandan BAŞKA bir boş ekrana gönderir (emsal kusur:
+            // LiveEventCalendarView `noRunningEventBlock`, 2026-08-22).
+            passVM.fetchIfStale()
         }
         .pageTitle(AppLocale.t("page.rewards"))
     }
 
     // MARK: - Empty State
+
+    /// Highway Pass (SEASON fazı) ŞU AN gerçekten açık mı.
+    ///
+    /// Kapının nereye gideceği bu bayrakla belirlenir. SideMenuView aynı
+    /// gerçeği zaten uyguluyor: `seasonVM.available` false iken Highway-Pass
+    /// SATIRI HİÇ ÇİZİLMİYOR ("çift karanlık"). Kapalı bir fazın yüzeyine
+    /// yönlendirmek, o disiplini boş durumdan delmek olurdu.
+    private var sezonCanli: Bool { passVM.available }
 
     private var emptyState: some View {
         VStack(spacing: normalizeHeight(12)) {
@@ -86,6 +103,49 @@ struct RewardsView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(32))
+
+            // PK-gorsel-11 (2026-08-22) — KUSUR: bu boş durum ÇIKIŞSIZDI.
+            // Glif + başlık + sebep vardı, kapı yoktu: oyuncu "kampanya yok"
+            // deyip geri dönüyordu. Depoda şablonun dört emsali vardı
+            // (Inventory · Wallet · CreateStoreItem · Forge) — eksik olan
+            // bilgi değil, bu yüzeye uygulanmasıydı. Buton grameri
+            // `Inventory.inventoryEmptyState`ten kopyalandı; yeni tasarım
+            // icat edilmedi. brandGold KULLANILMAZ (yalnız KAZANILANA
+            // ayrılmış aksan).
+            //
+            // 🔴 KAPI KOŞULLU. Kalemin tarifi koşulsuz `pushHighwayPass()`
+            // diyordu; aynı biçim LiveEventCalendarView'da BİR KUSUR olarak
+            // kapatılmıştı (boş ekran → basınca BAŞKA boş ekran). Kampanya
+            // listesi ile SEASON bayrağı birbirinden bağımsız: sezon
+            // kapalıyken kapı, her koşulda canlı olan tek yüzeye (LFA)
+            // açılır. Metin de o dala göre seçilir — CTA YÖN gösterir,
+            // ödülün VARLIĞINI iddia etmez (kampanyayı sunucu doğurur).
+            Button {
+                if sezonCanli {
+                    router.pushHighwayPass()
+                } else {
+                    router.pushLFA()
+                }
+            } label: {
+                HStack(spacing: 6) {
+                    // Highway Pass'in kanonik glifi "flag.checkered"
+                    // (SideMenuView + HighwayPassView); LFA dalında emsal
+                    // dört yüzeyin kullandığı "scope".
+                    Image(systemName: sezonCanli ? "flag.checkered" : "scope")
+                    Text(sezonCanli
+                         ? AppLocale.t("rewards.empty.cta")
+                         : AppLocale.t("empty.cta.openLFA"))
+                }
+                .font(.inter(normalize(13), weight: .black))
+                .foregroundStyle(.colorBackgroundDark)
+                .padding(.horizontal, normalizeWidth(18))
+                .padding(.vertical, normalizeHeight(12))
+                .background(
+                    Capsule().fill(Color.brandCyan)
+                )
+            }
+            .buttonStyle(LFAPressStyle())
+            .padding(.top, normalizeHeight(8))
         }
         .padding(.top, normalizeHeight(40))
     }

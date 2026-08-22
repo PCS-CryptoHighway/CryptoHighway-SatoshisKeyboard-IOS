@@ -1,6 +1,30 @@
-7
+6
+# ulasilabilir: 1
+# hedef: 5 · tarih: 2026-10-31
 # strings_doctor C11 tabanı — enterpolasyonlu ham nesir.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
+#
+# 2026-08-22 · 7 → 6 DÜŞÜŞÜ BORÇ ÖDEMESİ DEĞİL, ALET DÜZELTMESİDİR.
+#   (Dosyanın sonundaki mandal notu "kazanç" diyor — kayıt burada
+#    düzeltiliyor. Bu dosyanın 2026-08-17 notu 0 → 7 YÜKSELTMESİNİ de aynı
+#    dürüstlükle yazmıştı: "sayı ARTMADI, GÖRÜNÜR OLDU". Bu, onun simetriği.)
+#   Kalan-metin hesabı `re.sub(r"\\\([^)]*\)")` ile yapılıyordu; `[^)]*` İLK
+#   kapanışta durduğu için iç içe çağrıda kod artığı metne karışıyordu:
+#     AchievementsView:197 → kalan `· /" : ZeroLaw.toTarget(catTotal))`
+#     FPSCounterHUD:277    → kalan `min ))`
+#   İkisi de eşiği geçiyordu; oysa "kelimeler" Swift TANIMLAYICISIYDI.
+#   `interp_sil` (parantez dengeli) ile kalan sırasıyla `·` ve `min` oldu —
+#   ikisi de nesir değil. Sayı düşmedi; YANLIŞ SAYILAN İKİ KALEM ÇIKTI.
+#
+#   ⚠ KUSURU GÖRÜNÜR YAPAN ŞEY BİR YENİDEN ADLANDIRMAYDI: aynı turda
+#   `FpsCounterOverlay.swift` → `FPSCounterHUD.swift` oldu ve C11'in SATIR
+#   KAPSAMLI muafiyeti (`FPSCounter` deseni satırda aranır) o satıra
+#   ulaşamadı; sayı KOD DEĞİŞMEDEN 7 → 8 çıktı. Ölçüm dosya adına bağlıysa
+#   ölçüm değildir — o yüzden muafiyet listesi uzatılmadı, HESAP düzeltildi.
+#
+# hedef 5 = "oyuncunun AÇTIĞI tek kalem (LongShortSheet) kapansın". Kalan 5
+#   enterpolasyonlu ETİKETtir (TRIAL ACTIVE · MANTRAS EARNED · "/ member" ·
+#   STAND THIS WEEK · +N Gold) ve toplu çeviri format-argüman riski taşır.
 #
 # 🔴 TABAN 0 → 7 YÜKSELTİLDİ (2026-08-17) — VE SEBEBİ KOD DEĞİL, ALET.
 #
@@ -21,3 +45,5 @@
 #
 # YÜKSELTME BİLİNÇLİ BİR KARARDIR (dosyanın kendi kuralı). Buradaki gerekçe:
 # sayı ARTMADI, GÖRÜNÜR OLDU. Kod dünkünden kötü değil; kapı dünkünden keskin.
+# 2026-08-22 · ULAŞILABİLİR tabanı doğdu: 1
+# 2026-08-22 · MANDAL: taban 7 → 6 — strings_doctor otomatik kilitledi (kazanç geri alınamaz).

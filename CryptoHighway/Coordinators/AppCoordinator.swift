@@ -49,6 +49,10 @@ final class AppCoordinator: Coordinator {
     private var savedViewController: UIViewController?
     /// MaintenanceView gösterilip gösterilmediğini takip eder
     private var isShowingNoInternet: Bool = false
+    /// Zorla-güncelleme perdesi açık mı — TERMİNAL durumdur, geri dönüşü yoktur.
+    /// `isShowingNoInternet`den ayrı tutuluyor: o perde geçicidir ve
+    /// `restorePreviousView()` onu kaldırır; bu perde kaldırılmaz.
+    private var isShowingForceUpdate: Bool = false
 
     init(window: UIWindow?) {
         self.window = window
@@ -69,6 +73,101 @@ final class AppCoordinator: Coordinator {
         let splashHost = UIHostingController(rootView: splash)
         window?.rootViewController = splashHost
         window?.makeKeyAndVisible()
+        // Sürüm kapısı KÖK KURULDUKTAN SONRA çağrılır. Sırası ters olsaydı
+        // DEBUG probe dalı (senkron) perdeyi kurar, hemen ardından splash onu
+        // EZERDİ — kanıt karesi hiç görünmezdi.
+        self.checkMinVersionGate()
+    }
+
+    // MARK: - Zorla Güncelleme (minVersion)
+
+    /// ═══ NEDEN VAR ═══════════════════════════════════════════════════════
+    /// Sahadaki bozuk bir build'i durduracak TEK mekanizma buydu ve ölüydü:
+    /// `AppInfoViewModel.getAppInfo()` hiçbir yerden çağrılmıyor, `minVersion`
+    /// hiçbir yerde okunmuyordu (2026-08-22 · PK-guvenlik-02). Sunucu doğru
+    /// cevabı veriyordu, dinleyen yoktu.
+    ///
+    /// ═══ AN-0'A AĞIR YÜK BİNMEZ ══════════════════════════════════════════
+    /// Çağrı ATEŞLE-UNUT: `startPrefetchingData`ın `withTaskGroup`ına
+    /// KATILMIYOR, `isDataFetchFinished` kapısına dokunmuyor. Cevap gecikirse
+    /// ya da hiç gelmezse oyun bugünküyle birebir aynı hızda açılır.
+    private func checkMinVersionGate() {
+        #if DEBUG
+        // ── UI-PROBE (yalnız DEBUG) — İKİ YÖNLÜ kanıt karesi içindir.
+        //   simctl launch <sim> com.pcs.cryptohighway -minVersionProbe 99.0.0 → perde
+        //   simctl launch <sim> com.pcs.cryptohighway -minVersionProbe 1.0.0  → normal akış
+        // Tek kare KABUL EDİLMEZ: "her zaman perde gösteren" kırık bir
+        // uygulama da tek kareyi geçerdi.
+        //
+        // Probe kapıyı BYPASS ETMEZ — gerçek `SemanticVersion.isBelow`
+        // karşılaştırmasını koşar, yalnız ağ cevabının yerine sabit bir
+        // sürüm koyar. Böylece kare, sahada koşacak mantığın kanıtıdır.
+        if let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-minVersionProbe"),
+           ProcessInfo.processInfo.arguments.indices.contains(ix + 1) {
+            let enjekte = ProcessInfo.processInfo.arguments[ix + 1]
+            if SemanticVersion.isBelow(appInfoVM.localAppVersion, enjekte) {
+                showForceUpdateGate()
+            }
+            return  // ağa BİLEREK çıkılmaz: kare deterministik olsun
+        }
+        #endif
+
+        appInfoVM.getAppInfo(onSuccess: { [weak self] in
+            self?.enforceMinVersionGate()
+        })
+    }
+
+    /// Kararın TEK noktası. `isBelowMinVersion` fail-open'dır: `appInfo` nil,
+    /// alan boş ya da ayrıştırılamaz ise `false` döner ve buradan hiçbir şey
+    /// olmaz. Bir seed hatası ("minVersion" = "" / "latest") oyuncuları
+    /// topluca kilitleyemez.
+    private func enforceMinVersionGate() {
+        guard appInfoVM.isBelowMinVersion else { return }
+        showForceUpdateGate()
+    }
+
+    /// ═══ NEDEN PUSH DEĞİL, KÖK DEĞİŞİMİ ══════════════════════════════════
+    /// `MainFlowRouter.pushMaintenance` bu iş için YETMEZ: oraya itilen bakım
+    /// ekranının "Try again" düğmesi `pop()` çağırır (MainFlowRouter, SEMBOL
+    /// `case .maintenance` dalı) ve geri jesti de açıktır. Yani zorla-güncelleme
+    /// duvarı tek dokunuşla aşılırdı — VAR OLAN ama ANLAM TAŞIMAYAN bir kapı.
+    /// Emsal olarak bu dosyanın kendi `showNoInternetView()` mekanizması
+    /// kullanılıyor: kökün kendisi değişir, altında yığın kalmaz.
+    ///
+    /// ═══ NEDEN "Try again" YOK (onRetry: nil) ════════════════════════════
+    /// `MaintenanceView`ın başarısızlık satırı bağlantı hikâyesine bağlıdır
+    /// ("Still no connection. Check Wi-Fi or mobile data."). Sürüm duvarında
+    /// o cümleyi basmak oyuncuya YANLIŞ sebep söylemek olurdu. Sessiz bir
+    /// düğme de butonsuz ekran kadar kötüdür (MaintenanceView'ın kendi dersi).
+    /// Bu perdenin çıkışı gerçek ve tek: App Store'dan güncellemek.
+    private func showForceUpdateGate() {
+        guard !isShowingForceUpdate else { return }
+        guard let window = window else { return }
+        isShowingForceUpdate = true
+
+        let gate = MaintenanceView(
+            title: "forceUpdate.title",
+            description: "forceUpdate.body"
+        )
+        .environment(\.locale, LanguageManager.shared.locale)
+        let hosting = UIHostingController(rootView: gate)
+
+        // Çevrimdışı perdesi açıkken kökü yazmak onu EZERDİ; sözleşme
+        // `startAuthFlow`/`startMainFlow` ile aynı: dönülecek ekranı değiştir.
+        if isShowingNoInternet {
+            savedViewController = hosting
+            return
+        }
+
+        UIView.transition(
+            with: window,
+            duration: 0.35,
+            options: .transitionCrossDissolve,
+            animations: {
+                window.rootViewController = hosting
+            },
+            completion: nil
+        )
     }
 
     private func observePhaseAndRoute() {
@@ -401,6 +500,12 @@ final class AppCoordinator: Coordinator {
         //     `finish()` bir daha çalışmaz → çıkışsız donma).
         // Çözüm mevcut sözleşmeyi kullanır: perde kalkınca dönülecek ekranı
         // TAZE olanla değiştir, kökü şimdi değiştirme.
+        // SÜRÜM DUVARI ÜSTÜNE KÖK YAZILMAZ. Kapı splash sırasında kapanabilir
+        // ve faz makinesi bundan habersiz akmaya devam eder; guard olmasaydı
+        // duvar SESSİZCE auth ekranıyla değiştirilirdi. `savedViewController`a
+        // da yazılmaz — bu perdenin arkasına dönülecek bir ekran YOKTUR.
+        if isShowingForceUpdate { return }
+
         if isShowingNoInternet {
             savedViewController = hosting
             return
@@ -467,6 +572,13 @@ final class AppCoordinator: Coordinator {
         // içindeki aynı blokta yazılı. Bu dal daha tehlikelidir: soğuk açılışta
         // faz ~16 sn sonra `.signedIn` olur, yani uçak modunda açan oyuncuda
         // perde SESSİZCE oyunla değiştirilir ve bayat splash tuzağı kurulur.
+        // SÜRÜM DUVARI ÜSTÜNE KÖK YAZILMAZ — gerekçe `startAuthFlow` içindeki
+        // aynı guard'da yazılı. Bu dal daha tehlikelidir: `/app-info` cevabı
+        // prefetch'ten önce gelirse duvar kurulur, ~16 sn sonra faz `.signedIn`
+        // olur ve guard olmasaydı oyun duvarın üstüne SESSİZCE açılırdı — yani
+        // zorla-güncelleme kolu bir zamanlama yarışına bağlı olurdu.
+        if isShowingForceUpdate { return }
+
         if isShowingNoInternet {
             savedViewController = hosting
             return

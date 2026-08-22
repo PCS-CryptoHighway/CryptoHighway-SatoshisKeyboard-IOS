@@ -402,18 +402,36 @@ final class UserViewModel: ObservableObject {
 
                 switch completion {
                 case .finished:
-                    self.isDeleteAuthUserLoading = false
-                    if wasAnonymous {
-                        // B6 — silmek silmektir: bu açılışta otomatik misafir
-                        // yaratımı bastırılır + cihaz işaretleri temizlenir
-                        // (silinen hesap taze 3000 P1X ile DİRİLEMEZ).
-                        GuestSession.isAutoRecoverySuppressed = true
-                        GuestSession.clearDeviceMarkers()
-                    }
-                    onSuccess?()
+                    self.finishFirebaseDelete(
+                        wasAnonymous: wasAnonymous, onSuccess: onSuccess)
 
                 case .failure(let error):
                     let nsError = error as NSError
+
+                    // 🔴 "HESAP YOK" ARTIK BAŞARIDIR (2026-08-22).
+                    //
+                    // Sunucu `deleteUser` bu turda Firebase hesabını KENDİSİ
+                    // siliyor (istemciye bırakılan silme, silme değil dilekti:
+                    // uygulama kapanırsa ya da oyuncu alert'i kapatırsa uid
+                    // Firebase'de kalıyordu). Sonuç olarak buradaki İKİNCİ
+                    // çağrı artık normal şartlarda `userNotFound` (17011) ile
+                    // döner.
+                    //
+                    // Kod bunu bilmeseydi `else` dalına düşerdi ve dal
+                    // `deleteStrandedAfterDataWipe = true` yazıyor — yani
+                    // hesabı SORUNSUZ silinmiş oyuncuya "veri gitti, oturum
+                    // kaldı" hata alert'i gösterilirdi. Silmenin BAŞARILI
+                    // olduğu an, silmenin başarısız olduğu anla aynı görünürdü.
+                    //
+                    // ⚠ KAPSAM DAR TUTULDU: yalnız `userNotFound`. "Token
+                    // süresi doldu" gibi belirsiz kodlar burada BAŞARI
+                    // sayılmaz — onlar hesabın hâlâ var olduğu anlamına
+                    // gelebilir ve mahsur uyarısı orada hâlâ doğrudur.
+                    if nsError.code == AuthErrorCode.userNotFound.rawValue {
+                        self.finishFirebaseDelete(
+                            wasAnonymous: wasAnonymous, onSuccess: onSuccess)
+                        return
+                    }
 
                     // KOD 17014: Recent Login Required
                     if nsError.code
@@ -449,6 +467,26 @@ final class UserViewModel: ObservableObject {
             } receiveValue: { _ in
             }
             .store(in: &cancellables)
+    }
+
+    /// Firebase hesabının ARTIK OLMADIĞI hâlin TEK çıkışı.
+    ///
+    /// İki yol buraya varır ve ikisi de aynı gerçeği anlatır: silme başarıyla
+    /// tamamlandı (`.finished`), ya da hesabı sunucu zaten silmişti
+    /// (`userNotFound`). Aynı üç adım iki yerde ayrı ayrı yazılsaydı biri
+    /// güncellenip diğeri unutulurdu — özellikle `GuestSession` bastırması:
+    /// unutulan dalda silinen misafir bir sonraki açılışta taze 3000 P1X ile
+    /// DİRİLİRDİ.
+    private func finishFirebaseDelete(wasAnonymous: Bool, onSuccess: (() -> Void)?) {
+        isDeleteAuthUserLoading = false
+        if wasAnonymous {
+            // B6 — silmek silmektir: bu açılışta otomatik misafir yaratımı
+            // bastırılır + cihaz işaretleri temizlenir (silinen hesap taze
+            // 3000 P1X ile DİRİLEMEZ).
+            GuestSession.isAutoRecoverySuppressed = true
+            GuestSession.clearDeviceMarkers()
+        }
+        onSuccess?()
     }
 
     // UI'dan OAuth Credential Gelince Çağrılacak Fonksiyon (Apple / Google)

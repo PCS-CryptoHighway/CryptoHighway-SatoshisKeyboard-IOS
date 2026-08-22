@@ -566,10 +566,16 @@ struct MainTabView: View {
             // yok, omegatsu WS event'ini gözler; Order yoksa/kapalıysa sıfır iz).
             OrderContributionToastHost()
         }
-        .overlay(alignment: .topTrailing) {
-            // DEV — gerçek fps sayacı (perf doğrulaması). FpsDebug.on ile kapatılır.
-            if FpsDebug.on { FpsCounterOverlay() }
-        }
+        // SÖKÜLDÜ — İKİNCİ fps sayacı buraya monte oluyordu (bayrakla kapalı bir
+        // dev overlay'i). Kaldırıldı çünkü ÖLÇTÜĞÜ ŞEYİ BOZUYORDU: açıldığında
+        // bu kökün overlay zincirine @StateObject + 2Hz @Published bir gövde
+        // ekliyordu — build 212/214'te "Activity açılmıyor" olarak kayda geçen
+        // desenin ta kendisi (bkz. Components/Settings/FPSCounterHUD.swift
+        // başlığı). Tek ölçüm aleti artık O: SwiftUI ağacının tamamen dışında,
+        // ayrı passthrough UIWindow'da. Sahip olduğu tek benzersiz yetenek olan
+        // hitch biriktirmesi oraya TAŞINDI (silinmedi), min fps de eklendi.
+        // BURAYA YENİ FPS/HUD OVERLAY'İ EKLENMEZ — kök hiyerarşiye reaktif
+        // kaynak eklenmez kuralı bu satırın varlık sebebidir.
         .overlay(alignment: .bottom) {
             // MONEY IN peak-end — ilk kârlı kapanışta alttan kayan Founder
             // kartı. Leaf host; MainTabView'e observation EKLENMEZ.

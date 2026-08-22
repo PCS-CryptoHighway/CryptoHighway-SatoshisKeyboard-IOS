@@ -31,10 +31,12 @@ ama SAYISI HER BUILD'DE AZALMALIDIR. C4 de öyle: mevcut cümle-anahtarlar
 tarihsel; yenisi eklenmemelidir.
 """
 
+import json
 import os
 import re
 import sys
 from collections import defaultdict
+from datetime import date
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC = os.path.join(ROOT, "CryptoHighway")
@@ -223,6 +225,197 @@ def swift_sources():
         for fn in filenames:
             if fn.endswith(".swift"):
                 yield os.path.join(dirpath, fn)
+
+
+# ═══ TABAN MANDALI · ULAŞILABİLİR YÜZEY · SON KULLANMA (2026-08-22) ═══
+#
+# KUSUR NEYDİ — üç tane, hepsi aynı yerde ve hepsi SESSİZ:
+#
+#  1. ÇIRÇIR TEK YÖNLÜ DEĞİLDİ. `cX_now < cX_base` dalı yalnız bir ÖĞÜT
+#     basıyordu: "tabanı güncelle: tools/i18n/c8_baseline.txt". Yani kazanç
+#     ELLE kilitleniyordu — ve elle yapılan hiçbir şey her turda yapılmaz.
+#     Nasıl görünüyordu: sayı 133'ten 131'e iner, kimse taban dosyasını
+#     açmaz, ertesi gün sayı yeniden 133 olur ve kapı YEŞİL kalır (taban hâlâ
+#     eski, daha yüksek sayıda). Cırcır BÜYÜMEYİ engelliyordu ama KAZANIMI
+#     KİLİTLEMİYORDU: mandalın dişi yoktu, çarkı geri dönüyordu.
+#
+#  2. HER İSABET AYNI AĞIRLIKTAYDI. Ölçüldü (2026-08-22): C8'in 131 ham
+#     nesrinin **57'si** oyuncunun gerçekten AÇTIĞI bir yüzeyde yaşıyor
+#     (yuzeyler.json — koddan ölçülmüş 131 yüzey), kalanı değil. Kapı ikisini
+#     ayırmadığı için "131" tek bir bulanık sayıydı; hangi 57'nin TR cihazda
+#     bugün İngilizce bastığı okunamıyordu.
+#
+#  3. TABANIN SON KULLANMA TARİHİ YOKTU. 131 sonsuza kadar 131 kalabilirdi ve
+#     kapı bunu BAŞARI olarak basardı ("taban 131 ile eşit", exit 0). Donan
+#     borç, eriyen borç değildir; takvimsiz taban bir hedef değil bir rafttır.
+#
+# ⚠ NEDEN ULAŞILABİLİR İSABET *BLOKLAYICI SINIFA* KONMADI
+#   Plan adımı "yuzeyler.json'da olan isabet BLOKLAYICI sınıfa girsin"
+#   diyordu. ÖNCE ÖLÇÜLDÜ (planın kendi risk notunun emri): ulaşılabilir alt
+#   küme C8'de 57, C11'de 1, C12'de 0 — toplam 58. 58 kalemi bir anda
+#   bloklayıcı yapmak `--strict`i BUGÜN kırar ve bu aletin kendi dersi şudur:
+#   "gürültülü bir bloklayıcı kapı, kapı olmamaktan kötüdür" — ilk turda
+#   devre dışı bırakılır, gerçek bulgu da onunla birlikte gömülür.
+#   Onun yerine ulaşılabilir alt küme KENDİ cırcırını alır: ARTARSA kırmızı,
+#   DÜŞERSE anında kilitlenir. Yani "131 içinde 57" artık ayrı ölçülür ve
+#   uzaktaki bir isabeti düzeltip yakındakini eklemek NET SIFIR görünmez.
+#   Zorlayan yarı bloklama değil, 3. mekanizmadır: SON KULLANMA TARİHİ.
+def interp_sil(lit, yerine=""):
+    r"""`\(…)` enterpolasyonlarını PARANTEZ DENGELİ sil.
+
+    🔴 KUSUR NEYDİ (2026-08-22): C11/C12/C13 kalan-metni `re.sub(r"\\\([^)]*\)")`
+    ile çıkarıyordu. `[^)]*` İLK kapanışta durur; iç içe çağrıda erken kapanır
+    ve KODUN ARTIĞI oyuncu metni sanılır:
+        Text("min \(Int(displayMinFps.rounded()))")  → kalan "min ))"   → 2 kelime
+        Text("\(cat.displayName) · \(…ZeroLaw.toTarget(catTotal))")
+                                                     → kalan "· /\" : ZeroLaw.toTarget(catTotal))"
+    Yani eşiği geçiren şey CÜMLE değil, kapanmamış parantez ve sızmış Swift
+    tanımlayıcısıydı. Kapı bir HUD sayacını ("min") ve saf bir `·` ayıracını
+    çevrilmemiş nesir sayıyordu.
+    NASIL GÖRÜNÜYORDU: `FpsCounterOverlay.swift` bugün `FPSCounterHUD.swift`
+    olarak yeniden adlandırıldı; C11'in satır-kapsamlı muafiyeti (`FPSCounter`
+    deseni) o satıra ulaşamadı ve sayı sessiz bir artışla 7 → 8 oldu — kod
+    değişmeden, YALNIZ dosya adı değişerek. Ölçüm dosya adına bağlıysa ölçüm
+    değildir.
+    NEDEN BU ÇÖZÜM: muafiyet listesini uzatmak (yeni dosya adını SKIP'e
+    eklemek) kusuru bir kez daha erteler — aynı artık başka bir dosyada yine
+    kelime sayılır. Dengeli silme sınıfı KAPATIR: enterpolasyonun içi kod
+    olduğu için tamamı çıkar, geriye yalnız yazarın yazdığı metin kalır.
+    """
+    out, i = [], 0
+    while i < len(lit):
+        if lit.startswith("\\(", i):
+            derinlik, j = 0, i + 1
+            while j < len(lit):
+                if lit[j] == "(":
+                    derinlik += 1
+                elif lit[j] == ")":
+                    derinlik -= 1
+                    if derinlik == 0:
+                        break
+                j += 1
+            out.append(yerine)
+            i = j + 1                    # kapanış bulunamazsa j = len → döngü biter
+        else:
+            out.append(lit[i])
+            i += 1
+    return "".join(out)
+
+
+TABAN_SAYI_RE = re.compile(r"^\s*(\d+)\s*$")
+ULASILABILIR_RE = re.compile(r"^\s*#\s*ulasilabilir:\s*(\d+)\s*$")
+HEDEF_RE = re.compile(r"^\s*#\s*hedef:\s*(\d+)\s*·\s*tarih:\s*(\d{4}-\d{2}-\d{2})\s*$")
+
+# Yüzey haritası: oyuncunun GERÇEKTEN açabildiği ekranlar, koddan ölçülmüş.
+# `CH_YUZEYLER` ile başka bir dosyaya çevrilebilir — bu bir BYPASS DEĞİLDİR:
+# gösterilen dosya okunamaz/boşsa alet exit 2 ile durur (aşağıya bak), yani
+# geçersiz bir yol kapıyı gevşetmez, KAPATIR.
+YUZEY_HARITASI = os.environ.get(
+    "CH_YUZEYLER",
+    os.path.join(os.path.expanduser("~"), ".claude", "plans", "piksel", "yuzeyler.json"))
+
+
+def taban_meta(path):
+    """Taban dosyasından `# ulasilabilir:` ve `# hedef: N · tarih: …` oku.
+
+    → (ulasilabilir | None, hedef | None, tarih | None). Satır yoksa None;
+    yokluk bir HATA değildir (sınıfın o mekanizması henüz açılmamıştır) ama
+    raporda GÖRÜNÜR — sessiz eksik, ölçülmemiş eksiktir.
+    """
+    ula = hedef = tarih = None
+    if not os.path.exists(path):
+        return ula, hedef, tarih
+    with open(path, encoding="utf-8") as f:
+        for l in f:
+            m = ULASILABILIR_RE.match(l)
+            if m and ula is None:
+                ula = int(m.group(1))
+                continue
+            m = HEDEF_RE.match(l)
+            if m and hedef is None:
+                hedef, tarih = int(m.group(1)), m.group(2)
+    return ula, hedef, tarih
+
+
+def taban_guncelle(path, yeni_sayi=None, yeni_ulasilabilir=None, not_satiri=None):
+    """Taban dosyasının SAYI satırını (ve `# ulasilabilir:` satırını) YERİNDE
+    günceller. → True: dosya değişti.
+
+    İKİ ŞEY BİLEREK BÖYLE:
+
+    1. GEREKÇE GÖVDESİ KORUNUR. Taban dosyaları bu deponun kaydıdır —
+       c8_baseline.txt'nin 2026-08-16/17 notları tabanın NEDEN düştüğünü
+       anlatır ve o metin sayının kendisinden değerlidir. Mevcut tohumlama
+       kodu `f.write(f"{n}\\n# …")` ile dosyayı YENİDEN yazıyor; mandal aynı
+       şeyi yapsaydı her düşüşte tarihi silerdi.
+    2. YAZIM ATOMİK (tmp + os.replace). Bu depoda aynı anda ondan fazla ajan
+       koşuyor; yarım yazılmış bir taban dosyası, ölçtüğü hatanın ta kendisi
+       olurdu (sayı satırı kaybolur → taban "yok" sayılır → borç yeniden
+       tohumlanır ve kazanç kaybolur).
+    """
+    if not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8") as f:
+        satirlar = f.read().split("\n")
+    degisti = False
+    sayi_idx = next((i for i, l in enumerate(satirlar) if TABAN_SAYI_RE.match(l)), None)
+    if sayi_idx is None:
+        return False                      # sayı satırı yok → dosya bozuk, DOKUNMA
+    if yeni_sayi is not None and satirlar[sayi_idx].strip() != str(yeni_sayi):
+        satirlar[sayi_idx] = str(yeni_sayi)
+        degisti = True
+    if yeni_ulasilabilir is not None:
+        ula_idx = next((i for i, l in enumerate(satirlar) if ULASILABILIR_RE.match(l)), None)
+        yeni_satir = f"# ulasilabilir: {yeni_ulasilabilir}"
+        if ula_idx is None:
+            satirlar.insert(sayi_idx + 1, yeni_satir)
+            degisti = True
+        elif satirlar[ula_idx].strip() != yeni_satir:
+            satirlar[ula_idx] = yeni_satir
+            degisti = True
+    if not degisti:
+        return False
+    if not_satiri:
+        while satirlar and satirlar[-1] == "":
+            satirlar.pop()
+        satirlar.append(not_satiri)
+        satirlar.append("")
+    tmp = f"{path}.tmp{os.getpid()}"
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write("\n".join(satirlar))
+        os.replace(tmp, path)
+    except OSError:
+        # YAZAMAMAK SESSİZ GEÇMEZ: çağıran False'u bir HATA olarak raporlar.
+        # "Kilitlendi" diye basılıp aslında kilitlenmemiş bir kazanç, bu
+        # aletin ölçmeye çalıştığı hatanın ta kendisidir.
+        if os.path.exists(tmp):
+            os.unlink(tmp)
+        return False
+    return True
+
+
+def ulasilabilir_dosyalar():
+    """Oyuncunun GERÇEKTEN açabildiği yüzeylerin dosya kümesi (ROOT-göreli).
+
+    🔴 VAKUM KORUMASI — bu deponun 1 numaralı dersi ("aracın BAŞARISIZLIĞI
+    başarısıyla aynı şekle sahip olabilir"). Boş küme "ulaşılabilir isabet
+    YOK" demek DEĞİLDİR, "ölçüm YAPILAMADI" demektir. Korumasız hâlde tuzak
+    şudur: harita okunamaz → küme boş → kesişim 0 → mandal "0 < 57, düştü!"
+    der ve tabanı 0'a KİLİTLER; kapı hem yeşil geçer hem de bir daha asla
+    bulgu üretemez. Bu yüzden burada küme döndürülmez, İSTİSNA atılır ve
+    çağıran exit 2 ile durur.
+    """
+    with open(YUZEY_HARITASI, encoding="utf-8") as f:
+        d = json.load(f)
+    ys = d.get("yuzeyler") if isinstance(d, dict) else d
+    if not isinstance(ys, list) or not ys:
+        raise ValueError(f"yüzey listesi BOŞ ya da dizi değil: {YUZEY_HARITASI}")
+    out = {os.path.relpath(os.path.join(SRC, y["dosya"]), ROOT)
+           for y in ys if isinstance(y, dict) and y.get("dosya")}
+    if not out:
+        raise ValueError(f"yüzeylerde `dosya` alanı YOK: {YUZEY_HARITASI}")
+    return out
 
 
 def main():
@@ -545,7 +738,7 @@ def main():
                         continue
                     gorulen_c11.add(m.group(1))
                     lit = m.group(1)
-                    kalan = re.sub(r"\\\([^)]*\)", "", lit).strip()
+                    kalan = interp_sil(lit).strip()   # dengeli silme — bkz. interp_sil
                     if len(kalan.split()) < 2:
                         continue
                     if not re.search(r"\b[A-Za-z]{3,}\b", kalan):
@@ -626,7 +819,7 @@ def main():
                     lit = m.group(1)
                     if TR_CHARS12.search(lit):
                         continue
-                    kalan = re.sub(r"\\\([^)]*\)", "", lit).strip()
+                    kalan = interp_sil(lit).strip()   # dengeli silme — bkz. interp_sil
                     if len(kalan.split()) < 4:
                         continue
                     if not re.search(r"\b[A-Za-z]{3,}\b", kalan):
@@ -691,7 +884,7 @@ def main():
                 continue                      # C11 / C12 alanı — çifte sayım yok
             for m in C13_LIT.finditer(line):
                 lit = m.group(1)
-                duz = re.sub(r'\\\([^)]*\)', ' ', lit)
+                duz = interp_sil(lit, " ")        # dengeli silme — bkz. interp_sil
                 kelime = re.findall(r"[A-Za-z]{3,}", duz)
                 if len(kelime) < 6:
                     continue
@@ -734,6 +927,133 @@ def main():
             f.write(f"{c8_now}\n# strings_doctor C8 tabanı — ham Text(\"nesir\") sayısı.\n"
                     f"# Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir: yeni sayıyı buraya yaz.\n")
         c8_base = c8_now
+
+    # ── MANDAL PASI ────────────────────────────────────────────────────
+    # Sıra ÖNEMLİ: bu pas, sınıf raporları BASILMADAN önce koşar. Böylece bir
+    # düşüş tespit edilip taban kilitlendiğinde aşağıdaki satır zaten
+    # "[taban N ile eşit]" basar — rapor kendi içinde tutarlı kalır ve
+    # "tabanı ELLE güncelle" öğüdü artık gerçek olmayan bir iş önermez.
+    try:
+        yuzey_dosyalari = ulasilabilir_dosyalar()
+    except Exception as e:
+        print("🔴 YÜZEY HARİTASI OKUNAMADI — ULAŞILABİLİRLİK ÖLÇÜLEMEDİ.")
+        print(f"      {type(e).__name__}: {e}")
+        print(f"      {YUZEY_HARITASI}")
+        print("      Boş/okunamayan harita 'ulaşılabilir isabet YOK' anlamına GELMEZ.")
+        print("      Alet o yüzden yeşil geçmez, exit 2 ile DURUR.")
+        return 2
+    bayat = sorted(p for p in yuzey_dosyalari if not os.path.exists(os.path.join(ROOT, p)))
+    if len(bayat) * 2 > len(yuzey_dosyalari):
+        # Yarısı diskte olmayan bir harita ölçmez, GİZLER: kesişim küçülür,
+        # ulaşılabilir sayı sahte biçimde düşer ve mandal o sahte düşüşü
+        # kilitler. Bu da vakum başarısının bir biçimidir.
+        print(f"🔴 YÜZEY HARİTASI BAYAT: {len(bayat)}/{len(yuzey_dosyalari)} dosya diskte YOK.")
+        print(f"      {YUZEY_HARITASI} yeniden üretilmeli.")
+        return 2
+
+    # ULAŞILABİLİR izleme yalnız C8/C11/C12'de AÇIK, ve sebebi kapsam değil
+    # ÖLÇÜLEBİLİRLİK: C4'ün bulgusu bir ANAHTARdır (dosyası yok, kesişim
+    # tanımsız); C9/C10/C13 bugün 0'dır (izlenecek alt küme yok, taban da
+    # sıfırın altına inemez). Üçü de sayı büyüdüğü an kendi taban dosyasına
+    # `# ulasilabilir:` satırı ister — mekanizma zaten okuyor, açmak tek satır.
+    MANDAL = [
+        ("C4", c4_now, c4_base, C4_BASELINE, False),
+        ("C8", c8_now, c8_base, BASELINE, True),
+        ("C9", c9_now, c9_base, C9_BASELINE, False),
+        ("C10", c10_now, c10_base, C10_BASELINE, False),
+        ("C11", c11_now, c11_base, C11_BASELINE, True),
+        ("C12", c12_now, c12_base, C12_BASELINE, True),
+        ("C13", c13_now, c13_base, C13_BASELINE, False),
+    ]
+    BUGUN = date.today().isoformat()
+    mandal_satirlari, hedefsiz, yeni_taban = [], [], {}
+    mandal_kirdi = False
+    if bayat:
+        mandal_satirlari.append(
+            f"⚠ yüzey haritası {len(bayat)}/{len(yuzey_dosyalari)} kalem bayat "
+            f"(ilki: {bayat[0]}) — kesişim o kadar dar ölçer")
+    for cls, now, base, path, ulasilabilir_izle in MANDAL:
+        if base is None:
+            continue                      # taban henüz doğmadı; aşağıda tohumlanır
+
+        # 1. TEK YÖNLÜ MANDAL — düşüş ANINDA kilitlenir, geri dönemez.
+        if now < base:
+            if taban_guncelle(
+                    path, yeni_sayi=now,
+                    not_satiri=f"# {BUGUN} · MANDAL: taban {base} → {now} — strings_doctor"
+                               f" otomatik kilitledi (kazanç geri alınamaz)."):
+                mandal_satirlari.append(
+                    f"✅ TABAN DÜŞÜRÜLDÜ: {cls} {base} → {now} "
+                    f"[{os.path.basename(path)} kilitlendi]")
+                base = now
+                yeni_taban[cls] = now
+            else:
+                # Yazma BAŞARISIZ (dosya salt-okunur, sayı satırı bozuk…).
+                # Bu dal sessiz kalsaydı mandal tam da engellemek için
+                # kurulduğu şeyi yapardı: kazanç kilitlenmemişken kilitlenmiş
+                # görünmek. O yüzden kırmızı, ve `--strict` altında build durur.
+                mandal_satirlari.append(
+                    f"🔴 {cls} TABANI KİLİTLENEMEDİ — {os.path.basename(path)} yazılamadı;"
+                    f" {base} → {now} kazancı KAYIT DIŞI kaldı")
+                mandal_kirdi = True
+
+        # 2. ULAŞILABİLİR ALT KÜME — kendi cırcırı.
+        if ulasilabilir_izle:
+            ula_now = sum(1 for it in findings[cls]
+                          if it.split(":")[0] in yuzey_dosyalari)
+            ula_base = taban_meta(path)[0]
+            if ula_base is None:
+                taban_guncelle(path, yeni_ulasilabilir=ula_now,
+                               not_satiri=f"# {BUGUN} · ULAŞILABİLİR tabanı doğdu: {ula_now}")
+                mandal_satirlari.append(
+                    f"· {cls} ULAŞILABİLİR tabanı DOĞDU: {ula_now}/{now}")
+            elif ula_now < ula_base:
+                taban_guncelle(path, yeni_ulasilabilir=ula_now,
+                               not_satiri=f"# {BUGUN} · MANDAL: ulasilabilir {ula_base}"
+                                          f" → {ula_now} kilitlendi.")
+                mandal_satirlari.append(
+                    f"✅ ULAŞILABİLİR DÜŞTÜ: {cls} {ula_base} → {ula_now} [kilitlendi]")
+            elif ula_now > ula_base:
+                # Toplam sabit kalırken bu sayı artabilir: uzaktaki bir isabet
+                # düzeltilip oyuncunun açtığı bir ekrana yenisi eklenirse
+                # toplam cırcır NET SIFIR görür. Bu dal tam olarak onu yakalar.
+                mandal_satirlari.append(
+                    f"🔴 {cls} ULAŞILABİLİR CIRCIR KIRILDI — taban {ula_base}, şimdi {ula_now}"
+                    f" (toplam {now}; oyuncunun AÇTIĞI yüzeyde ham nesir arttı)")
+                for it in findings[cls]:
+                    if it.split(":")[0] in yuzey_dosyalari:
+                        mandal_satirlari.append(f"      {it}")
+                mandal_kirdi = True
+            else:
+                mandal_satirlari.append(
+                    f"· {cls} ULAŞILABİLİR: {ula_now}/{now} [taban {ula_base} ile eşit]")
+
+        # 3. SON KULLANMA — taban bir raf değil, bir HEDEFTİR.
+        hedef, tarih = taban_meta(path)[1:]
+        if hedef is None:
+            hedefsiz.append(cls)
+        elif now <= hedef:
+            mandal_satirlari.append(f"· {cls} hedefi TUTTU: {now} ≤ {hedef} (tarih {tarih})")
+        elif BUGUN > tarih:
+            mandal_satirlari.append(
+                f"🔴 {cls} TABANI SON KULLANMAYI GEÇTİ — hedef {hedef} · tarih {tarih}"
+                f" · bugün {now}. Taban donmuş borç değil, ERİYEN borç olmalıydı.")
+            mandal_kirdi = True
+        else:
+            kalan = (date.fromisoformat(tarih) - date.fromisoformat(BUGUN)).days
+            # Kapı ISIRMADAN ÖNCE kendini duyurur: sürprizle kırılan bir build
+            # kapatılan bir kapıdır (C8'in kendi dersi, tersten).
+            mandal_satirlari.append(
+                f"{'⚠' if kalan <= 14 else '·'} {cls} hedefi: {now} → {hedef}"
+                f" · son {tarih} ({kalan} gün)")
+
+    c4_base = yeni_taban.get("C4", c4_base)
+    c8_base = yeni_taban.get("C8", c8_base)
+    c9_base = yeni_taban.get("C9", c9_base)
+    c10_base = yeni_taban.get("C10", c10_base)
+    c11_base = yeni_taban.get("C11", c11_base)
+    c12_base = yeni_taban.get("C12", c12_base)
+    c13_base = yeni_taban.get("C13", c13_base)
 
     failed = False
     print(f"strings_doctor — EN {len(en_keys)} anahtar · TR {len(tr_keys)} anahtar\n")
@@ -863,6 +1183,23 @@ def main():
         print(f"      {it}")
     if len(c13_items) > (KES or 10):
         print(f"      … +{len(c13_items) - (KES or 10)} daha")
+
+    # ── MANDAL RAPORU ──────────────────────────────────────────────────
+    # Yazma işi yukarıda BİTTİ; burası yalnız SONUCU basar. Ayrı bir başlık
+    # altında, çünkü bu satırlar sınıfın SAYISINI değil tabanın SAĞLIĞINI
+    # anlatır: kilitlendi mi, ulaşılabilir yarısı ne durumda, takvimi var mı.
+    print(f"\n── TABAN SAĞLIĞI (mandal · ulaşılabilir yüzey · son kullanma) "
+          f"— yüzey haritası {len(yuzey_dosyalari)} dosya")
+    for s in mandal_satirlari:
+        print(s if s.startswith("      ") else f"  {s}")
+    if hedefsiz:
+        # SESSİZ EKSİK, ÖLÇÜLMEMİŞ EKSİKTİR: takvimi olmayan sınıf raporda
+        # görünür ki "hedef koymayı unuttuk" bir daha kimseye fark edilmesin
+        # diye beklemesin. Satır bilgilendirici, kapıyı kırmaz.
+        print(f"  · SON KULLANMASI OLMAYAN SINIF: {', '.join(hedefsiz)}"
+              f" — taban dosyasına `# hedef: N · tarih: YYYY-AA-GG` satırı eklenmeli")
+    if mandal_kirdi:
+        failed = True
 
     if strict and failed:
         print("\n🔴 Bloklayıcı sınıf ya da kırılmış cırcır var — build durur.")

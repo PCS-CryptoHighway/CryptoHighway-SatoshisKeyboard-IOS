@@ -1,0 +1,51 @@
+# RDL ALERT MANDALI — TABAN + İZİN LİSTESİ
+# Okuyucu: tools/numbers/rdl_alert_guard.py   (2026-08-22, PK-gorsel-05)
+#
+# ═══ NE YAPAR ════════════════════════════════════════════════════════════════
+# [TOPLAM] ve [TABAN] MANDALDIR: serbest (muaf olmayan) sistem alert'i sayısı
+# buranın ÜSTÜNE çıkarsa nöbet kırmızı yanar; ALTINA düşerse nöbet bu dosyayı
+# kendisi günceller. Elle YUKARI çekilmez — mandalın anlamı budur.
+#
+# [IZIN] MUAFİYETTİR: burada yazılı her isabet mandalın dışında tutulur.
+# Muafiyet bir KARARDIR ve gerekçesiz verilmez — gerekçe alanı boş bırakılan
+# satır nöbeti kırmızıya döndürür.
+#
+# İzin satırı biçimi:   <dosya yolu> · <alert tetikleyici sembol> · <gerekçe>
+# Sembol, alert satırından başlayan 8 kod satırlık pencerede aranır (çok
+# satırlı `.alert(` çağrılarında tetikleyici alert satırında DEĞİL altındadır).
+# Bulgu SEMBOLLE çapalanır, satır numarasıyla değil: satır sessizce kayar.
+#
+# ⚠ MUAFİYET ÖLÇÜTÜ DAR: "hata göstermek kolayıma geliyor" bir gerekçe
+# değildir. Yalnız (a) Apple'ın zorunlu kıldığı, ya da (b) sistemin kendi
+# güvenilir chrome'unu gerektiren yıkıcı-onay/kimlik-doğrulama yüzeyleri.
+
+[TOPLAM]
+13
+
+[TABAN]
+CryptoHighway/Components/Identity/IdentityClaimSheet.swift · 1
+CryptoHighway/Components/Settings/NotificationsSettingsView.swift · 1
+CryptoHighway/Components/Settings/UpdatePasswordView.swift · 3
+CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift · 1
+CryptoHighway/View/Auth/CreateAccount/CreateAccount.swift · 1
+CryptoHighway/View/Auth/CreateAccount/StartView.swift · 1
+CryptoHighway/View/Auth/GuestEntryView.swift · 1
+CryptoHighway/View/Auth/LinkAccountSheet.swift · 1
+CryptoHighway/View/Auth/SignIn/SignIn.swift · 1
+CryptoHighway/View/Main/Profile/ProfileSubViews/AccountInfo.swift · 2
+
+[IZIN]
+# ── (b) KİMLİK DOĞRULAMA — sistemin güvenilir chrome'u
+# Bu alert bir `SecureField` taşır: oyuncu ŞİFRESİNİ buraya yazar. Parola
+# istemi, uygulamanın kendi çizdiği bir kartta sorulmaz — markasız görünmek
+# burada bir KUSUR değil, güvenlik sinyalidir (oyuncuya "bu kutuyu uygulama
+# çizmedi" demenin tek yolu). Üstelik yüzey Apple 5.1.1(v) hesap-silme
+# yeniden-doğrulamasının parçası: silme akışının zorunlu adımı.
+CryptoHighway/View/Main/Profile/ProfileSubViews/AccountInfo.swift · userVM.showReauthAlert · SecureField ile parola istemi — Apple 5.1.1(v) hesap silme reauth adımı; parola sistem chrome'unda sorulur, uygulamanın çizdiği kartta değil.
+
+# ── (b) YIKICI ONAY — `role: .destructive`
+# Barbell'i kapatmak TÜM AÇIK POZİSYONLARI kapatır: geri alınamaz bir para
+# hareketi. `role: .destructive` sistemin kırmızı yıkım işaretidir ve bu
+# uygulamanın hiçbir RDL butonu o işaretin yerini tutmaz — kendi kırmızımızı
+# çizmek, sistemin "bu geri alınamaz" sözünü TAKLİT etmek olurdu.
+CryptoHighway/Components/Signal/BarbellToggleCard.swift · $showConfirm · Tüm açık pozisyonları kapatan geri-alınamaz onay; sistemin `role: .destructive` işareti taklit edilmez.

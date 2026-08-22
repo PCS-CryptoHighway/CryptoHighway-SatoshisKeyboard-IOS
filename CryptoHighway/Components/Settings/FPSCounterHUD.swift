@@ -24,6 +24,29 @@
 //  Renk dili: yeşil = native tavanın %92'si+ (tam akıcı), amber = 55+ fps,
 //  kırmızı = altı (bütçe aşımı — hangi ekranda düştüğü canlı görülür).
 //
+//  KABUL KRİTERİ ARTIK TAM OKUNUR (bu turda kapanan kusur). Önceden bu HUD
+//  yalnız ANLIK fps basıyordu; oysa teknik sınıfın kriteri İKİ yarılı:
+//  min fps ≥ 110 VE hitch ≤ 5 ms/s. Anlık fps ikisini de ölçemez — ortalama
+//  tek kötü kareyi yutar (dinlenen ekranda 120 yazar) ve tabanı hiç göstermez.
+//  Yani kullanıcıya AÇIK olan tek alet, kriterin hiçbir yarısını okuyamıyordu.
+//  Bu yüzden:
+//    · hitch biriktirmesi (prevTarget → lateBy → hitchAccumMs → hitchMsPerSec)
+//      Components/Common/FpsCounterOverlay.swift'ten AYNEN taşındı (yeniden
+//      icat DEĞİL — aynı aritmetik),
+//    · minFps eklendi: gözlenen 0,5 sn pencerelerinin EN KÖTÜSÜ.
+//  Kaynak dosya aynı turda KALDIRILDI. Bu bir gated feature sökümü değil,
+//  TAŞIMA + ikinci yolun kapatılmasıdır: o alet `FpsDebug.on = false` ile
+//  derleme-zamanı ÖLÜYDÜ, açıldığındaysa MainTabView'ın kök overlay zincirine
+//  @StateObject + 2Hz @Published olarak monte oluyordu — yani ÖLÇTÜĞÜ ŞEYİ
+//  BOZAN yol (yukarıdaki build 212/214 dersinin ta kendisi). Buradaki
+//  ayrı-pencere mimarisi o tuzağın yokluğudur; hitch de o pencerede kalır.
+//
+//  110 EŞİĞİ BİLEREK TAŞINMADI: kaynak alet fps'i SABİT 110'a karşı ölçüyordu.
+//  Low Power Mode / termal kısıtta panel 60Hz'e kilitlenir ve KUSURSUZ 60fps
+//  o eşikte KIRMIZI görünürdü. Buradaki nominal-oransal kural (expectedFPS
+//  × 0,92) bunun zaten düzeltilmiş hâlidir ve KORUNUR; kriterin hitch yarısı
+//  ona sabit Apple eşiğiyle (5 / 10 ms/s) KESİŞİM olarak eklenir.
+//
 
 import SwiftUI
 
@@ -91,10 +114,32 @@ final class FPSMonitor: ObservableObject {
     /// UIScreen tavanına (120) karşı ölçmek kusursuz 60fps'i AMBER gösterirdi.
     /// targetTimestamp-timestamp'ten türetilir, yalnız 0.5s flush'ında yayınlanır.
     @Published var expectedFPS: Double = 0
+    /// HITCH ORANI (ms/s) — Apple'ın kendi metriği. Hitch = bu karenin, BİR
+    /// ÖNCEKİ karenin vaat ettiği teslim tarihini (targetTimestamp) KAÇIRDIĞI
+    /// süre; saniye başına biriken kaçırma milisaniyesi raporlanır. Hedef
+    /// ≤ 5 ms/s. Kriterin bu yarısı fps'ten TÜRETİLEMEZ: 120Hz'de tek bir
+    /// 40 ms'lik takılma, 0,5 sn ortalamasını ancak birkaç fps düşürür ama
+    /// oyuncunun gördüğü şey tam olarak o takılmadır.
+    @Published var hitchMsPerSec: Double = 0
+    /// TABAN fps — gözlenen 0,5 sn pencerelerinin EN KÖTÜSÜ (benchmark
+    /// dilindeki min/avg/max'ın "min"i). Kriterin birinci yarısı (min fps
+    /// ≥ 110) anlık fps ile ölçülemez: HUD'a bakıldığı an 120 yazıyor olması,
+    /// 30 sn'lik seansın hiçbir yerinde düşmediği anlamına gelmez.
+    @Published var minFps: Double = 0
 
     private var link: CADisplayLink?
     private var frames: Int = 0
     private var windowStart: CFTimeInterval = 0
+    /// Bir önceki karenin ilan ettiği teslim tarihi — hitch'in ölçüldüğü çapa.
+    private var prevTarget: CFTimeInterval = 0
+    private var hitchAccumMs: Double = 0
+    /// Ölçüm ısınması: İLK pencere tabana KATILMAZ. O pencere aletin kendi
+    /// kuruluşunu taşır (UIWindow + UIHostingController ilk layout'u), oyunun
+    /// değil; sayılırsa taban kalıcı olarak aletin doğum maliyetine çakılır ve
+    /// "min" bir daha asla oyunu ölçmez. Isınma penceresi hitch'e DAHİLDİR —
+    /// orada biriken gecikme gerçekten yaşanmıştır, taban ise kalıcı bir
+    /// rekordur; ikisinin kuralı bu yüzden farklıdır.
+    private var windowsSeen: Int = 0
 
     func start() {
         guard link == nil else { return }
@@ -105,6 +150,12 @@ final class FPSMonitor: ObservableObject {
         link = l
         frames = 0
         windowStart = CACurrentMediaTime()
+        // Taban ve hitch her koşumda SIFIRDAN başlar: arka plandan dönen bir
+        // seansın tabanı, önceki seansın en kötü penceresini miras almamalı.
+        prevTarget = 0
+        hitchAccumMs = 0
+        windowsSeen = 0
+        minFps = 0
     }
 
     func stop() {
@@ -113,16 +164,37 @@ final class FPSMonitor: ObservableObject {
         link = nil
         fps = 0
         frameMs = 0
+        hitchMsPerSec = 0
+        minFps = 0
+        prevTarget = 0
+        hitchAccumMs = 0
+        windowsSeen = 0
     }
 
     @objc private func tick(_ l: CADisplayLink) {
         frames += 1
+        // Bu kare, bir önceki karenin vaat ettiği teslim tarihinden ne kadar
+        // geç geldi? Pozitif fark = hitch. (İlk karede prevTarget yok — atla.)
+        // Flush'tan ÖNCE ve HER karede çalışmak ZORUNDA: 0,5 sn'de bir
+        // örneklenseydi kaçırmaların neredeyse tamamı hiç görülmezdi — hitch
+        // bir ORTALAMA değil, biriktirilen bir borçtur.
+        if prevTarget > 0 {
+            let lateBy = l.timestamp - prevTarget
+            if lateBy > 0 { hitchAccumMs += lateBy * 1000 }
+        }
+        prevTarget = l.targetTimestamp
+
         let now = l.timestamp
         let span = now - windowStart
         guard span >= 0.5 else { return }
         fps = Double(frames) / span
         frameMs = span * 1000.0 / Double(frames)
         expectedFPS = 1.0 / max(l.targetTimestamp - l.timestamp, 1e-6)
+        hitchMsPerSec = hitchAccumMs / span
+        windowsSeen += 1
+        // Isınma penceresi tabana katılmaz (bkz. windowsSeen gerekçesi).
+        if windowsSeen > 1 && (minFps == 0 || fps < minFps) { minFps = fps }
+        hitchAccumMs = 0
         frames = 0
         windowStart = now
     }
@@ -135,18 +207,50 @@ private struct FPSCounterBody: View {
 
     private var maxHz: Double { Double(UIScreen.main.maximumFramesPerSecond) }
 
-    private var statusColor: Color {
-        // Anlık nominal kadansa göre ölç (Low Power Mode 60Hz kilidi = 60'ta
-        // YEŞİL; sabit panel tavanına karşı değil). Fallback: UIScreen tavanı.
+    /// İlk gerçek taban yazılana kadar (ısınma penceresi) anlık fps aynalanır.
+    /// Kalıcı "0" basmak ölçümü YANLIŞ okutur — taban sıfırmış gibi görünür,
+    /// oysa henüz tek bir örnek bile yoktur.
+    private var displayMinFps: Double { monitor.minFps > 0 ? monitor.minFps : monitor.fps }
+
+    /// Kadans yarısının şiddeti: 0 = tam akıcı, 1 = orta, 2 = bütçe aşımı.
+    /// Anlık NOMİNAL kadansa göre ölçülür (Low Power Mode 60Hz kilidi = 60'ta
+    /// YEŞİL; sabit panel tavanına karşı değil). Fallback: UIScreen tavanı.
+    private func fpsSeverity(_ value: Double) -> Int {
         let nominal = monitor.expectedFPS > 0 ? monitor.expectedFPS : maxHz
-        if monitor.fps >= nominal * 0.92 { return Color.statusOk }         // tam akıcı
-        if monitor.fps >= nominal * 0.75 { return Color.brandAmberBright }  // orta
-        // `statusAlarm`, `ItemTier.primalAncient.nameColor` ile AYNI hex'i
-        // taşır (F87171) ama aynı şey DEĞİLDİR: burada anlamı "kare bütçesi
-        // aşıldı", orada "eşyanın en üst basamağı". Bir denetim bu ikisini
-        // aynı token'da birleştirmeye kalkarsa: REDDEDİLİR.
-        return Color.statusAlarm                                          // bütçe aşımı
+        if value >= nominal * 0.92 { return 0 }
+        if value >= nominal * 0.75 { return 1 }
+        return 2
     }
+
+    /// Hitch yarısının şiddeti — Apple'ın SABİT eşikleri (5 / 10 ms/s). Bu yarı
+    /// oransal DEĞİLDİR: 60Hz'e kilitli bir panelde de kaçırılan teslim tarihi
+    /// aynı milisaniyedir, kadansa göre affedilmez.
+    private var hitchSeverity: Int {
+        if monitor.hitchMsPerSec <= 5 { return 0 }
+        if monitor.hitchMsPerSec <= 10 { return 1 }
+        return 2
+    }
+
+    private func color(_ severity: Int) -> Color {
+        switch severity {
+        case 0: return Color.statusOk           // tam akıcı
+        case 1: return Color.brandAmberBright   // orta
+        default:
+            // `statusAlarm`, `ItemTier.primalAncient.nameColor` ile AYNI hex'i
+            // taşır (F87171) ama aynı şey DEĞİLDİR: burada anlamı "kare bütçesi
+            // aşıldı", orada "eşyanın en üst basamağı". Bir denetim bu ikisini
+            // aynı token'da birleştirmeye kalkarsa: REDDEDİLİR.
+            return Color.statusAlarm            // bütçe aşımı
+        }
+    }
+
+    private var statusColor: Color { color(fpsSeverity(monitor.fps)) }
+
+    /// Kapsülün kendisi KRİTERİN TAMAMINI gösterir: taban fps ve hitch iki ayrı
+    /// yarıdır, hüküm KESİŞİMLERİDİR — yani en kötü yarı. Böylece "yeşil kapsül"
+    /// tek başına "min fps ≥ 110 VE hitch ≤ 5 ms/s" demektir; anlık fps'in o an
+    /// 120 yazıyor olması hükmü yeşile çeviremez.
+    private var verdictColor: Color { color(max(fpsSeverity(displayMinFps), hitchSeverity)) }
 
     var body: some View {
         HStack(spacing: normalizeWidth(5)) {
@@ -163,13 +267,28 @@ private struct FPSCounterBody: View {
             Text(String(format: "%.1f ms", monitor.frameMs))
                 .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.6))
+            // Kriterin İKİ yarısı ayrı ayrı ve kendi rengiyle basılır — hangi
+            // yarının düştüğü tek bakışta okunsun diye. H = hitch ms/s (≤ 5),
+            // min = gözlenen en kötü pencere (≥ 110).
+            Text(String(format: "H %.1f", monitor.hitchMsPerSec))
+                .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
+                .foregroundStyle(color(hitchSeverity))
+                .contentTransition(.numericText())
+            // `verbatim:` bilerek — enterpolasyonlu `Text("…")` SwiftUI'da
+            // LocalizedStringKey başlatıcısına gider ve sözlükte olmayan bir
+            // anahtar ("min %lld") arar. Bu bir GELİŞTİRİCİ aleti; çeviri
+            // envanterine hayalet anahtar sokmaz.
+            Text(verbatim: "min \(Int(displayMinFps.rounded()))")
+                .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
+                .foregroundStyle(color(fpsSeverity(displayMinFps)))
+                .contentTransition(.numericText())
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(4))
         .background(
             Capsule()
                 .fill(Color.black.opacity(0.55))
-                .overlay(Capsule().stroke(statusColor.opacity(0.35), lineWidth: 1))
+                .overlay(Capsule().stroke(verdictColor.opacity(0.35), lineWidth: 1))
         )
         .onAppear { monitor.start() }
         .onDisappear { monitor.stop() }

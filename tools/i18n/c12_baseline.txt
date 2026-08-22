@@ -1,6 +1,22 @@
 5
+# ulasilabilir: 0
+# hedef: 0 · tarih: 2026-10-31
 # strings_doctor C12 tabanı — döndürülen ham cümle (≥4 kelime).
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
+#
+# 2026-08-22 · SON KULLANMA TARİHİ NEDEN 0 · 2026-10-31
+#   Kalan 5 kalemin tamamı MarketProvenanceLine'da ve aşağıdaki not onları
+#   "READER KARARI bekliyor" diye park ediyor. Park etmek meşrudur; SÜRESİZ
+#   park etmek değildir — takvimsiz bir taban hedef değil raftır ve bu
+#   dosyanın 2026-08-16 notu "SIFIRA İNDİ" derken tam olarak bu 5'i geride
+#   bırakmıştı. Tarih, ÇEVİRİYİ değil KARARI zorlar: karar "çevrilsin" ise
+#   sayı düşer, "çevrilmesin" ise satırlar `i18n:[K]` mührüyle kapanır ve
+#   sayı yine düşer. İki yol da hedefi tutar; yalnız SESSİZ KALMAK tutmaz.
+#   Kapı, tarihten 14 gün önce raporda uyarı satırı basmaya başlar.
+#
+# ulasilabilir: 0 — bu 5 kalem yuzeyler.json'daki hiçbir yüzeyin dosyasında
+#   değil, yani oyuncunun doğrudan açtığı bir ekranda yaşamıyorlar. Acil
+#   olmamalarının ÖLÇÜLMÜŞ sebebi budur; "önemsiz" oldukları için değil.
 #
 # 2026-08-16 · TABAN NEDEN DÜŞTÜ (üçü birden aynı turda)
 #   1. Alet üç KÖR NOKTASINI kapattı: `#Preview` blokları (oyuncu o dizeyi
@@ -20,3 +36,4 @@
 # C8'in 149'u hâlâ duruyor ama onlar CÜMLE-ANAHTARLA ÇALIŞIYOR (C9 = 0 bunu
 # kanıtlar): kırık değil, KIRILGAN — cümle değişirse çeviri sessizce düşer.
 # O borç F3.2'nin işidir (nokta-anahtara geçiş), bu sayaçların değil.
+# 2026-08-22 · ULAŞILABİLİR tabanı doğdu: 0

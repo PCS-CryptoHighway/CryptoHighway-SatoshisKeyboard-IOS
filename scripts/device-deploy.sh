@@ -32,6 +32,41 @@ CONFIG=Debug
 [ "$1" = "--release" ] && CONFIG=Release
 DD=${CHW_DERIVED:-$HOME/Library/Developer/Xcode/DerivedData/chw-device}
 
+# ── 🔴 KAPI 0/4 — DİL BÜTÜNLÜĞÜ · İKİZ (2026-08-22 eklendi) ──────────────────
+#
+# KUSUR NEYDİ: strings_doctor bir NÖBET'ti ama bir KAPI değildi — hiçbir
+#   commit/build/teslim adımı onu koşmuyordu (ölçüm ve tam gerekçe ikizinde:
+#   scripts/testflight.sh SEMBOL `KAPI 0/3 — DİL BÜTÜNLÜĞÜ`).
+#
+# NEDEN İKİZİ DE: bu depoda tek yerde kapatılan kusur İKİZİNDE yaşıyor —
+#   VerifyEmail ↔ ForgotPasswordVerify bir turda İKİ kusur verdi. Cihaza kurulan
+#   build de bir TESLİMDİR; dil kırığı önce burada görünmeli, TestFlight'ta değil.
+#
+# NEDEN CİHAZ KONTROLÜNDEN ÖNCE: dil bütünlüğü bir DEPO özelliğidir, donanım
+#   istemez. (a) Telefonu uyandırmadan önce kırmızı yanar — ucuz geri bildirim;
+#   (b) kapının KENDİSİ telefonsuz sınanabilir. Yalnız cihaz takılıyken
+#   koşabilen bir kapıyı kimse doğrulayamaz, doğrulanmayan kapı zamanla söker.
+#
+# NEDEN BORU YOK: `… | tail` pipeline'ın exit kodunu tail'inkine çevirir ve kapı
+#   sessizce yeşil yanar — bu betiğin 3/4 adımı o dersi zaten taşıyor
+#   ("BAŞARIYI VARSAYMA, ÖLÇ": kurulum düşse bile "CİHAZ DEPLOY OK" basılıyordu).
+ROOT=$(cd "$(dirname "$0")/.." && pwd)   # betik başka dizinden de çağrılabilir
+DOCTOR="$ROOT/tools/i18n/strings_doctor.py"
+# VAKUM (1) — araç yoksa kapı ATLANMAZ; eksik yorumlayıcı (exit 127) de KIRMIZI.
+[ -f "$DOCTOR" ] || { echo "🔴 $DOCTOR YOK — dil kapısı KOŞULAMADI; build BAŞLATILMADI"; exit 1; }
+# VAKUM (2) — doctor'ın KENDİ boşluğu: SEMBOL `def parse` içinde
+#   `if not os.path.exists(path): return out` → var olmayan tablo BOŞ SÖZLÜK
+#   sayılır ve SİLİNMİŞ dil TEMİZ dil gibi görünür. Tablolar burada çivilenir.
+for T in "$ROOT/CryptoHighway/Localization/en.lproj/Localizable.strings" \
+         "$ROOT/CryptoHighway/Localization/tr.lproj/Localizable.strings"; do
+  [ -s "$T" ] || { echo "🔴 $T yok ya da BOŞ — doctor bunu 'temiz' sayar; build BAŞLATILMADI"; exit 1; }
+done
+echo "== 0/4 dil kapısı (strings_doctor --strict) =="
+python3 "$DOCTOR" --strict || {
+  echo "🔴 DİL KAPISI KIRMIZI (yukarıdaki bloklayıcı sınıf / kırılmış cırcır) — build/kurulum BAŞLATILMADI"
+  echo "   Kapı olmasaydı build GEÇER, telefona kurulur ve kusur yalnız ekranda görünürdü."; exit 1; }
+# ─────────────────────────────────────────────────────────────────────────────
+
 echo "== 1/4 cihaz erişilebilir mi =="
 # ─────────────────────────────────────────────────────────────────────────────
 # YALANCI-KAPI DERSİ, ÜÇÜNCÜ TUR (2026-08-17) — VE BU KEZ TERS YÖNDE.

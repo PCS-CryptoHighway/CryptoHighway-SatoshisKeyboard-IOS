@@ -1899,6 +1899,29 @@ private struct GoldTierRow: View {
     @State private var revealed = false
     private var accent: Color? { IdentitySet(rawValue: wornRaw)?.accent }
 
+    /// FİYAT HENÜZ GELMEDİ — buton çizilir ama BASILAMAZ.
+    ///
+    /// KUSUR (2026-08-22): bu satırın satın alma butonunun TEK kapısı
+    /// `.disabled(justBought)` idi; `price` yükleminde SIFIR kontrol vardı.
+    /// `CaravanTopupsViewModel.getLocalizedPrice(for:)` StoreKit ürünü
+    /// yüklenene dek `"—"` döndürdüğü için oyuncu üzerinde "—" yazan CANLI
+    /// bir altın buton görüyor, basınca `buyItem` ürünü bulamayıp
+    /// `productUnavailable` hatası veriyordu (ödeme yolu yok, sebep yok).
+    ///
+    /// İKİZLERİ AYNI DOSYADA ZATEN KAPALIYDI: `SubscriptionTierCard`in
+    /// `isPurchaseBlocked`i ve starter paketinin `starterReady`si aynı hâli
+    /// KAPALI buton + `offer.fault.storeNotReady` satırıyla karşılıyor.
+    /// Üç para satırının ikisi korumalıydı, bu değildi. [[feedback-ikiz-ekran]]
+    ///
+    /// ⚠ YÜK TAŞIYAN AYRINTI: ikizin yüklemi `price.isEmpty` ama Gold'un
+    /// placeholder'ı BOŞ DEĞİL, literal `"—"`. `isPurchaseBlocked`in
+    /// kopyala-yapıştır'ı bu kusuru YAKALAMAZDI — placeholder literali
+    /// burada AYRICA sınanır (tek kaynak: `getLocalizedPrice`in dönüşü).
+    private var isPriceUnready: Bool {
+        let kirpilmis = price.trimmingCharacters(in: .whitespaces)
+        return kirpilmis.isEmpty || kirpilmis == "—"
+    }
+
     var body: some View {
         HStack {
             HStack(spacing: normalizeWidth(12)) {
@@ -1935,6 +1958,14 @@ private struct GoldTierRow: View {
                         Text(coversLine)
                             .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
                             .foregroundStyle(.white.opacity(0.35))
+                    }
+                    // FİYAT YOKKEN SEBEP SÖYLENİR — sessiz ölü buton yok.
+                    // İkizlerin (SubscriptionTierCard / starter) BASTIĞI
+                    // anahtarın AYNISI; yeni anahtar üretilmedi, katalog aynı.
+                    if isPriceUnready {
+                        Text(AppLocale.t("offer.fault.storeNotReady"))
+                            .font(.inter(normalize(10), weight: .medium))
+                            .foregroundStyle(.colorTextMutedDark2)
                     }
                     // P2 — satın alma onayı: '+N GOLD' mono satır (1.6s).
                     if justBought {
@@ -1973,7 +2004,9 @@ private struct GoldTierRow: View {
                 )
             }
             .buttonStyle(PrimaryCTAStyle())
-            .disabled(justBought)
+            // starter paketinin disiplini birebir: kapalı buton + sönük opaklık.
+            .disabled(justBought || isPriceUnready)
+            .opacity(isPriceUnready ? 0.5 : 1)
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.7), value: justBought)
         // P3 — dürüst BEST RATE rozeti (gerçek Gold/USD oranından; sahte
@@ -2378,6 +2411,16 @@ private struct PacksContent: View {
                             }
                         }
 
+                        // GOLD SATIRIYLA AYNI KUSUR, AYNI TURDA (2026-08-22).
+                        // Buradaki tek kapı `.disabled(founderVM.isPurchasing)`
+                        // idi ve etiketin `displayPrice.isEmpty` ternary'si HİÇ
+                        // ateşlenmiyordu: `FounderOfferViewModel.displayPrice`
+                        // ürün yüklenmemişken `""` değil `"—"` döndürür. Yani
+                        // oyuncu "—" yazan CANLI amber butona basıyor, `buy()`
+                        // `storeProduct` guard'ına takılıyor ve hata satırı
+                        // okuyordu. Readiness'i STRİNGDEN değil KAYNAKTAN
+                        // sor: ürün var mı? [[feedback-ikiz-ekran]]
+                        let founderPriceReady = founderVM.storeProduct != nil
                         Button {
                             hapticFeedback()
                             founderVM.buy {
@@ -2390,7 +2433,7 @@ private struct PacksContent: View {
                                     ProgressView()
                                         .tint(.colorTabBar)
                                 } else {
-                                    Text(founderVM.displayPrice.isEmpty ? AppLocale.t("purchase.founder.get") : founderVM.displayPrice)
+                                    Text(founderPriceReady ? founderVM.displayPrice : AppLocale.t("purchase.founder.get"))
                                         .font(.inter(normalize(16), weight: .bold))
                                 }
                             }
@@ -2409,7 +2452,17 @@ private struct PacksContent: View {
                             )
                         }
                         .buttonStyle(PrimaryCTAStyle())
-                        .disabled(founderVM.isPurchasing)
+                        .disabled(founderVM.isPurchasing || !founderPriceReady)
+                        .opacity(founderPriceReady ? 1 : 0.5)
+
+                        // Sebep satırı — starter/abonelik ikizlerinin BASTIĞI
+                        // anahtarın aynısı (yeni anahtar yok).
+                        if !founderPriceReady && !founderVM.isPurchasing {
+                            Text(AppLocale.t("offer.fault.storeNotReady"))
+                                .font(.inter(normalize(10), weight: .medium))
+                                .foregroundStyle(.colorTextMutedDark2)
+                                .frame(maxWidth: .infinity, alignment: .center)
+                        }
 
                         if let error = founderVM.errorMessage {
                             Text(error)

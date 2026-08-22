@@ -866,6 +866,12 @@
 // eski cümle artık hiçbir yerden basılmıyor (C3 ölü anahtar sınıfı).
 "We're performing scheduled maintenance to improve the platform. We'll be back shortly." = "Platformu iyileştirmek için planlı bakım yapıyoruz. Kısa süre içinde döneceğiz.";
 
+// AYNI PERDENİN ÜÇÜNCÜ HÂLİ — zorla güncelleme (2026-08-22 · PK-guvenlik-02).
+// EN ile LOCK-STEP: iki tabloda da var, C5 küme farkı doğurmaz. "CryptoHighway"
+// ve "App Store" kanonik adlardır, ÇEVRİLMEZ.
+"forceUpdate.title" = "Güncelleme Gerekli";
+"forceUpdate.body" = "CryptoHighway'in bu sürümü artık desteklenmiyor. Oynamaya devam etmek için App Store'dan güncelle.";
+
 // Şifre sıfırlama — sunucunun (auth.schema.ts) gerçek kuralları. Kullanıcı
 // kuralı bilmediği için 400 yiyordu; artık ekranda canlı olarak duruyor.
 // "At least 8 characters." anahtarı CreatePassword'dan ORTAK kullanılıyor.
@@ -2586,6 +2592,12 @@
 "rewards.active" = "Aktif Kampanyalar";
 "rewards.empty.title" = "Aktif Ödül Yok";
 "rewards.empty.body" = "Yeni kampanyalar için sonra tekrar bak.";
+/* PK-gorsel-11 — boş durumun ÇIKIŞ KAPISI (bkz. en.lproj). Sözcükler
+   `events.none.cta` ile BİLEREK aynı: aynı yere giden kapı aynı cümleyi
+   kurar. Anahtar yine de ayrı — `events.none.*` ekran-kapsamlı bir ad alanı;
+   oradaki metin değişince Ödüller ekranı sessizce değişmesin.
+   [K]: Highway Pass (kanonik ad, çevrilmez). */
+"rewards.empty.cta" = "Highway Pass'i aç";
 "wallet.p1x" = "P1X CÜZDAN";
 "wallet.yourItems" = "Eşyaların";
 "wallet.realizeAll" = "Tüm Pozisyonları Kapat";

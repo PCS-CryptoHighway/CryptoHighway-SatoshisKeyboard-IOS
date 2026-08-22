@@ -96,7 +96,6 @@ NOTR-KROM|Components/Silkroad/MerchantItems.swift|MerchantItems|0,2,0|`marketSta
 NOTR-KROM|View/Main/Tutorials/ForgeTutorialView.swift|ForgeTutorialView|0,1,0|öğretici hero gradyanı (`tierAncient → brandGold`); tier paletinin anlatımı, kazanım iddiası yok.
 
 # ── OLU-YUZEY — render edilemez; canlı ihlal SAYILMAZ, mühürlenir ───────────
-OLU-YUZEY|NewComponents/Activity/HeaderView.swift|HeaderGoldCoin|0,1,0|`isLowGold` kapılı "GET GOLD" kapsülü (`activity.header.getGold`) altın gradyanla dolduruluyor — ŞEKLEN bir satın-alma CTA'sı. ÖLÇÜLDÜ: `isLowGold` yalnız KENDİ dosyasında geçiyor (tanım + iki kullanım), hiçbir yerden true'ya sürülmüyor → yüzey render EDİLEMİYOR. MÜHÜRLENDİ 2026-08-22: silinmez, düzeltilmez; canlandırılırsa rol kovası/ratchet kırmızı yanar ve o gün SATIN-ALINDI olarak sınıflandırılmalıdır.
 OLU-YUZEY|NewComponents/Activity/CryptoMarketActivityCard.swift|CryptoMarketActivityCard|0,0,1|`private let gold = Color.brandGold` bildirilmiş ama dosyada HİÇ referans edilmiyor (ölçüldü: tek geçiş bildirimin kendisi) — ölü bağ. MÜHÜRLENDİ 2026-08-22: silinmez; kullanılırsa ratchet kırmızı yanar ve sınıflandırma istenir.
 
 # ── SUPHELI — "Gold para birimi" istisnası: HÜKÜM BEKLİYOR (yukarıdaki NOT) ──

@@ -141,6 +141,56 @@ BID_N=$(printf '%s\n' "$BID" | grep -c . || true)
 echo "   🔐 kimlik: bundle=$BID · aps-environment=$APS"
 # ─────────────────────────────────────────────────────────────────────────────
 
+# ── 🔴 KAPI 0/3 — DİL BÜTÜNLÜĞÜ (2026-08-22 eklendi) ─────────────────────────
+#
+# KUSUR NEYDİ: tools/i18n/strings_doctor.py bir NÖBET'ti ama bir KAPI DEĞİLDİ.
+#   O gün üç tetik yolu da ölçüldü, üçü de boştu:
+#     ls -a .github                          → dizin YOK
+#     ls .git/hooks | grep -v '\.sample$'    → boş (yalnız .sample'lar)
+#     grep -c shellScript …/project.pbxproj  → 0 (Xcode Run Script fazı yok)
+#   ve teslim betikleri de sessizdi: `grep -n strings_doctor scripts/*.sh` → 0.
+#   Aleti koşan TEK yol bir insanın elle `bash tools/nobetler.sh` yazmasıydı.
+#   Yazılmadığı gün kapı YOKTU — ve bir kapı, hatırlanmaya bağlıysa kapı değildir.
+#
+# NASIL GÖRÜNÜYORDU: HİÇ. Kusurun şekli "hata" değil SESSİZLİK'tir. Mükerrer
+#   anahtar (C1), aynı anahtarın çelişen değeri (C2), `NSLocalizedString` (C7 —
+#   CİHAZIN dilini okur, uygulamanınkini değil) ya da karışık dil (C6) arşivi
+#   durdurmuyordu: build yeşil geçer, export geçer, TestFlight dağıtır; kusur
+#   yalnız OYUNCUNUN ekranında görünür. Ağırlığı bu yüzden "sessiz kayıp".
+#
+# NEDEN BAĞLANAN ŞEY `nobetler.sh` DEĞİL: diskte 22 nöbet var. Hepsini teslime
+#   bağlamak, ilgisiz bir nöbetin kırmızısının TestFlight'ı durdurması demektir;
+#   böyle bir kapı ilk gürültüde SÖKÜLÜR ve geriye yine kapısızlık kalır.
+#   Kapı bilerek DAR: yalnız dil hattı.
+#
+# NEDEN BORU YOK: `… | tail` yazılsaydı pipeline'ın exit kodu tail'in olurdu,
+#   doctor'ınki YUTULURDU ve kapı sessizce yeşil yanardı. Bu betik o dersi
+#   2/3 adımında zaten taşıyor ("BU KAPI YALAN SÖYLÜYORDU" — build 240 ✅ diye
+#   basıldı, ASC'de yoktu). Çıktı doğrudan basılır; hüküm exit kodundan okunur.
+#
+# NEDEN BUMP'TAN DA ÖNCE: entitlements kapısıyla aynı gerekçe — KIRMIZI bir kapı
+#   yan etki BIRAKMAMALI. Buradan sonra CURRENT_PROJECT_VERSION artıyor; kapı
+#   sonraya konsaydı her dil hatası bir build numarası yakar ve `git diff`i
+#   kirletirdi.
+DOCTOR=tools/i18n/strings_doctor.py
+# VAKUM (1) — araç yoksa kapı ATLANMAZ. "Koşamadım" ile "geçti" aynı şekle
+#   sahip olmamalı; eksik yorumlayıcı da (exit 127) bu yüzden KIRMIZI'dır.
+[ -f "$DOCTOR" ] || { echo "🔴 $DOCTOR YOK — dil kapısı KOŞULAMADI; arşiv BAŞLATILMADI"; exit 1; }
+# VAKUM (2) — doctor'ın KENDİ boşluğu: SEMBOL `def parse` içinde
+#   `if not os.path.exists(path): return out`. Yani var olmayan tablo BOŞ SÖZLÜK
+#   sayılır: iki tablo da silinse doctor "0 bulgu" deyip exit 0 verirdi —
+#   SİLİNMİŞ dil, TEMİZ dil gibi görünürdü. Tablolar bu yüzden kapının
+#   kendisinde çivileniyor, doctor'a güvenilmiyor.
+for T in CryptoHighway/Localization/en.lproj/Localizable.strings \
+         CryptoHighway/Localization/tr.lproj/Localizable.strings; do
+  [ -s "$T" ] || { echo "🔴 $T yok ya da BOŞ — doctor bunu 'temiz' sayar; arşiv BAŞLATILMADI"; exit 1; }
+done
+echo "== 0/3 dil kapısı (strings_doctor --strict) =="
+python3 "$DOCTOR" --strict || {
+  echo "🔴 DİL KAPISI KIRMIZI (yukarıdaki bloklayıcı sınıf / kırılmış cırcır) — arşiv BAŞLATILMADI"
+  echo "   Bu sessiz bir kusurdur: kapı olmasaydı arşiv de export da TestFlight de GEÇERDİ."; exit 1; }
+# ─────────────────────────────────────────────────────────────────────────────
+
 CUR=$(grep -m1 -o "CURRENT_PROJECT_VERSION = [0-9]*" "$PBX" | grep -o "[0-9]*")
 BUILD=${CHW_BUILD:-$((CUR + 1))}
 if [ "$BUILD" != "$CUR" ]; then

@@ -1,6 +1,31 @@
 131
+# ulasilabilir: 57
+# hedef: 74 · tarih: 2026-10-31
 # strings_doctor C8 tabanı — ham Text("nesir") sayısı.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
+#
+# ─────────────────────────────────────────────────────────────────────
+# 2026-08-22 · İKİ YENİ SATIR: `# ulasilabilir:` ve `# hedef: … · tarih: …`
+# ─────────────────────────────────────────────────────────────────────
+# ulasilabilir: 131 isabetin kaçı yuzeyler.json'daki bir YÜZEYDE, yani
+#   oyuncunun gerçekten AÇABİLDİĞİ bir ekranda. Ölçüldü: 57 (24 dosya —
+#   ApplySignalSheet · PriceInfoSheet · PriceSheet · LongShortSheet ·
+#   TpSlSheet · LeverageWarningSheet · AccountInfo · QuantumForgeView …).
+#   Kendi cırcırı var: ARTARSA kırmızı. Neden ayrı sayılıyor — toplam sabit
+#   kalırken uzaktaki bir isabeti düzeltip oyuncunun açtığı bir ekrana
+#   yenisini eklemek TOPLAMDA net sıfır görünür; bu satır onu görür.
+#   Neden BLOKLAYICI DEĞİL: 57 kalem bir anda bloklanırsa `--strict` bugün
+#   kırılır ve kapı ilk turda devre dışı bırakılır (C8'in kendi dersi).
+#
+# hedef: tabanın SON KULLANMA tarihi. Bugüne dek eksik olan şey buydu:
+#   "taban 131 ile eşit" bir BAŞARI satırı gibi basılıyordu ve 131 sonsuza
+#   kadar 131 kalabilirdi. Donan borç, eriyen borç değildir.
+#   74 = 131 − 57, yani "oyuncunun AÇTIĞI yüzeylerde ham nesir KALMASIN".
+#   Sayı uydurulmadı, ölçümden türetildi. Tarih bir KARARDIR ve tabanla
+#   birlikte revize edilebilir — ama sessizce değil, bu satırı değiştirerek.
+#   Tarih geçer ve sayı hâlâ hedefin üstündeyse `--strict` KIRILIR; kapı
+#   ısırmadan 14 gün önce raporda uyarı satırı basar (sürprizle kırılan
+#   build, kapatılan build'dir).
 #
 # 2026-08-16 · TABAN NEDEN DÜŞTÜ (üçü birden aynı turda)
 #   1. Alet üç KÖR NOKTASINI kapattı: `#Preview` blokları (oyuncu o dizeyi
@@ -20,3 +45,4 @@
 #   (`lfa.omegatsu.eyebrow` · `lfa.card.again`), TR değeri EN ile AYNI
 #   çünkü koç/doktrin sesi [K] ÇEVRİLMEZ (F3.1 + K4 hükmü). Anahtarlanma
 #   sebebi çeviri değil TESLİM. Net etki: bir ham literal eridi → -1.
+# 2026-08-22 · ULAŞILABİLİR tabanı doğdu: 57

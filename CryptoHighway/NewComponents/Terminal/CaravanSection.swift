@@ -113,6 +113,17 @@ struct CaravanSection: View {
             // Dalga 8 — TimelineView sarmalı kalktı (P7 perf): kart gövdesi
             // statik; 1Hz yalnız FounderCountdownLabel leaf'inde yaşar.
                     VStack(spacing: normalizeHeight(10)) {
+                        // FİYAT HENÜZ YOKKEN SATIN ALINMAZ (2026-08-22):
+                        // PurchaseScreen'deki founder kartının BİREBİR ikizi.
+                        // CTA etiketinin `displayPrice.isEmpty` ternary'si HİÇ
+                        // ateşlenmiyordu — `FounderOfferViewModel.displayPrice`
+                        // ürün yüklenmemişken `""` değil `"—"` döndürür — yani
+                        // kapsülde "—" yazıyor ama kapsül CANLI kalıp `buy()`u
+                        // çağırıyor, o da `storeProduct` guard'ına takılıp hata
+                        // basıyordu. Readiness stringe değil KAYNAĞA sorulur.
+                        // (CTA kapsülü ile sebep satırı AYNI kapıyı okusun diye
+                        // HStack'in ÜSTÜNDE durur.) [[feedback-ikiz-ekran]]
+                        let founderPriceReady = founderVM.storeProduct != nil
                         HStack(spacing: normalizeWidth(12)) {
                             // Crown glyph — amber radial
                             ZStack {
@@ -168,7 +179,7 @@ struct CaravanSection: View {
                                         ProgressView()
                                             .tint(Color.inkOnAccent)
                                     } else {
-                                        Text(founderVM.displayPrice.isEmpty ? "GET" : founderVM.displayPrice)
+                                        Text(founderPriceReady ? founderVM.displayPrice : "GET")
                                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                                             .tracking(0.5)
                                     }
@@ -188,7 +199,17 @@ struct CaravanSection: View {
                                 )
                             }
                             .buttonStyle(ScaleButtonStyle())
-                            .disabled(founderVM.isPurchasing)
+                            .disabled(founderVM.isPurchasing || !founderPriceReady)
+                            .opacity(founderPriceReady ? 1 : 0.5)
+                        }
+
+                        // Sebep satırı — PurchaseScreen ikizlerinin BASTIĞI
+                        // anahtarın aynısı (yeni anahtar üretilmedi).
+                        if !founderPriceReady && !founderVM.isPurchasing {
+                            Text(AppLocale.t("offer.fault.storeNotReady"))
+                                .font(.inter(normalize(10), weight: .medium))
+                                .foregroundStyle(.colorTextMutedDark2)
+                                .multilineTextAlignment(.center)
                         }
 
                         if let error = founderVM.errorMessage {
@@ -402,6 +423,15 @@ struct CaravanSection: View {
             }
         }
 
+        // DENETLENDİ 2026-08-22 — burada `"—"` fiyatlı kart ÇIKAMAZ, ama
+        // gerekçe YEREL DEĞİL: `bestGoldPack` yalnız paketlerin HEPSİ
+        // `goldRate` ile fiyatlanabildiğinde dolu döner, `goldRate` da ürünü
+        // `iapManager.products` içinde bulmayı şart koşar. Yani buraya
+        // gelindiğinde `getLocalizedPrice` placeholder'a DÜŞEMEZ.
+        // ⚠ `bestGoldPack`in bu ön koşulu gevşerse kart sessizce "—" basmaya
+        // başlar; kanıt oradadır, burada değil. (Bu kart satın ALMAZ,
+        // `router.pushPurchase` yapar — o yüzden `cta_fiyat_bosluk_guard`ın
+        // satın-alma tanımının dışındadır.)
         if let best = bestGoldPack {
             offerCard(
                 icon: "dollarsign.circle.fill",

@@ -32,10 +32,37 @@ struct TopNavigatorBar: View {
     private let nowTimer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        Button(action: handleTap) {
-            content
+        // ══ PARA HÜCRELERİ (GOLD + P1X) — İKİNCİ DAL ════════════════════════
+        // `HeaderView`ın İKİ ayrı yüzeyi var: kompakt tek satır (`compactBody`,
+        // ~36 ekran) ve bu tam bar (`compact: false`, Activity). GOLD/P1X
+        // hücreleri yalnız birine eklenirse ekranların bir kısmında para
+        // görünür, bir kısmında görünmez — tek yerde kapatılan kusur İKİZİNDE
+        // yaşar. Bu yüzden aynı iki hücre burada da doğar; AYNI tipler, ayrı
+        // kopya değil (tek doğruluk kaynağı).
+        //
+        // ⚠ Hücreler `handleTap` butonunun DIŞINDA, ZStack kardeşi olarak
+        //   duruyor. Butonun etiketi içine konsalardı GOLD → Purchase ve
+        //   P1X → Wallet tap'leri barın `openSidebar()` jestiyle yarışırdı;
+        //   sonucu SwiftUI'ın çözümleme sırası belirlerdi. Kardeş olarak
+        //   sonradan çizilen katman dokunuşu ÖNCE alır — belirsizlik yok.
+        // ⚠ Yuva sağ-üstte: başlık satırı sola hizalı, sağı boş. `content`
+        //   içindeki başlık dalına boş-başlık için AYRILMIŞ yükseklik eklendi
+        //   (aşağıya bak) — yoksa başlık boşken hücreler kartın chevron'una
+        //   binerdi. "Bugün olmuyor" bir yerleşim garantisi değildir.
+        ZStack(alignment: .topTrailing) {
+            Button(action: handleTap) {
+                content
+            }
+            .buttonStyle(LFAPressStyle())
+
+            HStack(alignment: .top, spacing: normalizeWidth(6)) {
+                HeaderGoldCoin()
+                moneyDivider
+                HeaderP1XCoin()
+            }
+            .padding(.trailing, normalizeWidth(18))
+            .padding(.top, normalizeHeight(12))
         }
-        .buttonStyle(LFAPressStyle())
         .onAppear {
             triggerSync()
         }
@@ -67,6 +94,18 @@ struct TopNavigatorBar: View {
             // padding (.top 12), font 18pt mono caps (kompakt + brand-aligned).
             if !router.pageTitle.isEmpty {
                 PageTitleView(title: router.pageTitle)
+            } else {
+                // 🔴 PARA YUVASI AYRILIR. Bu dal eskiden HİÇBİR ŞEY çizmiyordu
+                // ve satır çöküyordu. Sağ-üstteki GOLD/P1X hücreleri (body,
+                // ZStack) o zaman kartın kendi sağ-üstüne — NavPulseSlot ve
+                // chevron'un üstüne — binerdi. Başlık bugün Activity'de hep
+                // dolu; ama yerleşimi bir koşulun bugünkü değerine dayamak,
+                // koşul değiştiği gün sessizce bozulan bir tasarımdır.
+                // Yükseklik hücreninkiyle aynı sınıf: HeaderCoin ~24pt + üst
+                // boşluk. Çizim yok, yalnız yer.
+                Color.clear
+                    .frame(height: normalizeHeight(30))
+                    .allowsHitTesting(false)
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
@@ -213,6 +252,16 @@ struct TopNavigatorBar: View {
         Rectangle()
             .fill(wornAccent.opacity(0.12))
             .frame(width: 0.5, height: normalize(20))
+    }
+
+    /// GOLD ile P1X arasındaki ayıraç. `divider`dan AYRI: o metric strip'in
+    /// içinde ve doktrin aksanını taşır; bu para yuvasında ve `HeaderView`ın
+    /// `headerDivider`ıyla birebir aynı ölçü/renkte olmalı — iki dalda aynı
+    /// hücre grubu iki farklı ayıraçla çizilirse "aynı yüzey" iddiası çürür.
+    private var moneyDivider: some View {
+        Rectangle()
+            .fill(.colorTextMutedDark2.opacity(0.3))
+            .frame(width: 1, height: normalizeHeight(22))
     }
 
     /// DALGA 3 — kuşanılan doktrin aksanı (statik UserDefaults okuması;

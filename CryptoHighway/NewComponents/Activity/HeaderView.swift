@@ -76,7 +76,11 @@ struct HeaderView: View {
             ? (online > 0 ? "\(online) ONLINE" : "LINKING")
             : "RECONNECTING"
 
-        return Button {
+        // Çekmece kapısı bir DEĞER olarak tutuluyor: aşağıdaki HStack'te para
+        // hücreleriyle KARDEŞ duracak (ebeveyn değil). Gövdesi ve modifier
+        // zinciri birebir korunur — tek değişen, artık satırın tamamı değil
+        // kalan genişlik olması.
+        let gate = Button {
             hapticFeedback()
             // N-09 (2026-08-11): buraya dokunmak SESSİZCE bir Leaderboard
             // push'u da yığına itiyordu. Sonucu: çekmeceyi açıp KAPATAN
@@ -156,6 +160,44 @@ struct HeaderView: View {
         .accessibilityLabel(
             "\(title), \(realTimeVM.isSocketConnected ? AppLocale.t("a11y.header.online", "\(online)") : AppLocale.t("a11y.header.reconnecting")), \(ZeroLaw.daysVoice(streak))"
         )
+
+        // ══ PARA HÜCRELERİ (GOLD + P1X) — CANLANDIRMA, İCAT DEĞİL ═══════════
+        // 🔴 KUSUR: `HeaderGoldCoin` ve `HeaderP1XCoin` YALNIZ `legacyContent`
+        //    içinde çağrılıyordu ve `legacyContent`in tüm depodaki TEK isabeti
+        //    kendi tanımıydı — hiçbir gövde onu çağırmıyordu. İki hücre
+        //    derleniyor, tip denetiminden geçiyor, "var" görünüyor ama HİÇBİR
+        //    ekranda çizilmiyordu. 37 çağrı yerinde mount olan kalıcı chrome,
+        //    oyuncunun parasını hiç göstermiyordu.
+        //    Aynı sessizlik "MONEY IN" çapasını da yutuyordu: `HeaderGoldCoin`
+        //    gövdesindeki `low_gold_chip_view` / `low_gold_chip_tap` olayları ve
+        //    `pushPurchase(tab: .gold)` çağrısı ateşlenemez durumdaydı — bu
+        //    olayları okuyan pano SIFIR okuyor, "kimse tıklamadı" ile "kod hiç
+        //    koşmadı" aynı şekle sahip oluyordu.
+        // ✅ ÇÖZÜM: yeni hücre YAZILMADI, yeni kapı AÇILMADI. Side-Navigator'ın
+        //    mevcut `pushPurchase()` kapısına dokunulmadı (ikinci bir kapı aynı
+        //    ekrana iten çift chrome doğururdu); ölü olan CANLANDIRILDI.
+        //    `showUPNL` / `showStreakIndicator` bayraklarına DOKUNULMADI —
+        //    onlar LFA-only launch kararıdır, bu turun konusu değil.
+        // ⚠ Hücreler `gate`in İÇİNDE değil KARDEŞİ: kendi tap kapıları
+        //    (GOLD → Purchase, P1X → Wallet) barın `openSidebar()` jestinin
+        //    içine gömülürse hangisinin kazandığı SwiftUI'ın jest çözümlemesine
+        //    kalır. Bir para kapısı belirsizliğe bırakılmaz.
+        // ⚠ `.top` hizası bir zevk değil ZORUNLULUK: düşük-Gold kapsülü kendi
+        //    çerçevesinin ALTINA taşar (`.offset(y: +9)`). Hücre satırın
+        //    ortasına hizalanırsa kapsül barın dışına sarkar ve altındaki
+        //    ScrollView onu ÜSTTEN örter — görünmeyen çapa, olmayan çapayla
+        //    aynı şeydir.
+        return HStack(alignment: .top, spacing: normalizeWidth(6)) {
+            HStack(spacing: normalizeWidth(6)) {
+                HeaderGoldCoin()
+                headerDivider
+                HeaderP1XCoin()
+            }
+            .padding(.top, normalizeHeight(3))
+
+            gate
+        }
+        .padding(.leading, normalizeWidth(10))
     }
 
     /// Kök pulse — yaprak-izole gözlem (SyncPulseDot emsali): HeaderView
@@ -173,6 +215,22 @@ struct HeaderView: View {
     }
 
     // MARK: - LEGACY layout (no longer rendered, kept as latent reference)
+    //
+    // 🔒 MÜHÜR (2026-08-22). Bu kabuk SİLİNMEZ (dönüştür-silme): içinde hâlâ
+    // Reader'ın kapattığı iki gated yüzey (`showUPNL`, `showStreakIndicator`)
+    // ve eski yerleşimin kaydı duruyor. Ama artık bir "referans"tan fazlası
+    // olduğu sanılmasın:
+    //
+    //   • `HeaderGoldCoin` / `HeaderP1XCoin` buradan çağrılıyor diye CANLI
+    //     DEĞİLDİ — `legacyContent`in kendisi hiçbir gövdeden çağrılmıyor.
+    //     "Var olmak anlamlı olmak değildir": derlenen kod çizilen kod değil.
+    //   • O iki hücre 2026-08-22'de `compactBody`ye ve `TopNavigatorBar`a
+    //     TAŞINDI. Buradaki çağrılar TARİHÎ kayıttır, ikinci bir render DEĞİL.
+    //   • Bu kabuk bir gün canlandırılırsa GOLD/P1X hücreleri BURADAN
+    //     çıkarılmalı, yoksa aynı hücre ekranda iki kez doğar.
+    //
+    // `tools/numbers/chrome_para_hucresi_guard.py` bu ayrımı ölçer: buradaki
+    // çağrılar "ölü kapsam" sayılır, canlı sayılmaz.
 
     @ViewBuilder
     private var legacyContent: some View {
@@ -282,6 +340,19 @@ struct HeaderGoldCoin: View {
     /// low_gold_chip_view eventi süreç başına bir kez (spam yok).
     private static var lowChipViewTracked = false
 
+    /// 🔴 37-EKRAN / 37-FETCH KORUMASI (2026-08-22, hücre canlandırılırken).
+    /// `HeaderView` kalıcı chrome'dur: bu yaprak canlandığı an `onAppear` HER
+    /// ekran geçişinde koşar. `goldItem` bir kez dolarsa koşul kapanır — ama
+    /// hesapta GOLD satırı hiç yoksa (yeni oyuncu, boş envanter) koşul HİÇ
+    /// kapanmaz ve her mount yeni bir `getUserItems()` doğurur.
+    /// `getUserWallet` 300ms debounce'lu (UserViewModel.init) — `fetchGoldItem`
+    /// DEĞİL. O yüzden kapı burada, yaprakta kuruluyor: UserViewModel bu turun
+    /// dosya kapsamı dışında ve düzeltme oraya ERTELENMEZ.
+    /// Süreç-ömürlü tek-atış DEĞİL soğuma: satın alma sonrası tazeleme yolu
+    /// kapanmasın.
+    private static var lastGoldFetchAt: Date?
+    private static let goldFetchCooldown: TimeInterval = 30
+
     /// MONEY IN — düşük-Gold çapası: forge maliyet formülü goldCost=targetLevel
     /// (ilk yükseltmeler ~10) → eşik <10. goldItem nil iken ("-") chip YOK.
     private var isLowGold: Bool {
@@ -304,10 +375,32 @@ struct HeaderGoldCoin: View {
                     .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(6))
                     .padding(.vertical, normalizeHeight(2))
+                    // 🔴 ALTIN SÖKÜLDÜ (2026-08-22, hücre canlandırılırken).
+                    // Bu kapsül `brandGold → brandAmber` gradyanıyla doluyordu.
+                    // `brandGold` YALNIZ KAZANILANA ayrılmış aksandır ve bu
+                    // kapsül kazanılmış hiçbir şey değil, bir SATIN-ALMA
+                    // CTA'sıdır (`router.pushPurchase(tab: .gold)`).
+                    //
+                    // Kusur bugüne dek GÖRÜNMÜYORDU çünkü `HeaderGoldCoin` hiç
+                    // render edilmiyordu; `altin_yasasi_allow.txt` bu yüzden
+                    // satırı `OLU-YUZEY` olarak mühürlemişti ve mührün kendi
+                    // metni şunu söylüyor: "canlandırılırsa ... o gün
+                    // SATIN-ALINDI olarak sınıflandırılmalıdır" — ki o sınıf
+                    // altın yasasında doğrudan İHLALDİR. Hücreyi canlandırmak
+                    // mührün ön kabulünü (yüzey ölü) geçersiz kılıyor, dolayısıyla
+                    // altın burada KALAMAZ.
+                    //
+                    // Yerine İCAT edilmedi, EMSAL alındı: aynı kapıyı açan
+                    // `CurrencyPrimerSheet` CTA'sı `Capsule().fill(Color.brandCyan)`,
+                    // `CaravanSection` satın-alma kartı `[brandCyan, brandBlue]`
+                    // gradyanı kullanıyor. Satın-alma aksanı bu depoda zaten
+                    // CYAN→BLUE; altın değil.
+                    // Kontrast korunur: her iki uç da açık (2DD4A8 / 60A5FA),
+                    // `inkOnAccent` (020E14) üstünde okunur kalır.
                     .background(
                         Capsule().fill(
                             LinearGradient(
-                                colors: [Color.brandGold, Color.brandAmber],
+                                colors: [Color.brandCyan, Color.brandBlue],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )
@@ -322,6 +415,7 @@ struct HeaderGoldCoin: View {
                     }
             }
         }
+        .contentShape(Rectangle())
         .onTapGesture {
             hapticFeedback()
             if isLowGold {
@@ -330,10 +424,19 @@ struct HeaderGoldCoin: View {
             router.pushPurchase(tab: .gold)
         }
         .onAppear {
-            if userVM.goldItem == nil {
-                userVM.fetchGoldItem()
+            guard userVM.goldItem == nil else { return }
+            let simdi = Date()
+            if let son = Self.lastGoldFetchAt,
+               simdi.timeIntervalSince(son) < Self.goldFetchCooldown {
+                return
             }
+            Self.lastGoldFetchAt = simdi
+            userVM.fetchGoldItem()
         }
+        // Hücre artık gerçekten çiziliyor → VoiceOver'da da bir KAPI olmalı.
+        // İki Text tek öğeye katlanır; kanonik ad `Gold` çevrilmez.
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -349,6 +452,11 @@ struct HeaderP1XCoin: View {
             value: userVM.wallet.map { TrueScale.exactAmount($0.p1xBalance) } ?? "-",
             valueColor: .colorTextDark
         )
+        // Hücre 24×40pt'lik dar bir VStack; şeffaf boşluk da tıklanabilir
+        // olmalı, yoksa "bastım açılmadı" yaşanır (rakamın kendisine isabet
+        // etmek şart olamaz). `getUserWallet` UserViewModel.init'te 300ms
+        // debounce'lu — 37 ekranlık mount fırtınası orada zaten katlanıyor.
+        .contentShape(Rectangle())
         .onTapGesture {
             hapticFeedback()
             router.pushWallet()
@@ -358,6 +466,8 @@ struct HeaderP1XCoin: View {
                 userVM.getUserWallet()
             }
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
 }
 

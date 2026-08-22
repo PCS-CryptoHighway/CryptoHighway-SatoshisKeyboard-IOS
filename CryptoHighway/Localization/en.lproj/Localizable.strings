@@ -925,6 +925,12 @@
 // NOT: "System Maintenance" zaten satır 149'da var — tekrar YAZILMAZ (C1).
 "We're performing scheduled maintenance to improve the platform. We'll be back shortly." = "We're performing scheduled maintenance to improve the platform. We'll be back shortly.";
 
+// AYNI PERDENİN ÜÇÜNCÜ HÂLİ — zorla güncelleme (2026-08-22 · PK-guvenlik-02).
+// Sunucunun `minVersion` alanı okunmaya BAŞLADI; kapı kapandığında oyuncu bu
+// duvarı görür. Cümle-anahtar DEĞİL nokta-anahtar: C4 cırcırı 760'ta donuk.
+"forceUpdate.title" = "Update Required";
+"forceUpdate.body" = "This version of CryptoHighway is no longer supported. Update from the App Store to keep playing.";
+
 // Şifre sıfırlama — sunucunun (auth.schema.ts) gerçek kuralları. Kullanıcı
 // kuralı bilmediği için 400 yiyordu; artık ekranda canlı olarak duruyor.
 // "At least 8 characters." anahtarı CreatePassword'dan ORTAK kullanılıyor.
@@ -2638,6 +2644,11 @@
 "rewards.active" = "Active Campaigns";
 "rewards.empty.title" = "No Active Rewards";
 "rewards.empty.body" = "Check back later for new campaigns.";
+/* PK-gorsel-11 — boş durumun ÇIKIŞ KAPISI. Yalnız SEASON canlıyken basılır;
+   kapalıyken buton ortak `empty.cta.openLFA` metnine düşer. Cümle YÖN
+   gösterir, ödül VAAT ETMEZ ("kazan/topla" demez) — kampanyayı sunucu
+   doğurur, bu ekran onu ısmarlayamaz. "Highway Pass" kanonik ad, ÇEVRİLMEZ. */
+"rewards.empty.cta" = "Open Highway Pass";
 "wallet.p1x" = "P1X WALLET";
 "wallet.yourItems" = "Your Items";
 "wallet.realizeAll" = "Realize All Positions";

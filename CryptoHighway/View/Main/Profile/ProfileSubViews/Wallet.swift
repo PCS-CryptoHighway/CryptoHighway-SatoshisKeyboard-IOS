@@ -795,6 +795,36 @@ struct Wallet: View {
                 }
                 .padding(.top, normalizeHeight(2))
             }
+
+            // ── Apple 3.1.5(a) — SİMÜLE ÇERÇEVESİ (PK-compliance-11, 2026-08-22)
+            //
+            // KUSUR NEYDİ: Bu kart ROTA GÖVDESİNDE (pushWallet → Wallet.body)
+            // bir TÜREV TİCARET yüzeyi basıyor — CryptoMarket havuz bakiyesi +
+            // `uPNL` + "N open" — ve üstünde sanal-para beyanı YOKTU.
+            //
+            // NASIL GÖRÜNÜYORDU: Dosyada "Simulated" iki kez GEÇİYOR, ama
+            // ikisi de gövdede DEĞİL: `barbell.positioning` ayrı bir
+            // `.sheet`in içinde, `wallet.realizeAll.body.*` ise ancak karta
+            // DOKUNUNCA açılan onay dialogunda. Karta hiç dokunmayan oyuncu
+            // ikisini de görmez. Üstteki `heroBalanceCard`ın
+            // `currency.rule.wallet` satırı ise P1X'in SATILMADIĞINI söyler —
+            // bu bir para-politikası kuralı, "gerçek ticaret yok" beyanı değil.
+            // Dosya-düzeyi grep bu yüzden yanılttı: anahtar VARDI, gövdede yoktu.
+            //
+            // NEDEN BU ÇÖZÜM: Mevcut `sim.notice.positions` anahtarı yeniden
+            // kullanılıyor — katalog DEĞİŞMİYOR (EN+TR ikisi de dolu). Stil
+            // TpSlSheet emsalidir (dmSans 10 + colorTextMutedDark2), böylece
+            // beyan tüm ticaret yüzeylerinde AYNI sesle konuşur.
+            //
+            // ⚠ `hasPositions` KOŞULUNA BAĞLANMADI — bilerek. Pozisyonu
+            // olmayan oyuncu da bu türev havuzun bakiyesini görüyor; beyanı
+            // koşullu yapmak, "pozisyon yokken kaybolan uyarı" demekti.
+            // `heroBalanceCard`a İKİNCİ bir hukuk satırı eklenmedi: P1X saf
+            // oyun-içi paradır ve orada `currency.rule.wallet` yerini tutar.
+            Text(AppLocale.t("sim.notice.positions"))
+                .font(.dmSans(normalize(10), weight: .regular))
+                .foregroundStyle(.colorTextMutedDark2)
+                .padding(.top, normalizeHeight(6))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, normalizeWidth(16))

@@ -143,6 +143,29 @@ extension PackRevealPayload {
     /// gerçek grant server-otoriter (backend). Tier neutral (.standard): asla
     /// fazla-iddia (over-claim) etmez; Gold amber (satın-alınan miktar).
     /// NOT: kart grantIcons/gold ile senkron tutulmalı (tek amaç kozmetik reveal).
+    ///
+    /// 🔴 SEKİZİNCİ YÜZEY (2026-08-22, PK-compliance-33) — GOLD MERDİVENİ BURADA
+    /// ESKİ KALMIŞTI. 2026-08-17'de Gold ladder'ı düz hizmete çevrildi
+    /// (Basic 1.500 · Premium 4.000 · Pro 22.500 · Ultimate 225.000) ve sunucu
+    /// (`tier-grant.config.ts` → `firstGrant.gold`) ile mağaza metni
+    /// (`subs.<tier>.fp1`) o gün hizalandı. Bu fabrika hizalanmadı; hâlâ
+    /// 1.000 / 10.000 / 100.000 / **10.000.000** diyordu.
+    ///
+    /// KUSUR NASIL GÖRÜNÜYORDU: `PurchaseScreen.purchase(_:)` bu payload'ı
+    /// `.unreported` dalında (grant özeti DÖNDÜREMEYEN sunucu sürümü) doğrudan
+    /// `.packReveal`e post eder. O dalda Ultimate satın alan oyuncu, kartında
+    /// "225,000 Gold" yazarken teslim töreninde **+10,000,000 GOLD** count-up'ı
+    /// izliyordu — kataloğun EN PAHALI ürününde 44× fazla-iddia, hem de paranın
+    /// karşılığının hissedildiği TEK anda. Dört kademenin DÖRDÜ de sapmıştı.
+    /// Bu tam olarak `eb34e8e`de yaşanan hatanın tekrarıydı (o turda mağazanın
+    /// yedi yüzeyi düzeltilmiş, bu tören fabrikası atlanmıştı).
+    ///
+    /// NEDEN BU ÇÖZÜM: sayı sunucunun FİİLEN verdiğidir; istemci onu ancak
+    /// AYNALAYABİLİR. Değerler `TIER_GRANTS[n].firstGrant.gold` ile birebir
+    /// eşitlendi. Drift'in bir daha sessiz kalmaması için nöbet yazıldı:
+    /// `tools/numbers/toren_sabitligi_guard.py` bu dört sayıyı `subs.*.fp1`
+    /// (EN+TR) ile karşılaştırır — iki taraf AYRI kaynaktan okunur, aynı
+    /// sabitten değil.
     static func forSubscription(_ id: SubscriptionProductID) -> PackRevealPayload {
         let accent = id.ascension.accentHex
         func rep(_ codes: [String]) -> [PackRevealItem] {
@@ -150,18 +173,18 @@ extension PackRevealPayload {
         }
         switch id {
         case .basic:
-            return .init(gold: 1_000, accentHex: accent,
+            return .init(gold: 1_500, accentHex: accent,
                          items: rep(["ITM_001", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"]))
         case .premium:
-            return .init(gold: 10_000, accentHex: accent,
+            return .init(gold: 4_000, accentHex: accent,
                          items: rep(["ITM_001", "ITM_002", "ITM_003", "ITM_004", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"]),
                          grantsLFABuff: true)
         case .pro:
-            return .init(gold: 100_000, accentHex: accent,
+            return .init(gold: 22_500, accentHex: accent,
                          items: rep(["ITM_001", "ITM_003", "ITM_005", "ITM_007", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"]),
                          grantsLFABuff: true)
         case .ultimate:
-            return .init(gold: 10_000_000, accentHex: accent,
+            return .init(gold: 225_000, accentHex: accent,
                          items: rep(["ITM_001", "ITM_002", "ITM_005", "ITM_007", "ITM_008", "REFINEMENT_BOOST_SCROLL"]),
                          grantsLFABuff: true)
         }

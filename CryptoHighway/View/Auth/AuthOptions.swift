@@ -144,34 +144,10 @@ struct AuthOptions: View {
                 // Çentik boşluğunu Spacer'lar zaten veriyor.
                 .frame(width: geo.size.width, height: imageHeight + safeTop)
                 .clipped()
-                .contentShape(Rectangle())
-                .gesture(
-                    DragGesture()
-                        .onChanged { value in
-                            dragOffset = value.translation.width
-                        }
-                        .onEnded { value in
-                            let threshold = geo.size.width * 0.3
-                            withAnimation(.easeInOut(duration: 0.3)) {
-                                // Sabit `2` idi. Sayfa sayısının TEK kaynağı
-                                // artık `gateLines`: satır eklenirse/çıkarsa
-                                // kaydırma sınırı sessizce yanlış kalamaz.
-                                if value.translation.width < -threshold,
-                                   currentPage < Self.gateLines.count - 1 {
-                                    currentPage += 1
-                                } else if value.translation.width > threshold, currentPage > 0 {
-                                    currentPage -= 1
-                                }
-                                dragOffset = 0
-                            }
-                            // NİYET KAZANIR: oyuncu kaydırdıysa sayaç sıfırdan
-                            // başlar — aksi hâlde kaydırdığı satır 0,2 sn sonra
-                            // otomatik olarak elinden alınabilirdi.
-                            // `withAnimation` DIŞINDA: yayıncı değişimi görsel
-                            // değil, animasyona sokulacak bir şeyi yok.
-                            restartRotation()
-                        }
-                )
+                // JEST BURADAN ALINDI (2026-08-22, envanter PK-gorsel-03).
+                // `.contentShape(Rectangle())` + `.gesture(DragGesture…)` çifti
+                // bu bloğun `imageHeight + safeTop` çerçevesine bağlıydı;
+                // gerekçesi ve yeni yeri kök `ZStack`in altında.
 
                 VStack(spacing: 0) {
                     Spacer().frame(height: imageHeight + safeTop)
@@ -252,6 +228,69 @@ struct AuthOptions: View {
                     }
                 }
             }
+            // ── JEST KABI = EKRANIN TAMAMI (2026-08-22, envanter PK-gorsel-03)
+            //
+            // KUSUR: `.contentShape(Rectangle())` + `.gesture(DragGesture…)`
+            // çifti YUKARIDAKİ marka bloğunun `.frame(width:height:)`
+            // zincirine bağlıydı; o çerçevenin yüksekliği `imageHeight +
+            // safeTop`. Yani kaydırmayı KABUL EDEN yüzey ekranın üst yarısıydı.
+            // Sayfa noktaları (`Capsule()` ForEach) ve doktrin satırı ise
+            // ALTTAKİ VStack'te, iki `Spacer()` arasında — kabın DIŞINDA.
+            //
+            // Ekranda görünen şey buydu: oyuncu üç noktayı görüyor, parmağını
+            // doğal olarak NOKTALARIN ÜSTÜNDE kaydırıyor, hiçbir şey olmuyor.
+            // Ekranın alt yarısı ölüydü. Gösterge, kendisini süren jestten
+            // yarım ekran uzaktaydı: vaat bir yerde, kabul eden yüzey başka
+            // yerde. (Oyunun İLK karesi; kimse ikinci kez denemez.)
+            //
+            // ÇÖZÜM: jest kabı kök `ZStack`e taşındı — görsel de, metin de,
+            // noktalar da artık AYNI kabın içinde. Taşınan şey yalnızca KAP:
+            // `DragGesture`, `threshold` hesabı, `currentPage` mantığı ve
+            // `restartRotation()` çağrısı BİREBİR aynı. YENİ BİR JEST TÜRÜ
+            // EKLENMEDİ — var olan tek jest yer değiştirdi.
+            //
+            //  · `alignment: .top` ZORUNLU (görsel kayma sigortası): kabın
+            //    içindeki `Color…ignoresSafeArea()` ZStack'in doğal
+            //    yüksekliğini alt güvenli alan kadar büyütür. Hizalama
+            //    verilmezse `.frame` bu bloğu ORTALAR ve tüm ekran yukarı
+            //    kayardı; `.top` bugünkü yerleşimi birebir korur.
+            //  · Alttaki CTA'lar (Register / Sign in / guest.entry.cta)
+            //    YUTULMAZ: `.gesture(_:)` ebeveyne ÇOCUKTAN DÜŞÜK öncelik
+            //    verir, ayrıca `DragGesture`ın varsayılan 10pt minimum
+            //    mesafesi bir dokunuşu hiç tanımaz (tap ≠ drag).
+            //  · Nöbet: tools/numbers/auth_jest_kapsami_guard.py — gösterge ve
+            //    satır, jesti TAŞIYAN görünümün İÇİNDE mi diye bakar (yerine
+            //    değil, KAPSAMA); ayrıca kabın yüksekliğini kısan bir
+            //    `.frame` kalıntısını reddeder.
+            .frame(width: geo.size.width, height: geo.size.height, alignment: .top)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture()
+                    .onChanged { value in
+                        dragOffset = value.translation.width
+                    }
+                    .onEnded { value in
+                        let threshold = geo.size.width * 0.3
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            // Sabit `2` idi. Sayfa sayısının TEK kaynağı
+                            // artık `gateLines`: satır eklenirse/çıkarsa
+                            // kaydırma sınırı sessizce yanlış kalamaz.
+                            if value.translation.width < -threshold,
+                               currentPage < Self.gateLines.count - 1 {
+                                currentPage += 1
+                            } else if value.translation.width > threshold, currentPage > 0 {
+                                currentPage -= 1
+                            }
+                            dragOffset = 0
+                        }
+                        // NİYET KAZANIR: oyuncu kaydırdıysa sayaç sıfırdan
+                        // başlar — aksi hâlde kaydırdığı satır 0,2 sn sonra
+                        // otomatik olarak elinden alınabilirdi.
+                        // `withAnimation` DIŞINDA: yayıncı değişimi görsel
+                        // değil, animasyona sokulacak bir şeyi yok.
+                        restartRotation()
+                    }
+            )
         }
         .ignoresSafeArea(edges: .top)
         // Sürücü KÖKTE duruyor, `GeometryReader` gövdesinin içinde değil:
