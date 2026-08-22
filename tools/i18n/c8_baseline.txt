@@ -46,3 +46,21 @@
 #   çünkü koç/doktrin sesi [K] ÇEVRİLMEZ (F3.1 + K4 hükmü). Anahtarlanma
 #   sebebi çeviri değil TESLİM. Net etki: bir ham literal eridi → -1.
 # 2026-08-22 · ULAŞILABİLİR tabanı doğdu: 57
+# 2026-08-22 · MANDAL: taban 131 → 130 — strings_doctor otomatik kilitledi (kazanç geri alınamaz).
+# 2026-08-23 · SAHTE KİLİT ELLE GERİ ALINDI: 130 → 131.
+#   Bir önceki satırdaki mandal, DALGA 6'nın MUTASYON TESTİ sırasında koştu:
+#   ajan `Text(LocalizedStringKey(option.displayKey))` düzeltmesini geri alıp
+#   kapının kırmızı yandığını KANITLARKEN C8 bir an 130'a düştü. Mandal o anı
+#   kalıcı sandı ve kilitledi; mutasyon geri alınınca sayı 131'e döndü ama
+#   taban 130'da kaldı → kapı KENDİ ÖLÇTÜĞÜ koda karşı kırmızı yandı.
+#   Ölçüm: dokunulan 4 Swift dosyasının C8 deltası +0 (HEAD ile birebir).
+#   Elle geri alındı çünkü o damga eski biçimdeydi (`[agac: …]` taşımıyordu);
+#   yeni damga biçimi ve otomatik geri alma bu turda ALETE eklendi
+#   (`sahte_kilit_geri_al`) — bu vaka bir daha elle düzeltilmeyecek.
+# 2026-08-23 · MANDAL: taban 131 → 130 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-08-23 · MANDAL: ulasilabilir 57 → 56 kilitlendi.
+# 2026-08-23 · SAHTE KİLİT GERİ ALINDI: 130 → 131. Düşüş kirli ağaçta ölçülmüştü (mutasyon/yarım iş) ve sayı tam kilitten önceki değerine döndü — regresyon DEĞİL.
+# 2026-08-23 · MANDAL: taban 131 → 130 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-08-23 · MANDAL: ulasilabilir 57 → 56 kilitlendi [agac: kirli].
+# 2026-08-23 · SAHTE KİLİT GERİ ALINDI: 130 → 131. Düşüş kirli ağaçta ölçülmüştü (mutasyon/yarım iş) ve sayı tam kilitten önceki değerine döndü — regresyon DEĞİL.
+# 2026-08-23 · ULAŞILABİLİR SAHTE KİLİT GERİ ALINDI: 56 → 57 (kirli ağaçta ölçülmüştü).

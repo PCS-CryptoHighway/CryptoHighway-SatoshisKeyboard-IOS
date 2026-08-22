@@ -264,7 +264,18 @@ def main() -> int:
     except (OSError, ValueError, KeyError) as e:
         print(f"🔴 VAKUM: {YUZEYLER} okunamadı ({e}) — 'sıfır ihlal' burada YALAN.")
         return 1
-    rota_adlari = {y["ad"] for y in yuzeyler if y.get("sinif") == "rota"}
+    # SİLİNDİ damgalı kayıtlar kapsam DIŞIDIR — ama haritadan silinmezler.
+    # Gerekçe (2026-08-23'te canlı yakalandı): `pushMaintenance` bu haritada
+    # "ULAŞILAMAZ" teşhisiyle duruyordu, teşhis İŞ ÜRETTİ ve fonksiyon
+    # silindi — sonra bu nöbet, kendi tetiklediği düzeltmeyi "harita bayat"
+    # diye KIRMIZI yaktı. Kapı, düzeltmeyi cezalandırmamalıdır.
+    # Kaydın kendisi (neden vardı, neden kalktı) korunur
+    # ([[feedback-transform-dont-delete]]); yalnız CANLI kapsam iddiasından
+    # düşer. `durum` alanı olmayan kayıt eskisi gibi CANLI sayılır — yani
+    # bu süzgeç bir bypass değil, açıkça damgalanmış bir kapanış kaydıdır.
+    silinmis = {y["ad"] for y in yuzeyler if y.get("durum") == "SİLİNDİ"}
+    rota_adlari = {y["ad"] for y in yuzeyler
+                   if y.get("sinif") == "rota" and y.get("durum") != "SİLİNDİ"}
     if len(rota_adlari) < 40:
         print(f"🔴 VAKUM: yuzeyler.json'da yalnız {len(rota_adlari)} rota — "
               "harita boşalmış, tarama yola çıkmamış.")
@@ -281,6 +292,15 @@ def main() -> int:
     if hayalet:
         print(f"🔴 HARİTA BAYAT: yuzeyler.json'daki {len(hayalet)} rota router'da "
               f"YOK: {', '.join(hayalet[:8])} — kapsam iddiası çürük.")
+        return 1
+
+    # SİLİNDİ damgası bir BYPASS'a dönüşemez: damga "bu rota artık yok" der;
+    # router'da HÂLÂ varsa damga yalan söylüyordur ve o rota sessizce kapsam
+    # dışında kalırdı — yani süzgecin kendisi bir kör nokta üretirdi.
+    dirilen = sorted(silinmis & router_fonk)
+    if dirilen:
+        print(f"🔴 DAMGA YALAN: SİLİNDİ işaretli {len(dirilen)} rota router'da "
+              f"HÂLÂ VAR: {', '.join(dirilen[:8])} — ya damga kalkmalı ya rota.")
         return 1
 
     # ── Kaynak ağacı

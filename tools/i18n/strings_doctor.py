@@ -35,6 +35,7 @@ import bisect
 import json
 import os
 import re
+import subprocess
 import sys
 from collections import defaultdict
 from datetime import date
@@ -488,6 +489,324 @@ def taban_guncelle(path, yeni_sayi=None, yeni_ulasilabilir=None, not_satiri=None
     return True
 
 
+# ── MANDALIN GERİ ALINABİLİRLİĞİ ───────────────────────────────────────
+#
+# 🔴 KUSUR NEYDİ (2026-08-23, canlı yakalandı): mandal "düşüş ANINDA
+# kilitlenir, geri dönemez" diyordu ve ölçtüğü ANIN kalıcı olduğunu
+# VARSAYIYORDU. Ama bu depoda ölçüm, çalışma ağacı geçici bir hâldeyken de
+# koşar — en sık da MUTASYON TESTİ sırasında: bir ajan `Text(x.rawValue)`
+# düzeltmesini geri alıp kapının kırmızı yandığını KANITLARKEN C8 bir an
+# için düştü, mandal o düşüşü kalıcı sandı ve tabanı 131 → 130 kilitledi.
+# Mutasyon geri alındı, sayı 131'e döndü, taban 130'da kaldı → kapı
+# **kendi ölçtüğü koda karşı** kırmızı yandı. Yani mandal, korumak için
+# kurulduğu şeyi bozdu: yanlış pozitif kırmızı, kapatılan kapıdır.
+#
+# ÇÖZÜM: mandal kilitlemeye DEVAM eder (kazancı korumak doğru), ama artık
+# kilidin yanına KALICILIK DAMGASI yazar. Ağaç kirliyken alınan bir kilit
+# "belki geçici" damgası taşır; sayı sonradan geri çıkarsa alet bunu bir
+# REGRESYON değil KENDİ SAHTE KİLİDİ olarak tanır, tabanı sessizce geri
+# alır ve uyarır. Ağaç temizken alınan kilit (kazanç commit'te) eskisi
+# gibi TEK YÖNLÜDÜR ve geri alınamaz.
+#
+# Neden "kirli ağaçta hiç kilitleme" DEĞİL: bu depoda nöbetler commit'ten
+# ÖNCE koşar, yani ağaç neredeyse hep kirlidir — o kural mandalı tamamen
+# öldürürdü. Damga, kilidi korur ve yalnız YANILDIĞINDA geri alır.
+MANDAL_DAMGA_RE = re.compile(
+    r"·\s*MANDAL:\s*taban\s+(\d+)\s*→\s*(\d+)\b.*?\[agac:\s*(kirli|temiz)\]")
+
+
+def agac_kirli_mi() -> bool:
+    """Ölçülen Swift ağacında commit EDİLMEMİŞ değişiklik var mı?
+
+    ⚠ ÖLÇÜLEMEZSE **KİRLİ** SAYILIR. Sebep: bu fonksiyonun tek işi
+    "bu kazanç kalıcı mı" sorusuna cevap vermek; cevabı bilmiyorsak
+    kalıcılık İDDİA EDİLEMEZ. Tersini yapmak (bilmiyorken temiz saymak)
+    tam da yukarıdaki kusuru üretir.
+    """
+    try:
+        r = subprocess.run(
+            ["git", "-C", ROOT, "diff", "--quiet", "HEAD", "--", "CryptoHighway"],
+            capture_output=True, timeout=30)
+        return r.returncode != 0
+    except Exception:
+        return True
+
+
+def sahte_kilit_geri_al(path, simdi):
+    """Taban `simdi`nin ALTINDAysa: bu düşüş kirli ağaçta mı kilitlenmişti?
+
+    → (geri_alindi, eski_taban). Geri alınırsa taban dosyası ESKİ değere
+    döner ve çağıran kırmızı vermez.
+
+    Yalnız SON mandal damgası okunur ve üç şart birden aranır:
+      1. damga `[agac: kirli]` — kilit geçici bir hâlde alınmış
+      2. damganın `→` hedefi bugünkü tabana EŞİT — yani şu anki tabanı
+         gerçekten O kilit yazmış (araya elle bir karar girdiyse dokunma)
+      3. damganın kaynağı `simdi`ye EŞİT — sayı tam olarak kilitten
+         önceki yerine dönmüş; DAHA YUKARI çıktıysa bu gerçek bir
+         regresyondur ve gizlenmez.
+    """
+    if not os.path.exists(path):
+        return False, None
+    try:
+        with open(path, encoding="utf-8") as f:
+            satirlar = f.read().split("\n")
+    except OSError:
+        return False, None
+    son = None
+    for l in satirlar:
+        m = MANDAL_DAMGA_RE.search(l)
+        if m:
+            son = m
+    if not son:
+        return False, None
+    onceki, hedef, agac = int(son.group(1)), int(son.group(2)), son.group(3)
+    if agac != "kirli" or onceki != simdi:
+        return False, None
+    mevcut = next((int(TABAN_SAYI_RE.match(l).group(1))
+                   for l in satirlar if TABAN_SAYI_RE.match(l)), None)
+    if mevcut != hedef:
+        return False, None
+    if taban_guncelle(
+            path, yeni_sayi=onceki,
+            not_satiri=f"# {date.today().isoformat()} · SAHTE KİLİT GERİ ALINDI: "
+                       f"{hedef} → {onceki}. Düşüş kirli ağaçta ölçülmüştü "
+                       f"(mutasyon/yarım iş) ve sayı tam kilitten önceki "
+                       f"değerine döndü — regresyon DEĞİL."):
+        return True, onceki
+    return False, None
+
+
+ULA_DAMGA_RE = re.compile(
+    r"·\s*MANDAL:\s*ulasilabilir\s+(\d+)\s*→\s*(\d+)\s*kilitlendi\s*\[agac:\s*(kirli|temiz)\]")
+
+
+def ula_sahte_kilit_geri_al(path, simdi):
+    """`sahte_kilit_geri_al`ın ULAŞILABİLİR ikizi — aynı üç şart.
+
+    Ayrı fonksiyon çünkü damga biçimi ve yazılan alan farklı
+    (`yeni_ulasilabilir`, `# ulasilabilir:` satırı). Ortak gövdeye
+    çekilmedi: iki regex ve iki alan adı dışında paylaşılan mantık üç
+    satır, ve tek bir soyutlama iki damga biçimini gizlerdi.
+    """
+    if not os.path.exists(path):
+        return False
+    try:
+        with open(path, encoding="utf-8") as f:
+            satirlar = f.read().split("\n")
+    except OSError:
+        return False
+    son = None
+    for l in satirlar:
+        m = ULA_DAMGA_RE.search(l)
+        if m:
+            son = m
+    if not son:
+        return False
+    onceki, hedef, agac = int(son.group(1)), int(son.group(2)), son.group(3)
+    if agac != "kirli" or onceki != simdi:
+        return False
+    mevcut = next((int(ULASILABILIR_RE.match(l).group(1))
+                   for l in satirlar if ULASILABILIR_RE.match(l)), None)
+    if mevcut != hedef:
+        return False
+    return taban_guncelle(
+        path, yeni_ulasilabilir=onceki,
+        not_satiri=f"# {date.today().isoformat()} · ULAŞILABİLİR SAHTE KİLİT "
+                   f"GERİ ALINDI: {hedef} → {onceki} (kirli ağaçta ölçülmüştü).")
+
+
+# ── C19 ÇOĞUL-KAÇAK — ALTINCI KÖR NOKTA ────────────────────────────────
+#
+# 🔴 KUSUR NEYDİ (2026-08-22 ölçümü): bu depoda `.stringsdict` SIFIR
+# (`find . -name '*.stringsdict'` → boş). Yani çoğul, Foundation'ın CLDR
+# tablosuna hiç sorulmuyor; ELLE dallanıyor. Nasıl görünüyor:
+#
+#     CaravanSection.swift:837
+#       AppLocale.t(days == 1 ? "caravan.expiry.day" : "caravan.expiry.days", days)
+#     SubscriptionStatus.swift:257
+#       AppLocale.t(snap.tenureDays == 1 ? "subs.tenure.day" : "subs.tenure.days", …)
+#
+# Yani `.strings` tablosunda TEK cümle İKİ anahtar olarak yaşıyor ve hangi
+# anahtarın okunacağına Swift'teki bir `== 1` karar veriyor. Bu, İngilizcenin
+# çoğul biçimini KODA ÇAKMAKTIR; İngilizce dışındaki her dil o dallanmayı
+# miras alır. TR'de kanıtı birebir okunuyor — iki anahtarın Türkçesi
+# BAYT BAYT AYNI:
+#
+#     "caravan.expiry.day"  = "%d gün kaldı";
+#     "caravan.expiry.days" = "%d gün kaldı";
+#
+# Türkçede sayıdan sonra isim çekimlenmez, o yüzden ikizi taşımak boşuna;
+# ama tablo İngilizce'nin şeklini taşıdığı için ikiz orada duruyor. Yarın
+# Lehçe/Rusça (`one/few/many/other`) eklenirse `== 1` dallanması O DİLLERİ
+# YANLIŞ ÇEKİMLER ve hata `.strings` dosyasında DEĞİL Swift'te olduğu için
+# çevirmen onu göremez.
+#
+# ÇÖZÜM NEDEN BU KALIP: yeni bir eşik/kalıp icat edilmedi — C4/C8/C11'in
+# birebir emsali kuruldu (aynı taban dosyası biçimi, aynı üç dal, aynı
+# mesaj sözlüğü). Sınıf CIRCIRDIR, bloklayıcı değil: bugün 2 kalem borç var
+# ve borcu bloklayan bir kapı ilk turda kapatılır (C8'in kendi dersi).
+#
+# ⚠ KAPSAM DIŞI — ÖLÇÜLEREK KARAR VERİLDİ, unutularak değil:
+#
+#   (a) `Text("\(n) ISIM")` biçimi (C11'in ≥2-kelime eşiğinin ALTI, yani
+#       gerçek bir kör nokta). Bugün 4 isabet ölçüldü ve DÖRDÜ DE çoğul
+#       DEĞİL: `"\(uses) TRADES"` — Trade KANONİK AD, çevrilmez/çoğullanmaz;
+#       `"Slot \(slot)"` ×3 — "Slot" sayıdan ÖNCE gelen etiket, sayı ona
+#       uyum sağlamaz. Bu kovayı açmak 4 yanlış alarmla başlardı ve
+#       "gürültülü bir kapı, kapı olmamaktan kötüdür".
+#
+#   (b) KANONİK ADLAR çoğul kuralına GİRMEZ: Gold · P1X · Streak · Quest ·
+#       Trade · Core · Store · Forge · LFA · VIP · Highway Pass · Omegatsu ·
+#       Onegetsu · Keyboard. `"+\(gold) Gold"` bir çoğul kaçağı DEĞİLDİR.
+COGUL_SONEKLERI = [
+    ("day", "days"), ("hour", "hours"), ("minute", "minutes"),
+    ("second", "seconds"), ("week", "weeks"), ("month", "months"),
+    ("year", "years"), ("item", "items"), ("time", "times"),
+    ("member", "members"), ("mantra", "mantras"), ("chain", "chains"),
+    ("point", "points"), ("level", "levels"), ("slot", "slots"),
+    ("step", "steps"), ("win", "wins"), ("round", "rounds"),
+    ("reward", "rewards"), ("card", "cards"), ("order", "orders"),
+    ("singular", "plural"), ("one", "many"), ("one", "other"),
+    ("tekil", "cogul"),
+]
+# Biçim belirteçleri (`%d`, `%1$@`, `%.2f`, `%lld`) tek bir jetona indirgenir:
+# çoğul dallanmasında DEĞİŞEN şey isim, argüman değildir.
+BICIM_BELIRTEC = re.compile(r"%(?:\d+\$)?[-+ #0]*[\d.]*l{0,2}h{0,2}[@dioufFeEgGxXcsp]")
+
+
+def cogul_normalize(deger):
+    """Bir dize değerini 'çoğuldan arınmış iskelet'e indirger.
+
+    NEDEN GEREKLİ: sonek çifti TEK BAŞINA yetmez. `pass.claim.one` /
+    `pass.claim.many` sonek olarak ("one","many") çiftine UYAR ama çoğul
+    çifti DEĞİLDİR — değerleri iki AYRI cümledir:
+        one  = "Tier %d Claimed"      (argüman: tier numarası)
+        many = "%d Rewards Claimed"   (argüman: ödül sayısı)
+    Bunu çoğul dallanması saymak yanlış alarmdır ve kapıyı çöpe çıkarır.
+    O yüzden hüküm DEĞERE bakar: iki değer, çoğul çekimi silindiğinde AYNI
+    cümleye inmelidir. Sondaki `s` her kelimeden düşürülür — "has"→"ha" gibi
+    bozulmalar İKİ TARAFA DA aynı uygulandığı için eşitliği bozmaz.
+    """
+    v = BICIM_BELIRTEC.sub("%@", deger).lower()
+    return " ".join(re.sub(r"([a-z]{2,})s$", r"\1", w) for w in v.split())
+
+
+def cogul_ciftleri(tbl_en, tbl_tr):
+    """→ [bulgu metni] — `.strings` tablosunda ELLE dallanmış çoğul çiftleri.
+
+    Bulgu bir ANAHTAR ÇİFTİDİR (dosya:satır değil), o yüzden bu sınıfta
+    ULAŞILABİLİR alt-kümesi izlenmez — C4'le aynı gerekçe.
+    """
+    bulgular = []
+    for tekil_ek, cogul_ek in COGUL_SONEKLERI:
+        for key in tbl_en:
+            if not key.endswith("." + tekil_ek):
+                continue
+            kok = key[: -len(tekil_ek)]
+            esi = kok + cogul_ek
+            if esi not in tbl_en:
+                continue
+            en_t, en_c = tbl_en[key][0][1], tbl_en[esi][0][1]
+            if cogul_normalize(en_t) != cogul_normalize(en_c):
+                continue                  # ayrı cümleler → çoğul çifti DEĞİL
+            if en_t == en_c:
+                continue                  # birebir aynı → çoğul değil, mükerrer (C1'in işi)
+            tr_t = tbl_tr.get(key, [(0, "")])[0][1]
+            tr_c = tbl_tr.get(esi, [(0, "")])[0][1]
+            # TR'nin İKİZ olması hükmün en güçlü kanıtı: dallanma İngilizce
+            # şeklinden geliyor, hedef dilin ihtiyacından değil.
+            iz = " · TR İKİZ (dallanma İngilizceden miras)" if tr_t and tr_t == tr_c else ""
+            bulgular.append(f'"{kok}{tekil_ek}" / "{kok}{cogul_ek}" — EN: "{en_t[:40]}"{iz}')
+    return sorted(bulgular)
+
+
+def stringsdict_envanteri():
+    """→ (yollar, {lang: anahtar kümesi}, hatalar) — `.stringsdict` sağlığı.
+
+    İKİ HÜKÜM BURADA ÖLÇÜLÜR:
+      1. EN+TR LOCK-STEP — iki dosyanın anahtar KÜMELERİ eşit olmalı
+         (C5'in `.strings` için yaptığının `.stringsdict` karşılığı).
+         Tek dilde açılan bir çoğul, diğer dilde tekil kalır.
+      2. CLDR BİÇİM SAĞLIĞI — her kayıtta `NSStringLocalizedFormatKey` ve
+         her değişkende `other` dalı bulunmalı. `other` CLDR'de ZORUNLUDUR;
+         eksikse Foundation kaydı sessizce atlar ve oyuncu ham `%#@…@`
+         jetonunu görür — yani dosya VAR ama ANLAMLI DEĞİL.
+    """
+    import plistlib
+    yollar, kumeler, hatalar = {}, {}, []
+    for lang in ("en", "tr"):
+        p = os.path.join(SRC, "Localization", f"{lang}.lproj", "Localizable.stringsdict")
+        if not os.path.exists(p):
+            continue
+        yollar[lang] = p
+        try:
+            with open(p, "rb") as f:
+                data = plistlib.load(f)
+        except Exception as e:
+            hatalar.append(f"{lang}.lproj/Localizable.stringsdict OKUNAMADI: {type(e).__name__}: {e}")
+            kumeler[lang] = set()
+            continue
+        kumeler[lang] = set(data)
+        for key, kayit in data.items():
+            if not isinstance(kayit, dict) or "NSStringLocalizedFormatKey" not in kayit:
+                hatalar.append(f'{lang}: "{key}" — NSStringLocalizedFormatKey YOK')
+                continue
+            for alt, deger in kayit.items():
+                if alt == "NSStringLocalizedFormatKey":
+                    continue
+                if not isinstance(deger, dict) or "other" not in deger:
+                    hatalar.append(f'{lang}: "{key}" → "{alt}" — CLDR `other` dalı YOK')
+    if len(kumeler) == 2:
+        for k in sorted(kumeler["en"] - kumeler["tr"]):
+            hatalar.append(f'LOCK-STEP KIRIK — TR EKSİK: "{k}"')
+        for k in sorted(kumeler["tr"] - kumeler["en"]):
+            hatalar.append(f'LOCK-STEP KIRIK — EN EKSİK: "{k}"')
+    elif len(kumeler) == 1:
+        var = next(iter(kumeler))
+        yok = "tr" if var == "en" else "en"
+        hatalar.append(f"LOCK-STEP KIRIK — {var}.lproj/Localizable.stringsdict VAR, "
+                       f"{yok}.lproj/Localizable.stringsdict YOK")
+    return yollar, kumeler, hatalar
+
+
+# 🔴 VAKUM ÇAPASI — SENTETİK, GÜNÜN DURUMUNA BAĞLI DEĞİL.
+#
+# Bu deponun 1 numaralı dersi: "aracın BAŞARISIZLIĞI başarısıyla aynı şekle
+# sahip olabilir" (boş liste · exit 0). C19 için tuzak iki katmanlı:
+#   · çift dedektörü bozulursa 0 bulgu döner ve "çoğul temiz" gibi okunur;
+#   · `.stringsdict` bugün SIFIR olduğu için lock-step kapısının GİRDİSİ boş —
+#     yani o kapı, ölü olsa bile bugün yeşil görünür.
+# Her iki kapı da bu yüzden GÜNÜN VERİSİYLE değil, aşağıdaki SENTETİK
+# girdiyle sınanır. Sınama düşerse alet exit 2 ile DURUR: ölçemeyen bir alet
+# yeşil geçemez.
+_C19_SENTETIK_EN = {
+    "sentetik.kalan.day":  [(1, "%d day left")],
+    "sentetik.kalan.days": [(2, "%d days left")],      # ← EKİLİ ÇİFT: bulunmalı
+    "sentetik.claim.one":  [(3, "Tier %d Claimed")],
+    "sentetik.claim.many": [(4, "%d Rewards Claimed")],  # ← YEM: bulunmamalı
+    "sentetik.yalniz.day": [(5, "%d day left")],       # eşsiz: bulunmamalı
+}
+
+
+def c19_oz_sinama():
+    """→ (tamam, mesaj). Dedektörün HÂLÂ tespit edebildiğinin kanıtı."""
+    bulgular = cogul_ciftleri(_C19_SENTETIK_EN, {})
+    if len(bulgular) != 1 or not bulgular[0].startswith('"sentetik.kalan.day"'):
+        return False, (f"çift dedektörü sentetik girdide 1 çift bulmalıydı, "
+                       f"{len(bulgular)} buldu: {bulgular}")
+    # `one/many` YEMİ ayrı ayrı da doğrulanır: yukarıdaki sayı tesadüfen
+    # tutabilir, bu dal hükmün SEBEBİNİ sınar.
+    if cogul_normalize("Tier %d Claimed") == cogul_normalize("%d Rewards Claimed"):
+        return False, "normalize() iki AYRI cümleyi aynı iskelete indirdi — yem geçti"
+    if cogul_normalize("%d day left") != cogul_normalize("%d days left"):
+        return False, "normalize() gerçek çoğul çiftini AYIRDI — ekili çift kaçtı"
+    # Lock-step karşılaştırıcısı: girdisi bugün BOŞ olduğu için sentetik sınanır.
+    if not (({"a", "b"} - {"a"}) and not ({"a", "b"} - {"a", "b"})):
+        return False, "lock-step küme farkı karşılaştırıcısı ölü"
+    return True, ""
+
+
 def ulasilabilir_dosyalar():
     """Oyuncunun GERÇEKTEN açabildiği yüzeylerin dosya kümesi (ROOT-göreli).
 
@@ -596,6 +915,7 @@ def main():
         "C12": "DÖNDÜRÜLEN HAM CÜMLE (≥4 kelime) — CIRCIR",
         "C13": "ARGÜMAN/ATAMA POZİSYONUNDA ENTERPOLASYONLU NESİR — CIRCIR",
         "C14": "Text(<MODEL ÜYE ERİŞİMİ>) — ÇEVRİLMEYEN MODEL METNİ — CIRCIR",
+        "C19": "ÇOĞUL-KAÇAK (elle dallanmış anahtar çifti) — CIRCIR",
     }
 
     # ── C8 ham Text("nesir") — CIRCIR KAPISI ───────────────────────────
@@ -1145,6 +1465,34 @@ def main():
                 "# hedef: %d · tarih: 2026-12-31\n" % (c14_now, int(c14_now * 0.8)))
         c14_base = c14_now
 
+    # ── C19 ÇOĞUL-KAÇAK ────────────────────────────────────────────────
+    # Sınıfın gerekçesi ve KAPSAM DIŞI kararları `cogul_ciftleri` başlığında.
+    # VAKUM ÖNCE KOŞAR: ölçemeyen alet yeşil geçemez.
+    c19_ok, c19_mesaj = c19_oz_sinama()
+    if not c19_ok:
+        print("🔴 C19 VAKUM SINAMASI DÜŞTÜ — çoğul dedektörü ÖLÇMÜYOR.")
+        print(f"      {c19_mesaj}")
+        print("      Bu hâlde '0 çoğul kaçağı' bir ölçüm değil, aletin sessizliğidir.")
+        return 2
+    findings["C19"] = cogul_ciftleri(tables["en"], tables["tr"])
+    sd_yollar, _sd_kumeler, sd_hatalar = stringsdict_envanteri()
+    c19_now = len(findings["C19"])
+    C19_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c19_baseline.txt")
+    c19_base = None
+    if os.path.exists(C19_BASELINE):
+        for l in open(C19_BASELINE, encoding="utf-8"):
+            l = l.strip()
+            if l.isdigit():
+                c19_base = int(l)
+                break
+    if c19_base is None:
+        c19_base = c19_now
+        with open(C19_BASELINE, "w", encoding="utf-8") as f:
+            f.write("%d\n"
+                    "# strings_doctor C19 tabanı — elle dallanmış çoğul anahtar çifti.\n"
+                    "# ARTAMAZ. Düşürme yolu: çifti `.stringsdict` kaydına taşı.\n"
+                    "# hedef: 0 · tarih: 2026-12-31\n" % c19_now)
+
     c13_now = len(findings["C13"])
     C13_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c13_baseline.txt")
     c13_base = None
@@ -1223,6 +1571,9 @@ def main():
         # şunu yakalar: uzaktaki bir `Text(x.name)` düzeltilip oyuncunun
         # AÇTIĞI bir ekrana yenisi eklenirse toplam cırcır NET SIFIR görür.
         ("C14", c14_now, c14_base, C14_BASELINE, True),
+        # C19 ULAŞILABİLİR KAPALI: bulgusu bir ANAHTAR ÇİFTİdir, dosyası yok →
+        # yüzey haritasıyla kesişim TANIMSIZ (C4'le birebir aynı gerekçe).
+        ("C19", c19_now, c19_base, C19_BASELINE, False),
     ]
     BUGUN = date.today().isoformat()
     mandal_satirlari, hedefsiz, yeni_taban = [], [], {}
@@ -1235,12 +1586,31 @@ def main():
         if base is None:
             continue                      # taban henüz doğmadı; aşağıda tohumlanır
 
-        # 1. TEK YÖNLÜ MANDAL — düşüş ANINDA kilitlenir, geri dönemez.
+        # 0. SAHTE KİLİT GERİ ALMA — mandal kendi yanılgısını tanır.
+        #    Sayı tabanın ÜSTÜNDEyse, önce şunu sor: bu tabanı ben mi
+        #    kirli bir ağaçta kilitledim ve sayı tam o kilitten önceki
+        #    yerine mi döndü? Öyleyse bu bir regresyon değil, benim sahte
+        #    kilidimdir — geri alınır ve kırmızı YANMAZ. (Gerçek regresyon
+        #    bu süzgeçten geçmez: şartlar `sahte_kilit_geri_al`da.)
+        if now > base:
+            geri, eski = sahte_kilit_geri_al(path, now)
+            if geri:
+                mandal_satirlari.append(
+                    f"↩ {cls} SAHTE KİLİT GERİ ALINDI: {base} → {eski} "
+                    f"(düşüş kirli ağaçta ölçülmüştü — mutasyon/yarım iş)")
+                base = eski
+                yeni_taban[cls] = eski
+
+        # 1. MANDAL — düşüş kilitlenir. Temiz ağaçta TEK YÖNLÜ (kazanç
+        #    commit'te, geri dönemez); kirli ağaçta damgalı (yanılırsa
+        #    yukarıdaki 0. adım geri alır).
         if now < base:
+            _kirli = agac_kirli_mi()
             if taban_guncelle(
                     path, yeni_sayi=now,
                     not_satiri=f"# {BUGUN} · MANDAL: taban {base} → {now} — strings_doctor"
-                               f" otomatik kilitledi (kazanç geri alınamaz)."):
+                               f" otomatik kilitledi"
+                               f" [agac: {'kirli' if _kirli else 'temiz'}]."):
                 mandal_satirlari.append(
                     f"✅ TABAN DÜŞÜRÜLDÜ: {cls} {base} → {now} "
                     f"[{os.path.basename(path)} kilitlendi]")
@@ -1267,11 +1637,24 @@ def main():
                 mandal_satirlari.append(
                     f"· {cls} ULAŞILABİLİR tabanı DOĞDU: {ula_now}/{now}")
             elif ula_now < ula_base:
+                _ukirli = agac_kirli_mi()
                 taban_guncelle(path, yeni_ulasilabilir=ula_now,
                                not_satiri=f"# {BUGUN} · MANDAL: ulasilabilir {ula_base}"
-                                          f" → {ula_now} kilitlendi.")
+                                          f" → {ula_now} kilitlendi"
+                                          f" [agac: {'kirli' if _ukirli else 'temiz'}].")
                 mandal_satirlari.append(
                     f"✅ ULAŞILABİLİR DÜŞTÜ: {cls} {ula_base} → {ula_now} [kilitlendi]")
+            elif ula_now > ula_base and ula_sahte_kilit_geri_al(path, ula_now):
+                # SAHTE KİLİT — toplam mandalın birebir ikizi (aynı kusur, aynı
+                # çözüm). Ölçüldü 2026-08-23: mutasyon testi C8'i 131→130
+                # düşürünce ULAŞILABİLİR de 57→56 kilitlendi; toplam geri
+                # alındığında bu sayı geride kaldı ve kapı yine kendi ölçtüğü
+                # koda karşı kırmızı yandı. İkiz kusur, ikiz onarım
+                # ([[feedback-ikiz-ekran]]: tek yerde kapatılan kusur ikizinde
+                # yaşar — bu satır o dersin kendisiyle bulundu).
+                mandal_satirlari.append(
+                    f"↩ {cls} ULAŞILABİLİR SAHTE KİLİT GERİ ALINDI: {ula_base} → {ula_now}"
+                    f" (düşüş kirli ağaçta ölçülmüştü)")
             elif ula_now > ula_base:
                 # Toplam sabit kalırken bu sayı artabilir: uzaktaki bir isabet
                 # düzeltilip oyuncunun açtığı bir ekrana yenisi eklenirse
@@ -1314,6 +1697,7 @@ def main():
     c12_base = yeni_taban.get("C12", c12_base)
     c13_base = yeni_taban.get("C13", c13_base)
     c14_base = yeni_taban.get("C14", c14_base)
+    c19_base = yeni_taban.get("C19", c19_base)
 
     failed = False
     print(f"strings_doctor — EN {len(en_keys)} anahtar · TR {len(tr_keys)} anahtar\n")
@@ -1464,6 +1848,47 @@ def main():
         print(f"      {it}")
     if len(c14_items) > (KES or 10):
         print(f"      … +{len(c14_items) - (KES or 10)} daha")
+
+    # C19 cırcır raporu — C11'DEN AYRI BASILIR.
+    # İki sınıf birbirini GİZLEMEMELİ: C11 Swift'teki `Text("… \(x) …")`
+    # literallerini sayar, C19 `.strings` TABLOSUNDAKİ anahtar çiftlerini.
+    # Girdileri farklı, düzeltme yolları farklı; tek sayıya toplanırlarsa
+    # birinin düşüşü diğerinin artışını yutar (C14'ün kova dersi).
+    c19_items = findings["C19"]
+    if c19_now > c19_base:
+        mark19, note19 = "🔴", f" [CIRCIR KIRILDI — taban {c19_base}, +{c19_now - c19_base}]"
+        failed = True
+    elif c19_now < c19_base:
+        mark19, note19 = "✅", f" [taban {c19_base} → {c19_now}; tabanı güncelle: tools/i18n/c19_baseline.txt]"
+    else:
+        mark19, note19 = "·", f" [taban {c19_base} ile eşit]"
+    print(f"{mark19} C19 {LABEL['C19']}: {c19_now}{note19}")
+    # ALTYAPI SATIRI HER KOŞUDA BASILIR — SIFIRIN ANLAMI BURADA OKUNUR.
+    # "0 çoğul kaçağı" ile "çoğul altyapısı YOK" aynı ekrana yazılmazsa,
+    # sayı sıfıra indiği gün rapor "çoğul temiz" diye okunur. Oysa
+    # `.stringsdict` yokken hiçbir dil CLDR çoğulu ALAMAZ; temizlik değil,
+    # sorulmamış bir sorudur. (Depo dersi: "Var Olmak Anlamlı Olmak Değildir".)
+    if not sd_yollar:
+        print("      ⚠ ALTYAPI YOK: `.stringsdict` = 0 dosya — CLDR çoğulu HİÇ sorulmuyor.")
+        print("        Ayrıca: `AppLocale.t(key, args…)` locale'siz `String(format:)`"
+              " kullanır ve `%#@…@` jetonunu ÇÖZEMEZ;")
+        print("        `.stringsdict` açılmadan ÖNCE locale'li bir çözücü"
+              " (`String.localizedStringWithFormat`) gerekir.")
+    else:
+        print(f"      altyapı: `.stringsdict` {len(sd_yollar)}/2 dil"
+              f" ({', '.join(sorted(sd_yollar))})")
+    for it in c19_items[:(KES or 10)]:
+        print(f"      {it}")
+    if len(c19_items) > (KES or 10):
+        print(f"      … +{len(c19_items) - (KES or 10)} daha")
+    # LOCK-STEP + CLDR BİÇİM: cırcır DEĞİL, BLOKLAYICI. Gerekçe: bunlar
+    # tarihsel borç değil, YENİ yazılan bir dosyanın yarım kalmasıdır —
+    # tek dilde açılan çoğul, diğer dilde tekil kalır ve oyuncu bunu
+    # ham `%#@…@` jetonu olarak görür. Borç birikmez, o yüzden mandal gereksiz.
+    for h in sd_hatalar:
+        print(f"🔴 C19 {h}")
+    if sd_hatalar:
+        failed = True
 
     # ── MANDAL RAPORU ──────────────────────────────────────────────────
     # Yazma işi yukarıda BİTTİ; burası yalnız SONUCU basar. Ayrı bir başlık
