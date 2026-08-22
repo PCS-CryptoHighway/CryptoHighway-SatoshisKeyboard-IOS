@@ -944,12 +944,26 @@ def main():
     # "çevirisiz nesir: 0" damgası basıyordu.
     # Çözüm: tam literal AYRI bir listede taşınır; C8'in görüntü kaydı aynen
     # kırpılı kalır (taban dosyası biçimi bozulmaz).
+    # 🔴 YORUM KÖRLÜĞÜ KAPATILDI (2026-08-23). Eski süzgeç yalnız SATIR BAŞI
+    # `//` eliyordu; `foo()  // eskiden Text("bir cümle") idi` biçimindeki bir
+    # SATIR-İÇİ yorum C8'e KOD olarak giriyordu. Bu deponun kayıtlı dersi:
+    # "BİR YORUM, KODU TAKLİT EDEBİLİR" — aynı sınıf bir guard'ın sınırını
+    # 47 satır kaydırmıştı. `yorum_maskele` bu iş için zaten vardı ama C8
+    # onu KULLANMIYORDU: alet kendi çözümünü taşıyıp uygulamıyordu.
+    #
+    # ⚠ ÖLÇÜLDÜ: bugün bu düzeltmenin etkisi **0 isabet** — yani taban
+    # DEĞİŞMEZ. Sayıyı düşürmek için değil, sahte bir ARTIŞI önlemek için
+    # yapıldı: bir gerekçe yorumuna `Text("…")` yazan ilk kişi cırcırı
+    # kıracak ve düzeltmesi kodda olmayan bir kusuru arayacaktı.
+    # Maskeleme SATIR SAYISINI ve OFFSETLERİ korur (yorumun içi boşlukla
+    # dolar), yani `gorunmez_satirlar`/`bloklu_K` kapsamları kaymaz.
     c8_full: list[tuple[str, str]] = []
     for path in swift_sources():
         rel = os.path.relpath(path, ROOT)
         with open(path, encoding="utf-8") as f:
-            satirlar = f.read().split("\n")
-        gizli = gorunmez_satirlar(satirlar) | bloklu_K(satirlar)
+            _ham = f.read()
+        satirlar = yorum_maskele(_ham).split("\n")
+        gizli = gorunmez_satirlar(_ham.split("\n")) | bloklu_K(_ham.split("\n"))
         for i, line in enumerate(satirlar, 1):
                 stripped = line.lstrip()
                 if stripped.startswith("//") or i in gizli:
