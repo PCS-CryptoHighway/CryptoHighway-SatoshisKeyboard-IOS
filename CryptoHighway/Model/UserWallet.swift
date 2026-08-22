@@ -19,6 +19,21 @@ struct UserWallet: Decodable, Identifiable {
     let distributions: [DistributionWallet]?
     let p1xBalance: String
     let p1xReserved: String
+    /// 🔴 SUNUCUNUN FİİLEN UYGULADIĞI CryptoMarket TAVANI (2026-08-22).
+    ///
+    /// `memoryCore.strategy.ts#getAvailableMarketMargin`:
+    ///     floor(Σ TÜM havuzlar × %10) − açık market marjı
+    /// ve barbell KAPALIYKEN "0" (sunucu manuel emri 403 BARBELL_OFF ile
+    /// tamamen reddeder).
+    ///
+    /// İstemci bunu HESAPLAYAMAZ — açık pozisyon marjları bu payload'da yok.
+    /// Bu yüzden aşağıdaki iki hesap onu TERCİH EDER ve yalnız yokken kendi
+    /// tahminlerine düşer.
+    ///
+    /// ⚠ OPSİYONEL ve `?? 0` YASAK: eski sunucu ya da düşen bir hesap `nil`
+    /// gönderir. `nil` "BİLİNMİYOR"dur, "sıfır" DEĞİL — sıfır saymak oyuncunun
+    /// harcayabileceği parayı gizlerdi.
+    let marketAvailableP1x: String?
 
     var isBarbellActive: Bool {
         strategyMode == "BARBELL"
@@ -29,8 +44,19 @@ struct UserWallet: Decodable, Identifiable {
         Double(p1xBalance) ?? 0
     }
 
-    /// Allocated balance for MARKET pool based on distribution percentages.
+    /// CryptoMarket'te GÖSTERİLEN bakiye.
+    ///
+    /// 🔴 ESKİDEN DAĞITIM YÜZDESİNDEN TÜRETİLİYORDU ve harcama tavanıyla
+    /// AYRIŞIYORDU (2026-08-22): bu hesap `totalBalance * percentage / 100`
+    /// diyordu, `marketAvailableBalance` ise MARKET havuz satırını okuyordu —
+    /// iki ekran aynı para için iki farklı sayı gösteriyordu. Ölçüm ikisinin
+    /// de YANLIŞ kaynağa baktığını gösterdi; sunucu tavanı toplam sermayenin
+    /// %10'undan açık marjı düşerek buluyor ve istemci onu hesaplayamıyor.
+    ///
+    /// Artık sunucunun söylediği sayı KULLANILIR; eski türetme yalnız o sayı
+    /// gelmediğinde (eski sunucu) devrede kalır — davranış geriye uyumlu.
     var marketPoolAllocation: Double {
+        if let sunucu = marketAvailableP1x, let v = Double(sunucu) { return v }
         guard isBarbellActive else { return 0 }
         if let dist = distributions?.first(where: { $0.pool == "MARKET" }) {
             return totalBalanceDouble * Double(dist.percentage) / 100.0
@@ -46,8 +72,15 @@ struct UserWallet: Decodable, Identifiable {
         return totalBalanceDouble * (isBarbellActive ? 0.9 : 1.0)
     }
 
-    /// Available balance for manual (MARKET) trades.
+    /// Manuel (MARKET) işlemler için harcanabilir tavan.
+    ///
+    /// 🔴 BARBELL KAPALIYKEN TÜM BAKİYEYİ DÖNÜYORDU — oysa sunucu o hâlde
+    /// manuel emri TAMAMEN reddediyor (403 BARBELL_OFF). Yani istemci,
+    /// sunucunun onurlandırmayacağı bir tavan vaat ediyordu; oyuncu sayıyı
+    /// yazıp dokunduğunda hata alırdı. Sunucunun söylediği sayı artık
+    /// birinci sırada ve o hâlde "0" geliyor.
     var marketAvailableBalance: Double {
+        if let sunucu = marketAvailableP1x, let v = Double(sunucu) { return v }
         if isBarbellActive {
             if let marketPool = poolBalances.first(where: { $0.pool == "MARKET" }) {
                 let balance = Double(marketPool.p1xBalance) ?? 0
