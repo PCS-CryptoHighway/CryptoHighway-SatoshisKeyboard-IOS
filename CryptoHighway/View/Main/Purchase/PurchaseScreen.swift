@@ -497,6 +497,10 @@ private struct SubscriptionsContent: View {
     /// (aynı ekranda iki karşıt gerçek). paymentTaken bugüne dek yalnız closure
     /// içinde yaşayan yerel bir değişkendi; başlığa ulaşamıyordu.
     @State private var purchaseErrorPaymentTaken = false
+    /// Hata MİSAFİR DUVARI mı — alert'in ilerleten aksiyonunu belirler.
+    /// Misafir duvarında `paymentTaken` false olduğu için eski kod HİÇBİR
+    /// ilerleten aksiyon çizmiyordu: çıkmaz. Bkz. `PurchaseAlerts.swift`.
+    @State private var purchaseErrorGuestWall = false
     @State private var isPurchasing = false
     // Dalga 4 P2 — jenerik "Success" alert'i emekli: satın alınan tier
     // kartının İÇİNDE grant-reveal sahnesi (2.2s, sonra ACTIVE haline döner).
@@ -532,6 +536,7 @@ private struct SubscriptionsContent: View {
                 // lock-step dürüst anahtar (ücret alınmadı cümlesiyle).
                 purchaseError = AppLocale.t("offer.fault.productUnavailable")
                 purchaseErrorPaymentTaken = false
+                purchaseErrorGuestWall = false
                 showError = true
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.trackPurchase(
@@ -655,6 +660,7 @@ private struct SubscriptionsContent: View {
                     ? AppLocale.t("purchase.fault.paidQueued")
                     : error.localizedDescription
                 purchaseErrorPaymentTaken = paymentTaken
+                purchaseErrorGuestWall = !paymentTaken && (error as? StoreError) == .accountLinkRequired
                 showError = true
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.trackPurchase(
@@ -962,7 +968,8 @@ private struct SubscriptionsContent: View {
         .purchaseFaultAlert(
             isPresented: $showError,
             paymentTaken: purchaseErrorPaymentTaken,
-            body: purchaseError
+            body: purchaseError,
+            isGuestWall: purchaseErrorGuestWall
         ) { runRestore() }
     }
 }
@@ -1992,6 +1999,10 @@ private struct PacksContent: View {
     /// (aynı ekranda iki karşıt gerçek). paymentTaken bugüne dek yalnız closure
     /// içinde yaşayan yerel bir değişkendi; başlığa ulaşamıyordu.
     @State private var purchaseErrorPaymentTaken = false
+    /// Hata MİSAFİR DUVARI mı — alert'in ilerleten aksiyonunu belirler.
+    /// Misafir duvarında `paymentTaken` false olduğu için eski kod HİÇBİR
+    /// ilerleten aksiyon çizmiyordu: çıkmaz. Bkz. `PurchaseAlerts.swift`.
+    @State private var purchaseErrorGuestWall = false
     @State private var isPurchasing = false
     // Dalga 4 P2 — alert yerine kart-içi grant-reveal (2.2s).
     @State private var starterPurchased = false
@@ -2237,7 +2248,8 @@ private struct PacksContent: View {
         .purchaseFaultAlert(
             isPresented: $showError,
             paymentTaken: purchaseErrorPaymentTaken,
-            body: purchaseError
+            body: purchaseError,
+            isGuestWall: purchaseErrorGuestWall
         ) { runRestore() }
         // Restore SESSİZ OLMAZ (KALKAN §6-7): tarama bitince ne olduğu söylenir.
         // DÖRT AYRI SONUÇ, DÖRT AYRI CÜMLE (2026-08-17). Tek metin, taramanın
@@ -2620,6 +2632,7 @@ private struct PacksContent: View {
                     ? AppLocale.t("purchase.fault.paidQueued")
                     : error.localizedDescription
                 purchaseErrorPaymentTaken = paymentTaken
+                purchaseErrorGuestWall = !paymentTaken && (error as? StoreError) == .accountLinkRequired
                 showError = true
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.trackPurchase(

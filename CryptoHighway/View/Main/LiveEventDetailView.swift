@@ -24,6 +24,8 @@ struct LiveEventDetailView: View {
     /// `PurchaseScreen`in dürüst deseninin (`purchase.fault.titlePaid` /
     /// `titleUnpaid`) bu yüzeydeki karşılığı.
     @State private var purchaseErrorPaymentTaken = false
+    /// Misafir duvarı mı — ilerleten aksiyonu belirler (PurchaseAlerts.swift).
+    @State private var purchaseErrorGuestWall = false
     /// Para-alındı hatasının ilerleten aksiyonu (alert sözleşmesi) — çift
     /// tetiklemeyi `isRestoring` kilitler, `PurchaseScreen:1949` deseni.
     @State private var isRestoring = false
@@ -75,7 +77,8 @@ struct LiveEventDetailView: View {
                 set: { if !$0 { purchaseError = nil; purchaseErrorPaymentTaken = false } }
             ),
             paymentTaken: purchaseErrorPaymentTaken,
-            body: purchaseError
+            body: purchaseError,
+            isGuestWall: purchaseErrorGuestWall
         ) { runRestore() }
         // Restore SESSİZ OLMAZ (KALKAN §6-7) ve YALAN da söylemez: tarama
         // bitince ne olduğu DÖRT AYRI hâlle söylenir (IAPManager.RestoreOutcome).
@@ -451,6 +454,7 @@ struct LiveEventDetailView: View {
             } catch {
                 // KALKAN §6-3 — para alındıysa doğru söz güvencedir.
                 purchaseErrorPaymentTaken = paymentTaken
+                purchaseErrorGuestWall = !paymentTaken && (error as? StoreError) == .accountLinkRequired
                 purchaseError = paymentTaken
                     ? AppLocale.t("purchase.fault.paidQueued")
                     : error.localizedDescription

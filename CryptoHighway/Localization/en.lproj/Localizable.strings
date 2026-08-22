@@ -1432,6 +1432,7 @@
 "signal.empty.title" = "No open positions";
 "signal.empty.reason" = "Positions you open in the Terminal show up here.";
 "purchase.fault.action.restore" = "Restore purchases";
+"purchase.fault.action.link" = "Link my account";
 "auth.signin.fault.title" = "Login Failed";
 "auth.signin.fault.action.forgot" = "Reset password";
 "settings.password.fault.title" = "Couldn't update password";

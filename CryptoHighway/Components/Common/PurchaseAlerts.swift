@@ -76,10 +76,29 @@ extension View {
     ///   - paymentTaken: para alındı mı — başlığı VE Restore düğmesini belirler
     ///   - body: gösterilecek gövde; `nil` ise dürüst varsayılan
     ///   - onRestore: para-alındı dalının ilerleten aksiyonu
+    ///   - isGuestWall: hata MİSAFİR DUVARI mı (`StoreError.accountLinkRequired`)
+    ///
+    /// 🔴 MİSAFİR DUVARI BİR ÇIKMAZDI (2026-08-22).
+    ///
+    /// Misafir Satın Al'a bastığında `IAPManager` StoreKit akışı BAŞLAMADAN
+    /// `accountLinkRequired` fırlatıyor ve bu alert açılıyordu — ama ilerleten
+    /// aksiyon YALNIZ `paymentTaken` dalındaydı ve misafir duvarında o `false`.
+    /// Yani oyuncuya *"Hesabını bağla"* deniyor ve **bağlayacak yol
+    /// verilmiyordu**; tek düğme "OK". Bu dosyanın kendi başlığındaki yasa:
+    /// *"Yalnız 'OK' taşıyan alert bir ÇIKMAZDIR."*
+    ///
+    /// ⚠ VE ÇÖZÜM ZATEN KURULUYDU: `.presentAccountLink` bildirimi
+    /// `MainTabView`daki `AccountLinkBridge`i tetikleyip `LinkAccountSheet`i
+    /// açıyor. Ama o bildirim tüm depoda YALNIZ 2 yerden post ediliyordu
+    /// (`DailyReturnViewModel`, `QuestHomeViewModel`) — **hiçbir satın alma
+    /// yolundan değil**. Köprü vardı, para yüzeyinden çağrılmıyordu.
+    ///
+    /// Ölçülen sonuç: misafir→kalıcı dönüşüm **0/14**. Ve misafir ödeyemez.
     func purchaseFaultAlert(
         isPresented: Binding<Bool>,
         paymentTaken: Bool,
         body: String?,
+        isGuestWall: Bool = false,
         onRestore: @escaping () -> Void
     ) -> some View {
         alert(
@@ -90,6 +109,13 @@ extension View {
         ) {
             if paymentTaken {
                 Button(LocalizedStringKey("purchase.fault.action.restore")) { onRestore() }
+            } else if isGuestWall {
+                // İLERLETEN AKSİYON: alert kapanır kapanmaz bağlama sheet'i açılır.
+                // Oyuncunun Side-Navigator → Profile → Account Info yolunu kendi
+                // başına bulması gerekmez (4+ işaretsiz dokunuştu).
+                Button(LocalizedStringKey("purchase.fault.action.link")) {
+                    NotificationCenter.default.post(name: .presentAccountLink, object: nil)
+                }
             }
             Button("OK", role: .cancel) {}
         } message: {

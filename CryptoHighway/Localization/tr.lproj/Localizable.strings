@@ -1433,6 +1433,7 @@
 "signal.empty.title" = "Açık pozisyon yok";
 "signal.empty.reason" = "Terminal'de açtığın pozisyonlar burada görünür.";
 "purchase.fault.action.restore" = "Satın alımları geri yükle";
+"purchase.fault.action.link" = "Hesabımı bağla";
 "auth.signin.fault.title" = "Giriş başarısız";
 "auth.signin.fault.action.forgot" = "Şifreyi sıfırla";
 "settings.password.fault.title" = "Şifre güncellenemedi";
