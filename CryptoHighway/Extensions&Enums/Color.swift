@@ -39,9 +39,20 @@ extension Color {
     // MARK: - Maximinimalist brand palette
     //
     // Tek dil: dominant hardcoded hex değerleri burada token olarak tanımlı.
-    // Mevcut 149 adet `Color(hex: "2DD4A8")` çağrısı (ve diğer top hex'ler)
-    // yavaş yavaş bu tokenlere migrate edilebilir. Yeni kod doğrudan token
-    // kullanmalı; eski kod refactor turu opsiyonel.
+    // Kanon dışındaki ham hex'ler yavaş yavaş bu tokenlere migrate edilebilir.
+    // Yeni kod doğrudan token kullanmalı; eski kod refactor turu opsiyonel.
+    //
+    // ⚠ AŞAĞIDAKİ SAYILAR 2026-05-10 AUDIT'İNİN DONMUŞ FOTOĞRAFIDIR — güncel
+    // sayım DEĞİLDİR. Burada yıllarca "Mevcut 149 adet çağrı" yazdı ve güncel
+    // sanıldı; ilk kez ÖLÇÜLDÜĞÜNDE (2026-08-22) gerçek tablo şu çıktı:
+    // 248 çağrı = 25 kanon token + 156 kanon dışı ham hex + 3 ternary'ye
+    // gizlenmiş + 64 veri güdümlü. Sayı ELLE yazıldığı için sessizce çürüdü —
+    // ölçülmeyen bir sözleşme tam olarak böyle ölür. Bu yüzden buraya bir daha
+    // elle sayı yazılmaz; güncel sayımın TEK kaynağı nöbettir:
+    //     python3 tools/numbers/rdl_token_guard.py
+    // Yukarıdaki "hardcoded Color(hex:) YASAK" kuralı artık bir dilek değil,
+    // mandallı bir kapıdır: taban tools/numbers/rdl_token_baseline.txt içinde
+    // dosya dosya tutulur ve yalnız AŞAĞI iner.
     //
     // Dominant kullanım sıklığına göre seçildi (audit 2026-05-10):
     //   #2DD4A8 (149) → brandCyan

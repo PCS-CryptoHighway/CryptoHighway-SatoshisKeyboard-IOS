@@ -225,11 +225,40 @@ struct LFAPlayView: View {
         "different. ask again.",
     ]
 
-    /// Hard prompts (random ~%18): rahat reddi, rule 1, quitter thesis.
+    /// Hard prompts (random ~%18): rahat reddi, doktrin, quitter thesis.
+    ///
+    /// ══ V27 (2026-08-22) — HAVUZ DOKTRİN CÜMLESİDİR, KURAL KİTABI DEĞİL ═══
+    /// KUSUR: bu havuz USTANIN SESİDİR (yukarıdaki K4 hükmü) ama iki elemanı
+    /// doktrin cümlesi değil KURAL/EMİR biçimindeydi.
+    ///
+    /// NASIL GÖRÜNÜYORDU: tek tüketici `coachHardPrompts.randomElement()`
+    /// (`coachTick`) — havuz rastgele okunuyor, hiçbir mekanik indekse
+    /// bakmıyor. Yani oyuncu AYNI cümleyi iki ayrı çerçevede görüyordu:
+    ///
+    ///   • `RULE 1: IT WILL HURT MORE.` — kural-kitabı alıntısı ve eleman
+    ///     0'ın (`IT WILL HURT MORE.`) İKİZİ. Aynı cümle bir kez çıplak
+    ///     doktrin, bir kez "uyulacak madde" olarak çıkıyordu. Önek gitti,
+    ///     CÜMLE KALDI → içerik kaybı SIFIR, çerçeve karışıklığı bitti.
+    ///   • `LISTEN TO ME.` — saf dikkat emri; hiçbir mekanizmayı
+    ///     isimlendirmiyor, oyuncuya bir dahaki sefere ne arayacağını
+    ///     öğretmiyor. Kardeş havuz `coachOmegatsuPrompts` V10'da
+    ///     (2026-08-17) tam bu sınıftan çıkarılmıştı (referans/24 §3.3:
+    ///     "talimat ürünü anlatır, mekanizmayı anlatmaz"). İkiz ekran
+    ///     kuralı: kardeşte kapatılan kusur burada yaşayamaz.
+    ///
+    /// NEDEN YERİNE YENİSİ YAZILMADI: ustanın sesine uydurma cümle eklemek
+    /// zayıf-satır riskidir; ve bu sembolün KENDİ emsali küçültmedir — K4
+    /// (2026-08-12) ikizi olan 8 dizeyi SİLMİŞ, "havuz küçüldü, kalitesi
+    /// arttı" diye kaydetmişti. Havuz 13 → 11; kalan 11 doktrin cümlesi
+    /// "şimdi dikkat et" işini zaten taşıyor.
+    ///
+    /// ⚠ LFA MEKANİĞİ DONUK: değişen yalnız COPY havuzudur. Tap zone /
+    /// combo / drop / tören zamanlaması SIFIR etkilenir (tüketici rastgele).
+    /// 🔒 Nöbet: `tools/numbers/koc_dili_guard.py` — bu satırların geri
+    /// gelmesi kırmızı yanar. Nöbet YORUMLARI SÖKER: bu blok ve yukarıdaki
+    /// K4 tarihçesi yasaklı literalleri ANLATIYOR, ihlal etmiyor.
     private let coachHardPrompts: [String] = [
         "IT WILL HURT MORE.",
-        "RULE 1: IT WILL HURT MORE.",
-        "LISTEN TO ME.",
         "COMFORT = LOSS.",
         "YOU HAVE TO LOCK IN AGAIN.",
         "ASK. HOW?",
@@ -1752,7 +1781,11 @@ struct LFAPlayView: View {
         switch coachIntensity {
         case .soft:   return Color.brandMuted          // muted slate — invitation
         case .medium: return Color.brandCyan          // cyan — keep asking
-        case .hard:   return Color.brandAmber          // amber — rule 1
+        // V27 (2026-08-22) — yorum SARKIYORDU: "rule 1" havuzdan çıkarılan
+        // `RULE 1: …` elemanına atıfdı; eleman gidince bu satır bir sonraki
+        // okuyucuya "havuzda kural maddesi olmalı" diye fısıldardı. Rengin
+        // gerekçesi kural DEĞİL doktrindir ([[feedback_satir_referansi_curur]]).
+        case .hard:   return Color.brandAmber          // amber — doktrin
         }
     }
 

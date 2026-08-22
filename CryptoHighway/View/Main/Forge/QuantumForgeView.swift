@@ -160,6 +160,63 @@ struct QuantumForgeView: View {
                                 emptyState
                             }
 
+                            // ═══ PARA BEYANI — YÜZEYİN KENDİSİNDE (2026-08-22) ═══
+                            //
+                            // KUSUR NEYDİ: bu ekranda "P1X ve Gold gerçek para
+                            // DEĞİLDİR" beyanı HİÇ YOKTU. NASIL GÖRÜNÜYORDU:
+                            // `costAndChanceSection` para birimini HAM basıyor
+                            // (`Text("P1X")` + Gold noktası), hemen yanında bir
+                            // başarı YÜZDESİ ve altında "QUANTUM FORGE" ateşleme
+                            // butonu duruyor. Apple'ın simulated-gambling
+                            // incelemesinde savunmanın oturduğu tam yüzey burası.
+                            //
+                            // Beyan aslında YAZILMIŞTI ama ULAŞILAMIYORDU: tek
+                            // taşıyıcısı `forge.tut.transparency.currency.*` ve o
+                            // anahtarları render eden TEK yer `ForgeTutorialView`.
+                            // Oraya yalnız "How it works" metin-linkine dokunarak
+                            // girilir (`.sheet(isPresented: $showForgeTutorial)`),
+                            // yani beyan OPSİYONELDİ. Otomatik koşan tur da
+                            // taşımıyor: `CoachmarkEngine` `case .forge` yalnız iki
+                            // adım döndürüyor (`forge.hero` · `forge.guide`) ve
+                            // ikisinde de para beyanı yok. Kayıp ifşası
+                            // (`forge.chance.miss.cost`) inmişti; eksik olan
+                            // "gerçek para değildir" yarısıydı.
+                            //
+                            // NEDEN BU ÇÖZÜM — VE NEDEN TAM BURAYA:
+                            // Beyan sheet'te DEĞİL kalıcı gövdede ve KOŞULSUZ.
+                            // Kalem onu `forge.chance.miss.cost`un yaşadığı karta
+                            // koymayı söylüyordu; ölçüldü ve o kart ÜÇ KOŞULUN
+                            // ardında: `selectedItem != nil` + `preview != nil` +
+                            // `!isAtMaxLevel`. Temiz kurulumda Forge'a giren
+                            // oyuncu `emptyState` görür — beyan GÖRÜNMEZDİ ve
+                            // kalemin kendi KARE KAPISI ("temiz kurulumda tek
+                            // karede beyan görünür olmalı") düşerdi. Primal
+                            // tavandaki oyuncu da (`primalMaxSection` dalı) hiç
+                            // göremezdi. Bu yüzden satır item seçiminden DE
+                            // bağımsız; kart grameri (padding 12 +
+                            // RoundedRectangle 14, `.colorBlack.opacity(0.3)`)
+                            // komşu kartlarla birebir aynı tutuldu.
+                            //
+                            // ⚠ `TradingDisclaimerFooter()` BİLEREK kullanılmadı:
+                            // (a) başka bir iddia taşıyor ("Simulated prices from
+                            // public data. No real trading occurs.") — fiyatın
+                            // simüle olduğunu söyler, PARA BİRİMİNİN oyun-içi
+                            // olduğunu değil; (b) gövdesi `if !tradingFooterText
+                            // .isEmpty` ile kapılı, yani sunucu boş dize
+                            // döndürürse HİÇBİR ŞEY basmaz. Sessizce kaybolabilen
+                            // bir beyan, beyan değildir.
+                            Text(AppLocale.t("forge.compliance.currency"))
+                                .font(.inter(normalize(10), weight: .medium))
+                                .foregroundStyle(.colorTextDark.opacity(0.45))
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity)
+                                .padding(normalizeWidth(12))
+                                .background(
+                                    RoundedRectangle(cornerRadius: normalize(14))
+                                        .fill(.colorBlack.opacity(0.3))
+                                )
+
                             Spacer().frame(height: normalizeHeight(40))
                         }
                         .padding(.horizontal, normalizeWidth(20))

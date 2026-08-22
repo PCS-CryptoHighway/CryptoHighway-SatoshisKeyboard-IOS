@@ -1,10 +1,44 @@
 <!DOCTYPE html>
+<!--
+  MÜHÜR 2026-08-22 — BU DOSYA SERVİS EDİLMİYOR (kalem PK-compliance-14)
+
+  Yayındaki Gizlilik Politikası bu HTML'den DEĞİL, sunucudan üretilir:
+      CryptoHighwayServer/src/features/app/legal.route.ts → PRIVACY_EN / PRIVACY_TR
+      canlı: https://api.cryptohighway.app/privacy  (ASC formundaki "Privacy Policy URL")
+  Ölçüldü (2026-08-22, YENİDEN ÖLÇÜLDÜ ve DÜZELTİLDİ): mührün ilk hâli "atıfların
+  TAMAMI bu klasörde ya da STRATEGIC_BRIEF.md uyarısında" diyordu; bu sayım
+  EKSİKTİ. Adı geçen yerlerin tam dökümü:
+      · STRATEGIC_BRIEF.md — "CANLI DEĞİL" uyarısının kendisi (2 yer)
+      · Service/FunnelTelemetry.swift · Service/AuthTelemetry.swift — YORUM satırı
+      · Doctrine/ILK_OTURUM_CITA.md — tarihsel oturum kaydı
+  AYIRIM: bunların hiçbiri KOD YOLU değil; hepsi belge/yorum. Ölçüm yorumlar
+  `kodu_ayikla` ile SÖKÜLEREK yapıldı — çünkü BİR YORUM KODU TAKLİT EDEBİLİR
+  ([[feedback_vakum_basari]]) ve ham `grep` bu dosyayı "kullanılıyor" gösterirdi.
+  Yorum sökülmüş kaynakta atıf: 0. Hiçbir kod yolu bu dosyayı okumuyor.
+  🔴 Eksik sayım mühre yazılmış bir yalandır: mühür bir sonraki denetimin TEK
+  kaydıdır, ve o denetim eksik listeyi bulunca mührün TAMAMINA güvenmez.
+
+  SİLİNMEDİ, MÜHÜRLENDİ ([[feedback_transform_dont_delete]]): dosya ASC
+  inceleme kaydının ekran-görüntüsü/taslak kanıtıdır. Ama kaydı OLMAYAN bir
+  ölü kopya ile "unutulmuş ikiz" AYNI ŞEKLE sahiptir — bir sonraki denetim ya
+  buradan alıntı yapar ya silmeye kalkar. İkisi de yanlış olurdu.
+
+  🔴 DİRİLİŞ ŞARTI: bu dosya yeniden bir kaynak sayılacaksa ÖNCE
+  `legal.route.ts` çıktısından ÜRETİLİR (elle senkron YASAK) ve
+  `tools/i18n/hukuk_unvan_paritesi_guard.py` kapsamına alınır.
+-->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index, follow">
-  <meta name="description" content="Privacy Policy for CryptoHighway, a simulated crypto-trading-themed mobile game by PCS Yazilim Organizasyon Limited Sirketi.">
+  <!-- ÜÇÜNCÜ BİÇİM SÖKÜLDÜ (2026-08-22): burada şirket adı "PCS Yazilim
+       Organizasyon Limited Sirketi" diye ASCII'ye düşürülmüştü — ne tescilli
+       ne okunur biçim, koddaki ÜÇÜNCÜ bir yazım. İkizi `terms-of-use.html`
+       aynı meta'da Türkçe harfleri zaten doğru taşıyordu; `charset=utf-8`
+       bildirildiği için ASCII'ye düşmenin teknik gerekçesi de yoktu. Gövde
+       metni (§1) okunur biçimi kullanıyor — meta ona hizalandı. -->
+  <meta name="description" content="Privacy Policy for CryptoHighway, a simulated crypto-trading-themed mobile game by PCS Yazılım Organizasyon Limited Şirketi.">
   <title>Privacy Policy — CryptoHighway</title>
   <style>
     :root {

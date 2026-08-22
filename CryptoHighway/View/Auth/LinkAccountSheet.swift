@@ -29,6 +29,28 @@ import SwiftUI
 struct LinkAccountSheet: View {
     @Environment(\.dismiss) private var dismiss
 
+    /// Duvarı açan yüzeyin adı — `guest_wall_shown` ile AYNI etiket
+    /// (PK-surec-09). Üç huni olayı bu alan sayesinde ray bazında eşleşir.
+    /// Varsayılanı var çünkü `#Preview` ve olası doğrudan sunumlar etiket
+    /// taşımak zorunda değil; etiketsiz hâlde ölçü SUSMAZ, "unknown" der.
+    var source: String = "unknown"
+
+    /// ⚠ BU init AÇIKÇA YAZILMAK ZORUNDA — süs değil, DERLEME ŞARTI.
+    ///
+    /// Swift'in ÜRETTİĞİ memberwise init, struct'ta `private` saklı özellik
+    /// varsa `private` olur. Bu view'da bir düzine `@State private var` var,
+    /// dolayısıyla `LinkAccountSheet(source:)` YALNIZ bu dosyadan çağrılabilir
+    /// olurdu — oysa tek gerçek çağıran `MainTabView.swift`teki
+    /// `AccountLinkBridge`. Ölçüldü (`swiftc -typecheck`, iki dosyalık sentetik
+    /// örnek): "argument passed to call that takes no arguments".
+    ///
+    /// Bugüne kadar sorun çıkmamasının sebebi, argümansız `LinkAccountSheet()`
+    /// çağrısının memberwise init'e değil, Swift'in VARSAYILAN `init()`ine
+    /// düşmesiydi — o internal'dır. Parametre eklenince o yol kapanır.
+    init(source: String = "unknown") {
+        self.source = source
+    }
+
     private enum Step { case credentials, code }
     @State private var step: Step = .credentials
     @State private var email = ""
@@ -44,6 +66,13 @@ struct LinkAccountSheet: View {
     // isLinking kilidi bu sheet'te mi? Yarım-bağlanmada kilit bilerek tutulur
     // (aşağıda catch); sheet kapanırsa sızmasın diye onDisappear çözer.
     @State private var holdsLinkLock = false
+    /// `account_link_start` bu SUNUM için basıldı mı (PK-surec-09).
+    /// `.onAppear` tek seferlik DEĞİLDİR (arka plandan dönüş onu yeniden
+    /// tetikler) ve tekrar basılan bir "başladı", huninin payını duvarın
+    /// payından büyük gösterirdi. Kalıcı/dedupe bir anahtar da YANLIŞ olurdu:
+    /// vazgeçip ikinci kez deneyen oyuncunun GERÇEK ikinci denemesini yutardı.
+    /// `@State` her sunumda taze doğar → tam olarak "sunum başına bir".
+    @State private var startEmitted = false
 
     @StateObject private var authVM = AuthViewModel()
 
@@ -144,6 +173,15 @@ struct LinkAccountSheet: View {
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(isWorking)
+        // Huninin ORTA adımı (PK-surec-09): duvar gösterildi ve oyuncu bağlama
+        // yüzeyine FİİLEN ulaştı. `shown → start` düşüşü duvarın İKNA
+        // kaybıdır; `start → done` düşüşü ise formun kendi sürtünmesi. İki
+        // kayıp ayrı yerlerde onarılır, bu yüzden ayrı ölçülür.
+        .onAppear {
+            guard !startEmitted else { return }
+            startEmitted = true
+            FunnelTelemetry.shared.emit(.accountLinkStart, props: ["source": source])
+        }
         .onDisappear {
             // Yarım-bağlanma sonrası kapanış: kilit süresiz tutulamaz —
             // karar SessionManager'a döner (endLinking → refresh).
@@ -264,6 +302,16 @@ struct LinkAccountSheet: View {
                 _ = try await GuestSession.shared.linkAccount()
                 // Yerel doğrulama yarısı — e-posta kapısının iki bacağı da dolu.
                 SessionManager.shared.markEmailAsVerified(email: normalizedEmail)
+                // 🔴 HUNİNİN SONU (PK-surec-09) — dönüşüm TAMAMLANDI.
+                //
+                // Konum SÖZLEŞMEDİR: bu satır `do` bloğunun BAŞARI dalında,
+                // adım 4 (`linkAccount`) döndükten SONRA. `catch` dalında
+                // KARŞILIĞI YOKTUR ve olmamalıdır — her akışta basan bir
+                // "done", vazgeçen/başarısız olan koşuyu da dönüşüm sayar ve
+                // metriği yapısal olarak %100 gösterirdi. Yarım-bağlanma
+                // (adım 3 commit, adım 4 düştü) da BİLEREK sayılmaz: oyuncu
+                // henüz kalıcı değildir, retry aynı sheet'te sürer.
+                FunnelTelemetry.shared.emit(.accountLinkDone, props: ["source": source])
                 // Kimlik commit'i — ağır imza (hesabın doğuşuyla aynı sınıf).
                 SFXManager.shared.play(.success, haptic: .heavy)
                 holdsLinkLock = false

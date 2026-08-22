@@ -20,6 +20,30 @@ import SwiftUI
 struct StreakTutorialSheet: View {
     @Environment(\.dismiss) private var dismiss
 
+    // MARK: - Madde işareti
+
+    //  2026-08-22 — RDL / PK-gorsel-20: madde işaretlerinin 8'i HAM GLİFTİ
+    //  (`⚙` ×3, `⚠` ×2, `✦` ×3) ve `Text(marker)` ile doğrudan basılıyordu.
+    //
+    //  Bu kozmetik DEĞİL, ÖNGÖRÜLEBİLİRLİK meselesi: `⚙` (U+2699) ve
+    //  `⚠` (U+26A0) Unicode'da `Emoji=Yes` taşır. Metin fontunda glif
+    //  bulunmazsa iOS RENKLİ EMOJİ sunumuna düşer ve 11pt cyan bir madde
+    //  işareti aniden renkli bir emojiye dönüşür — aynı sayfa iki cihazda iki
+    //  türlü görünür. RDL "SF Symbol veya RDL token" der.
+    //
+    //  NEDEN HEPSİ DEĞİL: `•` `◦` `→` `=` düz TİPOGRAFİK karakterlerdir
+    //  (`Emoji=No`), emoji sunumuna düşemezler ve drop/daily bölümlerinde
+    //  DENKLEM okunuşunu taşırlar ("→ sonra, = eşittir"). Onlara dokunulmadı.
+    //
+    //  NEDEN AÇIK TİP: işaretin türü karakterden TAHMİN EDİLMEZ, BİLDİRİLİR.
+    //  Tüm işaretlere körlemesine `Image(systemName:)` uygulansaydı `•`/`→`/
+    //  `=`/`◦` geçerli bir SF Symbol adı olmadığı için BOŞ çizilirdi; ASCII
+    //  sezgisiyle dallanmak ise sessizce çürüyen bir sözleşme olurdu.
+    private enum Marker {
+        case symbol(String)  // SF Symbol adı → Image(systemName:)
+        case glyph(String)   // düz tipografik işaret → Text()
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: normalizeHeight(28)) {
@@ -29,10 +53,10 @@ struct StreakTutorialSheet: View {
                 section(
                     title: AppLocale.t("streak.tut.sec.streak"),
                     bullets: [
-                        ("•", AppLocale.t("streak.tut.streak.1")),
-                        ("•", AppLocale.t("streak.tut.streak.2")),
-                        ("•", AppLocale.t("streak.tut.streak.3")),
-                        ("•", AppLocale.t("streak.tut.streak.4")),
+                        (.glyph("•"), AppLocale.t("streak.tut.streak.1")),
+                        (.glyph("•"), AppLocale.t("streak.tut.streak.2")),
+                        (.glyph("•"), AppLocale.t("streak.tut.streak.3")),
+                        (.glyph("•"), AppLocale.t("streak.tut.streak.4")),
                     ]
                 )
 
@@ -40,10 +64,10 @@ struct StreakTutorialSheet: View {
                 section(
                     title: AppLocale.t("streak.tut.sec.chains"),
                     bullets: [
-                        ("•", AppLocale.t("streak.tut.chains.1")),
-                        ("•", AppLocale.t("streak.tut.chains.2")),
-                        ("•", AppLocale.t("streak.tut.chains.3")),
-                        ("•", AppLocale.t("streak.tut.chains.4")),
+                        (.glyph("•"), AppLocale.t("streak.tut.chains.1")),
+                        (.glyph("•"), AppLocale.t("streak.tut.chains.2")),
+                        (.glyph("•"), AppLocale.t("streak.tut.chains.3")),
+                        (.glyph("•"), AppLocale.t("streak.tut.chains.4")),
                     ]
                 )
 
@@ -51,11 +75,11 @@ struct StreakTutorialSheet: View {
                 section(
                     title: AppLocale.t("streak.tut.sec.drop"),
                     bullets: [
-                        ("→", AppLocale.t("streak.tut.drop.1")),
-                        ("=", AppLocale.t("streak.tut.drop.2")),
-                        ("=", AppLocale.t("streak.tut.drop.3")),
-                        ("=", AppLocale.t("streak.tut.drop.4")),
-                        ("⚙", AppLocale.t("streak.tut.drop.5")),
+                        (.glyph("→"), AppLocale.t("streak.tut.drop.1")),
+                        (.glyph("="), AppLocale.t("streak.tut.drop.2")),
+                        (.glyph("="), AppLocale.t("streak.tut.drop.3")),
+                        (.glyph("="), AppLocale.t("streak.tut.drop.4")),
+                        (.symbol("gearshape"), AppLocale.t("streak.tut.drop.5")),
                     ]
                 )
 
@@ -63,11 +87,11 @@ struct StreakTutorialSheet: View {
                 section(
                     title: AppLocale.t("streak.tut.sec.daily"),
                     bullets: [
-                        ("→", AppLocale.t("streak.tut.daily.1")),
-                        ("=", AppLocale.t("streak.tut.daily.2")),
-                        ("=", AppLocale.t("streak.tut.daily.3")),
-                        ("=", AppLocale.t("streak.tut.daily.4")),
-                        ("⚙", AppLocale.t("streak.tut.daily.5")),
+                        (.glyph("→"), AppLocale.t("streak.tut.daily.1")),
+                        (.glyph("="), AppLocale.t("streak.tut.daily.2")),
+                        (.glyph("="), AppLocale.t("streak.tut.daily.3")),
+                        (.glyph("="), AppLocale.t("streak.tut.daily.4")),
+                        (.symbol("gearshape"), AppLocale.t("streak.tut.daily.5")),
                     ]
                 )
 
@@ -75,9 +99,9 @@ struct StreakTutorialSheet: View {
                 section(
                     title: AppLocale.t("streak.tut.sec.effort"),
                     bullets: [
-                        ("•", AppLocale.t("streak.tut.effort.1")),
-                        ("•", AppLocale.t("streak.tut.effort.2")),
-                        ("•", AppLocale.t("streak.tut.effort.3")),
+                        (.glyph("•"), AppLocale.t("streak.tut.effort.1")),
+                        (.glyph("•"), AppLocale.t("streak.tut.effort.2")),
+                        (.glyph("•"), AppLocale.t("streak.tut.effort.3")),
                     ]
                 )
 
@@ -85,10 +109,10 @@ struct StreakTutorialSheet: View {
                 section(
                     title: AppLocale.t("streak.tut.sec.frames"),
                     bullets: [
-                        ("◦", AppLocale.t("streak.tut.frames.bronze")),
-                        ("◦", AppLocale.t("streak.tut.frames.silver")),
-                        ("◦", AppLocale.t("streak.tut.frames.gold")),
-                        ("◦", AppLocale.t("streak.tut.frames.diamond")),
+                        (.glyph("◦"), AppLocale.t("streak.tut.frames.bronze")),
+                        (.glyph("◦"), AppLocale.t("streak.tut.frames.silver")),
+                        (.glyph("◦"), AppLocale.t("streak.tut.frames.gold")),
+                        (.glyph("◦"), AppLocale.t("streak.tut.frames.diamond")),
                     ]
                 )
 
@@ -96,9 +120,11 @@ struct StreakTutorialSheet: View {
                 section(
                     title: AppLocale.t("streak.tut.sec.anticheat"),
                     bullets: [
-                        ("⚠", AppLocale.t("streak.tut.anticheat.1")),
-                        ("⚠", AppLocale.t("streak.tut.anticheat.2")),
-                        ("⚙", AppLocale.t("streak.tut.anticheat.3")),
+                        (.symbol("exclamationmark.triangle.fill"),
+                         AppLocale.t("streak.tut.anticheat.1")),
+                        (.symbol("exclamationmark.triangle.fill"),
+                         AppLocale.t("streak.tut.anticheat.2")),
+                        (.symbol("gearshape"), AppLocale.t("streak.tut.anticheat.3")),
                     ]
                 )
 
@@ -106,9 +132,9 @@ struct StreakTutorialSheet: View {
                 section(
                     title: AppLocale.t("streak.tut.sec.tips"),
                     bullets: [
-                        ("✦", AppLocale.t("streak.tut.tips.1")),
-                        ("✦", AppLocale.t("streak.tut.tips.2")),
-                        ("✦", AppLocale.t("streak.tut.tips.3")),
+                        (.symbol("sparkle"), AppLocale.t("streak.tut.tips.1")),
+                        (.symbol("sparkle"), AppLocale.t("streak.tut.tips.2")),
+                        (.symbol("sparkle"), AppLocale.t("streak.tut.tips.3")),
                     ]
                 )
 
@@ -151,7 +177,29 @@ struct StreakTutorialSheet: View {
 
     // MARK: - Section
 
-    private func section(title: String, bullets: [(String, String)]) -> some View {
+    /// Madde işaretini TÜRÜNE GÖRE çizer. İki dal da aynı RDL aksanını
+    /// (`brandCyan` %70) ve aynı 14pt genişlik yuvasını kullanır — dizgi
+    /// hizası bozulmasın.
+    ///
+    /// SF Symbol dalı 11 yerine 10 punto: dolu bir sembol (özellikle
+    /// `exclamationmark.triangle.fill`) aynı puntoda tipografik bir işaretten
+    /// optik olarak DAHA GENİŞ ve daha ağır okunur; 10pt'de hem 14pt yuvaya
+    /// rahat sığar hem de `•`/`→` ile aynı ağırlıkta durur.
+    @ViewBuilder
+    private func markerView(_ marker: Marker) -> some View {
+        switch marker {
+        case .symbol(let name):
+            Image(systemName: name)
+                .font(.system(size: normalize(10), weight: .bold))
+                .foregroundStyle(Color.brandCyan.opacity(0.7))
+        case .glyph(let glyph):
+            Text(glyph)
+                .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
+                .foregroundStyle(Color.brandCyan.opacity(0.7))
+        }
+    }
+
+    private func section(title: String, bullets: [(Marker, String)]) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(10)) {
             Text(title)   // .uppercased() YOK: Swift "i"yi "I" yapar, "İ" yapmaz
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
@@ -162,9 +210,7 @@ struct StreakTutorialSheet: View {
                 ForEach(bullets.indices, id: \.self) { idx in
                     let (marker, text) = bullets[idx]
                     HStack(alignment: .top, spacing: normalizeWidth(10)) {
-                        Text(marker)
-                            .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
-                            .foregroundStyle(Color.brandCyan.opacity(0.7))
+                        markerView(marker)
                             .frame(width: normalize(14), alignment: .leading)
                         Text(text)
                             .font(.inter(normalize(12), weight: .regular))

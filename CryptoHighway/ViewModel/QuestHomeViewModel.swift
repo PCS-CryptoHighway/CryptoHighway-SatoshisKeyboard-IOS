@@ -78,7 +78,14 @@ final class QuestHomeViewModel: ObservableObject {
                                 "color": "FFB86C",
                             ]
                         )
-                        NotificationCenter.default.post(name: .presentAccountLink, object: nil)
+                        // `object` = duvarı açan yüzeyin adı (PK-surec-09) —
+                        // etiketsiz post, dört rayı tek isimsiz sayıya düşürüp
+                        // "hangi ray tıkandı"yı ölçülemez kılıyordu. Olay
+                        // BURADA basılmaz: tek sayım noktası AccountLinkBridge.
+                        NotificationCenter.default.post(
+                            name: .presentAccountLink,
+                            object: "quest_home"
+                        )
                         return
                     }
                     NotificationCenter.default.post(

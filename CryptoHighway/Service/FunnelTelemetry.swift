@@ -147,6 +147,53 @@ enum FunnelEvent: String {
     /// "Tetik oranı" = `shown / candidate`. Kartın DEĞERİ ise `enter / shown`.
     /// İkisi ayrı sorudur ve tek sayıya sıkıştırılmaz.
     case dojoReturn = "dojo_return"
+    /// 🔴 2026-08-22 — MİSAFİR ÖDEME DUVARININ HUNİSİ (PK-surec-09).
+    ///
+    /// KUSUR NEYDİ. Misafir duvarı köprüsü (`.presentAccountLink` →
+    /// `AccountLinkBridge` → `LinkAccountSheet`) BUGÜN indi ve "misafir→kalıcı
+    /// dönüşüm **0/14**" kaybını kapattığı İDDİA edildi. Ama köprünün hiçbir
+    /// noktasında ölçüm yoktu: duvar kaç kez gösterildi, kaç kişi bağlamaya
+    /// başladı, kaç kişi bitirdi — üçü de bilinmiyordu. Yani düzeltmenin İŞE
+    /// YARADIĞI ile HİÇ İNMEMİŞ OLDUĞU birbirinden AYIRT EDİLEMİYORDU: iki
+    /// durumda da ölçü 0'dır ([[feedback-vakum-basari]] — aracın BAŞARISIZLIĞI
+    /// başarısıyla aynı şekle sahiptir).
+    ///
+    /// NEDEN BU HAT — `AnalyticsManager` DEĞİL. Olay MİSAFİR kullanıcıda
+    /// atılır. `AnalyticsManager.flush()` Firebase token'ı ZORUNLU koşar ve
+    /// `/analytics/events` ucu `req.user.uid` ister → misafirde olay 401'e
+    /// düşer ve SESSİZCE kaybolurdu. Yani ölçmek için eklenen satır, ölçmesi
+    /// gereken TAM KİTLEDE boş dönerdi — vakumun ta kendisi. Bu dosyanın hattı
+    /// `/logs/error` (public, token İSTEMEZ) üzerinden gider ve diske
+    /// kuyruklanır: misafir oturumunu da uygulama ölümünü de atlatır.
+    ///
+    /// `source` KAPALI sözlüktür (AuthTelemetry kanonu — serbest metin ASLA):
+    ///   `purchase_alert` — para yüzeyinin arıza kartındaki bağlama aksiyonu
+    ///   `iap_manager`    — `misafirDuvariniAc` kapısı (Caravan/Founder rayları)
+    ///   `daily_return`   — günlük ödül claim'i
+    ///   `quest_home`     — Quest claim'i
+    ///   `unknown`        — etiketsiz post; ölçü SUSMAZ, "bilmiyorum" der
+    ///
+    /// Huni: `guest_wall_shown` → `account_link_start` → `account_link_done`.
+    /// Duvarın İKNA gücü `start / shown`; DÖNÜŞÜM ise `done / shown`. İkisi
+    /// ayrı sorudur ve tek sayıya sıkıştırılmaz (`dojoReturn` ile aynı doktrin).
+    ///
+    /// ⚠ OKUMA UYARISI — `start / shown` 1.0'I AŞABİLİR, VE BU BİR HATA DEĞİL.
+    /// `LinkAccountSheet` İKİ yerden sunuluyor: `AccountLinkBridge` (duvar
+    /// yolu, `source` etiketli) ve `AccountInfo.swift` (oyuncunun KENDİ
+    /// isteğiyle Profil'den açtığı yol — duvar hiç görünmez). İkincisi
+    /// `source: "unknown"` taşır. Yani oran okunurken payda DUVAR yolundan,
+    /// pay ise İKİ yoldan gelir. Dürüst okuma `source != "unknown"` süzgeciyle
+    /// yapılır; süzgeçsiz oran duvarı olduğundan ikna edici gösterir.
+    /// (`AccountInfo` bu turda BAŞKA ellerdeydi; etiketi geçirmek ayrı kalem.)
+    ///
+    /// ⚠ SAYIM NOKTASI TEKTİR. Olay DÖRT post noktasının hiçbirinde basılmaz;
+    /// `AccountLinkBridge`in TEK dinleyicisinde ve yalnız sunumu FİİLEN
+    /// doğuran false→true geçişinde basılır. Dörde dağıtılsaydı tek duvar
+    /// gösterimi 2-4 kez sayılır ve dönüşümün PAYDASI şişerdi — düzeltmeyi
+    /// başarısız gösteren bir ölçü, ölçmemekten daha kötüdür.
+    case guestWallShown = "guest_wall_shown"
+    case accountLinkStart = "account_link_start"
+    case accountLinkDone = "account_link_done"
 }
 
 /// Sürecin ANLIK bellek durumu. İki sayı da tek bir syscall'dır (µs);

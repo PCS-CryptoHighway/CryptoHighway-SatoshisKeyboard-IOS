@@ -1789,6 +1789,12 @@ private struct DropInventoryBridge: ViewModifier {
 
 private struct AccountLinkBridge: ViewModifier {
     @State private var show = false
+    /// Duvarı AÇAN yüzeyin adı (PK-surec-09). Bildirimin `object`inden okunur
+    /// ve sheet'e geçirilir; böylece `guest_wall_shown` · `account_link_start`
+    /// · `account_link_done` ÜÇÜ DE aynı etiketle eşleşir ve huni ray bazında
+    /// okunabilir. Yeni bir ABONELİK değil, düz bir `@State` değeri — kökteki
+    /// reaktif kaynak sayısı DEĞİŞMEZ (aşağıdaki bütçe notu geçerliliğini korur).
+    @State private var kaynak = "unknown"
     /// B1 köprüsünün ihtiyaçları — kök ifadeye ikinci bir `.modifier(...)`
     /// eklemek yerine BURADAN geçiriliyor (aynı bütçe dersi, aşağıya bak).
     @Binding var showSidebar: Bool
@@ -1807,11 +1813,34 @@ private struct AccountLinkBridge: ViewModifier {
                 showSidebar: $showSidebar,
                 openInventory: openInventory
             ))
-            .onReceive(NotificationCenter.default.publisher(for: .presentAccountLink)) { _ in
+            // 🔴 HUNİNİN TEK SAYIM NOKTASI (2026-08-22, PK-surec-09).
+            //
+            // KUSUR NEYDİ: köprü bugün indi ve "misafir→kalıcı dönüşüm 0/14"i
+            // düzelttiği İDDİA edildi — ama hiçbir yerinde ölçüm yoktu. İddia
+            // ile hiç inmemiş olmak AYIRT EDİLEMİYORDU: ikisinde de sayı 0.
+            //
+            // NEDEN BURADA, dört post noktasında DEĞİL: `.presentAccountLink`
+            // dört yerden post ediliyor. Olay POST'ta basılsaydı TEK duvar
+            // gösterimi 2-4 kez sayılır ve dönüşümün PAYDASI şişerdi — yani
+            // ölçü, düzeltmeyi başarısız GÖSTERİRDİ. Sayım sunumun FİİLEN
+            // doğduğu tek yerde: burada.
+            .onReceive(NotificationCenter.default.publisher(for: .presentAccountLink)) { note in
+                // `as?` KONTROL EDER, `as` SUSTURUR ([[feedback-cast-iddiadir]]).
+                // `object` gevşek tipli ve DIŞARIDAN gelir; etiketsiz post hâlâ
+                // yasal olmalı — ölçü o hâlde susmaz, "unknown" der.
+                let gelen = (note.object as? String) ?? "unknown"
+                // ÇİFT SAYIM KAPISI: duvar ZATEN açıkken `show = true` SwiftUI'da
+                // NO-OP'tur — ikinci bir sunum OLMAZ. Olayı koşulsuz basmak,
+                // hiç gerçekleşmemiş bir gösterimi saydırırdı. Sayım bu yüzden
+                // sunumu doğuran false→true GEÇİŞİNE bağlı, bildirimin
+                // varlığına değil.
+                guard !show else { return }
+                kaynak = gelen
                 show = true
+                FunnelTelemetry.shared.emit(.guestWallShown, props: ["source": gelen])
             }
             .sheet(isPresented: $show) {
-                LinkAccountSheet()
+                LinkAccountSheet(source: kaynak)
             }
     }
 }

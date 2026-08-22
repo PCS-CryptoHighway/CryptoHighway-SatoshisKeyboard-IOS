@@ -1251,6 +1251,13 @@
 "forge.chance.path.hundred" = "Eşit seviye feda + 5 Boost Parşömeni bunu %%100'e çıkarır.";
 "forge.chance.deterministic" = "%%100 koşulları sağlandı. Bu deneme deterministik — kura değil.";
 
+/* 2026-08-22 — Forge para beyanı (bkz. en.lproj, PK-compliance-07).
+   "P1X" ve "Gold" kanonik adlar, ÇEVRİLMEZ (glossary_naming). İlk cümle
+   `forge.tut.transparency.currency.desc`in TR karşılığıyla BİLEREK aynı
+   sözcüklerle kurulmuştur — iki yüzeyin farklı sözler söylemesi beyanı
+   zayıflatırdı. */
+"forge.compliance.currency" = "P1X ve Gold oyun içi para birimleridir, gerçek para değildir. Buradaki hiçbir şey gerçek dünyada karşılığı olan bir değer ödemez.";
+
 /* Paket satın alma taç töreni — ilk ödemenin töreni (ADIM 1, 2026-08-12) */
 "purchase.crown.pack.title" = "PAKET ALINDI";
 "packreveal.header.delivered" = "TESLİM EDİLDİ";

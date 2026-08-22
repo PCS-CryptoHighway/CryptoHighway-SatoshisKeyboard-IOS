@@ -97,7 +97,6 @@ TABAN = {
     "CryptoHighway/Components/CryptoMarket/Positions/PositionsList.swift::PositionsList": 4,
     "CryptoHighway/View/Main/Profile/ProfileSubViews/Trade.swift::Trade": 4,
     "CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift::Wallet": 3,
-    "CryptoHighway/View/Main/Purchase/PurchaseScreen.swift::PurchaseScreen": 3,
     "CryptoHighway/Components/CryptoMarket/OrdersList.swift::OrdersList": 2,
     "CryptoHighway/View/Auth/CreateAccount/StartView.swift::StartView": 2,
     "CryptoHighway/View/Main/Profile/ProfileSubViews/Friends.swift::Friends": 2,
@@ -109,6 +108,20 @@ TABAN = {
 # 🔴 `AccountInfo.swift::AccountInfo` BU TABLODA YOKTUR ve olmamalıdır.
 # PK-teknik-04'te 6 → 1'e indi. Tabanda bir satırı olsaydı, zincirin yeniden
 # doğması SESSİZ kalırdı. Yokluğu bir ihmal değil, MANDALIN KENDİSİDİR.
+#
+# 🔴 `PurchaseScreen.swift::PurchaseScreen` DE ARTIK BU TABLODA YOKTUR
+# (PK-teknik-03, 2026-08-22 — burada `3` yazıyordu, satır SİLİNDİ).
+# Kusur neydi: üç `.sheet(isPresented:)` — `$showStoreGuide` ·
+# `$showTermsSheet` · `$showPrivacySheet` — `.toolbar(.hidden…)` ile
+# `.task { loadProducts }` arasında zincirlenmişti. Nasıl görünüyordu: HİÇ —
+# aynı turda ikinci sunum SESSİZCE düşer ve düşenler
+# Apple 3.1.2'nin abonelik paywall'ında ZORUNLU tuttuğu Terms (EULA) ve
+# Privacy Policy yüzeyleriydi — incelemecinin tam olarak denediği iki bağlantı.
+# Neden bu çözüm: `enum PurchaseSheet: Identifiable` + TEK `.sheet(item:)`;
+# üç yuva 1'e indi. Satırı `1` diye BIRAKMAK yerine SİLMEK gerekiyordu, çünkü
+# `izin = TABAN.get(anahtar, 1)` — yokluk zaten 1 demek, ama tabanda görünen
+# bir satır ileride sessizce yukarı çekilebilirdi. Emsal AccountInfo: aynı
+# gerekçe, aynı karar.
 
 MIN_DOSYA = 300      # depo bugün 572; 300 altı = yanlış kök
 MIN_SUNAN_TIP = 20   # bugün 48; 20 altı = desen ölmüş

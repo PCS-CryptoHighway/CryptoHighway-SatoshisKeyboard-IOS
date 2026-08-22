@@ -83,10 +83,42 @@ struct PurchaseScreen: View {
 
     @State var selectedTab: PurchaseTab
     @State private var vipCardAppeared = false
-    @State private var showStoreGuide = false
-    // Apple 3.1.2 — paywall'dan Terms (EULA) + Privacy Policy erişilebilir olmalı.
-    @State private var showTermsSheet = false
-    @State private var showPrivacySheet = false
+
+    // MARK: - TEK SUNUM YUVASI (PK-teknik-03)
+    //
+    // ═══ KUSUR NEYDİ ═══════════════════════════════════════════════════════
+    // Bu tipin modifier zincirinde ÜÇ ayrı sheet sunumu ARKA ARKAYA asılıydı —
+    // `$showStoreGuide` · `$showTermsSheet` · `$showPrivacySheet`, hepsi
+    // `.toolbar(.hidden, for: .navigationBar)` ile `.task { loadProducts }`
+    // arasında.
+    //
+    // ═══ NASIL GÖRÜNÜYORDU ═════════════════════════════════════════════════
+    // HİÇ GÖRÜNMÜYORDU — kusurun tamamı bu. SwiftUI'da aynı güncelleme turunda
+    // iki sunum istenirse İKİNCİSİ SESSİZCE DÜŞER: hata yok, log yok, ekran
+    // hiç oluşmaz. Ve burada sessiz düşüşün bedeli doğrudan İNCELEMEDİR:
+    // Apple 3.1.2, abonelik paywall'ının Terms of Use (EULA) ve Privacy
+    // Policy'ye FONKSİYONEL link taşımasını şart koşar — incelemeci tam bu iki
+    // bağlantıyı dener. Açılmayan yasal sheet = RET, üstelik ekranda hiçbir iz
+    // bırakmadan. Zincirin ikinci ve üçüncü halkası tam olarak o ikisiydi.
+    //
+    // ═══ NEDEN BU ÇÖZÜM ════════════════════════════════════════════════════
+    // Yuva TEK olunca "aynı turda iki sunum" durumu artık TEMSİL EDİLEMEZ:
+    // `PurchaseSheet?` tek değer taşır. Kaçan bir dal enum'a eklenmeden
+    // yazılamaz, yani zincir sessizce yeniden doğamaz. `EmptyView().sheet`
+    // ayrıştırması bu depoda ÇALIŞMIYOR (NewTerminalView'de kayıtlı,
+    // GEREK-1499) — tek yol budur. Emsal: `ProfileSubViews/AccountInfo.swift`
+    // (6 → 1, PK-teknik-04). Mandal: `tools/numbers/sheet_zinciri_guard.py`.
+    //
+    // ⚠ `GoldContent`teki `$showCurrencyPrimer` sheet'i BU YUVAYA ALINMADI:
+    // ayrı `struct`, ayrı modifier zinciri. O tipin tek yuvası zaten odur ve
+    // bu zincirle aynı sunum yarışını paylaşmaz.
+    private enum PurchaseSheet: String, Identifiable {
+        // Apple 3.1.2 — paywall'dan Terms (EULA) + Privacy Policy erişilebilir olmalı.
+        case storeGuide, terms, privacy
+        var id: String { rawValue }
+    }
+
+    @State private var activeSheet: PurchaseSheet?
     // MLBB "senin main'in sahnede parlar" — kuşanılan doktrin (STILL HAND altın /
     // STORMBORN cyan / UNBROKEN turuncu) mağaza girişinde present olur; kuşanılmamışsa
     // nil → nötr (mevcut brandCyan / brand görünümü BİREBİR korunur).
@@ -161,7 +193,7 @@ struct PurchaseScreen: View {
                     // "WHAT IS GOLD?" bloğu (:1670).
                     Button {
                         hapticFeedback()
-                        showStoreGuide = true
+                        activeSheet = .storeGuide
                     } label: {
                         Image(systemName: "info.circle")
                             .font(.system(size: normalize(14), weight: .semibold))
@@ -244,7 +276,7 @@ struct PurchaseScreen: View {
                     HStack(spacing: normalizeWidth(6)) {
                         Button {
                             hapticFeedback()
-                            showTermsSheet = true
+                            activeSheet = .terms
                         } label: {
                             Text(AppLocale.t("purchase.legal.terms"))
                                 .font(.inter(normalize(10), weight: .semibold))
@@ -255,7 +287,7 @@ struct PurchaseScreen: View {
                             .foregroundStyle(.white.opacity(0.3))
                         Button {
                             hapticFeedback()
-                            showPrivacySheet = true
+                            activeSheet = .privacy
                         } label: {
                             Text(AppLocale.t("purchase.legal.privacy"))
                                 .font(.inter(normalize(10), weight: .semibold))
@@ -282,14 +314,16 @@ struct PurchaseScreen: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .sheet(isPresented: $showStoreGuide) {
-            StoreGuideModal()
-        }
-        .sheet(isPresented: $showTermsSheet) {
-            TermsOfUseSheet()
-        }
-        .sheet(isPresented: $showPrivacySheet) {
-            PrivacyPolicySheet()
+        // ⬇︎ ÜÇ SUNUM, TEK YUVA (PK-teknik-03). Gerekçe `PurchaseSheet`
+        // tanımında; kısası: burada üç `.sheet(isPresented:)` zincirlenmişti ve
+        // SwiftUI aynı turda ikincisini SESSİZCE düşürüyordu — düşenler Apple
+        // 3.1.2'nin zorunlu tuttuğu Terms ve Privacy yüzeyleriydi.
+        .sheet(item: $activeSheet) { hangi in
+            switch hangi {
+            case .storeGuide: StoreGuideModal()
+            case .terms:      TermsOfUseSheet()
+            case .privacy:    PrivacyPolicySheet()
+            }
         }
         .task {
             await iapManager.loadProducts(ids: allPurchaseProductIDs)

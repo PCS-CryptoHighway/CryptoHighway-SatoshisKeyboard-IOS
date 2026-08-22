@@ -1247,6 +1247,15 @@
 "forge.chance.path.hundred" = "Equal-level sacrifice + 5 Boost Scrolls takes it to 100%.";
 "forge.chance.deterministic" = "The 100% conditions are met. This attempt is deterministic — not a roll.";
 
+/* 2026-08-22 — PARA BEYANI, FORGE YÜZEYİNİN KENDİSİNDE (PK-compliance-07).
+   Aynı sözleşme `forge.tut.transparency.currency.desc`te ZATEN vardı ama o
+   anahtar YALNIZ ForgeTutorialView'de render ediliyor ve oraya ancak bir
+   metin-linkine dokunarak girilir — beyan OPSİYONELDİ. Bu anahtar tutorial'ın
+   İKİZİ DEĞİL, onun kalıcı yüzeydeki karşılığıdır: `forge.tut.*` önekine
+   dokunulmadı (tutorial kendi işini görmeye devam eder), çünkü bir tutorial
+   anahtarı zorunlu beyanın yerine geçemez. */
+"forge.compliance.currency" = "P1X and Gold are in-game currencies, not real money. Nothing here pays out real-world value.";
+
 /* Pack purchase coronation — the first payment's ceremony (ADIM 1, 2026-08-12) */
 "purchase.crown.pack.title" = "PACK SECURED";
 "packreveal.header.delivered" = "DELIVERED";

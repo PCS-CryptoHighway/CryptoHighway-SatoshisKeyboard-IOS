@@ -1,6 +1,18 @@
-# ÜÇ-DUYU İSTİSNALARI — haptiksiz ses çağrıları ve NEDEN öyle kaldıkları.
+# ÜÇ-DUYU İSTİSNALARI — İKİ SINIF, TEK DOSYA.
+#   SINIF 1  haptiksiz ses çağrıları ve NEDEN öyle kaldıkları
+#   SINIF 2  ömür-döngüsü snap'i olmayan `repeatForever` çağrıları (2026-08-22)
 #
-# Biçim:  <dosya yolu> | <ses çağrısının kendisi> | gerekçe
+# Biçim:  <dosya yolu> | <çağrının kendisi> | gerekçe
+#
+# ⚠ İKİNCİ BİR İZİN DOSYASI AÇILMAZ. İki sınıf aynı biçimi ve aynı bayatlık
+# kapısını paylaşır; ayrı dosya açmak "dört kopya kaçınılmaz olarak dört farklı
+# gerçeğe ayrışır" kuralının ta kendisidir. Orta parça SINIF 2'de ses çağrısı
+# değil `withAnimation(… repeatForever …)` satırıdır.
+#
+# ⚠ SINIF 2'de bir satır YAZMADAN ÖNCE dur: kapının sorduğu üç şey (onDisappear
+# · Transaction(disablesAnimations) · SÜRÜCÜNÜN ADIYLA sıfırlanması) bir stil
+# tercihi değil, ekrandan çıkan view'ın DÖNMEYE DEVAM ETMESİDİR. İzin satırı
+# ancak sonsuz döngünün ekran ömrünü AŞMASI KASITLIYSA yazılır.
 #
 # ⚠ SATIR NUMARASI YOK — ve bu bilinçli. İlk tasarım satıra çivilenmişti ve
 # 2026-08-17'de İKİ TURDA İKİ KEZ bayatladı: yalnızca bir YORUM eklemek

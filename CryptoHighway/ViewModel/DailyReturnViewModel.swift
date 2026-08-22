@@ -249,7 +249,14 @@ final class DailyReturnViewModel: ObservableObject {
                     // Misafir köprüsü — mesaj bir çıkmaz değil: kapı
                     // LinkAccountSheet'e İLERLETİR (alert sözleşmesi).
                     if appError.code == .accountLinkRequired {
-                        NotificationCenter.default.post(name: .presentAccountLink, object: nil)
+                        // `object` = duvarı açan yüzeyin adı (PK-surec-09) —
+                        // etiketsiz post, dört rayı tek isimsiz sayıya düşürüp
+                        // "hangi ray tıkandı"yı ölçülemez kılıyordu. Olay
+                        // BURADA basılmaz: tek sayım noktası AccountLinkBridge.
+                        NotificationCenter.default.post(
+                            name: .presentAccountLink,
+                            object: "daily_return"
+                        )
                     }
                 }
             } receiveValue: { [weak self] response in

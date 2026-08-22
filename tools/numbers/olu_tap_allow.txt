@@ -1,0 +1,36 @@
+# ÖLÜ TAP İSTİSNALARI — sessizliği KARAR yapan kütük (2026-08-22, PK-doktrin-30)
+#
+# Biçim:  <CryptoHighway'e göreli yol> | <ÇAPA: .disabled(<yüklem>)> | <gerekçe ≥40 karakter>
+#
+# ⚠ SATIR NUMARASI YOK — ve bu bilinçli ([[feedback_satir_referansi_curur]]).
+# Bu dosya yazılırken ölçüldü: `LFAPlayView.swift`teki iki site TEK OTURUM
+# İÇİNDE 1415→1444 ve 1514→1543'e kaydı (başka bir el aynı dosyaya yazdı).
+# Satıra çivilenmiş bir izin o kaymayla sessizce ölürdü. Çapa ÇAĞRININ
+# KENDİSİDİR; yüklem değişirse izin düşer ve karar YENİDEN gerekçelenir.
+#
+# ⚠ İSTİSNA BEDAVA DEĞİLDİR:
+#   · gerekçe < 40 karakter → İHLAL (etiket, gerekçe değil).
+#   · karşılığı olan sessiz site kalmadıysa → İHLAL (ölü susturucu birikmez).
+#   · satır sayısı `IZIN_TAVANI`yi geçemez → İHLAL (ratchet; sayı ARTAMAZ).
+#
+# İKİ SINIF, TEK DOSYA — ayrı dosya AÇILMAZ ("dört kopya kaçınılmaz olarak
+# dört farklı gerçeğe ayrışır"). Sınıf gerekçenin İLK KELİMESİDİR:
+#
+#   KARAR — sessizlik DOĞRU. Kapı oyuncunun KENDİ az önceki hareketiyle
+#           kapanıyor ya da sebep metin dışı bir dille (şarj çubuğu, tam
+#           ekran tören) zaten söyleniyor. Kalıcıdır.
+#   BORÇ  — sessizlik YANLIŞ. Gerçek bir ölü tap; kapatılacak. Satır NE
+#           YAZILACAĞINI söyler. Bu sınıf KÜÇÜLMEK ZORUNDADIR; nöbet BORÇ
+#           sayısını her turda ayrı basar ki sıfır sanılmasın.
+
+Components/CryptoMarket/LeverageLimitMarket.swift | .disabled(selection == 0 ? false : true) | KARAR — kapıyı oyuncunun KENDİ eli kapatıyor: limit-fiyat alanı yalnız hemen ALTINDAKİ `LimitMarketPicker(items: ["Limit", "Market"])` "Market"e alındığında sönüyor. Sebep zaten ekranda ve oyuncu ona bir saniye önce dokundu; ayrıca "neden kapalı" yazmak seçimin kendisini tekrar etmek olurdu.
+
+Components/Settings/NotificationsSettingsView.swift | .disabled(!isBackendPushEnabled) | KARAR — aynı doğrudan-hareket sınıfı: konu listesi yalnız ANA bildirim anahtarı kapalıyken sönüyor ve o anahtar bu ekranın tepesinde, listenin hemen üstünde duruyor (`get: { isBackendPushEnabled }` bağlaması). Kapı oyuncunun kendi kapattığı şeydir; sebep bir metin değil, bir buçuk santim yukarısıdır.
+
+Components/Signal/LFAButton.swift | .disabled(!lfaStore.canUltimate) | KARAR — bu yüzey HİÇ ETKİLEŞİMLİ DEĞİL: çağrının hemen ardında `.allowsHitTesting(false)` var, yani dokunuş zaten hiç ulaşmıyor; `.disabled` burada bir kapı değil, SwiftUI stil zincirinin devamı. Sessiz ölü tap için önce bir tap gerekir. Ayrıca LFA mekanikleri DONUK ([[feedback_lfa_locked]]) — dokunulmaz.
+
+View/Main/Game/LFAPlayView.swift | .disabled(!lfaStore.canUltimate) | KARAR — Ultimate kapısı METİNLE değil ŞARJLA konuşuyor: aynı zincirde amber kapsül dolumu, `shadow(color: canUltimate ? brandAmber…)` ve dolunca çıkan `lfa.hint.ultiNow` fısıltısı var. Oyuna bir açıklama satırı eklemek LFA mekaniğine dokunmak olur ve LFA DONUK ([[feedback_lfa_locked]] · tap zone yasağı).
+
+View/Main/Game/LFAPlayView.swift | .disabled(lfaStore.isOmegatsuActive) | KARAR — kapı Omegatsu ZATEN SÜRERKEN kapalı; o an ekranın tamamı törendir, oyuncu "neden basamıyorum"u sormuyor çünkü istediği şey hâlihazırda oluyor. Tören zamanlaması/ölçek/ses AYNEN korunur; buraya metin eklemek töreni bölerdi. LFA mekanikleri DONUK ([[feedback_lfa_locked]]).
+
+View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift | .disabled(!isSelected && isFull) | BORÇ — GERÇEK ölü tap, kapatılacak: `let isFull = showcaseVM.selectedItemIds.count >= 3` üç slot dolunca DÖRDÜNCÜ item'a dokunuş sessizce yutuluyor; `isFull` dosyada yalnız `.disabled` ve `.opacity`te geçiyor, hiçbir yerde "3 sınırı" yazmıyor. Gereken: `showcase.limit.full` anahtarı (EN+TR lock-step) ile picker başlığında sayaçlı bir satır — sınır KAZANIMLA değil KURALLA gelir, o yüzden metin yeterli.

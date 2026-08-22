@@ -127,10 +127,35 @@ struct TermsOfUseSheet: View {
 
     private var enSections: [TermSection] {
         [
+            // ═══ 🔴 SÖZLEŞMENİN TARAFI TESCİLLİ UNVANDIR (2026-08-22) ═══════
+            // KUSUR: bu paragraf şirketi "PCS Yazılım Organizasyon Limited
+            // Şirketi" (okunur biçim) diye anıyordu. Sunucudaki KANONİK Şartlar
+            // aynı cümlede tescilli unvanı basıyor:
+            //     legal.route.ts · TERMS_EN §1 → ${COMPANY_LEGAL_NAME}
+            //     legal.route.ts · TERMS_TR §1 → ${COMPANY_LEGAL_NAME}
+            // CANLI ÖLÇÜM (2026-08-22): api.cryptohighway.app/terms ve
+            // /terms?lang=tr → büyük-harfli unvan 3 kez, okunur biçim 0 kez.
+            //
+            // NASIL GÖRÜNÜYORDU: paywall'dan açılan uygulama-içi Şartlar,
+            // oyuncunun KABUL ETTİĞİ ve reviewer'ın ASC formundan gördüğü
+            // yayımlanmış /terms metniyle SÖZLEŞMENİN TARAFI üzerinde
+            // anlaşmıyordu — aynı submission iki farklı taraf adı gösteriyordu.
+            //
+            // NEDEN BU YÖN (ve neden Gizlilik'e DOKUNULMADI): ayrım kaza değil,
+            // sunucuda ADLANDIRILMIŞ tasarım — `COMPANY_LEGAL_NAME` (tescilli)
+            // ≠ `COMPANY_DISPLAY_NAME` (okunur). Bağlayıcı sözleşmenin tarafı
+            // tescilli unvandır; Gizlilik'in tanıtım cümlesi okunur biçimi
+            // korur ve `PrivacyPolicySheet` zaten /privacy ile ÖRTÜŞÜYOR.
+            // "Hepsini büyük harfe çevir" reçetesi kusuru kapatmaz, YERİNİ
+            // DEĞİŞTİRİRDİ: Gizlilik sheet'i servis edilenden ayrılırdı.
+            // Yön tek yönlüdür — uygulama-içi kopya servis edilen metne uyar.
+            //
+            // Bu ayrışmayı bir daha sessizce yaşatmayan kapı:
+            //     tools/i18n/hukuk_unvan_paritesi_guard.py
             TermSection(
                 number: "1.",
                 title: "INTRODUCTION AND PARTIES",
-                content: "These Terms of Use (\"Terms\") govern the use of the CryptoHighway mobile app (\"App\" or \"Service\") developed and operated by PCS Yazılım Organizasyon Limited Şirketi (\"Company\").\n\nBy downloading the App, creating an account, or using it, you confirm that you have read, understood, and accepted these Terms and our Privacy Policy."
+                content: "These Terms of Use (\"Terms\") govern the use of the CryptoHighway mobile app (\"App\" or \"Service\") developed and operated by PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ (\"Company\").\n\nBy downloading the App, creating an account, or using it, you confirm that you have read, understood, and accepted these Terms and our Privacy Policy."
             ),
             // ═══ 🔴 APPLE'IN İKİ ZORUNLU MADDESİ (2026-08-19) ══════════════
             // Bu sheet paywall'dan linkleniyor — yani Apple 3.1.2'nin EULA
@@ -244,10 +269,15 @@ struct TermsOfUseSheet: View {
 
     private var trSections: [TermSection] {
         [
+            // LOCK-STEP: yukarıdaki EN §1 ile AYNI turda düzeltildi (2026-08-22).
+            // Gerekçenin tamamı `enSections` §1'in üstündedir. Tek dilde
+            // düzeltmek, kusuru İKİZİNDE yaşatırdı ([[feedback_ikiz_ekran]]) ve
+            // TR storefront'ta oyuncu hâlâ okunur biçimi kabul etmiş olurdu —
+            // oysa canlı /terms?lang=tr tescilli unvanı basıyor.
             TermSection(
                 number: "1.",
                 title: "GİRİŞ VE TARAFLAR",
-                content: "Bu Kullanım Şartları ve Koşulları (\"Şartlar\"), PCS Yazılım Organizasyon Limited Şirketi (\"Şirket\") tarafından geliştirilen ve işletilen CryptoHighway mobil uygulamasının (\"Uygulama\" veya \"Hizmet\") kullanımını düzenler.\n\nUygulamayı indirerek, hesap oluşturarak veya kullanarak; bu Şartları ve Gizlilik Politikamızı okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz."
+                content: "Bu Kullanım Şartları ve Koşulları (\"Şartlar\"), PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ (\"Şirket\") tarafından geliştirilen ve işletilen CryptoHighway mobil uygulamasının (\"Uygulama\" veya \"Hizmet\") kullanımını düzenler.\n\nUygulamayı indirerek, hesap oluşturarak veya kullanarak; bu Şartları ve Gizlilik Politikamızı okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz."
             ),
             TermSection(
                 number: "2.",

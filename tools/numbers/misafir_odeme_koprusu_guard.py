@@ -28,6 +28,31 @@ yani son haftanın 9 yeni kullanıcısının tamamı gelir denkleminin dışınd
    atlanırsa o yüzeyde çıkmaz geri gelir (ikiz ekran kuralı).
 4. Duvar işareti hata KODUNDAN türetilir (`accountLinkRequired`), metinden değil.
 
+═══ İKİNCİ DALGA: KÖPRÜ ÖLÇÜLEBİLİR Mİ (2026-08-22, PK-surec-09) ════════════
+Yukarıdaki dört madde köprünün ULAŞILABİLİR olduğunu çiviliyor. Ama köprü
+indiği gün TELEMETRİSİ YOKTU: duvar kaç kez gösterildi, kaç kişi bağlamaya
+başladı, kaç kişi bitirdi — üçü de ölçülmüyordu. Yani "0/14 dönüşümü
+düzelttik" iddiası ile köprünün HİÇ İNMEMİŞ OLMASI aynı şekle sahipti:
+ikisinde de sayı 0 ([[feedback_vakum_basari]]).
+
+Bu bölüm AYRI bir dosyaya YAZILMADI (ikiz yaratma yasağı): tek bir köprü
+hakkındaki gerçeği iki dosyaya bölmek, o iki dosyanın zamanla iki ayrı
+gerçeğe ayrışması demektir. Ulaşılabilirlik ve ölçülebilirlik AYNI
+mekanizmanın iki iddiasıdır ve aynı yerde durur.
+
+5. 🔴 `.presentAccountLink` post eden HER nokta bir KAYNAK etiketi taşır
+   (`object:` non-nil). Etiketsiz post, dört rayı tek isimsiz sayıya düşürür
+   ve "hangi ray tıkandı" sorusunu ölçülemez kılar.
+6. 🔴 `FunnelEvent` üç huni adını da tanımlar: `guest_wall_shown` ·
+   `account_link_start` · `account_link_done`.
+7. 🔴 ÇİFT SAYIM KAPISI — `guestWallShown` TÜM depoda TEK yerden basılır ve o
+   yer köprünün dinleyicisidir (`AccountLinkBridge`), post noktaları DEĞİL.
+   Dörde dağıtılırsa tek duvar gösterimi 2-4 kez sayılır, dönüşümün PAYDASI
+   şişer ve ölçü düzeltmeyi BAŞARISIZ gösterir — ölçmemekten kötüdür.
+8. 🔴 `accountLinkDone` YALNIZ başarı dalında basılır: `catch`ten ÖNCE gelir.
+   Her akışta basan bir "done", vazgeçen koşuyu da dönüşüm sayar ve metriği
+   yapısal olarak %100 gösterir.
+
 ⚠ KAPSAM: yalnız `purchaseFaultAlert` yolu denetlenir. Başka bir para
 duvarı başka bir alert kullanıyorsa bu nöbet onu görmez.
 
@@ -65,6 +90,72 @@ def swift_dosyalari() -> list[Path]:
     ]
 
 
+def dengeli(kod: str, acilis: int) -> str:
+    """`(` konumundan DENGELİ kapanışa kadarki argüman metni."""
+    derinlik = 0
+    for i in range(acilis, len(kod)):
+        if kod[i] == "(":
+            derinlik += 1
+        elif kod[i] == ")":
+            derinlik -= 1
+            if derinlik == 0:
+                return kod[acilis + 1 : i]
+    return kod[acilis + 1 :]
+
+
+POST = re.compile(r"NotificationCenter\.default\.post\s*\(")
+
+
+def post_noktalari(kod: str) -> list[tuple[str, bool]]:
+    """`.presentAccountLink` post çağrıları → (argüman metni, etiketli mi).
+
+    Etiketli = `object:` var VE `nil` DEĞİL.
+    """
+    bulunan: list[tuple[str, bool]] = []
+    for m in POST.finditer(kod):
+        govde = dengeli(kod, m.end() - 1)
+        if "presentAccountLink" not in govde:
+            continue
+        om = re.search(r"object\s*:\s*([^,\)]+)", govde)
+        etiketli = bool(om) and om.group(1).strip() != "nil"
+        bulunan.append((govde, etiketli))
+    return bulunan
+
+
+def sentetik_vakum() -> list[str]:
+    """DEDEKTÖRÜN ÇALIŞTIĞINI kanıtlar — deponun BUGÜNKÜ hâlini DEĞİL.
+
+    🔴 Bu ayrım bu oturumda pahalıya öğrenildi: bir nöbet
+    `expect(MOUNT_KONUMU).toBe(-1)` yazmıştı ("bugün mount YOK") ve mount
+    inince KIRILDI — düzeltmeyi cezalandırdı. Vakum çapası günün durumuna
+    değil, dedektörün ayırt etme gücüne bağlanır. Girdi bu yüzden SENTETİK:
+    depo tertemiz de olsa, tamamen bozuk da olsa bu dört iddia aynı kalır.
+    """
+    hata: list[str] = []
+
+    kirli = 'NotificationCenter.default.post(name: .presentAccountLink, object: nil)'
+    temiz = 'NotificationCenter.default.post(name: .presentAccountLink, object: "x")'
+    ilgisiz = 'NotificationCenter.default.post(name: .showInAppToast, object: nil)'
+
+    b = post_noktalari(kodu_ayikla(kirli))
+    if len(b) != 1 or b[0][1]:
+        hata.append("dedektör ETİKETSİZ postu yakalayamıyor (sentetik kirli girdi).")
+
+    b = post_noktalari(kodu_ayikla(temiz))
+    if len(b) != 1 or not b[0][1]:
+        hata.append("dedektör ETİKETLİ postu yanlışlıkla ihlal sayıyor (sentetik temiz girdi).")
+
+    if post_noktalari(kodu_ayikla(ilgisiz)):
+        hata.append("dedektör BAŞKA bir bildirimi bu köprü sanıyor (sentetik ilgisiz girdi).")
+
+    # [[feedback_vakum_basari]] — BİR YORUM, KODU TAKLİT EDEBİLİR. Yorum
+    # içindeki bir post çağrısı sayılırsa nöbet hayalet ihlal üretir.
+    if post_noktalari(kodu_ayikla("// " + kirli)):
+        hata.append("dedektör YORUM içindeki postu KOD sayıyor (yorum ayıklayıcı kör).")
+
+    return hata
+
+
 def main() -> int:
     dosyalar = swift_dosyalari()
     if len(dosyalar) < 400:
@@ -75,6 +166,15 @@ def main() -> int:
         return 1
     if kodu_ayikla("// isGuestWall").strip():
         print("🔴 DEDEKTÖR KÖR: yorum ayıklayıcı bozuk.")
+        return 1
+    # Ölçüm dedektörü ÖNCE kendini kanıtlar; kanıtlayamazsa hiçbir yeşil
+    # iddia basılmaz (bir kapı kendi kurulumunu ölçmemeli, ama kendi
+    # ÇALIŞTIĞINI ölçmek zorundadır).
+    if kor := sentetik_vakum():
+        print(f"🔴 VAKUM: ölçüm dedektörü SENTETİK girdide çuvalladı ({len(kor)})\n")
+        for k in kor:
+            print(f"   ✕ {k}")
+        print("\n   Bu hâlde '0 ihlal' bir hüküm DEĞİLDİR.")
         return 1
 
     alert_kod = kodu_ayikla(ALERT.read_text(encoding="utf-8"))
@@ -156,6 +256,96 @@ def main() -> int:
                 "misafir çıkmaza düşer."
             )
 
+    # ── 5-8 · KÖPRÜ ÖLÇÜLEBİLİR Mİ (PK-surec-09)
+    #
+    # Kaynak dosyaları TEK kez okunur; aşağıdaki dört iddia aynı kod
+    # metninden beslenir.
+    kodlar = {
+        y: kodu_ayikla(y.read_text(encoding="utf-8", errors="replace")) for y in dosyalar
+    }
+
+    # ── 5 · her post noktası KAYNAK etiketi taşıyor mu
+    etiketsiz: list[str] = []
+    post_sayisi = 0
+    for y, kod in kodlar.items():
+        for govde, etiketli in post_noktalari(kod):
+            post_sayisi += 1
+            if not etiketli:
+                etiketsiz.append(y.name)
+    # 🔴 VAKUM: post noktası hiç bulunamadıysa tarama boşa koşmuştur.
+    if post_sayisi == 0:
+        print("🔴 VAKUM: `.presentAccountLink` POST NOKTASI BULUNAMADI — desen bozuk.")
+        return 1
+    for ad in etiketsiz:
+        ihlaller.append(
+            f"{ad} → `.presentAccountLink` post ediyor ama `object:` KAYNAK "
+            "etiketi taşımıyor. Etiketsiz post dört rayı tek isimsiz sayıya "
+            "düşürür; 'hangi ray tıkandı' ölçülemez olur."
+        )
+
+    # ── 6 · üç huni adı da tanımlı mı
+    huni = KAYNAK / "Service" / "FunnelTelemetry.swift"
+    if not huni.exists():
+        print(f"🔴 ÖLÇÜLEMEDİ: {huni.name} yok.")
+        return 1
+    huni_kod = kodlar.get(huni) or kodu_ayikla(huni.read_text(encoding="utf-8"))
+    for ad in ("guest_wall_shown", "account_link_start", "account_link_done"):
+        if f'"{ad}"' not in huni_kod:
+            ihlaller.append(
+                f"`FunnelEvent` `{ad}` adını TANIMLAMIYOR — olay adı kapalı "
+                "sözlükten gelir; sözlükte yoksa o adım hiç ölçülemez."
+            )
+
+    # ── 7 · ÇİFT SAYIM KAPISI: guestWallShown TEK yerden, ve o yer köprü
+    shown = [y for y, kod in kodlar.items() if ".guestWallShown" in kod]
+    if len(shown) == 0:
+        ihlaller.append(
+            "`guestWallShown` HİÇBİR yerden basılmıyor — huninin PAYDASI yok; "
+            "dönüşüm oranı hesaplanamaz (kusurun ta kendisi)."
+        )
+    elif len(shown) > 1:
+        ihlaller.append(
+            "`guestWallShown` "
+            f"{len(shown)} AYRI dosyadan basılıyor ({', '.join(sorted(p.name for p in shown))}). "
+            "Sayım noktası TEK olmalı: dört post noktası tek duvar gösterimini "
+            "2-4 kez saydırır, PAYDA şişer ve ölçü düzeltmeyi BAŞARISIZ gösterir."
+        )
+    elif "AccountLinkBridge" not in kodlar[shown[0]]:
+        ihlaller.append(
+            f"`guestWallShown` {shown[0].name} içinden basılıyor ama o dosyada "
+            "`AccountLinkBridge` YOK. Sayım, sunumu fiilen doğuran dinleyicide "
+            "olmalı — post noktasında değil (post edilmek ≠ gösterilmek)."
+        )
+
+    # ── 8 · accountLinkDone YALNIZ başarı dalında
+    done = [y for y, kod in kodlar.items() if ".accountLinkDone" in kod]
+    if len(done) != 1:
+        ihlaller.append(
+            f"`accountLinkDone` {len(done)} dosyadan basılıyor (beklenen: 1 — "
+            "`LinkAccountSheet`in başarı dalı). Huninin ÇIKIŞI tek yerde doğar."
+        )
+    else:
+        kod = kodlar[done[0]]
+        # DOSYA İÇİ sayım da şart: yalnız İLK isabete bakmak, `catch` dalına
+        # EKLENEN ikinci bir "done"u görmezden gelirdi (ilk isabet hâlâ
+        # başarı dalındadır ve kapı yeşil kalırdı). Kusur tam olarak
+        # "her akışta done basmak" olduğuna göre, sayı da iddianın parçasıdır.
+        kez = kod.count(".accountLinkDone")
+        if kez != 1:
+            ihlaller.append(
+                f"{done[0].name}: `accountLinkDone` aynı dosyada {kez} kez "
+                "basılıyor (beklenen: 1). İkinci bir çağrı hemen hemen daima "
+                "hata/iptal dalındadır ve dönüşümü yapısal olarak %100 gösterir."
+            )
+        c = kod.find("catch")
+        if c != -1 and kod.index(".accountLinkDone") > c:
+            ihlaller.append(
+                f"{done[0].name}: `accountLinkDone` `catch` bloğundan SONRA "
+                "geliyor — hata dalında basılıyor. Her akışta basan bir 'done' "
+                "vazgeçen koşuyu da dönüşüm sayar ve metriği yapısal olarak "
+                "%100 gösterir."
+            )
+
     if ihlaller:
         print(f"🔴 MİSAFİR ÖDEME KÖPRÜSÜ KIRIK: {len(ihlaller)}\n")
         for i in ihlaller:
@@ -166,6 +356,11 @@ def main() -> int:
     print(f"   · {len(cagiranlar)} para yüzeyinin {len(cagiranlar)}'i `isGuestWall` geçiriyor")
     print("   · Misafir dalı `.presentAccountLink` post ediyor (köprü gerçekten çağrılıyor)")
     print(f"   · {len(cagiran_dosyalar)} satın alma yolunun {len(cagiran_dosyalar)}'i köprüyü soruyor")
+    print("   ── ölçülebilirlik (PK-surec-09)")
+    print(f"   · {post_sayisi} post noktasının {post_sayisi}'i KAYNAK etiketi taşıyor")
+    print("   · `FunnelEvent` üç huni adını da tanımlıyor (shown → start → done)")
+    print(f"   · `guestWallShown` TEK yerden basılıyor: {shown[0].name} (çift sayım kapalı)")
+    print(f"   · `accountLinkDone` yalnız {done[0].name} başarı dalında (`catch`ten önce)")
     print("   ⚠ KAPSAM: `purchaseFaultAlert` + `iapManager.purchase(` çağıran her")
     print("     dosya. Satın alma BAŞKA bir sarmalayıcıdan geçerse görülmez.")
     return 0

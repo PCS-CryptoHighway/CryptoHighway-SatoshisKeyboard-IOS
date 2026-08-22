@@ -1,0 +1,103 @@
+# RDL TOKEN MANDALI — TABAN
+# Okuyucu: tools/numbers/rdl_token_guard.py   (2026-08-22, PK-gorsel-13)
+#
+# ═══ NE YAPAR ════════════════════════════════════════════════════════════════
+# Bu dosya MANDALDIR, eşik değil. Kanon (`Extensions&Enums/Color.swift`) DIŞINDA
+# yaşayan ham hex sayısı buranın ÜSTÜNE çıkarsa nöbet kırmızı yanar; ALTINA
+# düşerse nöbet bu dosyayı KENDİSİ günceller. Elle YUKARI çekilmez.
+#
+# Elle yukarı çekmek zaten İŞE YARAMAZ: taban ölçümden büyük olduğunda nöbet
+# `⚠ TABAN ÖLÇÜMDEN BÜYÜK` satırını basar ve tabanı ölçüme indirir. Gevşetme
+# bir sonraki koşuya sağ çıkamaz — bu depoda kayıtlı kapı-ölüm biçimi tam
+# olarak "geçici gevşetme kalıcı oldu"dur.
+#
+# ═══ NEDEN İKİ AYRI MANDAL ═══════════════════════════════════════════════════
+# [LITERAL] Kanon dışında `Color(hex: "AABBCC")` — doğrudan borç.
+# [KARMA]   `Color(hex: cond ? "AAA" : "BBB")` — literal bir ternary/`??`
+#           arkasına gizlenmiş. Ayrı sayılmasaydı LITERAL mandalından SESSİZ
+#           KAÇIŞ YOLU olurdu: her literal ternary'ye sarılarak kaçabilirdi.
+#
+# MANDALA GİRMEYEN iki sınıf (nöbet ikisini de sayar ve BASAR, ama kısıtlamaz):
+#   TOKEN   — kanon dosyasının kendi token tanımları (25). Hex'in yaşaması
+#             GEREKEN yer burasıdır.
+#   DINAMIK — `Color(hex: item.color)` gibi veri güdümlü çağrılar (64).
+#             GEREK-2659 istisnası; renk zaten bir tablodan geliyor.
+#
+# ═══ SAYILAR NASIL ÖLÇÜLDÜ ═══════════════════════════════════════════════════
+# Yorumlar SÖKÜLEREK (`muhur_envanter_guard.kodu_ayikla`), yalnız
+# `CryptoHighway/` altı; build/ · DerivedData · Pods HARİÇ (orada ~20.900
+# türetilmiş .swift kopyası var ve sayılsalardı mandal anlamsızlaşırdı).
+# 2026-08-22 ölçümü: 574 dosya · 248 çağrı = TOKEN 25 + LITERAL 156 +
+# KARMA 3 + DINAMIK 64. Ham grep (yorumlu) 250 der; aradaki 2 YORUMDUR.
+#
+# Bunların 18'i ikinci-derece token tablolarında (yapısı kanonla aynı:
+# girdi→renk): DoctrineAtmosphere 9 · ItemTier 7 · StarfieldBackdrop 2.
+# GERÇEK AD-HOC borç = 156 − 18 = 138. Nöbet bu satırı her koşuda kendi basar,
+# bir daha elle hesaplanmaz.
+#
+# ⚠ Satır biçimi:  <dosya yolu> · <adet>
+# Bulgu SEMBOLLE/dosyayla çapalanır, satır numarasıyla DEĞİL — satır sessizce
+# kayar ve kalemi yanlışlıkla "açık" gösterirdi.
+
+[LITERAL_TOPLAM]
+156
+
+[LITERAL_TABAN]
+CryptoHighway/Components/AccountInfo/OAuthReauthSheet.swift · 2
+CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift · 1
+CryptoHighway/Components/Animations/PurchaseAscensionHost.swift · 1
+CryptoHighway/Components/Common/AuthGuardLine.swift · 1
+CryptoHighway/Components/Common/CustomPasswordInput.swift · 1
+CryptoHighway/Components/Common/CustomTextInput.swift · 1
+CryptoHighway/Components/Common/TierFrameView.swift · 3
+CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift · 2
+CryptoHighway/Components/CryptoMarket/TradesCard.swift · 1
+CryptoHighway/Components/DailyReturn/DailyReturnGoldBurst.swift · 1
+CryptoHighway/Components/FounderPeak/FounderPeakCardHost.swift · 2
+CryptoHighway/Components/Identity/SetCompletionHost.swift · 3
+CryptoHighway/Components/LFAGame/DoctrineAtmosphere.swift · 9
+CryptoHighway/Components/LFAGame/FocusChamberEnvironment.swift · 14
+CryptoHighway/Components/LFAGame/LFAOmegatsuResultHost.swift · 1
+CryptoHighway/Components/LeaderBoard/ExpandablePicker.swift · 1
+CryptoHighway/Components/LeaderBoard/RankUserScore.swift · 1
+CryptoHighway/Components/MainTab/SideMenuView.swift · 6
+CryptoHighway/Components/Profile/IdentityShowcaseCard.swift · 2
+CryptoHighway/Components/Signal/LFAButton.swift · 3
+CryptoHighway/Components/Signal/SignalStreakBar.swift · 2
+CryptoHighway/Components/Silkroad/CaravanCardBase.swift · 3
+CryptoHighway/Model/ItemTier.swift · 7
+CryptoHighway/NewComponents/Activity/InstantComboView.swift · 7
+CryptoHighway/NewComponents/Activity/LFAActivityCard.swift · 1
+CryptoHighway/NewComponents/Activity/LFABadgeSection.swift · 1
+CryptoHighway/NewComponents/Common/CircularStrokeImageButton.swift · 1
+CryptoHighway/NewComponents/Common/NewActionButton.swift · 1
+CryptoHighway/NewComponents/Common/ReaderLoadingView.swift · 3
+CryptoHighway/NewComponents/Common/StarfieldBackdrop.swift · 2
+CryptoHighway/NewComponents/Common/StreakBadge.swift · 1
+CryptoHighway/NewComponents/Crypto/Coins.swift · 1
+CryptoHighway/NewComponents/Settings/ChooseLanguageView.swift · 1
+CryptoHighway/NewComponents/Settings/UpgradeBadge.swift · 4
+CryptoHighway/NewComponents/Sheets/PriceSheet.swift · 1
+CryptoHighway/NewComponents/Terminal/CaravanSection.swift · 7
+CryptoHighway/NewComponents/Terminal/TerminalCashCard.swift · 1
+CryptoHighway/View/Disclaimer/DisclaimerModal.swift · 4
+CryptoHighway/View/Main/Forge/QuantumForgeView.swift · 1
+CryptoHighway/View/Main/Game/LFAGame.swift · 4
+CryptoHighway/View/Main/Game/LFAPlayView.swift · 21
+CryptoHighway/View/Main/Games/FightArena/DojoGateView.swift · 2
+CryptoHighway/View/Main/Games/FightArena/FightBoutView.swift · 3
+CryptoHighway/View/Main/Games/FightArena/FightStance.swift · 1
+CryptoHighway/View/Main/Pro/CryptoTickerRow.swift · 1
+CryptoHighway/View/Main/Profile/ProfileSubViews/ItemStageView.swift · 1
+CryptoHighway/View/Main/Profile/ProfileSubViews/Notifications.swift · 1
+CryptoHighway/View/Main/Profile/ProfileSubViews/UserStats.swift · 2
+CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift · 2
+CryptoHighway/View/Main/Purchase/PurchaseScreen.swift · 5
+CryptoHighway/View/Main/Streak/StreakHubView.swift · 8
+
+[KARMA_TOPLAM]
+3
+
+[KARMA_TABAN]
+CryptoHighway/Components/Profile/AchievementsTeaserCard.swift · 2
+CryptoHighway/View/Main/Profile/ProfileSubViews/RewardsView.swift · 1

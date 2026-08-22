@@ -522,10 +522,20 @@ class IAPManager: ObservableObject {
 ///
 /// Dönüş `true` ise duvar açılmıştır — çağıran hata METNİ göstermez;
 /// oyuncunun önünde artık bir mesaj değil bir YOL vardır.
+/// `source` — duvarı açan RAYIN adı; olayın `source` propuna gider
+/// (PK-surec-09). Kusur şuydu: bu kapı `object: nil` post ediyordu, yani
+/// Caravan · Founder · Topup raylarının ÜÇÜ DE tek bir isimsiz sayıya
+/// düşüyordu ve "hangi ray tıkandı" sorusu sorulamıyordu.
+///
+/// Varsayılan DEĞER taşır (`iap_manager`): üç çağıran bu turda BAŞKA
+/// ellerde (çakışma kuralı) ve imza değişikliği onları kırmamalı. Ray
+/// kendi adını söylemeye hazır olduğunda tek argüman geçer — kapı zaten
+/// bekliyor. Etiketsiz kalan çağrı da ölçüyü SUSTURMAZ, yalnız daha kaba
+/// bir isim taşır.
 @discardableResult
-func misafirDuvariniAc(_ error: Error) -> Bool {
+func misafirDuvariniAc(_ error: Error, source: String = "iap_manager") -> Bool {
     guard let se = error as? StoreError, se == .accountLinkRequired else { return false }
-    NotificationCenter.default.post(name: .presentAccountLink, object: nil)
+    NotificationCenter.default.post(name: .presentAccountLink, object: source)
     return true
 }
 

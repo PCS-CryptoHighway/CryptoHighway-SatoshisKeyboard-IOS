@@ -310,7 +310,17 @@ extension View {
                 } else if isGuestWall {
                     etiket = AppLocale.t("purchase.fault.action.link")
                     eylem = {
-                        NotificationCenter.default.post(name: .presentAccountLink, object: nil)
+                        // `object` = duvarı AÇAN yüzeyin adı (PK-surec-09).
+                        // Kusur: dört post noktası da `object: nil` geçiyordu,
+                        // yani duvar açıldığında HANGİ yüzeyden açıldığı
+                        // kayboluyordu — "0/14 dönüşüm" tek bir yığın sayıydı ve
+                        // hangi rayın tıkandığı sorulamıyordu. Etiket BURADA
+                        // doğar, olay ise tek dinleyicide basılır (çift sayım
+                        // kapısı `AccountLinkBridge`te).
+                        NotificationCenter.default.post(
+                            name: .presentAccountLink,
+                            object: "purchase_alert"
+                        )
                     }
                 } else {
                     etiket = nil

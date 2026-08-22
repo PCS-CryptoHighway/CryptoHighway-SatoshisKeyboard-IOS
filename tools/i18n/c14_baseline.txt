@@ -1,0 +1,11 @@
+175
+# ulasilabilir: 68
+# strings_doctor C14 tabanı — Text(<MODEL ÜYE ERİŞİMİ>) sayısı.
+# KAPSAM: argümanı literal OLMAYAN Text( çağrıları arasında,
+# bir modelin alanına çıplak erişenler (`item.name`,
+# `cat.displayName`). `verbatim:`, yerelleştirilmiş çağrı,
+# biçimlendirici ve çıplak bileşen parametresi KAPSAM DIŞI.
+# ARTAMAZ. Düşürme yolu: `Text(verbatim: x.name)` — yani
+# "bu veri, çevrilecek nesir değil" beyanını koda yaz.
+# hedef: 140 · tarih: 2026-12-31
+# 2026-08-22 · ULAŞILABİLİR tabanı doğdu: 68

@@ -31,6 +31,7 @@ ama SAYISI HER BUILD'DE AZALMALIDIR. C4 de öyle: mevcut cümle-anahtarlar
 tarihsel; yenisi eklenmemelidir.
 """
 
+import bisect
 import json
 import os
 import re
@@ -302,6 +303,98 @@ def interp_sil(lit, yerine=""):
     return "".join(out)
 
 
+def yorum_maskele(src):
+    r"""Yorumların İÇİNİ boşlukla doldur; UZUNLUĞU ve satır sonlarını KORU.
+
+    🔴 KUSUR NEYDİ (bu deponun kayıtlı dersi, 2026-08-22): "BİR YORUM, KODU
+    TAKLİT EDEBİLİR." Bir nöbet sınırını HAM METİNDE arıyordu ve bir yorumun
+    içindeki `app.use(authenticator)` metni sınırı 47 satır kaydırdı.
+    NASIL GÖRÜNÜR: `foo()   // eskiden Text(item.name) idi` satırı, satır
+    başı `//` OLMADIĞI için mevcut `stripped.startswith("//")` süzgecinden
+    geçer ve SİLİNMİŞ bir çağrı canlı sayılır. Ölçüm yorumu ayıklamıyorsa
+    ölçüm değildir.
+    NEDEN MASKELEME, SİLME DEĞİL: satır numaraları ve offsetler AYNEN kalmalı
+    — `gorunmez_satirlar` / `bloklu_K` / `kasitli_K` hepsi 1-tabanlı satır
+    numarasıyla çalışır. Silmek onların kapsamını kaydırırdı.
+    Dize farkındalığı ZORUNLU: `Text("a // b")` içindeki `//` yorum DEĞİLDİR.
+    """
+    out = list(src)
+    i, n = 0, len(src)
+    while i < n:
+        c = src[i]
+        if c == '"':                              # dize — dokunulmaz, atla
+            i += 1
+            while i < n:
+                if src[i] == "\\":
+                    i += 2
+                    continue
+                if src[i] == '"' or src[i] == "\n":
+                    break
+                i += 1
+            i += 1
+        elif c == "/" and i + 1 < n and src[i + 1] == "/":
+            while i < n and src[i] != "\n":
+                out[i] = " "
+                i += 1
+        elif c == "/" and i + 1 < n and src[i + 1] == "*":
+            derin = 1                             # Swift'te blok yorum İÇ İÇE olabilir
+            out[i] = out[i + 1] = " "
+            i += 2
+            while i < n and derin:
+                if src.startswith("/*", i):
+                    derin += 1
+                    out[i] = out[i + 1] = " "
+                    i += 2
+                    continue
+                if src.startswith("*/", i):
+                    derin -= 1
+                    out[i] = out[i + 1] = " "
+                    i += 2
+                    continue
+                if src[i] != "\n":
+                    out[i] = " "
+                i += 1
+        else:
+            i += 1
+    return "".join(out)
+
+
+TEXT_CAGRI = re.compile(r'(?<![\w.$])Text\(')
+
+
+def dengeli_arg(src, start):
+    """`Text(` sonrasındaki argümanı PARANTEZ DENGELİ çıkar. → str | None.
+
+    🔴 NEDEN DOSYA GENELİ, SATIR SATIR DEĞİL: satır bazlı çıkarım, `Text(`
+    çağrısı bir SONRAKİ satırda kapanınca argümanı bulamaz ve o isabet
+    SESSİZCE kaybolur. Ölçüldü (2026-08-22, C14 doğmadan önce): satır bazlı
+    tarayıcı 56 çağrıyı "çözülemedi" kovasına atıyordu — kapsamın ~%4'ü, tek
+    bir uyarı üretmeden. Kaybolan isabet, hiç olmayan isabetle aynı şekle
+    sahiptir; bu, aletin kendi 1 numaralı dersinin (vakum) tam örneğidir.
+    Dosya geneli dengeli tarama o kovayı 0'a indirdi.
+    Dize içi parantezler SAYILMAZ: `Text(f("a)b"))` erken kapanmamalıdır.
+    """
+    derinlik, i, n, tirnak = 1, start, len(src), False
+    while i < n:
+        c = src[i]
+        if tirnak:
+            if c == "\\":
+                i += 2
+                continue
+            if c == '"':
+                tirnak = False
+        elif c == '"':
+            tirnak = True
+        elif c in "([{":
+            derinlik += 1
+        elif c in ")]}":
+            derinlik -= 1
+            if derinlik == 0:
+                return src[start:i]
+        i += 1
+    return None
+
+
 TABAN_SAYI_RE = re.compile(r"^\s*(\d+)\s*$")
 ULASILABILIR_RE = re.compile(r"^\s*#\s*ulasilabilir:\s*(\d+)\s*$")
 HEDEF_RE = re.compile(r"^\s*#\s*hedef:\s*(\d+)\s*·\s*tarih:\s*(\d{4}-\d{2}-\d{2})\s*$")
@@ -502,6 +595,7 @@ def main():
         "C11": "ENTERPOLASYONLU HAM NESİR — CIRCIR",
         "C12": "DÖNDÜRÜLEN HAM CÜMLE (≥4 kelime) — CIRCIR",
         "C13": "ARGÜMAN/ATAMA POZİSYONUNDA ENTERPOLASYONLU NESİR — CIRCIR",
+        "C14": "Text(<MODEL ÜYE ERİŞİMİ>) — ÇEVRİLMEYEN MODEL METNİ — CIRCIR",
     }
 
     # ── C8 ham Text("nesir") — CIRCIR KAPISI ───────────────────────────
@@ -892,6 +986,165 @@ def main():
                     continue                  # zaten TR
                 findings["C13"].append(f'{rel}:{i} "{lit[:56]}"')
 
+    # ── C14 Text(<MODEL ÜYE ERİŞİMİ>) — BEŞİNCİ KÖR NOKTA ──────────────
+    #
+    # 🔴 KUSUR NEYDİ: dil hattının BÜTÜN kapıları bir LİTERAL ya da bir
+    # ENTERPOLASYON arıyor. C8'in deseni `Text\(\s*"([^"\\]{6,})"\s*\)`
+    # (literal), C11/C13'ünki `\\(` (enterpolasyon). Hiçbiri
+    # `Text(item.displayName)` biçimini GÖRMEZ — orada ne tırnak vardır ne
+    # `\(`. Yani model/sunucu metni `Text(` içine ÇIPLAK giriyor ve dil
+    # hattının hiçbir sayacı ona dokunmuyor.
+    # NASIL GÖRÜNÜYOR: TR cihazda `item.displayName` sunucudan geldiği gibi
+    # İngilizce basar. Katalogda ne anahtarı vardır, ne de eksikliği
+    # raporlanır — C5 "KÜME FARKI: 0", C9 "ÇEVİRİSİZ: 0" der ve kapı yeşil
+    # geçer. Sessiz, çünkü SAYILMIYOR.
+    #
+    # ⚠ HAM SAYI YANILTIR — sınıf DOĞMADAN ÖNCE ölçüldü (2026-08-22):
+    #     Text( çağrısı, argümanı LİTERAL DEĞİL .............. 1434
+    #       (i)   `verbatim:` ................................   28  MEŞRU
+    #       (ii)  yerel çağrı · biçimlendirici · çıplak param . 1231  MEŞRU
+    #       (iii) MODEL ÜYE ERİŞİMİ ..........................  175  ← C14
+    # Ham 1434'ü tabana çakmak nöbeti İLK GÜNDEN anlamsız yapardı: 1231'i
+    # zaten `AppLocale.t(…)`, `String(format:…)` ya da çağıranın localize
+    # ettiği bir bileşen parametresidir. (iii) kasten DAR tutuldu ve sınırı
+    # ölçüm çizdi: `a.b` / `a?.b.c` biçimi — yani bir MODELİN alanı.
+    # `Text(title)` gibi çıplak parametre (ii)'dedir çünkü içeriğinden
+    # ÇAĞIRAN sorumludur; onu ihlal saymak 566 kalemlik bir gürültü üretirdi
+    # ve "gürültülü bir kapı, kapı olmamaktan kötüdür" (C8'in kendi dersi).
+    #
+    # ÜÇ KOVA DA HER KOŞUDA BASILIR — rapor süsü değil: sınıflandırma bir
+    # daha ELLE yapılmasın diye. Elle yapılan hiçbir şey her turda yapılmaz
+    # (mandalın kendi dersi, yukarıda).
+    #
+    # 🔴 `.swiftlint.yml` + `no_raw_text_string` YOLU REDDEDİLDİ — DÖRT ÖLÇÜM.
+    # (Plan adımı onu istiyordu; karar tahminle değil ölçümle verildi,
+    #  2026-08-22. Bir daha önerilmesin diye gerekçe BURAYA yazılıyor.)
+    #
+    #  1. ARAÇ YOK. `which swiftlint` → bulunamadı; `/opt/homebrew/bin` ve
+    #     `/usr/local/bin` boş; `xcrun --find swiftlint` hata. Kural doğduğu
+    #     gün KOŞMAZ — ve koşmayan bir kapı, olmayan kapıyla aynı şekle
+    #     sahiptir. Üstelik kapı VARMIŞ hissi verir: vakum başarısının tam
+    #     tarifi. Kurmak da çözüm değil (bkz. 4).
+    #  2. İKİZ OLURDU. `Text\("` deseni bu dosyanın `PROSE` desenini AYNEN
+    #     tekrar eder, ama BAŞKA bir eşikle: ham `Text("` 488 isabet (28'i
+    #     `verbatim:`) ↔ C8'in NESİR süzgecinden geçen 131. İki dedektör, iki
+    #     sayı, iki gerçek — "dört kopya kaçınılmaz olarak dört farklı
+    #     gerçeğe ayrışır". Ve ayrışınca hangisinin borç olduğu okunamaz.
+    #  3. "DOĞUŞTA ENGELLEME" KANALI ZATEN AÇILDI. Plan adımının dayandığı
+    #     "commit anında koşum YOK" öncülü BAYAT: `.git/hooks/pre-push` bugün
+    #     `tools/hooks/pre-push`e symlink ve `tools/nobetler.sh`i koşuyor;
+    #     koşucu da `sys.exit(main())` taşıyan her nöbeti diskten keşfedip
+    #     `--strict` ile çağırıyor — bu dosya dahil. Yani C14 elle çağrılmayı
+    #     beklemez, PUSH'U REDDEDER. İkinci bir kanal eklemek engellemeyi
+    #     artırmaz, yalnız ikinci bir bakım yükü doğurur.
+    #  4. Bu dosyanın `PROSE` bloğu aynı kararı zaten kayda geçirmişti:
+    #     "swiftlint bu makinede kurulu DEĞİL ve yeni bağımlılık MONEY IN
+    #     kuralına aykırı. Aynı kapı burada sıfır bağımlılıkla kuruluyor."
+    # C14, o kapının EKSİK YARISIDIR — ikinci bir kopyası değil: C8 literali
+    # sayar, C14 literal OLMAYANI. Örtüşmezler, tamamlarlar.
+    #
+    # ÇIKIŞ YOLU: ihlal `Text(verbatim: item.name)` yapılarak kapatılır —
+    # "bu bir VERİDİR, çevrilecek nesir değildir" beyanı KODA yazılır.
+    # `[K]` mührü gibi greplenebilir ve tarihlidir: susturma değil, KARAR.
+    C14_YEREL = re.compile(r'AppLocale\.t\(|LocalizedStringKey\(|NSLocalizedString\('
+                           r'|String\(localized:')
+    # (ii)'nin ikinci yarısı: sayı/para/tarih ÜRETEN her imza. Rakam ya da `%`
+    # taşıyan bir ifade zaten biçimlendirmedir; ayrı bir liste tutmaya gerek yok.
+    C14_BICIM = re.compile(r'String\(format:|formatted|formatTo|P1XSymbol\.mark\('
+                           r'|\.rounded\(|\bInt\(|\bDouble\(|\bFloat\(|\bString\('
+                           r'|\babs\(|\bmax\(|\bmin\(|Formatter|\bDate\('
+                           r'|\.timeString|[0-9]|%')
+    # (iii)'ün sınırı: bir MODELİN alanına erişim. Sondaki kozmetik çağrılar
+    # (`.uppercased()`) ihlali kapatmaz — büyük harfe çevrilmiş model metni de
+    # çevrilmemiş model metnidir.
+    C14_UYE = re.compile(r'^[A-Za-z_]\w*(?:\??\.[A-Za-z_]\w*)+'
+                         r'(?:\.(?:uppercased|lowercased|capitalized)\(\))?$')
+    c14_ham = c14_i = c14_ii = 0
+    for path in swift_sources():
+        rel = os.path.relpath(path, ROOT)
+        with open(path, encoding="utf-8") as f:
+            ham_src = f.read()
+        # ERKEN ÇIKIŞ — ölçülmüş bir bütçe kararı, kestirme değil.
+        # `yorum_maskele` karakter karakter yürür: 5 MB Swift üzerinde 0,46s.
+        # Pre-push kancası 30s bütçeyle koşuyor ve kendi notu şunu söylüyor:
+        # "yavaş kapı, atlanan kapıya dönüşür" — yani maliyet bir konfor
+        # meselesi değil, kapının HAYATTA KALMA meselesidir.
+        # GÜVENLİ: maskeleme yalnız karakterleri BOŞLUKLA değiştirir, asla
+        # yeni metin üretmez; ham metinde `Text(` yoksa maskelenmişte de olamaz.
+        if "Text(" not in ham_src:
+            continue
+        satirlar = ham_src.split("\n")            # mühür/preview taraması HAM metni okur
+        gizli = gorunmez_satirlar(satirlar) | bloklu_K(satirlar)
+        src = yorum_maskele(ham_src)              # tarama YORUMSUZ metni okur
+        offs, acc = [], 0
+        for l in satirlar:
+            offs.append(acc)
+            acc += len(l) + 1
+        for m in TEXT_CAGRI.finditer(src):
+            i = bisect.bisect_right(offs, m.start())          # 1-tabanlı satır no
+            if i in gizli or kasitli_K(satirlar, i - 1):
+                continue
+            arg = dengeli_arg(src, m.end())
+            if arg is None:
+                continue                          # kapanmayan parantez → Swift derlemez
+            a = " ".join(arg.split())
+            if a.startswith('"'):
+                continue                          # C8/C11'in alanı — ÇİFTE SAYIM YOK
+            c14_ham += 1
+            if a.startswith("verbatim:"):
+                c14_i += 1
+            elif C14_YEREL.search(a) or C14_BICIM.search(a) or not C14_UYE.match(a):
+                c14_ii += 1
+            else:
+                findings["C14"].append(f'{rel}:{i} Text({a[:56]})')
+
+    c14_now = len(findings["C14"])
+    # 🔴 VAKUM KORUMASI — ÇAPASI GÜNÜN DURUMU DEĞİL, SAYIM TUTARLILIĞI.
+    # Bu deponun 1 numaralı dersi: "aracın BAŞARISIZLIĞI başarısıyla aynı
+    # şekle sahip olabilir." Tarayıcı bozulursa (kök yolu kayar, regex
+    # çürür, dengeli çıkarım erken kapanır) sonuç BOŞ LİSTE olur ve boş
+    # liste "temiz" gibi görünür. İki iddia bunu imkânsız kılar:
+    #   1. üç kova toplamı 0  → hiçbir Text( görülmedi; ÖLÇÜM YAPILAMADI
+    #   2. toplam ≠ ham kapsam → bir isabet hiçbir kovaya düşmedi; KAÇAK var
+    # İkisi de sentetik değil YAPISALDIR: dedektörün ÇALIŞTIĞINI kanıtlar,
+    # bugünkü sayının ne olduğunu değil. `--strict` beklemeden exit 2 —
+    # ölçülememek bir borç değil, bir ARIZADIR (yüzey haritası ile aynı ilke).
+    c14_toplam = c14_i + c14_ii + c14_now
+    if c14_toplam == 0:
+        print("🔴 C14 VAKUM — hiçbir `Text(` çağrısı görülemedi; tarama ÇALIŞMADI.")
+        print(f"      kök: {SRC}")
+        print("      Boş sonuç 'ham model metni YOK' demek DEĞİLDİR.")
+        return 2
+    if c14_toplam != c14_ham:
+        print(f"🔴 C14 KAÇAK — ham kapsam {c14_ham}, kovalara düşen {c14_toplam}.")
+        print("      Sınıflandırıcı bir isabeti sessizce yuttu; sayı güvenilmez.")
+        return 2
+
+    C14_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c14_baseline.txt")
+    c14_base = None
+    if os.path.exists(C14_BASELINE):
+        for l in open(C14_BASELINE, encoding="utf-8"):
+            l = l.strip()
+            if l.isdigit():
+                c14_base = int(l)
+                break
+    if c14_base is None:
+        # Taban ERKEN tohumlanır (C8/C12 gibi, C13 gibi geç değil): mandal
+        # `# ulasilabilir:` satırını ancak taban VARSA doğurabiliyor; geç
+        # tohumlama ulaşılabilir izlemeyi bir tur geciktirirdi.
+        with open(C14_BASELINE, "w", encoding="utf-8") as f:
+            f.write(
+                "%d\n"
+                "# strings_doctor C14 tabanı — Text(<MODEL ÜYE ERİŞİMİ>) sayısı.\n"
+                "# KAPSAM: argümanı literal OLMAYAN Text( çağrıları arasında,\n"
+                "# bir modelin alanına çıplak erişenler (`item.name`,\n"
+                "# `cat.displayName`). `verbatim:`, yerelleştirilmiş çağrı,\n"
+                "# biçimlendirici ve çıplak bileşen parametresi KAPSAM DIŞI.\n"
+                "# ARTAMAZ. Düşürme yolu: `Text(verbatim: x.name)` — yani\n"
+                "# \"bu veri, çevrilecek nesir değil\" beyanını koda yaz.\n"
+                "# hedef: %d · tarih: 2026-12-31\n" % (c14_now, int(c14_now * 0.8)))
+        c14_base = c14_now
+
     c13_now = len(findings["C13"])
     C13_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c13_baseline.txt")
     c13_base = None
@@ -964,6 +1217,12 @@ def main():
         ("C11", c11_now, c11_base, C11_BASELINE, True),
         ("C12", c12_now, c12_base, C12_BASELINE, True),
         ("C13", c13_now, c13_base, C13_BASELINE, False),
+        # C14 ULAŞILABİLİR AÇIK: bulgusu `dosya:satır` biçiminde olduğu için
+        # kesişim ÖLÇÜLEBİLİR (C4'ün bulgusu bir anahtardır, ölçülemez;
+        # C9/C10/C13 bugün 0'dır, izlenecek alt küme yoktur). Açık olması
+        # şunu yakalar: uzaktaki bir `Text(x.name)` düzeltilip oyuncunun
+        # AÇTIĞI bir ekrana yenisi eklenirse toplam cırcır NET SIFIR görür.
+        ("C14", c14_now, c14_base, C14_BASELINE, True),
     ]
     BUGUN = date.today().isoformat()
     mandal_satirlari, hedefsiz, yeni_taban = [], [], {}
@@ -1054,6 +1313,7 @@ def main():
     c11_base = yeni_taban.get("C11", c11_base)
     c12_base = yeni_taban.get("C12", c12_base)
     c13_base = yeni_taban.get("C13", c13_base)
+    c14_base = yeni_taban.get("C14", c14_base)
 
     failed = False
     print(f"strings_doctor — EN {len(en_keys)} anahtar · TR {len(tr_keys)} anahtar\n")
@@ -1183,6 +1443,27 @@ def main():
         print(f"      {it}")
     if len(c13_items) > (KES or 10):
         print(f"      … +{len(c13_items) - (KES or 10)} daha")
+
+    # C14 cırcır raporu — ÜÇ KOVA DA BASILIR
+    c14_items = findings["C14"]
+    if c14_now > c14_base:
+        mark14, note14 = "🔴", f" [CIRCIR KIRILDI — taban {c14_base}, +{c14_now - c14_base}]"
+        failed = True
+    elif c14_now < c14_base:
+        mark14, note14 = "✅", f" [taban {c14_base} → {c14_now}; tabanı güncelle: tools/i18n/c14_baseline.txt]"
+    else:
+        mark14, note14 = "·", f" [taban {c14_base} ile eşit]"
+    print(f"{mark14} C14 {LABEL['C14']}: {c14_now}{note14}")
+    # SINIFLANDIRMA HER KOŞUDA GÖRÜNÜR. Sebebi: bu üç sayı bir kez ELLE
+    # çıkarıldı (2026-08-22) ve elle yapılan hiçbir şey her turda yapılmaz.
+    # Kovalar basılmazsa "1434 ham isabet" bir daha bulanık tek sayı olur ve
+    # tabanın NEYİ ölçtüğü okunamaz hâle gelir.
+    print(f"      kovalar: ham {c14_ham} = (i) verbatim {c14_i}"
+          f" + (ii) meşru {c14_ii} + (iii) MODEL {c14_now}")
+    for it in c14_items[:(KES or 10)]:
+        print(f"      {it}")
+    if len(c14_items) > (KES or 10):
+        print(f"      … +{len(c14_items) - (KES or 10)} daha")
 
     # ── MANDAL RAPORU ──────────────────────────────────────────────────
     # Yazma işi yukarıda BİTTİ; burası yalnız SONUCU basar. Ayrı bir başlık
