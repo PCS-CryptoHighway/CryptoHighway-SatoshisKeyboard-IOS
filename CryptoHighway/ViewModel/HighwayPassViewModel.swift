@@ -228,6 +228,24 @@ final class HighwayPassViewModel: ObservableObject {
                         if self?.justClaimedKey == key { self?.justClaimedKey = nil }
                     }
                     onGold(gold)
+                } else {
+                    // 🔴 SESSİZ 200 (2026-08-23). Yukarıdaki `.failure` kolu
+                    // AĞ hatasını konuşturuyor; ama sunucu bu dalı HATA olarak
+                    // DÖNDÜRMÜYOR. `season.service.claimReward` yorumu birebir:
+                    // *"Hiçbir adayda alınmamış kopya kalmadıysa bu bir HATA
+                    // değil, bir DURUMDUR … çağıran taraf 409 görmez"* →
+                    // `{ claimed: false, alreadyClaimed: true }` ile HTTP 200.
+                    // Diğer TÜM dallar `throw` eder, yani burada
+                    // `claimed == false` ⟺ `alreadyClaimed == true`.
+                    //
+                    // Eski davranış: spinner durur, kutlama yok, toast yok; hemen
+                    // ardındaki `fetch` node'u claimable→claimed'e çevirir. Ödenmiş
+                    // şeritte parlayan bir düğüm SESSİZCE griye dönüyordu — bu,
+                    // "ödülüm gitti" diye okunan tam o an.
+                    Self.postClaimGuardToast(
+                        title: AppLocale.t("pass.none.title"),
+                        message: AppLocale.t("pass.none.one")
+                    )
                 }
                 self.fetch(showLoading: false) // claimed durumu server'dan
                 // 🔴 PULSE DÖNGÜSÜ (2026-08-17, plan §2B "turun kesintisizliği").
@@ -277,6 +295,23 @@ final class HighwayPassViewModel: ObservableObject {
                         idSuffix: "all"
                     )
                     onTotal(total)
+                } else {
+                    // 🔴 SESSİZ 200 — TOPLU KOL (2026-08-23). `claimAll` sunucuda
+                    // İKİ ayrı yoldan boş dönebilir ve İKİSİ de HTTP 200'dür:
+                    //   · her kalem `alreadyClaimed` (yarış / ikinci cihaz), ve
+                    //   · her kalem `throw` etti — `season.service.claimAll`
+                    //     döngüsü `catch`te yalnız `logger.warn` yazıp devam eder,
+                    //     sonra `{ granted: [] }` döner. TAM BAŞARISIZLIK burada
+                    //     TAM BAŞARIYLA AYNI ŞEKLE sahip: 200 + boş liste.
+                    // İstemci ikisini AYIRT EDEMEZ (`SeasonClaimAllData` yalnız
+                    // `granted` taşır) — bu yüzden metin bir SEBEP UYDURMAZ,
+                    // yalnız "bu turda hiçbir kademe alınmadı" der. Alttaki
+                    // `fetch` tabloyu tazeler: gerçekten alınmışsa node'lar
+                    // griye döner, alınmamışsa claimable kalır ve tekrar denenir.
+                    Self.postClaimGuardToast(
+                        title: AppLocale.t("pass.none.title"),
+                        message: AppLocale.t("pass.none.many")
+                    )
                 }
                 self.fetch(showLoading: false)
                 // Aynı gerekçe (claimAll dalı) — toplu claim turu de kapatır.
@@ -292,7 +327,31 @@ final class HighwayPassViewModel: ObservableObject {
         milestone: Bool,
         idSuffix: String
     ) {
-        SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
+        // 🔴 SES OTORİTESİ SEREMONİDEDİR — burada ÇİFTLENMEZ (2026-08-23).
+        //
+        // Burada bir `playEnhanced(.win, haptic: .successPop)` duruyordu ve tek
+        // claim'de ÜÇ katman üst üste biniyordu:
+        //   1) bu lokal .win + successPop
+        //   2) hemen aşağıdaki `.achievementUnlocked` → AchievementCelebrationOverlay
+        //      (`worn.sting`/`.rare` + successPop; isMilestone'da `.heavy` +
+        //      `.screenShake` + 0.35 sn sonra İKİNCİ bir `.win`)
+        //   3) ~1 sn içinde BalanceDeltaWatcher'ın "+N GOLD" `.reward` çanı
+        //      (satır 190 yorumu bu toast'ın geleceğini zaten biliyor)
+        // claimAll milestone'unda oyuncu tek dokunuşta DÖRT sting işitiyordu.
+        //
+        // Deponun kendi yazılı kuralı bunu iki yerde uyguluyor:
+        //   `View/Main/Streak/StreakHubView.swift` — "Ses/haptik AUTHORITY
+        //     seremonidedir; local sting/haptic ÇİFTLENMEZ." (seremoni yolu
+        //     VARSA yalnız payload post edilir; lokal ses yalnız seremoni
+        //     yolunun OLMADIĞI dalda çalar)
+        //   `ViewModel/VIPViewModel.swift` — "Sesi tek kaynağa bırak: …
+        //     Buradaki ayrı equipPrimal ÜÇÜNCÜ katmandı → üst üste binme."
+        //
+        // Sessizlik riski YOK: host payload'ı DÜŞÜRMEZ, ERTELER
+        // (`AchievementCelebrationOverlay.present` guard'ı `pendingPayload`a
+        // atar; `.purchaseAscensionEnded` / `.dailyReturnSceneDismissed` /
+        // `omegatsuResult` onChange eksenleri replay eder) — ses seremoniyle
+        // birlikte, gecikmeli de olsa MUTLAKA gelir.
         let payload = AchievementUnlockPayload(
             id: "season-claim-\(idSuffix)",
             title: title,

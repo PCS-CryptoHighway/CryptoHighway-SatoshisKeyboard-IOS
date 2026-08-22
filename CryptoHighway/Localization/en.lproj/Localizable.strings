@@ -1649,6 +1649,11 @@
 "event.detail.packTitle" = "EVENT PACK";
 "event.detail.packLimited" = "Limited to this event";
 "event.detail.boardFirstStands" = "The board is open — your score stands first";
+/* event.detail.scoreSource — kayıttan sonra "skor nereden akar" sessizliğini
+   kapatır. Uydurma sayı/vaat YOK; hangi eylemin saydığı BİLEREK yazılmaz
+   (sunucu `scoreMetric`i bu ekrana göndermez — bkz. LiveEventDetailView
+   `scoreSourceLine` yorumu). İki iddia da sunucuda doğrulanmıştır. */
+"event.detail.scoreSource" = "Your score is tracked by the server as you play — only from the moment you entered. Tied scores go to whoever entered first.";
 "event.detail.beFirst" = "Be the first to score.";
 
 // ── C9 erimesi D2 (2026-08-14): Caravan · LongShort · VIP · MerchantZone · Daily ──
@@ -2073,6 +2078,11 @@
 /* W7 Y-01k — OrderHub nesri [Ç] + Reader sahne adı [K] (2026-08-14) */
 "orderhub.percapita.explain" = "Ranked by per-capita discipline — every Order can win, no matter its size.";
 "orderhub.feeds.line" = "Every chain, every trade feeds %@. You are not alone.";
+/* orderhub.feeds.quiet — `feeds.line`in KANITSIZ hâli. "You are not alone" bir
+   nüfus iddiasıdır; yalnız `members >= 2` iken kanıtlıdır (bkz. OrderHubView
+   `myStanding` overlay yorumu). Kanıt yokken ne "yalnızsın" ne "yalnız
+   değilsin" denir — her hâlde doğru olan yarısı konuşur. */
+"orderhub.feeds.quiet" = "Every chain, every trade feeds %@. The hall is quiet this week — yours is the chain that fills it.";
 "orderhub.away.one" = "Away 1 day · your Order stood without you";
 "orderhub.away.many" = "Away %d days · your Order stood without you";
 "reader.loading.title" = "The Reader on The Keyboard";
@@ -2499,6 +2509,9 @@
 "pass.err.title" = "The vault didn't answer";
 "pass.err.one" = "Your tier is safe — nothing was spent. Try again in a moment.";
 "pass.err.many" = "Your tiers are safe — nothing was spent. Try again in a moment.";
+"pass.none.title" = "Nothing to collect";
+"pass.none.one" = "This tier was already collected — its reward is in your balance.";
+"pass.none.many" = "No tiers were collected this time. Yours are safe — the road is refreshing.";
 "pass.claim.one" = "Tier %d Claimed";
 "pass.claim.gold" = "+%@ Gold secured. The highway continues.";
 "pass.claim.plain" = "Reward secured. The highway continues.";

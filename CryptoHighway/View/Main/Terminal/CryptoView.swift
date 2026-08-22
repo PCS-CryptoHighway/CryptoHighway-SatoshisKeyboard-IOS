@@ -63,6 +63,58 @@ struct CryptoView: View {
         }
     }
 
+    /// Authenticity D1 (yasa 5) — Pro grafiğinin BEKLEME / HATA hâli.
+    ///
+    /// KAPATILAN KUSUR: coin ya da interval değişince `marketVM.start` mumları
+    /// ANINDA temizliyor (yukarıdaki stale-response koruması) ve 260pt'lik alan
+    /// ÇIPLAK GRID olarak duruyordu; fetch başarısız olduğunda ise hiçbir şey
+    /// söylenmiyor, hata sessizce yutuluyordu. `marketVM.isLoading` ve
+    /// `marketVM.lastError` VARDI — Pro ikisini de HİÇ OKUMUYORDU; grafik
+    /// hatası yalnız `MarketChartSection` (mühürlü Market ekranı) üzerinden
+    /// konuşuyordu.
+    ///
+    /// ⚠ KAPLAMA, DAL DEĞİL: `TradingChart` bir `UIViewRepresentable`
+    /// (LightweightCharts/WKWebView). Durum bir if/else DALI olsaydı her
+    /// interval dokunuşunda web görünümü sökülüp yeniden doğar, chart baştan
+    /// yüklenirdi. Bu yüzden hâl grafiğin ÜSTÜNE biner, yerine geçmez.
+    ///
+    /// ⚠ Koşul `candles.isEmpty` ile mühürlü: Combine'da `receiveValue`
+    /// (mumlar) `receiveCompletion`dan (`isLoading = false`) ÖNCE gelir —
+    /// yalnız `isLoading`e bakan bir kaplama DOLU grafiğin üstünde bir kare
+    /// parlardı.
+    ///
+    /// İskelet `SelectPairSheet` emsalidir (shimmering + hit-test kapalı); ham
+    /// `ProgressView` DEĞİL — merkezî yükleme dili nöbeti yeni ad-hoc çarkı
+    /// reddeder. Işıltı `isLoading`e bağlıdır: istek sürerken hareket eder,
+    /// istek bitmiş ama mum gelmemişse DURUR. Duran bir istek "yükleniyor"
+    /// diye yalan söylemez.
+    @ViewBuilder
+    private var proChartState: some View {
+        if let hata = marketVM.lastError, marketVM.candles.isEmpty {
+            ChartErrorView(
+                message: hata,
+                onRetry: {
+                    hapticFeedback()
+                    marketVM.start(
+                        symbol: symbol,
+                        interval: selectedInterval,
+                        forceRefresh: true
+                    )
+                }
+            )
+        } else if marketVM.candles.isEmpty {
+            RoundedRectangle(cornerRadius: normalize(12))
+                .fill(Color.inkOnAccent)
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .fill(.colorBlack.opacity(0.2))
+                        .padding(normalizeWidth(10))
+                        .shimmering(active: marketVM.isLoading)
+                )
+                .allowsHitTesting(false)
+        }
+    }
+
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -142,6 +194,10 @@ struct CryptoView: View {
                             // aynı canlı veriyi filigransız çiziyordu. Değerler
                             // buradan birebir alındı; piksel farkı SIFIR.
                             .simulatedChartWatermark()
+                            // Authenticity D1 (yasa 5) — bekleme/hata hâli
+                            // filigranın ÜSTÜNE biner: çizilecek mum yokken
+                            // ortada işaretlenecek bir grafik de yoktur.
+                            .overlay { proChartState }
                             // 2026-07-07 minimalizm: top-left kapsül kaldırıldı —
                             // aynı grafikte watermark ("SIMULATED / FROM LIVE MARKET
                             // DATA") + alttaki TradingDisclaimerFooter zaten aynı

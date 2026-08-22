@@ -30,7 +30,53 @@ struct TerminalCaravanView: View {
     @State private var activeSheet: ActiveSheet? = nil
     @State private var selectedItem: StoreItem? = nil
 
+    // Tikin ÖNDE olup olmadığını ölçen tek kaynak (emsal: AmbientBreath.gatesOpen,
+    // FPSCounterHUD arka-plan durdurması). App Switcher / Control Center / gelen
+    // arama sırasında sahne `.inactive` olur ve `.common` modundaki bir Timer
+    // ORADA DA tik atar — oyuncu ekranı görmezken ağ isteği açardı.
+    @Environment(\.scenePhase) private var scenePhase
+
+    /// Pazar listesinin SAYFA BOYU — bu ekranın tek kaynağı. Hem tazeleme
+    /// çağrısı hem "oyuncu sayfaladı mı" ölçümü AYNI sabiti okur; ikisi
+    /// ayrışamaz. (Değeri `StoreItemsViewModel.loadFirstPage` varsayılanıyla
+    /// eşit olmak ZORUNDA — eşitliği `tools/perf/pazar_tazeleme_guard.py`
+    /// ölçer, yoruma bırakılmaz.)
+    private static let pazarSayfaBoyu = 10
+
     private let refreshTimer = Timer.publish(every: 8, on: .main, in: .common).autoconnect()
+
+    // MARK: - 8 sn'lik pazar tazelemesi — KOŞULSUZ DEĞİL
+    //
+    // 🔴 KAPATILAN KUSUR: tikin tek kapısı `!showSearch`ti ve
+    // `StoreItemsViewModel.loadFirstPage` sayfa 1'i MERGE ETMEZ, ATAR —
+    // `receiveValue`da `self.items = output.items`. Oyuncu `MerchantItems`in
+    // sonsuz kaydırmasıyla (kuyruktan 5. satırın `.onAppear`ı → `loadMore()`)
+    // 30 satıra indiyse, 8 sn sonra liste `pazarSayfaBoyu` satıra KESİLİYORDU:
+    // LazyVStack küçülür, kaydırma konumu sıçrar, kuyruk satırı yeniden
+    // görünür, `.onAppear` tekrar ateşler, `loadMore()` sayfa 2'yi TEKRAR
+    // çeker — ve 8 sn sonra yine kesilir. Kendini besleyen bir ağ döngüsü;
+    // hem pil hem sunucu yükü, hem de oyuncunun yerini kaybetmesi.
+    //
+    // Tik artık DÖRT kapıdan geçer. Dördü de BU dosyanın kendi durumu:
+    // parent'ın `scrollOffset` @State'i buraya geçirilmedi (komşu dosyaya
+    // dokunulmaz) — ve gerekmedi, çünkü ölçülmesi gereken şey kaydırmanın
+    // pikseli değil listenin SAYFALANMIŞ olması.
+    //
+    //   1. `scenePhase == .active` — ekran gerçekten önde.
+    //   2. `!showSearch` — MEVCUT kural, aynen korundu.
+    //   3. `activeSheet == nil` — liste bir sheet'in ALTINDA; oradaki
+    //      tazeleme görünmez olduğu gibi, açık Buy/Delete sheet'inin satırını
+    //      ayağının altından da çekebilir.
+    //   4. `items.count <= pazarSayfaBoyu` — oyuncu SAYFALADIYSA otomatik
+    //      tazeleme geri çekilir. Tazelik kapanmaz: ekrana her dönüşte
+    //      `setupView()`, filtre/arama değişiminde `MerchantItems`, her
+    //      al/sat/listele akışında ilgili çağrı sayfa 1'i zaten yeniler.
+    private var tazelemeIzni: Bool {
+        scenePhase == .active
+            && !showSearch
+            && activeSheet == nil
+            && storeItemsVM.items.count <= Self.pazarSayfaBoyu
+    }
 
     @State private var price: String = ""
     @State private var quantity: String = "1"
@@ -113,9 +159,10 @@ struct TerminalCaravanView: View {
             .onAppear { setupView() }
             .onDisappear { showSearch = false }
             .onReceive(refreshTimer) { _ in
-                guard !showSearch else { return }
+                guard tazelemeIzni else { return }
                 storeItemsVM.gameId = gameIdForCurrentIndex()
-                storeItemsVM.loadFirstPage(forceRefresh: true)
+                storeItemsVM.loadFirstPage(
+                    forceRefresh: true, limit: Self.pazarSayfaBoyu)
             }
             .onChange(of: showSearch) { _, new in
                 if new {
@@ -251,7 +298,11 @@ struct TerminalCaravanView: View {
             caravanVM.getCurrentCaravanRotation()
             caravanTopupsVM.load()
             storeItemsVM.gameId = gameIdForCurrentIndex()
-            storeItemsVM.loadFirstPage(forceRefresh: true)
+            // Sayfa boyu AÇIKÇA geçilir: `tazelemeIzni`in "oyuncu sayfaladı mı"
+            // ölçümü bu ekranın TOHUMLADIĞI sayfayı varsayar. Varsayılana
+            // güvenmek, ölçüyle çağrının sessizce ayrışmasına kapı açardı.
+            storeItemsVM.loadFirstPage(
+                forceRefresh: true, limit: Self.pazarSayfaBoyu)
             gamesVM.loadFirstPage(forceRefresh: true)
         }
     }

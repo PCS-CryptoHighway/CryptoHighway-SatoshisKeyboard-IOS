@@ -1,0 +1,25 @@
+# GRAFİK HÂLİ — CEVAP VEREN YÜZEYLER (ad kümesi tabanı)
+#
+# Ölçüm: 2026-08-23 · kalem [26] (authenticity-touch-map, bölge CryptoMarket)
+#
+# Buraya yazılan her yüzey, fiyat grafiğinin VERİSİZ hâline İKİ cevabı da
+# veriyor demektir:
+#   BEKLEME — `candles` kanalını test eden dalda bir bekleme yüzeyi
+#             (`.shimmering(` · `ProgressView(` · `ReaderLoadingView(`)
+#   HATA    — hata sembolü + `candles` kanalını test eden dalda
+#             `ChartErrorView(` ve BOŞ OLMAYAN bir `onRetry:` kapanışı
+#
+# 🔴 BU BİR AD KÜMESİDİR, SAYI DEĞİL. Yalnız sayı tutmak TAKASA KÖRDÜR: bir
+#    yüzey cevabını kaybederken başka biri kazanırsa toplam AYNI kalır.
+#    Kural: ölçülen küme bu kümenin SÜPER KÜMESİ olmak zorundadır.
+#    · Büyümek serbest ve sessizdir — düzeltmeyi cezalandıran kapı, kapı değildir.
+#    · Küçülmek KIRMIZI'dır.
+#
+# AÇIK BORÇ (bugün cevapsız, listede DEĞİL — nöbet her koşuda adlarını basar):
+#   · CryptoHighway/View/Main/Pro/CoinDetailView.swift  — router `.coinDetail`
+#     ile CANLI erişilebilir; grafiği çıplak.
+#   · CryptoHighway/View/Main/Pro/ProView.swift         — `ProView(` çağrısı
+#     yalnız kendi `#Preview`ında; bugün ulaşılamaz, borç yine de gerçek.
+
+CryptoHighway/Components/Market/MarketChartSection.swift
+CryptoHighway/View/Main/Terminal/CryptoView.swift

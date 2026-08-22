@@ -31,6 +31,32 @@ içinde buton "opsiyonel" olduğu için, çağrıyı görüp geçmek dört parç
 üçünü ölçmek olurdu ([[feedback_var_olmak_anlamli_degil]] — bir şeyin VAR
 olması, anlamlı olduğu anlamına gelmez).
 
+═══ İKİNCİ ADAY KÜMESİ: PRİMİTİFİN ÇAĞRI YERLERİ (2026-08-23) ═══════════════
+🔴 BU BÖLÜM BİR MUTASYONLA DOĞDU. Yukarıdaki keşif adayları SEMBOL ADINDAN
+bulur (`emptyState` / `<ad>EmptyState`). Bir yüzey kanonik primitifi doğrudan
+bir `if ...isEmpty` dalının içinde çağırırsa ortada o adı taşıyan bir sembol
+YOKTUR — ve `tek_bos_durum_recete_guard.py` onu "KAPSANDI-PRIMITIF" sayıp
+GEÇER, çünkü o nöbetin sorusu "ölçülebilir bir biçime devredilmiş mi", ŞEKİL
+sorusudur; İÇERİĞİ sormaz. Sonuç: iki nöbet arasında, kimsenin bakmadığı bir
+koridor.
+
+Ölçüldü (2026-08-23): `LFAItemEquipSection.itemPickerSheet` içindeki
+`EmptyListView(` çağrısından `actionTitle:` + `action:` SİLİNDİ — yani boş
+durumun İLERLETEN BUTONU, kalemin tam konusu olan parça, kaldırıldı. Sonra
+73 nöbetin TAMAMI koşturuldu:  ✅ 73 NÖBET, KIRMIZI YOK.  Aynı turda
+`CreateStoreItem`in "listelenebilir küme boş" dalından glif VE buton
+silindi — yine 73/73 yeşil, `strings_doctor` yine çıkış 0. Kusurun geri
+gelişi, kusursuz hâlle AYNI ŞEKLE sahipti ([[feedback_vakum_basari]]).
+
+Bu yüzden bu nöbet artık İKİNCİ bir aday kümesi tarar: diskteki HER
+`EmptyListView(` çağrı yeri. Sözleşme çağrı yerinde de aynıdır —
+    · `actionTitle:` + `action:` ZORUNLU (kapı),
+    · TEK İSTİSNA hata kolu: `isError:` / `retry:` taşıyan çağrı bu yasanın
+      konusu değildir (sözleşmesi BAŞKA: mesaj + RE-READ). Ama hata kolu da
+      çıkışsız olamaz — `retry:` şart. Kırmızı glif + dönüş yolu YOK, boş
+      durumun en kötü hâlidir.
+Ölçüm günü: 10 çağrı yeri (7 kapılı + 3 hata kolu, üçü de retry'li) → temiz.
+
 ═══ ADAY KÜMESİ DİSKTEN TÜRETİLİR ═══════════════════════════════════════════
 Nöbet hiçbir dosyayı ADIYLA beklemez — kendi kurulumunu ölçen bir kapı
 kapı değildir. Aday listesi her koşuda `CryptoHighway/**/*.swift`
@@ -59,6 +85,10 @@ TABLOLAR = {
 # KEŞİF KIRIĞIDIR ([[feedback_vakum_basari]]).
 ADAY_TABANI = 7
 TABLO_ANAHTAR_TABANI = 200
+# Primitifin çağrı yeri sayısı (2026-08-23'te 10). TABANDIR, hedef değil:
+# altına düşerse çağrı-yeri tarayıcısı kırılmış demektir ve "kapısız çağrı
+# yok" cümlesi bir ölçüm değil, KÖRLÜK olur. Yeni sayı ELLE, bilinçle yazılır.
+PRIMITIF_CAGRI_TABANI = 10
 
 DECL = re.compile(
     r"^[ \t]*(?:private\s+|fileprivate\s+|internal\s+)?"
@@ -216,6 +246,126 @@ def emptylistview_argumanlari(govde: str) -> tuple[bool, set[str]]:
     return True, set(re.findall(r"(?:^|[,(\s])([a-zA-Z_][a-zA-Z0-9_]*)\s*:", cagri))
 
 
+PRIMITIF_CAGRI = re.compile(r"\bEmptyListView\s*\(")
+
+
+def _maskele(src: str) -> str:
+    """Yorumları ve dize GÖVDELERİNİ boşluğa çevirir; uzunluk + satır korunur.
+
+    🔴 BİR YORUM KODU TAKLİT EDEBİLİR. Bu depoda Swift yorumları kod metni
+    taşıyor (`EmptyListView(` · `isError:/retry:`); ham kaynakta arayan bir
+    tarayıcı bir ANLATIYI çağrı yeri sanar ve sayı sessizce şişer
+    ([[feedback_ham_sayi_yaniltir]]: "N isabet" önce SINIFLANDIRILIR).
+    Dize gövdeleri de maskelenir — `"("` içeren bir literal parantez
+    dengesini kaydırırdı.
+    """
+    out = list(src)
+    i, n = 0, len(src)
+    while i < n:
+        c = src[i]
+        if c == "/" and i + 1 < n and src[i + 1] == "/":
+            j = src.find("\n", i)
+            j = n if j < 0 else j
+            for k in range(i, j):
+                out[k] = " "
+            i = j
+            continue
+        if c == "/" and i + 1 < n and src[i + 1] == "*":
+            j = src.find("*/", i + 2)
+            j = n if j < 0 else j + 2
+            for k in range(i, j):
+                if out[k] != "\n":
+                    out[k] = " "
+            i = j
+            continue
+        if c == '"':
+            if src.startswith('"""', i):
+                j = src.find('"""', i + 3)
+                j = n if j < 0 else j + 3
+                for k in range(i, j):
+                    if out[k] != "\n":
+                        out[k] = " "
+                i = j
+                continue
+            out[i] = " "
+            i += 1
+            while i < n:
+                if src[i] == "\\":
+                    out[i] = " "
+                    if i + 1 < n and src[i + 1] != "\n":
+                        out[i + 1] = " "
+                    i += 2
+                    continue
+                if src[i] == '"':
+                    out[i] = " "
+                    i += 1
+                    break
+                if src[i] != "\n":
+                    out[i] = " "
+                i += 1
+            continue
+        i += 1
+    return "".join(out)
+
+
+def _ust_duzey_etiketler(cagri: str) -> set[str]:
+    """Yalnız ÇAĞRININ KENDİ argüman etiketleri — iç closure'lardakiler DEĞİL.
+
+    `retry: { handleRefresh(isForced: true) }` içindeki `isForced` bir argüman
+    etiketi değildir. Derinlik sayılmazsa iç çağrının etiketi dış çağrınınmış
+    gibi görünür ve `action`/`retry` gibi bir anahtar yanlışlıkla "var"
+    sanılabilirdi — kapı olmadığı hâlde kapı var denirdi.
+
+    Etiket yalnız ARGÜMAN KONUMUNDA (çağrı başı ya da bir virgülden sonra)
+    kabul edilir; böylece bir değerin içindeki `:` (ternary) etiket sanılmaz.
+    """
+    etiketler: set[str] = set()
+    derinlik = 0
+    sinir = True
+    i, n = 0, len(cagri)
+    while i < n:
+        c = cagri[i]
+        if c in "({[":
+            derinlik += 1
+        elif c in ")}]":
+            derinlik -= 1
+        elif derinlik == 0 and c == ",":
+            sinir = True
+        elif c not in " \t\r\n" and derinlik == 0 and sinir:
+            m = re.match(r"([A-Za-z_][A-Za-z0-9_]*)\s*:", cagri[i:])
+            if m:
+                etiketler.add(m.group(1))
+            sinir = False
+        i += 1
+    return etiketler
+
+
+def primitif_cagrilari() -> list[tuple[str, int, set[str] | None]]:
+    """(göreli yol, satır, üst-düzey argüman etiketleri) — HER `EmptyListView(`.
+
+    Etiket kümesi None ise parantez eşleşmedi; ÇAĞIRAN bunu ihlal sayar:
+    "okunamadı" ile "temiz" asla aynı şekle sahip olmamalı.
+    """
+    bulgular: list[tuple[str, int, set[str] | None]] = []
+    for yol in sorted(SRC.rglob("*.swift")):
+        p = str(yol)
+        if "/build/" in p or "/.build/" in p or "/DerivedData/" in p:
+            continue
+        src = yol.read_text(encoding="utf-8", errors="replace")
+        if "EmptyListView" not in src:
+            continue
+        mask = _maskele(src)
+        for m in PRIMITIF_CAGRI.finditer(mask):
+            satir = src.count("\n", 0, m.start()) + 1
+            rel = str(yol.relative_to(IOS_KOK))
+            son = _grup_sonu(mask, m.end() - 1)
+            if son is None:
+                bulgular.append((rel, satir, None))
+                continue
+            bulgular.append((rel, satir, _ust_duzey_etiketler(mask[m.end() : son - 1])))
+    return bulgular
+
+
 def tablo_anahtarlari(yol: Path) -> set[str]:
     anahtarlar = set()
     for satir in yol.read_text(encoding="utf-8").splitlines():
@@ -317,6 +467,45 @@ def main() -> int:
         if eksik:
             ihlaller.append(f"{kimlik} — " + " · ".join(eksik))
 
+    # ── İKİNCİ KÜME: primitifin ÇAĞRI YERLERİ ────────────────────────────────
+    # Sembol adı taşımayan boş durumlar buradan ölçülür. `tek_bos_durum_recete`
+    # nöbeti bu çağrıları "KAPSANDI-PRIMITIF" sayıp geçer — onun sorusu ŞEKİL,
+    # bunun sorusu İÇERİKTİR. Aradaki koridor bir mutasyonla ölçüldü ve
+    # 73/73 yeşil kalmıştı (bkz. dosya başlığı).
+    cagrilar = primitif_cagrilari()
+
+    # ── VAKUM 4: çağrı-yeri tarayıcısı gerçekten dolaştı mı
+    if len(cagrilar) < PRIMITIF_CAGRI_TABANI:
+        print(f"🔴 VAKUM: yalnız {len(cagrilar)} `EmptyListView(` çağrı yeri bulundu (taban {PRIMITIF_CAGRI_TABANI}).")
+        print("   ✕ Az çağrı = az ihlal; bu bir temizlik DEĞİL, ölçüm kaybıdır.")
+        for rel, satir, _ in cagrilar:
+            print(f"     · {rel}:{satir}")
+        return 1
+
+    hata_kolu = 0
+    for rel, satir, etiketler in cagrilar:
+        kimlik = f"{rel}:{satir}"
+        if etiketler is None:
+            ihlaller.append(f"{kimlik} — `EmptyListView(` parantezi EŞLEŞMEDİ; temiz SAYILMAZ.")
+            continue
+        if {"isError", "retry"} & etiketler:
+            # Hata kolunun sözleşmesi BAŞKADIR (mesaj + RE-READ), dört-parça
+            # değil — sınır burada bilinçle çizilir. Ama çıkışsız hata kolu da
+            # olmaz: kırmızı glif + dönüş yolu yok, boş durumun en kötü hâlidir.
+            hata_kolu += 1
+            if "retry" not in etiketler:
+                ihlaller.append(
+                    f"{kimlik} — hata kolu (`isError:`) ama `retry:` YOK: "
+                    "oyuncuya arıza söylenip RE-READ verilmiyor, ekran çıkmaz."
+                )
+            continue
+        if not {"actionTitle", "action"} <= etiketler:
+            ihlaller.append(
+                f"{kimlik} — `EmptyListView(` çağrısında `actionTitle:`+`action:` YOK → kapı çizilmiyor. "
+                "Primitifte buton OPSİYONEL; çağrıyı görüp geçmek dört parçadan ÜÇÜNÜ ölçmek olurdu "
+                "([[feedback_var_olmak_anlamli_degil]])."
+            )
+
     # ── VAKUM 3: izin listesindeki kalem hâlâ diskte mi
     for kimlik in IZIN:
         if kimlik not in izinli_gorulen:
@@ -326,7 +515,10 @@ def main() -> int:
             )
 
     if ihlaller:
-        print(f"🔴 BOŞ DURUM ALTIN STANDARDI İHLALİ: {len(ihlaller)} ({len(adaylar)} aday tarandı)\n")
+        print(
+            f"🔴 BOŞ DURUM ALTIN STANDARDI İHLALİ: {len(ihlaller)} "
+            f"({len(adaylar)} sembol + {len(cagrilar)} çağrı yeri tarandı)\n"
+        )
         for i in ihlaller:
             print(f"   ✕ {i}")
         return 1
@@ -335,6 +527,10 @@ def main() -> int:
     print("   · her gövdede glif + başlık + SEBEP + kapı")
     print(f"   · gövdedeki her anahtar EN+TR ikisinde de var ({len(sozluk['en'])}/{len(sozluk['tr'])} anahtar)")
     print(f"   · izin listesi: {len(IZIN)} kalem, hepsi hâlâ gerçek borç")
+    print(
+        f"   · {len(cagrilar)} `EmptyListView(` çağrı yeri: "
+        f"{len(cagrilar) - hata_kolu} kapılı (actionTitle+action) · {hata_kolu} hata kolu (retry'li)"
+    )
     return 0
 
 

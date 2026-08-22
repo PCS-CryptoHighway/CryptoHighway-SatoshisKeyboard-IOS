@@ -1,0 +1,35 @@
+# TEK BOŞ-DURUM REÇETESİ — BİLİNEN KAÇIŞ TABANI (2026-08-22, PK-gorsel-12)
+#
+# Buradaki her satır, boş durumunu `.isEmpty` dalının İÇİNE çizen ve bu yüzden
+# `bos_durum_altin_standart_guard.py`nin dört-parça yasasına GÖRÜNMEYEN bir
+# yüzeydir. Bir satırın burada olması "kusur yok" demek DEĞİLDİR; "kusur
+# BİLİNİYOR ve ÖLÇÜLÜYOR" demektir.
+#
+# Biçim:   <yol>::<sembol>  ×N   # gerekçe        (×N yoksa 1 sayılır)
+#
+# 🔴 SAYI (×N) ŞART. İki dosya AYNI sembolde İKİ kaçış barındırıyor; yalnız
+#    kimlik karşılaştıran bir ratchet, aynı sembole eklenen ÜÇÜNCÜ kaçışı
+#    sessizce geçirirdi.
+#
+# 🔴 RATCHET YALNIZ AŞAĞI. Sayı artarsa nöbet kırmızı. Bir borç kapandığında
+#    satır ELLE düşürülür/silinir — düşürülmezse nöbet "TABAN BAYAT" der ve
+#    yine kırmızı yanar. Liste, gerçek bulguları gömen bir battaniyeye
+#    dönüşemesin diye iki yönden de sıkıştırılmıştır.
+#
+# ÖDENDİ · 2026-08-22 · Notifications.swift::body — gövde `emptyState`
+#   sembolüne birebir taşındı; altın-standart nöbetinin aday sayısı 7→8 oldu
+#   ve dört parçayı GEÇTİ. Satır bu yüzden burada YOK.
+
+CryptoHighway/Components/Profile/ProfileItem.swift::inventorySection      # "No Items Yet!" — ham İngilizce literal, tek satır: glif yok, SEBEP yok, kapı yok. Tam sürümü (Inventory.inventoryEmptyState) dört parçayı taşıyor.
+CryptoHighway/Components/Profile/ProfileItem.swift::friendsSection        # "No friends yet" + "Add players you meet..." — ham literal, glif yok, kapı yok.
+CryptoHighway/Components/Profile/ProfileItem.swift::notificationsSection  # "No notifications yet" + "You will see notifications here when they are any" — ham literal, gramer bozuk, glif yok, kapı yok. AYNI ekranın tam sürümü (Notifications.emptyState) dördünü de taşıyor.
+CryptoHighway/Components/Signal/SignalLeaderboardSheet.swift::listContent # sheet içi liste boş durumu.
+CryptoHighway/Components/Silkroad/CreateStoreItem.swift::body        ×2   # iki ayrı seçim dalı (item + para birimi) boş durumu dalın içine çiziyor.
+CryptoHighway/Components/LFAGame/CryptoMarketEquipSection.swift::itemPickerSheet  # picker sheet boş durumu; emsali LFAItemEquipSection.itemPickerSheet ZATEN `EmptyListView(` çağırıyor — ikizi bu dosyada elde kalmış.
+CryptoHighway/NewComponents/Sheets/SelectPairSheet.swift::body            # pair listesi boş durumu.
+CryptoHighway/View/Main/Forge/QuantumForgeView.swift::itemPickerSheet     # glif + 3 metin var, KAPI YOK. Sembole taşınırsa altın-standart nöbeti haklı olarak kırmızı yanar — önce kapının NEREYE gideceği ölçülmeli (sheet içinden çıkış yolu bir tasarım kararıdır).
+CryptoHighway/View/Main/Forge/QuantumForgeView.swift::sacrificePickerSheet # aynı borç, ikinci sheet.
+CryptoHighway/View/Main/Profile/ProfileSubViews/Friends.swift::body  ×2   # iki ayrı dal (arkadaş listesi + arama sonucu) boş durumu elde çiziyor.
+CryptoHighway/View/Main/Profile/ProfileSubViews/Inventory.swift::itemList # FİLTRE boş durumu — dört parçayı taşıyor ama dalın içinde; sembole taşınması kayıpsız, sırası gelmedi.
+CryptoHighway/View/Main/Profile/ProfileSubViews/UserStats.swift::periodCard    # dönem kartı boş durumu.
+CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift::itemCategoryCard # cüzdan kategori kartı boş durumu.

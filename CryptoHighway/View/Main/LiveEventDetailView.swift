@@ -126,6 +126,16 @@ struct LiveEventDetailView: View {
 
                 if detail.hasScore && detail.enrolled {
                     yourStandingCard(detail, accent: accent)
+                    // Authenticity D1 (yasa 1,4) — KAYITTAN SONRAKİ SESSİZLİK:
+                    // enroll edilince buton kaybolur, yerine "SIRALAMAN —
+                    // Henüz / SKORUN — Henüz" gelir ve ekran oyuncuya skorun
+                    // NEREDEN akacağını hiç söylemez. Arena hâlâ ACTIVE iken
+                    // mekanik tek satırla konuşur; bitmiş etkinlikte skor
+                    // artık akmadığı için satır SUSAR (o anın sözü
+                    // `finalResultLine`indir).
+                    if detail.status == "ACTIVE" {
+                        scoreSourceLine()
+                    }
                 }
 
                 if let packs = detail.packs, !packs.isEmpty {
@@ -234,6 +244,31 @@ struct LiveEventDetailView: View {
                 .overlay(RoundedRectangle(cornerRadius: normalize(14)).strokeBorder(accent.opacity(0.35), lineWidth: 1))
         )
         .padding(.horizontal, normalizeWidth(16))
+    }
+
+    /// Kayıtlı oyuncuya skorun MEKANİĞİNİ söyleyen tek satır (yeni yüzey/host
+    /// yok — `event.detail.boardFirstStands` emsalinin aynısı: sessiz mono satır).
+    ///
+    /// ⚠ HANGİ EYLEMİN SAYDIĞI BİLEREK YAZILMAZ. O seçim sunucuda
+    /// `LiveEvent.scoreMetric` kolonundadır (bugün OMEGATSU_COMPLETE ·
+    /// LFA_DROP · TRADE_COMPLETE · FIGHTARENA_BOUT) ve bu ekrana HİÇ
+    /// gönderilmez: `getEventDetail` yalnız `hasScore` (= `scoreMetric != null`)
+    /// döndürür. `type`ten tahmin etmek (LFA_TOURNAMENT → "LFA oyna") bir
+    /// İDDİA olurdu — ikisi ayrı kolonlar, tohumda eşleşmeleri sunucunun
+    /// garantisi değil; yanlış tahmin oyuncuya YANLIŞ EYLEMİ öğütlerdi.
+    ///
+    /// Söylenen iki şeyin de sunucuda karşılığı VAR (uydurma yok):
+    ///  · `tickEventScore` skoru yalnız `userLiveEventEntry` SATIRI OLANA
+    ///    işler (`updateMany`); satır enroll'de doğar → kayıttan ÖNCEKİ oyun
+    ///    bu etkinliğe sayılmaz.
+    ///  · Sıralama `orderBy: [{ score: 'desc' }, { enrolledAt: 'asc' }]` →
+    ///    eşit skorda ÖNCE KAYIT OLAN öndedir.
+    private func scoreSourceLine() -> some View {
+        Text(AppLocale.t("event.detail.scoreSource"))
+            .font(.inter(normalize(10), weight: .medium))
+            .foregroundStyle(.colorTextMutedDark2)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, normalizeWidth(16))
     }
 
     // Authenticity D1 (yasa 1,4) — ENDED sonrası sonuç teyidi: tamamen

@@ -117,7 +117,7 @@ struct OrderHubView: View {
                 }
                 convergence(orders: orders, myOrder: myOrder, weekKey: s.weekKey)
                 if let me {
-                    myStanding(me, accent: accent(me.order))
+                    myStanding(me, accent: accent(me.order), members: myMembers)
                     if let vanguard = s.vanguard, !vanguard.isEmpty {
                         vanguardSection(vanguard, accent: accent(me.order))
                     }
@@ -363,7 +363,9 @@ struct OrderHubView: View {
 
     // MARK: - Senin standing'in
 
-    private func myStanding(_ me: OrderMeDTO, accent: Color) -> some View {
+    /// `members`: kuşanılan Order'ın SUNUCU sayacı (`orders.first(where:)?.members`).
+    /// Alt satırdaki nüfus iddiasının TEK kanıtı budur — bkz. overlay yorumu.
+    private func myStanding(_ me: OrderMeDTO, accent: Color, members: Int?) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("orders.yourContribution"))
@@ -403,7 +405,33 @@ struct OrderHubView: View {
         )
         .padding(.horizontal, normalizeWidth(16))
         .overlay(alignment: .bottom) {
-            Text(AppLocale.t("orderhub.feeds.line", people(me.order)))
+            // ═══ AUTHENTICITY — "You are not alone" BİR NÜFUS İDDİASIDIR ═══
+            //
+            // Bu satır KOŞULSUZ basılıyordu. Tek üyeli bir Order'da cümle
+            // düpedüz YALANDI; ve yalan söyleyen bir aidiyet cümlesi, aidiyeti
+            // kurmak yerine bitirir. Aynı kusur bu ekranda BİR KEZ daha
+            // görülmüştü: hero'daki "1 STAND THIS WEEK" (yukarıdaki
+            // `members >= 3` kapısı). Orada bir SAYI ifşa ediyordu, burada bir
+            // İDDİA — kanıtı ikisinde de aynı alan.
+            //
+            // KANIT NEDİR: `members`, sunucunun BU HAFTA katkı üretmiş DISTINCT
+            // kullanıcı sayacıdır (`orders.service.ts computeOrderTotals` →
+            // `groupBy(order)._count.userId`) — üyelik değil, haftalık emek.
+            //
+            // EŞİK NEDEN 2 (hero'nun 3'ü DEĞİL): hero'daki 3, bir SAYIYI
+            // gösterip küçük dünyayı ifşa etmemek içindi. Burada sayı yok,
+            // yalnız iddia var; ve `members >= 2` iken sayılanlardan en az
+            // BİRİ ben olamam (ben en fazla bir kişiyim) → cümle KANITLI doğru.
+            //
+            // 0/1/nil NİYE "yalnızsın" DEĞİL: tersi de kanıtlı değildir.
+            // `me` sahiplikten türer (`resolveUserOrder`), `members` ise
+            // katkıdan; bu hafta hiç katkı üretmediysem satırım hiç doğmamış
+            // olabilir — o hâlde `members == 1` olan kişi BEN DEĞİL, bir
+            // BAŞKASI olabilir. Kanıtsız iki cümleden hiçbiri kurulmaz:
+            // yalnız her hâlde doğru olan yarısı (katkın kolektife akar)
+            // konuşur, iddia susar.
+            let nufusKanitli = (members ?? 0) >= 2
+            Text(AppLocale.t(nufusKanitli ? "orderhub.feeds.line" : "orderhub.feeds.quiet", people(me.order)))
                 .font(.inter(normalize(9), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.7))
                 .padding(.top, normalizeHeight(4))

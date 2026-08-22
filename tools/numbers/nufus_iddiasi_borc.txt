@@ -1,0 +1,34 @@
+# NÜFUS İDDİASI — BİLİNEN BORÇ DEFTERİ  (nufus_iddiasi_guard.py)
+#
+# Kanıtsız basılan nüfus iddiaları. Defter yalnız YENİ borcu engeller:
+# burada olmayan kanıtsız bir iddia nöbeti KIRAR, buradaki kalem kırmaz.
+#
+# ⚠ DEFTER BİR MUAFİYET DEĞİL, BİR KAYITTIR. Görünmez borç, borç olmaktan
+#   çıkıp "normal" olur; adı yazılınca kapanabilir.
+#
+# ⚠ Bir kalem düzeltilince nöbet KIRILMAZ — yalnız "defterden düşürülebilir"
+#   diye bilgi basar. Bir kapı düzeltmeyi cezalandıramaz.
+#
+# Biçim: <SwiftDosyaAdı>::<sözlük.anahtarı>
+#
+# ── 2026-08-23 · ios-anlatım turu [19] ──────────────────────────────────────
+# Bu turda KAPANAN: OrderHubView.swift::orderhub.feeds.line
+#   → deftere HİÇ girmedi; `myStanding` gövdesinde `(members ?? 0) >= 2`
+#     kanıtıyla liyakatle geçiyor.
+#
+# Aşağıdaki ikisi BAŞKA dosyalarda ve bu turun dokunma izni dışındaydı.
+# Ölçüldü, uydurulmadı:
+#
+# PurchaseScreen.swift — `purchase.orders.notAlone` ("◇ YOU ARE NOT ALONE")
+#   başlık olarak KOŞULSUZ basılıyor; `members` sayacı AYNI gövdede zaten
+#   okunuyor (`let members = ordersVM.standings?...members`) ama yalnız BİR
+#   SONRAKİ satırı kapılıyor (`if let members, members > 0`). Yani kanıt elde,
+#   iddianın üstünde değil. Kapanışı ucuz: başlığı aynı kapıya almak.
+PurchaseScreen.swift::purchase.orders.notAlone
+#
+# OrdersViewModel.swift — `orders.win.body` ("...you were never alone.")
+#   Convergence zaferi achievement payload'ı. Burada `members` HİÇ kapsamda
+#   değil; kanıt istemek önce veriyi taşımayı gerektirir (payload üretimi
+#   `checkVictory` içinde). Ayrıca tören metni — kutlama sözleşmesi ayrı
+#   yasaya tabi; kendi turunda ölçülecek.
+OrdersViewModel.swift::orders.win.body

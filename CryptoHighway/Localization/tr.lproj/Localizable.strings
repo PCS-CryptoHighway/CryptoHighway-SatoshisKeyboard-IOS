@@ -1597,6 +1597,8 @@
 "event.detail.packTitle" = "ETKİNLİK PAKETİ";
 "event.detail.packLimited" = "Bu etkinliğe özel";
 "event.detail.boardFirstStands" = "Tablo açık — skorun ilk sırada duruyor";
+/* event.detail.scoreSource — EN ikiziyle lock-step; uydurma sayı/vaat YOK */
+"event.detail.scoreSource" = "Skorun oynadıkça sunucuda işlenir — yalnız katıldığın andan itibaren. Skorlar eşitse önce katılan öne geçer.";
 "event.detail.beFirst" = "İlk skoru sen yaz.";
 
 // ── C9 erimesi D2 (2026-08-14): Caravan · LongShort · VIP · MerchantZone · Daily ──
@@ -2033,6 +2035,8 @@
    adı, BİLEREK EN (The Reader kimliği çevrilmez, F3.1) */
 "orderhub.percapita.explain" = "Sıralama kişi başı disiplinle — büyüklüğü ne olursa olsun her Order kazanabilir.";
 "orderhub.feeds.line" = "Her zincir, her trade %@ saflarını besler. Yalnız değilsin.";
+/* orderhub.feeds.quiet — `feeds.line`in KANITSIZ hâli (EN ikiziyle lock-step) */
+"orderhub.feeds.quiet" = "Her zincir, her trade %@ saflarını besler. Bu hafta salon sessiz — onu dolduran zincir seninki.";
 "orderhub.away.one" = "1 gün uzaktaydın · Order'ın sensiz ayakta kaldı";
 "orderhub.away.many" = "%d gün uzaktaydın · Order'ın sensiz ayakta kaldı";
 "reader.loading.title" = "The Reader on The Keyboard";
@@ -2443,6 +2447,9 @@
 "pass.err.title" = "Kasa cevap vermedi";
 "pass.err.one" = "Tier'ın güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.";
 "pass.err.many" = "Tier'ların güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.";
+"pass.none.title" = "Alınacak bir şey yok";
+"pass.none.one" = "Bu tier zaten alınmıştı — ödülü bakiyende.";
+"pass.none.many" = "Bu turda hiçbir tier alınmadı. Tier'ların güvende — yol tazeleniyor.";
 "pass.claim.one" = "Tier %d Alındı";
 "pass.claim.gold" = "+%@ Gold güvende. Yol devam ediyor.";
 "pass.claim.plain" = "Ödül güvende. Yol devam ediyor.";
