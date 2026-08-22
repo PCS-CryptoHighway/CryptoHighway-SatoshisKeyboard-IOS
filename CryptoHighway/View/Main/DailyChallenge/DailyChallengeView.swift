@@ -171,16 +171,44 @@ struct DailyChallengeView: View {
                         .foregroundStyle(.colorTextDark)
                 }
                 Spacer()
-                // ZERO LAW (Doktrin 2. Kural) — "+0%" bir rozet değildir;
-                // bonus yoksa çip hiç basılmaz.
-                if Int(modifier.bonusMultiplier * 100) > 0 {
-                    Text("+\(Int(modifier.bonusMultiplier * 100))%")
+                // 🔴 BU ROZET YALAN SÖYLÜYORDU (2026-08-22).
+                //
+                // Eski hâli `"+\(Int(bonusMultiplier * 100))%"` basıyordu.
+                // Ama `bonusMultiplier` sunucuda EK-YÜZDE değil ÇARPAN:
+                //     rewardP1x = round(DAILY_REWARD_BASE_P1X × bonusMultiplier)
+                // Yani 0.5 "+%50 bonus" değil, taban ödülün YARISI demek.
+                // Ölçüldü (base 100 P1X, 7 modifier):
+                //     FIRE_ONLY   0.5  →  50 P1X   ekranda "+50%"
+                //     NO_DASH     0.75 →  75 P1X   ekranda "+75%"
+                //     BOSS_RUSH   1.0  → 100 P1X   ekranda "+100%"
+                //     PRECISION   1.0  → 100 P1X   ekranda "+100%"
+                //     STREAK_DAY  0.75 →  75 P1X   ekranda "+75%"
+                // Yedi modifier'ın BEŞİ taban ödülün altında ya da eşit —
+                // ama hepsi altın renkli bir "+" rozetiyle bonus vaat
+                // ediyordu. Sunucunun config yorumu da aynı yanılgıyı
+                // taşıyor (*"0.5 = +50%"*) ve ayrıca düzeltildi.
+                //
+                // ⚠ ÖDÜL DEĞİŞMEDİ. Çarpanı "1 + bonus" gibi okumak ekonomiyi
+                // oynatırdı (50 → 150) ve o bir KALİBRASYON kararıdır —
+                // §4.10.A'ya göre Reader'ın alanı. Burada yalnız GÖSTERİM
+                // sunucunun gerçeğine hizalandı.
+                //
+                // ZERO LAW (Doktrin 2. Kural) — nötr çarpan (×1) bir rozet
+                // değildir; ödülü değiştirmeyen modifier çip basmaz.
+                if modifier.bonusMultiplier != 1.0 && modifier.bonusMultiplier > 0 {
+                    Text("×\(carpanMetni(modifier.bonusMultiplier))")
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color.brandGold)
+                        // Altın YALNIZ gerçek bonusa: tabanın altındaki bir
+                        // çarpan ödül vaadi değildir, o rengi hak etmez.
+                        .foregroundStyle(modifier.bonusMultiplier > 1.0
+                            ? Color.brandGold
+                            : Color.colorTextDark.opacity(0.65))
                         .contentTransition(.numericText())
                         .padding(.horizontal, normalizeWidth(8))
                         .padding(.vertical, normalizeHeight(4))
-                        .brandChipBackground(accent: Color.brandGold)
+                        .brandChipBackground(accent: modifier.bonusMultiplier > 1.0
+                            ? Color.brandGold
+                            : Color.colorTextDark.opacity(0.35))
                 }
             }
 
@@ -508,6 +536,12 @@ struct DailyChallengeView: View {
     }
 
     // MARK: - Modifier Icon Map
+
+    /// Çarpanı okunur biçimde yazar: 1.5 → "1.5", 2.0 → "2", 0.75 → "0.75".
+    /// Gereksiz ".0" kuyruğu basılmaz — sayı kendi ölçeğini söylesin.
+    private func carpanMetni(_ v: Double) -> String {
+        v == v.rounded() ? String(Int(v)) : String(format: "%g", v)
+    }
 
     private func iconForModifier(_ id: String) -> String {
         switch id {

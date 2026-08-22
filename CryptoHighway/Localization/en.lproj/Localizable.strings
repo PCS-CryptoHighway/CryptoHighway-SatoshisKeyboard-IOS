@@ -2924,7 +2924,12 @@
 "daily.ch.rule3" = "Hit the target chain to unlock the bonus drop multiplier.";
 "daily.ch.rule4" = "Resets at UTC midnight — fresh modifier rolls in.";
 "daily.ch.subtitle" = "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop.";
-"daily.ch.bonusChip" = "+%d%% BONUS";
+/* 🔒 `daily.ch.bonusChip` KALDIRILDI (2026-08-22) — dönüştü, silinmedi.
+   "+%d%% BONUS" diyordu ama beslendiği `bonusMultiplier` EK-YÜZDE
+   değil ÇARPAN: 0.5 bonus değil, taban ödülün YARISI. Yerine
+   `daily.ch.rewardScale` ("×N") geçti — aynı işlev, doğru birim.
+   Anahtar geri gelirse aynı yalan geri gelir. */
+"daily.ch.rewardScale" = "×%@ REWARD";
 "daily.op.short" = "DAILY OP";
 
 /* ── Market uyarıları · FOUNDER töreni · CHRONICLE rozetleri · Trade boş

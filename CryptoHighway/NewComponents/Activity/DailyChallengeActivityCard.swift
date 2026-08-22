@@ -88,10 +88,18 @@ struct DailyChallengeActivityCard: View {
 
             Spacer(minLength: 0)
 
-            // ZERO LAW (Doktrin 2. Kural) — bonus yoksa "+0% BONUS" çipi
-            // basılmaz; sıfırlık bir rozet olarak sergilenemez.
-            if let m = vm.challenge?.modifier, Int(m.bonusMultiplier * 100) > 0 {
-                bonusChip(percent: Int(m.bonusMultiplier * 100))
+            // 🔴 İKİZ EKRAN — AYNI KUSUR BURADA DA VARDI (2026-08-22).
+            // `DailyChallengeView`deki "+%d%% BONUS" rozeti düzeltildiğinde bu
+            // kart ATLANMIŞTI; nöbet (`carpan_yuzde_guard`) yakaladı.
+            // `bonusMultiplier` EK-YÜZDE değil ÇARPAN:
+            //     rewardP1x = round(DAILY_REWARD_BASE_P1X × bonusMultiplier)
+            // Yani 0.5 "+%50 bonus" değil, taban ödülün YARISI. Yedi
+            // modifier'ın beşi tabanın altında ya da eşit.
+            //
+            // ZERO LAW (Doktrin 2. Kural) — nötr çarpan (×1) bir rozet
+            // değildir; ödülü değiştirmeyen modifier çip basmaz.
+            if let m = vm.challenge?.modifier, m.bonusMultiplier != 1.0, m.bonusMultiplier > 0 {
+                odulCarpaniCipi(m.bonusMultiplier)
             }
         }
     }
@@ -141,14 +149,18 @@ struct DailyChallengeActivityCard: View {
 
     // MARK: - Bonus chip
 
-    private func bonusChip(percent: Int) -> some View {
-        Text(String(format: AppLocale.t("daily.ch.bonusChip"), percent))
+    /// Ödül çarpanı çipi. Altın YALNIZ gerçek bonusa (>1) — tabanın
+    /// altındaki bir çarpan ödül vaadi değildir, o rengi hak etmez.
+    private func odulCarpaniCipi(_ carpan: Double) -> some View {
+        let metin = carpan == carpan.rounded() ? String(Int(carpan)) : String(format: "%g", carpan)
+        let bonusMu = carpan > 1.0
+        return Text(String(format: AppLocale.t("daily.ch.rewardScale"), metin))
             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-            .foregroundStyle(gold)
+            .foregroundStyle(bonusMu ? gold : Color.colorTextDark.opacity(0.65))
             .tracking(1)
             .padding(.horizontal, normalizeWidth(8))
             .padding(.vertical, normalizeHeight(4))
-            .brandChipBackground(accent: gold)
+            .brandChipBackground(accent: bonusMu ? gold : Color.colorTextDark.opacity(0.35))
     }
 
     // MARK: - Countdown pill

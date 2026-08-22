@@ -2872,7 +2872,12 @@
 "daily.ch.rule3" = "Bonus drop çarpanını açmak için hedef zincire ulaş.";
 "daily.ch.rule4" = "UTC gece yarısı sıfırlanır — yeni değiştirici gelir.";
 "daily.ch.subtitle" = "Her UTC gününde farklı bir kural LFA'yı dönüştürür.\nUyum sağla. Bonus drop'un peşine düş.";
-"daily.ch.bonusChip" = "+%%%d BONUS";
+/* 🔒 `daily.ch.bonusChip` KALDIRILDI (2026-08-22) — dönüştü, silinmedi.
+   "+%d%% BONUS" diyordu ama beslendiği `bonusMultiplier` EK-YÜZDE
+   değil ÇARPAN: 0.5 bonus değil, taban ödülün YARISI. Yerine
+   `daily.ch.rewardScale` ("×N") geçti — aynı işlev, doğru birim.
+   Anahtar geri gelirse aynı yalan geri gelir. */
+"daily.ch.rewardScale" = "×%@ ÖDÜL";
 "daily.op.short" = "GÜNLÜK OP";
 
 /* ── Market uyarıları · FOUNDER töreni · CHRONICLE rozetleri · Trade boş
