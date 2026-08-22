@@ -60,6 +60,142 @@ class IAPManager: ObservableObject {
     /// cevap hiç gelmedi ve "bilinmiyor", "yok" demek değildir.
     @Published private(set) var unknownProductIDs = Set<String>()
 
+    // MARK: - Giriş Teklifi (Intro Offer) — DENEMEYİ OKUYAN KATMAN
+    //
+    // ═══ KUSUR NEYDİ ═════════════════════════════════════════════════════
+    // App Store Connect'te dört aboneliğin DÖRDÜNDE de 7 günlük FREE_TRIAL
+    // (1×ONE_WEEK) 175 ülkede CANLI — Apple'ın kendi kaydıyla ölçüldü
+    // (`scripts/asc-verify-free-trial.ts`, 2026-08-22) — ve her iki
+    // `.storekit` dosyasında da tanımlı. Ama UYGULAMA ONU HİÇ OKUMUYORDU:
+    // `introductoryOffer` · `isEligibleForIntroOffer` · `SubscriptionInfo`
+    // sözcüklerinin 574 Swift dosyasında **sıfır kod isabeti** vardı. Tek
+    // isabet `UpgradeBadge.swift`teki bir YORUMDU ("…trial dili StoreKit
+    // isEligibleForIntroOffer kontrolüyle geri gelebilir"). Yani kuralı
+    // ANLATAN satır vardı, UYGULAYAN satır yoktu.
+    //
+    // ═══ NASIL GÖRÜNÜYORDU ═══════════════════════════════════════════════
+    // Hiçbir şekilde. Paywall açılıyor, ürünler geliyor, fiyat doğru — yalnız
+    // oyuncunun HAK ETTİĞİ deneme hiç doğmuyordu. Yeşil bir ekranda EKSİK
+    // olan şey görünmez; satın alınmayan abonelik "fiyat pahalı" ile "denemesi
+    // olduğunu bilmiyordu" arasında hiçbir fark üretmiyordu.
+    //
+    // ═══ NEDEN BU ÇÖZÜM ══════════════════════════════════════════════════
+    // Teklifi okumak TEK BAŞINA yetmez; üç ayrı yerde para hakkında yanlış
+    // cümle üretir. Üçü de tek nesnede birlikte doğar ki çağıran birini alıp
+    // diğerini unutamasın:
+    //
+    //  (1) TEKLİF ≠ DENEME. `introductoryOffer`ın VAR OLMASI onun ücretsiz
+    //      olduğunu göstermez: `payAsYouGo` / `payUpFront` giriş dönemi
+    //      PARALIDIR — indirimdir, deneme değil. Bir alanın dolu olması
+    //      anlamlı bir değer taşıdığı anlamına gelmez.
+    //  (2) TEKLİF ≠ HAK. Denemesini daha önce kullanmış Apple hesabı onu bir
+    //      daha ALAMAZ. O hesaba "7 gün ücretsiz" göstermek KIRIK VAATtir —
+    //      tam olarak 2026-07-18'de UpgradeBadge'den sökülen cümle. Teklif
+    //      okunuyorsa uygunluk da okunmak ZORUNDADIR.
+    //  (3) DENEME ≠ BEDAVA. Apple 3.1.1: fiyat + yenileme + iptal yolu AYNI
+    //      ekranda olmalı. Bu yüzden teklifin yanında YENİLEME fiyatı ve
+    //      periyodu da taşınır — "sonra ne olacağı" ikinci bir sorgu
+    //      gerektirmesin, çünkü gerektirdiğinde biri onu sormayı unutur.
+    //
+    // ⚠ BİÇİMLENDİRME BURADA YAPILMAZ — bilerek. Bu katman YAPI taşır (mod,
+    // periyot, sayı, fiyat); cümleyi ekran kurar. Para cümlesi tek bir dilde
+    // doğamaz (EN+TR kilit adım) ve zahmetsizlik dili yasaktır.
+
+    /// Bir aboneliğin giriş teklifi **ve** BU Apple hesabının ona hak kazanıp
+    /// kazanmadığı — ikisi ayrılmaz, çünkü ayrı okunduklarında biri unutulur.
+    struct IntroOffer {
+        let productID: String
+        /// Apple'ın ödeme modu. `.freeTrial` DIŞINDAKİ her değer PARALI giriş
+        /// dönemi demektir; bu yüzden "deneme mi" ayrıca sorulur.
+        let paymentMode: Product.SubscriptionOffer.PaymentMode
+        /// Teklif dönemi (ASC'deki ONE_WEEK burada `.week` × 1 olarak gelir).
+        let period: Product.SubscriptionPeriod
+        /// Kaç periyot sürdüğü. ×1 ile ×3 aynı cümleyi kurmaz.
+        let periodCount: Int
+        /// Giriş döneminin fiyatı, oyuncunun para biriminde ("₺0,00" / "$0.00").
+        let displayPrice: String
+        /// 🔴 3.1.1 — teklif BİTİNCE ödenecek fiyat, AYNI nesnede taşınır.
+        let renewalDisplayPrice: String
+        /// Yenileme periyodu (aylık/yıllık) — "sonra ne olacağı"nın diğer yarısı.
+        let renewalPeriod: Product.SubscriptionPeriod
+        /// BU hesap teklife hak kazanıyor mu. `false` ise ekran deneme dilini
+        /// KURAMAZ; teklif üründe durur ama bu oyuncuya ait değildir.
+        let isEligible: Bool
+
+        /// Giriş dönemi gerçekten ÜCRETSİZ mi — teklifin var olması yetmez.
+        var isFreeTrial: Bool { paymentMode == .freeTrial }
+
+        /// Ekranın deneme cümlesini kurmaya hakkı var mı — **TEK KAPI**.
+        /// Üç yüzey (paywall · upgrade rozeti · offers rail) bu soruyu ayrı
+        /// ayrı kurarsa biri eksik kurar ve kırık vaat oradan sızar: tek
+        /// yerde kapatılan kusur ikizinde yaşamaya devam eder.
+        var canPromiseTrial: Bool { isEligible && isFreeTrial }
+    }
+
+    /// productID → giriş teklifi. `loadProducts` her koşumunda tazelenir.
+    /// Teklifi OLMAYAN ürün burada HİÇ bulunmaz — yokluk `nil`dir, `false`
+    /// taşıyan bir kayıt değil.
+    @Published private(set) var introOffers: [String: IntroOffer] = [:]
+
+    /// TEK ÜRÜN OKUMASI — teklif + uygunluk, StoreKit'e sorularak.
+    ///
+    /// Abonelik olmayan üründe ve teklifi olmayan abonelikte `nil` döner.
+    /// İkisi de ekranda aynı şeyi yapar (deneme satırı çizilmez) ama sessizce
+    /// "uygun değil" saymak yerine yokluk açıkça yokluktur.
+    func introOffer(for product: Product) async -> IntroOffer? {
+        guard let subscription = product.subscription,
+              let offer = subscription.introductoryOffer else { return nil }
+        // Uygunluk ürünle BİRLİKTE okunur — ayrı bir çağrıya bırakılırsa
+        // çağıranlardan biri onu sormaz ve deneme vaadi hak etmeyene gider.
+        let uygun = await subscription.isEligibleForIntroOffer
+        return IntroOffer(
+            productID: product.id,
+            paymentMode: offer.paymentMode,
+            period: offer.period,
+            periodCount: offer.periodCount,
+            displayPrice: offer.displayPrice,
+            // Yenileme fiyatı ürünün KENDİ fiyatıdır: teklif bittiğinde
+            // oyuncunun ödeyeceği rakam budur (3.1.1'in "sonra ne olacak"ı).
+            renewalDisplayPrice: product.displayPrice,
+            renewalPeriod: subscription.subscriptionPeriod,
+            isEligible: uygun
+        )
+    }
+
+    /// Uygunluk TEK BAŞINA — çağıran teklifin ayrıntısını istemiyorsa.
+    ///
+    /// ⚠ Abonelik olmayan ürün `false` döner: "bu üründe deneme kavramı YOK"
+    /// ile "hakkın bitmiş" ekran için aynı sonuçtur (deneme dili kurulmaz),
+    /// ve ikisinde de `true` dönmek kırık vaat üretirdi.
+    func isEligibleForIntroOffer(_ product: Product) async -> Bool {
+        guard let subscription = product.subscription else { return false }
+        return await subscription.isEligibleForIntroOffer
+    }
+
+    /// Verilen ürünlerin tekliflerini tazeler ve `introOffers`e **MERGE** eder.
+    ///
+    /// ⚠ MERGE, replace DEĞİL — `loadProducts` gibi burası da 3 AYRIK ID
+    /// setinden besleniyor. Düz atama, başka sekmenin okuduğu teklifi silerdi:
+    /// `products` alanında tam bu kusur yaşandı ve rayı fiyatsız bıraktı.
+    /// İkizini burada doğurmuyoruz.
+    /// ⚠ Parametre `urunler` — `products` DEĞİL. Aynı adı taşısaydı yayınlanan
+    /// `self.products` dizisini GÖLGELERDİ ve bu gövdeyi sonradan düzenleyen
+    /// biri "zaten tüm ürünler" sanıp parametreyi yok sayabilirdi.
+    func refreshIntroOffers(for urunler: [Product]) async {
+        var guncel = introOffers
+        for p in urunler where p.subscription != nil {
+            if let teklif = await introOffer(for: p) {
+                guncel[p.id] = teklif
+            } else {
+                // Teklif ASC'den KALDIRILDIYSA eski kayıt silinmeli. Yoksa
+                // ekran, artık var olmayan bir denemeyi vaat etmeye devam
+                // eder — sessiz kırık vaat, ilk hâlinden daha kötüsü.
+                guncel.removeValue(forKey: p.id)
+            }
+        }
+        introOffers = guncel
+    }
+
     private var updates: Task<Void, Never>? = nil
 
     private init() {
@@ -107,6 +243,17 @@ class IAPManager: ObservableObject {
             // Sonradan gelen ürün kümeden ÇIKAR — ASC'de yeni yayına alınan bir
             // SKU kalıcı olarak "yok" damgası taşımamalı.
             if !unknownProductIDs.isDisjoint(with: donen) { unknownProductIDs.subtract(donen) }
+
+            // 🔴 DENEME FİYATLA AYNI KAREDE DOĞAR. Bu satır olmadan okuma
+            // katmanı yazılmış ama HİÇ ÇAĞRILMAMIŞ olurdu — var olan ama
+            // kimsenin okumadığı bir alan, olmayan alanla aynı ekranı üretir.
+            //
+            // NİYE `isLoading = false`DAN ÖNCE: fiyat listesi yayınlanıp deneme
+            // satırı bir kare SONRA gelseydi, paywall bir an "aylık $1.99" der,
+            // sonra "7 gün ücretsiz, sonra $1.99"a dönerdi — para hakkında
+            // yanlış bir cümlenin görünür hâli. Uygunluk sorgusu StoreKit'in
+            // yerel işlem geçmişinden karşılanır; bedeli bu doğruluğa değer.
+            await refreshIntroOffers(for: self.products)
 
             iapLog.info("Loaded \(storeProducts.count) products (merged total \(self.products.count))")
 

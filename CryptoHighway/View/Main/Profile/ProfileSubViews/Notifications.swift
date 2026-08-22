@@ -209,51 +209,13 @@ struct Notifications: View {
                     .padding(.horizontal, normalizeWidth(28))
                     Spacer()
                 } else if userVM.notificationsItems.isEmpty {
+                    // PK-gorsel-12 (2026-08-22) — GÖVDE `emptyState` SEMBOLÜNE
+                    // TAŞINDI. İki `Spacer()` dalda KALIR: gövdeyle birlikte tek
+                    // bir iç VStack'e sarılsalardı o VStack içeriğine göre
+                    // boyutlanır ve Spacer'lar ÇÖKERDİ — boş durum ekranın
+                    // dikey ortasından kayardı. Görünen ağaç birebir aynı.
                     Spacer()
-                    VStack(spacing: normalizeHeight(10)) {
-                        Image("notification-fill")
-                            .resizable()
-                            .renderingMode(.template)
-                            .foregroundStyle(.brand)
-                            .frame(
-                                width: normalizeWidth(40),
-                                height: normalizeWidth(40)
-                            )
-                            .padding(normalize(12))
-                            .background(
-                                Circle()
-                                    .foregroundStyle(.brand.opacity(0.2))
-                            )
-
-                        Text(AppLocale.t("notif.list.empty.title"))
-                            .font(.inter(normalize(17), weight: .semibold))
-                            .foregroundStyle(.colorTextDark)
-                            .padding(.top, normalizeHeight(14))
-
-                        Text(AppLocale.t("notif.list.empty.body"))
-                        .font(.inter(normalize(13), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, normalizeWidth(28))
-
-                        Button {
-                            hapticFeedback()
-                            router.pushNotificationsSettings()
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "gear")
-                                Text("Notification preferences")
-                            }
-                            .font(.inter(normalize(12), weight: .bold))
-                            .foregroundStyle(.brand)
-                            .padding(.horizontal, normalizeWidth(14))
-                            .padding(.vertical, normalizeHeight(9))
-                            .brandChipBackground(accent: .brand)
-                        }
-                        .padding(.top, normalizeHeight(8))
-                    }
-                    .padding(.bottom, normalizeHeight(24))
+                    emptyState
                     Spacer()
                 } else {
                     ScrollView(showsIndicators: false) {
@@ -297,6 +259,77 @@ struct Notifications: View {
             }
         }
         .pageTitle(AppLocale.t("page.notifications"))
+    }
+
+    // MARK: - Empty State
+
+    /// PK-gorsel-12 (2026-08-22) — KAPATILAN KUSUR: ÖLÇÜLEMEZLİK.
+    ///
+    /// Bu boş durum dört parçayı (glif → başlık → SEBEP → kapı) zaten
+    /// taşıyordu, ama `if ...isEmpty {` dalının İÇİNE çizildiği için ortada
+    /// ölçülecek bir SEMBOL yoktu. `bos_durum_altin_standart_guard.py`
+    /// adayları `emptyState` / `<ad>EmptyState` adından keşfeder; adsız gövde
+    /// o nöbetin görüş alanının dışında kalıyordu ve nöbet "✅ TEMİZ (7 aday)"
+    /// basarken bu ekrana HİÇ BAKMAMIŞTI. Yasa bozulsaydı kimse duymazdı.
+    ///
+    /// Gövde BİREBİR taşındı — tek bir modifier bile değişmedi. Kanonik
+    /// `EmptyListView`e GÖÇÜRÜLMEDİ ve bu bilinçli: primitif glifini parametre
+    /// almıyor, sabit `Image("Info")`u 16×16 çiziyor. Buradaki glif 40pt
+    /// `notification-fill` + `.brand` daire rozeti, kapı da `brandChipBackground`
+    /// çipi — göç, bu ekranın kimliğini genel bir "Info" noktasına indirirdi.
+    /// Yasa "hepsi AYNI GÖRÜNSÜN" değil, "hepsi ÖLÇÜLSÜN"dür.
+    ///
+    /// 🔴 HATA DALI AYRI DURUR ve öyle kalmalıdır: yukarıdaki
+    /// `notificationsErrorMessage != nil` kolu kırmızı `exclamationmark.triangle`
+    /// + `notif.list.loadFail` + `common.retry` çizer. "Bildirimin yok" ile
+    /// "yükleyemedik" oyuncunun VERİSİ HAKKINDA iki AYRI iddiadır; ikisi tek
+    /// gövdede birleştirilirse hata sessizleşir ve ekran destekleyemediğimiz
+    /// bir olgu iddia eder.
+    private var emptyState: some View {
+        VStack(spacing: normalizeHeight(10)) {
+            Image("notification-fill")
+                .resizable()
+                .renderingMode(.template)
+                .foregroundStyle(.brand)
+                .frame(
+                    width: normalizeWidth(40),
+                    height: normalizeWidth(40)
+                )
+                .padding(normalize(12))
+                .background(
+                    Circle()
+                        .foregroundStyle(.brand.opacity(0.2))
+                )
+
+            Text(AppLocale.t("notif.list.empty.title"))
+                .font(.inter(normalize(17), weight: .semibold))
+                .foregroundStyle(.colorTextDark)
+                .padding(.top, normalizeHeight(14))
+
+            Text(AppLocale.t("notif.list.empty.body"))
+                .font(.inter(normalize(13), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, normalizeWidth(28))
+
+            Button {
+                hapticFeedback()
+                router.pushNotificationsSettings()
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "gear")
+                    Text("Notification preferences")
+                }
+                .font(.inter(normalize(12), weight: .bold))
+                .foregroundStyle(.brand)
+                .padding(.horizontal, normalizeWidth(14))
+                .padding(.vertical, normalizeHeight(9))
+                .brandChipBackground(accent: .brand)
+            }
+            .padding(.top, normalizeHeight(8))
+        }
+        .padding(.bottom, normalizeHeight(24))
     }
 
     private func handleNotificationTap(_ item: NotificationsData) {

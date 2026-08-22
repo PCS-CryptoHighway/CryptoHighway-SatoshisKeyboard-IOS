@@ -314,10 +314,27 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.leaderBoard(context: context))
     }
 
-    func pushMaintenance(title: String? = nil, description: String? = nil) {
-        triggerNavLoading()
-        activePath.append(.maintenance(title: title, description: description))
-    }
+    // ═══ SİLİNDİ: `pushMaintenance(title:description:)` — 2026-08-22 ═══════
+    // KUSUR: 47 rota sarmalayıcısından biriydi ve HİÇBİR ÇAĞIRANI YOKTU.
+    // Swift, kullanılmayan `internal` bir metot için UYARI ÜRETMEZ; bu yüzden
+    // sessizce duruyor ve sonraki okuyucuya "demek ki bu ekrana push ile
+    // gidiliyor" dedirten YANLIŞ bir emsal oluşturuyordu. Adı depoda tek bir
+    // yerde daha geçiyordu: `AppCoordinator.swift` içinde bir YORUM — üstelik
+    // bu yolu REDDEDEN cümlenin içinde.
+    //
+    // NEDEN GERİ GELMEMELİ: bakım/duvar ekranı push ile açılırsa "Try again"
+    // `pop()` çağırır ve geri jesti de açık kalır — zorla-güncelleme duvarı
+    // tek dokunuşla aşılırdı. Gerekçenin tamamı `AppCoordinator.swift` SEMBOL
+    // `showForceUpdateGate()` üstündeki yorum bloğundadır.
+    //
+    // EKRAN ÖLÜ DEĞİL, ölü olan ROTAYDI: `MaintenanceView` iki canlı yoldan
+    // KÖK DEĞİŞTİRİLEREK açılıyor — `AppCoordinator.swift` SEMBOL
+    // `showForceUpdateGate()` ve SEMBOL `showNoInternetView()`.
+    //
+    // ⚠ ARTAKALAN: `Screen` SEMBOL `case maintenance` ve aşağıdaki
+    // `case .maintenance` render dalı DURUYOR, ama artık onu inşa eden hiçbir
+    // çağrı yok. Kapsam kararıyla bu turda bırakıldı; nöbet
+    // `tools/numbers/olu_rota_guard.py` yalnız `push*` sarmalayıcılarını ölçer.
 
     func pushNotificationsScreen() {
         triggerNavLoading()
@@ -546,10 +563,15 @@ final class MainFlowRouter: ObservableObject {
             case .leaderBoard(let context): LeaderBoard(context: context)
             case .maintenance(let title, let description):
                 // N-11 (2026-08-11): `onRetry` verilmediği için `MaintenanceView`
-                // `:56 if onRetry != nil` dalına hiç girmiyordu → ÇIKMAZ EKRAN,
-                // tek çıkış geri jesti. Emsal `AppCoordinator.swift:158`.
+                // SEMBOL `if onRetry != nil` dalına hiç girmiyordu → ÇIKMAZ
+                // EKRAN, tek çıkış geri jesti. Emsal: `AppCoordinator.swift`
+                // SEMBOL `showNoInternetView()` (`retryAfterNoInternet` bağlar).
                 // Burada "yeniden dene" = ekrandan çık; router'a itilen bakım
                 // ekranının arkasında zaten canlı bir yığın var.
+                //
+                // ⚠ 2026-08-22: bu dalı İNŞA EDEN kimse kalmadı —
+                // `pushMaintenance` silindi (yukarıdaki SİLİNDİ notu). Dal
+                // bilerek bırakıldı; rotayı yeniden açan olursa sözleşme hazır.
                 let retry: (@escaping (Bool) -> Void) -> Void = { [weak self] done in
                     self?.pop()
                     done(true)

@@ -29,14 +29,32 @@ kabul edilmez — gerekçesiz muafiyet, kuralın sessizce delinmesidir.
 script exit 1 verir. "Bakamadım" ile "temiz" aynı şey değildir — bu deponun
 kayıtlı vakum kuralı.
 
-═══ KAPSAM DIŞI — BİLEREK ══════════════════════════════════════════════════
-Giriş teklifi TÜRÜ (FREE_TRIAL / paymentMode / süre) burada ÖLÇÜLMEZ.
-`tools/storekit/free_trial_parity.py` bunu daha güçlü ölçüyor (tür + süre +
-periyot sayısı + internalID + iki dosyanın İKİZ eşitliği) ve `nobetler.sh`
-onu diskten keşfediyor. Aynı olguyu ikinci bir yerde tekrar sormak, bakımı
-ikiye böler ve iki kapının ayrışmasına davetiye çıkarır. MUTASYONLA ÖLÇÜLDÜ
-(2026-08-22): `sub.pro`nun `introductoryOffer`ı null'a çekildiğinde
-free_trial_parity exit 1 veriyor. Kapsam ayrımı bilinçlidir — boşluk değildir.
+═══ İKİNCİ SINIF: TÜKETİM PARİTESİ (2026-08-22) ════════════════════════════
+Yukarıdaki üç soru "iki KATALOG aynı şeyi mi söylüyor" diye sorar. Dördüncü
+soru aynı tezin bir adım ötesidir: **yapılandırma bir şey söylüyorsa, KOD
+onu duyuyor mu?**
+
+ÖLÇÜM (2026-08-22): `.storekit`in dördünde de 7 günlük FREE_TRIAL tanımlıydı
+ve ASC'de 175 ülkede CANLIYDI — ama 574 Swift dosyasında `introductoryOffer`
+sözcüğünün **sıfır kod isabeti** vardı. Yapılandırma doğruydu, katalog
+doğruydu, iki nöbet de yeşildi; oyuncu HAK ETTİĞİ denemeyi yine de GÖRMÜYORDU.
+Doğru yapılandırılmış ama hiç okunmayan bir alan, hiç yapılandırılmamış
+alanla AYNI EKRANI üretir — ve tek isabet `UpgradeBadge.swift`teki bir
+YORUMDU: kuralı ANLATAN satır, kuralı UYGULAYAN satır sanılabilirdi.
+
+═══ NİYE BURADA, free_trial_parity'DE DEĞİL ════════════════════════════════
+İkisi FARKLI soru sorar, ikiz değildir:
+  · `free_trial_parity.py` → teklif İYİ BİÇİMLİ mi (tür/süre/periyot/kimlik).
+    Tek artefaktın kendi içinde tutarlılığı.
+  · burası → İKİ AYRI ARTEFAKT anlaşıyor mu (`.storekit` ↔ Swift kaynağı).
+    Bu dosyanın tezi zaten budur; teklifin TÜRÜ burada hâlâ ÖLÇÜLMEZ.
+Teklif `.storekit`ten kaldırılırsa buradaki kural boşa düşer (okunacak teklif
+yoktur) — ama o durumu free_trial_parity KIRMIZI yakalar. İki kapı birlikte
+kapatır; hiçbiri diğerinin sorusunu tekrarlamaz.
+
+⚠ YORUMLAR SÖKÜLEREK taranır ve sökücü `iap_contract_guard`dan İTHAL edilir
+(ikinci bir kopya yazmak, iki sökücünün sessizce ayrışması demekti). İthal
+edilen sökücü burada YENİDEN sınanır: ödünç alınan araç da körelebilir.
 
 Çıkış kodu: ayrışma ya da ölçülemezlik varsa 1, temizse 0.
 """
@@ -174,12 +192,170 @@ def esit_fiyat(a: str, b: str) -> bool:
         return False
 
 
+# ═══════════════════════════════════════════════════════════════════════════
+# TÜKETİM PARİTESİ — `.storekit` teklif TANIMLIYOR ↔ Swift onu OKUYOR MU?
+# ═══════════════════════════════════════════════════════════════════════════
+
+SWIFT_KOK = IOS_KOK / "CryptoHighway"
+
+# Teklifi OKUMAK için gereken sembol.
+OKUMA_SEMBOLU = "introductoryOffer"
+# Teklifi okuyanın ZORUNLU ikinci yarısı: bu hesap ona hak kazanıyor mu.
+# Uygunluk sorulmadan gösterilen deneme, hakkı bitmiş oyuncuya KIRIK VAATtir
+# (2026-07-18'de UpgradeBadge'den tam bu yüzden sökülen cümle).
+UYGUNLUK_SEMBOLU = "isEligibleForIntroOffer"
+
+try:
+    # İKİZ YARATMA: yorum sökücünün kanıtlanmış tek kopyası orada.
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from iap_contract_guard import kodu_ayikla  # noqa: E402
+except Exception as _ithal_hata:  # pragma: no cover
+    kodu_ayikla = None
+    _ITHAL_HATA = repr(_ithal_hata)
+else:
+    _ITHAL_HATA = ""
+
+
+def swift_dosyalari() -> list[Path]:
+    """`CryptoHighway/` altındaki gerçek kaynak. `build/` ağacında ~20.900
+    TÜRETİLMİŞ kopya var; oradan gelen isabet 'kod bunu okuyor' demek DEĞİLDİR."""
+    return [p for p in SWIFT_KOK.rglob("*.swift") if "/build/" not in str(p)]
+
+
+def sembol_isabetleri(sembol: str, dosyalar: list[Path]) -> list[str]:
+    """`sembol`ün YORUM DIŞI geçtiği yerler → "dosya:satır" listesi.
+
+    Önce ucuz ham arama yapılır; yalnız isabet veren dosyada yorum sökülür
+    (574 dosya × 5 MB, koşucunun 30sn bütçesi ortak)."""
+    bulunan: list[str] = []
+    for p in dosyalar:
+        try:
+            ham = p.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if sembol not in ham:
+            continue
+        for i, satir in enumerate(kodu_ayikla(ham).split("\n"), 1):
+            if sembol in satir:
+                bulunan.append(f"{p.relative_to(IOS_KOK)}:{i}")
+    return bulunan
+
+
+def tuketim_dedektor_kor_mu() -> str | None:
+    """
+    🔴 VAKUM KORUMASI — SENTETİK girdiyle, GÜNÜN DURUMUYLA DEĞİL.
+
+    Bir kapı "bugün 0 isabet var" diye çapalanırsa, düzeltme indiği gün
+    KIRILIR ve düzeltmeyi cezalandırır. Bu yüzden ölçer, diskteki gerçeğe
+    değil elde yazılmış iki fikstüre karşı sınanır.
+
+    ÖLÇÜLEN GERÇEK TUZAK: `UpgradeBadge.swift` şu satırı taşıyor —
+        // StoreKit isEligibleForIntroOffer kontrolüyle geri gelebilir.
+    Ham `grep` bunu İSABET sayar ve nöbet "kod uygunluğu okuyor" diye
+    yeşil kalır. BİR YORUM KODU TAKLİT EDEBİLİR; sökücü olmadan bu nöbetin
+    tamamı anlamsızdır.
+    """
+    if kodu_ayikla is None:
+        return f"yorum sökücü İTHAL EDİLEMEDİ ({_ITHAL_HATA}) — sessizce zayıf bir kopyaya düşmek yerine durulur."
+
+    # İthal edilen araç da körelebilir: iki yönü de burada yeniden sınanır.
+    if kodu_ayikla("// await bir.sey()").strip():
+        return "ithal sökücü YORUMU KESMİYOR — her yorum kod sayılır, nöbet sahte-yeşil verir."
+    if not kodu_ayikla('let s = "// bu bir dize, yorum değil"').strip():
+        return "ithal sökücü DİZE içindeki `//`yi kesiyor — gerçek kod satırları kaybolur."
+
+    # Asıl iddia: sembol YORUMDAysa görülmemeli, KODDAysa görülmeli.
+    yorumda = "// StoreKit introductoryOffer kontrolüyle geri gelebilir.\nlet x = 1\n"
+    kodda = "let t = product.subscription?.introductoryOffer\n"
+    if OKUMA_SEMBOLU in kodu_ayikla(yorumda):
+        return (
+            f"`{OKUMA_SEMBOLU}` YALNIZ YORUMDA geçtiği hâlde isabet sayıldı — "
+            "kuralı anlatan satır, kuralı uygulayan satır sanılıyor."
+        )
+    if OKUMA_SEMBOLU not in kodu_ayikla(kodda):
+        return f"`{OKUMA_SEMBOLU}` GERÇEK KOD satırında bulunamadı — sökücü kodu yiyor."
+    return None
+
+
+def tuketim_sorunlari() -> tuple[list[str], list[str], bool]:
+    """(sorunlar, bilgi_satirlari, onaylanabilir).
+
+    ÜÇ hâl vardır, iki değil — ve üçüncüsü tam da bu deponun kayıtlı vakum
+    sınıfıdır: `onaylanabilir=False` "sorun yok" DEMEK DEĞİL, "ölçülecek bir
+    şey yoktu" demektir. Çağıran o hâlde ✅ BASMAZ; ölçülmemiş bir şeyi
+    onaylayan yeşil satır, aracın başarısızlığını başarısıyla aynı şekle
+    sokar. (Bu ayrım M-C mutasyonunda bir kez yanlış basıldığı için var.)
+    """
+    sorunlar: list[str] = []
+    bilgi: list[str] = []
+
+    # ── KAYNAK A: yapılandırma ne söylüyor?
+    teklifli: set[str] = set()
+    for yol in STOREKIT:
+        if not yol.exists():
+            return ([f"ÖLÇÜLEMEDİ: {yol.name} yok — 'bakamadım' ile 'temiz' aynı şey değildir."], bilgi, False)
+        try:
+            veri = json.loads(yol.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            return ([f"ÖLÇÜLEMEDİ: {yol.name} ayrıştırılamadı — {e}"], bilgi, False)
+        for g in veri.get("subscriptionGroups", []):
+            for s in g.get("subscriptions", []):
+                if isinstance(s.get("introductoryOffer"), dict) and s.get("productID"):
+                    teklifli.add(s["productID"])
+
+    # ── KAYNAK B: kod ne okuyor?
+    dosyalar = swift_dosyalari()
+    if len(dosyalar) < 100:
+        # Yol bozulmuşsa "0 isabet" ile "hiç bakmadım" AYNI ŞEKLE sahiptir.
+        return ([f"VAKUM: {SWIFT_KOK} altında yalnız {len(dosyalar)} .swift okundu — yol bozuk."], bilgi, False)
+
+    okuma = sembol_isabetleri(OKUMA_SEMBOLU, dosyalar)
+    uygunluk = sembol_isabetleri(UYGUNLUK_SEMBOLU, dosyalar)
+    bilgi.append(f"swift kaynağı  : {len(dosyalar)} dosya (build/ hariç)")
+    bilgi.append(f"`.storekit` teklifli abonelik : {len(teklifli)}")
+    bilgi.append(f"kod isabeti (yorum dışı) : {OKUMA_SEMBOLU}={len(okuma)} · {UYGUNLUK_SEMBOLU}={len(uygunluk)}")
+
+    if not teklifli:
+        # Kural boşa düştü: okunacak teklif YOK. Bu dosya bunu ihlal saymaz —
+        # ama o hâli free_trial_parity KIRMIZI yakalar (orada teklif ZORUNLU).
+        # ⚠ `bilgi` DEĞİL `sorunlar` da değil, ÜÇÜNCÜ hâl: çağıran bunu
+        # görünce "okunuyor" ✅'ini BASMAZ. Ölçülmemiş bir şeyi onaylayan
+        # yeşil satır, kırmızıdan daha zararlıdır (M-C'de bir kez basıldı).
+        bilgi.append("ⓘ `.storekit`te teklif tanımlı DEĞİL → tüketim kuralı boşa düştü, ONAY YOK.")
+        bilgi.append("   Bu hâli free_trial_parity KIRMIZI yakalar (orada teklif ZORUNLU) — ölçüldü.")
+        return (sorunlar, bilgi, False)
+
+    if not okuma:
+        sorunlar.append(
+            f"TEKLİF OKUNMUYOR: `.storekit` {len(teklifli)} abonelikte giriş teklifi "
+            f"tanımlıyor ama Swift kaynağında `{OKUMA_SEMBOLU}` YORUM DIŞI 0 isabet. "
+            "ASC'de 175 ülkede canlı olan deneme oyuncuya HİÇ gösterilmiyor: doğru "
+            "yapılandırılmış ama hiç okunmayan alan, hiç yapılandırılmamış alanla "
+            "aynı ekranı üretir."
+        )
+    elif not uygunluk:
+        sorunlar.append(
+            f"UYGUNLUK SORULMUYOR: `{OKUMA_SEMBOLU}` okunuyor ({len(okuma)} isabet) ama "
+            f"`{UYGUNLUK_SEMBOLU}` YORUM DIŞI 0 isabet. Denemesini daha önce kullanmış "
+            "hesap onu bir daha ALAMAZ — uygunluk sorulmadan gösterilen 'ücretsiz "
+            "deneme' KIRIK VAATtir (2026-07-18'de UpgradeBadge'den tam bu yüzden söküldü)."
+        )
+    return (sorunlar, bilgi, True)
+
+
 def main() -> int:
     # ── Önce ölçer sınanır, sonra ölçülen. Kör bir dedektörün yeşili YALANDIR.
     kor = dedektor_kor_mu()
     if kor:
         print(f"🔴 DEDEKTÖR KÖR: {kor}")
         print("   Ayrıştırıcı bozukken 'parite tam' demek anlamsızdır — bu yüzden exit 1.")
+        return 1
+
+    # İkinci sınıfın ölçeri de KENDİ körlük testinden geçer; yorum sökücü
+    # bozukken "kod teklifi okuyor" demek, YORUM okumakla aynı şeydir.
+    kor2 = tuketim_dedektor_kor_mu()
+    if kor2:
+        print(f"🔴 TÜKETİM DEDEKTÖRÜ KÖR: {kor2}")
         return 1
 
     # ── Sunucu kataloğu bulunabildi mi?
@@ -241,15 +417,29 @@ def main() -> int:
         print(f"\n🔴 GEREKÇESİZ MUAFİYET: {', '.join(gerekcesiz)}")
         toplam_sorun += len(gerekcesiz)
 
+    # ── İKİNCİ SINIF: yapılandırma teklif tanımlıyorsa KOD onu okumalı.
+    t_sorun, t_bilgi, t_onay = tuketim_sorunlari()
+    print("\n── TÜKETİM PARİTESİ (`.storekit` ↔ Swift kaynağı) ──")
+    for b in t_bilgi:
+        print(f"   {b}")
+    for s in t_sorun:
+        print(f"   🔴 {s}")
+    toplam_sorun += len(t_sorun)
+    # ✅ YALNIZ gerçekten ölçüldüyse basılır — `t_onay` False iken sessiz kalmak,
+    # "ölçmedim ama onaylıyorum" demekten iyidir.
+    if not t_sorun and t_onay:
+        print("   ✅ tanımlanan teklif KOD TARAFINDAN okunuyor (uygunluk dahil)")
+
     print()
     if toplam_sorun == 0:
         print("✅ KATALOG PARİTESİ TAM — iki taraf da aynı ürünleri aynı fiyatla tanıyor.")
-        # ⚠ KAPSAM AÇIKÇA YAZILIR: bu satır KİMLİK + FİYAT içindir, teklif
-        # TÜRÜNÜ kapsamaz. Tam da bu yeşil satır "her şey yolunda" diye
+        # ⚠ KAPSAM AÇIKÇA YAZILIR: bu satır KİMLİK + FİYAT + TÜKETİM içindir,
+        # teklifin TÜRÜNÜ kapsamaz. Tam da bu yeşil satır "her şey yolunda" diye
         # okunduğu için 4/4 abonelikte `introductoryOffer` NULL'ken kimse fark
         # etmedi. Kapsamı bastırmak, yeşili yanlış okumayı zorlaştırır.
-        print("   kapsam: ürün kimliği + fiyat. Giriş teklifi (FREE_TRIAL) türü")
-        print("   AYRI nöbette ölçülür → tools/storekit/free_trial_parity.py")
+        print("   kapsam: ürün kimliği + fiyat + teklifin KOD TARAFINDAN okunması.")
+        print("   Giriş teklifinin TÜRÜ (free/süre/periyot) AYRI nöbette ölçülür")
+        print("   → tools/storekit/free_trial_parity.py")
         return 0
     print(f"🔴 TOPLAM AYRIŞMA: {toplam_sorun}")
     return 1

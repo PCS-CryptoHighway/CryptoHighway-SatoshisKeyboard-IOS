@@ -1,5 +1,5 @@
-175
-# ulasilabilir: 68
+173
+# ulasilabilir: 66
 # strings_doctor C14 tabanı — Text(<MODEL ÜYE ERİŞİMİ>) sayısı.
 # KAPSAM: argümanı literal OLMAYAN Text( çağrıları arasında,
 # bir modelin alanına çıplak erişenler (`item.name`,
@@ -9,3 +9,5 @@
 # "bu veri, çevrilecek nesir değil" beyanını koda yaz.
 # hedef: 140 · tarih: 2026-12-31
 # 2026-08-22 · ULAŞILABİLİR tabanı doğdu: 68
+# 2026-08-22 · MANDAL: taban 175 → 173 — strings_doctor otomatik kilitledi (kazanç geri alınamaz).
+# 2026-08-22 · MANDAL: ulasilabilir 68 → 66 kilitlendi.

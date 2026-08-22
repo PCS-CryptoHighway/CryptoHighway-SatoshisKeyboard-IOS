@@ -3210,3 +3210,24 @@
 "common.notNow" = "Not now";
 "common.error" = "Error";
 "common.ok" = "OK";
+
+/* --- PriceSheet — emir son-kullanma penceresi (2026-08-22) ---
+   `ExpiryType.rawValue` SUNUCU SÖZLEŞMESİDİR ve ÇEVRİLMEZ; ekrana yalnız
+   aşağıdaki görüntü adları basılır. Gate: CryptoHighwayServer/tests/
+   marketplace/order-expiry-window.test.ts */
+"pricesheet.expiry.never" = "Never";
+"pricesheet.expiry.tenMin" = "10 minutes";
+"pricesheet.expiry.oneHour" = "1 hour";
+"pricesheet.expiry.oneDay" = "1 day";
+"pricesheet.expiry.threeDays" = "3 days";
+"pricesheet.expiry.sevenDays" = "7 days";
+"pricesheet.expiry.custom" = "Custom";
+"pricesheet.expiry.customRequired" = "Pick a duration — a custom window needs at least one minute.";
+"pricesheet.duration.days.zero" = "days";
+"pricesheet.duration.days.one" = "1 day";
+"pricesheet.duration.days.other" = "%d days";
+"pricesheet.duration.hours.zero" = "hours";
+"pricesheet.duration.hours.one" = "1 hour";
+"pricesheet.duration.hours.other" = "%d hours";
+"pricesheet.duration.min.zero" = "min";
+"pricesheet.duration.min.other" = "%d min";

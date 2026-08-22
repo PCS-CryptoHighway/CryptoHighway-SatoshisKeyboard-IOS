@@ -29,6 +29,25 @@ struct PriceSheet: View {
     @State private var expiryPickerY: CGFloat = 0
 
     // Seçenekler için Enum (Yönetimi kolaylaştırır)
+    //
+    // 🔴 KUSUR NEYDİ (2026-08-22, ölçüldü): `rawValue` HEM sözleşme HEM görüntü
+    //    olarak kullanılıyordu — `Text(selectedExpiry.rawValue)` ve
+    //    `Text(option.rawValue)`. `Text(_ content: S) where S: StringProtocol`
+    //    ÇEVİRMEYEN başlatıcıdır (yalnız STRING LİTERALİ `LocalizedStringKey`e
+    //    dönüşür, DEĞİŞKEN dönüşmez). Yani uygulama dili Türkçe olan oyuncu
+    //    "Never / 10 minutes / Custom" yazılarını İNGİLİZCE görüyordu — ve
+    //    bunlar bu sheet'teki `Text("Expiry")` gibi ÇALIŞAN literallerle AYNI
+    //    ekranda duruyordu (AppLocale'in kayıtlı dersi: karışık dilli tek
+    //    panel o yüzeyin bütün dürüstlük kredisini harcar).
+    //    Aletin kendi nöbeti de ikisini adıyla sayıyordu:
+    //    strings_doctor C14 (Text(<MODEL ÜYE ERİŞİMİ>)) → PriceSheet.swift ×2.
+    //
+    // ✅ ÇÖZÜM: `rawValue` SUNUCU SÖZLEŞMESİ olarak DOKUNULMADAN kalır
+    //    (aşağıdaki `expiryISOString` süreleri ondan türetir, sunucu da
+    //    `marketOrderExpiryInputSchema` ile bu pencereyi kabul eder —
+    //    gate: CryptoHighwayServer/tests/marketplace/order-expiry-window.test.ts).
+    //    Ekrana ise AYRI bir görüntü alanı basılır. Böylece çeviri sözleşmeyi,
+    //    sözleşme de çeviriyi kilitlemez: biri değişince diğeri kaymaz.
     enum ExpiryType: String, CaseIterable {
         case never = "Never"
         case tenMin = "10 minutes"
@@ -37,6 +56,22 @@ struct PriceSheet: View {
         case threeDays = "3 days"
         case sevenDays = "7 days"
         case custom = "Custom"
+
+        /// EKRANA BASILAN ad — `rawValue` DEĞİL. Çağrı yerleri bunu
+        /// `Text(LocalizedStringKey(...))` ile sarar; `AppLocale`in kuralı
+        /// gereği view gövdesinde `LocalizedStringKey` kullanılır (o
+        /// `.environment(\.locale)` okur, `NSLocalizedString` okumaz).
+        var displayKey: String {
+            switch self {
+            case .never: return "pricesheet.expiry.never"
+            case .tenMin: return "pricesheet.expiry.tenMin"
+            case .oneHour: return "pricesheet.expiry.oneHour"
+            case .oneDay: return "pricesheet.expiry.oneDay"
+            case .threeDays: return "pricesheet.expiry.threeDays"
+            case .sevenDays: return "pricesheet.expiry.sevenDays"
+            case .custom: return "pricesheet.expiry.custom"
+            }
+        }
     }
 
     init(
@@ -120,7 +155,8 @@ struct PriceSheet: View {
                         }
                     } label: {
                         HStack {
-                            Text(selectedExpiry.rawValue)
+                            // Sözleşme değil GÖRÜNTÜ basılır (bkz. ExpiryType).
+                            Text(LocalizedStringKey(selectedExpiry.displayKey))
                                 .font(.inter(normalize(15), weight: .medium))
                                 .foregroundStyle(.colorTextDark)
 
@@ -225,9 +261,24 @@ struct PriceSheet: View {
 
             Spacer()
 
+            // ÇIKMAZIN GÖRÜNÜR HÂLİ: `custom` seçiliyken 0/0/0 bir PENCERE
+            // değildir. Uyarı butonun ÜSTÜNDE durur ki oyuncu "neden basamıyorum"
+            // sorusunu sormadan cevabı görsün (sessiz disabled = sessiz ekran).
+            if !isExpiryWindowValid {
+                Text(LocalizedStringKey("pricesheet.expiry.customRequired"))
+                    .font(.inter(normalize(11), weight: .regular))
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(16))
+            }
+
             HStack {
                 NewActionButton(
-                    name: "Save",
+                    // `Text(name)` içeride DEĞİŞKEN alır → çevrilmez; bu yüzden
+                    // çeviri BURADA çözülür. Anahtar zaten iki tabloda var
+                    // ("Save"/"Kaydet") — yeni ikiz anahtar doğurulmadı.
+                    name: AppLocale.t("Save"),
                     backgroundColor: .brandTunes500
                 ) {
                     // Limit-order commit — kararlı mekanik onay (feeling).
@@ -235,6 +286,16 @@ struct PriceSheet: View {
                     onConfirm(priceText, expiryISOString)
                     dismiss()
                 }
+                // 🔴 KUSUR NEYDİ: `custom` dalında 0/0/0 seçiliyken
+                // `Calendar.date(byAdding:)` HİÇBİR ŞEY eklemez ve `now`u
+                // döndürür. İstemci bunu "geçerli bir pencere" sanıp
+                // gönderiyordu; sunucu `expiresAt must be in the future`
+                // (market.deployment.schema.ts superRefine + service 400) ile
+                // reddediyordu. Yani oyuncu emri kaydettiğini sanıp REDDEDİLMİŞ
+                // oluyordu — istemci bir SÜRE UYDURMUŞ oluyordu.
+                // ✅ Seçim artık ZORUNLU: pencere yoksa commit yolu kapalı.
+                .disabled(!isExpiryWindowValid)
+                .opacity(isExpiryWindowValid ? 1 : 0.5)
 
                 Button {
                     withAnimation {
@@ -368,6 +429,17 @@ struct PriceSheet: View {
         .frame(height: itemH * 3 + normalizeHeight(30))
     }
 
+    /// `expiryISOString` GERÇEK bir gelecek anı üretebiliyor mu?
+    ///
+    /// Kasıtlı olarak `expiryISOString`in HEMEN yanında duruyor: ikisi aynı
+    /// `switch`in iki yüzüdür ve ayrı dosyalara/uzağa konursa biri değişip
+    /// diğeri kalır. `custom` DIŞINDAKİ her seçenek sabit ve pozitif bir
+    /// pencere taşır; tek kırılgan dal `custom`dur.
+    private var isExpiryWindowValid: Bool {
+        guard selectedExpiry == .custom else { return true }
+        return selectedDays + selectedHours + selectedMinutes > 0
+    }
+
     private var expiryISOString: String {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime]
@@ -395,15 +467,41 @@ struct PriceSheet: View {
         return formatter.string(from: date)
     }
 
+    /// Tamburun ALTINDAKİ açıklama — seçili değerin okunur hâli.
+    ///
+    /// 🔴 İKİ KUSUR VARDI (2026-08-22, ölçüldü):
+    ///  1. ÇEVİRİSİZ. Döndürdüğü `String` `Text(...)`e DEĞİŞKEN olarak
+    ///     giriyordu; `Text` yalnız LİTERALİ `LocalizedStringKey`e çevirir,
+    ///     değişkeni çevirmez → Türkçe oyuncu "3 days" görüyordu.
+    ///     (Bu biçim aletin hiçbir sınıfına düşmüyordu: C12 `return "…"`
+    ///     arıyor ama ≥4 KELİME şartı var — "0 day" iki kelime. Yani nöbetin
+    ///     kör noktasıydı, "sayaç 0" olması yokluk kanıtı değildi.)
+    ///  2. ÇIPLAK SIFIR. `value == 0` dalı "0 day" / "0 hour" basıyordu.
+    ///     Depo kuralı: hiçbir yerde 0 / — / unranked yazmaz. Sıfır artık
+    ///     SAYIYI DEĞİL yalnız birimi yazar ("days" / "gün") — seçili rakam
+    ///     zaten tamburun kendisinde vurgulu duruyor, yani bilgi kaybı yok.
+    ///
+    /// Not: biçimli metin (`%d`) gerektiği için burada `AppLocale.t` kullanılır
+    /// — `AppLocale`in kuralı: view gövdesinde `LocalizedStringKey`, String
+    /// üreten yerde `AppLocale.t`.
+    /// Not: Türkçede sayıdan sonra çokluk eki gelmez ("3 gün", "3 günler"
+    /// değil) — bu yüzden TR tablosunda `.one` ve `.other` AYNI biçimdedir;
+    /// kopyala-yapıştır değil, dilin kuralıdır.
     private func drumLabel(value: Int, unit: String) -> String {
         switch unit {
         case "days":
-            return value == 0
-                ? "0 day" : (value == 1 ? "1 day" : "\(value) days")
-        case "hours":
+            if value == 0 { return AppLocale.t("pricesheet.duration.days.zero") }
             return value == 1
-                ? "1 hour" : (value == 0 ? "0 hour" : "\(value) hours")
-        default: return "\(value) min"
+                ? AppLocale.t("pricesheet.duration.days.one")
+                : AppLocale.t("pricesheet.duration.days.other", value)
+        case "hours":
+            if value == 0 { return AppLocale.t("pricesheet.duration.hours.zero") }
+            return value == 1
+                ? AppLocale.t("pricesheet.duration.hours.one")
+                : AppLocale.t("pricesheet.duration.hours.other", value)
+        default:
+            if value == 0 { return AppLocale.t("pricesheet.duration.min.zero") }
+            return AppLocale.t("pricesheet.duration.min.other", value)
         }
     }
 
@@ -473,7 +571,10 @@ struct PriceSheet: View {
                         showExpiryActionSheet = false
                     }
                 } label: {
-                    Text(option.rawValue)
+                    // Açılır listede de sözleşme değil GÖRÜNTÜ basılır —
+                    // seçili satır ile kapalı hâldeki etiket AYNI kaynaktan
+                    // gelmezse ikisi ayrışır (ikiz ekran dersi).
+                    Text(LocalizedStringKey(option.displayKey))
                         .font(.inter(normalize(15), weight: .medium))
                         .foregroundStyle(
                             selectedExpiry == option
