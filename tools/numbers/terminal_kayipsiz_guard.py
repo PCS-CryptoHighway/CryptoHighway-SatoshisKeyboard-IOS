@@ -68,7 +68,22 @@ KAPSAM_KOKLERI = (
     "NewComponents/Terminal",
     "Components/Silkroad",
 )
-KAPSAM_TEKIL = ("ViewModel/MarketPlaceViewModel.swift",)
+# 🔴 KAPSAM DELİĞİ KAPATILDI (2026-08-23, hasım doğrulama).
+#
+# Kapsam KLASÖRE çapalanmıştı; oysa bir yüzeyin "Terminal yüzeyi" olması
+# nerede YAŞADIĞIYLA değil nerede MOUNT OLDUĞUYLA belirlenir.
+# `PulseCollectStrip` `NewComponents/Common/` altında duruyor ama planın kendi
+# kararıyla YALNIZ `NewTerminalView`a konuluyor ("LFAPlayView'a BİLEREK
+# konmaz; ActivityView'a da konmaz — çifte sayım"). Yani Terminal'in
+# ekranında yaşayan, kapsamın dışında kalmış bir yüzeydi: oraya bir kayıp
+# mekaniği sızarsa nöbet susardı.
+#
+# ⚠ Bu bir yama değil, kapsam tanımının düzeltilmesi. Klasör tabanlı kapsam
+# her zaman böyle delikler taşır; tekil eklemeler GEREKÇELİ olmak zorundadır.
+KAPSAM_TEKIL = (
+    "ViewModel/MarketPlaceViewModel.swift",
+    "NewComponents/Common/PulseCollectStrip.swift",
+)
 
 # ── DIŞLAMA: Terminal KLASÖRÜNDE yaşayan ama CryptoMarket olan yüzeyler.
 #    Her satır GEREKÇELİDİR ve her koşuda basılır — sessiz dışlama yok.
@@ -208,7 +223,20 @@ def main() -> int:
     ihlaller: list[str] = []
     anahtar_sayisi = 0
 
-    ANAHTAR = re.compile(r'(?:AppLocale\.t|LocalizedStringKey)\(\s*"([A-Za-z0-9_.]+)"')
+    # 🔴 SAHTE YEŞİL KAPATILDI (2026-08-23, hasım doğrulama).
+    #
+    # Desen yalnız `AppLocale.t` ve `LocalizedStringKey` tanıyordu. Doğrulayıcı
+    # TEK bir değişiklik yaptı — aynı anahtarı `NSLocalizedString(...)` ile
+    # çağırdı — ve kapı **exit 0** verdi. Oyuncunun GÖRDÜĞÜ metin BİREBİR
+    # aynıydı; değişen yalnız ÇAĞRI BİÇİMİYDİ. Ve bu bir uydurma kaçış değil,
+    # projenin kendi deyimi: depo `NSLocalizedString`i 20 kez kullanıyor.
+    #
+    # ⚠ VAKUM 4 (`anahtar_sayisi < 20`) bunu GÖREMEZ: eksik olan bir ANAHTAR
+    # değil bütün bir çağrı biçimidir — sayı değişmeden kapsam daralır.
+    # Bir metin taraması, o metnin YAZILABİLECEĞİ her biçimi tanımalıdır.
+    ANAHTAR = re.compile(
+        r'(?:AppLocale\.t|LocalizedStringKey|NSLocalizedString)\(\s*"([A-Za-z0-9_.]+)"'
+    )
     HAM_DIZE = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 
     for yol in dosyalar:

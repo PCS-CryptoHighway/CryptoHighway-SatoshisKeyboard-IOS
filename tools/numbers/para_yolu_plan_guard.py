@@ -78,7 +78,28 @@ ADLI_KAPSAM = (
 F1_ZORUNLU = ("refund", "v3-apple")
 
 # ── B. TÜRETME — para yoluna dokunan semboller.
-PARA_SEMBOLLERI = re.compile(r"prisma\.purchase\.|prisma\.refund\.|appleProductId|PaymentProvider")
+# 🔴 SET GENİŞLETİLDİ (2026-08-23) — SAHTE YEŞİL HASIM DOĞRULAMADA ÜRETİLDİ.
+#
+# İlk set yalnız `prisma.purchase.|prisma.refund.|appleProductId|PaymentProvider`
+# idi. Doğrulayıcı sunucuya `topup-nobet.service.ts` adında yeni bir özellik
+# ekledi — oyuncunun bakiyesine GERÇEK para yazıyor
+# (`prisma.topUp.findUnique` → `prisma.memoryCore.update({ p1xBalance })` →
+# `prisma.memoryCoreTransaction.create({ type: 'DEPOSIT' })`) — ve `tsc` exit 0
+# ile derlendi. Kapı: **exit 0, ✅**, türetilen liste değişmeden 12'de kaldı.
+#
+# Kapının kendi gerekçesi *"sunucuya yeni bir para özelliği eklendiği gün
+# sessizce kaybolurdu"* diyordu. Tam orada kayboldu: bakiyeyi FİİLEN oynatan
+# modeller (`TopUp`, `MemoryCoreTransaction`, `MemoryCore.p1xBalance`,
+# `StoreSale`, `StoreItemBid`, `P2PTrade`) sette YOKTU.
+#
+# ⇒ Sembol seti artık PARANIN NEREDE DURDUĞUNU izliyor, yalnız nereden
+# GELDİĞİNİ değil. Ödeme sağlayıcısı bir kapıdır; bakiye ise paranın kendisi.
+PARA_SEMBOLLERI = re.compile(
+    r"prisma\.purchase\.|prisma\.refund\.|appleProductId|PaymentProvider"
+    r"|prisma\.topUp\.|prisma\.memoryCoreTransaction\.|prisma\.storeSale\."
+    r"|prisma\.storeItemBid\.|prisma\.p2PTrade\.|prisma\.p2pTrade\."
+    r"|p1xBalance\s*:|depositFunds\s*\(|consumeUserItemByCode\s*\("
+)
 
 # Türetmenin gürültüsü: bunlar para YOLU değil, para RAPORUDUR/altyapısıdır.
 # Dışlama gerekçeleriyle basılır — sessiz dışlama yok.
