@@ -37,6 +37,10 @@ enum EventVisual {
 struct LiveEventCalendarView: View {
     @EnvironmentObject var router: MainFlowRouter
     @ObservedObject private var vm = LiveEventsViewModel.shared
+    // 🔴 Boş durumun "ilerleten aksiyonu" BAŞKA BİR FAZIN bayrağına
+    // sabitlenmişti (bkz. `noRunningEventBlock`). O fazın gerçek durumu
+    // burada okunur — emsal `DailyReturnSceneHost:251`.
+    @ObservedObject private var passVM = HighwayPassViewModel.shared
 
     var body: some View {
         ZStack {
@@ -51,7 +55,12 @@ struct LiveEventCalendarView: View {
             }
         }
         .pageTitle(AppLocale.t("page.liveEvents"))
-        .onAppear { vm.fetchIfStale() }
+        .onAppear {
+            vm.fetchIfStale()
+            // Boş durumun ilerleten aksiyonu SEASON'ın gerçek durumuna bağlı —
+            // o değer okunmadan çizilirse buton yine varsayıma dayanır.
+            passVM.fetchIfStale()
+        }
     }
 
     @ViewBuilder
@@ -220,12 +229,24 @@ struct LiveEventCalendarView: View {
         }
     }
 
+    /// Highway Pass (SEASON fazı) ŞU AN gerçekten açık mı.
+    ///
+    /// 🔴 Bu kontrol YOKTU (2026-08-22). Boş durumun ilerleten aksiyonu
+    /// koşulsuz `pushHighwayPass()` idi ve gövde metni *"the season keeps
+    /// running"* diyordu — ikisi de SEASON'ın canlı olduğunu VARSAYIYORDU.
+    /// EVENTS açık + SEASON kapalı kombinasyonunda oyuncu boş bir ekrandan
+    /// çıkmak için basıyor ve BAŞKA bir boş ekrana düşüyordu; üstelik metin
+    /// ona olmayan bir sezonu vaat ediyordu. İki bayrak birbirinden bağımsız
+    /// çevrilebilir — bir fazın yüzeyi başka bir fazın açık olduğunu
+    /// varsayamaz.
+    private var sezonCanli: Bool { passVM.home?.available == true }
+
     /// Hat AÇIK ama şu an koşan etkinlik YOK.
     ///
     /// Boş durum şablonu (AN-5 / E-01): glif → başlık → SEBEP → İLERLETEN
     /// buton. Sebep uydurulmaz: etkinlikler takvimle açılır. İlerleten aksiyon
-    /// da uydurulmaz — Highway Pass GERÇEKTEN canlı (sezon zinciri kesintisiz:
-    /// `season_launch_1` 19 Ağu'da biter, `season_2` aynı saniye devralır).
+    /// da uydurulmaz — SEASON açıksa Highway Pass, kapalıysa LFA (her koşulda
+    /// canlı olan tek yüzey). Metin de o dala göre seçilir.
     private var noRunningEventBlock: some View {
         VStack(spacing: normalizeHeight(10)) {
             Image(systemName: "calendar.badge.clock")
@@ -234,7 +255,7 @@ struct LiveEventCalendarView: View {
             Text(LocalizedStringKey("events.none.title"))
                 .font(.dmSans(normalize(15), weight: .bold))
                 .foregroundStyle(.colorTextDark)
-            Text(LocalizedStringKey("events.none.body"))
+            Text(LocalizedStringKey(sezonCanli ? "events.none.body" : "events.none.bodyNoSeason"))
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
@@ -242,9 +263,13 @@ struct LiveEventCalendarView: View {
 
             Button {
                 hapticFeedback()
-                router.pushHighwayPass()
+                if sezonCanli {
+                    router.pushHighwayPass()
+                } else {
+                    router.pushLFA()
+                }
             } label: {
-                Text(LocalizedStringKey("events.none.cta"))
+                Text(LocalizedStringKey(sezonCanli ? "events.none.cta" : "events.none.ctaAlt"))
                     .font(.inter(normalize(12), weight: .semibold))
                     .foregroundStyle(Color.brandPurple)
                     .padding(.vertical, normalizeHeight(10))

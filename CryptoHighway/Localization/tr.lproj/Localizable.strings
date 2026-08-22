@@ -1460,6 +1460,8 @@
 "events.none.title" = "Şu an koşan etkinlik yok";
 "events.none.body" = "Etkinlikler takvimle açılır. Hiçbiri canlı değilken Streak'in ve sezon işlemeye devam eder.";
 "events.none.cta" = "Highway Pass'i aç";
+"events.none.bodyNoSeason" = "Etkinlikler takvimle açılır. Hiçbiri canlı değilken Streak'in işlemeye devam eder.";
+"events.none.ctaAlt" = "Dōjō'ya dön";
 
 // C5 — TR'de eksik olan TEK gerçek çeviri (2026-08-12). Friends yüzeyi bugün
 // FeatureGate ile mühürlü, yani ulaşılamıyor; yine de TR cihazda İngilizce
