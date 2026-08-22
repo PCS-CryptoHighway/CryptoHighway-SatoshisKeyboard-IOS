@@ -73,10 +73,35 @@ TOPNAV = os.path.join(KOK, "CryptoHighway", "NewComponents", "Common", "TopNavig
 HUCRELER = ("HeaderGoldCoin", "HeaderP1XCoin")
 
 # Çapanın kendisi — hücre canlanır ama çapa sökülürse kazanç sıfırdır.
+#
+# 🔴 H4 GÜNCELLENDİ (2026-08-23) — İKİ KURAL ÇARPIŞTI, BİRİ BAYATTI.
+#
+# Bu nöbet `router.pushPurchase(tab: .gold)`ün HeaderGoldCoin gövdesinde
+# DURMASINI şart koşuyordu. Ama `anayasa.json` GEREK-0872 tam tersini diyor:
+# *"Bakiye okuması satın-alma butonuna dönüşemez; GOLD çipine dokunmak
+# `pushPurchase` değil `showCurrencyPrimer` açmalı"* — ihlali *"oyuncu
+# bakiyesine bakmak isterken mağazaya atılır; satış baskısı olarak okur."*
+#
+# ÇARPIŞMA ÖLÇÜLEREK ÇÖZÜLDÜ, oylanarak değil. H4'ün korkusu şuydu: "çapa
+# giderse MONEY IN kazancı sıfırdır." Ölçüm o korkuyu çürüttü —
+# `CurrencyPrimerSheet` kendi CTA'sında `router.pushPurchase(tab: .gold)`
+# taşıyor. Yani Gold'a giden yol KAPANMIYOR, bir adım uzuyor ve dürüstleşiyor;
+# emsal `ScoreHeading`in kendi yorumu da birebir bunu söylüyor.
+#
+# ⇒ Çapa artık BİÇİM değil VARIŞ olarak ölçülüyor: hücre ya doğrudan mağazayı
+# açar YA DA primer'i açar (primer mağazayı taşır). İkisi de yoksa çapa
+# gerçekten sökülmüştür ve H4 haklı olarak kırmızı yanar.
 CAPA_IZLERI = (
     'AnalyticsManager.shared.track("low_gold_chip_view")',
     'AnalyticsManager.shared.track("low_gold_chip_tap")',
+)
+
+# Gold'a VARIŞ — biri yeterli. `showCurrencyPrimer` sayılır çünkü
+# `CurrencyPrimerSheet` kendi CTA'sında `pushPurchase(tab: .gold)` taşıyor
+# (ölçüldü 2026-08-23); primer'in o CTA'sı sökülürse bu kabul geçersizdir.
+CAPA_VARIS = (
     "router.pushPurchase(tab: .gold)",
+    "showCurrencyPrimer = true",
 )
 
 # ALTIN YASASI — `brandGold` yalnız KAZANILANA. Satın-alma CTA'sı taşıyan
@@ -385,6 +410,31 @@ def main():
                 "🔴 H4 MONEY IN çapası SÖKÜLMÜŞ — `%s` artık HeaderGoldCoin"
                 " gövdesinde yok. Hücre canlanıp çapa gidince kazanç sıfırdır."
                 % iz)
+
+    # H4-VARIŞ — Gold'a giden BİR yol olmalı; BİÇİMİ serbest (yukarıdaki not).
+    if not any(v in gold_govde for v in CAPA_VARIS):
+        hatalar.append(
+            "🔴 H4 VARIŞ YOK — `HeaderGoldCoin` gövdesinde ne doğrudan mağaza"
+            " (`pushPurchase(tab: .gold)`) ne primer (`showCurrencyPrimer`)"
+            " çağrısı var. Gold'a giden yol tamamen kapanmış: hücre canlı ama"
+            " MONEY IN kazancı sıfır.")
+
+    # 🔴 VE PRIMER KABULÜNÜN ÖN ŞARTI ÖLÇÜLÜR — kabul körlemesine verilmez.
+    # `showCurrencyPrimer`i "varış" saymamızın TEK gerekçesi primer'in kendi
+    # CTA'sında mağazayı taşıması. O CTA sökülürse bu nöbet, GEREK-0872 uğruna
+    # MONEY IN çapasını sessizce kaybetmiş olurdu.
+    if "showCurrencyPrimer = true" in gold_govde:
+        primer = os.path.join(
+            KOK, "CryptoHighway", "NewComponents", "Common", "CurrencyPrimerSheet.swift")
+        if not os.path.exists(primer):
+            hatalar.append(
+                "🔴 H4 ÖLÇÜLEMEDİ — `HeaderGoldCoin` primer'e güveniyor ama"
+                " `CurrencyPrimerSheet.swift` bulunamadı; varış kanıtlanamaz.")
+        elif "pushPurchase(tab: .gold)" not in open(primer, encoding="utf-8").read():
+            hatalar.append(
+                "🔴 H4 ZİNCİR KIRIK — `HeaderGoldCoin` primer'e yönlendiriyor ama"
+                " `CurrencyPrimerSheet` artık `pushPurchase(tab: .gold)` taşımıyor."
+                " Gold'a giden yol iki adımda KAYBOLMUŞ olur.")
 
     # ── H6 — altın yasası, CANLI yüzeyde (ön kabulsüz ölçüm).
     # `gold_govde` yalnız `struct HeaderGoldCoin` bölgesidir: satın-alma

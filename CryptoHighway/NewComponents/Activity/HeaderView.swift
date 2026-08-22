@@ -337,6 +337,25 @@ struct HeaderGoldCoin: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
 
+    /// 🔴 BAKİYE OKUMASI SATIN-ALMA BUTONUNA DÖNÜŞEMEZ (2026-08-23).
+    ///
+    /// `anayasa.json` GEREK-0872 birebir bunu diyor ve ihlalin görünüşünü de
+    /// yazıyor: *"Oyuncu bakiyesine bakmak isterken mağazaya atılır; satış
+    /// baskısı olarak okur."*
+    ///
+    /// Kusur ASIL YERİNDE (`ScoreHeading`) 2026-08-13'te kapatılmıştı — orada
+    /// GOLD çipi `showCurrencyPrimer` açıyor ve dosyanın kendi yorumu
+    /// *"Gold'a giden yol KAPANMADI, bir adım dürüstleşti"* diyor. Ama bu
+    /// hücre 2026-08-22'de ÖLÜ KODDAN CANLANDIRILDI ve tap'i
+    /// `router.pushPurchase(tab: .gold)` olarak bırakıldı: kapatılan kusur
+    /// İKİZİNDE geri doğdu ([[feedback-ikiz-ekran]]).
+    ///
+    /// Neden primer, "mağazayı kaldırmak" değil: primer'in kendisi Gold'a
+    /// giden birincil kapıyı taşıyor. Değişen şey oyuncunun BAKİYESİNE
+    /// dokunduğunda ne olduğu — önce iki paranın kuralı, sonra (isterse)
+    /// mağaza. Yol kapanmıyor, bir adım uzuyor ve dürüstleşiyor.
+    @State private var showCurrencyPrimer = false
+
     /// low_gold_chip_view eventi süreç başına bir kez (spam yok).
     private static var lowChipViewTracked = false
 
@@ -378,8 +397,17 @@ struct HeaderGoldCoin: View {
                     // 🔴 ALTIN SÖKÜLDÜ (2026-08-22, hücre canlandırılırken).
                     // Bu kapsül `brandGold → brandAmber` gradyanıyla doluyordu.
                     // `brandGold` YALNIZ KAZANILANA ayrılmış aksandır ve bu
-                    // kapsül kazanılmış hiçbir şey değil, bir SATIN-ALMA
-                    // CTA'sıdır (`router.pushPurchase(tab: .gold)`).
+                    // kapsül kazanılmış hiçbir şey DEĞİL.
+                    //
+                    // ⚠ GEREKÇE 2026-08-23'te GÜNCELLENDİ: bu satır eskiden
+                    // "…bir SATIN-ALMA CTA'sıdır (`router.pushPurchase`)"
+                    // diyordu. Tap artık `CurrencyPrimerSheet` açıyor
+                    // (GEREK-0872), yani hücre bir satın-alma CTA'sı değil bir
+                    // BAKİYE OKUMASI. Altın yasağı yine de geçerli ve gerekçesi
+                    // daha basit: bu kapsülün gösterdiği Gold, kapsülün kendisi
+                    // tarafından kazanılmış bir şey değil — bir sayaç, bir ödül
+                    // değil. Yorumun eskimiş yarısı düzeltildi; kararı
+                    // değiştirmedi.
                     //
                     // Kusur bugüne dek GÖRÜNMÜYORDU çünkü `HeaderGoldCoin` hiç
                     // render edilmiyordu; `altin_yasasi_allow.txt` bu yüzden
@@ -421,7 +449,13 @@ struct HeaderGoldCoin: View {
             if isLowGold {
                 AnalyticsManager.shared.track("low_gold_chip_tap")
             }
-            router.pushPurchase(tab: .gold)
+            // GEREK-0872 — `pushPurchase` DEĞİL primer (yukarıdaki gerekçe).
+            // Emsal `ScoreHeading.swift`ten birebir alındı; yeni desen icat
+            // edilmedi.
+            showCurrencyPrimer = true
+        }
+        .sheet(isPresented: $showCurrencyPrimer) {
+            CurrencyPrimerSheet()
         }
         .onAppear {
             guard userVM.goldItem == nil else { return }
