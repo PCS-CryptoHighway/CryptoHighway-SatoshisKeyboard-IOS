@@ -2137,6 +2137,7 @@ private struct PacksContent: View {
                                 ? AppLocale.t("purchase.fault.paidQueued")
                                 : error.localizedDescription
                             purchaseErrorPaymentTaken = paymentTaken
+                            purchaseErrorGuestWall = !paymentTaken && (error as? StoreError) == .accountLinkRequired
                             showError = true
                             SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                             AnalyticsManager.shared.trackPurchase(

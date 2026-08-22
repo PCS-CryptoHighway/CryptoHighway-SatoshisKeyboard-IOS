@@ -249,6 +249,8 @@ final class FounderOfferViewModel: ObservableObject {
                     onSuccess?()
                 }
             } catch {
+                // Misafir duvarıysa MESAJ değil YOL göster (tek köprü).
+                if misafirDuvariniAc(error) { return }
                 errorMessage = ErrorMapper.toAppError(error).localizedDescription
             }
             isPurchasing = false

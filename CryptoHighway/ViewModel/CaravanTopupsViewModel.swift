@@ -231,6 +231,10 @@ final class CaravanTopupsViewModel: ObservableObject {
                     isPurchasing = false
                 }
             } catch {
+                // Misafir duvarıysa MESAJ değil YOL göster — tek köprü
+                // (`misafirDuvariniAc`, IAPManager.swift). Gold rayı en yüksek
+                // trafikli impuls yüzeyi; burada çıkmaz en pahalıya patlar.
+                if misafirDuvariniAc(error) { self.isPurchasing = false; return }
                 self.errorMessage = String(format: AppLocale.t("purchase.fault.generic"), error.localizedDescription)
                 self.isPurchasing = false
             }

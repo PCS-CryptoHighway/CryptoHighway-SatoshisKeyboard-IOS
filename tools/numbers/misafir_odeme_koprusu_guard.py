@@ -126,6 +126,36 @@ def main() -> int:
             "GEÇİRMİYOR. O yüzeyde misafir duvarı yine çıkmaz olur (ikiz ekran kuralı)."
         )
 
+    # ── 3. IAPManager.purchase ÇAĞIRAN HER YOL köprüyü soruyor mu
+    #
+    # 🔴 NÖBETİN İLK HÂLİ BU DÖRDÜNÜ KAÇIRDI ve kendi kapsam notu bunu
+    # yazıyordu: "yalnız purchaseFaultAlert yolu denetlenir." Gerçekten öyle
+    # oldu — 7 para noktasının 3'ü alert kullanıyor, 4'ü kendi `errorMessage`
+    # yolunu kullanıyordu ve nöbet onları GÖRMEDİ. Kapsam notu bir mazeret
+    # değil, kapatılacak bir borçtur.
+    cagiran_dosyalar: list[tuple[Path, bool]] = []
+    for y in dosyalar:
+        if y.name in ("IAPManager.swift", ALERT.name):
+            continue
+        kod = kodu_ayikla(y.read_text(encoding="utf-8", errors="replace"))
+        if not re.search(r"iapManager\.purchase\(|IAPManager\.shared\.purchase\(", kod):
+            continue
+        # Köprüyü ya doğrudan sorar ya alert'e isGuestWall geçirir.
+        korumali = ("misafirDuvariniAc" in kod) or ("isGuestWall" in kod)
+        cagiran_dosyalar.append((y, korumali))
+
+    if not cagiran_dosyalar:
+        print("🔴 VAKUM: `iapManager.purchase(` çağıran dosya BULUNAMADI — desen bozuk.")
+        return 1
+
+    for y, korumali in cagiran_dosyalar:
+        if not korumali:
+            ihlaller.append(
+                f"{y.name} → `iapManager.purchase(` çağırıyor ama misafir duvarını "
+                "SORMUYOR (`misafirDuvariniAc` ya da `isGuestWall` yok). O yolda "
+                "misafir çıkmaza düşer."
+            )
+
     if ihlaller:
         print(f"🔴 MİSAFİR ÖDEME KÖPRÜSÜ KIRIK: {len(ihlaller)}\n")
         for i in ihlaller:
@@ -135,8 +165,9 @@ def main() -> int:
     print("✅ MİSAFİR ÖDEME KÖPRÜSÜ TEMİZ")
     print(f"   · {len(cagiranlar)} para yüzeyinin {len(cagiranlar)}'i `isGuestWall` geçiriyor")
     print("   · Misafir dalı `.presentAccountLink` post ediyor (köprü gerçekten çağrılıyor)")
-    print("   ⚠ KAPSAM: yalnız `purchaseFaultAlert` yolu; başka bir para duvarı")
-    print("     başka bir alert kullanıyorsa bu nöbet onu GÖRMEZ.")
+    print(f"   · {len(cagiran_dosyalar)} satın alma yolunun {len(cagiran_dosyalar)}'i köprüyü soruyor")
+    print("   ⚠ KAPSAM: `purchaseFaultAlert` + `iapManager.purchase(` çağıran her")
+    print("     dosya. Satın alma BAŞKA bir sarmalayıcıdan geçerse görülmez.")
     return 0
 
 

@@ -422,6 +422,33 @@ class IAPManager: ObservableObject {
 }
 
 // Basit hata yönetimi için
+/// MİSAFİR DUVARI KÖPRÜSÜ — TEK YER.
+///
+/// 🔴 NEDEN VAR (2026-08-22): misafir Satın Al'a bastığında `IAPManager`
+/// StoreKit akışı BAŞLAMADAN `accountLinkRequired` fırlatıyor. Yedi para
+/// noktasının her biri bu hatayı KENDİ yoluyla gösteriyordu:
+///     PurchaseScreen ×3 → purchaseFaultAlert
+///     CaravanTopupsViewModel / CaravanViewModel → errorMessage
+///     FounderOfferViewModel → errorMessage
+/// ve hiçbiri `.presentAccountLink` POST ETMİYORDU. Köprü kuruluydu
+/// (`MainTabView` → `AccountLinkBridge` → `LinkAccountSheet`) ama yalnız
+/// BEDAVA ödül yollarından (DailyReturn · QuestHome) çağrılıyordu.
+///
+/// Sonuç ölçüldü: misafir→kalıcı dönüşüm **0/14**, ve misafir ÖDEYEMEZ.
+///
+/// ⚠ DAĞITIK DÜZELTME YAPILMADI: yedi yere yedi ayrı yama, sekizincisi
+/// eklendiğinde yine unutulurdu (ikiz ekran kuralı). Kapı TEK yerde:
+/// çağıran yalnız "bu hata duvar mı" diye sorar.
+///
+/// Dönüş `true` ise duvar açılmıştır — çağıran hata METNİ göstermez;
+/// oyuncunun önünde artık bir mesaj değil bir YOL vardır.
+@discardableResult
+func misafirDuvariniAc(_ error: Error) -> Bool {
+    guard let se = error as? StoreError, se == .accountLinkRequired else { return false }
+    NotificationCenter.default.post(name: .presentAccountLink, object: nil)
+    return true
+}
+
 enum StoreError: Error, LocalizedError {
     case failedVerification
     /// MİSAFİR S5/B1 — satın alma kapısı İSTEMCİDE durur: misafir oturumda

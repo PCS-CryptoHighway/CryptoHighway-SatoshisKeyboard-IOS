@@ -204,6 +204,8 @@ final class CaravanViewModel: ObservableObject {
                     isPurchasing = false
                 }
             } catch {
+                // Misafir duvarıysa MESAJ değil YOL göster (tek köprü).
+                if misafirDuvariniAc(error) { self.isPurchasing = false; return }
                 self.errorMessage =
                     String(format: AppLocale.t("purchase.fault.generic"), error.localizedDescription)
                 self.isPurchasing = false
