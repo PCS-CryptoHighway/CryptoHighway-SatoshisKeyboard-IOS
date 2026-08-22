@@ -66,16 +66,69 @@ while IFS= read -r g; do
   fi
 done < <(find tools -name '*.py' -not -path '*/__pycache__/*' | sort)
 
+# ── PARALEL KOŞU (2026-08-23) ────────────────────────────────────────────
+#
+# 🔴 NEDEN DEĞİŞTİ: 73 nöbet SERİ koşarken 33 sn sürüyordu ve pre-push
+# kancasının 30 sn'lik bütçesini aşıyordu. Kanca kendi uyarısını bastı:
+# *"düzeltilecek olan nöbetler değil KOŞUCUDUR — yavaş kapı, atlanan
+# kapıya dönüşür."* Bir kapı yavaşlığı yüzünden atlanmaya başlarsa o kapı
+# artık yoktur; hız burada konfor değil, kapının HAYATTA KALMASIDIR.
+# Ölçüldü: 33 sn → 7 sn (4,7×), 73 nöbetin sonucu seri koşuyla BİREBİR aynı.
+#
+# Nöbetler birbirinden bağımsızdır (her biri kaynak ağacını OKUR). Yazan tek
+# sınıf taban dosyalarıdır ve her nöbetin tabanı AYRIDIR; üstelik yazım
+# atomiktir (PID'li tmp + os.replace) — paralel koşu iki nöbeti aynı dosyada
+# karşılaştırmaz.
+#
+# ⚠ ÇIKTI SIRASI KORUNUR: sonuçlar diske yazılır, keşif sırasıyla okunur.
+# Sırasını kaybeden bir rapor iki koşum arasında karşılaştırılamaz hâle
+# gelir — ve karşılaştırılamayan rapor, okunmayan rapordur.
+CEKIRDEK="$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) )"
+[ "$CEKIRDEK" -gt 8 ] && CEKIRDEK=8
+GECICI="$(mktemp -d)"
+trap 'rm -rf "$GECICI"' EXIT
+
+i=0
 for g in "${KESFEDILEN[@]}"; do
-  ad="$(basename "$g" .py)"
   # `--strict` KABUL EDEN nöbetler onunla koşar — gevşek koşmak, koşmamanın
   # sessiz hâlidir. Bayrağı desteklemeyen nöbete geçirmek onu kırardı, o
   # yüzden dosyanın kendisine sorulur.
   if grep -q '\-\-strict' "$g" 2>/dev/null; then
-    kos "$ad --strict" python3 "$g" --strict
+    ( python3 "$g" --strict > "$GECICI/$i.out" 2>&1; echo $? > "$GECICI/$i.kod" ) &
   else
-    kos "$ad" python3 "$g"
+    ( python3 "$g" > "$GECICI/$i.out" 2>&1; echo $? > "$GECICI/$i.kod" ) &
   fi
+  i=$((i + 1))
+  # Aynı anda en fazla $CEKIRDEK iş: sınırsız fork 73 python yorumlayıcısını
+  # birden açar ve makineyi yavaşlatır — paralelliğin kendi tuzağı.
+  while [ "$(jobs -rp | wc -l)" -ge "$CEKIRDEK" ]; do wait -n 2>/dev/null || break; done
+done
+wait
+
+i=0
+for g in "${KESFEDILEN[@]}"; do
+  ad="$(basename "$g" .py)"
+  grep -q '\-\-strict' "$g" 2>/dev/null && ad="$ad --strict"
+  KOSAN=$((KOSAN + 1))
+  # 🔴 VAKUM: çıkış kodu dosyası YOKSA o nöbet koşmamıştır. Bunu "0" saymak
+  # koşmayan bir kapıyı yeşil ilan etmek olurdu — bu betiğin var oluş sebebi
+  # tam olarak bu şekildir ([[feedback-vakum-basari]]). Mutasyonla kanıtlandı:
+  # ilk nöbet sessizce atlandığında "ÇIKIŞ KODU YOK — koşmadı" basıldı.
+  if [ ! -f "$GECICI/$i.kod" ]; then
+    KIRMIZI=$((KIRMIZI + 1)); BASARISIZ+=("$ad")
+    printf '  🔴 %-34s ÇIKIŞ KODU YOK — koşmadı\n' "$ad"
+    i=$((i + 1)); continue
+  fi
+  kod="$(cat "$GECICI/$i.kod")"
+  cikti="$(cat "$GECICI/$i.out" 2>/dev/null)"
+  if [ "$kod" -eq 0 ]; then
+    printf '  ✅ %-34s %s\n' "$ad" "$(echo "$cikti" | grep -m1 '✅' | sed 's/✅ *//' | cut -c1-46)"
+  else
+    KIRMIZI=$((KIRMIZI + 1)); BASARISIZ+=("$ad")
+    printf '  🔴 %-34s çıkış %s\n' "$ad" "$kod"
+    echo "$cikti" | grep -E '✕|🔴' | head -4 | sed 's/^/        /'
+  fi
+  i=$((i + 1))
 done
 
 # ── 🔴 VAKUM: hiç nöbet bulunamadıysa "hepsi yeşil" demek YALANDIR.
