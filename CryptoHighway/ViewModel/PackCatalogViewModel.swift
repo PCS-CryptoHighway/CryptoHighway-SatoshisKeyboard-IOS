@@ -9,7 +9,13 @@
 //  IAPManager.loadProducts'a verir (merge'li, paylaşımlı listeyi klobber
 //  etmez). Founder (genesis_founder) + starter_499 özel kartlarıyla çift
 //  kart olmasın diye dinamik listeden düşülür.
-//  shared YOK — PacksContent'e @StateObject (tek tüketici).
+//  shared YOK — @StateObject olarak tüketilir. İKİ tüketici var:
+//  PacksContent (dinamik kart listesi) ve HighwayPassView (2026-08-22 —
+//  premium CTA'sının hpremium SKU'sunu kendi ekranından yükleyebilmesi için;
+//  öncesinde o ekran ürünü ARIYOR ama hiç YÜKLEMİYORDU ve Packs sekmesine
+//  uğramamış oyuncuda sezon pass'i satılamıyordu). Her tüketici kendi
+//  örneğini tutar; `loadProducts` MERGE'li olduğu için setler çakışmaz ve
+//  `fetchIfStale` 60 sn'lik penceresiyle çift isteği kendiliğinden keser.
 //
 
 import Combine

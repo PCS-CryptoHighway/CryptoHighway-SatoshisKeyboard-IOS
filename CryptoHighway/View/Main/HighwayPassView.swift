@@ -24,6 +24,19 @@ struct HighwayPassView: View {
     // EARN HXP kartındaki Arena satırı için — FIGHTARENA_ENABLED karanlıkken
     // satır GİZLİ (var olmayan kazanım yolu reklam edilmez; GamesHubView deseni).
     @ObservedObject private var arenaVM = FightArenaViewModel.shared
+    // 🔴 PREMIUM SKU'SUNU BU EKRAN KENDİ SORAR (2026-08-22).
+    // Bu ekran `iapManager.products` içinde `com.cryptohighway.pack.hpremium…`
+    // ARIYOR ama onu YÜKLEYEN kimse yoktu: `loadProducts` bu dosyada 0 kez
+    // geçiyordu ve `allPurchaseProductIDs` (PurchaseScreen) yalnız abonelikler
+    // + starter pack'i taşıyor — hpremium ailesi orada YOK. Tek yükleyen
+    // `PackCatalogViewModel`di ve onun tek tüketicisi Purchase→Packs sekmesiydi.
+    // Sonuç: o sekmeye HİÇ girmemiş bir oyuncu Highway Pass'e geldiğinde iki
+    // CTA da `premiumPurchasable == false` görüyor, `offer.fault.storeNotReady`
+    // toast'ı yiyor ve yol BİTİYOR — kataloğun tek SEZONLUK gelir ürünü, ait
+    // olduğu ekrandan yapısal olarak satılamıyordu.
+    // `loadProducts` MERGE'li (IAPManager kendi yorumunda yazılı) — abonelik/
+    // topup setlerini klobber etmez. `fetchIfStale` 60 sn'de bir sorar.
+    @StateObject private var packCatalogVM = PackCatalogViewModel()
 
     private enum NodeState { case claimable, claimed, premiumLocked, locked }
 
@@ -44,6 +57,9 @@ struct HighwayPassView: View {
         .onAppear {
             vm.fetchIfStale()
             arenaVM.fetchIfStale() // yalnız okuma — Arena satırı görünürlüğü
+            // Premium CTA'nın fiyat basabilmesi için hpremium SKU'su BURADA
+            // yüklenir; başka bir ekrana uğramış olmak şart değildir.
+            packCatalogVM.fetchIfStale()
         }
     }
 
