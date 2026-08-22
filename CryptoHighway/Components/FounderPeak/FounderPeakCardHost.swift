@@ -321,7 +321,7 @@ private struct FounderPeakCardView: View {
         var deeds: [String] = []
         if sp.longestStreak > 0 { deeds.append(AppLocale.t("founder.stat.watch", "\(sp.longestStreak)")) }
         if let c = sp.longestChainCount, c > 0 { deeds.append("\(c) CHAINS") }
-        if let a = sp.bestPeakAps, a > 0 { deeds.append(AppLocale.t("founder.stat.peakAps", Int(a.rounded()))) }
+        if let a = sp.bestPeakAps, a > 0 { deeds.append(AppLocale.t("founder.stat.peakAps", Int(a.rounded(.down)))) }
         if sp.totalExecutions > 0 { deeds.append(AppLocale.t("founder.stat.plays", formatToShortNumber(sp.totalExecutions))) }
         return deeds
     }

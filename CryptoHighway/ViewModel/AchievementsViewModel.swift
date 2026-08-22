@@ -66,7 +66,19 @@ final class AchievementsViewModel: ObservableObject {
         // zaten böyle kullanılıyor — emsal `CharacterHeroCard.swift:154`
         // (CHRONICLE) ve `FounderPeakCardHost.swift:315`.
         let chains = signalVM.signalProgress?.longestChainCount ?? 0
-        let bestPeakAps = Int((signalVM.signalProgress?.bestPeakAps ?? 0).rounded())
+        // 🔴 AŞAĞI YUVARLA — GEREK-0864 (2026-08-23).
+        //
+        // `anayasa.json`: *"Sayı kaybedildiğinde daima AŞAĞI yuvarlanmalı"* →
+        // ihlali birebir *"Oyuncu hak etmediği bir eşiği geçmiş görünür."*
+        // Swift'in `.rounded()` varsayılanı `.toNearestOrAwayFromZero`, yani
+        // yarımı YUKARI atar — ve bu değer aşağıda bir EŞİK karşılaştırmasına
+        // besleniyor (`bestPeakAps >= 30`, `>= 50`). Gerçek zirve **29,5 APS**
+        // iken rozet AÇILIYOR ve `detectAndFireUnlocks` kutlamayı ATEŞLİYOR.
+        //
+        // Kanonik biçimlendiriciler (`TrueScale`) kuralı zaten uyguluyor
+        // (üç `NumberFormatter`ın üçünde de `roundingMode = .floor`); kural
+        // yalnız o geçidin DIŞINDA çiğneniyordu.
+        let bestPeakAps = Int((signalVM.signalProgress?.bestPeakAps ?? 0).rounded(.down))
 
         achievements = [
             // Combat — chain count milestones

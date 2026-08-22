@@ -606,10 +606,20 @@ struct PriceSheet: View {
             .clipShape(Circle())
     }
 
+    // 🔴 AŞAĞI YUVARLA — GEREK-0864 (2026-08-23, nöbet buldu).
+    //
+    // İkisi de bir EMİR FİYATI üretiyor ve Swift'in `.rounded()` varsayılanı
+    // `.toNearestOrAwayFromZero` — yarımı YUKARI atar. Bir fiyatın hangi yöne
+    // yuvarlanacağı bir KARAR olmalı; varsayılana bırakılırsa yön oyuncunun
+    // bilmediği bir yerde belirlenir. Kural tek yön söylüyor: aşağı.
+    //
+    // ⚠ Bu ikisini ELLE tarama KAÇIRMIŞTI; `asagi_yuvarlama_guard` buldu.
+    // Aynı turda düzeltilen üç yer (rozet eşiği · P1X bakiyesi · APS
+    // gösterimi) gözle bulunmuştu — dördüncüsünü kapı yakaladı.
     private func toIntStringFromAnyPrice(_ raw: String) -> String {
         let normalized = raw.replacingOccurrences(of: ",", with: ".")
         guard let dbl = Double(normalized) else { return "0" }
-        return String(Int(dbl.rounded()))
+        return String(Int(dbl.rounded(.down)))
     }
 
     private func applyPercent(_ percent: Double) {
@@ -617,7 +627,7 @@ struct PriceSheet: View {
             Double(priceText) ?? Double(toIntStringFromAnyPrice(currentPrice))
             ?? 0
         let next = current * (1.0 + percent / 100.0)
-        priceText = String(max(0, Int(next.rounded())))
+        priceText = String(max(0, Int(next.rounded(.down))))
     }
 }
 

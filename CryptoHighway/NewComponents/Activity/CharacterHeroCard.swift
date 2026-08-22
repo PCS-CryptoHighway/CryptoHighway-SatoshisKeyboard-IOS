@@ -46,7 +46,11 @@ struct CharacterHeroCard: View {
     private var p1x: String {
         let raw = userVM.wallet?.p1xBalance ?? "0"
         let n = Double(raw.filter { $0.isNumber || $0 == "." }) ?? 0
-        return formatToShortNumber("\(Int(n.rounded()))")
+        // 🔴 AŞAĞI YUVARLA — GEREK-0864 (2026-08-23). Bu bir BAKİYE
+        // (`p1xBalance`) ve `.rounded()` varsayılanı yarımı YUKARI atar:
+        // oyuncu sahip OLMADIĞI parayı görürdü. Para yönü tek taraflıdır —
+        // gösterim asla gerçeğin üstüne çıkamaz ([[feedback-olcek-sessiz-yuvarlar]]).
+        return formatToShortNumber("\(Int(n.rounded(.down)))")
     }
 
     /// Kuşanılan hattın 5 item'ı — sahip olma durumuyla (Ryu-skin loadout).
@@ -176,7 +180,7 @@ struct CharacterHeroCard: View {
                               value: formatToShortNumber(combo), label: AppLocale.t("chronicle.peakCombo"), raw: combo))
         }
         if let a = sp.bestPeakAps, a > 0 {
-            let ap = Int(a.rounded())
+            let ap = Int(a.rounded(.down))   // GEREK-0864 — rozetle AYNI yön
             deeds.append(Deed(key: "aps", icon: "bolt.fill",
                               value: "\(ap)", label: AppLocale.t("chronicle.peakAps"), raw: ap))
         }
