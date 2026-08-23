@@ -12,8 +12,13 @@
   kimse durmadi. Varlik once 0 BAYT eklenmis (9ac89a1), sonra EKSIK
   doldurulmustu (db65943).
 
-  AGIRLIGI: bu varlik CaravanBuyCard'in .gold dali — ALTIN SATIN ALMA
-  KARTININ IKONU. Para yuzeyinde bozuk glif.
+  AGIRLIGI — VE BU SATIRI AYNI TUR DUZELTTIM: ilk yazimda "ALTIN SATIN ALMA
+  KARTININ IKONU" dedim; olculdu, CERCEVELEME ABARTILIYDI. CaravanBuyCard'in
+  tum repoda tek cagrisi CaravanCardBase.swift'teki #Preview blogudur — yani
+  gorunum URETIMDE CIZILMIYOR. Bozuk varlik gercekti, build hatasi gercekti,
+  kapi gercek deger; ama OYUNCU O GLIFI HIC GORMUYORDU.
+  Ayrim onemli: agirlik sirasinda 1. sira sessiz para kaybi, 2. sira BIR
+  IDDIANIN DOGRULUGU. Kusuru oldugundan buyuk anlatmak ikincisini ihlal eder.
 
   NE OLDU: govde, oyunun geri kalaninin zaten kullandigi SAF VEKTOR gold
   ikonuyla degistirildi (gold_icon.imageset — TerminalValueCard ve

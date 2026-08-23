@@ -36,6 +36,21 @@ struct CaravanBuyCard: View {
             // (`TerminalValueCard`, `CustomAsyncImage`). Yani bu kart artık
             // oyunun geri kalanıyla AYNI Gold glifini gösteriyor — bozuk
             // ikizini değil ([[feedback-ikiz-ekran]]).
+            //
+            // 🔬 VE KENDİ İDDİAMI DÜZELTİYORUM (aynı tur, ölçümle):
+            // Bunu ilk yazarken *"ALTIN SATIN ALMA KARTININ İKONU"* dedim ve
+            // bu ÇERÇEVELEME ABARTILIYDI. `CaravanBuyCard`ın tüm repoda tek
+            // çağrısı `CaravanCardBase.swift`teki **`#Preview`** bloğudur —
+            // yani bu görünüm ÜRETİMDE ÇİZİLMİYOR. Bozuk varlık gerçekti,
+            // build hatası gerçekti, kapı gerçek değer; ama **oyuncu o glifi
+            // hiç görmüyordu.**
+            //
+            // Ayrım önemli çünkü bu deponun ağırlık sırasında 1. sıra
+            // *sessiz para kaybı*, 2. sıra *bir iddianın doğruluğu*. Kusuru
+            // olduğundan büyük anlatmak, ikincisini ihlal eder — ve düzeltme
+            // sırasını bozar. Doğru cümle: *ölü bir yüzeyde bozuk bir varlık
+            // vardı; asıl kazanç, aynı sınıfı CANLI yüzeylerde de yakalayacak
+            // olan `asset_butunlugu_guard`tır.*
             case .gold: return "gold_icon"
             case .usd: return "dolarLayer"
             }
