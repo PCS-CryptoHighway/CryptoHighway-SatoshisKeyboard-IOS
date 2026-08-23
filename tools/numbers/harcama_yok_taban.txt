@@ -1,0 +1,10 @@
+43
+# GEREK-1097 · `.caf` ses varlığı TABANI — MONEY IN "launch'a kadar harcama yok".
+#
+# 43 = 2026-08-23'te diskte olan mevcut set (9,5 MB). Kural YENİ varlık
+# alınmasını yasaklıyor, mevcut sesi değil — bu yüzden yasak değil CIRCIR.
+#
+# ⚠ TABAN ELLE GÜNCELLENİR, otomatik DÜŞMEZ. Sebep bu deponun mandal dersi:
+# mutasyon turu sırasında bir an düşen sayı kalıcı sanılıp taban yanlış
+# çivilenmişti ve kapı KENDİ ÖLÇTÜĞÜ KODA kırmızı yandı. Sayı gerçekten
+# azaldıysa (varlık silindiyse) bu dosya AYNI COMMIT'te güncellenir.
