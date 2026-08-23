@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import io
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -61,6 +62,79 @@ CEKIRDEK: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 def oku(p: Path) -> dict[str, str]:
     s = io.open(p, encoding='utf-8').read()
     return {m.group(1): m.group(2) for m in re.finditer(r'"([^"]+)"\s*=\s*"([^"]*)";', s)}
+
+
+def footer_yerlesimi() -> list[str]:
+    """GEREK-0159 — compliance footer'ı SCROLL İÇİNDE doğmasın.
+
+    Kural metni *"safeAreaInset(.bottom)'a taşınmalı"* diyor, ama ölçülünce
+    (2026-08-24) asıl amacın karşılandığı görüldü: dokuz çağrı yerinin
+    hiçbiri ScrollView içinde değil. Yani kalem BAYAT — ancak koruduğu şey
+    değil. `PnlAnalysisView`in kendi notu gerçek kusuru yazıyor:
+
+        "footer ScrollView içeriğinin sonundaydı — yani compliance metni
+         YALNIZ EN DİBE KADAR KAYDIRAN oyuncuya görünüyordu."
+
+    ⚠ ÖLÇÜLMÜŞ SINIR: tarama SATIR bazlıdır. `ScrollView { VStack { … } }`
+    gibi TEK SATIRA sıkıştırılmış bir ağaç görülmez (mutasyonla doğrulandı).
+    Gerçek kodda footer kendi satırındadır; bu sınır yazılıdır ki "temiz"
+    çıktısı olduğundan fazlasını iddia etmesin.
+
+    Görünmeyen bir disclaimer, olmayan bir disclaimer'dır. Çivilenen şey
+    `safeAreaInset` kullanımı DEĞİL (Stack ile sabitlemek de doğrudur),
+    footer'ın kaydırılabilir içeriğin İÇİNE düşmemesidir.
+    """
+    r = subprocess.run(
+        "grep -rn 'TradingDisclaimerFooter()' CryptoHighway --include='*.swift'",
+        shell=True, capture_output=True, text=True, cwd=str(KOK),
+    ).stdout.strip().split('\n')
+    satirlar = [x for x in r if x.strip()]
+    if not satirlar:
+        return ['🔴 ÖLÇÜLEMEDİ: `TradingDisclaimerFooter()` hiç bulunamadı — desen değişmiş']
+
+    out: list[str] = []
+    muaf: list[str] = []
+    for l in satirlar:
+        yol, n, govde = l.split(':', 2)
+        if govde.strip().startswith('//'):
+            continue  # gerekçeli KULLANMAMA notu — üç yerde var, meşru
+        try:
+            ham_dosya = io.open(KOK / yol, encoding='utf-8').read()
+            s = ham_dosya.split('\n')
+        except Exception:
+            continue
+        # 🗄 ÖLÜ YÜZEY MUAFİYETİ — ulaşılamayan yoldaki kusur canlı ihlal
+        # DEĞİLDİR (GEREK-0065 emsali). Ama muafiyet SESSİZ DEĞİL: sayılır ve
+        # basılır, ve o yüzeyin canlandırma şartlarına bu madde YAZILIR.
+        # Aksi hâlde yüzey bir gün canlanır ve kusur onunla birlikte doğar.
+        if 'ÖLÜ YÜZEY MÜHÜRÜ' in ham_dosya:
+            muaf.append(yol)
+            continue
+        i = int(n) - 1
+        # 🔴 TÜM açık kapsayıcıları çıkar, yalnız BİR üsttekini değil.
+        # İlk yazım tek üst seviyeye bakıyordu ve mutasyon KAÇTI: footer bir
+        # VStack içindeyse ve o VStack bir ScrollView içindeyse, tek seviye
+        # yalnız VStack'i görür. Kapsayıcı zincirinin TAMAMI taranır —
+        # `safeAreaInset` zincirde görülürse footer scroll'un DIŞINDADIR.
+        derinlik = 0
+        zincir: list[str] = []
+        for j in range(i - 1, max(0, i - 400), -1):
+            satir = s[j]
+            derinlik += satir.count('}') - satir.count('{')
+            if derinlik < 0:
+                zincir.append(satir)
+                derinlik = 0  # bu seviyeyi tükettik, bir üste bak
+        if any('safeAreaInset' in x or 'overlay' in x for x in zincir):
+            continue
+        if any(('ScrollView' in x or 'List(' in x) for x in zincir):
+            out.append(
+                f'GEREK-0159 — footer KAYDIRILABİLİR içeriğin İÇİNDE: {yol}:{n}\n'
+                '       Compliance metni yalnız en dibe kaydıran oyuncuya görünür.\n'
+                "       Görünmeyen bir disclaimer, olmayan bir disclaimer'dır."
+            )
+    if muaf:
+        print(f'   ⓘ ölü yüzey muafiyeti ({len(muaf)}): ' + ', '.join(x.split("/")[-1] for x in muaf))
+    return out
 
 
 def main() -> int:
@@ -94,6 +168,8 @@ def main() -> int:
                     f'       şu an: "{deger[:72]}"'
                 )
 
+    ihlal.extend(footer_yerlesimi())
+
     if ihlal:
         print('🔴 COMPLIANCE ÇEKİRDEĞİ ZAYIFLADI — bu metinler başvurunun DAYANAĞI:')
         for x in ihlal:
@@ -105,7 +181,7 @@ def main() -> int:
         return 1
 
     print(f'✅ COMPLIANCE ÇEKİRDEĞİ TEMİZ ({len(CEKIRDEK)} anahtar × 2 dil · '
-          f'EN {len(en)} · TR {len(tr)} anahtar tarandı)')
+          f'EN {len(en)} · TR {len(tr)} anahtar · footer yerleşimi denetlendi)')
     return 0
 
 

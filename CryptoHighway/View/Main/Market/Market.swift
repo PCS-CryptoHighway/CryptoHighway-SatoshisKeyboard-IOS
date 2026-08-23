@@ -26,6 +26,17 @@
 //  Created by Mahmut Özkan on 3.09.2025.
 //
 
+//
+//  (4) 🔴 COMPLIANCE FOOTER SCROLL İÇİNDE (2026-08-24 ölçümü —
+//      canlandırma ÖNCESİ düzeltilmeli): `TradingDisclaimerFooter()`
+//      grafik ile liste ARASINDA, yani `ScrollView`in İÇİNDE. Liste
+//      kaydırılınca yukarı kayar ve kaybolur — compliance metni yalnız
+//      en dibe kaydırmayan oyuncuya HİÇ görünmez. Emsal `PnlAnalysisView`
+//      2026-08-12'de tam bu kusuru kapattı: `.safeAreaInset(edge: .bottom)`.
+//      Görünmeyen bir disclaimer, olmayan bir disclaimer'dır.
+//      ⚠ Bugün CANLI DEĞİL, o yüzden yüzey DEĞİŞTİRİLMEDİ (GEREK-0065);
+//      `compliance_metin_guard` bu dosyayı mühür sebebiyle muaf tutuyor
+//      ve muafiyeti SAYARAK basıyor — mühür kalkarsa nöbet kırmızı yanar.
 import SwiftUI
 
 struct Market: View {
