@@ -3171,3 +3171,11 @@
 "season.guest.notice.title" = "TIRMANIŞ SAYILIYOR";
 "season.guest.notice.body" = "HXP'in kaydediliyor. Ödüllerin ineceği bir isim gerekiyor — sezon kapanmadan hesabını bağla.";
 "season.guest.notice.cta" = "HESABI BAĞLA";
+"showcase.nSlot" = "%d Slotluk Vitrin";
+"showcase.slot.buy.title" = "BİR SLOT EKLE";
+"showcase.slot.buy.body" = "Kazandıklarından bir tanesini daha sergile.";
+"namecolor.title" = "İSİM RENGİ";
+"namecolor.body" = "Adın, göründüğün her tahtada rengini taşır.";
+"namecolor.priceNote" = "değişim başına";
+"namecolor.row.title" = "İsim Rengi";
+"namecolor.row.body" = "Adının taşıyacağı rengi seç.";

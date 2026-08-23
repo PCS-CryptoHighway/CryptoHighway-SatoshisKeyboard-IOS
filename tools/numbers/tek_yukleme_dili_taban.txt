@@ -17,5 +17,18 @@
 #    Benimseme bugün 3/80 ≈ %4'tür. Ratchet bunun KÖTÜLEŞMEMESİNİ çiviler;
 #    iyi olduğunu iddia etmez. Borç açıktır ve ölçülüdür.
 
-spinner=77
+spinner=79
 kanon=3
+
+# 🔬 77 → 79 (2026-08-23, [52] kozmetik yüzeyleri) — BİLEREK yükseltildi.
+# İki yeni spinner da GERÇEKTEN satır-içi bekleme:
+#   · `ShowcaseManagement.slotSatinAlmaSeridi` — satın alma sırasında
+#     BUTONUN İÇİNDE döner. Tam ekran perde burada yanlış olurdu: ekran
+#     hazır, bekleyen yalnız tek bir işlem.
+#   · `NameColorSheet` — palet yüklenirken sheet içinde. Sheet'in üstüne
+#     merkezî perde koymak, açılan yüzeyi ikinci kez örtmek olurdu.
+# Nöbetin kendi hükmü bu istisnayı yazıyor: "gerçekten satır-içi bir
+# beklemeyse tabanı BİLEREK yükselt."
+#
+# ⚠ Borç ARTTI ve bu gizlenmiyor: benimseme 3/79 ≈ %4'te KALDI. Bu iki
+# ekran ReaderLoadingView'a geçmedi çünkü ikisi de tam-ekran bekleme DEĞİL.

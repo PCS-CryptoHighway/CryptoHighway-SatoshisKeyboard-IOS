@@ -41,11 +41,15 @@ struct AccountInfo: View {
     // eklenmeden yazılamaz; zincir sessizce yeniden doğamaz.
     private enum AccountSheet: String, Identifiable {
         case accountSwitch, link, claim, deleteAccount, updateAvatar, oauthReauth
+        // [52] — isim rengi (500 Gold). TEK YUVA kuralı gereği kendi
+        // `.sheet`ini AÇMAZ; bu enuma katılır.
+        case nameColor
         var id: String { rawValue }
     }
 
     /// Yerel (kullanıcı dokunuşuyla açılan) dallar. `oauthReauth` BURADA
     /// TUTULMAZ — kaynağı `userVM`dir, aşağıdaki `sheetYuvasi` onu türetir.
+    @ObservedObject private var cosmeticVM = CosmeticViewModel.shared
     @State private var aktifSheet: AccountSheet?
     @State private var selectedAvatarUrl: String = ""
     @State private var reauthPassword: String = ""
@@ -160,6 +164,38 @@ struct AccountInfo: View {
                 // first-launch disclaimer so users (and reviewers) can
                 // re-read the virtual-only / Quantum Forge / auto-renewal
                 // disclosure at any time, not just on first launch.
+                // [52] — İSİM RENGİ (Gold sink). Satır yalnız katalog
+                // yüklenince çizilir: fiyatı bilmeden "satın al" demek,
+                // sunucunun söylemediği bir şeyi söylemek olurdu.
+                if cosmeticVM.catalog != nil {
+                    Button {
+                        hapticFeedback()
+                        aktifSheet = .nameColor
+                    } label: {
+                        HStack(spacing: normalizeWidth(12)) {
+                            Image(systemName: "paintpalette.fill")
+                                .font(.system(size: normalize(15), weight: .semibold))
+                                .foregroundStyle(Color.brandAmber)
+                                .frame(width: normalizeWidth(28))
+
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(LocalizedStringKey("namecolor.row.title"))
+                                    .font(.dmSans(normalize(14), weight: .bold))
+                                    .foregroundStyle(.colorTextDark)
+                                Text(LocalizedStringKey("namecolor.row.body"))
+                                    .font(.inter(normalize(11), weight: .medium))
+                                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: normalize(11), weight: .bold))
+                                .foregroundStyle(.colorTextDark.opacity(0.3))
+                        }
+                        .padding(.vertical, normalizeHeight(10))
+                    }
+                    .buttonStyle(LFAPressStyle())
+                }
+
                 Button {
                     disclaimerVM.presentDisclaimerAgain()
                 } label: {
@@ -255,6 +291,8 @@ struct AccountInfo: View {
             // Kalıcı girişin görünürlüğü sunucudan; 60sn throttle — ekran
             // her açılışta ağı dövmez. Flag kapalıyken tek GET, sıfır iz.
             claimVM.fetchIfStale()
+            // [52] — fiyat + palet sunucudan; satır ancak yüklenince çizilir.
+            cosmeticVM.fetchIfStale()
         }
         // SHEET ↔ ALERT ÇAKIŞMASI — KAYDA GEÇTİ (PK-teknik-04 adım 2).
         // Alert'ler enum'a TAŞINMADI: SwiftUI'da alert ayrı bir sunum
@@ -424,6 +462,8 @@ struct AccountInfo: View {
     @ViewBuilder
     private func sheetIcerigi(_ hangi: AccountSheet) -> some View {
         switch hangi {
+        case .nameColor:
+            NameColorSheet()
         case .accountSwitch:
             SwitchAccountSheet(
                 // Sunum bir tur ertelenir; emsal `PackRevealHost.swift`.

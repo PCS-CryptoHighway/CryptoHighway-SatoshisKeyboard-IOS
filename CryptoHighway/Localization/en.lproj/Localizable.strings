@@ -3247,3 +3247,11 @@
 "season.guest.notice.title" = "THE CLIMB COUNTS";
 "season.guest.notice.body" = "Your HXP is being recorded. Rewards need a name to land on — link your account before the season closes.";
 "season.guest.notice.cta" = "LINK ACCOUNT";
+"showcase.nSlot" = "%d-Slot Display";
+"showcase.slot.buy.title" = "ADD A SLOT";
+"showcase.slot.buy.body" = "Show one more piece of what you have earned.";
+"namecolor.title" = "NAME COLOUR";
+"namecolor.body" = "Your name carries your colour on every board you appear.";
+"namecolor.priceNote" = "per change";
+"namecolor.row.title" = "Name Colour";
+"namecolor.row.body" = "Pick the colour your name carries.";

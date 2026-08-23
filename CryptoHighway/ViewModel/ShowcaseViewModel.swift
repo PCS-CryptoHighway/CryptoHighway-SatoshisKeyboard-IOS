@@ -41,10 +41,21 @@ final class ShowcaseViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
+    /// [52] — TAVAN ARTIK SABİT DEĞİL (2026-08-23).
+    ///
+    /// 🔴 Burası `< 3` diye HARDCODE'du: oyuncu 1.000 Gold ödeyip slot alsa
+    /// bile istemci dördüncüyü SEÇTİRMEZDİ. Sunucu tarafı aynı gün
+    /// düzeltilmişti (`showcase.service` tavanı `showcaseSlotsFor`e bağlandı);
+    /// ikizi burada duruyordu ve hiçbir hata vermeden "ödedin ama değişmedi"
+    /// üretirdi ([[feedback-ikiz-ekran]]).
+    ///
+    /// Tavan TEK KAYNAKTAN gelir: `CosmeticViewModel.showcaseSlots`
+    /// (sunucunun `/users/me/cosmetics` yanıtı). Katalog henüz yüklenmediyse
+    /// taban 3 varsayılır — yani regresyon yok.
     func toggleItem(_ itemId: String) {
         if let index = selectedItemIds.firstIndex(of: itemId) {
             selectedItemIds.remove(at: index)
-        } else if selectedItemIds.count < 3 {
+        } else if selectedItemIds.count < CosmeticViewModel.shared.showcaseSlots {
             selectedItemIds.append(itemId)
         }
     }

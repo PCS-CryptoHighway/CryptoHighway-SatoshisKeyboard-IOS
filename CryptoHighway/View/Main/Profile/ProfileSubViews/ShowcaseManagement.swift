@@ -10,6 +10,7 @@ struct ShowcaseManagement: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var userVM: UserViewModel
     @StateObject private var showcaseVM = ShowcaseViewModel()
+    @ObservedObject private var cosmeticVM = CosmeticViewModel.shared
 
     var body: some View {
         ZStack {
@@ -39,7 +40,11 @@ struct ShowcaseManagement: View {
 
                     // Title + slot counter
                     HStack {
-                        Text(AppLocale.t("showcase.threeSlot"))
+                        // 🔴 "3 Slotluk Vitrin" SABİT sayı taşıyordu; slot
+                        // satın alınabilir olunca o başlık YALAN söylerdi.
+                        // Sayı tek kaynaktan (sunucu) okunur.
+                        Text(String(format: AppLocale.t("showcase.nSlot", value: "%d-Slot Display"),
+                                    cosmeticVM.showcaseSlots))
                             .font(.dmSans(normalize(20), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                         Spacer()
@@ -126,6 +131,8 @@ struct ShowcaseManagement: View {
                             .padding(.horizontal, normalizeWidth(16))
                     }
 
+                        slotSatinAlmaSeridi
+
                         Spacer()
                             .frame(height: normalizeHeight(32))
                     }
@@ -135,8 +142,70 @@ struct ShowcaseManagement: View {
         .onAppear {
             showcaseVM.fetchShowcase()
             userVM.getUserItems(forceRefresh: true)
+            // [52] — slot tavanı ve fiyat SUNUCUDAN. Bu çağrı olmadan
+            // `toggleItem` taban 3'e düşer ve satın alınmış slot İŞLEMEZ.
+            cosmeticVM.fetchIfStale()
         }
         .pageTitle(AppLocale.t("page.showcase"))
+    }
+
+    /// [52] — SLOT SATIN ALMA ŞERİDİ (Reader kararı 2026-08-23).
+    ///
+    /// Gold sink; USD SKU YOK. Fiyat SUNUCUDAN gelir — burada hiçbir sayı
+    /// yazılı değil. Tavana ulaşılınca şerit HİÇ ÇİZİLMEZ: satın alınacak
+    /// bir şey yokken buton göstermek ölü butondur.
+    @ViewBuilder
+    private var slotSatinAlmaSeridi: some View {
+        if let fiyat = cosmeticVM.catalog?.showcase.nextPriceGold {
+            Button {
+                hapticFeedback()
+                cosmeticVM.buySlot()
+            } label: {
+                HStack(spacing: normalizeWidth(10)) {
+                    Image(systemName: "plus.rectangle.on.rectangle")
+                        .font(.system(size: normalize(14), weight: .semibold))
+                        .foregroundStyle(Color.brandAmber)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(LocalizedStringKey("showcase.slot.buy.title"))
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color.brandAmber.opacity(0.9))
+                            .tracking(2)
+                        Text(LocalizedStringKey("showcase.slot.buy.body"))
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.75))
+                    }
+
+                    Spacer(minLength: 0)
+
+                    if cosmeticVM.isPurchasing {
+                        ProgressView().tint(Color.brandAmber)
+                    } else {
+                        // Fiyat GERÇEK: sunucunun verdiği sayı basılır.
+                        Text(verbatim: "\(fiyat)")
+                            .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color.brandAmber)
+                            .monospacedDigit()
+                        Image("gold_icon")
+                            .resizable()
+                            .frame(width: normalize(14), height: normalize(14))
+                    }
+                }
+                .padding(.horizontal, normalizeWidth(14))
+                .padding(.vertical, normalizeHeight(12))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
+                        .fill(Color.brandAmber.opacity(0.06))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
+                                .stroke(Color.brandAmber.opacity(0.25), lineWidth: 1)
+                        )
+                )
+                .padding(.horizontal, normalizeWidth(16))
+            }
+            .buttonStyle(LFAPressStyle())
+            .disabled(cosmeticVM.isPurchasing)
+        }
     }
 
     /// Vitrin-1 — sergi item'ını envanterdeki gerçek kayda bağlar: ShowcaseItem
