@@ -155,6 +155,26 @@
     {
       "displayPrice": "4.99",
       "familyShareable": false,
+      "internalID": "6804338812",
+      "localizations": [
+        {
+          "description": "Highway Pass Premium S3 (virtual in-game content, simulated only)",
+          "displayName": "Highway Pass Premium S3",
+          "locale": "tr"
+        },
+        {
+          "description": "Highway Pass Premium S3 (virtual in-game content, simulated only)",
+          "displayName": "Highway Pass Premium S3",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.cryptohighway.pack.hpremium.s3",
+      "referenceName": "Highway Pass Premium S3",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "4.99",
+      "familyShareable": false,
       "internalID": "6758094701",
       "localizations": [
         {
