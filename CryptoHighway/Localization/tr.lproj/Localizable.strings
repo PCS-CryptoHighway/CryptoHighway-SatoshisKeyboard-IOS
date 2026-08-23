@@ -3182,3 +3182,5 @@
 "consent.marketing.title" = "Pazarlama iletileri";
 "consent.marketing.body" = "Sana kampanya, teklif ve haber gönderebiliriz. Bu ekrandan istediğin an vazgeçebilirsin — ret anında işler.";
 "consent.marketing.accept" = "Onaylıyorum";
+"consent.marketing.withdraw" = "İstediğin an bu ekrandan vazgeçebilirsin. Ret anında işler.";
+"consent.marketing.saving" = "KAYDEDİLİYOR…";

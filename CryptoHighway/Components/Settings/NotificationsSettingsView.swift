@@ -117,18 +117,11 @@ struct NotificationsSettingsView: View {
         .presentationDragIndicator(.visible)
         // W8 — kullanıcı dokunuşunda teyitli autosave (tek onChange; Bool
         // dizisi Equatable). Programatik doldurma togglesHydrated ile ayrık.
-        .alert(AppLocale.t("consent.marketing.title"), isPresented: $rizaSoruluyor) {
-            Button(AppLocale.t("consent.marketing.accept")) {
-                // Onay ALINDIKTAN sonra: önce rıza KAYDI, sonra tercih.
-                // Ters sıra olsaydı, kayıt düşerse toggle açık kalır ve
-                // yine "açık ama kapalı" durumu doğardı.
-                consentVM.grant(source: "SETTINGS") { ok in
-                    if ok { topicMarketing = true }
-                }
-            }
-            Button(AppLocale.t("common.cancel"), role: .cancel) { }
-        } message: {
-            Text(LocalizedStringKey("consent.marketing.body"))
+        // §10 C·SOR — izin KARTI (alert DEĞİL). Gerekçe kartın başlığında:
+        // `rdl_alert_guard` sistem alert'ini reddediyor ve runbook §10 zaten
+        // "izin kartı" diyor; hukuki metin bir alert gövdesine sığmaz.
+        .sheet(isPresented: $rizaSoruluyor) {
+            MarketingConsentSheet(onGranted: { topicMarketing = true })
         }
         .onChange(of: [isBackendPushEnabled, topicSystem, topicMarket,
                        topicTrade, topicMarketing, topicSocial]) { _, _ in

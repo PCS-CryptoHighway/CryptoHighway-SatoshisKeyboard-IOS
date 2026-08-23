@@ -3258,3 +3258,5 @@
 "consent.marketing.title" = "Marketing messages";
 "consent.marketing.body" = "We may send you campaigns, offers and news. You can withdraw at any time from this screen — withdrawal takes effect immediately.";
 "consent.marketing.accept" = "I agree";
+"consent.marketing.withdraw" = "You can withdraw at any time from this screen. Withdrawal takes effect immediately.";
+"consent.marketing.saving" = "SAVING…";
