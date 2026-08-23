@@ -18,7 +18,25 @@ struct CaravanBuyCard: View {
 
         var icon: String {
             switch self {
-            case .gold: return "gold-coin"
+            // 🔴 `gold-coin` DEĞİL — o varlığın gömülü PNG'si BOZUK (2026-08-23).
+            //
+            // `Images/gold-coin.imageset/gold-icon.svg` bir SVG değil, SVG
+            // kılığında 160×160 bir PNG: `<image href="data:image/png;base64,…">`.
+            // Ve o base64 KESİK — `IDAT` chunk'ı 18.953 bayt bildiriyor, dosyada
+            // 17.903 bayt var, `IEND` hiç yok (~1 KB eksik). Yani zlib akışı
+            // yarıda bitiyor; çözücü ya kısmi çiziyor ya hiç çizmiyor.
+            //
+            // Kusur `AssetCatalogSimulatorAgent`in build çıktısında
+            // *"The file couldn't be opened"* diye görünüyordu — ama build
+            // **SUCCEEDED** diyordu, yani kimse durmuyordu. Varlık bir kez
+            // 0 bayt eklenmiş (`9ac89a1`), sonra EKSİK doldurulmuştu (`db65943`).
+            //
+            // Yerine konan `gold_icon` UYDURULMUŞ bir seçim değil: SAF VEKTÖR
+            // (1 KB, 9 düğüm, gömülü raster yok) ve zaten CANLI kullanımda
+            // (`TerminalValueCard`, `CustomAsyncImage`). Yani bu kart artık
+            // oyunun geri kalanıyla AYNI Gold glifini gösteriyor — bozuk
+            // ikizini değil ([[feedback-ikiz-ekran]]).
+            case .gold: return "gold_icon"
             case .usd: return "dolarLayer"
             }
         }
