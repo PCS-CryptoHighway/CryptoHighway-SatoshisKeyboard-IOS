@@ -64,6 +64,7 @@ struct LFAItemEquipSection: View {
 
     private func equipSlotCard(slot: Int, item: EquippedGameItem?) -> some View {
         Button {
+            SFXManager.shared.haptic(.selectionChange)
             selectedSlot = slot
             if item != nil {
                 showActionSheet = true
@@ -163,6 +164,7 @@ struct LFAItemEquipSection: View {
                     LazyVStack(spacing: normalizeHeight(8)) {
                         ForEach(pickerItems) { item in
                             Button {
+                                hapticFeedback()
                                 guard let slot = selectedSlot else { return }
                                 lfaVM.equipItem(userItemId: item.id, slot: slot, tier: item.tierInfo.tier, itemCode: item.itemCode) {
                                     showPickerSheet = false

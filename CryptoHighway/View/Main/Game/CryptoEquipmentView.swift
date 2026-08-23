@@ -266,6 +266,7 @@ struct CryptoEquipmentView: View {
                     LazyVStack(spacing: normalizeHeight(8)) {
                         ForEach(pickerItems) { item in
                             Button {
+                                hapticFeedback()
                                 guard let slot = selectedSlot else { return }
                                 lfaVM.equipCryptoItem(userItemId: item.id, slot: slot) {
                                     showPickerSheet = false

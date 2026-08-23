@@ -1,16 +1,15 @@
-190
+180
 # [203] DOKUNUŞ HİSSİ TABANI — "hepsine sırayla" kararının ölçülebilir hâli.
 # CIRCIR: sayı ARTAMAZ, düştükçe bu dosya AYNI COMMIT'te güncellenir.
 #
-# 190 = 2026-08-23. Yol: 243 (yanlış, iki desen) → 209 (kapsam düzeltildi,
-# 34 yanlış pozitif) → 190 (Forge 6 + Terminal ailesi 18 işlendi).
+# 180 = 2026-08-23. Yol: 243 (YANLIŞ — iki desen) → 209 (kapsam düzeltildi,
+# 34 yanlış pozitif) → 190 (Terminal) → 180 (Envanter ailesi).
 #
-# ⚠ İLK TABAN 243'TÜ VE YANLIŞTI: nöbet yalnız `hapticFeedback()` ve
-# `SFXManager.haptic()` arıyordu. Terminal taranınca `HapticManager.fire(` ve
-# `playEnhanced(` çıktı. Yanlış bir taban cırcırı anlamsız kılar — erime
-# gerçekleşmeden "düştü" der.
+# ⚠ İLK TABAN 243'TÜ VE YANLIŞTI: nöbet `HapticManager.fire(` ve
+# `playEnhanced(` yollarını görmüyordu. Yanlış bir taban cırcırı anlamsız
+# kılar — erime gerçekleşmeden "düştü" der.
 #
-# ⚠ Kalan 190'in tamamı kusur DEĞİL. Ayıklama EROZYONLA: muaf olana
+# ⚠ Kalan 180'in tamamı kusur DEĞİL. Ayıklama EROZYONLA: muaf olana
 # `his:[YOK]` mührü + GEREKÇE yazılır ve taban düşer. Muafiyet kayda geçer.
 #
-# SIRA (Reader): Forge ✅ → Terminal ✅ → Envanter → …
+# SIRA (Reader): Forge ✅ → Terminal ✅ → Envanter ✅ → …

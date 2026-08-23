@@ -100,6 +100,7 @@ struct ItemDropPopup: View {
                 Color.black.opacity(overlayOpacity)
                     .ignoresSafeArea()
                     .contentShape(Rectangle())
+                    // his:[YOK] — tören kapatma. Drop kutlaması ZATEN dolu duyulu (ışık+ses+haptik); kapatma dokunuşuna ek his gürültü olur ve tören zamanlamasına dokunmak YASAK.
                     .onTapGesture { dismissNow() }
             }
 
@@ -107,6 +108,7 @@ struct ItemDropPopup: View {
             case .basic:
                 basicToast
                     .contentShape(Rectangle())
+                    // his:[YOK] — tören kapatma. Drop kutlaması ZATEN dolu duyulu (ışık+ses+haptik); kapatma dokunuşuna ek his gürültü olur ve tören zamanlamasına dokunmak YASAK.
                     .onTapGesture { dismissNow() }
             case .normal:
                 refinedCard(
@@ -116,6 +118,7 @@ struct ItemDropPopup: View {
                     particleCount: 0
                 )
                 .contentShape(Rectangle())
+                // his:[YOK] — tören kapatma. Drop kutlaması ZATEN dolu duyulu (ışık+ses+haptik); kapatma dokunuşuna ek his gürültü olur ve tören zamanlamasına dokunmak YASAK.
                 .onTapGesture { dismissNow() }
             case .paragon:
                 // 2026-05-10 RDL — glow 0.18 → 0.14, particle 12 → 6.
@@ -129,6 +132,7 @@ struct ItemDropPopup: View {
                     particleCount: 6
                 )
                 .contentShape(Rectangle())
+                // his:[YOK] — tören kapatma. Drop kutlaması ZATEN dolu duyulu (ışık+ses+haptik); kapatma dokunuşuna ek his gürültü olur ve tören zamanlamasına dokunmak YASAK.
                 .onTapGesture { dismissNow() }
             case .ancient:
                 // 2026-05-10 RDL — glow 0.28 → 0.20, particle 20 → 8.
@@ -140,6 +144,7 @@ struct ItemDropPopup: View {
                     showBeam: true
                 )
                 .contentShape(Rectangle())
+                // his:[YOK] — tören kapatma. Drop kutlaması ZATEN dolu duyulu (ışık+ses+haptik); kapatma dokunuşuna ek his gürültü olur ve tören zamanlamasına dokunmak YASAK.
                 .onTapGesture { dismissNow() }
             case .primalAncient:
                 // 2026-05-10 RDL — glow 0.42 → 0.30, particle 30 → 12.
@@ -154,6 +159,7 @@ struct ItemDropPopup: View {
                     showBeam: true
                 )
                 .contentShape(Rectangle())
+                // his:[YOK] — tören kapatma. Drop kutlaması ZATEN dolu duyulu (ışık+ses+haptik); kapatma dokunuşuna ek his gürültü olur ve tören zamanlamasına dokunmak YASAK.
                 .onTapGesture { dismissNow() }
             }
         }

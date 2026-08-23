@@ -580,6 +580,7 @@ struct Inventory: View {
             Button {
                 // Plan §51 — Plan §44 defect fix. BottomTab.lfa tab bar'dan
                 // kaldırıldı; LFAPlayView push destination olarak kayıtlı.
+                hapticFeedback()
                 router.pushLFA()
             } label: {
                 HStack(spacing: 6) {
