@@ -3244,3 +3244,6 @@
 "pricesheet.duration.hours.other" = "%d hours";
 "pricesheet.duration.min.zero" = "min";
 "pricesheet.duration.min.other" = "%d min";
+"season.guest.notice.title" = "THE CLIMB COUNTS";
+"season.guest.notice.body" = "Your HXP is being recorded. Rewards need a name to land on — link your account before the season closes.";
+"season.guest.notice.cta" = "LINK ACCOUNT";

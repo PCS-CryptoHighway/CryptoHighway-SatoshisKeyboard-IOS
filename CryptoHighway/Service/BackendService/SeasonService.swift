@@ -90,6 +90,25 @@ struct SeasonHomeData: Decodable {
     /// Yalnız GERÇEKTEN toplanacak ödülü olan geçmiş sezonlar gelir —
     /// boş bir arşiv girişi ölü buton olurdu. Alan yoksa/boşsa hiç çizilmez.
     let pendingArchives: [SeasonArchiveDTO]?
+
+    /// GEREK-1076 — bu hesap sezon ödülünü TOPLAYABİLİR Mİ (2026-08-23).
+    ///
+    /// `false` → misafir, ya da bağlanmış-ama-doğrulanmamış hesap. Sunucu
+    /// `claimReward`ı zaten 403 `ACCOUNT_LINK_REQUIRED` ile kapatıyor;
+    /// eksik olan ÖNCEDEN SÖYLEMEKTİ. Ölçülen hâl: misafir şeridi görüyor,
+    /// HXP kazanıyor, kademe ilerliyor ve **ancak claim'e bastığında**
+    /// duvara çarpıyordu. Emek harcandıktan SONRA söylemek, hiç
+    /// söylememenin pahalı biçimidir — kaybedilen ödül değil, o ödüle
+    /// harcanan ZAMANDIR.
+    ///
+    /// ⚠ İSTEMCİ BU KARARI TÜRETEMEZ: `linkedAt` bu modelde yok ve olsaydı
+    /// bile kural iki yerde yazılmış olurdu, biri değişince öteki yalan
+    /// söylerdi. Karar sunucunun; burası yalnız okur.
+    ///
+    /// Opsiyonel: eski sunucu sürümüne karşı çözümleme kırılmasın. `nil`
+    /// → **uygun varsayılır** (regresyon yok); uyarı yalnız açık `false`ta
+    /// çizilir. *Bilinmeyeni kısıt saymak, bilmeyen oyuncuyu cezalandırırdı.*
+    let rewardEligible: Bool?
 }
 
 struct SeasonHomeResponse: Decodable { let data: SeasonHomeData }

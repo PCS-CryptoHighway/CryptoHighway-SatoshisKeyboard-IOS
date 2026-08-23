@@ -3168,3 +3168,6 @@
 "pricesheet.duration.hours.other" = "%d saat";
 "pricesheet.duration.min.zero" = "dk";
 "pricesheet.duration.min.other" = "%d dk";
+"season.guest.notice.title" = "TIRMANIŞ SAYILIYOR";
+"season.guest.notice.body" = "HXP'in kaydediliyor. Ödüllerin ineceği bir isim gerekiyor — sezon kapanmadan hesabını bağla.";
+"season.guest.notice.cta" = "HESABI BAĞLA";

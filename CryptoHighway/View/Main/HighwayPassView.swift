@@ -77,6 +77,11 @@ struct HighwayPassView: View {
             VStack(spacing: normalizeHeight(18)) {
                 header(season: season, progress: progress, finalWindow: finalWindow, closingAccent: closingAccent)
 
+                // GEREK-1076 — ÖNCE UYARI, SONRA SATIŞ. Şerit CTA'dan ÖNCE
+                // gelir: ödülü toplayamayacak bir hesaba önce pass satmak,
+                // kusuru büyütmek olurdu.
+                guestRewardNotice
+
                 // CTA yalnız SATILABİLİRSE çizilir (bkz. SeasonInfoDTO
                 // `premiumPurchasable`). `hasPremium` şeridin VARLIĞINI
                 // söyler — kilitli tier'lar onunla çizilmeye devam eder.
@@ -278,6 +283,76 @@ struct HighwayPassView: View {
     /// deseni (`PulseCollectStrip` emsali). Sahte aciliyet yok, geri sayım yok;
     /// yalnız GERÇEK sayı. Aksan brandGold DEĞİL: altın yalnız kazanılmışın
     /// dili ve burada henüz alınmamış bir şeyden söz ediliyor.
+    /// GEREK-1076 — MİSAFİRE **ÖNCEDEN** SÖYLENİR (2026-08-23).
+    ///
+    /// Kural iki yarımdı ve yalnız biri kapalıydı: sunucu `claimReward`ı
+    /// 403 `ACCOUNT_LINK_REQUIRED` ile zaten kapatıyordu, ama bunu ancak
+    /// oyuncu **butona bastığında** söylüyordu. Ölçülen hâl: misafir şeridi
+    /// görüyor, HXP kazanıyor, kademe ilerliyor — ve duvara en sonda
+    /// çarpıyordu. *Emek harcandıktan SONRA söylemek, hiç söylememenin
+    /// pahalı biçimidir; kaybedilen ödül değil, o ödüle harcanan ZAMANDIR.*
+    ///
+    /// ⚠ METİN YALAN SÖYLEMİYOR, KODA KARŞI ÖLÇÜLDÜ: `tickSeasonXp`te
+    /// misafir kapısı **yok** — HXP gerçekten birikiyor. Yani *"tırmanış
+    /// sayılıyor"* bir teselli cümlesi değil, [KANIT] etiketli bir olgudur.
+    /// Kilidi sadece ÖDÜL taşıyor.
+    ///
+    /// Karar sunucunun: `rewardEligible` yalnız açık `false` iken çizer.
+    /// `nil` (eski sunucu) → çizilmez; *bilinmeyeni kısıt saymak, bilmeyen
+    /// oyuncuyu cezalandırırdı.*
+    @ViewBuilder
+    private var guestRewardNotice: some View {
+        if vm.home?.rewardEligible == false {
+            Button {
+                hapticFeedback()
+                // Köprü zaten var; huni sayımı TEK noktada (MainTabView'ın
+                // `.presentAccountLink` alıcısı) — burada saymıyoruz, yoksa
+                // paydayı şişirirdik.
+                NotificationCenter.default.post(name: .presentAccountLink, object: "season")
+            } label: {
+                HStack(spacing: normalizeWidth(10)) {
+                    Image(systemName: "person.crop.circle.badge.exclamationmark")
+                        .font(.system(size: normalize(14), weight: .semibold))
+                        .foregroundStyle(Color.brandAmber)
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(LocalizedStringKey("season.guest.notice.title"))
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color.brandAmber.opacity(0.9))
+                            .tracking(2)
+                        Text(LocalizedStringKey("season.guest.notice.body"))
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.85))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .multilineTextAlignment(.leading)
+                    }
+
+                    Spacer(minLength: 0)
+
+                    Text(LocalizedStringKey("season.guest.notice.cta"))
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color.brandAmber)
+                        .tracking(1.2)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: normalize(10), weight: .bold))
+                        .foregroundStyle(Color.brandAmber.opacity(0.7))
+                }
+                .padding(.horizontal, normalizeWidth(14))
+                .padding(.vertical, normalizeHeight(12))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
+                        .fill(Color.brandAmber.opacity(0.07))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
+                                .stroke(Color.brandAmber.opacity(0.28), lineWidth: 1)
+                        )
+                )
+                .padding(.horizontal, normalizeWidth(16))
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
     @ViewBuilder
     private var pendingArchivesStrip: some View {
         let archives = vm.home?.pendingArchives ?? []
