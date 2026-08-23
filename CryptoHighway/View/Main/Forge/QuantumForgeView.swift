@@ -444,6 +444,7 @@ struct QuantumForgeView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.5))
 
             Button {
+                hapticFeedback()
                 showItemPicker = true
             } label: {
                 HStack(spacing: normalizeWidth(8)) {
@@ -492,6 +493,7 @@ struct QuantumForgeView: View {
         VStack(spacing: normalizeHeight(12)) {
             // Current item with tier frame
             Button {
+                hapticFeedback()
                 showItemPicker = true
             } label: {
                 VStack(spacing: normalizeHeight(8)) {
@@ -807,6 +809,7 @@ struct QuantumForgeView: View {
             if !vm.useCopyScroll {
                 // Sacrifice item slot
                 Button {
+                    hapticFeedback()
                     showSacrificePicker = true
                 } label: {
                     HStack(spacing: normalizeWidth(12)) {
@@ -859,6 +862,11 @@ struct QuantumForgeView: View {
             // Copy Scroll toggle
             if vm.isCopyScrollAllowed {
                 Button {
+                    // Boost stepper ile AYNI his: bu da bir SEÇİM değişimi,
+                    // bir onay değil. `hapticFeedback()` burada fazla ağır
+                    // olurdu — üç duyu grameri şiddeti eylemin ağırlığına
+                    // bağlar (ana forge ≠ toggle).
+                    SFXManager.shared.haptic(.selectionChange)
                     vm.toggleCopyScroll()
                 } label: {
                     HStack(spacing: normalizeWidth(12)) {
@@ -1049,6 +1057,12 @@ struct QuantumForgeView: View {
     private var forgeButton: some View {
         VStack(spacing: normalizeHeight(6)) {
             Button {
+                // 🔴 OYUNUN EN AĞIR EYLEMİ SESSİZDİ (2026-08-23 ölçümü).
+                // `ForgeAnimationOverlay` SONUCU duyuluyor ama dokunuşun
+                // kendisi hiçbir şey söylemiyordu — oyuncu Gold + scroll
+                // harcayıp bir şey olup olmadığını ancak tören başlayınca
+                // anlıyordu. Üç duyu yasası: eylem ANINDA cevap verir.
+                hapticFeedback()
                 vm.forge()
             } label: {
                 HStack(spacing: normalizeWidth(8)) {
@@ -1213,6 +1227,7 @@ struct QuantumForgeView: View {
                         // Actionable alternative — single tap dismisses
                         // picker and toggles Copy Scroll on the main page.
                         Button {
+                            SFXManager.shared.haptic(.selectionChange)
                             vm.toggleCopyScroll()
                             showSacrificePicker = false
                         } label: {

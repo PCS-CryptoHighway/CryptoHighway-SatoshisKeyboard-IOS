@@ -1,0 +1,14 @@
+243
+# [203] DOKUNUŞ HİSSİ TABANI — Reader'ın "hepsine sırayla gireceğiz" kararının
+# ölçülebilir hâli. CIRCIR: sayı ARTAMAZ, düştükçe bu dosya AYNI COMMIT'te
+# güncellenir.
+#
+# 243 = 2026-08-23, Forge (6 nokta) kapatıldıktan SONRA ölçülen bakiye.
+# 409 dokunulur tetiğin %59'u.
+#
+# ⚠ 243'ün TAMAMI kusur DEĞİLDİR: içinde kapatma okları, nav geri butonları
+# ve sekme değişimleri var — onlar kendi geri bildirimlerini taşır. Ayıklama
+# EROZYONLA yapılır: her tur bir yüzey işlenir, muaf olanlara `his:[YOK]`
+# mührü + gerekçe yazılır ve taban düşer. Muafiyet ucuz değildir, kayda geçer.
+#
+# SIRA (Reader): Forge ✅ → Terminal → Envanter → …
