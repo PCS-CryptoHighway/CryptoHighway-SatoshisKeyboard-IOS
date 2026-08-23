@@ -130,6 +130,7 @@ struct ApplySignalSheet: View {
 
                     // Reset to default
                     Button {
+                        SFXManager.shared.haptic(.selectionChange)
                         resetAllocations()
                     } label: {
                         Text("Reset to Signal Default")
@@ -139,6 +140,7 @@ struct ApplySignalSheet: View {
                 }
 
                 // Cancel
+                // his:[YOK] — iptal; sheet kapanır ve kapanışın kendisi geri bildirimdir.
                 Button {
                     onCancel()
                 } label: {
@@ -213,6 +215,7 @@ private struct AssetAllocationRow: View {
                         .foregroundStyle(.colorTextDark.opacity(0.3))
                     Spacer()
                     Button {
+                        SFXManager.shared.haptic(.selectionChange)
                         allocation = defaultPercentage
                     } label: {
                         Text("Reset")

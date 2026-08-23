@@ -46,6 +46,8 @@ struct TradeItem: View {
 
             Button {
                 //Close Trade
+                // Para hareketi — pozisyon kapatma. His ŞART.
+                hapticFeedback()
                 closeTrade()
             } label: {
                 Image("CaretCircleRight")
@@ -113,6 +115,7 @@ struct InteractiveTradeItem: View {
             if isInteractive {
                 Button {
                     //Accept Action
+                    hapticFeedback()
                     acceptAction()
                 } label: {
                     Image("acceptButton")
@@ -126,6 +129,7 @@ struct InteractiveTradeItem: View {
 
                 Button {
                     //Reject Action
+                    hapticFeedback()
                     rejectAction()
                 } label: {
                     Image("rejectButton")
@@ -144,6 +148,7 @@ struct InteractiveTradeItem: View {
             // (sunucu 2026-08-17'de onarıldı, istemcide karşılığı YOKTU).
             if let cancelAction {
                 Button {
+                    hapticFeedback()
                     cancelAction()
                 } label: {
                     Image("rejectButton")

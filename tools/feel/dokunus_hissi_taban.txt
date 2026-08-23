@@ -1,14 +1,16 @@
-243
-# [203] DOKUNUŞ HİSSİ TABANI — Reader'ın "hepsine sırayla gireceğiz" kararının
-# ölçülebilir hâli. CIRCIR: sayı ARTAMAZ, düştükçe bu dosya AYNI COMMIT'te
-# güncellenir.
+190
+# [203] DOKUNUŞ HİSSİ TABANI — "hepsine sırayla" kararının ölçülebilir hâli.
+# CIRCIR: sayı ARTAMAZ, düştükçe bu dosya AYNI COMMIT'te güncellenir.
 #
-# 243 = 2026-08-23, Forge (6 nokta) kapatıldıktan SONRA ölçülen bakiye.
-# 409 dokunulur tetiğin %59'u.
+# 190 = 2026-08-23. Yol: 243 (yanlış, iki desen) → 209 (kapsam düzeltildi,
+# 34 yanlış pozitif) → 190 (Forge 6 + Terminal ailesi 18 işlendi).
 #
-# ⚠ 243'ün TAMAMI kusur DEĞİLDİR: içinde kapatma okları, nav geri butonları
-# ve sekme değişimleri var — onlar kendi geri bildirimlerini taşır. Ayıklama
-# EROZYONLA yapılır: her tur bir yüzey işlenir, muaf olanlara `his:[YOK]`
-# mührü + gerekçe yazılır ve taban düşer. Muafiyet ucuz değildir, kayda geçer.
+# ⚠ İLK TABAN 243'TÜ VE YANLIŞTI: nöbet yalnız `hapticFeedback()` ve
+# `SFXManager.haptic()` arıyordu. Terminal taranınca `HapticManager.fire(` ve
+# `playEnhanced(` çıktı. Yanlış bir taban cırcırı anlamsız kılar — erime
+# gerçekleşmeden "düştü" der.
 #
-# SIRA (Reader): Forge ✅ → Terminal → Envanter → …
+# ⚠ Kalan 190'in tamamı kusur DEĞİL. Ayıklama EROZYONLA: muaf olana
+# `his:[YOK]` mührü + GEREKÇE yazılır ve taban düşer. Muafiyet kayda geçer.
+#
+# SIRA (Reader): Forge ✅ → Terminal ✅ → Envanter → …

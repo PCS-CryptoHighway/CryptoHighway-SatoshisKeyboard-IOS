@@ -8,20 +8,21 @@ gireceğiz**."* Bu bir tek-seferlik kalem değil bir SIRA — ve bir sıra ancak
 ölçülebilirse yürür. Aksi hâlde her tur "biraz daha iyileştirdim" denir ve
 hiç kimse nerede olduğumuzu bilmez.
 
-İlk ölçüm (Forge kapatıldıktan SONRA):
-    409 dokunulur tetik · 243'ü HİSSİZ (%59) · 141 dosya
+Ölçüm (Forge kapatıldıktan SONRA, DÖRT haptik yolu birden aranarak):
+    409 dokunulur tetik · 209'u HİSSİZ (%51) · Terminal ailesi dahil
 
-"Her yer feeling sweep" bir kez koşmuştu; bu sayı onun bugünkü bakiyesidir.
+⚠ İlk sayı **243**'tü ve YANLIŞTI: nöbet yalnız iki yol arıyordu. Terminal
+ailesi taranınca iki yol daha çıktı ve 34 kalem yanlış pozitif oldu. Taban
+o gün düzeltildi — *yanlış bir taban, cırcırı anlamsız kılar: erime
+gerçekleşmeden "düştü" der.*
 
 ═══ NE SAYAR ════════════════════════════════════════════════════════════════
 `Button {` ya da `.onTapGesture` — ve ardından 20 satır içinde hiçbir haptik
 çağrısı yoksa HİSSİZ sayılır.
 
-⚠ İKİ HAPTİK YOLU BİRDEN aranır. İlk taramamda yalnız `hapticFeedback()`
-arayıp 8 kusur "bulmuştum"; ikisi yanlıştı çünkü bu depoda ikinci bir yol
-var: `SFXManager.shared.haptic(.selectionChange)` — boost stepper onu
-kullanıyor ve GERÇEKTEN duyulu. *Bir yokluk iddiası, yönteminin kapsamı
-kadar geçerlidir* ([[feedback-yokluk-iddiasi]]).
+⚠ DÖRT geri bildirim yolu birden aranır (aşağıdaki `HAPTIK` desenine bak).
+Kapsam bir günde İKİ KEZ genişletildi ve her seferinde sayı düştü —
+yani "kusur" sanılan şeyin bir kısmı hep DOĞRUYDU.
 
 ═══ MUAFİYET — gerekçeli, greplenebilir ════════════════════════════════════
 Her dokunuşun his taşıması GEREKMEZ: bir `xmark` kapatma, bir nav geri oku,
@@ -43,7 +44,25 @@ KAYNAK = KOK / 'CryptoHighway'
 TABAN = Path(__file__).resolve().parent / 'dokunus_hissi_taban.txt'
 
 TETIK = re.compile(r'\bButton\s*\{|\.onTapGesture')
-HAPTIK = re.compile(r'hapticFeedback\(|SFXManager\.shared\.haptic\(|sensoryFeedback')
+# 🔴 DÖRT YOL BİRDEN — nöbetin kendi kusuru iki kez düzeltildi (2026-08-23).
+#
+# İlk yazım yalnız `hapticFeedback()` arıyordu → Forge'da 2 yanlış pozitif.
+# İkinci ölçüm (Terminal ailesi) İKİ YOL DAHA ortaya çıkardı ve tabanın
+# YANLIŞ olduğunu gösterdi:
+#   · `HapticManager.fire(.tap)`        → haptik VERİR (SelectPairSheet, …)
+#   · `SFXManager.shared.playEnhanced(` → SES verir; `haptic:` parametresi
+#     varsa haptik de. Ses de bir geri bildirimdir — "sessiz" değildir.
+#
+# Bu yüzden nöbetin adı HAPTİK değil HİS'tir: aranan şey "hiçbir duyunun
+# cevap vermemesi". Üç duyu yasası ışık+ses+haptik der; burada ses ve haptik
+# ölçülür (ışık görsel denetimin işi).
+#
+# ⚠ Ders bir günde DÖRT kez tekrarladı: bir yokluk iddiası, yönteminin
+# KAPSAMI kadar geçerlidir ([[feedback-yokluk-iddiasi]]).
+HAPTIK = re.compile(
+    r'hapticFeedback\(|SFXManager\.shared\.haptic\(|sensoryFeedback|'
+    r'HapticManager\.fire\(|playEnhanced\(|SFXManager\.shared\.play\('
+)
 MUAFIYET = re.compile(r'his:\[YOK\]')
 
 

@@ -71,6 +71,12 @@ struct TerminalNumpad: View {
         LazyVGrid(columns: columns, spacing: normalizeHeight(8)) {
             ForEach(keypadData.flatMap { $0 }, id: \.id) { item in
                 Button {
+                    // 🔴 HER RAKAM SESSİZDİ (2026-08-23). Bu ekranın EN YOĞUN
+                    // dokunuşu: miktar yazmak. Hissiz bir tuş takımı, yazının
+                    // ekrana geçip geçmediğini ancak GÖZLE doğrulatır — oyuncu
+                    // her rakamdan sonra yukarı bakar. Seçim hissi (impact değil)
+                    // çünkü rakam bir onay değil bir SEÇİMDİR.
+                    SFXManager.shared.haptic(.selectionChange)
                     handleTap(item)
                 } label: {
                     ZStack {

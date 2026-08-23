@@ -150,6 +150,7 @@ struct PriceSheet: View {
                     Spacer()
 
                     Button {
+                        SFXManager.shared.haptic(.selectionChange)
                         withAnimation(.easeInOut(duration: 0.2)) {
                             showExpiryActionSheet.toggle()
                         }
@@ -298,6 +299,7 @@ struct PriceSheet: View {
                 .opacity(isExpiryWindowValid ? 1 : 0.5)
 
                 Button {
+                    SFXManager.shared.haptic(.selectionChange)
                     withAnimation {
                         isNumpadVisible.toggle()
                     }
@@ -362,6 +364,7 @@ struct PriceSheet: View {
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture {
+                        SFXManager.shared.haptic(.selectionChange)
                         withAnimation(.easeInOut(duration: 0.2)) {
                             showExpiryActionSheet = false
                         }
@@ -566,6 +569,7 @@ struct PriceSheet: View {
                 index,
                 option in
                 Button {
+                    SFXManager.shared.haptic(.selectionChange)
                     withAnimation(.easeInOut(duration: 0.2)) {
                         selectedExpiry = option
                         showExpiryActionSheet = false

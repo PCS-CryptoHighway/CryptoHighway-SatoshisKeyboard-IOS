@@ -213,6 +213,7 @@ struct TerminalCaravanView: View {
                     .focused($searchFocused)
 
                 if !searchText.isEmpty {
+                    // his:[YOK] — sheet kapatma (xmark) — kapanış hareketi zaten cevap veriyor.
                     Button { searchText = "" } label: {
                         Image(systemName: "xmark.circle.fill")
                             .foregroundStyle(.colorTextDark.opacity(0.4))

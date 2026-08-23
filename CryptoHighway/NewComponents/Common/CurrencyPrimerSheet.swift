@@ -32,6 +32,7 @@ struct CurrencyPrimerSheet: View {
                         .font(.dmSans(normalize(20), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     Spacer()
+                    // his:[YOK] — sheet kapatma (xmark). Kapanış animasyonunun kendisi geri bildirimdir; ek his gürültü olur.
                     Button { dismiss() } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: normalize(22)))
@@ -65,6 +66,8 @@ struct CurrencyPrimerSheet: View {
                 // çevirir; yeni bir vaat üretmez.
                 HStack(spacing: normalizeWidth(10)) {
                     Button {
+                        // Para yüzeyine giden yol — his ŞART (dismiss DEĞİL, CTA).
+                        hapticFeedback()
                         dismiss()
                         router.pushLFA()
                     } label: {
@@ -80,6 +83,7 @@ struct CurrencyPrimerSheet: View {
                     .buttonStyle(LFAPressStyle())
 
                     Button {
+                        hapticFeedback()
                         dismiss()
                         router.pushPurchase(tab: .gold)
                     } label: {

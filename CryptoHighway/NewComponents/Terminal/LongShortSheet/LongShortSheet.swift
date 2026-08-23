@@ -433,6 +433,7 @@ struct LongShortSheet: View {
             .padding(.top, normalizeHeight(2))
 
             Button {
+                hapticFeedback()
                 goToEquipScreen()
             } label: {
                 Text(AppLocale.t("trade.keyboard.equip"))
@@ -657,6 +658,7 @@ struct LongShortSheet: View {
         .contentShape(Rectangle())
         .onTapGesture {
             // Tap → numpad'i USD amount'a yönlendir.
+            SFXManager.shared.haptic(.selectionChange)
             isLimitPriceActive = false
         }
     }
@@ -710,6 +712,7 @@ struct LongShortSheet: View {
         )
         .contentShape(Rectangle())
         .onTapGesture {
+            SFXManager.shared.haptic(.selectionChange)
             isLimitPriceActive = true
         }
     }
