@@ -127,6 +127,20 @@ enum FunnelEvent: String {
     /// İKİSİ DE kullanıcının "geliştiricilerle paylaş" iznine bağlıdır ve
     /// çoğu kullanıcı onu açmaz — bu olay İZNE BAĞLI DEĞİLDİR.
     case memoryWarning = "memory_warning"
+
+    /// 🔴 TABAN FPS/HITCH ÖRNEĞİ — TALEP-05'in cihaz yarısı (2026-08-24).
+    ///
+    /// Kural yazılıydı ve ALETİ YOKTU: `karne/perf-taban-2026-08-22/OLCUM.md`
+    /// bugüne dek `OLCULEMEDI` ile duruyordu, çünkü ölçüm "birinin telefonda
+    /// HUD'a bakıp sayıyı yazması"na bağlıydı — ve o adım 479 commit boyunca
+    /// hiç gelmedi. Sessizliğin sebebi ölçümün zor olması değil, ÖLÇÜMÜN
+    /// KENDİSİNİ TAŞIYAN BİR YOL OLMAMASIYDI.
+    ///
+    /// Artık HUD açıkken taban kendiliğinden prod'a düşer: oyuncunun yaptığı
+    /// tek şey oynamaktır. props: `minFps` · `hitchMsPerSec` · `windows`.
+    /// ⚠ Isınma penceresi hariç en az 60 pencere (~30 sn) görülmeden
+    /// gönderilmez — kısa bir seansın "min"i oyunu değil aleti ölçer.
+    case perfSample = "perf_sample"
     /// 🔴 2026-08-17 — DÖNÜŞ KARTININ TETİK ORANI (plan §2B).
     ///
     /// `DojoReturnCardHost.tryPresent()` içinde HİÇBİR telemetri yoktu:

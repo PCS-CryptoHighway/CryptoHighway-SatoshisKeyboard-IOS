@@ -140,6 +140,12 @@ final class FPSMonitor: ObservableObject {
     /// orada biriken gecikme gerçekten yaşanmıştır, taban ise kalıcı bir
     /// rekordur; ikisinin kuralı bu yüzden farklıdır.
     private var windowsSeen: Int = 0
+    /// 🔴 TABAN TELEMETRİSİ (TALEP-05, 2026-08-24) — ölçüm ekranda kalmasın.
+    /// Kural ("taban alınmadan chrome dokunuşu land edilemez") yazılıydı ve
+    /// aleti yoktu: OLCUM.md 479 commit boyunca `OLCULEMEDI` kaldı çünkü
+    /// ölçüm birinin HUD'a bakıp sayıyı YAZMASINA bağlıydı. Artık HUD açıkken
+    /// taban kendiliğinden prod'a düşer.
+    private var sonGonderimPenceresi: Int = 0
 
     func start() {
         guard link == nil else { return }
@@ -155,6 +161,7 @@ final class FPSMonitor: ObservableObject {
         prevTarget = 0
         hitchAccumMs = 0
         windowsSeen = 0
+        sonGonderimPenceresi = 0
         minFps = 0
     }
 
@@ -169,6 +176,7 @@ final class FPSMonitor: ObservableObject {
         prevTarget = 0
         hitchAccumMs = 0
         windowsSeen = 0
+        sonGonderimPenceresi = 0
     }
 
     @objc private func tick(_ l: CADisplayLink) {
@@ -197,6 +205,22 @@ final class FPSMonitor: ObservableObject {
         hitchAccumMs = 0
         frames = 0
         windowStart = now
+
+        // ── TABAN ÖRNEĞİ (60 pencere ≈ 30 sn'de bir)
+        // ⚠ Isınmadan hemen sonra gönderilmez: kısa bir seansın "min"i oyunu
+        // değil ALETİ ölçer (ilk layout maliyeti). Eşik `windowsSeen`e göredir,
+        // duvar saatine göre DEĞİL — arka plandan dönen seans sayacı sıfırlar.
+        if windowsSeen - sonGonderimPenceresi >= 60 {
+            sonGonderimPenceresi = windowsSeen
+            FunnelTelemetry.shared.emit(
+                .perfSample,
+                props: [
+                    "minFps": String(Int(minFps.rounded())),
+                    "hitchMsPerSec": String(format: "%.1f", hitchMsPerSec),
+                    "windows": String(windowsSeen),
+                ]
+            )
+        }
     }
 }
 
