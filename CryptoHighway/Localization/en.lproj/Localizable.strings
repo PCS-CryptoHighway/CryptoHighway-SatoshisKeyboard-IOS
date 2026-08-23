@@ -3255,3 +3255,6 @@
 "namecolor.priceNote" = "per change";
 "namecolor.row.title" = "Name Colour";
 "namecolor.row.body" = "Pick the colour your name carries.";
+"consent.marketing.title" = "Marketing messages";
+"consent.marketing.body" = "We may send you campaigns, offers and news. You can withdraw at any time from this screen — withdrawal takes effect immediately.";
+"consent.marketing.accept" = "I agree";

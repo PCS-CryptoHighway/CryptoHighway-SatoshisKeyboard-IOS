@@ -3179,3 +3179,6 @@
 "namecolor.priceNote" = "değişim başına";
 "namecolor.row.title" = "İsim Rengi";
 "namecolor.row.body" = "Adının taşıyacağı rengi seç.";
+"consent.marketing.title" = "Pazarlama iletileri";
+"consent.marketing.body" = "Sana kampanya, teklif ve haber gönderebiliriz. Bu ekrandan istediğin an vazgeçebilirsin — ret anında işler.";
+"consent.marketing.accept" = "Onaylıyorum";

@@ -44,6 +44,9 @@ struct NotificationsSettingsView: View {
     @State private var topicMarket: Bool = false
     @State private var topicTrade: Bool = false
     @State private var topicMarketing: Bool = false
+    // §10 C·SOR — pazarlama RIZASI tercihten AYRIDIR.
+    @ObservedObject private var consentVM = MarketingConsentViewModel.shared
+    @State private var rizaSoruluyor = false
     @State private var topicSocial: Bool = false
 
     // Plan §29.4 — local streak reminder (22 h "your streak is at risk").
@@ -114,6 +117,19 @@ struct NotificationsSettingsView: View {
         .presentationDragIndicator(.visible)
         // W8 — kullanıcı dokunuşunda teyitli autosave (tek onChange; Bool
         // dizisi Equatable). Programatik doldurma togglesHydrated ile ayrık.
+        .alert(AppLocale.t("consent.marketing.title"), isPresented: $rizaSoruluyor) {
+            Button(AppLocale.t("consent.marketing.accept")) {
+                // Onay ALINDIKTAN sonra: önce rıza KAYDI, sonra tercih.
+                // Ters sıra olsaydı, kayıt düşerse toggle açık kalır ve
+                // yine "açık ama kapalı" durumu doğardı.
+                consentVM.grant(source: "SETTINGS") { ok in
+                    if ok { topicMarketing = true }
+                }
+            }
+            Button(AppLocale.t("common.cancel"), role: .cancel) { }
+        } message: {
+            Text(LocalizedStringKey("consent.marketing.body"))
+        }
         .onChange(of: [isBackendPushEnabled, topicSystem, topicMarket,
                        topicTrade, topicMarketing, topicSocial]) { _, _ in
             scheduleAutosave()
@@ -122,6 +138,8 @@ struct NotificationsSettingsView: View {
             saveSettingsToBackend()
         }
         .onAppear {
+            // §10 — rıza DURUMU sunucudan; toggle onsuz doğru çizilemez.
+            consentVM.fetch()
             // Cache kontrolü
             if let existingData = notificationsPreferencesVM
                 .notificationsPreferences
@@ -425,7 +443,29 @@ extension NotificationsSettingsView {
                 divider
                 topicRow(title: "Trade", icon: "arrow.left.arrow.right", isOn: $topicTrade)
                 divider
-                topicRow(title: "Marketing", icon: "megaphone.fill", isOn: $topicMarketing)
+                // 🔴 RIZA KAPISI (§10 C·SOR). Bu satır bir TERCİH toggle'ıydı ve
+                // SESSİZCE YALAN SÖYLÜYORDU: oyuncu açıyordu, `allowedTopics`e
+                // yazılıyordu, ama sunucu kampanyayı KANITLI RIZA olmadan
+                // göndermiyor — yani toggle açık, kanal KAPALI, kimse söylemiyor.
+                //
+                // Artık açmak AÇIK ONAY ister (KVKK/İYS): metin gösterilir,
+                // oyuncu onaylarsa rıza KAYDI yazılır ve toggle ancak ondan
+                // SONRA açılır. Kapatmak reddi ANINDA işler.
+                topicRow(
+                    title: "Marketing",
+                    icon: "megaphone.fill",
+                    isOn: Binding(
+                        get: { topicMarketing && consentVM.granted },
+                        set: { istenen in
+                            if istenen {
+                                rizaSoruluyor = true      // onay ALINMADAN açılmaz
+                            } else {
+                                consentVM.revoke { _ in }
+                                topicMarketing = false
+                            }
+                        }
+                    )
+                )
                 divider
                 topicRow(title: "Social", icon: "person.2.fill", isOn: $topicSocial)
             }
