@@ -1428,9 +1428,9 @@
 "lfa.rank.empty.reason.lfa" = "The board fills with finished chains. Every tap inside the 3.7 s phase is one point — nothing else counts.";
 "rank.empty.reason.market" = "Trading rankings update once players close positions.";
 "rank.empty.reason.streak" = "Streak rankings unlock as players keep daily activity going.";
-"rank.empty.reason.dailyChallenge" = "Daily Challenge rankings appear after players complete missions.";
-"rank.empty.reason.achievements" = "Achievement rankings build up as players unlock milestones.";
-"rank.empty.reason.wallet" = "Wealth rankings update once players accumulate balances.";
+"rank.empty.reason.dailyChallenge" = "Sealed. This board has no ledger behind it yet — nothing you do fills it today.";
+"rank.empty.reason.achievements" = "Sealed. This board has no ledger behind it yet — nothing you do fills it today.";
+"rank.empty.reason.wallet" = "Sealed. This board has no ledger behind it yet — nothing you do fills it today.";
 // "lfa.rank.cosmetics.notice" = "Crowns, crests and titles are worn, not scored.";
 
 /* PnL Analysis — the screen had no way forward (ADIM 7) */
