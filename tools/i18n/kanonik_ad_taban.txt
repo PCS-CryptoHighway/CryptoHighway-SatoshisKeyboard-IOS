@@ -1,0 +1,12 @@
+16
+# F3.1 [K] YASASI — kanonik ad ihlali TABANI (cırcır, tek yönlü).
+#
+# 16 = 2026-08-23'te ölçülen mevcut ihlal sayısı. Yasa yazılıydı ama
+# uygulanmamıştı; bulunan hâl budur. Sayı ARTAMAZ — düşerse bu dosya AYNI
+# COMMIT'te güncellenir (mandal dersi: kirli ağaçta alınan kilit sahte olur).
+#
+# İhlaller: Orders→Emirler/Siparişler (5) · Keyboard→Klavye (5) ·
+# Leaderboard→Sıralama/Liderlik (4) · Forge→İşlenecek (2)
+#
+# ⚠ Bunlar CANLI metindir; toplu değiştirmek Türk oyuncunun bugün gördüğü
+# ekranı değiştirir. Erime AYRI bir dalgadır ve copy kararı SKILL'indir.

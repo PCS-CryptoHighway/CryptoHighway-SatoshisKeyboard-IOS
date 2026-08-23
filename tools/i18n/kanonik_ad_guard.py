@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""
+KANONİK AD NÖBETİ — F3.1 [K] yasası (2026-08-23)
+
+═══ NEDEN VAR ═══════════════════════════════════════════════════════════════
+F3.1 yasası yazılıydı ve UYGULANMAMIŞTI:
+
+    "Oyuncunun kazandığı ad TEK DİLDEDİR; oyuncuya bir şey anlatan her
+     kelime oyuncunun dilindedir."
+    Düşen kalemler: `Leaderboard→Sıralama` ✗ · `Trade→Takas` ✗ ·
+    `Core→Çekirdek` ✗ · `STREAK→SERİ` ✗
+
+Ölçüldü: TR tarafında **16 kanonik ad çevrilmiş** — `Orders`→"Emirler",
+`Keyboard`→"Klavye", `Leaderboard`→"Sıralama"/"Liderlik Tablosu",
+`Forge`→"İşlenecek". `strings_doctor` bunu göremez: o `[K]` MÜHRÜNÜ
+denetler (bir satırın muaf olup olmadığını), hangi ADLARIN kanonik
+olduğunu bilmez. Yani çeviri VARDI, sadece YANLIŞ vardı.
+
+Zarar sessiz: aynı ekranda "Streak Liderlik Tablosu" yazıyordu — bir ad
+korunmuş, kardeşi çevrilmiş. Oyuncu iki dünyada birden yaşıyor ve hangisinin
+kalıcı ad olduğunu ayırt edemiyor.
+
+═══ FİİL İSTİSNASI — ve neden ZORUNLU ═══════════════════════════════════════
+Bu adların çoğu İngilizcede aynı zamanda FİİLDİR: *"Master the chain"* ·
+*"Forge an item"* · *"Trade the market"*. Orada `Master` bir usta item'ı
+değil, bir eylemdir ve TÜRKÇEYE ÇEVRİLMELİDİR — "Zincirde ustalaş" DOĞRUDUR.
+
+Fiil istisnası olmasaydı nöbet, doğru çeviriyi kırmızı yakar ve *"gürültü"*
+diye kapatılırdı. *Bir kapı, kuralın KENDİSİNİ uygulayan metni cezalandırıyorsa
+yanlış şeye çapalanmıştır.*
+"""
+import io
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+EN = KOK / 'CryptoHighway/Localization/en.lproj/Localizable.strings'
+TR = KOK / 'CryptoHighway/Localization/tr.lproj/Localizable.strings'
+TABAN = Path(__file__).resolve().parent / 'kanonik_ad_taban.txt'
+
+# F3.1'in [K] listesi — ÇEVRİLMEZ kanonik adlar.
+# ⚠ Buraya ad eklemek bir SÖZLÜK kararıdır (`glossary_naming`), kod kararı değil.
+KANONIK = [
+    'Streak', 'Leaderboard', 'Trade', 'Core', 'Store', 'Quantum', 'LFA',
+    'Orders', 'Omegatsu', 'Onegetsu', 'MUGETSU', 'Master', 'P1X', 'Gold',
+    'Keyboard', 'Forge', 'CODEX',
+    # Doktrin karakterleri — karar [66], 2026-08-23
+    'KEEPER', 'RUSHER', 'BREAKER',
+]
+
+# FİİL kullanımı: adın hemen ardından belirteç/iyelik gelirse eylemdir.
+FIIL_DESENI = re.compile(
+    r'\b(Master|Forge|Trade|Store|Core)\s+(the|a|an|your|this|at|it|item|items)\b',
+    re.I,
+)
+# `Master multiplier` gibi SIFAT kullanımı da ad değildir.
+SIFAT_DESENI = re.compile(r'\bMaster\s+(multiplier|volume|switch|slider)\b', re.I)
+
+
+def oku(p: Path) -> dict:
+    s = io.open(p, encoding='utf-8').read()
+    return {m.group(1): m.group(2) for m in re.finditer(r'"([^"]+)"\s*=\s*"([^"]*)";', s)}
+
+
+def ihlaller():
+    en, tr = oku(EN), oku(TR)
+    out = []
+    for anahtar, e in en.items():
+        t = tr.get(anahtar)
+        if t is None:
+            continue
+        if FIIL_DESENI.search(e) or SIFAT_DESENI.search(e):
+            continue  # eylem/sıfak — çevrilmesi DOĞRU
+        for ad in KANONIK:
+            if re.search(rf'\b{re.escape(ad)}\b', e) and not re.search(rf'\b{re.escape(ad)}\b', t):
+                out.append((ad, anahtar, e, t))
+    return en, tr, out
+
+
+def main() -> int:
+    for p in (EN, TR):
+        if not p.is_file():
+            print(f'🔴 ÖLÇÜLEMEDİ: {p.name} YOK')
+            return 1
+
+    en, tr, ihl = ihlaller()
+    ortak = len(set(en) & set(tr))
+    # 🔴 VAKUM: ortak anahtar kümesi boşsa iddia boşluğa bakar.
+    if ortak < 100:
+        print(f'🔴 ÖLÇÜLEMEDİ: yalnız {ortak} ortak anahtar — dosya biçimi değişmiş olabilir')
+        return 1
+
+    if not TABAN.is_file():
+        print(f'🔴 ÖLÇÜLEMEDİ: taban dosyası YOK ({TABAN.name})')
+        return 1
+    try:
+        taban = int(io.open(TABAN, encoding='utf-8').read().strip().split()[0])
+    except Exception as e:
+        print(f'🔴 ÖLÇÜLEMEDİ: taban okunamadı — {e}')
+        return 1
+
+    if len(ihl) > taban:
+        print(f'🔴 KANONİK AD NÖBETİ: {len(ihl)} ihlal > taban {taban}')
+        for ad, a, e, t in ihl[:12]:
+            print(f'   🔴 [{ad}] {a}')
+            print(f'       EN: {e[:64]}')
+            print(f'       TR: {t[:64]}')
+        print('   ⚠ F3.1: kazanılan ad TEK DİLDEDİR. Fiil kullanımıysa nöbete desen ekle.')
+        return 1
+
+    dus = f' — DÜŞTÜ, taban {taban} güncellenebilir' if len(ihl) < taban else ''
+    print(f'✅ KANONİK AD TEMİZ ({len(ihl)} ihlal ≤ taban {taban} · '
+          f'{ortak} ortak anahtar · {len(KANONIK)} ad){dus}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
