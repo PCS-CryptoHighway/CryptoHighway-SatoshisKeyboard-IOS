@@ -26,6 +26,22 @@ struct DoctrineAtmosphere: View {
     var worn: IdentitySet? = nil
     /// Atmosfer yoğunluğu — data-yoğun sayfalarda daha sakin (0.6), hero
     /// sayfalarda tam (1.0). Okunabilirlik için ayarlanabilir.
+    ///
+    /// ⚠️ ÖLÇÜLDÜ 2026-08-24 — **PARAMETRE PRATİKTE ÖLÜ.**
+    /// `DoctrineAtmosphere(` çağrısı: **87** · `intensity:` geçiren: **2**
+    /// (`ThresholdBackdrop` 0.85 · `Market` 0.6 — ve `Market.swift` zaten
+    /// mühürlü ölü yüzey). Yani %97,7 çağrı varsayılan `1.0`'da; "atmosfer
+    /// şiddeti" diye bir eksen kodda **var görünüyor, yok**.
+    ///
+    /// 🔴 BU TURDA DAVRANIŞ DEĞİŞTİRİLMEDİ, YALNIZ ÖLÇÜLDÜ. Sebebi:
+    /// bir "mastery → intensity" ekseni açmak (Ryu #12 `PathMastery`) **85
+    /// çağrı yerine dokunmak** demektir ve o ayrı bir dalgadır. Kapsamı
+    /// ölçmeden bir eksen açmak, ölçmek değildir.
+    ///
+    /// 🔓 EKSEN AÇILIRSA ÖN KOŞUL: önce hangi yüzeyin hangi şiddeti hak
+    /// ettiği YAZILI olmalı (hero/oda/şerit ↔ 1.0/0.7/0.4 gibi), sonra 85
+    /// çağrı yeri tek turda hizalanmalı. Parça parça geçiş, aynı ekranda iki
+    /// farklı şiddet üretir — bu, kaldırmaktan kötüdür.
     var intensity: CGFloat = 1.0
     /// Kenar vinyeti — full-screen zeminde derinlik verir AMA ince şerit/panel
     /// (sticky sekme başlığı gibi) zeminlerinde kararan köşeler "yamalı kutu"

@@ -2128,8 +2128,42 @@ enum ComboTier: Int, Equatable, CaseIterable {
         }
     }
 
+    /// ⚠️ MÜHÜRLÜ ÜYE — ÇAĞRISIZ, VE BİLEREK ÖYLE (2026-08-24).
+    ///
     /// LinearGradient fill — tier'ın "presence"ini text fill'inde de hissettirir.
     /// Idle ve düşük tier'larda flat color, yüksek tier'larda gradient.
+    ///
+    /// ÖLÇÜM: repo taraması → **tek isabet bu tanım satırı** (iki desen
+    /// denendi: `fillGradient` ve `\.fillGradient`). Sıfır okuyucu.
+    /// `ComboTier`in DİĞER üyeleri canlı (`label` · `glow` · `glowRadius` ·
+    /// `rung` · `range`) — ölü olan yalnız bu.
+    ///
+    /// 🔴 NEDEN BAĞLANMAZ: bağı kesen `155eb50` (2026-07-24) bir unutma değil,
+    /// KULLANICI DİREKTİFİ. Commit başlığı birebir:
+    ///     "FAZ-3 LFA combo → tam $+5 dili (kullanıcı: 'her şey, istisna yok')"
+    /// ve gövdesi: "tier gökkuşağı gradyanı KALDIRILDI → düz worn doktrin
+    /// accent … tier bilgisi label METNİNDE". Glif bugün `wornAccent` taşır.
+    /// Bağlamak, Reader'ın **iki kez** verdiği kararı ters çevirmektir
+    /// (ilk ret: `72a5459`, 2026-05-05 — doğumundan 9 dakika sonra).
+    ///
+    /// 🔓 GERİ AÇILIRSA ÖN KOŞUL (tek satır değişikliği YETMEZ): "$+5 tek dil"
+    /// kararının KENDİSİ Reader tarafından geri alınmalı. Aksi hâlde bu glif
+    /// oyunun geri kalanıyla farklı bir dil konuşur.
+    ///
+    /// Silinmedi ([[feedback-transform-dont-delete]]): korunan şey render yolu
+    /// değil, yukarıdaki ÖN KOŞUL — ve bunun kanıtı deponun kendi tarihidir:
+    /// `cb78345` (2026-07-22) bu kodu tam da *"ZATEN YAZILMIŞ ama bağlanmamış"*
+    /// olduğu için bedavaya diriltebilmişti. İki ay sonra yine gerekebilir.
+    ///
+    /// 🔬 KARDEŞ ÖLÇÜM — `numeralSheen` de fiilen erişilemez: eşiği
+    /// `ComboTier.godlike.rawValue` = **10.000.000 combo**, prod'da gözlenen en
+    /// yüksek skor **187** (bu dosyanın kendi "DÜRÜST ÖLÇÜM" yorumu, blame
+    /// `06c8a8bc`). Ama `sheen` ÇAĞRILIYOR — yani ölü-kod grep'inde GÖRÜNMEZ.
+    /// ⚠ Dürüst sınır: o yorum `bestScore`ten bahsediyor, eşik `rawCombo`ya
+    /// bakıyor; **aynı büyüklük değil**. Mertebe farkı (10⁷ ↔ 10²) argümanı
+    /// taşıyor ama kesin kanıt `rawCombo`nun prod dağılımıdır ve O VERİ YOK.
+    /// Bu yüzden eşik DEĞİŞTİRİLMEDİ — ölçülmemiş bir şeye dokunmak, ölçmek
+    /// değildir. Veri gelirse kalem yeniden açılır.
     var fillGradient: AnyShapeStyle {
         switch self {
         case .idle, .spark:
