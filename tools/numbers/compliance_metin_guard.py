@@ -37,6 +37,16 @@ import subprocess
 import sys
 from pathlib import Path
 
+# ── ORTAK KAYNAK OKUYUCU (2026-08-24) ────────────────────────────────────────
+# `.strings` ayrıştırması ARTIK ÇIPALI. Eski çıpasız desen
+# (`"([^"]+)"\s*=\s*"([^"]*)";`) satır başını denetlemediği için
+# YORUMLANMIŞ kayıtları da canlı sayıyordu: ölçüm (2026-08-24) EN'de 8,
+# TR'de 8 ölü anahtar buldu ve aynı sayı bu nöbetin kendi vakum kapısını
+# da şişiriyordu — yani nöbet "temiz" derken yanlış kümeyi ölçüyordu.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'ortak'))
+from kaynak import strings_kayitlari  # noqa: E402
+
+
 KOK = Path(__file__).resolve().parents[2]
 EN = KOK / 'CryptoHighway/Localization/en.lproj/Localizable.strings'
 TR = KOK / 'CryptoHighway/Localization/tr.lproj/Localizable.strings'
@@ -61,7 +71,7 @@ CEKIRDEK: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
 
 def oku(p: Path) -> dict[str, str]:
     s = io.open(p, encoding='utf-8').read()
-    return {m.group(1): m.group(2) for m in re.finditer(r'"([^"]+)"\s*=\s*"([^"]*)";', s)}
+    return strings_kayitlari(s)
 
 
 def footer_yerlesimi() -> list[str]:
