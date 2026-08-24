@@ -1221,8 +1221,11 @@ struct MainTabView: View {
             // Sekme geçişi bir PUSH değildir; `triggerNavLoading`den geçmez.
             // Yazılmazsa sekme içindeki tüm örnekler bir önceki ekranın
             // adıyla damgalanır — ölçüm yanlış yeri suçlar.
-            UserDefaults.standard.set("tab." + String(describing: router.activeTab),
-                                      forKey: "perf.ekran")
+            // `BottomTab` betimlemesi sade (`main`, `streak`…) ama yine de
+            // kırpılır: kapı 32 karakter üstünü SESSİZCE düşürür.
+            UserDefaults.standard.set(
+                String(("tab." + String(describing: router.activeTab)).prefix(24)),
+                forKey: "perf.ekran")
             #if DEBUG
             // UI-PROBE (yalnız DEBUG — Release'e derlenmez): sim görsel-doğrulama
             // demir kuralı için launch-arg ile ekran açtırma. Kullanım:

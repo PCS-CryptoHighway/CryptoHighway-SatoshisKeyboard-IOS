@@ -160,6 +160,28 @@ final class MainFlowRouter: ObservableObject {
     // hareket tabanı 100ms). Gerçekten bekleyenler (IAP/HighwayPass/
     // LiveEvents) extendLoading ile perdeyi KENDİLERİ çağırır — perde artık
     // geçiş süsü değil BEKLEME göstergesidir.
+    /// Telemetri için KISA ve GÜVENLİ ekran adı.
+    ///
+    /// 🔴 İlk yazım `String(describing:)` çıktısını ham gönderiyordu ve alan
+    /// hiç ulaşmadı (2026-08-24, canlı ölçümle yakalandı). Sebep:
+    /// `FunnelTelemetry` her prop'u `AuthTelemetry.acceptToken`dan geçirir —
+    /// yalnız `[a-zA-Z0-9._-:]`, en fazla 32 karakter. `Screen` enum'ının
+    /// betimlemesi `profile(context: CryptoHighway.PageContext.main)` gibi
+    /// BOŞLUK ve PARANTEZ taşır; kapı onu **sessizce düşürür** (kırpmaz,
+    /// hata vermez — çift hiç yazılmaz).
+    ///
+    /// Ders: bir alanı GÖNDERMEK, karşı tarafın onu KABUL ETTİĞİ anlamına
+    /// gelmez. Kapıdan geçebilen bir ad burada üretilir.
+    static func perfEkranAdi(_ ekran: Screen?) -> String {
+        guard let ekran else { return "kok" }
+        let ham = String(describing: ekran)
+        // Parantezden önceki kısım = case adı. Kalanı ayrıştırmaya gerek yok:
+        // hitch'in adresi için ekran KİMLİĞİ yeter, parametreleri değil.
+        let bas = ham.prefix(while: { $0.isLetter || $0.isNumber || $0 == "_" })
+        let ad = bas.isEmpty ? "bilinmeyen" : String(bas)
+        return String(ad.prefix(24))
+    }
+
     func triggerNavLoading(durationMs: Int = 450) {
         // 🔴 ÖLÇÜM KÖPRÜSÜ — hitch NEREDE oluyor?
         //
@@ -171,8 +193,7 @@ final class MainFlowRouter: ObservableObject {
         // Ekran adı burada YAZILIR (rota başına bir kez — düşük frekans) ve
         // `FpsTracker` örnek gönderirken OKUR. Sıcak yolda ne gözlem ne
         // yazma var; `PulseLedger.persistTabBadge` emsali.
-        UserDefaults.standard.set(String(describing: activePath.last ?? .none),
-                                  forKey: "perf.ekran")
+        UserDefaults.standard.set(Self.perfEkranAdi(activePath.last), forKey: "perf.ekran")
 
         // 🔴 120 Hz TALEBİ — 46 push rotasının ORTAK yolu burasıdır.
         // Ölçüldü (2026-08-24): oyunun 558 SwiftUI animasyonundan hiçbiri
