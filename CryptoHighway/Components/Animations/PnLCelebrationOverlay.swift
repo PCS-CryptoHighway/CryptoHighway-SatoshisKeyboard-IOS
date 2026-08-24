@@ -211,6 +211,22 @@ struct RealizeSpec: Identifiable {
     var registerHeat: Bool = false      // SessionHeatTracker.registerWin (PnL kâr)
     var showFinisher: Bool = false      // .massive worn çapraz süpürme
     var titleStamp: String? = nil       // .massive worn unvan damgası
+    /// Zirvenin SESİ — kuşanılı doktrinin `sting`i (Ryu #22 DoctrineVoice).
+    ///
+    /// 🔴 KAPATILAN AYRIŞMA (2026-08-24): `.massive` kârda ekrana `worn.title`
+    /// damgası basılıyordu ama ses jenerik `.rare` kalıyordu. Yani zirvede
+    /// **göz kimliği görüyor, kulak duymuyordu** — aynı anın iki duyusu iki
+    /// farklı şey söylüyor ([[feedback-ikiz-ekran]]nın duyular arası hâli).
+    ///
+    /// ⚠ `titleStamp` ile AYNI koşuldan doğar (aşağıdaki iki kurucu). Bağ
+    /// koşula değil, koşulun KENDİSİNE bağlandı: damga varsa ses de vardır,
+    /// yoksa ikisi birden yoktur. Ayrışma yapısal olarak imkânsız.
+    ///
+    /// ⚠ nil ⇒ bugünkü ses BİREBİR korunur (`.rare`). Kuşanmamış oyuncu
+    /// için değişiklik SIFIR — ve bu kanon: *"kuşanmamışa kazanılmamış bir
+    /// hattın davulu çalınmaz"* (`LFAPlayView` K2 reçetesi).
+    /// Tören ZAMANLAMASINA dokunulmaz: aynı çağrı, aynı `asyncAfter`.
+    var doctrineSting: ActionSound? = nil
     var duration: TimeInterval = 1.4
     var founderPnL: PnLClosePayload? = nil  // dismiss sonrası founder dürtmesi
     /// İMZA/REFERANS efekt (PnL $+5) — kullanıcının EN SEVDİĞİ; efekt ayarlarından
@@ -360,6 +376,7 @@ struct RealizeSpec: Identifiable {
             registerHeat: isProfit,   // render'da say (startAnimation) — superseded spec heat'i şişirmez.
             showFinisher: isProfit && mag == .massive && worn != nil,
             titleStamp: (isProfit && mag == .massive) ? worn?.title : nil,
+            doctrineSting: (isProfit && mag == .massive) ? worn?.sting : nil,
             duration: duration,
             founderPnL: isProfit ? p : nil,
             bypassGates: true,  // $+5 referans efekt — ayarlardan muaf, HER ZAMAN tam.
@@ -391,6 +408,7 @@ struct RealizeSpec: Identifiable {
             // aynı dille basılır. worn kuşanılmıyorsa sıfır ek iz (nötr).
             showFinisher: pl.tone == .gain && mag == .massive && worn != nil,
             titleStamp: (pl.tone == .gain && mag == .massive) ? worn?.title : nil,
+            doctrineSting: (pl.tone == .gain && mag == .massive) ? worn?.sting : nil,
             duration: pl.duration ?? 1.4,
             founderPnL: nil
         )
@@ -877,7 +895,20 @@ struct RealizePopView: View {
             case .strong:
                 SFXManager.shared.play(.success, haptic: .successPop)
             case .massive:
-                SFXManager.shared.play(.rare, haptic: .heavy)
+                // Zirvenin sesi kuşanılı hattan gelir; kuşanmamışta `.rare`
+                // BİREBİR korunur. Zamanlama/haptik/asyncAfter DEĞİŞMEDİ —
+                // yalnız hangi örneğin çalındığı değişti.
+                //
+                // ⚠ İKİ AYRI SES SİSTEMİ, `??` ile birleşemezler (derleyici
+                // yakaladı): `SFX` sistem sesidir (UInt32 · `.rare` = 1394),
+                // `ActionSound` dosya tabanlıdır (`sfx_bushido_taiko` …).
+                // Bu yüzden fallback bir ternary değil AYRI DAL — ve nöbet
+                // iki dalın da durduğunu çiviler.
+                if let sting = spec.doctrineSting {
+                    SFXManager.shared.playEnhanced(sting, haptic: .heavy)
+                } else {
+                    SFXManager.shared.play(.rare, haptic: .heavy)
+                }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
                     SFXManager.shared.haptic(.successPop)
                 }
