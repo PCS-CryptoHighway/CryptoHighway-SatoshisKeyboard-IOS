@@ -36,22 +36,24 @@ final class PriceStore: ObservableObject {
 
     @Published var tickers: [String: TickerData] = [:]
 
-    /// 🔴 YAYIN SAYACI (2026-08-24) — `PriceStore.shared` global singleton
-    /// ve `@Published var tickers` sözlüğü. Her `tickers[k] = v` ataması bir
-    /// `objectWillChange` yayınıdır ve o yayını gözleyen HER view'ın
-    /// `body`si yeniden hesaplanır.
+    /// 🔴 YAYIN SAYACI (2026-08-24, FIX'TEN SONRA anlam değişti) —
+    /// Şimdi **`self.tickers = next` atamasının fiili sayısı** — yani gerçek
+    /// `objectWillChange` yayın adedini yansıtır.
     ///
+    /// GEÇMİŞ (fix öncesi): her `updatePrice` çağrısı sözlüğe **tek satırlık
+    /// atama** yapardı ve o atama `@Published`ın `willSet`ini tetiklerdi.
     /// `listenToBackendPrices` gelen her mesajda `for` döngüsünde HER coin
-    /// için `updatePrice(base) + updatePrice(base+USDT)` çağırıyor — yani
-    /// N coin taşıyan bir mesaj **2N yayın** üretir. Uzun oturumda backend
-    /// daha çok tick gönderirse yayın sayısı da lineer artar.
+    /// için 2 çağrı yapıyordu — N coin = **2N yayın**. Ölçüm bunu doğruladı:
+    /// prod `kok·orta` fazda PS pub 186-234/30sn (~6-8/sn).
     ///
-    /// Hipotez: prod'da Terminal `uzun` faz hitch = 133 ms/s (26× eşik),
-    /// birikme deseni gösteriyor. Kaynak buysa bu sayaç yüksek çıkar; değilse
-    /// hipotez çürür ve BLOK B başka yere hedeflenir. Bu alan `FpsTracker`
-    /// tarafından okunur ve `perf_sample.priceStorePublishes` olarak gönderilir.
-    /// ⚠ SAYAÇ, DAVRANIŞ DEĞİL: sayı görsel bir şey değiştirmez, yalnız
-    /// hipoteze kanıt üretir.
+    /// ŞİMDİ (fix sonrası): `applyBatch` sözlüğün TAMAMINI tek atamayla
+    /// yenileyip sayacı **bir kez** artırıyor. N coin taşıyan bir mesaj
+    /// artık **tek yayın** üretir. Beklenen düşüş: ~6-8/sn → ~0.5-1/sn.
+    ///
+    /// Alan `FpsTracker` tarafından okunur ve `perf_sample.priceStorePub`
+    /// olarak gönderilir; sonraki ölçüm turu fix'in etkisini otomatik gösterir
+    /// — sayı düştüyse Terminal `uzun` faz hitch'inin de düşmesi beklenir.
+    /// ⚠ SAYAÇ, DAVRANIŞ DEĞİL: `Int`, `@Published` değil, yayın üretmez.
     private(set) var yayinSayaci: Int = 0
 
     private var cancellables = Set<AnyCancellable>()
@@ -70,42 +72,59 @@ final class PriceStore: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] prices in
                 guard let self else { return }
+                // 🔴 BATCH — mesaj başına TEK yayın. Fix öncesi bu blok N coin
+                // için 2N `updatePrice` çağrısı yapıyor, her biri `tickers`e
+                // ayrı ayrı atama yapıp `@Published` `willSet`ini tetikliyordu.
+                // Şimdi tüm hesaplar geçici `next` üzerinde birikir; **son
+                // satır** sözlüğü tek atamayla yeniler ⇒ SwiftUI için 1 yayın.
+                var next = self.tickers  // COW: yalnız gerçekten değiştirilirse ayrılır
                 for (symbol, price) in prices {
                     let upper = symbol.uppercased()
                     let base = upper
                         .replacingOccurrences(of: "USDT", with: "")
                         .replacingOccurrences(of: "USD", with: "")
                     guard !base.isEmpty, price > 0 else { continue }
-                    let pct = self.tickers[base]?.changePercent ?? 0
-                    self.updatePrice(symbol: base, price: price, pct: pct)
-                    self.updatePrice(symbol: base + "USDT", price: price, pct: pct)
+                    let pct = next[base]?.changePercent ?? 0
+                    self.putInto(&next, symbol: base, price: price, pct: pct)
+                    self.putInto(&next, symbol: base + "USDT", price: price, pct: pct)
                 }
+                self.tickers = next        // TEK yayın
+                self.yayinSayaci &+= 1     // gerçek yayın adedi
             }
             .store(in: &cancellables)
     }
 
-    func updatePrice(symbol: String, price: Double, pct: Double) {
-        let oldData = tickers[symbol]
+    /// Sözlüğün YEREL kopyasına yön hesabıyla atama yapan yardımcı.
+    /// `@Published` yayını ÜRETMEZ — çağıran sözlüğün tamamını atamalıdır.
+    /// Ayıklandı ki hem `listenToBackendPrices` hem `updateWithTickers`
+    /// aynı yön mantığını paylaşsın (drift yasağı).
+    private func putInto(
+        _ dict: inout [String: TickerData],
+        symbol: String, price: Double, pct: Double
+    ) {
+        let old = dict[symbol]
         var newDirection: PriceDirection = .neutral
-
-        if let oldPrice = oldData?.price {
+        if let oldPrice = old?.price {
             if price > oldPrice {
                 newDirection = .up
             } else if price < oldPrice {
                 newDirection = .down
             } else {
-                newDirection = oldData?.direction ?? .neutral
+                newDirection = old?.direction ?? .neutral
             }
         }
-
-        tickers[symbol] = TickerData(
+        dict[symbol] = TickerData(
             price: price,
             changePercent: pct,
             direction: newDirection
         )
-        // Sözlük atamasının ARDINDAN sayaç: `@Published` `willSet` çağrısı
-        // zaten yapıldı, biz onu YAKALIYORUZ. Bu satır bir yayın DAHA üretmez
-        // (Int değişkeni `@Published` DEĞİL) — yalnız sayar.
+    }
+
+    /// Dış API — TEK atama + TEK yayın (backward-compat).
+    func updatePrice(symbol: String, price: Double, pct: Double) {
+        var next = tickers
+        putInto(&next, symbol: symbol, price: price, pct: pct)
+        tickers = next
         yayinSayaci &+= 1
     }
 
@@ -114,12 +133,16 @@ final class PriceStore: ObservableObject {
         updatePrice(symbol: symbol, price: price, pct: currentPct)
     }
 
+    /// 24h ticker listesini toplu uygular — TEK yayın.
     func updateWithTickers(_ list: [Ticker24h]) {
+        var next = tickers
         for item in list {
             if let price = Double(item.lastPrice),
                let pct = Double(item.priceChangePercent) {
-                self.updatePrice(symbol: item.symbol, price: price, pct: pct)
+                putInto(&next, symbol: item.symbol, price: price, pct: pct)
             }
         }
+        tickers = next
+        yayinSayaci &+= 1
     }
 }
