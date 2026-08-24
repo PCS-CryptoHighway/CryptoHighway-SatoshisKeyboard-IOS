@@ -94,6 +94,26 @@ def main() -> int:
             '       Telemetri PENCERE değerini taşımak zorundadır.'
         )
 
+    if 'gonderimHitchOrt' in props and 'hitchOrt' not in props:
+        ihlal.append('`gonderimHitchOrt` var ama `hitchOrt` gönderilmiyor.')
+
+    # 🔴 hitchOrt — Apple eşiğinin kıyaslanabilir tek alanı (2026-08-24).
+    # `hitchMsPerSec` pencere MAX'ıdır; Apple'ın 5 ms/s eşiği ORTALAMA içindir.
+    # Bir MAX'ı ORTALAMA eşiğiyle kıyaslamak sistematik kırmızı üretir.
+    if 'hitchOrt' not in props:
+        ihlal.append(
+            '`hitchOrt` alanı GÖNDERİLMİYOR.\n'
+            '       `hitchMsPerSec` pencere MAX\'ıdır ve Apple\'ın `5 ms/s`\n'
+            '       eşiği **hitch time ratio** (ORTALAMA) içindir. Ortalama\n'
+            '       alanı olmadan eşik yanlış sayıya uygulanır ve ölçüm\n'
+            '       sistematik olarak "kapı kapalı" der.'
+        )
+    elif 'gonderimHitchTop' not in kod or 'gonderimHitchSay' not in kod:
+        ihlal.append(
+            '`hitchOrt` gönderiliyor ama biriktiriciler (`gonderimHitchTop` /\n'
+            '       `gonderimHitchSay`) YOK — ortalama nereden geliyor?'
+        )
+
     if 'gonderimHitchMax' not in alan_degeri('hitchMsPerSec'):
         ihlal.append(
             '`"hitchMsPerSec"` alanı `gonderimHitchMax`ten OKUNMUYOR.\n'
@@ -111,6 +131,12 @@ def main() -> int:
             '       Sıfırlama olmadan alan sessizce "oturum boyu en kötü"ye\n'
             '       döner ve ölçülen kusur (112 örnek / tek değer) geri gelir.'
         )
+    if not re.search(r'\bgonderimHitchTop\s*=\s*0\b', kuyruk):
+        ihlal.append(
+            'Gönderimden SONRA `gonderimHitchTop = 0` YOK.\n'
+            '       Sıfırlanmayan bir TOPLAM, ortalamayı "oturum boyu"na\n'
+            '       çevirir — donmuş alan kusurunun ÜÇÜNCÜ doğuşu olur.'
+        )
     if not re.search(r'\bgonderimHitchMax\s*=\s*0\b', kuyruk):
         ihlal.append(
             'Gönderimden SONRA `gonderimHitchMax = 0` YOK.\n'
@@ -125,7 +151,8 @@ def main() -> int:
             continue
         j2 = kod.find('\n    }', i2)
         govde = kod[i2:j2] if j2 > i2 else ''
-        eksik = [a for a in ('gonderimMinFps', 'gonderimHitchMax')
+        eksik = [a for a in ('gonderimMinFps', 'gonderimHitchMax',
+                             'gonderimHitchTop', 'gonderimHitchSay')
                  if not re.search(rf'\b{a}\s*=\s*0\b', govde)]
         if eksik:
             ihlal.append(

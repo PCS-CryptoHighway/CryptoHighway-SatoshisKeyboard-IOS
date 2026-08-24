@@ -154,6 +154,17 @@ final class FPSMonitor: ObservableObject {
     /// anlatır ve iyileşme ölçülebilir olur.
     private var gonderimMinFps: Double = 0
     private var gonderimHitchMax: Double = 0
+    /// 🔴 PENCERE ORTALAMASI (2026-08-24) — Apple'ın eşiğiyle KIYASLANABİLİR
+    /// tek sayı. `gonderimHitchMax` "en kötü yarım saniye"yi taşır; Apple'ın
+    /// `5 ms/s` eşiği ise **hitch time ratio**, yani tüm süre boyunca biriken
+    /// hitch'in TOPLAM süreye oranı — bir ORTALAMA. Bir MAX'ı bir ORTALAMA
+    /// eşiğiyle kıyaslamak sistematik olarak kırmızı üretir; ölçüm o yüzden
+    /// *"0/94 geçiyor"* diyordu ve o cümle FAZLA SERTTİ.
+    /// İkisi de gönderilir çünkü farklı soruya cevap:
+    ///   `hitchMax` → oyuncunun hissettiği EN KÖTÜ takılma
+    ///   `hitchOrt` → Apple eşiğinin sorduğu genel kayıp oranı
+    private var gonderimHitchTop: Double = 0
+    private var gonderimHitchSay: Int = 0
     /// 🔴 TABAN TELEMETRİSİ (TALEP-05, 2026-08-24) — ölçüm ekranda kalmasın.
     /// Kural ("taban alınmadan chrome dokunuşu land edilemez") yazılıydı ve
     /// aleti yoktu: OLCUM.md 479 commit boyunca `OLCULEMEDI` kaldı çünkü
@@ -179,6 +190,8 @@ final class FPSMonitor: ObservableObject {
         minFps = 0
         gonderimMinFps = 0
         gonderimHitchMax = 0
+        gonderimHitchTop = 0
+        gonderimHitchSay = 0
     }
 
     func stop() {
@@ -191,6 +204,8 @@ final class FPSMonitor: ObservableObject {
         minFps = 0
         gonderimMinFps = 0
         gonderimHitchMax = 0
+        gonderimHitchTop = 0
+        gonderimHitchSay = 0
         prevTarget = 0
         hitchAccumMs = 0
         windowsSeen = 0
@@ -239,6 +254,9 @@ final class FPSMonitor: ObservableObject {
             // en kötüsü taşınıyor ([[feedback-ikiz-ekran]]: bir yerde
             // kapatılan kusur ikizinde yaşar).
             gonderimHitchMax = max(gonderimHitchMax, hitchMsPerSec)
+            // Ortalama için TOPLAM + SAYAÇ — her 0,5 sn penceresi bir örnek.
+            gonderimHitchTop += hitchMsPerSec
+            gonderimHitchSay += 1
         }
         hitchAccumMs = 0
         frames = 0
@@ -262,6 +280,12 @@ final class FPSMonitor: ObservableObject {
                     // örneğin 112'sine aynı sayıyı yazdırmıştı.
                     "minFps": String(Int(gonderimMinFps.rounded())),
                     "hitchMsPerSec": String(format: "%.1f", gonderimHitchMax),
+                    // Apple `hitch time ratio` karşılığı — eşik (≤5) YALNIZ
+                    // buna uygulanır. `hitchOrt ≤ hitchMsPerSec` her örnekte
+                    // doğru olmalıdır (ortalama max'ı geçemez); bu, hesabın
+                    // kendi tutarlılık testidir.
+                    "hitchOrt": String(format: "%.1f",
+                        gonderimHitchSay > 0 ? gonderimHitchTop / Double(gonderimHitchSay) : 0),
                     "windows": String(windowsSeen),
                     // Hitch'in NEREDE olduğunu söyleyen tek alan. Bu olmadan
                     // ölçüm bir alarm, ama bir adres değildir.
@@ -297,6 +321,8 @@ final class FPSMonitor: ObservableObject {
             // `pencere_sifirlama_guard` bunu çiviler.
             gonderimMinFps = 0
             gonderimHitchMax = 0
+            gonderimHitchTop = 0
+            gonderimHitchSay = 0
         }
     }
 }
