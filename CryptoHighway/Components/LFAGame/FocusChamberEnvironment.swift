@@ -529,7 +529,31 @@ struct FocusChamberEnvironment: View {
                         // Yükselen köz — coşkuda daha hızlı/uzağa.
                         y: (m.y * h) - drift * normalize(24 + 26 * intensity) * m.speed
                     )
-                    .blur(radius: m.size > 2.4 ? 0.6 : 0)
+                    // 🔴 BLUR KALDIRILDI (2026-08-24) — hitch avı, Aşama 1.
+                    //
+                    // Eski satır: `.blur(radius: m.size > 2.4 ? 0.6 : 0)`
+                    //
+                    // ÖLÇÜM: bu `ForEach` 20 (enso) / 24 (storm) mote çiziyor ve
+                    // yarıya yakını `size > 2.4` ⇒ **kare başına ~10-12 AYRI
+                    // offscreen render pass**. Ve bu bileşen ÜÇ ekranda birden
+                    // mount: LFAPlayView · ActivityView · CryptoView(Pro).
+                    //
+                    // Prod hitch ölçümü (n=94, düzeltilmiş pencere telemetrisi):
+                    // medyan 83,9 ms/s · eşik ≤5 · **0/94 örnek geçiyor**.
+                    // `activity·uzun` (chamber mount + driveEnabled) medyan 466,7,
+                    // min fps 20. Bir blur çağrısı SwiftUI'de kendi geçici
+                    // yüzeyini açar; 2,4pt'lik bir daire için 0,6 yarıçap
+                    // PİKSEL-ALTI bir yumuşama üretir ama bedelini her karede
+                    // öder. Fiyat/performans burada açık ara kayıp
+                    // ([[feedback-minimalist-perf]]: aynı görseli min şarjla).
+                    //
+                    // ⚠ GÖRSELE DOKUNUYOR ⇒ piksel-diff kapısı ZORUNLU:
+                    // `karne/hitch/lfa-ONCE.png` ↔ `lfa-SONRA.png`.
+                    // Δ>2/255 oranı >%0,1 ise bu satır GERİ GELİR.
+                    //
+                    // Mote'un kendi yumuşaklığı korunuyor: `Circle` zaten
+                    // anti-aliased çiziliyor ve `alpha` (m.alpha × energy ×
+                    // breath) kenarı zaten söndürüyor.
             }
         }
     }
