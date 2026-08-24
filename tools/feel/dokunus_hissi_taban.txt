@@ -1,4 +1,4 @@
-180
+171
 # [203] DOKUNUŞ HİSSİ TABANI — "hepsine sırayla" kararının ölçülebilir hâli.
 # CIRCIR: sayı ARTAMAZ, düştükçe bu dosya AYNI COMMIT'te güncellenir.
 #
@@ -11,5 +11,18 @@
 #
 # ⚠ Kalan 180'in tamamı kusur DEĞİL. Ayıklama EROZYONLA: muaf olana
 # `his:[YOK]` mührü + GEREKÇE yazılır ve taban düşer. Muafiyet kayda geçer.
+#
+#
+# 171 = 2026-08-24. VE BU DÜŞÜŞ BİR EROZYON DEĞİL, NÖBETİN KAPSAM ONARIMI:
+#   · `UIImpactFeedbackGenerator` desende YOKTU — repoda 21 kullanımı var ve
+#     o tetikler HİS TAŞIDIĞI HÂLDE "hissiz" sayılıyordu (9 tetik).
+#   · Tetik/his araması HAM metindeydi: bir YORUMDA `hapticFeedback(`
+#     geçmesi sessiz dokunuşu "hissedilmiş" saydırabiliyordu.
+#
+# ⚠ VE BİR ADIM DAHA ÖĞRENİLDİ: taramayı tümüyle `yorumsuz`a çevirmek
+#   MUAFİYET MEKANİZMASINI KIRDI — `his:[YOK]` mührü bir YORUMDUR; onu da
+#   ayıklayınca bilerek sessiz bırakılmış 11 tören dokunuşu birden "ihlal"
+#   oldu. Doğru ayrım: TETİK ve HİS → KOD'da · MUAFİYET MÜHRÜ → HAM'da.
+#   `yorumsuz` bir çözüm değil bir ARAÇTIR; nereye uygulanacağı ÖLÇÜLÜR.
 #
 # SIRA (Reader): Forge ✅ → Terminal ✅ → Envanter ✅ → …

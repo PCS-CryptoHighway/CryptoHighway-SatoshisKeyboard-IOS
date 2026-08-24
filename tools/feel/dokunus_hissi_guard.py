@@ -40,6 +40,8 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK / 'tools' / 'ortak'))
+from kaynak import yorumsuz  # noqa: E402
 KAYNAK = KOK / 'CryptoHighway'
 TABAN = Path(__file__).resolve().parent / 'dokunus_hissi_taban.txt'
 
@@ -59,9 +61,15 @@ TETIK = re.compile(r'\bButton\s*\{|\.onTapGesture')
 #
 # ⚠ Ders bir günde DÖRT kez tekrarladı: bir yokluk iddiası, yönteminin
 # KAPSAMI kadar geçerlidir ([[feedback-yokluk-iddiasi]]).
+# 🔴 `UIImpactFeedbackGenerator` EKLENDİ (2026-08-24) — nöbet 21 kullanımı
+# olan bir his çağrısını TANIMIYORDU ve o tetikleri "hissiz" sayıyordu.
+# Ölçüldü: `LinearDotsSlider:162` tap'i gerçek his taşıyor
+# (`UIImpactFeedbackGenerator(style: .light).impactOccurred()`) ama tabanın
+# içinde borç gibi duruyordu. Nöbetin KAPSAMI eksikti — ihlal değil.
 HAPTIK = re.compile(
     r'hapticFeedback\(|SFXManager\.shared\.haptic\(|sensoryFeedback|'
-    r'HapticManager\.fire\(|playEnhanced\(|SFXManager\.shared\.play\('
+    r'HapticManager\.fire\(|playEnhanced\(|SFXManager\.shared\.play\(|'
+    r'UIImpactFeedbackGenerator'
 )
 MUAFIYET = re.compile(r'his:\[YOK\]')
 
@@ -76,7 +84,25 @@ def tara():
                 continue
             yol = Path(kok) / f
             try:
-                s = io.open(yol, encoding='utf-8', errors='ignore').read().split('\n')
+                # 🔴 İKİ KAYNAK, İKİ AMAÇ (2026-08-24) — ve bu ayrım bir
+                # HATADAN doğdu. Nöbet önce tamamen HAM metinde arıyordu:
+                # bir YORUMDA `hapticFeedback(` geçmesi sessiz dokunuşu
+                # "hissedilmiş" saydırabilirdi. Düzeltmek için taramayı
+                # tümüyle `yorumsuz`a çevirdim ve MUAFİYET MEKANİZMASINI
+                # KIRDIM: `his:[YOK]` mührü bir YORUMDUR — onu da ayıklayınca
+                # bilerek sessiz bırakılmış 11 tören dokunuşu birden "ihlal"
+                # oldu.
+                #
+                # Doğru ayrım:
+                #   · TETİK ve HİS  → KOD'da aranır (yorum kandırmasın)
+                #   · MUAFİYET MÜHRÜ → HAM'da aranır (mühür zaten yorumdur)
+                #
+                # Ders: `yorumsuz` bir çözüm değil bir ARAÇTIR; nereye
+                # uygulanacağı ÖLÇÜLÜR. Aynı gün ortak modülün kendi
+                # docstring'i de bunu yazıyor (sınır dürüstlüğü).
+                ham = io.open(yol, encoding='utf-8', errors='ignore').read()
+                ham_s = ham.split('\n')
+                s = yorumsuz(ham).split('\n')
             except Exception:
                 continue
             for i, l in enumerate(s):
@@ -85,8 +111,9 @@ def tara():
                 toplam += 1
                 if HAPTIK.search('\n'.join(s[i:i + 20])):
                     continue
-                # Muafiyet mührü tetiğin ÜSTÜNDEKİ 3 satırda aranır.
-                if MUAFIYET.search('\n'.join(s[max(0, i - 3):i + 1])):
+                # Muafiyet mührü tetiğin ÜSTÜNDEKİ 3 satırda, HAM metinde
+                # aranır — mühür bir yorumdur, `yorumsuz` onu siler.
+                if MUAFIYET.search('\n'.join(ham_s[max(0, i - 3):i + 1])):
                     continue
                 hissiz.append((str(yol.relative_to(KOK)), i + 1))
     return toplam, hissiz
