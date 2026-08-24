@@ -23,9 +23,25 @@ struct IdentityTitleNameplate: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
+    // 🔴 5/5 KÖPRÜSÜ (2026-08-24) — `earned`ın VM'siz yolu.
+    // Bu bileşenin görünmesi gereken üst-bar yüzeylerinde `userVM` YOK
+    // (ölçüldü: `HeaderView` kendi env'inde taşımıyor, `TopNavigatorBar` hiç).
+    // Köprü olmadan oralara `earned: false` ile konurdu ⇒ aynı unvan bir
+    // ekranda altın, diğerinde accent. Gerekçe: `refreshSetCompleteBridge`.
+    @AppStorage(IdentitySet.setCompleteKey) private var koprBayrak: Bool = false
+    @AppStorage(IdentitySet.setCompleteForKey) private var koprHat: String = ""
+
+    /// Açıkça geçilen `earned` KAZANIR (VM'i olan çağrı yerleri onu geçer);
+    /// geçilmemişse köprü devreye girer. Köprü yalnız bayrak GÜNCEL doktrin
+    /// için hesaplanmışsa güvenilir — eşleşme yoksa accent'e düşer, yani
+    /// bayat veri altın veremez.
+    private var earnedResolved: Bool {
+        earned || (!wornRaw.isEmpty && koprHat == wornRaw && koprBayrak)
+    }
+
     var body: some View {
         if let worn {
-            let color = earned ? Color.brandGold : worn.accent
+            let color = earnedResolved ? Color.brandGold : worn.accent
             HStack(spacing: normalizeWidth(5)) {
                 if showRules {
                     Rectangle()
@@ -35,7 +51,14 @@ struct IdentityTitleNameplate: View {
                 Text(worn.title)
                     .font(.system(size: normalize(size), weight: .black, design: .monospaced))
                     .foregroundStyle(color)
-                    .tracking(3)
+                    // 🔴 `normalize()` EKLENDİ (2026-08-24). Ölçüm: bu satır
+                    // dosyadaki TEK ölçek-dışı sayıydı — `spacing`, iki
+                    // `Rectangle`, `font` ve `shadow` hepsi `normalize()`den
+                    // geçiyor, harf aralığı geçmiyordu. Sonuç sessizdi ve
+                    // ters yöndeydi: SE'de glif küçülür ama aralık SABİT
+                    // kalır ⇒ plaka EN DAR ekranda ORANSAL OLARAK GENİŞLER.
+                    // Yani bütçenin en sıkı olduğu yerde en çok yer kaplıyordu.
+                    .tracking(normalize(3))
                     .shadow(color: color.opacity(0.5), radius: normalize(6))
                 if showRules {
                     Rectangle()

@@ -31,8 +31,19 @@ değişmesini engeller:
      · Biri mührü silerse → KIRMIZI: ölü kod gerekçesiz kalır ve bir sonraki
        temizlik turunda silinir; `cb78345` onu tam da korunduğu için
        diriltebilmişti.
-  2. `IdentityTitleNameplate` her çağrısında `earned:` GEÇİLMELİ.
-     Yeni bir çağrı yeri parametresiz doğarsa → KIRMIZI (altın yolu yine ölür).
+  2. `IdentityTitleNameplate`in `earned` yolu ÇALIŞIR durumda olmalı.
+     ⚠ KURAL 2026-08-24'te DEĞİŞTİ — ve bu bir GEVŞETME DEĞİL, kapsamın
+     doğru yere taşınmasıdır. İlk yazımda kural "her çağrıda `earned:`
+     geçilmeli" idi, çünkü başka yol YOKTU. Sonra ölçüm gösterdi ki unvanın
+     görünmesi gereken üst-bar yüzeylerinde `userVM` hiç yok — yani o kural
+     nameplate'i o yüzeylere KOYULAMAZ hâle getiriyordu. Çözüm
+     `IdentitySet.refreshSetCompleteBridge` köprüsü oldu.
+     Artık denetlenen şey ÇAĞRI YERLERİ değil KÖPRÜNÜN KENDİSİ:
+       a) bileşen köprüyü OKUYOR mu (`earnedResolved`),
+       b) yazma noktası CANLI mı (`UserViewModel` `didSet`),
+       c) bayat-veri ÇİVİSİ duruyor mu (`setCompleteForKey` eşleşme şartı) —
+          bu olmadan doktrin değişince hak edilmemiş altın çıkardı.
+     Üçünden biri düşerse altın yolu yine ölür ya da YALAN söyler.
   3. `triggerTierFlash` `EffectsSettings.flashesOn` kapısını TAŞIMALI.
      Tam-ekran flash oyuncunun Graphics tercihini atlayamaz.
 
@@ -104,35 +115,48 @@ def main() -> int:
             '       Bağlamak isteniyorsa ÖN KOŞUL: "tek dil" kararı geri alınmalı.'
         )
 
-    # ── 2. `IdentityTitleNameplate` her çağrısında `earned:` geçilmeli
-    eksik_cagri: list[str] = []
-    for p in dosyalar:
-        if p.name == 'IdentityTitleNameplate.swift':
-            continue  # tanımın kendisi
-        kod = yorum_maskele(io.open(p, encoding='utf-8').read())
-        # Çağrı gövdesini kabaca yakala: `IdentityTitleNameplate(` ... `)`
-        for m in re.finditer(r'IdentityTitleNameplate\s*\(', kod):
-            bas = m.end()
-            derinlik, i = 1, bas
-            while i < len(kod) and derinlik > 0:
-                if kod[i] == '(':
-                    derinlik += 1
-                elif kod[i] == ')':
-                    derinlik -= 1
-                i += 1
-            arg = kod[bas:i - 1]
-            if 'earned:' not in arg:
-                satir = kod[:m.start()].count('\n') + 1
-                eksik_cagri.append(f'{p.name}:{satir}')
-    if eksik_cagri:
+    # ── 2. `earned` YOLU çalışır durumda mı (köprü üç parça birden)
+    nameplate = KOK / 'CryptoHighway/NewComponents/Common/IdentityTitleNameplate.swift'
+    set_host = KOK / 'CryptoHighway/Components/Identity/SetCompletionHost.swift'
+    user_vm = KOK / 'CryptoHighway/ViewModel/UserViewModel.swift'
+    for p in (nameplate, set_host, user_vm):
+        if not p.is_file():
+            print(f'🔴 ÖLÇÜLEMEDİ: {p.name} YOK — köprü zinciri kopuk')
+            return 1
+
+    np_kod = yorum_maskele(io.open(nameplate, encoding='utf-8').read())
+    sh_kod = yorum_maskele(io.open(set_host, encoding='utf-8').read())
+    vm_kod = yorum_maskele(io.open(user_vm, encoding='utf-8').read())
+
+    # (a) bileşen köprüyü OKUYOR mu
+    if not re.search(r'\bearnedResolved\b', np_kod) or 'setCompleteKey' not in np_kod:
         ihlal.append(
-            '`IdentityTitleNameplate` çağrısında `earned:` GEÇİLMİYOR: '
-            + ', '.join(eksik_cagri) + '\n'
-            '       Varsayılan `false` ⇒ 5/5 set tamamlayan oyuncu da yalnız\n'
-            '       doktrin accent\'i görür. Bileşenin KENDİ dosya başlığı\n'
-            '       "brandGold YALNIZ 5/5 set-complete" diye vaat ediyor —\n'
-            '       parametre geçilmezse o vaat karşılıksız kalır.\n'
-            '       Kanonik helper: `IdentitySet.isComplete(in:)`.'
+            '`IdentityTitleNameplate` köprüyü OKUMUYOR (`earnedResolved` ya da\n'
+            '       `setCompleteKey` kayıp). Bu düşerse `earned` yalnız açıkça\n'
+            '       geçilen çağrılarda çalışır — ve unvanın görünmesi gereken\n'
+            '       üst-bar yüzeylerinde `userVM` YOK, yani altın yolu orada ölür.'
+        )
+    # (b) YAZMA noktası canlı mı
+    if not re.search(r'refreshSetCompleteBridge\s*\(', vm_kod):
+        ihlal.append(
+            '`UserViewModel` köprüyü YAZMIYOR (`refreshSetCompleteBridge` çağrısı\n'
+            '       kayıp). Bayrak hiç güncellenmez ⇒ 5/5 oyuncu altın görmez.\n'
+            '       Yazma noktası `userItems` `didSet`idir (tek kaynak).'
+        )
+    # (c) bayat-veri ÇİVİSİ duruyor mu
+    if 'setCompleteForKey' not in sh_kod or 'setCompleteForKey' not in np_kod:
+        ihlal.append(
+            'Bayat-veri ÇİVİSİ (`setCompleteForKey`) kayıp.\n'
+            '       Tek `Bool` ile şu yarış açılır: oyuncu 5/5 BUSHIDO iken bayrak\n'
+            '       `true` olur, TEMPEST\'e geçer ama `userItems` tazelenmemişse\n'
+            '       bayrak `true` KALIR ⇒ HAK EDİLMEMİŞ ALTIN.\n'
+            '       İkinci alan bayrağı hesaplandığı doktrine çivi ler.'
+        )
+    elif not re.search(r'koprHat\s*==\s*wornRaw|wornRaw\s*==\s*koprHat', np_kod):
+        ihlal.append(
+            'Çivi VAR ama OKUYUCU eşleşmeyi ŞART KOŞMUYOR.\n'
+            '       `earnedResolved` içinde `koprHat == wornRaw` karşılaştırması\n'
+            '       olmadan ikinci alan dekoratiftir; bayat veri yine altın verir.'
         )
 
     # ── 3. `triggerTierFlash` grafik ayarı kapısını taşımalı

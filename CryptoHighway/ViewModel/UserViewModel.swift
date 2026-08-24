@@ -37,7 +37,14 @@ final class UserViewModel: ObservableObject {
     private(set) static weak var shared: UserViewModel?
 
     @Published var wallet: UserWallet? = nil
-    @Published var userItems: [UserItem] = []
+    /// 🔴 `didSet` — 5/5 köprüsünün TEK yazma noktası (2026-08-24).
+    /// Emsal kanonik: `LFAStore.omegatsuResult`'ın `didSet`i de
+    /// `CelebrationExclusion.omegatsuActive`i böyle aynalıyor — türetilmiş
+    /// durum kaynağın yanında tek satırda güncellenir, kaçak imkânsız.
+    /// Gerekçenin tamamı: `IdentitySet.refreshSetCompleteBridge`.
+    @Published var userItems: [UserItem] = [] {
+        didSet { IdentitySet.refreshSetCompleteBridge(items: userItems) }
+    }
     /// 🔴 İ3 (2026-08-24) — oyunun TAM katalog aynası. `userItems`ten AYRI:
     /// biri "neye sahibim", diğeri "oyunda ne var". Fark = kilitli vitrin.
     @Published private(set) var itemCatalog: [Item] = []

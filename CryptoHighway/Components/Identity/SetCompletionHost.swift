@@ -127,6 +127,50 @@ enum IdentitySet: String, CaseIterable {
     }
 }
 
+// MARK: - 5/5 KÖPRÜSÜ — `earned` için VM'siz yol (2026-08-24)
+
+extension IdentitySet {
+    /// Kuşanılan setin 5/5 olup olmadığı.
+    static let setCompleteKey = "identitySetComplete"
+    /// Bayrağın HANGİ doktrin için hesaplandığı — bu ikinci alan olmadan
+    /// köprü hak edilmemiş altın verebilirdi (aşağıya bak).
+    static let setCompleteForKey = "identitySetCompleteFor"
+
+    /// ═══ NEDEN VAR ════════════════════════════════════════════════════════
+    /// `IdentityTitleNameplate` "brandGold YALNIZ 5/5" diye vaat ediyor ama
+    /// `earned` girdisi `userVM.userItems` istiyor — ve unvanın görünmesi
+    /// gereken üst-bar yüzeylerinde o VM YOK (ölçüldü 2026-08-24:
+    /// `HeaderView`in kendi env'inde userVM yok, iki alt-struct'ta var;
+    /// `TopNavigatorBar`da hiç yok). `earned`sız koymak daha kötü olurdu:
+    /// aynı unvan bir ekranda altın, diğerinde accent çıkar ve `brandGold`un
+    /// "yalnız kazanılmış" kanonu bulanıklaşır.
+    ///
+    /// Çözüm ICAT DEĞİL: `identityAmbienceLine` da tam olarak böyle bir
+    /// köprüdür — bir VM yazar, ~30 yüzey `@AppStorage` ile okur.
+    ///
+    /// ═══ İKİ ALAN, ÇÜNKÜ BAYAT VERİ ALTIN YARATMAMALI ════════════════════
+    /// Tek `Bool` şu yarışı açık bırakırdı: oyuncu 5/5 BUSHIDO iken bayrak
+    /// `true` olur; TEMPEST'e geçer (worn değişir) ama `userItems` henüz
+    /// tazelenmemişse bayrak `true` KALIR ⇒ hak edilmemiş altın. İkinci alan
+    /// bayrağı hesaplandığı doktrine ÇİVİLER; okuyucu eşleşmeyi şart koşar
+    /// ⇒ bayat veri altın vermez, accent'e düşer (güvenli taraf).
+    ///
+    /// ⚠ TAZELİK SINIRI (dürüst kayıt): bayrak `userItems` her güncellendiğinde
+    /// yazılır. Fetch olmadan geçen sürede sahiplik değişmişse bayrak eskir —
+    /// ama çivileme sayesinde eskime yalnız "altını GEÇ göstermek" yönünde
+    /// olabilir, "hak edilmemiş altın" yönünde DEĞİL.
+    static func refreshSetCompleteBridge(items: [UserItem]) {
+        let wornRaw = UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""
+        guard let worn = IdentitySet(rawValue: wornRaw) else {
+            UserDefaults.standard.set(false, forKey: setCompleteKey)
+            UserDefaults.standard.set("", forKey: setCompleteForKey)
+            return
+        }
+        UserDefaults.standard.set(worn.isComplete(in: items), forKey: setCompleteKey)
+        UserDefaults.standard.set(wornRaw, forKey: setCompleteForKey)
+    }
+}
+
 struct SetCompletionHost: View {
     @EnvironmentObject var userVM: UserViewModel
     @AppStorage("setCeremonyShown.bushido") private var bushidoShown = false

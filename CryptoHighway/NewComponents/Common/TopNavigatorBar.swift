@@ -375,18 +375,45 @@ private struct PageTitleView: View {
                 .foregroundStyle(.colorTextDark)
                 .tracking(2)
 
-            Capsule(style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [accent.opacity(isWorn ? 1 : 0.55), accent.opacity(0)],
-                        startPoint: .leading,
-                        endPoint: .trailing
+            // ══ KAZANILMIŞ UNVAN — aksan kuralının YANINDA ══════════════════
+            //
+            // Ryu Etkisi: unvan gömülü bir çipte kalmaz, adının yanında HER
+            // ekranda taşınır. Ölçüm bu barı en uygun yüzey buldu: başlık
+            // sola hizalı ("TERMINAL" ≈102pt, "LEADERBOARD" ≈141pt) ve sağı
+            // BOŞ — dosyanın kendi mührü de bunu söylüyor ("Yuva sağ-üstte:
+            // başlık satırı sola hizalı, sağı boş"). SE'de bile ~295pt yer var.
+            //
+            // ⚠ Sağa hizalanmaz: sağ-üstte GOLD/P1X hücreleri ZStack kardeşi
+            // olarak çiziliyor; sağa yaslamak onlarla çakışırdı. Aksan
+            // kuralının YANINA, aynı satıra iner.
+            //
+            // ⚠ ÜST BAR YASASI ("genişlik değişmez", bu dosya L208-210):
+            // üç unvanın genişliği farklı (STILL HAND ↔ UNBROKEN). Fark
+            // STATİK — oyuncunun tek doktrini var ve oturum içinde değişmez —
+            // ama komşuyu kaydırmasın diye dosyanın KENDİ reçetesi uygulanır:
+            // `minWidth` yuvası (emsal `metricCol` 58pt / `StreakMetricCol`).
+            //
+            // `showRules: false` — aksan kuralı ZATEN bir hairline; ikinci bir
+            // çizgi çifte-vurgu olurdu. `size: 9` başlığın (18pt) yarısı:
+            // unvan başlığı bastırmaz, ona eşlik eder.
+            HStack(alignment: .center, spacing: normalizeWidth(8)) {
+                Capsule(style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [accent.opacity(isWorn ? 1 : 0.55), accent.opacity(0)],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
                     )
-                )
-                .frame(width: normalizeWidth(46), height: normalizeHeight(2))
-                .shadow(color: isWorn ? accent.glowShadow() : .clear, radius: normalize(3))
-                .scaleEffect(x: drawn ? 1 : 0, anchor: .leading)
-                .opacity(drawn ? 1 : 0)
+                    .frame(width: normalizeWidth(46), height: normalizeHeight(2))
+                    .shadow(color: isWorn ? accent.glowShadow() : .clear, radius: normalize(3))
+                    .scaleEffect(x: drawn ? 1 : 0, anchor: .leading)
+                    .opacity(drawn ? 1 : 0)
+
+                IdentityTitleNameplate(size: 9, showRules: false)
+                    .frame(minWidth: normalizeWidth(78), alignment: .leading)
+                    .opacity(drawn ? 1 : 0)
+            }
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(12))
