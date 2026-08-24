@@ -1218,6 +1218,11 @@ struct MainTabView: View {
             // Statik senkronizasyon çağrısı — reaktif bağ değil.
             FPSCounterWindow.sync()
             FrameRatePump.senkronize()
+            // Sekme geçişi bir PUSH değildir; `triggerNavLoading`den geçmez.
+            // Yazılmazsa sekme içindeki tüm örnekler bir önceki ekranın
+            // adıyla damgalanır — ölçüm yanlış yeri suçlar.
+            UserDefaults.standard.set("tab." + String(describing: router.activeTab),
+                                      forKey: "perf.ekran")
             #if DEBUG
             // UI-PROBE (yalnız DEBUG — Release'e derlenmez): sim görsel-doğrulama
             // demir kuralı için launch-arg ile ekran açtırma. Kullanım:

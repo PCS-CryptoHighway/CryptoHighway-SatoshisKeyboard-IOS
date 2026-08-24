@@ -218,6 +218,9 @@ final class FPSMonitor: ObservableObject {
                     "minFps": String(Int(minFps.rounded())),
                     "hitchMsPerSec": String(format: "%.1f", hitchMsPerSec),
                     "windows": String(windowsSeen),
+                    // Hitch'in NEREDE olduğunu söyleyen tek alan. Bu olmadan
+                    // ölçüm bir alarm, ama bir adres değildir.
+                    "ekran": UserDefaults.standard.string(forKey: "perf.ekran") ?? "kok",
                 ]
             )
         }

@@ -161,6 +161,19 @@ final class MainFlowRouter: ObservableObject {
     // LiveEvents) extendLoading ile perdeyi KENDİLERİ çağırır — perde artık
     // geçiş süsü değil BEKLEME göstergesidir.
     func triggerNavLoading(durationMs: Int = 450) {
+        // 🔴 ÖLÇÜM KÖPRÜSÜ — hitch NEREDE oluyor?
+        //
+        // Release ölçümü geldi ve KAPI-1 kapalı çıktı (min fps medyan 97,
+        // hitch medyan 62,7 ms/s — eşiğin 12 katı). Ama "nerede" sorusunun
+        // cevabı YOKTU: `perf_sample` hangi ekranda alındığını söylemiyordu.
+        // Ölçüm, sebebi göstermiyorsa yalnız bir alarmdır.
+        //
+        // Ekran adı burada YAZILIR (rota başına bir kez — düşük frekans) ve
+        // `FpsTracker` örnek gönderirken OKUR. Sıcak yolda ne gözlem ne
+        // yazma var; `PulseLedger.persistTabBadge` emsali.
+        UserDefaults.standard.set(String(describing: activePath.last ?? .none),
+                                  forKey: "perf.ekran")
+
         // 🔴 120 Hz TALEBİ — 46 push rotasının ORTAK yolu burasıdır.
         // Ölçüldü (2026-08-24): oyunun 558 SwiftUI animasyonundan hiçbiri
         // yüksek kare hızı TALEP etmiyordu; `preferredFrameRateRange` yalnız
