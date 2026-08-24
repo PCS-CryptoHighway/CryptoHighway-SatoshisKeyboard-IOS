@@ -42,6 +42,24 @@ struct DoctrineAtmosphere: View {
     /// ettiği YAZILI olmalı (hero/oda/şerit ↔ 1.0/0.7/0.4 gibi), sonra 85
     /// çağrı yeri tek turda hizalanmalı. Parça parça geçiş, aynı ekranda iki
     /// farklı şiddet üretir — bu, kaldırmaktan kötüdür.
+    ///
+    /// ═══ 2026-08-24 · YUKARIDAKİ MÜHÜR HÂLÂ GEÇERLİ, AMA EKSEN İKİ TANE ═══
+    /// Ryu #12 iki AYRI ekseni tek parametreye yıkmıştı ve o yüzden pahalı
+    /// görünüyordu. Ayrıldılar:
+    ///
+    ///   · **YÜZEY ekseni** (hero/oda/şerit) → `intensity` parametresi.
+    ///     HÂLÂ MÜHÜRLÜ, hâlâ 85 çağrı yerine dokunmak demek, ve yukarıdaki
+    ///     ön koşul aynen durur. BU TURDA DA AÇILMADI.
+    ///
+    ///   · **USTALIK ekseni** (kim kazandı) → `ustalikCarpani`, aşağıda.
+    ///     Çağrı yerlerine SIFIR dokunuşla açıldı, çünkü `identitySetComplete`
+    ///     köprüsü ÖLÜ BAĞLAR dalgasında indi: bileşen ustalığı kendi okur,
+    ///     kimse ona parametre geçirmez. Mührün korktuğu risk ("parça parça
+    ///     geçiş, aynı ekranda iki farklı şiddet") burada YAPISAL OLARAK
+    ///     imkânsız — tek kaynak, tüm yüzeyler aynı anda döner.
+    ///
+    /// İkisi ÇARPIM olarak birleşir (`etkinSiddet`), yani yüzey ekseni bir
+    /// gün açılırsa ustalık onun ÜSTÜNE biner, yerine geçmez.
     var intensity: CGFloat = 1.0
     /// Kenar vinyeti — full-screen zeminde derinlik verir AMA ince şerit/panel
     /// (sticky sekme başlığı gibi) zeminlerinde kararan köşeler "yamalı kutu"
@@ -51,6 +69,36 @@ struct DoctrineAtmosphere: View {
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var activeWorn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+
+    // MARK: - Ustalık ekseni (Ryu #12 — dünyayı KAZANILMIŞLIK yükseltir)
+
+    /// 5/5 set köprüsü — `SetCompletionHost.refreshSetCompleteBridge` yazar,
+    /// `UserViewModel.userItems` didSet'inde tazelenir. VM istemez
+    /// (`identityAmbienceLine` köprüsünün birebir aynı deseni).
+    @AppStorage(IdentitySet.setCompleteKey) private var setTam: Bool = false
+    /// Bayrağın HANGİ hat için yazıldığı. Hat eşleşmiyorsa bayrak BAYATTIR.
+    @AppStorage(IdentitySet.setCompleteForKey) private var setHat: String = ""
+
+    /// ⚠ ÜÇ KOŞUL BİRDEN — `IdentityTitleNameplate.earnedResolved` ile AYNI
+    /// desen (bilerek: iki yüzey aynı gerçeği farklı okursa 5/5 oyuncu bir
+    /// ekranda ustalığını görür, öbüründe göremez — [[feedback-ikiz-ekran]]).
+    /// Bayat bayrak sessizce YÜKSELTMEZ: hat uyuşmazsa taban şiddete düşer.
+    private var ustalikVar: Bool { setTam && !wornRaw.isEmpty && setHat == wornRaw }
+
+    /// **1.14** — ölçülü. `PurchaseScreen` nötr kanonu: fark VAR ama
+    /// "sanki kazanmışsın" demeyecek kadar sakin. Accent glow 0.22→0.251,
+    /// wash 0.07→0.080, vinyet 0.38→0.433: dünya hem biraz daha aydınlık
+    /// hem biraz daha derin.
+    ///
+    /// ⚠ 5/5 OLMAYAN İÇİN TAM 1.0 ⇒ **piksel-birebir aynı**. Prod ölçümü
+    /// (2026-08-24): 29 doğrulanmış hesabın 4'ü 5/5 ⇒ oyuncuların ~%86'sı
+    /// için bu değişiklik NO-OP'tur. Kimlik merdiveni yasası: her basamak
+    /// bir öncekinin GÖRÜNÜR farkıdır — ama alt basamak fakirleşmez.
+    private var ustalikCarpani: CGFloat { ustalikVar ? 1.14 : 1.0 }
+
+    /// Yüzey ekseni × ustalık ekseni. Tek okuma noktası — gradyanların
+    /// hiçbiri ham `intensity`yi okumaz (nöbet bunu çiviler).
+    private var etkinSiddet: CGFloat { intensity * ustalikCarpani }
 
     var body: some View {
         GeometryReader { geo in
@@ -64,18 +112,18 @@ struct DoctrineAtmosphere: View {
                     )
                     // 2) BASKIN accent glow — üstten güçlü (dünyanın ışığı).
                     RadialGradient(
-                        colors: [c.accent.opacity(0.22 * intensity), c.accent.opacity(0.07 * intensity), .clear],
+                        colors: [c.accent.opacity(0.22 * etkinSiddet), c.accent.opacity(0.07 * etkinSiddet), .clear],
                         center: .top,
                         startRadius: 0,
                         endRadius: max(geo.size.width, geo.size.height) * 0.8
                     )
                     // 3) Tam-ekran accent WASH — doktrin rengi HER YERDE hissedilir
                     //    (kullanıcı: "atmosfer her yerde baskın olsun").
-                    c.accent.opacity(0.07 * intensity)
+                    c.accent.opacity(0.07 * etkinSiddet)
                         .blendMode(.plusLighter)
                     // 4) İkinci glow — alt köşe (derinlik + doktrin baskınlığı).
                     RadialGradient(
-                        colors: [c.accent.opacity(0.10 * intensity), .clear],
+                        colors: [c.accent.opacity(0.10 * etkinSiddet), .clear],
                         center: .bottomTrailing,
                         startRadius: 0,
                         endRadius: max(geo.size.width, geo.size.height) * 0.6
@@ -84,7 +132,7 @@ struct DoctrineAtmosphere: View {
                     //    (showVignette=false) atlanır: kararan köşeler kutu yapar.
                     if showVignette {
                         RadialGradient(
-                            colors: [.clear, .clear, Color.black.opacity(0.38 * intensity)],
+                            colors: [.clear, .clear, Color.black.opacity(0.38 * etkinSiddet)],
                             center: .center,
                             startRadius: min(geo.size.width, geo.size.height) * 0.3,
                             endRadius: max(geo.size.width, geo.size.height) * 0.85
