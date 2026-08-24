@@ -129,7 +129,9 @@ struct CreateStoreItem: View {
                         LazyVStack(spacing: normalizeHeight(8)){
                             ForEach(userVM.userItems.filter{$0.availableQuantity > 0 && $0.itemCode != "GOLD"}){item in
                                 InventoryPageItem(imageName: item.imageUrl, quantity: item.quantity, title: item.name, description: item.description, itemCode: item.itemCode)
+                                    // B · SEÇİM — listeden item seçimi.
                                     .onTapGesture {
+                                        SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                                         onSelect(item)
                                         dismiss()
                                     }

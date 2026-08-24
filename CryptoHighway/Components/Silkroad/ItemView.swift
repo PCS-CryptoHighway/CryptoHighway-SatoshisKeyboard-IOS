@@ -127,7 +127,9 @@ extension StoreItem {
         Color.colorBackgroundDark.ignoresSafeArea()
         ItemView(item: .preview, ownerItem: ownerItem)
             .padding()
+            // B · SEÇİM — sahiplik filtresi.
             .onTapGesture {
+                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                 ownerItem.toggle()
             }
     }

@@ -175,6 +175,7 @@ struct LFATutorialView: View {
                         .font(.dmSans(normalize(22), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     Spacer()
+                    // his:[YOK]
                     Button {
                         dismiss()
                     } label: {

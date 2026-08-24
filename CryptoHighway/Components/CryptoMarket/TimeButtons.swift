@@ -44,7 +44,9 @@ struct TimeButtons: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 0) {
                     ForEach(visible, id: \.self) { time in
+                        // B · SEÇİM — zaman aralığı.
                         Button {
+                            SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                             selectedTime = time
                             onAnyTap()
                         } label: {

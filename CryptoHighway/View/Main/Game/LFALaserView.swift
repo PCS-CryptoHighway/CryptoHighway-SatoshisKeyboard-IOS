@@ -199,7 +199,9 @@ struct LFALaserView: View {
 
     @ViewBuilder
     private var harvestButton: some View {
+        // A · KAZANIM — biriken hasadı toplar; `.harvest` bu deponun hasat sesi.
         Button {
+            SFXManager.shared.playEnhanced(.harvest, haptic: .successPop)
             tycoonVM.claimPassiveHarvest()
         } label: {
             HStack(spacing: 8) {
@@ -227,7 +229,9 @@ struct LFALaserView: View {
     // MARK: - Equip Footer (secondary, single line link)
 
     private var equipFooter: some View {
+        // B · KÖPRÜ — Core ayarlarına.
         Button {
+            SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
             router.pushLFACoreSettings()
         } label: {
             HStack(spacing: normalizeWidth(6)) {

@@ -222,6 +222,7 @@ struct TpSlPosition: View {
                 .padding(.top, normalizeHeight(20))
 
                 HStack {
+                    // his:[YOK]
                     Button {
                         cancelAction()
                     } label: {
@@ -241,10 +242,12 @@ struct TpSlPosition: View {
 
                     Spacer(minLength: normalizeWidth(40))
 
+                    // A · SONUÇLU — ikizi `TpSlSheet` ile AYNI his ([[feedback_ikiz_ekran]]).
                     Button {
                         guard let position = selectedPosition else {
                             return
                         }
+                        SFXManager.shared.playEnhanced(.action, haptic: .heavy)
                         // Yalnız GEÇERLİ metin gövdeye girer. `.unparsable`
                         // durumunda Save zaten kilitli — hatalı bir metin
                         // "alanı boşalt" gibi okunup stop'u SİLEMEZ.

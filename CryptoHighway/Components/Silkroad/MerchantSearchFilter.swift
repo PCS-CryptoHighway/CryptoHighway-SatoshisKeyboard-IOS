@@ -57,7 +57,9 @@ struct MerchantSearchFilter: View {
             )
 
             // MARK: - Search Toggle Button
+            // B · SEÇİM — arama alanını açar/kapatır.
             Button {
+                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                 withAnimation(.easeInOut(duration: 0.25)) {
                     showSearch.toggle()
                 }
@@ -83,7 +85,9 @@ struct MerchantSearchFilter: View {
             }
 
             // MARK: - Sort Button
+            // B · SEÇİM — sıralama yönü.
             Button {
+                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                 if sort == "asc" {
                     sort = "desc"
                 } else {

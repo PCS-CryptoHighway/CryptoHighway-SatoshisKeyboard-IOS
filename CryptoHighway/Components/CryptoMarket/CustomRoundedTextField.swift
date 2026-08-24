@@ -44,6 +44,7 @@ struct CustomRoundedTextField: View {
                         // dışına dokunmadan kapatamıyordu.
                         ToolbarItemGroup(placement: .keyboard) {
                             Spacer()
+                            // his:[YOK]
                             Button {
                                 isFocused = false
                             } label: {

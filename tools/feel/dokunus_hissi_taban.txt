@@ -1,4 +1,25 @@
-88
+65
+# 65 = 2026-08-25 (yedinci adim) — PARA YOLU: Silkroad + TP/SL + LFA hasat.
+#   Agirlik sirasi (KATMAN 0.5.A) parayi bagin ONUNE koyar; kalan bolgeler
+#   icinde para yuzeyi olanlar once alindi. 23 tetik, yine UC SINIF:
+#
+#   🔴 EN AGIRI: `TpSlSheet` ve `TpSlPosition` SUBMIT tuslari. Oyuncu CANLI
+#      bir emre take-profit/stop-loss BAGLIYOR — yani fiyatin kendiliginden
+#      kapanacagi noktayi SILAHLANDIRIYOR. Ikisi de SESSIZDI. `.heavy` aldilar
+#      ve IKIZI AYNI HISSI aliyor ([[feedback_ikiz_ekran]]).
+#      ⚠ His `guard let order/position` SONRASINA kondu: emir yoksa ses yok.
+#   · `InsufficientBalanceSheet` addFunds → bakiye yukleme kapisi (Tier 1).
+#   · `LFALaserView` claimPassiveHarvest → `.harvest` (deponun hasat sesi).
+#   · `LFAGame` PLAY ve `LFAModeSelectionView` startCore → oyuna giris.
+#   · Silkroad secim/filtre/siralama + `TimeButtons` → `.select`.
+#   · Kapatma/iptal (`cancelAction` x2, `xmark` x2, geri oku, klavye DONE)
+#     → `his:[YOK]`: kapanis animasyonu geri bildirimin KENDISI.
+#
+# ⚠ VE BU TURDA IMZA-TABANLI DUZENLEYICI UC KEZ DURDU (iyi ki durdu):
+#   `vm.submitTape` iki kez geciyordu · `infoError = nil` satir ici yorum
+#   tasiyordu · `cancelAction` blogunun girintisi tahminimle tutmuyordu.
+#   Ucu de "TAM BIR KEZ eslesmeli" iddiasiyla yakalandi ve elle bitirildi.
+#   Bir duzenleyici tahmin ederse sessizce yarim is birakir.
 # 88 = 2026-08-25 (altinci adim) — AN-9 AILESI: "gitmeyi dusundugun an".
 #   Bolge olcumle secildi: Profile/AccountInfo/Settings/ProfileSubViews
 #   ailesi 27 hissiz tetik tasiyordu ve icinde ABONELIK IPTAL/RESTORE kapisi

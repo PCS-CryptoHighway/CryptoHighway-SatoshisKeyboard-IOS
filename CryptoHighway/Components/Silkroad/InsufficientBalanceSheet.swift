@@ -92,7 +92,9 @@ struct InsufficientBalanceSheet: View {
                 // E-05 (2026-08-14) — kimlik aksanı satın-alma CTA'sını
                 // SÜSLEYEMEZ (C-12 ile aynı yasa). wornAccent okuması söküldü:
                 // ödeme kapısındaki buton nötr yüzey renginde kalır.
+                // A · PARA — bakiye yükleme / satın alma kapısı.
                 Button {
+                    SFXManager.shared.playEnhanced(.action, haptic: .medium)
                     //MARK: BUY / Add Funds Button
                     if isAddFunds {
                         addFunds()

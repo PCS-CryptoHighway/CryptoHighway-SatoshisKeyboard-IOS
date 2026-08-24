@@ -96,6 +96,7 @@ struct TpSlSheet: View {
                 .padding(.top, normalizeHeight(10))
 
                 HStack {
+                    // his:[YOK]
                     Button {
                         cancelAction()
                     } label: {
@@ -115,8 +116,12 @@ struct TpSlSheet: View {
 
                     Spacer(minLength: normalizeWidth(40))
 
+                    // A · SONUÇLU — canlı bir emre TP/SL bağlıyor: fiyatın kendiliğinden
+                    // kapanacağı noktayı SİLAHLANDIRAN dokunuş. `.heavy` bu yüzden.
+                    // His GUARD'DAN SONRA: emir yoksa hiçbir şey olmuyor.
                     Button {
                         guard let order = selectedOrder else { return }
+                        SFXManager.shared.playEnhanced(.action, haptic: .heavy)
                         let tpPayload: String? =
                             takeProfit.trimmingCharacters(
                                 in: .whitespacesAndNewlines

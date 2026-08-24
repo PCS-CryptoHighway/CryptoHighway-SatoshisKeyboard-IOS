@@ -35,7 +35,9 @@ struct LFAModeSelectionView: View {
                         .padding(.top, normalizeHeight(20))
 
                         // Play button
+                        // A · SONUÇLU — Core oturumunu başlatır.
                         Button {
+                            SFXManager.shared.playEnhanced(.action, haptic: .medium)
                             startCore()
                         } label: {
                             HStack(spacing: normalizeWidth(16)) {

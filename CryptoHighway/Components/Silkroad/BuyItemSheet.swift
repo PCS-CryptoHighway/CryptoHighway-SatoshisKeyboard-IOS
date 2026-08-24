@@ -78,7 +78,9 @@ struct BuyItemModal: View {
                     VStack {
                         HStack {
                             Spacer()
+                            // B · KÖPRÜ — item detayını açar.
                             Button {
+                                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                                 infoError = nil  // yeni deneme — bayat satır temizlenir
                                 itemsVM.getItemsById(id: itemId) {
                                     showDetail = true

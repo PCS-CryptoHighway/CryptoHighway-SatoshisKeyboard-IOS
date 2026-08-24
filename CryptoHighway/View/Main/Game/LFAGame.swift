@@ -134,7 +134,9 @@ struct LFAGame: View {
 
                 // PLAY Button — LFALaser harvest button stili: accent solid,
                 // monospaced, foregroundStyle bgEnd-dark. Gradient kaldırıldı.
+                // A · SONUÇLU — PLAY: oyunun kendisine giriş.
                 Button {
+                    SFXManager.shared.playEnhanced(.action, haptic: .medium)
                     lfaStore.configureEquipmentStats(
                         cpsMaxLimit: lfaVM.cpsMaxLimit,
                         mugetsuMultiplier: lfaVM.mugetsuMultiplier,
@@ -286,7 +288,11 @@ struct LFAGame: View {
                 }
             }
 
-            Button { showPassiveSheet = true } label: {
+            // B · KÖPRÜ — pasif kazanç sayfası.
+            Button {
+                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                showPassiveSheet = true
+            } label: {
                 HStack(spacing: normalizeWidth(10)) {
                     Image(systemName: "sparkles")
                         .font(.system(size: normalize(16), weight: .semibold))

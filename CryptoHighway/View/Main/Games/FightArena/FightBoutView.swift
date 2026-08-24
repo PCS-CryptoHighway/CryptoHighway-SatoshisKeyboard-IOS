@@ -114,6 +114,7 @@ struct FightBoutView: View {
 
     private func stageHeader(nowMs: Int) -> some View {
         HStack {
+            // his:[YOK]
             Button {
                 vm.clearBout()
             } label: {
@@ -398,7 +399,9 @@ struct FightBoutView: View {
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                         .foregroundStyle(IdentitySet.tetsu.accent)
                         .tracking(2)
+                    // A · SONUÇLU — kaydı sunucuya yeniden gönderir.
                     Button {
+                        SFXManager.shared.playEnhanced(.action, haptic: .medium)
                         vm.submitTape(runId: bout.runId, tape: tape)
                     } label: {
                         Text(AppLocale.t("fight.bout.resendTape"))
@@ -553,7 +556,9 @@ struct FightBoutView: View {
             }
             .buttonStyle(PrimaryCTAStyle())
 
+            // B · KÖPRÜ — kapıya dönüş CTA'sı (bir `xmark` değil, adlandırılmış yol).
             Button {
+                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                 vm.clearBout()
             } label: {
                 Text(AppLocale.t("fight.bout.returnGate"))

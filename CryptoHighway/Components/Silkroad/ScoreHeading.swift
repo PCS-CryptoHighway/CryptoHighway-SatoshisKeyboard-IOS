@@ -52,7 +52,9 @@ struct ScoreHeading: View, Equatable {
                 )
                 .padding(.top, normalizeHeight(3))
                 .padding(.leading, normalizeWidth(16))
+                // B · KÖPRÜ — sıralamaya.
                 .onTapGesture {
+                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                     router.pushLeaderBoard(context: .lfa)
                 }
                 .disabled(leaderBoardButton)
