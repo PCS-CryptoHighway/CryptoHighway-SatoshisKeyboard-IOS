@@ -42,6 +42,8 @@ import sys
 from pathlib import Path
 
 IOS_KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(IOS_KOK / "tools" / "ortak"))
+from kaynak import yorumsuz  # noqa: E402
 KAYNAK = IOS_KOK / "CryptoHighway"
 
 SUNUCU_ADAYLARI = [
@@ -342,11 +344,19 @@ def main() -> int:
 
     # ── 17 · `lfa:state_update` TAP BAŞINA gidiyor (batch/throttle YOK).
     #    Bir throttle eklenirse 120Hz hesabı DEĞİŞİR ve belge yanlışlaşır.
+    # 🔴 YORUMSUZ OKUMA (2026-08-24) — bu iki kural HAM metinde koşuyordu ve
+    # İKİ YÖNLÜ kırılgandı:
+    #   · yayın silinip YORUMDA kalırsa  → sahte YEŞİL (sessiz kayıp: frekans
+    #     iddiası bayatlar ama nöbet susar)
+    #   · yoruma "throttle" yazılırsa    → sahte KIRMIZI (doğru kod suçlanır)
+    # Ölçüm (2026-08-24): bugün ikisi de hizalı, yani nöbet DOĞRU sonuç
+    # veriyordu — ama YANLIŞ SEBEPLE doğru olmak, mekanizmayı güvenli yapmaz.
+    # Aynı gün `dokunus_hissi_guard` tam bu şekilde 9 tetiği yanlış saydı.
     sock = sunucu / "src/features/lfa/lfa.socket.ts"
     if not sock.exists():
         ihlaller.append("§10 madde 17: `lfa.socket.ts` YOK — frekans iddiası doğrulanamıyor.")
     else:
-        g = sock.read_text(encoding="utf-8")
+        g = yorumsuz(sock.read_text(encoding="utf-8", errors="replace"))
         kural("17", "lfa:state_update" in g,
               "`lfa:state_update` yayını `lfa.socket.ts`ten kalkmış — frekans iddiası bayat.")
         kural("17", not re.search(r"\bthrottle\b|\bdebounce\b|setInterval", g),
