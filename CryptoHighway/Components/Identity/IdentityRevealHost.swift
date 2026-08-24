@@ -93,6 +93,24 @@ struct IdentityRevealHost: View {
             isPresented = true
         }
         // Hattın leitmotif sting'i — Ryu anı: kimlik önce KULAKLA tanışır.
+        //
+        // 🔒 İMZA HAPTİĞİ BURAYA BİLEREK KONMADI (2026-08-24, ölçüldü).
+        // O turda `IdentitySet.playSignatureHaptic()` tek kaynağa taşındı ve
+        // ses-var/dokunuş-yok olan yüzeyler tarandı; burası listeye girdi ama
+        // ELENDİ — çünkü yukarıdaki cümle bir eksiklik değil bir KADEME:
+        //
+        //     TANIŞMA (burası)  → yalnız SES     · "önce kulakla tanışır"
+        //     KUŞANMA (Investiture) → ses + İMZA · kimlik artık senin
+        //     5/5 SET (SetCompletionHost) → ses + İMZA · hak edildi
+        //
+        // Buraya imza koymak merdiveni DÜZLER: henüz kuşanmadığın bir hattın
+        // parmak izini sana basar ve kuşanma anının farkını siler. Aynı
+        // kanonun kardeşi: "kuşanmamışa kazanılmamış bir hattın davulu
+        // çalınmaz" (`LFAPlayView` K2).
+        //
+        // 🔓 GERİ AÇILIRSA ÖN KOŞUL: tanışma↔kuşanma kademesinin KENDİSİ
+        // kaldırılmalı — yani ikisi arasında bir fark olmadığına karar
+        // verilmeli. Tek satır ekleme değildir.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
             SFXManager.shared.playEnhanced(candidate.sting)
         }

@@ -266,7 +266,21 @@ struct SetCompletionHost: View {
             // bayat timer'ı sonraki ömürde-bir töreni kesemez/sesleyemez.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
                 guard presented == set else { return }
-                SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
+                // 🔴 İKİNCİ VURUŞ ARTIK İMZA (2026-08-24) — ve bu dosyanın
+                // KENDİ ironisiydi: `playSignatureHaptic` burada TANIMLI ama
+                // buranın töreni onu çağırmıyordu. Ses kimlikliydi
+                // (`set.sting`), dokunuş jenerik `.successPop` kalıyordu —
+                // PnL zirvesinde bu turda kapatılan ayrışmanın BİREBİR ikizi
+                // ([[feedback-ikiz-ekran]]: tek yerde kapatılan kusur
+                // ikizinde yaşar).
+                //
+                // ⚠ Ses (`.win`) ve zamanlama (0.45s) DEĞİŞMEDİ — yalnız
+                // haptiğin kaynağı jenerikten imzaya döndü.
+                // ⚠ Kuşanılan değil TAMAMLANAN setin imzası: tören onun.
+                //   (Oyuncu BUSHIDO tamamlayıp TETSU kuşanıyor olabilir;
+                //   `set.sting` de zaten aynı seçimi yapıyor.)
+                SFXManager.shared.playEnhanced(ActionSound.win)
+                set.playSignatureHaptic()
             }
             // Otomatik kapanış — tören kısa ve kesin (4s), tap ile de kapanır.
             DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
