@@ -98,6 +98,40 @@ struct LFAGame: View {
                     .padding(.horizontal, normalizeWidth(20))
                 }
 
+                // 🔗 ZİNCİR KÖPRÜSÜ B6 (2026-08-24) — TALEP-34'ün ölçülmüş
+                // kopukluğu: "(LFA(ItemTerminal(CryptoMarket))) authenticity
+                // is True Power."
+                //
+                // ÖLÇÜM: bu ekran LFA EKİPMAN ekranıdır — oyuncu slotlarını
+                // burada yönetir. Ama tek çıkışı `pushLFAPlay()`ti; yani
+                // **ekipman ekranı koleksiyonu göremiyordu**. Zincirin
+                // LFA → ENVANTER → FORGE → EQUIPMENT → LFA halkasında
+                // EQUIPMENT→LFA vardı (`equip.empty.cta`), ama buradan
+                // koleksiyona dönen yol yoktu: halka tek yönlüydü.
+                //
+                // ⚠ Görsel dil emsalden AYNEN alındı (`drop.owned.bridge`):
+                // `<durum> · <sonraki eylem>` + chevron, 9pt mono bold,
+                // tracking 2, opacity 0.35 — BUTON DEĞİL. Yeni bir CTA
+                // hiyerarşisi doğmaz; PLAY tek birincil eylem kalır.
+                // ⚠ Yeni animasyon/SFX/haptik EKLENMEDİ.
+                HStack(spacing: normalizeWidth(4)) {
+                    Text(AppLocale.t("equip.collection.bridge"))
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: normalize(7), weight: .bold))
+                }
+                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.35))
+                .tracking(2)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    // His: bu dosyanın kendi deseni (`hapticFeedback()`,
+                    // aynı ekranda zaten kullanılıyor). `dokunus_hissi_guard`
+                    // taban 180'i çiviliyor — sessiz dokunuş eklenmez.
+                    hapticFeedback()
+                    router.pushInventory()
+                }
+                .padding(.bottom, normalizeHeight(12))
+
                 // PLAY Button — LFALaser harvest button stili: accent solid,
                 // monospaced, foregroundStyle bgEnd-dark. Gradient kaldırıldı.
                 Button {

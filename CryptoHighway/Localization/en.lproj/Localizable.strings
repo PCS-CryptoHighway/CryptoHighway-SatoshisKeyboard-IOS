@@ -1780,6 +1780,7 @@
 "trade.leverage.equipToTrade" = "EQUIP TO TRADE";
 "achievement.milestone.title" = "◇  MILESTONE  ◇";
 "drop.owned.bridge" = "YOURS · SEE IT IN INVENTORY";
+"equip.collection.bridge" = "EQUIPPED · SEE ALL IN INVENTORY";
 "forge.success.wear" = "STRONGER · WEAR IT NOW";
 "founder.peak.roadWalked" = "THE ROAD YOU'VE ALREADY WALKED";
 "founder.peak.maybeLater" = "Maybe later";
