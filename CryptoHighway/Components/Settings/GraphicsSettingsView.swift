@@ -175,6 +175,7 @@ struct GraphicsSettingsView: View {
                         // Sayaç ayrı UIWindow'da yaşar (build 214 kuralı) —
                         // durumu doğrudan pencere yöneticisine yansıt.
                         FPSCounterWindow.sync()
+                        FrameRatePump.senkronize()
                         if on { SFXManager.shared.haptic(.light) }
                     }
                 }

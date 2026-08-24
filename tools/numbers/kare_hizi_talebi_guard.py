@@ -124,6 +124,44 @@ def main() -> int:
                     '       rotası birden sessizleşir ve kimse fark etmez.'
                 )
 
+    # ── 3.5. SÜREKLİ MOD — Reader'ın istediği "120 FIXED"
+    #
+    # 🔴 İlk yazım yalnız ANLIK talepti (geçiş başına 0,45 sn) ve Reader'ın
+    # istediği bu DEĞİLDİ: "öyle bir ayar istiyorum ki 120 FIXED verebilmeli."
+    # Anlık talep geçişler ARASINDA ekranın düşmesine izin verir — oyun içi
+    # 558 animasyonun hiçbiri o pencerede korunmaz. Sürekli mod, 558 dosyaya
+    # DOKUNMADAN hepsini kapsar: ekran zaten 120'deyse her şey 120'de çizilir.
+    if PUMP.is_file():
+        pump = yorum_maskele(io.open(PUMP, encoding='utf-8').read())
+        # ⚠ KELİME SINIRI ŞART: `func senkronizeX` içinde `func senkronize`
+        # substring olarak GEÇER ve mutasyon KAÇAR (2026-08-24'te iki kez oldu).
+        if not re.search(r'func\s+senkronize\s*\(', pump):
+            ihlal.append(
+                'SÜREKLİ MOD YOK — `FrameRatePump.senkronize()` kayboldu.\n'
+                '       Yalnız anlık talep, geçişler ARASINDA ekranın düşmesine\n'
+                '       izin verir; "120 fixed" o boşlukla sağlanamaz.'
+            )
+        if not re.search(r'didBecomeActiveNotification\b', pump):
+            ihlal.append(
+                'Ön plana dönüşte sürekli mod GERİ KURULMUYOR.\n'
+                '       Oyuncu bir kez uygulamadan çıkınca preset\'i sessizce\n'
+                '       etkisiz kalırdı — ve bunu hiçbir şey söylemezdi.'
+            )
+        # Bağ: iki çağrı yeri (ayar toggle'ı + açılış), `FPSCounterWindow` emsali
+        import subprocess as _sp
+        bag = _sp.run(
+            "grep -rn 'FrameRatePump.senkronize()' CryptoHighway --include='*.swift'",
+            shell=True, capture_output=True, text=True, cwd=str(KOK),
+        ).stdout.strip()
+        cagri = [x for x in bag.split('\n') if x.strip() and 'FrameRatePump.swift:' not in x]
+        if len(cagri) < 2:
+            ihlal.append(
+                f'`senkronize()` yalnız {len(cagri)} yerde çağrılıyor — İKİSİ de gerek:\n'
+                '       ayar ekranı toggle\'ı VE uygulama açılışı. Biri eksikse preset\n'
+                '       ya seçilince ya açılışta etkisiz kalır (yarısı çalışan bir ayar,\n'
+                '       çalışmayan bir ayardan daha kötüdür: hangisi olduğu belli değil).'
+            )
+
     # ── 4. ÖLÜ AYAR YOK: ilan edilen her grafik ayarı en az bir yerde OKUNMALI
     #
     # 🔴 ÖLÇÜLDÜ (2026-08-24): `renderScale` preset'te ilan ediliyordu ve

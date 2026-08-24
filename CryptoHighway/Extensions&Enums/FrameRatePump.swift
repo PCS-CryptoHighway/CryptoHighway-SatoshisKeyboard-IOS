@@ -51,6 +51,20 @@ enum FrameRatePump {
     private static var link: CADisplayLink?
     /// Talebin bitiş anı (mutlak zaman). Yeni talep bunu ileri taşır.
     private static var bitis: CFTimeInterval = 0
+    /// SÜREKLİ mod — `performance` preset'i seçiliyken açık kalır.
+    ///
+    /// 🔴 NİYE İKİ MOD VAR (2026-08-24): ilk yazım yalnız ANLIK talepti
+    /// (geçiş başına 0,45 sn) ve Reader'ın istediği bu değildi:
+    /// *"öyle bir ayar istiyorum ki 120 FIXED verebilmeli."*
+    /// Anlık talep, geçişler arasında ekranın düşmesine izin verir —
+    /// oyun içi 558 animasyonun hiçbiri o pencerede korunmaz.
+    ///
+    /// Sürekli mod tam olarak o boşluğu kapatır ve 558 dosyaya DOKUNMADAN
+    /// hepsini kapsar: ekran zaten 120'deyse her animasyon 120'de çizilir.
+    ///
+    /// ⚠ Pil bedeli GERÇEK ve oyuncu onu SEÇEREK kabul eder — preset'in adı
+    /// "PERFORMANS", alt yazısı "120 hedef". Varsayılan DEĞİLDİR.
+    private static var surekli = false
 
     /// Bu cihaz gerçekten 120 Hz sunabiliyor mu?
     /// ⚠ `maximumFramesPerSecond` cihazın TAVANIDIR; o an neyin koştuğunu
@@ -76,7 +90,9 @@ enum FrameRatePump {
         gozlemciyiKur()
 
         let simdi = CACurrentMediaTime()
-        bitis = max(bitis, simdi + sure)
+        // `sure == 0` → SÜRESİZ (sürekli mod). `.infinity` yerine bayrak
+        // kullanılır: zamanlayıcı hiç kurulmaz, yani kapanma yarışı doğmaz.
+        if sure > 0 { bitis = max(bitis, simdi + sure) }
 
         if link == nil {
             let l = CADisplayLink(target: BosHedef.paylasilan, selector: #selector(BosHedef.bosAdim))
@@ -86,7 +102,23 @@ enum FrameRatePump {
             l.add(to: .main, forMode: .common)
             link = l
         }
-        zamanlaKapat()
+        if !surekli { zamanlaKapat() }
+    }
+
+    /// Preset'e bakıp sürekli modu açar/kapar.
+    ///
+    /// `FPSCounterWindow.sync()` emsali: ayar ekranı toggle'ı ve uygulama
+    /// açılışı STATİK olarak çağırır — reaktif bağ YOK, çünkü bu karar
+    /// düşük frekanslıdır ve köke gözlem eklemek 120Hz bütçesini yer.
+    static func senkronize() {
+        let istenen = EffectsSettings.quality == .performance
+        guard istenen != surekli else { return }
+        surekli = istenen
+        if istenen {
+            iste(0)          // 0 = süresiz; `surekli` bayrağı kapatana kadar
+        } else {
+            birak()
+        }
     }
 
     /// Arka-plan gözlemcisi BİR KEZ kurulur.
@@ -106,9 +138,22 @@ enum FrameRatePump {
         ) { _ in
             MainActor.assumeIsolated { birak() }
         }
+        // Ön plana dönüşte sürekli mod GERİ KURULUR — yoksa oyuncu bir kez
+        // uygulamadan çıktığında preset'i sessizce etkisiz kalırdı.
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil, queue: .main,
+        ) { _ in
+            MainActor.assumeIsolated {
+                if surekli { surekli = false; senkronize() }
+            }
+        }
     }
 
     /// Talebi hemen bırak — arka plana geçerken çağrılır.
+    /// Talebi bırak. ⚠ `surekli` bayrağını TEMİZLEMEZ: arka plandan dönen
+    /// oyuncu preset'ini yeniden seçmek zorunda kalmamalı — `senkronize()`
+    /// ön plana dönüşte onu geri kurar.
     static func birak() {
         link?.invalidate()
         link = nil

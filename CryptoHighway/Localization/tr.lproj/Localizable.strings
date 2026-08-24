@@ -3185,8 +3185,8 @@
 "consent.marketing.withdraw" = "İstediğin an bu ekrandan vazgeçebilirsin. Ret anında işler.";
 "consent.marketing.saving" = "KAYDEDİLİYOR…";
 "settings.graphics.preset.performance" = "PERFORMANS";
-"settings.graphics.preset.sub.performance" = "120 hedef · efektler kısıldı, kesilmedi";
-"settings.graphics.preset.d.performance.1" = "ProMotion'da 120 fps hedefler — bir hedef, vaat değil";
+"settings.graphics.preset.sub.performance" = "120 SABİT tutulur, yalnız istenmez — bedeli şarj";
+"settings.graphics.preset.d.performance.1" = "Oynarken 120 Hz talebini SÜREKLİ tutar — yalnız geçişlerde değil";
 "settings.graphics.preset.d.performance.2" = "Glow kapalı — ayrı bir GPU geçişini kaldırır";
 "settings.graphics.preset.d.performance.3" = "Ambient katmanlar kapalı — ana thread her karede boşalır";
 "settings.graphics.preset.d.performance.4" = "Pop, flash ve slash kalır — okunurluk takas edilmez";

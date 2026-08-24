@@ -1217,6 +1217,7 @@ struct MainTabView: View {
             // hiyerarşisine reaktif HUD monte edilemez; push render'ını kırar).
             // Statik senkronizasyon çağrısı — reaktif bağ değil.
             FPSCounterWindow.sync()
+            FrameRatePump.senkronize()
             #if DEBUG
             // UI-PROBE (yalnız DEBUG — Release'e derlenmez): sim görsel-doğrulama
             // demir kuralı için launch-arg ile ekran açtırma. Kullanım:
