@@ -161,6 +161,12 @@ final class MainFlowRouter: ObservableObject {
     // LiveEvents) extendLoading ile perdeyi KENDİLERİ çağırır — perde artık
     // geçiş süsü değil BEKLEME göstergesidir.
     func triggerNavLoading(durationMs: Int = 450) {
+        // 🔴 120 Hz TALEBİ — 46 push rotasının ORTAK yolu burasıdır.
+        // Ölçüldü (2026-08-24): oyunun 558 SwiftUI animasyonundan hiçbiri
+        // yüksek kare hızı TALEP etmiyordu; `preferredFrameRateRange` yalnız
+        // FPS HUD'unda geçiyordu. iPhone'da sistem otomatik kare-pacing
+        // yapmaz — istenmeyen hız verilmez. Tek satır, bütün geçişler.
+        FrameRatePump.iste(Double(durationMs) / 1000.0 + 0.2)
         loadingDismissTask?.cancel()
         loadingSession += 1
         let mySession = loadingSession

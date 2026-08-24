@@ -96,6 +96,17 @@ final class UserViewModel: ObservableObject {
                 self.isLoading = false
                 if let wallet = wallet {
                     self.wallet = wallet
+                    // 🔴 GÖZLEMSİZ KÖPRÜ (2026-08-24) — boss fazı sıcak yolu.
+                    // `OnegetsuOverlay` P1X'i bilmek zorunda ama ona bir
+                    // `@EnvironmentObject` vermek, saniyede 30 dokunuş alan
+                    // bir yüzeye kalıcı gözlem eklemek olurdu (AttributeGraph
+                    // dersi: MainTabView köküne senkron reaktif kaynak YOK).
+                    // Emsal `PulseLedger`ın @AppStorage köprüsü: değer düşük
+                    // frekansta YAZILIR, sıcak yolda yalnız OKUNUR.
+                    UserDefaults.standard.set(
+                        Double(wallet.p1xBalance) ?? 0,
+                        forKey: LFAStore.p1xKopruAnahtari
+                    )
                     onSuccess?()
                 }
             }

@@ -70,6 +70,22 @@ enum RDLMotion {
     /// çapraz-geçişe iner; travel=false (yalnız opaklık/renk) animasyonlar
     /// aynen kalır — HIG'in ayrımı budur. Repo genelinde Reduce Motion
     /// yalnız 2 dosyada denetleniyordu; yeni hareketler BU kapıdan geçer.
+    /// `withAnimation` + 120 Hz talebi — hareketin AKICI görünmesi için
+    /// ikisi birden gerekir.
+    ///
+    /// Ölçüm (2026-08-24): bu depoda 558 SwiftUI animasyonu var ve hiçbiri
+    /// yüksek kare hızı istemiyordu. `withAnimation` tek başına animasyonun
+    /// SÜRESİNİ söyler, KAÇ KAREDE çizileceğini değil — iPhone'da o ikincisi
+    /// açıkça istenmezse sistem düşük hızda kalmayı seçer.
+    ///
+    /// Kullanım: `RDLMotion.akici(.panel) { showSidebar = true }`
+    @MainActor
+    @discardableResult
+    static func akici<R>(_ animation: Animation?, _ govde: () -> R) -> R {
+        FrameRatePump.iste(0.45)
+        return withAnimation(honest(animation), govde)
+    }
+
     static func honest(_ animation: Animation?, travel: Bool = true) -> Animation? {
         guard travel, UIAccessibility.isReduceMotionEnabled else { return animation }
         return .easeInOut(duration: 0.12)

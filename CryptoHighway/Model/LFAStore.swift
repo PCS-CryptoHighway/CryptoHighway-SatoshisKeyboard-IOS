@@ -16,6 +16,14 @@ enum LFAComboPhase {
 
 @MainActor
 class LFAStore: ObservableObject {
+    /// Boss fazı sıcak yolunun P1X köprüsü — `UserViewModel` cüzdanı
+    /// güncellerken YAZAR, overlay faz açılışında bir kez OKUR.
+    /// Gözlem yok: saniyede 30 dokunuş alan bir yüzeye kalıcı abonelik
+    /// eklemek 120Hz bütçesini yer.
+    static let p1xKopruAnahtari = "lfa.p1xBalance"
+    /// Onegetsu'nun sunucudaki bedeli (`lfa.service.ts` ONEGETSU_P1X_COST).
+    /// ⚠ Bu sayı iki depoda yaşıyor; `lfa_sabit_aynasi_guard` ayrışmayı görür.
+    static let onegetsuP1xBedeli: Double = 1_000_000
     // --- BACKEND STATE (from WebSocket lfa:state_update) ---
     // Hot path: tek @Published = tek willChange/tap. Combo türevleri computed.
     @Published var rawCombo: String = "0"

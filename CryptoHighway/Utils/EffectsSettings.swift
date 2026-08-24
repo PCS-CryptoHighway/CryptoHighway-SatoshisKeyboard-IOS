@@ -23,6 +23,23 @@ import SwiftUI
 
 enum EffectQuality: String, CaseIterable, Identifiable {
     case lowPower
+    /// 🔴 120 HEDEFLİ MOD (Reader talebi 2026-08-24: "öyle bir ayar istiyorum
+    /// ki 120 fixed verebilmeli").
+    ///
+    /// GARANTİ DEĞİL, HEDEF — ve fark önemli: kare hızını bir ayar VAAT
+    /// EDEMEZ, ancak onu mümkün kılan yükü kaldırabilir. Bu preset 120Hz'i
+    /// yiyen üç kalemi birden keser:
+    ///   · `glow`   → offscreen render pass (GPU'da ayrı geçiş)
+    ///   · `ambient`→ kalıcı TimelineView sürücüleri (ana thread her karede)
+    ///   · `shake`  → layout hareketi
+    /// `renderScale 0.75` ambient tuvalin iç çözünürlüğünü düşürür; ambient
+    /// tavanı 20 fps'e iner (±%2 genlikte 120'den piksel-altı fark — plan
+    /// §0 DALGA 4'ün ölçümü).
+    ///
+    /// ⚠ Sonucu İDDİA ETMEZ, ÖLÇER: HUD açıkken `perf_sample` telemetrisi
+    /// min fps + hitch'i prod'a yazar (`npm run perf:taban`, KAPI-1:
+    /// min ≥110 VE hitch ≤5 ms/s).
+    case performance
     case balanced
     case medium
     case max
@@ -40,7 +57,8 @@ enum EffectQuality: String, CaseIterable, Identifiable {
     // okunur, TR karşılığı bilgi katmaz).
     var title: String {
         switch self {
-        case .lowPower: return AppLocale.t("settings.graphics.preset.lowPower")
+        case .lowPower:    return AppLocale.t("settings.graphics.preset.lowPower")
+        case .performance: return AppLocale.t("settings.graphics.preset.performance")
         case .balanced: return AppLocale.t("settings.graphics.preset.balanced")
         case .medium:   return AppLocale.t("settings.graphics.preset.medium")
         case .max:      return AppLocale.t("settings.graphics.preset.max")
@@ -50,7 +68,8 @@ enum EffectQuality: String, CaseIterable, Identifiable {
 
     var subtitle: String {
         switch self {
-        case .lowPower: return AppLocale.t("settings.graphics.preset.sub.lowPower")
+        case .lowPower:    return AppLocale.t("settings.graphics.preset.sub.lowPower")
+        case .performance: return AppLocale.t("settings.graphics.preset.sub.performance")
         case .balanced: return AppLocale.t("settings.graphics.preset.sub.balanced")
         case .medium:   return AppLocale.t("settings.graphics.preset.sub.medium")
         case .max:      return AppLocale.t("settings.graphics.preset.sub.max")
@@ -67,7 +86,8 @@ enum EffectQuality: String, CaseIterable, Identifiable {
             (1...adet).map { AppLocale.t("settings.graphics.preset.d.\(ad).\($0)") }
         }
         switch self {
-        case .lowPower: return d("lowPower", 6)
+        case .lowPower:    return d("lowPower", 6)
+        case .performance: return d("performance", 5)
         case .balanced: return d("balanced", 5)
         case .medium:   return d("medium", 4)
         case .max:      return d("max", 4)
@@ -78,8 +98,9 @@ enum EffectQuality: String, CaseIterable, Identifiable {
     /// Efekt yoğunluk çarpanı (flash peak / glow radius / shake travel / slash).
     var intensity: Double {
         switch self {
-        case .lowPower: return 0.5
-        case .balanced: return 0.7
+        case .lowPower:    return 0.5
+        case .performance: return 0.45
+        case .balanced:    return 0.7
         case .medium:   return 0.85
         case .max:      return 1.0
         case .ultra:    return 1.3
@@ -90,6 +111,7 @@ enum EffectQuality: String, CaseIterable, Identifiable {
     var maxFPS: Int {
         switch self {
         case .lowPower:      return 30
+        case .performance:   return 20   // ambient tavanı — oyun 120 koşar
         case .balanced:      return 60
         case .medium:        return 60
         case .max, .ultra:   return 0
@@ -99,20 +121,34 @@ enum EffectQuality: String, CaseIterable, Identifiable {
     /// Tam-ekran ambient canvas iç çözünürlüğü (1.0 = native).
     var renderScale: Double {
         switch self {
-        case .lowPower: return 0.5
-        case .balanced: return 0.75
+        case .lowPower:    return 0.5
+        case .performance: return 0.75
+        case .balanced:    return 0.75
         default:        return 1.0
+        }
+    }
+
+    /// Bu preset'in HEDEFLEDİĞİ kare hızı — `nil` = cihaz neyi verirse.
+    /// ⚠ Bir hedef, bir GARANTİ değildir. Burada yazılı olması yalnız
+    /// ayarın NİYETİNİ söyler; gerçekleşip gerçekleşmediğini `perf_sample`
+    /// telemetrisi ve `npm run perf:taban` KAPI-1'i söyler.
+    var hedefKareHizi: Int? {
+        switch self {
+        case .performance: return 120
+        case .lowPower:    return 30
+        default:           return nil
         }
     }
 
     /// Enerji tüketim sırası (1 = en tasarruflu, 5 = en yüksek) — panel göstergesi.
     var energyRank: Int {
         switch self {
-        case .lowPower: return 1
-        case .balanced: return 2
-        case .medium:   return 3
-        case .max:      return 4
-        case .ultra:    return 5
+        case .lowPower:    return 1
+        case .performance: return 2
+        case .balanced:    return 3
+        case .medium:   return 4
+        case .max:      return 5
+        case .ultra:    return 6
         }
     }
 
@@ -124,6 +160,14 @@ enum EffectQuality: String, CaseIterable, Identifiable {
             // shake/slash/ambient) KAPALI → maksimum şarj.
             return EffectsConfig(pops: true, flashes: false, screenShake: false,
                                  glow: false, slash: false, ambient: false, celebrations: true)
+        case .performance:
+            // 120 HEDEFİ: kare hızını yiyen üç kalem kapalı (glow = offscreen
+            // pass · ambient = kalıcı TimelineView · shake = layout hareketi).
+            // Oyunun okunurluğu KORUNUR: pop, flash ve slash açık kalır —
+            // "efekt kesme değil, aynı görüntüyü daha ucuza üretme"
+            // ([[feedback-minimalist-perf]]). Kutlamalar dokunulmaz.
+            return EffectsConfig(pops: true, flashes: true, screenShake: false,
+                                 glow: false, slash: true, ambient: false, celebrations: true)
         case .balanced:
             // Shake dışında her şey açık (hafif).
             return EffectsConfig(pops: true, flashes: true, screenShake: false,

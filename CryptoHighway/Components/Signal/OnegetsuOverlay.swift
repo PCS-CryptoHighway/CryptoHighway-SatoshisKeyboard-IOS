@@ -9,6 +9,21 @@ import SwiftUI
 
 struct OnegetsuOverlay: View {
     @ObservedObject var store: LFAStore
+    /// 🔴 FAZDA BOŞA DOKUNUŞ OLMAZ (2026-08-24).
+    ///
+    /// Onegetsu 1.000.000 P1X ister ve prod ölçümüne göre oyuncuların
+    /// **%88'inin** bakiyesi bunu karşılamıyor (medyan 3.000). Bakiye
+    /// yetmezken sağ bölgeye basmak sunucuda REDDEDİLİYOR ve reddedilen
+    /// aksiyon Redis'e hiç girmediği için skor da APS de artmıyordu —
+    /// yani oyuncu fazın zirvesinde boşa dokunuyordu ve sebebini göremiyordu.
+    ///
+    /// Karar: bakiye yetmiyorsa sağ bölge de **Normal** gönderir. Oyuncu her
+    /// dokunuşta skor alır. Sunucu kuralı DEĞİŞMEDİ (Onegetsu hâlâ 1M ister);
+    /// değişen tek şey, istemcinin ödeyemeyeceği bir aksiyonu göndermemesi.
+    ///
+    /// Faz açılışında BİR KEZ okunur: 3,7 saniyede bakiye anlamlı ölçüde
+    /// değişmez ve sıcak yolda okuma yapmak 120Hz bütçesini yer.
+    @State private var onegetsuKarsilaniyor = false
 
     // Phase states
     @State private var bgOpacity: Double = 1.0
@@ -94,12 +109,17 @@ struct OnegetsuOverlay: View {
                     // ödeyemediği için fazın tamamı sunucuda REDDEDİLİYORDU.
                     // ⚠ Bu YENİ BİR GESTURE DEĞİL: aynı tap, yalnız başladığı
                     // yer okunuyor. Tap zone gesture yasağı korunur.
-                    onTapAt: { oran in handleTap(onegetsu: oran >= 2.0 / 3.0) }
+                    onTapAt: { oran in handleTap(onegetsu: oran >= 2.0 / 3.0 && onegetsuKarsilaniyor) }
                 )
             }
         }
         .background(Color.clear)
-        .onAppear { startAnimation() }
+        .onAppear {
+            onegetsuKarsilaniyor =
+                UserDefaults.standard.double(forKey: LFAStore.p1xKopruAnahtari)
+                >= LFAStore.onegetsuP1xBedeli
+            startAnimation()
+        }
     }
 
     // MARK: - Main Animation Sequence
