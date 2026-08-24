@@ -13,7 +13,14 @@
 
 import SwiftUI
 
-//  ═══ MÜHÜR (2026-08-22) — ÇAĞRISIZ · kalem PK-compliance-13 ═══
+//  ═══ MÜHÜR (2026-08-22) — `SignInWithButton` TİPİ ÇAĞRISIZ · PK-compliance-13 ═══
+//
+//  ⚠ KAPSAM TİPTİR, DOSYA DEĞİL (not eklendi 2026-08-25): bu dosya İKİ tip
+//  bildiriyor ve kardeşi `SignInWithCircleButton` **CANLI** — `CreateAccount`
+//  ve `SignIn` onu mount ediyor. Buradaki mühür ona DOKUNMAZ; onun tetiği
+//  zaten hisli ve öyle kalmalı. Aynı gün kardeş dosyada (`CustomSegmentedPicker`)
+//  bu ayrım atlandı ve canlı bir kayıt-ekranı kontrolü yanlışlıkla muaf
+//  tutuldu — o yüzden kapsam artık BAŞLIKTA yazılı.
 //
 //  KUSUR NEYDİ: `SignInWithButton` tipinin depodaki TÜM geçişleri üç tane —
 //  dosya başlığı yorumu, aşağıdaki bildirim, ve kendi `#Preview`ı. Dış çağrı

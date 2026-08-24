@@ -1,7 +1,19 @@
 import SwiftUI
 
 
-//  ═══ MÜHÜR (2026-08-25) — ÇAĞRISIZ · dokunuş cırcırı ölçümünden ═══
+//  ═══ MÜHÜR (2026-08-25) — `CustomSegmentedPicker` TİPİ ÇAĞRISIZ ═══
+//
+//  🔴 MÜHRÜN KAPSAMI TİPTİR, DOSYA DEĞİL — ve bu ayrım aynı gün, bu mührün
+//  YANLIŞ UYGULANMASIYLA öğrenildi (2026-08-25, ikinci ölçüm):
+//  Bu dosya İKİ tip bildiriyor. `CustomSegmentedPicker` gerçekten çağrısız;
+//  ama kardeşi `RoundedSegmentedPicker` **CANLI** —
+//  `AvatarSelection.swift:102`, yani AN-0 kayıt zincirinin avatar kategori
+//  seçicisi (Robotic/Human/Animal). Mühür yazıldığında muafiyet DOSYAYA
+//  uygulandı ve canlı kardeşteki dokunuş da "hiç yaşanmıyor" diye
+//  işaretlendi. Yaşanıyordu: oyuncu kayıt olurken ona basıyor.
+//  ⇒ İnsanın TİPE verdiği muafiyet, DOSYAYA genişletilince
+//    KİMSENİN VERMEDİĞİ bir aftır. Aşağıdaki canlı tetiğin `his:[YOK]`
+//    işareti söküldü ve his eklendi.
 //
 //  KUSUR NEYDİ: `CustomSegmentedPicker` tipinin depoda DIŞ ÇAĞRISI SIFIR — yalnız kendi
 //  dosyasında ve `#Preview`ında geçiyor. Hiçbir ekran onu mount etmiyor.
@@ -34,7 +46,8 @@ struct CustomSegmentedPicker: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(items.indices, id: \.self) { i in
-                // his:[YOK] — tip ÇAĞRISIZ (yukarıdaki mühür): bu dokunuş hiç yaşanmıyor.
+                // Bu tip (`CustomSegmentedPicker`) çağrısız — kardeşi DEĞİL.
+                // his:[YOK]
                 Button {
                     selection = i
                 } label: {
@@ -70,8 +83,11 @@ struct RoundedSegmentedPicker: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(items.indices, id: \.self) { i in
-                // his:[YOK] — tip ÇAĞRISIZ (yukarıdaki mühür): bu dokunuş hiç yaşanmıyor.
+                // CANLI TETİK — `AvatarSelection` bu tipi mount ediyor.
+                // Kategori değişimi bir SEÇİMDİR (Robotic/Human/Animal), o yüzden
+                // dosyanın kendi deseni: `.select` + `.selectionChange`.
                 Button {
+                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.75))
                     {
                         selection = i

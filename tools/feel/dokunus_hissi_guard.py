@@ -42,6 +42,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / 'tools' / 'ortak'))
 from kaynak import yorumsuz  # noqa: E402
+from muhur import olu_yuzeyler  # noqa: E402
 KAYNAK = KOK / 'CryptoHighway'
 TABAN = Path(__file__).resolve().parent / 'dokunus_hissi_taban.txt'
 
@@ -88,11 +89,31 @@ MUAFIYET = re.compile(r'his:\[YOK\]')
 #   gerekçeli olmalı (strings_doctor'ın sözleşmesi). Ve mühür yalanlanırsa
 #   — o tipe bir rota/çağrı doğarsa — `olu_bilesen_muafiyeti_guard` KIRMIZI
 #   verir: dışlama sessiz bir delik olamaz.
-OLU_YUZEY = re.compile(r'i18n:\[ÖLÜ\]')
+#
+# 🔴 VE BU DIŞLAMA ÇOK DARDI (ölçüldü 2026-08-25) — bu nöbet YALNIZ
+# `i18n:[ÖLÜ]` lehçesini tanıyordu, ama depoda mühür YEDİ lehçede yazılmış.
+# Sonuç: `Market.swift` (`🗄 ÖLÜ YÜZEY MÜHÜRÜ`, rota yok) ve altındaki 6
+# bileşen + `PassiveHarvestSheet` borç sayılıyordu. Yani "130 hissiz"
+# sayısının içinde ULAŞILAMAYAN kod vardı ve bu tur beni tam oraya —
+# `ActionButton`ın SHORT/ACTION/LONG tuşlarına — his eklemeye gönderiyordu.
+# Oyuncuya hiçbir şey vermeyen, yalnız ölçümü memnun eden bir iş olurdu.
+#
+# Sözlük artık ELDE yazılmıyor: `tools/ortak/muhur.py` tek kaynak, import
+# anında kendini sınıyor. Ve dışlama SESSİZ DEĞİL — sayısı basılır.
+OLU_YUZEY = re.compile(r'i18n:\[ÖLÜ\]')  # (geriye dönük; asıl karar muhur.py'de)
 
 
 def tara():
     hissiz, toplam = [], 0
+    # Ölü küme BİR KEZ hesaplanır: yüzey mührü (yedi lehçe) + ölçümle
+    # doğrulanmış sıfır çağrı + transitif türev. `bilesenler` DIŞLANMAZ —
+    # onların kuralı tetik başına `his:[YOK]` ve o kural borcu görünür tutar.
+    yollar = [p for p in KAYNAK.rglob('*.swift') if '/build/' not in str(p)]
+    _ham = {p: p.read_text(encoding='utf-8', errors='ignore') for p in yollar}
+    _kod = {p: yorumsuz(h) for p, h in _ham.items()}
+    olu = olu_yuzeyler(_ham, _kod)
+    dislanan = olu.dislanan
+
     for kok, _, fs in os.walk(KAYNAK):
         if '/build/' in kok:
             continue
@@ -100,6 +121,8 @@ def tara():
             if not f.endswith('.swift'):
                 continue
             yol = Path(kok) / f
+            if yol in dislanan:
+                continue
             try:
                 # 🔴 İKİ KAYNAK, İKİ AMAÇ (2026-08-24) — ve bu ayrım bir
                 # HATADAN doğdu. Nöbet önce tamamen HAM metinde arıyordu:
@@ -136,14 +159,14 @@ def tara():
                 if MUAFIYET.search('\n'.join(ham_s[max(0, i - 3):i + 1])):
                     continue
                 hissiz.append((str(yol.relative_to(KOK)), i + 1))
-    return toplam, hissiz
+    return toplam, hissiz, olu
 
 
 def main() -> int:
     if not KAYNAK.is_dir():
         print(f'🔴 ÖLÇÜLEMEDİ: {KAYNAK} YOK')
         return 1
-    toplam, hissiz = tara()
+    toplam, hissiz, olu = tara()
     # 🔴 VAKUM: hiç tetik bulunamazsa desen değişmiştir; "temiz" DENMEZ.
     if toplam < 100:
         print(f'🔴 ÖLÇÜLEMEDİ: yalnız {toplam} dokunulur tetik bulundu — desen şüpheli')
@@ -169,6 +192,13 @@ def main() -> int:
 
     dus = f' — DÜŞTÜ ({taban}→{n}), tabanı AYNI COMMIT\'te güncelle' if n < taban else ''
     print(f'✅ DOKUNUŞ HİSSİ: {n} hissiz ≤ taban {taban} · {toplam} tetik tarandı{dus}')
+    # 🔴 DIŞLAMA SESSİZ OLAMAZ. Bir cırcırın en tehlikeli hâli, sayıyı
+    # kimsenin görmediği bir kuralla düşürmesidir — o zaman "erime" ile
+    # "kapsam daralması" aynı şekle sahip olur ([[feedback_vakum_basari]]).
+    print(f'   · dışlanan ölü küme: {len(olu.yuzeyler)} mühürlü yüzey + '
+          f'{len(olu.turev)} türev (mühürlü bileşen {len(olu.bilesenler)} SAYILIYOR)')
+    if olu.bayat:
+        print(f'   · ⚠ BAYAT MÜHÜR {len(olu.bayat)} — `muhur_kapsami_guard` hükmü verir')
     return 0
 
 

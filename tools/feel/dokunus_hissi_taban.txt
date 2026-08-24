@@ -1,4 +1,43 @@
-130
+115
+# 115 = 2026-08-25 (besinci adim) — SAYININ ICINDE OLU KOD VARDI.
+#   Bu dusus bir ERIME DEGIL bir OLCUM DUZELTMESIDIR ve boyle yazilir.
+#   Depoda muhur YEDI lehcede yaziliyor (olculdu): his:[YOK] 42 · MUHUR
+#   (tarih) — CAGRISIZ 12 · i18n:[OLU] 8 · ÖLÜ YÜZEY/AILE MUHURU 3 ·
+#   MUHURLU — CAGRISIZ YUZEY / UYE / SLOT 1'er. Bu nobet YALNIZ `i18n:[OLU]`
+#   lehcesini taniyordu ⇒ `Market.swift` (rota yok, muhurlu) ve altindaki
+#   6 bilesen + `PassiveHarvestSheet` BORC sayiliyordu.
+#   ⇒ Bu tur beni tam oraya gonderiyordu: `ActionButton`in SHORT/ACTION/LONG
+#     tuslarina his eklemeye. Olculdu: o panel CANLI DEGIL — canli olan
+#     `ProActionPanel`. Olcumu memnun eden, oyuncuya hicbir sey vermeyen
+#     bir is olurdu.
+#   Sozluk artik ELDE yazilmiyor: `tools/ortak/muhur.py` tek kaynak, import
+#   aninda kendini siniyor (7 lehce + A/B anlamlarinin ölüm sayilmamasi +
+#   tarihsiz muhrun reddi + #Preview + satir→tip esleme).
+#   Dislama SESSIZ DEGIL: nobet dislanan kumeyi SAYIYLA basiyor.
+#
+# 🔴 VE OLCUM BIR GERCEK KAYIP BULDU (bu turun asil bulgusu):
+#   `CustomSegmentedPicker.swift` IKI tip bildiriyor. Muhur dogruydu ama
+#   TIPE aitti; muafiyet DOSYAYA uygulanmisti. Kardesi
+#   `RoundedSegmentedPicker` CANLI — `AvatarSelection.swift:102`, yani AN-0
+#   kayit zincirinin avatar kategori secicisi (Robotic/Human/Animal).
+#   O tetige `his:[YOK] — tip CAGRISIZ … bu dokunus hic yasanmiyor` yazilmisti.
+#   Yasaniyordu. Oyuncu KAYIT OLURKEN ona basiyor.
+#   ⇒ Insanin TIPE verdigi muafiyet DOSYAYA genisletilince KIMSENIN VERMEDIGI
+#     bir af olur — ve sessizdir. His eklendi (.select + .selectionChange).
+#   Mekanizma: `muhur_kapsami_guard.py` (3 mutasyon: M1 muhre-yaslanan
+#   muafiyet KIRMIZI · M3 bayat muhur KIRMIZI · M4 kendi gerekcesini yazan
+#   muafiyet YESIL — asiri suclama yok).
+#
+# ⚠ Ve bu tur UC OLCUM HATASI daha yapip duzelttim, ucu de ayni aile:
+#   (1) `--include=*.swift` zsh'te genisledi, grep hic kosmadi ve 10 bilesenin
+#       10'u "0 cagri" bastı — VAKUM.
+#   (2) Greedy muhur taramasi `SetCompletionHost` + `DojoReturnCardHost`u
+#       (ikisi de CANLI) "olu" ilan etti: MUHUR BIR OLUM BELGESI DEGILDIR,
+#       uc anlami var (kazanildi · kapi · yok) — yalnizca ucuncusu.
+#   (3) Ulasilabilirligi `yol.stem` ile olctum; 582 dosyanin 39'unda dosya
+#       adi ile bildirilen tip AYRISIYOR (`CandleStickGraph.swift` →
+#       `PriceLineChart`). Stem'le olcen motor 39 dosyayi sessizce yanlis
+#       siniflar. Bulgu SEMBOLLE capalanir.
 # [203] DOKUNUŞ HİSSİ TABANI — "hepsine sırayla" kararının ölçülebilir hâli.
 # CIRCIR: sayı ARTAMAZ, düştükçe bu dosya AYNI COMMIT'te güncellenir.
 #
