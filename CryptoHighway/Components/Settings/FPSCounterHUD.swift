@@ -147,6 +147,13 @@ final class FPSMonitor: ObservableObject {
     /// arasındaki FARKI taşır — "bu 30 sn'de kaç `objectWillChange` oldu."
     /// Sayı yüksekse hipotez ayakta, düşükse çürür.
     private var yayinBasi: Int = 0
+    /// 🔴 GÖNDERİM PENCERESİ EN KÖTÜLERİ (2026-08-24) — `minFps`/`hitchMsPerSec`
+    /// HUD için oturum-boyu / anlık değerlerdir; TELEMETRİ için o iki anlam da
+    /// yanlıştır. Bu iki alan yalnız gönderim penceresi (30 sn) içinde birikir
+    /// ve gönderimden SONRA sıfırlanır — böylece her örnek KENDİ 30 saniyesini
+    /// anlatır ve iyileşme ölçülebilir olur.
+    private var gonderimMinFps: Double = 0
+    private var gonderimHitchMax: Double = 0
     /// 🔴 TABAN TELEMETRİSİ (TALEP-05, 2026-08-24) — ölçüm ekranda kalmasın.
     /// Kural ("taban alınmadan chrome dokunuşu land edilemez") yazılıydı ve
     /// aleti yoktu: OLCUM.md 479 commit boyunca `OLCULEMEDI` kaldı çünkü
@@ -170,6 +177,8 @@ final class FPSMonitor: ObservableObject {
         windowsSeen = 0
         sonGonderimPenceresi = 0
         minFps = 0
+        gonderimMinFps = 0
+        gonderimHitchMax = 0
     }
 
     func stop() {
@@ -180,6 +189,8 @@ final class FPSMonitor: ObservableObject {
         frameMs = 0
         hitchMsPerSec = 0
         minFps = 0
+        gonderimMinFps = 0
+        gonderimHitchMax = 0
         prevTarget = 0
         hitchAccumMs = 0
         windowsSeen = 0
@@ -208,7 +219,27 @@ final class FPSMonitor: ObservableObject {
         hitchMsPerSec = hitchAccumMs / span
         windowsSeen += 1
         // Isınma penceresi tabana katılmaz (bkz. windowsSeen gerekçesi).
-        if windowsSeen > 1 && (minFps == 0 || fps < minFps) { minFps = fps }
+        if windowsSeen > 1 {
+            // HUD'un ekranda gösterdiği değer: OTURUM BOYU en kötü (kullanıcı
+            // "bugün en kötü ne oldu"yu görmek ister; ekranda sıfırlanan bir
+            // sayı okunmaz).
+            if minFps == 0 || fps < minFps { minFps = fps }
+            // 🔴 GÖNDERİLEN değer AYRI: bu 30 sn'lik gönderim penceresinin en
+            // kötüsü. 2026-08-24'te ölçülerek bulundu — tek alan kullanılıyordu
+            // ve `minFps` yalnız start/stop'ta sıfırlandığı için PROD'DA 112
+            // ÖRNEĞİN 112'Sİ AYNI DEĞERİ (41) TAŞIYORDU: oturumun ilk
+            // dakikalarında bir kez 41'e düşmüş, sonraki 55 dakika boyunca o
+            // sayı donmuştu. Yani alan bir ÖLÇÜM değil bir MÜHÜRDÜ ve
+            // iyileşme YAPISAL OLARAK GÖRÜNEMEZDİ ([[feedback-vakum-basari]]:
+            // aracın başarısızlığı başarısıyla aynı şekle sahip).
+            if gonderimMinFps == 0 || fps < gonderimMinFps { gonderimMinFps = fps }
+            // Aynı kusurun ikizi: gönderilen `hitchMsPerSec` SON 0,5 sn'nin
+            // anlık değeriydi — 30 sn'de olan bir hitch %98 ihtimalle tam
+            // gönderim anına denk gelmez ve HİÇ GÖRÜLMEZDİ. Artık pencerenin
+            // en kötüsü taşınıyor ([[feedback-ikiz-ekran]]: bir yerde
+            // kapatılan kusur ikizinde yaşar).
+            gonderimHitchMax = max(gonderimHitchMax, hitchMsPerSec)
+        }
         hitchAccumMs = 0
         frames = 0
         windowStart = now
@@ -225,8 +256,12 @@ final class FPSMonitor: ObservableObject {
             FunnelTelemetry.shared.emit(
                 .perfSample,
                 props: [
-                    "minFps": String(Int(minFps.rounded())),
-                    "hitchMsPerSec": String(format: "%.1f", hitchMsPerSec),
+                    // 🔴 PENCERE değerleri — oturum-boyu/anlık DEĞİL.
+                    // Gönderimden sonra sıfırlanırlar (aşağıda); her örnek
+                    // KENDİ 30 saniyesini anlatır. Eski davranış prod'da 112
+                    // örneğin 112'sine aynı sayıyı yazdırmıştı.
+                    "minFps": String(Int(gonderimMinFps.rounded())),
+                    "hitchMsPerSec": String(format: "%.1f", gonderimHitchMax),
                     "windows": String(windowsSeen),
                     // Hitch'in NEREDE olduğunu söyleyen tek alan. Bu olmadan
                     // ölçüm bir alarm, ama bir adres değildir.
@@ -256,6 +291,12 @@ final class FPSMonitor: ObservableObject {
                     }(),
                 ]
             )
+            // 🔴 PENCERE SIFIRLAMA — gönderimin AYRILMAZ parçası. Bu iki satır
+            // olmadan alanlar "oturum boyu en kötü"ye dönüşür ve prod'da
+            // ölçülen kusur (112 örnek, tek değer) aynen geri gelir.
+            // `pencere_sifirlama_guard` bunu çiviler.
+            gonderimMinFps = 0
+            gonderimHitchMax = 0
         }
     }
 }
