@@ -76,6 +76,20 @@ enum MantraVault {
             text: "Stillness is speed. — The Reader",
             earnedBy: "your first winning trade"
         ),
+        // 🔴 READER'IN KENDİ SÖZÜ (2026-08-24, sınav sorusuna verdiği cevap):
+        // *"Adanmış kalmak için, hareket şüphesizliği doğurur; şüphem yok
+        // adandığıma, ilahi amaçlara ve günlük disipline dayandım."*
+        //
+        // Doktrin kaydı (`user_sinav_cekme_doktrini`) bugüne dek yalnız
+        // "zorunluluk → hareket" halkasını taşıyordu. Bu cümle döngüyü
+        // KAPATIYOR: hareket → şüphesizlik → adanmışlık → zorunluluk.
+        // En uzun kazanım şartına bağlandı (30 gün): şüphesizlik bir andan
+        // değil, SÜREKLİLİKTEN doğar — mantranın kendisi bunu söylüyor.
+        EarnableMantra(
+            id: "certainty",
+            text: "Movement breeds certainty. — The Reader",
+            earnedBy: "a 30-day return streak"
+        ),
     ]
 
     private static let omegatsuCountKey = "mantraOmegatsuCount"
@@ -113,6 +127,11 @@ enum MantraVault {
 
     @discardableResult
     static func refreshStreakUnlock(longest: Int) -> EarnableMantra? {
+        // ⚠ SIRA ÖNEMLİ: yüksek eşik ÖNCE denetlenir. Ters sırada 30 günlük
+        // bir oyuncu yalnız "ember"ı açar ve `unlock` YENİ açılışta dönüş
+        // verdiği için "certainty" sessizce kaçardı — kazanılmış ama hiç
+        // kutlanmamış bir mantra, kazanılmamış gibidir.
+        if longest >= 30, let m = unlock("certainty") { return m }
         guard longest >= 7 else { return nil }
         return unlock("ember")
     }
