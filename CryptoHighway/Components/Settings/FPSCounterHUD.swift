@@ -140,6 +140,13 @@ final class FPSMonitor: ObservableObject {
     /// orada biriken gecikme gerçekten yaşanmıştır, taban ise kalıcı bir
     /// rekordur; ikisinin kuralı bu yüzden farklıdır.
     private var windowsSeen: Int = 0
+    /// 🔴 PRICESTORE YAYIN FARKI (2026-08-24) — hipotez kanıtı için.
+    /// Terminal `uzun` faz hitch 133 ms/s ölçüldü; `PriceStore.shared` global
+    /// singleton `@Published tickers`i her fiyat mesajında sözlük atamasıyla
+    /// yayınlıyor. Bu alan gönderim penceresinden önceki ile son sayaç
+    /// arasındaki FARKI taşır — "bu 30 sn'de kaç `objectWillChange` oldu."
+    /// Sayı yüksekse hipotez ayakta, düşükse çürür.
+    private var yayinBasi: Int = 0
     /// 🔴 TABAN TELEMETRİSİ (TALEP-05, 2026-08-24) — ölçüm ekranda kalmasın.
     /// Kural ("taban alınmadan chrome dokunuşu land edilemez") yazılıydı ve
     /// aleti yoktu: OLCUM.md 479 commit boyunca `OLCULEMEDI` kaldı çünkü
@@ -206,6 +213,9 @@ final class FPSMonitor: ObservableObject {
         frames = 0
         windowStart = now
 
+        // Sayaç FARKI — bir sonraki gönderim penceresi için baseline'ı ilerlet.
+        // İlk pencere için `yayinBasi=0` mantıklı: mutlak sayaçtan farksızdır.
+
         // ── TABAN ÖRNEĞİ (60 pencere ≈ 30 sn'de bir)
         // ⚠ Isınmadan hemen sonra gönderilmez: kısa bir seansın "min"i oyunu
         // değil ALETİ ölçer (ilk layout maliyeti). Eşik `windowsSeen`e göredir,
@@ -231,6 +241,19 @@ final class FPSMonitor: ObservableObject {
                     //   uzun    = 180 sn+     (w > 360)
                     "faz": windowsSeen <= 60 ? "acilis"
                         : windowsSeen <= 360 ? "orta" : "uzun",
+                    // Bu 30 sn'de kaç PriceStore yayını oldu — hipotez kanıtı.
+                    // Yüksek + hitch yüksek = kaynak PriceStore. Düşük + hitch
+                    // yüksek = kaynak başka; hipotez çürür ve BLOK B başka
+                    // yere hedeflenir.
+                    "priceStorePub": {
+                        // İlk çağrıda yayinBasi=0 → fark = mutlak sayaç
+                        // (o oturumda o ana kadarki toplam). Sonraki
+                        // çağrılarda son pencereden bu yana ARTIŞ.
+                        let simdi = PriceStore.shared.yayinSayaci
+                        let fark = simdi &- yayinBasi
+                        yayinBasi = simdi
+                        return String(fark)
+                    }(),
                 ]
             )
         }

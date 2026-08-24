@@ -36,6 +36,24 @@ final class PriceStore: ObservableObject {
 
     @Published var tickers: [String: TickerData] = [:]
 
+    /// 🔴 YAYIN SAYACI (2026-08-24) — `PriceStore.shared` global singleton
+    /// ve `@Published var tickers` sözlüğü. Her `tickers[k] = v` ataması bir
+    /// `objectWillChange` yayınıdır ve o yayını gözleyen HER view'ın
+    /// `body`si yeniden hesaplanır.
+    ///
+    /// `listenToBackendPrices` gelen her mesajda `for` döngüsünde HER coin
+    /// için `updatePrice(base) + updatePrice(base+USDT)` çağırıyor — yani
+    /// N coin taşıyan bir mesaj **2N yayın** üretir. Uzun oturumda backend
+    /// daha çok tick gönderirse yayın sayısı da lineer artar.
+    ///
+    /// Hipotez: prod'da Terminal `uzun` faz hitch = 133 ms/s (26× eşik),
+    /// birikme deseni gösteriyor. Kaynak buysa bu sayaç yüksek çıkar; değilse
+    /// hipotez çürür ve BLOK B başka yere hedeflenir. Bu alan `FpsTracker`
+    /// tarafından okunur ve `perf_sample.priceStorePublishes` olarak gönderilir.
+    /// ⚠ SAYAÇ, DAVRANIŞ DEĞİL: sayı görsel bir şey değiştirmez, yalnız
+    /// hipoteze kanıt üretir.
+    private(set) var yayinSayaci: Int = 0
+
     private var cancellables = Set<AnyCancellable>()
 
     private init() {
@@ -85,6 +103,10 @@ final class PriceStore: ObservableObject {
             changePercent: pct,
             direction: newDirection
         )
+        // Sözlük atamasının ARDINDAN sayaç: `@Published` `willSet` çağrısı
+        // zaten yapıldı, biz onu YAKALIYORUZ. Bu satır bir yayın DAHA üretmez
+        // (Int değişkeni `@Published` DEĞİL) — yalnız sayar.
+        yayinSayaci &+= 1
     }
 
     func manualUpdate(symbol: String, price: Double) {
