@@ -1119,6 +1119,24 @@ struct LFAPlayView: View {
         IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? .brandCyan
     }
 
+    /// 5/5 SET TAMAM MI — `IdentityTitleNameplate.earned:` girdisi.
+    ///
+    /// 🔴 2026-08-24'te ölçülerek bulundu: `IdentityTitleNameplate`in kendi
+    /// dosya başlığı *"brandGold YALNIZ 5/5 set-complete (kazanılmış statü
+    /// rengi kanonu)"* diyor ve gövdesi bunu doğru uyguluyor
+    /// (`earned ? .brandGold : worn.accent`) — ama `earned:` **hiçbir çağrıda
+    /// geçilmiyordu**. Varsayılan `false` ⇒ altın yolu hiç çalışmadı.
+    /// Dosyanın kendi vaadi kodda karşılıksızdı; kusur "yazılmış ama
+    /// bağlanmamış" ailesindendir (KATMAN 0.5.A ağırlık 2 — iddia doğruluğu).
+    ///
+    /// Kanonik helper yeniden kullanılıyor (yeni mantık YAZILMADI):
+    /// `IdentitySet.isComplete(in:)` — `codes.allSatisfy { owned.contains($0) }`.
+    /// `userVM` bu view'da ZATEN enjekte; yeni gözlemci doğmaz.
+    private var wornSetComplete: Bool {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?
+            .isComplete(in: userVM.userItems) ?? false
+    }
+
     private var comboDisplay: some View {
         let comboValue = Int(lfaStore.rawCombo) ?? 0
         // ══ ZERO LAW — OYUNUN EN BÜYÜK SIFIRI BURADAYDI (2026-08-12) ═════
@@ -1227,7 +1245,7 @@ struct LFAPlayView: View {
             // kazanılmış unvanını dōjō'sunda oyulmuş görür ("adım burada"). Self-hides
             // kuşanmamışsa. Statik, hit-test kapalı — tap zone'a temassız.
             if comboValue == 0 {
-                IdentityTitleNameplate(size: 12)
+                IdentityTitleNameplate(earned: wornSetComplete, size: 12)
                     .opacity(min(1.0, idleSubtitleBreath + 0.15))
                     .padding(.bottom, normalizeHeight(3))
                     .transition(.opacity)

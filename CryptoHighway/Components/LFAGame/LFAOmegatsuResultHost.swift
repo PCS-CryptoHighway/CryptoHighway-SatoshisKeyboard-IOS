@@ -1170,6 +1170,13 @@ struct LFAOmegatsuResultHost: View {
     /// Full-screen tier-renkli flash. ~80ms ease-in peak, ~320ms ease-out
     /// fade. Total 400ms — modal entry'sini ezmez (ki o 400ms spring).
     private func triggerTierFlash(color: Color, peak: Double) {
+        // 🔴 GRAFİK AYARI KAPISI (2026-08-24'te eklendi). Ölçüm: bu dosyada
+        // `EffectsSettings` SIFIR isabetti — yani tam-ekran flash, oyuncunun
+        // Graphics panelindeki "flashes" tercihini ATLIYORDU. Depodaki diğer
+        // tam-ekran flash'ların hepsi bu kapıyla korunuyor (ItemDropPopup ·
+        // PnLCelebrationOverlay · AchievementCelebrationOverlay). Bir ayarın
+        // VAR OLMASI, onu okumayan bir yüzeyde uygulandığı anlamına gelmez.
+        guard EffectsSettings.flashesOn else { return }
         tierFlashColor = color
         withAnimation(.easeIn(duration: 0.08)) {
             tierFlashOpacity = peak
@@ -1295,20 +1302,47 @@ struct LFAOmegatsuResultHost: View {
                 titleStampVisible = true
                 isNewPeak = beatBest  // gerçek rekor kırıldıysa "NEW PEAK · MVP" taçlanır.
             }
-            // Ryu Etkisi (Doctrine Apex) — MUGETSU zirvesi KUŞANILAN
-            // doktrinin sesiyle mühürlenir (proto-SAVAGE → SAVAGE): kendi
-            // davulun vurur. Zirvenin altında sadece 100+ (MUGETSU) için;
-            // altındaki bantlar mevcut .combo tick'iyle sade kalır.
-            if scoreFinal >= 100,
-               let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
-                SFXManager.shared.playEnhanced(worn.sting, haptic: .successPop)
-                // Celebration Hierarchy — MUGETSU zirvesi EYLEMLE (skor≥100)
-                // kazanılan görsel flash'i alır; ZAR'a (drop tier) bağlı DEĞİL.
-                // Şanslı common drop'la gelmese bile beceri taçlanır. Settle
-                // anında (title stamp) doktrin renginde tek-atış flash.
-                triggerTierFlash(color: worn.accent, peak: 0.16)
-                // Doctrine Signature Strike (peak) — doktrin renginde tam-ekran
-                // çapraz imza darbesi. Tek atış, bittiğinde snap.
+            // ══ MUGETSU ZİRVESİ — BECERİYE BAĞLI, KİMLİĞE DEĞİL ═════════════
+            //
+            // 🔴 2026-08-24 DÜZELTMESİ. Bu blok `if scoreFinal >= 100, let worn`
+            // çift-koşuluydu ve KUŞANMAMIŞ oyuncu `else` dalında yalnız
+            // `play(.combo)` — yani HER NORMAL TAP'TE duyduğu tick sesini —
+            // alıyordu: sıfır flash, sıfır sweep, sıfır shake.
+            //
+            // Kapıyı ekleyen commit'in KENDİ mesajı (`4d47c95`) şunu yazıyor:
+            //     "MUGETSU … DROP tier'a (zar) DEĞİL, BECERİYE bağlı.
+            //      Şanslı common drop'la gelmese bile zirve taçlanır."
+            // Niyet BECERİ, uygulama KİMLİK'ti: git diff'e göre görsel flash
+            // var olan bir SES kapısına piggyback yapmış, kuşanmamış oyuncuya
+            // ulaşmayı hiç tasarlamamıştı. Ve prod ölçümü: hesapların **%92'si
+            // kuşanmamış** (25 doğrulanmış hesaptan 2'si — 2026-08-11).
+            // Yani commit'in tezi oyuncuların %92'sinde tutmuyordu.
+            //
+            // Ölçüm ayrıca gösterdi ki dört çıktının ÜÇÜ `worn` GEREKTİRMİYOR:
+            //   · triggerTierFlash → parametrik Color (aynı dosyada .brandRed
+            //     ve .tierAncient de geçiliyor)
+            //   · mugetsuSweep    → rengi `chainTitleAccent`ten alıyor ve O
+            //     ZATEN `worn?.accent ?? .brandAmber` fallback'li
+            //   · .screenShake    → düz CGFloat; alıcı kendi kapılarını uygular
+            // Yalnız `sting` gerçek doktrin bağımlısıydı — ve onun da nötr
+            // karşılığı bu depoda YAZILI reçete (LFAPlayView K2):
+            //     "fallback artık BUSHIDO taiko DEĞİL nötr mantra vuruşu:
+            //      kuşanmamış oyuncuya kazanılmamış bir hattın davulu çalınmaz."
+            //
+            // Nötr hâl SESSİZ ama VAR (PurchaseScreen nötr kanonu: "kuşanmışın
+            // şiddeti kazanılmış bir vurgudur; kuşanmamışta aynı şiddet 'sanki
+            // kazanmışsın' der") ⇒ flash peak'i düşük.
+            // ⚠ Mekaniğe temas SIFIR: yalnız ses + @State renk/opaklık + bir
+            // notification. Rekor yazımı ve SessionHeatTracker bu bloğun DIŞINDA.
+            if scoreFinal >= 100 {
+                let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+                // Kuşanmışsa kendi davulu; değilse nötr mantra vuruşu.
+                SFXManager.shared.playEnhanced(worn?.sting ?? ActionSound.mantra, haptic: .successPop)
+                // Celebration Hierarchy — EYLEMLE (skor≥100) kazanılan görsel
+                // flash; ZAR'a (drop tier) bağlı DEĞİL. Nötr hâl daha sessiz.
+                triggerTierFlash(color: worn?.accent ?? .brandCyan, peak: worn == nil ? 0.11 : 0.16)
+                // Doctrine Signature Strike (peak) — tam-ekran çapraz imza
+                // darbesi. Rengi `chainTitleAccent`ten gelir (zaten nötr-güvenli).
                 mugetsuSweep = -1.0
                 withAnimation(.easeOut(duration: 0.8)) { mugetsuSweep = 1.0 }
                 // Foundations of Feel — MUGETSU zirvesi ekranı SARSAR (skill peak).
@@ -1317,8 +1351,6 @@ struct LFAOmegatsuResultHost: View {
                     var t = Transaction(); t.disablesAnimations = true
                     withTransaction(t) { mugetsuSweep = -1.0 }
                 }
-            } else {
-                SFXManager.shared.play(.combo, haptic: .successPop)
             }
         }
     }

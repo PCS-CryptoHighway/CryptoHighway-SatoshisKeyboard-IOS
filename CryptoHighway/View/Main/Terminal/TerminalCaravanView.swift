@@ -93,7 +93,11 @@ struct TerminalCaravanView: View {
                     CaravanSection()
                         .padding(.top, normalizeHeight(20))
 
-                    CaravanThresholdHeader()
+                    CaravanThresholdHeader(
+                        setComplete: IdentitySet(
+                            rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""
+                        )?.isComplete(in: userVM.userItems) ?? false
+                    )
                         .transition(.move(edge: .top).combined(with: .opacity))
                 } else {
                     // VITRIN-1 — arama onarımı: input alanı tek-akışta hiç
@@ -490,6 +494,13 @@ struct TerminalCaravanView: View {
 /// Kuşanılmamışsa nötr "MERCHANT ZONE" (mevcut görünüm birebir). Statik, leaf-
 /// izole, repeatForever YOK; brandGold yalnız IdentityTitleNameplate'in 5/5 yolu.
 private struct CaravanThresholdHeader: View {
+    /// 5/5 set tamam mı — `IdentityTitleNameplate.earned:` girdisi.
+    /// ⚠ DÜZ DEĞER olarak parent'tan gelir, `@EnvironmentObject` DEĞİL:
+    /// bu private struct bir yaprak ve ona yeni bir gözlemci bağlamak
+    /// gereksiz re-render kaynağı doğurur. `userVM` zaten ana struct'ta
+    /// enjekte; hesap orada yapılır, buraya yalnız sonuç iner.
+    var setComplete: Bool = false
+
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
@@ -517,7 +528,17 @@ private struct CaravanThresholdHeader: View {
                 // değil). Rozet = nameplate (badge); altındaki cümle = tanınma (voice).
                 // Unvan accent'te söylenir — brandGold DEĞİL (yalnız 5/5 kazanımda gold).
                 VStack(alignment: .leading, spacing: normalizeHeight(3)) {
-                    IdentityTitleNameplate(size: 10, showRules: true)
+                    // 🔴 `earned:` 2026-08-24'te BAĞLANDI. Yukarıdaki yorum
+                    // ("yalnız 5/5 kazanımda gold") bir vaatti ve karşılığı
+                    // YOKTU: parametre hiçbir çağrıda geçilmiyordu, varsayılan
+                    // `false` ⇒ 5/5 tamamlayan oyuncu da accent görüyordu.
+                    // Kanonik helper: IdentitySet.isComplete(in:). `userVM`
+                    // bu view'da zaten enjekte — yeni gözlemci doğmaz.
+                    IdentityTitleNameplate(
+                        earned: setComplete,
+                        size: 10,
+                        showRules: true
+                    )
                     // Provisioner's Ledger — düz provision cümlesi GERÇEK-VERİ
                     // tanımayla DEĞİŞİR (upgrade, clutter değil): worn unvanı +
                     // persisted combo zirvesi + streak günü + ziyaretler-arası
