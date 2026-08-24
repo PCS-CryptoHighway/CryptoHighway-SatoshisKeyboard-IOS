@@ -21,6 +21,31 @@ struct ActivityView: View {
     // (ActivityExtras leaf pattern korunur — body re-render impact minimal).
     private let showExtraModules = true
 
+    /// Activity dünyasının coşku fazı — KAZANILMIŞLIKTAN türer, oyundan değil.
+    ///
+    /// Emsal: `CryptoView.heaterPhase` (açık pozisyon + uPNL işareti) ve
+    /// `LFAPlayView.lfaPhase` (combo penceresi). İkisinin de ortak yasası:
+    /// **faz COARSE state'ten türer, per-tap/per-frame değil.** Burada kaynak
+    /// çok daha da durağan (5/5 set ve paragon nadiren değişir), yani
+    /// `FocusChamberEnvironment`in faz-yükselişi flash'ı bir oturumda en fazla
+    /// bir kez ateşlenir — spam riski yapısal olarak yok.
+    ///
+    /// Merdiven bilinçli olarak DAR:
+    ///   · set tamam DEĞİL      → `.idle`      ← bugünkü hâl, DEĞİŞMEZ
+    ///   · 5/5 set tamam        → `.active`
+    ///   · 5/5 + paragon > 0    → `.ultimate`
+    ///
+    /// ⚠ Streak ekseni BİLEREK YOK: `signalVM` bu view'da enjekte değil ve onu
+    /// eklemek yeni bir gözlemci demek. `StreakHubView` benzer bir bağı
+    /// gerekçesiyle reddetmiş (WS güncellemesi → AttributeGraph cycle).
+    /// `userVM` ve `lfaVM` ZATEN buradalar — yeni kaynak doğmuyor.
+    private var activityChamberPhase: ChamberPhase {
+        let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+        guard let worn, worn.isComplete(in: userVM.userItems) else { return .idle }
+        let paragon = lfaVM.badgeSlot(forSlot: 1)?.paragon ?? 0
+        return paragon > 0 ? .ultimate : .active
+    }
+
     var body: some View {
 
         ZStack(alignment: .top) {
@@ -30,6 +55,19 @@ struct ActivityView: View {
             // Tap/scroll'a temassız (allowsHitTesting false, içeride).
             FocusChamberEnvironment(
                 worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""),
+                // 🔴 FAZ BAĞLANDI (2026-08-24) — ölçüm: `phase:` HİÇ geçilmiyordu,
+                // yani dünya sonsuza dek `.idle`de (energy tabanı 0,35) kalıyordu.
+                // Ustalık, kendi dünyanda GÖRÜNMÜYORDU.
+                //
+                // ⚠ Üstteki "sakin idle" cümlesi KASITLIYDI ve KORUNUYOR:
+                // taban hâl hâlâ `.idle`. Değişen tek şey, kazanılmışlığın bir
+                // fark ÜRETMESİ — `PurchaseScreen` nötr kanonuyla aynı mantık
+                // ("nötr daha sessiz, ama VAR"; burada tersi: usta daha canlı).
+                //
+                // Eşik YÜKSEK ve COARSE tutuldu (5/5 ve paragon nadiren değişir):
+                // faz değişimi `FocusChamberEnvironment`te tek-atış flash tetikler,
+                // kaynak oynak olsaydı flash spam'i olurdu.
+                phase: activityChamberPhase,
                 // Activity'de LFACore attack/skill (InstantComboView) → chamber logosu
                 // ring 2&3 yön çevirir + tap-hızıyla içine girer (video animasyonu).
                 driveEnabled: true
