@@ -500,11 +500,45 @@ struct HighwayPassView: View {
         let isInterchange = tier % 5 == 0
         let isFinish = tier == maxTier
         let reached = tier <= currentTier
+        // 🔴 KONUM İMLECİ (2026-08-24) — otobanda oyuncunun KENDİ yeri
+        // görünmüyordu. Ölçüm: `reached` yalnız bir SINIR çiziyor (buraya
+        // kadar altın, sonrası gri) ve tier 12'deki oyuncu için ilk on iki
+        // dairenin **on ikisi de birbirinin aynısı**. Auto-scroll (aynı
+        // dosyada, hemen yukarıda) oyuncuyu doğru yere GÖTÜRÜYOR ama
+        // vardığı yerde "buradasın" diyen hiçbir şey yoktu — yarım kalmış
+        // bir hareket: götüren var, gösteren yok.
+        //
+        // ⚠ İSİM İCAT EDİLMEDİ. Vizyon buna "rig" diyor; ölçüm `rig`/`car.fill`/
+        // `location.fill` için repoda **0 isabet** buldu ⇒ oyunun kendi dili
+        // değil. Yeni ad + yeni glif getirmek [[glossary-naming]] ihlali
+        // olurdu; işaret oyunun MEVCUT diliyle yapılır: aynı daire, TERS
+        // KONTRAST (dolu altın zemin + koyu rakam) + dış halka.
+        //
+        // ⚠ LAYOUT NÖTR: dış halka `.padding(-3)` ile **overlay** olarak
+        // çizilir → sütun genişliği DEĞİŞMEZ, `LazyHStack` hizası kaymaz ve
+        // taşma VStack'in 7pt spacing'i içinde kalır. Hareket YOK: bu ekran
+        // ODA katmanı ve giriş töreni kotası `HeroXPBar` shimmer'ında dolu
+        // (RDL §4.10.D.1 — "giriş töreni EN FAZLA BİR").
+        //
+        // ⚠ ZeroLaw: tier 0 = yola hiç çıkmamış ⇒ imleç ÇİZİLMEZ. Aynı
+        // dosyanın kendi kuralı (`progress.tier > 0 ? "TIER n" : notYet`) ve
+        // auto-scroll'un `guard progress.tier > 1`'i ile aynı hizada.
+        let isHere = currentTier >= 1 && tier == currentTier
         let accent: Color = reached ? Color.brandGold : Color.colorTextMutedDark2
         return ZStack {
             Circle()
-                .fill(reached ? accent.opacity(0.16) : Color.colorSurfaceDark.opacity(0.5))
-                .overlay(Circle().strokeBorder(accent.opacity(reached ? 0.7 : 0.25), lineWidth: isInterchange ? 1.4 : 0.8))
+                .fill(isHere ? accent.opacity(0.92)
+                             : (reached ? accent.opacity(0.16) : Color.colorSurfaceDark.opacity(0.5)))
+                .overlay(Circle().strokeBorder(accent.opacity(reached ? 0.7 : 0.25),
+                                               lineWidth: isInterchange ? 1.4 : 0.8))
+                .overlay {
+                    // Konum halkası — yalnız oyuncunun durduğu sütunda.
+                    if isHere {
+                        Circle()
+                            .strokeBorder(accent.opacity(0.32), lineWidth: normalize(1))
+                            .padding(normalize(-3))
+                    }
+                }
                 .frame(
                     width: normalize(isInterchange ? 30 : 24),
                     height: normalize(isInterchange ? 30 : 24)
@@ -512,11 +546,11 @@ struct HighwayPassView: View {
             if isFinish {
                 Image(systemName: "flag.checkered")
                     .font(.system(size: normalize(13), weight: .bold))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(isHere ? Color.colorTabBar : accent)
             } else {
                 Text("\(tier)")
                     .font(.system(size: normalize(isInterchange ? 12 : 10), weight: .black, design: .monospaced))
-                    .foregroundStyle(accent)
+                    .foregroundStyle(isHere ? Color.colorTabBar : accent)
             }
         }
     }
