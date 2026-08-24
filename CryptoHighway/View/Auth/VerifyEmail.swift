@@ -34,6 +34,9 @@ struct VerifyEmail: View {
                             .foregroundStyle(.colorTextDark)
                         
                         HStack {
+                            // his:[YOK] — GERİ / KAPATMA. Kapanış animasyonunun kendisi geri bildirimdir
+                            // (`CurrencyPrimerSheet` kanonu). Ve AN-0'da geri dönmek bir kazanım değil;
+                            // ona his vermek ilerlemeyle geri gitmeyi aynı ağırlığa koyar.
                             Button {
                                 dismiss()
                             } label: {   

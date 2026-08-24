@@ -118,6 +118,7 @@ struct CreateAccount: View {
                                 .multilineTextAlignment(.center)
                             HStack(spacing: normalizeWidth(20)) {
                                 Button {
+                                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                                     router.prefillSignInEmail = AuthViewModel.normalizedEmail(email)
                                     router.swapToSignIn()
                                 } label: {
@@ -126,6 +127,7 @@ struct CreateAccount: View {
                                         .foregroundStyle(Color.brandCyan)
                                 }
                                 Button {
+                                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                                     // Kapıdaki e-posta taşınır (SignIn köprüsüyle aynı desen).
                                     router.prefillForgotPasswordEmail = AuthViewModel.normalizedEmail(email)
                                     router.pushForgotPassword()
@@ -290,6 +292,10 @@ struct CreateAccount: View {
                     secondaryButton: .cancel(Text(LocalizedStringKey("common.ok")))
                 )
             }
+            // KLAVYE KAPATMA — bir EYLEM değil bir JEST: oyuncu karar vermiyor,
+            // yalnız alanı bırakıyor. Klavyenin inişi geri bildirimin KENDİSİ;
+            // üstüne his koymak AN-0'da (21 dokunuşluk kayıt duvarı) gürültü üretir.
+            // his:[YOK] — emsal: `CurrencyPrimerSheet` sheet-kapatma muafiyeti.
             .onTapGesture {
                 hideKeyboard()
             }

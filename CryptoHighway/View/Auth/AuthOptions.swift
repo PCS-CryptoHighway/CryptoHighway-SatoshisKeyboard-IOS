@@ -216,6 +216,7 @@ struct AuthOptions: View {
                         // metin-eylem. Asenkron iş bu ekranda DEĞİL —
                         // GuestEntryView kendi in-flight durumunu taşır.
                         Button {
+                            SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                             router.pushGuestEntry()
                         } label: {
                             Text(LocalizedStringKey("guest.entry.cta"))

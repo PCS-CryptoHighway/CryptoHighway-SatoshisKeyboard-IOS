@@ -34,6 +34,7 @@ struct AvatarSelection: View {
                     // buton kullanıcıyı BİR ÖNCEKİ ekrana atıyordu, avatarsız
                     // ilerlemek İMKÂNSIZDI. Artık gerçekten ilerler.
                     Button {
+                        SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                         // Boş = uygulamanın kanonik "avatar yok" sentinel'i
                         // (Avatar.swift:21-23 → isValidUrl false → human_1
                         // fallback). StartView de artık bunu deterministik

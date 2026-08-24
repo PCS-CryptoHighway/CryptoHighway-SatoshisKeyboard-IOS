@@ -171,6 +171,10 @@ struct CreateUsername: View {
         }
         // Bu ekranda klavye-dismiss HİÇ yoktu.
         .contentShape(Rectangle())
+        // KLAVYE KAPATMA — bir EYLEM değil bir JEST: oyuncu karar vermiyor,
+        // yalnız alanı bırakıyor. Klavyenin inişi geri bildirimin KENDİSİ;
+        // üstüne his koymak AN-0'da (21 dokunuşluk kayıt duvarı) gürültü üretir.
+        // his:[YOK] — emsal: `CurrencyPrimerSheet` sheet-kapatma muafiyeti.
         .onTapGesture {
             hideKeyboard()
         }
