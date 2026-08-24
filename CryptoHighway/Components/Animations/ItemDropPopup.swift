@@ -22,6 +22,22 @@ struct ItemDropPopup: View {
     /// Düşen item'ın kodu — yerel pixel-art ikon (ItemIcon). nil → jenerik simge.
     var itemCode: String? = nil
     let tier: ItemTier
+
+    /// Oyuncunun SAHİP OLDUĞU item kodları — set ilerleme şeridinin girdisi.
+    ///
+    /// ⚠ DÜZ DEĞER, `@EnvironmentObject` DEĞİL. Bu popup `LFAOmegatsuResultHost`
+    /// tarafından mount ediliyor ve o host **MainTabView KÖKÜNDE** yaşıyor;
+    /// köke ya da kökten inen bir yaprağa yeni reaktif kaynak eklemek bu
+    /// deponun kayıtlı cihaz-donması sınıfıdır (8 ayrı yerde yazılı). Host
+    /// `userVM`'i ZATEN observe ediyor — hesap orada yapılır, buraya yalnız
+    /// sonuç iner. Aynı felsefe `onOpenInventory` kapanışında da uygulanıyor.
+    ///
+    /// ⚠ TAZELİK SINIRI: liste `getUserItems()` ile beslenir ve DÜŞEN parça
+    /// henüz içinde olmayabilir — sayaç "bu drop ÖNCESİ" hâli gösterebilir.
+    /// Bu bilinçli bir ALT SINIR: eksik göstermek, olmayan bir parçayı var
+    /// göstermekten iyidir (tören bir vaat değil, bir kayıt olmalı).
+    var ownedCodes: Set<String> = []
+
     let onDismiss: () -> Void
 
     /// 🔴 ZİNCİRİN KOPMA NOKTASI KAPANIYOR — B1 (2026-08-18).
@@ -341,6 +357,45 @@ struct ItemDropPopup: View {
                         .opacity(textOpacity)
                         .padding(.horizontal, normalizeWidth(28))
 
+                    // 🔴 SET İLERLEMESİ (2026-08-24) — düşen parça bir doktrin
+                    // setine aitse, oyuncu o setin KAÇTA KAÇINDA olduğunu tam
+                    // burada görür. Ölçüm: bu kart bugüne dek sete hiç
+                    // değinmiyordu (`IdentitySet` dosyada 0 isabet) — yani
+                    // "5 parçadan 4'ü sende" bilgisi, tam da onu duymanın en
+                    // değerli olduğu anda söylenmiyordu.
+                    //
+                    // 🔒 SLAM YAPILMADI — VE BU BİLİNÇLİ. Bu dosya "tören
+                    // zamanlamasına dokunmak YASAK" cümlesini ALTI KEZ taşıyor
+                    // ve `itemScale` zinciri zaten bir mini-punch içeriyor
+                    // (0.92 → 1.0 → 1.04 → 1.0). Ölçümün "slam eksik" dediği
+                    // şey aslında KAYITLI BİR KARARDIR.
+                    //
+                    // Bu satırın yasal olmasının emsali hemen üstündeki
+                    // `drop.owned.bridge`in kendisi: o da sonradan eklendi ve
+                    // "görsel dil AYNEN, tören zamanlamasına dokunulmadı"
+                    // mührüyle geçti. Aynı üç koşula uyulur:
+                    //   · `textOpacity` fade'ini PAYLAŞIR (yeni animasyon yok)
+                    //   · yeni `withAnimation`/`asyncAfter`/SFX EKLEMEZ
+                    //   · `itemScale`/`glowOpacity`/`seamOpacity` zincirine
+                    //     DOKUNMAZ
+                    if let sahip = setIlerlemesi {
+                        HStack(spacing: normalizeWidth(4)) {
+                            ForEach(0..<sahip.toplam, id: \.self) { i in
+                                Circle()
+                                    .fill(i < sahip.sahipOlunan
+                                          ? sahip.accent
+                                          : Color.colorTextDark.opacity(0.16))
+                                    .frame(width: normalize(4), height: normalize(4))
+                            }
+                            Text("\(sahip.sahipOlunan)/\(sahip.toplam)")
+                                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                                .foregroundStyle(sahip.accent.opacity(0.55))
+                                .tracking(1.5)
+                                .padding(.leading, normalizeWidth(2))
+                        }
+                        .opacity(textOpacity)
+                        .allowsHitTesting(false)
+                    }
                     // Dalga 4 (eleştirmen mercek-1): ilk drop anından
                     // ekonomiye TEK sessiz köprü — sahiplik + yol. Baskı
                     // yok, buton yok; yalnız bilgi (MONEY IN hunisi).
@@ -374,6 +429,7 @@ struct ItemDropPopup: View {
                         .foregroundStyle(.colorTextDark.opacity(0.35))
                         .tracking(2)
                         .opacity(textOpacity)
+
                 }
             }
             .padding(.vertical, normalizeHeight(28))
@@ -634,6 +690,23 @@ struct ItemDropPopup: View {
     /// Beklenti aralığı — nadirlik arttıkça kapı daha uzun aralanır.
     /// celebrationsOn kapalıysa 0 → birebir eski zaman çizelgesi
     /// (EffectsSettings gate'i; set edilmemişse default açık).
+    /// Düşen parçanın ait olduğu doktrin setindeki ilerleme — yoksa `nil`.
+    ///
+    /// Set, `itemCode`dan TÜRETİLİR (yeni alan gerekmez): `IdentitySet.codes`
+    /// üç hattın her biri için 5 sabit kod taşıyor. Sahiplik `ownedCodes`ten
+    /// gelir — host'un düz değer olarak geçtiği küme.
+    ///
+    /// ⚠ Bu tören kartında yalnız BİLGİ gösterilir, vaat değil: sayı
+    /// "kaç parçan var" der, "şunu al" demez. Satış CTA'sının bir kutlamanın
+    /// içine girmeyeceği kararı (dosyanın kendi mührü) korunur.
+    private var setIlerlemesi: (sahipOlunan: Int, toplam: Int, accent: Color)? {
+        guard let code = itemCode,
+              let set = IdentitySet.allCases.first(where: { $0.codes.contains(code) })
+        else { return nil }
+        let sahip = set.codes.filter { ownedCodes.contains($0) }.count
+        return (sahip, set.codes.count, set.accent)
+    }
+
     private func anticipationHold() -> Double {
         guard EffectsSettings.celebrationsOn else { return 0 }
         switch dropType {

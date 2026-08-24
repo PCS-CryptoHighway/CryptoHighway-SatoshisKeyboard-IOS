@@ -241,6 +241,8 @@ struct LFAOmegatsuResultHost: View {
                     itemName: drop.itemName,
                     itemCode: drop.itemCode,
                     tier: dropTier,
+                    // Set şeridinin girdisi — gerekçe `ItemDropPopup.ownedCodes`.
+                    ownedCodes: Set(userVM.userItems.filter { $0.quantity > 0 }.map(\.itemCode)),
                     onDismiss: {
                         SFXManager.shared.play(.dismiss, haptic: .light)
                         withAnimation(.easeOut(duration: 0.22)) {

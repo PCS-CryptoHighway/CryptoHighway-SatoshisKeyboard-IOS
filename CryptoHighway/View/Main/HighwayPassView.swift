@@ -431,20 +431,54 @@ struct HighwayPassView: View {
             }
             .padding(.leading, normalizeWidth(4))
 
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: normalizeWidth(10)) {
-                    ForEach(1...season.maxTier, id: \.self) { t in
-                        let free = byTier[t]?.first { $0.track == "FREE" }
-                        let premium = byTier[t]?.first { $0.track == "PREMIUM" }
-                        VStack(spacing: normalizeHeight(7)) {
-                            laneNode(premium, track: "PREMIUM", progress: progress, premiumOwned: progress.premium)
-                            tollMarker(tier: t, currentTier: progress.tier, maxTier: season.maxTier)
-                            laneNode(free, track: "FREE", progress: progress, premiumOwned: progress.premium)
+            // 🔴 AUTO-SCROLL (2026-08-24) — ölçüm: bu dosyada `ScrollViewReader`
+            // ve `scrollTo` SIFIR isabetti. Sonuç: 50. tier'daki oyuncu ekranı
+            // her açtığında otoban TIER 1'de duruyordu ve kendi konumuna elle
+            // sürüklemek zorundaydı. Kazanılmış ilerleme, onu görmek için emek
+            // isteyen bir yerde saklanıyordu.
+            //
+            // ⚠ KATMAN BÜTÇESİ (§4.10.D.1) — HighwayPass bir ODA'dır
+            // (`pushHighwayPass` push rotası) ve ODA yasası: "giriş töreni EN
+            // FAZLA BİR". Bu ekranda o bir tane ZATEN VAR: `HeroXPBar`in
+            // fill + shimmer'ı. Bu yüzden konumlanma **ANİMASYONSUZ** yapılır —
+            // `withAnimation` YOK. Animasyonsuz scroll bir HAREKET değil, bir
+            // BAŞLANGIÇ KONUMUDUR; hareket bütçesine hiç girmez ve shimmer'la
+            // yarışmaz.
+            //
+            // ⚠ Depoda `onAppear` + `scrollTo` deseni YOKTU (8 dosyanın hepsi
+            // `onChange` tabanlı) — bu yeni bir desen, o yüzden iki güvence:
+            //   1. Sütuna AÇIK `.id(t)` verilir (ForEach identity'sine güvenilmez).
+            //   2. `ScrollViewReader` YALNIZ iç yatay ScrollView'ı sarar —
+            //      dış dikey ScrollView'ı hedeflememesi için.
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: normalizeWidth(10)) {
+                        ForEach(1...season.maxTier, id: \.self) { t in
+                            let free = byTier[t]?.first { $0.track == "FREE" }
+                            let premium = byTier[t]?.first { $0.track == "PREMIUM" }
+                            VStack(spacing: normalizeHeight(7)) {
+                                laneNode(premium, track: "PREMIUM", progress: progress, premiumOwned: progress.premium)
+                                tollMarker(tier: t, currentTier: progress.tier, maxTier: season.maxTier)
+                                laneNode(free, track: "FREE", progress: progress, premiumOwned: progress.premium)
+                            }
+                            .id(t)
                         }
                     }
+                    .padding(.leading, normalizeWidth(6))
+                    .padding(.trailing, normalizeWidth(16))
                 }
-                .padding(.leading, normalizeWidth(6))
-                .padding(.trailing, normalizeWidth(16))
+                .onAppear {
+                    // Tier 1'deki oyuncu zaten doğru yerde — gereksiz iş yok.
+                    guard progress.tier > 1 else { return }
+                    proxy.scrollTo(progress.tier, anchor: .center)
+                }
+                // Claim/tier-up sonrası `fetch(showLoading: false)` ağacı yeniden
+                // KURMAZ (yalnız veriyi tazeler) ⇒ `onAppear` bir daha koşmaz.
+                // Tier gerçekten yükseldiyse oyuncuyu yeni konumuna taşı.
+                .onChange(of: progress.tier) { _, yeni in
+                    guard yeni > 1 else { return }
+                    proxy.scrollTo(yeni, anchor: .center)
+                }
             }
         }
     }
