@@ -34,4 +34,17 @@
 # ([[feedback-ikiz-ekran]]). Emsalin deseni aynen uygulandı; altısı da hisli.
 # Kaldıraç: bileşenler 6 çağrı yerinde kullanılıyor (ikisi mühürlü ölü yüzey).
 #
-# SIRA (Reader): Forge ✅ → Terminal ✅ → Envanter ✅ → ortak picker'lar ✅ → …
+#
+# 154 = 2026-08-25. VE BU DÜŞÜŞ BİR EROZYON DEĞİL, SINIFLANDIRMA:
+# Bölge ölçümü `Components/Common`u en yüksek kaldıraç gösterdi (23 hissiz),
+# ama KALDIRAÇ sorgusu tersini söyledi: 18 bileşenin DOKUZU ÇAĞRISIZ ve o
+# dokuz 13 HİSSİZ TETİK taşıyordu. Cırcırın bir kısmı borç değil,
+# ULAŞILAMAYAN KODDU ([[feedback-ham-sayi-yaniltir]]).
+# Onlara his eklemek cırcırı düşürür ama oyuncuya HİÇBİR ŞEY vermezdi —
+# ölçümü memnun eden, gerçeği değiştirmeyen bir iş. Silmek de yasak
+# ([[feedback-transform-dont-delete]]). Çözüm: tarihli MÜHÜR + `his:[YOK]`.
+# ⚠ Ve muafiyet bir DELİK açar: tip bir gün mount edilirse mühür sessizce
+#   YALAN olur. `olu_bilesen_muafiyeti_guard` tam o anı yakalar (3/3 mutasyon).
+#
+# SIRA (Reader): Forge ✅ → Terminal ✅ → Envanter ✅ → ortak picker'lar ✅ →
+#                ölü bileşen mühürleri ✅ → …

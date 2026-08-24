@@ -113,13 +113,10 @@ KUTUK_NEDEN = (
     "başkasının yazdığını EZERDİ. O yüzden kalan ölü yüzeyler MÜHÜRLENMEDİ ama "
     "GÖRÜNMEZ de bırakılmadı: aynı ölçümle AD AD buraya geçirildi ve her koşuda "
     "basılırlar. Liste yalnız KÜÇÜLEBİLİR — yeni bir mühürsüz ölü yüzey doğarsa "
-    "nöbet kırmızı yanar. Kapsam açıldıkça kalemler tek tek mühürlenip silinir."
+    "nöbet kırmızı yanar. Kapsam acildikca kalemler tek tek muhurlenip silinir.\n\n2026-08-25 - YEDI KALEM MUHURLENDI VE SILINDI (Components/Common). Kapsami acan sey bir karar degil bir OLCUMDU: dokunus hissi circiri 167'de takilmisti ve bolge olcumu Common'u en yuksek kaldirac gosterdi - ama kaldirac sorgusu tersini soyledi: 18 bilesenin DOKUZU cagrisizdi ve o dokuz 13 hissiz tetik tasiyordu. Circirin bir kismi borc degil ULASILAMAYAN KODDU. Muhurler o turda yazildi; kutuk kucudu."
 )
 # Anahtar = View sembolü · değer = KÖK'e göreli dosya yolu.
 KUTUK: dict[str, str] = {
-    "ArrowHeader": "Components/Common/ArrowHeader.swift",
-    "ArrowLeft": "Components/Common/ArrowLeft.swift",
-    "ArrowUserHeader": "Components/Common/ArrowUserHeader.swift",
     "Coins": "NewComponents/Crypto/Coins.swift",
     "CryptoHighwayHeader": "Components/Auth/CryptoHighwayHeader.swift",
     "CryptoHighwayHome": "View/Main/CryptoHighway/CryptoHighwayHome.swift",
@@ -128,8 +125,6 @@ KUTUK: dict[str, str] = {
     "CryptoMarketEquipSection": "Components/LFAGame/CryptoMarketEquipSection.swift",
     "CustomAsyncImage": "Components/Common/CustomAsyncImage.swift",
     "CustomBorderButton": "Components/Common/CustomButton.swift",
-    "CustomSegmentedPicker": "Components/Common/CustomSegmentedPicker.swift",
-    "CustomSheetView": "Components/Common/CustomSheetView.swift",
     "CustomTextButton": "NewComponents/Common/CustomTextButton.swift",
     "EmptyPositionsView": "Components/CryptoMarket/Positions/EmptyPositionsView.swift",
     # Faz A ekranları: prod'da bilerek karanlık, flag Reader kararı bekliyor.
@@ -148,10 +143,8 @@ KUTUK: dict[str, str] = {
     "ProTabs": "NewComponents/Terminal/TerminalTabs.swift",
     "ProView": "View/Main/Pro/ProView.swift",
     "RippleEffect": "Components/Signal/LFAButton.swift",
-    "SecondaryTextButton": "Components/Common/SecondaryTextButton.swift",
     "StrokeImageTextPicker": "Components/Common/UnderlineSegmentedPicker.swift",
     "TerminalTabs": "NewComponents/Terminal/TerminalTabs.swift",
-    "TermsAndPrivacyPolicy": "Components/Common/TermsAndPrivacyPolicy.swift",
     "UnderlineSegmentedImagePicker": "Components/Common/UnderlineSegmentedPicker.swift",
     "UnderlineSegmentedPickerWithoutFrame": "Components/Common/UnderlineSegmentedPicker.swift",
 }
