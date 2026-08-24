@@ -25,4 +25,13 @@
 #   oldu. Doğru ayrım: TETİK ve HİS → KOD'da · MUAFİYET MÜHRÜ → HAM'da.
 #   `yorumsuz` bir çözüm değil bir ARAÇTIR; nereye uygulanacağı ÖLÇÜLÜR.
 #
-# SIRA (Reader): Forge ✅ → Terminal ✅ → Envanter ✅ → …
+#
+# 167 = 2026-08-24 (aynı gün, ikinci adım). SIRADAKİ BÖLGE ÖLÇÜMLE SEÇİLDİ:
+# 171 hissiz 109 dosyaya yayılıydı; en yüksek KALDIRAÇ ortak bileşendeydi.
+# `UnderlineSegmentedPicker.swift` ALTI picker taşıyor ve İKİSİ zaten
+# `hapticFeedback()` kullanıyordu — dördü sessizdi. Yani aynı dosyada, aynı
+# işi yapan (hepsi `selection = i`) bileşenler FARKLI davranıyordu
+# ([[feedback-ikiz-ekran]]). Emsalin deseni aynen uygulandı; altısı da hisli.
+# Kaldıraç: bileşenler 6 çağrı yerinde kullanılıyor (ikisi mühürlü ölü yüzey).
+#
+# SIRA (Reader): Forge ✅ → Terminal ✅ → Envanter ✅ → ortak picker'lar ✅ → …

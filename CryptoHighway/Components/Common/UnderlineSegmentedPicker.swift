@@ -16,6 +16,12 @@ struct UnderlineSegmentedPicker: View {
         HStack(spacing: 0) {
             ForEach(items.indices, id: \.self) { i in
                 Button {
+                    // His: seçim değişimi. Bu dosyadaki ALTI picker'ın
+                    // İKİSİ (`FilterChipsView`, `StrokeImageTextPicker`)
+                    // zaten `hapticFeedback()` taşıyordu; dördü sessizdi —
+                    // aynı işi yapan bileşenler farklı davranıyordu
+                    // ([[feedback-ikiz-ekran]]). Emsalin deseni AYNEN.
+                    hapticFeedback()
                     selection = i
                 } label: {
                     ZStack(alignment: .bottom) {
@@ -49,6 +55,7 @@ struct UnderlineSegmentedImagePicker: View {
         HStack(spacing: normalizeWidth(120)) {
             ForEach(items.indices, id: \.self) { i in
                 Button {
+                    hapticFeedback()
                     withAnimation(.none) { selection = i }
                 } label: {
                     Image(items[i])
@@ -88,6 +95,7 @@ struct UnderlineSegmentedPickerWithoutFrame: View {
         HStack(spacing: normalizeWidth(16)) {  // ihtiyaca göre spacing
             ForEach(items.indices, id: \.self) { i in
                 Button {
+                    hapticFeedback()
                     withAnimation(.none) { selection = i }
                 } label: {
                     Text(LocalizedStringKey(items[i]))
@@ -138,6 +146,7 @@ struct ScrollableUnderlinePicker: View {
             HStack(spacing: spacing) {
                 ForEach(items.indices, id: \.self) { index in
                     Button {
+                        hapticFeedback()
                         withAnimation(
                             .spring(response: 0.3, dampingFraction: 0.7)
                         ) {
