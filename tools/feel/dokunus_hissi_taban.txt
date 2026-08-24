@@ -1,4 +1,4 @@
-171
+143
 # [203] DOKUNUŞ HİSSİ TABANI — "hepsine sırayla" kararının ölçülebilir hâli.
 # CIRCIR: sayı ARTAMAZ, düştükçe bu dosya AYNI COMMIT'te güncellenir.
 #
@@ -46,5 +46,18 @@
 # ⚠ Ve muafiyet bir DELİK açar: tip bir gün mount edilirse mühür sessizce
 #   YALAN olur. `olu_bilesen_muafiyeti_guard` tam o anı yakalar (3/3 mutasyon).
 #
-# SIRA (Reader): Forge ✅ → Terminal ✅ → Envanter ✅ → ortak picker'lar ✅ →
-#                ölü bileşen mühürleri ✅ → …
+#
+# 143 = 2026-08-25 (ucuncu adim). IKIZ TUTARSIZLIK KAPANDI:
+# `i18n:[OLU]` muhru tasiyan 8 dosya (hepsi Components/MineRift) 11 hissiz
+# tetik tasiyordu. `strings_doctor` o dosyalari dil circirlarindan ZATEN
+# disliyor - gerekcesi kendi dosyasinda yazili: 'rotayla ulasilamayan yuzeyin
+# cevirisi, surume giren tabloyu hic okunmayacak satirlarla sisirir ve GERCEK
+# borcu gizler.' Ayni gerekce dokunus icin birebir gecerli - rota YOKSA o
+# dokunus hic yasanmaz. Ama bu circir onlari sayiyordu: ayni gercegi iki
+# nobet farkli okuyordu ([[feedback-ikiz-ekran]]).
+# ⚠ Dislama BEDAVA DEGIL: muhur ilk 40 satirda, YORUMDA, tarihli ve gerekceli
+#   olmali. Ve muhur silinirse bu circir onu YAKALAR (143 -> 148 olcumu ile
+#   dogrulandi) - dislama sessiz bir delik degildir.
+#
+# SIRA (Reader): Forge OK -> Terminal OK -> Envanter OK -> ortak picker'lar OK ->
+#                olu bilesen muhurleri OK -> olu yuzey dislamasi OK -> ...

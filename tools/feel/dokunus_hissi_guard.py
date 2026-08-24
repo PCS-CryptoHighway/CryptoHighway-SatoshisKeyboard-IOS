@@ -73,6 +73,23 @@ HAPTIK = re.compile(
 )
 MUAFIYET = re.compile(r'his:\[YOK\]')
 
+# 🔴 ÖLÜ YÜZEY DIŞLAMASI (2026-08-25) — `strings_doctor`ın KANONU buraya taşındı.
+#
+# İKİZ TUTARSIZLIK ÖLÇÜLDÜ: `i18n:[ÖLÜ]` mührü taşıyan 8 dosya (hepsi
+# `Components/MineRift`) 11 hissiz tetik taşıyordu. `strings_doctor` o
+# dosyaları dil cırcırlarından DIŞLIYOR — gerekçesi kendi dosyasında yazılı:
+# "rotayla ulaşılamayan yüzeyin çevirisi, sürüme giren tabloyu hiç
+# okunmayacak satırlarla şişirir ve GERÇEK borcu gizler."
+# Aynı gerekçe dokunuş için birebir geçerli: rota YOKSA o dokunuş hiç
+# yaşanmaz. Ama bu nöbet onları sayıyordu ⇒ aynı gerçeği iki nöbet farklı
+# okuyordu ([[feedback-ikiz-ekran]]).
+#
+# ⚠ MUAFİYET BEDAVA DEĞİL: mühür ilk 40 satırda, YORUMDA, tarihli ve
+#   gerekçeli olmalı (strings_doctor'ın sözleşmesi). Ve mühür yalanlanırsa
+#   — o tipe bir rota/çağrı doğarsa — `olu_bilesen_muafiyeti_guard` KIRMIZI
+#   verir: dışlama sessiz bir delik olamaz.
+OLU_YUZEY = re.compile(r'i18n:\[ÖLÜ\]')
+
 
 def tara():
     hissiz, toplam = [], 0
@@ -102,6 +119,9 @@ def tara():
                 # docstring'i de bunu yazıyor (sınır dürüstlüğü).
                 ham = io.open(yol, encoding='utf-8', errors='ignore').read()
                 ham_s = ham.split('\n')
+                # Ölü yüzey: mühür ilk 40 satırda aranır (strings_doctor kanonu).
+                if OLU_YUZEY.search('\n'.join(ham_s[:40])):
+                    continue
                 s = yorumsuz(ham).split('\n')
             except Exception:
                 continue

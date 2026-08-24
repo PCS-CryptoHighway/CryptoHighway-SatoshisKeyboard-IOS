@@ -37,7 +37,14 @@ sayıp tipi CANLI göstermişti; ölü ile canlı aynı şekle sahipti.
 HAM metinde aranır. (`yorumsuz` bir araçtır; nereye uygulanacağı ölçülür —
 bu ayrım aynı gün `dokunus_hissi_guard`ta öğrenildi.)
 
-Mutasyonla kanıtlandı.
+⚠ KAPSAM SINIRI (ölçüldü 2026-08-25): bu nöbet MÜHRÜN SİLİNMESİNİ yakalamaz —
+mühür gidince dosya bu nöbetin listesinden de çıkar. O senaryoyu `circir`
+yakalar: mühür silinince dokunuş sayısı 143'ten 148'e çıkar ve taban aşılır.
+İki nöbet birlikte kapatır; tek başına hiçbiri yetmez. Bu sınır yazılı durur
+ki bir sonraki okuyucu bu nöbeti 'mühür bekçisi' sanmasın.
+
+Mutasyonla kanıtlandı (4 senaryo; M4 = mühür silinmesi BİLEREK bu nöbetin
+kapsamı dışında ve cırcıra devredilmiştir).
 """
 
 from __future__ import annotations
@@ -52,6 +59,13 @@ from kaynak import yorumsuz  # noqa: E402
 
 SRC = KOK / 'CryptoHighway'
 MUHUR = re.compile(r'MÜHÜR \(\d{4}-\d{2}-\d{2}\) — ÇAĞRISIZ')
+# 🔴 İKİNCİ MÜHÜR TÜRÜ (2026-08-25): `i18n:[ÖLÜ]` — "rotayla ulaşılamayan
+# yüzey". `strings_doctor` onu dil cırcırlarından dışlıyor; aynı gün
+# `dokunus_hissi_guard` da dokunuş cırcırından dışladı (aynı gerekçe: rota
+# yoksa dokunuş hiç yaşanmaz). İki dışlama = iki delik riski, ve delik
+# aynı şekle sahip: **rota bir gün doğarsa mühür sessizce YALAN olur.**
+# Bu nöbet iki mühür türünü de aynı kuralla çiviler.
+OLU_YUZEY = re.compile(r'i18n:\[ÖLÜ\]')
 TETIK = re.compile(r'\bButton\s*\{|\.onTapGesture')
 MUAF = re.compile(r'his:\[YOK\]')
 # 🔴 HİSLİ TETİK DE GEÇERLİDİR — ve bu bir M0 yanlış pozitifinden öğrenildi.
@@ -80,8 +94,13 @@ def main() -> int:
             ham = p.read_text(encoding='utf-8', errors='ignore')
         except OSError:
             continue
+        # Mühür ilk 40 satırda aranır (strings_doctor sözleşmesi) — gövdede
+        # geçen bir "ÇAĞRISIZ" kelimesi mühür sayılmaz.
+        bas = '\n'.join(ham.split('\n')[:40])
         if MUHUR.search(ham):
-            muhurlu[p.stem] = (p, ham)
+            muhurlu[p.stem] = (p, ham, 'CAGRISIZ')
+        elif OLU_YUZEY.search(bas):
+            muhurlu[p.stem] = (p, ham, 'OLU_YUZEY')
 
     if not muhurlu:
         print('✅ ÖLÜ BİLEŞEN MUAFİYETİ TEMİZ (mühürlü tip yok)')
@@ -89,11 +108,21 @@ def main() -> int:
 
     ihlal: list = []
 
-    # 1 · dış çağrı 0 mı
-    for ad, (yol, _) in muhurlu.items():
+    # 1 · CANLI dış çağrı 0 mı
+    #
+    # 🔴 "CANLI" ŞART — ve bu bir M0 yanlış pozitifinden öğrenildi.
+    # Nöbetin ilk yazımı her dış çağrıyı ihlal sayıyordu ve `MineRiftFirstPage`ı
+    # suçladı: onu çağıran `MineRift.swift` de MÜHÜRLÜ (rota yok). Yani ölü bir
+    # yüzey ölü bir yüzeyden çağrılıyordu — zincir KENDİ İÇİNDE KAPALI ve
+    # mührün kendi cümlesi tam bunu yazıyor:
+    #   "repo genelinde bu tipe giden tek referans zinciri kendi içinde kapalı."
+    # Ulaşılabilirlik geçişlidir: ölüden ölüye giden çağrı oyuncuya varmaz.
+    # ⇒ Yalnız MÜHÜRSÜZ (canlı) bir dosyadan gelen çağrı mührü yalanlar.
+    muhurlu_yollar = {v[0] for v in muhurlu.values()}
+    for ad, (yol, _, _tur) in muhurlu.items():
         cagri = []
         for q in dosyalar:
-            if q == yol:
+            if q == yol or q in muhurlu_yollar:
                 continue
             try:
                 kod = yorumsuz(q.read_text(encoding='utf-8', errors='ignore'))
@@ -104,7 +133,7 @@ def main() -> int:
                 cagri.append(q.name)
         if cagri:
             ihlal.append(
-                f'`{ad}` MÜHÜRLÜ ("ÇAĞRISIZ") ama ARTIK ÇAĞRILIYOR: '
+                f'`{ad}` MÜHÜRLÜ (ölü) ama CANLI bir dosyadan ÇAĞRILIYOR: '
                 f'{", ".join(cagri[:4])}\n'
                 '       Mühür sessizce YALAN oldu: dokunuş artık YAŞANIYOR ve\n'
                 '       `his:[YOK]` muafiyeti oyuncuya sessiz bir buton veriyor.\n'
@@ -112,8 +141,19 @@ def main() -> int:
                 '         yenilenir. İkisi de bir KARARDIR — sessiz geçiş değil.'
             )
 
-    # 2 · mühürlü dosyadaki her tetik muaf mı
-    for ad, (yol, ham) in muhurlu.items():
+    # 2 · TETİK MUAFİYETİ — yalnız `ÇAĞRISIZ` mührü için.
+    #
+    # 🔴 TÜR AYRIMI ŞART, ve bu da bir M0 kırmızısından öğrenildi:
+    #   · `MÜHÜR — ÇAĞRISIZ`: cırcır dosyayı SAYMAYA devam eder ⇒ her tetik
+    #     ya hisli ya `his:[YOK]` muaf olmalı.
+    #   · `i18n:[ÖLÜ]`: `dokunus_hissi_guard` dosyayı KOMPLE dışlıyor
+    #     (2026-08-25, strings_doctor kanonu) ⇒ tetik başına muafiyet
+    #     GEREKMEZ; istemek 11 gereksiz yorum satırı yazdırırdı.
+    # İki mühür aynı şeyi korumuyor: biri BİLEŞENİN çağrısızlığını, öbürü
+    # YÜZEYİN rotasızlığını. Kural da aynı olamaz.
+    for ad, (yol, ham, tur) in muhurlu.items():
+        if tur != 'CAGRISIZ':
+            continue
         hs = ham.split('\n')
         kods = yorumsuz(ham).split('\n')
         for i, l in enumerate(kods):
@@ -135,8 +175,10 @@ def main() -> int:
             print(f'   ✕ {x}')
         return 1
 
-    print(f'✅ ÖLÜ BİLEŞEN MUAFİYETİ TEMİZ ({len(muhurlu)} mühürlü tip · '
-          'dış çağrı 0 · tetikler muaf)')
+    cagrisiz = sum(1 for v in muhurlu.values() if v[2] == 'CAGRISIZ')
+    print(f'✅ ÖLÜ BİLEŞEN MUAFİYETİ TEMİZ ({len(muhurlu)} mühürlü tip: '
+          f'{cagrisiz} çağrısız + {len(muhurlu) - cagrisiz} ölü yüzey · '
+          'canlı dış çağrı 0 · tetikler muaf)')
     return 0
 
 
