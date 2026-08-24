@@ -227,6 +227,22 @@ struct RealizeSpec: Identifiable {
     /// hattın davulu çalınmaz"* (`LFAPlayView` K2 reçetesi).
     /// Tören ZAMANLAMASINA dokunulmaz: aynı çağrı, aynı `asyncAfter`.
     var doctrineSting: ActionSound? = nil
+    /// Zirvenin DOKUNUŞU — kuşanılı doktrinin imza haptiği (Ryu #20).
+    ///
+    /// 🔴 ÜÇÜNCÜ DUYU (2026-08-24). Aynı an için üç duyu ayrı ayrı kapandı:
+    /// göz (`titleStamp` — daha önce) · kulak (`doctrineSting` — bu turda) ·
+    /// **dokunuş (bu alan)**. Ses indiği turda haptik `.heavy` jenerik kalmıştı;
+    /// yani ayrışma tam olarak kapanmamış, bir duyu geride bırakılmıştı.
+    ///
+    /// ⚠ ÜÇÜ DE AYNI KOŞULDAN doğar (aşağıdaki iki kurucu). Nöbet üçünün
+    /// ifadesinin BİREBİR eşit olmasını çiviler — biri gevşerse zirvede
+    /// duyular yine ayrışır.
+    ///
+    /// ⚠ Kuşanmamışta nil ⇒ bugünkü ikili vuruş (`.heavy` + 0.12s `.successPop`)
+    /// BİREBİR korunur. Kuşanılıda imza KENDİ ikinci vuruşunu taşıdığı için
+    /// jenerik ikinci vuruş DÜŞER — yoksa iki farklı "ikinci vuruş" üst üste
+    /// biner ve tören bulanır.
+    var doctrineIdentity: IdentitySet? = nil
     var duration: TimeInterval = 1.4
     var founderPnL: PnLClosePayload? = nil  // dismiss sonrası founder dürtmesi
     /// İMZA/REFERANS efekt (PnL $+5) — kullanıcının EN SEVDİĞİ; efekt ayarlarından
@@ -377,6 +393,7 @@ struct RealizeSpec: Identifiable {
             showFinisher: isProfit && mag == .massive && worn != nil,
             titleStamp: (isProfit && mag == .massive) ? worn?.title : nil,
             doctrineSting: (isProfit && mag == .massive) ? worn?.sting : nil,
+            doctrineIdentity: (isProfit && mag == .massive) ? worn : nil,
             duration: duration,
             founderPnL: isProfit ? p : nil,
             bypassGates: true,  // $+5 referans efekt — ayarlardan muaf, HER ZAMAN tam.
@@ -409,6 +426,7 @@ struct RealizeSpec: Identifiable {
             showFinisher: pl.tone == .gain && mag == .massive && worn != nil,
             titleStamp: (pl.tone == .gain && mag == .massive) ? worn?.title : nil,
             doctrineSting: (pl.tone == .gain && mag == .massive) ? worn?.sting : nil,
+            doctrineIdentity: (pl.tone == .gain && mag == .massive) ? worn : nil,
             duration: pl.duration ?? 1.4,
             founderPnL: nil
         )
@@ -909,8 +927,15 @@ struct RealizePopView: View {
                 } else {
                     SFXManager.shared.play(.rare, haptic: .heavy)
                 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-                    SFXManager.shared.haptic(.successPop)
+                // İkinci vuruş: kuşanılıda doktrinin İMZASI, değilse bugünkü
+                // jenerik pop. İkisi birden çalınmaz — imza kendi ikinci
+                // vuruşunu taşır ve üst üste binerse tören bulanır.
+                if let worn = spec.doctrineIdentity {
+                    worn.playSignatureHaptic()
+                } else {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                        SFXManager.shared.haptic(.successPop)
+                    }
                 }
             }
         case .pnlLoss:

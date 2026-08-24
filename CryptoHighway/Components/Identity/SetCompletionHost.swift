@@ -87,6 +87,42 @@ enum IdentitySet: String, CaseIterable {
         }
     }
 
+    /// İMZA HAPTİK DİLİ — doktrinin DOKUNUŞ parmak izi (Ryu #20).
+    ///
+    /// 🔴 TEK KAYNAĞA TAŞINDI (2026-08-24). Bu desen `DoctrineInvestitureHost`
+    /// içinde `private func signatureHaptic` olarak YAZILIYDI ve **yalnız
+    /// kuşanma anında** çalınabiliyordu — yani "imza dili" tek bir anın
+    /// içine kilitliydi. Ryu #20'nin ölçümü buna *"signatureHaptic çekirdeği
+    /// var, motor yok"* diyordu; ölçüm eksik olanı YANLIŞ ADLANDIRMIŞ:
+    /// eksik olan bir MOTOR değil, **kapsamdı**.
+    ///
+    /// ⚠ `CHHapticEngine` BİLEREK KULLANILMIYOR. Kodda 0 isabet ve öyle
+    /// kalıyor: motorun kendi uyanma gecikmesi var (§4.11-T8 — ilk çalmada
+    /// hitch üretir) ve hitch hattı hâlâ ölçüm bekliyor. `UIFeedbackGenerator`
+    /// zinciri aynı deseni bugünkü bütçeyle taşıyor. Motor, hitch kapısı
+    /// yeşile döndüğünde ayrı bir dalgadır.
+    ///
+    /// ⚠ `SFXManager.haptic()` içinde `hapticEnabled` guard'ı var — sessiz
+    /// toggle'a birebir saygılı. Yeni GÖRSEL efekt değil (EffectsSettings dışı).
+    @MainActor
+    func playSignatureHaptic() {
+        let m = SFXManager.shared
+        switch self {
+        case .bushido:
+            // Keskin/tek — tek net darbe (stillness is speed).
+            m.haptic(.heavy)
+        case .tempest:
+            // Çatallı/ardışık — ana vuruş + iki hızlı dallanma (şimşek çatallanır).
+            m.haptic(.heavy)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) { m.haptic(.light) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.17) { m.haptic(.light) }
+        case .tetsu:
+            // Ağır — örs iki kez oturur (it is going to hurt more).
+            m.haptic(.heavy)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { m.haptic(.heavy) }
+        }
+    }
+
     /// Sahiplikten tamamlama (unvan depolanmaz — her zaman gerçeğe bakar).
     ///
     /// ══ REJECTED-BY-DESIGN (2026-08-12, denetim iddiası ÇÜRÜTÜLDÜ) ═══════

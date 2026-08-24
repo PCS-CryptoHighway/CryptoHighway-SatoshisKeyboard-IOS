@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DOKTRİN SESİ NÖBETİ — zirvede göz ve kulak aynı şeyi söylesin (2026-08-24)
+DOKTRİN DUYULARI NÖBETİ — zirvede göz · kulak · parmak aynı şeyi söylesin (2026-08-24)
 
 ═══ KAPATILAN AYRIŞMA ════════════════════════════════════════════════════════
 `.massive` kâr kutlamasında (RealizePop — bu oyunun kanonik feedback dili)
@@ -79,26 +79,44 @@ def main() -> int:
             '       göz kimliği görür, kulak duymaz.'
         )
 
-    # ── 2. İki kurucuda da damga ile AYNI koşuldan doğuyor mu
-    damgalar = re.findall(r'titleStamp:\s*\(([^)]*)\)\s*\?', kod)
-    sesler = re.findall(r'doctrineSting:\s*\(([^)]*)\)\s*\?', kod)
-    if len(damgalar) != len(sesler):
+    # ── 1b. Üçüncü duyu — dokunuş
+    if not re.search(r'var doctrineIdentity\s*:\s*IdentitySet\?', kod):
         ihlal.append(
-            f'Kurucu sayısı uyuşmuyor: `titleStamp` {len(damgalar)} yerde, '
-            f'`doctrineSting` {len(sesler)} yerde.\n'
-            '       Her damganın bir sesi olmalı — biri eksikse o çağrı\n'
-            '       yolunda ayrışma GERİ GELİR (bu dosyada İKİ giriş\n'
-            '       noktası var: PnL kurucusu + genel realizePop adapteri).'
+            '`doctrineIdentity` alanı YOK — zirvenin DOKUNUŞU sökülmüş.\n'
+            '       Göz ve kulak kimliği taşır, parmak taşımaz: ayrışma\n'
+            '       kapanmış görünür ama bir duyu geride kalır.'
+        )
+
+    # ── 2. ÜÇ DUYU da AYNI koşuldan doğuyor mu (her kurucuda)
+    #
+    # ⚠ Sayı değil EŞİTLİK denetlenir: üç ifadenin karakteri karakterine
+    # aynı olması gerekir. "Hepsi var" yetmez — biri `.strong`a da açılırsa
+    # damgasız bir anda kimlik sesi/dokunuşu çalar.
+    DUYULAR = (('titleStamp', 'göz'), ('doctrineSting', 'kulak'),
+               ('doctrineIdentity', 'dokunuş'))
+    bulgular = {ad: re.findall(rf'{ad}:\s*\(([^)]*)\)\s*\?', kod)
+                for ad, _ in DUYULAR}
+    sayilar = {ad: len(v) for ad, v in bulgular.items()}
+    if len(set(sayilar.values())) != 1:
+        ihlal.append(
+            'Kurucu sayıları uyuşmuyor: ' +
+            ' · '.join(f'`{a}` {n}' for a, n in sayilar.items()) + '\n'
+            '       Bu dosyada İKİ giriş noktası var (PnL kurucusu + genel\n'
+            '       realizePop adapteri); birinde eksik kalan duyu, o çağrı\n'
+            '       yolunda ayrışmayı GERİ GETİRİR.'
         )
     else:
-        for i, (d, s) in enumerate(zip(damgalar, sesler), 1):
-            if d.replace(' ', '') != s.replace(' ', ''):
+        n_kurucu = sayilar['titleStamp']
+        for i in range(n_kurucu):
+            ifadeler = {ad: bulgular[ad][i].replace(' ', '') for ad, _ in DUYULAR}
+            if len(set(ifadeler.values())) != 1:
+                satirlar = '\n'.join(
+                    f'         {ad:<17} ({etiket}) ← {bulgular[ad][i].strip()}'
+                    for ad, etiket in DUYULAR)
                 ihlal.append(
-                    f'{i}. kurucuda koşullar AYRIŞMIŞ:\n'
-                    f'         titleStamp    ← ({d.strip()})\n'
-                    f'         doctrineSting ← ({s.strip()})\n'
-                    '       İkisi AYNI koşuldan doğmalı; aksi hâlde damgasız\n'
-                    '       bir anda kimlik sesi çalar ya da damga sessiz kalır.'
+                    f'{i+1}. kurucuda DUYULAR AYRIŞMIŞ:\n{satirlar}\n'
+                    '       Üçü de AYNI koşuldan doğmalı — zirvede göz, kulak\n'
+                    '       ve parmak aynı şeyi söylemeli.'
                 )
 
     # ── 3. Ses merdiveni bağı + fallback
@@ -155,15 +173,42 @@ def main() -> int:
                 '`.massive` dalında ikinci vuruşun `asyncAfter`ı YOK.\n'
                 '       Tören zamanlamasına dokunulmuş.'
             )
+        # ── İkinci vuruş: imza VE jenerik ayrı dallarda mı
+        if 'playSignatureHaptic' not in dal:
+            ihlal.append(
+                '`.massive` dalı `playSignatureHaptic()` çağırmıyor — dokunuş\n'
+                '       bağı ölü. Alan tanımlı kalır, kimse okumaz.'
+            )
+        elif not re.search(r'if let \w+ = spec\.doctrineIdentity \{[^}]*playSignatureHaptic',
+                           dal, re.S):
+            ihlal.append(
+                'İmza haptiği KOŞULSUZ çalınıyor.\n'
+                '       Kuşanmamış oyuncuya kazanılmamış bir hattın dokunuşu\n'
+                '       basılır — sesin kanonuyla çelişir.'
+            )
+        elif 'successPop' not in dal:
+            ihlal.append(
+                'Jenerik ikinci vuruş (`.successPop`) dalı YOK.\n'
+                '       Kuşanmamış oyuncu töreninin ikinci vuruşunu KAYBEDER.'
+            )
+        # İkisi birden çalınmamalı — imza kendi ikinci vuruşunu taşır.
+        if re.search(r'playSignatureHaptic\(\)\s*\n\s*DispatchQueue\.main\.asyncAfter',
+                     dal):
+            ihlal.append(
+                'İmza VE jenerik ikinci vuruş ÜST ÜSTE çalınıyor.\n'
+                '       İmza kendi ikinci vuruşunu taşır (tempest 2 dallanma,\n'
+                '       tetsu ikinci örs); jenerik pop üstüne binerse tören\n'
+                '       bulanır. İkisi AYRI dallarda kalmalı.'
+            )
 
     if ihlal:
-        print('🔴 DOKTRİN SESİ KIRIK:')
+        print('🔴 DOKTRİN DUYULARI KIRIK:')
         for x in ihlal:
             print(f'   ✕ {x}')
         return 1
 
-    print('✅ DOKTRİN SESİ TEMİZ '
-          '(damga↔ses aynı koşul · 2 kurucu · fallback var · tören zamanlaması sabit)')
+    print('✅ DOKTRİN DUYULARI TEMİZ '
+          '(göz↔kulak↔parmak aynı koşul · 2 kurucu · iki dal da var · tören sabit)')
     return 0
 
 
