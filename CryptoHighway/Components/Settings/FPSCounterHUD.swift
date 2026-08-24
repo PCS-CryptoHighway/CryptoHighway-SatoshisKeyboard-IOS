@@ -221,6 +221,16 @@ final class FPSMonitor: ObservableObject {
                     // Hitch'in NEREDE olduğunu söyleyen tek alan. Bu olmadan
                     // ölçüm bir alarm, ama bir adres değildir.
                     "ekran": UserDefaults.standard.string(forKey: "perf.ekran") ?? "kok",
+                    // 🔴 FAZ — hitch'in NE ZAMAN olduğu (2026-08-24 gerçek prod
+                    // ölçümü sonrası eklendi): `settings`in %62'sinde hitch 0
+                    // ama en kötüsü 962 ms/s. `w` kümülatif pencere sayısı
+                    // olduğundan sıralı olsa da tek başına "açılış" ile "uzun
+                    // oturumun ortası"nı ayıramaz — bu alan onu ayırır.
+                    //   acilis  = ilk ~30 sn  (w ≤ 60)
+                    //   orta    = 30–180 sn   (60 < w ≤ 360)
+                    //   uzun    = 180 sn+     (w > 360)
+                    "faz": windowsSeen <= 60 ? "acilis"
+                        : windowsSeen <= 360 ? "orta" : "uzun",
                 ]
             )
         }
