@@ -179,16 +179,29 @@ def bildirilen_tipler(kod_metni: str) -> set:
     return set(_BILDIRIM.findall(kod_metni))
 
 
-def indeksle(kod: dict) -> dict:
-    """Dosya başına (önizlemesiz gövde, bildirilen tipler) — BİR KEZ hesaplanır.
+_CAGRI = re.compile(r'\b([A-Z]\w*)\s*\(')
 
-    ⚠ Bu indeks bir hız ayarı değil, bir DOĞRULUK şartı: indekssiz sürüm
-    `bildirilen_tipler`i her çağrıda yeniden koşturuyordu ve 582 dosyalık
-    ağaçta ölçüm 10 dakikada BİTMEDİ. Bitmeyen bir nöbet koşmayan bir
-    nöbettir — ve koşmayan nöbet, kırmızı vermediği için TEMİZ görünür
-    ([[feedback_vakum_basari]]).
+
+def indeksle(kod: dict) -> dict:
+    """Dosya başına (önizlemesiz gövde, bildirilen tipler, çağrılan adlar).
+
+    ⚠ Bu indeks bir hız ayarı DEĞİL, bir KAPI ŞARTI — ve iki kez ölçülerek
+    öğrenildi (2026-08-25):
+      1. İndekssiz sürüm `bildirilen_tipler`i her çağrıda yeniden koşturdu ve
+         582 dosyalık ağaçta ölçüm **10 dakikada bitmedi**.
+      2. Yalnız gövdeyi önbelleğe alan ikinci sürüm bitti ama **133 saniye**
+         sürdü ve pre-push bütçesini (30s) tek başına dört katına çıkardı.
+         Koşucunun kendi uyarısı: *"yavaş kapı, atlanan kapıya dönüşür."*
+    Bitmeyen nöbet koşmayan nöbettir; koşmayan nöbet kırmızı vermediği için
+    TEMİZ görünür ([[feedback_vakum_basari]]). O yüzden çağrı taraması
+    dosya başına TEK geçişe indirildi ve ulaşılabilirlik regex yerine
+    KÜME ARAMASI oldu: O(n²) → O(n).
     """
-    return {yol: (_ONIZLEME.sub('', k), bildirilen_tipler(k)) for yol, k in kod.items()}
+    ix = {}
+    for yol, k in kod.items():
+        govde = _ONIZLEME.sub('', k)
+        ix[yol] = (govde, bildirilen_tipler(k), set(_CAGRI.findall(govde)))
+    return ix
 
 
 def satir_tipleri(kod_metni: str) -> list:
@@ -224,9 +237,8 @@ def cagiranlar(hedef, kod: dict, haric: set | None = None,
     if not adlar:
         return []
     ix = indeks if indeks is not None else indeksle(kod)
-    desen = re.compile(r'\b(?:' + '|'.join(re.escape(a) for a in adlar) + r')\s*\(')
     out = []
-    for yol, (govde, tipler) in ix.items():
+    for yol, (_govde, tipler, cagirilan) in ix.items():
         if yol in haric:
             continue
         # Sahibi kendini "çağırmış" sayılmaz: dosya-düzeyi ulaşılabilirlik
@@ -234,7 +246,7 @@ def cagiranlar(hedef, kod: dict, haric: set | None = None,
         # içindeki `StoreGuideModal`) zaten kabının ulaşılabilirliğini paylaşır.
         if yol.stem in adlar or (tipler & adlar):
             continue
-        if desen.search(govde):
+        if cagirilan & adlar:
             out.append(yol)
     return out
 
@@ -300,7 +312,7 @@ def olu_yuzeyler(ham: dict, kod: dict, tur: int = 6) -> Sonuc:
     # YORUMDU ([[feedback_hatirlamak_mekanizma_degil]]) — bu kez sıranın
     # kendisi mekanizma: önce SABİT NOKTA, sonra hüküm.
     ix = indeksle(kod)
-    tipler = {yol: t for yol, (_, t) in ix.items()}
+    tipler = {yol: t for yol, (_, t, _c) in ix.items()}
 
     for yol, h in ham.items():
         iddia = olum_iddiasi(h, yol.stem)
