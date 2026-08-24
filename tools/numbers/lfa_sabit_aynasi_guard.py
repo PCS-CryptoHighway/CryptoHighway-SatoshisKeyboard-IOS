@@ -165,7 +165,14 @@ def main() -> int:
 
     # İKİ iOS yüzeyi de okunur; biri eksikse o KIRMIZI'dır, diğeri onu affetmez.
     ios_combolar: dict[str, int] = {}
-    for fn in ("func sendOnegetsu()", "func recordOmegatsuTap()"):
+    # faz yüzeyi: (onegetsu_dali, normal_dali)
+    faz_combolar: dict[str, tuple[int, int]] = {}
+    # 🔴 ÇAPA GÜNCELLENDİ (2026-08-24): `recordOmegatsuTap` artık bölge parametresi
+    # taşıyor (`onegetsu:`) ve faz içindeki iki aksiyonu AYIRIYOR. Nöbet doğru
+    # davrandı — imza değişince "sembol çapası kayboldu" deyip SESSİZ YEŞİL
+    # vermedi ([[feedback-satir-referansi-curur]]). Çapa parantez içeriğine
+    # DEĞİL, fonksiyon ADINA bağlanır.
+    for fn in ("func sendOnegetsu()", "func recordOmegatsuTap("):
         g = govde(ios, fn)
         if g is None:
             ihlaller.append(
@@ -173,6 +180,25 @@ def main() -> int:
                 "çapası kayboldu. Sembol çapası kaybolunca SESSİZ YEŞİL YOK."
             )
             continue
+        # 🔴 İKİ YÜZEY ARTIK FARKLI ŞEY YAZIYOR — ve bu DOĞRU (2026-08-24):
+        #   `sendOnegetsu()`        faz DIŞI  → Onegetsu.combo        =  10
+        #   `recordOmegatsuTap(…)`  faz İÇİ   → bölgeye göre 100 / 10
+        # Faz içinde sunucu 10× çarpan uyguluyor (`lfa.redis.ts` phaseBaseMul
+        # = 10n + PRISM bonusu). Yani faz yüzeyinde beklenen sayı ÇARPILMIŞ
+        # olandır; tek bir literal beklemek burada YANLIŞ olurdu.
+        if fn.startswith("func recordOmegatsuTap"):
+            tm = re.search(r"localCombo\s*\+\s*\(\s*onegetsu\s*\?\s*(\d+)\s*:\s*(\d+)\s*\)", g)
+            if not tm:
+                ozet = re.sub(r"\s+", " ", g).strip()[:90]
+                ihlaller.append(
+                    f"ÖLÇÜLEMEDİ: `{fn}` gövdesinde bölgeye bağlı combo yok "
+                    "(`localCombo + (onegetsu ? N : M)` bekleniyor) — "
+                    f"gövde: `{ozet}`"
+                )
+                continue
+            faz_combolar[fn] = (int(tm.group(1)), int(tm.group(2)))
+            continue
+
         lm = re.search(r"localCombo\s*\+\s*(\d+)", g)
         if not lm:
             # f-string içinde ters bölü yasak (py<3.12) — sadeleştirme dışarıda.
@@ -183,6 +209,25 @@ def main() -> int:
             )
             continue
         ios_combolar[fn] = int(lm.group(1))
+
+    # ── FAZ YÜZEYİ: sunucu çarpanıyla karşılaştır
+    FAZ_CARPANI = 10          # lfa.redis.ts `phaseBaseMul = 10n + bonus`
+    NORMAL_COMBO = 1          # lfa.config.ts ACTIONS.Normal.combo
+    if sunucu_combo is not None and faz_combolar:
+        for fn, (one_dali, normal_dali) in faz_combolar.items():
+            beklenen_one = sunucu_combo * FAZ_CARPANI
+            beklenen_normal = NORMAL_COMBO * FAZ_CARPANI
+            if one_dali != beklenen_one:
+                ihlaller.append(
+                    f"FAZ ONEGETSU COMBO AYRIŞIYOR — `{fn}` içinde `+{one_dali}`, "
+                    f"beklenen `{beklenen_one}` (sunucu combo {sunucu_combo} × faz {FAZ_CARPANI}). "
+                    "Oyuncu boss fazının ZİRVESİNDE yanlış sayı görür."
+                )
+            if normal_dali != beklenen_normal:
+                ihlaller.append(
+                    f"FAZ NORMAL COMBO AYRIŞIYOR — `{fn}` içinde `+{normal_dali}`, "
+                    f"beklenen `{beklenen_normal}` (Normal combo {NORMAL_COMBO} × faz {FAZ_CARPANI})."
+                )
 
     if sunucu_combo is not None and ios_combolar:
         for fn, ios_combo in ios_combolar.items():

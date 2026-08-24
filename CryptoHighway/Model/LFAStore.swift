@@ -280,15 +280,44 @@ class LFAStore: ObservableObject {
     /// Eski davranış (Normal'a dönüştürme) kaldırıldı. Optimistic combo
     /// güncellemesi backend hesabıyla uyumlu: base 10 (server multiplier
     /// uygular sonradan).
-    func recordOmegatsuTap() {
-        rawCombo = "\(localCombo + 10)"
-        // ÇİFT ATEŞLEME SÖKÜLDÜ (2026-08-12): `sendRaw` zaten
-        // `slashTrigger += 1` yapıyor (:175). Buradaki ikinci artırım, oyunun
-        // ZİRVE anında (Omegatsu boss fazı) her dokunuşta slash efektini İKİ
-        // KEZ ateşliyordu — hem görsel çift-flaş hem sıcak yolda iki kat
-        // parçacık/animasyon işi. Emsal `sendNormal`/`sendDash`: ikisi de
-        // fazladan artırım YAPMIYOR.
-        sendRaw(.onegetsu)
+    /// Boss fazında bir dokunuş.
+    ///
+    /// 🔴 `onegetsu` PARAMETRESİ BİR BUG DÜZELTMESİDİR, mekanik değişikliği
+    /// DEĞİL (2026-08-24). Önceki hâl faz içindeki HER dokunuşu
+    /// `.onegetsu` olarak gönderiyordu ve Onegetsu 1.000.000 P1X ister.
+    /// Zincir prod'a karşı ölçüldü:
+    ///
+    ///   iOS her tap → .onegetsu
+    ///     → `lfa.service` P1X yetmez → REDDET
+    ///       → `lfa.socket` reddedileni `return` eder, Redis'e HİÇ girmez
+    ///         → `scoreBN += 1n` çalışmaz  → skor ≈ 0
+    ///         → `apsHistory.push()` çalışmaz → peak_aps = 0 → MR = 0
+    ///
+    /// Prod (43 oyuncu): medyan P1X **3.000**. Yani oyuncuların **%88'i**
+    /// oyunun ZİRVE anında tek bir aksiyon bile kaydettiremiyordu — ve
+    /// üstüne `lfa:action_rejected` toast yağmuru alıyordu. Reader'ın iki
+    /// ayrı şikâyeti ("hiçbir buton istenilen gibi çalışmıyor", "skor da
+    /// bozuk mr sistemi de bozuk") tam olarak bu zincirdi.
+    ///
+    /// Karar K-LFA-1 (Reader, 2026-08-14): Onegetsu faz içinde **SEÇENEKTİR**
+    /// — yasak değil, otomatik de değil. Sağ bölge Onegetsu, orta Normal,
+    /// swipe Dash. Sunucudaki hiçbir formüle dokunulmadı (LFA DONUK).
+    func recordOmegatsuTap(onegetsu: Bool = false) {
+        // 🔴 OPTİMİSTİK COMBO DA BÖLGEYE BAĞLI (K-LFA-2, 2026-08-24).
+        // Sunucu `LFA_CONFIG.ACTIONS` × faz çarpanı (10×):
+        //     Normal    combo 1  → fazda  +10
+        //     Onegetsu  combo 10 → fazda +100
+        // Eski kod HER tap'i Onegetsu gönderip ekranda **+10** yazıyordu —
+        // yani gönderilen aksiyonla gösterilen sayı da ayrışıktı. Reader'ın
+        // K-LFA-2 kararı zaten "+100 (10 × 10)" diyor.
+        rawCombo = "\(localCombo + (onegetsu ? 100 : 10))"
+        // ÇİFT ATEŞLEME SÖKÜLDÜ (2026-08-12): `sendRaw` zaten `slashTrigger += 1`
+        // yapıyor. Emsal `sendNormal`/`sendDash`: ikisi de fazladan artırım YAPMIYOR.
+        //
+        // ⚠ Optimistic combo (+10) BİLEREK aynı bırakıldı: sunucu gerçek değeri
+        // döndürür ve senkronize eder. Burada iki ayrı sayı tutmak, stale-guard
+        // penceresinde iki farklı yalan üretirdi.
+        sendRaw(onegetsu ? .onegetsu : .normal)
     }
 
     /// Swipe during Omegatsu overlay → Dash action (+3 APS, +30 combo phase'de).

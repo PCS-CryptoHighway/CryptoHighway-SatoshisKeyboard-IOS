@@ -27,6 +27,18 @@ struct MultiTouchTapView: UIViewRepresentable {
     var swipeThresholdPt: CGFloat = 30
     var onTap: () -> Void
     var onSwipe: () -> Void
+    /// 🔴 KONUMLU TAP — dokunuşun yatay ORANI (0 = sol kenar, 1 = sağ kenar).
+    ///
+    /// Verilirse `onTap` YERİNE çağrılır. Opsiyonel olmasının sebebi
+    /// geriye uyumluluk değil, KAPSAM: `LFAPlayView` bölge ayrımı istemiyor
+    /// ve imzasını değiştirmek onun sıcak yolunu gereksiz yere elden geçirirdi.
+    ///
+    /// Neden gerekti: boss fazında (Omegatsu) HER dokunuş `.onegetsu`
+    /// gönderiliyordu ve Onegetsu 1.000.000 P1X istiyor. Prod ölçümü
+    /// (2026-08-24): medyan oyuncunun P1X'i **3.000** — yani 43 oyuncunun
+    /// 38'i fazın TAMAMINDA tek bir aksiyon bile kaydettiremiyordu.
+    /// Reader kararı K-LFA-1: sağ = Onegetsu (seçenek), orta = Normal.
+    var onTapAt: ((CGFloat) -> Void)? = nil
     /// 2026-05-08 — Press-down/press-up bridge (opt-in). iPhone-native press
     /// feedback için tap-DOWN anında scale depress, tap-UP'ta spring back.
     /// Default nil → mevcut callsite'lar etkilenmez. State değişimi UIView'da
@@ -40,6 +52,7 @@ struct MultiTouchTapView: UIViewRepresentable {
         var swipeThresholdPt: CGFloat = 30
         var onTap: (() -> Void)?
         var onSwipe: (() -> Void)?
+        var onTapAt: ((CGFloat) -> Void)?
         var onTouchDown: (() -> Void)?
         var onTouchUp: (() -> Void)?
 
@@ -100,6 +113,13 @@ struct MultiTouchTapView: UIViewRepresentable {
 
                 if distance >= swipeThresholdPt {
                     onSwipe?()
+                } else if let onTapAt {
+                    // Oran, dokunuşun BAŞLANGIÇ noktasından okunur: parmak
+                    // kalkarken birkaç puan kayabilir ve bir sınır dokunuşu
+                    // sessizce öbür bölgeye düşerdi. Niyet, temasın başladığı
+                    // yerdedir.
+                    let w = max(bounds.width, 1)
+                    onTapAt(min(max(startLoc.x / w, 0), 1))
                 } else {
                     onTap?()
                 }
@@ -128,6 +148,7 @@ struct MultiTouchTapView: UIViewRepresentable {
         view.maxTouches = maxTouches
         view.swipeThresholdPt = swipeThresholdPt
         view.onTap = onTap
+        view.onTapAt = onTapAt
         view.onSwipe = onSwipe
         view.onTouchDown = onTouchDown
         view.onTouchUp = onTouchUp
@@ -138,6 +159,7 @@ struct MultiTouchTapView: UIViewRepresentable {
         uiView.maxTouches = maxTouches
         uiView.swipeThresholdPt = swipeThresholdPt
         uiView.onTap = onTap
+        uiView.onTapAt = onTapAt
         uiView.onSwipe = onSwipe
         uiView.onTouchDown = onTouchDown
         uiView.onTouchUp = onTouchUp

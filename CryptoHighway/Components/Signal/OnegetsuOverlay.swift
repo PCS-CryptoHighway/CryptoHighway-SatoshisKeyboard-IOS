@@ -86,8 +86,15 @@ struct OnegetsuOverlay: View {
                 MultiTouchTapView(
                     maxTouches: 4,
                     swipeThresholdPt: 30,
-                    onTap: { handleTap() },
-                    onSwipe: { handleSwipe() }
+                    onTap: { handleTap(onegetsu: false) },
+                    onSwipe: { handleSwipe() },
+                    // 🔴 BÖLGE AYRIMI (K-LFA-1, 2026-08-24): sağ üçte bir
+                    // Onegetsu, gerisi Normal. Önceki hâl faz içindeki HER
+                    // dokunuşu Onegetsu yapıyordu ve oyuncuların %88'i onu
+                    // ödeyemediği için fazın tamamı sunucuda REDDEDİLİYORDU.
+                    // ⚠ Bu YENİ BİR GESTURE DEĞİL: aynı tap, yalnız başladığı
+                    // yer okunuyor. Tap zone gesture yasağı korunur.
+                    onTapAt: { oran in handleTap(onegetsu: oran >= 2.0 / 3.0) }
                 )
             }
         }
@@ -128,8 +135,8 @@ struct OnegetsuOverlay: View {
 
     // MARK: - Tap / Swipe Handlers (Plan §60 PASS 28 multi-touch)
 
-    private func handleTap() {
-        store.recordOmegatsuTap()
+    private func handleTap(onegetsu: Bool) {
+        store.recordOmegatsuTap(onegetsu: onegetsu)
         SFXManager.shared.playAttackThrottled(.lfaHit)
         lightFeedback.impactOccurred()
 
