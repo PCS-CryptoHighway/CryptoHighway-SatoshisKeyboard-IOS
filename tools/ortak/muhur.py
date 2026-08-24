@@ -231,6 +231,24 @@ def cagiranlar(hedef, kod: dict, haric: set | None = None,
     bu ayrım `SignInWithButton` mührünün kayıtlı dersi — düz "çağrı sayısı"
     ölçümü onu 1 sayıp tipi CANLI göstermişti; ölü ile canlı aynı şekle
     sahipti. Kanvas çizimi oyuncuya varmaz.
+
+    🔴 KAPSAM SINIRI — YAZILI DURUYOR ÇÜNKÜ NEREDEYSE YANLIŞ BİR İDDİA ÜRETTİ
+    (2026-08-25): bu fonksiyon YALNIZ `Tip(` biçimindeki KURUCU kullanımını
+    görür. Görmedikleri:
+      · singleton   `SFXManager.shared.play(...)`
+      · statik üye  `ZeroLaw.dayOne` · `Normalize.scale`
+      · tip anotasyonu / decode `let x: UserItem` · `[Position].self`
+      · uzantı üzerinden kullanım
+    Bu sınır bilinmeden "çağrısı 0 ⇒ ölü" denirse **187 dosya ölü ilan
+    edilirdi** — ve o listenin neredeyse tamamı `Model/`, `Service/`,
+    `ViewModel/`, `Utils/` yani deponun CANLI omurgasıydı
+    ([[feedback_ham_sayi_yaniltir]]: N'i önce SINIFLANDIR).
+    ⇒ Bu fonksiyon **View tipleri** için anlamlıdır; başka bir sınıf için
+      kullanılacaksa kapsamı ÖNCE genişletilir.
+    ⚠ Ama `olu_yuzeyler` bu sınırdan ZARAR GÖRMEZ: türev genişlemesi "hiç
+    çağrısı olmayan" dosyayı zaten ATLIYOR (`if not hepsi: continue`), yani
+    singleton'lar ölü kümeye asla giremez. Sınır ölçümü daraltır, yanlış
+    dışlama üretmez — ve doğru başarısızlık yönü budur.
     """
     haric = haric or set()
     adlar = {hedef} if isinstance(hedef, str) else set(hedef)
