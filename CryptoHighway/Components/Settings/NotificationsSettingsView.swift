@@ -323,7 +323,8 @@ extension NotificationsSettingsView {
         ZStack {
             Color.colorBlack.opacity(0.55)
                 .ignoresSafeArea()
-                .onTapGesture { dismissPermissionPrimer() }
+                // his:[YOK]
+            .onTapGesture { dismissPermissionPrimer() }
 
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 Text(AppLocale.t("notifications.primer.title"))
@@ -336,6 +337,7 @@ extension NotificationsSettingsView {
                     .fixedSize(horizontal: false, vertical: true)
 
                 HStack(spacing: normalizeWidth(10)) {
+                    // his:[YOK]
                     Button {
                         dismissPermissionPrimer()
                     } label: {
@@ -355,7 +357,9 @@ extension NotificationsSettingsView {
                     }
                     .buttonStyle(LFAPressStyle())
 
+                    // A · ÖMÜRDE BİR KEZ — sistem izin diyaloğunu açan tek tuş.
                     Button {
+                        SFXManager.shared.playEnhanced(.action, haptic: .medium)
                         dismissPermissionPrimer()
                         requestSystemPermissionAfterPrimer()
                     } label: {

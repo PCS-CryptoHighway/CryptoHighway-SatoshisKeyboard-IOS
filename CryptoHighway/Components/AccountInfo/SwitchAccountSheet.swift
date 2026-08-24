@@ -19,7 +19,9 @@ struct SwitchAccountSheet: View {
     var body: some View {
         VStack(spacing: 0){
 
+            // A · SONUÇLU — oturum kapanıyor. Köprü tıkırtısı DEĞİL.
             Button {
+                SFXManager.shared.playEnhanced(.action, haptic: .medium)
                 //MARK: Logout
                 // MİSAFİR S7 — anonim oturumda çıkış onay ister: ilerleme bu
                 // cihaza/oturuma bağlı; sessiz kayıp sürpriz olur.
@@ -53,7 +55,10 @@ struct SwitchAccountSheet: View {
                     .padding(.top, normalizeHeight(45))
             }
             
+            // A · GERİ ALINAMAZ — bu ekranın en ağır dokunuşu.
+            // `.warning` haptiği bilerek: silme, gezinmeyle aynı hissi taşıyamaz.
             Button {
+                SFXManager.shared.playEnhanced(.action, haptic: .warning)
                 //MARK: Logout
                 deleteAccount()
             } label: {
@@ -83,6 +88,8 @@ struct SwitchAccountSheet: View {
             isPresented: $showGuestSignOutConfirm,
             titleVisibility: .visible
         ) {
+            // his:[YOK] — sistem `confirmationDialog`u kendi töreni: açılışı ve
+            // kapanışı platformun; üçüncü bir işaret gürültüdür.
             Button {
                 linkAccount()
             } label: {

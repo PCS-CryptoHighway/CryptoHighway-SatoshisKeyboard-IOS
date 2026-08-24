@@ -170,7 +170,9 @@ struct SubscriptionStatus: View {
                         .foregroundStyle(sub.isAutoRenewing ? .brand : .colorTextDark.opacity(0.5))
                 }
 
+                // A · SONUÇLU — abonelik yönetimi (iptal/restore) kapısı.
                 Button {
+                    SFXManager.shared.playEnhanced(.action, haptic: .medium)
                     openSubscriptionManagement()
                 } label: {
                     HStack {
@@ -488,7 +490,9 @@ struct SubscriptionStatus: View {
                         )
                 }
 
+                // B · KÖPRÜ — rehberlere.
                 Button {
+                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                     router.pushTutorials()
                 } label: {
                     HStack(spacing: 6) {

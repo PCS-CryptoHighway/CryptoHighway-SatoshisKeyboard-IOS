@@ -14,7 +14,9 @@ struct EditAvatar: View {
         ZStack(alignment: .bottomTrailing) {
             Avatar(imageName: authVM.user?.avatarUrl ?? "", frame: 60, showBadge: false)
             
+            // B · KÖPRÜ — avatar düzenleme.
             Button {
+                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                 //MARK: Edit Button
                 editAction()
             } label: {

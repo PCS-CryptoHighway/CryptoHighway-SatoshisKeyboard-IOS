@@ -88,7 +88,9 @@ struct IdentityShowcaseCard: View {
                     // Kahraman ikon — tier'ıyla (forge merdiveni görünür statü).
                     // P5-tam: ikonun kendisi ayrı dokunma hedefi — reveal ritüeli.
                     if let hero = heroItem {
+                        // B · KÖPRÜ — kimlik açılış töreni.
                         Button {
+                            SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                             startReveal()
                         } label: {
                             TierFrameView(
@@ -265,7 +267,8 @@ struct IdentityShowcaseCard: View {
                                 .scaleEffect(revealScale)
                             )
                             .transition(.opacity)
-                            .onTapGesture { endReveal() }
+                            // his:[YOK]
+                        .onTapGesture { endReveal() }
                     }
                 }
             }

@@ -40,7 +40,9 @@ struct OAuthReauthSheet: View {
 
             VStack(spacing: 12) {
                 if providerIDs.contains("apple.com") {
+                    // A · KİMLİK — yeniden doğrulama; `.login` bu deponun kimlik sesi.
                     Button {
+                            SFXManager.shared.playEnhanced(.login, haptic: .medium)
                         reauth {
                             try await authVM.getAppleCredential()
                         }
@@ -56,7 +58,9 @@ struct OAuthReauthSheet: View {
                 }
 
                 if providerIDs.contains("google.com") {
+                    // A · KİMLİK — ikizi Apple dalıyla AYNI his ([[feedback_ikiz_ekran]]).
                     Button {
+                            SFXManager.shared.playEnhanced(.login, haptic: .medium)
                         reauth {
                             try await authVM.getGoogleCredential()
                         }

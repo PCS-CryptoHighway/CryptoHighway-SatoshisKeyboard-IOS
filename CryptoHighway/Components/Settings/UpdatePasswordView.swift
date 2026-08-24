@@ -245,6 +245,7 @@ struct UpdatePasswordView: View {
                     )
                 }
             }
+            // his:[YOK]
             .onTapGesture {
                 hideKeyboard()
             }

@@ -673,7 +673,9 @@ struct Wallet: View {
                                 .font(.inter(normalize(11), weight: .regular))
                                 .foregroundStyle(.colorTextDark.opacity(0.35))
                                 .multilineTextAlignment(.center)
+                            // B · KÖPRÜ — boş durum CTA'sı.
                             Button {
+                                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                                 router.pushLFA()
                             } label: {
                                 HStack(spacing: 5) {
@@ -839,6 +841,9 @@ struct Wallet: View {
         )
         .onTapGesture {
             if hasPositions {
+                // A · SONUÇLU — para hareketi sayfası (Realize). His KOŞULUN
+                // İÇİNDE: pozisyon yokken ses çalmak olmayan bir eylemi onaylar.
+                SFXManager.shared.playEnhanced(.action, haptic: .medium)
                 showRealizeSheet = true
             }
         }

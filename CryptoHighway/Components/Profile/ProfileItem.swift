@@ -111,6 +111,10 @@ struct ProfileItem: View {
         .padding(.vertical, normalizeHeight(6))
         .contentShape(Rectangle())
         .onTapGesture {
+            // B · KÖPRÜ — Profil satırlarının ORTAK affordance'ı. Buraya konması
+            // bilinçli: 11 çağrı yerinin hiçbiri kendi hissini taşımıyor
+            // (ölçüldü), tek yerde vermek çift-his riskini de kapatır.
+            SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
             onTapAction()
         }
     }

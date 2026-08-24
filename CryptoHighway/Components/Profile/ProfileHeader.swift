@@ -33,7 +33,9 @@ struct ProfileHeader: View {
                 
                 Spacer()
                 
+                // B · KÖPRÜ — ayarlara giriş.
                 Button {
+                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                     gearButton()
                 } label: {
                     Image("GearSix")

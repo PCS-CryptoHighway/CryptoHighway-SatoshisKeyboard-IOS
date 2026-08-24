@@ -120,7 +120,9 @@ struct RewardsView: View {
             // kapalıyken kapı, her koşulda canlı olan tek yüzeye (LFA)
             // açılır. Metin de o dala göre seçilir — CTA YÖN gösterir,
             // ödülün VARLIĞINI iddia etmez (kampanyayı sunucu doğurur).
+            // B · KÖPRÜ — sezon canlıysa Highway Pass, değilse LFA.
             Button {
+                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                 if sezonCanli {
                     router.pushHighwayPass()
                 } else {

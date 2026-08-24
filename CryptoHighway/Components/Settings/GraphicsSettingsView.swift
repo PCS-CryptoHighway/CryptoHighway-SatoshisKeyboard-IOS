@@ -461,7 +461,10 @@ struct GraphicsSettingsView: View {
             ForEach(options, id: \.0) { value, label in
                 let on = selection == value
                 Button {
+                    // B · SEÇİM — his GUARD'DAN SONRA: zaten seçili olana basınca
+                    // ses çalmak, olmayan bir değişikliği onaylar.
                     guard !on else { return }
+                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                     onPick(value)
                 } label: {
                     Text(label)

@@ -81,7 +81,9 @@ struct AccountInfo: View {
                         // bedelli değiştirme — ikisi de AYNI sheet, karar sunucuda.
                         if claimVM.state?.enabled == true,
                            claimVM.isCeremonyReady || claimVM.isRenameEntryVisible {
+                            // A · SONUÇLU — kimlik talebi töreninin kapısı.
                             Button {
+                                SFXManager.shared.playEnhanced(.action, haptic: .medium)
                                 aktifSheet = .claim
                             } label: {
                                 Image(systemName: claimVM.isCeremonyReady ? "seal" : "pencil")
@@ -96,7 +98,9 @@ struct AccountInfo: View {
                     if isGuestSession {
                         // Misafirde e-posta YOK — satır yalan söylemesin; yerine
                         // bağlama çağrısı: ilerlemenin kalıcılaşacağı tek kapı.
+                        // A · KİMLİK — hesap bağlama.
                         Button {
+                            SFXManager.shared.playEnhanced(.login, haptic: .medium)
                             aktifSheet = .link
                         } label: {
                             HStack(spacing: normalizeWidth(10)) {
@@ -196,7 +200,9 @@ struct AccountInfo: View {
                     .buttonStyle(LFAPressStyle())
                 }
 
+                // B · KÖPRÜ — hukuki metni yeniden açar.
                 Button {
+                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                     disclaimerVM.presentDisclaimerAgain()
                 } label: {
                     HStack(spacing: normalizeWidth(12)) {
@@ -237,7 +243,9 @@ struct AccountInfo: View {
                 // ZORUNLU (account create eden app). SwitchAccountSheet
                 // hem Logout hem Delete Account içeriyor; bu satır
                 // entry-point yokluğunu kapatır (kritik launch blocker).
+                // B · KÖPRÜ — hesap değiştirme sayfası.
                 Button {
+                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                     aktifSheet = .accountSwitch
                 } label: {
                     HStack(spacing: normalizeWidth(12)) {

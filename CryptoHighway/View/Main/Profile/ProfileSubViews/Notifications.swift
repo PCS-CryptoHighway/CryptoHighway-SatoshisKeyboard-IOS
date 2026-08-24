@@ -236,6 +236,8 @@ struct Notifications: View {
                                     isDetail: true
                                 )
                                 .onTapGesture {
+                                    // B · KÖPRÜ — bildirim rotasına gider.
+                                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                                     handleNotificationTap(item)
                                 }
 

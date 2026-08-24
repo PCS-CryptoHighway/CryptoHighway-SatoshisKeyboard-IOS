@@ -1,4 +1,33 @@
-115
+88
+# 88 = 2026-08-25 (altinci adim) — AN-9 AILESI: "gitmeyi dusundugun an".
+#   Bolge olcumle secildi: Profile/AccountInfo/Settings/ProfileSubViews
+#   ailesi 27 hissiz tetik tasiyordu ve icinde ABONELIK IPTAL/RESTORE kapisi
+#   (`openSubscriptionManagement`), HESAP SILME, oturum kapatma ve Realize
+#   (para hareketi) vardi. Plan bu ANi zaten "dogrudan MONEY IN" diye
+#   isaretliyor — ve AN-9 ilk yazimda ATLANMISTI (plan bunu kendi yaziyor).
+#
+# 🔴 VE HIS HERKESE AYNI VERILMEDI — UC SINIF:
+#   A · SONUCLU / GERI ALINAMAZ (11 tetik) → `.action`/.login + medium,
+#       ve HESAP SILME `.warning` haptigi aliyor. Gerekce: silme, gezinmeyle
+#       AYNI hissi tasiyamaz; tek dil hiyerarsiyi duzlestirir (MUGETSU dersi:
+#       zirvede per-tap tik calmak katmanlari yok eder).
+#   B · KOPRU / NAVIGASYON (12 tetik) → `.select` + `.selectionChange`.
+#       `ProfileItem`e TEK yerden kondu: 11 cagri yerinin hicbiri kendi
+#       hissini tasimiyordu (olculdu) ⇒ cift-his riski de kapandi.
+#   C · JEST (4 tetik) → `his:[YOK]`: klavye kapatma · primer backdrop ·
+#       "Simdi degil" · reveal kapatma. Ve sistem `confirmationDialog`unun
+#       butonu: acilisi ve kapanisi PLATFORMUN, ucuncu bir isaret gurultudur.
+#
+# ⚠ IKI HIS BILEREK KOSULUN ICINE KONDU:
+#   · `Wallet` Realize: pozisyon yokken ses calmak OLMAYAN bir eylemi onaylar.
+#   · `GraphicsSettings` secenegi: `guard !on else { return }`ten SONRA —
+#     zaten secili olana basinca ses calmak olmayan bir degisikligi onaylar.
+#   Bir his, gerceklesmeyen bir eylemi onaylarsa YALAN SOYLER.
+#
+# ⚠ VE BU TURUN ARACI KUSURU: 25 duzenlemeyi tek betikte uygulamaya calistim,
+#   girintiyi TAHMIN ettim ve 13'u eslesmedi — ama 12'si UYGULANDI. Kismi
+#   uygulama sessiz kalabilirdi; betikteki "her desen TAM BIR KEZ eslesmeli"
+#   iddiasi onu yakaladi. Kalan is girinti dosyadan OKUNARAK bitirildi.
 # 115 = 2026-08-25 (besinci adim) — SAYININ ICINDE OLU KOD VARDI.
 #   Bu dusus bir ERIME DEGIL bir OLCUM DUZELTMESIDIR ve boyle yazilir.
 #   Depoda muhur YEDI lehcede yaziliyor (olculdu): his:[YOK] 42 · MUHUR
