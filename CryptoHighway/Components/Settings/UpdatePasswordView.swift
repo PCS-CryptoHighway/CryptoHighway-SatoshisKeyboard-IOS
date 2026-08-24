@@ -251,7 +251,6 @@ struct UpdatePasswordView: View {
             .onChange(of: newPassword) { _, _ in validate() }
             .onChange(of: confirmPassword) { _, _ in validate() }
         }
-        .preference(key: TabBarHiddenKey.self, value: true)
         .pageTitle(AppLocale.t("page.updatePassword"))
     }
 

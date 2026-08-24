@@ -215,7 +215,6 @@ struct CoinDetailView: View {
             if !isItemContext { marketVM.stop() }
             liveFeedVM.stop()
         }
-        .preference(key: TabBarHiddenKey.self, value: true)
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
         .pageTitle(isItemContext ? "Item Detail" : "\(symbol) Detail")
     }

@@ -78,7 +78,6 @@ struct Settings: View {
         .sheet(isPresented: $showAppVersion) {
             AppVersionSheet()
         }
-        .preference(key: TabBarHiddenKey.self, value: true)
         .pageTitle(AppLocale.t("page.settings"))
     }
 }

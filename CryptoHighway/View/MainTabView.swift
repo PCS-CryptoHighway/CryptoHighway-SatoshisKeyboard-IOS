@@ -1600,6 +1600,28 @@ extension View {
 }
 
 // MARK: - TabBar Hidden Preference Key
+
+/// ⚠️ MÜHÜRLÜ MEKANİZMA — ÜRETİCİSİZ, VE BİLEREK ÖYLE (2026-08-24).
+///
+/// ÖLÇÜM: `.preference(key: TabBarHiddenKey.self, …)` çağrısı **7 yerdeydi**
+/// (Settings · GraphicsSettings · UpdatePassword · CoinDetail · PnlAnalysis ·
+/// HistoryDetail), `onPreferenceChange(TabBarHiddenKey…)` ise **0**.
+/// Yani 7 ekran "tab bar'ı gizle" diyordu ve kimse dinlemiyordu.
+///
+/// 🔴 AMA BU ÖLÜ KOD DEĞİL, BİR KARARIN ARTIĞIYDI. Bu dosyanın kendi yorumu
+/// (yukarıda, kök `.overlay` zincirinin başında) açıkça yazıyor:
+///     "Main-Navigator oyunun her yerinde aktif — TabBarHiddenKey artık
+///      ignore edilir … depth screen'lerde de tab bar kalır."
+/// Yani özellik kaybı YOK; karar verilmiş, tüketici bilerek sökülmüş.
+///
+/// Kalan tek şey ÖLÜ MALİYETTİ: SwiftUI her layout pass'inde bu preference'ı
+/// toplayıp ağaçta yukarı taşıyor — 7 ekranda, hiç okunmadan. Üreticiler
+/// 2026-08-24'te kaldırıldı.
+///
+/// 🔓 GERİ AÇILIRSA: bu tip ve `reduce` mantığı YERİNDE — yalnız (a) bir
+/// `onPreferenceChange` tüketicisi ve (b) ilgili ekranlarda `.preference`
+/// çağrıları geri gelir. Silinmedi ([[feedback-transform-dont-delete]]):
+/// korunan şey çağrı yolu değil, KARARIN geri alınabilirliği.
 struct TabBarHiddenKey: PreferenceKey {
     static var defaultValue: Bool = false
     static func reduce(value: inout Bool, nextValue: () -> Bool) {

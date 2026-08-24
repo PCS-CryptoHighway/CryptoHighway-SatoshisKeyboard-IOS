@@ -134,7 +134,6 @@ struct PnlAnalysisView: View {
         .safeAreaInset(edge: .bottom) {
             TradingDisclaimerFooter()
         }
-        .preference(key: TabBarHiddenKey.self, value: true)
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
         .pageTitle(AppLocale.t("page.pnlAnalysis"))
     }

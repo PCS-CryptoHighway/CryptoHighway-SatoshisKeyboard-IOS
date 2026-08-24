@@ -168,7 +168,6 @@ struct HistoryDetailView: View {
 
             }
         }
-        .preference(key: TabBarHiddenKey.self, value: true)
         .pageTitle(AppLocale.t("page.tradeDetail"))
     }
 }

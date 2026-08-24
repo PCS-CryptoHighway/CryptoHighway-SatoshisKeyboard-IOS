@@ -75,7 +75,6 @@ struct GraphicsSettingsView: View {
             }
             }
         }
-        .preference(key: TabBarHiddenKey.self, value: true)
         .pageTitle(AppLocale.t("page.graphics"))
         .onAppear {
             // Layout sabitliği — mevcut preset'in dökümü, custom'a geçişte de
