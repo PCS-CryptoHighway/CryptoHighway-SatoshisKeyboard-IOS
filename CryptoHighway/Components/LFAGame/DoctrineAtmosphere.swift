@@ -96,9 +96,40 @@ struct DoctrineAtmosphere: View {
     /// bir öncekinin GÖRÜNÜR farkıdır — ama alt basamak fakirleşmez.
     private var ustalikCarpani: CGFloat { ustalikVar ? 1.14 : 1.0 }
 
-    /// Yüzey ekseni × ustalık ekseni. Tek okuma noktası — gradyanların
-    /// hiçbiri ham `intensity`yi okumaz (nöbet bunu çiviler).
-    private var etkinSiddet: CGFloat { intensity * ustalikCarpani }
+    // MARK: - Zincir ekseni (Ryu #2 — SABIR da dünyayı yükseltir)
+
+    /// LFA zincir streak'i — `LFAOmegatsuResultHost` yazar, salt-okuma.
+    ///
+    /// 🔴 PLANIN "yeni gözlemci gerektirir" HÜKMÜ ÇÜRÜDÜ (ölçüldü 2026-08-24).
+    /// Ryu #2 streak eksenini *"bilerek alınmadı — yeni gözlemci gerektirir"*
+    /// diye kapalı tutuyordu. Ama köprü ZATEN VAR ve **dört yüzey** onu böyle
+    /// okuyor (`MainTabView` · `CaravanSection` · `TerminalCaravanView` ·
+    /// `NotificationsSettingsView`). Emsalin gerekçesi de yazılı —
+    /// `DoctrineInvestitureHost.journeyLine`: *"salt-okuma, environment
+    /// dependency YOK → leaf-izolasyonu korunur."*
+    /// ⇒ Yeni `@EnvironmentObject` YOK, yeni yayın YOK, `signalVM` YOK.
+    @AppStorage("lfaLastChainStreak") private var zincir: Int = 0
+
+    /// Eşikler SİHİRLİ SAYI DEĞİL — `StreakTier.milestones`ten türer
+    /// (`[7, 30, 90, …]`). Rozet merdiveni değişirse atmosfer onunla birlikte
+    /// döner; iki yerde iki farklı "anlamlı gün" tanımı doğmaz.
+    ///
+    /// ⚠ ZeroLaw: zincir 0 ⇒ TAM 1.0. Zincir kazanılmamışken dünyayı
+    /// yükseltmek, `StreakBadge`in sıfırda rozet basma kusurunun ikizidir.
+    /// ⚠ Ustalıkla ÇARPILIR ama tavanı birlikte aşmazlar: 1.14 × 1.10 = 1.254
+    /// (nöbetin toplam tavanı 1.30). Ustalık KOLEKSİYONU, zincir SABRI ölçer —
+    /// TME doktrininin iki ayrı ekseni, ve ikisi birden hak edilebilir.
+    private var zincirCarpani: CGFloat {
+        let esik = StreakTier.milestones
+        guard esik.count >= 2 else { return 1.0 }
+        if zincir >= esik[1] { return 1.10 }   // 30 gün
+        if zincir >= esik[0] { return 1.05 }   // 7 gün
+        return 1.0
+    }
+
+    /// Yüzey ekseni × ustalık ekseni × zincir ekseni. Tek okuma noktası —
+    /// gradyanların hiçbiri ham `intensity`yi okumaz (nöbet bunu çiviler).
+    private var etkinSiddet: CGFloat { intensity * ustalikCarpani * zincirCarpani }
 
     var body: some View {
         GeometryReader { geo in

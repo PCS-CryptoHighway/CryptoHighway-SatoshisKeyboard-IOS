@@ -89,12 +89,48 @@ def main() -> int:
             '       şiddet doğar: bir katman ustalığı görür, öbürü görmez.'
         )
 
-    if not re.search(r'private var etkinSiddet\s*:\s*CGFloat\s*\{[^}]*intensity[^}]*ustalikCarpani',
-                     kod):
+    if not re.search(r'private var etkinSiddet\s*:\s*CGFloat\s*\{[^}]*intensity[^}]*'
+                     r'ustalikCarpani[^}]*zincirCarpani', kod):
         ihlal.append(
-            '`etkinSiddet` iki ekseni ÇARPMIYOR (`intensity * ustalikCarpani`).\n'
-            '       Ustalık, yüzey ekseninin YERİNE geçemez — üstüne biner.'
+            '`etkinSiddet` ÜÇ ekseni çarpmıyor '
+            '(`intensity * ustalikCarpani * zincirCarpani`).\n'
+            '       Hiçbir eksen ötekinin YERİNE geçemez — üstüne biner:\n'
+            '       yüzey (kadraj) × ustalık (koleksiyon) × zincir (sabır).'
         )
+
+    # ── 2b. Zincir ekseni — eşikler kanonik kaynaktan, ZeroLaw korunur
+    mz = re.search(r'private var zincirCarpani\s*:\s*CGFloat\s*\{(.*?)\n    \}', kod, re.S)
+    if not mz:
+        ihlal.append('`zincirCarpani` YOK — sabır ekseni sökülmüş.')
+    else:
+        gz = mz.group(1)
+        if 'StreakTier.milestones' not in gz:
+            ihlal.append(
+                'Zincir eşikleri `StreakTier.milestones`ten TÜREMİYOR.\n'
+                '       Elle yazılan gün sayısı, rozet merdiveni değişince\n'
+                '       sessizce ayrışır: iki yerde iki farklı "anlamlı gün"\n'
+                '       tanımı doğar ve hangisinin doğru olduğu ölçülemez.'
+            )
+        # 🔴 DESEN DEĞİL DEĞER — ve bu bir mutasyon kaçışından öğrenildi.
+        # İlk yazım `return\s+1\.0` deseni arıyordu ve M3 (taban 1.0 → 1.02)
+        # KAÇTI: gövdedeki `guard … else { return 1.0 }` satırı deseni
+        # karşılıyordu, yani nöbet YANLIŞ `return`a bakıp yeşil verdi.
+        # Doğru soru "1.0 yazıyor mu" değil, "EN KÜÇÜK dönüş 1.0 mı".
+        # ⚠ İKİNCİ DÜZELTME, aynı mutasyondan: "en küçük dönüş 1.0 mı" da
+        # YETMEDİ — `guard … else { return 1.0 }` satırı minimumu tutuyor ve
+        # M3 yine kaçıyordu. ZeroLaw tabanı bir DEĞER değil bir KONUM:
+        # fonksiyonun SON dönüşü, yani hiçbir eşiğe ulaşmayan oyuncunun aldığı.
+        donusler = [float(x) for x in re.findall(r'return\s+(\d+\.\d+)', gz)]
+        if not donusler:
+            ihlal.append('`zincirCarpani` sayısal dönüş taşımıyor — gövde okunamadı.')
+        elif donusler[-1] != 1.0:
+            ihlal.append(
+                f'Zincir ekseninin SON dönüşü {donusler[-1]} — TAM 1.0 olmalı.\n'
+                '       Zincir kazanılmamışken dünyayı yükseltmek,\n'
+                '       `StreakBadge`in sıfırda rozet basma kusurunun ikizi.\n'
+                '       Ve bu sessiz bir kaymadır: zinciri olmayan HERKESİN\n'
+                '       dünyası ölçülmeden değişir.'
+            )
 
     # ── 2. Bayat-veri koruması: üç koşul birden
     m = re.search(r'private var ustalikVar\s*:\s*Bool\s*\{([^}]*)\}', kod)
@@ -142,6 +178,21 @@ def main() -> int:
                     '       Üstü "atmosfer" değil "efekt"tir: vinyet de aynı\n'
                     '       çarpanla büyüdüğü için metin kontrastı bozulur.'
                 )
+            # ── TOPLAM TAVAN — eksenler ÇARPILDIĞI için tek tek bakmak yetmez.
+            #    İki eksen ayrı ayrı "aralıkta" olup birlikte tavanı aşabilir;
+            #    oyuncunun gördüğü şey çarpımdır, terimler değil.
+            if mz:
+                z = [float(x) for x in re.findall(r'return\s+(\d+\.\d+)', mz.group(1))]
+                if z:
+                    toplam = yuksek * max(z)
+                    if toplam > 1.30:
+                        ihlal.append(
+                            f'TOPLAM çarpan tavanı aşıyor: {yuksek} × {max(z)} = '
+                            f'{toplam:.3f} > 1.30.\n'
+                            '       Eksenler tek tek aralıkta olsa bile ÇARPIM\n'
+                            '       tavanı aşabilir — oyuncunun gördüğü çarpımdır.\n'
+                            '       Vinyet de aynı katsayıyla büyür; metin kontrastı bozulur.'
+                        )
 
     # ── İKİZ EKRAN: nameplate ile aynı üçlü desen okunuyor mu
     if IKIZ.exists():
