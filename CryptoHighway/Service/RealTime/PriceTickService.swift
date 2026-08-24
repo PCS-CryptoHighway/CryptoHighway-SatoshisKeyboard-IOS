@@ -33,7 +33,16 @@ final class PriceTickService {
     /// Aktif polling timer cancellable. nil iken polling kapalı (battery saving).
     private var pollCancellable: AnyCancellable?
 
-    /// Driver state — bu üçü AND iken polling açık.
+    /// Driver state — bu ikisinden **HERHANGİ BİRİ** true iken polling açık
+    /// (kod `||`, aşağıdaki `reconcile()`).
+    ///
+    /// ⚠ 2026-08-24 — bu satır "bu üçü AND iken" diyordu ve **hem sayı hem
+    /// operatör yanlıştı** (iki alan var, ve bağlaç OR). Kod DOĞRU: açık
+    /// pozisyonu olan oyuncunun uPNL'si Pro sekmesinde olmasa da güncel
+    /// kalmalı — hemen altındaki kendi cümlesi ("ikisi de false ise sıfır
+    /// polling") zaten OR mantığını anlatıyor. Yani kusur koddaydı değil
+    /// YORUMDAYDI; ve bayat bir yorum, okuyanı yanlış yeri onarmaya
+    /// gönderdiği için sessiz bir tuzaktır.
     private var hasOpenPositions: Bool = false
     private var isProTabVisible: Bool = false
 
@@ -121,6 +130,9 @@ final class PriceTickService {
             } receiveValue: { response in
                 let store = PriceStore.shared
                 guard !response.data.isEmpty else { return }
+                // Tek yayınla uygulanacak yığın — döngü boyunca birikir.
+                var yigin: [(symbol: String, price: Double, pct: Double)] = []
+                yigin.reserveCapacity(response.data.count * 2)
                 for ticker in response.data {
                     let price = ticker.currentPrice
                     guard price > 0 else { continue }
@@ -136,9 +148,18 @@ final class PriceTickService {
                         .replacingOccurrences(of: "P1X", with: "")
                     guard !base.isEmpty else { continue }
                     let pct = ticker.priceChangePercentage24h ?? 0
-                    store.updatePrice(symbol: base, price: price, pct: pct)
-                    store.updatePrice(symbol: base + "USDT", price: price, pct: pct)
+                    // 🔴 BATCH (2026-08-24) — eskiden burada iki `updatePrice`
+                    // çağrısı vardı ve her biri AYRI bir `objectWillChange`
+                    // yayınıydı. 10-15 coin ⇒ tek tick'te **20-30 yayın**,
+                    // her biri tam sözlük kopyasıyla, hepsi TEK SENKRON
+                    // BLOKTA. Ve her yayın `PositionsViewModel`in sink'ini
+                    // tetikleyip O(N) sözlük yeniden kurduruyordu ⇒ tick
+                    // başına **O(N²)**. Artık biriktirilip TEK yayınla
+                    // uygulanıyor (`PriceStore.applyBatch`).
+                    yigin.append((base, price, pct))
+                    yigin.append((base + "USDT", price, pct))
                 }
+                store.applyBatch(yigin)
             }
     }
 }

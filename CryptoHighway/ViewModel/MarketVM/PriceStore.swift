@@ -120,6 +120,29 @@ final class PriceStore: ObservableObject {
         )
     }
 
+    /// 🔴 TOPLU GÜNCELLEME — N girdi, TEK yayın (2026-08-24).
+    ///
+    /// NEDEN: `listenToBackendPrices` 2026-08-24'te batch'e çevrildi ama
+    /// **gerçek toplu yazıcı `PriceTickService` dokunulmadan kaldı** — orada
+    /// döngü içinde `updatePrice` iki kez (base + baseUSDT) çağrılıyordu.
+    /// Ölçüm: dosyanın kendi yorumuna göre 10-15 coin ⇒ **tek tick'te 20-30
+    /// `objectWillChange` yayını**, her biri tam sözlük kopyasıyla, ve hepsi
+    /// TEK SENKRON BLOKTA. Her yayın `PositionsViewModel`in sink'ini
+    /// tetikliyor, o da her seferinde O(N) sözlük yeniden kuruyor ⇒ tick
+    /// başına **O(N²)**. Hitch için en kötü şekil: yayılmış değil, patlama.
+    ///
+    /// Çağıran base/USDT ikizlerini KENDİSİ verir (dönüşüm kuralı ona ait);
+    /// burada yalnız tek atama ve tek yayın olur.
+    func applyBatch(_ girdiler: [(symbol: String, price: Double, pct: Double)]) {
+        guard !girdiler.isEmpty else { return }
+        var next = tickers
+        for g in girdiler {
+            putInto(&next, symbol: g.symbol, price: g.price, pct: g.pct)
+        }
+        tickers = next
+        yayinSayaci &+= 1
+    }
+
     /// Dış API — TEK atama + TEK yayın (backward-compat).
     func updatePrice(symbol: String, price: Double, pct: Double) {
         var next = tickers

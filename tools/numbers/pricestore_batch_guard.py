@@ -39,6 +39,7 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 DOSYA = KOK / 'CryptoHighway/ViewModel/MarketVM/PriceStore.swift'
+KAYNAK = KOK / 'CryptoHighway'
 
 
 def yorum_maskele(s: str) -> str:
@@ -115,6 +116,48 @@ def main() -> int:
             '`perf_sample.priceStorePub` alanını üretemez ve fix\'in '
             'etkisi ölçülemez.'
         )
+
+    # ── 5. Döngü içinden tekil `updatePrice` — batch'in ikiz kusuru
+    dosyalar = sorted(x for x in KAYNAK.rglob('*.swift') if 'build' not in x.parts)
+    # 🔴 VAKUM: tarama gerçekten koştu mu?
+    if len(dosyalar) < 300:
+        print(f'🔴 ÖLÇÜLEMEDİ: yalnız {len(dosyalar)} .swift bulundu (beklenen 500+)')
+        return 1
+    for p2 in dosyalar:
+        if p2.name == 'PriceStore.swift':
+            continue  # tanımın kendisi ve dış API
+        kod2 = yorum_maskele(io.open(p2, encoding='utf-8').read())
+        if '.updatePrice(' not in kod2:
+            continue
+        sat = kod2.split('\n')
+        for i, l in enumerate(sat):
+            if '.updatePrice(' not in l:
+                continue
+            # 🔴 PENCERE + GİRİNTİ (2026-08-24, M5 mutasyonu KAÇTIKTAN sonra
+            # düzeltildi). İlk yazım 12 satır geriye bakıyordu ve mutasyon
+            # sığmadı: araya giren 14 satırlık gerekçe yorumu `for` satırını
+            # pencerenin dışına itmişti. Yorumlar maskelenir ama SATIR SAYISI
+            # korunur — yani bir yorum, bir nöbeti kör edebilir.
+            # Şimdi 40 satır bakılıyor VE girinti karşılaştırılıyor: çağrı
+            # satırı `for`dan DAHA İÇERİDEYSE gerçekten gövdesindedir.
+            # (Yalnız pencereyi büyütmek yalancı-pozitif üretirdi.)
+            benim_girinti = len(l) - len(l.lstrip())
+            icinde = False
+            for j in range(i - 1, max(-1, i - 41), -1):
+                onceki_satir = sat[j]
+                if not re.search(r'\bfor\s+\w+\s+in\b|\.forEach\s*\{', onceki_satir):
+                    continue
+                dis_girinti = len(onceki_satir) - len(onceki_satir.lstrip())
+                if benim_girinti > dis_girinti:
+                    icinde = True
+                break
+            if icinde:
+                ihlal.append(
+                    f'{p2.name}:{i + 1} — DÖNGÜ İÇİNDEN `updatePrice` çağrılıyor.\n'
+                    '       Her çağrı ayrı bir `objectWillChange` yayınıdır; N coin\n'
+                    '       için N yayın, hepsi tek senkron blokta ⇒ hitch patlaması.\n'
+                    '       Toplu yazım için `PriceStore.applyBatch` kullanılır.'
+                )
 
     if ihlal:
         print('🔴 PRICESTORE BATCH KIRIK:')
