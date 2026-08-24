@@ -144,6 +144,19 @@ else
       echo "   → TEŞHİS: telefonun EKRANI KİLİTLİ. Kilidi aç ve ekranı açık tut." ;;
     *"NWError error 60"*)
       echo "   → TEŞHİS: cihaz AĞDAN DÜŞTÜ (uyku/Wi-Fi). Uyandır, aynı ağı doğrula." ;;
+    # 🔴 2026-08-24 — 1/4 kapısı `available` dedi, 3/4 kurulumu 1011 ile düştü.
+    # Kapı YALAN SÖYLEMEDİ: cihaz kontrol anında gerçekten erişilebilirdi;
+    # aradaki ~3 dakikalık RELEASE BUILD'i sırasında bağlantı koptu. Yani bu
+    # bir YARIŞ, bir kapı kusuru değil — ve kapıyı sıkılaştırmak onu kapatmaz
+    # (kontrol ile install arasında her zaman bir aralık kalır). Kapanabilecek
+    # tek şey TEŞHİSTİ: ham `error 1011` okuyan biri kapının yalan söylediğini
+    # sanıp yanlış yeri onarır.
+    *"CoreDeviceError error 1011"*|*"unable to locate a device matching"*)
+      echo "   → TEŞHİS: cihaz BUILD SIRASINDA KAYBOLDU (1011)."
+      echo "     Kapı geçerken erişilebilirdi; Release build'i ~3 dk sürüyor ve"
+      echo "     o aralıkta telefon uyudu / kablo çıktı / ağ değişti."
+      echo "     ⚠ Kapıyı suçlama: 1/4 ölçümü o AN doğruydu. Telefonu uyandır,"
+      echo "     ekranı açık tut ve komutu TEKRARLA — build önbellekten gelir." ;;
     *) echo "   → Ham hata yukarıda." ;;
   esac
   rm -f "$INSTALL_LOG"
