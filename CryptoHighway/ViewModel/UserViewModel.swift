@@ -38,6 +38,10 @@ final class UserViewModel: ObservableObject {
 
     @Published var wallet: UserWallet? = nil
     @Published var userItems: [UserItem] = []
+    /// 🔴 İ3 (2026-08-24) — oyunun TAM katalog aynası. `userItems`ten AYRI:
+    /// biri "neye sahibim", diğeri "oyunda ne var". Fark = kilitli vitrin.
+    @Published private(set) var itemCatalog: [Item] = []
+    private var catalogFetchedAt: Date? = nil
     @Published var goldItem: UserItem? = nil
     @Published var notificationsItems: [NotificationsData] = []
     @Published var unreadNotificationCount: Int = 0
@@ -198,6 +202,31 @@ final class UserViewModel: ObservableObject {
             }
         }
         .store(in: &cancellables)
+    }
+
+    /// 🔴 İ3 (2026-08-24) — katalog, `PulseLedger`/`CosmeticViewModel` deseninde
+    /// `fetchIfStale` ile çekilir: 41 kalemlik statik-ağırlıklı liste her
+    /// ekran açılışında yeniden istenmez, TTL boyunca bellekte kalır.
+    func getItemCatalogIfStale(maxAge: TimeInterval = 300) {
+        if let t = catalogFetchedAt, Date().timeIntervalSince(t) < maxAge, !itemCatalog.isEmpty {
+            return
+        }
+        guard FirebaseAuthService.shared.currentUser != nil else { return }
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                ItemsService.shared.getAllItems(bearerToken: token).mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { _ in
+                // Sessiz başarısızlık: katalog yalnız KİLİTLİ vitrin için
+                // kullanılır, sahip olunanı ASLA gizlemez — hata olursa
+                // bölüm hiç görünmez, envanterin geri kalanı bozulmaz.
+            } receiveValue: { [weak self] resp in
+                self?.itemCatalog = resp.data
+                self?.catalogFetchedAt = Date()
+            }
+            .store(in: &cancellables)
     }
 
     func fetchGoldItem() {

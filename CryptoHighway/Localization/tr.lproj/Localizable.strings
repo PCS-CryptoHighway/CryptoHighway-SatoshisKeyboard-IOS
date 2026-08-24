@@ -3191,3 +3191,4 @@
 "settings.graphics.preset.d.performance.3" = "Ambient katmanlar kapalı — ana thread her karede boşalır";
 "settings.graphics.preset.d.performance.4" = "Pop, flash ve slash kalır — okunurluk takas edilmez";
 "settings.graphics.preset.d.performance.5" = "Kutlamalar dokunulmaz";
+"inventory.catalog.lockedCount" = "%@ KİLİTLİ";

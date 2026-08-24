@@ -202,6 +202,9 @@ struct Inventory: View {
         .listenToLiveEquity(using: userVM)
         .onAppear {
             DispatchQueue.main.async { userVM.getUserItems() }
+            // İ3 — düşük frekanslı, TTL'li: `fetchIfStale` deseni
+            // (`PulseLedger`/`CosmeticViewModel` emsali).
+            userVM.getItemCatalogIfStale()
             if !entered {
                 withAnimation(.easeOut(duration: 0.5)) { entered = true }
             }
@@ -392,6 +395,12 @@ struct Inventory: View {
                         // set sayfası gestalt'ı). Sahip olunmayan yalnız
                         // silüettir — dürüst eksiklik, sahte kıtlık değil.
                         codexSection
+
+                        // İ3 (2026-08-24) — CODEX yalnız 3 doktrin setini (15
+                        // kalem) kapsıyordu; ölçüldü: medyan oyuncu kataloğun
+                        // %24'ünü görüyordu (10/41), kalanı hiçbir yerde
+                        // adı geçmiyordu. Aynı dil, tam kapsam.
+                        remainingCatalogSection
                     }
                     .padding(.top, normalizeHeight(4))
                     .padding(.bottom, normalizeHeight(60))
@@ -544,6 +553,77 @@ struct Inventory: View {
             }
         }
         .padding(.vertical, normalizeHeight(4))
+    }
+
+    // MARK: - Catalog (İ3, 2026-08-24) — CODEX'in kalan kataloğu
+
+    /// Doktrin setlerine ait KODLAR — bunlar zaten `codexSection`de
+    /// gösteriliyor; burada TEKRAR edilmez (çifte-sayım = çifte-vitrin).
+    private var doktrinCodes: Set<String> {
+        Set(IdentitySet.allCases.flatMap(\.codes))
+    }
+
+    /// `itemCatalog` (TÜM oyun) − sahip olunanlar − doktrin setleri
+    /// − sarf malzemeleri (GOLD/scroll — bunlar "kilitli" bir vitrin
+    /// kalemi değil, farklı bir ekonomik sınıf).
+    private var lockedCatalogItems: [Item] {
+        let ownedCodes = Set(userVM.userItems.filter { $0.quantity > 0 }.map(\.itemCode))
+        return userVM.itemCatalog.filter {
+            !$0.consumable
+                && !doktrinCodes.contains($0.itemCode)
+                && !ownedCodes.contains($0.itemCode)
+        }
+    }
+
+    @ViewBuilder
+    private var remainingCatalogSection: some View {
+        let locked = lockedCatalogItems
+        if !locked.isEmpty {
+            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+                HStack(spacing: normalizeWidth(6)) {
+                    Text("CATALOG")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.55))
+                        .tracking(2)
+                    Spacer()
+                    // ZeroLaw ile aynı sözleşme: yalnız kilitli SAYISI —
+                    // hiçbir tier/olasılık iddiası taşımaz.
+                    Text(String(format: AppLocale.t("inventory.catalog.lockedCount", value: "%@ LOCKED"),
+                                groupedCount(locked.count)))
+                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.35))
+                }
+                .padding(.top, normalizeHeight(20))
+
+                // CODEX'in her set-satırında taşıdığı DÜRÜST kanal özeti —
+                // burada bölüm başına BİR kez (41 kart için 41 kez tekrar
+                // etmek gürültü olurdu; her kart zaten kendi Menu'sünde
+                // aynı iki seçeneği taşıyor).
+                Text(AppLocale.t("inventory.origin.line"))
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandCyan.opacity(0.55))
+                    .tracking(1)
+
+                LazyVGrid(
+                    columns: Array(repeating: GridItem(.flexible(), spacing: normalizeWidth(8)), count: 5),
+                    spacing: normalizeHeight(10)
+                ) {
+                    ForEach(locked) { item in
+                        LockedRelicTile(
+                            itemCode: item.itemCode,
+                            imageUrl: item.imageUrl,
+                            onWinInLFA: {
+                                router.pushLFA()
+                            },
+                            onFindMarket: {
+                                router.pushTerminalCaravan()
+                            }
+                        )
+                    }
+                }
+            }
+            .padding(.horizontal, normalizeWidth(4))
+        }
     }
 
     // MARK: - Empty State (no items at all)

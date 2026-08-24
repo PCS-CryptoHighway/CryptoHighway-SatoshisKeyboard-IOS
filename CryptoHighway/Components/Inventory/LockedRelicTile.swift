@@ -1,0 +1,70 @@
+//
+//  LockedRelicTile.swift
+//  CryptoHighway
+//
+//  İ3 — kilitli item vitrini (2026-08-24, plan §piksel/talepler TALEP-31/44/74
+//  ailesi; "sahip olunmayan yalnız silüettir — dürüst eksiklik, sahte kıtlık
+//  değil" [`Inventory.swift` CODEX yorumu, Dalga 4 P6]).
+//
+//  YENİ GÖRSEL İCAT EDİLMEDİ. Bu, `Inventory.codexRow`daki "UNFORGED"
+//  kilit-kartının BİREBİR aynı çizimi — yalnız 3 doktrin setine değil, TÜM
+//  kataloğa uygulanabilir hâle getirildi (parametrik, kendi dosyasında).
+//  `codexRow`a bilerek DOKUNULMADI: kanıtlanmış kod aynen kalır, regresyon
+//  riski sıfır.
+//
+//  🔴 TIER İDDİASI YOK VE OLAMAZ — kod-kanıtlı sınır (2026-08-24 ölçümü):
+//  `lfa.drop.ts resolveTieredDrop` önce TIER'i roll eder, SONRA o tier
+//  seviyesinde "ALL game items"tan (consumable hariç) RASTGELE bir item
+//  seçer. Yani her item HERHANGİ bir tier'de gelebilir — "bu item Ancient'ten
+//  düşer" cümlesi bu yüzden HER ZAMAN yanlış olurdu. Kart yalnız KANAL
+//  söyler (LFA drop / Terminal pazarı), TIER söylemez.
+//
+
+import SwiftUI
+
+struct LockedRelicTile: View {
+    let itemCode: String
+    let imageUrl: String?
+    /// Kilit kartının halka rengi — doktrin setinde `set.accent`, genel
+    /// katalogda nötr `brandCyan` (RONIN paletiyle aynı damar: F0-A/F2.1'in
+    /// kostümsüz-hâl kararı — kimliksiz item "eksik" değil NÖTR görünür).
+    var accent: Color = .brandCyan
+    let onWinInLFA: () -> Void
+    let onFindMarket: () -> Void
+
+    var body: some View {
+        Menu {
+            Button {
+                hapticFeedback()
+                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                onWinInLFA()
+            } label: {
+                Label(AppLocale.t("inventory.unforged.winLfa"), systemImage: "scope")
+            }
+            Button {
+                hapticFeedback()
+                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                onFindMarket()
+            } label: {
+                Label(AppLocale.t("inventory.unforged.findMarket"), systemImage: "cart")
+            }
+        } label: {
+            VStack(spacing: 3) {
+                ItemIcon(itemCode: itemCode, imageUrl: imageUrl, size: normalize(40))
+                    .opacity(0.12)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .stroke(
+                                accent.opacity(0.25),
+                                style: StrokeStyle(lineWidth: 1, dash: [3, 3])
+                            )
+                    )
+                Text("UNFORGED")
+                    .font(.system(size: normalize(6), weight: .bold, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.25))
+                    .tracking(0.5)
+            }
+        }
+        .buttonStyle(LFAPressStyle())
+    }
+}

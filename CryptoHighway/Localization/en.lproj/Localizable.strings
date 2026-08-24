@@ -3267,3 +3267,4 @@
 "settings.graphics.preset.d.performance.3" = "Ambient layers off — frees the main thread every frame";
 "settings.graphics.preset.d.performance.4" = "Pops, flashes and slash stay — readability is not traded";
 "settings.graphics.preset.d.performance.5" = "Celebrations untouched";
+"inventory.catalog.lockedCount" = "%@ LOCKED";
