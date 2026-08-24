@@ -1068,16 +1068,28 @@ struct LFAOmegatsuResultHost: View {
         TrueScale.exactAmount(value)
     }
 
+    /// 🔴 KANONİK KAYNAĞA BAĞLANDI (2026-08-24) — bu fonksiyon kendi renk
+    /// merdivenini taşıyordu ve dört basamağın BİRİ ayrışmıştı: "Normal"
+    /// burada `.brandMuted`, envanterde (`TierDisplayInfo`) ham `.white`.
+    /// Aynı item, iki ekran, iki renk. Ve iki merdiven AYNI seviye uzayında
+    /// (sunucu `TIER_LEVEL_MAP` ↔ `TierConstants` birebir hizalı).
+    ///
+    /// Ayrışma artık YAPISAL OLARAK imkânsız: renkler tek kaynaktan
+    /// (`TierDisplayInfo.from(dropTier:)`) okunuyor. `.brandMuted` kazandı
+    /// çünkü token ve gerekçesi yazılıydı; `.white` bir seçim değil
+    /// varsayılandı.
+    ///
+    /// İki dal kanonun DIŞINDA kalır ve bu bilinçli:
+    /// · `"Basic"` bir consumable — item tier merdiveninde yaşamaz.
+    /// · `"None"`  drop yok demek — `default`a düşer.
+    /// ⚠ `"Basic"`in ham hex'i (`64748B`) korundu: RDL token borcu, ama
+    ///   bu turun kapsamı DEĞİL. Kapsamı ölçmeden genişletmek bu planın
+    ///   kayıtlı hatası — ayrı kalem olarak durur.
     private func tierColor(_ tier: String) -> Color {
+        if let info = TierDisplayInfo.from(dropTier: tier) { return info.color }
         switch tier {
-        case "Primal":  return Color.brandRed  // refined red
-        case "Ancient": return Color.tierAncient  // refined orange
-        // 2026-07-19 — FBBF24 → tierParagon token (tier rengi tek kaynaktan;
-        // gold-benzeri amber "kazanılan dil" brandGold'un değerini sulandırıyordu).
-        case "Paragon": return Color.tierParagon
-        case "Normal":  return Color.brandMuted  // refined silver
-        case "Basic":   return Color(hex: "64748B")  // muted slate
-        default:        return Color.brandPurple  // purple fallback
+        case "Basic": return Color(hex: "64748B")  // muted slate (token borcu)
+        default:      return Color.brandPurple     // "None" + bilinmeyen
         }
     }
 

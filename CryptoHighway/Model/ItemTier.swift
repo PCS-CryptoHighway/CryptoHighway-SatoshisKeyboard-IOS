@@ -35,6 +35,33 @@ struct TierDisplayInfo {
 
     var isPrimalAncient: Bool { tier == .primalAncient }
 
+    /// Sunucunun DROP RARITY dizesinden tier bilgisi — tek kaynak köprüsü.
+    ///
+    /// 🔴 NEDEN VAR (2026-08-24): LFA drop töreni kendi renk merdivenini
+    /// taşıyordu (`tierColor(_ tier: String)`) ve dört basamağın BİRİ
+    /// ayrışmıştı (Normal: `.white` ↔ `.brandMuted`). İki merdiven aynı
+    /// seviye uzayını kullanıyor — sunucu `TIER_LEVEL_MAP`i
+    /// (Normal 0 · Paragon 10 · Ancient 1010 · Primal 11010) aşağıdaki
+    /// `TierConstants` ile BİREBİR hizalı. Yani ayrışma bir domain farkı
+    /// değil, iki kopyanın kaçınılmaz sonucuydu.
+    ///
+    /// ⚠ Eşikler SİHİRLİ SAYI DEĞİL: sunucunun haritası `TierConstants`in
+    /// aynısı olduğu için sabitler doğrudan kullanılır. Sunucu haritası
+    /// değişirse burası da değişmeli — ve nöbet o hizayı çiviler.
+    ///
+    /// nil dönüşü BİLİNÇLİ: `"Basic"` bir consumable (item tier'ı değil),
+    /// `"None"` ise drop olmadığı anlamına gelir. İkisi de bu merdivende
+    /// yaşamaz; çağıran kendi dalını kullanır.
+    static func from(dropTier: String) -> TierDisplayInfo? {
+        switch dropTier {
+        case "Primal":  return from(internalLevel: TierConstants.ancientMax)
+        case "Ancient": return from(internalLevel: TierConstants.paragonMax)
+        case "Paragon": return from(internalLevel: TierConstants.standardMax)
+        case "Normal":  return from(internalLevel: 0)
+        default:        return nil
+        }
+    }
+
     static func from(internalLevel: Int) -> TierDisplayInfo {
         let level = max(0, internalLevel)
 
@@ -43,7 +70,21 @@ struct TierDisplayInfo {
                 tier: .standard,
                 prefix: "",
                 displayLevel: level == 0 ? nil : level,
-                color: .white,
+                // 🔴 `.white` → `.brandMuted` (2026-08-24) — ÖLÇÜLMÜŞ AYRIŞMA.
+                // Aynı item iki yüzeyde iki farklı renk taşıyordu: envanterde
+                // ham `.white`, LFA drop töreninde `Color.brandMuted` ("refined
+                // silver"). Ve ikisi AYNI seviye uzayında — sunucunun
+                // `TIER_LEVEL_MAP`i (Normal 0 · Paragon 10 · Ancient 1010 ·
+                // Primal 11010) `TierConstants` ile birebir hizalı, yani
+                // "farklı domain" savunması yok.
+                //
+                // Dört tier'ın ÜÇÜ zaten aynıydı (Paragon/Ancient/Primal);
+                // ayrışan tek basamak buydu.
+                //
+                // Neden `.brandMuted` kazandı: token, ve seçim gerekçesi
+                // yazılı. `.white` bir SEÇİM değil, bir VARSAYILANdı — ham
+                // renk (RDL'nin hex/ham-renk yasağının aynı ailesi).
+                color: Color.brandMuted,
                 glowColor: .clear,
                 borderWidth: 2
             )
