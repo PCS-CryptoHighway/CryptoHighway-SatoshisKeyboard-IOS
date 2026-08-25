@@ -98,8 +98,22 @@ def main() -> int:
     if len(sonuclar) < 400:
         print(f'🔴 VAKUM: `sonuclar` yalnız {len(sonuclar)} kalem (≥400 beklenir).')
         return 1
-    if len(kritik) < 40:
-        print(f'🔴 VAKUM: türetilen kritik-kapısız {len(kritik)} kalem (≥40 beklenir).\n'
+
+    # 🔴 VAKUM EKSENİ DÜZELTİLDİ (2026-08-25). Eski koruma `kritik` — yani
+    # KAPISIZ olanların sayısı — 40'ın altına düşerse vakum sayıyordu. Ama o
+    # sayı bu cırcırın DÜŞÜRMEYE ÇALIŞTIĞI sayıdır: 15 kalem doğrulanıp
+    # KAPI-VAR damgası alınca 46→30 indi ve nöbet **gerçek işi vakum sandı**.
+    # *Bir korumanın, koruduğu şeyin ilerlemesini engellemesi, korumanın
+    # yanlış eksende olduğunun kanıtıdır.*
+    #
+    # Doğru soru: KAYNAK kırpıldı mı? Onun ölçüsü kritik kalemlerin TOPLAMI
+    # (kapılı + kapısız) — o sayı sabittir ve düşerse veri gerçekten kaybolmuştur.
+    kritik_tum = [
+        x for x in sonuclar
+        if isinstance(x, dict) and str(x.get('agirlik', '')).lower() == 'kritik'
+    ]
+    if len(kritik_tum) < 40:
+        print(f'🔴 VAKUM: `sonuclar`da kritik kalem yalnız {len(kritik_tum)} (≥40 beklenir).\n'
               '   Kaynak kırpılmış ya da şema değişmiş — nöbet KOŞMADI sayılır.')
         return 1
 
