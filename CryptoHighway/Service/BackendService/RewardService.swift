@@ -50,7 +50,13 @@ final class RewardService {
 
     /// GET /rewards/campaigns
     func getCampaigns(bearerToken: String) -> AnyPublisher<RewardCampaignListResponse, APIError> {
-        let endpoint = Endpoint(path: "/rewards/campaigns", method: .GET)
+        // 🎁 2026-08-25 — OYUNCU UCU. Eski yol `/rewards/campaigns` sunucuda
+        // `requirePermission(..., ['ADMIN'])` taşıyordu ⇒ normal oyuncu her
+        // seferinde **403** alıyor ve Rewards ekranı hiç dolmuyordu. Hiçbir
+        // test kırılmıyordu: "ekran çalışmıyor" ile "bugün içerik yok" AYNI
+        // şekle sahipti. Sunucuya oyuncu ucu eklendi (yalnız aktif kampanyalar,
+        // admin listesi dokunulmadan) — yön kuralı: sunucu istemciye uyar.
+        let endpoint = Endpoint(path: "/rewards/campaigns/active", method: .GET)
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
 }
