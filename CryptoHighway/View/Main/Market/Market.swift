@@ -4,9 +4,20 @@
 //  canlandırılırsa ÜÇ şart — (1) onOpenTerminal zaten ZORUNLU parametre,
 //  (2) insufficientUSD dalındaki CTA "Top Up" OLAMAZ: P1X satın alınabilir
 //  İMASI verir (P1X asla satılmaz). Bu commit'te o buton dürüstleştirildi.
-//  (3) 🔴 HARVEST SÖZLEŞMESİ KIRIK (2026-08-22 ölçümü — canlandırma ÖNCESİ
-//      düzeltilmeli): `HarvestProfitsPreviewData` sunucunun GÖNDERMEDİĞİ iki
-//      ZORUNLU alan istiyor. Sunucu `previewHarvestOpenProfits` şunu döner:
+//  (3) ✅ HARVEST SÖZLEŞMESİ KAPANDI (2026-08-25) — VE SUNUCU İSTEMCİYE
+//      UYDURULDU, TERSİ DEĞİL. Reader'ın yön kuralı: *"içeriği GÖRSEL OLARAK
+//      ürettim, sonra server üretildi; Swift'i EKSİLTME, GELİŞTİR"*
+//      ([[feedback_ios_once_gelir]]). Bu modeldeki `totalProfitUsd` ve
+//      `fee.PCS` alanları KORUNDU; eksik olan sunucu tarafıydı ve oraya
+//      eklendi (`activeMission.service.ts#previewHarvestOpenProfits`),
+//      3 mutasyon kanıtlı testle çivili
+//      (`tests/leverage/harvest-preview-ios-sozlesmesi.test.ts`).
+//      ⚠ `totalProfitUsd` adı LEGACY ve bilerek değiştirilmedi: değer P1X
+//      cinsinden; adı sunucuda "düzeltmek" iOS'u kırmak olurdu.
+//      Diriliş günü bu mayın YOK. Aşağıdaki tarihsel kayıt duruyor:
+//
+//      (tarihsel) `HarvestProfitsPreviewData` sunucunun GÖNDERMEDİĞİ iki
+//      ZORUNLU alan istiyordu. Sunucu `previewHarvestOpenProfits` şunu dönüyordu:
 //          { harvested, totalCraftedP1x, fee: { GOLD } }
 //      iOS modeli ise `totalProfitUsd: String` ve `fee.PCS: Int` bekliyor.
 //      Gerçek Swift decoder ile ölçüldü:
