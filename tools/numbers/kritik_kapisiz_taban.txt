@@ -1,4 +1,32 @@
-11
+9
+# 9 = 2026-08-25 gece · 11 → 9 · GEREK-0220 (loot box) + GEREK-1250 (KISMEN)
+#   · GEREK-0220 LOOT BOX — YAZILAN KAPI. Tanım işin yarısıydı: loot box =
+#     PARAYLA ALINAN **ve** içeriği RASTGELE olan ürün; iki koşul birden.
+#     Bu yüzden LFA drop'u loot box DEĞİLDİR (rastgele ama parayla alınmaz) ve
+#     nöbet yalnız PARANIN DEĞDİĞİ yolu ölçer. Bugün ihlal YOKTU — ama koruma
+#     da yoktu: kural TESADÜFEN karşılanıyordu, çünkü kimse rastgele bir pack
+#     yazmamıştı. "Sürpriz kutu" eklense App Store 3.1.1 beyan yükümlülüğü
+#     SESSİZCE doğardı.
+#     Düz grep iki yönde birden yalan söylerdi ve nöbet ikisini de kapatıyor:
+#       yanlış ALARM (retry jitter'ı meşrudur, tam da satın alma dosyalarında
+#         yaşar; ihlal saymak nöbeti gürültüye çevirir → muafiyet DAR)
+#       yanlış TEMİZ (rastgelelik `Math.random` yazmadan da gelir: shuffle ·
+#         sample · crypto.randomInt · weightedPick → desen kümesi GENİŞ)
+#     M2 mutasyonu tam bunu kanıtladı: aynı ihlal `shuffle` ile gizlendiğinde
+#     de yakalandı. Dar bir regex orada yeşil kalırdı.
+#
+#   · GEREK-1250 KISMEN — ve bu KAPI-VAR sayılmadı. 7 maddelik bir "kalıcı
+#     redler" listesi; 2'si artık çivili (nakit→Gold rayı · gacha/kutu),
+#     5'i AÇIK (5. abonelik · tier atlama satışı · üretilmemiş sezon peşin
+#     satışı · Item dağıtan abonelik · USD ile rename/doktrin). Bir listenin
+#     iki maddesini çivileyip tamamına "kapalı" demek, bu turun kapattığı
+#     kusurun ta kendisi olurdu.
+#
+#   ⇒ Kalan 9: compliance 6 · ekonomi 3. Compliance 6'nın **5'i KVKK/İYS**
+#     (0087·0088·0093·0094·0101) — outreach hattı YOK.
+#     ⇒ GERÇEKTEN YÜRÜNEBİLİR KALAN: **4** (0077 · 0945 · 1086 · 1166).
+#
+# ── (arşiv) önceki taban ──
 # 11 = 2026-08-25 gece · 12 → 11 · GEREK-0102 (pre-auth 'gerçek para yok' beyanı)
 #   YAZILAN KAPI — ve yine aynı aile: **beyan VARDI, koruması YOKTU.**
 #   Bugün tek bir yerde yaşıyor (`StartView` → `start_description`) ve o ekran
