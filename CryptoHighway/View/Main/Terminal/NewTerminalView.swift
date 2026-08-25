@@ -12,6 +12,10 @@ struct NewTerminalView: View {
 
     @StateObject private var vm = NewTerminalViewModel()
 
+    /// 🔥 Kitabın ısısı — gözlemcisiz okuma (bkz. `HeaterPhaseBridge`).
+    /// `ChamberPhase.rawValue`: 0 idle · 1 active · 2 ultimate.
+    @AppStorage(HeaterPhaseBridge.key) private var heaterFaz: Int = 0
+
     @State private var priceInfoSheet = false
     /// ADIM-6 [4] — alım başarısından kervana köprü: sheet kapanınca
     /// storeSection'a programatik kaydırma (proxy sheet scope'unda yok;
@@ -81,7 +85,31 @@ struct NewTerminalView: View {
 
     private var rootLayout: some View {
         ZStack(alignment: .top) {
-            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
+            // 🔥 THE HEATER — TERMINAL ARTIK KİTABI HİSSEDİYOR (2026-08-25).
+            //
+            // Vizyonun #18 kalemi yarım inmişti ve karnesi bunu yazıyordu:
+            // *"Yalnız Pro'da — Terminal (NewTerminalView) ÇIPLAK."*
+            // Oysa Terminal oyunun VARSAYILAN İNİŞ EKRANI: dünya tam da en
+            // çok bakılan yerde ölüydü. Burada statik bir `DoctrineAtmosphere`
+            // vardı; açık pozisyonun olup olmadığına, kârda mı zararda mı
+            // olduğuna dair TEK BİR İŞARET yoktu.
+            //
+            // Artık `CryptoView` ile AYNI motor ve AYNI kural:
+            //   pozisyon yok → .idle · açık ve zararda → .active · kârda → .ultimate
+            // Kâra dönüşte (`active → ultimate`) `FocusChamberEnvironment`ın
+            // kendi tek-atış flash'ı patlar — sayıyı okumadan RUN'ı hissedersin.
+            //
+            // ⚠ FAZ KÖPRÜDEN OKUNUYOR, VM'DEN DEĞİL: `positionsVM`/`realTimeVM`
+            // bu sekme kökünde ENJEKTE DEĞİL ve bir kök'e yeni
+            // `@EnvironmentObject` eklemek bu deponun kayıtlı donma sınıfıdır
+            // (AttributeGraph). `@AppStorage` köprüsü deponun kanonik cevabı —
+            // `identityAmbienceLine` ~30 yüzeyde aynı desenle okunuyor.
+            //
+            // ⚠ Ve kuşanmamış oyuncu için NO-OP: `FocusChamberEnvironment`
+            // worn yoksa nötr zemin çiziyor, yani %92'lik kohort için görüntü
+            // bugünküyle aynı kalır — merdiven yasası (B0 fakirleşmez).
+            FocusChamberEnvironment(phase: ChamberPhase(rawValue: heaterFaz) ?? .idle)
+                .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 // Yeni Top-Navigator — minimalist tek satır (HeaderView

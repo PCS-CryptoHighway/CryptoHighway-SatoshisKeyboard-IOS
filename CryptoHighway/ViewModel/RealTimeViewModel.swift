@@ -91,6 +91,9 @@ final class RealTimeViewModel: ObservableObject {
 
                 if self.unrealizedPnl != unrealizedPnlValue {
                     self.unrealizedPnl = unrealizedPnlValue
+                    // 🔥 THE HEATER — faz KABA: uPNL saniyede onlarca kez
+                    // değişir ama köprü yalnız SIFIR ÇİZGİSİ geçilince yazar.
+                    HeaterPhaseBridge.setInProfit(unrealizedPnlValue > 0)
                 }
 
                 let newProjectedString = NSDecimalNumber(decimal: projectedValue).stringValue
@@ -109,6 +112,9 @@ final class RealTimeViewModel: ObservableObject {
                     let pnlDecimal = Decimal(totalPnl)
                     if self.unrealizedPnl != pnlDecimal {
                         self.unrealizedPnl = pnlDecimal
+                        // İkinci kaynak (istemci-tarafı uPNL) da AYNI köprüyü
+                        // besler — iki yol, tek gerçek.
+                        HeaterPhaseBridge.setInProfit(pnlDecimal > 0)
                     }
                     let projected = String(format: "%.2f", totalPnl)
                     if self.projectedUsd != projected {

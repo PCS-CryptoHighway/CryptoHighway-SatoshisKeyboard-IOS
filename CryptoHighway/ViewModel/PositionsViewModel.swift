@@ -79,6 +79,11 @@ final class PositionsViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { hasPositions in
                 PriceTickService.shared.setHasOpenPositions(hasPositions)
+                // 🔥 THE HEATER — Terminal'in yaşayan dünyası bu satırdan
+                // besleniyor. Yeni bir boru DEĞİL: bu akış zaten
+                // `removeDuplicates()` ile kaba, saniyede bir kez bile
+                // tetiklenmiyor. Köprü yalnız DEĞİŞİMDE yazıyor.
+                HeaterPhaseBridge.setHasOpenPositions(hasPositions)
             }
             .store(in: &cancellables)
     }
