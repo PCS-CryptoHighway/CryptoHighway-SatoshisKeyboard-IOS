@@ -15,13 +15,20 @@ struct TycoonHarvestResponse: Decodable {
     let claimed: Bool?
     let amount: String?
     let offlineHours: Double?
+    // 📡 ORAN — sunucudan gelir, istemcide ASLA yeniden yazılmaz.
+    // OPSİYONEL: alan gelmezse satır çizilmez, ekran bozulmaz (eski sunucu
+    // ya da kısmi yanıt). `keyNotFound` riski YOK.
+    let ratePerHour: String?
+    let maxHours: Double?
 
     var result: TycoonHarvestResult {
         if let data { return data }
         return TycoonHarvestResult(
             claimed: claimed ?? false,
             amount: amount ?? "0",
-            offlineHours: offlineHours ?? 0
+            offlineHours: offlineHours ?? 0,
+            ratePerHour: ratePerHour,
+            maxHours: maxHours
         )
     }
 }
@@ -30,6 +37,13 @@ struct TycoonHarvestResult: Codable {
     let claimed: Bool
     let amount: String
     let offlineHours: Double
+    /// Saat başına biriken P1X — SUNUCUDAN. Opsiyonel: yoksa oran satırı
+    /// çizilmez. ⚠ Buraya sabit yazmak yasak — aynı gerçeğin iki kaynağı
+    /// bu deponun kayıtlı kusur sınıfıdır (Gold tier-2: sunucu 7.500,
+    /// vitrin "5.000").
+    var ratePerHour: String? = nil
+    /// Birikimin tavanı (saat) — SUNUCUDAN.
+    var maxHours: Double? = nil
 
     var amountDouble: Double {
         Double(amount) ?? 0
@@ -40,6 +54,14 @@ struct TycoonHarvestResult: Codable {
     /// düşenden farklı bir sayı görüyordu. Artık tam, gruplu.
     var formattedAmount: String {
         TrueScale.exactAmount(amountDouble)
+    }
+
+    /// Saat başına oran — aynı kanonik biçimlendiriciden geçer ki hasat
+    /// tutarıyla AYNI dili konuşsun (iki farklı biçim = iki farklı gerçek
+    /// izlenimi).
+    var formattedRate: String? {
+        guard let ratePerHour, let d = Double(ratePerHour), d > 0 else { return nil }
+        return TrueScale.exactAmount(d)
     }
 
     var formattedHours: String {

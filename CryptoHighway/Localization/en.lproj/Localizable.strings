@@ -1524,6 +1524,7 @@
 // Yield yalnız GEÇEN SÜREden hesaplanıyor (tycoon.service.ts:26); item/master
 // girdisi YOK. 12 saat tavanı doğru (MAX_OFFLINE_HOURS = 12) ve korundu.
 "lfa.laser.blurb" = "The laser runs on what you built. It holds up to 12 hours — come back and take it.";
+"lfa.laser.rate" = "%@ P1X / HOUR";
 "lfa.laser.status.none" = "Nothing waiting. The laser fills while you are gone.";
 "lfa.laser.status.ready" = "Tap to harvest what the laser built while you were away.";
 

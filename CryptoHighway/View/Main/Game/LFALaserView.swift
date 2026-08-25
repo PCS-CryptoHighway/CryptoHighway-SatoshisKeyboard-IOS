@@ -111,7 +111,51 @@ struct LFALaserView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.top, normalizeHeight(4))
+
+                oranSatiri
             }
+        }
+    }
+
+    // MARK: - Oran satırı
+
+    /// 📈 ORAN GÖRÜNÜR — "yoklukta da büyüme + ORANI GÖSTER" (derinlik ilke 6).
+    ///
+    /// ═══ NEDEN ══════════════════════════════════════════════════════════
+    /// Referans ölçümü: *"dakika-başı oranlar ekranda yazılı (+1443/min);
+    /// oran görünür olduğu için 'oranı yükselt' hedefi kendiliğinden doğuyor."*
+    /// Bizde blurb 12 saatlik TAVANI söylüyordu ama **saatte ne kadar**
+    /// biriktiğini hiç söylemiyordu: oyuncu dönüp 18.000.000 P1X görüyor ve
+    /// nereden geldiğini bilmiyordu. Bir sayıyı göstermek ama kaynağını
+    /// göstermemek, Authenticity yasa-1'in (GERÇEK) sınırında durmaktır.
+    ///
+    /// ⚠ SAYI SUNUCUDAN — burada SABİT YAZILMAZ. `TycoonHarvestResult`
+    /// alanları opsiyoneldir: gelmezse satır **çizilmez** (eski sunucu ya da
+    /// kısmi yanıt ekranı bozmaz). Sabit yazmak aynı gerçeğin iki kaynağı
+    /// olurdu ve bu deponun kayıtlı kusur sınıfıdır.
+    ///
+    /// ⚠ DÜRÜST SINIR: bizde oranı YÜKSELTEN bir mekanik YOK (kuşanılan
+    /// Master'lar çıktıya girmiyor — `tycoon.service.ts` tek girdi olarak
+    /// geçen süreyi kullanıyor ve o yalan 2026-08-12'de zaten söküldü).
+    /// O yüzden satır bir HEDEF değil bir AÇIKLAMA: "bu sayı buradan geliyor."
+    @ViewBuilder
+    private var oranSatiri: some View {
+        if let r = tycoonVM.harvestResult, let oran = r.formattedRate {
+            HStack(spacing: normalizeWidth(5)) {
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: normalize(9), weight: .black))
+                Text(String(format: AppLocale.t("lfa.laser.rate"), oran))
+                    .monospacedDigit()
+                if let tavan = r.maxHours {
+                    Text("· \(Int(tavan))h")
+                        .monospacedDigit()
+                        .opacity(0.6)
+                }
+            }
+            .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+            .foregroundStyle(Self.accent.opacity(0.75))
+            .tracking(0.5)
+            .padding(.top, normalizeHeight(6))
         }
     }
 

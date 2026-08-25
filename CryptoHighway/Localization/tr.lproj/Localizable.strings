@@ -1494,6 +1494,7 @@
 
 // E-16 (2026-08-12) — lock-step karşılığı.
 "lfa.laser.blurb" = "Lazer, senin kurduğun şeyle çalışır. En fazla 12 saat tutar — dön ve al.";
+"lfa.laser.rate" = "SAATTE %@ P1X";
 "lfa.laser.status.none" = "Bekleyen bir şey yok. Lazer sen yokken dolar.";
 "lfa.laser.status.ready" = "Sen yokken lazerin biriktirdiğini toplamak için dokun.";
 
