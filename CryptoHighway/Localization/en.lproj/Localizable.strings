@@ -1798,6 +1798,8 @@
 "streak.hub.protocol" = "STREAK PROTOCOL";
 "pnl.window.allTime" = "ALL TIME";
 "leaderboard.hallOfFame" = "HALL OF FAME";
+"leaderboard.self.unlisted" = "YOU · NOT ON THE BOARD YET";
+"leaderboard.self.unlisted.body" = "The board is earned, not entered. Play a chain and your name takes a seat.";
 "lfa.equipment.title" = "LFA EQUIPMENT";
 "lfa.equipment.subtitle" = "Loadout & Stats";
 "lfa.laser.harvestTitle" = "Laser Harvest";
@@ -3095,6 +3097,7 @@
 "founder.timeLeft" = "%@ LEFT";
 "trial.effectiveMultiplier" = "%@x · TRIAL";
 "quest.claimGold" = "CLAIM +%dg";
+"quest.go" = "GO";
 "orders.youAre" = "YOU · %@";
 "identity.opensWith" = "OPENS WITH %@ OWNERSHIP";
 "identity.investiture" = "YOU NOW WALK THE %@";

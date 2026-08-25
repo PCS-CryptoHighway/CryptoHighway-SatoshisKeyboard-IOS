@@ -20,6 +20,63 @@ struct LeaderBoardListView: View {
         return row.username.caseInsensitiveCompare(me.username) == .orderedSame
     }
 
+    /// 📍 KENDİ SATIRIN — "listede olmasan bile buradasın".
+    ///
+    /// ═══ NEDEN ══════════════════════════════════════════════════════════
+    /// Referans derinlik ölçümünün 11. yapı ilkesi birebir şuydu: *"her
+    /// tablonun altında kendi satırın SABİT — listede olmasa bile
+    /// 'Unlisted / 0' olarak."* Bizde `isSelf` YALNIZ listedeki satırı
+    /// vurguluyordu; ilk sayfaya girememiş oyuncu tahtayı açıp **kendini
+    /// hiç görmüyordu.** Sıralama bir yarıştır ve yarışta olmadığını
+    /// söylemeyen tahta, oyuncuyu yarışın dışında bırakır.
+    ///
+    /// ⚠ UYDURMA SAYI YASAK — ve bu bir SINIR olarak yazılıyor: referansın
+    /// yaptığı gibi *"zirveyle farkın N"* diyemiyoruz, çünkü oyuncunun kendi
+    /// skoru bu uçtan GELMİYOR (10 tahtanın her biri ayrı kaynaktan besleniyor;
+    /// Redis `ZREVRANK` ile tek çağrıda alınabilir ama uç henüz yok — sunucu
+    /// kalemi, ayrı iş). O yüzden satır bir SAYI değil bir KONUM söylüyor.
+    /// Sayı uydurmak, eksik bilgiden kötüdür.
+    ///
+    /// ⚠ Yalnız liste DOLU ve oyuncu İÇİNDE DEĞİLKEN çizilir: listedeyse
+    /// `isCurrentUser` vurgusu zaten var (çifte-sayım olurdu), liste boşsa
+    /// `leaderboardEmptyState`in kendi cümlesi konuşuyor.
+    @ViewBuilder
+    private var kendiSatirin: some View {
+        if !leaderBoardVM.items.isEmpty,
+           !leaderBoardVM.isLoadingMore,
+           !leaderBoardVM.canLoadMore,
+           !leaderBoardVM.items.contains(where: isSelf) {
+            HStack(spacing: normalizeWidth(10)) {
+                Image(systemName: "location.circle")
+                    .font(.system(size: normalize(13), weight: .bold))
+                    .foregroundStyle(Color.brandCyan.opacity(0.7))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(AppLocale.t("leaderboard.self.unlisted"))
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .tracking(1)
+                        .foregroundStyle(.colorTextDark.opacity(0.75))
+                    Text(AppLocale.t("leaderboard.self.unlisted.body"))
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .lineLimit(2)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.vertical, normalizeHeight(12))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(10))
+                    .fill(Color.brandCyan.opacity(0.06))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(10))
+                            .strokeBorder(Color.brandCyan.opacity(0.2), lineWidth: 1)
+                    )
+            )
+            .padding(.horizontal, normalizeWidth(8))
+            .padding(.vertical, normalizeHeight(8))
+        }
+    }
+
     /// ZERO LAW (Doktrin 2. Kural) — EFOR modüllerinde sıfır skor "0" basmaz.
     /// .market ve .wallet PARA yüzeyleridir: oradaki 0 gerçek bir değerdir ve
     /// olduğu gibi kalır (bakiye/PnL asla kelimeyle örtülmez).
@@ -95,6 +152,8 @@ struct LeaderBoardListView: View {
                             if leaderBoardVM.isLoadingMore {
                                 ProgressView().padding()
                             }
+
+                            kendiSatirin
                         }
                         .background(
                             GeometryReader { geo in

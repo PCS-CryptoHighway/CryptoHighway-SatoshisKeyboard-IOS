@@ -14,6 +14,11 @@ import SwiftUI
 struct QuestStripView: View {
     @ObservedObject private var vm = QuestHomeViewModel.shared
     @EnvironmentObject var userVM: UserViewModel
+    // ⚠ Yaprak enjeksiyonu — `ActivityView` bu ikisini ZATEN taşıyor
+    // (kök değil, şeridin ebeveyni). Kök-yakını reaktif kaynak yasağı
+    // (AttributeGraph) burada geçerli DEĞİL; ihlal MainTabView köküne
+    // eklemek olurdu.
+    @EnvironmentObject var router: MainFlowRouter
 
     /// ⏱ KADANS SATIRI — "sıradaki ne zaman" sorusunun CANLI cevabı.
     ///
@@ -132,6 +137,109 @@ struct QuestStripView: View {
     }
 
     @ViewBuilder
+    /// 🎯 GÖREV = IŞINLANMA TUŞU — referans derinlik ölçümünün 5. yapı ilkesi.
+    ///
+    /// ═══ NEDEN ══════════════════════════════════════════════════════════
+    /// Ölçüm (2026-08-20): *"Her görev satırında `Go | Claim` ikilisi; Go
+    /// doğrudan ilgili alt sisteme atlıyor. 5 görev ekranının 5'inde aynı
+    /// kalıp."* Bizde `CLAIM` vardı ama **GO yoktu**: oyuncu "3 Omegatsu
+    /// tamamla" görevini okuyor, sonra onu nerede yapacağını kendi bulmak
+    /// zorunda kalıyordu. Skill hükmü (`referans/24 §3.1`) tam bunu yasaklıyor:
+    /// *"sonraki adımı tetikleyen somut öğe ne? Adlandıramıyorsan o adım
+    /// gerçekleşmez."* Görev bir DAVETTİR; varışı olmayan davet bir duyurudur.
+    ///
+    /// ⚠ UYDURMA ROTA YASAK: metric uzayı sunucuda ÜÇ değer
+    /// (`seed-quests.ts`: OMEGATSU_COMPLETE · LFA_DROP · TRADE_COMPLETE) ve
+    /// üçü de eşlendi. Bilinmeyen bir metric gelirse tuş **çizilmez** —
+    /// tahmini bir varış, varış olmamasından kötüdür ([[feedback-route-at-birth]]).
+    private func hedef(_ metric: String) -> (() -> Void)? {
+        switch metric {
+        case "OMEGATSU_COMPLETE", "LFA_DROP": return { router.pushLFAPlay() }
+        case "TRADE_COMPLETE":                return { router.pushTrade() }
+        default:                              return nil
+        }
+    }
+
+    @ViewBuilder
+    private func questRowTrailing(_ quest: QuestEntryDTO) -> some View {
+        if vm.justClaimedCode == quest.code {
+            // Satır-içi kutlama (GoldTierRow morph dili).
+            HStack(spacing: 3) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: normalize(12), weight: .black))
+                Text("+\(quest.rewardGold)g")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+            }
+            .foregroundStyle(Color.brandGold)
+            .transition(.scale(scale: 0.7).combined(with: .opacity))
+        } else if quest.claimed {
+            Text("DONE")
+                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.3))
+                .tracking(1)
+        } else if quest.completed {
+            Button {
+                hapticFeedback()
+                vm.claim(quest.code)
+            } label: {
+                Group {
+                    if vm.claimingCode == quest.code {
+                        ProgressView()
+                            .tint(Color.inkOnAccent)
+                            .scaleEffect(0.7)
+                    } else {
+                        Text(String(format: AppLocale.t("quest.claimGold"), quest.rewardGold))
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .tracking(0.8)
+                    }
+                }
+                .foregroundStyle(Color.inkOnAccent)
+                .padding(.horizontal, normalizeWidth(10))
+                .padding(.vertical, normalizeHeight(5))
+                .background(Capsule().fill(Color.brandGold))
+            }
+            .buttonStyle(PrimaryCTAStyle())
+            .disabled(vm.claimingCode != nil)
+        } else {
+            // ⚠ ÖDÜL ETİKETİ EKSİLMEDİ — `+Ng` duruyor, yanına VARIŞ geldi.
+            // Ödülü tuşla değiştirmek "ne kazanacağım" bilgisini silerdi;
+            // ikisi birlikte duruyor: NE ve NEREDE.
+            //
+            // ⚠ TEK KAYNAK: etiket iki dala KOPYALANMADI. İlk yazımda GO'lu ve
+            // GO'suz dallar ayrı ayrı `+Ng` basıyordu ve `altin_yasasi_guard`
+            // bunu ROL KAYMASI olarak yakaladı (TINT 3→4). Nöbet haklıydı ve
+            // doğru düzeltme kutsamayı büyütmek değil TEKRARI KALDIRMAKTI.
+            HStack(spacing: normalizeWidth(6)) {
+                Text("+\(quest.rewardGold)g")
+                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color.brandGold.opacity(0.5))
+                // Bilinmeyen metric → tuş ÇİZİLMEZ (uydurma varış yasak);
+                // ödül yine görünür, ekran bozulmaz.
+                if let git = hedef(quest.metric) {
+                    Button {
+                        SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                        git()
+                    } label: {
+                        HStack(spacing: normalizeWidth(2)) {
+                            Text(AppLocale.t("quest.go"))
+                                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                                .tracking(1)
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: normalize(7), weight: .black))
+                        }
+                        .foregroundStyle(Color.brandCyan)
+                        .padding(.horizontal, normalizeWidth(8))
+                        .padding(.vertical, normalizeHeight(4))
+                        .background(
+                            Capsule().strokeBorder(Color.brandCyan.opacity(0.35), lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(ScaleButtonStyle())
+                }
+            }
+        }
+    }
+
     private func questRow(_ quest: QuestEntryDTO) -> some View {
         let ratio = quest.target > 0
             ? min(Double(quest.progress) / Double(quest.target), 1.0) : 0
@@ -146,7 +254,10 @@ struct QuestStripView: View {
             ? .brandMuted
             : (quest.completed ? readyAccent : Color.brandCyan)
 
-        HStack(spacing: normalizeWidth(10)) {
+        // `return` AÇIK: sağ taraf ayrı fonksiyona çıkınca gövde çok-ifadeli
+        // kaldı ve derleyici örtük dönüşü çıkaramadı. Açık yazmak tip
+        // çıkarımını da hızlandırır (bu deponun kayıtlı type-check sınırı).
+        return HStack(spacing: normalizeWidth(10)) {
             // Progress halkası — statik trim (Achievements eşik dili).
             ZStack {
                 Circle()
@@ -191,50 +302,13 @@ struct QuestStripView: View {
 
             Spacer(minLength: 0)
 
-            // Sağ taraf: claim durumu.
-            if vm.justClaimedCode == quest.code {
-                // Satır-içi kutlama (GoldTierRow morph dili).
-                HStack(spacing: 3) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: normalize(12), weight: .black))
-                    Text("+\(quest.rewardGold)g")
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                }
-                .foregroundStyle(Color.brandGold)
-                .transition(.scale(scale: 0.7).combined(with: .opacity))
-            } else if quest.claimed {
-                Text("DONE")
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                    .foregroundStyle(.colorTextDark.opacity(0.3))
-                    .tracking(1)
-            } else if quest.completed {
-                Button {
-                    hapticFeedback()
-                    vm.claim(quest.code)
-                } label: {
-                    Group {
-                        if vm.claimingCode == quest.code {
-                            ProgressView()
-                                .tint(Color.inkOnAccent)
-                                .scaleEffect(0.7)
-                        } else {
-                            Text(String(format: AppLocale.t("quest.claimGold"), quest.rewardGold))
-                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                                .tracking(0.8)
-                        }
-                    }
-                    .foregroundStyle(Color.inkOnAccent)
-                    .padding(.horizontal, normalizeWidth(10))
-                    .padding(.vertical, normalizeHeight(5))
-                    .background(Capsule().fill(Color.brandGold))
-                }
-                .buttonStyle(PrimaryCTAStyle())
-                .disabled(vm.claimingCode != nil)
-            } else {
-                Text("+\(quest.rewardGold)g")
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                    .foregroundStyle(Color.brandGold.opacity(0.5))
-            }
+            // Sağ taraf: claim durumu — AYRI FONKSİYONDA.
+            // ⚠ Neden ayrı: GO dalı eklenince zincir BEŞ dala çıktı ve
+            // derleyici `questRow`un dönüş tipini çıkaramadı ("no return
+            // statements ... to infer" — tip-çıkarım karmaşıklığının maskesi).
+            // Bu deponun kayıtlı sınıfı: `MainTabView`de aynı sınır için
+            // 5 sekme @ViewBuilder bloklarına ayrılmıştı. Görsel çıktı AYNI.
+            questRowTrailing(quest)
         }
         .padding(.horizontal, normalizeWidth(12))
         .padding(.vertical, normalizeHeight(8))

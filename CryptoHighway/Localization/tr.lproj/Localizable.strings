@@ -1755,6 +1755,8 @@
 "streak.hub.protocol" = "STREAK PROTOKOLÜ";
 "pnl.window.allTime" = "TÜM ZAMANLAR";
 "leaderboard.hallOfFame" = "ŞÖHRET SALONU";
+"leaderboard.self.unlisted" = "SEN · HENÜZ TAHTADA DEĞİLSİN";
+"leaderboard.self.unlisted.body" = "Tahtaya girilmez, KAZANILIR. Bir zincir oyna, adın bir koltuk alsın.";
 "lfa.equipment.title" = "LFA TEÇHİZATI";
 "lfa.equipment.subtitle" = "Teçhizat ve İstatistikler";
 "lfa.laser.harvestTitle" = "Laser Hasadı";
@@ -3034,6 +3036,7 @@
 "founder.timeLeft" = "%@ KALDI";
 "trial.effectiveMultiplier" = "%@x · DENEME";
 "quest.claimGold" = "+%dg TOPLA";
+"quest.go" = "GİT";
 "orders.youAre" = "SEN · %@";
 "identity.opensWith" = "%@ SAHİPLİĞİYLE AÇILIR";
 "identity.investiture" = "ARTIK %@ YOLUNDASIN";
