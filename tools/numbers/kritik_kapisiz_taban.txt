@@ -1,4 +1,28 @@
-6
+5
+# 5 = 2026-08-25 gece · 6 → 5 · GEREK-1166 (Gold kuru cırcırı)
+#   🔴 SON YÜRÜNEBİLİR KALEM KAPANDI. Kalan 5'in BEŞİ DE KVKK/İYS outreach
+#     hattıdır (0087·0088·0093·0094·0101) ve o hat HENÜZ YOK — olmayan bir
+#     hattı koruyan kapı kanıtlanamaz. Yani kritik-kapısız kolonunda
+#     YÜRÜNEBİLİR İŞ KALMADI; kalan tek şey DIŞ DÜNYA fazının açılması.
+#
+#   🔬 VE ÖLÇÜM PLANIN TAŞIYICI SAYISINI ÇÜRÜTTÜ — bu turun 12. yanılması.
+#     Plan aylardır "Ultimate $44.99 → 10.000.000 Gold = 222.272 Gold/$" diye
+#     taşıyordu ve K1 kararının TÜM gerekçesi o sayıydı. Gerçek: **225.000**
+#     Gold, yani **5.001 Gold/$** — iddia edilenin 1/44'ü.
+#     Bugünkü tablo: katalog en iyisi 2.503 (gold_tier3) · Pro 2.503 (TAM EŞİT,
+#     bir tavan gibi) · Ultimate 5.001 (2 katı).
+#
+#   NEDEN KAPI DEĞİL CIRCIR: kuralı bugün olduğu gibi dayatan bir test DONMUŞ
+#     bir Reader kararını (K1: "yeniden AÇILMAZ") ihlal işaretler ve doğduğu
+#     gün "sus" edilir. Hiç yazmamak ise sınırı serbest bırakır.
+#     ⇒ Taban 2.0, ARTAMAZ. Mevcut sapma belgelenmiş istisna; YENİ sapma yok.
+#
+#   Mutasyonlar cırcırın HER İKİ YÖNÜNÜ kanıtladı: grant büyüyünce kırmızı,
+#   KATALOG kötüleşince de kırmızı (kural yalnız grant'ı değil kataloğun
+#   kendisini de koruyor), grant iyileşince "taban bayat" kırmızı, seed zinciri
+#   kopunca vakum.
+#
+# ── (arşiv) önceki taban ──
 # 6 = 2026-08-25 gece · 7 → 6 · GEREK-1086 (refine muafiyeti genişlemez)
 #   YAZILAN KAPI — ve kural bir EKSİĞİ değil bir GENİŞLEMEYİ yasaklıyor.
 #   Korunan şey "YALNIZ" kelimesi: RefineMaster'ın muafiyeti mantıksal bir
