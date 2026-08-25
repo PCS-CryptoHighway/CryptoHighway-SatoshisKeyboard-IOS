@@ -1,4 +1,31 @@
-12
+11
+# 11 = 2026-08-25 gece · 12 → 11 · GEREK-0102 (pre-auth 'gerçek para yok' beyanı)
+#   YAZILAN KAPI — ve yine aynı aile: **beyan VARDI, koruması YOKTU.**
+#   Bugün tek bir yerde yaşıyor (`StartView` → `start_description`) ve o ekran
+#   zincirin ONUNCU karesi. Anahtarı sadeleştiren, taşıyan ya da StartView'ı
+#   atlatan (misafir · OAuth · deep-link) herhangi bir değişiklik zinciri
+#   BEYANSIZ bırakır — ve kaybolan şey ekranda GÖRÜNMEZ, çünkü kaybolan şey
+#   söylenmeyen bir cümledir. Apple 3.1.5(a)/2.3.1 + Authenticity-4.
+#
+#   Nöbet ÜÇ kaçış yolunu birden kapatır:
+#     · cümlenin sadeleşmesi (anahtar durur, beyan gider)
+#     · TR karşılığının EN KOPYASI olması (dosyada VAR görünür, Türkçe DEĞİL)
+#     · beyanın ANAHTARDAN ham literale düşmesi — TR cihazda çevrilmez, yani
+#       beyan Türk oyuncuya HİÇ ulaşmaz. Bu üçüncüsü sessizdir: EN'de her şey
+#       yerindedir, yalnız bir dil beyansız kalır.
+#   4 mutasyon, dördü de yakalandı.
+#
+#   🪞 VE NÖBET KENDİ İLK YAZIMINDA BİR KUSUR TAŞIYORDU: kapsam vakumunda
+#     `len(ZINCIR) - 1` toleransı vardı ve TAM O TOLERANS bir hatayı sakladı —
+#     `SignIn.swift` yolu yanlıştı, nöbet "5 ekran tarandı" deyip YEŞİL kaldı.
+#     Bir ekran sessizce kapsam dışındaydı. Tolerans kaldırıldı: ölçülmeyeni
+#     ölçülmüş gibi göstermek, hiç ölçmemekten kötüdür.
+#
+#   ⇒ Kalan 11: compliance 7 · ekonomi 4. Compliance 7'nin **5'i KVKK/İYS**
+#     (0087·0088·0093·0094·0101) — outreach hattı YOK, olmayan hattı koruyan
+#     kapı kanıtlanamaz. Yani gerçekten yürünebilir kalan: **6**.
+#
+# ── (arşiv) önceki taban ──
 # 12 = 2026-08-25 gece · 14 → 12 · GEREK-0927 (yazılan kapı) + GEREK-1134 (İKİZ)
 #   İKİ DÜŞÜŞ, İKİ FARKLI SEBEP — ve ayrı yazılmaları şart, çünkü biri iş
 #   ötekinden bambaşka bir şey öğretiyor:
