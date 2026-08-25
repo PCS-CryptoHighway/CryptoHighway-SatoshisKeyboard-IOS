@@ -132,6 +132,40 @@ def main() -> int:
                     "gerekçe bildirimi ZORUNLU API listesine koyar."
                 )
 
+            # ── GEREK-0057 · DEVICEID BEYANI (2026-08-25 eklendi)
+            #
+            # GEREK-0015 manifestin DOLU olduğunu sorar; GEREK-0057 daha dar
+            # ve daha sert bir şey ister: *"toplanan HER veri türü beyan
+            # edilmeli; DeviceID **Linked=true** olmalı."*
+            # Ölçüldü: kapı denetimi 0057'yi KRİTİK-KAPISIZ işaretlemişti ve
+            # haklıydı — bu dosya `DeviceID` kelimesini hiç aramıyordu.
+            #
+            # 🔴 NEDEN `Linked` ÖNEMLİ: bu uygulama cihaz kimliğini kullanıcı
+            # hesabına BAĞLIYOR (push token → `NotificationsDevice`, install_id
+            # → analytics). `Linked=false` beyan etmek, Apple'a "kimliğe
+            # bağlamıyoruz" demektir — dolu ama YANLIŞ bir manifest, boş
+            # manifestten daha kötüdür: ilki reddedilir, ikincisi GÜVEN verir.
+            if isinstance(ct, list) and ct:
+                dev = [
+                    t for t in ct
+                    if isinstance(t, dict)
+                    and t.get("NSPrivacyCollectedDataType", "").endswith("DeviceID")
+                ]
+                if not dev:
+                    ihlaller.append(
+                        f"{m.relative_to(IOS_KOK)}: `DeviceID` BEYAN EDİLMEMİŞ "
+                        "(GEREK-0057) — push token'ı ve install_id toplanıyor."
+                    )
+                else:
+                    for t in dev:
+                        if t.get("NSPrivacyCollectedDataTypeLinked") is not True:
+                            ihlaller.append(
+                                f"{m.relative_to(IOS_KOK)}: `DeviceID` "
+                                "`Linked` **true DEĞİL** (GEREK-0057) — cihaz "
+                                "kimliği hesaba bağlanıyor; aksini beyan etmek "
+                                "dolu ama YANLIŞ bir manifesttir."
+                            )
+
     # ── GEREK-0012 · Forge odds satın almadan ÖNCE
     forge = list((KAYNAK).rglob("QuantumForgeView.swift"))
     forge = [p for p in forge if "/build/" not in str(p)]

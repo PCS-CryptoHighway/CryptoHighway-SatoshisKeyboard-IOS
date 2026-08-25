@@ -37,11 +37,23 @@ final class SessionManager: ObservableObject {
     private var authHandle: AuthStateDidChangeListenerHandle?
     private var isStarted = false
 
-    /// E-posta doğrulaması zorunlu mu?
-    /// Eğer “doğrulama istemiyorum” dersen bunu false yapabilirsin.
-    /// ASLA false yapılmaz (MİSAFİR tasarımı §3.1): false, kapıyı TÜM
-    /// kullanıcılar için atlar ve ödül-sömürü kapısını sonuna kadar açar.
-    var requiresEmailVerification: Bool = true
+    /// E-posta doğrulaması zorunlu mu? — **GEREK-1283: ASLA kapatılamaz.**
+    ///
+    /// 🔴 BU SATIR `var`DI VE YORUMU KENDİ KURALIYLA ÇELİŞİYORDU (2026-08-25):
+    /// bir satır *"doğrulama istemiyorum dersen bunu false yapabilirsin"* diye
+    /// DAVET ediyor, bir sonraki satır *"ASLA false yapılmaz"* diyordu. Aynı
+    /// yorumda hem izin hem yasak. Ölçüldü: depoda buna atama yapan HİÇBİR yer
+    /// yok (tek okuma `:333`), yani `var` olmasının bir gerekçesi de yoktu.
+    ///
+    /// `let` YAPILDI — kural artık DERLEYİCİ tarafından çivili: kapatmak için
+    /// bu satırı değiştirmek gerekir, ve o değişiklik `email_dogrulama_kilidi_guard`
+    /// tarafından KIRMIZI yakar. Yasağı yorumdan yapıya taşımak, bu deponun
+    /// kayıtlı dersidir ([[feedback_hatirlamak_mekanizma_degil]]).
+    ///
+    /// NEDEN ASLA (MİSAFİR tasarımı §3.1): `false`, kapıyı TÜM e-postalı
+    /// kullanıcılar için atlar ve ödül-sömürü kapısını sonuna kadar açar —
+    /// doğrulanmamış e-postayla sınırsız hesap, sınırsız ilk-kullanıcı ödülü.
+    let requiresEmailVerification: Bool = true
 
     /// MİSAFİR S6 — bağlama kilidi (§1 Adım 7): linkWithCredential anında
     /// Firebase bayrağı hâlâ false'tur; araya giren herhangi bir evaluate

@@ -2,6 +2,12 @@
 """
 SİMÜLE KAPSAM NÖBETİ — "her fiyat yüzeyi işaretli mi?" (2026-08-22, PK-compliance-08)
 
+⚖ ÇİVİLEDİĞİ ANAYASA KURALI: **GEREK-0137** — *"Her trading yüzeyi SIMULATED
+çerçevesi taşımalı (watermark · SIM rozeti · footer)."* Kural adı 2026-08-25'te
+buraya YAZILDI: kapı zaten vardı ama anayasa kaydı `mevcutKapi: "YOK"` diyordu.
+İd'yi anmak bir üslup tercihi değil bir MEKANİZMADIR — `anayasa_kapi_kaydi_guard`
+bu satırı görüp kaydı kendi günceller, ve kayıt bir daha elle bakım istemez.
+
 ═══ KAPATILAN KUSUR ═════════════════════════════════════════════════════════
 History zinciri (HistoryView · HistoryDetailView · HistoryCard) fiyat
 gösteriyordu ve ÜÇÜNDE DE simüle işareti SIFIRDI:

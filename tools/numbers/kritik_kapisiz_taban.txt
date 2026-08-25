@@ -1,0 +1,28 @@
+32
+# KRİTİK KAPISIZ TABANI — anayasanın en ağır boşluğu (2026-08-25)
+#
+# CIRCIR: sayı ARTAMAZ. Düştükçe bu dosya AYNI COMMIT'te güncellenir.
+# Ölçüm: `kapi-dogrulama.json > kritikKapisiz` listesindeki kurallardan
+# bir KAPI DOSYASINDA (tools/ · tests/ · scripts/) adı anılmayanlar.
+#
+# 32 = 2026-08-25 (ilk taban). Denetim 46 demişti; ölçüm 32 buldu.
+#   ⚠ DÜŞÜŞÜN İKİ AYRI SEBEBİ VAR ve karıştırılmamalı:
+#   (a) BU TURDA YAZILAN KAPILAR — gerçek iş:
+#       GEREK-1283 `email_dogrulama_kilidi_guard` (güvenlik · `var`→`let`,
+#         kural artık DERLEYİCİ tarafından çivili)
+#       GEREK-0066 `disclaimer_kapanmaz_guard` (sunum yolu + kaçış yolu + tek çıkış)
+#       GEREK-0018/0019/0085 `para_isareti_guard` ($ ↔ P1X + SIMULATED çerçevesi)
+#       GEREK-0057 `submission_kapisi_guard` (DeviceID Linked=true eklendi)
+#       GEREK-0065 `olmayan_mekanik_guard` · GEREK-1194 abonelik testi (önceki tur)
+#   (b) BAYAT KAYIT DÜZELTMESİ — kapı ZATEN vardı, denetim görmemişti:
+#       GEREK-0014 · 0028 · 0137 · 0880 · 0920 · 0941
+#   ⇒ Bir cırcırın düşüşü tek başına "iş yapıldı" demek DEĞİLDİR; sebebi
+#     yazılmazsa ölçüm düzeltmesi erime gibi okunur.
+#
+# KALAN SINIF DAĞILIMI: güvenlik 1 · compliance 17 · ekonomi 14
+# SIRA (KATMAN 0.5.A): güvenlik → compliance (submission riski) → ekonomi.
+#
+# ⚠ SINIR: "kapıda anılıyor" ≠ "çivilenmiş". Bu sayı bir ADAY LİSTESİNİN
+#   boyudur, kanıt değil — tek kanıt mutasyondur.
+#
+# id: GEREK-0003, GEREK-0077, GEREK-0087, GEREK-0088, GEREK-0093, GEREK-0094, GEREK-0101, GEREK-0102, GEREK-0104, GEREK-0153, GEREK-0167, GEREK-0169, GEREK-0197, GEREK-0212, GEREK-0220, GEREK-0245, GEREK-0290, GEREK-0898, GEREK-0927, GEREK-0945, GEREK-0947, GEREK-1000, GEREK-1001, GEREK-1051, GEREK-1080, GEREK-1081, GEREK-1086, GEREK-1134, GEREK-1166, GEREK-1214, GEREK-1250, GEREK-1353
