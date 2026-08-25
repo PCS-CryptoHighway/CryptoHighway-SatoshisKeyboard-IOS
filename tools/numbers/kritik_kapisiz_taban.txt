@@ -1,4 +1,37 @@
-15
+14
+# 14 = 2026-08-25 gece · 15 → 14 · GEREK-1353 (nakit→Gold aklama rayı)
+#   🔴 DÜŞÜŞÜN SEBEBİ: YAZILAN KAPI — bayat kayıt DEĞİL. Kalem gerçekten
+#     açıktı ve `kritikKapisiz` listesindeki TEK `guvenlik` sınıfı kuraldı.
+#
+#   ⚠ VE BU KALEM PLANDA "READER'IN ELİNDE" YAZIYORDU — yanlıştı. §4.10.A üç
+#     soruluk testi: Apple/3.kişi/TME? HAYIR · ekonomi/prod verisi? EVET
+#     ⇒ route = OLCUM, yani ölçüm karar verir ve Reader'a SORULMAZ. Aynı hata
+#     bu oturumda ÜÇ kalemde (§4l · §4m · §4h) yapıldı; düzelten şey benim
+#     hatırlamam değil, TABLONUN KENDİSİ oldu.
+#
+#   ÖLÇÜM PLANIN ÖNERDİĞİ SEÇENEĞİ ÇÜRÜTTÜ: (b) "master/equipment sınıfını
+#     komple yasakla" YANLIŞTI — `lfa.drop.ts` drop havuzunu TÜM aktif Item
+#     tablosundan seçiyor ⇒ FIRE_MASTER hem satın alınabiliyor HEM DÜŞEBİLİYOR.
+#     Sınıfı yasaklamak oyuncunun DÜRÜST KAZANILMIŞ kopyasının ilanını da
+#     engellerdi. ⇒ Ayrım SINIFTA değil, o KOPYANIN GELİŞİNDE.
+#
+#   İnen: `UserItem.origin` + migration 20260825150000 + `createStoreItem`
+#     reddi (PURCHASED_ITEM_NOT_TRADABLE) + tests/store/nakit-gold-rayi.test.ts
+#     (4 test · 3 mutasyon: kapı söküldü / köken cırcırı söküldü / varsayılan
+#     PURCHASE — üçü de TAM ilgili testi kırdı).
+#     Köken bilgisi UYDURULMADI: `applyMutationTx` zaten `source:'IAP'` taşıyordu.
+#
+#   ⚠ AÇIK BIRAKILAN YARISI GİZLENMİYOR: ray BUGÜNDEN İLERİYE kapalı, GEÇMİŞE
+#     açık. Prod: 768/768 satır EARNED (kolon yeni), ve 2 gerçek PACK satın
+#     alması item vermiş ⇒ 4 satır nakitle geldiği hâlde "kazanılmış" görünüyor.
+#     Onarım scripti yazıldı ve DRY_RUN'la ÖLÇÜLDÜ
+#     (`scripts/backfill-useritem-origin.ts`, sunucu deposu) ama KOŞULMADI:
+#     bu bir HAK KISITLAMASIDIR (o iki oyuncunun bugün ilan edebildiği kopya
+#     ilan edilemez olur) ve hak kısıtlaması görünür + onaylı koşar.
+#     Kalem bu satır kapanana kadar YARIM sayılır — cırcır 14'e o yüzden indi,
+#     13'e değil.
+#
+# ── (arşiv) önceki taban ──
 # 15 = 2026-08-25 akşam · 16 → 15 · GEREK-0245 (abonelik 'Expires' yasağı)
 #   🔴 BU DÜŞÜŞ GERÇEK İŞTİR — bayat kayıt DEĞİL. Kalem D-2'de tek tek
 #     doğrulanırken GERÇEKTEN AÇIK çıktı ve üstelik CANLI BİR İHLAL buldu:
