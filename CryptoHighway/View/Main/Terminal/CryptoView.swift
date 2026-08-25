@@ -578,7 +578,7 @@ struct CryptoView: View {
             // (24px master taban ile); likidasyon/coronation'dan hafif kalır.
             NotificationCenter.default.post(
                 name: .screenShake,
-                object: CGFloat(min(0.55, 0.22 + Double(payload.leverage) / 400.0))
+                object: TraumaScale.orderOpen(leverage: payload.leverage)
             )
         }
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır

@@ -372,9 +372,11 @@ struct RealizeSpec: Identifiable {
         // (pnlUsd = mutlak risk edilen) ekseninde ölçekle: büyük pozisyon likidasyonu
         // daha ağır iner. Yalnız likidasyon; disiplinli/manuel kayıp sarsmaz. Dürüst-
         // eğitici ağırlık (dark-pattern DEĞİL); ölçek (/4000) cihazda tunable.
-        let hurtShake: CGFloat = isLiq
-            ? CGFloat(min(0.72, 0.45 + min(0.27, abs(p.pnlUsd) / 4000.0)))
-            : 0
+        // Formül `TraumaScale.liquidation(riskUsd:)`e taşındı — BİREBİR aynı
+        // (0.45 taban · 0.72 tavan · /4000 ölçek). Sayı burada değil merdivende
+        // yaşıyor ki likidasyonun MUGETSU'dan ağır, supernova'dan hafif olduğu
+        // TEK yerden okunabilsin.
+        let hurtShake: CGFloat = isLiq ? TraumaScale.liquidation(riskUsd: p.pnlUsd) : 0
         let lessonLine: String? = firstHurt
             ? AppLocale.t("pnl.lesson.firstFall")
             : firstTriumph
@@ -813,7 +815,7 @@ struct RealizePopView: View {
         // olmalı eskisi gibi"). Omegatsu ceremony .traumaShake() DIŞINDA olduğu için
         // (MainTabView) bu shake'ten ETKİLENMEZ → ceremony sabit, dünya sarsılır.
         if spec.magnitude == .massive {
-            NotificationCenter.default.post(name: .screenShake, object: CGFloat(0.6))
+            NotificationCenter.default.post(name: .screenShake, object: TraumaScale.massiveGain)
         }
 
         // .massive kâr FİNISHER'ı — doktrin çapraz süpürme (tek atış, sonra snap).

@@ -240,7 +240,9 @@ private struct PurchaseAscensionOverlay: View {
         SFXManager.shared.playEnhanced(sting, haptic: isSupernova ? .heavy : .successPop)
         AmbienceManager.shared.duck(to: 0.08, restoreAfter: 3.0)
         // Foundations of Feel — taç giyme ekranı sarsar (üst tier = daha ağır).
-        NotificationCenter.default.post(name: .screenShake, object: CGFloat(isSupernova ? 0.85 : 0.4))
+        NotificationCenter.default.post(name: .screenShake,
+                                        object: isSupernova ? TraumaScale.supernova
+                                                            : TraumaScale.purchase)
 
         // Dim + pillar erupts.
         withAnimation(.easeOut(duration: 0.28)) { dim = 1 }

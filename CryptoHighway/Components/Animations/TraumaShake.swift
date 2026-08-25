@@ -50,6 +50,28 @@ struct TraumaShakeModifier: ViewModifier {
             .onReceive(NotificationCenter.default.publisher(for: .screenShake)) { note in
                 // Ayarlardan kapatılabilir + kalite intensity çarpanı.
                 guard !reduceMotion, EffectsSettings.screenShakeOn else { return }
+                #if DEBUG
+                // Merdiven kendini sınar (muhur.py deseni) — sözlük bozuksa
+                // sessiz kalmaz. Yalnız DEBUG; Release davranışı birebir aynı.
+                if !TraumaScale.merdivenSinandi {
+                    TraumaScale.merdivenSinandi = true
+                    // Tanı SEMBOL + SAYI basar; cümle kurmaz, glif taşımaz
+                    // (ikisi de nöbetli sınıf ve bir tanı metni ekrana sızabilir).
+                    switch TraumaScale.dogrula() {
+                    case .sirasiz(let i):
+                        let m = TraumaScale.merdiven
+                        print("TraumaScale", m[i - 1].ad, m[i - 1].deger, m[i].ad, m[i].deger)
+                    case .tavanKirpilir(let i):
+                        let m = TraumaScale.merdiven
+                        print("TraumaScale", m[i].ad, m[i].deger)
+                    case .none:
+                        break
+                    }
+                }
+                #endif
+                // ⚠ Varsayılan `0.4` = `TraumaScale.purchase` DEĞİL: bu, object'i
+                // OKUNAMAYAN bir post'un düşeceği yer. Merdivenin bir basamağı
+                // değil, bozuk çağrının sığınağıdır — o yüzden sözlükten gelmez.
                 let mag = min(1.0, max(0.1, (note.object as? CGFloat) ?? 0.4))
                 // Denetim fix (HIGH, build 206) — master taban 10px ile en şiddetli
                 // olay bile ~7px tepe yapıyordu (MLBB 10-30px sınıfının ALTINDA →

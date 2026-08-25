@@ -171,7 +171,7 @@ struct AchievementCelebrationHost: View {
         if payload.isMilestone {
             // TROPHY SLAM — ekran darbesi (impact). screenShakeOn gate + kalite
             // intensity çarpanı TraumaShakeModifier'da; kapalıysa no-op.
-            NotificationCenter.default.post(name: .screenShake, object: CGFloat(0.5))
+            NotificationCenter.default.post(name: .screenShake, object: TraumaScale.achievement)
             if let worn {
                 SFXManager.shared.playEnhanced(worn.sting, haptic: .heavy)
             } else {
