@@ -1,4 +1,38 @@
-9
+8
+# 8 = 2026-08-25 gece · 9 → 8 · GEREK-0945 (işlem sahiplenme)
+#   YAZILAN KAPI — ve nöbet yazılırken KENDİ İKİ KUSURUNU verdi. İkisi de
+#   kayda geçer, çünkü ikisi de bu deponun kayıtlı derslerinin tekrarıydı:
+#
+#   🪞 KUSUR-1 · ÜÇ KALEMİ YANLIŞ SUÇLADI ve suçlama İKNA EDİCİYDİ:
+#     `productID: product.id,` satırları GERÇEKTEN vardı. Ama üçü de
+#     `AnalyticsManager.trackPurchase(...)` içindeydi — TELEMETRİ, POST değil.
+#     Ve telemetride `product.id` DOĞRU olandır: oyuncunun neye TIKLADIĞINI
+#     ölçüyoruz, sunucuya ne iddia ettiğimizi değil.
+#     ⇒ Kapı GEVŞETİLMEDİ, DAHA DOĞRU yapıldı: `product.id` yalnız bir
+#       PurchaseService POST çağrısının argüman listesindeyse ihlal sayılıyor
+#       (parantez eşleme ile bağlam okunuyor).
+#
+#   🪞 KUSUR-2 · ALAN ADI LİSTESİNİ ELLE YAZDIM ve hemen yanıldı:
+#     `productId|productID|packProductId|caravanItemId` yazmıştım; gerçek kod
+#     abonelik yolunda `storeProductId` kullanıyordu ⇒ nöbet DOĞRU kodu ihlal
+#     saydı. ⇒ Liste silindi, desen türetildi (`\w*[Pp]roduct\w*`).
+#     [[feedback_hatirlamak_mekanizma_degil]]: kapsamı SAYMA, DESENDEN TÜRET.
+#
+#   KURALIN KENDİSİ: `purchase()` her zaman az önce seçilen ürünü DÖNDÜRMEZ —
+#   kuyrukta bitirilmemiş eski bir işlem varsa ONU döndürür. Bedeli tek bir
+#   hatalı grant değil: sunucu bütünlük kontrolü reddeder, işlem asla
+#   bitirilemez ve KİLİT KENDİNİ BESLER (ödeme alınmış, ürün gelmez).
+#
+#   İKİ DOĞRU DESEN VAR ve nöbet ikisini de tanır (A-REDDET 3 · B-SAHİPLENME 4).
+#   Yalnız A'yı arayan bir nöbet B'yi yanlış suçlardı — ve yanlış suçlayan kapı
+#   ilk alarmda "sus" edilir, yani bir daha hiçbir şeyi korumaz.
+#   4 mutasyon: sahte iddia · doğrulama söküldü · REDDET kapısı söküldü ·
+#   IAPManager API'si yeniden adlandırıldı (vakum).
+#
+#   ⇒ Kalan 8: compliance 6 (5'i KVKK/İYS, hat YOK) · ekonomi 2.
+#     GERÇEKTEN YÜRÜNEBİLİR: **3** (0077 · 1086 · 1166).
+#
+# ── (arşiv) önceki taban ──
 # 9 = 2026-08-25 gece · 11 → 9 · GEREK-0220 (loot box) + GEREK-1250 (KISMEN)
 #   · GEREK-0220 LOOT BOX — YAZILAN KAPI. Tanım işin yarısıydı: loot box =
 #     PARAYLA ALINAN **ve** içeriği RASTGELE olan ürün; iki koşul birden.
