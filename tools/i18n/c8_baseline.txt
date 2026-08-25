@@ -1,4 +1,4 @@
-131
+126
 # ulasilabilir: 57
 # hedef: 74 · tarih: 2026-10-31
 # strings_doctor C8 tabanı — ham Text("nesir") sayısı.
@@ -64,3 +64,6 @@
 # 2026-08-23 · MANDAL: ulasilabilir 57 → 56 kilitlendi [agac: kirli].
 # 2026-08-23 · SAHTE KİLİT GERİ ALINDI: 130 → 131. Düşüş kirli ağaçta ölçülmüştü (mutasyon/yarım iş) ve sayı tam kilitten önceki değerine döndü — regresyon DEĞİL.
 # 2026-08-23 · ULAŞILABİLİR SAHTE KİLİT GERİ ALINDI: 56 → 57 (kirli ağaçta ölçülmüştü).
+# 2026-08-25 · MANDAL: taban 131 → 129 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-08-25 · MANDAL: taban 129 → 127 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-08-25 · MANDAL: taban 127 → 126 — strings_doctor otomatik kilitledi [agac: kirli].

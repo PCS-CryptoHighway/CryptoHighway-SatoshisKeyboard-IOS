@@ -159,8 +159,6 @@
 "Friends" = "Arkadaşlar";
 "Requests" = "İstekler";
 "Retry" = "Yeniden dene";
-"No friends yet" = "Henüz arkadaş yok";
-"Add players you meet to unlock matchmaking\n bonuses and team up faster." = "Eşleştirme bonuslarının kilidini açmak ve daha hızlı ekip kurmak için tanıştığınız oyuncuları ekleyin.";
 "No requests yet" = "Henüz istek yok";
 "You will see your requests here once someone invites you." = "Birisi sizi davet ettiğinde isteklerinizi burada göreceksiniz.";
 "Remove friend?" = "Arkadaş kaldırılsın mı?";
@@ -181,7 +179,6 @@
 "Notifications" = "Bildirimler";
 "Mark all as read" = "Hepsini okundu işaretle";
 "You Have No Notifications Yet" = "Yeni Bir Bildiriminiz Yok";
-"You will see notifications here when they are any" = "Herhangi bir bildirim olduğunda burada bildirimleri göreceksiniz";
 "Read All" = "Tümünü Oku";
 
 //Profile View
@@ -567,7 +564,6 @@
 "AGAIN." = "TEKRAR.";
 "Achievements" = "Başarılar";
 "Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed." = "Eşit-seviye kurban + 5 Boost Scroll = %100 garantili.";
-"Add players you meet to get matchmaking bonuses." = "Tanıştığın oyuncuları ekle, eşleştirme bonusları kazan.";
 "Attach" = "Ekle";
 "BUY FROM MARKET" = "MARKETTEN AL";
 "Barbell Mode" = "Barbell Modu";
@@ -629,7 +625,6 @@
 "No items in your\n inventory!" = "Envanterinde\n eşya yok!";
 "No items yet.\n Explore the market to start trading." = "Henüz eşya yok.\n Marketi keşfet, alım-satıma başla.";
 "No marketplace activity yet" = "Henüz marketplace aktivitesi yok";
-"No notifications yet" = "Henüz bildirim yok";
 "No offline earnings available yet. Come back later!" = "Henüz çevrimdışı kazanç yok. Sonra dön!";
 "No postitions found." = "Pozisyon bulunamadı.";
 "No profits available to harvest right now." = "Şu an toplanacak kar yok.";

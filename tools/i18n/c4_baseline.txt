@@ -1,4 +1,4 @@
-760
+755
 # strings_doctor C4 tabanı — CÜMLE-ANAHTAR (anahtarın kendisi bir cümle).
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir: yeni sayıyı buraya yaz.
 #
@@ -29,3 +29,4 @@
 #   ölçülmüyordu: bugün 780 olsa da hiçbir şey kırmızıya dönmezdi. C8/C9/C10/
 #   C11/C12/C13'ün altı taban dosyası vardı; C4'ünki eksikti.
 #   Sayı bugün ARTMADI — ÖLÇÜLEBİLİR oldu.
+# 2026-08-25 · MANDAL: taban 760 → 755 — strings_doctor otomatik kilitledi [agac: kirli].

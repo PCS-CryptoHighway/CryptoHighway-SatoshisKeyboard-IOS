@@ -163,8 +163,6 @@
 "Friends" = "Friends";
 "Requests" = "Requests";
 "Retry" = "Retry";
-"No friends yet" = "No friends yet";
-"Add players you meet to unlock matchmaking\n bonuses and team up faster." = "Add players you meet to unlock matchmaking\n bonuses and team up faster.";
 "No requests yet" = "No requests yet";
 "You will see your requests here once someone invites you." = "You will see your requests here once someone invites you.";
 "Remove friend?" = "Remove friend?";
@@ -186,7 +184,6 @@
 "Notifications" = "Notifications";
 "Mark all as read" = "Mark all as read";
 "You Have No Notifications Yet" = "You Have No Notifications Yet";
-"You will see notifications here when they are any" = "You will see notifications here when they are any";
 "Read All" = "Read All";
 
 //Profile View
@@ -629,7 +626,6 @@
 "AGAIN." = "AGAIN.";
 "Achievements" = "Achievements";
 "Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed." = "Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.";
-"Add players you meet to get matchmaking bonuses." = "Add players you meet to get matchmaking bonuses.";
 "Attach" = "Attach";
 "BUY FROM MARKET" = "BUY FROM MARKET";
 "Barbell Mode" = "Barbell Mode";
@@ -691,7 +687,6 @@
 "No items in your\n inventory!" = "No items in your\n inventory!";
 "No items yet.\n Explore the market to start trading." = "No items yet.\n Explore the market to start trading.";
 "No marketplace activity yet" = "No marketplace activity yet";
-"No notifications yet" = "No notifications yet";
 "No offline earnings available yet. Come back later!" = "No offline earnings available yet. Come back later!";
 "No postitions found." = "No positions found.";
 "No profits available to harvest right now." = "No profits available to harvest right now.";

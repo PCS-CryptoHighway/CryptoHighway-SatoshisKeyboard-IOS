@@ -243,10 +243,24 @@ struct ProfileItem: View {
                 ProgressView().tint(.colorPrimary2)
                     .padding(.top, normalizeHeight(12))
             } else if userVM.userItems.isEmpty {
-                Text("No Items Yet!")
-                    .font(.dmSans(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
-                    .padding(.top, normalizeHeight(12))
+                // ÜÇÜNCÜ İKİZ (2026-08-25) — aynı desen, üçüncü kez: bu kart
+                // "No Items Yet!" diye tek bir satır yazıyordu; SEBEP yok,
+                // yönlendiren kapı yok. Kanonik ikizi `Inventory` ekranında ve
+                // dört parçayı da taşıyor (glif · başlık · sebep · buton).
+                // Kart bir ÖNİZLEMEDİR, o yüzden butonu tekrarlamaz — ama
+                // SEBEBİ söylemek zorundadır (GEREK-2493): oyuncu neden boş
+                // olduğunu burada da öğrenir, tam ekranda yeniden öğrenmez.
+                VStack(spacing: normalizeHeight(4)) {
+                    Text(AppLocale.t("empty.inventory.title"))
+                        .font(.dmSans(normalize(12), weight: .regular))
+                        .foregroundStyle(.colorTextMutedDark2)
+
+                    Text(AppLocale.t("empty.inventory.body"))
+                        .font(.dmSans(normalize(12), weight: .regular))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.top, normalizeHeight(12))
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(spacing: normalizeHeight(8)) {
@@ -276,12 +290,34 @@ struct ProfileItem: View {
                 ProgressView().tint(.colorPrimary2)
                     .padding(.top, normalizeHeight(12))
             } else if friendsVM.friends.isEmpty {
+                // 🔴 GEREK-0065 (2026-08-25) — BURASI OLMAYAN BİR MEKANİK VAAT
+                // EDİYORDU: "Add players you meet to get **matchmaking
+                // bonuses**." Oyunda eşleştirme bonusu diye bir şey YOK; ve
+                // dahası, istek GÖNDERME yolu da yok (`FeatureGate` kaydı:
+                // istemcide gönderen yol bulunmuyor) — yani ekran oyuncudan
+                // yapması İMKÂNSIZ bir şey istiyor, karşılığında uydurma bir
+                // ödül vaat ediyordu.
+                //
+                // ⚠ VE YALAN ÇEVRİLMİŞTİ — ölçüm bunu düzeltti: ilk teşhisim
+                // "ham EN literal" idi, YANLIŞTI. Dize tabloda İKİ VARYANTLA ve
+                // İKİ DİLDE duruyordu ("…eşleştirme bonusları kazan." ve
+                // "…daha hızlı ekip kurmak için…"). Yani kusur çeviri eksikliği
+                // değil; uydurma mekanik özenle Türkçeye de taşınmıştı.
+                //
+                // ⚠ VE DÜRÜST İKİZİ ZATEN YAZILIYDI ([[feedback_ikiz_ekran]]):
+                // `Friends.swift` aynı boşluğu `friends.empty.*` NOKTA-anahtarıyla
+                // DOĞRU anlatıyor ("Sending friend requests is not in the app").
+                // Bu kart ise kendi CÜMLE-anahtarını yazmıştı — F3.2'nin
+                // yasakladığı desen, ve mükerrer dize ailesinin doğum yeri.
+                // Yeni dize YAZILMADI; kanonik çift kullanıldı, ölü kalanlar
+                // aynı commit'te tablodan SİLİNDİ (yalan tabloda kalırsa bir
+                // sonraki yüzey onu yeniden kullanır).
                 VStack {
-                    Text("No friends yet")
+                    Text(LocalizedStringKey("friends.empty.title"))
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
 
-                    Text("Add players you meet to get matchmaking bonuses.")
+                    Text(LocalizedStringKey("friends.empty.reason"))
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                         .multilineTextAlignment(.center)
@@ -314,12 +350,22 @@ struct ProfileItem: View {
                 ProgressView().tint(.colorPrimary2)
                     .padding(.top, normalizeHeight(12))
             } else if userVM.notificationsItems.isEmpty {
+                // AYNI KUSURUN İKİZİ (2026-08-25) — arkadaş bloğuyla birebir
+                // aynı desen: bu kart kendi CÜMLE-anahtarını yazmış, ithal
+                // ekranı (`Notifications.swift`) ise kanonik `notif.list.empty.*`
+                // NOKTA-anahtarını kullanıyor. İki dize ailesi, aynı boşluk.
+                // Ve buradaki kopya SEBEP söylemiyordu — üstelik cümlesi
+                // bozuktu: "…here when they are any". Kanonik gövde ise ne
+                // geleceğini SAYIYOR: "Streak hatırlatmaları, leaderboard
+                // kazançları ve sistem güncellemeleri burada görünür."
+                // Boş durum yasası (GEREK-2493) sebep ister; cümle-anahtar
+                // onu vermiyordu, nokta-anahtar veriyor.
                 VStack {
-                    Text("No notifications yet")
+                    Text(AppLocale.t("notif.list.empty.title"))
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
 
-                    Text("You will see notifications here when they are any")
+                    Text(AppLocale.t("notif.list.empty.body"))
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                         .multilineTextAlignment(.center)
