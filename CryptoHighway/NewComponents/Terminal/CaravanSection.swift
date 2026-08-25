@@ -723,7 +723,8 @@ struct CaravanSection: View {
                     if let expiryDate = sub?.expiryDate {
                         statusChip(
                             icon: "calendar",
-                            text: formattedExpiry(expiryDate),
+                            text: formattedExpiry(expiryDate,
+                                                  isAutoRenewing: sub?.isAutoRenewing ?? false),
                             tint: primary
                         )
                     }
@@ -828,16 +829,45 @@ struct CaravanSection: View {
     }
 
     /// "expiry → '3 days left' / '21 Mart' okuma.
-    private func formattedExpiry(_ date: Date) -> String {
+    /// 🔴 İKİZ EKRAN KUSURU KAPANDI (2026-08-25 · GEREK-0245).
+    ///
+    /// `SubscriptionStatus` bu kusuru çoktan düzeltmişti — orada etiket DURUMU
+    /// okuyor (`isAutoRenewing ? "Renews" : "Expires"`) ve gerekçesi yazılı:
+    /// *"ödemiş abone 'aboneliğim bitiyor' sanıp ya iptal eder ya ikinci kez
+    /// satın alır."* Ama BU YÜZEY aynı tarihi basıyor ve durumu HİÇ SORMUYORDU:
+    /// otomatik yenilenen bir abonelikte kart **"Expires today" / "Bugün
+    /// doluyor"** yazıyordu.
+    ///
+    /// ⚠ Bu tam olarak [[feedback_ikiz_ekran]]ın tanımı: *tek yerde kapatılan
+    /// kusur İKİZİNDE yaşar.* Ve ikizi bulan şey bir denetim değil, kuralın
+    /// kendi ikinci yarısıydı — GEREK-0245 birebir *"iki yüzey tek formülü
+    /// kullanmalı"* diyor.
+    ///
+    /// ⚠ SAYI DEĞİŞMEDİ: aynı tarih, aynı gün sayısı, aynı biçim. Değişen
+    /// yalnız ADIN doğru olması.
+    private func formattedExpiry(_ date: Date, isAutoRenewing: Bool) -> String {
         let interval = date.timeIntervalSinceNow
         let days = Int(interval / 86400)
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM d"
+
+        // ⚠ YENİLENEN ABONELİKTE GÜN SAYACI YOK — ve bu bir sadeleştirme değil,
+        // ANLAMIN kendisi: "3 gün kaldı" bir ACİLİYET cümlesidir ve yenilenen
+        // bir abonelikte aciliyet YOKTUR. Oyuncunun bilmesi gereken tek şey
+        // TARİHTİR. (Yan kazanç: C19 çoğul-kaçak cırcırı artmıyor — yeni bir
+        // elle-dallanmış `.day`/`.days` çifti doğmuyor.)
+        if isAutoRenewing {
+            return days <= 0
+                ? AppLocale.t("caravan.renews.today")
+                : AppLocale.t("caravan.renews.until", formatter.string(from: date))
+        }
+
+        // BİTEN abonelikte gün sayacı KALIR: orada aciliyet gerçektir.
         if days <= 0 {
             return AppLocale.t("caravan.expiry.today")
         } else if days <= 30 {
             return AppLocale.t(days == 1 ? "caravan.expiry.day" : "caravan.expiry.days", days)
         } else {
-            let formatter = DateFormatter()
-            formatter.dateFormat = "MMM d"
             return AppLocale.t("caravan.expiry.until", formatter.string(from: date))
         }
     }

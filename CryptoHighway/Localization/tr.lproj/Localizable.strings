@@ -2529,6 +2529,8 @@
 "caravan.expiry.day" = "%d gün kaldı";
 "caravan.expiry.days" = "%d gün kaldı";
 "caravan.expiry.until" = "%@ tarihine kadar";
+"caravan.renews.today" = "Bugün yenileniyor";
+"caravan.renews.until" = "%@ tarihinde yenilenir";
 "caravan.premium.body" = "Aylık planlar. Ne teslim ettikleri, ödemeden ÖNCE yazılıdır.";
 "caravan.openPlans" = "Planları aç";
 

@@ -1,67 +1,80 @@
-16
-# KRİTİK KAPISIZ TABANI — anayasanın en ağır boşluğu
-#
-# CIRCIR: sayı ARTAMAZ. Düştükçe bu dosya AYNI COMMIT'te güncellenir.
-#
-# 16 = 2026-08-25 akşam · 32 → 16 (YARISI)
-#   🔴 BU DÜŞÜŞÜN TAMAMI **BAYAT KAYIT DÜZELTMESİDİR** — bu turda TEK BİR YENİ
-#      KAPI YAZILMADI. Ve bu, düşüşün değerini azaltmaz, ANLAMINI değiştirir:
-#      kapılar ZATEN vardı, kayıt onları görmüyordu.
-#
-#   Doğrulanan 15 kalem (kapının GÖVDESİ okundu, kuralı ölçtüğü görüldü):
-#     GEREK-1000·1001·0898 → tests/lfa/lfa-freeze.test.ts ("LFA DONUKLUK ÇİVİSİ":
-#       ACTIONS {Normal 1 · Dash 3 · Onegetsu 10} · drop 0.00009…0.0999 · SCALAR 0.0001)
-#     GEREK-0167·0169·1080·1081 → tests/refinement/forge-maliyet-ve-taban.test.ts
-#       (calcBaseChance EĞRİ: %100 taban · 0.0748 erime · Math.max(chance,25))
-#     GEREK-0003 → auth_saglayici_esitlik_guard.py
-#     GEREK-0104 → simulated_kapsam_guard.py + sim_cercevesi_guard.py
-#     GEREK-0153 → lfa-only-mount.test.ts
-#     GEREK-0197 → forge_para_beyani_guard.py
-#     GEREK-0212 → bot-reward-exclusion.test.ts
-#     GEREK-0290 → pazarlama-rizasi-{verme,kapisi,tek-kaynak}.test.ts
-#     GEREK-1051 → iap_contract_guard.py (`merged` · IAPManager:227-229)
-#     GEREK-1214 → store-promise-parity.test.ts (SubscriptionCompareStrip)
-#   + GEREK-0947 → KISMEN (tablo sözleşmesi ölçülüyor, "grant tx'inin DIŞINDA"
-#       yarısı ÖLÇÜLMÜYOR — bir mutasyon onu tx İÇİNE alsa test yeşil kalır)
-#
-#   ⚠ VE NÖBETİN KENDİ VAKUM KORUMASI BU İŞİ ENGELLEDİ, düzeltildi: eski eşik
-#     KAPISIZ sayısı 40'ın altına düşerse "vakum" diyordu — yani cırcırın
-#     DÜŞÜRMEYE ÇALIŞTIĞI sayıyı koruyordu. *Bir korumanın, koruduğu şeyin
-#     ilerlemesini engellemesi, korumanın yanlış eksende olduğunun kanıtıdır.*
-#     Yeni eksen: kritik kalemlerin TOPLAMI (kapılı+kapısız) — kaynak kırpılırsa
-#     o düşer, meşru iş onu düşürmez.
-#
-#   KALAN 16: compliance 9 · ekonomi 6 · guvenlik 1
-#     · 5'i KVKK/İYS outreach — HAT YOK (DIŞ DÜNYA fazı), yazılı borç
-#     · 1'i GEREK-1353 — READER kararı (§4h)
-#     · 10'u D-2'de tek tek doğrulanacak (0077·0102·0220·0245·0880·0927·
-#       0945·1086·1134·1166)
+15
+# 15 = 2026-08-25 akşam · 16 → 15 · GEREK-0245 (abonelik 'Expires' yasağı)
+#   🔴 BU DÜŞÜŞ GERÇEK İŞTİR — bayat kayıt DEĞİL. Kalem D-2'de tek tek
+#     doğrulanırken GERÇEKTEN AÇIK çıktı ve üstelik CANLI BİR İHLAL buldu:
+#     `SubscriptionStatus` durumu okuyordu (`isAutoRenewing ? Renews : Expires`)
+#     ama İKİZİ `CaravanSection` okumuyordu — otomatik yenilenen abonelikte
+#     kart "Expires today / Bugün doluyor" yazıyordu. Ödemiş abone kendi
+#     kartında aboneliğinin bittiğini okuyordu.
+#     ⇒ [[feedback_ikiz_ekran]]: tek yerde kapatılan kusur İKİZİNDE yaşar.
+#   İnen: `abonelik_bitis_dili_guard` (PENCERE bazlı — dosya bazlı arama
+#     mutasyonu İKİ KEZ kaçırdı; dosyada başka bir erişim varken tarihi basan
+#     satır durumu hiç sormasa bile 'temiz' görünüyordu).
 #
 # ── (arşiv) önceki taban ──
-# # KRİTİK KAPISIZ TABANI — anayasanın en ağır boşluğu (2026-08-25)
+# # KRİTİK KAPISIZ TABANI — anayasanın en ağır boşluğu
 # #
 # # CIRCIR: sayı ARTAMAZ. Düştükçe bu dosya AYNI COMMIT'te güncellenir.
-# # Ölçüm: `kapi-dogrulama.json > kritikKapisiz` listesindeki kurallardan
-# # bir KAPI DOSYASINDA (tools/ · tests/ · scripts/) adı anılmayanlar.
 # #
-# # 32 = 2026-08-25 (ilk taban). Denetim 46 demişti; ölçüm 32 buldu.
-# #   ⚠ DÜŞÜŞÜN İKİ AYRI SEBEBİ VAR ve karıştırılmamalı:
-# #   (a) BU TURDA YAZILAN KAPILAR — gerçek iş:
-# #       GEREK-1283 `email_dogrulama_kilidi_guard` (güvenlik · `var`→`let`,
-# #         kural artık DERLEYİCİ tarafından çivili)
-# #       GEREK-0066 `disclaimer_kapanmaz_guard` (sunum yolu + kaçış yolu + tek çıkış)
-# #       GEREK-0018/0019/0085 `para_isareti_guard` ($ ↔ P1X + SIMULATED çerçevesi)
-# #       GEREK-0057 `submission_kapisi_guard` (DeviceID Linked=true eklendi)
-# #       GEREK-0065 `olmayan_mekanik_guard` · GEREK-1194 abonelik testi (önceki tur)
-# #   (b) BAYAT KAYIT DÜZELTMESİ — kapı ZATEN vardı, denetim görmemişti:
-# #       GEREK-0014 · 0028 · 0137 · 0880 · 0920 · 0941
-# #   ⇒ Bir cırcırın düşüşü tek başına "iş yapıldı" demek DEĞİLDİR; sebebi
-# #     yazılmazsa ölçüm düzeltmesi erime gibi okunur.
+# # 16 = 2026-08-25 akşam · 32 → 16 (YARISI)
+# #   🔴 BU DÜŞÜŞÜN TAMAMI **BAYAT KAYIT DÜZELTMESİDİR** — bu turda TEK BİR YENİ
+# #      KAPI YAZILMADI. Ve bu, düşüşün değerini azaltmaz, ANLAMINI değiştirir:
+# #      kapılar ZATEN vardı, kayıt onları görmüyordu.
 # #
-# # KALAN SINIF DAĞILIMI: güvenlik 1 · compliance 17 · ekonomi 14
-# # SIRA (KATMAN 0.5.A): güvenlik → compliance (submission riski) → ekonomi.
+# #   Doğrulanan 15 kalem (kapının GÖVDESİ okundu, kuralı ölçtüğü görüldü):
+# #     GEREK-1000·1001·0898 → tests/lfa/lfa-freeze.test.ts ("LFA DONUKLUK ÇİVİSİ":
+# #       ACTIONS {Normal 1 · Dash 3 · Onegetsu 10} · drop 0.00009…0.0999 · SCALAR 0.0001)
+# #     GEREK-0167·0169·1080·1081 → tests/refinement/forge-maliyet-ve-taban.test.ts
+# #       (calcBaseChance EĞRİ: %100 taban · 0.0748 erime · Math.max(chance,25))
+# #     GEREK-0003 → auth_saglayici_esitlik_guard.py
+# #     GEREK-0104 → simulated_kapsam_guard.py + sim_cercevesi_guard.py
+# #     GEREK-0153 → lfa-only-mount.test.ts
+# #     GEREK-0197 → forge_para_beyani_guard.py
+# #     GEREK-0212 → bot-reward-exclusion.test.ts
+# #     GEREK-0290 → pazarlama-rizasi-{verme,kapisi,tek-kaynak}.test.ts
+# #     GEREK-1051 → iap_contract_guard.py (`merged` · IAPManager:227-229)
+# #     GEREK-1214 → store-promise-parity.test.ts (SubscriptionCompareStrip)
+# #   + GEREK-0947 → KISMEN (tablo sözleşmesi ölçülüyor, "grant tx'inin DIŞINDA"
+# #       yarısı ÖLÇÜLMÜYOR — bir mutasyon onu tx İÇİNE alsa test yeşil kalır)
 # #
-# # ⚠ SINIR: "kapıda anılıyor" ≠ "çivilenmiş". Bu sayı bir ADAY LİSTESİNİN
-# #   boyudur, kanıt değil — tek kanıt mutasyondur.
+# #   ⚠ VE NÖBETİN KENDİ VAKUM KORUMASI BU İŞİ ENGELLEDİ, düzeltildi: eski eşik
+# #     KAPISIZ sayısı 40'ın altına düşerse "vakum" diyordu — yani cırcırın
+# #     DÜŞÜRMEYE ÇALIŞTIĞI sayıyı koruyordu. *Bir korumanın, koruduğu şeyin
+# #     ilerlemesini engellemesi, korumanın yanlış eksende olduğunun kanıtıdır.*
+# #     Yeni eksen: kritik kalemlerin TOPLAMI (kapılı+kapısız) — kaynak kırpılırsa
+# #     o düşer, meşru iş onu düşürmez.
 # #
-# # id: GEREK-0003, GEREK-0077, GEREK-0087, GEREK-0088, GEREK-0093, GEREK-0094, GEREK-0101, GEREK-0102, GEREK-0104, GEREK-0153, GEREK-0167, GEREK-0169, GEREK-0197, GEREK-0212, GEREK-0220, GEREK-0245, GEREK-0290, GEREK-0898, GEREK-0927, GEREK-0945, GEREK-0947, GEREK-1000, GEREK-1001, GEREK-1051, GEREK-1080, GEREK-1081, GEREK-1086, GEREK-1134, GEREK-1166, GEREK-1214, GEREK-1250, GEREK-1353
+# #   KALAN 16: compliance 9 · ekonomi 6 · guvenlik 1
+# #     · 5'i KVKK/İYS outreach — HAT YOK (DIŞ DÜNYA fazı), yazılı borç
+# #     · 1'i GEREK-1353 — READER kararı (§4h)
+# #     · 10'u D-2'de tek tek doğrulanacak (0077·0102·0220·0245·0880·0927·
+# #       0945·1086·1134·1166)
+# #
+# # ── (arşiv) önceki taban ──
+# # # KRİTİK KAPISIZ TABANI — anayasanın en ağır boşluğu (2026-08-25)
+# # #
+# # # CIRCIR: sayı ARTAMAZ. Düştükçe bu dosya AYNI COMMIT'te güncellenir.
+# # # Ölçüm: `kapi-dogrulama.json > kritikKapisiz` listesindeki kurallardan
+# # # bir KAPI DOSYASINDA (tools/ · tests/ · scripts/) adı anılmayanlar.
+# # #
+# # # 32 = 2026-08-25 (ilk taban). Denetim 46 demişti; ölçüm 32 buldu.
+# # #   ⚠ DÜŞÜŞÜN İKİ AYRI SEBEBİ VAR ve karıştırılmamalı:
+# # #   (a) BU TURDA YAZILAN KAPILAR — gerçek iş:
+# # #       GEREK-1283 `email_dogrulama_kilidi_guard` (güvenlik · `var`→`let`,
+# # #         kural artık DERLEYİCİ tarafından çivili)
+# # #       GEREK-0066 `disclaimer_kapanmaz_guard` (sunum yolu + kaçış yolu + tek çıkış)
+# # #       GEREK-0018/0019/0085 `para_isareti_guard` ($ ↔ P1X + SIMULATED çerçevesi)
+# # #       GEREK-0057 `submission_kapisi_guard` (DeviceID Linked=true eklendi)
+# # #       GEREK-0065 `olmayan_mekanik_guard` · GEREK-1194 abonelik testi (önceki tur)
+# # #   (b) BAYAT KAYIT DÜZELTMESİ — kapı ZATEN vardı, denetim görmemişti:
+# # #       GEREK-0014 · 0028 · 0137 · 0880 · 0920 · 0941
+# # #   ⇒ Bir cırcırın düşüşü tek başına "iş yapıldı" demek DEĞİLDİR; sebebi
+# # #     yazılmazsa ölçüm düzeltmesi erime gibi okunur.
+# # #
+# # # KALAN SINIF DAĞILIMI: güvenlik 1 · compliance 17 · ekonomi 14
+# # # SIRA (KATMAN 0.5.A): güvenlik → compliance (submission riski) → ekonomi.
+# # #
+# # # ⚠ SINIR: "kapıda anılıyor" ≠ "çivilenmiş". Bu sayı bir ADAY LİSTESİNİN
+# # #   boyudur, kanıt değil — tek kanıt mutasyondur.
+# # #
+# # # id: GEREK-0003, GEREK-0077, GEREK-0087, GEREK-0088, GEREK-0093, GEREK-0094, GEREK-0101, GEREK-0102, GEREK-0104, GEREK-0153, GEREK-0167, GEREK-0169, GEREK-0197, GEREK-0212, GEREK-0220, GEREK-0245, GEREK-0290, GEREK-0898, GEREK-0927, GEREK-0945, GEREK-0947, GEREK-1000, GEREK-1001, GEREK-1051, GEREK-1080, GEREK-1081, GEREK-1086, GEREK-1134, GEREK-1166, GEREK-1214, GEREK-1250, GEREK-1353

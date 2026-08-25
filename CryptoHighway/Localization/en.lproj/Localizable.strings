@@ -2591,6 +2591,8 @@
 "caravan.expiry.day" = "%d day left";
 "caravan.expiry.days" = "%d days left";
 "caravan.expiry.until" = "Until %@";
+"caravan.renews.today" = "Renews today";
+"caravan.renews.until" = "Renews %@";
 "caravan.premium.body" = "Monthly plans. What they deliver is listed before you pay.";
 "caravan.openPlans" = "Open plans";
 
