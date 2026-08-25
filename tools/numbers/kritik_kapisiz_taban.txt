@@ -1,4 +1,27 @@
-8
+7
+# 7 = 2026-08-25 gece · 8 → 7 · GEREK-0077 (anonim silme)
+#   YAZILAN KAPI. Üç şart, üçü de ayrı bir kusuru kapatıyor — ve en sessizi
+#   üçüncüsü: otomatik misafir yaratımı bastırılmazsa uygulama hesabı SİLDİĞİ
+#   SANİYE yenisini yaratır. Oyuncu "sildim" der, ekranda taze bir bakiye
+#   görür ve SİLME BİR DİLEK OLUR. Üstelik sil-yarat döngüsü sınırsız P1X
+#   üretir — yani bu yalnız bir hak değil bir EKONOMİ sızıntısıdır.
+#   (Kodun kendi yorumu: "silinen hesap taze 3000 P1X ile DİRİLEMEZ".)
+#
+#   Ve İKİ anonim dal var (silme BAŞARILI · `requiresRecentLogin` ile
+#   BAŞARISIZ). Nöbet ikisini de ayrı ayrı ölçüyor: biri düzeltilip öbürü
+#   unutulursa kusur ikizinde yaşar ([[feedback_ikiz_ekran]] — bu oturumda
+#   bir kez daha yaşandı: SubscriptionStatus ↔ CaravanSection).
+#
+#   4 mutasyon: bastırma söküldü · cihaz işareti temizliği söküldü · reauth
+#   anonim dalın ÖNÜNE alındı (misafirin doğrulayacak kimliği YOKTUR: sheet
+#   açılır, hiçbir seçenek işe yaramaz, ekran kapanmaz — çıkmaz) · bayrak
+#   silmeden SONRA okundu (vakum: `currentUser` o an nil'dir).
+#
+#   ⇒ Kalan 7: compliance 5 (HEPSİ KVKK/İYS — outreach hattı YOK) · ekonomi 2.
+#     GERÇEKTEN YÜRÜNEBİLİR: **2** (1086 · 1166).
+#     Yani compliance kolonu, hattı olmayan borç dışında BİTTİ.
+#
+# ── (arşiv) önceki taban ──
 # 8 = 2026-08-25 gece · 9 → 8 · GEREK-0945 (işlem sahiplenme)
 #   YAZILAN KAPI — ve nöbet yazılırken KENDİ İKİ KUSURUNU verdi. İkisi de
 #   kayda geçer, çünkü ikisi de bu deponun kayıtlı derslerinin tekrarıydı:
