@@ -952,7 +952,7 @@
 "pulse.source.liveEventJoin" = "LIVE EVENT";
 "pulse.source.reforgeTrial" = "REFORGE TRIAL";
 "quest.strip.empty.body" = "No ops today — the board reopens 00:00 UTC.";
-"quest.strip.cleared.next" = "NEXT BOARD 00:00 UTC";
+"quest.strip.next.label" = "NEXT BOARD";
 "menu.section.a11y.ready" = "%1$@, %2$d ready";
 
 // ANLATIM KATMANI (build 232) — el kitabı anahtarları (anahtar = EN kaynak;

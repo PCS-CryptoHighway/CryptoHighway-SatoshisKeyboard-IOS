@@ -15,6 +15,42 @@ struct QuestStripView: View {
     @ObservedObject private var vm = QuestHomeViewModel.shared
     @EnvironmentObject var userVM: UserViewModel
 
+    /// ⏱ KADANS SATIRI — "sıradaki ne zaman" sorusunun CANLI cevabı.
+    ///
+    /// ═══ NEDEN CANLI ═══════════════════════════════════════════════════
+    /// Referans derinlik ölçümünün (2026-08-20) 12 yapı ilkesinden **birincisi**
+    /// birebir şuydu: *"tek reset saati, ÇOK SAYAÇ — 31 sayaç, 20 sistem, tek
+    /// ana bağlı."* Bizim ölçümümüz: günlük yenilenen **altı** sistemin
+    /// dördünde sayaç var, **Quest ve Merchant'ta yoktu**. Quest bunun yerine
+    /// STATİK bir "00:00 UTC" basıyordu — doğru ama ölü bir bilgi: oyuncu
+    /// kuralı öğreniyor, *ne kadar kaldığını* öğrenmiyordu.
+    ///
+    /// ⚠ Yeni bir sözlük/motor YAZILMADI: `DayClock` + `CountdownCadence`
+    /// zaten vardı ve `StreakHubView.dayBoundaryLine` bu deseni çiviliyor —
+    /// aynı kadans (uzakken dakikalık, son 5 dk'da saniyelik), aynı son-saat
+    /// vurgusu. Sayaç tik'i BU LEAF'te yaşar; şeridin gövdesi yeniden kurulmaz
+    /// (Activity scroll bütçesi — kardeş `DailyChallengeActivityCard`ın kayıtlı
+    /// dersi).
+    private var kadansSatiri: some View {
+        TimelineView(.countdown(deadline: DayClock.nextResetUTC())) { context in
+            let sonSaat = DayClock.isFinalHour(from: context.date)
+            HStack(spacing: normalizeWidth(4)) {
+                Image(systemName: "clock")
+                    .font(.system(size: normalize(7), weight: .bold))
+                Text(AppLocale.t("quest.strip.next.label"))
+                    .tracking(0.8)
+                Text(DayClock.countdownText(from: context.date))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+            }
+            .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
+            // Son saatte amber vurgu — sahte aciliyet DEĞİL, takvimin kendisi
+            // (baskı dili yok: pano herkese aynı saatte açılır).
+            .foregroundStyle(sonSaat ? Color.brandAmber.opacity(0.8)
+                                     : .colorTextDark.opacity(0.35))
+        }
+    }
+
     var body: some View {
         if let home = vm.home, home.available, let quests = home.quests, !quests.isEmpty {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
@@ -35,10 +71,7 @@ struct QuestStripView: View {
                                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                                 .tracking(1)
                                 .foregroundStyle((IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandGold).opacity(0.9))
-                            Text(LocalizedStringKey("quest.strip.cleared.next"))
-                                .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
-                                .tracking(0.8)
-                                .foregroundStyle(.colorTextDark.opacity(0.35))
+                            kadansSatiri
                         }
                     } else {
                         // ZERO LAW (Doktrin 2. Kural) — board sabahleyin "0/3"
@@ -82,6 +115,11 @@ struct QuestStripView: View {
                 Text(LocalizedStringKey("quest.strip.empty.body"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
+                // Boş panoda da sayaç: "kural" ile "kalan süre" AYRI iki
+                // bilgidir. Gövde kuralı söyler (tahta 00:00 UTC'de açılır),
+                // sayaç ne kadar kaldığını. Referans ölçümünün ilke-1'i
+                // birebir bu: *tek reset saati, ÇOK SAYAÇ.*
+                kadansSatiri
             }
             .padding(.horizontal, normalizeWidth(16))
             .onAppear { vm.fetchIfStale() }

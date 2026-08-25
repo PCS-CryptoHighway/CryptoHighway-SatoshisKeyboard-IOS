@@ -893,7 +893,7 @@
 "pulse.source.liveEventJoin" = "CANLI ETKİNLİK";
 "pulse.source.reforgeTrial" = "REFORGE DENEMESİ";
 "quest.strip.empty.body" = "Bugün görev yok — tahta 00:00 UTC'de yeniden açılır.";
-"quest.strip.cleared.next" = "SONRAKİ TAHTA 00:00 UTC";
+"quest.strip.next.label" = "SONRAKİ";
 "menu.section.a11y.ready" = "%1$@, %2$d hazır";
 
 // ANLATIM KATMANI (build 232) — LFA el kitabı TR'ye kavuştu (C3 fix: yüzey
