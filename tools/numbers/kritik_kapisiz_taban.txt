@@ -1,4 +1,29 @@
-14
+12
+# 12 = 2026-08-25 gece · 14 → 12 · GEREK-0927 (yazılan kapı) + GEREK-1134 (İKİZ)
+#   İKİ DÜŞÜŞ, İKİ FARKLI SEBEP — ve ayrı yazılmaları şart, çünkü biri iş
+#   ötekinden bambaşka bir şey öğretiyor:
+#
+#   · GEREK-0927 — YAZILAN KAPI. Kod ZATEN DOĞRUYDU ve kapı tam da bu yüzden
+#     gerekti: kodun kendi yorumu "auth arkasında 401 alıp ölü kalıyorlardı
+#     (audit CRITICAL fix)" diyor. Yani kural bir kez İHLAL EDİLDİ, düzeltildi,
+#     ve düzeltmeyi koruyan HİÇBİR ŞEY yoktu. Doğru kod, korumasız doğru koddur.
+#     İhlalin şekli sessiz: uç 401 döner, Apple birkaç kez dener ve bırakır,
+#     log temiz, /health yeşil — kaybolan şey yenileme/iptal/iade/expire'ın
+#     TAMAMI. Nöbet iki kaçış yolunu birden kapatır (mount sırası + router'ın
+#     kendi içine takılan authenticator). 4 test / 3 mutasyon.
+#
+#   · GEREK-1134 — ANAYASANIN KENDİ KUSURU. `GEREK-0880` ile AYNI KURAL, iki
+#     kez yazılmış. 0880 çiviliydi, 1134 aynı gün "kapısız" sayılıyordu: iki
+#     kayıt AYRI AYRI bayatlıyor. 3.691 kalemlik bir korpusta tekrar, kalemler
+#     tek tek okunmadan görülmez. Kural SİLİNMEDİ; ikizlik nöbetin başlığında
+#     ilan edildi ki sonraki tur ikinci id'yi yeniden kovalamasın.
+#
+#   ⇒ Kalan 12: compliance 8 · ekonomi 4. `guvenlik` sınıfı SIFIR (bir önceki
+#     düşüşte kapandı). Compliance 8'in **5'i KVKK/İYS outreach hattı**
+#     (0087·0088·0093·0094·0101) ve o hat HENÜZ YOK — olmayan bir hattı koruyan
+#     kapı kanıtlanamaz. Bu beşi yazılı borçtur, gizlenmiyor.
+#
+# ── (arşiv) önceki taban ──
 # 14 = 2026-08-25 gece · 15 → 14 · GEREK-1353 (nakit→Gold aklama rayı)
 #   🔴 DÜŞÜŞÜN SEBEBİ: YAZILAN KAPI — bayat kayıt DEĞİL. Kalem gerçekten
 #     açıktı ve `kritikKapisiz` listesindeki TEK `guvenlik` sınıfı kuraldı.
