@@ -3188,3 +3188,12 @@
 "settings.graphics.preset.d.performance.4" = "Pop, flash ve slash kalır — okunurluk takas edilmez";
 "settings.graphics.preset.d.performance.5" = "Kutlamalar dokunulmaz";
 "inventory.catalog.lockedCount" = "%@ KİLİTLİ";
+
+/* 🏯 THE DŌJŌ — kimliğin odası (vizyon #17, 2026-08-25). */
+"dojo.home.title" = "Dōjō";
+"dojo.home.eyebrow" = "KİM OLDUĞUN";
+"dojo.home.lines" = "ÜÇ HAT";
+"dojo.home.unsworn.body" = "Kuşanılmış doktrin yok. Oda senin, ama sessiz — bir hat seçilmez, TAŞIDIĞINLA kazanılır.";
+"dojo.home.unsworn.cta" = "ENVANTERİ AÇ";
+"dojo.home.bridge.partial" = "EKSİK · KALANINI ENVANTERDE BUL";
+"dojo.home.bridge.complete" = "TAMAM · KOLEKSİYONU GÖR";

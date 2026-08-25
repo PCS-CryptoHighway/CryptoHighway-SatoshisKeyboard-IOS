@@ -3264,3 +3264,14 @@
 "settings.graphics.preset.d.performance.4" = "Pops, flashes and slash stay — readability is not traded";
 "settings.graphics.preset.d.performance.5" = "Celebrations untouched";
 "inventory.catalog.lockedCount" = "%@ LOCKED";
+
+/* 🏯 THE DŌJŌ — kimliğin odası (vizyon #17, 2026-08-25).
+   [K] kanonu: doktrin adları (BUSHIDŌ/TEMPEST/TETSU) ve unvanlar çevrilmez;
+   burada yalnız BETİMLEYİCİ chrome çevrilir (F3.1). */
+"dojo.home.title" = "The Dōjō";
+"dojo.home.eyebrow" = "WHO YOU ARE";
+"dojo.home.lines" = "THE THREE LINES";
+"dojo.home.unsworn.body" = "No doctrine worn. The room is yours, but it is quiet — a line is chosen by what you carry, not by what you pick.";
+"dojo.home.unsworn.cta" = "OPEN INVENTORY";
+"dojo.home.bridge.partial" = "INCOMPLETE · FIND THE REST IN INVENTORY";
+"dojo.home.bridge.complete" = "COMPLETE · SEE THE COLLECTION";

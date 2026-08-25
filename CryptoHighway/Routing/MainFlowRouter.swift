@@ -129,6 +129,9 @@ final class MainFlowRouter: ObservableObject {
         case dailyChallenge   // Side-Navigator → Daily → Plan §16.3 modifier rotator
         case achievements     // Side-Navigator + Profile → milestone wall (client-side computed)
         case subscriptionStatus
+        /// 🏯 THE DŌJŌ — kimliğin kendi odası (vizyon #17, 2026-08-25).
+        /// Kimlik bir profil satırıydı; artık GİDİLEN bir yer.
+        case dojoHome
         case showcaseManagement
         case userStats
         case rewards
@@ -501,6 +504,13 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.showcaseManagement)
     }
 
+    /// 🏯 Kimlik odası. `route` DOĞUMDA atandı ([[feedback_route_at_birth]]):
+    /// yüzey kendi rotasıyla birlikte doğuyor, sonradan bağlanmıyor.
+    func pushDojoHome() {
+        triggerNavLoading()
+        activePath.append(.dojoHome)
+    }
+
     func pushUserStats() {
         triggerNavLoading()
         activePath.append(.userStats)
@@ -658,6 +668,7 @@ final class MainFlowRouter: ObservableObject {
             case .dailyChallenge: DailyChallengeView()
             case .achievements: AchievementsView()
             case .subscriptionStatus: SubscriptionStatus()
+            case .dojoHome: DojoHomeView()
             case .showcaseManagement: ShowcaseManagement()
             case .userStats: UserStats()
             case .rewards: RewardsView()

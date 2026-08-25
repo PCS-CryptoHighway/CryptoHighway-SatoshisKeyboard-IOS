@@ -82,7 +82,24 @@ struct IdentityShowcaseCard: View {
         if !identityItems.isEmpty || earnedMantraCount > 0 {
             Button {
                 hapticFeedback()
-                router.pushInventory()
+                // 🏯 2026-08-25 — KARTIN ADI NEREYE GİDİYORSA KAPI ORAYA AÇILIR.
+                // Bu kartın başlığı `profile.identity.dojoTitle` = "IDENTITY —
+                // THE DŌJŌ". Yani kart aylardır **DŌJŌ** diyor ve **envantere**
+                // açılıyordu — bir ayrışma, ve kimliğin gidilecek bir yeri
+                // olmadığı için kimsenin fark etmediği bir ayrışma.
+                //
+                // ⚠ HİÇBİR YOL EKSİLMEDİ (ölçüldü, "eksiltme yasak" kuralı):
+                // Profile ekranında envantere giden **üç** kapı vardı
+                // (`Profile.swift` satır aksiyonu · bu kart · `ProfileItem`
+                // envanter bölümü). Bu değişiklikten sonra **iki** kalıyor,
+                // ve üçüncüsü kaybolmuyor — Dōjō'nun İÇİNE taşınıyor
+                // (`dojo.home.bridge.*`). Zincir doktrini tam olarak bunu
+                // istiyor: envantere kimliğin İÇİNDEN varılır, yanından değil.
+                //
+                // ⚠ HERO-TAP RİTÜELİ KORUNDU: aşağıdaki iç Button (1.8s
+                // reveal, jenerasyon token'lı) DEĞİŞMEDİ — dış tap'in varışı
+                // değişti, kartın kendi töreni değil.
+                router.pushDojoHome()
             } label: {
                 HStack(spacing: normalizeWidth(12)) {
                     // Kahraman ikon — tier'ıyla (forge merdiveni görünür statü).
