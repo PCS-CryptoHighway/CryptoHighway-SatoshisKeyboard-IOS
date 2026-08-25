@@ -1,4 +1,26 @@
-7
+6
+# 6 = 2026-08-25 gece · 7 → 6 · GEREK-1086 (refine muafiyeti genişlemez)
+#   YAZILAN KAPI — ve kural bir EKSİĞİ değil bir GENİŞLEMEYİ yasaklıyor.
+#   Korunan şey "YALNIZ" kelimesi: RefineMaster'ın muafiyeti mantıksal bir
+#   zorunluluk (kendini yükseltmek için kendinden yüksek bir kopyası gerekseydi
+#   hiç yükselemezdi), ama bu gerekçe başka HİÇBİR item için geçerli değil —
+#   ŞEKİL olarak hepsine uyduğu hâlde. İkinci bir muafiyet, aynı satırda ve
+#   aynı gerekçe yorumunun altında, tamamen makul görünür.
+#
+#   🪞 TESTİN İLK YAZIMI MUTASYONU KAÇIRDI: yasak sınıfları DESENLE arıyordu
+#     (`\btier\s*(?:===|!==)` · rarity · categoryId). Mutasyon `rfTier !== 3`
+#     yazdı — kelime sınırı yüzünden eşleşmedi, genişleme SESSİZCE geçti.
+#     ⇒ Ad aramayı bıraktım, ŞEKLİ ölçüyorum: koşul TAM İKİ TERİM taşımalı
+#       (muafiyet + seviye eşiği); üçüncü terim ADI NE OLURSA OLSUN bir aftır.
+#     Bu ölçüm desen-bağımsızdır ve M2'yi ikinci denemede yakaladı.
+#     Bu oturumda İKİNCİ kez aynı ders: yasaklı/izinli AD LİSTESİ yazma
+#     ([[feedback_hatirlamak_mekanizma_degil]]).
+#
+#   ⇒ Kalan 6: compliance 5 (HEPSİ KVKK/İYS — outreach hattı YOK) · ekonomi 1.
+#     GERÇEKTEN YÜRÜNEBİLİR: **1** (GEREK-1166 — grant, Gold kataloğunun kurunu
+#     yiyemez; priceTier→USD tablosu ister ve o tablo henüz yok).
+#
+# ── (arşiv) önceki taban ──
 # 7 = 2026-08-25 gece · 8 → 7 · GEREK-0077 (anonim silme)
 #   YAZILAN KAPI. Üç şart, üçü de ayrı bir kusuru kapatıyor — ve en sessizi
 #   üçüncüsü: otomatik misafir yaratımı bastırılmazsa uygulama hesabı SİLDİĞİ
