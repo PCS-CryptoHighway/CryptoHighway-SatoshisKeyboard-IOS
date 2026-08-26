@@ -1,0 +1,167 @@
+//
+//  TrueMind.swift
+//  CryptoHighway
+//
+//  TRUE MIND (TME) — model + TEK GEÇİT formatter.
+//  Tasarım kaynağı: Doctrine/TME_STREAK_DESIGN_V3.md (1225 satır, R1-R6 hakem turu).
+//
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 🔴 TABAN 1 — VE BU BİR BİÇİM TERCİHİ DEĞİL, DOKTRİNİN KENDİSİ
+//
+// Belge §7'nin kesin ayrımı: **duruş sayıları 1'de tabanlanır; bugünün ham
+// sayımı gerçeği söyler.** İkisi karıştırılamaz:
+//
+//   DURUŞ (floor1 zorunlu)   mindScore · streakDays · league · willDays
+//     → 0 asla gösterilmez. "Momentum sıfırlanır ama skor 1'dir; 0 vazgeçmektir."
+//     → `willDays` ayrıca MONOTONdur: asla azalmaz ("istemek sıfırlanamaz").
+//
+//   SAYIM (ham değer)        movements · crest · debt · extras · sittings
+//     → Gerçeği söyler, yalan söyleyemez. AMA 0'da SATIR HİÇ RENDER EDİLMEZ (F8)
+//       — yani 0 glifi yine doğmaz, çünkü satırın kendisi çizilmez.
+//
+// ⚠ TEK LİNT EDİLEBİLİR NOKTA: TRUE MIND yüzeylerinde basılan her duruş sayısı
+// `TrueMind.floor1(_:)`ten geçer. Ham yazım YASAK. Bu kural bir üslup değil bir
+// KAPI: `max(1, x)` çağrısını yüzeye dağıtmak, bir gün birinin unutmasıyla
+// ekranda "0" belirmesi demektir — ve belge bunu "vazgeçmek" diye tanımlıyor.
+//
+// Boş durum YOKTUR: yeni oyuncu ilk saniyede `WANTING · 1`'dir. "Başlamadın"
+// dili, boş-ekran illüstrasyonu, `—` glifi YASAK.
+// ─────────────────────────────────────────────────────────────────────────────
+
+import Foundation
+
+// MARK: - Sunucu şekli (GET /tme/home)
+
+struct TmeState: Decodable {
+    let streakDays: Int
+    let willDays: Int
+    let sessionTarget: Int
+    let extraTarget: Int
+    let crestRun: Int
+    let crestLifetime: Int
+    let mindScore: Int
+    let peakLeague: Int
+}
+
+struct TmeToday: Decodable {
+    let movements: Int
+    let planVolume: Int
+    let remaining: Int
+    let sittingsReached: Int
+    let sittingsQualified: Int
+    let sessionsToday: Int
+    let gathered: Bool
+    let extras: Int
+    let extraTarget: Int
+    let planMet: Bool
+}
+
+struct TmeLeague: Decodable {
+    let index: Int
+    let name: String
+    let floor: Int
+    let ceil: Int?
+    let minDays: Int
+    let slipping: Bool
+    let holdNeeded: Int
+}
+
+struct TmeDebt: Decodable {
+    let amount: Int
+    /// `CLEAR` · `PRESSED` · `THRESHOLD` — sunucu üretir, istemci YENİDEN HESAPLAMAZ.
+    let tier: String
+    let daysToClearAtPace: Int?
+}
+
+struct TmeForecast: Decodable {
+    /// ⚠ Swift tarafında `horizonDays`, tel üzerinde `days`.
+    ///
+    /// Ad `decode_sozlesme_guard` tarafından yakalandı ve nöbet HAKLI bir
+    /// belirsizliğe işaret etti: depoda `days` adı BAŞKA bir serviste
+    /// (`consumption.service.ts`) gerçek bir bölmeyle üretiliyor
+    /// (`(now - createdAt) / 86400000` → kesirli). Ada göre eşleme iki farklı
+    /// alanı ayırt edemez.
+    ///
+    /// Burada değer bir DÖNGÜ SINIRIDIR (`for i < days`, sabit 7) — yani
+    /// tamsayı DOĞRU. Ama nöbete muafiyet yazmak yerine adı ayırdım: muafiyet
+    /// "kimsenin vermediği bir aftır" ([[feedback_muhur_kapsami_tiptir]]) ve
+    /// bir sonraki `days` alanını da sessizce kapsardı. Ad ayrımı ise hem
+    /// nöbeti doğru tutar hem alanın NE OLDUĞUNU söyler.
+    let horizonDays: Int
+    let score: Int
+    let league: Int
+    let delta: Int
+
+    private enum CodingKeys: String, CodingKey {
+        case horizonDays = "days"
+        case score, league, delta
+    }
+}
+
+struct TmeHome: Decodable {
+    let available: Bool
+    let serverNow: String?
+    let dayKey: String?
+    let dayClosesAt: String?
+    let state: TmeState
+    let today: TmeToday
+    let league: TmeLeague
+    let debt: TmeDebt
+    let forecast: TmeForecast
+    /// Yüzeyde TAM BİR TANE. Sunucu üretir; istemci seçmez, sıralamaz, çevirmez.
+    let askLine: String
+    let seals: [String]
+}
+
+struct TmeHomeResponse: Decodable {
+    let data: TmeHome
+}
+
+// MARK: - TEK GEÇİT
+
+enum TrueMind {
+
+    /// 🔴 DURUŞ sayılarının TEK yazım yolu. Ham `"\(mindScore)"` yasak.
+    ///
+    /// Belge §7: *"0 vazgeçmektir."* Bir duruş sayısı 0'a düşse bile ekranda
+    /// 1'dir — çünkü ölçtüğü şey momentum değil, **istemenin kendisi**.
+    static func floor1(_ value: Int) -> String {
+        String(max(1, value))
+    }
+
+    /// SAYIM satırı çizilmeli mi — 0'da satırın KENDİSİ render edilmez (F8).
+    ///
+    /// Bu, `floor1`in tersidir ve karıştırılırsa doktrin bozulur: sayım yalan
+    /// söyleyemez, o yüzden 1'e yuvarlanmaz; ama 0 glifi de basılmaz, o yüzden
+    /// satır gizlenir. İki farklı kural, iki farklı fonksiyon.
+    static func showsCount(_ value: Int) -> Bool {
+        value > 0
+    }
+
+    // ⚠ `remainingLine` KALDIRILDI ve sebebi kayda değer: `NSLocalizedString`
+    // bu depoda YASAK ÇAĞRI (strings_doctor C7, bloklayıcı) — çünkü `Bundle.main`
+    // tablosunu süreç ömründe önbelleğe alır ve oyuncu dili değiştirdiğinde
+    // uygulama yeniden açılana kadar BAYAT kalır (F3.3'ün ölçülmüş dersi).
+    // Metin artık kartta `Text("anahtar")` ile basılıyor; sayı ayrı `Text`.
+
+    /// Oturuş pip'leri — BAŞINDAN İTİBAREN görünür (H1 kapısı sürpriz olmasın).
+    /// `○ ○` → `● ○` → `● ●`
+    static func sittingPips(reached: Int, target: Int) -> String {
+        guard target > 0 else { return "" }
+        let dolu = min(max(0, reached), target)
+        return String(repeating: "● ", count: dolu)
+            .appending(String(repeating: "○ ", count: target - dolu))
+            .trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Borç kademesinin RDL rengi — sunucunun `tier` dizesinden, istemci
+    /// eşiği YENİDEN HESAPLAMAZ (iki katmanda iki eşik = sessiz ayrışma).
+    static func debtAccent(_ tier: String) -> String {
+        switch tier {
+        case "THRESHOLD": return "brandRed"
+        case "PRESSED":   return "brandAmber"
+        default:          return "brandCyan"
+        }
+    }
+}

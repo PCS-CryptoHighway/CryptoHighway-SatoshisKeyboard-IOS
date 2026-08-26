@@ -123,6 +123,18 @@ struct ActivityView: View {
                         .padding(.top, normalizeHeight(16))
                         .coachmarkAnchor("activity.hero")
 
+                    // TRUE MIND — hero'nun HEMEN ALTINDA ve bu bir yer tercihi
+                    // değil bir SIRA kararı: kart "kim olduğunu" değil "bugün
+                    // ne kaldığını" söyler; kimliğin altında durması, ikisinin
+                    // ilişkisini kurar (karakter kazanılır, gün ÖDENİR).
+                    //
+                    // ⚠ TME KARANLIKKEN HİÇ ÇİZİLMEZ — kartın kendi `available`
+                    // kapısı var; burada ayrı bir flag kontrolü YOK (iki katmanda
+                    // iki kapı, bir gün sessizce ayrışır).
+                    TrueMindCard()
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(14))
+
                     // Equipment slotları (LFA/Terminal/Pro navigasyonu).
                     ActivitySectionLabel(title: "EQUIPMENT")
                         .padding(.top, normalizeHeight(28))

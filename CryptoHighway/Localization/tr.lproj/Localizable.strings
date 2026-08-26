@@ -3203,3 +3203,12 @@
 "dojo.home.unsworn.cta" = "ENVANTERİ AÇ";
 "dojo.home.bridge.partial" = "EKSİK · KALANINI ENVANTERDE BUL";
 "dojo.home.bridge.complete" = "TAMAM · KOLEKSİYONU GÖR";
+
+/* TRUE MIND (TME) — Doctrine/TME_STREAK_DESIGN_V3.md §7
+   ⚠ "THIS IS NOT NOTHING" bir TESELLİ DEĞİL bir ÖLÇÜDÜR: taban 1,
+   istemenin karşılığıdır. Bir kereye mahsus gösterilir. */
+"tme.day.toGo" = "KALDI";
+"tme.day.open" = "GÜN AÇIK";
+"tme.base.line" = "Taban 1. İstemekten gelir.";
+"tme.floor.title" = "BU HİÇBİR ŞEY DEĞİL.";
+"tme.floor.body" = "İstemenin karşılığı budur. Hareket et, büyür.";

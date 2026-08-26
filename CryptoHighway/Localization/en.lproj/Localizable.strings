@@ -3281,3 +3281,12 @@
 "dojo.home.unsworn.cta" = "OPEN INVENTORY";
 "dojo.home.bridge.partial" = "INCOMPLETE · FIND THE REST IN INVENTORY";
 "dojo.home.bridge.complete" = "COMPLETE · SEE THE COLLECTION";
+
+/* TRUE MIND (TME) — Doctrine/TME_STREAK_DESIGN_V3.md §7
+   ⚠ "THIS IS NOT NOTHING" bir TESELLİ DEĞİL bir ÖLÇÜDÜR: taban 1,
+   istemenin karşılığıdır. Bir kereye mahsus gösterilir. */
+"tme.day.toGo" = "TO GO";
+"tme.day.open" = "THE DAY IS OPEN";
+"tme.base.line" = "The base is 1. It comes from wanting.";
+"tme.floor.title" = "THIS IS NOT NOTHING.";
+"tme.floor.body" = "It is what wanting is worth. Move, and it grows.";
