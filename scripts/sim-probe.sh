@@ -3,7 +3,7 @@
 # OTURUMLU SİM PROBE — kimlik arkasındaki yüzeyin karesi (2026-08-17)
 # ═══════════════════════════════════════════════════════════════════════════
 #
-#   bash scripts/sim-probe.sh store           # karne/probe/store.png
+#   bash scripts/sim-probe.sh store           # karne/probe${CHW_LANG:+-$CHW_LANG}/store.png
 #   bash scripts/sim-probe.sh packs gold      # birden çok rota
 #   CHW_SIM=<udid> bash scripts/sim-probe.sh activity
 #
@@ -81,8 +81,8 @@ export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer
 IOS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUNDLE=com.pcs.cryptohighway
 TOKEN_FILE="$IOS_DIR/.sim-token"
-OUT_DIR="$IOS_DIR/karne/probe"
-B0_DIR="$IOS_DIR/karne/probe/b0"
+OUT_DIR="$IOS_DIR/karne/probe${CHW_LANG:+-$CHW_LANG}"
+B0_DIR="$IOS_DIR/karne/probe${CHW_LANG:+-$CHW_LANG}/b0"
 REF_DIR="$IOS_DIR/karne/b0-ref"
 KAPI="$IOS_DIR/tools/numbers/b0_dusus_guard.py"
 KUSANMA_ORNEGI=bushido
@@ -151,6 +151,19 @@ echo "   token uzunluğu ${#TOK} bayt (değer BASILMADI)"
 echo "== 2/4 perde tohumu =="
 xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
 sleep 1
+# CHW_LANG=tr → uygulama o dilde açılır (ASC dil-başına kare seti için).
+#
+# 🔴 `-AppleLanguages` YANLIŞ KALDIRAÇ ve bunu bir kare çürüttü (2026-08-26):
+# argüman iOS'un SİSTEM dilini etkiler, ama bu uygulama kendi dilini
+# `UserDefaults` `app_language` anahtarından okuyor (`LanguageManager`).
+# `CHW_LANG=tr` verilip çekilen ilk Forge karesi BAŞTAN SONA İNGİLİZCEYDİ
+# ve "TR seti çektim" diye raporlanabilirdi — kare, iddiasının kanıtı
+# olmayan bir kareydi ([[feedback_vakum_basari]]).
+# ⇒ Dil, uygulamanın KENDİ anahtarına yazılır.
+if [ -n "${CHW_LANG:-}" ]; then
+  xcrun simctl spawn "$SIM" defaults write "$BUNDLE" app_language -string "$CHW_LANG" 2>/dev/null || true
+  echo "== dil: $CHW_LANG (app_language anahtarına yazıldı) =="
+fi
 xcrun simctl launch "$SIM" "$BUNDLE" -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn >/dev/null
 sleep 6
 xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
