@@ -83,6 +83,15 @@ struct AchievementUnlockPayload {
 // MARK: - Host
 
 struct AchievementCelebrationHost: View {
+    /// DEBUG-only ölçüm bayrağı — kare kanıtı için otomatik sunumu bastırır.
+    private static var achievementPopSuppressed: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-noAchievementPop")
+        #else
+        return false
+        #endif
+    }
+
     @EnvironmentObject var lfaStore: LFAStore
     // Ryu — zirve kuşanılan doktrinin sesiyle konuşur (worn yoksa .rare).
     @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
@@ -106,6 +115,17 @@ struct AchievementCelebrationHost: View {
         .animation(.spring(response: 0.35, dampingFraction: 0.7), value: current?.id)
         .onReceive(NotificationCenter.default.publisher(for: .achievementUnlocked)) { note in
             guard let payload = note.object as? AchievementUnlockPayload else { return }
+            // ÖLÇÜM ALTYAPISI — `-noAchievementPop` (DEBUG-only, 2026-08-26).
+            //
+            // `sim-probe`nin kendi yasası: *"KARE, YÜZEYİN KANITIDIR ANCAK O
+            // YÜZEYİ GÖSTERİYORSA."* Achievement kutlaması `zIndex(999)` ile
+            // tam ekranı örtüyor ve altındaki yüzeyin karesini KANITSIZ
+            // bırakıyor — TRUE MIND kartının ilk karesi tam bu yüzden alınamadı.
+            //
+            // Emsal birebir `-noAutoDailyReturn` (DailyReturnSceneHost): yalnız
+            // OTOMATİK SUNUM bastırılır; tetik, kuyruk ve dismiss mantığı AYNEN
+            // çalışır. Release'e derlenmez.
+            if Self.achievementPopSuppressed { return }
             present(payload)
         }
         .onChange(of: lfaStore.omegatsuResult) { _, newValue in

@@ -164,7 +164,7 @@ if [ -n "${CHW_LANG:-}" ]; then
   xcrun simctl spawn "$SIM" defaults write "$BUNDLE" app_language -string "$CHW_LANG" 2>/dev/null || true
   echo "== dil: $CHW_LANG (app_language anahtarına yazıldı) =="
 fi
-xcrun simctl launch "$SIM" "$BUNDLE" -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn >/dev/null
+xcrun simctl launch "$SIM" "$BUNDLE" -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -noAchievementPop >/dev/null
 sleep 6
 xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
 sleep 1
@@ -181,7 +181,7 @@ kare_cek() {   # $1 rota · $2 çıktı png · $3.. ek launch argümanı
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
   sleep 1
   xcrun simctl launch "$SIM" "$BUNDLE" \
-    -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn \
+    -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -noAchievementPop \
     -uiProbe "$rota" "$@" >/dev/null
   sleep 10
   # ESKİ KAREYİ SİL: dosyanın VARLIĞI çekimin BAŞARISI değildir. Silinmezse

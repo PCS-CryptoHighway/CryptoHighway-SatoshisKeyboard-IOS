@@ -32,7 +32,43 @@ import SwiftUI
 struct TrueMindCard: View {
     @ObservedObject private var vm = TrueMindViewModel.shared
 
+    // 🔴 `onAppear` KOŞULUN DIŞINDA — ve bu bir üslup tercihi değil, YAŞANMIŞ
+    // bir KİLİTLENMENİN düzeltmesi (2026-08-26, ilk kare kanıtsız çıktı):
+    //
+    //   `if let h = vm.home` yanlışken `body` BOŞTUR → hiçbir view doğmaz →
+    //   `.onAppear` HİÇ TETİKLENMEZ → `fetch` çağrılmaz → `home` sonsuza dek
+    //   `nil` kalır. Kart "veri yok" diye çizilmiyordu, ama veri HİÇ İSTENMEDİ.
+    //
+    // Kusurun şekli tanıdık: yokluk, kendi sebebini üretiyordu ve dışarıdan
+    // "sistem karanlık" gibi görünüyordu ([[feedback_vakum_basari]]).
+    // ⇒ İstek `Group`a bağlı; `Group` boşken de var olur ve `onAppear` alır.
     var body: some View {
+        // 🔴 SIFIR-YÜKSEKLİKLİ ÇAPA — ve bu ikinci düzeltme, çünkü BİRİNCİSİ
+        // YETMEDİ (2026-08-26, iki kare üst üste kanıtsız çıktı):
+        //
+        //   1. deneme: `.onAppear` koşulun İÇİNDEYDİ → `body` boşken hiç
+        //      tetiklenmiyordu.
+        //   2. deneme: `.onAppear`i `Group`a taşıdım → Group boş bir
+        //      `@ViewBuilder` sardığında **`EmptyView`** olur ve SwiftUI
+        //      `EmptyView`a LIFECYCLE VERMEZ. Yine tetiklenmedi.
+        //
+        // Yani "veri yok → view yok → istek yok → veri yok" kilidi iki farklı
+        // biçimde kuruldu. Kırılması için ağaçta HER ZAMAN var olan, ölçüsü
+        // OLMAYAN bir düğüm gerekir. `Color.clear.frame(height: 0)` layout'a
+        // hiçbir şey katmaz ama gerçek bir view'dır — lifecycle'ı vardır.
+        //
+        // ⚠ `.task` de çözerdi ama `onAppear` bu depoda kanon; deseni bozmadan
+        //   düzeltmek, bir sonraki okuyucunun iki farklı yaşam döngüsü
+        //   öğrenmesini gerektirmez.
+        VStack(spacing: 0) {
+            Color.clear.frame(height: 0)
+            govde
+        }
+        .onAppear { vm.fetchIfStale() }
+    }
+
+    @ViewBuilder
+    private var govde: some View {
         // Karanlık sistemin yüzeyi olmaz — `available:false` iken HİÇ ÇİZİLMEZ.
         if let h = vm.home, h.available {
             VStack(alignment: .leading, spacing: 14) {
@@ -52,7 +88,6 @@ struct TrueMindCard: View {
                             .stroke(Color.brandCyan.opacity(0.18), lineWidth: 1)
                     )
             )
-            .onAppear { vm.fetchIfStale() }
         }
     }
 

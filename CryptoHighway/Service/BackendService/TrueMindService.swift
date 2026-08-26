@@ -28,8 +28,26 @@ final class TrueMindService {
     private let client = APIClient()
     private init() {}
 
-    func getHome() -> AnyPublisher<TmeHomeResponse, APIError> {
+    /// 🔴 `bearerToken` PARAMETRE — ve bu eksiklik bir kareyle yakalandı.
+    ///
+    /// İlk yazımda `Endpoint(path:method:)` yeterli sanmıştım; emsal aldığım
+    /// `AppInfoService` token GEÇMİYORDU — ama o uç **auth'suz**. `/tme/home`
+    /// `authenticator`ın arkasında ve `req.user?.uid` yoksa 401 atıyor.
+    ///
+    /// Sonuç sessizdi: kart "veri yok" diye çizilmiyordu, hata hiçbir yerde
+    /// görünmüyordu. Ancak KAREYE yazdırılan hata metni gösterdi:
+    /// `server(status: 401, "Unauthorized")`. Emsali yanlış seçmek, çalışan
+    /// bir kodun çalışmayan bir kopyasını üretir.
+    func getHome(bearerToken: String) -> AnyPublisher<TmeHomeResponse, APIError> {
+        // ⚠ `additionalHeaders` `Endpoint`in değil `client.send`in parametresi
+        // (emsal: DailyChallengeService). İkinci kez emsal hatası yaptım —
+        // ilkinde auth'suz bir servisi örnek aldım, ikincisinde imzayı tahmin
+        // ettim. Emsal OKUNUR, hatırlanmaz.
         let endpoint = Endpoint(path: "/tme/home", method: .GET)
-        return client.send(endpoint, body: Optional<EmptyRequestBody>.none)
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
     }
 }

@@ -60,8 +60,8 @@ final class TrueMindViewModel: ObservableObject {
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
-            .flatMap { _ in
-                TrueMindService.shared.getHome().mapError { $0 as Error }
+            .flatMap { token in
+                TrueMindService.shared.getHome(bearerToken: token).mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
