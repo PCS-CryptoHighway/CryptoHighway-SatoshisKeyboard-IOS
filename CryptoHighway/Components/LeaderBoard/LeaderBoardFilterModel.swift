@@ -29,6 +29,11 @@ enum LBModule: String, CaseIterable {
     case dailyChallenge = "Daily Challenge"
     case achievements   = "Achievements"
     case wallet         = "Wallet"
+    /// T7 — MIND LEAGUE (TRUE MIND). Sunucu tarafı 2026-08-11'de hazırdı
+    /// (`leaderboard.service.ts` `case 'mindleague'` → `TmeState.mindScore`)
+    /// ama iOS'ta modül YOKTU: tahta vardı, kapısı yoktu.
+    /// ⚠ Ad [K] — "Mind League" kanonik, çevrilmez.
+    case mindLeague     = "Mind League"
 
     /// Backend slug — `/leaderboards/{slug}` endpoint path parametre.
     var slug: String {
@@ -39,6 +44,7 @@ enum LBModule: String, CaseIterable {
         case .dailyChallenge: return "dailychallenge"
         case .achievements:   return "achievements"
         case .wallet:         return "wallet"
+        case .mindLeague:     return "mindleague"
         }
     }
 }

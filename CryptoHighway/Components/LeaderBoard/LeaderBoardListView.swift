@@ -86,6 +86,13 @@ struct LeaderBoardListView: View {
             return formatMarketScore(scoreText)
         case .wallet:
             return formatToShortNumber(scoreText)
+        case .mindLeague:
+            // 🔴 `mindScore` bir DURUŞ sayısıdır — `ZeroLaw` DEĞİL `floor1`.
+            // İkisi zıt yönde çalışır: ZeroLaw 0'ı bir GLİFE çevirir
+            // ("henüz yok"), TrueMind ise 0'ı hiç kabul etmez ("0 vazgeçmektir",
+            // taban 1). Aynı sayıya iki farklı yasa uygulamak, tahtayı
+            // doktrinle çelişir hâle getirirdi.
+            return TrueMind.floor1(Int(scoreText.filter(\.isNumber)) ?? 1)
         case .lfa, .streak, .dailyChallenge, .achievements:
             return ZeroLaw.count(formatted: formatToShortNumber(scoreText))
         }
@@ -238,6 +245,7 @@ struct LeaderBoardListView: View {
         case .dailyChallenge: return "rank.empty.reason.dailyChallenge"
         case .achievements:   return "rank.empty.reason.achievements"
         case .wallet:         return "rank.empty.reason.wallet"
+        case .mindLeague:     return "rank.empty.reason.mindLeague"
         }
     }
 

@@ -31,6 +31,7 @@ import SwiftUI
 
 struct TrueMindCard: View {
     @ObservedObject private var vm = TrueMindViewModel.shared
+    @EnvironmentObject private var router: MainFlowRouter
 
     // 🔴 `onAppear` KOŞULUN DIŞINDA — ve bu bir üslup tercihi değil, YAŞANMIŞ
     // bir KİLİTLENMENİN düzeltmesi (2026-08-26, ilk kare kanıtsız çıktı):
@@ -72,11 +73,13 @@ struct TrueMindCard: View {
         // Karanlık sistemin yüzeyi olmaz — `available:false` iken HİÇ ÇİZİLMEZ.
         if let h = vm.home, h.available {
             VStack(alignment: .leading, spacing: 14) {
+                dususAni()             // T6 — bir kereye mahsus
                 baslik(h)
                 kalanSatiri(h)
                 pipSatiri(h)
                 borcSatiri(h)          // 0'da kendini gizler
                 askSatiri(h)
+                attackButonu(h)        // T8 — tek birincil CTA
                 tabanSatiri(h)         // HİÇ KAYBOLMAZ
             }
             .padding(18)
@@ -92,6 +95,32 @@ struct TrueMindCard: View {
     }
 
     // MARK: - Parçalar
+
+    /// T6 — DÜŞÜŞTEN SONRA 1'İN İLK GÖRÜNDÜĞÜ AN (§7), bir kereye mahsus.
+    ///
+    /// ⚠ Bu bir TESELLİ DEĞİL bir ÖLÇÜDÜR: *"It is what wanting is worth."*
+    /// Taban 1, istemenin karşılığıdır — 0 olsaydı vazgeçmek olurdu.
+    /// Bir kez gösterilir ve bayrak yanar; tekrarlanan teselli teselli olmaz.
+    @ViewBuilder
+    private func dususAni() -> some View {
+        if vm.showsFloorMoment {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: "1")
+                    .font(.system(size: 34, weight: .black, design: .rounded))
+                    .foregroundStyle(.white)
+                Text("tme.floor.title")
+                    .font(.system(size: 11, weight: .bold, design: .monospaced))
+                    .tracking(1.4)
+                    .foregroundStyle(Color.brandCyan)
+                Text("tme.floor.body")
+                    .font(.system(size: 10, weight: .regular))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.bottom, 4)
+            .onAppear { vm.markFloorSeen() }
+        }
+    }
 
     private func baslik(_ h: TmeHome) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -191,6 +220,42 @@ struct TrueMindCard: View {
             Text("tme.base.line")
                 .font(.system(size: 8, weight: .regular, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.3))
+        }
+    }
+
+    /// T8 — ATTACK: TEK birincil CTA, rotası SUNUCUDAN.
+    ///
+    /// 🔴 `AchievementCTA` enum'una CASE EKLENMEZ — belgenin BLOKE-1 uyarısı:
+    /// `MainTabView`de iki adet default'suz exhaustive switch var ve yeni bir
+    /// case İKİSİNİ BİRDEN kırar ("switch must be exhaustive"). TME'nin CTA'sı
+    /// bu yüzden kendi yolundan gider: doğrudan router çağrısı.
+    @ViewBuilder
+    private func attackButonu(_ h: TmeHome) -> some View {
+        if let etiket = h.ctaLabel, !etiket.isEmpty {
+            Button {
+                SFXManager.shared.play(.tap, haptic: .light)
+                // Rota sunucudan; bilinmeyen değerde HİÇBİR ŞEY yapılmaz —
+                // uydurulmuş bir varış, cevaplanamayan bir sorudan kötüdür.
+                // `popToRoot()` Activity yığınını kapatır ve alt sekmeyi
+                // Terminal'e döndürür (router:594) — yani ATTACK oyuncuyu
+                // hareketin ÜRETİLDİĞİ yere bırakır, bir ekran daha derine değil.
+                if h.ctaRoute == "terminal" {
+                    router.activeTab = .main
+                    router.popToRoot()
+                }
+            } label: {
+                Text(verbatim: etiket)
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .tracking(2)
+                    .foregroundStyle(Color.colorTabBar)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 11)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(Color.brandCyan)
+                    )
+            }
+            .buttonStyle(LFAPressStyle())
         }
     }
 

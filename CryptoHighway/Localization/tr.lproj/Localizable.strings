@@ -3212,3 +3212,4 @@
 "tme.base.line" = "Taban 1. İstemekten gelir.";
 "tme.floor.title" = "BU HİÇBİR ŞEY DEĞİL.";
 "tme.floor.body" = "İstemenin karşılığı budur. Hareket et, büyür.";
+"rank.empty.reason.mindLeague" = "Lig hareketle dolar. Bir kez hareket et — içindesin.";

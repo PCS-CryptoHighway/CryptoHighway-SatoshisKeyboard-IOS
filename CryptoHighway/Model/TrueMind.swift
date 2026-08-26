@@ -112,6 +112,12 @@ struct TmeHome: Decodable {
     /// Yüzeyde TAM BİR TANE. Sunucu üretir; istemci seçmez, sıralamaz, çevirmez.
     let askLine: String
     let seals: [String]
+    /// ATTACK'in varış noktası — sunucu verir (§8).
+    /// ⚠ Bugün her zaman `terminal`, çünkü TME hareketi TİCARETTİR
+    /// (`tickTme` yalnız TRADE_COMPLETE ve POSITION_CLOSE'dan çağrılıyor).
+    /// İstemci bunu YENİDEN KARAR VERMEZ; gelen değeri uygular.
+    let ctaRoute: String?
+    let ctaLabel: String?
 }
 
 struct TmeHomeResponse: Decodable {
