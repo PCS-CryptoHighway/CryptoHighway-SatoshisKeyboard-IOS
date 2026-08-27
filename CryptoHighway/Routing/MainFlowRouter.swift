@@ -114,6 +114,8 @@ final class MainFlowRouter: ObservableObject {
         /// okunur. Rotada durum taşısaydım, geri gelen oyuncu BAYAT bir
         /// tahta görürdü ve sunucunun gerçeğiyle ayrışırdı.
         case clashMatch(id: String)
+        /// MINERIFT — co-op derinlik koşusu (M5f).
+        case rift
         case settings
         case leaderBoard(context: PageContext)
         case maintenance(title: String?, description: String?)
@@ -378,6 +380,13 @@ final class MainFlowRouter: ObservableObject {
         if case let .directMessage(mevcut, _) = activePath.last, mevcut == peerId { return }
         triggerNavLoading()
         activePath.append(.directMessage(peerId: peerId, peerUsername: peerUsername))
+    }
+
+    /// MINERIFT (M5f, 2026-08-28) — co-op derinlik koşusu.
+    func pushRift() {
+        if activePath.last == .rift { return }
+        triggerNavLoading()
+        activePath.append(.rift)
     }
 
     /// CLASH LOBİSİ (M4f, 2026-08-27).
@@ -669,6 +678,7 @@ final class MainFlowRouter: ObservableObject {
                 DirectMessageView(peerId: peerId, peerUsername: peerUsername)
             case .dmInbox: DmInboxView()
             case .clashLobby: ClashLobbyView()
+            case .rift: RiftView()
             case let .clashMatch(id): ClashMatchView(clashId: id)
             case .settings: Settings()
             case .leaderBoard(let context): LeaderBoard(context: context)

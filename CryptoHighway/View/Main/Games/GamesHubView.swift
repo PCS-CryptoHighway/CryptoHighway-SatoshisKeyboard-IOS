@@ -55,11 +55,19 @@ struct GamesHubView: View {
                             subtitle: AppLocale.t("games.mergefall.subtitle"),
                             icon: "square.stack.3d.down.forward"
                         )
-                        forgingCard(
-                            title: "MINERIFT",
-                            subtitle: AppLocale.t("games.minerift.subtitle"),
-                            icon: "diamond"
-                        )
+                        // 🔴 MINERIFT ARTIK "DÖVÜLÜYOR" DEĞİL — mod tamamlandı
+                        // (sunucu + bu istemci). Ama bayrak kapalıyken kart
+                        // ESKİ hâlinde kalır: *açılmamış sistem yüzey olamaz*,
+                        // ve "dövülüyor" o hâlin DÜRÜST cümlesidir.
+                        if FeatureGate.riftSurfaceEnabled {
+                            riftCard
+                        } else {
+                            forgingCard(
+                                title: "MINERIFT",
+                                subtitle: AppLocale.t("games.minerift.subtitle"),
+                                icon: "diamond"
+                            )
+                        }
 
                         Spacer().frame(height: normalizeHeight(40))
                     }
@@ -74,6 +82,51 @@ struct GamesHubView: View {
     }
 
     // MARK: - DŌJŌ (canlı modül)
+
+    /// MINERIFT kartı — `dojoCard`/`clashCard` grameri AYNEN.
+    private var riftCard: some View {
+        Button {
+            hapticFeedback()
+            router.pushRift()
+        } label: {
+            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+                HStack {
+                    Text(AppLocale.t("games.hub.rift"))
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color.brandCyan.opacity(0.7))
+                        .tracking(2)
+                    Spacer()
+                    BrandChip("LIVE", accent: Color.brandCyan)
+                }
+                Text("MINERIFT")
+                    .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark)
+                    .tracking(4)
+                Text(AppLocale.t("rift.subtitle"))
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 4) {
+                    Spacer()
+                    Text("ENTER")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .tracking(1.2)
+                        .foregroundStyle(Color.brandCyan)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: normalize(9), weight: .bold))
+                        .foregroundStyle(Color.brandCyan)
+                }
+            }
+            .padding(normalizeWidth(14))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.colorSurfaceDark))
+            .overlay(
+                RoundedRectangle(cornerRadius: normalizeWidth(12))
+                    .stroke(Color.brandCyan.opacity(0.35), lineWidth: 1)
+            )
+        }
+        .buttonStyle(LFAPressStyle())
+    }
 
     /// CLASH kartı — `dojoCard`ın grameri AYNEN; yeni bir kart dili icat
     /// edilmedi (RDL: *"tek yerden ayarlanamayan arayüz tek yerden

@@ -1,13 +1,18 @@
-4
-# TABAN 3 → 4 (2026-08-27) — `FeatureGate.clashSurfaceEnabled` eklendi.
+5
+# TABAN 4 → 5 (2026-08-28) — `FeatureGate.riftSurfaceEnabled` eklendi.
 #
 # 🔴 GEREK-0120 İHLALİ DEĞİL, ONUN TAM TERSİ. Kural şunu yasaklıyor: BUGÜN
-# oyuncunun elinde olan bir yüzeyi yarın bir bayrağın arkasına almak — çünkü o,
-# kazanılmış bir şeyi geri almaktır. Clash yüzeyi hiç var olmadı: mod bu
-# oturumda doğdu (motor · yetenek · alan etkisi · eşleştirme · canlı kanal ·
-# istemci) ve sunucu bayrağı `CLASH_ENABLED` prod'da `false`.
+# oyuncunun elinde olan bir yüzeyi yarın bir bayrağın arkasına almak. MineRift
+# yüzeyi hiç var olmadı — GamesHub'da "DÖVÜLÜYOR" diye duruyordu ve o cümle
+# o hâlin DÜRÜST karşılığıydı. Kapı bir yüzeyi geri almıyor, hiç doğmamış bir
+# yüzeyi sırayla açıyor.
 #
-# Kapı bir yarım-iş mührü de değil: mod TAM. Eksik olan tek şey Reader'ın
-# bayrak kararı (`READER_RUNBOOK §4n`). Bayrak açılınca `clashSurfaceEnabled`
-# de `true` olur ve bu taban 3'e DÖNMEZ — sabit kalır, çünkü kapı kodda durur
-# ([[feedback_transform_dont_delete]]).
+# ⚠ VE SIRA İHLAL EDİLEMEZ: sunucu bayrağı `PHOTON_ENABLED` prod'da SATIRSIZ
+# (⇒ varsayılan REDDET). İstemci önce açılırsa oyuncu 404 alan bir menü görür.
+# Clash'te bu kural birebir uygulandı ve işe yaradı.
+#
+# 🔓 Bayrak açılınca bu sabit `true` olur ve taban 4'e DÖNMEZ — kapı kodda
+# durur ([[feedback_transform_dont_delete]]).
+#
+# ── TARİHÇE ────────────────────────────────────────────────────────────────
+# 3 → 4 (2026-08-27) `clashSurfaceEnabled` · 4 → 5 (2026-08-28) `riftSurfaceEnabled`

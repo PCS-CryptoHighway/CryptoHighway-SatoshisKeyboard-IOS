@@ -3353,3 +3353,24 @@
 "clash.match.yourRank" = "SIRALAMAN · %d RP";
 "fight.kata.locked" = "Bu kapıyı açmak için önceki katayı geç.";
 "games.hub.clash" = "COMPETITIVE";
+
+/* ─────────── MINERIFT — co-op derinlik koşusu (M5f, 2026-08-28) ───────────
+   ⚠ [K]: MineRift · TIER_1/2/3 (kademe adları kazanılmıştır). */
+"rift.title" = "MINERIFT";
+"rift.subtitle" = "Derinlik kadronundur, senin değil. Ya birlikte kazarsınız ya hiç.";
+"rift.enter.reason" = "Bir rift aç ve kadronu çağır. Derinlik herkesin emeğinden birikir.";
+"rift.enter.cta" = "RIFT AÇ";
+"rift.enter.opening" = "AÇILIYOR…";
+"rift.depth" = "DERİNLİK";
+"rift.nextKey" = "SONRAKİ ANAHTAR %d'DE";
+"rift.remaining" = "Sonraki derinliğe %d / %d kaldı";
+"rift.crew" = "Kadroda %d kişi · birlikte %d kazıldı";
+"rift.yours" = "Bunun %d kadarı senden";
+"rift.start" = "KOŞUYU BAŞLAT";
+"rift.mine" = "KAZ";
+"rift.mine.wait" = "BEKLE";
+"rift.mine.cooldown" = "Damar %d ms istiyor. Sayan sunucu, ekran değil.";
+"rift.grind.honest" = "Bunu hızlandırmanın yolu yok ve burada satılan hiçbir şey yok.";
+"rift.keys.title" = "ANAHTARLARIN";
+"rift.keys.reason" = "Anahtarlar derinlikte düşer ve sonraki kademeyi açar. Satın alınamaz.";
+"games.hub.rift" = "CO-OP";

@@ -65,6 +65,21 @@ enum FeatureGate {
     /// The Reader kararı (2026-08-28): *"doğrudan herkese aç."*
     static let clashSurfaceEnabled = true
 
+    /// MINERIFT — co-op derinlik koşusu (M5f, 2026-08-28).
+    ///
+    /// 🔒 **KAPALI ÇÜNKÜ SUNUCU BAYRAĞI KAPALI** (`PHOTON_ENABLED`, prod'da
+    /// satır YOK ⇒ varsayılan REDDET). Sıra ihlal edilemez: istemci önce
+    /// açılırsa oyuncu 404 alan bir menü görür — Clash'te bu kural birebir
+    /// uygulandı ve işe yaradı.
+    ///
+    /// ⚠ VE MOD ARTIK TAM: oda · davet · gizlilik · madencilik (atomik
+    /// bekleme) · derinlik/direnç/anahtar motoru · **rift durumu ucu**
+    /// (istemci hiçbir formül taşımaz) · **birinci-taraf yolu** (gizli anahtar
+    /// IPA'ya gömülmez) · bu ekran. Eksik olan tek şey bayrak kararı.
+    ///
+    /// 🔓 AÇILIR: `PHOTON_ENABLED` prod'da açıldığında bu sabit de `true`.
+    static let riftSurfaceEnabled = false
+
     /// REWARDS — Profile'daki "Rewards" satırı.
     ///
     /// KAPALI ÇÜNKÜ: ekran HER OYUNCU İÇİN 403 alıyor — yarım değil, ölü.

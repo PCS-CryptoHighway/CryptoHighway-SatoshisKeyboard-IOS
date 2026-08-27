@@ -3433,3 +3433,24 @@
 "clash.match.yourRank" = "YOUR RANK · %d RP";
 "fight.kata.locked" = "Clear the previous kata to open this gate.";
 "games.hub.clash" = "COMPETITIVE";
+
+/* ─────────── MINERIFT — co-op derinlik koşusu (M5f, 2026-08-28) ───────────
+   ⚠ [K]: MineRift · TIER_1/2/3 (kademe adları kazanılmış adlardır). */
+"rift.title" = "MINERIFT";
+"rift.subtitle" = "Depth belongs to the crew, not to you. Dig together or not at all.";
+"rift.enter.reason" = "Open a rift and invite your crew. Depth accrues from everyone's work.";
+"rift.enter.cta" = "OPEN A RIFT";
+"rift.enter.opening" = "OPENING…";
+"rift.depth" = "DEPTH";
+"rift.nextKey" = "NEXT KEY AT %d";
+"rift.remaining" = "%d of %d left to the next depth";
+"rift.crew" = "%d in the crew · %d mined together";
+"rift.yours" = "%d of it is yours";
+"rift.start" = "START THE RUN";
+"rift.mine" = "MINE";
+"rift.mine.wait" = "HOLD";
+"rift.mine.cooldown" = "The seam needs %d ms. The server counts, not the screen.";
+"rift.grind.honest" = "There is no way to speed this up, and nothing here is for sale.";
+"rift.keys.title" = "YOUR KEYS";
+"rift.keys.reason" = "Keys drop at depth and open the next tier. They cannot be bought.";
+"games.hub.rift" = "CO-OP";
