@@ -1453,6 +1453,8 @@
 "friends.requests.empty.title" = "No requests here";
 "friends.requests.empty.reason" = "Requests from other players land here. You can send one too.";
 "gift.sheet.sent" = "Sent. It is theirs now.";
+"gift.sheet.empty.cta" = "GO EARN SOMETHING";
+"gift.sheet.pick" = "Pick an item to send.";
 "gift.sheet.sending" = "SENDING…";
 "gift.sheet.cta" = "SEND";
 "gift.sheet.empty" = "Nothing to gift yet. Earned items show up here.";

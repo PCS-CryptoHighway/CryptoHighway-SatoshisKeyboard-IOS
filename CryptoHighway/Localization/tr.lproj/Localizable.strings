@@ -1450,6 +1450,8 @@
 "friends.requests.empty.title" = "Burada istek yok";
 "friends.requests.empty.reason" = "Başka oyunculardan gelen istekler buraya düşer. Sen de gönderebilirsin.";
 "gift.sheet.sent" = "Gitti. Artık onun.";
+"gift.sheet.empty.cta" = "KAZANMAYA GİT";
+"gift.sheet.pick" = "Göndermek için bir nesne seç.";
 "gift.sheet.sending" = "GÖNDERİLİYOR…";
 "gift.sheet.cta" = "GÖNDER";
 "gift.sheet.empty" = "Henüz hediye edecek bir şey yok. Kazanılan nesneler burada görünür.";

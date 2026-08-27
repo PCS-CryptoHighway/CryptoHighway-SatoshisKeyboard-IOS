@@ -12,8 +12,6 @@ struct Friends: View {
     @EnvironmentObject var friendsVM: FriendsViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
-    @State private var showDelete: Bool = false
-    @State private var showDeleteSuccess: Bool = false
     @State private var selection: Int = 0
 
     // ─────────────────────────────────────────────────────────────────────
@@ -29,6 +27,24 @@ struct Friends: View {
     // `normalize*` ölçüleri.
     // ─────────────────────────────────────────────────────────────────────
     @State private var yeniKullaniciAdi: String = ""
+
+    /// TEK MODAL YUVASI — `sheet_zinciri_guard`ın istediği şekil.
+    /// `nil` = hiçbir şey açık değil.
+    private enum Modal: Identifiable {
+        case hediye(Friend)
+        case silmeOnayi
+        case silmeBasarili
+
+        var id: String {
+            switch self {
+            case .hediye(let f): return "hediye-\(f.id)"
+            case .silmeOnayi: return "silme"
+            case .silmeBasarili: return "silme-ok"
+            }
+        }
+    }
+
+    @State private var acikModal: Modal?
 
     private var oyuncuEkleBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
@@ -139,17 +155,19 @@ struct Friends: View {
                             .foregroundStyle(.colorTextMutedDark)
                             .padding(.top, normalizeHeight(16))
 
-                        // KARŞILANAMAYAN VAAT KALDIRILDI (2026-08-12, F0-F
-                        // okunmamış-rota denetimi).
+                        // ✅ VAAT ARTIK KARŞILANIYOR (2026-08-27).
                         //
-                        // Bu satır "tanıştığın oyuncuları EKLE" diyordu. Ama
-                        // istemcide arkadaşlık isteği GÖNDEREN bir yol YOK:
-                        // `FriendsService` yalnız listeler, kabul eder, reddeder
-                        // (`POST /friends/requests` sunucuda var, istemcide
-                        // çağıranı yok). Kimse istek gönderemediği için kimse
-                        // istek de alamaz → bu liste YAPISAL OLARAK asla
-                        // dolamaz. Yani ekran, oyuncudan yapması imkânsız bir
-                        // şey istiyordu.
+                        // 2026-08-12'de bu satır "tanıştığın oyuncuları EKLE"
+                        // diyordu ve YALANDI: istemcide istek gönderen yol
+                        // yoktu, yani ekran oyuncudan yapması İMKÂNSIZ bir şey
+                        // istiyordu. O gün cümle dürüstleştirildi ("göndermek
+                        // uygulamada yok").
+                        //
+                        // Bugün yol indi (`oyuncuEkleBlogu` yukarıda) ve o
+                        // dürüst cümle bu kez TERS YÖNDEN yalan oldu. Metin
+                        // yeniden yazıldı: artık ekleme yolunu TARİF ediyor.
+                        // ⚠ Kayıt kodla birlikte güncellenir; bayat bir yorum,
+                        // bir sonraki denetimi yanlış işe gönderir.
                         //
                         // Yüzey GİZLENMEDİ: bu bir kapsam kararıdır ve The
                         // Reader'ındır. Yapılan tek şey, cümlenin doğru olması.
@@ -170,10 +188,14 @@ struct Friends: View {
                                 ForEach(friendsVM.friends) { friends in
                                     FriendsDetailItem(
                                         username: friends.username,
-                                        avatarUrl: friends.avatarUrl
-                                    ) {
-                                        showDelete = true
-                                    }
+                                        avatarUrl: friends.avatarUrl,
+                                        deleteAction: { acikModal = .silmeOnayi },
+                                        // ⚠ Hediye YALNIZ arkadaş satırında.
+                                        // İstek satırına konsaydı, henüz
+                                        // arkadaş olmayan birine hediye
+                                        // vaat edilirdi ve sunucu reddederdi.
+                                        giftAction: { acikModal = .hediye(friends) }
+                                    )
                                     .onAppear {
                                         DispatchQueue.main.async {
                                             if friends.id
@@ -288,9 +310,23 @@ struct Friends: View {
                 friendsVM.loadRequestFirstPage()
             }
         }
-        .sheet(
-            isPresented: $showDelete,
-            content: {
+        // 🔴 BİR TİP, BİR YUVA (`sheet_zinciri_guard`, emsal `AccountInfo` 6→1).
+        //
+        // Hediye sheet'ini eklerken yuva sayısı 2→3 oldu ve nöbet kırdı.
+        // Kural teknik bir titizlik değil: SwiftUI'da aynı ağaçta birden çok
+        // `.sheet` yuvası, ikisi aynı anda tetiklenirse birinin SESSİZCE
+        // yutulmasına yol açar — ve hangisinin yutulduğu sıraya bağlıdır.
+        // Tek yuva + `enum` bunu yapısal olarak imkânsız kılar.
+        .sheet(item: $acikModal) { modal in
+            switch modal {
+            case .hediye(let hedef):
+                GiftSheet(toUserId: hedef.id, toUsername: hedef.username)
+                    // ⚠ Sheet ortamı MİRAS ALMAZ — ikisi de açıkça geçilir.
+                    .environmentObject(userVM)
+                    .environmentObject(router)
+                    .presentationDragIndicator(.visible)
+                    .presentationDetents([.height(normalizeHeight(520))])
+            case .silmeOnayi:
                 DeleteItemSheet(
                     title: "Remove friend?",
                     description:
@@ -299,15 +335,14 @@ struct Friends: View {
                         //MARK: Delete Friend
                     }
                 )
+            case .silmeBasarili:
+                Image_TextSheet(
+                    imageName: "success-2",
+                    text: "Removed from your friends list."
+                )
+                .presentationDragIndicator(.visible)
+                .presentationDetents([.height(normalizeHeight(212))])
             }
-        )
-        .sheet(isPresented: $showDeleteSuccess) {
-            Image_TextSheet(
-                imageName: "success-2",
-                text: "Removed from your friends list."
-            )
-            .presentationDragIndicator(.visible)
-            .presentationDetents([.height(normalizeHeight(212))])
         }
         .pageTitle(AppLocale.t("page.friends"))
     }

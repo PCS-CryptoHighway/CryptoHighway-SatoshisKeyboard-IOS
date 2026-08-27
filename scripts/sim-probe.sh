@@ -182,9 +182,13 @@ if [ -n "${CHW_LANG:-}" ]; then
   DIL_ARG=(-app_language "$CHW_LANG")
   echo "== dil: $CHW_LANG (launch argümanı — NSUserDefaults argüman alanı) =="
 else
+  # ⚠ BOŞ DİZİ + `set -u` = macOS bash 3.2'de "unbound variable". Genişletme
+  # `${A[@]+"${A[@]}"}` biçiminde yapılır. Bunu ilk yazımda kaçırdım ve
+  # VARSAYILAN yolu (CHW_LANG verilmeyen, yani en çok kullanılan yol) kırdım
+  # — dil yolunu düzeltirken dilsiz yolu bozmak.
   DIL_ARG=()
 fi
-xcrun simctl launch "$SIM" "$BUNDLE" -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -noAchievementPop "${DIL_ARG[@]}" >/dev/null
+xcrun simctl launch "$SIM" "$BUNDLE" -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -noAchievementPop ${DIL_ARG[@]+"${DIL_ARG[@]}"} >/dev/null
 sleep 6
 xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
 sleep 1
@@ -202,7 +206,7 @@ kare_cek() {   # $1 rota · $2 çıktı png · $3.. ek launch argümanı
   sleep 1
   xcrun simctl launch "$SIM" "$BUNDLE" \
     -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -noAchievementPop \
-    "${DIL_ARG[@]}" -uiProbe "$rota" "$@" >/dev/null
+    ${DIL_ARG[@]+"${DIL_ARG[@]}"} -uiProbe "$rota" "$@" >/dev/null
   # ⚠ 10 sn YETMİYOR: taze kurulumdan sonraki İLK açılışta kare yükleme
   # perdesini yakaladı (2026-08-27, ölçüldü — "The Reader on The Keyboard"
   # ekranı çıktı). Perde karesi kanıt DEĞİL; süre soğuk açılışa göre seçilir.

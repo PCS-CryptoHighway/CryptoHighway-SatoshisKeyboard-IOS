@@ -11,6 +11,11 @@ struct FriendsDetailItem: View {
     var username: String
     var avatarUrl: String = ""
     var deleteAction: () -> Void = {}
+    /// HEDİYE (M3, 2026-08-27) — VARSAYILANI `nil` ve bu KASITLI: eylem
+    /// verilmeyen çağrı yerleri (ör. istek satırları) hiçbir şey çizmez,
+    /// yani mevcut kullanımlar bit-birebir aynı kalır.
+    var giftAction: (() -> Void)? = nil
+
     var body: some View {
         HStack(spacing: normalizeWidth(8)) {
             // Gerçek avatar (herkes 'human_1' değil) + RDL kart.
@@ -20,6 +25,25 @@ struct FriendsDetailItem: View {
                 .font(.inter(normalize(16), weight: .medium))
                 .foregroundStyle(.colorTextDark)
             Spacer()
+
+            if let giftAction {
+                Button {
+                    hapticFeedback()
+                    giftAction()
+                } label: {
+                    Text(AppLocale.t("friends.gift.cta"))
+                        .font(.dmSans(normalize(10), weight: .semibold))
+                        .tracking(1.0)
+                        .foregroundStyle(.colorPrimary2)
+                        .padding(.horizontal, normalizeWidth(10))
+                        .padding(.vertical, normalizeHeight(6))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalizeWidth(6))
+                                .stroke(Color.colorPrimary2.opacity(0.45), lineWidth: 1)
+                        )
+                }
+                .padding(.trailing, normalizeWidth(4))
+            }
 
             Button {
                 //Delete Friend
