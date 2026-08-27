@@ -112,7 +112,9 @@ struct WorldChatView: View {
 
     private func mesajSatiri(_ m: ChatMessage) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-            Text(verbatim: m.senderId == benimId ? "•" : "@\(String(m.senderId.prefix(8)))")
+            // ⚠ Ad SUNUCUDAN gelir; gelmiyorsa kimliğin ilk 8 hanesi.
+            // Uydurma takma ad ÜRETİLMEZ — olmayan bir kişi gösterirdi.
+            Text(verbatim: m.senderId == benimId ? "•" : m.displayName)
                 .font(.dmSans(normalize(9), weight: .semibold))
                 .foregroundStyle(.colorTextMutedDark2)
             // ⚠ `verbatim:` — oyuncu metni ÇEVİRİ ANAHTARI DEĞİLDİR.

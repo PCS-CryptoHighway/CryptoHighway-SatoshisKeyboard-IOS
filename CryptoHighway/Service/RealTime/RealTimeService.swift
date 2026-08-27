@@ -199,8 +199,21 @@ public struct ChatMessage: Identifiable, Equatable {
     public let id: String
     public let channel: String
     public let senderId: String
+    /// ⚠ OPSİYONEL ve bu KASITLI: alan sunucuya 2026-08-27'de eklendi.
+    /// Zorunlu olsaydı eski bir gövde decode'u KOMPLE düşürür ve sohbet
+    /// boş görünürdü. Eksik ad "bilinmiyor"dur, "yok" değil.
+    public let senderUsername: String?
     public let body: String
     public let createdAt: String
+
+    /// Ekranda görünecek ad — ad yoksa kimliğin ilk 8 hanesi.
+    ///
+    /// 🔴 Uydurma YOK: ad gelmiyorsa gelmediği belli olur. Rastgele bir
+    /// takma ad üretmek, oyuncuya var olmayan bir kişi gösterirdi.
+    public var displayName: String {
+        if let u = senderUsername, !u.isEmpty { return "@\(u)" }
+        return "@\(String(senderId.prefix(8)))"
+    }
 }
 
 private struct ChatMessageEnvelope: Decodable {
@@ -209,6 +222,7 @@ private struct ChatMessageEnvelope: Decodable {
         let id: String
         let channel: String
         let senderId: String
+        let senderUsername: String?
         let body: String
         let createdAt: String
     }
@@ -222,6 +236,7 @@ private struct ChatHistoryEnvelope: Decodable {
         struct Satir: Decodable {
             let id: String
             let senderId: String
+            let senderUsername: String?
             let body: String
             let createdAt: String
         }
@@ -831,7 +846,9 @@ public final class RealTimeService: NSObject {
                 if let env = try? JSONDecoder().decode(ChatMessageEnvelope.self, from: data) {
                     let m = ChatMessage(
                         id: env.payload.id, channel: env.payload.channel,
-                        senderId: env.payload.senderId, body: env.payload.body,
+                        senderId: env.payload.senderId,
+                        senderUsername: env.payload.senderUsername,
+                        body: env.payload.body,
                         createdAt: env.payload.createdAt
                     )
                     DispatchQueue.main.async { self.chatMessages.send(m) }
@@ -841,6 +858,7 @@ public final class RealTimeService: NSObject {
                     let kanal = env.payload.channel
                     let liste = env.payload.messages.map {
                         ChatMessage(id: $0.id, channel: kanal, senderId: $0.senderId,
+                                    senderUsername: $0.senderUsername,
                                     body: $0.body, createdAt: $0.createdAt)
                     }
                     DispatchQueue.main.async { self.chatHistory.send((kanal, liste)) }
