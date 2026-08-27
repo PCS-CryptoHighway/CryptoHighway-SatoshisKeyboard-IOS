@@ -1,1 +1,13 @@
-3
+4
+# TABAN 3 → 4 (2026-08-27) — `FeatureGate.clashSurfaceEnabled` eklendi.
+#
+# 🔴 GEREK-0120 İHLALİ DEĞİL, ONUN TAM TERSİ. Kural şunu yasaklıyor: BUGÜN
+# oyuncunun elinde olan bir yüzeyi yarın bir bayrağın arkasına almak — çünkü o,
+# kazanılmış bir şeyi geri almaktır. Clash yüzeyi hiç var olmadı: mod bu
+# oturumda doğdu (motor · yetenek · alan etkisi · eşleştirme · canlı kanal ·
+# istemci) ve sunucu bayrağı `CLASH_ENABLED` prod'da `false`.
+#
+# Kapı bir yarım-iş mührü de değil: mod TAM. Eksik olan tek şey Reader'ın
+# bayrak kararı (`READER_RUNBOOK §4n`). Bayrak açılınca `clashSurfaceEnabled`
+# de `true` olur ve bu taban 3'e DÖNMEZ — sabit kalır, çünkü kapı kodda durur
+# ([[feedback_transform_dont_delete]]).

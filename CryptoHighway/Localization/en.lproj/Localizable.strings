@@ -3361,3 +3361,74 @@
 "dm.inbox.empty" = "No conversations yet";
 "dm.inbox.empty.reason" = "Messages from your friends land here. Add someone first.";
 "dm.inbox.empty.cta" = "OPEN FRIENDS";
+
+/* ─────────── CLASH — rekabetçi kart maçı (M4f, 2026-08-27) ───────────
+   ⚠ [K] KANONİK ADLAR ÇEVRİLMEZ: Clash · RP (rank points).
+   ⚠ Kart ADLARI da [K]: `clash.card.*` iki dilde de aynı — bir kartın adı
+     oyuncunun öğrendiği bir addır, betimleme değil (MantraVault emsali). */
+"clash.lobby.title" = "CLASH";
+"clash.lobby.subtitle" = "Six turns. Three fields. The rank you bet is the rank you can lose.";
+"clash.queue.idle" = "Enter the queue and the server pairs you with the closest rank.";
+"clash.queue.join" = "ENTER THE QUEUE";
+"clash.queue.joining" = "ENTERING…";
+"clash.queue.searching" = "SEARCHING";
+"clash.queue.leave" = "LEAVE THE QUEUE";
+"clash.queue.window.reason" = "The rank window widens the longer you wait.";
+"clash.active.title" = "YOUR MATCHES";
+"clash.active.turn" = "TURN";
+"clash.active.yourTurn" = "YOUR MOVE";
+"clash.ladder.title" = "LADDER";
+"clash.ladder.reason" = "Rank is not for sale. Both decks are identical.";
+"clash.ladder.empty" = "No one has finished a match yet.";
+"clash.match.loading" = "Reading the board…";
+"clash.match.turn" = "TURN";
+"clash.match.stake" = "STAKE";
+"clash.match.you" = "YOU";
+"clash.match.rival" = "RIVAL";
+"clash.match.emptyField" = "—";
+"clash.match.submit" = "COMMIT THE TURN";
+"clash.match.submitEmptyOk" = "Committing nothing is a move. Passing is allowed.";
+"clash.match.waitingRival" = "Committed. Waiting for your rival.";
+"clash.match.raise" = "RAISE";
+"clash.match.retreat" = "RETREAT";
+"clash.match.retreat.cost" = "Retreating now costs %d RP.";
+"clash.hand.title" = "YOUR HAND";
+"clash.hand.pick" = "Pick a card.";
+"clash.hand.place" = "Now tap a field to place it.";
+"clash.hand.placedAt" = "FIELD %d";
+"clash.result.title" = "RESULT";
+"clash.result.draw" = "Drawn. Neither rank moved.";
+"clash.result.decided" = "Decided. The server counted the board.";
+"clash.error.auth" = "Session expired. Sign in again.";
+/* Alan etkileri — adları [K], açıklamaları [Ç]. */
+"clash.effect.hidden" = "SEALED";
+"clash.effect.bos" = "OPEN";
+"clash.effect.bos.desc" = "No rule here. The cards speak alone.";
+"clash.effect.sessizlik" = "SILENCE";
+"clash.effect.sessizlik.desc" = "Card abilities do nothing in this field.";
+"clash.effect.kalabalik" = "THRONG";
+"clash.effect.kalabalik.desc" = "Three or more of your cards here: each gains power.";
+"clash.effect.sonSaat" = "LAST HOUR";
+"clash.effect.sonSaat.desc" = "A card played here on the final turn gains power.";
+"clash.effect.agirlik" = "WEIGHT";
+"clash.effect.agirlik.desc" = "Expensive cards gain power here.";
+/* Kart yetenekleri */
+"clash.ability.yalniz" = "ALONE";
+"clash.ability.yigin" = "STACKED";
+"clash.ability.sonSoz" = "LAST WORD";
+"clash.ability.direnc" = "OUTNUMBERED";
+/* Kart adları — [K], iki dilde AYNI */
+"clash.card.tap" = "TAP";
+"clash.card.focus" = "FOCUS";
+"clash.card.parry" = "PARRY";
+"clash.card.strike" = "STRIKE";
+"clash.card.combo" = "COMBO";
+"clash.card.streak" = "STREAK";
+"clash.card.forge" = "FORGE";
+"clash.card.temper" = "TEMPER";
+"clash.card.omegatsu" = "OMEGATSU";
+"clash.card.paragon" = "PARAGON";
+"clash.card.mugetsu" = "MUGETSU";
+"clash.card.unbroken" = "UNBROKEN";
+"clash.match.submitting" = "COMMITTING…";
+"clash.ladder.empty.reason" = "The ladder fills from finished matches. Play one.";

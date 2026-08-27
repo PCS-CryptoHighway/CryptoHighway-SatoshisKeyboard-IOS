@@ -207,6 +207,25 @@ private struct ChatHistoryRequest: Encodable {
     }
 }
 
+/// Clash dürtüsü — beş sebepten biri, sıfır tahta verisi.
+public struct ClashChange: Equatable {
+    public let clashId: String
+    /// `matched` · `opponentSubmitted` · `turnRevealed` · `raised` · `completed`
+    public let reason: String
+    public let turn: Int
+    public let status: String
+}
+
+private struct ClashChangeEnvelope: Decodable {
+    let payload: Payload
+    struct Payload: Decodable {
+        let clashId: String
+        let reason: String
+        let turn: Int
+        let status: String
+    }
+}
+
 public struct ChatMessage: Identifiable, Equatable {
     public let id: String
     public let channel: String
@@ -409,6 +428,12 @@ public final class RealTimeService: NSObject {
     // SOHBET yayınları — üçü AYRI, çünkü üç ayrı soruya cevap veriyorlar:
     // "yeni mesaj geldi" · "geçmiş yüklendi" · "gönderdiğim ne oldu".
     public let chatMessages = PassthroughSubject<ChatMessage, Never>()
+
+    /// CLASH DÜRTÜSÜ (M4f) — **yalnız "bir şey değişti" der, NE değiştiğini
+    /// DEĞİL.** Sunucu bilerek sıfır tahta verisi gönderiyor: rakibin
+    /// açılmamış hamlesini sızdırmamanın tek güvenli yolu, o veriyi kanaldan
+    /// hiç geçirmemek. İstemci dürtüyü alıp durumu REST'ten yeniden okur.
+    public let clashChanges = PassthroughSubject<ClashChange, Never>()
     public let chatHistory = PassthroughSubject<(String, [ChatMessage]), Never>()
     public let chatSendResults = PassthroughSubject<ChatSendResult, Never>()
     public let lfaOmegatsuResults = PassthroughSubject<LFAOmegatsuResult, Never>()
@@ -854,6 +879,14 @@ public final class RealTimeService: NSObject {
                 #endif
             }
             switch peek.type {
+            case "clash:changed":
+                if let env = try? JSONDecoder().decode(ClashChangeEnvelope.self, from: data) {
+                    let c = ClashChange(
+                        clashId: env.payload.clashId, reason: env.payload.reason,
+                        turn: env.payload.turn, status: env.payload.status
+                    )
+                    DispatchQueue.main.async { self.clashChanges.send(c) }
+                }
             case "chat:message":
                 if let env = try? JSONDecoder().decode(ChatMessageEnvelope.self, from: data) {
                     let m = ChatMessage(
@@ -1377,6 +1410,7 @@ public final class RealTimeCenter {
         service.chatRequestHistory(channel: channel, limit: limit, roomId: roomId, peerId: peerId)
     }
     public var chatMessages: PassthroughSubject<ChatMessage, Never> { service.chatMessages }
+    public var clashChanges: PassthroughSubject<ClashChange, Never> { service.clashChanges }
     public var chatHistory: PassthroughSubject<(String, [ChatMessage]), Never> { service.chatHistory }
     public var chatSendResults: PassthroughSubject<ChatSendResult, Never> { service.chatSendResults }
 

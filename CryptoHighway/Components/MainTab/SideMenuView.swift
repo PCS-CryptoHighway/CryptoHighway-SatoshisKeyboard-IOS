@@ -165,6 +165,19 @@ struct SideMenuView: View {
                                                   pulseKind: .notice) {
                                         handleAction { router.pushDmInbox() }
                                     }
+                                    // 🔒 CLASH (M4f, 2026-08-27) — KAPI ARKASINDA.
+                                    // Sunucu bayrağı (`CLASH_ENABLED`) kapalı
+                                    // olduğu sürece giriş ÇİZİLMEZ: uçlar 404
+                                    // döner ve oyuncu gidemeyeceği bir yere
+                                    // davet edilirdi (`a5b1ad2` emsali).
+                                    // ⚠ Rota SİLİNMEZ, gizlenir — bayrak açılınca
+                                    // tek satır değişikliğiyle canlanır.
+                                    if FeatureGate.clashSurfaceEnabled {
+                                        MenuRowButton(icon: "square.on.square",
+                                                      title: AppLocale.t("clash.lobby.title")) {
+                                            handleAction { router.pushClashLobby() }
+                                        }
+                                    }
                                     // C-10 — okunmamis bildirim yapragi (notice: okununca soner).
                                     MenuRowButton(icon: "bell", title: AppLocale.t("chrome.notifications"),
                                                   pulseCount: pulse.count(.unreadNotices),

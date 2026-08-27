@@ -3283,3 +3283,72 @@
 "dm.inbox.empty" = "Henüz sohbet yok";
 "dm.inbox.empty.reason" = "Arkadaşlarından gelen mesajlar buraya düşer. Önce birini ekle.";
 "dm.inbox.empty.cta" = "ARKADAŞLARI AÇ";
+
+/* ─────────── CLASH — rekabetçi kart maçı (M4f, 2026-08-27) ───────────
+   ⚠ [K] KANONİK ADLAR ÇEVRİLMEZ: Clash · RP · kart adları · yetenek adları. */
+"clash.lobby.title" = "CLASH";
+"clash.lobby.subtitle" = "Altı tur. Üç alan. Yatırdığın sıralama, kaybedebileceğin sıralamadır.";
+"clash.queue.idle" = "Kuyruğa gir; sunucu seni sıralamaca en yakın oyuncuyla eşleştirir.";
+"clash.queue.join" = "KUYRUĞA GİR";
+"clash.queue.joining" = "GİRİLİYOR…";
+"clash.queue.searching" = "ARANIYOR";
+"clash.queue.leave" = "KUYRUKTAN ÇIK";
+"clash.queue.window.reason" = "Bekledikçe sıralama penceresi genişler.";
+"clash.active.title" = "MAÇLARIN";
+"clash.active.turn" = "TUR";
+"clash.active.yourTurn" = "SIRA SENDE";
+"clash.ladder.title" = "SIRALAMA";
+"clash.ladder.reason" = "Sıralama satılmaz. İki desteyi de aynı havuz kurar.";
+"clash.ladder.empty" = "Henüz kimse bir maç bitirmedi.";
+"clash.match.loading" = "Tahta okunuyor…";
+"clash.match.turn" = "TUR";
+"clash.match.stake" = "BAHİS";
+"clash.match.you" = "SEN";
+"clash.match.rival" = "RAKİP";
+"clash.match.emptyField" = "—";
+"clash.match.submit" = "TURU TESLİM ET";
+"clash.match.submitEmptyOk" = "Hiçbir şey oynamamak da bir hamledir. Pas geçebilirsin.";
+"clash.match.waitingRival" = "Teslim edildi. Rakip bekleniyor.";
+"clash.match.raise" = "YÜKSELT";
+"clash.match.retreat" = "ÇEKİL";
+"clash.match.retreat.cost" = "Şimdi çekilmek %d RP'ye mal olur.";
+"clash.hand.title" = "ELİN";
+"clash.hand.pick" = "Bir kart seç.";
+"clash.hand.place" = "Şimdi koymak için bir alana dokun.";
+"clash.hand.placedAt" = "ALAN %d";
+"clash.result.title" = "SONUÇ";
+"clash.result.draw" = "Berabere. İki sıralama da yerinde kaldı.";
+"clash.result.decided" = "Karara bağlandı. Tahtayı sunucu saydı.";
+"clash.error.auth" = "Oturum düştü. Yeniden giriş yap.";
+/* Alan etkileri */
+"clash.effect.hidden" = "MÜHÜRLÜ";
+"clash.effect.bos" = "AÇIK";
+"clash.effect.bos.desc" = "Burada kural yok. Kartlar yalnız konuşur.";
+"clash.effect.sessizlik" = "SESSİZLİK";
+"clash.effect.sessizlik.desc" = "Bu alanda kart yetenekleri işlemez.";
+"clash.effect.kalabalik" = "KALABALIK";
+"clash.effect.kalabalik.desc" = "Buradaki kartın üç ya da daha fazlaysa her biri güç kazanır.";
+"clash.effect.sonSaat" = "SON SAAT";
+"clash.effect.sonSaat.desc" = "Son turda buraya oynanan kart güç kazanır.";
+"clash.effect.agirlik" = "AĞIRLIK";
+"clash.effect.agirlik.desc" = "Pahalı kartlar burada güç kazanır.";
+/* Kart yetenekleri — [K] */
+"clash.ability.yalniz" = "ALONE";
+"clash.ability.yigin" = "STACKED";
+"clash.ability.sonSoz" = "LAST WORD";
+"clash.ability.direnc" = "OUTNUMBERED";
+/* Kart adları — [K], EN ile AYNI */
+"clash.card.tap" = "TAP";
+"clash.card.focus" = "FOCUS";
+"clash.card.parry" = "PARRY";
+"clash.card.strike" = "STRIKE";
+"clash.card.combo" = "COMBO";
+"clash.card.streak" = "STREAK";
+"clash.card.forge" = "FORGE";
+"clash.card.temper" = "TEMPER";
+"clash.card.omegatsu" = "OMEGATSU";
+"clash.card.paragon" = "PARAGON";
+"clash.card.mugetsu" = "MUGETSU";
+"clash.card.unbroken" = "UNBROKEN";
+"clash.match.submitting" = "TESLİM EDİLİYOR…";
+"clash.ladder.empty.reason" = "Sıralamayı biten maçlar doldurur. Bir tane oyna.";

@@ -108,6 +108,12 @@ final class MainFlowRouter: ObservableObject {
         case directMessage(peerId: String, peerUsername: String)
         /// DM GELEN KUTUSU — "kim bana yazdı".
         case dmInbox
+        /// CLASH LOBİSİ — kuyruk · aktif maçlar · sıralama (M4f).
+        case clashLobby
+        /// CLASH MAÇI. ⚠ Yalnız `id` taşınır: tahtanın tamamı SUNUCUDAN
+        /// okunur. Rotada durum taşısaydım, geri gelen oyuncu BAYAT bir
+        /// tahta görürdü ve sunucunun gerçeğiyle ayrışırdı.
+        case clashMatch(id: String)
         case settings
         case leaderBoard(context: PageContext)
         case maintenance(title: String?, description: String?)
@@ -372,6 +378,21 @@ final class MainFlowRouter: ObservableObject {
         if case let .directMessage(mevcut, _) = activePath.last, mevcut == peerId { return }
         triggerNavLoading()
         activePath.append(.directMessage(peerId: peerId, peerUsername: peerUsername))
+    }
+
+    /// CLASH LOBİSİ (M4f, 2026-08-27).
+    func pushClashLobby() {
+        if activePath.last == .clashLobby { return }
+        triggerNavLoading()
+        activePath.append(.clashLobby)
+    }
+
+    /// CLASH MAÇI. Aynı maça ikinci kez push YOK — yığında iki aynı tahta,
+    /// geri tuşunu anlamsız kılar (DM emsali).
+    func pushClashMatch(id: String) {
+        if case let .clashMatch(mevcut) = activePath.last, mevcut == id { return }
+        triggerNavLoading()
+        activePath.append(.clashMatch(id: id))
     }
 
     /// DM GELEN KUTUSU (M2c, 2026-08-27) — mesajın GELDİĞİNİ görebilme yolu.
@@ -647,6 +668,8 @@ final class MainFlowRouter: ObservableObject {
             case let .directMessage(peerId, peerUsername):
                 DirectMessageView(peerId: peerId, peerUsername: peerUsername)
             case .dmInbox: DmInboxView()
+            case .clashLobby: ClashLobbyView()
+            case let .clashMatch(id): ClashMatchView(clashId: id)
             case .settings: Settings()
             case .leaderBoard(let context): LeaderBoard(context: context)
             case .maintenance(let title, let description):

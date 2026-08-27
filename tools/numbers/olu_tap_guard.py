@@ -153,7 +153,15 @@ AKISKAN_DESEN = re.compile(
       | claimingCode | cancellingId | purchasingPackKey
       | justBought
       | .*Ready | .*Unready          # founderPriceReady · starterReady · isPriceUnready
-      | .*gonderiliyor
+      # ⚠ SÖZLÜK İKİ DİLLİ, VE YARISI EKSİKTİ (2026-08-27). `.*gonderiliyor`
+      # (TR "sending") listedeydi ama `yukleniyor` (TR "loading") YOKTU —
+      # oysa `.*loading` zaten kabul ediliyor. Yani aynı DİLDE, aynı SINIFTA,
+      # yalnız adı Türkçe olan bir akışkan bayrak "sessiz kapı" diye
+      # suçlanıyordu. Kapsam elle sayılmaz, DESENDEN türetilir
+      # ([[feedback_hatirlamak_mekanizma_degil]]): TR akışkan fiil kökleri de
+      # `-iyor` sonekiyle yazılır ve İngilizce ikizleri zaten burada.
+      | .*gonderiliyor | .*yukleniyor | .*yukleniyorMu
+      | .*kaydediliyor | .*isleniyor | .*bekleniyor
       | isEmpty | hasPrefix | trimmed.*
       | isValid | isFormValid | isEmailValid | isButtonDisabled
       | canSubmit | canSend.* | canSave

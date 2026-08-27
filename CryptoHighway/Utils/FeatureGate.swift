@@ -42,6 +42,23 @@ enum FeatureGate {
     /// dürüst hâllerine döner — biri diğeri olmadan değişmez.
     static let friendsSurfaceEnabled = true
 
+    /// CLASH — rekabetçi kart maçı (M4f, 2026-08-27).
+    ///
+    /// 🔒 **KAPALI ÇÜNKÜ SUNUCU BAYRAĞI KAPALI** (`CLASH_ENABLED`, prod'da
+    /// `false`) ve deponun kuralı nettir: *açılmamış sistem yüzey olamaz*
+    /// (`a5b1ad2` emsali). Kapalı bir sistemin girişi ekranda dursaydı oyuncu
+    /// gidemeyeceği bir yere davet edilirdi — uçlar 404 döner, ekran boş
+    /// kalırdı; App Review içinse bu bir soru işaretidir.
+    ///
+    /// ⚠ VE BU KAPI BİR "YARIM İŞ" MÜHRÜ DEĞİL: mod artık TAM — motor ·
+    /// yetenekler · alan etkileri · eşleştirme · canlı kanal · bu istemci.
+    /// Eksik olan tek şey Reader'ın bayrak kararı.
+    ///
+    /// 🔓 AÇILIR: `CLASH_ENABLED` prod'da açıldığında (`READER_RUNBOOK §4n`
+    /// reçetesi) — sunucu bayrağı açıkken bu sabit de `true` yapılır. Sıra
+    /// ihlal edilemez: istemci önce açılırsa oyuncu 404 alan bir menü görür.
+    static let clashSurfaceEnabled = false
+
     /// REWARDS — Profile'daki "Rewards" satırı.
     ///
     /// KAPALI ÇÜNKÜ: ekran HER OYUNCU İÇİN 403 alıyor — yarım değil, ölü.
