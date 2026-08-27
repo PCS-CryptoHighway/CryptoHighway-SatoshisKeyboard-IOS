@@ -101,6 +101,7 @@ final class MainFlowRouter: ObservableObject {
         case activity   // Side-Navigator'dan push edilen Activity hub
         case inventory
         case friends
+        case worldChat
         case settings
         case leaderBoard(context: PageContext)
         case maintenance(title: String?, description: String?)
@@ -345,6 +346,15 @@ final class MainFlowRouter: ObservableObject {
     func pushFriends() {
         triggerNavLoading()
         activePath.append(.friends)
+    }
+
+    /// DÜNYA SOHBETİ (M2, 2026-08-27).
+    /// ⚠ App Store 1.2: bu yüzey rapor+engelle olmadan AÇILAMAZ; ikisi de
+    /// `WorldChatView` içinde, her mesajın iki dokunuş ötesinde.
+    func pushWorldChat() {
+        if activePath.last == .worldChat { return }
+        triggerNavLoading()
+        activePath.append(.worldChat)
     }
 
     func pushSettings() {
@@ -609,6 +619,7 @@ final class MainFlowRouter: ObservableObject {
             case .activity: ActivityView()
             case .inventory: Inventory()
             case .friends: Friends()
+            case .worldChat: WorldChatView()
             case .settings: Settings()
             case .leaderBoard(let context): LeaderBoard(context: context)
             case .maintenance(let title, let description):

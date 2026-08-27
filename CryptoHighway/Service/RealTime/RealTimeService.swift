@@ -155,6 +155,99 @@ private struct LFAActionMessage: Encodable {
     let payload: LFAActionPayload
 }
 
+// ═════════════════════════════════════════════════════════════════════════
+// SOHBET (M2, iOS istemcisi 2026-08-27)
+//
+// ⚠ Sunucu üç şeyi BİRDEN denetliyor ve İSTEMCİ HİÇBİRİNİ tekrarlamaz:
+// küfür filtresi (REDDEDER, maskelemez) · engelleme (yayın anında, mesaj
+// cihaza HİÇ ULAŞMAZ) · party kanalında üyelik. İstemcinin işi göstermek.
+//
+// 🔴 Ve engellemenin yayın-anında uygulanması bir tasarım kararı: geçmişi
+// filtreleyip anlığı bırakmak, "engelledim ama hâlâ görüyorum" şikâyetini
+// üretir ve sebebi hiçbir yerde bulunmaz.
+// ═════════════════════════════════════════════════════════════════════════
+
+private struct ChatSubscribeMessage: Encodable {
+    let type: String
+    let payload: Payload
+    struct Payload: Encodable { let channels: [String] }
+}
+
+private struct ChatSendMessage: Encodable {
+    let type: String = "chat:send"
+    let payload: Payload
+    struct Payload: Encodable {
+        let channel: String
+        let body: String
+        let roomId: String?
+        let peerId: String?
+    }
+}
+
+private struct ChatHistoryRequest: Encodable {
+    let type: String = "chat:history"
+    let payload: Payload
+    struct Payload: Encodable {
+        let channel: String
+        let limit: Int
+        let roomId: String?
+        let peerId: String?
+    }
+}
+
+public struct ChatMessage: Identifiable, Equatable {
+    public let id: String
+    public let channel: String
+    public let senderId: String
+    public let body: String
+    public let createdAt: String
+}
+
+private struct ChatMessageEnvelope: Decodable {
+    let payload: Payload
+    struct Payload: Decodable {
+        let id: String
+        let channel: String
+        let senderId: String
+        let body: String
+        let createdAt: String
+    }
+}
+
+private struct ChatHistoryEnvelope: Decodable {
+    let payload: Payload
+    struct Payload: Decodable {
+        let channel: String
+        let messages: [Satir]
+        struct Satir: Decodable {
+            let id: String
+            let senderId: String
+            let body: String
+            let createdAt: String
+        }
+    }
+}
+
+/// Gönderim sonucu — sunucu BAŞARIYI da REDDİ de aynı tipte döndürüyor.
+///
+/// ⚠ `ok:false` bir HATA DEĞİL bir CEVAPTIR: küfür filtresi, jeton kovası,
+/// üyelik kapısı. Oyuncu neden gitmediğini okumalı; tek "gönderilemedi"
+/// cümlesi onu kendi hatasını göremez bırakır.
+public struct ChatSendResult: Equatable {
+    public let ok: Bool
+    public let code: String?
+    public let message: String?
+}
+
+private struct ChatSendResultEnvelope: Decodable {
+    let payload: Payload
+    struct Payload: Decodable {
+        let ok: Bool
+        let kod: String?
+        let mesaj: String?
+    }
+}
+
 public struct LFAStateUpdate: Equatable {
     public let rawCombo: String
     public let displayCombo: String
@@ -285,6 +378,12 @@ public final class RealTimeService: NSObject {
     >([:])
     public let equityUpdates = PassthroughSubject<EquityUpdate, Never>()
     public let lfaStateUpdates = PassthroughSubject<LFAStateUpdate, Never>()
+
+    // SOHBET yayınları — üçü AYRI, çünkü üç ayrı soruya cevap veriyorlar:
+    // "yeni mesaj geldi" · "geçmiş yüklendi" · "gönderdiğim ne oldu".
+    public let chatMessages = PassthroughSubject<ChatMessage, Never>()
+    public let chatHistory = PassthroughSubject<(String, [ChatMessage]), Never>()
+    public let chatSendResults = PassthroughSubject<ChatSendResult, Never>()
     public let lfaOmegatsuResults = PassthroughSubject<LFAOmegatsuResult, Never>()
     public let lfaActionRejections = PassthroughSubject<LFAActionRejection, Never>()
     public let marketPriceUpdates = PassthroughSubject<[String: Double], Never>()
@@ -468,6 +567,59 @@ public final class RealTimeService: NSObject {
         workQueue.async { [weak self] in
             guard let self else { return }
             self.sendSubscribe(topics: [.liveEvents], positionIds: nil)
+        }
+    }
+
+    // ── SOHBET ────────────────────────────────────────────────────────────
+    public func chatSubscribe(channels: [String]) {
+        workQueue.async { [weak self] in
+            guard let self, self.task != nil, self.statePublisher.value == .connected else { return }
+            self.sendJSON(ChatSubscribeMessage(
+                type: "chat:subscribe",
+                payload: .init(channels: channels)
+            ))
+        }
+    }
+
+    public func chatUnsubscribe(channels: [String]) {
+        workQueue.async { [weak self] in
+            guard let self, self.task != nil, self.statePublisher.value == .connected else { return }
+            self.sendJSON(ChatSubscribeMessage(
+                type: "chat:unsubscribe",
+                payload: .init(channels: channels)
+            ))
+        }
+    }
+
+    /// Mesaj gönder.
+    ///
+    /// ⚠ Bağlantı yoksa SESSİZCE DÜŞMEZ: `chatSendResults`e bir `ok:false`
+    /// basılır. Sessiz düşüş, oyuncuya gönderilmiş sanılan bir mesaj
+    /// bırakırdı — bu deponun kayıtlı sınıfı (`sendLFAAction` aynı kusuru
+    /// taşıyor ve ayrı bir kalem).
+    public func chatSend(channel: String, body: String, roomId: String? = nil, peerId: String? = nil) {
+        workQueue.async { [weak self] in
+            guard let self else { return }
+            guard self.task != nil, self.statePublisher.value == .connected else {
+                DispatchQueue.main.async {
+                    self.chatSendResults.send(ChatSendResult(
+                        ok: false, code: "CHAT_OFFLINE", message: nil
+                    ))
+                }
+                return
+            }
+            self.sendJSON(ChatSendMessage(payload: .init(
+                channel: channel, body: body, roomId: roomId, peerId: peerId
+            )))
+        }
+    }
+
+    public func chatRequestHistory(channel: String, limit: Int = 50, roomId: String? = nil, peerId: String? = nil) {
+        workQueue.async { [weak self] in
+            guard let self, self.task != nil, self.statePublisher.value == .connected else { return }
+            self.sendJSON(ChatHistoryRequest(payload: .init(
+                channel: channel, limit: limit, roomId: roomId, peerId: peerId
+            )))
         }
     }
 
@@ -675,6 +827,32 @@ public final class RealTimeService: NSObject {
                 #endif
             }
             switch peek.type {
+            case "chat:message":
+                if let env = try? JSONDecoder().decode(ChatMessageEnvelope.self, from: data) {
+                    let m = ChatMessage(
+                        id: env.payload.id, channel: env.payload.channel,
+                        senderId: env.payload.senderId, body: env.payload.body,
+                        createdAt: env.payload.createdAt
+                    )
+                    DispatchQueue.main.async { self.chatMessages.send(m) }
+                }
+            case "chat:history":
+                if let env = try? JSONDecoder().decode(ChatHistoryEnvelope.self, from: data) {
+                    let kanal = env.payload.channel
+                    let liste = env.payload.messages.map {
+                        ChatMessage(id: $0.id, channel: kanal, senderId: $0.senderId,
+                                    body: $0.body, createdAt: $0.createdAt)
+                    }
+                    DispatchQueue.main.async { self.chatHistory.send((kanal, liste)) }
+                }
+            case "chat:sendResult":
+                if let env = try? JSONDecoder().decode(ChatSendResultEnvelope.self, from: data) {
+                    let r = ChatSendResult(ok: env.payload.ok, code: env.payload.kod,
+                                           message: env.payload.mesaj)
+                    DispatchQueue.main.async { self.chatSendResults.send(r) }
+                }
+            case "chat:subscribed":
+                break
             case "onlineCount":
                 if let env = try? JSONDecoder().decode(
                     OnlineCountEnvelope.self,
@@ -1154,6 +1332,19 @@ public final class RealTimeCenter {
     }
     public func subscribeEquity() { service.subscribeEquity() }
     public func sendLFAAction(_ action: LFAAction) { service.sendLFAAction(action) }
+
+    // SOHBET forward'ları — emsal `subscribeLiveEvents` / `liveEventLeaderboardUpdates`.
+    public func chatSubscribe(channels: [String]) { service.chatSubscribe(channels: channels) }
+    public func chatUnsubscribe(channels: [String]) { service.chatUnsubscribe(channels: channels) }
+    public func chatSend(channel: String, body: String, roomId: String? = nil, peerId: String? = nil) {
+        service.chatSend(channel: channel, body: body, roomId: roomId, peerId: peerId)
+    }
+    public func chatRequestHistory(channel: String, limit: Int = 50, roomId: String? = nil, peerId: String? = nil) {
+        service.chatRequestHistory(channel: channel, limit: limit, roomId: roomId, peerId: peerId)
+    }
+    public var chatMessages: PassthroughSubject<ChatMessage, Never> { service.chatMessages }
+    public var chatHistory: PassthroughSubject<(String, [ChatMessage]), Never> { service.chatHistory }
+    public var chatSendResults: PassthroughSubject<ChatSendResult, Never> { service.chatSendResults }
 
     // FAZ-4 — canlı event leaderboard fanout forward'ları.
     public func subscribeLiveEvents() { service.subscribeLiveEvents() }

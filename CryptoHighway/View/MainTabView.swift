@@ -1328,6 +1328,7 @@ struct MainTabView: View {
                     // rota probe listesinde olmayınca kare alınamıyor ve
                     // "yüzey canlandı" iddiası metinde kalıyordu.
                     case "friends":   router.pushFriends()
+                    case "chat":      router.pushWorldChat()
                     // TESLİM TÖRENİ ÇEKİMİ (2026-08-12). Gerçek bir pack satın
                     // alması simülatörde uçtan uca koşamaz: StoreKit test
                     // makbuzu Apple'a doğrulatılamaz, backend 400 verir. Tören

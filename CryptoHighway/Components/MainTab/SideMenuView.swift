@@ -144,6 +144,13 @@ struct SideMenuView: View {
                                     MenuRowButton(icon: "trophy", title: "Leaderboards") {
                                         handleAction { router.pushLeaderBoard(context: .lfa) }
                                     }
+                                    // DÜNYA SOHBETİ (M2, 2026-08-27).
+                                    // ⚠ Yüzey App Store 1.2 gereği rapor+engelle
+                                    // İLE BİRLİKTE doğdu; ikisi de her mesajın
+                                    // iki dokunuş ötesinde.
+                                    MenuRowButton(icon: "bubble.left", title: AppLocale.t("page.chat")) {
+                                        handleAction { router.pushWorldChat() }
+                                    }
                                     // C-10 — okunmamis bildirim yapragi (notice: okununca soner).
                                     MenuRowButton(icon: "bell", title: AppLocale.t("chrome.notifications"),
                                                   pulseCount: pulse.count(.unreadNotices),
