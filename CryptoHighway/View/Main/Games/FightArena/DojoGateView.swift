@@ -220,7 +220,14 @@ struct DojoGateView: View {
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .foregroundStyle(kata.locked ? .colorTextDark.opacity(0.35) : .colorTextDark)
                         .tracking(1.4)
-                    Text(kata.locked ? "Clear the previous kata to open this gate." : kata.line)
+                    // 🔴 KİLİTLİ SATIR [Ç], KATA SATIRI [K] — ve ayrım F3.1'in kendisi.
+                    // `kata.line` bir DOKTRİN cümlesidir: hiçbir şey AÇIKLAMAZ,
+                    // İMZALAR ("The first strike is aimed at hesitation.") —
+                    // `RelicLore.lines` hükmüyle aynı sınıf, çevrilmez.
+                    // Kilitli satır ise betimleyici chrome ("şunu yap, şu açılır")
+                    // ve HAM EN LİTERALDİ; bayrak açılınca TR ekranda İngilizce
+                    // göründü. Ölçüm karesi: `karne/probe/dojo.png` (2026-08-28).
+                    Text(kata.locked ? AppLocale.t("fight.kata.locked") : kata.line)
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
                         .lineLimit(1)

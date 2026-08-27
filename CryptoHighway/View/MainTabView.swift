@@ -1301,6 +1301,13 @@ struct MainTabView: View {
                     // DALGA 5 KARNE rotaları (plan: "-uiProbe'a 6 satır"):
                     case "activity":  router.pushActivity()
                     case "orderhub":  router.pushOrderHub()
+                    // 2026-08-28 — BAYRAK AÇILDI, CİLA ÖLÇÜLMEDİ. `§4n`in
+                    // kendi uyarısı: *"açılınca oyuncu üç yeni yüzey görür ve
+                    // onların cilası ölçülmedi."* Ölçmek için rota gerekiyordu;
+                    // yoktu. Kanıt yasası metin değil GÖRÜNTÜ.
+                    case "gameshub":  router.pushGamesHub()
+                    case "dojo":      router.pushFightArenaGate()
+                    case "clash":     router.pushClashLobby()
                     // 2026-08-11 — gün-sınırı satırının (DayClock) görsel kanıtı
                     // için: seri ekranı probe'la açılabilir olmalıydı, değildi.
                     case "streak":    router.pushStreakHub()

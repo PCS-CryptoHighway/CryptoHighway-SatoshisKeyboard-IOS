@@ -3288,7 +3288,7 @@
    ⚠ [K] KANONİK ADLAR ÇEVRİLMEZ: Clash · RP · kart adları · yetenek adları. */
 "clash.lobby.title" = "CLASH";
 "clash.lobby.subtitle" = "Altı tur. Üç alan. Yatırdığın sıralama, kaybedebileceğin sıralamadır.";
-"clash.queue.idle" = "Kuyruğa gir; sunucu seni sıralamaca en yakın oyuncuyla eşleştirir.";
+"clash.queue.idle" = "Kuyruğa gir — sunucu seni sıralamada sana en yakın oyuncuyla eşleştirir.";
 "clash.queue.join" = "KUYRUĞA GİR";
 "clash.queue.joining" = "GİRİLİYOR…";
 "clash.queue.searching" = "ARANIYOR";
@@ -3298,8 +3298,7 @@
 "clash.active.turn" = "TUR";
 "clash.active.yourTurn" = "SIRA SENDE";
 "clash.ladder.title" = "SIRALAMA";
-"clash.ladder.reason" = "Sıralama satılmaz. İki desteyi de aynı havuz kurar.";
-"clash.ladder.empty" = "Henüz kimse bir maç bitirmedi.";
+"clash.ladder.reason" = "Sıralama satılmaz — iki desteyi de aynı havuz kurar. Sıralamayı biten maçlar doldurur.";
 "clash.match.loading" = "Tahta okunuyor…";
 "clash.match.turn" = "TUR";
 "clash.match.stake" = "BAHİS";
@@ -3351,5 +3350,6 @@
 "clash.card.mugetsu" = "MUGETSU";
 "clash.card.unbroken" = "UNBROKEN";
 "clash.match.submitting" = "TESLİM EDİLİYOR…";
-"clash.ladder.empty.reason" = "Sıralamayı biten maçlar doldurur. Bir tane oyna.";
 "clash.match.yourRank" = "SIRALAMAN · %d RP";
+"fight.kata.locked" = "Bu kapıyı açmak için önceki katayı geç.";
+"games.hub.clash" = "COMPETITIVE";

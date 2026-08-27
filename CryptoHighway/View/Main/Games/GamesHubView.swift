@@ -41,6 +41,15 @@ struct GamesHubView: View {
                             dojoCard
                         }
 
+                        // 🔴 CLASH BU LİSTEDE YOKTU — ve ölçüm karesi gösterdi
+                        // (`karne/probe/gameshub.png`, 2026-08-28). Ekranın adı
+                        // "OYUN MODÜLLERİ"; Clash bir oyun modülü ve tek girişi
+                        // yan menüdeydi. Oyun arayan oyuncu buraya gelir ve
+                        // olmayan bir şeyi aramaya devam eder.
+                        if FeatureGate.clashSurfaceEnabled {
+                            clashCard
+                        }
+
                         forgingCard(
                             title: "MERGEFALL",
                             subtitle: AppLocale.t("games.mergefall.subtitle"),
@@ -65,6 +74,56 @@ struct GamesHubView: View {
     }
 
     // MARK: - DŌJŌ (canlı modül)
+
+    /// CLASH kartı — `dojoCard`ın grameri AYNEN; yeni bir kart dili icat
+    /// edilmedi (RDL: *"tek yerden ayarlanamayan arayüz tek yerden
+    /// iyileştirilemez"*).
+    private var clashCard: some View {
+        Button {
+            hapticFeedback()
+            router.pushClashLobby()
+        } label: {
+            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+                HStack {
+                    Text(AppLocale.t("games.hub.clash"))
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color.brandCyan.opacity(0.7))
+                        .tracking(2)
+                    Spacer()
+                    BrandChip("LIVE", accent: Color.brandCyan)
+                }
+                Text("CLASH")
+                    .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark)
+                    .tracking(4)
+                Text(AppLocale.t("clash.lobby.subtitle"))
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 4) {
+                    Spacer()
+                    Text("ENTER")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .tracking(1.2)
+                        .foregroundStyle(Color.brandCyan)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: normalize(9), weight: .bold))
+                        .foregroundStyle(Color.brandCyan)
+                }
+            }
+            .padding(normalizeWidth(14))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                RoundedRectangle(cornerRadius: normalizeWidth(12))
+                    .fill(Color.colorSurfaceDark)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: normalizeWidth(12))
+                    .stroke(Color.brandCyan.opacity(0.35), lineWidth: 1)
+            )
+        }
+        .buttonStyle(LFAPressStyle())
+    }
 
     private var dojoCard: some View {
         Button {

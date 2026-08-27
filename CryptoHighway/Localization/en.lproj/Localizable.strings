@@ -3368,7 +3368,7 @@
      oyuncunun öğrendiği bir addır, betimleme değil (MantraVault emsali). */
 "clash.lobby.title" = "CLASH";
 "clash.lobby.subtitle" = "Six turns. Three fields. The rank you bet is the rank you can lose.";
-"clash.queue.idle" = "Enter the queue and the server pairs you with the closest rank.";
+"clash.queue.idle" = "Enter the queue — the server pairs you with the player closest to you in rank.";
 "clash.queue.join" = "ENTER THE QUEUE";
 "clash.queue.joining" = "ENTERING…";
 "clash.queue.searching" = "SEARCHING";
@@ -3378,8 +3378,7 @@
 "clash.active.turn" = "TURN";
 "clash.active.yourTurn" = "YOUR MOVE";
 "clash.ladder.title" = "LADDER";
-"clash.ladder.reason" = "Rank is not for sale. Both decks are identical.";
-"clash.ladder.empty" = "No one has finished a match yet.";
+"clash.ladder.reason" = "Rank is not for sale — both decks are identical. The ladder fills from finished matches.";
 "clash.match.loading" = "Reading the board…";
 "clash.match.turn" = "TURN";
 "clash.match.stake" = "STAKE";
@@ -3431,5 +3430,6 @@
 "clash.card.mugetsu" = "MUGETSU";
 "clash.card.unbroken" = "UNBROKEN";
 "clash.match.submitting" = "COMMITTING…";
-"clash.ladder.empty.reason" = "The ladder fills from finished matches. Play one.";
 "clash.match.yourRank" = "YOUR RANK · %d RP";
+"fight.kata.locked" = "Clear the previous kata to open this gate.";
+"games.hub.clash" = "COMPETITIVE";

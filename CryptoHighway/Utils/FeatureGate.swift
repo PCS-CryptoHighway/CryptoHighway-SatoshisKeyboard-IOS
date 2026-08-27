@@ -57,7 +57,13 @@ enum FeatureGate {
     /// 🔓 AÇILIR: `CLASH_ENABLED` prod'da açıldığında (`READER_RUNBOOK §4n`
     /// reçetesi) — sunucu bayrağı açıkken bu sabit de `true` yapılır. Sıra
     /// ihlal edilemez: istemci önce açılırsa oyuncu 404 alan bir menü görür.
-    static let clashSurfaceEnabled = false
+    /// ✅ **AÇILDI (2026-08-28) — ve SIRA İHLAL EDİLMEDİ.**
+    /// Mührün kendi koşulu: *"sunucu bayrağı açıkken bu sabit de `true`
+    /// yapılır; istemci önce açılırsa oyuncu 404 alan bir menü görür."*
+    /// Ölçüldü: prod `CLASH_ENABLED` **enabled=true · %100 · 29/29
+    /// doğrulanmış kullanıcıda AÇIK** — sunucu ÖNCE açıldı, sonra bu satır.
+    /// The Reader kararı (2026-08-28): *"doğrudan herkese aç."*
+    static let clashSurfaceEnabled = true
 
     /// REWARDS — Profile'daki "Rewards" satırı.
     ///

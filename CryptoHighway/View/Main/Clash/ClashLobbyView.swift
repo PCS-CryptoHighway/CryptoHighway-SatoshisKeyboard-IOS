@@ -148,53 +148,51 @@ struct ClashLobbyView: View {
         }
     }
 
+    /// SIRALAMA bölümü — **`.isEmpty` DALI YOK.**
+    ///
+    /// 🔴 İKİ NÖBETİN ÇELİŞKİSİNDEN DOĞDU VE ÜÇÜNCÜ YAZIMDA ÇÖZÜLDÜ:
+    ///  ① `EmptyListView` kullandım → ölçüm karesi kusuru gösterdi
+    ///     (`karne/probe/clash.png`, 2026-08-28): **"KUYRUĞA GİR" tek ekranda
+    ///     İKİ KEZ** — biri kuyruk kartında, biri boş durumda.
+    ///  ② Düğmesiz bir `emptyState` yazdım → `bos_durum_altin_standart_guard`
+    ///     haklı olarak *"glif yok, kapı yok"* dedi. İki nöbet BİLEREK bağlı:
+    ///     bir şeye "boş durum" adını verirsen dört-parça yasası uygulanır.
+    ///  ③ Ve ikinci yazımda yorumum *"dalı kaldırdım"* diyordu ama dal HÂLÂ
+    ///     oradaydı — yorum kodu taklit etti, bugün dördüncü kez.
+    ///
+    /// Çözüm düğmeyi taklit etmek değil, **sebebi KOŞULSUZ söylemek**: satır
+    /// iki hâlde de doğru ("sıralamayı biten maçlar doldurur") ve `ForEach`
+    /// boşken zaten hiçbir şey çizmez. Ne gizli boş durum kalır, ne çıkmaz —
+    /// birincil CTA hemen yukarıda. Emsal: `ClashMatchView.satir`.
     private var siralamaBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("clash.ladder.title"))
                 .font(.dmSans(normalize(10), weight: .semibold))
                 .tracking(1.1)
                 .foregroundStyle(.colorTextMutedDark2)
-            // ⚠ SIRALAMA SATIN ALINAMAZ — modun kendi tezi ve burada da yazılı.
+            // ⚠ SIRALAMA SATIN ALINAMAZ — modun kendi tezi, ve boşluğun sebebi
+            // aynı cümlede: koşulsuz, çünkü ikisi de her hâlde doğru.
             Text(AppLocale.t("clash.ladder.reason"))
                 .font(.dmSans(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
-            if vm.ladder.isEmpty {
-                // ⚠ ELLE ÇİZİLMİYOR: `tek_bos_durum_recete_guard` haklıydı —
-                // `.isEmpty` dalının içine gömülen bir boş durum, dört-parça
-                // yasasının (glif → başlık → SEBEP → ilerleten buton)
-                // denetiminden KAÇAR. Kanonik bileşen kullanılır.
-                emptyState
-            } else {
-                ForEach(Array(vm.ladder.prefix(20).enumerated()), id: \.element.id) { i, r in
-                    HStack(spacing: normalizeWidth(8)) {
-                        Text(verbatim: "\(i + 1)")
-                            .font(.dmSans(normalize(11), weight: .semibold).monospacedDigit())
-                            .foregroundStyle(.colorTextMutedDark2)
-                            .frame(width: normalizeWidth(22), alignment: .leading)
-                        Text(verbatim: String(r.userId.prefix(8)))
-                            .font(.dmSans(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
-                        Spacer()
-                        Text(verbatim: "\(r.points)")
-                            .font(.dmSans(normalize(12), weight: .semibold).monospacedDigit())
-                            .foregroundStyle(.colorPrimary2)
-                    }
-                    .padding(.vertical, normalizeHeight(4))
+            ForEach(Array(vm.ladder.prefix(20).enumerated()), id: \.element.id) { i, r in
+                HStack(spacing: normalizeWidth(8)) {
+                    Text(verbatim: "\(i + 1)")
+                        .font(.dmSans(normalize(11), weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .frame(width: normalizeWidth(22), alignment: .leading)
+                    Text(verbatim: String(r.userId.prefix(8)))
+                        .font(.dmSans(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextDark)
+                    Spacer()
+                    Text(verbatim: "\(r.points)")
+                        .font(.dmSans(normalize(12), weight: .semibold).monospacedDigit())
+                        .foregroundStyle(.colorPrimary2)
                 }
+                .padding(.vertical, normalizeHeight(4))
             }
         }
-    }
-
-    /// Sıralama boş — ve DÖRDÜNCÜ PARÇA gerçek bir ileri yol: sıralamada
-    /// kimse yoksa yapılacak tek şey ilk maçı oynamaktır.
-    private var emptyState: some View {
-        EmptyListView(
-            title: AppLocale.t("clash.ladder.empty"),
-            subtitle: AppLocale.t("clash.ladder.empty.reason"),
-            actionTitle: AppLocale.t("clash.queue.join"),
-            action: { hapticFeedback(); vm.kuyrugaGir() }
-        )
     }
 
     private func hataSatiri(_ h: String) -> some View {
