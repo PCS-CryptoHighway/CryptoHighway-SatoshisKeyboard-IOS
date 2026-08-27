@@ -61,6 +61,13 @@ enum DeepLinkRouter {
         "/terminal",
         "/pro",
         "/lfa",
+        // 🔴 SOSYAL HEDEFLER (2026-08-27) — ve bu satırlar bir NÖBETİN
+        // ÇAĞRISIYLA eklendi: `PushDeepLinkHost`e iki `case` ekledim, buraya
+        // eklemeyi ATLADIM ve `deeplink_sahipligi_guard` kırmızı yandı —
+        // URL linki reddederken push linki çalışırdı, yani aynı hedefin İKİ
+        // GERÇEĞİ olurdu. Nöbet benim testimden daha sıkıydı ve HAKLIYDI.
+        "/friends",
+        "/dm-inbox",
         "/activity",
         "/store",
         "/signals",

@@ -46,6 +46,19 @@ struct PushDeepLinkHost: View {
             // Activity bir sekme değil; LFA sekmesine çift-tık ya da yan menü
             // ile açılıyor. Deep-link'in bir varış noktası olmalı.
             router.pushActivity()
+        case "/friends":
+            // 🔴 ARKADAŞLIK BİLDİRİMLERİ BUGÜNE DEK HİÇBİR YERE AÇIYORDU
+            // (2026-08-27). Şablonlarında `deepLink` YOKTU; oyuncu dokunuyor,
+            // uygulama açılıyor, hiçbir şey olmuyordu — ve hiçbir hata da
+            // çıkmıyordu (bilinmeyen yol güvenli no-op). Şablona varış
+            // eklendi, karşılığı da burada.
+            router.pushFriends()
+        case "/dm-inbox":
+            // 🔴 BİLDİRİM SOHBETE DEĞİL GELEN KUTUSUNA İNER (2026-08-27).
+            // Doğrudan bir sohbete atmak, oyuncunun HANGİ sohbetin geldiğini
+            // görmeden içine düşmesi demekti — ve iki mesaj aynı anda
+            // gelirse yanlış olanı açardı. Kutu neyin geldiğini SÖYLER.
+            router.pushDmInbox()
         case "/store":
             router.pushPurchase()
         case "/signals":

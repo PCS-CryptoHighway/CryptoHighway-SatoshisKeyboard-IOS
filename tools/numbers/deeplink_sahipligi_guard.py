@@ -153,7 +153,14 @@ def kume_literalleri(kaynak: str, sembol: str) -> set[str] | None:
     )
     if not m:
         return None
-    return set(re.findall(r'"([^"]+)"', m.group(1)))
+    # 🔴 YORUM SATIRLARI ATILIR — yoksa bir YORUMUN İÇİNDEKİ tırnak "yol"
+    # sanılır. Yaşandı (2026-08-27): kümeye eklenen satırların üstüne yazılan
+    # açıklama tırnak taşıyordu ve nöbet onu sahte bir yol olarak raporladı.
+    # Ayrıştırıcı ne ölçtüğünü bilmiyorsa, hükmü de bilmiyor demektir.
+    govde = "\n".join(
+        satir for satir in m.group(1).split("\n") if not satir.strip().startswith("//")
+    )
+    return set(re.findall(r'"([^"]+)"', govde))
 
 
 def main() -> int:
