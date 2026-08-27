@@ -19,16 +19,28 @@ enum FeatureGate {
 
     /// FRIENDS — Profile'daki bölüm + "See all" girişi.
     ///
-    /// KAPALI ÇÜNKÜ: istemcide arkadaşlık isteği GÖNDEREN bir yol yok.
-    /// `FriendsService` yalnız listeler (`GET /friends`), kabul ve reddeder.
-    /// `POST /friends/requests` sunucuda çalışıyor ama iOS'ta çağıranı YOK →
-    /// kimse istek gönderemez → kimse alamaz → liste yapısal olarak asla
-    /// dolamaz. Boş durum metni bugün dürüst ("göndermek uygulamada yok")
-    /// ama dürüst bir boşluk yine de bir boşluktur.
+    /// ✅ **AÇILDI (2026-08-27) — ve mührün kendi koşulu karşılandı.**
     ///
-    /// AÇILIR: `FriendsService`e istek gönderme ucu ve onu çağıran bir arayüz
-    /// (kullanıcı arama / davet) eklendiğinde. Tek satır: `true`.
-    static let friendsSurfaceEnabled = false
+    /// Mühür şunu diyordu: *"AÇILIR: `FriendsService`e istek gönderme ucu ve
+    /// onu çağıran bir arayüz eklendiğinde."* İkisi de indi:
+    ///   · `FriendsService.sendFriendRequest(username:bearerToken:)`
+    ///     → `POST /friends/requests` (sunucu **username** bekliyor, id değil)
+    ///   · `FriendsViewModel.sendFriendRequest(username:)`
+    ///   · `Friends.swift § oyuncuEkleBlogu` — kullanıcı adı alanı + gönder
+    ///
+    /// 🪞 **VE KAPALI OLAN ŞEY BİR ÖZELLİK DEĞİL, ZİNCİRİN İLK HALKASIYDI:**
+    /// ekran 247 satırdı ve TAMDI (iki sekme · sayfalama · retry · kabul/ret),
+    /// servis 5 uçtan 4'ünü taşıyordu, ViewModel eksiksizdi. Hepsi **asla
+    /// dolmayacak bir listeyi** besliyordu. Eksik olan tek fonksiyondu.
+    ///
+    /// ⚠ Boş durum metinleri AYNI TURDA düzeltildi: *"göndermek uygulamada
+    /// yok"* cümlesi gönderme yolu inince **yalana** dönerdi
+    /// ([[feedback_language_tone]]: tutulmayan vaat kadar, geçersiz kalan
+    /// gerekçe de yanlıştır).
+    ///
+    /// 🔓 GERİ KAPANIRSA ÖN KOŞUL: gönderme yolu sökülürse metinler de eski
+    /// dürüst hâllerine döner — biri diğeri olmadan değişmez.
+    static let friendsSurfaceEnabled = true
 
     /// REWARDS — Profile'daki "Rewards" satırı.
     ///

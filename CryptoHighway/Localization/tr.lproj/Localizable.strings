@@ -1446,9 +1446,22 @@
 
 /* Arkadaşlar — istemci istek gönderemiyor; liste asla dolamaz (F0-F denetimi) */
 "friends.empty.title" = "Burada arkadaş yok";
-"friends.empty.reason" = "Arkadaşlık isteği göndermek uygulamada yok. Gelene kadar bu liste boş kalır.";
+"friends.empty.reason" = "Kullanıcı adıyla bir oyuncu ekle. Kabul ettiğinde burada görünür.";
 "friends.requests.empty.title" = "Burada istek yok";
-"friends.requests.empty.reason" = "İstekler başka oyunculardan gelir. Göndermek uygulamada yok.";
+"friends.requests.empty.reason" = "Başka oyunculardan gelen istekler buraya düşer. Sen de gönderebilirsin.";
+"gift.sheet.sent" = "Gitti. Artık onun.";
+"gift.sheet.sending" = "GÖNDERİLİYOR…";
+"gift.sheet.cta" = "GÖNDER";
+"gift.sheet.empty" = "Henüz hediye edecek bir şey yok. Kazanılan nesneler burada görünür.";
+"gift.sheet.reason" = "Yalnız kazandığın nesneler hediye edilebilir. Gerçek parayla alınan sende kalır.";
+"gift.sheet.title" = "HEDİYE GÖNDER";
+"friends.gift.cta" = "HEDİYE";
+"friends.add.error.empty" = "Önce bir kullanıcı adı yaz.";
+"friends.add.sent" = "İstek gitti. Kabul etmek ona kalmış.";
+"friends.add.sending" = "GÖNDERİLİYOR…";
+"friends.add.cta" = "İSTEK GÖNDER";
+"friends.add.placeholder" = "kullanıcı adı";
+"friends.add.title" = "OYUNCU EKLE";
 "signal.empty.title" = "Açık pozisyon yok";
 "signal.empty.reason" = "Terminal'de açtığın pozisyonlar burada görünür.";
 "purchase.fault.action.restore" = "Satın alımları geri yükle";

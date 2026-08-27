@@ -16,6 +16,74 @@ struct Friends: View {
     @State private var showDeleteSuccess: Bool = false
     @State private var selection: Int = 0
 
+    // ─────────────────────────────────────────────────────────────────────
+    // İSTEK GÖNDERME — zincirin ilk halkası (2026-08-27)
+    //
+    // Bu ekran 247 satırdı ve TAMDI: iki sekme, sayfalama, retry, kabul/ret.
+    // Ama besleyeceği liste YAPISAL OLARAK asla dolamazdı, çünkü kimse istek
+    // gönderemiyordu. `FeatureGate.friendsSurfaceEnabled` mührü tam bunu
+    // yazıyordu ve ekrana giden bütün kapıları kapatıyordu.
+    //
+    // ⚠ Yeni bir tasarım dili İCAT EDİLMEDİ: `CustomTextInput` (ForgotPassword
+    // /SignIn/CreateUsername emsali) + `CustomButton` + ekranın kendi
+    // `normalize*` ölçüleri.
+    // ─────────────────────────────────────────────────────────────────────
+    @State private var yeniKullaniciAdi: String = ""
+
+    private var oyuncuEkleBlogu: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            Text(AppLocale.t("friends.add.title"))
+                .font(.dmSans(normalize(10), weight: .semibold))
+                .tracking(1.2)
+                .foregroundStyle(.colorTextMutedDark2)
+
+            CustomTextInput(
+                input: $yeniKullaniciAdi,
+                placeholder: AppLocale.t("friends.add.placeholder"),
+                iconName: "Users",
+                error: friendsVM.sendRequestError != nil,
+                keyboard: .default,
+                contentType: .username,
+                submit: .send,
+                onSubmit: { gonder() }
+            )
+
+            CustomButton(
+                title: friendsVM.isSendingRequest
+                    ? AppLocale.t("friends.add.sending")
+                    : AppLocale.t("friends.add.cta"),
+                bgColor: .colorSurfaceDark,
+                textColor: .colorPrimary2,
+                action: { gonder() }
+            )
+            .disabled(friendsVM.isSendingRequest)
+            .opacity(friendsVM.isSendingRequest ? 0.6 : 1)
+
+            // ⚠ Sonuç satırı DAİMA yer kaplamaz — boşken hiç çizilmez ki
+            // liste yukarı zıplamasın. Ve başarı ile hata AYRI renkte:
+            // ikisini tek renge indirmek oyuncuyu kendi durumunu göremez
+            // bırakırdı.
+            if let hata = friendsVM.sendRequestError {
+                Text(hata)
+                    .font(.dmSans(normalize(12), weight: .medium))
+                    .foregroundStyle(.red)
+            } else if friendsVM.sendRequestSuccess {
+                Text(AppLocale.t("friends.add.sent"))
+                    .font(.dmSans(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorPrimary2)
+            }
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.top, normalizeHeight(16))
+    }
+
+    private func gonder() {
+        friendsVM.sendFriendRequest(username: yeniKullaniciAdi) {
+            yeniKullaniciAdi = ""
+            SFXManager.shared.playEnhanced(.win, haptic: .successPop)
+        }
+    }
+
     var body: some View {
         ZStack {
             DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
@@ -29,6 +97,13 @@ struct Friends: View {
                 )
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(20))
+
+                // Ekleme bloğu YALNIZ "Friends" sekmesinde. İstekler
+                // sekmesinde göstermek, gelen kutusuna bakan oyuncuya
+                // ilgisiz bir eylem dayatırdı.
+                if selection == 0 {
+                    oyuncuEkleBlogu
+                }
 
                 if selection == 0 {
                     if friendsVM.isLoadingFirstPage

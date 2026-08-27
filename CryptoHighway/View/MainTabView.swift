@@ -1323,6 +1323,11 @@ struct MainTabView: View {
                     // seçince hiçbir şey olmuyordu. LFAPlayView'ın gerçek evi
                     // `.streak` tag'idir (`:298-314`).
                     case "lfa":       selectedTab = .streak; router.activeTab = .streak
+                    // ARKADAŞ YÜZEYİ (2026-08-27) — `friendsSurfaceEnabled`
+                    // açıldığı turda eklendi. Kapı açıldı ama KANITI yoktu:
+                    // rota probe listesinde olmayınca kare alınamıyor ve
+                    // "yüzey canlandı" iddiası metinde kalıyordu.
+                    case "friends":   router.pushFriends()
                     // TESLİM TÖRENİ ÇEKİMİ (2026-08-12). Gerçek bir pack satın
                     // alması simülatörde uçtan uca koşamaz: StoreKit test
                     // makbuzu Apple'a doğrulatılamaz, backend 400 verir. Tören

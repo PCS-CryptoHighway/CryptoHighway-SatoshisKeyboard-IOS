@@ -142,8 +142,13 @@ AKISKAN_DESEN = re.compile(
     r"""(?ix)
     ^(?:
         .*loading                      # isLoading · updateAuthUserLoading · isEquipActionLoading
+      # ⚠ SONEK SERBEST (2026-08-27). Liste ELLE yazılmıştı ve `isSending`
+      # kabul edilirken `isSendingRequest` REDDEDİLİYORDU — aynı sınıf, aynı
+      # anlam, farklı ad. Kapsam elle sayılmaz, DESENDEN türetilir
+      # ([[feedback_hatirlamak_mekanizma_degil]]). Fiil kökü aynı kalır;
+      # yalnız arkasına ne geldiğine karışılmaz.
       | is(?:Purchasing|Submitting|Working|Resending|Retrying|Saving
-          |Claiming|Restoring|Sending|Processing|Creating|Closing.*)
+          |Claiming|Restoring|Sending|Processing|Creating|Closing)\w*
       | busy
       | claimingCode | cancellingId | purchasingPackKey
       | justBought

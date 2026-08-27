@@ -1449,9 +1449,22 @@
 
 /* Friends — the client cannot send requests; the list can never fill (F0-F audit) */
 "friends.empty.title" = "No friends here";
-"friends.empty.reason" = "Sending friend requests is not in the app. This list stays empty until it is.";
+"friends.empty.reason" = "Add a player by username to start. Requests arrive here once they accept.";
 "friends.requests.empty.title" = "No requests here";
-"friends.requests.empty.reason" = "Requests arrive from other players. Sending them is not in the app.";
+"friends.requests.empty.reason" = "Requests from other players land here. You can send one too.";
+"gift.sheet.sent" = "Sent. It is theirs now.";
+"gift.sheet.sending" = "SENDING…";
+"gift.sheet.cta" = "SEND";
+"gift.sheet.empty" = "Nothing to gift yet. Earned items show up here.";
+"gift.sheet.reason" = "Only items you earned can be gifted. Anything bought with real money stays yours.";
+"gift.sheet.title" = "SEND A GIFT";
+"friends.gift.cta" = "GIFT";
+"friends.add.error.empty" = "Enter a username first.";
+"friends.add.sent" = "Request sent. It is theirs to accept.";
+"friends.add.sending" = "SENDING…";
+"friends.add.cta" = "SEND REQUEST";
+"friends.add.placeholder" = "username";
+"friends.add.title" = "ADD A PLAYER";
 "signal.empty.title" = "No open positions";
 "signal.empty.reason" = "Positions you open in the Terminal show up here.";
 "purchase.fault.action.restore" = "Restore purchases";

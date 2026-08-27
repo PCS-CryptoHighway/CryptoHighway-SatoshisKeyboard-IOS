@@ -177,6 +177,62 @@ final class FriendsViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
+    // ─────────────────────────────────────────────────────────────────────
+    // İSTEK GÖNDERME — zincirin ilk halkası (2026-08-27)
+    //
+    // Bu fonksiyon olmadan liste yapısal olarak asla dolamıyordu:
+    // gönderen yok → alan yok → liste boş. `FeatureGate` mührü tam olarak
+    // bunu yazıyordu ve şimdi kapanıyor.
+    // ─────────────────────────────────────────────────────────────────────
+
+    /// Sunucu şu dört durumu AYRI AYRI reddeder ve her biri oyuncuya farklı
+    /// bir şey söyler: kullanıcı yok · kendine ekleme · zaten istek var ·
+    /// karşı taraf zaten istek göndermiş. Hepsini tek "hata" cümlesine
+    /// indirmek, oyuncuyu kendi hatasını göremez bırakır.
+    @Published var isSendingRequest = false
+    @Published var sendRequestError: String?
+    @Published var sendRequestSuccess: Bool = false
+
+    func sendFriendRequest(username: String, onSuccess: (() -> Void)? = nil) {
+        let temiz = username.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !temiz.isEmpty else {
+            sendRequestError = AppLocale.t("friends.add.error.empty")
+            return
+        }
+
+        isSendingRequest = true
+        sendRequestError = nil
+        sendRequestSuccess = false
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                FriendsService.shared.sendFriendRequest(
+                    username: temiz,
+                    bearerToken: token
+                )
+                .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isSendingRequest = false
+                if case .failure(let err) = completion {
+                    let appError = ErrorMapper.toAppError(err)
+                    self.sendRequestError = appError.localizedMessage
+                }
+            } receiveValue: { [weak self] _ in
+                guard let self else { return }
+                self.sendRequestSuccess = true
+                // ⚠ Liste TAZELENMEZ: gönderilen istek karşı tarafın
+                // kutusuna düşer, benim arkadaş listeme değil. Tazelemek
+                // "oldu" gibi görünen ama hiçbir şey değiştirmeyen bir
+                // hareket olurdu.
+                onSuccess?()
+            }
+            .store(in: &cancellables)
+    }
+
     func rejectRequest(id: String, onSuccess: (() -> Void)? = nil) {
         isRejecting = true
         rejectErrorMessage = nil

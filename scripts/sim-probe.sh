@@ -160,11 +160,31 @@ sleep 1
 # ve "TR seti çektim" diye raporlanabilirdi — kare, iddiasının kanıtı
 # olmayan bir kareydi ([[feedback_vakum_basari]]).
 # ⇒ Dil, uygulamanın KENDİ anahtarına yazılır.
+# 🔴 DİL KALDIRACI ÜÇ KEZ YANLIŞ SEÇİLDİ — ölçümle bulundu (2026-08-27):
+#
+#   1. `-AppleLanguages`  → iOS SİSTEM dili; uygulama kendi anahtarını okuyor.
+#   2. `simctl spawn defaults write <bundle>` → SPAWN EDİLEN SÜRECİN tercih
+#      alanına yazıyor, uygulamanın sandbox'ına DEĞİL. Ölçüm:
+#          spawn defaults read → en      ← yazılan yer
+#          container plist     → tr      ← OKUNAN yer
+#   3. Container plist'e DOĞRUDAN yazmak → yazım tuttu (geri okundu) ama
+#      uygulama yine TR açıldı: `cfprefsd` plist'i önbellekte tutuyor.
+#
+# ⚠ Ve araç bunca zaman "çalışıyor" sanıldı çünkü cihaz varsayılanı ZATEN
+# tr'ydi — cevap her koşuda aynıydı ([[feedback_vakum_basari]]).
+# ⚠ Bedeli ASC'de ödenirdi: "EN seti çektim" denip TR kareler yüklenirdi.
+#
+# ⇒ DOĞRU KALDIRAÇ: `-anahtar değer` LAUNCH ARGÜMANI. iOS bunu
+#   `NSUserDefaults`un ARGÜMAN ALANINA koyar ve argüman alanı kalıcı alanı
+#   YENER — cfprefsd önbelleği devre dışı kalır. `@AppStorage("app_language")`
+#   ve `UserDefaults.standard.string(forKey:)` ikisi de onu görür.
 if [ -n "${CHW_LANG:-}" ]; then
-  xcrun simctl spawn "$SIM" defaults write "$BUNDLE" app_language -string "$CHW_LANG" 2>/dev/null || true
-  echo "== dil: $CHW_LANG (app_language anahtarına yazıldı) =="
+  DIL_ARG=(-app_language "$CHW_LANG")
+  echo "== dil: $CHW_LANG (launch argümanı — NSUserDefaults argüman alanı) =="
+else
+  DIL_ARG=()
 fi
-xcrun simctl launch "$SIM" "$BUNDLE" -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -noAchievementPop >/dev/null
+xcrun simctl launch "$SIM" "$BUNDLE" -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -noAchievementPop "${DIL_ARG[@]}" >/dev/null
 sleep 6
 xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
 sleep 1
@@ -182,8 +202,11 @@ kare_cek() {   # $1 rota · $2 çıktı png · $3.. ek launch argümanı
   sleep 1
   xcrun simctl launch "$SIM" "$BUNDLE" \
     -fbCustomToken "$TOK" -seedProbeDefaults -noPushPrompt -noAutoDailyReturn -noAchievementPop \
-    -uiProbe "$rota" "$@" >/dev/null
-  sleep 10
+    "${DIL_ARG[@]}" -uiProbe "$rota" "$@" >/dev/null
+  # ⚠ 10 sn YETMİYOR: taze kurulumdan sonraki İLK açılışta kare yükleme
+  # perdesini yakaladı (2026-08-27, ölçüldü — "The Reader on The Keyboard"
+  # ekranı çıktı). Perde karesi kanıt DEĞİL; süre soğuk açılışa göre seçilir.
+  sleep 16
   # ESKİ KAREYİ SİL: dosyanın VARLIĞI çekimin BAŞARISI değildir. Silinmezse
   # başarısız bir çekim önceki turun karesini "taze" diye ölçtürür.
   rm -f "$png"

@@ -37,10 +37,52 @@ struct AcceptFriendResponse: Decodable {
     }
 }
 
+/// `POST /friends/requests` gövdesi — sunucu **kullanıcı adı** bekliyor, id değil
+/// (`friend.service § createFriendRequest` → `getUserByUsername`).
+struct CreateFriendRequestBody: Encodable {
+    let username: String
+}
+
+struct CreateFriendRequestResponse: Decodable {
+    let data: Created
+
+    struct Created: Decodable {
+        let id: String
+        let requesterId: String
+        let addresseeId: String
+        let status: String
+    }
+}
+
 final class FriendsService {
     static let shared = FriendsService()
     private let client = APIClient()
     private init() {}
+
+    // ─────────────────────────────────────────────────────────────────────
+    // 🔴 EKSİK OLAN TEK UÇ BUYDU — ve eksikliği MÜHÜRDE yazılıydı.
+    //
+    // `FeatureGate.friendsSurfaceEnabled` şunu diyordu: *"`POST /friends/
+    // requests` sunucuda çalışıyor ama iOS'ta çağıranı YOK → kimse istek
+    // gönderemez → kimse alamaz → liste YAPISAL OLARAK asla dolamaz."*
+    //
+    // Yani 247 satırlık arkadaş ekranı, 4 servis ucu ve tam bir ViewModel
+    // vardı; hepsi **asla dolmayacak bir listeyi** besliyordu. Eksik olan
+    // bir özellik değil, zincirin **ilk halkasıydı**.
+    //
+    // ⚠ Sunucu `username` bekliyor (id değil): oyuncu birbirini kullanıcı
+    // adıyla tanır, uuid'yle değil.
+    // ─────────────────────────────────────────────────────────────────────
+    func sendFriendRequest(username: String, bearerToken: String)
+        -> AnyPublisher<CreateFriendRequestResponse, APIError>
+    {
+        let endpoint = Endpoint(path: "/friends/requests", method: .POST)
+        return client.send(
+            endpoint,
+            body: CreateFriendRequestBody(username: username),
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
 
     //MARK: Get List Friend
     func getListFriend(limit: Int, cursor: String?, bearerToken: String)
