@@ -1452,6 +1452,24 @@
 "gift.sheet.sent" = "Gitti. Artık onun.";
 "gift.sheet.empty.cta" = "KAZANMAYA GİT";
 "gift.sheet.pick" = "Göndermek için bir nesne seç.";
+"barter.sheet.title" = "TAKAS";
+"barter.sheet.reason" = "Nesneye nesne. Para yok, gerçek parayla alınan da yok.";
+"barter.sheet.yours" = "SENİN TARAFIN";
+"barter.sheet.theirs" = "ONUN TARAFI";
+"barter.sheet.theirs.count" = "masada %d kalem";
+"barter.sheet.save" = "TARAFIMI KAYDET";
+"barter.sheet.saving" = "KAYDEDİLİYOR…";
+"barter.sheet.lock" = "TARAFIMI KİLİTLE";
+"barter.sheet.locking" = "KİLİTLENİYOR…";
+"barter.sheet.locked.you" = "Kilitledin. Onu bekliyorsun.";
+"barter.sheet.locked.them" = "O kilitledi. Sıra sende.";
+"barter.sheet.warn.reset" = "Tarafını değiştirmek İKİ kilidi birden açar. Amaç bu — kimse sen kabul ettikten sonra masayı değiştiremez.";
+"barter.sheet.cancel" = "TEKLİFİ İPTAL ET";
+"barter.sheet.done" = "Takas oldu. Envanterine bak.";
+"barter.sheet.empty" = "Henüz takas edecek bir şey yok. Kazanılan nesneler burada görünür.";
+"barter.sheet.empty.cta" = "KAZANMAYA GİT";
+"barter.sheet.pick" = "En az bir nesne seç.";
+"friends.barter.cta" = "TAKAS";
 "gift.sheet.sending" = "GÖNDERİLİYOR…";
 "gift.sheet.cta" = "GÖNDER";
 "gift.sheet.empty" = "Henüz hediye edecek bir şey yok. Kazanılan nesneler burada görünür.";
@@ -1881,6 +1899,7 @@
 "pair.owned.emptyTitle" = "Henüz item yok.";
 "pair.owned.buyFirst" = "İLK ITEM'I AL";
 "loading.firstMaster" = "İLK USTA";
+"loading.barter" = "MASA AÇILIYOR";
 "lfa.tutorial.train" = "ÇALIŞ";
 "purchase.cta.connecting" = "Bağlanıyor…";
 /* W8 (C-19) — sahipli non-consumable kartın kalıcı hâli + already-owned sebebi */

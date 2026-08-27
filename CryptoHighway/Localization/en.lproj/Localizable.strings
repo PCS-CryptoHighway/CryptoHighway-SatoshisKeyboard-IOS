@@ -1455,6 +1455,24 @@
 "gift.sheet.sent" = "Sent. It is theirs now.";
 "gift.sheet.empty.cta" = "GO EARN SOMETHING";
 "gift.sheet.pick" = "Pick an item to send.";
+"barter.sheet.title" = "TRADE ITEMS";
+"barter.sheet.reason" = "Item for item. No currency, and nothing bought with real money.";
+"barter.sheet.yours" = "YOUR SIDE";
+"barter.sheet.theirs" = "THEIR SIDE";
+"barter.sheet.theirs.count" = "%d on the table";
+"barter.sheet.save" = "SAVE MY SIDE";
+"barter.sheet.saving" = "SAVING…";
+"barter.sheet.lock" = "LOCK MY SIDE";
+"barter.sheet.locking" = "LOCKING…";
+"barter.sheet.locked.you" = "You locked. Waiting for them.";
+"barter.sheet.locked.them" = "They locked. Your move.";
+"barter.sheet.warn.reset" = "Changing your side unlocks BOTH sides. That is the point — nobody can swap after you agree.";
+"barter.sheet.cancel" = "CANCEL OFFER";
+"barter.sheet.done" = "Traded. Check your inventory.";
+"barter.sheet.empty" = "Nothing to trade yet. Earned items show up here.";
+"barter.sheet.empty.cta" = "GO EARN SOMETHING";
+"barter.sheet.pick" = "Pick at least one item.";
+"friends.barter.cta" = "TRADE";
 "gift.sheet.sending" = "SENDING…";
 "gift.sheet.cta" = "SEND";
 "gift.sheet.empty" = "Nothing to gift yet. Earned items show up here.";
@@ -1928,6 +1946,7 @@
 "pair.owned.emptyTitle" = "Nothing owned yet.";
 "pair.owned.buyFirst" = "BUY FIRST ITEM";
 "loading.firstMaster" = "THE FIRST MASTER";
+"loading.barter" = "OPENING THE TABLE";
 "lfa.tutorial.train" = "TRAIN";
 "purchase.cta.connecting" = "Connecting…";
 /* W8 (C-19) — sahipli non-consumable kartın kalıcı hâli + already-owned sebebi */

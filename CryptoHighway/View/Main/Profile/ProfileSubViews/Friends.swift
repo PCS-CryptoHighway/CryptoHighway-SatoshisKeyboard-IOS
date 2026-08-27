@@ -32,12 +32,14 @@ struct Friends: View {
     /// `nil` = hiçbir şey açık değil.
     private enum Modal: Identifiable {
         case hediye(Friend)
+        case takas(Friend)
         case silmeOnayi
         case silmeBasarili
 
         var id: String {
             switch self {
             case .hediye(let f): return "hediye-\(f.id)"
+            case .takas(let f): return "takas-\(f.id)"
             case .silmeOnayi: return "silme"
             case .silmeBasarili: return "silme-ok"
             }
@@ -194,7 +196,8 @@ struct Friends: View {
                                         // İstek satırına konsaydı, henüz
                                         // arkadaş olmayan birine hediye
                                         // vaat edilirdi ve sunucu reddederdi.
-                                        giftAction: { acikModal = .hediye(friends) }
+                                        giftAction: { acikModal = .hediye(friends) },
+                                        barterAction: { acikModal = .takas(friends) }
                                     )
                                     .onAppear {
                                         DispatchQueue.main.async {
@@ -326,6 +329,16 @@ struct Friends: View {
                     .environmentObject(router)
                     .presentationDragIndicator(.visible)
                     .presentationDetents([.height(normalizeHeight(520))])
+            case .takas(let hedef):
+                BarterSheet(
+                    toUserId: hedef.id,
+                    toUsername: hedef.username,
+                    myUserId: authVM.user?.id ?? ""
+                )
+                .environmentObject(userVM)
+                .environmentObject(router)
+                .presentationDragIndicator(.visible)
+                .presentationDetents([.height(normalizeHeight(620))])
             case .silmeOnayi:
                 DeleteItemSheet(
                     title: "Remove friend?",

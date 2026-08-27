@@ -15,6 +15,8 @@ struct FriendsDetailItem: View {
     /// verilmeyen çağrı yerleri (ör. istek satırları) hiçbir şey çizmez,
     /// yani mevcut kullanımlar bit-birebir aynı kalır.
     var giftAction: (() -> Void)? = nil
+    /// TAKAS (M3) — hediyeyle aynı sözleşme: verilmezse hiçbir şey çizilmez.
+    var barterAction: (() -> Void)? = nil
 
     var body: some View {
         HStack(spacing: normalizeWidth(8)) {
@@ -42,6 +44,26 @@ struct FriendsDetailItem: View {
                                 .stroke(Color.colorPrimary2.opacity(0.45), lineWidth: 1)
                         )
                 }
+                .padding(.trailing, normalizeWidth(4))
+            }
+
+            if let barterAction {
+                Button {
+                    hapticFeedback()
+                    barterAction()
+                } label: {
+                    Text(AppLocale.t("friends.barter.cta"))
+                        .font(.dmSans(normalize(10), weight: .semibold))
+                        .tracking(1.0)
+                        .foregroundStyle(.colorPrimary2)
+                        .padding(.horizontal, normalizeWidth(10))
+                        .padding(.vertical, normalizeHeight(6))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalizeWidth(6))
+                                .stroke(Color.colorPrimary2.opacity(0.45), lineWidth: 1)
+                        )
+                }
+                .buttonStyle(LFAPressStyle())
                 .padding(.trailing, normalizeWidth(4))
             }
 
