@@ -3355,3 +3355,9 @@
 "dm.empty.reason" = "Only the two of you can read this. The same rules apply: filtered, reportable, blockable.";
 "dm.empty.cta" = "WRITE THE FIRST LINE";
 "dm.connecting" = "Opening the channel…";
+
+/* DM gelen kutusu (M2c, 2026-08-27) */
+"page.dm.inbox" = "MESSAGES";
+"dm.inbox.empty" = "No conversations yet";
+"dm.inbox.empty.reason" = "Messages from your friends land here. Add someone first.";
+"dm.inbox.empty.cta" = "OPEN FRIENDS";

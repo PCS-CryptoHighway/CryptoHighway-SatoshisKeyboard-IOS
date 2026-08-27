@@ -106,6 +106,8 @@ final class MainFlowRouter: ObservableObject {
         /// ⚠ `peerId` ROTADA taşınır: kanal anahtarını SUNUCU kurar, istemci
         /// yalnız kiminle konuştuğunu bilir.
         case directMessage(peerId: String, peerUsername: String)
+        /// DM GELEN KUTUSU — "kim bana yazdı".
+        case dmInbox
         case settings
         case leaderBoard(context: PageContext)
         case maintenance(title: String?, description: String?)
@@ -370,6 +372,13 @@ final class MainFlowRouter: ObservableObject {
         if case let .directMessage(mevcut, _) = activePath.last, mevcut == peerId { return }
         triggerNavLoading()
         activePath.append(.directMessage(peerId: peerId, peerUsername: peerUsername))
+    }
+
+    /// DM GELEN KUTUSU (M2c, 2026-08-27) — mesajın GELDİĞİNİ görebilme yolu.
+    func pushDmInbox() {
+        if activePath.last == .dmInbox { return }
+        triggerNavLoading()
+        activePath.append(.dmInbox)
     }
 
     func pushSettings() {
@@ -637,6 +646,7 @@ final class MainFlowRouter: ObservableObject {
             case .worldChat: WorldChatView()
             case let .directMessage(peerId, peerUsername):
                 DirectMessageView(peerId: peerId, peerUsername: peerUsername)
+            case .dmInbox: DmInboxView()
             case .settings: Settings()
             case .leaderBoard(let context): LeaderBoard(context: context)
             case .maintenance(let title, let description):

@@ -3277,3 +3277,9 @@
 "dm.empty.reason" = "Bunu yalnız ikiniz okuyabilir. Aynı kurallar geçerli: filtreli, raporlanabilir, engellenebilir.";
 "dm.empty.cta" = "İLK SATIRI YAZ";
 "dm.connecting" = "Kanal açılıyor…";
+
+/* DM gelen kutusu (M2c, 2026-08-27) */
+"page.dm.inbox" = "MESAJLAR";
+"dm.inbox.empty" = "Henüz sohbet yok";
+"dm.inbox.empty.reason" = "Arkadaşlarından gelen mesajlar buraya düşer. Önce birini ekle.";
+"dm.inbox.empty.cta" = "ARKADAŞLARI AÇ";

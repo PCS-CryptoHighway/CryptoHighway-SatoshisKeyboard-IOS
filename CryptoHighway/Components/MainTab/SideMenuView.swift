@@ -19,6 +19,8 @@ struct SideMenuView: View {
     // PULSE — satir isaretleri tek merkezden (dusuk frekans; kaynak VM'lerin
     // fetch sonuclarindan turetilir, yeni istek uretmez).
     @ObservedObject private var pulse = PulseLedger.shared
+    /// DM okunmamış rozeti — TEK KOPYA (liste ve rozet aynı gerçeği okur).
+    @ObservedObject private var dmInbox = DmInboxViewModel.shared
     @Binding var isShowing: Bool
     @State private var dragOffset: CGFloat = 0
     // CHROME DALGA 2 — isDragging @State'ten ÇIKTI: drag'in her karesinde
@@ -150,6 +152,18 @@ struct SideMenuView: View {
                                     // iki dokunuş ötesinde.
                                     MenuRowButton(icon: "bubble.left", title: AppLocale.t("page.chat")) {
                                         handleAction { router.pushWorldChat() }
+                                    }
+                                    // 🔴 DM GELEN KUTUSU (M2c, 2026-08-27).
+                                    // DM bir tur önce indi ama sana YAZILDIĞINI
+                                    // görmenin yolu YOKTU — tek giriş Profil →
+                                    // Arkadaşlar → o kişiyi bulup açmaktı.
+                                    // Rozet SUNUCUNUN saydığı okunmamış; uydurma
+                                    // sayı basılmaz.
+                                    MenuRowButton(icon: "envelope",
+                                                  title: AppLocale.t("page.dm.inbox"),
+                                                  pulseCount: dmInbox.toplamOkunmamis,
+                                                  pulseKind: .notice) {
+                                        handleAction { router.pushDmInbox() }
                                     }
                                     // C-10 — okunmamis bildirim yapragi (notice: okununca soner).
                                     MenuRowButton(icon: "bell", title: AppLocale.t("chrome.notifications"),
@@ -426,6 +440,8 @@ struct SideMenuView: View {
                 eventsVM.fetchIfStale()
                 vipVM.fetchIfStale()
                 ordersVM.fetchIfStale()
+                // DM rozeti — çekmece açılınca tazelenir (60 sn pencere).
+                DmInboxViewModel.shared.fetchIfStale()
                 // PULSE — satir isaretleri icin kalan kaynaklari da tazele
                 // (DailyReturn + Quest + DailyChallenge; hepsi 60s throttle'li,
                 // refresh() DailyChallenge'i da kapsar).
