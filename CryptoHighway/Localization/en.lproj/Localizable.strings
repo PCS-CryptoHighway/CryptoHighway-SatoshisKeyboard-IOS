@@ -3432,3 +3432,4 @@
 "clash.card.unbroken" = "UNBROKEN";
 "clash.match.submitting" = "COMMITTING…";
 "clash.ladder.empty.reason" = "The ladder fills from finished matches. Play one.";
+"clash.match.yourRank" = "YOUR RANK · %d RP";

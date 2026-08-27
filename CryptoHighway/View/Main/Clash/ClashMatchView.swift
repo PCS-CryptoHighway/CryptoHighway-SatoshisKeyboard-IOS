@@ -83,6 +83,10 @@ struct ClashMatchView: View {
                 Text(verbatim: "\(v.stake) RP")
                     .font(.dmSans(normalize(16), weight: .semibold).monospacedDigit())
                     .foregroundStyle(.colorPrimary2)
+                // Kendi sıralaman — bahsin neye karşı yatırıldığını gösterir.
+                Text(String(format: AppLocale.t("clash.match.yourRank"), v.yourRankPoints))
+                    .font(.dmSans(normalize(9), weight: .regular).monospacedDigit())
+                    .foregroundStyle(.colorTextMutedDark2)
             }
         }
         .padding(.horizontal, normalizeWidth(12))
@@ -254,7 +258,10 @@ struct ClashMatchView: View {
             }
             // ⚠ ÇEKİLMENİN BEDELİ YAZILI: sessiz bir kapı, oyuncunun ne
             // kaybedeceğini bilmeden bastığı kapıdır.
-            Text(String(format: AppLocale.t("clash.match.retreat.cost"), v.stake))
+            // 🔴 VE SAYI `stake` DEĞİL `yourRetreatCost`: transfer artık
+            // `min(bahis, puanın)` ve puanı bahisten azsa `stake` yazmak
+            // TUTULMAYAN BİR VAAT olurdu — söylenenden azı alınır.
+            Text(String(format: AppLocale.t("clash.match.retreat.cost"), v.yourRetreatCost))
                 .font(.dmSans(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
         }

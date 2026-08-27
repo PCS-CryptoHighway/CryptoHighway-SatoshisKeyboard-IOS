@@ -3352,3 +3352,4 @@
 "clash.card.unbroken" = "UNBROKEN";
 "clash.match.submitting" = "TESLİM EDİLİYOR…";
 "clash.ladder.empty.reason" = "Sıralamayı biten maçlar doldurur. Bir tane oyna.";
+"clash.match.yourRank" = "SIRALAMAN · %d RP";

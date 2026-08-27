@@ -69,6 +69,14 @@ struct ClashView: Decodable, Equatable {
     let youSubmitted: Bool
     let opponentSubmitted: Bool
     let canRaise: Bool
+    /// Kendi sıralama puanın. ⚠ Rakibinki YOK ve bu kasıtlı: rakibin puanını
+    /// bilmek, çekilmesinin ona neye mal olacağını — yani ne kadar baskı
+    /// altında olduğunu — okumaktır.
+    let yourRankPoints: Int
+    /// 🔴 GERÇEK çekilme bedeli, SUNUCUDAN. Ekran bunu HESAPLAMAZ: transfer
+    /// `min(bahis, puanın)` ve formülü istemcide tekrar yazsaydım iki kopya
+    /// bir gün ayrışır, oyuncu bir sayı görüp başka bir sayı ödemeye başlardı.
+    let yourRetreatCost: Int
     let winnerId: String?
     let stakeAwarded: Int?
 }
