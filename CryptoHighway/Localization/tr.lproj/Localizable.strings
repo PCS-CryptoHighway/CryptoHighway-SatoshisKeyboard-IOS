@@ -3268,3 +3268,12 @@
 "tme.floor.title" = "BU HİÇBİR ŞEY DEĞİL.";
 "tme.floor.body" = "İstemenin karşılığı budur. Hareket et, büyür.";
 "rank.empty.reason.mindLeague" = "Lig hareketle dolar. Bir kez hareket et — içindesin.";
+
+/* DM — 1:1 mesajlaşma (M2c, 2026-08-27) */
+"page.dm" = "MESAJLAR";
+"friends.message.cta" = "MESAJ";
+"dm.you" = "SEN";
+"dm.empty" = "Henüz mesaj yok";
+"dm.empty.reason" = "Bunu yalnız ikiniz okuyabilir. Aynı kurallar geçerli: filtreli, raporlanabilir, engellenebilir.";
+"dm.empty.cta" = "İLK SATIRI YAZ";
+"dm.connecting" = "Kanal açılıyor…";

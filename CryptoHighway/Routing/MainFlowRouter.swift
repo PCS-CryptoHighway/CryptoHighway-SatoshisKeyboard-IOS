@@ -102,6 +102,10 @@ final class MainFlowRouter: ObservableObject {
         case inventory
         case friends
         case worldChat
+        /// 1:1 MESAJLAŞMA — Reader'ın listesindeki kapanmamış kalem.
+        /// ⚠ `peerId` ROTADA taşınır: kanal anahtarını SUNUCU kurar, istemci
+        /// yalnız kiminle konuştuğunu bilir.
+        case directMessage(peerId: String, peerUsername: String)
         case settings
         case leaderBoard(context: PageContext)
         case maintenance(title: String?, description: String?)
@@ -355,6 +359,17 @@ final class MainFlowRouter: ObservableObject {
         if activePath.last == .worldChat { return }
         triggerNavLoading()
         activePath.append(.worldChat)
+    }
+
+    /// 1:1 MESAJLAŞMA (M2c, 2026-08-27).
+    /// ⚠ App Store 1.2: bu yüzey de rapor+engelle taşır — dünya sohbetiyle
+    /// AYNI moderasyon dili, ikinci bir kalıp doğmaz.
+    func pushDirectMessage(peerId: String, peerUsername: String) {
+        // ⚠ Aynı kişiye ikinci kez push YOK: yığında iki aynı sohbet,
+        // geri tuşunu anlamsız kılar.
+        if case let .directMessage(mevcut, _) = activePath.last, mevcut == peerId { return }
+        triggerNavLoading()
+        activePath.append(.directMessage(peerId: peerId, peerUsername: peerUsername))
     }
 
     func pushSettings() {
@@ -620,6 +635,8 @@ final class MainFlowRouter: ObservableObject {
             case .inventory: Inventory()
             case .friends: Friends()
             case .worldChat: WorldChatView()
+            case let .directMessage(peerId, peerUsername):
+                DirectMessageView(peerId: peerId, peerUsername: peerUsername)
             case .settings: Settings()
             case .leaderBoard(let context): LeaderBoard(context: context)
             case .maintenance(let title, let description):

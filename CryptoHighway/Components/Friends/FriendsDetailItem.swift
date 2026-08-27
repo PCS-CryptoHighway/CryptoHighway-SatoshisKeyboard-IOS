@@ -17,6 +17,10 @@ struct FriendsDetailItem: View {
     var giftAction: (() -> Void)? = nil
     /// TAKAS (M3) — hediyeyle aynı sözleşme: verilmezse hiçbir şey çizilmez.
     var barterAction: (() -> Void)? = nil
+    /// MESAJ (M2c, 2026-08-27) — Reader'ın listesindeki *"mesajlaşma"* kalemi.
+    /// Hediye/takasla AYNI sözleşme: verilmezse hiçbir şey çizilmez, yani
+    /// mevcut çağrı yerleri bit-birebir aynı kalır.
+    var messageAction: (() -> Void)? = nil
 
     var body: some View {
         HStack(spacing: normalizeWidth(8)) {
@@ -44,6 +48,26 @@ struct FriendsDetailItem: View {
                                 .stroke(Color.colorPrimary2.opacity(0.45), lineWidth: 1)
                         )
                 }
+                .padding(.trailing, normalizeWidth(4))
+            }
+
+            if let messageAction {
+                Button {
+                    hapticFeedback()
+                    messageAction()
+                } label: {
+                    Text(AppLocale.t("friends.message.cta"))
+                        .font(.dmSans(normalize(10), weight: .semibold))
+                        .tracking(1.0)
+                        .foregroundStyle(.colorPrimary2)
+                        .padding(.horizontal, normalizeWidth(10))
+                        .padding(.vertical, normalizeHeight(6))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalizeWidth(6))
+                                .stroke(Color.colorPrimary2.opacity(0.45), lineWidth: 1)
+                        )
+                }
+                .buttonStyle(LFAPressStyle())
                 .padding(.trailing, normalizeWidth(4))
             }
 

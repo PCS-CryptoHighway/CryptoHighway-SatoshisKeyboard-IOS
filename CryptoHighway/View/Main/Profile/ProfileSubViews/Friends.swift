@@ -197,7 +197,17 @@ struct Friends: View {
                                         // arkadaş olmayan birine hediye
                                         // vaat edilirdi ve sunucu reddederdi.
                                         giftAction: { acikModal = .hediye(friends) },
-                                        barterAction: { acikModal = .takas(friends) }
+                                        barterAction: { acikModal = .takas(friends) },
+                                        // ⚠ MESAJ bir SHEET DEĞİL, bir SAYFA:
+                                        // sohbet bir işlem değil bir YERdir;
+                                        // sheet'te geçmiş kaydırılamaz ve
+                                        // klavye alanı yarıya iner.
+                                        messageAction: {
+                                            router.pushDirectMessage(
+                                                peerId: friends.id,
+                                                peerUsername: friends.username
+                                            )
+                                        }
                                     )
                                     .onAppear {
                                         DispatchQueue.main.async {

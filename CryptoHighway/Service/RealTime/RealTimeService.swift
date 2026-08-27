@@ -170,7 +170,19 @@ private struct LFAActionMessage: Encodable {
 private struct ChatSubscribeMessage: Encodable {
     let type: String
     let payload: Payload
-    struct Payload: Encodable { let channels: [String] }
+    struct Payload: Encodable {
+        let channels: [String]
+        /// 🔴 DM ANAHTARINI İSTEMCİ KURMAZ — karşı tarafın kimliğini verir,
+        /// anahtarı SUNUCU türetir (`dmKey`, sıralı).
+        ///
+        /// ⚠ NEDEN: DM anahtarı `dm:a|b` biçiminde SIRALIDIR. Onu burada
+        /// kurmak, sıralama kuralını Swift'te YENİDEN YAZMAK olurdu — ve iki
+        /// dilin sıralaması aynı değil (JS `sort()` UTF-16 kod birimi,
+        /// Swift `sorted()` Unicode collation). Ayrıştığı gün kusur SESSİZ:
+        /// iki kişi aynı sohbette birbirini göremez, her biri KENDİ YARISINI
+        /// görür. Sunucu ham `dm:` anahtarını zaten reddediyor.
+        let dmPeers: [String]?
+    }
 }
 
 private struct ChatSendMessage: Encodable {
@@ -586,22 +598,22 @@ public final class RealTimeService: NSObject {
     }
 
     // ── SOHBET ────────────────────────────────────────────────────────────
-    public func chatSubscribe(channels: [String]) {
+    public func chatSubscribe(channels: [String], dmPeers: [String]? = nil) {
         workQueue.async { [weak self] in
             guard let self, self.task != nil, self.statePublisher.value == .connected else { return }
             self.sendJSON(ChatSubscribeMessage(
                 type: "chat:subscribe",
-                payload: .init(channels: channels)
+                payload: .init(channels: channels, dmPeers: dmPeers)
             ))
         }
     }
 
-    public func chatUnsubscribe(channels: [String]) {
+    public func chatUnsubscribe(channels: [String], dmPeers: [String]? = nil) {
         workQueue.async { [weak self] in
             guard let self, self.task != nil, self.statePublisher.value == .connected else { return }
             self.sendJSON(ChatSubscribeMessage(
                 type: "chat:unsubscribe",
-                payload: .init(channels: channels)
+                payload: .init(channels: channels, dmPeers: dmPeers)
             ))
         }
     }
@@ -1352,8 +1364,12 @@ public final class RealTimeCenter {
     public func sendLFAAction(_ action: LFAAction) { service.sendLFAAction(action) }
 
     // SOHBET forward'ları — emsal `subscribeLiveEvents` / `liveEventLeaderboardUpdates`.
-    public func chatSubscribe(channels: [String]) { service.chatSubscribe(channels: channels) }
-    public func chatUnsubscribe(channels: [String]) { service.chatUnsubscribe(channels: channels) }
+    public func chatSubscribe(channels: [String], dmPeers: [String]? = nil) {
+        service.chatSubscribe(channels: channels, dmPeers: dmPeers)
+    }
+    public func chatUnsubscribe(channels: [String], dmPeers: [String]? = nil) {
+        service.chatUnsubscribe(channels: channels, dmPeers: dmPeers)
+    }
     public func chatSend(channel: String, body: String, roomId: String? = nil, peerId: String? = nil) {
         service.chatSend(channel: channel, body: body, roomId: roomId, peerId: peerId)
     }
