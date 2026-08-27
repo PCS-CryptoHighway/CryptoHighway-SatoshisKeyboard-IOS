@@ -214,7 +214,7 @@
 				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 267;
+				CURRENT_PROJECT_VERSION = 268;
 				DEVELOPMENT_TEAM = CB27R6K37R;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -255,7 +255,7 @@
 				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 267;
+				CURRENT_PROJECT_VERSION = 268;
 				DEVELOPMENT_TEAM = CB27R6K37R;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
