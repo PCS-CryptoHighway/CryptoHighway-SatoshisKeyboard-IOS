@@ -78,7 +78,10 @@ enum FeatureGate {
     /// IPA'ya gömülmez) · bu ekran. Eksik olan tek şey bayrak kararı.
     ///
     /// 🔓 AÇILIR: `PHOTON_ENABLED` prod'da açıldığında bu sabit de `true`.
-    static let riftSurfaceEnabled = false
+    /// ✅ **AÇILDI (2026-08-28) — ve SIRA İHLAL EDİLMEDİ.**
+    /// Prod ölçümü: `PHOTON_ENABLED` **enabled=true · %100**. Sunucu ÖNCE
+    /// açıldı, sonra bu satır. The Reader kararı: *"aç — sonra ölçüp düzelt."*
+    static let riftSurfaceEnabled = true
 
     /// REWARDS — Profile'daki "Rewards" satırı.
     ///

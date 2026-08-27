@@ -30,7 +30,8 @@ struct RiftState: Decodable, Equatable {
     let photonRoomId: String
     let status: String
     let tier: String?
-    let dimension: String?
+    /// ⚠ `Int` — şemada `dimension Int` (aynı kusurun ikizi, aynı turda kapandı).
+    let dimension: Int?
     /// Kadronun ORTAK derinliği.
     let depth: Int
     /// Bu derinliği geçmek için gereken toplam madencilik.
@@ -56,7 +57,14 @@ struct RiftRoom: Decodable, Equatable {
     let status: String
     let visibility: String?
     let tier: String?
-    let dimension: String?
+    /// 🔴 `Int`, `String` DEĞİL — VE BUNU ANCAK LOG SÖYLEDİ.
+    ///
+    /// Şemada `dimension Int @default(1)`. `String?` yazmıştım ve decode
+    /// `typeMismatch` ile düşüyordu; hata SESSİZ yutulduğu için ekran
+    /// *"odan yok"* diyordu — oyuncu var olan riftini kaybetmiş sanıyordu.
+    /// Kusur tek satırdı, ama onu görünür kılan şey hatayı SESLİ yapmaktı
+    /// ([[feedback_vakum_basari]]: sessiz bir düşüş, başarıyla aynı şekle sahip).
+    let dimension: Int?
     let depth: Int?
 }
 
@@ -73,8 +81,21 @@ struct RiftKeys: Decodable, Equatable {
 
 private struct RiftStateResponse: Decodable { let data: RiftState }
 private struct RiftRoomResponse: Decodable { let data: RiftRoom }
+/// ⚠ `data` OPSİYONEL: sunucu "odan yok" durumunda `null` döner ve bu bir
+/// HATA değil. Zorunlu yazsaydım decode düşer, ekran hata gösterirdi.
+private struct RiftMyRoomResponse: Decodable { let data: RiftRoom? }
 private struct RiftKeysResponse: Decodable { let data: RiftKeys }
-private struct RiftOkResponse: Decodable { let data: Bos?; struct Bos: Decodable {} }
+// ⚠ 204'ÜN KANONİK TİPİ `EmptyResponseBody` — VE BUNU KARE ÖĞRETTİ.
+//
+// 🔴 İlk yazımım `{ data: Bos? }` idi. `mine` ve `leave` **204 döndürüyor,
+// yani GÖVDESİZ** — ve boş bir gövde hiçbir şeye decode edilemez. Ekran
+// *"Decoding Error: Veriler doğru biçimde okunamadı"* gösterdi: uç çalışıyor,
+// istemci sözleşmeyi yanlış yazmıştı. Testler bunu göremezdi (servis
+// katmanını çağırıyorlar, HTTP'yi değil); **kare gördü.**
+//
+// ⚠ Ve mekanizma ZATEN VARDI: `APIClient` 204'te `ResponseBody`nin
+// `EmptyResponseBody` olup olmadığına bakıyor. Kendi tipimi yazmak, var olan
+// kanonu görmemekti ([[feedback_yokluk_iddiasi]]: "yok" demek kapsam ister).
 
 private struct CreateRoomBody: Encodable {
     let photonRoomId: String
@@ -106,6 +127,19 @@ final class RiftService {
             .eraseToAnyPublisher()
     }
 
+    /// Çağıranın aktif odası — **yoksa `nil`, hata DEĞİL.**
+    ///
+    /// 🔴 BU UÇ BİR ÇIKMAZI KAPATIYOR: oyuncu rift açıp ekrandan çıkınca geri
+    /// döndüğünde ekran yine "RIFT AÇ" diyordu ve basınca sunucu haklı olarak
+    /// **409 "zaten aktif odan var"** dönüyordu. Kural doğruydu, ÇIKIŞ yoktu.
+    func myRoom(bearerToken: String) -> AnyPublisher<RiftRoom?, APIError> {
+        client
+            .send(Endpoint(path: "\(kok)/mine", method: .GET),
+                  body: Optional<EmptyRequestBody>.none, additionalHeaders: auth(bearerToken))
+            .map { (r: RiftMyRoomResponse) in r.data }
+            .eraseToAnyPublisher()
+    }
+
     func room(photonRoomId: String, bearerToken: String) -> AnyPublisher<RiftRoom, APIError> {
         client
             .send(Endpoint(path: "\(kok)/\(photonRoomId)", method: .GET),
@@ -128,7 +162,7 @@ final class RiftService {
         client
             .send(Endpoint(path: "\(kok)/\(photonRoomId)/join", method: .POST),
                   body: JoinRoomBody(actorNumber: actorNumber), additionalHeaders: auth(bearerToken))
-            .map { (_: RiftOkResponse) in true }
+            .map { (_: EmptyResponseBody) in true }
             .eraseToAnyPublisher()
     }
 
@@ -136,7 +170,7 @@ final class RiftService {
         client
             .send(Endpoint(path: "\(kok)/\(photonRoomId)/start-game", method: .POST),
                   body: Optional<EmptyRequestBody>.none, additionalHeaders: auth(bearerToken))
-            .map { (_: RiftOkResponse) in true }
+            .map { (_: EmptyResponseBody) in true }
             .eraseToAnyPublisher()
     }
 
@@ -144,7 +178,7 @@ final class RiftService {
         client
             .send(Endpoint(path: "\(kok)/\(photonRoomId)/mine", method: .POST),
                   body: Optional<EmptyRequestBody>.none, additionalHeaders: auth(bearerToken))
-            .map { (_: RiftOkResponse) in true }
+            .map { (_: EmptyResponseBody) in true }
             .eraseToAnyPublisher()
     }
 
@@ -152,7 +186,7 @@ final class RiftService {
         client
             .send(Endpoint(path: "\(kok)/\(photonRoomId)/leave", method: .POST),
                   body: Optional<EmptyRequestBody>.none, additionalHeaders: auth(bearerToken))
-            .map { (_: RiftOkResponse) in true }
+            .map { (_: EmptyResponseBody) in true }
             .eraseToAnyPublisher()
     }
 

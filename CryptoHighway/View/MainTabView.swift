@@ -1309,6 +1309,7 @@ struct MainTabView: View {
                     case "dojo":      router.pushFightArenaGate()
                     case "clash":     router.pushClashLobby()
                     case "rift":      router.pushRift()
+                    case "riftnow":   router.pushRift()  // + `-riftProbeRun`
                     // 2026-08-11 — gün-sınırı satırının (DayClock) görsel kanıtı
                     // için: seri ekranı probe'la açılabilir olmalıydı, değildi.
                     case "streak":    router.pushStreakHub()

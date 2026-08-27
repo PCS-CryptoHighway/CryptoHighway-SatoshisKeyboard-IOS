@@ -3454,3 +3454,4 @@
 "rift.keys.title" = "YOUR KEYS";
 "rift.keys.reason" = "Keys drop at depth and open the next tier. They cannot be bought.";
 "games.hub.rift" = "CO-OP";
+"rift.enter.failed" = "Could not open a rift. Pull down or try again in a moment.";

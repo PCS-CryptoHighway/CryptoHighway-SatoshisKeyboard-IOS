@@ -49,7 +49,19 @@ struct RiftView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Color.colorTabBar)
-        .onAppear { vm.anahtarlariOku() }
+        .onAppear {
+            // ⚠ SIRA: önce AKTİF ODA. Oyuncu bir rift açıp çıktıysa buraya
+            // dönünce koşusuna devam etmeli — "RIFT AÇ" gösterip 409 yedirmek
+            // bir çıkmazdır (ölçüldü, bayrak açıldıktan sonra).
+            vm.devamEt()
+            vm.anahtarlariOku()
+            #if DEBUG
+            // 🔬 Kare nöbeti — koşunun İÇİNİ ölçmenin tek yolu (Release'de yok).
+            if ProcessInfo.processInfo.arguments.contains("-riftProbeRun") {
+                vm.kareIcinKosuKur()
+            }
+            #endif
+        }
     }
 
     private var baslik: some View {
