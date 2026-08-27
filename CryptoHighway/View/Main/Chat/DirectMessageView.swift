@@ -116,7 +116,19 @@ struct DirectMessageView: View {
             }
         }
         .onAppear { vm.baglan() }
-        .onDisappear { vm.ayril() }
+        .onChange(of: vm.kanalAnahtari) { _, yeni in
+            // ⚠ GELEN KUTUSUNA "bu sohbet AÇIK" denir: aksi hâlde rozet,
+            // oyuncunun O AN OKUDUĞU mesaj için yanardı.
+            // Anahtar SUNUCUDAN geldiği için ancak burada bilinir.
+            DmInboxViewModel.shared.sohbetAcildi(channel: yeni)
+        }
+        .onDisappear {
+            vm.ayril()
+            DmInboxViewModel.shared.sohbetAcildi(channel: nil)
+            // Okundu imi sunucuya da yazılır — ekrandan çıkarken sayaç
+            // gerçekten sıfırlanmış olmalı.
+            DmInboxViewModel.shared.markRead(peerId: vm.peerId)
+        }
         .sheet(item: $secilenMesaj) { m in
             moderasyonSayfasi(m)
                 .presentationDragIndicator(.visible)
