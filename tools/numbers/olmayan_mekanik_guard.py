@@ -69,7 +69,20 @@ SUNUCU = Path.home() / 'Documents' / 'CryptoH1' / 'CryptoHighwayServer' / 'src'
 #       semboller, ölçülmüş gerekçe)
 OLMAYAN: dict[str, dict] = {
     'eşleştirme bonusu': {
-        'yasak': [r'matchmaking', r'eşleştirme bonus', r'eslestirme bonus'],
+        # 🔴 KAPSAM DARALTILDI (2026-08-27) — VE BU NÖBETİN ÇAĞRISIYLA.
+        #
+        # Nöbet kırmızı yandı: *"mekanik artık KODDA — clash.matchmaking.ts"*.
+        # Haklıydı: **eşleştirme İNDİ** (`ClashQueue` + `matchmakeOnce`, 16 test
+        # / 6 mutasyon). Yani `matchmaking` kelimesi ARTIK BİR YALAN DEĞİL.
+        #
+        # ⚠ AMA KALEM SİLİNMEDİ, ÇÜNKÜ YALANIN TAMAMI O DEĞİLDİ. Yasaklanan
+        # cümle *"Add players you meet to get matchmaking bonuses"* idi:
+        # vaat edilen şey eşleştirme değil, **arkadaşlığa bağlı bir BONUS**.
+        # Ölçüldü (2026-08-27): iki depoda da böyle bir ödül YOK — eşleşme
+        # arkadaşlıktan değil `ClashRank.points`ten türüyor.
+        # ⇒ Yasak, hâlâ YALAN olana daraltıldı; dürüst kelime serbest bırakıldı.
+        # Nöbet yanlış suçladığında GEVŞETİLMEZ, DAHA DOĞRU yapılır.
+        'yasak': [r'matchmaking bonus', r'eşleştirme bonus', r'eslestirme bonus'],
         # 🔴 SONDAKİ `\b` YOK — VE BU BİR MUTASYONDAN ÖĞRENİLDİ (M4, 2026-08-25).
         # İlk yazım `\bmatchmaking\b` idi; `matchmakingEnabled` sembolünü EKLEYİP
         # nöbeti sınadım ve YEŞİL kaldı: kelime sınırı, ardından gelen `E`
@@ -77,13 +90,19 @@ OLMAYAN: dict[str, dict] = {
         # bayatlayacak ve yasak dürüst bir cümleyi engellemeye devam edecekti.
         # Bir mekanik `xEnabled`/`xService`/`xViewModel` olarak doğar — kök
         # aranır, tam kelime değil.
-        'varlik': [r'(?i)\bmatchmaking', r'(?i)\bmatch_making'],
+        # ⚠ VARLIK SORGUSU DA DARALDI: artık "eşleştirme var mı" değil,
+        # "eşleştirme BONUSU var mı" sorulur. Eskisi bugün YEŞİL döner ve
+        # kalemi sahte bir şekilde bayat gösterirdi.
+        'varlik': [r'(?i)\bmatchmakingBonus', r'(?i)\beslestirmeBonus',
+                   r'(?i)\bmatchmaking_bonus'],
         'neden': (
-            'Ölçüldü 2026-08-25: iki depoda da eşleştirme mekaniği YOK. Ve '
-            'arkadaşlık isteği GÖNDERME yolu da yok — `FeatureGate.'
-            'friendsSurfaceEnabled = false` gerekçesini kendi taşıyor. '
-            'Vaat edilen ödülün karşılığı olmadığı gibi, ödülü kazanmanın '
-            'yolu da yoktu.'
+            'Ölçüldü 2026-08-25: iki depoda da eşleştirme mekaniği YOKTU ve '
+            'arkadaşlık isteği GÖNDERME yolu da yoktu. '
+            '2026-08-27 GÜNCELLEMESİ: eşleştirme İNDİ (`clash.matchmaking.ts` '
+            '— kuyruk + puan penceresi + atomik sahiplenme). Ama vaat edilen '
+            'şey eşleştirme değil ARKADAŞLIĞA BAĞLI BİR BONUSTU ve o hâlâ '
+            'YOK: eşleşme `ClashRank.points`ten türüyor, arkadaşlıktan değil. '
+            'Yasak o yüzden dar tutuldu, silinmedi.'
         ),
     },
     'takım kurma': {
