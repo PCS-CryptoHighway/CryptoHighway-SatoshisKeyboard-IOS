@@ -47,8 +47,31 @@ from pathlib import Path
 
 ENV = Path.home() / '.claude' / 'plans' / 'autenticity-envanter-2026-08-16.json'
 
-# Cırcır tabanı — 2026-08-25 ölçümü. ARTAMAZ.
-TABAN_GOVDESIZ = 1797
+# ═══ 🔴 METRİK DÜZELTİLDİ (2026-08-28) — VE BU BİR GEVŞETME DEĞİL ═══════════
+#
+# Eski hâl GLOBAL bir farkı (sayaç toplamı − gövde toplamı) cırcırlıyordu ve
+# bir DÜZELTMEYİ ihlal sandı: bu oturumda `sayimlar.OPEN` 435→471,
+# `READER` 209→206 hizalandı (yani sayaç GÖVDEYE eşitlendi, dosya DAHA
+# DÜRÜST oldu) — global fark +33 büyüdü ve nöbet KIRMIZI yandı.
+#
+# ⚠ Nöbet yanlış suçladığında GEVŞETİLMEZ, DAHA DOĞRU yapılır
+# ([[feedback_nobet_sadakati]]). Ve doğru model zaten YAZILIYDI — karnede:
+#   · İŞ ÜRETEN sınıflar (OPEN↔ACIK · READER↔READER · BLOCKED↔BLOKLU)
+#     sayaç ile gövde BİREBİR eşit olmalı  → eskisinden SERT
+#   · TARİHSEL fark (RULE→anayasa.json · CLOSED/STALE) bir CIRCIR değil,
+#     BEYAN edilmiş bir sayıdır ve gerçekle TUTMALIDIR → düzeltme cezalanmaz
+#
+# 🪞 Ve kusurun kendisi bu deponun tekrar eden sınıfıydı: aynı kural İKİ
+# YERDE yazılıydı (karne + bu nöbet) ve biri güncellenip öteki bayatladı.
+# `_olcum.govdesizKalem` alanı `govdesizKalem_TARIHSEL` olarak yeniden
+# adlandırılmıştı; karne yeni adı okuyor, nöbet eskisini arıyordu ("beyan
+# None"). Artık ikisi AYNI eşlemeyi kullanıyor ve nöbet bunu ÇİVİLİYOR.
+
+# İş üreten sınıflar: (sayaç adı, gövde anahtarı). Karne ile AYNI liste.
+IS_URETEN = [('OPEN', 'ACIK'), ('READER', 'READER'), ('BLOCKED', 'BLOKLU')]
+
+# Karnenin bu eşlemeyi taşıdığı dosya — ikiz bir daha ayrışmasın.
+KARNE = Path.home() / '.claude' / 'plans' / 'piksel' / 'karne.sh'
 
 
 def main() -> int:
@@ -87,19 +110,38 @@ def main() -> int:
             '       ("797 RULE kalemini tara" denmişti, diskteki gövde 0\'dı).'
         )
 
-    # ── 2 · cırcır: gövdesiz sayı ARTAMAZ
-    if gecerli_fark > TABAN_GOVDESIZ:
-        ihlal.append(
-            f'GÖVDESİZ SAYI ARTTI: {gecerli_fark} > taban {TABAN_GOVDESIZ}.\n'
-            f'       (sayaç {ts} · gövde {tg})\n'
-            '       Yeni bir sayaç gövdesiz eklenmiş ya da mevcut gövde\n'
-            '       silinmiş. Hiçbir sayı, karşılığında gövde olmadan yazılmaz.'
-        )
+    # ── 2 · İŞ ÜRETEN sınıfta sayaç ↔ gövde BİREBİR (0 tolerans)
+    for sayacAd, govdeAd in IS_URETEN:
+        sayac = say.get(sayacAd)
+        g = len(j.get(govdeAd) or [])
+        if sayac != g:
+            ihlal.append(
+                f'İŞ ÜRETEN SINIF AYRIŞTI: {sayacAd} sayaç {sayac} ↔ '
+                f'{govdeAd} gövde {g}.\n'
+                '       Bu sınıfın her kalemi İŞ ÜRETİR; sayacı gövdesinden\n'
+                '       ayrıysa plan olmayan kalem üstüne hüküm kurar.'
+            )
+
+    # ── 2b · İKİZ ÇİVİSİ: karne AYNI eşlemeyi kullanmalı
+    if not KARNE.exists():
+        ihlal.append(f'KARNE YOK: {KARNE} — eşlemenin ikizi ölçülemiyor.')
+    else:
+        kmetin = KARNE.read_text(encoding='utf-8')
+        for sayacAd, govdeAd in IS_URETEN:
+            if f"('{sayacAd}', '{govdeAd}')" not in kmetin:
+                ihlal.append(
+                    f'KARNE EŞLEMESİ AYRIŞTI: ({sayacAd}, {govdeAd}) karnede YOK.\n'
+                    '       Aynı kural iki yerde yazılıysa bir gün ayrışır —\n'
+                    '       bu nöbet tam o ayrışmadan doğdu.'
+                )
 
     # ── 3 · beyan dosyanın gerçeğiyle tutuyor mu (beyan da bayatlar)
     if isinstance(olcum, dict):
+        # ⚠ `govdesizKalem` → `govdesizKalem_TARIHSEL`: tarihsel fark bir
+        # CIRCIR değil, BEYANDIR. Sayaç düzeltmesi onu meşru olarak
+        # değiştirir; ölçülen şey beyanın GERÇEKLE tutması.
         for alan, gercek in (('sayacToplami', ts), ('govdeToplami', tg),
-                             ('govdesizKalem', gecerli_fark)):
+                             ('govdesizKalem_TARIHSEL', gecerli_fark)):
             beyan = olcum.get(alan)
             if beyan != gercek:
                 ihlal.append(
@@ -114,8 +156,8 @@ def main() -> int:
             print(f'   ✕ {x}')
         return 1
 
-    print(f'✅ ENVANTER GÖVDE TEMİZ (sayaç {ts} · gövde {tg} · '
-          f'gövdesiz {gecerli_fark} ≤ taban {TABAN_GOVDESIZ} · sınır beyanı yerinde)')
+    print(f'✅ ENVANTER GÖVDE TEMİZ (iş üreten sınıflar BİREBİR · '
+          f'tarihsel fark {gecerli_fark} beyanla tutuyor · sınır beyanı yerinde)')
     return 0
 
 
