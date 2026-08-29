@@ -89,7 +89,11 @@ MUHUR: dict[str, list[tuple[str, list[str]]]] = {
             "pulseIceLight", "pulseIceDeep",              # buz çifti
         ]),
     ],
-    "3 · UÇAN RAKAM GLİFLERİ (motor — kademe 2 bekliyor)": [
+    "3 · UÇAN RAKAM GLİFLERİ (K28 SAHNEDE)": [
+        (TVC, [
+            "new.last.map(String.init)",                  # uçan rakamın kaynağı
+            "glyph: glyph)",                              # burst'e glif geçişi
+        ]),
         (PK, [
             "var glyph: String? = nil",                   # parçacık glif taşır
             "carriesGlyph ? glyph : nil",                 # taşıyıcı seçimi

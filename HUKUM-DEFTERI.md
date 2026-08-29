@@ -260,6 +260,12 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 **K27 (2026-08-30, yönetmen soruları + kayıt):** "JuiceEngine … bunu canlıya almanı istemiyorum galiba tam olarak ne bu … 120fps … bunu da canlıya almanı istemiyorum galiba … yoksa sen yapmıştın ben geri mi aldım?" → NET KAYIT: (1) JuiceEngine HİÇ YAPILMADI (v1 planında bir isimdi; yapılan tek şey Terminal'e özel PulseKit his kutusuydu — rafta) ve plan v2'ye YAPILMAYACAK yazıldı: yönetmen açıkça istemedikçe merkezi his sistemi kurulmaz. (2) 120fps anahtarı (CADisableMinimumFrameDurationOnPhone) CANLININ malı — bakım ekibi 2026-08-24'te ekledi; stüdyo dokunmadı, dokunmaz; plan kapsamı dışı. (3) Yönetmenin geri aldırdıkları yalnız stüdyonun PBE görsel efektleriydi (K23/K26 rafı); JuiceEngine/120fps'te geri alma hiç yaşanmadı çünkü biri hiç var olmadı, öteki canlının kendi işiydi.
 
+**K28 (2026-08-30, parafrazsız — BÜYÜK YEŞİL IŞIK):** "[v1 planı] bunu [v2 planıyla] birlestir her seyi durmadan yap zaten ben pbe sunucusu oldugu icin sorun yok kafamiza gore duzeltiriz. canliya dokunma — not: bunu da kesinlikle geri getir: KOPMA FLAŞI … bu gidince uzuldum demek ki bu bir seyler hissettiriyordu"
+
+**YENİ ÇALIŞMA MODELİ (v3):** v1 VİZYONU (PULSE + LIVING GLASS + uyanış + THE READER + RITUAL + THE GATE + ONE LANGUAGE) + v2 YASALARI (hüküm sözlüğü, kakofoni dengesi, vitrin kapısı, damga disiplini) BİRLEŞTİ. Hüküm-bekleme kapısı KALKTI: teslimler DURMADAN akar; yönetmen telefonda test eder, hükümler geldikçe "kafamıza göre" düzeltilir. CANLIYA DOKUNULMAZ (değişmez). KOPMA FLAŞI kesin emirle geri (yokluk-testi kanıtlı öğe).
+
+**UYGULAMA (teslim 1):** TVC'ye sparks bağı geri kuruldu → PulseKit K24 dilinde rafta beklediği için Kademe 2+3+4 (uçan rakamlar + KOPMA FLAŞI + şok çizgileri) tek bağla döndü; uyanış (NewTerminalView overlay) + ufuk zemini (FocusChamber) raftan geri; bekçi K18 tam sahne listesine döndü. Sıradaki teslimler (durmadan): THE READER (stüdyo seçimi V2 KAPÜŞON ile ilerlenir — K28 "kafamıza göre" yetkisi; yönetmen değiştirirse döneriz) + RITUAL → THE GATE + ONE LANGUAGE.
+
 ---
 
 ## YASAKLAR (bir daha yapılmayacaklar)

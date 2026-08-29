@@ -4,6 +4,23 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-30 (24. tur) · K28: PLANLAR BİRLEŞTİ, "DURMADAN" MODU AÇIK — TAM SET TELEFONUNDA (kopma flaşı dahil)
+
+**Emrin uygulandı:** v1 vizyonu + v2 yasaları birleşti; hüküm-bekleme kapısı kalktı — teslimler durmadan akacak, sen test ettikçe kafamıza göre düzeltiriz. Canlıya dokunulmadı, dokunulmayacak.
+
+**BU TESLİMDE (şu an telefonunda):** Kademe 2+3+4 TEK bağla döndü (motor rafta hazır bekliyordu) + atmosfer geri:
+- **Uçan rakamlar** (kor kararması + buz ışıltısı karakterleriyle, aim şaşmaz)
+- **KOPMA FLAŞI** — kesin emrin: "gidince üzüldüm" dediğin 4 kollu yıldız aynen yerinde
+- **Şok çizgileri** (sayısı bastığın rakamdan, boyu basamaktan)
+- **Uyanış töreni** geri (açılışta karanlık → kalp atışı → mantra harf harf)
+- **Ufuk ızgarası zemini** geri (nötr odada nefes alan retrowave)
+- Kademe 1 zaten içinde (ısı/buz + yönlü yuvarlanma + tıklar)
+Kanıt: `CryptoHighwayRaporlari/2026-08-30/K28-KANIT-birlesik-set.png` (dev sayı köz ışımasında, glifler hedefte, zemin sahnede). Bekçi K18 tam listesine döndü (20 iz yeşil).
+
+**SIRADA (durmadan devam ediyorum):** YAMA 2 — THE READER oyuna iniyor: stüdyo seçimi **V2 KAPÜŞON** (yüzü olmayan usta — vizyon cümlenin gövdesi; "kafamıza göre" yetkinle seçtim, beğenmezsen V1/V3'e döneriz) + RITUAL tasarımı. Sonra YAMA 3 (THE GATE + ONE LANGUAGE). Her teslim yine telefona gelir; hükümlerini istediğin an ver, işlerim.
+
+---
+
 ## 2026-08-29 (23. tur) · TAZE PLAN v2 ONAYLI + KADEME 1 TELEFONUNDA — "yeniden deniyoruz"
 
 **Taze planın (istediğin güncel sürüm):** 26 turun bütün dersleri planın anayasası oldu — hüküm sözlüğün, kakofoni yasası, "vay=ana öğe+olay", auto-mod yasağı, K26 sözlüğü. Model: **KADEMELİ KÜRASYON** — sıfır noktası canlı görünüm; her seferde TEK ekleme; her eklemede vitrin kanıtı + telefonda HÜKMÜN; hüküm gelmeden sonraki kademe YOK. Kademeler: 1) Sayının canlanması → 2) Uçan rakamlar → 3) Kopma flaşı → 4) Şok çizgileri → 5+) sen istersen (uyanış/zemin/yeni fikir). Plan dosyası: `.claude/plans/selam-bubbly-quiche.md` (repo'da, v2).

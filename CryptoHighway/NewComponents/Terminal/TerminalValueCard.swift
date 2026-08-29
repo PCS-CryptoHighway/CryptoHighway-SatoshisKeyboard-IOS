@@ -26,6 +26,14 @@ struct TerminalValueCard: View {
     @State private var pulseGlow: CGFloat = 0
     @State private var pulseScale: CGFloat = 1.0
     @State private var rollsDown = false
+    // K28 — BİRLEŞİK PLAN: kademe 2+3+4 tek bağla geri (motor K24 dilinde
+    // rafta bekliyordu): uçan rakamlar + KOPMA FLAŞI (yokluk-testi kanıtlı;
+    // "gidince üzüldüm") + şok çizgileri. Kıvılcım alanı + aim ölçümü:
+    @StateObject private var sparks = SparkField()
+    // K16-b — spawn-yerinde kıvılcım için kart genişliği (birim-x hesabı).
+    @State private var cardWidth: CGFloat = 0
+    // K21 — AİM: sayı metninin GERÇEK piksel genişliği (virgül hatasız).
+    @State private var valueTextWidth: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -69,6 +77,14 @@ struct TerminalValueCard: View {
                     // değişimde ÇALIŞMAZ (MerchantsCard'daki kanıt); numpad'e
                     // her dokunuş artık yuvarlanarak cevap verir.
                     .animation(.easeOut(duration: 0.25), value: valueText)
+                    // K21 — gerçek genişlik ölçümü (aim düzeltmesinin gözü).
+                    .background(GeometryReader { g in
+                        Color.clear
+                            .onAppear { valueTextWidth = g.size.width }
+                            .onChange(of: g.size.width) { _, w in
+                                valueTextWidth = w
+                            }
+                    })
 
                 // GERÇEK fix (görsel tur 2) — input doluyken önizleme asla boş
                 // kalmaz / 0 basmaz: quote henüz yoksa (ilk istek, düşen cevap,
@@ -116,6 +132,12 @@ struct TerminalValueCard: View {
             RoundedRectangle(cornerRadius: 12)
                 .fill(.colorBlack.opacity(0.2))
         )
+        // K28 — kart genişliği ölçümü (spawn birim-x'i için) + kıvılcım
+        // tuvali: uçan rakamlar, kopma flaşı ve şok çizgileri bu katmanda.
+        .background(GeometryReader { g in
+            Color.clear.onAppear { cardWidth = g.size.width }
+        })
+        .overlay(SparkCanvas(field: sparks))
         // KADEME 1 — vuruş kancası: numpad'in her dokunuşu sayıya kan
         // pompalar (görsel + parmak tıkı; ses yok — K22 kararı).
         .onChange(of: valueText) { old, new in
@@ -149,6 +171,25 @@ struct TerminalValueCard: View {
             pulseScale = 1.0
         }
 
+        // K16-b/K21/K28 — kıvılcım DEĞİŞİMİN OLDUĞU YERDEN doğar: genişlik
+        // GERÇEK ölçümden (pulse anında henüz ESKİ metnin ölçüsü; ısıda +1
+        // karakter payı), hedef son rakamın MERKEZİ. Motor tek burst'te
+        // uçan rakamları + KOPMA FLAŞINI + şok çizgilerini üretir.
+        let charW = normalize(28) * 0.60
+        let olculenW: CGFloat = valueTextWidth > 0
+            ? valueTextWidth + (hit.tone == .heat ? charW : 0)
+            : CGFloat(max(formattedQuantity(new).count, 1)) * charW
+        let unitX: CGFloat = cardWidth > 0
+            ? min(0.94, 0.5 + (olculenW / 2 - charW * 0.5) / cardWidth)
+            : 0.62
+        // Uçan rakam glifi — bastığın/sildiğin rakamın kendisi kopar.
+        let glyph = hit.tone == .heat ? new.last.map(String.init)
+                                      : old.last.map(String.init)
+        sparks.burst(
+            at: CGPoint(x: unitX, y: 0.40),
+            tone: hit.tone, magnitude: hit.magnitude,
+            digits: max(new.count, 1),
+            glyph: glyph)
         // Akış tıkı — throttle PulseHaptics'te (80ms), yazan parmak boğulmaz.
         PulseHaptics.shared.tick(magnitude: hit.magnitude)
     }

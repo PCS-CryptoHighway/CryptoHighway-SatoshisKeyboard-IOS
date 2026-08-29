@@ -5,7 +5,9 @@
 ---
 
 ## AKTİF GÖREV
-**TAZE PLAN v2 (onaylı, 2026-08-29 ~20:2x) — KADEMELİ KÜRASYON: "yeniden deniyoruz"**
+**K28 BİRLEŞİK PLAN v3 (2026-08-30) — "HER ŞEYİ DURMADAN YAP" MODU**
+
+K28: v1 vizyonu + v2 yasaları birleşti; hüküm-bekleme kapısı KALKTI (teslimler durmadan; hükümler geldikçe düzeltilir); CANLIYA DOKUNULMAZ; kopma flaşı kesin emirle geri. TESLİM 1 ✅ (2026-08-30 ~01:1x): TVC sparks bağı → kademe 2+3+4 birden (glifler K24 karakterli + FLAŞ + çizgiler) + uyanış (NewTerminalView overlay) + ufuk zemini (FocusChamber) + bekçi K18 tam listesi (20 iz). Kanıt: `K28-KANIT-birlesik-set.png`. Release TELEFONDA (App installed + Launched); cerrahi geri alındı. **SIRADAKİ TESLİM (durmadan): YAMA 2 — THE READER (stüdyo seçimi V2 KAPÜŞON; ReaderFigure.swift rafta) oyun yüzeyine iniş + RITUAL tasarımı; ardından YAMA 3 (GATE + ONE LANGUAGE).**
 
 Plan dosyası: `.claude/plans/selam-bubbly-quiche.md` (worktree kopyası; v2 = 26 turun dersleriyle). Model: sıfır noktası=canlı görünüm; KADEMELER tek tek, her kademede vitrin(kendi göz)→bekçi+nöbetler→Release reçetesi→TELEFON→HÜKÜM (sözlükle) → hüküm gelmeden SONRAKİ KADEME YOK. Kademeler: 1) SAYININ CANLANMASI (tint+yönlü yuvarlanma+glow+kabarma+tık; parçacık YOK) → 2) UÇAN RAKAMLAR → 3) KOPMA FLAŞI → 4) ŞOK ÇİZGİLERİ → 5+) yönetmen isterse (uyanış/zemin/yeni fikir vitrinle). ŞU AN: Kademe 1 uygulanıyor.
 

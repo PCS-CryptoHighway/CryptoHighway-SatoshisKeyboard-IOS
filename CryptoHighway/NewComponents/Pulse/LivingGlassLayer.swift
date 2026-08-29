@@ -19,13 +19,9 @@
 import SwiftUI
 import UIKit
 
-// MÜHÜR 2026-08-29 — `LivingGlassLayer` K26 RAFINDA: yönetmen "PBE'yi
-// canlıdaki gibi yap, eklemeleri sonra ben seçeceğim" dedi (HUKUM K26);
-// zemin bağı oyun yolundan bilerek söküldü. Çağıransız durması KARARDIR,
-// unutulmuşluk değil — "ufuk zemini" raftan adıyla çağrılınca geri bağlanır.
-// MÜHÜR 2026-08-29 — `AwakeningHost` (ve tören gövdesi) K26 RAFINDA:
-// uyanış, NewTerminalView'dan aynı hükümle söküldü; yönetmen "uyanışı ekle"
-// dediği gün tek satırlık overlay bağıyla geri döner.
+// (K26 raf mühürleri K28'de kalktı: birleşik plan "her şeyi durmadan yap"
+//  emriyle LivingGlassLayer FocusChamber'a, AwakeningHost NewTerminalView'a
+//  yeniden bağlandı — artık oyun yolundan çağrılıyorlar.)
 
 // MARK: - LIVING GLASS zemini
 

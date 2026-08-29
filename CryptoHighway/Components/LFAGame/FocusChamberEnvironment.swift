@@ -347,6 +347,9 @@ struct FocusChamberEnvironment: View {
                 colors: [Color.brandCyan.opacity(0.05), .clear, Color.deepNavy.opacity(0.4)],
                 startPoint: .top, endPoint: .bottom
             )
+            // K28 — UFUK IZGARASI raftan geri (K17 ince hali; birleşik plan):
+            // nefes alan retrowave zemin. İş GPU'da; ambientOn/RM → statik.
+            LivingGlassLayer(energy: 0.5, tint: .brandCyan)
             // Marka amblemi — kuşanılı dünyalarla AYNI leaf (parity-safe), düşük enerji.
             if EffectsSettings.ambientOn {
                 ChwWarpEmblem(
