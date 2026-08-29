@@ -104,6 +104,7 @@ struct EVView: View {
         // yani testler kapıları bulamıyordu. (Ölçmeseydim "kapı yok" derdim.)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ev.root")
+
     }
 
     // MARK: - 2. Kimlik şeridi
@@ -238,10 +239,8 @@ struct EVView: View {
             // Bileşen yazılmış, bitmiş ve bugüne kadar hiçbir ekranda mount
             // edilmemişti (tek referansı kendi #Preview'ıydı) — EV onu sahneye
             // çıkarır. Sıfırdan yazılmadı; yerine kondu.
-            InstantComboView()
-                // Kart kendi iç düzenini kurar; sıkıştırılırsa metinleri
-                // üst üste biner (ilk kare kanıtı). Doğal boyuna bırakılır.
-                .fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: "KART-BISECT")
+                .frame(height: 90)
 
             // Bilinçli giriş kapısı — kart büyümesini (A.4) beklemeden de
             // odaya girebilmek için. Kart dokunuşu ile AYNI yere varır.
