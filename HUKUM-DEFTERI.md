@@ -200,8 +200,19 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 ---
 
+## BEŞİNCİ HÜKÜM TURU — K19 (2026-08-29): KIYMIK TURU HÜKMÜ + İDRAK TESTİ
+
+**HÜKÜM (parafrazsız):** Kopma flaşı: "bu biraz vaybe olmus" · Az-iri kıymık: "(bu vaybe degil)" · Kor hikâyesi: "bu anlamli ama oyuncu olarak deneyimsel ve gorsel anlamda vaybe gibi bir his elde edemedim" · Buz glint: "bu da anlamli geldi ama vaybe hissi dogurmadi" · KAPANIŞ: "ozellikle en bastaki yuvarlaki degistirdigimizi hatirliyor musun su an hangisi daha iyiydi idrak edemiyorum. demek ki bu da vaybe degil."
+
+**CLAUDE'UN OKUMASI — İDRAK TESTİ (yeni vay ölçütü):** Yuvarlak→köşeli→iri: üç cila turu, yönetmen FARKI İDRAK EDEMİYOR → mikro-görünüş cilası LİG DEĞİŞTİRMİYOR. "Anlamlı ama his yok" çifti de aynı kökten: kavram doğru, ama 300-700ms'lik ufak parçaların detayını oyuncu OKUMUYOR. Vay'ın anatomisi netleşti: dört maddeden tek "biraz vay" olan KOPMA FLAŞI bir OLAYDIR (yeri + anı + anlamı); pütürler DOKU. **VAY = OLAY; DOKU CİLASI VAY ÜRETMEZ.** Bundan sonra bir öğe vay değilse önce sorulacak soru: "bu bir olay mı, doku mu?" — dokuysa cilalanmaz, ya olaya dönüştürülür ya küçültülüp sahneden çekilir.
+
+**YAPILAN (K19 işleme):** Soyut kıymık İKİNCİL role çekildi (sayı/boy küçüldü — sahne tozu); enerji OLAY diline kaydı: (a) ŞOK ÇİZGİLERİ — vuruş anında rakam ucundan çakan 2-3 uzun keskin ışık çizgisi (flaşın "biraz vay" dilinin büyütülmesi); (b) UÇAN RAKAM sayısı şiddetle ölçeklenir (küçük vuruşta eskisi gibi 2-3, dev vuruşta 5-6 — "sayıdan kopan şey yine SAYIDIR"; vay olan öğe büyüdü, vay olmayan küçüldü). Flaşa ("biraz vay") DOKUNULMADI.
+
+---
+
 ## YASAKLAR (bir daha yapılmayacaklar)
 - **YAMA ATLAMAK (K18-c):** Vay testi geçilmeden yama KAPANMAZ, sıradaki yamaya GEÇİLMEZ. "Çalışmalıyız" = AYNI yamanın vay olmayan parçaları vay olana kadar. "Plana göre hareket" planın vay-testi yasasını da kapsar.
+- **DOKU CİLASI TURU (K19):** Yönetmenin ayırt edemediği mikro-görünüş iyileştirmeleri (parça şekli/karakter detayı) vay işi SAYILMAZ; vay olmayan öğe ya OLAYA dönüştürülür ya sahneden küçültülerek çekilir.
 - **"VAY DEĞİL"İ RAFA KALDIRMAK (K18-e):** "Vay değil" bir iş emridir; beğenilene kadar aktif iştir. Aynı yüzeyde vay olmayan parça dururken başka yüzeye geçilmez.
 - **SESSİZ SAPMA (K18-d):** Keşif planla çelişirse sapma SESSİZCE yapılmaz — nedeni deftere yazılır, hüküm ustaya bırakılır (planın kendi kuralıydı; çiğnendi, bir daha çiğnenmez).
 - KÖR TESLİM (K17): Claude kendi gözüyle görmediği görsel efekti telefona yollamaz — vitrin kapısı zorunlu

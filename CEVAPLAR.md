@@ -4,6 +4,21 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (14. tur) · K19: SON CÜMLEN HER ŞEYİ DEĞİŞTİRDİ — "idrak edemiyorum" bir teşhisti; kulvar değişti, TELEFONUNDA
+
+**Evet, hatırlıyorum:** en başta yuvarlak noktalardı, "saçma yuvarlaklar" dedin, köşeli yaptım, sonra iri+karakterli yaptım. Ve sen şimdi ikisini AYIRT EDEMİYORSUN. Bu beni utandıran ama gözümü açan bir veri: **üç cila turu ligi değiştirmemiş.** Senin dört maddelik hükmün de aynı şeyi söylüyor: "biraz vay be" olan TEK şey KOPMA FLAŞI — çünkü o bir OLAY (yeri var, anı var, anlamı var). Kıymık şekli, kor kararması, buz parlaması ise DOKU — yarım saniyelik ufak parçaların oyuncunun asla odaklanmadığı detayları. **Yeni yasa deftere yazıldı: VAY OLAYDAN GELİR, DOKU CİLASINDAN DEĞİL.** Bir öğe vay değilse artık önce şunu soracağım: "bu olay mı, doku mu?" Dokuysa cilalamayacağım — ya olaya dönüştüreceğim ya sahneden geri çekeceğim.
+
+**Bu yasayla yapılan (ŞU AN TELEFONUNDA):**
+- **Soyut kıymıklar GERİ ÇEKİLDİ** — sayısı ve boyu küçüldü; artık sahne tozu, başrol değil.
+- **ŞOK ÇİZGİLERİ geldi (yeni olay):** rakama vurduğun an, değişen uçtan 2-3 uzun keskin ışık çizgisi ÇAKIYOR — yıldırım gibi uzayıp inceliyor, çeyrek saniyede sönüyor. "Biraz vay" dediğin flaşın dilinin büyütülmüşü; flaşın kendisine dokunmadım.
+- **"Sayıdan kopan şey yine SAYIDIR":** uçan rakam sayısı vuruş şiddetiyle ölçekleniyor — küçük vuruşta eskisi gibi 2, DEV vuruşta 5-6 rakam birden kopup uçuyor. Vay olan öğe büyüdü, vay olmayan küçüldü.
+
+**Kanıt kareler rapor klasöründe:** `K19-KANIT-sok-cizgileri-olay.png` — "55" vuruşu: uçta flaş + yukarı çatallanan şok çizgileri + merdiven gibi yükselen "5"ler + közleşen zemin, tek karede. `K19-KANIT-rakam-enkazi-buz.png` — silmede üç "8" birden dökülüyor.
+
+**TELEFONDA DENE:** Terminal → sert yaz (55555 gibi), sert sil. Bakacağın şey artık pütürler değil: vuruş ANI — flaş + çakan çizgiler + kopan rakamlar + yanan zemin AYNI ANDA. Hükmün: kıymık meselesi bu kulvarla kapanıyor mu?
+
+---
+
 ## 2026-08-29 (13. tur) · K18-e: HAKLIYDIN — Terminal'in üstü çizilmemişti; 2 ve 4 VAY TURU İNDİ, TELEFONUNDA
 
 **İtiraf (üçüncü geçiştirme):** "2 ve 4 vay be değil" cevabını yalnız "koruma kapsamına girmez" diye okudum ve listenin sonuna attım. Oysa o bir İŞ EMRİYDİ: sen Terminal'de OLAĞANÜSTÜ bir bütün kuruyorsun — vay olmayan parça dururken başka yüzeye geçilmez. Bu artık defterde YASA: **"vay değil" = düzeltme emridir.**

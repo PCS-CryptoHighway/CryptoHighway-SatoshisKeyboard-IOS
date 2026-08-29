@@ -311,7 +311,12 @@ struct SparkParticle {
     /// K18-e — DOĞUŞ FLAŞI: kopma ANININ kendisi (4 kollu köşeli yıldız,
     /// ~0.14s). "Doğuş yeri vay değil"in kökü doğuşun GÖRÜNMEMESİYDİ —
     /// parçalar beliriveriyordu; artık sayıdan KOPTUĞU an patlar.
+    /// K19: yönetmen "biraz vaybe olmuş" dedi — DOKUNULMADI.
     var isBirthFlash: Bool = false
+    /// K19 — ŞOK ÇİZGİSİ: vuruş anında rakam ucundan çakan uzun keskin ışık
+    /// (flaşın "biraz vay" OLAY dilinin büyütülmesi; K19 idrak-testi dersi:
+    /// vay olaydan gelir, doku cilasından değil).
+    var isShockLine: Bool = false
     /// K18-e — türbülans tohumu: her kor dili kendi yalpasını taşır.
     var seed: CGFloat = 0
 }
@@ -342,12 +347,13 @@ final class SparkField: ObservableObject {
         lastBurst = wall
 
         let m = min(max(magnitude, 0), 1)
-        // K18-e — KALABALIK GÜRÜLTÜYDÜ: 24 ufak pütür yerine AZ ama İRİ,
-        // karakterli parça (Balatro dersi). Vay okunur olandan doğar.
-        let count = Int((4 + m * 8) * EffectsSettings.intensity)
+        // K19 — İDRAK TESTİ DERSİ: soyut kıymık İKİNCİL (sahne tozu); enerji
+        // OLAY diline kaydı (flaş + şok çizgileri + uçan rakamlar).
+        let count = Int((3 + m * 5) * EffectsSettings.intensity)
         guard count > 0 else { return }
 
         // K18-e — KOPMA ANI görünür olur: doğuşta tek köşeli flaş (yıldız).
+        // K19: "biraz vaybe olmuş" — dokunulmadı.
         particles.append(SparkParticle(
             position: origin,
             velocity: .zero,
@@ -359,25 +365,45 @@ final class SparkField: ObservableObject {
             spin: 0,
             isBirthFlash: true))
 
+        // K19 — ŞOK ÇİZGİLERİ: rakam ucundan çakan 2-3 uzun keskin ışık;
+        // hızla uzar, incelip söner (~0.2s). Flaşın OLAY dilinin devamı.
+        let shockCount = 2 + (m > 0.55 ? 1 : 0)
+        let upward = tone == .heat
+        for k in 0..<shockCount {
+            let base: CGFloat = upward ? -.pi / 2 : .pi / 2
+            let fan: CGFloat = (CGFloat(k) - CGFloat(shockCount - 1) / 2) * 0.52
+            particles.append(SparkParticle(
+                position: origin,
+                velocity: .zero,
+                birth: now,
+                lifetime: 0.22,
+                size: 60 + 90 * m,          // şok çizgisinde size = azami boy
+                tone: tone,
+                magnitude: m,
+                spin: base + fan + CGFloat.random(in: -0.08...0.08),
+                isShockLine: true))
+        }
+
         for i in 0..<count {
             // Isı yukarı fışkırır (kıvılcım), don aşağı dökülür (kırık buz).
-            let upward = tone == .heat
             let angleCenter: CGFloat = upward ? -.pi / 2 : .pi / 2
             // K18-e — koni SIKILDI (±0.85 her yöne püskürtüyordu; kopma
             // yönü okunmuyordu): ısı dar fıskiye, buz dökülme.
             let angle = angleCenter + CGFloat.random(
                 in: upward ? -0.45...0.45 : -0.35...0.35)
             let speed = CGFloat.random(in: 55...(110 + 170 * m))
-            // K16-b — ilk 2-3 parçacık RAKAMIN GLİFİNİ taşır (kopup uçan sayı);
-            // gerisi kıymık. Glif biraz iri, biraz uzun ömürlü, az döner (okunur).
-            let carriesGlyph = glyph != nil && i < 2 + (m > 0.5 ? 1 : 0)
+            // K16-b — glif parçacığı: basılan/silinen rakamın KENDİSİ uçar.
+            // K19 — "sayıdan kopan şey yine SAYIDIR": glif sayısı şiddetle
+            // ölçeklenir (küçük vuruşta 2, devde 5) — vay olan öğe büyüdü,
+            // soyut kıymık küçülüp geriye çekildi.
+            let carriesGlyph = glyph != nil && i < 2 + Int(m * 3)
             particles.append(SparkParticle(
                 position: origin,
                 velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                 birth: now,
                 lifetime: TimeInterval.random(in: 0.45...(0.7 + 0.4 * m))
                     * (carriesGlyph ? 1.2 : 1.0),
-                size: CGFloat.random(in: 2.6...(4.4 + 2.8 * m)),
+                size: CGFloat.random(in: 2.2...(3.4 + 2.0 * m)),
                 tone: tone,
                 magnitude: m,
                 spin: CGFloat.random(in: -3...3) * (carriesGlyph ? 0.35 : 1.0),
@@ -450,6 +476,31 @@ struct SparkCanvas: View {
                             CGAffineTransform(scaleX: 0.62, y: 0.62))
                         flash.fill(tintStar, with: .color(
                             p.tone.color(magnitude: p.magnitude)))
+                        continue
+                    }
+
+                    // K19 — ŞOK ÇİZGİSİ: origin'den yönde ÇAKAN keskin şerit.
+                    // Boy hızla açılır (easeOut), genişlik/opaklık söner —
+                    // yıldırım hissi. spin alanı YÖN taşır, size AZAMİ BOY.
+                    if p.isShockLine {
+                        let pr = CGFloat(progress)
+                        let reach = p.size * (1 - (1 - pr) * (1 - pr))
+                        let thick = max(0.8, 2.6 * (1 - pr))
+                        var line = context
+                        line.translateBy(
+                            x: p.position.x * size.width,
+                            y: p.position.y * size.height)
+                        line.rotate(by: .radians(Double(p.spin)))
+                        line.opacity = pow(1 - pr, 1.5)
+                        var bolt = Path()
+                        bolt.move(to: CGPoint(x: reach * 0.12, y: 0))
+                        bolt.addLine(to: CGPoint(x: reach * 0.55, y: -thick))
+                        bolt.addLine(to: CGPoint(x: reach, y: 0))       // sivri uç
+                        bolt.addLine(to: CGPoint(x: reach * 0.55, y: thick))
+                        bolt.closeSubpath()
+                        let boltColor = p.tone.color(magnitude: p.magnitude)
+                            .mixCompat(with: .white, by: 0.35)
+                        line.fill(bolt, with: .color(boltColor))
                         continue
                     }
 

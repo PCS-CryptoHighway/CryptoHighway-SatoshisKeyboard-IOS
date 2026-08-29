@@ -15,9 +15,11 @@ K18-c (2026-08-29): Yönetmen Yama 2 geçişini REDDETTİ: "yama 1 bir vaybe har
 
 **K18-e (2026-08-29 17:0x): TERMİNAL ÖNCE — "vay değil = iş emri" yasası.** Kıymık (2) + doğuş (4) yeniden doğdu: KOPMA FLAŞI (4 kollu köşeli yıldız, 0.14s, doğuş anı görünür), az-ama-iri parça (4+8m; koni sıkı ±0.45/±0.35), kor türbülans+sönerken kararma/küçülme, buz uç glint'i. Vitrin kanıtı: `K18e-KANIT-kopma-flasi-koz-zemin.png` (POSTER: flaş+kor+közleşen zemin), `K18e-KANIT-buz-kirilmasi.png`. Release TELEFONDA (App installed + Launched); cerrahi geri alındı. Dokunulmazlar (1/3/5/6) el sürülmedi.
 
+**K19 (2026-08-29 17:1x): İDRAK TESTİ + KULVAR DEĞİŞİMİ.** Hüküm: flaş "biraz vaybe"; kıymık/kor/glint vay değil; "yuvarlakla köşeliyi ayırt edemiyorum" → DERS YASALAŞTI: VAY=OLAY, doku cilası vay üretmez (YASAKLAR'da). İşlendi: soyut kıymık ikincil (3+5m, küçük), ŞOK ÇİZGİLERİ eklendi (vuruş ucundan 2-3 çakan keskin ışık, 0.22s, easeOut boy + incelen sönüş), glif sayısı şiddet-ölçekli (2+m*3 — "sayıdan kopan sayıdır"). Flaşa ve dokunulmazlara (1/3/5/6) DOKUNULMADI. Kanıt: `K19-KANIT-sok-cizgileri-olay.png` (flaş+çizgiler+glif merdiveni+köz zemin tek karede), `K19-KANIT-rakam-enkazi-buz.png`. Release TELEFONDA; cerrahi geri alındı.
+
 **YAMA 1 CEPHE LİSTESİ (vay olana kadar; Terminal içi işler ÖNCE — K18-e yasası):**
 1. ~~Zemin-PULSE bağı (Terminal)~~ ✅ telefonda; hüküm açık
-2. ~~Kıymık (2) + doğuş (4) vay turu (Terminal)~~ ✅ telefonda; hüküm açık
+2. ~~Kıymık (2) + doğuş (4): K18-e iri-parça turu → K19 OLAY kulvarı (şok çizgileri + rakam enkazı)~~ ✅ telefonda; hüküm açık
 3. **PULSE @ CryptoMarket** — kazanç/kayıp fiziği (planın asıl maddesi; K18-d). Keşif: PositionsViewModel/PnlStatsViewModel/RealTimeViewModel + uPNL yüzeyi; RealizePop DOKUNULMAZ (an kutlaması), PULSE sürekli akışın fiziği; brandRed yalnız kayıp dili — burada MEŞRU bölge.
 4. UYANIŞ vay varyantları — izole prova sahnesi (`CHW_VITRIN_SAHNE=uyanis`), fotoğraf/video → yönetmen seçer
 5. 120-akıcılık avı (BACKLOG reçetesi)
