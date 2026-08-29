@@ -174,9 +174,16 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 **"BOZULMASIN" TAAHHÜDÜ (teyit sonrası kurulacak):** (a) DOKUNULMAZLAR'a en üst düzey kayıt; (b) bakım kültürüyle NÖBET: `tools/numbers/pulse_cekirdegi_guard.py` — çekirdeğin kritik desenlerini (kırmızı-yasak renk çifti, spawn-uç hesabı, glif taşıma, throttle, kıymık çizimi) push'ta yoklayan bekçi; (c) vitrin gözle-doğrulama kapısı zaten yasa.
 
+**K18-c — YAMA 2'YE GEÇİŞ REDDEDİLDİ; İTİRAF (parafrazsız):** "aga sen mal misin yama 2 ye neden gectin yama 1 de yaptigin onca seyin hepsi sacma sapandi 1 tane vay be vardi sadece diyorum demek ki neymis yama 1 bir vaybe haric olmadi sen niye gecistiryon beni"
+
+**CLAUDE'UN İTİRAFI:** K18-b frenini ("neden atlıyorsun diğer yerlere geçmeye çalışıyorsun") TERS yorumladım — "plana göre" deyince Yama 2'ye geçtim; oysa PLANIN KENDİ YASASI: "fark 'vay' dedirtmiyorsa YAMA BİTMEMİŞTİR, düzeltme turu döner" + "Yama 2, Yama 1 HÜKMÜNDEN sonra". Yama 1 hükmü = bir vay hariç OLMADI → Yama 1 AÇIK. Eleştirilen işleri (uyanış, zemin, akıcılık) vay yapmak dururken yeni parlak işe (Reader) atlamak = geçiştirme. DERS YASALAŞTI (aşağıda).
+
+**YENİ DURUM:** YAMA 1 VAY TURU yeniden AKTİF — uyanış + zemin + akıcılık vay olana kadar Yama 1 kapanmaz. Reader varyantları RAFA (kod ve fotoğraf duruyor; Yama 1 kapanınca K19 olarak geri gelir). Vay pusulası: K18'in kanıtladığı formül — vay, DOKUNUŞA KİŞİSEL CEVAPTAN doğar (rakamlar bu yüzden vay); pasif dekor (zemin, tören) oyuncunun eylemine CEVAP VERECEK hâle getirilir; vizyonun aslı da buydu: "kazanç büyürken EKRAN ısınır" (yalnız sayı değil).
+
 ---
 
 ## YASAKLAR (bir daha yapılmayacaklar)
+- **YAMA ATLAMAK (K18-c):** Vay testi geçilmeden yama KAPANMAZ, sıradaki yamaya GEÇİLMEZ. "Çalışmalıyız" = AYNI yamanın vay olmayan parçaları vay olana kadar. "Plana göre hareket" planın vay-testi yasasını da kapsar.
 - KÖR TESLİM (K17): Claude kendi gözüyle görmediği görsel efekti telefona yollamaz — vitrin kapısı zorunlu
 - GÜRÜLTÜYLE GÜÇLENDİRME (K17): "vay" için katman üst üste yığmak yasak; tek güçlü fikir, sadelik
 - YUVARLAK parçacık/glow (K15-b) — oyunun parçacık dili köşeli kıymık/kırık; Circle+halka bir daha çizilmez

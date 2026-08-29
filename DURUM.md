@@ -5,7 +5,11 @@
 ---
 
 ## AKTİF GÖREV
-**YAMA 2 — THE READER + RITUAL (K18 hükmüyle açıldı; plan sadakati)**
+**YAMA 1 VAY TURU (K18-c ile geri açıldı) — uyanış + zemin + akıcılık VAY olana kadar Yama 1 kapanmaz**
+
+K18-c (2026-08-29): Yönetmen Yama 2 geçişini REDDETTİ: "yama 1 bir vaybe hariç olmadı, niye geçiştiriyorsun." İtiraf defterde; YASAK yazıldı (yama atlamak). Reader varyantları RAFA (ReaderFigure.swift + vitrin sahnesi + fotoğraf duruyor; Yama 1 kapanınca döner). VAY PUSULASI: dokunuşa kişisel cevap (K18 formülü) — pasif dekor oyuncunun eylemine cevap verir hâle getirilecek; vizyon aslı: "kazanç büyürken EKRAN ısınır".
+
+**SONRAKİ ADIM (vay cephesi 1 — ZEMİN-PULSE BAĞI):** Rakam vururken yalnız sayı değil DÜNYA tepki versin: TerminalValueCard.pulse() → PulseWorld sinyali → nötr odanın LivingGlass zemini ısınsın/donsun (energy sıçrar, tint pulseEmber/pulseIce'a kayar, RDL sönümle yerleşir). Vitrin PULSE sahnesinde kanıtla (ısı karesi + buz karesi), fotoğrafla yönetmene. Sonra cephe 2: UYANIŞ vay varyantları (prova sahnesi — Heisenbug'lı tam overlay değil, görsel dilin izole provası); cephe 3: 120-akıcılık avı (BACKLOG'daki reçeteyle).
 
 K18 (2026-08-29): **İLK VAY GELDİ** 🏆 — "vay be dedirten tek şey Terminal'deki rakamların yaşattığı deneyim." Teyitli kapsam: 1-canlanma, 3-uçan glifler, 5-tıklar, 6-şiddet DOKUNULMAZ (kıymık şekli + spawn-yeri DEĞİL — "2 ve 4 vay be değil"). Koruma dikildi: HUKUM-DEFTERI DOKUNULMAZLAR mührü + `tools/numbers/pulse_cekirdegi_guard.py` (20 iz, iki yönlü kanıtlı: bozunca madde adıyla kırmızı). K18-b freni: hüküm turu planı iptal etmez, yön SORULMAZ — plan yolu: YAMA 2.
 
@@ -42,7 +46,8 @@ Kurulum sonrası: kullanıcı oynar → HÜKÜM → HUKUM-DEFTERI'ne tur → dü
 4. ~~YAMA 1c — LIVING GLASS (Metal shader + nötr oda) + UYANIŞ töreni (üç duyu tam)~~ ✅ 2026-08-29 (commit d306cea2; build YEŞİL; 131/131 nöbet GEÇTİ; Metal Toolchain kuruldu)
 5. ~~YAMA 1d — Kanıt (simülatör video+ekran, rapor klasöründe) + teslim raporu + kablosuz teslim denemesi~~ ✅ 2026-08-29 (kanıt sınırı: oyun içi görüntü telefonda; imza duvarı K14)
 6. ~~Hüküm turları K15→K16→K17→K18: düzeltmeler + vitrin yöntemi + İLK VAY mührü/nöbeti~~ ✅ 2026-08-29
-7. **YAMA 2 (AKTİF):** THE READER (usta karakteri) + RITUAL (günlük mühür) — K18'le açıldı; ilk adım Reader vitrin varyantları
+7. **YAMA 1 VAY TURU (AKTİF, K18-c):** zemin-PULSE bağı → uyanış vay varyantları → 120-akıcılık; her cephe vitrin kanıtı + yönetmen hükmüyle kapanır
+8. **YAMA 2 (RAFTA):** THE READER + RITUAL — Yama 1 vay testi geçince açılır (Reader'ın 3 aday bedeni hazır bekliyor: `YAMA2-VARYANTLAR-the-reader.png`)
 8. **YAMA 3:** THE GATE (gri dünya mekaniği) + ONE LANGUAGE (tek görsel dil) — Yama 2 hükmünden sonra
 
 ## TAMAMLANANLAR

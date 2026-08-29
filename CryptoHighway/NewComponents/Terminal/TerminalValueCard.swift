@@ -171,6 +171,9 @@ struct TerminalValueCard: View {
             tone: hit.tone, magnitude: hit.magnitude, glyph: glyph)
         // Akış tıkı — throttle PulseHaptics'te (80ms), yazan parmak boğulmaz.
         PulseHaptics.shared.tick(magnitude: hit.magnitude)
+        // Vuruş DÜNYAYA yayılır (K18-c): zemin de ısınır/donar — vizyon §1'in
+        // aslı ("EKRAN ısınır"). LivingGlass bunu kendi karesinde okur.
+        PulseWorld.hit(tone: hit.tone, magnitude: hit.magnitude)
     }
 }
 

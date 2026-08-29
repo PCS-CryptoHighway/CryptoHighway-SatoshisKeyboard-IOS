@@ -254,6 +254,45 @@ final class PulseHaptics {
     }
 }
 
+// MARK: - 2.5 · PulseWorld — vuruşun dünyaya yayılması (K18-c)
+
+/// Rakamın vuruşu yalnız SAYIDA kalmaz — DÜNYA duyar. Vizyon §1'in aslı
+/// buydu: "kazanç büyürken EKRAN ısınır" (yalnız sayı değil). K18 formülü:
+/// vay, dokunuşa KİŞİSEL cevaptan doğar — zemin de cevap verir.
+///
+/// Mimari (K17 dersleriyle): timer YOK, state YOK, observation YOK.
+/// TerminalValueCard her vuruşta buraya YAZAR; LivingGlassLayer zaten akan
+/// TimelineView karesinde OKUR ve sönümü matematikle hesaplar. Kayıt + her
+/// karede hesap — sıfırlanacak zamanlayıcı, donacak schedule yok.
+@MainActor
+enum PulseWorld {
+    struct Vurus {
+        var tone: PulseTone
+        var magnitude: Double
+        var at: TimeInterval   // timeIntervalSinceReferenceDate
+    }
+
+    private(set) static var son: Vurus?
+
+    static func hit(tone: PulseTone, magnitude: Double) {
+        son = Vurus(
+            tone: tone, magnitude: magnitude,
+            at: Date().timeIntervalSinceReferenceDate)
+    }
+
+    /// Sönümlü dünya-şiddeti: vuruş anında magnitude, ~2 sn'de yerleşir.
+    /// `now` çağıranın saatinden gelir (LivingGlass'ın TimelineView karesi) —
+    /// iki ayrı saat icat edilmez. (İlk vitrin karesi dersi: 0.55s sönüm +
+    /// lineer karışım bu solgun zeminde GÖRÜNMEZ kalıyordu; sönüm uzadı.)
+    static func spike(now: TimeInterval) -> (tone: PulseTone, level: Double)? {
+        guard let v = son else { return nil }
+        let age = now - v.at
+        guard age >= 0, age < 3.0 else { return nil }
+        let level = v.magnitude * exp(-age / 0.9)
+        return level > 0.015 ? (v.tone, level) : nil
+    }
+}
+
 // MARK: - 3 · SparkField — tek-atış kıvılcım parçacıkları
 
 /// Tek kıvılcım tanesi. Ömrü bitince çizilmez; alan boşalınca timeline durur.
