@@ -7,6 +7,7 @@
 
 import Kingfisher
 import SwiftUI
+import UIKit
 
 struct TerminalValueCard: View {
     var valueText: String
@@ -15,6 +16,16 @@ struct TerminalValueCard: View {
     var estimatedText: String?
     var quoteUnit: String
     var isLoading: Bool = false
+
+    // KADEME 1 — SAYININ CANLANMASI (Taze Plan v2, K26 sonrası kürasyon):
+    // yalnız sayının kendisi yaşar — artış ısıtır (amber→köz), silme buz
+    // tutar; yuvarlanma YÖNLÜ (K25 canlı-uPnlBar kanonu: artışta yukarı,
+    // silmede aşağı); hafif ışıma + mikro kabarma + parmak tıkları.
+    // PARÇACIK YOK (kademe 2'nin işi; kakofoni yasası HUKUM K23).
+    @State private var pulseTint: Color? = nil
+    @State private var pulseGlow: CGFloat = 0
+    @State private var pulseScale: CGFloat = 1.0
+    @State private var rollsDown = false
 
     var body: some View {
         ZStack {
@@ -44,8 +55,16 @@ struct TerminalValueCard: View {
                 Text(formattedQuantity(valueText))
                     .font(.inter(28, weight: .bold))
                     .monospacedDigit()
-                    .foregroundStyle(.colorTextDark)
-                    .contentTransition(.numericText())
+                    // KADEME 1 — vuruş anında ısı/buz, sonra öz renge döner
+                    // (vuruş dışında canlıyla AYNI koyu ton — K25 güvencesi).
+                    .foregroundStyle(pulseTint ?? .colorTextDark)
+                    .shadow(
+                        color: (pulseTint ?? .clear).opacity(pulseGlow > 0 ? 0.55 : 0),
+                        radius: pulseGlow)
+                    .scaleEffect(pulseScale)
+                    // KADEME 1 — YÖN (K25): artışta yukarı, silmede AŞAĞI
+                    // yuvarlanır; canlıdaki uPnlBar countsDown kanonu.
+                    .contentTransition(.numericText(countsDown: rollsDown))
                     // Ölü fitil ateşlendi — contentTransition animasyonsuz
                     // değişimde ÇALIŞMAZ (MerchantsCard'daki kanıt); numpad'e
                     // her dokunuş artık yuvarlanarak cevap verir.
@@ -97,9 +116,43 @@ struct TerminalValueCard: View {
             RoundedRectangle(cornerRadius: 12)
                 .fill(.colorBlack.opacity(0.2))
         )
-    }
+        // KADEME 1 — vuruş kancası: numpad'in her dokunuşu sayıya kan
+        // pompalar (görsel + parmak tıkı; ses yok — K22 kararı).
+        .onChange(of: valueText) { old, new in
+            pulse(from: old, to: new)
+        }
     }
 
+    /// KADEME 1 vuruşu — tek atış: tint + glow + mikro ölçek yükselir,
+    /// RDL sözlüğüyle söner (ham withAnimation YASAK — rdl_benimseme).
+    /// Gate'ler: glow → EffectsSettings.glowOn, ölçek → reduceMotion.
+    /// SIMULATED etiketi ve estimate satırı ETKİLENMEZ (Apple 3.1.5a).
+    private func pulse(from old: String, to new: String) {
+        // K25 — YÖN guard'dan önce atanır (eşit/sıfır geçişte son yön kalır).
+        rollsDown = (Double(new) ?? 0) < (Double(old) ?? 0)
+        guard let hit = ValueHeat.measure(
+            old: Double(old) ?? 0, new: Double(new) ?? 0)
+        else { return }
+        let tint = hit.tone.color(magnitude: hit.magnitude)
+        let reduceMotion = UIAccessibility.isReduceMotionEnabled
+
+        RDLMotion.akici(RDLMotion.tapIn) {
+            pulseTint = tint
+            pulseGlow = EffectsSettings.glowOn
+                ? normalize(4 + 10 * hit.magnitude) * CGFloat(EffectsSettings.intensity)
+                : 0
+            if !reduceMotion { pulseScale = 1.0 + 0.03 * hit.magnitude }
+        }
+        RDLMotion.akici(RDLMotion.arrive.delay(0.12)) {
+            pulseTint = nil
+            pulseGlow = 0
+            pulseScale = 1.0
+        }
+
+        // Akış tıkı — throttle PulseHaptics'te (80ms), yazan parmak boğulmaz.
+        PulseHaptics.shared.tick(magnitude: hit.magnitude)
+    }
+}
 
 #Preview {
     TerminalValueCard(

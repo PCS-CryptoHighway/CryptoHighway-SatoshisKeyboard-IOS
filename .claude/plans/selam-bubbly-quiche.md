@@ -1,65 +1,49 @@
-# CryptoHighway Görsel Devrim — RADİKAL TUR PLANI (K22): "Parçacık = SAYI-MADDESİ"
+# GÖRSEL DEVRİM — TAZE PLAN v2 (2026-08-29, K26 sonrası "yeniden deneme")
 
 ## Kuzey Yıldızı (değişmez)
 > Görsel deneyimi gören "vay anasını, bu oyuna bağımlı oldum" demeli. (görsel = kanca; doktrin = asıl ürün; MONEY IN)
 
-Önceki plan safhaları: Test sunucusu + MOTOR (Yama 0) ✅ · PULSE/LIVING GLASS/uyanış inişi (Yama 1a-d) ✅ · K15→K21 hüküm turları işlendi. Vizyon: `VIZYON-GORSEL.md` · Hükümler: `HUKUM-DEFTERI.md`.
+## Context — neden taze plan
 
-## Context — bu plan neden var
+İlk plan (v1) uygulandı: motor kuruldu, PULSE/zemin/uyanış indi, 26 hüküm turu döndü (K15→K26, tamamı `HUKUM-DEFTERI.md`'de). Sonuç bilançosu:
+- **Bulunan tek gerçek beğeni:** İLK VAY (K18) — sayının canlanması + uçan rakamlar + tıklar + şiddet; sonra "biraz vay" kopma flaşı (yokluk testi: gidince üzdü) ve "biraz iyi" şok çizgileri.
+- **Büyük ders (K23):** eklemeci refleks İLK VAY'ı kakofoniyle boğdu — "canlıdaki daha iyi" noktasına dek.
+- **K26 sıfırlaması:** PBE oyuncu yüzeyi canlı görünümüne bit-for-bit döndürüldü; tüm efekt motoru RAFTA mühürlü bekliyor (`PulseKit.swift` motor + vitrin altyapısı; pulse bekçisi motor modunda).
 
-K18'de İLK VAY geldi (sayının canlanması + uçan rakamlar + tıklar + şiddet). Sonrasında 6 tur (K18-e→K21) Terminal parçacık dili cilalandı, hiçbiri eşiği aşamadı; K21 sonrası hüküm: **"vay be dedirtmedi"** + yönetmen plan moduna aldı (dur-düşün emri).
+**Yeni deneme = v1'in tersine, KADEMELİ KÜRASYON:** tek tek ekle, her adımda telefonda hüküm al, sözlükle işle. Yönetmen küratördür; stüdyo uygular-kanıtlar-sorar.
 
-**Kanıt zinciri yasası:** vay alan her öğe ya SAYININ KENDİSİ ya da uzantısı (canlanma, uçan rakamlar); "biraz iyi" alanlar vuruş ANI'nın olayları (kopma flaşı, şok çizgileri); hiç puan almayanlar hep SOYUT YAN-SÜS detayları (kıymık şekli — yuvarlak da kristal de, kor kararması, buz glinti, ölçek oyunları).
+## Yasalar (defterden — planın anayasası)
+1. **Hüküm sözlüğü (K24):** "vay be"=dokunulmaz · "biraz vay/iyi"=kalır · "ANLAMLI"=koru+işle, SİLME · nitelemesiz ret=kaldır.
+2. **Kakofoni yasası (K23):** an başına ≤1-2 olay; damgasız katman sahneye giremez; "vay değil"e katman ekleyerek cevap YASAK.
+3. **Auto-mod yasak (K21):** stüdyo deseni hüküm değildir; ölçek/karakter sıçramaları yönetmen fikrine bağlanır.
+4. **Vay anatomisi (K19/K22):** vay = ANA ÖĞENİN dönüşümü + OLAY; doku cilası asla.
+5. **Sözlük (K26):** her emir PBE'de; "canlıya al/çevir" = PBE'yi canlı görünümüne döndür. CANLI SUNUCUYA DOKUNULMAZ.
+6. Vitrin kapısı (K17): hiçbir görsel, stüdyo kendi gözüyle görmeden telefona gitmez. Önce defter, sonra ekran; küçük sık commit+push.
 
-**Yönetmen kararları (K22, soruyla alındı):**
-1. Parçacıklara BİR RADİKAL TUR daha (çöpe atma/erteleme değil)
-2. ODAK TERMINAL — başka cephe önerisi YOK ("dikkat dağıtma, odaklan")
-3. Ses ŞİMDİLİK YOK
-4. Konsept: **"İKİSİ BİRDEN"** — (A) SAYI HAYALETİ + (B) SAYININ ÜSTÜNDE OLAY; soyut kıymık ÇÖPE — parçacık artık sayının kendisinden yapılma
+## KADEMELİ İNŞA — her kademe: kod (raftan geri bağla) → vitrin karesi (kendi gözüm) → bekçi+132 nöbet → kişisel-takım Release reçetesi (DURUM 5. tur) → TELEFON → CEVAPLAR+bildirim → YÖNETMEN HÜKMÜ → sözlükle işle. Hüküm gelmeden SONRAKİ KADEMEYE GEÇİLMEZ.
 
-**Kanon dayanağı (keşif raporuyla doğrulandı):** `CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift` — RealizePop ($+5, yönetmenin EN sevdiği; "KANONİK FEEDBACK DİLİ"). Ölçülen kanon değerler: hero pop `spring(response:0.3, damping:0.6)` → maxScale (1.1–1.8 şiddet merdiveni) → `spring(0.25,0.7).delay(0.15)` → 1.0; söniş `easeIn(0.4)` + `offsetY=-30` YÜKSEL/SÖN; fontSize merdiveni 28/34/40/46. Hayalet bu dile yaslanır (K15-a: sevilen akrabadan başla). PULSE başlık mührü korunur: "RealizePop'un yerine geçmez, ALTINA döşenir."
+**Kademe 1 — SAYININ CANLANMASI (minimal çekirdek):**
+`TerminalValueCard.swift`'e yalnız: ısı/buz tint (pulseTint; kanon tokenlar `pulseEmber/pulseIce*`), YÖNLÜ yuvarlanma (`numericText(countsDown:)` — K25 canlı-uPnlBar kanonu; artışta yukarı, silmede aşağı), hafif glow+mikro kabarma (`pulseScale = 1.0 + 0.03*m` — bekçi izi), `ValueHeat.measure` şiddeti, `PulseHaptics.tick` parmak tıkları. UÇAN RAKAM YOK bu kademede. Bekçi sahne moduna döner (TVC izleri geri: `pulse_cekirdegi_guard.py` MUHUR'a TVC bölümleri + `for rel in (TVC, PK)` — K18 orijinal listesi).
 
-## Tasarım — üç hamle
+**Kademe 2 — UÇAN RAKAMLAR:** `sparks` bağı geri (SparkField/SparkCanvas rafta hazır): 2-3 glif, ısı yukarı/buz aşağı, spawn değişen uçtan + K21 aim ölçümü (valueTextWidth deseni), K24 karakterleri (kor kararması + buz ışıltısı gliflerde).
 
-### 1. SOYUT KIYMIK ÇÖPE
-`CryptoHighway/NewComponents/Pulse/PulseKit.swift` → `SparkField.burst`: soyut kıymık üreten döngü ve çizim dalları ölür (kor kaması/buz kırığı gövdesi, türbülans, kararma, glint). KALANLAR: kopma flaşı (K19 "biraz vaybe"), şok çizgileri (K21 hali: sayı=rakam değeri, boy=basamak), uçan tekil glifler (dokunulmaz 3). `SparkStil` yuvarlak/kristal anahtarı da çöpe (işi bitti).
+**Kademe 3 — KOPMA FLAŞI:** isBirthFlash parçacığı + 4-kollu yıldız çizimi (K18-e değerleri; rafta hazır).
 
-### 2. SAYI HAYALETİ (RealizePop'un kardeşi)
-Her vuruşta sayının O ANKİ TAM metni (`formattedQuantity`) hayalet kopya olarak kopar:
-- **Isı:** yukarı süzülür (RealizePop yüksel/sön: ~-30pt yolu) + ölçek 1.0→1.12 + solar (~0.7s; `easeIn(0.4)` kuyruğu)
-- **Buz:** aşağı düşer (hafif yerçekimi) + solar; dönme yok (metin okunur)
-- Uygulama: `SparkParticle.ghostText: String?` + `SparkCanvas`'ta ghost çizim dalı — monospace bold ~`normalize(28)*0.85`, ton rengi (ember/ice karışımı), opacity `(1-progress)^1.3`, shadow/blur YOK (42-shadow dersi)
-- Doğuş: sayının merkezi (x≈0.5, y=0.40); `burst(... ghost:)` parametresi — mevcut nöbet izi `glyph: glyph)` bozulmayacak sırada
-- Aynı anda en çok 2-3 hayalet (kısa ömür; throttle mevcut 90ms)
+**Kademe 4 — ŞOK ÇİZGİLERİ:** isShockLine + K21 kuralları (sayı=rakam değeri 0-2→1…9→4; boy=44+20·digits+60m).
 
-### 3. SAYININ ÜSTÜNDE OLAY (ana öğede olay ilkesi)
-`CryptoHighway/NewComponents/Terminal/TerminalValueCard.swift` — sayı Text'inin üzerine:
-- **Isı — KOR SÜPÜRMESİ:** vuruşta soldan sağa dar parlak dalga; birinci tercih `.mask` = sayı Text'i (dalga HARFLERİN gövdesinde akar; RealizePop finisher süpürmesinin akrabası — `easeOut(0.7)` -1→1 + `Transaction(disablesAnimations)` snap-back deseni oradan). `offscreen_census` nöbeti mask'ı sayarsa yedek: mask'sız ince şerit `.blendMode(.plusLighter)`.
-- **Buz — ÇATLAK İZİ:** silmede sayı üstünde 0.25-0.35s köşeli çatlak (2-3 kırık Path stroke, pulseIceLight; shadow yok), sonra söner.
-- Sürücü: `pulse()` içinde @State travel'lar; animasyonlar RDLMotion sözlüğünden (ham withAnimation YASAK — rdl_benimseme)
+**Kademe 5+ (yalnız yönetmen isterse, ayrı hüküm turlarıyla):** uyanış töreni (AwakeningHost overlay bağı — cihaz doğrulaması hâlâ açık) · ufuk zemini (FocusChamber LivingGlassLayer bağı) · rafta olmayan yeni fikirler (önce vitrin varyantı + fotoğraf).
 
-### + UYUM DÜZELTMESİ (keşif bulgusu)
-K20 `PulseShake` sarsıntısı oyunun `EffectsSettings.screenShakeOn` ayarına bakmıyor — gate eklenir (`screenShakeOn` false → sarsıntı yok). RealizePop massive'de `.screenShake` bildirimi kullanıyor; PulseShake yerel kalır (kart-içi mikro sarsıntı) ama ayara saygı borcu ödenir.
+**Geri alma kuralı:** bir kademe nitelemesiz ret alırsa O KADEME sökülür (raf durur), akış yönetmen kararıyla sürer.
 
-## Korunanlar (el sürülmez)
-- Dokunulmaz 1/3/5/6 + `pulse_cekirdegi_guard.py` 20 izi (`contentTransition(.numericText())`, `pulseTint`, `pulseScale = 1.0 + 0.03 * hit.magnitude`, `PulseHaptics.shared.tick(...)`, `new.last.map(String.init)`, `glyph: glyph)`, PulseKit glif/log10/throttle izleri)
-- Kopma flaşı, şok çizgileri (K21 hali), PulseWorld zemin bağı, aim ölçümü (valueTextWidth), SIMULATED etiketi/kart düzeni (Apple 3.1.5a)
+## Dosyalar / yeniden kullanılacaklar
+- Motor (hazır, dokunma): `CryptoHighway/NewComponents/Pulse/PulseKit.swift` (ValueHeat, PulseHaptics, SparkField/Canvas — raf mühürleri üstünde; kademe bağlandıkça mühür notu güncellenir)
+- Sahne: `CryptoHighway/NewComponents/Terminal/TerminalValueCard.swift` (şu an canlı-taban; kademeler buraya bağlanır)
+- Bekçi: `tools/numbers/pulse_cekirdegi_guard.py` (kademe 1'de sahne moduna döner; her kademede izler büyür)
+- Vitrin: `CHW_VITRIN=1` + CH-Vitrin sim (AD628631…) — senaryo hazır
+- Teslim: kişisel-takım Release reçetesi `DURUM.md` 5. tur (entitlements boşalt + 4 StoreKit satırı + cihaz-hedefli build + install/launch + `git checkout --` geri al)
 
-## Defter işlemleri (uygulamanın İLK adımı — plan modunda yazılamadı)
-- HUKUM-DEFTERI: K22 kaydı (parafrazsız: "vay be dedirtmedi" + plan-modu jesti + cevaplar: "Bir radikal tur daha" / "sen yama 1 i gecistiriyor musun bana mi oyle geliyor dikkat dagitma odaklan vaybe degil dedim sana" / "Şimdilik hayır" / "İKİSİ BİRDEN") + YENİ YASA: odak yüzey vay olmadan başka cephe soru olarak bile önerilmez
-- THE_NEW_READER: "vay = ana öğe + olay; soyut yan-süs asla" nihai ilke + plan-modu jestinin anlamı
-- DURUM: aktif görev = K22 radikal tur
+## Doğrulama (her kademede)
+Build 0 hata · vitrin karesinde YALNIZ o kademenin öğesi görünür (fazlası = kakofoni ihlali) · bekçi + 132 nöbet yeşil (`--no-verify` yasak) · telefonda `Launched` · yönetmen hükmü CEVAPLAR+defterde işlenmeden yeni kademe YOK.
 
-## Uygulama sırası
-1. Defter kayıtları + commit
-2. PulseKit: kıymık+SparkStil çöpe; `ghostText` parçacığı + çizimi
-3. TerminalValueCard: ghost geçişi; kor süpürmesi + buz çatlağı; PulseShake'e screenShakeOn gate
-4. Build (sim) → VİTRİN: ısı/buz/hayalet/süpürme kareleri — ÖNCE KENDİ GÖZÜM (K17); gerekirse iç tur
-5. 132 nöbet (`bash tools/nobetler.sh`; kritik: pulse bekçisi, offscreen_census, rdl_benimseme, three_senses)
-6. Kişisel-takım Release reçetesi (DURUM 5. tur) → TELEFONA + cerrahi geri al
-7. CEVAPLAR.md yeni tur (oyuncu diliyle) + PushNotification + commit + push
-
-## Doğrulama ("bitti" tanımı)
-- Build 0 hata; 132 nöbet KIRMIZI YOK
-- Vitrin karelerinde: soyut kıymık YOK; ısıda hayalet yukarı + kor süpürmesi; buzda hayalet aşağı + çatlak; flaş/çizgi/glif yerinde; aim şaşmıyor
-- Telefonda `Launched application` → yönetmen K23 hükmü: VAY TESTİ. Eşik yine aşılmazsa bu kulvar kapanır ve yeni yol YÖNETMENLE birlikte aranır (K21 auto-mod yasağı — tek başına tur açılmaz)
+## İlk hamle (onay sonrası)
+Defter güncellemesi (bu planın DURUM/defter kaydı) → Kademe 1 kodu → vitrin → Release → telefon → "Kademe 1 telefonunda" bildirimi → hükmün.

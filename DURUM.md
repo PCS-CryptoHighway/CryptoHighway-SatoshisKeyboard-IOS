@@ -5,7 +5,9 @@
 ---
 
 ## AKTİF GÖREV
-**K26 SONRASI: PBE = CANLI GÖRÜNÜM (sıfır noktası); eklemeler YALNIZ yönetmen emriyle tek tek**
+**TAZE PLAN v2 (onaylı, 2026-08-29 ~20:2x) — KADEMELİ KÜRASYON: "yeniden deniyoruz"**
+
+Plan dosyası: `.claude/plans/selam-bubbly-quiche.md` (worktree kopyası; v2 = 26 turun dersleriyle). Model: sıfır noktası=canlı görünüm; KADEMELER tek tek, her kademede vitrin(kendi göz)→bekçi+nöbetler→Release reçetesi→TELEFON→HÜKÜM (sözlükle) → hüküm gelmeden SONRAKİ KADEME YOK. Kademeler: 1) SAYININ CANLANMASI (tint+yönlü yuvarlanma+glow+kabarma+tık; parçacık YOK) → 2) UÇAN RAKAMLAR → 3) KOPMA FLAŞI → 4) ŞOK ÇİZGİLERİ → 5+) yönetmen isterse (uyanış/zemin/yeni fikir vitrinle). ŞU AN: Kademe 1 uygulanıyor.
 
 K26 (2026-08-29 ~20:0x): Yönetmen sözlüğü çözüldü ("canlıya al" = PBE'yi canlı haline döndürmeye dahil et; canlı sunucuya taşıma DEĞİL — canlıya Claude hiç dokunmadı, dokunmaz). PBE oyuncu yüzeyi çatal-noktası (e35f1711) haline checkout edildi: TerminalValueCard/NewTerminalView/FocusChamber/MatrixRain bit-for-bit canlı-taban. PulseKit+vitrin+Reader aletleri depoda hazır; pulse bekçisi MOTOR MODUNDA (11 iz, yalnız PulseKit). Release TELEFONDA (App installed + Launched). SONRAKİ ADIM: yönetmen telefonda canlı-parite kontrolü yapar; sonra "şunu ekle" dedikçe TEK TEK ekleme turları (aday rafları: PULSE canlanma+yön, uçan rakamlar, flaş, çizgiler, uyanış, zemin — hepsi commit tarihinde hazır).
 

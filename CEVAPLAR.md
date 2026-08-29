@@ -4,6 +4,16 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (23. tur) · TAZE PLAN v2 ONAYLI + KADEME 1 TELEFONUNDA — "yeniden deniyoruz"
+
+**Taze planın (istediğin güncel sürüm):** 26 turun bütün dersleri planın anayasası oldu — hüküm sözlüğün, kakofoni yasası, "vay=ana öğe+olay", auto-mod yasağı, K26 sözlüğü. Model: **KADEMELİ KÜRASYON** — sıfır noktası canlı görünüm; her seferde TEK ekleme; her eklemede vitrin kanıtı + telefonda HÜKMÜN; hüküm gelmeden sonraki kademe YOK. Kademeler: 1) Sayının canlanması → 2) Uçan rakamlar → 3) Kopma flaşı → 4) Şok çizgileri → 5+) sen istersen (uyanış/zemin/yeni fikir). Plan dosyası: `.claude/plans/selam-bubbly-quiche.md` (repo'da, v2).
+
+**KADEME 1 İNDİ (şu an telefonunda):** Yalnız SAYININ KENDİSİ yaşıyor: yazarken ısınıyor (amber→köz) ve rakamlar YUKARI yuvarlanıyor; silerken buz tutuyor ve AŞAĞI yuvarlanıyor (K25 yönün); hafif ışıma + mikro kabarma + parmak tıkları. Sahnede BAŞKA HİÇBİR ŞEY yok — parçacık yok, flaş yok (kademe 2-3'ün işi; kakofoni yasası). Vuruş dışında sayı canlıyla AYNI görünümde. Kanıt karesi: `V2-KADEME1-KANIT-canlanma.png` (buz anı, sahne tertemiz). Bekçi kademe-1 moduna güncellendi (18 iz yeşil).
+
+**TELEFONDA DENE (Kademe 1 hükmü):** Terminal → yaz/sil. Yalnız sayıya bak: ısınma-buzlanma + yön + parmak tıkı. Hükmünü sözlüğünle ver ("vay be / biraz iyi / anlamlı / olmamış") — hükmün gelince Kademe 2'ye (uçan rakamlar) geçilir ya da bu kademe işlenir.
+
+---
+
 ## 2026-08-29 (22. tur) · K26 KAPANIŞI: PBE artık CANLI GÖRÜNÜMDE — TELEFONUNDA; sözlüğün mühürlendi
 
 **Sözlüğün deftere işlendi (senin cümlelerinle):** bu sohbetteki her emir PBE'de uygulanır; "canlıya al/çevir" = PBE'yi canlı görünümüne döndür. Ve tekrar net güvence: **canlı kodlara HİÇ dokunmadım, dokunmam** — oturumun kendisi PBE klasörüne kilitli, bütün kayıtlarım yalnız PBE hattında.
