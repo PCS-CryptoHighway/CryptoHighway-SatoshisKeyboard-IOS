@@ -4,7 +4,22 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (11. tur) · K18-c: HAKLISIN — Yama 2'ye geçmek HATAYDI; Yama 1 vay turu geri açıldı + İLK CEPHE TELEFONUNDA
+
+**İtiraf:** Frenini ("neden atlıyorsun") ters yorumladım. Planın kendi yasası zaten yazılıydı: "fark vay dedirtmiyorsa YAMA BİTMEMİŞTİR" ve "Yama 2, Yama 1 hükmünden SONRA". Yama 1 bir vay hariç olmadı = Yama 1 AÇIK. Bu ders artık YASAK olarak defterde: **yama atlamak yok; vay testi geçilmeden sonraki yamaya geçilmez.** Reader'ın üç bedeni çöpe gitmedi — rafa kalktı; Yama 1 kapanınca döner.
+
+**Ve boş dönmüyorum — YAMA 1 VAY TURU'nun ilk cephesi indi ve ŞU AN TELEFONUNDA:**
+
+**ZEMİN-PULSE BAĞI — "vuruş dünyaya yayılır."** Senin vizyon cümlenin aslı "kazanç büyürken EKRAN ısınır"dı; ben onu yalnız sayıya uygulamışım. Artık Terminal'de rakama vurduğunda yalnız sayı değil BÜTÜN DÜNYA cevap veriyor: zemindeki ızgara/ufuk sen yazarken KÖZLEŞİYOR, silerken BUZA dönüyor, ~2 saniyede kendi nefesine yerleşiyor. (Vay formülün: rakamlar vay'dı çünkü dokunuşuna KİŞİSEL cevap veriyordu — şimdi o cevabı bütün ekran veriyor.) Vitrin kanıtı rapor klasöründe: `K18c-KANIT-zemin-isi-vurusu.png` (ızgara ılık) + `K18c-KANIT-zemin-buz-vurusu.png` (ızgara mavi). Rakam çekirdeğinin KENDİSİNE dokunulmadı — bekçi yeşil.
+
+**TELEFONDA DENE:** CH Görsel'i aç → Terminal → numpad'e uzun bir sayı yaz (555555 gibi), sonra sil — sayıyla birlikte ZEMİNİN ısınıp donmasına bak. Hükmün: bu dünya-cevabı vay'a yaklaştırıyor mu?
+
+**Sırada (Yama 1 kapanana kadar):** uyanış vay varyantları (vitrine koyup fotoğraflarla sunacağım — sen seçeceksin) → 120-akıcılık avı. Kıymık şekli/doğuş-yeri de "vay değil" listende — onlara da varyant turu açabilirim, sıralamayı hükmün belirler.
+
+---
+
 ## 2026-08-29 (10. tur) · K18: İLK VAY MÜHÜRLENDİ 🏆 + YAMA 2 AÇILDI — USTA'nın üç aday bedeni seçimini bekliyor
+*(K18-c ile DÜZELTİLDİ: Yama 2 geçişi hataydı; bu turun Reader varyantları RAFTA bekliyor)*
 
 **1) "Bozulmasın" isteğin ÇELİĞE döküldü.** Rakam deneyiminin vay dediğin dört parçası (sayının canlanması · uçan rakamlar · parmak tıkları · şiddet ölçeği) artık iki korumayla yaşıyor: Hüküm Defteri'nde en üst düzey DOKUNULMAZ kaydı + depoya diktiğim **bekçi** (oyuncu diliyle: kapıdaki nöbetçi — biri o dört parçadan birini yanlışlıkla bozarsa, değişiklik depoya girerken alarm çalar ve HANGİ parçanın bozulduğunu adıyla söyler; kanıt: bilerek bozup denedim, alarm çaldı, geri aldım, sustu). Kıymık şekli ve doğuş-yeri bilerek koruma DIŞI — "2 ve 4 vay değil" dedin; onlar gelişime açık kaldı.
 
