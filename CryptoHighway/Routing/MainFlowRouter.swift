@@ -4,6 +4,9 @@ import SwiftUI
 @MainActor
 final class MainFlowRouter: ObservableObject {
     // MARK: - Properties
+    /// A.3 — EV kök yüzeyinin kendi yığını. EV'den inilen her oda bu yığına
+    /// binerse matruşka bozulmaz: geri tuşu oyuncuyu sırayla YUKARI çıkarır.
+    @Published var evPath: [Screen] = []
     @Published var activityPath: [Screen] = []
     @Published var lfaPath: [Screen] = []
     @Published var mainPath: [Screen] = []
@@ -74,6 +77,7 @@ final class MainFlowRouter: ObservableObject {
     private var activePath: [Screen] {
         get {
             switch activeTab {
+            case .ev: return evPath
             case .activity: return activityPath
             case .lfa: return lfaPath
             case .main: return mainPath
@@ -83,6 +87,7 @@ final class MainFlowRouter: ObservableObject {
         }
         set {
             switch activeTab {
+            case .ev: evPath = newValue
             case .activity: activityPath = newValue
             case .lfa: lfaPath = newValue
             case .main: mainPath = newValue

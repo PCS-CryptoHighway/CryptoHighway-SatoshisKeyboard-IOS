@@ -3692,3 +3692,8 @@
 "ev.tme.cta" = "SALDIR";
 "a11y.ev.drawer" = "Menü";
 "a11y.ev.notifications" = "Bildirimler";
+"a11y.ev.close" = "Kapat";
+"nav.esc.ev" = "EV";
+"nav.esc.vitrin" = "VİTRİN";
+"nav.esc.dojo" = "DŌJŌ";
+"a11y.esc.hint" = "Dōjō kilidi için basılı tut";

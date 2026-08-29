@@ -9,7 +9,8 @@ import Combine
 import SwiftUI
 
 enum BottomTab: Equatable, Hashable {
-    case activity
+    case ev      // KÖK — uygulama burada açılır (A.3). Vitrin'in flip karşılığı.
+    case activity // VİTRİN — EV'in öteki yüzü; tek tuş ikisi arasında çevirir.
     case lfa     // Main-Navigator merkez tab — oyunun kalbi (LFAPlayView)
     case main    // Terminal — en sağda
     case pro
@@ -199,7 +200,10 @@ struct MainTabView: View {
     /// kez açtığında onAppear bu değeri BİR defalık `.streak`e (LFAPlayView)
     /// çevirir (firstSessionLanded exactly-once). 2. oturumdan itibaren `.main`
     /// korunur; tab bar ile çıkış her an serbest — zorlama huni yok.
-    @State private var selectedTab: BottomTab = .main
+    /// A.3 — VARSAYILAN İNİŞ ARTIK EV. Eski değer `.main` (Terminal) idi:
+    /// oyuncu doğrudan mağazanın ortasına düşüyordu. Yeni anatomide uygulama
+    /// EŞİKTE açılır; odalara EV'den inilir.
+    @State private var selectedTab: BottomTab = .ev
 #if DEBUG
     /// A.1 KANIT KAPISI (DEBUG-only) — `-uiProbe ev` ile EV ekranı tam ekran
     /// açılır. Üretim yolu DEĞİŞMEZ: EV'in gerçek rotası ve varsayılan iniş
@@ -208,6 +212,10 @@ struct MainTabView: View {
     /// sessizce çalışmadığında kare PERDE gösterir — aletin en pahalı yalanı).
     @State private var evProbe: Bool = false
 #endif
+    /// A.2 — DŌJŌ KİLİDİ. Basılı tut ile açılır/kapanır. Açıkken tuş ve
+    /// kaydırma gezinme YAPMAZ: oyuncu odaya kapanmıştır. Kaza önlemi değil,
+    /// TAAHHÜTtür (TME'nin navigasyona işlenmiş hâli).
+    @State private var dojoLocked: Bool = false
     @State private var lastTabTapTime: Date = .distantPast
     @State private var lastTappedTab: BottomTab? = nil
 
@@ -317,6 +325,7 @@ struct MainTabView: View {
                     // bu dallar bugün erişilemez. SİLİNMEDİ: 5-buton denemesi
                     // (`0d55508`→revert) sekmeleri geri getirirse dallar hazır;
                     // o gün pushActivity iki-ev dersi (fc047e0) da geri gelir.
+                    case .ev: return router.evPath.isEmpty
                     case .activity: return router.activityPath.isEmpty
                     case .lfa: return router.lfaPath.isEmpty
                     case .main: return router.mainPath.isEmpty
@@ -345,6 +354,48 @@ struct MainTabView: View {
         )
     }
 
+    // MARK: - A.2 · ESC KURALI
+
+    /// TEK TUŞ — BAS. İşlevi asla değişmez:
+    ///   · EV'de değilsen  → EV'e döner (hangi odada olursan ol).
+    ///   · EV'deysen       → VİTRİN'e çevirir.
+    ///   · Zaten o kökteysen ve yığın doluysa → köke kadar çıkar (yenile).
+    /// Kilitliyken hiçbir şey yapmaz. Reddedişin SESİ ve HİSSİ madalyonun kendi
+    /// gövdesindedir — bu fonksiyon yalnız GEZİNMEden sorumludur.
+    ///
+    /// ÜÇ DUYUNUN TAMAMI NİYE BİLEŞENDE: `MainTabView` içinde haptikli bir ses
+    /// çağrısı bulundurmak, ±24 satır ötedeki MÜHÜRLÜ haptiksiz sekme sesini
+    /// (`ActionSound.tab`) nöbetin gözünde "artık haptikli" gösteriyordu — o mühür
+    /// bilinçli bir karardır ("şerit titremez"). Hissi dokunulan yere taşımak
+    /// hem mührü korur hem doğru sınırı çizer: bileşen HİSSİ, kök GEZİNMEYİ tutar.
+    private func escTapped() {
+        guard !dojoLocked else { return }
+
+        let hedef: BottomTab = (selectedTab == .ev) ? .activity : .ev
+
+        if selectedTab == hedef {
+            // Aynı yüzeydeyiz — yığını köke çek (başa kaydır/yenile).
+            router.popToRoot()
+            return
+        }
+
+        // Odadan çıkarken o odanın yığını KÖKE çekilir: geri dönüldüğünde
+        // oyuncu yarım kalmış bir derinliğin ortasında uyanmaz.
+        router.popToRoot()
+        selectedTab = hedef
+        router.activeTab = hedef
+        router.selectedBottomTab = hedef
+        AnalyticsManager.shared.track("screen_view", props: ["tab": String(describing: hedef)])
+    }
+
+    /// TEK TUŞ — BASILI TUT. DŌJŌ KİLİDİ'ni çevirir.
+    /// Kilidin sesi/hissi de madalyonda (yukarıdaki gerekçe); burada yalnız hâl.
+    private func toggleDojoLock() {
+        withAnimation(RDLMotion.state) {
+            dojoLocked.toggle()
+        }
+    }
+
     /// Same-tab tap actions
     private func navigateToDepthScreen(for tab: BottomTab) {
         // ADIM-6 kapsül — oyuncu İLK ikinci-tap'ini az önce yaptı: üç görünmez
@@ -357,6 +408,11 @@ struct MainTabView: View {
             coachSecondTapToken += 1
         }
         switch tab {
+        case .ev:
+            // EV'in derinliği YOKTUR — eşiktir. İkinci dokunuş bir yere daha
+            // götürmez; oyunun kendisi kartın içindedir (InstantComboView).
+            // Boş dal bilinçli: burada bir şey yapmak EV'i dashboard'laştırır.
+            break
         case .activity:
             showSidebar = true
         case .lfa:
@@ -390,9 +446,14 @@ struct MainTabView: View {
 
     var body: some View {
         ZStack {
-            // Main-Navigator 3 tab order: Streak (left) → LFA (center) → Terminal (right).
-            // Activity Side-Navigator'ın en üstünde (push destination); Pro post-launch açılır.
-            // Tab bar oyunun her yerinde aktif kalır (`.toolbar(.visible, for: .tabBar)`).
+            // A.2 — SEKME ÇUBUĞU ÇİZİLMEZ. Eskiden burada 3 eşit sekme vardı
+            // (LFA | Terminal | Pro) ve her sekme kendi kökünü iddia ediyordu;
+            // yeni anatomide TEK KÖK var (EV) ve TEK TUŞ (aşağıdaki madalyon).
+            // TabView SÖKÜLMEDİ, GÖRÜNMEZ KILINDI: her yüzeyin kendi
+            // NavigationStack'i, rozetleri ve erişilebilirliği yerinde kalır —
+            // sökülseydi 120Hz invariantı ve LFA tap-zone korumaları yeniden
+            // hak edilmek zorunda kalırdı (CustomTabBar mührünün dersi).
+            // Yüzey sırası: EV (kök) · VİTRİN · LFA · Terminal · Pro.
             TabView(selection: tabBinding) {
                 // MARK: - ACTIVITY (LEFT-MOST) — Plan §61 (2026-05-02) user
                 // direktifi: "Main-Navigator'un soluna basınca Activity
@@ -415,13 +476,40 @@ struct MainTabView: View {
                 // LFA = oyun (Laser Focus Again). Tab tap → LFAPlayView.
                 // LFAGame (Equipment) Sidebar > Try-Train > "LFA Equipment"
                 // link'inden erişilir. StreakHubView (Hub) Sidebar > "LFA Hub".
+                // MARK: - EV (KÖK) — A.3. Uygulamanın açıldığı eşik.
+                // Sekme çubuğu artık ÇİZİLMİYOR (A.2 tek tuş); bu yüzden EV ve
+                // VİTRİN "sekme" değil, tek tuşun çevirdiği İKİ KÖK YÜZEYdir.
+                // TabView burada yalnız yığın taşıyıcısı olarak kalır: her kökün
+                // kendi NavigationStack'i korunur, geri yolu katmanlı çıkar.
+                NavigationStack(path: $router.evPath) {
+                    EVView(showSidebar: $showSidebar)
+                        .withRouterDestinations(router: router)
+                        .enableFullSwipeBack()
+                }
+                .toolbar(.hidden, for: .tabBar)
+                .tag(BottomTab.ev)
+
+                // MARK: - VİTRİN (Activity) — EV'in öteki yüzü.
+                // 2026-05-02'de sekme çubuğundan çıkarılmıştı (showActivityTab
+                // = false) ve yalnız çekmece + LFA çift-tık ile açılıyordu.
+                // Tek tuş anatomisinde VİTRİN yeniden KÖK olur: tuş EV'deyken
+                // buraya çevirir. Sekme çubuğu gizli olduğu için görsel kalabalık
+                // eklemez — yalnız yığın kazanır.
+                NavigationStack(path: $router.activityPath) {
+                    ActivityView()
+                        .withRouterDestinations(router: router)
+                        .enableFullSwipeBack()
+                }
+                .toolbar(.hidden, for: .tabBar)
+                .tag(BottomTab.activity)
+
                 if showStreakTab {
                     NavigationStack(path: $router.streakPath) {
                         LFAPlayView()
                             .withRouterDestinations(router: router)
                             .enableFullSwipeBack()
                     }
-                    .toolbar(.visible, for: .tabBar)
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem {
                         Image(uiImage: Self.tabSymbolImage("scope"))
                         Text("LFA")
@@ -445,7 +533,7 @@ struct MainTabView: View {
                             .withRouterDestinations(router: router)
                             .enableFullSwipeBack()
                     }
-                    .toolbar(.visible, for: .tabBar)
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem {
                         Image(uiImage: Self.tabSymbolImage("scope"))
                         Text("LFA Play")
@@ -459,7 +547,7 @@ struct MainTabView: View {
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
-                .toolbar(.visible, for: .tabBar)
+                .toolbar(.hidden, for: .tabBar)
                 .tabItem {
                     Image(uiImage: Self.tabSymbolImage("arrow.up.arrow.down"))
                     Text("Terminal")
@@ -476,7 +564,7 @@ struct MainTabView: View {
                             .withRouterDestinations(router: router)
                             .enableFullSwipeBack()
                     }
-                    .toolbar(.visible, for: .tabBar)
+                    .toolbar(.hidden, for: .tabBar)
                     .tabItem {
                         Image(uiImage: Self.tabSymbolImage("chart.line.uptrend.xyaxis"))
                         Text("Pro")
@@ -494,14 +582,22 @@ struct MainTabView: View {
                         // kapatır. Tap zone üstünde yanlışlıkla yatay swipe → tab
                         // değişimi engellenir.
                         guard !disableTabSwipe else { return }
+                        // DŌJŌ KİLİDİ — kilit gezinmenin TAMAMINI durdurur;
+                        // yalnız tuşu değil, kaydırmayı da. Yarım kilit kilit
+                        // değildir: taahhüt edilen şey odada KALMAKTIR.
+                        guard !dojoLocked else { return }
                         let horizontal = value.translation.width
                         guard abs(horizontal) > abs(value.translation.height) else { return }
 
-                        // Visible tab ordering (left → right):
-                        //   .activity (if visible) → .streak (if visible) → .lfa (if visible) → .main (Terminal) → .pro (if visible, RIGHT)
+                        // Yüzey sırası (sol → sağ): EV kök olduğu için EN SOLDA;
+                        // VİTRİN onun komşusu — tek tuş bu ikisi arasında çevirir,
+                        // kaydırma ise tüm yüzeyleri sırayla gezer.
                         let order: [BottomTab] = {
-                            var arr: [BottomTab] = []
-                            if showActivityTab { arr.append(.activity) }
+                            // `.activity` artık KOŞULSUZ kök (eski `showActivityTab`
+                            // bayrağı 2026-05-02'den beri false'tu ve VİTRİN'i
+                            // yalnız çekmeceye hapsediyordu); tek tuş onu geri
+                            // kök yaptı, bayrak bu listede artık söz sahibi değil.
+                            var arr: [BottomTab] = [.ev, .activity]
                             if showStreakTab { arr.append(.streak) }
                             if showLfaTab { arr.append(.lfa) }
                             arr.append(.main)
@@ -534,12 +630,33 @@ struct MainTabView: View {
                         hapticFeedback()
                     }
             )
+            // MARK: - A.2 TEK TUŞ — ESC madalyonu
+            // Sekme çubuğunun yerini alan TEK kontrol. TabView'ın ÜSTÜNDE
+            // overlay olarak durur ki her yüzeyde aynı yerde, aynı boyutta
+            // kalsın (yüzeyler kendi başlarına çizmez — sabit yıldız kuralı).
+            // Çekmece ve törenler bunun ÜSTÜNDE açılır: kilitli kapıda ESC
+            // görünmez, çünkü SideMenuView bu overlay'den SONRA gelir.
+            .overlay(alignment: .bottom) {
+                EscMedallion(
+                    isOnEV: selectedTab == .ev,
+                    isLocked: dojoLocked,
+                    // Zincir yüzeyinde söner: `disableTabSwipe` tap-frekans
+                    // sayfalarının kendi ilanıdır (LFAPlayView `.preference`).
+                    // Sönme İŞLEVİ KALDIRMAZ — ESC her zaman basılabilir kalır.
+                    dimmed: disableTabSwipe,
+                    onTap: { escTapped() },
+                    onHold: { toggleDojoLock() }
+                )
+                .padding(.bottom, normalizeHeight(6))
+            }
 
             // MARK: - Side Menu
             SideMenuView(isShowing: $showSidebar)
 #if DEBUG
+                // Kapağın GÖRÜNÜR ÇIKIŞI `EVProbeCover`ın içindedir (§4.10.D.1):
+                // `fullScreenCover` parmakla kapanmaz, çıkış tuşsuz kapak kilittir.
                 .fullScreenCover(isPresented: $evProbe) {
-                    EVView(showSidebar: $showSidebar)
+                    EVProbeCover(showSidebar: $showSidebar)
                 }
 #endif
         }
@@ -964,7 +1081,9 @@ struct MainTabView: View {
         case .main: return .terminal
         case .lfa, .streak: return .lfa
         case .pro: return .pro
-        case .activity: return .menu
+        // EV eşiktir, oda değil: vitrinle aynı sakin ambiyansı taşır —
+        // EV'in kendi sesi (usta nezaret ediyor) sahnenin işidir, track'in değil.
+        case .ev, .activity: return .menu
         }
     }
 

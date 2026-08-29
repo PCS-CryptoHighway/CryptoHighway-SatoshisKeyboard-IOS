@@ -62,6 +62,26 @@ final class AppCoordinator: Coordinator {
         // Dil default'unu (cihaz dili/bölgesi → tr/en) ilk render'dan ÖNCE
         // hesaplat — LanguageManager.init app_language anahtarını set eder.
         _ = LanguageManager.shared
+#if DEBUG
+        // A.2 KANIT KAPISI — `-uiProbe kabuk`: oturum AÇMADAN oyun kabuğunu
+        // (MainTabView) doğrudan doğurur. NİYE: yeni anatominin kanıtı EV'in
+        // TEK BAŞINA çizilmesi DEĞİL, oyunun İÇİNDE — kök EV mi, altta tek tuş
+        // var mı? Giriş ekranının arkasında kalan bir kabuk ölçülemez; ölçemediğim
+        // şeyi "oldu" diye sunmak aletin en pahalı yalanıdır.
+        // Üretim yolu DEĞİŞMEZ: bayrak yoksa akış aynen splash → oturum kapısına gider.
+        if ProcessInfo.processInfo.arguments.contains("-uiProbe"),
+           let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-uiProbe"),
+           ProcessInfo.processInfo.arguments.indices.contains(ix + 1),
+           ProcessInfo.processInfo.arguments[ix + 1] == "kabuk" {
+            // `startMainFlow` KÖKÜ yazar ama pencereyi GÖRÜNÜR KILMAZ — bunu
+            // normal akışta splash satırı yapar (`makeKeyAndVisible`, :75).
+            // Bu sırayı atlayınca kabuk kuruluyor ama ekran SİYAH kalıyordu:
+            // aletin sessiz yalanının canlı örneği — süreç yaşıyor, kare boş.
+            startMainFlow()
+            window?.makeKeyAndVisible()
+            return
+        }
+#endif
         SessionManager.shared.start()
         disclaimerVM.fetchDisclaimer()
         self.observePhaseAndRoute()
