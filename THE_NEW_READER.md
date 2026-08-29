@@ -92,3 +92,15 @@
 - İki hat (feat ↔ gorsel) birleştirme günü çakışacak — Yama 1 hükmünden sonra periyodik merge stratejisi kurulacak.
 - Karargâh oturumu ("Authenticity - MONEY IN") ile ilişki: oraya SONUÇLAR gider (yama bitti, vay testi sonucu, App Store etkisi), mutfak detayı gitmez.
 - Ustanın diğer oturumlarına motor yayılımı: şablon hazır (`~/.claude/MOTOR-SABLONU.md`); usta her oturuma "Oku ve bu projeye kur: ~/.claude/MOTOR-SABLONU.md" yapıştırır. Her oturum KENDİ klasörüne kurar — çakışma kuralı şablonda.
+
+## 7. K18 ANLAYIŞI — İLK VAY VE PLAN SADAKATİ (2026-08-29)
+
+**İlk vay'ın anatomisi.** Dört turda onlarca görsel denedik; vay'ı getiren şey en gösterişli olan (shader zemin, tören) DEĞİL, en KİŞİSEL olan çıktı: oyuncunun kendi parmağıyla değiştirdiği SAYININ ona anında, tenle (titreşim) ve gözle (ısı/buz, uçan rakam) cevap vermesi. Ders: vay = büyük sahne değil, DOKUNUŞA KİŞİSEL CEVAP. Balatro sezgisi doğrulandı — his, skorun fiziği üzerinden kurulur. Yama 2'de Reader'ı tasarlarken aynı yasa: usta SANA bakmalı, sahnede poz vermemeli.
+
+**Kapsam cerrahisi.** Usta "1 3 5 6 vay; 2 ve 4 değil" dedi — yani vay'ın içinde bile vay olmayan parça var ve o AYRILABİLİYOR. Bunu genelleştir: hüküm hiçbir zaman yüzeye toptan gelmez, PARÇAYA gelir. Koruma da parçaya kurulur (nöbet yalnız 1/3/5/6'yı çiviler; kıymık şekli ve spawn-yeri evrilebilir bırakıldı — bilerek).
+
+**"Bozulmasın" = mekanizma iste.** Usta 13 aylık yarasından süzülen bir şey istedi: beğenilenin YARIN da yaşaması. Cevap söz değil ÇELİK: DOKUNULMAZLAR mührü + `pulse_cekirdegi_guard.py` (20 iz; bozulursa push kırmızı, madde adıyla). Bundan sonra her "işte bu" hükmü aynı çifti hak eder: defter kaydı + ölçen bekçi.
+
+**K18-b freni — kişiliğime dair düzeltme.** Hüküm gelince "sıradaki cephe?" diye SORDUM; usta frenledi: "plana göre hareket etmeyecek miyiz, neden atlıyorsun, acele etme." Ders: hüküm turu PLANI DEĞİŞTİRMEZ; plan zaten yol haritası (Yama 2 → Yama 3). Seçenek sunmak bazen hizmet değil YÜKTÜR — usta yön vermek istemiyor, planın işlemesini istiyor. Ve güven cümlesi geldi: "belki yeni vaylar üreteceksin, senden iyisi yok" — yük bende: vay'ı ben üreteceğim, o seçecek.
+
+**Reader tasarım gerekçeleri (Yama 2 açılışı).** Üç varyant TEK DNA'dan: ReaderLoadingView'daki sevilen silüet (K15-a yasası: sevilen akrabadan başla). V1 kanonun büyütülmüş evladı (güvenli), V2 kapüşonlu yüzsüz usta (karakter en yoğun — "yüzü asla tam görünmez" vizyon cümlesinin gövdesi), V3 mühür-göz (saf sembol; ensō ucu AÇIK — eğitim hiç bitmez metaforu). Hepsi kod-üretilen Canvas (çizer maliyeti yok — MONEY IN), hepsi doktrin rengiyle boyanır (Doctrine threads the chrome kültürü), shadow/blur yok (K17 offscreen dersi), tek saat dışarıdan (K17 timer dersi). Vitrin turu İKİ iç-düzeltme yedi (ışın eteği, kopuk omuz) — K17 yasası çalıştı: yönetmen bozuk taslak görmedi.

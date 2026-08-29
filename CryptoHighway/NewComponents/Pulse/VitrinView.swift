@@ -34,6 +34,16 @@ struct VitrinView: View {
     ]
 
     var body: some View {
+        // Sahne seçici — CHW_VITRIN=1 kapıyı açar, CHW_VITRIN_SAHNE hangi
+        // sahnenin kurulacağını söyler (yoksa PULSE — K17 sahnesi birebir).
+        if ProcessInfo.processInfo.environment["CHW_VITRIN_SAHNE"] == "reader" {
+            ReaderVitrinSahnesi()
+        } else {
+            pulseSahnesi
+        }
+    }
+
+    private var pulseSahnesi: some View {
         ZStack {
             // Gerçek nötr oda — UFUK IZGARASI dahil (kuşanılmamış dünya).
             FocusChamberEnvironment(phase: .idle)
@@ -66,6 +76,55 @@ struct VitrinView: View {
             // (5 izolasyon turu; kod-dengi kopya T5'te çalışıp temiz derleme
             // sonrası dondu → sim-only sınıfı). Tören CİHAZDA kanıtlı çalışır
             // (yönetmen ilk sürümde gördü); görsel doğrulaması cihaz turunda.
+        }
+    }
+}
+
+// MARK: - YAMA 2 · THE READER varyant sahnesi
+
+/// Üç usta adayı tek karede — yönetmen fotoğraftan seçer (K18-b: plan
+/// yolu YAMA 2; K17 yasası: önce stüdyonun gözü). Zemin bilerek DÜZ SİYAH:
+/// karakter değerlendirilirken sahne dekoru susar.
+private struct ReaderVitrinSahnesi: View {
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            // Tek saat bütün figürleri sürer (K17: figür kendi saatini kurmaz).
+            TimelineView(.animation(minimumInterval: EffectsSettings.ambientMinInterval(
+                maxFPS: EffectsSettings.maxFPS, floor: 1.0 / 60.0
+            ))) { tl in
+                let t = tl.date.timeIntervalSinceReferenceDate
+                VStack(spacing: normalizeHeight(6)) {
+                    Text(verbatim: "VITRIN · THE READER VARYANTLARI")
+                        .font(.system(
+                            size: normalize(10), weight: .black,
+                            design: .monospaced))
+                        .tracking(3)
+                        .foregroundStyle(Color.textBright.opacity(0.45))
+
+                    pano("V1 · SILUET — kanonun evladi", .siluet, t)
+                    pano("V2 · KAPUSON — yuzu olmayan usta", .kapuson, t)
+                    pano("V3 · MUHUR GOZ — saf sembol", .muhurGoz, t)
+                }
+                .padding(.vertical, normalizeHeight(8))
+            }
+        }
+    }
+
+    private func pano(
+        _ ad: String, _ v: ReaderVariant, _ t: TimeInterval
+    ) -> some View {
+        VStack(spacing: normalizeHeight(2)) {
+            ReaderFigure(variant: v, time: t)
+                .frame(
+                    width: normalizeWidth(190),
+                    height: normalizeHeight(198))
+            Text(verbatim: ad)
+                .font(.system(
+                    size: normalize(9), weight: .heavy,
+                    design: .monospaced))
+                .tracking(1.5)
+                .foregroundStyle(Color.brandCyan.opacity(0.75))
         }
     }
 }

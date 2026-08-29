@@ -4,6 +4,24 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (10. tur) · K18: İLK VAY MÜHÜRLENDİ 🏆 + YAMA 2 AÇILDI — USTA'nın üç aday bedeni seçimini bekliyor
+
+**1) "Bozulmasın" isteğin ÇELİĞE döküldü.** Rakam deneyiminin vay dediğin dört parçası (sayının canlanması · uçan rakamlar · parmak tıkları · şiddet ölçeği) artık iki korumayla yaşıyor: Hüküm Defteri'nde en üst düzey DOKUNULMAZ kaydı + depoya diktiğim **bekçi** (oyuncu diliyle: kapıdaki nöbetçi — biri o dört parçadan birini yanlışlıkla bozarsa, değişiklik depoya girerken alarm çalar ve HANGİ parçanın bozulduğunu adıyla söyler; kanıt: bilerek bozup denedim, alarm çaldı, geri aldım, sustu). Kıymık şekli ve doğuş-yeri bilerek koruma DIŞI — "2 ve 4 vay değil" dedin; onlar gelişime açık kaldı.
+
+**2) Frenini duydum.** Haklısın: plan zaten yolu söylüyor, yön sormak bana düşmez. Plan yolu: **YAMA 2 — THE READER (usta karakteri) + RITUAL (günlük mühür).** Açtım.
+
+**3) YAMA 2 İLK ESKİZLER: Ustanın üç aday bedeni** — fotoğraf: `CryptoHighwayRaporlari/2026-08-29/YAMA2-VARYANTLAR-the-reader.png` (kendi gözümle vitrinde doğruladım; iki iç düzeltme turunu sana göstermeden ben yedim — K17 yasası). Üçü de senin övdüğün yükleme ekranı silüetinin ("The Reader on The Keyboard") kanından türedi; üçü de yaşıyor (nefes alıyor, göz parıltısı yavaş nabız atıyor) ve kuşandığın doktrinin rengine boyanıyor:
+
+- **V1 · SİLÜET — kanonun evladı:** bildiğin figürün büyümüş hali; baş + omuz + tek göz + altından süzülen odak huzmesi. En güvenli, en tanıdık.
+- **V2 · KAPÜŞON — yüzü olmayan usta:** kapüşonun içinde yüz YOK, karanlık kuyu ve tek göz var. Vizyondaki "yüzü asla tam görünmeyen sert usta" cümlesinin gövdesi. Karakter en yoğun bunda.
+- **V3 · MÜHÜR GÖZ — saf sembol:** ucu açık dönen mühür halkası içinde göz. Neden ucu açık? Mühür hiç kapanmaz = eğitim hiç bitmez. En gizemli, logo/App Store gücü en yüksek olan.
+
+**SENDEN İSTENEN HÜKÜM (K19):** Hangisi USTA olsun — V1, V2, V3? (Ya da: "şu ikisinin karışımı", "hiçbiri, şöyle olsun", "kıyafeti/duruşu şöyle olsun"...) Bunlar İLK ESKİZ — seçtiğin bedenin üstünde detay turları döneceğiz (duruş, yaklaşma/uzaklaşma, nadir onay hareketi). Seçilen beden sonra oyunun içine inecek: seans ekranlarında yaşayacak, RITUAL'de günün doktrinini o mühürleyecek.
+
+*(Not: K17 Release hâlâ telefonunda — rakam deneyimi, ince ufuk, yeni uyanış ve FPS hükümlerin de ayrıca açık; istediğin sırayla verebilirsin.)*
+
+---
+
 ## 2026-08-29 (9. tur) · K17: "OLMAMIŞ"LARIN KÖKÜ BULUNDU — kör teslim bitti, üç bug avlandı
 
 Dört "olmamış" hükmün beni yöntem değiştirmeye zorladı ve HAKLIYDIN: ben iki turdur efektleri KENDİ GÖZÜMLE GÖRMEDEN telefonuna yolluyordum. **VİTRİN** kurdum (login'siz gizli test sahnesi) ve ilk kez kendim baktım — "olmamış"ların altından beğeni meselesi değil **ÜÇ GERÇEK BUG** çıktı:

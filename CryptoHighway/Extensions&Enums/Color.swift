@@ -119,6 +119,12 @@ extension Color {
     static let pulseIceLight = Color(hex: "9BE8FF")
     static let pulseIceDeep = Color(hex: "3E7DFF")
     //
+    // GÖRSEL DEVRİM YAMA-2 (2026-08-29) — THE READER mürekkebi: ustanın
+    // gövde gölgesi. ReaderLoadingView'ın silüetinde yaşayan 0F4D3E burada
+    // kanonlaşır (K18-b sonrası Yama 2; VIZYON-GORSEL §2 — karakter aynı
+    // DNA'dan büyür, yeni renk icat edilmez).
+    static let readerInk = Color(hex: "0F4D3E")
+    //
     // RDL DALGA-3 — DURUM ailesi: bir SİSTEMİN iyi/kötü olduğunu söyleyen
     // iki renk. Marka renkleri DEĞİL, ticaret renkleri de değil.
     // `statusAlarm` ile `brandRed` (EF4444) ayrı işlerdir: brandRed
