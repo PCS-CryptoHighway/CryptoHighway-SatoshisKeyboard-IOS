@@ -77,6 +77,14 @@
 - **Üç Duyu yasası (`three_senses` nöbeti):** bir törenin gözü, kulağı ve parmağı BİRLİKTE iner — biri eksikse ayrışma sayılır. Uyanışta mantra sesi (sfx_mantra) bu yüzden eklendi.
 - **Metal Toolchain:** bu Mac'te eksikti (`xcodebuild -downloadComponent MetalToolchain` ile indirildi/indiriliyor). Shader derlemesi buna bağlı; yeni makinede aynı hata görülürse çözüm bu komut.
 
+## 5.9 SEANS KAPANIŞI — Yama 1 teslim günü öğrenimleri (2026-08-29)
+
+- **Teslim gerçeği:** Yama 1'in tüm kodu indi (PULSE + LIVING GLASS + UYANIŞ + 120Hz uyumu), build YEŞİL, 131/131 nöbet GEÇTİ, 3 commit origin'de. Kanıt sınırı: simülatör taze kurulumda onboarding/giriş duvarında durur — oyun İÇİ görüntü ancak kullanıcının hesabıyla telefonda alınır; "vay testi" zaten yönetmenin sahnesi.
+- **Kablosuz teslim dersi (K14):** `xcrun devicectl list devices` eşleşik telefonu Wi-Fi'de bulur; ama imza (`-allowProvisioningUpdates`) Xcode'da hesap oturumu ister — "No Accounts" duvarında son adım kullanıcıya 2 dakikalık Xcode tarifi olarak bırakılır. CANLI kimlikle telefona yükleme ASLA yapılmaz (gerçek oyunu ezer).
+- **Kullanıcı teslim anında SABIRSIZLANIR ve bu haklı bir sinyaldir:** "attın mı, nedir durum?" — teslim yaklaşırken ara durum bildirimleri sıklaştırılmalı (PushNotification + CEVAPLAR.md), sessiz çalışma teslim gününe uymaz.
+- **Ekran kanalı üç kez koptu → CEVAPLAR.md + PushNotification artık ANAYASAL kanal** (repo CLAUDE.md + global anayasada). Sonraki Claude: kullanıcı sorusuna cevabı önce CEVAPLAR.md'nin EN ÜSTÜNE yaz, önemliyse bildir.
+- **Bu depo bir kültürdür:** kod yorumları hüküm kaydıdır ("The Reader kararı", "kullanıcının EN SEVDİĞİ"), nöbetler yasadır (--no-verify refleksi YASAK), RDL sözlükleri (Color kanonu + RDLMotion) sayı/renk icadını yasaklar. Yeni kod önce kültüre uyar, sonra vizyona.
+
 ## 6. AÇIK SORULAR / GELECEK SEANSLARA NOTLAR
 
 - Terminal ekranının gerçek kod yapısı henüz keşfedilmedi (Yama 1a'nın ilk işi) — vizyonun uygulanışında küçük sapmalar olabilir; sapma olursa nedenini deftere yaz, hükmü ustaya bırak.

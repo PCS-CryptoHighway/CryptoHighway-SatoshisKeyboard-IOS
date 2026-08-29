@@ -5,15 +5,17 @@
 ---
 
 ## AKTİF GÖREV
-**YAMA 1c — LIVING GLASS v1 + Uyanış** (nötr odanın nefesi + açılış töreni)
+**YAMA 1 TESLİM EDİLDİ — YÖNETMEN HÜKMÜ BEKLENİYOR** (vay testi)
 
 ## SONRAKİ ADIM
-Build4 sonucu bekle (LivingGlass.metal + LivingGlassLayer + neutralChamber + AwakeningHost) → hatalar varsa düzelt → commit + push (nöbetler: RDL token/motion uyumu sağlandı, hex'ler kanona taşındı, animasyonlar RDLMotion.akici'den) → YAMA 1d: simülatör kanıt kayıtları + telefona yükleme tarifi + teslim raporu. NOT: 120fps Info.plist ZATEN KURULUYDU (FrameRatePump, 2026-08-24) — 1d'de yalnız kanıt ölçümü kaldı.
+Kullanıcı 2 dakikalık kablosuz Xcode adımıyla "CH Görsel"i telefonuna kurar (tarif: `CEVAPLAR.md` en üst + `CryptoHighwayRaporlari/2026-08-29/YAMA1-TESLIM-RAPORU.md`) → oynar → HÜKÜM verir. Hüküm geldiğinde: HUKUM-DEFTERI'ne tur aç (kendi cümleleriyle), YASAKLAR/DOKUNULMAZLAR'ı güncelle, düzeltme turlarını koş. Hüküm "geç" derse → YAMA 2 (THE READER + RITUAL). Not: kablosuz kurulumu Claude denedi; Apple imza duvarı ("No Accounts") son adımı kullanıcıya bıraktırdı — ders K14'te.
 
 ## GÖREV LİSTESİ (sıralı)
 1. ~~Test sunucusu kurulumu (worktree + feat/gorsel-deneyim)~~ ✅ 2026-08-29
 2. ~~YAMA 0 — MOTOR: anayasalar + defterler + kimlik + push~~ ✅ 2026-08-29 (commit 242b61aa, origin'de)
-3. ~~YAMA 1a+1b — PulseKit (ValueHeat/PulseHaptics/SparkField) + PULSE @ TerminalValueCard~~ ✅ 2026-08-29 (commit 9b6018b5; build YEŞİL; RDL nöbet uyumu sonraki commit'te)
+3. ~~YAMA 1a+1b — PulseKit (ValueHeat/PulseHaptics/SparkField) + PULSE @ TerminalValueCard~~ ✅ 2026-08-29 (commit 9b6018b5; build YEŞİL)
+4. ~~YAMA 1c — LIVING GLASS (Metal shader + nötr oda) + UYANIŞ töreni (üç duyu tam)~~ ✅ 2026-08-29 (commit d306cea2; build YEŞİL; 131/131 nöbet GEÇTİ; Metal Toolchain kuruldu)
+5. ~~YAMA 1d — Kanıt (simülatör video+ekran, rapor klasöründe) + teslim raporu + kablosuz teslim denemesi~~ ✅ 2026-08-29 (kanıt sınırı: oyun içi görüntü telefonda; imza duvarı K14)
 3. **YAMA 1a:** Terminal keşfi + JuiceEngine iskeleti (his motoru)
 4. **YAMA 1b:** PULSE @ Terminal (sayıların fiziği: kazançta ısınma+kıvılcım+crescendo, kayıpta buz/çatlama)
 5. **YAMA 1c:** LIVING GLASS v1 (nefes alan arkaplan) + "uyanış" açılışı

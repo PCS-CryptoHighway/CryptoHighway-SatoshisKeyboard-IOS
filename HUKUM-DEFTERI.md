@@ -67,7 +67,13 @@ Format: her hüküm verildiği AN kaydedilir — tur no + kullanıcının KENDİ
 
 ### Tur K13 — 120fps talebi
 **HÜKÜM:** "bu teknolojinin 120 fps promotion calismasi mumkun mu?"
-**YAPILAN:** 120fps ProMotion, Yama 1'in teslim şartına eklendi (Info.plist anahtarı + ~8ms kare bütçesi + ölçüm kanıtı).
+**YAPILAN:** 120fps ProMotion, Yama 1'in teslim şartına eklendi. UYGULAMADA ÖĞRENİLEN: altyapı zaten kuruluymuş (FrameRatePump, 2026-08-24, "Reader'ın teşhisi doğruydu" mühürlü) — yeni animasyonlar RDLMotion.akici kapısından geçirildi, 120Hz talebi otomatik.
+
+### Tur K14 — Kablosuz teslim talebi (Yama 1 teslim günü)
+**HÜKÜM:** "nolcak simdi yani ayni wifi de bagliyim ben telefondan aticak misin attin mi nedir durum?"
+**TEŞHİS:** Kullanıcı teslimi telefonunda bekliyor; kablo tarifi yetmez, kablosuz yol denenmelidir.
+**YAPILAN:** Telefon devicectl ile bulundu (UstaReader/iPhone Air, Wi-Fi) ✅; imzalı cihaz build'i denendi ❌ "No Accounts" (Apple hesabı CLI'a kapalı; yeni kimliğe profil üretilemedi; canlı kimlikle yüklemek gerçek oyunu ezeceği için YAPILMADI). Son adım kullanıcıya 2 dakikalık kablosuz Xcode tarifiyle bırakıldı (CEVAPLAR.md + teslim raporu + bildirim).
+**DERS (sonraki Claude'a):** Telefona doğrudan teslim istenirse önce `xcrun devicectl list devices`; imza duvarında `-allowProvisioningUpdates` ancak Xcode'da hesap oturumu varsa çalışır — yoksa kullanıcıdan Xcode>Settings>Accounts adımı istemek en hızlı yoldur.
 
 ---
 
