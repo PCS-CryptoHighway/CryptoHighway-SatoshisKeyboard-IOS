@@ -2,75 +2,91 @@
 //  LivingGlass.metal
 //  CryptoHighway
 //
-//  UFUK IZGARASI — v2 (Görsel Devrim · Yama 1.1 · HUKUM K15-c).
+//  UFUK IZGARASI — v2.1 (Görsel Devrim · Yama 1.1 · HUKUM K16-c).
 //  ------------------------------------------------------------------
-//  v1 "nefes alan cam" HÜKÜMLE ÇÖPE GİTTİ: "açık renkli sisler var gibi…
-//  kimse bunun için bedel ödemez." DERS (YASAKLAR): kontrastsız yumuşak
-//  noise bu oyunun dili değil — dil KESKİNDİR (Matrix kolonları, hairline,
-//  monospace). Yeni zemin İCAT DEĞİL MİRAS: oyunun adı CryptoHighway —
-//  nötr odanın zemini GECE OTOYOLU UFKU: koyu zeminde ufka akan ince neon
-//  ızgara, ufukta RDL nefesiyle (faz Swift'ten gelir) salınan parıltı
-//  şeridi, çizgiler yavaşça İLERİ akar (yolda ilerleme = her gün geri
-//  dönüş). Maliyet: birkaç fract/smoothstep — v1 noise'ından UCUZ (K15-d).
-//
-//  Köprü imzası v1 ile AYNI (LivingGlassLayer değişmeden çalışır):
-//  (position, bounds, time, energy, breath, tint).
+//  K15-c: v1 "sis" hükümle çöpe gitti. K16-c: ızgara yönü ONAYLANDI
+//  ("daha anlamlı, karakteristik") ama doz düşüktü ("vay be dedirtmiyor").
+//  v2.1 güçlendirmesi — maliyet sınıfı AYNI (fract/smoothstep):
+//   • İKİ-TON NEON: yakın plan tint (cyan), ufuk tint2 (mor) — retrowave
+//     imzası; renkler KANONDAN gelir (shader renk icat etmez).
+//   • IŞIK KAPISI: ufkun merkezinde nefesle salınan dikey sütun — yolun
+//     sonundaki hedef (THE GATE'e selam).
+//   • GEÇİŞ PARLAMASI: öne akan yatay çizgi yakın plana girerken parlar
+//     (yol hissi: şeritler altından kayıyor).
+//  Nefes fazı Swift'ten (RDL kanonu); köprü imzasına tint2 eklendi.
 //
 
 #include <metal_stdlib>
 #include <SwiftUI/SwiftUI_Metal.h>
 using namespace metal;
 
-// İnce keskin çizgi: d = merkezden uzaklık (0..0.5, fract uzayı), w = yarı genişlik.
+// İnce keskin çizgi: d = fract uzayında konum, w = yarı genişlik.
 static float lg_line(float d, float w) {
-    float dist = min(d, 1.0 - d);            // fract sarmalı — iki kenara da bak
+    float dist = min(d, 1.0 - d);
     return 1.0 - smoothstep(w * 0.35, w, dist);
 }
 
 [[ stitchable ]] half4 livingGlass(
     float2 position, float4 bounds,
-    float time, float energy, float breath, half4 tint
+    float time, float energy, float breath,
+    half4 tint, half4 tint2
 ) {
     float2 size = max(bounds.zw, float2(1.0, 1.0));
     float2 uv = (position - bounds.xy) / size;
 
-    const float HORIZON = 0.38;              // ufuk yüksekliği (kartların arkası zemin)
+    const float HORIZON = 0.38;
     float e = clamp(energy, 0.0, 1.0);
-    float amp = mix(0.72, 1.0, clamp(breath, 0.0, 1.0));   // nefes — söner değil, salınır
+    float amp = mix(0.72, 1.0, clamp(breath, 0.0, 1.0));
 
-    float glow = 0.0;
+    float3 nearCol = float3(tint.rgb);
+    float3 farCol = float3(tint2.rgb);
+
+    float3 acc = float3(0.0);
 
     if (uv.y > HORIZON) {
-        // ── ZEMİN: perspektif ızgara ─────────────────────────────────────
-        float depth = uv.y - HORIZON;                    // 0 (ufuk) → 0.62 (ön)
-        float persp = 1.0 / max(depth, 0.015);           // ufka doğru sonsuza
+        // ── ZEMİN: perspektif ızgara (iki-ton) ──────────────────────────
+        float depth = uv.y - HORIZON;                    // 0 ufuk → 0.62 ön
+        float persp = 1.0 / max(depth, 0.015);
 
-        // Dikey şeritler — ufka toplanan yol çizgileri.
         float lanesX = (uv.x - 0.5) * persp * 0.9;
-        float vLine = lg_line(fract(lanesX), 0.035);
+        float vLine = lg_line(fract(lanesX), 0.040);
 
-        // Yatay basamaklar — İLERİ AKIŞ: time ile bize doğru akar (yolculuk).
-        float rows = persp * 0.5 + time * 0.55;
-        float hLine = lg_line(fract(rows), 0.05);
+        float rowPhase = persp * 0.5 + time * 0.55;
+        float hLine = lg_line(fract(rowPhase), 0.055);
 
-        // Ufka doğru çizgiler sıklaşır → doğal solma; öne doğru güçlenir.
         float depthFade = smoothstep(0.0, 0.10, depth) * (0.35 + 0.65 * depth);
-        // Yan kenarlarda sahne sakinleşir (kartlar merkezde nefes alsın).
-        float edgeFade = 1.0 - smoothstep(0.30, 0.52, fabs(uv.x - 0.5));
+        float edgeFade = 1.0 - smoothstep(0.34, 0.55, fabs(uv.x - 0.5));
 
-        float grid = max(vLine, hLine * 0.8);
-        glow += grid * depthFade * edgeFade * (0.06 + 0.16 * e) * amp;
+        // K16-c doz ↑ — çizgi enerjisi belirgin, "vay" için kontrast.
+        float grid = max(vLine, hLine * 0.85);
+        float gridGlow = grid * depthFade * edgeFade * (0.10 + 0.24 * e) * amp;
 
-        // Ufuk parıltı şeridi — yolun sonundaki şehir ışığı; nefesle salınır.
-        float horizonBand = 1.0 - smoothstep(0.0, 0.05, depth);
-        glow += horizonBand * (0.10 + 0.18 * e) * amp;
+        // GEÇİŞ PARLAMASI — yakın plandaki yatay şerit altımızdan kayarken
+        // kısa bir an ekstra yanar (hız hissi; tek fract, ek maliyet ~0).
+        float passing = hLine * smoothstep(0.30, 0.55, depth)
+            * (0.12 + 0.18 * e) * amp;
+
+        // Renk: ufka doğru MOR, öne doğru CYAN (retrowave iki-tonu).
+        float depthMix = smoothstep(0.0, 0.45, depth);
+        float3 gridCol = mix(farCol, nearCol, depthMix);
+        acc += gridCol * (gridGlow + passing);
+
+        // Ufuk şeridi — yolun sonundaki şehir ışığı (mor ağırlıklı, doz ↑).
+        float horizonBand = 1.0 - smoothstep(0.0, 0.055, depth);
+        acc += farCol * horizonBand * (0.16 + 0.26 * e) * amp;
     } else {
-        // ── GÖK: derin karanlık + ufka inen çok hafif ışıma ──────────────
-        float skyDrop = smoothstep(HORIZON - 0.16, HORIZON, uv.y);
-        glow += skyDrop * (0.03 + 0.06 * e) * amp;
+        // ── GÖK: derin karanlık + ufka inen mor ışıma ───────────────────
+        float skyDrop = smoothstep(HORIZON - 0.18, HORIZON, uv.y);
+        acc += farCol * skyDrop * (0.05 + 0.09 * e) * amp;
     }
 
-    float a = clamp(glow, 0.0, 0.28);
-    half3 col = tint.rgb * half(a);
-    return half4(col, half(a));              // premultiplied — temiz katman
+    // ── IŞIK KAPISI — ufkun merkezinde dikey sütun (nefesle yaşar) ──────
+    // Yolun sonundaki hedef; gövdesi ufkun iki yanına kısa uzanır.
+    float gateX = 1.0 - smoothstep(0.0, 0.028 + 0.010 * amp, fabs(uv.x - 0.5));
+    float gateY = 1.0 - smoothstep(0.0, 0.16, fabs(uv.y - HORIZON));
+    float gate = gateX * gateY * (0.20 + 0.26 * e) * amp;
+    acc += mix(nearCol, farCol, 0.5) * gate;
+
+    float a = clamp(max(max(acc.r, acc.g), acc.b), 0.0, 0.38);
+    return half4(half3(acc), half(a));       // premultiplied — temiz katman
 }

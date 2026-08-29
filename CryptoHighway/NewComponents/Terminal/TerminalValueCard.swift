@@ -24,6 +24,8 @@ struct TerminalValueCard: View {
     @State private var pulseTint: Color? = nil
     @State private var pulseGlow: CGFloat = 0
     @State private var pulseScale: CGFloat = 1.0
+    // K16-b — spawn-yerinde kıvılcım için kart genişliği (birim-x hesabı).
+    @State private var cardWidth: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -113,6 +115,12 @@ struct TerminalValueCard: View {
         )
         // PULSE kıvılcımları — kartın üstünde, dokunuşa görünmez, yerleşimsiz.
         .overlay(SparkCanvas(field: sparks))
+        // Kart genişliği — spawn-yerinde hesap için (layout'a etkisiz).
+        .background(GeometryReader { g in
+            Color.clear
+                .onAppear { cardWidth = g.size.width }
+                .onChange(of: g.size.width) { _, w in cardWidth = w }
+        })
         .onChange(of: valueText) { oldValue, newValue in
             pulse(from: oldValue, to: newValue)
         }
@@ -145,10 +153,22 @@ struct TerminalValueCard: View {
             pulseScale = 1.0
         }
 
-        // Kıvılcım sayının göğsünden fışkırır (birim uzay; kart üst-orta).
+        // K16-b (yönetmen fikri) — kıvılcım DEĞİŞİMİN OLDUĞU YERDEN doğar:
+        // sayı merkezli dizildiği için değişen uç = metnin SAĞ KENARI.
+        // Monospace rakam genişliği ~0.60em (inter+monospacedDigit) ile
+        // deterministik tahmin; kart genişliği ölçümden gelir.
+        let refText = formattedQuantity(hit.tone == .heat ? new : old)
+        let charW = normalize(28) * 0.60
+        let textW = CGFloat(max(refText.count, 1)) * charW
+        let unitX: CGFloat = cardWidth > 0
+            ? min(0.94, 0.5 + (textW / 2) / cardWidth + 0.015)
+            : 0.62
+        // Uçan rakam glifi — bastığın/sildiğin rakamın kendisi kopar.
+        let glyph = hit.tone == .heat ? new.last.map(String.init)
+                                      : old.last.map(String.init)
         sparks.burst(
-            at: CGPoint(x: 0.5, y: 0.42),
-            tone: hit.tone, magnitude: hit.magnitude)
+            at: CGPoint(x: unitX, y: 0.40),
+            tone: hit.tone, magnitude: hit.magnitude, glyph: glyph)
         // Akış tıkı — throttle PulseHaptics'te (80ms), yazan parmak boğulmaz.
         PulseHaptics.shared.tick(magnitude: hit.magnitude)
     }

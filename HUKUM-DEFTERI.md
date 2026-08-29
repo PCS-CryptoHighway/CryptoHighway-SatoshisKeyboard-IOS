@@ -112,11 +112,34 @@ Format: her hüküm verildiği AN kaydedilir — tur no + kullanıcının KENDİ
 
 ---
 
+## İKİNCİ HÜKÜM TURU — K16 (2026-08-29; Release A/B sonrası)
+
+### Tur K16-a — UYANIŞ: yanlış yorum İTİRAFI + kısmi geri dönüş
+**HÜKÜM:** "eski hali daha iyiydi ben sadece siyah zeminden bahsetmek istemistim sen yazinin karakterini animasyonunu her seyi bozdun hatta bilmiyorum derinlik de bozuldu sanki eski hali daha iyiydi galiba ama doktrin taban mantrasinin gorseli iyi degildi"
+**İTİRAF:** K15-a'yı YANLIŞ yorumladım — "Reader-on-Keyboard gibi" perdenin SİYAH ZEMİN atmosferiydi; harf-yakma animasyonu beğeniliyormuş, ben onu çöpe atıp Matrix yağmuruna çevirdim. DERS: hüküm belirsizse HANGİ PARÇANIN reddedildiğini sor — tüm yüzeyi değiştirme.
+**YAPILAN:** Matrix yağmuru uyanıştan ÇIKARILDI; harf-harf yakma animasyonu GERİ; iyileştirilen yalnız HARF GÖRSELİ: yanma anı beyaz flaş → Matrix yeşiline (brandTunes400) yerleşme, büyük punto + tracking, odak karartmasıyla derinlik. (MatrixRain phrase parametresi kodda kaldı — geriye uyumlu, ileride işe yarar.)
+
+### Tur K16-b — PULSE: yönetmenin spawn fikri
+**HÜKÜM:** "calisma ve deneyim anlamli ama gorsel fantezi bag kurdurmuyor ve vay be dedirtmiyor bir de sanki rakamlarin degisiklige girdigi yere dogru proaktif spawn olsa daha iyi olmaz mi?"
+**YAPILAN:** (1) Spawn artık sabit merkez değil — SAYININ DEĞİŞEN UCU (sağ uç; monospaced genişlik tahmini + kart genişliği ölçümü). (2) Fantezi katmanı: basılan/silinen RAKAMIN GLİFİ kıvılcımlarla birlikte kopup uçar (sebep-sonuç bağı). His çekirdeği yine dokunulmadı.
+
+### Tur K16-c — UFUK: yön onaylı, doz artırıldı
+**HÜKÜM:** "bu artik daha anlamli karakteristik ama vay be dedirtmiyor"
+**YAPILAN:** İki-ton neon (cyan→brandPurple ufuk gradyanı), çizgi enerjisi ve kontrast ↑, ufukta dikey IŞIK KAPISI (nefesle salınan sütun), yakına akan yatay çizgide geçiş parlaması. Maliyet sınıfı aynı (fract/smoothstep).
+
+### Tur K16-d — FPS: 30-40 → 70-80 (Release sıçraması), av sürüyor
+**HÜKÜM:** "daha iyi ama hala dusuyor 70 e 80 e dusuyor vay be dedirtmiyor gorsel akicilik"
+**TEŞHİS:** Release doğrulandı (Debug teşhisi doğruydu). Kalan 70-80, YENİ katmanlardan çok MEVCUT oyun yükü sınıfında (chamber prod telemetrisi: min fps 20 vakaları kayıtlı). Tam 120 stabilite ayrı bir perf avıdır (Instruments + perf_sample + hitch tabanı).
+**YAPILAN:** Bu turda yeni katman maliyeti artırılmadı (glif parçacığı ucuz; shader aynı sınıf). BACKLOG'a "120 stabilite avı" yazıldı — yönetmen isterse ayrı tur.
+
+---
+
 ## YASAKLAR (bir daha yapılmayacaklar)
 - YUVARLAK parçacık/glow (K15-b) — oyunun parçacık dili köşeli kıymık/kırık; Circle+halka bir daha çizilmez
 - SİS-CAM: kontrastsız yumuşak noise arkaplanı (K15-c) — "kimse bunun için bedel ödemez"
-- DÜZ HARF-YAKMA tipografisi: kanonik sunum (MatrixRain/ReaderLoadingView dili) varken kendi başına sade metin animasyonu icat etmek (K15-a)
+- ~~DÜZ HARF-YAKMA tipografisi~~ → K16-a REVİZE: yasak olan yakma DEĞİLMİŞ (animasyon beğenilmiş); yasak olan İĞRENÇ HARF GÖRSELİ (sıkışık cyan + aşırı glow). Harf-yakma mekaniği DOKUNULMAZ'a taşındı.
 - Yeni görsel yüzeyi, oyundaki akraba SEVİLEN yüzeye bakmadan açmak (K15-a dersi)
+- BELİRSİZ hükümde tüm yüzeyi değiştirmek (K16-a dersi) — hangi parçanın reddedildiği sorulur, gerisi korunur
 - Teknik jargonla anlatmak; kodcuymuş gibi konuşmak (K1)
 - Süreç bürokrasisiyle geçiştirmek; vizyonsuz plan sunmak (K2)
 - Kullanıcının sözlerini sınır/görev listesi gibi dar okumak (K2)
@@ -127,7 +150,10 @@ Format: her hüküm verildiği AN kaydedilir — tur no + kullanıcının KENDİ
 ## DOKUNULMAZLAR (beğenildi; sonraki değişiklikler bozamaz)
 - PULSE HİSSİ/FİZİĞİ — "çalışıyor ve ÇOK ZEVKLİ" (K15-b): şiddet ölçeği, ısı/buz yönü, titreşim tıkları, throttle — şekil değişir, his değişmez
 - UYANIŞ MEKANİĞİ — "anlamlı ve çalışıyor" (K15-a): karanlık perde + kalp atışı + mantra + dokun-atla + açılışta bir kez
-- MATRIX RAIN / ReaderLoadingView dili — "siyah ekranda çıkan yazı muhteşem" (K15-a): bu perde oyunun tipografi kanonudur; yeni siyah-perde yüzeyler bu dille konuşur
+- MATRIX RAIN / ReaderLoadingView dili — "siyah ekranda çıkan yazı muhteşem" (K15-a): bu perde oyunun tipografi kanonudur (K16-a nüansı: kanon ATMOSFER+zemindir; başka yüzeyin beğenilen animasyonu ona feda edilmez)
+- UYANIŞTA HARF-HARF YAKMA ANİMASYONU — "yazının karakterini animasyonunu her şeyi bozdun / eski hali daha iyiydi" (K16-a): mekanik ve animasyon korunur; yalnız harf GÖRSELİ evrilir
+- UFUK IZGARASI YÖNÜ — "daha anlamlı, karakteristik" (K16-c): otoyol metaforu kalıcı; doz evrilir, yön değişmez
+- SPAWN-YERİNDE KIVILCIM — yönetmenin kendi fikri (K16-b): parçacıklar değişimin OLDUĞU yerden doğar; geri alınmaz
 - $+5 RealizePop referans efekti — koddaki kayıt: "kullanıcının EN SEVDİĞİ; efekt ayarlarından MUAF, HER ZAMAN tam gösterilir" (PnLCelebrationOverlay.swift). PULSE onun üstüne inşa edilir, yerine geçmez.
 - SIMULATED etiketi (Apple 3.1.5a) — metin ve görünürlüğü BİREBİR korunur; hiçbir görsel katman onu gizleyemez.
 - Oyun içi doktrin metinleri İngilizce ve birebir ("IT IS GOING TO HURT MORE", "STOP COUNTING / JUST ATTACK"...)

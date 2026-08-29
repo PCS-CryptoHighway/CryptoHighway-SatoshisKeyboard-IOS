@@ -48,6 +48,7 @@ Kurulum sonrası: kullanıcı oynar → HÜKÜM → HUKUM-DEFTERI'ne tur → dü
 - 2026-08-29: Global anayasa (`~/.claude/CLAUDE.md`) + motor şablonu (`~/.claude/MOTOR-SABLONU.md`) kuruldu — kullanıcının diğer 3 aktif oturumu şablonla kendi projelerine motor kurabilir ("Oku ve bu projeye kur: ~/.claude/MOTOR-SABLONU.md").
 
 ## BACKLOG (işi bölmez, sırasını bekler)
+- **120 STABİLİTE AVI (K16-d):** Release'te 70-80 fps; tam 120 için mevcut oyun yükü dahil derin perf turu — Instruments + perf_sample + hitch tabanı (npm run perf:taban), chamber/LFA prod vakalarıyla birlikte. Yönetmen isterse YAMA 2 öncesi ayrı tur.
 - Geçmiş külliyat analizi (886 commit'in hikâyesi + "nasıl tekrarlanır" rehberi) — kullanıcı yön değiştirdi, istenirse ayrı iş
 - SOUNDS OF THE READER ticari lisans teyidi — App Store sürümünden ÖNCE şart, test sürümünde gereksiz
 - Birleştirme stratejisi (feat → gorsel periyodik merge) — Yama 1 hükmünden sonra düşünülür

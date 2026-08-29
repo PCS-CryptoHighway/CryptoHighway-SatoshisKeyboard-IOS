@@ -250,6 +250,9 @@ struct SparkParticle {
     var tone: PulseTone
     var magnitude: Double
     var spin: CGFloat
+    /// K16-b — rakam glifi: basılan/silinen rakamın KENDİSİ kopup uçar
+    /// (sebep-sonuç bağı; yönetmenin spawn-yerinde fikrinin fantezi katmanı).
+    var glyph: String? = nil
 }
 
 /// Kıvılcım alanı — burst üretir, Canvas her karede çizer.
@@ -268,6 +271,7 @@ final class SparkField: ObservableObject {
         at origin: CGPoint,
         tone: PulseTone,
         magnitude: Double,
+        glyph: String? = nil,
         now: TimeInterval = CACurrentMediaTime()
     ) {
         guard EffectsSettings.flashesOn else { return }
@@ -280,21 +284,26 @@ final class SparkField: ObservableObject {
         let count = Int((6 + m * 18) * EffectsSettings.intensity)
         guard count > 0 else { return }
 
-        for _ in 0..<count {
+        for i in 0..<count {
             // Isı yukarı fışkırır (kıvılcım), don aşağı dökülür (kırık buz).
             let upward = tone == .heat
             let angleCenter: CGFloat = upward ? -.pi / 2 : .pi / 2
             let angle = angleCenter + CGFloat.random(in: -0.85...0.85)
             let speed = CGFloat.random(in: 40...(90 + 160 * m))
+            // K16-b — ilk 2-3 parçacık RAKAMIN GLİFİNİ taşır (kopup uçan sayı);
+            // gerisi kıymık. Glif biraz iri, biraz uzun ömürlü, az döner (okunur).
+            let carriesGlyph = glyph != nil && i < 2 + (m > 0.5 ? 1 : 0)
             particles.append(SparkParticle(
                 position: origin,
                 velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                 birth: now,
-                lifetime: TimeInterval.random(in: 0.35...(0.6 + 0.35 * m)),
+                lifetime: TimeInterval.random(in: 0.35...(0.6 + 0.35 * m))
+                    * (carriesGlyph ? 1.3 : 1.0),
                 size: CGFloat.random(in: 1.6...(3.2 + 2.4 * m)),
                 tone: tone,
                 magnitude: m,
-                spin: CGFloat.random(in: -3...3)))
+                spin: CGFloat.random(in: -3...3) * (carriesGlyph ? 0.35 : 1.0),
+                glyph: carriesGlyph ? glyph : nil))
         }
         isActive = true
     }
@@ -351,6 +360,19 @@ struct SparkCanvas: View {
                     shard.translateBy(x: x, y: y)
                     shard.rotate(by: .radians(Double(angle)))
                     shard.opacity = fade
+
+                    // K16-b — GLİF PARÇACIĞI: rakamın kendisi kopup uçar.
+                    // Kıymık yerine monospace rakam çizilir (MatrixRain'in
+                    // context.draw(Text) tekniği); hafif salınır, takla atmaz.
+                    if let g = p.glyph {
+                        let glyphText = Text(g)
+                            .font(.system(
+                                size: p.size * 4.6, weight: .black,
+                                design: .monospaced))
+                            .foregroundColor(color)
+                        shard.draw(shard.resolve(glyphText), at: .zero, anchor: .center)
+                        continue
+                    }
 
                     // Gövde — uca sivrilen, kuyruğu ÇENTİKLİ şerit (kırık dil):
                     // ısıda uzun kor izi, buzda kısa keskin cam kırığı.

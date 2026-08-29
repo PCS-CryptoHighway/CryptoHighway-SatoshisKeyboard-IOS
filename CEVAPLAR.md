@@ -4,6 +4,20 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (8. tur) · K16 İŞLENDİ — bir İTİRAF + üç güçlendirme (YAMA 1.2)
+
+**İTİRAF (K16-a):** İlk hükmünü YANLIŞ yorumlamışım — "Reader-on-Keyboard gibi" derken perdenin SİYAH ZEMİN atmosferini kastetmişsin; ben beğendiğin harf-yakma animasyonunu çöpe atıp Matrix'e çevirmişim. Ders yasalaştı: "belirsiz hükümde tüm yüzeyi değiştirmek YASAK — hangi parça reddedildi diye sorulur." **Düzeltme:** Matrix uyanıştan çıktı; harf-harf yakma GERİ (artık DOKUNULMAZ); yalnız harf görseli yenilendi: yanan harf BEYAZ AKKOR parlar, yerleşince Matrix yeşiline döner; büyük punto + geniş aralık + arkada odak-çukuru derinliği.
+
+**Spawn fikrin (K16-b) MÜKEMMELDİ ve girdi:** Kıvılcımlar artık sabit merkezden değil, **sayının değişen ucundan** doğuyor. Üstüne fantezi katmanı: **bastığın/sildiğin RAKAMIN KENDİSİ** kıvılcımlarla birlikte kopup uçuyor — sebep-sonuç gözle bağlanıyor.
+
+**Ufuk (K16-c):** Yön onaylandı, doz artırıldı: **iki-ton neon** (öne cyan, ufka MOR — retrowave imzası), çizgiler daha enerjik, yakına akan şerit altından kayarken PARLIYOR, ve ufkun merkezinde nefes alan **IŞIK KAPISI** (yolun sonundaki hedef).
+
+**FPS (K16-d):** 30-40 → 70-80 = Release sıçraması doğrulandı. Kalan boşluk büyük ölçüde oyunun MEVCUT yükü sınıfında (bakım telemetrisinde kayıtlı vakalar var); bu turda yeni katman maliyeti ARTIRILMADI (glif çizimi ucuz, shader aynı sınıf). **Tam 120 stabilite ayrı bir "performans avı" turudur** — istersen sıradaki iş o olur (backlog'a yazıldı), istersen YAMA 2.
+
+Durum: kod hazır, derleme doğrulanıyor → Release telefonuna gidecek, bildirim gelecek.
+
+---
+
 ## 2026-08-29 (7. tur) · İLK HÜKÜM TURUN İŞLENDİ — dört düzeltme yolda (YAMA 1.1)
 
 Dört hükmün de Hüküm Defteri'ne KENDİ CÜMLELERİNLE mühürlendi (K15-a..d). Desen: **his onaylandı, görsel dil reddedildi** — dil onarılıyor. Sorularının dürüst cevapları:

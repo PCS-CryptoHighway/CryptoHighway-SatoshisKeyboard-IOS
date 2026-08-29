@@ -24,8 +24,10 @@ import UIKit
 struct LivingGlassLayer: View {
     /// Dokunun canlılığı 0…1 — nötr oda düşük yaşar; faz/etkileşim yükseltebilir.
     var energy: Double = 0.5
-    /// Doku rengi — kanondan gelir (varsayılan nötr oda: brandCyan).
+    /// Yakın plan rengi — kanondan (nötr oda: brandCyan).
     var tint: Color = .brandCyan
+    /// Ufuk rengi — retrowave iki-tonunun uzak ucu (K16-c; kanondan).
+    var tint2: Color = .brandPurple
 
     // Graphics ayarı — Render Scale: tam-ekran shader'ın İÇ çözünürlüğü
     // (MatrixRainView deseni birebir; K15-d perf bağı). Kompozisyon world
@@ -56,7 +58,8 @@ struct LivingGlassLayer: View {
                         .float(Float(t.truncatingRemainder(dividingBy: 86_400))),
                         .float(Float(energy * EffectsSettings.intensity)),
                         .float(Float(paused ? 0.5 : breath)),
-                        .color(tint)
+                        .color(tint),
+                        .color(tint2)
                     ))
             }
             .frame(width: geo.size.width * s, height: geo.size.height * s)
@@ -74,42 +77,60 @@ struct AwakeningOverlay: View {
     /// uyanış; UserDefaults çapası bilerek YOK, İLK-iddia mührü sınıfı değil).
     @MainActor static var hasAwakenedThisLaunch = false
 
+    @State private var litCount = 0
     @State private var veil: Double = 1.0
-    @State private var focusLineOpacity: Double = 0
+    @State private var mantraOpacity: Double = 1.0
     @State private var finished = false
 
     /// Kanon metin — taban mantra (yeni oyuncunun ilk teması; EN+TR lock-step).
-    private var mantraText: String { AppLocale.t("lfa.mantra.base") }
+    private let mantra = Array(AppLocale.t("lfa.mantra.base"))
 
     var body: some View {
         if !finished {
             ZStack {
-                // K15-a — DÜZ HARF-YAKMA ÇÖPE. Uyanış, oyunun kanonik siyah
-                // perdesiyle konuşur (ReaderLoadingView dili — "siyah ekranda
-                // çıkan yazı muhteşem"): Matrix yağmuru MANTRAYI akıtır.
+                // K16-a — yönetmen hükmü: "ben sadece siyah zeminden bahsetmek
+                // istemiştim... eski hali daha iyiydi." Matrix yağmuru ÇIKTI;
+                // beğenilen HARF-HARF YAKMA animasyonu GERİ (DOKUNULMAZ).
+                // Perdenin atmosferi: düz siyah + merkez odak derinliği.
                 Color.black.ignoresSafeArea()
-                MatrixRainView(phrase: (mantraText.uppercased() + "  ").map { String($0) })
-                    .ignoresSafeArea()
 
-                // Odak satırı — perdenin tipografi kanonu BİREBİR
-                // (ReaderLoadingView başlığı: inter bold + tracking + gölge).
-                Text(mantraText)
-                    .font(.inter(normalize(12), weight: .bold))
-                    .tracking(2)
-                    .foregroundStyle(Color.white.opacity(0.92))
-                    .shadow(color: .black.opacity(0.9), radius: 4)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, normalizeWidth(28))
-                    .padding(normalize(18))
-                    .background(
-                        // Yağmurdan ayrışma — kanondaki yumuşak radyal karartma
-                        // (kenarlıklı kutu değil; ReaderLoadingView deseni).
-                        RadialGradient(
-                            colors: [Color.black.opacity(0.72), Color.black.opacity(0)],
-                            center: .center,
-                            startRadius: normalize(12),
-                            endRadius: normalize(140)))
-                    .opacity(focusLineOpacity)
+                // Odak derinliği — harflerin arkasında yumuşak karanlık çukur
+                // (ReaderLoadingView'un radyal dili; "derinlik" hükmüne cevap).
+                RadialGradient(
+                    colors: [Color.black.opacity(0.0),
+                             Color.black.opacity(0.85)],
+                    center: .center,
+                    startRadius: normalize(30),
+                    endRadius: normalize(240)
+                )
+                .ignoresSafeArea()
+
+                // Mantra — harf harf YANAR (K16-a: animasyon dokunulmaz).
+                // Harf görseli yenilendi (K15-a "iğrenç" hükmü): yanma ANI
+                // Matrix baş-karakteri gibi BEYAZ parlar, yerleşince yağmurun
+                // yeşiline (brandTunes400) döner; geniş tracking nefes verir.
+                HStack(spacing: 0) {
+                    ForEach(mantra.indices, id: \.self) { i in
+                        let lit = i < litCount
+                        let isEmber = i == litCount - 1   // en son yanan — akkor
+                        Text(String(mantra[i]))
+                            .font(.system(
+                                size: normalize(19), weight: .black,
+                                design: .monospaced))
+                            .tracking(normalize(3))
+                            .foregroundStyle(
+                                isEmber ? Color.white
+                                    : Color.brandTunes400.opacity(lit ? 0.92 : 0))
+                            .shadow(
+                                color: (isEmber ? Color.white : Color.brandTunes400)
+                                    .opacity(lit ? 0.55 : 0),
+                                radius: normalize(isEmber ? 10 : 5))
+                            .animation(RDLMotion.state, value: litCount)
+                    }
+                }
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, normalizeWidth(20))
+                .opacity(mantraOpacity)
             }
             .opacity(veil)
             .contentShape(Rectangle())
@@ -121,17 +142,23 @@ struct AwakeningOverlay: View {
     private func start() {
         // Kalp atışı — perde karanlıkken iki vuruş (uyanışın nabzı).
         PulseHaptics.shared.heartbeat(beats: 2)
-        // ÜÇ DUYU yasası (three_senses): göz yağmuru, parmak kalbi aldı —
+        // ÜÇ DUYU yasası (three_senses): göz harfleri, parmak kalbi aldı —
         // kulak mantranın dub bas vuruşunu alır (sfx_mantra, kanon ses).
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
             SFXManager.shared.playEnhanced(ActionSound.mantra, haptic: .light)
         }
-        // Odak satırı yağmur aktıktan bir nefes sonra belirir (reveal kanonu).
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {
-            RDLMotion.akici(RDLMotion.reveal) { focusLineOpacity = 1 }
+
+        let rm = UIAccessibility.isReduceMotionEnabled
+        // Harf yakma temposu RDL stagger sözlüğünden (K16-a: zamanlama eski).
+        let step = rm ? 0 : RDLMotion.stagger * 2
+        for i in 0..<mantra.count {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55 + Double(i) * step) {
+                litCount = i + 1
+            }
         }
-        // Perde toplam ~3.6s yaşar (yağmur cümleyi okutur), sonra kalkar.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 3.6) {
+        // Cümle tam yanıp bir nefes durduktan sonra perde kalkar.
+        let dwell = 0.55 + Double(mantra.count) * step + 1.1
+        DispatchQueue.main.asyncAfter(deadline: .now() + dwell) {
             guard !finished else { return }
             finish(skipped: false)
         }
@@ -139,10 +166,10 @@ struct AwakeningOverlay: View {
 
     private func finish(skipped: Bool) {
         guard !finished else { return }
-        // Perde tek gövde hâlinde söner — Terminal altından ışıldar.
+        // Perde + mantra birlikte söner — Terminal altından ışıldar.
         RDLMotion.akici(RDLMotion.ceremony) {
             veil = 0
-            focusLineOpacity = 0
+            mantraOpacity = 0
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + (skipped ? 0.3 : 0.95)) {
             finished = true
