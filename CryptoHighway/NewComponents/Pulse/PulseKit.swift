@@ -271,10 +271,16 @@ struct SparkParticle {
     var spin: CGFloat
     /// K16-b — rakam glifi: basılan/silinen rakamın KENDİSİ kopup uçar
     /// (sebep-sonuç bağı; yönetmenin spawn-yerinde fikrinin fantezi katmanı).
-    /// K23 — İLK VAY'A DÖNÜŞ: flaş/şok çizgisi/hayalet alanları SÖKÜLDÜ
-    /// (kakofoni yasası — HUKUM K23: katman eklemek vay'ı boğar). Uçan
-    /// rakam, K18'de vay alan çekirdeğin parçası olarak TEK parçacık türüdür.
     var glyph: String? = nil
+    /// K24 — KOPMA FLAŞI GERİ (yönetmen: "biraz vaybe olmuş … bu gidince
+    /// ÜZÜLDÜM, demek ki bir şeyler hissettiriyordu" — yokluk testi geçti;
+    /// K23 sökümünde silinmesi HATAYDI, hüküm sözlüğü dersi HUKUM K24).
+    var isBirthFlash: Bool = false
+    /// K24 — ŞOK ÇİZGİSİ GERİ ("biraz iyi" damgalıydı; K21 kuralları:
+    /// sayısı rakam değerinden, boyu basamaktan).
+    var isShockLine: Bool = false
+    /// K24 — kor hikâyesi/buz ışıltısı tohumu (artık GLİFLERDE yaşar).
+    var seed: CGFloat = 0
 }
 
 /// Kıvılcım alanı — burst üretir, Canvas her karede çizer.
@@ -293,6 +299,7 @@ final class SparkField: ObservableObject {
         at origin: CGPoint,
         tone: PulseTone,
         magnitude: Double,
+        digits: Int = 1,
         glyph: String? = nil,
         now: TimeInterval = CACurrentMediaTime()
     ) {
@@ -303,15 +310,46 @@ final class SparkField: ObservableObject {
         lastBurst = wall
 
         let m = min(max(magnitude, 0), 1)
-        // K23 — İLK VAY'A DÖNÜŞ (kakofoni yasası): K18'de vay alan çekirdek
-        // yalnız UÇAN RAKAMLARDI (2-3 adet). Sonradan eklenen her katman
-        // (flaş, şok çizgileri, hayalet, kıymık) SÖKÜLDÜ — juice ekonomiktir:
-        // az öğe, okunur an. Yönetmen isterse katman TEK TEK geri gelir.
+        // K24 — SAHNE YÖNETMEN KÜRASYONUDUR: yalnız damga almış öğeler.
+        // Uçan rakamlar (İLK VAY) + kopma flaşı ("biraz vaybe" + yokluk
+        // testi) + şok çizgileri ("biraz iyi"). Damgasızlar sahnede yok.
         let glifSayisi = Int(
             Double(2 + (m > 0.5 ? 1 : 0)) * EffectsSettings.intensity)
         guard glifSayisi > 0, glyph != nil else { return }
 
+        // K24 — KOPMA FLAŞI GERİ: rakamın değiştiği an, değişen uçta tek
+        // köşeli yıldız (K18-e değerleri aynen).
+        particles.append(SparkParticle(
+            position: origin,
+            velocity: .zero,
+            birth: now,
+            lifetime: 0.14,
+            size: 5.5 + 5.0 * m,
+            tone: tone,
+            magnitude: m,
+            spin: 0,
+            isBirthFlash: true))
+
+        // K24 — ŞOK ÇİZGİLERİ GERİ (K21 kuralları — yönetmen fikirleri):
+        // sayısı basılan/silinen RAKAMIN DEĞERİNDEN (0-2→1 … 9→4),
+        // boyu BASAMAKTAN (tek hanede kısa, yedi hanede uzun).
+        let rakamDegeri = glyph.flatMap { Int($0) } ?? Int(m * 9)
+        let shockCount = 1 + min(3, rakamDegeri / 3)
         let upward = tone == .heat
+        for k in 0..<shockCount {
+            let base: CGFloat = upward ? -.pi / 2 : .pi / 2
+            let fan: CGFloat = (CGFloat(k) - CGFloat(shockCount - 1) / 2) * 0.48
+            particles.append(SparkParticle(
+                position: origin,
+                velocity: .zero,
+                birth: now,
+                lifetime: 0.22,
+                size: 44 + 20 * CGFloat(min(digits, 8)) + 60 * m,
+                tone: tone,
+                magnitude: m,
+                spin: base + fan + CGFloat.random(in: -0.08...0.08),
+                isShockLine: true))
+        }
         for _ in 0..<glifSayisi {
             // Isı yukarı fışkırır, don aşağı dökülür — sıkı koni.
             let angleCenter: CGFloat = upward ? -.pi / 2 : .pi / 2
@@ -329,7 +367,8 @@ final class SparkField: ObservableObject {
                 tone: tone,
                 magnitude: m,
                 spin: CGFloat.random(in: -1.1...1.1),
-                glyph: carriesGlyph ? glyph : nil))
+                glyph: carriesGlyph ? glyph : nil,
+                seed: CGFloat.random(in: 0...(2 * .pi))))
         }
         isActive = true
     }
@@ -368,15 +407,80 @@ struct SparkCanvas: View {
                     // Fizik AYNEN (K15-b: his DOKUNULMAZ — "çok zevkli").
                     // Yalnız ŞEKİL değişti: yuvarlak YASAK (HUKUM K15-b) —
                     // kor kıymığı ve kırık buz KÖŞELİDİR. Blur yok, halka yok.
-                    // K23 — İLK VAY ÇEKİRDEĞİ: sahnede tek parçacık türü var,
-                    // UÇAN RAKAM (K18'de vay alan öğe). Flaş/şok çizgisi/
-                    // hayalet/kıymık çizim dalları söküldü (kakofoni yasası).
                     let gravity: CGFloat = p.tone == .heat ? 45 : 220
-                    let x = p.position.x * size.width + p.velocity.dx * age
+
+                    // K24 — KOPMA FLAŞI (geri): kopma anının 4 kollu köşeli
+                    // yıldızı; hızla açılır, söner. Yuvarlak YASAK (K15-b).
+                    if p.isBirthFlash {
+                        let grow = 0.35 + 0.65 * CGFloat(progress)
+                        let r = p.size * 2.2 * grow
+                        let thin = r * 0.22
+                        var star = Path()
+                        for k in 0..<4 {
+                            let a = CGFloat(k) * .pi / 2
+                            star.move(to: CGPoint(
+                                x: cos(a - 0.35) * thin, y: sin(a - 0.35) * thin))
+                            star.addLine(to: CGPoint(x: cos(a) * r, y: sin(a) * r))
+                            star.addLine(to: CGPoint(
+                                x: cos(a + 0.35) * thin, y: sin(a + 0.35) * thin))
+                            star.closeSubpath()
+                        }
+                        var flash = context
+                        flash.translateBy(
+                            x: p.position.x * size.width,
+                            y: p.position.y * size.height)
+                        flash.opacity = (1 - progress) * 0.95
+                        flash.fill(star, with: .color(.white))
+                        let tintStar = star.applying(
+                            CGAffineTransform(scaleX: 0.62, y: 0.62))
+                        flash.fill(tintStar, with: .color(
+                            p.tone.color(magnitude: p.magnitude)))
+                        continue
+                    }
+
+                    // K24 — ŞOK ÇİZGİSİ (geri): uçtan ÇAKAN keskin şerit;
+                    // boy easeOut açılır, incelip söner. spin YÖN taşır.
+                    if p.isShockLine {
+                        let pr = CGFloat(progress)
+                        let reach = p.size * (1 - (1 - pr) * (1 - pr))
+                        let thick = max(1.0, 4.2 * (1 - pr))
+                        var line = context
+                        line.translateBy(
+                            x: p.position.x * size.width,
+                            y: p.position.y * size.height)
+                        line.rotate(by: .radians(Double(p.spin)))
+                        line.opacity = pow(1 - pr, 1.5)
+                        var bolt = Path()
+                        bolt.move(to: CGPoint(x: reach * 0.12, y: 0))
+                        bolt.addLine(to: CGPoint(x: reach * 0.55, y: -thick))
+                        bolt.addLine(to: CGPoint(x: reach, y: 0))
+                        bolt.addLine(to: CGPoint(x: reach * 0.55, y: thick))
+                        bolt.closeSubpath()
+                        let boltColor = p.tone.color(magnitude: p.magnitude)
+                            .mixCompat(with: .white, by: 0.35)
+                        line.fill(bolt, with: .color(boltColor))
+                        continue
+                    }
+
+                    // K24 — KOR HİKÂYESİ artık GLİFTE yaşar ("anlamlı"
+                    // damgası — silinmez, taşınır): ısı glifi süzülürken
+                    // hafif yalpalar, ömrünün sonunda közleşip KARARIR.
+                    let sway: CGFloat = p.tone == .heat
+                        ? sin(CGFloat(age) * 7 + p.seed) * 9 * CGFloat(age)
+                        : 0
+                    let x = p.position.x * size.width + p.velocity.dx * age + sway
                     let y = p.position.y * size.height + p.velocity.dy * age
                         + 0.5 * gravity * age * age
-                    let fade = 1 - progress
+                    let dimming = p.tone == .heat
+                        ? max(0, (progress - 0.6) / 0.4) : 0
                     let color = p.tone.color(magnitude: p.magnitude)
+                        .mixCompat(with: .black, by: Double(dimming) * 0.7)
+                    // K24 — BUZ IŞILTISI da GLİFTE ("anlamlı"): düşen rakam
+                    // ara ara ışık yakalar (parlaklık nabzı).
+                    let glint: Double = p.tone == .frost
+                        ? 0.7 + 0.3 * Double(max(0, sin(CGFloat(age) * 11 + p.seed)))
+                        : 1
+                    let fade = Double(1 - progress) * glint
 
                     // Glif UÇUŞ YÖNÜNE bakar (anlık hız vektörü) + hafif spin.
                     let vy = p.velocity.dy + gravity * age

@@ -235,8 +235,22 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 ---
 
+**K24 (2026-08-29, parafrazsız):** "sacmalamissin 1 3 5 6 demistim ozellikle sonra da KOPMA FLAŞI … bu biraz vaybe olmus bunu geri koy baska anlamli oldugu halde vaybe degil dediklerimi de koy anlamli seyleri neden sildin vaybe yapmak icin ugrasiyorum burda anlamli sonucta ustelik — … bu gidince uzuldum demek ki bu bir seyler hissettiriyordu"
+
+**HÜKÜM SÖZLÜĞÜ (K24 dersi — bundan sonra her hüküm bu skalayla okunur):**
+- "vay be" = mükemmel → DOKUNULMAZ
+- "biraz vay be / biraz iyi" = yolunda → KALIR, üstüne titiz gidilir
+- "ANLAMLI ama vay değil" = fikir doğru, vuruş eksik → **KORU ve İŞLE — SİLME.** Yönetmen küratördür: anlamlıları biriktirip vay'a yontar; anlamlıyı silmek onun emeğini çöpe atmaktır.
+- "olmamış / iğrenç / saçma / gürültü" (nitelemesiz ret) = gerçek ret → kaldır/değiştir
+**ALTIN VERİ — YOKLUK TESTİ:** Kopma flaşı gidince yönetmen ÜZÜLDÜ ("demek ki bir şeyler hissettiriyordu") — bir öğenin değerinin en sağlam kanıtı yokluğunun acısıdır. Flaş bundan sonra korumalı statüde.
+
+**GERİ KONANLAR (K24 emri):** (a) KOPMA FLAŞI (K18-e hali — "biraz vaybe" + yokluk testi); (b) ŞOK ÇİZGİLERİ (K21 hali: sayısı rakam değerinden, boyu basamaktan — "biraz iyi"); (c) KOR HİKÂYESİ → artık UÇAN GLİFLERDE yaşar (ısı glifi sönerken közleşip kararır + hafif yalpa) — "anlamlı"; (d) BUZ IŞILTISI → buz glifleri düşerken ara ara ışık yakalar — "anlamlı". GERİ GELMEYENLER (nitelemesiz/ansız): soyut kıymık gövdesi, sayı hayaleti, kor süpürmesi, buz çatlağı, sarsıntı, zemin bağı — yönetmen isterse tek tek döner.
+
+---
+
 ## YASAKLAR (bir daha yapılmayacaklar)
-- **KAKOFONİ / EKLEMECİ REFLEKS (K23):** "Vay değil" hükmüne katman ekleyerek cevap vermek YASAK. Juice ekonomiktir: an başına en fazla 1-2 olay; patlama nadir ana saklanır. Net katkısı kanıtlanmamış hiçbir katman sahnede kalamaz.
+- **KAKOFONİ / EKLEMECİ REFLEKS (K23, K24 ile REVİZE):** "Vay değil" hükmüne KENDİLİĞİNDEN katman ekleyerek cevap vermek YASAK. Sahnede yalnız yönetmen damgalı öğeler yaşar ("biraz vay/iyi/anlamlı" almış ya da açıkça istenmiş); nitelemesiz-retli veya damgasız hiçbir katman sahneye giremez. Juice ekonomisi bu kürasyonla kurulur.
+- **"ANLAMLI"YI SİLMEK (K24):** "Anlamlı" damgası almış hiçbir öğe silinemez — ancak işlenir, taşınır, yontulur. Silme yalnız nitelemesiz ret alanlara uygulanır.
 - **ODAK YÜZEY DIŞI ÖNERİ (K22):** Odak yüzey vay olmadan başka cepheyi SORU OLARAK BİLE önermek yok ("dikkat dağıtma" azarı) — K18-e'nin sıkılaştırılmışı.
 - **AUTO MOD (K21):** Stüdyonun kendi çıkardığı desen/yasa ("iyiyi büyüt" gibi) HÜKÜM DEĞİLDİR; ölçek/karakter/yön sıçramaları yönetmen fikrine ya da hükmüne bağlanmadan yapılmaz. Tasarım sıçramalarının kaynağı yönetmendir; stüdyo uygular, kanıtlar, sorar.
 - **YAMA ATLAMAK (K18-c):** Vay testi geçilmeden yama KAPANMAZ, sıradaki yamaya GEÇİLMEZ. "Çalışmalıyız" = AYNI yamanın vay olmayan parçaları vay olana kadar. "Plana göre hareket" planın vay-testi yasasını da kapsar.

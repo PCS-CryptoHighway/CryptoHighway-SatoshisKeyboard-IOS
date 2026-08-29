@@ -27,6 +27,8 @@ K18-c (2026-08-29): Yönetmen Yama 2 geçişini REDDETTİ: "yama 1 bir vaybe har
 
 **K23 (2026-08-29 19:1x): KAKOFONİ HÜKMÜ + İLK VAY'A DÖNÜŞ.** "Canlıdaki daha iyi, o derece kötüleştirdin" → itiraf + KAKOFONİ YASASI (an başına ≤1-2 olay; "vay değil"e katman ekleyerek cevap YASAK). Yönetmen seçimi: İLK VAY'a dön → K18-sonrası HER katman söküldü (flaş, şok çizgileri, PulseShake, PulseWorld zemin bağı, hayalet, süpürme, çatlak, kıymık zaten ölüydü). Kalan çekirdek: canlanma + 2-3 uçan glif + tık + şiddet + aim tamiri. Bekçi 20/20 iz yeşil; vitrin karesi `K23-KANIT-sade-cekirdek.png`; Release TELEFONDA; cerrahi geri alındı. SIRADA: yönetmenin sade-çekirdek hükmü; eklemeler ancak TEK TEK ve yönetmen isteğiyle.
 
+**K24 (2026-08-29 19:2x): HÜKÜM SÖZLÜĞÜ + ANLAMLILAR GERİ.** "Anlamlı=koru ve işle" yasası + yokluk testi (flaş gidince üzülme). Geri: kopma flaşı (K18-e aynen), şok çizgileri (K21 kuralları, digits paramı geri), kor hikâyesi→GLİFLERDE (sway+kararma), buz ışıltısı→GLİFLERDE (glint nabzı). Geri gelmeyenler (nitelemesiz): kıymık, hayalet, süpürme, çatlak, sarsıntı, zemin bağı — istek üzerine döner. Bekçi 20/20; vitrin karesinde kararan kor glifleri doğrulandı; Release TELEFONDA; cerrahi geri alındı. SIRADA: yönetmenin denge hükmü.
+
 **YAMA 1 CEPHE LİSTESİ (vay olana kadar; Terminal içi işler ÖNCE — K18-e yasası):**
 1. ~~Zemin-PULSE bağı (Terminal)~~ ✅ telefonda; hüküm açık
 2. ~~Kıymık (2) + doğuş (4): K18-e iri-parça turu → K19 OLAY kulvarı (şok çizgileri + rakam enkazı)~~ ✅ telefonda; hüküm açık

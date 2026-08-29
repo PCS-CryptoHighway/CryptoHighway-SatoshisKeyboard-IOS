@@ -189,9 +189,13 @@ struct TerminalValueCard: View {
         // Uçan rakam glifi — bastığın/sildiğin rakamın kendisi kopar.
         let glyph = hit.tone == .heat ? new.last.map(String.init)
                                       : old.last.map(String.init)
+        // K24 — flaş + şok çizgileri geri (hüküm sözlüğü dersi); basamak
+        // çizgi boyunu sürer (K21 yönetmen fikri).
         sparks.burst(
             at: CGPoint(x: unitX, y: 0.40),
-            tone: hit.tone, magnitude: hit.magnitude, glyph: glyph)
+            tone: hit.tone, magnitude: hit.magnitude,
+            digits: max(new.count, 1),
+            glyph: glyph)
         // Akış tıkı — throttle PulseHaptics'te (80ms), yazan parmak boğulmaz.
         PulseHaptics.shared.tick(magnitude: hit.magnitude)
     }

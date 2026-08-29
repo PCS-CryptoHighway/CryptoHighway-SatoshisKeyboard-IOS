@@ -4,6 +4,24 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (19. tur) · K24: ANLAMLILAR GERİ DÖNDÜ — hüküm sözlüğün artık yasa; TELEFONUNDA
+
+**İtiraf:** Sökümde aşırıya kaçtım — senin "ANLAMLI" dediklerini de sildim. Ders artık deftere yasa olarak işlendi, **HÜKÜM SÖZLÜĞÜ:** "vay be" = dokunulmaz · "biraz vay/iyi" = kalır, titizlenilir · **"anlamlı ama vay değil" = KORU VE İŞLE, asla silme** · yalnız nitelemesiz ret ("olmamış/saçma/gürültü") = kaldır. Sen küratörsün — anlamlıları biriktirip vay'a yontuyorsun; bir daha emeğini çöpe atmam. Ve altın verin de deftere girdi: **flaş gidince üzülmen** = yokluk testi — bir öğenin değerinin en sağlam kanıtı. Flaş artık korumalı statüde.
+
+**GERİ KOYULANLAR (şu an telefonunda):**
+1. **KOPMA FLAŞI** — rakamın değiştiği uçta 4 kollu köşeli yıldız (aynen, K18-e hali)
+2. **ŞOK ÇİZGİLERİ** — sayısı bastığın rakamdan (9→4 çizgi), boyu basamaktan ("biraz iyi" halin)
+3. **KOR HİKÂYESİ** — artık uçan RAKAMLARDA yaşıyor: ısı glifi süzülürken hafif yalpalıyor, ömrünün sonunda közleşip kararıyor ("anlamlı"n taşındı, silinmedi)
+4. **BUZ IŞILTISI** — buz glifleri düşerken ara ara ışık yakalıyor ("anlamlı"n taşındı)
+
+**Geri gelmeyenler** (nitelemesiz kalanlar): soyut kıymık, sayı hayaleti, kor süpürmesi, buz çatlağı, sarsıntı, zemin bağı — istersen adını ver, tek tek dönerler.
+
+Sahne şimdi TAM senin kürasyonun: canlanma + uçan rakamlar (kor/buz karakterli) + flaş + çizgiler + tık. Bekçi 20/20 yeşil.
+
+**TELEFONDA:** yaz/sil — üzüldüğün flaş yerinde mi, denge şimdi nasıl?
+
+---
+
 ## 2026-08-29 (18. tur) · K23: HAKLIYDIN — İLK VAY'ını BEN BOĞMUŞUM; sade çekirdek geri döndü, TELEFONUNDA
 
 **Savunmasız itiraf:** "Canlıdaki daha iyi" hükmün doğruydu ve teşhis şu: K18'de vay dediğin şey SADEYDİ (sayı canlanıyor + birkaç rakam uçuyor + parmakta tık). Ben her "vay değil" hükmünü "şiddet yetersiz" diye okuyup ÜSTÜNE katman ekledim: flaş, çizgiler, sarsıntı, zemin tepkisi, hayalet, süpürme, çatlak... Tek vuruşta on şey birden patlar oldu — bu KAKOFONİ: sayı okunmaz, hiçbir an özel değil. Her an şölense şölen yoktur; Balatro'nun gerçek sırrı çoğu anın SAKİN olmasıdır. Ders artık YASA: **"vay değil"e katman ekleyerek cevap vermek yasak; an başına en fazla 1-2 olay.**
