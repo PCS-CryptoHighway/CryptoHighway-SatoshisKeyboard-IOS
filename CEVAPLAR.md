@@ -4,6 +4,24 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (9. tur) · K17: "OLMAMIŞ"LARIN KÖKÜ BULUNDU — kör teslim bitti, üç bug avlandı
+
+Dört "olmamış" hükmün beni yöntem değiştirmeye zorladı ve HAKLIYDIN: ben iki turdur efektleri KENDİ GÖZÜMLE GÖRMEDEN telefonuna yolluyordum. **VİTRİN** kurdum (login'siz gizli test sahnesi) ve ilk kez kendim baktım — "olmamış"ların altından beğeni meselesi değil **ÜÇ GERÇEK BUG** çıktı:
+
+1. **Vitrin senaryosu hiç akmamış** (zamanlayıcı her ekran tazelemesinde sıfırlanıyormuş) — yani önceki testlerimin bir kısmı boş sahneyi ölçmüş.
+2. **Bir zamanlayıcı türü ekranı komple donduruyormuş** (schedule çapası her karede kayıyormuş).
+3. **Uyanıştaki 42 ayrı harf-gölgesi** her karede 42 görüntü-yüzeyi açıp ekranı donduruyormuş — bakım ekibinin "blur pahalı" dersinin kuzeni. Gölge artık tek blokta bile değil, tamamen kalktı (akkor beyazı yeterli vurgu).
+
+**GÖZÜMLE DOĞRULADIM — kanıt fotoğrafları rapor klasöründe:**
+- `K17-KANIT-pulse-glif-zemin.png`: "74,295" canlı; buz kırıkları KÖŞELİ; **silinen "8" rakamları uçuyor** (senin spawn fikrin sahnede)
+- `K17-KANIT-ucan-glifler.png`: "7,429" + kıymık şöleni içinde uçan "5"ler; ızgara + İNCE ufuk (mor bant kuşağı gitti, ışık kapısı çöpe — "gürültü" hükmün yerine geldi)
+
+**Uyanış:** yeni görsel hazır (kelime-korumalı 2 satır — artık ekrandan taşmıyor; yanan harf beyaz akkor → Matrix yeşiline yerleşiyor). Simülatörde bu sahneye özgü bir görüntü-donması gizemi kaldı (5 izolasyon turu — sim'e özgü; deftere mühürledim) ama **telefonda tören zaten ilk sürümden beri çalışıyor** — sen gördün. Gerçek doğrulama senin K18 turunda.
+
+Şu an: Release derleniyor → telefonuna gidiyor. Bildirim gelecek.
+
+---
+
 ## 2026-08-29 (8. tur) · K16 İŞLENDİ — bir İTİRAF + üç güçlendirme (YAMA 1.2)
 
 **İTİRAF (K16-a):** İlk hükmünü YANLIŞ yorumlamışım — "Reader-on-Keyboard gibi" derken perdenin SİYAH ZEMİN atmosferini kastetmişsin; ben beğendiğin harf-yakma animasyonunu çöpe atıp Matrix'e çevirmişim. Ders yasalaştı: "belirsiz hükümde tüm yüzeyi değiştirmek YASAK — hangi parça reddedildi diye sorulur." **Düzeltme:** Matrix uyanıştan çıktı; harf-harf yakma GERİ (artık DOKUNULMAZ); yalnız harf görseli yenilendi: yanan harf BEYAZ AKKOR parlar, yerleşince Matrix yeşiline döner; büyük punto + geniş aralık + arkada odak-çukuru derinliği.
