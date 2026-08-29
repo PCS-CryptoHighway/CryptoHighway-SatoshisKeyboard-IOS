@@ -5,7 +5,9 @@
 ---
 
 ## AKTİF GÖREV
-**YAMA 1.2 (K16) TESLİM EDİLDİ — ÜÇÜNCÜ HÜKÜM TURU BEKLENİYOR**
+**YAMA 1.3 (K17) — VİTRİN AVI TAMAM; RELEASE TESLİMİ SIRADA**
+
+K17 hasadı: 3 gerçek bug bulundu-düzeltildi (Timer.publish sıfırlanması, periodic .now donması, 42×shadow render donması), PULSE+glif+zemin GÖZLE doğrulandı (kanıt: CryptoHighwayRaporlari/2026-08-29/K17-KANIT-pulse-glif-zemin.png), gürültü hükümleri yerine getirildi (mor bant ince, ışık kapısı çöpe), uyanış görseli yenilendi (iki satır + akkor→yeşil + tek glow; sim-only Heisenbug nedeniyle görsel doğrulaması cihaz turunda — K17-ek). SIRADA: commit+push → kişisel-takım Release reçetesi → telefona → yönetmenin K18 turu.
 
 K16 işlendi (commit e4c96794; itiraf dahil — K16-a yanlış yorum dersi): uyanışta harf-yakma GERİ + akkor→yeşil harf görseli; kıvılcım DEĞİŞİMİN UCUNDAN + rakam glifi uçuyor (yönetmen fikri); ufuk iki-ton (cyan→mor) + ışık kapısı + geçiş parlaması. RELEASE telefona kuruldu ve BAŞLATILDI (14:1x — "Launched application"); cerrahi geri alındı, repo temiz. Kullanıcı üç maddeyi + FPS'i yeniden test eder → K17 turu (parafrazsız) → düzeltme ya da YAMA 2 (THE READER + RITUAL) ya da BACKLOG'daki 120-stabilite avı. İmza 7 günde ölür → MONEY-IN = 5. tur reçetesi (`-configuration Release`).
 

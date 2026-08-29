@@ -72,67 +72,93 @@ struct LivingGlassLayer: View {
 
 // MARK: - UYANIŞ töreni
 
-struct AwakeningOverlay: View {
-    /// Uygulama açılışı başına BİR kez — cihaza yazılmaz (her sabah yeni
-    /// uyanış; UserDefaults çapası bilerek YOK, İLK-iddia mührü sınıfı değil).
+/// Uyanış kapısı — uygulama açılışı başına BİR kez bayrağı (cihaza yazılmaz;
+/// her sabah yeni uyanış). View struct'ının DIŞINDA: K17 tanı artığı olarak
+/// @MainActor static üyenin View gövdesiyle etkileşim şüphesi sıfırlanır.
+enum AwakeningGate {
     @MainActor static var hasAwakenedThisLaunch = false
+}
 
+struct AwakeningOverlay: View {
     @State private var litCount = 0
-    @State private var veil: Double = 1.0
+    @State private var curtain: Double = 1.0
     @State private var mantraOpacity: Double = 1.0
     @State private var finished = false
 
     /// Kanon metin — taban mantra (yeni oyuncunun ilk teması; EN+TR lock-step).
     private let mantra = Array(AppLocale.t("lfa.mantra.base"))
 
+    /// K17 kapanışı — v3 (Text concat) ve v4 (AttributedString) SESSİZCE hiç
+    /// çizmedi (vitrin kanıtlı); tek KANITLI çizim yolu v2'nin per-harf
+    /// HStack'iydi (vitrin 14:26 karesi). v5: o iskelet AYNEN + tek kusuru
+    /// olan tek-satır taşması kelime-korumalı İKİ SATIRLA çözüldü.
+    private var lines: [[(ch: String, idx: Int)]] {
+        let words = String(mantra).split(
+            separator: " ", omittingEmptySubsequences: false)
+        let half = mantra.count / 2
+        var firstLine: [Substring] = []
+        var secondLine: [Substring] = []
+        var used = 0
+        for w in words {
+            if used <= half {
+                firstLine.append(w)
+                used += w.count + 1
+            } else {
+                secondLine.append(w)
+            }
+        }
+        var out: [[(ch: String, idx: Int)]] = []
+        var g = 0
+        for lineWords in [firstLine, secondLine] where !lineWords.isEmpty {
+            let line = lineWords.joined(separator: " ")
+            var row: [(ch: String, idx: Int)] = []
+            for c in line {
+                row.append((ch: String(c), idx: g))
+                g += 1
+            }
+            out.append(row)
+            g += 1   // satırlar arasındaki (görünmeyen) boşluk da sayılır
+        }
+        return out
+    }
+
     var body: some View {
         if !finished {
             ZStack {
-                // K16-a — yönetmen hükmü: "ben sadece siyah zeminden bahsetmek
-                // istemiştim... eski hali daha iyiydi." Matrix yağmuru ÇIKTI;
-                // beğenilen HARF-HARF YAKMA animasyonu GERİ (DOKUNULMAZ).
-                // Perdenin atmosferi: düz siyah + merkez odak derinliği.
-                Color.black.ignoresSafeArea()
+                // K16-a: "ben sadece siyah zeminden bahsetmiştim" — perde düz
+                // siyah; beğenilen HARF-HARF yakma DOKUNULMAZ (v2 iskeleti).
+                Color.black.opacity(curtain).ignoresSafeArea()
 
-                // Odak derinliği — harflerin arkasında yumuşak karanlık çukur
-                // (ReaderLoadingView'un radyal dili; "derinlik" hükmüne cevap).
-                RadialGradient(
-                    colors: [Color.black.opacity(0.0),
-                             Color.black.opacity(0.85)],
-                    center: .center,
-                    startRadius: normalize(30),
-                    endRadius: normalize(240)
-                )
-                .ignoresSafeArea()
-
-                // Mantra — harf harf YANAR (K16-a: animasyon dokunulmaz).
-                // Harf görseli yenilendi (K15-a "iğrenç" hükmü): yanma ANI
-                // Matrix baş-karakteri gibi BEYAZ parlar, yerleşince yağmurun
-                // yeşiline (brandTunes400) döner; geniş tracking nefes verir.
-                HStack(spacing: 0) {
-                    ForEach(mantra.indices, id: \.self) { i in
-                        let lit = i < litCount
-                        let isEmber = i == litCount - 1   // en son yanan — akkor
-                        Text(String(mantra[i]))
-                            .font(.system(
-                                size: normalize(19), weight: .black,
-                                design: .monospaced))
-                            .tracking(normalize(3))
-                            .foregroundStyle(
-                                isEmber ? Color.white
-                                    : Color.brandTunes400.opacity(lit ? 0.92 : 0))
-                            .shadow(
-                                color: (isEmber ? Color.white : Color.brandTunes400)
-                                    .opacity(lit ? 0.55 : 0),
-                                radius: normalize(isEmber ? 10 : 5))
-                            .animation(RDLMotion.state, value: litCount)
+                // Yakma dili (K15-a onarımı): yanan uç BEYAZ AKKOR, yerleşen
+                // Matrix yeşili; sönük harf görünmez.
+                // 🔴 K17 KÖK BULGU: 42 per-harf .shadow = 42 offscreen yüzey
+                // × ~14 tick/sn → render sunucusu DONUYOR (chamber'ın blur
+                // dersinin kuzeni). Glow BLOKA TEK shadow olarak iner; akkor
+                // vurgusu salt renkle (beyaz zaten baskın).
+                VStack(spacing: normalizeHeight(8)) {
+                    ForEach(0..<lines.count, id: \.self) { li in
+                        HStack(spacing: 1) {
+                            ForEach(lines[li], id: \.idx) { item in
+                                let lit = item.idx < litCount
+                                let ember = item.idx == litCount - 1
+                                Text(verbatim: item.ch)
+                                    .font(.system(
+                                        size: normalize(19), weight: .black,
+                                        design: .monospaced))
+                                    .foregroundStyle(
+                                        ember ? Color.white
+                                            : Color.brandTunes400
+                                                .opacity(lit ? 0.92 : 0))
+                            }
+                        }
                     }
                 }
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, normalizeWidth(20))
+                // K17 nöbet dersi (offscreen_census): blok shadow da BÜYÜK
+                // offscreen yüzeydir — kalktı. Akkor beyazı yeterli vurgu;
+                // cihazda da bedavaya akıcılık.
+                .padding(.horizontal, normalizeWidth(16))
                 .opacity(mantraOpacity)
             }
-            .opacity(veil)
             .contentShape(Rectangle())
             .onTapGesture { finish(skipped: true) }   // oyuncu atlayabilir
             .onAppear { start() }
@@ -140,13 +166,18 @@ struct AwakeningOverlay: View {
     }
 
     private func start() {
+        // K17 tanı zinciri: sim'de ses/haptik/DisplayLink dokunuşları SwiftUI
+        // render'ını DONDURUYOR (kanıt: DenemePerde saf-SwiftUI akarken tören
+        // donuk). Simülatörde ÜÇ DUYUNUN yalnız GÖZÜ çalışır; cihazda tam set.
+        #if !targetEnvironment(simulator)
         // Kalp atışı — perde karanlıkken iki vuruş (uyanışın nabzı).
         PulseHaptics.shared.heartbeat(beats: 2)
-        // ÜÇ DUYU yasası (three_senses): göz harfleri, parmak kalbi aldı —
-        // kulak mantranın dub bas vuruşunu alır (sfx_mantra, kanon ses).
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+        // ÜÇ DUYU yasası: kulak mantranın dub bas vuruşunu alır (kanon ses);
+        // ARKA kuyruktan (CoreAudio main'i rehin almasın).
+        DispatchQueue.global(qos: .userInitiated).asyncAfter(deadline: .now() + 0.55) {
             SFXManager.shared.playEnhanced(ActionSound.mantra, haptic: .light)
         }
+        #endif
 
         let rm = UIAccessibility.isReduceMotionEnabled
         // Harf yakma temposu RDL stagger sözlüğünden (K16-a: zamanlama eski).
@@ -167,10 +198,18 @@ struct AwakeningOverlay: View {
     private func finish(skipped: Bool) {
         guard !finished else { return }
         // Perde + mantra birlikte söner — Terminal altından ışıldar.
-        RDLMotion.akici(RDLMotion.ceremony) {
-            veil = 0
+        // Sim'de akici'nin FrameRatePump'ı (CADisplayLink) atlanır (K17 tanısı).
+        #if targetEnvironment(simulator)
+        withAnimation(RDLMotion.ceremony) {
+            curtain = 0
             mantraOpacity = 0
         }
+        #else
+        RDLMotion.akici(RDLMotion.ceremony) {
+            curtain = 0
+            mantraOpacity = 0
+        }
+        #endif
         DispatchQueue.main.asyncAfter(deadline: .now() + (skipped ? 0.3 : 0.95)) {
             finished = true
         }
@@ -186,10 +225,10 @@ struct AwakeningHost: View {
             if show { AwakeningOverlay() }
         }
         .onAppear {
-            guard !AwakeningOverlay.hasAwakenedThisLaunch,
+            guard !AwakeningGate.hasAwakenedThisLaunch,
                   EffectsSettings.celebrationsOn
             else { return }
-            AwakeningOverlay.hasAwakenedThisLaunch = true
+            AwakeningGate.hasAwakenedThisLaunch = true
             show = true
         }
     }

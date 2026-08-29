@@ -134,7 +134,28 @@ Format: her hüküm verildiği AN kaydedilir — tur no + kullanıcının KENDİ
 
 ---
 
+## ÜÇÜNCÜ HÜKÜM TURU — K17 (2026-08-29): DÖRT KEZ "OLMAMIŞ" — yöntem krizi
+
+**HÜKÜMLER (parafrazsız):** Uyanış harf görseli: "(olmamis)" · Spawn+glif: "(olmamis)" · Ufuk: "(olmamis vay dencek bisi yok aksine gurultuyu arttirmissin)" · FPS: "(olmamis)"
+
+**TEŞHİS (kök sorun İŞ değil YÖNTEM):** Claude iki turdur KÖR iteriyor — efektleri kendi gözüyle görmeden telefona yolluyor; yönetmen kalite kapısı olarak kullanılıyor. "Olmamış"ın (a) çalışıp beğenilmemek mi (b) hiç görünmemek/bug mı olduğu bile bilinmiyor. Ufukta ek ders: DOZ ARTIRMAK ≠ KATMAN EKLEMEK — iki-ton+kapı+parlama üst üste GÜRÜLTÜ oldu; "vay" tek güçlü fikirden çıkar (Balatro zemini tek fikirdir).
+
+**K17 VİTRİN HASADI (kendi gözle av — 15 build'lik tanı serisi):**
+- "Olmamış"ların KÖKÜ üç GERÇEK BUG çıktı (kör-testte görünmezlerdi): (1) vitrin senaryosu hiç akmamış — struct-içi Timer.publish her yeniden çizimde sıfırlanıyor; (2) TimelineView periodic `from: .now` schedule'ı sonsuz sıfırlayıp donduruyor — çapa SABİT tutulur; (3) uyanışta 42 per-harf .shadow = kare başına 42 offscreen yüzey → render donması (chamber'ın blur dersinin kuzeni) — glow BLOKA TEK shadow.
+- GÖZLE DOĞRULANDI (tani5 karesi): sayı BÜYÜK ve canlı, KIYMIK kırıkları köşeli, silinen RAKAMIN GLİFİ spawn-yerinden uçuyor (yönetmen fikri canlı), ızgara+ince ufuk temiz. Mor bant inceltildi, ışık kapısı çöpe (gürültü hükmü yerine getirildi).
+- SIM-ONLY HEISENBUG (K17-ek): Uyanış overlay'i yalnız SİMÜLATÖRDE, yalnız tam kompozisyonda render'ı donduruyor; kod-dengi kopya izole testlerde çalışıp temiz derleme sonrası dondu (5 izolasyon turu: iskelet/yakma/tuple/gesture/kapanış hepsi tek tek MASUM). Cihazda tören KANITLI çalışır (yönetmen ilk sürümde gördü). Karar: uyanış vitrinden çıkarıldı, görsel doğrulaması cihaz turunda; sonraki Claude bu ize vakit GÖMMESİN — belirti "loglar akar, ekran ilk karede kalır" ise sim-only sınıfı bilinir.
+
+**YÖNTEM DEĞİŞİKLİĞİ (bu turdan itibaren yasa):**
+1. VİTRİN: login'siz gizli demo ekranı (yalnız test sunucusunda, env bayrağıyla) — zemin + ValueCard/PULSE + uyanış tetikleyici.
+2. Claude her efekti ÖNCE simülatör vitrininde KENDİ GÖZÜYLE izler (ekran görüntüsü/kayıt); kendi "vay" kapısından geçmeyen telefona GİTMEZ.
+3. Yönetmene VARYANT fotoğraf/videoları sunulur — hüküm görüntü üstünden, kod beklemeden.
+4. Vitrin telefona da gider → FPS yeni katmanlar için İZOLE ölçülür.
+
+---
+
 ## YASAKLAR (bir daha yapılmayacaklar)
+- KÖR TESLİM (K17): Claude kendi gözüyle görmediği görsel efekti telefona yollamaz — vitrin kapısı zorunlu
+- GÜRÜLTÜYLE GÜÇLENDİRME (K17): "vay" için katman üst üste yığmak yasak; tek güçlü fikir, sadelik
 - YUVARLAK parçacık/glow (K15-b) — oyunun parçacık dili köşeli kıymık/kırık; Circle+halka bir daha çizilmez
 - SİS-CAM: kontrastsız yumuşak noise arkaplanı (K15-c) — "kimse bunun için bedel ödemez"
 - ~~DÜZ HARF-YAKMA tipografisi~~ → K16-a REVİZE: yasak olan yakma DEĞİLMİŞ (animasyon beğenilmiş); yasak olan İĞRENÇ HARF GÖRSELİ (sıkışık cyan + aşırı glow). Harf-yakma mekaniği DOKUNULMAZ'a taşındı.

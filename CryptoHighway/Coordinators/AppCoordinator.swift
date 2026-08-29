@@ -62,6 +62,18 @@ final class AppCoordinator: Coordinator {
         // Dil default'unu (cihaz dili/bölgesi → tr/en) ilk render'dan ÖNCE
         // hesaplat — LanguageManager.init app_language anahtarını set eder.
         _ = LanguageManager.shared
+        // VİTRİN KAPISI (K17 — kör-teslim yasağı): yalnız CHW_VITRIN=1 ortam
+        // değişkeniyle açılır; stüdyonun görsel sistemleri KENDİ GÖZÜYLE
+        // gördüğü login'siz sahne. Bayraksız yol BİREBİR bugünkü akış
+        // (session/telemetri zinciri bu dalda hiç başlatılmaz — kirletmez).
+        if ProcessInfo.processInfo.environment["CHW_VITRIN"] == "1" {
+            NSLog("CHW_VITRIN: AKTIF — vitrin sahnesi kuruluyor")
+            let host = UIHostingController(rootView: VitrinView())
+            window?.rootViewController = host
+            window?.makeKeyAndVisible()
+            return
+        }
+        NSLog("CHW_VITRIN: kapalı — normal akış")
         SessionManager.shared.start()
         disclaimerVM.fetchDisclaimer()
         self.observePhaseAndRoute()

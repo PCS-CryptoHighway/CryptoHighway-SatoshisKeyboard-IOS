@@ -34,7 +34,9 @@ static float lg_line(float d, float w) {
     float2 size = max(bounds.zw, float2(1.0, 1.0));
     float2 uv = (position - bounds.xy) / size;
 
-    const float HORIZON = 0.38;
+    // K17 vitrin bulgusu: 0.38 ufuk, amblemin (y≈0.34) içinden geçiyordu —
+    // bant+halka çakışması gürültünün parçasıydı. Aşağı alındı.
+    const float HORIZON = 0.46;
     float e = clamp(energy, 0.0, 1.0);
     float amp = mix(0.72, 1.0, clamp(breath, 0.0, 1.0));
 
@@ -62,31 +64,29 @@ static float lg_line(float d, float w) {
         float gridGlow = grid * depthFade * edgeFade * (0.10 + 0.24 * e) * amp;
 
         // GEÇİŞ PARLAMASI — yakın plandaki yatay şerit altımızdan kayarken
-        // kısa bir an ekstra yanar (hız hissi; tek fract, ek maliyet ~0).
+        // hafifçe yanar (hız hissi); K17: doz kısıldı (gürültü hükmü).
         float passing = hLine * smoothstep(0.30, 0.55, depth)
-            * (0.12 + 0.18 * e) * amp;
+            * (0.07 + 0.10 * e) * amp;
 
         // Renk: ufka doğru MOR, öne doğru CYAN (retrowave iki-tonu).
         float depthMix = smoothstep(0.0, 0.45, depth);
         float3 gridCol = mix(farCol, nearCol, depthMix);
         acc += gridCol * (gridGlow + passing);
 
-        // Ufuk şeridi — yolun sonundaki şehir ışığı (mor ağırlıklı, doz ↑).
-        float horizonBand = 1.0 - smoothstep(0.0, 0.055, depth);
-        acc += farCol * horizonBand * (0.16 + 0.26 * e) * amp;
+        // Ufuk şeridi — K17: "mor bant ekranı bölüyordu" → İNCE ve sakin
+        // bir ufuk çizgisine indirildi (şehir ışığı fısıltısı, kuşak değil).
+        float horizonBand = 1.0 - smoothstep(0.0, 0.028, depth);
+        acc += farCol * horizonBand * (0.06 + 0.10 * e) * amp;
     } else {
-        // ── GÖK: derin karanlık + ufka inen mor ışıma ───────────────────
-        float skyDrop = smoothstep(HORIZON - 0.18, HORIZON, uv.y);
-        acc += farCol * skyDrop * (0.05 + 0.09 * e) * amp;
+        // ── GÖK: derin karanlık + ufka inen çok hafif mor ışıma ─────────
+        float skyDrop = smoothstep(HORIZON - 0.14, HORIZON, uv.y);
+        acc += farCol * skyDrop * (0.03 + 0.05 * e) * amp;
     }
 
-    // ── IŞIK KAPISI — ufkun merkezinde dikey sütun (nefesle yaşar) ──────
-    // Yolun sonundaki hedef; gövdesi ufkun iki yanına kısa uzanır.
-    float gateX = 1.0 - smoothstep(0.0, 0.028 + 0.010 * amp, fabs(uv.x - 0.5));
-    float gateY = 1.0 - smoothstep(0.0, 0.16, fabs(uv.y - HORIZON));
-    float gate = gateX * gateY * (0.20 + 0.26 * e) * amp;
-    acc += mix(nearCol, farCol, 0.5) * gate;
+    // K17 — IŞIK KAPISI ÇÖPE: amblem halkalarıyla çakışıyordu, "gürültüyü
+    // artırmışsın" hükmünün ana kaynağıydı. Tek güçlü fikir yasası: zemin
+    // = IZGARA + ince ufuk. (YASAKLAR: gürültüyle güçlendirme.)
 
-    float a = clamp(max(max(acc.r, acc.g), acc.b), 0.0, 0.38);
+    float a = clamp(max(max(acc.r, acc.g), acc.b), 0.0, 0.34);
     return half4(half3(acc), half(a));       // premultiplied — temiz katman
 }

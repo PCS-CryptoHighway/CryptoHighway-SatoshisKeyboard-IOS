@@ -85,8 +85,20 @@ final class PulseHaptics {
 
     private init() {}
 
+    /// K17 vitrin tanısı: simülatörde CHHapticEngine/CoreAudio zinciri SwiftUI
+    /// render sunucusunu DONDURUYOR (ekran ilk karede kalıyor; loglar akmaya
+    /// devam ediyor — sinsi). Simülatörde titreşim zaten yok: tüm desenler
+    /// no-op. GERÇEK CİHAZ DAVRANIŞI BİREBİR AYNI.
+    private var simulatorNoop: Bool {
+        #if targetEnvironment(simulator)
+        return true
+        #else
+        return false
+        #endif
+    }
+
     /// Toggle guard — SFXManager.hapticEnabled'a HapticManager.fire ile aynı saygı.
-    private var enabled: Bool { SFXManager.shared.hapticEnabled }
+    private var enabled: Bool { !simulatorNoop && SFXManager.shared.hapticEnabled }
 
     private func runningEngine() -> CHHapticEngine? {
         guard supportsHaptics else { return nil }
@@ -126,6 +138,7 @@ final class PulseHaptics {
     /// Akış tıkı — değer değişiminde şiddet-ölçekli tek mikro vuruş.
     /// 80ms throttle: numpad'de hızlı yazan parmak titreşim seline boğulmaz.
     func tick(magnitude: Double) {
+        guard !simulatorNoop else { return }
         let now = Date()
         guard now.timeIntervalSince(lastTick) > 0.08 else { return }
         lastTick = now
@@ -148,6 +161,7 @@ final class PulseHaptics {
     /// Crescendo — kazanç serisinin yükselen nabzı (0.9s, yumuşak→tok).
     /// PULSE'ta büyük artışlarda; ileride LFA koşusu da kullanabilir.
     func crescendo(magnitude: Double) {
+        guard !simulatorNoop else { return }
         guard supportsHaptics else {
             HapticManager.fire(.heavy)
             return
@@ -172,6 +186,7 @@ final class PulseHaptics {
     /// Kalp atışı — LIVING GLASS "uyanış" açılışının nabzı. lub-DUB × vuruş.
     /// Süre kısa ve TEK ATIŞ (tören bitince biter; döngü yok).
     func heartbeat(beats: Int = 2, bpm: Double = 52) {
+        guard !simulatorNoop else { return }
         guard supportsHaptics else {
             HapticManager.fire(.heavy)
             return
@@ -204,6 +219,7 @@ final class PulseHaptics {
     /// (THE HURT'un dünyası değil — onun draması RealizePop'ta; bu yalnız
     /// akıştaki soğuma. Kısa, yargısız, tek atış.)
     func freeze(magnitude: Double) {
+        guard !simulatorNoop else { return }
         guard supportsHaptics else {
             HapticManager.fire(.rigid)
             return
