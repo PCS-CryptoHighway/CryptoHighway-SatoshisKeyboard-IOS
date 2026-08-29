@@ -15,8 +15,52 @@
 //  renkler kanondan (doktrin accent'i chamber'dan gelir); shadow/blur YOK.
 //
 
+import CoreMotion
 import SwiftUI
 import UIKit
+
+// MARK: - K29 · Bakış motoru (MLBB kostüm-kartı paralaksı)
+
+/// Telefonun eğimini ustanın BAKIŞINA çevirir. Ekrana girişteki tutuş NÖTR
+/// referanstır (MLBB hissi: nasıl tutarsan tut, oradan sapma takip edilir).
+/// Cihaz-only (K17 sim-duyarlılığı: sim'de donanım dokunuşu yok → gaze=0,
+/// mevcut görünüm birebir). Ekrandan çıkınca durur (pil); reduceMotion'da
+/// hiç başlamaz. 30Hz + üstel yumuşatma — sarsak değil, süzülen bakış.
+@MainActor
+final class GazeMotion: ObservableObject {
+    @Published private(set) var gaze: CGVector = .zero
+    private let manager = CMMotionManager()
+    private var neutral: (roll: Double, pitch: Double)?
+
+    func start() {
+        #if !targetEnvironment(simulator)
+        guard manager.isDeviceMotionAvailable,
+              !UIAccessibility.isReduceMotionEnabled else { return }
+        manager.deviceMotionUpdateInterval = 1.0 / 30.0
+        manager.startDeviceMotionUpdates(to: .main) { [weak self] dm, _ in
+            guard let self, let a = dm?.attitude else { return }
+            if self.neutral == nil { self.neutral = (a.roll, a.pitch) }
+            guard let n = self.neutral else { return }
+            // ±0.5 rad (~29°) sapma tam bakış sayılır; ötesi kırpılır.
+            let hedef = CGVector(
+                dx: max(-1, min(1, (a.roll - n.roll) / 0.5)),
+                dy: max(-1, min(1, (a.pitch - n.pitch) / 0.5)))
+            // Üstel yumuşatma — bakış süzülür, titremez.
+            self.gaze = CGVector(
+                dx: self.gaze.dx + (hedef.dx - self.gaze.dx) * 0.18,
+                dy: self.gaze.dy + (hedef.dy - self.gaze.dy) * 0.18)
+        }
+        #endif
+    }
+
+    func stop() {
+        #if !targetEnvironment(simulator)
+        manager.stopDeviceMotionUpdates()
+        #endif
+        neutral = nil
+        gaze = .zero
+    }
+}
 
 struct ReaderPresence: View {
     var phase: ChamberPhase
@@ -24,6 +68,9 @@ struct ReaderPresence: View {
     var accent: Color = .brandCyan
 
     private var reduceMotion: Bool { UIAccessibility.isReduceMotionEnabled }
+
+    // K29 — bakış motoru: usta telefonun eğimiyle SENİ takip eder.
+    @StateObject private var gazeMotion = GazeMotion()
 
     /// Faz → varlık eşlemesi: usta uzaktan gelir, doruğa doğru karşına diker.
     private var presence: (opacity: Double, scale: CGFloat, lift: CGFloat) {
@@ -45,13 +92,20 @@ struct ReaderPresence: View {
             let t = tl.date.timeIntervalSinceReferenceDate
             GeometryReader { geo in
                 let w = geo.size.width, h = geo.size.height
-                ReaderFigure(variant: .kapuson, time: t, accent: accent)
+                ReaderFigure(
+                    variant: .kapuson, time: t, accent: accent,
+                    gaze: gazeMotion.gaze)
                     .frame(width: w * 0.52, height: w * 0.56)
                     .scaleEffect(presence.scale)
                     .opacity(presence.opacity)
                     .position(
                         x: w * 0.5,
                         y: h * 0.30 + presence.lift)
+                    // K29 — MLBB paralaksı: figür de eğimle ÇOK hafif kayar
+                    // (derinlik hissi; göz kayması bunun üstüne biner).
+                    .offset(
+                        x: gazeMotion.gaze.dx * 6,
+                        y: gazeMotion.gaze.dy * 4)
                     // Yaklaşma geçişi — faz değişiminde yumuşak yay
                     // (COARSE, faz frekansı; per-tap değil).
                     .animation(RDLMotion.panel, value: phase)
@@ -59,5 +113,8 @@ struct ReaderPresence: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        // K29 — bakış yalnız usta sahnedeyken yaşar (pil disiplini).
+        .onAppear { gazeMotion.start() }
+        .onDisappear { gazeMotion.stop() }
     }
 }

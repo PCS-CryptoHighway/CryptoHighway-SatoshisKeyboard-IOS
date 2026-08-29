@@ -35,6 +35,10 @@ struct ReaderFigure: View {
     var time: TimeInterval
     /// Doktrin rengi — Doctrine threads the chrome (yoksa nötr cyan).
     var accent: Color = .brandCyan
+    /// K29 — BAKIŞ (yönetmen fikri, MLBB kostüm-kartı paralaksı): telefonun
+    /// eğimi [-1,1]² olarak gelir; gözbebeği kuyunun içinde takip eder.
+    /// Default .zero → önceki çizim BİT-FOR-BİT (mevcut bozulmaz — K29).
+    var gaze: CGVector = .zero
 
     var body: some View {
         Canvas(rendersAsynchronously: false) { ctx, size in
@@ -139,7 +143,11 @@ struct ReaderFigure: View {
         ctx.fill(face, with: .color(Color.black.opacity(0.95)))
 
         // Tek göz — hafif sağda (simetri POZ verir, asimetri BAKAR).
-        let eyeC = CGPoint(x: cx + w * 0.035, y: faceC.y)
+        // K29 — göz eğimi TAKİP EDER: kuyunun içinde sınırlı kayma
+        // (taşma yok; gaze=.zero'da eski konum birebir).
+        let eyeC = CGPoint(
+            x: cx + w * 0.035 + gaze.dx * w * 0.022,
+            y: faceC.y + gaze.dy * h * 0.014)
         let halo = Path(ellipseIn: CGRect(
             x: eyeC.x - w * 0.045, y: eyeC.y - w * 0.045,
             width: w * 0.09, height: w * 0.09))

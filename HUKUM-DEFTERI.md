@@ -266,6 +266,10 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 **UYGULAMA (teslim 1):** TVC'ye sparks bağı geri kuruldu → PulseKit K24 dilinde rafta beklediği için Kademe 2+3+4 (uçan rakamlar + KOPMA FLAŞI + şok çizgileri) tek bağla döndü; uyanış (NewTerminalView overlay) + ufuk zemini (FocusChamber) raftan geri; bekçi K18 tam sahne listesine döndü. Sıradaki teslimler (durmadan): THE READER (stüdyo seçimi V2 KAPÜŞON ile ilerlenir — K28 "kafamıza göre" yetkisi; yönetmen değiştirirse döneriz) + RITUAL → THE GATE + ONE LANGUAGE.
 
+**K29 (2026-08-30, parafrazsız — YÖNETMEN FİKRİ):** "bu ustani gozu telefonun hareketine gore bizi takip etse ama mevcut hareketleri ayni hissiyati verse yine mevcutu bozmadan yapabilir misin zaten mevcutta gozu oynamior gibi hissediyorum dogru mu? MLBB event kostum artlarinda oluyor mesela dedigim animasyon gucu"
+
+**DÜRÜST CEVAP KAYDI:** His doğru — göz SABİTTİ (yalnız parıltı nabzı + figür nefesi vardı; bakış yoktu). **YAPILAN:** MLBB kostüm-kartı paralaksı — CoreMotion jiroskop (roll/pitch, ekrana girişteki tutuş NÖTR referans) → gözbebeği kuyunun içinde eğimi takip eder + figüre çok hafif paralaks. Mevcut bozulmadı: ReaderFigure'e `gaze` paramı (default .zero = bit-for-bit eski çizim); nefes/nabız/faz-yaklaşması aynen. Sim'de jiroskop yok → gaze sıfır (K17 sim-duyarlılığı: donanım dokunuşu cihaz-only sarmalda); reduceMotion → kapalı; ekrandan çıkınca motion durur (pil).
+
 ---
 
 ## YASAKLAR (bir daha yapılmayacaklar)

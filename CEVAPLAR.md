@@ -4,6 +4,23 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-30 (26. tur) · K29: USTANIN GÖZÜ ARTIK SENİ TAKİP EDİYOR (MLBB paralaksı) — TELEFONUNDA
+
+**Sorunun dürüst cevabı: HİSSİN DOĞRUYDU.** Göz oynamıyordu — sabit konumdaydı; yalnız parıltısı yavaş nabız atıyor, figür nefes alıyordu. "Bakma" yoktu.
+
+**Fikrin uygulandı (mevcut BOZULMADAN):** Telefonun jiroskopu okunuyor — ekrana girdiğindeki tutuşun NÖTR kabul ediliyor (MLBB kostüm kartı hissi: nasıl tutarsan tut, oradan sapınca takip başlar). Telefonu eğdikçe:
+- **Gözbebeği kuyunun içinde** eğim yönüne kayıyor (sınırlı — taşmaz), süzülerek (titrek değil, yumuşatılmış)
+- **Figürün tamamı** çok hafif paralaks yapıyor (derinlik hissi — göz kayması üstüne biner)
+Mevcut her şey aynen: nefes, göz nabzı, faz yaklaşması, doktrin rengi. Erişilebilirlik "Reduce Motion" açıksa takip hiç başlamıyor; ekrandan çıkınca jiroskop kapanıyor (pil).
+
+**Dürüst sınır:** Simülatörde jiroskop yok — bu his yalnız TELEFONDA yaşar (sim karesi "mevcut bozulmadı" kanıtı olarak alındı, görünüm öncekiyle birebir).
+
+**TELEFONDA DENE:** Dōjō'ya gir ya da LFA seansı aç → telefonu yavaşça sağa-sola/öne-arkaya eğ → ustanın gözünün SENİ izlediğini gör. Hükmün: MLBB hissi geldi mi?
+
+**SIRADA (durmadan):** RITUAL — günlük doktrin mührü + sigil + ustanın nadir onayı.
+
+---
+
 ## 2026-08-30 (25. tur) · TESLİM 2: THE READER OYUNDA — usta artık seansında yaşıyor; TELEFONUNDA
 
 **Durmadan zincirinin ikinci halkası indi.** Kapüşonlu usta (V2 — yüzü asla görünmez; karanlık kuyu + tek göz) artık oyunun İKİ seans yüzeyinde yaşıyor:
