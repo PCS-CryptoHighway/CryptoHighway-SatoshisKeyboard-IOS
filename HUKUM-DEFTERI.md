@@ -81,6 +81,11 @@ Format: her hüküm verildiği AN kaydedilir — tur no + kullanıcının KENDİ
 **ENGEL:** Canlı kimlik override'ıyla build hamlesi otomatik güvenlik sınıflandırıcısınca durduruldu ("canlıya yazma" freni). Freni dolambaçla aşmak yasak → durduk, karar kullanıcıya bırakıldı (CEVAPLAR.md: 2 dk'lık Xcode yolu ya da `/permissions` ile xcodebuild izni + MONEY-IN).
 **DERS:** Üç kapı ayrı ayrı tanınmalı: (1) Apple imza duvarı (hesap), (2) cihaz erişimi (devicectl — ÇÖZÜLDÜ), (3) oturum güvenlik freni (canlı-kimlik işlemleri). Sonraki Claude: kullanıcı izni açıkça verirse (permissions kuralı) canlı-kimlik yolu bakım ekibinin STANDART akışıdır, tabu değildir.
 
+### Tur K14-c — TESLİM ZAFERİ (2026-08-29): kişisel-takım yolu İKİ İKON'u indirdi
+**AKIŞ:** Kullanıcı kablo bağladı ("İki ikon... kablo bagladim bunun icin") → Claude Xcode'u açtı, kullanıcı Apple ID ekledi ("ekledim.") → hesap PERSONAL TEAM çıktı (8W4KPXA34J "Intentional Reader"; CB27R6K37R değil) → dört hamlelik imza reçetesi (DURUM.md 5. tur bloğunda BİREBİR): entitlements boşalt + pbxproj'den 4 StoreKit satırı çıkar + CİHAZ-HEDEFLİ build (generic değil — cihaz kaydını bu tetikler) + devicectl install → **BUILD SUCCEEDED, kurulum OK.** Geçici dosyalar git checkout ile geri alındı (commit'lenmedi — feat merge'ünde yetenekler bozulmasın).
+**SON KAPI:** launch "profile not trusted" dedi — Ayarlar>VPN ve Cihaz Yönetimi>Güven adımı YALNIZ telefon sahibinindir; Apple bunu otomasyona kapatır. Kullanıcıya bildirimle bırakıldı.
+**DERSLER:** (1) "Team has no devices" hatasının ilacı cihaz-hedefli build'dir; (2) IAP yetenek türetimi entitlements'tan değil AÇIK StoreKit link'inden gelir; (3) kişisel takım = 7 günlük imza + Apple-girişi/push/IAP kırpık — PBE için yeterli, kalıcı çözüm CB27R6K37R hesabı; (4) teslim gerçekleşene dek kullanıcı sabırsızlanır ve HAKLIDIR — her aşamada bildirim at.
+
 ---
 
 ## YASAKLAR (bir daha yapılmayacaklar)

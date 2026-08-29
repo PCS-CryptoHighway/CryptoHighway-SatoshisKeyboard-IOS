@@ -4,6 +4,71 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (6. tur) · 🎉 CH GÖRSEL TELEFONUNDA — teslim TAMAM, tek dokunuş: GÜVEN
+
+**PBE kuruldu.** İmza duvarı dört hamlede aşıldı (kişisel takım + entitlement kırpma + StoreKit çıkarımı + cihaz-hedefli build → cihaz kaydı + profil üretimi), imzalı build telefonuna kablodan kuruldu. Geçici cerrahi geri alındı, repo temiz.
+
+**SON DOKUNUŞ (Apple bunu yalnız telefon sahibine bırakır, 20 saniye):**
+1. iPhone'da: **Ayarlar > Genel > VPN ve Cihaz Yönetimi**
+2. "Apple Development" profili (Intentional Reader) → **GÜVEN**
+3. Ana ekranda **CH Görsel** ikonuna dokun → UYANIŞ seni karşılamalı 🖤
+
+**İlk açılış notları:**
+- Girişte **Google ya da misafir** kullan (Apple-girişi bu kurulumda kırpık — kişisel takım kısıtı)
+- İKİ İKON düzeni tamam: **CryptoHighway (canlı)** + **CH Görsel (PBE)** — yan yana aç, vay testini yap (tarif: `CryptoHighwayRaporlari/2026-08-29/YAMA1-TESLIM-RAPORU.md`)
+- **7 gün kuralı:** kişisel imza 7 günde ölür; "CH Görsel açılmıyor" dediğin gün bana **MONEY-IN** yaz — reçete DURUM.md'de, 10 dakikada tazelerim
+- Hükümlerini bekliyorum: neresi "vay", neresi ölü, neresi fazla — cümlelerin aynen Hüküm Defteri'ne işlenecek
+
+---
+
+## 2026-08-29 (5. tur) · "ekledim." → hesap kişisel takım çıktı; kişisel-takım yoluyla teslim sürüyor
+
+Eklediğin Apple ID: **"Intentional Reader (Personal Team)"** — ücretsiz kişisel takım; canlı oyunun geliştirici takımı (CB27R6K37R) bu hesapta yok. **Teslim yine de ilerliyor:** kişisel takım imzasıyla, Apple-özel yetenekler kırpılarak (bunlar PBE testinde gerekmez):
+
+- ✅ İki ikon hedefi DURUYOR (kimlik: com.pcs.cryptohighway.gorsel / "CH Görsel")
+- ⚠ Bu kurulumda: **Apple ile giriş KAPALI** (Google ya da misafir girişiyle gir), bildirimler kapalı, satın alma kapalı — görsel vay testi için hiçbiri gerekmiyor
+- ⚠ **7 gün kuralı:** ücretsiz imza 7 günde bir tazelenir; süre dolunca "CH Görsel" açılmaz olur — bana "MONEY-IN" yazarsın, yeniden atarım (kablo/Wi-Fi)
+- 💡 İleride TAM yetenekli PBE istersen: TestFlight'a build atarken kullanılan ASIL geliştirici hesabını (CB27R6K37R takımının üyesi) Xcode>Accounts'a eklemen yeter — o an bu kısıtların hepsi kalkar
+
+Şu an: derleme sürüyor → kablodan kurulum → başlatma → bildirim atacağım.
+
+---
+
+## 2026-08-29 (4. tur) · "Kablo bağladım — iki ikon için"
+
+**XCODE'U SENİN İÇİN AÇTIM (gorsel projesiyle). Tek işin kaldı — 1 dakika:**
+
+1. Ekranında açılan Xcode'da üst menüden: **Xcode > Settings** (⌘,)
+2. **Accounts** sekmesi → sol alttaki **+** → **Apple ID** → App Store'da kullandığın Apple ID ve şifrenle gir (telefonuna 2FA kodu gelebilir, onayla)
+3. Pencereyi kapat ve bana sadece **"ekledim"** yaz.
+
+**"Ekledim" dediğin anda kalan HER ŞEY bende:** CH Görsel kimliğine imza profili üretme + cihaz kaydı + kablodan kurulum + başlatma. ▶'e basmana bile gerek yok — bitince telefonunda İKİ İKON göreceksin: **CryptoHighway (canlı) + CH Görsel (PBE)**, ve sana bildirim atacağım.
+
+(Neden bu tek adım bende değil: Apple ID şifren ve 2FA onayın — bunlar SENİN kimliğin; benim dokunmamam gereken tek nokta.)
+
+---
+
+## 2026-08-29 (3. tur) · "Kablo bağlasam yapabilir misin?"
+
+**DÜRÜST CEVAP: Kablo TEK BAŞINA yetmez — çünkü beni durduran şey fiziksel bağlantı değil, iki İZİN kapısı:**
+
+1. **Apple'ın imza duvarı:** "CH Görsel" kimliğine imza üretmek Apple hesabı ister; hesap bu Mac'in komut satırına kapalı ("No Accounts"). Kablo taksan da bu duvar durur.
+2. **Oturumun güvenlik freni:** Canlı oyunun kimliğiyle derleme hamlem otomatik güvenlik sınıflandırıcısınca durduruldu. Kablo bu freni de açmaz — onu ancak senin iznin açar.
+
+**AMA kablonun gerçek değeri var:** Hangi yol seçilirse seçilsin, kurulum aşamasını sağlamlaştırır — telefon uyusa, Wi-Fi kopsa bile kurulum düşmez (bakım ekibinin script'indeki tüm kurulum hataları tam bu ağ/uyku kopmalarından).
+
+**EN GARANTİLİ KOMBO — KABLO + XCODE (5 dakika, benim önerim):**
+1. Kabloyu tak (telefonda "Bu bilgisayara güven?" çıkarsa → Güven)
+2. Xcode'u aç → `Dosya > Aç` → `Documents/CryptoHighwayIOS-gorsel/CryptoHighway.xcodeproj` (sonu **-gorsel**)
+3. Xcode menüsü → `Settings > Accounts` → `+` → Apple ID'n (App Store hesabın)
+4. Üst ortadan cihaz: **UstaReader (iPhone Air)** → **▶ (Play)**
+5. Telefon "Güvenilmeyen geliştirici" derse: `Ayarlar > Genel > VPN ve Cihaz Yönetimi` → Güven
+→ Sonuç: **İKİ İKON** — CryptoHighway (canlı) + CH Görsel (PBE) yan yana. Vay testinin A/B'si.
+
+**Benim bitirmemi istiyorsan (kablo + izin):** `/permissions` yaz → Bash'e `xcodebuild*` allow kuralı ekle → bana **MONEY-IN** yaz. Kablo takılı olursa kurulum adımım da çelik gibi olur.
+
+---
+
 ## 2026-08-29 (2. tur) · "PBE'yi telefona attın mı, nedir durum?"
 
 **DURUM: PBE hazır, telefonun görünüyor, ÜÇ teslim yolu denedim — ikisi duvara çarptı, üçüncüsü 2 dakikalık parmağını istiyor. Dürüst döküm:**

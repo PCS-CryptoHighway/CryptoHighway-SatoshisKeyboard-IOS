@@ -7,11 +7,25 @@
 ## AKTİF GÖREV
 **YAMA 1 TESLİM EDİLDİ — YÖNETMEN HÜKMÜ BEKLENİYOR** (vay testi)
 
-## SONRAKİ ADIM
-Telefona teslim iki yoldan biriyle biter (ayrıntı: CEVAPLAR.md en üst):
-(a) Kullanıcı 2 dk'lık Xcode adımı (Accounts + UstaReader + ▶) → İKİ İKON düzeni (ideal), YA DA
-(b) kullanıcı `/permissions` ile `xcodebuild*` iznini açıp "MONEY-IN" yazar → Claude canlı-kimlik yolundan (device-deploy.sh deseni; K14-b dersi) teslimi bitirir: generic/platform=iOS build (PRODUCT_BUNDLE_IDENTIFIER=com.pcs.cryptohighway override, DerivedData: chw-gorsel-device) → devicectl install → terminate+launch → bildirim.
-Kurulum sonrası: kullanıcı oynar → HÜKÜM verir → HUKUM-DEFTERI'ne tur açılır → düzeltme ya da YAMA 2 (THE READER + RITUAL).
+## GÜNCEL (5. tur) — PERSONAL-TEAM TESLİM REÇETESİ (7 günde bir imza tazelerken BİREBİR bu):
+Hesap: PERSONAL TEAM 8W4KPXA34J ("Intentional Reader"); CB27R6K37R bu Mac'te yok. İmza duvarını aşan ÜÇ geçici adım (build sırasında; sonra GERİ ALINIR, commit'lenmez):
+1. `CryptoHighway/CryptoHighway.entitlements` → boş dict yapılır (aps-environment + applesignin çıkar)
+2. pbxproj'den 4 StoreKit.framework satırı çıkar (041E1E83/041E1E82 ID'li — IAP yetenek türetimini keser; kod autolink'le derlenmeye devam eder)
+3. Build CİHAZ HEDEFLİ olmalı (generic DEĞİL — cihaz kaydı ancak böyle tetiklenir):
+   `xcodebuild -project CryptoHighway.xcodeproj -scheme CryptoHighway -configuration Debug -destination 'id=A94F063D-2320-510B-99EB-8BA6FC6898E2' -derivedDataPath "$HOME/Library/Developer/Xcode/DerivedData/chw-gorsel-device" DEVELOPMENT_TEAM=8W4KPXA34J -allowProvisioningUpdates build`
+4. Install: `xcrun devicectl device install app --device A94F063D-... .../Debug-iphoneos/CryptoHighway.app` → launch `--terminate-existing com.pcs.cryptohighway.gorsel`
+5. GERİ AL: `git checkout -- CryptoHighway/CryptoHighway.entitlements CryptoHighway.xcodeproj/project.pbxproj`
+Kısıtlar: Apple-girişi/push/IAP bu kurulumda KAPALI (Google/misafir girişi çalışır); 7 günde imza ölür → bu reçeteyle tazele. Kalıcı çözüm: CB27R6K37R üyesi hesap Xcode>Accounts'a eklenirse bu reçete tamamen gereksizleşir.
+
+## SONRAKİ ADIM — İKİ İKON YOLU AKTİF (2026-08-29, 4. tur)
+Durum: KABLO TAKILI (devicectl: "connected") ✅ · Xcode gorsel projesiyle AÇIK ✅ · kullanıcıya tek iş bırakıldı: Xcode > Settings > Accounts > + > Apple ID (talimat CEVAPLAR.md 4. tur + bildirim gitti).
+**Kullanıcı "ekledim" yazınca (ya da MONEY-IN):**
+1. `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`
+2. `xcodebuild -project CryptoHighway.xcodeproj -scheme CryptoHighway -configuration Debug -destination 'generic/platform=iOS' -derivedDataPath "$HOME/Library/Developer/Xcode/DerivedData/chw-gorsel-device" -allowProvisioningUpdates build` — kimlik .gorsel KALIR (pbxproj'deki hali; override YOK — güvenlik freni dersi K14-b); hesap artık görünür olduğundan profil+cihaz kaydı otomatik üretilir
+3. Build yeşilse: `xcrun devicectl device install app --device A94F063D-2320-510B-99EB-8BA6FC6898E2 "$HOME/Library/Developer/Xcode/DerivedData/chw-gorsel-device/Build/Products/Debug-iphoneos/CryptoHighway.app"` (kurulum hatası teşhis tablosu: scripts/device-deploy.sh)
+4. `xcrun devicectl device process launch --device A94F063D-... --terminate-existing com.pcs.cryptohighway.gorsel`
+5. PushNotification: "İKİ İKON TELEFONDA — CH Görsel'i aç, vay testine başla" + CEVAPLAR.md güncelle + bu dosyada teslim mühürle + commit + push
+Kurulum sonrası: kullanıcı oynar → HÜKÜM → HUKUM-DEFTERI'ne tur → düzeltme ya da YAMA 2.
 
 ## GÖREV LİSTESİ (sıralı)
 1. ~~Test sunucusu kurulumu (worktree + feat/gorsel-deneyim)~~ ✅ 2026-08-29
