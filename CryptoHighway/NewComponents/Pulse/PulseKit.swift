@@ -1,0 +1,382 @@
+//
+//  PulseKit.swift
+//  CryptoHighway
+//
+//  PULSE — SAYILARIN FİZİĞİ (Görsel Devrim · Yama 1 · VIZYON-GORSEL.md §1)
+//  ------------------------------------------------------------------
+//  Kanonik feedback dili (RealizePop) OLAY anlarını konuşturur: kapanış,
+//  ödül, likidasyon. PULSE ise AKIŞI konuşturur: değerin KENDİSİ yaşar —
+//  numpad'e her dokunuş, her quote güncellemesi sayıya kan pompalar.
+//  RealizePop'un yerine geçmez, ALTINA döşenir (o dosyadaki $+5 referans
+//  efekti DOKUNULMAZDIR — HUKUM-DEFTERI.md).
+//
+//  Üç enstrüman:
+//   1. ValueHeat      — delta → yön/şiddet/renk matematiği (saf, testlenebilir)
+//   2. PulseHaptics   — CHHapticEngine desenleri (tick/crescendo/heartbeat/freeze);
+//                       HapticManager'ın UIKit tek-vuruşlarının yapamadığı
+//                       SÜREKLİ desenler. hapticEnabled toggle'ına saygılı.
+//   3. SparkField     — tek-atış kıvılcım parçacıkları (Canvas + TimelineView;
+//                       parçacık bitince timeline DURAKLAR — repeatForever YOK,
+//                       boşta CPU sıfır).
+//
+//  Gate disiplini: görsel yoğunluk EffectsSettings'e tabidir (flashesOn /
+//  intensity); reduceMotion'da parçacık üretilmez. Renk sözlüğü: ısı =
+//  amber→köz (kazanç/artış), don = buz mavisi (azalış). brandRed ASLA —
+//  kırmızı THE HURT'ın dilidir, akış canlılığına sızmaz (RealizePop kanunu).
+//
+
+import CoreHaptics
+import SwiftUI
+import UIKit
+
+// MARK: - 1 · ValueHeat — delta matematiği
+
+/// Akış nabzının tonu. `heat` = artış (ısınır), `frost` = azalış (soğur).
+/// Kayıp draması DEĞİL — numpad silmek de frost'tur; yargı yok, sıcaklık var.
+enum PulseTone {
+    case heat
+    case frost
+
+    /// Nabız rengi — RealizePop renk kanununa uyumlu: kazanç tarafı doktrin
+    /// sıcaklığı (amber→köz), azalış tarafı nötr buz. Kırmızı YASAK.
+    func color(magnitude: Double) -> Color {
+        switch self {
+        case .heat:
+            // amber (ılık) → köz (FF6B2C, UNSTOPPABLE dili) arası ısınma.
+            return Color.brandAmber.mixCompat(
+                with: Color(hex: "FF6B2C"), by: magnitude)
+        case .frost:
+            // buz: soğuk beyaz-mavi → derin buz. (brandRed değil — bkz. başlık.)
+            return Color(hex: "9BE8FF").mixCompat(
+                with: Color(hex: "3E7DFF"), by: magnitude * 0.8)
+        }
+    }
+}
+
+/// Delta → (ton, şiddet 0…1). Şiddet logaritmik: 1'lik değişimle 1M'lik
+/// değişim aynı nabzı atmaz, ama 1M sonsuz da değildir (tavan 1.0).
+enum ValueHeat {
+    static func measure(old: Double, new: Double) -> (tone: PulseTone, magnitude: Double)? {
+        let delta = new - old
+        guard delta != 0 else { return nil }
+        // Oransal + mutlak karışım: küçük tabanda oran, büyük tabanda log ölçek.
+        let base = max(abs(old), 1)
+        let ratio = min(abs(delta) / base, 1.0)
+        let logPart = min(log10(1 + abs(delta)) / 6.0, 1.0)   // 10^6 → tavan
+        let magnitude = min(max(ratio * 0.6 + logPart * 0.6, 0.12), 1.0)
+        return (delta > 0 ? .heat : .frost, magnitude)
+    }
+}
+
+// MARK: - 2 · PulseHaptics — Core Haptics desen motoru
+
+/// HapticManager (UIKit) TEK vuruş çalar; PulseHaptics DESEN çalar:
+/// crescendo (yükselen seri), heartbeat (uyanış kalbi), freeze (buz çatlaması),
+/// tick (akış tıkı — şiddet parametreli, throttle'lı).
+/// Donanım desteklemiyorsa (eski cihaz/iPad) sessizce HapticManager'a düşer.
+@MainActor
+final class PulseHaptics {
+    static let shared = PulseHaptics()
+
+    private var engine: CHHapticEngine?
+    private let supportsHaptics = CHHapticEngine.capabilitiesForHardware().supportsHaptics
+    private var lastTick = Date.distantPast
+
+    private init() {}
+
+    /// Toggle guard — SFXManager.hapticEnabled'a HapticManager.fire ile aynı saygı.
+    private var enabled: Bool { SFXManager.shared.hapticEnabled }
+
+    private func runningEngine() -> CHHapticEngine? {
+        guard supportsHaptics else { return nil }
+        if let e = engine { return e }
+        do {
+            let e = try CHHapticEngine()
+            e.playsHapticsOnly = true
+            // Motor kesilirse (arka plan, ses kesintisi) bir sonraki desende
+            // yeniden kurulur — burada state'i düşürmek yeterli.
+            e.stoppedHandler = { [weak self] _ in
+                Task { @MainActor in self?.engine = nil }
+            }
+            e.resetHandler = { [weak self] in
+                Task { @MainActor in self?.engine = nil }
+            }
+            try e.start()
+            engine = e
+            return e
+        } catch {
+            engine = nil
+            return nil
+        }
+    }
+
+    private func play(_ events: [CHHapticEvent], curves: [CHHapticParameterCurve] = []) {
+        guard enabled else { return }
+        guard let e = runningEngine() else { return }
+        do {
+            let pattern = try CHHapticPattern(events: events, parameterCurves: curves)
+            let player = try e.makePlayer(with: pattern)
+            try player.start(atTime: CHHapticTimeImmediate)
+        } catch {
+            // Desen çalınamadıysa sessiz kal — his eksilir, oyun kırılmaz.
+        }
+    }
+
+    /// Akış tıkı — değer değişiminde şiddet-ölçekli tek mikro vuruş.
+    /// 80ms throttle: numpad'de hızlı yazan parmak titreşim seline boğulmaz.
+    func tick(magnitude: Double) {
+        let now = Date()
+        guard now.timeIntervalSince(lastTick) > 0.08 else { return }
+        lastTick = now
+        guard supportsHaptics else {
+            HapticManager.fire(.soft)   // eski donanım: en yakın tek vuruş
+            return
+        }
+        let m = Float(min(max(magnitude, 0), 1))
+        play([
+            CHHapticEvent(
+                eventType: .hapticTransient,
+                parameters: [
+                    .init(parameterID: .hapticIntensity, value: 0.25 + m * 0.5),
+                    .init(parameterID: .hapticSharpness, value: 0.3 + m * 0.4),
+                ],
+                relativeTime: 0)
+        ])
+    }
+
+    /// Crescendo — kazanç serisinin yükselen nabzı (0.9s, yumuşak→tok).
+    /// PULSE'ta büyük artışlarda; ileride LFA koşusu da kullanabilir.
+    func crescendo(magnitude: Double) {
+        guard supportsHaptics else {
+            HapticManager.fire(.heavy)
+            return
+        }
+        let m = Float(min(max(magnitude, 0), 1))
+        let steps = 5
+        var events: [CHHapticEvent] = []
+        for i in 0..<steps {
+            let t = Double(i) * 0.14
+            let rise = Float(i) / Float(steps - 1)
+            events.append(CHHapticEvent(
+                eventType: .hapticTransient,
+                parameters: [
+                    .init(parameterID: .hapticIntensity, value: 0.2 + rise * (0.4 + m * 0.4)),
+                    .init(parameterID: .hapticSharpness, value: 0.25 + rise * 0.45),
+                ],
+                relativeTime: t))
+        }
+        play(events)
+    }
+
+    /// Kalp atışı — LIVING GLASS "uyanış" açılışının nabzı. lub-DUB × vuruş.
+    /// Süre kısa ve TEK ATIŞ (tören bitince biter; döngü yok).
+    func heartbeat(beats: Int = 2, bpm: Double = 52) {
+        guard supportsHaptics else {
+            HapticManager.fire(.heavy)
+            return
+        }
+        let period = 60.0 / bpm
+        var events: [CHHapticEvent] = []
+        for i in 0..<max(beats, 1) {
+            let t = Double(i) * period
+            // lub — tok, yumuşak
+            events.append(CHHapticEvent(
+                eventType: .hapticTransient,
+                parameters: [
+                    .init(parameterID: .hapticIntensity, value: 0.85),
+                    .init(parameterID: .hapticSharpness, value: 0.18),
+                ],
+                relativeTime: t))
+            // DUB — hafif gecikmeli, daha yumuşak
+            events.append(CHHapticEvent(
+                eventType: .hapticTransient,
+                parameters: [
+                    .init(parameterID: .hapticIntensity, value: 0.55),
+                    .init(parameterID: .hapticSharpness, value: 0.12),
+                ],
+                relativeTime: t + 0.16))
+        }
+        play(events)
+    }
+
+    /// Buz çatlaması — sert düşüşün dokunuşu: keskin kırılma + sönen gerilim.
+    /// (THE HURT'un dünyası değil — onun draması RealizePop'ta; bu yalnız
+    /// akıştaki soğuma. Kısa, yargısız, tek atış.)
+    func freeze(magnitude: Double) {
+        guard supportsHaptics else {
+            HapticManager.fire(.rigid)
+            return
+        }
+        let m = Float(min(max(magnitude, 0), 1))
+        let events = [
+            CHHapticEvent(
+                eventType: .hapticTransient,
+                parameters: [
+                    .init(parameterID: .hapticIntensity, value: 0.5 + m * 0.4),
+                    .init(parameterID: .hapticSharpness, value: 0.9),
+                ],
+                relativeTime: 0),
+            CHHapticEvent(
+                eventType: .hapticContinuous,
+                parameters: [
+                    .init(parameterID: .hapticIntensity, value: 0.25 + m * 0.2),
+                    .init(parameterID: .hapticSharpness, value: 0.6),
+                ],
+                relativeTime: 0.05,
+                duration: 0.22),
+        ]
+        // Gerilim sönümü — continuous şiddeti 0'a akar (çatlak yerleşir).
+        let curve = CHHapticParameterCurve(
+            parameterID: .hapticIntensityControl,
+            controlPoints: [
+                .init(relativeTime: 0.05, value: 1.0),
+                .init(relativeTime: 0.27, value: 0.0),
+            ],
+            relativeTime: 0)
+        play(events, curves: [curve])
+    }
+}
+
+// MARK: - 3 · SparkField — tek-atış kıvılcım parçacıkları
+
+/// Tek kıvılcım tanesi. Ömrü bitince çizilmez; alan boşalınca timeline durur.
+struct SparkParticle {
+    var position: CGPoint
+    var velocity: CGVector
+    var birth: TimeInterval
+    var lifetime: TimeInterval
+    var size: CGFloat
+    var tone: PulseTone
+    var magnitude: Double
+    var spin: CGFloat
+}
+
+/// Kıvılcım alanı — burst üretir, Canvas her karede çizer.
+/// DİSİPLİN: parçacık yokken `isActive=false` → TimelineView DURAKLAR
+/// (repeatForever yasağının akış hâli: boşta sıfır iş).
+@MainActor
+final class SparkField: ObservableObject {
+    @Published private(set) var isActive = false
+    private(set) var particles: [SparkParticle] = []
+    private var lastBurst = Date.distantPast
+
+    /// Kıvılcım patlaması. `origin` birim-uzayda (0…1 × 0…1, view'a ölçeklenir).
+    /// Gate: flashesOn kapalıysa hiç üretilmez; intensity sayıyı ölçekler;
+    /// reduceMotion'da üretilmez (hareket hassasiyeti). 90ms throttle.
+    func burst(
+        at origin: CGPoint,
+        tone: PulseTone,
+        magnitude: Double,
+        now: TimeInterval = CACurrentMediaTime()
+    ) {
+        guard EffectsSettings.flashesOn else { return }
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
+        let wall = Date()
+        guard wall.timeIntervalSince(lastBurst) > 0.09 else { return }
+        lastBurst = wall
+
+        let m = min(max(magnitude, 0), 1)
+        let count = Int((6 + m * 18) * EffectsSettings.intensity)
+        guard count > 0 else { return }
+
+        for _ in 0..<count {
+            // Isı yukarı fışkırır (kıvılcım), don aşağı dökülür (kırık buz).
+            let upward = tone == .heat
+            let angleCenter: CGFloat = upward ? -.pi / 2 : .pi / 2
+            let angle = angleCenter + CGFloat.random(in: -0.85...0.85)
+            let speed = CGFloat.random(in: 40...(90 + 160 * m))
+            particles.append(SparkParticle(
+                position: origin,
+                velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
+                birth: now,
+                lifetime: TimeInterval.random(in: 0.35...(0.6 + 0.35 * m)),
+                size: CGFloat.random(in: 1.6...(3.2 + 2.4 * m)),
+                tone: tone,
+                magnitude: m,
+                spin: CGFloat.random(in: -3...3)))
+        }
+        isActive = true
+    }
+
+    /// Kare güncellemesi — Canvas çizmeden önce çağırır. Ölüler ayıklanır;
+    /// alan boşalınca isActive düşer (timeline uyur).
+    func prune(now: TimeInterval) {
+        particles.removeAll { now - $0.birth > $0.lifetime }
+        if particles.isEmpty && isActive {
+            isActive = false
+        }
+    }
+}
+
+/// Kıvılcım tuvali — kapsayan view'ın ÜSTÜNE overlay olarak konur.
+/// Dokunuşa görünmez (allowsHitTesting false), yerleşimi etkilemez.
+struct SparkCanvas: View {
+    @ObservedObject var field: SparkField
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: nil, paused: !field.isActive)) { timeline in
+            Canvas { context, size in
+                let now = timeline.date.timeIntervalSinceReferenceDate
+                // Not: burst CACurrentMediaTime tabanlı; iki saat farklı akar.
+                // Çizimde tek eksen kullan — parçacık yaşını kendi doğumundan ölç.
+                _ = now
+                let t = CACurrentMediaTime()
+                field.prune(now: t)
+                guard !field.particles.isEmpty else { return }
+
+                context.blendMode = .plusLighter
+                for p in field.particles {
+                    let age = t - p.birth
+                    let life = max(p.lifetime, 0.01)
+                    let progress = min(age / life, 1)
+                    // Fizik: konum + hafif yerçekimi (ısı süzülür, don düşer).
+                    let gravity: CGFloat = p.tone == .heat ? 60 : 220
+                    let x = p.position.x * size.width + p.velocity.dx * age
+                    let y = p.position.y * size.height + p.velocity.dy * age
+                        + 0.5 * gravity * age * age
+                    let fade = 1 - progress
+                    let color = p.tone.color(magnitude: p.magnitude)
+
+                    var glow = context
+                    glow.opacity = fade * 0.5
+                    glow.fill(
+                        Path(ellipseIn: CGRect(
+                            x: x - p.size * 1.9, y: y - p.size * 1.9,
+                            width: p.size * 3.8, height: p.size * 3.8)),
+                        with: .color(color))
+
+                    var core = context
+                    core.opacity = fade
+                    core.fill(
+                        Path(ellipseIn: CGRect(
+                            x: x - p.size / 2, y: y - p.size / 2,
+                            width: p.size, height: p.size)),
+                        with: .color(.white.opacity(0.9)))
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Renk yardımcıları
+
+extension Color {
+    /// iOS 17 uyumlu renk karışımı (Color.mix iOS 18+ olduğu için elde).
+    /// by: 0 → self, 1 → other.
+    func mixCompat(with other: Color, by fraction: Double) -> Color {
+        let f = min(max(fraction, 0), 1)
+        let a = UIColor(self)
+        let b = UIColor(other)
+        var (ar, ag, ab_, aa): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+        var (br, bg, bb, ba): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+        a.getRed(&ar, green: &ag, blue: &ab_, alpha: &aa)
+        b.getRed(&br, green: &bg, blue: &bb, alpha: &ba)
+        return Color(
+            red: Double(ar + (br - ar) * f),
+            green: Double(ag + (bg - ag) * f),
+            blue: Double(ab_ + (bb - ab_) * f),
+            opacity: Double(aa + (ba - aa) * f))
+    }
+}

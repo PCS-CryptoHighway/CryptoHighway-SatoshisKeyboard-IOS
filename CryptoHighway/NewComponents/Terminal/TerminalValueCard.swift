@@ -16,6 +16,15 @@ struct TerminalValueCard: View {
     var quoteUnit: String
     var isLoading: Bool = false
 
+    // PULSE — SAYININ KENDİSİ YAŞAR (Görsel Devrim Yama 1 · VIZYON-GORSEL §1).
+    // RealizePop OLAY anlarını konuşturur; burası AKIŞI: numpad'e her dokunuş
+    // sayıya kan pompalar — artış ısıtır (amber→köz), azalış soğutur (buz).
+    // Tek-atış disiplini: her vuruş kendi sönümünü taşır, repeatForever YOK.
+    @StateObject private var sparks = SparkField()
+    @State private var pulseTint: Color? = nil
+    @State private var pulseGlow: CGFloat = 0
+    @State private var pulseScale: CGFloat = 1.0
+
     var body: some View {
         ZStack {
             Group {
@@ -44,7 +53,12 @@ struct TerminalValueCard: View {
                 Text(formattedQuantity(valueText))
                     .font(.inter(28, weight: .bold))
                     .monospacedDigit()
-                    .foregroundStyle(.colorTextDark)
+                    // PULSE tint — vuruş anında ısı/buz, 0.45s'te öz renge döner.
+                    .foregroundStyle(pulseTint ?? .colorTextDark)
+                    .shadow(
+                        color: (pulseTint ?? .clear).opacity(pulseGlow > 0 ? 0.55 : 0),
+                        radius: pulseGlow)
+                    .scaleEffect(pulseScale)
                     .contentTransition(.numericText())
                     // Ölü fitil ateşlendi — contentTransition animasyonsuz
                     // değişimde ÇALIŞMAZ (MerchantsCard'daki kanıt); numpad'e
@@ -97,9 +111,45 @@ struct TerminalValueCard: View {
             RoundedRectangle(cornerRadius: 12)
                 .fill(.colorBlack.opacity(0.2))
         )
-    }
+        // PULSE kıvılcımları — kartın üstünde, dokunuşa görünmez, yerleşimsiz.
+        .overlay(SparkCanvas(field: sparks))
+        .onChange(of: valueText) { oldValue, newValue in
+            pulse(from: oldValue, to: newValue)
+        }
     }
 
+    /// PULSE vuruşu — tek atış: tint + glow + mikro ölçek yükselir, söner.
+    /// Gate'ler: glow → EffectsSettings.glowOn, kıvılcım → flashesOn +
+    /// reduceMotion (SparkField içinde), ölçek → reduceMotion. SIMULATED
+    /// etiketi ve estimate satırı ETKİLENMEZ (Apple 3.1.5a dokunulmaz).
+    private func pulse(from old: String, to new: String) {
+        guard let hit = ValueHeat.measure(
+            old: Double(old) ?? 0, new: Double(new) ?? 0)
+        else { return }
+        let tint = hit.tone.color(magnitude: hit.magnitude)
+        let reduceMotion = UIAccessibility.isReduceMotionEnabled
+
+        withAnimation(.easeOut(duration: 0.10)) {
+            pulseTint = tint
+            pulseGlow = EffectsSettings.glowOn
+                ? normalize(4 + 10 * hit.magnitude) * CGFloat(EffectsSettings.intensity)
+                : 0
+            if !reduceMotion { pulseScale = 1.0 + 0.03 * hit.magnitude }
+        }
+        withAnimation(.easeOut(duration: 0.45).delay(0.12)) {
+            pulseTint = nil
+            pulseGlow = 0
+            pulseScale = 1.0
+        }
+
+        // Kıvılcım sayının göğsünden fışkırır (birim uzay; kart üst-orta).
+        sparks.burst(
+            at: CGPoint(x: 0.5, y: 0.42),
+            tone: hit.tone, magnitude: hit.magnitude)
+        // Akış tıkı — throttle PulseHaptics'te (80ms), yazan parmak boğulmaz.
+        PulseHaptics.shared.tick(magnitude: hit.magnitude)
+    }
+}
 
 #Preview {
     TerminalValueCard(
