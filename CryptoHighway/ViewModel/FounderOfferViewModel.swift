@@ -211,6 +211,19 @@ final class FounderOfferViewModel: ObservableObject {
                     // paket yolunun ikizi. Sunucu bu çağrıda hiçbir şey
                     // vermediyse (replay) GENESIS tacı hak edilmemiştir.
                     // `fetch()` yine koşar: rail'in gerçek durumu tazelenmeli.
+                    // 🔴 O-4 İKİZİ (2026-08-29) — PurchaseScreen'deki dalın
+                    // aynısı. Tek yerde kapatılan kusur ikizinde yaşar
+                    // ([[feedback_ikiz_ekran]]); GENESIS yolu da `delivered ==
+                    // false`ı sahiplik sayıyordu.
+                    // ⚠ `onSuccess?()` BURADA ÇAĞRILMAZ: geri alınmış bir
+                    // satın alma bir başarı değildir. `fetch()` yine koşar —
+                    // rail'in gerçek durumu tazelenmeli.
+                    if outcome == .reversed {
+                        FounderPeakViewModel.shared.dismiss(reason: "reversed")
+                        fetch()
+                        return
+                    }
+
                     if outcome == .alreadyOwned {
                         FounderPeakViewModel.shared.dismiss(reason: "purchased")
                         fetch()

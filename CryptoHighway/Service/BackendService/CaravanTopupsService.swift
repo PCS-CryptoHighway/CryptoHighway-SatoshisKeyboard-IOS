@@ -30,20 +30,36 @@ struct PurchaseVerificationResponse: Decodable {
     let data: PurchaseVerificationData?
 }
 
-/// Yanıt gövdesinin okunan tek alanı: bu çağrıda GERÇEKTEN teslim edildi mi.
-/// `purchase.service.ts` üç dönüş noktasını etiketler — idempotent replay ve
-/// yarış-kaybı `false`, tek gerçek grant dalı `true`.
+/// Yanıt gövdesinden okunan iki alan: bu çağrıda GERÇEKTEN teslim edildi mi,
+/// ve satırın SUNUCUDAKİ DURUMU ne.
+///
+/// 🔴 `status` 2026-08-29'da EKLENDİ (O-4) — VE ALAN SUNUCUDA ZATEN VARDI.
+/// `purchase.controller.ts` satırın tamamını `{ data: <Purchase> }` olarak
+/// döndürüyor; yani `status: "REFUNDED"` gövdede yıllardır duruyordu ve
+/// istemci onu HİÇ OKUMUYORDU. Sonuç: iade edilmiş bir satın alma tekrar
+/// sorulduğunda `delivered:false` geliyor, aşağıdaki eşleme onu SAHİPLİK
+/// sayıyor ve oyuncuya "Already yours — nothing was charged" deniyordu.
+/// O cümlenin iki yarısı da yalandı: paket hesapta DEĞİL (clawback aldı) ve
+/// ücret alınıp İADE EDİLDİ.
 struct PurchaseVerificationData: Decodable {
     let delivered: Bool?
+    /// `PurchaseStatus` — PENDING · COMPLETED · FAILED · REFUNDED · CANCELED.
+    /// Opsiyonel: eski sunucu ya da beklenmedik gövde bu alanı taşımayabilir;
+    /// o hâlde davranış bugünküyle BİREBİR aynı kalır (`unreported` değil,
+    /// `alreadyOwned` — çünkü `delivered` hâlâ okunabiliyor).
+    let status: String?
 }
 
-/// Paket tesliminin üç dürüst hâli — abonelikteki
+/// Paket tesliminin dürüst hâlleri — abonelikteki
 /// `SubscriptionGrantOutcome` kalıbının paket karşılığı.
 enum PackDeliveryOutcome {
     /// Bu çağrıda gerçekten teslim edildi → tören hak edildi.
     case delivered
     /// Sunucu "zaten sende, bir şey vermedim" dedi → tören OYNAMAZ.
     case alreadyOwned
+    /// 🔴 Satır GERİ ALINMIŞ (REFUNDED/CANCELED) → ne tören ne "zaten senin".
+    /// Sahiplik YOK ve ücret iade edilmiş; oyuncuya söylenecek şey ayrıdır.
+    case reversed
     /// Sunucu bu alanı bilmiyor (eski sürüm) → eski davranış korunur.
     case unreported
 }

@@ -1927,6 +1927,8 @@
 "purchase.cta.owned" = "SENİN";
 "purchase.owned.title" = "Zaten senin";
 "purchase.owned.body" = "Bu paket hesabında kayıtlı — ücret alınmadı.";
+"purchase.reversed.title" = "Bu satın alma iade edildi";
+"purchase.reversed.body" = "Ücret geri verildi ve içerik geri alındı. Şu an hiçbir şey teslim edilmedi.";
 "purchase.starter.blurb" = "İlk forge erzağı. Tek seferlik.";
 "merchant.field.priceGold" = "Fiyat (GOLD)";
 "merchant.field.quantity" = "Adet";

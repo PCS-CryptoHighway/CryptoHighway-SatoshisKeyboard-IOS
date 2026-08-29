@@ -1974,6 +1974,8 @@
 "purchase.cta.owned" = "OWNED";
 "purchase.owned.title" = "Already yours";
 "purchase.owned.body" = "This pack is on your account — nothing was charged.";
+"purchase.reversed.title" = "This purchase was refunded";
+"purchase.reversed.body" = "The charge was returned and the contents were taken back. Nothing was delivered now.";
 "purchase.starter.blurb" = "First forge provisions. One-time.";
 "merchant.field.priceGold" = "Price (GOLD)";
 "merchant.field.quantity" = "Quantity";

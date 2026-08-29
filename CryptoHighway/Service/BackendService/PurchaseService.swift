@@ -198,7 +198,15 @@ final class PurchaseService {
             )
         )
         guard let delivered = res.data?.delivered else { return .unreported }
-        return delivered ? .delivered : .alreadyOwned
+        if delivered { return .delivered }
+        // 🔴 O-4: `delivered == false` TEK BAŞINA "sahiplik" DEMEK DEĞİL.
+        // Geri alınmış (REFUNDED/CANCELED) bir satır da bu daldan geçer ve
+        // eskiden "zaten senin" diye raporlanıyordu — sahiplik yokken.
+        // Durum bilinmiyorsa bugünkü davranış AYNEN korunur.
+        switch res.data?.status?.uppercased() {
+        case "REFUNDED", "CANCELED": return .reversed
+        default: return .alreadyOwned
+        }
     }
 
     // MARK: - Combine publishers

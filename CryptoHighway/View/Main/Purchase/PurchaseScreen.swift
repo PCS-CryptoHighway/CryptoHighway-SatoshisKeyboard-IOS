@@ -2740,6 +2740,32 @@ private struct PacksContent: View {
                 // yalandır; abonelik yolu bunu zaten `nothingGranted` ile
                 // doğru modelliyor. Cüzdan/item tazelemesi YUKARIDA kaldı —
                 // restore niteliğindeki bu çağrı ekranı yine güncellemeli.
+                // 🔴 O-4 (2026-08-29) — GERİ ALINMIŞ SATIN ALMA "ZATEN SENİN" DEĞİL.
+                //
+                // Eskiden `.alreadyOwned` dalı `delivered == false` gelen HER
+                // yanıtı sahiplik sayıyordu ve yeşil onaylı tost basıyordu:
+                // "Already yours — nothing was charged." Satır REFUNDED ise
+                // o cümlenin İKİ yarısı da yalandı — paket hesapta DEĞİL
+                // (clawback aldı) ve ücret alınıp İADE EDİLDİ.
+                //
+                // ⚠ Sunucu bunu YILLARDIR gövdede söylüyordu (`data.status`);
+                // okunmuyordu. Yani düzeltme yeni bir uç değil, var olan
+                // gerçeğin OKUNMASI.
+                if outcome == .reversed {
+                    purchasingPackKey = nil
+                    HapticManager.fire(.warning)
+                    NotificationCenter.default.post(name: .showInAppToast, object: nil, userInfo: [
+                        "title": AppLocale.t("purchase.reversed.title"),
+                        "message": AppLocale.t("purchase.reversed.body"),
+                        // Onay değil UYARI ikonu ve rengi: bu bir başarı anı
+                        // değil. Yeşil onay mührü tam olarak yalanı taşıyan
+                        // şeydi ([[feedback_language_tone]] — dürüst çerçeve).
+                        "icon": "arrow.uturn.backward.circle.fill",
+                        "color": "F0B23A",
+                    ])
+                    return
+                }
+
                 if outcome == .alreadyOwned {
                     purchasingPackKey = nil
                     // W8 (C-19) — sessiz no-op yasağı: oyuncu bastı, tören
