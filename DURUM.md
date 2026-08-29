@@ -5,9 +5,11 @@
 ---
 
 ## AKTİF GÖREV
-**YAMA 1.3 (K17) — VİTRİN AVI TAMAM; RELEASE TESLİMİ SIRADA**
+**YAMA 2 — THE READER + RITUAL (K18 hükmüyle açıldı; plan sadakati)**
 
-K17 hasadı: 3 gerçek bug bulundu-düzeltildi (Timer.publish sıfırlanması, periodic .now donması, 42×shadow render donması), PULSE+glif+zemin GÖZLE doğrulandı (kanıt: CryptoHighwayRaporlari/2026-08-29/K17-KANIT-pulse-glif-zemin.png), gürültü hükümleri yerine getirildi (mor bant ince, ışık kapısı çöpe), uyanış görseli yenilendi (iki satır + akkor→yeşil + tek glow; sim-only Heisenbug nedeniyle görsel doğrulaması cihaz turunda — K17-ek). SIRADA: commit+push → kişisel-takım Release reçetesi → telefona → yönetmenin K18 turu.
+K18 (2026-08-29): **İLK VAY GELDİ** 🏆 — "vay be dedirten tek şey Terminal'deki rakamların yaşattığı deneyim." Teyitli kapsam: 1-canlanma, 3-uçan glifler, 5-tıklar, 6-şiddet DOKUNULMAZ (kıymık şekli + spawn-yeri DEĞİL — "2 ve 4 vay be değil"). Koruma dikildi: HUKUM-DEFTERI DOKUNULMAZLAR mührü + `tools/numbers/pulse_cekirdegi_guard.py` (20 iz, iki yönlü kanıtlı: bozunca madde adıyla kırmızı). K18-b freni: hüküm turu planı iptal etmez, yön SORULMAZ — plan yolu: YAMA 2.
+
+**SONRAKİ ADIM (Yama 2 açılışı):** (1) keşif: ReaderLoadingView/ReaderCanvas kanon silüet dili okunur (K15-a: sevilen akrabadan başla); (2) VitrinView'a Reader sahnesi (`CHW_VITRIN=2`) — 2-3 silüet varyantı TEK karede etiketli; (3) build + vitrin fotoğrafı → ÖNCE KENDİ GÖZÜM (K17 yasası) → rapor klasörüne; (4) CEVAPLAR.md + bildirimle yönetmene varyant seçimi sunulur. Yönetmen seçince: seçilen varyant THE READER bileşenine dönüşür, RITUAL tasarımı ardından. NOT: K17 uyanış yeni görselinin cihaz doğrulaması hâlâ açık (sim-Heisenbug); Reader teslimiyle aynı telefon turunda görülecek.
 
 K16 işlendi (commit e4c96794; itiraf dahil — K16-a yanlış yorum dersi): uyanışta harf-yakma GERİ + akkor→yeşil harf görseli; kıvılcım DEĞİŞİMİN UCUNDAN + rakam glifi uçuyor (yönetmen fikri); ufuk iki-ton (cyan→mor) + ışık kapısı + geçiş parlaması. RELEASE telefona kuruldu ve BAŞLATILDI (14:1x — "Launched application"); cerrahi geri alındı, repo temiz. Kullanıcı üç maddeyi + FPS'i yeniden test eder → K17 turu (parafrazsız) → düzeltme ya da YAMA 2 (THE READER + RITUAL) ya da BACKLOG'daki 120-stabilite avı. İmza 7 günde ölür → MONEY-IN = 5. tur reçetesi (`-configuration Release`).
 
@@ -37,11 +39,8 @@ Kurulum sonrası: kullanıcı oynar → HÜKÜM → HUKUM-DEFTERI'ne tur → dü
 3. ~~YAMA 1a+1b — PulseKit (ValueHeat/PulseHaptics/SparkField) + PULSE @ TerminalValueCard~~ ✅ 2026-08-29 (commit 9b6018b5; build YEŞİL)
 4. ~~YAMA 1c — LIVING GLASS (Metal shader + nötr oda) + UYANIŞ töreni (üç duyu tam)~~ ✅ 2026-08-29 (commit d306cea2; build YEŞİL; 131/131 nöbet GEÇTİ; Metal Toolchain kuruldu)
 5. ~~YAMA 1d — Kanıt (simülatör video+ekran, rapor klasöründe) + teslim raporu + kablosuz teslim denemesi~~ ✅ 2026-08-29 (kanıt sınırı: oyun içi görüntü telefonda; imza duvarı K14)
-3. **YAMA 1a:** Terminal keşfi + JuiceEngine iskeleti (his motoru)
-4. **YAMA 1b:** PULSE @ Terminal (sayıların fiziği: kazançta ısınma+kıvılcım+crescendo, kayıpta buz/çatlama)
-5. **YAMA 1c:** LIVING GLASS v1 (nefes alan arkaplan) + "uyanış" açılışı
-6. **YAMA 1d:** 120fps ProMotion + build + simülatör kanıtları + telefona yükleme tarifi → KULLANICI HÜKMÜ
-7. **YAMA 2:** THE READER (usta karakteri) + RITUAL (günlük mühür) — Yama 1 hükmünden sonra
+6. ~~Hüküm turları K15→K16→K17→K18: düzeltmeler + vitrin yöntemi + İLK VAY mührü/nöbeti~~ ✅ 2026-08-29
+7. **YAMA 2 (AKTİF):** THE READER (usta karakteri) + RITUAL (günlük mühür) — K18'le açıldı; ilk adım Reader vitrin varyantları
 8. **YAMA 3:** THE GATE (gri dünya mekaniği) + ONE LANGUAGE (tek görsel dil) — Yama 2 hükmünden sonra
 
 ## TAMAMLANANLAR

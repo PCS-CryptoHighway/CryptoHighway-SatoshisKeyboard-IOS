@@ -153,6 +153,29 @@ Format: her hüküm verildiği AN kaydedilir — tur no + kullanıcının KENDİ
 
 ---
 
+## DÖRDÜNCÜ HÜKÜM TURU — K18 (2026-08-29): İLK "VAY BE" 🏆
+
+**HÜKÜM (parafrazsız):** "vay be dedirten tek bir sey var terminaldeki rakamlarin yasattigi deneyim, onun da sadece rakamlarla ilgili olan kisimlari vay be dedirtiyor, sadece terminaldeki rakamlarin detaylari neyi kast ettigimi anlior musun? eksik ya da fazla anlamani istemiyorum yarin obur gun bozulmasin baska hicbir sey vay be dedirtmiyor calismaliyiz."
+
+**TEYİT GELDİ (K18-a):** "1 3 5 6 vaybe detaylarini veriyor ama 2 ve 4 vay be degil." → DOKUNULMAZ = 1,3,5,6; kıymık şekli (2) ve spawn-yeri (4) kapsam DIŞI (evrilebilir — çöp değil, koruma altında değil).
+
+**K18-b — PLAN SADAKATİ FRENİ (parafrazsız):** "bekle plana gore hareket etmicez mi neden atliyorsun simdi hemen diger yerlere gecmeye calisiyorsun acele etme zaten belki yeni vaylar ureticeksin sen fable 5 max efffortsun senden iyisi yok"
+**DERS:** Hüküm turu PLANI İPTAL ETMEZ; "çalışmalıyız" = plandaki sıradaki yama demektir. Claude yön SORMAZ, plana bakar (yol: Yama 2 THE READER+RITUAL → Yama 3). Acele yok; yeni vay'lar planın içinde üretilir.
+
+**CLAUDE'UN ANLADIĞI KAPSAM (teyitli):**
+Dokunulmaz ilan edilen = Terminal'de RAKAMLARIN KENDİSİNİN yaşattıkları:
+1. Sayının CANLANMASI: rakam değişince ısınma (amber→köz) / soğuma (buz), ışıma, mikro kabarma, yuvarlanarak değişim
+2. KIYMIK parçacıklar: artışta yukarı kor kıymıkları, silmede aşağı dökülen kırık buz — köşeli dil
+3. UÇAN RAKAM GLİFLERİ: basılan/silinen rakamın kendisinin kopup uçması
+4. SPAWN-YERİNDE doğuş: hepsinin sayının DEĞİŞEN UCUNDAN çıkması (yönetmenin fikri)
+5. Parmak TIKLARI: şiddet-ölçekli titreşim (boğmayan tempo)
+6. ŞİDDET MATEMATİĞİ: küçük değişim küçük vurur, dev değişim sert vurur
+KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, SIMULATED etiketi (o zaten Apple-dokunulmazı), zemin/ufuk, uyanış, diğer her şey.
+
+**"BOZULMASIN" TAAHHÜDÜ (teyit sonrası kurulacak):** (a) DOKUNULMAZLAR'a en üst düzey kayıt; (b) bakım kültürüyle NÖBET: `tools/numbers/pulse_cekirdegi_guard.py` — çekirdeğin kritik desenlerini (kırmızı-yasak renk çifti, spawn-uç hesabı, glif taşıma, throttle, kıymık çizimi) push'ta yoklayan bekçi; (c) vitrin gözle-doğrulama kapısı zaten yasa.
+
+---
+
 ## YASAKLAR (bir daha yapılmayacaklar)
 - KÖR TESLİM (K17): Claude kendi gözüyle görmediği görsel efekti telefona yollamaz — vitrin kapısı zorunlu
 - GÜRÜLTÜYLE GÜÇLENDİRME (K17): "vay" için katman üst üste yığmak yasak; tek güçlü fikir, sadelik
@@ -169,6 +192,12 @@ Format: her hüküm verildiği AN kaydedilir — tur no + kullanıcının KENDİ
 - MONEY-IN geldiğinde listede olmayan işe girmek (K10)
 
 ## DOKUNULMAZLAR (beğenildi; sonraki değişiklikler bozamaz)
+- 🏆 **TERMİNAL RAKAM ÇEKİRDEĞİ — İLK VAY (K18; en üst düzey koruma + nöbetli):**
+  (1) SAYININ CANLANMASI: değişimde ısınma amber→köz / silmede buz, ışıma, mikro kabarma, yuvarlanan rakam geçişi; kırmızı ASLA
+  (3) UÇAN RAKAM GLİFLERİ: basılan/silinen rakamın kendisinin kopup uçması
+  (5) PARMAK TIKLARI: şiddet-ölçekli titreşim, 80ms boğulma-önleyici tempo
+  (6) ŞİDDET MATEMATİĞİ: değişim büyüklüğüyle ölçeklenen vuruş (log köprüsü)
+  Bekçisi: `tools/numbers/pulse_cekirdegi_guard.py` — bu dört maddenin kod izleri her push'ta yoklanır. NOT: kıymık şekli ve spawn-yeri bu mühre DAHİL DEĞİL (K18-a: "2 ve 4 vay be değil") — evrilebilirler.
 - PULSE HİSSİ/FİZİĞİ — "çalışıyor ve ÇOK ZEVKLİ" (K15-b): şiddet ölçeği, ısı/buz yönü, titreşim tıkları, throttle — şekil değişir, his değişmez
 - UYANIŞ MEKANİĞİ — "anlamlı ve çalışıyor" (K15-a): karanlık perde + kalp atışı + mantra + dokun-atla + açılışta bir kez
 - MATRIX RAIN / ReaderLoadingView dili — "siyah ekranda çıkan yazı muhteşem" (K15-a): bu perde oyunun tipografi kanonudur (K16-a nüansı: kanon ATMOSFER+zemindir; başka yüzeyin beğenilen animasyonu ona feda edilmez)
