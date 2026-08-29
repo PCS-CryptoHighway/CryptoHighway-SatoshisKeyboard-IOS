@@ -39,16 +39,17 @@ enum PulseTone {
 
     /// Nabız rengi — RealizePop renk kanununa uyumlu: kazanç tarafı doktrin
     /// sıcaklığı (amber→köz), azalış tarafı nötr buz. Kırmızı YASAK.
+    /// Renkler KANONDAN gelir (RDL token yasası): pulseEmber / pulseIce çifti.
     func color(magnitude: Double) -> Color {
         switch self {
         case .heat:
-            // amber (ılık) → köz (FF6B2C, UNSTOPPABLE dili) arası ısınma.
+            // amber (ılık) → pulseEmber (köz, UNSTOPPABLE dili) arası ısınma.
             return Color.brandAmber.mixCompat(
-                with: Color(hex: "FF6B2C"), by: magnitude)
+                with: .pulseEmber, by: magnitude)
         case .frost:
-            // buz: soğuk beyaz-mavi → derin buz. (brandRed değil — bkz. başlık.)
-            return Color(hex: "9BE8FF").mixCompat(
-                with: Color(hex: "3E7DFF"), by: magnitude * 0.8)
+            // buz çifti: açık → derin. (brandRed değil — bkz. başlık.)
+            return Color.pulseIceLight.mixCompat(
+                with: .pulseIceDeep, by: magnitude * 0.8)
         }
     }
 }

@@ -129,14 +129,17 @@ struct TerminalValueCard: View {
         let tint = hit.tone.color(magnitude: hit.magnitude)
         let reduceMotion = UIAccessibility.isReduceMotionEnabled
 
-        withAnimation(.easeOut(duration: 0.10)) {
+        // RDLMotion sözlüğünden (ham süre İCAT ETME yasası): vuruş = tapIn
+        // (parmak-iner hissi), sönüm = arrive. akici() 120 Hz talebini ve
+        // Reduce Motion dürüstlüğünü tek kapıdan verir (FrameRatePump).
+        RDLMotion.akici(RDLMotion.tapIn) {
             pulseTint = tint
             pulseGlow = EffectsSettings.glowOn
                 ? normalize(4 + 10 * hit.magnitude) * CGFloat(EffectsSettings.intensity)
                 : 0
             if !reduceMotion { pulseScale = 1.0 + 0.03 * hit.magnitude }
         }
-        withAnimation(.easeOut(duration: 0.45).delay(0.12)) {
+        RDLMotion.akici(RDLMotion.arrive.delay(0.12)) {
             pulseTint = nil
             pulseGlow = 0
             pulseScale = 1.0

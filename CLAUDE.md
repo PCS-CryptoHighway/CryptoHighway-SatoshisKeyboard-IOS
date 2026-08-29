@@ -36,6 +36,7 @@ Kullanıcı tek başına "MONEY-IN" yazarsa:
 ## ÇALIŞMA KURALLARI
 
 - **ÖNCE DEFTER, SONRA EKRAN:** her önemli anlayış/karar/cevap önce ilgili dosyaya TAM yazılır (anlayış → `THE_NEW_READER.md`, hüküm → `HUKUM-DEFTERI.md`, durum → `DURUM.md`, vizyon → `VIZYON-GORSEL.md`); ekrana özet gider. Diskte olmayan anlayış yok hükmündedir.
+- **CEVAP KANALI (2026-08-29 dersi):** Ekran kanalı güvenilmez — arka plan oturumunda kullanıcı cevapları GÖREMEYEBİLİYOR ("cevap vermiyorsun" diye üç kez sordu; hepsi cevaplanmıştı). Kullanıcının SORULARININ cevabı `CEVAPLAR.md`'ye yazılır (en yeni üstte) + önemliyse PushNotification atılır; ekran yedek kanaldır.
 - **Hüküm anında kayıt:** kullanıcı bir hüküm verdiği AN (tur sonu değil) `HUKUM-DEFTERI.md`'ye KENDİ CÜMLELERİYLE işlenir. Yeni tura girmeden YASAKLAR + DOKUNULMAZLAR okunur.
 - **Küçük, sık commit** + her commit sonrası push.
 - Kullanıcının sözleri **sınır değil AÇIDIR**: onlardan vizyon üret, algını büyüt — ama görev listesi dışına kendiliğinden çıkma.

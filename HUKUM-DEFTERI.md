@@ -80,6 +80,9 @@ Format: her hüküm verildiği AN kaydedilir — tur no + kullanıcının KENDİ
 - MONEY-IN geldiğinde listede olmayan işe girmek (K10)
 
 ## DOKUNULMAZLAR (beğenildi; sonraki değişiklikler bozamaz)
+- $+5 RealizePop referans efekti — koddaki kayıt: "kullanıcının EN SEVDİĞİ; efekt ayarlarından MUAF, HER ZAMAN tam gösterilir" (PnLCelebrationOverlay.swift). PULSE onun üstüne inşa edilir, yerine geçmez.
+- SIMULATED etiketi (Apple 3.1.5a) — metin ve görünürlüğü BİREBİR korunur; hiçbir görsel katman onu gizleyemez.
+- Oyun içi doktrin metinleri İngilizce ve birebir ("IT IS GOING TO HURT MORE", "STOP COUNTING / JUST ATTACK"...)
 - 6 sistemli görsel vizyonun çekirdeği: PULSE, THE READER, THE GATE, RITUAL, LIVING GLASS, ONE LANGUAGE (K3 — "gelişime açık" kaydıyla: evrilir, çöpe atılmaz)
 - Kuzey Yıldızı cümlesi — birebir korunur (K4)
 - Oyuncu dili iletişimi (K1)

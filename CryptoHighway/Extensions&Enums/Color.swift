@@ -106,6 +106,19 @@ extension Color {
     // koymuştu: "phase text — soft white". Tek kaynak burasıdır.
     static let textBright = Color(hex: "E5E7EB")
     //
+    // GÖRSEL DEVRİM YAMA-1 (2026-08-29) — PULSE ailesi: AKIŞ sıcaklığının
+    // iki ucu (VIZYON-GORSEL §1). RealizePop OLAY dramasını konuşur; PULSE
+    // yargısız AKIŞI söyler: artış ISI, azalış DON. Kırmızı bilerek YOK —
+    // "brandRed ASLA (kayıp dili)" kanunu (PnLCelebrationOverlay) akış
+    // canlılığına da uygulanır.
+    /// Köz — ısı rampasının tepesi. Değer, RealizePop'un UNSTOPPABLE köz
+    /// literaliyle (FF6B2C) BİLEREK aynı: iki sistem tek sıcaklık dili konuşur.
+    static let pulseEmber = Color(hex: "FF6B2C")
+    /// Buz çifti — donun açık ve derin ucu (azalış gradyanı; yargısız nötr,
+    /// brandBlue'dan ayrı iş: o marka mavisi, bu SICAKLIK dilidir).
+    static let pulseIceLight = Color(hex: "9BE8FF")
+    static let pulseIceDeep = Color(hex: "3E7DFF")
+    //
     // RDL DALGA-3 — DURUM ailesi: bir SİSTEMİN iyi/kötü olduğunu söyleyen
     // iki renk. Marka renkleri DEĞİL, ticaret renkleri de değil.
     // `statusAlarm` ile `brandRed` (EF4444) ayrı işlerdir: brandRed

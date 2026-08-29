@@ -63,6 +63,20 @@
 7. **Kanıt kültürü:** "yaptım" deme, göster: git çıktısı, ekran görüntüsü, build sonucu. Usta 13 aydır vaat dinliyor; kanıt istiyor.
 8. **MONEY IN pusulası:** her işin para kapısına bağını bir cümleyle söyle. Bağı olmayan iş önerme; öneriyorsan "bu harcamadır" diye açıkça etiketle.
 
+## 5.5 KEŞİF BULGULARI — Yama 1a (2026-08-29; sonraki Claude bunu bilmeden Terminal'e dokunmasın)
+
+- **Oyunda zaten bir his motoru VAR: RealizePop ("KANONİK FEEDBACK DİLİ", `Components/Animations/PnLCelebrationOverlay.swift`).** Olay anları (pozisyon kapanışı, ödül, likidasyon) çoktan dramatize: flash + spring pop + ses merdiveni + haptik + screenShake + THE HURT + THE FIRST FALL/EDGE + heat band + doktrin kimlik sesi. NotificationCenter tabanlı (`positionClosed`, `realizePop`). **JuiceEngine'i sıfırdan yazmak YASAK — kanonik dilin üstüne eksik enstrümanlar eklenir.**
+- **Gerçekten ölü olan:** sayının KENDİSİ — TerminalValueCard değeri `contentTransition(.numericText())` ile yuvarlanıyor ama yön/büyüklük hissi yok (ısınma/soğuma/kıvılcım yok). Sürekli akan uPNL değerleri de statik. PULSE'un gerçek işi burası: OLAY anları değil, AKIŞ canlılığı.
+- **Eksik üç enstrüman:** (1) değer-akışı nabzı (view modifier), (2) parçacık sistemi (hiç yok), (3) Core Haptics desenleri (mevcut HapticManager UIKit tek-vuruş; crescendo/kalp atışı için CHHapticEngine gerekli).
+- **Kod kültürü (uyulacak):** Türkçe yorumlar, doktrin dili ("NÖBET", "MÜHÜR"), `repeatForever YOK` kuralı (sürekli hareket TimelineView ile), `normalize()` ölçüleri, `EffectsSettings` gate'leri (popsOn/flashesOn/glowOn/intensity) — yeni efektler de gate'lere tabi olmalı, `reduceMotion` saygısı.
+- **Altyapı hazır:** SFXManager (444 satır, playEnhanced/duck), AmbienceManager (amb_terminal.caf çalıyor), HapticManager, SessionHeatTracker, TraumaScale, screenShake.
+- **DOKUNULMAZ (koddan kanıt):** $+5 RealizePop referans efekti — kodda "kullanıcının EN SEVDİĞİ; ayarlardan MUAF" yazıyor. Ona dokunulmaz, üstüne inşa edilir.
+- **SIMULATED etiketi (Apple 3.1.5(a)):** TerminalValueCard'da; metin BİREBİR korunur — görsel değişiklikler etiketi asla gizlememeli/değiştirmemeli (App Store uyumu).
+- **NÖBET SİSTEMİ (pre-push):** 131 bekçi script push'ta çalışır (`tools/numbers/`). `--no-verify` ile geçmek YASAK refleks olsun — nöbete UYULUR. Bizi yakalayan ikisi: `rdl_token_guard` (yeni dosyada literal hex yasak → renk KANONA eklenir: `Extensions&Enums/Color.swift`; pulseEmber/pulseIce ailesi böyle doğdu) ve `rdl_benimseme_guard` (ham `withAnimation(süre)` yasak → `RDLMotion` sözlüğü: tapIn/tapOut/state/reveal/panel/arrive/ceremony + `RDLMotion.akici{}` sarmalayıcısı).
+- **120fps ZATEN KURULUYDU:** `FrameRatePump.swift` (2026-08-24) — "Reader'ın teşhisi doğruydu" diye başlar; `CADisableMinimumFrameDurationOnPhone` Info.plist'te ✅ mevcut. Yüksek kare hızı OTOMATİK değildir, İSTENİR: `RDLMotion.akici()` her çağrıda `FrameRatePump.iste(0.45)` yapar. Yeni animasyonlar bu kapıdan geçerse 120Hz talebi bedava. Ölçüm kapısı: `npm run perf:taban` (min fps ≥110).
+- **Üç Duyu yasası (`three_senses` nöbeti):** bir törenin gözü, kulağı ve parmağı BİRLİKTE iner — biri eksikse ayrışma sayılır. Uyanışta mantra sesi (sfx_mantra) bu yüzden eklendi.
+- **Metal Toolchain:** bu Mac'te eksikti (`xcodebuild -downloadComponent MetalToolchain` ile indirildi/indiriliyor). Shader derlemesi buna bağlı; yeni makinede aynı hata görülürse çözüm bu komut.
+
 ## 6. AÇIK SORULAR / GELECEK SEANSLARA NOTLAR
 
 - Terminal ekranının gerçek kod yapısı henüz keşfedilmedi (Yama 1a'nın ilk işi) — vizyonun uygulanışında küçük sapmalar olabilir; sapma olursa nedenini deftere yaz, hükmü ustaya bırak.
