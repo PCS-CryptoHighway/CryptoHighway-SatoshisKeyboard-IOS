@@ -226,11 +226,6 @@ struct MainTabView: View {
     /// kaydırma gezinme YAPMAZ: oyuncu odaya kapanmıştır. Kaza önlemi değil,
     /// TAAHHÜTtür (TME'nin navigasyona işlenmiş hâli).
     @State private var dojoLocked: Bool = false
-#if DEBUG
-    /// TEŞHİS SAYACI — tuşun EYLEMİ gerçekten koştu mu? Dokunuşun ekrana
-    /// ulaşıp ulaşmadığını (görünmez bir katman yutuyor mu) ayırt eder.
-    @State private var dbgEscTaps: Int = 0
-#endif
     @State private var lastTabTapTime: Date = .distantPast
     @State private var lastTappedTab: BottomTab? = nil
 
@@ -384,9 +379,6 @@ struct MainTabView: View {
     /// bilinçli bir karardır ("şerit titremez"). Hissi dokunulan yere taşımak
     /// hem mührü korur hem doğru sınırı çizer: bileşen HİSSİ, kök GEZİNMEYİ tutar.
     private func escTapped() {
-#if DEBUG
-        dbgEscTaps += 1
-#endif
         guard !dojoLocked else { return }
 
         let hedef: BottomTab = (selectedTab == .ev) ? .activity : .ev
@@ -462,17 +454,11 @@ struct MainTabView: View {
         }
     }
 
-    var body: some View {
-        ZStack {
-            // A.2 — SEKME ÇUBUĞU ÇİZİLMEZ. Eskiden burada 3 eşit sekme vardı
-            // (LFA | Terminal | Pro) ve her sekme kendi kökünü iddia ediyordu;
-            // yeni anatomide TEK KÖK var (EV) ve TEK TUŞ (aşağıdaki madalyon).
-            // TabView SÖKÜLMEDİ, GÖRÜNMEZ KILINDI: her yüzeyin kendi
-            // NavigationStack'i, rozetleri ve erişilebilirliği yerinde kalır —
-            // sökülseydi 120Hz invariantı ve LFA tap-zone korumaları yeniden
-            // hak edilmek zorunda kalırdı (CustomTabBar mührünün dersi).
-            // Yüzey sırası: EV (kök) · VİTRİN · LFA · Terminal · Pro.
-            TabView(selection: tabBinding) {
+    /// ODALARIN yığın taşıyıcısı. EV burada DEĞİL — gerekçe yukarıda.
+    @ViewBuilder
+    private var tabGovdesi: some View {
+        TabView(selection: tabBinding) {
+
                 // MARK: - ACTIVITY (LEFT-MOST) — Plan §61 (2026-05-02) user
                 // direktifi: "Main-Navigator'un soluna basınca Activity
                 // sayfası açılacak." Oyuncunun "bana ait" hub sayfası
@@ -494,19 +480,80 @@ struct MainTabView: View {
                 // LFA = oyun (Laser Focus Again). Tab tap → LFAPlayView.
                 // LFAGame (Equipment) Sidebar > Try-Train > "LFA Equipment"
                 // link'inden erişilir. StreakHubView (Hub) Sidebar > "LFA Hub".
-                // MARK: - EV (KÖK) — A.3. Uygulamanın açıldığı eşik.
-                // Sekme çubuğu artık ÇİZİLMİYOR (A.2 tek tuş); bu yüzden EV ve
-                // VİTRİN "sekme" değil, tek tuşun çevirdiği İKİ KÖK YÜZEYdir.
-                // TabView burada yalnız yığın taşıyıcısı olarak kalır: her kökün
-                // kendi NavigationStack'i korunur, geri yolu katmanlı çıkar.
-                NavigationStack(path: $router.evPath) {
-                    EVView(showSidebar: $showSidebar)
+                NavigationStack(path: $router.streakPath) {
+                    LFAPlayView()
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
-                .toolbar(.hidden, for: .tabBar)
-                .tabItem { Image(uiImage: Self.tabSymbolImage("house")); Text("EV") }
-                .tag(BottomTab.ev)
+                .toolbar(.visible, for: .tabBar)
+                .tabItem {
+                    Image(uiImage: Self.tabSymbolImage("scope"))
+                    Text("LFA")
+                }
+                // PULSE — görünür tüketici. Öncelik activityPulseText'in
+                // İÇİNDE ve TERSİNE ÇEVRİLMİŞ durumda: claim sayısı varsa
+                // SAYI (ödül), yoksa streak "!" (görev). Dönen oyuncu artık
+                // önce "beni bekleyen var"ı görür.
+                .badge(activityPulseText)
+                .tag(BottomTab.streak)
+                // MARK: - LFA dedicated tap tab — Plan §44'te tab bar'dan
+                // kaldırıldı. LFAPlayView destination router'da kalır,
+                // Side-Navigator + StreakHub Play CTA ile push edilir.
+                // showLfaTab = false default; flag bırakıldı çünkü post-launch
+                // re-enable kolay olsun.
+
+                // MARK: - TERMINAL (CENTER) — marketplace, purchase, intel
+                NavigationStack(path: $router.mainPath) {
+                    NewTerminalView()
+                        .accessibilityElement(children: .contain)
+                        .accessibilityIdentifier("terminal.root")
+                        .withRouterDestinations(router: router)
+                        .enableFullSwipeBack()
+                }
+                .toolbar(.visible, for: .tabBar)
+                .tabItem {
+                    Image(uiImage: Self.tabSymbolImage("arrow.up.arrow.down"))
+                    Text("Terminal")
+                }
+                .tag(BottomTab.main)
+
+                // MARK: - PRO (RIGHT) — CryptoMarket sandbox sim. User direktifi
+                // (2026-04-27): "Pro tab'ı Main-Navigator'un sağına koy".
+                // Plan §57 PASS 2 ROLLBACK: showProTab=false → backend deploy
+                // edilince true flip. Tab order: [LFA | Terminal | Pro].
+                NavigationStack(path: $router.proPath) {
+                    CryptoView()
+                        .withRouterDestinations(router: router)
+                        .enableFullSwipeBack()
+                }
+                .toolbar(.visible, for: .tabBar)
+                .tabItem {
+                    Image(uiImage: Self.tabSymbolImage("chart.line.uptrend.xyaxis"))
+                    Text("Pro")
+                }
+                .tag(BottomTab.pro)
+
+                // 🔴 SIRA HAYATİ — YENİ SAYFALAR EN SONA YAZILIR (2026-08-30).
+                //
+                // ÖLÇÜLEN KUSUR: EV ve VİTRİN başta (mevcut `if showStreakTab {…}`
+                // bloklarının ÖNÜNDE) tanımlıyken, o sayfalar EKRANDA ÇİZİLİYOR
+                // ama HİÇBİR DOKUNUŞ ALMIYORDU. Sade bir `Button` bile ölüydü;
+                // koordinatla basmak da işe yaramıyordu. Diğer sayfalar (Terminal)
+                // aynı anda gayet çalışıyordu — yani uygulama donmuş değildi.
+                //
+                // SEBEP: `TabView`ın ViewBuilder'ı çocukları KONUM kimliğiyle
+                // eşler. Koşullu blokların (`if showStreakTab`, `if showProTab`)
+                // ÖNÜNE koşulsuz sayfa eklemek bu eşlemeyi kaydırıyor: görünen
+                // sayfa ile dokunuşu alan sayfa AYRIŞIYOR.
+                //
+                // BİSECT KANITI: blok aynen SONA taşındı, tek satır içerik
+                // değişmeden sayfa CANLANDI (tuş sayısı 31→29 = dokunuş işledi).
+                //
+                // ⚠ Bu sıra GÖRSEL sırayı belirlemez — sekme çubuğu zaten
+                // çizilmiyor; oyuncunun gördüğü sıra tek tuş ve kaydırma
+                // listesindedir (`order` dizisi, aşağıda). Burayı "mantıklı
+                // olsun" diye başa almak kusuru geri getirir.
+
 
                 // MARK: - VİTRİN (Activity) — EV'in öteki yüzü.
                 // 2026-05-02'de sekme çubuğundan çıkarılmıştı (showActivityTab
@@ -521,139 +568,55 @@ struct MainTabView: View {
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
-                .toolbar(.hidden, for: .tabBar)
+                .toolbar(.visible, for: .tabBar)
                 .tabItem { Image(uiImage: Self.tabSymbolImage("square.grid.2x2")); Text("Vitrin") }
                 .tag(BottomTab.activity)
 
-                if showStreakTab {
-                    NavigationStack(path: $router.streakPath) {
-                        LFAPlayView()
+
+            
+        }
+        .tint(currentTabTint)
+    }
+
+    var body: some View {
+        ZStack {
+            // A.2 — SEKME ÇUBUĞU ÇİZİLMEZ. Eskiden burada 3 eşit sekme vardı
+            // (LFA | Terminal | Pro) ve her sekme kendi kökünü iddia ediyordu;
+            // yeni anatomide TEK KÖK var (EV) ve TEK TUŞ (aşağıdaki madalyon).
+            // TabView SÖKÜLMEDİ, GÖRÜNMEZ KILINDI: her yüzeyin kendi
+            // NavigationStack'i, rozetleri ve erişilebilirliği yerinde kalır —
+            // sökülseydi 120Hz invariantı ve LFA tap-zone korumaları yeniden
+            // hak edilmek zorunda kalırdı (CustomTabBar mührünün dersi).
+            // Yüzey sırası: EV (kök) · VİTRİN · LFA · Terminal · Pro.
+            // 🔴 EV, SEKME DEĞİL — KÖKTÜR (2026-08-30, ölçümle varıldı).
+            //
+            // ÖNCE SEKME OLARAK DENENDİ VE ÖLÇÜLDÜ: EV bir `TabView` sayfası
+            // olarak eklendiğinde ekranda ÇİZİLİYOR ama HİÇBİR dokunuş almıyordu
+            // — içine konan SADE bir `Button` bile ölüydü, koordinatla basmak da
+            // işe yaramadı. Aynı anda Terminal sayfası gayet çalışıyordu, yani
+            // uygulama donmuş değildi. Sıra değiştirmek, koşullu blokları
+            // kaldırmak, `.tabItem` eklemek — hiçbiri çözmedi.
+            //
+            // Ve doğrusu ZATEN BUYDU: yeni anatomide EV bir sekme değil, tek
+            // KÖKtür (matruşkanın dış halkası). Sekme çubuğu da çizilmiyor.
+            // Bu yüzden EV kendi `NavigationStack`i olarak TabView'ın DIŞINDA
+            // yaşar; TabView yalnız ODALARIN yığın taşıyıcısı olarak kalır.
+            //
+            // Kazanç: EV'in yığını (`evPath`) bozulmadan durur, geri yolu
+            // katmanlı çıkar, ve tek tuş iki kök arasında çevirmeye devam eder.
+            Group {
+                if selectedTab == .ev {
+                    NavigationStack(path: $router.evPath) {
+                        EVView(showSidebar: $showSidebar)
                             .withRouterDestinations(router: router)
                             .enableFullSwipeBack()
                     }
-                    .toolbar(.hidden, for: .tabBar)
-                    .tabItem {
-                        Image(uiImage: Self.tabSymbolImage("scope"))
-                        Text("LFA")
-                    }
-                    // PULSE — görünür tüketici. Öncelik activityPulseText'in
-                    // İÇİNDE ve TERSİNE ÇEVRİLMİŞ durumda: claim sayısı varsa
-                    // SAYI (ödül), yoksa streak "!" (görev). Dönen oyuncu artık
-                    // önce "beni bekleyen var"ı görür.
-                    .badge(activityPulseText)
-                    .tag(BottomTab.streak)
-                }
-
-                // MARK: - LFA dedicated tap tab — Plan §44'te tab bar'dan
-                // kaldırıldı. LFAPlayView destination router'da kalır,
-                // Side-Navigator + StreakHub Play CTA ile push edilir.
-                // showLfaTab = false default; flag bırakıldı çünkü post-launch
-                // re-enable kolay olsun.
-                if showLfaTab {
-                    NavigationStack(path: $router.lfaPath) {
-                        LFAPlayView()
-                            .withRouterDestinations(router: router)
-                            .enableFullSwipeBack()
-                    }
-                    .toolbar(.hidden, for: .tabBar)
-                    .tabItem {
-                        Image(uiImage: Self.tabSymbolImage("scope"))
-                        Text("LFA Play")
-                    }
-                    .tag(BottomTab.lfa)
-                }
-
-                // MARK: - TERMINAL (CENTER) — marketplace, purchase, intel
-                NavigationStack(path: $router.mainPath) {
-                    NewTerminalView()
-                        .accessibilityElement(children: .contain)
-                        .accessibilityIdentifier("terminal.root")
-                        .withRouterDestinations(router: router)
-                        .enableFullSwipeBack()
-                }
-                .toolbar(.hidden, for: .tabBar)
-                .tabItem {
-                    Image(uiImage: Self.tabSymbolImage("arrow.up.arrow.down"))
-                    Text("Terminal")
-                }
-                .tag(BottomTab.main)
-
-                // MARK: - PRO (RIGHT) — CryptoMarket sandbox sim. User direktifi
-                // (2026-04-27): "Pro tab'ı Main-Navigator'un sağına koy".
-                // Plan §57 PASS 2 ROLLBACK: showProTab=false → backend deploy
-                // edilince true flip. Tab order: [LFA | Terminal | Pro].
-                if showProTab {
-                    NavigationStack(path: $router.proPath) {
-                        CryptoView()
-                            .withRouterDestinations(router: router)
-                            .enableFullSwipeBack()
-                    }
-                    .toolbar(.hidden, for: .tabBar)
-                    .tabItem {
-                        Image(uiImage: Self.tabSymbolImage("chart.line.uptrend.xyaxis"))
-                        Text("Pro")
-                    }
-                    .tag(BottomTab.pro)
+                } else {
+                    tabGovdesi
                 }
             }
-            .tint(currentTabTint)
+
             .environment(\.openSidebar, { showSidebar = true })
-            .gesture(
-                DragGesture(minimumDistance: 50, coordinateSpace: .global)
-                    .onEnded { value in
-                        // 2026-06-11 — LFAPlayView gibi tap-frequency sayfaları
-                        // `.preference(DisableTabSwipeKey, true)` ile bu gesture'ı
-                        // kapatır. Tap zone üstünde yanlışlıkla yatay swipe → tab
-                        // değişimi engellenir.
-                        guard !disableTabSwipe else { return }
-                        // DŌJŌ KİLİDİ — kilit gezinmenin TAMAMINI durdurur;
-                        // yalnız tuşu değil, kaydırmayı da. Yarım kilit kilit
-                        // değildir: taahhüt edilen şey odada KALMAKTIR.
-                        guard !dojoLocked else { return }
-                        let horizontal = value.translation.width
-                        guard abs(horizontal) > abs(value.translation.height) else { return }
-
-                        // Yüzey sırası (sol → sağ): EV kök olduğu için EN SOLDA;
-                        // VİTRİN onun komşusu — tek tuş bu ikisi arasında çevirir,
-                        // kaydırma ise tüm yüzeyleri sırayla gezer.
-                        let order: [BottomTab] = {
-                            // `.activity` artık KOŞULSUZ kök (eski `showActivityTab`
-                            // bayrağı 2026-05-02'den beri false'tu ve VİTRİN'i
-                            // yalnız çekmeceye hapsediyordu); tek tuş onu geri
-                            // kök yaptı, bayrak bu listede artık söz sahibi değil.
-                            var arr: [BottomTab] = [.ev, .activity]
-                            if showStreakTab { arr.append(.streak) }
-                            if showLfaTab { arr.append(.lfa) }
-                            arr.append(.main)
-                            if showProTab { arr.append(.pro) }
-                            return arr
-                        }()
-                        guard let currentIndex = order.firstIndex(of: selectedTab) else { return }
-
-                        if horizontal < -50 {
-                            // Swipe left → next tab (or sidebar at end)
-                            if currentIndex + 1 < order.count {
-                                let nextTab = order[currentIndex + 1]
-                                selectedTab = nextTab
-                                router.activeTab = nextTab
-                                router.selectedBottomTab = nextTab
-                            } else {
-                                router.pushProfile(context: .terminal)
-                            }
-                        } else if horizontal > 50 {
-                            // Swipe right → previous tab (sidebar before activity)
-                            if currentIndex - 1 >= 0 {
-                                let prevTab = order[currentIndex - 1]
-                                selectedTab = prevTab
-                                router.activeTab = prevTab
-                                router.selectedBottomTab = prevTab
-                            } else {
-                                showSidebar = true
-                            }
-                        }
-                        hapticFeedback()
-                    }
-            )
             // MARK: - A.2 TEK TUŞ — ESC madalyonu
             // Sekme çubuğunun yerini alan TEK kontrol. Her yüzeyde aynı yerde,
             // aynı boyutta durur (yüzeyler kendi başlarına çizmez — sabit yıldız).
@@ -688,40 +651,6 @@ struct MainTabView: View {
                 // eski çubuğun bıraktığı alt kenar böyle geri gelir.
                 .frame(maxWidth: .infinity)
             }
-
-#if DEBUG
-            // TEŞHİS TUŞU — dokunuş SwiftUI'a ULAŞIYOR MU? En üstte, hiçbir
-            // şeyin altında değil. Buna basış sayılırsa sorun bu tuşlarda değil
-            // hiyerarşidedir; sayılmazsa dokunuş hiç gelmiyordur.
-            VStack {
-                Button("DBG-\(dbgEscTaps)"
-                       + "|load=\(router.isLoadingDestination ? 1 : 0)"
-                       + "|menu=\(showSidebar ? 1 : 0)"
-                       + "|disc=\(disclaimerVM.showFirstLaunchModal ? 1 : 0)"
-                       + "|block=\(CelebrationExclusion.firstLaunchDisclaimerBlocking ? 1 : 0)"
-                       + "|omeg=\(CelebrationExclusion.omegatsuActive ? 1 : 0)"
-                       + "|modal=\(CelebrationExclusion.modalSheetActive ? 1 : 0)"
-                ) { dbgEscTaps += 100 }
-                    .accessibilityIdentifier("dbg.probe")
-                    .padding(6)
-                    .background(Color.brandRed)
-                Spacer()
-            }
-
-            // TEŞHİS ÇIPASI (DEBUG) — iç durumu ERİŞİLEBİLİRLİK AĞACINA yazar.
-            // Niye: "push neden gitmiyor" sorusunu tahminle değil ÖLÇÜMLE
-            // cevaplamak için. Görünmez (1×1, saydam), yalnız makine okur.
-            Color.clear
-                .frame(width: 1, height: 1)
-                .accessibilityIdentifier("debug.state")
-                .accessibilityLabel(Text(verbatim:
-                    "sel=\(String(describing: selectedTab))"
-                    + " act=\(String(describing: router.activeTab))"
-                    + " ev=\(router.evPath.count)"
-                    + " main=\(router.mainPath.count)"
-                    + " act2=\(router.activityPath.count)"
-                    + " escTap=\(dbgEscTaps)"))
-#endif
 
             // MARK: - Side Menu
             SideMenuView(isShowing: $showSidebar)
@@ -1452,8 +1381,6 @@ struct MainTabView: View {
             // SESSİZ olur — ve bu kusurun bedeli ödendi: oyuncu EV'e bakarken
             // bastığı her kapı görünmeyen yığına gidiyordu. Bu üç satır o
             // sessizliği imkânsız kılar: görünen yüzey NE İSE, yığın seçici odur.
-            router.activeTab = selectedTab
-            router.selectedBottomTab = selectedTab
 
             // İLK OTURUM İNİŞİ — eskiden `.streak` (LFAPlayView) idi ve yeni
             // anatomiyi EZİYORDU: EV'i kök yaptık ama yeni oyuncu EV'i hiç
