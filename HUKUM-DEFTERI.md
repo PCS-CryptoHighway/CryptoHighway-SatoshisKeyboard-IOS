@@ -223,7 +223,20 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 ---
 
+## ALTINCI HÜKÜM TURU — K23 (2026-08-29): KULVAR KAPANDI — "CANLIDAKİ DAHA İYİ"
+
+**HÜKÜM (parafrazsız):** "vaybe degil ustelik su an hicbir sey vaybe degil — butun bu surec baslamadan once CryptoHighway canlı var ya sen CH Görsel pbe server açtın 2. uygulama. su an canli olandaki daha iyi o derece kotulestirdin."
+
+**CLAUDE'UN İTİRAFI VE TEŞHİSİ (savunmasız):** Net katkı şu an NEGATİF — A/B testinin nihai sonucu bu. Kök sebep: İLK VAY (K18) SADE bir çekirdekti (sayının canlanması + birkaç uçan rakam + tık + şiddet). Ben her "vay değil" hükmünü "şiddet/katman yetersiz" diye okudum ve ÜST ÜSTE ekledim: kıvılcım→flaş→şok çizgileri→sarsıntı→zemin tepkisi→hayalet→süpürme→çatlak. Tek vuruşta ON ŞEY birden patlar oldu → KAKOFONİ: sayı okunmaz, hiçbir an özel değil (her an şölense şölen yoktur — Balatro'nun gerçek sırrı çoğu anın SAKİN olmasıdır; büyük an nadir olduğu için vurur). Canlı sunucu sakin ve okunur olduğu için daha iyi. K17'deki "gürültüyü artırmışsın" hükmü ilk uyarıydı; okuyamadım.
+
+**DERS (yasalaştı):** KATMAN EKLEMEK vay üretmez — vay'ı BOĞAR. Juice bir EKONOMİDİR: küçük dokunuş neredeyse sade kalmalı, patlama NADİR ana saklanmalı; bir anda en fazla 1-2 olay. "Vay değil" bir daha asla "üstüne ekle" diye okunmayacak.
+
+**KULVAR KAPANIŞI (K22'deki söz gereği):** Terminal vuruş-efekti kulvarı KAPANDI; tek başına yeni tur YOK. Yol yönetmenle birlikte seçildi/seçilecek (CEVAPLAR 18. tur — seçenekler: İLK VAY noktasına dönüş / canlıya eşitleme / birlikte eksiltme).
+
+---
+
 ## YASAKLAR (bir daha yapılmayacaklar)
+- **KAKOFONİ / EKLEMECİ REFLEKS (K23):** "Vay değil" hükmüne katman ekleyerek cevap vermek YASAK. Juice ekonomiktir: an başına en fazla 1-2 olay; patlama nadir ana saklanır. Net katkısı kanıtlanmamış hiçbir katman sahnede kalamaz.
 - **ODAK YÜZEY DIŞI ÖNERİ (K22):** Odak yüzey vay olmadan başka cepheyi SORU OLARAK BİLE önermek yok ("dikkat dağıtma" azarı) — K18-e'nin sıkılaştırılmışı.
 - **AUTO MOD (K21):** Stüdyonun kendi çıkardığı desen/yasa ("iyiyi büyüt" gibi) HÜKÜM DEĞİLDİR; ölçek/karakter/yön sıçramaları yönetmen fikrine ya da hükmüne bağlanmadan yapılmaz. Tasarım sıçramalarının kaynağı yönetmendir; stüdyo uygular, kanıtlar, sorar.
 - **YAMA ATLAMAK (K18-c):** Vay testi geçilmeden yama KAPANMAZ, sıradaki yamaya GEÇİLMEZ. "Çalışmalıyız" = AYNI yamanın vay olmayan parçaları vay olana kadar. "Plana göre hareket" planın vay-testi yasasını da kapsar.

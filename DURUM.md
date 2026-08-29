@@ -25,6 +25,8 @@ K18-c (2026-08-29): Yönetmen Yama 2 geçişini REDDETTİ: "yama 1 bir vaybe har
 
 **K22 UYGULANDI (2026-08-29 18:5x):** Soyut kıymık + SparkStil ÇÖPE; SAYI HAYALETİ (ghostText parçacığı; ısıda yukarı+1.12 büyüme+közleşme, buzda düşüş; RealizePop kanonu) ✅ vitrin kanıtlı; KOR SÜPÜRMESİ (plusLighter şerit — mask'sız yol; harflerde akıyor) ✅ kanıtlı; BUZ ÇATLAĞI (CrackOverlay: koyu kontur+buz çizgi+kavşak elmasları; ilk 1.1px sürüm görünmezdi → 2.8+1.4 çift stroke) ✅ debug-sabitleme karesiyle kanıtlı, sönüş geri açıldı; PulseShake'e screenShakeOn kapısı ✅. Kanıtlar: `K22-KANIT-vurus-anatomisi/hayalet-dusus/buz-catlagi.png`. Release TELEFONDA; cerrahi geri alındı. SIRADA: yönetmenin K23 VAY TESTİ — aşılmazsa kulvar kapanır, yeni yol BİRLİKTE aranır.
 
+**K23 (2026-08-29 19:1x): KAKOFONİ HÜKMÜ + İLK VAY'A DÖNÜŞ.** "Canlıdaki daha iyi, o derece kötüleştirdin" → itiraf + KAKOFONİ YASASI (an başına ≤1-2 olay; "vay değil"e katman ekleyerek cevap YASAK). Yönetmen seçimi: İLK VAY'a dön → K18-sonrası HER katman söküldü (flaş, şok çizgileri, PulseShake, PulseWorld zemin bağı, hayalet, süpürme, çatlak, kıymık zaten ölüydü). Kalan çekirdek: canlanma + 2-3 uçan glif + tık + şiddet + aim tamiri. Bekçi 20/20 iz yeşil; vitrin karesi `K23-KANIT-sade-cekirdek.png`; Release TELEFONDA; cerrahi geri alındı. SIRADA: yönetmenin sade-çekirdek hükmü; eklemeler ancak TEK TEK ve yönetmen isteğiyle.
+
 **YAMA 1 CEPHE LİSTESİ (vay olana kadar; Terminal içi işler ÖNCE — K18-e yasası):**
 1. ~~Zemin-PULSE bağı (Terminal)~~ ✅ telefonda; hüküm açık
 2. ~~Kıymık (2) + doğuş (4): K18-e iri-parça turu → K19 OLAY kulvarı (şok çizgileri + rakam enkazı)~~ ✅ telefonda; hüküm açık

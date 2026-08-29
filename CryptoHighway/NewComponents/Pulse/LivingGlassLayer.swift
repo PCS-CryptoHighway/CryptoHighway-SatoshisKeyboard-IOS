@@ -36,23 +36,6 @@ struct LivingGlassLayer: View {
 
     private var reduceMotion: Bool { UIAccessibility.isReduceMotionEnabled }
 
-    /// K18-c yardımcı: dünya-vuruşunu (PulseWorld) energy + tint çiftine
-    /// çevirir. ViewBuilder dışında yaşar (switch'li hesap orada tip
-    /// çıkarımını kırıyordu — build 2026-08-29).
-    private func dunyaTepkisi(now t: TimeInterval) -> (Double, Color) {
-        guard let vurus = PulseWorld.spike(now: t) else { return (min(1.0, energy), tint) }
-        let e = min(1.0, energy + vurus.level * 1.2)
-        // sqrt eğrisi: sönmekte olan vuruş bile GÖRÜNÜR ton taşır (lineer
-        // karışım ilk vitrin karesinde solgunlukta kayboluyordu).
-        let g = (vurus.level).squareRoot()
-        switch vurus.tone {
-        case .heat:
-            return (e, tint.mixCompat(with: .pulseEmber, by: min(0.95, g * 0.95)))
-        case .frost:
-            return (e, tint.mixCompat(with: .pulseIceDeep, by: min(0.8, g * 0.8)))
-        }
-    }
-
     var body: some View {
         // ambientOn kapalı ya da Reduce Motion → saat DURUR (statik tek kare:
         // doku yine güzel, hareket yok, pil maliyeti sıfır).
@@ -69,18 +52,15 @@ struct LivingGlassLayer: View {
                 let t = tl.date.timeIntervalSinceReferenceDate
                 // Nefes fazı — RDL idle kanonu (breathPeriod=4.0 s ≈ 15/dk).
                 let breath = 0.5 + 0.5 * sin(t * (2 * .pi / RDLMotion.breathPeriod))
-                // K18-c · VURUŞ DÜNYAYA YAYILIR: rakam vurulduysa zemin de
-                // duyar — energy sıçrar, yakın plan ısınır (köz) ya da donar
-                // (buz), ~1.5 sn'de kendi nefesine yerleşir. Okuma her karede
-                // matematikle (PulseWorld) — timer/state/observation YOK.
-                let (liveEnergy, liveTint) = dunyaTepkisi(now: t)
+                // K23 — zemin-vuruş bağı SÖKÜLDÜ (kakofoni yasası): zemin
+                // sakin nefesinde kalır; vuruş yalnız sayıda yaşar.
                 Rectangle()
                     .fill(ShaderLibrary.livingGlass(
                         .boundingRect,
                         .float(Float(t.truncatingRemainder(dividingBy: 86_400))),
-                        .float(Float(liveEnergy * EffectsSettings.intensity)),
+                        .float(Float(energy * EffectsSettings.intensity)),
                         .float(Float(paused ? 0.5 : breath)),
-                        .color(liveTint),
+                        .color(tint),
                         .color(tint2)
                     ))
             }

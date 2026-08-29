@@ -4,6 +4,22 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (18. tur) · K23: HAKLIYDIN — İLK VAY'ını BEN BOĞMUŞUM; sade çekirdek geri döndü, TELEFONUNDA
+
+**Savunmasız itiraf:** "Canlıdaki daha iyi" hükmün doğruydu ve teşhis şu: K18'de vay dediğin şey SADEYDİ (sayı canlanıyor + birkaç rakam uçuyor + parmakta tık). Ben her "vay değil" hükmünü "şiddet yetersiz" diye okuyup ÜSTÜNE katman ekledim: flaş, çizgiler, sarsıntı, zemin tepkisi, hayalet, süpürme, çatlak... Tek vuruşta on şey birden patlar oldu — bu KAKOFONİ: sayı okunmaz, hiçbir an özel değil. Her an şölense şölen yoktur; Balatro'nun gerçek sırrı çoğu anın SAKİN olmasıdır. Ders artık YASA: **"vay değil"e katman ekleyerek cevap vermek yasak; an başına en fazla 1-2 olay.**
+
+**Seçtiğin yol uygulandı — İLK VAY'A DÖNÜŞ:** K18'den sonra eklediğim HER katman söküldü. Telefonundaki hal şimdi K18'de vay dediğin sade çekirdek:
+- Sayının canlanması (ısınma/buzlanma, ışıma, kabarma, yuvarlanma)
+- 2-3 uçan rakam (değişen uçtan; aim düzeltmesi duruyor — o bir tamirdi, süs değil)
+- Parmak tıkları + şiddet ölçeği
+- Zemin SAKİN (bağ söküldü), uyanış ve ufuk oldukları gibi
+
+Bekçi doğruladı: dokunulmaz 4 maddenin 20 izi de yerinde. Vitrin karesi temiz: `K23-KANIT-sade-cekirdek.png`.
+
+**TELEFONDA:** Terminal'e gir, yaz/sil — kakofoni bitti mi, İLK VAY geri geldi mi? Hükmünden sonra ne eklenirse TEK TEK ve SEN isteyince eklenecek (söz defterde). Canlıyla kalan fark artık yalnız: sade PULSE çekirdeği + ince ufuk zemini + uyanış.
+
+---
+
 ## 2026-08-29 (17. tur) · K22: RADİKAL TUR İNDİ — "Sayıdan kopan şey SAYIDIR"; TELEFONUNDA
 
 Onayladığın plan uygulandı — soyut kıymık tarih oldu, parçacık artık SAYININ KENDİSİNDEN:
