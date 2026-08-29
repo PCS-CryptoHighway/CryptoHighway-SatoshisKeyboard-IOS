@@ -3377,3 +3377,10 @@
 "rift.keys.reason" = "Anahtarlar derinlikte düşer ve sonraki kademeyi açar. Satın alınamaz.";
 "games.hub.rift" = "CO-OP";
 "rift.enter.failed" = "Rift açılamadı. Biraz sonra tekrar dene.";
+
+/* EV — anatominin kök ekranı (A.1, 2026-08-29) */
+"ev.enter.depth" = "derinlik: Oda → Terminal → Market";
+"ev.enter.cta" = "ODAYA GİR";
+"ev.tme.cta" = "SALDIR";
+"a11y.ev.drawer" = "Menü";
+"a11y.ev.notifications" = "Bildirimler";

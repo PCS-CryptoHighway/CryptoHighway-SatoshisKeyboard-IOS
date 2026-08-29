@@ -105,6 +105,13 @@ struct InstantComboView: View {
         }
         .padding(.vertical, normalizeHeight(24))
         .padding(.horizontal, normalizeWidth(16))
+        // İLK-DOKUNUŞ DAVETİ İÇİN ŞERİT (2026-08-29, A.1 kanıtı).
+        //   `firstTapHintOverlay` bottomLeading'de duruyor ve boştaki davet
+        //   satırıyla AYNI köşeye biniyordu — iki metin üst üste okunuyordu.
+        //   Bu çakışma bugüne kadar GÖRÜLMEDİ çünkü kart hiçbir ekranda mount
+        //   edilmemişti (tek referansı kendi #Preview'ıydı); EV onu sahneye
+        //   çıkarınca ilk karede ortaya çıktı. Overlay'e kendi şeridi verildi.
+        .padding(.bottom, normalizeHeight(26))
         .overlay(alignment: .trailing) {
             LFAButton()
                 .padding(.top, normalizeHeight(80))
