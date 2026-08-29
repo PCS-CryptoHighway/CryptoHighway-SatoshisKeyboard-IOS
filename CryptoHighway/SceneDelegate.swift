@@ -33,10 +33,20 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // UNSWORN unvan, streak 0 → "DAY ONE", TME kapalı → şerit hiç çizilmez.
         // Yani A.1'in iki kanıt hâlinden TME'SİZ olanı doğrudan bu kapıdan çıkar.
         // Üretim yolu DEĞİŞMEZ: bayrak yoksa akış aynen AppCoordinator'a gider.
-        if ProcessInfo.processInfo.arguments.contains("-uiProbe"),
-           let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-uiProbe"),
-           ProcessInfo.processInfo.arguments.indices.contains(ix + 1),
-           ProcessInfo.processInfo.arguments[ix + 1] == "ev" {
+        let evProbeFlag: Bool = {
+            let args = ProcessInfo.processInfo.arguments
+            guard let ix = args.firstIndex(of: "-uiProbe"),
+                  args.indices.contains(ix + 1) else { return false }
+            return args[ix + 1] == "ev"
+        }()
+
+        // DERS (2026-08-29, ustadan): bu kapı bir süre CH Anatomi gövdesine
+        // BUNDLE KİMLİĞİYLE bağlanmıştı — ikona dokununca oyun değil, tek başına
+        // EV açılıyordu. Yanlıştı: EV'i gövdesiz göstermek "boşluğa açılan kapı"
+        // kurar; oyun yok, gezinme yok, hiçbir oda çalışmaz. CH Anatomi canlı
+        // oyunun TIPATIP AYNISI olmalı — tek farkı ANATOMİ (açılışta EV + tek tuş).
+        // Bu bayrak yalnız ÖLÇÜM içindir (ekran görüntüsü/kanıt), gövde değil.
+        if evProbeFlag {
             window.rootViewController = UIHostingController(
                 rootView: EVView()
                     .environmentObject(MainFlowRouter())

@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		0414D9E72EF12CE100D7891B /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 0414D9E62EF12CE100D7891B /* Kingfisher */; };
-		041E1E832F18C0A80000ADA6 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 041E1E822F18C0A70000ADA6 /* StoreKit.framework */; };
 		041FE73F2ED4894200B379DB /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 041FE73E2ED4894200B379DB /* GoogleSignIn */; };
 		041FE7412ED4894200B379DB /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 041FE7402ED4894200B379DB /* GoogleSignInSwift */; };
 		0424189F2ECAFF53007AF850 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 0424189E2ECAFF53007AF850 /* FirebaseMessaging */; };
@@ -74,7 +73,6 @@
 				044341512E60931B00E8549E /* FirebaseAuth in Frameworks */,
 				044341552E60931B00E8549E /* FirebaseStorage in Frameworks */,
 				041FE73F2ED4894200B379DB /* GoogleSignIn in Frameworks */,
-				041E1E832F18C0A80000ADA6 /* StoreKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -211,11 +209,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway-Anatomi.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "CryptoHighway/CryptoHighway-Anatomi.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 272;
-				DEVELOPMENT_TEAM = CB27R6K37R;
+				DEVELOPMENT_TEAM = 8W4KPXA34J;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/CryptoHighway",
@@ -252,11 +250,11 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway-Anatomi.entitlements;
+				CODE_SIGN_ENTITLEMENTS = "CryptoHighway/CryptoHighway-Anatomi.entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 272;
-				DEVELOPMENT_TEAM = CB27R6K37R;
+				DEVELOPMENT_TEAM = 8W4KPXA34J;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(PROJECT_DIR)/CryptoHighway",

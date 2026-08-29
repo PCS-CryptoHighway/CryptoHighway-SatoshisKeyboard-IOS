@@ -3464,3 +3464,8 @@
 "ev.tme.cta" = "ATTACK";
 "a11y.ev.drawer" = "Menu";
 "a11y.ev.notifications" = "Notifications";
+"a11y.ev.close" = "Close";
+"nav.esc.ev" = "HOME";
+"nav.esc.vitrin" = "ACTIVITY";
+"nav.esc.dojo" = "DOJO";
+"a11y.esc.hint" = "Hold to lock the dojo";
