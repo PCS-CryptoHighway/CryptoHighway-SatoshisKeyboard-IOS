@@ -21,6 +21,8 @@ K18-c (2026-08-29): Yönetmen Yama 2 geçişini REDDETTİ: "yama 1 bir vaybe har
 
 **K21 (2026-08-29 18:0x): BEŞ PARÇA.** (1) AUTO MOD yasağı (stüdyo deseni ≠ hüküm); (2) AİM düzeltildi — spawn-x gerçek piksel ölçümünden (valueTextWidth + tek-karakter payı; 7 basamakta kanıtlı: `K21-KANIT-aim-duzeldi-kristal.png`); (3) yönetmen fikri: çizgi boyu BASAMAKLA (44+20×digits+60m); (4) yönetmen fikri: çizgi sayısı RAKAM DEĞERİNDEN (1+min(3,d/3)); (5) yuvarlak/kristal karşılaştırması: SparkStil anahtarı (oyun yolu daima kristal; vitrin CHW_SPARK_STIL=yuvarlak), iki kare + stüdyo hükmü (KRİSTAL — marka köşeli, P1X akrabası, ton ayrımı okunur) CEVAPLAR 16. turda; son söz yönetmende. Release TELEFONDA; cerrahi geri alındı.
 
+**K22 (2026-08-29): PLAN MODU + RADİKAL TUR ONAYI.** "Vay be dedirtmedi" + plan jesti → onaylı plan (worktree `.claude/plans/selam-bubbly-quiche.md`): soyut kıymık ÇÖPE; SAYI HAYALETİ (RealizePop yüksel/sön kanonu: spring(0.3,0.6) pop, -30pt rise, easeIn(0.4) söniş); SAYININ ÜSTÜNDE OLAY (ısıda mask'lı kor süpürmesi — offscreen_census kırarsa mask'sız şerit yedeği; buzda çatlak izi); PulseShake'e screenShakeOn kapısı. Keşif raporu bulguları: RealizePop TAM anatomisi + Terminal vuruşunda ses YOK (bilinçli) + screenShakeOn ayarı mevcut. AKTİF: uygulama.
+
 **YAMA 1 CEPHE LİSTESİ (vay olana kadar; Terminal içi işler ÖNCE — K18-e yasası):**
 1. ~~Zemin-PULSE bağı (Terminal)~~ ✅ telefonda; hüküm açık
 2. ~~Kıymık (2) + doğuş (4): K18-e iri-parça turu → K19 OLAY kulvarı (şok çizgileri + rakam enkazı)~~ ✅ telefonda; hüküm açık

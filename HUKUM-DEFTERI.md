@@ -217,9 +217,14 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 **BEŞ PARÇA:** (1) İTİRAF — AUTO MOD: "kanıtlı-iyiyi-büyüt" diye kendi uydurduğum kuralı hüküm yerine koydum; büyütme kararı hükümsüz verildi → YASAK yazıldı. (2) GERÇEK KUSUR (yönetmen buldu): basamak artınca AİM KAYIYOR — spawn-x tahminle (0.60em × karakter) hesaplanıyor; virgüller dar, hata basamakla birikiyor → GERÇEK ÖLÇÜME geçildi (sayı metninin piksel genişliği ölçülür). (3) YÖNETMEN FİKRİ: büyüme BASAMAĞA göre — çizgi boyu artık küçük tabandan başlar, basamak sayısıyla uzar. (4) YÖNETMEN FİKRİ: BASILAN RAKAMA göre çizgi — çakan çizgi SAYISI bastığın/sildiğin rakamın değerinden gelir (0-2→1, 3-5→2, 6-8→3, 9→4): rakamın kimliği efekte işler. (5) AÇIK SORU: yuvarlak vs kristal — vitrine karşılaştırma anahtarı kondu (oyun yolu daima kristal), iki kare çekilip stüdyo hükmüyle birlikte sunuldu.
 
+**K22 (2026-08-29) — "vay be dedirtmedi" + PLAN MODU JESTİ:** Yönetmen K21 sonrası tek cümle verdi ("vay be dedirtmedi") ve oturumu PLAN MODUNA aldı — anlamı: tur-yamacılığı DUR, düşün, planla. Plan sorularına cevapları (parafrazsız): parçacıkların kaderi → "Bir radikal tur daha" · sıradaki hedef sorusuna → "sen yama 1 i gecistiriyor musun bana mi oyle geliyor dikkat dagitma odaklan vaybe degil dedim sana" · ses → "Şimdilik hayır" · radikal konsept → "İKİSİ BİRDEN" (SAYI HAYALETİ + SAYININ ÜSTÜNDE OLAY; soyut kıymık ÇÖPE — parçacık sayının kendisinden yapılma).
+
+**PLAN (onaylı, ~/.claude/plans + worktree kopyası):** (1) soyut kıymık + SparkStil çöpe; (2) SAYI HAYALETİ — vuruşta sayının tam kopyası RealizePop yüksel/sön dilinde kopar (ısıda yukarı+büyür, buzda düşer); (3) SAYININ ÜSTÜNDE OLAY — ısıda harflerin gövdesinde kor süpürmesi, buzda üstünde çatlak izi; (4) uyum: K20 sarsıntısına screenShakeOn kapısı. Dokunulmazlar + flaş + çizgiler + zemin bağı + aim korunur.
+
 ---
 
 ## YASAKLAR (bir daha yapılmayacaklar)
+- **ODAK YÜZEY DIŞI ÖNERİ (K22):** Odak yüzey vay olmadan başka cepheyi SORU OLARAK BİLE önermek yok ("dikkat dağıtma" azarı) — K18-e'nin sıkılaştırılmışı.
 - **AUTO MOD (K21):** Stüdyonun kendi çıkardığı desen/yasa ("iyiyi büyüt" gibi) HÜKÜM DEĞİLDİR; ölçek/karakter/yön sıçramaları yönetmen fikrine ya da hükmüne bağlanmadan yapılmaz. Tasarım sıçramalarının kaynağı yönetmendir; stüdyo uygular, kanıtlar, sorar.
 - **YAMA ATLAMAK (K18-c):** Vay testi geçilmeden yama KAPANMAZ, sıradaki yamaya GEÇİLMEZ. "Çalışmalıyız" = AYNI yamanın vay olmayan parçaları vay olana kadar. "Plana göre hareket" planın vay-testi yasasını da kapsar.
 - **DOKU CİLASI TURU (K19):** Yönetmenin ayırt edemediği mikro-görünüş iyileştirmeleri (parça şekli/karakter detayı) vay işi SAYILMAZ; vay olmayan öğe ya OLAYA dönüştürülür ya sahneden küçültülerek çekilir.
