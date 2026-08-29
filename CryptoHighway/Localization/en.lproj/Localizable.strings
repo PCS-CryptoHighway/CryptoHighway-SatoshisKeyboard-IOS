@@ -3844,3 +3844,9 @@
 "tme.voice.debt" = "debt %d";
 "tme.voice.noDebt" = "no debt";
 "tme.voice.closes" = "the day closes at %@";
+/* EV — anatominin kök ekranı (A.1, 2026-08-29) */
+"ev.enter.depth" = "depth: Room → Terminal → Market";
+"ev.enter.cta" = "ENTER THE ROOM";
+"ev.tme.cta" = "ATTACK";
+"a11y.ev.drawer" = "Menu";
+"a11y.ev.notifications" = "Notifications";

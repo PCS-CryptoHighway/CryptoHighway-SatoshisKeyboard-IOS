@@ -3686,3 +3686,9 @@
 "tme.voice.debt" = "borç %d";
 "tme.voice.noDebt" = "borç yok";
 "tme.voice.closes" = "gün %@ saatinde kapanır";
+/* EV — anatominin kök ekranı (A.1, 2026-08-29) */
+"ev.enter.depth" = "derinlik: Oda → Terminal → Market";
+"ev.enter.cta" = "ODAYA GİR";
+"ev.tme.cta" = "SALDIR";
+"a11y.ev.drawer" = "Menü";
+"a11y.ev.notifications" = "Bildirimler";

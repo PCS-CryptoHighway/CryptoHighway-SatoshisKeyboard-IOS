@@ -200,6 +200,14 @@ struct MainTabView: View {
     /// çevirir (firstSessionLanded exactly-once). 2. oturumdan itibaren `.main`
     /// korunur; tab bar ile çıkış her an serbest — zorlama huni yok.
     @State private var selectedTab: BottomTab = .main
+#if DEBUG
+    /// A.1 KANIT KAPISI (DEBUG-only) — `-uiProbe ev` ile EV ekranı tam ekran
+    /// açılır. Üretim yolu DEĞİŞMEZ: EV'in gerçek rotası ve varsayılan iniş
+    /// A.3'ün işi. Bu kapı yalnız "ekran gerçekten çiziliyor mu" sorusunu
+    /// SAYIYLA değil GÖZLE cevaplamak için var (probe izi doktrini: bir rota
+    /// sessizce çalışmadığında kare PERDE gösterir — aletin en pahalı yalanı).
+    @State private var evProbe: Bool = false
+#endif
     @State private var lastTabTapTime: Date = .distantPast
     @State private var lastTappedTab: BottomTab? = nil
 
@@ -529,6 +537,11 @@ struct MainTabView: View {
 
             // MARK: - Side Menu
             SideMenuView(isShowing: $showSidebar)
+#if DEBUG
+                .fullScreenCover(isPresented: $evProbe) {
+                    EVView(showSidebar: $showSidebar)
+                }
+#endif
         }
         .environment(\.zoomNamespace, zoomNS)   // 26.6 — üç numune yer bunu okur
         .ignoresSafeArea(.keyboard, edges: .bottom)
@@ -1302,6 +1315,11 @@ struct MainTabView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { probeTrace("SONRA") }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { probeTrace("+2sn ") }
                     switch probe {
+                    // A.1 — EV ekranı kanıt kapısı (DEBUG-only).
+                    //   simctl launch <sim> com.pcs.cryptohighway.anatomi -uiProbe ev
+                    case "ev":
+                        evProbe = true
+
                     // ÇÖKME NÖBETİ (2026-08-14, DEBUG-only).
                     // Telefonda ölçülen çökmeyi otomatik üretir: Activity'yi
                     // İKİ AYRI sekme yığınına sokar. `TabView` her iki yığını

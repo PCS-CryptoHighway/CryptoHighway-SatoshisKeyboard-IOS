@@ -24,6 +24,34 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let window = UIWindow(windowScene: windowScene)
         self.window = window
 
+#if DEBUG
+        // A.1 KANIT KAPISI — `-uiProbe ev` KÖK seviyede yakalanır.
+        // NEDEN BURADA: MainTabView'daki probe oturum açılmadan ateşlenmiyor
+        // (taze simülatör giriş ekranında durur; diğer ölçüm turunda da aynı
+        // duvara çarpıldı). EV bir EKRAN — görülmesi için oturum gerekmemeli.
+        // Bu kapı EV'i taze ortam nesneleriyle mount eder: kullanıcı yok →
+        // UNSWORN unvan, streak 0 → "DAY ONE", TME kapalı → şerit hiç çizilmez.
+        // Yani A.1'in iki kanıt hâlinden TME'SİZ olanı doğrudan bu kapıdan çıkar.
+        // Üretim yolu DEĞİŞMEZ: bayrak yoksa akış aynen AppCoordinator'a gider.
+        if ProcessInfo.processInfo.arguments.contains("-uiProbe"),
+           let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-uiProbe"),
+           ProcessInfo.processInfo.arguments.indices.contains(ix + 1),
+           ProcessInfo.processInfo.arguments[ix + 1] == "ev" {
+            window.rootViewController = UIHostingController(
+                rootView: EVView()
+                    .environmentObject(MainFlowRouter())
+                    .environmentObject(AuthViewModel())
+                    .environmentObject(SignalViewModel())
+                    .environmentObject(LFAStore())
+                    // InstantComboView içindeki LFAButton'ın istedikleri —
+                    // kartın kendi zinciri: card → LFAButton → (lfaVM, userVM).
+                    .environmentObject(LFAViewModel())
+                    .environmentObject(UserViewModel())
+            )
+            window.makeKeyAndVisible()
+            return
+        }
+#endif
         startAppCoordinator(window: window)
 
         // 🔴 SOĞUK AÇILIŞ DEEP LINK (2026-08-22).
