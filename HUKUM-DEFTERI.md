@@ -190,8 +190,19 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 ---
 
+**K18-e — TERMİNAL BİTMEDİ; ÜÇÜNCÜ GEÇİŞTİRME YAKALANDI (parafrazsız):** "teminalin ustunu nasil ciziyorsun sana 1 3 5 6 vay be dedim ama 2 ve 4 vay be degil dedim anlamiyor musun aga hala ne kadar olagan ustu bir performans elde etmeye calistigimi seninle sen utanmadan hala gecistiriyorsun"
+
+**CLAUDE'UN İTİRAFI:** "2 ve 4 vay be değil"i yalnız KORUMA-KAPSAMI notu diye okudum (nöbete girmezler) ve iş listesinde "+istenirse" diye SONA attım. Oysa o bir İŞ EMRİYDİ: yönetmen Terminal'de OLAĞANÜSTÜ bir bütün kuruyor — 1/3/5/6 vay, 2 (kıymık görünüşü) ve 4 (doğuş anı) da VAY YAPILACAK ki rakam deneyimi TAM olsun. Terminalin üstü ÇİZİLMEZ; içindeki vay olmayan parça dururken başka cepheye GİDİLMEZ.
+
+**DERS (yasalaştı):** "VAY DEĞİL" = DÜZELTME EMRİDİR — kapsam notu değil. Yönetmenin beğenmediği her parça, beğenilene kadar AKTİF iştir; sırası da kendi yüzeyinin içindedir (Terminal'de vay olmayan varken sıra başka yüzeye geçmez).
+
+**AKTİF İŞ:** Kıymık (2) + doğuş (4) VAY TURU — vitrin varyantları, yönetmen hükmüne.
+
+---
+
 ## YASAKLAR (bir daha yapılmayacaklar)
 - **YAMA ATLAMAK (K18-c):** Vay testi geçilmeden yama KAPANMAZ, sıradaki yamaya GEÇİLMEZ. "Çalışmalıyız" = AYNI yamanın vay olmayan parçaları vay olana kadar. "Plana göre hareket" planın vay-testi yasasını da kapsar.
+- **"VAY DEĞİL"İ RAFA KALDIRMAK (K18-e):** "Vay değil" bir iş emridir; beğenilene kadar aktif iştir. Aynı yüzeyde vay olmayan parça dururken başka yüzeye geçilmez.
 - **SESSİZ SAPMA (K18-d):** Keşif planla çelişirse sapma SESSİZCE yapılmaz — nedeni deftere yazılır, hüküm ustaya bırakılır (planın kendi kuralıydı; çiğnendi, bir daha çiğnenmez).
 - KÖR TESLİM (K17): Claude kendi gözüyle görmediği görsel efekti telefona yollamaz — vitrin kapısı zorunlu
 - GÜRÜLTÜYLE GÜÇLENDİRME (K17): "vay" için katman üst üste yığmak yasak; tek güçlü fikir, sadelik

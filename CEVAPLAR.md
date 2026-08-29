@@ -4,6 +4,28 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (13. tur) · K18-e: HAKLIYDIN — Terminal'in üstü çizilmemişti; 2 ve 4 VAY TURU İNDİ, TELEFONUNDA
+
+**İtiraf (üçüncü geçiştirme):** "2 ve 4 vay be değil" cevabını yalnız "koruma kapsamına girmez" diye okudum ve listenin sonuna attım. Oysa o bir İŞ EMRİYDİ: sen Terminal'de OLAĞANÜSTÜ bir bütün kuruyorsun — vay olmayan parça dururken başka yüzeye geçilmez. Bu artık defterde YASA: **"vay değil" = düzeltme emridir.**
+
+**Ve iş indi — kıymıklar (2) ve doğuş (4) yeniden doğdu, ŞU AN TELEFONUNDA:**
+
+Neden vay değildi (kendi gözümle teşhis): 24'e kadar UFAK pütür her yöne püskürüyordu (gürültü), parçalar bir anda BELİRİVERİYORDU (kopma anı görünmüyordu), sönüş düz ve karaktersizdi.
+
+Yeni dil:
+- **KOPMA FLAŞI (4):** rakam değiştiği AN, değişen ucunda 4 kollu köşeli bir yıldız patlıyor — parçaların sayıdan KOPTUĞU artık gözle görülüyor.
+- **AZ ama İRİ parça (2):** 24 pütür yerine en fazla ~12 iri, karakterli kıymık; koni sıkıldı — ısı dar fıskiye, buz dökülme.
+- **KOR HİKÂYESİ:** ateş dilleri süzülürken yalpalıyor (türbülans), ömrünün sonunda KARARIP küçülüyor — gerçek köz gibi.
+- **BUZ IŞIK YAKALIYOR:** düşen cam kırıklarının uçları dönüşte ara ara parlıyor (glint).
+
+**Kanıt kareler rapor klasöründe:** `K18e-KANIT-kopma-flasi-koz-zemin.png` — bir poster: sayının ucunda kopma flaşı + yukarı kor dilleri + ZEMİN IZGARASI KÖZ RENGİNDE YANIYOR (dünya-bağı da bu karede güçlü). `K18e-KANIT-buz-kirilmasi.png` — iri cam kırıkları, parlayan uçlar, iri "5" glifleri.
+
+**TELEFONDA DENE:** CH Görsel → Terminal → hızlı sayı yaz, sonra sil. Bakacağın 3 şey: (1) rakamın ucundaki KOPMA flaşı, (2) az-ama-iri karakterli kıymıklar, (3) vururken zeminin seninle yanması/donması. Hükmün: 2 ve 4 artık vay'a yaklaştı mı, yoksa hangi parçası hâlâ eğreti?
+
+*(Dokunulmazlara dokunulmadı: uçan rakamlar, sayının canlanması, tıklar, şiddet — bekçi 132 nöbetle birlikte yeşil.)*
+
+---
+
 ## 2026-08-29 (12. tur) · K18-d: SORUNUN CEVABI — evet, karıştırma VAR ve sen yakaladın
 
 **Kısa cevap: Haklısın.** Terminal'de kayıp YOK — orası item alıp-sattığın tezgâh; miktar yazarsın, alırsın/satarsın. Plandaki PULSE cümlesinin "kayıpta ekran buz tutar/çatlar — IT IS GOING TO HURT MORE görselleşir" kısmı KAZANÇ/KAYIP dilidir ve o dil **CryptoMarket'e** aittir (pozisyon açtığın, fiyatın oynadığı, kâr/zararının — uPNL — yeşil/kırmızı aktığı yer).

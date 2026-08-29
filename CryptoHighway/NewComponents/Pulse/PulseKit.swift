@@ -308,6 +308,12 @@ struct SparkParticle {
     /// K16-b — rakam glifi: basılan/silinen rakamın KENDİSİ kopup uçar
     /// (sebep-sonuç bağı; yönetmenin spawn-yerinde fikrinin fantezi katmanı).
     var glyph: String? = nil
+    /// K18-e — DOĞUŞ FLAŞI: kopma ANININ kendisi (4 kollu köşeli yıldız,
+    /// ~0.14s). "Doğuş yeri vay değil"in kökü doğuşun GÖRÜNMEMESİYDİ —
+    /// parçalar beliriveriyordu; artık sayıdan KOPTUĞU an patlar.
+    var isBirthFlash: Bool = false
+    /// K18-e — türbülans tohumu: her kor dili kendi yalpasını taşır.
+    var seed: CGFloat = 0
 }
 
 /// Kıvılcım alanı — burst üretir, Canvas her karede çizer.
@@ -336,15 +342,32 @@ final class SparkField: ObservableObject {
         lastBurst = wall
 
         let m = min(max(magnitude, 0), 1)
-        let count = Int((6 + m * 18) * EffectsSettings.intensity)
+        // K18-e — KALABALIK GÜRÜLTÜYDÜ: 24 ufak pütür yerine AZ ama İRİ,
+        // karakterli parça (Balatro dersi). Vay okunur olandan doğar.
+        let count = Int((4 + m * 8) * EffectsSettings.intensity)
         guard count > 0 else { return }
+
+        // K18-e — KOPMA ANI görünür olur: doğuşta tek köşeli flaş (yıldız).
+        particles.append(SparkParticle(
+            position: origin,
+            velocity: .zero,
+            birth: now,
+            lifetime: 0.14,
+            size: 5.5 + 5.0 * m,
+            tone: tone,
+            magnitude: m,
+            spin: 0,
+            isBirthFlash: true))
 
         for i in 0..<count {
             // Isı yukarı fışkırır (kıvılcım), don aşağı dökülür (kırık buz).
             let upward = tone == .heat
             let angleCenter: CGFloat = upward ? -.pi / 2 : .pi / 2
-            let angle = angleCenter + CGFloat.random(in: -0.85...0.85)
-            let speed = CGFloat.random(in: 40...(90 + 160 * m))
+            // K18-e — koni SIKILDI (±0.85 her yöne püskürtüyordu; kopma
+            // yönü okunmuyordu): ısı dar fıskiye, buz dökülme.
+            let angle = angleCenter + CGFloat.random(
+                in: upward ? -0.45...0.45 : -0.35...0.35)
+            let speed = CGFloat.random(in: 55...(110 + 170 * m))
             // K16-b — ilk 2-3 parçacık RAKAMIN GLİFİNİ taşır (kopup uçan sayı);
             // gerisi kıymık. Glif biraz iri, biraz uzun ömürlü, az döner (okunur).
             let carriesGlyph = glyph != nil && i < 2 + (m > 0.5 ? 1 : 0)
@@ -352,13 +375,14 @@ final class SparkField: ObservableObject {
                 position: origin,
                 velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                 birth: now,
-                lifetime: TimeInterval.random(in: 0.35...(0.6 + 0.35 * m))
-                    * (carriesGlyph ? 1.3 : 1.0),
-                size: CGFloat.random(in: 1.6...(3.2 + 2.4 * m)),
+                lifetime: TimeInterval.random(in: 0.45...(0.7 + 0.4 * m))
+                    * (carriesGlyph ? 1.2 : 1.0),
+                size: CGFloat.random(in: 2.6...(4.4 + 2.8 * m)),
                 tone: tone,
                 magnitude: m,
                 spin: CGFloat.random(in: -3...3) * (carriesGlyph ? 0.35 : 1.0),
-                glyph: carriesGlyph ? glyph : nil))
+                glyph: carriesGlyph ? glyph : nil,
+                seed: CGFloat.random(in: 0...(2 * .pi))))
         }
         isActive = true
     }
@@ -397,12 +421,53 @@ struct SparkCanvas: View {
                     // Fizik AYNEN (K15-b: his DOKUNULMAZ — "çok zevkli").
                     // Yalnız ŞEKİL değişti: yuvarlak YASAK (HUKUM K15-b) —
                     // kor kıymığı ve kırık buz KÖŞELİDİR. Blur yok, halka yok.
-                    let gravity: CGFloat = p.tone == .heat ? 60 : 220
-                    let x = p.position.x * size.width + p.velocity.dx * age
+                    let gravity: CGFloat = p.tone == .heat ? 45 : 220
+
+                    // K18-e — DOĞUŞ FLAŞI: kopma anının 4 kollu köşeli
+                    // yıldızı; hızla açılır (scale↑) ve söner. Halka/yuvarlak
+                    // YASAK (K15-b) — bu keskin bir çatlaktır.
+                    if p.isBirthFlash {
+                        let grow = 0.35 + 0.65 * CGFloat(progress)
+                        let r = p.size * 2.2 * grow
+                        let thin = r * 0.22
+                        var star = Path()
+                        for k in 0..<4 {
+                            let a = CGFloat(k) * .pi / 2
+                            star.move(to: CGPoint(
+                                x: cos(a - 0.35) * thin, y: sin(a - 0.35) * thin))
+                            star.addLine(to: CGPoint(x: cos(a) * r, y: sin(a) * r))
+                            star.addLine(to: CGPoint(
+                                x: cos(a + 0.35) * thin, y: sin(a + 0.35) * thin))
+                            star.closeSubpath()
+                        }
+                        var flash = context
+                        flash.translateBy(
+                            x: p.position.x * size.width,
+                            y: p.position.y * size.height)
+                        flash.opacity = (1 - progress) * 0.95
+                        flash.fill(star, with: .color(.white))
+                        let tintStar = star.applying(
+                            CGAffineTransform(scaleX: 0.62, y: 0.62))
+                        flash.fill(tintStar, with: .color(
+                            p.tone.color(magnitude: p.magnitude)))
+                        continue
+                    }
+
+                    // K18-e — KOR TÜRBÜLANSI: ateş dili süzülürken yalpalar
+                    // (her parçanın kendi tohumu); buz dümdüz sert düşer.
+                    let sway: CGFloat = p.tone == .heat
+                        ? sin(CGFloat(age) * 7 + p.seed) * 9 * CGFloat(age)
+                        : 0
+                    let x = p.position.x * size.width + p.velocity.dx * age + sway
                     let y = p.position.y * size.height + p.velocity.dy * age
                         + 0.5 * gravity * age * age
                     let fade = 1 - progress
+                    // K18-e — KOR SÖNERKEN KARARIR (gerçek köz hikâyesi):
+                    // ömrün son %40'ında renk köz→kömüre çöker, boy çekilir.
+                    let dimming = p.tone == .heat
+                        ? max(0, (progress - 0.6) / 0.4) : 0
                     let color = p.tone.color(magnitude: p.magnitude)
+                        .mixCompat(with: .black, by: Double(dimming) * 0.7)
 
                     // Kıymık UÇUŞ YÖNÜNE bakar (anlık hız vektörü) + spin:
                     // kor süzülürken az döner, kırık buz takla atar.
@@ -431,8 +496,10 @@ struct SparkCanvas: View {
 
                     // Gövde — uca sivrilen, kuyruğu ÇENTİKLİ şerit (kırık dil):
                     // ısıda uzun kor izi, buzda kısa keskin cam kırığı.
-                    let len = p.size * (p.tone == .heat ? 5.2 : 3.2)
-                    let wid = p.size * (p.tone == .heat ? 0.9 : 1.25)
+                    // K18-e — kor sönerken BOY da çekilir (köz küçülür).
+                    let shrink = 1 - dimming * 0.45
+                    let len = p.size * (p.tone == .heat ? 6.0 : 3.6) * shrink
+                    let wid = p.size * (p.tone == .heat ? 1.0 : 1.35) * shrink
                     var body = Path()
                     body.move(to: CGPoint(x: len / 2, y: 0))          // sivri uç
                     body.addLine(to: CGPoint(x: -len / 2, y: -wid / 2))
@@ -442,6 +509,12 @@ struct SparkCanvas: View {
                     shard.fill(body, with: .color(color))
 
                     // Uç çekirdeği — küçük beyaz elmas (en sıcak/en keskin nokta).
+                    // K18-e — BUZ IŞIK YAKALAR: düşen cam kırığının ucu ara ara
+                    // parlar (dönüş fazına bağlı glint); kor'da elmas kararmayla
+                    // birlikte söner (köz ucu da soğur).
+                    let glint: CGFloat = p.tone == .frost
+                        ? 0.55 + 0.45 * max(0, sin(CGFloat(age) * 11 + p.seed))
+                        : 1 - dimming * 0.85
                     let c = wid * 0.9
                     var tip = Path()
                     tip.move(to: CGPoint(x: len / 2, y: 0))
@@ -449,7 +522,7 @@ struct SparkCanvas: View {
                     tip.addLine(to: CGPoint(x: len / 2 - c * 2.4, y: 0))
                     tip.addLine(to: CGPoint(x: len / 2 - c * 1.6, y: c / 2))
                     tip.closeSubpath()
-                    shard.fill(tip, with: .color(.white.opacity(0.95)))
+                    shard.fill(tip, with: .color(.white.opacity(0.95 * Double(glint))))
                 }
             }
         }

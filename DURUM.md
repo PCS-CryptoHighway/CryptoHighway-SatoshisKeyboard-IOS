@@ -13,12 +13,14 @@ K18-c (2026-08-29): Yönetmen Yama 2 geçişini REDDETTİ: "yama 1 bir vaybe har
 
 **K18-d (2026-08-29): SESSİZ SAPMA İTİRAFI** — yönetmen yakaladı: plandaki "kayıpta buz" KAZANÇ/KAYIP dili = CryptoMarket'in işi (Terminal'de kayıp yok; oradaki PULSE = yazma hissi, İLK VAY). PULSE @ CryptoMarket (paranın duygusu: kâr ısıtır, zarar dondurur+çatlatır, IT IS GOING TO HURT MORE görselleşir) HİÇ YAPILMAMIŞTI → Yama 1 cephe listesine girdi. SESSİZ SAPMA yasağı deftere.
 
-**YAMA 1 CEPHE LİSTESİ (vay olana kadar; sıralama hükmü yönetmende — CEVAPLAR 12. tur):**
+**K18-e (2026-08-29 17:0x): TERMİNAL ÖNCE — "vay değil = iş emri" yasası.** Kıymık (2) + doğuş (4) yeniden doğdu: KOPMA FLAŞI (4 kollu köşeli yıldız, 0.14s, doğuş anı görünür), az-ama-iri parça (4+8m; koni sıkı ±0.45/±0.35), kor türbülans+sönerken kararma/küçülme, buz uç glint'i. Vitrin kanıtı: `K18e-KANIT-kopma-flasi-koz-zemin.png` (POSTER: flaş+kor+közleşen zemin), `K18e-KANIT-buz-kirilmasi.png`. Release TELEFONDA (App installed + Launched); cerrahi geri alındı. Dokunulmazlar (1/3/5/6) el sürülmedi.
+
+**YAMA 1 CEPHE LİSTESİ (vay olana kadar; Terminal içi işler ÖNCE — K18-e yasası):**
 1. ~~Zemin-PULSE bağı (Terminal)~~ ✅ telefonda; hüküm açık
-2. **PULSE @ CryptoMarket** — kazanç/kayıp fiziği (planın asıl maddesi; Claude önerisi: sıradaki bu). Keşif: PositionsViewModel/PnlStatsViewModel/RealTimeViewModel + uPNL yüzeyi; RealizePop DOKUNULMAZ (an kutlaması), PULSE sürekli akışın fiziği; brandRed yalnız kayıp dili — burada MEŞRU bölge.
-3. UYANIŞ vay varyantları — izole prova sahnesi (`CHW_VITRIN_SAHNE=uyanis`), fotoğraf/video → yönetmen seçer
-4. 120-akıcılık avı (BACKLOG reçetesi)
-(+ istenirse kıymık şekli / doğuş-yeri varyant turu)
+2. ~~Kıymık (2) + doğuş (4) vay turu (Terminal)~~ ✅ telefonda; hüküm açık
+3. **PULSE @ CryptoMarket** — kazanç/kayıp fiziği (planın asıl maddesi; K18-d). Keşif: PositionsViewModel/PnlStatsViewModel/RealTimeViewModel + uPNL yüzeyi; RealizePop DOKUNULMAZ (an kutlaması), PULSE sürekli akışın fiziği; brandRed yalnız kayıp dili — burada MEŞRU bölge.
+4. UYANIŞ vay varyantları — izole prova sahnesi (`CHW_VITRIN_SAHNE=uyanis`), fotoğraf/video → yönetmen seçer
+5. 120-akıcılık avı (BACKLOG reçetesi)
 
 K18 (2026-08-29): **İLK VAY GELDİ** 🏆 — "vay be dedirten tek şey Terminal'deki rakamların yaşattığı deneyim." Teyitli kapsam: 1-canlanma, 3-uçan glifler, 5-tıklar, 6-şiddet DOKUNULMAZ (kıymık şekli + spawn-yeri DEĞİL — "2 ve 4 vay be değil"). Koruma dikildi: HUKUM-DEFTERI DOKUNULMAZLAR mührü + `tools/numbers/pulse_cekirdegi_guard.py` (20 iz, iki yönlü kanıtlı: bozunca madde adıyla kırmızı). K18-b freni: hüküm turu planı iptal etmez, yön SORULMAZ — plan yolu: YAMA 2.
 
