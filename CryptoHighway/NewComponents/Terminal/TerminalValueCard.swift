@@ -33,6 +33,10 @@ struct TerminalValueCard: View {
     // basamakla birikiyordu. Artık sayı metninin GERÇEK piksel genişliği
     // ölçülür; tahmin yalnız tek-karakter payında yaşar.
     @State private var valueTextWidth: CGFloat = 0
+    // K25 — YÖN (yönetmen: "eksiltirken eksilme yönünde, artırırken artırma
+    // yönünde"): sayının yuvarlanması yönsüzdü; canlıdaki uPnlBar kanonu
+    // (numericText countsDown) Terminal sayısına uygulanır.
+    @State private var rollsDown = false
 
     var body: some View {
         ZStack {
@@ -68,7 +72,10 @@ struct TerminalValueCard: View {
                         color: (pulseTint ?? .clear).opacity(pulseGlow > 0 ? 0.55 : 0),
                         radius: pulseGlow)
                     .scaleEffect(pulseScale)
-                    .contentTransition(.numericText())
+                    // K25 — canlı uPnlBar kanonu: artışta YUKARI, silmede
+                    // AŞAĞI yuvarlanır (yön hüküm gereği; canlı davranışı
+                    // yok edilmedi, yön EKLENDİ).
+                    .contentTransition(.numericText(countsDown: rollsDown))
                     // Ölü fitil ateşlendi — contentTransition animasyonsuz
                     // değişimde ÇALIŞMAZ (MerchantsCard'daki kanıt); numpad'e
                     // her dokunuş artık yuvarlanarak cevap verir.
@@ -146,6 +153,9 @@ struct TerminalValueCard: View {
     /// reduceMotion (SparkField içinde), ölçek → reduceMotion. SIMULATED
     /// etiketi ve estimate satırı ETKİLENMEZ (Apple 3.1.5a dokunulmaz).
     private func pulse(from old: String, to new: String) {
+        // K25 — YÖN önce atanır (guard'dan önce: eşit/sıfır geçişlerde bile
+        // son bilinen yön doğru kalır); contentTransition bu turda okur.
+        rollsDown = (Double(new) ?? 0) < (Double(old) ?? 0)
         guard let hit = ValueHeat.measure(
             old: Double(old) ?? 0, new: Double(new) ?? 0)
         else { return }

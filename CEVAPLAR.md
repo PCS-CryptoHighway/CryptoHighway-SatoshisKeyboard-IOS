@@ -4,6 +4,19 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (20. tur) · K25: YÖN EKLENDİ + "canlıdan hiçbir şey yok olmadı" artık ÖLÇÜLÜ KANIT; TELEFONUNDA
+
+**1) YÖN — istediğin gibi:** Sayının yuvarlanması yönsüzdü (yazarken de silerken de aynı tarafa dönüyordu). Artık **artırırken rakamlar YUKARI, eksiltirken AŞAĞI yuvarlanıyor** — bu dili icat etmedim: canlı oyundaki kâr/zarar barının kendi kanonu (orada zarar düşerken aşağı sayar), Terminal sayısına taşıdım. Glifler/flaş/çizgiler zaten yönlüydü (ısı yukarı, buz aşağı); yönsüz kalan son hareket de hizalandı.
+
+**2) "Canlıdaki hiçbir şeyi yok etme" — ölçtüm, kanıtı şu:** PBE'nin Terminal değer kartını canlıyla satır satır kıyasladım. Canlıdan değişen yalnız İKİ anlamlı satır var ve ikisi de DAVRANIŞI KORUYARAK genişletiyor:
+- Sayının rengi: canlıda sabit koyu; PBE'de "vuruş anı dışında AYNI koyu renk" (vuruşta ısı/buz tonu ekleniyor, sonra öz renge dönüyor)
+- Yuvarlanma: canlıda kod var ama ÇALIŞMIYORDU (animasyon bağlanmamış — ölü fitil); PBE ateşledi, şimdi de yön ekledi
+Silinen canlı davranışı: SIFIR. Geri kalan her şey (kart düzeni, ikon, önizleme satırı, SIMULATED) canlıyla birebir.
+
+**TELEFONDA:** Terminal'de yaz — rakamlar yukarı yuvarlanır; sil — aşağı düşer. Yönü hisset; K24 kürasyonun da (flaş+çizgiler+karakterli glifler) üstünde duruyor.
+
+---
+
 ## 2026-08-29 (19. tur) · K24: ANLAMLILAR GERİ DÖNDÜ — hüküm sözlüğün artık yasa; TELEFONUNDA
 
 **İtiraf:** Sökümde aşırıya kaçtım — senin "ANLAMLI" dediklerini de sildim. Ders artık deftere yasa olarak işlendi, **HÜKÜM SÖZLÜĞÜ:** "vay be" = dokunulmaz · "biraz vay/iyi" = kalır, titizlenilir · **"anlamlı ama vay değil" = KORU VE İŞLE, asla silme** · yalnız nitelemesiz ret ("olmamış/saçma/gürültü") = kaldır. Sen küratörsün — anlamlıları biriktirip vay'a yontuyorsun; bir daha emeğini çöpe atmam. Ve altın verin de deftere girdi: **flaş gidince üzülmen** = yokluk testi — bir öğenin değerinin en sağlam kanıtı. Flaş artık korumalı statüde.

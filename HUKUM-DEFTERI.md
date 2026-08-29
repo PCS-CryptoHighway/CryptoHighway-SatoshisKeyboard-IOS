@@ -246,6 +246,10 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 **GERİ KONANLAR (K24 emri):** (a) KOPMA FLAŞI (K18-e hali — "biraz vaybe" + yokluk testi); (b) ŞOK ÇİZGİLERİ (K21 hali: sayısı rakam değerinden, boyu basamaktan — "biraz iyi"); (c) KOR HİKÂYESİ → artık UÇAN GLİFLERDE yaşar (ısı glifi sönerken közleşip kararır + hafif yalpa) — "anlamlı"; (d) BUZ IŞILTISI → buz glifleri düşerken ara ara ışık yakalar — "anlamlı". GERİ GELMEYENLER (nitelemesiz/ansız): soyut kıymık gövdesi, sayı hayaleti, kor süpürmesi, buz çatlağı, sarsıntı, zemin bağı — yönetmen isterse tek tek döner.
 
+**K25 (2026-08-29, parafrazsız):** "canlidaki mevcut hicbir seyi yok etmeden pbe dekileri de eklesene bir de canlidakine yon ekle eksiltirken eksilme yonunnde artirirken artirma yonunde olsun mevcut canli hareketleri"
+
+**OKUMA + YAPILAN:** (1) İLKE: canlının davranışları TABAN'dır; PBE yalnız ÜSTÜNE ekler, hiçbirini yok edemez — kontrol edildi: PBE'nin tüm Terminal işleri EKLEMEdir (tint/glow/scale/parçacık/flaş/çizgi), canlıdan silinen davranış yok; canlıda contentTransition ölü fitildi (animasyonsuz çalışmaz), PBE ateşledi. (2) YÖN: sayının yuvarlanması yönsüzdü (artışta da silmede de aynı yön) → canlıdaki uPnlBar kanonu (`numericText(countsDown:)`) Terminal sayısına uygulandı: ARTIŞTA YUKARI, SİLMEDE AŞAĞI yuvarlanır. Not: pulse bekçisinin `contentTransition(.numericText())` izi estimate satırında yaşamaya devam eder (ana sayı satırı countsDown'lı yeni biçime geçti; bekçi yeşil).
+
 ---
 
 ## YASAKLAR (bir daha yapılmayacaklar)

@@ -29,6 +29,8 @@ K18-c (2026-08-29): Yönetmen Yama 2 geçişini REDDETTİ: "yama 1 bir vaybe har
 
 **K24 (2026-08-29 19:2x): HÜKÜM SÖZLÜĞÜ + ANLAMLILAR GERİ.** "Anlamlı=koru ve işle" yasası + yokluk testi (flaş gidince üzülme). Geri: kopma flaşı (K18-e aynen), şok çizgileri (K21 kuralları, digits paramı geri), kor hikâyesi→GLİFLERDE (sway+kararma), buz ışıltısı→GLİFLERDE (glint nabzı). Geri gelmeyenler (nitelemesiz): kıymık, hayalet, süpürme, çatlak, sarsıntı, zemin bağı — istek üzerine döner. Bekçi 20/20; vitrin karesinde kararan kor glifleri doğrulandı; Release TELEFONDA; cerrahi geri alındı. SIRADA: yönetmenin denge hükmü.
 
+**K25 (2026-08-29 19:4x): YÖN + CANLI-TABAN GÜVENCESİ.** rollsDown state + `numericText(countsDown:)` (canlı uPnlBar kanonu): artışta yukarı, silmede aşağı yuvarlanma. Bekçi izi estimate satırında yaşıyor (20/20 yeşil). Canlıya karşı diff ölçümü: silinen canlı davranışı SIFIR (yalnız 2 satır koruyarak genişletildi — CEVAPLAR 20. turda kanıt). Release TELEFONDA; cerrahi geri alındı.
+
 **YAMA 1 CEPHE LİSTESİ (vay olana kadar; Terminal içi işler ÖNCE — K18-e yasası):**
 1. ~~Zemin-PULSE bağı (Terminal)~~ ✅ telefonda; hüküm açık
 2. ~~Kıymık (2) + doğuş (4): K18-e iri-parça turu → K19 OLAY kulvarı (şok çizgileri + rakam enkazı)~~ ✅ telefonda; hüküm açık
