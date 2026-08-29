@@ -383,6 +383,9 @@ final class SparkField: ObservableObject {
     }
 }
 
+// MÜHÜR 2026-08-29 — `SparkCanvas` K26 RAFINDA: PULSE sahne bağı yönetmen
+// hükmüyle söküldü (PBE = canlı görünüm; eklemeler tek tek, adıyla).
+// Çağıransız durması karardır; "uçan rakamları ekle" emriyle geri bağlanır.
 /// Kıvılcım tuvali — kapsayan view'ın ÜSTÜNE overlay olarak konur.
 /// Dokunuşa görünmez (allowsHitTesting false), yerleşimi etkilemez.
 struct SparkCanvas: View {

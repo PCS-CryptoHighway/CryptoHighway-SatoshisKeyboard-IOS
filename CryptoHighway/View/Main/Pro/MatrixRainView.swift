@@ -31,12 +31,6 @@ struct MatrixRainView: View {
     private static let brandPhrase: [String] =
         "THE READER ON THE KEYBOARD ".map { String($0) }
 
-    /// Kolonlarda akıtılacak cümle — DEFAULT marka cümlesi (mevcut her kullanım
-    /// bit-for-bit aynı kalır; ReaderLoadingView piksel-parite). Görsel Devrim
-    /// K15-a: UYANIŞ perdesi taban mantrayı bu kanonik yağmur diliyle akıtır —
-    /// "siyah ekranda çıkan yazı muhteşem" hükmü bu motoru kanon yaptı.
-    var phrase: [String] = MatrixRainView.brandPhrase
-
     private static let matrixChars: [String] = {
         var chars: [String] = []
         for scalar in 0x30A0...0x30FF {
@@ -91,7 +85,8 @@ struct MatrixRainView: View {
                         // doğru arttığı için phraseOffset - index eşlemesi
                         // ekranda yukarıdan aşağıya doğru okunur sırayı verir.
                         let char: String
-                        if config.isBrand, !phrase.isEmpty {
+                        if config.isBrand {
+                            let phrase = Self.brandPhrase
                             let idx = ((config.phraseOffset - index) % phrase.count + phrase.count) % phrase.count
                             char = phrase[idx]
                         } else {

@@ -66,52 +66,42 @@ KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from muhur_envanter_guard import kodu_ayikla  # noqa: E402
 
-TVC = "CryptoHighway/NewComponents/Terminal/TerminalValueCard.swift"
+# K26 (2026-08-29) — MOTOR MODU: yönetmen "canlıdaki gibi yap" dedi;
+# TerminalValueCard canlı-taban hâline döndü, İLK VAY'ın SAHNE BAĞLARI
+# söküldü. Motor (PulseKit) korunmaya devam eder — "sonradan mevcut
+# canlıyı koruyarak bir şeyler ekleyeceğim" (HUKUM K26): yönetmen istediği
+# an sahne bağı geri kurulur, motor izleri o güne hazır bekler.
 PK = "CryptoHighway/NewComponents/Pulse/PulseKit.swift"
 
 # Madde → (dosya, iz listesi). İzler AYIKLANMIŞ (yorumsuz) kodda aranır.
 MUHUR: dict[str, list[tuple[str, list[str]]]] = {
-    "1 · SAYININ CANLANMASI": [
-        (TVC, [
-            "contentTransition(.numericText())",          # yuvarlanan rakam
-            ".foregroundStyle(pulseTint ?? .colorTextDark)",  # ısınma boyası
-            "radius: pulseGlow",                          # ışıma
-            "pulseScale = 1.0 + 0.03 * hit.magnitude",    # mikro kabarma
-            "ValueHeat.measure(",                         # ısı ölçüm köprüsü
-        ]),
+    "1 · SAYININ CANLANMASI (motor)": [
         (PK, [
             "case heat", "case frost",                    # iki ton kanunu
             ".pulseEmber",                                # amber→köz ucu
             "pulseIceLight", "pulseIceDeep",              # buz çifti
         ]),
     ],
-    "3 · UÇAN RAKAM GLİFLERİ": [
-        (TVC, [
-            "new.last.map(String.init)",                  # uçan rakamın kaynağı
-            "glyph: glyph)",                              # burst'e glif geçişi
-        ]),
+    "3 · UÇAN RAKAM GLİFLERİ (motor)": [
         (PK, [
             "var glyph: String? = nil",                   # parçacık glif taşır
             "carriesGlyph ? glyph : nil",                 # taşıyıcı seçimi
             "shard.draw(shard.resolve(glyphText",         # glifin çizimi
         ]),
     ],
-    "5 · PARMAK TIKLARI": [
-        (TVC, ["PulseHaptics.shared.tick(magnitude: hit.magnitude)"]),
+    "5 · PARMAK TIKLARI (motor)": [
         (PK, [
             "func tick(magnitude: Double)",
             "timeIntervalSince(lastTick) > 0.08",         # 80ms boğulma önleyici
         ]),
     ],
-    "6 · ŞİDDET MATEMATİĞİ": [
+    "6 · ŞİDDET MATEMATİĞİ (motor)": [
         (PK, ["log10(1 + abs(delta))"]),                  # log köprüsü
-        (TVC, ["magnitude: hit.magnitude"]),              # şiddetin taşınması
     ],
 }
 
 # Çekirdek KODDA geçmesi yasak izler (yorumda anılması serbest).
 YASAK: dict[str, list[str]] = {
-    TVC: ["brandRed"],
     PK: ["brandRed"],
 }
 
@@ -164,7 +154,7 @@ def main() -> int:
 
     # Dosyaları bir kez oku, bir kez ayıkla.
     ayiklanmis: dict[str, str] = {}
-    for rel in (TVC, PK):
+    for rel in (PK,):
         yol = KOK / rel
         if not yol.is_file():
             print(f"🔴 VAKUM: çekirdek dosya diskte yok → {rel}")
@@ -204,7 +194,7 @@ def main() -> int:
         return 1
 
     print(f"✅ PULSE çekirdeği mühürlü: 4 hüküm maddesi · {iz_sayisi} iz · "
-          f"2 dosya (K18)")
+          f"{len(ayiklanmis)} dosya (K18/K26 motor modu)")
     return 0
 
 

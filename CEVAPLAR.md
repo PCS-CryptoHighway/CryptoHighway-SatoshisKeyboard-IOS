@@ -4,6 +4,32 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (22. tur) · K26 KAPANIŞI: PBE artık CANLI GÖRÜNÜMDE — TELEFONUNDA; sözlüğün mühürlendi
+
+**Sözlüğün deftere işlendi (senin cümlelerinle):** bu sohbetteki her emir PBE'de uygulanır; "canlıya al/çevir" = PBE'yi canlı görünümüne döndür. Ve tekrar net güvence: **canlı kodlara HİÇ dokunmadım, dokunmam** — oturumun kendisi PBE klasörüne kilitli, bütün kayıtlarım yalnız PBE hattında.
+
+**YAPILDI — PBE = CANLI GÖRÜNÜM (şu an telefonunda):** Terminal rakamları, açılış, zemin — oyuncunun gördüğü her şey sürecin başladığı andaki canlı haline bit-for-bit döndü. Sökülen efektler ÇÖPE GİTMEDİ: motor ve tüm parçalar depoda raflı duruyor (bekçisi de motor modunda nöbette); "şunu ekle" dediğin an tek tek geri gelirler.
+
+**RAF LİSTESİ (istediğinde adıyla çağır):** sayının canlanması (ısı/buz rengi + yönlü yuvarlanma + ışıma) · uçan rakamlar · kopma flaşı · şok çizgileri · parmak tıkları · uyanış töreni · ufuk zemini.
+
+**TELEFONDA:** CH Görsel'i aç — canlıyla yan yana koy; ikisi artık aynı görünmeli. Doğrula, sonra ilk eklemeni söyle: sıfır noktasından, senin kürasyonunla, tek tek.
+
+---
+
+## 2026-08-29 (21. tur) · K26 NETLEŞMESİ: "canlıya al" sorularının TAM cevabı — dur, soruyorum
+
+**Yanlış anlamayı yakaladın, teşekkür:** Ben "canlıdaki gibi yap"ı "PBE'yi sadeleştir" okudum ve PBE'den efektleri söktüm (henüz commit'lenmedi, telefona da kurulmadı — DURDUM). Senin kastın: PBE'de İŞE YARAYANI (rakam animasyonları) CANLI OYUNA taşımak. Sorularının net cevabı:
+
+**1) JuiceEngine ne? — KURULMADI.** O plandaki bir İSİMDİ; "her olaya tek merkezden his verecek beyin" hedefiydi. Gerçekte kurduğum şey ondan küçük: Terminal'e özel bir his motoru (PulseKit: ısı/buz matematiği + titreşim desenleri + uçan rakam çizimi). Yani "canlıya alınacak bir JuiceEngine" diye bir şey YOK — korkulacak sistemsel iskelet kurulmadı.
+
+**2) 120fps ayarı? — ZATEN CANLININ MALI.** O anahtar (CADisableMinimumFrameDurationOnPhone) canlı oyuna BAKIM EKİBİ tarafından 2026-08-24'te eklenmiş (senin FPS teşhisin üzerine, not defterlerinde). Ben eklemedim; taşınacak bir şey yok — canlıda zaten çalışıyor.
+
+**3) Terminal dışında ne yapmıştım (oyuncunun gördüğü)?** İki şey: nötr odadaki UFUK IZGARASI zemini + açılış UYANIŞ töreni. (Görünmeyenler: gizli vitrin test kapısı, oyuna hiç bağlanmamış Reader eskizleri, kullanılmayan renk tanımları — bunlar oyuncu yüzeyinde değil.)
+
+**4) "Rakam animasyonlarını canlıya al" — GÜVENLİ YOL ŞART:** Canlı klasör anayasada SALT-OKUNUR (bakım ekibi orada çalışıyor; ben dokunursam işleri çakışır). Doğru süreç: (i) PBE'yi canlı-taban + YALNIZ senin seçtiğin animasyon seti yap → telefonda ONAYLA; (ii) onaylı halin TEK TEMİZ YAMASINI hazırlarım; (iii) canlıya girişini ya bakım ekibi oturumuna devredersin ("şu yamayı al" dersin) ya da bana açık izin verirsin (dar kapsam, tek dosya odaklı). Kararı sana sordum (ekrandaki sorular).
+
+---
+
 ## 2026-08-29 (20. tur) · K25: YÖN EKLENDİ + "canlıdan hiçbir şey yok olmadı" artık ÖLÇÜLÜ KANIT; TELEFONUNDA
 
 **1) YÖN — istediğin gibi:** Sayının yuvarlanması yönsüzdü (yazarken de silerken de aynı tarafa dönüyordu). Artık **artırırken rakamlar YUKARI, eksiltirken AŞAĞI yuvarlanıyor** — bu dili icat etmedim: canlı oyundaki kâr/zarar barının kendi kanonu (orada zarar düşerken aşağı sayar), Terminal sayısına taşıdım. Glifler/flaş/çizgiler zaten yönlüydü (ısı yukarı, buz aşağı); yönsüz kalan son hareket de hizalandı.

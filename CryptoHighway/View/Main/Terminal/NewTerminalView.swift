@@ -79,12 +79,6 @@ struct NewTerminalView: View {
             vm.reset()
             marketplaceVM.marketQuote = nil
         }
-        // UYANIŞ (Görsel Devrim Yama 1 · VIZYON §5) — açılış başına BİR kez:
-        // karanlık → kalp atışı → taban mantra harf harf → perde kalkar,
-        // Terminal camı altından ışıldar. Dokunuş atlar; celebrationsOn
-        // gate'li (AwakeningHost içinde). Ekran girişinin TEK ceremony'si
-        // budur (RDL yasa 2).
-        .overlay(AwakeningHost())
     }
 
     // MARK: - Layout

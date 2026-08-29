@@ -250,6 +250,12 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 **OKUMA + YAPILAN:** (1) İLKE: canlının davranışları TABAN'dır; PBE yalnız ÜSTÜNE ekler, hiçbirini yok edemez — kontrol edildi: PBE'nin tüm Terminal işleri EKLEMEdir (tint/glow/scale/parçacık/flaş/çizgi), canlıdan silinen davranış yok; canlıda contentTransition ölü fitildi (animasyonsuz çalışmaz), PBE ateşledi. (2) YÖN: sayının yuvarlanması yönsüzdü (artışta da silmede de aynı yön) → canlıdaki uPnlBar kanonu (`numericText(countsDown:)`) Terminal sayısına uygulandı: ARTIŞTA YUKARI, SİLMEDE AŞAĞI yuvarlanır. Not: pulse bekçisinin `contentTransition(.numericText())` izi estimate satırında yaşamaya devam eder (ana sayı satırı countsDown'lı yeni biçime geçti; bekçi yeşil).
 
+**K26 (2026-08-29, parafrazsız — üç mesaj):** "cok kotu beni anlamiyorsun bro su an canlidaki gibi yap ben sonradan mevcut canliyi koruyarak bisiler eklicem" · "...JuiceEngine ... bunu canliya almani istemiyorum galiba tam olarak ne bu ... 120 fps ... bunu da canliya almani istemiyorum galiba" · "benim galiba canliya almani istedigim yer terminaldeki rakamlarin animasyonlariydi" · (soruya cevaben) "canliya hicbirsey tasimayacaksin ... PBE surumundeki guncellemeleri canlidaki gibi eski haline getiriceksin — yoksa sen canli kodlara dokundun mu?" · "canliya dokunma aga ... ben sana PBE de yapilmasi gerekenleri tarif etmek icin canli tabirini kullandim"
+
+**SÖZLÜK NOTU (yönetmen teyidi, parafrazsız):** "bu chatte sana her ne yap diyorsam pbe de yap demek istiyorum — canliya al diyorsam burayi pbe yi canliya cevir canliya dokunma canlidaki gibi yap pbe yi demek istedim." → BÜTÜN emirler PBE'de uygulanır; "canlıya al/çevir" = PBE'yi canlı görünümüne döndür. Canlı sunucu DOKUNULMAZ kalır (anayasa); Claude canlı koda hiçbir zaman dokunmadı (oturum PBE'ye kilitli; tüm commit'ler yalnız feat/gorsel-deneyim).
+
+**UYGULANAN:** PBE oyuncu yüzeyi CANLI-TABANA döndü: TerminalValueCard + NewTerminalView (uyanış bağı) + FocusChamber (zemin bağı) + MatrixRain, çatal-noktası e35f1711'deki hallerine checkout edildi (bit-for-bit; bakım ekibinin sonraki canlı işleri PBE'ye ÇEKİLMEDİ — onların alanı). Stüdyo aletleri (PulseKit motoru, vitrin altyapısı, Reader eskizleri, tokenlar) depoda hazır bekler; pulse bekçisi MOTOR MODUNA indirildi (yalnız PulseKit izleri — yönetmen "sonradan eklicem" dediği gün sahne bağı ve bekçi birlikte geri kurulur). YENİ ÇALIŞMA MODELİ: sıfır noktası = canlı görünüm; her ekleme yönetmenin adıyla-emriyle, tek tek.
+
 ---
 
 ## YASAKLAR (bir daha yapılmayacaklar)

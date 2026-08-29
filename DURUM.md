@@ -5,7 +5,11 @@
 ---
 
 ## AKTİF GÖREV
-**YAMA 1 VAY TURU (K18-c ile geri açıldı) — uyanış + zemin + akıcılık VAY olana kadar Yama 1 kapanmaz**
+**K26 SONRASI: PBE = CANLI GÖRÜNÜM (sıfır noktası); eklemeler YALNIZ yönetmen emriyle tek tek**
+
+K26 (2026-08-29 ~20:0x): Yönetmen sözlüğü çözüldü ("canlıya al" = PBE'yi canlı haline döndürmeye dahil et; canlı sunucuya taşıma DEĞİL — canlıya Claude hiç dokunmadı, dokunmaz). PBE oyuncu yüzeyi çatal-noktası (e35f1711) haline checkout edildi: TerminalValueCard/NewTerminalView/FocusChamber/MatrixRain bit-for-bit canlı-taban. PulseKit+vitrin+Reader aletleri depoda hazır; pulse bekçisi MOTOR MODUNDA (11 iz, yalnız PulseKit). Release TELEFONDA (App installed + Launched). SONRAKİ ADIM: yönetmen telefonda canlı-parite kontrolü yapar; sonra "şunu ekle" dedikçe TEK TEK ekleme turları (aday rafları: PULSE canlanma+yön, uçan rakamlar, flaş, çizgiler, uyanış, zemin — hepsi commit tarihinde hazır).
+
+*(Eski aktif görev arşivi: YAMA 1 VAY TURU K18-c→K25 — hüküm defterinde tam)*
 
 K18-c (2026-08-29): Yönetmen Yama 2 geçişini REDDETTİ: "yama 1 bir vaybe hariç olmadı, niye geçiştiriyorsun." İtiraf defterde; YASAK yazıldı (yama atlamak). Reader varyantları RAFA (ReaderFigure.swift + vitrin sahnesi + fotoğraf duruyor; Yama 1 kapanınca döner). VAY PUSULASI: dokunuşa kişisel cevap (K18 formülü) — pasif dekor oyuncunun eylemine cevap verir hâle getirilecek; vizyon aslı: "kazanç büyürken EKRAN ısınır".
 
