@@ -23,6 +23,8 @@ K18-c (2026-08-29): Yönetmen Yama 2 geçişini REDDETTİ: "yama 1 bir vaybe har
 
 **K22 (2026-08-29): PLAN MODU + RADİKAL TUR ONAYI.** "Vay be dedirtmedi" + plan jesti → onaylı plan (worktree `.claude/plans/selam-bubbly-quiche.md`): soyut kıymık ÇÖPE; SAYI HAYALETİ (RealizePop yüksel/sön kanonu: spring(0.3,0.6) pop, -30pt rise, easeIn(0.4) söniş); SAYININ ÜSTÜNDE OLAY (ısıda mask'lı kor süpürmesi — offscreen_census kırarsa mask'sız şerit yedeği; buzda çatlak izi); PulseShake'e screenShakeOn kapısı. Keşif raporu bulguları: RealizePop TAM anatomisi + Terminal vuruşunda ses YOK (bilinçli) + screenShakeOn ayarı mevcut. AKTİF: uygulama.
 
+**K22 UYGULANDI (2026-08-29 18:5x):** Soyut kıymık + SparkStil ÇÖPE; SAYI HAYALETİ (ghostText parçacığı; ısıda yukarı+1.12 büyüme+közleşme, buzda düşüş; RealizePop kanonu) ✅ vitrin kanıtlı; KOR SÜPÜRMESİ (plusLighter şerit — mask'sız yol; harflerde akıyor) ✅ kanıtlı; BUZ ÇATLAĞI (CrackOverlay: koyu kontur+buz çizgi+kavşak elmasları; ilk 1.1px sürüm görünmezdi → 2.8+1.4 çift stroke) ✅ debug-sabitleme karesiyle kanıtlı, sönüş geri açıldı; PulseShake'e screenShakeOn kapısı ✅. Kanıtlar: `K22-KANIT-vurus-anatomisi/hayalet-dusus/buz-catlagi.png`. Release TELEFONDA; cerrahi geri alındı. SIRADA: yönetmenin K23 VAY TESTİ — aşılmazsa kulvar kapanır, yeni yol BİRLİKTE aranır.
+
 **YAMA 1 CEPHE LİSTESİ (vay olana kadar; Terminal içi işler ÖNCE — K18-e yasası):**
 1. ~~Zemin-PULSE bağı (Terminal)~~ ✅ telefonda; hüküm açık
 2. ~~Kıymık (2) + doğuş (4): K18-e iri-parça turu → K19 OLAY kulvarı (şok çizgileri + rakam enkazı)~~ ✅ telefonda; hüküm açık

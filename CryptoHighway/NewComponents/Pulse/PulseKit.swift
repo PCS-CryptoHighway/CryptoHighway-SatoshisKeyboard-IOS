@@ -317,7 +317,12 @@ struct SparkParticle {
     /// (flaşın "biraz vay" OLAY dilinin büyütülmesi; K19 idrak-testi dersi:
     /// vay olaydan gelir, doku cilasından değil).
     var isShockLine: Bool = false
-    /// K18-e — türbülans tohumu: her kor dili kendi yalpasını taşır.
+    /// K22 — SAYI HAYALETİ: vuruş anında sayının O ANKİ TAM metni kopup
+    /// süzülür (RealizePop yüksel/sön dilinin Terminal kardeşi). Radikal tur
+    /// ilkesi: parçacık SAYININ KENDİSİNDEN yapılır, soyut kıymık ÇÖPTÜR
+    /// (6 tur kanıtı: yan-süs asla vay olmadı — HUKUM K22).
+    var ghostText: String? = nil
+    /// K18-e — türbülans tohumu: her parça kendi yalpasını taşır.
     var seed: CGFloat = 0
 }
 
@@ -338,6 +343,7 @@ final class SparkField: ObservableObject {
         tone: PulseTone,
         magnitude: Double,
         digits: Int = 1,
+        ghost: String? = nil,
         glyph: String? = nil,
         now: TimeInterval = CACurrentMediaTime()
     ) {
@@ -348,10 +354,11 @@ final class SparkField: ObservableObject {
         lastBurst = wall
 
         let m = min(max(magnitude, 0), 1)
-        // K19 — İDRAK TESTİ DERSİ: soyut kıymık İKİNCİL (sahne tozu); enerji
-        // OLAY diline kaydı (flaş + şok çizgileri + uçan rakamlar).
-        let count = Int((3 + m * 5) * EffectsSettings.intensity)
-        guard count > 0 else { return }
+        // K22 — SOYUT KIYMIK ÇÖPE (radikal tur): 6 turda hiçbir soyut şekil
+        // vay olamadı. Parçacık artık yalnız SAYI-MADDESİ: hayalet + glifler;
+        // olay dili: flaş + şok çizgileri.
+        let glifSayisi = Int(Double(2 + Int(m * 3)) * EffectsSettings.intensity)
+        guard glifSayisi > 0 else { return }
 
         // K18-e — KOPMA ANI görünür olur: doğuşta tek köşeli flaş (yıldız).
         // K19: "biraz vaybe olmuş" — dokunulmadı.
@@ -390,29 +397,43 @@ final class SparkField: ObservableObject {
                 isShockLine: true))
         }
 
-        for i in 0..<count {
-            // Isı yukarı fışkırır (kıvılcım), don aşağı dökülür (kırık buz).
+        // K22 — SAYI HAYALETİ: sayının o anki TAM kopyası kartın merkezinden
+        // kopar. RealizePop yüksel/sön kanonu (rise ≈ -30pt, ~0.7s):
+        // ısıda YENİ değerin hayaleti göğe süzülür (değerin doğumu), buzda
+        // SİLİNEN değer düşer (ölen değer yere iner).
+        if let ghost {
+            particles.append(SparkParticle(
+                position: CGPoint(x: 0.5, y: 0.40),
+                velocity: CGVector(dx: 0, dy: tone == .heat ? -46 : 30),
+                birth: now,
+                lifetime: 0.7,
+                size: 24,                    // ghost'ta size = font pt
+                tone: tone,
+                magnitude: m,
+                spin: 0,
+                ghostText: ghost))
+        }
+
+        for i in 0..<glifSayisi {
+            // Isı yukarı fışkırır, don aşağı dökülür — K18-e sıkı konisi.
             let angleCenter: CGFloat = upward ? -.pi / 2 : .pi / 2
-            // K18-e — koni SIKILDI (±0.85 her yöne püskürtüyordu; kopma
-            // yönü okunmuyordu): ısı dar fıskiye, buz dökülme.
             let angle = angleCenter + CGFloat.random(
                 in: upward ? -0.45...0.45 : -0.35...0.35)
             let speed = CGFloat.random(in: 55...(110 + 170 * m))
             // K16-b — glif parçacığı: basılan/silinen rakamın KENDİSİ uçar.
-            // K19 — "sayıdan kopan şey yine SAYIDIR": glif sayısı şiddetle
-            // ölçeklenir (küçük vuruşta 2, devde 5) — vay olan öğe büyüdü,
-            // soyut kıymık küçülüp geriye çekildi.
-            let carriesGlyph = glyph != nil && i < 2 + Int(m * 3)
+            // K22 — artık HER parçacık glif taşır (soyut kıymık öldü);
+            // carriesGlyph adı ve deseni nöbet izi olarak yaşar.
+            let carriesGlyph = glyph != nil
+            _ = i
             particles.append(SparkParticle(
                 position: origin,
                 velocity: CGVector(dx: cos(angle) * speed, dy: sin(angle) * speed),
                 birth: now,
-                lifetime: TimeInterval.random(in: 0.45...(0.7 + 0.4 * m))
-                    * (carriesGlyph ? 1.2 : 1.0),
-                size: CGFloat.random(in: 2.2...(3.4 + 2.0 * m)),
+                lifetime: TimeInterval.random(in: 0.5...(0.8 + 0.4 * m)),
+                size: CGFloat.random(in: 2.6...(3.6 + 2.0 * m)),
                 tone: tone,
                 magnitude: m,
-                spin: CGFloat.random(in: -3...3) * (carriesGlyph ? 0.35 : 1.0),
+                spin: CGFloat.random(in: -1.1...1.1),
                 glyph: carriesGlyph ? glyph : nil,
                 seed: CGFloat.random(in: 0...(2 * .pi))))
         }
@@ -427,17 +448,6 @@ final class SparkField: ObservableObject {
             isActive = false
         }
     }
-}
-
-/// K21 — YUVARLAK/KRİSTAL karşılaştırma anahtarı (yönetmenin açık sorusu:
-/// "en baştaki yuvarlak mı daha iyi şu anki kristaller mi — netleştirmedin").
-/// OYUN YOLU DAİMA .kristal; yalnız vitrin, CHW_SPARK_STIL=yuvarlak ortam
-/// değişkeniyle en baştaki yuvarlak-nokta dilini kurar ki iki kare yan yana
-/// çekilip hüküm verilebilsin. Glif/flaş/çizgi her iki modda aynı kalır —
-/// soru yalnız PARÇA ŞEKLİ hakkındadır.
-enum SparkStil {
-    case kristal, yuvarlak
-    @MainActor static var aktif: SparkStil = .kristal
 }
 
 /// Kıvılcım tuvali — kapsayan view'ın ÜSTÜNE overlay olarak konur.
@@ -550,6 +560,34 @@ struct SparkCanvas: View {
                     shard.rotate(by: .radians(Double(angle)))
                     shard.opacity = fade
 
+                    // K22 — SAYI HAYALETİ: sayının tam kopyası süzülür.
+                    // RealizePop yüksel/sön dili: ısıda büyüyerek göğe (1.0→
+                    // 1.12), buzda düz düşüş; dönme YOK (metin okunur kalır).
+                    // Shadow/blur YOK (42-shadow dersi) — salt renk + alpha.
+                    if let gt = p.ghostText {
+                        let grow: CGFloat = p.tone == .heat
+                            ? 1.0 + 0.12 * CGFloat(progress) : 1.0
+                        var ghost = context
+                        ghost.translateBy(
+                            x: p.position.x * size.width
+                                + p.velocity.dx * age,
+                            y: p.position.y * size.height
+                                + p.velocity.dy * age
+                                + (p.tone == .frost
+                                    ? 0.5 * 90 * age * age : 0))
+                        ghost.scaleBy(x: grow, y: grow)
+                        ghost.opacity = pow(1 - progress, 1.3) * 0.85
+                        let ghostText = Text(gt)
+                            .font(.system(
+                                size: p.size, weight: .bold,
+                                design: .monospaced))
+                            .foregroundColor(color)
+                        ghost.draw(
+                            ghost.resolve(ghostText), at: .zero,
+                            anchor: .center)
+                        continue
+                    }
+
                     // K16-b — GLİF PARÇACIĞI: rakamın kendisi kopup uçar.
                     // Kıymık yerine monospace rakam çizilir (MatrixRain'in
                     // context.draw(Text) tekniği); hafif salınır, takla atmaz.
@@ -563,45 +601,9 @@ struct SparkCanvas: View {
                         continue
                     }
 
-                    // K21 — vitrin karşılaştırması: yuvarlak modda en baştaki
-                    // dil (düz daire) çizilir; oyun yolunda bu dal ÖLÜDÜR.
-                    if SparkStil.aktif == .yuvarlak {
-                        let r = p.size * 1.1
-                        let dot = Path(ellipseIn: CGRect(
-                            x: -r, y: -r, width: r * 2, height: r * 2))
-                        shard.fill(dot, with: .color(color))
-                        continue
-                    }
-
-                    // Gövde — uca sivrilen, kuyruğu ÇENTİKLİ şerit (kırık dil):
-                    // ısıda uzun kor izi, buzda kısa keskin cam kırığı.
-                    // K18-e — kor sönerken BOY da çekilir (köz küçülür).
-                    let shrink = 1 - dimming * 0.45
-                    let len = p.size * (p.tone == .heat ? 6.0 : 3.6) * shrink
-                    let wid = p.size * (p.tone == .heat ? 1.0 : 1.35) * shrink
-                    var body = Path()
-                    body.move(to: CGPoint(x: len / 2, y: 0))          // sivri uç
-                    body.addLine(to: CGPoint(x: -len / 2, y: -wid / 2))
-                    body.addLine(to: CGPoint(x: -len * 0.28, y: 0))   // kuyruk çentiği
-                    body.addLine(to: CGPoint(x: -len / 2, y: wid / 2))
-                    body.closeSubpath()
-                    shard.fill(body, with: .color(color))
-
-                    // Uç çekirdeği — küçük beyaz elmas (en sıcak/en keskin nokta).
-                    // K18-e — BUZ IŞIK YAKALAR: düşen cam kırığının ucu ara ara
-                    // parlar (dönüş fazına bağlı glint); kor'da elmas kararmayla
-                    // birlikte söner (köz ucu da soğur).
-                    let glint: CGFloat = p.tone == .frost
-                        ? 0.55 + 0.45 * max(0, sin(CGFloat(age) * 11 + p.seed))
-                        : 1 - dimming * 0.85
-                    let c = wid * 0.9
-                    var tip = Path()
-                    tip.move(to: CGPoint(x: len / 2, y: 0))
-                    tip.addLine(to: CGPoint(x: len / 2 - c * 1.6, y: -c / 2))
-                    tip.addLine(to: CGPoint(x: len / 2 - c * 2.4, y: 0))
-                    tip.addLine(to: CGPoint(x: len / 2 - c * 1.6, y: c / 2))
-                    tip.closeSubpath()
-                    shard.fill(tip, with: .color(.white.opacity(0.95 * Double(glint))))
+                    // K22 — soyut kıymık gövdesi/ucu ÇÖPE gitti (radikal tur):
+                    // glifsiz-hayaletsiz parçacık artık üretilmiyor; buraya
+                    // düşen bir parça kalmadı. Sayıdan kopan her şey SAYIDIR.
                 }
             }
         }

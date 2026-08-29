@@ -47,14 +47,6 @@ struct VitrinView: View {
         ZStack {
             // Gerçek nötr oda — UFUK IZGARASI dahil (kuşanılmamış dünya).
             FocusChamberEnvironment(phase: .idle)
-                // K21 — yuvarlak/kristal karşılaştırması: yalnız vitrinde,
-                // ortam değişkeniyle. Oyun yolu bu koddan hiç geçmez.
-                .onAppear {
-                    if ProcessInfo.processInfo
-                        .environment["CHW_SPARK_STIL"] == "yuvarlak" {
-                        SparkStil.aktif = .yuvarlak
-                    }
-                }
 
             TimelineView(.periodic(from: Self.epoch, by: 0.55)) { ctx in
                 let idx = Int(

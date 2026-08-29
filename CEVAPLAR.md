@@ -4,6 +4,24 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (17. tur) · K22: RADİKAL TUR İNDİ — "Sayıdan kopan şey SAYIDIR"; TELEFONUNDA
+
+Onayladığın plan uygulandı — soyut kıymık tarih oldu, parçacık artık SAYININ KENDİSİNDEN:
+
+**1) SOYUT KIYMIK ÇÖPE.** Altı turda hiçbir soyut şekil (yuvarlak, kristal, kama) vay olamadı — hepsi silindi. Kalanlar: kopma flaşı ("biraz vay be" demiştin), şok çizgileri (rakam-değeri + basamak kuralların), uçan tekil rakamlar (dokunulmaz).
+
+**2) SAYI HAYALETİ (senin "İKİSİ BİRDEN" seçiminin A'sı).** Her vuruşta sayının O ANKİ TAM kopyası kopuyor — $+5 efektinin (en sevdiğin dil) kardeşi: YAZARKEN yeni değerin hayaleti göğe süzülüp közleşerek sönüyor (değerin doğumu); SİLERKEN ölen değer aşağı düşüyor (7 basamaklı "7,429,581" bile bütün hâlde düşüyor — kanıt karede).
+
+**3) SAYININ ÜSTÜNDE OLAY (B'si).** Efekt artık sayının yanında değil ÜSTÜNDE: yazarken harflerin gövdesinden KOR SÜPÜRMESİ geçiyor (soldan sağa yanan dalga — kanıt karesinde "7,4" bölümü alev almış durumda); silerken sayının üstünde CAM ÇATLAĞI beliriyor (koyu kontur + buz çizgileri + kavşak parıltıları, yarım saniyede kayboluyor).
+
+**4) Uyum borcu:** Sarsıntı artık oyunun "Screen Shake" ayarına saygılı (kapatırsan sarsılmaz).
+
+**KANIT KARELER** rapor klasöründe: `K22-KANIT-vurus-anatomisi.png` (tek karede: kor süpürmesi + 4 şok çizgisi + kopma flaşı + köz zemin), `K22-KANIT-hayalet-dusus.png` (dev sayının ölümü), `K22-KANIT-buz-catlagi.png` (çatlak dili).
+
+**TELEFONDA DENE (K23 hükmü):** Terminal → hızlı UZUN sayı yaz → hepsini sil. Artık göreceğin şey pütürler değil: yazarken sayının içinden geçen ateş + göğe süzülen hayaletler; silerken üstünde çatlayan cam + düşen ölü değerler + çakan buz çizgileri. VAY TESTİ: eşik aşıldı mı? Aşılmadıysa bu kulvarı kapatıyoruz ve yeni yolu BİRLİKTE arıyoruz (tek başıma tur açmak yok — söz defterde).
+
+---
+
 ## 2026-08-29 (16. tur) · K21: BEŞİ BİRDEN İŞLENDİ — auto-mod itirafı, aim düzeltildi, İKİ FİKRİN kodda, yuvarlak/kristal netleşti; TELEFONUNDA
 
 **1) İTİRAF — AUTO MOD:** Haklısın: "büyüyünce daha iyi olur"a kimse hüküm vermedi; kendi uydurduğum kuralı ("iyiyi büyüt") hüküm yerine koydum. Artık YASAK defterde: **stüdyonun çıkardığı desenler yasa değildir; ölçek/karakter sıçramaları yönetmen fikrine ya da hükmüne bağlanır.** Bu turun iki gerçek tasarım fikri de zaten SENden geldi.
