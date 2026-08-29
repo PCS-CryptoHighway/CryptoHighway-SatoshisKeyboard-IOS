@@ -5,7 +5,9 @@
 ---
 
 ## AKTİF GÖREV
-**YAMA 1 TESLİM EDİLDİ — YÖNETMEN HÜKMÜ BEKLENİYOR** (vay testi)
+**YAMA 1.1 TESLİM EDİLDİ (RELEASE) — İKİNCİ HÜKÜM TURU BEKLENİYOR**
+
+D1 Matrix Uyanışı + D2 Kor Kıymıkları + D3 Ufuk Izgarası kodlandı (3f7c611d), RELEASE build telefona kuruldu ve BAŞLATILDI (2026-08-29 13:49 — "Launched application"). Geçici imza cerrahisi geri alındı, repo temiz. Kullanıcı 4 maddeyi Release'te yeniden test eder (özellikle FPS — artık gerçek ölçüm). Hüküm gelince: K16 turu aç (parafrazsız) → düzeltme ya da YAMA 2 (THE READER + RITUAL). İmza 7 günde ölür → MONEY-IN = 5. tur reçetesiyle tazele (Release için `-configuration Release`).
 
 ## GÜNCEL (5. tur) — PERSONAL-TEAM TESLİM REÇETESİ (7 günde bir imza tazelerken BİREBİR bu):
 Hesap: PERSONAL TEAM 8W4KPXA34J ("Intentional Reader"); CB27R6K37R bu Mac'te yok. İmza duvarını aşan ÜÇ geçici adım (build sırasında; sonra GERİ ALINIR, commit'lenmez):
