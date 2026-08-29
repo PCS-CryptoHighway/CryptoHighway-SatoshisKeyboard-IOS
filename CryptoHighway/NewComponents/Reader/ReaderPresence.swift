@@ -42,9 +42,12 @@ final class GazeMotion: ObservableObject {
             if self.neutral == nil { self.neutral = (a.roll, a.pitch) }
             guard let n = self.neutral else { return }
             // ±0.5 rad (~29°) sapma tam bakış sayılır; ötesi kırpılır.
+            // K31 — YÖN TERS: telefon sağa yatınca BAKAN ekrana göre sola
+            // kayar; göz ONA döner ("bakanı izliyor" illüzyonu, sıfır ek
+            // şarj — yönetmen: "hangisi şarjı az yiyorsa o").
             let hedef = CGVector(
-                dx: max(-1, min(1, (a.roll - n.roll) / 0.5)),
-                dy: max(-1, min(1, (a.pitch - n.pitch) / 0.5)))
+                dx: max(-1, min(1, -(a.roll - n.roll) / 0.5)),
+                dy: max(-1, min(1, -(a.pitch - n.pitch) / 0.5)))
             // Üstel yumuşatma — bakış süzülür, titremez.
             self.gaze = CGVector(
                 dx: self.gaze.dx + (hedef.dx - self.gaze.dx) * 0.18,

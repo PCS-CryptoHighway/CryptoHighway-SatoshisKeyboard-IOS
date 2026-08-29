@@ -274,6 +274,10 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 **İTİRAF + DÜZELTME:** İstek YALNIZ gözdü; stüdyo kendiliğinden figür paralaksı da ekledi (K21 auto-mod akrabası: istenmeyeni ekleme). Ustanın ASİL DURUŞU bozuldu. Figür paralaksı SÖKÜLDÜ — figür yine sabit ve asil durur (yalnız nefes); telefon eğilince YALNIZ GÖZBEBEĞİ kayar. DERS: usta bir heykel gibi durur, yalnız GÖZÜ canlıdır — asalet duruştadır; organ-bazlı hareket emri geldiğinde YALNIZ o organ oynar.
 
+**K31 (2026-08-30, parafrazsız):** "goz telefona gore hareket ediyor bu yanlis bana gore hareket etmesi yani teleofonu degil telefona bakani takip etmeli"
+
+**K31-REVİZE (yönetmen, parafrazsız):** "hayir ya hangisi sarji az yiyorsa o olsun" → Kamera/yüz-takibi bedelleri (izin + yeşil nokta + belirgin şarj) duyulunca karar: **ŞARJ ÖNCELİĞİ — JİROSKOP KALIR** (neredeyse bedava; kamera hiç açılmaz, Info.plist'e DOKUNULMADI). Sıfır-şarj iyileştirme: jiroskop YÖNÜ TERSLENDİ — telefonu eğince yüzün ekrana göre kaydığı yöne göz bakar = "bakanı izliyor" İLLÜZYONU (fizik: telefon sağa yatınca bakan görece sola kayar; göz sola döner). DÜRÜST SINIR: işaretler stüdyoda cihazsız kesinlenemez; ters/az hissedilirse tek işaret/katsayı yönetmen hükmüyle düzelir.
+
 ---
 
 ## YASAKLAR (bir daha yapılmayacaklar)

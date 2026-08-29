@@ -4,6 +4,16 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-30 (28. tur) · K31: SENİ TAKİP — jiroskop TERS kodlandı (senin formülün), sıfır ek şarj; TELEFONUNDA
+
+**Aynı fikirde buluştuk:** "Jiroskop ile ters kodlarsan beni takip eder" — TAM OLARAK bu yapıldı. Kamera/yüz-takibi İPTAL (şarj yerdi + yeşil nokta + izin derdi; Info.plist'e hiç dokunulmadı); jiroskop kaldı ama YÖNÜ TERSLENDİ: telefonu sağa yatırınca sen ekrana göre sola kayarsın → göz artık SOLA (sana) bakar. Fizik illüzyonu = "beni izliyor" hissi, ek şarj SIFIR.
+
+**TELEFONDA:** Dōjō/seans → telefonu yavaşça eğ → gözün artık SENİ izlediğini hisset. Ters/az/fazla geliyorsa tek kelime yeter — işaret/şiddet tek satırdan ayarlanır.
+
+**SIRADA (durmadan):** RITUAL.
+
+---
+
 ## 2026-08-30 (27. tur) · K30: FAZLALIK SÖKÜLDÜ — usta yine ASİL duruyor, yalnız GÖZÜ takip ediyor; TELEFONUNDA
 
 Haklıydın ve hata benim: sen yalnız GÖZ istedin, ben kendiliğimden figüre de eğim-kayması ekledim — ustanın asil duruşunu bozan oydu. **Figür kayması SÖKÜLDÜ:** usta artık yine heykel gibi sabit duruyor (yalnız nefes); telefonu eğince YALNIZ GÖZBEBEĞİ süzülerek seni izliyor. Ders deftere yazıldı: organ emri geldiğinde yalnız o organ oynar — asalet duruştadır.
