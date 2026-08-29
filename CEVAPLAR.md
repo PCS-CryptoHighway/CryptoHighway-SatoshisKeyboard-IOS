@@ -4,6 +4,22 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-30 (25. tur) · TESLİM 2: THE READER OYUNDA — usta artık seansında yaşıyor; TELEFONUNDA
+
+**Durmadan zincirinin ikinci halkası indi.** Kapüşonlu usta (V2 — yüzü asla görünmez; karanlık kuyu + tek göz) artık oyunun İKİ seans yüzeyinde yaşıyor:
+- **Dōjō ana ekranı** — usta arka duvarda seni bekliyor
+- **LFA koşusu (zihin eğitimi seansı)** — ve işte vizyon cümlen: **koşu fazı yükseldikçe USTA YAKLAŞIYOR** (idle'da uzakta-soluk → active'de belirginleşir → ultimate'te omzunun dibinde → Omegatsu'da tam karşında, en parlak)
+
+Doktrin rengiyle boyanıyor (hangi doktrini kuşandıysan usta o renkte), pil disiplinli (Ambient kapalıysa donuk kare), dokunuşa görünmez (oyun mekaniğine sıfır temas). Diğer ekranlara (Terminal/Activity/Crypto) BİLEREK konmadı — usta her yerde olursa hiçbir yerde özel olmaz.
+
+**Kanıt kareler** (`CryptoHighwayRaporlari/2026-08-30/`): `K28-READER-faz2.png` vs `K28-READER-faz3-yaklasti.png` — yaklaşma iki karede gözle görülür.
+
+**TELEFONDA:** Dōjō'ya gir (usta orada) → LFA seansı başlat → combo yükseldikçe ustanın YAKLAŞTIĞINI hisset. Hükmünü istediğin an at.
+
+**SIRADA (durmadan):** RITUAL — günlük doktrin mührü + kişisel sigil çizgileri (ustanın nadir onayıyla birlikte); ardından THE GATE + ONE LANGUAGE.
+
+---
+
 ## 2026-08-30 (24. tur) · K28: PLANLAR BİRLEŞTİ, "DURMADAN" MODU AÇIK — TAM SET TELEFONUNDA (kopma flaşı dahil)
 
 **Emrin uygulandı:** v1 vizyonu + v2 yasaları birleşti; hüküm-bekleme kapısı kalktı — teslimler durmadan akacak, sen test ettikçe kafamıza göre düzeltiriz. Canlıya dokunulmadı, dokunulmayacak.

@@ -64,7 +64,9 @@ struct DojoHomeView: View {
 
     var body: some View {
         ZStack {
-            FocusChamberEnvironment(phase: faz)
+            // K28 · THE READER — dōjō ustanın evidir: kapüşonlu usta arka
+            // duvarda yaşar, faz yükseldikçe yaklaşır.
+            FocusChamberEnvironment(phase: faz, readerPresence: true)
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {

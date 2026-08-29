@@ -82,49 +82,39 @@ struct VitrinView: View {
 
 // MARK: - YAMA 2 · THE READER varyant sahnesi
 
-/// Üç usta adayı tek karede — yönetmen fotoğraftan seçer (K18-b: plan
-/// yolu YAMA 2; K17 yasası: önce stüdyonun gözü). Zemin bilerek DÜZ SİYAH:
-/// karakter değerlendirilirken sahne dekoru susar.
+/// K28 · SEANS PROVASI — usta oyun odasında: FocusChamber (nötr dünya) +
+/// ReaderPresence, faz merdiveni otomatik döner (idle→active→ultimate→
+/// omegatsu) ki YAKLAŞMA gözle doğrulansın. Statik epoch (K17: `.now`
+/// YASAK — schedule kimliği her body'de değişip donduruyordu).
 private struct ReaderVitrinSahnesi: View {
+    private static let epoch = Date()
+    private static let fazlar: [ChamberPhase] = [
+        .idle, .active, .ultimate, .omegatsu,
+    ]
+
     var body: some View {
-        ZStack {
-            Color.black.ignoresSafeArea()
-            // Tek saat bütün figürleri sürer (K17: figür kendi saatini kurmaz).
-            TimelineView(.animation(minimumInterval: EffectsSettings.ambientMinInterval(
-                maxFPS: EffectsSettings.maxFPS, floor: 1.0 / 60.0
-            ))) { tl in
-                let t = tl.date.timeIntervalSinceReferenceDate
-                VStack(spacing: normalizeHeight(6)) {
-                    Text(verbatim: "VITRIN · THE READER VARYANTLARI")
+        // countdown_kadans nöbeti: sabit `by: ≥1sn` periodic YASAK (geri
+        // sayım kusuru sınıfı). Faz indeksi .animation saatinden türetilir —
+        // 4Hz tazeleme, vitrin-only maliyet.
+        TimelineView(.animation(minimumInterval: 0.25)) { ctx in
+            let idx = Int(
+                ctx.date.timeIntervalSince(Self.epoch) / 1.8
+            ) % Self.fazlar.count
+            let faz = Self.fazlar[idx]
+            ZStack {
+                FocusChamberEnvironment(
+                    phase: faz, neutralWorld: true, readerPresence: true)
+                VStack {
+                    Text(verbatim: "VITRIN · THE READER SEANSTA · FAZ \(idx)")
                         .font(.system(
                             size: normalize(10), weight: .black,
                             design: .monospaced))
                         .tracking(3)
                         .foregroundStyle(Color.textBright.opacity(0.45))
-
-                    pano("V1 · SILUET — kanonun evladi", .siluet, t)
-                    pano("V2 · KAPUSON — yuzu olmayan usta", .kapuson, t)
-                    pano("V3 · MUHUR GOZ — saf sembol", .muhurGoz, t)
+                        .padding(.top, normalizeHeight(70))
+                    Spacer()
                 }
-                .padding(.vertical, normalizeHeight(8))
             }
-        }
-    }
-
-    private func pano(
-        _ ad: String, _ v: ReaderVariant, _ t: TimeInterval
-    ) -> some View {
-        VStack(spacing: normalizeHeight(2)) {
-            ReaderFigure(variant: v, time: t)
-                .frame(
-                    width: normalizeWidth(190),
-                    height: normalizeHeight(198))
-            Text(verbatim: ad)
-                .font(.system(
-                    size: normalize(9), weight: .heavy,
-                    design: .monospaced))
-                .tracking(1.5)
-                .foregroundStyle(Color.brandCyan.opacity(0.75))
         }
     }
 }
