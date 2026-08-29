@@ -222,7 +222,7 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CryptoHighway/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = CryptoHighway;
+				INFOPLIST_KEY_CFBundleDisplayName = "CH Görsel";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.educational-games";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -238,7 +238,7 @@
 				);
 				MARKETING_VERSION = 1.2;
 				OTHER_LDFLAGS = "";
-				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway.gorsel;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -263,7 +263,7 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CryptoHighway/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = CryptoHighway;
+				INFOPLIST_KEY_CFBundleDisplayName = "CH Görsel";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.educational-games";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -279,7 +279,7 @@
 				);
 				MARKETING_VERSION = 1.2;
 				OTHER_LDFLAGS = "";
-				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway.gorsel;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
