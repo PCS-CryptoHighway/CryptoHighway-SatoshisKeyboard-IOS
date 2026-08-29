@@ -330,7 +330,9 @@ struct SparkCanvas: View {
                     let age = t - p.birth
                     let life = max(p.lifetime, 0.01)
                     let progress = min(age / life, 1)
-                    // Fizik: konum + hafif yerçekimi (ısı süzülür, don düşer).
+                    // Fizik AYNEN (K15-b: his DOKUNULMAZ — "çok zevkli").
+                    // Yalnız ŞEKİL değişti: yuvarlak YASAK (HUKUM K15-b) —
+                    // kor kıymığı ve kırık buz KÖŞELİDİR. Blur yok, halka yok.
                     let gravity: CGFloat = p.tone == .heat ? 60 : 220
                     let x = p.position.x * size.width + p.velocity.dx * age
                     let y = p.position.y * size.height + p.velocity.dy * age
@@ -338,21 +340,39 @@ struct SparkCanvas: View {
                     let fade = 1 - progress
                     let color = p.tone.color(magnitude: p.magnitude)
 
-                    var glow = context
-                    glow.opacity = fade * 0.5
-                    glow.fill(
-                        Path(ellipseIn: CGRect(
-                            x: x - p.size * 1.9, y: y - p.size * 1.9,
-                            width: p.size * 3.8, height: p.size * 3.8)),
-                        with: .color(color))
+                    // Kıymık UÇUŞ YÖNÜNE bakar (anlık hız vektörü) + spin:
+                    // kor süzülürken az döner, kırık buz takla atar.
+                    let vy = p.velocity.dy + gravity * age
+                    let heading = atan2(vy, p.velocity.dx)
+                    let spinRate: CGFloat = p.tone == .heat ? 0.35 : 1.6
+                    let angle = heading + p.spin * spinRate * age
 
-                    var core = context
-                    core.opacity = fade
-                    core.fill(
-                        Path(ellipseIn: CGRect(
-                            x: x - p.size / 2, y: y - p.size / 2,
-                            width: p.size, height: p.size)),
-                        with: .color(.white.opacity(0.9)))
+                    var shard = context
+                    shard.translateBy(x: x, y: y)
+                    shard.rotate(by: .radians(Double(angle)))
+                    shard.opacity = fade
+
+                    // Gövde — uca sivrilen, kuyruğu ÇENTİKLİ şerit (kırık dil):
+                    // ısıda uzun kor izi, buzda kısa keskin cam kırığı.
+                    let len = p.size * (p.tone == .heat ? 5.2 : 3.2)
+                    let wid = p.size * (p.tone == .heat ? 0.9 : 1.25)
+                    var body = Path()
+                    body.move(to: CGPoint(x: len / 2, y: 0))          // sivri uç
+                    body.addLine(to: CGPoint(x: -len / 2, y: -wid / 2))
+                    body.addLine(to: CGPoint(x: -len * 0.28, y: 0))   // kuyruk çentiği
+                    body.addLine(to: CGPoint(x: -len / 2, y: wid / 2))
+                    body.closeSubpath()
+                    shard.fill(body, with: .color(color))
+
+                    // Uç çekirdeği — küçük beyaz elmas (en sıcak/en keskin nokta).
+                    let c = wid * 0.9
+                    var tip = Path()
+                    tip.move(to: CGPoint(x: len / 2, y: 0))
+                    tip.addLine(to: CGPoint(x: len / 2 - c * 1.6, y: -c / 2))
+                    tip.addLine(to: CGPoint(x: len / 2 - c * 2.4, y: 0))
+                    tip.addLine(to: CGPoint(x: len / 2 - c * 1.6, y: c / 2))
+                    tip.closeSubpath()
+                    shard.fill(tip, with: .color(.white.opacity(0.95)))
                 }
             }
         }

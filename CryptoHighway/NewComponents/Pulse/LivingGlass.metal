@@ -2,47 +2,31 @@
 //  LivingGlass.metal
 //  CryptoHighway
 //
-//  LIVING GLASS — NEFES ALAN EKRAN (Görsel Devrim · Yama 1 · VIZYON-GORSEL §5).
+//  UFUK IZGARASI — v2 (Görsel Devrim · Yama 1.1 · HUKUM K15-c).
 //  ------------------------------------------------------------------
-//  Balatro dersi: tam-ekran arkaplan shader'ı tek başına oyun kimliği olur.
-//  Bu doku GPU'da yaşar — StarfieldBackdrop'un CPU-Canvas donma dersine
-//  takılmaz (per-frame iş fragment shader'da, ana thread'e maliyeti sıfıra
-//  yakın). SwiftUI köprüsü: Rectangle().fill(ShaderLibrary.livingGlass(...)).
+//  v1 "nefes alan cam" HÜKÜMLE ÇÖPE GİTTİ: "açık renkli sisler var gibi…
+//  kimse bunun için bedel ödemez." DERS (YASAKLAR): kontrastsız yumuşak
+//  noise bu oyunun dili değil — dil KESKİNDİR (Matrix kolonları, hairline,
+//  monospace). Yeni zemin İCAT DEĞİL MİRAS: oyunun adı CryptoHighway —
+//  nötr odanın zemini GECE OTOYOLU UFKU: koyu zeminde ufka akan ince neon
+//  ızgara, ufukta RDL nefesiyle (faz Swift'ten gelir) salınan parıltı
+//  şeridi, çizgiler yavaşça İLERİ akar (yolda ilerleme = her gün geri
+//  dönüş). Maliyet: birkaç fract/smoothstep — v1 noise'ından UCUZ (K15-d).
 //
-//  Nefes kanonu: RDLMotion.breathPeriod = 4.0 s (≈15 nefes/dk, sakin idle).
-//  Shader'a hazır faz (breath 0…1) DIŞARIDAN gelir — süre sözlüğü Swift'te
-//  tek kaynakta kalır, metal sayı icat etmez (RDL yasası).
+//  Köprü imzası v1 ile AYNI (LivingGlassLayer değişmeden çalışır):
+//  (position, bounds, time, energy, breath, tint).
 //
 
 #include <metal_stdlib>
 #include <SwiftUI/SwiftUI_Metal.h>
 using namespace metal;
 
-// ── küçük gürültü çekirdeği ────────────────────────────────────────────────
-// Klasik hash tabanlı value-noise; 2 oktav yeter (arkaplan, yıldız değil).
-static float lg_hash(float2 p) {
-    return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453123);
+// İnce keskin çizgi: d = merkezden uzaklık (0..0.5, fract uzayı), w = yarı genişlik.
+static float lg_line(float d, float w) {
+    float dist = min(d, 1.0 - d);            // fract sarmalı — iki kenara da bak
+    return 1.0 - smoothstep(w * 0.35, w, dist);
 }
 
-static float lg_noise(float2 p) {
-    float2 i = floor(p);
-    float2 f = fract(p);
-    float2 u = f * f * (3.0 - 2.0 * f);
-    float a = lg_hash(i);
-    float b = lg_hash(i + float2(1.0, 0.0));
-    float c = lg_hash(i + float2(0.0, 1.0));
-    float d = lg_hash(i + float2(1.0, 1.0));
-    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
-
-// ── LIVING GLASS ───────────────────────────────────────────────────────────
-// position : piksel uzayı (fill ShapeStyle)
-// bounds   : .boundingRect (x, y, w, h)
-// time     : saniye (yavaş akış için)
-// energy   : 0…1 — dokunun genel canlılığı (faz/etkileşim yükseltir)
-// breath   : 0…1 — nefes fazı (Swift RDLMotion.breathPeriod'dan üretir)
-// tint     : doku rengi (nötr oda: brandCyan; doktrin dünyaları kendi rengini
-//            geçebilir — shader renk İCAT ETMEZ, kanon Swift'ten gelir)
 [[ stitchable ]] half4 livingGlass(
     float2 position, float4 bounds,
     float time, float energy, float breath, half4 tint
@@ -50,27 +34,43 @@ static float lg_noise(float2 p) {
     float2 size = max(bounds.zw, float2(1.0, 1.0));
     float2 uv = (position - bounds.xy) / size;
 
-    // İki katman yavaş akış — cam arkasında süzülen ışık.
-    float2 drift1 = float2(time * 0.016, time * -0.011);
-    float2 drift2 = float2(time * -0.009, time * 0.013);
-    float n1 = lg_noise(uv * 3.0 + drift1);
-    float n2 = lg_noise(uv * 7.0 + drift2 + n1 * 0.6);
-    float glass = n1 * 0.65 + n2 * 0.35;
+    const float HORIZON = 0.38;              // ufuk yüksekliği (kartların arkası zemin)
+    float e = clamp(energy, 0.0, 1.0);
+    float amp = mix(0.72, 1.0, clamp(breath, 0.0, 1.0));   // nefes — söner değil, salınır
 
-    // Nefes — doku genliği 0.72…1.0 arası salınır (asla sönmez, asla bağırmaz).
-    float amp = mix(0.72, 1.0, breath);
+    float glow = 0.0;
 
-    // Odak merkezi hafif aydınlık, kenarlar sakin (mevcut vinyetle kavga etmez).
-    float2 centered = uv - float2(0.5, 0.42);
-    float focus = 1.0 - smoothstep(0.15, 0.85, length(centered) * 1.6);
+    if (uv.y > HORIZON) {
+        // ── ZEMİN: perspektif ızgara ─────────────────────────────────────
+        float depth = uv.y - HORIZON;                    // 0 (ufuk) → 0.62 (ön)
+        float persp = 1.0 / max(depth, 0.015);           // ufka doğru sonsuza
 
-    // Toplam ışıma — energy tavanı düşük tutar: bu bir ZEMİN, havai fişek değil.
-    float glow = glass * amp * (0.05 + energy * 0.16) * (0.55 + focus * 0.45);
+        // Dikey şeritler — ufka toplanan yol çizgileri.
+        float lanesX = (uv.x - 0.5) * persp * 0.9;
+        float vLine = lg_line(fract(lanesX), 0.035);
 
-    // İnce cam damarları — yüksek oktavın keskin ucu, çok seyrek parlar.
-    float vein = smoothstep(0.78, 0.98, n2) * energy * 0.10 * amp;
+        // Yatay basamaklar — İLERİ AKIŞ: time ile bize doğru akar (yolculuk).
+        float rows = persp * 0.5 + time * 0.55;
+        float hLine = lg_line(fract(rows), 0.05);
 
-    float a = clamp(glow + vein, 0.0, 0.30);
+        // Ufka doğru çizgiler sıklaşır → doğal solma; öne doğru güçlenir.
+        float depthFade = smoothstep(0.0, 0.10, depth) * (0.35 + 0.65 * depth);
+        // Yan kenarlarda sahne sakinleşir (kartlar merkezde nefes alsın).
+        float edgeFade = 1.0 - smoothstep(0.30, 0.52, fabs(uv.x - 0.5));
+
+        float grid = max(vLine, hLine * 0.8);
+        glow += grid * depthFade * edgeFade * (0.06 + 0.16 * e) * amp;
+
+        // Ufuk parıltı şeridi — yolun sonundaki şehir ışığı; nefesle salınır.
+        float horizonBand = 1.0 - smoothstep(0.0, 0.05, depth);
+        glow += horizonBand * (0.10 + 0.18 * e) * amp;
+    } else {
+        // ── GÖK: derin karanlık + ufka inen çok hafif ışıma ──────────────
+        float skyDrop = smoothstep(HORIZON - 0.16, HORIZON, uv.y);
+        glow += skyDrop * (0.03 + 0.06 * e) * amp;
+    }
+
+    float a = clamp(glow, 0.0, 0.28);
     half3 col = tint.rgb * half(a);
-    return half4(col, half(a));   // premultiplied — plusLighter'sız temiz katman
+    return half4(col, half(a));              // premultiplied — temiz katman
 }

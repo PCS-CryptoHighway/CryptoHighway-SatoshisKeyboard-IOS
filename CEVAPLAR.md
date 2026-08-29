@@ -4,6 +4,22 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (7. tur) · İLK HÜKÜM TURUN İŞLENDİ — dört düzeltme yolda (YAMA 1.1)
+
+Dört hükmün de Hüküm Defteri'ne KENDİ CÜMLELERİNLE mühürlendi (K15-a..d). Desen: **his onaylandı, görsel dil reddedildi** — dil onarılıyor. Sorularının dürüst cevapları:
+
+**"Neden Reader-on-Keyboard gibi değil, sebebi var mı?"** → Sebebi YOKTU. Kanonik metni almışım ama kanonik SUNUMU (o muhteşem siyah perde = MatrixRain motoru) bilmiyordum. Ders yasalaştı: yeni görsel yüzey açılmadan önce oyundaki en sevilen akraba yüzey bulunur. **Düzeltme:** uyanışta mantra artık O perdenin motoruyla, Matrix yağmuru kolonlarında OKUNUR akıyor + odak satırı birebir o tipografiyle.
+
+**"Bu saçma yuvarlakları neden seçtin?"** → Tembellikti: yuvarlak en ucuz çizimdi. "Çok zevkli" dediğin fizik/his DOKUNULMADAN korundu; şekil köşeli oldu: ısıda uçuş yönünde uzayan KOR KIYMIĞI (uçta beyaz elmas çekirdek), buzda takla atan KIRIK CAM parçası. Yuvarlak artık YASAK listesinde.
+
+**"GPU camı kim, sis gibi — kimse bedel ödemez"** → Haklısın, tam red kabul. Kontrastsız yumuşak doku "cam" değil "sis" üretti; o dil çöpe gitti ve YASAK'a girdi. Yeni zemin oyunun ADINDAN geliyor: **GECE OTOYOLU UFKU** — koyu zeminde ufka akan ince keskin neon ızgara, ufukta nefes alan ışık şeridi, çizgiler yavaşça ileri akıyor (yolda ilerleme = her gün geri dönüş). CryptoHighway'in zemini artık bir highway.
+
+**"FPS 30-40'a düşüyor"** → İki katmanlı gerçek: (1) Elindeki PBE **Debug (geliştirme) kurulumu** — bu modda HER oyun yavaştır; bakım ekibinin kendi yasası: "fps ölçümü YALNIZ Release'te yapılır". (2) v1 sisin yükü de gerçekti — v2 ızgara hem görsel hem HESAP olarak hafif + iç çözünürlük (Render Scale) ve senin Frame Rate Limit ayarına bağlandı. **Düzeltmeler bitince telefona RELEASE kurulum atacağım — FPS'i onunla yeniden ölç.**
+
+Durum: D1+D2+D3 kodlandı, derleme doğrulaması sürüyor → sonra Release PBE telefonuna. Bildirim gelecek.
+
+---
+
 ## 2026-08-29 (6. tur) · 🎉 CH GÖRSEL TELEFONUNDA — teslim TAMAM, tek dokunuş: GÜVEN
 
 **PBE kuruldu.** İmza duvarı dört hamlede aşıldı (kişisel takım + entitlement kırpma + StoreKit çıkarımı + cihaz-hedefli build → cihaz kaydı + profil üretimi), imzalı build telefonuna kablodan kuruldu. Geçici cerrahi geri alındı, repo temiz.

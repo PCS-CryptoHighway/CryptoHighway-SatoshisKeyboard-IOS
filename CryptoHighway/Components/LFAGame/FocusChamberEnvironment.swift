@@ -347,13 +347,13 @@ struct FocusChamberEnvironment: View {
                 colors: [Color.brandCyan.opacity(0.05), .clear, Color.deepNavy.opacity(0.4)],
                 startPoint: .top, endPoint: .bottom
             )
-            // LIVING GLASS (Görsel Devrim Yama 1 · VIZYON §5) — nötr odanın
-            // NEFESİ. %92'lik kuşanmamış kohortun dünyası artık statik değil:
-            // cam arkasında süzülen ışık, RDL nefes kanonuyla (4.0 s) salınır.
-            // İş GPU'da (Metal) — StarfieldBackdrop CPU-Canvas dersine takılmaz.
-            // ambientOn kapalı/RM → katman statik tek kare (LivingGlassLayer içi).
-            // Doktrin dünyalarına DOKUNULMADI — onlar zaten şölen (B0 yasası:
-            // kuşanmamış fakirleşmez; bugün ZENGİNLEŞİYOR).
+            // UFUK IZGARASI (Görsel Devrim Yama 1.1 · HUKUM K15-c) — v1 "sis"
+            // hükümle çöpe gitti ("kimse bunun için bedel ödemez"). Nötr odanın
+            // zemini artık oyunun ADINDAN geliyor: gece otoyolu ufku — ufka
+            // akan keskin neon ızgara + RDL nefesiyle salınan ufuk şeridi.
+            // İş GPU'da (Metal); renderScale + Frame Rate Limit bağlı (K15-d).
+            // ambientOn kapalı/RM → statik tek kare. Doktrin dünyalarına
+            // DOKUNULMADI (B0: kuşanmamış fakirleşmez; bugün zenginleşiyor).
             LivingGlassLayer(energy: 0.5, tint: .brandCyan)
             // Marka amblemi — kuşanılı dünyalarla AYNI leaf (parity-safe), düşük enerji.
             if EffectsSettings.ambientOn {

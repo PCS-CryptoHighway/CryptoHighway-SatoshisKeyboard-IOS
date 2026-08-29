@@ -88,7 +88,35 @@ Format: her hüküm verildiği AN kaydedilir — tur no + kullanıcının KENDİ
 
 ---
 
+## YAMA 1 VAY TESTİ — İLK GERÇEK HÜKÜM TURU (2026-08-29; iki ikon A/B sonrası)
+
+### Tur K15-a — UYANIŞ tipografisi
+**HÜKÜM:** "bu anlamli ve calisiyor ama gorsel olarak ozellikle doktrin taban mantrasi igrenc olmus oyuncu oyle bir sey karsilassin ki yani mesela siyah ekranda cikan yazi muhtesem ama neden mesela The Reader on The Keyboard ekrnaindaki gibi degil de boyle sebebi var mi?"
+**TEŞHİS:** Mekanik onaylı, SUNUM reddedildi. Sebep yoktu — kanonik metin alındı ama kanonik sunum (ReaderLoadingView: MatrixRain + inter/tracking tipografisi) bilinmiyordu. DERS: metin kanonu yetmez, TİPOGRAFİ/SUNUM kanonu da var — yeni görsel yüzey açmadan önce oyundaki EN SEVİLEN akraba yüzey bulunur.
+**YAPILAN:** D1 — MatrixRainView'a phrase parametresi (geriye uyumlu); uyanışta mantra yağmur kolonlarında okunur akar + odak satırı ReaderLoadingView tipografisiyle.
+
+### Tur K15-b — PULSE parçacık şekli
+**HÜKÜM:** "bu da calisiyor ve cok zevkli ama gorsel olarak yine bu sacma yuvarlaklari neden sectin sebebi var mi?"
+**TEŞHİS:** HİS ONAYLI ("çok zevkli" — ilk zevk hükmü!). Şekil reddedildi; yuvarlak en ucuz çizimdi (tembellik). Kor kıymığı ve kırık buz KÖŞELİDİR.
+**YAPILAN:** D2 — SparkCanvas: dönen köşeli kıymıklar (ısı: hız yönünde uzayan parça; buz: kırık-cam çizgisi); yuvarlak glow halkası da kalktı; fizik/his AYNEN.
+
+### Tur K15-c — LIVING GLASS reddi
+**HÜKÜM:** "bu da calisiyor gordum ama anlamsiz ve gorsel olarak igrenc yani sacma sapan gpu cami diyorsun gpu cami kim gpu camina benzer bisi degil ki bu sacma sapan acik renkli sisler var gibi. kimse bunun icin bedel odemez."
+**TEŞHİS:** TAM RED (MONEY-IN diliyle). Kontrastsız value-noise "cam" değil "sis" üretir. DERS: yumuşak noise arkaplanı bu oyunun dili DEĞİL; dil KESKİN/yapısal (Matrix kolonları, hairline'lar, monospace).
+**YAPILAN:** D3 — v1 sis çöpe; yeni zemin oyunun adından: UFUK IZGARASI (gece otoyolu — keskin neon ızgara ufka akar, ufuk şeridi RDL nefesiyle salınır).
+
+### Tur K15-d — FPS şüphesi
+**HÜKÜM:** "bundan emin degilim ozellikle fps sayaci bozuk mu bilmiyorum ama fps sayacini actim oyundaki ve fps fena dusuyor 30 ve 40 a kadar dusuyor."
+**TEŞHİS:** İki katman: (1) elindeki PBE DEBUG kurulumu — bakım yasası "fps/hitch ölçümü YALNIZ Release'te" (device-deploy.sh); (2) v1 tam-ekran sis shader'ının gerçek yükü. Sayaç bozuk değil; koşullar yanlış.
+**YAPILAN:** D4 — v2 zemin hafif (keskin çizgi < noise; renderScale + ambientMinInterval bağlı); düzeltmeler sonrası RELEASE PBE telefona atılır, ölçüm onunla.
+
+---
+
 ## YASAKLAR (bir daha yapılmayacaklar)
+- YUVARLAK parçacık/glow (K15-b) — oyunun parçacık dili köşeli kıymık/kırık; Circle+halka bir daha çizilmez
+- SİS-CAM: kontrastsız yumuşak noise arkaplanı (K15-c) — "kimse bunun için bedel ödemez"
+- DÜZ HARF-YAKMA tipografisi: kanonik sunum (MatrixRain/ReaderLoadingView dili) varken kendi başına sade metin animasyonu icat etmek (K15-a)
+- Yeni görsel yüzeyi, oyundaki akraba SEVİLEN yüzeye bakmadan açmak (K15-a dersi)
 - Teknik jargonla anlatmak; kodcuymuş gibi konuşmak (K1)
 - Süreç bürokrasisiyle geçiştirmek; vizyonsuz plan sunmak (K2)
 - Kullanıcının sözlerini sınır/görev listesi gibi dar okumak (K2)
@@ -97,6 +125,9 @@ Format: her hüküm verildiği AN kaydedilir — tur no + kullanıcının KENDİ
 - MONEY-IN geldiğinde listede olmayan işe girmek (K10)
 
 ## DOKUNULMAZLAR (beğenildi; sonraki değişiklikler bozamaz)
+- PULSE HİSSİ/FİZİĞİ — "çalışıyor ve ÇOK ZEVKLİ" (K15-b): şiddet ölçeği, ısı/buz yönü, titreşim tıkları, throttle — şekil değişir, his değişmez
+- UYANIŞ MEKANİĞİ — "anlamlı ve çalışıyor" (K15-a): karanlık perde + kalp atışı + mantra + dokun-atla + açılışta bir kez
+- MATRIX RAIN / ReaderLoadingView dili — "siyah ekranda çıkan yazı muhteşem" (K15-a): bu perde oyunun tipografi kanonudur; yeni siyah-perde yüzeyler bu dille konuşur
 - $+5 RealizePop referans efekti — koddaki kayıt: "kullanıcının EN SEVDİĞİ; efekt ayarlarından MUAF, HER ZAMAN tam gösterilir" (PnLCelebrationOverlay.swift). PULSE onun üstüne inşa edilir, yerine geçmez.
 - SIMULATED etiketi (Apple 3.1.5a) — metin ve görünürlüğü BİREBİR korunur; hiçbir görsel katman onu gizleyemez.
 - Oyun içi doktrin metinleri İngilizce ve birebir ("IT IS GOING TO HURT MORE", "STOP COUNTING / JUST ATTACK"...)
