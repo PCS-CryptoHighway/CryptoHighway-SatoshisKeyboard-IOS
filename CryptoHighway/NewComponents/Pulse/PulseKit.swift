@@ -337,6 +337,7 @@ final class SparkField: ObservableObject {
         at origin: CGPoint,
         tone: PulseTone,
         magnitude: Double,
+        digits: Int = 1,
         glyph: String? = nil,
         now: TimeInterval = CACurrentMediaTime()
     ) {
@@ -365,11 +366,14 @@ final class SparkField: ObservableObject {
             spin: 0,
             isBirthFlash: true))
 
-        // K19 — ŞOK ÇİZGİLERİ: rakam ucundan çakan uzun keskin ışıklar;
-        // hızla uzar, incelip söner (~0.2s). Flaşın OLAY dilinin devamı.
-        // K20 — "biraz iyi" hükmüyle BÜYÜTÜLDÜ (kanıtlı-iyiyi-büyüt): boy
-        // yaklaşık iki katı, dev vuruşta 4 çizgi — şiddet sahneye çarpar.
-        let shockCount = 2 + (m > 0.4 ? 1 : 0) + (m > 0.8 ? 1 : 0)
+        // K19 — ŞOK ÇİZGİLERİ: rakam ucundan çakan keskin ışıklar (~0.2s).
+        // K21 (K20'nin "auto mod" düzeltmesi — iki YÖNETMEN FİKRİ):
+        //  • çizgi SAYISI basılan/silinen RAKAMIN DEĞERİNDEN gelir
+        //    (0-2→1, 3-5→2, 6-8→3, 9→4): rakamın kimliği efekte işler
+        //  • çizgi BOYU BASAMAKLA uzar: tek haneli sayıda kısa, yedi
+        //    hanede uzun — "en başından büyütme" yok, sayı büyüdükçe büyür
+        let rakamDegeri = glyph.flatMap { Int($0) } ?? Int(m * 9)
+        let shockCount = 1 + min(3, rakamDegeri / 3)
         let upward = tone == .heat
         for k in 0..<shockCount {
             let base: CGFloat = upward ? -.pi / 2 : .pi / 2
@@ -379,7 +383,7 @@ final class SparkField: ObservableObject {
                 velocity: .zero,
                 birth: now,
                 lifetime: 0.22,
-                size: 120 + 200 * m,        // şok çizgisinde size = azami boy
+                size: 44 + 20 * CGFloat(min(digits, 8)) + 60 * m,
                 tone: tone,
                 magnitude: m,
                 spin: base + fan + CGFloat.random(in: -0.08...0.08),
@@ -423,6 +427,17 @@ final class SparkField: ObservableObject {
             isActive = false
         }
     }
+}
+
+/// K21 — YUVARLAK/KRİSTAL karşılaştırma anahtarı (yönetmenin açık sorusu:
+/// "en baştaki yuvarlak mı daha iyi şu anki kristaller mi — netleştirmedin").
+/// OYUN YOLU DAİMA .kristal; yalnız vitrin, CHW_SPARK_STIL=yuvarlak ortam
+/// değişkeniyle en baştaki yuvarlak-nokta dilini kurar ki iki kare yan yana
+/// çekilip hüküm verilebilsin. Glif/flaş/çizgi her iki modda aynı kalır —
+/// soru yalnız PARÇA ŞEKLİ hakkındadır.
+enum SparkStil {
+    case kristal, yuvarlak
+    @MainActor static var aktif: SparkStil = .kristal
 }
 
 /// Kıvılcım tuvali — kapsayan view'ın ÜSTÜNE overlay olarak konur.
@@ -545,6 +560,16 @@ struct SparkCanvas: View {
                                 design: .monospaced))
                             .foregroundColor(color)
                         shard.draw(shard.resolve(glyphText), at: .zero, anchor: .center)
+                        continue
+                    }
+
+                    // K21 — vitrin karşılaştırması: yuvarlak modda en baştaki
+                    // dil (düz daire) çizilir; oyun yolunda bu dal ÖLÜDÜR.
+                    if SparkStil.aktif == .yuvarlak {
+                        let r = p.size * 1.1
+                        let dot = Path(ellipseIn: CGRect(
+                            x: -r, y: -r, width: r * 2, height: r * 2))
+                        shard.fill(dot, with: .color(color))
                         continue
                     }
 

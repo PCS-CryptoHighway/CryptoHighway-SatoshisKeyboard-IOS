@@ -4,6 +4,22 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (16. tur) · K21: BEŞİ BİRDEN İŞLENDİ — auto-mod itirafı, aim düzeltildi, İKİ FİKRİN kodda, yuvarlak/kristal netleşti; TELEFONUNDA
+
+**1) İTİRAF — AUTO MOD:** Haklısın: "büyüyünce daha iyi olur"a kimse hüküm vermedi; kendi uydurduğum kuralı ("iyiyi büyüt") hüküm yerine koydum. Artık YASAK defterde: **stüdyonun çıkardığı desenler yasa değildir; ölçek/karakter sıçramaları yönetmen fikrine ya da hükmüne bağlanır.** Bu turun iki gerçek tasarım fikri de zaten SENden geldi.
+
+**2) AİM KAYMASI — gerçek kusur buldun, düzeltildi:** Efektin doğduğu noktayı ben TAHMİNLE hesaplıyordum (harf başına sabit genişlik); virgüller dar olduğu için hata basamak arttıkça birikiyordu — "aim kayıyor" gözlemin tam bu. Artık sayının GERÇEK piksel genişliği ölçülüyor. Kanıt: `K21-KANIT-aim-duzeldi-kristal.png` — 7 basamaklı "7,429,581"de bile efektler TAM son rakamın üstünde.
+
+**3) SENİN FİKRİN — basamağa göre büyüme:** Çizgiler artık en baştan büyük DEĞİL: tek haneli sayıda kısa, her basamakla uzuyor (7 hanede tavan). "Sayı büyüdükçe olay büyür."
+
+**4) SENİN FİKRİN — basılan rakama göre çizgi:** Çakan çizgi SAYISI artık bastığın/sildiğin RAKAMIN DEĞERİNDEN geliyor: 0-1-2 → tek çizgi, 3-4-5 → iki, 6-7-8 → üç, 9 → dört çizgi. 9'a basmak 1'e basmaktan farklı hissettiriyor — rakamın kimliği efekte işliyor.
+
+**5) YUVARLAK mı KRİSTAL mi — netleştirme (özür, geç kaldı):** Vitrine karşılaştırma anahtarı koydum, iki kare çektim: `K21-KANIT-aim-duzeldi-kristal.png` (kristal) vs `K21-KARSILASTIRMA-yuvarlak.png` (en baştaki yuvarlak dil). **Stüdyo hükmüm: KRİSTAL — üç gerekçe:** (a) oyunun dili köşeli (Matrix harfleri, kart köşeleri, sert doktrin estetiği; yuvarlak nokta her mobil oyunun jenerik konfetisi), (b) kristal P1X/elmas kimliğinin akrabası, (c) ısı/buz ayrımı kristalde okunuyor (kor kaması ≠ buz kırığı; yuvarlakta ikisi aynı top). Dürüst ekim: İKİSİ DE tek başına vay değil — K19'da kanıtlandı; fark kimlik tutarlılığında. Son söz senin: karelere bak, "yuvarlağa dön" dersen dönerim (anahtar hazır).
+
+**TELEFONDA DENE:** Terminal → önce 1'e sonra 9'a bas (çizgi sayısı farkını gör) → uzun sayı yaz (basamakla çizgilerin uzamasını ve aim'in artık kaymadığını gör). Hükmün: bu üçü (aim + basamak + rakam-kimliği) vay'a yaklaştırdı mı?
+
+---
+
 ## 2026-08-29 (15. tur) · K20: "biraz iyi" kulvarı BÜYÜTÜLDÜ + eksik silah devrede: SARSINTI — TELEFONUNDA
 
 **Okuma:** İki turdur puan alan her şey OLAY (flaş, çizgiler); doku sıfır. Kulvar doğru ama şiddet sahneye ÇARPMIYOR — olaylar rakam ucundaki küçük bölgede kalıyordu. İki hamle yaptım:

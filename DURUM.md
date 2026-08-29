@@ -19,6 +19,8 @@ K18-c (2026-08-29): Yönetmen Yama 2 geçişini REDDETTİ: "yama 1 bir vaybe har
 
 **K20 (2026-08-29 17:3x): ŞİDDET SAHNEYE ÇARPTI.** Hüküm "vay be değil ama şok çizgileri biraz iyi gibi" → iki hamle: (1) PulseShake (GeometryEffect; sönümlü çift-eksen, m>0.3 eşiği, reveal tetikli, reduceMotion saygılı) — sayı vuruşta SARSILIYOR (fotoğrafla kanıtlanamaz; his cihazda); (2) şok çizgileri 2× (size 120+200m, thick 4.2, devde 4 çizgi). Kanıt: `K20-KANIT-rakam-enkazi-isi.png`. Release TELEFONDA; cerrahi geri alındı. Dokunulmaz izler + flaş el sürülmedi.
 
+**K21 (2026-08-29 18:0x): BEŞ PARÇA.** (1) AUTO MOD yasağı (stüdyo deseni ≠ hüküm); (2) AİM düzeltildi — spawn-x gerçek piksel ölçümünden (valueTextWidth + tek-karakter payı; 7 basamakta kanıtlı: `K21-KANIT-aim-duzeldi-kristal.png`); (3) yönetmen fikri: çizgi boyu BASAMAKLA (44+20×digits+60m); (4) yönetmen fikri: çizgi sayısı RAKAM DEĞERİNDEN (1+min(3,d/3)); (5) yuvarlak/kristal karşılaştırması: SparkStil anahtarı (oyun yolu daima kristal; vitrin CHW_SPARK_STIL=yuvarlak), iki kare + stüdyo hükmü (KRİSTAL — marka köşeli, P1X akrabası, ton ayrımı okunur) CEVAPLAR 16. turda; son söz yönetmende. Release TELEFONDA; cerrahi geri alındı.
+
 **YAMA 1 CEPHE LİSTESİ (vay olana kadar; Terminal içi işler ÖNCE — K18-e yasası):**
 1. ~~Zemin-PULSE bağı (Terminal)~~ ✅ telefonda; hüküm açık
 2. ~~Kıymık (2) + doğuş (4): K18-e iri-parça turu → K19 OLAY kulvarı (şok çizgileri + rakam enkazı)~~ ✅ telefonda; hüküm açık

@@ -213,9 +213,14 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 **K20 (2026-08-29, parafrazsız):** "vay be degil ama sok cizgileri biraz iyi gibi"
 **OKUMA:** Olay kulvarı İKİNCİ kez doğrulandı (puan alan her öğe olay: flaş K19 "biraz vaybe", çizgiler K20 "biraz iyi"; doku hep sıfır). Eksik: ŞİDDET SAHNEYE ÇARPMIYOR — olaylar rakam ucundaki küçük bölgede kalıyor. İki hamle: (1) VURUŞ SARSINTISI — sert vuruşta sayı bloğunun kendisi fiziksel sarsılır (juice yasasının atom silahı; şimdiye dek hiç kullanılmamıştı), (2) "biraz iyi" olan şok çizgileri BÜYÜTÜLÜR (kanıtlı-iyiyi-büyüt: K19 glif dersinin tekrarı). Dokunulmaz 1/3/5/6 + flaş el sürülmez.
 
+**K21 (2026-08-29, parafrazsız):** "bro birincisi kim dedi bbuyuyunce daha iyi olacagini auto moda almissin takiliyon vay be dedirtmiyor bir de bilmiyorum yani basamak arttikca aim kayiyor daha iyi olabilir — ustelik bu buyutuldu dedigin seyler basamaga gore buyuse daha iyi olmaz miydi direkt en basindan buyuttun bir de basilan rakama gore cizgi ciksa nolurdu onu da dusundum — hem sen hala en bastaki yuvarlak mi daha iyi su an ki kristaller mi onu bile netlestirmedin"
+
+**BEŞ PARÇA:** (1) İTİRAF — AUTO MOD: "kanıtlı-iyiyi-büyüt" diye kendi uydurduğum kuralı hüküm yerine koydum; büyütme kararı hükümsüz verildi → YASAK yazıldı. (2) GERÇEK KUSUR (yönetmen buldu): basamak artınca AİM KAYIYOR — spawn-x tahminle (0.60em × karakter) hesaplanıyor; virgüller dar, hata basamakla birikiyor → GERÇEK ÖLÇÜME geçildi (sayı metninin piksel genişliği ölçülür). (3) YÖNETMEN FİKRİ: büyüme BASAMAĞA göre — çizgi boyu artık küçük tabandan başlar, basamak sayısıyla uzar. (4) YÖNETMEN FİKRİ: BASILAN RAKAMA göre çizgi — çakan çizgi SAYISI bastığın/sildiğin rakamın değerinden gelir (0-2→1, 3-5→2, 6-8→3, 9→4): rakamın kimliği efekte işler. (5) AÇIK SORU: yuvarlak vs kristal — vitrine karşılaştırma anahtarı kondu (oyun yolu daima kristal), iki kare çekilip stüdyo hükmüyle birlikte sunuldu.
+
 ---
 
 ## YASAKLAR (bir daha yapılmayacaklar)
+- **AUTO MOD (K21):** Stüdyonun kendi çıkardığı desen/yasa ("iyiyi büyüt" gibi) HÜKÜM DEĞİLDİR; ölçek/karakter/yön sıçramaları yönetmen fikrine ya da hükmüne bağlanmadan yapılmaz. Tasarım sıçramalarının kaynağı yönetmendir; stüdyo uygular, kanıtlar, sorar.
 - **YAMA ATLAMAK (K18-c):** Vay testi geçilmeden yama KAPANMAZ, sıradaki yamaya GEÇİLMEZ. "Çalışmalıyız" = AYNI yamanın vay olmayan parçaları vay olana kadar. "Plana göre hareket" planın vay-testi yasasını da kapsar.
 - **DOKU CİLASI TURU (K19):** Yönetmenin ayırt edemediği mikro-görünüş iyileştirmeleri (parça şekli/karakter detayı) vay işi SAYILMAZ; vay olmayan öğe ya OLAYA dönüştürülür ya sahneden küçültülerek çekilir.
 - **"VAY DEĞİL"İ RAFA KALDIRMAK (K18-e):** "Vay değil" bir iş emridir; beğenilene kadar aktif iştir. Aynı yüzeyde vay olmayan parça dururken başka yüzeye geçilmez.

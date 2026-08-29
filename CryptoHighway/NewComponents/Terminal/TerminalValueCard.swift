@@ -31,6 +31,11 @@ struct TerminalValueCard: View {
     @State private var shakeAmp: CGFloat = 0
     // K16-b — spawn-yerinde kıvılcım için kart genişliği (birim-x hesabı).
     @State private var cardWidth: CGFloat = 0
+    // K21 — AİM DÜZELTMESİ (yönetmen buldu: "basamak arttıkça aim kayıyor"):
+    // spawn-x tahmini (0.60em × karakter) virgüllerde şaşıyor ve hata
+    // basamakla birikiyordu. Artık sayı metninin GERÇEK piksel genişliği
+    // ölçülür; tahmin yalnız tek-karakter payında yaşar.
+    @State private var valueTextWidth: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -72,6 +77,14 @@ struct TerminalValueCard: View {
                     // değişimde ÇALIŞMAZ (MerchantsCard'daki kanıt); numpad'e
                     // her dokunuş artık yuvarlanarak cevap verir.
                     .animation(.easeOut(duration: 0.25), value: valueText)
+                    // K21 — gerçek genişlik ölçümü (aim düzeltmesinin gözü).
+                    .background(GeometryReader { g in
+                        Color.clear
+                            .onAppear { valueTextWidth = g.size.width }
+                            .onChange(of: g.size.width) { _, w in
+                                valueTextWidth = w
+                            }
+                    })
 
                 // GERÇEK fix (görsel tur 2) — input doluyken önizleme asla boş
                 // kalmaz / 0 basmaz: quote henüz yoksa (ilk istek, düşen cevap,
@@ -170,20 +183,28 @@ struct TerminalValueCard: View {
 
         // K16-b (yönetmen fikri) — kıvılcım DEĞİŞİMİN OLDUĞU YERDEN doğar:
         // sayı merkezli dizildiği için değişen uç = metnin SAĞ KENARI.
-        // Monospace rakam genişliği ~0.60em (inter+monospacedDigit) ile
-        // deterministik tahmin; kart genişliği ölçümden gelir.
-        let refText = formattedQuantity(hit.tone == .heat ? new : old)
+        // K21 AİM DÜZELTMESİ: genişlik artık GERÇEK ölçümden (valueTextWidth
+        // — pulse anında henüz ESKİ metnin ölçüsüdür); tek-karakter payı
+        // tahminle eklenir. Isıda yeni rakam sağa eklendi (+1 karakter),
+        // silmede kopan rakam eski metnin sağ ucudur (ölçüm zaten o).
         let charW = normalize(28) * 0.60
-        let textW = CGFloat(max(refText.count, 1)) * charW
+        let olculenW: CGFloat = valueTextWidth > 0
+            ? valueTextWidth + (hit.tone == .heat ? charW : 0)
+            : CGFloat(max(formattedQuantity(new).count, 1)) * charW
+        // Hedef: SON RAKAMIN MERKEZİ (ucu değil) — yarım karakter içeri.
         let unitX: CGFloat = cardWidth > 0
-            ? min(0.94, 0.5 + (textW / 2) / cardWidth + 0.015)
+            ? min(0.94, 0.5 + (olculenW / 2 - charW * 0.5) / cardWidth)
             : 0.62
         // Uçan rakam glifi — bastığın/sildiğin rakamın kendisi kopar.
         let glyph = hit.tone == .heat ? new.last.map(String.init)
                                       : old.last.map(String.init)
+        // K21 (yönetmen fikirleri): basamak sayısı çizgi BOYUNU, basılan
+        // rakamın değeri çizgi SAYISINI sürer — efekt sayının kimliğini taşır.
         sparks.burst(
             at: CGPoint(x: unitX, y: 0.40),
-            tone: hit.tone, magnitude: hit.magnitude, glyph: glyph)
+            tone: hit.tone, magnitude: hit.magnitude,
+            digits: max(new.count, 1),
+            glyph: glyph)
         // Akış tıkı — throttle PulseHaptics'te (80ms), yazan parmak boğulmaz.
         PulseHaptics.shared.tick(magnitude: hit.magnitude)
         // Vuruş DÜNYAYA yayılır (K18-c): zemin de ısınır/donar — vizyon §1'in
