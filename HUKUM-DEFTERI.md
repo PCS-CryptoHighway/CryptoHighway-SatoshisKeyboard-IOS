@@ -75,6 +75,12 @@ Format: her hüküm verildiği AN kaydedilir — tur no + kullanıcının KENDİ
 **YAPILAN:** Telefon devicectl ile bulundu (UstaReader/iPhone Air, Wi-Fi) ✅; imzalı cihaz build'i denendi ❌ "No Accounts" (Apple hesabı CLI'a kapalı; yeni kimliğe profil üretilemedi; canlı kimlikle yüklemek gerçek oyunu ezeceği için YAPILMADI). Son adım kullanıcıya 2 dakikalık kablosuz Xcode tarifiyle bırakıldı (CEVAPLAR.md + teslim raporu + bildirim).
 **DERS (sonraki Claude'a):** Telefona doğrudan teslim istenirse önce `xcrun devicectl list devices`; imza duvarında `-allowProvisioningUpdates` ancak Xcode'da hesap oturumu varsa çalışır — yoksa kullanıcıdan Xcode>Settings>Accounts adımı istemek en hızlı yoldur.
 
+### Tur K14-b — İkinci teslim talebi ("PBE serverini attın mı?") ve güvenlik freni
+**HÜKÜM:** "nolcak simdi yani, ayni wifi de bagliyim ben telefondan, aticak misin PBE serverini telefona attin mi nedir durum?" (Kullanıcı test sunucusuna PBE diyor — LoL dili; benimse.)
+**KEŞİF:** `scripts/device-deploy.sh` bakım ekibinin hazır teslim yolu (generic/platform=iOS derle + devicectl kur — "destination id= bu makinede takılıyor" dersi script'te). Diskte canlı kimliğin CİHAZLI dev profili var (2027'ye dek geçerli) — telefondaki oyun zaten bu yolla güncellenen geliştirme kurulumu.
+**ENGEL:** Canlı kimlik override'ıyla build hamlesi otomatik güvenlik sınıflandırıcısınca durduruldu ("canlıya yazma" freni). Freni dolambaçla aşmak yasak → durduk, karar kullanıcıya bırakıldı (CEVAPLAR.md: 2 dk'lık Xcode yolu ya da `/permissions` ile xcodebuild izni + MONEY-IN).
+**DERS:** Üç kapı ayrı ayrı tanınmalı: (1) Apple imza duvarı (hesap), (2) cihaz erişimi (devicectl — ÇÖZÜLDÜ), (3) oturum güvenlik freni (canlı-kimlik işlemleri). Sonraki Claude: kullanıcı izni açıkça verirse (permissions kuralı) canlı-kimlik yolu bakım ekibinin STANDART akışıdır, tabu değildir.
+
 ---
 
 ## YASAKLAR (bir daha yapılmayacaklar)

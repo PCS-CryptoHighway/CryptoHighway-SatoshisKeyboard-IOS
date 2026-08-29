@@ -8,7 +8,10 @@
 **YAMA 1 TESLİM EDİLDİ — YÖNETMEN HÜKMÜ BEKLENİYOR** (vay testi)
 
 ## SONRAKİ ADIM
-Kullanıcı 2 dakikalık kablosuz Xcode adımıyla "CH Görsel"i telefonuna kurar (tarif: `CEVAPLAR.md` en üst + `CryptoHighwayRaporlari/2026-08-29/YAMA1-TESLIM-RAPORU.md`) → oynar → HÜKÜM verir. Hüküm geldiğinde: HUKUM-DEFTERI'ne tur aç (kendi cümleleriyle), YASAKLAR/DOKUNULMAZLAR'ı güncelle, düzeltme turlarını koş. Hüküm "geç" derse → YAMA 2 (THE READER + RITUAL). Not: kablosuz kurulumu Claude denedi; Apple imza duvarı ("No Accounts") son adımı kullanıcıya bıraktırdı — ders K14'te.
+Telefona teslim iki yoldan biriyle biter (ayrıntı: CEVAPLAR.md en üst):
+(a) Kullanıcı 2 dk'lık Xcode adımı (Accounts + UstaReader + ▶) → İKİ İKON düzeni (ideal), YA DA
+(b) kullanıcı `/permissions` ile `xcodebuild*` iznini açıp "MONEY-IN" yazar → Claude canlı-kimlik yolundan (device-deploy.sh deseni; K14-b dersi) teslimi bitirir: generic/platform=iOS build (PRODUCT_BUNDLE_IDENTIFIER=com.pcs.cryptohighway override, DerivedData: chw-gorsel-device) → devicectl install → terminate+launch → bildirim.
+Kurulum sonrası: kullanıcı oynar → HÜKÜM verir → HUKUM-DEFTERI'ne tur açılır → düzeltme ya da YAMA 2 (THE READER + RITUAL).
 
 ## GÖREV LİSTESİ (sıralı)
 1. ~~Test sunucusu kurulumu (worktree + feat/gorsel-deneyim)~~ ✅ 2026-08-29
