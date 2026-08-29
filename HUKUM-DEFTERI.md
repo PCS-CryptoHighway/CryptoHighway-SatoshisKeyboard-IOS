@@ -270,6 +270,10 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 **DÜRÜST CEVAP KAYDI:** His doğru — göz SABİTTİ (yalnız parıltı nabzı + figür nefesi vardı; bakış yoktu). **YAPILAN:** MLBB kostüm-kartı paralaksı — CoreMotion jiroskop (roll/pitch, ekrana girişteki tutuş NÖTR referans) → gözbebeği kuyunun içinde eğimi takip eder + figüre çok hafif paralaks. Mevcut bozulmadı: ReaderFigure'e `gaze` paramı (default .zero = bit-for-bit eski çizim); nefes/nabız/faz-yaklaşması aynen. Sim'de jiroskop yok → gaze sıfır (K17 sim-duyarlılığı: donanım dokunuşu cihaz-only sarmalda); reduceMotion → kapalı; ekrandan çıkınca motion durur (pil).
 
+**K30 (2026-08-30, parafrazsız):** "ben sadece gozunu oynatmani istemistim digerleri ayni kalacakti simdi tum figur gey gibi oynuyor eskiden asil dururdu"
+
+**İTİRAF + DÜZELTME:** İstek YALNIZ gözdü; stüdyo kendiliğinden figür paralaksı da ekledi (K21 auto-mod akrabası: istenmeyeni ekleme). Ustanın ASİL DURUŞU bozuldu. Figür paralaksı SÖKÜLDÜ — figür yine sabit ve asil durur (yalnız nefes); telefon eğilince YALNIZ GÖZBEBEĞİ kayar. DERS: usta bir heykel gibi durur, yalnız GÖZÜ canlıdır — asalet duruştadır; organ-bazlı hareket emri geldiğinde YALNIZ o organ oynar.
+
 ---
 
 ## YASAKLAR (bir daha yapılmayacaklar)

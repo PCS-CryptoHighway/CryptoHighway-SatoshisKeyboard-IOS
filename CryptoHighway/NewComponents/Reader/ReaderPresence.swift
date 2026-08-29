@@ -101,11 +101,9 @@ struct ReaderPresence: View {
                     .position(
                         x: w * 0.5,
                         y: h * 0.30 + presence.lift)
-                    // K29 — MLBB paralaksı: figür de eğimle ÇOK hafif kayar
-                    // (derinlik hissi; göz kayması bunun üstüne biner).
-                    .offset(
-                        x: gazeMotion.gaze.dx * 6,
-                        y: gazeMotion.gaze.dy * 4)
+                    // K30 — figür paralaksı SÖKÜLDÜ (yönetmen: "sadece gözünü
+                    // oynatmanı istemiştim… eskiden asil dururdu"): usta bir
+                    // heykel gibi SABİT durur, yalnız GÖZBEBEĞİ takip eder.
                     // Yaklaşma geçişi — faz değişiminde yumuşak yay
                     // (COARSE, faz frekansı; per-tap değil).
                     .animation(RDLMotion.panel, value: phase)

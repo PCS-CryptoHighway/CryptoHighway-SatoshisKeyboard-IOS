@@ -4,6 +4,16 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-30 (27. tur) · K30: FAZLALIK SÖKÜLDÜ — usta yine ASİL duruyor, yalnız GÖZÜ takip ediyor; TELEFONUNDA
+
+Haklıydın ve hata benim: sen yalnız GÖZ istedin, ben kendiliğimden figüre de eğim-kayması ekledim — ustanın asil duruşunu bozan oydu. **Figür kayması SÖKÜLDÜ:** usta artık yine heykel gibi sabit duruyor (yalnız nefes); telefonu eğince YALNIZ GÖZBEBEĞİ süzülerek seni izliyor. Ders deftere yazıldı: organ emri geldiğinde yalnız o organ oynar — asalet duruştadır.
+
+**TELEFONDA:** Dōjō/seans → telefonu eğ → figür sabit, göz takipte. Hükmün?
+
+**SIRADA (durmadan):** RITUAL.
+
+---
+
 ## 2026-08-30 (26. tur) · K29: USTANIN GÖZÜ ARTIK SENİ TAKİP EDİYOR (MLBB paralaksı) — TELEFONUNDA
 
 **Sorunun dürüst cevabı: HİSSİN DOĞRUYDU.** Göz oynamıyordu — sabit konumdaydı; yalnız parıltısı yavaş nabız atıyor, figür nefes alıyordu. "Bakma" yoktu.
