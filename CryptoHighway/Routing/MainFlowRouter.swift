@@ -12,11 +12,26 @@ final class MainFlowRouter: ObservableObject {
     @Published var mainPath: [Screen] = []
     @Published var proPath: [Screen] = []
     @Published var streakPath: [Screen] = []
-    /// Plan §61 (2026-05-02) — Activity tab eklendi (sol-en-sol). Default
-    /// landing Terminal (.main) — "oyunun merkezi terminal". Önceki default
-    /// `.streak` (LFA hub) ikinci tab olarak kalmaya devam.
-    @Published var activeTab: BottomTab = .main
-    @Published var selectedBottomTab: BottomTab = .main
+    /// 🔴 İNİŞ YÜZEYİ TEK YERDEN OKUNUR — `BottomTab.landing`.
+    ///
+    /// KAPATILAN KUSUR (2026-08-29, ustanın sahada bulduğu): anatomi değişince
+    /// GÖRÜNEN kök `.ev` oldu ama bu iki alan `.main`de (Terminal) kaldı.
+    /// `activePath` yığını `activeTab`ten seçtiği için, oyuncu EV'e bakarken
+    /// bastığı HER kapı Terminal'in GÖRÜNMEYEN yığınına itiyordu:
+    /// "ODAYA GİR", zil, TME, çekmecedeki her satır, her bildirim linki —
+    /// hepsi sessizce hiçbir yere gitmiyordu. Ustanın tarifi: *"içeri
+    /// giriyorum ama hiçbir şey açılmıyor."*
+    ///
+    /// Bu, `MainTabView:1013`teki senkron yamasının kapattığı kusurun aynısıdır;
+    /// oradaki `.onChange` yalnız DEĞER DEĞİŞİNCE koşar, açılışta ikisi de
+    /// varsayılanında durduğu için hiç ateşlenmiyordu. Ve `AppCoordinator`
+    /// her girişte YENİ router kurduğu için kusur her oturumda yeniden doğuyordu.
+    ///
+    /// DERS: iniş yüzeyi İKİ yerde ayrı ayrı yazılamaz. Tek kaynak
+    /// `BottomTab.landing`; görünen sekme de (`MainTabView.selectedTab`) oradan
+    /// doğar ve nöbet ikisinin ayrışmasını bir daha sessiz bırakmaz.
+    @Published var activeTab: BottomTab = .landing
+    @Published var selectedBottomTab: BottomTab = .landing
     @Published var terminalDeeplink: TerminalTab? = nil
     /// 2026-07-19 — Identity Lines / reveal kartından Terminal'e pair
     /// deep-link'i: baseItemCode buraya yazılır, NewTerminalView pairs
@@ -328,12 +343,33 @@ final class MainFlowRouter: ObservableObject {
     /// menüden tekrar Activity'ye basmak artık üst üste ikinci kopya
     /// yığmıyor, o sayfaya GERİ DÖNÜYOR.
     ///
-    /// ⚠ Bu düzeltme navigatör anatomisine DOKUNMAZ — 3 sekme aynen kalır.
+    /// ⚠ Yukarıdaki düzeltmenin kendi notu şunu diyordu: *"navigatör anatomisine
+    /// DOKUNMAZ — 3 sekme aynen kalır."* A.2/A.3 tam da ona dokundu, bu yüzden
+    /// düzeltme YETMEZ OLDU ve aşağıdaki hâle evrildi.
+    ///
+    /// 🔴 VİTRİN ARTIK KÖK — İTİLMEZ, GEÇİLİR.
+    /// Yeni anatomide Activity kendi `NavigationStack`inin KÖKÜdür (tek tuşun
+    /// öteki yüzü). Kök, hiçbir `[Screen]` dizisinde temsil edilmez; dolayısıyla
+    /// `stripActivityFromAllStacks()` onu SÖKEMEZ. Eski gövde gibi bir de push
+    /// etseydik, kökteki kopyanın YANINDA ikinci canlı `ActivityView` doğardı
+    /// → `AmbientBreath` sayacı 2 → assert → `signal 5` (yukarıdaki kanıt).
+    /// Yani kusur, gezinme tamir edilir edilmez geri gelecekti.
+    ///
+    /// Çözüm anatominin kendisinden geliyor: köke GEÇİLİR. Böylece Activity
+    /// evrende TEK bir kez var olur — ikinci sürücü yapısal olarak imkânsız.
+    /// Eski yığınlarda kalmış `.activity` izleri yine de sökülür (bayat oturum
+    /// durumu taşıyabilir); perde çağrılmaz: yüzey geçişi anlıktır, yükleme değil.
     func pushActivity() {
-        if activePath.last == .activity { return }
         stripActivityFromAllStacks()
-        triggerNavLoading()
-        activePath.append(.activity)
+
+        if activeTab == .activity {
+            // Zaten VİTRİN'deyiz — istenen "oraya git" değil "başa dön".
+            popToRoot()
+            return
+        }
+
+        activeTab = .activity
+        selectedBottomTab = .activity
     }
 
     /// Her yığında `.activity` görülen ilk yerden İTİBAREN keser (o ekranın
@@ -730,7 +766,8 @@ final class MainFlowRouter: ObservableObject {
             case .signal: Signal(onOpenMarket: { [weak self] in
                 self?.navigateToTerminal(.signal)
             })
-            case .lfa: LFAPlayView()
+            // ÖLÇÜM ÇIPASI: "ODAYA GİR gerçekten odayı açtı mı" sorusunun cevabı.
+            case .lfa: LFAPlayView().accessibilityElement(children: .contain).accessibilityIdentifier("oda.root")
             case .lfaPlay: LFAPlayView()
             case .history: HistoryView()
             case .historyDetail(let params): HistoryDetailView(params: params)

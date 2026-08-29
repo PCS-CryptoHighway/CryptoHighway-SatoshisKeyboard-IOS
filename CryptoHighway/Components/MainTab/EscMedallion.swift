@@ -105,6 +105,9 @@ struct EscMedallion: View {
                 .animation(RDLMotion.state, value: targetIsVitrin)
             }
             .buttonStyle(ScaleButtonStyle())
+            // ÖLÇÜM ÇIPASI — tek tuşun gerçekten BASILABİLİR olduğunu ve
+            // çevirdiğini makine kanıtlasın (ekran karesi bunu kanıtlayamaz).
+            .accessibilityIdentifier("esc.medallion")
             .simultaneousGesture(
                 LongPressGesture(minimumDuration: 0.55)
                     .onEnded { _ in
