@@ -365,19 +365,21 @@ final class SparkField: ObservableObject {
             spin: 0,
             isBirthFlash: true))
 
-        // K19 — ŞOK ÇİZGİLERİ: rakam ucundan çakan 2-3 uzun keskin ışık;
+        // K19 — ŞOK ÇİZGİLERİ: rakam ucundan çakan uzun keskin ışıklar;
         // hızla uzar, incelip söner (~0.2s). Flaşın OLAY dilinin devamı.
-        let shockCount = 2 + (m > 0.55 ? 1 : 0)
+        // K20 — "biraz iyi" hükmüyle BÜYÜTÜLDÜ (kanıtlı-iyiyi-büyüt): boy
+        // yaklaşık iki katı, dev vuruşta 4 çizgi — şiddet sahneye çarpar.
+        let shockCount = 2 + (m > 0.4 ? 1 : 0) + (m > 0.8 ? 1 : 0)
         let upward = tone == .heat
         for k in 0..<shockCount {
             let base: CGFloat = upward ? -.pi / 2 : .pi / 2
-            let fan: CGFloat = (CGFloat(k) - CGFloat(shockCount - 1) / 2) * 0.52
+            let fan: CGFloat = (CGFloat(k) - CGFloat(shockCount - 1) / 2) * 0.48
             particles.append(SparkParticle(
                 position: origin,
                 velocity: .zero,
                 birth: now,
                 lifetime: 0.22,
-                size: 60 + 90 * m,          // şok çizgisinde size = azami boy
+                size: 120 + 200 * m,        // şok çizgisinde size = azami boy
                 tone: tone,
                 magnitude: m,
                 spin: base + fan + CGFloat.random(in: -0.08...0.08),
@@ -485,7 +487,8 @@ struct SparkCanvas: View {
                     if p.isShockLine {
                         let pr = CGFloat(progress)
                         let reach = p.size * (1 - (1 - pr) * (1 - pr))
-                        let thick = max(0.8, 2.6 * (1 - pr))
+                        // K20: kalınlık büyüdü — çizgi artık ekranda VARLIK.
+                        let thick = max(1.0, 4.2 * (1 - pr))
                         var line = context
                         line.translateBy(
                             x: p.position.x * size.width,

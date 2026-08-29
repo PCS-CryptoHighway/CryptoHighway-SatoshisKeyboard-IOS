@@ -210,6 +210,11 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 ---
 
+**K20 (2026-08-29, parafrazsız):** "vay be degil ama sok cizgileri biraz iyi gibi"
+**OKUMA:** Olay kulvarı İKİNCİ kez doğrulandı (puan alan her öğe olay: flaş K19 "biraz vaybe", çizgiler K20 "biraz iyi"; doku hep sıfır). Eksik: ŞİDDET SAHNEYE ÇARPMIYOR — olaylar rakam ucundaki küçük bölgede kalıyor. İki hamle: (1) VURUŞ SARSINTISI — sert vuruşta sayı bloğunun kendisi fiziksel sarsılır (juice yasasının atom silahı; şimdiye dek hiç kullanılmamıştı), (2) "biraz iyi" olan şok çizgileri BÜYÜTÜLÜR (kanıtlı-iyiyi-büyüt: K19 glif dersinin tekrarı). Dokunulmaz 1/3/5/6 + flaş el sürülmez.
+
+---
+
 ## YASAKLAR (bir daha yapılmayacaklar)
 - **YAMA ATLAMAK (K18-c):** Vay testi geçilmeden yama KAPANMAZ, sıradaki yamaya GEÇİLMEZ. "Çalışmalıyız" = AYNI yamanın vay olmayan parçaları vay olana kadar. "Plana göre hareket" planın vay-testi yasasını da kapsar.
 - **DOKU CİLASI TURU (K19):** Yönetmenin ayırt edemediği mikro-görünüş iyileştirmeleri (parça şekli/karakter detayı) vay işi SAYILMAZ; vay olmayan öğe ya OLAYA dönüştürülür ya sahneden küçültülerek çekilir.

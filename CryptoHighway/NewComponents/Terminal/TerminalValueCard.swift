@@ -24,6 +24,11 @@ struct TerminalValueCard: View {
     @State private var pulseTint: Color? = nil
     @State private var pulseGlow: CGFloat = 0
     @State private var pulseScale: CGFloat = 1.0
+    // K20 — VURUŞ SARSINTISI: sert vuruşta sayının KENDİSİ sarsılır (juice
+    // yasasının atom silahı; "olaylar rakam ucunda küçük kalıyor" dersinin
+    // cevabı — şiddet artık sahneye çarpar).
+    @State private var shakeTravel: CGFloat = 0
+    @State private var shakeAmp: CGFloat = 0
     // K16-b — spawn-yerinde kıvılcım için kart genişliği (birim-x hesabı).
     @State private var cardWidth: CGFloat = 0
 
@@ -61,6 +66,7 @@ struct TerminalValueCard: View {
                         color: (pulseTint ?? .clear).opacity(pulseGlow > 0 ? 0.55 : 0),
                         radius: pulseGlow)
                     .scaleEffect(pulseScale)
+                    .modifier(PulseShake(travel: shakeTravel, amplitude: shakeAmp))
                     .contentTransition(.numericText())
                     // Ölü fitil ateşlendi — contentTransition animasyonsuz
                     // değişimde ÇALIŞMAZ (MerchantsCard'daki kanıt); numpad'e
@@ -153,6 +159,15 @@ struct TerminalValueCard: View {
             pulseScale = 1.0
         }
 
+        // K20 — sert vuruş sayıyı SARSAR (m>0.3; yumuşak dokunuş sarsmaz —
+        // yazan parmağın temposu bozulmaz). travel animasyonsuz sıfırlanır,
+        // reveal (0.22s) ile 1'e koşar; PulseShake sönümlü salınımı üretir.
+        if hit.magnitude > 0.3, !reduceMotion {
+            shakeAmp = normalize(2.0 + 4.5 * hit.magnitude)
+            shakeTravel = 0
+            RDLMotion.akici(RDLMotion.reveal) { shakeTravel = 1 }
+        }
+
         // K16-b (yönetmen fikri) — kıvılcım DEĞİŞİMİN OLDUĞU YERDEN doğar:
         // sayı merkezli dizildiği için değişen uç = metnin SAĞ KENARI.
         // Monospace rakam genişliği ~0.60em (inter+monospacedDigit) ile
@@ -174,6 +189,28 @@ struct TerminalValueCard: View {
         // Vuruş DÜNYAYA yayılır (K18-c): zemin de ısınır/donar — vizyon §1'in
         // aslı ("EKRAN ısınır"). LivingGlass bunu kendi karesinde okur.
         PulseWorld.hit(tone: hit.tone, magnitude: hit.magnitude)
+    }
+}
+
+/// K20 — vuruş sarsıntısı: sönümlü çift-eksen salınım (x baskın). travel
+/// 0→1 akarken sin dalgası üretir; GeometryEffect olduğu için yerleşimi
+/// bozmaz, yalnız çizimi öteler. Ham withAnimation YOK — tetik RDLMotion
+/// sözlüğünden (reveal) gelir.
+struct PulseShake: GeometryEffect {
+    var travel: CGFloat
+    var amplitude: CGFloat
+
+    var animatableData: CGFloat {
+        get { travel }
+        set { travel = newValue }
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        let decay = 1 - travel
+        let dx = sin(travel * .pi * 6) * amplitude * decay
+        let dy = cos(travel * .pi * 5) * amplitude * 0.35 * decay
+        return ProjectionTransform(
+            CGAffineTransform(translationX: dx, y: dy))
     }
 }
 

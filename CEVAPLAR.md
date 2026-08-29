@@ -4,6 +4,19 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-29 (15. tur) · K20: "biraz iyi" kulvarı BÜYÜTÜLDÜ + eksik silah devrede: SARSINTI — TELEFONUNDA
+
+**Okuma:** İki turdur puan alan her şey OLAY (flaş, çizgiler); doku sıfır. Kulvar doğru ama şiddet sahneye ÇARPMIYOR — olaylar rakam ucundaki küçük bölgede kalıyordu. İki hamle yaptım:
+
+1. **VURUŞ SARSINTISI (yeni — juice'un atom silahı, şimdiye dek hiç kullanmamıştım):** Sert vuruşta (yumuşak dokunuşta değil — yazma tempon bozulmaz) SAYININ KENDİSİ fiziksel sarsılıyor: çeyrek saniyelik sönümlü titreme, şiddetle ölçekli. Balatro/dövüş oyunu vuruş hissinin yarısı budur. ÖNEMLİ DÜRÜSTLÜK: sarsıntı fotoğrafta kanıtlanamaz — hissi ancak telefonda parmakla anlaşılır; o yüzden hükmü sana bırakıyorum.
+2. **Şok çizgileri 2× BÜYÜDÜ:** "biraz iyi" dediğin çizgilerin boyu yaklaşık iki katı, kalınlığı arttı; dev vuruşta 4 çizgi birden çakıyor (kanıtlı-iyiyi-büyüt yasası).
+
+Kanıt karesi: `K20-KANIT-rakam-enkazi-isi.png` (beş "5" birden kopmuş uçuyor). Dokunulmazlar + flaş el sürülmedi; bekçiler yeşil.
+
+**TELEFONDA DENE:** Terminal → SERT yaz (55555 hızlı) ve SERT sil. İki yeni şeyi hisset: (1) sayının vuruşta SARSILMASI (parmakla+gözle), (2) uçtan çakan büyük çizgiler. Hükmün: şiddet artık sahneye çarpıyor mu?
+
+---
+
 ## 2026-08-29 (14. tur) · K19: SON CÜMLEN HER ŞEYİ DEĞİŞTİRDİ — "idrak edemiyorum" bir teşhisti; kulvar değişti, TELEFONUNDA
 
 **Evet, hatırlıyorum:** en başta yuvarlak noktalardı, "saçma yuvarlaklar" dedin, köşeli yaptım, sonra iri+karakterli yaptım. Ve sen şimdi ikisini AYIRT EDEMİYORSUN. Bu beni utandıran ama gözümü açan bir veri: **üç cila turu ligi değiştirmemiş.** Senin dört maddelik hükmün de aynı şeyi söylüyor: "biraz vay be" olan TEK şey KOPMA FLAŞI — çünkü o bir OLAY (yeri var, anı var, anlamı var). Kıymık şekli, kor kararması, buz parlaması ise DOKU — yarım saniyelik ufak parçaların oyuncunun asla odaklanmadığı detayları. **Yeni yasa deftere yazıldı: VAY OLAYDAN GELİR, DOKU CİLASINDAN DEĞİL.** Bir öğe vay değilse artık önce şunu soracağım: "bu olay mı, doku mu?" Dokuysa cilalamayacağım — ya olaya dönüştüreceğim ya sahneden geri çekeceğim.

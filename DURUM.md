@@ -17,6 +17,8 @@ K18-c (2026-08-29): Yönetmen Yama 2 geçişini REDDETTİ: "yama 1 bir vaybe har
 
 **K19 (2026-08-29 17:1x): İDRAK TESTİ + KULVAR DEĞİŞİMİ.** Hüküm: flaş "biraz vaybe"; kıymık/kor/glint vay değil; "yuvarlakla köşeliyi ayırt edemiyorum" → DERS YASALAŞTI: VAY=OLAY, doku cilası vay üretmez (YASAKLAR'da). İşlendi: soyut kıymık ikincil (3+5m, küçük), ŞOK ÇİZGİLERİ eklendi (vuruş ucundan 2-3 çakan keskin ışık, 0.22s, easeOut boy + incelen sönüş), glif sayısı şiddet-ölçekli (2+m*3 — "sayıdan kopan sayıdır"). Flaşa ve dokunulmazlara (1/3/5/6) DOKUNULMADI. Kanıt: `K19-KANIT-sok-cizgileri-olay.png` (flaş+çizgiler+glif merdiveni+köz zemin tek karede), `K19-KANIT-rakam-enkazi-buz.png`. Release TELEFONDA; cerrahi geri alındı.
 
+**K20 (2026-08-29 17:3x): ŞİDDET SAHNEYE ÇARPTI.** Hüküm "vay be değil ama şok çizgileri biraz iyi gibi" → iki hamle: (1) PulseShake (GeometryEffect; sönümlü çift-eksen, m>0.3 eşiği, reveal tetikli, reduceMotion saygılı) — sayı vuruşta SARSILIYOR (fotoğrafla kanıtlanamaz; his cihazda); (2) şok çizgileri 2× (size 120+200m, thick 4.2, devde 4 çizgi). Kanıt: `K20-KANIT-rakam-enkazi-isi.png`. Release TELEFONDA; cerrahi geri alındı. Dokunulmaz izler + flaş el sürülmedi.
+
 **YAMA 1 CEPHE LİSTESİ (vay olana kadar; Terminal içi işler ÖNCE — K18-e yasası):**
 1. ~~Zemin-PULSE bağı (Terminal)~~ ✅ telefonda; hüküm açık
 2. ~~Kıymık (2) + doğuş (4): K18-e iri-parça turu → K19 OLAY kulvarı (şok çizgileri + rakam enkazı)~~ ✅ telefonda; hüküm açık
