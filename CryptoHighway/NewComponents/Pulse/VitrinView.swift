@@ -113,6 +113,13 @@ private struct ReaderVitrinSahnesi: View {
                         .foregroundStyle(Color.textBright.opacity(0.45))
                         .padding(.top, normalizeHeight(70))
                     Spacer()
+                    // K32 — RITUAL sigil provası (sabit 12 gün; gerçek veri
+                    // oyunda TrueMind zincirinden gelir).
+                    RitualSigil(streak: 12)
+                        .frame(
+                            width: normalizeWidth(96),
+                            height: normalizeWidth(96))
+                        .padding(.bottom, normalizeHeight(120))
                 }
             }
         }

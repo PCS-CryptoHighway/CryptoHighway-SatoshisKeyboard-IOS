@@ -19,6 +19,14 @@ import CoreMotion
 import SwiftUI
 import UIKit
 
+// MARK: - K32 · RITUAL sinyali
+
+extension Notification.Name {
+    /// Zincir UZADIĞINDA (günün doktrini tamamlandı) post edilir —
+    /// usta NADİR onayını verir. Tek-atış; nadir onay değerli onaydır.
+    static let readerNod = Notification.Name("readerNod")
+}
+
 // MARK: - K29 · Bakış motoru (MLBB kostüm-kartı paralaksı)
 
 /// Telefonun eğimini ustanın BAKIŞINA çevirir. Ekrana girişteki tutuş NÖTR
@@ -74,6 +82,11 @@ struct ReaderPresence: View {
 
     // K29 — bakış motoru: usta telefonun eğimiyle SENİ takip eder.
     @StateObject private var gazeMotion = GazeMotion()
+    // K32 — NADİR ONAY: zincir uzayınca ustanın tek-atış baş eğmesi.
+    // K30 asalet yasasıyla çelişmez: bu SÜREKLİ oynama değil, kazanılmış
+    // TEK seferlik törendir (VIZYON: "nadiren onaylar — nadir onay
+    // değerli onaydır"); 0.9s'de biter, repeatForever YOK.
+    @State private var nod: CGFloat = 0
 
     /// Faz → varlık eşlemesi: usta uzaktan gelir, doruğa doğru karşına diker.
     private var presence: (opacity: Double, scale: CGFloat, lift: CGFloat) {
@@ -107,6 +120,9 @@ struct ReaderPresence: View {
                     // K30 — figür paralaksı SÖKÜLDÜ (yönetmen: "sadece gözünü
                     // oynatmanı istemiştim… eskiden asil dururdu"): usta bir
                     // heykel gibi SABİT durur, yalnız GÖZBEBEĞİ takip eder.
+                    // K32 — nadir onay: baş hafifçe öne eğilir (tabandan).
+                    .rotationEffect(
+                        .degrees(Double(nod) * 4), anchor: .bottom)
                     // Yaklaşma geçişi — faz değişiminde yumuşak yay
                     // (COARSE, faz frekansı; per-tap değil).
                     .animation(RDLMotion.panel, value: phase)
@@ -117,5 +133,11 @@ struct ReaderPresence: View {
         // K29 — bakış yalnız usta sahnedeyken yaşar (pil disiplini).
         .onAppear { gazeMotion.start() }
         .onDisappear { gazeMotion.stop() }
+        // K32 — RITUAL onayı: zincir uzadı sinyali gelince tek-atış eğilme.
+        .onReceive(NotificationCenter.default.publisher(for: .readerNod)) { _ in
+            guard !reduceMotion else { return }
+            RDLMotion.akici(RDLMotion.reveal) { nod = 1 }
+            RDLMotion.akici(RDLMotion.arrive.delay(0.45)) { nod = 0 }
+        }
     }
 }

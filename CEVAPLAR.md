@@ -4,6 +4,20 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-30 (29. tur) · K32: RITUAL İNDİ — kişisel MÜHÜR + ustanın NADİR ONAYI (telefon kurulumu kablo bekliyor)
+
+**Durmadan zincirinin yeni halkası hazır ve GitHub'ta:**
+
+1. **KİŞİSEL SİGİL (mühür):** Dōjō'da, ustanın ayaklarının dibinde — sekizgen mühür, çevresinde GÜN ÇENTİKLERİ: zincirindeki her gün bir çizgi yakar (her 7. gün UZUN ve parlak — hafta mührü), merkezde zincir sayın. Veri İCAT EDİLMEDİ: oyunun kendi True Mind zinciri (streakDays); o sistem karanlıktaysa mühür HİÇ görünmez (kendi kapısının arkasında). Vitrin kanıtı: `K32-RITUAL-sigil.png` (12 günlük prova — tören gibi duruyor).
+
+2. **USTANIN NADİR ONAYI:** Zincirin UZADIĞI an (günün doktrini tamamlanınca) usta başını BİR KEZ hafifçe öne eğiyor — 1 saniyelik tek tören, sonra yine asil sabit. K30 asalet yasasıyla çelişmez: sürekli oynama değil, KAZANILMIŞ tek atış ("nadiren onaylar — nadir onay değerli onaydır").
+
+**Dürüst durum:** Telefon kablosu çekilmiş görünüyor ("unavailable") — bu teslim TELEFONA HENÜZ KURULMADI. Kablo takılınca tek işlem: bana "kur" yaz (ya da MONEY-IN) → reçeteyle 3-4 dakikada telefonunda.
+
+**SIRADA (durmadan):** Zarf açılışı (günün doktrini mühürlü zarf töreni) + "zincir kırılınca ekran soğur" → ardından YAMA 3 (THE GATE + ONE LANGUAGE).
+
+---
+
 ## 2026-08-30 (28. tur) · K31: SENİ TAKİP — jiroskop TERS kodlandı (senin formülün), sıfır ek şarj; TELEFONUNDA
 
 **Aynı fikirde buluştuk:** "Jiroskop ile ters kodlarsan beni takip eder" — TAM OLARAK bu yapıldı. Kamera/yüz-takibi İPTAL (şarj yerdi + yeşil nokta + izin derdi; Info.plist'e hiç dokunulmadı); jiroskop kaldı ama YÖNÜ TERSLENDİ: telefonu sağa yatırınca sen ekrana göre sola kayarsın → göz artık SOLA (sana) bakar. Fizik illüzyonu = "beni izliyor" hissi, ek şarj SIFIR.

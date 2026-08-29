@@ -45,6 +45,10 @@ struct DojoHomeView: View {
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     @AppStorage(IdentitySet.setCompleteKey) private var setTam: Bool = false
+    // K32 · RITUAL — TrueMind zinciri (TrueMindCard emsali desen: shared
+    // singleton; environment riski yok). Karanlık kapı: available false
+    // iken sigil HİÇ çizilmez.
+    @ObservedObject private var trueMindVM = TrueMindViewModel.shared
 
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
@@ -73,6 +77,19 @@ struct DojoHomeView: View {
                 VStack(spacing: normalizeHeight(28)) {
                     baslik
 
+                    // K32 · RITUAL — kişisel mühür: zincirin görünür serveti.
+                    // Ustanın (arka duvar) önünde, onun ayaklarının dibinde.
+                    if trueMindVM.available,
+                       let s = trueMindVM.home?.state.streakDays, s > 0 {
+                        RitualSigil(
+                            streak: s,
+                            accent: worn?.accent ?? .brandCyan)
+                            .frame(
+                                width: normalizeWidth(96),
+                                height: normalizeWidth(96))
+                            .padding(.top, normalizeHeight(4))
+                    }
+
                     if let w = worn {
                         kusanmisOda(w)
                     } else {
@@ -86,6 +103,9 @@ struct DojoHomeView: View {
             }
         }
         .pageTitle(AppLocale.t("dojo.home.title"))
+        // K32 — sigilin verisi bayatsa tazele (fetchIfStale kendi eşiğiyle;
+        // her girişte ağ vurmaz).
+        .onAppear { trueMindVM.fetchIfStale() }
     }
 
     // MARK: - Başlık

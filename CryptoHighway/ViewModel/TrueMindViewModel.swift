@@ -71,6 +71,14 @@ final class TrueMindViewModel: ObservableObject {
                 // hata mesajı basmak, olmayan bir sistemi varmış gibi gösterir.
                 if case .failure = completion { self?.home = nil }
             } receiveValue: { [weak self] response in
+                // K32 · RITUAL — zincir UZADIYSA usta nadir onayını verir
+                // (tek-atış .readerNod; ReaderPresence dinler). Kıyas eski
+                // home ile: günde bir kez doğal olarak ateşler, spam yok.
+                if let eski = self?.home?.state.streakDays,
+                   response.data.state.streakDays > eski {
+                    NotificationCenter.default.post(
+                        name: .readerNod, object: nil)
+                }
                 self?.home = response.data
             }
             .store(in: &cancellables)
