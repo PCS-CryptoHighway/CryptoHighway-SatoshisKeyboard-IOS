@@ -95,6 +95,15 @@ struct EVView: View {
         }
         // EV kök yüzeydir: başlık taşımaz (zincir notasyonu derinlikte başlar).
         .onAppear { router.pageTitle = "" }
+        // ÖLÇÜM ÇIPASI — UI testinin "iniş gerçekten EV mi" sorusunu SAYIYLA
+        // değil BASARAK cevaplaması için. Görünmez; yalnız makine tutunur.
+        //
+        // ⚠ `children: .contain` ŞART: kimlik yalnız kaba yapışsın diye.
+        // Onsuz kimlik BÜTÜN ÇOCUKLARA yayılıyor ve onların kendi kimliklerini
+        // EZİYOR — ağaç dökümünde avatar da, ODAYA GİR de "ev.root" görünüyordu,
+        // yani testler kapıları bulamıyordu. (Ölçmeseydim "kapı yok" derdim.)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("ev.root")
     }
 
     // MARK: - 2. Kimlik şeridi
@@ -112,6 +121,7 @@ struct EVView: View {
                     )
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("ev.avatar")
             .accessibilityLabel(AppLocale.t("a11y.ev.drawer"))
 
             // Unvan / doktrin — kuşanmamışta da bir şey yazar (boş satır bırakılmaz).
@@ -255,6 +265,7 @@ struct EVView: View {
                 .padding(.horizontal, normalizeWidth(4))
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("ev.enterRoom")
         }
     }
 }

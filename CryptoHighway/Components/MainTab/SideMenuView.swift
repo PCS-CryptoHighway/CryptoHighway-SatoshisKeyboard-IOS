@@ -241,6 +241,7 @@ struct SideMenuView: View {
                                     MenuRowButton(icon: "bag", title: "Item-Terminal") {
                                         handleAction { router.navigateToTerminal(.item) }
                                     }
+                                    .accessibilityIdentifier("menu.itemTerminal")
                                     // C-13 — Pro, Try-Train'den BURAYA taşındı: Pro bir
                                     // antrenman yüzeyi değil işlem/piyasa yüzeyi (Trade
                                     // ailesi). C-08 yaprak rozeti satırla birlikte taşındı;

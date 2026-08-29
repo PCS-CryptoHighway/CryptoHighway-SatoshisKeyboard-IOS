@@ -15,6 +15,14 @@ enum BottomTab: Equatable, Hashable {
     case main    // Terminal — en sağda
     case pro
     case streak
+
+    /// 🔴 İNİŞ YÜZEYİ — TEK KAYNAK.
+    /// Hem görünen sekme (`MainTabView.selectedTab`) hem yönlendiricinin yığın
+    /// seçicisi (`MainFlowRouter.activeTab` / `selectedBottomTab`) BURADAN doğar.
+    /// İkisi ayrı ayrı yazıldığında oyuncu EV'e bakarken Terminal'in görünmeyen
+    /// yığınına itiyordu (gerekçe: `MainFlowRouter.activeTab` başlığı).
+    /// `iniş_tek_kaynak_guard` bu üç yerin ayrışmasını kırmızıya çevirir.
+    static let landing: BottomTab = .ev
 }
 
 enum PageContext: String, CaseIterable, Equatable {
@@ -200,7 +208,9 @@ struct MainTabView: View {
     /// A.3 — VARSAYILAN İNİŞ ARTIK EV. Eski değer `.main` (Terminal) idi:
     /// oyuncu doğrudan mağazanın ortasına düşüyordu. Yeni anatomide uygulama
     /// EŞİKTE açılır; odalara EV'den inilir.
-    @State private var selectedTab: BottomTab = .ev
+    /// Değer ELLE yazılmaz — `BottomTab.landing` tek kaynaktır (bkz. oradaki
+    /// gerekçe: iki yerde ayrı yazılınca oyuncu görünmeyen yığına itiyordu).
+    @State private var selectedTab: BottomTab = .landing
 #if DEBUG
     /// A.1 KANIT KAPISI (DEBUG-only) — `-uiProbe ev` ile EV ekranı tam ekran
     /// açılır. Üretim yolu DEĞİŞMEZ: EV'in gerçek rotası ve varsayılan iniş
@@ -213,6 +223,11 @@ struct MainTabView: View {
     /// kaydırma gezinme YAPMAZ: oyuncu odaya kapanmıştır. Kaza önlemi değil,
     /// TAAHHÜTtür (TME'nin navigasyona işlenmiş hâli).
     @State private var dojoLocked: Bool = false
+#if DEBUG
+    /// TEŞHİS SAYACI — tuşun EYLEMİ gerçekten koştu mu? Dokunuşun ekrana
+    /// ulaşıp ulaşmadığını (görünmez bir katman yutuyor mu) ayırt eder.
+    @State private var dbgEscTaps: Int = 0
+#endif
     @State private var lastTabTapTime: Date = .distantPast
     @State private var lastTappedTab: BottomTab? = nil
 
@@ -341,6 +356,9 @@ struct MainTabView: View {
     /// bilinçli bir karardır ("şerit titremez"). Hissi dokunulan yere taşımak
     /// hem mührü korur hem doğru sınırı çizer: bileşen HİSSİ, kök GEZİNMEYİ tutar.
     private func escTapped() {
+#if DEBUG
+        dbgEscTaps += 1
+#endif
         guard !dojoLocked else { return }
 
         let hedef: BottomTab = (selectedTab == .ev) ? .activity : .ev
@@ -459,6 +477,7 @@ struct MainTabView: View {
                         .enableFullSwipeBack()
                 }
                 .toolbar(.hidden, for: .tabBar)
+                .tabItem { Image(uiImage: Self.tabSymbolImage("house")); Text("EV") }
                 .tag(BottomTab.ev)
 
                 // MARK: - VİTRİN (Activity) — EV'in öteki yüzü.
@@ -469,10 +488,13 @@ struct MainTabView: View {
                 // eklemez — yalnız yığın kazanır.
                 NavigationStack(path: $router.activityPath) {
                     ActivityView()
+                        .accessibilityElement(children: .contain)
+                        .accessibilityIdentifier("vitrin.root")
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
                 .toolbar(.hidden, for: .tabBar)
+                .tabItem { Image(uiImage: Self.tabSymbolImage("square.grid.2x2")); Text("Vitrin") }
                 .tag(BottomTab.activity)
 
                 if showStreakTab {
@@ -516,6 +538,8 @@ struct MainTabView: View {
                 // MARK: - TERMINAL (CENTER) — marketplace, purchase, intel
                 NavigationStack(path: $router.mainPath) {
                     NewTerminalView()
+                        .accessibilityElement(children: .contain)
+                        .accessibilityIdentifier("terminal.root")
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
@@ -603,12 +627,23 @@ struct MainTabView: View {
                     }
             )
             // MARK: - A.2 TEK TUŞ — ESC madalyonu
-            // Sekme çubuğunun yerini alan TEK kontrol. TabView'ın ÜSTÜNDE
-            // overlay olarak durur ki her yüzeyde aynı yerde, aynı boyutta
-            // kalsın (yüzeyler kendi başlarına çizmez — sabit yıldız kuralı).
-            // Çekmece ve törenler bunun ÜSTÜNDE açılır: kilitli kapıda ESC
-            // görünmez, çünkü SideMenuView bu overlay'den SONRA gelir.
-            .overlay(alignment: .bottom) {
+            // Sekme çubuğunun yerini alan TEK kontrol. Her yüzeyde aynı yerde,
+            // aynı boyutta durur (yüzeyler kendi başlarına çizmez — sabit yıldız).
+            // Çekmece ve törenler bunun ÜSTÜNDE açılır: SideMenuView sonra gelir.
+            //
+            // 🔴 NİYE `overlay` DEĞİL `safeAreaInset` (2026-08-29 düzeltmesi):
+            // İlk hâli `.overlay` idi — yani madalyon HİÇ YER KAPLAMIYOR, sadece
+            // üste biniyordu. Sekme çubuğunun bıraktığı ~65-83pt'lik güvenli alan
+            // da kalkınca ALTTA YAŞAYAN HER ŞEY yukarı kaydı ve madalyonun altına
+            // girdi. En ağırı `CoinDetailView`: Apple'ın ZORUNLU kıldığı işlem
+            // uyarısı (Guideline 1.4.1 / 3.1.5a) ve birincil "Trade" tuşu tam
+            // madalyonun altına düşüyor, madalyon o tuşa giden dokunuşu yiyordu.
+            // Ayrıca listelerin son satırı madalyonun altında kayboluyor,
+            // alt kartlar (`PackReveal` 90 · `DojoHandoff` 92 · `OrderToast` 96)
+            // artık var olmayan bir çubuğa göre hizalandığı için boşlukta duruyordu.
+            // `safeAreaInset` madalyonu GERÇEK bir alt kenar yapar: çubuğun
+            // bıraktığı boşluk geri gelir, altta yaşayan her şey yine üstünde durur.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
                 EscMedallion(
                     isOnEV: selectedTab == .ev,
                     isLocked: dojoLocked,
@@ -619,8 +654,46 @@ struct MainTabView: View {
                     onTap: { escTapped() },
                     onHold: { toggleDojoLock() }
                 )
+                .padding(.top, normalizeHeight(6))
                 .padding(.bottom, normalizeHeight(6))
+                // Tam genişlik: şeridin kendisi görünmez ama YER KAPLAR —
+                // eski çubuğun bıraktığı alt kenar böyle geri gelir.
+                .frame(maxWidth: .infinity)
             }
+
+#if DEBUG
+            // TEŞHİS TUŞU — dokunuş SwiftUI'a ULAŞIYOR MU? En üstte, hiçbir
+            // şeyin altında değil. Buna basış sayılırsa sorun bu tuşlarda değil
+            // hiyerarşidedir; sayılmazsa dokunuş hiç gelmiyordur.
+            VStack {
+                Button("DBG-\(dbgEscTaps)"
+                       + "|load=\(router.isLoadingDestination ? 1 : 0)"
+                       + "|menu=\(showSidebar ? 1 : 0)"
+                       + "|disc=\(disclaimerVM.showFirstLaunchModal ? 1 : 0)"
+                       + "|block=\(CelebrationExclusion.firstLaunchDisclaimerBlocking ? 1 : 0)"
+                       + "|omeg=\(CelebrationExclusion.omegatsuActive ? 1 : 0)"
+                       + "|modal=\(CelebrationExclusion.modalSheetActive ? 1 : 0)"
+                ) { dbgEscTaps += 100 }
+                    .accessibilityIdentifier("dbg.probe")
+                    .padding(6)
+                    .background(Color.brandRed)
+                Spacer()
+            }
+
+            // TEŞHİS ÇIPASI (DEBUG) — iç durumu ERİŞİLEBİLİRLİK AĞACINA yazar.
+            // Niye: "push neden gitmiyor" sorusunu tahminle değil ÖLÇÜMLE
+            // cevaplamak için. Görünmez (1×1, saydam), yalnız makine okur.
+            Color.clear
+                .frame(width: 1, height: 1)
+                .accessibilityIdentifier("debug.state")
+                .accessibilityLabel(Text(verbatim:
+                    "sel=\(String(describing: selectedTab))"
+                    + " act=\(String(describing: router.activeTab))"
+                    + " ev=\(router.evPath.count)"
+                    + " main=\(router.mainPath.count)"
+                    + " act2=\(router.activityPath.count)"
+                    + " escTap=\(dbgEscTaps)"))
+#endif
 
             // MARK: - Side Menu
             SideMenuView(isShowing: $showSidebar)
@@ -1338,11 +1411,27 @@ struct MainTabView: View {
             //   · gün anahtarı sunucu `signalProgress`/streak ile CROSS-CHECK
             //     edilir — cihaz-yerel damga tek kaynak olamaz.
             // Reader'ın vetosu saklı; denetim gerekçesiz genişletirse: REJECTED.
+            // 🔴 İNİŞ HİZASI — HER AÇILIŞTA, KOŞULSUZ.
+            // `AppCoordinator.startMainFlow()` her girişte YENİ `MainFlowRouter`
+            // kurar; onun `activeTab`i varsayılanında doğar. `MainTabView`in
+            // `selectedTab`i de varsayılanında doğar. İkisi aynı sabitten
+            // (`BottomTab.landing`) türese bile, ileride biri değişirse kusur
+            // SESSİZ olur — ve bu kusurun bedeli ödendi: oyuncu EV'e bakarken
+            // bastığı her kapı görünmeyen yığına gidiyordu. Bu üç satır o
+            // sessizliği imkânsız kılar: görünen yüzey NE İSE, yığın seçici odur.
+            router.activeTab = selectedTab
+            router.selectedBottomTab = selectedTab
+
+            // İLK OTURUM İNİŞİ — eskiden `.streak` (LFAPlayView) idi ve yeni
+            // anatomiyi EZİYORDU: EV'i kök yaptık ama yeni oyuncu EV'i hiç
+            // görmüyordu. Artık iniş herkes için AYNI: EŞİK. Onboarding'in
+            // "LFA = kalp" vaadi EV'in kendi oynanabilir kartıyla zaten
+            // ilk dokunuşta kapanıyor — ayrı bir zorlama huniye gerek yok.
             if showStreakTab, welcomeCarouselPending, !firstSessionLanded {
                 firstSessionLanded = true
-                selectedTab = .streak
-                router.activeTab = .streak
-                router.selectedBottomTab = .streak
+                selectedTab = .landing
+                router.activeTab = .landing
+                router.selectedBottomTab = .landing
             }
             configureTabBarAppearance()
             // FPS sayacı — ayrı UIWindow'da yaşar (build 214 kuralı: MainTabView
