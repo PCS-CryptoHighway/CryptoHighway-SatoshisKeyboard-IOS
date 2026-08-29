@@ -42,6 +42,10 @@
 - Vitrin: `CHW_VITRIN=1` + CH-Vitrin sim (AD628631…) — senaryo hazır
 - Teslim: kişisel-takım Release reçetesi `DURUM.md` 5. tur (entitlements boşalt + 4 StoreKit satırı + cihaz-hedefli build + install/launch + `git checkout --` geri al)
 
+## YAPILMAYACAKLAR (yönetmen kaydı, 2026-08-30 — soruları üzerine mühürlendi)
+- **JuiceEngine KURULMAYACAK.** v1 planındaki bu isim hiçbir zaman inşa edilmedi ("her olaya tek merkezden his verecek beyin" bir hayaldi); yapılan tek şey Terminal'e özel küçük his kutusuydu (PulseKit — rafta). Yönetmen açıkça istemedikçe merkezi his sistemi diye bir şey YAPILMAZ.
+- **120fps / Info.plist oynaması YOK.** `CADisableMinimumFrameDurationOnPhone` anahtarı CANLININ kendi malı (bakım ekibi 2026-08-24'te ekledi; stüdyo dokunmadı, dokunmaz). Performans ayarı bu planın kapsamı dışıdır.
+
 ## Doğrulama (her kademede)
 Build 0 hata · vitrin karesinde YALNIZ o kademenin öğesi görünür (fazlası = kakofoni ihlali) · bekçi + 132 nöbet yeşil (`--no-verify` yasak) · telefonda `Launched` · yönetmen hükmü CEVAPLAR+defterde işlenmeden yeni kademe YOK.
 

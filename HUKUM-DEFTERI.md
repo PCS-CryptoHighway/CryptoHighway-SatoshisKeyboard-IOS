@@ -258,6 +258,10 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 ---
 
+**K27 (2026-08-30, yönetmen soruları + kayıt):** "JuiceEngine … bunu canlıya almanı istemiyorum galiba tam olarak ne bu … 120fps … bunu da canlıya almanı istemiyorum galiba … yoksa sen yapmıştın ben geri mi aldım?" → NET KAYIT: (1) JuiceEngine HİÇ YAPILMADI (v1 planında bir isimdi; yapılan tek şey Terminal'e özel PulseKit his kutusuydu — rafta) ve plan v2'ye YAPILMAYACAK yazıldı: yönetmen açıkça istemedikçe merkezi his sistemi kurulmaz. (2) 120fps anahtarı (CADisableMinimumFrameDurationOnPhone) CANLININ malı — bakım ekibi 2026-08-24'te ekledi; stüdyo dokunmadı, dokunmaz; plan kapsamı dışı. (3) Yönetmenin geri aldırdıkları yalnız stüdyonun PBE görsel efektleriydi (K23/K26 rafı); JuiceEngine/120fps'te geri alma hiç yaşanmadı çünkü biri hiç var olmadı, öteki canlının kendi işiydi.
+
+---
+
 ## YASAKLAR (bir daha yapılmayacaklar)
 - **KAKOFONİ / EKLEMECİ REFLEKS (K23, K24 ile REVİZE):** "Vay değil" hükmüne KENDİLİĞİNDEN katman ekleyerek cevap vermek YASAK. Sahnede yalnız yönetmen damgalı öğeler yaşar ("biraz vay/iyi/anlamlı" almış ya da açıkça istenmiş); nitelemesiz-retli veya damgasız hiçbir katman sahneye giremez. Juice ekonomisi bu kürasyonla kurulur.
 - **"ANLAMLI"YI SİLMEK (K24):** "Anlamlı" damgası almış hiçbir öğe silinemez — ancak işlenir, taşınır, yontulur. Silme yalnız nitelemesiz ret alanlara uygulanır.
