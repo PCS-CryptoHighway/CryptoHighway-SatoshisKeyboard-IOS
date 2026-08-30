@@ -111,6 +111,19 @@ struct TmeHome: Decodable {
     let forecast: TmeForecast
     /// Yüzeyde TAM BİR TANE. Sunucu üretir; istemci seçmez, sıralamaz, çevirmez.
     let askLine: String
+    /// 🥇 ADLANDIRMA — deneyimden SONRA isimlendirir (V5 §1042: "günde en fazla 1,
+    /// asla önceden gösterilmez, motivasyon dili YASAK, yalnız soru/sayı/gerçek").
+    ///
+    /// 🔴 BU ALAN SUNUCUDA VARDI, İSTEMCİDE YOKTU (2026-08-31'de ölçüldü).
+    /// `JSONDecoder` bilinmeyen anahtarı SESSİZCE yok sayar ⇒ sunucu satırı
+    /// gönderiyor, ekranda hiçbir şey görünmüyordu. T10'un ikinci yarısı
+    /// ("zorluk, tuttuğun şeyi SENİN kılan bekçidir") bu yüzden oyuncuya HİÇ
+    /// ULAŞMIYORDU — bir string üretmek onu yaşatmak değildir
+    /// ([[feedback_icerik_kazanimla_gelir]]: kanalı olmayan içerik ölüdür).
+    ///
+    /// ⚠ Opsiyonel: sunucu `null` döndürebilir (adlandıracak bir şey yoksa) ve
+    /// eski istemciler alanı hiç görmemişti — `String?` ikisini de tolere eder.
+    let namingLine: String?
     let seals: [String]
     /// ATTACK'in varış noktası — sunucu verir (§8).
     /// ⚠ Bugün her zaman `terminal`, çünkü TME hareketi TİCARETTİR

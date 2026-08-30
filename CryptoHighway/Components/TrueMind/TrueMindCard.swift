@@ -16,7 +16,16 @@
 //   2. KALAN              ← günün işi (`18 TO GO`), 0 glifi hiç doğmaz
 //   3. ○ ● pip'leri       ← oturuşlar, BAŞINDAN görünür (H1 sürpriz olmasın)
 //   4. borç               ← varsa; 0'da SATIR ÇİZİLMEZ (F8)
-//   5. askLine            ← TEK soru, hep HOW ile, önceliği ACIYA göre
+//   5. namingLine         ← ADLANDIRMA: ne oldu (T10); null'da ÇİZİLMEZ
+//   6. askLine            ← TEK soru, hep HOW ile, önceliği ACIYA göre
+//
+// 🥇 5. SATIR 2026-08-31'DE EKLENDİ VE SIRASI BİR YASADIR. Sunucu `namingLine`ı
+// aylardır üretiyordu; `TmeHome` modelinde alan YOKTU ve `JSONDecoder`
+// bilinmeyen anahtarı SESSİZCE yok sayıyordu ⇒ T10 öğretisi ("zorluk, tuttuğun
+// şeyi SENİN kılan bekçidir") oyuncuya HİÇ ULAŞMIYORDU. Reader sormasaydı
+// görülmeyecekti: *"oyuncu gözünden deneyimi yaşatabiliyor musun?"*
+// ⚠ Adlandırma SORUDAN ÖNCE gelir — yoksa kart bir ödülle biterdi ve yukarıdaki
+// yasa ("son satır bir sonraki zorluğun sorusudur") çiğnenirdi.
 //
 // ⚠ GÖRSEL DİL İCAT EDİLMEZ. RDL tokenleri + mevcut kart grameri kullanılır;
 // TME'nin "muhteşem bağ"ı yeni bir dilden değil, **var olan dilin bu doktrine
@@ -78,6 +87,7 @@ struct TrueMindCard: View {
                 kalanSatiri(h)
                 pipSatiri(h)
                 borcSatiri(h)          // 0'da kendini gizler
+                adlandirmaSatiri(h)    // null'da kendini gizler — T10
                 askSatiri(h)
                 attackButonu(h)        // T8 — tek birincil CTA
                 tabanSatiri(h)         // HİÇ KAYBOLMAZ
@@ -191,6 +201,34 @@ struct TrueMindCard: View {
                 Text(verbatim: "\(h.debt.amount)")
                     .font(.system(size: 13, weight: .bold, design: .monospaced))
                     .foregroundStyle(accent(h.debt.tier))
+            }
+        }
+    }
+
+    /// 🥇 ADLANDIRMA SATIRI — deneyimden SONRA isimlendirir (T10).
+    ///
+    /// 🔴 NEDEN `askLine`DAN ÖNCE: bu dosyanın kendi yasası *"son satır bir
+    /// kutlama değil, bir sonraki zorluğun sorusudur; 'hepsi tamam' satırı
+    /// YOKTUR"* diyor. Adlandırma sorudan SONRA gelseydi kart bir ödülle
+    /// biterdi. Sıra bu yüzden: **ne oldu → sıradaki zorluk**. Kart yine
+    /// SORUYLA biter.
+    ///
+    /// ⚠ Sunucu `null` verirse satır HİÇ ÇİZİLMEZ (borç satırının deseni):
+    /// adlandıracak bir şey yokken boş bir kutu göstermek, oyuncuya olmayan
+    /// bir olay ima eder.
+    ///
+    /// ⚠ TÖREN BÜTÇESİ AYNEN: kart katmanı — animasyon yok, `.ceremony` yok,
+    /// `repeatForever` yok. Görsel dil İCAT EDİLMEZ: `askSatiri`nın grameri
+    /// mono/tracking ile aynen kullanılır, yalnız rengi ayrışır (soru CYAN,
+    /// adlandırma nötr) ki iki ses birbirine karışmasın.
+    private func adlandirmaSatiri(_ h: TmeHome) -> some View {
+        Group {
+            if let satir = h.namingLine, !satir.isEmpty {
+                Text(verbatim: satir)
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .tracking(0.4)
+                    .foregroundStyle(.white.opacity(0.55))
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
