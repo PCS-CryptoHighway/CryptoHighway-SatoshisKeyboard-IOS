@@ -87,6 +87,7 @@ struct TrueMindCard: View {
                 kalanSatiri(h)
                 pipSatiri(h)
                 borcSatiri(h)          // 0'da kendini gizler
+                durusBolumu(h)         // lifetime 0'da HİÇ çizilmez — THE STANDING
                 adlandirmaSatiri(h)    // null'da kendini gizler — T10
                 askSatiri(h)
                 attackButonu(h)        // T8 — tek birincil CTA
@@ -201,6 +202,56 @@ struct TrueMindCard: View {
                 Text(verbatim: "\(h.debt.amount)")
                     .font(.system(size: 13, weight: .bold, design: .monospaced))
                     .foregroundStyle(accent(h.debt.tier))
+            }
+        }
+    }
+
+    /// 🥇 THE STANDING BÖLÜMÜ — *"You could not lift it. You did not let go."*
+    ///
+    /// 🔴 SUNUCUDA VARDI, EKRANDA HİÇ YOKTU. V5'in amiral özelliği
+    /// (`openStandAttempt`/`resolveAttempt`/`creditStandProof` yazılmış, pazara
+    /// bağlı) iOS modelinde alan olmadığı için oyuncuya **hiç ulaşmıyordu**.
+    ///
+    /// ⚠ ÜÇ MÜHÜRLÜ KURAL, ÜÇÜ DE UYGULANDI (V5 §6.6/§7):
+    ///  1. `standRun` **RAKAM OLARAK HİÇ BASILMAZ** — daima ŞEKİL. Burada
+    ///     `sittingPips` grameri kullanılıyor (`● ○`), yeni glif icat edilmedi.
+    ///  2. `lifetime == 0` iken **bölümün KENDİSİ çizilmez** — boş yuva değil,
+    ///     YOK. ("Kalıcı karanlık bir pip ayna değildir; erişilemez bir hedeftir.")
+    ///  3. `lifetime`/`peak` **rakam olarak basılabilir** — onlar duruş sayısı
+    ///     değil, KANIT sayısıdır ve hiç düşmezler.
+    ///
+    /// ⚠ FAZ ARKI (`STABLE·ACCEL·STAND·BURST·MONO`, §6b.9) **BİLEREK YOK**:
+    /// fazı üreten `phaseOf` sunucuda hiç yazılmamış (ölçüldü: 0 isabet).
+    /// Veriden desteklenmeyen bir ark çizmek, olmayan bir mekanizmayı ima
+    /// etmek olurdu — ve bu deponun kayıtlı "sahte sinyal" yasağıdır.
+    ///
+    /// ⚠ TÖREN BÜTÇESİ AYNEN: kart katmanı — animasyon yok, `.ceremony` yok.
+    /// Görsel ayrım yalnız RENK ve ŞEKİL ile: zincir açıkken accent CYAN
+    /// (*"pencere hâlâ açık"*), kapalıyken nötr.
+    private func durusBolumu(_ h: TmeHome) -> some View {
+        Group {
+            if h.stand.lifetime >= 1 {
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 6) {
+                        Text(verbatim: "THE STANDING")
+                            .font(.system(size: 8, weight: .bold, design: .monospaced))
+                            .tracking(1.4)
+                            .foregroundStyle(.white.opacity(0.35))
+                        // 🔴 `run` ŞEKİL olarak — rakam ASLA. Pip sayısı bugünün
+                        // tavanına çapalı: oyuncu neyi tuttuğunu SAYMADAN görür.
+                        Text(verbatim: TrueMind.sittingPips(
+                            reached: h.stand.run,
+                            target: max(h.stand.capToday, h.stand.run)
+                        ))
+                        .font(.system(size: 10, weight: .semibold, design: .monospaced))
+                        .foregroundStyle(h.stand.chainOpen ? Color.brandCyan : .white.opacity(0.5))
+                    }
+                    // KANIT sayıları — bunlar duruş sayısı değil, hiç düşmezler.
+                    Text(verbatim: "PROOF \(TrueMind.floor1(h.stand.lifetime)) · PEAK \(TrueMind.floor1(h.stand.peak))")
+                        .font(.system(size: 8, weight: .medium, design: .monospaced))
+                        .tracking(0.6)
+                        .foregroundStyle(.white.opacity(0.28))
+                }
             }
         }
     }

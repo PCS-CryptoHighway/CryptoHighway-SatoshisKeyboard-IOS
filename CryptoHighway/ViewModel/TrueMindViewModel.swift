@@ -48,6 +48,38 @@ final class TrueMindViewModel: ObservableObject {
     }
     func markFloorSeen() { UserDefaults.standard.set(true, forKey: Self.floorSeenKey) }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🥇 TÖREN KÖPRÜSÜ — TME, oturuş sonunda konuşabilsin diye (2026-08-31)
+    //
+    // V5 §769 isimlendirme yerlerini adıyla veriyor: *"oturuş sonu →
+    // `LFAOmegatsuResultHost` modalı + ark şeridi"*. Ama o host'a TME'yi
+    // taşımanın DOĞRUDAN yolu YOK: dosya kendi başlığında *"kaynak eklemek
+    // YASAK (AttributeGraph / cihaz donması)"* diyor — oraya bir
+    // `@EnvironmentObject` sokmak, bu deponun kayıtlı donma sınıfını yeniden
+    // açardı.
+    //
+    // ⇒ Kanonik köprü kullanılır: `identityAmbienceLine` emsali (bir VM yazar,
+    // ~30 yüzey `@AppStorage` ile okur, hiçbiri VM istemez). Burada da aynısı:
+    // TME'nin son hâli düz değerlere yazılır, tören onları YAPRAK düzeyinde
+    // okur. Yeni gözlem doğmaz.
+    //
+    // ⚠ `dayKey` de yazılır çünkü adlandırma **günde en fazla BİR** kez
+    // gösterilir (§1042). Tören, gördüğü günü işaretler; aynı gün ikinci kez
+    // konuşmaz — *"teselli tekrar edilirse teselli olmaz"* kuralının kardeşi.
+    static let ceremonyNamingKey = "tme.ceremony.namingLine"
+    static let ceremonyDayKey = "tme.ceremony.dayKey"
+    static let ceremonyStandRunKey = "tme.ceremony.standRun"
+    static let ceremonyStandLifetimeKey = "tme.ceremony.standLifetime"
+
+    /// TME'nin son hâlini törene taşır. Yalnız DÜZ DEĞER yazar — gözlem yok.
+    private func yayinlaTorenKopru(_ h: TmeHome) {
+        let d = UserDefaults.standard
+        d.set(h.namingLine ?? "", forKey: Self.ceremonyNamingKey)
+        d.set(h.dayKey ?? "", forKey: Self.ceremonyDayKey)
+        d.set(h.stand.run, forKey: Self.ceremonyStandRunKey)
+        d.set(h.stand.lifetime, forKey: Self.ceremonyStandLifetimeKey)
+    }
+
     /// Defter tazelemesi — 60 sn pencere (fırtına üretmez).
     func fetchIfStale() {
         if let last = lastFetchAt, Date().timeIntervalSince(last) < 60 { return }
@@ -72,6 +104,9 @@ final class TrueMindViewModel: ObservableObject {
                 if case .failure = completion { self?.home = nil }
             } receiveValue: { [weak self] response in
                 self?.home = response.data
+                // 🥇 Tören köprüsü — TME oturuş sonunda konuşabilsin diye.
+                // Düz değer yazımı; hiçbir yeni gözlem doğurmaz.
+                self?.yayinlaTorenKopru(response.data)
             }
             .store(in: &cancellables)
     }

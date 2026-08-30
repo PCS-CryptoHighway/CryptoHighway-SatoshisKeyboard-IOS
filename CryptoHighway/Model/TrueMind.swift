@@ -99,6 +99,32 @@ struct TmeForecast: Decodable {
     }
 }
 
+/// 🥇 THE STANDING — *"You could not lift it. You did not let go."*
+///
+/// 🔴 BU BÖLÜM SUNUCUDA VARDI, İSTEMCİDE HİÇ YOKTU (2026-08-31'de ölçüldü).
+/// `openStandAttempt` · `resolveAttempt` · `creditStandProof` yazılmış ve
+/// pazara bağlı (`market.deployment.service:437`); `GET /tme/home` `stand`
+/// gövdesini gönderiyor. Ama iOS `TmeHome`'unda alan YOKTU ⇒ V5'in amiral
+/// özelliği oyuncuya **hiç ulaşmıyordu** — `namingLine` ile birebir aynı
+/// sessiz kayıp sınıfı.
+///
+/// ⚠ DÜRÜST KAPSAM: tasarımın **faz arkı** (`STABLE·ACCEL·STAND·BURST·MONO`,
+/// V5 §6b.9) burada RENDER EDİLMEZ — çünkü fazı üreten `phaseOf` sunucuda
+/// **hiç yazılmamış** (ölçüldü: `src/` genelinde 0 isabet). Veriden
+/// desteklenmeyen bir ark çizmek, olmayan bir mekanizmayı ima etmek olurdu.
+/// O ark ayrı ve YAZILI bir borçtur.
+struct TmeStand: Decodable {
+    /// ⚠ §7: **rakam olarak HİÇ BASILMAZ** — daima yay/pip ŞEKLİ.
+    let run: Int
+    /// Ömür boyu duruş kanıtı. `0` iken bölümün KENDİSİ çizilmez (§6.6/§7).
+    let lifetime: Int
+    let peak: Int
+    let proofsToday: Int
+    let capToday: Int
+    /// Zincir penceresi hâlâ açık mı — "aynı yerde tekrar dene" hâli.
+    let chainOpen: Bool
+}
+
 struct TmeHome: Decodable {
     let available: Bool
     let serverNow: String?
@@ -109,6 +135,8 @@ struct TmeHome: Decodable {
     let league: TmeLeague
     let debt: TmeDebt
     let forecast: TmeForecast
+    /// 🥇 THE STANDING — bkz. `TmeStand`. `lifetime == 0` iken bölüm çizilmez.
+    let stand: TmeStand
     /// Yüzeyde TAM BİR TANE. Sunucu üretir; istemci seçmez, sıralamaz, çevirmez.
     let askLine: String
     /// 🥇 ADLANDIRMA — deneyimden SONRA isimlendirir (V5 §1042: "günde en fazla 1,

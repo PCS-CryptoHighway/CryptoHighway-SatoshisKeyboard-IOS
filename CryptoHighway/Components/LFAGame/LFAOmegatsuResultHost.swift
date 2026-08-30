@@ -44,6 +44,28 @@ struct LFAOmegatsuResultHost: View {
     // inside the result modal the very first time the player reaches
     // streak == 1. One-shot, persisted across launches.
     @AppStorage("firstStreakEverShown") private var firstStreakEverShown: Bool = false
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🥇 TME TÖREN KÖPRÜSÜ — düz değerler, YENİ GÖZLEM YOK.
+    //
+    // `TrueMindViewModel` bunları `GET /tme/home` cevabından yazar; burası
+    // YAPRAK düzeyinde okur. Emsal: `identityAmbienceLine` köprüsü (~30 yüzey
+    // aynı desende okur, hiçbiri VM istemez). Bu dosyaya bir
+    // `@EnvironmentObject` sokmak, başlıkta altı kez yasaklanan
+    // AttributeGraph/donma sınıfını yeniden açardı.
+    @AppStorage("tme.ceremony.namingLine") private var tmeNamingLine: String = ""
+    @AppStorage("tme.ceremony.dayKey") private var tmeGunKey: String = ""
+    @AppStorage("tme.ceremony.standRun") private var tmeStandRun: Int = 0
+    @AppStorage("tme.ceremony.standLifetime") private var tmeStandLifetime: Int = 0
+    /// Adlandırmanın GÖSTERİLDİĞİ gün — "günde en fazla 1" (§1042) burada çivili.
+    @AppStorage("tme.ceremony.seenDay") private var tmeGorulenGun: String = ""
+
+    /// Tören TME'yi konuşmalı mı: satır VAR, gün BİLİNİYOR ve o gün HENÜZ
+    /// konuşulmadı. Üçü birden — biri eksikse tören susar (boş satır çizmek,
+    /// olmayan bir olay ima eder).
+    private var tmeAdlandirmaGorunur: Bool {
+        !tmeNamingLine.isEmpty && !tmeGunKey.isEmpty && tmeGorulenGun != tmeGunKey
+    }
     @State private var celebrateFirstStreak: Bool = false
 
     // Plan §42 + §58 — Try Again brand celebration entegre Chain Complete'in
@@ -793,6 +815,52 @@ struct LFAOmegatsuResultHost: View {
                             .shadow(color: chainTitleAccent.opacity(0.5), radius: normalize(6))
                             .transition(.scale(scale: 1.25).combined(with: .opacity))
                             .padding(.top, normalizeHeight(3))
+                    }
+                    // MARK: 🥇 TME — OTURUŞ SONU ADLANDIRMASI + DURUŞ ŞERİDİ
+                    //
+                    // V5 §769 isimlendirme yerlerini adıyla veriyor: *"oturuş
+                    // sonu → `LFAOmegatsuResultHost` modalı + ark şeridi"*.
+                    // §952 de ne EKLENECEĞİNİ: *"`namingLine` + ark şeridi"*.
+                    // Bugüne kadar HİÇBİRİ yoktu: TME'nin tören anı boştu ve
+                    // oyuncu zihnini eğitirken hiçbir şey hissetmiyordu.
+                    //
+                    // ⚠ ZAMANLAMAYA DOKUNULMADI. Bu blok kendi `withAnimation`ını,
+                    // `asyncAfter`ını, spring'ini KURMAZ — mevcut
+                    // `titleStampVisible` fazına biner. Dosyanın altı kez yazdığı
+                    // yasak budur ve ihlal edilmedi.
+                    //
+                    // ⚠ YENİ KAYNAK YOK. Değerler `@AppStorage` köprüsünden gelir
+                    // (`TrueMindViewModel` yazar) — host'a `@EnvironmentObject`
+                    // sokmak bu deponun kayıtlı AttributeGraph/donma sınıfını
+                    // yeniden açardı (dosya başlığı: *"kaynak eklemek YASAK"*).
+                    //
+                    // ⚠ GÜNDE EN FAZLA BİR (§1042): satır gösterilince günü
+                    // işaretler ve aynı gün bir daha konuşmaz. *"Teselli tekrar
+                    // edilirse teselli olmaz"* kuralının kardeşi.
+                    if titleStampVisible, tmeAdlandirmaGorunur {
+                        VStack(spacing: normalizeHeight(3)) {
+                            // 🔴 DURUŞ ŞERİDİ — `standRun` RAKAM OLARAK BASILMAZ
+                            // (§7), daima ŞEKİL. `lifetime == 0` iken şerit HİÇ
+                            // doğmaz: kalıcı karanlık bir pip ayna değil,
+                            // erişilemez bir hedeftir (§6b.9).
+                            if tmeStandLifetime >= 1 {
+                                Text(verbatim: TrueMind.sittingPips(
+                                    reached: tmeStandRun,
+                                    target: max(tmeStandRun, 1)
+                                ))
+                                .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
+                                .foregroundStyle(chainTitleAccent.opacity(0.75))
+                            }
+                            Text(verbatim: tmeNamingLine)
+                                .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
+                                .tracking(0.4)
+                                .foregroundStyle(.colorTextDark.opacity(0.6))
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .padding(.top, normalizeHeight(5))
+                        .padding(.horizontal, normalizeWidth(10))
+                        .onAppear { tmeGorulenGun = tmeGunKey }
                     }
                 }
                 .padding(.horizontal, normalizeWidth(16))
