@@ -4,6 +4,19 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-30 (30. tur) · K33: ZARF TÖRENİ + ZİNCİR SOĞUMASI — TELEFONUNDA (bu kez gerçekten: yeni build kilit açıkken indi)
+
+**1) ZARF TÖRENİ (günün mührü):** Dōjō'ya günün İLK girişinde mühür TÖRENLE açılıyor: çentikler SIRAYLA yanıyor, zincir sayın en sonda beliriyor — "bugünün doktrini zarfı" açıldı hissi. Günde bir kez; sonraki girişler sade.
+   *Dürüst sapma kaydı:* Vizyonda zarf "doktrin kartına" giydirilecekti; keşif kartın kendi MÜHÜRLÜ yasasını buldu ("kartta tören olmaz — kart kutlamaz, SORU sorar"). Sessiz sapma yasağı gereği açık yazıyorum: tören karta değil, ODA öğesi olarak Dōjō'daki mühre taşındı. Kart sade ve sert kaldı — kendi belgenin ruhuna uygun.
+
+**2) ZİNCİR KIRILINCA EKRAN SOĞUR (vizyon cümlen):** Zincirin 0'a düşerse Dōjō'daki usta BUZ TONUNA çekiliyor ve varlığı kısılıyor — yeni gün tamamlanana dek soğuk kalır. (Umarım hiç görmezsin.)
+
+**TELEFONDA:** Dōjō'ya gir — bugünün ilk girişiyse töreni göreceksin (gördüysen bile yarın sabah ilk girişte yine gelir).
+
+**SIRADA (durmadan):** YAMA 3 — THE GATE (eğitim bitmeden dünya gri/sessiz; bitince renklenir) + ONE LANGUAGE.
+
+---
+
 ## 2026-08-30 (29. tur) · K32: RITUAL İNDİ — kişisel MÜHÜR + ustanın NADİR ONAYI (telefon kurulumu kablo bekliyor)
 
 **Durmadan zincirinin yeni halkası hazır ve GitHub'ta:**

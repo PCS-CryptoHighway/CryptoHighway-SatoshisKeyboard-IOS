@@ -49,6 +49,10 @@ struct DojoHomeView: View {
     // singleton; environment riski yok). Karanlık kapı: available false
     // iken sigil HİÇ çizilmez.
     @ObservedObject private var trueMindVM = TrueMindViewModel.shared
+    // K33 — ZARF TÖRENİ: günün İLK girişinde mühür kırılır (çentikler
+    // sırayla yanar, sayı belirir). Gün anahtarı cihaz-yerel bayrak.
+    @AppStorage("ritual.envelopeDay") private var torenGunu: String = ""
+    @State private var sigilReveal: CGFloat = 1
 
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
@@ -69,8 +73,12 @@ struct DojoHomeView: View {
     var body: some View {
         ZStack {
             // K28 · THE READER — dōjō ustanın evidir: kapüşonlu usta arka
-            // duvarda yaşar, faz yükseldikçe yaklaşır.
-            FocusChamberEnvironment(phase: faz, readerPresence: true)
+            // duvarda yaşar, faz yükseldikçe yaklaşır. K33 — zincir
+            // KIRIKSA (streak 0) usta buz tonuna çekilir: ekran soğur.
+            FocusChamberEnvironment(
+                phase: faz, readerPresence: true,
+                readerCold: trueMindVM.available
+                    && (trueMindVM.home?.state.streakDays ?? 1) == 0)
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
@@ -83,11 +91,26 @@ struct DojoHomeView: View {
                        let s = trueMindVM.home?.state.streakDays, s > 0 {
                         RitualSigil(
                             streak: s,
-                            accent: worn?.accent ?? .brandCyan)
+                            accent: worn?.accent ?? .brandCyan,
+                            reveal: sigilReveal)
                             .frame(
                                 width: normalizeWidth(96),
                                 height: normalizeWidth(96))
                             .padding(.top, normalizeHeight(4))
+                            // K33 — günün ilk girişi: mühür TÖRENLE açılır.
+                            // Dōjō'nun ekran-girişi ceremony'si BUDUR (RDL
+                            // yasa 2: giriş başına TEK ceremony ✓).
+                            .onAppear {
+                                let bugun = String(Int(
+                                    Calendar.current.startOfDay(for: Date())
+                                        .timeIntervalSince1970))
+                                guard torenGunu != bugun else { return }
+                                torenGunu = bugun
+                                sigilReveal = 0
+                                RDLMotion.akici(RDLMotion.ceremony) {
+                                    sigilReveal = 1
+                                }
+                            }
                     }
 
                     if let w = worn {

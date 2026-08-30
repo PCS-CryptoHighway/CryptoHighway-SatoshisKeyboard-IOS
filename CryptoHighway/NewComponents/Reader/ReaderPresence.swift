@@ -77,6 +77,10 @@ struct ReaderPresence: View {
     var phase: ChamberPhase
     /// Doktrin rengi — chamber verir (kuşanılmamışta nötr cyan).
     var accent: Color = .brandCyan
+    /// K33 — ZİNCİR KIRIĞI SOĞUMASI (VIZYON §4: "zincir kırılırsa The
+    /// Reader'ın ekranı soğur"): true iken usta buz tonuna çekilir ve
+    /// varlığı kısılır — yeni gün tamamlanana dek. Default false.
+    var cold: Bool = false
 
     private var reduceMotion: Bool { UIAccessibility.isReduceMotionEnabled }
 
@@ -109,11 +113,14 @@ struct ReaderPresence: View {
             GeometryReader { geo in
                 let w = geo.size.width, h = geo.size.height
                 ReaderFigure(
-                    variant: .kapuson, time: t, accent: accent,
+                    variant: .kapuson, time: t,
+                    accent: cold
+                        ? accent.mixCompat(with: .pulseIceDeep, by: 0.7)
+                        : accent,
                     gaze: gazeMotion.gaze)
                     .frame(width: w * 0.52, height: w * 0.56)
                     .scaleEffect(presence.scale)
-                    .opacity(presence.opacity)
+                    .opacity(presence.opacity * (cold ? 0.7 : 1))
                     .position(
                         x: w * 0.5,
                         y: h * 0.30 + presence.lift)

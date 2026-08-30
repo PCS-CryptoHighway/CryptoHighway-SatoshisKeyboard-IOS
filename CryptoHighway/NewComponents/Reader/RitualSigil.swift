@@ -22,6 +22,11 @@ struct RitualSigil: View {
     var streak: Int
     /// Doktrin rengi (kuşanılmamışta nötr cyan).
     var accent: Color = .brandCyan
+    /// K33 — ZARF TÖRENİ: 0→1 açılış oranı. Günün ilk girişinde mühür
+    /// kırılır, çentikler SIRAYLA yanar, sayı belirir. Default 1 = tören
+    /// bitmiş hal (önceki davranış birebir). Kart yasası (§4.10.D.1: kartta
+    /// ceremony yok) gereği tören ODA öğesinde yaşar — dürüst sapma defterde.
+    var reveal: CGFloat = 1
 
     /// Halkada gösterilen çentik yuvası — son 28 gün (4 hafta mührü);
     /// zincir daha uzunsa sayı zaten anlatır, halka dolu döner.
@@ -59,7 +64,9 @@ struct RitualSigil: View {
                         x: c.x + cos(a) * ic, y: c.y + sin(a) * ic))
                     cizgi.addLine(to: CGPoint(
                         x: c.x + cos(a) * dis, y: c.y + sin(a) * dis))
+                    // K33 — tören ilerledikçe çentikler SIRAYLA yanar.
                     let yakildi = k < dolu
+                        && CGFloat(k) < reveal * CGFloat(yuva)
                     ctx.stroke(
                         cizgi,
                         with: .color(
@@ -77,6 +84,8 @@ struct RitualSigil: View {
                     design: .monospaced))
                 .foregroundStyle(accent.opacity(0.92))
                 .contentTransition(.numericText())
+                // K33 — sayı törenin sonunda belirir (mühür kırıldıktan sonra).
+                .opacity(Double(min(1, max(0, (reveal - 0.55) / 0.45))))
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

@@ -278,6 +278,8 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 **K31-REVİZE (yönetmen, parafrazsız):** "hayir ya hangisi sarji az yiyorsa o olsun" → Kamera/yüz-takibi bedelleri (izin + yeşil nokta + belirgin şarj) duyulunca karar: **ŞARJ ÖNCELİĞİ — JİROSKOP KALIR** (neredeyse bedava; kamera hiç açılmaz, Info.plist'e DOKUNULMADI). Sıfır-şarj iyileştirme: jiroskop YÖNÜ TERSLENDİ — telefonu eğince yüzün ekrana göre kaydığı yöne göz bakar = "bakanı izliyor" İLLÜZYONU (fizik: telefon sağa yatınca bakan görece sola kayar; göz sola döner). DÜRÜST SINIR: işaretler stüdyoda cihazsız kesinlenemez; ters/az hissedilirse tek işaret/katsayı yönetmen hükmüyle düzelir.
 
+**K33 (2026-08-30) — ZARF TÖRENİ + SOĞUMA (dürüst sapma kaydı):** VIZYON "günün doktrini zarf gibi açılır" diyordu; keşif TrueMindCard'ın MÜHÜRLÜ kart-yasasını buldu (TME belgesi §4.10.D.1: "kartta ceremony YOK; kart oda öğesi değildir" + "son satır kutlama değil sorudur"). SESSİZ SAPMA YASAĞI gereği açıkça kaydedilir: **tören karta giydirilmedi; ODA öğesi olarak Dōjō'daki SİGİL'e taşındı** — günün İLK girişinde mühür kırılır: çentikler SIRAYLA yanar (reveal 0→1, RDLMotion.ceremony — Dōjō'nun tek giriş-ceremony'si), sayı sonda belirir; gün bayrağı cihaz-yerel. Doktrin İÇERİĞİ kartta sade kalır (kart yasasına dokunulmadı). **SOĞUMA:** VIZYON §4 "zincir kırılırsa ekran soğur" → streak==0 iken Dōjō ustası buz tonuna çekilir + varlığı kısılır (readerCold; yeni gün tamamlanana dek). LFAPlay'e soğuma taşınmadı (ustanın EVİ soğur; koşu ekranına yaymak ayrı karar — yönetmen isterse).
+
 ---
 
 ## YASAKLAR (bir daha yapılmayacaklar)

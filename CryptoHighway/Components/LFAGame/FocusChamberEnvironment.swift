@@ -112,6 +112,8 @@ struct FocusChamberEnvironment: View {
     /// yüzeyleri (DojoHome + LFAPlay) açar; Terminal/Activity/Crypto default
     /// false → birebir eski görünüm. Faz yükseldikçe usta yaklaşır.
     var readerPresence: Bool = false
+    /// K33 — zincir kırığı soğuması (yalnız readerPresence açıkken anlamlı).
+    var readerCold: Bool = false
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var activeWorn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
@@ -147,7 +149,8 @@ struct FocusChamberEnvironment: View {
                 if readerPresence {
                     ReaderPresence(
                         phase: phase,
-                        accent: cfg?.accent ?? .brandCyan)
+                        accent: cfg?.accent ?? .brandCyan,
+                        cold: readerCold)
                 }
             }
             .frame(width: w, height: h)
