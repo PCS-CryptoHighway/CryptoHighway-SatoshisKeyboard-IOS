@@ -62,7 +62,7 @@ Hesap: PERSONAL TEAM 8W4KPXA34J ("Intentional Reader"); CB27R6K37R bu Mac'te yok
    `xcodebuild -project CryptoHighway.xcodeproj -scheme CryptoHighway -configuration Debug -destination 'id=A94F063D-2320-510B-99EB-8BA6FC6898E2' -derivedDataPath "$HOME/Library/Developer/Xcode/DerivedData/chw-gorsel-device" DEVELOPMENT_TEAM=8W4KPXA34J -allowProvisioningUpdates build`
 4. Install: `xcrun devicectl device install app --device A94F063D-... .../Debug-iphoneos/CryptoHighway.app` → launch `--terminate-existing com.pcs.cryptohighway.gorsel`
 5. GERİ AL: `git checkout -- CryptoHighway/CryptoHighway.entitlements CryptoHighway.xcodeproj/project.pbxproj`
-Kısıtlar: Apple-girişi/push/IAP bu kurulumda KAPALI (Google/misafir girişi çalışır); 7 günde imza ölür → bu reçeteyle tazele. Kalıcı çözüm: CB27R6K37R üyesi hesap Xcode>Accounts'a eklenirse bu reçete tamamen gereksizleşir.
+Kısıtlar: Apple-girişi/push/IAP bu kurulumda KAPALI (Google/misafir girişi çalışır); 7 günde imza ölür → bu reçeteyle tazele. **K32-ek (2026-08-30): KABLO ŞART DEĞİL** — telefon aynı Wi-Fi'de ve UYANIKKEN devicectl kablosuz kurar (kanıt: RITUAL teslimi Wi-Fi'den indi; yönetmen buldu). "unavailable" görünüyorsa telefon uykudadır: yönetmenden ekranı açmasını iste. Kalıcı çözüm: CB27R6K37R üyesi hesap Xcode>Accounts'a eklenirse bu reçete tamamen gereksizleşir.
 
 ## SONRAKİ ADIM — İKİ İKON YOLU AKTİF (2026-08-29, 4. tur)
 Durum: KABLO TAKILI (devicectl: "connected") ✅ · Xcode gorsel projesiyle AÇIK ✅ · kullanıcıya tek iş bırakıldı: Xcode > Settings > Accounts > + > Apple ID (talimat CEVAPLAR.md 4. tur + bildirim gitti).

@@ -12,7 +12,7 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 2. **USTANIN NADİR ONAYI:** Zincirin UZADIĞI an (günün doktrini tamamlanınca) usta başını BİR KEZ hafifçe öne eğiyor — 1 saniyelik tek tören, sonra yine asil sabit. K30 asalet yasasıyla çelişmez: sürekli oynama değil, KAZANILMIŞ tek atış ("nadiren onaylar — nadir onay değerli onaydır").
 
-**Dürüst durum:** Telefon kablosu çekilmiş görünüyor ("unavailable") — bu teslim TELEFONA HENÜZ KURULMADI. Kablo takılınca tek işlem: bana "kur" yaz (ya da MONEY-IN) → reçeteyle 3-4 dakikada telefonunda.
+**GÜNCELLEME — HAKLIYDIN, KABLOSUZ KURULDU:** "Aynı Wi-Fi'de, kabloyla işin yok" dedin; telefon uyanıkken Wi-Fi'den kurup başlattım — **RITUAL ŞU AN TELEFONUNDA.** (Kalıcı kazanım: kablo şartı reçeteden kalktı; "görünmüyor" dersem telefon uykudadır, ekranı açman yeter.) Dōjō'ya gir: mühür ustanın ayaklarının dibinde; zincirin uzadığı gün usta başını eğecek.
 
 **SIRADA (durmadan):** Zarf açılışı (günün doktrini mühürlü zarf töreni) + "zincir kırılınca ekran soğur" → ardından YAMA 3 (THE GATE + ONE LANGUAGE).
 
