@@ -79,6 +79,21 @@ final class TrueMindViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .readerNod, object: nil)
                 }
+                // K36 · THE GATE — "bedel" sinyali: günün planı karşılanmadıysa
+                // dünya SOLUK kalır; karşılandığı an RENKLENİR. MainTabView
+                // VM observe EDEMEZ (build 214 mührü) → event köprüsü: durum
+                // yalnız DEĞİŞTİĞİNDE post edilir (kök re-render'ı fetch
+                // frekansına değil, gerçek geçişe bağlı).
+                let yeniAcik = !(response.data.available)
+                    || response.data.today.planMet
+                let eskiAcik = self.map {
+                    $0.home == nil || !($0.home!.available)
+                        || $0.home!.today.planMet
+                } ?? true
+                if yeniAcik != eskiAcik {
+                    NotificationCenter.default.post(
+                        name: .gateChanged, object: yeniAcik)
+                }
                 self?.home = response.data
             }
             .store(in: &cancellables)

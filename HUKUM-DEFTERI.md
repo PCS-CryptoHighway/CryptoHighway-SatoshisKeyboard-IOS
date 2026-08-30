@@ -280,9 +280,16 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 **K33 (2026-08-30) — ZARF TÖRENİ + SOĞUMA (dürüst sapma kaydı):** VIZYON "günün doktrini zarf gibi açılır" diyordu; keşif TrueMindCard'ın MÜHÜRLÜ kart-yasasını buldu (TME belgesi §4.10.D.1: "kartta ceremony YOK; kart oda öğesi değildir" + "son satır kutlama değil sorudur"). SESSİZ SAPMA YASAĞI gereği açıkça kaydedilir: **tören karta giydirilmedi; ODA öğesi olarak Dōjō'daki SİGİL'e taşındı** — günün İLK girişinde mühür kırılır: çentikler SIRAYLA yanar (reveal 0→1, RDLMotion.ceremony — Dōjō'nun tek giriş-ceremony'si), sayı sonda belirir; gün bayrağı cihaz-yerel. Doktrin İÇERİĞİ kartta sade kalır (kart yasasına dokunulmadı). **SOĞUMA:** VIZYON §4 "zincir kırılırsa ekran soğur" → streak==0 iken Dōjō ustası buz tonuna çekilir + varlığı kısılır (readerCold; yeni gün tamamlanana dek). LFAPlay'e soğuma taşınmadı (ustanın EVİ soğur; koşu ekranına yaymak ayrı karar — yönetmen isterse).
 
+**K35 (2026-08-30, parafrazsız — ALAN AYRIMI):** "sen unut CH anatomi buildini ve uygulamasini o kalsin sen zaten CH gorsel diye build atiyordun — CH anatomi buildi diger ajanin mevcut buildi zaten — senin build CH gorsel oradan devam edicez"
+
+**MÜHÜR:** "CH Anatomi" ADI ve ALANI DİĞER AJANINDIR — bu stüdyo o kimlikle (com.pcs.cryptohighway.anatomi) BİR DAHA build atmaz, telefondaki Anatomi ikonuna dokunmaz. (Bu gece o isimle kurduğum teşhir-odası ikonu bir karışıklık ürünüydü — mesaj diğer ajana aitmiş; olduğu gibi bırakıldı, kaderi diğer ajanın/yönetmenin.) K34'ün repo-içi kapı kodu ölü kalır (o kimlik kullanılmayacak); vitrin düğmeleri sim akışında yaşar. STÜDYONUN ALANI: **CH GÖRSEL** (com.pcs.cryptohighway.gorsel) — bütün teslimler oradan.
+
 ---
 
+**K35-EK (2026-08-30, parafrazsız):** "ben sana 'CH Gorsel olarak build attin mi' yazmak isterken yanlislikla anatomi yazdim — simdi anliyor musun durumun ciddiyetini" → Yazım kayması + stüdyonun sorgusuz inşası = koca yan ürün. DERS YASALAŞTI (aşağıda: YENİ-İSİM ALARMI).
+
 ## YASAKLAR (bir daha yapılmayacaklar)
+- **YENİ-İSİM ALARMI (K35):** Emirde DAHA ÖNCE HİÇ GEÇMEMİŞ bir isim/kavram belirirse ("CH Anatomi" gibi) inşaya GİRİLMEZ — önce tek teyit sorusu sorulur. Yeni isim = belirsizlik sinyalidir; sorgusuz koşmak yazım kaymasını ürüne çevirir.
 - **KAKOFONİ / EKLEMECİ REFLEKS (K23, K24 ile REVİZE):** "Vay değil" hükmüne KENDİLİĞİNDEN katman ekleyerek cevap vermek YASAK. Sahnede yalnız yönetmen damgalı öğeler yaşar ("biraz vay/iyi/anlamlı" almış ya da açıkça istenmiş); nitelemesiz-retli veya damgasız hiçbir katman sahneye giremez. Juice ekonomisi bu kürasyonla kurulur.
 - **"ANLAMLI"YI SİLMEK (K24):** "Anlamlı" damgası almış hiçbir öğe silinemez — ancak işlenir, taşınır, yontulur. Silme yalnız nitelemesiz ret alanlara uygulanır.
 - **ODAK YÜZEY DIŞI ÖNERİ (K22):** Odak yüzey vay olmadan başka cepheyi SORU OLARAK BİLE önermek yok ("dikkat dağıtma" azarı) — K18-e'nin sıkılaştırılmışı.

@@ -25,6 +25,9 @@ extension Notification.Name {
     /// Zincir UZADIĞINDA (günün doktrini tamamlandı) post edilir —
     /// usta NADİR onayını verir. Tek-atış; nadir onay değerli onaydır.
     static let readerNod = Notification.Name("readerNod")
+    /// K36 · THE GATE — kapı durumu DEĞİŞİNCE post edilir (object: Bool —
+    /// true=dünya renkli). Kök yalnız bu olayda güncellenir (build 214).
+    static let gateChanged = Notification.Name("gateChanged")
 }
 
 // MARK: - K29 · Bakış motoru (MLBB kostüm-kartı paralaksı)

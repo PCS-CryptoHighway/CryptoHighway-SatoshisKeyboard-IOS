@@ -4,6 +4,20 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-30 (32. tur) · K34 + KARIŞIKLIK NOTU: "CH Anatomi" ikonu telefonda — ama istek başka ajana aitmiş
+
+**Ne oldu:** "CH Anatomi build'i attın mı?" mesajını bu projenin işi sanıp kendi yorumumla kurdum: telefonunda artık **CH Anatomi** ikonu var — açınca PBE vitrininin TEŞHİR ODASI (altta RAKAM/USTA düğmeleri; Terminal anatomisi otomatik akar, usta faz döngüsüyle yaklaşır, mühür provası). CH Görsel oyuncu yolu birebir aynı; Anatomi ayrı kimlik (com.pcs.cryptohighway.anatomi). Kod GitHub'ta (0800c874). Sonra öğrendim: mesaj "Anatomi çalışan BAŞKA bir ajana" yazılacakmış; "dur" da ona aitmiş.
+
+**Risk:** Diğer ajanın "Anatomi"siyle AD çakışması (telefonda iki benzer ikon karışabilir; aynı kimliği seçerse biri diğerini ezer).
+
+**Sana iki yol (yazıyla söyle):**
+- **"kalsın"** → PBE teşhir odası olarak durur (döküm kontrolü için birebir); istersen adını "CH Vitrin"e çevirip Anatomi adını diğer ajana bırakırım (5 dk).
+- **"kaldır"** → ikonu telefondan siler, K34 kapısını söker, iz bırakmam.
+
+Sen karar verene dek ikona DOKUNMUYORUM. Durmadan zinciri de hazır bekliyor: işaretinle **THE GATE** başlıyor.
+
+---
+
 ## 2026-08-30 (31. tur) · TAM DURUM RAPORU — yapıldı / yapılacak / şüphesiz / şüpheli
 
 ### ✅ YAPILDI (şu an telefonunda çalışıyor)
