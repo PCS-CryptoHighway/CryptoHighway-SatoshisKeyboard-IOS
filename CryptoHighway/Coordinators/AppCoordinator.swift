@@ -66,7 +66,12 @@ final class AppCoordinator: Coordinator {
         // değişkeniyle açılır; stüdyonun görsel sistemleri KENDİ GÖZÜYLE
         // gördüğü login'siz sahne. Bayraksız yol BİREBİR bugünkü akış
         // (session/telemetri zinciri bu dalda hiç başlatılmaz — kirletmez).
-        if ProcessInfo.processInfo.environment["CHW_VITRIN"] == "1" {
+        // K34 — CH ANATOMİ: .anatomi kimlikli build DOĞRUDAN vitrine açılır
+        // (yönetmen telefonda parça dökümünü kontrol edebilsin; CH Görsel
+        // oyuncu yolu BİREBİR aynı kalır — kapı yalnız ayrı ikonda).
+        let anatomi = Bundle.main.bundleIdentifier?
+            .hasSuffix(".anatomi") == true
+        if ProcessInfo.processInfo.environment["CHW_VITRIN"] == "1" || anatomi {
             NSLog("CHW_VITRIN: AKTIF — vitrin sahnesi kuruluyor")
             let host = UIHostingController(rootView: VitrinView())
             window?.rootViewController = host

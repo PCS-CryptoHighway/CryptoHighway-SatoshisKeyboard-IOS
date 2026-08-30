@@ -33,14 +33,53 @@ struct VitrinView: View {
         "555555", "5555", "55", "",
     ]
 
+    /// K34 — CH Anatomi'de telefonda sahne DEĞİŞTİRİLEBİLİR (env yok);
+    /// başlangıç env'den (sim akışı birebir korunur).
+    @State private var sahne: String = ProcessInfo.processInfo
+        .environment["CHW_VITRIN_SAHNE"] ?? "pulse"
+
     var body: some View {
-        // Sahne seçici — CHW_VITRIN=1 kapıyı açar, CHW_VITRIN_SAHNE hangi
-        // sahnenin kurulacağını söyler (yoksa PULSE — K17 sahnesi birebir).
-        if ProcessInfo.processInfo.environment["CHW_VITRIN_SAHNE"] == "reader" {
-            ReaderVitrinSahnesi()
-        } else {
-            pulseSahnesi
+        ZStack(alignment: .bottom) {
+            if sahne == "reader" {
+                ReaderVitrinSahnesi()
+            } else {
+                pulseSahnesi
+            }
+            // K34 — sahne düğmeleri (yalnız vitrin dünyasında var).
+            HStack(spacing: normalizeWidth(10)) {
+                sahneDugme("RAKAM", "pulse")
+                sahneDugme("USTA", "reader")
+            }
+            .padding(.bottom, normalizeHeight(46))
         }
+    }
+
+    private func sahneDugme(_ ad: String, _ hedef: String) -> some View {
+        Button {
+            // Dokunuş hissi — depo sözleşmesi (dokunus_hissi nöbeti):
+            // sekme-sınıfı seçim, selectionChange kanonu (TerminalNumpad).
+            SFXManager.shared.haptic(.selectionChange)
+            sahne = hedef
+        } label: {
+            Text(verbatim: ad)
+                .font(.system(
+                    size: normalize(11), weight: .black,
+                    design: .monospaced))
+                .tracking(2)
+                .foregroundStyle(
+                    sahne == hedef ? Color.black : Color.brandCyan)
+                .padding(.horizontal, normalizeWidth(14))
+                .padding(.vertical, normalizeHeight(8))
+                .background(
+                    RoundedRectangle(cornerRadius: 6)
+                        .fill(sahne == hedef
+                            ? Color.brandCyan
+                            : Color.brandCyan.opacity(0.12))
+                )
+        }
+        // Buton merdiveni sözleşmesi: çıplak Button yok — LFAPressStyle
+        // (press-scale kanonu, depo geneli).
+        .buttonStyle(LFAPressStyle())
     }
 
     private var pulseSahnesi: some View {
