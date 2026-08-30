@@ -4,6 +4,39 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-30 (31. tur) · TAM DURUM RAPORU — yapıldı / yapılacak / şüphesiz / şüpheli
+
+### ✅ YAPILDI (şu an telefonunda çalışıyor)
+1. **Terminal rakam deneyimi (senin kürasyonun):** sayının canlanması (ısı/buz + YÖNLÜ yuvarlanma: artışta yukarı, silmede aşağı) · uçan rakamlar (kor kararması + buz ışıltısı karakterli) · KOPMA FLAŞI · şok çizgileri (sayısı bastığın rakamdan, boyu basamaktan) · parmak tıkları · şaşmayan nişan
+2. **Atmosfer:** nötr odada ufuk ızgarası zemini · açılış uyanış töreni
+3. **THE READER:** kapüşonlu usta Dōjō + LFA seansında · faz yükseldikçe YAKLAŞIR · ASİL sabit duruş · gözü jiroskopla SENİ izler (senin ters-işaret formülün, sıfır ek şarj)
+4. **RITUAL:** kişisel mühür (zincir çentikleri, 7'ler hafta mührü) · ZARF TÖRENİ (günün ilk girişinde çentikler sırayla yanar) · ustanın NADİR ONAYI (zincir uzayınca tek baş eğme) · zincir kırılınca usta SOĞUR
+5. **Altyapı:** süreklilik motoru + 33 hüküm turu defterde · İLK VAY bekçisi (20 iz, her push'ta) · vitrin test sistemi · KABLOSUZ teslim (senin buluşun) · her şey GitHub'ta
+
+### 🔜 YAPILACAK (durmadan sırası)
+1. **YAMA 3 — THE GATE:** günün eğitimi bitmeden dünya gri+sessiz; bitince renklenir ("bedel" cümlenin mekaniği)
+2. **YAMA 3 — ONE LANGUAGE:** tüm ekranlar tek palet/tipografi/ışık dili (App Store posteri = MONEY IN)
+3. **Raf (sen adıyla çağırınca):** zemin-vuruş bağı · sarsıntı · sayı hayaleti · kor süpürmesi · buz çatlağı · SES (kütüphanenden)
+4. **İstersen:** 120-akıcılık avı (ölçümlü performans turu)
+5. Kapanış temizliği: vitrin simülatörünün silinmesi (iş bitince)
+
+### 🔒 ŞÜPHESİZ (eminim — mekanizma)
+- Yukarıdakilerin HEPSİ derlendi, 132 nöbetten geçti, telefona kuruldu (her teslimin "installed+launched" kaydı var)
+- Görselleri vitrinde KENDİ GÖZÜMLE doğruladım (kanıt kareleri rapor klasörlerinde: 2026-08-29 + 2026-08-30)
+- CANLIYA tek bayt dokunulmadı; bütün iş PBE hattında ve GitHub'ta (son kayıt: 1f5457da)
+- Beğendiğin çekirdek bekçiyle korunuyor — biri bozarsa push kırmızı yanar
+
+### ⚠ ŞÜPHELİ (emin değilim — yönetimi şu)
+1. **Göz-takibinin yönü/şiddeti** — cihazsız kesinlenemez; his sende; tek satırla ayarlanır
+2. **Nadir onay + soğuma GERÇEK veriyle hiç ateşlenmedi** — zincirin uzaması/kırılması sunucu olayı; kod mantığı doğru ama ilk gerçek tetik SENDE olacak. Yönetim: zincir uzattığın gün ustaya bak; eğilmezse söyle
+3. **Zarf töreni** ilk Dōjō girişinde gelmeli — gelmezse gün-bayrağını sıfırlarım
+4. **Mühür görünmüyorsa** bu bir hata OLMAYABİLİR: True Mind sistemi sende karanlıksa mühür bilerek çizilmiyor (kendi kapısının arkasında)
+5. **FPS/pil maliyeti ÖLÇÜLMEDİ** — usta+jiroskop katmanlarının gerçek cihaz bedeli; FPS sayacıyla bakmanı isterim, düşüş varsa av açarım
+6. **Uyanışın yeni görselini cihazda hâlâ GÖZLE doğrulayamadım** (test odasında o sahneye özgü donma gizemi) — açılışta sen görüyorsun; bozuksa söyle
+7. **"VAY" nihai hükmü hep sende** — İLK VAY çekirdeği dışında hiçbir parça henüz "vay be" damgası almadı; liste uzadıkça bunu unutmuyorum
+
+---
+
 ## 2026-08-30 (30. tur) · K33: ZARF TÖRENİ + ZİNCİR SOĞUMASI — TELEFONUNDA (bu kez gerçekten: yeni build kilit açıkken indi)
 
 **1) ZARF TÖRENİ (günün mührü):** Dōjō'ya günün İLK girişinde mühür TÖRENLE açılıyor: çentikler SIRAYLA yanıyor, zincir sayın en sonda beliriyor — "bugünün doktrini zarfı" açıldı hissi. Günde bir kez; sonraki girişler sade.
