@@ -3461,6 +3461,7 @@
 /* EV — anatominin kök ekranı (A.1, 2026-08-29) */
 "ev.enter.depth" = "depth: Room → Terminal → Market";
 "ev.card.sub" = "Tap chains. Earn drops.";
+"market.door.sub" = "live market · SIMULATED";
 "ev.enter.cta" = "ENTER THE ROOM";
 "ev.tme.cta" = "ATTACK";
 "a11y.ev.drawer" = "Menu";

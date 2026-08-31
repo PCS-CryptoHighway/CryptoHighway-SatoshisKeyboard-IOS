@@ -28,18 +28,18 @@ import SwiftUI
 struct EVView: View {
     @EnvironmentObject private var router: MainFlowRouter
     @Binding var showSidebar: Bool
+    /// ODA'ya geçiş — matruşkanın bir alt halkası. Kök (`MainTabView`) verir;
+    /// EV yalnız KAPIYI çizer, nereye açıldığını bilmez (SPEC §1).
+    var onOdayaGir: () -> Void = {}
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
     private var accent: Color { worn?.accent ?? .brandCyan }
 
-#if DEBUG
-    /// Kanıt sayacı — kapının eylemi GERÇEKTEN koşuyor mu (kare değil, sayı).
-    @State private var dbgTap: Int = 0
-#endif
-
-    init(showSidebar: Binding<Bool> = .constant(false)) {
+    init(showSidebar: Binding<Bool> = .constant(false),
+         onOdayaGir: @escaping () -> Void = {}) {
         self._showSidebar = showSidebar
+        self.onOdayaGir = onOdayaGir
     }
 
     var body: some View {
@@ -149,22 +149,13 @@ struct EVView: View {
                 .frame(height: 1)
 
             Button {
-#if DEBUG
-                dbgTap += 1
-#endif
                 SFXManager.shared.playEnhanced(.tap, haptic: .light)
-                router.pushLFA()
+                onOdayaGir()
             } label: {
                 HStack(spacing: 6) {
-#if DEBUG
-                    Text(verbatim: "TAP=\(dbgTap) EV=\(router.evPath.count)")
-                        .font(.dmSans(11, weight: .medium))
-                        .foregroundStyle(Color.colorTextDark.opacity(0.5))
-#else
                     Text(AppLocale.t("ev.enter.depth"))
                         .font(.dmSans(11, weight: .medium))
                         .foregroundStyle(Color.colorTextDark.opacity(0.5))
-#endif
                     Spacer(minLength: 0)
                     Text(AppLocale.t("ev.enter.cta"))
                         .font(.dmSans(13, weight: .bold))
@@ -174,9 +165,10 @@ struct EVView: View {
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(Color.brand)
                 }
+                .padding(.vertical, 6)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(ScaleButtonStyle())
             .accessibilityIdentifier("ev.enterRoom")
         }
         .padding(.horizontal, 18)
