@@ -389,6 +389,25 @@ public struct LFAOmegatsuResult: Equatable {
     /// Bilinmeyeni "iyi haber" saymak, tam da kapatılan sessizliğin ta kendisi
     /// olurdu.
     public let ranked: Bool?
+
+    /// 🔴 AC-1 · *"SEBEBİNİ AÇIKLA BANA NEDEN DID NOT COUNT?"* (The Reader,
+    /// 2026-08-31 — canlı şikâyet, ikinci kez sorulmuş).
+    ///
+    /// `ranked == false` **NE** olduğunu söylüyordu, **NEDEN**'i değil.
+    /// Oyuncu chain tamamlıyor, Omegatsu atıyor ve ekranda yalnız
+    /// *"did not count for ranking"* görüyor — düzeltebileceği bir şey olup
+    /// olmadığını bilmeden. Bir cezanın caydırıcı olması için GÖRÜNMESİ,
+    /// **adil** olması için ANLAŞILABİLİR olması gerekir.
+    ///
+    /// Sunucu ölçüyü DEĞİL bir KOD gönderir (`PACE` · `CADENCE`); eşik,
+    /// varyans penceresi ve sayaç sözleşmeye hiç girmez — girseydi kapı
+    /// atlatılabilir olurdu. Metin burada, EN+TR lock-step.
+    ///
+    /// ⚠ `String?` ve **bilinmeyen kod SESSİZCE YUTULUR**: yarın sunucu
+    /// üçüncü bir kod eklerse bu build çökmez, yalnız o satırı çizmez.
+    /// Sözleşmeyi enum yapmak, eski istemcileri yeni bir kodun rehinesi
+    /// yapardı.
+    public let rankedReason: String?
 }
 
 private struct LFAOmegatsuResultEnvelope: Decodable {
@@ -408,6 +427,9 @@ private struct LFAOmegatsuResultPayload: Decodable {
     let isFirstChainOfDay: Bool?
     /// Eski sunucuda YOK → nil (bkz. `LFAOmegatsuResult.ranked`).
     let ranked: Bool?
+    /// AC-1 — sayılmayan koşunun sebebi. `ranked == true` iken sunucu alanı
+    /// HİÇ göndermez (null değil, yok) ⇒ nil.
+    let rankedReason: String?
 }
 
 private struct LFADropPayload: Decodable {
@@ -1075,7 +1097,8 @@ public final class RealTimeService: NSObject {
                         isFirstChainOfDay: p.isFirstChainOfDay ?? false,
                         // ⚠ `?? true` YAZILMADI: bilinmeyeni "sayıldı" saymak
                         // kapatılan sessizliği geri getirirdi.
-                        ranked: p.ranked
+                        ranked: p.ranked,
+                        rankedReason: p.rankedReason
                     ))
                 } catch {
                     #if DEBUG

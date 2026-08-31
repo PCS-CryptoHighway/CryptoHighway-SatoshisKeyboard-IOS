@@ -3267,6 +3267,11 @@
 "subs.autoRenew.off" = "Off";
 
 "lfa.run.notRanked" = "THIS RUN DID NOT COUNT FOR RANKING";
+/* AC-1 — the reason, in the player's own terms. Says what to do, never what
+   was measured: naming the threshold would teach the gate away. And the mark
+   now clears itself on a clean run, so both lines end with the way back. */
+"lfa.run.notRanked.PACE" = "The pace went past what hands can hold. Your next run at your own speed counts again.";
+"lfa.run.notRanked.CADENCE" = "The beat came back too even to be a hand. Your next run played by hand counts again.";
 "account.registration.title" = "Registration Info";
 "account.email.unverified.badge" = "UNVERIFIED";
 "account.email.unverified.body" = "This address is not verified yet. Some account actions stay closed until it is. Send the link and open it from your inbox.";

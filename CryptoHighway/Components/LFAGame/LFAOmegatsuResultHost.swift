@@ -375,6 +375,22 @@ struct LFAOmegatsuResultHost: View {
                     guard lfaStore.omegatsuResult == nil else { return }
                     stageProbeResult()
                 }
+            case "omegatsuflagged", "omegatsuflaggedpace":
+                // AC-1 KANIT VARYANTI — sayılmayan koşu + SEBEP satırı.
+                // Gerçek oyunda bu hâl ancak anti-cheat tetiklenince doğar;
+                // kasten üretmek imkânsız, o yüzden kanıt karesinin tek yolu
+                // bu. `pace` ve `cadence` AYRI: iki metin de ayrı ayrı
+                // görülmeli, biri diğerinin yerine kanıt sayılamaz
+                // ([[feedback_ikiz_ekran]]).
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                    guard lfaStore.omegatsuResult == nil else { return }
+                    stageProbeResult(sebep: "PACE")
+                }
+            case "omegatsuflaggedcadence":
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                    guard lfaStore.omegatsuResult == nil else { return }
+                    stageProbeResult(sebep: "CADENCE")
+                }
             default:
                 break
             }
@@ -518,7 +534,15 @@ struct LFAOmegatsuResultHost: View {
     }
 
     /// Sahneleme gövdesi — quiet-probe da `omegatsunow` da bunu çağırır.
-    private func stageProbeResult() {
+    ///
+    /// ⚠ `sebep` parametresi AC-1 ile geldi ve varsayılanı `nil`: normal
+    /// nöbet SAYILAN koşuyu sahneler, yani varsayılan davranış değişmedi.
+    /// `-uiProbe omegatsuflagged` ise sayılmayan hâli kurar — çünkü o satır
+    /// gerçek oyunda ancak anti-cheat tetiklendiğinde doğar ve onu kasten
+    /// üretmek **imkânsızdır**. Kanıt karesi olmadan "eklendi" bir iddiadır
+    /// ([[feedback_nobet_sadakati]]: nöbet gerçek oyuncunun GÖRDÜĞÜ hâli
+    /// üretmelidir).
+    private func stageProbeResult(sebep: String? = nil) {
         lfaStore.omegatsuResult = LFAOmegatsuResult(
             score: "1000000",
             displayScore: "1,000,000",
@@ -529,9 +553,9 @@ struct LFAOmegatsuResultHost: View {
             currentChainCount: 3,
             dailyP1xReward: "0",
             isFirstChainOfDay: false,
-            // DEBUG önizleme: sayılan koşu. Sayılmayan hâli görmek için
-            // `false` yapılır — satır o zaman görünür.
-            ranked: true
+            // DEBUG önizleme: sebep verilmediyse SAYILAN koşu.
+            ranked: sebep == nil,
+            rankedReason: sebep
         )
     }
     #endif
@@ -650,6 +674,37 @@ struct LFAOmegatsuResultHost: View {
                             .multilineTextAlignment(.center)
                             .padding(.top, normalizeHeight(4))
                             .allowsHitTesting(false)
+
+                        // 🔴 AC-1 · SEBEP — *"sebebini açıkla bana neden did
+                        // not count?"* (The Reader, İKİ KEZ sordu).
+                        //
+                        // Üstteki satır bir yıl boyunca NE olduğunu söyledi,
+                        // NEDEN'i söylemedi. Ve ben o soruya bir HİPOTEZLE
+                        // cevap verdim — Reader *"emin misin?"* diye sordu ve
+                        // **emin değildim**. Sebep o gün sistemde YOKTU;
+                        // artık var ve buraya kadar geliyor.
+                        //
+                        // ⚠ DİL "NE OLDUĞU" DEĞİL "NE YAPMAN GEREKTİĞİ"
+                        // üzerine kurulu — bir eşiği ya da ölçüyü ifşa etmek
+                        // kapıyı atlatılabilir kılar. Ve ceza artık kalıcı
+                        // değil: temiz bir koşu işareti düşürüyor, o yüzden
+                        // metin bir SUÇLAMA değil bir YOL gösteriyor.
+                        //
+                        // ⚠ BİLİNMEYEN KOD SESSİZCE YUTULUR: sunucu yarın
+                        // üçüncü bir kod eklerse bu build çökmez, satırı
+                        // çizmez. Eski istemciyi yeni bir kodun rehinesi
+                        // yapmak, sözleşmenin en pahalı kusurudur.
+                        if let sebep = result.rankedReason,
+                           sebep == "PACE" || sebep == "CADENCE" {
+                            Text(AppLocale.t("lfa.run.notRanked.\(sebep)"))
+                                .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
+                                .foregroundStyle(Color.brandMuted.opacity(0.7))
+                                .tracking(1.0)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, normalizeWidth(24))
+                                .padding(.top, normalizeHeight(2))
+                                .allowsHitTesting(false)
+                        }
                     }
 
                     // Chain count duplicate header'dan kaldırıldı — Try Again

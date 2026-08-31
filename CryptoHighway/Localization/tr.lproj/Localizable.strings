@@ -3191,6 +3191,11 @@
 "subs.autoRenew.off" = "Kapalı";
 
 "lfa.run.notRanked" = "BU KOŞU SIRALAMAYA GİRMEDİ";
+/* AC-1 — sebep, oyuncunun kendi diliyle. NE ölçüldüğünü değil NE yapılacağını
+   söyler: eşiği adlandırmak kapıyı öğretmek olurdu. Ve işaret artık temiz bir
+   koşuda kendiliğinden düşüyor — iki satır da dönüş yolunu gösteriyor. */
+"lfa.run.notRanked.PACE" = "Tempo elin tutabileceğinin ötesine geçti. Kendi hızınla atacağın sonraki koşu yine sayılır.";
+"lfa.run.notRanked.CADENCE" = "Vuruşlar bir elin üretemeyeceği kadar düzgün geldi. Elinle oynayacağın sonraki koşu yine sayılır.";
 "account.registration.title" = "Kayıt Bilgisi";
 "account.email.unverified.badge" = "DOĞRULANMADI";
 "account.email.unverified.body" = "Bu adres henüz doğrulanmadı. Doğrulanana kadar bazı hesap işlemleri kapalı kalır. Bağlantıyı gönder ve gelen kutundan aç.";
