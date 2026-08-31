@@ -4,6 +4,25 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K58: "23-27, 63, 82-85 birbirine bağlı mı?" — KODDAN doğrulanmış cevap
+
+**KISA CEVAP:** 10 kalemin 7'si tek vücut — analizin doğru. 2'si görünüşte bağlı ama yapıda KARTA yapışık; 1'i ise hiç o grupta değil.
+
+**TEK VÜCUT (birini taşı → hepsi taşınır):**
+- **23 (113 sayacı) + 24 + 25 + 26 + 27 (◇ HIGH COMBO ◇ 3/10)** — tek gövde. Hatta iki elmas (24/26) ayrı parça bile değil: etiket yazısının İÇİNDE basılıyorlar.
+- **63 (vuruş pompası)** — bu gövdenin tümüne uygulanıyor: sayaç nereye, pompa oraya.
+- **84 (makara rakamlar)** — sayının kendi içinde; sayaçla gider.
+
+**GÖRÜNÜŞTE BAĞLI, YAPIDA DEĞİL (yarım doğru):**
+- **85 (odak aurası) + 83 (kademe şok halkası)** — ikisi AYNI katmanda ve o katman sayaca değil KARTIN ARKASINA yapışık. Sayacı yukarı/aşağı taşırsam hale ve halka YERİNDE kalır, sayaçtan ayrışır. (İstersen tek bağ değişikliğiyle onları sayaca yapıştırırım — birlikte taşınırlar.)
+
+**YANLIŞ ANALİZ (tek o):**
+- **82 (zincir ipucu)** — sayaç grubuyla ilgisi yok; ULTI ve ONE/OMEG DÜĞMELERİNİN içinde yaşıyor ("şimdi bas" çağrıları). Düğmeler nereye, o oraya. (Haritada kutusunu ben de yanlış yere koymuştum — düzelttim, aksiyon şeridinin üstünde artık.)
+
+**ÖZET:** "Sayacı taşı" dersen 23-27+63+84 birlikte gelir; 83+85'i de getirmemi istersen söyle (küçük bağ işi); 82'ye dokunulmaz.
+
+---
+
 ## 2026-08-31 · K56: THE GATE'in görünen yüzü TELEFONDA — bedel artık gözle görülür
 
 **NE KURULDU (Bedel — vizyonun 3. sistemi):** Günün zihin eğitimi karşılanmadıysa OYUNUN TAMAMI soluk/gri durur (okunur ama cansız — güzel hal kilitli); TrueMind gününü tamamladığın AN dünya törensel bir geçişle RENKLENİR (zarf açılışıyla aynı tempo). Katlandığın bedelin ödülü artık gözle görünür.
