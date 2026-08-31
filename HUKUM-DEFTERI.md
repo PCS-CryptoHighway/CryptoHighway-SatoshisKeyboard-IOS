@@ -380,6 +380,11 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 **TEŞHİS:** Tek sayfada 66 ok = karmaşa; yönetmenin istediği kartoteks: her kalem TEK BAŞINA bir sayfada — yalnız İSMİ + KENDİSİ, ekrandaki gerçek KONUMUNDA (gerisi sökülmüş/boş).
 **YAPILAN:** Harita 66-sayfa düzenine yeniden kuruldu (aynı adres): her sayfada telefon-oranlı tuval; ekran görüntüsünden YALNIZ o öğenin bölgesi görünür (kalanı tamamen boş — öğe "sökülüp ayrılmış" ama yerinde), üstte numara + SADECE İSİM; ince kesikli çerçeve sınırı gösterir (turuncu görünür / mor canlı-katman, canlılarda "yaşadığı bölge" notu). Gezinme: ◀ ▶ düğmeleri, numara kutusu (yaz-git), klavye okları; 66↔1 döngülü. Üretici betik güncellendi.
 
+### Tur K55 — "Eksikler var" → koddan tam envanter (2026-08-31)
+**HÜKÜM:** "eksikler var"
+**TEŞHİS:** Envanteri ekran görüntüsünden ÇIKARIYORDUM — tek karenin gösterdiği kadar. Doğrusu KAYNAK: LFA'yı çizen kod tarandı; üç grup eksik çıktı: (1) atlanan görünürler + "her rakam ayrı" gereği DEĞERLER (3,006 · 13 · 8 · 2 · 1d · –), durum çubuğu, ada karartısı, zemin, ULTI/ONE dolguları; (2) DURUMSAL yüzeyler — bu karede olmayan ama LFA'da yaşayanlar (Omegatsu süre şeridi, dojo giriş töreni yazıları, Reader mantra satırları, OMEG dönüşümü, zincir ipucu); (3) canlı ekler (kademe halkası, sayı yuvarlanması/makara, odak aurası, ULTI hazır-canlanması†). TAP "ikonu" da aslında oyun logosuymuş — adı düzeltildi.
+**YAPILAN:** Harita 86 sayfaya çıktı (aynı adres; 1-66 numaraları SABİT — yeni kalemler sona eklendi: 67-77 görünür, 78-82 durumsal YEŞİL "olayı geldiğinde burada belirir" notuyla, 83-86 canlı). Sayfa sayacı ve atlama kutusu dinamik.
+
 ## YASAKLAR (bir daha yapılmayacaklar)
 - **YENİ-İSİM ALARMI (K35):** Emirde DAHA ÖNCE HİÇ GEÇMEMİŞ bir isim/kavram belirirse ("CH Anatomi" gibi) inşaya GİRİLMEZ — önce tek teyit sorusu sorulur. Yeni isim = belirsizlik sinyalidir; sorgusuz koşmak yazım kaymasını ürüne çevirir.
 - **KAKOFONİ / EKLEMECİ REFLEKS (K23, K24 ile REVİZE):** "Vay değil" hükmüne KENDİLİĞİNDEN katman ekleyerek cevap vermek YASAK. Sahnede yalnız yönetmen damgalı öğeler yaşar ("biraz vay/iyi/anlamlı" almış ya da açıkça istenmiş); nitelemesiz-retli veya damgasız hiçbir katman sahneye giremez. Juice ekonomisi bu kürasyonla kurulur.

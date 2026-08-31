@@ -4,6 +4,17 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K55: Eksikler kapatıldı — 86 sayfa, bu sefer KODDAN
+
+**NE DEĞİŞTİ:** Envanteri artık ekran karesinden değil, sayfayı çizen KODUN kendisinden çıkardım. Eklenenler (numaralar 1-66 SABİT kaldı, yeniler sona):
+- **67-77 (turuncu, görünür):** iOS durum çubuğu · Dynamic Island karartısı (Nişan'ın evi) · zemin degradesi · her DEĞER ayrı sayfa (3,006 · 13 · 8 · 2 · 1d · GOLD'un "–"si) · ULTI ve ONE dolguları. (33'ün adı düzeldi: TAP'taki şey ikon değil OYUN LOGOSU.)
+- **78-82 (YEŞİL, durumsal):** bu karede olmayan ama LFA'da yaşayan yüzeyler — boss süre şeridi, dojo giriş töreni yazıları, The Reader mantra satırları, ONE→OMEG dönüşümü, zincir ipucu. Her sayfada "olayı geldiğinde burada belirir" notu.
+- **83-86 (mor, canlı):** kademe halkası vuruşu · sayı yuvarlanması (makara rakamlar) · odak aurası · ULTI hazır-canlanması†.
+
+https://claude.ai/code/artifact/c9df3b3e-5ffd-4e60-9ab7-110d961acccd — hâlâ eksik gördüğün varsa ADINI söyle (neyi kastettiğini bileyim), aynı gün eklerim.
+
+---
+
 ## 2026-08-31 · K54: Harita 66 AYRI SAYFA oldu — her kalem tek başına, yerinde
 
 **YAPILAN (emrin aynen):** Oklu karmaşa çöpe. Artık 66 sayfa: her sayfada YALNIZ bir kalem — üstte numarası + İSMİ, altında telefon ekranı ama SADECE o öğe görünüyor, gerisi sökülmüş; öğe mevcut sayfadaki GERÇEK yerinde duruyor. ◀ ▶ ile gez, ya da numara kutusuna yaz → o sayfaya atla (klavyede ok tuşları da çalışır). Turuncu = görünür öğe; mor = animasyon/efekt (o sayfada animasyonun YAŞADIĞI bölge gösterilir). https://claude.ai/code/artifact/c9df3b3e-5ffd-4e60-9ab7-110d961acccd
