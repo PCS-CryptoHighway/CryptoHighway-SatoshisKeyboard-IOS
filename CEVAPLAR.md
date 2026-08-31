@@ -4,6 +4,14 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K53: Harita artık OKLU — 66 kalemin hepsi ekranda işaretli
+
+**YAPILAN:** Aynı adreste yeniden kuruldu: numaralar ekranın iki yanındaki şeritlerde, HER BİRİNDEN öğeye ok uzanıyor (ok başlı ince çizgi). Turuncu oklar = görünür öğeler (1-47); MOR oklar = animasyonlar/efektler (48-66) — her mor ok, o animasyonun YAŞADIĞI bölgeyi gösteriyor (nefes→gövde, nabız→göz, pompa→sayaç, tıklar→aksiyon şeridi...). https://claude.ai/code/artifact/c9df3b3e-5ffd-4e60-9ab7-110d961acccd
+
+**DÜRÜSTLÜK NOTU:** Sayfayı tarayıcıda gözle doğrulayamadım (bilgisayarında Chrome kapalı); ok/balon yerleşimi hesapla kurulu, çakışma yapısal olarak engelli. Açtığında bir ok yanlış yere bakıyorsa numarasını söyle — tek turda düzeltirim.
+
+---
+
 ## 2026-08-31 · K52: Seans-dışı göz kapandı — usta artık iki yerde yaşar
 
 **YAPILAN (emrin aynen):** Diğer sayfalardaki göz katmanı TAMAMEN kaldırıldı; izleri de temizlendi. LFA'daki sahneye tek harf dokunulmadı — usta seansta olduğu gibi. Telefona kuruldu.
