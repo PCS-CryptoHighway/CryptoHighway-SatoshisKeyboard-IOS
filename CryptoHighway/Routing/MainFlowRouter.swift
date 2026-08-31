@@ -30,8 +30,8 @@ final class MainFlowRouter: ObservableObject {
     /// DERS: iniş yüzeyi İKİ yerde ayrı ayrı yazılamaz. Tek kaynak
     /// `BottomTab.landing`; görünen sekme de (`MainTabView.selectedTab`) oradan
     /// doğar ve nöbet ikisinin ayrışmasını bir daha sessiz bırakmaz.
-    @Published var activeTab: BottomTab = .activity
-    @Published var selectedBottomTab: BottomTab = .activity
+    @Published var activeTab: BottomTab = .landing
+    @Published var selectedBottomTab: BottomTab = .landing
     @Published var terminalDeeplink: TerminalTab? = nil
     /// 2026-07-19 — Identity Lines / reveal kartından Terminal'e pair
     /// deep-link'i: baseItemCode buraya yazılır, NewTerminalView pairs
@@ -758,7 +758,7 @@ final class MainFlowRouter: ObservableObject {
                 self?.navigateToTerminal(.signal)
             })
             // ÖLÇÜM ÇIPASI: "ODAYA GİR gerçekten odayı açtı mı" sorusunun cevabı.
-            case .lfa: LFAPlayView().accessibilityElement(children: .contain).accessibilityIdentifier("oda.root")
+            case .lfa: LFAPlayView().ekranKimligi("oda.root")
             case .lfaPlay: LFAPlayView()
             case .history: HistoryView()
             case .historyDetail(let params): HistoryDetailView(params: params)

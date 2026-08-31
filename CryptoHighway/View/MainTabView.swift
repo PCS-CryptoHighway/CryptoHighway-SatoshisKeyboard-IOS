@@ -477,8 +477,7 @@ struct MainTabView: View {
                 // MARK: - TERMINAL (CENTER) — marketplace, purchase, intel
                 NavigationStack(path: $router.mainPath) {
                     NewTerminalView()
-                        .accessibilityElement(children: .contain)
-                        .accessibilityIdentifier("terminal.root")
+                        .ekranKimligi("terminal.root")
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
@@ -535,8 +534,7 @@ struct MainTabView: View {
                 // eklemez — yalnız yığın kazanır.
                 NavigationStack(path: $router.activityPath) {
                     ActivityView()
-                        .accessibilityElement(children: .contain)
-                        .accessibilityIdentifier("vitrin.root")
+                        .ekranKimligi("vitrin.root")
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }

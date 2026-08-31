@@ -1,4 +1,12 @@
 //
+//  MÜHÜR 2026-08-30 — SIRASI GELMEMİŞ SAHNE (silme, dönüştür).
+//  EV yeniden tuvale (anatomi-tuvali/Main.dc.html) göre kuruldu ve tuval EV'in
+//  zemininde KLAVYE SAHNESİ değil, BUSHIDO ALTINI 3 HALKA AMBLEMİ + silüet
+//  istiyor. Bu dosya o yüzden bugün çağrısız: yanlış olduğu için değil, EV'in
+//  zemini tuvalde başka olduğu için. Amblem sahnesi yazılırken buradaki
+//  120Hz deseni (TimelineView + tek Canvas + AmbientGate kapısı) taban alınacak.
+//
+//
 //  ReaderStage.swift
 //  CryptoHighway
 //
