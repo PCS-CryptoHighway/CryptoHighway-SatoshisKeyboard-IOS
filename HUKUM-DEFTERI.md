@@ -317,6 +317,21 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 **K41 (2026-08-30, çift onay):** K40/2 "seans-dışı gezgin göz" ONAYLANDI → `WanderingEye` kök katmanı kuruldu (MainTabView overlay, selectedTab != .lfa; build-214 mührü korunur — kendi state; figürlü ekran açıkken `WanderingEyeGate` gözü söndürür, çift göz olmaz; görünüş K39 dili AYNEN: flu halo + yumuşak çekirdek, doktrin accent'i; menzil/yön/süzülme K39 kanonu). K40/4 "Island Nişanı" ONAYLANDI → SIRADAKİ TESLİM: Live Activity ile Dynamic Island'da durum-değiştiren göz-nişanı (canlı takip DEĞİL — beklenti yönetildi; yeni widget hedefi = ayrı dikkatli tur).
 
+### Tur K42 — Seans disiplini düzeltmesi (2026-08-30)
+**HÜKÜM:** "olmamıs. kodları kontrol et lfa dakı halı eskı halı gıbı bıle degıl hala dısarı cıkıyor"
+**TEŞHİS:** ReaderPresence'ta K38 kalıntısı `eyeFree: phase != .omegatsu` duruyordu — LFA'daki figürün gözü hâlâ tam-ekran geziyordu. K41 mimarisinin özü tam tersi: seans yüzeylerinde göz DAİMA kuyu içinde; ekranda gezme yalnız KÖK gezgin gözün işi.
+**YAPILAN:** Figür çağrısı `eyeFree: false` SABİTLENDİ (yorumla mühürlendi). LFA eski milimetrik-kuyu haline döndü; telefona kuruldu.
+
+### Tur K43 — Gezgin gözün geometri hükmü (2026-08-31)
+**HÜKÜM:** "Diğer tüm sayfalar: kök GEZGİN GÖZ ekranda seni izler bunun geometrisini neye gore yaptin tam olmamis lfa sayfasindaki gibi Authenticity - MONEY IN olsun sadece konumlandigi yeri begendim ama hareketleri izleniyormus hissi vermiyor cunku geometrisi bozuk"
+**TEŞHİS:** Gezgin göze verdiğim dev ekran-menzili (yatay ±%42 / dikey ±%34 — K39 tam-ekran kanonunun kalıntısı) gözü "uçuşan noktaya" çeviriyordu; izlenme hissi KÜÇÜK ve KARARLI kaymadan doğar (LFA kuyusundaki gibi: göz yerinde durur, bakışı milimetrik kayar).
+**YAPILAN:** `WanderingEye` menzili LFA kuyu-içi oranların birebirine çekildi (figür oranı w_fig*0.022 / h_fig*0.014); dev menzil çöpe. Beğenilen konum korundu.
+
+### Tur K44 — Konum hükmü: göz LFA'daki YERİNDE (2026-08-31)
+**HÜKÜM:** "diger sayfalarda da tam oalrak LFA da durdugu yerde dursun orada calissin movement tribi izlenme tribi ... su an mesela hiza olarak ekranin baska yerine denk geliyor LFA daki gibi istiyorum"
+**TEŞHİS:** K43'te menzili düzelttim ama TABAN noktasını kendi kafamdan üst-ortaya (h*0.12) koymuştum — LFA'daki gözün gerçek ekran hizasından farklı. Yönetmenin istediği: göz her sayfada LFA'daki figür-gözünün TAM koordinatında dursun → sayfalar arasında göz "hep aynı yerde duran TEK varlık" olur (süreklilik + izlenme tribi; figür görünmese de göz oradadır — usta hiç gitmemiştir).
+**YAPILAN:** `WanderingEye` konumu LFA formülünün BİREBİRİ yapıldı: w_fig=min(w*0.52,h*0.48), h_fig=w_fig*1.077; taban x=w*0.5+w_fig*0.035, y=h*0.12+h_fig*0.37 + nefes salınımı (bob, aynı sinüs); menzil K43 oranları w_fig/h_fig cinsinden. Artık hiza, salınım, kayma — üçü de LFA'dakiyle aynı.
+
 ## YASAKLAR (bir daha yapılmayacaklar)
 - **YENİ-İSİM ALARMI (K35):** Emirde DAHA ÖNCE HİÇ GEÇMEMİŞ bir isim/kavram belirirse ("CH Anatomi" gibi) inşaya GİRİLMEZ — önce tek teyit sorusu sorulur. Yeni isim = belirsizlik sinyalidir; sorgusuz koşmak yazım kaymasını ürüne çevirir.
 - **KAKOFONİ / EKLEMECİ REFLEKS (K23, K24 ile REVİZE):** "Vay değil" hükmüne KENDİLİĞİNDEN katman ekleyerek cevap vermek YASAK. Sahnede yalnız yönetmen damgalı öğeler yaşar ("biraz vay/iyi/anlamlı" almış ya da açıkça istenmiş); nitelemesiz-retli veya damgasız hiçbir katman sahneye giremez. Juice ekonomisi bu kürasyonla kurulur.

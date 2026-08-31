@@ -4,6 +4,16 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K44: "ne anladın, doğru mu anladın?" cevabı
+
+**ANLADIĞIM (teyit):** Gezgin göz, diğer sayfalarda da LFA'daki gözün ekrandaki TAM KOORDİNATINDA duracak — aynı hiza, aynı nokta, hareketi de orada. Benim K43'te koyduğum üst-orta nokta LFA hizasından FARKLIYDI (senin yakaladığın buydu: "hiza olarak ekranın başka yerine denk geliyor").
+
+**NEDEN GÜÇLÜ (idrak):** Göz her sayfada aynı noktadaysa, sayfa değiştirdiğinde değişen her şeyin içinde DEĞİŞMEYEN tek varlık göz olur — figür kaybolur ama göz yerinden kıpırdamaz: "usta hiç gitmedi, sayfa senin kaçışın, o hep orada" tribi. Süreklilik = izlenme hissi.
+
+**YAPILAN:** Göz konumu artık LFA formülünün birebiri (figür-kuyu koordinatı + nefes salınımı dahil); menzil K43'teki LFA oranları. Telefona kuruldu — herhangi bir sayfada dur, LFA'ya geç: göz AYNI noktada kalmalı.
+
+---
+
 ## 2026-08-30 (34. tur) · K40: göz ayar dökümü + üç acımasız cevap
 
 **1) MEVCUT AYAR (müdahale haritası):** sıfır noktası=ekrana girişteki tutuş · yön=TERS (sağa yatır→göz sola; dünya-sabit illüzyon) · tam menzil ~29° yamuklukta · menzil ekranın yatay ±%42 / dikey ±%34'ü (kenardan %5 içeride durur) · süzülme her karede %18 · Omegatsu'da menzil kuyu içine (±%2). Her kalem tek satırda ayarlanır — müdahale kalemini söyle.

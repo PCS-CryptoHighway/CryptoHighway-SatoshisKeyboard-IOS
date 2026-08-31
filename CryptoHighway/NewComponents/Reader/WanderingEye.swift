@@ -46,15 +46,19 @@ struct WanderingEye: View {
             let t = tl.date.timeIntervalSinceReferenceDate
             GeometryReader { geo in
                 let w = geo.size.width, h = geo.size.height
-                // K43 — GEOMETRİ LFA'DAKİYLE BİREBİR (yönetmen: "geometrisi
-                // bozuk, LFA'daki gibi olsun"): dev ekran-menzili ÇÖPE;
-                // izleyen göz KÜÇÜK ve KARARLI kayar — figür kuyusundaki
-                // oranların aynısı (w_fig*0.022 / h_fig*0.014 → ekran
-                // cinsinden w*0.0114 / w*0.0078). Taban üst-orta (beğenilen
-                // konum) sabit.
+                // K44 — KONUM DA LFA'DAKİYLE BİREBİR (yönetmen teyidi:
+                // "tam olarak LFA'da durduğu yerde dursun, orada çalışsın"):
+                // figürün kuyu-göz koordinatı AYNI formülle hesaplanır —
+                // sayfalar arasında göz TEK ve AYNI noktada duran varlıktır
+                // (süreklilik tribi). Nefes salınımı (bob) da aynı.
+                let wf = min(w * 0.52, h * 0.48)
+                let hf = wf * 1.077
+                let bob = CGFloat(sin(t * 2.5) * 2.0)
                 let gozC = CGPoint(
-                    x: w * 0.5 + gazeMotion.gaze.dx * w * 0.0114,
-                    y: h * 0.12 + gazeMotion.gaze.dy * w * 0.0078)
+                    x: w * 0.5 + wf * 0.035
+                        + gazeMotion.gaze.dx * wf * 0.022,
+                    y: h * 0.12 + hf * 0.37 + bob
+                        + gazeMotion.gaze.dy * hf * 0.014)
                 // Mevcut göz dili — ReaderFigure kuyu-gözüyle AYNI değerler
                 // (K39: görünüş evrilmez), nabız da aynı tempoda.
                 let pulse = 0.55 + 0.45 * (0.5 + 0.5 * sin(t * 1.3))
