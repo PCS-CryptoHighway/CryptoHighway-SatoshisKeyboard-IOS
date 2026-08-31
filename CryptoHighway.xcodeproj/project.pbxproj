@@ -17,7 +17,19 @@
 		044341552E60931B00E8549E /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 044341542E60931B00E8549E /* FirebaseStorage */; };
 		044507402EAB512C0066F675 /* LightweightCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 0445073F2EAB512C0066F675 /* LightweightCharts */; };
 		04FD305A2EEBEE270041F98D /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 04FD30592EEBEE270041F98D /* Lottie */; };
+		A11ADA0000000000000000AC /* ReaderNisani.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A11ADA0000000000000000A4 /* ReaderNisani.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A11ADA0000000000000000B0 /* ReaderNisanAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A11ADA0000000000000000AF /* ReaderNisanAttributes.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A11ADA0000000000000000AE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 04D2A6122E5F1B1D005DC4EF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A11ADA0000000000000000A3;
+			remoteInfo = ReaderNisani;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
 		045AD2762F275CE100FA6E55 /* Embed Frameworks */ = {
@@ -30,12 +42,25 @@
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A11ADA0000000000000000AB /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A11ADA0000000000000000AC /* ReaderNisani.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		041E1E822F18C0A70000ADA6 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CryptoHighway.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3D4136592F947A29002BB1E7 /* CryptoHighwaySynced.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; name = CryptoHighwaySynced.storekit; path = CryptoHighway/CryptoHighwaySynced.storekit; sourceTree = "<group>"; };
+		A11ADA0000000000000000A4 /* ReaderNisani.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ReaderNisani.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A11ADA0000000000000000AF /* ReaderNisanAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ReaderNisanAttributes.swift; path = CryptoHighway/NewComponents/Reader/ReaderNisanAttributes.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -47,6 +72,13 @@
 			);
 			target = 04D2A6192E5F1B1D005DC4EF /* CryptoHighway */;
 		};
+		A11ADA0000000000000000A2 /* Exceptions for "ReaderNisani" folder in "ReaderNisani" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A11ADA0000000000000000A3 /* ReaderNisani */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -56,6 +88,14 @@
 				04D2A62C2E5F1B1E005DC4EF /* Exceptions for "CryptoHighway" folder in "CryptoHighway" target */,
 			);
 			path = CryptoHighway;
+			sourceTree = "<group>";
+		};
+		A11ADA0000000000000000A1 /* ReaderNisani */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A11ADA0000000000000000A2 /* Exceptions for "ReaderNisani" folder in "ReaderNisani" target */,
+			);
+			path = ReaderNisani;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -78,6 +118,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A11ADA0000000000000000A6 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -86,6 +133,7 @@
 			children = (
 				3D4136592F947A29002BB1E7 /* CryptoHighwaySynced.storekit */,
 				04D2A61C2E5F1B1D005DC4EF /* CryptoHighway */,
+				A11ADA0000000000000000A1 /* ReaderNisani */,
 				04D9DF6C2E9906F600D7210A /* Frameworks */,
 				04D2A61B2E5F1B1D005DC4EF /* Products */,
 			);
@@ -95,6 +143,7 @@
 			isa = PBXGroup;
 			children = (
 				04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */,
+				A11ADA0000000000000000A4 /* ReaderNisani.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -118,10 +167,12 @@
 				04D2A6172E5F1B1D005DC4EF /* Frameworks */,
 				04D2A6182E5F1B1D005DC4EF /* Resources */,
 				045AD2762F275CE100FA6E55 /* Embed Frameworks */,
+				A11ADA0000000000000000AB /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A11ADA0000000000000000AD /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				04D2A61C2E5F1B1D005DC4EF /* CryptoHighway */,
@@ -142,6 +193,26 @@
 			productReference = 04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A11ADA0000000000000000A3 /* ReaderNisani */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A11ADA0000000000000000A8 /* Build configuration list for PBXNativeTarget "ReaderNisani" */;
+			buildPhases = (
+				A11ADA0000000000000000A5 /* Sources */,
+				A11ADA0000000000000000A6 /* Frameworks */,
+				A11ADA0000000000000000A7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A11ADA0000000000000000A1 /* ReaderNisani */,
+			);
+			name = ReaderNisani;
+			productName = ReaderNisani;
+			productReference = A11ADA0000000000000000A4 /* ReaderNisani.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -153,6 +224,9 @@
 				LastUpgradeCheck = 1640;
 				TargetAttributes = {
 					04D2A6192E5F1B1D005DC4EF = {
+						CreatedOnToolsVersion = 16.4;
+					};
+					A11ADA0000000000000000A3 = {
 						CreatedOnToolsVersion = 16.4;
 					};
 				};
@@ -181,12 +255,20 @@
 			projectRoot = "";
 			targets = (
 				04D2A6192E5F1B1D005DC4EF /* CryptoHighway */,
+				A11ADA0000000000000000A3 /* ReaderNisani */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		04D2A6182E5F1B1D005DC4EF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A11ADA0000000000000000A7 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -203,9 +285,71 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A11ADA0000000000000000A5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A11ADA0000000000000000B0 /* ReaderNisanAttributes.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		A11ADA0000000000000000AD /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A11ADA0000000000000000A3 /* ReaderNisani */;
+			targetProxy = A11ADA0000000000000000AE /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		A11ADA0000000000000000A9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 272;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ReaderNisani/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ReaderNisani;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway.gorsel.nisan;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A11ADA0000000000000000AA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 272;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ReaderNisani/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ReaderNisani;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway.gorsel.nisan;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		04D2A62E2E5F1B1E005DC4EF /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -429,6 +573,15 @@
 			buildConfigurations = (
 				04D2A62E2E5F1B1E005DC4EF /* Debug */,
 				04D2A62F2E5F1B1E005DC4EF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A11ADA0000000000000000A8 /* Build configuration list for PBXNativeTarget "ReaderNisani" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A11ADA0000000000000000A9 /* Debug */,
+				A11ADA0000000000000000AA /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
