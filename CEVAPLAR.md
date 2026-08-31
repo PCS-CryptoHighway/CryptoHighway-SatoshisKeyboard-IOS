@@ -4,6 +4,20 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-30 (34. tur) · K40: göz ayar dökümü + üç acımasız cevap
+
+**1) MEVCUT AYAR (müdahale haritası):** sıfır noktası=ekrana girişteki tutuş · yön=TERS (sağa yatır→göz sola; dünya-sabit illüzyon) · tam menzil ~29° yamuklukta · menzil ekranın yatay ±%42 / dikey ±%34'ü (kenardan %5 içeride durur) · süzülme her karede %18 · Omegatsu'da menzil kuyu içine (±%2). Her kalem tek satırda ayarlanır — müdahale kalemini söyle.
+
+**2) "LFA'da değil başka sayfalarda mı çıksa?" — EVET, fikrin daha güçlü:** seans odak anı (gezen göz dikkat dağıtır; baskı orada usta-yaklaşmasında). Trib, KAÇTIĞIN sayfalarda doğar: menü/market/profilde göz takipte → "nereye gidersen git peşindeyim". Bedel: göz kök katmana taşınır (orta iş; onayınla kurulur).
+
+**3) "Başka uygulamalarda da sürse?" — İMKÂNSIZ:** iOS başka uygulamaların üstüne çizime izin vermez (Apple duvarı). Olabilen: bildirim, widget, ve ↓
+
+**4) "Dynamic Island?" — MÜMKÜN ama canlı takip DEĞİL:** Live Activity ile göz adaya konur ve uygulama kapalıyken bile saatlerce durur (tek meşru "dışarıda var olma" yolu). Sınır: ada canlı sensör dinleyemez — jiroskop takibi adada olmaz; olabilecek: durum değiştiren GÖZ-NİŞANI (açık/yarı/soğuk). Ayrı teslim, orta boy iş.
+
+**ÖNERİLEN SIRA:** önce 2 (sıfır altyapı, en büyük trib) → sonra Island Nişanı. Onay bekliyor.
+
+---
+
 ## 2026-08-30 (33. tur) · K37: YEDİ CEVAP + "STARING AT YOU" BASKISI İNŞA EDİLDİ
 
 **1) BASKI BAKIŞI — idrak edildi ve kuruldu (CH Görsel'e iniyor):** İstediğin sevimli takip değil, İZLENDİĞİNİ BİLMEK. Yeni bakış üç katmanlı:
