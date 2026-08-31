@@ -4,6 +4,16 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K56: THE GATE'in görünen yüzü TELEFONDA — bedel artık gözle görülür
+
+**NE KURULDU (Bedel — vizyonun 3. sistemi):** Günün zihin eğitimi karşılanmadıysa OYUNUN TAMAMI soluk/gri durur (okunur ama cansız — güzel hal kilitli); TrueMind gününü tamamladığın AN dünya 1.4 saniyelik törensel bir geçişle RENKLENİR. Katlandığın bedelin ödülü artık gözle görünür.
+
+**TELEFONDA NASIL GÖRÜRSÜN:** Bugünün TrueMind planı tamamsa dünya renkli açılır (fark yok). Tamam değilse: oyun soluk açılır → Dojo'ya git, günü tamamla → dünyanın gözünün önünde canlandığını gör. (Misafir/eğitimsiz hesap hiç solmaz — bedel yalnız eğitimi olana.)
+
+**BİLEREK YAPILMADI:** Vizyonda "gri ve SESSİZ" der; ses kısmayı bu teslime koymadım — ayrıca hükmünü isterim ("gri yeterli mi, ses de kısılsın mı?").
+
+---
+
 ## 2026-08-31 · K55: Eksikler kapatıldı — 86 sayfa, bu sefer KODDAN
 
 **NE DEĞİŞTİ:** Envanteri artık ekran karesinden değil, sayfayı çizen KODUN kendisinden çıkardım. Eklenenler (numaralar 1-66 SABİT kaldı, yeniler sona):

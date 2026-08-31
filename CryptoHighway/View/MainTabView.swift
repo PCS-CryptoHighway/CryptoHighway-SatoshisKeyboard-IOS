@@ -67,6 +67,13 @@ struct MainTabView: View {
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
 
     @State private var showSidebar = false
+    // K56 · THE GATE görünen yüzü — "bedel" (VIZYON §3): günün zihin
+    // eğitimi karşılanmadıysa DÜNYA SOLUK; karşılandığı an RENKLENİR.
+    // build-214 mührü korunur: VM observe YOK — K36 gateChanged event
+    // köprüsü kökün KENDİ state'ini sürer (yalnız gerçek geçişte post).
+    // Default RENKLİ: eğitimi olmayan/misafir cezalandırılmaz; ilk fetch
+    // gerekirse soldurur.
+    @State private var dunyaRenkli = true
     @State private var showToast: Bool = false
     @State private var toastTitle: String = ""
     @State private var toastDeepLink: String = ""
@@ -453,6 +460,22 @@ struct MainTabView: View {
             // sayfasındaki kalsın, başka sayfada istemiyorum — zaten
             // Dynamic Island olacak"). Usta seans-dışında Island
             // Nişanı'yla var olur; sayfalara göz konmaz.
+            // K56 · THE GATE — bedel görünür olur: eğitim bekliyorsa
+            // dünya grileşir (tam ölü değil — oyun okunur kalır), plan
+            // karşılanınca 1.4s törensel canlanma. SIMULATED etiketi
+            // METİN katmanıdır, gri tonda da birebir okunur (3.1.5a).
+            .saturation(dunyaRenkli ? 1.0 : 0.18)
+            .onReceive(
+                NotificationCenter.default.publisher(for: .gateChanged)
+            ) { note in
+                guard let acik = note.object as? Bool,
+                      acik != dunyaRenkli else { return }
+                // RDL sözlüğünden: dünya-canlanması bir TÖRENDİR (zarf
+                // açılışıyla aynı token; ham süre icat edilmez).
+                RDLMotion.akici(RDLMotion.ceremony) {
+                    dunyaRenkli = acik
+                }
+            }
             .environment(\.openSidebar, { showSidebar = true })
             .gesture(
                 DragGesture(minimumDistance: 50, coordinateSpace: .global)
