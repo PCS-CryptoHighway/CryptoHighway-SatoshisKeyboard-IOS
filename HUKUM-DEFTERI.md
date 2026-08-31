@@ -388,7 +388,7 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 ### Tur K56 — "Tamam ilerle" → THE GATE görünen yüzü (2026-08-31)
 **HÜKÜM:** "Tamam ilerle."
 **TEŞHİS:** Harita (86 sayfa) kabul; sıradaki önü açık inşa işi THE GATE'in görünen yüzü (VIZYON §3 "Bedel", YAMA 3; K36 sinyal köprüsü hazırdı, kök bağı eksikti). Island Apple-hesabı, FPS avı ekran-verisi beklediğinden sıra doğal olarak buradaydı.
-**YAPILAN:** MainTabView köküne `dunyaRenkli` state + `.saturation(renkli ? 1.0 : 0.18)` + gateChanged onReceive (yalnız gerçek geçişte, 1.4s easeInOut törensel canlanma/soluş). build-214 mührü korunur (VM observe yok — event köprüsü). Varsayılan RENKLİ (misafir/eğitimsiz cezalandırılmaz; ilk fetch gerekirse soldurur). SIMULATED etiketi metin katmanı — gri tonda birebir okunur (3.1.5a çiti). Ses kısma (vizyondaki "sessiz") BİLEREK bu teslimde yok — ayrı hüküm ister. Release telefona kuruldu.
+**YAPILAN:** MainTabView köküne `dunyaRenkli` state + `.saturation(renkli ? 1.0 : 0.18)` + gateChanged onReceive (yalnız gerçek geçişte, RDL tören temposunda (ceremony, 0.9s) canlanma/soluş — nöbet ham süreyi reddetti, sözlük tokenına dönüldü). build-214 mührü korunur (VM observe yok — event köprüsü). Varsayılan RENKLİ (misafir/eğitimsiz cezalandırılmaz; ilk fetch gerekirse soldurur). SIMULATED etiketi metin katmanı — gri tonda birebir okunur (3.1.5a çiti). Ses kısma (vizyondaki "sessiz") BİLEREK bu teslimde yok — ayrı hüküm ister. Release telefona kuruldu.
 
 ## YASAKLAR (bir daha yapılmayacaklar)
 - **YENİ-İSİM ALARMI (K35):** Emirde DAHA ÖNCE HİÇ GEÇMEMİŞ bir isim/kavram belirirse ("CH Anatomi" gibi) inşaya GİRİLMEZ — önce tek teyit sorusu sorulur. Yeni isim = belirsizlik sinyalidir; sorgusuz koşmak yazım kaymasını ürüne çevirir.
