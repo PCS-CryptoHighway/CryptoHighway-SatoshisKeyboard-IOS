@@ -59,6 +59,10 @@ struct LFAOmegatsuResultHost: View {
     @AppStorage("tme.ceremony.standLifetime") private var tmeStandLifetime: Int = 0
     /// Adlandırmanın GÖSTERİLDİĞİ gün — "günde en fazla 1" (§1042) burada çivili.
     @AppStorage("tme.ceremony.seenDay") private var tmeGorulenGun: String = ""
+    /// MAKRO ARK — taban 1 (STABLE) ve 4 çentik: sunucu susarsa bile yay
+    /// boş çizilmez (§7 ZeroLaw). `notchCount` sunucudan gelir, TÜRETİLMEZ.
+    @AppStorage("tme.ceremony.arcPhase") private var tmeArkFazi: Int = 1
+    @AppStorage("tme.ceremony.arcNotches") private var tmeArkCentik: Int = 4
 
     /// Tören TME'yi konuşmalı mı: satır VAR, gün BİLİNİYOR ve o gün HENÜZ
     /// konuşulmadı. Üçü birden — biri eksikse tören susar (boş satır çizmek,
@@ -843,6 +847,20 @@ struct LFAOmegatsuResultHost: View {
                             // (§7), daima ŞEKİL. `lifetime == 0` iken şerit HİÇ
                             // doğmaz: kalıcı karanlık bir pip ayna değil,
                             // erişilemez bir hedeftir (§6b.9).
+                            // 🥇 MAKRO ARK — oturuşun ŞEKLİ (V5 §769'un "ark
+                            // şeridi"). Duruş şeridinin ÜSTÜNDE: ark oturuşun
+                            // NASIL gittiğini, pip şeridi KAÇ KEZ durduğunu
+                            // söyler — biri tempo, diğeri sebat.
+                            // ⚠ Faz rakam olarak BASILMAZ; dolu çentik sayısı
+                            // olarak görünür (§7 · Kural 6 "SAYMA YOK").
+                            Text(verbatim: TrueMind.standArc(
+                                phase: tmeArkFazi,
+                                notchCount: tmeArkCentik
+                            ))
+                            .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
+                            .tracking(1.2)
+                            .foregroundStyle(chainTitleAccent.opacity(0.85))
+
                             if tmeStandLifetime >= 1 {
                                 Text(verbatim: TrueMind.sittingPips(
                                     reached: tmeStandRun,

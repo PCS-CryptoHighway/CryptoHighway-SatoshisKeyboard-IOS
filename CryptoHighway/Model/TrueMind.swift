@@ -125,6 +125,23 @@ struct TmeStand: Decodable {
     let chainOpen: Bool
 }
 
+/// 🥇 MAKRO ARK — oturuşun ŞEKLİ (V5 §6b). **Deftere girmez, yalnız HİS.**
+///
+/// `phase` günün gördüğü en yüksek faz (1..5):
+/// `1 STABLE · 2 ACCELERATING · 3 İLK DURUŞ · 4 BURST · 5 MONO LOOP`
+///
+/// ⚠ `notchCount` **sunucudan gelir, istemci TÜRETMEZ.** `standLifetime == 0`
+/// iken 4'tür ve İLK DURUŞ çentiği hiç render edilmez — boş bir yuva değil,
+/// **YOK**. Kazanılmamış bir basamağı karanlık göstermek onu erişilebilir
+/// sanmaya yol açar; bu, oyunun "kazanılmamış rozet basılmaz" kanonu.
+///
+/// ⚠ Ve faz **rakam olarak basılmaz** (§7 · Kural 6 "SAYMA YOK") — yayın
+/// dolu çentik sayısı olarak görünür.
+struct TmeArc: Decodable {
+    let phase: Int
+    let notchCount: Int
+}
+
 struct TmeHome: Decodable {
     let available: Bool
     let serverNow: String?
@@ -137,6 +154,8 @@ struct TmeHome: Decodable {
     let forecast: TmeForecast
     /// 🥇 THE STANDING — bkz. `TmeStand`. `lifetime == 0` iken bölüm çizilmez.
     let stand: TmeStand
+    /// 🥇 MAKRO ARK — bkz. `TmeArc`. Oturuşun şekli; puana asla dokunmaz.
+    let arc: TmeArc
     /// Yüzeyde TAM BİR TANE. Sunucu üretir; istemci seçmez, sıralamaz, çevirmez.
     let askLine: String
     /// 🥇 ADLANDIRMA — deneyimden SONRA isimlendirir (V5 §1042: "günde en fazla 1,
@@ -200,6 +219,48 @@ enum TrueMind {
         return String(repeating: "● ", count: dolu)
             .appending(String(repeating: "○ ", count: target - dolu))
             .trimmingCharacters(in: .whitespaces)
+    }
+
+    /// 🥇 MAKRO ARK ŞERİDİ — oturuşun şekli, V5 §6b.6'nın çentik grameriyle.
+    ///
+    /// `▁ ▂ ▄ █ ▓` — yükselen bir yay. Dolu çentikler yaşanmış fazlar,
+    /// boş olanlar `·` ile durur.
+    ///
+    /// 🔴 İKİ KURAL, İKİSİ DE ŞEKLİN İÇİNDE:
+    /// **①** `notchCount` **SUNUCUDAN GELİR** — istemci `standLifetime`den
+    ///    yeniden türetmez. İki katmanda iki eşik bir gün sessizce ayrışır
+    ///    (bu deponun en pahalı kusur ailesi).
+    /// **②** `notchCount == 4` iken İLK DURUŞ çentiği (`▄`) **hiç doğmaz** —
+    ///    boş bir yuva değil, YOK. Kazanılmamış bir basamağı karanlık
+    ///    göstermek onu erişilebilir sanmaya yol açar.
+    ///
+    /// ⚠ **Hiçbir zaman boş değildir:** en kötü hâl tek dolu çentiktir
+    /// (STABLE); asla `0`, asla `—` (§7 ZeroLaw).
+    static func standArc(phase: Int, notchCount: Int) -> String {
+        let besli = ["▁", "▂", "▄", "█", "▓"]
+        // 4 çentikli yay İLK DURUŞu (index 2) ATLAR — silmez, hiç doğurmaz.
+        let glifler = notchCount >= 5 ? besli : [besli[0], besli[1], besli[3], besli[4]]
+
+        // Faz index'i (1..5) → bu yaydaki DOLU çentik sayısı. 4 çentikli yayda
+        // faz 3 (İLK DURUŞ) erişilemez olduğu için 4 ve 5 bir basamak iner.
+        //
+        // ⚠ VE FAZ 3 BU YAYDA BİR TUTARSIZLIKTIR (sunucuda `standPhase >= 3`
+        // ancak `creditStandProof`tan gelir ve o `standLifetime`ı ≥1 yapar,
+        // yani yay 5 çentiğe çıkar). Yine de savunma yazılı: faz 3 gelirse
+        // **2'de durulur** — BURST çentiğini yakmak, YAŞANMAMIŞ bir fazı
+        // yaşanmış göstermek olurdu. Belirsizlikte daima ALT basamak.
+        let dolu: Int
+        if notchCount >= 5 {
+            dolu = min(max(1, phase), 5)
+        } else if phase >= 4 {
+            dolu = min(phase - 1, 4)
+        } else {
+            dolu = min(max(1, phase), 2)
+        }
+
+        return glifler.enumerated()
+            .map { i, g in i < dolu ? g : "·" }
+            .joined(separator: " ")
     }
 
     /// Borç kademesinin RDL rengi — sunucunun `tier` dizesinden, istemci

@@ -70,6 +70,10 @@ final class TrueMindViewModel: ObservableObject {
     static let ceremonyDayKey = "tme.ceremony.dayKey"
     static let ceremonyStandRunKey = "tme.ceremony.standRun"
     static let ceremonyStandLifetimeKey = "tme.ceremony.standLifetime"
+    /// MAKRO ARK — oturuşun şekli. `notchCount` SUNUCUDAN taşınır; istemci
+    /// onu `standLifetime`den yeniden TÜRETMEZ (iki eşik bir gün ayrışır).
+    static let ceremonyArcPhaseKey = "tme.ceremony.arcPhase"
+    static let ceremonyArcNotchesKey = "tme.ceremony.arcNotches"
 
     /// TME'nin son hâlini törene taşır. Yalnız DÜZ DEĞER yazar — gözlem yok.
     private func yayinlaTorenKopru(_ h: TmeHome) {
@@ -78,6 +82,8 @@ final class TrueMindViewModel: ObservableObject {
         d.set(h.dayKey ?? "", forKey: Self.ceremonyDayKey)
         d.set(h.stand.run, forKey: Self.ceremonyStandRunKey)
         d.set(h.stand.lifetime, forKey: Self.ceremonyStandLifetimeKey)
+        d.set(h.arc.phase, forKey: Self.ceremonyArcPhaseKey)
+        d.set(h.arc.notchCount, forKey: Self.ceremonyArcNotchesKey)
     }
 
     /// Defter tazelemesi — 60 sn pencere (fırtına üretmez).
