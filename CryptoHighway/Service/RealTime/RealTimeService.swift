@@ -565,6 +565,25 @@ public final class RealTimeService: NSObject {
     private var desiredPresence: Bool = false
     private var desiredPnlPositionIds: [String] = []
 
+    // MARK: - LFA Tap Outbox (Plan §61 — biyolojik input kaybı fix)
+    //
+    // User raporu: "4 defa tikladigim halde sadece 1 defa onegetsu atmisim gibi
+    // davraniyor". Kök neden: `sendLFAAction` socket kopukken tap'i sessizce
+    // `return` ile ÇÖPE ATIYORDU. Log'da WS saniyede bir kopup yeniden
+    // bağlanıyor ("Socket is not connected" + reconnect döngüsü) → o
+    // pencerelerde atılan HER tap kayboluyordu.
+    //
+    // Çözüm: tap'i drop etme, FIFO kuyruğa al. Bağlantı geri gelince (didOpen →
+    // subscribeDesired) sırayla flush et. Payload'daki `timestamp` tap ANINDA
+    // damgalanır — server biyolojik sırayı ve aralığı olduğu gibi görür,
+    // APS hesabı bozulmaz.
+    //
+    // Cap: 240 tap. Biyolojik tavan ~35 APS; 240 ≈ 7 saniyelik kesintisiz
+    // maksimum tempo. Bundan uzun kopmada en ESKİ tap düşer (yeni tap'ler
+    // korunur) — kullanıcının son hareketleri her zaman kazanır.
+    private var lfaOutbox: [LFAActionMessage] = []
+    private let lfaOutboxCap = 240
+
     // MARK: Public API
 
     public func connect() {
@@ -755,18 +774,51 @@ public final class RealTimeService: NSObject {
     }
 
     public func sendLFAAction(_ action: LFAAction) {
+        // Plan §61 — timestamp TAP ANINDA damgalanır (workQueue'ya girmeden
+        // önce). Kuyrukta beklese bile server tap'in gerçek zamanını görür;
+        // APS/combo penceresi kaymaz.
+        let msg = LFAActionMessage(
+            payload: LFAActionPayload(
+                action: action,
+                timestamp: Date().timeIntervalSince1970 * 1000
+            )
+        )
+
         workQueue.async { [weak self] in
             guard let self else { return }
+
+            // Plan §61 — bağlantı yoksa DROP ETME, kuyruğa al.
             guard self.task != nil, self.statePublisher.value == .connected else {
+                self.lfaOutbox.append(msg)
+                if self.lfaOutbox.count > self.lfaOutboxCap {
+                    // Cap aşıldı: en eski tap'i düşür, yenileri koru.
+                    self.lfaOutbox.removeFirst(self.lfaOutbox.count - self.lfaOutboxCap)
+                }
+                #if DEBUG
+                print("🟠 LFA tap QUEUED (offline) — outbox: \(self.lfaOutbox.count)")
+                #endif
                 return
             }
-            let msg = LFAActionMessage(
-                payload: LFAActionPayload(
-                    action: action,
-                    timestamp: Date().timeIntervalSince1970 * 1000
-                )
-            )
+
+            // Bağlantı var: önce birikmiş kuyruk, sonra bu tap → sıra korunur.
+            self.flushLFAOutboxLocked()
             self.sendJSON(msg)
+        }
+    }
+
+    /// Plan §61 — kuyruğu sırayla gönderir. YALNIZ workQueue içinden çağrılır.
+    /// Socket ölmüşse kuyruk olduğu gibi kalır (bir sonraki bağlantıda dener).
+    private func flushLFAOutboxLocked() {
+        guard !lfaOutbox.isEmpty else { return }
+        guard task != nil, statePublisher.value == .connected else { return }
+
+        let pending = lfaOutbox
+        lfaOutbox.removeAll(keepingCapacity: true)
+        #if DEBUG
+        print("🟢 LFA outbox FLUSH — \(pending.count) tap gönderiliyor")
+        #endif
+        for msg in pending {
+            sendJSON(msg)
         }
     }
 
@@ -874,6 +926,18 @@ public final class RealTimeService: NSObject {
                 topics: [.pcs, .activeMissions],
                 positionIds: desiredPnlPositionIds
             )
+        }
+
+        // Plan §61 — bağlantı geri geldi: kopukluk sırasında kuyruğa alınan
+        // tap'leri sırayla gönder. Bu satır olmadan outbox hiç boşalmaz.
+        //
+        // workQueue.async ZORUNLU: `subscribeDesired()` URLSession delegate'inden
+        // (didOpenWithProtocol) çağrılıyor ve session `delegateQueue: nil` ile
+        // kuruldu → delegate kendi background queue'sunda koşuyor. `lfaOutbox`
+        // tap yolunda workQueue'dan mutate ediliyor; iki queue'dan aynı array'e
+        // dokunmak data race demek. Hop ile tek sahip queue korunur.
+        workQueue.async { [weak self] in
+            self?.flushLFAOutboxLocked()
         }
     }
 
