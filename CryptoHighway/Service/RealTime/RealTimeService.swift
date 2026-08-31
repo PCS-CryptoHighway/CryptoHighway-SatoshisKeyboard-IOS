@@ -584,6 +584,20 @@ public final class RealTimeService: NSObject {
     private var lfaOutbox: [LFAActionMessage] = []
     private let lfaOutboxCap = 240
 
+    /// Plan §61 — outbox yaş sınırı. Server `lfa.socket.ts` tap'i
+    /// `Math.abs(serverNow - clientTs) > 30000` ise "stale" diye REDDEDER
+    /// (replay-attack koruması). Kuyrukta 30sn+ beklemiş tap'i göndermek
+    /// boşuna trafik + server warn log spam'i demek.
+    ///
+    /// 25sn eşiği 5sn güvenlik payı bırakır (flush anı ile server'ın
+    /// `Date.now()`'u arasındaki ağ gecikmesi + saat kayması için).
+    ///
+    /// Timestamp'i flush anında TAZELEMİYORUZ bilinçli olarak: tap'in gerçek
+    /// zamanını yalanlamak APS'yi şişirir — biyolojik ölçüm bozulur, anti-cheat
+    /// haklı olarak flag'ler. 25sn'den eski tap gerçekten kayıptır; sessizce
+    /// düşer (o kadar uzun kopmada zaten oyun oynanmıyor).
+    private let lfaOutboxMaxAgeMs: Double = 25_000
+
     // MARK: Public API
 
     public func connect() {
@@ -812,11 +826,20 @@ public final class RealTimeService: NSObject {
         guard !lfaOutbox.isEmpty else { return }
         guard task != nil, statePublisher.value == .connected else { return }
 
-        let pending = lfaOutbox
+        let queued = lfaOutbox
         lfaOutbox.removeAll(keepingCapacity: true)
+
+        // Plan §61 — server'ın 30sn stale guard'ını geçemeyecek tap'leri ELE.
+        // Göndermek boşuna: server `return` eder, sadece warn log üretir.
+        let nowMs = Date().timeIntervalSince1970 * 1000
+        let pending = queued.filter { nowMs - $0.payload.timestamp <= lfaOutboxMaxAgeMs }
+
         #if DEBUG
-        print("🟢 LFA outbox FLUSH — \(pending.count) tap gönderiliyor")
+        let dropped = queued.count - pending.count
+        print("🟢 LFA outbox FLUSH — \(pending.count) tap gönderiliyor"
+              + (dropped > 0 ? " (⚫️ \(dropped) tap 25sn+ eski, düşürüldü)" : ""))
         #endif
+
         for msg in pending {
             sendJSON(msg)
         }
