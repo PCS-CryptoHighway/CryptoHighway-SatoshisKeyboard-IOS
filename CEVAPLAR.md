@@ -4,6 +4,30 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-30 (33. tur) · K37: YEDİ CEVAP + "STARING AT YOU" BASKISI İNŞA EDİLDİ
+
+**1) BASKI BAKIŞI — idrak edildi ve kuruldu (CH Görsel'e iniyor):** İstediğin sevimli takip değil, İZLENDİĞİNİ BİLMEK. Yeni bakış üç katmanlı:
+- Seans derinleştikçe bakış hem UZUYOR hem YAPIŞKANLAŞIYOR — boşta tembel süzülme; Omegatsu'da kaçış yok (av izleyen bakış: acele etmez, bırakmaz)
+- **"Hareketini gördüm" dili:** sen kımıldadıkça göz KESKİNLEŞİYOR — ışık halkası daralıyor (odak), çekirdek sertleşiyor; durunca sakin nabza dönüyor. Baskıyı gözün kendisi söylüyor.
+- Figür yine heykel gibi ASİL (K30) — yalnız göz yaşıyor.
+
+**2) "Zincir" = TRUE MIND zinciri** (zihin eğitimi günlük zinciri; daily-challenge değil). **Leaderboard notun AYRIŞTIRILDI:** gerçek-zamanlılık + ödül dağıtımı = CANLI/backend işi — o benim alanım değil, canlı tarafın ajanına iletmelisin. GÖRSEL kusur (ödülün NE olduğunun gösterilmemesi, ödül-geliş deneyimi) = benim BACKLOG'umda; çağırınca cephe açarım.
+
+**3) Zarf töreni = HER TAKVİM GÜNÜNÜN ilk Dōjō girişinde bir kez.** Aynı gün sonraki girişler sade; ertesi sabah yine gelir.
+
+**4) Mühür açıklaması (oyuncu diliyle):** True Mind özelliği hesabında sunucuca AÇIK değilse mühür bilerek gizli (sistemin kendi perdesi — bozukluk değil). Aktivite'de TME kartını görüyorsan sende açıktır → mühür de Dōjō'da olmalı; kartı görüp mührü görmüyorsan İŞTE O ZAMAN hata var, söyle.
+
+**5) FPS — HÜKMÜN ALINDI: AV AKTİF.** Kökten çözüm ölçümle başlar (kör optimizasyon, görseldeki kakofoni hatasının performans versiyonu olur). Senden TEK veri: FPS sayacı açıkken düşüşü EN ÇOK hangi ekran(lar)da görüyorsun? (Terminal / Dōjō / LFA koşusu / Crypto / her yerde). Cevabınla ölçümlü avı açıyorum.
+
+**6) "Hangi uyanış" = AÇILIŞ töreni:** uygulama açılınca karanlık → kalp atışı → mantranın harf harf yanışı. Yeni görselini ben cihazda göremedim (test odası gizemi) — sen her açılışta görüyorsun: iyi mi, bozuk mu?
+
+**7) VAY ALMIŞLAR LİSTESİ + SEBEP:**
+- **VAY BE:** sayının canlanması · uçan rakamlar · parmak tıkları · şiddet ölçeği
+- **BİRAZ VAY:** kopma flaşı (gidince üzüldün — yokluk testi) · **BİRAZ İYİ:** şok çizgileri · **ANLAMLI:** kor hikâyesi, buz ışıltısı
+- **ORTAK SEBEP (tespit):** hepsi eylemine ANINDA, OKUNUR, KİŞİSEL cevap veriyor (bastığın rakam uçar; flaş "koptu" der) ve sade sahnede tek başına parlıyor. Vay olmayanların ortak paydası: pasif dekor — eyleme cevap vermiyor. **FORMÜL artık defterde:** VAY = eylemine dünyanın anında, okunur, kişisel tepkisi. Bundan sonra her inşa bu formüle vurulacak.
+
+---
+
 ## 2026-08-30 (32. tur) · K34 + KARIŞIKLIK NOTU: "CH Anatomi" ikonu telefonda — ama istek başka ajana aitmiş
 
 **Ne oldu:** "CH Anatomi build'i attın mı?" mesajını bu projenin işi sanıp kendi yorumumla kurdum: telefonunda artık **CH Anatomi** ikonu var — açınca PBE vitrininin TEŞHİR ODASI (altta RAKAM/USTA düğmeleri; Terminal anatomisi otomatik akar, usta faz döngüsüyle yaklaşır, mühür provası). CH Görsel oyuncu yolu birebir aynı; Anatomi ayrı kimlik (com.pcs.cryptohighway.anatomi). Kod GitHub'ta (0800c874). Sonra öğrendim: mesaj "Anatomi çalışan BAŞKA bir ajana" yazılacakmış; "dur" da ona aitmiş.

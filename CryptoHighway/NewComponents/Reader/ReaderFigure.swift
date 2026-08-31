@@ -148,16 +148,25 @@ struct ReaderFigure: View {
         let eyeC = CGPoint(
             x: cx + w * 0.035 + gaze.dx * w * 0.022,
             y: faceC.y + gaze.dy * h * 0.014)
+        // K37-a — "HAREKETİNİ GÖRDÜM": sen kımıldadıkça (|gaze| büyür)
+        // göz KESKİNLEŞİR — halo daralır (odak), çekirdek sertleşir;
+        // durunca nabız diline döner. İzlendiğini gözün kendisi söyler.
+        let dikkat = min(1, max(abs(gaze.dx), abs(gaze.dy)))
+        let haloR = w * 0.045 * (1 - 0.35 * dikkat)
         let halo = Path(ellipseIn: CGRect(
-            x: eyeC.x - w * 0.045, y: eyeC.y - w * 0.045,
-            width: w * 0.09, height: w * 0.09))
+            x: eyeC.x - haloR, y: eyeC.y - haloR,
+            width: haloR * 2, height: haloR * 2))
         ctx.fill(halo, with: .radialGradient(
-            Gradient(colors: [accent.opacity(0.5 * gazePulse), accent.opacity(0)]),
-            center: eyeC, startRadius: 0, endRadius: w * 0.045))
+            Gradient(colors: [
+                accent.opacity((0.5 + 0.35 * dikkat) * gazePulse),
+                accent.opacity(0),
+            ]),
+            center: eyeC, startRadius: 0, endRadius: haloR))
         let core = Path(ellipseIn: CGRect(
             x: eyeC.x - w * 0.018, y: eyeC.y - w * 0.007,
             width: w * 0.036, height: w * 0.014))
-        ctx.fill(core, with: .color(.white.opacity(0.9 * gazePulse)))
+        ctx.fill(core, with: .color(.white.opacity(
+            min(1, (0.9 + 0.25 * dikkat) * max(gazePulse, dikkat)))))
 
         // Omuzlar — kapüşonun altına BİTİŞİK (ilk karede havada asılıydı) ve
         // siyah zeminde GÖRÜNÜR (siyaha inen gradyan omuzu yutuyordu; artık

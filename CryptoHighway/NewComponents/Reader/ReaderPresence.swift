@@ -40,6 +40,10 @@ extension Notification.Name {
 @MainActor
 final class GazeMotion: ObservableObject {
     @Published private(set) var gaze: CGVector = .zero
+    /// K37-a — BASKI: takip şiddeti (menzil çarpanı) ve kilitlenme hızı
+    /// dışarıdan (faz) sürülür — seans derinleştikçe bakış YAPIŞKANLAŞIR.
+    var gain: CGFloat = 1.0
+    var lockSpeed: CGFloat = 0.14
     private let manager = CMMotionManager()
     private var neutral: (roll: Double, pitch: Double)?
 
@@ -56,13 +60,15 @@ final class GazeMotion: ObservableObject {
             // K31 — YÖN TERS: telefon sağa yatınca BAKAN ekrana göre sola
             // kayar; göz ONA döner ("bakanı izliyor" illüzyonu, sıfır ek
             // şarj — yönetmen: "hangisi şarjı az yiyorsa o").
+            // K37-a — gain: baskı bakışının menzili (faz sürer).
             let hedef = CGVector(
-                dx: max(-1, min(1, -(a.roll - n.roll) / 0.5)),
-                dy: max(-1, min(1, -(a.pitch - n.pitch) / 0.5)))
-            // Üstel yumuşatma — bakış süzülür, titremez.
+                dx: max(-1, min(1, -(a.roll - n.roll) / 0.5 * self.gain)),
+                dy: max(-1, min(1, -(a.pitch - n.pitch) / 0.5 * self.gain)))
+            // Üstel yumuşatma — av izleyen bakış: acele etmez, bırakmaz.
+            // lockSpeed fazla artar: yüksek fazda kilitlenme hızlanır.
             self.gaze = CGVector(
-                dx: self.gaze.dx + (hedef.dx - self.gaze.dx) * 0.18,
-                dy: self.gaze.dy + (hedef.dy - self.gaze.dy) * 0.18)
+                dx: self.gaze.dx + (hedef.dx - self.gaze.dx) * self.lockSpeed,
+                dy: self.gaze.dy + (hedef.dy - self.gaze.dy) * self.lockSpeed)
         }
         #endif
     }
@@ -105,8 +111,26 @@ struct ReaderPresence: View {
         }
     }
 
+    /// K37-a — BASKI eşlemesi ("staring at you — feel the pressure"):
+    /// seans derinleştikçe bakış hem UZAR (gain) hem YAPIŞKANLAŞIR
+    /// (lockSpeed). Idle'da tembel süzülme; Omegatsu'da kaçış yok.
+    private var baski: (gain: CGFloat, lock: CGFloat) {
+        switch phase {
+        case .idle: return (0.6, 0.10)
+        case .active: return (1.0, 0.16)
+        case .ultimate: return (1.35, 0.24)
+        case .omegatsu: return (1.6, 0.30)
+        }
+    }
+
     var body: some View {
         let paused = !EffectsSettings.ambientOn || reduceMotion
+        // K37-a — faz her çizimde baskı ayarlarını motora işler (COARSE:
+        // değerler yalnız faz değişince farklılaşır; atama ucuz).
+        let _ = {
+            gazeMotion.gain = baski.gain
+            gazeMotion.lockSpeed = baski.lock
+        }()
         TimelineView(.animation(
             minimumInterval: EffectsSettings.ambientMinInterval(
                 maxFPS: EffectsSettings.maxFPS, floor: 1.0 / 30.0),
