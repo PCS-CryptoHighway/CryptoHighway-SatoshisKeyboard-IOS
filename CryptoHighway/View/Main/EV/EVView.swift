@@ -239,8 +239,12 @@ struct EVView: View {
             // Bileşen yazılmış, bitmiş ve bugüne kadar hiçbir ekranda mount
             // edilmemişti (tek referansı kendi #Preview'ıydı) — EV onu sahneye
             // çıkarır. Sıfırdan yazılmadı; yerine kondu.
-            Text(verbatim: "KART-BISECT")
-                .frame(height: 90)
+            // 🔴 BURAYA `.fixedSize(horizontal: false, vertical: true)` KOYMAK
+            // TÜM EKRANIN DOKUNUŞUNU KESİYOR (2026-08-30, ters bisect kanıtı:
+            // çalışan bir ekranın kopyasına SADECE bu satır eklendi, anında öldü).
+            // A.1'de metin binmesini önlemek için konmuştu; bedeli tüm ekranın
+            // sağırlaşmasıydı. Metin binmesi KARTIN İÇİNDE çözülür.
+            InstantComboView()
 
             // Bilinçli giriş kapısı — kart büyümesini (A.4) beklemeden de
             // odaya girebilmek için. Kart dokunuşu ile AYNI yere varır.
