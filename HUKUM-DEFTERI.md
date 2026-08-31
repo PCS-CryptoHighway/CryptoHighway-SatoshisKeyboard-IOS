@@ -330,7 +330,12 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 ### Tur K44 — Konum hükmü: göz LFA'daki YERİNDE (2026-08-31)
 **HÜKÜM:** "diger sayfalarda da tam oalrak LFA da durdugu yerde dursun orada calissin movement tribi izlenme tribi ... su an mesela hiza olarak ekranin baska yerine denk geliyor LFA daki gibi istiyorum"
 **TEŞHİS:** K43'te menzili düzelttim ama TABAN noktasını kendi kafamdan üst-ortaya (h*0.12) koymuştum — LFA'daki gözün gerçek ekran hizasından farklı. Yönetmenin istediği: göz her sayfada LFA'daki figür-gözünün TAM koordinatında dursun → sayfalar arasında göz "hep aynı yerde duran TEK varlık" olur (süreklilik + izlenme tribi; figür görünmese de göz oradadır — usta hiç gitmemiştir).
-**YAPILAN:** `WanderingEye` konumu LFA formülünün BİREBİRİ yapıldı: w_fig=min(w*0.52,h*0.48), h_fig=w_fig*1.077; taban x=w*0.5+w_fig*0.035, y=h*0.12+h_fig*0.37 + nefes salınımı (bob, aynı sinüs); menzil K43 oranları w_fig/h_fig cinsinden. Artık hiza, salınım, kayma — üçü de LFA'dakiyle aynı.
+**YAPILAN:** `WanderingEye` konumu LFA formülünün BİREBİRİ yapıldı: w_fig=min(w*0.52,h*0.48), h_fig=w_fig*1.077; taban x=w*0.5+w_fig*0.035, y=h*0.12+h_fig*0.37 + nefes salınımı (bob, aynı sinüs); menzil K43 oranları w_fig/h_fig cinsinden. Artık hiza, salınım, kayma — üçü de LFA'dakiyle aynı. *(K45'te yetersiz çıktı — formül kopyası çerçeve/ölçek farklarını taşımıyordu.)*
+
+### Tur K45 — Konum düzeltmesi: hesap değil, GERÇEĞİN KENDİSİ (2026-08-31)
+**HÜKÜM:** "Hayir LFA daki yeri dogru olan / sen diger sayfalari yine yanlis yapmissin"
+**TEŞHİS:** K44'te LFA formülünü KOPYALADIM ama iki fark hesapta yoktu: (1) LFA sahnesi tam-ekran çerçevede yaşıyor (`ignoresSafeArea`), gezgin gözün katmanı ise durum çubuğu altından ölçüyordu; (2) LFA'da figür faz ölçeğiyle (%90 idle) çizili — gözün gerçek yeri ölçekli. İki kayma üst üste → göz diğer sayfalarda başka hizaya düşüyordu. DERS: formül kopyası kırılgandır; iki ayrı sayfanın cetveli hiç aynı olmayabilir.
+**YAPILAN:** Taklit çöpe — GERÇEK-KONUM KÖPRÜSÜ kuruldu: LFA'daki figür gözü her karede GERÇEK global ekran koordinatını `WanderingEyeGate.eyeBaseGlobal`'e yazar (ölçek + kaldırma + çerçeve dahil); gezgin göz diğer sayfalarda TAM o noktaya konar. Gezgin gözün katmanı da tam-ekran çerçeveye alındı (`ignoresSafeArea`). Köprü boşsa (LFA hiç açılmadıysa) idle-sahne hesabı (%90 ölçek dahil) devrede. Bonus: LFA'nın yerleşimi ileride değişse bile gezgin göz OTOMATİK doğru yerde olur.
 
 ## YASAKLAR (bir daha yapılmayacaklar)
 - **YENİ-İSİM ALARMI (K35):** Emirde DAHA ÖNCE HİÇ GEÇMEMİŞ bir isim/kavram belirirse ("CH Anatomi" gibi) inşaya GİRİLMEZ — önce tek teyit sorusu sorulur. Yeni isim = belirsizlik sinyalidir; sorgusuz koşmak yazım kaymasını ürüne çevirir.

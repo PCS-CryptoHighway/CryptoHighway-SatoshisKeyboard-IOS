@@ -139,6 +139,19 @@ struct ReaderPresence: View {
             let t = tl.date.timeIntervalSinceReferenceDate
             GeometryReader { geo in
                 let w = geo.size.width, h = geo.size.height
+                // K45 — GERÇEK-KONUM KÖPRÜSÜ: gözün taban noktası (figür
+                // formülü + faz ölçeği anchor-.top + kaldırma, GLOBAL
+                // uzayda) her karede kapıya yazılır; gezgin göz diğer
+                // sayfalarda TAM bu noktaya konar ("LFA'da durduğu yerde").
+                // Atama ucuz (CGPoint); observe yok, mühürler korunur.
+                let _ = {
+                    let gf = geo.frame(in: .global)
+                    let wf = min(w * 0.52, h * 0.48)
+                    let baseY = h * 0.12 + wf * 1.077 * 0.37
+                    WanderingEyeGate.eyeBaseGlobal = CGPoint(
+                        x: gf.minX + w * 0.5 + wf * 0.035 * presence.scale,
+                        y: gf.minY + baseY * presence.scale + presence.lift)
+                }()
                 ReaderFigure(
                     variant: .kapuson, time: t,
                     accent: cold

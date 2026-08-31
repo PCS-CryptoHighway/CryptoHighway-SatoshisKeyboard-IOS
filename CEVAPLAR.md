@@ -4,6 +4,16 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K45: "diğer sayfaları yine yanlış yapmışsın" — kök sebep + kalıcı çözüm
+
+**NEDEN YİNE YANLIŞTI (dürüst itiraf):** LFA'daki gözün yerini FORMÜLLE taklit ediyordum. Ama iki sayfanın cetveli farklıymış: (1) LFA sahnesi ekranın EN TEPESİNDEN ölçüyor, gezgin gözün katmanı saat/pil çubuğunun ALTINDAN ölçüyordu — göz o kadar aşağı kayıyordu; (2) LFA'da usta %90 boyutunda çizili (seans başlayınca büyüyor) — gözün gerçek yeri de o küçültmeye göre. İki kayma üst üste bindi.
+
+**KALICI ÇÖZÜM (taklit çöpe):** Artık hesap yok — LFA'daki göz her karede kendi GERÇEK ekran noktasını bir köprüye yazıyor; sen başka sayfaya geçince gezgin göz o köprüyü okuyup TAM o noktaya konuyor. Kopya değil, gerçeğin kendisi. Bonus: LFA'nın düzeni ileride değişse bile göz otomatik doğru yerde olur — bu hata bir daha DÖNEMEZ.
+
+**KONTROL:** LFA'da gözün yerine bak → başka sayfaya geç → göz AYNI noktada. (Uygulamayı LFA'ya hiç girmeden açarsan da yedek hesap %90 ölçekli doğru yeri verir.)
+
+---
+
 ## 2026-08-31 · K44: "ne anladın, doğru mu anladın?" cevabı
 
 **ANLADIĞIM (teyit):** Gezgin göz, diğer sayfalarda da LFA'daki gözün ekrandaki TAM KOORDİNATINDA duracak — aynı hiza, aynı nokta, hareketi de orada. Benim K43'te koyduğum üst-orta nokta LFA hizasından FARKLIYDI (senin yakaladığın buydu: "hiza olarak ekranın başka yerine denk geliyor").

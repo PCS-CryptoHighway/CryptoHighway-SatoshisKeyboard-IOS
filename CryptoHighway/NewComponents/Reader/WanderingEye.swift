@@ -25,6 +25,12 @@ import UIKit
 @MainActor
 enum WanderingEyeGate {
     static var figureOnScreen = false
+    /// K45 — GERÇEK-KONUM KÖPRÜSÜ: figürlü sahnedeki gözün taban noktası
+    /// (ölçek + kaldırma + çerçeve farkları uygulanmış GLOBAL ekran
+    /// koordinatı). ReaderPresence her karede yazar; gezgin göz diğer
+    /// sayfalarda TAM bu noktaya konar — hesap kopyası değil, gerçeğin
+    /// kendisi. nil = figürlü sahne henüz hiç açılmadı (fallback hesap).
+    static var eyeBaseGlobal: CGPoint?
 }
 
 struct WanderingEye: View {
@@ -46,19 +52,29 @@ struct WanderingEye: View {
             let t = tl.date.timeIntervalSinceReferenceDate
             GeometryReader { geo in
                 let w = geo.size.width, h = geo.size.height
-                // K44 — KONUM DA LFA'DAKİYLE BİREBİR (yönetmen teyidi:
-                // "tam olarak LFA'da durduğu yerde dursun, orada çalışsın"):
-                // figürün kuyu-göz koordinatı AYNI formülle hesaplanır —
-                // sayfalar arasında göz TEK ve AYNI noktada duran varlıktır
-                // (süreklilik tribi). Nefes salınımı (bob) da aynı.
+                // K45 — KONUM HESAP DEĞİL, GERÇEĞİN KENDİSİ (yönetmen:
+                // "LFA'daki yeri doğru olan; diğer sayfaları yine yanlış
+                // yapmışsın"): K44'ün formül kopyası iki yerden kayıyordu —
+                // LFA sahnesi tam-ekran çerçevede + figür faz ölçeğiyle
+                // (%90 idle) çizili. Artık LFA'daki göz GERÇEK global
+                // koordinatını köprüye yazar; gezgin göz TAM oraya konar.
+                // Köprü boşsa (figürlü sahne hiç açılmadı) idle-sahne
+                // hesabı: aynı formül, %90 ölçek dahil.
+                let gf = geo.frame(in: .global)
                 let wf = min(w * 0.52, h * 0.48)
                 let hf = wf * 1.077
+                let base: CGPoint = {
+                    if let g = WanderingEyeGate.eyeBaseGlobal {
+                        return CGPoint(x: g.x - gf.minX, y: g.y - gf.minY)
+                    }
+                    return CGPoint(
+                        x: w * 0.5 + wf * 0.035 * 0.90,
+                        y: (h * 0.12 + hf * 0.37) * 0.90)
+                }()
                 let bob = CGFloat(sin(t * 2.5) * 2.0)
                 let gozC = CGPoint(
-                    x: w * 0.5 + wf * 0.035
-                        + gazeMotion.gaze.dx * wf * 0.022,
-                    y: h * 0.12 + hf * 0.37 + bob
-                        + gazeMotion.gaze.dy * hf * 0.014)
+                    x: base.x + gazeMotion.gaze.dx * wf * 0.022,
+                    y: base.y + bob + gazeMotion.gaze.dy * hf * 0.014)
                 // Mevcut göz dili — ReaderFigure kuyu-gözüyle AYNI değerler
                 // (K39: görünüş evrilmez), nabız da aynı tempoda.
                 let pulse = 0.55 + 0.45 * (0.5 + 0.5 * sin(t * 1.3))
@@ -82,6 +98,10 @@ struct WanderingEye: View {
                 .opacity(WanderingEyeGate.figureOnScreen ? 0 : 1)
             }
         }
+        // K45 — LFA sahnesi (FocusChamberEnvironment) tam-ekran çerçevede
+        // yaşar; gezgin gözün çerçevesi de AYNI olmalı ki koordinatlar
+        // birebir örtüşsün (safe-area farkı K44 kaymasının yarısıydı).
+        .ignoresSafeArea()
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .onAppear { gazeMotion.start() }
