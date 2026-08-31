@@ -4,6 +4,12 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K54: Harita 66 AYRI SAYFA oldu — her kalem tek başına, yerinde
+
+**YAPILAN (emrin aynen):** Oklu karmaşa çöpe. Artık 66 sayfa: her sayfada YALNIZ bir kalem — üstte numarası + İSMİ, altında telefon ekranı ama SADECE o öğe görünüyor, gerisi sökülmüş; öğe mevcut sayfadaki GERÇEK yerinde duruyor. ◀ ▶ ile gez, ya da numara kutusuna yaz → o sayfaya atla (klavyede ok tuşları da çalışır). Turuncu = görünür öğe; mor = animasyon/efekt (o sayfada animasyonun YAŞADIĞI bölge gösterilir). https://claude.ai/code/artifact/c9df3b3e-5ffd-4e60-9ab7-110d961acccd
+
+---
+
 ## 2026-08-31 · K53: Harita artık OKLU — 66 kalemin hepsi ekranda işaretli
 
 **YAPILAN:** Aynı adreste yeniden kuruldu: numaralar ekranın iki yanındaki şeritlerde, HER BİRİNDEN öğeye ok uzanıyor (ok başlı ince çizgi). Turuncu oklar = görünür öğeler (1-47); MOR oklar = animasyonlar/efektler (48-66) — her mor ok, o animasyonun YAŞADIĞI bölgeyi gösteriyor (nefes→gövde, nabız→göz, pompa→sayaç, tıklar→aksiyon şeridi...). https://claude.ai/code/artifact/c9df3b3e-5ffd-4e60-9ab7-110d961acccd

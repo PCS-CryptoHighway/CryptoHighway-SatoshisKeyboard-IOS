@@ -375,6 +375,11 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 **TEŞHİS:** İki eksik: (1) rozetleri öğelerin ÜSTÜNE koymuştum — ilk emir "oklarla işaret"ti; ok yoktu. (2) Canlı katmanı (48-66) "tek karede görünmez" diye yalnız listeye koymuştum — yönetmen animasyonların YAŞADIĞI YERİN ekranda oklanmasını istiyor; haklı.
 **YAPILAN:** Harita yeniden kuruldu (aynı adres): 66 numara balonu ekranın İKİ KENAR ŞERİDİNE eşit aralıkla dizildi (çakışma yapısal olarak imkânsız), her balondan öğeye ok-başlı ince çizgi uzanıyor; görünürler turuncu, canlı katman MOR oklarla yaşadığı bölgeye işaretli. Düzen elle değil ÜRETİCİ betikle kuruldu (`harita_uret.py`) — sonraki düzeltmeler tek yerden. Dürüstlük: Chrome kapalı olduğundan sayfa tarayıcıda gözle doğrulanamadı; yerleşim matematik garantili, aksilik görülürse tek turda düzelir.
 
+### Tur K54 — Harita: 66 AYRI SAYFA düzeni (2026-08-31)
+**HÜKÜM:** "olmuyor boyle hepsini sokup ayir sadece konumunu oldugu yerde tutan mantiken 66 sayfa istiyorum sadece bahsedecegin seyin ismi yazacak ve kendisi olacak mevcut sayfada oldugu yerde olacak"
+**TEŞHİS:** Tek sayfada 66 ok = karmaşa; yönetmenin istediği kartoteks: her kalem TEK BAŞINA bir sayfada — yalnız İSMİ + KENDİSİ, ekrandaki gerçek KONUMUNDA (gerisi sökülmüş/boş).
+**YAPILAN:** Harita 66-sayfa düzenine yeniden kuruldu (aynı adres): her sayfada telefon-oranlı tuval; ekran görüntüsünden YALNIZ o öğenin bölgesi görünür (kalanı tamamen boş — öğe "sökülüp ayrılmış" ama yerinde), üstte numara + SADECE İSİM; ince kesikli çerçeve sınırı gösterir (turuncu görünür / mor canlı-katman, canlılarda "yaşadığı bölge" notu). Gezinme: ◀ ▶ düğmeleri, numara kutusu (yaz-git), klavye okları; 66↔1 döngülü. Üretici betik güncellendi.
+
 ## YASAKLAR (bir daha yapılmayacaklar)
 - **YENİ-İSİM ALARMI (K35):** Emirde DAHA ÖNCE HİÇ GEÇMEMİŞ bir isim/kavram belirirse ("CH Anatomi" gibi) inşaya GİRİLMEZ — önce tek teyit sorusu sorulur. Yeni isim = belirsizlik sinyalidir; sorgusuz koşmak yazım kaymasını ürüne çevirir.
 - **KAKOFONİ / EKLEMECİ REFLEKS (K23, K24 ile REVİZE):** "Vay değil" hükmüne KENDİLİĞİNDEN katman ekleyerek cevap vermek YASAK. Sahnede yalnız yönetmen damgalı öğeler yaşar ("biraz vay/iyi/anlamlı" almış ya da açıkça istenmiş); nitelemesiz-retli veya damgasız hiçbir katman sahneye giremez. Juice ekonomisi bu kürasyonla kurulur.
