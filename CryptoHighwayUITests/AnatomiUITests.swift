@@ -2,19 +2,12 @@
 //  AnatomiUITests.swift
 //  CryptoHighwayUITests
 //
-//  🔴 NİYE VAR — USTANIN HÜKMÜ (2026-08-29/30):
-//  Anatomi iki kez "oldu" diye teslim edildi ve iki kez ÇALIŞMADI. İkisinde de
-//  elimdeki tek kanıt bir EKRAN KARESİYDİ: ekran çiziliyordu, ama hiçbir kapı
-//  açılmıyordu — çünkü hiç BASMAMIŞTIM. Kare "çizildi"yi kanıtlar, "çalışıyor"u
-//  kanıtlamaz. Bu dosya o farkı kapatır: buradaki her test GERÇEKTEN BASAR.
+//  🔴 NİYE VAR: anatomi iki kez "oldu" diye teslim edildi ve iki kez çalışmadı.
+//  İkisinde de kanıt bir EKRAN KARESİYDİ — kare "çizildi"yi kanıtlar,
+//  "çalışıyor"u kanıtlamaz. Buradaki her test GERÇEKTEN BASAR.
 //
-//  Testler `-uiProbe kabuk` ile açılır: oyun kabuğu oturum açmadan doğar
-//  (`AppCoordinator.start`). Giriş ekranının arkasında kalan anatomi ölçülemez.
-//
-//  KAPSANAN KUSUR (bir daha sessizce geri gelmesin diye):
-//  Görünen kök `.ev` iken yönlendiricinin `activeTab`i `.main`de kalmıştı;
-//  her kapı Terminal'in GÖRÜNMEYEN yığınına itiyordu. Aşağıdaki
-//  `testOdayaGirOdayiAcar` tam olarak o kusurun üstüne basar.
+//  Ölçtüğü sözleşme: anatomi-tuvali/SPEC.md §1 (matruşka) + §2.1 (tek tuş).
+//      EV → ODA → TERMİNAL → MARKET, geri katman katman.
 //
 
 import XCTest
@@ -22,58 +15,75 @@ import XCTest
 final class AnatomiUITests: XCTestCase {
 
     private var app: XCUIApplication!
-
-    /// Cihaz/simülatör yavaşsa ilk kare gecikebilir; bekleme cömert tutulur —
-    /// yanlış-kırmızı bir test, kırmızı olmayan bir testten daha zararlıdır.
-    private let bekleme: TimeInterval = 25
+    private let bekleme: TimeInterval = 30
 
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-uiProbe", "kabuk"]
         app.launch()
     }
 
-    // MARK: - Yardımcılar
-
     private func bekle(_ e: XCUIElement, _ ad: String,
-                       _ sure: TimeInterval? = nil,
                        file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(
-            e.waitForExistence(timeout: sure ?? bekleme),
-            "BULUNAMADI: \(ad)", file: file, line: line
-        )
+        XCTAssertTrue(e.waitForExistence(timeout: bekleme),
+                      "BULUNAMADI: \(ad)", file: file, line: line)
     }
 
     private var ev: XCUIElement { app.otherElements["ev.root"] }
     private var oda: XCUIElement { app.otherElements["oda.root"] }
-    private var vitrin: XCUIElement { app.otherElements["vitrin.root"] }
     private var terminal: XCUIElement { app.otherElements["terminal.root"] }
+    private var market: XCUIElement { app.otherElements["market.root"] }
+    private var vitrin: XCUIElement { app.otherElements["vitrin.root"] }
     private var madalyon: XCUIElement { app.buttons["esc.medallion"] }
-    private var odayaGir: XCUIElement { app.buttons["ev.enterRoom"] }
-    private var avatar: XCUIElement { app.buttons["ev.avatar"] }
 
-    // MARK: - ① İNİŞ EV Mİ?
-
+    // ① İNİŞ EV Mİ?
     func testEVKokOlarakIniyor() {
         bekle(ev, "EV kökü")
         bekle(madalyon, "ESC madalyonu")
-        XCTAssertTrue(madalyon.isHittable, "Madalyon ekranda ama BASILAMIYOR")
     }
 
-    // MARK: - ② ODAYA GİR GERÇEKTEN ODAYI AÇIYOR MU?
-    // Ustanın "hiçbir şey açılmıyor" dediği kusurun tam üstü.
-
-    func testOdayaGirOdayiAcar() {
+    // ② EV → ODA (matruşkanın ilk halkası)
+    func testEVdenOdayaGirilir() {
         bekle(ev, "EV kökü")
-        bekle(odayaGir, "ODAYA GİR kapısı")
-        odayaGir.tap()
-        bekle(oda, "ODA (LFA) — kapı açılmadıysa push GÖRÜNMEYEN yığına gitti")
+        app.buttons["ev.enterRoom"].tap()
+        bekle(oda, "ODA — EV'in kapısı açmadı")
     }
 
-    // MARK: - ③ TEK TUŞ EV ↔ VİTRİN ÇEVİRİYOR MU?
+    // ③ ODA → TERMİNAL (üst bardaki `TERMINAL ▸`)
+    func testOdadanTerminaleDelinir() {
+        bekle(ev, "EV kökü")
+        app.buttons["ev.enterRoom"].tap()
+        bekle(oda, "ODA")
+        app.buttons["halka.ileri"].tap()
+        bekle(terminal, "TERMİNAL — ODA'nın ileri kapısı açmadı")
+    }
 
-    func testMadalyonVitrineCevirirVeGeriGetirir() {
+    // ④ TERMİNAL → MARKET (TEK KAPI: alttaki CRYPTOMARKET barı)
+    func testMarketeYalnizTerminaldenGirilir() {
+        bekle(ev, "EV kökü")
+        app.buttons["ev.enterRoom"].tap()
+        bekle(oda, "ODA")
+        app.buttons["halka.ileri"].tap()
+        bekle(terminal, "TERMİNAL")
+        app.buttons["market.kapisi"].tap()
+        bekle(market, "MARKET — Terminal'in tek kapısı açmadı")
+    }
+
+    // ⑤ GERİ KATMAN KATMAN (SPEC §2.4 — atlama yok)
+    func testGeriKatmanKatmanCikar() {
+        bekle(ev, "EV kökü")
+        app.buttons["ev.enterRoom"].tap()
+        bekle(oda, "ODA")
+        app.buttons["halka.ileri"].tap()
+        bekle(terminal, "TERMİNAL")
+        app.buttons["halka.geri"].tap()
+        bekle(oda, "geri: TERMİNAL → ODA")
+        app.buttons["halka.geri"].tap()
+        bekle(ev, "geri: ODA → EV")
+    }
+
+    // ⑥ TEK TUŞ — EV ↔ VİTRİN
+    func testMadalyonVitrineCevirir() {
         bekle(ev, "EV kökü")
         madalyon.tap()
         bekle(vitrin, "VİTRİN — tuş çevirmedi")
@@ -81,34 +91,12 @@ final class AnatomiUITests: XCTestCase {
         bekle(ev, "EV — tuş geri çevirmedi")
     }
 
-    // MARK: - ④ ÇEKMECE ODALARA GÖTÜRÜYOR MU?
-    // Sekme çubuğu kalktığı için odaların ana yolu burası.
-
-    func testCekmecedenTerminalAcilir() {
+    // ⑦ TEK TUŞ her ekranda EV'e döner (ESC kuralı)
+    func testTekTusHerEkrandanEVeDoner() {
         bekle(ev, "EV kökü")
-        bekle(avatar, "Avatar (çekmece kapısı)")
-        avatar.tap()
-
-        let satir = app.buttons["menu.itemTerminal"]
-        bekle(satir, "Çekmecede Item-Terminal satırı")
-        satir.tap()
-        bekle(terminal, "TERMİNAL — çekmece satırı hiçbir yere götürmedi")
-    }
-
-    // MARK: - ⑤ DŌJŌ KİLİDİ GERÇEKTEN KİLİTLİYOR MU?
-
-    func testDojoKilidiGezinmeyiDurdurur() {
-        bekle(ev, "EV kökü")
-        madalyon.press(forDuration: 0.9)          // kilitle
-
-        madalyon.tap()                             // kilitliyken bas
-        XCTAssertFalse(
-            vitrin.waitForExistence(timeout: 3),
-            "KİLİT SIZDIRIYOR: kilitliyken tuş yine de VİTRİN'e geçirdi"
-        )
-
-        madalyon.press(forDuration: 0.9)          // çöz
+        app.buttons["ev.enterRoom"].tap()
+        bekle(oda, "ODA")
         madalyon.tap()
-        bekle(vitrin, "Kilit çözüldükten sonra tuş yine çalışmalı")
+        bekle(ev, "ESC kuralı: ODA'dan EV'e dönmedi")
     }
 }

@@ -406,6 +406,87 @@ struct MainTabView: View {
         }
     }
 
+    // MARK: - MATRUŞKA — halkalar arası geçiş
+    //
+    // NİYE `NavigationStack` PUSH'U DEĞİL, YÜZEY GEÇİŞİ:
+    // Odalar (LFA · Terminal · Market) canlı oyunda ZATEN ayrı yüzeyler olarak
+    // yaşıyor ve o geçiş yolu ÇALIŞIYOR (tek tuş de aynı yolu kullanıyor).
+    // Matruşkanın vaadi "geri bir üst halkaya çıkar"dır; bunu yüzey sırasıyla
+    // vermek, çalışan bir mekanizmanın üstüne kurmak demek. Yığın push'una
+    // geçiş ayrı bir adımdır ve odaların gövdesine dokunmayı gerektirir.
+
+    /// Halka sırası — dıştan içe. EV kök, sonra üç oda.
+    private static let halkalar: [BottomTab] = [.ev, .streak, .main, .pro]
+
+    private func halkaAdi(_ t: BottomTab) -> String {
+        switch t {
+        case .ev: return "EV"
+        case .streak, .lfa: return "ODA"
+        case .main: return "TERMINAL"
+        case .pro: return "MARKET"
+        case .activity: return "VİTRİN"
+        }
+    }
+
+    /// O yüzeyin üst barı ne göstersin? EV ve VİTRİN bar taşımaz.
+    private func halkaBilgisi(_ t: BottomTab) -> (ust: String?, alt: String?, baslik: String)? {
+        guard let i = Self.halkalar.firstIndex(of: t), i > 0 else { return nil }
+        let ust = halkaAdi(Self.halkalar[i - 1])
+        // TERMİNAL'in alt kapısı ÜST BARDA DEĞİL, altta (CRYPTOMARKET barı).
+        let alt: String? = (t == .main) ? nil
+            : (i + 1 < Self.halkalar.count ? halkaAdi(Self.halkalar[i + 1]) : "PRO")
+        return (ust, alt, halkaAdi(t))
+    }
+
+    /// Bir halka YUKARI (geri) — matruşka katman katman çıkar, atlama yok.
+    private func halkaYukari() {
+        guard let i = Self.halkalar.firstIndex(of: selectedTab), i > 0 else { return }
+        yuzeyeGec(Self.halkalar[i - 1])
+    }
+
+    /// Bir halka AŞAĞI (ileri).
+    private func halkaAsagi() {
+        guard let i = Self.halkalar.firstIndex(of: selectedTab),
+              i + 1 < Self.halkalar.count else { return }
+        yuzeyeGec(Self.halkalar[i + 1])
+    }
+
+    /// Yüzey geçişi — üçlü BİRLİKTE yazılır (görünen sekme, yığın seçici, yayın).
+    /// Ayrı yazmak, ekranın bir yüzeyi gösterip itmelerin başka yığına gitmesine
+    /// yol açıyordu; o kusurun bedeli ödendi.
+    func yuzeyeGec(_ hedef: BottomTab) {
+        guard !dojoLocked else { return }
+        guard selectedTab != hedef else { return }
+        router.popToRoot()
+        selectedTab = hedef
+        router.activeTab = hedef
+        router.selectedBottomTab = hedef
+        AnalyticsManager.shared.track("screen_view", props: ["tab": String(describing: hedef)])
+    }
+
+    /// Odanın kendi ağacına takılacak halka barı.
+    @ViewBuilder
+    func halkaBariIcin(_ yuzey: BottomTab) -> some View {
+        if let h = halkaBilgisi(yuzey) {
+            HalkaBar(
+                ustHalka: h.ust, altHalka: h.alt, baslik: h.baslik,
+                onGeri: { yuzeyeGec(birUst(yuzey)) },
+                onIleri: { yuzeyeGec(birAlt(yuzey)) }
+            )
+        }
+    }
+
+    private func birUst(_ t: BottomTab) -> BottomTab {
+        guard let i = Self.halkalar.firstIndex(of: t), i > 0 else { return .ev }
+        return Self.halkalar[i - 1]
+    }
+
+    private func birAlt(_ t: BottomTab) -> BottomTab {
+        guard let i = Self.halkalar.firstIndex(of: t),
+              i + 1 < Self.halkalar.count else { return t }
+        return Self.halkalar[i + 1]
+    }
+
     /// Same-tab tap actions
     private func navigateToDepthScreen(for tab: BottomTab) {
         // ADIM-6 kapsül — oyuncu İLK ikinci-tap'ini az önce yaptı: üç görünmez
@@ -482,6 +563,8 @@ struct MainTabView: View {
                 // link'inden erişilir. StreakHubView (Hub) Sidebar > "LFA Hub".
                 NavigationStack(path: $router.streakPath) {
                     LFAPlayView()
+                        .halkaBariyle(.streak, self)
+                        .ekranKimligi("oda.root")
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
@@ -505,6 +588,7 @@ struct MainTabView: View {
                 // MARK: - TERMINAL (CENTER) — marketplace, purchase, intel
                 NavigationStack(path: $router.mainPath) {
                     NewTerminalView()
+                        .halkaBariyle(.main, self)
                         .ekranKimligi("terminal.root")
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
@@ -522,6 +606,8 @@ struct MainTabView: View {
                 // edilince true flip. Tab order: [LFA | Terminal | Pro].
                 NavigationStack(path: $router.proPath) {
                     CryptoView()
+                        .halkaBariyle(.pro, self)
+                        .ekranKimligi("market.root")
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
@@ -604,17 +690,46 @@ struct MainTabView: View {
             // katmanlı çıkar, ve tek tuş iki kök arasında çevirmeye devam eder.
             Group {
                 if selectedTab == .ev {
-                    NavigationStack(path: $router.evPath) {
-                        EVView(showSidebar: $showSidebar)
-                            .withRouterDestinations(router: router)
-                            .enableFullSwipeBack()
-                    }
+                    // EV artık İTMİYOR — matruşkanın halkaları YÜZEY GEÇİŞİYLE
+                    // dolaşılıyor (oyunun zaten çalışan yolu). Bu yüzden EV'in
+                    // kendi yığın kabı ve tam-kaydırma sarmalayıcısı KALDIRILDI:
+                    // ölçüldü, o iki sarmalayıcı EV'in tuşlarını sağırlaştırıyordu
+                    // (sarmalayıcısız `TAP=1`, sarmalayıcılı `TAP=0`).
+                    // Çekmece/zil gibi İTEN yüzeyler kendi köklerinde açılır.
+                    EVView(showSidebar: $showSidebar,
+                           onOdayaGir: { yuzeyeGec(.streak) })
                 } else {
                     tabGovdesi
                 }
             }
 
+            // MARK: - MATRUŞKANIN ÜST BARI (tuval: her odanın tepesinde)
+            // EV'e TAKILMAZ (EV'in kendi kimlik şeridi var). Odaların gövdesi
+            // ellenmez; bar onların ÜSTÜNE ince bir şerit olarak biner.
             .environment(\.openSidebar, { showSidebar = true })
+
+            // 🔴 ŞERİTLER KABUĞA TAKILMAZ, YANINA KONUR (2026-08-30, ölçüldü).
+            // `Group`a `.safeAreaInset` ya da `.overlay` ile takılan her katman
+            // ÇİZİLİYOR ama DOKUNUŞ ALMIYOR — kabuğun kendi içeriği alıyor.
+            // Kanıt tek değişkenli: şeritler çıkarılınca oda tuşları anında
+            // çalıştı (13→48), takılınca yine öldü. Bu yüzden madalyon ve halka
+            // barı kök `ZStack`in KARDEŞİ olarak yaşar.
+            VStack(spacing: 0) {
+                Spacer(minLength: 0)
+                if selectedTab == .main {
+                    MarketKapisi(onGir: { yuzeyeGec(.pro) })
+                        .padding(.horizontal, normalizeWidth(14))
+                        .padding(.bottom, normalizeHeight(6))
+                }
+                EscMedallion(
+                    isOnEV: selectedTab == .ev,
+                    isLocked: dojoLocked,
+                    dimmed: disableTabSwipe,
+                    onTap: { escTapped() },
+                    onHold: { toggleDojoLock() }
+                )
+                .padding(.bottom, normalizeHeight(6))
+            }
             // MARK: - A.2 TEK TUŞ — ESC madalyonu
             // Sekme çubuğunun yerini alan TEK kontrol. Her yüzeyde aynı yerde,
             // aynı boyutta durur (yüzeyler kendi başlarına çizmez — sabit yıldız).
@@ -632,23 +747,6 @@ struct MainTabView: View {
             // artık var olmayan bir çubuğa göre hizalandığı için boşlukta duruyordu.
             // `safeAreaInset` madalyonu GERÇEK bir alt kenar yapar: çubuğun
             // bıraktığı boşluk geri gelir, altta yaşayan her şey yine üstünde durur.
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                EscMedallion(
-                    isOnEV: selectedTab == .ev,
-                    isLocked: dojoLocked,
-                    // Zincir yüzeyinde söner: `disableTabSwipe` tap-frekans
-                    // sayfalarının kendi ilanıdır (LFAPlayView `.preference`).
-                    // Sönme İŞLEVİ KALDIRMAZ — ESC her zaman basılabilir kalır.
-                    dimmed: disableTabSwipe,
-                    onTap: { escTapped() },
-                    onHold: { toggleDojoLock() }
-                )
-                .padding(.top, normalizeHeight(6))
-                .padding(.bottom, normalizeHeight(6))
-                // Tam genişlik: şeridin kendisi görünmez ama YER KAPLAR —
-                // eski çubuğun bıraktığı alt kenar böyle geri gelir.
-                .frame(maxWidth: .infinity)
-            }
 
             // MARK: - Side Menu
             SideMenuView(isShowing: $showSidebar)
@@ -2088,5 +2186,21 @@ private struct AccountLinkBridge: ViewModifier {
             .sheet(isPresented: $show) {
                 LinkAccountSheet(source: kaynak)
             }
+    }
+}
+
+
+// MARK: - Halka barı, ODANIN KENDİSİNE takılır
+
+/// 🔴 NİYE ODANIN İÇİNE: kabuğa (`Group`) takılan her katman — ister
+/// `safeAreaInset` ister `overlay` ister kardeş — ÇİZİLİYOR ama DOKUNUŞ
+/// ALMIYOR (ölçüldü). Odanın KENDİ tuşları ise çalışıyor. Bu yüzden bar,
+/// odanın kendi görünüm ağacına takılır: dokunuşun çalıştığı yere.
+extension View {
+    @ViewBuilder
+    func halkaBariyle(_ yuzey: BottomTab, _ kok: MainTabView) -> some View {
+        self.safeAreaInset(edge: .top, spacing: 0) {
+            kok.halkaBariIcin(yuzey)
+        }
     }
 }
