@@ -18,6 +18,29 @@ private enum Topic: String, Codable {
     case pcs       // backend expects "pcs" for PNL + equity updates
     case activeMissions // backend expects "activeMissions" for position updates
     case liveEvents // FAZ-4 — canlı event leaderboard fanout
+    /// 🥇 SIRALAMA ANINDA CANLI (2026-08-31).
+    ///
+    /// The Reader: *"bir oyuncu bir skor elde ettiyse leaderboards should
+    /// INSTANTLY record that, salise bile fazla."*
+    ///
+    /// ⚠ Sunucu bu topic'e abone OLMAYANA kare göndermez — sıralama ekranını
+    /// açmamış oyuncu için ağ trafiği YOKTUR.
+    case leaderboard
+}
+
+/// leaderboard:update { type, payload: { kind, userId, scoredAt } }
+///
+/// ⚠ SIRALAMA LİSTESİ GELMEZ, YALNIZ "DEĞİŞTİ" SİNYALİ. Liste sunucuda
+/// hesaplanır ve istemci onu KENDİ sayfalama/filtresiyle çeker — aksi hâlde
+/// her istemciye kendi filtresine uymayan bir liste gelirdi.
+public struct LeaderboardUpdate: Decodable {
+    /// `LFA` · `MARKET` · `MINERIFT` · `FIGHT_ARENA` · `MERGEFALL`
+    public let kind: String
+    public let userId: String
+    public let scoredAt: String?
+}
+private struct LeaderboardUpdateEnvelope: Decodable {
+    let payload: LeaderboardUpdate
 }
 
 // liveEvent:leaderboard { type, payload: { code, entries: [{rank,userId,name,avatarUrl,score}] } }
@@ -44,6 +67,16 @@ private struct SubscribePayload: Codable {
 private struct SubscribeMessage: Codable {
     var type: String = "subscribe"
     let payload: SubscribePayload
+}
+
+/// Abonelikten çıkış. ⚠ Ekran kapanınca ÇAĞRILIR: çıkılamayan bir abonelik,
+/// kapalı ekrana kare göndermeye devam eder ve pil/ağ yer.
+private struct UnsubscribeMessage: Codable {
+    var type: String = "unsubscribe"
+    let payload: UnsubscribePayload
+}
+private struct UnsubscribePayload: Codable {
+    let topics: [Topic]
 }
 
 // MARK: - Incoming Envelopes
@@ -437,6 +470,8 @@ public final class RealTimeService: NSObject {
     public let chatHistory = PassthroughSubject<(String, [ChatMessage]), Never>()
     public let chatSendResults = PassthroughSubject<ChatSendResult, Never>()
     public let lfaOmegatsuResults = PassthroughSubject<LFAOmegatsuResult, Never>()
+    /// 🥇 Sıralama değişti — bir oyuncu skor kaydetti (2026-08-31).
+    public let leaderboardUpdates = PassthroughSubject<LeaderboardUpdate, Never>()
     public let lfaActionRejections = PassthroughSubject<LFAActionRejection, Never>()
     public let marketPriceUpdates = PassthroughSubject<[String: Double], Never>()
     /// FAZ-4 — canlı event leaderboard (code, entries). isMe client-side hesaplanır.
@@ -559,6 +594,28 @@ public final class RealTimeService: NSObject {
     }
 
     // MARK: Subscriptions
+
+    /// 🥇 SIRALAMA ANINDA CANLI (2026-08-31).
+    ///
+    /// The Reader: *"bir oyuncu bir skor elde ettiyse leaderboards should
+    /// INSTANTLY record that, salise bile fazla."*
+    ///
+    /// ⚠ Sunucu bu topic'e abone OLMAYANA kare göndermez — sıralama ekranını
+    /// açmamış oyuncu için ağ trafiği yoktur. Ekran kapanınca
+    /// `unsubscribeLeaderboard()` çağrılır.
+    public func subscribeLeaderboard() {
+        workQueue.async { [weak self] in
+            guard let self else { return }
+            self.sendSubscribe(topics: [.leaderboard], positionIds: nil)
+        }
+    }
+
+    public func unsubscribeLeaderboard() {
+        workQueue.async { [weak self] in
+            guard let self, self.task != nil else { return }
+            self.sendJSON(UnsubscribeMessage(payload: .init(topics: [.leaderboard])))
+        }
+    }
 
     public func subscribePresence() {
         workQueue.async { [weak self] in
@@ -879,6 +936,12 @@ public final class RealTimeService: NSObject {
                 #endif
             }
             switch peek.type {
+            // 🥇 SIRALAMA ANINDA CANLI — sunucu bir skor yazdığı AN gelir.
+            case "leaderboard:update":
+                if let env = try? JSONDecoder().decode(LeaderboardUpdateEnvelope.self, from: data) {
+                    DispatchQueue.main.async { self.leaderboardUpdates.send(env.payload) }
+                }
+
             case "clash:changed":
                 if let env = try? JSONDecoder().decode(ClashChangeEnvelope.self, from: data) {
                     let c = ClashChange(

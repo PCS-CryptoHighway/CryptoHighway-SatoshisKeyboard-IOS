@@ -23,9 +23,8 @@ final class LeaderBoardViewModel: ObservableObject {
     @Published var rewardPreview: LeaderboardRewardPreview?
 
     private var rewardCancellables = Set<AnyCancellable>()
-    private var liveTimer: Timer?
-
-    deinit { liveTimer?.invalidate() }
+    /// Canlı sıralama aboneliği — ekran kapanınca sökülür.
+    private var liveCancellables = Set<AnyCancellable>()
 
     init() {
         subscribeToGameActions()
@@ -158,34 +157,39 @@ extension LeaderBoardViewModel {
             .store(in: &rewardCancellables)
     }
 
-    /// Sıralama ekranı GÖRÜNÜRKEN periyodik tazeleme.
+    /// 🥇 SIRALAMA ANINDA CANLI — WS aboneliği (2026-08-31).
     ///
-    /// 🔴 The Reader: *"saliselik güncellenmesi ve gerçekten çalışması
-    /// gerekiyor."* Bugün sıralama yalnız oyuncunun KENDİ hareketinde
-    /// tazeleniyordu (`gameActionPerformed`) — yani **başkalarının** ilerlemesi
-    /// hiç görünmüyordu ve tahta ölü duruyordu.
+    /// 🔴 The Reader, birebir: *"10 saniye tazeleme saçmalığı nedir. Bir oyuncu
+    /// bir skor elde ettiyse — realized PnL, LFA skoru, günlük streak, ne
+    /// yaparsa — leaderboards should **INSTANTLY** record that, salise bile
+    /// fazla. AUTHENTICITY is True power."*
     ///
-    /// ⚠ NEDEN "SALİSELİK" DEĞİL — VE BU BİR EKSİKLİK DEĞİL BİR ÖLÇÜM:
-    /// LFA skoru her dokunuşta değişiyor (30 APS'e kadar). Her değişimi
-    /// yayınlamak saniyede onlarca fanout demektir ve bu deponun kayıtlı
-    /// performans bütçesini (120Hz · main thread 8.33ms) doğrudan yer.
-    /// Ayrıca **sıralama `feedback_lfa_locked`'ın DONUK listesindedir** —
-    /// mekaniğe dokunulmaz. ⇒ Ekran açıkken sabit aralıklı tazeleme: tahta
-    /// canlı görünür, hot path'e tek bir yeni yayın eklenmez.
+    /// 🪞 VE HAKLIYDI. İlk yazımda 10 sn'lik bir `Timer` koydum ve *"her tap'te
+    /// fanout 120Hz bütçesini yer"* diye gerekçelendirdim. Ölçüm o gerekçeyi
+    /// ÇÜRÜTTÜ: LFA skoru sıralamaya her dokunuşta değil **KOŞU BİTİŞİNDE**
+    /// yazılıyor (`lfa.socket.ts` → *"LFA Boss Slain"*) — yayın seyrek ve ucuz.
+    /// Ve `feedback_lfa_locked` **mekaniği** dondurur, **görünürlüğü değil**.
+    /// ⇒ Timer SÖKÜLDÜ. Bir yama, eksik bir mekanizmanın yerine geçemez.
     ///
-    /// ⚠ Ve yalnız GÖRÜNÜRKEN: `onDisappear` timer'ı söker. Arka planda
-    /// dönen bir timer, kayıtlı `repeatForever`/pil dersinin ağ karşılığıdır.
-    func startLiveRefresh(every seconds: TimeInterval = 10) {
+    /// ⚠ Gelen kare bir SİNYALDİR, liste değil: sunucu "değişti" der, istemci
+    /// KENDİ filtresiyle çeker. Aksi hâlde iki katmanda iki sıralama doğardı.
+    /// ⚠ `onDisappear` aboneliği söker — kapalı ekran için ağ trafiği yok.
+    func startLiveRefresh() {
         stopLiveRefresh()
-        liveTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: true) { [weak self] _ in
-            guard let self else { return }
-            // `forceRefresh` — 5 dk TTL'li cache canlılığı yutardı.
-            self.loadFirstPage(forceRefresh: true)
-        }
+        RealTimeCenter.shared.service.subscribeLeaderboard()
+        RealTimeCenter.shared.service.leaderboardUpdates
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                // Cache 5 dk TTL taşıyor — `forceRefresh` olmadan canlılık yutulur.
+                LeaderBoardRepository.shared.invalidate(title: self.title, queries: self.queries)
+                self.loadFirstPage(forceRefresh: true)
+            }
+            .store(in: &liveCancellables)
     }
 
     func stopLiveRefresh() {
-        liveTimer?.invalidate()
-        liveTimer = nil
+        liveCancellables.removeAll()
+        RealTimeCenter.shared.service.unsubscribeLeaderboard()
     }
 }
