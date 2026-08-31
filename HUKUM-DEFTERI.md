@@ -295,6 +295,8 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 
 **2 (soru+kritik not):** "zincir dedigin daily streak mi chain completed mi yoksa true mind mi?" → CEVAP: TRUE MIND zinciri (TME streakDays — zihin eğitimi günlük zinciri; daily-challenge/chain değil). **KRİTİK NOT (parafrazsız):** "leaderboards calismiyor insanlar gercek rekabet haline giremiyor saliselik guncellenmesi ve gercekten calismasi gerekiyor ustelik odulleri de gelmiyor ne odul alacaklarini bile bilmiyorlar odul geldi diye bildirim geliyor ne odul geldigini gostermiyor gorsel deneyim cok kusurlu" → AYRIŞTIRMA: gerçek-zamanlılık/ödül-dağıtımı = CANLI/backend işi (bakım ekibi alanı — stüdyo karışmaz; yönetmen canlı ajanına iletmeli). GÖRSEL katman (ödülün NE olduğunun gösterilmesi, ödül-geliş deneyimi, leaderboard sunumu) = STÜDYO BACKLOG'una alındı (yönetmen çağırınca cephe açılır).
 
+**2-EK (yönetmen teyidi, 2026-08-30):** "uyarin icin sag ol onemliydi gorsel ajanim seninle canli ajanimin isleri karismadi uyardigin gibi onu canliya ilettim" → Leaderboard'un veri/ödül-dağıtım kısmı CANLI ajanına DEVREDİLDİ (yönetmen iletti); stüdyoda yalnız GÖRSEL katmanı backlog'da bekler.
+
 **3:** "hangi ilk giriste her seferindeki ilk giris mi?" → CEVAP: HER TAKVİM GÜNÜNÜN ilk Dōjō girişinde BİR kez (gün bayrağı); aynı gün sonraki girişler sade.
 
 **4:** "neyden bahsettigini anlamadim" → OYUNCU DİLİYLE: True Mind (zihin eğitimi) özelliği hesabında AÇIK değilse (sunucu "kapalı" diyorsa) mühür BİLEREK çizilmez — bozukluk değil, sistemin kendi perdesi. Aktivite'de TME kartını görüyorsan sende açıktır → mühür de Dōjō'da görünmeli.
