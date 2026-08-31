@@ -48,3 +48,36 @@ enum LBModule: String, CaseIterable {
         }
     }
 }
+
+// MARK: - 🥇 ÖDÜL ÖNİZLEMESİ EŞLEMESİ (2026-08-31)
+
+extension LBPeriod {
+    /// Sunucunun ödül konfigürasyonundaki periyot adı.
+    ///
+    /// ⚠ `queryFragment`ten TÜRETİLMEZ, ayrı yazılır: o dize bir SORGU
+    /// parçası (`periodType==DAILY`), bu ise bir DEĞER. İkisini tek yerden
+    /// üretmek bir gün birini kırar ([[glossary_naming]]: her şeyin TEK adı,
+    /// ama aynı ad iki farklı işi yapamaz).
+    var rewardPeriodType: String {
+        switch self {
+        case .daily:   return "DAILY"
+        case .weekly:  return "WEEKLY"
+        case .monthly: return "MONTHLY"
+        }
+    }
+}
+
+extension LBModule {
+    /// Ödül konfigürasyonundaki tahta kimliği.
+    ///
+    /// 🔴 VE BU `slug` İLE AYNI DEĞİL — ölçüldü: ödül konfigürasyonu yalnız
+    /// BEŞ tahta için var (`minerift · fightarena · mergefall · market · lfa`).
+    /// `streak` · `dailychallenge` · `achievements` · `wallet` · `mindleague`
+    /// tahtalarının ödülü **YOK** ve olmadığı söylenmelidir.
+    ///
+    /// ⚠ `nil` DÖNMÜYOR, boş dize de dönmüyor: sunucu `active:false` +
+    /// boş liste ile cevap veriyor ve ekran şeridi çizmiyor. Uydurma bir
+    /// tahta adı göndermek, "ödül yok" cevabını "yanlış soru" hâline
+    /// getirirdi.
+    var rewardBoardId: String { slug }
+}

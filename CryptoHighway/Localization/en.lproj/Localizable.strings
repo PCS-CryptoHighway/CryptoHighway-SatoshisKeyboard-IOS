@@ -3457,3 +3457,7 @@
 "rift.keys.reason" = "Keys drop at depth and open the next tier. They cannot be bought.";
 "games.hub.rift" = "CO-OP";
 "rift.enter.failed" = "Could not open a rift. Pull down or try again in a moment.";
+
+/* 🥇 ÖDÜL ŞERİDİ (2026-08-31) — bu tahtada NE KAZANILIR.
+   The Reader: "ne ödül alacaklarını bile bilmiyorlar." */
+"leaderboard.rewards.title" = "WHAT YOU WIN";

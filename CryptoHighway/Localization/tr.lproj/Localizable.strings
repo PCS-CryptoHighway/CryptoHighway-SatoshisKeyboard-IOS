@@ -3377,3 +3377,6 @@
 "rift.keys.reason" = "Anahtarlar derinlikte düşer ve sonraki kademeyi açar. Satın alınamaz.";
 "games.hub.rift" = "CO-OP";
 "rift.enter.failed" = "Rift açılamadı. Biraz sonra tekrar dene.";
+
+/* 🥇 ÖDÜL ŞERİDİ (2026-08-31) — bu tahtada NE KAZANILIR. */
+"leaderboard.rewards.title" = "NE KAZANIRSIN";

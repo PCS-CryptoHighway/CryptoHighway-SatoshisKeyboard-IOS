@@ -12,6 +12,21 @@ final class LeaderBoardViewModel: ObservableObject {
     private var queries: [String]? = nil
     private var cancellables = Set<AnyCancellable>()
 
+    // MARK: - 🥇 ÖDÜL ÖNİZLEMESİ + CANLILIK (2026-08-31, canlı şikâyetle)
+
+    /// Bu tahtada NE KAZANILIR. `nil` → henüz sorulmadı · `active:false` →
+    /// soruldu ve ödül YOK. **İkisi aynı şey değildir** ve ekran ikisini ayırır
+    /// ([[feedback_vakum_basari]]: "cevap yok" ile "soru sorulamadı" aynı
+    /// şekle sahip olamaz).
+    ///
+    /// 🔴 The Reader: *"ne ödül alacaklarını bile bilmiyorlar."*
+    @Published var rewardPreview: LeaderboardRewardPreview?
+
+    private var rewardCancellables = Set<AnyCancellable>()
+    private var liveTimer: Timer?
+
+    deinit { liveTimer?.invalidate() }
+
     init() {
         subscribeToGameActions()
     }
@@ -110,5 +125,67 @@ final class LeaderBoardViewModel: ObservableObject {
             }
         }
         return result
+    }
+}
+
+// MARK: - 🥇 ÖDÜL ÖNİZLEMESİ + CANLILIK (2026-08-31, canlı şikâyetle)
+
+extension LeaderBoardViewModel {
+
+    /// Ödül önizlemesini sorar. Hata dalında `rewardPreview` DEĞİŞMEZ —
+    /// uydurma bir `active:false` yazmak, "ödül yok" ile "soruyu soramadım"ı
+    /// aynı şeye çevirirdi (sunucuda kaçındığımız kusurun istemci ikizi).
+    func loadRewardPreview(leaderboardId: String, periodType: String) {
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                LeaderBoardsService.shared
+                    .getRewardPreview(
+                        leaderboardId: leaderboardId,
+                        periodType: periodType,
+                        bearerToken: token
+                    )
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { _ in
+                // ⚠ HATA SESSİZ ama `rewardPreview` DEĞİŞMEZ: uydurma bir
+                // `active:false` yazmak, "ödül yok" ile "soruyu soramadım"ı
+                // aynı şeye çevirirdi — tam da sunucuda kaçındığımız kusur.
+            } receiveValue: { [weak self] response in
+                self?.rewardPreview = response.data
+            }
+            .store(in: &rewardCancellables)
+    }
+
+    /// Sıralama ekranı GÖRÜNÜRKEN periyodik tazeleme.
+    ///
+    /// 🔴 The Reader: *"saliselik güncellenmesi ve gerçekten çalışması
+    /// gerekiyor."* Bugün sıralama yalnız oyuncunun KENDİ hareketinde
+    /// tazeleniyordu (`gameActionPerformed`) — yani **başkalarının** ilerlemesi
+    /// hiç görünmüyordu ve tahta ölü duruyordu.
+    ///
+    /// ⚠ NEDEN "SALİSELİK" DEĞİL — VE BU BİR EKSİKLİK DEĞİL BİR ÖLÇÜM:
+    /// LFA skoru her dokunuşta değişiyor (30 APS'e kadar). Her değişimi
+    /// yayınlamak saniyede onlarca fanout demektir ve bu deponun kayıtlı
+    /// performans bütçesini (120Hz · main thread 8.33ms) doğrudan yer.
+    /// Ayrıca **sıralama `feedback_lfa_locked`'ın DONUK listesindedir** —
+    /// mekaniğe dokunulmaz. ⇒ Ekran açıkken sabit aralıklı tazeleme: tahta
+    /// canlı görünür, hot path'e tek bir yeni yayın eklenmez.
+    ///
+    /// ⚠ Ve yalnız GÖRÜNÜRKEN: `onDisappear` timer'ı söker. Arka planda
+    /// dönen bir timer, kayıtlı `repeatForever`/pil dersinin ağ karşılığıdır.
+    func startLiveRefresh(every seconds: TimeInterval = 10) {
+        stopLiveRefresh()
+        liveTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            // `forceRefresh` — 5 dk TTL'li cache canlılığı yutardı.
+            self.loadFirstPage(forceRefresh: true)
+        }
+    }
+
+    func stopLiveRefresh() {
+        liveTimer?.invalidate()
+        liveTimer = nil
     }
 }

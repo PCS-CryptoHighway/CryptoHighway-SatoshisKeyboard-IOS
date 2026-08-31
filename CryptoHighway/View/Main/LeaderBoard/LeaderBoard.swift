@@ -104,6 +104,26 @@ struct LeaderBoard: View {
                         .opacity(hallIn ? 1 : 0)
                     }
 
+                    // 🥇 ÖDÜL ŞERİDİ — "ne kazanacağımı bilmiyorum" (2026-08-31)
+                    //
+                    // The Reader: *"ne ödül alacaklarını bile bilmiyorlar ...
+                    // görsel deneyim çok kusurlu."* Ölçüm haklı çıkardı: bu
+                    // ekranın HİÇBİR bileşeninde "ödül" geçmiyordu — ne
+                    // önizleme, ne kazanılan, ne kademe. Oyuncu yarıştığı
+                    // şeyin karşılığını hiçbir yerde göremiyordu.
+                    //
+                    // ⚠ `active == false` iken şerit HİÇ ÇİZİLMEZ — boş bir
+                    // ödül kutusu "ödül var ama alamadın" gibi okunur. Ve
+                    // `nil` (henüz sorulmadı) ile `active:false` (ödül yok)
+                    // AYNI ŞEY DEĞİL: ikisi de çizmez ama sebepleri ayrı
+                    // ve VM onları ayırıyor.
+                    //
+                    // ⚠ YENİ KAYNAK YOK: `leaderBoardVM` bu ekranda ZATEN
+                    // enjekte (satır 6). Yeni gözlem doğmuyor.
+                    if let odul = leaderBoardVM.rewardPreview, odul.active, !odul.tiers.isEmpty {
+                        odulSeridi(odul)
+                    }
+
                     ZStack(alignment: .top) {
                         // Liste
                         LeaderBoardListView(module: module)
@@ -129,7 +149,18 @@ struct LeaderBoard: View {
                 setupInitialState()
                 // Tek-atış giriş — trophy glow + başlık tracking draw-in.
                 withAnimation(.easeOut(duration: 0.55).delay(0.05)) { hallIn = true }
+
+                // 🥇 Bu tahtada NE KAZANILIR — ve tahta CANLI görünsün.
+                leaderBoardVM.loadRewardPreview(
+                    leaderboardId: module.rewardBoardId,
+                    periodType: period.rewardPeriodType
+                )
+                leaderBoardVM.startLiveRefresh()
             }
+            // ⚠ TIMER EKRAN KAPANINCA SÖKÜLÜR. Arka planda dönen bir tazeleme,
+            // bu deponun kayıtlı `repeatForever`/pil dersinin ağ karşılığıdır
+            // ([[feedback_animation_lifecycle]]).
+            .onDisappear { leaderBoardVM.stopLiveRefresh() }
             .listenToLiveEquity(using: userVM)
             .pageTitle(AppLocale.t("page.leaderboard"))
     }
@@ -141,4 +172,53 @@ struct LeaderBoard: View {
         .environmentObject(UserViewModel())
         .environmentObject(AuthViewModel())
         .environmentObject(SignalViewModel())
+}
+
+// MARK: - 🥇 ÖDÜL ŞERİDİ (2026-08-31, canlı şikâyetle)
+
+extension LeaderBoard {
+
+    /// Bu tahtada NE KAZANILIR — sıra aralığı + ödül, tek satırda.
+    ///
+    /// 🔴 The Reader: *"ne ödül alacaklarını bile bilmiyorlar ... görsel
+    /// deneyim çok kusurlu."* Ölçüm: bu ekranın hiçbir bileşeninde "ödül"
+    /// geçmiyordu (0 dosya).
+    ///
+    /// ⚠ YENİ TASARIM DİLİ İCAT EDİLMEDİ: mono uppercase eyebrow + hairline
+    /// ayraç — `TrueMindCard` ve `PnlInfoCard` grameriyle aynı. Yeni bir dil
+    /// açmak bu deponun kayıtlı kusuru.
+    /// ⚠ ANİMASYON YOK, `repeatForever` YOK: şerit bir BİLGİDİR, bir tören
+    /// değil. Tören ödül GELDİĞİNDE bildirimle olur.
+    @ViewBuilder
+    func odulSeridi(_ odul: LeaderboardRewardPreview) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            Text(verbatim: AppLocale.t("leaderboard.rewards.title"))
+                .font(.system(size: normalize(8), weight: .semibold, design: .monospaced))
+                .tracking(1.4)
+                .foregroundStyle(.colorTextDark.opacity(0.45))
+
+            ForEach(odul.tiers) { kademe in
+                HStack(spacing: normalizeWidth(8)) {
+                    // Sıra aralığı — sabit genişlik yuvası: "1" ile "4-10"
+                    // arasında satırlar KAYMAZ (şerit yasası: genişlik
+                    // değişmez).
+                    Text(verbatim: kademe.rankLabel)
+                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                        .foregroundStyle(kademe.minRank == 1 ? Color.brandAmber : Color.brandCyan)
+                        .frame(width: normalizeWidth(38), alignment: .leading)
+
+                    Text(verbatim: kademe.summary)
+                        .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.75))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+
+                    Spacer(minLength: 0)
+                }
+            }
+        }
+        .padding(.horizontal, normalizeWidth(28))
+        .padding(.top, normalizeHeight(8))
+        .padding(.bottom, normalizeHeight(2))
+    }
 }
