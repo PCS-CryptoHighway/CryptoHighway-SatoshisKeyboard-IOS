@@ -4,6 +4,16 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K65: Grup, seans halkalarının KALBİNDE — tarif aynen uygulandı
+
+**KURULAN:** 23-27 + pompa + makara + hale + şok halkası TOPLUCA yukarı taşındı; ölçüm çıpan aynen: 85'in (halenin) merkezi = 20'nin (seans halkalarının — kodda adı Chw amblemi, logomuzun 3 halkası; merkezi ekranın %34'ünde SABİT) merkezi. İç hizaların hiçbiri bozulmadı — iki katman AYNI tek sabitle kayıyor, matematiksel olarak ayrışamazlar. 20 yerinden oynamadı; sisteme dokunulmadı (yalnız yer).
+
+**DÜRÜST NOT (82):** Zincir ipucu kodda ULTI/OMEG düğmelerinin İÇİNDE yaşıyor (K58'de bulmuştuk); düğmeler yerinde olduğu için o da kendiliğinden yerinde. Onu da söküp sayaç grubuna fiziksel bağlamamı istiyorsan söyle — küçük iş.
+
+**TELEFONDA:** LFA'yı aç — rakamlar artık dönen halkaların kalbinde durmalı; hale, logonun çemberleriyle aynı merkezde nefes almalı. Milim ayarı istersen tek sabit var (çentik yukarı/aşağı, söyle yeter).
+
+---
+
 ## 2026-08-31 · K64: GERİ ALINDI — sayaç orijinal yerinde, temiz zemin
 
 Emrin aynen uygulandı: K59-K63 hiza/taşıma denemelerinin hepsi çöpe. Sayaç, ◇ etiketler, kademe, pompa, makara — hepsi ESKİ yerinde (kart ortası); sarı hale yine kartın arkasında; hiçbir hız/tempo değişmedi (zaten dokunulmamıştı). Telefonda: LFA eski bildiğin düzeninde.

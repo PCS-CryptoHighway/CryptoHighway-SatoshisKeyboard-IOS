@@ -95,6 +95,14 @@ struct LFAPlayView: View {
     /// coarse/milestone). 0→1 expand+fade; repeatForever yok, onDisappear snap.
     @State private var tierRing: Double = 0.0
 
+    /// K65 · HALKA-KALP SABİTİ (yönetmen tarifi): sayaç grubu (23-27 +
+    /// pompa + makara) ve hale/şok-halkası (85/83) TOPLUCA bu kadar
+    /// kayar — 85'in merkezi, 20'nin (seans halkaları / Chw amblemi,
+    /// FocusChamberEnvironment `y: h*0.34`) merkezine oturur. İç
+    /// hizalar bozulmaz (iki katman AYNI sabiti okur); 20 OYNATILMAZ;
+    /// sisteme dokunulmaz — yalnız yer. TEK ayar noktası burası.
+    private var halkaKalpKaydirma: CGFloat { -normalizeHeight(74) }
+
     // 2026-05-04 — Mind Coach. User vision (TME): "odaklanmak sürekli olarak
     // aynı şeyi tekrar tekrar sormaktır / sorma mücadelesi içerir / rahat
     // etmek isteyen kaybetmeye programlanır." Chamber'ın içinden konuşan iç
@@ -623,7 +631,11 @@ struct LFAPlayView: View {
                     // "ışıksız oda" DEMİYOR — kapı sözünden fazlasını alıyordu.
                     // Ayrım artık auranın İÇİNDE: statik çekirdek + tap flash her
                     // zaman; yalnız NEFES TERİMİ ve L1 skirt ambient'e bağlı.
-                    .background { focusChamberAura }
+                    .background {
+                        // K65 — hale de sayaçla AYNI sabitle kayar:
+                        // merkezi seans halkalarının (h*0.34) kalbine.
+                        focusChamberAura.offset(y: halkaKalpKaydirma)
+                    }
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(4))
                     .coachmarkAnchor("lfa.game")
@@ -978,6 +990,8 @@ struct LFAPlayView: View {
                 // yalnız explicit withAnimation transaction'ları sürer.
                 // Transform-only GPU; tier-geçişi kapılı (per-tap DEĞİL).
                 .scaleEffect(comboTierPulse)
+                // K65 — toplu taşıma (halka-kalp sabiti; aura ile AYNI).
+                .offset(y: halkaKalpKaydirma)
 
             Spacer()
         }
