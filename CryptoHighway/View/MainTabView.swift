@@ -1412,7 +1412,23 @@ struct MainTabView: View {
                     // `LFAOmegatsuResultHost` kendi içinde kurar (aynı arg'ı
                     // okur). `forgetut` ile aynı desen: probe, açtığı ekranın
                     // içinde yaşar.
-                    case "omegatsu":
+                    // 🪞 TEK `case "omegatsu"` YETMİYORDU — VE BU SESSİZ BİR
+                    // KANIT KUSURUYDU (2026-08-31).
+                    //
+                    // Host tarafında dört varyant var (`omegatsu` ·
+                    // `omegatsunow` · `omegatsuflagged*`) ama BURADA yalnız
+                    // biri sekmeyi seçiyordu. Diğerleri Terminal'de kalıyor,
+                    // `LFAOmegatsuResultHost` hiç mount olmuyor, sahne
+                    // kurulmuyor — ve script "PROBE OK" diyip Terminal'in
+                    // karesini yazıyordu. Yani **başarısızlık başarının
+                    // şekline sahipti** ([[feedback_vakum_basari]]); kareye
+                    // bakmayan biri "kanıt aldım" sanırdı.
+                    //
+                    // ⇒ Kural TEK YERE çakılır: `omegatsu` ile BAŞLAYAN her
+                    // nöbet LFA sekmesini seçer. Yeni bir varyant eklendiğinde
+                    // burayı da düzenlemek gerekmez — kopya kural bir gün
+                    // ayrışır ([[feedback_muhur_kapsami_tiptir]]).
+                    case let probe where probe.hasPrefix("omegatsu"):
                         selectedTab = .streak
                         router.activeTab = .streak
                     // Kurucu töreni — ömürde bir kez basılır ve `earlySupporter
