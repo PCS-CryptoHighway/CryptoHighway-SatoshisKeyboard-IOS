@@ -144,7 +144,10 @@ struct ReaderPresence: View {
                     accent: cold
                         ? accent.mixCompat(with: .pulseIceDeep, by: 0.7)
                         : accent,
-                    gaze: gazeMotion.gaze)
+                    gaze: gazeMotion.gaze,
+                    // K38 — Omegatsu'da göz YERİNE GİRER (emir aynen);
+                    // diğer fazlarda doğru açıda yuvadan çıkabilir.
+                    eyeFree: phase != .omegatsu)
                     .frame(width: w * 0.52, height: w * 0.56)
                     .scaleEffect(presence.scale)
                     .opacity(presence.opacity * (cold ? 0.7 : 1))

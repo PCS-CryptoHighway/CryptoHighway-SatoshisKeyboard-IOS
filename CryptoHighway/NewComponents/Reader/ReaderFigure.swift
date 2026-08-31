@@ -39,6 +39,10 @@ struct ReaderFigure: View {
     /// eğimi [-1,1]² olarak gelir; gözbebeği kuyunun içinde takip eder.
     /// Default .zero → önceki çizim BİT-FOR-BİT (mevcut bozulmaz — K29).
     var gaze: CGVector = .zero
+    /// K38 — YUVADAN ÇIKMA izni: doğru açıda göz kuyudan DIŞARI taşar
+    /// ("uzay zihin" tribi). Omegatsu'da ReaderPresence false geçer —
+    /// göz yerine girer (emir aynen). Default true.
+    var eyeFree: Bool = true
 
     var body: some View {
         Canvas(rendersAsynchronously: false) { ctx, size in
@@ -143,30 +147,58 @@ struct ReaderFigure: View {
         ctx.fill(face, with: .color(Color.black.opacity(0.95)))
 
         // Tek göz — hafif sağda (simetri POZ verir, asimetri BAKAR).
-        // K29 — göz eğimi TAKİP EDER: kuyunun içinde sınırlı kayma
-        // (taşma yok; gaze=.zero'da eski konum birebir).
-        let eyeC = CGPoint(
-            x: cx + w * 0.035 + gaze.dx * w * 0.022,
-            y: faceC.y + gaze.dy * h * 0.014)
         // K37-a — "HAREKETİNİ GÖRDÜM": sen kımıldadıkça (|gaze| büyür)
-        // göz KESKİNLEŞİR — halo daralır (odak), çekirdek sertleşir;
-        // durunca nabız diline döner. İzlendiğini gözün kendisi söyler.
+        // göz KESKİNLEŞİR — halo daralır (odak), çekirdek sertleşir.
+        // K38 — ÇOK YAMULANA ÇOK: takip non-lineer (1 + 1.2·dikkat²) —
+        // nazik başlar, abartıya abartıyla cevap ("peşimi bırakmayacak").
         let dikkat = min(1, max(abs(gaze.dx), abs(gaze.dy)))
+        let takipCarpan = 1 + 1.2 * dikkat * dikkat
+        let bakisC = CGPoint(
+            x: cx + w * 0.035 + gaze.dx * w * 0.022 * takipCarpan,
+            y: faceC.y + gaze.dy * h * 0.014 * takipCarpan)
+        // K38 — YUVADAN ÇIKMA ("uzay zihin"): doğru açıda (dikkat>0.5,
+        // eyeFree) göz kuyudan DIŞARI taşar; smoothstep harmanı — ani
+        // zıplama yok. Omegatsu'da eyeFree=false → çıkıklık 0, yerine girer.
+        let ham = (dikkat - 0.5) / 0.3
+        let s = min(1, max(0, ham))
+        let cikiklik: CGFloat = eyeFree ? s * s * (3 - 2 * s) : 0
+        let gozC = CGPoint(
+            x: bakisC.x + gaze.dx * w * 0.06 * cikiklik,
+            y: bakisC.y + gaze.dy * h * 0.045 * cikiklik)
+
+        // Normal dil (kuyu içi): halo + çekirdek — çıkıklıkla söner.
         let haloR = w * 0.045 * (1 - 0.35 * dikkat)
         let halo = Path(ellipseIn: CGRect(
-            x: eyeC.x - haloR, y: eyeC.y - haloR,
+            x: gozC.x - haloR, y: gozC.y - haloR,
             width: haloR * 2, height: haloR * 2))
         ctx.fill(halo, with: .radialGradient(
             Gradient(colors: [
-                accent.opacity((0.5 + 0.35 * dikkat) * gazePulse),
+                accent.opacity((0.5 + 0.35 * dikkat) * gazePulse
+                    * Double(1 - cikiklik)),
                 accent.opacity(0),
             ]),
-            center: eyeC, startRadius: 0, endRadius: haloR))
+            center: gozC, startRadius: 0, endRadius: haloR))
+        let coreW = w * 0.036 * (1 + 1.0 * cikiklik)
+        let coreH = w * 0.014 * (1 + 2.2 * cikiklik)
         let core = Path(ellipseIn: CGRect(
-            x: eyeC.x - w * 0.018, y: eyeC.y - w * 0.007,
-            width: w * 0.036, height: w * 0.014))
+            x: gozC.x - coreW / 2, y: gozC.y - coreH / 2,
+            width: coreW, height: coreH))
         ctx.fill(core, with: .color(.white.opacity(
-            min(1, (0.9 + 0.25 * dikkat) * max(gazePulse, dikkat)))))
+            min(1, (0.9 + 0.25 * dikkat) * max(gazePulse, Double(dikkat))))))
+        // Çıkık modda göz KÜRE olur: ince accent iris konturu + koyu pupil
+        // (serbest göz seni izliyor — yazılım değil, uzay zihin).
+        if cikiklik > 0.01 {
+            ctx.stroke(
+                core, with: .color(accent.opacity(0.85 * Double(cikiklik))),
+                lineWidth: 1.1)
+            let pr = coreH * 0.34
+            let pupil = Path(ellipseIn: CGRect(
+                x: gozC.x - pr + gaze.dx * coreW * 0.18,
+                y: gozC.y - pr + gaze.dy * coreH * 0.22,
+                width: pr * 2, height: pr * 2))
+            ctx.fill(pupil, with: .color(
+                Color.readerInk.opacity(Double(cikiklik))))
+        }
 
         // Omuzlar — kapüşonun altına BİTİŞİK (ilk karede havada asılıydı) ve
         // siyah zeminde GÖRÜNÜR (siyaha inen gradyan omuzu yutuyordu; artık
