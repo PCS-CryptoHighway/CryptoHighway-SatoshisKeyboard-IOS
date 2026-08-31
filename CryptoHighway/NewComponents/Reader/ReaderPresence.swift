@@ -39,6 +39,12 @@ extension Notification.Name {
 /// hiç başlamaz. 30Hz + üstel yumuşatma — sarsak değil, süzülen bakış.
 @MainActor
 final class GazeMotion: ObservableObject {
+    /// K50 — TEK GÖZ, TEK BAKIŞ: yönetmen "ikisini neden farklı yaptın,
+    /// sadece The Reader'ın gözünü her yere koyacaktın" — figür gözü ve
+    /// gezgin göz artık AYNI motoru paylaşır. Nötr referans, süzülme ve
+    /// bakış vektörü sayfalar arasında KOPMAZ: göz kaldığı yerden sürer.
+    static let shared = GazeMotion()
+
     @Published private(set) var gaze: CGVector = .zero
     /// K37-a — BASKI: takip şiddeti (menzil çarpanı) ve kilitlenme hızı
     /// dışarıdan (faz) sürülür — seans derinleştikçe bakış YAPIŞKANLAŞIR.
@@ -46,8 +52,27 @@ final class GazeMotion: ObservableObject {
     var lockSpeed: CGFloat = 0.14
     private let manager = CMMotionManager()
     private var neutral: (roll: Double, pitch: Double)?
+    /// K50 — kaç yüzey bakışı kullanıyor. Geçişlerde (LFA→Terminal)
+    /// onAppear/onDisappear sırası belirsizdir; sayaç + gecikmeli durdurma
+    /// motoru hiç kesmez — bakış hafızası yaşar. 0'a düşüp 0.6sn dolunca
+    /// durur (pil disiplini korunur).
+    private var kullanan = 0
 
-    func start() {
+    func edin() {
+        kullanan += 1
+        if kullanan == 1 { start() }
+    }
+
+    func birak() {
+        kullanan = max(0, kullanan - 1)
+        guard kullanan == 0 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard let self, self.kullanan == 0 else { return }
+            self.stop()
+        }
+    }
+
+    private func start() {
         #if !targetEnvironment(simulator)
         guard manager.isDeviceMotionAvailable,
               !UIAccessibility.isReduceMotionEnabled else { return }
@@ -73,7 +98,7 @@ final class GazeMotion: ObservableObject {
         #endif
     }
 
-    func stop() {
+    private func stop() {
         #if !targetEnvironment(simulator)
         manager.stopDeviceMotionUpdates()
         #endif
@@ -94,7 +119,8 @@ struct ReaderPresence: View {
     private var reduceMotion: Bool { UIAccessibility.isReduceMotionEnabled }
 
     // K29 — bakış motoru: usta telefonun eğimiyle SENİ takip eder.
-    @StateObject private var gazeMotion = GazeMotion()
+    // K50 — TEK GÖZ: paylaşılan motor; gezgin gözle aynı bakış hafızası.
+    @ObservedObject private var gazeMotion = GazeMotion.shared
     // K32 — NADİR ONAY: zincir uzayınca ustanın tek-atış baş eğmesi.
     // K30 asalet yasasıyla çelişmez: bu SÜREKLİ oynama değil, kazanılmış
     // TEK seferlik törendir (VIZYON: "nadiren onaylar — nadir onay
@@ -139,19 +165,6 @@ struct ReaderPresence: View {
             let t = tl.date.timeIntervalSinceReferenceDate
             GeometryReader { geo in
                 let w = geo.size.width, h = geo.size.height
-                // K45 — GERÇEK-KONUM KÖPRÜSÜ: gözün taban noktası (figür
-                // formülü + faz ölçeği anchor-.top + kaldırma, GLOBAL
-                // uzayda) her karede kapıya yazılır; gezgin göz diğer
-                // sayfalarda TAM bu noktaya konar ("LFA'da durduğu yerde").
-                // Atama ucuz (CGPoint); observe yok, mühürler korunur.
-                let _ = {
-                    let gf = geo.frame(in: .global)
-                    let wf = min(w * 0.52, h * 0.48)
-                    let baseY = h * 0.12 + wf * 1.077 * 0.37
-                    WanderingEyeGate.eyeBaseGlobal = CGPoint(
-                        x: gf.minX + w * 0.5 + wf * 0.035 * presence.scale,
-                        y: gf.minY + baseY * presence.scale + presence.lift)
-                }()
                 ReaderFigure(
                     variant: .kapuson, time: t,
                     accent: cold
@@ -160,8 +173,7 @@ struct ReaderPresence: View {
                     gaze: gazeMotion.gaze,
                     // K42 — SEANS DİSİPLİNİ (yönetmen: "LFA'da hâlâ dışarı
                     // çıkıyor — olmamış"): figürün gözü seans yüzeylerinde
-                    // DAİMA kuyu içindedir (eski milimetrik hal); ekranda
-                    // gezme yalnız KÖK gezgin gözün işidir. Sabit false.
+                    // DAİMA kuyu içindedir (eski milimetrik hal). Sabit false.
                     eyeFree: false)
                     // K39 — EKRAN-BOYU TUVAL: figür kendi içinde üst-merkez
                     // sabit boyda çizilir; gözün gezinme alanı TAM ekran.
@@ -184,14 +196,8 @@ struct ReaderPresence: View {
         .accessibilityHidden(true)
         // K29 — bakış yalnız usta sahnedeyken yaşar (pil disiplini).
         // K41 — figür sahnedeyken KÖK gezgin göz söner (çift göz olmaz).
-        .onAppear {
-            gazeMotion.start()
-            WanderingEyeGate.figureOnScreen = true
-        }
-        .onDisappear {
-            gazeMotion.stop()
-            WanderingEyeGate.figureOnScreen = false
-        }
+        .onAppear { gazeMotion.edin() }
+        .onDisappear { gazeMotion.birak() }
         // K32 — RITUAL onayı: zincir uzadı sinyali gelince tek-atış eğilme.
         .onReceive(NotificationCenter.default.publisher(for: .readerNod)) { _ in
             guard !reduceMotion else { return }

@@ -4,6 +4,24 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K52: Seans-dışı göz kapandı — usta artık iki yerde yaşar
+
+**YAPILAN (emrin aynen):** Diğer sayfalardaki göz katmanı TAMAMEN kaldırıldı; izleri de temizlendi. LFA'daki sahneye tek harf dokunulmadı — usta seansta olduğu gibi. Telefona kuruldu.
+
+**YENİ DÜZEN:** Usta iki yerde yaşar: (1) SEANSTA — LFA'daki figür + göz (mevcut, dokunulmaz); (2) SEANS DIŞINDA — Dynamic Island Nişanı (telefonun tepesindeki göz + zincir sayısı; inşası bitti, kanıt: `K47-KANIT-island-nisani.png`). Nişanın telefona inmesi hâlâ tek adımı bekliyor: Xcode > Settings > Accounts'a Apple hesabını bir kez açman (tarif aşağıda K47b'de). Hesap açılınca "hesap açık" yaz — nişanı telefona indiririm; o zaman oyundan çıktığında bile göz adadan seni süzer.
+
+---
+
+## 2026-08-31 · K50/K51: "neden ikisini farklı yaptın?" — itiraf + TEK KAYNAK
+
+**İTİRAF:** Haklısın. K41'den beri İKİ AYRI GÖZ yapmıştım: LFA'daki figürün gözü + ayrı bir "gezgin göz" kopyası. Her birinin kendi bakış hafızası vardı — sayfa değiştirince ikincisi SIFIRDAN başlıyordu; "kaldığı yerden değil yeni yerden canlanıyor" dediğin tam buydu. Koordinat köprüleri, dikkat mekaniği — hepsi bu yanlış ikiliğin üstüne yamaydı.
+
+**YAPILAN (senin emrin aynen):** Kopya göz ve bütün yamaları ÇÖPE atıldı. Artık diğer sayfalarda gördüğün şey LFA'daki sahnenin KENDİSİ — sadece gövdesi görünmez, gözü görünür. Aynı kod, aynı konum, aynı nefes, aynı nabız, aynı takip; bakış hafızası da TEK: sayfa geçişinde göz kaldığı bakıştan sürer, sıfırlanmaz. Seans şiddeti korunur (K49).
+
+**KONTROL:** LFA'da telefonu yamult, gözün nereye baktığına bak → sayfa değiştir → göz AYNI bakışın devamından sürmeli, yeni yerden canlanmamalı.
+
+---
+
 ## 2026-08-31 · K49: "takip bile etmiyor" — kök sebep + düzeltme TELEFONDA
 
 **NEDEN GÖRMEDİN (dürüst itiraf):** K46'da gezgin gözün temel şiddetini LFA'nın boş-ekran kademesine indirmiştim — o kademede kayma 2-3 piksel, telefonda GÖRÜNMEZ. Üstelik dikkat sayacı yalnız oyun/para butonlarıyla doluyordu; sen sadece GEZİNİRKEN hiç dolmuyor, göz hep o görünmez tabanda kalıyordu. Senin LFA'da sevdiğin his SEANS hali — ben tabanı yanlış kademeye bağlamışım.

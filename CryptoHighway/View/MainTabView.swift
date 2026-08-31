@@ -449,15 +449,10 @@ struct MainTabView: View {
                 }
             }
             .tint(currentTabTint)
-            // K41 · GEZGİN GÖZ (yönetmen onayı): seans (LFA) DIŞINDAKİ
-            // sayfalarda usta gözü ekranda seni izler — "nereye gidersen
-            // git, peşindeyim." selectedTab kökün KENDİ state'i (build-214
-            // mührü ihlal edilmez); figürlü ekranlar kendi kapısıyla söner.
-            .overlay {
-                if selectedTab != .lfa {
-                    WanderingEye()
-                }
-            }
+            // K52 · Seans-dışı göz katmanı KALDIRILDI (yönetmen: "LFA
+            // sayfasındaki kalsın, başka sayfada istemiyorum — zaten
+            // Dynamic Island olacak"). Usta seans-dışında Island
+            // Nişanı'yla var olur; sayfalara göz konmaz.
             .environment(\.openSidebar, { showSidebar = true })
             .gesture(
                 DragGesture(minimumDistance: 50, coordinateSpace: .global)
