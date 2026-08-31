@@ -4,6 +4,16 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K49: "takip bile etmiyor" — kök sebep + düzeltme TELEFONDA
+
+**NEDEN GÖRMEDİN (dürüst itiraf):** K46'da gezgin gözün temel şiddetini LFA'nın boş-ekran kademesine indirmiştim — o kademede kayma 2-3 piksel, telefonda GÖRÜNMEZ. Üstelik dikkat sayacı yalnız oyun/para butonlarıyla doluyordu; sen sadece GEZİNİRKEN hiç dolmuyor, göz hep o görünmez tabanda kalıyordu. Senin LFA'da sevdiğin his SEANS hali — ben tabanı yanlış kademeye bağlamışım.
+
+**DÜZELTME (telefonda):** Göz artık HER AN LFA seansındaki şiddette izliyor (taban = seans kademesi). Aksiyon aldıkça üstüne biner, omegatsu sertliğine tırmanır; bırakınca seans hissine geri iner — hiçbir zaman görünmez kademeye düşmez. Yamult ve bak: LFA'daki süzülmenin aynısı.
+
+**HARİTA DA TAMAMLANDI (K48):** Aynı adreste, 21 → 66 kalem: her yazı/rakam/ikon/çerçeve/ayraç tek tek (1-47) + CANLI KATMAN (48-66, mor): nefes, göz nabzı, takip, faz yaklaşması, nadir onay, soğuma, giriş töreni, faz flaşı, TEMPEST şimşeği, tutulan nefes, boss dilasyonu, TAP ışıması, titreşimler... Tek karede görünmeyenler görüntüye rozetlenemez — o yüzden listede, hangi numaralı öğede yaşadıklarıyla. https://claude.ai/code/artifact/c9df3b3e-5ffd-4e60-9ab7-110d961acccd
+
+---
+
 ## 2026-08-31 · K47b: ISLAND NİŞANI İNŞA EDİLDİ — kanıt var, telefon tek adım uzakta
 
 **NE KURULDU:** Ustanın gözü artık Dynamic Island'da yaşıyor. Kapalı halde adada: solda GÖZ + sağda zincir sayısı. Basılı tutunca açılıyor: hal sözü görünüyor. Üç hal var (K40'ta söz verdiğim gibi): günün eğitimi TAMAMSA göz tam parlak ("THE EYE IS OPEN."), eğitim BEKLİYORSA göz kısık-loş ("THE READER IS WAITING."), zincir KIRIKSA buz tonu ("THE CHAIN IS BROKEN."). Oyunu kapatsan bile göz adada saatlerce durur — telefonun tepesinden seni süzen göz.

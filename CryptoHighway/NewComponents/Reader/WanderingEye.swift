@@ -70,13 +70,16 @@ struct WanderingEye: View {
             paused: paused)
         ) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
-            // K46 — attention → baskı: LFA'nın faz merdiveniyle AYNI bant
-            // (idle 0.6/0.10 → tam dikkat 1.6/0.30 = omegatsu şiddeti).
-            // Atama ucuz; ReaderPresence'taki K37 deseninin ikizi.
+            // K49 — TABAN LFA-SEANS ŞİDDETİ (yönetmen: "LFA'dakinin
+            // aynısını istiyorum, takip bile etmiyor"): K46'nın 0.6 idle
+            // tabanı kaymayı 2-3 piksele düşürüyordu — görünmez. Yönetmenin
+            // LFA'da sevdiği his SEANS halidir (active 1.0/0.16): göz artık
+            // HER AN o şiddette izler; attention üstüne binince omegatsu'ya
+            // (1.6/0.30) tırmanır. K46 attention mekaniği korunur.
             let att = WanderingEyeGate.currentAttention(at: tl.date)
             let _ = {
-                gazeMotion.gain = 0.6 + att * 1.0
-                gazeMotion.lockSpeed = 0.10 + att * 0.20
+                gazeMotion.gain = 1.0 + att * 0.6
+                gazeMotion.lockSpeed = 0.16 + att * 0.14
             }()
             GeometryReader { geo in
                 let w = geo.size.width, h = geo.size.height
