@@ -4,6 +4,23 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K62: "K60 planda mı vardı, şimdi mi uydurdun?" — dürüst cevap
+
+**KISA CEVAP:** Başlık PLANDA VAR; içindeki somut adımları BEN SEÇTİM (uydurma değil, planın uygulanışı — ve senin iki emrinle).
+
+**PLANDA OLAN:** ONE LANGUAGE, ilk gün onayladığın 6 sistemli vizyonun 6.'sı ve YAMA 3'ün ikinci yarısı (plan + VIZYON-GORSEL.md'de yazılı): "tüm ekranlar tek palet/tipografi/ışık diline bağlanır — her ekran poster olabilmeli; App Store görselleri = MONEY IN."
+
+**BENİM SEÇTİKLERİM (planın adımları):** "Tamam ilerle" deyince plandaki sıradaki iş buydu; dev işe kör dalmamak için önce KAÇAK DENETİMİ yaptırdım (o raporu gördün, "bunu yap + Authenticity'yi artır, özgürsün" dedin — K60 o emrin uygulamasıydı). Oyuncu diliyle ne yaptım:
+1. **Yazıya bekçi diktim.** Renklerin bekçisi varmış, YAZININ hiç yokmuş — ve oyunda gizlice ÜÇÜNCÜ bir yazı tipi geziyormuş (yuvarlak hatlı). Artık kural: oyun iki yazı sesiyle konuşur (metin sesi + rakam/HUD sesi); üçüncü ses sokan yama yayınlanamaz.
+2. **O üçüncü yazı tipini söktüm.** Yalnız Apple'ın zorunlu "SIMULATED" damgalarında kaldı (onlara dokunmak yasak — senin dokunulmazlar listen).
+3. **Combo zirve renklerini tek kasaya taşıdım.** Pembe/mor/altın parlamalar görüntü olarak AYNI; ama artık tek yerden ayarlanıyor (yarın "moru koyulaştır" dersen tek satır).
+
+**NEDEN DEĞERLİ (MONEY-IN bağı):** Tek dil = her ekranın posterlik olması = mağaza görselleri = indirme. Bekçiler = bu düzenin bir daha SESSİZCE bozulamaması.
+
+Yanlış bir şey seçtiysem söyle — geri almak tek turluk iş. (K61 teyidin hâlâ bekliyor: "1" mi "2" mi?)
+
+---
+
 ## 2026-08-31 · K61: "Anlıyor musun?" — dürüst cevap: İKİ okuma var, teyidini istiyorum
 
 Anladığım ortak çekirdek: benim yaptığım kuru "aynı yükseklik bandı" hizası DEĞİL — istediğin, tıkladıkça parlayan sarı halenin ve rakamların (tüm bağlılarıyla) HAREKETLİ LOGOMUZUN merkezine kilitlendiği GERÇEK bir kompozisyon. Kopukluk şurada: hangi logo-merkez?
