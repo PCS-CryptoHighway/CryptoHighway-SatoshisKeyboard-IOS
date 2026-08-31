@@ -4,6 +4,23 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K68: "Bunu mu yapıyorsun?" — EVET; işte raporun karşısındaki SKOR
+
+Yapıştırdığın rapor işin BAŞLANGIÇ fotoğrafıydı (K57 denetimi); "bunu yap + özgürsün" emrinle üç teslimdir onu eritiyorum. Raporun her başlığının bugünkü hali:
+
+| Raporda (başlangıç) | ŞİMDİ |
+|---|---|
+| Tipografi nöbeti YOK ("tek boşluk") | ✅ KURULDU — `tipografi_guard` koşuda; yazı artık iki katman (Inter + SF Mono), bekçili |
+| `design: .rounded` üçüncü aile, 8 çağrı ölçüsüz | ✅ SÖKÜLDÜ — yalnız 2 Apple-SIMULATED damgasında (dokunulmaz), orada da kilitli |
+| TrueMindCard çıplak sabitler | ✅ kanona döndü (rakam mono, gövde Inter) |
+| Renk mandalı 156 literal | ✅ 142 — combo zirve ışıkları + ensō kâğıdı + kervan token'ları |
+| CaravanSection 7 (Terminal, "en can sıkıcı") | ✅ 0 |
+| LFAPlayView 21 + Chamber 14 yığını | ✅ canlılar taşındı; oda paletleri (bilerek zengin — atmosferin ikizi değil) + mühürlü-ölü blok MEŞRU EV olarak tescillendi → gerçek ad-hoc 138 → **96** |
+
+**HENÜZ SIRADA (rapordan kalanlar):** StreakHub 8 · InstantCombo 7 · SideMenu 3 gri · dağınık ~40 renk; gölge tarafı (BUYUK=77; CharacterHeroCard çift-gölge, LFA 4-yön outline hilesi) hiç dokunulmadı — o performans dalgası FPS avıyla birleşecek. Devam ediyorum.
+
+---
+
 ## 2026-08-31 · K67: "Authenticity." — dalga-2 TELEFONDA
 
 **NE DEĞİŞTİ (gözle sıfır fark, dilde tekleşme):** Ensō kâğıdı (dōjō dokusunun fildişisi), kervanın altını ve Pro/gümüş vurguları artık TEK KASADA — 10 dağınık literal kanon token'lara döndü. Odanın dünya paletleri ile LFA'nın mühürlü eski bloğu da nöbete "meşru ev" olarak tescillendi (oda paletleri sayfa-atmosferinden BİLEREK zengin — tekleştirmedim, görsel bozulurdu).
