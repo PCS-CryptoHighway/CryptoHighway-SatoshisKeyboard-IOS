@@ -157,6 +157,16 @@ extension Color {
     static let comboMythic       = Color(hex: "A78BFA")  // violet (mythic)
     static let comboTranscendent = Color(hex: "FCD34D")  // gold shimmer
 
+    // K66 · ENSŌ KÂĞIDI — dōjō motif dokusunun sıcak fildişisi (LFA idle
+    // etiketi + odanın enso çizgileri aynı kâğıttan; 3 dağınık literaldi).
+    static let ensoKagit = Color(hex: "E8E0CD")
+
+    // K66 · KERVAN VURGULARI (Terminal) — brandGold'dan BİLEREK ayrı ton
+    // (FFD700 değil; kervanın yumuşak altını). 5+2 dağınık literaldi.
+    static let kervanAltini = Color(hex: "FACC15")
+    static let tierProParlak = Color(hex: "C084FC")  // brandPurple'ın parlak eşi
+    static let tierGumus     = Color(hex: "CBD5E1")  // Basic/fallback gümüşü
+
     // Crypto coin (per-coin tint)
     static let coinBTC = Color(hex: "F7931A")
     static let coinETH = Color(hex: "627EEA")

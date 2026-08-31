@@ -4,6 +4,14 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K67: "Authenticity." — dalga-2 TELEFONDA
+
+**NE DEĞİŞTİ (gözle sıfır fark, dilde tekleşme):** Ensō kâğıdı (dōjō dokusunun fildişisi), kervanın altını ve Pro/gümüş vurguları artık TEK KASADA — 10 dağınık literal kanon token'lara döndü. Odanın dünya paletleri ile LFA'nın mühürlü eski bloğu da nöbete "meşru ev" olarak tescillendi (oda paletleri sayfa-atmosferinden BİLEREK zengin — tekleştirmedim, görsel bozulurdu).
+
+**SAYILAR:** Renk mandalı 156 → 142 (bekçi tabanı kendisi indirdi — geri şişemez); gerçek başıboş borç 138 → 96. Kalan büyük parçalar sırada: Streak 8 · InstantCombo 7 · yan menü grileri.
+
+---
+
 ## 2026-08-31 · K65: Grup, seans halkalarının KALBİNDE — tarif aynen uygulandı
 
 **KURULAN:** 23-27 + pompa + makara + hale + şok halkası TOPLUCA yukarı taşındı; ölçüm çıpan aynen: 85'in (halenin) merkezi = 20'nin (seans halkalarının — kodda adı Chw amblemi, logomuzun 3 halkası; merkezi ekranın %34'ünde SABİT) merkezi. İç hizaların hiçbiri bozulmadı — iki katman AYNI tek sabitle kayıyor, matematiksel olarak ayrışamazlar. 20 yerinden oynamadı; sisteme dokunulmadı (yalnız yer).

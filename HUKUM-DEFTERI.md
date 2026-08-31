@@ -427,6 +427,13 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 **DÜRÜST NOT (82):** Zincir ipucu kodda ULTI/OMEG DÜĞMELERİNİN içinde yaşar (K58 tespiti); düğmeler yerinde olduğundan 82 kendiliğinden yerinde — gruba fiziksel bağlanmadı. Yönetmen 82'nin de sayaç grubuna sökülüp bağlanmasını istiyorsa ayrı küçük iş, hükümle yapılır.
 **HÜKÜM (K66, 2026-08-31): "OKEY."** — K65 düzeni ONAYLANDI (halka-kalp yerleşimi kabul; telefonda görüldü).
 
+### Tur K67 — "Authenticity." → ONE LANGUAGE DALGA-2 (2026-08-31)
+**HÜKÜM:** "Authenticity."
+**TEŞHİS:** Tek kelimelik derinleşme sinyali — K60 özgürlük emri çizgisinde dalga-2 onayı.
+**YAPILAN (görsel birebir, dil tekleşti):** (1) `Color.ensoKagit` (E8E0CD) — LFA idle etiketi + odanın enso dokusu, 3 dağınık literal tek kaynağa. (2) KERVAN VURGULARI: `kervanAltini` (FACC15 — brandGold'dan BİLEREK ayrı ton; birebir kuralı gereği renk değiştirilmedi) + `tierProParlak` + `tierGumus` — CaravanSection 7→0. (3) TESCİL: FocusChamberEnvironment'ın `WorldConfig`'i (doktrin→oda paleti tablosu; DoctrineAtmosphere'in İKİZİ DEĞİL — oda bilerek daha zengin, tekleştirme görseli bozardı) ve LFAPlayView'ın mühürlü-ölü fillGradient bloğu nöbetin ikinci-derece evler listesine kaydedildi. SONUÇ: renk mandalı 156→142 (taban otomatik indi), GERÇEK AD-HOC 138→96. Kalan büyük parçalar: StreakHub 8 · InstantCombo 7 · SideMenu 3 gri · dağınık ~40 (mandal altında, sonraki dalgalara).
+
+## YASAKLAR (bir daha yapılmayacaklar)
+
 ## YASAKLAR (bir daha yapılmayacaklar)
 - **YENİ-İSİM ALARMI (K35):** Emirde DAHA ÖNCE HİÇ GEÇMEMİŞ bir isim/kavram belirirse ("CH Anatomi" gibi) inşaya GİRİLMEZ — önce tek teyit sorusu sorulur. Yeni isim = belirsizlik sinyalidir; sorgusuz koşmak yazım kaymasını ürüne çevirir.
 - **KAKOFONİ / EKLEMECİ REFLEKS (K23, K24 ile REVİZE):** "Vay değil" hükmüne KENDİLİĞİNDEN katman ekleyerek cevap vermek YASAK. Sahnede yalnız yönetmen damgalı öğeler yaşar ("biraz vay/iyi/anlamlı" almış ya da açıkça istenmiş); nitelemesiz-retli veya damgasız hiçbir katman sahneye giremez. Juice ekonomisi bu kürasyonla kurulur.

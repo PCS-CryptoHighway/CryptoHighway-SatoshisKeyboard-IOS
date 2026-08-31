@@ -130,7 +130,7 @@ struct CaravanSection: View {
                                 Circle()
                                     .fill(
                                         RadialGradient(
-                                            colors: [Color(hex: "FACC15").opacity(0.30), .clear],
+                                            colors: [Color.kervanAltini.opacity(0.30), .clear],
                                             center: .center,
                                             startRadius: 0,
                                             endRadius: normalize(24)
@@ -151,7 +151,7 @@ struct CaravanSection: View {
                             VStack(alignment: .leading, spacing: normalizeHeight(3)) {
                                 Text(pack.name.uppercased())
                                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                                    .foregroundStyle(Color(hex: "FACC15"))
+                                    .foregroundStyle(Color.kervanAltini)
                                     .tracking(1.2)
 
                                 Text(FounderOfferViewModel.contentsLine(pack))
@@ -229,7 +229,7 @@ struct CaravanSection: View {
                                     .strokeBorder(
                                         LinearGradient(
                                             colors: [
-                                                Color(hex: "FACC15").opacity(0.5),
+                                                Color.kervanAltini.opacity(0.5),
                                                 Color.brandAmber.opacity(0.3),
                                             ],
                                             startPoint: .leading,
@@ -586,7 +586,7 @@ struct CaravanSection: View {
                     .font(.system(size: normalize(36), weight: .semibold))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Color(hex: "FACC15"), Color.brandAmber],
+                            colors: [Color.kervanAltini, Color.brandAmber],
                             startPoint: .leading,
                             endPoint: .trailing
                         )
@@ -624,7 +624,7 @@ struct CaravanSection: View {
                             .strokeBorder(
                                 LinearGradient(
                                     colors: [
-                                        Color(hex: "FACC15").opacity(0.4),
+                                        Color.kervanAltini.opacity(0.4),
                                         Color.brandAmber.opacity(0.3),
                                     ],
                                     startPoint: .leading,
@@ -659,9 +659,9 @@ struct CaravanSection: View {
         let (primary, secondary): (Color, Color) = {
             switch tierLevel {
             case 4:  return (Color.brandAmber, Color.brandAmberBright)   // Ultimate — gold/amber
-            case 3:  return (Color.brandPurple, Color(hex: "C084FC"))   // Pro — purple
+            case 3:  return (Color.brandPurple, Color.tierProParlak)   // Pro — purple
             case 2:  return (Color.brandCyan, Color.brandBlue)   // Premium — teal/blue
-            default: return (Color.brandMuted, Color(hex: "CBD5E1"))   // Basic / fallback — silver
+            default: return (Color.brandMuted, Color.tierGumus)   // Basic / fallback — silver
             }
         }()
 

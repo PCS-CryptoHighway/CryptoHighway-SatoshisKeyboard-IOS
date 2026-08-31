@@ -547,7 +547,7 @@ struct LFAPlayView: View {
                     }
                     Text(dojoMantraText)
                         .font(.system(size: normalize(15), weight: .bold, design: .monospaced))
-                        .foregroundStyle(Color(hex: "E8E0CD"))
+                        .foregroundStyle(Color.ensoKagit)
                         .tracking(1)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, normalizeWidth(28))

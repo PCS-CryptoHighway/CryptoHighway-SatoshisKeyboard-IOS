@@ -395,11 +395,11 @@ struct FocusChamberEnvironment: View {
             // FARKLI genişlik (uzak dikiş daha kısa okunur).
             ZStack {
                 Rectangle()
-                    .fill(Color(hex: "E8E0CD").opacity(0.05 * min(1, 0.6 + 0.4 * energy)))
+                    .fill(Color.ensoKagit.opacity(0.05 * min(1, 0.6 + 0.4 * energy)))
                     .frame(width: w * 0.62, height: 0.5)
                     .position(x: w * 0.5, y: h * 0.72)
                 Rectangle()
-                    .fill(Color(hex: "E8E0CD").opacity(0.05 * min(1, 0.6 + 0.4 * energy)))
+                    .fill(Color.ensoKagit.opacity(0.05 * min(1, 0.6 + 0.4 * energy)))
                     .frame(width: w * 0.86, height: 0.5)
                     .position(x: w * 0.5, y: h * 0.78)
             }
