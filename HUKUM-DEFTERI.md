@@ -337,6 +337,17 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 **TEŞHİS:** K44'te LFA formülünü KOPYALADIM ama iki fark hesapta yoktu: (1) LFA sahnesi tam-ekran çerçevede yaşıyor (`ignoresSafeArea`), gezgin gözün katmanı ise durum çubuğu altından ölçüyordu; (2) LFA'da figür faz ölçeğiyle (%90 idle) çizili — gözün gerçek yeri ölçekli. İki kayma üst üste → göz diğer sayfalarda başka hizaya düşüyordu. DERS: formül kopyası kırılgandır; iki ayrı sayfanın cetveli hiç aynı olmayabilir.
 **YAPILAN:** Taklit çöpe — GERÇEK-KONUM KÖPRÜSÜ kuruldu: LFA'daki figür gözü her karede GERÇEK global ekran koordinatını `WanderingEyeGate.eyeBaseGlobal`'e yazar (ölçek + kaldırma + çerçeve dahil); gezgin göz diğer sayfalarda TAM o noktaya konar. Gezgin gözün katmanı da tam-ekran çerçeveye alındı (`ignoresSafeArea`). Köprü boşsa (LFA hiç açılmadıysa) idle-sahne hesabı (%90 ölçek dahil) devrede. Bonus: LFA'nın yerleşimi ileride değişse bile gezgin göz OTOMATİK doğru yerde olur.
 
+### Tur K46 — Attention = Gain (2026-08-31)
+**HÜKÜM:** "tamam ama neden LFA daki gibi idledeyken idle modunda degil aksiyondayken aksiyon modunda degil / surekli baski vermesi normal degil aksiyon alirken attention kazanicak ve attention = gain mantigiyla"
+**TEŞHİS:** Gezgin göz sabit baskıda takılıydı (tek gain). LFA'da baskıyı FAZ sürüyor (K37 merdiveni); seans-dışında faz yok — dikkatin kaynağı OYUNCUNUN AKSİYONU olmalı. Yönetmenin formülü: eylem → ustanın dikkati → dikkat = takip şiddeti.
+**YAPILAN:** `WanderingEyeGate`'e attention mekaniği: her primer buton basışı (`LFAPressStyle` + `PrimaryCTAStyle` kancaları — buton merdiveni nöbeti sayesinde tüm aksiyon butonları kapsanır) dikkati +0.22 besler; aksiyon kesilince üstel söner (~4sn yarı-düşüş). Gezgin göz her karede dikkati okur, LFA merdiveniyle AYNI banda çevirir: idle 0.6/0.10 → tam dikkat 1.6/0.30 (omegatsu şiddeti). Görünüş K39 gereği DOKUNULMADI — yalnız hareket şiddeti yaşıyor.
+
+### Tur K47 — Island Nişanı AKTİFLEŞTİR emri + LFA haritası isteği (2026-08-31)
+**HÜKÜM (a):** "tarif edebilmem icin bana LFA sayfasinin uzerinden oklar cikararak tum yazilari butonlari componentleri tabiri caizse pixel pixel tum her seyi oklarla isaret edip isimlerini versene / sonra sana tarif edicem / isim verirken numaralndir ayni zamanda kolay tarif ediyim."
+**HÜKÜM (b):** "bir de sunu aktiflestir" + Island Nişanı cevabının alıntısı (Live Activity göz-amblemi; canlı takip değil — beklenti K40'ta yönetildi).
+**YAPILAN (a):** LFA SAYFA HARİTASI yayınlandı — 21 numaralı öğe (üst şerit / seans başlığı / ustanın sahnesi / sayılar / aksiyon şeridi / sekmeler gruplarıyla), tahmini adlar † işaretli: https://claude.ai/code/artifact/c9df3b3e-5ffd-4e60-9ab7-110d961acccd — bundan sonra tarif turları numarayla konuşulur.
+**YAPILAN (b):** Island Nişanı inşasına girildi (widget extension = pbxproj cerrahisi; ayrı dikkatli adımlarla, kanıtla).
+
 ## YASAKLAR (bir daha yapılmayacaklar)
 - **YENİ-İSİM ALARMI (K35):** Emirde DAHA ÖNCE HİÇ GEÇMEMİŞ bir isim/kavram belirirse ("CH Anatomi" gibi) inşaya GİRİLMEZ — önce tek teyit sorusu sorulur. Yeni isim = belirsizlik sinyalidir; sorgusuz koşmak yazım kaymasını ürüne çevirir.
 - **KAKOFONİ / EKLEMECİ REFLEKS (K23, K24 ile REVİZE):** "Vay değil" hükmüne KENDİLİĞİNDEN katman ekleyerek cevap vermek YASAK. Sahnede yalnız yönetmen damgalı öğeler yaşar ("biraz vay/iyi/anlamlı" almış ya da açıkça istenmiş); nitelemesiz-retli veya damgasız hiçbir katman sahneye giremez. Juice ekonomisi bu kürasyonla kurulur.

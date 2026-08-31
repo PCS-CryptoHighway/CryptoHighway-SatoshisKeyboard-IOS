@@ -40,6 +40,12 @@ struct LFAPressStyle: ButtonStyle {
                     : .spring(response: 0.22, dampingFraction: 0.7),
                 value: configuration.isPressed,
             )
+            // K46 — ATTENTION KANCASI: her primer aksiyon ustanın dikkatini
+            // besler (attention = gain; gezgin gözün baskısını sürer).
+            // Basış-frekansı, per-frame değil; tap bütçesine yük yok.
+            .onChange(of: configuration.isPressed) { _, pressed in
+                if pressed { WanderingEyeGate.noteAction() }
+            }
     }
 }
 
@@ -93,6 +99,8 @@ struct PrimaryCTAStyle: ButtonStyle {
                     value: configuration.isPressed
                 )
                 .onChange(of: configuration.isPressed) { _, pressed in
+                    // K46 — para/karar CTA'sı da attention besler.
+                    if pressed { WanderingEyeGate.noteAction() }
                     if !pressed {
                         hideWorkItem?.cancel()
                         var t = Transaction()

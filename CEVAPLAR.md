@@ -4,6 +4,24 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K47a: LFA SAYFA HARİTASI hazır (numaralı tarif anahtarın)
+
+**LİNK:** https://claude.ai/code/artifact/c9df3b3e-5ffd-4e60-9ab7-110d961acccd
+
+Ekrandaki 21 öğenin hepsi numaralı rozetle işaretli + yanında gruplu isim listesi (üst şerit / seans başlığı / ustanın sahnesi / sayılar / aksiyon şeridi / alt sekmeler). Tarif ederken numarayı söylemen yeter: "9 şöyle olsun", "13 ile 15 yer değiştirsin". † işaretli adlar tahminim — yanlışsa tarifinde düzelt, haritayı güncellerim. Görüntü test sunucusunun bilgisayar kopyasından (telefonda renkler + göz hareketi daha canlı).
+
+---
+
+## 2026-08-31 · K46: "attention = gain" — göz artık modlu yaşıyor
+
+**ANLADIĞIM:** Gezgin göz sürekli aynı baskıdaydı — yanlış. LFA'daki gibi kademeli olmalı: hiçbir şey yapmazken idle (tembel süzülme), aksiyon aldıkça ustanın DİKKATİNİ kazanırsın; dikkat = takip şiddeti.
+
+**KURULAN:** Her oyun/para butonuna basış ustanın dikkatini besler (+22 puan gibi düşün, tavan 100); aksiyonu kesince dikkat ~4 saniyede yarıya söner, göz idle'a döner. Dikkat tavandayken takip LFA'nın omegatsu şiddetinde (kaçış yok). Bant LFA merdiveniyle BİREBİR: 0.6/0.10 → 1.6/0.30. Gözün görünüşüne dokunulmadı (K39 yasası) — yalnız hareketi yaşıyor.
+
+**TELEFONDA DENE:** Bir sayfada dur, hiçbir şeye basma → göz tembel süzülür. Sonra art arda butonlara bas → takip sertleşir, yapışkanlaşır. Bırak → birkaç saniyede yatışır.
+
+---
+
 ## 2026-08-31 · K45: "diğer sayfaları yine yanlış yapmışsın" — kök sebep + kalıcı çözüm
 
 **NEDEN YİNE YANLIŞTI (dürüst itiraf):** LFA'daki gözün yerini FORMÜLLE taklit ediyordum. Ama iki sayfanın cetveli farklıymış: (1) LFA sahnesi ekranın EN TEPESİNDEN ölçüyor, gezgin gözün katmanı saat/pil çubuğunun ALTINDAN ölçüyordu — göz o kadar aşağı kayıyordu; (2) LFA'da usta %90 boyutunda çizili (seans başlayınca büyüyor) — gözün gerçek yeri de o küçültmeye göre. İki kayma üst üste bindi.

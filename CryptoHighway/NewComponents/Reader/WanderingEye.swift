@@ -31,6 +31,26 @@ enum WanderingEyeGate {
     /// sayfalarda TAM bu noktaya konar — hesap kopyası değil, gerçeğin
     /// kendisi. nil = figürlü sahne henüz hiç açılmadı (fallback hesap).
     static var eyeBaseGlobal: CGPoint?
+
+    // K46 — ATTENTION = GAIN (yönetmen: "sürekli baskı vermesi normal
+    // değil; aksiyon alırken attention kazanacak"): LFA'da baskıyı FAZ
+    // sürer; seans-dışında dikkatin kaynağı OYUNCUNUN AKSİYONUDUR. Her
+    // primer buton basışı (LFAPressStyle/PrimaryCTAStyle kancası) dikkati
+    // besler; aksiyon kesilince üstel söner (≈4sn yarı-düşüş) — göz
+    // idle'ın tembel süzülmesine döner.
+    private static var attentionPeak: CGFloat = 0
+    private static var lastActionAt = Date.distantPast
+
+    static func noteAction() {
+        attentionPeak = min(1, currentAttention(at: Date()) + 0.22)
+        lastActionAt = Date()
+    }
+
+    static func currentAttention(at now: Date) -> CGFloat {
+        let dt = now.timeIntervalSince(lastActionAt)
+        guard dt >= 0, dt < 16 else { return 0 }
+        return attentionPeak * CGFloat(exp(-dt / 4.0))
+    }
 }
 
 struct WanderingEye: View {
@@ -50,6 +70,14 @@ struct WanderingEye: View {
             paused: paused)
         ) { tl in
             let t = tl.date.timeIntervalSinceReferenceDate
+            // K46 — attention → baskı: LFA'nın faz merdiveniyle AYNI bant
+            // (idle 0.6/0.10 → tam dikkat 1.6/0.30 = omegatsu şiddeti).
+            // Atama ucuz; ReaderPresence'taki K37 deseninin ikizi.
+            let att = WanderingEyeGate.currentAttention(at: tl.date)
+            let _ = {
+                gazeMotion.gain = 0.6 + att * 1.0
+                gazeMotion.lockSpeed = 0.10 + att * 0.20
+            }()
             GeometryReader { geo in
                 let w = geo.size.width, h = geo.size.height
                 // K45 — KONUM HESAP DEĞİL, GERÇEĞİN KENDİSİ (yönetmen:
