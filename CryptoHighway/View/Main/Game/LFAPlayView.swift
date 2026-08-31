@@ -648,6 +648,34 @@ struct LFAPlayView: View {
                     // hit-test'e AÇIK kalır → varış bir dokunuşu YEMEZ.
                     .opacity(railIn ? 1 : 0)
                     .offset(y: railIn ? 0 : normalizeHeight(10))
+                    // K63 · VURUŞUN KALBİ (yönetmen "1"): sarı hale + tier
+                    // şok halkası TAP'taki hareketli LOGONUN merkezinde
+                    // parlar (aura merkezi logo bandına çekilir); combo
+                    // sayacı ve tek-vücut bağlıları şeridin hemen üstünde,
+                    // aynı merkez ekseninde büyür — vuruş, parlaması ve
+                    // rakamı TEK kalpte. HIZLAR AYNEN (yönetmen kısıtı):
+                    // nabız/pompa/makara/halka tempolarına dokunulmadı,
+                    // yalnız YER değişti. Hit-test kapalı — tap zone ve
+                    // buton bölgeleri birebir korunur.
+                    .background {
+                        focusChamberAura
+                            .offset(y: -normalizeHeight(24))
+                            .allowsHitTesting(false)
+                    }
+                    .overlay(alignment: .top) {
+                        comboDisplay
+                            .scaleEffect(pumpScale)
+                            .animation(.spring(response: 0.18, dampingFraction: 0.45), value: pumpScale)
+                            // D3 tier-geçiş pop'u — comboTierPulse bilerek
+                            // pumpScale .animation'ının DIŞINDA (yalnız
+                            // explicit withAnimation sürer; K63'te taşındı,
+                            // parametreler birebir).
+                            .scaleEffect(comboTierPulse)
+                            .alignmentGuide(.top) { d in
+                                d[.bottom] + normalizeHeight(6)
+                            }
+                            .allowsHitTesting(false)
+                    }
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(8))
                     .padding(.bottom, normalizeHeight(40))
@@ -966,27 +994,11 @@ struct LFAPlayView: View {
             coachPrompt
                 .padding(.top, normalizeHeight(22))
 
-            // K59 · TERMİNAL-HİZA SABİTİ (yönetmen: "combo rakamlarının
-            // hizası Terminal'deki item rakamlarıyla AYNI olsun"): üst
-            // boşluk sınırlanır → sayaç, Terminal değer-kartının rakam
-            // bandına oturur. TEK ayar noktası bu maxHeight.
-            Spacer().frame(maxHeight: normalizeHeight(56))
-
-            comboDisplay
-                // K59 · BAĞLILAR BİRLİKTE: hale (aura) + tier şok halkası
-                // artık SAYACIN arkasında yaşar — sayaç nereye taşınırsa
-                // ışığı ve halkası onunla gider (kart-arkası bağ söküldü).
-                .background { focusChamberAura }
-                .scaleEffect(pumpScale)
-                .animation(.spring(response: 0.18, dampingFraction: 0.45), value: pumpScale)
-                // D3 tier-geçiş pop'u — handleComboTierChange'in animasyonladığı
-                // comboTierPulse İLK KEZ bir view'a bağlandı (ölü @State idi →
-                // 10/100/1K eşik pop'u HİÇ render olmuyordu). Bilerek pumpScale
-                // .animation modifier'ının DIŞINDA: yalnız explicit withAnimation
-                // transaction'ları sürer. Transform-only GPU; tier-geçişi kapılı
-                // (per-tap DEĞİL) → tap-frekans yasağına uygun.
-                .scaleEffect(comboTierPulse)
-
+            // K63 · SAYAÇ VURUŞUN KALBİNE TAŞINDI (yönetmen "1" onayı):
+            // hale + halka + rakamlar artık aksiyon şeridi kompozisyonunda
+            // (aşağıda actionButtons montajı) — bastığın yerin üstünde
+            // parlar ve büyür. Kart ortası ustaya/dünyaya kalır. K59'un
+            // Terminal-hiza sabiti bu düzenle geçersizleşti, söküldü.
             Spacer()
         }
         .overlay(alignment: .top) { omegatsuPhaseStrip }

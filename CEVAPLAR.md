@@ -4,6 +4,16 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K63: VURUŞUN KALBİ TELEFONDA — hale logoda, rakam üstünde, hızlar birebir
+
+**KURULAN ("1" onayınla):** Sarı hale + tier şok halkası artık TAP'taki hareketli LOGONUN merkezinde parlıyor; combo rakamları ve tek-vücut bağlıları (◇ etiket ◇ kademe + pompa + makara) şeridin hemen üstünde, aynı merkez ekseninde büyüyor. Bastığın yer, parlaması ve rakamı TEK kalp. Kart ortası ustaya ve dünyaya kaldı.
+
+**HIZLAR (kısıtın aynen):** Hiçbir tempoya dokunulmadı — nabız, vuruş pompası yayı, makara rakamlar, halka vuruşu, halenin nefesi: hepsi eski hızında; yalnız YERLERİ değişti.
+
+**TELEFONDA DENE:** LFA'da TAP'a bas — parlama artık parmağının bastığı logodan doğmalı, sayı onun üstünde büyümeli. İnce ayar istersen iki sabit var: halenin logo-merkezi (bir çentik yukarı/aşağı) ve rakamın şeride mesafesi — söyle, tek turda.
+
+---
+
 ## 2026-08-31 · K62: "K60 planda mı vardı, şimdi mi uydurdun?" — dürüst cevap
 
 **KISA CEVAP:** Başlık PLANDA VAR; içindeki somut adımları BEN SEÇTİM (uydurma değil, planın uygulanışı — ve senin iki emrinle).
