@@ -4,6 +4,14 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K64: GERİ ALINDI — sayaç orijinal yerinde, temiz zemin
+
+Emrin aynen uygulandı: K59-K63 hiza/taşıma denemelerinin hepsi çöpe. Sayaç, ◇ etiketler, kademe, pompa, makara — hepsi ESKİ yerinde (kart ortası); sarı hale yine kartın arkasında; hiçbir hız/tempo değişmedi (zaten dokunulmamıştı). Telefonda: LFA eski bildiğin düzeninde.
+
+Kalanlar yerinde: yazı bekçisi + tek-kasa renkler (K60) tariften bağımsızdı, duruyorlar. Yeni tarifin ne zaman hazırsa — ister haritadaki numaralarla, ister kendi cümlenle — temiz zeminden tek turda kurarım.
+
+---
+
 ## 2026-08-31 · K63: VURUŞUN KALBİ TELEFONDA — hale logoda, rakam üstünde, hızlar birebir
 
 **KURULAN ("1" onayınla):** Sarı hale + tier şok halkası artık TAP'taki hareketli LOGONUN merkezinde parlıyor; combo rakamları ve tek-vücut bağlıları (◇ etiket ◇ kademe + pompa + makara) şeridin hemen üstünde, aynı merkez ekseninde büyüyor. Bastığın yer, parlaması ve rakamı TEK kalp. Kart ortası ustaya ve dünyaya kaldı.
