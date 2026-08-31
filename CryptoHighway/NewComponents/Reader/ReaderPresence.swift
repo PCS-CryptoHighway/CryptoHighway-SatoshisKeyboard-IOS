@@ -145,9 +145,11 @@ struct ReaderPresence: View {
                         ? accent.mixCompat(with: .pulseIceDeep, by: 0.7)
                         : accent,
                     gaze: gazeMotion.gaze,
-                    // K38 — Omegatsu'da göz YERİNE GİRER (emir aynen);
-                    // diğer fazlarda doğru açıda yuvadan çıkabilir.
-                    eyeFree: phase != .omegatsu)
+                    // K42 — SEANS DİSİPLİNİ (yönetmen: "LFA'da hâlâ dışarı
+                    // çıkıyor — olmamış"): figürün gözü seans yüzeylerinde
+                    // DAİMA kuyu içindedir (eski milimetrik hal); ekranda
+                    // gezme yalnız KÖK gezgin gözün işidir. Sabit false.
+                    eyeFree: false)
                     // K39 — EKRAN-BOYU TUVAL: figür kendi içinde üst-merkez
                     // sabit boyda çizilir; gözün gezinme alanı TAM ekran.
                     .frame(width: w, height: h)
