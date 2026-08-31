@@ -4,6 +4,18 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K61: "Anlıyor musun?" — dürüst cevap: İKİ okuma var, teyidini istiyorum
+
+Anladığım ortak çekirdek: benim yaptığım kuru "aynı yükseklik bandı" hizası DEĞİL — istediğin, tıkladıkça parlayan sarı halenin ve rakamların (tüm bağlılarıyla) HAREKETLİ LOGOMUZUN merkezine kilitlendiği GERÇEK bir kompozisyon. Kopukluk şurada: hangi logo-merkez?
+
+**OKUMA 1 — "Vuruşun kalbi" (TAP logosu):** Sarı hale + rakamlar, TAP düğmesindeki hareketli logonun MERKEZ EKSENİNE kilitlenir — bastığın yerin üstünde parlama + büyüyen sayı; vuruş, parlaması ve rakamı TEK merkezde birleşir (şu an parmağın altta, parlama yukarıda — mantıksız olan bu).
+
+**OKUMA 2 — "Terminal'in ikizi" (sahne merkezine logo gelir):** Terminal'in değer kartı nasıl [hareketli item logosu + rakam] ise, LFA'nın kalbi de öyle olur: sahnenin ortasına HAREKETLİ OYUN LOGOSU gelir; sarı hale logonun merkezinde tıkladıkça parlar; combo rakamları o logo-merkezli kompozisyonda durur — iki ekran birebir aynı dili konuşur.
+
+Hangisi? Tek kelime yeter: **"1"** ya da **"2"** (ya da ikisi de değilse kendi cümlenle tarif et — kelimelerini aynen uygularım). Teyit gelince tek turda inşa edip telefona atarım.
+
+---
+
 ## 2026-08-31 · K59+K60: Hiza + ONE LANGUAGE ilk dalgası TELEFONDA
 
 **"Tarif turu ne ki?" cevabı:** Sen K47'de "haritayı ver, sonra tarif edeceğim" demiştin — ben de "numaralarla düzenleme emirleri gelecek" diye bir tur bekliyordum. Yanlış çerçeveymiş, düzelttim: harita senin analiz aracın, emirler doğrudan geliyor.
