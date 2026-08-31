@@ -425,6 +425,7 @@ KAPSAM DIŞI (vay değil; evrilebilir): kartın kendisi/çerçevesi, watermark, 
 **TEŞHİS:** Sonunda ölçüm çıpalı tarif: 20 = ChwWarpEmblem (FocusChamberEnvironment, "CryptoHighway logosu: 3 halka", merkezi KODDA SABİT `y: h*0.34`). Grup mevcut merkezi ~%42.5 → toplu kaydırma −%8.5 ekran ≈ −74pt.
 **YAPILAN:** `halkaKalpKaydirma` TEK SABİTİ (−normalizeHeight(74)); comboDisplay bloğu ve focusChamberAura AYNI sabitle offset — iç hizalar yapısal olarak bozulamaz (63/84 sayaçta, 83 aura içinde: otomatik birlikte). 20 OYNATILMADI; sisteme dokunulmadı (yalnız iki offset satırı + sabit). Release telefona kuruldu.
 **DÜRÜST NOT (82):** Zincir ipucu kodda ULTI/OMEG DÜĞMELERİNİN içinde yaşar (K58 tespiti); düğmeler yerinde olduğundan 82 kendiliğinden yerinde — gruba fiziksel bağlanmadı. Yönetmen 82'nin de sayaç grubuna sökülüp bağlanmasını istiyorsa ayrı küçük iş, hükümle yapılır.
+**HÜKÜM (K66, 2026-08-31): "OKEY."** — K65 düzeni ONAYLANDI (halka-kalp yerleşimi kabul; telefonda görüldü).
 
 ## YASAKLAR (bir daha yapılmayacaklar)
 - **YENİ-İSİM ALARMI (K35):** Emirde DAHA ÖNCE HİÇ GEÇMEMİŞ bir isim/kavram belirirse ("CH Anatomi" gibi) inşaya GİRİLMEZ — önce tek teyit sorusu sorulur. Yeni isim = belirsizlik sinyalidir; sorgusuz koşmak yazım kaymasını ürüne çevirir.
