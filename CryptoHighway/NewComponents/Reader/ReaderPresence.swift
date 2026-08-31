@@ -148,12 +148,12 @@ struct ReaderPresence: View {
                     // K38 — Omegatsu'da göz YERİNE GİRER (emir aynen);
                     // diğer fazlarda doğru açıda yuvadan çıkabilir.
                     eyeFree: phase != .omegatsu)
-                    .frame(width: w * 0.52, height: w * 0.56)
-                    .scaleEffect(presence.scale)
+                    // K39 — EKRAN-BOYU TUVAL: figür kendi içinde üst-merkez
+                    // sabit boyda çizilir; gözün gezinme alanı TAM ekran.
+                    .frame(width: w, height: h)
+                    .scaleEffect(presence.scale, anchor: .top)
                     .opacity(presence.opacity * (cold ? 0.7 : 1))
-                    .position(
-                        x: w * 0.5,
-                        y: h * 0.30 + presence.lift)
+                    .offset(y: presence.lift)
                     // K30 — figür paralaksı SÖKÜLDÜ (yönetmen: "sadece gözünü
                     // oynatmanı istemiştim… eskiden asil dururdu"): usta bir
                     // heykel gibi SABİT durur, yalnız GÖZBEBEĞİ takip eder.

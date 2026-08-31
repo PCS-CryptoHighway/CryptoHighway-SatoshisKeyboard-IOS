@@ -152,15 +152,8 @@ private struct ReaderVitrinSahnesi: View {
                         .foregroundStyle(Color.textBright.opacity(0.45))
                         .padding(.top, normalizeHeight(70))
                     Spacer()
-                    // K38 — ÇIKIK GÖZ PROVASI (sim'de jiroskop yok; sabit
-                    // sert açıyla yuvadan-çıkma gözle doğrulanır).
-                    ReaderFigure(
-                        variant: .kapuson,
-                        time: ctx.date.timeIntervalSinceReferenceDate,
-                        gaze: CGVector(dx: 0.85, dy: 0.25))
-                        .frame(
-                            width: normalizeWidth(120),
-                            height: normalizeWidth(128))
+                    // (K38 çıkık-göz provası K39'da kaldırıldı — küre dili
+                    // reddedildi; gezinme hissi yalnız cihaz jiroskopunda.)
                     // K32 — RITUAL sigil provası (sabit 12 gün; gerçek veri
                     // oyunda TrueMind zincirinden gelir).
                     RitualSigil(streak: 12)

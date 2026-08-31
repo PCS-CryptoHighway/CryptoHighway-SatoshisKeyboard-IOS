@@ -113,7 +113,18 @@ struct ReaderFigure: View {
     // MARK: - V2 · KAPÜŞON (yüzü olmayan usta)
 
     private func drawKapuson(_ ctx: GraphicsContext, _ size: CGSize) {
-        let w = size.width, h = size.height
+        // K39 — EKRAN-BOYU TUVAL: tuval (size) artık TÜM ekrandır; figür
+        // üst-merkezde SABİT boyda çizilir (fig alanı, translate ile), GÖZ
+        // ise ana tuvalde TAM-EKRAN menzille gezinir ("telefondan
+        // bağımsızmış gibi" — dünya-sabit illüzyon).
+        let sw = size.width, sh = size.height
+        let w = min(sw * 0.52, sh * 0.48)   // figür genişliği (eski oran)
+        let h = w * 1.077                    // eski frame oranı (0.56/0.52)
+        let ox = (sw - w) / 2
+        let oy = sh * 0.12
+        var fig = ctx
+        fig.translateBy(x: ox, y: oy)
+
         let cx = w * 0.5
         let top = CGPoint(x: cx, y: h * 0.14 + bob)
 
@@ -131,78 +142,21 @@ struct ReaderFigure: View {
             to: top,
             control: CGPoint(x: cx + w * 0.26, y: h * 0.24))
         hood.closeSubpath()
-        ctx.fill(hood, with: .linearGradient(
+        fig.fill(hood, with: .linearGradient(
             Gradient(colors: [Color.readerInk.opacity(0.9), Color.black.opacity(0.92)]),
             startPoint: CGPoint(x: cx, y: top.y),
             endPoint: CGPoint(x: cx, y: hoodBot)))
         // Kenar ışığı — doktrin rengi ustayı karanlıktan ayırır.
-        ctx.stroke(hood, with: .color(accent.opacity(0.7)), lineWidth: 1.4)
+        fig.stroke(hood, with: .color(accent.opacity(0.7)), lineWidth: 1.4)
 
-        // Yüz kuyusu — kapüşonun içi: yüz YOK, karanlık var. (İlk karede
-        // kapüşonu tamamen yutuyordu — küçüldü, çerçeve nefes aldı.)
+        // Yüz kuyusu — kapüşonun içi: yüz YOK, karanlık var.
         let faceC = CGPoint(x: cx, y: h * 0.37 + bob)
         let face = Path(ellipseIn: CGRect(
             x: faceC.x - w * 0.11, y: faceC.y - h * 0.09,
             width: w * 0.22, height: h * 0.18))
-        ctx.fill(face, with: .color(Color.black.opacity(0.95)))
+        fig.fill(face, with: .color(Color.black.opacity(0.95)))
 
-        // Tek göz — hafif sağda (simetri POZ verir, asimetri BAKAR).
-        // K37-a — "HAREKETİNİ GÖRDÜM": sen kımıldadıkça (|gaze| büyür)
-        // göz KESKİNLEŞİR — halo daralır (odak), çekirdek sertleşir.
-        // K38 — ÇOK YAMULANA ÇOK: takip non-lineer (1 + 1.2·dikkat²) —
-        // nazik başlar, abartıya abartıyla cevap ("peşimi bırakmayacak").
-        let dikkat = min(1, max(abs(gaze.dx), abs(gaze.dy)))
-        let takipCarpan = 1 + 1.2 * dikkat * dikkat
-        let bakisC = CGPoint(
-            x: cx + w * 0.035 + gaze.dx * w * 0.022 * takipCarpan,
-            y: faceC.y + gaze.dy * h * 0.014 * takipCarpan)
-        // K38 — YUVADAN ÇIKMA ("uzay zihin"): doğru açıda (dikkat>0.5,
-        // eyeFree) göz kuyudan DIŞARI taşar; smoothstep harmanı — ani
-        // zıplama yok. Omegatsu'da eyeFree=false → çıkıklık 0, yerine girer.
-        let ham = (dikkat - 0.5) / 0.3
-        let s = min(1, max(0, ham))
-        let cikiklik: CGFloat = eyeFree ? s * s * (3 - 2 * s) : 0
-        let gozC = CGPoint(
-            x: bakisC.x + gaze.dx * w * 0.06 * cikiklik,
-            y: bakisC.y + gaze.dy * h * 0.045 * cikiklik)
-
-        // Normal dil (kuyu içi): halo + çekirdek — çıkıklıkla söner.
-        let haloR = w * 0.045 * (1 - 0.35 * dikkat)
-        let halo = Path(ellipseIn: CGRect(
-            x: gozC.x - haloR, y: gozC.y - haloR,
-            width: haloR * 2, height: haloR * 2))
-        ctx.fill(halo, with: .radialGradient(
-            Gradient(colors: [
-                accent.opacity((0.5 + 0.35 * dikkat) * gazePulse
-                    * Double(1 - cikiklik)),
-                accent.opacity(0),
-            ]),
-            center: gozC, startRadius: 0, endRadius: haloR))
-        let coreW = w * 0.036 * (1 + 1.0 * cikiklik)
-        let coreH = w * 0.014 * (1 + 2.2 * cikiklik)
-        let core = Path(ellipseIn: CGRect(
-            x: gozC.x - coreW / 2, y: gozC.y - coreH / 2,
-            width: coreW, height: coreH))
-        ctx.fill(core, with: .color(.white.opacity(
-            min(1, (0.9 + 0.25 * dikkat) * max(gazePulse, Double(dikkat))))))
-        // Çıkık modda göz KÜRE olur: ince accent iris konturu + koyu pupil
-        // (serbest göz seni izliyor — yazılım değil, uzay zihin).
-        if cikiklik > 0.01 {
-            ctx.stroke(
-                core, with: .color(accent.opacity(0.85 * Double(cikiklik))),
-                lineWidth: 1.1)
-            let pr = coreH * 0.34
-            let pupil = Path(ellipseIn: CGRect(
-                x: gozC.x - pr + gaze.dx * coreW * 0.18,
-                y: gozC.y - pr + gaze.dy * coreH * 0.22,
-                width: pr * 2, height: pr * 2))
-            ctx.fill(pupil, with: .color(
-                Color.readerInk.opacity(Double(cikiklik))))
-        }
-
-        // Omuzlar — kapüşonun altına BİTİŞİK (ilk karede havada asılıydı) ve
-        // siyah zeminde GÖRÜNÜR (siyaha inen gradyan omuzu yutuyordu; artık
-        // mürekkep içinde kalır). Yan kenarlarda rim-light gövdeyi çizer.
+        // Omuzlar — kapüşonun altına bitişik; rim-light gövdeyi çizer.
         let sTop = hoodBot - h * 0.01 + bob * 0.5, sBot = h * 0.80
         var shoulders = Path()
         shoulders.move(to: CGPoint(x: cx - w * 0.15, y: sTop))
@@ -210,7 +164,7 @@ struct ReaderFigure: View {
         shoulders.addLine(to: CGPoint(x: cx + w * 0.34, y: sBot))
         shoulders.addLine(to: CGPoint(x: cx - w * 0.34, y: sBot))
         shoulders.closeSubpath()
-        ctx.fill(shoulders, with: .linearGradient(
+        fig.fill(shoulders, with: .linearGradient(
             Gradient(colors: [Color.readerInk.opacity(0.85), Color.readerInk.opacity(0.35)]),
             startPoint: CGPoint(x: cx, y: sTop),
             endPoint: CGPoint(x: cx, y: sBot)))
@@ -219,7 +173,32 @@ struct ReaderFigure: View {
         rim.addLine(to: CGPoint(x: cx - w * 0.34, y: sBot))
         rim.move(to: CGPoint(x: cx + w * 0.15, y: sTop))
         rim.addLine(to: CGPoint(x: cx + w * 0.34, y: sBot))
-        ctx.stroke(rim, with: .color(accent.opacity(0.4)), lineWidth: 1.1)
+        fig.stroke(rim, with: .color(accent.opacity(0.4)), lineWidth: 1.1)
+
+        // ── GÖZ — K39: GÖRÜNÜŞ MEVCUT (flu-ışıklı halo + yumuşak beyaz
+        // çekirdek; "derin düşünceli usta" — pupil/iris/keskinleşme YOK),
+        // HAREKET EVRİMLİ: jiroskop yamukluğuna MİLİMETRİK ve TERS yönde,
+        // TUVALİN TAMAMINDA gezinir (dünya-sabit illüzyon). Omegatsu'da
+        // (eyeFree=false) menzil kuyu-içine döner — göz yerine girer.
+        let tabanX = ox + cx + w * 0.035
+        let tabanY = oy + faceC.y
+        let menzilX: CGFloat = eyeFree ? sw * 0.42 : w * 0.022
+        let menzilY: CGFloat = eyeFree ? sh * 0.34 : h * 0.014
+        let gozC = CGPoint(
+            x: min(sw - w * 0.05, max(w * 0.05, tabanX + gaze.dx * menzilX)),
+            y: min(sh - w * 0.05, max(w * 0.05, tabanY + gaze.dy * menzilY)))
+
+        let haloR = w * 0.045
+        let halo = Path(ellipseIn: CGRect(
+            x: gozC.x - haloR, y: gozC.y - haloR,
+            width: haloR * 2, height: haloR * 2))
+        ctx.fill(halo, with: .radialGradient(
+            Gradient(colors: [accent.opacity(0.5 * gazePulse), accent.opacity(0)]),
+            center: gozC, startRadius: 0, endRadius: haloR))
+        let core = Path(ellipseIn: CGRect(
+            x: gozC.x - w * 0.018, y: gozC.y - w * 0.007,
+            width: w * 0.036, height: w * 0.014))
+        ctx.fill(core, with: .color(.white.opacity(0.9 * gazePulse)))
     }
 
     // MARK: - V3 · MÜHÜR GÖZ (saf sembol)
