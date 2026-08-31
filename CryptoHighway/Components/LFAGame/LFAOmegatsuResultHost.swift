@@ -696,11 +696,30 @@ struct LFAOmegatsuResultHost: View {
                         // yapmak, sözleşmenin en pahalı kusurudur.
                         if let sebep = result.rankedReason,
                            sebep == "PACE" || sebep == "CADENCE" {
+                            // 🔴 `fixedSize` + `lineLimit(nil)` ZORUNLU — VE
+                            // BUNU KANIT KARESİ ÖĞRETTİ (2026-08-31).
+                            //
+                            // İlk yazımda yalnız `multilineTextAlignment`
+                            // vardı ve kare şunu gösterdi:
+                            //   "Tempo elin tutabileceğinin ötesine geçti.
+                            //    Kendi h…"
+                            // Cümle TEK SATIRA sıkışıp KESİLİYORDU — yani
+                            // sebebi söylemek için yazılan satır, sebebin
+                            // yarısını yutuyordu. Kod doğruydu, LAYOUT yanlış.
+                            //
+                            // 🪞 Ve bu, kare olmasa GÖRÜLMEZDİ: 10 test ve 6
+                            // mutasyon "sebep yükte var mı"yı çiviliyor,
+                            // hiçbiri "ekranda OKUNUYOR mu"yu ölçemez.
+                            // *Rapor metin değil GÖRÜNTÜDÜR* — bu satır o
+                            // yasanın bedelini bir kez daha ödetti
+                            // ([[feedback_nobet_sadakati]]).
                             Text(AppLocale.t("lfa.run.notRanked.\(sebep)"))
                                 .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
                                 .foregroundStyle(Color.brandMuted.opacity(0.7))
                                 .tracking(1.0)
                                 .multilineTextAlignment(.center)
+                                .lineLimit(nil)
+                                .fixedSize(horizontal: false, vertical: true)
                                 .padding(.horizontal, normalizeWidth(24))
                                 .padding(.top, normalizeHeight(2))
                                 .allowsHitTesting(false)
