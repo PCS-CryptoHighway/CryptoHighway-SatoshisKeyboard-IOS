@@ -108,11 +108,10 @@ struct TmeForecast: Decodable {
 /// özelliği oyuncuya **hiç ulaşmıyordu** — `namingLine` ile birebir aynı
 /// sessiz kayıp sınıfı.
 ///
-/// ⚠ DÜRÜST KAPSAM: tasarımın **faz arkı** (`STABLE·ACCEL·STAND·BURST·MONO`,
-/// V5 §6b.9) burada RENDER EDİLMEZ — çünkü fazı üreten `phaseOf` sunucuda
-/// **hiç yazılmamış** (ölçüldü: `src/` genelinde 0 isabet). Veriden
-/// desteklenmeyen bir ark çizmek, olmayan bir mekanizmayı ima etmek olurdu.
-/// O ark ayrı ve YAZILI bir borçtur.
+/// ✅ **VE O BORÇ AYNI GÜN KAPANDI (2026-08-31):** faz arkı artık var —
+/// `phaseOf` sunucuya indi, `TmeArc` bu dosyada, yay törende çiziliyor.
+/// Duruş şeridi KAÇ KEZ durduğunu, ark NASIL gittiğini söyler; ikisi ayrı
+/// eksendir ve tören ikisini birden basar.
 struct TmeStand: Decodable {
     /// ⚠ §7: **rakam olarak HİÇ BASILMAZ** — daima yay/pip ŞEKLİ.
     let run: Int

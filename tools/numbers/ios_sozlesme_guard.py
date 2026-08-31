@@ -88,9 +88,7 @@ def sunucu_metni() -> str:
     **yorum kod sanıldı.** Aynı ders `tools/ortak/kaynak.py`nin doğuş sebebi.
     """
     parcalar = []
-    for kok, desen in ((SRV / 'src', '*.ts'), (SRV / 'prisma', '*.prisma')):
-        if not kok.is_dir():
-            continue
+    for kok, desen in _tarama_kokleri():
         for p in kok.rglob(desen):
             if 'node_modules' in str(p):
                 continue
@@ -100,6 +98,34 @@ def sunucu_metni() -> str:
                 continue
             parcalar.append(_TS_SATIR.sub('', _TS_BLOK.sub('', ham)))
     return '\n'.join(parcalar)
+
+
+def _tarama_kokleri() -> list:
+    """Sunucu kaynağının TARANACAK KÖKLERİ — ana checkout **ve** worktree'ler.
+
+    🔴 KAPSAM KUSURU, 2026-08-31'de ölçülerek bulundu: bu nöbet yalnız ana
+    checkout'un ÇALIŞMA AĞACINA bakıyordu. Ama sunucu işi bir **git
+    worktree**'de yürüyor (`.claude/worktrees/*`) ve oradan `main`e itiliyor;
+    ana checkout `git pull` edilene kadar **bayat** kalıyor.
+
+    Sonuç: sunucuda ZATEN VAR OLAN ve `main`e İNMİŞ bir alan için nöbet
+    *"iOS SÖZLEŞMESİ KIRIK"* dedi ve doğru bir push'u reddetti. Yani nöbet
+    ölçtüğü şeye değil, **başka bir klasörün tazeliğine** tepki veriyordu
+    ([[feedback_vakum_basari]]: *"nöbet ölçtüğü şeyden başkasına tepki
+    veriyordu"* — aynı aile, bu kez ters yönde: sahte KIRMIZI).
+
+    ⚠ VE BU BİR GEVŞETME DEĞİL: worktree'ler aynı deponun aynı `main`ine
+    iten çalışma kopyalarıdır; oradaki bir alan yarın canlıya iner. Nöbetin
+    sorusu *"sunucu bu alanı sağlıyor mu"* — cevabı hâlâ kaynaktan okunuyor,
+    yalnız kaynağın TAMAMINDAN.
+    """
+    kokler = []
+    for taban in (SRV, *sorted((SRV / '.claude' / 'worktrees').glob('*'))):
+        for alt, desen in (('src', '*.ts'), ('prisma', '*.prisma')):
+            kok = taban / alt
+            if kok.is_dir():
+                kokler.append((kok, desen))
+    return kokler
 
 
 def main() -> int:
