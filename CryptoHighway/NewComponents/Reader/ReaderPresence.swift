@@ -168,8 +168,15 @@ struct ReaderPresence: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         // K29 — bakış yalnız usta sahnedeyken yaşar (pil disiplini).
-        .onAppear { gazeMotion.start() }
-        .onDisappear { gazeMotion.stop() }
+        // K41 — figür sahnedeyken KÖK gezgin göz söner (çift göz olmaz).
+        .onAppear {
+            gazeMotion.start()
+            WanderingEyeGate.figureOnScreen = true
+        }
+        .onDisappear {
+            gazeMotion.stop()
+            WanderingEyeGate.figureOnScreen = false
+        }
         // K32 — RITUAL onayı: zincir uzadı sinyali gelince tek-atış eğilme.
         .onReceive(NotificationCenter.default.publisher(for: .readerNod)) { _ in
             guard !reduceMotion else { return }
