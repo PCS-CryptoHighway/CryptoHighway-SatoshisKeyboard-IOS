@@ -4,6 +4,21 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K59+K60: Hiza + ONE LANGUAGE ilk dalgası TELEFONDA
+
+**"Tarif turu ne ki?" cevabı:** Sen K47'de "haritayı ver, sonra tarif edeceğim" demiştin — ben de "numaralarla düzenleme emirleri gelecek" diye bir tur bekliyordum. Yanlış çerçeveymiş, düzelttim: harita senin analiz aracın, emirler doğrudan geliyor.
+
+**K59 — SAYAÇ HİZASI:** Combo sayacı (113 + ◇ etiket ◇ kademe + pompa + makara) yukarı, Terminal'deki item-rakamının bandına çekildi. BAĞLILAR BİRLİKTE: hale ve şok halkası artık kartın değil SAYACIN arkasında — sayaç nereye, ışığı oraya. Dürüst sınır: Terminal bandını koddan hesapladım (test kopyasında Apple-uyum karşılama perdesi ölçümü engelledi; perde dokunulmaz ailedendir, zorlamadım). Telefonda LFA ile Terminal'i yan yana aç: rakamlar aynı hizada durmalı — bir çentik yukarı/aşağı istersen TEK sabitle oynuyorum, söyle yeter.
+
+**K60 — ONE LANGUAGE İLK DALGASI (özgürlük emrinle):**
+- **Yazı diline BEKÇİ kondu** (eksik olan tek nöbet): oyunda artık İKİ yazı katmanı yaşayabilir — Inter (metin) + SF Mono (HUD/rakam). Üçüncü aile (yuvarlak hatlı SF Rounded) yalnız iki Apple-uyum damgasında kalabilir, başka hiçbir yere giremez; başıboş boyutlar da dosya dosya kilitlendi (artamaz, sadece azalır).
+- **Rounded söküldü:** TrueMind kartındaki 3 kaçak kanona döndü — rakamlar oyunun keskin HUD diline geçti (küçük ama fark edilir bir sertleşme; beğenmezsen söyle).
+- **Combo zirve ışıkları kanon eve taşındı:** primal/mythic/transcendent parlama renkleri artık tek yerden ayarlanır (görsel birebir aynı; renk borcu 156→152).
+
+**BİLEREK DOKUNULMADI:** SIMULATED damgaları (Apple kuralı — birebir korunur) · mühürlü-ölü gradyan bloğu (senin eski "tam $+5 dili" kararınla kilitli). Sıradaki dalgalar: LFA/oda literalleri (~35), çıplak boyutların kanonlaşması — mandallar altında adım adım.
+
+---
+
 ## 2026-08-31 · K58: "23-27, 63, 82-85 birbirine bağlı mı?" — KODDAN doğrulanmış cevap
 
 **KISA CEVAP:** 10 kalemin 7'si tek vücut — analizin doğru. 2'si görünüşte bağlı ama yapıda KARTA yapışık; 1'i ise hiç o grupta değil.

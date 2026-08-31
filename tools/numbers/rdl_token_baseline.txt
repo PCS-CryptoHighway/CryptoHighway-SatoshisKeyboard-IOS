@@ -40,7 +40,7 @@
 # kayar ve kalemi yanlışlıkla "açık" gösterirdi.
 
 [LITERAL_TOPLAM]
-156
+152
 
 [LITERAL_TABAN]
 CryptoHighway/Components/AccountInfo/OAuthReauthSheet.swift · 2
@@ -83,7 +83,7 @@ CryptoHighway/NewComponents/Terminal/TerminalCashCard.swift · 1
 CryptoHighway/View/Disclaimer/DisclaimerModal.swift · 4
 CryptoHighway/View/Main/Forge/QuantumForgeView.swift · 1
 CryptoHighway/View/Main/Game/LFAGame.swift · 4
-CryptoHighway/View/Main/Game/LFAPlayView.swift · 21
+CryptoHighway/View/Main/Game/LFAPlayView.swift · 17
 CryptoHighway/View/Main/Games/FightArena/DojoGateView.swift · 2
 CryptoHighway/View/Main/Games/FightArena/FightBoutView.swift · 3
 CryptoHighway/View/Main/Games/FightArena/FightStance.swift · 1

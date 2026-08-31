@@ -623,7 +623,8 @@ struct LFAPlayView: View {
                     // "ışıksız oda" DEMİYOR — kapı sözünden fazlasını alıyordu.
                     // Ayrım artık auranın İÇİNDE: statik çekirdek + tap flash her
                     // zaman; yalnız NEFES TERİMİ ve L1 skirt ambient'e bağlı.
-                    .background { focusChamberAura }
+                    // K59 — aura buradan comboDisplay'in arkasına TAŞINDI
+                    // (bağlılar sayaçla birlikte taşınır).
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(4))
                     .coachmarkAnchor("lfa.game")
@@ -965,9 +966,17 @@ struct LFAPlayView: View {
             coachPrompt
                 .padding(.top, normalizeHeight(22))
 
-            Spacer()
+            // K59 · TERMİNAL-HİZA SABİTİ (yönetmen: "combo rakamlarının
+            // hizası Terminal'deki item rakamlarıyla AYNI olsun"): üst
+            // boşluk sınırlanır → sayaç, Terminal değer-kartının rakam
+            // bandına oturur. TEK ayar noktası bu maxHeight.
+            Spacer().frame(maxHeight: normalizeHeight(56))
 
             comboDisplay
+                // K59 · BAĞLILAR BİRLİKTE: hale (aura) + tier şok halkası
+                // artık SAYACIN arkasında yaşar — sayaç nereye taşınırsa
+                // ışığı ve halkası onunla gider (kart-arkası bağ söküldü).
+                .background { focusChamberAura }
                 .scaleEffect(pumpScale)
                 .animation(.spring(response: 0.18, dampingFraction: 0.45), value: pumpScale)
                 // D3 tier-geçiş pop'u — handleComboTierChange'in animasyonladığı
@@ -2123,11 +2132,11 @@ enum ComboTier: Int, Equatable, CaseIterable {
         case .high:         return Color.brandAmberBright      // amber (heat)
         case .massive:      return Color.tierAncient      // orange (fury)
         case .legendary:    return Color.brandRed      // red (intense)
-        case .primal:       return Color(hex: "EC4899")      // magenta (legendary)
-        case .mythic:       return Color(hex: "A78BFA")      // violet (mythic)
+        case .primal:       return Color.comboPrimal      // magenta (legendary)
+        case .mythic:       return Color.comboMythic      // violet (mythic)
         case .godlike:      return Color.brandPurple      // deep purple
-        case .transcendent: return Color(hex: "FCD34D")      // gold shimmer
-        case .absolute:     return Color(hex: "FFFFFF")      // pure white (transcend)
+        case .transcendent: return Color.comboTranscendent // gold shimmer
+        case .absolute:     return Color.white            // pure white (transcend)
         }
     }
 

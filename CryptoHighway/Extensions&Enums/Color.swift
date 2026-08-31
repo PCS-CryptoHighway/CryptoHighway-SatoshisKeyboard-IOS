@@ -151,6 +151,12 @@ extension Color {
     // bu satır değil. Yeni çağrı eklenmeden önce bu not okunur.
     static let tierPrimal  = Color(hex: "EF4444")  // brandRed ile aynı
 
+    // K60 · COMBO ZİRVE IŞIKLARI — LFA glow merdiveninin üst basamakları
+    // kanon eve taşındı (LFAPlayView'da ham literaldiler; ONE LANGUAGE).
+    static let comboPrimal       = Color(hex: "EC4899")  // magenta (primal)
+    static let comboMythic       = Color(hex: "A78BFA")  // violet (mythic)
+    static let comboTranscendent = Color(hex: "FCD34D")  // gold shimmer
+
     // Crypto coin (per-coin tint)
     static let coinBTC = Color(hex: "F7931A")
     static let coinETH = Color(hex: "627EEA")

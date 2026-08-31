@@ -106,14 +106,17 @@ struct TrueMindCard: View {
         if vm.showsFloorMoment {
             VStack(alignment: .leading, spacing: 4) {
                 Text(verbatim: "1")
-                    .font(.system(size: 34, weight: .black, design: .rounded))
+                    // K60 · ONE LANGUAGE: rakam dili MONO'dur (SF Rounded
+                    // üçüncü aile idi — söküldü; HUD kanonuna döndü).
+                    .font(.system(size: 34, weight: .black, design: .monospaced))
                     .foregroundStyle(.white)
                 Text("tme.floor.title")
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
                     .tracking(1.4)
                     .foregroundStyle(Color.brandCyan)
                 Text("tme.floor.body")
-                    .font(.system(size: 10, weight: .regular))
+                    // K60 · gövde metni kanon ailede (çıplak sabit → Inter).
+                    .font(.inter(10, weight: .regular))
                     .foregroundStyle(.white.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -147,7 +150,8 @@ struct TrueMindCard: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             if TrueMind.showsCount(h.today.remaining) {
                 Text(verbatim: "\(h.today.remaining)")
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    // K60 · ONE LANGUAGE: rakam dili MONO (rounded söküldü).
+                    .font(.system(size: 22, weight: .bold, design: .monospaced))
                     .foregroundStyle(.white)
                 Text("tme.day.toGo")
                     .font(.system(size: 11, weight: .semibold, design: .monospaced))
