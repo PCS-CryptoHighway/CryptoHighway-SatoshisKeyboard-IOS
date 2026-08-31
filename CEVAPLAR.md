@@ -4,6 +4,20 @@ Ekran kanalı güvenilmez çıktı (cevaplarım sana ulaşmıyor); bundan sonra 
 
 ---
 
+## 2026-08-31 · K47b: ISLAND NİŞANI İNŞA EDİLDİ — kanıt var, telefon tek adım uzakta
+
+**NE KURULDU:** Ustanın gözü artık Dynamic Island'da yaşıyor. Kapalı halde adada: solda GÖZ + sağda zincir sayısı. Basılı tutunca açılıyor: hal sözü görünüyor. Üç hal var (K40'ta söz verdiğim gibi): günün eğitimi TAMAMSA göz tam parlak ("THE EYE IS OPEN."), eğitim BEKLİYORSA göz kısık-loş ("THE READER IS WAITING."), zincir KIRIKSA buz tonu ("THE CHAIN IS BROKEN."). Oyunu kapatsan bile göz adada saatlerce durur — telefonun tepesinden seni süzen göz.
+
+**KANIT:** `K47-KANIT-island-nisani.png` (repo'da) — test kopyasında ada, göz + sayıyla yanıyor; oyun arka planda.
+
+**TELEFONA NEDEN HENÜZ İNMEDİ (acımasız dürüstlük):** Nişanın kendi kimliği var ve o kimliğin İLK imzası Apple'ın onayını ister; senin Mac'inde Apple hesabı oturumu şu an kapalı (7 günlük imzaların tazelendiği hesap). Ben parolanı bilemem ve bilmemeliyim — bu kapıyı yalnız sen açabilirsin.
+
+**TEK ADIMLIK TARİF (2 dakika):** Mac'te Xcode'u aç → üst menüden **Xcode > Settings > Accounts** → sol alttaki **+** → **Apple Account** → kendi Apple kimliğinle gir. Bitince bana "hesap açık" yaz — gerisini ben hallederim (tek komutla telefona iner, imza dosyalarına yine dokunmam).
+
+**GÜVENLİK NOTU:** Canlı oyunun takım kimliğinde geniş bir imza yetkisi buldum ama BİLEREK KULLANMADIM — o kimlik bakım ekibinin/TestFlight hattının; test sunucusu oraya el uzatmaz.
+
+---
+
 ## 2026-08-31 · K47a: LFA SAYFA HARİTASI hazır (numaralı tarif anahtarın)
 
 **LİNK:** https://claude.ai/code/artifact/c9df3b3e-5ffd-4e60-9ab7-110d961acccd
