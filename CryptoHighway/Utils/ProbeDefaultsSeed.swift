@@ -58,6 +58,14 @@ enum ProbeDefaultsSeed {
 
         // 1) Kapatılamaz compliance disclaimer (`DisclaimerViewModel:21`).
         d.set(true, forKey: "hasSeenFirstLaunchDisclaimer")
+        // 🔴 [94] POLİTİKA SÜRÜMÜ (2026-09-04): `hasSeen` yetmiyordu — sunucu
+        // `policyVersion` gönderiyor ve `policy.seenVersion` küçükse disclaimer
+        // MEŞRU olarak yeniden açılıyor ("materyal değişiklik"). Probe bu
+        // yüzden `leaderboard` karesinde disclaimer gösterdi (ölçüldü: simde
+        // seenVersion=1, sunucu daha büyük). Tohum sürümü yüksek yazar ki
+        // ölçüm koşusu yeniden-onay perdesine takılmasın. Yalnız DEBUG +
+        // `-seedProbeDefaults` — gerçek oyuncunun yeniden-onay akışına ETKİSİ YOK.
+        d.set(9_999, forKey: DisclaimerViewModel.gorulenSurumAnahtari)
 
         // 2) Welcome carousel (`WelcomeCarouselHost:27-28`) — `pending` de
         //    temizlenir, yoksa disclaimer kapanışında kuyruktan geri gelir.

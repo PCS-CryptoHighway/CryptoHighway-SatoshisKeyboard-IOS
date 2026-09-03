@@ -20,14 +20,18 @@ ne ödül alacaklarını bile bilmiyorlar … görsel deneyim çok kusurlu"*
 
 ### SONRAKİ ADIM
 
-**F25.1 / 25.3 / 25.5 — CİHAZ KARESİ.** Kod 31 Ağu'da indi (`eedee120` WS aboneliği +
-Timer söküldü · `541718aa` ödül önizlemesi + tahta), **kare YOK**:
-1. `bash scripts/device-deploy.sh` → LeaderBoard ekranı: (a) sıralamanın tap'la kımıldadığı
-   kısa kayıt/kare, (b) ödül şeridi görünür, (c) hangi tahtaların ekranda olduğu
-   (`LBModule` 10 hat taşıyor, ödül konfigü 5 tahtada — kaç tanesi çiziliyor?)
-2. Kareler `karne/f25/` altına → `00-INDEKS.md` 25.1/25.3/25.5 satırları `İNMİŞ(kare)` ya da
-   `AÇIK(<ne eksik>)` → damga.
-3. *"Telefona attım, bak"* ⏸ → Reader **"ilerle"** → `bash scripts/testflight.sh` (düz build).
+**F25 — CİHAZ TURU ("telefona attım, bak" ⏸ → "ilerle" → TestFlight düz build).**
+Sim kareleri alındı (2026-09-04, `karne/f25/`): **25.3 İNMİŞ(sim)** — ödül şeridi ekranda
+(*"ŞÖHRET SALONU · Bu tahta satın alınamaz · NE KAZANIRSIN 1 APS_MASTER · 2-3 300 Gold ·
+4-10 100 Gold"*) · 25.5 AÇIK (hat seçici var, listede kaç hat — seçici kapalı, ölçülmedi) ·
+25.1 AÇIK (kımıldama tek karede kanıtlanamaz).
+1. `bash scripts/device-deploy.sh` (iPhone Air uyanık + kilit açık) → Reader LeaderBoard'a bakar:
+   (a) hat seçicide kaç tahta var (25.5), (b) LFA'da tap atınca sıra kımıldıyor mu (25.1),
+   (c) ödül şeridi (25.3 cihaz karesi).
+2. Reader **"ilerle"** → `bash scripts/testflight.sh` (düz build; 272 IN_REVIEW'da kalır).
+3. Copy borcu **25.14**: ödül önizlemesi `APS_MASTER` ham kodu basıyor → `Item.name` (EN+TR).
+⚠ Probe tohumu düzeltildi: `policy.seenVersion` yüksek yazılır (disclaimer'ın meşru
+yeniden-onay perdesi ölçüm koşusunu kesiyordu) — yalnız DEBUG + `-seedProbeDefaults`.
 
 Sunucu yarısı (F25.2 ödül teslimi prod sayımı) `kusak-0` oturumunda, PLAN.md imlecinde.
 
