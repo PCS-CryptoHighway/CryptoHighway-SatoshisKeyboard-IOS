@@ -837,7 +837,7 @@ public final class RealTimeService: NSObject {
         #if DEBUG
         let dropped = queued.count - pending.count
         print("🟢 LFA outbox FLUSH — \(pending.count) tap gönderiliyor"
-              + (dropped > 0 ? " (⚫️ \(dropped) tap 25sn+ eski, düşürüldü)" : ""))
+              + (dropped > 0 ? " (\(dropped) tap 25sn+ eski, düşürüldü)" : ""))
         #endif
 
         for msg in pending {

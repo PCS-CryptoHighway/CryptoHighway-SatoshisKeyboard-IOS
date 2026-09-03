@@ -55,6 +55,9 @@ from pathlib import Path
 IOS_KOK = Path(__file__).resolve().parents[2]
 
 PLAN_ADAYLARI = [
+    # 2026-09-03: ana plan bölündü — §4.12.C / §4.14.B8 gövdesi ARŞİV'de yaşıyor;
+    # `continue-nifty-pnueli.md` artık 700 baytlık bir işaretçi (VAKUM kapısı onu yakalar).
+    Path.home() / ".claude" / "plans" / "ARSIV-continue-nifty-pnueli.md",
     Path.home() / ".claude" / "plans" / "continue-nifty-pnueli.md",
 ]
 SUNUCU_ADAYLARI = [
