@@ -248,6 +248,16 @@ extension LeaderBoard {
             Text(String(format: AppLocale.t("lfa.rank.above.you"), me.rank, me.score))
                 .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.45))
+            // 🆕 F25.8 — RAKİP: oyun onu ADLANDIRIR. Aynı kişi bu hafta ≥2 günlük
+            // dönemde önündeyse: "BU HAFTA 3. KEZ". Rakiplik kazanılır, atanmaz;
+            // sayı sunucunun gerçek satırlarından. Rakip yoksa satır ÇİZİLMEZ.
+            // Yeni sosyal kanal doğmaz: ad zaten tahtada görünen ad.
+            if let ust = me.above, let n = ust.rivalDays, n >= 2 {
+                Text(String(format: AppLocale.t("lfa.rank.rival.line"), ust.gorunenAd, n))
+                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color.brandCyan.opacity(0.75))
+                    .tracking(1.0)
+            }
         }
         .multilineTextAlignment(.center)
         .padding(.top, normalizeHeight(6))

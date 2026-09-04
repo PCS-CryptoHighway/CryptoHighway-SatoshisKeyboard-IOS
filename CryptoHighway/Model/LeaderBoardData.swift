@@ -51,6 +51,9 @@ struct LeaderBoardAbove: Decodable {
     /// `above.score − me.score`; 0 ⇒ eşit tık, üstteki tie-break ile önde.
     let gap: Int
     let identityTitle: String?
+    /// F25.8 — RAKİP: bu hafta kaç günlük dönemde bu kişi önümdeydi (bugün dahil);
+    /// sunucu mevcut satırlardan türetir. ≥2 ⇒ oyun onu adlandırır.
+    let rivalDays: Int?
 
     /// Gösterilecek ad — [K] tek dil, sunucudan geldiği gibi.
     var gorunenAd: String { (name?.isEmpty == false ? name : nil) ?? username }
