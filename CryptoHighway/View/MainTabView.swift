@@ -571,7 +571,16 @@ struct MainTabView: View {
     /// ODALARIN yığın taşıyıcısı. EV burada DEĞİL — gerekçe yukarıda.
     @ViewBuilder
     private var tabGovdesi: some View {
-        TabView(selection: tabBinding) {
+        // 🔴 SEÇİM DOĞRUDAN YÖNLENDİRİCİYE BAĞLI (2026-09-04, ölçüldü): eski
+        // `Binding(get:set:)` ile programatik geçiş bazen UYGULANMIYORDU —
+        // router `.main` yazıldı, kök yeniden değerlendirildi, TabView LFA'da
+        // kaldı (⑤/④ iki koşuda da; ③ aynı adımla geçti). `$router.x`
+        // yönlendiricinin yayınlanan alanına bağlı gerçek bir Binding'dir.
+        // `activeTab` senkronu kökteki `.onChange(of: router.selectedBottomTab)`
+        // (08-12 dersi) ile ZATEN yapılıyor; burada ikinci bir kopya yok.
+        // Eski setter'ın çift-dokunuş/aynı-sekme-başa-sar davranışı YALNIZ
+        // sekme çubuğu tıklamasında vardı; çubuk anatomide çizilmeyecek (A.2).
+        TabView(selection: $router.selectedBottomTab) {
 
                 // MARK: - ACTIVITY (LEFT-MOST) — Plan §61 (2026-05-02) user
                 // direktifi: "Main-Navigator'un soluna basınca Activity
@@ -601,7 +610,7 @@ struct MainTabView: View {
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
-                .toolbar(.visible, for: .tabBar)
+                .toolbar(.hidden, for: .tabBar)   // A.2: çubuk ÇİZİLMEZ (d9095292 bisect'te .visible bırakmıştı; ölçüldü: madalyonun dokunuşunu çalıyordu)
                 .tabItem {
                     Image(uiImage: Self.tabSymbolImage("scope"))
                     Text("LFA")
@@ -626,7 +635,7 @@ struct MainTabView: View {
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
-                .toolbar(.visible, for: .tabBar)
+                .toolbar(.hidden, for: .tabBar)   // A.2: çubuk ÇİZİLMEZ (d9095292 bisect'te .visible bırakmıştı; ölçüldü: madalyonun dokunuşunu çalıyordu)
                 .tabItem {
                     Image(uiImage: Self.tabSymbolImage("arrow.up.arrow.down"))
                     Text("Terminal")
@@ -644,7 +653,7 @@ struct MainTabView: View {
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
-                .toolbar(.visible, for: .tabBar)
+                .toolbar(.hidden, for: .tabBar)   // A.2: çubuk ÇİZİLMEZ (d9095292 bisect'te .visible bırakmıştı; ölçüldü: madalyonun dokunuşunu çalıyordu)
                 .tabItem {
                     Image(uiImage: Self.tabSymbolImage("chart.line.uptrend.xyaxis"))
                     Text("Pro")
@@ -685,7 +694,7 @@ struct MainTabView: View {
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
-                .toolbar(.visible, for: .tabBar)
+                .toolbar(.hidden, for: .tabBar)   // A.2: çubuk ÇİZİLMEZ (d9095292 bisect'te .visible bırakmıştı; ölçüldü: madalyonun dokunuşunu çalıyordu)
                 .tabItem { Image(uiImage: Self.tabSymbolImage("square.grid.2x2")); Text("Vitrin") }
                 .tag(BottomTab.activity)
 
@@ -740,18 +749,25 @@ struct MainTabView: View {
             // EV'e TAKILMAZ (EV'in kendi kimlik şeridi var). Odaların gövdesi
             // ellenmez; bar onların ÜSTÜNE ince bir şerit olarak biner.
             .environment(\.openSidebar, { showSidebar = true })
+            // 🔴 TEK TUŞ + MARKET KAPISI — yüzeyin GERÇEK ALT KENARI (2026-09-04,
+            // ölçüldü): şerit kök `ZStack`in kardeşi (üst katman) iken sayfa
+            // içeriği altına uzuyordu; sekme çubuğu varken madalyonun dokunuşunu
+            // çubuk, çubuk gizlenince ODA'nın TAP/SALDIR tuşu ({167,780}-{253,840})
+            // alıyordu (⑦ izleri: madalyon tuşu hiç tetiklenmedi). `safeAreaInset`
+            // sayfayı kısaltır: oyunun tuşları yukarı çıkar, madalyon kimseyle
+            // örtüşmez. 08-29 notu (`safeAreaInset`, "gerçek alt kenar") haklıydı;
+            // o gün "sağır" sanılan şey şeridin `normalizeHeight` donmasıydı.
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                AltSerit(
+                    yuzey: router.selectedBottomTab,
+                    locked: dojoLocked,
+                    dimmed: disableTabSwipe,
+                    onMarket: { yuzeyeGec(.pro) },
+                    onEsc: { escTapped() },
+                    onHold: { toggleDojoLock() }
+                )
+            }
 
-            // TEK TUŞ + MARKET KAPISI — kök `ZStack`in kardeşi.
-            // Kök yayını duymadığı için bu şerit KENDİ gövdesinde okuyan bir
-            // bileşendir (`AltSerit`): "hangi yüzeydeyiz" gezinince tazelenir.
-            AltSerit(
-                yuzey: router.selectedBottomTab,
-                locked: dojoLocked,
-                dimmed: disableTabSwipe,
-                onMarket: { yuzeyeGec(.pro) },
-                onEsc: { escTapped() },
-                onHold: { toggleDojoLock() }
-            )
 
             // MARK: - A.2 TEK TUŞ — ESC madalyonu
             // Sekme çubuğunun yerini alan TEK kontrol. Her yüzeyde aynı yerde,
@@ -2258,6 +2274,13 @@ private struct AltSerit: View {
     /// şerit eskide kalıyordu (`SB=streak`) — Market kapısı bu yüzden
     /// Terminal'e varınca belirmiyordu. Aynı nesne (id eşitti), farklı görüş.
     /// Değer yukarıdan geçince şerit girdisi değişir ve kesin tazelenir.
+    /// 🔴 YÜZEY PARAMETRE OLARAK GELİR ve bu şerit KÖKÜN DOĞRUDAN ÇOCUĞU
+    /// DEĞİL, `YuzeyKabi`nin içindedir (2026-09-04, E2…E8 izleriyle ölçüldü):
+    /// kökün doğrudan çocuğuyken yeni değer ona TESLİM EDİLMİYORDU —
+    /// parametre, @EnvironmentObject, Equatable, environment anahtarı: hiçbiri
+    /// gövdeyi yeniden koşturmadı; `.id` koşturdu ama şeridi yeniden kurup
+    /// madalyonu bir an yok etti. Yaprağın içindeki çocuklar (EV↔ODA geçişi,
+    /// TabView seçimi) yeni değeri alıyor; şerit oraya taşındı.
     let yuzey: BottomTab
     let locked: Bool
     let dimmed: Bool
@@ -2266,13 +2289,25 @@ private struct AltSerit: View {
     let onHold: () -> Void
 
     var body: some View {
+        // Şerit içerik boyutundadır; yerleşimi `safeAreaInset(edge: .bottom)` verir.
         VStack(spacing: 0) {
-            Spacer(minLength: 0)
             // MARKET'İN TEK KAPISI (SPEC §1) — yalnız TERMİNAL'de.
+            // 🔴 PADDING'LER SABİT, `normalize*` DEĞİL (2026-09-04, 21 ölçüm turu):
+            // bu gövde `.padding(.bottom, normalizeHeight(6))` çağırırken şerit
+            // yüzey değişince BİR DAHA GÜNCELLENMİYORDU — madalyon etiketi EV'de
+            // kalıyor, Market kapısı Terminal'de doğmuyordu. Aynı gövde sabit
+            // `6` ile güncelleniyor; `.padding`in kendisi değil, `normalizeHeight`
+            // (gövde değerlendirmesi ortasında UIKit penceresinden
+            // `safeAreaInsets` okur — `Normalize.computeUsableSize`) sonucu
+            // değiştiriyor. SwiftUI'ın bu güncellemeyi neden düşürdüğü ÖLÇÜLEMEDİ;
+            // ölçülen tek değişkenli fark budur. Alt bileşenler (`EscMedallion`,
+            // `MarketKapisi`) kendi gövdelerinde `normalize*` kullanıyor ve
+            // güncelleniyor; kural bu KÖK-seviyesi şeridin gövdesi için.
+            // Parmak testleri ④ (kapı) ve ⑥ (etiket) bunu nöbet tutar.
             if yuzey == .main {
                 MarketKapisi(onGir: onMarket)
-                    .padding(.horizontal, normalizeWidth(14))
-                    .padding(.bottom, normalizeHeight(6))
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 6)
             }
             EscMedallion(
                 isOnEV: yuzey == .ev,
@@ -2281,7 +2316,12 @@ private struct AltSerit: View {
                 onTap: onEsc,
                 onHold: onHold
             )
-            .padding(.bottom, normalizeHeight(6))
+            .padding(.bottom, 6)
         }
     }
 }
+
+
+
+
+
