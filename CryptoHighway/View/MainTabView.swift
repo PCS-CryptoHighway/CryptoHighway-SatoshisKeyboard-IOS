@@ -2275,6 +2275,11 @@ private struct AltSerit: View {
             )
             .padding(.bottom, 6)
         }
+        .frame(maxWidth: .infinity)
+        // Şerit artık sayfanın DIŞINDA (dikey kardeş, 7.20): altındaki zemin kökün
+        // arka planı olurdu (gri). Tuvalin zemini deepNavy (SPEC tasarım dili);
+        // ev göstergesinin altına da uzanır.
+        .background(Color.deepNavy.ignoresSafeArea(edges: .bottom))
     }
 }
 
