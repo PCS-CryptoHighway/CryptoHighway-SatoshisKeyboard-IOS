@@ -20,8 +20,9 @@ yazmış, ⑥ için "ilerle dersen" demişti.
 **Teşhis:** hüküm — 7.20'nin kararı Claude'a (SKILL + ölçüm) bırakıldı; tuval kararı beklenmez;
 Reader'ın veto hakkı saklı. Aynı zamanda 7.20 için go-ahead (anatomi hattının içi). ⑥ F20.1
 için "ilerle" beklenmeye devam eder (yeni hat kelime ister).
-**Yapılan:** aday A (payı sayfanın içine kabuk tarafından vermek — `altSeritPayi`) ölçülüyor;
-sonuç `00-INDEKS` 7.20 + kanıt dosyasında.
+**Yapılan:** üç aday ölçüldü (pay sayfaya · UIKit kalkan · dikey kardeş); **şerit dikey kardeş** kazandı
+(`yuzeyVeSerit`, `73ea1859`): ⑦ yeşil, madalyon aynı yerde, oda dokunulmadı. 8/8 + M3/M4. Kanıt
+`fazlar/kanit/7-20-madalyon-tapzone-2026-09-04.txt`.
 
 ### 2026-09-04 · hat açılışı
 > **Reader:** *"ilerle"* (üç kez: F25 hattı · ② F7.1 anatomi · ③ F0.8 anatomi motoru)
@@ -97,7 +98,8 @@ Bu dalda eklenenler:
     oda gövdesi değişmez, pay kabuk tarafından verilir.
 14. **Gerçek parmak testi** (`AnatomiUITests` 7 test + `PozitifKontrol`) her anatomi kalemi
     için kapı; kalan kırmızı `XCTExpectFailure` + indeks kalemiyle **adıyla** kalır.
-15. **Şerit gerçek alt kenardır** (`safeAreaInset(edge: .bottom)`); sayfa içeriği altına uzamaz
-    (`ignoresSafeArea` kullanan oda hariç — bkz. 7.20).
+15. **Şerit yüzeyin DİKEY KARDEŞİDİR** (`yuzeyVeSerit`: `VStack{ YuzeyKabi; AltSerit }`), `safeAreaInset`
+    ya da overlay DEĞİL: sayfanın çerçevesi şeridin üstünde biter; `ignoresSafeArea` bile o çerçeveyi
+    aşamaz (7.20, ölçüldü E26/E30/E31/E32).
 16. **Girişsiz kabuk + tohum** (`-uiProbe kabuk -seedProbeDefaults -noPushPrompt
     -noAutoDailyReturn`) harness'in temelidir.

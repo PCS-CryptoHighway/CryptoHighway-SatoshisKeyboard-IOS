@@ -23,23 +23,14 @@
 
 ### SONRAKİ ADIM
 
-**7.20 — madalyon × LFA tuş satırı (Reader: *"Sen yapabilirsin."* → karar bende, veto saklı).**
-Ölçüldü (E25/E26): ODA'da madalyon merkezi (≈210,837) TAP/SALDIR tuşunun {167,780}-{253,840}
-içinde (örtüşme 3 pt). ⚠ Önceki teşhis iki yerde yanlıştı (keşif, 2026-09-04 12:2x): dokunuş
-yüzeyi `LFAMultiTouchSurface` DEĞİL `MultiTouchTapView` (`LFAPlayView:490`); TAP/ULTI/ONE SwiftUI
-`Button` (`:1356/:1405/:1473`), tuş satırının `VStack :576`ı **safe-area'ya saygılı**. Asıl neden
-aritmetik: kabuğun `safeAreaInset` payı (~65 pt) TabView içindeki sayfaya ULAŞMIYOR (TAP altı
-840 + 42 pad = 882 ≈ 912−34; pay ulaşsaydı TAP altı ≈771, örtüşme SIFIR). Dokunulmazlar: SPEC §2.1
-Konum ("her ekranda aynı yerde") · tap-zone DONUK · oda gövdesi bit-for-bit — üçü de korunur.
-1. **A (ölçülüyor):** `.altSeritPayi(seritYuksekligi)` — `halkaBariyle` deseniyle sayfanın kendi
-   ağacına `safeAreaInset(.bottom){ Color.clear }`; pay = şeridin `PreferenceKey` ile ölçülen
-   yüksekliği. Oda gövdesi değişmez; şerit yerinde. Okuma: ⑦ yeşil · TAP çerçevesi ≤ 815 · ④ ⑥ ②.
-2. A düşerse **B**: madalyon ayrı `UIWindow` (`FPSCounterHUD.swift:55-88` iskeleti + passthrough
-   `hitTest`). B de düşerse **C**: şerit her ekranda eşit yükselir (Konum korunur, ~80 pt bant) —
-   SKILL yazılı kabulüyle.
-3. Yeşil olunca: ⑦'den `XCTExpectFailure` kalkar → tam takım → M3 (pay 0 → ⑦ kırmızı) · M4 (pay
-   yalnız Terminal'e → ⑦ kırmızı, ④ yeşil) → SKILL karnesi → indeks 7.20 KANITLI → kanıt
-   `fazlar/kanit/7-20-madalyon-tapzone-2026-09-04.txt`.
+**7.20 KAPANDI (Reader: *"Sen yapabilirsin."* → karar bende, veto saklı).** Şerit artık `safeAreaInset`
+değil, yüzeyin **dikey kardeşi** (`yuzeyVeSerit` = `VStack{ YuzeyKabi{EV | tabGovdesi}; AltSerit }`):
+TabView'ın çerçevesi şeridin üstünde biter, ODA'nın tam-ekran UIKit yüzeyi madalyonun altına
+uzanamaz. Madalyon aynı koordinatta (§2.1 Konum), oda gövdesi/tap-zone dokunulmadı. Denenip
+düşenler kanıtta (pay sayfaya → örtüşme 0 ama ⑦ kırmızı; UIKit kalkan → kırmızı). FINAL-4 **8/8**;
+M3 (VStack→ZStack) ⑦ KIRMIZI · ⑥ yeşil · M4 (spacing −70) ⑦ KIRMIZI · ⑥ yeşil. Commit `73ea1859`. Kanıt `~/.claude/plans/fazlar/kanit/7-20-madalyon-tapzone-2026-09-04.txt`.
+1. **Sıradaki: 7.21** — oda giriş penceresi (yeni yerleşimle yeniden ölç: 0.3/1/2 s) · **7.23** nöbet
+   (kök-seviyesi kabuk gövdesinde `normalize*` yasak) · sonra 7.2 EV kökü ölç (tuvale göre).
 3. Ardından **7.21** (oda giriş penceresi ≤2 s: mekanizma — Terminal `appearOpacity` 0.3 s ·
    ODA giriş töreni 2.4 s (`LFAPlayView:406-414`); oda gövdesine dokunmadan ölçülebilen ne
    varsa) ve **7.23** (nöbet: kök-seviyesi kabuk gövdesinde `normalize*` yasak).
@@ -51,8 +42,8 @@ Sonra sırayla tuvale göre: 7.2 EV kökü ölç · 7.3 kart **büyüyerek** ODA
 
 | # | Kalem | Durum |
 |---|---|---|
-| 7.1 | kabuk dokunuş sağırlığı | ✅ KANITLI (2026-09-04) |
-| 7.20 | madalyon × LFA tuş satırı (pay sayfaya ulaşmıyor) | 🔴 Reader: "Sen yapabilirsin." → A ölçülüyor → **SONRAKİ ADIM** |
+| 7.1 | kabuk dokunuş sağırlığı | ✅ KANITLI (2026-09-04; 7.20 ile 7/7) |
+| 7.20 | madalyon × LFA tuş satırı → şerit dikey kardeş | ✅ KANITLI (8/8; M3/M4) |
 | 7.21 | oda giriş penceresi (≤2 s dokunuş kaybı) | ÖLÇÜLDÜ — açık |
 | 7.22 | A.2 sekme çubuğu çizilmez | ✅ KOD İNMİŞ |
 | 7.23 | `normalize*` kuralı + nöbet | AÇIK — alet |
@@ -61,6 +52,7 @@ Sonra sırayla tuvale göre: 7.2 EV kökü ölç · 7.3 kart **büyüyerek** ODA
 
 ## TAMAMLANANLAR (dalın tarihçesi, yeni üstte)
 
+- **2026-09-04 · 7.20** — `73ea1859` şerit dikey kardeş (`yuzeyVeSerit`); FINAL-4 8/8; M3 ⑦ KIRMIZI · ⑥ yeşil · M4 ⑦ KIRMIZI · ⑥ yeşil.
 - **2026-09-04 · F7.1** — `89a9b3bd` (WIP devralındı) · `bb5260df` (girişsiz kabuk) ·
   `2063b0b0` (üç kök neden: gölge kopya · TabView Binding · `normalizeHeight` gövde çağrısı;
   şerit `safeAreaInset`; çubuk gizli) · `5e2b842d` (harness + tohum + PozitifKontrol +

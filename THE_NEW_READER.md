@@ -94,9 +94,10 @@ ulaşmadığını ölç — yorum okumak değil.
 
 ## 5 · Açık sorular (ölçülmemiş; hipotez olarak dursun)
 
-- **7.20:** Reader *"Sen yapabilirsin."* → karar bende. Aday A: payı sayfanın içine kabuk
-  tarafından vermek (`altSeritPayi`); ölçü: ⑦ geçer VE madalyon aynı yerde kalır. Ölçmeden
-  karar yok; veto Reader'ın.
+- **7.20 KAPANDI:** Reader *"Sen yapabilirsin."* → karar bende. Üç aday, tek değişkenle: pay sayfaya
+  (geometri düzeldi, dokunuş düzelmedi) · UIKit kalkan (düzelmedi) · **dikey kardeş** (düzeldi).
+  Ders: `safeAreaInset` bir görünümün ÇERÇEVESİNİ kısaltmaz, yalnız güvenli alanını daraltır;
+  UIKit hit-test çerçeveye bakar. Sayfayı gerçekten kısaltmak için kardeş olmalı.
 - **7.21 pencere:** Terminal `appearOpacity` 0.3 s + ODA giriş töreni 2.4 s; 0.3 s kayıp,
   1 s sınırda, 2 s tamam. Oda gövdesine dokunmadan ölçülebilen: dokunuş öncesi a11y (örten
   öğe yok) — UIKit geçişi/transaction? İz: `UIApplication.isIgnoringInteractionEvents`.
