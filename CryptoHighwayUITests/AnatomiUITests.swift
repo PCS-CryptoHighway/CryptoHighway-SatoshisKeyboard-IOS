@@ -139,15 +139,6 @@ final class AnatomiUITests: XCTestCase {
         bekle(oda, "ODA")
         madalyonEtiketi("EV")
         madalyon.tap()
-        // 🔴 BEKLENEN KIRMIZI (2026-09-04, ölçüldü — 00-INDEKS 7.x "madalyon ×
-        // tap-zone"): ODA'da madalyonun merkezi (≈210,837) LFA'nın TAP/SALDIR
-        // tuşunun {167,780}-{253,840} İÇİNDE; oyun alanı `ignoresSafeArea` ve
-        // dokunuş yüzeyi UIKit (`LFAMultiTouchSurface`) — hit-test'i o kazanır,
-        // madalyon tuşu HİÇ tetiklenmez (iz: `[madalyon-tus]` yok). Tap-zone
-        // DONUK; çözüm YERLEŞİM kararı (SKILL). Kusur kapanınca bu blok
-        // "beklenmedik geçiş" diye bağırır — o gün kaldırılır.
-        XCTExpectFailure("7.x madalyon × LFA tap-zone yerleşim çatışması (ODA)") {
-            bekle(ev, "ESC kuralı: ODA'dan EV'e dönmedi")
-        }
+        bekle(ev, "ESC kuralı: ODA'dan EV'e dönmedi")
     }
 }
