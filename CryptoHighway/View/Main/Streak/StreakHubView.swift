@@ -802,53 +802,28 @@ struct StreakHubView: View {
 
     // MARK: - Streak Frames Showcase
 
-    /// Streak level frame'leri — kullanıcı ilerlerken görsel kimlik kazanır.
+    /// Seri rozet merdiveni — oyuncu ilerlerken görsel kimlik kazanır.
     ///
-    /// 2026-08-11 — EŞİKLER KANONİK MERDİVENE HİZALANDI. Eskiden 0/316/640/1000
-    /// idi: 316 ve 640 aslında `signalLevel`in eşikleri (ve signalLevel LFA'ya
-    /// HİÇ dokunmuyor, ayrıca paidTier=4 ile ANINDA satın alınabiliyor), 1000
-    /// ise hiçbir kod kaynağı olmayan uydurma bir sayıydı. Aynı ekranda iki
-    /// farklı streak merdiveni duruyordu — kutlama 7/30/90/365/730/1280'de,
-    /// çerçeveler 316/640/1000'de.
-    /// Artık dördü de `StreakTier`in kanonik eşiklerinden seçilmiştir:
-    ///   Bronze  0    — giriş        (T7)
-    ///   Silver  30   — alışkanlık   (T5, 1 ay)
-    ///   Gold    365  — bağlılık     (T3, 1 yıl)
-    ///   Diamond 1280 — efsane       (T1, Reader'ın Rank 1 hedefi)
-    private struct StreakFrame {
-        let level: Int
-        let name: String
-        let threshold: Int
-        let primary: Color
-        let secondary: Color
-        let icon: String
+    /// İÇ-A9 (2026-09-04) — 4 UYDURMA KART SÖKÜLDÜ, 7 GERÇEK ROZET GELDİ.
+    /// Eskiden burada `StreakFrame` adlı yerel bir yapı ve dört SF Symbols
+    /// kartı (yaprak/nişangâh/şimşek/parıltı) duruyordu; kanonik altı eşiğin
+    /// yalnız üçü görünüyordu, diskteki yedi rozet varlığı hiç kullanılmıyordu
+    /// ("1000" mirasının son kalıntısı). Artık kaynak TEK: `StreakTier`
+    /// (allCases · assetName · milestones · forStreak). Eşik burada YAZILMAZ —
+    /// `girisGunu` onu `milestones`ten `forStreak` ile türetir; hiçbir
+    /// kilometre taşının düşmediği giriş rozeti Gün 1'dir.
+    ///
+    /// Sıfırda kazanılmış-görünüm YASAK — `streakHero`daki "SIFIRDA ROZET
+    /// ÇİZİLMEZ" kararının ikizi: streak 0 → hiçbiri vurgulu, hepsi soluk.
+    /// Halo yalnız mevcut kademede. Satılmaz: rozet açan/donduran ürün yok.
+    /// Vaat yok: eşik yazılır, tarih/ödül vaat edilmez.
+    private static func girisGunu(_ tier: StreakTier) -> Int {
+        StreakTier.milestones.first(where: { StreakTier.forStreak($0) == tier }) ?? 1
     }
-
-    private static let streakFrames: [StreakFrame] = [
-        // 2026-08-11 — Bronze eşiği **0 → 1**. Eskiden 0'dı: hiç oynamamış
-        // oyuncuda `isUnlocked` ve `highlight` ikisi de true oluyor, Bronze
-        // dolgulu çerçeve + glow ile KAZANILMIŞ gibi duruyordu. Kod bu
-        // çelişkiyi zaten biliyordu ve YAMALAMIŞTI: etiket
-        // `frame.threshold == 0 ? "Day 1+"` yazıyor — yani ekranda "Day 1+"
-        // diyor ama kapıyı 0'da açıyordu. Eşik etiketin söylediği yere
-        // getirildi; yama gereksizleşti ama zararsız olduğu için bırakıldı
-        // (eşik bir daha 0'a düşerse yine doğru metni basar).
-        StreakFrame(level: 1, name: "Bronze",  threshold: 1,    primary: Color(hex: "CD7F32"), secondary: Color(hex: "8B5A2B"), icon: "leaf"),
-        StreakFrame(level: 2, name: "Silver",  threshold: 30,  primary: Color(hex: "C0C0C0"), secondary: Color(hex: "8E8E93"), icon: "scope"),
-        StreakFrame(level: 3, name: "Gold",    threshold: 365,  primary: Color.brandGold, secondary: Color.brandAmber, icon: "bolt.fill"),
-        StreakFrame(level: 4, name: "Diamond", threshold: 1280, primary: Color.brandBlue, secondary: Color.brandCyan, icon: "sparkle"),
-    ]
 
     private var streakFramesShowcase: some View {
         let streak = signalVM.signalProgress?.currentStreak ?? 0
-        // Kullanıcının ulaştığı en yüksek frame = current. Diğerleri unlocked/locked.
-        // `?? 1` YERİNE `?? 0`: Bronze eşiği 1 olunca streak 0'da hiçbir
-        // frame eşleşmez — eski fallback yine Bronze'u vurgulayarak fix'i
-        // sessizce etkisiz bırakırdı. 0 = "henüz hiçbiri", ve `frame.level`
-        // 1'den başladığı için hiçbir kart `highlight` almaz.
-        let currentFrameLevel = Self.streakFrames
-            .last(where: { streak >= $0.threshold })?
-            .level ?? 0
+        let current = StreakTier.forStreak(streak)
 
         return VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             HStack(spacing: normalizeWidth(8)) {
@@ -860,9 +835,10 @@ struct StreakHubView: View {
                     .foregroundStyle(StreakPalette.textBright)
             }
 
-            HStack(spacing: normalizeWidth(8)) {
-                ForEach(Self.streakFrames, id: \.level) { frame in
-                    frameCard(frame: frame, currentStreak: streak, currentFrameLevel: currentFrameLevel)
+            // t7 (giriş) solda, t1 (efsane) sağda — merdiven soldan sağa tırmanır.
+            HStack(alignment: .top, spacing: normalizeWidth(4)) {
+                ForEach(StreakTier.allCases.reversed(), id: \.rawValue) { tier in
+                    badgeRung(tier, streak: streak, current: current)
                 }
             }
         }
@@ -870,52 +846,48 @@ struct StreakHubView: View {
         .authenticCard()
     }
 
-    private func frameCard(frame: StreakFrame, currentStreak: Int, currentFrameLevel: Int) -> some View {
-        let isUnlocked = currentStreak >= frame.threshold
-        let highlight = frame.level == currentFrameLevel
+    private func badgeRung(_ tier: StreakTier, streak: Int, current: StreakTier) -> some View {
+        // rawValue küçüldükçe kademe YÜKSELİR (t1 efsane, t7 giriş). Kazanılmış
+        // = mevcut kademe ve altı; sıfır seride HİÇBİRİ (hero kararı).
+        let earned = streak > 0 && tier.rawValue >= current.rawValue
+        let isCurrent = streak > 0 && tier == current
 
-        return VStack(spacing: normalizeHeight(6)) {
+        return VStack(spacing: normalizeHeight(4)) {
             ZStack {
-                // Frame border — gradient on highlight, muted otherwise
-                RoundedRectangle(cornerRadius: normalize(10))
-                    .strokeBorder(
-                        // Plan §58 PASS 4 — 2-stop LinearGradient border +
-                        // 2-stop background gradient → tek-renk solid
-                        // (tier-aligned). Gradient overlap "balon" hissi
-                        // kalktı, pixel-art space-age clean. 120fps korumalı.
-                        highlight
-                            ? frame.primary
-                            : (isUnlocked
-                                ? frame.primary.opacity(0.5)
-                                : StreakPalette.textMuted.opacity(0.25)),
-                        lineWidth: highlight ? 2 : 1
-                    )
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
-                            .fill(highlight ? frame.primary.opacity(0.14) : Color.clear)
-                    )
-
-                Image(systemName: frame.icon)
-                    .font(.system(size: normalize(20), weight: .semibold))
-                    .foregroundStyle(
-                        isUnlocked
-                            ? frame.primary
-                            : StreakPalette.textMuted.opacity(0.4)
-                    )
-                    .shadow(color: highlight ? frame.primary.opacity(0.5) : .clear, radius: 8)
+                if isCurrent {
+                    // Halo yalnız mevcut kademede — `StreakBadgeView(showHalo:)`
+                    // ile aynı dil (accent radyal, dışa doğru sönen).
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [tier.accentColor.opacity(0.45), .clear],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: normalize(30)
+                            )
+                        )
+                        .frame(width: normalize(56), height: normalize(56))
+                }
+                Image(tier.assetName)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: normalize(34), height: normalize(34))
+                    // Kilitli: renksiz + soluk. Kazanılmamış rozet KAZANILMIŞ
+                    // gibi durursa sonraki her rozet değersizleşir.
+                    .saturation(earned ? 1 : 0)
+                    .opacity(earned ? 1 : 0.35)
             }
-            .frame(height: normalizeHeight(54))
+            .frame(height: normalize(56))
 
-            Text(frame.name)
-                .font(.inter(normalize(10), weight: .black))
-                .foregroundStyle(
-                    isUnlocked ? frame.primary : StreakPalette.textMuted.opacity(0.5)
-                )
-                .tracking(0.5)
-
-            Text(String(format: AppLocale.t("streak.frame.dayPlus"), max(1, frame.threshold)))
+            Text(String(format: AppLocale.t("streak.frame.dayPlus"), Self.girisGunu(tier)))
                 .font(.dmSans(normalize(8), weight: .bold))
-                .foregroundStyle(StreakPalette.textMuted.opacity(0.7))
+                .foregroundStyle(
+                    isCurrent
+                        ? tier.accentColor
+                        : StreakPalette.textMuted.opacity(earned ? 0.9 : 0.5)
+                )
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
     }

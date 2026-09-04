@@ -10,9 +10,9 @@
 //  Önceki versiyon generic ActivityCard idi (cyan teal flat). Bu versiyon:
 //   • Hero glyph: calendar.badge.clock + amber radial glow + 1px ring
 //   • Wordmark: "DAILY OPERATION" (10pt, mono, black — ◇ seremoni katına rezerve)
-//   • Title: vm.challenge.modifier.title (varsa) / fallback "Today's Mission"
-//   • Description: modifier.description (2 line max)
-//   • Bonus chip: "+X% BONUS" (gold gradient capsule)
+//   • Title: vm.challenge.modifier.title (varsa) / fallback `daily.card.title`
+//   • Description: modifier.description (2 line max) / fallback `daily.card.body`
+//   • Ödül çipi: "×N REWARD" (yalnız çarpan ≠ 1; altın yalnız >1)
 //   • Countdown pill: live UTC reset timer (kadans kalan süreye göre —
 //     CountdownCadence; uzakken dakikalık, son 5 dakikada saniyelik)
 //   • CTA: "ENTER →" (amber→gold gradient capsule)
@@ -74,14 +74,19 @@ struct DailyChallengeActivityCard: View {
                     .foregroundStyle(amber)
                     .tracking(2.5)
 
-                Text(vm.challenge?.modifier.title ?? "Today's Mission")
+                // İÇ-B4 (2026-09-04) — ham EN fallback anahtara alındı; TR
+                // oyuncu İngilizce başlık görmesin. Gövdesi de yalan söylüyordu
+                // ("unlock the bonus drop"): kese P1X öder, drop yok
+                // (sunucu daily-challenge.config.ts ölçümü). Nöbet:
+                // tools/numbers/daily_metin_durustlugu_guard.py
+                Text(vm.challenge?.modifier.title ?? AppLocale.t("daily.card.title"))
                     .font(.dmSans(normalize(18), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
                 Text(vm.challenge?.modifier.description
-                     ?? "Hit today's chain target to unlock the bonus drop.")
+                     ?? AppLocale.t("daily.card.body"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.65))
                     .lineLimit(2)

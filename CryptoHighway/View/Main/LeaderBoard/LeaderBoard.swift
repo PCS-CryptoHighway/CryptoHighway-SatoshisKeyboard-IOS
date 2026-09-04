@@ -134,8 +134,12 @@ struct LeaderBoard: View {
                     // sayı uydurulmaz (footer `kendiSatirin` o hâli zaten anlatır).
                     // ⚠ SAHTE RAKİP YOK: ad sunucudaki GERÇEK satırdan, bot elenmiş.
                     // ⚠ YENİ KAYNAK YOK: `leaderBoardVM` zaten enjekte.
-                    if context == .lfa, let me = leaderBoardVM.me {
-                        ustundekiSeridi(me)
+                    // İÇ-A4 (2026-09-04) — `context == .lfa` KAPISI KALKTI: `me`
+                    // hangi tahtadan geldiyse orada çizilir (market / streak /
+                    // mindLeague zarfı da `me` taşıyınca). Tahta/dönem değişince
+                    // VM `me`yi sıfırlar — başka tahtanın sırası sızmaz.
+                    if let me = leaderBoardVM.me {
+                        ustundekiSeridi(me, module: module)
                     }
 
                     // 🆕 F25.7 — GEÇİLME ANI: *"it is going to hurt more"*un
@@ -235,15 +239,21 @@ extension LeaderBoard {
     /// 🆕 F25.6 — ÜSTÜNDEKİ İNSAN şeridi. Eksen şeridiyle aynı mono/eyebrow
     /// grameri. VAY: anında (WS) · okunur (`N TIK ÖNDE`) · kişisel (senin farkın).
     /// Sayı YOL ALMAZ (26.13 okunabilirlik): metin tazelenir, animasyon yok.
+    ///
+    /// İÇ-A4 (2026-09-04) — her modülde çizilir. "TIK" dili (`gap`, `score`)
+    /// YALNIZ LFA'nın çiğ tık kanonudur; öteki tahtalarda sıra + modülün kendi
+    /// skor biçimi basılır (`leaderboard.self.row`). `above == nil` tek başına
+    /// ZİRVE değildir: market/streak/mindLeague zarfı `above` taşımaz — zirve
+    /// yalnız `rank == 1`de; aksi hâlde yalnız kendi satırın (uydurma yok).
     @ViewBuilder
-    func ustundekiSeridi(_ me: LeaderBoardMe) -> some View {
+    func ustundekiSeridi(_ me: LeaderBoardMe, module: LBModule) -> some View {
         VStack(spacing: normalizeHeight(3)) {
-            if let ust = me.above {
+            if module == .lfa, let ust = me.above {
                 Text(String(format: AppLocale.t("lfa.rank.above.line"), ust.gorunenAd, ust.gap))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.95))
                     .tracking(1.2)
-            } else {
+            } else if me.above == nil, me.rank == 1 {
                 // Altın yasası: brandGold bu dosyada kutsanmış iki tintle sınırlı
                 // (taç şeridi); zirve satırı eksen şeridiyle aynı cyan grameri.
                 Text(AppLocale.t("lfa.rank.above.top"))
@@ -251,14 +261,21 @@ extension LeaderBoard {
                     .foregroundStyle(Color.brandCyan.opacity(0.95))
                     .tracking(1.2)
             }
-            Text(String(format: AppLocale.t("lfa.rank.above.you"), me.rank, me.score))
-                .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.45))
+            if module == .lfa {
+                Text(String(format: AppLocale.t("lfa.rank.above.you"), me.rank, me.score))
+                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.45))
+            } else {
+                Text(String(format: AppLocale.t("leaderboard.self.row"),
+                            me.rank, LeaderBoardListView.skorMetni(me.gosterilenSkor, module: module)))
+                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.45))
+            }
             // 🆕 F25.8 — RAKİP: oyun onu ADLANDIRIR. Aynı kişi bu hafta ≥2 günlük
             // dönemde önündeyse: "BU HAFTA 3. KEZ". Rakiplik kazanılır, atanmaz;
             // sayı sunucunun gerçek satırlarından. Rakip yoksa satır ÇİZİLMEZ.
             // Yeni sosyal kanal doğmaz: ad zaten tahtada görünen ad.
-            if let ust = me.above, let n = ust.rivalDays, n >= 2 {
+            if module == .lfa, let ust = me.above, let n = ust.rivalDays, n >= 2 {
                 Text(String(format: AppLocale.t("lfa.rank.rival.line"), ust.gorunenAd, n))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.75))

@@ -36,11 +36,44 @@ struct LeaderBoardData: Codable, Identifiable {
 /// sayfada ve kimlikli çağrıda `me` ekler: kendi sıran/skorun ve hemen
 /// üstündeki GERÇEK oyuncu + aradaki fark (çiğ tık — `scoreBN += 1n` kanonu).
 /// `me == nil` ⇒ bu dönem tahtada değilsin (satır çizilmez, sayı uydurulmaz).
-/// `above == nil` ⇒ 1. sıradasın.
+/// `above == nil` ⇒ LFA'da 1. sıradasın; öteki tahtalarda zarf `above`
+/// taşımaz — zirve kararı `rank == 1` ile verilir (İÇ-A4, 2026-09-04).
+///
+/// İÇ-A4 — `me` artık market / streak / mindLeague zarfında da gelir.
+/// `score` LFA sözleşmesinde çiğ tık (Int) — eski build'ler için DEĞİŞMEZ.
+/// Market skoru ONDALIK (yüzde): sunucu onu tam sayıya YUVARLAMAZ (ölçek
+/// sessiz yuvarlar), `scoreText` ile metin olarak taşır. Ondalık `score`
+/// gelirse decode KIRILMAZ: tık sayacı kesilir, gösterim `scoreText`ten.
 struct LeaderBoardMe: Decodable {
     let rank: Int
     let score: Int
+    /// Modülün kendi biçiminde skor metni (market: yüzde ondalığı). Opsiyonel:
+    /// LFA zarfı taşımaz; yoksa `score` basılır.
+    let scoreText: String?
     let above: LeaderBoardAbove?
+
+    /// Gösterilecek skor — sunucunun metni varsa o, yoksa tam sayı.
+    var gosterilenSkor: String { scoreText ?? String(score) }
+
+    private enum CodingKeys: String, CodingKey { case rank, score, scoreText, above }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        rank = try c.decode(Int.self, forKey: .rank)
+        above = try c.decodeIfPresent(LeaderBoardAbove.self, forKey: .above)
+        let metin = try c.decodeIfPresent(String.self, forKey: .scoreText)
+        if let tam = try? c.decode(Int.self, forKey: .score) {
+            score = tam
+            scoreText = metin
+        } else {
+            // Cast bir iddiadır: dış girdi burada DARALTILIR, susturulmaz.
+            // Ondalık skor tam sayıya yuvarlanıp "gerçek" gibi basılmaz —
+            // metin yoksa ham ondalık metin taşınır, biçimi modül verir.
+            let ondalik = try c.decode(Double.self, forKey: .score)
+            score = Int(ondalik.rounded(.towardZero))
+            scoreText = metin ?? String(ondalik)
+        }
+    }
 }
 
 struct LeaderBoardAbove: Decodable {

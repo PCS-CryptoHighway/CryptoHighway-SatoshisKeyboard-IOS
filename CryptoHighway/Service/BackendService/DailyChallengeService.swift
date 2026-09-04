@@ -17,6 +17,16 @@ struct DailyChallengeModifier: Decodable, Equatable {
     let targetScore: Int
 }
 
+/// İÇ-A6 (2026-09-04) — haftalık rayın bir hücresi. Sunucu `getTodayChallenge`
+/// bugünden sonraki günleri `upcoming` ile verir (`getModifierForDate`,
+/// deterministik `% 7`). Ray yalnız GÖSTERİMDİR: hedef/kese burada basılmaz,
+/// LFA mekaniğine dokunmaz. Eski sunucu bu alanı göndermez → `nil` → kart yok.
+struct UpcomingDayDTO: Decodable, Equatable {
+    /// ISO gün, `YYYY-MM-DD` (UTC gece yarısı).
+    let date: String
+    let modifier: DailyChallengeModifier
+}
+
 struct DailyChallengeData: Decodable, Equatable {
     let date: String
     let modifier: DailyChallengeModifier
@@ -26,9 +36,13 @@ struct DailyChallengeData: Decodable, Equatable {
     /// servis ediyor. iOS "Take Today's Position" CTA'sını bu alana göre
     /// gösterir; nil ise fallback "Play Today's Challenge" CTA'sı.
     let marketOffer: MarketOffer?
+    /// İÇ-A6 — bugünden sonraki günler (sunucu 6 verir). ADDITIVE alan:
+    /// eski sunucu göndermez, nil kalır; `DailyChallengeView` o zaman haftalık
+    /// rayı hiç çizmez. Nöbet: tools/numbers/haftalik_ray_guard.py
+    let upcoming: [UpcomingDayDTO]?
 
     private enum CodingKeys: String, CodingKey {
-        case date, modifier, resetsAt, serverTime, marketOffer
+        case date, modifier, resetsAt, serverTime, marketOffer, upcoming
     }
 
     /// DAYANIKLI DECODE. `marketOffer.side` sunucu/admin
@@ -43,6 +57,9 @@ struct DailyChallengeData: Decodable, Equatable {
         resetsAt = try c.decode(String.self, forKey: .resetsAt)
         serverTime = try c.decode(String.self, forKey: .serverTime)
         marketOffer = try? c.decodeIfPresent(MarketOffer.self, forKey: .marketOffer)
+        // Aynı dayanıklılık: ray bozuk/eksik gelirse yalnız ray düşer, bugünün
+        // görevi ekranda kalır (katı decode TÜM yanıtı çöpe atardı).
+        upcoming = try? c.decodeIfPresent([UpcomingDayDTO].self, forKey: .upcoming)
     }
 }
 

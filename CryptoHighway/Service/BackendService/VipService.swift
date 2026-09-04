@@ -3,7 +3,7 @@
 //  CryptoHighway
 //
 //  FAZ-5 — VIP / Abonelik Derinliği okuma katmanı.
-//  GET  /vip/status     → VipStatus { available, tier, lifetimePoints, ... }
+//  GET  /vip/status     → VipStatus { available, tier, lifetimePoints, tiers?, ... }
 //  POST /vip/cosmetics   → { <userId>: {tier, frameMotif, color} }  (leaderboard)
 //
 //  Server-authoritative. VIP = kozmetik + konfor (STIPEND) — ASLA pay-to-win;
@@ -19,6 +19,18 @@ struct VipNextTierDTO: Decodable {
     let pointsNeeded: Int
 }
 
+/// İÇ-A10 (2026-09-04) — 5/5 kademe merdiveni. Sunucu `vipTierConfig`ten
+/// yalnız `active:true` kademeleri, `tier` artan sırada yollar. Ad · eşik ·
+/// motif · renk TEK KAYNAK sunucudur; iOS'ta hiçbir eşik literali yaşamaz
+/// (uydurma oran yasağı). Kapalı kademe listede yoktur → "yakında" doğmaz.
+struct VipTierDTO: Decodable {
+    let tier: Int
+    let name: String
+    let minPoints: Int
+    let frameMotif: String?
+    let color: String?
+}
+
 struct VipStatusData: Decodable {
     let available: Bool
     let tier: Int?
@@ -31,6 +43,9 @@ struct VipStatusData: Decodable {
     let nextTier: VipNextTierDTO?
     let pointsIntoTier: Int?
     let pointsForNextTier: Int?
+    /// İÇ-A10 — merdiven. Opsiyonel: eski sunucu `tiers` yollamaz → nil,
+    /// decode kırılmaz, ekran mevcut "şu an + sonraki" hâlinde kalır.
+    let tiers: [VipTierDTO]?
 }
 
 struct VipStatusResponse: Decodable { let data: VipStatusData }

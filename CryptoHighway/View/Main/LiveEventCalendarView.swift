@@ -69,9 +69,12 @@ struct LiveEventCalendarView: View {
             VStack(spacing: normalizeHeight(18)) {
                 header
 
-                section(title: AppLocale.t("events.cal.liveNow"), accent: .brandGreen, events: cal.now ?? [])
-                section(title: AppLocale.t("events.cal.startingSoon"), accent: .brandAmber, events: cal.soon ?? [])
-                section(title: AppLocale.t("events.cal.recent"), accent: .colorTextMutedDark2, events: cal.past ?? [])
+                section(title: AppLocale.t("events.cal.liveNow"), accent: .brandGreen,
+                        events: cal.now ?? [], emptyKey: "events.cal.now.empty")
+                section(title: AppLocale.t("events.cal.startingSoon"), accent: .brandAmber,
+                        events: cal.soon ?? [], emptyKey: "events.cal.soon.empty")
+                section(title: AppLocale.t("events.cal.recent"), accent: .colorTextMutedDark2,
+                        events: cal.past ?? [], emptyKey: "events.cal.recent.empty")
 
                 // KOŞUL DÜZELTİLDİ (2026-08-12): eskiden bu satır ancak
                 // now+soon+past ÜÇÜ birden boşken çıkıyordu. Prod'daki gerçek
@@ -112,21 +115,51 @@ struct LiveEventCalendarView: View {
         }
     }
 
+    /// İÇ-A7 (2026-09-04) — RAF BAŞLIĞI DAİMA BASILIR.
+    ///
+    /// Eskiden `if !events.isEmpty` sarmalı bölümü başlığıyla birlikte YOK
+    /// ediyordu: prod'da canlı etkinlik 0 iken oyuncu "LIVE NOW / STARTING
+    /// SOON / RECENT" raflarının var olduğunu bile görmüyordu — ekran üç raflı
+    /// bir takvim değil, boş bir sayfa gibi okunuyordu. Şimdi raf durur, boşsa
+    /// altına TEK satır düşer (`rafBosSatiri`): glif + cümle, buton YOK —
+    /// ilerleten kapı zaten `noRunningEventBlock`ta, ikinci kapı gürültüdür.
+    /// Boş satır tarih/ödül/"yakında" VAAT ETMEZ (karanlık vaat yasağı);
+    /// sunucunun 14 gün penceresi metne yazılmaz (sayı çürür).
+    /// Nöbet: tools/numbers/raf_basligi_guard.py
     @ViewBuilder
-    private func section(title: String, accent: Color, events: [EventSummaryDTO]) -> some View {
-        if !events.isEmpty {
-            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                Text(title)
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .foregroundStyle(accent.opacity(0.8))
-                    .tracking(2)
-                    .padding(.horizontal, normalizeWidth(16))
+    private func section(title: String, accent: Color, events: [EventSummaryDTO], emptyKey: String) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            Text(title)
+                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                .foregroundStyle(accent.opacity(0.8))
+                .tracking(2)
+                .padding(.horizontal, normalizeWidth(16))
 
-                ForEach(events) { event in
-                    eventCard(event)
-                }
+            ForEach(events) { event in
+                eventCard(event)
+            }
+            // Boş raf bir "boş durum kaidesi" DEĞİL (glif+başlık+sebep+kapı
+            // şablonu `noRunningEventBlock`ta yaşar); bu yalnız rafın "henüz
+            // bir şey yok" satırıdır — bilinçle `emptyState` adı SEÇİLMEDİ.
+            if events.isEmpty {
+                rafBosSatiri(emptyKey, accent: accent)
             }
         }
+    }
+
+    /// Boş rafın tek satırı: takvim glifi + kısa cümle. Buton yok, sayı yok.
+    private func rafBosSatiri(_ emptyKey: String, accent: Color) -> some View {
+        HStack(spacing: normalizeWidth(6)) {
+            Image(systemName: "calendar")
+                .font(.system(size: normalize(11), weight: .semibold))
+            Text(AppLocale.t(emptyKey))
+                .font(.inter(normalize(11), weight: .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .foregroundStyle(.colorTextDark)
+        .opacity(0.45)
+        .padding(.horizontal, normalizeWidth(16))
     }
 
     private func eventCard(_ event: EventSummaryDTO) -> some View {

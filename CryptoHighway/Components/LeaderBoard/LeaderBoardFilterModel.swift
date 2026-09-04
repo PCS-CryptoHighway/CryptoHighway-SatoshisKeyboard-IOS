@@ -15,20 +15,19 @@ enum LBPeriod: String, CaseIterable {
 }
 
 enum LBModule: String, CaseIterable {
-    // 2026-05-04 — User talebi: 6 leaderboard modülü dropdown'da görünür.
-    // 2026-08-11 GÜNCELLEME: `streak` ARTIK STUB DEĞİL. O slug MIND LEAGUE'e
-    // (TmeState) gidiyordu ve TME kapalı olduğu için oyuncu "Streak" seçince
-    // BOŞ liste görüyordu; gerçek seri defteri ise başka bir uçta yaşıyordu.
-    // Backend'de slug gerçek tahtaya bağlandı (canlı seri, bot/misafir hariç),
-    // Mind League kendi adını aldı ('mindleague').
-    // Hâlâ stub olanlar: dailyChallenge / achievements / wallet — Apple
-    // Guideline 2.1 OK (400 yok, empty state).
+    // 2026-05-04 — dropdown'a 6 modül girdi; üçü (dailyChallenge / achievements /
+    // wallet) sunucuda `getEmptyLeaderboard` STUB'uydu: oyuncu ne yaparsa
+    // yapsın dolmayan üç seçenek, "Mühürlü." metniyle.
+    // 2026-08-11 — `streak` stub olmaktan çıktı (gerçek seri tahtası, bot/misafir
+    // hariç); Mind League kendi adını aldı ('mindleague').
+    // 2026-09-04 İÇ-A3 — ÖLÜ ÜÇLÜ SÖKÜLDÜ. Burada seçilebilen her tahta DOLAR:
+    // lfa · market · streak · mindLeague. Sunucu case'leri bu turda DURUYOR
+    // (sıra: iOS önce, sunucu sonra — eski build'ler 400 görmesin);
+    // `muhurlu_tahta_guard.py` iOS slug'larının stub kümesiyle kesişmediğini ve
+    // sunucuda karşılığı olduğunu ölçer.
     case lfa            = "Laser Focus Again"
     case market         = "Crypto Market"
     case streak         = "Streak"
-    case dailyChallenge = "Daily Challenge"
-    case achievements   = "Achievements"
-    case wallet         = "Wallet"
     /// T7 — MIND LEAGUE (TRUE MIND). Sunucu tarafı 2026-08-11'de hazırdı
     /// (`leaderboard.service.ts` `case 'mindleague'` → `TmeState.mindScore`)
     /// ama iOS'ta modül YOKTU: tahta vardı, kapısı yoktu.
@@ -41,9 +40,6 @@ enum LBModule: String, CaseIterable {
         case .lfa:            return "lfa"
         case .market:         return "market"
         case .streak:         return "streak"
-        case .dailyChallenge: return "dailychallenge"
-        case .achievements:   return "achievements"
-        case .wallet:         return "wallet"
         case .mindLeague:     return "mindleague"
         }
     }
@@ -72,8 +68,8 @@ extension LBModule {
     ///
     /// 🔴 VE BU `slug` İLE AYNI DEĞİL — ölçüldü: ödül konfigürasyonu yalnız
     /// BEŞ tahta için var (`minerift · fightarena · mergefall · market · lfa`).
-    /// `streak` · `dailychallenge` · `achievements` · `wallet` · `mindleague`
-    /// tahtalarının ödülü **YOK** ve olmadığı söylenmelidir.
+    /// `streak` · `mindleague` tahtalarının ödülü **YOK** ve olmadığı
+    /// söylenmelidir. (2026-09-04 İÇ-A3: ölü üçlü enum'dan söküldü.)
     ///
     /// ⚠ `nil` DÖNMÜYOR, boş dize de dönmüyor: sunucu `active:false` +
     /// boş liste ile cevap veriyor ve ekran şeridi çizmiyor. Uydurma bir

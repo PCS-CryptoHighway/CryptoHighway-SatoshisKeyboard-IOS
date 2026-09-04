@@ -30,62 +30,85 @@ struct LeaderBoardListView: View {
     /// hiç görmüyordu.** Sıralama bir yarıştır ve yarışta olmadığını
     /// söylemeyen tahta, oyuncuyu yarışın dışında bırakır.
     ///
-    /// ⚠ UYDURMA SAYI YASAK — ve bu bir SINIR olarak yazılıyor: referansın
-    /// yaptığı gibi *"zirveyle farkın N"* diyemiyoruz, çünkü oyuncunun kendi
-    /// skoru bu uçtan GELMİYOR (10 tahtanın her biri ayrı kaynaktan besleniyor;
-    /// Redis `ZREVRANK` ile tek çağrıda alınabilir ama uç henüz yok — sunucu
-    /// kalemi, ayrı iş). O yüzden satır bir SAYI değil bir KONUM söylüyor.
-    /// Sayı uydurmak, eksik bilgiden kötüdür.
+    /// ⚠ UYDURMA SAYI YASAK: sayı yalnız sunucu zarfı `me` verdiyse basılır
+    /// (İÇ-A4, 2026-09-04 — `leaderBoardVM.me`: sıra + skor, listeyle AYNI
+    /// sıralama anahtarı ve aynı bot/misafir dışlaması). `me` yoksa satır bir
+    /// SAYI değil bir KONUM söyler ("henüz tahtada değilsin"). Eskiden skor bu
+    /// uçtan hiç gelmiyordu; artık `me` var ama her tahtada değil — olmayan
+    /// tahtada eski konum cümlesi kalır. Sayı uydurmak, eksik bilgiden kötüdür.
     ///
-    /// ⚠ Yalnız liste DOLU ve oyuncu İÇİNDE DEĞİLKEN çizilir: listedeyse
-    /// `isCurrentUser` vurgusu zaten var (çifte-sayım olurdu), liste boşsa
-    /// `leaderboardEmptyState`in kendi cümlesi konuşuyor.
+    /// ⚠ Oyuncu listede İÇİNDEYSE çizilmez: `isCurrentUser` vurgusu zaten var
+    /// (çifte-sayım olurdu). Konum cümlesi ayrıca liste TAM yüklenmeden
+    /// basılmaz (sonraki sayfada olabilirsin); `me` ile sıra kesin olduğundan
+    /// o beklemez. Liste boşsa `leaderboardEmptyState` konuşuyor.
     @ViewBuilder
     private var kendiSatirin: some View {
-        if !leaderBoardVM.items.isEmpty,
-           !leaderBoardVM.isLoadingMore,
-           !leaderBoardVM.canLoadMore,
-           !leaderBoardVM.items.contains(where: isSelf) {
-            HStack(spacing: normalizeWidth(10)) {
-                Image(systemName: "location.circle")
-                    .font(.system(size: normalize(13), weight: .bold))
-                    .foregroundStyle(Color.brandCyan.opacity(0.7))
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(AppLocale.t("leaderboard.self.unlisted"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .tracking(1)
-                        .foregroundStyle(.colorTextDark.opacity(0.75))
-                    Text(AppLocale.t("leaderboard.self.unlisted.body"))
+        if let me = leaderBoardVM.me, !leaderBoardVM.items.contains(where: isSelf) {
+            kendiSatirGovdesi(
+                baslik: String(format: AppLocale.t("leaderboard.self.row"),
+                               me.rank, Self.skorMetni(me.gosterilenSkor, module: module)),
+                govde: nil
+            )
+        } else if !leaderBoardVM.items.isEmpty,
+                  !leaderBoardVM.isLoadingMore,
+                  !leaderBoardVM.canLoadMore,
+                  !leaderBoardVM.items.contains(where: isSelf) {
+            kendiSatirGovdesi(
+                baslik: AppLocale.t("leaderboard.self.unlisted"),
+                govde: AppLocale.t("leaderboard.self.unlisted.body")
+            )
+        }
+    }
+
+    /// Kendi satırının tek gövdesi — sayılı ve sayısız hâl AYNI kalıptan
+    /// (ikiz ekran: iki gövde zamanla ayrışır).
+    private func kendiSatirGovdesi(baslik: String, govde: String?) -> some View {
+        HStack(spacing: normalizeWidth(10)) {
+            Image(systemName: "location.circle")
+                .font(.system(size: normalize(13), weight: .bold))
+                .foregroundStyle(Color.brandCyan.opacity(0.7))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(baslik)
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .tracking(1)
+                    .foregroundStyle(.colorTextDark.opacity(0.75))
+                if let govde {
+                    Text(govde)
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.45))
                         .lineLimit(2)
                 }
-                Spacer(minLength: 0)
             }
-            .padding(.horizontal, normalizeWidth(16))
-            .padding(.vertical, normalizeHeight(12))
-            .background(
-                RoundedRectangle(cornerRadius: normalize(10))
-                    .fill(Color.brandCyan.opacity(0.06))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: normalize(10))
-                            .strokeBorder(Color.brandCyan.opacity(0.2), lineWidth: 1)
-                    )
-            )
-            .padding(.horizontal, normalizeWidth(8))
-            .padding(.vertical, normalizeHeight(8))
+            Spacer(minLength: 0)
         }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.vertical, normalizeHeight(12))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(10))
+                .fill(Color.brandCyan.opacity(0.06))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(10))
+                        .strokeBorder(Color.brandCyan.opacity(0.2), lineWidth: 1)
+                )
+        )
+        .padding(.horizontal, normalizeWidth(8))
+        .padding(.vertical, normalizeHeight(8))
     }
 
     /// ZERO LAW (Doktrin 2. Kural) — EFOR modüllerinde sıfır skor "0" basmaz.
-    /// .market ve .wallet PARA yüzeyleridir: oradaki 0 gerçek bir değerdir ve
-    /// olduğu gibi kalır (bakiye/PnL asla kelimeyle örtülmez).
+    /// .market PARA yüzeyidir: oradaki 0 gerçek bir değerdir ve olduğu gibi
+    /// kalır (PnL asla kelimeyle örtülmez). (2026-09-04 İÇ-A3: `.wallet` ölü
+    /// üçlüyle birlikte söküldü.)
     private func formatScore(_ scoreText: String) -> String {
+        Self.skorMetni(scoreText, module: module)
+    }
+
+    /// Modül-bazlı skor biçimi — liste satırı, kendi satırın ve üst şerit
+    /// AYNI kaynaktan okur (ikiz ekran kuralı: iki biçimleyici ayrışır).
+    static func skorMetni(_ scoreText: String, module: LBModule) -> String {
         switch module {
         case .market:
             return formatMarketScore(scoreText)
-        case .wallet:
-            return formatToShortNumber(scoreText)
         case .mindLeague:
             // 🔴 `mindScore` bir DURUŞ sayısıdır — `ZeroLaw` DEĞİL `floor1`.
             // İkisi zıt yönde çalışır: ZeroLaw 0'ı bir GLİFE çevirir
@@ -93,7 +116,7 @@ struct LeaderBoardListView: View {
             // taban 1). Aynı sayıya iki farklı yasa uygulamak, tahtayı
             // doktrinle çelişir hâle getirirdi.
             return TrueMind.floor1(Int(scoreText.filter(\.isNumber)) ?? 1)
-        case .lfa, .streak, .dailyChallenge, .achievements:
+        case .lfa, .streak:
             return ZeroLaw.count(formatted: formatToShortNumber(scoreText))
         }
     }
@@ -242,15 +265,12 @@ struct LeaderBoardListView: View {
         case .lfa:            return "lfa.rank.empty.reason.lfa"
         case .market:         return "rank.empty.reason.market"
         case .streak:         return "rank.empty.reason.streak"
-        case .dailyChallenge: return "rank.empty.reason.dailyChallenge"
-        case .achievements:   return "rank.empty.reason.achievements"
-        case .wallet:         return "rank.empty.reason.wallet"
         case .mindLeague:     return "rank.empty.reason.mindLeague"
         }
     }
 
     //MARK: Format Market Score
-    func formatMarketScore(_ scoreText: String) -> String {
+    static func formatMarketScore(_ scoreText: String) -> String {
         let normalized = scoreText.replacingOccurrences(of: ",", with: ".")
 
         guard let value = Double(normalized) else {

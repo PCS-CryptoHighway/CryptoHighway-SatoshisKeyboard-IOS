@@ -40,7 +40,7 @@
 # kayar ve kalemi yanlışlıkla "açık" gösterirdi.
 
 [LITERAL_TOPLAM]
-156
+152
 
 [LITERAL_TABAN]
 CryptoHighway/Components/AccountInfo/OAuthReauthSheet.swift · 2
@@ -93,7 +93,7 @@ CryptoHighway/View/Main/Profile/ProfileSubViews/Notifications.swift · 1
 CryptoHighway/View/Main/Profile/ProfileSubViews/UserStats.swift · 2
 CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift · 2
 CryptoHighway/View/Main/Purchase/PurchaseScreen.swift · 5
-CryptoHighway/View/Main/Streak/StreakHubView.swift · 8
+CryptoHighway/View/Main/Streak/StreakHubView.swift · 4
 
 [KARMA_TOPLAM]
 3

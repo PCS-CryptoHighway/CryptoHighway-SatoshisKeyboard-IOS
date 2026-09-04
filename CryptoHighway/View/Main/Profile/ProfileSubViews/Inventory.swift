@@ -190,7 +190,22 @@ struct Inventory: View {
                     ProgressView().tint(.colorPrimary2)
                     Spacer()
                 } else if userVM.userItems.isEmpty {
-                    inventoryEmptyState
+                    // İÇ-A1 (2026-09-04) — CODEX KAPISI. Boş envanter yalnız
+                    // "ilk relic seni bekliyor" kartını basıyordu; CODEX ve
+                    // kilitli katalog `itemList`in içindeydi — sıfır item'lı
+                    // oyuncu koleksiyonun bütününü HİÇ görmüyordu. Aynı dil,
+                    // aynı bölümler, tek desen: kart üstte, altında kataloğun
+                    // tamamı. Coachmark turu boş durumda DURUR (onAppear
+                    // guard'ı — anchor yok, tur boşluğa spot açamaz).
+                    ScrollView {
+                        LazyVStack(spacing: normalizeHeight(8)) {
+                            inventoryEmptyState
+                            codexSection
+                            remainingCatalogSection
+                        }
+                        .padding(.top, normalizeHeight(4))
+                        .padding(.bottom, normalizeHeight(60))
+                    }
                 } else {
                     summaryHeader
                     filterChips
@@ -301,111 +316,116 @@ struct Inventory: View {
     // MARK: - Item List
 
     private var itemList: some View {
-        Group {
-            if filteredItems.isEmpty {
-                VStack(spacing: normalizeHeight(8)) {
-                    Spacer()
-                    Image(systemName: "tray")
-                        .font(.system(size: normalize(32), weight: .light))
-                        .foregroundStyle(.colorTextDark.opacity(0.35))
-                    Text(AppLocale.t("inventory.filter.empty.title", selectedFilter.rawValue))
-                        .font(.inter(normalize(14), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
-                    Text(AppLocale.t("inventory.filter.empty.body"))
-                        .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, normalizeWidth(28))
-                    // E-10 — şablonun dördüncü ayağı: İLERLETEN buton
-                    // (glif → başlık → sebep → CTA; altın standart kapsül).
-                    Button {
-                        hapticFeedback()
-                        router.pushLFA()
-                    } label: {
-                        Text(AppLocale.t("empty.cta.openLFA"))
-                            .font(.inter(normalize(13), weight: .black))
-                            .foregroundStyle(Color.colorBackgroundDark)
-                            .padding(.horizontal, normalizeWidth(18))
-                            .padding(.vertical, normalizeHeight(12))
-                            .background(Capsule().fill(Color.brandCyan))
+        // İÇ-A1 (2026-09-04) — ScrollView dalların DIŞINA çıktı: CODEX ve
+        // kilitli katalog artık tier süzgeci boş dönse de görünür
+        // (koleksiyonun bütünü bir filtreye bağlı değil). Tek desen: baş
+        // (kart ya da liste) + kuyruk (codexSection · remainingCatalogSection).
+        ScrollView {
+            LazyVStack(spacing: normalizeHeight(8)) {
+                if filteredItems.isEmpty {
+                    VStack(spacing: normalizeHeight(8)) {
+                        Image(systemName: "tray")
+                            .font(.system(size: normalize(32), weight: .light))
+                            .foregroundStyle(.colorTextDark.opacity(0.35))
+                        Text(AppLocale.t("inventory.filter.empty.title", selectedFilter.rawValue))
+                            .font(.inter(normalize(14), weight: .semibold))
+                            .foregroundStyle(.colorTextDark.opacity(0.55))
+                        Text(AppLocale.t("inventory.filter.empty.body"))
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, normalizeWidth(28))
+                        // E-10 — şablonun dördüncü ayağı: İLERLETEN buton
+                        // (glif → başlık → sebep → CTA; altın standart kapsül).
+                        Button {
+                            hapticFeedback()
+                            router.pushLFA()
+                        } label: {
+                            Text(AppLocale.t("empty.cta.openLFA"))
+                                .font(.inter(normalize(13), weight: .black))
+                                .foregroundStyle(Color.colorBackgroundDark)
+                                .padding(.horizontal, normalizeWidth(18))
+                                .padding(.vertical, normalizeHeight(12))
+                                .background(Capsule().fill(Color.brandCyan))
+                        }
+                        .buttonStyle(LFAPressStyle())
+                        .padding(.top, normalizeHeight(6))
                     }
-                    .buttonStyle(LFAPressStyle())
-                    .padding(.top, normalizeHeight(6))
-                    Spacer()
-                }
-            } else {
-                ScrollView {
-                    LazyVStack(spacing: normalizeHeight(8)) {
-                        ForEach(tierSections) { section in
-                            // Vitrin-1 — tier eşiği (Diablo ağırlığı): ağır
-                            // olan üstte durur; monospaced mühür başlığı +
-                            // tier hairline (RDL). Statik, animasyonsuz.
-                            HStack(spacing: normalizeWidth(6)) {
-                                Rectangle()
-                                    .fill(section.tier.frameBorderColor.opacity(0.6))
-                                    .frame(width: normalizeWidth(3), height: normalize(10))
-                                Text(tierHeading(section.tier))
-                                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                                    .foregroundStyle(section.tier.nameColor.opacity(0.85))
-                                    .tracking(2)
-                                Text("· \(section.items.count)")
-                                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                                    .foregroundStyle(.white.opacity(0.35))
-                                Rectangle()
-                                    .fill(section.tier.frameBorderColor.opacity(0.25))
-                                    .frame(height: 0.5)
-                            }
-                            .padding(.horizontal, normalizeWidth(20))
-                            .padding(.top, normalizeHeight(10))
+                    // Spacer'lar gitti: ScrollView içinde ortalamazlar,
+                    // kartın altında artık CODEX var.
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, normalizeHeight(28))
+                } else {
+                    ForEach(tierSections) { section in
+                        // Vitrin-1 — tier eşiği (Diablo ağırlığı): ağır
+                        // olan üstte durur; monospaced mühür başlığı +
+                        // tier hairline (RDL). Statik, animasyonsuz.
+                        HStack(spacing: normalizeWidth(6)) {
+                            Rectangle()
+                                .fill(section.tier.frameBorderColor.opacity(0.6))
+                                .frame(width: normalizeWidth(3), height: normalize(10))
+                            Text(tierHeading(section.tier))
+                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                                .foregroundStyle(section.tier.nameColor.opacity(0.85))
+                                .tracking(2)
+                            Text("· \(section.items.count)")
+                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                                .foregroundStyle(.white.opacity(0.35))
+                            Rectangle()
+                                .fill(section.tier.frameBorderColor.opacity(0.25))
+                                .frame(height: 0.5)
+                        }
+                        .padding(.horizontal, normalizeWidth(20))
+                        .padding(.top, normalizeHeight(10))
 
-                            ForEach(section.items) { item in
-                                Button {
-                                    hapticFeedback()
-                                    // Vitrin-1 — metin sheet'i değil TAM EKRAN
-                                    // SAHNE (bağ kurulacak kadar derin sergi).
-                                    detailItem = item
-                                } label: {
-                                    InventoryPageItem(
-                                        imageName: item.imageUrl,
-                                        quantity: item.quantity,
-                                        title: item.name,
-                                        description: item.description,
-                                        tierInfo: item.tierInfo,
-                                        itemCode: item.itemCode,
-                                        gilded: item.isGilded,
-                                        masteryCount: item.masteryCount,
-                                        isNew: RelicTime.isFreshForge(item.createdAt)
-                                    )
-                                }
-                                .buttonStyle(LFAPressStyle())
-                                // Koleksiyon imza vurgusu — doktrin kuşanılıyken
-                                // sahip olunan kimlik parçası kendi imza renginde
-                                // hafifçe parlar (MLBB). Kuşanılmamışsa/kimlik-dışı
-                                // item'da .clear → sessiz. Salt katman.
-                                .shadow(
-                                    color: wornSet != nil
-                                        ? (lineAccent(for: item.itemCode)?.glowShadow() ?? .clear)
-                                        : .clear,
-                                    radius: normalize(4)
+                        ForEach(section.items) { item in
+                            Button {
+                                hapticFeedback()
+                                // Vitrin-1 — metin sheet'i değil TAM EKRAN
+                                // SAHNE (bağ kurulacak kadar derin sergi).
+                                detailItem = item
+                            } label: {
+                                InventoryPageItem(
+                                    imageName: item.imageUrl,
+                                    quantity: item.quantity,
+                                    title: item.name,
+                                    description: item.description,
+                                    tierInfo: item.tierInfo,
+                                    itemCode: item.itemCode,
+                                    gilded: item.isGilded,
+                                    masteryCount: item.masteryCount,
+                                    isNew: RelicTime.isFreshForge(item.createdAt)
                                 )
                             }
+                            .buttonStyle(LFAPressStyle())
+                            // Koleksiyon imza vurgusu — doktrin kuşanılıyken
+                            // sahip olunan kimlik parçası kendi imza renginde
+                            // hafifçe parlar (MLBB). Kuşanılmamışsa/kimlik-dışı
+                            // item'da .clear → sessiz. Salt katman.
+                            .shadow(
+                                color: wornSet != nil
+                                    ? (lineAccent(for: item.itemCode)?.glowShadow() ?? .clear)
+                                    : .clear,
+                                radius: normalize(4)
+                            )
                         }
-
-                        // Dalga 4 P6 — CODEX: koleksiyonun bütünü (Diablo
-                        // set sayfası gestalt'ı). Sahip olunmayan yalnız
-                        // silüettir — dürüst eksiklik, sahte kıtlık değil.
-                        codexSection
-
-                        // İ3 (2026-08-24) — CODEX yalnız 3 doktrin setini (15
-                        // kalem) kapsıyordu; ölçüldü: medyan oyuncu kataloğun
-                        // %24'ünü görüyordu (10/41), kalanı hiçbir yerde
-                        // adı geçmiyordu. Aynı dil, tam kapsam.
-                        remainingCatalogSection
                     }
-                    .padding(.top, normalizeHeight(4))
-                    .padding(.bottom, normalizeHeight(60))
                 }
+
+                // Dalga 4 P6 — CODEX: koleksiyonun bütünü (Diablo
+                // set sayfası gestalt'ı). Sahip olunmayan yalnız
+                // silüettir — dürüst eksiklik, sahte kıtlık değil.
+                // İÇ-A1 (2026-09-04): kuyruk dalların DIŞINDA — süzgeç
+                // boş dönünce de basılır.
+                codexSection             // İÇ-A1 kuyruğu
+                // İ3 (2026-08-24) — CODEX yalnız 3 doktrin setini (15
+                // kalem) kapsıyordu; ölçüldü: medyan oyuncu kataloğun
+                // %24'ünü görüyordu (10/41), kalanı hiçbir yerde
+                // adı geçmiyordu. Aynı dil, tam kapsam.
+                remainingCatalogSection  // İÇ-A1 kuyruğu
             }
+            .padding(.top, normalizeHeight(4))
+            .padding(.bottom, normalizeHeight(60))
         }
     }
 
@@ -431,6 +451,10 @@ struct Inventory: View {
         let ownedItems = userVM.userItems.filter { $0.quantity > 0 }
         let ownedCodes = Set(ownedItems.map(\.itemCode))
         let complete = set.isComplete(in: userVM.userItems)
+        // İÇ-A2 (2026-09-04) — YALDIZ SAYACI: set içindeki yaldızlı relic
+        // adedi. `gildedAt` kazanılır ve geri alınmaz; satılmaz. Eşik
+        // burada YAZILMAZ (tek kopya ItemStageView) — yalnız yıldız + adet.
+        let setGilded = ownedItems.filter { set.codes.contains($0.itemCode) && $0.isGilded }.count
 
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack(spacing: normalizeWidth(6)) {
@@ -454,6 +478,18 @@ struct Inventory: View {
                 Text(setOwned > 0 ? "\(setOwned)/\(set.codes.count)" : ZeroLaw.toTarget(set.codes.count))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.4))
+                // ZERO LAW — "★ 0/5" basılmaz; yaldız yoksa sayaç sessiz.
+                // brandGold yıldız = ItemIcon köşe yıldızıyla aynı kanon
+                // (kazanılan dil), InventoryPageItem mühür fontuyla aynı sınıf.
+                if setGilded > 0 {
+                    HStack(spacing: 2) {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: normalize(7), weight: .black))
+                        Text("\(setGilded)/\(set.codes.count)")
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    }
+                    .foregroundStyle(Color.brandGold.opacity(0.85))
+                }
             }
 
             HStack(alignment: .top, spacing: normalizeWidth(8)) {
@@ -568,8 +604,11 @@ struct Inventory: View {
     /// kalemi değil, farklı bir ekonomik sınıf).
     private var lockedCatalogItems: [Item] {
         let ownedCodes = Set(userVM.userItems.filter { $0.quantity > 0 }.map(\.itemCode))
+        // İÇ-A1 (2026-09-04) — sunucu `listItem` status SÜZMÜYOR; pasif bir
+        // katalog satırı vitrine sızmasın (oyuncuya kazanılamaz bir "kilit").
         return userVM.itemCatalog.filter {
-            !$0.consumable
+            $0.status == "ACTIVE"
+                && !$0.consumable
                 && !doktrinCodes.contains($0.itemCode)
                 && !ownedCodes.contains($0.itemCode)
         }
@@ -629,8 +668,9 @@ struct Inventory: View {
     // MARK: - Empty State (no items at all)
 
     private var inventoryEmptyState: some View {
+        // İÇ-A1 (2026-09-04) — Spacer'lar kaldırıldı: kart artık bir
+        // ScrollView'un başında durur, altında CODEX + katalog var.
         VStack(spacing: normalizeHeight(14)) {
-            Spacer()
             Image(systemName: "shippingbox.fill")
                 .font(.system(size: normalize(56), weight: .light))
                 .foregroundStyle(
@@ -677,9 +717,10 @@ struct Inventory: View {
             }
             .buttonStyle(LFAPressStyle())
             .padding(.top, normalizeHeight(8))
-
-            Spacer()
         }
+        .frame(maxWidth: .infinity)
+        .padding(.top, normalizeHeight(36))
+        .padding(.bottom, normalizeHeight(8))
     }
 }
 

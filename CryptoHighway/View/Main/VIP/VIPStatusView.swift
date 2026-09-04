@@ -3,7 +3,8 @@
 //  CryptoHighway
 //
 //  FAZ-5 — VIP Hub / durum ekranı (§136). Frame'li avatar (TierFrameView) +
-//  lifetime points ladder + Active Perks (stipend/kozmetik). GUARDRAIL copy'de
+//  lifetime points ladder + İÇ-A10 5/5 kademe merdiveni (sunucu `tiers`, eşik
+//  literali YOK) + Active Perks (stipend/kozmetik). GUARDRAIL copy'de
 //  açık: VIP = kozmetik + konfor, ASLA pay-to-win; lifetime rank kalıcı, active
 //  perks sub'a bağlı. Karanlık: available:false → boş ekran (çift karanlık).
 //
@@ -73,6 +74,8 @@ struct VIPStatusView: View {
             VStack(spacing: normalizeHeight(16)) {
                 hero(s, accent: accent)
                 lifetimeCard(s, accent: accent)
+                // İÇ-A10 (2026-09-04) — 5/5 merdiven; `tiers` nil ise hiç çizilmez.
+                tierLadder(s, accent: accent)
                 if let next = s.nextTier {
                     ladderBar(s, next: next, accent: accent)
                 } else {
@@ -276,6 +279,114 @@ struct VIPStatusView: View {
                 .overlay(RoundedRectangle(cornerRadius: normalize(14)).strokeBorder(accent.opacity(0.35), lineWidth: 1))
         )
         .padding(.horizontal, normalizeWidth(16))
+    }
+
+    /// İÇ-A10 — 5/5 KADEME MERDİVENİ (2026-09-04).
+    ///
+    /// Ölçüm: ekran yalnız "şu an + sonraki"yi gösteriyordu; oyuncu merdivenin
+    /// kaç basamağı olduğunu, hangi çerçevenin hangi kademede geldiğini ve
+    /// puanın NEREDEN geldiğini hiçbir yerde okuyamıyordu.
+    ///
+    /// ⚠ TEK KAYNAK SUNUCU: ad · eşik · motif · renk `s.tiers`ten gelir; bu
+    /// dosyada eşik literali YAŞAMAZ (uydurma oran yasağı — nöbet
+    /// `vip_vitrin_guard.py`). `tiers` nil (eski sunucu) ⇒ merdiven HİÇ
+    /// çizilmez; mevcut `ladderBar` tek başına kalır (geriye uyumlu).
+    /// ⚠ SATIŞ YÜZEYİ DEĞİL: basamakta CTA yok. VIP puanı P1X/skor değildir,
+    /// harcanamaz; `vip.howPoints` bunu oyuncuya söyler (abonelik ücretinin
+    /// puan VERMEDİĞİ gizlenmez).
+    /// ⚠ Kilitli basamak SOLUK — kazanılmamışa hâle verilmez (sıfırda
+    /// kazanılmış-görünüm yasağı). Karanlık vaat yok: sunucu yalnız aktif
+    /// kademeyi yollar; kapalı kademe için "yakında" basılmaz, tarih/ödül
+    /// vaat edilmez.
+    @ViewBuilder
+    private func tierLadder(_ s: VipStatusData, accent: Color) -> some View {
+        if let tiers = s.tiers, !tiers.isEmpty {
+            let current = s.tier ?? 0
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                Text(AppLocale.t("vip.ladder.title"))
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .tracking(1)
+
+                ForEach(tiers, id: \.tier) { t in
+                    tierRung(t, current: current, accent: accent)
+                }
+
+                // Dürüst cümle — puan NEREDEN gelir, neye DÖNÜŞMEZ.
+                Text(AppLocale.t("vip.howPoints"))
+                    .font(.inter(normalize(10), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, normalizeHeight(2))
+            }
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.vertical, normalizeHeight(14))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(Color.deepNavy.opacity(0.44))
+                    .overlay(RoundedRectangle(cornerRadius: normalize(14)).strokeBorder(accent.opacity(0.25), lineWidth: 1))
+            )
+            .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    /// Tek basamak: çerçeve (sunucu motifi) · ad (sunucudan, çevrilmez) ·
+    /// eşik (kısa sayı) · durum. `t.tier < current` kazanıldı ✓ · `==` buradasın
+    /// (accent vurgu) · `>` kilitli (soluk, kilit).
+    private func tierRung(_ t: VipTierDTO, current: Int, accent: Color) -> some View {
+        let earned = t.tier < current
+        let here = t.tier == current
+        let lit = earned || here
+        let rungColor: Color = {
+            if let hex = t.color, !hex.isEmpty { return Color(hex: hex) }
+            return .brandPurple
+        }()
+        return HStack(spacing: normalizeWidth(10)) {
+            TierFrameView(tier: frameTier(t.frameMotif), size: .small) {
+                Image(systemName: "crown.fill")
+                    .font(.system(size: normalize(12), weight: .black))
+                    .foregroundStyle(lit ? rungColor : Color.colorTextMutedDark2)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(verbatim: t.name.uppercased())
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .tracking(1)
+                    .foregroundStyle(here ? accent : (lit ? Color.colorTextDark : Color.colorTextMutedDark2))
+                // ZERO LAW — giriş kademesinin eşiği 0'dır; "0 puan" basılmaz.
+                Text(t.minPoints > 0
+                     ? AppLocale.t("vip.ladder.threshold", formatToShortNumber(t.minPoints))
+                     : AppLocale.t("vip.ladder.entry"))
+                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2)
+            }
+            Spacer(minLength: 0)
+            if earned {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: normalize(13), weight: .bold))
+                    .foregroundStyle(Color.brandGreen)
+            } else if here {
+                Text(AppLocale.t("vip.ladder.here"))
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .tracking(1.5)
+                    .foregroundStyle(accent)
+            } else {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: normalize(11), weight: .bold))
+                    .foregroundStyle(.colorTextMutedDark2)
+            }
+        }
+        .padding(.horizontal, normalizeWidth(8))
+        .padding(.vertical, normalizeHeight(6))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(10))
+                .fill(here ? accent.opacity(0.12) : Color.clear)
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(10))
+                        .strokeBorder(here ? accent.opacity(0.45) : Color.clear, lineWidth: 1)
+                )
+        )
+        .opacity(lit ? 1 : 0.5)
+        .accessibilityElement(children: .combine)
     }
 
     private func ladderBar(_ s: VipStatusData, next: VipNextTierDTO, accent: Color) -> some View {

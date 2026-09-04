@@ -331,8 +331,21 @@ struct LFATutorialView: View {
 
     /// On basamağın tablosu — tek gerçek ComboTier enum'u (label/range/glow).
     /// Oyun içindeki "1/10" çipinin tam açılımı; merdiveni gören tırmanır.
+    ///
+    /// İÇ-A8 (2026-09-04) — SİCİL: merdiven herkese aynı statik tabloydu,
+    /// oyuncunun ULAŞTIĞI basamak işaretsizdi. `lfaPeakCombo` (cihaz-yerel
+    /// yüksek-su işareti; yazarları LFAOmegatsuResultHost chain-complete
+    /// flush + LFAPlayView onDisappear) burada YALNIZ OKUNUR — üçüncü yazar
+    /// açılmaz. Eşik burada yazılmaz: peak→basamak eşlemesi `ComboTier.forCombo`
+    /// (LFA DONUK, tek kaynak). ZeroLaw: peak 0 → `.idle` → hiçbir satır
+    /// işaretli, sıfır glifi yok. Karanlık vaat yok: yalnız GEÇMİŞTE ulaşılan
+    /// işaretlenir; "sonrakine şu kadar kaldı" türü hedef cümlesi basılmaz.
+    /// Dürüstlük: değer cihaza aittir — hesap/cihaz değişince sicil sıfırdan
+    /// başlar; çip bir "tüm zamanlar" iddiası taşımaz.
     private var comboLadderSection: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+        let peak = UserDefaults.standard.integer(forKey: "lfaPeakCombo")
+        let reached = ComboTier.forCombo(peak)
+        return VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 Text(AppLocale.t("Combo Ladder"))
                     .font(.inter(normalize(20), weight: .bold))
@@ -344,6 +357,9 @@ struct LFATutorialView: View {
 
             VStack(spacing: normalizeHeight(4)) {
                 ForEach(ComboTier.allCases.filter { $0 != .idle }, id: \.rawValue) { tier in
+                    // Ulaşılan basamak KENDİNİ de işaretler (<=): spark'a çıkan
+                    // oyuncu 1/10'u dolu görür. rawValue zaten sıra; eşik yok.
+                    let climbed = tier.rawValue <= reached.rawValue
                     HStack(spacing: normalizeWidth(10)) {
                         Text(tier.rung)
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
@@ -353,16 +369,39 @@ struct LFATutorialView: View {
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(tier.glow.opacity(0.9))
                             .tracking(1)
+                        if tier == reached {
+                            // Zirve çipi: yalnız ulaşılan EN ÜST basamakta.
+                            Text(AppLocale.t("lfa.ladder.yourPeak"))
+                                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                                .tracking(1)
+                                .foregroundStyle(Color.deepNavy)
+                                .padding(.horizontal, normalizeWidth(6))
+                                .padding(.vertical, normalizeHeight(2))
+                                .background(Capsule().fill(tier.glow))
+                        }
                         Spacer()
                         Text(tier.range)
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.55))
+                        // ✓ sütunu sabit genişlik: tırmanılmamış satırda boş
+                        // kalır, aralık sütununun hizası bozulmaz.
+                        if climbed {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: normalize(9), weight: .black))
+                                .foregroundStyle(tier.glow)
+                                .frame(width: normalizeWidth(12))
+                        } else {
+                            Color.clear
+                                .frame(width: normalizeWidth(12), height: normalize(9))
+                        }
                     }
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(6))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .fill(Color.colorBackgroundDark.opacity(0.4))
+                            .fill(climbed
+                                  ? tier.glow.opacity(0.14)
+                                  : Color.colorBackgroundDark.opacity(0.4))
                     )
                 }
             }

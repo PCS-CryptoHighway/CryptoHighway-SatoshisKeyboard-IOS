@@ -59,7 +59,7 @@ KAZANILDI|NewComponents/Activity/InstantComboView.swift|InstantComboView|0,1,0|`
 KAZANILDI|Components/Common/ItemIcon.swift|ItemIcon|1,0,0|gilded ★ işareti — item yaldızı KAZANIMLA gelir.
 KAZANILDI|Components/Inventory/InventoryPageItem.swift|InventoryPageItem|1,0,0|envanterde kazanılmış/gilded item işareti.
 KAZANILDI|View/Main/Profile/ProfileSubViews/ItemStageView.swift|ItemStageView|0,1,0|`statCell("GILDED ★", …, "EARNED")` — etiketin kendisi EARNED diyor.
-KAZANILDI|View/Main/Profile/ProfileSubViews/Inventory.swift|Inventory|0,1,1|`.master: return Color.brandGold` (ustalık kademesi) + set `complete` kapsülü.
+KAZANILDI|View/Main/Profile/ProfileSubViews/Inventory.swift|Inventory|1,1,1|`.master: return Color.brandGold` (ustalık kademesi) + set `complete` kapsülü + CODEX satırında yaldız ★ sayacı tinti (2026-09-04 F1.2: `setGilded` — kazanılmış ustalık işareti, InventoryPageItem ile aynı kanon).
 KAZANILDI|Components/Common/TierFrameView.swift|TierFrameView|0,1,0|tier çerçevesi — tier düşüşle/ilerlemeyle KAZANILIR.
 KAZANILDI|Components/Common/TierFrameView.swift|PrimalBorderOverlay|0,0,3|Primal tier taç + köşe gemleri.
 KAZANILDI|Components/LeaderBoard/RankUserScore.swift|RankUserScore|1,1,0|sıralama rozeti — sıra KAZANILIR (çiğ APS).
@@ -67,7 +67,7 @@ KAZANILDI|View/Main/LeaderBoard/LeaderBoard.swift|LeaderBoard|2,1,0|Hall/zirve v
 KAZANILDI|View/Main/OrderHubView.swift|OrderHubView|3,0,0|`rank == 1 ? Color.brandGold` — Order sıralaması.
 KAZANILDI|View/Main/Signal/Signal.swift|Signal|1,0,0|trophy.fill → leaderboard butonu; kupa kazanımın simgesi.
 KAZANILDI|Components/Signal/SignalStreakBar.swift|SignalStreakBar|0,0,1|`case 3: return Color.brandGold` — Streak kademe 3.
-KAZANILDI|View/Main/Streak/StreakHubView.swift|StreakHubView|0,0,2|Streak "Gold" çerçevesi (365 gün eşiği) + Paragon drop tier merdiveni.
+KAZANILDI|View/Main/Streak/StreakHubView.swift|StreakHubView|0,0,1|Paragon drop tier merdiveni. (Sahte `StreakFrame "Gold" 365` çerçevesi 2026-09-04 F1.9 ile SİLİNDİ — rozetler artık gerçek `StreakTier` eşiklerinden; TANIM 2→1.)
 KAZANILDI|Components/DailyReturn/DailyReturnCalendarGrid.swift|DayCell|1,1,1|Daily Return zincirinde sıradaki hak edilen gün.
 KAZANILDI|Components/DailyReturn/DailyReturnSceneHost.swift|DailyReturnSceneView|5,2,0|Daily Return claim sahnesi — ödül KAZANILIR (giriş zinciri).
 KAZANILDI|Components/DailyReturn/DailyReturnGoldBurst.swift|DailyReturnGoldBurst|0,0,1|claim töreninin patlama tonu.

@@ -59,6 +59,12 @@ struct DailyChallengeView: View {
                                 modifierCard(challenge.modifier)
                                 progressCard
                                 countdownCard
+                                // İÇ-A6 (2026-09-04) — haftalık ray YALNIZ sunucu
+                                // `upcoming` verdiğinde; eski sunucu göndermez →
+                                // kart hiç doğmaz (uydurma hafta çizilmez).
+                                if let upcoming = challenge.upcoming, !upcoming.isEmpty {
+                                    weekRailCard(today: challenge, upcoming: upcoming)
+                                }
                                 rulesCard
                                 // marketOffer present iken Take Today's Position
                                 // primary CTA + LFA play secondary text-link.
@@ -451,6 +457,65 @@ struct DailyChallengeView: View {
         .holoFrame(accent: .cyan, label: "TIMER")
     }
 
+    // MARK: - Week Rail (İÇ-A6, 2026-09-04)
+    //
+    // Sunucu `getModifierForDate` = `dayKey % 7` → hafta SABİT bir rotasyondur
+    // ve herkese aynıdır (bir TAKVİM, bir vaat değil). Ray yalnız GÖSTERİM:
+    // ikon + modifier adı + gün adı. `targetScore`/çarpan burada BASILMAZ —
+    // hedef ve kese bugünün kartında, tek yerde; ray "yarın daha çok öder"
+    // diye bir cazibe kurmaz (karanlık vaat yasağı). Modifier `id` literali
+    // yok: ikon eşlemesi `iconForModifier` tek kaynak.
+    // Nöbet: tools/numbers/haftalik_ray_guard.py
+
+    private func weekRailCard(today: DailyChallengeData, upcoming: [UpcomingDayDTO]) -> some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: normalizeWidth(8)) {
+                weekRailCell(date: today.date, modifier: today.modifier, isToday: true)
+                ForEach(upcoming, id: \.date) { day in
+                    weekRailCell(date: day.date, modifier: day.modifier, isToday: false)
+                }
+            }
+            .padding(.horizontal, normalizeWidth(2))
+        }
+        .padding(normalize(14))
+        .holoFrame(accent: .cyan, label: AppLocale.t("daily.ch.weekRail"))
+    }
+
+    /// Tek ray hücresi. Bugün vurgulu (amber halka + dolgu); diğer günler
+    /// sessiz. Gün adı çözülemezse satır hiç basılmaz (uydurma gün yok).
+    private func weekRailCell(date: String, modifier: DailyChallengeModifier, isToday: Bool) -> some View {
+        let accent: Color = isToday ? Color.brandAmber : Color.brandCyan
+        return VStack(spacing: normalizeHeight(6)) {
+            if let gun = WeekRailFormat.gunAdi(date) {
+                Text(gun.uppercased())
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(isToday ? accent : Color.colorTextDark.opacity(0.5))
+                    .tracking(1)
+            }
+            ZStack {
+                Circle()
+                    .stroke(accent.opacity(isToday ? 0.7 : 0.3), lineWidth: 1)
+                    .frame(width: normalize(32), height: normalize(32))
+                Image(systemName: iconForModifier(modifier.id))
+                    .font(.system(size: normalize(14), weight: .bold))
+                    .foregroundStyle(isToday ? accent : Color.colorTextDark.opacity(0.7))
+            }
+            Text(modifier.title)
+                .font(.inter(normalize(9), weight: isToday ? .bold : .medium))
+                .foregroundStyle(Color.colorTextDark.opacity(isToday ? 0.95 : 0.6))
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(width: normalize(64))
+        .padding(.vertical, normalizeHeight(8))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(10))
+                .fill(isToday ? accent.opacity(0.10) : Color.clear)
+        )
+    }
+
     // MARK: - Rules
 
     private var rulesCard: some View {
@@ -628,6 +693,42 @@ struct DailyChallengeView: View {
             .padding(.vertical, normalizeHeight(8))
         }
         .buttonStyle(LFAPressStyle())
+    }
+}
+
+/// Haftalık ray gün adı biçimleyicisi (İÇ-A6). Sunucunun günü UTC gündür
+/// (`YYYY-MM-DD`, gece yarısı UTC'de döner — kartın sayacı da UTC der), bu
+/// yüzden gün adı UTC takviminden okunur; dil ise OYUNCUNUN UYGULAMA DİLİ
+/// (`AppLocale.code` — cihaz dili değil; karışık dilli panel yasağı,
+/// bkz. AppLocale.swift başlığı). Biçimleyiciler dil koduna göre önbelleklidir;
+/// ray başına yeniden kurulmaz.
+private enum WeekRailFormat {
+    private static let isoGun: DateFormatter = {
+        let f = DateFormatter()
+        f.calendar = Calendar(identifier: .gregorian)
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+    private static var gunAdiCache: [String: DateFormatter] = [:]
+
+    static func gunAdi(_ isoDay: String) -> String? {
+        guard let d = isoGun.date(from: isoDay) else { return nil }
+        let kod = AppLocale.code
+        let f: DateFormatter
+        if let c = gunAdiCache[kod] {
+            f = c
+        } else {
+            let yeni = DateFormatter()
+            yeni.locale = Locale(identifier: kod)
+            yeni.timeZone = TimeZone(identifier: "UTC")
+            yeni.setLocalizedDateFormatFromTemplate("EEE")
+            gunAdiCache[kod] = yeni
+            f = yeni
+        }
+        let s = f.string(from: d)
+        return s.isEmpty ? nil : s
     }
 }
 

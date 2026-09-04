@@ -41,10 +41,10 @@ struct LeaderBoardFilterBar: View {
         ]
     }
 
-    // 2026-05-04 — 6 leaderboard modülü dropdown'da. market + lfa backend'de
-    // gerçek score logic ile çalışır; streak / dailyChallenge / achievements /
-    // wallet stub (boş response, "No rankings yet" empty state). Gerçek score
-    // logic post-launch eklenir.
+    // 2026-05-04 — modüller dropdown'da; `LBModule.allCases` tek kaynak.
+    // 2026-09-04 İÇ-A3 — ölü üçlü (dailyChallenge / achievements / wallet)
+    // enum'dan söküldü; burada seçilebilen her tahta sunucuda DOLAR
+    // (lfa · market · streak · mindLeague).
     private var moduleOptions: [PickerOption] {
         LBModule.allCases.map { mod in
             PickerOption(title: mod.rawValue, action: {
