@@ -20,6 +20,13 @@ final class AnatomiUITests: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
+        // 🔴 GİRİŞSİZ KABUK (2026-09-04 geri kondu). `-uiProbe kabuk` satırı
+        // 297fce8a'da gerekçesiz silinmişti; 08-31 11:13 koşusu bir sim'in
+        // KALICI OTURUMUNA yaslandı (iPhone 17 Pro). Taze sim'de giriş
+        // ekranı gelir ve 7 test "EV kökü BULUNAMADI" ile kör düşer; normal
+        // yol ayrıca `DisclaimerModal`i (opak tam-ekran) doğurabilir = sahte
+        // sağırlık. Testin ölçtüğü şey KABUK, giriş değil.
+        app.launchArguments = ["-uiProbe", "kabuk"]
         app.launch()
     }
 

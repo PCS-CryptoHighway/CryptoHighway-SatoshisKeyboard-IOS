@@ -12,7 +12,7 @@ import XCTest
 final class PozitifKontrol: XCTestCase {
     func testOyununKendiTusuCalisiyor() {
         let app = XCUIApplication()
-        app.launchArguments = ["-inis", "oda"]
+        app.launchArguments = ["-uiProbe", "kabuk", "-inis", "oda"]
         app.launch()
         XCTAssertTrue(app.otherElements["oda.root"].waitForExistence(timeout: 45), "ODA inmedi")
         Thread.sleep(forTimeInterval: 4)
