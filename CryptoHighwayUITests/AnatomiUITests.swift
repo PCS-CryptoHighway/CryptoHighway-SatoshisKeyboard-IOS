@@ -36,11 +36,11 @@ final class AnatomiUITests: XCTestCase {
                       "BULUNAMADI: \(ad)", file: file, line: line)
     }
 
-    /// Şerit yüzeye aittir ve yüzey değişince YENİDEN KURULUR (`MainTabView`
-    /// `.id(router.selectedBottomTab)` notu). Kare-altı bir an madalyon yoktur;
-    /// test o ana basmasın diye madalyonun ETİKETİ yeni yüzeyi yansıtana kadar
-    /// beklenir (EV'de hedef 'VİTRİN', odalarda 'EV'). Bu bir "settle" değil,
-    /// kabuğun yüzeyi izlediğinin kendisi — düzeltmenin ölçüsü.
+    /// Şerit yüzeyi İZLER (`AltSerit`, `safeAreaInset(.bottom)`; `.id` ile yeniden
+    /// kurulmaz — YASAK 14). Madalyonun ETİKETİ yeni yüzeyi yansıtana kadar beklenir
+    /// (EV'de hedef 'VİTRİN', odalarda 'EV'). Bu bir "settle" değil, kabuğun yüzeyi
+    /// izlediğinin kendisi — düzeltmenin ölçüsü (2026-09-04'e kadar şerit hiç
+    /// güncellenmiyordu; bkz. MainTabView `AltSerit` notu).
     private func madalyonEtiketi(_ etiket: String,
                                  file: StaticString = #filePath, line: UInt = #line) {
         let p = NSPredicate(format: "label == %@", etiket)
