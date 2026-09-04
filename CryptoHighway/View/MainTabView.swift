@@ -569,6 +569,39 @@ struct MainTabView: View {
     }
 
     /// ODALARIN yığın taşıyıcısı. EV burada DEĞİL — gerekçe yukarıda.
+    /// 7.20 — yüzey (EV ya da TabView) + kabuk şeridi, DİKEY kardeş: sayfa şeridin
+    /// üstünde biter. `openSidebar` kapaması yüzeye uygulanır (şeride değil).
+    @ViewBuilder
+    private var yuzeyVeSerit: some View {
+        VStack(spacing: 0) {
+            YuzeyKabi {
+                if router.selectedBottomTab == .ev {
+                    // EV artık İTMİYOR — matruşkanın halkaları YÜZEY GEÇİŞİYLE
+                    // dolaşılıyor (oyunun zaten çalışan yolu). Bu yüzden EV'in
+                    // kendi yığın kabı ve tam-kaydırma sarmalayıcısı KALDIRILDI:
+                    // ölçüldü, o iki sarmalayıcı EV'in tuşlarını sağırlaştırıyordu
+                    // (sarmalayıcısız `TAP=1`, sarmalayıcılı `TAP=0`).
+                    // Çekmece/zil gibi İTEN yüzeyler kendi köklerinde açılır.
+                    EVView(showSidebar: $showSidebar,
+                           onOdayaGir: { yuzeyeGec(.streak) })
+                } else {
+                    tabGovdesi
+                }
+            }
+            .environment(\.openSidebar, { showSidebar = true })
+
+            // TEK TUŞ + MARKET KAPISI — yüzeyin altında GERÇEK kardeş.
+                AltSerit(
+                    yuzey: router.selectedBottomTab,
+                    locked: dojoLocked,
+                    dimmed: disableTabSwipe,
+                    onMarket: { yuzeyeGec(.pro) },
+                    onEsc: { escTapped() },
+                    onHold: { toggleDojoLock() }
+                )
+        }
+    }
+
     @ViewBuilder
     private var tabGovdesi: some View {
         // 🔴 SEÇİM DOĞRUDAN YÖNLENDİRİCİYE BAĞLI (2026-09-04, ölçüldü): eski
@@ -730,43 +763,17 @@ struct MainTabView: View {
             //
             // Kazanç: EV'in yığını (`evPath`) bozulmadan durur, geri yolu
             // katmanlı çıkar, ve tek tuş iki kök arasında çevirmeye devam eder.
-            YuzeyKabi {
-                if router.selectedBottomTab == .ev {
-                    // EV artık İTMİYOR — matruşkanın halkaları YÜZEY GEÇİŞİYLE
-                    // dolaşılıyor (oyunun zaten çalışan yolu). Bu yüzden EV'in
-                    // kendi yığın kabı ve tam-kaydırma sarmalayıcısı KALDIRILDI:
-                    // ölçüldü, o iki sarmalayıcı EV'in tuşlarını sağırlaştırıyordu
-                    // (sarmalayıcısız `TAP=1`, sarmalayıcılı `TAP=0`).
-                    // Çekmece/zil gibi İTEN yüzeyler kendi köklerinde açılır.
-                    EVView(showSidebar: $showSidebar,
-                           onOdayaGir: { yuzeyeGec(.streak) })
-                } else {
-                    tabGovdesi
-                }
-            }
-
-            // MARK: - MATRUŞKANIN ÜST BARI (tuval: her odanın tepesinde)
-            // EV'e TAKILMAZ (EV'in kendi kimlik şeridi var). Odaların gövdesi
-            // ellenmez; bar onların ÜSTÜNE ince bir şerit olarak biner.
-            .environment(\.openSidebar, { showSidebar = true })
-            // 🔴 TEK TUŞ + MARKET KAPISI — yüzeyin GERÇEK ALT KENARI (2026-09-04,
-            // ölçüldü): şerit kök `ZStack`in kardeşi (üst katman) iken sayfa
-            // içeriği altına uzuyordu; sekme çubuğu varken madalyonun dokunuşunu
-            // çubuk, çubuk gizlenince ODA'nın TAP/SALDIR tuşu ({167,780}-{253,840})
-            // alıyordu (⑦ izleri: madalyon tuşu hiç tetiklenmedi). `safeAreaInset`
-            // sayfayı kısaltır: oyunun tuşları yukarı çıkar, madalyon kimseyle
-            // örtüşmez. 08-29 notu (`safeAreaInset`, "gerçek alt kenar") haklıydı;
-            // o gün "sağır" sanılan şey şeridin `normalizeHeight` donmasıydı.
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                AltSerit(
-                    yuzey: router.selectedBottomTab,
-                    locked: dojoLocked,
-                    dimmed: disableTabSwipe,
-                    onMarket: { yuzeyeGec(.pro) },
-                    onEsc: { escTapped() },
-                    onHold: { toggleDojoLock() }
-                )
-            }
+            // 🔴 YÜZEY + ŞERİT = DİKEY KARDEŞ (7.20, 2026-09-04, ölçüldü — E26/E30/E31):
+            // şerit `safeAreaInset` iken sayfanın ÇERÇEVESİ tam ekran kalıyor,
+            // yalnız safe-area'sı daralıyordu; ODA'nın tam-ekran UIKit dokunuş
+            // yüzeyi (`MultiTouchTapView`, `ignoresSafeArea`) madalyonun altına
+            // uzanıyor ve UIKit hit-test'te (TabView görünümü sonradan kurulduğu
+            // için şeridin ÜSTÜNDE) dokunuşu alıyordu — SwiftUI Button da, UIKit
+            // kalkan da, sayfaya verilen pay da yenilemedi. VStack'te TabView'ın
+            // çerçevesi şeridin üstünde BİTER; `ignoresSafeArea` çerçeveyi aşamaz;
+            // UIKit hit-test o noktaya inmez. Oda gövdesi değişmez, madalyon aynı
+            // yerde (§2.1 Konum). Ayrı özellik: kök gövdesinin tip-kontrol bütçesi.
+            yuzeyVeSerit
 
 
             // MARK: - A.2 TEK TUŞ — ESC madalyonu
