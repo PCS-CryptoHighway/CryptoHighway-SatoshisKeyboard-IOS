@@ -1416,6 +1416,7 @@
 "streak.how.body" = "One Chain a day keeps the streak alive. Higher streak, bigger combos, better drops. Miss a day — chain resets.";
 
 /* LFA Rank — the one surface proving something cannot be bought (ADIM 6) */
+"lfa.rank.passed.line" = "PASSED · %1$@ · #%2$d → #%3$d";
 "lfa.rank.above.line" = "ABOVE YOU · %1$@ · %2$d TAPS AHEAD";
 "lfa.rank.above.top" = "YOU HOLD THE TOP · NO ONE ABOVE";
 "lfa.rank.above.you" = "YOU · #%1$d · %2$d TAPS";

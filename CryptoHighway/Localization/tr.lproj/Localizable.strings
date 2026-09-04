@@ -1416,6 +1416,7 @@
 "streak.how.body" = "Günde bir zincir Streak'i yaşatır. Yüksek Streak, büyük combo, daha iyi drop. Bir gün kaçır — zincir sıfırlanır.";
 
 /* LFA Rank — bir şeyin satın alınamadığını kanıtlayan tek yüzey (ADIM 6) */
+"lfa.rank.passed.line" = "GEÇİLDİN · %1$@ · #%2$d → #%3$d";
 "lfa.rank.above.line" = "ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE";
 "lfa.rank.above.top" = "ZİRVEDESİN · ÜSTÜNDE KİMSE YOK";
 "lfa.rank.above.you" = "SEN · #%1$d · %2$d TIK";

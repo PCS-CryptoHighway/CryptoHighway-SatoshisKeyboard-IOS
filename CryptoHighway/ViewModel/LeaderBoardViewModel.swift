@@ -1,7 +1,19 @@
 import Foundation
 import Combine
+import SwiftUI
 
 final class LeaderBoardViewModel: ObservableObject {
+    /// 🆕 F25.7 — GEÇİLME ANI: canlı yenilemede sıran DÜŞTÜYSE (birisi seni geçti)
+    /// tek atışlık kayıt. *"It is going to hurt more"*un sıralamadaki hâli —
+    /// kutlama değil, kardeş gramer; satış tetiklemez (T10: zorluk satılamaz).
+    struct GecilmeAni: Identifiable, Equatable {
+        let id = UUID()
+        let ad: String
+        let eskiSira: Int
+        let yeniSira: Int
+    }
+    @Published var gecilme: GecilmeAni?
+
     @Published var items: [LeaderBoardData] = []
     @Published var isLoadingFirstPage = false
     @Published var isLoadingMore = false
@@ -58,6 +70,10 @@ final class LeaderBoardViewModel: ObservableObject {
     func setFilters(title: String, queries: [String]?) {
         self.title = title
         self.queries = queries
+        // F25.6/25.7 — tahta/dönem değişince kendi sıran sıfırlanır: iki farklı
+        // tahtanın sıraları kıyaslanıp sahte "geçildin" doğmasın.
+        me = nil
+        gecilme = nil
         refresh()
     }
     
@@ -80,7 +96,16 @@ final class LeaderBoardViewModel: ObservableObject {
                 guard let self else { return }
                 self.items = output.items
                 self.canLoadMore = (output.nextCursor?.isEmpty == false)
+                let onceki = self.me
                 self.me = output.me
+                // F25.7 — sıran DÜŞTÜYSE ve üstünde artık biri varsa: geçildin.
+                // Aynı tahta/dönem (setFilters sıfırlar); tek atış; ad GERÇEK
+                // satırdan (sahte rakip yok).
+                if let o = onceki, let y = output.me, y.rank > o.rank, let ust = y.above {
+                    withAnimation(RDLMotion.reveal) {
+                        self.gecilme = GecilmeAni(ad: ust.gorunenAd, eskiSira: o.rank, yeniSira: y.rank)
+                    }
+                }
             }
             .store(in: &cancellables)
     }

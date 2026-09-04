@@ -138,6 +138,29 @@ struct LeaderBoard: View {
                         ustundekiSeridi(me)
                     }
 
+                    // 🆕 F25.7 — GEÇİLME ANI: *"it is going to hurt more"*un
+                    // sıralamadaki hâli. Biri seni geçtiğinde dünya tepki verir:
+                    // kayıp dili (`brandRed` burada MEŞRU bölge), tek atış, 2,4 s
+                    // sonra söner. Kutlama DEĞİL — `PnLCelebrationOverlay` DNA'sı
+                    // kutlama içindir; bu onun kardeş grameri (aynı zamanlama
+                    // disiplini, ters duygu). Satış tetiklemez: "geri al" teklifi
+                    // YASAK (T10 — zorluk satılamaz). `.task(id:)` ekran kapanınca
+                    // iptal olur (onDisappear yasası).
+                    if context == .lfa, let g = leaderBoardVM.gecilme {
+                        Text(String(format: AppLocale.t("lfa.rank.passed.line"), g.ad, g.eskiSira, g.yeniSira))
+                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color.brandRed)
+                            .tracking(1.2)
+                            .padding(.top, normalizeHeight(4))
+                            .transition(.opacity)
+                            .task(id: g.id) {
+                                try? await Task.sleep(nanoseconds: 2_400_000_000)
+                                if leaderBoardVM.gecilme?.id == g.id {
+                                    withAnimation(RDLMotion.state) { leaderBoardVM.gecilme = nil }
+                                }
+                            }
+                    }
+
                     ZStack(alignment: .top) {
                         // Liste
                         LeaderBoardListView(module: module)
