@@ -830,7 +830,7 @@ struct StreakHubView: View {
                 Image(systemName: "rectangle.3.group.fill")
                     .font(.system(size: normalize(14), weight: .semibold))
                     .foregroundStyle(StreakPalette.flowPurple)
-                Text("Streak Frames")
+                Text("Streak Badges")
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(StreakPalette.textBright)
             }

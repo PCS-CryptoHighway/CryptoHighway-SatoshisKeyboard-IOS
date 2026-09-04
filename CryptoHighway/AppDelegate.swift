@@ -42,6 +42,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         // gösterir. Release'de gövdesi BOŞ, davranış değişmez.
         // Gerekçe ve sözleşme: `Utils/ProbeDefaultsSeed.swift`.
         ProbeDefaultsSeed.applyIfRequested()
+        // Kaydırma/dokunma jestleri (`-probeScroll` / `-probeTap`, DEBUG):
+        // kanıt kaydırmanın altındaysa ya da bir dokunuşun arkasındaysa
+        // parmağın yerine geçer. Sözleşme: `Utils/ProbeGestures.swift`.
+        ProbeGestures.scheduleIfRequested()
 
         FunnelTelemetry.shared.beginSession()
         FunnelTelemetry.shared.installCrashHandlers()
