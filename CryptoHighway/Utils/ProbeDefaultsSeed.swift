@@ -80,6 +80,12 @@ enum ProbeDefaultsSeed {
             d.set(true, forKey: "coach_\(ekran.rawValue)_done")
         }
 
+        // 4) Streak'i koru ön-kartı (`StreakGuardPrePrompt`) — 2026-09-04'te
+        //    ölçüldü: EV'de `ev.enterRoom`un üstüne biniyor, parmak testi ②
+        //    kör düşüyordu. Tek-atış anahtarı burada "görüldü" yapılır.
+        //    Anahtar `StreakGuardPrePrompt.shownKey` ile BİREBİR (tip dosya-özel).
+        d.set(true, forKey: "notif.preprompt.shown")
+
         // İDDİASINI DOĞRULAYAN KAPI: yazdım demek yeterli değil, GERİ OKU.
         // Sessizce başarısız bir tohum, karenin neden perde gösterdiğini
         // saatlerce aratır (bugün tam o yaşandı).

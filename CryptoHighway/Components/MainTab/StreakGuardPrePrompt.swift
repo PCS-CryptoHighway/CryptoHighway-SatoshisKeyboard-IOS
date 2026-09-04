@@ -35,6 +35,7 @@ struct StreakGuardBridge: ViewModifier {
     @State private var visible = false
     @State private var polling = false
 
+    /// ⚠ `ProbeDefaultsSeed:78` bu anahtarı LİTERAL yazar (tip dosya-özel) — ikisi birlikte değişir.
     private static let shownKey = "notif.preprompt.shown"
 
     func body(content: Content) -> some View {
