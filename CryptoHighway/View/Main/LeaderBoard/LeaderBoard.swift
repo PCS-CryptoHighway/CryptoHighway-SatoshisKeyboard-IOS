@@ -193,6 +193,12 @@ struct LeaderBoard: View {
                     periodType: period.rewardPeriodType
                 )
                 leaderBoardVM.startLiveRefresh()
+
+                // 🆕 F25.9 — yeni MÜHÜR düştüyse kapanış töreni (sunucu mührü;
+                // tek atış; mevcut host → üç yasa orada).
+                if context == .lfa, let uid = authVM.user?.id {
+                    leaderBoardVM.muhurKontrol(userId: uid)
+                }
             }
             // ⚠ TIMER EKRAN KAPANINCA SÖKÜLÜR. Arka planda dönen bir tazeleme,
             // bu deponun kayıtlı `repeatForever`/pil dersinin ağ karşılığıdır

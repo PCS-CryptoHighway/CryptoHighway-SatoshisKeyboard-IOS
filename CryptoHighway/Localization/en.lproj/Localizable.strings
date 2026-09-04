@@ -3081,6 +3081,15 @@
 "stats.weeklyBest" = "Weekly Best";
 "stats.monthlyBest" = "Monthly Best";
 "stats.noRecords" = "No records yet";
+"stats.period.daily" = "DAILY";
+"stats.period.weekly" = "WEEKLY";
+"stats.period.monthly" = "MONTHLY";
+"stats.sealed.title" = "SEALED RANKS";
+"stats.sealed.at" = "SEALED %@";
+"stats.sealed.pending" = "AWAITING SEAL";
+"lfa.seal.header" = "◇  RANK SEALED  ◇";
+"lfa.seal.title" = "%1$@ · #%2$d";
+"lfa.seal.desc" = "The board closed. This rank is sealed and dated — it cannot be bought.";
 
 /* ── Orders (aidiyet) · Forge · Live Events · Rewarded Ads · FightArena/Dōjō.
    [K]: The Convergence · Order · Crest · BUSHIDŌ/TEMPEST/TETSU · Forge · Gold

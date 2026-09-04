@@ -103,6 +103,13 @@ struct UserStats: View {
             allTimeCard(stats.allTime)
                 .padding(.horizontal, normalizeWidth(16))
 
+            // 🆕 F25.9 — MÜHÜRLER: kapanan dönemlerin sırası, tarihiyle
+            // ("GÜNLÜK · 3 Eyl · #7 · MÜHÜRLENDİ 4 Eyl"). Mühür SUNUCUDAN.
+            if let muhurler = stats.sealed, !muhurler.isEmpty {
+                muhurKarti(muhurler)
+                    .padding(.horizontal, normalizeWidth(16))
+            }
+
             // Period cards
             periodCard(title: AppLocale.t("stats.dailyBest"), period: stats.daily)
                 .padding(.horizontal, normalizeWidth(16))
@@ -188,6 +195,53 @@ struct UserStats: View {
         }
         .padding(normalizeWidth(16))
         .holoFrame(accent: .orange, label: "CAREER")
+    }
+
+    // MARK: - 🆕 F25.9 · Mühür kartı
+
+    /// Kapanan dönemler — sıra ve mühür anı SUNUCUDAN (ödül dağıtım defteri).
+    /// *"Hafta 34 · #7 · mühürlendi"* dili; defter satırı yoksa "MÜHÜR BEKLİYOR"
+    /// (tarih uydurulmaz). Tarih satın alınamaz: bu listeye hiçbir SKU yazamaz.
+    private func muhurKarti(_ muhurler: [SealedRankEntry]) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack(spacing: 6) {
+                Image(systemName: "seal.fill")
+                    .font(.system(size: normalize(13), weight: .bold))
+                    .foregroundStyle(Color.brandBlue)
+                Text(AppLocale.t("stats.sealed.title"))
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandBlue)
+                    .tracking(2)
+                Spacer()
+            }
+
+            ForEach(muhurler) { m in
+                HStack(spacing: normalizeWidth(10)) {
+                    Text("#\(m.rank)")
+                        .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                        .foregroundStyle(rankColor(m.rank))
+                        .frame(width: normalize(40), alignment: .leading)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("\(m.periodLabel) · \(m.formattedPeriod)")
+                            .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
+                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                        Text(m.isSealed
+                             ? String(format: AppLocale.t("stats.sealed.at"), m.formattedSealedAt ?? "")
+                             : AppLocale.t("stats.sealed.pending"))
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .foregroundStyle(m.isSealed ? Color.brandCyan.opacity(0.9) : .colorTextDark.opacity(0.35))
+                            .tracking(1.0)
+                    }
+                    Spacer()
+                    // ZERO LAW — geçmiş dönem satırı "0" basmaz.
+                    Text(ZeroLaw.count(formatted: formatToShortNumber(Double(m.score) ?? 0), empty: ZeroLaw.unmarked))
+                        .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark)
+                }
+            }
+        }
+        .padding(normalizeWidth(16))
+        .holoFrame(accent: .orange, label: "SEALED")
     }
 
     // MARK: - Period Card (HoloFrame wrapped)

@@ -3020,6 +3020,15 @@
 "stats.weeklyBest" = "Haftalık Rekor";
 "stats.monthlyBest" = "Aylık Rekor";
 "stats.noRecords" = "Henüz rekor yok";
+"stats.period.daily" = "GÜNLÜK";
+"stats.period.weekly" = "HAFTALIK";
+"stats.period.monthly" = "AYLIK";
+"stats.sealed.title" = "MÜHÜRLER";
+"stats.sealed.at" = "MÜHÜRLENDİ %@";
+"stats.sealed.pending" = "MÜHÜR BEKLİYOR";
+"lfa.seal.header" = "◇  SIRA MÜHÜRLENDİ  ◇";
+"lfa.seal.title" = "%1$@ · #%2$d";
+"lfa.seal.desc" = "Tahta kapandı. Bu sıra mühürlendi ve tarihlendi — satın alınamaz.";
 
 /* ── Orders (aidiyet) · Forge · Live Events · Rewarded Ads · FightArena/Dōjō.
    [K]: The Convergence · Order · Crest · BUSHIDŌ/TEMPEST/TETSU · Forge · Gold

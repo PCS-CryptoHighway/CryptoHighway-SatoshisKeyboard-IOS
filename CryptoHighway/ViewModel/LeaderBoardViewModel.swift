@@ -225,4 +225,52 @@ extension LeaderBoardViewModel {
         liveCancellables.removeAll()
         RealTimeCenter.shared.service.unsubscribeLeaderboard()
     }
+
+    // MARK: - 🆕 F25.9 · KAPANIŞ TÖRENİ
+
+    /// Yeni bir MÜHÜR düştüyse (sunucu `sealedAt`, son görülenden yeni) tek-atış
+    /// tören. Mühür SUNUCUDAN gelir; istemci yalnız "gördüm" işaretini tutar.
+    /// Tören mevcut `AchievementCelebrationHost`a gider — üç tören yasası
+    /// (omegatsuResult · onDisappear · ekran başına tek `.ceremony`) orada.
+    /// İlk görüşte tören YOK: taban çizilir (bayat bir mühür yeni gibi
+    /// kutlanmaz); sonraki mühürler kutlanır. Tarih satın alınamaz; CTA yok.
+    private static let muhurGorulduKey = "lfa.seal.lastSeenAt"
+
+    func muhurKontrol(userId: String) {
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                StatisticsService.shared
+                    .getStatistics(userId: userId, title: "lfa", bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { _ in
+                // Hata sessiz: mühür bilinmiyorsa tören yok — uydurma tören de yok.
+            } receiveValue: { response in
+                guard let sonMuhur = response.data.sealed?.first(where: { $0.isSealed }),
+                      let an = sonMuhur.sealedAt else { return }
+                let d = UserDefaults.standard
+                let gorulen = d.string(forKey: Self.muhurGorulduKey) ?? ""
+                if gorulen.isEmpty {
+                    d.set(an, forKey: Self.muhurGorulduKey) // taban: ilk görüş kutlanmaz
+                    return
+                }
+                guard an > gorulen else { return } // ISO-8601 dizeleri sözlük sırasıyla kıyaslanır
+                d.set(an, forKey: Self.muhurGorulduKey)
+                let payload = AchievementUnlockPayload(
+                    id: "lfa-seal-\(sonMuhur.id)",
+                    title: String(format: AppLocale.t("lfa.seal.title"), sonMuhur.periodLabel, sonMuhur.rank),
+                    description: AppLocale.t("lfa.seal.desc"),
+                    categoryColor: "35E0FF",
+                    icon: "seal.fill",
+                    headerLabel: AppLocale.t("lfa.seal.header"),
+                    isMilestone: false
+                )
+                DispatchQueue.main.async {
+                    NotificationCenter.default.post(name: .achievementUnlocked, object: payload)
+                }
+            }
+            .store(in: &rewardCancellables)
+    }
 }

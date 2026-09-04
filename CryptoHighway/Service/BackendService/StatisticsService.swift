@@ -13,6 +13,46 @@ struct UserLeaderboardStatistics: Codable {
     let weekly: PeriodBestRanks
     let monthly: PeriodBestRanks
     let allTime: AllTimeRankInfo
+    /// 🆕 F25.9 — kapanan dönemlerin MÜHÜRLERİ (yalnız LFA; yeniden eskiye).
+    let sealed: [SealedRankEntry]?
+}
+
+/// 🆕 F25.9 — KAPANIŞ MÜHRÜ. Sıra ve mühür anı SUNUCUDAN: `sealedAt` ödül
+/// dağıtım defterinin `processedAt`ı; `nil` ⇒ dönem kapandı ama henüz
+/// mühürlenmedi. İstemci tarih basamaz, hiçbir SKU tarih satamaz.
+struct SealedRankEntry: Codable, Identifiable {
+    let periodType: String
+    let periodStart: String
+    let rank: Int
+    let score: String
+    let sealedAt: String?
+
+    var id: String { "\(periodType)-\(periodStart)" }
+    var isSealed: Bool { sealedAt != nil }
+
+    private static let iso: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+    private static func kisaTarih(_ s: String) -> String {
+        guard let d = iso.date(from: s) else { return s }
+        let df = DateFormatter()
+        df.dateStyle = .medium
+        df.timeStyle = .none
+        return df.string(from: d)
+    }
+    var formattedPeriod: String { Self.kisaTarih(periodStart) }
+    var formattedSealedAt: String? { sealedAt.map(Self.kisaTarih) }
+    /// Dönem adı [Ç] — çevrilir.
+    var periodLabel: String {
+        switch periodType {
+        case "DAILY": return AppLocale.t("stats.period.daily")
+        case "WEEKLY": return AppLocale.t("stats.period.weekly")
+        case "MONTHLY": return AppLocale.t("stats.period.monthly")
+        default: return periodType
+        }
+    }
 }
 
 struct PeriodBestRanks: Codable {
