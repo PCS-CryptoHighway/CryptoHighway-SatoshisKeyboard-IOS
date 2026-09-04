@@ -41,7 +41,11 @@ struct AgeGateField: View {
             }
 
             if !isOldEnough {
-                Text("You must be at least 17 years old to use this app.")
+                // 2026-09-04 (F18.1): metin İngilizce SABİTTİ; sunucunun aynı
+                // hatasına AuthViewModel `auth.fault.ageGate` ile cevap
+                // veriyordu — iki yüzey iki dil. Tek anahtar (EN+TR).
+                // Nöbet: tools/numbers/yas_kapisi_guard.py.
+                Text(AppLocale.t("auth.fault.ageGate"))
                     .font(.dmSans(normalize(11), weight: .medium))
                     .foregroundStyle(.red.opacity(0.8))
                     .multilineTextAlignment(.center)

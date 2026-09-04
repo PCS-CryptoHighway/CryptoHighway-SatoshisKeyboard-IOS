@@ -419,6 +419,17 @@ final class UserViewModel: ObservableObject {
                     // Backend silindi, şimdi Firebase'den silelim
                     self.deleteFirebaseAccount(onSuccess: onSuccess)
                 case .failure(let error):
+                    // 2026-09-04 (F18.2): 404 = sunucu satırı ZATEN YOK — önceki
+                    // deneme 204 döndü ama yanıt kaybolduysa (ya da sunucu
+                    // silmiş, Firebase de gitmişse) burası "hesap sağlam,
+                    // yeniden dene" diyordu; oysa DB + Firebase gitmişti.
+                    // Zaten-silinmiş = başarı: Firebase adımına devam.
+                    if let api = error as? APIError, case .server(let status, _) = api,
+                        status == 404
+                    {
+                        self.deleteFirebaseAccount(onSuccess: onSuccess)
+                        return
+                    }
                     self.isDeleteAuthUserLoading = false
                     // Backend silme DÜŞTÜ → hiçbir şey silinmedi, hesap sağlam.
                     self.deleteStrandedAfterDataWipe = false
