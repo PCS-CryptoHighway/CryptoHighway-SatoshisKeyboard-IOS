@@ -12,6 +12,17 @@
 
 ## Hükümler (yeni üstte)
 
+### 2026-09-04 · 7.20 kararı devredildi
+> **Reader:** *"Sen yapabilirsin."*
+**Bağlam:** raporum 7.20'yi "iki dokunulmaz çatışıyor (SPEC §2.1 Konum ↔ tap-zone DONUK); ikisini de
+koruyan kabuk çözümü var mı önce ölçmek; SKILL seçer, veto senin; çıkmazsa tuval kararı" diye
+yazmış, ⑥ için "ilerle dersen" demişti.
+**Teşhis:** hüküm — 7.20'nin kararı Claude'a (SKILL + ölçüm) bırakıldı; tuval kararı beklenmez;
+Reader'ın veto hakkı saklı. Aynı zamanda 7.20 için go-ahead (anatomi hattının içi). ⑥ F20.1
+için "ilerle" beklenmeye devam eder (yeni hat kelime ister).
+**Yapılan:** aday A (payı sayfanın içine kabuk tarafından vermek — `altSeritPayi`) ölçülüyor;
+sonuç `00-INDEKS` 7.20 + kanıt dosyasında.
+
 ### 2026-09-04 · hat açılışı
 > **Reader:** *"ilerle"* (üç kez: F25 hattı · ② F7.1 anatomi · ③ F0.8 anatomi motoru)
 **Teşhis:** "ilerle" = PLAN imlecindeki hattı yürüt; yeni hat kelime ister, hattın içi
@@ -80,8 +91,10 @@ Bu dalda eklenenler:
 
 12. **Oda gövdeleri bit-for-bit** — `LFAPlayView` · `NewTerminalView` · `CryptoView`; matruşka
     onların ÜSTÜNE takılan ince şerittir (`HalkaBar`, `halkaBariyle`).
-13. **LFA mekaniği DONUK · tap-zone'a yeni gesture ASLA** (global yasak); `LFAMultiTouchSurface`
-    hit-test'te kazanır — 7.20 bunun sonucu, kusur değil.
+13. **LFA mekaniği DONUK · tap-zone'a yeni gesture ASLA** (global yasak). ODA'nın dokunuş yüzeyi
+    `MultiTouchTapView` (`LFAPlayView:490`, tam ekran, `ignoresSafeArea`); TAP/ULTI/ONE SwiftUI
+    `Button`. 7.20: kabuğun alt payı sayfaya ulaşmadığı için tuş satırı madalyonun altına iniyor —
+    oda gövdesi değişmez, pay kabuk tarafından verilir.
 14. **Gerçek parmak testi** (`AnatomiUITests` 7 test + `PozitifKontrol`) her anatomi kalemi
     için kapı; kalan kırmızı `XCTExpectFailure` + indeks kalemiyle **adıyla** kalır.
 15. **Şerit gerçek alt kenardır** (`safeAreaInset(edge: .bottom)`); sayfa içeriği altına uzamaz

@@ -62,9 +62,13 @@ odak kazanmadan bedeli hisseder; o yüzden ilk dalgada.
 6. **Perdeler sınıf sınıf gelir.** Giriş · coachmark · "Streak'i koru" · Günlük Dönüş — her biri
    bir testi kör düşürdü. Tohum yeni perdeyi kapsamıyorsa tohum eksiktir; literal anahtar
    yazıyorsan çapraz not zorunlu.
-7. **Kalan kırmızı adıyla kalır.** ⑦: madalyon LFA TAP tuşunun içinde, tap-zone UIKit ve donuk;
-   karşısında §2.1 Konum DOKUNULMAZ — iki dokunulmazın çatışması (7.20), ikisini de koruyan
-   kabuk çözümü ölçülecek. `XCTExpectFailure` çözülünce kendi bağırır.
+7. **Kalan kırmızı adıyla kalır — ve teşhisi de düzeltilir.** ⑦: madalyon LFA TAP tuşunun
+   içinde. İlk teşhisim "dokunuş yüzeyi UIKit (`LFAMultiTouchSurface`), LFA alanı `ignoresSafeArea`"
+   idi — ikisi de YANLIŞTI (keşif: yüzey `MultiTouchTapView`, TAP tuşu SwiftUI `Button`, tuş
+   satırı safe-area'ya saygılı). Gerçek neden aritmetik: kabuğun alt payı TabView içindeki
+   sayfaya ulaşmıyor (TAP altı 882 ≈ 912−34). Ders: "UIKit kazanıyor" bir mekanizma iddiasıydı,
+   ölçülmemişti; a11y çerçevelerini toplayıp çıkarmak yeterdi. `XCTExpectFailure` çözülünce
+   kendi bağırır.
 8. **Sondaj tekniği işe yarar:** köke görünmez klon çocuklar koyup hangisinin güncellendiğini
    izlemek (3 sonda + 3 klon, E11-E13) kusuru `AltSerit`e daralttı; E17-E21 madalyon → padding →
    `normalizeHeight`e indirdi. Ve **dokunuştan hemen önce `app.debugDescription`**
@@ -90,8 +94,9 @@ ulaşmadığını ölç — yorum okumak değil.
 
 ## 5 · Açık sorular (ölçülmemiş; hipotez olarak dursun)
 
-- **7.20 seçenekleri** için ölçü: hangi yerleşimde ⑦ geçer VE §2.1 "aynı yer" korunur?
-  Ölçmeden karar yok; karar SKILL'in, veto Reader'ın.
+- **7.20:** Reader *"Sen yapabilirsin."* → karar bende. Aday A: payı sayfanın içine kabuk
+  tarafından vermek (`altSeritPayi`); ölçü: ⑦ geçer VE madalyon aynı yerde kalır. Ölçmeden
+  karar yok; veto Reader'ın.
 - **7.21 pencere:** Terminal `appearOpacity` 0.3 s + ODA giriş töreni 2.4 s; 0.3 s kayıp,
   1 s sınırda, 2 s tamam. Oda gövdesine dokunmadan ölçülebilen: dokunuş öncesi a11y (örten
   öğe yok) — UIKit geçişi/transaction? İz: `UIApplication.isIgnoringInteractionEvents`.

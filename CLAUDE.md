@@ -41,8 +41,9 @@ ortasına değil **eşiğe** (EV) indirir. Ağırlık merdiveni sunucu CLAUDE.md
 - **Oda gövdeleri bit-for-bit:** `LFAPlayView` · `NewTerminalView` · `CryptoView` (ve içleri)
   canlı oyunun malıdır; matruşka onların ÜSTÜNE takılan ince şerittir (`HalkaBar`,
   `halkaBariyle`). Odayı değiştirmek anatomi işi değildir.
-- **LFA mekaniği DONUK · tap-zone'a yeni gesture ASLA** (`LFAMultiTouchSurface` UIKit
-  dokunuş yüzeyidir; hit-test'te kazanır — 7.20 bunun sonucu, kusur değil).
+- **LFA mekaniği DONUK · tap-zone'a yeni gesture ASLA** (ODA'nın dokunuş yüzeyi
+  `MultiTouchTapView`, tam ekran; TAP/ULTI/ONE SwiftUI `Button`). Kabuğun alt payı sayfaya
+  ulaşmıyorsa tuş satırı madalyonun altına iner (7.20) — çözüm kabuk tarafında, odada değil.
 - **Mühürlü kararlar:** SPEC §6 + `Doctrine/`; bir "kusur"u düzeltmeden önce okunur.
 - **Kabuk şeridinin gövdesinde `normalize*` çağrısı YASAK** (ölçüldü 2026-09-04: gövde
   içinde UIKit `safeAreaInsets` okuması şeridi bir daha güncellemiyor — sabit padding).

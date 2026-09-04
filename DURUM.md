@@ -23,24 +23,23 @@
 
 ### SONRAKİ ADIM
 
-**7.20 — madalyon × LFA tap-zone: İKİ DOKUNULMAZ ÇATIŞIYOR.** Ölçüldü: ODA'da madalyonun
-merkezi (≈210,837) LFA'nın TAP/SALDIR tuşunun {167,780}-{253,840} içinde; LFA alanı
-`ignoresSafeArea`, dokunuş yüzeyi UIKit (`LFAMultiTouchSurface`) → hit-test'i o kazanır.
-Bir yanda SPEC §2.1 **Konum DOKUNULMAZ** ("her ekranda … aynı yerde — kas hafızası"; Raporlar
-DOKUNULMAZ 2), öte yanda **tap-zone DONUK + oda gövdesi bit-for-bit**. Yetki: yerleşim → SKILL,
-ama SKILL bir DOKUNULMAZ'ı bozan seçeneği SEÇEMEZ.
-1. ÖLÇ (oda gövdesine dokunmadan): ikisini de koruyan bir kabuk çözümü var mı — ör. ODA'da
-   şeridin gerçek yer kaplaması (LFA `ignoresSafeArea` altında mümkün mü?), madalyonun UIKit
-   hit-test'te önceliği (kabuk tarafında `UIViewRepresentable` tuş?), TAP tuşunun frame'ini
-   ölçüp madalyonun {187,815}-{232,860} penceresinin dışına çıkıp çıkmadığı. Her aday tek
-   değişkenle + parmak testi ⑦ ile. **Ölçülmeden hiçbir seçenek yazılmaz.**
-   · Madalyonu ODA'da başka yere koymak = §2.1 Konum'u bozar → SKILL seçemez; ancak Reader
-     tuvalde hüküm verirse (o zaman hükmü kendi cümlesiyle HUKUM-DEFTERI'ne).
-   · "ODA'da söner" §2.1'de yalnız *zincir aktifken* var ve ⑦'yi çözmez (bugünkü hâl) — seçenek değil.
-2. İkisini de koruyan çözüm çıkarsa: SKILL karnesi + `00-INDEKS` 7.20 (kanıtla) → kod →
-   ⑦'den `XCTExpectFailure` kalkar (test kendi bağırır) → mutasyon → kanıt. Reader veto ederse
-   hükmü kendi cümlesiyle HUKUM-DEFTERI'ne. Çıkmazsa kalem tuval kararına gider (Reader'ın
-   kapısı: tek kelime; kanıt Claude'un ölçümü).
+**7.20 — madalyon × LFA tuş satırı (Reader: *"Sen yapabilirsin."* → karar bende, veto saklı).**
+Ölçüldü (E25/E26): ODA'da madalyon merkezi (≈210,837) TAP/SALDIR tuşunun {167,780}-{253,840}
+içinde (örtüşme 3 pt). ⚠ Önceki teşhis iki yerde yanlıştı (keşif, 2026-09-04 12:2x): dokunuş
+yüzeyi `LFAMultiTouchSurface` DEĞİL `MultiTouchTapView` (`LFAPlayView:490`); TAP/ULTI/ONE SwiftUI
+`Button` (`:1356/:1405/:1473`), tuş satırının `VStack :576`ı **safe-area'ya saygılı**. Asıl neden
+aritmetik: kabuğun `safeAreaInset` payı (~65 pt) TabView içindeki sayfaya ULAŞMIYOR (TAP altı
+840 + 42 pad = 882 ≈ 912−34; pay ulaşsaydı TAP altı ≈771, örtüşme SIFIR). Dokunulmazlar: SPEC §2.1
+Konum ("her ekranda aynı yerde") · tap-zone DONUK · oda gövdesi bit-for-bit — üçü de korunur.
+1. **A (ölçülüyor):** `.altSeritPayi(seritYuksekligi)` — `halkaBariyle` deseniyle sayfanın kendi
+   ağacına `safeAreaInset(.bottom){ Color.clear }`; pay = şeridin `PreferenceKey` ile ölçülen
+   yüksekliği. Oda gövdesi değişmez; şerit yerinde. Okuma: ⑦ yeşil · TAP çerçevesi ≤ 815 · ④ ⑥ ②.
+2. A düşerse **B**: madalyon ayrı `UIWindow` (`FPSCounterHUD.swift:55-88` iskeleti + passthrough
+   `hitTest`). B de düşerse **C**: şerit her ekranda eşit yükselir (Konum korunur, ~80 pt bant) —
+   SKILL yazılı kabulüyle.
+3. Yeşil olunca: ⑦'den `XCTExpectFailure` kalkar → tam takım → M3 (pay 0 → ⑦ kırmızı) · M4 (pay
+   yalnız Terminal'e → ⑦ kırmızı, ④ yeşil) → SKILL karnesi → indeks 7.20 KANITLI → kanıt
+   `fazlar/kanit/7-20-madalyon-tapzone-2026-09-04.txt`.
 3. Ardından **7.21** (oda giriş penceresi ≤2 s: mekanizma — Terminal `appearOpacity` 0.3 s ·
    ODA giriş töreni 2.4 s (`LFAPlayView:406-414`); oda gövdesine dokunmadan ölçülebilen ne
    varsa) ve **7.23** (nöbet: kök-seviyesi kabuk gövdesinde `normalize*` yasak).
@@ -53,7 +52,7 @@ Sonra sırayla tuvale göre: 7.2 EV kökü ölç · 7.3 kart **büyüyerek** ODA
 | # | Kalem | Durum |
 |---|---|---|
 | 7.1 | kabuk dokunuş sağırlığı | ✅ KANITLI (2026-09-04) |
-| 7.20 | madalyon × LFA tap-zone — iki dokunulmaz çatışıyor | 🔴 ölçüm → SKILL → **SONRAKİ ADIM** |
+| 7.20 | madalyon × LFA tuş satırı (pay sayfaya ulaşmıyor) | 🔴 Reader: "Sen yapabilirsin." → A ölçülüyor → **SONRAKİ ADIM** |
 | 7.21 | oda giriş penceresi (≤2 s dokunuş kaybı) | ÖLÇÜLDÜ — açık |
 | 7.22 | A.2 sekme çubuğu çizilmez | ✅ KOD İNMİŞ |
 | 7.23 | `normalize*` kuralı + nöbet | AÇIK — alet |
