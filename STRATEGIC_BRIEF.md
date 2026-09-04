@@ -1,10 +1,12 @@
 # CRYPTOHIGHWAY — STRATEJİK BRIEF
 
-_Sürüm: 2026-08-03 · Tek dosyalık, kendi kendine yeterli · Okuyucu: stratejik pazarlama ajanı_
+_Sürüm: 2026-08-03 · revizyon 2026-09-04 (§3.3 · §5 · §6 · §11.6 · §12 · §14-D — TP/SL ve Long/Short damgası) · Tek dosyalık, kendi kendine yeterli · Okuyucu: stratejik pazarlama ajanı_
 _Kod kökü (iOS): `/Users/ustareader/Documents/CryptoHighwayIOS` — bu belgede `ROOT` diye anılır._
 _Kod kökü (backend): `/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer` — `SERVER` diye anılır._
 
 > **DOĞRULUK NOTU (2026-08-03).** Bu belgedeki her flag durumu, ürün kimliği, fiyat ve dosya yolu **2026-08-03 itibarıyla canlı prod'a karşı bizzat doğrulanmıştır** (canlı `FeatureFlag` tablosu + `PackDefinition`/`SeasonDefinition` kayıtları + kod okuması). Flag durumları **operasyonel olarak değişebilir**: bir özelliği pazarlama materyaline koymadan önce ajan, o özelliğin flag'ini ve içeriğinin `active` olup olmadığını **yayına çıkmadan önce yeniden teyit etmelidir.** Repo'daki `SERVER/LAUNCH_FLAGS_RUNBOOK.md` **bayattır ve kaynak değildir.**
+
+> **DOĞRULUK NOTU (2026-09-04, ek).** 2026-08-03'te kırık bulunan iki kalem o tarihten sonra kapandı ve canlıya indi: **pozisyon TP/SL** (sunucu `642bcc2` 2026-08-04 + iOS `336cde2d` 2026-08-04 / `683f59d4` 2026-08-25; TestFlight 272'den itibaren her build taşır) ve **Long/Short sözlüğü** (sunucu `308c3ba` 2026-08-03 + `fde0965` 2026-08-21, iOS `1c9aa7e9` 2026-08-03 / `4fe571a5` 2026-08-24). 2026-09-04'te canlı sunucuya karşı salt-okur doğrulandı: kolonlar ve tetikleyici kod prod'da, iki worker canlı; **ama canlıda henüz hiçbir oyuncu TP/SL koymadı** (673 pozisyon · 0 TP/SL · 0 TP/SL kapanışı) — mekanizma kurulu, kullanılmamış. Emir (limit) TP/SL ise bilinçli kapalıdır (`FeatureGate.orderTpSlEnabled = false`). §3.3 · §5 · §6 · §11.6 · §12 · §14-D satırları buna göre damgalandı; 2026-08-03 metinleri tarihçe olarak yerinde bırakıldı. Damgayı SKILL (strategic-marketing) verdi; The Reader'ın veto hakkı saklıdır.
 
 ---
 
@@ -196,18 +198,30 @@ Bu, doktrinin 6. Kuralının birebir ürüne düşmüş hâlidir: performans sı
 - Pozisyon boyutlandırma disiplini (Barbell %10)
 - Gerçekleşmemiş kâr/zarar (uPNL) takibi
 
-**🚫 KIRIK ÖZELLİK — TP/SL GERÇEKTEN ÇALIŞMIYOR (2026-08-03'te uçtan uca doğrulandı):**
+**✅ DÜZELTİLDİ — POZİSYON TP/SL GERÇEK (2026-08-03'te kırıktı · sunucu `642bcc2` 2026-08-04 · iOS `336cde2d`/`683f59d4` · 2026-09-04 canlı sunucuya karşı doğrulandı — kurulu, henüz kullanılmamış):**
+
+_Tarihçe (2026-08-03 bulgusu, aynen — atıfladığı satırlar bugün başka gövde taşır):_
 Take-Profit / Stop-Loss iOS'ta tam bir arayüz olarak var ve istemci değerleri **gönderiyor** (`ROOT/CryptoHighway/ViewModel/PositionsViewModel.swift:416-429`, `ViewModel/OrderViewModel.swift:255-268`, `Components/CryptoMarket/TpSlSheet.swift`, `TpSlPosition.swift`) — ama backend bu gövdeyi **atıyor**: `addOrderHandler` çağrıyı boş bir nesneyle yapıyor (`addOrder(positionId, userId, {})` — `SERVER/src/features/leverage/activeMission/activeMission.controller.ts:78`) ve veritabanı şemasında `takeProfit`/`stopLoss` alanları **hiç yok** (`prisma/schema.prisma` üzerinde grep = **0 eşleşme**).
 
-→ **Sonuç: girilen TP/SL değeri hiçbir yere yazılmıyor, hiçbir zaman tetiklenmiyor. Bu bir "eksik" değil, sessiz bir kırık.**
+→ ~~**Sonuç: girilen TP/SL değeri hiçbir yere yazılmıyor, hiçbir zaman tetiklenmiyor. Bu bir "eksik" değil, sessiz bir kırık.**~~ *(2026-08-03)*
 
-**PAZARLAMA SINIRI (pazarlıksız, Bölüm 11.6'ya bağlı):**
-- ❌ **Stop-loss koruması / otomatik risk kesme vaat edilemez** — hiçbir dilde, hiçbir imada.
-- ❌ **Ekran görüntüsünde, video reklamda ya da landing page görselinde TP/SL alanı GÖSTERİLEMEZ** — arayüz çalışıyormuş izlenimi verir.
-- ❌ "Riskini önceden tanımla", "kaybını sınırla", "otomatik kâr al" cümleleri kurulamaz.
-- Bu yasak **düzeltme canlıya çıkana kadar** geçerlidir. (**Not: düzeltme başlatıldı — şema alanları + handler + tetikleyici üzerinde çalışma sürüyor. Yasak, düzeltme prod'da doğrulanana dek kalkmaz; ajan kendi başına kaldıramaz.**)
+**Bugün (2026-09-04):** istemci `PositionsViewModel.swift:424 updateTpSl` + `PositionsService.swift:49 X-TpSl-Semantics` başlığıyla gönderir; sunucu `activeMission.controller.ts:136-137` gövdeyi `parseUpdateTpSlBody` ile alır, `ActiveMission.takeProfit/stopLoss` (`schema.prisma:1079/1084`) yazar; seviye, likidasyon fiyatının içinde olmak zorundadır (bant `tp-sl.band.ts` — dışı reddedilir, "saklanabilir ama uygulanamaz seviye" yok); `tp-sl.decision.ts` seviyeyi geçen ilk tick'te pozisyonu kapatır (kapanış fiyatı = tetikleyen tick, hedef fiyat değil), `closeReason = TAKE_PROFIT|STOP_LOSS`, oyuncuya bildirim gider. Başlıksız eski istemci sessizce düşmez, 400 `TP_SL_CLIENT_OUTDATED` alır. Lokal DB'de 14 süit / 265 test yeşil (2026-09-04). **Canlıda kullanım: sıfır** (673 pozisyonun hiçbirinde TP/SL yok) — ilk gerçek tetikleme ölçülene dek aşağıdaki "kalan boşluk" notu geçerlidir. **Emir (limit) TP/SL ayrı ve KAPALI** (`FeatureGate.swift:117 orderTpSlEnabled = false`; sunucu `Deployment` modelinde kolon yok) — ekranda yok, iddia yok.
 
-**⚠️ İkinci bilinen tutarsızlık — "Long/Short yönü ters görünüyor":** "Long" etiketli pozisyon, fiyat düşerken kazanıyor (`SERVER/src/utils/p1xelScore.ts:5-16` ile `LongShortSheet.swift:5-10` birbirini yalanlıyor). İstemci ve sunucu kendi içinde tutarlı ama finansal semantik ters. **Pazarlama "gerçek piyasa mekaniği öğretir" iddiasını bu düzeltilene kadar Long/Short üzerinden kuramaz.** (Bölüm 14, açık karar.)
+→ **Sonuç (2026-09-04): pozisyon TP/SL yazılır ve tetiklenir; "sessiz kırık" kapandı.**
+
+**PAZARLAMA SINIRI — DAMGA (2026-09-04, Bölüm 11.6 ile birlikte):** 2026-08-03 yasağının gerekçesi ("backend gövdeyi atıyor, şemada alan yok") düştü; koşulu ("düzeltme canlıya çıkana kadar") sağlandı. Yasak **şartlı serbestliğe** döndü:
+- ✅ **Pozisyon TP/SL ekran görüntüsünde/videoda gösterilebilir** — SIMULATED filigranlı Pro kadrajı içinde, Bölüm 11.1 çerçevesinde.
+- ✅ "Hedefini ve stop seviyeni önceden koy" anlatılabilir — **simüle pozisyonun** aracı olarak; kayıp/kazanç daima **sanal bakiye** bağlamında.
+- ❌ Hâlâ kurulamaz: "koruma", "sermayeni koru", "otomatik risk kesme", "yatırımını güvene al" gibi gerçek para / broker / güvence imalı cümleler (Bölüm 11.1-11.2, 11.4).
+- ❌ **Emir (limit) TP/SL gösterilmez** — bilinçli kapalı, ekranda yok.
+- ⚠️ **Kalan boşluk (dürüstçe):** canlıda henüz hiçbir oyuncu TP/SL koymadı ve hiçbir pozisyon TP/SL ile kapanmadı (2026-09-04 salt-okur: 673 · 0 · 0). Bu "çalışmıyor" kanıtı değil, "kullanılmadı" kanıtıdır (kod prod'da, kolonlar prod'da, iki tetik döngüsü canlı, 265 test yeşil). İlk gerçek tetikleme ölçülene dek TP/SL **ana mesaj değil, ikincil özellik** olarak anlatılır; ölçülünce bu madde düşer.
+- Damga SKILL kararıdır; The Reader tek kelimeyle geri alabilir. Ajan bu sınırı kendi başına genişletemez.
+
+_Tarihçe (2026-08-03 metni, aynen):_ ❌ Stop-loss koruması / otomatik risk kesme vaat edilemez — hiçbir dilde, hiçbir imada. · ❌ Ekran görüntüsünde, video reklamda ya da landing page görselinde TP/SL alanı GÖSTERİLEMEZ — arayüz çalışıyormuş izlenimi verir. · ❌ "Riskini önceden tanımla", "kaybını sınırla", "otomatik kâr al" cümleleri kurulamaz. · Bu yasak düzeltme canlıya çıkana kadar geçerlidir. (Not: düzeltme başlatıldı… Yasak, düzeltme prod'da doğrulanana dek kalkmaz; ajan kendi başına kaldıramaz.)
+
+**✅ Düzeltme (bayat bulgu — 2026-09-04): "Long/Short yönü ters" kapandı.** Matematik (`SERVER/src/utils/p1xelScore.ts:8-13`) tek karakter değişmedi — ATTACK düşüşte, REINFORCE yükselişte kazanır; **sözlük** düzeltildi: sunucu `308c3ba` (2026-08-03; doğru yön yeni ve eklemeli `direction` alanıyla iner, teldeki `side` kelimesi bilerek donuk — eski kurulumlarda uPNL işareti dönmesin diye) + `fde0965` (2026-08-21, sinyal emirleri etiketten); iOS `1c9aa7e9`/`4fe571a5` (`Components/Common/SideFormatter.swift` tek karar noktası: `direction` varsa yön odur; `LongShortSheet.swift:251` Long butonu artık REINFORCE gönderir; `tools/numbers/yon_sozlugu_guard.py` nöbeti). `LongShortSheet.swift:3-15` bugün `p1xelScore.ts`'yi kaynak gösterir ve aynı şeyi söyler: **LONG = yükselişte kazanır, SHORT = düşüşte.** Sunucu `tests/side/` 7 süit + iOS nöbeti kilitler. Pazarlama Long/Short'u Bölüm 11.1 çerçevesinde anlatabilir ("simüle piyasa mekaniği"; "gerçek piyasa" kelimesi yalnız fiyat kaynağı için). Bölüm 14-D kapandı.
+
+_Tarihçe (2026-08-03 metni, aynen):_ ⚠️ İkinci bilinen tutarsızlık — "Long/Short yönü ters görünüyor": "Long" etiketli pozisyon, fiyat düşerken kazanıyor (`p1xelScore.ts:5-16` ile `LongShortSheet.swift:5-10` birbirini yalanlıyor). İstemci ve sunucu kendi içinde tutarlı ama finansal semantik ters. Pazarlama "gerçek piyasa mekaniği öğretir" iddiasını bu düzeltilene kadar Long/Short üzerinden kuramaz.
 
 **Oyuncu ne YAŞAR:** Grafiğin üstünde daimi **"SIMULATED / FROM LIVE MARKET DATA"** filigranı durur (`CryptoView.swift:140-155`). İlk girişte zorunlu bir **SimulationNoticeSheet** açılır. Pozisyon kapatınca ekranın ortasında `$+5` tarzı bir "realize" patlaması olur; kaldıraca göre ekran sarsılır. Likidasyon olursa `THE FIRST FALL` başlığı ve bir **ders cümlesi** gelir — doktrinin `it is going to hurt more` katmanı burada devreye girer (`ROOT/CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift`).
 
@@ -294,9 +308,11 @@ Take-Profit / Stop-Loss iOS'ta tam bir arayüz olarak var ve istemci değerleri 
 - Efekt ayarı **Ultra** (intensity 1.3) → flash/glow/shake maksimum.
 - FPS HUD kapalıdır (`FpsDebug.on = false`) — screenshot'a girmez.
 
-**Screenshot için ZAYIF ekranlar (kullanma):** boş pozisyon listesi (içinde `"No postitions found."` yazım hatası canlı), boş arama ekranı, Settings/AccountInfo/Notifications jenerik listeleri, ve **TP/SL sheet'i** (arayüz çalışıyor görünür ama backend no-op — Bölüm 3.3).
+**Screenshot için ZAYIF ekranlar (kullanma):** boş pozisyon listesi (içinde `"No postitions found."` yazım hatası canlı), boş arama ekranı, Settings/AccountInfo/Notifications jenerik listeleri. ~~ve **TP/SL sheet'i** (arayüz çalışıyor görünür ama backend no-op — Bölüm 3.3)~~ *(2026-09-04: TP/SL sheet'i bu listeden çıktı — aşağıdaki düzeltme)*.
 
 **Düzeltme (eski bir yanlış):** Orders ve Live Events **artık zayıf ekran değildir** — ikisinin de flag'i AÇIK, ikisi de içerikli render ediyor ve **screenshot için GÜÇLÜ adaylardır** (Orders = aidiyet/Convergence tablosu; Events = turnuva takvimi). Ayrıca flag kapalıyken bile bu ekranlar "tamamen boş" değildi: tasarlanmış, açıklayıcı bir `unavailableState` render edilir (`OrderHubView.swift:546`, `LiveEventCalendarView.swift:195`).
+
+**Düzeltme (bayat bulgu — 2026-09-04):** **TP/SL sheet'i artık zayıf ekran değildir** — sunucu seviyeyi yazar ve tetikler (Bölüm 3.3). Screenshot'a girecekse SIMULATED filigranlı Pro kadrajı içinde, **pozisyon** TP/SL'i ile (emir TP/SL'i kapalı, kadrajda yok) ve Bölüm 11.6'nın şartlı sınırlarıyla; ana mesaj değil, ikincil kare (canlıda ilk gerçek tetikleme ölçülene dek).
 
 ---
 
@@ -376,7 +392,7 @@ Finisher: **Deed Stamp** — BUSHIDŌ tek çapraz katana / TEMPEST çatallı şi
 - ❌ Satın alınan içeriğin altın (`brandGold`) renkte gösterilmesi
 - ❌ Gerçek borsa arayüzü taklidi ya da gerçek broker markası çağrıştıran görseller
 - ❌ Para simgesi ($, €, ₺) ile oyun içi kazanç gösterimi — oyunun para birimleri **P1X** ve **GOLD**'dur
-- ❌ Yazım hatası olan ekranların, `unavailableState` (flag kapalı) durumlarının ya da **TP/SL sheet'inin** screenshot'ı
+- ❌ Yazım hatası olan ekranların ya da `unavailableState` (flag kapalı) durumlarının screenshot'ı *(2026-09-04: **TP/SL sheet'i** bu listeden çıktı — Bölüm 3.3/11.6 damgası; emir TP/SL'i zaten ekranda yok)*
 - ❌ Doktrin kuşanılmamış hesapla çekilmiş screenshot (dünya sönük çıkar)
 - ❌ Çocuk figürü, çocuk çizgi film estetiği, oyuncak dili (yaş sınıflandırması 17+)
 
@@ -663,10 +679,10 @@ Abonelikler oyun içi GOLD, ekipman ve pasif bonuslar verir. **Hiçbiri P1X verm
 ### 11.6 GERÇEĞE SADAKAT
 
 - ❌ Kapalı flag'li özellik pazarlanamaz (Bölüm 10.2 — bugün: ADS, REFORGE_TRIAL, TME).
-- ❌ **Take-Profit / Stop-Loss — mutlak yasak.** iOS değerleri gönderiyor ama backend gövdeyi atıyor (`leverage/activeMission/activeMission.controller.ts:78`) ve şemada alan yok. Bu nedenle: **stop-loss koruması ya da otomatik kâr alma VAAT EDİLEMEZ; ekran görüntüsünde/videoda TP/SL alanı GÖSTERİLEMEZ; "riskini önceden tanımla / kaybını sınırla" cümlesi KURULAMAZ.** Yasak, düzeltme prod'da doğrulanana kadar geçerlidir (düzeltme sürüyor — Bölüm 3.3).
+- ⚠️ **Take-Profit / Stop-Loss — şartlı serbest (2026-09-04 damgası; eski metin: "mutlak yasak").** 2026-08-03'teki gerekçe (backend gövdeyi atıyor, şemada alan yok) bugün yanlış: sunucu seviyeyi yazar ve tetikler, kod ve kolonlar prod'da (Bölüm 3.3). Kalan sınır Bölüm 11.1-11.4'tür: TP/SL yalnız **simüle pozisyonun aracı** olarak anlatılır ve gösterilir; **"koruma", "sermayeni koru", "otomatik risk kesme", güvence/gerçek-para/broker imalı cümle KURULAMAZ**; "kaybını sınırla" ancak "sanal bakiyende" bağlamıyla. **Emir (limit) TP/SL kapalıdır — gösterilmez.** Canlıda ilk gerçek tetikleme ölçülene dek (bugün 0/673) TP/SL ana mesaj yapılmaz. Damga SKILL kararıdır, The Reader tek kelimeyle geri alır.
 - ❌ **Rewarded ads pazarlanamaz** — SDK yok, flag kapalı.
 - ❌ Sahte kullanıcı yorumu, sahte indirme sayısı, sahte başarı hikâyesi üretilemez.
-- ❌ "Long/Short ile gerçek piyasa mekaniğini öğren" iddiası — yön semantiği tutarsızlığı düzeltilene kadar **kurulamaz** (Bölüm 3.3).
+- ✅ "Long/Short" anlatımı serbest (2026-09-04 damgası; eski metin: "kurulamaz"): yön sözlüğü düzeltildi (Bölüm 3.3) — LONG yükselişte, SHORT düşüşte kazanır; ekran ve sunucu aynı sözlükte. Cümle Bölüm 11.1 çerçevesinde kurulur: **"simüle piyasa mekaniği"**; "gerçek piyasa" kelimesi yalnız fiyat kaynağı (canlı Binance fiyatı) için.
 
 ### 11.7 ZORUNLU İFADELER (fiyat/işlem gösteren her materyalde)
 
@@ -748,7 +764,9 @@ src/features/
   store/item/store.item.service.ts        Terminal listeleme/alım
   leverage/deployment/deployment.service.ts        kripto pozisyonları + kaldıraç kuralları
   leverage/activeMission/liquidation.watcher.ts    likidasyon
-  leverage/activeMission/activeMission.controller.ts  ⚠️ TP/SL gövdesini atıyor (satır 78)
+  leverage/activeMission/activeMission.controller.ts  pozisyon TP/SL güncelleme (`parseUpdateTpSlBody` + `X-TpSl-Semantics` eski-istemci kapısı; 2026-09-04 damgası — eski not "gövdeyi atıyor" bayat)
+  leverage/activeMission/tp-sl.band.ts               geçerli TP/SL bandı (likidasyonun içi; gösterilen sınır = kabul edilen sınır)
+  leverage/activeMission/tp-sl.decision.ts           tick'te TP/SL tetik kararı (likidasyon önce)
   app/legal.route.ts                      ★ CANLI Privacy/Terms sayfaları (inline HTML; app.ts:149'da mount)
   market/binance.service.ts               Binance halka açık fiyat akışı
   refinement/refinement.service.ts        Quantum Forge
@@ -816,7 +834,7 @@ glossary.md               terim sözlüğü
 
 Bunları **uydurma**; karar önerisi olarak sun ve onay al.
 
-> **Not:** Bu listenin önceki sürümündeki üç madde **çözülmüştür ve kaldırılmıştır** — (a) "hangi flag'ler lansmanda açık olacak" (OFFERS/EVENTS/ORDERS **açıldı**, Bölüm 10.2), (b) "Highway Pass premium satılabilir mi" (**satılabilir**, Bölüm 10.1), (c) "anchor fiyat Omnibus doğrulaması" (**anchor kullanılmıyor**, Bölüm 10.3).
+> **Not:** Bu listenin önceki sürümündeki üç madde **çözülmüştür ve kaldırılmıştır** — (a) "hangi flag'ler lansmanda açık olacak" (OFFERS/EVENTS/ORDERS **açıldı**, Bölüm 10.2), (b) "Highway Pass premium satılabilir mi" (**satılabilir**, Bölüm 10.1), (c) "anchor fiyat Omnibus doğrulaması" (**anchor kullanılmıyor**, Bölüm 10.3), (d) "TP/SL kırık / Long/Short ters" (**ikisi de kapandı**, 2026-09-04 — Bölüm 3.3 damgası; kalan tek not: canlıda ilk gerçek TP/SL tetiklemesi henüz ölçülmedi).
 
 **A. Doktrin metninin görünür kısmı.** Doktrin §12'de The Reader'ın "hangi cümleler oyuncuya görünecek" ayrımını **kendisinin çizeceği** kayıtlıdır. Kurucunun şahsi anlatıları (sakatlık, uykusuzluk, ölüm bilinci, mutluluk üzerine sözler) pazarlamada kullanılmadan önce onay gerekir. → **Öneri hazırla, onay al.**
 
@@ -824,7 +842,7 @@ Bunları **uydurma**; karar önerisi olarak sun ve onay al.
 
 **C. Uygulama adı — GERÇEK VE AÇIK KARAR.** Metadata'daki App Name `CryptoHighway: Trade Sim Game`. Bu, brief'in "önce zihin eğitimi" konumlandırmasıyla doğrudan gerilimde: ad "trade sim" vaat ederken brief "mind training" vaat ediyor. Ad hangi vurguyla devam edecek? (Kısıt: **"Sim Game" ifadesi bir compliance kalkanıdır** — kaldırılırsa yerine eşdeğer güçte bir simülasyon sinyali konmalıdır, Bölüm 11.1.) B ve C birlikte karara bağlanmalı; ad + subtitle tek bir konumlandırma cümlesi kurmalıdır.
 
-**D. Kripto eğitimi iddiasının derinliği.** TP/SL **kırık** (Bölüm 3.3 — düzeltme sürüyor) ve Long/Short semantiği ters. Bunlar düzeltilmeden CryptoMarket "gerçek piyasa mekaniği öğretir" diye pazarlanamaz. → **Karar: bu bölümü hafif mi tutalım, yoksa düzeltmeler prod'da doğrulanana kadar bekleyip sonra mı vurgulansın?**
+**D. (KAPANDI 2026-09-04) Kripto eğitimi iddiasının derinliği.** Engel kalmadı: pozisyon TP/SL gerçek, Long/Short sözlüğü doğru (Bölüm 3.3). Kalan tek soru saf pazarlama seçimidir — CryptoMarket anlatımı huni içinde ne ağırlıkta vurgulanır (LFA önce, ticaret sonra: Bölüm 2). Bölüm 11.1 çerçevesi ("simüle piyasa mekaniği") ve 11.6'nın şartlı TP/SL sınırı geçerli. _Eski metin: TP/SL kırık ve Long/Short ters; bunlar düzeltilmeden pazarlanamaz._
 
 **E. TME streak sistemi ne zaman?** Doktrine tam sadık streak/lig/rozet sistemi backend'de karanlıkta hazır ama bağlı değil ve iOS tarafı yok. Bu, brief'in en güçlü hikâyesi (**"zihinsel seviyen görünür ve düşebilir"**) — ama bugün oyuncuda yok. → **Lansman hikâyesine dahil edilecek mi, yoksa v1.1 anlatısına mı bırakılacak?**
 

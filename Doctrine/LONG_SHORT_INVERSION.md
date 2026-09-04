@@ -352,6 +352,8 @@ F. Content-level mis-teaching: `seed/start.ts:722-731` pairs BULLISH/UPTREND wit
 # SPEC — LONG/SHORT Adlandırma Tersliği Düzeltmesi (kod adı: **SIDE-SEMANTICS v2**)
 
 Tarih: 2026-08-03 · Sahip: baş mimar · Durum: **uygulanmaya hazır spec, kod yazılmadı, branch/commit yok**
+
+> **DURUM (2026-09-04): UYGULANDI — PLAN B.** Sunucu `308c3ba` 2026-08-03 (eklemeli `direction` alanı; teldeki `side` bilerek donuk — eski kurulumlarda uPNL işareti dönmesin diye) · `fde0965` 2026-08-21 (sinyal emirleri etiketten) · iOS `1c9aa7e9` 2026-08-03 + `4fe571a5` 2026-08-24 (`Components/Common/SideFormatter.swift` tek karar noktası; `tools/numbers/yon_sozlugu_guard.py` nöbeti, GEREK-0078). Matematik (`p1xelScore.ts`) değişmedi. Sunucu `tests/side/` 7 süit + `sinyal-yonu` (2026-09-04 lokal DB: 265 test yeşil). Kalan: "Emir doldu" bildirimi hâlâ donuk kelimeyi basıyor (`sanitize-side.ts:129-130 legacyWireSideTitle` → yeni iOS kartıyla zıt) — sunucu indeksi 20.16; §7 takip kuyruğu (minVersion kapısı vb.) AÇIK. Yukarıdaki "Durum" satırı tarihli tutanaktır, değiştirilmedi.
 Backend kökü: `/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer`
 iOS kökü: `/Users/ustareader/Documents/CryptoHighwayIOS`
 
@@ -611,7 +613,7 @@ Koşul sağlanmıyorsa (yayında eski sürüm var), `side`'ın **anlamına dokun
 - Backend outbound: `side` **bugünkü haliyle donar** (ters ama eski istemci için tutarlı). Aynı 6 sınıra **ek alan** yazılır: `direction: "LONG" | "SHORT"` = `wireSide(dbSide)` (doğru sözlük).
 - Backend inbound: `createOrder` gövdesine opsiyonel `direction` eklenir. `direction` varsa **o kazanır** ve `WIRE_TO_DB` ile doğru enum'a çevrilir; yoksa mevcut legacy `side` yolu **bit-birebir korunur**. `closeAll` için de aynı.
 - iOS: yalnız `direction` okur/yazar; `side` alanını hiç görmez. `SideFormatter` yine kanonik sözlüğe geçer ama girdisi artık `direction`'dır.
-- Eski istemci: **davranışı byte-birebir aynı kalır** — sıfır regresyon, sıfır ters tick, açık pozisyonlarda sıfır etki. Etiketleri güncelleyene kadar yanlış kalır (bugünkü durum), düzeltme onlara update ile ulaşır.
+- Eski istemci: **davranışı byte-birebir aynı kalır** — sıfır regresyon, sıfır ters tick, açık pozisyonlarda sıfır etki. Etiketleri güncelleyene kadar yanlış kalır (bugünkü durum *— 2026-08-03; iOS `4fe571a5` 2026-08-24 ile etiketler güncellendi*), düzeltme onlara update ile ulaşır.
 - Deploy sırası **serbest**: backend tek başına, önce ve güvenle deploy edilebilir (tamamen eklemeli). iOS istediği zaman çıkar.
 - Borç: `side` bir süre telde ters kalır. Kapanışı: eski build popülasyonu sıfırlandığında `side` response'lardan **silinir** (ayrı, planlı iş).
 
