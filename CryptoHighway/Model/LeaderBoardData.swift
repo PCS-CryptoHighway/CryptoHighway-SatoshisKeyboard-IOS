@@ -31,3 +31,27 @@ struct LeaderBoardData: Codable, Identifiable {
     var hasBushido: Bool { identityBadges?.contains("bushido") == true }
     var hasTempest: Bool { identityBadges?.contains("tempest") == true }
 }
+
+/// 🆕 F25.6 — ÜSTÜNDEKİ İNSAN (2026-09-04). Sunucu liste zarfına yalnız İLK
+/// sayfada ve kimlikli çağrıda `me` ekler: kendi sıran/skorun ve hemen
+/// üstündeki GERÇEK oyuncu + aradaki fark (çiğ tık — `scoreBN += 1n` kanonu).
+/// `me == nil` ⇒ bu dönem tahtada değilsin (satır çizilmez, sayı uydurulmaz).
+/// `above == nil` ⇒ 1. sıradasın.
+struct LeaderBoardMe: Decodable {
+    let rank: Int
+    let score: Int
+    let above: LeaderBoardAbove?
+}
+
+struct LeaderBoardAbove: Decodable {
+    let username: String
+    let name: String?
+    let avatarUrl: String
+    let score: Int
+    /// `above.score − me.score`; 0 ⇒ eşit tık, üstteki tie-break ile önde.
+    let gap: Int
+    let identityTitle: String?
+
+    /// Gösterilecek ad — [K] tek dil, sunucudan geldiği gibi.
+    var gorunenAd: String { (name?.isEmpty == false ? name : nil) ?? username }
+}

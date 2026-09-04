@@ -124,6 +124,20 @@ struct LeaderBoard: View {
                         odulSeridi(odul)
                     }
 
+                    // 🆕 F25.6 — ÜSTÜNDEKİ İNSAN: soyut sıra değil, bir KİŞİ
+                    // (2026-09-04). "Onu geçmeme 40 tık kaldı" — hemen üstündeki
+                    // oyuncu + ÇİĞ tık farkı (`scoreBN += 1n` kanonu, çarpan yok).
+                    // Canlı sinyal (25.1) taptıkça `loadFirstPage(forceRefresh:)`
+                    // çağırır; bu şerit o sinyalin ilk gerçek tüketicisi.
+                    //
+                    // ⚠ YALNIZ `me` gelirse çizilir: tahtada değilsen satır YOK,
+                    // sayı uydurulmaz (footer `kendiSatirin` o hâli zaten anlatır).
+                    // ⚠ SAHTE RAKİP YOK: ad sunucudaki GERÇEK satırdan, bot elenmiş.
+                    // ⚠ YENİ KAYNAK YOK: `leaderBoardVM` zaten enjekte.
+                    if context == .lfa, let me = leaderBoardVM.me {
+                        ustundekiSeridi(me)
+                    }
+
                     ZStack(alignment: .top) {
                         // Liste
                         LeaderBoardListView(module: module)
@@ -189,6 +203,35 @@ extension LeaderBoard {
     /// açmak bu deponun kayıtlı kusuru.
     /// ⚠ ANİMASYON YOK, `repeatForever` YOK: şerit bir BİLGİDİR, bir tören
     /// değil. Tören ödül GELDİĞİNDE bildirimle olur.
+    /// 🆕 F25.6 — ÜSTÜNDEKİ İNSAN şeridi. Eksen şeridiyle aynı mono/eyebrow
+    /// grameri. VAY: anında (WS) · okunur (`N TIK ÖNDE`) · kişisel (senin farkın).
+    /// Sayı YOL ALMAZ (26.13 okunabilirlik): metin tazelenir, animasyon yok.
+    @ViewBuilder
+    func ustundekiSeridi(_ me: LeaderBoardMe) -> some View {
+        VStack(spacing: normalizeHeight(3)) {
+            if let ust = me.above {
+                Text(String(format: AppLocale.t("lfa.rank.above.line"), ust.gorunenAd, ust.gap))
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandCyan.opacity(0.95))
+                    .tracking(1.2)
+            } else {
+                // Altın yasası: brandGold bu dosyada kutsanmış iki tintle sınırlı
+                // (taç şeridi); zirve satırı eksen şeridiyle aynı cyan grameri.
+                Text(AppLocale.t("lfa.rank.above.top"))
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandCyan.opacity(0.95))
+                    .tracking(1.2)
+            }
+            Text(String(format: AppLocale.t("lfa.rank.above.you"), me.rank, me.score))
+                .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.45))
+        }
+        .multilineTextAlignment(.center)
+        .padding(.top, normalizeHeight(6))
+        .padding(.horizontal, normalizeWidth(28))
+        .accessibilityElement(children: .combine)
+    }
+
     @ViewBuilder
     func odulSeridi(_ odul: LeaderboardRewardPreview) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {

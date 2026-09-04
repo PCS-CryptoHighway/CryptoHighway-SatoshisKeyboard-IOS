@@ -22,6 +22,13 @@ final class LeaderBoardViewModel: ObservableObject {
     /// 🔴 The Reader: *"ne ödül alacaklarını bile bilmiyorlar."*
     @Published var rewardPreview: LeaderboardRewardPreview?
 
+    /// 🆕 F25.6 — ÜSTÜNDEKİ İNSAN: kendi sıran + hemen üstündeki oyuncu + çiğ tık
+    /// farkı. Sunucu yalnız ilk sayfada ve kimlikli çağrıda verir; `nil` ⇒ bu
+    /// dönem tahtada değilsin — ekran satır ÇİZMEZ (uydurma sayı yasak). Canlı
+    /// sıralama sinyali `loadFirstPage(forceRefresh:)` çağırdığı için taptıkça
+    /// yenilenir: yeni gözlem kaynağı doğmaz.
+    @Published var me: LeaderBoardMe?
+
     private var rewardCancellables = Set<AnyCancellable>()
     /// Canlı sıralama aboneliği — ekran kapanınca sökülür.
     private var liveCancellables = Set<AnyCancellable>()
@@ -73,10 +80,11 @@ final class LeaderBoardViewModel: ObservableObject {
                 guard let self else { return }
                 self.items = output.items
                 self.canLoadMore = (output.nextCursor?.isEmpty == false)
+                self.me = output.me
             }
             .store(in: &cancellables)
     }
-    
+
     /// Sonraki sayfa
     func loadMore(limit: Int = 20) {
         guard canLoadMore, !isLoadingMore else { return }

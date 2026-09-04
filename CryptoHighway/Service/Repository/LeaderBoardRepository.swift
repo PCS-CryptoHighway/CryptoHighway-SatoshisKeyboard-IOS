@@ -10,6 +10,8 @@ final class LeaderBoardRepository {
         let value: Value
         let nextCursor: String?
         let expiry: Date
+        /// F25.6 — ilk sayfanın "üstündeki insan" özeti; sonraki sayfalar korur.
+        var me: LeaderBoardMe? = nil
         var isExpired: Bool { Date() >= expiry }
     }
     
@@ -30,27 +32,27 @@ final class LeaderBoardRepository {
         limit: Int = 20,
         queries: [String]?,
         forceRefresh: Bool = false
-    ) -> AnyPublisher<(items: [LeaderBoardData], nextCursor: String?), Error> {
+    ) -> AnyPublisher<(items: [LeaderBoardData], nextCursor: String?, me: LeaderBoardMe?), Error> {
         let key = Self.buildQueryKey(title: title, queries: queries)
-        
+
         // Cache varsa ve tazeyse
         if !forceRefresh, let c = queue.sync(execute: { cache[key] }), !c.isExpired {
-            return Just((items: c.value, nextCursor: c.nextCursor))
+            return Just((items: c.value, nextCursor: c.nextCursor, me: c.me))
                 .setFailureType(to: Error.self)
                 .eraseToAnyPublisher()
         }
-        
+
         // Aynı anda birden fazla ilk sayfa isteğini engelle
         if queue.sync(execute: { isFetchingFirstPageKeys.contains(key) }) {
             if let c = queue.sync(execute: { cache[key] }) {
-                return Just((items: c.value, nextCursor: c.nextCursor))
+                return Just((items: c.value, nextCursor: c.nextCursor, me: c.me))
                     .setFailureType(to: Error.self)
                     .eraseToAnyPublisher()
             }
         }
-        
+
         queue.sync { _ = isFetchingFirstPageKeys.insert(key) }
-        
+
         return SessionManager.shared.accessTokenPublisher
             .flatMap { token in
                 LeaderBoardsService.shared.getLeaderBoard(
@@ -62,16 +64,17 @@ final class LeaderBoardRepository {
                 )
                 .mapError { $0 as Error }
             }
-            .map { [weak self] resp -> (items: [LeaderBoardData], nextCursor: String?) in
-                guard let self else { return (resp.data, resp.cursor) }
+            .map { [weak self] resp -> (items: [LeaderBoardData], nextCursor: String?, me: LeaderBoardMe?) in
+                guard let self else { return (resp.data, resp.cursor, resp.me) }
                 self.queue.async {
                     self.cache[key] = CachedPage(
                         value: resp.data,
                         nextCursor: resp.cursor,
-                        expiry: Date().addingTimeInterval(self.ttl)
+                        expiry: Date().addingTimeInterval(self.ttl),
+                        me: resp.me
                     )
                 }
-                return (resp.data, resp.cursor)
+                return (resp.data, resp.cursor, resp.me)
             }
             .handleEvents(receiveCompletion: { [weak self] _ in
                 self?.queue.async { self?.isFetchingFirstPageKeys.remove(key) }
@@ -124,7 +127,8 @@ final class LeaderBoardRepository {
                     self.cache[key] = CachedPage(
                         value: deduped,
                         nextCursor: resp.cursor,
-                        expiry: Date().addingTimeInterval(self.ttl)
+                        expiry: Date().addingTimeInterval(self.ttl),
+                        me: self.cache[key]?.me // F25.6: ilk sayfanın özeti sayfalarken korunur
                     )
                     return deduped
                 }

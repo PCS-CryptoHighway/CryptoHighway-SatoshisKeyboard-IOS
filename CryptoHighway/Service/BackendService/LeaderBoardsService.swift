@@ -12,6 +12,8 @@ struct GetLeaderBoardResponse: Decodable {
     let data: [LeaderBoardData]
     let cursor: String?
     let limit: Int?
+    /// F25.6 — yalnız ilk sayfada + kimlikli çağrıda gelir; yoksa/`null` ise nil.
+    let me: LeaderBoardMe?
 }
 
 final class LeaderBoardsService {
