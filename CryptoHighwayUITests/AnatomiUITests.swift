@@ -65,7 +65,9 @@ final class AnatomiUITests: XCTestCase {
         bekle(oda, "ODA")
         app.buttons["halka.ileri"].tap()
         bekle(terminal, "TERMİNAL")
-        app.buttons["market.kapisi"].tap()
+        let kapi = app.buttons["market.kapisi"]
+        bekle(kapi, "CRYPTOMARKET kapısı (Terminal'in tek kapısı)")
+        kapi.tap()
         bekle(market, "MARKET — Terminal'in tek kapısı açmadı")
     }
 
