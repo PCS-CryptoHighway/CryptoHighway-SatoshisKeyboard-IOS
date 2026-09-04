@@ -200,6 +200,48 @@ struct AccountInfo: View {
                     .buttonStyle(LFAPressStyle())
                 }
 
+                // F11.7 (2026-09-04) — KOLTUK PAYLAŞIMI. Uygulama içi ön kayıt
+                // formu BİLEREK yok (SKILL: harcama — PREREG rezervi 10.000
+                // dolmadan anlamsız (bugün 18), misafir duvarının OTP
+                // dönüşümünü yer, e-posta sonrası devam hattı yok). Kurulum
+                // getiren istemci bu paylaşım bağlantısıdır: web formu →
+                // doğrulama maili → arkadaş aynı e-postayla kayıt olunca
+                // PREREG koltuk (`checkAndGrantFirstNUsersReward`). Kaynak
+                // `?ref=share-ios` sunucuda HAM saklanır (raporda referral).
+                ShareLink(
+                    item: URL(string: "https://cryptohighway.app/?ref=share-ios")!,
+                    subject: Text(AppLocale.t("account.seatShare.title")),
+                    message: Text(AppLocale.t("account.seatShare.message"))
+                ) {
+                    HStack(spacing: normalizeWidth(12)) {
+                        Image(systemName: "person.badge.plus")
+                            .font(.system(size: normalize(15), weight: .semibold))
+                            .foregroundStyle(Color.brandAmber)
+                            .frame(width: normalizeWidth(28))
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(AppLocale.t("account.seatShare.title"))
+                                .font(.dmSans(normalize(14), weight: .bold))
+                                .foregroundStyle(.colorTextDark)
+                            Text(AppLocale.t("account.seatShare.body"))
+                                .font(.inter(normalize(11), weight: .medium))
+                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                        }
+                        Spacer()
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.system(size: normalize(11), weight: .bold))
+                            .foregroundStyle(.colorTextDark.opacity(0.3))
+                    }
+                    .padding(.vertical, normalizeHeight(10))
+                }
+                .buttonStyle(LFAPressStyle())
+                .simultaneousGesture(
+                    TapGesture().onEnded {
+                        SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                        FunnelTelemetry.shared.emit(.seatShareTap, props: ["source": "account_info"])
+                    }
+                )
+
                 // B · KÖPRÜ — hukuki metni yeniden açar.
                 Button {
                     SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)

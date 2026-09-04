@@ -3480,3 +3480,8 @@
 /* 🥇 ÖDÜL ŞERİDİ (2026-08-31) — bu tahtada NE KAZANILIR.
    The Reader: "ne ödül alacaklarını bile bilmiyorlar." */
 "leaderboard.rewards.title" = "WHAT YOU WIN";
+
+/* F11.7 (2026-09-04) — Profil: koltuk paylaşımı (ShareLink) */
+"account.seatShare.title" = "Invite a friend — count their seat";
+"account.seatShare.body" = "The first 10,000 accounts get the Founder gift. Your friend reserves a seat with an email, then installs.";
+"account.seatShare.message" = "Count your seat before the first 10,000 fill up. It is a simulation — real prices, virtual money.";

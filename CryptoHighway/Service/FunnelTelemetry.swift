@@ -208,6 +208,11 @@ enum FunnelEvent: String {
     case guestWallShown = "guest_wall_shown"
     case accountLinkStart = "account_link_start"
     case accountLinkDone = "account_link_done"
+    /// F11.7 (2026-09-04) — Profil'deki "koltuğunu saydır" paylaşım satırına
+    /// dokunuş. Uygulama içi ön kayıt FORMU bilerek yok (SKILL: harcama);
+    /// kurulum getiren istemci paylaşım bağlantısıdır (`?ref=share-ios` →
+    /// web formu → doğrulama → PREREG koltuk). props: `source` (yüzey).
+    case seatShareTap = "seat_share_tap"
 }
 
 /// Sürecin ANLIK bellek durumu. İki sayı da tek bir syscall'dır (µs);
