@@ -97,9 +97,16 @@ final class CrashDiagnostics: NSObject, MXMetricManagerSubscriber {
         props["why"] = Self.terminationCode(crash.terminationReason)
 
         // Hangi build çöktü — sürüm karşılaştırması bu alan olmadan yapılamaz.
-        if let build = crash.applicationVersion as String? {
-            props["build"] = String(build.prefix(12))
-        }
+        //
+        // 🔴 2026-09-04 (F20.4): burası `crash.applicationVersion`ı — yani
+        // PAZARLAMA sürümünü, "1.2" — `build` anahtarına yazıyordu ve
+        // `FunnelTelemetry.emit` props'u zarfın üstüne yazdığı için prod'daki
+        // 13 gerçek çöküşün 13'ünde `build` = "1.2" oldu: "hangi build çöktü"
+        // sorusu, bu satırın kendi gerekçesi, cevaplanamadı. CFBundleVersion
+        // `metaData.applicationBuildVersion`dadır; pazarlama sürümü `ver`e gider.
+        // Nöbet: tools/numbers/cokus_build_guard.py.
+        props["build"] = String(crash.metaData.applicationBuildVersion.prefix(12))
+        props["ver"] = String(crash.applicationVersion.prefix(12))
 
         FunnelTelemetry.shared.emit(.crashDiagnostic, props: props)
     }
