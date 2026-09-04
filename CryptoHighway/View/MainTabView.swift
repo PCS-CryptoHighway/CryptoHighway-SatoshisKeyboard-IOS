@@ -213,7 +213,44 @@ struct MainTabView: View {
     /// EŞİKTE açılır; odalara EV'den inilir.
     /// Değer ELLE yazılmaz — `BottomTab.landing` tek kaynaktır (bkz. oradaki
     /// gerekçe: iki yerde ayrı yazılınca oyuncu görünmeyen yığına itiyordu).
-    @State private var selectedTab: BottomTab = .landing
+    /// 🔴 GÖRÜNEN YÜZEY TEK KAYNAKTAN OKUNUR — `router.selectedBottomTab`.
+    ///
+    /// KAPATILAN KUSUR (2026-08-30, ölçümle bulundu): burada ayrıca bir
+    /// `@State selectedTab` kopyası vardı. Tuşlar BASILIYOR, eylemler
+    /// KOŞUYOR (paylaşılan nesneye yazılan iz bunu kanıtladı) ama
+    /// `selectedTab = hedef` yazısı TUTMUYORDU — ekran değişmiyordu.
+    /// Bütün gün "tuşlar çalışmıyor" diye kovalanan şey buydu: yazı,
+    /// görünümün yaşamayan bir kopyasına gidiyordu.
+    ///
+    /// Çözüm kopyayı KALDIRMAK: yüzey bilgisi zaten yönlendiricinin malı
+    /// (`activeTab` yığını seçer, `selectedBottomTab` görüneni söyler).
+    /// İki yerde tutmak, bugün üç ayrı kusurun kaynağıydı.
+    private var selectedTab: BottomTab { router.selectedBottomTab }
+
+    /// TEST KANCASI (DEBUG) — `-inis oda|terminal|market|vitrin`.
+    /// Aletin kör olmadığını kanıtlamak için oyunun KENDİ tuşuna basmak
+    /// gerekiyor, o da bir odada. Üretim yolu değişmez.
+    static func inisYuzeyi() -> BottomTab {
+#if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        if let i = a.firstIndex(of: "-inis"), a.indices.contains(i + 1) {
+            switch a[i + 1] {
+            case "oda": return .streak
+            case "terminal": return .main
+            case "market": return .pro
+            case "vitrin": return .activity
+            default: break
+            }
+        }
+#endif
+        return .landing
+    }
+
+    /// Yüzeyi DEĞİŞTİR — tek kapı. Yığın seçici ile görünen yüzey birlikte yazılır.
+    private func yuzeyYaz(_ t: BottomTab) {
+        router.activeTab = t
+        router.selectedBottomTab = t
+    }
 #if DEBUG
     /// A.1 KANIT KAPISI (DEBUG-only) — `-uiProbe ev` ile EV ekranı tam ekran
     /// açılır. Üretim yolu DEĞİŞMEZ: EV'in gerçek rotası ve varsayılan iniş
@@ -355,7 +392,7 @@ struct MainTabView: View {
                 } else {
                     SFXManager.shared.playEnhanced(ActionSound.tab)
                     AnalyticsManager.shared.track("screen_view", props: ["tab": String(describing: newTab)])
-                    selectedTab = newTab
+                    yuzeyYaz(newTab)
                     router.activeTab = newTab
                     router.selectedBottomTab = newTab
                     router.popToRoot()
@@ -392,9 +429,7 @@ struct MainTabView: View {
         // Odadan çıkarken o odanın yığını KÖKE çekilir: geri dönüldüğünde
         // oyuncu yarım kalmış bir derinliğin ortasında uyanmaz.
         router.popToRoot()
-        selectedTab = hedef
-        router.activeTab = hedef
-        router.selectedBottomTab = hedef
+        yuzeyYaz(hedef)
         AnalyticsManager.shared.track("screen_view", props: ["tab": String(describing: hedef)])
     }
 
@@ -458,9 +493,7 @@ struct MainTabView: View {
         guard !dojoLocked else { return }
         guard selectedTab != hedef else { return }
         router.popToRoot()
-        selectedTab = hedef
-        router.activeTab = hedef
-        router.selectedBottomTab = hedef
+        yuzeyYaz(hedef)
         AnalyticsManager.shared.track("screen_view", props: ["tab": String(describing: hedef)])
     }
 
@@ -688,8 +721,8 @@ struct MainTabView: View {
             //
             // Kazanç: EV'in yığını (`evPath`) bozulmadan durur, geri yolu
             // katmanlı çıkar, ve tek tuş iki kök arasında çevirmeye devam eder.
-            Group {
-                if selectedTab == .ev {
+            YuzeyKabi {
+                if router.selectedBottomTab == .ev {
                     // EV artık İTMİYOR — matruşkanın halkaları YÜZEY GEÇİŞİYLE
                     // dolaşılıyor (oyunun zaten çalışan yolu). Bu yüzden EV'in
                     // kendi yığın kabı ve tam-kaydırma sarmalayıcısı KALDIRILDI:
@@ -708,28 +741,18 @@ struct MainTabView: View {
             // ellenmez; bar onların ÜSTÜNE ince bir şerit olarak biner.
             .environment(\.openSidebar, { showSidebar = true })
 
-            // 🔴 ŞERİTLER KABUĞA TAKILMAZ, YANINA KONUR (2026-08-30, ölçüldü).
-            // `Group`a `.safeAreaInset` ya da `.overlay` ile takılan her katman
-            // ÇİZİLİYOR ama DOKUNUŞ ALMIYOR — kabuğun kendi içeriği alıyor.
-            // Kanıt tek değişkenli: şeritler çıkarılınca oda tuşları anında
-            // çalıştı (13→48), takılınca yine öldü. Bu yüzden madalyon ve halka
-            // barı kök `ZStack`in KARDEŞİ olarak yaşar.
-            VStack(spacing: 0) {
-                Spacer(minLength: 0)
-                if selectedTab == .main {
-                    MarketKapisi(onGir: { yuzeyeGec(.pro) })
-                        .padding(.horizontal, normalizeWidth(14))
-                        .padding(.bottom, normalizeHeight(6))
-                }
-                EscMedallion(
-                    isOnEV: selectedTab == .ev,
-                    isLocked: dojoLocked,
-                    dimmed: disableTabSwipe,
-                    onTap: { escTapped() },
-                    onHold: { toggleDojoLock() }
-                )
-                .padding(.bottom, normalizeHeight(6))
-            }
+            // TEK TUŞ + MARKET KAPISI — kök `ZStack`in kardeşi.
+            // Kök yayını duymadığı için bu şerit KENDİ gövdesinde okuyan bir
+            // bileşendir (`AltSerit`): "hangi yüzeydeyiz" gezinince tazelenir.
+            AltSerit(
+                yuzey: router.selectedBottomTab,
+                locked: dojoLocked,
+                dimmed: disableTabSwipe,
+                onMarket: { yuzeyeGec(.pro) },
+                onEsc: { escTapped() },
+                onHold: { toggleDojoLock() }
+            )
+
             // MARK: - A.2 TEK TUŞ — ESC madalyonu
             // Sekme çubuğunun yerini alan TEK kontrol. Her yüzeyde aynı yerde,
             // aynı boyutta durur (yüzeyler kendi başlarına çizmez — sabit yıldız).
@@ -1142,9 +1165,6 @@ struct MainTabView: View {
         .preferredColorScheme(selectedColorScheme)
         .onPreferenceChange(DisableTabSwipeKey.self) { disableTabSwipe = $0 }
         .onChange(of: router.selectedBottomTab) { _, newTab in
-            if selectedTab != newTab {
-                selectedTab = newTab
-            }
             // `activeTab` DA taşınır (2026-08-12): `MainFlowRouter.activePath`
             // yığını `activeTab`tan seçiyor. Yalnız `selectedBottomTab`
             // yazılınca (push deep-link yolu: `PushDeepLinkHost:35-44`) görünen
@@ -1485,7 +1505,7 @@ struct MainTabView: View {
             // ilk dokunuşta kapanıyor — ayrı bir zorlama huniye gerek yok.
             if showStreakTab, welcomeCarouselPending, !firstSessionLanded {
                 firstSessionLanded = true
-                selectedTab = .landing
+                yuzeyYaz(.landing)
                 router.activeTab = .landing
                 router.selectedBottomTab = .landing
             }
@@ -1596,8 +1616,8 @@ struct MainTabView: View {
                     // için: seri ekranı probe'la açılabilir olmalıydı, değildi.
                     case "streak":    router.pushStreakHub()
                     case "sidemenu":  withAnimation { showSidebar = true }
-                    case "pro":       selectedTab = .pro; router.activeTab = .pro
-                    case "terminal":  selectedTab = .main; router.activeTab = .main
+                    case "pro":       yuzeyYaz(.pro)
+                    case "terminal":  yuzeyYaz(.main)
                     // Akış-avı doğrulama rotaları (para yüzeyleri):
                     case "store":     router.pushPurchase()
                     case "packs":     router.pushPurchase(tab: .packs)
@@ -1613,7 +1633,7 @@ struct MainTabView: View {
                     // olduğu için TabView'a HİÇ kayıtlı değil — probe bu rotayı
                     // seçince hiçbir şey olmuyordu. LFAPlayView'ın gerçek evi
                     // `.streak` tag'idir (`:298-314`).
-                    case "lfa":       selectedTab = .streak; router.activeTab = .streak
+                    case "lfa":       yuzeyYaz(.streak)
                     // ARKADAŞ YÜZEYİ (2026-08-27) — `friendsSurfaceEnabled`
                     // açıldığı turda eklendi. Kapı açıldı ama KANITI yoktu:
                     // rota probe listesinde olmayınca kare alınamıyor ve
@@ -1711,7 +1731,8 @@ struct MainTabView: View {
                     // burayı da düzenlemek gerekmez — kopya kural bir gün
                     // ayrışır ([[feedback_muhur_kapsami_tiptir]]).
                     case let probe where probe.hasPrefix("omegatsu"):
-                        selectedTab = .streak
+                        // İNİŞ (2026-09-11): canlı kural (ÖNEK) + anatomi mekanizması (yuzeyYaz: activeTab + selectedBottomTab birlikte).
+                        yuzeyYaz(.streak)
                         router.activeTab = .streak
                     // Kurucu töreni — ömürde bir kez basılır ve `earlySupporter
                     // ToastShown` ile mühürlenir; çekim için sahne doğrudan
@@ -1761,7 +1782,7 @@ struct MainTabView: View {
                         // sırada ezilirse ezilsin son söz probe'un olur.
                         for delay in [1.5, 2.8, 4.0] {
                             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                                selectedTab = .streak
+                                yuzeyYaz(.streak)
                                 router.activeTab = .streak
                             }
                         }
@@ -1777,7 +1798,7 @@ struct MainTabView: View {
                     case "dropnow":
                         for delay in [1.5, 2.8, 4.0] {
                             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                                selectedTab = .streak
+                                yuzeyYaz(.streak)
                                 router.activeTab = .streak
                             }
                         }
@@ -1797,7 +1818,7 @@ struct MainTabView: View {
                     case "dropgate":
                         for delay in [1.5, 2.8, 4.0] {
                             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                                selectedTab = .streak
+                                yuzeyYaz(.streak)
                                 router.activeTab = .streak
                             }
                         }
@@ -2201,6 +2222,66 @@ extension View {
     func halkaBariyle(_ yuzey: BottomTab, _ kok: MainTabView) -> some View {
         self.safeAreaInset(edge: .top, spacing: 0) {
             kok.halkaBariIcin(yuzey)
+        }
+    }
+}
+
+
+// MARK: - YÜZEY KABI — yayını DUYAN yaprak
+
+/// 🔴 NİYE VAR (2026-08-30, ölçümle bulundu):
+/// `MainTabView` kökü, bu kod tabanının kendi kuralı gereği hiçbir şeyi
+/// gözlemiyor (build 214: "kök hiçbir VM observe etmez"). Bunun bedeli
+/// bugün ölçüldü: tuşa basılıyor, eylem koşuyor, yönlendiriciye DOĞRU değer
+/// yazılıyor (`YAZ:EV` izi düştü) — ama KÖK bu yayını duymadığı için ekran
+/// değişmiyordu. Bütün gün "tuşlar çalışmıyor" sanılan şey buydu.
+///
+/// Çözüm kodun kendi deseni: yayını KÖK değil, küçük bir YAPRAK duyar
+/// (emsal: `GlobalLoadingOverlayHost`, `CoachmarkBridge`). Kök ellenmez,
+/// yalnız hangi yüzeyin çizileceği bu yaprakta kararlaşır.
+private struct YuzeyKabi<Icerik: View>: View {
+    @EnvironmentObject private var router: MainFlowRouter
+    @ViewBuilder let icerik: () -> Icerik
+    var body: some View { icerik() }
+}
+
+
+// MARK: - ALT ŞERİT — yayını KENDİ gövdesinde duyan bileşen
+
+/// Tek tuş + Market kapısı. Kök (`MainTabView`) yayını duymadığı için
+/// "hangi yüzeydeyiz" koşulları BURADA okunur; gezinildikçe tazelenir.
+/// (Ölçüldü: kökte okununca Market kapısı Terminal'e varınca belirmiyordu.)
+private struct AltSerit: View {
+    /// 🔴 YÜZEY PARAMETRE OLARAK GELİR, BURADA GÖZLENMEZ (2026-08-30, ölçüldü).
+    /// Bu şerit `@EnvironmentObject` ile yönlendiriciyi gözlüyordu ve YAYINI
+    /// DUYMUYORDU: gezinildikten sonra kök doğru değeri görürken (`SB=main`)
+    /// şerit eskide kalıyordu (`SB=streak`) — Market kapısı bu yüzden
+    /// Terminal'e varınca belirmiyordu. Aynı nesne (id eşitti), farklı görüş.
+    /// Değer yukarıdan geçince şerit girdisi değişir ve kesin tazelenir.
+    let yuzey: BottomTab
+    let locked: Bool
+    let dimmed: Bool
+    let onMarket: () -> Void
+    let onEsc: () -> Void
+    let onHold: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            // MARKET'İN TEK KAPISI (SPEC §1) — yalnız TERMİNAL'de.
+            if yuzey == .main {
+                MarketKapisi(onGir: onMarket)
+                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.bottom, normalizeHeight(6))
+            }
+            EscMedallion(
+                isOnEV: yuzey == .ev,
+                isLocked: locked,
+                dimmed: dimmed,
+                onTap: onEsc,
+                onHold: onHold
+            )
+            .padding(.bottom, normalizeHeight(6))
         }
     }
 }
