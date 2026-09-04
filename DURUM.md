@@ -52,7 +52,7 @@ Sonra sırayla tuvale göre: 7.2 EV kökü ölç · 7.3 kart **büyüyerek** ODA
 
 ## TAMAMLANANLAR (dalın tarihçesi, yeni üstte)
 
-- **2026-09-04 · 7.20** — `73ea1859` şerit dikey kardeş (`yuzeyVeSerit`); FINAL-4 8/8; M3 ⑦ KIRMIZI · ⑥ yeşil · M4 ⑦ KIRMIZI · ⑥ yeşil.
+- **2026-09-04 · 7.20** — `73ea1859` şerit dikey kardeş (`yuzeyVeSerit`); FINAL-4 8/8; M3 ⑦ KIRMIZI · ⑥ yeşil · M4 ⑦ KIRMIZI · ⑥ yeşil · `d084cd25` şerit zemini deepNavy (E33 yeşil); kareler `~/.claude/plans/fazlar/kanit/7-20-*.png`.
 - **2026-09-04 · F7.1** — `89a9b3bd` (WIP devralındı) · `bb5260df` (girişsiz kabuk) ·
   `2063b0b0` (üç kök neden: gölge kopya · TabView Binding · `normalizeHeight` gövde çağrısı;
   şerit `safeAreaInset`; çubuk gizli) · `5e2b842d` (harness + tohum + PozitifKontrol +
