@@ -247,7 +247,6 @@
 "Change Your Password" = "Şifremi Değiştir";
 "Contact Us" = "İletişim";
 "Copied!" = "Kopyalandı!";
-"You've earned\na 7-day\nfree trial" = "7 Günlük ücretsiz\ndeneme hakkı\nkazandınız";
 "All Right Reserved" = "Tüm Hakları Saklıdır";
 "Version" = "Sürüm";
 
@@ -2011,6 +2010,7 @@
 // ── ADIM-6 Parti 2C (2026-08-14): abonelik kartları — sayılar tier-grant
 // config'le birebir; [K] adlar (Gold · Paragon · Master · Boost/Copy Scroll ·
 // APS · Fire · Omegatsu · Ultimate · Standard) TR'de de EN yaşar. ──
+"subs.trial.line" = "%1$d gün ücretsiz · sonra %2$@/ay · otomatik yenilenir · Ayarlar'dan iptal";
 "subs.basic.badge" = "GİRİŞ";
 "subs.basic.desc" = "En küçük gerçek taahhüt. İlk gün bir item ve altı scroll — sonra her ay aynı Gold.";
 "subs.basic.fp1" = "1.500 Gold";

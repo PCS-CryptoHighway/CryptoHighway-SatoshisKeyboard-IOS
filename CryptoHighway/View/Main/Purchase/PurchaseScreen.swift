@@ -856,6 +856,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: AppLocale.t("subs.basic.badge"),
                 title: AppLocale.t("purchase.tier.basic.name"),
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "",
+                trialLine: denemeSatiri(iapManager, .basic),
                 description: AppLocale.t("subs.basic.desc"),
                 firstPurchase: [
                     AppLocale.t("subs.basic.fp1"),
@@ -888,6 +889,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: AppLocale.t("subs.premium.badge"),
                 title: AppLocale.t("purchase.tier.premium.name"),
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "",
+                trialLine: denemeSatiri(iapManager, .premium),
                 description: AppLocale.t("subs.premium.desc"),
                 firstPurchase: [
                     AppLocale.t("subs.premium.fp1"),
@@ -920,6 +922,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: AppLocale.t("subs.pro.badge"),
                 title: AppLocale.t("purchase.tier.pro.name"),
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "",
+                trialLine: denemeSatiri(iapManager, .pro),
                 description: AppLocale.t("subs.pro.desc"),
                 firstPurchase: [
                     AppLocale.t("subs.pro.fp1"),
@@ -953,6 +956,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: AppLocale.t("subs.ultimate.badge"),
                 title: AppLocale.t("purchase.tier.ultimate.name"),
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "",
+                trialLine: denemeSatiri(iapManager, .ultimate),
                 description: AppLocale.t("subs.ultimate.desc"),
                 firstPurchase: [
                     AppLocale.t("subs.ultimate.fp1"),
@@ -1091,12 +1095,39 @@ private struct CompareTiersTutorialLink: View {
 
 // MARK: - Subscription Tier Card
 
+/// F11.14 — 7 GÜNLÜK DENEME İFŞASI (Apple 3.1.2, 2026-09-04).
+///
+/// Ölçüldü: `IAPManager.introOffers` StoreKit'ten 4/4 abonelikte ücretsiz
+/// denemeyi (P1W ×1) OKUYORDU ama hiçbir görünüm tüketmiyordu — oyuncuya
+/// deneme hiç söylenmiyordu, Apple'ın istediği üç şey (süre · sonra fiyat ·
+/// otomatik yenileme) ekranda yoktu. Bu satır yalnız `canPromiseTrial`
+/// (uygun VE ücretsiz) iken çizilir; uygun değilse hiçbir vaat doğmaz.
+/// Süre StoreKit'in bildirdiği dönemden TÜRETİLİR, elle "7" yazılmaz; fiyat
+/// `renewalDisplayPrice` (deneme sonrası gerçek fiyat) — uydurma sayı yok.
+@MainActor
+private func denemeSatiri(_ iap: IAPManager, _ urun: SubscriptionProductID) -> String? {
+    guard let teklif = iap.introOffers[urun.rawValue], teklif.canPromiseTrial else { return nil }
+    let birim: Int
+    switch teklif.period.unit {
+    case .day: birim = 1
+    case .week: birim = 7
+    case .month: birim = 30
+    case .year: birim = 365
+    @unknown default: return nil
+    }
+    let gun = birim * teklif.period.value * max(1, teklif.periodCount)
+    guard gun > 0 else { return nil }
+    return String(format: AppLocale.t("subs.trial.line"), gun, teklif.renewalDisplayPrice)
+}
+
 private struct SubscriptionTierCard: View {
     let tier: String
     let tierColor: Color
     let streakBadge: String
     let title: String
     var price: String = ""
+    /// F11.14 — deneme ifşası (nil ⇒ satır çizilmez; boş vaat yok).
+    var trialLine: String? = nil
     let description: String
     let firstPurchase: [String]
     /// P3c — first-grant'ın temsilî pixel-art ikonları (boşsa şerit yok).
@@ -1267,6 +1298,17 @@ private struct SubscriptionTierCard: View {
             }
             .buttonStyle(PrimaryCTAStyle())
             .disabled(isActive || isPurchaseBlocked)
+
+            // F11.14 — deneme ifşası: süre · sonra fiyat · otomatik yenileme
+            // (Apple 3.1.2). Yalnız uygun ve ücretsiz denemede; abone olana
+            // gösterilmez (o artık denemede değil).
+            if let trialLine, !isActive, !isPurchaseBlocked {
+                Text(trialLine)
+                    .font(.inter(normalize(10), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
 
             // ADIM-6 [44] — fiyat StoreKit'ten gelmemişse buton kapalı ama
             // NEDENİ söylenmiyordu (sessiz ölü buton). Tek satır durum.

@@ -37,11 +37,10 @@ struct UpgradeBadge: View {
                     }
                 }
             
-            // 2026-07-18 — ESKİ metin "You've earned a 7-day free trial" idi;
-            // StoreKit'te intro offer/trial YOK → kırık vaat (conversion katili
-            // + Apple 3.1.2 yanıltıcı pazarlama riski). Dürüst değer copy'sine
-            // çevrildi. ASC'de gerçek intro offer tanımlanırsa trial dili
-            // StoreKit isEligibleForIntroOffer kontrolüyle geri gelebilir.
+            // 2026-07-18 — eski deneme vaadi söküldü (o gün StoreKit'te intro
+            // offer yoktu). 2026-09-04 (F11.14): deneme ifşası artık abonelik
+            // KARTINDA, StoreKit `introOffers` + `canPromiseTrial` kapısıyla
+            // (`PurchaseScreen.denemeSatiri`). Bu rozet dürüst değer copy'sidir.
             // Legibility — açık gradyan üstünde KOYU metin + hiyerarşi
             // (başlık bold, fiyat satırı hafif). Gökkuşağı gradyanda açık
             // metin okunmuyordu.
