@@ -154,6 +154,12 @@ final class GuestSession: ObservableObject {
                 FunnelTelemetry.shared.authStep(.guestBootstrap, .blocked)
                 throw GuestSessionError.guestEntryDisabled
             }
+            // 2026-09-05 (HAT ⑮): 403 dışındaki HER misafir doğuşu hatası
+            // TELEMETRİSİZDİ — 4 install `enter`da kaldı, sunucuda anonim kullanıcı
+            // doğmadı ve neden olduğu okunamadı. Sessiz kayıp sınıfı: misafir yolu
+            // oyuna girişin tek kapısı; düşerse oyuncu hiç oynamaz. Kod sınıflanır
+            // (AuthTelemetry sabit sözlük), metin gitmez.
+            AuthTelemetry.shared.report(.guestBootstrap, error: error, provider: "guest")
             throw error
         }
 

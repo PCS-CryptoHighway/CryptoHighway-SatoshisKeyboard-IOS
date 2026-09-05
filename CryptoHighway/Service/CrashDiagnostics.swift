@@ -103,13 +103,18 @@ final class CrashDiagnostics: NSObject, MXMetricManagerSubscriber {
             // "çökme" değil, ana thread'in yanıt vermemesidir. `unclean_shutdown`
             // ikisini de aynı kovaya atıyordu; burada AYRILIR.
             for hang in payload.hangDiagnostics ?? [] {
-                FunnelTelemetry.shared.emit(
-                    .crashDiagnostic,
-                    props: [
-                        "kind": "hang",
-                        "ms": String(Int(hang.hangDuration.converted(to: .milliseconds).value)),
-                    ]
-                )
+                var props: [String: String] = [
+                    "kind": "hang",
+                    "ms": String(Int(hang.hangDuration.converted(to: .milliseconds).value)),
+                ]
+                // 2026-09-05 (HAT ⑮): donmanın YERİ de çöküşle aynı kapalı kümeyle
+                // gider — yalnız kendi binary ofsetleri (≤5) + UUID. 21 dış-oyuncu
+                // donması ilk oturumda (giriş duvarı · coachmark · tören) kümeleniyordu
+                // ama sahnesi ±30 sn belirsizdi; ana thread'in NEREDE takıldığı buradan okunur.
+                if let ozet = CrashFrames.ozetle(json: hang.callStackTree.jsonRepresentation()) {
+                    for (k, v) in CrashFrames.props(ozet) { props[k] = v }
+                }
+                FunnelTelemetry.shared.emit(.crashDiagnostic, props: props)
             }
         }
     }

@@ -191,6 +191,9 @@ final class AuthTelemetry {
         // Ortam bayrakları TEK KAYNAKTAN — bu blok onları hiç koymuyordu ve
         // auth olayları (auth_step/auth_fail) sınıflandırılamıyordu.
         meta.merge(AuthTelemetry.ortamBayraklari) { mevcut, _ in mevcut }
+        // 2026-09-05 (HAT ⑮): `sid` + `t` — 296 auth_fail satırının 0'ı oturum
+        // zaman eksenine oturuyordu; hata hangi denemeden sonra geldi okunamıyordu.
+        meta.merge(FunnelTelemetry.shared.oturumEki()) { mevcut, _ in mevcut }
         if let status { meta["http_status"] = String(status) }
         if let provider { meta["provider"] = AuthTelemetry.sanitize(provider) }
         // `extra` DIŞARIDAN gelir; burada karakter değiştirme YAPILMAZ.

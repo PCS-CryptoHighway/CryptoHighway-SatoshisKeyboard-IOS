@@ -665,7 +665,7 @@ final class AuthViewModel: ObservableObject {
             return false
         }
 
-        FunnelTelemetry.shared.authStep(.oauth, .enter)
+        FunnelTelemetry.shared.authStep(.oauth, .enter, provider: "google")
 
         do {
             let userAuthentication = try await GIDSignIn.sharedInstance.signIn(
@@ -681,7 +681,7 @@ final class AuthViewModel: ObservableObject {
                 accessToken: accessToken.tokenString
             )
             _ = try await Auth.auth().signIn(with: credential)
-            FunnelTelemetry.shared.authStep(.oauth, .ok)
+            FunnelTelemetry.shared.authStep(.oauth, .ok, provider: "google")
             return true
         } catch {
             // Sheet'i kapatmak KENDİ KARARIDIR, arıza değil. Bugüne dek
@@ -932,7 +932,7 @@ final class AuthViewModel: ObservableObject {
 
     @MainActor
     func signInWithApple() async -> Bool {
-        FunnelTelemetry.shared.authStep(.oauth, .enter)
+        FunnelTelemetry.shared.authStep(.oauth, .enter, provider: "apple")
         do {
             // 1) Nonce'u EN BAŞTA üret
             let rawNonce = randomNonceString()
@@ -987,7 +987,7 @@ final class AuthViewModel: ObservableObject {
             )
 
             _ = try await Auth.auth().signIn(with: credential)
-            FunnelTelemetry.shared.authStep(.oauth, .ok)
+            FunnelTelemetry.shared.authStep(.oauth, .ok, provider: "apple")
             return true
         } catch {
             // Apple sheet'ini kapatmak da arıza değildir (bkz. Google dalı).

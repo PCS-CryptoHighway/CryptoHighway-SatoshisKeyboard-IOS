@@ -547,8 +547,19 @@ final class FunnelTelemetry {
 
     /// `AuthTelemetry.report` DÜŞENLERİ sayar; bu ise GİRENLERİ ve
     /// GEÇENLERİ. İkisi olmadan oran hesaplanamaz.
-    func authStep(_ step: AuthStep, _ outcome: AuthOutcome) {
-        emit(.authStep, props: ["step": step.rawValue, "out": outcome.rawValue])
+    /// `provider` (2026-09-05, HAT ⑮): oauth `enter`/`ok` Apple mı Google mı —
+    /// 211 `enter` sağlayıcıya ayrılamıyordu; kapalı küme ("apple" · "google").
+    func authStep(_ step: AuthStep, _ outcome: AuthOutcome, provider: String? = nil) {
+        var props = ["step": step.rawValue, "out": outcome.rawValue]
+        if let provider { props["provider"] = provider }
+        emit(.authStep, props: props)
+    }
+
+    /// Oturum ekseni — `AuthTelemetry` (auth_fail) zarfına `sid` + `t` eklemek için
+    /// (2026-09-05: 296 auth_fail satırının 0'ı oturuma bağlanabiliyordu).
+    func oturumEki() -> [String: String] {
+        let elapsed = Int(ProcessInfo.processInfo.systemUptime - processStart)
+        return ["sid": sid, "t": String(max(0, min(elapsed, 86_400)))]
     }
 
     // MARK: - LFA (yalnız gözlem — mekaniğe SIFIR temas)
