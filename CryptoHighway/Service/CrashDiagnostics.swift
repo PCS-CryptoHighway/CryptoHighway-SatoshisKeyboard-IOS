@@ -39,9 +39,12 @@ import MetricKit
 /// GÖNDERİLEN ŞEY
 ///
 /// Serbest metin YOK. `AuthTelemetry`nin mühürlü kuralı burada da geçerlidir:
-/// yalnız SABİT sözlükten kodlar ve sayılar. Çağrı yığını, dosya adı,
-/// kullanıcı verisi GÖNDERİLMEZ — MetricKit'in `callStackTree`ine hiç
-/// dokunulmaz.
+/// yalnız SABİT sözlükten kodlar ve sayılar. Dosya adı, sembol, kullanıcı
+/// verisi GÖNDERİLMEZ. 2026-09-05'e (20.17) kadar `callStackTree`e hiç
+/// dokunulmuyordu; 13 gerçek çöküşün YERİ bilinmeyince kural ŞÖYLE daraltıldı:
+/// yalnız KENDİ binary'mizin (`CryptoHighway`) çerçeve OFSETLERİ (hex sayılar,
+/// ≤5) + binaryUUID gider — sistem kütüphanelerinin ne adı ne ofseti. Kapalı
+/// küme, yalnız sayılar: kural korunur, yer bulunur (`CrashFrames.swift`).
 @available(iOS 14.0, *)
 final class CrashDiagnostics: NSObject, MXMetricManagerSubscriber {
     static let shared = CrashDiagnostics()
@@ -107,6 +110,16 @@ final class CrashDiagnostics: NSObject, MXMetricManagerSubscriber {
         // Nöbet: tools/numbers/cokus_build_guard.py.
         props["build"] = String(crash.metaData.applicationBuildVersion.prefix(12))
         props["ver"] = String(crash.applicationVersion.prefix(12))
+
+        // 🔴 2026-09-05 (F20 · 20.17): ÇÖKÜŞÜN YERİ. 13 gerçek çöküşün 13'ü Swift
+        // trap'ti ve NEREDE olduğu kayıtsızdı. `callStackTree`den YALNIZ kendi
+        // binary'mizin ofsetleri (sayılar) + binaryUUID gider — sistem
+        // kütüphaneleri, sembol, dosya adı, kullanıcı verisi GEÇMEZ. Kapalı küme
+        // kuralı korunur; sembolizasyon yalnız bu Mac'teki dSYM ile yapılır.
+        // Ayrıştırıcı ve sözleşme: `CrashFrames.swift`; nöbet cokus_cerceve_guard.py.
+        if let ozet = CrashFrames.ozetle(json: crash.callStackTree.jsonRepresentation()) {
+            for (k, v) in CrashFrames.props(ozet) { props[k] = v }
+        }
 
         FunnelTelemetry.shared.emit(.crashDiagnostic, props: props)
     }

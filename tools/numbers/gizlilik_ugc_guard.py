@@ -76,6 +76,15 @@ def main() -> int:
             tarandi += 1
             for i, l in enumerate(g.split('\n')):
                 if re.search(r'\.jsonRepresentation\s*\(', l):
+                    # 2026-09-05 (F20 · 20.17) — TEK MEŞRU KULLANIM: ham JSON
+                    # İSTEMCİDE özetlenir (`CrashFrames.ozetle`), dışarı yalnız
+                    # kendi binary'mizin hex ofsetleri (≤5) + dSYM UUID gider —
+                    # kuralın kendi cümlesi ("istemcide özetlenmeli"). Kapalı küme
+                    # ve sızıntı nöbeti: tools/numbers/cokus_cerceve_guard.py.
+                    # Aynı satırda `CrashFrames.ozetle(json:` yoksa ham gönderim
+                    # şüphesi = ihlal (ham `Data` bir değişkene alınamaz).
+                    if re.search(r'CrashFrames\.ozetle\(json:\s*[\w.]+\.callStackTree\.jsonRepresentation\(\)\)', l):
+                        continue
                     ham_isabet.append(f'{yol.relative_to(KOK)}:{i + 1}')
 
     # 🔴 VAKUM: hiç dosya taranmadıysa "temiz" DENMEZ.
