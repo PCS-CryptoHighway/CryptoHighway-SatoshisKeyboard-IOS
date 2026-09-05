@@ -127,6 +127,11 @@ enum FunnelEvent: String {
     /// İKİSİ DE kullanıcının "geliştiricilerle paylaş" iznine bağlıdır ve
     /// çoğu kullanıcı onu açmaz — bu olay İZNE BAĞLI DEĞİLDİR.
     case memoryWarning = "memory_warning"
+    /// MetricKit `MXAppExitMetric` — ön/arka plan çıkışlarının SEBEBE göre
+    /// birikimli sayıları (bellek sınırı · baskı · watchdog · anormal · bad
+    /// access · illegal · normal). OOM'un dürüst sayacı; günde bir teslim.
+    /// Kapalı küme, yalnız sayılar (`CrashDiagnostics.didReceive([MXMetricPayload])`).
+    case appExit = "app_exit"
 
     /// 🔴 TABAN FPS/HITCH ÖRNEĞİ — TALEP-05'in cihaz yarısı (2026-08-24).
     ///

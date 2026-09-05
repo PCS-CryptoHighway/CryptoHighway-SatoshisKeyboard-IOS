@@ -429,8 +429,33 @@ final class AuthTelemetry {
     /// simülatörün `unclean_shutdown` kirliliğini anlatıyor — ama ÇÖKME
     /// yolunda bayrak yoktu. Kural yazılmış, tek yerde uygulanmıştı.
     static var ortamBayraklari: [String: String] {
-        ["sim": isSimulator ? "1" : "0", "dbg": isDebugBuild ? "1" : "0"]
+        ["sim": isSimulator ? "1" : "0", "dbg": isDebugBuild ? "1" : "0", "dev": isDevKurulum ? "1" : "0"]
     }
+
+    /// 🔴 `dev` — GELİŞTİRME KURULUMU, derleme yapılandırmasından BAĞIMSIZ (2026-09-05, 20.18).
+    ///
+    /// Ölçüldü: `dbg` derleme zamanında sabitlenir; `device-deploy.sh --release`
+    /// Release derleyip geliştirme telefonuna kurunca `dbg=0` gider ve karne o
+    /// telefonu "gerçek kullanıcı" sayar. Sonra `devicectl process terminate`
+    /// uygulamayı ÖN PLANDA öldürür → temiz-kapanış bayrağı açık kalır → her
+    /// deploy bir `unclean_shutdown` üretir. 30 günlük "gerçek cihaz %84
+    /// temiz" manşetinin 43 kirlisinin 43'ü iki geliştirme telefonundandı;
+    /// dış oyuncu 85 açılış / 1 kirli. Sayı doğruydu, ORTAM yanlıştı.
+    ///
+    /// İki kaynak, ikisi de kullanıcı verisi değil:
+    ///  · Bu konteynerde BİR KEZ Debug build koştuysa `chw.devTouched` kalıcı
+    ///    yazılır — sonraki Release deploy'lar da işaretli kalır (aynı install_id).
+    ///  · `embedded.mobileprovision` varsa kurulum geliştirme/ad-hoc imzalıdır
+    ///    (App Store / TestFlight paketlerinde bu dosya bulunmaz).
+    /// Sunucu karnesi (K1') `dev=1`i geliştirme sayar; ayrıca pencerede bir
+    /// kez bile dbg=1 yazan install'ın tüm satırlarını geliştirmeye alır.
+    static let devTouchedKey = "chw.devTouched"
+    static var isDevKurulum: Bool {
+        let d = UserDefaults.standard
+        if isDebugBuild && !d.bool(forKey: devTouchedKey) { d.set(true, forKey: devTouchedKey) }
+        return d.bool(forKey: devTouchedKey) || isDevImzali
+    }
+    static let isDevImzali: Bool = Bundle.main.path(forResource: "embedded", ofType: "mobileprovision") != nil
 
     /// BİZİM ürettiğimiz kod dizeleri için (hata alanları, sağlayıcı adı).
     /// Girdi zaten sabit sözlükten gelir; bu yalnız kaza güvenliğidir.

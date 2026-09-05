@@ -59,6 +59,41 @@ final class CrashDiagnostics: NSObject, MXMetricManagerSubscriber {
 
     // MARK: - MXMetricManagerSubscriber
 
+    /// 🔴 ÇIKIŞ METRİKLERİ — OOM'un DÜRÜST SAYACI (2026-09-05, 20.18).
+    ///
+    /// 45 günde hiçbir ortamda `memory_warning` gelmedi ve temiz-kapanış bayrağı
+    /// arka plandaki ölümü görmez (tasarım gereği). iOS'un kendi sayacı burada:
+    /// `MXAppExitMetric` — ön plan/arka plan çıkışlarının SEBEBE göre birikimli
+    /// sayıları (bellek sınırı · bellek baskısı · watchdog · anormal · bad access ·
+    /// illegal instruction · normal). Kapalı küme, yalnız sayılar; günde bir teslim.
+    /// Sunucu karnesi K7 bunları toplar: "OOM hipotezi" artık veriyle kapanır/açılır.
+    func didReceive(_ payloads: [MXMetricPayload]) {
+        for payload in payloads {
+            guard let exits = payload.applicationExitMetrics else { continue }
+            let fg = exits.foregroundExitData
+            let bg = exits.backgroundExitData
+            FunnelTelemetry.shared.emit(
+                .appExit,
+                props: [
+                    "fg_mem": String(fg.cumulativeMemoryResourceLimitExitCount),
+                    "fg_watchdog": String(fg.cumulativeAppWatchdogExitCount),
+                    "fg_abnormal": String(fg.cumulativeAbnormalExitCount),
+                    "fg_badaccess": String(fg.cumulativeBadAccessExitCount),
+                    "fg_illegal": String(fg.cumulativeIllegalInstructionExitCount),
+                    "fg_normal": String(fg.cumulativeNormalAppExitCount),
+                    "bg_mem": String(bg.cumulativeMemoryResourceLimitExitCount),
+                    "bg_pressure": String(bg.cumulativeMemoryPressureExitCount),
+                    "bg_watchdog": String(bg.cumulativeAppWatchdogExitCount),
+                    "bg_abnormal": String(bg.cumulativeAbnormalExitCount),
+                    "bg_badaccess": String(bg.cumulativeBadAccessExitCount),
+                    "bg_normal": String(bg.cumulativeNormalAppExitCount),
+                    "bg_cpu": String(bg.cumulativeCPUResourceLimitExitCount),
+                    "bg_task": String(bg.cumulativeBackgroundTaskAssertionTimeoutExitCount),
+                ]
+            )
+        }
+    }
+
     func didReceive(_ payloads: [MXDiagnosticPayload]) {
         for payload in payloads {
             for crash in payload.crashDiagnostics ?? [] {
