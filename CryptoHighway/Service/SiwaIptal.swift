@@ -57,6 +57,15 @@ enum SiwaIptal {
                 .siwaRevoke, error: error, provider: "apple", extra: ["asama": "yetki"])
             return .atlandi("yetki")
         }
+        // SDK gerçeği (Auth.swift `revokeToken`: `_currentUser?.internalGetToken`): oturumda
+        // kullanıcı yoksa completion HİÇ dönmez → `await` sonsuza dek bekler, silme asılı
+        // kalır. Yarış hâli için burada da kapı: kullanıcı yoksa revoke atlanır, silme sürer.
+        guard Auth.auth().currentUser != nil else {
+            AuthTelemetry.shared.report(
+                .siwaRevoke, code: "client.no_current_user", provider: "apple",
+                extra: ["asama": "oturum"])
+            return .atlandi("oturum")
+        }
         do {
             try await Auth.auth().revokeToken(withAuthorizationCode: kod)
             FunnelTelemetry.shared.authStep(.siwaRevoke, .ok, provider: "apple")

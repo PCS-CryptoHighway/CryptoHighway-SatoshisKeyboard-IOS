@@ -66,8 +66,12 @@ def main() -> int:
         hata.append("SiwaIptal revokeToken çağırmıyor")
     if "AuthTelemetry.isUserCancellation(" not in siwa or ".vazgecti" not in siwa:
         hata.append("SiwaIptal vazgeçmeyi ayırmıyor (iptal = silme durur)")
-    if "authStep(.siwaRevoke, .ok" not in siwa or "report(\n                .siwaRevoke" not in siwa and "report(.siwaRevoke" not in siwa:
-        hata.append("SiwaIptal telemetrisiz (ok/auth_fail yok → sessiz düşme)")
+    if "authStep(.siwaRevoke, .ok" not in siwa:
+        hata.append("SiwaIptal başarıyı huniye yazmıyor (siwa_revoke ok yok)")
+    # Her düşüş dalı AYRI raporlar: yetki (Apple sayfası) · revoke (Firebase) · oturum (currentUser yok).
+    for asama in ("yetki", "revoke", "oturum"):
+        if not re.search(r"report\(\s*\.siwaRevoke[^)]*\"asama\":\s*\"" + asama + r"\"", siwa, flags=re.S):
+            hata.append(f"SiwaIptal `{asama}` düşüşünü raporlamıyor (sessiz düşme)")
     baska = []
     for p in APP.rglob("*.swift"):
         if p == SIWA:
@@ -116,6 +120,20 @@ def main() -> int:
         hata.append("AuthViewModel.tazeAppleYetkiKodu yok")
     if 'case siwaRevoke = "siwa_revoke"' not in tel:
         hata.append("AuthStep.siwaRevoke tanımlı değil")
+
+    # 5. SDK tuzağı: currentUser nil → revokeToken completion'ı hiç dönmez (sonsuz await).
+    g2 = govde(siwa, "static func calistir(")
+    i_kapi, i_revoke = g2.find("Auth.auth().currentUser != nil"), g2.find("revokeToken(withAuthorizationCode:")
+    if i_kapi < 0 or i_revoke < 0 or i_kapi > i_revoke:
+        hata.append("SiwaIptal revoke'tan önce currentUser kapısı yok (SDK: nil'de completion dönmez → silme asılı)")
+
+    # 6. Silme ölçülebilir: account_delete enter (tuş) + ok (Firebase hesabı gitti).
+    if 'case accountDelete = "account_delete"' not in tel:
+        hata.append("AuthStep.accountDelete tanımlı değil (silme sayısı ölçülemez)")
+    if "authStep(.accountDelete, .enter)" not in govde(uvm, "func deleteAuthUser("):
+        hata.append("deleteAuthUser account_delete enter yok")
+    if "authStep(.accountDelete, .ok)" not in govde(uvm, "private func finishFirebaseDelete("):
+        hata.append("finishFirebaseDelete account_delete ok yok")
 
     if hata:
         print(f"🔴 SIWA İPTAL NÖBETİ: {len(hata)} ihlal")

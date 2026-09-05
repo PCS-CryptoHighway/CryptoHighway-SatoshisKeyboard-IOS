@@ -108,6 +108,10 @@ enum AuthStep: String {
     /// SIWA grant iptali hesap silmede (2026-09-05, HAT ⑯ · 18.9) — taze kod +
     /// `revokeToken`; `enter`/`ok` huniye, düşüş `auth_fail` (asama=yetki|revoke).
     case siwaRevoke = "siwa_revoke"
+    /// Hesap silme (2026-09-05, HAT ⑯): prod'da silinen hesap sayısı ÖLÇÜLEMİYORDU
+    /// (huni 20 olay adının hiçbiri silme değildi) — `enter` tuşta, `ok` Firebase
+    /// hesabı gittiğinde.
+    case accountDelete = "account_delete"
 }
 
 final class AuthTelemetry {

@@ -409,6 +409,8 @@ final class UserViewModel: ObservableObject {
             return
         }
 
+        FunnelTelemetry.shared.authStep(.accountDelete, .enter)
+
         // 0. SIWA İPTALİ (2026-09-05, HAT ⑯ · 18.9) — Apple-bağlı hesapta ÖNCE ve
         // Firebase kullanıcısı hâlâ oturumdayken: `revokeToken` idToken ister,
         // sunucu DELETE ise Firebase hesabını da siler. Vazgeçme = silme
@@ -573,6 +575,7 @@ final class UserViewModel: ObservableObject {
     /// DİRİLİRDİ.
     private func finishFirebaseDelete(wasAnonymous: Bool, onSuccess: (() -> Void)?) {
         isDeleteAuthUserLoading = false
+        FunnelTelemetry.shared.authStep(.accountDelete, .ok)
         if wasAnonymous {
             // B6 — silmek silmektir: bu açılışta otomatik misafir yaratımı
             // bastırılır + cihaz işaretleri temizlenir (silinen hesap taze
