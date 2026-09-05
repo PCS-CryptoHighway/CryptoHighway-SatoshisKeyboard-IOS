@@ -535,11 +535,23 @@ public final class RealTimeService: NSObject {
     }
 
     deinit {
-        closeInternal(
-            code: .normalClosure,
-            reason: "deinit",
-            userInitiated: true
-        )
+        // 20.31 — deinit tek erişimlidir; `closeInternal`ın kuyruk ön-koşuluna
+        // takılmasın diye temizlik satır içi (tek örnek singleton: pratikte koşmaz).
+        pingTask?.cancel()
+        receiveTask?.cancel()
+        reconnectTask?.cancel()
+        task?.cancel(with: .normalClosure, reason: "deinit".data(using: .utf8))
+    }
+
+    /// 20.31 (TSan 2026-09-05) — alan yazımları (`task` · `receiveTask` · `pingTask` ·
+    /// `reconnectTask` · `isConnecting` · `reconnectAttempt` · bayraklar) YALNIZ
+    /// `workQueue`da. Delegate kuyruğu / cooperative pool / completion'dan gelen her
+    /// yol hop eder. Kilitli gövdeler bu ön-koşulla başlar (Debug'da yanlış kuyruk =
+    /// o satırda durur; Release'de sıfır maliyet).
+    @inline(__always) private func kuyrukOnKosulu() {
+        #if DEBUG
+        dispatchPrecondition(condition: .onQueue(workQueue))
+        #endif
     }
 
     // MARK: Private
@@ -607,7 +619,9 @@ public final class RealTimeService: NSObject {
         // SKIPPED kontrolü var ama print log spam'i + workQueue dispatch overhead'i
         // önlemek için early-return.
         let currentState = statePublisher.value
-        if currentState == .connected || isConnecting {
+        // 20.31 — `isConnecting` workQueue'nun alanı; buradan (ana thread) okunmaz,
+        // aynı bilgi `.connecting` durumunda.
+        if currentState == .connected || currentState == .connecting {
             return
         }
         #if DEBUG
@@ -823,6 +837,7 @@ public final class RealTimeService: NSObject {
     /// Plan §61 — kuyruğu sırayla gönderir. YALNIZ workQueue içinden çağrılır.
     /// Socket ölmüşse kuyruk olduğu gibi kalır (bir sonraki bağlantıda dener).
     private func flushLFAOutboxLocked() {
+        kuyrukOnKosulu()
         guard !lfaOutbox.isEmpty else { return }
         guard task != nil, statePublisher.value == .connected else { return }
 
@@ -848,6 +863,7 @@ public final class RealTimeService: NSObject {
     // MARK: Connect/Close internals
 
     private func connectInternal() {
+        kuyrukOnKosulu()
         guard NetworkMonitor.shared.isConnected else {
             return
         }
@@ -869,8 +885,7 @@ public final class RealTimeService: NSObject {
             do {
                 let token = try await tokenProvider()
                 guard let url = Self.makeURL(with: token) else {
-                    self.isConnecting = false
-                    throw URLError(.badURL)
+                    throw URLError(.badURL)   // 20.31 — alan yazımı catch hop'unda
                 }
 
                 var request = URLRequest(url: url)
@@ -888,7 +903,7 @@ public final class RealTimeService: NSObject {
                     self.task = t
                     self.isConnecting = false
                     t.resume()
-                    self.startReceiveLoop()
+                    self.startReceiveLoop(task: t)
                     self.startPing()
                     // subscribeDesired() artık YALNIZCA urlSession didOpen delegate'inde —
                     // burada da çağırırsak presence/pcs topic'leri 2x gönderiliyor ve
@@ -900,8 +915,12 @@ public final class RealTimeService: NSObject {
                 #if DEBUG
                 print("🔴 WS connectInternal FAILED: \(error)")
                 #endif
-                self.isConnecting = false
-                self.handleFailure(error)
+                // 20.31 — cooperative pool'dan alan yazımı YOK: workQueue'ya hop.
+                self.workQueue.async { [weak self] in
+                    guard let self else { return }
+                    self.isConnecting = false
+                    self.handleFailureLocked(error, from: nil)
+                }
             }
         }
     }
@@ -911,6 +930,7 @@ public final class RealTimeService: NSObject {
         reason: String?,
         userInitiated: Bool
     ) {
+        kuyrukOnKosulu()
         statePublisher.send(.closing)
         stopPing()
         receiveTask?.cancel()
@@ -936,6 +956,7 @@ public final class RealTimeService: NSObject {
     // MARK: Subscribe helpers
 
     private func subscribeDesired() {
+        kuyrukOnKosulu()
         if desiredPresence {
             sendSubscribe(topics: [.presence], positionIds: nil)
         }
@@ -965,6 +986,7 @@ public final class RealTimeService: NSObject {
     }
 
     private func sendSubscribe(topics: [Topic], positionIds: [String]?) {
+        kuyrukOnKosulu()
         guard task != nil else {
             #if DEBUG
             print("🔴 WS sendSubscribe SKIPPED (no task) topics: \(topics.map { $0.rawValue })")
@@ -983,12 +1005,13 @@ public final class RealTimeService: NSObject {
     // MARK: Sending
 
     private func sendJSON<T: Encodable>(_ value: T) {
+        kuyrukOnKosulu()
         guard let t = self.task else { return }
         do {
             let data = try JSONEncoder().encode(value)
             guard let text = String(data: data, encoding: .utf8) else { return }
             t.send(.string(text)) { [weak self] error in
-                if let error { self?.handleFailure(error) }
+                if let error { self?.handleFailure(error, from: t) }
             }
         } catch {
             handleFailure(error)
@@ -997,8 +1020,12 @@ public final class RealTimeService: NSObject {
 
     // MARK: Receive
 
-    private func startReceiveLoop() {
+    private func startReceiveLoop(task t: URLSessionWebSocketTask) {
+        kuyrukOnKosulu()
         receiveTask?.cancel()
+        // 20.31 — soket BİR KEZ yakalanır; `self.task` cooperative pool'dan her karede
+        // OKUNMAZ (TSan: delegate kuyruğundaki `task = nil` ile yarışıyordu). Soket
+        // iptal edilince `receive()` zaten fırlatır → döngü doğal biter.
         receiveTask = Task { [weak self] in
             guard let self else { return }
             if case .connecting = self.statePublisher.value {
@@ -1007,7 +1034,6 @@ public final class RealTimeService: NSObject {
 
             while !Task.isCancelled {
                 do {
-                    guard let t = self.task else { break }
                     let msg = try await t.receive()
                     switch msg {
                     case .string(let text): self.handleText(text)
@@ -1020,7 +1046,7 @@ public final class RealTimeService: NSObject {
                     if (error as NSError).code == NSURLErrorCancelled && Task.isCancelled {
                         break
                     }
-                    self.handleFailure(error)
+                    self.handleFailure(error, from: t)
                     break
                 }
             }
@@ -1360,6 +1386,7 @@ public final class RealTimeService: NSObject {
     // MARK: Ping
 
     private func startPing() {
+        kuyrukOnKosulu()
         stopPing()
         guard config.pingInterval > 0 else { return }
         pingTask = Task { [weak self] in
@@ -1376,6 +1403,7 @@ public final class RealTimeService: NSObject {
     }
 
     private func stopPing() {
+        kuyrukOnKosulu()
         pingTask?.cancel()
         pingTask = nil
     }
@@ -1388,7 +1416,7 @@ public final class RealTimeService: NSObject {
                     return
                 }
                 t.sendPing { [weak self] error in
-                    if let error { self?.handleFailure(error) }
+                    if let error { self?.handleFailure(error, from: t) }
                     cont.resume()
                 }
             }
@@ -1398,6 +1426,7 @@ public final class RealTimeService: NSObject {
     // MARK: Reconnect
 
     private func scheduleReconnect() {
+        kuyrukOnKosulu()
         guard config.autoReconnect, !isUserInitiatedClose else { return }
 
         // İnternet yoksa reconnect deneme
@@ -1419,11 +1448,13 @@ public final class RealTimeService: NSObject {
             guard NetworkMonitor.shared.isConnected else {
                 return
             }
-            self.connectInternal()
+            // 20.31 — cooperative pool'dan alan yazımı YOK: workQueue'ya hop.
+            self.workQueue.async { [weak self] in self?.connectInternal() }
         }
     }
 
     private func nextBackoff() -> TimeInterval {
+        kuyrukOnKosulu()
         reconnectAttempt += 1
         let base: TimeInterval = 1.0
         return min(
@@ -1434,7 +1465,20 @@ public final class RealTimeService: NSObject {
 
     // MARK: Failure
 
-    private func handleFailure(_ error: Error) {
+    /// 20.31 — beş çağıran üç ayrı bağlamdan gelir (cooperative pool · URLSession
+    /// kuyruğu · workQueue); alan yazımları YALNIZ workQueue'da: hop + kilitli gövde.
+    /// `from:` = hatayı üreten soket. Artık sahibi olmadığımız bir sokete aitse
+    /// (aynı kapanışın ikinci kanalı / değiştirilmiş bayat soket) temizlik ZATEN
+    /// yapıldı → sessizce çık (ikinci `scheduleReconnect` = ikinci backoff artışı).
+    private func handleFailure(_ error: Error, from failed: URLSessionWebSocketTask? = nil) {
+        workQueue.async { [weak self] in
+            self?.handleFailureLocked(error, from: failed)
+        }
+    }
+
+    private func handleFailureLocked(_ error: Error, from failed: URLSessionWebSocketTask?) {
+        kuyrukOnKosulu()
+        if let failed, failed !== task { return }
         // İnternet yoksa hata loglamayı minimize et
         if !NetworkMonitor.shared.isConnected {
             statePublisher.send(.disconnected)
@@ -1503,12 +1547,17 @@ extension RealTimeService: URLSessionWebSocketDelegate {
         webSocketTask: URLSessionWebSocketTask,
         didOpenWithProtocol `protocol`: String?
     ) {
-        statePublisher.send(.connected)
+        // 20.31 — delegate kuyruğundan alan erişimi YOK: workQueue'ya hop; değiştirilmiş
+        // (bayat) soketin geç gelen open'ı kimlik kapısında düşer.
         // reconnectAttempt sıfırlaması ilk "subscribed" ack'ine taşındı — TCP/TLS
         // handshake "alive" demek değil. Server yarım saniye sonra connection'ı
         // reset ediyorsa backoff sıfırlanmamalı, aksi halde 1s → reset → 1s
         // fırtınası başlıyor.
-        subscribeDesired()
+        workQueue.async { [weak self] in
+            guard let self, webSocketTask === self.task else { return }
+            self.statePublisher.send(.connected)
+            self.subscribeDesired()
+        }
     }
 
     public func urlSession(
@@ -1518,20 +1567,29 @@ extension RealTimeService: URLSessionWebSocketDelegate {
         reason: Data?
     ) {
         let r = reason.flatMap { String(data: $0, encoding: .utf8) } ?? ""
-        task = nil
-        stopPing()
-        receiveTask?.cancel()
-        if isUserInitiatedClose {
-            statePublisher.send(.disconnected)
-        } else if isSessionReplaced {
-            // Server bizi intentionally replace etti — reconnect istemiyoruz.
-            // Flag'i sıfırla ki bir sonraki manual connect() normal çalışsın.
-            isSessionReplaced = false
-            isUserInitiatedClose = false
-            statePublisher.send(.disconnected)
-        } else {
-            statePublisher.send(.failed("closed: \(closeCode.rawValue) \(r)"))
-            scheduleReconnect()
+        // 20.31 (TSan 2026-09-05): bu gövde delegate kuyruğunda `task = nil` yazarken
+        // workQueue'daki `sendPing` aynı alanı okuyordu (31 kapanışın 1'inde yakalandı;
+        // sınıf: kilitsiz çift release = EXC_BAD_ACCESS). Hop + kimlik kapısı: `task`
+        // zaten nil'lenmişse (handleFailureLocked / closeInternal temizledi) ya da bu,
+        // değiştirilmiş ESKİ soketin geç kapanışıysa → çık. Bayraklar bir sonraki
+        // connect()/connectInternal'da zaten sıfırlanıyor.
+        workQueue.async { [weak self] in
+            guard let self, webSocketTask === self.task else { return }
+            self.task = nil
+            self.stopPing()
+            self.receiveTask?.cancel()
+            if self.isUserInitiatedClose {
+                self.statePublisher.send(.disconnected)
+            } else if self.isSessionReplaced {
+                // Server bizi intentionally replace etti — reconnect istemiyoruz.
+                // Flag'i sıfırla ki bir sonraki manual connect() normal çalışsın.
+                self.isSessionReplaced = false
+                self.isUserInitiatedClose = false
+                self.statePublisher.send(.disconnected)
+            } else {
+                self.statePublisher.send(.failed("closed: \(closeCode.rawValue) \(r)"))
+                self.scheduleReconnect()
+            }
         }
     }
 }
