@@ -105,6 +105,9 @@ enum AuthStep: String {
     /// CEVAPLANAMIYORDU. Prod: 36 kullanıcının 7'si `anonymous`, son 12
     /// kaydın 6'sı — yol canlı ve KULLANILIYOR, ama ölçüsüz.
     case guestBootstrap = "guest_bootstrap"
+    /// SIWA grant iptali hesap silmede (2026-09-05, HAT ⑯ · 18.9) — taze kod +
+    /// `revokeToken`; `enter`/`ok` huniye, düşüş `auth_fail` (asama=yetki|revoke).
+    case siwaRevoke = "siwa_revoke"
 }
 
 final class AuthTelemetry {

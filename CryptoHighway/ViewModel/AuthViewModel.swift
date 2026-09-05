@@ -804,29 +804,29 @@ final class AuthViewModel: ObservableObject {
         return hashed.compactMap { String(format: "%02x", $0) }.joined()
     }
 
-    // MARK: - SIWA Revocation (Apple 30 Haziran 2022 / Guideline 5.1.1(v))
+    // MARK: - SIWA iptali için TAZE yetki kodu (2026-09-05, HAT ⑯ · 18.9)
     //
-    // Hesap silmede Auth.revokeToken(withAuthorizationCode:) için Apple'ın
-    // authorizationCode'u gerekir. Kod tek kullanımlık + kısa ömürlü olduğu
-    // için hassas değildir; yine de silme akışında temizlenir (UserViewModel).
-    // Her Apple credential alımında (giriş + silme-reauth) tazelenir — silme
-    // anındaki en taze kod revoke'a gider.
-    static let siwaAuthCodeKey = "siwa.lastAuthCode"
-
-    private func stashAppleAuthorizationCode(
-        _ credential: ASAuthorizationAppleIDCredential
-    ) {
-        guard let codeData = credential.authorizationCode,
-            let code = String(data: codeData, encoding: .utf8)
-        else { return }
-        UserDefaults.standard.set(code, forKey: Self.siwaAuthCodeKey)
+    // Eski tasarım girişteki authorizationCode'u UserDefaults'ta saklıyordu
+    // (`siwa.lastAuthCode`): Apple kodu ~5 dk yaşar, silme dakikalar sonra
+    // gelir → bayat kod yanılsaması, revoke sessizce düşüyordu. Kod ARTIK
+    // SAKLANMAZ: silme anında Apple ile yeniden yetkilendirilir ve taze kod
+    // doğrudan `SiwaIptal.calistir`e verilir (Service/SiwaIptal.swift).
+    @MainActor
+    func tazeAppleYetkiKodu() async throws -> String {
+        let credential = try await appleKimligi(rawNonce: randomNonceString())
+        guard let veri = credential.authorizationCode,
+            let kod = String(data: veri, encoding: .utf8), !kod.isEmpty
+        else {
+            throw NSError(
+                domain: "AppleSignIn", code: -2,
+                userInfo: [NSLocalizedDescriptionKey: "Failed to get Apple authorization code"])
+        }
+        return kod
     }
 
-    // MARK: - Reauth Credentials (hesap silme için)
-
+    /// Apple yetkilendirme sayfası — reauth ve taze kod aynı yolu kullanır.
     @MainActor
-    func getAppleCredential() async throws -> OAuthCredential {
-        let rawNonce = randomNonceString()
+    private func appleKimligi(rawNonce: String) async throws -> ASAuthorizationAppleIDCredential {
         let appleIdProvider = ASAuthorizationAppleIDProvider()
         let request = appleIdProvider.createRequest()
         request.requestedScopes = [.fullName, .email]
@@ -842,20 +842,27 @@ final class AuthViewModel: ObservableObject {
             objc_setAssociatedObject(
                 authorizationController, "delegate", delegate, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
         }
+        guard let appleIDCredential = result.credential as? ASAuthorizationAppleIDCredential else {
+            throw NSError(
+                domain: "AppleSignIn", code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "Failed to get Apple credential"])
+        }
+        return appleIDCredential
+    }
 
-        guard
-            let appleIDCredential = result.credential as? ASAuthorizationAppleIDCredential,
-            let identityToken = appleIDCredential.identityToken,
+    // MARK: - Reauth Credentials (hesap silme için)
+
+    @MainActor
+    func getAppleCredential() async throws -> OAuthCredential {
+        let rawNonce = randomNonceString()
+        let appleIDCredential = try await appleKimligi(rawNonce: rawNonce)
+        guard let identityToken = appleIDCredential.identityToken,
             let idTokenString = String(data: identityToken, encoding: .utf8)
         else {
             throw NSError(
                 domain: "AppleSignIn", code: -1,
                 userInfo: [NSLocalizedDescriptionKey: "Failed to get Apple credential"])
         }
-
-        // Silme-reauth anındaki EN TAZE kod — revoke bunu kullanacak.
-        stashAppleAuthorizationCode(appleIDCredential)
-
         return OAuthProvider.appleCredential(
             withIDToken: idTokenString,
             rawNonce: rawNonce,
@@ -974,10 +981,6 @@ final class AuthViewModel: ObservableObject {
                     ]
                 )
             }
-
-            // SIWA revocation için authorizationCode sakla (taze oturumda
-            // reauth istenmeden silinen hesaplar da revoke edilebilsin).
-            stashAppleAuthorizationCode(appleIDCredential)
 
             // 3) Firebase credential: DOĞRU METOD
             let credential = OAuthProvider.appleCredential(

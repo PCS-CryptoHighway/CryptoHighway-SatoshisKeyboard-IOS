@@ -390,7 +390,13 @@ final class UserViewModel: ObservableObject {
     }
 
     //MARK: Delete Auth User
-    func deleteAuthUser(onSuccess: (() -> Void)? = nil) {
+    /// `appleKodu`: Apple-bağlı hesapta silme anında TAZE authorizationCode üretir
+    /// (`AuthViewModel.tazeAppleYetkiKodu`); nil ise SIWA iptali atlanır (yalnız
+    /// çağıran kimlik ekranı olmayan yollar için).
+    func deleteAuthUser(
+        appleKodu: (() async throws -> String)? = nil,
+        onSuccess: (() -> Void)? = nil
+    ) {
         isDeleteAuthUserLoading = true
         deleteAuthUserError = nil
         // Bayat bayrak yanlış çıkış kapısı çizer: yeni denemede sıfırlanır.
@@ -403,7 +409,30 @@ final class UserViewModel: ObservableObject {
             return
         }
 
-        // 1. Backend'den silmeyi dene
+        // 0. SIWA İPTALİ (2026-09-05, HAT ⑯ · 18.9) — Apple-bağlı hesapta ÖNCE ve
+        // Firebase kullanıcısı hâlâ oturumdayken: `revokeToken` idToken ister,
+        // sunucu DELETE ise Firebase hesabını da siler. Vazgeçme = silme
+        // yapılmaz, hiçbir şey silinmedi. Yetki/revoke düşerse silme sürer
+        // (telemetrili). Bkz. Service/SiwaIptal.swift.
+        if FirebaseAuthService.shared.currentUserProviderIDs.contains("apple.com"),
+            let appleKodu
+        {
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let sonuc = await SiwaIptal.calistir(kodAl: appleKodu)
+                if sonuc == .vazgecti {
+                    self.isDeleteAuthUserLoading = false
+                    return
+                }
+                self.sunucuSil(id: id, onSuccess: onSuccess)
+            }
+            return
+        }
+        sunucuSil(id: id, onSuccess: onSuccess)
+    }
+
+    // 1. Backend'den silmeyi dene
+    private func sunucuSil(id: String, onSuccess: (() -> Void)?) {
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
@@ -443,32 +472,10 @@ final class UserViewModel: ObservableObject {
 
     // Yardımcı Fonksiyon: Firebase Silme
     private func deleteFirebaseAccount(onSuccess: (() -> Void)?) {
-        // SIWA REVOCATION (Apple 30 Haziran 2022 / Guideline 5.1.1(v)) —
-        // Apple girişli kullanıcıda Firebase delete'ten ÖNCE Sign in with
-        // Apple grant'ı revoke edilir; aksi hâlde Ayarlar > Apple ID
-        // listesinde grant canlı kalır (reviewer kontrol eder). Non-fatal:
-        // revoke düşerse silme DEVAM eder. Google/email/misafirde kod
-        // olmaz, sessiz atlanır. Kod tek kullanımlık → her iki dalda da
-        // UserDefaults'tan temizlenir.
-        if FirebaseAuthService.shared.currentUserProviderIDs.contains("apple.com"),
-            let authCode = UserDefaults.standard.string(
-                forKey: AuthViewModel.siwaAuthCodeKey)
-        {
-            UserDefaults.standard.removeObject(forKey: AuthViewModel.siwaAuthCodeKey)
-            Auth.auth().revokeToken(withAuthorizationCode: authCode) { [weak self] error in
-                if let error {
-                    // Non-fatal (kod süresi dolmuş olabilir); log yeter.
-                    #if DEBUG
-                    print("SIWA revoke failed (non-fatal): \(error.localizedDescription)")
-                    #endif
-                }
-                Task { @MainActor [weak self] in
-                    self?.performFirebaseDelete(onSuccess: onSuccess)
-                }
-            }
-            return
-        }
-        UserDefaults.standard.removeObject(forKey: AuthViewModel.siwaAuthCodeKey)
+        // SIWA iptali ARTIK BURADA DEĞİL (2026-09-05, HAT ⑯ · 18.9): girişte
+        // saklanan kod bayattı ve Firebase kullanıcısı sunucu tarafından zaten
+        // silinmişti → eski `revokeToken` iki nedenle düşüyordu. İptal
+        // `deleteAuthUser` başında, taze kodla (SiwaIptal). Tek yer.
         performFirebaseDelete(onSuccess: onSuccess)
     }
 

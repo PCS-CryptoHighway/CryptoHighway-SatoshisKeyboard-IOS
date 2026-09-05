@@ -558,7 +558,9 @@ struct AccountInfo: View {
                 // Yuva boşalır ki hata alert'i / reauth sheet'i AccountInfo
                 // üzerinde gerçekten sunulabilsin.
                 aktifSheet = nil
-                userVM.deleteAuthUser {
+                // 18.9 — Apple-bağlı hesapta silme, Apple sayfasında yeniden
+                // yetkilendirmeyle başlar (taze kod → grant iptali).
+                userVM.deleteAuthUser(appleKodu: { try await authVM.tazeAppleYetkiKodu() }) {
                     SessionManager.shared.signOut()
                 }
             }
