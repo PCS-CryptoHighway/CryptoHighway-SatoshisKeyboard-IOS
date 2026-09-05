@@ -3106,9 +3106,9 @@
 "orders.hub.closesIn" = "CLOSES IN %@";
 "orders.hub.belongBody" = "Own BUSHIDŌ, TEMPEST or TETSU pieces and you belong — your play feeds the collective.";
 "forge.selectItem" = "Select an item to forge";
-"forge.need.standard" = "Need another %@ at %@ to burn as material.";
-"forge.need.tierFloor" = "Need another %@ at %@ +0 to burn as material.";
-"forge.need.twoOptions" = "Need another %@ at %@ +0 (Tier Floor) or %@ +%d (+50%% bonus) to burn as material.";
+"forge.need.standard" = "Need another %2$@ at %1$@ to burn as material.";
+"forge.need.tierFloor" = "Need another %2$@ at %1$@ +0 to burn as material.";
+"forge.need.twoOptions" = "Need another %4$@ at %1$@ +0 (Tier Floor) or %2$@ +%3$d (+50%% bonus) to burn as material.";
 "forge.tierUpgrade" = "TIER UPGRADE!";
 "events.cal.liveNow" = "LIVE NOW";
 "events.cal.startingSoon" = "STARTING SOON";
