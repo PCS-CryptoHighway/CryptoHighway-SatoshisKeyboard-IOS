@@ -572,8 +572,18 @@ final class FunnelTelemetry {
     }
 
     /// Toplu props ile TEK olay — tap başına olay YASAK (120 Hz bütçesi).
+    ///
+    /// ZARF v2 (2026-09-05, 20.30): eski `peak` alanı cihazın TÜM-ZAMAN rekoruydu
+    /// (rekorla tohumlanan `runningPeak`) ve `min(·, 99_999_999)` ile kırpılıyordu —
+    /// GODLIKE kademesinin son değeri; ≥1e8 rekorlu 12 cihaz 2386 satır boyunca
+    /// aynı sayıyı gönderdi ("dolu alan ≠ doğru değer"). Şimdi:
+    ///   `peak` = BU OTURUMUN zirvesi (0'dan/giriş combosundan başlar)
+    ///   `rec`  = cihaz rekoru (Sensei Memory; kırpma YOK, Int64 ≤19 hane)
+    ///   `tier` = rekorun ComboTier basamağı (0 idle … 10 absolute) — kırpma yerine sınıflama
+    ///   `v`    = "2" (eski donuk satırlar karneden ayrılsın)
+    /// `taps` yalnız NORMAL tap sayar (dash/ulti/pasif değil) — "0 tap" = "0 normal tap".
     @MainActor
-    func lfaSessionEnd(peakCombo: Int) {
+    func lfaSessionEnd(sessionPeak: Int, record: Int) {
         guard let started = Self.lfaSessionStartedAt else { return }
         Self.lfaSessionStartedAt = nil
         let seconds = Int(ProcessInfo.processInfo.systemUptime - started)
@@ -583,7 +593,10 @@ final class FunnelTelemetry {
             props: [
                 "sec": String(max(0, min(seconds, 86_400))),
                 "taps": String(max(0, min(taps, 999_999))),
-                "peak": String(max(0, min(peakCombo, 99_999_999))),
+                "peak": String(max(0, sessionPeak)),
+                "rec": String(max(0, record)),
+                "tier": String(ComboTier.forCombo(max(0, record)).rawValue),
+                "v": "2",
             ]
         )
     }

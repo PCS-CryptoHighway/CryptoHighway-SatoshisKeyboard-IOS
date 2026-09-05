@@ -440,6 +440,12 @@ struct LFAPlayView: View {
     @State private var runningPeak: Int = 0
     @State private var senseiRememberedPeak: Int = 0
     @State private var surpassRitualShown: Bool = false
+    // 20.30 (2026-09-05) — BU OTURUMUN zirvesi, rekorla TOHUMLANMAZ. `runningPeak`
+    // Sensei Memory için rekorla başlar; telemetriye o gidince "peak" oturum
+    // değil tüm-zaman rekoruydu (77/77 install'da hiç düşmüyordu, ≥1e8 rekorlu
+    // cihazlarda 99999999'a donuyordu). Salt telemetri sayacı — mekanik/rekor/
+    // ritüel bit-for-bit aynı; `lfaPeakCombo` yazıcısı eklenmedi.
+    @State private var sessionPeak: Int = 0
 
     private let haptic = UIImpactFeedbackGenerator(style: .medium)
     private let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
@@ -732,6 +738,7 @@ struct LFAPlayView: View {
             // etti) bu oturumda 'geçmedin' → ritüeli bastır (anlatı-bütünlüğü).
             senseiRememberedPeak = UserDefaults.standard.integer(forKey: "lfaPeakCombo")
             runningPeak = max(lastComboValue, senseiRememberedPeak)
+            sessionPeak = lastComboValue  // 20.30 — oturum zirvesi girişteki combodan başlar, rekordan değil
             surpassRitualShown = lastComboValue > senseiRememberedPeak
 
             if lfaStore.items.isEmpty {
@@ -791,7 +798,9 @@ struct LFAPlayView: View {
             // Oturum ÖZETİ — TEK olay, toplu props (süre / tap / zirve).
             // Tap başına olay YASAK (120 Hz / 8.33 ms bütçesi): sayaç zaten
             // bellekte tutuluyor, burada yalnız okunuyor. Yan etkisiz.
-            FunnelTelemetry.shared.lfaSessionEnd(peakCombo: runningPeak)
+            // 20.30 — oturum zirvesi (`sessionPeak`) ve rekor (`runningPeak`) AYRI;
+            // zarf v2 kırpma yerine sınıflar (ComboTier).
+            FunnelTelemetry.shared.lfaSessionEnd(sessionPeak: sessionPeak, record: runningPeak)
             var snap = Transaction()
             snap.disablesAnimations = true
             withTransaction(snap) {
@@ -865,6 +874,9 @@ struct LFAPlayView: View {
             if delta > 0 && !didBanner { spawnDamageBurst(amount: delta) }
             // Sensei Memory — oturum zirvesi birikimi (salt in-memory).
             if v > runningPeak { runningPeak = v }
+            // 20.30 — telemetri oturum zirvesi; üstteki satırla aynı sınıf TEK Int
+            // karşılaştırması (sıcak yol: her combo değişimi). Disk/olay yok.
+            if v > sessionPeak { sessionPeak = v }
             // K2 İLK İZ (APS) — oyuncu sayacı İLK KEZ gerçekten yaşarken
             // (APS ≥ 3) tek kapsül: "SANİYEDEKİ VURUŞ". Guard ilk atıştan
             // sonra kalıcı düşer — tap-frekansında sıfır ek maliyet.
