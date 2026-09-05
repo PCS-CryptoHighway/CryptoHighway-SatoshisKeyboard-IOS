@@ -77,7 +77,7 @@ def main() -> int:
         if "99_999_999" in g or "99999999" in g:
             hata.append("lfaSessionEnd kırpma sabiti geri gelmiş (donma)")
         for alan in ('"peak": String(max(0, sessionPeak))', '"rec": String(max(0, record))',
-                     '"tier": String(ComboTier.forCombo(max(0, record)).rawValue)', '"v": "2"'):
+                     '"tier": String(ComboTier.forCombo(max(0, record)).rawValue)', '"v": "3"'):
             if alan not in g:
                 hata.append(f"zarf alanı yok: {alan.split(':')[0]}")
     if "func lfaSessionEnd(sessionPeak: Int, record: Int)" not in fun:

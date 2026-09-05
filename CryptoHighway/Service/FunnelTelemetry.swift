@@ -588,17 +588,25 @@ final class FunnelTelemetry {
         Self.lfaSessionStartedAt = nil
         let seconds = Int(ProcessInfo.processInfo.systemUptime - started)
         let taps = Self.coreActionCount - Self.lfaSessionBaseActions
-        emit(
-            .lfaSessionEnd,
-            props: [
-                "sec": String(max(0, min(seconds, 86_400))),
-                "taps": String(max(0, min(taps, 999_999))),
-                "peak": String(max(0, sessionPeak)),
-                "rec": String(max(0, record)),
-                "tier": String(ComboTier.forCombo(max(0, record)).rawValue),
-                "v": "2",
-            ]
-        )
+        // 20.35 (2026-09-06) — kuyruk sayaçları: `qf` kopuklukta birikip sonradan giden
+        // vuruş, `qd` 25 s+ eski diye düşen vuruş. Prod'da "kopukluk sonrası patlama"
+        // ilk kez ÖLÇÜLÜR olur (Release'de iz yoktu). Sayaç RealTime kuyruğundan
+        // asenkron okunur; olay sayaçla birlikte atılır.
+        RealTimeCenter.shared.lfaOutboxSayaclariniAlVeSifirla { [weak self] flushed, dropped in
+            self?.emit(
+                .lfaSessionEnd,
+                props: [
+                    "sec": String(max(0, min(seconds, 86_400))),
+                    "taps": String(max(0, min(taps, 999_999))),
+                    "peak": String(max(0, sessionPeak)),
+                    "rec": String(max(0, record)),
+                    "tier": String(ComboTier.forCombo(max(0, record)).rawValue),
+                    "qf": String(max(0, min(flushed, 999_999))),
+                    "qd": String(max(0, min(dropped, 999_999))),
+                    "v": "3",
+                ]
+            )
+        }
     }
 
     /// TAP YOLU. Ana thread. Tek `&+=` + tek `Bool` karşılaştırması; disk

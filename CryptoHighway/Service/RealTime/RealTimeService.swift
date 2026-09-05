@@ -609,6 +609,29 @@ public final class RealTimeService: NSObject {
     /// haklı olarak flag'ler. 25sn'den eski tap gerçekten kayıptır; sessizce
     /// düşer (o kadar uzun kopmada zaten oyun oynanmıyor).
     private let lfaOutboxMaxAgeMs: Double = 25_000
+    /// 20.35 (2026-09-06) — biriken vuruşlar sunucuya İNSAN TEMPOSUYLA akar: orijinal
+    /// tap aralıkları korunur, [taban, tavan] ms'ye kırpılır. Tek seferde patlatılırsa
+    /// sunucu (varış zamanıyla sayan APS/CADENCE kapıları) makine görür → bayrak →
+    /// koşu sıralamaya girmez. Taban 8 ms'nin ALTINDA olmamalı (CADENCE jitter eşiği),
+    /// tavan uzun duraklamaları sıkıştırır (replay kopukluktan uzun sürmesin).
+    private let lfaReplayGapMinMs: Double = 12
+    private let lfaReplayGapMaxMs: Double = 400
+    /// Oturum özetine giden sayaçlar (ölçüm: kaç vuruş kuyruktan gitti, kaçı 25 s+ eski
+    /// diye düştü). `FunnelTelemetry.lfaSessionEnd` okur ve sıfırlar.
+    private(set) var lfaOutboxFlushedCount = 0
+    private(set) var lfaOutboxDroppedCount = 0
+
+    /// Oturum sonu ölçümü: (kuyruktan giden, 25 s+ eski diye düşen) → sıfırlar.
+    /// workQueue'da okunur; çağıran `completion`ı ana thread'de alır.
+    public func lfaOutboxSayaclariniAlVeSifirla(_ completion: @escaping (Int, Int) -> Void) {
+        workQueue.async { [weak self] in
+            guard let self else { completion(0, 0); return }
+            let f = self.lfaOutboxFlushedCount, d = self.lfaOutboxDroppedCount
+            self.lfaOutboxFlushedCount = 0
+            self.lfaOutboxDroppedCount = 0
+            DispatchQueue.main.async { completion(f, d) }
+        }
+    }
 
     // MARK: Public API
 
@@ -828,14 +851,20 @@ public final class RealTimeService: NSObject {
                 return
             }
 
-            // Bağlantı var: önce birikmiş kuyruk, sonra bu tap → sıra korunur.
+            // Bağlantı var: önce birikmiş kuyruk (insan temposuyla akar), sonra bu
+            // tap → canlı tap replay'i BEKLEMEZ (sunucu sıraya bakmaz). Gönderim
+            // hatasında tap kuyruğa geri döner (20.36).
             self.flushLFAOutboxLocked()
-            self.sendJSON(msg)
+            self.sendLFAJSONLocked(msg)
         }
     }
 
     /// Plan §61 — kuyruğu sırayla gönderir. YALNIZ workQueue içinden çağrılır.
     /// Socket ölmüşse kuyruk olduğu gibi kalır (bir sonraki bağlantıda dener).
+    ///
+    /// 20.35 (2026-09-06) — ARTIK TEK SEFERDE PATLATMAZ: `replayLocked` biriken
+    /// vuruşları orijinal aralıklarıyla (kırpılmış) akıtır. Canlı tap'ler beklemez
+    /// (sunucu zaman damgasına göre sıralamaz; combo toplamı sıradan bağımsız).
     private func flushLFAOutboxLocked() {
         kuyrukOnKosulu()
         guard !lfaOutbox.isEmpty else { return }
@@ -848,15 +877,59 @@ public final class RealTimeService: NSObject {
         // Göndermek boşuna: server `return` eder, sadece warn log üretir.
         let nowMs = Date().timeIntervalSince1970 * 1000
         let pending = queued.filter { nowMs - $0.payload.timestamp <= lfaOutboxMaxAgeMs }
+        let dropped = queued.count - pending.count
+        lfaOutboxDroppedCount += dropped
+        lfaOutboxFlushedCount += pending.count
 
         #if DEBUG
-        let dropped = queued.count - pending.count
-        print("🟢 LFA outbox FLUSH — \(pending.count) tap gönderiliyor"
+        print("🟢 LFA outbox REPLAY — \(pending.count) tap insan temposuyla"
               + (dropped > 0 ? " (\(dropped) tap 25sn+ eski, düşürüldü)" : ""))
         #endif
 
-        for msg in pending {
-            sendJSON(msg)
+        replayLocked(pending, index: 0)
+    }
+
+    /// 20.35 — `pending[index]`i gönderir, sonrakini orijinal aralık kadar sonra
+    /// (workQueue.asyncAfter) planlar. Bağlantı yeniden düşerse kalanlar kuyruğun
+    /// BAŞINA geri döner (sıra korunur; bir sonraki flush yeniden oynatır).
+    private func replayLocked(_ pending: [LFAActionMessage], index: Int) {
+        kuyrukOnKosulu()
+        guard index < pending.count else { return }
+        guard task != nil, statePublisher.value == .connected else {
+            lfaOutbox.insert(contentsOf: pending[index...], at: 0)
+            return
+        }
+        sendLFAJSONLocked(pending[index])
+        let next = index + 1
+        guard next < pending.count else { return }
+        let ham = pending[next].payload.timestamp - pending[index].payload.timestamp
+        let gapMs = min(lfaReplayGapMaxMs, max(lfaReplayGapMinMs, ham))
+        workQueue.asyncAfter(deadline: .now() + .milliseconds(Int(gapMs))) { [weak self] in
+            self?.replayLocked(pending, index: next)
+        }
+    }
+
+    /// LFA mesajı gönderimi: hata olursa mesaj KAYBOLMAZ, kuyruğun başına döner
+    /// (20.36 — el sıkışma/kopuş penceresinde `t.send` hatası tap'i sessizce yutuyordu).
+    private func sendLFAJSONLocked(_ msg: LFAActionMessage) {
+        kuyrukOnKosulu()
+        guard let t = self.task else {
+            lfaOutbox.insert(msg, at: 0)
+            return
+        }
+        do {
+            let data = try JSONEncoder().encode(msg)
+            guard let text = String(data: data, encoding: .utf8) else { return }
+            t.send(.string(text)) { [weak self] error in
+                guard let error else { return }
+                self?.workQueue.async { [weak self] in
+                    guard let self else { return }
+                    if self.lfaOutbox.count < self.lfaOutboxCap { self.lfaOutbox.insert(msg, at: 0) }
+                    self.handleFailureLocked(error, from: t)
+                }
+            }
+        } catch {
+            handleFailure(error)
         }
     }
 
@@ -1028,9 +1101,11 @@ public final class RealTimeService: NSObject {
         // iptal edilince `receive()` zaten fırlatır → döngü doğal biter.
         receiveTask = Task { [weak self] in
             guard let self else { return }
-            if case .connecting = self.statePublisher.value {
-                self.statePublisher.send(.connected)
-            }
+            // 20.36 (2026-09-06) — `.connected` BURADA gönderilmez: soket henüz
+            // açılmamışken durum "bağlı" olunca el sıkışma penceresindeki tap'ler
+            // outbox yerine doğrudan `t.send`e gidip sessizce kayboluyordu. Durum
+            // yalnız `didOpenWithProtocol` hop'unda `.connected` olur; o ana dek
+            // tap'ler kuyrukta bekler ve açılışta insan temposuyla akar.
 
             while !Task.isCancelled {
                 do {
@@ -1618,6 +1693,7 @@ public final class RealTimeCenter {
 
     public func connect() { service.connect() }
     public func disconnect() { service.disconnect() }
+    public func lfaOutboxSayaclariniAlVeSifirla(_ completion: @escaping (Int, Int) -> Void) { service.lfaOutboxSayaclariniAlVeSifirla(completion) }
     public func reconnect() { service.reconnect() }
 
     public func subscribePresence() { service.subscribePresence() }
