@@ -1101,6 +1101,8 @@
 "Feedback" = "Feedback";
 "Ambience" = "Ambience";
 "account.delete.confirm.subscriptionWarning" = "Active subscriptions are NOT cancelled by deleting your account — manage them in Settings → Apple ID → Subscriptions.";
+"account.delete.confirm.appleStep" = "Because you signed in with Apple, Apple will ask you to confirm first — that removes the sign-in link from your Apple Account as well.";
+"account.delete.appleNotVerified" = "Apple verification wasn't completed. Your account was not deleted.";
 "Error" = "Error";
 "An unknown error occurred." = "An unknown error occurred.";
 "Sign-Up Failed" = "Sign-Up Failed";

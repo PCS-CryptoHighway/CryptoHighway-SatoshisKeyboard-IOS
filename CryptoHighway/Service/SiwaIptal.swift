@@ -51,8 +51,14 @@ enum SiwaIptal {
         do {
             kod = try await kodAl()
         } catch {
-            // Vazgeçme hata değildir (oauth dalıyla aynı kural) — sessiz, silme durur.
-            if AuthTelemetry.isUserCancellation(error) { return .vazgecti }
+            // Vazgeçme hata değildir (oauth dalıyla aynı kural) ama SESSİZ DE DEĞİLDİR:
+            // Apple 1001 her zaman "kullanıcı kapattı" değil (App ID kayıt arızası
+            // "Sign Up Not Completed" da 1001 döner — çürütme paneli 09-05). Huniye
+            // `blocked` yazılır ki `enter` var / `ok` yok satırı yorumsuz kalmasın.
+            if AuthTelemetry.isUserCancellation(error) {
+                FunnelTelemetry.shared.authStep(.siwaRevoke, .blocked, provider: "apple")
+                return .vazgecti
+            }
             AuthTelemetry.shared.report(
                 .siwaRevoke, error: error, provider: "apple", extra: ["asama": "yetki"])
             return .atlandi("yetki")

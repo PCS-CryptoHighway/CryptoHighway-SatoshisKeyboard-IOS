@@ -417,21 +417,31 @@ final class UserViewModel: ObservableObject {
         // yapılmaz, hiçbir şey silinmedi. Yetki/revoke düşerse silme sürer
         // (telemetrili). Bkz. Service/SiwaIptal.swift.
         if FirebaseAuthService.shared.currentUserProviderIDs.contains("apple.com"),
-            let appleKodu
+            !siwaIptalTamam, let appleKodu
         {
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 let sonuc = await SiwaIptal.calistir(kodAl: appleKodu)
                 if sonuc == .vazgecti {
                     self.isDeleteAuthUserLoading = false
+                    // Sessiz dönüş "silme hiçbir şey yapmıyor" görünürdü; 1001 kullanıcı
+                    // iptali olmayabilir de. Tek cümle: doğrulama olmadı, hesap duruyor.
+                    self.deleteAuthUserError = AppLocale.t("account.delete.appleNotVerified")
                     return
                 }
+                // Sunucu silmesi düşüp oyuncu "Retry" derse Apple sayfası bir daha
+                // açılmasın, grant yeniden doğup ikinci kez iptal edilmesin.
+                if sonuc == .tamam { self.siwaIptalTamam = true }
                 self.sunucuSil(id: id, onSuccess: onSuccess)
             }
             return
         }
         sunucuSil(id: id, onSuccess: onSuccess)
     }
+
+    /// Bu oturumda Apple grant'ı zaten iptal edildi (silme zincirinin sunucu adımı
+    /// düşüp yeniden denendiğinde ikinci Apple istemi/iptal olmasın).
+    private var siwaIptalTamam = false
 
     // 1. Backend'den silmeyi dene
     private func sunucuSil(id: String, onSuccess: (() -> Void)?) {

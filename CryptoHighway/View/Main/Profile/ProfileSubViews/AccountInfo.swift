@@ -549,7 +549,11 @@ struct AccountInfo: View {
                 description:
                     AppLocale.t("account.delete.confirm.body")
                     + "\n\n"
-                    + AppLocale.t("account.delete.confirm.subscriptionWarning"),
+                    + AppLocale.t("account.delete.confirm.subscriptionWarning")
+                    // 18.9 — Apple-bağlı hesapta Apple sayfası açılacak; onay metni
+                    // bunu ÖNCEDEN söyler (sürpriz istem = güvensizlik).
+                    + (FirebaseAuthService.shared.currentUserProviderIDs.contains("apple.com")
+                        ? "\n\n" + AppLocale.t("account.delete.confirm.appleStep") : ""),
                 actionButtonName: "Apply",
                 sheetHeight: 300
             ) {

@@ -68,6 +68,10 @@ def main() -> int:
         hata.append("SiwaIptal vazgeçmeyi ayırmıyor (iptal = silme durur)")
     if "authStep(.siwaRevoke, .ok" not in siwa:
         hata.append("SiwaIptal başarıyı huniye yazmıyor (siwa_revoke ok yok)")
+    if "authStep(.siwaRevoke, .blocked" not in siwa:
+        hata.append("SiwaIptal vazgeçmeyi huniye yazmıyor (1001 her zaman kullanıcı iptali değil — sessiz)")
+    if 'AppLocale.t("account.delete.appleNotVerified")' not in uvm:
+        hata.append("vazgeçmede oyuncuya mesaj yok ('silme hiçbir şey yapmıyor' görünür)")
     # Her düşüş dalı AYRI raporlar: yetki (Apple sayfası) · revoke (Firebase) · oturum (currentUser yok).
     for asama in ("yetki", "revoke", "oturum"):
         if not re.search(r"report\(\s*\.siwaRevoke[^)]*\"asama\":\s*\"" + asama + r"\"", siwa, flags=re.S):
