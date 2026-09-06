@@ -3,18 +3,22 @@ import AuthenticationServices
 import UIKit
 
 class AppleSignInDelegate: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
-    private let continuation: CheckedContinuation<ASAuthorization, Error>
+    // 20.47 — `didCompleteWithAuthorization` ve `didCompleteWithError` sözleşme
+    // gereği birbirini dışlar, ama ikisi de gelirse (ya da biri iki kez)
+    // `CheckedContinuation` uygulamayı ÖLDÜRÜR. Aynı şeklin kayıtlı kurbanı
+    // `RealTimeService.sendPing`di; ikizini de sarmalıyoruz.
+    private let devam: TekAtisDevami<ASAuthorization, Error>
 
-    init(continuation: CheckedContinuation<ASAuthorization, Error>) {
-        self.continuation = continuation
+    init(devam: TekAtisDevami<ASAuthorization, Error>) {
+        self.devam = devam
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
-        continuation.resume(returning: authorization)
+        devam.dondur(authorization)
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
-        continuation.resume(throwing: error)
+        devam.firlat(error)
     }
 
     /// Apple oturum sayfasının SUNULACAĞI pencere.
