@@ -312,7 +312,15 @@ final class SessionManager: ObservableObject {
         // bağlama/kayıt gürültüsünü zaten yutuyor: misafir→hesap bağlama uid'i
         // KORUDUĞU için bağlanan misafirin ilerlemesi silinmez. Çıkışta DEĞİL,
         // uid DEĞİŞİNCE siler — kendi hesabına dönen oyuncu rekorunu bulur.
-        HesapKapsami.hesapDegistiyseTemizle(uid: user.uid)
+        if HesapKapsami.hesapDegistiyseTemizle(uid: user.uid) > 0 {
+            // Hesap DEĞİŞTİ: rekor tohumlaması yeniden koşmalı, yoksa yeni
+            // hesap öncekinin çektiği değerlerle kalırdı (20.46 × 20.33).
+            RekorDefteri.sifirla()
+        }
+        // 20.46 — tüm-zamanlar rekoru SUNUCUDAN tohumlanır (`max(yerel, sunucu)`).
+        // Yeni cihazda rekor GELİR; 20.46 öncesi kazanılmış yerel rekor bir kez
+        // sunucuya TAŞINIR. Hiçbir dalda yerel değer küçülmez.
+        RekorDefteri.esitle(uid: user.uid)
 
         // ÖNEMLİ: isEmailVerified değeri sık sık stale olur.
         // Bu yüzden oturum değiştiğinde veya kullanıcı Verify ekranından döndüğünde reload et.

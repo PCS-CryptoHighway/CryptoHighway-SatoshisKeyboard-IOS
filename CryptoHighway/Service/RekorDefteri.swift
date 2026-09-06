@@ -1,0 +1,120 @@
+//
+//  RekorDefteri.swift
+//  CryptoHighway
+//
+//  TÜM-ZAMANLAR REKORU TAŞINIR — 20.46 (2026-09-06)
+//  ================================================
+//  20.33 rekoru HESABA bağladı (cihazda hesap değişince yerel izler silinir)
+//  ama TAŞINABİLİR yapmadı: rekor hâlâ `UserDefaults`ta yaşıyordu. Telefon
+//  değişince, uygulama silinip kurulunca ya da ikinci cihazdan girilince
+//  oyuncunun tüm-zamanlar zinciri GELMİYORDU. Zorluk mülkiyet kanıtıdır
+//  (TME öğretisi) — mülk taşınabilmelidir.
+//
+//  ═══ NE YAPAR ════════════════════════════════════════════════════════════
+//  Girişten sonra BİR KEZ:
+//    1. `GET /users/me/records` — hesabın sunucudaki rekorları.
+//    2. Yerel değerle KARŞILAŞTIR: `max(yerel, sunucu)` yerele yazılır
+//       (yeni cihazda rekor GELİR).
+//    3. Yerel DAHA BÜYÜKSE (20.46 öncesi kazanılmış rekor) `POST
+//       /users/me/records/seed` ile bir kez taşınır. Sunucu yalnız YÜKSELTİR
+//       (`GREATEST`) ve `client` damgalar.
+//
+//  ⚠ REKOR DÜŞMEZ: hiçbir dalda yerel değer küçültülmez. Sunucu boş dönerse
+//    (yeni hesap, ağ yok) yerel değer OLDUĞU GİBİ kalır — "sunucu boş" ile
+//    "rekor yok" aynı şey değildir ([[feedback_vakum_basari]]).
+//
+//  ⚠ EKONOMİYE DOKUNMAZ: bu sayı ödül/fiyat/sıralama üretmez. Sıralama
+//    sunucunun kendi çiğ APS'sidir ve DEĞİŞMEDİ. Rekor satılmaz.
+//
+//  ⚠ LFA MEKANİĞİ DONUK: `lfaPeakCombo` yazıcı sayısı (2) DEĞİŞMEZ — bu
+//    dosya bir TOHUMLAYICIdır, oyun içi yazıcı değildir
+//    (`combo_merdiveni_sicili_guard` + `lfa_oturum_zirvesi_guard` yerinde).
+//
+import Combine
+import Foundation
+
+enum RekorDefteri {
+
+    /// Sunucu anahtarı → cihaz anahtarı. Kapalı küme; sunucudaki
+    /// `REKOR_ANAHTARLARI` ile birebir.
+    static let esleme: [String: String] = [
+        "lfa.peakCombo": "lfaPeakCombo",
+        "lfa.bestScore": "lfaAllTimeBestScore",
+    ]
+
+    private static let client = APIClient()
+    private static var cancellables = Set<AnyCancellable>()
+    /// Oturum başına tek atış — `evaluate` her token yenilemesinde koşar.
+    private static var esitlenenUid: String?
+
+    struct RekorYaniti: Decodable { let records: [String: String] }
+
+    /// Girişten sonra çağrılır. Aynı uid için ikinci kez koşmaz.
+    static func esitle(uid: String) {
+        guard esitlenenUid != uid else { return }
+        esitlenenUid = uid
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<RekorYaniti, Error> in
+                let endpoint = Endpoint(path: "/users/me/records", method: .GET)
+                return client.send(
+                    endpoint,
+                    body: Optional<EmptyRequestBody>.none,
+                    additionalHeaders: ["Authorization": "Bearer \(token)"]
+                )
+                .mapError { $0 as Error }
+                .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { sonuc in
+                if case .failure = sonuc {
+                    // Sessiz düş AMA yerel rekor BOZULMAZ: bir sonraki girişte
+                    // yeniden denenir (tek-atış bayrağı uid başına).
+                    esitlenenUid = nil
+                }
+            } receiveValue: { yanit in
+                tohumla(sunucudan: yanit.records)
+            }
+            .store(in: &cancellables)
+    }
+
+    /// `max(yerel, sunucu)` — iki yönlü, ikisi de yalnız YÜKSELTİR.
+    private static func tohumla(sunucudan: [String: String]) {
+        let d = UserDefaults.standard
+        var tasinacak: [String: String] = [:]
+
+        for (sunucuAnahtari, cihazAnahtari) in esleme {
+            let yerel = d.integer(forKey: cihazAnahtari)
+            let sunucu = Int(sunucudan[sunucuAnahtari] ?? "") ?? 0
+            if sunucu > yerel {
+                d.set(sunucu, forKey: cihazAnahtari)   // yeni cihaz: rekor GELDİ
+            } else if yerel > sunucu, yerel > 0 {
+                tasinacak[sunucuAnahtari] = String(yerel)  // eski rekor: TAŞINIR
+            }
+        }
+        guard !tasinacak.isEmpty else { return }
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<RekorYaniti, Error> in
+                let endpoint = Endpoint(path: "/users/me/records/seed", method: .POST)
+                return client.send(
+                    endpoint,
+                    body: tasinacak,
+                    additionalHeaders: ["Authorization": "Bearer \(token)"]
+                )
+                .mapError { $0 as Error }
+                .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { _ in } receiveValue: { _ in }
+            .store(in: &cancellables)
+    }
+
+    /// Hesap değiştiğinde tek-atış bayrağı sıfırlanır (20.33 ile birlikte
+    /// çalışır: yeni hesap KENDİ rekorunu çeker, öncekininkini değil).
+    static func sifirla() {
+        esitlenenUid = nil
+    }
+}
