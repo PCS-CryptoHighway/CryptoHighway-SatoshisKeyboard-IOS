@@ -3499,3 +3499,16 @@
 "events.cal.now.empty" = "Nothing is live right now.";
 "events.cal.soon.empty" = "Nothing scheduled yet.";
 "events.cal.recent.empty" = "Nothing has ended recently.";
+
+/* 20.29 (2026-09-06) — SUNUCU HATA SOZLESMESI. Sunucunun 17 kodundan 8'i
+   istemcide karsiliksizdi; hepsi oyuncuya "An error occurred" olarak
+   dusuyordu. Dort hiz-siniri kodu AYRI cumle alir: sebepleri farkli
+   (ag / hesap / e-posta) ve yanlis sebebi soylemek yalan olur. */
+"errors.backend.unauthorized" = "Your session ended. Sign in again to continue.";
+"errors.backend.forbidden" = "This action isn't available on your account.";
+"errors.backend.conflict" = "Something changed while you were away. Try that again.";
+"errors.backend.rateLimited" = "Too many attempts. Give it a minute and try again.";
+"errors.backend.rateLimitedNetwork" = "Too many attempts from this network. Give it a minute.";
+"errors.backend.rateLimitedUser" = "You're going too fast. Give it a minute and try again.";
+"errors.backend.rateLimitedSignup" = "Too many attempts for this email. Give it a minute.";
+"errors.backend.invalidCredential" = "We couldn't verify that request. Sign in again, or try once more.";

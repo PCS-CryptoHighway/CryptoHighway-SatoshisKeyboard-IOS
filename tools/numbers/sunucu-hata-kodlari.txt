@@ -1,0 +1,24 @@
+# SUNUCU HATA KODLARI — ANLIK GÖRÜNTÜ (20.29 · 2026-09-06)
+#
+# Kaynak: CryptoHighwayServer `src/core/types/error.ts` → `export enum ErrorCode`.
+# NİYE DOSYA: çapraz-depo nöbeti sunucu deposu yoksa SESSİZ YEŞİL olamaz
+# (DURUM'daki bilinen tuzak). Bu anlık görüntü her makinede koşar; sunucu
+# deposu VARSA nöbet ayrıca bunun BAYAT olup olmadığını ölçer.
+# Güncelleme: sunucu enum'u değişince bu dosya da değişir, yoksa nöbet kırmızı.
+UNKNOWN_ERROR
+ENTITY_NOT_FOUND
+INVALID_CREDENTIAL
+CONFLICT
+ENTITY_ALREADY_EXISTS
+FOREIGN_KEY_CONSTRAINT_FAILED
+VALIDATION_ERROR
+INTERNAL_ERROR
+EXPIRED_TOKEN
+LIMIT_REACHED
+UNAUTHORIZED_REQUEST
+FORBIDDEN_REQUEST
+AGE_REQUIREMENT_NOT_MET
+RATE_LIMITED
+RATE_LIMITED_NETWORK
+RATE_LIMITED_USER
+RATE_LIMITED_SIGNUP

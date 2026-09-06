@@ -3418,3 +3418,16 @@
 "events.cal.now.empty" = "Şu an canlı bir şey yok.";
 "events.cal.soon.empty" = "Henüz planlanmış bir şey yok.";
 "events.cal.recent.empty" = "Yakın zamanda biten bir şey yok.";
+
+/* 20.29 (2026-09-06) — SUNUCU HATA SOZLESMESI. Sunucunun 17 kodundan 8'i
+   istemcide karsiliksizdi; hepsi oyuncuya "An error occurred" olarak
+   dusuyordu. Dort hiz-siniri kodu AYRI cumle alir: sebepleri farkli
+   (ag / hesap / e-posta) ve yanlis sebebi soylemek yalan olur. */
+"errors.backend.unauthorized" = "Oturumun bitti. Devam etmek için yeniden gir.";
+"errors.backend.forbidden" = "Bu işlem senin hesabında açık değil.";
+"errors.backend.conflict" = "Sen yokken bir şey değişti. Bir daha dene.";
+"errors.backend.rateLimited" = "Çok fazla deneme oldu. Bir dakika bekle, tekrar dene.";
+"errors.backend.rateLimitedNetwork" = "Bu ağdan çok fazla deneme geldi. Bir dakika bekle.";
+"errors.backend.rateLimitedUser" = "Çok hızlı gidiyorsun. Bir dakika bekle, tekrar dene.";
+"errors.backend.rateLimitedSignup" = "Bu e-posta için çok fazla deneme oldu. Bir dakika bekle.";
+"errors.backend.invalidCredential" = "Bu isteği doğrulayamadık. Yeniden gir ya da bir daha dene.";

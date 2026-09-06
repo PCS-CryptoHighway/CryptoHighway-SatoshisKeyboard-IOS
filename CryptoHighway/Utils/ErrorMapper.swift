@@ -92,6 +92,50 @@ struct ErrorMapper {
             "INTERNAL_ERROR": (
                 code: .internalError, key: "errors.backend.internal"
             ),
+
+            // ═══ 20.29 (2026-09-06) — SUNUCU SÖZLEŞMESİNİN KAPANAN YARISI ═══
+            // Sunucunun 17 kodundan 8'i burada YOKTU; her biri oyuncuya
+            // "An error occurred" olarak düşüyordu. Dört hız-sınırı kodu AYRI
+            // cümleler alır çünkü AYRI gerçekleri söylüyorlar (ağ ↔ hesap ↔
+            // e-posta); tek cümleye indirmek oyuncuya yanlış sebebi söylemek olurdu.
+            // 🔴 NÖBETİN YAKALADIĞI DOKUZUNCU: `INVALID_CREDENTIAL` enum'da
+            // VARDI ama mapper'da YOKTU — yani kod "tanınıyor" görünüyor,
+            // oyuncuya yine "An error occurred" düşüyordu. Elle saydığımda
+            // (8 eksik) bunu KAÇIRMIŞTIM; kural "enum'da var mı" değil
+            // "CÜMLEYE çevriliyor mu" diye sorunca çıktı.
+            // ⚠ `errors.auth.invalidCredential` KULLANILAMAZ: o cümle
+            // "e-posta veya şifren yanlış" diyor; sunucunun bu kodu 403'ün
+            // VARSAYILANI (sahiplik/oturum doğrulanamadı) — yanlış sebebi
+            // söylemek yalan olurdu.
+            "INVALID_CREDENTIAL": (
+                code: .invalidCredential, key: "errors.backend.invalidCredential"
+            ),
+            "AGE_REQUIREMENT_NOT_MET": (
+                // Copy ZATEN vardı (F18.1, ⑧): yaş kapısının kendi cümlesi.
+                // Kod eşlenmediği için o cümleye ULAŞILAMIYORDU.
+                code: .ageRequirementNotMet, key: "auth.fault.ageGate"
+            ),
+            "UNAUTHORIZED_REQUEST": (
+                code: .unauthorizedRequest, key: "errors.backend.unauthorized"
+            ),
+            "FORBIDDEN_REQUEST": (
+                code: .forbiddenRequest, key: "errors.backend.forbidden"
+            ),
+            "CONFLICT": (
+                code: .conflict, key: "errors.backend.conflict"
+            ),
+            "RATE_LIMITED": (
+                code: .rateLimited, key: "errors.backend.rateLimited"
+            ),
+            "RATE_LIMITED_NETWORK": (
+                code: .rateLimitedNetwork, key: "errors.backend.rateLimitedNetwork"
+            ),
+            "RATE_LIMITED_USER": (
+                code: .rateLimitedUser, key: "errors.backend.rateLimitedUser"
+            ),
+            "RATE_LIMITED_SIGNUP": (
+                code: .rateLimitedSignup, key: "errors.backend.rateLimitedSignup"
+            ),
             "EXPIRED_TOKEN": (
                 code: .expiredToken, key: "errors.backend.expiredToken"
             ),

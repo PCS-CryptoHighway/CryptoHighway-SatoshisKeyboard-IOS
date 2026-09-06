@@ -65,6 +65,24 @@ enum AppErrorCode: String {
     case boostScrollInsufficient = "BOOST_SCROLL_INSUFFICIENT"
     case insufficientItem = "INSUFFICIENT_ITEM"
 
+    // ═══ SUNUCU SÖZLEŞMESİ — 20.29 (2026-09-06) ══════════════════════════
+    // ÖLÇÜLDÜ: sunucunun `ErrorCode` enum'undaki 17 koddan **8'i** iOS'ta
+    // HİÇBİR YERDE geçmiyordu. Sonuç bu dosyanın kendi tarihçesinde üç kez
+    // yazılı olan kusur: karşılığı olmayan kod → oyuncu "An error occurred"
+    // görür. En pahalısı `AGE_REQUIREMENT_NOT_MET`ti: sunucu o kodu TAM DA
+    // istemci doğru cümleyi kurabilsin diye eklemişti (`error.ts` yorumu:
+    // *"403'ün varsayılanı INVALID_CREDENTIAL'dı; istemci 'yetkiniz yok'
+    // diyordu"*) ve istemci onu HİÇ öğrenmemişti — kayıt hunisinin tam
+    // ortasında. Nöbet: `tools/numbers/hata_sozlesmesi_guard.py`.
+    case conflict = "CONFLICT"
+    case unauthorizedRequest = "UNAUTHORIZED_REQUEST"
+    case forbiddenRequest = "FORBIDDEN_REQUEST"
+    case ageRequirementNotMet = "AGE_REQUIREMENT_NOT_MET"
+    case rateLimited = "RATE_LIMITED"
+    case rateLimitedNetwork = "RATE_LIMITED_NETWORK"
+    case rateLimitedUser = "RATE_LIMITED_USER"
+    case rateLimitedSignup = "RATE_LIMITED_SIGNUP"
+
     // General
     case unknown = "UNKNOWN"
 }
