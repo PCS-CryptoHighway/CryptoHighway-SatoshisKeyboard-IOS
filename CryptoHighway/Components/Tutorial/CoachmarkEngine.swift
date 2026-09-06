@@ -13,7 +13,10 @@
 //   • .coachmarkAnchor(_) — anchorPreference modifier. GESTURE EKLEMEZ
 //     (yalnız layout okur) → LFA tap-zone "yeni gesture yasak" kuralı korunur.
 //   • TutorialCoordinator — state machine + UserDefaults persistence.
-//   • CoachmarkOverlayView — root'ta mount; anchor resolve + dim + spotlight.
+//   • CoachmarkAnchorBox  — anchor frame kutusu; kare-başı yayının TEK
+//     abonesi overlay gövdesidir (20.43 · 2026-09-06).
+//   • CoachmarkOverlayView — root'ta mount (ince sarmalayıcı) →
+//     CoachmarkOverlayGovde: anchor resolve + dim + spotlight.
 //
 //  RDL (Reader Design Language) token'larıyla çizilir; omegatsuResult aktifken
 //  gizlenir (overlay exclusion); pulse animasyonu reduce-motion + onDisappear
@@ -454,6 +457,38 @@ enum CoachmarkScreen: String, CaseIterable {
     }
 }
 
+// MARK: - Anchor kutusu (kare-başı yayının TEK abonesi · 2026-09-06 · 20.43)
+
+/// Anchor frame'lerini TAŞIYAN dar gözlemlenebilir.
+///
+/// ═══ NEDEN AYRI BİR NESNE ════════════════════════════════════════════════
+/// Frame'ler `TutorialCoordinator`ın alanıydı ve `updateAnchorFrames` tur
+/// AKTİFKEN her karede `coordinator.objectWillChange.send()` yolluyordu.
+/// Koordinatörün 14 abonesi var (11'i AYNI ZAMANDA anchor ÜRETİCİSİ) →
+/// yayın → gövde yeniden değerlendirme → yeni preference → yayın. Tur
+/// açıkken NewTerminalView + CryptoView + LFAPlayView (~4.200 satır) her
+/// karede yeniden değerlendiriliyordu (120Hz = 8,33 ms bütçe).
+///
+/// Kutu bu zinciri KESER: kare-başı yayın YALNIZ bu nesneye gider ve tek
+/// abonesi `CoachmarkOverlayGovde`dir (spotlight — zaten taze frame İSTER,
+/// ve anchor ÜRETMEZ, yani yankı yok). Koordinatör yayını ADIM başına
+/// kalır (start/next/complete).
+///
+/// ⚠ `frames` bilinçli olarak `@Published` DEĞİL: scroll tur KAPALIYKEN de
+/// her karede frame üretir; `@Published` olsaydı overlay tur yokken de her
+/// karede yeniden değerlendirilirdi. Yayın elle ve YALNIZ tur aktifken.
+@MainActor
+final class CoachmarkAnchorBox: ObservableObject {
+    private(set) var frames: [String: CGRect] = [:]
+
+    /// `yayinla` = tur aktif mi. Kapalıyken frame SAKLANIR ama kimse
+    /// uyandırılmaz (turun ilk karesi güncel haritayı hazır bulur).
+    func guncelle(_ yeni: [String: CGRect], yayinla: Bool) {
+        frames = yeni
+        if yayinla { objectWillChange.send() }
+    }
+}
+
 // MARK: - Coordinator (state machine + persistence)
 
 @MainActor
@@ -468,15 +503,15 @@ final class TutorialCoordinator: ObservableObject {
     /// scroll'unu bloke ettiği için fold-altı hedefler bu sayede görünür olur).
     @Published private(set) var scrollToken: Int = 0
 
-    /// Anchor global frame'leri — bilinçli olarak YAYINSIZ: scroll her karede
-    /// frame üretir, @Published olsaydı tüm gözlemciler her karede re-render
-    /// olurdu (120Hz bütçesi). Tutorial aktifken overlay'in taze frame görmesi
-    /// için updateAnchorFrames manuel objectWillChange gönderir.
-    var anchorFrames: [String: CGRect] = [:]
+    /// Anchor global frame'leri AYRI bir kutuda (20.43). `@Published` DEĞİL
+    /// ve olmamalı: kutunun yayını buraya SIÇRAMAZ, yoksa kare-başı yayın
+    /// 14 abonenin tamamına geri dönerdi. Referans sabittir (`let`).
+    let anchorKutusu = CoachmarkAnchorBox()
 
     func updateAnchorFrames(_ frames: [String: CGRect]) {
-        anchorFrames = frames
-        if isActive { objectWillChange.send() }
+        // Yayın YALNIZ kutuya (tek abone: overlay gövdesi). Koordinatörün
+        // kendi yayını ADIM başına kalır.
+        anchorKutusu.guncelle(frames, yayinla: isActive)
     }
 
     private let donePrefix = "coach_"
@@ -595,7 +630,21 @@ final class TutorialCoordinator: ObservableObject {
 
 // MARK: - Overlay (root mount: dim + spotlight + kart)
 
+/// Kök montaj noktası. YALNIZ koordinatörü ortamdan alır ve anchor kutusunu
+/// gövdeye ELDEN geçirir — bu sarmalayıcı adım başına (start/next/complete)
+/// yeniden değerlendirilir, kare başına DEĞİL.
 struct CoachmarkOverlayView: View {
+    @EnvironmentObject private var coachmark: TutorialCoordinator
+
+    var body: some View {
+        CoachmarkOverlayGovde(anchorlar: coachmark.anchorKutusu)
+    }
+}
+
+/// Spotlight gövdesi — kare-başı yayının TEK alıcısı (`anchorlar`).
+struct CoachmarkOverlayGovde: View {
+    /// Kare başına yayın buraya gelir; anchor ÜRETMEDİĞİ için yankı yok.
+    @ObservedObject var anchorlar: CoachmarkAnchorBox
     @EnvironmentObject var coachmark: TutorialCoordinator
     @EnvironmentObject var lfaStore: LFAStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -629,7 +678,7 @@ struct CoachmarkOverlayView: View {
             // Global frame -> overlay-local koordinat (overlay tam ekran ama
             // safe-area/insets farkına karşı açık çeviri güvenli).
             let overlayGlobal = geo.frame(in: .global)
-            let rect: CGRect? = coachmark.anchorFrames[step.anchorID]?
+            let rect: CGRect? = anchorlar.frames[step.anchorID]?
                 .offsetBy(dx: -overlayGlobal.minX, dy: -overlayGlobal.minY)
             ZStack(alignment: .topLeading) {
                 dim(rect: rect, size: geo.size)
