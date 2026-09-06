@@ -81,6 +81,13 @@ final class AmbienceManager {
 
     private var activePlayer: AVAudioPlayer?
     private var activeTrack: AmbienceTrack?
+    /// 20.42 (2026-09-06) — track başına TEK kurulum. Ölçüldü: her sekme geçişinde
+    /// yeni bir `AVAudioPlayer` kuruluyordu (413 KB–2,35 MB CAF; `amb_pro`/`amb_menu`/
+    /// `amb_lfa` 6 kanal 5.1 → her kurulumda downmix zinciri). Kurulum ㉒'de arka
+    /// plana alınmıştı; iş artık TEKRARLANMIYOR da.
+    /// ⚠ YALNIZ `hazirlikKuyrugu` üzerinden okunur/yazılır (⑲ dersi: alanın tek sahibi
+    /// olur). En fazla 7 giriş; bellek uyarısında aktif olan dışındakiler bırakılır.
+    private var onbellek: [AmbienceTrack: AVAudioPlayer] = [:]
     private var pausedByBackground = false
 
     private init() {
@@ -134,24 +141,46 @@ final class AmbienceManager {
         }
 
         Self.hazirlikKuyrugu.async { [weak self] in
+            guard let self else { return }
             // Kullanıcının kendi müziği çalıyorsa ambiyans başlamaz (XPC — arka planda).
             if AVAudioSession.sharedInstance().isOtherAudioPlaying {
-                DispatchQueue.main.async { self?.stop(fade: 0.3) }
+                DispatchQueue.main.async { [weak self] in self?.stop(fade: 0.3) }
                 return
             }
-            guard let url = Bundle.main.url(forResource: track.rawValue, withExtension: "caf"),
-                  let incoming = try? AVAudioPlayer(contentsOf: url)
-            else { return }
-            incoming.numberOfLoops = -1
+            // 20.42 — önbellekte varsa yeniden kurulmaz (dosya açma + prepareToPlay
+            // + downmix zinciri bir kez). `stop()` sonrası `play()` başa sarar:
+            // davranış eski hâlle aynı (her geçişte taze player da baştan başlıyordu).
+            let incoming: AVAudioPlayer
+            if let hazir = self.onbellek[track] {
+                incoming = hazir
+            } else {
+                guard let url = Bundle.main.url(forResource: track.rawValue, withExtension: "caf"),
+                      let yeni = try? AVAudioPlayer(contentsOf: url)
+                else { return }
+                yeni.numberOfLoops = -1
+                yeni.prepareToPlay()
+                self.onbellek[track] = yeni
+                incoming = yeni
+            }
             incoming.volume = 0
-            incoming.prepareToPlay()
 
-            DispatchQueue.main.async {
+            DispatchQueue.main.async { [weak self] in
                 guard let self, self.ambienceEnabled, self.activeTrack == track else { return }
                 incoming.play()
                 incoming.setVolume(Self.targetVolume(for: track), fadeDuration: Self.crossfade)
                 self.activePlayer = incoming
             }
+        }
+    }
+
+    /// 20.42 — bellek uyarısında: AKTİF olmayan ambiyans player'ları bırakılır
+    /// (`EsikGorseli.birak()` ile aynı ilke — jetsam'a yem olmamak). Ana thread'den
+    /// çağrılır; aktif track burada okunur, kuyruğa değer olarak geçer (⑲ dersi).
+    func onbellegiBosalt() {
+        let aktif = activeTrack
+        Self.hazirlikKuyrugu.async { [weak self] in
+            guard let self else { return }
+            self.onbellek = self.onbellek.filter { $0.key == aktif }
         }
     }
 

@@ -122,6 +122,17 @@ def main() -> int:
             hata.append("3: activePlayer ataması main.async içinde değil")
         if "private static let hazirlikKuyrugu" not in a:
             hata.append("3: hazirlikKuyrugu tanımı yok")
+        # 4 (20.42) — track başına TEK kurulum: player önbelleği + bellek uyarısında boşaltma
+        if "private var onbellek: [AmbienceTrack: AVAudioPlayer]" not in a:
+            hata.append("4: ambiyans player önbelleği yok (her sekme geçişinde yeniden kurulur)")
+        if "if let hazir = self.onbellek[track]" not in gt:
+            hata.append("4: transition önbelleği okumuyor")
+        if "self.onbellek[track] = yeni" not in gt:
+            hata.append("4: kurulan player önbelleğe yazılmıyor")
+        if "func onbellegiBosalt()" not in a:
+            hata.append("4: onbellegiBosalt() yok (bellek baskısında 7 CAF tutulur)")
+        if "AmbienceManager.shared.onbellegiBosalt()" not in gm:
+            hata.append("4: bellek uyarısında ambiyans önbelleği boşaltılmıyor")
 
     if hata:
         print(f"🔴 İLK OTURUM YÜKÜ NÖBETİ: {len(hata)} ihlal")

@@ -267,6 +267,8 @@ extension AppDelegate {
         // yem olmamak için); bir sonraki fırsatta arka planda yeniden ısıtılır.
         EsikGorseli.birak()
         EsikGorseli.isit()
+        // 20.42 — aktif olmayan ambiyans player'ları da bırak (7 CAF, 413 KB-2,35 MB).
+        AmbienceManager.shared.onbellegiBosalt()
     }
 
 }
