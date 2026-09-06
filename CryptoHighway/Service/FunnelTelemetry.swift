@@ -482,6 +482,16 @@ final class FunnelTelemetry {
                 // ve "aha anına süre" metrikleri bu alandan hesaplanır.
                 "t": String(max(0, min(elapsed, 86_400))),
                 "install_id": AuthTelemetry.installId,
+                // 🔴 20.34 — OLAY KİMLİĞİ (2026-09-06). Kuyruk at-least-once:
+                // `error != nil`/5xx görünce satır kuyrukta KALIR ama sunucu
+                // onu ZATEN yazmış olabilir. Ölçüldü (prod, 21.660 satır):
+                // 84 satır birebir özdeş bir ikizin kopyasıydı (`mem_free`
+                // dahil her alan aynı ⇒ iki emit değil, aynı gövdenin iki
+                // gönderimi). `eid` sunucudaki KISMİ UNIQUE index ile ikinci
+                // yazımı yapısal olarak imkânsız kılar; okuyucuların
+                // "tekille" diye hatırlaması gerekmez.
+                // ⚠ Gövde BİR KEZ üretilir: yeniden gönderim AYNI eid'i taşır.
+                "eid": UUID().uuidString,
                 // 🔴 OOM İZİ (2026-08-16). `unclean_shutdown` gerçek
                 // kurulumlarda %70 ve iOS sürümüyle TERS orantılı
                 // (26.3.1 %94 · 26.6.1 %0) — yani düşük bellekli cihaz
