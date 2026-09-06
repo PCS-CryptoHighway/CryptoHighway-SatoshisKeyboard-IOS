@@ -44,6 +44,13 @@ struct ThresholdBackdrop: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
+    /// 20.27 — arka planda hazırlanmış bitmap varsa onu, yoksa asset'i çiz.
+    /// Kafes/gradyan zinciri TEK yerde kalır (iki dal kopyalanmaz).
+    private var esikKatmani: Image {
+        if let hazir = EsikGorseli.hazir { return Image(uiImage: hazir) }
+        return Image("startBG")
+    }
+
     var body: some View {
         GeometryReader { geo in
             ZStack {
@@ -54,7 +61,13 @@ struct ThresholdBackdrop: View {
                     // DoctrineAtmosphere kendi içinde allowsHitTesting(false).
                     DoctrineAtmosphere(intensity: 0.85)
                 } else {
-                    Image("startBG")
+                    // 20.27 (2026-09-06) — `startBG` 2048² @1x = 16 MiB ARGB ve
+                    // SwiftUI onu ÇİZİM ANINDA, ANA THREAD'de çözüyordu; giriş
+                    // zincirinin 12 ekranı bu görseli çiziyor ve `worn == nil`
+                    // dalı yalnız İLK OTURUMDA doğru (9 donma bu sahnede).
+                    // Hazırsa önceden çözülmüş bitmap çizilir (piksel birebir
+                    // aynı), değilse eski yol — görsel asla kaybolmaz.
+                    esikKatmani
                         .resizable()
                         .scaledToFill()
                         // KAFES — DEMİR KURAL, tek geçit.

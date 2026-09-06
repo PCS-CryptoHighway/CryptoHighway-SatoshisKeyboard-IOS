@@ -62,6 +62,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         // Override point for customization after application launch.
         FirebaseApp.configure()
         configureAudioSession()
+        // 20.27 — giriş duvarının 16 MiB arka planı ARKA PLANDA çözülür; oyuncu
+        // duvara vardığında (onboarding 60+ sn) hazırdır. Ana thread'e dokunmaz.
+        EsikGorseli.isit()
         handleFirstLaunchSignOut()
 
         UNUserNotificationCenter.current().delegate = self
@@ -260,6 +263,10 @@ extension AppDelegate {
     /// DEĞİLDİR — bu yüzden ilk cevabı o değil bu verecek.
     func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
         FunnelTelemetry.shared.emit(.memoryWarning)
+        // 20.27 — 16 MiB'lık eşik bitmap'i bellek baskısında BIRAKILIR (jetsam'a
+        // yem olmamak için); bir sonraki fırsatta arka planda yeniden ısıtılır.
+        EsikGorseli.birak()
+        EsikGorseli.isit()
     }
 
 }

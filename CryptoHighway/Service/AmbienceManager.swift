@@ -38,6 +38,8 @@ final class AmbienceManager {
 
     private static let enabledKey = "ambienceEnabled"
     private static let crossfade: TimeInterval = 1.2
+    /// 20.27 — dosya açma + `prepareToPlay` bu kuyrukta; ana thread yalnız `play()`.
+    private static let hazirlikKuyrugu = DispatchQueue(label: "ambience.hazirlik", qos: .userInitiated)
 
     /// AUTHENTIC parça-başına seviyeler (2026-07-19 — "her yer aynı yükseklikte
     /// olmasın"): banka uzak vızıltı, LFA enerjik nabız, Pro gergin ama alçak
@@ -104,18 +106,26 @@ final class AmbienceManager {
     /// Ekran/tab değişiminde çağrılır — aynı track ise no-op; farklıysa
     /// eski 1.2s fade-out + yenisi fade-in. .lfa istekleri kimlik temasına
     /// çözümlenir (dojo/storm).
+    /// 20.27 (2026-09-06) — KURULUM ARTIK ANA THREAD'DE DEĞİL.
+    ///
+    /// Ölçüldü: ilk oturumun 21 donmasının 9'u coachmark/tören sahnesinde ve tur
+    /// sekme sekme yürüyor; `MainTabView` `.onChange(of: selectedTab)` her sekme
+    /// değişiminde burayı çağırıyordu. Gövde tamamen senkrondu: `isOtherAudioPlaying`
+    /// (mediaserverd XPC) + `AVAudioPlayer(contentsOf:)` (413 KB–2,35 MB CAF; üçü
+    /// 5.1 kanal → downmix zinciri kurulumu) + `prepareToPlay()` (audio queue +
+    /// donanım tahsisi). Hepsi ana thread'de, sekme başına bir kez.
+    ///
+    /// Şimdi: dosya açma/hazırlama `hazirlikKuyrugu`'nda; ana thread'e yalnız
+    /// `play()` + slot ataması döner. Crossfade süresi (1,2 s) ve seviyeler
+    /// DEĞİŞMEDİ → işitsel fark yok. Hazırlık bitene kadar sekme değiştiyse
+    /// (`activeTrack !== track`) gelen player sessizce atılır.
     func transition(to requested: AmbienceTrack) {
         let track = Self.resolved(requested)
         guard ambienceEnabled else { return }
         guard track != activeTrack else { return }
-        // Kullanıcının kendi müziği çalıyorsa ambiyans başlamaz.
-        if AVAudioSession.sharedInstance().isOtherAudioPlaying {
-            stop(fade: 0.3)
-            return
-        }
-        guard let url = Bundle.main.url(forResource: track.rawValue, withExtension: "caf"),
-              let incoming = try? AVAudioPlayer(contentsOf: url)
-        else { return }
+        // Niyet HEMEN yazılır: hazırlık uçarken ikinci bir çağrı aynı track için
+        // ikinci bir player kurmasın.
+        activeTrack = track
 
         let outgoing = activePlayer
         outgoing?.setVolume(0, fadeDuration: Self.crossfade)
@@ -123,14 +133,26 @@ final class AmbienceManager {
             outgoing?.stop()
         }
 
-        incoming.numberOfLoops = -1
-        incoming.volume = 0
-        incoming.prepareToPlay()
-        incoming.play()
-        incoming.setVolume(Self.targetVolume(for: track), fadeDuration: Self.crossfade)
+        Self.hazirlikKuyrugu.async { [weak self] in
+            // Kullanıcının kendi müziği çalıyorsa ambiyans başlamaz (XPC — arka planda).
+            if AVAudioSession.sharedInstance().isOtherAudioPlaying {
+                DispatchQueue.main.async { self?.stop(fade: 0.3) }
+                return
+            }
+            guard let url = Bundle.main.url(forResource: track.rawValue, withExtension: "caf"),
+                  let incoming = try? AVAudioPlayer(contentsOf: url)
+            else { return }
+            incoming.numberOfLoops = -1
+            incoming.volume = 0
+            incoming.prepareToPlay()
 
-        activePlayer = incoming
-        activeTrack = track
+            DispatchQueue.main.async {
+                guard let self, self.ambienceEnabled, self.activeTrack == track else { return }
+                incoming.play()
+                incoming.setVolume(Self.targetVolume(for: track), fadeDuration: Self.crossfade)
+                self.activePlayer = incoming
+            }
+        }
     }
 
     /// Kutlama overlay'leri sırasında kıs (Faz 3 cilası için hazır).
