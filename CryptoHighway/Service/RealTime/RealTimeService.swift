@@ -1485,14 +1485,20 @@ public final class RealTimeService: NSObject {
 
     private func sendPing() async {
         await withCheckedContinuation { cont in
+            // 🔴 20.47 — ÇİFT RESUME UYGULAMAYI ÖLDÜRÜYORDU (kayıtlı, 8 çökme;
+            // 2'si RELEASE). `URLSessionWebSocketTask.sendPing`in tamamlayıcısı
+            // BİRDEN FAZLA kez çağrılabiliyor (iptal × pong yarışı) ve
+            // `CheckedContinuation` ikinci resume'da fatal atar — Release'de de.
+            // Sarmalayıcı ikinciyi sessizce yutar; ping'in İŞİ değişmez.
+            let tek = TekAtisDevami<Void, Never>(cont)
             workQueue.async { [weak self] in
                 guard let self, let t = self.task else {
-                    cont.resume()
+                    tek.bitir()
                     return
                 }
                 t.sendPing { [weak self] error in
                     if let error { self?.handleFailure(error, from: t) }
-                    cont.resume()
+                    tek.bitir()
                 }
             }
         }
@@ -1733,17 +1739,18 @@ public final class RealTimeCenter {
 extension FirebaseAuthService {
     func getIdTokenAsync(forceRefresh: Bool = false) async throws -> String {
         try await withCheckedThrowingContinuation { cont in
+            // 20.47 — aynı şekil: dış bir SDK'nın tamamlayıcısından resume.
+            // Sözleşme "bir kez" der ama GARANTİ ETMEZ; ikinci resume fataldir.
+            let tek = TekAtisDevami<String, Error>(cont)
             guard let user = Auth.auth().currentUser else {
-                cont.resume(throwing: URLError(.userAuthenticationRequired))
+                tek.firlat(URLError(.userAuthenticationRequired))
                 return
             }
             user.getIDTokenForcingRefresh(forceRefresh) { token, error in
                 if let token {
-                    cont.resume(returning: token)
+                    tek.dondur(token)
                 } else {
-                    cont.resume(
-                        throwing: error ?? URLError(.cannotLoadFromNetwork)
-                    )
+                    tek.firlat(error ?? URLError(.cannotLoadFromNetwork))
                 }
             }
         }

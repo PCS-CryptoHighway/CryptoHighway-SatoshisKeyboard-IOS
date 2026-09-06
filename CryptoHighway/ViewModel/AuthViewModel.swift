@@ -835,7 +835,7 @@ final class AuthViewModel: ObservableObject {
         let authorizationController = ASAuthorizationController(authorizationRequests: [request])
         let result = try await withCheckedThrowingContinuation {
             (continuation: CheckedContinuation<ASAuthorization, Error>) in
-            let delegate = AppleSignInDelegate(continuation: continuation)
+            let delegate = AppleSignInDelegate(devam: TekAtisDevami(continuation))
             authorizationController.delegate = delegate
             authorizationController.presentationContextProvider = delegate
             authorizationController.performRequests()
@@ -954,7 +954,7 @@ final class AuthViewModel: ObservableObject {
 
             let result = try await withCheckedThrowingContinuation {
                 (continuation: CheckedContinuation<ASAuthorization, Error>) in
-                let delegate = AppleSignInDelegate(continuation: continuation)
+                let delegate = AppleSignInDelegate(devam: TekAtisDevami(continuation))
                 authorizationController.delegate = delegate
                 authorizationController.presentationContextProvider = delegate
                 authorizationController.performRequests()
