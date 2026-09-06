@@ -218,6 +218,9 @@ enum FunnelEvent: String {
     /// kurulum getiren istemci paylaşım bağlantısıdır (`?ref=share-ios` →
     /// web formu → doğrulama → PREREG koltuk). props: `source` (yüzey).
     case seatShareTap = "seat_share_tap"
+    /// 20.33 — cihazda hesap değişti, önceki hesabın yerel izleri silindi.
+    /// props: `wiped` (silinen anahtar sayısı). uid GÖNDERİLMEZ.
+    case accountSwitch = "account_switch"
 }
 
 /// Sürecin ANLIK bellek durumu. İki sayı da tek bir syscall'dır (µs);

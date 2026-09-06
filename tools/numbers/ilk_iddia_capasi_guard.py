@@ -20,6 +20,10 @@ Sonuç iki yönde de yanlış:
   B · EKSİK-İDDİA  — aynı cihazda ikinci hesap (bu depoda çıkışta bu iki
       anahtarı silen tek satır yok, `removePersistentDomain` da yok) →
       GERÇEKTEN ilk düşüşünü yaşayan oyuncu töreni HİÇ görmez.
+      ✅ 2026-09-06 (20.33) KAPANDI: `Service/HesapKapsami.swift` cihazdaki
+      hesap DEĞİŞİNCE hesap-kapsamlı anahtarları siler (çıkışta değil — kendi
+      hesabına dönen oyuncu kaybetmez; misafir→hesap bağlama uid'i korur).
+      A ŞIKKI HÂLÂ AÇIK: sunucuda kullanıcı-başına monotonik halka yok.
 
 Karar (mühürlü): halka BUGÜN kurulmuyor — zincirin yarısı hiç yoktan kötüdür.
 Ama karar METİN olarak yaşarsa buharlaşır. Bu nöbet mührü ve KAPSAMI çivi ler:
@@ -174,8 +178,39 @@ def main() -> int:
         )
 
     # ═══ 2. ÇAPA TEK YÜZEYDE DURUR ═══
+    #
+    # 🔴 2026-09-06 · 20.33 — B ŞIKKI KAPANDI, MÜHÜR DARALDI.
+    # Bu nöbetin başlığı kusuru iki şıkta yazmıştı: A (sil/yeniden kur ya da
+    # ikinci cihaz → FAZLA-iddia) ve B (*"aynı cihazda ikinci hesap … çıkışta
+    # bu iki anahtarı silen tek satır yok"* → EKSİK-iddia). B artık kapalı:
+    # `Service/HesapKapsami.swift` cihazdaki hesap DEĞİŞİNCE hesap-kapsamlı
+    # anahtarları siler, yani ikinci hesap kendi "İLK"ini GERÇEKTEN yaşar.
+    # A hâlâ AÇIK (sunucuda monotonik halka yok) — mühür orada aynen durur.
+    #
+    # Muafiyet bir AF DEĞİL bir ÇİVİdir (kapsam TİPTİR): kayıt dosyası çapayı
+    # ancak SINIFLANDIRMA listesinde taşıyabilir; oradan çıkarsa ya da başka
+    # bir yerinde geçerse nöbet yine kırmızı yanar. Böylece 20.33 düzeltmesi
+    # sessizce geri alınamaz.
+    KAYIT = "HesapKapsami.swift"
+    kayit_yolu = KAYNAK / "Service" / KAYIT
+    kayit_metni = kayit_yolu.read_text(encoding="utf-8") if kayit_yolu.exists() else ""
+    m_kayit = re.search(r"hesapAnahtarlari\s*:\s*Set<String>\s*=\s*\[(.*?)\n    \]", kayit_metni, re.S)
+    kayit_listesi = m_kayit.group(1) if m_kayit else ""
     for a in sorted(CAPALI_IDDIA & set(bulunan)):
-        yabanci = [d for d in bulunan[a] if not d.endswith("PnLCelebrationOverlay.swift")]
+        yabanci = []
+        for d in bulunan[a]:
+            if d.endswith("PnLCelebrationOverlay.swift"):
+                continue
+            if d.endswith(KAYIT):
+                # yalnız SINIFLANDIRMA listesinde geçebilir
+                if f'"{a}"' in kayit_listesi and kayit_metni.count(f'"{a}"') == 1:
+                    continue
+                ihlaller.append(
+                    f"`{a}` {KAYIT} içinde SINIFLANDIRMA listesi DIŞINDA geçiyor "
+                    "(ya da HESAP kapsamından düşmüş): 20.33'ün B şıkkı sessizce geri alınamaz."
+                )
+                continue
+            yabanci.append(d)
         if yabanci:
             ihlaller.append(
                 f"`{a}` ikinci bir yüzeye yayılmış: {', '.join(sorted(yabanci))}. "

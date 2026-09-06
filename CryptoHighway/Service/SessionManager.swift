@@ -307,6 +307,13 @@ final class SessionManager: ObservableObject {
             return
         }
 
+        // 20.33 — CİHAZDAKİ HESAP SINIRI. Buraya konur çünkü `evaluate` auth
+        // durumunun TEK hunisi ve üstündeki iki kapı (`isLinking`, `.signingUp`)
+        // bağlama/kayıt gürültüsünü zaten yutuyor: misafir→hesap bağlama uid'i
+        // KORUDUĞU için bağlanan misafirin ilerlemesi silinmez. Çıkışta DEĞİL,
+        // uid DEĞİŞİNCE siler — kendi hesabına dönen oyuncu rekorunu bulur.
+        HesapKapsami.hesapDegistiyseTemizle(uid: user.uid)
+
         // ÖNEMLİ: isEmailVerified değeri sık sık stale olur.
         // Bu yüzden oturum değiştiğinde veya kullanıcı Verify ekranından döndüğünde reload et.
         let finish: (User) -> Void = { [weak self] u in
