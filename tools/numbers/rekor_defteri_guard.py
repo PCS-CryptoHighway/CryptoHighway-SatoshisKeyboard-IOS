@@ -32,6 +32,11 @@ OTURUM = APP / "Service/SessionManager.swift"
 BEKLENEN_ESLEME = {
     '"lfa.peakCombo": "lfaPeakCombo"',
     '"lfa.bestScore": "lfaAllTimeBestScore"',
+    # 20.48 — tören çapaları (A şıkkı): "İLK" beyanı cihazda kalırsa ikinci
+    # kez söylenir. Bunlar düşerse `ilk_iddia_capasi_guard` da kırmızı yanar
+    # (iki nöbet birbirini tutar).
+    '"ceremony.firstFall": "hasSeenFirstLiquidation"',
+    '"ceremony.firstEdge": "hasSeenFirstTriumph"',
 }
 
 
@@ -73,7 +78,11 @@ def main() -> int:
     for satir in BEKLENEN_ESLEME:
         if satir not in defter:
             hata.append(f"eşlemede yok: {satir}")
-    fazla = set(re.findall(r'"(lfa\.[A-Za-z]+)":', defter)) - {"lfa.peakCombo", "lfa.bestScore"}
+    # Kapalı küme: sunucudaki `REKOR_ANAHTARLARI` ile birebir. Yeni bir anahtar
+    # eşlemeye sessizce giremez (sunucu onu zaten reddeder ama istemci sessizce
+    # yazmayı DENER ve kusur ölçülemez bir yerde yaşar).
+    BEKLENEN = {"lfa.peakCombo", "lfa.bestScore", "ceremony.firstFall", "ceremony.firstEdge"}
+    fazla = set(re.findall(r'"((?:lfa|ceremony)\.[A-Za-z]+)":', defter)) - BEKLENEN
     if fazla:
         hata.append(f"eşlemeye sınıflandırılmamış anahtar girmiş: {sorted(fazla)}")
 
@@ -117,6 +126,27 @@ def main() -> int:
         if "RekorDefteri.sifirla()" not in ev:
             hata.append("hesap değişiminde tek-atış bayrağı sıfırlanmıyor")
 
+    # 8. TÖREN ÇAPASI YAZILDIĞI AN BİLDİRİLİR (20.48). Yalnız girişteki
+    #    tohumlamaya güvenmek, aynı gün ikinci cihazdan girildiğinde töreni
+    #    YİNE ikinci kez oynatırdı — "İLK" iki kez söylenmiş olurdu.
+    OVERLAY = APP / "Components/Animations/PnLCelebrationOverlay.swift"
+    if not OVERLAY.exists():
+        hata.append("PnLCelebrationOverlay.swift yok (vakum)")
+    else:
+        ovl = yorumsuz(OVERLAY.read_text(encoding="utf-8"))
+        for capa in ("hasSeenFirstLiquidation", "hasSeenFirstTriumph"):
+            yazim = f'UserDefaults.standard.set(true, forKey: "{capa}")'
+            if yazim not in ovl:
+                hata.append(f"tören yerel bayrağı yazmıyor: {capa} (çevrimdışı tören susar)")
+                continue
+            i = ovl.index(yazim)
+            sonrasi = ovl[i:i + 260]
+            if f'RekorDefteri.bildir(cihazAnahtari: "{capa}")' not in sonrasi:
+                hata.append(
+                    f"`{capa}` yazıldığı AN sunucuya bildirilmiyor — aynı gün ikinci cihaz "
+                    "töreni İKİNCİ KEZ oynatır (20.48 A şıkkı)"
+                )
+
     # 7. oyun içi yazıcı sayısı değişmedi
     yazici = 0
     for p in sorted(APP.rglob("*.swift")):
@@ -131,7 +161,7 @@ def main() -> int:
         print("   Kural: rekor YALNIZ yükselir; tohumlama hesap sınırından sonra koşar;")
         print("   eşleme kapalıdır. Bkz. Service/RekorDefteri.swift.")
         return 1
-    print("✅ rekor defteri: eşleme kapalı (2), tohumlama yalnız yükseltiyor, sıra doğru")
+    print(f"✅ rekor defteri: eşleme kapalı ({len(BEKLENEN_ESLEME)}), tohumlama yalnız yükseltiyor, sıra doğru")
     return 0
 
 

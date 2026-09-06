@@ -17,6 +17,13 @@ Beyan KİMLİĞE aittir; çapası ise CİHAZA — `UserDefaults`:
 Sonuç iki yönde de yanlış:
   A · FAZLA-İDDİA  — sil/yeniden kur ya da ikinci cihaz, AYNI hesap →
       oyuncuya "İLK DÜŞÜŞ" İKİNCİ KEZ denir.
+      ✅ 2026-09-06 (20.48) KAPANDI: çapa artık SUNUCUDA da yaşıyor —
+      `UserRecord` üzerinde `ceremony.firstFall` · `ceremony.firstEdge`
+      (monotonik `GREATEST`, 0→1, geri dönmez). `firstFall`in geçiş anını
+      SUNUCU üretir (gerçek LIQUIDATION kapanışı); iOS girişte yerel aynayı
+      TOHUMLAR ve tören yereli okumaya DEVAM eder (çevrimdışı susmaz).
+      ⇒ Bu nöbetin "çapasız iddia" tabanı artık YALNIZ `firstEdge`in geçiş
+      anı için geçerli (eşik bir görüntü ölçeğidir, iOS'ta tek yerde yaşar).
   B · EKSİK-İDDİA  — aynı cihazda ikinci hesap (bu depoda çıkışta bu iki
       anahtarı silen tek satır yok, `removePersistentDomain` da yok) →
       GERÇEKTEN ilk düşüşünü yaşayan oyuncu töreni HİÇ görmez.
@@ -191,31 +198,54 @@ def main() -> int:
     # ancak SINIFLANDIRMA listesinde taşıyabilir; oradan çıkarsa ya da başka
     # bir yerinde geçerse nöbet yine kırmızı yanar. Böylece 20.33 düzeltmesi
     # sessizce geri alınamaz.
-    KAYIT = "HesapKapsami.swift"
-    kayit_yolu = KAYNAK / "Service" / KAYIT
-    kayit_metni = kayit_yolu.read_text(encoding="utf-8") if kayit_yolu.exists() else ""
-    m_kayit = re.search(r"hesapAnahtarlari\s*:\s*Set<String>\s*=\s*\[(.*?)\n    \]", kayit_metni, re.S)
-    kayit_listesi = m_kayit.group(1) if m_kayit else ""
+    # 🔴 2026-09-06 · 20.48 — A ŞIKKI DA KAPANDI. Çapa artık SUNUCUDA yaşıyor
+    # (`UserRecord`: `ceremony.firstFall` · `ceremony.firstEdge`, monotonik).
+    # Kapsam yine AF ile değil ÇİVİ ile genişler: çapa iki KAYIT yüzeyinde
+    # geçebilir ve HER İKİSİNDE de geçmek ZORUNDADIR —
+    #   · `HesapKapsami.hesapAnahtarlari`  (B şıkkı: hesap değişince silinir)
+    #   · `RekorDefteri.esleme`            (A şıkkı: cihazlar arası taşınır)
+    # Biri düşerse ilgili şık sessizce geri alınmış olur ⇒ kırmızı.
+    KAYITLAR = {
+        "HesapKapsami.swift": (KAYNAK / "Service" / "HesapKapsami.swift",
+                               r"hesapAnahtarlari\s*:\s*Set<String>\s*=\s*\[(.*?)\n    \]",
+                               "20.33'ün B şıkkı"),
+        "RekorDefteri.swift": (KAYNAK / "Service" / "RekorDefteri.swift",
+                               r"esleme\s*:\s*\[String: String\]\s*=\s*\[(.*?)\n    \]",
+                               "20.48'in A şıkkı"),
+    }
+    kayit_metni = {}
+    kayit_listesi = {}
+    for ad, (yol, desen, _) in KAYITLAR.items():
+        metin = yol.read_text(encoding="utf-8") if yol.exists() else ""
+        kayit_metni[ad] = metin
+        m = re.search(desen, metin, re.S)
+        kayit_listesi[ad] = m.group(1) if m else ""
+
     for a in sorted(CAPALI_IDDIA & set(bulunan)):
         yabanci = []
         for d in bulunan[a]:
             if d.endswith("PnLCelebrationOverlay.swift"):
                 continue
-            if d.endswith(KAYIT):
-                # yalnız SINIFLANDIRMA listesinde geçebilir
-                if f'"{a}"' in kayit_listesi and kayit_metni.count(f'"{a}"') == 1:
+            kayit = next((ad for ad in KAYITLAR if d.endswith(ad)), None)
+            if kayit:
+                # yalnız SINIFLANDIRMA/EŞLEME listesinde ve TEK KEZ geçebilir
+                if f'"{a}"' in kayit_listesi[kayit] and kayit_metni[kayit].count(f'"{a}"') == 1:
                     continue
                 ihlaller.append(
-                    f"`{a}` {KAYIT} içinde SINIFLANDIRMA listesi DIŞINDA geçiyor "
-                    "(ya da HESAP kapsamından düşmüş): 20.33'ün B şıkkı sessizce geri alınamaz."
+                    f"`{a}` {kayit} içinde kayıt listesi DIŞINDA geçiyor (ya da listeden düşmüş): "
+                    f"{KAYITLAR[kayit][2]} sessizce geri alınamaz."
                 )
                 continue
             yabanci.append(d)
         if yabanci:
             ihlaller.append(
-                f"`{a}` ikinci bir yüzeye yayılmış: {', '.join(sorted(yabanci))}. "
-                "Çapasız bir 'ilk' iddiasını iki yerde söylemek, yanlışı iki kez söylemektir."
+                f"`{a}` ÜÇÜNCÜ bir yüzeye yayılmış: {', '.join(sorted(yabanci))}. "
+                "Çapa yalnız törende OKUNUR ve iki KAYIT yüzeyinde adı geçer."
             )
+        # ÇİVİ: her iki kayıtta da BULUNMAK zorunda.
+        for kayit, (_, _, sik) in KAYITLAR.items():
+            if f'"{a}"' not in kayit_listesi[kayit]:
+                ihlaller.append(f"`{a}` {kayit} kaydında YOK — {sik} sessizce geri alınmış olur.")
 
     # ═══ 3. "İLK" DİZELERİ — küme tam + EN/TR lock-step ═══
     cagrilan: dict[str, list[str]] = {}
@@ -259,7 +289,7 @@ def main() -> int:
           f"{len(CAPALI_IDDIA)} iddia çapası + {len(IDDIA_DEGIL)} iddia değil")
     print("   · iki çapa yalnız PnLCelebrationOverlay.swift'te")
     print(f"   · {len(ILK_DIZELER)} 'ilk' dizesi kayıtlı, EN+TR lock-step")
-    print("   · iki mühür yerinde (halka kurulana dek kusur BİLİNEREK açık)")
+    print("   · iki mühür yerinde · A şıkkı 20.48'de KAPANDI (çapa sunucuda: ceremony.firstFall/Edge)")
     return 0
 
 

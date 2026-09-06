@@ -290,6 +290,17 @@ struct RealizeSpec: Identifiable {
     /// koştu; iOS'ta da 0. Kararın kendisi ve KALDIRMA KOŞULU
     /// `prisma/schema.prisma` sonundaki "HALKA (RING) KURULMADI" mühründedir.
     ///
+    /// ✅ 2026-09-06 · 20.48 — A ŞIKKI KAPANDI, MÜHÜR DURUYOR.
+    /// Halka kuruldu: sunucuda `UserRecord` üzerinde `ceremony.firstFall` ·
+    /// `ceremony.firstEdge` (monotonik `GREATEST`, 0→1, geri dönmez).
+    /// `firstFall`in geçiş anını SUNUCU üretir (gerçek LIQUIDATION kapanışı);
+    /// `firstEdge`inki istemcide kalır çünkü eşiği (|pnl%| >= 50) bir GÖRÜNTÜ
+    /// ölçeğidir ve sunucuya kopyalamak aynı gerçeğin iki kopyası olurdu.
+    /// Bu bayraklar YERİNDE KALIR ve tören onları okumaya DEVAM eder — mührün
+    /// kendi uyarısı: töreni ağa bağlama, çevrimdışı ilk likidasyonda susmasın.
+    /// Giriş anında `RekorDefteri` yerel aynayı TOHUMLAR (`max(yerel, sunucu)`),
+    /// tören oynadığı AN da sunucuya bildirir. B şıkkı 20.33'te kapanmıştı.
+    ///
     /// ⛔ CAZİP AMA YANLIŞ DÜZELTME — anahtarı kullanıcıyla adlamak
     /// (`"hasSeenFirstLiquidation.<userId>"`): B'yi kapatır, A'yı KAPATMAZ ve
     /// aynı hamlede MEVCUT HER OYUNCUNUN bayrağını sıfırlar → bir sonraki
@@ -792,11 +803,18 @@ struct RealizePopView: View {
         }
         // İLK anlar RENDER'da yazılır (superseded spec değil) — "THE FIRST FALL/EDGE"
         // yalnız gerçekten gösterildiğinde tüketilir.
+        // 20.48 — çapa artık HESABA da yazılır: yerel bayrak AYNEN korunur
+        // (tören onu okur, çevrimdışı susmaz), ek olarak sunucudaki monotonik
+        // deftere taşınır ki sil/yeniden kur ya da ikinci cihaz aynı "İLK"i
+        // İKİNCİ KEZ söylemesin. Kutlamanın DNA'sı (süre/şiddet/ses/renk)
+        // DEĞİŞMEDİ; bu satırlar yalnız çapayı taşır.
         if spec.firstHurt {
             UserDefaults.standard.set(true, forKey: "hasSeenFirstLiquidation")
+            RekorDefteri.bildir(cihazAnahtari: "hasSeenFirstLiquidation")
         }
         if spec.firstTriumph {
             UserDefaults.standard.set(true, forKey: "hasSeenFirstTriumph")
+            RekorDefteri.bildir(cihazAnahtari: "hasSeenFirstTriumph")
         }
         if spec.tone == .gain {
             gainAnimation()

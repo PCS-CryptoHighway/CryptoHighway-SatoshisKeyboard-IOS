@@ -40,6 +40,14 @@ enum RekorDefteri {
     static let esleme: [String: String] = [
         "lfa.peakCombo": "lfaPeakCombo",
         "lfa.bestScore": "lfaAllTimeBestScore",
+        // 20.48 — TÖREN ÇAPALARI. Oyuncuya açık bir "İLK" beyanı yapan iki
+        // tören ("THE FIRST FALL" / "THE FIRST EDGE") cihaz-yerel işaretleniyordu:
+        // sil/yeniden kur ya da ikinci cihaz → aynı cümle İKİNCİ KEZ. Bir "ilk"
+        // iki kez söylenirse yalan olur. Değer 0→1 ve geri dönmez.
+        // ⚠ Tören YEREL bayrağı okumaya DEVAM eder (çevrimdışı ilk likidasyonda
+        // susmasın — sunucu yalnız TOHUMLAR; şema mührünün kendi uyarısı).
+        "ceremony.firstFall": "hasSeenFirstLiquidation",
+        "ceremony.firstEdge": "hasSeenFirstTriumph",
     ]
 
     private static let client = APIClient()
@@ -102,6 +110,34 @@ enum RekorDefteri {
                 return client.send(
                     endpoint,
                     body: tasinacak,
+                    additionalHeaders: ["Authorization": "Bearer \(token)"]
+                )
+                .mapError { $0 as Error }
+                .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { _ in } receiveValue: { _ in }
+            .store(in: &cancellables)
+    }
+
+    /// Bir çapa YEREL olarak yazıldığı ANDA sunucuya taşır (20.48).
+    /// Girişteki tohumlamayı beklemek, aynı gün ikinci cihazdan girildiğinde
+    /// töreni yine ikinci kez oynatırdı. Sunucu yalnız YÜKSELTİR; ağ yoksa
+    /// sessizce düşer ve bir sonraki girişin tohumlaması TAŞIR (kayıp yok).
+    static func bildir(cihazAnahtari: String) {
+        guard let sunucuAnahtari = esleme.first(where: { $0.value == cihazAnahtari })?.key else {
+            return  // kapalı küme dışı → gönderilmez
+        }
+        let deger = UserDefaults.standard.integer(forKey: cihazAnahtari)
+        guard deger > 0 else { return }
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<RekorYaniti, Error> in
+                let endpoint = Endpoint(path: "/users/me/records/seed", method: .POST)
+                return client.send(
+                    endpoint,
+                    body: [sunucuAnahtari: String(deger)],
                     additionalHeaders: ["Authorization": "Bearer \(token)"]
                 )
                 .mapError { $0 as Error }
