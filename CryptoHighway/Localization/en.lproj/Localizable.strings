@@ -2701,7 +2701,7 @@
 "topup.secured.other" = "%@ SECURED";
 "founder.firstWave" = "The first wave stands.";
 "founder.left" = "%@ LEFT";
-"founder.claimCta" = "CLAIM GENESIS — %@";
+"founder.claimCta" = "GET GENESIS — %@";
 "founder.stat.watch" = "%@-DAY WATCH";
 "founder.stat.peakAps" = "PEAK %d APS";
 "founder.stat.plays" = "%@ PLAYS";
