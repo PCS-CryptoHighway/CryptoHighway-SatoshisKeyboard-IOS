@@ -1,0 +1,5 @@
+28
+# ÇEVİRİSİZ KOPYA TABANI (PK-dil-02) — TR değeri EN'in birebir kopyası.
+# Bu sayı ARTAMAZ. Düşürmek serbest; düşünce `--mandalla` ile çekilir.
+# Muafiyet: kanonik_ad_guard.KANONIK (İÇE AKTARILIR, kopyalanmaz).
+# ⚠ Var olanı toplu çevirmek CANLI ekranı değiştirir — copy kararı SKILL'in.
