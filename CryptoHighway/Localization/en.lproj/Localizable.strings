@@ -3531,3 +3531,28 @@
 "trade.priceSheet.summary" = "Order Summary";
 "trade.offer.accept" = "Accept";
 "trade.offer.cancel" = "Cancel";
+
+/* ── SOHBET HATA CÜMLELERİ (10.6, 2026-09-07). Sunucu sohbet yolunda ondan
+   fazla kod döndürüyor; istemci BEŞİNİ tanıyordu ve geri kalan her şey
+   "gönderilemedi" jenerik cümlesine düşüyordu — oyuncu neden gönderemediğini
+   ÖĞRENEMİYORDU.
+   ⚠ `mutedUntil` bir CEZANIN SÜRESİNİ söyler: ceza gizli olamaz. Bitiş
+   bilinmiyorsa (`muted`) süre UYDURULMAZ.
+   ⚠ `blocked` KİMİN engellediğini SÖYLEMEZ: sunucu iki yönde de aynı hatayı
+   döndürür ve bu kasıtlıdır — "seni engelledi" demek, engelleyenin kararını
+   engellenene ifşa ederdi. */
+"chat.error.muted" = "Chat is paused for your account right now.";
+"chat.error.mutedUntil" = "Chat is paused for your account until %@.";
+"chat.error.blocked" = "You can't message this player.";
+"chat.error.selfDm" = "You can't message yourself.";
+"chat.error.forbidden" = "You don't have access to this conversation.";
+"chat.error.notMember" = "You're not in this party anymore.";
+"chat.error.channel" = "That conversation couldn't be opened.";
+
+/* ── MODERASYON HATALARI (10.6, 2026-09-07). Engelle/şikâyet akışının
+   sunucu kodları enum DIŞINDAYDI, sözleşme nöbeti onları görmüyordu ve
+   oyuncu jenerik bir cümle görüyordu. */
+"chat.error.msgGone" = "That message is no longer available.";
+"chat.error.reportSelf" = "You can't report your own message.";
+"chat.error.reportIncomplete" = "That report couldn't be sent — try again.";
+"chat.error.blockSelf" = "You can't block yourself.";

@@ -83,6 +83,19 @@ enum AppErrorCode: String {
     case rateLimitedUser = "RATE_LIMITED_USER"
     case rateLimitedSignup = "RATE_LIMITED_SIGNUP"
 
+    // MODERASYON — App Store 1.2 yüzeyi (10.6, 2026-09-07).
+    //
+    // 🔴 Bu altı kod sunucuda ENUM DIŞINDA, `HttpError`a HAM DİZE olarak
+    // geçiyor. Sözleşme nöbeti yalnız enum'a baktığı için hepsi görünmezdi
+    // ve oyuncu engelle/şikâyet düştüğünde jenerik bir cümle görüyordu
+    // ([[feedback_arac_kapsami]]: aracın VARLIĞI kapsamı değildir).
+    case chatMsgNotFound = "CHAT_MSG_NOT_FOUND"
+    case reportSelf = "REPORT_SELF"
+    case reportNoMessage = "REPORT_NO_MESSAGE"
+    case reportNoReason = "REPORT_NO_REASON"
+    case blockSelf = "BLOCK_SELF"
+    case blockNoTarget = "BLOCK_NO_TARGET"
+
     // General
     case unknown = "UNKNOWN"
 }

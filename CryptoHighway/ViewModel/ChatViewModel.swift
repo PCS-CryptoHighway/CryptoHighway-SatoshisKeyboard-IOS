@@ -68,7 +68,7 @@ final class ChatViewModel: ObservableObject {
                     // 🔴 KOD BAŞINA AYRI CÜMLE. Tek "gönderilemedi" mesajı
                     // oyuncuyu kendi hatasını göremez bırakır — ve bu deponun
                     // yazılı alert sözleşmesi (ne oldu · ne yapılacak).
-                    self.gonderimHatasi = Self.cumle(for: r.code)
+                    self.gonderimHatasi = Self.cumle(for: r.code, bitis: r.bitis)
                 }
             }
             .store(in: &cancellables)
@@ -82,15 +82,47 @@ final class ChatViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    static func cumle(for kod: String?) -> String {
+    /// Sunucu kodunu oyuncunun okuyabileceği bir cümleye çevirir.
+    ///
+    /// 🔴 ÖLÇÜLDÜ (10.6, 2026-09-07): sunucu sohbet yolunda ONDAN FAZLA kod
+    /// döndürüyor, burası BEŞİNİ tanıyordu ve ikisi (`CHAT_RATE_LIMIT`,
+    /// `CHAT_OFFLINE`) sunucunun sözlüğünde bile YOK (bayat). Geri kalan her
+    /// şey "gönderilemedi" jenerik cümlesine düşüyordu — yani oyuncu neden
+    /// gönderemediğini öğrenemiyordu.
+    ///
+    /// ⚠ ENGELLEME CÜMLESİ KİMİN ENGELLEDİĞİNİ SÖYLEMEZ: sunucu iki yönde de
+    /// aynı hatayı döndürür ve bu KASITLIDIR — "seni engelledi" demek,
+    /// engelleyenin kararını engellenene ifşa ederdi. Cümle o sınırı korur.
+    static func cumle(for kod: String?, bitis: String? = nil) -> String {
         switch kod {
         case "CHAT_PROFANE": return AppLocale.t("chat.error.profane")
         case "CHAT_RATE_LIMIT": return AppLocale.t("chat.error.rate")
         case "CHAT_TOO_LONG": return AppLocale.t("chat.error.long")
         case "CHAT_EMPTY": return AppLocale.t("chat.error.empty")
         case "CHAT_OFFLINE": return AppLocale.t("chat.error.offline")
+        case "CHAT_MUTED": return susturmaCumlesi(bitis: bitis)
+        case "CHAT_BLOCKED": return AppLocale.t("chat.error.blocked")
+        case "CHAT_SELF_DM": return AppLocale.t("chat.error.selfDm")
+        case "CHAT_FORBIDDEN": return AppLocale.t("chat.error.forbidden")
+        case "CHAT_NOT_MEMBER": return AppLocale.t("chat.error.notMember")
+        case "CHAT_NO_PEER", "CHAT_NO_ROOM", "CHAT_BAD_CHANNEL":
+            return AppLocale.t("chat.error.channel")
         default: return AppLocale.t("chat.error.generic")
         }
+    }
+
+    /// Susturma cümlesi — SÜREYİ söyler.
+    ///
+    /// ⚠ Bitiş bilinmiyorsa UYDURULMAZ: süresiz bir cümle kullanılır.
+    /// "Yakında biter" demek, bilmediğimiz bir şeyi söylemek olurdu.
+    static func susturmaCumlesi(bitis: String?) -> String {
+        guard let bitis, let tarih = ISO8601DateFormatter().date(from: bitis) else {
+            return AppLocale.t("chat.error.muted")
+        }
+        let bicim = DateFormatter()
+        bicim.dateStyle = .medium
+        bicim.timeStyle = .short
+        return String(format: AppLocale.t("chat.error.mutedUntil"), bicim.string(from: tarih))
     }
 
     func baglan() {

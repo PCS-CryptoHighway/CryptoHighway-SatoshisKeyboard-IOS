@@ -3441,3 +3441,20 @@
 "trade.priceSheet.summary" = "Emir Özeti";
 "trade.offer.accept" = "Kabul Et";
 "trade.offer.cancel" = "Vazgeç";
+
+/* ── SOHBET HATA CÜMLELERİ (10.6, 2026-09-07). Gerekçe EN dosyasında tam
+   yazılı: ceza gizli olamaz (süre söylenir), engelleme kimin engellediğini
+   ifşa etmez. */
+"chat.error.muted" = "Sohbetin şu an duraklatıldı.";
+"chat.error.mutedUntil" = "Sohbetin %@ tarihine kadar duraklatıldı.";
+"chat.error.blocked" = "Bu oyuncuya mesaj gönderemezsin.";
+"chat.error.selfDm" = "Kendine mesaj gönderemezsin.";
+"chat.error.forbidden" = "Bu sohbete erişimin yok.";
+"chat.error.notMember" = "Artık bu partide değilsin.";
+"chat.error.channel" = "Bu sohbet açılamadı.";
+
+/* ── MODERASYON HATALARI (10.6, 2026-09-07). Gerekçe EN dosyasında. */
+"chat.error.msgGone" = "Bu mesaj artık yok.";
+"chat.error.reportSelf" = "Kendi mesajını şikâyet edemezsin.";
+"chat.error.reportIncomplete" = "Şikâyet gönderilemedi — tekrar dene.";
+"chat.error.blockSelf" = "Kendini engelleyemezsin.";

@@ -127,6 +127,28 @@ struct ErrorMapper {
             "RATE_LIMITED": (
                 code: .rateLimited, key: "errors.backend.rateLimited"
             ),
+            // ── MODERASYON (10.6) — engelle/şikâyet akışının kodları.
+            // Bu akışlar `ChatViewModel`de `ErrorMapper.toAppError(e)`
+            // üzerinden oyuncuya ÇIKIYOR; kod eşlenmediği için hepsi
+            // jenerik cümleye düşüyordu.
+            "CHAT_MSG_NOT_FOUND": (
+                code: .chatMsgNotFound, key: "chat.error.msgGone"
+            ),
+            "REPORT_SELF": (
+                code: .reportSelf, key: "chat.error.reportSelf"
+            ),
+            "REPORT_NO_MESSAGE": (
+                code: .reportNoMessage, key: "chat.error.reportIncomplete"
+            ),
+            "REPORT_NO_REASON": (
+                code: .reportNoReason, key: "chat.error.reportIncomplete"
+            ),
+            "BLOCK_SELF": (
+                code: .blockSelf, key: "chat.error.blockSelf"
+            ),
+            "BLOCK_NO_TARGET": (
+                code: .blockNoTarget, key: "chat.error.reportIncomplete"
+            ),
             "RATE_LIMITED_NETWORK": (
                 code: .rateLimitedNetwork, key: "errors.backend.rateLimitedNetwork"
             ),

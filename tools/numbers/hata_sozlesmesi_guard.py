@@ -59,9 +59,124 @@ def canli_kodlar():
     return re.findall(r"^\s*\w+\s*=\s*'([^']+)'", m.group(1), re.M)
 
 
+# 🔴 KAPSAM DERSİ (10.6, 2026-09-07): BU NÖBET YEŞİLDİ VE EKSİKTİ.
+#
+# Sözleşme yalnız sunucunun `ErrorCode` ENUM'una bakıyordu (17 kod) ve
+# "hepsi cümleye çevriliyor" diyordu. Ama sunucu kodların çoğunu enum'a
+# koymadan, `HttpError`a HAM DİZE olarak geçiriyor: ölçüldü, enum DIŞINDA
+# en az 96 kod var. Yani nöbet 113 kodun 17'sini kapsıyordu ve bir okuyucu
+# "tüm hata kodları oyuncuya cümle olarak ulaşıyor" diye anlardı.
+# ⇒ [[feedback_arac_kapsami]]: aracın VARLIĞI kapsamı değildir.
+#
+# Kapsam CANLI YÜZEYE göre genişletildi: sohbet uygulamada AÇIK bir yüzey,
+# o yüzden sohbet/engelleme/şikâyet ailesi ZORUNLU hâle geldi. Geri kalan
+# aile (clash · barter · gift · invite — iOS yüzeyi henüz yok) SAYILIR ve
+# BASILIR ama kırmızı yakmaz: yazılmamış bir sınır, olmayan bir sınırdır.
+CANLI_YUZEY_ONEKLERI = ("CHAT_", "BLOCK_", "REPORT_")
+
+# ⚠ Bu kodlar sunucuda YOK ama istemci onları KENDİ üretiyor (bağlantı yok
+# gibi yerel durumlar). Zorunluluk listesinden dışlanır, çünkü sözleşmenin
+# konusu SUNUCUNUN döndürdüğü kodlardır.
+ISTEMCI_URETIMI = {"CHAT_OFFLINE", "CHAT_RATE_LIMIT"}
+
+
+def ham_kodlar():
+    """Sunucuda `HttpError`a HAM DİZE olarak geçen hata kodları (enum dışı).
+
+    ⚠ TARAYICI DAR TUTULDU VE SEBEBİ ŞU: ilk yazımda desen
+    `(,|kod:)\s*'[A-Z_]+'` idi ve **273** "kod" saydı — içinde `ACTIVE`,
+    `ANDROID`, `APS_MASTER` gibi DURUM ve EŞYA sabitleri vardı. Nöbet o sayıyı
+    basacaktı ve yarın biri onu "273 hata kodu kapsam dışı" diye okuyacaktı.
+    **Sınıflandırılmamış bir sayı basmak, yanlış bir sayı basmaktır**
+    ([[feedback_ham_sayi_yaniltir]]).
+
+    Şimdi yalnız İKİ gerçek konum sayılır:
+      · `HttpError(...)` çağrısının içindeki SON büyük-harf dizesi (kod
+        argümanı; çağrı çok satırlı olabilir, pencere `);`ye kadar okunur)
+      · soket yanıtlarındaki `kod: 'X'`
+    """
+    if not SUNUCU.exists():
+        return None
+    src = SUNUCU.parent.parent.parent  # …/src
+    bulunan = set()
+    KOD = re.compile(r"'([A-Z][A-Z0-9_]{3,})'")
+    for yol in src.rglob("*.ts"):
+        if "/logs/" in str(yol):
+            continue
+        metin = yol.read_text(encoding="utf-8", errors="ignore")
+
+        # (a) HttpError çağrıları — pencere `);`ye kadar.
+        for m in re.finditer(r"HttpError\(", metin):
+            bas = m.end()
+            son = metin.find(");", bas)
+            if son < 0 or son - bas > 600:
+                son = min(bas + 600, len(metin))
+            adaylar = KOD.findall(metin[bas:son])
+            if adaylar:
+                bulunan.add(adaylar[-1])  # kod SON argümandır
+
+        # (b) soket yanıtı: kod: 'X'
+        for m in re.finditer(r"kod:\s*'([A-Z][A-Z0-9_]{3,})'", metin):
+            bulunan.add(m.group(1))
+
+    return sorted(bulunan)
+
+
 def main() -> int:
     hata = []
     kodlar = anlik_kodlar()
+
+    # 🔴 KURAL 6 (10.6) — CANLI YÜZEYİN kodları CÜMLEYE ÇEVRİLMEK ZORUNDA.
+    #
+    # ⚠ BU KURAL İLK YAZIMINDA İKİ KEZ SÜSTÜ ve mutasyon ikisini de yakaladı:
+    #
+    # (a) VARLIK ≠ EŞLEME. Kural `"REPORT_SELF"` dizesini TÜM kaynakta
+    #     arıyordu; `ErrorMapper` girdisini silen mutasyon YEŞİL geçti çünkü
+    #     aynı dize `AppError.swift`teki enum ham değerinde (`case reportSelf =
+    #     "REPORT_SELF"`) hâlâ duruyordu. *Bir jeton, iki geçiş* — enum'a
+    #     eklemek oyuncuya HİÇBİR ŞEY söylemez; cümleye çeviren EŞLEMEDİR.
+    #     ⇒ Kod, EŞLEME dosyalarında (ErrorMapper girdisi ya da ChatViewModel
+    #     `case` satırı) aranır.
+    #
+    # (b) NÖBET KENDİ DEVRE DIŞI KALMASINI GÖRMÜYORDU. Zorunlu listeyi
+    #     boşaltan ya da tarayıcıyı körleştiren mutasyonlar yeşil geçti:
+    #     boş kümede "eksik yok" her zaman doğrudur ([[feedback_vakum_basari]]).
+    #     ⇒ VAKUM KAPISI: tarayıcı ölçemezse ya da zorunlu küme beklenenden
+    #     küçükse KIRMIZI.
+    ham = ham_kodlar()
+    kapsam_disi = 0
+
+    if ham is None:
+        hata.append("ham kod tarayıcısı ÖLÇEMEDİ (sunucu deposu yok/okunamadı) — kapsam bilinmiyor")
+    else:
+        # EŞLEME kaynakları: kodu CÜMLEYE çeviren yerler (enum DEĞİL).
+        esleme = ""
+        for yol in (MAPPER, APP / "ViewModel/ChatViewModel.swift"):
+            if yol.exists():
+                esleme += yol.read_text(encoding="utf-8", errors="ignore")
+
+        zorunlu = [k for k in ham if k.startswith(CANLI_YUZEY_ONEKLERI)]
+        # Susturma kodu ÇOK SATIRLI çağrıdan gelir; dar tarayıcı onu kaçırabilir.
+        # Açıkça eklenir — kendi kapsam sınırımı gizlemem.
+        if "CHAT_MUTED" not in zorunlu:
+            zorunlu.append("CHAT_MUTED")
+        zorunlu = sorted(set(zorunlu) - ISTEMCI_URETIMI)
+
+        # VAKUM: canlı yüzeyde bu kadar az kod varsa tarayıcı bozulmuştur.
+        if len(zorunlu) < 8:
+            hata.append(
+                "VAKUM: canlı yüzey zorunlu kümesi %d kod (en az 8 beklenir) — "
+                "tarayıcı ya da önek listesi bozulmuş; boş kümede 'eksik yok' her zaman doğrudur"
+                % len(zorunlu)
+            )
+
+        eksik = [k for k in zorunlu if f'"{k}"' not in esleme]
+        if eksik:
+            hata.append(
+                "CANLI YÜZEY kodları CÜMLEYE çevrilmiyor (%d): %s"
+                % (len(eksik), " ".join(eksik))
+            )
+        kapsam_disi = len([k for k in ham if not k.startswith(CANLI_YUZEY_ONEKLERI)])
 
     # 5. VAKUM
     if len(kodlar) < 10:
@@ -116,6 +231,10 @@ def main() -> int:
     tazelik = ("sunucu deposu okundu, anlık görüntü GÜNCEL" if canli is not None
                else "⚠ sunucu deposu YOK → tazelik ÖLÇÜLEMEDİ (kural 1-3 koştu)")
     print(f"✅ hata sözleşmesi: {len(kodlar)} kod tanınıyor ve cümleye çevriliyor · {tazelik}")
+    print(f"   kapsam: enum {len(kodlar)} + canlı yüzey (CHAT_/BLOCK_/REPORT_) ZORUNLU · kapsam DIŞI ~{kapsam_disi} kod — iOS yüzeyi yok (10.7)")
+    print("   ⚠ ~ İŞARETİ KASITLI: dar tarayıcı bile küçük bir bulaşma taşır "
+          "(ör. `details` içindeki eşya kodu `APS_MASTER`). Sayı BÜYÜKLÜK bildirir, "
+          "kesin envanter DEĞİL — sınıflandırılmamış sayı hüküm sayılmaz.")
     return 0
 
 

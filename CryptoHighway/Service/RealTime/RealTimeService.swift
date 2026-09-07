@@ -316,6 +316,13 @@ public struct ChatSendResult: Equatable {
     public let ok: Bool
     public let code: String?
     public let message: String?
+    /// Süreli cezanın BİTİŞ anı (ISO-8601) — yalnız `CHAT_MUTED`te dolar.
+    ///
+    /// 🔴 NİYE VAR (10.6, 2026-09-07): sunucu susturmada bitiş anını
+    /// gönderiyordu ama zarf onu taşımıyordu ⇒ oyuncu "ne zaman bitecek"
+    /// sorusunun cevabını GÖREMİYORDU. Ceza gizli olamaz: susturmanın
+    /// kendisi kadar SÜRESİ de söylenir.
+    public let bitis: String?
 }
 
 private struct ChatSendResultEnvelope: Decodable {
@@ -324,6 +331,7 @@ private struct ChatSendResultEnvelope: Decodable {
         let ok: Bool
         let kod: String?
         let mesaj: String?
+        let bitis: String?
     }
 }
 
@@ -804,7 +812,7 @@ public final class RealTimeService: NSObject {
             guard self.task != nil, self.statePublisher.value == .connected else {
                 DispatchQueue.main.async {
                     self.chatSendResults.send(ChatSendResult(
-                        ok: false, code: "CHAT_OFFLINE", message: nil
+                        ok: false, code: "CHAT_OFFLINE", message: nil, bitis: nil
                     ))
                 }
                 return
@@ -1184,7 +1192,7 @@ public final class RealTimeService: NSObject {
             case "chat:sendResult":
                 if let env = try? JSONDecoder().decode(ChatSendResultEnvelope.self, from: data) {
                     let r = ChatSendResult(ok: env.payload.ok, code: env.payload.kod,
-                                           message: env.payload.mesaj)
+                                           message: env.payload.mesaj, bitis: env.payload.bitis)
                     DispatchQueue.main.async { self.chatSendResults.send(r) }
                 }
             case "chat:subscribed":
