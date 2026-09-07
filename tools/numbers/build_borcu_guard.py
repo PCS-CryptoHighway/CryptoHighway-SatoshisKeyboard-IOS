@@ -50,6 +50,8 @@ KOD_YOLLARI = [
 # Atölye — bu yollardaki değişiklik build borcu DOĞURMAZ.
 ATOLYE = ("tools/", "tests/", "reports/", "docs/")
 BUILD_DESENI = r"chore\(build\): TestFlight ([0-9]+)"
+# TALEP-57 defteri — `device-deploy.sh` başarılı kurulumda yazar (`<build> <ISO>`).
+DEFTER = KOK / "tools/numbers/cihaz-kurulum.txt"
 
 
 def git(*a):
@@ -123,8 +125,71 @@ def main() -> int:
         print(f"      `chore(build): TestFlight {b_no + 1} — <ne indi>` ile commit et.")
         return 1
 
+    # ── TALEP-57 · SIRA: ÖNCE TELEFON, SONRA TESTFLIGHT ───────────────────
+    #
+    # Reader (DAIMI, ağırlık 1): *"önce telefona attım bak bakim diyeceksin,
+    # ben de baktım deyince test flight'a da atacaksın."*
+    #
+    # 🔴 BU KURALI BUGÜN İHLAL ETTİM: build 313'ü telefona HİÇ KURMADAN
+    # TestFlight'a gönderdim — üstelik `scripts/device-deploy.sh` ve
+    # `scripts/testflight.sh` DİSKTE DURUYORDU ve ikisini de yok sayıp
+    # `xcodebuild`+`altool`u elle kurdum. Sıranın hiçbir İZİ yoktu, dolayısıyla
+    # ölçülemiyordu. **İz olmadan kural yoktur.**
+    # ⇒ `device-deploy.sh` artık başarılı kurulumu deftere yazıyor ve bu blok
+    #   onu okuyor: TestFlight'a giden her build'in bir cihaz kaydı olmalı.
+    #
+    # ⚠ SINIR: bu kapı "telefona KURULDU mu"yu ölçer, Reader'ın "BAKTIM"
+    # dediğini DEĞİL. O bir insan onayıdır ve otomatikleştirilemez; kapı
+    # yalnız kurulumun ATLANMADIĞINI çiviler ([[feedback_arac_kapsami]]).
+    # 🔴 VAKUM-2: NÖBET KENDİ SUSTURULMASINI GÖRMELİ.
+    # Mutasyon turunda MS4 (`if b_no not in kurulanlar:` → `if False:`) YEŞİL
+    # kaldı: tek satırlık bir karar, o satır silinince sessizce yok olur ve
+    # kapı "temiz" der. Bir nöbet kendi kararının VARLIĞINI de sınamalı —
+    # bu deponun yerleşik deseni budur (`if len(KOD_YOLLARI) != 2` gibi).
+    # ⚠ SINIR dürüstçe: bu, metin üzerinden bir öz-sınamadır. Kararı
+    # eşdeğer ama BAŞKA yazılmış bir hâlle değiştiren biri buradan geçer;
+    # tam koruma ancak nöbeti DIŞARIDAN koşturan bir sınavla olur
+    # (`tools/plan/kapi_test.py` emsali).
+    # ⚠ İLK YAZIMIM KENDİ TUZAĞINA DÜŞTÜ: ham metinde jetonu arıyordu ve
+    # jeton BU BLOĞUN KENDİ HATA MESAJINDA geçtiği için mutasyon YEŞİL kaldı.
+    # Yorum/dize kodu taklit eder ([[feedback_yorum_kodu_taklit_eder]]).
+    # ⇒ Aranan şey bir JETON değil bir SATIR ŞEKLİ: `if` ile başlayan ve
+    #   karşılaştırmayı taşıyan bir KARAR satırı. `print(...)` satırı geçmez.
+    _karar = [
+        l.strip() for l in Path(__file__).read_text(encoding="utf-8").splitlines()
+        # ⚠ `startswith("if ")` YETMEZ: bu satırın KENDİSİ `if` ile başlıyor ve
+        # jetonu taşıyor — ilk iki yazımımda dedektör KENDİNİ buldu ve mutasyon
+        # üç kez yeşil kaldı. Çapa karar satırına ÖZGÜ olmalı: `if b_no`.
+        if l.strip().startswith("if b_no") and "not in kurulanlar" in l
+    ]
+    if not _karar:
+        print("🔴 VAKUM: sıra KARAR SATIRI kayıp — bu nöbet TALEP-57'yi ÖLÇMÜYOR")
+        return 1
+
+    if not DEFTER.exists():
+        print(f"🔴 CİHAZ KURULUM DEFTERİ YOK ({DEFTER.name}) — sıra ölçülemez")
+        print("   TALEP-57: önce telefon, sonra TestFlight. Defter olmadan kural yok.")
+        return 1
+    kurulanlar = set()
+    for l in DEFTER.read_text(encoding="utf-8").splitlines():
+        p = l.split()
+        if p and p[0].isdigit():
+            kurulanlar.add(int(p[0]))
+    if not kurulanlar:
+        print(f"🔴 VAKUM: {DEFTER.name} hiç kayıt taşımıyor — 0 kayıt bir başarı "
+              "değil bir KÖRLÜKTÜR")
+        return 1
+    if b_no not in kurulanlar:
+        print(f"🔴 SIRA İHLALİ — TestFlight {b_no} gitti ama TELEFONA KURULMADI")
+        print(f"   deftere yazılı kurulumlar: {sorted(kurulanlar)[-5:]}")
+        print("\n   TALEP-57 (Reader): \"önce telefona attım bak bakim diyeceksin,")
+        print("   ben de baktım deyince test flight'a da atacaksın.\"")
+        print("   ⇒ `bash scripts/device-deploy.sh` (telefon UYANIK + KİLİDİ AÇIK)")
+        return 1
+
     print(f"✅ build borcu YOK — son kod {k_sha} ({k_tarih[:10]}) ≤ "
           f"TestFlight {b_no} {b_sha} ({b_tarih[:10]})")
+    print(f"   sıra tamam — build {b_no} telefona da kurulmuş (TALEP-57)")
     return 0
 
 

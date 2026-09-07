@@ -171,6 +171,22 @@ xcrun devicectl device process terminate --device "$DEVICE" --bundle-id "$BUNDLE
 sleep 1
 if xcrun devicectl device process launch --device "$DEVICE" --terminate-existing "$BUNDLE" > /dev/null 2>&1; then
   echo "== CİHAZ DEPLOY OK — build $CONFIG telefonda çalışıyor =="
+  # ── TALEP-57 DEFTERİ (2026-09-07) ────────────────────────────────────────
+  # Reader'ın sırası: "önce telefona attım bak bakim diyeceksin, ben de baktım
+  # deyince test flight'a da atacaksın." Bugüne kadar bu sıranın hiçbir İZİ
+  # yoktu ⇒ ölçülemiyordu, ve ben bugün 313'ü telefona hiç kurmadan
+  # TestFlight'a gönderdim. İz olmadan kural yoktur.
+  # Yalnız BAŞARILI kurulum yazılır; satır `<build> <ISO>`.
+  BUILD_NO=$(grep -m1 'CURRENT_PROJECT_VERSION = ' \
+    "$(dirname "$0")/../CryptoHighway.xcodeproj/project.pbxproj" \
+    | sed 's/[^0-9]//g')
+  DEFTER="$(dirname "$0")/../tools/numbers/cihaz-kurulum.txt"
+  if [ -n "$BUILD_NO" ]; then
+    echo "$BUILD_NO $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$DEFTER"
+    echo "   ↳ cihaz kurulum defterine yazıldı: build $BUILD_NO"
+  else
+    echo "   ⚠ build numarası okunamadı — deftere YAZILMADI (kapı bunu görecek)"
+  fi
 else
   echo "⚠ Kurulum BAŞARILI ama başlatma düştü — uygulamayı telefondan aç."
   exit 1
