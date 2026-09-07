@@ -1,0 +1,28 @@
+19
+# PARA YÜZEYİ DİL BORCU — MANDAL (yalnız DÜŞER).
+#
+# KAPSAM: C8 + C11 + C12 · yol deseni Purchase/ · Silkroad/ · Terminal/ ·
+#         Sheets/Price* · SubscriptionStatus
+#
+# NİYE AYRI BİR TABAN: `strings_doctor`ın C8 cırcırı GLOBALDİR. Para
+# yüzeyindeki bir dil borcu, UZAKTAKİ bir ekranın temizlenmesiyle DENGELENİR
+# ve toplam SABİT kalır — kapı yeşil yanar, para yüzeyi iki dilli kalır.
+# Ve bu yüzeyler ötekiler gibi değil: oyuncu orada ÖDEME YAPIYOR.
+#
+# 🔴 SAYIYI BİR KEZ YANLIŞ ÖLÇTÜM VE KAYDA GEÇİYOR:
+#   İlk ölçüm `grep -A 200 "C8 HAM Text"` idi ve 32 verdi — kalemin
+#   (PK-ekonomi-08) sayısıyla birebir tutunca "doğrulandı" sandım. Oysa o
+#   pencere C9/C10/C11/C12/C14 bloklarına TAŞIYORDU. Blok-sınırlı sayım:
+#       C8 113 (para 13) · C11 6 (para 1) · C12 5 (para 5) · C14 173 (para 24)
+#   Kalemin 32'si 2026-08-19 ölçümüdür; bugün ne 13 ne 32. Sayı hareket etti
+#   (C8 tek başına bugün 131 → 113 düştü). Kaynak TARİHTİR, hüküm BUGÜNDÜR.
+#
+# C14 BİLEREK DIŞARIDA: `Text(model.uye)` bir LİTERAL değil, sunucudan gelen
+#   metindir. Borcu ayrı ve daha büyük (para yüzeyinde 24); buraya katmak iki
+#   farklı kusuru tek sayıda eritirdi.
+#
+# 2026-09-08 · TABAN DOĞDU — ölçüm: 19 (C8 13 + C11 1 + C12 5).
+#   İçinde gerçek nesir de var ("Loading price information…"), etiket de
+#   ("Limit Price"), doktrin sesi de ("DŌJŌ → TERMINAL · PRIMAL"). Hangisinin
+#   çevrileceği bir COPY kararıdır ve bu kapının işi DEĞİL: kapının tek işi
+#   sayının ARTMAMASI.
