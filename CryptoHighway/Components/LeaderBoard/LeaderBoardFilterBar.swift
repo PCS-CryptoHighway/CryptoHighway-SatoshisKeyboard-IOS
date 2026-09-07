@@ -12,7 +12,7 @@ struct LeaderBoardFilterBar: View {
     private var periodOptions: [PickerOption] {
         [
             .init(
-                title: LBPeriod.daily.rawValue,
+                title: LBPeriod.daily.baslik,
                 action: {
                     period = .daily
                     silkroadIconVisibility = false
@@ -21,7 +21,7 @@ struct LeaderBoardFilterBar: View {
                 }
             ),
             .init(
-                title: LBPeriod.weekly.rawValue,
+                title: LBPeriod.weekly.baslik,
                 action: {
                     period = .weekly
                     silkroadIconVisibility = false
@@ -30,7 +30,7 @@ struct LeaderBoardFilterBar: View {
                 }
             ),
             .init(
-                title: LBPeriod.monthly.rawValue,
+                title: LBPeriod.monthly.baslik,
                 action: {
                     period = .monthly
                     silkroadIconVisibility = false
@@ -59,10 +59,15 @@ struct LeaderBoardFilterBar: View {
     var body: some View {
         HStack(alignment: .top, spacing: normalizeWidth(12)) {
             ExpandablePicker(
-                title: period.rawValue,
+                title: period.baslik,
                 options: periodOptions
             )
 
+            // ⚠ TAHTA ADLARI ÇEVRİLMEZ ve bu bilinçlidir: `LBModule`in ham
+            // değerleri KANONİK ADLARDIR ("Laser Focus Again" · "Crypto
+            // Market" · "Mind League"), yani [K] mühürlü özel isimler —
+            // dönem adları gibi zaman dilimi değil. 25.16 yalnız DÖNEM
+            // seçicisini yerelleştirir; tahta adına dokunmak F3.1'i bozardı.
             ExpandablePicker(
                 title: module.rawValue,
                 options: moduleOptions

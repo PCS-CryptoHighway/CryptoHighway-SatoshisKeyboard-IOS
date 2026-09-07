@@ -3556,3 +3556,13 @@
 "chat.error.reportSelf" = "You can't report your own message.";
 "chat.error.reportIncomplete" = "That report couldn't be sent — try again.";
 "chat.error.blockSelf" = "You can't block yourself.";
+
+/* ── SIRALAMA DÖNEM SEÇİCİSİ (25.16, 2026-09-07). `LBPeriod.rawValue` bir İÇ
+   KİMLİKTİR ve doğrudan ekrana basılıyordu ⇒ Türk oyuncu "Daily/Weekly/
+   Monthly" görüyordu. Bu 25.13'ün EKRAN İKİZİ: sunucu yarısı 09-04'te indi
+   (bildirim başlığı cihaz diliyle), ekran yarısı bugün.
+   ⚠ Sözlük sunucununkiyle AYNI (`periyotEtiketi`): iki yüzey aynı dönemi
+   başka türlü adlandırırsa oyuncu iki farklı şey sanır. */
+"leaderboard.period.daily" = "Daily";
+"leaderboard.period.weekly" = "Weekly";
+"leaderboard.period.monthly" = "Monthly";

@@ -3,7 +3,27 @@ import Foundation
 enum LBPeriod: String, CaseIterable {
     case daily = "Daily"
     case weekly = "Weekly"
-    case monthly = "Monthly"  // UI'da Monthly gösterelim
+    case monthly = "Monthly"
+
+    /// 🔴 EKRANDA GÖRÜNEN AD — YERELDEN (25.16, 2026-09-07).
+    ///
+    /// `rawValue` bir İÇ KİMLİKTİR ve İngilizcedir; ekrana doğrudan
+    /// basılıyordu ⇒ **Türk oyuncu sıralama ekranında "Daily / Weekly /
+    /// Monthly" görüyordu.** Bu 25.13'ün EKRAN İKİZİDİR: sunucu yarısı
+    /// 2026-09-04'te inmişti (`periyot-etiketi.ts` — bildirim başlığı artık
+    /// cihaz diliyle geliyor), ama aynı kelimeler EKRANDA hâlâ İngilizceydi.
+    /// Tek yerde kapatılan kusur ikizinde yaşar ([[feedback_ikiz_ekran]]).
+    ///
+    /// ⚠ Sözlük sunucununkiyle AYNI: GÜNLÜK · HAFTALIK · AYLIK
+    /// (`periyotEtiketi`). İki yüzey aynı dönemi başka türlü adlandırırsa
+    /// oyuncu iki farklı şey sanır.
+    var baslik: String {
+        switch self {
+        case .daily:   return AppLocale.t("leaderboard.period.daily")
+        case .weekly:  return AppLocale.t("leaderboard.period.weekly")
+        case .monthly: return AppLocale.t("leaderboard.period.monthly")
+        }
+    }
 
     var query: String {
         switch self {

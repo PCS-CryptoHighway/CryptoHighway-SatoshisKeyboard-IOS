@@ -391,7 +391,7 @@
 //ActivityView (PASS 7 lorem ipsum cleanup)
 "Daily Challenge" = "Günlük Görev";
 "Today's mental focus mission.\nEarn extra P1X." = "Bugünün zihinsel odak görevi.\nEkstra P1X kazan.";
-"Crypto Market" = "Kripto Piyasası";
+"Crypto Market" = "Crypto Market";
 "Simulated leverage market.\nVirtual positions only." = "Simüle kaldıraçlı piyasa.\nSadece sanal pozisyonlar.";
 "Open" = "Aç";
 "Open Positions" = "Açık Pozisyonlar";
@@ -3458,3 +3458,9 @@
 "chat.error.reportSelf" = "Kendi mesajını şikâyet edemezsin.";
 "chat.error.reportIncomplete" = "Şikâyet gönderilemedi — tekrar dene.";
 "chat.error.blockSelf" = "Kendini engelleyemezsin.";
+
+/* ── SIRALAMA DÖNEM SEÇİCİSİ (25.16, 2026-09-07). Gerekçe EN dosyasında.
+   Sözlük sunucunun `periyotEtiketi` çıktısıyla AYNI. */
+"leaderboard.period.daily" = "Günlük";
+"leaderboard.period.weekly" = "Haftalık";
+"leaderboard.period.monthly" = "Aylık";
