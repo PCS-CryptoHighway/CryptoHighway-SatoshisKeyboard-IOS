@@ -116,20 +116,14 @@ KARDES_NOBET = Path(__file__).resolve().parent / "olu_yuzey_muhur_guard.py"
 #     yazılmış BORÇ satırını ilk koşuda "BAYAT, sil" diye kırmızı yaktı.
 #   · `CryptoHighwayHeader`: DOĞRUDAN #Preview-ölüsü → kardeş nöbetin kütüğünde
 #     kayıtlı. Burada ikinci kez kütüklemek İKİZ olurdu.
-BORC: dict[str, dict[str, str]] = {
-    "SquareButton": {
-        "tarih": "2026-08-22",
-        "kalem": "PK-compliance-13",
-        "neden": (
-            "GEÇİŞLİ ÖLÜ — ve tam da bu yüzden kardeş nöbet onu göremez: "
-            "`Components/Auth/SquareButton.swift` dışında İKİ gerçek çağrısı var, yani "
-            "'yalnız kendi #Preview'undan doğuyor' testini GEÇER ve CANLI görünür. Oysa o "
-            "iki çağrı `AppleAndGoogleSquare` gövdesindedir ve o bileşen ölüdür; kendi "
-            "`#Preview`i bile yok. Kapsam dışı: dosya bu kalemin listesinde değil. "
-            "Kapsam açıldığında damga o dosyanın başına yazılır."
-        ),
-    },
-}
+#   · `SquareButton`      : 2026-09-08'de MÜHÜRLENDİ ve kütükten ÇIKARILDI.
+#     Kütük satırı 2026-08-22'de "kapsam açıldığında damga o dosyanın başına
+#     yazılır" diyordu; bu turda yazıldı. Nöbetin kendisi bunu istedi:
+#     "BORÇ `SquareButton` artık MÜHÜRLÜ — kütük satırı BAYAT, sil."
+#     ⚠ Ve bu satırın SİLİNMESİ zorunluydu: mühürlü bir kalemi borç olarak
+#     tutmak, borç sayısını sahte yükseltir ve cırcırı yalanlar
+#     ([[feedback_dolu_alan_dogru_deger_degil]]).
+BORC: dict[str, dict[str, str]] = {}
 
 
 # ═══ MEKANİK — Swift blok çıkarma ═══════════════════════════════════════════
