@@ -1,0 +1,15 @@
+# ÜST BAR OKUNABİLİRLİK SÖZLEŞMESİ — MANDAL (yalnız YÜKSELİR).
+#
+# NİYE MUTLAK TABAN DEĞİL: ilk yazımda ölçütler "en az 3 mono / en az 2
+# minWidth" idi ve İKİ MUTASYON YEŞİL KALDI — dosyada 7 mono ve 3 minWidth
+# var, birini düşürmek tabanı hâlâ geçiyordu. Mutlak taban bir ÇÖKÜŞÜ görür,
+# bir REGRESYONU görmez; oysa korunması gereken tam olarak regresyondur.
+#
+# Sayı DÜŞERSE kapı kırmızı yanar. Yükselmek serbest ve teşvik edilir:
+# yeni sayıyı buraya yaz. Kasten düşürülüyorsa gerekçesi AYNI COMMIT'te
+# buraya işlenir (C4/C8/C20 tabanlarıyla aynı sözleşme).
+#
+# 2026-09-08 · TABAN DOĞDU — ölçüm: mono 7 · minWidth 3 · numericText 3.
+mono = 7
+minWidth = 3
+numericText = 3
