@@ -118,7 +118,7 @@ enum CoachmarkText {
         "streak.drop": ("Drop Bonusu", "Streak, Omegatsu içinde combo'yu daha hızlı büyütür — drop oranlarını yükselten şey combo'dur."),
         "streak.play": ("Devam Ettir", "LFA'ya atla ve günün zincirini gece yarısından önce tamamla."),
         // Forge
-        "forge.hero": ("Quantum Forge", "Eşyalarını Ancient ve Primal seviyelerine itmek için kopyalarını feda et."),
+        "forge.hero": (AppLocale.t("page.quantumForge"), "Eşyalarını Ancient ve Primal seviyelerine itmek için kopyalarını feda et."),
         "forge.guide": ("Oranları Bil", "“How it works”e dokun — her deneme kesin başarı oranını gösterir ve her zaman %100 garantili bir yol vardır."),
         // Activity
         "activity.hero": ("Merkezin", "Profilin, P1X bakiyen ve güncel streak'in — hepsi tek bakışta."),
@@ -309,7 +309,7 @@ enum CoachmarkScreen: String, CaseIterable {
             return [
                 CoachmarkStep(
                     anchorID: "forge.hero",
-                    title: "Quantum Forge",
+                    title: AppLocale.t("page.quantumForge"),
                     body: "Sacrifice duplicate items to push your gear toward Ancient and Primal tiers."
                 ),
                 CoachmarkStep(

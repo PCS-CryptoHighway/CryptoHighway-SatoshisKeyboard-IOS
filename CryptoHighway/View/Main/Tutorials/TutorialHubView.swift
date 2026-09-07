@@ -36,7 +36,7 @@ struct TutorialHubView: View {
         TutorialEntry(
             icon: "sparkles",
             color: "FFD700",
-            title: "Quantum Forge",
+            title: AppLocale.t("page.quantumForge"),
             subtitle: AppLocale.t("tutorialhub.sub.forge"),
             destination: .forge
         ),

@@ -47,7 +47,7 @@ struct LFATutorialView: View {
                 push: { $0.pushLFALaser() }
             ),
             LFAPageEntry(
-                title: "Quantum Forge",
+                title: AppLocale.t("page.quantumForge"),
                 subtitle: AppLocale.t("lfa.tut.nav.forge.sub"),
                 icon: "sparkles",
                 accentHex: "8B5CF6",
@@ -145,7 +145,7 @@ struct LFATutorialView: View {
             ]
         ),
         TutorialSection(
-            title: "Quantum Forge",
+            title: AppLocale.t("page.quantumForge"),
             subtitle: AppLocale.t("lfa.tut.forge.sub"),
             items: [
                 TutorialItem(icon: "percent", color: "2DD4A8", title: AppLocale.t("lfa.tut.forge.prob.t"), description: AppLocale.t("lfa.tut.forge.prob.d")),
