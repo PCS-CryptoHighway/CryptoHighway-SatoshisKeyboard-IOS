@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""
+BUILD BORCU — iOS kodu indi ama TestFlight build'i atılmadı mı (TALEP-52 · T16)
+
+═══ READER'IN DÂİMÎ TALEBİ ══════════════════════════════════════════════════
+TALEP-52 (birebir): *"sürekli hem telefona hem de test flight'a build atman"*
+— `talepler.json`da sınıf **DAIMI**, ağırlık **1 (sessiz kayıp)**, Reader
+bunu **3 kez** söylemiş. Hüküm karşılığı T16: *"iOS KODU İNİNCE TESTFLIGHT
+BUILD'İ ATILIR, BEKLETİLMEZ."*
+
+═══ NİYE BİR KAPI — VE NİYE BUGÜN ══════════════════════════════════════════
+Dâimî bir talep tek seferlik bir işle KAPANMAZ; onu **ölçen bir kapıyla**
+kapanır. Bugüne kadar ölçen yoktu ve sonuç şu oldu:
+
+🔴 **BU NÖBET YAZILDIĞI GÜN BENİ YAKALARDI.** 25.16 (sıralama dönem seçicisi)
+`81727a34` ile indi ve TestFlight build'i **atılmadı** — Reader'ın üç kez
+söylediği kural, onu okuyan oturumun kendisi tarafından sessizce ihlal edildi.
+Hatırlamak bir mekanizma değildir ([[feedback_hatirlamak_mekanizma_degil]]):
+kural bir DEFTERDE durduğu sürece unutulur, bir KAPIDA durduğunda unutulmaz.
+
+═══ NASIL ÖLÇÜLÜYOR ════════════════════════════════════════════════════════
+İki tarih karşılaştırılır — ikisi de git'ten, ikisi de AYRI sorgudan:
+  A) OYUNCUYA GİDEN kodu son değiştiren commit (Swift · .strings · storekit ·
+     Assets · pbxproj); nöbet/test/araç commit'i SAYILMAZ — atölye oyuncuya
+     inmez ([[feedback_canlida_kurulu_calisti_degil]]).
+  B) son `chore(build): TestFlight <N>` commit'i.
+A > B ise **BUILD BORCU** vardır: oyuncunun cihazına inmemiş kod birikmiştir.
+
+⚠ SINIR (dürüstçe): bu nöbet "build ATILDI mı"yı değil "build commit'i
+DÜŞTÜ mü"yü ölçer. Yükleme ASC'de başarısız olursa burası yine yeşildir —
+o ayrı bir ölçümdür. Kapının kapsamı varlığından ayrıdır
+([[feedback_arac_kapsami]]); bu satır o yüzden burada.
+
+MUTASYON KANITI:
+  MB1 kod yolları listesi boşaltılır (dedektör kör)  → 🔴 vakum
+  MB2 build commit deseni bozulur                    → 🔴 vakum
+  MB3 sahte bir Swift commit'i eklenir (borç doğar)  → 🔴 borç
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+# OYUNCUYA GİDEN kod. `tools/` ve `tests/` BİLEREK yok: atölye build gerektirmez.
+KOD_YOLLARI = [
+    "CryptoHighway",                       # Swift + Assets + Localization
+    "CryptoHighway.xcodeproj/project.pbxproj",
+]
+# Atölye — bu yollardaki değişiklik build borcu DOĞURMAZ.
+ATOLYE = ("tools/", "tests/", "reports/", "docs/")
+BUILD_DESENI = r"chore\(build\): TestFlight ([0-9]+)"
+
+
+def git(*a):
+    r = subprocess.run(["git", *a], cwd=KOK, capture_output=True, text=True)
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def son_kod_commiti():
+    """En son OYUNCUYA GİDEN kod commit'i (build commit'lerinin kendisi hariç)."""
+    ham = git("log", "-40", "--format=%cI\t%h\t%s", "--", *KOD_YOLLARI)
+    if ham is None:
+        return None
+    for l in ham.split("\n"):
+        if not l.strip():
+            continue
+        tarih, sha, konu = l.split("\t", 2)
+        if re.search(BUILD_DESENI, konu):
+            continue          # build commit'i kendi borcunu doğurmaz
+        return tarih, sha, konu
+    return None
+
+
+def son_build_commiti():
+    ham = git("log", "-60", "--format=%cI\t%h\t%s")
+    if ham is None:
+        return None
+    for l in ham.split("\n"):
+        if not l.strip():
+            continue
+        tarih, sha, konu = l.split("\t", 2)
+        m = re.search(BUILD_DESENI, konu)
+        if m:
+            return tarih, sha, konu, int(m.group(1))
+    return None
+
+
+def main() -> int:
+    # 🔴 VAKUM — nöbet önce KENDİNİ sınar (MB1/MB2). Kod yolları boşalırsa
+    # `git log -- <hiçbir şey>` TÜM ağacı döndürür ya da hiç; iki durumda da
+    # kural ölçmez. Boş kümede her iddia doğrudur ([[feedback_vakum_basari]]).
+    if len(KOD_YOLLARI) != 2 or not BUILD_DESENI or "TestFlight" not in BUILD_DESENI:
+        print("🔴 VAKUM: kural kümeleri bozulmuş (kod yolu %d/2 · desen %r) — "
+              "bu nöbet ÖLÇMÜYOR" % (len(KOD_YOLLARI), BUILD_DESENI[:20]))
+        return 1
+
+    if git("rev-parse", "--git-dir") is None:
+        print("⚠ git yok — build borcu ÖLÇÜLEMEDİ (bu bir 'temiz' değildir)")
+        return 0
+
+    kod = son_kod_commiti()
+    build = son_build_commiti()
+
+    if kod is None:
+        print("🔴 VAKUM: hiç kod commit'i bulunamadı — yol listesi yanlış olabilir")
+        return 1
+    if build is None:
+        print("🔴 VAKUM: son 60 commit'te hiç `chore(build): TestFlight N` yok — "
+              "ya desen değişti ya build disiplini durdu; ikisi de ölçüm ister")
+        return 1
+
+    k_tarih, k_sha, k_konu = kod
+    b_tarih, b_sha, b_konu, b_no = build
+
+    if k_tarih > b_tarih:
+        print("🔴 BUILD BORCU — oyuncuya inmemiş kod var")
+        print(f"   · son KOD commit'i   {k_sha} {k_tarih[:16]}  {k_konu[:64]}")
+        print(f"   · son BUILD commit'i {b_sha} {b_tarih[:16]}  TestFlight {b_no}")
+        print("\n   TALEP-52 (Reader, 3 kez): \"sürekli hem telefona hem de test")
+        print("   flight'a build atman\" · T16: kod inince build ATILIR, BEKLETİLMEZ.")
+        print(f"   ⇒ CURRENT_PROJECT_VERSION'ı {b_no + 1} yap, arşivle, yükle,")
+        print(f"      `chore(build): TestFlight {b_no + 1} — <ne indi>` ile commit et.")
+        return 1
+
+    print(f"✅ build borcu YOK — son kod {k_sha} ({k_tarih[:10]}) ≤ "
+          f"TestFlight {b_no} {b_sha} ({b_tarih[:10]})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
