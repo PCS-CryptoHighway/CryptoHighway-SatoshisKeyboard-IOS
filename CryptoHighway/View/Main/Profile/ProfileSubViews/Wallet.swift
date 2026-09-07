@@ -518,6 +518,30 @@ struct Wallet: View {
                 .padding(.horizontal, normalizeWidth(16))
                 .p1xVoiceGroup(formattedPrice(totalBalance))
 
+                // 🔴 PK-compliance-11 — Apple 3.1.5(a): BAKİYE İŞARETSİZDİ.
+                //
+                // KUSUR NEYDİ: bu ekran oyunun EN BÜYÜK para rakamını basıyor
+                // ve hiçbir simüle işareti taşımıyordu. `simulated_kapsam_guard`
+                // onu "açık borç" listesinde ADIYLA sayıyordu (15 kalemden biri).
+                //
+                // ⚠ Alttaki "Asla satılmaz — oyunda kazanılır" satırı BU DEĞİL:
+                //   o PARA ETİĞİ cümlesidir (P1X satılmaz). "Bu bakiye gerçek
+                //   para değildir" demiyor. İkisi örtüşür ama aynı şey değildir;
+                //   birini ötekinin yerine saymak, kapının kendisini yanıltmaktı.
+                //
+                // NİYE YENİ ANAHTAR YOK: ibare EN kalır — kanonik emsal
+                // `SimulatedChartWatermark` ve onu izleyen CoinValue ·
+                // TerminalValueCard · HistoryDetailView. Kapsül biçimi de
+                // CoinValue'dan BİREBİR (yeniden tasarım DEĞİL, aynı reçete).
+                Text("SIMULATED")
+                    .font(.system(size: normalize(8), weight: .bold, design: .rounded))
+                    .tracking(1)
+                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .padding(.horizontal, normalizeWidth(5))
+                    .padding(.vertical, normalizeHeight(2))
+                    .background(Capsule().fill(.colorTextDark.opacity(0.10)))
+                    .padding(.top, normalizeHeight(6))
+
                 // Compliance footnote — gameplay-only currency.
                 // K4 tekrar kapısı: cüzdan hero'su paranın EN BÜYÜK göründüğü
                 // yer — kural satırı artık dokunulur, tık = CurrencyPrimerSheet

@@ -120,7 +120,15 @@ VIEW_TIPI = re.compile(r"struct\s+(\w+)\s*:\s*View\b")
 # ── CIRCIR TABANI (2026-08-22 ölçümü, History düzeltmesinden SONRA).
 # Düzeltme ÖNCESİ 17'ydi; HistoryCard (host üzerinden) ve HistoryDetailView
 # (kendi) kapandı → 15. Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
-BORC_TABANI = 15
+#
+# 2026-09-08 · 15 → 14 (PK-compliance-11 · Wallet). Cüzdan hero'su oyunun EN
+#   BÜYÜK para rakamını basıyor ve işaretsizdi. Alttaki "Asla satılmaz —
+#   oyunda kazanılır" satırı BU DEĞİLDİR: o PARA ETİĞİ cümlesidir ("P1X
+#   satılmaz"), "bu bakiye gerçek para değildir" demez. İkisini birbirinin
+#   yerine saymak kapının kendisini yanıltmaktı.
+#   İbare EN kaldı (kanonik emsal SimulatedChartWatermark), kapsül biçimi
+#   CoinValue'dan BİREBİR — yeniden tasarım değil, aynı reçete.
+BORC_TABANI = 14
 BORC_ADLARI = {
     "Components/Common/LivePriceText.swift",
     "Components/CryptoMarket/CandleStickGraph.swift",
@@ -135,7 +143,6 @@ BORC_ADLARI = {
     "NewComponents/Terminal/TerminalCashCardInfo.swift",
     "NewComponents/Terminal/TerminalMerchantsCard.swift",
     "View/Main/Pro/ProSearchView.swift",
-    "View/Main/Profile/ProfileSubViews/Wallet.swift",
     "View/Main/Terminal/TerminalCaravanView.swift",
 }
 
