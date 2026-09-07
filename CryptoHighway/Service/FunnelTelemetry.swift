@@ -221,6 +221,18 @@ enum FunnelEvent: String {
     /// 20.33 — cihazda hesap değişti, önceki hesabın yerel izleri silindi.
     /// props: `wiped` (silinen anahtar sayısı). uid GÖNDERİLMEZ.
     case accountSwitch = "account_switch"
+    /// 18.3 (2026-09-07) — oyuncu "Aboneliği Yönet" kapısına dokundu (Apple'ın
+    /// abonelik sayfasına gider: iptal · plan değiştirme · geri yükleme).
+    ///
+    /// 🔴 NİYE ÖLÇÜLÜYOR: bu dokunuş bir CHURN SİNYALİDİR ve bugüne dek
+    /// hiçbir yere yazılmıyordu — "kimse iptal etmeye kalkmadı" ile "herkes
+    /// kalktı ve gitti" aynı şekle sahipti. Ölçmek iptali engellemek için
+    /// değil, sebebini SORABİLMEK içindir. Kapı ASLA zorlaştırılmaz
+    /// (karanlık desen yasağı): ölçüm dokunuşun ARDINDAN gelir, önüne değil.
+    ///
+    /// props: `opened` (Apple sayfası gerçekten açıldı mı — "tıkladı ama
+    /// hiçbir şey olmadı" ayrı bir arızadır ve ayrı sayılır).
+    case manageSubscriptionTap = "manage_subscription_tap"
 }
 
 /// Sürecin ANLIK bellek durumu. İki sayı da tek bir syscall'dır (µs);

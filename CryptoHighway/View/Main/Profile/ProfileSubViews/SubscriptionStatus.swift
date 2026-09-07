@@ -536,9 +536,30 @@ struct SubscriptionStatus: View {
 
     // MARK: - Helpers
 
+    /// Abonelik yönetimi (iptal · plan değişimi · geri yükleme) — Apple'ın
+    /// kendi sayfası. Apple 3.1.2: oyuncu aboneliğini uygulamadan
+    /// yönetebilmelidir; kapı ASLA zorlaştırılmaz.
+    ///
+    /// 🔴 İKİ KUSUR KAPANDI (18.3, 2026-09-07):
+    /// 1. `UIApplication.shared.open(url)` sonucu OKUNMUYORDU. Açılış
+    ///    düşerse oyuncu dokunur ve HİÇBİR ŞEY OLMAZ — üstelik tam da
+    ///    İPTAL yolunda. "Sessizce hiçbir şey olmadı" bir davranış değil bir
+    ///    ARIZADIR ve sayılması gerekir (non-fatal her dalı AYRI sayar).
+    /// 2. Dokunuşun kendisi hiçbir yere yazılmıyordu ⇒ "kimse iptale
+    ///    kalkmadı" ile "herkes kalktı" aynı şekle sahipti. Ölçüm iptali
+    ///    engellemek için değil SEBEBİNİ sorabilmek için var; dokunuşun
+    ///    ARDINDAN gelir, önüne geçmez.
     private func openSubscriptionManagement() {
-        if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
-            UIApplication.shared.open(url)
+        guard let url = URL(string: "https://apps.apple.com/account/subscriptions") else {
+            // URL sabit; buraya düşmek imkânsıza yakındır ama sessiz kalmaz.
+            FunnelTelemetry.shared.emit(.manageSubscriptionTap, props: ["opened": "false"])
+            return
+        }
+        UIApplication.shared.open(url) { basarili in
+            FunnelTelemetry.shared.emit(
+                .manageSubscriptionTap,
+                props: ["opened": basarili ? "true" : "false"]
+            )
         }
     }
 }
