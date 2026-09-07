@@ -1,0 +1,6 @@
+49
+# DİZİ NESRİ TABANI (PK-dil-04) — Swift `[String]` literalindeki
+# ≥3 kelimelik oyuncu metni. Bu sayı ARTAMAZ.
+# ⚠ Sayının kendisi bir KUSUR sayısı DEĞİL, bir GÖRÜNÜRLÜK sayısıdır:
+#   koç havuzu bilerek İngilizcedir (ustanın sesi, K4/V10/V27 mühürlü).
+#   Kapının işi yeni bir GÖRÜNMEZ havuzun sessizce doğmamasıdır.

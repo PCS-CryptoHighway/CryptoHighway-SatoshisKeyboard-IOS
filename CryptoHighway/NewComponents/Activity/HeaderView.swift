@@ -72,9 +72,27 @@ struct HeaderView: View {
         // C-02 — üçüncü durum: bağlı ama sayaç 0 = "LINKING" (bağlantı var,
         // varlık verisi henüz oturmadı; "0 ONLINE" basmak yalan, "RECONNECTING"
         // basmak da yalan — ikisi de değiliz).
+        // 🔴 PK-dil-05 (2026-09-07) — BU ÜÇ LİTERAL HAM İNGİLİZCEYDİ ve
+        // İKİZİ (`TopNavigatorBar`) anahtar kullanıyordu: aynı bağlantı
+        // durumu iki kardeş yüzeyde İKİ DİLDE basılıyordu. Türk oyuncu üst
+        // barda "ÇEVRİMDIŞI • BAĞLANIYOR" görürken hemen altında
+        // "RECONNECTING" okuyordu ([[feedback_ikiz_ekran]] — tek yerde
+        // kapatılan kusur ikizinde yaşar).
+        //
+        // ⚠ `LINKING` ile `RECONNECTING` TR'de AYNI KELİMEYE ÇÖKERTİLMEDİ.
+        // Yukarıdaki C-02 yorumu ikisinin AYRI durumlar olduğunu yazıyor
+        // (bağlı-ama-veri-oturmadı ≠ kopuk); ikisine de "BAĞLANIYOR" demek
+        // o ayrımı silip yalanı geri getirirdi. `LINKING → EŞLENİYOR` ·
+        // `RECONNECTING → BAĞLANIYOR` (ikincisi ikizin kaydıyla BİREBİR).
+        //
+        // ⚠ Genişlik: yuva `minWidth 92` + `lineLimit(1)`. En uzun TR değeri
+        // 12 karakter ("%d ÇEVRİMİÇİ" · iki haneli sayıda), en uzun EN de 12
+        // ("RECONNECTING") — kayma riski ARTMADI.
         let liveSegment = realTimeVM.isSocketConnected
-            ? (online > 0 ? "\(online) ONLINE" : "LINKING")
-            : "RECONNECTING"
+            ? (online > 0
+                ? String(format: AppLocale.t("activity.live.online"), online)
+                : AppLocale.t("activity.live.linking"))
+            : AppLocale.t("activity.live.reconnecting")
 
         // Çekmece kapısı bir DEĞER olarak tutuluyor: aşağıdaki HStack'te para
         // hücreleriyle KARDEŞ duracak (ebeveyn değil). Gövdesi ve modifier

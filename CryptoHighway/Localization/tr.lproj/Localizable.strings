@@ -3464,3 +3464,10 @@
 "leaderboard.period.daily" = "Günlük";
 "leaderboard.period.weekly" = "Haftalık";
 "leaderboard.period.monthly" = "Aylık";
+
+/* ── AKTİVİTE KOMPAKT BAR — CANLILIK DİLİMİ (PK-dil-05). Gerekçe EN dosyasında.
+   `reconnecting` → "BAĞLANIYOR" ikizin (`nav.offline.reconnecting`) kaydıyla
+   BİREBİR; `linking` ayrı bir kelime alır ki iki durum çökmesin. */
+"activity.live.online" = "%d ÇEVRİMİÇİ";
+"activity.live.linking" = "EŞLENİYOR";
+"activity.live.reconnecting" = "BAĞLANIYOR";

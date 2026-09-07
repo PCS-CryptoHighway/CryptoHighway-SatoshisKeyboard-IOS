@@ -3566,3 +3566,14 @@
 "leaderboard.period.daily" = "Daily";
 "leaderboard.period.weekly" = "Weekly";
 "leaderboard.period.monthly" = "Monthly";
+
+/* ── AKTİVİTE KOMPAKT BAR — CANLILIK DİLİMİ (PK-dil-05, 2026-09-07).
+   Bu üç değer `HeaderView.liveSegment`te HAM LİTERALDİ; ikizi
+   `TopNavigatorBar` ise anahtar kullanıyordu ⇒ aynı bağlantı durumu iki
+   kardeş yüzeyde İKİ DİLDE basılıyordu.
+   ⚠ `linking` ile `reconnecting` AYRI durumlardır (bağlı-ama-veri-oturmadı
+   ≠ kopuk) ve TR'de de ayrı kelimelerdir; birleştirmek C-02'nin kapattığı
+   yalanı geri getirir. */
+"activity.live.online" = "%d ONLINE";
+"activity.live.linking" = "LINKING";
+"activity.live.reconnecting" = "RECONNECTING";
