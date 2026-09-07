@@ -215,7 +215,7 @@ struct Onboarding: View {
                     .font(.dmSans(28, weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
-                Text("The heart of the game.")
+                Text(AppLocale.t("onboarding.s2.subtitle"))
                     .font(.dmSans(15, weight: .medium))
                     .foregroundStyle(Color.brandCyan)
             }
@@ -255,11 +255,11 @@ struct Onboarding: View {
                     .foregroundStyle(Color.tierAncient.opacity(0.85))
                     .tracking(2.5)
 
-                Text("Build Your Streak")
+                Text(AppLocale.t("onboarding.s3.title"))
                     .font(.dmSans(28, weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
-                Text("One Omegatsu a day.")
+                Text(AppLocale.t("onboarding.s3.subtitle"))
                     .font(.dmSans(15, weight: .medium))
                     .foregroundStyle(Color.tierAncient)
             }
@@ -296,7 +296,7 @@ struct Onboarding: View {
                 )
 
             VStack(spacing: normalizeHeight(8)) {
-                Text("THE LADDER")
+                Text(AppLocale.t("onboarding.forge.eyebrow"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.tierAncient.opacity(0.85))
                     .tracking(2.5)
@@ -305,7 +305,7 @@ struct Onboarding: View {
                     .font(.dmSans(28, weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
-                Text("Upgrade your gear.")
+                Text(AppLocale.t("onboarding.forge.subtitle"))
                     .font(.dmSans(15, weight: .medium))
                     .foregroundStyle(Color.tierAncient)
             }
@@ -354,7 +354,7 @@ struct Onboarding: View {
             .padding(.horizontal, normalizeWidth(20))
             .padding(.top, normalizeHeight(6))
 
-            Text("Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought.")
+            Text(AppLocale.t("onboarding.oath.note"))
                 .font(.dmSans(11, weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)

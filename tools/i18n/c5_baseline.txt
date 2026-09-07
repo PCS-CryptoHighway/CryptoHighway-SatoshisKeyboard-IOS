@@ -1,0 +1,5 @@
+0
+# strings_doctor C5 tabanı — EN/TR KÜME FARKI.
+# Bir anahtar bir tabloda var, ötekinde YOK. Yani bir çeviri
+# sessizce düşmüş ya da hiç doğmamış demektir.
+# ARTAMAZ; bugün 0 ve 0 kalmalı.

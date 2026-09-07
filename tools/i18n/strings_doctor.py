@@ -1066,6 +1066,34 @@ def main():
         if lit not in tr_keyset:
             findings["C9"].append(kayit)
 
+    # ── C5 TABANI — BİR MUTASYON BULDU (2026-09-07) ────────────────────
+    #
+    # KUSUR NEYDİ: `Onboarding` anahtarlamasının mutasyon sınavında bir TR
+    # satırı SİLİNDİ. Rapor doğru şeyi yazdı — `⚠ C5 KÜME FARKI: 1` — ama
+    # `--strict` ÇIKIŞ 0 VERDİ: yani bir çeviri tablodan sessizce düşebilir
+    # ve hiçbir kapı durdurmaz. Tam olarak "söylenmeden kaybedilen" sınıfı.
+    #
+    # NİYE ŞİMDİ CIRCIR OLABİLİYOR: C5 bugün **0**. Başlıktaki "C3 ve C5
+    # bilgilendiricidir: tarihsel borç büyüktür" notu C5 için ARTIK GEÇERLİ
+    # DEĞİL — borç kapanmış, ama kapı kapanmamış. Sıfırdaki bir sınıfı
+    # mandallamak bedava ve deliği kapatır (C9/C10 tam bu gerekçeyle
+    # mandallı ve ikisi de 0).
+    C5_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c5_baseline.txt")
+    c5_now = len(findings["C5"])
+    c5_base = None
+    if os.path.exists(C5_BASELINE):
+        try:
+            c5_base = int(open(C5_BASELINE, encoding="utf-8").read().strip().split()[0])
+        except (ValueError, IndexError):
+            c5_base = None
+    if c5_base is None:
+        c5_base = c5_now
+        with open(C5_BASELINE, "w", encoding="utf-8") as f:
+            f.write(f"{c5_now}\n# strings_doctor C5 tabanı — EN/TR KÜME FARKI.\n"
+                    f"# Bir anahtar bir tabloda var, ötekinde YOK. Yani bir çeviri\n"
+                    f"# sessizce düşmüş ya da hiç doğmamış demektir.\n"
+                    f"# ARTAMAZ; bugün 0 ve 0 kalmalı.\n")
+
     c9_now = len(findings["C9"])
     C9_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c9_baseline.txt")
     c9_base = None
@@ -1654,6 +1682,8 @@ def main():
         # izleme KAPALI, C4'le aynı gerekçe.
         ("C20", c20_now, c20_base, C20_BASELINE, False),
         ("C8", c8_now, c8_base, BASELINE, True),
+        # C5: bulgusu bir ANAHTARdır ⇒ ULAŞILABİLİR izleme kapalı (C4 gerekçesi).
+        ("C5", c5_now, c5_base, C5_BASELINE, False),
         ("C9", c9_now, c9_base, C9_BASELINE, False),
         ("C10", c10_now, c10_base, C10_BASELINE, False),
         ("C11", c11_now, c11_base, C11_BASELINE, True),
@@ -1694,6 +1724,27 @@ def main():
                     f"(düşüş kirli ağaçta ölçülmüştü — mutasyon/yarım iş)")
                 base = eski
                 yeni_taban[cls] = eski
+
+        # 0b. 🔴 ARTIŞ BURADA DA KIRMIZI YAKAR (2026-09-07 — bir mutasyon buldu).
+        #
+        # KUSUR NEYDİ: bu döngü tabanı KİLİTLİYOR ama artışta hiçbir şey
+        # yapmıyordu; kırmızıyı her sınıfın KENDİ rapor bloğu yakıyordu.
+        # C5 (EN/TR küme farkı) MANDAL'a eklendi ama rapor bloğu YOKTU —
+        # sonuç: bir TR satırı silindiğinde rapor doğru şeyi yazdı
+        # (`⚠ C5 KÜME FARKI: 1`) ama `--strict` ÇIKIŞ 0 verdi. Yani bir
+        # çeviri sessizce düşebiliyordu ve kapı durdurmuyordu.
+        #
+        # ⇒ Düzeltme "C5 için de bir blok yaz" DEĞİL — o, kuralı İKİNCİ kez
+        #   hatırlamaya bırakırdı ([[feedback_hatirlamak_mekanizma_degil]]).
+        #   Hüküm MANDAL'ın KENDİSİNE taşındı: listeye giren her sınıf,
+        #   kendi rapor bloğu olsun olmasın, ARTIŞTA kırmızı yakar.
+        #   (Bloğu olan sınıflar iki satır basar — gürültü, körlük değil.)
+        if now > base:
+            mandal_satirlari.append(
+                f"🔴 {cls} CIRCIR KIRILDI — taban {base}, şimdi {now} (+{now - base})")
+            for it in findings[cls][:5]:
+                mandal_satirlari.append(f"      {it}")
+            mandal_kirdi = True
 
         # 1. MANDAL — düşüş kilitlenir. Temiz ağaçta TEK YÖNLÜ (kazanç
         #    commit'te, geri dönemez); kirli ağaçta damgalı (yanılırsa

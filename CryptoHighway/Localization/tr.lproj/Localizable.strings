@@ -455,10 +455,10 @@
 
 //Plan §60 PASS 11 (2026-04-27) — Onboarding missing Localizable keys
 "Laser Focus Again" = "Laser Focus Again";
-"The heart of the game." = "Oyunun kalbi.";
-"Build Your Streak" = "Streak'ini Bas";
-"One Omegatsu a day." = "Günde bir Omegatsu.";
-"Upgrade your gear." = "Ekipmanını yükselt.";
+"onboarding.s2.subtitle" = "Oyunun kalbi.";
+"onboarding.s3.title" = "Streak'ini Bas";
+"onboarding.s3.subtitle" = "Günde bir Omegatsu.";
+"onboarding.forge.subtitle" = "Ekipmanını yükselt.";
 "Ready to Begin?" = "Başlamaya Hazır mısın?";
 "Your first Omegatsu is waiting." = "İlk Omegatsu'n seni bekliyor.";
 "A simulated sci-fi focus-training game.\nNothing here is real money — just deep play." = "Simüle sci-fi odak-eğitim oyunu.\nBurada hiçbir şey gerçek para değil — sadece derin oyun.";
@@ -719,7 +719,7 @@
 "Switch filter or earn items via Omegatsu drops + Reforge." = "Filtreyi değiştir veya Omegatsu drop + Reforge ile eşya kazan.";
 "System P1X:" = "Sistem P1X:";
 "TARGET CHAIN" = "HEDEF ZİNCİR";
-"THE LADDER" = "MERDİVEN";
+"onboarding.forge.eyebrow" = "MERDİVEN";
 "THIS ORDER" = "BU EMİR";
 "TIER UPGRADE!" = "TIER YÜKSELDİ!";
 "TRY AGAIN" = "TEKRAR DENE";
@@ -1125,7 +1125,7 @@
 "Always a 100% guaranteed path with max resources" = "Maksimum kaynakla her zaman %100 garantili yol";
 "Probability shown before you commit — no surprises" = "Olasılık taahhütten önce gösterilir — sürpriz yok";
 "Choose who you\'ll become." = "Kim olacağını seç.";
-"Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought." = "Bir doktrin kuşan, bütün dünya cevap versin. Üzerindeki yaldız asla satın alınmaz — oyunda kazanılır.";
+"onboarding.oath.note" = "Bir doktrin kuşan, bütün dünya cevap versin. Üzerindeki yaldız asla satın alınmaz — oyunda kazanılır.";
 "genesis.window.open" = "İLK ZAFER — GENESIS PENCERESİ AÇIK";
 
 /* MİSAFİR S6 — misafir girişi (GuestEntryView + AuthOptions üçüncü eylem) */

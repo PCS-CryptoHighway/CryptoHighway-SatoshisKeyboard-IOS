@@ -1,4 +1,4 @@
-119
+113
 # ulasilabilir: 51
 # hedef: 74 · tarih: 2026-10-31
 # strings_doctor C8 tabanı — ham Text("nesir") sayısı.
@@ -70,3 +70,4 @@
 # 2026-09-04 · MANDAL: taban 126 → 125 — strings_doctor otomatik kilitledi [agac: temiz].
 # 2026-09-07 · MANDAL: taban 125 → 119 — strings_doctor otomatik kilitledi [agac: kirli].
 # 2026-09-07 · MANDAL: ulasilabilir 57 → 51 kilitlendi [agac: kirli].
+# 2026-09-07 · MANDAL: taban 119 → 113 — strings_doctor otomatik kilitledi [agac: kirli].

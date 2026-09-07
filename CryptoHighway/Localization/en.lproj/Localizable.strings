@@ -514,11 +514,11 @@
 
 //Plan §60 PASS 11 (2026-04-27) — Onboarding missing Localizable keys
 "Laser Focus Again" = "Laser Focus Again";
-"The heart of the game." = "The heart of the game.";
-"Build Your Streak" = "Build Your Streak";
-"One Omegatsu a day." = "One Omegatsu a day.";
+"onboarding.s2.subtitle" = "The heart of the game.";
+"onboarding.s3.title" = "Build Your Streak";
+"onboarding.s3.subtitle" = "One Omegatsu a day.";
 "Quantum Reforge" = "Quantum Reforge";
-"Upgrade your gear." = "Upgrade your gear.";
+"onboarding.forge.subtitle" = "Upgrade your gear.";
 "Ready to Begin?" = "Ready to Begin?";
 "Your first Omegatsu is waiting." = "Your first Omegatsu is waiting.";
 "A simulated sci-fi focus-training game.\nNothing here is real money — just deep play." = "A simulated sci-fi focus-training game.\nNothing here is real money — just deep play.";
@@ -780,7 +780,7 @@
 "Switch filter or earn items via Omegatsu drops + Reforge." = "Switch filter or earn items via Omegatsu drops + Reforge.";
 "System P1X:" = "System P1X:";
 "TARGET CHAIN" = "TARGET CHAIN";
-"THE LADDER" = "THE LADDER";
+"onboarding.forge.eyebrow" = "THE LADDER";
 "THIS ORDER" = "THIS ORDER";
 "TIER UPGRADE!" = "TIER UPGRADE!";
 "TRY AGAIN" = "TRY AGAIN";
@@ -1112,7 +1112,7 @@
 "Always a 100% guaranteed path with max resources" = "Always a 100% guaranteed path with max resources";
 "Probability shown before you commit — no surprises" = "Probability shown before you commit — no surprises";
 "Choose who you\'ll become." = "Choose who you\'ll become.";
-"Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought." = "Wear a doctrine and the whole world answers. The gild on it is never bought — earned in play.";
+"onboarding.oath.note" = "Wear a doctrine and the whole world answers. The gild on it is never bought — earned in play.";
 "genesis.window.open" = "FIRST WIN — GENESIS WINDOW OPEN";
 
 /* MİSAFİR S6 — misafir girişi (GuestEntryView + AuthOptions üçüncü eylem) */
