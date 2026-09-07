@@ -257,7 +257,7 @@ struct AccountInfo: View {
                             Text("Disclaimer")
                                 .font(.dmSans(normalize(14), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
-                            Text("Virtual-only currencies, no real money, deterministic Forge path")
+                            Text("Virtual-only currencies, no real money, deterministic Reforge path")
                                 .font(.dmSans(normalize(11), weight: .regular))
                                 .foregroundStyle(.colorTextDark.opacity(0.55))
                                 .lineLimit(2)

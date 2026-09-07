@@ -1,0 +1,38 @@
+356
+# hedef: 250 · tarih: 2026-12-31
+# strings_doctor C20 tabanı — YETİM CÜMLE-ANAHTAR.
+# Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
+#
+# BORÇ NEDİR — VE NİYE HİÇBİR KAPI GÖRMÜYORDU
+# ───────────────────────────────────────────
+# C3 (ölü anahtar) `DOT_KEY` kalıbına uymayan HER anahtarı ATLAR. Yani 749
+# cümle-anahtarın hiçbirine "bu ölü mü" diye SORULMUYORDU. Ölçüm (2026-09-07):
+# 749'un 362'si (%48) Swift kaynağında HİÇ geçmiyordu. O küme üç kapının da
+# dışındaydı:
+#   · C3  bakmıyor — kalıp tutmuyor
+#   · C4  yalnız SAYIYI mandallıyor, KİMLİĞİ sormuyor
+#   · ad nöbetleri DEĞERE bakıyor, yetimliğe değil
+#
+# VE ORADA YAŞAYAN METİN ZARARSIZ DEĞİL: aynı ölçümde o kümede 10 anahtar
+# EMEKLİ ADI ("Forge") taşıyordu — mekaniğin adı 2026-09-07'de TEKLEŞTİ
+# (T18: "Quantum Reforge"). Bir gün biri o literali `Text()` içine yazar ve
+# emekli ad ekrana çıkar; kapı hiçbir şey demez. (Bu turda o 16 anahtarın
+# TAMAMI yenilendi — 362 → 356.)
+#
+# NİYE SİLİNMİYOR, SAYILIYOR
+# ──────────────────────────
+# 356 satırı topluca silmek TEHLİKELİDİR: dinamik kuruluş, `.stringsdict`,
+# gelecekte açılacak yüzey. C3'ün KENDİ tarihçesi bunu yazıyor — düz arama
+# bir kez 23 CANLI anahtarı "ölü" ilan etmişti ve bir sonraki temizlik turu
+# onları silseydi ekran boş basacaktı. Cırcır doğru araçtır: sayı ARTAMAZ.
+#
+# hedef 250 · 2026-12-31 — donan borç, eriyen borç değildir. Sayı ölçümden
+# türetildi: 356'nın yaklaşık üçte biri, tek tek okunup ya bir yüzeye
+# bağlanacak ya da gerekçesiyle silinecek kadardır.
+#
+# 2026-09-07 · TABAN DOĞDU — 356 (16 emekli-ad anahtarı yenilendikten SONRA).
+#   İlk yazımda bu sınıf `used` kümesini kullandı ve C4 ile BİREBİR aynı
+#   sayıyı (749) verdi: bir sınıfın ölçmemesi, ölçmesiyle aynı şekle sahipti.
+#   Sebep: `used` yalnız NOKTA-anahtar topluyor (regex nokta zorunlu kılıyor),
+#   cümle-anahtar oraya hiç girmiyor. Ayrı bir düz-dize kümesi kuruldu ve
+#   raporun içine iki VAKUM satırı gömüldü (küme boşsa · C20 == C4 ise).

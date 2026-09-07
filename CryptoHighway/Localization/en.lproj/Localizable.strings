@@ -450,7 +450,7 @@
 "Legendary — Ancient / Primal" = "Legendary — Ancient / Primal";
 "There is always a 100% path" = "There is always a 100% path";
 "Probability First" = "Probability First";
-"Forge shows the exact rate before you commit. Cost fixed per level." = "Reforge shows the exact rate before you commit. Cost fixed per level.";
+"Reforge shows the exact rate before you commit. Cost fixed per level." = "Reforge shows the exact rate before you commit. Cost fixed per level.";
 "Guaranteed Path" = "Guaranteed Path";
 "Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Equal-level sacrifice + 5 Boost Scrolls = 100%.";
 "Grinding Works" = "Grinding Works";
@@ -459,13 +459,13 @@
 "P1X is Gameplay-Only" = "P1X is Gameplay-Only";
 "Earned in play. Cannot be purchased, traded, or exchanged." = "Never sold, traded, or exchanged — earned in play.";
 "Gold is Virtual" = "Gold is Virtual";
-"Earnable or purchasable. Used for Forge and marketplace." = "Earnable or purchasable. Used for Reforge and marketplace.";
+"Earnable or purchasable. Used for Reforge and marketplace." = "Earnable or purchasable. Used for Reforge and marketplace.";
 "No Real-World Value" = "No Real-World Value";
 "All currencies and items stay inside the game." = "All currencies and items stay inside the game.";
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.";
-"Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold." = "Secondary currency. Used for Reforge cost + marketplace. P1X is never sold — earned in play.";
+"Secondary currency. Used for Reforge cost + marketplace. P1X is never sold — earned in play." = "Secondary currency. Used for Reforge cost + marketplace. P1X is never sold — earned in play.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack delivered. Items added to inventory.";
 "Each 3.7s Omegatsu can drop:" = "Each 3.7s Omegatsu can drop:";
 
@@ -473,7 +473,7 @@
 "Virtual content only — no real-world value." = "Virtual content only — no real-world value.";
 "Marketplace coming soon. Earn items through drops — free for all." = "Marketplace coming soon. Earn items through drops — free for all.";
 "P1X is earned by playing — never sold. Play daily to grow." = "P1X is earned by playing — never sold. Play daily to grow.";
-"Forge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.";
+"Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.";
 
 //Sheet polish
 "Earn P1X offline. Up to 12 hours accumulate." = "Earn P1X offline. Up to 12 hours accumulate.";
@@ -490,7 +490,7 @@
 
 //Quantum Forge
 "Maximum tier reached. Cannot be refined further." = "Maximum tier reached. Cannot be reforged further.";
-"Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard." = "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
+"Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard." = "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
 "Copy Scroll locked. Earn from Omegatsu drops or subs." = "Copy Scroll locked. Earn from Omegatsu drops or subs.";
 
 //Tutorials
@@ -517,7 +517,7 @@
 "The heart of the game." = "The heart of the game.";
 "Build Your Streak" = "Build Your Streak";
 "One Omegatsu a day." = "One Omegatsu a day.";
-"Quantum Forge" = "Quantum Reforge";
+"Quantum Reforge" = "Quantum Reforge";
 "Upgrade your gear." = "Upgrade your gear.";
 "Ready to Begin?" = "Ready to Begin?";
 "Your first Omegatsu is waiting." = "Your first Omegatsu is waiting.";
@@ -649,7 +649,7 @@
 "End your session or permanently delete your account." = "End your session or permanently delete your account.";
 "Enhance your items to unlock higher tiers" = "Enhance your items to unlock higher tiers";
 "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate." = "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate.";
-"Every refineable item climbs the same ladder. Forge moves you one rung at a time." = "Every reforgeable item climbs the same ladder. Reforge moves you one rung at a time.";
+"Every reforgeable item climbs the same ladder. Reforge moves you one rung at a time." = "Every reforgeable item climbs the same ladder. Reforge moves you one rung at a time.";
 "Everything you need to start forging and competing." = "Everything you need to start reforging and competing.";
 "First-grant + monthly renewal breakdown · compliance notes" = "First-grant + monthly renewal breakdown · compliance notes";
 "Four tiers. One progression." = "Four tiers. One progression.";
@@ -728,7 +728,7 @@
 "Price Info" = "Price Info";
 "Pro" = "Pro";
 "Profile" = "Profile";
-"QUANTUM FORGE" = "QUANTUM REFORGE";
+"QUANTUM REFORGE" = "QUANTUM REFORGE";
 "Quick guides for every gameplay system." = "Quick guides for every gameplay system.";
 "RANK" = "RANK";
 "REFINE FIRE (RefineMaster)" = "REFINE FIRE (RefineMaster)";
@@ -751,11 +751,11 @@
 "SUCCESS!" = "SUCCESS!";
 "Same Stack" = "Same Stack";
 "Save Showcase" = "Save Showcase";
-"Select Item to Forge" = "Select Item to Reforge";
+"Select Item to Reforge" = "Select Item to Reforge";
 "Select Pair" = "Select Pair";
 "Select Sacrifice" = "Select Sacrifice";
 "Select Sacrifice Item" = "Select Sacrifice Item";
-"Select an Item to Forge" = "Select an Item to Reforge";
+"Select an Item to Reforge" = "Select an Item to Reforge";
 "Select items from your inventory" = "Select items from your inventory";
 "Select preferred intervals" = "Select preferred intervals";
 "Set" = "Set";
@@ -777,7 +777,7 @@
 "Subscriptions" = "Subscriptions";
 "Subscriptions Guide" = "Subscriptions Guide";
 "Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only." = "Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only.";
-"Switch filter or earn items via Omegatsu drops + Forge." = "Switch filter or earn items via Omegatsu drops + Reforge.";
+"Switch filter or earn items via Omegatsu drops + Reforge." = "Switch filter or earn items via Omegatsu drops + Reforge.";
 "System P1X:" = "System P1X:";
 "TARGET CHAIN" = "TARGET CHAIN";
 "THE LADDER" = "THE LADDER";
@@ -814,7 +814,7 @@
 "Value" = "Value";
 "View" = "View";
 "View Subscriptions" = "View Subscriptions";
-"Virtual-only currencies, no real money, deterministic Forge path" = "Virtual-only currencies, no real money, deterministic Reforge path";
+"Virtual-only currencies, no real money, deterministic Reforge path" = "Virtual-only currencies, no real money, deterministic Reforge path";
 "Volume" = "Volume";
 "WHAT IS GOLD?" = "WHAT IS GOLD?";
 "We've sent a verification code to" = "We've sent a verification code to";
@@ -873,7 +873,7 @@
 "This is the name the leaderboard will carry." = "This is the name the leaderboard will carry.";
 "Couldn't reach the registry. Try again." = "Couldn't reach the registry. Try again.";
 "Six characters or more." = "Six characters or more.";
-"FORGE YOUR KEY" = "REFORGE YOUR KEY";
+"REFORGE YOUR KEY" = "REFORGE YOUR KEY";
 "At least 8 characters." = "At least 8 characters.";
 "Later" = "Later";
 "Opening the gate…" = "Opening the gate…";
@@ -1557,7 +1557,7 @@
 "Chain Attacks" = "Chain Attacks";
 "Chain Mechanics" = "Chain Mechanics";
 "Drop Rates" = "Drop Rates";
-"Item upgrade & forge" = "Item upgrade & reforge";
+"Item upgrade & reforge" = "Item upgrade & reforge";
 "Passive earning hub" = "Passive earning hub";
 "Right tap outside boss phase — instant +10 combo, costs 1M P1X." = "Right tap outside boss phase — instant +10 combo, costs 1M P1X.";
 "Special Moves" = "Special Moves";
@@ -2000,7 +2000,7 @@
 /* W8 (2026-08-15) — kategori başlıkları da sözlükten geçer (dönüşmüş uppercase anahtar) */
 "ACCOUNT MANAGEMENT" = "ACCOUNT MANAGEMENT";
 "TRY TRAIN" = "TRY TRAIN";
-"TRADE FORGE" = "TRADE REFORGE";
+"TRADE REFORGE" = "TRADE REFORGE";
 "FUN GAMES" = "FUN GAMES";
 "DAILY" = "DAILY";
 "MARKETPLACE" = "MARKETPLACE";
@@ -2017,7 +2017,7 @@
 "Leaderboards" = "Leaderboards";
 "Merge-Fall" = "Merge-Fall";
 "Mine-Rift" = "Mine-Rift";
-"Quantum-Forge" = "Quantum-Reforge";
+"Quantum-Reforge" = "Quantum-Reforge";
 "menu.sealed.title" = "Sealed.";
 "menu.sealed.body" = "Earned worlds open later.";
 "market.cta.earnP1x" = "Earn P1X in LFA";

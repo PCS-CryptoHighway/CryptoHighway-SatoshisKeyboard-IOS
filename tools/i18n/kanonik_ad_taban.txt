@@ -1,4 +1,4 @@
-16
+14
 # F3.1 [K] YASASI — kanonik ad ihlali TABANI (cırcır, tek yönlü).
 #
 # 16 = 2026-08-23'te ölçülen mevcut ihlal sayısı. Yasa yazılıydı ama
@@ -10,3 +10,7 @@
 #
 # ⚠ Bunlar CANLI metindir; toplu değiştirmek Türk oyuncunun bugün gördüğü
 # ekranı değiştirir. Erime AYRI bir dalgadır ve copy kararı SKILL'indir.
+# 2026-09-07 · MANDAL: 16 → 14. Emekli ad taşıyan 16 CÜMLE-ANAHTAR
+#   yenilendi (anahtar = değer): SwiftUI arama ıskasında ARTIK
+#   'Quantum Reforge' basıyor, 'Quantum Forge' değil. Kazanç AYNI
+#   COMMIT'te kilitlendi — kilitlenmeyen kazanç geri alınabilir.

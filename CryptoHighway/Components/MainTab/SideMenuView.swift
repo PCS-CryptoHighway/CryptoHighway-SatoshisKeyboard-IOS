@@ -235,7 +235,7 @@ struct SideMenuView: View {
                                     onToggle: { open in lastSection = open ? "Trade-Forge" : "" },
                                     revealIndex: 3, revealOn: sectionsIn
                                 ) {
-                                    MenuRowButton(icon: "hammer", title: "Quantum-Forge") {
+                                    MenuRowButton(icon: "hammer", title: "Quantum-Reforge") {
                                         handleAction { router.pushQuantumForge() }
                                     }
                                     MenuRowButton(icon: "bag", title: "Item-Terminal") {

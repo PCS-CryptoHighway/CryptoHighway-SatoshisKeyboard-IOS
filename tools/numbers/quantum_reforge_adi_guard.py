@@ -118,6 +118,16 @@ SWIFT_DIZE = re.compile(r'"(?:[^"\\]|\\.)*"')
 SWIFT_KANIT = '            title: "Quantum Forge",'
 # Bilinen-İYİ (KONTROL ÖRNEĞİ): tabloda anahtar + `Text()` sarmalı → çözülür.
 SWIFT_KONTROL = '                Text("Quantum Forge")'
+# 🔴 KONTROL NUMUNESİ ÜRETİM VERİSİNE BAĞLANAMAZ (2026-09-07 dersi).
+# Numune, `"Quantum Forge"`in tabloda ANAHTAR olmasına dayanıyordu. O anahtar
+# bugün MEŞRU BİR SEBEPLE yenilendi (anahtarın kendisi emekli addı ve SwiftUI
+# ıskada ANAHTARI basar — PK-dil-03) ve numune ÇÜRÜDÜ: kapı, hiçbir şey
+# bozulmadığı hâlde kendi öz-sınavında düştü.
+# ⇒ Numune artık SENTETİK bir anahtar kümesiyle koşar. Sınadığı şey
+#   DEDEKTÖRÜN MANTIĞIDIR ("Text(X) ve X bir anahtar → ihlal değil"),
+#   tablonun o gün hangi anahtarı taşıdığı değil. Bir nöbetin öz-sınavı,
+#   denetlediği verinin meşru değişimiyle kırılmamalıdır.
+SWIFT_KONTROL_ANAHTARI = "Quantum Forge"
 
 
 def tablo_anahtarlari() -> set:
@@ -199,9 +209,16 @@ def main() -> int:
     # KONTROL ÖRNEĞİ — çözülen anahtar ihlal SAYILMAMALI. Bu satır olmasaydı
     # dedektör "her geçişi yakala"ya geri dönebilir ve dört yüzeyi yeniden
     # çevirisiz bırakırdı (bugün bir kez oldu).
-    if swift_satir_ihlali(SWIFT_KONTROL, swift_anahtar):
+    if swift_satir_ihlali(SWIFT_KONTROL, swift_anahtar | {SWIFT_KONTROL_ANAHTARI}):
         print("🔴 VAKUM: çözülen anahtar (`Text(\"Quantum Forge\")`) ihlal sayıldı — "
               "kapı T18/4'ü çiğniyor ve düzeltmesi çeviriyi KIRAR")
+        return 1
+    # VE TERSİ: numune, anahtar YOKKEN ihlal SAYILMALI. Bu satır olmasaydı
+    # yukarıdaki sınav `swift_satir_ihlali`yi hep-False yapan bir mutasyonla
+    # da geçerdi — kontrol numunesi kendi vakumunu da kapatır.
+    if not swift_satir_ihlali(SWIFT_KONTROL, set()):
+        print("🔴 VAKUM: numune ÇÖZÜLMEYEN hâlde de ihlal sayılmadı — "
+              "dedektör hep-YEŞİL, sınav bir şey ölçmüyor")
         return 1
 
     bulgular = []

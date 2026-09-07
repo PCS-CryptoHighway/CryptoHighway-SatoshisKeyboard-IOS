@@ -726,7 +726,7 @@ enum ChainNesting {
         // ── Halka II — ItemTerminal
         case "TERMINAL":             return (.ledger, nil)
         case "ITEM DETAIL":          return (.ledger, "ITEM")
-        case "QUANTUM FORGE":        return (.ledger, "FORGE")
+        case "QUANTUM REFORGE":        return (.ledger, "FORGE")
         // ── Halka III — CryptoMarket
         case "CRYPTO MARKET":        return (.deep, nil)
         // C-06 — canlı sekme başlığı "Pro" (CryptoView.pageTitle); Halka III

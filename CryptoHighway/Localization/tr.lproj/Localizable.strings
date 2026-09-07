@@ -406,7 +406,7 @@
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Aylık otomatik yenilenir. Ayarlar'dan iptal et. Sanal içerik, gerçek dünya değeri yok.";
-"Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold." = "İkincil para birimi. Reforge maliyeti + marketplace için. P1X asla satılmaz — oyunda kazanılır.";
+"Secondary currency. Used for Reforge cost + marketplace. P1X is never sold — earned in play." = "İkincil para birimi. Reforge maliyeti + marketplace için. P1X asla satılmaz — oyunda kazanılır.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack teslim edildi. Eşyalar envantere eklendi.";
 "Each 3.7s Omegatsu can drop:" = "Her 3.7sn Omegatsu düşürebilir:";
 
@@ -414,7 +414,7 @@
 "Virtual content only — no real-world value." = "Sadece sanal içerik — gerçek dünya değeri yok.";
 "Marketplace coming soon. Earn items through drops — free for all." = "Marketplace yakında. Drop'lardan eşya kazan — herkese ücretsiz.";
 "P1X is earned by playing — never sold. Play daily to grow." = "P1X oynayarak kazanılır — asla satılmaz. Her gün oyna, büyüt.";
-"Forge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge maliyeti. Eşit-seviye kurban + 5 Boost Scroll = %100 garantili.";
+"Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge maliyeti. Eşit-seviye kurban + 5 Boost Scroll = %100 garantili.";
 
 //Sheet polish
 "Earn P1X offline. Up to 12 hours accumulate." = "Çevrimdışı P1X kazan. 12 saate kadar birikir.";
@@ -431,7 +431,7 @@
 
 //Quantum Forge
 "Maximum tier reached. Cannot be refined further." = "Maksimum tier'a ulaşıldı. Daha fazla reforge edilemez.";
-"Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard." = "Sadece Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
+"Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard." = "Sadece Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
 "Copy Scroll locked. Earn from Omegatsu drops or subs." = "Copy Scroll kilitli. Omegatsu drop'lardan veya abonelikten kazan.";
 
 //Tutorials
@@ -588,7 +588,7 @@
 "End your session or permanently delete your account." = "Oturumu bitir veya hesabını kalıcı olarak sil.";
 "Enhance your items to unlock higher tiers" = "Eşyalarını geliştir, daha yüksek tier'ları aç";
 "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate." = "Takılı Master'lar siz yokken sessizce P1X biriktirir. 12 saate kadar birikir.";
-"Every refineable item climbs the same ladder. Forge moves you one rung at a time." = "Her reforge edilebilir eşya aynı merdiveni tırmanır. Reforge bir basamak ileri taşır.";
+"Every reforgeable item climbs the same ladder. Reforge moves you one rung at a time." = "Her reforge edilebilir eşya aynı merdiveni tırmanır. Reforge bir basamak ileri taşır.";
 "Everything you need to start forging and competing." = "Reforge'a ve rekabete başlamak için ihtiyacın olan her şey.";
 "First-grant + monthly renewal breakdown · compliance notes" = "İlk ödül + aylık yenileme dökümü · uyumluluk notları";
 "Four tiers. One progression." = "Dört tier. Tek ilerleme.";
@@ -667,7 +667,7 @@
 "Price Info" = "Fiyat Bilgisi";
 "Pro" = "Pro";
 "Profile" = "Profil";
-"QUANTUM FORGE" = "QUANTUM REFORGE";
+"QUANTUM REFORGE" = "QUANTUM REFORGE";
 "Quick guides for every gameplay system." = "Her oynanış sistemi için hızlı rehberler.";
 "RANK" = "SIRA";
 "REFINE FIRE (RefineMaster)" = "REFINE FIRE (RefineMaster)";
@@ -690,11 +690,11 @@
 "SUCCESS!" = "BAŞARI!";
 "Same Stack" = "Aynı Stack";
 "Save Showcase" = "Showcase'i Kaydet";
-"Select Item to Forge" = "Reforge için Eşya Seç";
+"Select Item to Reforge" = "Reforge için Eşya Seç";
 "Select Pair" = "Pair Seç";
 "Select Sacrifice" = "Kurban Seç";
 "Select Sacrifice Item" = "Kurban Eşya Seç";
-"Select an Item to Forge" = "Reforge için Eşya Seç";
+"Select an Item to Reforge" = "Reforge için Eşya Seç";
 "Select items from your inventory" = "Envanterinden eşya seç";
 "Select preferred intervals" = "Tercih edilen aralıkları seç";
 "Set" = "Set";
@@ -716,7 +716,7 @@
 "Subscriptions" = "Abonelikler";
 "Subscriptions Guide" = "Abonelik Rehberi";
 "Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only." = "Abonelikler Gold, scroll, eşya verir — asla P1X vermez. P1X sadece oynayarak kazanılır.";
-"Switch filter or earn items via Omegatsu drops + Forge." = "Filtreyi değiştir veya Omegatsu drop + Reforge ile eşya kazan.";
+"Switch filter or earn items via Omegatsu drops + Reforge." = "Filtreyi değiştir veya Omegatsu drop + Reforge ile eşya kazan.";
 "System P1X:" = "Sistem P1X:";
 "TARGET CHAIN" = "HEDEF ZİNCİR";
 "THE LADDER" = "MERDİVEN";
@@ -753,7 +753,7 @@
 "Value" = "Değer";
 "View" = "Görüntüle";
 "View Subscriptions" = "Abonelikleri Görüntüle";
-"Virtual-only currencies, no real money, deterministic Forge path" = "Sadece sanal para birimleri, gerçek para yok, deterministik Reforge yolu";
+"Virtual-only currencies, no real money, deterministic Reforge path" = "Sadece sanal para birimleri, gerçek para yok, deterministik Reforge yolu";
 "Volume" = "Hacim";
 "WHAT IS GOLD?" = "GOLD NEDİR?";
 "We've sent a verification code to" = "Doğrulama kodu gönderildi:";
@@ -810,7 +810,7 @@
 "This is the name the leaderboard will carry." = "Liderlik tablosunun taşıyacağı isim bu.";
 "Couldn't reach the registry. Try again." = "Kayıt defterine ulaşılamadı. Tekrar dene.";
 "Six characters or more." = "Altı karakter ya da daha fazla.";
-"FORGE YOUR KEY" = "ANAHTARINI DÖV";
+"REFORGE YOUR KEY" = "ANAHTARINI DÖV";
 "At least 8 characters." = "En az 8 karakter.";
 "Later" = "Sonra";
 "Opening the gate…" = "Kapı açılıyor…";
@@ -954,10 +954,10 @@
 "0.009%." = "%0,009.";
 "Legendary — Ancient / Primal" = "Efsanevi — Ancient / Primal";
 "0.0009%." = "%0,0009.";
-"Quantum Forge" = "Quantum Reforge";
+"Quantum Reforge" = "Quantum Reforge";
 "There is always a 100% path" = "Her zaman %100 bir yol var";
 "Probability First" = "Önce Olasılık";
-"Forge shows the exact rate before you commit. Cost fixed per level." = "Reforge, sen taahhüt etmeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
+"Reforge shows the exact rate before you commit. Cost fixed per level." = "Reforge, sen taahhüt etmeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
 "Guaranteed Path" = "Garantili Yol";
 "Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Eş seviye kurban + 5 Boost Scroll = %100.";
 "Grinding Works" = "Emek İşler";
@@ -966,13 +966,13 @@
 "Nothing converts to real money" = "Hiçbir şey gerçek paraya dönüşmez";
 "P1X is Gameplay-Only" = "P1X Yalnız Oyunla";
 "Gold is Virtual" = "Gold Sanaldır";
-"Earnable or purchasable. Used for Forge and marketplace." = "Kazanılabilir ya da satın alınabilir. Reforge ve pazarda kullanılır.";
+"Earnable or purchasable. Used for Reforge and marketplace." = "Kazanılabilir ya da satın alınabilir. Reforge ve pazarda kullanılır.";
 "No Real-World Value" = "Gerçek Dünyada Değeri Yok";
 "All currencies and items stay inside the game." = "Tüm paralar ve item'lar oyunun içinde kalır.";
 "Streak Protocol & drop analysis" = "Streak Protokolü ve drop analizi";
 "Badge slots & loadout" = "Rozet yuvaları ve kuşam";
 "Passive earning hub" = "Pasif kazanç merkezi";
-"Item upgrade & forge" = "Item yükseltme ve dövme";
+"Item upgrade & reforge" = "Item yükseltme ve dövme";
 
 // K3/K4 (build 232) — Pro zone etiketleri + para kuralı (kalıcı sözlük).
 // SHORT/LONG TR'de aynen (kripto dili); REALIZE→KAPAT (repo kelimesi + düz fiil).
@@ -1954,7 +1954,7 @@
 /* W8 (2026-08-15) — kategori başlıkları: betimleyiciler TR, [K] (Trade/Forge) EN kalır */
 "ACCOUNT MANAGEMENT" = "HESAP YÖNETİMİ";
 "TRY TRAIN" = "ANTRENMAN";
-"TRADE FORGE" = "TRADE REFORGE";
+"TRADE REFORGE" = "TRADE REFORGE";
 "FUN GAMES" = "OYUNLAR";
 "DAILY" = "GÜNLÜK";
 "MARKETPLACE" = "PAZAR";
@@ -1971,7 +1971,7 @@
 "Leaderboards" = "Leaderboards";
 "Merge-Fall" = "Merge-Fall";
 "Mine-Rift" = "Mine-Rift";
-"Quantum-Forge" = "Quantum-Reforge";
+"Quantum-Reforge" = "Quantum-Reforge";
 "menu.sealed.title" = "Mühürlü.";
 "menu.sealed.body" = "Kazanılan dünyalar sonra açılır.";
 "market.cta.earnP1x" = "P1X'i LFA'da kazan";

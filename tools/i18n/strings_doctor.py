@@ -19,7 +19,11 @@ SINIFLAR
 ────────
   C1  MÜKERRER      bir tabloda aynı anahtar iki kez            [BLOKLAYICI]
   C2  ÇELİŞEN       aynı anahtar, aynı tabloda FARKLI değerle   [BLOKLAYICI]
-  C3  ÖLÜ           tabloda var, kodda hiç çağrılmıyor
+  C3  ÖLÜ           tabloda var, kodda hiç çağrılmıyor (YALNIZ nokta-anahtar)
+  C20 YETİM CÜMLE    C3'ün KÖR NOKTASI: cümle-anahtar tabloda var, Swift'te
+                     hiç geçmiyor. C3 `DOT_KEY` eşleşmeyeni ATLAR; ölçüldü
+                     (2026-09-07) 749 cümle-anahtarın 362'si (%48) yetim ve
+                     10'u EMEKLİ AD taşıyordu.                    [CIRCIR]
   C4  CÜMLE-ANAHTAR anahtarın kendisi bir cümle (nokta.yok)     [CIRCIR]
   C5  KÜME FARKI    bir tabloda olup diğerinde olmayan anahtar
   C6  KARIŞIK DİL   tek dizede TR diakritiği + İngilizce kelime [BLOKLAYICI]
@@ -872,6 +876,11 @@ def main():
 
     # ── C3 ölü anahtar + C7 yasak çağrı ───────────────────────────────
     used = set()
+    # 🔴 AYRI KÜME — `used` NOKTA-anahtar toplar (aşağıdaki regex nokta
+    # zorunlu kılar), cümle-anahtar oraya HİÇ girmez. C20 onu kullansaydı
+    # C4 ile aynı sayıyı verir ve "ölçüyormuş gibi" görünürdü — ilk yazımda
+    # tam bu oldu (749 = 749). Bu küme Swift'teki DÜZ DİZE literalleridir.
+    duz_literaller = set()
     dinamik_onekler = set()
     for path in swift_sources():
         rel = os.path.relpath(path, ROOT)
@@ -881,6 +890,10 @@ def main():
                     findings["C7"].append(f"{rel}:{i}")
                 for m in re.finditer(r'"([a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+)"', line):
                     used.add(m.group(1))
+                # Kaçışlar HAM hâlde tutulur: tablo anahtarı da ham okunuyor,
+                # iki taraf aynı biçimde karşılaştırılmalı.
+                for m in re.finditer(r'"((?:[^"\\]|\\.)*)"', line):
+                    duz_literaller.add(m.group(1))
                 # ⚠ DİNAMİK KURULAN ANAHTAR (2026-08-16): kod anahtarı
                 # `"settings.graphics.preset.d.\(ad).\($0)"` gibi kurabilir.
                 # Düz arama bunu göremez ve 23 CANLI anahtarı "ölü" ilan eder —
@@ -903,10 +916,57 @@ def main():
             continue
         findings["C3"].append(f'"{key}"')
 
+    # ── C20 YETİM CÜMLE-ANAHTAR — C3'ÜN KÖR NOKTASI ────────────────────
+    #
+    # KUSUR NEYDİ (ölçüldü 2026-09-07): C3 yukarıda `DOT_KEY` eşleşmeyen HER
+    # anahtarı ATLAR. Yani 749 CÜMLE-anahtarın hiçbirine "ölü mü" diye
+    # sorulmuyordu. Ölçüm: 749'un **362'si (%48) Swift'te HİÇ geçmiyor.**
+    # O küme üç kapının da dışındaydı:
+    #   · C3  bakmıyor (kalıp uymuyor)
+    #   · C4  yalnız SAYIYI mandallıyor, KİMLİĞİ sormuyor
+    #   · ad nöbetleri değere bakıyor, yetimliğe değil
+    # Ve orada yaşayan metin zararsız değil: bugün o kümede 10 anahtar
+    # EMEKLİ ADI ("Forge") taşıyordu. Bir gün biri o literali `Text()` içine
+    # yazar ve emekli ad ekrana çıkar — kapı hiçbir şey demez.
+    #
+    # ⚠ NİYE SİLMİYORUZ, SAYIYORUZ: 362 satırı topluca silmek TEHLİKELİDİR
+    # (dinamik kuruluş, `.stringsdict`, gelecekteki yüzey). C3'ün kendi
+    # tarihçesi bunu yazıyor: düz arama 23 CANLI anahtarı "ölü" ilan etmişti.
+    # Cırcır doğru araçtır: sayı ARTAMAZ, düşürmek teşvik edilir.
+    for key in sorted(en_keys | tr_keys):
+        if DOT_KEY.match(key) or key in duz_literaller:
+            continue
+        if any(key.startswith(o) for o in dinamik_onekler):
+            continue
+        findings["C20"].append(f'"{key}"')
+
+    # 🔴 VAKUM — kümenin KENDİSİ dolu mu ve sınıf C4'ten AYRIŞIYOR mu.
+    # İlk yazımda C20, `used` (nokta-anahtar) kümesini kullandı ve C4 ile
+    # BİREBİR aynı sayıyı verdi: bir sınıfın ölçmemesi, ölçmesiyle aynı
+    # şekle sahipti ([[feedback_vakum_basari]]).
+    #
+    # ⚠ VE BU SATIRLAR BİR KEZ DAHA DÜZELTİLDİ: uyarıyı `findings`e EKLEMEK
+    #   onu 750. sıraya koyuyordu ve rapor yalnız ilk 10'u basıyor — yani
+    #   vakum uyarısı GÖRÜNMÜYORDU. Mutasyon kırmızı yanıyordu ama cırcırdan,
+    #   vakumdan değil: kapı doğru sebeple değil yanlış sebeple düşüyordu
+    #   ([[feedback_kapi_kanit_imha]] — düşen kapı SEBEBİNİ basmalı).
+    #   Artık liste dışına, KENDİ satırına basılıyor.
+    C20_VAKUM = []
+    if len(duz_literaller) < 1000:
+        C20_VAKUM.append(
+            f'Swift düz-dize kümesi yalnız {len(duz_literaller)} — tarama kırık')
+    if len(findings["C20"]) == len(findings["C4"]) and findings["C4"]:
+        C20_VAKUM.append(
+            'C20 == C4 (hiçbir cümle-anahtar KULLANILMIŞ sayılmadı) — '
+            'kullanım kümesi yanlış beslendi')
+    findings["C20_VAKUM"] = C20_VAKUM
+
     BLOCKING = {"C1", "C2", "C6", "C7"}
     LABEL = {
         "C1": "MÜKERRER", "C2": "ÇELİŞEN", "C3": "ÖLÜ",
-        "C4": "CÜMLE-ANAHTAR — CIRCIR", "C5": "KÜME FARKI", "C6": "KARIŞIK DİL",
+        "C4": "CÜMLE-ANAHTAR — CIRCIR",
+        "C20": "YETİM CÜMLE-ANAHTAR (C3'ün kör noktası) — CIRCIR",
+        "C5": "KÜME FARKI", "C6": "KARIŞIK DİL",
         "C7": "YASAK ÇAĞRI (NSLocalizedString)",
         "C8": "HAM Text(\"nesir\") — CIRCIR",
         "C9": "ÇEVİRİSİZ NESİR — TR'de karşılığı YOK — CIRCIR",
@@ -1213,6 +1273,23 @@ def main():
         c4_base = c4_now
         with open(C4_BASELINE, "w", encoding="utf-8") as f:
             f.write(f"{c4_now}\n# strings_doctor C4 tabanı — cümle-anahtar sayısı.\n"
+                    f"# ARTAMAZ; düşürmek teşvik edilir.\n")
+
+    # ── C20 TABANI — C4'ün birebir emsali (yeni eşik/kalıp İCAT EDİLMEDİ) ──
+    C20_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c20_baseline.txt")
+    c20_now = len(findings["C20"])
+    c20_base = None
+    if os.path.exists(C20_BASELINE):
+        try:
+            c20_base = int(open(C20_BASELINE, encoding="utf-8").read().strip().split()[0])
+        except (ValueError, IndexError):
+            c20_base = None
+    if c20_base is None:
+        c20_base = c20_now
+        with open(C20_BASELINE, "w", encoding="utf-8") as f:
+            f.write(f"{c20_now}\n# strings_doctor C20 tabanı — YETİM cümle-anahtar.\n"
+                    f"# Tabloda var, Swift'te HİÇ çağrılmıyor. C3 bunlara bakmaz\n"
+                    f"# (DOT_KEY kalıbı tutmuyor) — bu sınıf tam o kör noktadır.\n"
                     f"# ARTAMAZ; düşürmek teşvik edilir.\n")
 
     # ── C12 `return "cümle"` — DÖRDÜNCÜ KÖR NOKTA ──────────────────────
@@ -1573,6 +1650,9 @@ def main():
     # `# ulasilabilir:` satırı ister — mekanizma zaten okuyor, açmak tek satır.
     MANDAL = [
         ("C4", c4_now, c4_base, C4_BASELINE, False),
+        # C20'nin bulgusu da bir ANAHTARdır (dosyası yok) ⇒ ULAŞILABİLİR
+        # izleme KAPALI, C4'le aynı gerekçe.
+        ("C20", c20_now, c20_base, C20_BASELINE, False),
         ("C8", c8_now, c8_base, BASELINE, True),
         ("C9", c9_now, c9_base, C9_BASELINE, False),
         ("C10", c10_now, c10_base, C10_BASELINE, False),
@@ -1745,6 +1825,25 @@ def main():
         print(f"      {it}")
     if len(c4_items) > (KES or 10):
         print(f"      … +{len(c4_items) - (KES or 10)} daha")
+
+    # C20 cırcır raporu — C3'ün kör noktası SAYIYA çevrildi
+    c20_items = findings["C20"]
+    if c20_now > c20_base:
+        mark20, note20 = "🔴", f" [CIRCIR KIRILDI — taban {c20_base}, +{c20_now - c20_base}]"
+        failed = True
+    elif c20_now < c20_base:
+        mark20, note20 = "✅", (f" [taban {c20_base} → {c20_now}; tabanı güncelle: "
+                               f"tools/i18n/c20_baseline.txt]")
+    else:
+        mark20, note20 = "·", f" [taban {c20_base} ile eşit]"
+    for v in findings.get("C20_VAKUM", []):
+        print(f"🔴 C20 VAKUM: {v}")
+        failed = True
+    print(f"{mark20} C20 {LABEL['C20']}: {c20_now}{note20}")
+    for it in c20_items[:(KES or 10)]:
+        print(f"      {it}")
+    if len(c20_items) > (KES or 10):
+        print(f"      … +{len(c20_items) - (KES or 10)} daha")
 
     # C8 cırcır raporu
     c8_items = findings["C8"]

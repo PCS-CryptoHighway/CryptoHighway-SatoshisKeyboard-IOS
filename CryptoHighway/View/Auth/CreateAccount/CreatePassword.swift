@@ -92,7 +92,7 @@ struct CreatePassword: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                     // T11(c) — "Suggestions" yerine RDL mono başlık. Anahtar
                     // EN/TR Localizable.strings'te (lock-step korunur).
-                    Text(LocalizedStringKey("FORGE YOUR KEY"))
+                    Text(LocalizedStringKey("REFORGE YOUR KEY"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan.opacity(0.85))
                         .tracking(2.5)

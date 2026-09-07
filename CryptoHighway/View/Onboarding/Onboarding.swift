@@ -301,7 +301,7 @@ struct Onboarding: View {
                     .foregroundStyle(Color.tierAncient.opacity(0.85))
                     .tracking(2.5)
 
-                Text("Quantum Forge")
+                Text("Quantum Reforge")
                     .font(.dmSans(28, weight: .bold))
                     .foregroundStyle(.colorTextDark)
 

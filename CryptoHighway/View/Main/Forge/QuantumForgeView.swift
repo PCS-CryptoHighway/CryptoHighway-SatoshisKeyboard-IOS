@@ -166,7 +166,7 @@ struct QuantumForgeView: View {
                             // DEĞİLDİR" beyanı HİÇ YOKTU. NASIL GÖRÜNÜYORDU:
                             // `costAndChanceSection` para birimini HAM basıyor
                             // (`Text("P1X")` + Gold noktası), hemen yanında bir
-                            // başarı YÜZDESİ ve altında "QUANTUM FORGE" ateşleme
+                            // başarı YÜZDESİ ve altında "QUANTUM REFORGE" ateşleme
                             // butonu duruyor. Apple'ın simulated-gambling
                             // incelemesinde savunmanın oturduğu tam yüzey burası.
                             //
@@ -1072,7 +1072,7 @@ struct QuantumForgeView: View {
                     } else {
                         Image(systemName: "flame.fill")
                         // i18n:[K] — ÖZELLİK ADI (glossary_naming: Quantum · Forge).
-                        Text("QUANTUM FORGE")
+                        Text("QUANTUM REFORGE")
                     }
                 }
                 .font(.inter(normalize(18), weight: .black))
