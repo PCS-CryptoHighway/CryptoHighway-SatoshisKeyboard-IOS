@@ -333,17 +333,17 @@
 //Error Messages - Refinement / Quantum Forge (Plan §35)
 "errors.refinement.alreadyMaxLevel" = "This item is already at PRIMAL ANCIENT (maximum level).";
 "errors.refinement.targetItemNotFound" = "Item not found — refresh and try again.";
-"errors.refinement.notRefineable" = "This item cannot be refined.";
+"errors.refinement.notRefineable" = "This item cannot be reforged.";
 "errors.refinement.refineMasterInsufficient" = "Your RefineMaster level is too low for this target.";
 "errors.refinement.sacrificeRequired" = "Pick a sacrifice item or toggle Copy Scroll.";
 "errors.refinement.sacrificeNotFound" = "Sacrifice item not found — pick another.";
 "errors.refinement.sacrificeTypeMismatch" = "Sacrifice must be the same item type as the target.";
-"errors.refinement.sacrificeSameStack" = "You can't sacrifice the same stack you're forging.";
+"errors.refinement.sacrificeSameStack" = "You can't sacrifice the same stack you're reforging.";
 "errors.refinement.sacrificeLevelInvalid" = "Sacrifice level doesn't match — pick a tier-floor or same-level item.";
-"errors.refinement.copyScrollNotAllowed" = "Copy Scroll only works for Standard refinement (+0 to +9).";
+"errors.refinement.copyScrollNotAllowed" = "Copy Scroll only works for Standard reforge (+0 to +9).";
 "errors.refinement.copyScrollInsufficient" = "Out of Copy Scrolls — pick a sacrifice item instead.";
 "errors.refinement.boostScrollInsufficient" = "Not enough Boost Scrolls — lower the boost count.";
-"errors.refinement.insufficientItem" = "Insufficient item quantity to forge.";
+"errors.refinement.insufficientItem" = "Insufficient item quantity to reforge.";
 
 //Error Messages - HTTP Status
 "errors.http.badRequest" = "Invalid request";
@@ -450,7 +450,7 @@
 "Legendary — Ancient / Primal" = "Legendary — Ancient / Primal";
 "There is always a 100% path" = "There is always a 100% path";
 "Probability First" = "Probability First";
-"Forge shows the exact rate before you commit. Cost fixed per level." = "Forge shows the exact rate before you commit. Cost fixed per level.";
+"Forge shows the exact rate before you commit. Cost fixed per level." = "Reforge shows the exact rate before you commit. Cost fixed per level.";
 "Guaranteed Path" = "Guaranteed Path";
 "Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Equal-level sacrifice + 5 Boost Scrolls = 100%.";
 "Grinding Works" = "Grinding Works";
@@ -459,13 +459,13 @@
 "P1X is Gameplay-Only" = "P1X is Gameplay-Only";
 "Earned in play. Cannot be purchased, traded, or exchanged." = "Never sold, traded, or exchanged — earned in play.";
 "Gold is Virtual" = "Gold is Virtual";
-"Earnable or purchasable. Used for Forge and marketplace." = "Earnable or purchasable. Used for Forge and marketplace.";
+"Earnable or purchasable. Used for Forge and marketplace." = "Earnable or purchasable. Used for Reforge and marketplace.";
 "No Real-World Value" = "No Real-World Value";
 "All currencies and items stay inside the game." = "All currencies and items stay inside the game.";
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.";
-"Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold." = "Secondary currency. Used for Forge cost + marketplace. P1X is never sold — earned in play.";
+"Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold." = "Secondary currency. Used for Reforge cost + marketplace. P1X is never sold — earned in play.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack delivered. Items added to inventory.";
 "Each 3.7s Omegatsu can drop:" = "Each 3.7s Omegatsu can drop:";
 
@@ -473,7 +473,7 @@
 "Virtual content only — no real-world value." = "Virtual content only — no real-world value.";
 "Marketplace coming soon. Earn items through drops — free for all." = "Marketplace coming soon. Earn items through drops — free for all.";
 "P1X is earned by playing — never sold. Play daily to grow." = "P1X is earned by playing — never sold. Play daily to grow.";
-"Forge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Forge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.";
+"Forge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.";
 
 //Sheet polish
 "Earn P1X offline. Up to 12 hours accumulate." = "Earn P1X offline. Up to 12 hours accumulate.";
@@ -489,8 +489,8 @@
 "Re-authenticate with your password to delete your account." = "Re-authenticate with your password to delete your account.";
 
 //Quantum Forge
-"Maximum tier reached. Cannot be refined further." = "Maximum tier reached. Cannot be refined further.";
-"Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard." = "Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard.";
+"Maximum tier reached. Cannot be refined further." = "Maximum tier reached. Cannot be reforged further.";
+"Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard." = "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
 "Copy Scroll locked. Earn from Omegatsu drops or subs." = "Copy Scroll locked. Earn from Omegatsu drops or subs.";
 
 //Tutorials
@@ -517,7 +517,7 @@
 "The heart of the game." = "The heart of the game.";
 "Build Your Streak" = "Build Your Streak";
 "One Omegatsu a day." = "One Omegatsu a day.";
-"Quantum Forge" = "Quantum Forge";
+"Quantum Forge" = "Quantum Reforge";
 "Upgrade your gear." = "Upgrade your gear.";
 "Ready to Begin?" = "Ready to Begin?";
 "Your first Omegatsu is waiting." = "Your first Omegatsu is waiting.";
@@ -649,8 +649,8 @@
 "End your session or permanently delete your account." = "End your session or permanently delete your account.";
 "Enhance your items to unlock higher tiers" = "Enhance your items to unlock higher tiers";
 "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate." = "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate.";
-"Every refineable item climbs the same ladder. Forge moves you one rung at a time." = "Every refineable item climbs the same ladder. Forge moves you one rung at a time.";
-"Everything you need to start forging and competing." = "Everything you need to start forging and competing.";
+"Every refineable item climbs the same ladder. Forge moves you one rung at a time." = "Every reforgeable item climbs the same ladder. Reforge moves you one rung at a time.";
+"Everything you need to start forging and competing." = "Everything you need to start reforging and competing.";
 "First-grant + monthly renewal breakdown · compliance notes" = "First-grant + monthly renewal breakdown · compliance notes";
 "Four tiers. One progression." = "Four tiers. One progression.";
 "Granted to early supporters. Does not renew or expire — no Apple subscription is active." = "Granted to early supporters. Does not renew or expire — no Apple subscription is active.";
@@ -674,7 +674,7 @@
 "Min" = "Min";
 "Moderately Positive" = "Moderately Positive";
 "Net Vol" = "Net Vol";
-"New to forging? Read the guide" = "New to forging? Read the guide";
+"New to forging? Read the guide" = "New to reforging? Read the guide";
 "No Active Rewards" = "No Active Rewards";
 "No Items Found" = "No Items Found";
 "No Keyboard Equipped" = "No Keyboard Equipped";
@@ -728,7 +728,7 @@
 "Price Info" = "Price Info";
 "Pro" = "Pro";
 "Profile" = "Profile";
-"QUANTUM FORGE" = "QUANTUM FORGE";
+"QUANTUM FORGE" = "QUANTUM REFORGE";
 "Quick guides for every gameplay system." = "Quick guides for every gameplay system.";
 "RANK" = "RANK";
 "REFINE FIRE (RefineMaster)" = "REFINE FIRE (RefineMaster)";
@@ -751,11 +751,11 @@
 "SUCCESS!" = "SUCCESS!";
 "Same Stack" = "Same Stack";
 "Save Showcase" = "Save Showcase";
-"Select Item to Forge" = "Select Item to Forge";
+"Select Item to Forge" = "Select Item to Reforge";
 "Select Pair" = "Select Pair";
 "Select Sacrifice" = "Select Sacrifice";
 "Select Sacrifice Item" = "Select Sacrifice Item";
-"Select an Item to Forge" = "Select an Item to Forge";
+"Select an Item to Forge" = "Select an Item to Reforge";
 "Select items from your inventory" = "Select items from your inventory";
 "Select preferred intervals" = "Select preferred intervals";
 "Set" = "Set";
@@ -777,7 +777,7 @@
 "Subscriptions" = "Subscriptions";
 "Subscriptions Guide" = "Subscriptions Guide";
 "Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only." = "Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only.";
-"Switch filter or earn items via Omegatsu drops + Forge." = "Switch filter or earn items via Omegatsu drops + Forge.";
+"Switch filter or earn items via Omegatsu drops + Forge." = "Switch filter or earn items via Omegatsu drops + Reforge.";
 "System P1X:" = "System P1X:";
 "TARGET CHAIN" = "TARGET CHAIN";
 "THE LADDER" = "THE LADDER";
@@ -814,7 +814,7 @@
 "Value" = "Value";
 "View" = "View";
 "View Subscriptions" = "View Subscriptions";
-"Virtual-only currencies, no real money, deterministic Forge path" = "Virtual-only currencies, no real money, deterministic Forge path";
+"Virtual-only currencies, no real money, deterministic Forge path" = "Virtual-only currencies, no real money, deterministic Reforge path";
 "Volume" = "Volume";
 "WHAT IS GOLD?" = "WHAT IS GOLD?";
 "We've sent a verification code to" = "We've sent a verification code to";
@@ -873,7 +873,7 @@
 "This is the name the leaderboard will carry." = "This is the name the leaderboard will carry.";
 "Couldn't reach the registry. Try again." = "Couldn't reach the registry. Try again.";
 "Six characters or more." = "Six characters or more.";
-"FORGE YOUR KEY" = "FORGE YOUR KEY";
+"FORGE YOUR KEY" = "REFORGE YOUR KEY";
 "At least 8 characters." = "At least 8 characters.";
 "Later" = "Later";
 "Opening the gate…" = "Opening the gate…";
@@ -978,7 +978,7 @@
 "currency.p1x.value" = "NEVER SOLD";
 "currency.p1x.desc" = "Never sold. No exceptions. By focusing, by showing up — earned in play.";
 "currency.gold.value" = "BOUGHT OR WON";
-"currency.gold.desc" = "Bought or won. Spent on forging, packs and the market.";
+"currency.gold.desc" = "Bought or won. Spent on reforging, packs and the market.";
 
 // Adım 6 (build 232) — boş durumlar altın standarda (sebep + yönlendiren buton).
 "empty.positions.title" = "No open positions.";
@@ -1091,8 +1091,8 @@
 "highway.milestone.away" = "%@ HXP TO GO";
 // "highway.season.endsIn" = "SEASON ENDS IN %@";
 "forge.fullPathCost" = "Full path cost";
-"forge.hero.title" = "Item Refinement";
-"forge.hero.desc" = "Sacrifice items to push your gear toward Ancient and Primal tiers. Higher refinement levels amplify Master passives.";
+"forge.hero.title" = "Item Reforge";
+"forge.hero.desc" = "Sacrifice items to push your gear toward Ancient and Primal tiers. Higher reforge levels amplify Master passives.";
 "Feedback" = "Feedback";
 "Ambience" = "Ambience";
 "account.delete.confirm.subscriptionWarning" = "Active subscriptions are NOT cancelled by deleting your account — manage them in Settings → Apple ID → Subscriptions.";
@@ -1258,13 +1258,13 @@
 "forge.fail.preserved" = "The item kept its level.";
 "forge.fail.chance.label" = "CHANCE";
 "forge.fail.cta.anvil" = "BACK TO THE ANVIL";
-"forge.primal.max.body" = "The ladder ends here. This item cannot be refined further.";
+"forge.primal.max.body" = "The ladder ends here. This item cannot be reforged further.";
 "forge.primal.max.next" = "PICK ANOTHER ITEM";
 
 /* Quantum Forge — K-A "language island": 40 player strings, 3 were keyed (ADIM 2) */
 "forge.link.howItWorks" = "How it works";
-"forge.link.guide" = "New to forging? Read the guide";
-"forge.empty.title" = "Select an Item to Forge";
+"forge.link.guide" = "New to reforging? Read the guide";
+"forge.empty.title" = "Select an Item to Reforge";
 "forge.empty.body" = "Enhance your items to unlock higher tiers";
 "forge.cta.chooseItem" = "Choose Item";
 "forge.result.tierUpgrade" = "TIER UPGRADE!";
@@ -1279,10 +1279,10 @@
 "forge.rfm.required" = "RefineMaster required";
 "forge.rfm.sufficient" = "(sufficient)";
 "forge.rfm.insufficient" = "NOT ENOUGH — NEEDS";
-"forge.sheet.selectItem" = "Select Item to Forge";
+"forge.sheet.selectItem" = "Select Item to Reforge";
 "forge.sheet.selectSacrifice" = "Select Sacrifice";
 "forge.empty.items.title" = "No refinable items yet";
-"forge.empty.items.reason" = "Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard.";
+"forge.empty.items.reason" = "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
 "forge.empty.items.how" = "Earn them via Omegatsu drops or subscription rewards.";
 "forge.empty.sacrifice.title" = "No sacrifice candidates";
 /* C3 KABUL EDILMIS BORC (2026-08-17): cagrisiz ama muhtemelen BAGLANMAYI
@@ -1297,13 +1297,13 @@
 "forge.qty" = "QTY";
 
 /* Forge tutorial — the weakest trust threshold in the audit (ADIM 3) */
-"forge.tut.title" = "Quantum Forge";
+"forge.tut.title" = "Quantum Reforge";
 "forge.tut.hero.title" = "You see the number before you pay it.";
-"forge.tut.hero.desc" = "The effective rate is on screen before you tap Forge. With an equal-level sacrifice and five Boost Scrolls the rate is 100 — that path is reached by playing, and it is not a lottery.";
+"forge.tut.hero.desc" = "The effective rate is on screen before you tap Reforge. With an equal-level sacrifice and five Boost Scrolls the rate is 100 — that path is reached by playing, and it is not a lottery.";
 "forge.tut.gate.title" = "Before any of this: RefineMaster";
 "forge.tut.gate.subtitle" = "The gate that comes first";
 "forge.tut.gate.row.title" = "RefineMaster level";
-"forge.tut.gate.desc" = "Your RefineMaster must be at or above the item's current level, from +0 upward. Below it, the Forge button is dead and tells you the level it wants. RefineMaster drops from Omegatsu.";
+"forge.tut.gate.desc" = "Your RefineMaster must be at or above the item's current level, from +0 upward. Below it, the Reforge button is dead and tells you the level it wants. RefineMaster drops from Omegatsu.";
 "forge.tut.cost.title" = "What it costs";
 "forge.tut.cost.subtitle" = "Known before you commit";
 "forge.tut.cost.p1x.title" = "P1X";
@@ -1331,24 +1331,24 @@
 "forge.tut.fail.burned.title" = "Sacrifice and scrolls burn";
 "forge.tut.fail.burned.desc" = "The sacrificed item and every Boost Scroll you loaded are consumed.";
 "forge.tut.fail.preserved.title" = "Your item does not fall";
-"forge.tut.fail.preserved.desc" = "The target stays at exactly the level it was. There is no downgrade in this Forge.";
+"forge.tut.fail.preserved.desc" = "The target stays at exactly the level it was. There is no downgrade in this Reforge.";
 "forge.tut.transparency.title" = "What is disclosed";
 "forge.tut.transparency.subtitle" = "And where you can see it";
 "forge.tut.transparency.rate.title" = "The rate, before the tap";
-"forge.tut.transparency.rate.desc" = "The effective percentage sits above the Forge button while you set up the attempt.";
+"forge.tut.transparency.rate.desc" = "The effective percentage sits above the Reforge button while you set up the attempt.";
 "forge.tut.transparency.determinism.title" = "A settled outcome exists";
 "forge.tut.transparency.determinism.desc" = "At 100 the result is fixed, not drawn.";
 "forge.tut.transparency.currency.title" = "Nothing here is real money";
 "forge.tut.transparency.currency.desc" = "P1X and Gold are in-game currencies. P1X is earned in play.";
-"forge.tut.footer.line.forge" = "The Forge is still open behind this sheet.";
+"forge.tut.footer.line.forge" = "The Reforge is still open behind this sheet.";
 // "forge.tut.footer.line.hub" = "This only becomes real at the Forge.";
-"forge.tut.footer.cta.back" = "Back to the Forge";
-"forge.tut.footer.cta.open" = "Open the Forge";
+"forge.tut.footer.cta.back" = "Back to the Reforge";
+"forge.tut.footer.cta.open" = "Open the Reforge";
 
 /* Tier System tutorial — Ç2: the "no sacrifice required" line was false (ADIM 3) */
 "tier.tut.title" = "Tier System";
 "tier.tut.hero.title" = "Four tiers. One ladder.";
-"tier.tut.hero.desc" = "Every refineable item climbs the same rungs. The number after the tier name is how many rungs you have already paid for.";
+"tier.tut.hero.desc" = "Every reforgeable item climbs the same rungs. The number after the tier name is how many rungs you have already paid for.";
 "tier.tut.ladder.header" = "THE LADDER";
 "tier.tut.standard.range" = "+0 → +9";
 "tier.tut.standard.desc" = "The rungs that cannot fail. Base chance is 100%. You still burn a same-level copy — or a Copy Scroll instead.";
@@ -1360,7 +1360,7 @@
 "tier.tut.ancient.desc" = "Flat 25% from here on — the floor does not move again. Equal-level sacrifice adds +50, five Boost Scrolls add +25. 25 + 50 + 25 = 100.";
 "tier.tut.ancient.example" = "Ancient +0 → Ancient +1";
 "tier.tut.primal.range" = "MAX";
-"tier.tut.primal.desc" = "The end of the ladder. The Forge refuses the attempt before it takes a single P1X.";
+"tier.tut.primal.desc" = "The end of the ladder. The Reforge refuses the attempt before it takes a single P1X.";
 "tier.tut.primal.example" = "Primal Ancient Keyboard";
 "tier.tut.rules.header" = "PROMOTION RULES";
 "tier.tut.rule.paragon.title" = "Standard +9 → Paragon +0";
@@ -1370,7 +1370,7 @@
 "tier.tut.rule.primal.title" = "Ancient +9999 → Primal Ancient";
 "tier.tut.rule.primal.desc" = "Same rules, last time. Primal is the cap.";
 "tier.tut.rule.max.title" = "Primal Ancient";
-"tier.tut.rule.max.desc" = "MAX. The Forge swaps the cost panel for a closing card and the Forge button goes dead.";
+"tier.tut.rule.max.desc" = "MAX. The Reforge swaps the cost panel for a closing card and the Reforge button goes dead.";
 "tier.tut.rule.refinemaster.title" = "RefineMaster gates every rung";
 "tier.tut.rule.refinemaster.desc" = "Your RefineMaster must sit at or above the item's current level — from +0 onward, not just at the top. Only RefineMaster itself is exempt from its own gate. It drops from Omegatsu.";
 "tier.tut.footer.line" = "The ladder is climbed in one place.";
@@ -1517,7 +1517,7 @@
    RDL mono doktrin başlığına dönmüştü ("FORGE YOUR KEY" / "FORGE IT AGAIN");
    ayarlar ikizi atlanmıştı. Aynı gramer, kendi eylemi: burada var olan bir
    anahtar DEĞİŞTİRİLİYOR, ilk kez dövülmüyor. */
-"settings.password.tips.title" = "FORGE A NEW KEY";
+"settings.password.tips.title" = "REFORGE A NEW KEY";
 "settings.password.fault.action.mail" = "E-mail me a reset link";
 "settings.password.reset.sent.title" = "Reset link sent";
 "settings.password.reset.failed.title" = "Couldn't send the link";
@@ -1557,7 +1557,7 @@
 "Chain Attacks" = "Chain Attacks";
 "Chain Mechanics" = "Chain Mechanics";
 "Drop Rates" = "Drop Rates";
-"Item upgrade & forge" = "Item upgrade & forge";
+"Item upgrade & forge" = "Item upgrade & reforge";
 "Passive earning hub" = "Passive earning hub";
 "Right tap outside boss phase — instant +10 combo, costs 1M P1X." = "Right tap outside boss phase — instant +10 combo, costs 1M P1X.";
 "Special Moves" = "Special Moves";
@@ -1679,7 +1679,7 @@
 "purchase.vault.orderLine.prefix" = "The Order stocks the Vault for the ";
 "purchase.vault.orderLine.suffix" = " — provision your path.";
 "purchase.vault.title" = "GOLD VAULT";
-"purchase.vault.subtitle" = "Fuel the Forge. Trade the market.";
+"purchase.vault.subtitle" = "Fuel the Reforge. Trade the market.";
 "purchase.gold.loading" = "Loading packs…";
 "purchase.gold.bestRate" = "BEST RATE";
 "purchase.founder.genesisOnly" = "GENESIS ONLY";
@@ -1712,8 +1712,8 @@
 "trade.leverage.roadStarts" = "The road starts at 1x";
 "trade.keyboard.roadTitle" = "THE ROAD OF THE KEYBOARD";
 "trade.keyboard.equip" = "Equip Keyboard";
-"trade.trial.taste" = "TASTE THE FORGE";
-"trade.trial.failed" = "THE FORGE DID NOT ANSWER — TRY AGAIN";
+"trade.trial.taste" = "TASTE THE REFORGE";
+"trade.trial.failed" = "THE REFORGE DID NOT ANSWER — TRY AGAIN";
 "vip.card.membership" = "VIP MEMBERSHIP";
 "vip.card.carvedLifetime" = "CARVED · LIFETIME";
 "vip.card.maxTier" = "MAX TIER REACHED";
@@ -1752,7 +1752,7 @@
 "forge.fullPath.title" = "◇  FULL PATH COST  ◇";
 "forge.fullPath.subtitle" = "THE WHOLE ROAD TO PRIMAL";
 "forge.fullPath.total" = "◇  FULL PATH TOTAL  ◇";
-"forge.fullPath.primalLaw" = "PRIMAL CANNOT BE PURCHASED. IT CAN ONLY BE FORGED.";
+"forge.fullPath.primalLaw" = "PRIMAL CANNOT BE PURCHASED. IT CAN ONLY BE REFORGED.";
 "onboarding.s1.eyebrow" = "SIMULATED FOCUS TRAINING";
 "onboarding.s1.promise.lfa" = "Tap to train your focus.";
 "onboarding.s1.promise.discipline" = "Miss a day — back to zero.";
@@ -1863,7 +1863,7 @@
 "item.relic.record" = "RELIC RECORD";
 "showcase.threeSlot" = "3-Slot Display";
 "subs.foundingSupporter" = "FOUNDING SUPPORTER";
-"forge.quantum.title" = "◇  QUANTUM FORGE  ◇";
+"forge.quantum.title" = "◇  QUANTUM REFORGE  ◇";
 "forge.equalLevelBonus" = "+50% BONUS!";
 "history.tradeDetail" = "TRADE DETAIL";
 "history.marketplace" = "MARKETPLACE HISTORY";
@@ -1901,7 +1901,7 @@
 "createstore.empty.listable.title" = "Nothing to list right now";
 "createstore.empty.listable.body" = "Your items are equipped or spoken for. Win more in LFA — Omegatsu drops feed the market.";
 "inventory.filter.empty.title" = "No %@ items yet";
-"inventory.filter.empty.body" = "Switch filter or earn items via Omegatsu drops + Forge.";
+"inventory.filter.empty.body" = "Switch filter or earn items via Omegatsu drops + Reforge.";
 "inventory.origin.line" = "WON IN LFA · OR TRADED AT TERMINAL";
 "inventory.unforged.winLfa" = "Win it in LFA";
 "inventory.unforged.findMarket" = "Find it at the Terminal market";
@@ -1941,7 +1941,7 @@
 "lfa.mode.sub.information" = "Tutorials & how-to-play.";
 "lfa.equipment.hero" = "Earned gear. Sharper chains.";
 "lfa.mr.peakAps" = "PEAK ATTACKS/SEC";
-"caravan.gold.blurb" = "Forge fuel. Market coin.";
+"caravan.gold.blurb" = "Reforge fuel. Market coin.";
 "subs.p1xRule" = "P1X is never sold — earned in play. Only Gold, scrolls, and items trade.";
 "subs.p1xRuleShort" = "P1X is never sold.";
 "SEALED" = "SEALED";
@@ -1974,7 +1974,7 @@
 "purchase.owned.body" = "This pack is on your account — nothing was charged.";
 "purchase.reversed.title" = "This purchase was refunded";
 "purchase.reversed.body" = "The charge was returned and the contents were taken back. Nothing was delivered now.";
-"purchase.starter.blurb" = "First forge provisions. One-time.";
+"purchase.starter.blurb" = "First reforge provisions. One-time.";
 "merchant.field.priceGold" = "Price (GOLD)";
 "merchant.field.quantity" = "Quantity";
 "merchant.field.totalGold" = "Total (GOLD)";
@@ -1988,7 +1988,7 @@
 "forge.status.rmRequired.owned" = "RefineMaster +%d required (yours +%d)";
 "forge.status.rmRequired.none" = "RefineMaster +%d required — earn one from drops";
 "forge.status.scroll.out" = "Out of Copy Scrolls";
-"forge.status.scroll.ready" = "Copy Scroll ready — tap Forge";
+"forge.status.scroll.ready" = "Copy Scroll ready — tap Reforge";
 "forge.status.pickSacrifice" = "Pick a sacrifice item or toggle Copy Scroll";
 "pass.unlockPremium" = "Unlock Premium Pass";
 "pass.unlockPremium.priced" = "Unlock Premium Pass — %@";
@@ -2000,7 +2000,7 @@
 /* W8 (2026-08-15) — kategori başlıkları da sözlükten geçer (dönüşmüş uppercase anahtar) */
 "ACCOUNT MANAGEMENT" = "ACCOUNT MANAGEMENT";
 "TRY TRAIN" = "TRY TRAIN";
-"TRADE FORGE" = "TRADE FORGE";
+"TRADE FORGE" = "TRADE REFORGE";
 "FUN GAMES" = "FUN GAMES";
 "DAILY" = "DAILY";
 "MARKETPLACE" = "MARKETPLACE";
@@ -2017,7 +2017,7 @@
 "Leaderboards" = "Leaderboards";
 "Merge-Fall" = "Merge-Fall";
 "Mine-Rift" = "Mine-Rift";
-"Quantum-Forge" = "Quantum-Forge";
+"Quantum-Forge" = "Quantum-Reforge";
 "menu.sealed.title" = "Sealed.";
 "menu.sealed.body" = "Earned worlds open later.";
 "market.cta.earnP1x" = "Earn P1X in LFA";
@@ -2030,10 +2030,10 @@
 "guide.p1x.title" = "P1X (PRIMARY CURRENCY)";
 "guide.p1x.i1" = "P1X is earned in play (Laser Focus Again combos, missions)";
 "guide.p1x.i2" = "P1X CANNOT be purchased with real money";
-"guide.p1x.i3" = "Used for Forge enhancement costs, market deployments";
+"guide.p1x.i3" = "Used for Reforge enhancement costs, market deployments";
 "guide.gold.title" = "GOLD (SECONDARY CURRENCY)";
 "guide.gold.i1" = "Gold can be purchased via Gold Packages";
-"guide.gold.i2" = "Used for Forge refinement cost + player marketplace currency";
+"guide.gold.i2" = "Used for Reforge reforge cost + player marketplace currency";
 "guide.gold.i3" = "Also drops from Laser Focus Again sessions (common-daily)";
 "guide.subs.title" = "SUBSCRIPTIONS";
 "guide.subs.i1" = "Basic: 1,500 Gold + one item + six scrolls on join — then 1,500 Gold a month";
@@ -2046,7 +2046,7 @@
 "guide.drop.i3" = "0.0099%: a Paragon item · 0.0009%: Ancient · 0.00009%: Primal";
 "guide.drop.i4" = "Combo raises the odds — the base rate is the floor, not the ceiling";
 "guide.drop.i5" = "A subscription delivers the gear on day one — the discipline is still yours to earn.";
-"guide.forge.title" = "QUANTUM FORGE";
+"guide.forge.title" = "QUANTUM REFORGE";
 "guide.forge.i1" = "Upgrade items through 4 tiers: Standard > Paragon > Ancient > Primal Ancient";
 "guide.forge.i2" = "Requires Gold + P1X + sacrifice item + Laser Focus Again Villain equipped";
 "guide.forge.i3" = "Boost Scrolls add +5% success chance (x +25%)";
@@ -2057,15 +2057,15 @@
 "subs.basic.badge" = "ENTRY";
 "subs.basic.desc" = "The smallest real commitment. One item and six scrolls on day one — then the same Gold, every month.";
 "subs.basic.fp1" = "1,500 Gold";
-"subs.basic.fp2" = "1 Equipment item ready to forge";
-"subs.basic.fp3" = "3x Boost Scroll (+5% forge success)";
+"subs.basic.fp2" = "1 Equipment item ready to reforge";
+"subs.basic.fp3" = "3x Boost Scroll (+5% reforge success)";
 "subs.basic.fp4" = "3x Copy Scroll (protects sacrifice up to +8)";
 "subs.basic.em1" = "1,500 Gold";
 "subs.basic.em2" = "2x Boost Scroll + 1x Copy Scroll";
 "subs.basic.activated" = "BASIC ACTIVATED";
 "subs.basic.ok1" = "1,500 Gold + items & scrolls";
 "subs.premium.badge" = "FULL BASE SET";
-"subs.premium.desc" = "The full base set, forged and handed over. What it does not hand over is the streak — that is still 14 days at the wheel.";
+"subs.premium.desc" = "The full base set, reforged and handed over. What it does not hand over is the streak — that is still 14 days at the wheel.";
 "subs.premium.fp1" = "4,000 Gold";
 "subs.premium.fp2" = "Every base Item at Standard +0 — 1x each (not Paragon)";
 "subs.premium.fp3" = "APS Master at +0";
@@ -2147,7 +2147,7 @@
 "lfa.tut.nav.hub.sub" = "Streak Protocol & drop analysis";
 "lfa.tut.nav.equip.sub" = "Badge slots & loadout";
 "lfa.tut.nav.laser.sub" = "Masters' yield — harvest hub";
-"lfa.tut.nav.forge.sub" = "Item upgrade & forge";
+"lfa.tut.nav.forge.sub" = "Item upgrade & reforge";
 "lfa.tut.basics.title" = "Basics";
 "lfa.tut.basics.sub" = "The fundamentals";
 "lfa.tut.basics.tap.t" = "Tap";
@@ -2199,7 +2199,7 @@
 "lfa.tut.rates.primal.t" = "Primal drop — Primal Ancient item";
 "lfa.tut.forge.sub" = "There is always a 100% path";
 "lfa.tut.forge.prob.t" = "Probability First";
-"lfa.tut.forge.prob.d" = "Forge shows the exact rate before you commit. Cost fixed per level.";
+"lfa.tut.forge.prob.d" = "Reforge shows the exact rate before you commit. Cost fixed per level.";
 "lfa.tut.forge.path.t" = "Guaranteed Path";
 "lfa.tut.forge.path.d" = "Equal-level sacrifice + 5 Boost Scrolls = 100%.";
 "lfa.tut.forge.grind.t" = "Grinding Works";
@@ -2209,7 +2209,7 @@
 "lfa.tut.virtual.p1x.t" = "P1X is Gameplay-Only";
 "lfa.tut.virtual.p1x.d" = "Earned in play. Cannot be purchased, traded, or exchanged.";
 "lfa.tut.virtual.gold.t" = "Gold is Virtual";
-"lfa.tut.virtual.gold.d" = "Earnable or purchasable. Used for Forge and marketplace.";
+"lfa.tut.virtual.gold.d" = "Earnable or purchasable. Used for Reforge and marketplace.";
 "lfa.tut.virtual.value.t" = "No Real-World Value";
 "lfa.tut.virtual.value.d" = "All currencies and items stay inside the game.";
 /* Equip slot standing etiketleri (derin-okuma OPEN kalemi) */
@@ -2252,7 +2252,7 @@
    RDL mono doktrin basligiyla degistirmisti ("FORGE YOUR KEY"); kurtarma ikizi
    dus gri "Suggestions" ile kalmisti. Ayni karar burada da inde -- kurtarma
    register (kapi adi "A NEW KEY" ve "PROVE IT AGAIN" ile ayni gramer). */
-"auth.reset.tips.title" = "FORGE IT AGAIN";
+"auth.reset.tips.title" = "REFORGE IT AGAIN";
 /* ŞİFRE ÜÇLÜSÜNÜN PAYLAŞILAN TAVSİYELERİ (2026-08-17). Üç yüzey de bunları
    okur: CreateAccount/CreatePassword · ForgotPassword/ResetPassword ·
    Settings/UpdatePasswordView. Bir cümle değişirse ÜÇ ekranda birden değişir
@@ -2361,13 +2361,13 @@
 "ach.streak_365.title" = "One Year of Showing Up";
 "ach.streak_365.desc" = "365 consecutive days. The chain knows.";
 "ach.forge_first.title" = "First Spark";
-"ach.forge_first.desc" = "Forge any item for the first time.";
+"ach.forge_first.desc" = "Reforge any item for the first time.";
 "ach.forge_paragon.title" = "Paragon Reached";
-"ach.forge_paragon.desc" = "Forge an item to Paragon tier.";
+"ach.forge_paragon.desc" = "Reforge an item to Paragon tier.";
 "ach.forge_ancient.title" = "Ancient Wielder";
-"ach.forge_ancient.desc" = "Forge an item to Ancient tier.";
+"ach.forge_ancient.desc" = "Reforge an item to Ancient tier.";
 "ach.forge_primal.title" = "Primal Crown";
-"ach.forge_primal.desc" = "Forge an item to Primal Ancient (MAX).";
+"ach.forge_primal.desc" = "Reforge an item to Primal Ancient (MAX).";
 "ach.wealth_p1x_1m.title" = "Millionaire";
 "ach.wealth_p1x_1m.desc" = "Accumulate 1,000,000 P1X.";
 "ach.wealth_p1x_1b.title" = "Billionaire";
@@ -2386,7 +2386,7 @@
 "ach.ui.unlockedMark" = "✓ Unlocked";
 "ach.cat.combat" = "Combat";
 "ach.cat.streak" = "Streak";
-"ach.cat.forge" = "Forge";
+"ach.cat.forge" = "Reforge";
 "ach.cat.wealth" = "Wealth";
 "ach.cat.collector" = "Collector";
 
@@ -2426,7 +2426,7 @@
 "page.pro" = "Pro";
 "page.store" = "Store";
 "page.terminal" = "Terminal";
-"page.quantumForge" = "Quantum Forge";
+"page.quantumForge" = "Quantum Reforge";
 "page.trade" = "Trade";
 "page.dojo" = "Dōjō";
 
@@ -2445,9 +2445,9 @@
 "purchase.sec.everyMonth" = "EVERY MONTH";
 "purchase.starter.oneTime" = "ONE-TIME";
 "purchase.starter.item1" = "Chaos Blade (ITM_001) at +0";
-"purchase.starter.item2" = "3x Boost Scroll (+5% forge success)";
+"purchase.starter.item2" = "3x Boost Scroll (+5% reforge success)";
 "purchase.starter.item3" = "3x Copy Scroll (sacrifice replacement)";
-"purchase.starter.item4" = "A head start for Quantum Forge — from day one";
+"purchase.starter.item4" = "A head start for Quantum Reforge — from day one";
 "purchase.starter.delivered.title" = "STARTER PACK DELIVERED";
 "purchase.starter.delivered.sub" = "Items added to inventory.";
 "purchase.restore" = "Restore Purchases";
@@ -2455,7 +2455,7 @@
 "purchase.compare.sub" = "First-grant + monthly renewal breakdown · compliance notes";
 "purchase.pathVow.neutral" = "Not a purchase — your commitment to the path. Ascend, and the world learns your name.";
 "purchase.gold.what" = "WHAT IS GOLD?";
-"purchase.gold.body" = "Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold.";
+"purchase.gold.body" = "Secondary currency. Used for Reforge cost + marketplace. P1X is earned in play — never sold.";
 "purchase.drop.title" = "LASER FOCUS AGAIN DROP RATES";
 "purchase.drop.sub" = "Each 3.7s Omegatsu can drop:";
 "purchase.drop.common.sub" = "Gold, Scrolls";
@@ -2502,7 +2502,7 @@
 "purchase.orders.lead" = "You lead %@ this week.";
 "purchase.orders.vanguard" = "%@ leads the Vanguard — rise to meet them.";
 "purchase.orders.stand" = "%@ %@ stand this week — you among them.";
-"purchase.gold.forgeLevels" = "≈ %@ forge levels from +0";
+"purchase.gold.forgeLevels" = "≈ %@ reforge levels from +0";
 "purchase.reread" = "RE-READ";
 "purchase.founder.blurb" = "One-time Genesis bundle — only in your first hours.";
 "purchase.founder.get" = "GET";
@@ -2551,12 +2551,12 @@
 "pass.ledger.belowPeak" = "%@ · peak Tier %d · this run %d";
 "pass.ledger.bushido" = "%@ · the road keeps no hurry";
 "pass.ledger.tempest" = "%@ · the road remembers your climb";
-"pass.ledger.tetsu" = "%@ · every mile forged, not given";
+"pass.ledger.tetsu" = "%@ · every mile reforged, not given";
 "pass.cer.header.worn" = "◇  %@ · TIER %d  ◇";
 "pass.cer.header.plain" = "◇  HIGHWAY PASS · TIER %d  ◇";
 "pass.cer.bushido" = "Tier %d. Stillness is speed — you arrived without hurry. New rewards wait on the Highway.";
 "pass.cer.tempest" = "Tier %d. The storm climbs with you. New rewards wait on the Highway.";
-"pass.cer.tetsu" = "Tier %d. Forged, not handed. New rewards wait on the Highway.";
+"pass.cer.tetsu" = "Tier %d. Reforged, not handed. New rewards wait on the Highway.";
 "pass.cer.plain" = "The Highway opens further — new rewards await.";
 "pass.notif.tierUp" = "Tier %d Reached";
 "pass.unlocked.title" = "HIGHWAY PASS UNLOCKED";
@@ -2588,13 +2588,13 @@
 "forge.err.pickSacrifice" = "Pick a sacrifice item or toggle Copy Scroll.";
 "forge.err.sacNotFound" = "Sacrifice item not found — pick another.";
 "forge.err.sacType" = "Sacrifice must be the same item type as the target.";
-"forge.err.sacSameStack" = "You can't sacrifice the same stack you're forging.";
+"forge.err.sacSameStack" = "You can't sacrifice the same stack you're reforging.";
 "forge.err.sacLevel" = "Sacrifice level doesn't match — pick a tier-floor or same-level item.";
-"forge.err.copyScope" = "Copy Scroll only works for Standard refinement (+0 to +9).";
+"forge.err.copyScope" = "Copy Scroll only works for Standard reforge (+0 to +9).";
 "forge.err.copyOut" = "Out of Copy Scrolls — pick a sacrifice item instead.";
 "forge.err.boostOut" = "Not enough Boost Scrolls — lower the boost count.";
-"forge.err.quantity" = "Insufficient item quantity to forge.";
-"forge.err.notRefinable" = "This item cannot be refined.";
+"forge.err.quantity" = "Insufficient item quantity to reforge.";
+"forge.err.notRefinable" = "This item cannot be reforged.";
 "forge.err.itemNotFound" = "Item not found — refresh and try again.";
 
 /* ── ABONELİK DURUMU. Ödeyen oyuncunun aboneliğini YÖNETTİĞİ (ve iptal
@@ -2966,9 +2966,9 @@
 "subsTut.premium.tagline" = "All base equipment + APS Master";
 "subsTut.premium.note" = "Steady monthly equipment refresh — useful for sacrifice farming.";
 "subsTut.pro.tagline" = "Paragon-tier equipment + APS & Omegatsu Masters";
-"subsTut.pro.note" = "Real upgrade tempo. First grant alone unlocks meaningful Forge runs.";
+"subsTut.pro.note" = "Real upgrade tempo. First grant alone unlocks meaningful Reforge runs.";
 "subsTut.ultimate.tagline" = "Top-tier package — Paragon equipment, all four Masters";
-"subsTut.ultimate.note" = "Power tier. Unlimited Forge cycles + permanent Master upgrade pipeline.";
+"subsTut.ultimate.note" = "Power tier. Unlimited Reforge cycles + permanent Master upgrade pipeline.";
 "subsTut.basic.f1" = "1,500 Gold";
 "subsTut.basic.f2" = "3 Boost Scrolls";
 "subsTut.basic.f3" = "3 Copy Scrolls";
@@ -3100,7 +3100,7 @@
 "orders.hub.return" = "%@ RETURN";
 "orders.hub.closesIn" = "CLOSES IN %@";
 "orders.hub.belongBody" = "Own BUSHIDŌ, TEMPEST or TETSU pieces and you belong — your play feeds the collective.";
-"forge.selectItem" = "Select an item to forge";
+"forge.selectItem" = "Select an item to reforge";
 "forge.need.standard" = "Need another %2$@ at %1$@ to burn as material.";
 "forge.need.tierFloor" = "Need another %2$@ at %1$@ +0 to burn as material.";
 "forge.need.twoOptions" = "Need another %4$@ at %1$@ +0 (Tier Floor) or %2$@ +%3$d (+50%% bonus) to burn as material.";
@@ -3110,7 +3110,7 @@
 "events.cal.recent" = "RECENT";
 "ads.wheel.line" = "One free spin — Gold on the house";
 "ads.double.line" = "Watch to boost your reward";
-"ads.forge.line" = "Speed up the Forge";
+"ads.forge.line" = "Speed up the Reforge";
 "ads.revive.line" = "Back into the flow";
 "ads.energy.line" = "Top up your energy";
 "ads.tribute.title" = "TRIBUTE SECURED";
@@ -3137,7 +3137,7 @@
 "market.leverage.simulatedStats" = "Statistics are simulated for entertainment purposes";
 "signal.streakPnl" = "Streak PnL";
 "signal.yourPnl" = "Your PnL";
-"item.desc.fallbackWeapon" = "A legendary weapon forged in the ancient Terminal.";
+"item.desc.fallbackWeapon" = "A legendary weapon reforged in the ancient Terminal.";
 "item.desc.fallbackArtifact" = "A rare artifact from the old empire.";
 "records.newPersonalRecord" = "A new personal record. The Chronicle remembers.";
 "activity.card.marketOps" = "MARKET OPS";
@@ -3201,15 +3201,15 @@
 
 "sim.notice.positions" = "Simulated positions — virtual currency, no real money or exchange.";
 "activity.gameModules.sub" = "The Dōjō is open. Train the reflex, keep the discipline.";
-"trial.complete.forgePath" = "TRIAL COMPLETE · THE FORGE PATH: REFINE MASTER → KEYBOARD";
+"trial.complete.forgePath" = "TRIAL COMPLETE · THE REFORGE PATH: REFINE MASTER → KEYBOARD";
 "sim.notice.trade" = "Simulated trade — virtual currency, no real money or exchange.";
 "chart.err.feedDropped" = "The chart feed dropped. Your balance and positions are untouched — re-read when ready.";
 "pro.simSheet.body1" = "This is a practice environment. All positions and balances are simulated with virtual in-game currency. There is no real money, no real cryptocurrency, and no real trading, deposits, or withdrawals. Coin prices shown are live market reference data (Binance public API), for display only.";
 "pro.simSheet.body2" = "Prices are live and update in real time, and trades and PnL follow the same mechanics as a real exchange — so the focus, decisions and skills you practice here are authentic. Everything is still virtual: no real money, no real trades, no withdrawals.";
-"cryptoEquip.intro" = "Equip CryptoMarket items to amplify Pro trading edge. Tier color and refinement level set the strength.";
+"cryptoEquip.intro" = "Equip CryptoMarket items to amplify Pro trading edge. Tier color and reforge level set the strength.";
 "account.delete.strandedBody" = "Your account data has been deleted. Enter your password to remove your sign-in as well, or sign out to finish.";
 "forge.path.honesty" = "One success per level, 0 → Primal. Every price below is the fixed per-attempt price — summed across the entire path. Nothing is hidden.";
-"forge.path.fixedPrices" = "Fixed prices, listed before you forge. No randomized pricing. No hidden costs.";
+"forge.path.fixedPrices" = "Fixed prices, listed before you reforge. No randomized pricing. No hidden costs.";
 "gamesHub.sub" = "Five katas. Three verbs. The opponent is your own hesitation.";
 
 /* C10 SON-EK KOR NOKTASI (2026-08-17): *Note/*Label ile tasinan 11 ekran
@@ -3222,7 +3222,7 @@
 "forge.path.chance.shownBefore" = "99% → 25% — shown before every attempt";
 "forge.path.extras.sacrifice" = "Sacrifice item required";
 "forge.path.chance.always25" = "25% per attempt — always shown";
-"forge.path.extras.sacrificeFire" = "Sacrifice + Refine Fire required";
+"forge.path.extras.sacrificeFire" = "Sacrifice + Reforge Fire required";
 
 /* C11 IC ICE DIZE KOR NOKTASI (2026-08-17): enterpolasyon icindeki tirnak
    C11'in kalibini kiriyordu; LongShortSheet:480 HICBIR sinifta gorunmuyordu
@@ -3438,7 +3438,7 @@
 "clash.card.strike" = "STRIKE";
 "clash.card.combo" = "COMBO";
 "clash.card.streak" = "STREAK";
-"clash.card.forge" = "FORGE";
+"clash.card.forge" = "REFORGE";
 "clash.card.temper" = "TEMPER";
 "clash.card.omegatsu" = "OMEGATSU";
 "clash.card.paragon" = "PARAGON";

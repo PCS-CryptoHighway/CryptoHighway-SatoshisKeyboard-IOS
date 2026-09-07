@@ -328,17 +328,17 @@
 //Error Messages - Refinement / Quantum Forge (Plan §35)
 "errors.refinement.alreadyMaxLevel" = "Bu eşya zaten PRIMAL ANCIENT (maksimum seviye).";
 "errors.refinement.targetItemNotFound" = "Eşya bulunamadı — sayfayı yenileyip tekrar dene.";
-"errors.refinement.notRefineable" = "Bu eşya forge edilemez.";
+"errors.refinement.notRefineable" = "Bu eşya reforge edilemez.";
 "errors.refinement.refineMasterInsufficient" = "RefineMaster seviyen bu hedef için yetersiz.";
 "errors.refinement.sacrificeRequired" = "Bir sacrifice eşyası seç ya da Copy Scroll'u aktif et.";
 "errors.refinement.sacrificeNotFound" = "Sacrifice eşyası bulunamadı — başka birini seç.";
 "errors.refinement.sacrificeTypeMismatch" = "Sacrifice, hedefle aynı eşya tipinde olmalı.";
-"errors.refinement.sacrificeSameStack" = "Forge ettiğin stack'i aynı anda sacrifice edemezsin.";
+"errors.refinement.sacrificeSameStack" = "Reforge ettiğin stack'i aynı anda sacrifice edemezsin.";
 "errors.refinement.sacrificeLevelInvalid" = "Sacrifice seviyesi uygun değil — tier-floor ya da aynı seviye eşya seç.";
-"errors.refinement.copyScrollNotAllowed" = "Copy Scroll sadece Standard refinement (+0 → +9) için çalışır.";
+"errors.refinement.copyScrollNotAllowed" = "Copy Scroll sadece Standard reforge (+0 → +9) için çalışır.";
 "errors.refinement.copyScrollInsufficient" = "Copy Scroll'un bitmiş — bunun yerine bir sacrifice eşyası seç.";
 "errors.refinement.boostScrollInsufficient" = "Yeterli Boost Scroll yok — boost sayısını azalt.";
-"errors.refinement.insufficientItem" = "Forge için yeterli eşya yok.";
+"errors.refinement.insufficientItem" = "Reforge için yeterli eşya yok.";
 
 //Error Messages - HTTP Status
 "errors.http.badRequest" = "Geçersiz istek";
@@ -406,7 +406,7 @@
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Aylık otomatik yenilenir. Ayarlar'dan iptal et. Sanal içerik, gerçek dünya değeri yok.";
-"Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold." = "İkincil para birimi. Forge maliyeti + marketplace için. P1X asla satılmaz — oyunda kazanılır.";
+"Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold." = "İkincil para birimi. Reforge maliyeti + marketplace için. P1X asla satılmaz — oyunda kazanılır.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack teslim edildi. Eşyalar envantere eklendi.";
 "Each 3.7s Omegatsu can drop:" = "Her 3.7sn Omegatsu düşürebilir:";
 
@@ -414,7 +414,7 @@
 "Virtual content only — no real-world value." = "Sadece sanal içerik — gerçek dünya değeri yok.";
 "Marketplace coming soon. Earn items through drops — free for all." = "Marketplace yakında. Drop'lardan eşya kazan — herkese ücretsiz.";
 "P1X is earned by playing — never sold. Play daily to grow." = "P1X oynayarak kazanılır — asla satılmaz. Her gün oyna, büyüt.";
-"Forge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Forge maliyeti. Eşit-seviye kurban + 5 Boost Scroll = %100 garantili.";
+"Forge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge maliyeti. Eşit-seviye kurban + 5 Boost Scroll = %100 garantili.";
 
 //Sheet polish
 "Earn P1X offline. Up to 12 hours accumulate." = "Çevrimdışı P1X kazan. 12 saate kadar birikir.";
@@ -430,8 +430,8 @@
 "Re-authenticate with your password to delete your account." = "Hesabını silmek için şifrenle kimliğini doğrula.";
 
 //Quantum Forge
-"Maximum tier reached. Cannot be refined further." = "Maksimum tier'a ulaşıldı. Daha fazla refine edilemez.";
-"Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard." = "Sadece Master eşyalar forge edilir: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard.";
+"Maximum tier reached. Cannot be refined further." = "Maksimum tier'a ulaşıldı. Daha fazla reforge edilemez.";
+"Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard." = "Sadece Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
 "Copy Scroll locked. Earn from Omegatsu drops or subs." = "Copy Scroll kilitli. Omegatsu drop'lardan veya abonelikten kazan.";
 
 //Tutorials
@@ -486,7 +486,7 @@
 "No active positions" = "Aktif pozisyon yok";
 "No signals yet" = "Henüz sinyal yok";
 "Loading price information..." = "Fiyat bilgisi yükleniyor...";
-"No refinable items yet" = "Henüz refine edilebilir eşya yok";
+"No refinable items yet" = "Henüz reforge edilebilir eşya yok";
 "Earn them via Omegatsu drops or subscription rewards." = "Omegatsu drop'lardan veya abonelik ödüllerinden kazan.";
 "Earned in Gameplay" = "Oyunda Kazanılır";
 "Coming Soon" = "Yakında";
@@ -588,8 +588,8 @@
 "End your session or permanently delete your account." = "Oturumu bitir veya hesabını kalıcı olarak sil.";
 "Enhance your items to unlock higher tiers" = "Eşyalarını geliştir, daha yüksek tier'ları aç";
 "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate." = "Takılı Master'lar siz yokken sessizce P1X biriktirir. 12 saate kadar birikir.";
-"Every refineable item climbs the same ladder. Forge moves you one rung at a time." = "Her refine edilebilir eşya aynı merdiveni tırmanır. Forge bir basamak ileri taşır.";
-"Everything you need to start forging and competing." = "Forge'a ve rekabete başlamak için ihtiyacın olan her şey.";
+"Every refineable item climbs the same ladder. Forge moves you one rung at a time." = "Her reforge edilebilir eşya aynı merdiveni tırmanır. Reforge bir basamak ileri taşır.";
+"Everything you need to start forging and competing." = "Reforge'a ve rekabete başlamak için ihtiyacın olan her şey.";
 "First-grant + monthly renewal breakdown · compliance notes" = "İlk ödül + aylık yenileme dökümü · uyumluluk notları";
 "Four tiers. One progression." = "Dört tier. Tek ilerleme.";
 "Granted to early supporters. Does not renew or expire — no Apple subscription is active." = "Erken destekçilere verildi. Yenilenmez veya sona ermez — aktif Apple aboneliği yok.";
@@ -613,7 +613,7 @@
 "Min" = "Min";
 "Moderately Positive" = "Orta Pozitif";
 "Net Vol" = "Net Hacim";
-"New to forging? Read the guide" = "Forge'a yeni misin? Rehberi oku";
+"New to forging? Read the guide" = "Reforge'a yeni misin? Rehberi oku";
 "No Active Rewards" = "Aktif Ödül Yok";
 "No Items Found" = "Eşya Bulunamadı";
 "No Keyboard Equipped" = "Klavye Takılı Değil";
@@ -667,7 +667,7 @@
 "Price Info" = "Fiyat Bilgisi";
 "Pro" = "Pro";
 "Profile" = "Profil";
-"QUANTUM FORGE" = "QUANTUM FORGE";
+"QUANTUM FORGE" = "QUANTUM REFORGE";
 "Quick guides for every gameplay system." = "Her oynanış sistemi için hızlı rehberler.";
 "RANK" = "SIRA";
 "REFINE FIRE (RefineMaster)" = "REFINE FIRE (RefineMaster)";
@@ -690,11 +690,11 @@
 "SUCCESS!" = "BAŞARI!";
 "Same Stack" = "Aynı Stack";
 "Save Showcase" = "Showcase'i Kaydet";
-"Select Item to Forge" = "Forge için Eşya Seç";
+"Select Item to Forge" = "Reforge için Eşya Seç";
 "Select Pair" = "Pair Seç";
 "Select Sacrifice" = "Kurban Seç";
 "Select Sacrifice Item" = "Kurban Eşya Seç";
-"Select an Item to Forge" = "Forge için Eşya Seç";
+"Select an Item to Forge" = "Reforge için Eşya Seç";
 "Select items from your inventory" = "Envanterinden eşya seç";
 "Select preferred intervals" = "Tercih edilen aralıkları seç";
 "Set" = "Set";
@@ -716,7 +716,7 @@
 "Subscriptions" = "Abonelikler";
 "Subscriptions Guide" = "Abonelik Rehberi";
 "Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only." = "Abonelikler Gold, scroll, eşya verir — asla P1X vermez. P1X sadece oynayarak kazanılır.";
-"Switch filter or earn items via Omegatsu drops + Forge." = "Filtreyi değiştir veya Omegatsu drop + Forge ile eşya kazan.";
+"Switch filter or earn items via Omegatsu drops + Forge." = "Filtreyi değiştir veya Omegatsu drop + Reforge ile eşya kazan.";
 "System P1X:" = "Sistem P1X:";
 "TARGET CHAIN" = "HEDEF ZİNCİR";
 "THE LADDER" = "MERDİVEN";
@@ -753,7 +753,7 @@
 "Value" = "Değer";
 "View" = "Görüntüle";
 "View Subscriptions" = "Abonelikleri Görüntüle";
-"Virtual-only currencies, no real money, deterministic Forge path" = "Sadece sanal para birimleri, gerçek para yok, deterministik Forge yolu";
+"Virtual-only currencies, no real money, deterministic Forge path" = "Sadece sanal para birimleri, gerçek para yok, deterministik Reforge yolu";
 "Volume" = "Hacim";
 "WHAT IS GOLD?" = "GOLD NEDİR?";
 "We've sent a verification code to" = "Doğrulama kodu gönderildi:";
@@ -954,10 +954,10 @@
 "0.009%." = "%0,009.";
 "Legendary — Ancient / Primal" = "Efsanevi — Ancient / Primal";
 "0.0009%." = "%0,0009.";
-"Quantum Forge" = "Quantum Forge";
+"Quantum Forge" = "Quantum Reforge";
 "There is always a 100% path" = "Her zaman %100 bir yol var";
 "Probability First" = "Önce Olasılık";
-"Forge shows the exact rate before you commit. Cost fixed per level." = "Forge, sen taahhüt etmeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
+"Forge shows the exact rate before you commit. Cost fixed per level." = "Reforge, sen taahhüt etmeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
 "Guaranteed Path" = "Garantili Yol";
 "Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Eş seviye kurban + 5 Boost Scroll = %100.";
 "Grinding Works" = "Emek İşler";
@@ -966,7 +966,7 @@
 "Nothing converts to real money" = "Hiçbir şey gerçek paraya dönüşmez";
 "P1X is Gameplay-Only" = "P1X Yalnız Oyunla";
 "Gold is Virtual" = "Gold Sanaldır";
-"Earnable or purchasable. Used for Forge and marketplace." = "Kazanılabilir ya da satın alınabilir. Forge ve pazarda kullanılır.";
+"Earnable or purchasable. Used for Forge and marketplace." = "Kazanılabilir ya da satın alınabilir. Reforge ve pazarda kullanılır.";
 "No Real-World Value" = "Gerçek Dünyada Değeri Yok";
 "All currencies and items stay inside the game." = "Tüm paralar ve item'lar oyunun içinde kalır.";
 "Streak Protocol & drop analysis" = "Streak Protokolü ve drop analizi";
@@ -1265,7 +1265,7 @@
 
 /* Quantum Forge — K-A "dil adası": 40 oyuncu metninden 3'ü anahtarlıydı (ADIM 2) */
 "forge.link.howItWorks" = "Nasıl çalışır";
-"forge.link.guide" = "Forge'a yeni misin? Rehberi oku";
+"forge.link.guide" = "Reforge'a yeni misin? Rehberi oku";
 "forge.empty.title" = "İşlenecek Bir Eşya Seç";
 "forge.empty.body" = "Eşyalarını işleyerek üst kademeleri aç";
 "forge.cta.chooseItem" = "Eşya Seç";
@@ -1284,7 +1284,7 @@
 "forge.sheet.selectItem" = "İşlenecek Eşyayı Seç";
 "forge.sheet.selectSacrifice" = "Feda Seç";
 "forge.empty.items.title" = "Henüz işlenebilir eşyan yok";
-"forge.empty.items.reason" = "Yalnız Master eşyalar işlenir: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard.";
+"forge.empty.items.reason" = "Yalnız Master eşyalar işlenir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
 "forge.empty.items.how" = "Omegatsu düşüşlerinden ya da abonelik ödüllerinden kazanılır.";
 "forge.empty.sacrifice.title" = "Feda adayı yok";
 /* bkz. en.lproj — C3 kabul edilmis borc (D4 bekleyen copy). */
@@ -1297,13 +1297,13 @@
 "forge.qty" = "ADET";
 
 /* Forge rehberi — denetimin en zayıf güven eşiği (ADIM 3) */
-"forge.tut.title" = "Quantum Forge";
+"forge.tut.title" = "Quantum Reforge";
 "forge.tut.hero.title" = "Sayıyı ödemeden önce görürsün.";
-"forge.tut.hero.desc" = "Etkin oran, Forge'a dokunmadan önce ekranda. Aynı seviye kurban ve beş Boost Scroll ile oran 100 olur — o yola oynayarak varılır ve bu bir çekiliş değildir.";
+"forge.tut.hero.desc" = "Etkin oran, Reforge'a dokunmadan önce ekranda. Aynı seviye kurban ve beş Boost Scroll ile oran 100 olur — o yola oynayarak varılır ve bu bir çekiliş değildir.";
 "forge.tut.gate.title" = "Bunların hepsinden önce: RefineMaster";
 "forge.tut.gate.subtitle" = "Önce gelen kapı";
 "forge.tut.gate.row.title" = "RefineMaster seviyesi";
-"forge.tut.gate.desc" = "RefineMaster'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Forge butonu ölü kalır ve istediği seviyeyi söyler. RefineMaster, Omegatsu'dan düşer.";
+"forge.tut.gate.desc" = "RefineMaster'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — +0'dan itibaren. Altındaysa Reforge butonu ölü kalır ve istediği seviyeyi söyler. RefineMaster, Omegatsu'dan düşer.";
 "forge.tut.cost.title" = "Neye mal olur";
 "forge.tut.cost.subtitle" = "Taahhütten önce bilinir";
 "forge.tut.cost.p1x.title" = "P1X";
@@ -1331,24 +1331,24 @@
 "forge.tut.fail.burned.title" = "Kurban ve parşömenler yanar";
 "forge.tut.fail.burned.desc" = "Feda edilen eşya ve yüklediğin her Boost Scroll tükenir.";
 "forge.tut.fail.preserved.title" = "Eşyan düşmez";
-"forge.tut.fail.preserved.desc" = "Hedef, tam olarak olduğu seviyede kalır. Bu Forge'da seviye düşmesi yoktur.";
+"forge.tut.fail.preserved.desc" = "Hedef, tam olarak olduğu seviyede kalır. Bu Reforge'da seviye düşmesi yoktur.";
 "forge.tut.transparency.title" = "Neler açıklanır";
 "forge.tut.transparency.subtitle" = "Ve nerede görebilirsin";
 "forge.tut.transparency.rate.title" = "Oran, dokunuştan önce";
-"forge.tut.transparency.rate.desc" = "Etkin yüzde, denemeyi kurarken Forge butonunun üstünde durur.";
+"forge.tut.transparency.rate.desc" = "Etkin yüzde, denemeyi kurarken Reforge butonunun üstünde durur.";
 "forge.tut.transparency.determinism.title" = "Kesinleşmiş bir sonuç vardır";
 "forge.tut.transparency.determinism.desc" = "100'de sonuç sabittir, çekilmez.";
 "forge.tut.transparency.currency.title" = "Buradaki hiçbir şey gerçek para değil";
 "forge.tut.transparency.currency.desc" = "P1X ve Gold oyun içi para birimleridir. P1X oyunda kazanılır.";
-"forge.tut.footer.line.forge" = "Forge bu sayfanın arkasında hâlâ açık.";
+"forge.tut.footer.line.forge" = "Reforge bu sayfanın arkasında hâlâ açık.";
 // "forge.tut.footer.line.hub" = "Bu, ancak Forge'da gerçek olur.";
-"forge.tut.footer.cta.back" = "Forge'a dön";
-"forge.tut.footer.cta.open" = "Forge'u aç";
+"forge.tut.footer.cta.back" = "Reforge'a dön";
+"forge.tut.footer.cta.open" = "Reforge'u aç";
 
 /* Tier Sistemi rehberi — Ç2: "feda gerekmez" satırı YANLIŞTI (ADIM 3) */
 "tier.tut.title" = "Tier Sistemi";
 "tier.tut.hero.title" = "Dört tier. Tek merdiven.";
-"tier.tut.hero.desc" = "Refine edilebilen her eşya aynı basamakları tırmanır. Tier adının yanındaki sayı, bedelini çoktan ödediğin basamak sayısıdır.";
+"tier.tut.hero.desc" = "Reforge edilebilen her eşya aynı basamakları tırmanır. Tier adının yanındaki sayı, bedelini çoktan ödediğin basamak sayısıdır.";
 "tier.tut.ladder.header" = "MERDİVEN";
 "tier.tut.standard.range" = "+0 → +9";
 "tier.tut.standard.desc" = "Düşmeyen basamaklar. Temel şans %100. Yine de aynı seviyeden bir kopya yakarsın — ya da yerine bir Copy Scroll.";
@@ -1360,7 +1360,7 @@
 "tier.tut.ancient.desc" = "Buradan sonrası sabit %25 — taban bir daha oynamaz. Aynı seviye kurbanı +50, beş Boost Scroll +25 ekler. 25 + 50 + 25 = 100.";
 "tier.tut.ancient.example" = "Ancient +0 → Ancient +1";
 "tier.tut.primal.range" = "MAX";
-"tier.tut.primal.desc" = "Merdivenin sonu. Forge, tek bir P1X almadan denemeyi reddeder.";
+"tier.tut.primal.desc" = "Merdivenin sonu. Reforge, tek bir P1X almadan denemeyi reddeder.";
 "tier.tut.primal.example" = "Primal Ancient Keyboard";
 "tier.tut.rules.header" = "TERFİ KURALLARI";
 "tier.tut.rule.paragon.title" = "Standard +9 → Paragon +0";
@@ -1370,7 +1370,7 @@
 "tier.tut.rule.primal.title" = "Ancient +9999 → Primal Ancient";
 "tier.tut.rule.primal.desc" = "Aynı kurallar, son kez. Primal tavandır.";
 "tier.tut.rule.max.title" = "Primal Ancient";
-"tier.tut.rule.max.desc" = "MAX. Forge, maliyet panelini kapanış kartıyla değiştirir ve Forge butonu ölür.";
+"tier.tut.rule.max.desc" = "MAX. Reforge, maliyet panelini kapanış kartıyla değiştirir ve Reforge butonu ölür.";
 "tier.tut.rule.refinemaster.title" = "Her basamağı RefineMaster açar";
 "tier.tut.rule.refinemaster.desc" = "RefineMaster'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — tepede değil, +0'dan itibaren. Yalnız RefineMaster'ın kendisi bu kapıdan muaftır. Omegatsu'dan düşer.";
 "tier.tut.footer.line" = "Bu merdiven tek bir yerde tırmanılır.";
@@ -1627,7 +1627,7 @@
 "purchase.vault.orderLine.prefix" = "Order, Vault'u ";
 "purchase.vault.orderLine.suffix" = " için stoklar — yolunu donat.";
 "purchase.vault.title" = "GOLD VAULT";
-"purchase.vault.subtitle" = "Forge'u besle. Piyasada işlem yap.";
+"purchase.vault.subtitle" = "Reforge'u besle. Piyasada işlem yap.";
 "purchase.gold.loading" = "Paketler yükleniyor…";
 "purchase.gold.bestRate" = "EN İYİ KUR";
 "purchase.founder.genesisOnly" = "YALNIZ GENESIS";
@@ -1659,8 +1659,8 @@
 "trade.leverage.roadStarts" = "Yol 1x'te başlar";
 "trade.keyboard.roadTitle" = "KEYBOARD'UN YOLU";
 "trade.keyboard.equip" = "Keyboard'u Kuşan";
-"trade.trial.taste" = "FORGE'U TAT";
-"trade.trial.failed" = "FORGE CEVAP VERMEDİ — TEKRAR DENE";
+"trade.trial.taste" = "REFORGE'U TAT";
+"trade.trial.failed" = "REFORGE CEVAP VERMEDİ — TEKRAR DENE";
 "vip.card.membership" = "VIP ÜYELİK";
 "vip.card.carvedLifetime" = "KAZINDI · ÖMÜR BOYU";
 "vip.card.maxTier" = "EN ÜST KADEMEYE ULAŞILDI";
@@ -1820,7 +1820,7 @@
 "item.relic.record" = "RELIC KAYDI";
 "showcase.threeSlot" = "3 Slotluk Vitrin";
 "subs.foundingSupporter" = "KURUCU DESTEKÇİ";
-"forge.quantum.title" = "◇  QUANTUM FORGE  ◇";
+"forge.quantum.title" = "◇  QUANTUM REFORGE  ◇";
 "forge.equalLevelBonus" = "+%50 BONUS!";
 "history.tradeDetail" = "İŞLEM DETAYI";
 "history.marketplace" = "PAZAR GEÇMİŞİ";
@@ -1857,7 +1857,7 @@
 "createstore.empty.listable.title" = "Şu an listelenecek eşya yok";
 "createstore.empty.listable.body" = "Eşyaların kuşanılı ya da rezerve. LFA'da kazan — pazarı Omegatsu drop'ları besler.";
 "inventory.filter.empty.title" = "Henüz %@ eşyası yok";
-"inventory.filter.empty.body" = "Filtreyi değiştir ya da Omegatsu drop'ları + Forge ile kazan.";
+"inventory.filter.empty.body" = "Filtreyi değiştir ya da Omegatsu drop'ları + Reforge ile kazan.";
 "inventory.origin.line" = "LFA'DA KAZANILIR · TERMINAL'DE ALINIR";
 "inventory.unforged.winLfa" = "LFA'da kazan";
 "inventory.unforged.findMarket" = "Terminal pazarında bul";
@@ -1894,7 +1894,7 @@
 "lfa.mode.sub.information" = "Rehberler ve nasıl oynanır.";
 "lfa.equipment.hero" = "Kazanılmış teçhizat. Keskin zincir.";
 "lfa.mr.peakAps" = "ZİRVE VURUŞ/SN";
-"caravan.gold.blurb" = "Forge yakıtı. Pazar parası.";
+"caravan.gold.blurb" = "Reforge yakıtı. Pazar parası.";
 "subs.p1xRule" = "P1X asla satılmaz — oyunda kazanılır. Yalnız Gold, scroll ve item'lar takas görür.";
 "subs.p1xRuleShort" = "P1X asla satılmaz.";
 "SEALED" = "MÜHÜRLÜ";
@@ -1927,7 +1927,7 @@
 "purchase.owned.body" = "Bu paket hesabında kayıtlı — ücret alınmadı.";
 "purchase.reversed.title" = "Bu satın alma iade edildi";
 "purchase.reversed.body" = "Ücret geri verildi ve içerik geri alındı. Şu an hiçbir şey teslim edilmedi.";
-"purchase.starter.blurb" = "İlk forge erzağı. Tek seferlik.";
+"purchase.starter.blurb" = "İlk reforge erzağı. Tek seferlik.";
 "merchant.field.priceGold" = "Fiyat (GOLD)";
 "merchant.field.quantity" = "Adet";
 "merchant.field.totalGold" = "Toplam (GOLD)";
@@ -1941,7 +1941,7 @@
 "forge.status.rmRequired.owned" = "RefineMaster +%d gerekli (seninki +%d)";
 "forge.status.rmRequired.none" = "RefineMaster +%d gerekli — drop'lardan kazan";
 "forge.status.scroll.out" = "Copy Scroll kalmadı";
-"forge.status.scroll.ready" = "Copy Scroll hazır — Forge'a bas";
+"forge.status.scroll.ready" = "Copy Scroll hazır — Reforge'a bas";
 "forge.status.pickSacrifice" = "Bir kurban item seç ya da Copy Scroll'u aç";
 "pass.unlockPremium" = "Premium Pass'i Aç";
 "pass.unlockPremium.priced" = "Premium Pass'i Aç — %@";
@@ -1954,7 +1954,7 @@
 /* W8 (2026-08-15) — kategori başlıkları: betimleyiciler TR, [K] (Trade/Forge) EN kalır */
 "ACCOUNT MANAGEMENT" = "HESAP YÖNETİMİ";
 "TRY TRAIN" = "ANTRENMAN";
-"TRADE FORGE" = "TRADE FORGE";
+"TRADE FORGE" = "TRADE REFORGE";
 "FUN GAMES" = "OYUNLAR";
 "DAILY" = "GÜNLÜK";
 "MARKETPLACE" = "PAZAR";
@@ -1971,7 +1971,7 @@
 "Leaderboards" = "Leaderboards";
 "Merge-Fall" = "Merge-Fall";
 "Mine-Rift" = "Mine-Rift";
-"Quantum-Forge" = "Quantum-Forge";
+"Quantum-Forge" = "Quantum-Reforge";
 "menu.sealed.title" = "Mühürlü.";
 "menu.sealed.body" = "Kazanılan dünyalar sonra açılır.";
 "market.cta.earnP1x" = "P1X'i LFA'da kazan";
@@ -1984,10 +1984,10 @@
 "guide.p1x.title" = "P1X (ANA PARA)";
 "guide.p1x.i1" = "P1X oyunda kazanılır (Laser Focus Again comboları, görevler)";
 "guide.p1x.i2" = "P1X gerçek parayla SATIN ALINAMAZ";
-"guide.p1x.i3" = "Forge geliştirme maliyeti ve pazar konuşlandırmalarında kullanılır";
+"guide.p1x.i3" = "Reforge geliştirme maliyeti ve pazar konuşlandırmalarında kullanılır";
 "guide.gold.title" = "GOLD (İKİNCİL PARA)";
 "guide.gold.i1" = "Gold, Gold paketleriyle satın alınabilir";
-"guide.gold.i2" = "Forge rafine maliyeti + oyuncu pazarının para birimi";
+"guide.gold.i2" = "Reforge rafine maliyeti + oyuncu pazarının para birimi";
 "guide.gold.i3" = "Laser Focus Again seanslarından da düşer (yaygın-günlük)";
 "guide.subs.title" = "ABONELİKLER";
 "guide.subs.i1" = "Basic: girişte 1.500 Gold + bir item + altı scroll — sonra her ay 1.500 Gold";
@@ -2000,7 +2000,7 @@
 "guide.drop.i3" = "%0,0099: Paragon item · %0,0009: Ancient · %0,00009: Primal";
 "guide.drop.i4" = "Combo oranı yükseltir — taban oran tavan değil tabandır";
 "guide.drop.i5" = "Abonelik teçhizatı ilk gün teslim eder — disiplin yine senin kazanacağın şey.";
-"guide.forge.title" = "QUANTUM FORGE";
+"guide.forge.title" = "QUANTUM REFORGE";
 "guide.forge.i1" = "Itemları 4 kademede yükselt: Standard > Paragon > Ancient > Primal Ancient";
 "guide.forge.i2" = "Gold + P1X + feda item + kuşanılı Laser Focus Again Villain gerekir";
 "guide.forge.i3" = "Boost Scroll +%5 başarı şansı ekler (en çok +%25)";
@@ -2013,8 +2013,8 @@
 "subs.basic.badge" = "GİRİŞ";
 "subs.basic.desc" = "En küçük gerçek taahhüt. İlk gün bir item ve altı scroll — sonra her ay aynı Gold.";
 "subs.basic.fp1" = "1.500 Gold";
-"subs.basic.fp2" = "Forge'a hazır 1 Equipment item";
-"subs.basic.fp3" = "3x Boost Scroll (+%5 forge başarısı)";
+"subs.basic.fp2" = "Reforge'a hazır 1 Equipment item";
+"subs.basic.fp3" = "3x Boost Scroll (+%5 reforge başarısı)";
 "subs.basic.fp4" = "3x Copy Scroll (+8'e kadar fedayı korur)";
 "subs.basic.em1" = "1.500 Gold";
 "subs.basic.em2" = "2x Boost Scroll + 1x Copy Scroll";
@@ -2153,7 +2153,7 @@
 "lfa.tut.rates.primal.t" = "Primal drop — Primal Ancient item";
 "lfa.tut.forge.sub" = "Her zaman %100'lük bir yol vardır";
 "lfa.tut.forge.prob.t" = "Önce Olasılık";
-"lfa.tut.forge.prob.d" = "Forge, denemeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
+"lfa.tut.forge.prob.d" = "Reforge, denemeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
 "lfa.tut.forge.path.t" = "Garantili Yol";
 "lfa.tut.forge.path.d" = "Eş-seviye feda + 5 Boost Scroll = %100.";
 "lfa.tut.forge.grind.t" = "Emek İşler";
@@ -2163,7 +2163,7 @@
 "lfa.tut.virtual.p1x.t" = "P1X Yalnız Oyunla";
 "lfa.tut.virtual.p1x.d" = "Oynayarak kazanılır. Satın alınamaz, takas edilemez, bozdurulamaz.";
 "lfa.tut.virtual.gold.t" = "Gold Sanaldır";
-"lfa.tut.virtual.gold.d" = "Kazanılabilir ya da satın alınabilir. Forge'da ve pazarda kullanılır.";
+"lfa.tut.virtual.gold.d" = "Kazanılabilir ya da satın alınabilir. Reforge'da ve pazarda kullanılır.";
 "lfa.tut.virtual.value.t" = "Gerçek Dünya Değeri Yok";
 "lfa.tut.virtual.value.d" = "Tüm para birimleri ve item'lar oyunun içinde kalır.";
 /* Equip slot standing etiketleri (derin-okuma OPEN kalemi) */
@@ -2299,7 +2299,7 @@
 "ach.streak_365.title" = "One Year of Showing Up";
 "ach.streak_365.desc" = "365 gün aralıksız. Zincir biliyor.";
 "ach.forge_first.title" = "First Spark";
-"ach.forge_first.desc" = "Herhangi bir eşyayı ilk kez Forge'da döv.";
+"ach.forge_first.desc" = "Herhangi bir eşyayı ilk kez Reforge'da döv.";
 "ach.forge_paragon.title" = "Paragon Reached";
 "ach.forge_paragon.desc" = "Bir eşyayı Paragon tier'a çıkar.";
 "ach.forge_ancient.title" = "Ancient Wielder";
@@ -2324,7 +2324,7 @@
 "ach.ui.unlockedMark" = "✓ Açıldı";
 "ach.cat.combat" = "Savaş";
 "ach.cat.streak" = "Streak";
-"ach.cat.forge" = "Forge";
+"ach.cat.forge" = "Reforge";
 "ach.cat.wealth" = "Servet";
 "ach.cat.collector" = "Koleksiyon";
 
@@ -2364,7 +2364,7 @@
 "page.pro" = "Pro";
 "page.store" = "Store";
 "page.terminal" = "Terminal";
-"page.quantumForge" = "Quantum Forge";
+"page.quantumForge" = "Quantum Reforge";
 "page.trade" = "Trade";
 "page.dojo" = "Dōjō";
 
@@ -2383,9 +2383,9 @@
 "purchase.sec.everyMonth" = "HER AY";
 "purchase.starter.oneTime" = "TEK SEFERLİK";
 "purchase.starter.item1" = "Chaos Blade (ITM_001), +0";
-"purchase.starter.item2" = "3× Boost Scroll (+%5 Forge başarısı)";
+"purchase.starter.item2" = "3× Boost Scroll (+%5 Reforge başarısı)";
 "purchase.starter.item3" = "3× Copy Scroll (feda yerine geçer)";
-"purchase.starter.item4" = "Quantum Forge'a ilk günden avans";
+"purchase.starter.item4" = "Quantum Reforge'a ilk günden avans";
 "purchase.starter.delivered.title" = "STARTER PACK TESLİM EDİLDİ";
 "purchase.starter.delivered.sub" = "Eşyalar envantere eklendi.";
 "purchase.restore" = "Satın Alımları Geri Yükle";
@@ -2393,7 +2393,7 @@
 "purchase.compare.sub" = "İlk verilen + aylık yenileme dökümü · uyumluluk notları";
 "purchase.pathVow.neutral" = "Bu bir satın alma değil — yola verdiğin sözdür. Yüksel, dünya adını öğrensin.";
 "purchase.gold.what" = "GOLD NEDİR?";
-"purchase.gold.body" = "İkincil para birimi. Forge maliyeti ve pazar için kullanılır. P1X oynayarak KAZANILIR — asla satılmaz.";
+"purchase.gold.body" = "İkincil para birimi. Reforge maliyeti ve pazar için kullanılır. P1X oynayarak KAZANILIR — asla satılmaz.";
 "purchase.drop.title" = "LASER FOCUS AGAIN DROP ORANLARI";
 "purchase.drop.sub" = "Her 3,7 sn'lik Omegatsu şunu düşürebilir:";
 "purchase.drop.common.sub" = "Gold, Scroll";
@@ -2440,7 +2440,7 @@
 "purchase.orders.lead" = "Bu hafta %@ senin önderliğinde.";
 "purchase.orders.vanguard" = "Vanguard'ı %@ yönetiyor — yükselip yanına çık.";
 "purchase.orders.stand" = "Bu hafta %@ %@ ayakta — sen de aralarındasın.";
-"purchase.gold.forgeLevels" = "≈ +0'dan %@ Forge seviyesi";
+"purchase.gold.forgeLevels" = "≈ +0'dan %@ Reforge seviyesi";
 "purchase.reread" = "TEKRAR OKU";
 "purchase.founder.blurb" = "Tek seferlik Genesis paketi — yalnızca ilk saatlerinde.";
 "purchase.founder.get" = "AL";
@@ -2905,9 +2905,9 @@
 "subsTut.premium.tagline" = "Tüm temel teçhizat + APS Master";
 "subsTut.premium.note" = "İstikrarlı aylık teçhizat tazelemesi — kurban etmek için biriktirmeye yarar.";
 "subsTut.pro.tagline" = "Paragon kademe teçhizat + APS ve Omegatsu Master'ları";
-"subsTut.pro.note" = "Gerçek yükseltme temposu. Tek başına ilk teslim, anlamlı Forge koşularını açar.";
+"subsTut.pro.note" = "Gerçek yükseltme temposu. Tek başına ilk teslim, anlamlı Reforge koşularını açar.";
 "subsTut.ultimate.tagline" = "En üst paket — Paragon teçhizat, dört Master'ın hepsi";
-"subsTut.ultimate.note" = "Güç kademesi. Sınırsız Forge döngüsü + kalıcı Master yükseltme hattı.";
+"subsTut.ultimate.note" = "Güç kademesi. Sınırsız Reforge döngüsü + kalıcı Master yükseltme hattı.";
 "subsTut.basic.f1" = "1.500 Gold";
 "subsTut.basic.f2" = "3 Boost Scroll";
 "subsTut.basic.f3" = "3 Copy Scroll";
@@ -3039,7 +3039,7 @@
 "orders.hub.return" = "%@ DÖNÜŞÜ";
 "orders.hub.closesIn" = "KAPANMASINA %@";
 "orders.hub.belongBody" = "BUSHIDŌ, TEMPEST ya da TETSU parçalarına sahipsen aitsin — oyunun topluluğu besler.";
-"forge.selectItem" = "Forge için bir item seç";
+"forge.selectItem" = "Reforge için bir item seç";
 "forge.need.standard" = "Malzeme olarak yakmak için %@ seviyesinde bir %@ daha gerekiyor.";
 "forge.need.tierFloor" = "Malzeme olarak yakmak için %@ +0 seviyesinde bir %@ daha gerekiyor.";
 "forge.need.twoOptions" = "Malzeme olarak yakmak için %@ +0 (Tier Floor) ya da %@ +%d (+%%50 bonus) seviyesinde bir %@ daha gerekiyor.";
@@ -3049,7 +3049,7 @@
 "events.cal.recent" = "GEÇMİŞ";
 "ads.wheel.line" = "Bir bedava çevirme — Gold ikramımız";
 "ads.double.line" = "Ödülünü artırmak için izle";
-"ads.forge.line" = "Forge'u hızlandır";
+"ads.forge.line" = "Reforge'u hızlandır";
 "ads.revive.line" = "Akışa geri dön";
 "ads.energy.line" = "Enerjini doldur";
 "ads.tribute.title" = "SUNU ALINDI";
@@ -3138,15 +3138,15 @@
 
 "sim.notice.positions" = "Simüle pozisyonlar — sanal para birimi; gerçek para ya da takas yok.";
 "activity.gameModules.sub" = "DŌJŌ açık. Refleksi çalıştır, disiplini koru.";
-"trial.complete.forgePath" = "DENEME TAMAM · FORGE YOLU: REFINE MASTER → KEYBOARD";
+"trial.complete.forgePath" = "DENEME TAMAM · REFORGE YOLU: REFINE MASTER → KEYBOARD";
 "sim.notice.trade" = "Simüle işlem — sanal para birimi; gerçek para ya da takas yok.";
 "chart.err.feedDropped" = "Grafik akışı düştü. Bakiyen ve pozisyonların ELLENMEDİ — hazır olduğunda yeniden oku.";
 "pro.simSheet.body1" = "Burası bir antrenman ortamıdır. Tüm pozisyonlar ve bakiyeler sanal oyun-içi para birimiyle simüle edilir. Gerçek para, gerçek kripto para ve gerçek işlem, yatırma ya da çekme YOKTUR. Gösterilen coin fiyatları canlı piyasa referans verisidir (Binance public API) ve yalnızca görüntüleme amaçlıdır.";
 "pro.simSheet.body2" = "Fiyatlar canlıdır ve gerçek zamanlı güncellenir; işlemler ve PnL gerçek bir borsanın mekaniğini izler — yani burada çalıştırdığın odak, kararlar ve beceriler GERÇEKTİR. Her şey yine de sanaldır: gerçek para yok, gerçek işlem yok, çekme yok.";
-"cryptoEquip.intro" = "Pro ticaret üstünlüğünü büyütmek için CryptoMarket item'larını kuşan. Tier rengi ve refine seviyesi gücü belirler.";
+"cryptoEquip.intro" = "Pro ticaret üstünlüğünü büyütmek için CryptoMarket item'larını kuşan. Tier rengi ve reforge seviyesi gücü belirler.";
 "account.delete.strandedBody" = "Hesap verilerin silindi. Girişini de kaldırmak için şifreni gir; ya da bitirmek için çıkış yap.";
 "forge.path.honesty" = "Her seviye için bir başarı, 0 → Primal. Aşağıdaki her fiyat deneme başına SABİT fiyattır — yolun tamamı boyunca toplanmıştır. Hiçbir şey gizli değil.";
-"forge.path.fixedPrices" = "Sabit fiyatlar, forge etmeden ÖNCE listelenir. Rastgele fiyatlandırma yok. Gizli maliyet yok.";
+"forge.path.fixedPrices" = "Sabit fiyatlar, reforge etmeden ÖNCE listelenir. Rastgele fiyatlandırma yok. Gizli maliyet yok.";
 "gamesHub.sub" = "Beş kata. Üç fiil. Rakip, kendi tereddüdün.";
 
 /* bkz. en.lproj ayni blok — C10 son-ek kor noktasinin 11 kalemi. */
@@ -3158,7 +3158,7 @@
 "forge.path.chance.shownBefore" = "%99 → %25 — her denemeden önce gösterilir";
 "forge.path.extras.sacrifice" = "Feda eşyası gerekir";
 "forge.path.chance.always25" = "Deneme başına %25 — her zaman gösterilir";
-"forge.path.extras.sacrificeFire" = "Feda + Refine Fire gerekir";
+"forge.path.extras.sacrificeFire" = "Feda + Reforge Fire gerekir";
 
 /* bkz. en.lproj ayni blok — C11 ic ice dize kor noktasi. */
 "trial.feel.body" = "%@x ile işlem aç — %@ Keyboard hissi, %@ kullanım. Simüle — yalnızca sanal para birimi.";
@@ -3358,7 +3358,7 @@
 "clash.card.strike" = "STRIKE";
 "clash.card.combo" = "COMBO";
 "clash.card.streak" = "STREAK";
-"clash.card.forge" = "FORGE";
+"clash.card.forge" = "REFORGE";
 "clash.card.temper" = "TEMPER";
 "clash.card.omegatsu" = "OMEGATSU";
 "clash.card.paragon" = "PARAGON";
