@@ -420,7 +420,6 @@
 "Right button glows after Ultimate. Tap to enter the 3.7 s boss phase." = "Right button glows after Ultimate. Tap to enter the 3.7 s boss phase.";
 "Timing" = "Timing";
 "Windows last 1.9 s. Miss it, restart the chain." = "Windows last 1.9 s. Miss it, restart the chain.";
-"Boost your score" = "Boost your score";
 "Onegetsu" = "Onegetsu";
 "Drops" = "Drops";
 "Omegatsu can drop rare items. Higher combo = better odds." = "Omegatsu can drop rare items. Higher combo = better odds.";
@@ -769,8 +768,6 @@
 "Solo" = "Solo";
 "Soon" = "Soon";
 "Sound Effects" = "Sound Effects";
-"Speed up your progress with a subscription. Tap to view plans." = "Speed up your progress with a subscription. Tap to view plans.";
-"Speed up your progression" = "Speed up your progression";
 "Start your daily streak to unlock rewards." = "Start your daily streak to unlock rewards.";
 "Stop Loss" = "Stop Loss";
 "Streak Badges" = "Streak Badges";
@@ -2625,7 +2622,7 @@
 "subs.ms.year" = "One year with the %@ — a founding line.";
 "subs.ms.twoYears" = "Two years standing. The %@ remembers.";
 "subs.upgrade.eyebrow" = "TIER UPGRADE";
-"subs.upgrade.title" = "Speed up your progression";
+"subs.upgrade.title" = "What a tier grants";
 "subs.upgrade.body" = "Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb.";
 "subs.viewPlans" = "View Subscriptions";
 "subs.compare" = "Compare tiers in Tutorials";

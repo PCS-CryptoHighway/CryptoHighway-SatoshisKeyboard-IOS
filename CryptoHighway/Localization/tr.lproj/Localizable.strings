@@ -707,8 +707,6 @@
 "Solo" = "Solo";
 "Soon" = "Yakında";
 "Sound Effects" = "Ses Efektleri";
-"Speed up your progress with a subscription. Tap to view plans." = "Abonelikle ilerlemeni hızlandır. Planları görmek için dokun.";
-"Speed up your progression" = "İlerlemeni hızlandır";
 "Start your daily streak to unlock rewards." = "Ödüllerin kilidini açmak için günlük streak'ini başlat.";
 "Stop Loss" = "Stop Loss";
 "Streak Badges" = "Streak Rozetleri";
@@ -920,7 +918,6 @@
 "Timing" = "Zamanlama";
 "Windows last 1.9 s. Miss it, restart the chain." = "Pencereler 1,9 sn sürer. Kaçırırsan zincir baştan.";
 "Special Moves" = "Özel Hamleler";
-"Boost your score" = "Skorunu yükselt";
 "Onegetsu" = "Onegetsu";
 "Right tap outside boss phase — instant +10 combo, costs 1M P1X." = "Boss fazı dışında sağ tuş — anında +10 combo, bedeli 1M P1X.";
 "Drops" = "Droplar";
@@ -2563,7 +2560,7 @@
 "subs.ms.year" = "%@ ile bir yıl — kurucu bir hat.";
 "subs.ms.twoYears" = "İki yıl ayakta. %@ hatırlıyor.";
 "subs.upgrade.eyebrow" = "KADEME YÜKSELTME";
-"subs.upgrade.title" = "İlerlemeni hızlandır";
+"subs.upgrade.title" = "Kademe ne verir";
 "subs.upgrade.body" = "Abonelikler aylık Gold + Boost Scroll + teçhizat verir. Her yükseltmeye YALNIZCA oynayarak da ulaşılır — abonelik tırmanışı sadece hızlandırır.";
 "subs.viewPlans" = "Abonelikleri Gör";
 "subs.compare" = "Kademeleri Rehberler'de karşılaştır";
