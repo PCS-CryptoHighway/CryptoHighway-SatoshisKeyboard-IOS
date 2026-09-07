@@ -84,7 +84,6 @@ TABAN_STILSIZ = {
     "Components/Common/FloatingPlusButton.swift",
     "Components/Common/GradientButton.swift",
     "Components/Common/ImageButton.swift",
-    "Components/Common/PurchaseAlerts.swift",
     "Components/Common/SecondaryTextButton.swift",
     "Components/Common/UnderlineButton.swift",
     "Components/CryptoMarket/ActionButton.swift",
@@ -97,7 +96,6 @@ TABAN_STILSIZ = {
     "Components/CryptoMarket/TpSlPosition.swift",
     "Components/CryptoMarket/TpSlSheet.swift",
     "Components/CryptoMarket/TradesCard.swift",
-    "Components/Friends/FriendsDetailItem.swift",
     "Components/Identity/IdentityClaimSheet.swift",
     "Components/LFAGame/LFASelectionCard.swift",
     "Components/LeaderBoard/ExpandablePicker.swift",
@@ -105,7 +103,6 @@ TABAN_STILSIZ = {
     "Components/MineRift/MineRiftGameOptions.swift",
     "Components/MineRift/MineRiftSecondPage.swift",
     "Components/Profile/ProfileHeader.swift",
-    "Components/Settings/NotificationsSettingsView.swift",
     "Components/Settings/UpdatePasswordView.swift",
     "Components/Signal/BarbellToggleCard.swift",
     "Components/Signal/SignalLeaderboardSheet.swift",
@@ -141,7 +138,6 @@ TABAN_STILSIZ = {
     "View/Main/Pro/CoinDetailView.swift",
     "View/Main/Profile/ProfileSubViews/Friends.swift",
     "View/Main/Profile/ProfileSubViews/Notifications.swift",
-    "View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift",
     "View/Main/Profile/ProfileSubViews/SubscriptionStatus.swift",
     "View/Main/Profile/ProfileSubViews/UserStats.swift",
     "View/Main/Signal/Signal.swift",
@@ -372,7 +368,20 @@ def main() -> int:
         print("   · %s" % n)
     print("   · yayılma: %d buton dosyası tarandı, %d stilsiz (taban %d)" % (taranan, len(stilsiz), len(TABAN_STILSIZ)))
     if duzelen:
-        print("   ⚠ TABAN GEVŞEDİ — düzelmiş %d dosya listeden çıkarılmalı: %s" % (len(duzelen), ", ".join(duzelen[:6])))
+        # 🔴 GEVŞEME ARTIK KIRMIZI (2026-09-07). Eskiden yalnız UYARI basıyordu
+        # ve çıkış 0'dı — yani taban süresiz gevşek kalabiliyordu. Bu turda
+        # ölçüldü: 4 dosya düzelmişti, taban 80'de duruyordu, kazanç
+        # KİLİTLENMEMİŞTİ. Uyaran ama zorlamayan bir mandal, mandal değildir;
+        # bir sonraki gerileme o 4 dosyaya sessizce geri dönebilirdi.
+        # `kanonik_ad_taban.txt`in kendi kuralı da bunu söylüyor: "düşerse bu
+        # dosya AYNI COMMIT'te güncellenir (mandal dersi: kirli ağaçta alınan
+        # kilit sahte olur)".
+        print("🔴 TABAN GEVŞEK — düzelmiş %d dosya hâlâ listede:" % len(duzelen))
+        for d in duzelen:
+            print("   ✕ %s" % d)
+        print("   ⇒ `TABAN_STILSIZ`ten ÇIKAR ve AYNI COMMIT'te kilitle.")
+        print("   Kazanç kilitlenmezse gerileme sessizce geri döner.")
+        return 1
     return 0
 
 
