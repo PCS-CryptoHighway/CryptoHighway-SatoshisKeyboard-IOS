@@ -37,7 +37,7 @@ struct AcceptOrRejectSheet: View {
                                 )
                                 .foregroundStyle(.colorTextMutedDark2)
 
-                            Text("Cancel")
+                            Text(AppLocale.t("trade.offer.cancel"))
                                 .font(.dmSans(normalize(16), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                         }
@@ -55,7 +55,7 @@ struct AcceptOrRejectSheet: View {
                                 )
                                 .foregroundStyle(.colorPrimary1)
 
-                            Text("Accept")
+                            Text(AppLocale.t("trade.offer.accept"))
                                 .font(.dmSans(normalize(16), weight: .bold))
                                 .foregroundStyle(.colorBackgroundDark)
                         }

@@ -36,7 +36,7 @@ struct PriceSheet: View {
     //    ÇEVİRMEYEN başlatıcıdır (yalnız STRING LİTERALİ `LocalizedStringKey`e
     //    dönüşür, DEĞİŞKEN dönüşmez). Yani uygulama dili Türkçe olan oyuncu
     //    "Never / 10 minutes / Custom" yazılarını İNGİLİZCE görüyordu — ve
-    //    bunlar bu sheet'teki `Text("Expiry")` gibi ÇALIŞAN literallerle AYNI
+    //    bunlar bu sheet'teki `Text(AppLocale.t("trade.priceSheet.expiry"))` gibi ÇALIŞAN literallerle AYNI
     //    ekranda duruyordu (AppLocale'in kayıtlı dersi: karışık dilli tek
     //    panel o yüzeyin bütün dürüstlük kredisini harcar).
     //    Aletin kendi nöbeti de ikisini adıyla sayıyordu:
@@ -110,10 +110,10 @@ struct PriceSheet: View {
 
             HStack {
                 VStack(alignment: .leading) {
-                    Text("Trigger Price")
+                    Text(AppLocale.t("trade.priceSheet.trigger"))
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
-                    Text("Use Market")
+                    Text(AppLocale.t("trade.priceSheet.useMarket"))
                         .font(.inter(normalize(11), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                 }
@@ -143,7 +143,7 @@ struct PriceSheet: View {
 
             VStack {
                 HStack {
-                    Text("Expiry")
+                    Text(AppLocale.t("trade.priceSheet.expiry"))
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
 
@@ -208,7 +208,7 @@ struct PriceSheet: View {
 
             VStack {
                 HStack {
-                    Text("Order Summary")
+                    Text(AppLocale.t("trade.priceSheet.summary"))
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
 

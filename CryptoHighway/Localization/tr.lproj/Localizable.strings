@@ -611,7 +611,6 @@
 "Merchant Zone" = "Tüccar Bölgesi";
 "MergeFall" = "MergeFall";
 "Min" = "Min";
-"Minimum Received" = "Minimum Alınan";
 "Moderately Positive" = "Orta Pozitif";
 "Net Vol" = "Net Hacim";
 "New to forging? Read the guide" = "Forge'a yeni misin? Rehberi oku";
@@ -665,7 +664,6 @@
 "Play Today's Challenge" = "Bugünün Görevini Oyna";
 "PnL" = "PnL";
 "Premium" = "Premium";
-"Price Impact" = "Fiyat Etkisi";
 "Price Info" = "Fiyat Bilgisi";
 "Pro" = "Pro";
 "Profile" = "Profil";
@@ -3428,3 +3426,18 @@
 "errors.backend.rateLimitedUser" = "Çok hızlı gidiyorsun. Bir dakika bekle, tekrar dene.";
 "errors.backend.rateLimitedSignup" = "Bu e-posta için çok fazla deneme oldu. Bir dakika bekle.";
 "errors.backend.invalidCredential" = "Bu isteği doğrulayamadık. Yeniden gir ya da bir daha dene.";
+
+/* ── EMİR DETAYI + FİYAT SAYFASI (3.9, 2026-09-07). Gerekçe EN dosyasında
+   tam yazılı: iki etiket DEX sözlüğündendi ve "Minimum Received" bir TAHMİNİ
+   "minimum" diye sunuyordu — kodun tutmadığı bir söz. Adlar kodun YAPTIĞI
+   şeye çekildi. */
+"trade.priceInfo.title" = "Emir Detayı";
+"trade.priceInfo.rate" = "Birim Fiyat";
+"trade.priceInfo.diff" = "Son Fiyata Fark";
+"trade.priceInfo.total" = "Tahmini Toplam";
+"trade.priceSheet.trigger" = "Tetik Fiyatı";
+"trade.priceSheet.useMarket" = "Piyasadan Al";
+"trade.priceSheet.expiry" = "Geçerlilik";
+"trade.priceSheet.summary" = "Emir Özeti";
+"trade.offer.accept" = "Kabul Et";
+"trade.offer.cancel" = "Vazgeç";

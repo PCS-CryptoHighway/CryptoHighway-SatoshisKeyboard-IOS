@@ -672,7 +672,6 @@
 "Merchant Zone" = "Merchant Zone";
 "MergeFall" = "MergeFall";
 "Min" = "Min";
-"Minimum Received" = "Minimum Received";
 "Moderately Positive" = "Moderately Positive";
 "Net Vol" = "Net Vol";
 "New to forging? Read the guide" = "New to forging? Read the guide";
@@ -726,7 +725,6 @@
 "Play Today's Challenge" = "Play Today's Challenge";
 "PnL" = "PnL";
 "Premium" = "Premium";
-"Price Impact" = "Price Impact";
 "Price Info" = "Price Info";
 "Pro" = "Pro";
 "Profile" = "Profile";
@@ -3509,3 +3507,27 @@
 "errors.backend.rateLimitedUser" = "You're going too fast. Give it a minute and try again.";
 "errors.backend.rateLimitedSignup" = "Too many attempts for this email. Give it a minute.";
 "errors.backend.invalidCredential" = "We couldn't verify that request. Sign in again, or try once more.";
+
+/* ── EMİR DETAYI + FİYAT SAYFASI (3.9, 2026-09-07). Terminal'in para
+   yüzeyleri İngilizce sabitlerle çiziliyordu; üstelik `PriceInfoSheet`in iki
+   etiketi DEX (merkeziyetsiz borsa) sözlüğünden geliyordu ve biri KODUN
+   HESAPLADIĞI ŞEYİ YANLIŞ ADLANDIRIYORDU:
+     · "Price Impact"     → AMM havuzunda senin işlemin fiyatı ne kadar
+       kaydırdığıdır. Burada hesaplanan o DEĞİL: gerçekleşme fiyatı ile SON
+       fiyat arasındaki farktır (emir defteri). Ad yanlıştı.
+     · "Minimum Received" → DEX'te kayma toleransının GARANTİ ALT SINIRIDIR.
+       Burada gösterilen `estimatedTotal`dır — bir TAHMİN. Tahmini "minimum"
+       diye sunmak, kodun tutmadığı bir SÖZ vermektir. (Ağırlık 1'e komşu:
+       oyuncu taban sanır.)
+   Adlar KODUN YAPTIĞI ŞEYE çekildi; oyun %100 simülasyondur ve ekranları
+   gerçek bir borsa gibi konuşmaz. */
+"trade.priceInfo.title" = "Order Details";
+"trade.priceInfo.rate" = "Unit Price";
+"trade.priceInfo.diff" = "Diff. from Last";
+"trade.priceInfo.total" = "Estimated Total";
+"trade.priceSheet.trigger" = "Trigger Price";
+"trade.priceSheet.useMarket" = "Use Market";
+"trade.priceSheet.expiry" = "Expiry";
+"trade.priceSheet.summary" = "Order Summary";
+"trade.offer.accept" = "Accept";
+"trade.offer.cancel" = "Cancel";

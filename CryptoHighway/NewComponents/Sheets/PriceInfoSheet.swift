@@ -7,6 +7,25 @@
 
 import SwiftUI
 
+/// EMİR DETAYI — terminalde bir emrin sayıları (3.9, 2026-09-07).
+///
+/// 🔴 İKİ ETİKET DEX (merkeziyetsiz borsa) SÖZLÜĞÜNDENDİ VE BİRİ YALANDI:
+///
+///  · **"Price Impact"** bir AMM havuzunda SENİN işleminin fiyatı ne kadar
+///    kaydırdığıdır. Burada hesaplanan o değil — gerçekleşme fiyatı ile SON
+///    fiyat arasındaki fark (`(effectivePrice - lastPrice) / lastPrice`,
+///    emir defteri mantığı). Ad, hesabı YANLIŞ tarif ediyordu.
+///
+///  · **"Minimum Received"** DEX'te kayma toleransının GARANTİ ALT SINIRIDIR.
+///    Burada gösterilen `marketQuote.estimatedTotal` — bir TAHMİN. Bir tahmini
+///    "minimum" diye sunmak, kodun tutmadığı bir SÖZ vermektir: oyuncu taban
+///    sanır, oysa taban yoktur.
+///
+/// Adlar KODUN YAPTIĞI ŞEYE çekildi (Birim Fiyat · Son Fiyata Fark · Tahmini
+/// Toplam) ve dördü de EN+TR yerelden okunur. Sayıların HESABI DEĞİŞMEDİ —
+/// değişen yalnız onlara verilen ADDIR.
+///
+/// ⚠ Oyun %100 simülasyondur; para yüzeyleri gerçek bir borsa gibi konuşmaz.
 struct PriceInfoSheet: View {
     var rate: String = ""
     var priceImpact: String = ""
@@ -19,7 +38,7 @@ struct PriceInfoSheet: View {
             VStack(spacing: 0){
                 HStack{
                     Spacer()
-                    Text("Price Info")
+                    Text(AppLocale.t("trade.priceInfo.title"))
                         .foregroundStyle(.colorTextDark)
                         .font(.inter(normalize(20), weight: .bold))
                     Spacer()
@@ -43,7 +62,7 @@ struct PriceInfoSheet: View {
                 .padding(.top, normalizeHeight(20))
                 
                 HStack{
-                    Text("Rate")
+                    Text(AppLocale.t("trade.priceInfo.rate"))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                     Spacer()
                     
@@ -56,7 +75,7 @@ struct PriceInfoSheet: View {
                 .padding(.top, normalizeHeight(40))
                 
                 HStack{
-                    Text("Price Impact")
+                    Text(AppLocale.t("trade.priceInfo.diff"))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                     Spacer()
                     
@@ -69,7 +88,7 @@ struct PriceInfoSheet: View {
                 .padding(.top, normalizeHeight(16))
                 
                 HStack{
-                    Text("Minimum Received")
+                    Text(AppLocale.t("trade.priceInfo.total"))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                     Spacer()
                     
