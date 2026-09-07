@@ -1109,6 +1109,9 @@
 "Feedback" = "Geri Bildirim";
 "Ambience" = "Ortam Sesi";
 "account.delete.confirm.subscriptionWarning" = "Hesabını silmek aktif abonelikleri İPTAL ETMEZ — Ayarlar → Apple Kimliği → Abonelikler'den yönet.";
+"account.delete.loss.title" = "Onunla birlikte şunlar da gider:";
+"account.delete.loss.gold" = "Gold:";
+"account.delete.loss.items" = "Sahip olduğun eşya:";
 "account.delete.confirm.appleStep" = "Apple ile giriş yaptığın için önce Apple onay isteyecek — böylece Apple Hesabındaki giriş bağı da kaldırılır.";
 "account.delete.appleNotVerified" = "Apple doğrulaması tamamlanmadı. Hesabın silinmedi.";
 "Error" = "Hata";

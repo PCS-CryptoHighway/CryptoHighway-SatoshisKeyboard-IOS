@@ -49,6 +49,34 @@ struct AccountInfo: View {
 
     /// Yerel (kullanıcı dokunuşuyla açılan) dallar. `oauthReauth` BURADA
     /// TUTULMAZ — kaynağı `userVM`dir, aşağıdaki `sheetYuvasi` onu türetir.
+    /// 🔴 SİLİNECEK OLANIN SAYIMI — PK-guvenlik-12.
+    ///
+    /// Onay metni "geri alınamaz" diyordu ve NE'nin geri alınamayacağını
+    /// söylemiyordu. Oyuncu, hiç görmediği şeyleri kaybetmeye onay veriyordu.
+    ///
+    /// ⚠ DOLU ALAN, DOĞRU DEĞER DEMEK DEĞİLDİR
+    /// ([[feedback_dolu_alan_dogru_deger_degil]]): envanter HENÜZ ÇEKİLMEDİYSE
+    /// `userItems` BOŞTUR ve "0 eşya" yazmak bir YALAN olurdu — üstelik
+    /// oyuncuyu silmeye CESARETLENDİREN bir yalan. Bu yüzden sayım
+    /// YOKLUĞUNDA SATIR HİÇ BASILMAZ; boş dize döner ve onay metni eski
+    /// hâlinde kalır. "Bilmiyorum" ile "sıfır" aynı şey değildir.
+    private var kaybolacakSatiri: String {
+        let esyalar = userVM.userItems.filter { $0.itemCode != "GOLD" }
+        let gold = userVM.userItems.first(where: { $0.itemCode == "GOLD" })?.quantity
+        // Envanter hiç gelmediyse SUS.
+        if userVM.userItems.isEmpty { return "" }
+        var parcalar: [String] = []
+        if let g = gold, g > 0 {
+            parcalar.append(AppLocale.t("account.delete.loss.gold") + " \(g)")
+        }
+        if !esyalar.isEmpty {
+            parcalar.append(AppLocale.t("account.delete.loss.items") + " \(esyalar.count)")
+        }
+        if parcalar.isEmpty { return "" }
+        return "\n\n" + AppLocale.t("account.delete.loss.title") + "\n· "
+            + parcalar.joined(separator: "\n· ")
+    }
+
     @ObservedObject private var cosmeticVM = CosmeticViewModel.shared
     @State private var aktifSheet: AccountSheet?
     @State private var selectedAvatarUrl: String = ""
@@ -553,7 +581,13 @@ struct AccountInfo: View {
                     // 18.9 — Apple-bağlı hesapta Apple sayfası açılacak; onay metni
                     // bunu ÖNCEDEN söyler (sürpriz istem = güvensizlik).
                     + (FirebaseAuthService.shared.currentUserProviderIDs.contains("apple.com")
-                        ? "\n\n" + AppLocale.t("account.delete.confirm.appleStep") : ""),
+                        ? "\n\n" + AppLocale.t("account.delete.confirm.appleStep") : "")
+                    // 🔴 PK-guvenlik-12 — ONAY NE GİDECEĞİNİ SAYAR.
+                    // Eskiden yalnız "geri alınamaz" diyordu: oyuncu, hiç
+                    // GÖRMEDİĞİ şeyleri kaybetmeye onay veriyordu. Kazanım bir
+                    // MÜLKİYET KANITIDIR ([[user_zorluk_gece_bekcisi]]) ve
+                    // sayılmadan silinmesi sessiz kayıptır.
+                    + kaybolacakSatiri,
                 actionButtonName: "Apply",
                 sheetHeight: 300
             ) {
