@@ -1,0 +1,4 @@
+25
+# SAHİPSİZ YÜZEY DİLİ TABANI (PK-dil-25) — ham nesir TAŞIYAN YÜZEY sayısı.
+# strings_doctor toplam DİZE sayısını mandallıyor; bu kapı YAYILMAYI durdurur:
+# aynı borç daha çok EKRANA dağılamaz. Sayı ARTAMAZ.
