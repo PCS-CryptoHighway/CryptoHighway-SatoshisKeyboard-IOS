@@ -61,6 +61,42 @@ YASAK_KALIPLAR = [
     (r"(buy|satın al).{0,24}(rank|sıralama)", "sıralama satın alma vaadi"),
 ]
 
+# ═══ BİLEREK YASAKLANMAYANLAR — ve NİYE (2026-09-08) ════════════════════════
+#
+# Bir plan kalemi (PK-ekonomi-10) `carousel.tempo.body`deki "hızlandırır"
+# kelimesinin yasaklanmasını istedi: "satın alınanın hız taşıyamayacağı
+# kuralıyla doğrudan çelişiyor." O KURAL YOKTUR — kayıtlı olan bunun TERSİDİR.
+#
+#   memory `project_lfacore_score_truth` (Reader'ın KENDİ düzeltmesi):
+#     "sıralama SATILAMAZ (kanun) · P1X kazanma hızı ve forge SATIN ALINABİLİR"
+#     ve: "sıralama çiğ aps'ye bağlı, itemli de olsa itemsiz de olsa rekor
+#          kırabilir; itemler APS'yi arttırmaz."
+#
+# ⚠ VE AYNI HATA BİR KEZ YAPILDI: "Bu yanlış öncüle dayanarak VIP'in DOĞRU olan
+#   cümlesi zayıflatıldı, sonra geri alındı (iOS 7a12b61). The Reader itiraz
+#   etti ve haklıydı." Yani bu kalemi uygulamak, geri alınmış bir hatayı
+#   tekrarlamak olurdu ([[feedback_karar_kaydi_once]]: plan bir HİPOTEZ, karar
+#   kaydı bir HÜKÜMDÜR).
+#
+# AYRIM BU DOSYANIN KENDİ SINIRIYLA AYNI: yasak olan PARAYLA hız/skor VAADİDİR
+# (emir kipi, ikinci tekil: "İlerlemeni hızlandır"). `carousel.tempo.body` ise
+# bir OLGU CÜMLESİDİR ve hemen kayıtlanıyor:
+#   "Abonelik tırmanışı hızlandırır — envanter ve LFA buff seviyeleri ilk
+#    günden. İsteğe bağlı, daima. Antrenman sonsuza dek ücretsiz."
+# Abonelik gerçekten aylık Gold + scroll + teçhizat veriyor; "hızlandırır"
+# YALAN DEĞİL. Onu silmek copy'yi daha dürüst DEĞİL, daha BULANIK yapardı.
+#
+# ⇒ `hızlandır` KALIP LİSTESİNE EKLENMEZ. Bu bir unutma değil bir KARAR;
+#   burada yazılıdır ki bir dahaki tur yeniden denemesin.
+BILEREK_YASAKLANMAYAN = {
+    "hızlandır (olgu kipi)": (
+        "PK-ekonomi-10 istedi; REDDEDİLDİ. Kayıtlı karar: sıralama satılamaz "
+        "AMA P1X kazanma hızı satın alınabilir. Emir kipi (`ilerlemeni "
+        "hızlandır`) ZATEN yasak; olgu kipi (`abonelik tırmanışı hızlandırır`) "
+        "doğrudur ve kayıtlanmıştır."
+    ),
+}
+
 # VAKUM: dedektörün gerçekten ısırdığını kanıtlayan bilinen-kötü örnek.
 # (Dosyada YOK; yalnız bellekte sınanır. Liste boşaltılırsa burası kırmızı yanar.)
 KANIT_ORNEGI = '"x" = "Speed up your progression";'
@@ -135,6 +171,10 @@ def main() -> int:
         return 1
 
     print(f"✅ hız/skor satış vaadi yok — {okunan} PARA yüzeyi dizesi, {len(YASAK_KALIPLAR)} kalıp")
+    # Muafiyet SESSİZ kalamaz: neyin BİLEREK yasaklanmadığı her koşuda basılır
+    # ([[feedback_muhur_kapsami_tiptir]] — kimsenin vermediği af olmasın diye).
+    for ad, neden in BILEREK_YASAKLANMAYAN.items():
+        print(f"   ⓘ BİLEREK yasaklanmadı — {ad}: {neden[:96]}…")
     return 0
 
 
