@@ -259,16 +259,43 @@ bash "$NOBETLER" > "$NOB_LOG" 2>&1
 NOB_RC=$?
 set -e
 cat "$NOB_LOG"
-[ "$NOB_RC" = 0 ] || {
-  echo "🔴 NÖBET KAPISI KIRMIZI (çıkış $NOB_RC) — arşiv BAŞLATILMADI"
-  echo "   Bu sessiz bir kusurdur: kapı olmasaydı arşiv de export da TestFlight de GEÇERDİ."; exit 1; }
+# ── 🔴 TEK MUAFİYET: `build_borcu_guard` — VE SEBEBİ BİR KİLİTTİR ───────────
+#
+# O nöbet "kod indi ama TestFlight build'i atılmadı" der. Yani oyuncu koduna
+# dokunan HER commit'ten SONRA kırmızıdır — ve borcu kapatan tek iş TAM DA
+# BU BETİKTİR (sonunda `chore(build): TestFlight <N>` commit'ini o düşürür).
+# Kapı burada da bağlayıcı olsaydı BORÇ KAPISI KENDİ ÇARESİNİ ENGELLERDİ:
+# commit → kapı kırmızı → arşiv yok → borç sürer → sonsuza kadar.
+# Ölçüldü (2026-09-07): iOS `ba0618d5` commit'inden hemen sonra bu betik
+# tam olarak böyle kilitlendi.
+#
+# ⚠ BU BİR AF DEĞİL, TEK ADLI BİR MUAFİYETTİR ([[feedback_muhur_kapsami_tiptir]]):
+#   · yalnız `build_borcu_guard` adı muaftır — başka kırmızı varsa arşiv DURUR
+#   · muafiyet UYGULANDIYSA BASILIR; sessizce geçmez
+#   · nöbet pre-push kancasında ve elle koşuda BAĞLAYICI kalır
+#   · muafiyet BİRDEN FAZLA nöbeti kapsarsa bu bir kusurdur → arşiv DURUR
+MUAF_NOBET=build_borcu_guard
+if [ "$NOB_RC" != 0 ]; then
+  KIRMIZI_SATIR=$(grep -m1 -E '^🔴 [0-9]+ nöbetten' "$NOB_LOG" || true)
+  KIRMIZI_ADLAR=$(printf '%s' "$KIRMIZI_SATIR" | sed -E 's/.*KIRMIZI: //')
+  if [ "$KIRMIZI_ADLAR" = "$MUAF_NOBET" ]; then
+    echo "   ⚖ MUAFİYET: tek kırmızı \`$MUAF_NOBET\` — bu betiğin KENDİSİ o borcu"
+    echo "      kapatıyor (sonunda \`chore(build): TestFlight <N>\` commit'i düşer)."
+    echo "      Kapı pre-push'ta ve elle koşuda BAĞLAYICI kalır; muafiyet bu betiğe özgüdür."
+  else
+    echo "🔴 NÖBET KAPISI KIRMIZI (çıkış $NOB_RC) — arşiv BAŞLATILMADI"
+    echo "   Kırmızılar: ${KIRMIZI_ADLAR:-<okunamadı>}"
+    echo "   Bu sessiz bir kusurdur: kapı olmasaydı arşiv de export da TestFlight de GEÇERDİ."
+    exit 1
+  fi
+fi
 
 # ── 🔴 SAYILABİLİR HÜKÜM. exit 0 tek başına yetmez: "hepsi geçti" ile
 #   "hiç bulunamadı / liste küçüldü" AYNI ŞEKLE sahip olabilir. Koşucudan
 #   SAYI istenir ve o sayı yukarıdaki bağımsız disk sayımıyla EŞLEŞMELİDİR.
 #   Çapa ASCII: özet satırı satır başında başlar (`^[^ ]`), nöbet satırları
 #   iki boşlukla girintilidir — böylece bir nöbetin kendi metni özet sanılmaz.
-NOB_OZET=$(grep -m1 -E '^[^ ].*KIRMIZI YOK' "$NOB_LOG" || true)
+NOB_OZET=$(grep -m1 -E '^[^ ].*(KIRMIZI YOK|nöbetten .* KIRMIZI)' "$NOB_LOG" || true)
 KOSAN_NOBET=$(printf '%s' "$NOB_OZET" | grep -oE '[0-9]+' | head -1 || true)
 [ -n "$KOSAN_NOBET" ] || {
   echo "🔴 VAKUM: koşucu 0 ile döndü ama SAYILABİLİR hüküm basmadı ('N NÖBET, KIRMIZI YOK' yok)."
