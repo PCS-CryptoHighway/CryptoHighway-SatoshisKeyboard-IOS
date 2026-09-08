@@ -386,11 +386,11 @@ struct AccountInfo: View {
         // KAPANDIKTAN sonra doğar: her iki dal da bayrağı/yuvayı önce
         // temizler (`onCancel` · `onCredential` · DeleteItemSheet eylemi).
         // Email/password reauth alert
-        .alert("Security Verification", isPresented: Binding(
+        .alert(AppLocale.t("auth.reauth.title"), isPresented: Binding(
             get: { userVM.showReauthAlert && userVM.reauthProviderIDs.contains("password") },
             set: { if !$0 { userVM.showReauthAlert = false } }
         )) {
-            SecureField("Enter your password", text: $reauthPassword)
+            SecureField(AppLocale.t("auth.reauth.passwordPlaceholder"), text: $reauthPassword)
 
             // "İPTAL" YANLIŞ KELİMEYDİ (2026-08-12): bu istem yalnız backend
             // silme 204 döndükten SONRA çıkar (silme sırası bilinçli

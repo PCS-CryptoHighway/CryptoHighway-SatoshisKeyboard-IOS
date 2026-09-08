@@ -172,7 +172,7 @@ struct NotificationsSettingsView: View {
                 updateUIToggles(with: data)
             }
         }
-        .alert("Notifications Disabled", isPresented: $showSettingsAlert) {
+        .alert(AppLocale.t("notifications.disabled.title"), isPresented: $showSettingsAlert) {
             Button(AppLocale.t("common.cancel"), role: .cancel) {}
             Button(AppLocale.t("common.settings")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -180,9 +180,7 @@ struct NotificationsSettingsView: View {
                 }
             }
         } message: {
-            Text(
-                "Please enable notifications in iOS Settings to use this feature."
-            )
+            Text(AppLocale.t("notifications.disabled.body"))
         }
         .pageTitle(AppLocale.t("page.notifications"))
     }

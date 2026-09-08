@@ -373,8 +373,6 @@
 "Set a new password" = "Yeni şifrenizi belirleyin";
 
 //Account Re-auth Alert
-"Security Verification" = "Güvenlik Doğrulaması";
-"Enter your password" = "Şifrenizi giriniz";
 "Confirm and Delete" = "Onayla ve Sil";
 "To permanently delete your account, please re-authenticate by entering your password." = "Hesabınızı kalıcı olarak silmek için lütfen şifrenizi tekrar girerek kimliğinizi doğrulayınız.";
 
@@ -1033,6 +1031,10 @@
 "notifications.primer.title" = "Ne göndereceğiz";
 "notifications.primer.body" = "Beş konu, her birinin kendi anahtarı var: Sistem, MarketPlace, Trade, Pazarlama, Sosyal — ayrıca yerel Streak ve Günlük Dönüş hatırlatmaları. Kapalı bıraktığın konu hiçbir şey göndermez, anahtarların hepsi bu ekranda kalır. Sırada iOS soracak ve iOS bir kez sorar.";
 "notifications.primer.cta" = "iOS'a şimdi sor";
+"notifications.disabled.title" = "Bildirimler kapalı";
+"notifications.disabled.body" = "Bunu kullanmak için iOS Ayarlar'dan bildirimleri aç.";
+"auth.reauth.title" = "Sen olduğunu doğrula";
+"auth.reauth.passwordPlaceholder" = "Şifren";
 "chrome.achievements" = "Başarımlar";
 "chrome.tutorials" = "Rehberler";
 "chrome.notifications" = "Bildirimler";
