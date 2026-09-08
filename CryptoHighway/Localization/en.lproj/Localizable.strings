@@ -188,7 +188,6 @@
 
 //Trade View
 "Your Requests" = "Your Requests";
-"Do you want to reject this request?" = "Do you want to reject this request?";
 // "Delete Listing?" + listing-removed message duplicate — Plan §60.14.4 cleanup; tek tanım //Terminal View bölümünde.
 "No Trade Yet!" = "No Trade Yet!";
 "Loading more..." = "Loading more...";
@@ -1054,6 +1053,8 @@
 "notif.list.empty.body" = "Streak reminders, leaderboard wins, and system updates will appear here.";
 "pulse.source.openOrders" = "HOLDING";
 "trade.bid.cancel.confirm" = "Withdraw this bid? The P1X it holds returns to you.";
+"trade.bid.reject.confirm" = "Reject this bid? The P1X it holds returns to the bidder.";
+"trade.bid.accept.confirm" = "Accept this bid? The item goes to the bidder and its P1X comes to you.";
 "trade.fault.cancelBid" = "Withdrawal didn't settle";
 "trade.fault.acceptBid" = "Sale didn't settle";
 "account.delete.confirm.body" = "Are you sure you want to delete your account? This action cannot be undone.";

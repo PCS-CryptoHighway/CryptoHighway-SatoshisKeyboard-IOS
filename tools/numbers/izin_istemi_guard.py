@@ -51,6 +51,25 @@ Bu aracın da başarısızlığı başarısıyla aynı şekle sahip olabilirdi: 
 dosya okunamaz, hiçbir sembol bulunamaz ve "ihlal yok, tebrikler" derdi. Bu
 yüzden ÖNCE çapa sembolleri aranır; biri yoksa çıkış 2 (yeşil DEĞİL).
 
+═══ 🔴 2026-09-08 · KAPSAM YASADAN DARDI (PK-compliance-05) ═══════════════════
+Bu nöbet yukarıdaki yasayı doğru yazıyordu ama YALNIZ TEK DOSYAYA bakıyordu.
+Ölçüldü: `StartView.swift` — kayıt akışının bitiş kapısı —
+`completeSignupFlow()`in HEMEN ARDINDAN, iki dalda da (OAuth · e-posta),
+`requestAuthorization` çağırıyordu. Oyuncu daha oyunu GÖRMEDEN, primer YOK,
+bağlam YOK. Nöbet o dosyayı hiç açmadığı için 🟢 kalıyordu.
+
+  · Yasa küreseldi ("izin YALNIZ oyuncunun eylemiyle istenir").
+  · KAPSAM tek dosyaydı.
+  · İkisinin arasındaki boşlukta CANLI bir ihlal yaşıyordu.
+
+⇒ YASA 8 eklendi: TÜM `CryptoHighway/` ağacı taranır. İzin isteğine ulaşan her
+  yol adıyla ve GEREKÇESİYLE beyaz-listede olmalıdır. Beyaz-liste gerekçesiz
+  satır kabul etmez ve ÖLÜ satır (artık var olmayan yol) da ihlaldir — hem
+  sessiz genişleme hem sessiz körelme yakalanır.
+
+⚠ Bu, [[feedback_arac_kapsami]]'nın birebir tekrarıdır: *"kapsamı ölçülmemiş
+  araç 'denetleniyor' sandırır."* Nöbetin VARLIĞI kapsamının kanıtı değildir.
+
 Kullanım:  python3 tools/numbers/izin_istemi_guard.py
 Çıkış   :  0 yeşil · 1 ihlal · 2 vakum (araç kırık / dosya taşınmış)
 """
@@ -85,6 +104,40 @@ ZORUNLU_ANAHTARLAR = [
     "notifications.primer.body",
     "notifications.primer.cta",
 ]
+
+# ═══ YASA 8 · KÜRESEL KAPSAM ═══════════════════════════════════════════════
+# Ağaç kökü. Nöbet artık TEK DOSYAYA değil, oyuncunun koştuğu HER Swift
+# dosyasına bakar.
+AGAC = "CryptoHighway"
+
+# Sistem diyaloğunu ÇAĞIRABİLEN tek iki sembol — her biri GEREKÇESİYLE.
+# Gerekçesiz satır bir muafiyet değil bir DELİKTİR; sözlük onu reddeder.
+ISTEK_BEYAZ_LISTE = {
+    "CryptoHighway/Components/Settings/NotificationsSettingsView.swift": (
+        "requestSystemPermissionAfterPrimer",
+        "Ayarlar > Bildirimler: oyuncu master toggle'a BASAR → primer açılır → "
+        "primer'ın onay düğmesi ister. Yukarıdaki 7 yasa bu yolu satır satır ölçer.",
+    ),
+    "CryptoHighway/ViewModel/Notifications/NotificationsDevicesViewModel.swift": (
+        "askForPermission",
+        "Streak ön-kartının (`StreakGuardPrePrompt.accept`) tek varış noktası. "
+        "`.notDetermined` iken buraya YALNIZ oyuncu 'accept'e bastığında gelinir; "
+        "`onNotDetermined:` verilen çağrılar bu dala HİÇ girmez.",
+    ),
+}
+
+# `requestPermissionAndRegister()`i ARGÜMANSIZ çağırmak = '.notDetermined ise
+# sistem diyaloğunu ŞİMDİ patlat' demektir. Bunu yapabilen tek yer bir
+# primer'ın onay eylemidir.
+CIPLAK_CAGRI_BEYAZ_LISTE = {
+    "CryptoHighway/Components/MainTab/StreakGuardPrePrompt.swift": (
+        "Bu dosyanın KENDİSİ primer'dır (GUARD THE STREAK ön-kartı). Çağrı "
+        "`accept()` içindedir — oyuncunun niyeti üstüne. `decline()` sistem "
+        "diyaloğuna HİÇ dokunmaz, Ayarlar yolu el değmemiş kalır.",
+    ),
+}
+
+CIPLAK_CAGRI = re.compile(r"requestPermissionAndRegister\s*\(\s*\)")
 
 ANAHTAR_CAGRI = re.compile(r'AppLocale\.t\(\s*"([^"]+)"\s*\)')
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;\s*$')
@@ -340,6 +393,73 @@ def main():
                 f"`{anahtar}` TR değeri EN ile BİREBİR AYNI — kopya çeviri "
                 "değildir; oyuncu Türkçe ekranda İngilizce cümle görür.")
 
+    # ═══ 8. KÜRESEL KAPSAM — YASA TÜM AĞAÇTA GEÇERLİDİR ═════════════════════
+    # 🔴 Bu bölüm 2026-09-08'de doğdu çünkü nöbetin kapsamı yasasından dardı ve
+    #    `StartView` kayıt akışında çıplak diyalog patlatırken nöbet yeşildi.
+    swift_dosyalar = sorted((KOK / AGAC).rglob("*.swift"))
+    if len(swift_dosyalar) < 400:
+        print(f"🔴 VAKUM: ağaçta {len(swift_dosyalar)} .swift bulundu — çok az.")
+        print(f"   Kök: {KOK / AGAC}")
+        print("   Kısmi ağaçla 'ihlal yok' demek KÖRLÜKTÜR.")
+        return 2
+
+    # Beyaz-listedeki her yol GERÇEKTEN var mı (ölü muafiyet = sessiz körelme).
+    for yol in list(ISTEK_BEYAZ_LISTE) + list(CIPLAK_CAGRI_BEYAZ_LISTE):
+        if not (KOK / yol).exists():
+            ihlal.append(
+                f"Beyaz-liste ÖLÜ kayıt taşıyor: `{yol}` artık YOK. Muafiyet "
+                "kendi hedefini kaybetmiş — liste bakımsız, kapsam ölçülmemiş.")
+
+    bulunan_istek, bulunan_ciplak = set(), set()
+    for dosya in swift_dosyalar:
+        bagil = dosya.relative_to(KOK).as_posix()
+        try:
+            gkod = _yorum_soy(dosya.read_text(encoding="utf-8"))
+        except (UnicodeDecodeError, OSError):
+            continue
+
+        if re.search(r"requestAuthorization\s*\(", gkod):
+            bulunan_istek.add(bagil)
+            kayit = ISTEK_BEYAZ_LISTE.get(bagil)
+            if kayit is None:
+                ihlal.append(
+                    f"`{bagil}` sistem izin diyaloğunu İSTİYOR ama beyaz-listede "
+                    "DEĞİL. Diyalog kurulum başına TEK ATIŞTIR: bağlamsız "
+                    "patlarsa kanal KALICI kapanır.")
+            else:
+                sembol = kayit[0]
+                govde = _govde(gkod, re.compile(r"func\s+" + sembol + r"\s*\("))
+                if govde is None:
+                    print(f"🔴 VAKUM: `{sembol}` gövdesi ayrıştırılamadı ({bagil}).")
+                    return 2
+                dis = len(re.findall(r"requestAuthorization\s*\(", gkod)) \
+                    - len(re.findall(r"requestAuthorization\s*\(", govde))
+                if dis > 0:
+                    ihlal.append(
+                        f"`{bagil}`: izin isteği `{sembol}` gövdesinin DIŞINDA "
+                        f"{dis} kez daha geçiyor — ikinci bir yol açılmış.")
+
+        if CIPLAK_CAGRI.search(gkod) and bagil not in CIPLAK_CAGRI_BEYAZ_LISTE:
+            bulunan_ciplak.add(bagil)
+            ihlal.append(
+                f"`{bagil}` `requestPermissionAndRegister()`i ARGÜMANSIZ "
+                "çağırıyor — `.notDetermined` oyuncuda sistem diyaloğu ANINDA "
+                "patlar. Primer'ı olan bir yüzey değilse bu bağlamsız istektir; "
+                "`onNotDetermined:` ile kendi ön-kartına yönlendir.")
+        elif CIPLAK_CAGRI.search(gkod):
+            bulunan_ciplak.add(bagil)
+
+    for yol in ISTEK_BEYAZ_LISTE:
+        if yol not in bulunan_istek and (KOK / yol).exists():
+            ihlal.append(
+                f"Beyaz-listedeki `{yol}` artık izin İSTEMİYOR — istek başka bir "
+                "yere taşınmış olabilir ve muafiyet boşa dönmüş.")
+    for yol in CIPLAK_CAGRI_BEYAZ_LISTE:
+        if yol not in bulunan_ciplak and (KOK / yol).exists():
+            ihlal.append(
+                f"Beyaz-listedeki `{yol}` artık çıplak çağrı yapmıyor — primer'ın "
+                "onay düğmesi sistem diyaloğuna ulaşmıyor olabilir (ölü kapı).")
+
     if ihlal:
         print(f"🔴 İZİN İSTEMİ NÖBETİ KIRILDI — {len(ihlal)} ihlal:")
         for satir in ihlal:
@@ -351,6 +471,9 @@ def main():
 
     print(f"✅ İzin istemi tek yoldan: oyuncu toggle → primer → "
           f"{len(primer_anahtarlar)} anahtar EN+TR eşli, kanca {len(KANCALAR)}/2 temiz")
+    print(f"   KAPSAM: {len(swift_dosyalar)} .swift tarandı · izin isteyen "
+          f"{len(bulunan_istek)} dosya (hepsi gerekçeli beyaz-listede) · "
+          f"çıplak çağrı {len(bulunan_ciplak)} (primer'lı)")
     return 0
 
 

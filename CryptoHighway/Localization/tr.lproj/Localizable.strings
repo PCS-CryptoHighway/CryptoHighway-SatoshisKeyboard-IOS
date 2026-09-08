@@ -183,7 +183,6 @@
 
 //Trade View
 "Your Requests" = "Sizin İstekleriniz";
-"Do you want to reject this request?" = "Bu isteği reddetmek istiyor musunuz?";
 // "Delete Listing?" + listing-removed message duplicate — Plan §60.14.4 cleanup; tek tanım //Terminal View bölümünde.
 "No Trade Yet!" = "Henüz Trade Yok!";
 "Loading more..." = "Daha fazlası yükleniyor...";
@@ -1067,6 +1066,8 @@
 "notif.list.empty.body" = "Streak hatırlatmaları, leaderboard kazançları ve sistem güncellemeleri burada görünür.";
 "pulse.source.openOrders" = "TUTULUYOR";
 "trade.bid.cancel.confirm" = "Teklifi geri çekmek istiyor musun? Tuttuğu P1X sana geri döner.";
+"trade.bid.reject.confirm" = "Bu teklifi reddetmek istiyor musun? Tuttuğu P1X teklif sahibine geri döner.";
+"trade.bid.accept.confirm" = "Bu teklifi kabul etmek istiyor musun? Item teklif sahibine gider, P1X'i sana gelir.";
 "trade.fault.cancelBid" = "Geri çekme tamamlanamadı";
 "trade.fault.acceptBid" = "Satış tamamlanamadı";
 "account.delete.confirm.body" = "Hesabını silmek istediğine emin misin? Bu işlem geri alınamaz.";

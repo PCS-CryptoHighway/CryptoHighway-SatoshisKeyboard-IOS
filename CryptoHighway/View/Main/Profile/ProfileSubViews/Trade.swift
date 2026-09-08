@@ -74,7 +74,9 @@ struct Trade: View {
                 acceptSelectedBid = nil
             },
             content: { item in
-                AcceptOrRejectSheet {
+                AcceptOrRejectSheet(
+                    text: AppLocale.t("trade.bid.accept.confirm")
+                ) {
                     acceptSelectedBid = nil
                 } mainAction: {
                     storeItemsVM.acceptBid(id: item.id) {
@@ -142,7 +144,7 @@ struct Trade: View {
             },
             content: { item in
                 AcceptOrRejectSheet(
-                    text: "Do you want to reject this request?"
+                    text: AppLocale.t("trade.bid.reject.confirm")
                 ) {
                     rejectSelectedBid = nil
                 } mainAction: {

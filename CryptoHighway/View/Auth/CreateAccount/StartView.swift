@@ -122,7 +122,7 @@ struct StartView: View {
                                 email: email
                             )
                             SessionManager.shared.completeSignupFlow()
-                            requestNotificationPermissionThenRegisterDevice()
+                            registerDeviceIfNotificationsAlreadyGranted()
                             armPostCreationWatchdog()
                         } onError: { msg in
                             didSettle = true
@@ -153,7 +153,7 @@ struct StartView: View {
                                         email: email
                                     )
                                     SessionManager.shared.completeSignupFlow()
-                                    requestNotificationPermissionThenRegisterDevice()
+                                    registerDeviceIfNotificationsAlreadyGranted()
                                     // AKIŞ AVI: OAuth dalıyla PARİTE — checkBackendUser
                                     // dönmezse perde sonsuzdu; watchdog e-posta yolunda
                                     // da kurulur (çoğunluk yolu korumasızdı).
@@ -378,14 +378,29 @@ struct StartView: View {
         }
     }
     
-    func requestNotificationPermissionThenRegisterDevice() {
-        UNUserNotificationCenter.current()
-            .requestAuthorization(options: [.alert, .badge, .sound]) {
-                granted,
-                error in
-                if error != nil {
-                    // Notification permission error
-                }
+    /// İZİN İSTEMEZ — yalnız ZATEN VERİLMİŞSE cihazı kaydeder.
+    ///
+    /// 🔴 ESKİ HÂLİ SİSTEM DİYALOĞUNU KAYIT AKIŞINDA PATLATIYORDU
+    /// (PK-compliance-05, 2026-09-08). Çağrı `completeSignupFlow()`in hemen
+    /// ardındaydı — iki dalda da (OAuth · e-posta) — yani oyuncu oyunu HİÇ
+    /// görmeden, primer olmadan, bağlam olmadan.
+    ///
+    /// Doktrin bunu zaten yasaklıyordu ve cümlesi kardeş nöbetin başlığında
+    /// yazılı: *"iOS bu diyaloğu kurulum başına BİR KEZ gösterir; bağlamsız
+    /// patlayan istek reddedilirse kanal KALICI kapanır ve tek dönüş yolu iOS
+    /// Ayarlar'dır. 'Sonra tekrar sorarız' diye bir şey yoktur."* Ama o nöbet
+    /// yalnız `NotificationsSettingsView`e bakıyordu — yasa küreseldi, KAPSAM
+    /// tek dosyaydı.
+    ///
+    /// ⚠ HİÇBİR ŞEY KAYBOLMADI: izin ZATEN verilmişse (yeniden kurulum, daha
+    /// önce onaylamış oyuncu) akış birebir eskisi gibi işler — cihaz kaydı,
+    /// ses, analytics, `router.onSignedIn()`. Değişen tek şey: `.notDetermined`
+    /// durumunda SORMUYORUZ. Sorma yetkisi tek yerde — Ayarlar'daki toggle,
+    /// primer'in arkasında, oyuncunun kendi eliyle.
+    func registerDeviceIfNotificationsAlreadyGranted() {
+        UNUserNotificationCenter.current().getNotificationSettings { ayar in
+                let granted = ayar.authorizationStatus == .authorized
+                    || ayar.authorizationStatus == .provisional
                 if granted {
                     DispatchQueue.main.async {
                         UIApplication.shared.registerForRemoteNotifications()
@@ -399,7 +414,9 @@ struct StartView: View {
                         router.onSignedIn()
                     }
                 } else {
-                    // Kullanıcı izin vermedi → sadece flow'u tamamla
+                    // İzin YOK ya da HENÜZ SORULMADI → SORMUYORUZ; akışı tamamla.
+                    // Bildirim kanalı Ayarlar'daki toggle'dan, primer'in
+                    // arkasından, oyuncunun kendi eliyle açılır.
                     DispatchQueue.main.async {
                         // Hesabın DOĞUŞU rutin login değil — ağır imza
                         // (şiddet-ölçekli altın standart: büyük olay = tam şölen).

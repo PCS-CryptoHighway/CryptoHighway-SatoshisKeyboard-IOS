@@ -8,7 +8,18 @@
 import SwiftUI
 
 struct AcceptOrRejectSheet: View {
-    var text: String = "Do you want to accept this request?"
+    /// ⚠ VARSAYILAN DEĞER YOK — VE BU BİLEREKTİR (PK-compliance-34).
+    ///
+    /// Eskiden `= "Do you want to accept this request?"` yazıyordu ve o cümle
+    /// İKİ ÇEVİRİ TABLOSUNDA DA YOKTU. Bugün yalnız `#Preview` varsayılanı
+    /// kullanıyordu; ama `text:` yazmayı unutan herhangi bir yeni çağrı yeri
+    /// Türkçe ekranda ham İngilizce basardı — SESSİZCE, hiçbir nöbet ısırmadan.
+    ///
+    /// Varsayılanı sökmek bu kusuru çalışma-zamanından DERLEME zamanına taşır:
+    /// unutmak artık bir sızıntı değil, bir derleme hatasıdır. Bu yüzeyde
+    /// metin bir süs değil PARA SONUCUNUN BEYANIDIR (kardeşleri "Tuttuğu P1X
+    /// sana geri döner" diyor) — çağıran onu söylemek ZORUNDADIR.
+    var text: String
     var cancelAction: () -> Void = {}
     var mainAction: () -> Void = {}
     var body: some View {
@@ -72,5 +83,5 @@ struct AcceptOrRejectSheet: View {
 }
 
 #Preview {
-    AcceptOrRejectSheet()
+    AcceptOrRejectSheet(text: AppLocale.t("trade.bid.cancel.confirm"))
 }

@@ -699,8 +699,13 @@ def main() -> int:
 
     if kovalar["BELIRSIZ"] > 0:
         # KESİN hüküm YOK — ölçülemeyen kalem varken "sorun yok" denmez.
-        print(f"✅ MANDAL SAĞLAM: BUYUK {kovalar['BUYUK']} = taban {taban} · "
-              f"⚠ {kovalar['BELIRSIZ']} kalem ÖLÇÜLEMEDİ (elle karar bekliyor)")
+        # 🔴 SIRA ÖNEMLİ (2026-09-08). Uyarı eskiden cümlenin SONUNDAYDI ve
+        #    `tools/nobetler.sh` yeşil satırı `cut -c1-46` ile kırpıyor —
+        #    "1 kalem ÖLÇÜLEMEDİ" 180 nöbetlik listede yarıda kesiliyordu.
+        #    Ölçülemeyen kalem, mandalın sağlamlığından ÖNCE okunmalıdır;
+        #    yoksa "ölçemedim" pratikte "sorun yok"un kılığına girer.
+        print(f"✅ ⚠ {kovalar['BELIRSIZ']} KALEM ÖLÇÜLEMEDİ (elle karar bekliyor) · "
+              f"MANDAL SAĞLAM: BUYUK {kovalar['BUYUK']} = taban {taban}")
         return 0
 
     kesin_hukum_bas(
