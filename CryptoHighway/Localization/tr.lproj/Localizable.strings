@@ -3041,7 +3041,9 @@
 "ads.revive.line" = "Akışa geri dön";
 "ads.energy.line" = "Enerjini doldur";
 "ads.tribute.title" = "SUNU ALINDI";
-"ads.tribute.sub" = "Envanterin, nöbetine karşılık verdi.";
+"ads.tribute.sub" = "Nöbetin karşılık buldu — %d Gold düştü.";
+"ads.reward.pending.title" = "Ödül doğrulanıyor";
+"ads.reward.pending.body" = "Reklam sayıldı. Ağ onayladığı anda Gold'un düşer — birazdan bakiyene bak.";
 "fight.dojo.slotsSettled" = "Bugünün slotları kapandı. Antrenman sürer — ilerleme ve rekorlar yine sayılır.";
 "fight.dojo.nextFull" = "SONRAKİ MAÇ · TAM ÖDÜL";
 "fight.dojo.nextHalf" = "SONRAKİ MAÇ · %50 ÖDÜL";

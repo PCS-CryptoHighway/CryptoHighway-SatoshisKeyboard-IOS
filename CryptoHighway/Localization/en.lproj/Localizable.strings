@@ -3102,7 +3102,9 @@
 "ads.revive.line" = "Back into the flow";
 "ads.energy.line" = "Top up your energy";
 "ads.tribute.title" = "TRIBUTE SECURED";
-"ads.tribute.sub" = "Your inventory answers your vigil.";
+"ads.tribute.sub" = "Your vigil answered — %d Gold landed.";
+"ads.reward.pending.title" = "Reward is being verified";
+"ads.reward.pending.body" = "The ad was counted. Your Gold lands as soon as the network confirms it — check your balance in a moment.";
 "fight.dojo.slotsSettled" = "Slots settled for today. Training continues — progress and best scores still count.";
 "fight.dojo.nextFull" = "NEXT BOUT · FULL REWARD";
 "fight.dojo.nextHalf" = "NEXT BOUT · 50% REWARD";

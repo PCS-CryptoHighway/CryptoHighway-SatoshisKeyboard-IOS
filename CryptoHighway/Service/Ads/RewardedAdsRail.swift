@@ -10,6 +10,27 @@ struct RewardedAdsRail: View {
     @EnvironmentObject var userVM: UserViewModel
     @ObservedObject private var manager = RewardedAdManager.shared
 
+    /// Ç12 — KUTLAMA BAKİYE DELTASIDIR, "izleme bitti" sinyali DEĞİL.
+    ///
+    /// 🔴 Eskiden tacı `RewardedAdManager` atıyordu ve `.rewarded` sinyalinde
+    /// KOŞULSUZ atıyordu. Ama ödül orada doğmuyor: sunucuda doğuyor ve üç
+    /// kapıdan geçiyor (SSV doğrulaması · günlük hak · abone bastırma).
+    /// Hakkı dolmuş bir oyuncu reklamı sonuna kadar izleyip TAÇ görüyor,
+    /// bakiyesi kıpırdamıyordu — ödülden önce atılan kutlama kanıtlanmış bir
+    /// yalandır.
+    ///
+    /// Tören artık BURADA, çünkü bakiyeyi gören taraf burası. Bekleyen
+    /// izlemenin Gold'u ölçülür; GERÇEKTEN artarsa tören atılır.
+    @State private var bekleyen: (placement: RewardedPlacement, oncekiGold: Int)?
+    /// Zaman aşımı görevi — SSV sunucudan sunucuya gelir ve gecikebilir.
+    /// Süre dolarsa SUSULMAZ: dürüst bir satır basılır (sessiz no-op yasak).
+    @State private var bekleyenGorev: Task<Void, Never>?
+
+    /// Cüzdandaki Gold — tören kararının TEK ölçüsü.
+    private var goldMiktari: Int {
+        userVM.userItems.first(where: { $0.itemCode == "GOLD" })?.availableQuantity ?? 0
+    }
+
     var body: some View {
         Group {
             if !manager.readyShopPlacements.isEmpty {
@@ -45,6 +66,7 @@ struct RewardedAdsRail: View {
                 "rewarded_ad_tap",
                 props: ["placement": placement.rawValue]
             )
+            bekleyeniKur(placement)
             manager.present(placement) { userVM.refreshAfterAction() }
         } label: {
             HStack(spacing: normalizeWidth(10)) {
@@ -77,5 +99,54 @@ struct RewardedAdsRail: View {
             )
         }
         .buttonStyle(ScaleButtonStyle())
+        .onChange(of: goldMiktari) { yeni in
+            guard let bekleyen else { return }
+            guard yeni > bekleyen.oncekiGold else { return }
+            toreniAt(delta: yeni - bekleyen.oncekiGold)
+        }
+    }
+
+    /// İzleme başlıyor: bakiyeyi mühürle ve dürüstlük saatini kur.
+    private func bekleyeniKur(_ placement: RewardedPlacement) {
+        bekleyenGorev?.cancel()
+        bekleyen = (placement, goldMiktari)
+        bekleyenGorev = Task { @MainActor in
+            // 12 sn: SSV sunucudan sunucuya gelir; ağ gecikmesi normaldir.
+            // Süre dolduğunda TÖREN ATILMAZ ve SUSULMAZ.
+            try? await Task.sleep(nanoseconds: 12_000_000_000)
+            guard !Task.isCancelled, bekleyen != nil else { return }
+            bekleyen = nil
+            NotificationCenter.default.post(
+                name: .showInAppToast,
+                object: nil,
+                userInfo: [
+                    "title": AppLocale.t("ads.reward.pending.title"),
+                    "message": AppLocale.t("ads.reward.pending.body"),
+                    "icon": "clock.arrow.circlepath",
+                    "color": "F59E0B",
+                ]
+            )
+        }
+    }
+
+    /// Bakiye GERÇEKTEN arttı — tören şimdi dürüsttür.
+    private func toreniAt(delta: Int) {
+        bekleyenGorev?.cancel()
+        bekleyenGorev = nil
+        bekleyen = nil
+        // accentHex worn doktrin ya da amber — placement accent'i
+        // (dailyWheel = brandGold) KULLANILMAZ (brandGold earned-only).
+        let wornHex = IdentitySet(
+            rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""
+        )?.accentHex ?? "F59E0B"
+        NotificationCenter.default.post(
+            name: .purchaseAscension,
+            object: PurchaseAscensionPayload(
+                title: AppLocale.t("ads.tribute.title"),
+                subtitle: String(format: AppLocale.t("ads.tribute.sub"), delta),
+                accentHex: wornHex,
+                rank: 0
+            )
+        )
     }
 }
