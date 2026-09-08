@@ -325,12 +325,35 @@ struct TrueMindCard: View {
                 SFXManager.shared.play(.tap, haptic: .light)
                 // Rota sunucudan; bilinmeyen değerde HİÇBİR ŞEY yapılmaz —
                 // uydurulmuş bir varış, cevaplanamayan bir sorudan kötüdür.
-                // `popToRoot()` Activity yığınını kapatır ve alt sekmeyi
-                // Terminal'e döndürür (router:594) — yani ATTACK oyuncuyu
-                // hareketin ÜRETİLDİĞİ yere bırakır, bir ekran daha derine değil.
-                if h.ctaRoute == "terminal" {
+                // ATTACK oyuncuyu hareketin ÜRETİLDİĞİ yere bırakır, bir ekran
+                // daha derine değil.
+                //
+                // 🔴 İKİNCİ KAPI AÇILDI (2026-09-08). Sunucu bu rotayı
+                // `TME_MOVEMENT_METRICS`in İLK üyesinden türetiyor ve o üye
+                // `OMEGATSU_COMPLETE` — yani LFA zinciri TME hareketi SAYIYOR
+                // (`lfa.socket.ts:237`). Kart bunu bilmediği için, sermaye ve
+                // karşı taraf isteyen tek kapıyı gösteriyordu; doktrinin İLK
+                // halkası (odak) hiç anılmıyordu.
+                //
+                // ⚠ VE VARIŞ `.lfa` DEĞİL `.streak`: `BottomTab.lfa` C-15
+                // mührüyle (2026-08-14) SEKME OLMAKTAN ÇIKTI (`showLfaTab =
+                // false`), yani oraya göndermek ÖLÜ BİR BUTON olurdu. Canlı
+                // LFAPlayView evi `.streak` — DojoReturnCardHost'un kanıtlanmış
+                // yolu. Enum'da bir case'in VAR OLMASI onun ANLAMLI olduğunu
+                // göstermez ([[feedback_var_olmak_anlamli_degil]]).
+                switch h.ctaRoute {
+                case "lfa":
+                    // Kanonik iki-alan deseni: `selectedBottomTab` tek başına
+                    // `activeTab`ı güncellemez (tabBinding.set programatik
+                    // değişimde koşmaz) → push'lar görünmez yığına giderdi.
+                    router.streakPath.removeAll()
+                    router.selectedBottomTab = .streak
+                    router.activeTab = .streak
+                case "terminal":
                     router.activeTab = .main
                     router.popToRoot()
+                default:
+                    break
                 }
             } label: {
                 Text(verbatim: etiket)
