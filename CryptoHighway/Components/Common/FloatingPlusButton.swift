@@ -17,6 +17,7 @@ struct FloatingPlusButton: View {
 
     var body: some View {
         Button {
+            hapticFeedback()   // sessiz dokunuştu (indeks:12.0)
             action()
         } label: {
             Image("PlusIcon")

@@ -216,7 +216,19 @@ def tara():
                 if not TETIK.search(l):
                     continue
                 toplam += 1
-                if HAPTIK.search('\n'.join(s[i:i + 20])):
+                # 🔴 DOĞRUDAN ARAMA DA KAPSAMA BAĞLANDI (2026-09-08, ikinci
+                # tur). `_tetik_kapsami` DOLAYLI his için yazılmıştı ama
+                # doğrudan arama 20 SATIRLIK PENCEREDE kalmıştı — yani aynı
+                # körlük yarısı kapalı yarısı açık duruyordu ve MUTASYON ONU
+                # YAKALADI: `Header.swift`in çekmece tetiğinden hissi
+                # SÖKTÜM, sayı DEĞİŞMEDİ. Sebep: 14 satır aşağıdaki avatar
+                # tetiğinin hissi pencereye giriyor ve sessiz komşusunu
+                # AFFEDİYORDU. Muafiyet yanlış tetikten gelemez.
+                #
+                # ⚠ BU DÜZELTME SAYIYI YÜKSELTEBİLİR ve yükselmesi DOĞRUDUR:
+                # maskelenmiş sessiz dokunuşlar görünür olur. Mandal "sayı
+                # düşsün" değil "gerçek görünsün" için var.
+                if HAPTIK.search(_tetik_kapsami(s, i)):
                     continue
                 # Muafiyet mührü tetiğin ÜSTÜNDEKİ 3 satırda, HAM metinde
                 # aranır — mühür bir yorumdur, `yorumsuz` onu siler.

@@ -55,6 +55,8 @@ struct PositionsListCore: View {
                 )
                 .contentShape(Rectangle())
                 .onTapGesture {
+                    // Para yüzeyi: pozisyon detayına giriş sessizdi.
+                    hapticFeedback()
                     onTapPosition?()
                 }
                 .onAppear {

@@ -21,6 +21,11 @@ struct ProfileHeader: View {
                     showBadge: true
                 )
                 .onTapGesture {
+                    // 🔴 MASKELİYDİ (2026-09-08 ikinci tur): nöbet doğrudan hissi 20 SATIRLIK
+                    // PENCEREDE arıyordu ve bu tetik komşusunun hissiyle affediliyordu.
+                    // Kapsam tetiğin KENDİ closure'ına bağlanınca göründü — `Header.swift`in
+                    // ikizi ([[feedback_ikiz_ekran]]).
+                    hapticFeedback()
                     router.pushAccountInfo()
                 }
                 
@@ -28,6 +33,7 @@ struct ProfileHeader: View {
                     .font(.dmSans(normalize(22), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .onTapGesture {
+                        hapticFeedback()
                         router.pushAccountInfo()
                     }
                 

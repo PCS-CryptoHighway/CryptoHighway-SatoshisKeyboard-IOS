@@ -19,6 +19,9 @@ struct Header: View {
                     .font(.dmSans(normalize(22), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .onTapGesture {
+                        // Çekmece açılışı her ekranda yaşanır; sessiz
+                        // olması hatayı EN ÇOK tekrarlanan yere koyar.
+                        hapticFeedback()
                         withAnimation(
                             .spring(response: 0.4, dampingFraction: 0.8)
                         ) {
@@ -33,6 +36,7 @@ struct Header: View {
                     showBadge: true
                 )
                 .onTapGesture {
+                    hapticFeedback()
                     avatarTapGesture()
                 }
             }

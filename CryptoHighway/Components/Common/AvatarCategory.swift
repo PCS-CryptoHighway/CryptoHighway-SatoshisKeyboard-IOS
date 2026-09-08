@@ -13,6 +13,7 @@
         var action: () -> Void
         var body: some View {
             Button {
+                hapticFeedback()   // seçim hissi (indeks:12.0)
                 action()
             } label: {
                 ZStack{

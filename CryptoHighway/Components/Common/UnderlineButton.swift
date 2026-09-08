@@ -14,6 +14,10 @@ struct UnderlineButton: View {
     var body: some View {
         Button {
             //MARK: See All Button
+            // Sessiz dokunuştu (indeks:12.0). Bu tuş bir GEZİNME
+            // eylemi — basıldığını hissettirmeyen bir gezinme, oyuncuya
+            // "bastım mı?" sorusunu sordurur.
+            hapticFeedback()
             action()
         } label: {
             Text(LocalizedStringKey(text))

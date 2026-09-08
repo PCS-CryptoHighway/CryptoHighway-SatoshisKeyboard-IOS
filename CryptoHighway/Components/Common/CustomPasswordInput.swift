@@ -63,6 +63,9 @@ struct CustomPasswordInput: View {
 
                 // Right eye toggle
                 Button {
+                    // Bir DURUM toggle'ı: şifre görünür oldu mu olmadı mı?
+                    // Göz ikonu değişiyor ama parmak hiçbir şey duymuyordu.
+                    hapticFeedback()
                     isSecure.toggle()
                 } label: {
                     Image(isSecure ? "Eye" : "EyeSlash")

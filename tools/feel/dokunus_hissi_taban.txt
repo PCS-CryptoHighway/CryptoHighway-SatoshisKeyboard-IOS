@@ -1,4 +1,50 @@
-52
+47
+# 47 = 2026-09-08 (indeks:12.0, İKİNCİ TUR) — 🔴 SAYI 45'TEN 47'YE ÇIKTI VE
+#   BU BİR GERİLEME DEĞİL, BİR ÖLÇÜM DÜZELTMESİDİR. Aynı gün içinde iki
+#   satır arka arkaya yazıldığı için sıra ÖNEMLİ; kayıt bu yüzden ikisini de
+#   tutuyor.
+#
+#   NE OLDU: mutasyon MH2 kaçtı. `Header.swift`in ÇEKMECE tetiğinden hissi
+#   SÖKTÜM ve sayı DEĞİŞMEDİ. Sebep: doğrudan his araması hâlâ 20 SATIRLIK
+#   PENCEREDEYDİ; 14 satır aşağıdaki AVATAR tetiğinin hissi pencereye girip
+#   sessiz komşusunu AFFEDİYORDU. Yani kapının yarısı düzeltilmiş yarısı
+#   kör kalmıştı: `_tetik_kapsami` DOLAYLI his için yazılmış, DOĞRUDAN
+#   arama eski pencerede bırakılmıştı.
+#
+#   DÜZELTİLDİ: doğrudan arama da tetiğin KENDİ closure'ına bağlandı.
+#   Muafiyet YANLIŞ TETİKTEN gelemez.
+#
+#   İKİ METRİK YAN YANA (aynı ağaç, aynı an):
+#     eski (pencere) metriği — düzeltmelerden önce : 52
+#     eski metrik — 7 düzeltmeden sonra            : 45
+#     YENİ (kapsam) metriği — 7 düzeltmeden sonra  : 49   ← 4'ü MASKELİYMİŞ
+#     YENİ metrik — ikiz düzeltmesinden sonra      : 47
+#   ⇒ Doğru metrikte hareket **56 → 47**. "45 → 47" bir artış gibi görünür;
+#     gerçek olan, 4 sessiz dokunuşun ARTIK GÖRÜNÜYOR olmasıdır. Mandal
+#     "sayı düşsün" için değil "gerçek görünsün" için var.
+#
+#   İKİNCİ TURDA KAPANAN: `Components/Profile/ProfileHeader.swift` avatar +
+#   kullanıcı adı — `Header.swift`in İKİZİ ([[feedback_ikiz_ekran]]); biri
+#   düzeltilirken öteki maskeli olduğu için görünmemişti.
+#
+# ── ÖNCEKİ KAYIT ──────────────────────────────────────────────────────
+# 45 = 2026-09-08 (indeks:12.0) — 🔻 52 → 45, YEDİ GERÇEK DÜZELTME.
+#   Bu düşüş ölçüm düzeltmesi DEĞİL: yedi yüzeye his GERÇEKTEN eklendi ve
+#   hepsi PAYLAŞILAN bileşen — bir düzeltme, çok ekran:
+#     · UnderlineButton      "See All" — her listenin gezinme tuşu
+#     · FloatingPlusButton   birincil yüzen eylem
+#     · Header (×2)          çekmece açma + avatar — HER ekranda
+#     · AvatarCategory       seçim
+#     · CustomPasswordInput  şifre gözü (DURUM toggle'ı)
+#     · PositionsListCore    pozisyon satırı (PARA yüzeyi)
+#
+#   ⚠ VE BİRİ BİLEREK BIRAKILDI: `OTPInput.swift:69`
+#   `.onTapGesture { focused = true }` yalnız alana ODAKLANIYOR ve cevabı
+#   KLAVYENİN AÇILMASIDIR. Oraya haptik koymak geri bildirim değil GÜRÜLTÜ
+#   üretirdi. Sayıyı 44'e indirmek uğruna yanlış bir his eklemek, mandalın
+#   amacını (oyuncunun parmağına dürüst cevap) çiğnerdi.
+#
+# ── ÖNCEKİ KAYIT ──────────────────────────────────────────────────────
 # 52 = 2026-09-08 (indeks:12.0) — 🔴 BU DÜŞÜŞ BİR DÜZELTME DEĞİL, BİR
 #   ÖLÇÜM DÜZELTMESİDİR. Hiçbir yüzeye his EKLENMEDİ; 65'in 13'ü ZATEN
 #   hissediliyordu ve nöbet onları göremiyordu.
