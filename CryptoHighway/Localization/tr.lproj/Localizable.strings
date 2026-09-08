@@ -1972,6 +1972,7 @@
 "tutorialhub.sub.tier" = "Standard → Paragon → Ancient → Primal";
 "tutorialhub.sub.subscription" = "Premium / Pro / Ultimate ne açar";
 "guide.title" = "Abonelik Rehberi";
+"purchase.economy.contract" = "P1X oyunla kazanılır, satın alınamaz. Her yükseltme oynayarak ulaşılabilir kalır.";
 "guide.p1x.title" = "P1X (ANA PARA)";
 "guide.p1x.i1" = "P1X oyunda kazanılır (Laser Focus Again comboları, görevler)";
 "guide.p1x.i2" = "P1X gerçek parayla SATIN ALINAMAZ";

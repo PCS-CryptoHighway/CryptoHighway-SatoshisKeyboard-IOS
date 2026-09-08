@@ -2018,6 +2018,7 @@
 "tutorialhub.sub.tier" = "Standard → Paragon → Ancient → Primal";
 "tutorialhub.sub.subscription" = "What Premium / Pro / Ultimate unlock";
 "guide.title" = "Subscriptions Guide";
+"purchase.economy.contract" = "P1X is earned in play and cannot be bought. Every upgrade stays reachable through gameplay.";
 "guide.p1x.title" = "P1X (PRIMARY CURRENCY)";
 "guide.p1x.i1" = "P1X is earned in play (Laser Focus Again combos, missions)";
 "guide.p1x.i2" = "P1X CANNOT be purchased with real money";

@@ -234,6 +234,34 @@ struct PurchaseScreen: View {
                         }
                 }
 
+                // ═══ EKONOMİNİN SÖZLEŞMESİ — VİTRİNİN KENDİSİNDE ═══════
+                //
+                // 🔴 ÖLÇÜLDÜ (2026-09-08, TALEP-44 #18): sözleşme VARDI ama
+                // bir DOKUNUŞ ARKASINDAYDI — "Subscriptions Guide" modalında
+                // (`guide.p1x.i2`: *"P1X CANNOT be purchased with real money"*).
+                // Yani oyuncunun ödeme kararını verdiği ekranda, bizim en
+                // önemli sözümüz GÖRÜNMÜYORDU. Bir sözleşme, kararın ALINDIĞI
+                // yerde okunmazsa sözleşme değildir.
+                //
+                // Cümle bir SATIŞ ARACI DEĞİL bir SINIRDIR: ne SATMADIĞIMIZI
+                // söyler. Baskı dili yok, kıtlık yok, aciliyet yok — E-05'in
+                // ("ödeme butonunun üstünde baskı aracı olmaz") tam tersi
+                // yönde çalışır. Rehber modalı YERİNDE KALIR; bu satır onun
+                // yerine geçmez, kapağı olur.
+                //
+                // ⚠ ALTIN DEĞİL: kazanılmışın rengi brandGold'dur; bu bir
+                // beyan satırı, bir kazanım işareti değil.
+                Text(AppLocale.t("purchase.economy.contract"))
+                    .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
+                    .tracking(0.4)
+                    .foregroundStyle(Color.colorTextMutedDark)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(10))
+                    .accessibilityIdentifier("purchase.economy.contract")
+
                 // Tab Bar
                 purchaseTabBar
                     .padding(.horizontal, normalizeWidth(16))
