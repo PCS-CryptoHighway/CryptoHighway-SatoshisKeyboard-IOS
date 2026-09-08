@@ -103,6 +103,69 @@ MUAFIYET = re.compile(r'his:\[YOK\]')
 OLU_YUZEY = re.compile(r'i18n:\[ÖLÜ\]')  # (geriye dönük; asıl karar muhur.py'de)
 
 
+#: Tetiğin penceresinde çağrılan yerel fonksiyon adları.
+_CAGRI = re.compile(r"\b([a-z]\w{2,40})\s*\(")
+#: Dil/SwiftUI gürültüsü — fonksiyon adı sanılmaz.
+_GURULTU = {"if", "for", "while", "guard", "switch", "return", "print",
+            "Text", "Button", "Image", "withAnimation", "String", "Int"}
+
+
+def _fonksiyon_govdesi(kod: str, ad: str):
+    """AYNI DOSYADAKİ `func <ad>` gövdesi (parantez eşli). Yoksa None."""
+    mm = re.search(r"func\s+" + re.escape(ad) + r"\s*\(", kod)
+    if not mm:
+        return None
+    bas = kod.find("{", mm.end() - 1)
+    if bas == -1:
+        return None
+    d = 0
+    for j in range(bas, len(kod)):
+        if kod[j] == "{":
+            d += 1
+        elif kod[j] == "}":
+            d -= 1
+            if d == 0:
+                return kod[bas:j + 1]
+    return None
+
+
+def _tetik_kapsami(satirlar, i: int) -> str:
+    """Tetiğin AÇTIĞI closure — komşu tetiğe TAŞMAZ.
+
+    🔴 İlk yazımım 20 satırlık sabit pencere kullanıyordu ve MH2 kaçtı:
+    `explore` butonunun penceresi bir sonraki `dismiss` butonunu da
+    kapsıyordu, yani bir tetik KOMŞUSUNUN hissiyle affediliyordu.
+    Muafiyet yanlış fonksiyondan gelemez.
+
+    Tavan 20 satır KORUNUR: closure kapanmıyorsa (ayrıştırma şüpheli)
+    eski davranışa düşülür — sessiz genişleme yok.
+    """
+    metin = "\n".join(satirlar[i:i + 20])
+    bas = metin.find("{")
+    if bas == -1:
+        return metin
+    d = 0
+    for j in range(bas, len(metin)):
+        if metin[j] == "{":
+            d += 1
+        elif metin[j] == "}":
+            d -= 1
+            if d == 0:
+                return metin[bas:j + 1]
+    return metin
+
+
+def _dolayli_his(kod_tam: str, pencere: str) -> bool:
+    """Tetik, HİSSİ OLAN yerel bir fonksiyonu çağırıyor mu (TEK seviye)."""
+    for ad in _CAGRI.findall(pencere):
+        if ad in _GURULTU:
+            continue
+        g = _fonksiyon_govdesi(kod_tam, ad)
+        if g and HAPTIK.search(g):
+            return True
+    return False
+
+
 def tara():
     hissiz, toplam = [], 0
     # Ölü küme BİR KEZ hesaplanır: yüzey mührü (yedi lehçe) + ölçümle
@@ -145,7 +208,8 @@ def tara():
                 # Ölü yüzey: mühür ilk 40 satırda aranır (strings_doctor kanonu).
                 if OLU_YUZEY.search('\n'.join(ham_s[:40])):
                     continue
-                s = yorumsuz(ham).split('\n')
+                kod_tam = yorumsuz(ham)
+                s = kod_tam.split('\n')
             except Exception:
                 continue
             for i, l in enumerate(s):
@@ -157,6 +221,29 @@ def tara():
                 # Muafiyet mührü tetiğin ÜSTÜNDEKİ 3 satırda, HAM metinde
                 # aranır — mühür bir yorumdur, `yorumsuz` onu siler.
                 if MUAFIYET.search('\n'.join(ham_s[max(0, i - 3):i + 1])):
+                    continue
+                # 🔴 DOLAYLI HİS (2026-09-08, indeks:12.0) — PENCERE KÖRDÜ.
+                #
+                # Tetiğin 20 satırlık penceresinde his aramak, hissin çoğu
+                # zaman ÇAĞRILAN YEREL FONKSİYONUN gövdesinde yaşadığını
+                # ıskalıyordu:
+                #
+                #     Button { explore(line) } label: { … }   ← pencerede his YOK
+                #     private func explore(_ l: IdentitySet) {
+                #         hapticFeedback()                    ← his BURADA
+                #     }
+                #
+                # ÖLÇÜLDÜ: 65 "hissiz"in 16'sı böyleydi (dismiss · explore ·
+                # next · enterDojo · route · successSequence · dismissNow …).
+                # Körü körüne his eklemek o 16 yüzeyde ÇİFT geri bildirim
+                # üretirdi — iki ses, iki titreşim. Yani sayı bir BORÇ değil,
+                # dörtte biri HAYALET bir borçtu
+                # ([[feedback_ham_sayi_yaniltir]]: N'i ÖNCE sınıflandır).
+                #
+                # ⚠ SINIR AÇIKÇA YAZILIYOR: yalnız TEK seviye ve YALNIZ AYNI
+                #   DOSYA çözülür. İki seviye çözmek "his bir yerlerde vardır"
+                #   demeye başlar ve kapı değersizleşir.
+                if _dolayli_his(kod_tam, _tetik_kapsami(s, i)):
                     continue
                 hissiz.append((str(yol.relative_to(KOK)), i + 1))
     return toplam, hissiz, olu

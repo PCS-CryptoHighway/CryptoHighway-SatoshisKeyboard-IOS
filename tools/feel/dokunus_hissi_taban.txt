@@ -1,4 +1,64 @@
-65
+52
+# 52 = 2026-09-08 (indeks:12.0) — 🔴 BU DÜŞÜŞ BİR DÜZELTME DEĞİL, BİR
+#   ÖLÇÜM DÜZELTMESİDİR. Hiçbir yüzeye his EKLENMEDİ; 65'in 13'ü ZATEN
+#   hissediliyordu ve nöbet onları göremiyordu.
+#
+#   KÖR NOKTA: tetiğin 20 satırlık PENCERESİNDE his aranıyordu, ama his
+#   çoğu zaman tetiğin ÇAĞIRDIĞI yerel fonksiyonun gövdesinde yaşıyor:
+#       Button { explore(line) } label: { … }   ← pencerede his YOK
+#       private func explore(_ l: IdentitySet) { hapticFeedback() }
+#   13 vaka birebir bu şekildeydi: dismiss · next (x3) · enterDojo · route ·
+#   successSequence · dismissNow · completeDismiss · dismissBanner …
+#
+#   NİYE ÖNEMLİ: körü körüne "his ekle" demek o 13 yüzeyde ÇİFT geri
+#   bildirim üretirdi — iki ses, iki titreşim. Yani sayı bir borç değil,
+#   beşte biri HAYALET bir borçtu ([[feedback_ham_sayi_yaniltir]]).
+#
+# 🔴 VE BU SATIR BİR KEZ YANLIŞ YAZILDI (aynı gün, aynı tur): önce 49
+#   olarak kilitlendi. Sebep: dolaylı-his araması 20 SATIRLIK PENCEREYİ
+#   kullanıyordu ve pencere KOMŞU TETİĞE taşıyordu —
+#       Button { explore(line) } …          ← ölçülen tetik
+#       Button { dismiss(method:"later") }  ← 20 satır İÇİNDE
+#   `explore`un hissi söküldüğünde nöbet YEŞİL kalıyordu, çünkü muafiyet
+#   KOMŞUNUN hissinden geliyordu. Bir tetik komşusunun hissiyle
+#   "hissedilmiş" sayılamaz. Mutasyon MH2 bunu yakaladı.
+#   ⇒ Arama tetiğin AÇTIĞI closure ile sınırlandı (parantez eşlemeli,
+#     tavan yine 20 satır) ve gerçek sayı 52 çıktı. Üç tetik yanlışlıkla
+#     affedilmişti.
+#
+#   ⚠ ÇÖZÜMÜN SINIRI YAZILI: yalnız TEK seviye, YALNIZ AYNI DOSYA, YALNIZ
+#   tetiğin kendi closure'ı. İki seviye çözmek "his bir yerlerde vardır"
+#   demeye başlar ve kapıyı değersizleştirir.
+#
+#   KALAN 52 GERÇEK BORÇTUR: SideMenuView 3 · FriendsDetailItem 3 ·
+#   LFAButton 3 · ForgeAnimationOverlay 3 · DojoReturnCardHost 2 ·
+#   CryptoMarketEquipSection 2 · Header 2 · AchievementCelebrationOverlay 2
+#   · (kalanı tekli).
+# 49 = 2026-09-08 (indeks:12.0) — 🔴 BU DÜŞÜŞ BİR DÜZELTME DEĞİL, BİR
+#   ÖLÇÜM DÜZELTMESİDİR. Hiçbir yüzeye his EKLENMEDİ; 65'in 16'sı ZATEN
+#   hissediliyordu ve nöbet onları göremiyordu.
+#
+#   KÖR NOKTA: tetiğin 20 satırlık PENCERESİNDE his aranıyordu, ama his
+#   çoğu zaman tetiğin ÇAĞIRDIĞI yerel fonksiyonun gövdesinde yaşıyor:
+#       Button { explore(line) } label: { … }   ← pencerede his YOK
+#       private func explore(_ l: IdentitySet) { hapticFeedback() }
+#   16 vaka birebir bu şekildeydi: dismiss (x4) · next (x3) · explore ·
+#   enterDojo · route · successSequence · dismissNow · completeDismiss ·
+#   dismissBanner … (IdentityRevealHost'un ÜÇ tetiğinin ÜÇÜ de).
+#
+#   NİYE ÖNEMLİ: körü körüne "his ekle" demek o 16 yüzeyde ÇİFT geri
+#   bildirim üretirdi — iki ses, iki titreşim. Yani sayı bir borç değil,
+#   dörtte biri HAYALET bir borçtu ([[feedback_ham_sayi_yaniltir]]:
+#   kalem "N tane" diyorsa N'i ÖNCE sınıflandır).
+#
+#   ⚠ ÇÖZÜMÜN SINIRI YAZILI: yalnız TEK seviye ve YALNIZ AYNI DOSYA
+#   çözülür. İki seviye çözmek "his bir yerlerde vardır" demeye başlar ve
+#   kapıyı değersizleştirir.
+#
+#   KALAN 49 GERÇEK BORÇTUR ve dağılımı: SideMenuView 3 · FriendsDetailItem 3
+#   · LFAButton 3 · DojoReturnCardHost 2 · CryptoMarketEquipSection 2 ·
+#   Header 2 · AchievementCelebrationOverlay 2 · ForgeAnimationOverlay 2 ·
+#   FounderPeakCardHost 2 · CryptoHighwayHome 2 · (kalanı tekli).
 # 65 = 2026-08-25 (yedinci adim) — PARA YOLU: Silkroad + TP/SL + LFA hasat.
 #   Agirlik sirasi (KATMAN 0.5.A) parayi bagin ONUNE koyar; kalan bolgeler
 #   icinde para yuzeyi olanlar once alindi. 23 tetik, yine UC SINIF:
