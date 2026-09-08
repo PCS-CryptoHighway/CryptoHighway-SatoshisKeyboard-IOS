@@ -131,19 +131,53 @@ def main() -> int:
     #   yükleme ayrı bir karardır. Bir kapı, sahibinin YASAKLADIĞI davranışa
     #   zorluyorsa kapı yanlıştır.
     if k_tarih > b_tarih:
-        son = None
+        # 🔴 NUMARA SIRASI KANIT DEĞİLDİR (2026-09-08, ikinci ders).
+        #
+        # Bu blok eskiden `defterin en büyük numarası > son TestFlight
+        # numarası` diye bakıyordu ve "son kod telefonda" hükmünü ORADAN
+        # çıkarıyordu. O karşılaştırma numaraların sırasını bilir; o build'in
+        # hangi AĞAÇTAN doğduğunu bilmez. Bugün tam olarak şu oldu: build 336
+        # 18:49'da kuruldu, 20:0x'te yeni bir oyuncu-kodu commit'i düştü ve
+        # kapı hâlâ ✅ dedi. Kurulu olmak ile O KODUN kurulu olması ayrı iki
+        # olgudur ([[feedback_canlida_kurulu_calisti_degil]]).
+        #
+        # ⇒ Artık sorulan şey: defterdeki son BAŞARILI kurulumun commit'i, son
+        #   oyuncu-kodu commit'ini İÇERİYOR MU (`--is-ancestor`). İçermiyorsa
+        #   telefondaki uygulama o kodu taşımıyordur.
+        son, son_sha = None, None
         for satir in DEFTER.read_text(encoding="utf-8").splitlines():
             p = satir.split()
             if p and p[0].isdigit() and (len(p) < 3 or p[2] != "baslatilamadi"):
                 son = int(p[0])
-        if son is not None and son > b_no:
-            print("✅ TELEFON BORCU YOK — son kod %s (%s) telefonda: build %d"
-                  % (k_sha, k_tarih[:10], son))
+                son_sha = p[3] if len(p) >= 4 and p[3] != "?" else None
+        icerir = son_sha is not None and subprocess.run(
+            ["git", "merge-base", "--is-ancestor", k_sha, son_sha],
+            cwd=KOK, capture_output=True).returncode == 0
+        if son is not None and son > b_no and icerir:
+            print("✅ TELEFON BORCU YOK — son kod %s (%s) telefonda: build %d "
+                  "(%s içeriyor)" % (k_sha, k_tarih[:10], son, son_sha))
             print("   ⓘ TestFlight'ta en son build %d var; %d telefonda ama "
                   "HENÜZ YÜKLENMEDİ." % (b_no, son))
             print("   T21: yükleme SPAM DEĞİL KARARDIR — bu satır bir borç "
                   "değil bir DURUM bildirimidir.")
             return 0
+        if son is not None and son > b_no and son_sha is None:
+            print("🔴 TELEFON BORCU — defterdeki son kurulum (build %d) COMMIT "
+                  "TAŞIMIYOR" % son)
+            print("   Üç alanlı eski satır kanıt sayılmaz: hangi ağaçtan "
+                  "doğduğu bilinmeyen bir kurulum, hangi kodun telefonda "
+                  "olduğunu söyleyemez.")
+            print("   ⇒ `scripts/device-deploy.sh` ile yeniden kur — dördüncü "
+                  "alanı o yazar.")
+            return 1
+        if son is not None and son > b_no and not icerir:
+            print("🔴 TELEFON BORCU — telefondaki build son kodu TAŞIMIYOR")
+            print(f"   · son KOD commit'i    {k_sha} {k_tarih[:16]}  "
+                  f"{k_konu[:56]}")
+            print(f"   · telefondaki build   {son} ← {son_sha} (bu commit "
+                  f"{k_sha}'i İÇERMİYOR)")
+            print("   ⇒ `scripts/device-deploy.sh` ile yeniden kur.")
+            return 1
         print("🔴 TELEFON BORCU — oyuncuya inmemiş kod var")
         print(f"   · son KOD commit'i   {k_sha} {k_tarih[:16]}  {k_konu[:64]}")
         print(f"   · son BUILD commit'i {b_sha} {b_tarih[:16]}  TestFlight {b_no}")

@@ -188,13 +188,27 @@ fi
 # diyordu. İki farklı düşüş dalı aynı kılığa girerse "bazen düşer" ile "hiç
 # çalışmaz" ayırt edilemez ([[feedback_nonfatal_sayilmali]]).
 # Satır artık ÜÇ alan: `<build> <ISO> <baslatildi|baslatilamadi>`.
+#
+# 🔴 DÖRDÜNCÜ ALAN — COMMIT (2026-09-08, ikinci ders). Defter yalnız build
+# NUMARASINI tutuyordu ve `build_borcu_guard` "son kod telefonda" hükmünü
+# `defterin en büyük numarası > son TestFlight numarası` karşılaştırmasından
+# çıkarıyordu. O karşılaştırma numaraların SIRASINI bilir, o build'in hangi
+# AĞAÇTAN doğduğunu bilmez: 336 saat 18:49'da kuruldu, 20:0x'te yeni bir
+# oyuncu-kodu commit'i düştü ve kapı hâlâ "telefonda" diyordu. Kurulu olmak
+# ile o kodun kurulu olması ayrı iki olgudur
+# ([[feedback_canlida_kurulu_calisti_degil]]).
+# ⇒ Satır artık kurulumun doğduğu HEAD'i de taşır:
+#   `<build> <ISO> <baslatildi|baslatilamadi> <sha>`
+# Eski üç alanlı satırlar geçerli kalır; kapı onları "commit'i bilinmiyor"
+# sayar ve kanıt olarak KULLANMAZ.
 BUILD_NO=$(grep -m1 'CURRENT_PROJECT_VERSION = ' \
   "$(dirname "$0")/../CryptoHighway.xcodeproj/project.pbxproj" \
   | sed 's/[^0-9]//g')
+KURULAN_SHA=$(git -C "$(dirname "$0")/.." rev-parse --short=8 HEAD 2>/dev/null || echo "?")
 DEFTER="$(dirname "$0")/../tools/numbers/cihaz-kurulum.txt"
 if [ -n "$BUILD_NO" ]; then
-  echo "$BUILD_NO $(date -u +%Y-%m-%dT%H:%M:%SZ) $BASLATMA" >> "$DEFTER"
-  echo "   ↳ cihaz kurulum defterine yazıldı: build $BUILD_NO ($BASLATMA)"
+  echo "$BUILD_NO $(date -u +%Y-%m-%dT%H:%M:%SZ) $BASLATMA $KURULAN_SHA" >> "$DEFTER"
+  echo "   ↳ cihaz kurulum defterine yazıldı: build $BUILD_NO ($BASLATMA, $KURULAN_SHA)"
 else
   echo "   ⚠ build numarası okunamadı — deftere YAZILMADI (kapı bunu görecek)"
 fi
