@@ -1758,6 +1758,7 @@
 "identity.investiture.subtitle" = "SANA ADINI VEREN YOL";
 "merchant.ledger.listing" = "CARAVAN DEFTERİ · İLAN";
 "merchant.buy.unavailable" = "Eşya şu an alınamıyor. Tekrar dene.";
+"merchant.buy.cosmeticOnly" = "KOZMETİK — HİÇBİR STAT VERMEZ";
 "lfa.omegatsu.newPeak" = "◆ YENİ ZİRVE · MVP ◆";
 "lfa.pair.selectMode" = "Mod Seç";
 "profile.identity.dojoTitle" = "KİMLİK — DŌJŌ";

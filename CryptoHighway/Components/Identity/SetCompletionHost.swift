@@ -42,6 +42,16 @@ enum IdentitySet: String, CaseIterable {
         }
     }
 
+    /// Bu eşya kodu bir KİMLİK PARÇASI mı — yani kozmetik mi.
+    ///
+    /// 🔴 İKİNCİ BİR LİSTE YAZILMADI, BİLEREK (PK-doktrin-10, 2026-09-08).
+    /// Cevap `allCases`in `codes`undan TÜRETİLİR. Elle yazılan bir kopya, ilk
+    /// yeni parçada sessizce ayrışır ve o parça "stat vermez" cümlesini
+    /// GÖRMEDEN satılırdı — kusurun tam olarak doğduğu şekil budur.
+    static func kozmetikParcaMi(_ itemCode: String) -> Bool {
+        allCases.contains { $0.codes.contains(itemCode) }
+    }
+
     /// Kazanılan unvan (kanon; brandGold dilinde sergilenir).
     var title: String {
         switch self {

@@ -1803,6 +1803,7 @@
 "identity.investiture.subtitle" = "THE ROAD THAT NAMED YOU";
 "merchant.ledger.listing" = "CARAVAN LEDGER · LISTING";
 "merchant.buy.unavailable" = "Item unavailable. Please try again.";
+"merchant.buy.cosmeticOnly" = "COSMETIC — GRANTS NO STATS";
 "lfa.omegatsu.newPeak" = "◆ NEW PEAK · MVP ◆";
 "lfa.pair.selectMode" = "Select Mode";
 "profile.identity.dojoTitle" = "IDENTITY — THE DŌJŌ";

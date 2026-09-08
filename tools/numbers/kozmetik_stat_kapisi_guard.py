@@ -60,6 +60,9 @@ SRV_KOK = Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"
 KIMLIK = "CryptoHighway/Components/Identity/SetCompletionHost.swift"
 SOZLESME = "CryptoHighway/Service/BackendService/CosmeticService.swift"
 SUNUCU = "src/features/user/cosmetic-purchase.service.ts"
+ALIS = "CryptoHighway/Components/Silkroad/BuyItemSheet.swift"
+SORGU = "kozmetikParcaMi"
+IFSA = "merchant.buy.cosmeticOnly"
 
 # Kozmetik bir tipte GÜÇ kokan üye adları. Kelime değil KÖK aranır.
 GUC_KOKLERI = [
@@ -233,6 +236,55 @@ def main():
             "kayıtlı kararı 'İkisi de GOLD ile alınır; USD SKU YOKTUR' diyor. "
             "Kozmetiği gerçek paraya bağlamak, Gold sink'i satış rafına çevirir.")
 
+    # ═══ Y5 · OYUNCUYA SÖYLENİR (PK-doktrin-10) ══════════════════════════
+    # Mimari kapalılık YETMEZ: parasını veren oyuncu ne ALMADIĞINI da
+    # bilmelidir. Kimlik parçaları oyunun en pahalı Gold kalemleri arasında
+    # ve hiç stat vermiyorlar; ödeme anında bu SÖYLENİR.
+    alis_p = IOS_KOK / ALIS
+    if not alis_p.exists():
+        print(f"🔴 VAKUM: satın alma yüzeyi yok — {ALIS}")
+        return 2
+    alis = _yorum_soy_swift(alis_p.read_text(encoding="utf-8"))
+    if SORGU not in alis:
+        ihlal.append(
+            f"`{ALIS}` kimlik parçasını TANIMIYOR (`{SORGU}` yok) — oyuncu "
+            "120.000 Gold'luk bir kozmetiği, kozmetik olduğunu bilmeden alır.")
+    elif IFSA not in alis:
+        ihlal.append(
+            f"`{ALIS}` kimlik parçasını tanıyor ama `{IFSA}` cümlesini "
+            "ÇİZMİYOR — tanımak söylemek değildir.")
+    # Ve sorgu TÜRETİLMİŞ olmalı: elle yazılmış ikinci bir kod listesi ilk
+    # yeni parçada sessizce ayrışır ve o parça ifşayı GÖRMEDEN satılır.
+    sorgu_govde = _govde(kimlik, re.compile(r"static\s+func\s+" + SORGU + r"\s*\("))
+    if sorgu_govde is None:
+        print(f"🔴 VAKUM: `{SORGU}` gövdesi ayrıştırılamadı.")
+        return 2
+    if "allCases" not in sorgu_govde or "codes" not in sorgu_govde:
+        ihlal.append(
+            f"`{SORGU}` cevabı `allCases`in `codes`undan TÜRETMİYOR — elle "
+            "yazılan ikinci bir liste ilk yeni parçada sessizce ayrışır.")
+    # 🔴 ALT DİZE ARAMASI YETMEZ — bugün BİZZAT yaşandı: dize ekleyicim
+    #    satırı ortadan böldü ve anahtar bozuk bir satırın İÇİNDE duruyordu;
+    #    alt-dize araması onu "var" saydı. Anahtar AYRIŞTIRILARAK okunur:
+    #    `"anahtar" = "değer";` biçimini tutmayan satır bir kayıt DEĞİLDİR
+    #    ([[feedback_dolu_alan_dogru_deger_degil]] — alan dolu, değer yanlış).
+    satir_deseni = re.compile(
+        r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;\s*$')
+    for dil, tablo in (("EN", "en"), ("TR", "tr")):
+        yol = IOS_KOK / ("CryptoHighway/Localization/%s.lproj/Localizable.strings" % tablo)
+        deger = None
+        if yol.exists():
+            for satir in yol.read_text(encoding="utf-8").splitlines():
+                m = satir_deseni.match(satir)
+                if m and m.group(1) == IFSA:
+                    deger = m.group(2)
+                    break
+        if not deger:
+            ihlal.append(
+                f"`{IFSA}` {dil} tablosunda GEÇERLİ bir kayıt olarak YOK "
+                "(anahtar bozuk bir satırın içinde duruyor olabilir — alt dize "
+                "aramak bunu 'var' sanır).")
+
     if ihlal:
         print(f"🔴 KOZMETİK STAT KAPISI KIRILDI — {len(ihlal)} ihlal:")
         for s in ihlal:
@@ -244,7 +296,8 @@ def main():
 
     print(f"✅ Kozmetik yol güç taşımıyor: `IdentitySet` {len(uyeler)} üye "
           f"({len(MUAF)} gerekçeli muaf) · sözleşme {len(alanlar)} alan, "
-          f"kapalı küme · sunucu yolu eşya/buff/USD SKU vermiyor")
+          f"kapalı küme · sunucu yolu eşya/buff/USD SKU vermiyor · "
+          f"ödeme anında ifşa VAR (türetilmiş sorgu, EN+TR)")
     return 0
 
 

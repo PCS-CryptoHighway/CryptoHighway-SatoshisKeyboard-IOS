@@ -179,6 +179,31 @@ struct BuyItemModal: View {
                         purseLine
                             .padding(.top, normalizeHeight(4))
 
+                        // 🔴 KOZMETİK İFŞASI — ÖDEME ANINDA (PK-doktrin-10).
+                        //
+                        // Kimlik parçaları oyunun en pahalı Gold kalemleri
+                        // arasında ve HİÇ stat vermiyorlar. Bu, mimaride
+                        // kapalı (`kozmetik_stat_kapisi_guard`) ama oyuncuya
+                        // HİÇBİR YÜZEYDE söylenmiyordu — ölçüldü: "stat
+                        // vermez" cümlesi yalnız `vip.guardrail`de vardı, o da
+                        // VIP için.
+                        //
+                        // Oyuncunun parasını verdiği AN, ne aldığını ve ne
+                        // ALMADIĞINI bilmelidir. Bu bir uyarı değil bir
+                        // BEYANDIR: satılan şey görünüştür, güç değil.
+                        //
+                        // ⚠ ALTIN DEĞİL: bu bir kazanım işareti değil bir
+                        // ifşa satırı; brandGold kazanılmışa ayrılmıştır.
+                        if let code = itemCode, IdentitySet.kozmetikParcaMi(code) {
+                            Text(AppLocale.t("merchant.buy.cosmeticOnly"))
+                                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                                .tracking(0.8)
+                                .foregroundStyle(.colorTextMutedDark2)
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, normalizeWidth(40))
+                                .padding(.top, normalizeHeight(8))
+                        }
+
                         // RelicLore — bilinen item'a tek satır kazınmış kimlik;
                         // bilinmeyen kodda nil = dürüst sessizlik (satır çizilmez).
                         if let code = itemCode, let lore = RelicLore.line(for: code) {
