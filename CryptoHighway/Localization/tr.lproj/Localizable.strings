@@ -2566,8 +2566,8 @@
 "caravan.static.goldBest.line" = "%@ GOLD — en yüksek değer";
 "caravan.openGold" = "Gold paketlerini aç";
 "caravan.chip.earlyAdopter" = "Erken Destekçi";
-"caravan.chip.autoRenewOn" = "Otomatik yenileme Açık";
-"caravan.chip.autoRenewOff" = "Otomatik yenileme Kapalı";
+"caravan.chip.autoRenewOn" = "Yenileme Açık";
+"caravan.chip.autoRenewOff" = "Yenileme Kapalı";
 "caravan.expiry.today" = "Bugün doluyor";
 "caravan.expiry.day" = "%d gün kaldı";
 "caravan.expiry.days" = "%d gün kaldı";
