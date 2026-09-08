@@ -38,6 +38,10 @@
 #   görünür tutar ve büyümesini engeller. Reader karar verince: ya bu satırlar
 #   NOTR-KROM olur (istisna yazılır), ya SATIN-ALINDI olur (ve düzeltilir,
 #   `--suphe-kirmizi` ile zorlanır).
+#   ✅ KAPANDI 2026-09-08: `RewardedPlacement.dailyWheel` brandAmber'a indi
+#      (GEREK-2685 ADIYLA amber diyordu — yeni bir karar değil, inmemiş bir
+#      kuraldı). Çapa listeden DÜŞTÜ: isabet kalmadı.
+#
 #   🔴 KOORDİNASYON: PK-gorsel-08 `RewardedPlacement.dailyWheel`i TEK BAŞINA
 #   düzeltmeyi planlıyor. Ölçüm gösteriyor ki o isabet bu dört-çapalı ailenin
 #   bir üyesi; yalnız onu değiştirmek tutarsızlığı AZALTMAZ, ARTIRIR
@@ -100,7 +104,6 @@ NOTR-KROM|View/Main/Tutorials/ForgeTutorialView.swift|ForgeTutorialView|0,1,0|ö
 OLU-YUZEY|NewComponents/Activity/CryptoMarketActivityCard.swift|CryptoMarketActivityCard|0,0,1|`private let gold = Color.brandGold` bildirilmiş ama dosyada HİÇ referans edilmiyor (ölçüldü: tek geçiş bildirimin kendisi) — ölü bağ. MÜHÜRLENDİ 2026-08-22: silinmez; kullanılırsa ratchet kırmızı yanar ve sınıflandırma istenir.
 
 # ── SUPHELI — "Gold para birimi" istisnası: HÜKÜM BEKLİYOR (yukarıdaki NOT) ──
-SUPHELI|View/Main/Purchase/PurchaseScreen.swift|GoldTierRow|2,4,0|Gold paketi satırı: satın-alma butonunun DOLGUSU (`price` + `PrimaryCTAStyle` → `.fill(Color.brandGold)`), "BEST RATE" rozet kapsülü, kart stroke'u ve jeton yığını. Yasanın harfiyle bu bir satın-alma CTA'sı SÜSLEMESİ; ama satılan ürün Gold'un KENDİSİ ve aynı dosya bu tonu bilinçli seçtiğini yazıyor.
+NOTR-KROM|View/Main/Purchase/PurchaseScreen.swift|GoldTierRow|2,2,0|HÜKÜM 2026-09-08 (SKILL·kadraj): NESNE ile EYLEM ayrıldı. CTA DOLGUSU ve "BEST RATE" rozeti EYLEM kromasıydı (GEREK-2816: store butonu nötr) ⇒ brandAmber. Jeton yığını · miktar · `+amount` teslim onayı NESNE ⇒ ALTIN KALDI. ⚠ Bu çapanın KENDİ kararı YOKTU; nöbetin "aynı dosya bu tonu bilinçli seçtiğini yazıyor" notu KOMŞU GoldContent bloğunun kararının sızmasıydı (muafiyet komşusunu örtemez).
 SUPHELI|View/Main/Purchase/PurchaseScreen.swift|GoldContent|1,1,3|Vault ambiyansı: `vaultAccent` + başlık tinti + radyal gradyan/stroke. Kodda yazılı karar: "nötr brandGold — RDL token … satın alınan Gold'a 'kazanıldı' görseli vermez; yapısal doktrin sızıntısı REVERT EDİLDİ". Reader kararı olduğu için denetim tek başına bozmaz.
-SUPHELI|NewComponents/Terminal/CaravanSection.swift|CaravanSection|0,2,0|`offer.kind == "GOLD" ? Color.brandGold : Color.brandAmber` ve `bestGoldPack` teklif kartı aksanı — kart `appleProductId`/`displayPrice` taşıyor ve `router.pushPurchase(tab:)`e gidiyor. Yine "ürün Gold olduğu için altın" gerekçesi.
-SUPHELI|Service/Ads/RewardedPlacement.swift|RewardedPlacement|0,0,1|`case .dailyWheel: return .brandGold` — `isShopRail: true` olan ÜCRETSİZ-Gold (reklam ödüllü) yerleşimi; ödül reklam izleyerek kazanılıyor ama yüzey mağaza rayında ve ödül Gold. PK-gorsel-08 bunu tek başına düzeltmeyi planlıyor; ölçüm bunun dört-çapalı ailenin üyesi olduğunu gösteriyor.
+NOTR-KROM|NewComponents/Terminal/CaravanSection.swift|CaravanSection|0,1,0|HÜKÜM 2026-09-08 (SKILL·kadraj): teklif kartı aksanı EYLEM kromasıdır — kart `appleProductId`/`displayPrice` taşıyor ve `pushPurchase`e gidiyor ⇒ brandAmber'a indirildi. Kalan tek isabet ürün ikonunun kendisi (NESNE): bir şeyin resmi, o şeyin NASIL elde edildiği hakkında iddia değildir.

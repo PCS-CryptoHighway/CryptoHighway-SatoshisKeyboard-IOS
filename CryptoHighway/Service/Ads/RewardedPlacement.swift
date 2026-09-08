@@ -64,7 +64,9 @@ enum RewardedPlacement: String, CaseIterable, Identifiable {
     /// RDL accent token'ı (yalnız Color.swift token'ları — hardcoded hex yok).
     var accent: Color {
         switch self {
-        case .dailyWheel: return .brandGold
+        // GEREK-2685: dailyWheel.accent brandGold OLAMAZ — ödül reklam
+        // izleyerek gelir ama yüzey MAĞAZA rayıdır; altın kazanılanın dili.
+        case .dailyWheel: return .brandAmber
         case .rewardDouble: return .brandAmber
         case .forgeBoost: return .brandPurple
         case .lfaRevive: return .brandCyan

@@ -2076,7 +2076,10 @@ private struct GoldTierRow: View {
                 .padding(.vertical, normalizeHeight(8))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(10))
-                        .fill(Color.brandGold)
+                        // ALTIN YASASI (2026-09-08) — GEREK-2816: satın-alma
+                        // CTA'sı nötr. Jeton/miktar ALTIN kalır (nesne),
+                        // eylemin kendisi altın boyanmaz.
+                        .fill(Color.brandAmber)
                 )
             }
             .buttonStyle(PrimaryCTAStyle())
@@ -2095,7 +2098,8 @@ private struct GoldTierRow: View {
                     .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(3))
-                    .background(Capsule().fill(Color.brandGold))
+                    // "BEST RATE" bir SATIŞ iddiasıdır, bir kazanım değil.
+                    .background(Capsule().fill(Color.brandAmber))
                     .offset(x: -normalizeWidth(10), y: -normalizeHeight(7))
             }
         }

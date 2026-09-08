@@ -349,10 +349,19 @@ def main() -> int:
         print(f"\n⚠ SUPHELI — HÜKÜM BEKLİYOR: {len(supheli)} çapa")
         for x in supheli:
             print(f"   ⚠ {x}")
-        print("   → Bunlar TEK bir soruya bağlı: 'Gold' PARA BİRİMİNİN kendi rengi,")
-        print("     satın-alma yüzeyinde altın olarak görünebilir mi? Yasa bu istisnayı")
-        print("     hiç yazmadı; kod dört yerde birbirinden habersiz iki farklı cevap")
-        print("     veriyor. Hüküm Reader'ındır — nöbet yalnız görünür tutar.")
+        print("   → Soru şuydu: 'Gold' PARA BİRİMİNİN kendi rengi, satın-alma")
+        print("     yüzeyinde altın olarak görünebilir mi?")
+        print("   ✅ HÜKÜM VERİLDİ (SKILL, 2026-09-08) — NESNE ile EYLEM AYRILIR:")
+        print("     · NESNE (jeton, miktar, teslim onayı) → ALTIN KALIR. Bir şeyin")
+        print("       resmi, o şeyin NASIL elde edildiği hakkında iddia değildir.")
+        print("     · EYLEM KROMASI (CTA dolgusu, rozet, kart aksanı) → AMBER.")
+        print("       Bunlar 'bu eylem ödüllendiricidir' der; yasanın yasakladığı")
+        print("       iddia tam olarak budur (GEREK-2816).")
+        print("   ⚠ ÖNCEKİ SATIR 'Hüküm Reader'ındır' DİYORDU — YETKİ TESTİ bunu")
+        print("     reddetti: renk semantiği KADRAJDIR ⇒ SKILL karar verir, Reader'ın")
+        print("     VETO hakkı vardır. Reader'a giden dördüncü bir yol yoktur.")
+        print("   ⓘ Kalan şüpheli, KAYITLI bir Reader kararı taşıyor (GoldContent")
+        print("     Vault ambiyansı: 'yapısal doktrin sızıntısı REVERT EDİLDİ').")
         if arg.suphe_kirmizi:
             ihlaller.extend(f"SUPHELI (escalation açık): {x}" for x in supheli)
 

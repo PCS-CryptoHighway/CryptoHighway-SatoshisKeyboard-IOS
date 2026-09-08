@@ -361,7 +361,10 @@ struct CaravanSection: View {
     /// endsAt varsa kompakt kalan-süre satırı (dürüst pencere).
     @ViewBuilder
     private func serverOfferCard(_ offer: RailOfferDTO) -> some View {
-        let accent: Color = offer.kind == "GOLD" ? Color.brandGold : Color.brandAmber
+        // ALTIN YASASI (2026-09-08): kart aksanı EYLEM kromasıdır —
+        // `appleProductId`/`displayPrice` taşıyor ve `pushPurchase`e gidiyor.
+        // Ürünün Gold olması, satın alma eylemini altın yapmaz.
+        let accent: Color = Color.brandAmber
         let icon = offer.kind == "GOLD" ? "dollarsign.circle.fill" : "shippingbox.fill"
         let price = offer.payload?.appleProductId
             .flatMap { pid in iapManager.products.first(where: { $0.id == pid })?.displayPrice }
