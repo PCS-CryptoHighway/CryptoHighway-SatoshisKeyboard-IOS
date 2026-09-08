@@ -2399,6 +2399,8 @@
 "page.inventory" = "Inventory";
 "page.language" = "Language";
 "page.notifications" = "Notifications";
+"page.item.detail" = "Item Detail";
+"page.symbol.detail" = "%@ Detail";
 "page.rewards" = "Rewards";
 "page.showcase" = "Showcase";
 "page.statistics" = "Statistics";

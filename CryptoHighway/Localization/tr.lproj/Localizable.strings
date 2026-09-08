@@ -2337,6 +2337,8 @@
 "page.inventory" = "Envanter";
 "page.language" = "Dil";
 "page.notifications" = "Bildirimler";
+"page.item.detail" = "Eşya Detayı";
+"page.symbol.detail" = "%@ Detayı";
 "page.rewards" = "Ödüller";
 "page.showcase" = "Vitrin";
 "page.statistics" = "İstatistikler";

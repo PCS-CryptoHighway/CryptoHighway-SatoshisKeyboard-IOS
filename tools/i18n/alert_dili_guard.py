@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-ALERT DİLİ — bir alert'in başlığı ve gövdesi ÇÖZÜLMEK ZORUNDA.
-(2026-09-08, PK-surec-13)
+ALERT + SAYFA BAŞLIĞI DİLİ — chrome metni ÇÖZÜLMEK ZORUNDA.
+(2026-09-08, PK-surec-13 · PK-dil-26)
 
 ═══ KUSUR NEYDİ (ölçüldü, iddia değil) ════════════════════════════════════════
 Kalem: *"Türkçe okunan Ayarlar ekranının ortasında alert BAŞLIĞI ve GÖVDESİ
@@ -62,6 +62,56 @@ ALERT_HEPSI = re.compile(r"\.alert\s*\(")
 # `message: { Text("…") }` — gövde literali.
 MESAJ_LITERAL = re.compile(
     r"message\s*:\s*\{[^}]*?Text\(\s*\n?\s*\"((?:[^\"\\]|\\.)*)\"", re.S)
+# 🔴 `.pageTitle("…")` — SAYFA BAŞLIĞI (PK-dil-26, 2026-09-08).
+#    Chrome'un EN GÖRÜNÜR metni ve HİÇBİR nöbet saymıyordu: ölçüldü, 45
+#    çağrı yerinin 44'ü `AppLocale.t(…)` kullanıyordu, biri hamdı
+#    (`CoinDetailView` → "Item Detail" / "\(symbol) Detail") ve Türkçe
+#    okuyan oyuncu üst barda İngilizce görüyordu.
+#    ⚠ `sahipsiz_yuzey_dili` bunu SAYMIYOR — mutasyonla ölçüldü (MD26:
+#    başlık ham literale geri döndürüldü, o nöbet 24'te YEŞİL kaldı).
+#    Yasa aynı yasa: chrome metni çözülmek zorunda; kapsam genişletildi.
+PAGETITLE_CAGRI = re.compile(r"\.pageTitle\s*\(")
+DIZE = re.compile(r'"((?:[^"\\]|\\.)*)"')
+
+
+def _pagetitle_literalleri(kod: str):
+    """`.pageTitle(...)` çağrısının İÇİNDEKİ tüm dize literalleri.
+
+    🔴 İLK YAZIMIM `\.pageTitle\("` diye arıyordu — yani tırnağı HEMEN
+    parantezden sonra. Ama nöbetin yazılma SEBEBİ olan vaka şuydu:
+
+        .pageTitle(isItemContext ? "Item Detail" : "\(symbol) Detail")
+
+    Literal koşulun ARDINDA duruyor ve desen ıskalıyordu. Yani nöbet, kendi
+    doğum sebebini yakalayamıyordu ([[feedback_varlik_sorgusu_kordur]] —
+    doğru soru 'şu konumda mı' değil, 'çağrının İÇİNDE mi').
+
+    Bu yüzden çağrı ARALIĞI parantez eşleyerek çıkarılır ve içindeki her
+    literal sınanır. Enterpolasyonlu parçalar (`\(symbol)`) atlanır: onlar
+    bir anahtar değil bir kalıptır ve `%@` ile taşınmaları ayrı yasadır.
+    """
+    for m in PAGETITLE_CAGRI.finditer(kod):
+        d, j, n = 0, m.end() - 1, len(kod)
+        while j < n:
+            if kod[j] == "(":
+                d += 1
+            elif kod[j] == ")":
+                d -= 1
+                if d == 0:
+                    break
+            j += 1
+        arg = kod[m.end():j]
+        # 🔴 `AppLocale.t("anahtar")` ARGÜMANLARI AYIKLANIR — yoksa nöbet
+        #    anahtarın KENDİSİNİ görünen metin sanar. İlk genişletmemde tam
+        #    bunu yaptı ve 10 YANLIŞ ALARM üretti ("page.quantumForge TR
+        #    değeri EN ile aynı" — elbette, o bir ANAHTAR, bir cümle değil).
+        #    Yanlış alarm veren nöbet bir hafta içinde kapatılır ve geriye
+        #    sıfır koruma kalır.
+        arg = re.sub(r'AppLocale\.t\(\s*"(?:[^"\\]|\\.)*"', "", arg)
+        for lm in DIZE.finditer(arg):
+            deger = lm.group(1)
+            if deger.strip() and "\\(" not in deger:
+                yield deger
 
 STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;\s*$')
 
@@ -175,9 +225,13 @@ def main():
             continue
         alert_sayisi += len(ALERT_HEPSI.findall(kod))
 
-        for desen, ne in ((ALERT_LITERAL, "BAŞLIK"), (MESAJ_LITERAL, "GÖVDE")):
-            for m in desen.finditer(kod):
-                literal = m.group(1)
+        adaylar = [(l, "BAŞLIK") for l in
+                   (m.group(1) for m in ALERT_LITERAL.finditer(kod))]
+        adaylar += [(l, "GÖVDE") for l in
+                    (m.group(1) for m in MESAJ_LITERAL.finditer(kod))]
+        adaylar += [(l, "SAYFA BAŞLIĞI") for l in _pagetitle_literalleri(kod)]
+        for literal, ne in adaylar:
+            if True:
                 if not literal.strip():
                     continue
                 literal_sayisi += 1
@@ -198,6 +252,18 @@ def main():
                         "değildir; Türkçe ekranda İngilizce cümle görünür.")
 
     # ── VAKUM: alert nüfusu ──────────────────────────────────────────────
+    pagetitle_sayisi = 0
+    for dosya in swiftler:
+        try:
+            k = _preview_disi(_yorum_soy(dosya.read_text(encoding="utf-8")))
+        except (UnicodeDecodeError, OSError):
+            continue
+        pagetitle_sayisi += len(re.findall(r"\.pageTitle\(", k))
+    if pagetitle_sayisi < 20:
+        print(f"🔴 VAKUM: ağaçta yalnız {pagetitle_sayisi} `.pageTitle(` bulundu "
+              "(≥20 beklenir). Desen değişmiş olabilir.")
+        return 2
+
     if alert_sayisi < 10:
         print(f"🔴 VAKUM: ağaçta yalnız {alert_sayisi} `.alert(` bulundu (≥10 "
               "beklenir). Desen değişmiş olabilir; 'ihlal yok' burada "
@@ -213,8 +279,8 @@ def main():
         print("   harcar. Çözüm ya `AppLocale.t(…)` ya İKİ tabloda kayıt.")
         return 1
 
-    print(f"✅ Alert dili tek: {alert_sayisi} `.alert(` · {literal_sayisi} "
-          f"literal başlık/gövde, hepsi EN+TR tabloda çözülüyor")
+    print(f"✅ Chrome dili tek: {alert_sayisi} `.alert(` + {pagetitle_sayisi} "
+          f"`.pageTitle(` · {literal_sayisi} literal, hepsi EN+TR çözülüyor")
     return 0
 
 

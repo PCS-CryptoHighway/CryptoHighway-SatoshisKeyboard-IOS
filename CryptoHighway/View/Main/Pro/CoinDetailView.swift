@@ -216,7 +216,11 @@ struct CoinDetailView: View {
             liveFeedVM.stop()
         }
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
-        .pageTitle(isItemContext ? "Item Detail" : "\(symbol) Detail")
+        .pageTitle(
+            isItemContext
+                ? AppLocale.t("page.item.detail")
+                : String(format: AppLocale.t("page.symbol.detail"), symbol)
+        )
     }
 
     // MARK: - Overview
