@@ -1647,11 +1647,11 @@ private struct VaultProvisionLine: View {
         let tint = worn?.accent ?? Color.brandCyan
         return Group {
             (
-                Text(AppLocale.t("purchase.vault.orderLine.prefix"))
+                Text(AppLocale.t("purchase.goldRail.orderLine.prefix"))
                     .foregroundColor(.colorTextMutedDark2)
                 + Text(name)
                     .foregroundColor(tint)
-                + Text(AppLocale.t("purchase.vault.orderLine.suffix"))
+                + Text(AppLocale.t("purchase.goldRail.orderLine.suffix"))
                     .foregroundColor(.colorTextMutedDark2)
             )
             .font(.inter(normalize(10), weight: .medium))
@@ -1744,12 +1744,12 @@ private struct GoldContent: View {
             // 2026-07-08 — Gold Vault hero: para yüzeyine statik altın ambiyans
             // (animasyon yok — 120Hz bütçe dostu). Mono HUD dili + tek mesaj.
             VStack(spacing: normalizeHeight(6)) {
-                Text(AppLocale.t("purchase.vault.title"))
+                Text(AppLocale.t("purchase.goldRail.title"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandGold)
                     .tracking(3)
 
-                Text(AppLocale.t("purchase.vault.subtitle"))
+                Text(AppLocale.t("purchase.goldRail.subtitle"))
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.55))
 

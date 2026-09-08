@@ -431,11 +431,9 @@
 //Quantum Forge
 "Maximum tier reached. Cannot be refined further." = "Maksimum tier'a ulaşıldı. Daha fazla reforge edilemez.";
 "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard." = "Sadece Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
-"Copy Scroll locked. Earn from Omegatsu drops or subs." = "Copy Scroll kilitli. Omegatsu drop'lardan veya abonelikten kazan.";
 
 //Tutorials
 "Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone." = "Abonelikler aylık ekipman + scroll verir — seni hızlandırır, içeriği asla kilitlemez. Her upgrade sadece oynayarak ulaşılabilir.";
-"Paid subs auto-renew monthly through Apple. Cancel in Settings → Apple ID → Subscriptions. Cancellation stops the next renewal — current month's grant stays." = "Ücretli abonelikler Apple üzerinden aylık otomatik yenilenir. Ayarlar → Apple ID → Abonelikler'den iptal et. İptal bir sonraki yenilemeyi durdurur — bu ayın hediyesi kalır.";
 "No surprise outcomes. Probabilities are shown before you commit. A 100% guaranteed path is always reachable through gameplay." = "Sürpriz sonuç yok. Taahhütten önce olasılık gösterilir. %100 garantili yol her zaman oynayarak ulaşılabilir.";
 
 //Sheets polish
@@ -1075,7 +1073,7 @@
 "notif.list.loadFail" = "Bildirimlerin yüklenemedi.";
 "notif.list.empty.title" = "Henüz bildirimin yok";
 "notif.list.empty.body" = "Streak hatırlatmaları, leaderboard kazançları ve sistem güncellemeleri burada görünür.";
-"pulse.source.openOrders" = "KİLİTLİ";
+"pulse.source.openOrders" = "TUTULUYOR";
 "trade.bid.cancel.confirm" = "Teklifi geri çekmek istiyor musun? Tuttuğu P1X sana geri döner.";
 "trade.fault.cancelBid" = "Geri çekme tamamlanamadı";
 "trade.fault.acceptBid" = "Satış tamamlanamadı";
@@ -1104,7 +1102,7 @@
 "forge.hero.desc" = "Eşya feda ederek teçhizatını Ancient ve Primal tier'lara doğru yükselt. Yüksek rafine seviyeleri Master pasiflerini güçlendirir.";
 "Feedback" = "Geri Bildirim";
 "Ambience" = "Ortam Sesi";
-"account.delete.confirm.subscriptionWarning" = "Hesabını silmek aktif abonelikleri İPTAL ETMEZ — Ayarlar → Apple Kimliği → Abonelikler'den yönet.";
+"account.delete.confirm.subscriptionWarning" = "Hesabını silmek aktif abonelikleri İPTAL ETMEZ — Ayarlar → Apple Hesabı → Abonelikler'den yönet.";
 "account.delete.loss.title" = "Onunla birlikte şunlar da gider:";
 "account.delete.loss.gold" = "Gold:";
 "account.delete.loss.items" = "Sahip olduğun eşya:";
@@ -1287,7 +1285,6 @@
 "forge.empty.items.how" = "Omegatsu düşüşlerinden ya da abonelik ödüllerinden kazanılır.";
 "forge.empty.sacrifice.title" = "Feda adayı yok";
 /* bkz. en.lproj — C3 kabul edilmis borc (D4 bekleyen copy). */
-"forge.copyscroll.locked" = "Copy Scroll kilitli. Omegatsu düşüşlerinden ya da abonelikten kazanılır.";
 "forge.copyscroll.range" = "(yalnız Standard +0 → +9)";
 "forge.copyscroll.use" = "YERİNE COPY SCROLL KULLAN";
 "forge.badge.tierFloor" = "Kademe Tabanı";
@@ -1623,10 +1620,10 @@
 "purchase.card.nextAscension" = "▸ SIRADAKİ YÜKSELİŞİN";
 "purchase.subs.ownedRenews" = "BUNLARA SAHİPSİN — stoğunu tazeler";
 "purchase.orders.notAlone" = "◇ YALNIZ DEĞİLSİN";
-"purchase.vault.orderLine.prefix" = "Order, Vault'u ";
-"purchase.vault.orderLine.suffix" = " için stoklar — yolunu donat.";
-"purchase.vault.title" = "GOLD VAULT";
-"purchase.vault.subtitle" = "Reforge'u besle. Piyasada işlem yap.";
+"purchase.goldRail.orderLine.prefix" = "Order, envanterini ";
+"purchase.goldRail.orderLine.suffix" = " için stoklar — yolunu donat.";
+"purchase.goldRail.title" = "GOLD — SATIN ALINIR";
+"purchase.goldRail.subtitle" = "Reforge'u besle. Piyasada işlem yap.";
 "purchase.gold.loading" = "Paketler yükleniyor…";
 "purchase.gold.bestRate" = "EN İYİ KUR";
 "purchase.founder.genesisOnly" = "YALNIZ GENESIS";
@@ -1730,7 +1727,7 @@
 "fight.bout.signalLost" = "SİNYAL KOPTU";
 "fight.bout.resendTape" = "KAYDI YENİDEN GÖNDER";
 "fight.bout.judging" = "DŌJŌ DEĞERLENDİRİYOR";
-"fight.bout.trainingYield" = "ANTRENMAN VERİMİ — SLOTLAR KAPANDI, İLERLEME KASADA";
+"fight.bout.trainingYield" = "ANTRENMAN VERİMİ — SLOTLAR KAPANDI, İLERLEME İŞLENDİ";
 "fight.bout.firstRule" = "IT HURTS MORE.";
 "fight.bout.returnGate" = "KAPIYA DÖN";
 "fight.gate.stanceChamber" = "STANCE CHAMBER";
@@ -1897,7 +1894,7 @@
 "subs.p1xRule" = "P1X asla satılmaz — oyunda kazanılır. Yalnız Gold, scroll ve item'lar takas görür.";
 "subs.p1xRuleShort" = "P1X asla satılmaz.";
 "SEALED" = "MÜHÜRLÜ";
-"trade.locked.title" = "Moda kilitli";
+"trade.locked.title" = "Mod belirler";
 "trade.locked.limitOnBuy" = "Alımlar piyasa fiyatından gerçekleşir. Limit, satış tarafında çalışır.";
 "trade.locked.marketOnSell" = "Satışlar limit fiyatında bekler. Piyasa emri alış tarafında çalışır.";
 "trade.numpad.wholeTitle" = "Yalnız tam sayı";
@@ -2498,7 +2495,7 @@
 "pass.notif.tierUp" = "Tier %d'ye Ulaşıldı";
 "pass.unlocked.title" = "HIGHWAY PASS AÇILDI";
 "pass.unlocked.sub" = "Premium şerit senin.";
-"pass.err.title" = "Kasa cevap vermedi";
+"pass.err.title" = "Pass cevap vermedi";
 "pass.err.one" = "Tier'ın güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.";
 "pass.err.many" = "Tier'ların güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.";
 "pass.none.title" = "Alınacak bir şey yok";
@@ -3052,7 +3049,7 @@
 "ads.revive.line" = "Akışa geri dön";
 "ads.energy.line" = "Enerjini doldur";
 "ads.tribute.title" = "SUNU ALINDI";
-"ads.tribute.sub" = "Kasa, nöbetine karşılık verdi.";
+"ads.tribute.sub" = "Envanterin, nöbetine karşılık verdi.";
 "fight.dojo.slotsSettled" = "Bugünün slotları kapandı. Antrenman sürer — ilerleme ve rekorlar yine sayılır.";
 "fight.dojo.nextFull" = "SONRAKİ MAÇ · TAM ÖDÜL";
 "fight.dojo.nextHalf" = "SONRAKİ MAÇ · %50 ÖDÜL";
@@ -3209,7 +3206,7 @@
 "account.email.verification.send" = "DOĞRULAMA BAĞLANTISI GÖNDER";
 "account.email.verification.resend" = "TEKRAR GÖNDER";
 "account.email.verification.sent" = "Bağlantı gönderildi. Gelen kutundan aç, sonra buraya dön — bu ekran yeniden bakar.";
-"onboarding.s4.locked.a11y" = "Kilitli — bu yolu kazan";
+"onboarding.s4.locked.a11y" = "Henüz değil — bu yolu kazan";
 "market.price.stale.a11y" = "Eski fiyat — son 24 saatte işlem yok";
 
 /* --- Misafir bağlama köprüsü (2026-08-22) — alert ÇIKMAZI kapatıldı --- */
@@ -3262,7 +3259,7 @@
 "settings.graphics.preset.d.performance.3" = "Ambient katmanlar kapalı — ana thread her karede boşalır";
 "settings.graphics.preset.d.performance.4" = "Pop, flash ve slash kalır — okunurluk takas edilmez";
 "settings.graphics.preset.d.performance.5" = "Kutlamalar dokunulmaz";
-"inventory.catalog.lockedCount" = "%@ KİLİTLİ";
+"inventory.catalog.lockedCount" = "%@ HENÜZ DEĞİL";
 
 /* 🏯 THE DŌJŌ — kimliğin odası (vizyon #17, 2026-08-25). */
 "dojo.home.title" = "Dōjō";

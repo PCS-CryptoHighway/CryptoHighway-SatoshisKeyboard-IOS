@@ -489,11 +489,9 @@
 //Quantum Forge
 "Maximum tier reached. Cannot be refined further." = "Maximum tier reached. Cannot be reforged further.";
 "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard." = "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
-"Copy Scroll locked. Earn from Omegatsu drops or subs." = "Copy Scroll locked. Earn from Omegatsu drops or subs.";
 
 //Tutorials
 "Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone." = "Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone.";
-"Paid subs auto-renew monthly through Apple. Cancel in Settings → Apple ID → Subscriptions. Cancellation stops the next renewal — current month's grant stays." = "Paid subs auto-renew monthly through Apple. Cancel in Settings → Apple ID → Subscriptions. Cancellation stops the next renewal — current month's grant stays.";
 "No surprise outcomes. Probabilities are shown before you commit. A 100% guaranteed path is always reachable through gameplay." = "No surprise outcomes. Probabilities are shown before you commit. A 100% guaranteed path is always reachable through gameplay.";
 
 //Sheets polish
@@ -1062,7 +1060,7 @@
 "notif.list.loadFail" = "Couldn't load your notifications.";
 "notif.list.empty.title" = "No notifications yet";
 "notif.list.empty.body" = "Streak reminders, leaderboard wins, and system updates will appear here.";
-"pulse.source.openOrders" = "LOCKED";
+"pulse.source.openOrders" = "HOLDING";
 "trade.bid.cancel.confirm" = "Withdraw this bid? The P1X it holds returns to you.";
 "trade.fault.cancelBid" = "Withdrawal didn't settle";
 "trade.fault.acceptBid" = "Sale didn't settle";
@@ -1091,7 +1089,7 @@
 "forge.hero.desc" = "Sacrifice items to push your gear toward Ancient and Primal tiers. Higher reforge levels amplify Master passives.";
 "Feedback" = "Feedback";
 "Ambience" = "Ambience";
-"account.delete.confirm.subscriptionWarning" = "Active subscriptions are NOT cancelled by deleting your account — manage them in Settings → Apple ID → Subscriptions.";
+"account.delete.confirm.subscriptionWarning" = "Active subscriptions are NOT cancelled by deleting your account — manage them in Settings → Apple Account → Subscriptions.";
 "account.delete.loss.title" = "This is what disappears with it:";
 "account.delete.loss.gold" = "Gold:";
 "account.delete.loss.items" = "Items you own:";
@@ -1287,7 +1285,6 @@
 /* C3 KABUL EDILMIS BORC (2026-08-17): cagrisiz ama muhtemelen BAGLANMAYI
    BEKLIYOR -- plan D4 "QuantumForgeView Copy Scroll metinleri" bos-durum
    kalemi olarak bekletiyor. Silmek yazilmis copy'yi kaybetmek olur. */
-"forge.copyscroll.locked" = "Copy Scroll locked. Earn from Omegatsu drops or subs.";
 "forge.copyscroll.range" = "(Standard +0 to +9 only)";
 "forge.copyscroll.use" = "USE COPY SCROLL INSTEAD";
 "forge.badge.tierFloor" = "Tier Floor";
@@ -1675,10 +1672,10 @@
 "purchase.card.nextAscension" = "▸ YOUR NEXT ASCENSION";
 "purchase.subs.ownedRenews" = "YOU OWN THESE — renews your stock";
 "purchase.orders.notAlone" = "◇ YOU ARE NOT ALONE";
-"purchase.vault.orderLine.prefix" = "The Order stocks the Vault for the ";
-"purchase.vault.orderLine.suffix" = " — provision your path.";
-"purchase.vault.title" = "GOLD VAULT";
-"purchase.vault.subtitle" = "Fuel the Reforge. Trade the market.";
+"purchase.goldRail.orderLine.prefix" = "The Order stocks your inventory for the ";
+"purchase.goldRail.orderLine.suffix" = " — provision your path.";
+"purchase.goldRail.title" = "GOLD — BOUGHT";
+"purchase.goldRail.subtitle" = "Fuel the Reforge. Trade the market.";
 "purchase.gold.loading" = "Loading packs…";
 "purchase.gold.bestRate" = "BEST RATE";
 "purchase.founder.genesisOnly" = "GENESIS ONLY";
@@ -1944,7 +1941,7 @@
 "subs.p1xRule" = "P1X is never sold — earned in play. Only Gold, scrolls, and items trade.";
 "subs.p1xRuleShort" = "P1X is never sold.";
 "SEALED" = "SEALED";
-"trade.locked.title" = "Locked by mode";
+"trade.locked.title" = "Set by mode";
 "trade.locked.limitOnBuy" = "Buys fill at market price. Limit stands on the sell side.";
 "trade.locked.marketOnSell" = "Sells stand at your limit price. Market fills on the buy side.";
 "trade.numpad.wholeTitle" = "Whole numbers only";
@@ -2560,7 +2557,7 @@
 "pass.notif.tierUp" = "Tier %d Reached";
 "pass.unlocked.title" = "HIGHWAY PASS UNLOCKED";
 "pass.unlocked.sub" = "The premium lane is yours.";
-"pass.err.title" = "The vault didn't answer";
+"pass.err.title" = "No answer from the Pass";
 "pass.err.one" = "Your tier is safe — nothing was spent. Try again in a moment.";
 "pass.err.many" = "Your tiers are safe — nothing was spent. Try again in a moment.";
 "pass.none.title" = "Nothing to collect";
@@ -3113,7 +3110,7 @@
 "ads.revive.line" = "Back into the flow";
 "ads.energy.line" = "Top up your energy";
 "ads.tribute.title" = "TRIBUTE SECURED";
-"ads.tribute.sub" = "The vault answers your vigil.";
+"ads.tribute.sub" = "Your inventory answers your vigil.";
 "fight.dojo.slotsSettled" = "Slots settled for today. Training continues — progress and best scores still count.";
 "fight.dojo.nextFull" = "NEXT BOUT · FULL REWARD";
 "fight.dojo.nextHalf" = "NEXT BOUT · 50% REWARD";
@@ -3285,7 +3282,7 @@
 "account.email.verification.send" = "SEND VERIFICATION LINK";
 "account.email.verification.resend" = "SEND IT AGAIN";
 "account.email.verification.sent" = "Link sent. Open it from your inbox, then come back here — this screen checks again.";
-"onboarding.s4.locked.a11y" = "Locked — earn this path";
+"onboarding.s4.locked.a11y" = "Not yet — earn this path";
 "market.price.stale.a11y" = "Old price — no trades in the last 24 hours";
 
 /* --- Misafir bağlama köprüsü (2026-08-22) — alert ÇIKMAZI kapatıldı --- */
@@ -3338,7 +3335,7 @@
 "settings.graphics.preset.d.performance.3" = "Ambient layers off — frees the main thread every frame";
 "settings.graphics.preset.d.performance.4" = "Pops, flashes and slash stay — readability is not traded";
 "settings.graphics.preset.d.performance.5" = "Celebrations untouched";
-"inventory.catalog.lockedCount" = "%@ LOCKED";
+"inventory.catalog.lockedCount" = "%@ NOT YET";
 
 /* 🏯 THE DŌJŌ — kimliğin odası (vizyon #17, 2026-08-25).
    [K] kanonu: doktrin adları (BUSHIDŌ/TEMPEST/TETSU) ve unvanlar çevrilmez;

@@ -90,7 +90,55 @@ D3_MUAF = {
                      "kuyruğu adıyla çivili (\"earned in play\" → \"oynayarak KAZANILIR\")",
 }
 
-TABAN = {"D1": 0, "D2": 0, "D3": 0}
+# ── D4 · KASA (PK-dil-13 · GEREK-2284/2304) ───────────────────────────────
+KASA = re.compile(r"\bvault\b|\bkasa(da|ya|dan|nın|sı)?\b", re.I)
+D4_MUAF = {
+    # KAPSAM DIŞI ve sebebi TİP: kimlik epithet'i, Gold'un yeri hakkında bir
+    # iddia DEĞİL. Beşli set — chain/flame/forge/vault/relic — ve dördü de
+    # olmayan yerleri anıyor; birini ayıklamak seti bozardı.
+    # (Swift literali olduğu için bu sözlük katalogda karşılık aramaz.)
+}
+
+# ── D5 · KİLİT (PK-dil-16 · GEREK-2144/2480/2482) ─────────────────────────
+# 🔴 İLK DESENİM İKİ DİLDE FARKLI KAPSAM TUTUYORDU: `locked|kilitli` yazmıştım,
+# ve EN'deki `"LOCK MY SIDE"` / `"LOCKING…"` hiç görünmedi — TR ikizi görünürken.
+# Kapsamı ölçülmemiş bir nöbet "denetleniyor" sandırır ([[feedback_arac_kapsami]]).
+# Aile TAM alınır; ayıklama MUAFİYETLE yapılır, dar regexle değil.
+KILIT = re.compile(r"\b(lock(ed|ing|s)?|kilitl(i|e[a-zçğıöşü]*)|kilid[a-zçğıöşü]*)\b", re.I)
+# KAZANIM: "unlock" · TR'de kilit kökü ile `aç` fiili AYNI DEĞERDE buluşur
+# (\n ile bölünmüş olabilir: "Streak'in Kilidini\nPremium ile Aç") — bu yüzden
+# bitişiklik değil BİRLİKTE GEÇİŞ aranır.
+KAZANIM_KILIDI = re.compile(r"\bunlock\w*", re.I)
+TR_KILIT_KOKU = re.compile(r"kilid[a-zçğıöşü]*", re.I)
+TR_ACMA = re.compile(r"\baç[a-zçğıöşü]*", re.I)
+# YASAĞIN KENDİSİ kilit sözcüğünü kullanır: "içeriği asla KİLİTLEMEZ" bir kapı
+# iddiası değil, kapı OLMADIĞININ sözüdür — para etiğinin ta kendisi.
+KILIT_YOKSAMASI = re.compile(r"never locks?\b|asla kilitle(me|mez)", re.I)
+# Muafiyet TİPTİR, dosya ya da tek anahtar değil ([[feedback_muhur_kapsami_tiptir]]).
+# Sonu `*` ile biten kayıt bir ÖNEK ailesini kapsar.
+D5_MUAF = {
+    "DROP LOCKED":
+        "A KOVASI (kilit = KAZANILDI) — DropMultiplierLockedOverlayHost'un kendi "
+        "yorumu: \"consumed_combo backend'de lock'landığında … kilidin GERÇEKLEŞTİĞİ "
+        "olgu\"; Reader 2026-05-05'te bannera adıyla \"drop locked pop-up\" diyor",
+    "barter.sheet.lock*":
+        "A KOVASI (AİLE) — iki taraflı takas el sıkışması: oyuncunun KENDİ "
+        "bağlanması (LOCK MY SIDE · LOCKING… · You locked · They locked). "
+        "Kapı değil, taahhüt.",
+    "orders.mine.empty.title": "A KOVASI — emirde bağlanan P1X; kardeşi `orders.mine.locks.p1x` "
+                              "aynı olguyu \"HOLDING\" diye adlandırıyor",
+    "streak.tut.drop.*": "A KOVASI (AİLE) — LFA drop kilidi combo'dan OKUNUR ve "
+                        "GÜVENCEYE ALINIR; öğretici satırları o olguyu anlatıyor, "
+                        "bir kapıyı değil (LFA mekaniği DONUK)",
+    "daily.nudge.closing": "A KOVASI — \"ödüllerin sıfırlamada KİLİTLENİR\" = kazanılan "
+                          "tier ödülü mühürlenir; kapanış uyarısı, kapı değil",
+    "settings.graphics.fpsCounter.detail": "C KOVASI — teknik (\"locked to the panel ceiling\")",
+}
+
+# ── D6 · APPLE HESABI (PK-dil-14 · GEREK-2240/2285) ───────────────────────
+ESKI_APPLE = re.compile(r"Apple ID|Apple Kimliği", re.I)
+
+TABAN = {"D1": 0, "D2": 0, "D3": 0, "D4": 0, "D5": 0, "D6": 0}
 
 
 def oku(yol: Path):
@@ -139,7 +187,59 @@ def d3(dil, ciftler):
     return out
 
 
-SINIFLAR = (("D1", "VAAT DİLİ", d1), ("D2", "KONUM CÜMLESİ", d2), ("D3", "KUYRUK SIRASI", d3))
+def d4(dil, ciftler):
+    """Gold için olmayan bir oda: "vault / kasa"."""
+    out = []
+    for no, k, v in ciftler:
+        if k in D4_MUAF:
+            continue
+        for rol, metin in (("ANAHTAR", k), ("DEĞER", v)):
+            if KASA.search(metin):
+                out.append((dil, no, k, rol, metin, "Gold envanterde yaşar; kasa ekranı YOK"))
+                break
+    return out
+
+
+def muaf_mi(anahtar, sozluk):
+    """Tam ad ya da `önek*` ailesi."""
+    if anahtar in sozluk:
+        return True
+    return any(m.endswith("*") and anahtar.startswith(m[:-1]) for m in sozluk)
+
+
+def d5(dil, ciftler):
+    """KAPI anlamındaki kilit dili (A kovası = kazanım, muaf)."""
+    out = []
+    for no, k, v in ciftler:
+        if muaf_mi(k, D5_MUAF):
+            continue
+        # KAZANIM dili (`unlock` · TR "kilidini … aç") ve KİLİT YOKSAMASI
+        # ("içeriği asla kilitlemez") sınıflandırmanın DIŞINDADIR; onları
+        # saymak doğru cümleyi bug ilan etmek olurdu.
+        if KILIT_YOKSAMASI.search(v) or KILIT_YOKSAMASI.search(k):
+            continue
+        if TR_KILIT_KOKU.search(v) and TR_ACMA.search(v):
+            continue
+        for rol, metin in (("ANAHTAR", k), ("DEĞER", v)):
+            temiz = KAZANIM_KILIDI.sub("", metin)
+            if KILIT.search(temiz):
+                # Nokta-anahtar bir TANIMLAYICIDIR, oyuncu metni değil; yalnız
+                # CÜMLE-anahtar ekrana basılabilir (PK-dil-03).
+                if rol == "ANAHTAR" and "." in k and " " not in k:
+                    continue
+                out.append((dil, no, k, rol, metin, "kapı anlamında kilit dili (sözlük: OPEN/READY/NOT YET)"))
+                break
+    return out
+
+
+def d6(dil, ciftler):
+    """Apple'ın ESKİ adı — sunucu "Apple Account" diyor, iOS geride kalamaz."""
+    return [(dil, no, k, "DEĞER", v, "güncel ad: Apple Account / Apple Hesabı")
+            for no, k, v in ciftler if ESKI_APPLE.search(v) or ESKI_APPLE.search(k)]
+
+
+SINIFLAR = (("D1", "VAAT DİLİ", d1), ("D2", "KONUM CÜMLESİ", d2), ("D3", "KUYRUK SIRASI", d3),
+            ("D4", "KASA DİLİ", d4), ("D5", "KİLİT DİLİ", d5), ("D6", "APPLE HESABI", d6))
 
 
 def main() -> int:
@@ -156,9 +256,11 @@ def main() -> int:
     # aynı adla doğan başka bir dizeyi sessizce örter ([[feedback_vakum_basari]]).
     kirmizi = 0
     mevcut = {k for c in tablolar.values() for _, k, _ in c}
-    for etiket, muaf in (("D1", D1_MUAF), ("D3", D3_MUAF)):
+    for etiket, muaf in (("D1", D1_MUAF), ("D3", D3_MUAF), ("D5", D5_MUAF)):
         for anahtar, gerekce in sorted(muaf.items()):
-            if anahtar in mevcut:
+            kapsar = (any(k.startswith(anahtar[:-1]) for k in mevcut) if anahtar.endswith("*")
+                      else anahtar in mevcut)
+            if kapsar:
                 print(f"⚪ {etiket} MUAF · {anahtar} — {gerekce}")
             else:
                 kirmizi = 1
