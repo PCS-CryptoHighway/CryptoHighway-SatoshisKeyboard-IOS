@@ -20,7 +20,7 @@ struct EmptyPositionsView: View {
                         height: normalizeWidth(16)
                     )
 
-                Text("No postitions found.")
+                Text(AppLocale.t("positions.empty.title"))
                     .font(.inter(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
             }

@@ -297,7 +297,7 @@ extension Settings {
                 // metin-üstü-metin çakışması yapıyordu) içeriğin SONUNA taşındı.
                 HStack {
                     Text("Version") + Text(verbatim: " \(appInfoVM.localVersionDisplay)")
-                    Text("All Right Reserved")
+                    Text(AppLocale.t("legal.rightsReserved"))
                 }
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))

@@ -23,7 +23,7 @@
 "Search..." = "Ara...";
 "Delete" = "Sil";
 "Apply" = "Uygula";
-"See all" = "Tümünü Gör";
+"common.seeAll" = "Tümünü Gör";
 "Delete Account" = "Hesabı Sil";
 "Save" = "Kaydet";
 "Okay" = "Tamam";
@@ -76,7 +76,6 @@
 "We've sent a 4-digit code to" = "4 haneli kodu gönderdiğimiz hesap";
 "Please check your inbox and enter it below." = "Lütfen gelen kutunuzu kontrol edin ve aşağıya girin.";
 "Create your account" = "Hesabınızı oluşturun";
-"Didn't get a code" = "Bir kod alamadım";
 "Resend" = "Yeniden Gönder";
 "Send code again" = "Kodu tekrar gönder";
 
@@ -89,7 +88,6 @@
 //Forgot Password View
 "Email address" = "E-posta adresi";
 "Forgot Password?" = "Şifreni mi Unuttun?";
-"Forgot Password" = "Şifremi unuttum";
 "You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address." = "Bu menüden CryptoHighway şifrenizi sıfırlayabilirsiniz. E-Posta adresinize bir doğrulama kodu gidecektir.";
 "Send Code" = "Kodu Gönder";
 "Check your email" = "E-postanızı kontrol edin";
@@ -115,7 +113,6 @@
 //Connect Solana Wallet View
 "Connect your Solana wallet" = "Solana cüzdanınızı bağlayın";
 "Securely link a wallet to trade and\n manage your assets." = "Varlıklarınızı takas etmek ve\n yönetmek için bir cüzdanı güvenli bir şekilde bağlayın.";
-"Coonect Solana Wallet" = "Solana Cüzdanını Bağlayın";
 
 //CryptoHighway View
 "HighwayStores" = "HighwayStores";
@@ -130,9 +127,8 @@
 "Close\n All" = "Kapat\n Tümü";
 "Order Placed!\n You can view it in Open Orders" = "Sipariş Verildi!\n Açık Siparişlerde görüntüleyebilirsiniz";
 "Action" = "Aksiyon";
-"Leveraged Trading Warning" = "Güç Çarpanı Uyarısı";
+"market.leverageWarning.title" = "Güç Çarpanı Uyarısı";
 "You are acting outside the analysis on the Streak page" = "Streak sayfasındaki analizler dışında hareket ediyorsunuz";
-"This is a gaming experience, not the real stock market" = "Bu bir oyun deneyimidir, simüle edilmiş marketler içerir";
 "Statistics are pulled from Binance API" = "İstatistikler Binance API'den çekilmektedir";
 "Don't show again for 30 days" = "30 gün boyunca tekrar gösterme";
 
@@ -247,7 +243,7 @@
 "Change Your Password" = "Şifremi Değiştir";
 "Contact Us" = "İletişim";
 "Copied!" = "Kopyalandı!";
-"All Right Reserved" = "Tüm Hakları Saklıdır";
+"legal.rightsReserved" = "Tüm Hakları Saklıdır";
 "Version" = "Sürüm";
 
 //Terminal View
@@ -402,7 +398,6 @@
 
 //LFATutorialView (PASS 8 — sections + items)
 // "Score" key zaten line 143'te tanımlı — PASS 10'da yarattığım duplicate kaldırıldı.
-"Earned in play. Cannot be purchased, traded, or exchanged." = "Satılmaz, takas edilmez, bozdurulmaz — oyunda kazanılır.";
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Aylık otomatik yenilenir. Ayarlar'dan iptal et. Sanal içerik, gerçek dünya değeri yok.";
@@ -429,7 +424,6 @@
 "Re-authenticate with your password to delete your account." = "Hesabını silmek için şifrenle kimliğini doğrula.";
 
 //Quantum Forge
-"Maximum tier reached. Cannot be refined further." = "Maksimum tier'a ulaşıldı. Daha fazla reforge edilemez.";
 "Only Master items reforge: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard." = "Sadece Master eşyalar reforge edilir: APS, Omegatsu, Fire, Attack, Reforge, Ultimate, Keyboard.";
 
 //Tutorials
@@ -585,7 +579,6 @@
 "Enhance your items to unlock higher tiers" = "Eşyalarını geliştir, daha yüksek tier'ları aç";
 "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate." = "Takılı Master'lar siz yokken sessizce P1X biriktirir. 12 saate kadar birikir.";
 "Every reforgeable item climbs the same ladder. Reforge moves you one rung at a time." = "Her reforge edilebilir eşya aynı merdiveni tırmanır. Reforge bir basamak ileri taşır.";
-"Everything you need to start forging and competing." = "Reforge'a ve rekabete başlamak için ihtiyacın olan her şey.";
 "First-grant + monthly renewal breakdown · compliance notes" = "İlk ödül + aylık yenileme dökümü · uyumluluk notları";
 "Four tiers. One progression." = "Dört tier. Tek ilerleme.";
 "Granted to early supporters. Does not renew or expire — no Apple subscription is active." = "Erken destekçilere verildi. Yenilenmez veya sona ermez — aktif Apple aboneliği yok.";
@@ -609,7 +602,6 @@
 "Min" = "Min";
 "Moderately Positive" = "Orta Pozitif";
 "Net Vol" = "Net Hacim";
-"New to forging? Read the guide" = "Reforge'a yeni misin? Rehberi oku";
 "No Active Rewards" = "Aktif Ödül Yok";
 "No Items Found" = "Eşya Bulunamadı";
 "No Keyboard Equipped" = "Klavye Takılı Değil";
@@ -620,7 +612,7 @@
 "No items yet.\n Explore the market to start trading." = "Henüz eşya yok.\n Marketi keşfet, alım-satıma başla.";
 "No marketplace activity yet" = "Henüz marketplace aktivitesi yok";
 "No offline earnings available yet. Come back later!" = "Henüz çevrimdışı kazanç yok. Sonra dön!";
-"No postitions found." = "Pozisyon bulunamadı.";
+"positions.empty.title" = "Pozisyon bulunamadı.";
 "No profits available to harvest right now." = "Şu an toplanacak kar yok.";
 "No rankings yet" = "Henüz sıralama yok";
 "No records yet" = "Henüz kayıt yok";
@@ -1191,7 +1183,6 @@
 /* Skill koşusu 2026-08-10 — karanlık vaat / kanıtsız iddia temizliği */
 "Sealed." = "Mühürlü.";
 "The VIP hall is not open. When it is, your lifetime points will already be counted." = "VIP salonu açık değil. Açıldığında ömür boyu puanların çoktan sayılmış olacak.";
-"VIP is cosmetic & comfort — never pay-to-win. Leaderboard scores are raw taps: earned in play, never bought." = "VIP kozmetik ve konfordur — asla pay-to-win değil. Liderlik skoru çiğ dokunuş sayısıdır: asla satın alınmaz — oyunda kazanılır.";
 "The market is not open. Items come from drops — free, for everyone, right now." = "Pazar açık değil. Item'lar drop'lardan gelir — ücretsiz, herkese, şu anda.";
 "Monthly plans. What they deliver is listed before you pay." = "Aylık planlar. Ne verdikleri, ödemeden önce yazılı.";
 "Season 1 closes soon. What you have already earned does not burn when it ends." = "Sezon 1 yakında kapanıyor. Zaten kazandığın şey, sezon bitince yanmaz.";

@@ -17,7 +17,7 @@ struct LeverageWarningSheet: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(24)) {
 
-                Text("Leveraged Trading Warning")
+                Text("market.leverageWarning.title")
                     .font(.dmSans(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity, alignment: .center)

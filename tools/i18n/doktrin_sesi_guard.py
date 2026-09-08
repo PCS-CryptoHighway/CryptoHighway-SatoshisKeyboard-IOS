@@ -138,7 +138,20 @@ D5_MUAF = {
 # ── D6 · APPLE HESABI (PK-dil-14 · GEREK-2240/2285) ───────────────────────
 ESKI_APPLE = re.compile(r"Apple ID|Apple Kimliği", re.I)
 
-TABAN = {"D1": 0, "D2": 0, "D3": 0, "D4": 0, "D5": 0, "D6": 0}
+# ── D7 · ANAHTAR YALANI (PK-dil-30 · GEREK-2374/2459/2439) ────────────────
+# CÜMLE-anahtarda anahtar ile EN değeri ayrışırsa, arama ıskasında ekrana
+# DEĞER değil ANAHTAR basılır — yani oyuncu yazılmış cümleyi değil, ESKİ
+# cümleyi görür. Ölçüm (2026-09-08) dokuz ayrışma buldu ve BEŞİ emekliye
+# ayrılmış terimi taşıyordu:
+#   "Leveraged Trading Warning"      (ban-proof çerçevesi bu terimi KALDIRDI)
+#   "…not the real stock market"     (uyum cümlesi yenilendi)
+#   "…Cannot be refined further." · "start forging" · "New to forging?"
+#                                    (T18: mekaniğin adı QUANTUM REFORGE)
+# Yani tek bir ıska, bir uyum turunun geri aldığı cümleyi ekrana geri getirir.
+# İkisi CANLIYDI; nokta-anahtara taşındı, yedi yetim silindi. TABAN 0 — ve
+# 0'da mandallı: bugün temiz olan sınıfı mandallamak bedavadır.
+
+TABAN = {"D1": 0, "D2": 0, "D3": 0, "D4": 0, "D5": 0, "D6": 0, "D7": 0}
 
 
 def oku(yol: Path):
@@ -238,8 +251,17 @@ def d6(dil, ciftler):
             for no, k, v in ciftler if ESKI_APPLE.search(v) or ESKI_APPLE.search(k)]
 
 
+def d7(dil, ciftler):
+    """Cümle-anahtar ile EN değeri ayrışıyor mu (ıskada ANAHTAR basılır)."""
+    if dil != "en":          # kural EN tablosunda tanımlı: anahtar = kaynak metin
+        return []
+    return [(dil, no, k, "ANAHTAR", f"{k[:40]} → {v[:40]}", "ıskada ekrana ANAHTAR basılır")
+            for no, k, v in ciftler if " " in k and v and v != k]
+
+
 SINIFLAR = (("D1", "VAAT DİLİ", d1), ("D2", "KONUM CÜMLESİ", d2), ("D3", "KUYRUK SIRASI", d3),
-            ("D4", "KASA DİLİ", d4), ("D5", "KİLİT DİLİ", d5), ("D6", "APPLE HESABI", d6))
+            ("D4", "KASA DİLİ", d4), ("D5", "KİLİT DİLİ", d5), ("D6", "APPLE HESABI", d6),
+            ("D7", "ANAHTAR YALANI", d7))
 
 
 def main() -> int:

@@ -203,7 +203,7 @@ struct ProfileItem: View {
                     .padding(.top, normalizeHeight(12))
             } else if storeItemsVM.userStoreItems.isEmpty {
                 // Adım 6 altın standart — "No Sales Yet!" sebepsiz ve çıkışsızdı;
-                // sıfır satışta alttaki "See all" da boş listeye götüren ölü
+                // sıfır satışta alttaki "common.seeAll" da boş listeye götüren ölü
                 // butondu. Tek yönlendiren buton: pazarı aç.
                 EmptyListView(
                     title: AppLocale.t("sales.empty.title"),
@@ -229,7 +229,7 @@ struct ProfileItem: View {
             }
 
             if !storeItemsVM.userStoreItems.isEmpty {
-                UnderlineButton(text: "See all") {
+                UnderlineButton(text: "common.seeAll") {
                     router.pushTrade()
                 }
             }
@@ -277,7 +277,7 @@ struct ProfileItem: View {
                 }
             }
 
-            UnderlineButton(text: "See all") {
+            UnderlineButton(text: "common.seeAll") {
                 router.pushInventory()
             }
         }
@@ -336,7 +336,7 @@ struct ProfileItem: View {
             // Bkz. `FeatureGate.friendsSurfaceEnabled` — gönderme yolu
             // olmadan bu giriş gidilecek bir yer vaat ediyor.
             if FeatureGate.friendsSurfaceEnabled {
-                UnderlineButton(text: "See all") {
+                UnderlineButton(text: "common.seeAll") {
                     router.pushFriends()
                 }
             }
@@ -389,7 +389,7 @@ struct ProfileItem: View {
                     }
                 }
             }
-            UnderlineButton(text: "See all") {
+            UnderlineButton(text: "common.seeAll") {
                 //MARK: Router
                 router.pushNotificationsScreen()
             }
