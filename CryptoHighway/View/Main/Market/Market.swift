@@ -582,13 +582,23 @@ extension Market {
             )
 
         case .keyboardRequired:
+            // 🔴 CTA ÖLÜYDÜ (2026-09-08 ölçümü). "Go to Activity" düğmesi
+            // `.activity` sekmesini seçiyordu; o sekme C-15 mührüyle
+            // KAYITLI DEĞİL (`showActivityTab = false`, `.tag(.activity)`
+            // bloğu silinmiş) — yani işlem açamayan oyuncunun tek çıkış
+            // kapısı HİÇBİR YERE gitmiyordu. Uygulamadaki son kalıntıydı.
+            //
+            // İKİZ EKRAN: aynı kusur `LongShortSheet`te 2026-07-05'te
+            // kapatılmıştı (`goToEquipScreen` → `pushCryptoEquipment`) ve
+            // oradaki yorum bu satırı adıyla anıyordu: *"Market.swift'teki
+            // 'Go to Activity'den daha direkt."* Bir yerde kapatılan kusur
+            // ikizinde yaşar ([[feedback_ikiz_ekran]]). Varış artık AYNI.
             return (
                 title: AppLocale.t("market.err.keyboardRequired"),
                 description: AppLocale.t("market.err.keyboardBody"),
-                buttonTitle: AppLocale.t("market.cta.goActivity"),
+                buttonTitle: AppLocale.t("trade.keyboard.equip.cta"),
                 action: {
-                    router.selectedBottomTab = .activity
-                    router.activeTab = .activity
+                    router.pushCryptoEquipment()
                 }
             )
 

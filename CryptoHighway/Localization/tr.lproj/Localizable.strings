@@ -2163,7 +2163,7 @@
 "equip.slot.tap" = "KUŞANMAK İÇİN DOKUN";
 "equip.slot.keyboard" = "KLAVYE GEREKLİ";
 /* LongShortSheet alert literalleri — dil sızıntısı kapanışı */
-"trade.keyboard.required.title" = "Klavye Gerekli";
+"trade.keyboard.required.title" = "EL BOŞ";
 "trade.keyboard.equip.cta" = "Klavyeyi Kuşan";
 "trade.error.unknown" = "Bilinmeyen hata";
 /* Kimlik merdiveni B0 — unvanlar [K] EN kalır (kazanılmış ad tek dildedir) */
@@ -2984,7 +2984,7 @@
 "market.err.needGold" = "Bu işlem için %d GOLD gerekiyor, sende %d GOLD var.";
 "market.cta.buyGold" = "GOLD Al";
 "market.err.insufficientP1x" = "Bu pozisyonu açmak için bakiye yetersiz. Sende %@ var.";
-"market.err.keyboardRequired" = "Keyboard Gerekli";
+"market.err.keyboardRequired" = "EL BOŞ";
 "market.err.keyboardBody" = "İşlem açmak için Crypto slotuna bir Keyboard kuşanmalısın.";
 "market.cta.goActivity" = "Activity'ye Git";
 "founder.hero.subtitle" = "3.000 GOLD · KEYBOARD · İKİ MASTER";

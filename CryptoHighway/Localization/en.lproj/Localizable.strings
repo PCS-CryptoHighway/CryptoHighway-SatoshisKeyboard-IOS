@@ -2209,7 +2209,7 @@
 "equip.slot.tap" = "TAP TO EQUIP";
 "equip.slot.keyboard" = "KEYBOARD REQUIRED";
 /* LongShortSheet alert literalleri — dil sızıntısı kapanışı */
-"trade.keyboard.required.title" = "Keyboard Required";
+"trade.keyboard.required.title" = "THE HAND IS EMPTY";
 "trade.keyboard.equip.cta" = "Equip Keyboard";
 "trade.error.unknown" = "Unknown error";
 /* Kimlik merdiveni B0 — kuşanmamış oyuncuya ölü komut yerine DURUM
@@ -3045,7 +3045,7 @@
 "market.err.needGold" = "You need %d GOLD to execute this action, you have %d GOLD.";
 "market.cta.buyGold" = "Buy GOLD";
 "market.err.insufficientP1x" = "Insufficient balance to open this position. You have %@.";
-"market.err.keyboardRequired" = "Keyboard Required";
+"market.err.keyboardRequired" = "THE HAND IS EMPTY";
 "market.err.keyboardBody" = "You need to equip a Keyboard to the Crypto slot to open a trade.";
 "market.cta.goActivity" = "Go to Activity";
 "founder.hero.subtitle" = "3,000 GOLD · KEYBOARD · TWO MASTERS";
