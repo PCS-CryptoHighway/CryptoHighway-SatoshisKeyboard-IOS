@@ -33,4 +33,3 @@ View/Main/Game/LFAPlayView.swift | .disabled(!lfaStore.canUltimate) | KARAR — 
 
 View/Main/Game/LFAPlayView.swift | .disabled(lfaStore.isOmegatsuActive) | KARAR — kapı Omegatsu ZATEN SÜRERKEN kapalı; o an ekranın tamamı törendir, oyuncu "neden basamıyorum"u sormuyor çünkü istediği şey hâlihazırda oluyor. Tören zamanlaması/ölçek/ses AYNEN korunur; buraya metin eklemek töreni bölerdi. LFA mekanikleri DONUK ([[feedback_lfa_locked]]).
 
-View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift | .disabled(!isSelected && isFull) | BORÇ — GERÇEK ölü tap, kapatılacak: `let isFull = showcaseVM.selectedItemIds.count >= 3` üç slot dolunca DÖRDÜNCÜ item'a dokunuş sessizce yutuluyor; `isFull` dosyada yalnız `.disabled` ve `.opacity`te geçiyor, hiçbir yerde "3 sınırı" yazmıyor. Gereken: `showcase.limit.full` anahtarı (EN+TR lock-step) ile picker başlığında sayaçlı bir satır — sınır KAZANIMLA değil KURALLA gelir, o yüzden metin yeterli.

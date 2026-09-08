@@ -2068,11 +2068,31 @@ def main():
         # diye beklemesin. Satır bilgilendirici, kapıyı kırmaz.
         print(f"  · SON KULLANMASI OLMAYAN SINIF: {', '.join(hedefsiz)}"
               f" — taban dosyasına `# hedef: N · tarih: YYYY-AA-GG` satırı eklenmeli")
+    # ═══ KIRILMIŞ MANDAL `--strict` BEKLEMEZ ═════════════════════════════
+    #
+    # 🔴 KUSUR NEYDİ (2026-09-08, PK-doktrin-30 turunda bir mutasyonla
+    # bulundu): `showcase.limit.full` anahtarını EN tablosundan sildim ve bu
+    # araç doğru şeyi YAZDI — `🔴 C5 CIRCIR KIRILDI — taban 0, şimdi 1` — ama
+    # **ÇIKIŞ 0 verdi**, çünkü tek çıkış dalı `strict and failed` idi.
+    # Yani mandal, `--strict` geçmeyen HER çağıran için yalnız bir YORUMDU.
+    #
+    # Kapsam ölçüldü: `scripts/testflight.sh` ve `scripts/device-deploy.sh`
+    # `--strict` geçiyor (teslim yolu korunuyordu), ama `tools/nobetler.sh`
+    # her `tools/**/*.py`yi ÇIPLAK koşuyor — ve o koşucunun "175 nöbet,
+    # kırmızı yok" satırı arşiv kapısının kendisi. Yani düşmüş bir çeviri
+    # "hepsi geçti" diye raporlanabilirdi ([[feedback_vakum_basari]]:
+    # aracın başarısızlığı başarısıyla aynı şekle sahip).
+    #
+    # ⇒ AYRIM: `failed` bir RAPOR eşiğidir (bloklayıcı sınıfta bulgu var).
+    #   `mandal_kirdi` ise bir SÖZÜN BOZULMASIDIR — kilitlenmiş bir sayı
+    #   yükseldi. Söz, bayrak beklemez.
     if mandal_kirdi:
-        failed = True
+        print("\n🔴 CIRCIR KIRILDI — kilitlenmiş bir sayı YÜKSELDİ. "
+              "Bu dal `--strict` beklemez: mandal bir rapor değil bir SÖZDÜR.")
+        return 1
 
     if strict and failed:
-        print("\n🔴 Bloklayıcı sınıf ya da kırılmış cırcır var — build durur.")
+        print("\n🔴 Bloklayıcı sınıf var — build durur.")
         return 1
     return 0
 

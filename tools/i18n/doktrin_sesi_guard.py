@@ -117,7 +117,9 @@ KILIT_YOKSAMASI = re.compile(r"never locks?\b|asla kilitle(me|mez)", re.I)
 # Muafiyet TİPTİR, dosya ya da tek anahtar değil ([[feedback_muhur_kapsami_tiptir]]).
 # Sonu `*` ile biten kayıt bir ÖNEK ailesini kapsar.
 D5_MUAF = {
-    "DROP LOCKED":
+    # PK-dil-29 (2026-09-08): cümle-anahtardı, nokta-anahtara taşındı —
+    # KELİMELER KALDI (A kovası), yalnız anahtarın ŞEKLİ değişti.
+    "lfa.drop.locked.banner":
         "A KOVASI (kilit = KAZANILDI) — DropMultiplierLockedOverlayHost'un kendi "
         "yorumu: \"consumed_combo backend'de lock'landığında … kilidin GERÇEKLEŞTİĞİ "
         "olgu\"; Reader 2026-05-05'te bannera adıyla \"drop locked pop-up\" diyor",

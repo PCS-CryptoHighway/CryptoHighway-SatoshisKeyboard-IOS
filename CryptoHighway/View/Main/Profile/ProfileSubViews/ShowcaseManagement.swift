@@ -283,7 +283,27 @@ struct ShowcaseManagement: View {
     // MARK: - Inventory Picker
 
     private var inventoryPicker: some View {
-        LazyVStack(spacing: normalizeHeight(8)) {
+        // SESSİZ ÖLÜ TAP KAPANDI (PK-doktrin-30, 2026-09-08). Üç yuva dolunca
+        // seçilmemiş her satır soluyor ve dokunuş SESSİZCE yutuluyordu; `isFull`
+        // dosyada yalnız `.disabled` ve `.opacity`te geçiyordu, sınır hiçbir
+        // yerde YAZMIYORDU. GEREK-0725: devre dışı her kontrol SEBEBİNİ ve
+        // ROTASINI söyler. Sınır KAZANIMLA değil KURALLA geldiği için metin
+        // yeterli — sayaç her durumda görünür, dolunca rota cümlesi eklenir.
+        let secili = showcaseVM.selectedItemIds.count
+        return LazyVStack(spacing: normalizeHeight(8)) {
+            HStack(spacing: normalizeWidth(6)) {
+                Text(String(format: AppLocale.t("showcase.limit.count"), secili, 3))
+                    .font(.dmSans(normalize(12), weight: .bold))
+                    .foregroundStyle(secili >= 3 ? .brand : .colorTextMutedDark2)
+                if secili >= 3 {
+                    Text(AppLocale.t("showcase.limit.full"))
+                        .font(.inter(normalize(11), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark2)
+                }
+                Spacer()
+            }
+            .padding(.bottom, normalizeHeight(2))
+
             ForEach(userVM.userItems) { item in
                 let isSelected = showcaseVM.selectedItemIds.contains(item.id)
                 let isFull = showcaseVM.selectedItemIds.count >= 3
@@ -335,6 +355,12 @@ struct ShowcaseManagement: View {
                 }
                 .disabled(!isSelected && isFull)
                 .opacity(!isSelected && isFull ? 0.4 : 1)
+                // Sebep SATIRIN KENDİSİNDE de durur: başlıktaki sayaç gözle
+                // görülür, ama ekran okuyucu kullanan oyuncu soluk satıra
+                // dokunduğunda BUGÜNE KADAR hiçbir şey duymuyordu. Devre dışı
+                // kontrol sebebini SÖYLER (GEREK-0725), yalnız göstermez.
+                .accessibilityHint(!isSelected && isFull
+                                   ? AppLocale.t("showcase.limit.full") : "")
             }
         }
         .padding(.horizontal, normalizeWidth(16))

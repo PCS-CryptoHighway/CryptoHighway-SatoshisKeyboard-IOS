@@ -594,7 +594,7 @@
 "BOOST SCROLLS" = "BOOST SCROLLS";
 "COST" = "COST";
 "DESCRIPTION" = "DESCRIPTION";
-"DROP LOCKED" = "DROP LOCKED";
+"lfa.drop.locked.banner" = "DROP LOCKED";
 "AVAILABLE" = "AVAILABLE";
 "CHAIN COMPLETE" = "CHAIN COMPLETE";
 "CONTINUE" = "CONTINUE";
@@ -3306,6 +3306,8 @@
 "season.guest.notice.title" = "THE CLIMB COUNTS";
 "season.guest.notice.body" = "Your HXP is being recorded. Rewards need a name to land on — link your account before the season closes.";
 "season.guest.notice.cta" = "LINK ACCOUNT";
+"showcase.limit.count" = "%d / %d SLOTS";
+"showcase.limit.full" = "Full — clear a slot to swap.";
 "showcase.nSlot" = "%d-Slot Display";
 "showcase.slot.buy.title" = "ADD A SLOT";
 "showcase.slot.buy.body" = "Show one more piece of what you have earned.";

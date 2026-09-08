@@ -159,6 +159,50 @@ def kodu_ayikla(src: str) -> str:
     return "\n".join(cikti)
 
 
+PREVIEW_BASI = re.compile(r"#Preview\b[^{]*\{")
+OLU_ILAN = re.compile(r"ÖLÜ YÜZEY MÜHÜRÜ")
+
+
+def preview_disi(kod: str) -> str:
+    """`#Preview { … }` bloklarını KESER — önizleme bir ÜRETİM kullanımı değildir.
+
+    🔴 NİYE EKLENDİ (2026-09-08, PK-surec-15 turunda): sınıflandırma bir
+    yüzeyi "CANLI" saymak için KENDİ `#Preview`ındaki çağrıyı yeterli
+    buluyordu. Ama PK-surec-15'in `Market.swift`i ölü ilan etme ÖLÇÜTÜ tam
+    olarak buydu — *"yalnız kendi #Preview'larından doğuyor"*. Yani nöbet,
+    hizmet ettiği doktrinin ölçütünü kendi sayımında ihlal ediyordu.
+    Önizleme derleyiciye görünür, OYUNCUYA görünmez.
+
+    🔴 VE BU DÜZELTMENİN BEDELİ BİR DERSTİ. Değişikliği yapmadan önce "kaç
+    yüzey kayar" diye AYRI bir ölçüm betiği yazdım; **0/131** dedi ve ben
+    ona inanıp bu satıra "sıfır kaydırıyor" diye yazdım. Betik yalan
+    söylüyordu: `yuzeyler.json`daki `dosya` alanı `CryptoHighway/`e GÖRELİ,
+    ben ise depo köküne ekliyordum — her yüzey `own not in dosyalar` ile
+    SESSİZCE atlandı ve döngü hiç dönmedi. **Aracın başarısızlığı
+    başarısıyla aynı şekle sahipti** ([[feedback_vakum_basari]]).
+    Gerçek sayı nöbetin kendi koşumundan geldi: **4 yüzey** — hepsi yalnız
+    ölü ilan edilmiş `Market.swift`ten ve kendi `#Preview`larından "canlı"
+    görünüyordu (InfoCloseSheet · IntervalsSheet · SearchAndFavoritesSheet ·
+    LeverageWarningSheet). Dördü de bu turda mühürlendi.
+    """
+    out, i = [], 0
+    while True:
+        m = PREVIEW_BASI.search(kod, i)
+        if not m:
+            out.append(kod[i:])
+            break
+        out.append(kod[i:m.start()])
+        derinlik, j = 1, m.end()
+        while j < len(kod) and derinlik:
+            if kod[j] == "{":
+                derinlik += 1
+            elif kod[j] == "}":
+                derinlik -= 1
+            j += 1
+        i = j
+    return "".join(out)
+
+
 def muhur_bloklari(metin: str) -> list[str]:
     """Ardışık `//` yorum satırlarından oluşan, içinde tarihli damga geçen bloklar.
 
@@ -190,8 +234,28 @@ def swift_oku() -> dict[Path, tuple[str, str]]:
         if any(p in str(yol) for p in ("/build/", "DerivedData", "/Pods/")):
             continue
         ham = yol.read_text(encoding="utf-8", errors="replace")
-        icerik[yol] = (ham, kodu_ayikla(ham))
+        icerik[yol] = (ham, preview_disi(kodu_ayikla(ham)))
     return icerik
+
+
+def olu_ilan_edilenler(dosyalar: dict[Path, tuple[str, str]]) -> set[Path]:
+    """Başlığında `ÖLÜ YÜZEY MÜHÜRÜ` taşıyan dosyalar.
+
+    🔴 CANLILIK GEÇİŞLİ DEĞİLDİR. Sınıflandırma "bir dış dosyada geçiyorsa
+    CANLI" diyordu — ama o dış dosyanın KENDİSİ ölü ilan edilmiş olabilir.
+    O zaman yüzey canlı değil, ÖLÜ BİR EBEVEYNDEN canlıdır
+    ([[feedback_var_olmak_anlamli_degil]]: bulmak, anlamlı olmak değildir).
+    Ölü ilan bir ÇIKARIM değil, insanın YAZDIĞI tarihli bir olgudur — o
+    yüzden bu süzgeç tahmin yürütmez, kaydı okur.
+
+    ⚠ Bugün 3 dosya ölü ilan edilmiş: `Market.swift` (2026-08-14) ·
+      `CryptoMarket.swift` (2026-08-22, PK-surec-15) · `LivePriceText.swift`.
+      Bu süzgeç + `preview_disi` birlikte **4 yüzeyi** CANLI kovasından
+      çıkardı; dördü de `Market.swift`in sheet'leriydi ve dördü de aynı
+      turda mühürlendi. Yani kusur teorik değildi: ölü bir ekranın dört
+      sheet'i, ölü ebeveynleri sayesinde denetimden geçiyordu.
+    """
+    return {y for y, (ham, _) in dosyalar.items() if OLU_ILAN.search(ham[:4000])}
 
 
 def siniflandir(yuzey: dict, dosyalar: dict[Path, tuple[str, str]]) -> tuple[str, str]:
@@ -206,12 +270,18 @@ def siniflandir(yuzey: dict, dosyalar: dict[Path, tuple[str, str]]) -> tuple[str
 
     ham, kod = dosyalar[own]
     pat = re.compile(r"\b" + re.escape(sym) + r"\b")
-    dis = sum(1 for y, (_, k) in dosyalar.items() if y != own and pat.search(k))
+    # ÖLÜ İLAN EDİLMİŞ dosyalar canlılık BAĞIŞLAMAZ (bkz. olu_ilan_edilenler).
+    olu = olu_ilan_edilenler(dosyalar)
+    dis = sum(1 for y, (_, k) in dosyalar.items()
+              if y != own and y not in olu and pat.search(k))
+    dis_olu = sum(1 for y, (_, k) in dosyalar.items()
+                  if y != own and y in olu and pat.search(k))
     ic_ham = len(pat.findall(kod))
     bildirim = len(bildirim_deseni(sym).findall(kod))
     ic_kullanim = ic_ham - bildirim
     if dis > 0 or ic_kullanim > 0:
-        return "CANLI", f"dış={dis} içKullanım={ic_kullanim}"
+        ek = f" (ölü ebeveynden {dis_olu} — SAYILMADI)" if dis_olu else ""
+        return "CANLI", f"dış={dis} içKullanım={ic_kullanim}{ek}"
 
     for blok in muhur_bloklari(ham):
         # Damga bloğu yüzeyin ADINI anmalı — tek mühür, dosyadaki alakasız

@@ -174,7 +174,7 @@ struct DropMultiplierLockedOverlayHost: View {
                 Circle()
                     .fill(cyan)
                     .frame(width: normalize(5), height: normalize(5))
-                Text("DROP LOCKED")
+                Text(AppLocale.t("lfa.drop.locked.banner"))
                     .font(.inter(normalize(10), weight: .black))
                     .foregroundStyle(cyan)
                     .tracking(2.5)

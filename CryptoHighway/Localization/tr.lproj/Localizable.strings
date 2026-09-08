@@ -535,7 +535,7 @@
 "BOOST SCROLLS" = "BOOST SCROLL";
 "COST" = "MALİYET";
 "DESCRIPTION" = "AÇIKLAMA";
-"DROP LOCKED" = "DROP KİLİTLİ";
+"lfa.drop.locked.banner" = "DROP KİLİTLİ";
 "AVAILABLE" = "MEVCUT";
 "CHAIN COMPLETE" = "ZİNCİR TAMAMLANDI";
 "CONTINUE" = "DEVAM ET";
@@ -3230,6 +3230,8 @@
 "season.guest.notice.title" = "TIRMANIŞ SAYILIYOR";
 "season.guest.notice.body" = "HXP'in kaydediliyor. Ödüllerin ineceği bir isim gerekiyor — sezon kapanmadan hesabını bağla.";
 "season.guest.notice.cta" = "HESABI BAĞLA";
+"showcase.limit.count" = "%d / %d YUVA";
+"showcase.limit.full" = "Dolu — takas için bir yuvayı boşalt.";
 "showcase.nSlot" = "%d Slotluk Vitrin";
 "showcase.slot.buy.title" = "BİR SLOT EKLE";
 "showcase.slot.buy.body" = "Kazandıklarından bir tanesini daha sergile.";

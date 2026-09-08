@@ -1,4 +1,22 @@
 //
+//  🗄 ÖLÜ YÜZEY MÜHÜRÜ (SearchAndFavoritesSheet, 2026-09-08 · PK-surec-15 turu) — bu sheet
+//  yalnız `Market.swift`ten ve kendi `#Preview`ından doğuyor. `Market.swift`
+//  2026-08-14'te ÖLÜ ilan edildi (üretimde sıfır çağrı, rota yok), yani
+//  `SearchAndFavoritesSheet` bugüne kadar **ölü bir ebeveyn sayesinde CANLI sayılıyordu**.
+//
+//  🔴 KUSUR NÖBETTEYDİ, KODDA DEĞİL: `muhur_envanter_guard` "bir dış dosyada
+//  geçiyorsa CANLI" diyordu ve o dış dosyanın kendisinin ölü olup olmadığına
+//  bakmıyordu. Canlılık GEÇİŞLİ DEĞİLDİR ([[feedback_var_olmak_anlamli_degil]]).
+//  Aynı turda `#Preview` de kullanım sayılmaz oldu — önizleme derleyiciye
+//  görünür, OYUNCUYA görünmez; zaten `Market.swift`i ölü ilan eden ÖLÇÜT
+//  buydu (PK-surec-15: *"yalnız kendi #Preview'larından doğuyor"*).
+//
+//  SİLİNMEDİ: Market ekranı bir gün rota kazanırsa bu sheet'ler onunla
+//  birlikte döner. DİRİLME ŞARTI: `MainFlowRouter`a `case market` rotası
+//  eklenmesi — o gün bu mühür kaldırılır ve yüzey kendi dil/uyum nöbetlerine
+//  girer.
+//
+//
 //  SearchAndFavoritesSheet.swift
 //  CryptoHighway
 //
