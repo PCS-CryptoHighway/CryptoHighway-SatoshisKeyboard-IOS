@@ -93,7 +93,16 @@ BILEREK_YASAKLANMAYAN = {
         "PK-ekonomi-10 istedi; REDDEDİLDİ. Kayıtlı karar: sıralama satılamaz "
         "AMA P1X kazanma hızı satın alınabilir. Emir kipi (`ilerlemeni "
         "hızlandır`) ZATEN yasak; olgu kipi (`abonelik tırmanışı hızlandırır`) "
-        "doğrudur ve kayıtlanmıştır."
+        "doğrudur ve kayıtlanmıştır. "
+        "🔴 AYNI CÜMLE İKİNCİ BİR KALEM KİMLİĞİYLE DE GELDİ: PK-doktrin-06 "
+        "(2026-09-08) — bu kez farklı bir gerekçeyle: 'oyunun İLK EKRANI "
+        "hızlanma satıyor; bir önceki kart It won't get easier diyor'. "
+        "AYRI ARGÜMAN, AYRI CEVAP: iki kart AYNI NESNEDEN söz etmiyor. Kart 2 "
+        "ANTRENMANI anlatıyor (`carousel.heart.body`: 'Bu şans değil antrenman. "
+        "Kolaylaşmayacak — sen keskinleşeceksin'), kart 3 EKONOMİ TIRMANIŞINI. "
+        "Ve uzlaşma kart 3'ün KENDİ son cümlesinde yazılı: 'Antrenman sonsuza "
+        "dek ücretsiz.' Yani satılan şey tam olarak kart 2'nin konusu DEĞİLDİR. "
+        "Kalem cümleyi fiilde bırakıp üçüncü cümleyi okumuyor."
     ),
 }
 
