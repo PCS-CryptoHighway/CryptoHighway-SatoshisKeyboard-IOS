@@ -99,5 +99,18 @@ struct SignInWithCircleButton: View {
                     .clipShape(Circle())
             }
         )
+        // 🔴 BASILMA HİSSİ YOKTU (2026-09-08, indeks:12.1 sınıflandırması).
+        // Bu düğme giriş kapısının GERÇEK sağlayıcı tuşu — `CreateAccount` ve
+        // `SignIn`de toplam DÖRT kez mount ediliyor — ve dokunulduğunda hiçbir
+        // şey hissettirmiyordu. Huninin en başında, oyuncunun oyunla ilk
+        // teması olan tuşta sessiz bir dokunuş: "bastım mı, basmadım mı?"
+        //
+        // Merdivenin İKİNCİL basamağı (0.95) doğru olan: bu bir sağlayıcı
+        // SEÇİMİ, birincil taahhüt değil. Birincil 0.92 `LFAPressStyle`
+        // kalır (`buton_merdiveni_guard` sırayı çiviliyor).
+        //
+        // ⚠ Dosyanın ÖTEKİ tipi (`SignInWithButton`) MÜHÜRLÜ ve çağrısız —
+        // ona DOKUNULMADI. Mühürün kapsamı TİPTİR, dosya değil.
+        .buttonStyle(ScaleButtonStyle())
     }
 }

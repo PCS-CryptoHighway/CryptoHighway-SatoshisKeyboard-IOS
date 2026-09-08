@@ -66,13 +66,43 @@ YAYILMA_KOVALARI = ["View", "Components", "NewComponents"]
 # stilini KENDİ TAŞIYAN sarmalayıcıları çağıranlar da var, gerçek çıplak
 # `Button {` de var. Sınıflandırma yapılmadan hiçbiri "ihlal" sayılmaz;
 # nöbet yalnız BÜYÜMEYİ bloklar.
+# ═══ SINIFLANDIRMA (2026-09-08 · indeks:12.1) ═══════════════════════════
+#
+# 🔴 YUKARIDAKİ UYARI BİR BORÇTU VE BU TURA KADAR ÖDENMEDİ. Başlık *"bu
+# dosyalar kusur DEĞİLDİR… sınıflandırma yapılmadan hiçbiri ihlal
+# sayılmaz"* diyordu, ama sınıflandırma HİÇ YAPILMAMIŞTI — yani kapı 76
+# dosyayı tek torbada tutuyor ve kalem planda "~223 Button stilsiz" diye
+# okunuyordu. Ham sayı üç kat abartıyordu ([[feedback_ham_sayi_yaniltir]]).
+#
+# ÖLÇÜM (76 dosya, yorumlar soyularak):
+#   A · SARMALAYICI  5  — `CustomButton(` gibi stilini KENDİ taşıyan çağrı
+#   C · SİSTEM       2  — `Button` yalnız `.alert`/`.confirmationDialog`
+#                          içinde; sistem çizer, `.buttonStyle` UYGULANMAZ
+#   B · ÇIPLAK      69 dosya / **122 buton** — GERÇEK BORÇ
+#
+# Mandal artık B'nin BUTON sayısına da bakar: dosya listesi büyümeyi,
+# `TABAN_CIPLAK_BUTON` ise borcun DERİNLİĞİNİ kilitler. Bir dosyanın
+# içindeki çıplak buton sayısı sessizce artamaz.
+# 🔻 122 → 120 (2026-09-08): `Components/Auth/SignInWithButton.swift`
+#    düzeltildi ve tabandan ÇIKARILDI. Dosyadaki iki `Button`ın CANLI olanı
+#    (`SignInWithCircleButton`, giriş kapısının sağlayıcı tuşu, 4 mount)
+#    ikincil basamağı (`ScaleButtonStyle` 0.95) aldı; mühürlü kardeş tipe
+#    dokunulmadı. Dosya artık `.buttonStyle(` taşıdığı için sayımdan
+#    tamamen düşüyor — bu yüzden düşüş 1 değil 2.
+TABAN_CIPLAK_BUTON = 120
+
+# `Button` sarmalayıcıları — stilini kendi taşırlar.
+SARMAL_DESEN = (r"\b(CustomButton|RDLInfoButton|NewActionButton|ProActionPanel|"
+                r"PrimaryButton|SecondaryButton)\s*\(")
+# Sistem çizimi: bu blokların İÇİNDEKİ `Button` stil ALMAZ.
+SISTEM_DESEN = r"\.(?:alert|confirmationDialog)\s*\("
+
 TABAN_STILSIZ = {
     "Components/AccountInfo/EditAvatar.swift",
     "Components/AccountInfo/OAuthReauthSheet.swift",
     "Components/AccountInfo/SwitchAccountSheet.swift",
     "Components/Animations/AchievementCelebrationOverlay.swift",
     "Components/Auth/FooterButton.swift",
-    "Components/Auth/SignInWithButton.swift",
     "Components/Auth/SquareButton.swift",
     "Components/Common/ArrowHeader.swift",
     "Components/Common/ArrowLeft.swift",
@@ -324,7 +354,37 @@ def main() -> int:
     notlar.append("`%s` yasağının gerekçesi: CustomButton'ın Pro/CryptoMarket çağrı yeri = %d" % (YASAK_STIL, pro_isabet))
 
     # ── 4) YAYILMA (rapor + BÜYÜME kilidi). Ham fark hüküm DEĞİL.
+    def _sistem_araliklari(kod):
+        """`.alert(`/`.confirmationDialog(` gövdeleri — içlerindeki `Button`
+        sistem tarafından çizilir, `.buttonStyle` uygulanmaz."""
+        out = []
+        for mm in re.finditer(SISTEM_DESEN, kod):
+            bas = kod.find("{", mm.start())
+            if bas == -1:
+                continue
+            d = 0
+            for j in range(bas, len(kod)):
+                if kod[j] == "{":
+                    d += 1
+                elif kod[j] == "}":
+                    d -= 1
+                    if d == 0:
+                        out.append((bas, j))
+                        break
+        return out
+
+    def _ciplak_sayisi(kod):
+        """Sistem bloklarının DIŞINDA kalan `Button` sayısı."""
+        sistem = _sistem_araliklari(kod)
+        n = 0
+        for mm in re.finditer(r"\bButton\s*[({]", kod):
+            if any(b < mm.start() < e for b, e in sistem):
+                continue
+            n += 1
+        return n
+
     taranan, stilsiz = 0, set()
+    sinif_A, sinif_B, sinif_C = [], [], []
     for kova in YAYILMA_KOVALARI:
         kok_kova = os.path.join(SWIFT_KOK, kova)
         if not os.path.isdir(kok_kova):
@@ -338,7 +398,15 @@ def main() -> int:
                 continue
             taranan += 1
             if ".buttonStyle(" not in g:
-                stilsiz.add(os.path.relpath(p, SWIFT_KOK))
+                rel = os.path.relpath(p, SWIFT_KOK)
+                stilsiz.add(rel)
+                n = _ciplak_sayisi(g)
+                if n == 0:
+                    sinif_C.append(rel)          # yalnız sistem bloklarında
+                elif re.search(SARMAL_DESEN, g) and n <= 1:
+                    sinif_A.append(rel)          # sarmalayıcı stilini taşır
+                else:
+                    sinif_B.append((rel, n))     # GERÇEK borç
 
     if taranan == 0:
         print("🔴 VAKUM: yayılma taramasında HİÇ buton taşıyan dosya bulunamadı — yol yanlış.")
@@ -348,6 +416,13 @@ def main() -> int:
             "VAKUM: TABAN listesi (%d) taranan dosyaların (%d) tamamını kapsıyor — "
             "nöbet hiçbir şey ölçmüyor." % (len(TABAN_STILSIZ), taranan)
         )
+
+    ciplak_toplam = sum(n for _, n in sinif_B)
+    if ciplak_toplam > TABAN_CIPLAK_BUTON:
+        ihlaller.append(
+            "ÇIPLAK BUTON DERİNLİĞİ BÜYÜDÜ: %d > taban %d — dosya listesi "
+            "değişmeden bir dosyanın İÇİNE yeni çıplak buton eklenemez "
+            "(mandal yalnız DÜŞER)." % (ciplak_toplam, TABAN_CIPLAK_BUTON))
 
     yeni = sorted(stilsiz - TABAN_STILSIZ)
     duzelen = sorted(TABAN_STILSIZ - stilsiz)
@@ -367,6 +442,13 @@ def main() -> int:
     for n in notlar:
         print("   · %s" % n)
     print("   · yayılma: %d buton dosyası tarandı, %d stilsiz (taban %d)" % (taranan, len(stilsiz), len(TABAN_STILSIZ)))
+    print("   · SINIF: A sarmalayıcı %d · C sistem %d · B ÇIPLAK %d dosya / "
+          "%d buton (taban %d)"
+          % (len(sinif_A), len(sinif_C), len(sinif_B), ciplak_toplam,
+             TABAN_CIPLAK_BUTON))
+    if ciplak_toplam < TABAN_CIPLAK_BUTON:
+        print("     ⚠ DÜŞÜŞ: %d < taban %d — tabanı AYNI commit'te indir ve "
+              "SEBEBİNİ yaz." % (ciplak_toplam, TABAN_CIPLAK_BUTON))
     if duzelen:
         # 🔴 GEVŞEME ARTIK KIRMIZI (2026-09-07). Eskiden yalnız UYARI basıyordu
         # ve çıkış 0'dı — yani taban süresiz gevşek kalabiliyordu. Bu turda
