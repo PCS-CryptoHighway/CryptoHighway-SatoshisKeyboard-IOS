@@ -592,6 +592,7 @@
 "COST" = "COST";
 "DESCRIPTION" = "DESCRIPTION";
 "lfa.drop.locked.banner" = "DROP LOCKED";
+"lfa.outbox.dropped" = "%d taps didn't count — the line was down too long.";
 "AVAILABLE" = "AVAILABLE";
 "CHAIN COMPLETE" = "CHAIN COMPLETE";
 "CONTINUE" = "CONTINUE";

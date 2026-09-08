@@ -669,6 +669,29 @@ struct LFAPlayView: View {
         // Görsel tur 3 (2026-08-10) — kutlama overlay'i aktifken ambient metin
         // katmanları söner, kapanınca geri gelir. Ayrık overlay olayı (sunum/
         // kapanış) — tap-frekans animasyon yasağına girmez; gesture eklenmedi.
+        // ═══ 20.40 · DÜŞEN VURUŞ SÖYLENİR ═══════════════════════════
+        //
+        // 🔴 KUSUR: bağlantı kopukken atılan vuruşlar kuyrukta birikir; 25 s'yi
+        // aşanlar sunucunun bayatlık kapısını geçemeyeceği için ELENİR. Düşüş
+        // meşru olabilir — ama Release'de tek iz `qd` sayacıydı ve o sayaç
+        // yalnız TELEMETRİYE gidiyordu. Oyuncu "acaba saydı mı?" diye kalıyordu.
+        // Kaybın kendisi değil, kaybın GİZLİ olması kusurdur (F20'nin tanımı).
+        //
+        // ⚠ TON: bu bir kutlama DEĞİL, bir BEYAN. `.loss` tonu, `.silent` ses
+        // (kayıp anına ses eklemek onu olay yapar), `.subtle` büyüklük.
+        // Suçlama yok, aciliyet yok, "tekrar dene" yok — yalnız OLAN ŞEY.
+        .onReceive(RealTimeCenter.shared.lfaOutboxDrops) { dusen in
+            NotificationCenter.default.post(
+                name: .realizePop,
+                object: RealizePayload(
+                    heroText: String(format: AppLocale.t("lfa.outbox.dropped"), dusen),
+                    magnitude: .subtle,
+                    tone: .loss,
+                    accent: Color.colorTextMutedDark,
+                    sound: .silent
+                )
+            )
+        }
         .onReceive(NotificationCenter.default.publisher(for: .achievementCelebrationBegan)) { _ in
             withAnimation(.easeOut(duration: 0.2)) { celebrationDimsAmbient = true }
         }

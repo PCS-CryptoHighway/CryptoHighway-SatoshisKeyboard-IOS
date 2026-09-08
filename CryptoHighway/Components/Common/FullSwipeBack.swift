@@ -1,5 +1,52 @@
 import SwiftUI
 import UIKit
+import ObjectiveC
+
+// MARK: - 20.32 · ÖZEL API KORUMASI
+//
+// Bu dosya tam-ekran geri kaydırmayı UIKit'in KENDİ etkileşimli pop
+// makinesine bağlayarak kurar: `_targets` KVC anahtarı + Objective-C
+// selector'ı `handleNavigationTransition:`. İkisi de PRIVATE API'dir ve
+// kod bugün ikisinin de VAR OLDUĞUNU varsayıyordu.
+//
+// 🔴 Varsayımın bedeli üç yakalanamaz çöküş kapısıdır:
+//   K1  `value(forKey: "_targets")` — anahtar yoksa KVC nil DÖNMEZ,
+//       `NSUnknownKeyException` FIRLATIR. Objective-C istisnası Swift'te
+//       `try` ile yakalanamaz: uygulama düşer.
+//   K2  `value(forKey: "target")` — aynı kapı, ikinci anahtar.
+//   K3  `NSSelectorFromString(...)` bir selector'ı HER ZAMAN üretir; o
+//       selector'ı kimsenin uyguladığını göstermez. Hedef yanıt vermiyorsa
+//       çöküş jest ÇEKİLDİĞİ AN gelir — kuruluma bakan hiçbir log yok.
+//
+// Üçü de "gelecek bir iOS sürümünde" değil, "Apple ivar'ı yeniden
+// adlandırdığı gün" patlar. Kapı: `tools/numbers/tam_kaydirma_kapisi.py`.
+//
+// ⚠ Davranış DEĞİŞMEDİ. Koruma yalnız BAŞARISIZLIK dalına dokunur:
+// eskiden çöküş olan yer artık "jest kurulmaz" (tam-ekran kaydırma gider,
+// ekranın kenarından gelen sistem kaydırması KALIR — oyuncu ekranda mahsur
+// kalmaz). [[feedback_nonfatal_sayilmali]]
+
+/// KVC anahtarını OKUMADAN ÖNCE varlığını kanıtlar — yoksa `nil` döner,
+/// istisna FIRLATMAZ. Sondaj tamamen public API: KVC'nin kendi arama
+/// sırasını (önce erişimci metot, sonra `_<key>` / `<key>` ivar'ı) taklit
+/// eder.
+private func ozelKvc(_ nesne: NSObject, _ anahtar: String) -> Any? {
+    var bulundu = nesne.responds(to: NSSelectorFromString(anahtar))
+    if !bulundu, let sinif: AnyClass = object_getClass(nesne) {
+        for aday in ["_" + anahtar, anahtar] where !bulundu {
+            bulundu = class_getInstanceVariable(sinif, aday) != nil
+        }
+    }
+    guard bulundu else { return nil }
+    return nesne.value(forKey: anahtar)
+}
+
+/// Jest, delegesini ZAYIF tutar; delege ise SwiftUI koordinatöründe yaşar.
+/// Jest `nav.view`e eklendiği için UINavigationController kadar yaşar —
+/// SwiftUI alt-ağacından uzun. Delege önce ölürse jest DELEGESİZ kalır ve
+/// `gestureRecognizerShouldBegin` artık sorulmaz: her yöne sürükleme pop'u
+/// sürmeye başlar. Bu ilişkilendirme iki ömrü EŞİTLER.
+private var kFullSwipeDelegeTutamagi: UInt8 = 0
 
 // MARK: - View Modifier
 
@@ -56,16 +103,29 @@ private final class FullSwipeHelperVC: UIViewController {
             !(nav.view.gestureRecognizers ?? []).contains(where: { $0 is FullSwipePanGesture })
         else { return }
 
+        // K1 · `_targets` — sondajsız okunursa NSUnknownKeyException.
         guard
             let original = nav.interactivePopGestureRecognizer,
-            let targets = original.value(forKey: "_targets") as? [NSObject],
+            let targets = ozelKvc(original, "_targets") as? [NSObject],
             let targetInfo = targets.first,
-            let target = targetInfo.value(forKey: "target")
+            // K2 · `target` — aynı kapı, ikinci anahtar.
+            let target = ozelKvc(targetInfo, "target") as? NSObject
         else { return }
 
+        // K3 · selector ÜRETİLİR ama UYGULANDIĞI garanti değildir. Hedef
+        // yanıt vermiyorsa çöküş kurulumda değil, jest ÇEKİLDİĞİNDE gelir.
         let action = NSSelectorFromString("handleNavigationTransition:")
+        guard target.responds(to: action) else { return }
+
         let pan = FullSwipePanGesture(target: target, action: action)
         pan.delegate = coordinator
+        // Delege ZAYIF tutulur; jest `nav.view` ömrünü paylaşır, koordinatör
+        // SwiftUI ömrünü. İlişkilendirme ikisini eşitler — delegesiz kalan
+        // jest her yöne pop sürerdi.
+        objc_setAssociatedObject(
+            pan, &kFullSwipeDelegeTutamagi, coordinator,
+            .OBJC_ASSOCIATION_RETAIN_NONATOMIC
+        )
         pan.maximumNumberOfTouches = 1
         nav.view.addGestureRecognizer(pan)
     }

@@ -481,6 +481,14 @@ public final class RealTimeService: NSObject {
     public let statePublisher = CurrentValueSubject<State, Never>(.disconnected)
     public let onlineCount = CurrentValueSubject<Int, Never>(0)
     public let errors = PassthroughSubject<Error, Never>()
+    /// 20.40 — KUYRUKTAN DÜŞEN VURUŞ SAYISI (25 s+ eski).
+    ///
+    /// 🔴 NİYE VAR: düşüş MEŞRU olabilir (o kadar uzun kopmada zaten oyun
+    /// oynanmıyor) ama SESSİZ olması meşru değildir. Bugüne dek sayı yalnız
+    /// `FunnelTelemetry.lfaSessionEnd`e gidiyordu — yani TELEMETRİ biliyordu,
+    /// OYUNCU bilmiyordu. Kaybın kendisi değil, kaybın gizli olması kusurdur.
+    /// Ana thread'de yayılır; yalnız `dropped > 0` iken.
+    public let lfaOutboxDrops = PassthroughSubject<Int, Never>()
     public let pnlUpdates = PassthroughSubject<PnlUpdate, Never>()
     public let latestPnlByPosition = CurrentValueSubject<
         [String: Decimal], Never
@@ -893,6 +901,16 @@ public final class RealTimeService: NSObject {
         print("🟢 LFA outbox REPLAY — \(pending.count) tap insan temposuyla"
               + (dropped > 0 ? " (\(dropped) tap 25sn+ eski, düşürüldü)" : ""))
         #endif
+
+        // 20.40 — OYUNCUYA SÖYLE. Release'de tek iz `qd` sayacıydı; oyuncu
+        // "acaba saydı mı?" diye kalıyordu. Yayın YALNIZ kayıp varken çıkar:
+        // sıfır düşüşte hiçbir şey söylemek gürültüdür.
+        if dropped > 0 {
+            let n = dropped
+            DispatchQueue.main.async { [weak self] in
+                self?.lfaOutboxDrops.send(n)
+            }
+        }
 
         replayLocked(pending, index: 0)
     }
@@ -1708,6 +1726,8 @@ public final class RealTimeCenter {
     public func connect() { service.connect() }
     public func disconnect() { service.disconnect() }
     public func lfaOutboxSayaclariniAlVeSifirla(_ completion: @escaping (Int, Int) -> Void) { service.lfaOutboxSayaclariniAlVeSifirla(completion) }
+    /// 20.40 — düşen vuruş yayını (yalnız kayıp varken).
+    public var lfaOutboxDrops: PassthroughSubject<Int, Never> { service.lfaOutboxDrops }
     public func reconnect() { service.reconnect() }
 
     public func subscribePresence() { service.subscribePresence() }

@@ -533,6 +533,7 @@
 "COST" = "MALİYET";
 "DESCRIPTION" = "AÇIKLAMA";
 "lfa.drop.locked.banner" = "DROP KİLİTLİ";
+"lfa.outbox.dropped" = "%d vuruş sayılmadı — bağlantı çok uzun koptu.";
 "AVAILABLE" = "MEVCUT";
 "CHAIN COMPLETE" = "ZİNCİR TAMAMLANDI";
 "CONTINUE" = "DEVAM ET";
