@@ -170,24 +170,33 @@ echo "== 4/4 ZORLA YENİDEN BAŞLAT =="
 xcrun devicectl device process terminate --device "$DEVICE" --bundle-id "$BUNDLE" 2>/dev/null || true
 sleep 1
 if xcrun devicectl device process launch --device "$DEVICE" --terminate-existing "$BUNDLE" > /dev/null 2>&1; then
+  BASLATMA=baslatildi
   echo "== CİHAZ DEPLOY OK — build $CONFIG telefonda çalışıyor =="
-  # ── TALEP-57 DEFTERİ (2026-09-07) ────────────────────────────────────────
-  # Reader'ın sırası: "önce telefona attım bak bakim diyeceksin, ben de baktım
-  # deyince test flight'a da atacaksın." Bugüne kadar bu sıranın hiçbir İZİ
-  # yoktu ⇒ ölçülemiyordu, ve ben bugün 313'ü telefona hiç kurmadan
-  # TestFlight'a gönderdim. İz olmadan kural yoktur.
-  # Yalnız BAŞARILI kurulum yazılır; satır `<build> <ISO>`.
-  BUILD_NO=$(grep -m1 'CURRENT_PROJECT_VERSION = ' \
-    "$(dirname "$0")/../CryptoHighway.xcodeproj/project.pbxproj" \
-    | sed 's/[^0-9]//g')
-  DEFTER="$(dirname "$0")/../tools/numbers/cihaz-kurulum.txt"
-  if [ -n "$BUILD_NO" ]; then
-    echo "$BUILD_NO $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$DEFTER"
-    echo "   ↳ cihaz kurulum defterine yazıldı: build $BUILD_NO"
-  else
-    echo "   ⚠ build numarası okunamadı — deftere YAZILMADI (kapı bunu görecek)"
-  fi
 else
-  echo "⚠ Kurulum BAŞARILI ama başlatma düştü — uygulamayı telefondan aç."
-  exit 1
+  BASLATMA=baslatilamadi
+  echo "⚠ Kurulum BAŞARILI ama BAŞLATMA düştü — uygulamayı telefondan aç."
+  echo "   (sık sebep: profil güveni — Ayarlar › Genel › VPN ve Cihaz Yönetimi)"
 fi
+
+# ── TALEP-57 DEFTERİ (2026-09-07) ──────────────────────────────────────────
+# Reader'ın sırası: "önce telefona attım bak bakim diyeceksin, ben de baktım
+# deyince test flight'a da atacaksın." İz olmadan kural yoktur.
+#
+# 🔴 KURULUM İLE BAŞLATMA AYRI OLGULARDIR (2026-09-08 dersi). Eski hâlde
+# defter YALNIZ başlatma başarılıysa yazılıyordu; başarılı bir KURULUM,
+# BAŞKA bir adım düştüğü için deftere hiç girmiyordu ve kapı "hiç kurulmadı"
+# diyordu. İki farklı düşüş dalı aynı kılığa girerse "bazen düşer" ile "hiç
+# çalışmaz" ayırt edilemez ([[feedback_nonfatal_sayilmali]]).
+# Satır artık ÜÇ alan: `<build> <ISO> <baslatildi|baslatilamadi>`.
+BUILD_NO=$(grep -m1 'CURRENT_PROJECT_VERSION = ' \
+  "$(dirname "$0")/../CryptoHighway.xcodeproj/project.pbxproj" \
+  | sed 's/[^0-9]//g')
+DEFTER="$(dirname "$0")/../tools/numbers/cihaz-kurulum.txt"
+if [ -n "$BUILD_NO" ]; then
+  echo "$BUILD_NO $(date -u +%Y-%m-%dT%H:%M:%SZ) $BASLATMA" >> "$DEFTER"
+  echo "   ↳ cihaz kurulum defterine yazıldı: build $BUILD_NO ($BASLATMA)"
+else
+  echo "   ⚠ build numarası okunamadı — deftere YAZILMADI (kapı bunu görecek)"
+fi
+
+[ "$BASLATMA" = baslatildi ] || exit 1

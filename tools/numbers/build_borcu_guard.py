@@ -170,11 +170,20 @@ def main() -> int:
         print(f"🔴 CİHAZ KURULUM DEFTERİ YOK ({DEFTER.name}) — sıra ölçülemez")
         print("   TALEP-57: önce telefon, sonra TestFlight. Defter olmadan kural yok.")
         return 1
+    # Satır: `<build> <ISO> [baslatildi|baslatilamadi]`. Üçüncü alan
+    # 2026-09-08'de eklendi; ESKİ İKİ ALANLI satırlar başlatılmış sayılır
+    # (o hâlde defter yalnız başarılı başlatmada yazılıyordu).
     kurulanlar = set()
+    baslatilamayan = {}
     for l in DEFTER.read_text(encoding="utf-8").splitlines():
         p = l.split()
         if p and p[0].isdigit():
-            kurulanlar.add(int(p[0]))
+            n = int(p[0])
+            kurulanlar.add(n)
+            if len(p) >= 3 and p[2] == "baslatilamadi":
+                baslatilamayan[n] = p[1]
+            else:
+                baslatilamayan.pop(n, None)
     if not kurulanlar:
         print(f"🔴 VAKUM: {DEFTER.name} hiç kayıt taşımıyor — 0 kayıt bir başarı "
               "değil bir KÖRLÜKTÜR")
@@ -190,6 +199,13 @@ def main() -> int:
     print(f"✅ build borcu YOK — son kod {k_sha} ({k_tarih[:10]}) ≤ "
           f"TestFlight {b_no} {b_sha} ({b_tarih[:10]})")
     print(f"   sıra tamam — build {b_no} telefona da kurulmuş (TALEP-57)")
+    if b_no in baslatilamayan:
+        # Kurulum ile başlatma AYRI olgudur: kurulum bende, başlatma cihazda.
+        # Sessizce yeşil basmak "Reader baktı" demek olurdu — bakamadı.
+        print(f"   ⚠ ama BAŞLATILAMADI ({baslatilamayan[b_no]}) — uygulama "
+              "telefonda kurulu, açılışı cihazda reddedildi.")
+        print("     Sık sebep: profil güveni · Ayarlar › Genel › VPN ve Cihaz "
+              "Yönetimi › geliştirici profiline GÜVEN. READER-EL.")
     return 0
 
 
