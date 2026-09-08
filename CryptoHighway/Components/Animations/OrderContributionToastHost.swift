@@ -59,6 +59,22 @@ struct OrderContributionToastHost: View {
         // Server aynası: OMEGATSU_COMPLETE +1, LFA_DROP +2 (drop varsa).
         let pts = 1 + (result.drop != nil ? 2 : 0)
         pending += pts
+        // EXCLUSION (PK-gorsel-15, 2026-09-08): puan ANINDA birikir, sunum
+        // SESSİZLİĞİ bekler. Düz bir `guard quietForAutoPresent` burada
+        // YANLIŞ olurdu — tetikleyici Omegatsu'nun KENDİSİ, yani o anda
+        // `omegatsuActive == true` ve toast HİÇ görünmezdi (kapıyı kurarken
+        // özelliği öldürmek). `CelebrationExclusion`ın kendi kuralı:
+        // "tören kaybolmaz … SIRAYA giriyor."
+        sunumuDene()
+    }
+
+    /// Sessizlik gelene kadar yeniden dener; puan zaten `pending`de duruyor.
+    private func sunumuDene() {
+        guard pending > 0 else { return }
+        guard CelebrationExclusion.quietForAutoPresent else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { sunumuDene() }
+            return
+        }
         withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { visible = true }
 
         dismissTask?.cancel()
