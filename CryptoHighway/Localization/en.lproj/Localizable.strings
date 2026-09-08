@@ -2116,6 +2116,8 @@
 // ── W5 chrome S/M (2026-08-14) ──
 "menu.row.a11y.sealed" = "Sealed. Earned worlds open later.";
 "menu.identity.tworoads" = "Two roads to a line. Both are long.";
+"menu.identity.guest" = "GUEST";
+"menu.identity.guest.note" = "Your progress lives on this device only.";
 "pulse.source.unreadNotices" = "NOTICES";
 
 /* W7 Y-01k — OrderHub nesri [Ç] + Reader sahne adı [K] (2026-08-14) */

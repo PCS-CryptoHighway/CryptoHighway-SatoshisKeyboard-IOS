@@ -38,6 +38,16 @@ struct SideMenuView: View {
     @State private var sectionsIn = false
     // Ryu Etkisi — açılış "hero-select" anı: doktrin aura'sı + kenar ışık
     // süzülmesi (tek atış her açılışta) + karakter selamı (oturumda bir kez).
+    /// MİSAFİR HÂLİ — chrome'un TEK kalıcı işareti (PK-gorsel-24, 2026-09-08).
+    ///
+    /// 🔴 ÖLÇÜLDÜ: `isGuest`/`isAnonymous` ağaçta 11 dosyada okunuyordu ama
+    /// HİÇBİRİ chrome değildi — ne `MainTabView`, ne `HeaderView`, ne bu
+    /// çekmece. Oyuncu misafir olduğunu hiçbir yerde GÖRMÜYORDU; prod'da
+    /// misafir→kalıcı dönüşüm 0/14 idi.
+    ///
+    /// Kaynak Firebase oturumudur (`isAnonymous`), backend satırı değil —
+    /// `GuestSession`ın kendi notu: *"UI'nin okuyacağı tek gerçek."*
+    @ObservedObject private var guestSession = GuestSession.shared
     @State private var headerAura: CGFloat = 0   // MLBB main-hero presence (avatar ardı bloom)
     @State private var edgeSweep: CGFloat = 0    // DI panel-open ışığı (kenar çizgisi süzülmesi)
     @MainActor private static var greetedThisSession = false
@@ -605,6 +615,30 @@ struct SideMenuView: View {
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color(hex: "E6EEF0"))
                     .lineLimit(1)
+
+                // MİSAFİR HÂLİ — kimlik satırının ÜSTÜNDE, çünkü söylediği
+                // şey unvandan önce gelir: bu ilerleme henüz kimseye ait
+                // değil, bu CİHAZA ait.
+                //
+                // ⚠ ROZET ALTIN DEĞİL, BİLEREK. brandGold KAZANILMIŞ olana
+                // ayrılmıştır ([[feedback_protected_lfacard_pop]] komşusu
+                // kural: kazanılmamış işaret altın taşıyamaz). Misafirlik bir
+                // kazanım değil bir HÂLDİR — nötr krom taşır.
+                //
+                // ⚠ VE BASKI DİLİ YOK: geri sayım yok, sahte kıtlık yok,
+                // "hemen bağla" emri yok. Söylenen tek şey OLGU — ilerlemenin
+                // nerede yaşadığı. Yol zaten sağdaki chevron'da (Profil →
+                // hesap bağlama); ikinci bir CTA baskı olurdu.
+                if guestSession.isGuestSession {
+                    BrandChip(
+                        AppLocale.t("menu.identity.guest"),
+                        accent: Color.colorTextMutedDark2
+                    )
+                    Text(AppLocale.t("menu.identity.guest.note"))
+                        .font(.inter(normalize(9), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .lineLimit(2)
+                }
 
                 // Kimlik satırı: kazanılmış unvan brandGold kapsül;
                 // ilerleme/henüz-yok mono eyebrow (hat aksanında).

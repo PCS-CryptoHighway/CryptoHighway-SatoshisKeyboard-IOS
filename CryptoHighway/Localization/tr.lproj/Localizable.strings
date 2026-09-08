@@ -2072,6 +2072,8 @@
 // ── W5 chrome S/M (2026-08-14) ──
 "menu.row.a11y.sealed" = "Mühürlü. Kazanılan dünyalar sonra açılır.";
 "menu.identity.tworoads" = "Hatta giden iki yol var. İkisi de uzun.";
+"menu.identity.guest" = "MİSAFİR";
+"menu.identity.guest.note" = "İlerlemen yalnız bu cihazda yaşıyor.";
 "pulse.source.unreadNotices" = "BİLDİRİMLER";
 
 /* W7 Y-01k — OrderHub nesri [Ç]; reader.loading.title [K] — kanonik sahne
