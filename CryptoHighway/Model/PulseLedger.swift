@@ -27,7 +27,15 @@ import UIKit
 /// count(kategori) = Σ(cocuk yapraklar) — red-dot kanonunun yaprak-tek-giris
 /// kurali ("her ust dugum cocuklarinin istatistigidir").
 enum PulseCategory: String, CaseIterable {
-    /// Daily Return + Quest board + Daily Challenge (Activity-Hub akordiyonu).
+    /// Daily Return + Quest board (Activity-Hub akordiyonu).
+    ///
+    /// 🔴 BU YORUM KODU YALANLIYORDU (2026-09-08, indeks:26.38): eskiden
+    /// "+ Daily Challenge" yazıyordu, ama `PulseKey.category` onu `.daily`ye
+    /// koyuyor. Yani çekmecede Daily Challenge'ın rozeti Activity-Hub'da
+    /// DEĞİL Daily akordiyonunda yanıyor. Yorum bir KAYITTIR; kodu
+    /// yalanlayan kayıt, bir sonraki okuyucuyu yanlış yere gönderir
+    /// ([[feedback_yorum_kodu_taklit_eder]] tersinden: bu kez yorum kodu
+    /// taklit etmiyor, ONA AYKIRI konuşuyordu).
     case activityHub
     /// Highway Pass + Live Events (Daily akordiyonu).
     case daily
@@ -326,6 +334,23 @@ final class PulseLedger: ObservableObject {
 
     /// Activity'ye katlanan claim sayisi (DailyReturn + Quest + DailyChallenge)
     /// — ekonomi-guard #1: birden cok sinyal TEK sayi rozetine katlanir.
+    ///
+    /// ⚠ BU KÜME `count(.activityHub)` İLE AYNI DEĞİLDİR VE OLMAMALIDIR —
+    /// iki AYRI soruyu cevaplıyorlar ve fark bilerektir (2026-09-08):
+    ///
+    ///   · `activityFoldCount`  → "Activity'ye GİDEREK ne toplayabilirim?"
+    ///     Daily Challenge buraya GİRER çünkü `ActivityView`de kendi kartı
+    ///     var (`DailyChallengeActivityCard`). Sekme rozetinin sözü budur:
+    ///     noktaya basan oyuncu Activity'de aradığını BULUR.
+    ///
+    ///   · `count(.activityHub)` → "çekmecenin HANGİ akordiyonu rozet taşır?"
+    ///     Daily Challenge oraya girmez; onun satırı Daily akordiyonunda.
+    ///
+    /// Bu fark yazılmadan duruyordu ve üç yüzey üç farklı sayı gösteriyordu.
+    /// Sayıların farklı olması kusur DEĞİL; farkın SEBEPSİZ olması kusurdu —
+    /// bir sonraki tur birini "yanlış" sanıp ötekine eşitlerdi ve nokta
+    /// YANLIŞ KAPIYI göstermeye başlardı (aynı dosyanın `reforgeTrial` için
+    /// bir kez düzelttiği kusur).
     var activityFoldCount: Int {
         count(.dailyReturn) + count(.questBoard) + count(.dailyChallenge)
     }
