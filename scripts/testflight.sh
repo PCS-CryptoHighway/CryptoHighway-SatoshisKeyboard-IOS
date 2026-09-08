@@ -369,17 +369,44 @@ if [ -f "scripts/.asc-auth.env" ]; then
   fi
 fi
 rm -rf "$WORK/out-$BUILD"
+# 🔴 HAM ÇIKTI TARİHLİ DOSYADA KALIR (2026-09-08). Eskiden `| tail -8` tam
+# çıktıyı ÇÖPE atıyordu ve düşüşün sebebi sonradan okunamıyordu; kapı
+# düşünce kanıt imha ediliyordu ([[feedback_kapi_kanit_imha]]).
+LOGDIR="$(dirname "$0")/../tools/numbers/teslim-log"
+mkdir -p "$LOGDIR"
+EXPORT_LOG="$LOGDIR/export-$BUILD-$(date -u +%Y%m%dT%H%M%SZ).txt"
 set +e
 xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportOptionsPlist "$PLIST" \
-  -exportPath "$WORK/out-$BUILD" -allowProvisioningUpdates "${AUTH_ARGS[@]}" 2>&1 | tail -8
-EXPORT_RC=${PIPESTATUS[0]}
+  -exportPath "$WORK/out-$BUILD" -allowProvisioningUpdates "${AUTH_ARGS[@]}" \
+  > "$EXPORT_LOG" 2>&1
+EXPORT_RC=$?
 set -e
+tail -8 "$EXPORT_LOG"
 
 echo "== 3/3 sonuç =="
 if [ "$EXPORT_RC" != "0" ]; then
   echo "🔴 EXPORT DÜŞTÜ (exit $EXPORT_RC) — build $BUILD YÜKLENMEDİ."
-  echo "   'Failed to Use Accounts' görüyorsan: scripts/.asc-auth.env kur"
-  echo "   (ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_PATH) ya da Xcode'da hesaba gir."
+  echo "   ham çıktı: $EXPORT_LOG"
+  # 🔴 SEBEP TAHMİN EDİLMEZ, APPLE'IN KENDİ KODUNDAN SINIFLANDIRILIR.
+  # Eskiden HER düşüşe tek bir tanı basılıyordu ("Failed to Use Accounts →
+  # .asc-auth.env kur"). 2026-09-08'de düşüş kimlikle İLGİSİZDİ — kimlik
+  # satırı aynı koşuda ÇALIŞTI — ve yanlış tanı beni ASC anahtarlarını
+  # kovalamaya gönderdi. Her düşüş dalı KENDİ adıyla anılır
+  # ([[feedback_nonfatal_sayilmali]]).
+  if grep -q "90382\|Upload limit reached" "$EXPORT_LOG"; then
+    echo "   ⛔ SEBEP: APPLE GÜNLÜK YÜKLEME KOTASI DOLDU (90382)."
+    echo "      Bu bir arıza DEĞİL bir SINIR. Kimlik/imza sorunu YOK."
+    echo "      ⇒ PARK-ARAC. Kota ~1 gün sonra resetlenir; telefona kurulum"
+    echo "        etkilenmez (T21: telefon devam eder, TestFlight karardır)."
+  elif grep -qi "Failed to Use Accounts\|authentication\|Unable to authenticate" "$EXPORT_LOG"; then
+    echo "   ⛔ SEBEP: KİMLİK. scripts/.asc-auth.env kur"
+    echo "      (ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_PATH) ya da Xcode'da hesaba gir."
+  elif grep -qi "provisioning\|code sign\|signing certificate" "$EXPORT_LOG"; then
+    echo "   ⛔ SEBEP: İMZA/PROFİL. Distribution sertifikası ya da profil eksik."
+  else
+    echo "   ⛔ SEBEP SINIFLANDIRILAMADI — uydurma tanı YOK."
+    echo "      Ham dosyayı oku: $EXPORT_LOG"
+  fi
   exit 1
 fi
 if [ "$DEST" = "export" ]; then

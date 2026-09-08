@@ -115,8 +115,36 @@ def main() -> int:
     k_tarih, k_sha, k_konu = kod
     b_tarih, b_sha, b_konu, b_no = build
 
+    # ═══ T21 (Reader, 2026-09-08) — İKİ YARI AYRILDI ═══════════════════
+    #
+    # Reader'ın cümlesi: *"spam yapma artik manuel olarak build isini biz
+    # limite takilmamak icin disiplinli olalim spam yapar gibi build
+    # basmayalim ama telefona atabilirsin ayni wifiden yeni buildleri."*
+    #
+    # SEBEP ÖLÇÜLDÜ: 2026-09-08'de tek günde 330-334 yüklendi ve 335 Apple
+    # tarafından REDDEDİLDİ (`code = 90382, Upload limit reached`). Kotayı
+    # dolduran şey bir arıza değil BU KAPININ KENDİSİYDİ: T16'yı "her turda
+    # bir build" diye uyguluyordum ve kapı beni buna zorluyordu.
+    #
+    # ⇒ ZORUNLULUK ARTIK TELEFONDA. Kod inince cihaza kurulur — ölçüsü
+    #   `cihaz-kurulum.txt`. TestFlight borcu RAPORLANIR ama BLOKLAMAZ;
+    #   yükleme ayrı bir karardır. Bir kapı, sahibinin YASAKLADIĞI davranışa
+    #   zorluyorsa kapı yanlıştır.
     if k_tarih > b_tarih:
-        print("🔴 BUILD BORCU — oyuncuya inmemiş kod var")
+        son = None
+        for satir in DEFTER.read_text(encoding="utf-8").splitlines():
+            p = satir.split()
+            if p and p[0].isdigit() and (len(p) < 3 or p[2] != "baslatilamadi"):
+                son = int(p[0])
+        if son is not None and son > b_no:
+            print("✅ TELEFON BORCU YOK — son kod %s (%s) telefonda: build %d"
+                  % (k_sha, k_tarih[:10], son))
+            print("   ⓘ TestFlight'ta en son build %d var; %d telefonda ama "
+                  "HENÜZ YÜKLENMEDİ." % (b_no, son))
+            print("   T21: yükleme SPAM DEĞİL KARARDIR — bu satır bir borç "
+                  "değil bir DURUM bildirimidir.")
+            return 0
+        print("🔴 TELEFON BORCU — oyuncuya inmemiş kod var")
         print(f"   · son KOD commit'i   {k_sha} {k_tarih[:16]}  {k_konu[:64]}")
         print(f"   · son BUILD commit'i {b_sha} {b_tarih[:16]}  TestFlight {b_no}")
         print("\n   TALEP-52 (Reader, 3 kez): \"sürekli hem telefona hem de test")
