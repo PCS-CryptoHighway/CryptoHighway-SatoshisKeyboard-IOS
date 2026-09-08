@@ -89,7 +89,21 @@ YAYILMA_KOVALARI = ["View", "Components", "NewComponents"]
 #    ikincil basamağı (`ScaleButtonStyle` 0.95) aldı; mühürlü kardeş tipe
 #    dokunulmadı. Dosya artık `.buttonStyle(` taşıdığı için sayımdan
 #    tamamen düşüyor — bu yüzden düşüş 1 değil 2.
-TABAN_CIPLAK_BUTON = 120
+# 🔻 120 → 117 (2026-09-08): `Components/CryptoMarket/ActionButton.swift`
+#    TAMAMEN kapatıldı — Market'in Short/Action/Long üçlüsü, yani oyuncunun
+#    POZİSYON AÇTIĞI yer. Üçünde de ne haptik ne görsel basılma vardı.
+#    Görsel basılma KAPSAYICIYA uygulandı (SwiftUI environment kalıtımı) —
+#    üç ayrı satır yerine tek doğru yer.
+#
+# ⚠ KISMİ DÜZELTME TABANI İNDİRMEZ. Dosya-seviyesi test (`.buttonStyle(`
+#    geçiyor mu) üç butonlu bir dosyada BİR butonu stillendirince dosyayı
+#    sayımdan tamamen düşürür ⇒ AŞIRI KREDİ. Düşüş ancak dosyanın TÜM
+#    çıplak butonları kapandığında yazılır. (Buton-başına sayım denendi ve
+#    geri alındı — gerekçesi `_ciplak_sayisi`in üstünde.)
+MUHUR_ISARETI = re.compile(
+    r"MÜHÜR|MUHUR|ÇAĞRISIZ|CAGRISIZ|his:\[YOK\]|SÖKÜLDÜ|SOKULDU", re.I)
+
+TABAN_CIPLAK_BUTON = 117
 
 # `Button` sarmalayıcıları — stilini kendi taşırlar.
 SARMAL_DESEN = (r"\b(CustomButton|RDLInfoButton|NewActionButton|ProActionPanel|"
@@ -116,7 +130,6 @@ TABAN_STILSIZ = {
     "Components/Common/ImageButton.swift",
     "Components/Common/SecondaryTextButton.swift",
     "Components/Common/UnderlineButton.swift",
-    "Components/CryptoMarket/ActionButton.swift",
     "Components/CryptoMarket/CandleStickGraph.swift",
     "Components/CryptoMarket/CloseBearBullButton.swift",
     "Components/CryptoMarket/CustomRoundedTextField.swift",
@@ -373,6 +386,29 @@ def main() -> int:
                         break
         return out
 
+    # 🔴 BUTON-BAŞINA SAYIM DENENDİ VE GERİ ALINDI (2026-09-08) — kayda
+    # geçer, çünkü aynı fikir yarın yeniden akla gelir.
+    #
+    # SORUN GERÇEK: dosya-seviyesi test (`".buttonStyle(" not in g`) ÜÇ
+    # butonlu bir dosyada BİR butonu stillendirince dosyayı sayımdan tamamen
+    # düşürüyor ⇒ mandal 3 birim AŞIRI KREDİ veriyor.
+    #
+    # AMA ÇÖZÜM DAHA KÖTÜ ÇIKTI: her butonun KENDİ zincirine bakınca sayı
+    # 120 → **351**'e fırladı. Sebep SwiftUI'ın kendisi — `.buttonStyle()`
+    # bir KAPSAYICIYA uygulandığında ENVIRONMENT üzerinden içindeki TÜM
+    # butonlara miras kalır:
+    #     VStack { Button {…}; Button {…} }.buttonStyle(ScaleButtonStyle())
+    # Burada iki butonun da kendi zincirinde `.buttonStyle(` YOKTUR ama
+    # ikisi de STİLLİDİR. Yani 351'in çoğu YANLIŞ POZİTİF.
+    #
+    # Regex, SwiftUI'ın environment kalıtımını modelleyemez. Ölçemediğim
+    # şeye kapı koymak kapıyı değersizleştirir (`three_senses`in IŞIK sütunu
+    # için yazdığı kuralın aynısı). Dosya-seviyesi test KABA ama YÖNÜ
+    # DOĞRU: kalıtımı tolere eder.
+    #
+    # ⚠ AŞIRI KREDİ RİSKİ KAPANMADI, GÖRÜNÜR KILINDI: bir dosyayı kısmen
+    # düzeltip tabanı indirmek YASAK — düşüş ancak dosyanın TÜM çıplak
+    # butonları kapandığında yazılır. Bu kural taban defterinde durur.
     def _ciplak_sayisi(kod):
         """Sistem bloklarının DIŞINDA kalan `Button` sayısı."""
         sistem = _sistem_araliklari(kod)
@@ -446,6 +482,34 @@ def main() -> int:
           "%d buton (taban %d)"
           % (len(sinif_A), len(sinif_C), len(sinif_B), ciplak_toplam,
              TABAN_CIPLAK_BUTON))
+    # D · ÖLÜ ADAYLARI — RAPOR, ÇIKARMA DEĞİL (2026-09-08).
+    # B'nin içinde ilk 40 satırında mühür/çağrısızlık işareti taşıyan dosyalar
+    # var (ör. `ArrowHeader`: *"his:[YOK] — tip ÇAĞRISIZ … bu dokunuş hiç
+    # yaşanmıyor"*). Onlara stil eklemek ölü koda emek harcamaktır.
+    # ⚠ AMA SAYIDAN DÜŞÜLMEZ: mührün kapsamı TİPTİR, dosya DEĞİL
+    # ([[feedback_muhur_kapsami_tiptir]]) — aynı dosyada canlı bir kardeş tip
+    # olabilir. Bu satır bir İŞ LİSTESİ ipucudur, bir af değil.
+    d_adayi = [r for r, _ in sinif_B
+               if MUHUR_ISARETI.search(
+                   "\n".join(
+                       open(os.path.join(SWIFT_KOK, r), encoding="utf-8",
+                            errors="ignore").read().split("\n")[:40]))]
+    # 🔴 RAPOR SESSİZCE KAYBOLAMAZ (mutasyon MA2c bunu gösterdi): deseni
+    # bozduğumda D satırı yok oldu ve kapı YEŞİL kaldı. Bir raporun
+    # BAŞARISIZLIĞI başarısıyla aynı şekle sahip olamaz
+    # ([[feedback_vakum_basari]]). Mühürlü dosyaların VAR OLDUĞU biliniyor;
+    # desen HİÇBİRİNİ bulmuyorsa desen kırılmıştır.
+    if not d_adayi:
+        ihlaller.append(
+            "VAKUM: D adayı sıfır — mühür deseni hiçbir dosyada eşleşmiyor. "
+            "Bu depoda mühürlü/çağrısız tipler VAR (ör. `ArrowHeader`: "
+            "'his:[YOK] — tip ÇAĞRISIZ'); desen bozulmuş olmalı.")
+        print("🔴 BUTON MERDİVENİ İHLALİ: %d\n" % len(ihlaller))
+        for i in ihlaller:
+            print("   ✕ %s" % i)
+        return 1
+    print("   · D ADAYI (mühür/çağrısızlık işareti, SAYIDAN DÜŞÜLMEDİ): %d"
+          % len(d_adayi))
     if ciplak_toplam < TABAN_CIPLAK_BUTON:
         print("     ⚠ DÜŞÜŞ: %d < taban %d — tabanı AYNI commit'te indir ve "
               "SEBEBİNİ yaz." % (ciplak_toplam, TABAN_CIPLAK_BUTON))
