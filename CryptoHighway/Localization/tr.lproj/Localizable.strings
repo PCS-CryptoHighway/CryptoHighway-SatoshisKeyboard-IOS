@@ -412,7 +412,6 @@
 
 //CaravanSection
 "Virtual content only — no real-world value." = "Sadece sanal içerik — gerçek dünya değeri yok.";
-"Marketplace coming soon. Earn items through drops — free for all." = "Marketplace yakında. Drop'lardan eşya kazan — herkese ücretsiz.";
 "P1X is earned by playing — never sold. Play daily to grow." = "P1X oynayarak kazanılır — asla satılmaz. Her gün oyna, büyüt.";
 "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge maliyeti. Eşit-seviye kurban + 5 Boost Scroll = %100 garantili.";
 
@@ -489,7 +488,6 @@
 "No refinable items yet" = "Henüz reforge edilebilir eşya yok";
 "Earn them via Omegatsu drops or subscription rewards." = "Omegatsu drop'lardan veya abonelik ödüllerinden kazan.";
 "Earned in Gameplay" = "Oyunda Kazanılır";
-"Coming Soon" = "Yakında";
 "Inventory Empty" = "Envanter Boş";
 "Add TPSL" = "TP/SL Ekle";
 "Game Reminders" = "Oyun Hatırlatıcıları";
@@ -703,7 +701,6 @@
 "Sign out / Delete account" = "Çıkış yap / Hesabı sil";
 "Size" = "Boyut";
 "Solo" = "Solo";
-"Soon" = "Yakında";
 "Sound Effects" = "Ses Efektleri";
 "Start your daily streak to unlock rewards." = "Ödüllerin kilidini açmak için günlük streak'ini başlat.";
 "Stop Loss" = "Stop Loss";
@@ -955,7 +952,6 @@
 "Legendary — Ancient / Primal" = "Efsanevi — Ancient / Primal";
 "0.0009%." = "%0,0009.";
 "Quantum Reforge" = "Quantum Reforge";
-"There is always a 100% path" = "Her zaman %100 bir yol var";
 "Probability First" = "Önce Olasılık";
 "Reforge shows the exact rate before you commit. Cost fixed per level." = "Reforge, sen taahhüt etmeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
 "Guaranteed Path" = "Garantili Yol";
@@ -1601,7 +1597,7 @@
 "orders.firstToStand" = "Nöbeti sen tutuyorsun — ilk ayakta duran";
 "orders.threeOrders" = "ÜÇ TARİKAT";
 "orders.joinRequirement" = "Bir Order'a katılmak için doktrin kazan.";
-"orders.comingSoon" = "Order'lar yakında";
+"orders.sealed.title" = "Mühürlü.";
 "orders.belong" = "Doktrinine ait ol. Birlikte yüksel.";
 
 /* C9 lock-step. Kanonik adlar korunur, anlatan her cümle çevrilir. */
@@ -2396,7 +2392,7 @@
 "purchase.compare.sub" = "İlk verilen + aylık yenileme dökümü · uyumluluk notları";
 "purchase.pathVow.neutral" = "Bu bir satın alma değil — yola verdiğin sözdür. Yüksel, dünya adını öğrensin.";
 "purchase.gold.what" = "GOLD NEDİR?";
-"purchase.gold.body" = "İkincil para birimi. Reforge maliyeti ve pazar için kullanılır. P1X oynayarak KAZANILIR — asla satılmaz.";
+"purchase.gold.body" = "İkincil para birimi. Reforge maliyeti ve pazar için kullanılır. P1X asla satılmaz — oyunda kazanılır.";
 "purchase.drop.title" = "LASER FOCUS AGAIN DROP ORANLARI";
 "purchase.drop.sub" = "Her 3,7 sn'lik Omegatsu şunu düşürebilir:";
 "purchase.drop.common.sub" = "Gold, Scroll";
@@ -2428,7 +2424,7 @@
 "purchase.vip.lifetimeMax" = "%@ ömür boyu puan · MAX";
 "purchase.vip.lifetimeNone" = "%@ · ömür boyu puan";
 "purchase.path.title" = "%@ YOLU";
-"purchase.path.doctrineFallback" = "Bir doktrin kuşan, bütün dünya cevap versin. Üstündeki yaldız oynayarak KAZANILIR — asla satın alınmaz.";
+"purchase.path.doctrineFallback" = "Bir doktrin kuşan, bütün dünya cevap versin. Üstündeki yaldız asla satın alınmaz — oyunda kazanılır.";
 "purchase.path.walked" = "Bu bir satın alma değil — %@ bu yolu zaten yürüdü. Dünya bunu hatırlıyor.";
 "purchase.path.dayStreak" = "GÜNLÜK STREAK";
 "purchase.path.dayStreakGain" = "GÜNLÜK STREAK · +%@";

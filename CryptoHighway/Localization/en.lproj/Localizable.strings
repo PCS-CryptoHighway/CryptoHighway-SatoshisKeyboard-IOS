@@ -448,7 +448,6 @@
 "Rare — Standard +0" = "Rare — Standard +0";
 "Epic — Any Item +3" = "Epic — Any Item +3";
 "Legendary — Ancient / Primal" = "Legendary — Ancient / Primal";
-"There is always a 100% path" = "There is always a 100% path";
 "Probability First" = "Probability First";
 "Reforge shows the exact rate before you commit. Cost fixed per level." = "Reforge shows the exact rate before you commit. Cost fixed per level.";
 "Guaranteed Path" = "Guaranteed Path";
@@ -471,7 +470,6 @@
 
 //CaravanSection
 "Virtual content only — no real-world value." = "Virtual content only — no real-world value.";
-"Marketplace coming soon. Earn items through drops — free for all." = "Marketplace coming soon. Earn items through drops — free for all.";
 "P1X is earned by playing — never sold. Play daily to grow." = "P1X is earned by playing — never sold. Play daily to grow.";
 "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Reforge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.";
 
@@ -549,7 +547,6 @@
 "No refinable items yet" = "No refinable items yet";
 "Earn them via Omegatsu drops or subscription rewards." = "Earn them via Omegatsu drops or subscription rewards.";
 "Earned in Gameplay" = "Earned in Gameplay";
-"Coming Soon" = "Coming Soon";
 "Inventory Empty" = "Inventory Empty";
 "Add TPSL" = "Add TPSL";
 "Game Reminders" = "Game Reminders";
@@ -764,7 +761,6 @@
 "Sign out / Delete account" = "Sign out / Delete account";
 "Size" = "Size";
 "Solo" = "Solo";
-"Soon" = "Soon";
 "Sound Effects" = "Sound Effects";
 "Start your daily streak to unlock rewards." = "Start your daily streak to unlock rewards.";
 "Stop Loss" = "Stop Loss";
@@ -1652,7 +1648,7 @@
 "orders.firstToStand" = "You hold the watch — the first to stand";
 "orders.threeOrders" = "THE THREE ORDERS";
 "orders.joinRequirement" = "Earn a doctrine to join an Order.";
-"orders.comingSoon" = "Orders coming soon";
+"orders.sealed.title" = "Sealed.";
 "orders.belong" = "Belong to your doctrine. Rise together.";
 
 /* C9 erimesi (2026-08-13) — ACTIVITY YÜZEYLERİ.
@@ -1896,7 +1892,7 @@
 "wallet.barbell.benefits.body" = "• Protects your P1X balance from big losses\n• Teaches resource management\n• Forces strategic thinking about which moves to make\n• Balances safety with opportunity";
 "wallet.barbell.why.title" = "Why It Matters";
 "wallet.barbell.why.body" = "The Barbell Strategy adds depth to gameplay by making every decision meaningful. Choose wisely — your P1X depends on it!";
-"wallet.barbell.positioning" = "Real prices. Simulated money. Real discipline.";
+"wallet.barbell.positioning" = "Real prices. Fake money. Real discipline.";
 "lfa.mode.group.play" = "PLAY";
 "lfa.mode.group.manage" = "MANAGE";
 "empty.market.title.filtered" = "Nothing Matches";
@@ -1911,7 +1907,7 @@
 
 // ── 66-kalem W2 (2026-08-14): Z zinciri — bağ halkaları ──
 "celebrate.drop.earned" = "earned";
-"pro.sim.positioning" = "Real prices. Simulated money. The decisions are yours.";
+"pro.sim.positioning" = "Real prices. Fake money. The decisions are yours.";
 "trade.barbell.offTitle" = "Barbell Strategy is OFF";
 "trade.barbell.offBody" = "Turn it ON in your Wallet to open positions. 10% action pool, 90% protected.";
 "trade.barbell.goWallet" = "Go to Wallet";
@@ -2458,7 +2454,7 @@
 "purchase.compare.sub" = "First-grant + monthly renewal breakdown · compliance notes";
 "purchase.pathVow.neutral" = "Not a purchase — your commitment to the path. Ascend, and the world learns your name.";
 "purchase.gold.what" = "WHAT IS GOLD?";
-"purchase.gold.body" = "Secondary currency. Used for Reforge cost + marketplace. P1X is earned in play — never sold.";
+"purchase.gold.body" = "Secondary currency. Used for Reforge cost + marketplace. P1X is never sold — earned in play.";
 "purchase.drop.title" = "LASER FOCUS AGAIN DROP RATES";
 "purchase.drop.sub" = "Each 3.7s Omegatsu can drop:";
 "purchase.drop.common.sub" = "Gold, Scrolls";
@@ -2490,7 +2486,7 @@
 "purchase.vip.lifetimeMax" = "%@ lifetime pts · MAX";
 "purchase.vip.lifetimeNone" = "%@ · lifetime pts";
 "purchase.path.title" = "THE %@'S PATH";
-"purchase.path.doctrineFallback" = "Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought.";
+"purchase.path.doctrineFallback" = "Wear a doctrine and the whole world answers. The gild on it is never bought — earned in play.";
 "purchase.path.walked" = "Not a purchase — the path the %@ has already walked. The world remembers it.";
 "purchase.path.dayStreak" = "DAY STREAK";
 "purchase.path.dayStreakGain" = "DAY STREAK · +%@";

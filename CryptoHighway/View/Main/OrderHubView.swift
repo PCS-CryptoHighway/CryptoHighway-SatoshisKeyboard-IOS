@@ -1316,7 +1316,7 @@ private struct OrderDarkPromise: View {
                     .shadow(color: accent.glowShadow(), radius: normalize(7))
             }
             VStack(spacing: normalizeHeight(10)) {
-                Text(AppLocale.t("orders.comingSoon"))
+                Text(AppLocale.t("orders.sealed.title"))
                     .font(.dmSans(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                 Text(AppLocale.t("orders.belong"))
