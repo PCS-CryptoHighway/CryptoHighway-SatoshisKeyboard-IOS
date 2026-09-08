@@ -58,6 +58,7 @@ Kullanım: python3 tools/numbers/toren_yaz_oku_guard.py [--kok DIZIN]
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -261,6 +262,55 @@ def main() -> int:
                 "\"bekleyecek olan diğerleridir\" gerekçesi ÇÜRÜK; host ya okumalı ya da "
                 "bayrağı kaldırmalı (boşluğa ilan)."
             )
+
+    # ══ YASA 4 · KAFESİN TEPESİ MANDALLI (2026-09-08, PK-gorsel-16) ═══════
+    #
+    # 🔴 KUSUR NEYDİ — VE İDDİA KORUNAN DOSYANIN İÇİNDE YAZILIYDI.
+    # `PurchaseAscensionHost` bayrağı YAZIYOR ama OKUMUYOR; bu bilinçli ve
+    # gerekçesi ölçülerek yazılmış (okuma eklemek töreni HİÇ İNDİRMEZ:
+    # `moneySurfaceActive` ekran açıkken yanıyor, `.purchaseAscension` o
+    # sırada post ediliyor; ayrıca karşılıklı bekleme ÇEVRİM kurardı).
+    # Ve o gerekçe şunu İDDİA EDİYORDU:
+    #     "KAPI: toren_yaz_oku_guard.py bu gerekçenin silinmesini VE bize yol
+    #      veren okuyucuların yok olmasını kırmızıya çevirir."
+    #
+    # 2026-09-08'de MUTASYONLA ÖLÇÜLDÜ: çevirmiyordu. Gerekçe silindi → yeşil.
+    # Yol veren okuyucu 6'dan 5'e düştü → yeşil. Yazma tamamen kalktı → yeşil.
+    # Yani korunan dosya, kendisini koruduğu söylenen kapı hakkında YANLIŞ bir
+    # şey söylüyordu ([[feedback_dolu_alan_dogru_deger_degil]]: alan dolu,
+    # değer bozuk). Bu blok o iddiayı DOĞRU hâle getirir.
+    TEPE_DOSYA = IOS_KOK / "CryptoHighway/Components/Animations/PurchaseAscensionHost.swift"
+    TEPE_BAYRAK = "purchaseAscensionActive"
+    TEPE_CAPA = "NEDEN OKUMUYOR"
+    TEPE_TABAN = Path(__file__).with_name("toren_tepe_taban.json")
+
+    if not TEPE_DOSYA.exists():
+        ihlaller.append(
+            f"YASA 4 · kafesin tepesi ({TEPE_DOSYA.name}) DİSKTE YOK — muafiyetin öznesi "
+            "kayboldu; bu blok kaldırılmalı ya da dosya geri gelmeli.")
+    else:
+        tepe_ham = TEPE_DOSYA.read_text(encoding="utf-8", errors="replace")
+        if TEPE_CAPA not in tepe_ham:
+            ihlaller.append(
+                f"YASA 4 · GEREKÇE KAYIP: {TEPE_DOSYA.name} artık `{TEPE_CAPA}` çapasını "
+                "taşımıyor. Yaz-ama-okuma muafiyeti YALNIZ yazılı gerekçeyle yaşar.")
+        if f"{TEPE_BAYRAK} = true" not in tepe_ham:
+            ihlaller.append(
+                f"YASA 4 · TEPE İLAN ETMİYOR: {TEPE_DOSYA.name} `{TEPE_BAYRAK} = true` "
+                "yazmıyor. Kafesin tepesi ilan etmezse altı okuyucu boşluğa bakar.")
+        okuyanlar = {p for p in tum_okuma.get(TEPE_BAYRAK, set())
+                     if p.name != TEPE_DOSYA.name}
+        n_okur = len(okuyanlar)
+        taban = json.loads(TEPE_TABAN.read_text(encoding="utf-8")) if TEPE_TABAN.exists() else None
+        if taban is None:
+            TEPE_TABAN.write_text(json.dumps({"yolVerenOkuyucu": n_okur}, ensure_ascii=False,
+                                             indent=1) + "\n", encoding="utf-8")
+            print(f"ⓘ YASA 4 TABANI DOĞDU: yol veren okuyucu {n_okur}")
+        elif n_okur < taban["yolVerenOkuyucu"]:
+            ihlaller.append(
+                f"YASA 4 · YOL VEREN OKUYUCU AZALDI: taban {taban['yolVerenOkuyucu']}, "
+                f"şimdi {n_okur}. Tek yönlü kafesin tepesi, kendisine yol verenler "
+                "eridikçe anlamını kaybeder — muafiyetin DAYANAĞI budur.")
 
     if ihlaller:
         print(f"🔴 TÖREN BAYRAĞI PROTOKOLÜ KIRIK: {len(ihlaller)}\n")
