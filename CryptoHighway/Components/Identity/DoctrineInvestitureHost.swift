@@ -232,6 +232,7 @@ struct DoctrineInvestitureHost: View {
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 4)
         )
         .onTapGesture { dismiss() }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
         .onDisappear {
             // Güvenlik ağı — view herhangi bir yolla söküldüyse bayrak sızmasın.
             CelebrationExclusion.doctrineInvestitureActive = false

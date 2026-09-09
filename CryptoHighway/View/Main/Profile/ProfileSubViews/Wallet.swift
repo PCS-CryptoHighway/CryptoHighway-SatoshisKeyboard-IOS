@@ -871,6 +871,7 @@ struct Wallet: View {
                 showRealizeSheet = true
             }
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
     }
 
     // MARK: - CryptoMarket Realize Sheet

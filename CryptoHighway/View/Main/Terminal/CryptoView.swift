@@ -178,6 +178,7 @@ struct CryptoView: View {
                                         hapticFeedback(style: .medium)
                                         showRealizeSheet = true
                                     }
+                                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                             }
 
                             TimeSelect(

@@ -47,6 +47,7 @@ struct DropMultiplierLockedOverlayHost: View {
                     // (Color background yok, allowsHitTesting kaldırıldı).
                     .contentShape(Rectangle())
                     .onTapGesture { dismissBanner() }
+                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

@@ -286,6 +286,7 @@ struct IdentityShowcaseCard: View {
                             .transition(.opacity)
                             // his:[YOK]
                         .onTapGesture { endReveal() }
+                        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                     }
                 }
             }

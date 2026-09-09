@@ -242,6 +242,7 @@ struct Notifications: View {
                                     SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                                     handleNotificationTap(item)
                                 }
+                                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
 
                             }
                         }

@@ -66,6 +66,7 @@ struct IntervalsSheet: View {
                                     selected.insert(time)
                                 }
                             }
+                            .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                     }
                 }
                 .padding(.top, normalizeHeight(24))

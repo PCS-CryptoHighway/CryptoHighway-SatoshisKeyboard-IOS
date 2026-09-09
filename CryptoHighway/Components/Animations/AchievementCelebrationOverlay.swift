@@ -538,6 +538,7 @@ private struct AchievementCelebrationOverlay: View {
             .contentShape(Rectangle())
             // his:[YOK] — kutlama arka planına dokunup kapatma; kutlamanın kendi ışığı/sesi zaten geri bildirim, üstüne his eklemek töreni bir tuşa çevirir.
             .onTapGesture { onDismiss() }
+            .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
         }
         .onAppear {
             // $+5 açılış flash'ı — peak → 0, tek-atış (canonical RealizePop timing).

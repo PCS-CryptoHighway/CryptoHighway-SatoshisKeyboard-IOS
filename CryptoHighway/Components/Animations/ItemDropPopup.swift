@@ -126,6 +126,7 @@ struct ItemDropPopup: View {
                     .contentShape(Rectangle())
                     // his:[YOK] — tören kapatma. Drop kutlaması ZATEN dolu duyulu (ışık+ses+haptik); kapatma dokunuşuna ek his gürültü olur ve tören zamanlamasına dokunmak YASAK.
                     .onTapGesture { dismissNow() }
+                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
             case .normal:
                 refinedCard(
                     accent: Color.brandMuted,
@@ -136,6 +137,7 @@ struct ItemDropPopup: View {
                 .contentShape(Rectangle())
                 // his:[YOK] — tören kapatma. Drop kutlaması ZATEN dolu duyulu (ışık+ses+haptik); kapatma dokunuşuna ek his gürültü olur ve tören zamanlamasına dokunmak YASAK.
                 .onTapGesture { dismissNow() }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
             case .paragon:
                 // 2026-05-10 RDL — glow 0.18 → 0.14, particle 12 → 6.
                 // Audit faz 1.5: GPU bütçe + Maximinimalist sade.
@@ -150,6 +152,7 @@ struct ItemDropPopup: View {
                 .contentShape(Rectangle())
                 // his:[YOK] — tören kapatma. Drop kutlaması ZATEN dolu duyulu (ışık+ses+haptik); kapatma dokunuşuna ek his gürültü olur ve tören zamanlamasına dokunmak YASAK.
                 .onTapGesture { dismissNow() }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
             case .ancient:
                 // 2026-05-10 RDL — glow 0.28 → 0.20, particle 20 → 8.
                 refinedCard(
@@ -162,6 +165,7 @@ struct ItemDropPopup: View {
                 .contentShape(Rectangle())
                 // his:[YOK] — tören kapatma. Drop kutlaması ZATEN dolu duyulu (ışık+ses+haptik); kapatma dokunuşuna ek his gürültü olur ve tören zamanlamasına dokunmak YASAK.
                 .onTapGesture { dismissNow() }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
             case .primalAncient:
                 // 2026-05-10 RDL — glow 0.42 → 0.30, particle 30 → 12.
                 // Note: ForgeParticles `min(N, 8)` clamp ediyor (line 155),
@@ -177,6 +181,7 @@ struct ItemDropPopup: View {
                 .contentShape(Rectangle())
                 // his:[YOK] — tören kapatma. Drop kutlaması ZATEN dolu duyulu (ışık+ses+haptik); kapatma dokunuşuna ek his gürültü olur ve tören zamanlamasına dokunmak YASAK.
                 .onTapGesture { dismissNow() }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
             }
         }
         .onAppear {
@@ -421,6 +426,7 @@ struct ItemDropPopup: View {
                                 dismissNow()
                                 openInventory()
                             }
+                            .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                         } else {
                             Text(AppLocale.t("drop.owned.bridge"))
                         }

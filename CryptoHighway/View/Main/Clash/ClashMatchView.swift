@@ -155,6 +155,7 @@ struct ClashMatchView: View {
             hapticFeedback()
             vm.secTogglela(cardKey: k, slot: f.slot)
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
     }
 
     /// ⚠ SEÇİM MODELİ BİLEREK BASİT: elde SEÇİLİ bir kart varsa alana dokunmak
@@ -182,6 +183,7 @@ struct ClashMatchView: View {
                                 hapticFeedback()
                                 elSecili = (elSecili == key) ? nil : key
                             }
+                            .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                     }
                 }
                 .padding(.vertical, normalizeHeight(2))

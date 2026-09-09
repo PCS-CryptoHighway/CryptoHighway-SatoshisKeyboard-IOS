@@ -57,6 +57,7 @@ struct ScoreHeading: View, Equatable {
                     SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                     router.pushLeaderBoard(context: .lfa)
                 }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 .disabled(leaderBoardButton)
 
                 Spacer()
@@ -83,6 +84,7 @@ struct ScoreHeading: View, Equatable {
                     hapticFeedback()
                     showCurrencyPrimer = true
                 }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 .disabled(walletButton)
 
                 Rectangle()
@@ -99,6 +101,7 @@ struct ScoreHeading: View, Equatable {
                     hapticFeedback()   // 12.0 · CÜZDANA iniş (para yüzeyi)
                     router.pushWallet()
                 }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 .disabled(walletButton)
             }
 

@@ -25,6 +25,7 @@ struct NewHeader: View {
                             openSidebar()
                         }
                     }
+                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 
                 Spacer()
 

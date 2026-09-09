@@ -127,6 +127,7 @@ struct InstantComboView: View {
         // edilir, sendNormal her tap'te fire eder. Ayrıca Ultimate/Omegatsu
         // window-aware fallback ile parent kart'a basıldığında da fire eder.
         .contentShape(Rectangle())
+        // a11y:[YOK] — bu LFA'nın TAP YÜZEYİ (`sendOmegatsu`/`sendUltimate`), bir düğme değil oyunun kendisi; LFA mekaniği DONUK ve VoiceOver'a 'düğme' demek yanlış etkileşim modeli öğretir.
         .onTapGesture {
             dismissFirstTapHint()
             if lfaStore.canOmegatsu {

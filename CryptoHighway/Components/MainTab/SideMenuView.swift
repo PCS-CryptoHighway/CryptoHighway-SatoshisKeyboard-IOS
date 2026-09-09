@@ -687,6 +687,7 @@ struct SideMenuView: View {
             hapticFeedback()
             handleAction { router.pushProfile(context: .terminal) }
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
     }
 
     private var bottomActionButtons: some View {

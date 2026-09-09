@@ -28,6 +28,7 @@ struct ProfileHeader: View {
                     hapticFeedback()
                     router.pushAccountInfo()
                 }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 
                 Text(username)
                     .font(.dmSans(normalize(22), weight: .bold))
@@ -36,6 +37,7 @@ struct ProfileHeader: View {
                         hapticFeedback()
                         router.pushAccountInfo()
                     }
+                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 
                 Spacer()
                 

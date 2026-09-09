@@ -59,6 +59,7 @@ struct LFAActivityCard: View {
             hapticFeedback()
             onEnter()
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
     }
 
     // MARK: - Kompakt satır (kademelendirme varyantı)
@@ -117,6 +118,7 @@ struct LFAActivityCard: View {
             hapticFeedback()
             onEnter()
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
     }
 
     // MARK: - Top: hero + content + ready badge

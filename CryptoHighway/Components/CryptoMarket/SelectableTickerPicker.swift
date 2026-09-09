@@ -66,6 +66,7 @@ struct SelectableTickerPicker: View {
                             selectedSymbol = item.symbol
                             onAnyTap()
                         }
+                        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                     }
                 }
                 .padding(.horizontal, normalizeWidth(4))

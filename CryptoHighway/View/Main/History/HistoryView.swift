@@ -181,6 +181,7 @@ struct HistoryView: View {
                                         let params = HistoryDetailParams(baseName: finalBaseName, baseImage: finalBaseImage, quoteName: finalQuoteName, quoteImage: finalQuoteImage, totalAmount: trade.totalAmount, price: trade.price, quantity: "\(trade.quantity)", date: formatTime(trade.executedAt))
                                         router.pushHistoryDetailView(params: params)
                                     }
+                                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                                     .onAppear {
                                         if trade.id == tradeVM.trades.last?.id {
                                             tradeVM.loadMore()

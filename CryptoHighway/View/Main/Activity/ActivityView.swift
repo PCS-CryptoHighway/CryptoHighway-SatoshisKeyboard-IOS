@@ -440,6 +440,7 @@ private struct ActivityExtrasNavSection: View {
                     SFXManager.shared.playEnhanced(.tab, haptic: .light)
                     router.pushDailyChallenge()
                 }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
 
             // W8 — ayıraç yalnız üst komşusu (DailyChallenge kartı) gerçekten
             // çizildiyse var; kart self-gating olduğu için koşul aynı kaynaktan.
@@ -459,6 +460,7 @@ private struct ActivityExtrasNavSection: View {
                     router.selectedBottomTab = .pro
                     router.activeTab = .pro
                 }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
 
             Rectangle()
                 .frame(height: 1)

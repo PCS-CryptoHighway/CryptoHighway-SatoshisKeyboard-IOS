@@ -117,6 +117,7 @@ struct ProfileItem: View {
             SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
             onTapAction()
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
     }
 
     // MARK: - Section Switch (küçük parçalara bölündü)

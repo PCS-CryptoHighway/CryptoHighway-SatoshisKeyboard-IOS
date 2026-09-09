@@ -2951,6 +2951,7 @@ private struct PackItem: View {
             hapticFeedback()   // 12.0
             withAnimation(.easeOut(duration: 0.18)) { loreOpen.toggle() }
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
         .opacity(shown ? 1 : 0)
         .offset(x: shown ? 0 : -normalizeWidth(6))
         .onAppear {

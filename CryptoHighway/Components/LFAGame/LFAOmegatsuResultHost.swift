@@ -259,6 +259,7 @@ struct LFAOmegatsuResultHost: View {
                         .combined(with: .opacity)
                     )
                     .onTapGesture { completeDismiss(with: result) }
+                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
             }
 
             if showItemDrop, let drop = dropItem {

@@ -152,6 +152,7 @@ struct TerminalCashCard: View {
             hapticFeedback()
             onSelectPair?()
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
         .overlay(alignment: .top) {
             Button(action: {
                 hapticFeedback()

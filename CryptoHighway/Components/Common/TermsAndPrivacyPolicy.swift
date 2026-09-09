@@ -63,6 +63,7 @@ struct TermsAndPrivacyPolicy: View {
                     .onTapGesture {
                         termsAction()
                     }
+                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 
                 // " and "
                 Text(LocalizedStringKey(and))
@@ -77,6 +78,7 @@ struct TermsAndPrivacyPolicy: View {
                     .onTapGesture {
                         privacyAction()
                     }
+                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
             }
         }
         .padding(.top, normalizeHeight(42))

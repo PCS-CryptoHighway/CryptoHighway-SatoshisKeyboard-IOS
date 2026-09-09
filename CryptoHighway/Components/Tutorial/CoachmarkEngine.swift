@@ -709,6 +709,7 @@ struct CoachmarkOverlayGovde: View {
         .compositingGroup()
         .contentShape(Rectangle())
         .onTapGesture { coachmark.next() }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
     }
 
     // Parlak halka (spotlight). scaleEffect pulse — frame'den SONRA, position'dan

@@ -130,6 +130,7 @@ struct LFAGame: View {
                     hapticFeedback()
                     router.pushInventory()
                 }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 .padding(.bottom, normalizeHeight(12))
 
                 // PLAY Button — LFALaser harvest button stili: accent solid,

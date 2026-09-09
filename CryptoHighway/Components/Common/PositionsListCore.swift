@@ -59,6 +59,7 @@ struct PositionsListCore: View {
                     hapticFeedback()
                     onTapPosition?()
                 }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 .onAppear {
                     if index >= items.count - 3 {
                         onLoadMore?()

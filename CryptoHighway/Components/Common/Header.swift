@@ -28,6 +28,7 @@ struct Header: View {
                             openSidebar()
                         }
                     }
+                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 Spacer()
 
                 Avatar(
@@ -39,6 +40,7 @@ struct Header: View {
                     hapticFeedback()
                     avatarTapGesture()
                 }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
             }
             .padding(.horizontal, normalizeWidth(16))
             Rectangle()

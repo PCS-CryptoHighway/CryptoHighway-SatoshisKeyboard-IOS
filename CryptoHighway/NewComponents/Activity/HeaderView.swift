@@ -264,6 +264,7 @@ struct HeaderView: View {
                 hapticFeedback()
                 openSidebar()
             }
+            .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
 
             // 2. Gold-Count — scoped userVM observer
             HeaderGoldCoin()
@@ -281,6 +282,7 @@ struct HeaderView: View {
                     hapticFeedback()
                     router.pushLeaderBoard(context: activeContext)
                 }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
 
             Spacer()
 
@@ -291,6 +293,7 @@ struct HeaderView: View {
                         hapticFeedback()
                         router.navigateToTerminal(.signal)
                     }
+                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
             }
 
             // 6. History
@@ -307,6 +310,7 @@ struct HeaderView: View {
                         router.selectedBottomTab = .pro
                         router.activeTab = .pro
                     }
+                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
             }
         }
         .padding(.leading, 16)
@@ -472,6 +476,7 @@ struct HeaderGoldCoin: View {
             // edilmedi.
             showCurrencyPrimer = true
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
         .sheet(isPresented: $showCurrencyPrimer) {
             CurrencyPrimerSheet()
         }
@@ -513,6 +518,7 @@ struct HeaderP1XCoin: View {
             hapticFeedback()
             router.pushWallet()
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
         .onAppear {
             if userVM.wallet == nil {
                 userVM.getUserWallet()

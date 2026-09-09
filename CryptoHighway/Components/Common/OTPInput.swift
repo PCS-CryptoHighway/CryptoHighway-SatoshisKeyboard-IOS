@@ -68,6 +68,7 @@ struct OTPInput: View {
                     .contentShape(Rectangle())
                     // his:[YOK] — kutucuğa odaklanma; ALTI kutu var ve her geçişte titremek kod girerken sürekli gürültü üretir — klavyenin açılması zaten geri bildirim.
                     .onTapGesture { focused = true }
+                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 }
             }
         }

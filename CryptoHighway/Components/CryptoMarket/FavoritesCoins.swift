@@ -51,6 +51,7 @@ struct FavoritesRow<PriceContent: View>: View {
                         onToggleFavorite()
                     }
                 }
+                .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 (Text(shortSymbol)

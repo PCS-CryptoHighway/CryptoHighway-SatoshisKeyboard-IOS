@@ -172,6 +172,7 @@ struct ForgeAnimationOverlay: View {
                             onDismiss()
                             onEquip()
                         }
+                        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                     }
                 }
             }
@@ -182,6 +183,7 @@ struct ForgeAnimationOverlay: View {
                 onDismiss()
             }
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
     }
 
     private var normalSuccessText: some View {
@@ -357,6 +359,7 @@ struct ForgeAnimationOverlay: View {
                 onDismiss()
             }
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
     }
 
     // MARK: - Animation Sequence

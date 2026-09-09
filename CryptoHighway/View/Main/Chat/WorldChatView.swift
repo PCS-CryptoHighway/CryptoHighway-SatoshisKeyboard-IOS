@@ -131,6 +131,7 @@ struct WorldChatView: View {
             hapticFeedback()
             secilenMesaj = m
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
     }
 
     private var yazmaSeridi: some View {

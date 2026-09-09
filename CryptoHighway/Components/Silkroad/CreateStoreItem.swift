@@ -135,6 +135,7 @@ struct CreateStoreItem: View {
                                         onSelect(item)
                                         dismiss()
                                     }
+                                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                             }
                         }
                     }

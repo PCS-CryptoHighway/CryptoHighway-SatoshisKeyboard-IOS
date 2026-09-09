@@ -159,6 +159,7 @@ struct LinearDotsSlider: View {
             }
             .frame(height: H)
             .contentShape(Rectangle())
+            // a11y:[YOK] — bir KAYDIRICI; doğru trait `.isAdjustable`dır, `.isButton` kör oyuncuya yanlış model öğretir.
             .onTapGesture { loc in
                 onEditingChanged(true)
                 

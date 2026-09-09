@@ -722,6 +722,7 @@ struct MainTabView: View {
                         }
                         withAnimation(.easeOut(duration: 0.2)) { showToast = false }
                     }
+                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                     // Top'tan ince offset slide + opacity — Apple notification banner hissi
                     .transition(
                         .move(edge: .top)
@@ -744,6 +745,7 @@ struct MainTabView: View {
                             drainPendingNotificationsAfterToast()
                         }
                     }
+                    .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                     // Kaydır (yukarı) → kapat. "Action Rejected" gibi toast'lar
                     // sadece tap/3sn ile kapanıyordu; kullanıcı swipe bekliyordu.
                     // Üstteki global TabView DragGesture'ına kaptırmamak için highPriority.

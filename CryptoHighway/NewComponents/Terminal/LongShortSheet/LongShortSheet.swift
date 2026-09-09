@@ -674,6 +674,7 @@ struct LongShortSheet: View {
             SFXManager.shared.haptic(.selectionChange)
             isLimitPriceActive = false
         }
+        .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
     }
 
     /// 2026-05-04 — Sadece Limit modda görünür. Tap → isLimitPriceActive=true,
