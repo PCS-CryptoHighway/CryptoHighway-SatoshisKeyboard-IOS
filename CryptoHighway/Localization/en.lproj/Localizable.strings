@@ -2314,10 +2314,6 @@
 "streak.tut.effort.1" = "Tracks your all-time peak APS";
 "streak.tut.effort.2" = "Updated each Omegatsu completion";
 "streak.tut.effort.3" = "Biological speed cap: 35 APS";
-"streak.tut.frames.bronze" = "Bronze   — Day 1+";
-"streak.tut.frames.silver" = "Silver   — Day 30+";
-"streak.tut.frames.gold" = "Gold     — Day 365+";
-"streak.tut.frames.diamond" = "Diamond  — Day 1280+";
 "streak.tut.anticheat.1" = "APS > 35 flags the run — that run does not rank and does not advance the chain";
 "streak.tut.anticheat.2" = "Sustained flatline pattern flags account";
 "streak.tut.anticheat.3" = "Drop still rewards; only ranking is paused";
@@ -3592,3 +3588,16 @@
 "equip.slotSwap.title" = "All slots are worn — choose one to swap";
 "equip.slotSwap.row" = "Slot %1$@ — %2$@";
 "equip.slotSwap.empty" = "Empty";
+
+/* Streak eğitimi — GERÇEK merdiven (indeks:1.12, 2026-09-09).
+   Eski hâl DÖRT metal basamak öğretiyordu (Bronze/Silver/Gold/
+   Diamond) ama oyunda öyle bir ad YOK: merdiven `StreakTier`
+   T1…T7 ve kanonik eşikler [7, 30, 90, 365, 730, 1280].
+   Üstelik ALTI eşiğin ÜÇÜ (7 · 90 · 730) eğitimde HİÇ geçmiyordu
+   ve 'Day 1+' bir eşik bile değildi (giriş 0-6, ilk adım 7). */
+"streak.tut.frames.day.7" = "Day 7 — the first week holds";
+"streak.tut.frames.day.30" = "Day 30 — the habit takes";
+"streak.tut.frames.day.90" = "Day 90 — discipline";
+"streak.tut.frames.day.365" = "Day 365 — one year";
+"streak.tut.frames.day.730" = "Day 730 — two years";
+"streak.tut.frames.day.1280" = "Day 1280 — the last frame";

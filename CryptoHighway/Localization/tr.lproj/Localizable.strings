@@ -2252,10 +2252,6 @@
 "streak.tut.effort.1" = "Tüm zamanların en yüksek APS'ini izler";
 "streak.tut.effort.2" = "Her Omegatsu tamamlamasında güncellenir";
 "streak.tut.effort.3" = "Biyolojik hız tavanı: 35 APS";
-"streak.tut.frames.bronze" = "Bronze   — Gün 1+";
-"streak.tut.frames.silver" = "Silver   — Gün 30+";
-"streak.tut.frames.gold" = "Gold     — Gün 365+";
-"streak.tut.frames.diamond" = "Diamond  — Gün 1280+";
 "streak.tut.anticheat.1" = "APS > 35 koşuyu işaretler — o koşu sıralanmaz ve zinciri ilerletmez";
 "streak.tut.anticheat.2" = "Sürekli düz-çizgi deseni hesabı işaretler";
 "streak.tut.anticheat.3" = "Drop yine ödül verir; yalnız sıralama durur";
@@ -3486,3 +3482,16 @@
 "equip.slotSwap.title" = "Tüm slotlar kuşanılı — değiştirilecek birini seç";
 "equip.slotSwap.row" = "Slot %1$@ — %2$@";
 "equip.slotSwap.empty" = "Boş";
+
+/* Streak eğitimi — GERÇEK merdiven (indeks:1.12, 2026-09-09).
+   Eski hâl DÖRT metal basamak öğretiyordu (Bronze/Silver/Gold/
+   Diamond) ama oyunda öyle bir ad YOK: merdiven `StreakTier`
+   T1…T7 ve kanonik eşikler [7, 30, 90, 365, 730, 1280].
+   Üstelik ALTI eşiğin ÜÇÜ (7 · 90 · 730) eğitimde HİÇ geçmiyordu
+   ve 'Day 1+' bir eşik bile değildi (giriş 0-6, ilk adım 7). */
+"streak.tut.frames.day.7" = "7. gün — ilk hafta tutuyor";
+"streak.tut.frames.day.30" = "30. gün — alışkanlık oturuyor";
+"streak.tut.frames.day.90" = "90. gün — disiplin";
+"streak.tut.frames.day.365" = "365. gün — bir yıl";
+"streak.tut.frames.day.730" = "730. gün — iki yıl";
+"streak.tut.frames.day.1280" = "1280. gün — son çerçeve";

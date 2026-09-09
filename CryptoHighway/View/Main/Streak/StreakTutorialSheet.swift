@@ -105,15 +105,22 @@ struct StreakTutorialSheet: View {
                     ]
                 )
 
-                // Streak frames
+                // Streak frames — GERÇEK merdiven (indeks:1.12).
+                //
+                // 🔴 Eski hâl DÖRT metal basamak öğretiyordu (Bronze/Silver/
+                // Gold/Diamond) ama oyunda öyle bir ad YOK: merdiven
+                // `StreakTier` T1…T7 ve tek kaynak `StreakTier.milestones`
+                // = [7, 30, 90, 365, 730, 1280]. Altı eşiğin ÜÇÜ (7 · 90 ·
+                // 730) eğitimde HİÇ geçmiyordu — oyuncu ilk haftayı, ilk
+                // çeyreği ve ikinci yılı bilmiyordu. Ve "Day 1+" bir eşik
+                // bile değildi: giriş basamağı 0-6 gündür, ilk ADIM 7'dedir.
+                // 🔒 Nöbet: tools/numbers/streak_merdiveni_guard.py — eğitim
+                // satırları `milestones` dizisinden TÜRETİLMİŞ olmalı.
                 section(
                     title: AppLocale.t("streak.tut.sec.frames"),
-                    bullets: [
-                        (.glyph("◦"), AppLocale.t("streak.tut.frames.bronze")),
-                        (.glyph("◦"), AppLocale.t("streak.tut.frames.silver")),
-                        (.glyph("◦"), AppLocale.t("streak.tut.frames.gold")),
-                        (.glyph("◦"), AppLocale.t("streak.tut.frames.diamond")),
-                    ]
+                    bullets: StreakTier.milestones.map { gun in
+                        (.glyph("◦"), AppLocale.t("streak.tut.frames.day.\(gun)"))
+                    }
                 )
 
                 // Anti-cheat
