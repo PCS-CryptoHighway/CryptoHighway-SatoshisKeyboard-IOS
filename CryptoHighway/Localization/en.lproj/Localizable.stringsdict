@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  ÇOĞUL — CLDR kuralı, ELLE DALLANMA DEĞİL (PK-dil-22, 2026-09-08).
+
+  KUSUR NEYDİ: üç cümle çifti koda `count == 1 ? "…day" : "…days"` diye
+  gömülüydü. Üç sonucu vardı:
+    1. İNGİLİZCE GRAMERİ KODDAYDI. Dilin kuralı sunum katmanında değil
+       karar katmanında duruyordu.
+    2. TÜRKÇE İKİ DALDA DA AYNIYDI ("%d gün kaldı" / "%d gün kaldı") —
+       yani dal Türkçe için saf gürültüydü ve çevirmene yalan söylüyordu.
+    3. 3+ ÇOĞUL BİÇİMLİ DİL YAPISAL OLARAK İMKÂNSIZDI. Rusça (one/few/
+       many/other), Lehçe, Arapça (six form) bir `?:` üçlüsüne sığmaz.
+  ⇒ Kural artık VERİDE: CLDR `one`/`other`. Yeni dil eklemek bir çeviri
+    işidir, bir kod değişikliği değil.
+
+  ⚠ ÇÖZÜCÜ ŞARTI: `%#@…@` jetonunu `String(format:)` ÇÖZEMEZ — locale
+  taşıyan bir çağrı gerekir. `AppLocale.plural(_:_:)` bunu yapar ve
+  uygulamanın SEÇİLİ dilini kullanır (`Locale.current` DEĞİL: bu dosyanın
+  kardeşi AppLocale.swift tam olarak o hatadan doğdu).
+  🔒 Nöbet: tools/i18n/cogul_kapisi.py
+-->
+<plist version="1.0">
+<dict>
+	<key>caravan.expiry</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d day left</string>
+			<key>other</key>
+			<string>%d days left</string>
+		</dict>
+	</dict>
+	<key>subs.tenure</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>The %1$@ has kept your place %2$#@days@ — since %3$@.</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d day</string>
+			<key>other</key>
+			<string>%d days</string>
+		</dict>
+	</dict>
+	<key>wallet.realizeAll.body</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>Closes all %#@positions@ at current prices. P1X balance updates. Simulated — virtual currency, no real money.</string>
+		<key>positions</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d position</string>
+			<key>other</key>
+			<string>%d positions</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

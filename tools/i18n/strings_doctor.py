@@ -2033,11 +2033,22 @@ def main():
     # `.stringsdict` yokken hiçbir dil CLDR çoğulu ALAMAZ; temizlik değil,
     # sorulmamış bir sorudur. (Depo dersi: "Var Olmak Anlamlı Olmak Değildir".)
     if not sd_yollar:
+        # 🔴 BU SATIRIN İKİNCİ YARISI YANLIŞTI, 2026-09-08'DE ÖLÇÜLDÜ.
+        # Eskiden şöyle diyordu: *"`AppLocale.t(key, args…)` locale'siz
+        # `String(format:)` kullanır ve `%#@…@` jetonunu ÇÖZEMEZ;
+        # `.stringsdict` açılmadan ÖNCE locale'li bir çözücü
+        # (`String.localizedStringWithFormat`) gerekir."*
+        # Derlenmiş `.app`in kendi `.lproj`unda ölçüldü: locale'SİZ çağrı da
+        # doğru çözdü ("5 days left"), ve EN tablosu `kural=tr`/`kural=ru`
+        # ile de "1 day left" verdi. Foundation çoğul kural kümesini dizenin
+        # GELDİĞİ `.lproj`ten okuyor — locale argümanından değil.
+        # ⇒ Taşıyıcı şart LOCALE değil BUNDLE'dır. Bir alette duran yanlış
+        #   iddia, onu okuyan herkesi yanlış tamire gönderir.
         print("      ⚠ ALTYAPI YOK: `.stringsdict` = 0 dosya — CLDR çoğulu HİÇ sorulmuyor.")
-        print("        Ayrıca: `AppLocale.t(key, args…)` locale'siz `String(format:)`"
-              " kullanır ve `%#@…@` jetonunu ÇÖZEMEZ;")
-        print("        `.stringsdict` açılmadan ÖNCE locale'li bir çözücü"
-              " (`String.localizedStringWithFormat`) gerekir.")
+        print("        Şart: çözücü dizeyi UYGULAMANIN SEÇİLİ dil bundle'ından"
+              " okumalı (`AppLocale.plural` → `bundle(for: code)`);")
+        print("        `Bundle.main` cihazın diline kilitlenir ve oyuncunun"
+              " seçimini görmez. 🔒 tools/i18n/cogul_kapisi.py")
     else:
         print(f"      altyapı: `.stringsdict` {len(sd_yollar)}/2 dil"
               f" ({', '.join(sorted(sd_yollar))})")

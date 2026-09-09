@@ -2543,8 +2543,6 @@
 "subs.lifetime.title" = "Açılıştan ömür boyu hediye";
 "subs.lifetime.body" = "Erken destekçilere verildi. Yenilenmez, süresi dolmaz — aktif bir Apple aboneliği yoktur.";
 "subs.manage" = "Aboneliği Yönet";
-"subs.tenure.day" = "%@ yerini %d gündür tutuyor — %@'den beri.";
-"subs.tenure.days" = "%@ yerini %d gündür tutuyor — %@'den beri.";
 "subs.tenure.dayOne" = "%@ yerini %@'den beri tutuyor — ilk gün.";
 "subs.longestStand" = "En uzun duruşun %d güne ulaştı.";
 "subs.placeHolds" = "%@ arasındaki yerin, üyeliğin durdukça korunur.";
@@ -2579,8 +2577,6 @@
 "caravan.chip.autoRenewOn" = "Yenileme Açık";
 "caravan.chip.autoRenewOff" = "Yenileme Kapalı";
 "caravan.expiry.today" = "Bugün doluyor";
-"caravan.expiry.day" = "%d gün kaldı";
-"caravan.expiry.days" = "%d gün kaldı";
 "caravan.expiry.until" = "%@ tarihine kadar";
 "caravan.renews.today" = "Bugün yenileniyor";
 "caravan.renews.until" = "%@ tarihinde yenilenir";
@@ -2678,8 +2674,6 @@
 "wallet.openPositions" = "Açık Pozisyonlar";
 "wallet.cmBalance" = "CryptoMarket Bakiyesi";
 "wallet.unrealizedPnl" = "Gerçekleşmemiş PNL";
-"wallet.realizeAll.body.one" = "%d pozisyonun tamamını güncel fiyatlardan kapatır. P1X bakiyesi güncellenir. Simüle — sanal para, gerçek para değil.";
-"wallet.realizeAll.body.many" = "%d pozisyonun tamamını güncel fiyatlardan kapatır. P1X bakiyesi güncellenir. Simüle — sanal para, gerçek para değil.";
 "wallet.realizeAll.confirm" = "Evet, Tümünü Kapat";
 
 /* ── Cüzdan başlığı + eşya sayacı.
@@ -3472,3 +3466,4 @@
 "activity.live.online" = "%d ÇEVRİMİÇİ";
 "activity.live.linking" = "EŞLENİYOR";
 "activity.live.reconnecting" = "BAĞLANIYOR";
+"terminal.trial.active" = "DENEME AKTİF · %1$@x%2$@ · %3$@/%4$@ TADIM KALDI";

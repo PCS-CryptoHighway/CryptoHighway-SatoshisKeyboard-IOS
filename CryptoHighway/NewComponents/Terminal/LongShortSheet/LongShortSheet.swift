@@ -520,7 +520,14 @@ struct LongShortSheet: View {
                     Image(systemName: "flame.fill")
                         .font(.system(size: normalize(10), weight: .bold))
                         .foregroundStyle(Color.brandAmber)
-                    Text("TRIAL ACTIVE · \(lev)x\(s.tierLabel.map { " · \($0.uppercased())" } ?? "") · \(left)/\(total) TASTES LEFT")
+                    // PK-surec-23 · ULAŞILABİLİR yüzeyde ham İngilizce cümle.
+                    // Bu satır terminalin DENEME rozetidir — oyuncu kaldıraç
+                    // denemesini burada görür, yani PARA YOLUNDA. Ham hâlde
+                    // Türkçe oynayan oyuncuya İngilizce çıkıyordu.
+                    Text(AppLocale.t("terminal.trial.active",
+                                     "\(lev)",
+                                     s.tierLabel.map { " · \($0.uppercased())" } ?? "",
+                                     "\(left)", "\(total)"))
                         .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .tracking(1)
                         .foregroundStyle(Color.brandAmber)

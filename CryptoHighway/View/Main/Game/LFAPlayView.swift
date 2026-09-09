@@ -106,6 +106,9 @@ struct LFAPlayView: View {
     @State private var coachIntensity: CoachIntensity = .soft
     @State private var coachVisible: Bool = false
     @State private var coachLastShown: Date = .distantPast
+    /// PK-dil-17 · tek kişilik EŞİK kuyruğu — slot doluyken gelen eşik
+    /// cümlesi düşmez, sırasını bekler. Bkz. `showCoachPrompt`.
+    @State private var coachPending: CoachPending? = nil
     // coachTapCounter → tapScratch.coachTapCounter (W8/BLOK A ref-box):
     // yalnız handler içinde okunup yazılıyordu; @State yazımı her tap'te
     // body'yi boşa geçersiz kılıyordu.
@@ -137,6 +140,13 @@ struct LFAPlayView: View {
     @State private var railIn = false
 
     fileprivate enum CoachIntensity { case soft, medium, hard }
+
+    /// PK-dil-17 · kuyruğa alınan EŞİK cümlesi (tek kişilik).
+    fileprivate struct CoachPending {
+        let text: String
+        let intensity: CoachIntensity
+        let holdSec: Double
+    }
 
     /// Pencere AÇIK ya da faz KOŞUYOR — OMEG künyesinin doğru olduğu iki hâl.
     /// Ayrı bir özellik olması bilinçli: koşul üç yerde okunuyor (anahtar, arg,
@@ -937,7 +947,7 @@ struct LFAPlayView: View {
                 // bitirince (count>=3) koç devralır.
                 if ultimateHintCount >= 3 {
                     let p = coachUltimatePrompts.randomElement() ?? "LOCK IN. HOW?"
-                    showCoachPrompt(p, intensity: .hard, holdSec: 3.0)
+                    showCoachPrompt(p, intensity: .hard, holdSec: 3.0, esikAni: true)
                 }
             } else {
                 ultimateSheen = -1.0
@@ -961,7 +971,7 @@ struct LFAPlayView: View {
                     omegatsuSheen = 1.0
                 }
                 let p = coachOmegatsuPrompts.randomElement() ?? "+ + +"
-                showCoachPrompt(p, intensity: .hard, holdSec: 3.0)
+                showCoachPrompt(p, intensity: .hard, holdSec: 3.0, esikAni: true)
             } else {
                 omegatsuSheen = -1.0
                 // Coach: omegatsu window kapandı (consume veya miss) —
@@ -969,7 +979,7 @@ struct LFAPlayView: View {
                 if old {
                     let p = coachOmegatsuConsumedPrompts.randomElement()
                         ?? "Chain completed. so how about you?"
-                    showCoachPrompt(p, intensity: .hard, holdSec: 3.4)
+                    showCoachPrompt(p, intensity: .hard, holdSec: 3.4, esikAni: true)
                 }
             }
             // Plan §29.2 first-time hint
@@ -1874,15 +1884,49 @@ struct LFAPlayView: View {
         } else {
             line = "\(peakStr). A new mark. Past \(prevStr)."
         }
-        showCoachPrompt(line, intensity: .hard, holdSec: 3.6)
+        showCoachPrompt(line, intensity: .hard, holdSec: 3.6, esikAni: true)
     }
 
+    /// ═══ PK-dil-17 · EŞİK ANI SESSİZCE DÜŞMEZ ═══════════════════════════
+    ///
+    /// 🔴 ÖLÇÜLEN KUSUR (2026-09-09): koçun TEK bir slotu var ve bu fonksiyon
+    /// `guard !coachVisible else { return }` ile doluyken gelen HER cümleyi
+    /// SESSİZCE düşürüyordu. Düşenler eşit değildi:
+    ///
+    ///   • ORTAM cümlesi — `coachTick`in saniyede bir dönen %18'lik zarı.
+    ///     İçerik doktrin ("IT WILL HURT MORE."), hiçbir mekanizmaya bağlı
+    ///     değil, her an tekrar gelebilir. Düşmesi bedava.
+    ///   • EŞİK cümlesi — `canUltimate` · `canOmegatsu` · omegatsu penceresi
+    ///     kapanışı · rekor geçme ritüeli. Bunlar oyuncunun O ANDA yaptığı
+    ///     şeye bağlı, TEK ATIŞLIK anlardır ve bir daha gelmezler.
+    ///
+    /// Yani zar bir saniye önce tuttuysa, oyuncunun omegatsu penceresini
+    /// açtığı an SESSİZ kalıyordu: oyunun en anlamlı anı, rastgele bir
+    /// ortam cümlesine yenik düşüyordu. Kaybın kendisi görünmez —
+    /// düşen bir cümlenin izi yoktur.
+    ///
+    /// ⚠ ÇÖZÜM ÖNCELEME DEĞİL KUYRUKTUR. Görünen cümleyi ortasından kesmek
+    /// (preemption) o anı da bozar ve LFA yüzeyinde iki revert geçmişi olan
+    /// tam da bu sınıf değişikliktir. Eşik cümlesi tek kişilik bir kuyruğa
+    /// yazılır ve görünen cümle işini bitirir bitirmez konuşur — gecikme
+    /// ≤ hold süresi, kayıp SIFIR. Emsal bu dosyada zaten var: rekor
+    /// ritüeli "coachVisible boşsa fire; doluysa sonraki tap'te" diyor.
+    ///
+    /// ⚠ LFA MEKANİĞİ DONUK: değişen yalnız bir metnin ZAMANLAMASIDIR.
+    /// Tap zone · combo · drop · tier · tören SIFIR etkilenir; hiçbir yeni
+    /// jest, hiçbir yeni animasyon yok. 🔒 tools/numbers/esik_sesi_guard.py
     private func showCoachPrompt(
         _ text: String,
         intensity: CoachIntensity,
-        holdSec: Double = 2.6
+        holdSec: Double = 2.6,
+        esikAni: Bool = false
     ) {
-        guard !coachVisible else { return }
+        guard !coachVisible else {
+            // Eşik anı kuyruğa yazılır (en yenisi kazanır — eski eşik zaten
+            // geçmiştir); ortam cümlesi bugünkü gibi düşer.
+            if esikAni { coachPending = CoachPending(text: text, intensity: intensity, holdSec: holdSec) }
+            return
+        }
         coachText = text
         coachIntensity = intensity
         coachLastShown = Date()
@@ -1892,6 +1936,15 @@ struct LFAPlayView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + holdSec) {
             withAnimation(.easeOut(duration: 0.45)) {
                 coachVisible = false
+            }
+            // Kuyruktaki eşik cümlesi, kaybolma animasyonu bitince konuşur.
+            if let bekleyen = coachPending {
+                coachPending = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    showCoachPrompt(bekleyen.text,
+                                    intensity: bekleyen.intensity,
+                                    holdSec: bekleyen.holdSec)
+                }
             }
         }
     }

@@ -1,4 +1,5 @@
-3
+0
 # strings_doctor C19 tabanı — elle dallanmış çoğul anahtar çifti.
 # ARTAMAZ. Düşürme yolu: çifti `.stringsdict` kaydına taşı.
 # hedef: 0 · tarih: 2026-12-31
+# 2026-09-08 · MANDAL: taban 3 → 0 — strings_doctor otomatik kilitledi [agac: kirli].

@@ -946,7 +946,8 @@ struct Wallet: View {
             )
             .padding(.horizontal, normalizeWidth(24))
 
-            Text(AppLocale.t(count == 1 ? "wallet.realizeAll.body.one" : "wallet.realizeAll.body.many", count))
+            // ÇOĞUL KURALI VERİDE (PK-dil-22) — bkz. Localizable.stringsdict.
+            Text(AppLocale.plural("wallet.realizeAll.body", count))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)

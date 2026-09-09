@@ -2605,8 +2605,6 @@
 "subs.lifetime.title" = "Lifetime gift from launch";
 "subs.lifetime.body" = "Granted to early supporters. Does not renew or expire — no Apple subscription is active.";
 "subs.manage" = "Manage Subscription";
-"subs.tenure.day" = "The %@ has kept your place %d day — since %@.";
-"subs.tenure.days" = "The %@ has kept your place %d days — since %@.";
 "subs.tenure.dayOne" = "The %@ has kept your place since %@ — day one.";
 "subs.longestStand" = "Your longest stand reached %d days.";
 "subs.placeHolds" = "Your place among the %@ holds while your membership stands.";
@@ -2641,8 +2639,6 @@
 "caravan.chip.autoRenewOn" = "Auto-renew On";
 "caravan.chip.autoRenewOff" = "Auto-renew Off";
 "caravan.expiry.today" = "Expires today";
-"caravan.expiry.day" = "%d day left";
-"caravan.expiry.days" = "%d days left";
 "caravan.expiry.until" = "Until %@";
 "caravan.renews.today" = "Renews today";
 "caravan.renews.until" = "Renews %@";
@@ -2739,8 +2735,6 @@
 "wallet.openPositions" = "Open Positions";
 "wallet.cmBalance" = "CryptoMarket Balance";
 "wallet.unrealizedPnl" = "Unrealized PNL";
-"wallet.realizeAll.body.one" = "Closes all %d position at current prices. P1X balance updates. Simulated — virtual currency, no real money.";
-"wallet.realizeAll.body.many" = "Closes all %d positions at current prices. P1X balance updates. Simulated — virtual currency, no real money.";
 "wallet.realizeAll.confirm" = "Yes, Realize All";
 
 /* ── Cüzdan başlığı + eşya sayacı.
@@ -3578,3 +3572,4 @@
 "activity.live.online" = "%d ONLINE";
 "activity.live.linking" = "LINKING";
 "activity.live.reconnecting" = "RECONNECTING";
+"terminal.trial.active" = "TRIAL ACTIVE · %1$@x%2$@ · %3$@/%4$@ TASTES LEFT";

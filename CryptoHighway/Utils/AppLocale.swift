@@ -77,6 +77,35 @@ enum AppLocale {
                arguments: args)
     }
 
+    /// ÇOĞUL — CLDR kuralıyla çözer (`Localizable.stringsdict`).
+    ///
+    /// TAŞIYICI YASA — `bundle(for: code)`:
+    /// Çoğul biçimi seçen CLDR kural kümesini Foundation, dizenin GELDİĞİ
+    /// `.lproj`ten okur. Yani doğru çoğulu getiren şey doğru BUNDLE'dır.
+    /// `Bundle.main` kullanılsaydı, cihazı İngilizce ama uygulaması Türkçe
+    /// olan oyuncu İngilizce çoğul görürdü — bu dosyanın var oluş sebebi
+    /// olan hatanın ta kendisi (yukarıdaki başlık).
+    ///
+    /// ⚠ `locale:` ARGÜMANI ÖLÇÜLDÜ VE TAŞIYICI DEĞİL (2026-09-08).
+    /// Önce "`%#@…@` jetonunu genişleten şey locale'dir, locale'siz çağrı
+    /// jetonu HAM basar" diye yazmıştım — `strings_doctor`ın kendi notu da
+    /// öyle diyordu. KONTROL NUMUNESİ ÇÜRÜTTÜ: locale'siz çağrı da doğru
+    /// çözdü. İkinci hipotez ("locale kural kümesini seçer") de çürüdü:
+    /// EN tablosu `kural=tr` ve `kural=ru` ile de "1 day left" verdi.
+    /// Argüman Apple'ın belgelediği deyimdir ve bedeli sıfırdır; bu yüzden
+    /// KALIYOR — ama bir GARANTİ olarak değil, EMNİYET KEMERİ olarak.
+    /// Ölçülmemiş bir şeyi taşıyıcı ilan etmek kapıyı süse çevirir.
+    ///
+    /// ⚠ `t(_:_:)` BİLEREK DEĞİŞTİRİLMEDİ: ona locale eklemek `%f` taşıyan
+    /// her cümlenin ondalık ayıracını değiştirirdi ve o cümlelerin çoğu
+    /// PARA gösteriyor. Ölçülmemiş, uygulama geneli bir para-görüntüsü
+    /// değişikliği bu kalemin kapsamı değildir.
+    static func plural(_ key: String, _ args: CVarArg...) -> String {
+        String(format: bundle(for: code).localizedString(forKey: key, value: nil, table: nil),
+               locale: Locale(identifier: code),
+               arguments: args)
+    }
+
     /// PUSH İÇİN dil kodu — sunucunun şablon varyantı kümesine normalize.
     ///
     /// Sunucu varyantları `tr-TR` / `en-US` olarak tohumlanmıştır ve eşleşme

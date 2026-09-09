@@ -256,8 +256,9 @@ struct SubscriptionStatus: View {
                     // ZERO LAW (Doktrin 2. Kural) — abone olunan GÜN "0 days"
                     // diyordu. Gün sayacı henüz dolmadıysa eşik dili konuşur.
                     Text(snap.tenureDays > 0
-                         ? AppLocale.t(snap.tenureDays == 1 ? "subs.tenure.day" : "subs.tenure.days",
-                                       order.title.capitalized, snap.tenureDays, snap.sinceLabel)
+                         // ÇOĞUL KURALI VERİDE (PK-dil-22) — bkz. Localizable.stringsdict.
+                         ? AppLocale.plural("subs.tenure",
+                                            order.title.capitalized, snap.tenureDays, snap.sinceLabel)
                          : AppLocale.t("subs.tenure.dayOne", order.title.capitalized, snap.sinceLabel))
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.7))

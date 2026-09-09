@@ -1,5 +1,5 @@
-6
-# ulasilabilir: 1
+5
+# ulasilabilir: 0
 # hedef: 5 · tarih: 2026-10-31
 # strings_doctor C11 tabanı — enterpolasyonlu ham nesir.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
@@ -47,3 +47,5 @@
 # sayı ARTMADI, GÖRÜNÜR OLDU. Kod dünkünden kötü değil; kapı dünkünden keskin.
 # 2026-08-22 · ULAŞILABİLİR tabanı doğdu: 1
 # 2026-08-22 · MANDAL: taban 7 → 6 — strings_doctor otomatik kilitledi (kazanç geri alınamaz).
+# 2026-09-09 · MANDAL: taban 6 → 5 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-09-09 · MANDAL: ulasilabilir 1 → 0 kilitlendi [agac: kirli].

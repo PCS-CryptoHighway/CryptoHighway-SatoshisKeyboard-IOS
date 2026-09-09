@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  ÇOĞUL · TÜRKÇE (PK-dil-22, 2026-09-08).
+
+  ⚠ TÜRKÇEDE CLDR'YE GÖRE TEK ÇOĞUL BİÇİM VARDIR: `other`.
+  Bu bir eksiklik değil DİLİN KENDİSİDİR — "1 gün kaldı" ile "5 gün kaldı"
+  aynı biçimi kullanır. Eski elle-dallanmış hâlde Türkçe tabloda `.day` ve
+  `.days` anahtarlarının METNİ BİREBİR AYNIYDI; yani kod, İngilizcenin
+  gramerini Türkçeye de dayatıyor ve çevirmene var olmayan bir ayrım
+  gösteriyordu. Burada o ayrım YOK — çünkü dilde yok.
+  🔒 Nöbet: tools/i18n/cogul_kapisi.py
+-->
+<plist version="1.0">
+<dict>
+	<key>caravan.expiry</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@days@</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d gün kaldı</string>
+		</dict>
+	</dict>
+	<key>subs.tenure</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%1$@ yerini %2$#@days@ tutuyor — %3$@'den beri.</string>
+		<key>days</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d gündür</string>
+		</dict>
+	</dict>
+	<key>wallet.realizeAll.body</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@positions@ tamamını güncel fiyatlardan kapatır. P1X bakiyesi güncellenir. Simüle — sanal para, gerçek para değil.</string>
+		<key>positions</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>other</key>
+			<string>%d pozisyonun</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

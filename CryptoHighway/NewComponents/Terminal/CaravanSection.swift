@@ -869,7 +869,10 @@ struct CaravanSection: View {
         if days <= 0 {
             return AppLocale.t("caravan.expiry.today")
         } else if days <= 30 {
-            return AppLocale.t(days == 1 ? "caravan.expiry.day" : "caravan.expiry.days", days)
+            // ÇOĞUL KURALI KODDA DEĞİL VERİDE (PK-dil-22): eski hâl
+            // `days == 1 ? …day : …days` idi — İngilizcenin grameri karar
+            // katmanına gömülüydü. `.stringsdict` CLDR'yi sorar.
+            return AppLocale.plural("caravan.expiry", days)
         } else {
             return AppLocale.t("caravan.expiry.until", formatter.string(from: date))
         }

@@ -1,4 +1,4 @@
-19
+18
 # PARA YÜZEYİ DİL BORCU — MANDAL (yalnız DÜŞER).
 #
 # KAPSAM: C8 + C11 + C12 · yol deseni Purchase/ · Silkroad/ · Terminal/ ·
@@ -26,3 +26,18 @@
 #   ("Limit Price"), doktrin sesi de ("DŌJŌ → TERMINAL · PRIMAL"). Hangisinin
 #   çevrileceği bir COPY kararıdır ve bu kapının işi DEĞİL: kapının tek işi
 #   sayının ARTMAMASI.
+#
+# 2026-09-09 · 19 → 18 KİLİTLENDİ (PK-surec-23).
+#   DÜŞÜREN KALEM: `LongShortSheet.swift`in DENEME rozeti —
+#   "TRIAL ACTIVE · \(lev)x… · \(left)/\(total) TASTES LEFT" ham İngilizce
+#   bir C11'di ve terminalin kaldıraç denemesini gösteriyordu, yani
+#   oyuncunun ödemeye EN YAKIN olduğu yüzeyde. `terminal.trial.active`
+#   anahtarına taşındı (EN+TR, 4 konumlu argüman).
+#
+#   ⚠ VE BU ROZET, KALEMİN 11 İSABETİNDEN ÖLÇÜLEBİLEN TEK "ULAŞILABİLİR"
+#   OLANIYDI. Kalem "12 adet ham cümle" diyordu; bugünkü sayım C11 6 +
+#   C12 5 = 11 ve yüzey haritasıyla kesişimi 1. Ham sayı yanıltır
+#   ([[feedback_ham_sayi_yaniltir]]): önce SINIFLANDIR, sonra say.
+#   ⚠ SINIR dürüstçe: "ulaşılamaz" = 77 dosyalık ÖLÇÜLMÜŞ yüzey kümesinde
+#   YOK demektir, "ölü kod" demek DEĞİL. Yokluk iddiası kapsam ister
+#   ([[feedback_yokluk_iddiasi]]).
