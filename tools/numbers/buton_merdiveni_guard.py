@@ -113,7 +113,16 @@ MUHUR_ISARETI = re.compile(
 #   `alert`, `:559` bir `Menu` içindedir — SwiftUI o bloklarda `.buttonStyle`ı
 #   YOK SAYAR. Oraya stil koymak bir etki değil bir YALAN olurdu; sayıyı
 #   düşürür, parmağa hiçbir şey vermez ([[feedback_var_olmak_anlamli_degil]]).
-TABAN_CIPLAK_BUTON = 110
+# 🔴 110 → 102 (2026-09-09, ikinci tur) — PARA/HUNİ yolundan dört dosya.
+# Atama KÖR DEĞİL, merdiven ayrımıyla yapıldı:
+#   · `SubscriptionStatus` "planları gör"  → `LFAPressStyle` 0.92 (BİRİNCİL:
+#     dolu zemin, tam genişlik, satın alma ekranına götürür)
+#   · aynı dosyanın "yönet" ve "karşılaştır" → `ScaleButtonStyle` 0.95
+#   · `SignIn` şifremi-unuttum · `MyOrdersView` iptal + yeniden dene ·
+#     `TerminalTabs` üç sekme segmenti → 0.95
+# ⚠ VE `SignIn`İN "5 ÇIPLAK BUTONU"NUN DÖRDÜ BİR `alert` İÇİNDEYDİ; gerçek
+#   sayı 1. Ham sayı önce SINIFLANDIRILIR ([[feedback_ham_sayi_yaniltir]]).
+TABAN_CIPLAK_BUTON = 102
 
 # `Button` sarmalayıcıları — stilini kendi taşırlar.
 SARMAL_DESEN = (r"\b(CustomButton|RDLInfoButton|NewActionButton|ProActionPanel|"
@@ -176,21 +185,17 @@ TABAN_STILSIZ = {
     "NewComponents/Sheets/ApplySignalSheet.swift",
     "NewComponents/Sheets/PriceInfoSheet.swift",
     "NewComponents/Sheets/PriceSheet.swift",
-    "NewComponents/Terminal/TerminalTabs.swift",
     "View/Auth/AuthOptions.swift",
     "View/Auth/CreateAccount/AvatarSelection.swift",
     "View/Auth/CreateAccount/CreateAccount.swift",
     "View/Auth/GuestEntryView.swift",
-    "View/Auth/SignIn/SignIn.swift",
     "View/Main/CryptoHighway/CryptoHighwayHome.swift",
     "View/Main/Game/LFALaserView.swift",
     "View/Main/Game/PassiveHarvestSheet.swift",
     "View/Main/History/HistoryDetailView.swift",
-    "View/Main/MyOrdersView.swift",
     "View/Main/Pro/CoinDetailView.swift",
     "View/Main/Profile/ProfileSubViews/Friends.swift",
     "View/Main/Profile/ProfileSubViews/Notifications.swift",
-    "View/Main/Profile/ProfileSubViews/SubscriptionStatus.swift",
     "View/Main/Profile/ProfileSubViews/UserStats.swift",
     "View/Main/Signal/Signal.swift",
     "View/Main/Tutorials/SubscriptionTutorialView.swift",

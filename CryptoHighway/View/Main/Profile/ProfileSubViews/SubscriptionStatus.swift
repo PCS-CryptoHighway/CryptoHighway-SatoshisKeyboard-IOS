@@ -189,6 +189,7 @@ struct SubscriptionStatus: View {
                             .fill(Color.brand.opacity(0.15))
                     )
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · aboneliği yönet — ikincil satır
             }
         }
         .padding(normalizeWidth(16))
@@ -490,6 +491,7 @@ struct SubscriptionStatus: View {
                                 )
                         )
                 }
+                .buttonStyle(LFAPressStyle())   // 12.1 · BİRİNCİL CTA — dolu zemin, satın alma ekranına götürür
 
                 // B · KÖPRÜ — rehberlere.
                 Button {
@@ -504,6 +506,7 @@ struct SubscriptionStatus: View {
                     }
                     .foregroundStyle(.colorTextDark.opacity(0.7))
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · planları karşılaştır — ikincil bağlantı
             }
         }
         .padding(normalizeWidth(18))

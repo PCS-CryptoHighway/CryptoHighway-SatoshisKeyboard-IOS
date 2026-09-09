@@ -253,6 +253,7 @@ extension SignIn {
 
                 }
             }
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · şifremi unuttum — ikincil bağlantı
         }
         .padding(.top, normalizeHeight(8))
     }

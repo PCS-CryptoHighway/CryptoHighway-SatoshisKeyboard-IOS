@@ -77,6 +77,7 @@ struct MyOrdersView: View {
                     .foregroundStyle(.colorError)
                     .multilineTextAlignment(.center)
                 Button(AppLocale.t("common.retry")) { vm.load(force: true) }
+                        .buttonStyle(ScaleButtonStyle())   // 12.1 · yeniden dene — ikincil
                     .font(.dmSans(normalize(14), weight: .medium))
                     .foregroundStyle(.colorPrimary1)
             }
@@ -136,8 +137,13 @@ struct MyOrdersView: View {
                 Image("rejectButton")
                     .resizable()
                     .frame(width: normalizeWidth(24), height: normalizeHeight(24))
+                    // 12.4 · HEDEF ALANI (Apple HIG ≥44pt). Glif 24pt KALIYOR; büyüyen
+                    // yalnız DOKUNULABİLİR alan. Bu tuş bir EMRİ İPTAL ediyor —
+                    // ıskalanan bir iptal, emri açık bırakır.
+                    .frame(width: normalizeWidth(44), height: normalizeHeight(44))
                     .contentShape(Circle())
             }
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · emir iptali — ikonlu ikincil
             .disabled(vm.cancellingId == order.id)
             .opacity(vm.cancellingId == order.id ? 0.4 : 1)
             .accessibilityLabel(Text(AppLocale.t("orders.mine.cancel.a11y")))

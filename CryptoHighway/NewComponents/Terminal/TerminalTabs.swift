@@ -110,6 +110,7 @@ struct TerminalTabs: View {
                         }
                     }
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · sekme segmenti — ikincil
             }
         }
         .padding(.vertical, normalizeHeight(4))
@@ -177,6 +178,7 @@ struct CaravanTabs: View {
                         }
                     }
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · sekme segmenti — ikincil
             }
         }
         .padding(.vertical, normalizeHeight(4))
@@ -234,6 +236,7 @@ struct ProTabs: View {
                         }
                     }
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · sekme segmenti — ikincil
             }
         }
         .padding(.vertical, normalizeHeight(4))
