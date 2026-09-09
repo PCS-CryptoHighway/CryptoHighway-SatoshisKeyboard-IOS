@@ -185,7 +185,11 @@ struct MarketProvenanceLine: View {
             return "DŌJŌ → TERMINAL · PRIMAL · NO RUNG ABOVE"
         }
         let next = level + 1
-        let p1x = formatToShortNumber(Double(next) * 1_000_000_000)
+        // 🔴 BEDEL AŞAĞI YUVARLANIYORDU (indeks:8.6). `formatToShortNumber`
+        // `floor` yuvarlar; bu KAYIP için doğru, BEDEL için tersidir. Ölçüm:
+        // seviye 1011'de gerçek 1,011T ekranda "1T" görünüyordu — 11 milyar
+        // P1X eksik. Oyuncu ödeyeceğinden AZINI okuyordu.
+        let p1x = formatCostToShortNumber(Double(next) * 1_000_000_000)
         // Fiil = rulonun dürüst adı. `calcBaseChance` level < 10'da %100
         // (bedel alınır, basamak kesin gelir) → TAKES. 10'dan itibaren şans
         // 99'dan başlayıp %25'e iner ve BAŞARISIZLIKTA da GOLD + P1X + kopya

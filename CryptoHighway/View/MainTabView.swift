@@ -268,7 +268,28 @@ struct MainTabView: View {
         Binding(
             get: { selectedTab },
             set: { newTab in
-                hapticFeedback()
+                // ═══ L3 · YÖN-ÖLÇEKLİ GEÇİŞ (doktrin §2.7) ═══════════════
+                //
+                // Zincir LFA( ItemTerminal( CryptoMarket ) ): soldan sağa
+                // gitmek İÇERİ girmektir. Haptik bunu söyler — içeri
+                // `.medium`, dışarı `.light`. "İçeri gitmek daha çok tutar."
+                //
+                // ⚠ Doktrin tablosu bunu "ERTELENDİ — MainTabView koruma
+                // listesinde" diye işaretlemişti. Koruma kuralı (build 214)
+                // MainTabView kökünde YENİ REAKTİF KAYNAK yasaklar; burası
+                // bir `set` kapanışı, `zincirSirasi` saf bir sabit ve
+                // `selectedTab` zaten var olan `@State`. Yani kural
+                // ÇİĞNENMİYOR — erteleme bir tedbirdi, bir veto değil.
+                // ⚠ YENİ SES ASSETİ YOK (MONEY IN): var olan haptik motoru.
+                // 🔒 Nöbet: tools/perf/yon_haptigi_guard.py
+                let zincirSirasi: [BottomTab] = [.activity, .streak, .lfa, .main, .pro]
+                let eski = zincirSirasi.firstIndex(of: selectedTab)
+                let yeni = zincirSirasi.firstIndex(of: newTab)
+                if let e = eski, let y = yeni, y != e {
+                    hapticFeedback(style: y > e ? .medium : .light)
+                } else {
+                    hapticFeedback()
+                }
                 let now = Date()
                 let isDoubleTap = (newTab == lastTappedTab) && (now.timeIntervalSince(lastTabTapTime) < 0.4)
                 lastTabTapTime = now

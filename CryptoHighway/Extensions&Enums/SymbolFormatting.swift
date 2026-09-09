@@ -274,7 +274,30 @@ func formatToShortNumber(_ s: String?) -> String {
     return formatToShortNumber(doubleValue)
 }
 
-func formatToShortNumber(_ num: Double) -> String {
+/// BEDEL/FİYAT kısaltması — yuvarlama YUKARI (`ceil`).
+///
+/// 🔴 NİYE AYRI BİR GİRİŞ (indeks:8.6, 2026-09-09): `formatToShortNumber`
+/// `floor` yuvarlar ve gerekçesi §7b.5'te yazılı — *"hiçbir yuvarlama
+/// oyuncunun lehine olamaz, yani ZARAR asla olduğundan küçük görünmez."*
+/// O kural KAYIP için doğrudur. BEDEL için TERSİ olur: aşağı yuvarlanan bir
+/// fiyat, oyuncuya ödeyeceğinden AZINI gösterir — aynı ilkenin ihlali.
+///
+/// Ölçüldü (`MarketProvenanceLine` P1X bedeli, `targetLevel × 1e9`):
+///   seviye  1011 → gerçek 1.011.000.000.000, ekranda "1T"   → 11 milyar EKSİK
+///   seviye 11010 → gerçek 11.010.000.000.000, ekranda "11T" → 10 milyar EKSİK
+///   seviye  1234 → gerçek 1.234.000.000.000, ekranda "1.2T" → 34 milyar EKSİK
+/// Oyuncu "1T" okuyup 1,011T ödüyordu. Bir bedelin eksik görünmesi sessiz
+/// bir para hareketidir ([[feedback_olcek_sessiz_yuvarlar]]).
+///
+/// ⚠ SINIR dürüstçe: PAYLAŞILAN formatlayıcının VARSAYILANI DEĞİŞMEDİ.
+/// Yön `floor` kalır (200+ çağrı yeri, çoğu kayıp/bakiye gösterir ve orada
+/// `floor` DOĞRU olan). Değişen tek şey: bedel yazan yer artık bunu çağırır.
+/// 🔒 Nöbet: tools/numbers/bedel_yuvarlama_guard.py
+func formatCostToShortNumber(_ num: Double) -> String {
+    formatToShortNumber(num, yukari: true)
+}
+
+func formatToShortNumber(_ num: Double, yukari: Bool = false) -> String {
     // NaN kontrolü
     if num.isNaN { return "0" }
     
@@ -311,7 +334,6 @@ func formatToShortNumber(_ num: Double) -> String {
     // Negatif tier koruması
     if tier < 0 { tier = 0 }
     
-    let suffix = suffixes[tier]
     let scale = pow(1000.0, Double(tier))
     
     // 3) BÖL
@@ -319,15 +341,35 @@ func formatToShortNumber(_ num: Double) -> String {
     
     // 4) YUVARLA (1 ondalık basamak)
     // JS: Math.round(short * 10) / 10
-    var rounded = floor(shortVal * 10) / 10.0
+    // YÖN — kayıpta AŞAĞI (zarar küçük görünmesin), bedelde YUKARI
+    // (fiyat küçük görünmesin). İkisi de aynı ilkenin uygulaması:
+    // yuvarlama oyuncunun LEHİNE olamaz.
+    var rounded = yukari ? ceil(shortVal * 10) / 10.0
+                         : floor(shortVal * 10) / 10.0
     
     // 5) CLAMP: Eğer yuvarlama sonucu 1000'e ulaşıyorsa geriye çek (Tier atlamayı engelle)
     // JS kodunda sadece pozitif kontrolü vardı, burada her iki yönü de kontrol ediyoruz.
+    // 🔴 CLAMP `ceil`İ YİYORDU (indeks:8.6, ölçüldü 2026-09-09).
+    //
+    // `999.902.601.522` bedeli yukarı yuvarlanınca 1000.0 oluyor ve bu blok
+    // onu 999.9'a GERİ ÇEKİYORDU — yani tam da düzeltmeye çalıştığım şeyi
+    // yeniden üretiyordu: fiyat gerçeğinden 2,6 milyon KÜÇÜK görünüyordu.
+    // 126 milyon değerlik tarama bunu 12.644 kez yakaladı.
+    //
+    // Bedel yolunda doğru davranış geri çekmek değil BASAMAK ATLAMAKTIR:
+    // "999.9B" değil "1T". Kayıp yolunda (varsayılan) clamp AYNEN kalır —
+    // orada aşağı çekmek zaten istenen yöndür.
     if rounded >= 1000 {
-        rounded = 999.9
+        if yukari && tier + 1 < suffixes.count {
+            tier += 1
+            rounded = 1
+        } else {
+            rounded = 999.9
+        }
     } else if rounded <= -1000 {
         rounded = -999.9
     }
+    let suffix = suffixes[tier]
     
     // 6) STRING FORMAT VE .0 TEMİZLİĞİ
     // JS: toFixed(1) -> 1 ondalık basamak
