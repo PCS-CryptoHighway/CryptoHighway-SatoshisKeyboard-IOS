@@ -102,7 +102,7 @@ final class LeaderBoardViewModel: ObservableObject {
                 // Aynı tahta/dönem (setFilters sıfırlar); tek atış; ad GERÇEK
                 // satırdan (sahte rakip yok).
                 if let o = onceki, let y = output.me, y.rank > o.rank, let ust = y.above {
-                    withAnimation(RDLMotion.reveal) {
+                    withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                         self.gecilme = GecilmeAni(ad: ust.gorunenAd, eskiSira: o.rank, yeniSira: y.rank)
                     }
                 }

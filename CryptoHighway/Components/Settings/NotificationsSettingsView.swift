@@ -566,7 +566,7 @@ extension NotificationsSettingsView {
     /// Primer'ı kapatır. "Şimdi değil" de, perdeye dokunmak da buraya düşer —
     /// tek kapanış yolu, iki farklı davranış doğmasın diye.
     private func dismissPermissionPrimer() {
-        withAnimation(RDLMotion.state) { showPermissionPrimer = false }
+        withAnimation(RDLMotion.honest(RDLMotion.state)) { showPermissionPrimer = false }
     }
 
     private func refreshBackendData() {
@@ -637,7 +637,7 @@ extension NotificationsSettingsView {
             // diyaloğu buradan değil, primer onaylanınca çıkar. Toggle
             // sonuç belli olana kadar kapalı kalır: arayüz yalan söylemez.
             self.isBackendPushEnabled = false
-            withAnimation(RDLMotion.reveal) { self.showPermissionPrimer = true }
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { self.showPermissionPrimer = true }
 
         case .denied:
             // Gerçekten reddedilmiş → Ayarlar TEK dönüş yolu ve o satır

@@ -160,7 +160,7 @@ struct LeaderBoard: View {
                             .task(id: g.id) {
                                 try? await Task.sleep(nanoseconds: 2_400_000_000)
                                 if leaderBoardVM.gecilme?.id == g.id {
-                                    withAnimation(RDLMotion.state) { leaderBoardVM.gecilme = nil }
+                                    withAnimation(RDLMotion.honest(RDLMotion.state)) { leaderBoardVM.gecilme = nil }
                                 }
                             }
                     }

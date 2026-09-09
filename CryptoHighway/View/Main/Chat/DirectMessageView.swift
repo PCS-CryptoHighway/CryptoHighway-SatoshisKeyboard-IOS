@@ -104,7 +104,7 @@ struct DirectMessageView: View {
                         .onChange(of: vm.messages.count) { _, _ in
                             if let son = vm.messages.last {
                                 // ⚠ SÜRE İCAT EDİLMEZ — sözlükte var.
-                                withAnimation(RDLMotion.reveal) {
+                                withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                                     proxy.scrollTo(son.id, anchor: .bottom)
                                 }
                             }

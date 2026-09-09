@@ -89,7 +89,7 @@ struct WorldChatView: View {
                                 // Elle yazdığım 0.22 zaten sözlükte VARDI:
                                 // `RDLMotion.reveal`. Tek yerden ayarlanamayan
                                 // arayüz, tek yerden İYİLEŞTİRİLEMEZ.
-                                withAnimation(RDLMotion.reveal) {
+                                withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                                     proxy.scrollTo(son.id, anchor: .bottom)
                                 }
                             }
