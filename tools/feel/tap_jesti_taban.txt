@@ -1,4 +1,12 @@
-93
+85
+# 🔴 93 → 85 (2026-09-09, AYNI GÜN) — İLERLEME DEĞİL, ÖLÇÜM DÜZELTMESİ.
+# Nöbet yorumları SOYMUYORDU: bir AÇIKLAMA satırındaki `.onTapGesture` sözü
+# jest sanılıyordu. Kardeş nöbet `tap_a11y_guard` soyuyor ve 60 kumanda
+# adayı sayıyordu; bu nöbet 65 sayıyordu. AYNI popülasyon, İKİ sayı —
+# ve iki nöbetin aynı gerçeği farklı ölçmesi ikisini de değersizleştirir
+# ([[feedback_arac_kapsami]] · [[feedback_yorum_kodu_taklit_eder]]).
+# Artık ikisi de soyuyor ve ikisi de 60 kumanda adayı diyor.
+#
 # 93 = 2026-09-09 (indeks:12.2) — TABAN DOĞDU, SINIFLANDIRILARAK.
 #
 # Kalem "93 `.onTapGesture`" diyordu ve sayı BAYAT DEĞİL: bugün de 93.
@@ -18,3 +26,33 @@
 # 0 hissiz gösteriyor, yani bu 93 dokunuşun hepsi ya his taşıyor ya da
 # gerekçeli `his:[YOK]` mührü taşıyor. Bu nöbet HİS değil YAPI ölçer —
 # ikisi ayrı gerçeklerdir ve tek sayıda eritilmezler.
+
+# ═══ 2026-09-09 · ÜÇ YARININ DURUMU (sayı 93'te sabit, ANLAMI değişti) ═══
+#
+# Kalemin sayısı bir ENVANTERDİR; işin kendisi ÜÇ ayrı yarıdan oluşuyor ve
+# ikisi bu turda kapandı. Üçünü tek sayıda eritmemek için ayrı yazılıyor:
+#
+#   ① HİS (haptik)          → KAPALI. `dokunus_hissi_guard` 0 hissiz; bu 93
+#      dokunuşun hepsi ya his taşıyor ya gerekçeli `his:[YOK]` mührü taşıyor.
+#   ② ERİŞİLEBİLİRLİK       → KAPALI. `tap_a11y_guard`: 60 kumanda jestinin
+#      58'i `.isButton`, 2'si gerekçeli `a11y:[YOK]` (LFA tap yüzeyi ·
+#      kaydırıcı). Önce 0/60'tı — kör oyuncu dokunulabilirliği anlamıyordu.
+#   ③ BASILI-DURUM          → AÇIK, ve SEBEBİ FİZİKSEL.
+#
+# ③'ÜN ÖLÇÜMÜ: 60 kumanda jestinin **28'i** KART/SATIR şekilli
+# (`.contentShape(Rectangle())` beyanı taşıyor — "bu görünümün TAMAMI
+# dokunulabilir" demek), 32'si glif/rozet üstünde. Kart/satır olanların
+# **5'i** para/huni yolunda.
+#
+# 🔴 NİYE BU TURDA YAPILMADI — bir erteleme değil bir RİSK KARARI:
+# Basılı-durum bu depoda bir `ButtonStyle`dır (`ScaleButtonStyle` 0.95 /
+# `LFAPressStyle` 0.92) ve `ButtonStyle` YALNIZ `Button`da çalışır. Yani ③
+# `.onTapGesture` → `Button` dönüşümü demektir ve o dönüşüm GÖRÜNÜM AĞACINI
+# değiştirir: SwiftUI `Button` etiketine varsayılan accent tint'i uygular,
+# yani kendi `foregroundStyle`ını set etmeyen her metin RENK DEĞİŞTİREBİLİR.
+# Derleme bunu YAKALAMAZ — yalnız cihazda görülür.
+# Ve bu beş yüzey para/huni yolunda (LongShortSheet · TerminalCashCard ·
+# PurchaseScreen · SelectableTickerPicker). Telefon dört denemede de
+# erişilemedi; doğrulayamadığım bir görsel değişikliği para yüzeyine
+# bırakmak, kazanmaya çalıştığı histen pahalıya patlar.
+# ⇒ ③ telefon açıldığında, site site ve cihazda BAKILARAK yapılır.

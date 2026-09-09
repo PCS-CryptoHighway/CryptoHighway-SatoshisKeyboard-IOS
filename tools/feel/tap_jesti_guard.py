@@ -10,14 +10,15 @@
     ağacında bir kumanda değil bir metindir.
 
 ⚠ AMA HEPSİ `Button`A ÇEVRİLEMEZ ve bunu iddia etmek yanlış olurdu. Ölçüm
-(2026-09-09, 93 isabet):
+(2026-09-09, YORUM SOYULARAK — 85 isabet; soyulmadan 93 görünüyordu ve
+farkın tamamı bir AÇIKLAMA satırındaki `.onTapGesture` sözüydü):
     3   ÖLÜ dosyada (`i18n:[ÖLÜ]` mühürlü) — çevirmek ölü kodu tamir eder
-   25   ARKA PLAN / KLAVYE — tam-ekran zemin (`Color.black…ignoresSafeArea`)
+   22   ARKA PLAN / KLAVYE — tam-ekran zemin (`Color.black…ignoresSafeArea`)
         ya da boşluğa dokunup klavye kapatma. Bir `Button` tam-ekran zemin
         OLAMAZ; olsaydı VoiceOver ekranın tamamını bir düğme sanardı.
-   65   KUMANDA ADAYI — `Button`a çevrilebilir, her biri bir yüzey kararı.
+   60   KUMANDA ADAYI — `Button`a çevrilebilir, her biri bir yüzey kararı.
 
-⚠ BU KAPI SAYIYI SIFIRLAMAZ, BÜYÜTMEZ. 65 dönüşüm iç içe jest, layout ve
+⚠ BU KAPI SAYIYI SIFIRLAMAZ, BÜYÜTMEZ. Dönüşüm iç içe jest, layout ve
 `contentShape` riski taşır; kapının işi yeni `.onTapGesture`in SESSİZCE
 eklenmemesidir.
 
@@ -36,6 +37,58 @@ import os
 import re
 import sys
 from pathlib import Path
+
+
+def _yorum_bosalt(kaynak: str) -> str:
+    """Yorumları BOŞLUĞA çevirir; satır sayısı KORUNUR.
+
+    🔴 ZORUNLU (2026-09-09): bu nöbet 65 kumanda adayı sayıyordu,
+    kardeşi `tap_a11y_guard` ise 60. Farkın TAMAMI bir AÇIKLAMA
+    satırındaki `.onTapGesture` sözüydü. Aynı popülasyonu iki nöbetin
+    farklı sayması ikisini de değersizleştirir.
+    """
+    ch = list(kaynak)
+    i, n = 0, len(kaynak)
+    durum, tirnak = "normal", ""
+    while i < n:
+        c = kaynak[i]
+        iki = kaynak[i:i + 2]
+        if durum == "normal":
+            if iki == "/*":
+                durum, ch[i], ch[i + 1] = "blok", " ", " "
+                i += 2
+                continue
+            if iki == "//":
+                durum, ch[i], ch[i + 1] = "satir", " ", " "
+                i += 2
+                continue
+            if c == '"':
+                durum, tirnak = "dize", c
+            i += 1
+            continue
+        if durum == "blok":
+            if iki == "*/":
+                ch[i] = ch[i + 1] = " "
+                durum, i = "normal", i + 2
+                continue
+            if c != "\n":
+                ch[i] = " "
+            i += 1
+            continue
+        if durum == "satir":
+            if c == "\n":
+                durum = "normal"
+            else:
+                ch[i] = " "
+            i += 1
+            continue
+        if c == "\\":
+            i += 2
+            continue
+        if c == tirnak:
+            durum = "normal"
+        i += 1
+    return "".join(ch)
 
 KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "CryptoHighway"
@@ -56,7 +109,7 @@ def tara():
             dosya += 1
             p = os.path.join(kok, d)
             metin = open(p, encoding="utf-8", errors="replace").read()
-            satirlar = metin.split("\n")
+            satirlar = _yorum_bosalt(metin).split("\n")
             olu_dosya = bool(OLU.search(metin[:2000]))
             for i, s in enumerate(satirlar):
                 if ".onTapGesture" not in s:
