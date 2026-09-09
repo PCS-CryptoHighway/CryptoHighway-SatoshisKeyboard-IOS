@@ -1,0 +1,43 @@
+5
+# ═══════════════════════════════════════════════════════════════════════════
+# NÖBET VAKUM TABANI — boş ağaçta "temiz" diyen nöbet sayısı (indeks:16.4)
+#
+# İlk satır SAYIDIR; kapı onu okur. Altı DEFTERDİR: taban bir sayı değil bir
+# defterdir — hangi nöbetin niye burada olduğu yazılmazsa, sayı bir gün
+# gerekçesiz büyür ve kimse fark etmez.
+#
+# MANDAL: bu sayı yalnız DÜŞER. Yükselmesi ancak aynı commit'te, aşağıya
+# gerekçesi yazılarak olur.
+#
+# ── ÖLÇÜM (2026-09-09, ilk kurulum) ────────────────────────────────────────
+#   207 nöbet boş ağaca karşı koştu:
+#     VAKUM 201 · ÇÖKTÜ 1 · KÖR 5
+#
+# ── KAPSAM DIŞI 5 — bunlar KÖR DEĞİL, konusu boşaltılmamış ────────────────
+# ⚠ Ham sayı yanıltır: "5 kör nöbet" cümlesi YANLIŞ olurdu. Bu sınav yalnız
+# KAYNAK AĞACINI (CryptoHighway/) boşaltır; `tools/` birebir kopyalanır ve
+# `~/.claude/plans` hiç dokunulmadan kalır. Konusu o iki yerde olan bir nöbet
+# doğal olarak veri bulur ve yeşil kalır — bu körlük değil, sınavın sınırıdır
+# ([[feedback_ham_sayi_yaniltir]]).
+#
+#   anayasa_kapi_kaydi_guard   konu: ~/.claude/plans/piksel/anayasa.json + tools/
+#   envanter_govde_guard       konu: ~/.claude/plans/autenticity-envanter-*.json
+#   kritik_kapisiz_circiri     konu: ~/.claude/plans/piksel/
+#   nobet_strings_capasi_guard konu: KOK/tools (nöbetlerin KENDİSİNİ tarar)
+#   talep_karnesi_guard        konu: ~/.claude/plans/piksel/talepler.json
+#
+# ── AYNI TURDA KAPATILAN 2 ────────────────────────────────────────────────
+#   build_borcu_guard   🔴 GERÇEKTİ: "git yok — ÖLÇÜLEMEDİ (bu bir 'temiz'
+#                       değildir)" yazıp `return 0` veriyordu. Cümle ekranda
+#                       kalıyor, hüküm yeşil gidiyordu. → `return 1`.
+#   sheet_zinciri_guard ⚠ SINAVIN HATASIYDI: vakum kapısı `--strict`e bağlı ve
+#                       `nobetler.sh` bayrağı DAİMA veriyor; süpürgem hiç
+#                       vermiyordu. Gerçek koşucunun görmediği bir hâlden
+#                       çıkan kanıt, kanıt değildir ([[feedback_nobet_sadakati]]).
+#                       Süpürge düzeltildi, nöbete DOKUNULMADI.
+#
+# ── ÇÖKTÜ 1 (mandal DIŞI, ama sessiz değil) ───────────────────────────────
+#   quantum_reforge_adi_guard  FileNotFoundError — durdu ama ÖLÇMEDİ.
+#   Sessizce yeşil kalmadığı için mandala girmez; yine de ham bir hâldir ve
+#   bir gün ölçülmüş bir VAKUM hükmüne çevrilmelidir. BACKLOG.
+# ═══════════════════════════════════════════════════════════════════════════

@@ -98,8 +98,13 @@ def main() -> int:
         return 1
 
     if git("rev-parse", "--git-dir") is None:
-        print("⚠ git yok — build borcu ÖLÇÜLEMEDİ (bu bir 'temiz' değildir)")
-        return 0
+        # 🔴 KENDİ CÜMLESİYLE ÇELİŞİYORDU (2026-09-09, vakum süpürgesi yakaladı):
+        # satır "bu bir 'temiz' değildir" diyor ve ARDINDAN 0 döndürüyordu.
+        # Çıkış kodunu okuyan her koşucu için 0 TEMİZDİR; cümle ekranda kalır,
+        # hüküm yeşil gider. "Bakamadım" ile "temiz" aynı şekle sahip olamaz
+        # ([[feedback_vakum_basari]]).
+        print("🔴 git yok — build borcu ÖLÇÜLEMEDİ (bu bir 'temiz' DEĞİLDİR)")
+        return 1
 
     kod = son_kod_commiti()
     build = son_build_commiti()
