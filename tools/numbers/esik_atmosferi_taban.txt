@@ -1,0 +1,43 @@
+12
+# ═══════════════════════════════════════════════════════════════════════════
+# EŞİK ATMOSFERİ TABANI — giriş zincirinin doku bütünlüğü (PK-gorsel-18)
+#
+# İlk satır SAYIDIR; kapı onu okur. Altı DEFTERDİR.
+#
+# ── ÖLÇÜM (2026-09-09, yorumlar soyularak) ─────────────────────────────────
+#   `View/Auth/` 19 .swift
+#   `ThresholdBackdrop` kullanan : 12  (backdrop'un KENDİSİ sayılmaz)
+#   ⚠ İlk yazımda 13 yazdım: önceki ölçümüm backdrop dosyasını da sayıyordu,
+#     kapı ise onu DIŞLIYOR. Defterim 13 diyor ve 12 ad listeliyordu — sayı
+#     kendi listesiyle tutmuyordu ([[feedback_ham_sayi_yaniltir]]).
+#       StartView · CreateAccount · CreateName · CreatePassword ·
+#       CreateUsername · AvatarSelection · ForgotPassword ·
+#       ForgotPasswordVerify · ResetPassword · ResetPasswordSuccess ·
+#       SignIn · VerifyEmail  (+ backdrop'un kendisi sayılmaz)
+#   `DoctrineAtmosphere` geçen   : 1 — ve o TEK yer backdrop'un KENDİSİ.
+#       Yani atmosfer taşıyıcının içindedir; backdrop'u kullanan her ekran
+#       onu zaten alır. Kalemin "StartView/CreateAccount görmüyor" yarısı
+#       BAYAT: ikisi de bugün backdrop kullanıyor.
+#
+# ── 🔴 KAYITLI BOŞLUK (2 ekran) — kapatılmadı, GÖRÜNÜR kılındı ────────────
+#   AuthOptions.swift     AN-0, oyuncunun gördüğü İLK ekran. Kendi düz
+#                         zeminini çiziyor (`Color.colorTabBar`) ve 408pt'lik
+#                         bir marka kilidi görseli taşıyor.
+#   GuestEntryView.swift  Misafir girişi. Kendi düz zemini.
+#   İkisinde de muafiyet kaydı YOK (arandı). Oyuncu tarafındaki karşılığı:
+#   giriş duvarında 13 ekran doktrin atmosferi, 2 ekran düz levha.
+#
+# ── NİYE BUGÜN KAPATILMADI ────────────────────────────────────────────────
+# `ThresholdBackdrop` ucuz bir arka plan DEĞİL: `startBG` 2048×2048 ve
+# `EsikGorseli.swift`in ölçümüne göre bellekte 16 MiB ARGB. O dosya zaten
+# prod'da 21 MetricKit donmasının 9'unu GİRİŞ DUVARINDA bulduğu için doğdu
+# (2026-09-06). İki ekrana daha eklemek ÖLÇÜLMEMİŞ bir maliyettir ve
+# performans tabanı (KAPI-1) bugün ALINAMADI: prod'daki 500 perf örneğinin
+# 500'ü Debug/simülatör, yani hiçbiri hüküm veremiyor.
+# ⇒ Ölçmeden maliyet eklemek, bu deponun adıyla reddettiği kör
+#   optimizasyonun ters yönüdür. Boşluk KAYITLI; kapanışı KAPI-1'in ardında.
+#
+# ── MANDAL YÖNÜ ───────────────────────────────────────────────────────────
+# Bu sayı DÜŞEMEZ (bir ekran backdrop'u bırakamaz). Yükselirse kapı UYARIR
+# ve taban güncellenir — kapsam büyüdüyse mandal onu kilitlemelidir.
+# ═══════════════════════════════════════════════════════════════════════════
