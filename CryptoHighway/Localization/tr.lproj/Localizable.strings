@@ -932,13 +932,11 @@
 "Drop Rates" = "Drop Oranları";
 "Omegatsu reward odds" = "Omegatsu ödül şansları";
 "Common — Gold, Scrolls" = "Yaygın — Gold, Scroll'lar";
-"100%." = "%100.";
 "Rare — Standard +0" = "Nadir — Standart +0";
 "0.09%." = "%0,09.";
 "Epic — Any Item +3" = "Epik — Herhangi Bir Item +3";
 "0.009%." = "%0,009.";
 "Legendary — Ancient / Primal" = "Efsanevi — Ancient / Primal";
-"0.0009%." = "%0,0009.";
 "Quantum Reforge" = "Quantum Reforge";
 "Probability First" = "Önce Olasılık";
 "Reforge shows the exact rate before you commit. Cost fixed per level." = "Reforge, sen taahhüt etmeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
@@ -1398,7 +1396,8 @@
 "streak.reward.restart" = "Zinciri yeniden başlat: ";
 "streak.reward.pending" = "Zincir sayılıyor. P1X, doğrulanmış hesabı bekliyor.";
 "streak.drop.title" = "DROP ORANI — TABAN";
-"streak.drop.badge.perTap" = "VURUŞ BAŞINA";
+"streak.drop.badge.perTap" = "OMEGATSU BAŞINA";
+"streak.drop.none" = "Omegatsu'ların %98,9'unda hiçbir şey düşmez. O taban oyunun kendisi — satılık değil.";
 "streak.drop.chain" = "Bunlar taban oranlar. Oynarken combo onları yükseltir; Streak'in de Omegatsu sırasında combo'nun daha hızlı büyümesini sağlar. Üst sınırlı.";
 "streak.how.title" = "STREAK NASIL ÇALIŞIR";
 "streak.how.body" = "Günde bir zincir Streak'i yaşatır. Yüksek Streak, büyük combo, daha iyi drop. Bir gün kaçır — zincir sıfırlanır.";
@@ -1988,8 +1987,8 @@
 "guide.subs.i4" = "Ultimate: girişte her şey Paragon +0 + dört Master";
 "guide.drop.title" = "DROP SİSTEMİ";
 "guide.drop.i1" = "Her 3,7 sn'lik Omegatsu seansından sonra item düşebilir";
-"guide.drop.i2" = "%0,0999: herhangi bir item, Standard +0";
-"guide.drop.i3" = "%0,0099: Paragon item · %0,0009: Ancient · %0,00009: Primal";
+"guide.drop.i2" = "%98,9: hiçbir şey düşmez · %1,0: Gold veya Scroll (Basic)";
+"guide.drop.i3" = "%0,0999: herhangi bir item, Standard +0 · %0,0099: Paragon · %0,0009: Ancient · %0,00009: Primal";
 "guide.drop.i4" = "Combo oranı yükseltir — taban oran tavan değil tabandır";
 "guide.drop.i5" = "Abonelik teçhizatı ilk gün teslim eder — disiplin yine senin kazanacağın şey.";
 "guide.forge.title" = "QUANTUM REFORGE";
@@ -2140,11 +2139,21 @@
 "lfa.tut.mech.rank.d" = "Biyolojik skor sıralanır. 35 APS üstünü anti-cheat işaretler — o zincirler sıralanmaz.";
 "lfa.tut.rates.title" = "Drop Oranları";
 "lfa.tut.rates.sub" = "Omegatsu ödül şansları";
-"lfa.tut.rates.common.t" = "Common drop — Gold, Scroll'lar";
+// DROP MERDİVENİ — İKİ DİL AYNI TURDA (ikiz ekran kuralı). Oranlar Türkçe
+// ondalık ayıracıyla basılır; tier adları [K] (Basic/Normal/Paragon/
+// Ancient/Primal) çevrilmez. Nöbet: drop_merdiveni_aynasi_guard.py
+"lfa.tut.rates.none.t" = "Hiçbir şey düşmez — en olası sonuç";
+"lfa.tut.rates.none.d" = "%98,9.";
+"lfa.tut.rates.basic.t" = "Basic drop — Gold, Scroll'lar";
+"lfa.tut.rates.basic.d" = "%1,0.";
 "lfa.tut.rates.normal.t" = "Normal drop — Standard item";
+"lfa.tut.rates.normal.d" = "%0,0999.";
 "lfa.tut.rates.paragon.t" = "Paragon drop — Paragon item";
+"lfa.tut.rates.paragon.d" = "%0,0099.";
 "lfa.tut.rates.ancient.t" = "Ancient drop — Ancient item";
+"lfa.tut.rates.ancient.d" = "%0,0009.";
 "lfa.tut.rates.primal.t" = "Primal drop — Primal Ancient item";
+"lfa.tut.rates.primal.d" = "%0,00009.";
 "lfa.tut.forge.sub" = "Her zaman %100'lük bir yol vardır";
 "lfa.tut.forge.prob.t" = "Önce Olasılık";
 "lfa.tut.forge.prob.d" = "Reforge, denemeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.";
@@ -2388,7 +2397,9 @@
 "purchase.gold.body" = "İkincil para birimi. Reforge maliyeti ve pazar için kullanılır. P1X asla satılmaz — oyunda kazanılır.";
 "purchase.drop.title" = "LASER FOCUS AGAIN DROP ORANLARI";
 "purchase.drop.sub" = "Her 3,7 sn'lik Omegatsu şunu düşürebilir:";
-"purchase.drop.common.sub" = "Gold, Scroll";
+"purchase.drop.none.tier" = "Hiçbiri";
+"purchase.drop.none.sub" = "düşen yok — en olası sonuç";
+"purchase.drop.basic.sub" = "Gold, Scroll";
 "purchase.drop.normal.sub" = "Standard eşya";
 "purchase.drop.paragon.sub" = "Paragon eşya";
 "purchase.drop.ancient.sub" = "Ancient eşya";
@@ -3033,11 +3044,15 @@
 "events.cal.liveNow" = "ŞİMDİ CANLI";
 "events.cal.startingSoon" = "YAKINDA BAŞLIYOR";
 "events.cal.recent" = "GEÇMİŞ";
-"ads.wheel.line" = "Bir bedava çevirme — Gold ikramımız";
-"ads.double.line" = "Ödülünü artırmak için izle";
-"ads.forge.line" = "Reforge'u hızlandır";
-"ads.revive.line" = "Akışa geri dön";
-"ads.energy.line" = "Enerjini doldur";
+/* 🔴 BEŞ REKLAM CÜMLESİ VAR OLMAYAN BEŞ MEKANİĞİ ADLANDIRIYORDU
+   (indeks:3.8b, 2026-09-09). EN tablosundaki ölçümün aynısı; anahtar
+   kümesi iki dilde simetrik kalır (Y4). Eski varyantlar (geri gelmesin):
+   'Bir bedava çevirme' · 'Ödülünü artırmak için izle' ·
+   'Reforge hızlandır' · 'Enerjini doldur'. Nöbet: Y6. */
+"ads.dailyGold.line" = "Günde bir kez — reklam izle, Gold bakiyene düşer";
+"ads.extraGold.line" = "Reklam izle, bakiyene Gold ekle";
+/* Kurulmamış placement'ların ORTAK dizesi — hiçbir mekaniği adlandırmaz. */
+"ads.unavailable.line" = "Bu teklif açık değil.";
 "ads.tribute.title" = "SUNU ALINDI";
 "ads.tribute.sub" = "Nöbetin karşılık buldu — %d Gold düştü.";
 "ads.reward.pending.title" = "Ödül doğrulanıyor";
@@ -3467,11 +3482,11 @@
    Kart 'FREE GOLD' + hediye ikonu + 'WATCH' gösteriyordu; hiçbir
    yerde REKLAM demiyordu. Bedel oyuncunun DİKKATİDİR ve söylenmeden
    alınamaz. CTA artık 'WATCH AD' / 'REKLAM İZLE'. */
-"ads.placement.wheel.title" = "GÜNLÜK ÇEVİRME";
-"ads.placement.double.title" = "İKİYE KATLA";
-"ads.placement.forge.title" = "REFORGE HIZLANDIR";
-"ads.placement.revive.title" = "İKİNCİ NEFES";
-"ads.placement.refill.title" = "DOLDUR";
+/* Eski varyantlar: 'GÜNLÜK ÇEVİRME' · 'İKİYE KATLA' · 'REFORGE HIZLANDIR'
+   · 'İKİNCİ NEFES' · 'DOLDUR'. Yeni adlar mekaniğin GERÇEĞİNİ söyler. */
+"ads.placement.dailyGold.title" = "GÜNLÜK GOLD";
+"ads.placement.extraGold.title" = "EK GOLD";
+"ads.placement.unavailable.title" = "AÇIK DEĞİL";
 "ads.rail.watchCta" = "REKLAM İZLE";
 
 /* Kuşanma kararının yüzeyi (PK-gorsel-30, 2026-09-09).
@@ -3495,3 +3510,64 @@
 "streak.tut.frames.day.365" = "365. gün — bir yıl";
 "streak.tut.frames.day.730" = "730. gün — iki yıl";
 "streak.tut.frames.day.1280" = "1280. gün — son çerçeve";
+
+/* ═══ GOLD HARCAMASININ İKİ UCU (2026-09-09) ═══════════════════════════
+   Bkz. EN tablosundaki aynı blok. Onay adımı bir FREN'dir, bir upsell
+   yüzeyi değil: baskı dili, geri sayım ve "son şans" YOKTUR. */
+"cosmetic.balance" = "ELİNDE %@ GOLD VAR";
+"cosmetic.short" = "%@ GOLD EKSİK";
+"cosmetic.confirm.title" = "Bu harcamayı onayla";
+"cosmetic.confirm.pay" = "%@ Gold öde";
+"cosmetic.confirm.cost" = "Bedel: %@ Gold.";
+"cosmetic.confirm.after" = "Elinde %1$@ Gold var; bu harcamadan sonra %2$@ kalır.";
+"cosmetic.confirm.slot.effect" = "Vitrinin %1$d yuvadan %2$d yuvaya çıkar.";
+"cosmetic.confirm.color.effect" = "Adın bundan sonra %@ rengini taşır.";
+"cosmetic.receipt.title" = "ÖDENDİ";
+"cosmetic.receipt.spent" = "%@ Gold bakiyenden düştü.";
+"cosmetic.receipt.slots" = "Vitrinin artık %d yuva tutuyor.";
+"cosmetic.receipt.dismiss" = "Makbuzu kapat";
+
+/* ═══ STAT ADLARI (2026-09-09) ═════════════════════════════════════════
+   Yalnız motora BAĞLI üç taslak; bkz. EN tablosundaki gerekçe. */
+"stat.APS_MASTER" = "APS Bonus Tavanı";
+"stat.OMEGATSU_MASTER" = "Omegatsu Çarpanı";
+"stat.FIRE_MASTER" = "Fire Yığın Tavanı";
+
+/* ═══ KUŞANMA KIYASI (2026-09-09) ══════════════════════════════════════ */
+"equip.current.label" = "SLOTTA";
+
+/* ═══ KİMLİK MERDİVENİ (2026-09-10 · 21.6 set-merdiveni) ═══════════════
+   EN tablosundaki gerekçe kanoniktir. Yer tutucular EN ile BİREBİR aynı
+   (%1$d %2$d %3$d) — ayrışma bu depoda canlı SIGSEGV üretmiş bir sınıftır. */
+"identity.ladder.header" = "NE AÇILIR";
+"identity.ladder.rung.answers" = "HAT CEVAP VERİR";
+"identity.ladder.rung.stands" = "HAT AYAKTA DURUR";
+"identity.ladder.rung.named" = "HAT ADINI ALIR";
+"identity.ladder.effect.answers" = "Rengi bu odada senin — oyuna taşısan da taşımasan da.";
+"identity.ladder.effect.stands" = "Oda hattın kendi cümlesini tutar, sen yokken de tutmaya devam eder.";
+"identity.ladder.effect.named" = "Unvan senin, altın renginde. Buradaki altın satın alınmaz.";
+"identity.ladder.remain.one" = "%1$d/%2$d · BİR PARÇA KALDI";
+"identity.ladder.remain.many" = "%1$d/%2$d · %3$d PARÇA KALDI";
+"identity.ladder.channel" = "Parçalar LFA'da düşer. Combo ne kadar derinse düşüş o kadar sık.";
+"identity.ladder.empty" = "Bu hattan henüz parça yok. İlk basamak ikide açılır. Burada hiçbir şey satılmaz ve hiçbir şey tükenmez.";
+
+/* ═══ GÖRÜNÜM SLOTU — "HÂLİNİ KUŞAN" (indeks:21.6, 2026-09-10) ══════════
+   Bkz. EN tablosundaki aynı blok. Dünya adları ([K]) burada da YOK:
+   THE STILL DŌJŌ / THE STORM / THE FORGE çevrilmez.
+   Kurtarma kaynağı: tools/i18n/gorunum_slotu_metinleri.txt */
+"dojo.worn.eyebrow" = "HÂLİNİ KUŞAN";
+"dojo.worn.law" = "Ekipman taşıdığındır. Hâl, olduğun şeydir — eşya çıkınca da yerinde kalır.";
+"dojo.worn.channel" = "LFA'DA KAZANILIR · YA DA İLK 25'TE DURARAK";
+"dojo.worn.empty" = "Henüz açık bir hâl yok. Bir hattın üç relic'i o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler.";
+"dojo.worn.locked" = "%1$d/%2$d RELIC · %3$d'TE AÇILIR";
+"dojo.worn.chip.open" = "AÇIK";
+"dojo.worn.chip.proof" = "KAZANILMIŞ";
+"dojo.worn.chip.master" = "USTA HÂLİ";
+"dojo.worn.chip.worn" = "KUŞANILI";
+"dojo.worn.release" = "HÂLİ BIRAK";
+"dojo.worn.release.note" = "Dünya yine ekipmanını izler.";
+"dojo.worn.desc.bushido" = "Zemin kımıldamaz. Sen de kımıldamazsın.";
+"dojo.worn.desc.tempest" = "Odaya sen dokunmadan önce yük binmiştir.";
+"dojo.worn.desc.tetsu" = "Isı, dürüst olan tek öğretmendir.";
+"dojo.worn.a11y.hint" = "Bu hâli kuşanır";
+"dojo.worn.a11y.hint.locked" = "Üç relic ister";

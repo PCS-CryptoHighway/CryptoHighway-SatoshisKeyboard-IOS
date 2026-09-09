@@ -542,6 +542,15 @@ struct AccountInfo: View {
         switch hangi {
         case .nameColor:
             NameColorSheet()
+                // 🔴 ÇÖKME — PARA YOLUNDA (2026-09-10, çürütme turu buldu).
+                // Sheet ortamı MİRAS ALMAZ: `Friends.swift:339` kuralı bu
+                // depoda ZATEN yazılı ("ikisi de açıkça geçilir") ve aynı
+                // `switch`teki `IdentityClaimSheet` (:567) ortamını AÇIKÇA
+                // alıyor. `NameColorSheet` ise `@EnvironmentObject var userVM`
+                // okuyor ama kimse ona vermiyordu. Eksik bir
+                // `@EnvironmentObject` nil DEĞİL, ÇÖKMEDİR — ve bu ekran
+                // 500 Gold harcatan ekran.
+                .environmentObject(userVM)
         case .accountSwitch:
             SwitchAccountSheet(
                 // Sunum bir tur ertelenir; emsal `PackRevealHost.swift`.

@@ -1398,7 +1398,8 @@
 "streak.reward.restart" = "Restart chain: ";
 "streak.reward.pending" = "The chain counts. P1X waits for a verified account.";
 "streak.drop.title" = "DROP RATE — BASE";
-"streak.drop.badge.perTap" = "PER TAP";
+"streak.drop.badge.perTap" = "PER OMEGATSU";
+"streak.drop.none" = "Nothing drops from 98.9% of Omegatsu sessions. That floor is the game — it is not for sale.";
 "streak.drop.chain" = "These are the base odds. Combo raises them while you play, and your streak makes combo grow faster during Omegatsu. Hard-capped.";
 "streak.how.title" = "HOW STREAKS WORK";
 "streak.how.body" = "One Chain a day keeps the streak alive. Higher streak, bigger combos, better drops. Miss a day — chain resets.";
@@ -1537,10 +1538,8 @@
 // Ekranda bugün doğru görünüyorlar (anahtarın kendisi zaten İngilizce → key-fallback),
 // AMA lock-step kırıktı: anahtar metni bir gün değişirse EN sessizce bozulur ve
 // strings_doctor C5 gürültüsü kapının değerini düşürür. Kendi karşılıkları yazıldı.
-"0.0009%." = "0.0009%.";
 "0.009%." = "0.009%.";
 "0.09%." = "0.09%.";
-"100%." = "100%.";
 "APS — Attacks Per Second" = "APS — Attacks Per Second";
 "Badge slots & loadout" = "Badge slots & loadout";
 "Basics" = "Basics";
@@ -2034,8 +2033,8 @@
 "guide.subs.i4" = "Ultimate: everything at Paragon +0 + four Masters on join";
 "guide.drop.title" = "DROP SYSTEM";
 "guide.drop.i1" = "After every 3.7s Omegatsu session, items can drop";
-"guide.drop.i2" = "0.0999%: any item at Standard +0";
-"guide.drop.i3" = "0.0099%: a Paragon item · 0.0009%: Ancient · 0.00009%: Primal";
+"guide.drop.i2" = "98.9%: nothing drops · 1.0%: Gold or Scrolls (Basic)";
+"guide.drop.i3" = "0.0999%: any item at Standard +0 · 0.0099%: Paragon · 0.0009%: Ancient · 0.00009%: Primal";
 "guide.drop.i4" = "Combo raises the odds — the base rate is the floor, not the ceiling";
 "guide.drop.i5" = "A subscription delivers the gear on day one — the discipline is still yours to earn.";
 "guide.forge.title" = "QUANTUM REFORGE";
@@ -2186,11 +2185,23 @@
 "lfa.tut.mech.rank.d" = "Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank.";
 "lfa.tut.rates.title" = "Drop Rates";
 "lfa.tut.rates.sub" = "Omegatsu reward odds";
-"lfa.tut.rates.common.t" = "Common drop — Gold, Scrolls";
+// DROP MERDİVENİ — sayı burada, tek yerde (2026-09-09). Eskiden oranlar
+// Swift gövdesinde CÜMLE-ANAHTAR olarak duruyordu ("100%." / "0.0009%.")
+// ve beşinin yalnız ikisinin TR karşılığı vardı: aynı listede iki ondalık
+// biçimi. Kaynak: sunucu lfa.config.ts BASE_DROP_RATES (birim YÜZDE).
+// Nöbet: tools/numbers/drop_merdiveni_aynasi_guard.py
+"lfa.tut.rates.none.t" = "Nothing drops — the most likely outcome";
+"lfa.tut.rates.none.d" = "98.9%.";
+"lfa.tut.rates.basic.t" = "Basic drop — Gold, Scrolls";
+"lfa.tut.rates.basic.d" = "1.0%.";
 "lfa.tut.rates.normal.t" = "Normal drop — Standard item";
+"lfa.tut.rates.normal.d" = "0.0999%.";
 "lfa.tut.rates.paragon.t" = "Paragon drop — Paragon item";
+"lfa.tut.rates.paragon.d" = "0.0099%.";
 "lfa.tut.rates.ancient.t" = "Ancient drop — Ancient item";
+"lfa.tut.rates.ancient.d" = "0.0009%.";
 "lfa.tut.rates.primal.t" = "Primal drop — Primal Ancient item";
+"lfa.tut.rates.primal.d" = "0.00009%.";
 "lfa.tut.forge.sub" = "There is always a 100% path";
 "lfa.tut.forge.prob.t" = "Probability First";
 "lfa.tut.forge.prob.d" = "Reforge shows the exact rate before you commit. Cost fixed per level.";
@@ -2450,7 +2461,9 @@
 "purchase.gold.body" = "Secondary currency. Used for Reforge cost + marketplace. P1X is never sold — earned in play.";
 "purchase.drop.title" = "LASER FOCUS AGAIN DROP RATES";
 "purchase.drop.sub" = "Each 3.7s Omegatsu can drop:";
-"purchase.drop.common.sub" = "Gold, Scrolls";
+"purchase.drop.none.tier" = "Nothing";
+"purchase.drop.none.sub" = "no drop — the most likely outcome";
+"purchase.drop.basic.sub" = "Gold, Scrolls";
 "purchase.drop.normal.sub" = "Standard item";
 "purchase.drop.paragon.sub" = "Paragon item";
 "purchase.drop.ancient.sub" = "Ancient item";
@@ -3094,11 +3107,21 @@
 "events.cal.liveNow" = "LIVE NOW";
 "events.cal.startingSoon" = "STARTING SOON";
 "events.cal.recent" = "RECENT";
-"ads.wheel.line" = "One free spin — Gold on the house";
-"ads.double.line" = "Watch to boost your reward";
-"ads.forge.line" = "Speed up the Reforge";
-"ads.revive.line" = "Back into the flow";
-"ads.energy.line" = "Top up your energy";
+/* 🔴 BEŞ REKLAM CÜMLESİ VAR OLMAYAN BEŞ MEKANİĞİ ADLANDIRIYORDU
+   (indeks:3.8b, 2026-09-09). Ölçüm: sunucu `daily_wheel` için SABİT 200
+   Gold veriyor ve ödül dosyasında tek bir rastgeleci yok — çevrilecek
+   çark da çekilecek kura da YOK (kartın ikonu zaten 'gift.fill').
+   `RefinementResult` tipinde tek bir süre/bitiş/cooldown alanı yok ve
+   `refinement.service.ts` senkron — kısaltılacak saat YOK.
+   `reward_double` düz 100 Gold veriyor; katlanan önceki bir ödül YOK.
+   LFA revive ve enerji sistemi kodda hiç yok.
+   Eski varyantlar (geri gelmesin): 'One free spin' · 'boost your reward' ·
+   'Speed up the Reforge' · 'Top up your energy'. Nöbet: Y6. */
+"ads.dailyGold.line" = "Once a day — watch an ad, Gold lands in your balance";
+"ads.extraGold.line" = "Watch an ad, add Gold to your balance";
+/* Kurulmamış placement'ların ORTAK dizesi — hiçbir mekaniği adlandırmaz.
+   Bir placement gerçekten kurulunca kendi anahtarını alır (Y6b). */
+"ads.unavailable.line" = "This offer is not open.";
 "ads.tribute.title" = "TRIBUTE SECURED";
 "ads.tribute.sub" = "Your vigil answered — %d Gold landed.";
 "ads.reward.pending.title" = "Reward is being verified";
@@ -3573,11 +3596,14 @@
    Kart 'FREE GOLD' + hediye ikonu + 'WATCH' gösteriyordu; hiçbir
    yerde REKLAM demiyordu. Bedel oyuncunun DİKKATİDİR ve söylenmeden
    alınamaz. CTA artık 'WATCH AD' / 'REKLAM İZLE'. */
-"ads.placement.wheel.title" = "DAILY SPIN";
-"ads.placement.double.title" = "DOUBLE UP";
-"ads.placement.forge.title" = "REFORGE BOOST";
-"ads.placement.revive.title" = "SECOND WIND";
-"ads.placement.refill.title" = "REFILL";
+/* Başlıklar da aynı yalanı taşıyordu — eski varyantlar: 'DAILY SPIN' ·
+   'DOUBLE UP' · 'REFORGE BOOST' · 'SECOND WIND' · 'REFILL'. Yeni adlar
+   mekaniğin GERÇEĞİNİ söyler: bir reklam izlenir, Gold düşer. ⚠ Eksik
+   mekanik İNŞA EDİLMEDİ (çark = loot box yasağı · LFA DONUK · Reforge'a
+   bekleme eklemek 'erteleme kolaylığı satılamaz'ın aynası). */
+"ads.placement.dailyGold.title" = "DAILY GOLD";
+"ads.placement.extraGold.title" = "EXTRA GOLD";
+"ads.placement.unavailable.title" = "NOT OPEN";
 "ads.rail.watchCta" = "WATCH AD";
 
 /* Kuşanma kararının yüzeyi (PK-gorsel-30, 2026-09-09).
@@ -3601,3 +3627,105 @@
 "streak.tut.frames.day.365" = "Day 365 — one year";
 "streak.tut.frames.day.730" = "Day 730 — two years";
 "streak.tut.frames.day.1280" = "Day 1280 — the last frame";
+
+/* ═══ GOLD HARCAMASININ İKİ UCU (2026-09-09) ═══════════════════════════
+   Ölçüldü: uygulamada 22 `.confirmationDialog`/`.alert` yeri var ve
+   İKİ Gold yüzeyinde (vitrin slotu 1.000 · isim rengi 500) SIFIRDI.
+   İkisi de tek dokunuşta ağ çağrısı yapıyordu; fiyat ekrandaydı ama
+   BAKİYE hiçbirinde yoktu ve sunucunun döndüğü makbuz (`spentGold`)
+   iki yerde YAZILIP sıfır yerde OKUNUYORDU.
+
+   ⚠ ONAY ADIMI BİR FREN'DİR, BİR UPSELL YÜZEYİ DEĞİL (E-05):
+   burada geri sayım, "son şans", kalan-stok ya da baskı dili YOKTUR ve
+   olamaz. Üç cümle: ne değişiyor · ne ödeniyor · sonra ne kalıyor. */
+"cosmetic.balance" = "YOU HOLD %@ GOLD";
+"cosmetic.short" = "%@ GOLD SHORT";
+"cosmetic.confirm.title" = "Confirm this spend";
+"cosmetic.confirm.pay" = "Pay %@ Gold";
+"cosmetic.confirm.cost" = "Cost: %@ Gold.";
+"cosmetic.confirm.after" = "You hold %1$@ Gold; %2$@ remains after this.";
+"cosmetic.confirm.slot.effect" = "Your showcase goes from %1$d slots to %2$d.";
+"cosmetic.confirm.color.effect" = "Your name carries %@ from now on.";
+"cosmetic.receipt.title" = "PAID";
+"cosmetic.receipt.spent" = "%@ Gold left your balance.";
+"cosmetic.receipt.slots" = "Your showcase now holds %d.";
+"cosmetic.receipt.dismiss" = "Dismiss receipt";
+
+/* ═══ STAT ADLARI — BEDEL YAZILI, GETİRİ DEĞİLDİ (2026-09-09) ══════════
+   `ItemBlueprint.statName` yorumlar ayıklanmış taramada TEK bir okuyucuya
+   sahip değildi: tanımının kendisi dışında SIFIR çağrı. Oyuncu Quantum
+   Reforge'da P1X'i kuruşuna kadar, Gold'u, yüzdeyi ve ıskalama hâlindeki
+   tam kaybı görüyor; KAZANDIĞI şeyi hiçbir yerde görmüyordu.
+
+   ⚠ YALNIZ MOTORA BAĞLI ÜÇ TASLAK BURADA: `computeStat` yalnız
+   `cpsMaxLimit` · `mugetsuMultiplier` · `cpsPerTrigger` üzerinden
+   okunuyor. `ULTIMATE_MASTER` ve `ATACK_MASTER` hiçbir yerde okunmuyor
+   ve olmayan bir gücün adını yazmak, olmayan gücü vaat etmektir. */
+"stat.APS_MASTER" = "APS Bonus Limit";
+"stat.OMEGATSU_MASTER" = "Omegatsu Multiplier";
+"stat.FIRE_MASTER" = "Fire Stack Limit";
+
+/* ═══ KUŞANMA KIYASI (2026-09-09) ══════════════════════════════════════
+   Üç seçici de slottaki eşyayı LİSTEDEN ÇIKARIYORDU: aday ile mevcut
+   asla aynı ekranda değildi. Artık slottaki adıyla, seviyesiyle ve
+   (motora bağlıysa) statıyla başlıkta durur. */
+"equip.current.label" = "IN SLOT";
+
+/* ═══ GÖRÜNÜM SLOTU — "HÂLİNİ KUŞAN" (indeks:21.6, 2026-09-10) ══════════
+   Kuşanılan DÜNYA bugüne kadar bir SEÇİM değil bir YAN ÜRÜNDÜ:
+   `syncWornDoctrine` onu ekipmandan türetiyordu ve eşya slottan çıkınca
+   kazanılmış hâl KAYBOLUYORDU. Bu blok o slotun dilidir.
+   Kurtarma kaynağı: tools/i18n/gorunum_slotu_metinleri.txt
+
+   · Dünya ADLARI ([K]) burada YOK ve bu bilerek: THE STILL DŌJŌ / THE
+     STORM / THE FORGE `IdentitySet.dunyaAdi`de VERBATIM durur — kanonik
+     addır, nesir değil ("STILL HAND" ve `doctrineLine` ile aynı sınıf).
+   · KANAL SATIRI ZORUNLUDUR: `dojo.worn.channel` bu içeriğin nasıl
+     KAZANILDIĞINI adıyla söyler (LFA düşüşü + sıralama dilimi). Kanalını
+     söylemeyen içerik ölü içeriktir.
+   · GERİ SAYIM / "SON ŞANS" YOK: `dojo.worn.locked` bir mesafe ve bir
+     KURAL yazar ("3'te açılır"), bir aciliyet değil. */
+"dojo.worn.eyebrow" = "WEAR YOUR STATE";
+"dojo.worn.law" = "Your gear is what you carry. Your state is what you are — it stays when the gear comes off.";
+"dojo.worn.channel" = "EARNED IN LFA · OR BY STANDING IN THE TOP 25";
+"dojo.worn.empty" = "No state is open yet. Three relics of one line open that line's world. Until then the world follows what you equip.";
+"dojo.worn.locked" = "%1$d/%2$d RELICS · OPENS AT %3$d";
+"dojo.worn.chip.open" = "OPEN";
+"dojo.worn.chip.proof" = "EARNED";
+"dojo.worn.chip.master" = "MASTER FORM";
+"dojo.worn.chip.worn" = "WORN";
+"dojo.worn.release" = "RELEASE THE STATE";
+"dojo.worn.release.note" = "The world follows your gear again.";
+"dojo.worn.desc.bushido" = "The floor does not move. Neither do you.";
+"dojo.worn.desc.tempest" = "The room is charged before you touch it.";
+"dojo.worn.desc.tetsu" = "Heat is the only honest teacher.";
+"dojo.worn.a11y.hint" = "Wears this state";
+/* 🔴 "Not open yet" YAZMIŞTIM, D1 (VAAT DİLİ) HAKLI ÇIKTI: tarih verilemeyen
+   bir vaat BORÇTUR. Doğru cümle bir söz değil bir KURAL — şimdiki zaman. */
+"dojo.worn.a11y.hint.locked" = "Needs three relics";
+
+/* ═══ KİMLİK MERDİVENİ (2026-09-10 · 21.6 set-merdiveni) ═══════════════
+   Set tamamlama bir ANAHTAR değil bir MERDİVEN: 2/5 · 3/5 · 5/5, her
+   kademe kendi kilidini açar ve bir sonraki kilit ŞARTIYLA GÖRÜNÜR durur.
+   Kanal cümlesi ZORUNLU (kanalsız içerik üretilmez) ve tek kanal LFA
+   düşüşüdür — satış yok, süre yok, geri sayım yok.
+   Mantra `IdentityLadder.mantra` içinde [K] olarak yaşar: ÇEVRİLMEZ.
+
+   🔴 BU DOSYA KANONİK KAYNAKTIR, kopya değil. Sebebi ölçüldü (2026-09-10,
+   00:20): `Localizable.strings` bu turda başka bir hat tarafından TAM DOSYA
+   olarak yeniden yazılıyor ve eşzamanlı eklemeler siliniyor — benim 11
+   anahtarım iki kez, komşu hattın `dojo.worn.*` anahtarları da bir kez
+   böyle kayboldu. Yarış kazanılmaz, TEKRARLANABİLİR kılınır:
+       python3 tools/i18n/set_merdiveni_dizeleri.py
+   Uygulayıcı idempotenttir; hatlar oturduktan sonra bir kez koşulur. */
+"identity.ladder.header" = "WHAT OPENS";
+"identity.ladder.rung.answers" = "THE LINE ANSWERS";
+"identity.ladder.rung.stands" = "THE LINE STANDS";
+"identity.ladder.rung.named" = "THE LINE IS NAMED";
+"identity.ladder.effect.answers" = "Its colour is yours in this room — carried into the game or not.";
+"identity.ladder.effect.stands" = "The room keeps the line's own sentence, and keeps it while you are away.";
+"identity.ladder.effect.named" = "The title is yours, in gold. Gold here is never bought.";
+"identity.ladder.remain.one" = "%1$d/%2$d · ONE MORE PIECE";
+"identity.ladder.remain.many" = "%1$d/%2$d · %3$d MORE PIECES";
+"identity.ladder.channel" = "Pieces fall in LFA. The deeper the combo, the denser the fall.";
+"identity.ladder.empty" = "No piece of this line yet. The first step opens at two. Nothing here is sold, and nothing here runs out.";
