@@ -244,7 +244,19 @@ struct RankUserScore: View {
                     // ("kendini tanı"). worn doktrin aksanı, yoksa nötr cyan;
                     // brandGold DEĞİL. Yalnız isCurrentUser satırında çizilir.
                     if isCurrentUser {
-                        Text("YOU")
+                        // 🔒 MONO EYEBROW KONVANSİYONU — EN-KANONİK (mühür).
+                        // Kardeşleri `LeaderBoardListView`de zaten `verbatim:`:
+                        // RANK · USERNAME · SCORE. Gerekçe orada yazılı —
+                        // `LocalizedStringKey`e düşünce TR cihazda
+                        // "SIRA · USERNAME · PUAN" karışımı basıyordu.
+                        // Bu dördüncü kardeş BAŞKA DOSYADA olduğu için mührün
+                        // dışında kalmıştı: bugün karşılığı tabloda yok, ama
+                        // `"YOU" = "SEN";` diye TEK bir satır eklenmesi tam o
+                        // karışık satırı geri getirir. Mühür bir DOSYAYA değil
+                        // bir TİPE aittir ([[feedback_muhur_kapsami_tiptir]] ·
+                        // [[feedback_ikiz_ekran]]).
+                        // 🔒 Nöbet: tools/numbers/rank_ekseni_guard.py (Y6)
+                        Text(verbatim: "YOU")
                             .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                             .tracking(0.8)
                             .foregroundStyle(selfAccent)

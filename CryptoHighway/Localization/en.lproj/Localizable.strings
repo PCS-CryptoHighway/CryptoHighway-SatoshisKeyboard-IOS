@@ -1410,12 +1410,11 @@
 "lfa.rank.above.top" = "YOU HOLD THE TOP · NO ONE ABOVE";
 "lfa.rank.above.you" = "YOU · #%1$d · %2$d TAPS";
 "lfa.rank.axis.headline" = "This board cannot be bought.";
-"lfa.rank.axis.body" = "Rank is raw taps inside the 3.7 s phase. Items, VIP and subscriptions move nothing here.";
+"lfa.rank.axis.body" = "Rank is raw taps inside the 3.7 s phase. Crowns, crests, titles and colours are worn, not scored — items, VIP and subscriptions move nothing here.";
 "lfa.rank.empty.title" = "No rankings yet";
 "lfa.rank.empty.reason.lfa" = "The board fills with finished chains. Every tap inside the 3.7 s phase is one point — nothing else counts.";
 "rank.empty.reason.market" = "Trading rankings update once players close positions.";
 "rank.empty.reason.streak" = "Streak rankings unlock as players keep daily activity going.";
-// "lfa.rank.cosmetics.notice" = "Crowns, crests and titles are worn, not scored.";
 
 /* PnL Analysis — the screen had no way forward (ADIM 7) */
 "pnl.analysis.cta.terminal" = "BACK TO THE TERMINAL";

@@ -1410,12 +1410,11 @@
 "lfa.rank.above.top" = "ZİRVEDESİN · ÜSTÜNDE KİMSE YOK";
 "lfa.rank.above.you" = "SEN · #%1$d · %2$d TIK";
 "lfa.rank.axis.headline" = "Bu tahta satın alınamaz.";
-"lfa.rank.axis.body" = "Sıra, 3,7 sn'lik fazda atılan çiğ dokunuştur. Eşya, VIP ve abonelik burada hiçbir şeyi oynatmaz.";
+"lfa.rank.axis.body" = "Sıra, 3,7 sn'lik fazda atılan çiğ dokunuştur. Taç, arma, unvan ve renk kuşanılır — puanlanmaz; eşya, VIP ve abonelik burada hiçbir şeyi oynatmaz.";
 "lfa.rank.empty.title" = "Henüz sıralama yok";
 "lfa.rank.empty.reason.lfa" = "Tahta tamamlanan zincirlerle dolar. 3,7 sn'lik fazdaki her dokunuş bir puandır — başka hiçbir şey sayılmaz.";
 "rank.empty.reason.market" = "Ticaret sıralaması, oyuncular pozisyon kapattıkça güncellenir.";
 "rank.empty.reason.streak" = "Streak sıralaması, oyuncular günlük aktiviteyi sürdürdükçe açılır.";
-// "lfa.rank.cosmetics.notice" = "Taç, arma ve unvan kuşanılır — puanlanmaz.";
 
 /* PnL Analizi — ekranın ileri yolu yoktu (ADIM 7) */
 "pnl.analysis.cta.terminal" = "TERMİNALE DÖN";
