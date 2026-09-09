@@ -43,6 +43,7 @@ struct PriceInfoSheet: View {
                         .font(.inter(normalize(20), weight: .bold))
                     Spacer()
                     Button {
+                        hapticFeedback()   // 12.0
                         action()
                     } label: {
                         Image("XThin")
@@ -50,6 +51,12 @@ struct PriceInfoSheet: View {
                             .renderingMode(.template)
                             .foregroundStyle(.colorTextDark)
                             .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                            // 12.4 · HEDEF ALANI (Apple HIG ≥44pt). Glif 16pt,
+                            // padding'le etkin alan 32pt kalıyordu — kapatma
+                            // tuşu parmağın en çok ıskaladığı yerdir. GÖRSEL
+                            // ÖLÇÜ DEĞİŞMEDİ: yalnız dokunulabilir alan büyüdü.
+                            .frame(width: normalizeWidth(44), height: normalizeWidth(44))
+                            .contentShape(Rectangle())
                             .padding(normalize(8))
                             .background {
                                 Circle()

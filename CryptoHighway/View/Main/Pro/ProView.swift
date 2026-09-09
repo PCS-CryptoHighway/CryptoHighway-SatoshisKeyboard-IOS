@@ -110,6 +110,7 @@ private struct CoinSelectSheet: View {
                     .foregroundStyle(.colorTextDark)
                 Spacer()
                 Button {
+                    hapticFeedback()   // 12.0
                     dismiss()
                 } label: {
                     Image(systemName: "xmark")

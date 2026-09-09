@@ -145,7 +145,11 @@ struct TerminalCashCard: View {
                 .fill(.colorBlack.opacity(0.2))
         )
         .contentShape(Rectangle())
+        // 12.0 · İKİZ: hemen aşağıdaki BUY/SELL tuşu `hapticFeedback()`
+        // çağırıyor, bu değildi — aynı kartta bir kumanda dokunuşu
+        // onaylıyor, öteki sessiz kalıyordu.
         .onTapGesture {
+            hapticFeedback()
             onSelectPair?()
         }
         .overlay(alignment: .top) {

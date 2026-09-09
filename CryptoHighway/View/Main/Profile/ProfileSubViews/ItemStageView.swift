@@ -112,8 +112,15 @@ struct ItemStageView: View {
             }
         }
         // Tüm slotlar doluysa hangi slot değişecek — dojo confirmationDialog dili.
+        // 🔴 KARIŞIK DİLLİ KARAR YÜZEYİ (PK-gorsel-30, 2026-09-09):
+        // başlık ve üç slot satırı HAM İNGİLİZCEYDİ, ama aynı diyaloğun
+        // İPTAL tuşu ZATEN `AppLocale.t("common.cancel")` çağırıyordu.
+        // Türkçe oyuncu hangi slotunu feda edeceğine üç İngilizce satıra
+        // bakarak karar veriyordu — `AppLocale.swift`in başlığındaki ders:
+        // "karışık dilli tek panel, o yüzeyin bütün dürüstlük kredisini
+        // harcar." 🔒 Nöbet: tools/numbers/kusanma_dili_guard.py
         .confirmationDialog(
-            "All slots are worn — choose one to swap",
+            AppLocale.t("equip.slotSwap.title"),
             isPresented: $showSlotDialog,
             titleVisibility: .visible
         ) {
@@ -121,7 +128,9 @@ struct ItemStageView: View {
                 let current = slotDialogGame == .market
                     ? lfaVM.cryptoEquippedItem(forSlot: slot)
                     : lfaVM.equippedItem(forSlot: slot)
-                Button("Slot \(slot) — \(current?.displayName ?? "Empty")") {
+                Button(String(format: AppLocale.t("equip.slotSwap.row"),
+                              "\(slot)",
+                              current?.displayName ?? AppLocale.t("equip.slotSwap.empty"))) {
                     if let game = slotDialogGame { equip(game, slot: slot) }
                 }
             }

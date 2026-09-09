@@ -134,6 +134,9 @@ struct LongShortSheet: View {
                     let selected = entry.sideIsShort == isShort
                     let accentColor = entry.sideIsShort ? Color.colorError : Color.colorPrimary1
                     Button {
+                        // 12.0 · YÖN KARARI — sheet'in en sonuçlu tuşu
+                        // dokunuşu onaylamıyordu. `.medium`: karar ağır.
+                        hapticFeedback(style: .medium)
                         isShort = entry.sideIsShort
                     } label: {
                         Text(entry.label)

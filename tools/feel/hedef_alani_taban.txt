@@ -1,0 +1,30 @@
+21
+# 21 = 2026-09-09 (indeks:12.4) — TABAN DOĞDU, ÜÇ KEZ SINIFLANDIRILARAK.
+#   ham 40 (44'ten küçük frame + yakınında bir tetik)
+#    −6  SÜS ŞEKLİ: `ScoreHeading:89` 1×30 bir AYRAÇ ÇİZGİSİ. Pencerede bir
+#        `Button` olması onu tetik yapmaz.
+#   −14  PADDING ya da EZEN FRAME ile 44'e ULAŞAN. SwiftUI'da son `.frame`
+#        kazanır; ilk frame'e bakan dedektör düzeltilmiş bir hedefi hâlâ
+#        küçük sanıyordu — YANLIŞ KIRMIZI da kırık bir kapıdır.
+#  = 21  gerçek şüpheli.
+#
+# BU TURDA DÜŞÜRÜLEN 1 (22 → 21): `PriceInfoSheet` kapatma tuşu (glif 16pt,
+#   etkin 32pt) → 44pt + `contentShape`. GÖRSEL ölçü DEĞİŞMEDİ, yalnız
+#   dokunulabilir alan büyüdü. Kapatma tuşu parmağın en çok ıskaladığı yerdir.
+#
+# ⚠ NİYE SIFIRLANMADI — üç ÖLÇÜLMÜŞ sebep, bir tahmin değil:
+#   1. Şüphelilerin bir kısmı MÜHÜRLÜ-ÖLÜ tip: `Components/Common/ArrowLeft.swift`
+#      başlığında "his:[YOK] — tip ÇAĞRISIZ: bu dokunuş hiç yaşanmıyor" yazıyor.
+#      Ölü kodu tamir etmek kazanç değildir; sayıyı düşürür, oyuncuya hiçbir şey
+#      vermez ([[feedback_var_olmak_anlamli_degil]]).
+#   2. `View/Main/Game/LFAGame.swift` DOKUNULMADI: LFA mekaniği ve tap yüzeyi
+#      DONUK ve iki revert geçmişi var. Donmuş yüzeyde hedef büyütmek bile
+#      Reader'ın kararıdır.
+#   3. Kalanlar paylaşılan chrome bileşenleri (`ArrowHeader` · `ArrowUserHeader`
+#      · `MenuOptionRow` · `CircularButton` · `FloatingPlusButton`); her biri bir
+#      LAYOUT kararı taşır ve körlemesine 44'e çıkarmak başlıkları kaydırır.
+#      Ölçüldü ve sıraya alındı — uydurulmadı.
+#
+# ⚠ VE BU BİR ŞÜPHELİ SAYACIDIR, KUSUR SAYACI DEĞİL. Kapsayıcı `.padding`i
+#   dedektörün 6 satırlık penceresinin dışında kalabilir. Kapının işi sayıyı
+#   sıfırlamak değil, ARTMASINI engellemektir.

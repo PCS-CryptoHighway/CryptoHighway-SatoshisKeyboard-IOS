@@ -128,6 +128,9 @@ struct MyOrdersView: View {
             Spacer()
 
             Button {
+                // 12.0 · EMİR İPTALİ sessizdi. `.medium`: geri alınamaz
+                // bir karar başlatıyor.
+                hapticFeedback(style: .medium)
                 pendingCancel = order
             } label: {
                 Image("rejectButton")

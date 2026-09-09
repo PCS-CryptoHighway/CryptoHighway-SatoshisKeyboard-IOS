@@ -3583,3 +3583,12 @@
 "ads.placement.revive.title" = "SECOND WIND";
 "ads.placement.refill.title" = "REFILL";
 "ads.rail.watchCta" = "WATCH AD";
+
+/* Kuşanma kararının yüzeyi (PK-gorsel-30, 2026-09-09).
+   Slot değiştirme diyaloğunun BAŞLIĞI ve ÜÇ slot satırı ham
+   İngilizceydi; aynı diyaloğun İPTAL tuşu ise ZATEN çeviriliydi.
+   Yani Türkçe oyuncu, hangi slotunu feda edeceğine üç İngilizce
+   satıra bakarak karar veriyordu. */
+"equip.slotSwap.title" = "All slots are worn — choose one to swap";
+"equip.slotSwap.row" = "Slot %1$@ — %2$@";
+"equip.slotSwap.empty" = "Empty";

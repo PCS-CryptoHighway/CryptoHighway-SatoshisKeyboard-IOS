@@ -262,6 +262,7 @@ struct CoinDetailView: View {
                 }
 
                 Button {
+                    hapticFeedback()   // 12.0
                     withAnimation(.easeInOut(duration: 0.25)) {
                         isDescriptionExpanded.toggle()
                     }

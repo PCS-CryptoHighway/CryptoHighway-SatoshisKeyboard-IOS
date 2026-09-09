@@ -1,4 +1,22 @@
-47
+39
+# 39 = 2026-09-09 (indeks:12.0, ÜÇÜNCÜ TUR) — 47 → 39, PARA YOLU.
+#   Sıra ağırlık merdiveninden geldi: PARAYA YAKINLIK. Kapanan sekiz
+#   tetiğin hepsi oyuncunun ödeme/pozisyon/iptal kararı verdiği KUMANDA:
+#     · LongShortSheet   LONG/SHORT yön seçici  → `.medium` (sheet'in en
+#       sonuçlu tuşu; pozisyonun yönünü belirliyor ve sessizdi)
+#     · CryptoView       uPnL çubuğu            → `.medium` (REALIZE-ALL
+#       sheet'ini açıyor, yani para hareketinin kapısı)
+#     · MyOrdersView     emir iptali            → `.medium`
+#     · TerminalCashCard parite seçici          → varsayılan
+#       🔴 İKİZ: aynı kartta HEMEN ALTINDAKİ BUY/SELL tuşu zaten
+#       `hapticFeedback()` çağırıyordu; biri dokunuşu onaylıyor, öteki
+#       sessiz kalıyordu ([[feedback_ikiz_ekran]]).
+#     · PriceInfoSheet · ProView · CoinDetailView · PurchaseScreen → varsayılan
+#   Şiddet KARARIN AĞIRLIĞINA göre seçildi, tek tip değil: yön/iptal/realize
+#   `.medium`, gezinme ve aç-kapa `.light`. Tek şiddet, bir tuşun ağır
+#   olduğunu söyleyemez.
+#   ⚠ Yeni ses/asset YOK (MONEY IN) — var olan `hapticFeedback` yardımcısı.
+#
 # 47 = 2026-09-08 (indeks:12.0, İKİNCİ TUR) — 🔴 SAYI 45'TEN 47'YE ÇIKTI VE
 #   BU BİR GERİLEME DEĞİL, BİR ÖLÇÜM DÜZELTMESİDİR. Aynı gün içinde iki
 #   satır arka arkaya yazıldığı için sıra ÖNEMLİ; kayıt bu yüzden ikisini de

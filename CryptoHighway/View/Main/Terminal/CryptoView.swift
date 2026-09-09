@@ -172,7 +172,12 @@ struct CryptoView: View {
 
                             if !positionsVM.openPositions.isEmpty {
                                 uPnlBar
-                                    .onTapGesture { showRealizeSheet = true }
+                                    // 12.0 · uPnL çubuğu REALIZE-ALL kapısıdır;
+                                    // sessiz açılıyordu. `.medium`: para hareketi.
+                                    .onTapGesture {
+                                        hapticFeedback(style: .medium)
+                                        showRealizeSheet = true
+                                    }
                             }
 
                             TimeSelect(

@@ -2948,6 +2948,7 @@ private struct PackItem: View {
         .contentShape(Rectangle())
         .onTapGesture {
             guard lore != nil else { return }
+            hapticFeedback()   // 12.0
             withAnimation(.easeOut(duration: 0.18)) { loreOpen.toggle() }
         }
         .opacity(shown ? 1 : 0)
