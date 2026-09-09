@@ -162,6 +162,7 @@ struct HistoryDetailView: View {
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .foregroundStyle(.colorTextDark.opacity(0.05)))
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(8))
 //                .padding(.bottom, normalizeHeight(20))

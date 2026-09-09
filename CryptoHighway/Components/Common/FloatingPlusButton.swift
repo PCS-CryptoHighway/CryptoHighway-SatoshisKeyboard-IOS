@@ -34,5 +34,6 @@ struct FloatingPlusButton: View {
                         .foregroundStyle(color)
                 )
         }
+        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
     }
 }

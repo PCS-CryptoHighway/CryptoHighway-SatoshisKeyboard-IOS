@@ -97,6 +97,7 @@ struct SubscriptionTutorialView: View {
                     .font(.system(size: normalize(24)))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
             }
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(16))

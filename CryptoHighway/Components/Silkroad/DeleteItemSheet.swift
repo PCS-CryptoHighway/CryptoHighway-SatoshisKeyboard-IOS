@@ -61,6 +61,7 @@ struct DeleteItemSheet: View {
                                 RoundedRectangle(cornerRadius: normalize(16))
                             )
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                     Spacer()
 
@@ -84,6 +85,7 @@ struct DeleteItemSheet: View {
                                 RoundedRectangle(cornerRadius: normalize(16))
                             )
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                 }
                 .padding(.horizontal, normalizeWidth(16))

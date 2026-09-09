@@ -50,6 +50,7 @@ struct FavoritesCoinsAndSearch: View {
                 )
                 .frame(width: normalizeWidth(24), height: normalizeWidth(24))
             }
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
             SelectableTickerPicker(
                 items: items,
@@ -74,6 +75,7 @@ struct FavoritesCoinsAndSearch: View {
                         height: normalizeWidth(20)
                     )
             }
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
         }
     }
 }

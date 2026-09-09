@@ -95,6 +95,7 @@ struct GuestEntryView: View {
                         .foregroundStyle(.colorTextDark.opacity(0.55))
                         .underline()
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 .padding(.bottom, normalizeHeight(24))
                 .disabled(isSubmitting)
             }

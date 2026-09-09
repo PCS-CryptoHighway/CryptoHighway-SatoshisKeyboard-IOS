@@ -87,6 +87,7 @@ struct Notifications: View {
                                     )
                                 )
                         }
+                        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                         Button {
                             hapticFeedback()
@@ -109,6 +110,7 @@ struct Notifications: View {
                                     )
                                 )
                         }
+                        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                     }
                 }
                 .padding(.top, normalizeHeight(20))
@@ -329,6 +331,7 @@ struct Notifications: View {
                 .padding(.vertical, normalizeHeight(9))
                 .brandChipBackground(accent: .brand)
             }
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             .padding(.top, normalizeHeight(8))
         }
         .padding(.bottom, normalizeHeight(24))

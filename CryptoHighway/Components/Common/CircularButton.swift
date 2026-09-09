@@ -25,6 +25,7 @@ struct CircularButton: View {
                         .foregroundStyle(.colorSurfaceDark)
                 )
         }
+        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
     }
 }

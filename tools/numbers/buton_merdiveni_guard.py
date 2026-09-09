@@ -122,83 +122,70 @@ MUHUR_ISARETI = re.compile(
 #     `TerminalTabs` üç sekme segmenti → 0.95
 # ⚠ VE `SignIn`İN "5 ÇIPLAK BUTONU"NUN DÖRDÜ BİR `alert` İÇİNDEYDİ; gerçek
 #   sayı 1. Ham sayı önce SINIFLANDIRILIR ([[feedback_ham_sayi_yaniltir]]).
-TABAN_CIPLAK_BUTON = 102
+# 🔴 102 → 35 (2026-09-09, ÜÇÜNCÜ tur) — TOPLU MERDİVEN GEÇİŞİ.
+# 44 dosyada 66 çıplak buton merdivene bağlandı. Atama KÖR DEĞİL, elle
+# yaptığım atamaların DESENİNDEN türetildi:
+#   BİRİNCİL (0.92) ← etiket hem `frame(maxWidth: .infinity)` hem dolu bir
+#                      `.background(…fill(…))` taşıyor
+#   İKİNCİL  (0.95) ← geri kalan her şey (ikon · bağlantı · segment · satır)
+#
+# 🔴 VE SINIFLANDIRICININ SINIRI ÖLÇÜLDÜ, GİZLENMEDİ: şekil SEMANTİK
+# taşımaz. Denetim, ikincil atanmış AMA tam-genişlik + dolu zeminli 6 buton
+# buldu; üçü GERÇEKTEN birincildi (`OpenMerchant` "List for Sale",
+# `OAuthReauthSheet` Apple + Google doğrulaması) ve ELLE 0.92'ye çekildi.
+# Öteki üçü doğru kaldı — `OpenMerchant`ın dolu zeminli **"Cancel"**ı, abonelik
+# "yönet" satırı ve "Dismiss": zemin dolu ama rol İKİNCİL. Yani bir şekil
+# kuralı basılı-durumu HER YERE getirir, ama MERDİVENİ tek başına kuramaz;
+# birincil atamalar göz ister ([[feedback_ham_sayi_yaniltir]]).
+#
+# ⚠ MÜHÜRLÜ/ÇAĞRISIZ dosyalara DOKUNULMADI (17 dosya atlandı): ölü koda emek
+# harcamak sayıyı düşürür, oyuncuya hiçbir şey vermez. Nöbet onları saymaya
+# DEVAM ediyor — mührün kapsamı TİPTİR, dosya değil; bu bir af değil bir
+# iş sırası ([[feedback_muhur_kapsami_tiptir]]).
+TABAN_CIPLAK_BUTON = 35
 
 # `Button` sarmalayıcıları — stilini kendi taşırlar.
 SARMAL_DESEN = (r"\b(CustomButton|RDLInfoButton|NewActionButton|ProActionPanel|"
                 r"PrimaryButton|SecondaryButton)\s*\(")
 # Sistem çizimi: bu blokların İÇİNDEKİ `Button` stil ALMAZ.
-SISTEM_DESEN = r"\.(?:alert|confirmationDialog)\s*\("
+# 🔴 `Menu`/`Picker`/`toolbar` EKLENDİ (2026-09-09) — VE BÜYÜKLÜĞÜ ÖLÇÜLDÜ.
+# SwiftUI bu bloklarda da `.buttonStyle`ı YOK SAYAR (menü satırları, picker
+# seçenekleri ve toolbar öğeleri sistem tarafından çizilir). Desen onları
+# saymadığı sürece cırcır DÜRÜSTÇE sıfıra inemez: stillenemeyen bir butonu
+# borç yazmak, kapatılamayan bir borçtur.
+# ⚠ AMA BÜYÜKLÜK KÜÇÜK: depo tarandı, etkilenen buton **1** (tek dosya,
+# `CustomRoundedTextField`). Değişikliği yapmadan ÖNCE ölçtüm çünkü kod
+# MEKANİZMA verir, BÜYÜKLÜK vermez ([[feedback_siklik_olcumdur]]) — "Menu'ler
+# sayıyı şişiriyor olmalı" bir tahmindi ve tahmin 1 çıktı. Yine de doğru
+# olduğu için duruyor: bir dosyayı kapatılamaz kılan tek buton da bir engeldir.
+SISTEM_DESEN = (r"\.(?:alert|confirmationDialog)\s*\(|\bMenu\s*\{"
+                r"|\.toolbar\s*\{|\bPicker\s*\(")
 
 TABAN_STILSIZ = {
-    "Components/AccountInfo/EditAvatar.swift",
-    "Components/AccountInfo/OAuthReauthSheet.swift",
-    "Components/AccountInfo/SwitchAccountSheet.swift",
     "Components/Animations/AchievementCelebrationOverlay.swift",
     "Components/Auth/FooterButton.swift",
     "Components/Auth/SquareButton.swift",
     "Components/Common/ArrowHeader.swift",
     "Components/Common/ArrowLeft.swift",
     "Components/Common/ArrowUserHeader.swift",
-    "Components/Common/AvatarCategory.swift",
-    "Components/Common/CircularButton.swift",
     "Components/Common/CustomSegmentedPicker.swift",
     "Components/Common/CustomSheetView.swift",
-    "Components/Common/FloatingPlusButton.swift",
     "Components/Common/GradientButton.swift",
-    "Components/Common/ImageButton.swift",
     "Components/Common/SecondaryTextButton.swift",
-    "Components/Common/UnderlineButton.swift",
-    "Components/CryptoMarket/CandleStickGraph.swift",
-    "Components/CryptoMarket/CloseBearBullButton.swift",
     "Components/CryptoMarket/CustomRoundedTextField.swift",
-    "Components/CryptoMarket/FavoritesCoinsAndSearch.swift",
     "Components/CryptoMarket/Positions/PositionsDataRow.swift",
-    "Components/CryptoMarket/TimeButtons.swift",
-    "Components/CryptoMarket/TpSlPosition.swift",
-    "Components/CryptoMarket/TpSlSheet.swift",
-    "Components/CryptoMarket/TradesCard.swift",
     "Components/Identity/IdentityClaimSheet.swift",
-    "Components/LFAGame/LFASelectionCard.swift",
-    "Components/LeaderBoard/ExpandablePicker.swift",
     "Components/MainTab/CustomTabBar.swift",
     "Components/MineRift/MineRiftGameOptions.swift",
     "Components/MineRift/MineRiftSecondPage.swift",
-    "Components/Profile/ProfileHeader.swift",
     "Components/Settings/UpdatePasswordView.swift",
     "Components/Signal/BarbellToggleCard.swift",
     "Components/Signal/SignalLeaderboardSheet.swift",
-    "Components/Signal/TruePositionCard.swift",
-    "Components/Silkroad/DeleteItemSheet.swift",
-    "Components/Silkroad/InsufficientBalanceSheet.swift",
     "Components/Silkroad/ItemDetailView.swift",
-    "Components/Silkroad/OpenMerchant.swift",
-    "Components/Trade/AcceptOrRejectSheet.swift",
-    "Components/Trade/TradeItem.swift",
-    "Components/Tutorial/CoachmarkEngine.swift",
     "NewComponents/Activity/ActivityPnl.swift",
-    "NewComponents/Common/Arrow+Header.swift",
-    "NewComponents/Common/CircularStrokeImageButton.swift",
     "NewComponents/Common/CustomTextButton.swift",
-    "NewComponents/Crypto/Coins.swift",
-    "NewComponents/Settings/ChooseLanguageView.swift",
-    "NewComponents/Sheets/ApplySignalSheet.swift",
-    "NewComponents/Sheets/PriceInfoSheet.swift",
-    "NewComponents/Sheets/PriceSheet.swift",
-    "View/Auth/AuthOptions.swift",
-    "View/Auth/CreateAccount/AvatarSelection.swift",
-    "View/Auth/CreateAccount/CreateAccount.swift",
-    "View/Auth/GuestEntryView.swift",
-    "View/Main/CryptoHighway/CryptoHighwayHome.swift",
-    "View/Main/Game/LFALaserView.swift",
     "View/Main/Game/PassiveHarvestSheet.swift",
-    "View/Main/History/HistoryDetailView.swift",
-    "View/Main/Pro/CoinDetailView.swift",
     "View/Main/Profile/ProfileSubViews/Friends.swift",
-    "View/Main/Profile/ProfileSubViews/Notifications.swift",
-    "View/Main/Profile/ProfileSubViews/UserStats.swift",
-    "View/Main/Signal/Signal.swift",
-    "View/Main/Tutorials/SubscriptionTutorialView.swift",
     "View/Onboarding/Onboarding.swift",
 }
 # ⚠ `Components/Common/CustomButton.swift` bu listede YOKTUR — bugün düzeldi.

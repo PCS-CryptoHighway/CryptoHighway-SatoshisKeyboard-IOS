@@ -54,6 +54,7 @@ struct SwitchAccountSheet: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(45))
             }
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             
             // A · GERİ ALINAMAZ — bu ekranın en ağır dokunuşu.
             // `.warning` haptiği bilerek: silme, gezinmeyle aynı hissi taşıyamaz.
@@ -74,6 +75,7 @@ struct SwitchAccountSheet: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(16))
             }
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
             Spacer()
         }

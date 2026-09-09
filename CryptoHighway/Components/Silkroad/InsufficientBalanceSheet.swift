@@ -112,6 +112,7 @@ struct InsufficientBalanceSheet: View {
                             .foregroundStyle(.colorTextDark)
                     }
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             }
             .padding(.horizontal, normalizeWidth(30))
             .padding(.bottom, normalizeHeight(10))

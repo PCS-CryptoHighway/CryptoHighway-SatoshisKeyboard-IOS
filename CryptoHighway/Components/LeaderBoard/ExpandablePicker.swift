@@ -52,6 +52,7 @@ struct ExpandablePicker: View {
                     .foregroundColor(.colorTextDark.opacity(0.4))
                     .rotationEffect(.degrees(isExpanded ? -180 : 0))
             }
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             .background(
                 GeometryReader { geo in
                     Color.clear.onAppear {
@@ -117,6 +118,7 @@ struct ExpandablePicker: View {
                         .padding(.vertical, normalizeHeight(12))
                         .padding(.horizontal, normalizeWidth(16))
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                 if index < options.count - 1 {
                     Rectangle()

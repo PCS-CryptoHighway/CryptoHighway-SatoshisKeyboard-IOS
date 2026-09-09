@@ -19,6 +19,7 @@ struct CloseBearBullButton: View {
                 .font(.dmSans(normalize(10), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
         }
+        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
     }
 }
 

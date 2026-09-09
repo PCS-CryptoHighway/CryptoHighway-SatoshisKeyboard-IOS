@@ -33,6 +33,7 @@ struct Coins: View {
                             }
                         }
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             }
         }
         .padding(.vertical, normalizeHeight(4))

@@ -26,5 +26,6 @@
                         .foregroundStyle(.colorTextDark)
                 }
             }
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
         }
     }

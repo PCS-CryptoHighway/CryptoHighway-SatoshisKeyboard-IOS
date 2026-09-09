@@ -175,6 +175,7 @@ struct PriceSheet: View {
                         }
                         .contentShape(Rectangle())
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                     .background(
                         GeometryReader { geo in
                             Color.clear
@@ -321,6 +322,7 @@ struct PriceSheet: View {
                                 )
                         )
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
             }
             .padding(.top, normalizeHeight(24))
@@ -588,6 +590,7 @@ struct PriceSheet: View {
                         .padding(.vertical, normalizeHeight(12))
                         .padding(.horizontal, normalizeWidth(16))
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                 if index < ExpiryType.allCases.count - 1 {
                     Rectangle()

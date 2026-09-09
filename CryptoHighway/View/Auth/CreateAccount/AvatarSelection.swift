@@ -48,6 +48,7 @@ struct AvatarSelection: View {
                             .font(.inter(normalize(13), weight: .regular))
                             .foregroundStyle(.colorTextDark.opacity(0.6))
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                 }
 

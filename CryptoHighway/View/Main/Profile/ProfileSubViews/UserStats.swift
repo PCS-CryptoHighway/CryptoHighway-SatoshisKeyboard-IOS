@@ -90,6 +90,7 @@ struct UserStats: View {
                                     .fill(isSelected ? Color.brand : Color.colorTextDark.opacity(0.05))
                             )
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 }
             }
         }

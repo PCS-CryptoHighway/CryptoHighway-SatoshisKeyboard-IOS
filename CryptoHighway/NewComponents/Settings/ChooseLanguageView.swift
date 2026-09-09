@@ -94,6 +94,7 @@ struct ChooseLanguageItem: View {
                                 .foregroundStyle(.colorTextDark.opacity(0.1))
                         }
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 }
 
                 Rectangle()

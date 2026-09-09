@@ -63,6 +63,7 @@ struct PriceInfoSheet: View {
                                     .foregroundStyle(.colorTextDark.opacity(0.05))
                             }
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                 }
                 .padding(.horizontal, normalizeWidth(16))

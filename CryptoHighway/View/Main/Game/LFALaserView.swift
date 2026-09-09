@@ -267,6 +267,7 @@ struct LFALaserView: View {
                     .fill(Self.accent)
             )
         }
+        .buttonStyle(LFAPressStyle())   // 12.1 · merdiven
         .disabled(tycoonVM.isLoading)
     }
 
@@ -291,5 +292,6 @@ struct LFALaserView: View {
             .padding(.vertical, normalizeHeight(10))
             .frame(maxWidth: .infinity)
         }
+        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
     }
 }

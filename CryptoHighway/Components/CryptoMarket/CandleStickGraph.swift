@@ -128,6 +128,7 @@ struct PriceLineChart: View {
                                 .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(.ultraThinMaterial, in: Capsule())
                         }
+                        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                         .padding(8)
                     }
                 }

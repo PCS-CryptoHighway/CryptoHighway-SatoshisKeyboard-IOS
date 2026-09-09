@@ -239,6 +239,7 @@ struct TpSlPosition: View {
                                 .foregroundStyle(.colorTextDark)
                         }
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                     Spacer(minLength: normalizeWidth(40))
 
@@ -283,6 +284,7 @@ struct TpSlPosition: View {
                                 .foregroundStyle(.colorBackgroundDark)
                         }
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                     // Çift-submit kapısı — istek uçarken Save kilitli (rollback
                     // penceresi kapanır); server yine son otorite. Ayrıca
                     // geçersiz/bant dışı metin varken de kilitli.

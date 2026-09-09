@@ -55,6 +55,7 @@ struct OAuthReauthSheet: View {
                             .foregroundStyle(.white)
                             .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
                     }
+                    .buttonStyle(LFAPressStyle())   // 12.1 · BİRİNCİL — sheet'in ANA eylemi (Apple ile doğrula)
                 }
 
                 if providerIDs.contains("google.com") {
@@ -73,6 +74,7 @@ struct OAuthReauthSheet: View {
                             .foregroundStyle(Color(hex: "1C1C1E"))
                             .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
                     }
+                    .buttonStyle(LFAPressStyle())   // 12.1 · BİRİNCİL — ikizi Apple dalıyla AYNI ağırlık
                 }
             }
             .padding(.horizontal, normalizeWidth(24))

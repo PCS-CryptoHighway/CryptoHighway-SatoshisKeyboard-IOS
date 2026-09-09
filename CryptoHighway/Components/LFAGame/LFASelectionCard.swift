@@ -52,6 +52,7 @@ struct LFASelectionCard<T: Hashable>: View {
                             : Color.clear
                         )
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                     
             
                     if option != options.last {

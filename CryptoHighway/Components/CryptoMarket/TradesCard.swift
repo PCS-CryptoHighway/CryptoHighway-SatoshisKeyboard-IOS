@@ -326,6 +326,7 @@ struct TradesCard: View {
                             .frame(width: normalizeWidth(16), height: normalizeWidth(16))
                     }
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             }
 
         }

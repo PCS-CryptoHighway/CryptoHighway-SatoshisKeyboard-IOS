@@ -182,6 +182,7 @@ struct OpenMerchant: View {
                     .background(Color.colorSurfaceDark3)
                     .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
             }
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
             Spacer().frame(width: normalizeWidth(12))
 
@@ -197,6 +198,7 @@ struct OpenMerchant: View {
                     .background(Color.colorPrimary1)
                     .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
             }
+            .buttonStyle(LFAPressStyle())   // 12.1 · BİRİNCİL — `colorPrimary1` dolu zemin, sheet'in ANA eylemi (satışa çıkar)
             .disabled(
                 price.isEmpty || quantity.isEmpty || quantity.hasPrefix("0")
             )

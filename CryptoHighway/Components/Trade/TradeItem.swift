@@ -59,6 +59,7 @@ struct TradeItem: View {
                     )
                     .foregroundStyle(.colorTextDark)
             }
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
         }
         .padding(.vertical, normalizeHeight(10))
@@ -126,6 +127,7 @@ struct InteractiveTradeItem: View {
                         )
                         .contentShape(Circle())
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                 Button {
                     //Reject Action
@@ -140,6 +142,7 @@ struct InteractiveTradeItem: View {
                         )
                         .contentShape(Circle())
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 .padding(.trailing, normalizeWidth(6))
             }
 
@@ -159,6 +162,7 @@ struct InteractiveTradeItem: View {
                         )
                         .contentShape(Circle())
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 .accessibilityLabel(Text(AppLocale.t("trade.bid.cancel.a11y")))
                 .padding(.trailing, normalizeWidth(6))
             }

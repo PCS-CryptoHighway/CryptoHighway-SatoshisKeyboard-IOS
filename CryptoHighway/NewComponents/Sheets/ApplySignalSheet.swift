@@ -137,6 +137,7 @@ struct ApplySignalSheet: View {
                             .font(.inter(normalize(12), weight: .semibold))
                             .foregroundStyle(.colorTextDark.opacity(0.5))
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 }
 
                 // Cancel
@@ -153,6 +154,7 @@ struct ApplySignalSheet: View {
                             .foregroundStyle(.colorTextDark.opacity(0.5))
                     }
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             }
             .padding(.bottom, normalizeHeight(24))
         }
@@ -222,6 +224,7 @@ private struct AssetAllocationRow: View {
                             .font(.inter(normalize(10), weight: .bold))
                             .foregroundStyle(.brand.opacity(0.6))
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 }
             }
         }

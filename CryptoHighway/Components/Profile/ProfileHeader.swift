@@ -50,6 +50,7 @@ struct ProfileHeader: View {
                         .frame(width: normalizeWidth(24), height: normalizeWidth(24))
                         .foregroundStyle(.colorTextDark)
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
             }
             .padding(.horizontal, normalizeWidth(16))

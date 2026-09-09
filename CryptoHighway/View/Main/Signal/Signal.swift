@@ -140,6 +140,7 @@ extension Signal {
                                     .foregroundStyle(.colorBlack.opacity(0.2))
                             )
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 }
                 .padding(.top, normalizeHeight(12))
             }

@@ -67,6 +67,7 @@ struct TruePositionCard: View {
                             .foregroundStyle(isExecuteBlocked ? .brand.opacity(0.4) : .brand)
                     }
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                 if executeCount > 0 {
                     Text("\(executeCount)")

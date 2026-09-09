@@ -33,5 +33,6 @@ struct CircularStrokeImageButton: View {
                         )
                 )
         }
+        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
     }
 }

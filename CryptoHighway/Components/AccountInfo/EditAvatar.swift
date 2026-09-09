@@ -33,6 +33,7 @@ struct EditAvatar: View {
                     .padding(.bottom, normalizeHeight(5))
                     .padding(.trailing, normalizeWidth(5))
             }
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
         }
     }
 }

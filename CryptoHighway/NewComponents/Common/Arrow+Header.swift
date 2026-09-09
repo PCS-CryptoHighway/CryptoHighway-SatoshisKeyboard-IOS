@@ -29,6 +29,7 @@ struct Arrow_Header: View {
                             height: normalizeWidth(20)
                         )
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             }
             
             Text(LocalizedStringKey(title))

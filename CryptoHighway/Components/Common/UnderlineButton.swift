@@ -25,6 +25,7 @@ struct UnderlineButton: View {
                 .foregroundStyle(.colorTextMutedDark)
                 .underline()
         }
+        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
         .padding(.bottom, normalizeHeight(6))
     }
 }

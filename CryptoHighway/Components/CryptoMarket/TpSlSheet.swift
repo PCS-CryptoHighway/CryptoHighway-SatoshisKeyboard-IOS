@@ -113,6 +113,7 @@ struct TpSlSheet: View {
                                 .foregroundStyle(.colorTextDark)
                         }
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                     Spacer(minLength: normalizeWidth(40))
 
@@ -163,6 +164,7 @@ struct TpSlSheet: View {
                                 .foregroundStyle(.colorBackgroundDark)
                         }
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                     // Emir tarafı sunucuda uygulanana kadar yazma YOK: 200
                     // dönüp hiçbir şey yazmayan bir "kaydet" tuşu, kapatmaya
                     // çalıştığımız yalanın ta kendisi.

@@ -287,6 +287,7 @@ struct CoinDetailView: View {
                     .padding(.top, normalizeHeight(4))
                     .padding(.horizontal, normalizeWidth(16))
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

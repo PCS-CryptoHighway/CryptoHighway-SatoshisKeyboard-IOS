@@ -18,6 +18,7 @@ struct ImageButton: View {
                 .resizable()
                 .frame(width: normalizeWidth(72), height: normalizeWidth(72))
         }
+        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
     }
 }

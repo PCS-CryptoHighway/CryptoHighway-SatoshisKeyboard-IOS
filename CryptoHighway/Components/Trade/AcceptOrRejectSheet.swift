@@ -53,6 +53,7 @@ struct AcceptOrRejectSheet: View {
                                 .foregroundStyle(.colorTextDark)
                         }
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                     Spacer()
                     Button {
                         hapticFeedback()
@@ -71,6 +72,7 @@ struct AcceptOrRejectSheet: View {
                                 .foregroundStyle(.colorBackgroundDark)
                         }
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                 }
                 .padding(.horizontal, normalizeWidth(16))

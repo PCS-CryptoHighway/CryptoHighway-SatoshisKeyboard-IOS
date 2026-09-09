@@ -60,6 +60,7 @@ struct TimeButtons: View {
                                 )
                                 .foregroundStyle(selectedTime == time ? accent : .colorTextMutedDark2)
                         }
+                        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                     }
                 }
             }

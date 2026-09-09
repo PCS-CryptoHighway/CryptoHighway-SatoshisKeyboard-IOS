@@ -126,6 +126,7 @@ struct CreateAccount: View {
                                         .font(.inter(normalize(13), weight: .bold))
                                         .foregroundStyle(Color.brandCyan)
                                 }
+                                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                                 Button {
                                     SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                                     // Kapıdaki e-posta taşınır (SignIn köprüsüyle aynı desen).
@@ -136,6 +137,7 @@ struct CreateAccount: View {
                                         .font(.inter(normalize(13), weight: .medium))
                                         .foregroundStyle(.colorTextDark.opacity(0.6))
                                 }
+                                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                             }
                         }
                         .padding(.vertical, normalizeHeight(12))

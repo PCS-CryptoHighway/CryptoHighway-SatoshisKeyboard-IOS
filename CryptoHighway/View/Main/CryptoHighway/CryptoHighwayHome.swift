@@ -63,6 +63,7 @@ struct CryptoHighwayHome: View {
                                             .foregroundStyle(.colorSurfaceDark)
                                     )
                             }
+                            .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
                         }
                         .padding(.horizontal, normalizeWidth(16))
@@ -94,6 +95,7 @@ struct CryptoHighwayHome: View {
                                         )
                                           
                                     }
+                                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                                 }
                             }
                             .padding(.horizontal, normalizeWidth(16))

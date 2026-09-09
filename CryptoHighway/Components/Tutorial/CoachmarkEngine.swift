@@ -774,6 +774,7 @@ struct CoachmarkOverlayGovde: View {
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(Color.colorTextDark.opacity(0.5))
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 Spacer()
                 Button { coachmark.next() } label: {
                     Text(coachmark.isLastStep ? (isTR ? "Anladım" : "Got it") : (isTR ? "İleri" : "Next"))
@@ -783,6 +784,7 @@ struct CoachmarkOverlayGovde: View {
                         .padding(.vertical, normalizeHeight(8))
                         .background(Capsule().fill(coachAccent))
                 }
+                .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             }
             .padding(.top, normalizeHeight(2))
         }
