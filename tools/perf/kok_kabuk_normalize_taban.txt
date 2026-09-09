@@ -1,0 +1,37 @@
+8
+# ═══════════════════════════════════════════════════════════════════════════
+# KÖK KABUK NORMALIZE TABANI — indeks:7.23 ("AÇIK — alet")
+#
+# İlk satır SAYIDIR; kapı onu okur. Altı DEFTERDİR — taban bir sayı değil.
+#
+# ── KURAL ──────────────────────────────────────────────────────────────────
+# `Normalize` ölçeği UIKit'ten okur (sahne → pencere → bounds + safeAreaInsets).
+# Bu okuma bir SwiftUI GÖVDESİNDE yapılırsa SwiftUI o bağımlılığı GÖREMEZ:
+# pencere ölçüsü değişince (dönme · split-view · dış ekran) gövdeyi yeniden
+# değerlendirmesi gerektiğini bilmez ve güncelleme SESSİZCE düşer.
+#
+# ⚠ MALİYETLE KARIŞTIRILMASIN: `Utils/Normalize.swift` anahtarlı önbellek
+# (2026-08-12) + KARE BAŞINA sahne taraması (2026-08-13) taşıyor. Depodaki
+# 7.461 çağrı yeri PAHALI DEĞİL. Bu nöbet HIZ değil DOĞRULUK ölçer.
+#
+# ── ÖLÇÜM (2026-09-09) ─────────────────────────────────────────────────────
+#   MainTabView     8   ← kök kabuk
+#   AppCoordinator  0
+#
+#   Sekiz çağrı SINIFLANDIRILDI (ham sayı tek başına yanıltır):
+#     · 1 · `tabBarStaticHeight` hesaplanan özelliği (~satır 190). Gövde
+#       DIŞINDA tanımlı ama gövdeden okunur — aynı sınıf, sayılır.
+#     · 7 · `showBarbellFeedback` KOŞULLU overlay'i (~satır 855-870). Toast
+#       görünmedikçe değerlendirilmez; bugünkü risk bu yüzden DAR.
+#
+# ── NİYE SIFIR DEĞİL ───────────────────────────────────────────────────────
+# Bugünkü 8 çağrıyı sökmek kök kabuğu yeniden yazmaktır ve kalemin istediği
+# "güvenli alternatif" (ölçüyü ortamdan / `GeometryReader`dan enjekte etmek)
+# AYRI bir iştir. Nöbetin bugünkü işi YAYILMAYI DURDURMAK.
+# ⇒ Sayı yalnız DÜŞER. Sıfır, güvenli alternatif indiği gün yazılır.
+#
+# ── KAYNAK ─────────────────────────────────────────────────────────────────
+# Kural anatomi hattının parmak testinden geliyor
+# (`fazlar/kanit/7-1-anatomi-parmak-testi-2026-09-04.txt`); orada kök kabukta
+# yakalanmıştı. Bu nöbet aynı kuralı CANLI depoda çiviler.
+# ═══════════════════════════════════════════════════════════════════════════
