@@ -144,10 +144,15 @@ def main() -> int:
         # ⇒ Artık sorulan şey: defterdeki son BAŞARILI kurulumun commit'i, son
         #   oyuncu-kodu commit'ini İÇERİYOR MU (`--is-ancestor`). İçermiyorsa
         #   telefondaki uygulama o kodu taşımıyordur.
+        # ⚠ KURULUM SAYILAN DURUMLAR AÇIKÇA LİSTELENİR — kara liste değil.
+        # `!= "baslatilamadi"` diye yazılsaydı, 2026-09-09'da eklenen
+        # `kurulamadi-<sebep>` satırları DÜŞEN kurulumu BAŞARILI sayardı:
+        # yeni bir durum jetonu, eski bir olumsuzlamayı sessizce geçer.
+        KURULDU = ("baslatildi", "baslatilamadi")   # ikisinde de KURULUM oldu
         son, son_sha = None, None
         for satir in DEFTER.read_text(encoding="utf-8").splitlines():
             p = satir.split()
-            if p and p[0].isdigit() and (len(p) < 3 or p[2] != "baslatilamadi"):
+            if p and p[0].isdigit() and (len(p) < 3 or p[2] in KURULDU):
                 son = int(p[0])
                 son_sha = p[3] if len(p) >= 4 and p[3] != "?" else None
         icerir = son_sha is not None and subprocess.run(

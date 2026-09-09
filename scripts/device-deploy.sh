@@ -159,6 +159,32 @@ else
       echo "     ekranı açık tut ve komutu TEKRARLA — build önbellekten gelir." ;;
     *) echo "   → Ham hata yukarıda." ;;
   esac
+  # 🔴 DÜŞEN KURULUM DA DEFTERE YAZILIR (2026-09-09, ÜÇÜNCÜ ders).
+  #
+  # Bu betik "kurulum ile başlatma AYRI olgulardır" dersini bir kez zaten
+  # öğrenmişti (aşağıdaki blok) — ama dersi yalnız BAŞARILI kuruluma
+  # uyguladı. Düşen kurulum `exit 1` ile buradan çıkıyor ve deftere HİÇ İZ
+  # BIRAKMIYORDU. Sonuç: "hiç denenmedi" ile "denendi, telefonun ekranı
+  # kilitliydi" defterde AYNI şekle sahip. Bir ders bir YORUMDA kalırsa
+  # ikinci kez kırılır ([[feedback_hatirlamak_mekanizma_degil]]).
+  #
+  # Satır: `<build> <ISO> kurulamadi-<sebep> <sha>` — sebep sınıflandırılmış
+  # (kilitli · agdan-dustu · kayboldu · siniflandirilamadi). Kapı bu satırı
+  # KURULUM SAYMAZ; yalnız operatöre NİYE olmadığını söyler.
+  case "$(cat "$INSTALL_LOG")" in
+    *"IXRemoteErrorDomain error 6"*|*"disconnected immediately"*) SEBEP=kilitli ;;
+    *"NWError error 60"*) SEBEP=agdan-dustu ;;
+    *"CoreDeviceError error 1011"*|*"unable to locate a device matching"*) SEBEP=kayboldu ;;
+    *) SEBEP=siniflandirilamadi ;;
+  esac
+  BUILD_NO_H=$(grep -m1 'CURRENT_PROJECT_VERSION = ' \
+    "$(dirname "$0")/../CryptoHighway.xcodeproj/project.pbxproj" | sed 's/[^0-9]//g')
+  SHA_H=$(git -C "$(dirname "$0")/.." rev-parse --short=8 HEAD 2>/dev/null || echo "?")
+  if [ -n "$BUILD_NO_H" ]; then
+    echo "$BUILD_NO_H $(date -u +%Y-%m-%dT%H:%M:%SZ) kurulamadi-$SEBEP $SHA_H" \
+      >> "$(dirname "$0")/../tools/numbers/cihaz-kurulum.txt"
+    echo "   ↳ deftere YAZILDI: build $BUILD_NO_H kurulamadi-$SEBEP ($SHA_H)"
+  fi
   rm -f "$INSTALL_LOG"
   exit 1
 fi
