@@ -92,6 +92,8 @@ struct FriendsDetailItem: View {
             }
 
             Button {
+                // 12.0 · ARKADAŞ SİLME — geri alınamaz.
+                hapticFeedback(style: .medium)
                 //Delete Friend
                 deleteAction()
             } label: {
@@ -129,6 +131,7 @@ struct FriendsRequestDetailItem: View {
             Spacer()
 
             Button {
+                hapticFeedback(style: .medium)   // 12.0 · İSTEK REDDİ
                 //Reject Action
                 rejectAction()
             } label: {
@@ -136,6 +139,7 @@ struct FriendsRequestDetailItem: View {
             }
 
             Button {
+                hapticFeedback(style: .medium)   // 12.0 · İSTEK KABULÜ
                 //Accept Action
                 acceptAction()
             } label: {

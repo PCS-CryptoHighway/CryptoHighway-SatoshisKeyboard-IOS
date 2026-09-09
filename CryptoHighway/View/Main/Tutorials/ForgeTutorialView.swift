@@ -113,6 +113,7 @@ struct ForgeTutorialView: View {
                 .font(.dmSans(normalize(22), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Spacer()
+            // his:[YOK] — eğitim sheet'i kapatma.
             Button { dismiss() } label: {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: normalize(24)))

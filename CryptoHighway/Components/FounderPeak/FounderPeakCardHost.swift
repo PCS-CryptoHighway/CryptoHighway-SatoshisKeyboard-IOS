@@ -28,6 +28,7 @@ struct FounderPeakCardHost: View {
                 // Backdrop — tap ile kapanır.
                 Color.black.opacity(0.45)
                     .ignoresSafeArea()
+                    // his:[YOK] — arka plana dokunup kapatma — kolay çıkış.
                     .onTapGesture { peakVM.dismiss(reason: "backdrop") }
                     .transition(.opacity)
 
@@ -285,6 +286,7 @@ private struct FounderPeakCardView: View {
         .disabled(founderVM.isPurchasing)
 
         // Kolay çıkış — dark pattern yok.
+        // his:[YOK] — 'belki sonra' — SATIN ALMA reddi; burada his eklemek reddi bir olaya çevirir ve baskı hissi üretir.
         Button {
             peakVM.dismiss(reason: "later")
         } label: {

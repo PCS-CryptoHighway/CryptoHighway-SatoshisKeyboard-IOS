@@ -598,6 +598,7 @@ struct DailyChallengeView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.55))
                 .multilineTextAlignment(.center)
             Button {
+                hapticFeedback()   // 12.0 · yeniden deneme
                 vm.fetchToday()
             } label: {
                 Text(AppLocale.t("daily.ch.retry"))

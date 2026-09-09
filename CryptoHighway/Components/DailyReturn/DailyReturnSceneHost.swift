@@ -315,6 +315,7 @@ struct DailyReturnSceneView: View {
         VStack(spacing: normalizeHeight(6)) {
             HStack {
                 Spacer()
+                // his:[YOK] — sahne kapatma (xmark); kapanış hareketi geri bildirimdir.
                 Button {
                     vm.dismissScene()
                 } label: {

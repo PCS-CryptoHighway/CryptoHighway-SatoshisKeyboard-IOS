@@ -103,7 +103,17 @@ YAYILMA_KOVALARI = ["View", "Components", "NewComponents"]
 MUHUR_ISARETI = re.compile(
     r"MÜHÜR|MUHUR|ÇAĞRISIZ|CAGRISIZ|his:\[YOK\]|SÖKÜLDÜ|SOKULDU", re.I)
 
-TABAN_CIPLAK_BUTON = 117
+# 🔴 117 → 110 (2026-09-09, indeks:12.1) — `LongShortSheet` merdivene bağlandı.
+# Kazanç TEK dosyadan geldi ama YEDİ buton taşıyor, çünkü stil dosya
+# düzeyinde ölçülüyor. Üçüne GERÇEK stil kondu, merdiven ayrımıyla:
+#   · yön seçici (LONG/SHORT)  → `ScaleButtonStyle` 0.95 — bir CTA değil segment
+#   · "klavye kuşan" CTA'sı     → `LFAPressStyle` 0.92 — dolu zemin, ana eylem
+#   · "TASTE Nx" deneme CTA'sı  → `LFAPressStyle` 0.92 — denemeyi BAŞLATIR
+# ⚠ ÖTEKİ DÖRDÜNE STİL KONMADI VE SEBEBİ ÖLÇÜLDÜ: `:368/:372/:374` bir
+#   `alert`, `:559` bir `Menu` içindedir — SwiftUI o bloklarda `.buttonStyle`ı
+#   YOK SAYAR. Oraya stil koymak bir etki değil bir YALAN olurdu; sayıyı
+#   düşürür, parmağa hiçbir şey vermez ([[feedback_var_olmak_anlamli_degil]]).
+TABAN_CIPLAK_BUTON = 110
 
 # `Button` sarmalayıcıları — stilini kendi taşırlar.
 SARMAL_DESEN = (r"\b(CustomButton|RDLInfoButton|NewActionButton|ProActionPanel|"
@@ -166,7 +176,6 @@ TABAN_STILSIZ = {
     "NewComponents/Sheets/ApplySignalSheet.swift",
     "NewComponents/Sheets/PriceInfoSheet.swift",
     "NewComponents/Sheets/PriceSheet.swift",
-    "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift",
     "NewComponents/Terminal/TerminalTabs.swift",
     "View/Auth/AuthOptions.swift",
     "View/Auth/CreateAccount/AvatarSelection.swift",

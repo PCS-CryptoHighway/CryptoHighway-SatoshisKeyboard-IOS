@@ -96,6 +96,7 @@ struct ScoreHeading: View, Equatable {
                     color: .colorTextDark
                 )
                 .onTapGesture {
+                    hapticFeedback()   // 12.0 · CÜZDANA iniş (para yüzeyi)
                     router.pushWallet()
                 }
                 .disabled(walletButton)

@@ -1,4 +1,50 @@
-39
+0
+# 0 = 2026-09-09 (indeks:12.0, DÖRDÜNCÜ TUR) — 39 → 0. CIRCIR DİBE İNDİ.
+#
+# 🔴 AMA "0" **"HER DOKUNUŞ TİTRİYOR" DEMEK DEĞİLDİR** ve bu satır o yüzden
+# var. Sayı bir KARARA çevrilmeden önce dökümü okunmalı:
+#
+#     3  NÖBET KÖRLÜĞÜ — ilerleme DEĞİL, ÖLÇÜM DÜZELTMESİ. `LFAButton`ın üç
+#        tuşu ZATEN hisliydi: jeneratörü `:65-66`de BİR KEZ kuruyor
+#        (`prepare()` :101), tetikte yalnız `.impactOccurred()` çağırıyor —
+#        30 APS'te DOĞRU olan desen. Nöbet yalnız KURUCUYU tanıyordu ve
+#        kurucu çağrıdan 140 satır uzakta kaldığı için penceresine girmiyordu.
+#        ⚠ BEDELİ: o üçünü "düzeltmek" HER LFA VURUŞUNA İKİNCİ BİR TİTREŞİM
+#        eklerdi — hem de tap zone'a, iki revert geçmişi olan yüzeye.
+#        Nöbet, tap başına jeneratör kurmayan DAHA İYİ kodu cezalandırıyordu.
+#        Depoda bu desende 38 çağrı var. (Bu ders burada BEŞİNCİ kez:
+#        bir yokluk iddiası, yönteminin KAPSAMI kadar geçerlidir.)
+#
+#    12  GERÇEK HİS — bir şeyi COMMİT eden tuşlar. Şiddet kararın ağırlığına
+#        göre, tek tip değil:
+#          `.medium` → arkadaş silme · istek reddi · istek kabulü ·
+#                      eşyayı kuşanan tuş · forge sonrası kuşanma
+#          varsayılan → slot seçimi · seçim kartı · cüzdana iniş ·
+#                      yeniden deneme · profile geçiş ×2 · toast bağlantısı
+#        ⚠ `SideMenuView`de İKİZ vardı: chevron ile satır AYNI varışa
+#        gidiyor; biri hisliyken öteki sessiz kalamazdı.
+#
+#    21  KAPANIŞ/İPTAL SINIFI mühürlendi — VE BU YENİ BİR KARAR DEĞİL.
+#        Bu depoda `his:[YOK]` mührü zaten şunu diyor: "kapatma (xmark).
+#        Kapanış animasyonunun kendisi geri bildirimdir; ek his gürültü olur"
+#        (`CurrencyPrimerSheet:35` · `MarketingConsentSheet:39` ·
+#        `ApplySignalSheet:143`). Aynı kuralı 21 yerde ters uygulamak, tek
+#        kuralı iki gerçeğe ayırmak olurdu. Her mühür KENDİ gerekçesini taşır.
+#        ⚠ İki tanesi KUMANDA BİLE DEĞİL: `OTPInput` kutucuk odağı (altı kutu,
+#        her geçişte titremek kod girerken gürültü) ve `IdentityClaimSheet`
+#        boşluğa dokunup klavye kapatma (her kaçak dokunuş titrerdi).
+#
+#     3  ÖLÜ DOSYA dışlandı — `CryptoHighwayHome` (deponun hiçbir yerinden
+#        çağrılmıyor; iki `Button`ın eylem gövdesi BOŞ ve liste 15 sahte
+#        satır basıyor) ve `CustomTextButton` (tipe tek atıf kendi tanımı).
+#        Ölü bir tuşa his eklemek onu CANLI hissettirir: sayıyı düşürür,
+#        oyuncuya hiçbir şey vermez ([[feedback_var_olmak_anlamli_degil]]).
+#
+# 🔒 VE SIFIRIN KENDİSİ KORUNDU: mühür sayısı artık AYRI bir tavan taşıyor
+#    (`muafiyet_taban.txt`). Aksi hâlde cırcırı sıfırda tutmanın ucuz yolu
+#    "his ekle" değil "mühür yaz" olurdu — yani cırcır bir AKLAMA KANALINA
+#    dönerdi. Nöbetin başlığı bunu zaten söylüyordu ama ÖLÇMÜYORDU.
+#
 # 39 = 2026-09-09 (indeks:12.0, ÜÇÜNCÜ TUR) — 47 → 39, PARA YOLU.
 #   Sıra ağırlık merdiveninden geldi: PARAYA YAKINLIK. Kapanan sekiz
 #   tetiğin hepsi oyuncunun ödeme/pozisyon/iptal kararı verdiği KUMANDA:

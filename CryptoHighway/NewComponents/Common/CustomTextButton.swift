@@ -1,3 +1,8 @@
+// i18n:[ÖLÜ] — 2026-09-09, ÖLÇÜLDÜ (rota taraması, tahmin değil):
+// `CustomTextButton` tipine deponun tamamında TEK atıf var, o da bu
+// dosyanın kendi tanımı — yani ÇAĞRISIZ. `ArrowLeft` ile aynı sınıf
+// (o dosyanın başlığı da 'tip ÇAĞRISIZ: bu dokunuş hiç yaşanmıyor'
+// diyor). Ölü tipi tamir etmek kazanç değildir.
 //
 //  CustomTextButton.swift
 //  CryptoHighway

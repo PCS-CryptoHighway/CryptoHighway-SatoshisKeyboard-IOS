@@ -33,6 +33,7 @@ struct SignalLeaderboardSheet: View {
                         .font(.inter(normalize(18), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     Spacer()
+                    // his:[YOK] — sheet kapatma (xmark).
                     Button { dismiss() } label: {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: normalize(24)))

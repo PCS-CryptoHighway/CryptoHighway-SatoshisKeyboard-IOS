@@ -29,6 +29,7 @@ struct LFASelectionCard<T: Hashable>: View {
             VStack(spacing: 0) {
                 ForEach(options, id: \.self) { option in
                     Button {
+                        hapticFeedback()   // 12.0 · seçim
                         withAnimation(.easeInOut(duration: 0.2)) {
                             selection = option
                         }

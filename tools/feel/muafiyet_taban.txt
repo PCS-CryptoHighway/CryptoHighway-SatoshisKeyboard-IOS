@@ -1,0 +1,29 @@
+74
+# 74 = 2026-09-09 (indeks:12.0) — MUAFİYET TAVANI DOĞDU.
+#
+# 🔴 NİYE: `dokunus_hissi_guard`ın başlığı "muafiyet ucuz değildir, kayda
+# geçer" diyordu ama HİÇBİR ŞEY onu ÖLÇMÜYORDU — bir yorum, bir mekanizma
+# değil ([[feedback_hatirlamak_mekanizma_degil]]). Bedeli somut: `his:[YOK]`
+# mührü hissiz sayısını DÜŞÜRÜR, yani cırcırı sıfıra indirmenin İKİ yolu
+# var — his EKLEMEK ya da mühür YAZMAK. İkincisi bedava kaldığı sürece
+# cırcır bir AKLAMA KANALIDIR: bulgu kapatılmadan kaybolur.
+#
+# BUGÜNKÜ 74'ÜN 21'İ BU TURDA YAZILDI ve hepsi TEK bir sınıftan:
+# KAPANIŞ/İPTAL. Bu sınıf bu depoda ZATEN mühürlüydü — `CurrencyPrimerSheet:35`
+# birebir şöyle diyor: "kapatma (xmark). Kapanış animasyonunun kendisi geri
+# bildirimdir; ek his gürültü olur." Aynı kuralı 21 yerde farklı uygulamak,
+# tek kuralı iki gerçeğe ayırmak olurdu ([[feedback_karar_kaydi_once]]).
+# Her mühür KENDİ gerekçesini taşır — gerekçesiz mühür geçersizdir.
+#
+# ⚠ VE SIFIR "HER DOKUNUŞ TİTRİYOR" DEMEK DEĞİLDİR. 39 → 0'ın tam dökümü:
+#     3  NÖBET KÖRLÜĞÜ — LFA tuşları ZATEN hisliydi (`LFAButton:65-66`
+#        jeneratörü bir kez kurup `.impactOccurred()` çağırıyor; nöbet yalnız
+#        KURUCUYU tanıyordu). "Düzeltmek" HER LFA VURUŞUNA İKİNCİ BİR
+#        TİTREŞİM eklerdi — hem de tap zone'a, iki revert geçmişi olan yüzeye.
+#    12  GERÇEK his eklendi — karar veren tuşlar: arkadaş kabul/red/silme ·
+#        eşya kuşanma · forge sonrası kuşanma · seçim kartı · cüzdana iniş ·
+#        yeniden deneme · profile geçiş ×2 · toast derin bağlantısı
+#    21  KAPANIŞ SINIFI mühürlendi (yukarıdaki emsal karar)
+#     3  ÖLÜ dosya dışlandı — `CryptoHighwayHome` (0 çağrı yeri, iki `Button`ın
+#        eylem gövdesi BOŞ, liste 15 sahte satır) · `CustomTextButton` (tipe
+#        tek atıf kendi tanımı = ÇAĞRISIZ)

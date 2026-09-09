@@ -296,6 +296,7 @@ private struct AchievementCelebrationOverlay: View {
             Color.black.opacity(0.55)
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
+                // his:[YOK] — kutlama arka planına dokunup kapatma; kutlamanın kendi ışığı/sesi zaten geri bildirim, üstüne his eklemek töreni bir tuşa çevirir.
                 .onTapGesture { onDismiss() }
 
             // $+5 açılış flash'ı — tek-atış softLight accent (canonical RealizePop
@@ -534,6 +535,7 @@ private struct AchievementCelebrationOverlay: View {
             // içinde Button hit-test'i kazanır (SwiftUI gesture priority),
             // dışında VStack onTapGesture yakalar. İki yol da onDismiss().
             .contentShape(Rectangle())
+            // his:[YOK] — kutlama arka planına dokunup kapatma; kutlamanın kendi ışığı/sesi zaten geri bildirim, üstüne his eklemek töreni bir tuşa çevirir.
             .onTapGesture { onDismiss() }
         }
         .onAppear {

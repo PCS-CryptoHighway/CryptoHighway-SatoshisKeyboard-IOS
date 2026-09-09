@@ -1,3 +1,10 @@
+// i18n:[ÖLÜ] — 2026-09-09, ÖLÇÜLDÜ (rota taraması, tahmin değil):
+// `CryptoHighwayHome` deponun HİÇBİR yerinden çağrılmıyor (tanımı
+// dışında 0 atıf). 2025-09-03'te doğmuş, hiç bağlanmamış bir MAKET:
+// iki `Button`ın eylem gövdesi BOŞ ve liste 15 sahte satır basıyor
+// (`"P1X / USDT = 1 USDT"`). Ölü bir tuşa his eklemek onu CANLI
+// hissettirir — sayıyı düşürür, oyuncuya hiçbir şey vermez
+// ([[feedback_var_olmak_anlamli_degil]]).
 //
 //  CryptoHighwayHome.swift
 //  CryptoHighway

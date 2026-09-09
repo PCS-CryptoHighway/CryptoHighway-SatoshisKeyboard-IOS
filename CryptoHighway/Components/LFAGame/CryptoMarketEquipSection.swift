@@ -62,6 +62,7 @@ struct CryptoMarketEquipSection: View {
 
     private func equipSlotCard(slot: Int, item: EquippedGameItem?) -> some View {
         Button {
+            hapticFeedback()   // 12.0 · slot seçimi
             selectedSlot = slot
             if item != nil {
                 showActionSheet = true
@@ -142,6 +143,8 @@ struct CryptoMarketEquipSection: View {
                     LazyVStack(spacing: normalizeHeight(8)) {
                         ForEach(pickerItems) { item in
                             Button {
+                                // 12.0 · EŞYAYI GERÇEKTEN KUŞANAN tuş.
+                                hapticFeedback(style: .medium)
                                 guard let slot = selectedSlot else { return }
                                 lfaVM.equipCryptoItem(userItemId: item.id, slot: slot, tier: item.tierInfo.tier, itemCode: item.itemCode) {
                                     showPickerSheet = false

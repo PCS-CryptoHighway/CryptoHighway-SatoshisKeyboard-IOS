@@ -66,6 +66,7 @@ struct OTPInput: View {
                             .fill(!ch.isEmpty || isActive ? .colorTextDark.opacity(0.05) : .clear)
                     )
                     .contentShape(Rectangle())
+                    // his:[YOK] — kutucuğa odaklanma; ALTI kutu var ve her geçişte titremek kod girerken sürekli gürültü üretir — klavyenin açılması zaten geri bildirim.
                     .onTapGesture { focused = true }
                 }
             }

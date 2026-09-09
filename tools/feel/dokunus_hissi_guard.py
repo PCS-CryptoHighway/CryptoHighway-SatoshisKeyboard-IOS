@@ -67,10 +67,26 @@ TETIK = re.compile(r'\bButton\s*\{|\.onTapGesture')
 # Ölçüldü: `LinearDotsSlider:162` tap'i gerçek his taşıyor
 # (`UIImpactFeedbackGenerator(style: .light).impactOccurred()`) ama tabanın
 # içinde borç gibi duruyordu. Nöbetin KAPSAMI eksikti — ihlal değil.
+# 🔴 BEŞİNCİ KAPSAM DÜZELTMESİ (2026-09-09) — VE BU SEFERKİ EN PAHALISI.
+# Desen yalnız `UIImpactFeedbackGenerator` KURUCUSUNU tanıyordu. Ama doğru
+# kullanım jeneratörü BİR KEZ kurup saklamak, tetikte yalnız `.impactOccurred()`
+# çağırmaktır — `LFAButton.swift:65-66` tam bunu yapıyor (`prepare()` :101'de).
+# Kurucu, çağrıdan 140 satır uzakta kaldığı için nöbetin ±penceresine girmiyor
+# ve ÜÇ LFA TUŞU "hissiz" sayılıyordu.
+#
+# ⚠ BEDELİ ÖLÇÜLDÜ: o üçünü "düzeltmek" HER LFA VURUŞUNA İKİNCİ BİR TİTREŞİM
+# eklerdi — hem de tap zone'un içine, iki revert geçmişi olan yüzeye. Nöbet,
+# 30 APS'te tap başına jeneratör kurmayan DAHA İYİ kodu cezalandırıyordu.
+# Depoda bu desende 38 çağrı var.
+# ⇒ Aranan şey artık KURUCU değil ÇAĞRI: `.impactOccurred(` ·
+#   `.selectionChanged(` · `.notificationOccurred(`.
+# Bir yokluk iddiası, yönteminin KAPSAMI kadar geçerlidir
+# ([[feedback_yokluk_iddiasi]] — bu ders burada BEŞİNCİ kez).
 HAPTIK = re.compile(
     r'hapticFeedback\(|SFXManager\.shared\.haptic\(|sensoryFeedback|'
     r'HapticManager\.fire\(|playEnhanced\(|SFXManager\.shared\.play\(|'
-    r'UIImpactFeedbackGenerator'
+    r'UIImpactFeedbackGenerator|'
+    r'\.impactOccurred\(|\.selectionChanged\(|\.notificationOccurred\('
 )
 MUAFIYET = re.compile(r'his:\[YOK\]')
 
@@ -280,6 +296,38 @@ def main() -> int:
         print(f'🔴 ÖLÇÜLEMEDİ: taban okunamadı — {e}')
         return 1
 
+    # ═══ MUAFİYET MANDALI (2026-09-09) ══════════════════════════════════
+    #
+    # 🔴 Bu dosyanın başlığı "muafiyet ucuz değildir, kayda geçer" diyordu
+    # ama HİÇBİR ŞEY onu ÖLÇMÜYORDU — bir yorum, bir mekanizma değil.
+    # Bedeli somut: `his:[YOK]` mührü hissiz sayısını DÜŞÜRÜR. Yani cırcırı
+    # sıfıra indirmenin iki yolu var: his EKLEMEK ya da mühür YAZMAK.
+    # İkincisi bedava kaldığı sürece cırcır bir AKLAMA KANALIDIR — bulgu
+    # kapatılmadan kaybolur ([[feedback_hatirlamak_mekanizma_degil]]).
+    muafiyet_sayisi = 0
+    for yol in KAYNAK.rglob('*.swift'):
+        muafiyet_sayisi += io.open(yol, encoding='utf-8',
+                                   errors='replace').read().count('his:[YOK]')
+    MUAF_TABAN_DOSYA = TABAN.with_name('muafiyet_taban.txt')
+    if not MUAF_TABAN_DOSYA.is_file():
+        print('🔴 ÖLÇÜLEMEDİ: muafiyet tabanı YOK (%s)'
+              % MUAF_TABAN_DOSYA.name)
+        return 1
+    try:
+        muaf_taban = int(io.open(MUAF_TABAN_DOSYA,
+                                 encoding='utf-8').read().strip().split()[0])
+    except Exception as e:
+        print('🔴 ÖLÇÜLEMEDİ: muafiyet tabanı okunamadı — %s' % e)
+        return 1
+    if muafiyet_sayisi > muaf_taban:
+        print('🔴 MUAFİYET BÜYÜDÜ: %d mühür > taban %d — bir bulgu HİSLE '
+              'DEĞİL MÜHÜRLE kapatılmış olabilir.' % (muafiyet_sayisi,
+                                                      muaf_taban))
+        print('   Mühür meşru olabilir; ama BEDAVA değildir. '
+              '`muafiyet_taban.txt` AYNI COMMIT\'te %d yapılmalı ve '
+              'gerekçesi yazılmalı.' % muafiyet_sayisi)
+        return 1
+
     n = len(hissiz)
     if n > taban:
         print(f'🔴 DOKUNUŞ HİSSİ: {n} hissiz > taban {taban} — YENİ SESSİZ DOKUNUŞ EKLENDİ')
@@ -291,6 +339,9 @@ def main() -> int:
 
     dus = f' — DÜŞTÜ ({taban}→{n}), tabanı AYNI COMMIT\'te güncelle' if n < taban else ''
     print(f'✅ DOKUNUŞ HİSSİ: {n} hissiz ≤ taban {taban} · {toplam} tetik tarandı{dus}')
+    print(f'   · muafiyet: {muafiyet_sayisi} `his:[YOK]` mührü '
+          f'(tavan {muaf_taban}) — SIFIR "her dokunuş titriyor" DEMEK '
+          f'DEĞİLDİR: mühürlü olanlar BİLEREK sessizdir')
     # 🔴 DIŞLAMA SESSİZ OLAMAZ. Bir cırcırın en tehlikeli hâli, sayıyı
     # kimsenin görmediği bir kuralla düşürmesidir — o zaman "erime" ile
     # "kapsam daralması" aynı şekle sahip olur ([[feedback_vakum_basari]]).

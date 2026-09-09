@@ -103,6 +103,7 @@ struct SideMenuView: View {
                 Color.black.opacity(0.4)
                     .ignoresSafeArea()
                     .transition(.opacity)
+                    // his:[YOK] — menü arka planına dokunup kapatma; kayma animasyonu geri bildirimdir.
                     .onTapGesture {
                         withAnimation(.easeInOut(duration: 0.3)) {
                             isShowing = false
@@ -664,6 +665,7 @@ struct SideMenuView: View {
 
             // Profile — aksanlı ince kapsül (token'lı; hardcoded hex gitti)
             Button {
+                hapticFeedback()   // 12.0 · profile geçiş
                 handleAction { router.pushProfile(context: .terminal) }
             } label: {
                 Image(systemName: "chevron.right")
@@ -681,6 +683,8 @@ struct SideMenuView: View {
         .padding(.top, normalizeHeight(4))
         .contentShape(Rectangle())
         .onTapGesture {
+            // 12.0 · chevron ile AYNI varış; ikizi hisliyken satır sessiz kalamaz.
+            hapticFeedback()
             handleAction { router.pushProfile(context: .terminal) }
         }
     }

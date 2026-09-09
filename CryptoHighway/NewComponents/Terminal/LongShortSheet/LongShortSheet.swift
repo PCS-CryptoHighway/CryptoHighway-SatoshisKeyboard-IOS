@@ -161,6 +161,7 @@ struct LongShortSheet: View {
                                 }
                             )
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · yön seçici — ikincil: bir CTA değil bir segment
                 }
 
                 Spacer()
@@ -449,6 +450,7 @@ struct LongShortSheet: View {
                             .fill(Color.brandCyan)
                     )
             }
+            .buttonStyle(LFAPressStyle())   // 12.1 · birincil CTA — dolu cyan zemin, kartın ana eylemi
             .padding(.top, normalizeHeight(2))
         }
         .padding(normalize(14))
@@ -500,6 +502,7 @@ struct LongShortSheet: View {
                                     .fill(Color.brandAmber)
                             )
                     }
+                    .buttonStyle(LFAPressStyle())   // 12.1 · birincil CTA — denemeyi BAŞLATIR
                     // İŞLEV — TASTE fail'i sessizdi ("..." dönüp hiçlik). Tek
                     // dürüst satır + tek atış warning haptic; buton retry kalır.
                     if trialVM.startFailed {

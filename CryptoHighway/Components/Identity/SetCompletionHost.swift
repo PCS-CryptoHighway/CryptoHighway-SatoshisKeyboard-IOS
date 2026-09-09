@@ -326,6 +326,7 @@ private struct SetCompletionCeremonyView: View {
         ZStack {
             Color.black.opacity(0.7)
                 .ignoresSafeArea()
+                // his:[YOK] — tören arka planına dokunup kapatma.
                 .onTapGesture { onDismiss() }
 
             VStack(spacing: normalizeHeight(14)) {

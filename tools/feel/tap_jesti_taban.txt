@@ -1,0 +1,20 @@
+93
+# 93 = 2026-09-09 (indeks:12.2) — TABAN DOĞDU, SINIFLANDIRILARAK.
+#
+# Kalem "93 `.onTapGesture`" diyordu ve sayı BAYAT DEĞİL: bugün de 93.
+# Ama ham sayı tek başına bir karar veremez, çünkü hepsi aynı şey değil:
+#     3   ÖLÜ dosyada (`i18n:[ÖLÜ]` mühürlü) — çevirmek ölü kodu tamir eder
+#    25   ARKA PLAN / KLAVYE — tam-ekran zemin (`Color.black…ignoresSafeArea`)
+#         ya da boşluğa dokunup klavye kapatma. Bir `Button` tam-ekran zemin
+#         OLAMAZ; olsaydı VoiceOver ekranın tamamını bir düğme sanardı.
+#         Yani bu 25 bir BORÇ değil, doğru yapının kendisi.
+#    65   KUMANDA ADAYI — `Button`a çevrilebilir.
+#
+# ⚠ NİYE SIFIRLANMADI: 65 dönüşümün her biri iç içe jest, layout ve
+# `contentShape` riski taşıyan bir yüzey kararıdır. Kapının işi sayıyı
+# sıfırlamak değil, yeni bir `.onTapGesture`in SESSİZCE eklenmemesidir.
+#
+# ⚠ VE BU KALEMİN HİS TARAFI AYRI VE KAPALI: `dokunus_hissi_guard` bugün
+# 0 hissiz gösteriyor, yani bu 93 dokunuşun hepsi ya his taşıyor ya da
+# gerekçeli `his:[YOK]` mührü taşıyor. Bu nöbet HİS değil YAPI ölçer —
+# ikisi ayrı gerçeklerdir ve tek sayıda eritilmezler.

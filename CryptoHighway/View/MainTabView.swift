@@ -715,6 +715,8 @@ struct MainTabView: View {
                     // C-16 — toast'a dokunmak bildirime dokunmakla aynı varışa
                     // gider (rota varsa); ardından toast kapanır.
                     .onTapGesture {
+                        // 12.0 · toast bir BİLDİRİMDİR; dokunuş bir varışa götürüyor.
+                        hapticFeedback()
                         if !toastDeepLink.isEmpty {
                             PushDeepLinkRouter.shared.handle(toastDeepLink)
                         }

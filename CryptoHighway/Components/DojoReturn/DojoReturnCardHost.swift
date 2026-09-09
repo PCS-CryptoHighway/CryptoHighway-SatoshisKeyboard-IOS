@@ -97,6 +97,7 @@ struct DojoReturnCardHost: View {
                 // Backdrop — tap ile kapanır (dark pattern yok).
                 Color.black.opacity(0.45)
                     .ignoresSafeArea()
+                    // his:[YOK] — arka plana dokunup kapatma — kolay çıkış, dark pattern yok; ek his çıkışı bir olaya çevirir.
                     .onTapGesture { dismiss(reason: "backdrop") }
                     .transition(.opacity)
 
@@ -207,6 +208,7 @@ struct DojoReturnCardHost: View {
             .buttonStyle(LFAPressStyle())
 
             // Kolay çıkış — dark pattern yok.
+            // his:[YOK] — 'şimdi değil' — reddi ödüllendirmek de cezalandırmak da yanlış; kapanış sessiz kalır.
             Button {
                 dismiss(reason: "later")
             } label: {

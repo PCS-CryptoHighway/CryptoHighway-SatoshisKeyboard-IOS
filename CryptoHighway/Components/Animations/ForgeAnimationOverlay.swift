@@ -167,6 +167,8 @@ struct ForgeAnimationOverlay: View {
                         .contentShape(Rectangle())
                         .onTapGesture {
                             guard phase == .result else { return }
+                            // 12.0 · yalnız kapatma DEĞİL: `onEquip()` de çağırıyor.
+                            hapticFeedback(style: .medium)
                             onDismiss()
                             onEquip()
                         }
@@ -174,6 +176,7 @@ struct ForgeAnimationOverlay: View {
                 }
             }
         }
+        // his:[YOK] — yalnız kapatma (kuşanma DEĞİL — o ayrı tetikte ve hisli); kapanış animasyonu geri bildirimdir.
         .onTapGesture {
             if phase == .result {
                 onDismiss()
@@ -348,6 +351,7 @@ struct ForgeAnimationOverlay: View {
                 }
             }
         }
+        // his:[YOK] — yalnız kapatma (kuşanma DEĞİL — o ayrı tetikte ve hisli); kapanış animasyonu geri bildirimdir.
         .onTapGesture {
             if phase == .result {
                 onDismiss()

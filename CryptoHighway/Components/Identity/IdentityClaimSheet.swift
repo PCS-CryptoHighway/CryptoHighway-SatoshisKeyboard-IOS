@@ -145,6 +145,7 @@ struct IdentityClaimSheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.colorSurfaceDark)
         .contentShape(Rectangle())
+        // his:[YOK] — bir KUMANDA değil: boşluğa dokunup klavyeyi kapatma. Her kaçak dokunuş titrerdi.
         .onTapGesture { fieldFocused = false }
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)

@@ -768,6 +768,7 @@ struct CoachmarkOverlayGovde: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: normalizeWidth(12)) {
+                // his:[YOK] — turu atlama — didaktik duvar yasağı gereği atlamak ucuz olmalı; his onu bir karar gibi ağırlaştırır.
                 Button { coachmark.skip() } label: {
                     Text(isTR ? "Atla" : "Skip")
                         .font(.inter(normalize(12), weight: .medium))

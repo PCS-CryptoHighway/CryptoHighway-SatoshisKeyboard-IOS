@@ -149,6 +149,7 @@ struct HistoryDetailView: View {
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(8))
 
+                // his:[YOK] — detaydan geri dönüş; gezinme animasyonu geri bildirimdir.
                 Button {
                     router.pop()
                 } label: {

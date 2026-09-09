@@ -131,6 +131,7 @@ struct StreakGuardBridge: ViewModifier {
                 .buttonStyle(LFAPressStyle())
                 .padding(.top, normalizeHeight(6))
 
+                // his:[YOK] — bildirim izni REDDİ; reddi hisle işaretlemek onu bir kayıp gibi gösterir — kapanış sessiz kalır.
                 Button {
                     decline()
                 } label: {

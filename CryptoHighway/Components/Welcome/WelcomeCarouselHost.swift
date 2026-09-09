@@ -128,6 +128,7 @@ private struct WelcomeCarouselView: View {
                 HStack {
                     Spacer()
                     if currentPage < totalPages - 1 {
+                        // his:[YOK] — karuseli atlama; ilk oturumda çıkış ucuz kalır.
                         Button {
                             onFinish("skip", currentPage)
                         } label: {
