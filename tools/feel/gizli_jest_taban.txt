@@ -1,0 +1,33 @@
+0
+# ═══════════════════════════════════════════════════════════════════════════
+# GİZLİ JEST TABANI — anatomi SPEC §2.5 (indeks:7.x hattı)
+#
+# İlk satır SAYIDIR; kapı onu okur. Altı DEFTERDİR.
+#
+# ── ÖLÇÜM (2026-09-09, ana iOS deposu) ─────────────────────────────────────
+#   basılı-tut (`onLongPressGesture` · `LongPressGesture(`) : 0
+#   çift-tık   (`onTapGesture(count: 2`)                    : 0
+#   ⇒ toplam 0 · 618 .swift tarandı · yorum ve dizeler soyularak
+#
+# ── NİYE 0, VE NE ZAMAN 1 OLUR ─────────────────────────────────────────────
+# SPEC'in bütçesi "1 ve DOLU"dur: izinli TEK gizli jest, matruşkanın DŌJŌ
+# KİLİDİ (basılı-tut). Ama o kilit bu depoda YOK — matruşka (EV kökü, tek
+# tuş) `CryptoHighwayIOS-anatomi @ feat/ev-ekrani` hattında yaşıyor ve bu
+# depo hâlâ 5 sekmeli eski omurgayı taşıyor (ölçüm: `EV/` klasörü yok,
+# `BottomTab` = activity·lfa·main·pro·streak).
+#
+# ⇒ Taban, dōjō kilidinin bu depoya İNDİĞİ commit'te 1 olur — ÖNCE DEĞİL.
+#   Bir tabanı "ileride gerekecek" diye şimdiden gevşetmek, kapıyı o gün
+#   gelmeden açmaktır.
+#
+# ── NİYE BU KAPI VAR ───────────────────────────────────────────────────────
+# Yasak zaten anayasada yazılıydı ("Tap zone'a yeni gesture ASLA") ve İKİ
+# REVERT'le öğrenilmişti — ama hiçbir kapı onu ÖLÇMÜYORDU. Hatırlamak bir
+# mekanizma değildir.
+#
+# ── KAPSAM DIŞI (bilerek, gizlenmeden) ─────────────────────────────────────
+#   DragGesture 26 · simultaneousGesture 5 · MagnificationGesture 1
+#   Bunlar "gizli jest" DEĞİL: kaydırma, sayfa geçişi, swipe-back ve zoom
+#   standart yüzeylerdir. Sınıflandırmadan sayılsalardı kapı gürültü üretir
+#   ve gürültülü kapı bir gün susturulur.
+# ═══════════════════════════════════════════════════════════════════════════
