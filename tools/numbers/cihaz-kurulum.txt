@@ -25,3 +25,5 @@
 336 2026-09-08T18:49:46Z baslatildi
 337 2026-09-08T20:02:36Z baslatildi 88617270
 338 2026-09-09T09:14:09Z baslatildi d829da1c
+339 2026-09-09T09:59:12Z kurulamadi-agdan-dustu 956dbf65
+340 2026-09-09T10:29:27Z baslatildi cffb2c74
