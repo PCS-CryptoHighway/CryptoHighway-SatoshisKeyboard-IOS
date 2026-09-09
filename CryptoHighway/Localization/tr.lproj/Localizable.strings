@@ -3466,3 +3466,14 @@
 "activity.live.linking" = "EŞLENİYOR";
 "activity.live.reconnecting" = "BAĞLANIYOR";
 "terminal.trial.active" = "DENEME AKTİF · %1$@x%2$@ · %3$@/%4$@ TADIM KALDI";
+
+/* Reklam rayı — FİYAT SÖYLENİR (indeks:3.8, 2026-09-09).
+   Kart 'FREE GOLD' + hediye ikonu + 'WATCH' gösteriyordu; hiçbir
+   yerde REKLAM demiyordu. Bedel oyuncunun DİKKATİDİR ve söylenmeden
+   alınamaz. CTA artık 'WATCH AD' / 'REKLAM İZLE'. */
+"ads.placement.wheel.title" = "GÜNLÜK ÇEVİRME";
+"ads.placement.double.title" = "İKİYE KATLA";
+"ads.placement.forge.title" = "REFORGE HIZLANDIR";
+"ads.placement.revive.title" = "İKİNCİ NEFES";
+"ads.placement.refill.title" = "DOLDUR";
+"ads.rail.watchCta" = "REKLAM İZLE";

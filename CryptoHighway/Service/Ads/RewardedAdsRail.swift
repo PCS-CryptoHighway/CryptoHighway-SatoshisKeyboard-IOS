@@ -85,7 +85,14 @@ struct RewardedAdsRail: View {
                         .lineLimit(1)
                 }
 
-                BrandChip("WATCH", accent: placement.accent, size: .regular)
+                // 🔴 FİYAT SÖYLENMİYORDU (indeks:3.8). Kart "FREE GOLD"
+                // başlığı, bir hediye ikonu ve "WATCH" çipi gösteriyordu —
+                // hiçbir yerde REKLAM demiyordu. Oyuncu dokunuyor ve karşısına
+                // video çıkıyordu. Bedel PARA değil DİKKAT, ama yine de bir
+                // bedeldir ve söylenmeden alınamaz. "WATCH" tek başına neyi
+                // izleyeceğini de söylemiyordu.
+                BrandChip(AppLocale.t("ads.rail.watchCta"),
+                          accent: placement.accent, size: .regular)
             }
             .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(10))

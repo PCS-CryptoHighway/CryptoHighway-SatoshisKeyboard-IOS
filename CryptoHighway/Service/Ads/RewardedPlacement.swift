@@ -29,13 +29,20 @@ enum RewardedPlacement: String, CaseIterable, Identifiable {
         }
     }
 
+    /// 🔴 BAŞLIKLAR HAM İNGİLİZCEYDİ (indeks:3.8, 2026-09-09) — ve hemen
+    /// ALTLARINDAKİ `line` ZATEN çeviriliydi. Yani Türkçe oynayan oyuncu tek
+    /// kartta İngilizce bir başlık ile Türkçe bir açıklama görüyordu; bu
+    /// deponun "karışık dilli tek panel o yüzeyin bütün dürüstlük kredisini
+    /// harcar" dersinin tam tarifi (bkz. AppLocale.swift başlığı).
+    /// ⚠ `FORGE BOOST` → `REFORGE BOOST`: T18 mekaniğin adını tekilleştirdi
+    /// ("Onun ismi Quantum Reforge"); "Forge" eski varyanttır.
     var title: String {
         switch self {
-        case .dailyWheel: return "DAILY SPIN"
-        case .rewardDouble: return "DOUBLE UP"
-        case .forgeBoost: return "FORGE BOOST"
-        case .lfaRevive: return "SECOND WIND"
-        case .energyRefill: return "REFILL"
+        case .dailyWheel: return AppLocale.t("ads.placement.wheel.title")
+        case .rewardDouble: return AppLocale.t("ads.placement.double.title")
+        case .forgeBoost: return AppLocale.t("ads.placement.forge.title")
+        case .lfaRevive: return AppLocale.t("ads.placement.revive.title")
+        case .energyRefill: return AppLocale.t("ads.placement.refill.title")
         }
     }
 
