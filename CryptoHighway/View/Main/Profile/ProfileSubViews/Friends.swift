@@ -143,6 +143,7 @@ struct Friends: View {
                             Button(AppLocale.t("common.retry")) {
                                 friendsVM.loadFirstPage(forceRefresh: true)
                             }
+                            .buttonStyle(ScaleButtonStyle())   // 12.1 · yeniden dene — ikincil bağlantı
                             .font(.dmSans(normalize(14), weight: .semibold))
                             .foregroundStyle(.colorPrimary2)
                         }
@@ -248,6 +249,7 @@ struct Friends: View {
                                     forceRefresh: true
                                 )
                             }
+                            .buttonStyle(ScaleButtonStyle())   // 12.1 · yeniden dene — ikincil bağlantı
                             .font(.dmSans(normalize(14), weight: .semibold))
                             .foregroundStyle(.colorPrimary2)
                         }

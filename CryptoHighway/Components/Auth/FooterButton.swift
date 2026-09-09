@@ -29,6 +29,7 @@ struct FooterButton: View {
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                 }
             )
+            .buttonStyle(ScaleButtonStyle())   // 12.1 · kayıt bağlantısı — ikincil
         }
     }
 }

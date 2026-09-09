@@ -39,6 +39,7 @@ struct SignalLeaderboardSheet: View {
                             .font(.system(size: normalize(24)))
                             .foregroundStyle(.colorTextDark.opacity(0.5))
                     }
+                    .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                 }
                 .padding(.horizontal, normalizeWidth(20))
                 .padding(.top, normalizeHeight(20))
@@ -88,6 +89,7 @@ struct SignalLeaderboardSheet: View {
                                 : Capsule().fill(.clear)
                         )
                 }
+                .buttonStyle(LFAPressStyle())   // 12.1 · merdiven
             }
         }
         .padding(normalizeWidth(4))

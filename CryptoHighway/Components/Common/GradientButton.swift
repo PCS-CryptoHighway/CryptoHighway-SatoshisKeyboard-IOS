@@ -30,6 +30,7 @@ struct GradientButton: View {
                 )
                 .cornerRadius(normalize(12))
         }
+        .buttonStyle(LFAPressStyle())   // 12.1 · BİRİNCİL — gradyan dolu zemin, sabit 350×60 CTA
     }
 }
 

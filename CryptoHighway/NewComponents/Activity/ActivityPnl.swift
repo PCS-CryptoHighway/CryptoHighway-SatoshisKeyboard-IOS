@@ -85,6 +85,7 @@ struct ActivityPnl: View, Equatable {
                     )
             )
         }
+        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
     }
 

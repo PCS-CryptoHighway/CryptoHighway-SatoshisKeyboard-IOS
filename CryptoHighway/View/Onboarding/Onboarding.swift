@@ -38,6 +38,7 @@ struct Onboarding: View {
                             )
                             onFinished()
                         }
+                        .buttonStyle(ScaleButtonStyle())   // 12.1 · atla — ikincil; çıkış ucuz kalır
                         .font(.dmSans(14, weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
                         .padding(.trailing, normalizeWidth(20))

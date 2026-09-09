@@ -43,5 +43,6 @@ struct PositionActionButton: View {
                     isPrimary ? RoundedRectangle(cornerRadius: normalize(4)).foregroundStyle(.colorSurfaceDark) : nil
                 )
         }
+        .buttonStyle(ScaleButtonStyle())   // 12.1 · satır eylemi — ikincil
     }
 }

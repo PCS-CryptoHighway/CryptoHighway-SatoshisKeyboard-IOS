@@ -142,7 +142,34 @@ MUHUR_ISARETI = re.compile(
 # harcamak sayıyı düşürür, oyuncuya hiçbir şey vermez. Nöbet onları saymaya
 # DEVAM ediyor — mührün kapsamı TİPTİR, dosya değil; bu bir af değil bir
 # iş sırası ([[feedback_muhur_kapsami_tiptir]]).
-TABAN_CIPLAK_BUTON = 35
+# 🔴 35 → 21 (2026-09-09, DÖRDÜNCÜ tur) — CANLI YÜZEYDE ÇIPLAK BUTON KALMADI.
+#
+# Kalan 21'in TAMAMI mühürlü ÖLÜ/ÇAĞRISIZ dosyalarda: `MineRiftGameOptions`
+# (5) · `MineRiftSecondPage` (3) · `PassiveHarvestSheet` (2) ·
+# `CustomSegmentedPicker` (2) · `ArrowUserHeader` (2) · `ArrowHeader` (2) ·
+# `CustomTextButton` · `CustomTabBar` · `SecondaryTextButton` ·
+# `CustomSheetView` · `ArrowLeft` (1'er).
+#
+# ⚠ NÖBET ONLARI SAYMAYA DEVAM EDİYOR VE BU DOĞRU: mührün kapsamı TİPTİR,
+# dosya değil ([[feedback_muhur_kapsami_tiptir]]) — aynı dosyada canlı bir
+# kardeş tip olabilir. Bu satır bir AF değil bir İŞ SIRASI: o dosyalar ya
+# canlandırılır ya silinir; ikisi de AYRI bir karardır.
+#
+# BU TURDA YAPILAN:
+#   · 44 dosyada 66 buton TOPLU geçişle merdivene bağlandı (şekil kuralı:
+#     tam-genişlik + dolu zemin → 0.92; geri kalan → 0.95)
+#   · denetim, ikincil atanmış 6 "tam-genişlik + zeminli" buton buldu; ÜÇÜ
+#     gerçekten birincildi ve elle 0.92'ye çekildi, üçü doğru kaldı
+#     ("Cancel" · "yönet" · "Dismiss" — zemin dolu, rol ikincil). Şekil
+#     kuralı basılı-durumu her yere getirir, MERDİVENİ tek başına kuramaz.
+#   · kalan 7 canlı buton (kısa biçimler dahil) elle bağlandı
+#   · 🔴 NÖBETİN KENDİ KUSURU DÜZELTİLDİ: `_sistem_araliklari` `.alert(`
+#     sonrası İLK `{`i alıyordu; çok satırlı argüman listesinde o `{` bir
+#     `Binding` kapanışıdır ve GERÇEK aksiyon closure'ı kapsam dışında
+#     kalıyordu (`IdentityClaimSheet`in iki alert butonu STİLLENEMEZ
+#     oldukları hâlde borç sayılıyordu — kapatılamayan bir borç).
+#     Artık önce ÇAĞRININ parantezi kapatılıyor, `{` ondan sonra aranıyor.
+TABAN_CIPLAK_BUTON = 21
 
 # `Button` sarmalayıcıları — stilini kendi taşırlar.
 SARMAL_DESEN = (r"\b(CustomButton|RDLInfoButton|NewActionButton|ProActionPanel|"
@@ -162,31 +189,21 @@ SISTEM_DESEN = (r"\.(?:alert|confirmationDialog)\s*\(|\bMenu\s*\{"
                 r"|\.toolbar\s*\{|\bPicker\s*\(")
 
 TABAN_STILSIZ = {
-    "Components/Animations/AchievementCelebrationOverlay.swift",
-    "Components/Auth/FooterButton.swift",
-    "Components/Auth/SquareButton.swift",
     "Components/Common/ArrowHeader.swift",
     "Components/Common/ArrowLeft.swift",
     "Components/Common/ArrowUserHeader.swift",
     "Components/Common/CustomSegmentedPicker.swift",
     "Components/Common/CustomSheetView.swift",
-    "Components/Common/GradientButton.swift",
     "Components/Common/SecondaryTextButton.swift",
     "Components/CryptoMarket/CustomRoundedTextField.swift",
-    "Components/CryptoMarket/Positions/PositionsDataRow.swift",
     "Components/Identity/IdentityClaimSheet.swift",
     "Components/MainTab/CustomTabBar.swift",
     "Components/MineRift/MineRiftGameOptions.swift",
     "Components/MineRift/MineRiftSecondPage.swift",
     "Components/Settings/UpdatePasswordView.swift",
     "Components/Signal/BarbellToggleCard.swift",
-    "Components/Signal/SignalLeaderboardSheet.swift",
-    "Components/Silkroad/ItemDetailView.swift",
-    "NewComponents/Activity/ActivityPnl.swift",
     "NewComponents/Common/CustomTextButton.swift",
     "View/Main/Game/PassiveHarvestSheet.swift",
-    "View/Main/Profile/ProfileSubViews/Friends.swift",
-    "View/Onboarding/Onboarding.swift",
 }
 # ⚠ `Components/Common/CustomButton.swift` bu listede YOKTUR — bugün düzeldi.
 # Bu, ikinci bir kilit demek: düzeltme geri alınırsa dosya "YENİ stilsiz"
@@ -371,9 +388,35 @@ def main() -> int:
     def _sistem_araliklari(kod):
         """`.alert(`/`.confirmationDialog(` gövdeleri — içlerindeki `Button`
         sistem tarafından çizilir, `.buttonStyle` uygulanmaz."""
+        # 🔴 İLK `{` YANLIŞ BLOĞU YAKALAYABİLİR (2026-09-09, ölçüldü).
+        # `IdentityClaimSheet` şöyle yazıyor:
+        #     .alert(
+        #         Text(...),
+        #         isPresented: Binding(get: { ... }, set: { ... }),
+        #         presenting: fault
+        #     ) { f in
+        #         Button(...)          ← SİSTEM butonu
+        # `.alert(` sonrası İLK `{`, `Binding`in kendi kapanışıdır; eşleşme
+        # orada bitiyor ve GERÇEK aksiyon closure'ı kapsam DIŞINDA kalıyordu.
+        # İki alert butonu borç sayılıyordu — stillenemez oldukları hâlde,
+        # yani KAPATILAMAZ bir borç. ⇒ Önce ÇAĞRININ parantezi kapatılır,
+        # `{` ONDAN SONRA aranır.
         out = []
         for mm in re.finditer(SISTEM_DESEN, kod):
-            bas = kod.find("{", mm.start())
+            acik = kod.find("(", mm.start())
+            if acik == -1:
+                bas = kod.find("{", mm.start())
+            else:
+                p, kapanis = 0, -1
+                for j in range(acik, len(kod)):
+                    if kod[j] == "(":
+                        p += 1
+                    elif kod[j] == ")":
+                        p -= 1
+                        if p == 0:
+                            kapanis = j
+                            break
+                bas = kod.find("{", kapanis) if kapanis != -1 else -1
             if bas == -1:
                 continue
             d = 0

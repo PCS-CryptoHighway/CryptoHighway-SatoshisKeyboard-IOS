@@ -517,6 +517,7 @@ private struct AchievementCelebrationOverlay: View {
                                 )
                         )
                 }
+                .buttonStyle(LFAPressStyle())   // 12.1 · BİRİNCİL — kutlamanın TEK eylemi (CONTINUE), dolu kapsül zemin
                 .opacity(showText ? 1 : 0)
 
                 // Plan §45 — Brand consistency micro-tagline. Try Again

@@ -48,6 +48,7 @@ struct SquareButton: View {
                     .frame(width: normalizeWidth(25), height: normalizeWidth(25))
             }
         }
+        .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
     }
 }
