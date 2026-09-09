@@ -105,7 +105,7 @@ struct SideMenuView: View {
                     .transition(.opacity)
                     // his:[YOK] — menü arka planına dokunup kapatma; kayma animasyonu geri bildirimdir.
                     .onTapGesture {
-                        withAnimation(.easeInOut(duration: 0.3)) {
+                        withAnimation(RDLMotion.honest(RDLMotion.panel)) {
                             isShowing = false
                         }
                     }
@@ -563,7 +563,7 @@ struct SideMenuView: View {
 
     /// Sadece menüyü kapatır (Animasyonlu)
     private func closeMenu() {
-        withAnimation(.easeInOut(duration: 0.3)) {
+        withAnimation(RDLMotion.honest(RDLMotion.panel)) {
             isShowing = false
         }
     }

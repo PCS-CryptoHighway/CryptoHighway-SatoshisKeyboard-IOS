@@ -1,1 +1,24 @@
-482 223
+480 220
+# ═══════════════════════════════════════════════════════════════════════════
+# RDL BENİMSEME TABANI — ham animasyon · palet dışı hex
+#
+# İlk satır İKİ SAYIDIR; kapı onları okur. Altı DEFTERDİR: mandal yalnız
+# düşer ve HER DÜŞÜŞ, sebebiyle birlikte AYNI COMMIT'te kilitlenir.
+#
+# ── 2026-09-09 · 482 → 480 (ham animasyon) ────────────────────────────────
+# SEBEP: `indeks:26.4` — yan menünün elle yazılmış iki `easeInOut(0.3)`
+# çağrısı kanonik token'a bağlandı: `RDLMotion.honest(RDLMotion.panel)`.
+# Sürüm farkı görsel değil YAPISAL: iki çağrı artık (a) tek kaynaktan süre
+# alıyor, (b) Reduce Motion kapısından geçiyor. Elle yazılmış süre o kapıyı
+# GÖRMÜYORDU — aynı gün kapatılan 26.1 kusurunun başka kılığı.
+#
+# ── 2026-09-09 · 223 → 220 (palet dışı hex) ───────────────────────────────
+# ⚠ BU DÜŞÜŞ BU COMMIT'TEN DEĞİL. Ölçüldüğünde 220 çıktı ve mandal `220 ≤ 223`
+# olduğu için YEŞİL kalmıştı — yani düşüş daha önceki bir turda (F12 buton
+# merdiveni: `b1ce2a81` · `aebd32c5`, çıplak butonların stil merdivenine
+# geçişi) oldu ve tabanı kimse indirmedi. Sebebini uydurmuyorum, ölçtüğüm
+# şeyi yazıyorum: bugün 220, taban 220.
+# ⇒ Ders: bir mandal "≤" ile yeşil kaldığı sürece DÜŞÜŞÜ SESSİZ kalır.
+#   Kapı bu yüzden "DÜŞTÜ — tabanı AYNI COMMIT'te güncelle" satırını basıyor;
+#   o satır okunmazsa taban gerçeğin üstünde asılı kalır ve mandal gevşer.
+# ═══════════════════════════════════════════════════════════════════════════
