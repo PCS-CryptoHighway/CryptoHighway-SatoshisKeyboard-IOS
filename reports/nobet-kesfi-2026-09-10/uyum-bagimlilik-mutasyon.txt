@@ -1,0 +1,20 @@
+M0 (temiz)                                         exit=0  ✅ UYUM BAĞIMLILIK TEMİZ — 9 linkli ürün izinli · Firebase Auth/Core/Messaging/Storage · analitik 0 ·
+✅ MB1 · Kingfisher → GoogleMobileAds                 exit=1 (beklenen 1)
+      🔴 UYUM BAĞIMLILIK: 2 ihlal
+      ✕ Y1 linkli ürün izin dışı: `GoogleMobileAds` (gizlilik politikası: üçüncü-taraf SDK yok)
+      ✕ Y1 linkli ürün analitik/reklam/izleme kalıbı taşıyor: `GoogleMobileAds`
+✅ MB2 · import FirebaseAnalytics                     exit=1 (beklenen 1)
+      🔴 UYUM BAĞIMLILIK: 1 ihlal
+      ✕ Y2 AnalyticsManager.swift `import FirebaseAnalytics` — FirebaseAnalytics kullanımı
+✅ MB3 · NSPrivacyTracking true                       exit=1 (beklenen 1)
+      🔴 UYUM BAĞIMLILIK: 1 ihlal
+      ✕ Y3 NSPrivacyTracking false değil — izleme beyanı açıldı
+✅ MB4 · UIDevice.current.model okunur                exit=1 (beklenen 1)
+      🔴 UYUM BAĞIMLILIK: 1 ihlal
+      ✕ Y4 AnalyticsManager.swift `UIDevice.current.model` — cihaz modeli okunuyor; politika EN+TR + PrivacyInfo + ASC formu AYNI commit'te (anayasa §4.4)
+✅ MB5 · IOPlatformSerialNumber                       exit=1 (beklenen 1)
+      🔴 UYUM BAĞIMLILIK: 1 ihlal
+      ✕ Y5 AnalyticsManager.swift `IOPlatformSerialNumber` — seri numarası/kalıcı donanım kimliği ASLA (anayasa §4.3)
+✅ KONTROL · yorum değişir                            exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · üç dosya bire bir: True
