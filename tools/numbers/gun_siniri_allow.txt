@@ -1,0 +1,6 @@
+# GÜN SINIRI İSTİSNALARI — yerel takvim gününün MEŞRU olduğu yerler (2026-09-10, 19.2)
+#
+# Biçim:  <CryptoHighway'e göreli yol> | <çapa: ihlal metni birebir> | <gerekçe ≥40 karakter>
+# Kural (DayClock.swift başlığı): sunucu PUANLIYORSA UTC; oyuncunun YAŞADIĞI SÜRE / kendi
+# geçmişini okuması ise yerel meşrudur. Satır numarası YOK — çapa çağrının kendisidir.
+View/Main/History/HistoryView.swift | Calendar.current.startOfDay | geçmiş işlemlerin gün başlıklarına GRUPLANMASI: oyuncu kendi geçmişini kendi saatinde okur, sunucu bu grubu puanlamaz

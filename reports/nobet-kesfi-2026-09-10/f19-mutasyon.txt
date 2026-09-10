@@ -1,0 +1,24 @@
+M0 ws_sozlugu                                  exit=0  ✅ WS SÖZLÜĞÜ — iOS 5 konu ⊆ sunucu 6 konu (activeMissions leaderboard 
+M0 gun_siniri                                  exit=0  ✅ GÜN SINIRI — DayClock UTC'ye çapalı · 3 yüzey kesim anını okuyor · y
+M0 analytics_zehir                             exit=0  ✅ ANALİTİK ZEHİR YOK — kalıcı ret (4xx − 408/429) düşürülür ve sayılır
+✅ MW1 · iOS `case pcs` → `case pnl`                  exit=1 (beklenen 1)
+    🔴 WS SÖZLÜĞÜ: iOS'un abone olduğu 1 konu sunucuda YOK — abonelik sessizce atlanır: pnl
+    ✕ Y1 `pnl` sunucu birliğinde yok (['activeMissions', 'leaderboard', 'liveEvents', 'notifications', 'pcs', 'pre
+✅ MW2 · sahte sunucu: Set birliği yok                exit=1 (beklenen 1)
+    🔴 VAKUM: sunucu `subscriptions?: Set<…>` birliği okunamadı (/var/folders/kw/q8x2zq9x54j2sk4lkjtdwy_w0000gn/T/s
+✅ MG1 · DayClock kesimi cihaz saatine kayar          exit=1 (beklenen 1)
+    🔴 GÜN SINIRI: 1 ihlal
+    ✕ Y1 `DayClock.nextResetUTC` UTC'ye çapalı DEĞİL — kesim anı cihaz saatine kayar
+✅ MG2 · streak dosyasında yerel gün API'si           exit=1 (beklenen 1)
+    🔴 GÜN SINIRI: 1 ihlal
+    ✕ Y2 `View/Main/Activity/ActivityView.swift:49` sunucu-puanlı dosyada YEREL gün API'si `Calendar.current.isDat
+✅ MZ1 · sınıflandırma gider (`if false`)             exit=1 (beklenen 1)
+    🔴 ANALİTİK ZEHİR: 2 ihlal
+    ✕ Y1 başarısızlık dalı `kaliciRet(` ile SINIFLANDIRMIYOR — kalıcı ret de geri konur (zehirli hap)
+    ✕ Y1 `buffer.insert(contentsOf: batch` sınıflandırmadan ÖNCE/koşulsuz geçiyor — kalıcı ret geri konur
+✅ MZ2 · 4xx şekli 5xx olur                           exit=1 (beklenen 1)
+    🔴 ANALİTİK ZEHİR: 1 ihlal
+    ✕ Y2 `kaliciRet` 4xx ŞEKLİ yok — `(400..<500).contains(status)` bekleniyor
+✅ KONTROL · yorum değişir                            exit=0 (beklenen 0)
+
+GERİ → M0 exit=[0, 0, 0] · dosyalar bire bir: True

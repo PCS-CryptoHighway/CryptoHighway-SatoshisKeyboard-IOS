@@ -372,6 +372,17 @@ final class AnalyticsManager: ObservableObject {
         )
     }
 
+    /// Kalıcı retle düşürülen olay adedi (teşhis sayacı; DEBUG'da basılır).
+    private(set) var kaliciDusenOlay = 0
+
+    /// KALICI ret: sunucu isteği ANLADI ve reddetti (4xx) — yeniden denemek aynı
+    /// cevabı üretir. 408 (zaman aşımı) ve 429 (oran sınırı) GEÇİCİDİR; ağ
+    /// hatası ve 5xx de geçicidir (kuyruk korunur).
+    static func kaliciRet(_ err: Error) -> Bool {
+        guard let api = err as? APIError, case .server(let status, _) = api else { return false }
+        return (400..<500).contains(status) && status != 408 && status != 429
+    }
+
     func flush() {
         guard !isSending, !buffer.isEmpty else { return }
         let batch = Array(buffer.prefix(50))
@@ -396,15 +407,32 @@ final class AnalyticsManager: ObservableObject {
                 guard let self else { return }
                 self.isSending = false
                 self.inFlight = []
-                if case .failure = completion {
-                    // Kaybetme: başarısız batch'i kuyruğun önüne geri koy.
-                    self.buffer.insert(contentsOf: batch, at: 0)
-                    // Taşmayı sınırla (offline uzarsa en eskiler düşer).
-                    if self.buffer.count > 500 {
-                        self.buffer.removeLast(self.buffer.count - 500)
+                if case .failure(let err) = completion {
+                    // 🔴 ZEHİRLİ HAP KAPANDI (PK-surec-19 · 2026-09-10). Eskiden HER
+                    // başarısızlık batch'i kuyruğun önüne geri koyuyordu — 400 gibi
+                    // KALICI bir ret de. Sunucu beyaz listesi 50'lik gövdeyi tek
+                    // kaçak adla 400'e düşürür; batch diske yazılır, her flush aynı
+                    // batch'i yeniden dener, aynı 400 → oyuncunun TÜM telemetrisi
+                    // (purchase_success dahil) uygulama yeniden başlasa da sonsuza
+                    // dek ölürdü. Kalıcı ret (4xx, 408/429 hariç) DÜŞÜRÜLÜR ve
+                    // sayılır; yalnız GEÇİCİ hata (ağ · 5xx · 408 · 429) geri konur.
+                    // Nöbet: tools/numbers/analytics_zehir_guard.py
+                    if Self.kaliciRet(err) {
+                        self.kaliciDusenOlay += batch.count
+                        #if DEBUG
+                        print("[analytics] kalıcı ret — \(batch.count) olay düşürüldü (toplam \(self.kaliciDusenOlay)); kuyruk zehirlenmedi")
+                        #endif
+                        self.persistPendingIfSnapshotExists()
+                    } else {
+                        // Geçici: kaybetme, batch'i kuyruğun önüne geri koy.
+                        self.buffer.insert(contentsOf: batch, at: 0)
+                        // Taşmayı sınırla (offline uzarsa en eskiler düşer).
+                        if self.buffer.count > 500 {
+                            self.buffer.removeLast(self.buffer.count - 500)
+                        }
+                        // Çevrimdışı uzayabilir ve uygulama bu arada öldürülebilir.
+                        self.persistPending()
                     }
-                    // Çevrimdışı uzayabilir ve uygulama bu arada öldürülebilir.
-                    self.persistPending()
                 } else {
                     // BAŞARILI: anlık görüntüyü YENİDEN yaz. Yazmasaydık
                     // gönderilmiş olaylar diskte kalır ve bir sonraki açılışta
