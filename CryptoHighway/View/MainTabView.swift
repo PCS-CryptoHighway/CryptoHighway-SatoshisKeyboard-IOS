@@ -288,12 +288,10 @@ struct MainTabView: View {
     /// erişim korunur. Tab bar 2 tab gözükür: [LFA (eski Streak) | Terminal].
     /// Pro post-launch v1.1 açılınca 3. tab olarak sağa girer.
     private let showLfaTab = false
-    /// 2026-05-02 — Önceden Activity sol-en-sol tab'dı; user direktifi
-    /// (yeni): "EN SOLDA LFA gelecek; LFA'dayken LFA'ya tıklayınca Activity
-    /// ekranı açılacak." Activity tab'ı bar'dan kalkar, LFA (showStreakTab)
-    /// sol-en-sol kalır, double-tap → pushActivity. Activity hala
-    /// Side-Navigator destination ve LFA double-tap üzerinden erişilebilir.
-    private let showActivityTab = false
+    // `showActivityTab = false` sabiti SİLİNDİ (omurga inişi, 2026-09-11): VİTRİN (Activity)
+    // artık EV'in öteki yüzü olarak KAYITLI bir sekme (`.tag(BottomTab.activity)`, tek tuşla
+    // geçilir). Sabit kalsaydı L2 eşik nöbeti haklı olarak "kapalı sekmeye rota" derdi —
+    // bayat bir bayrak, açık bir kapıyı kapalı gösteriyordu.
 
     // Streak tab: günde en az 1 LFA Chain Complete = 1 streak.
     private let showStreakTab = true
@@ -436,7 +434,7 @@ struct MainTabView: View {
     /// TEK TUŞ — BASILI TUT. DŌJŌ KİLİDİ'ni çevirir.
     /// Kilidin sesi/hissi de madalyonda (yukarıdaki gerekçe); burada yalnız hâl.
     private func toggleDojoLock() {
-        withAnimation(RDLMotion.state) {
+        withAnimation(RDLMotion.honest(RDLMotion.state, travel: false)) {
             dojoLocked.toggle()
         }
     }

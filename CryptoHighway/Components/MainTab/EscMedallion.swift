@@ -93,7 +93,7 @@ struct EscMedallion: View {
                         .frame(width: normalize(46), height: normalize(46))
 
                     Image(systemName: iconName)
-                        .font(.system(size: normalize(17), weight: .semibold))
+                        .font(.interOlcekli(normalize(17), relativeTo: .body, weight: .semibold))
                         .foregroundStyle(isLocked ? Color.brandRed : accent)
                 }
                 // MADALYON ÇEVİRMESİ — ikon anlamı değişince madalyon döner.
@@ -102,7 +102,7 @@ struct EscMedallion: View {
                     .degrees(targetIsVitrin ? 180 : 0),
                     axis: (x: 0, y: 1, z: 0)
                 )
-                .animation(RDLMotion.state, value: targetIsVitrin)
+                .animation(RDLMotion.honest(RDLMotion.state), value: targetIsVitrin)
             }
             .buttonStyle(ScaleButtonStyle())
             // ÖLÇÜM ÇIPASI — tek tuşun gerçekten BASILABİLİR olduğunu ve
@@ -125,7 +125,7 @@ struct EscMedallion: View {
             .accessibilityHint(Text(LocalizedStringKey("a11y.esc.hint")))
 
             Text(LocalizedStringKey(labelKey))
-                .font(.inter(normalize(8), weight: .heavy))
+                .font(.interOlcekli(normalize(8), relativeTo: .caption2, weight: .heavy))
                 .tracking(2)
                 .foregroundStyle(
                     (isLocked ? Color.brandRed : accent).opacity(0.85)
@@ -133,7 +133,7 @@ struct EscMedallion: View {
                 .accessibilityHidden(true)
         }
         .opacity(shellOpacity)
-        .animation(RDLMotion.reveal, value: dimmed)
+        .animation(RDLMotion.honest(RDLMotion.reveal, travel: false), value: dimmed)
     }
 }
 

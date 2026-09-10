@@ -3856,4 +3856,4 @@
 "nav.esc.ev" = "HOME";
 "nav.esc.vitrin" = "ACTIVITY";
 "nav.esc.dojo" = "DOJO";
-"a11y.esc.hint" = "Hold to lock the dojo";
+"a11y.esc.hint" = "Hold to stay in the dōjō. Hold again to leave.";

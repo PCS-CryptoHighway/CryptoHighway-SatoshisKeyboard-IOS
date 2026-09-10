@@ -36,7 +36,7 @@ struct EVProbeCover: View {
                 dismiss()
             } label: {
                 Image(systemName: "xmark")
-                    .font(.system(size: normalize(13), weight: .bold))
+                    .font(.interOlcekli(normalize(13), relativeTo: .footnote, weight: .bold))
                     .foregroundStyle(Color.white.opacity(0.75))
                     .frame(width: normalize(34), height: normalize(34))
                     .background(Circle().fill(Color.deepNavy.opacity(0.65)))

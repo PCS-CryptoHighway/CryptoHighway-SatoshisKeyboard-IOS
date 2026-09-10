@@ -76,7 +76,7 @@ struct EVView: View {
         HStack(spacing: 10) {
             Button {
                 SFXManager.shared.playEnhanced(.tap, haptic: .light)
-                withAnimation(RDLMotion.panel) { showSidebar = true }
+                withAnimation(RDLMotion.honest(RDLMotion.panel)) { showSidebar = true }
             } label: {
                 Circle()
                     .fill(Color.colorBlack.opacity(0.2))
@@ -84,7 +84,7 @@ struct EVView: View {
                     .overlay(Circle().stroke(accent.opacity(0.45), lineWidth: 1))
                     .overlay(
                         Image(systemName: "person")
-                            .font(.system(size: 16, weight: .medium))
+                            .font(.interOlcekli(16, relativeTo: .callout, weight: .medium))
                             .foregroundStyle(accent)
                     )
             }
@@ -94,12 +94,12 @@ struct EVView: View {
 
             VStack(alignment: .leading, spacing: 1) {
                 Text(worn?.title ?? "UNSWORN")
-                    .font(.dmSans(13, weight: .semibold))
+                    .font(.interOlcekli(13, relativeTo: .footnote, weight: .semibold))
                     .kerning(1.4)
                     .foregroundStyle(worn == nil ? Color.brandMuted : accent)
                 // KORUNAN EN — ThresholdGate'in kanonik kapı adı. Çevrilmez.
                 Text(verbatim: "the highway remembers you")
-                    .font(.dmSans(11, weight: .medium))
+                    .font(.interOlcekli(11, relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.colorTextDark.opacity(0.6))
             }
 
@@ -114,7 +114,7 @@ struct EVView: View {
                     .frame(width: 34, height: 34)
                     .overlay(
                         Image(systemName: "bell")
-                            .font(.system(size: 15, weight: .medium))
+                            .font(.interOlcekli(15, relativeTo: .subheadline, weight: .medium))
                             .foregroundStyle(Color.colorTextDark.opacity(0.85))
                     )
             }
@@ -129,18 +129,18 @@ struct EVView: View {
     private var playableCard: some View {
         VStack(spacing: 10) {
             Text(verbatim: "◇ THE CHAMBER IS OPEN ◇")
-                .font(.dmSans(12, weight: .bold))
+                .font(.interOlcekli(12, relativeTo: .caption, weight: .bold))
                 .kerning(2.2)
                 .foregroundStyle(accent)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(verbatim: "tap to begin")
-                .font(.dmSans(26, weight: .bold))
+                .font(.interOlcekli(26, relativeTo: .title, weight: .bold))
                 .foregroundStyle(.white)
                 .padding(.top, 8)
 
             Text(AppLocale.t("ev.card.sub"))
-                .font(.dmSans(14, weight: .regular))
+                .font(.interOlcekli(14, relativeTo: .footnote, weight: .regular))
                 .foregroundStyle(Color.colorTextDark.opacity(0.6))
                 .padding(.bottom, 6)
 
@@ -154,15 +154,15 @@ struct EVView: View {
             } label: {
                 HStack(spacing: 6) {
                     Text(AppLocale.t("ev.enter.depth"))
-                        .font(.dmSans(11, weight: .medium))
+                        .font(.interOlcekli(11, relativeTo: .caption2, weight: .medium))
                         .foregroundStyle(Color.colorTextDark.opacity(0.5))
                     Spacer(minLength: 0)
                     Text(AppLocale.t("ev.enter.cta"))
-                        .font(.dmSans(13, weight: .bold))
+                        .font(.interOlcekli(13, relativeTo: .footnote, weight: .bold))
                         .kerning(1.2)
                         .foregroundStyle(Color.brand)
                     Image(systemName: "chevron.right")
-                        .font(.system(size: 12, weight: .bold))
+                        .font(.interOlcekli(12, relativeTo: .caption, weight: .bold))
                         .foregroundStyle(Color.brand)
                 }
                 .padding(.vertical, 6)

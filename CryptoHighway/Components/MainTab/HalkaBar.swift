@@ -42,9 +42,9 @@ struct HalkaBar: View {
                 } label: {
                     HStack(spacing: normalizeWidth(4)) {
                         Image(systemName: "chevron.left")
-                            .font(.system(size: normalize(11), weight: .bold))
+                            .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .bold))
                         Text(verbatim: ust)
-                            .font(.dmSans(normalize(11), weight: .bold))
+                            .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .bold))
                             .kerning(1.2)
                     }
                     .foregroundStyle(Color.colorTextDark.opacity(0.75))
@@ -57,7 +57,7 @@ struct HalkaBar: View {
             Spacer(minLength: 0)
 
             Text(verbatim: baslik)
-                .font(.dmSans(normalize(12), weight: .bold))
+                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .bold))
                 .kerning(2.0)
                 .foregroundStyle(accent)
 
@@ -70,10 +70,10 @@ struct HalkaBar: View {
                 } label: {
                     HStack(spacing: normalizeWidth(4)) {
                         Text(verbatim: alt)
-                            .font(.dmSans(normalize(11), weight: .bold))
+                            .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .bold))
                             .kerning(1.2)
                         Image(systemName: "chevron.right")
-                            .font(.system(size: normalize(11), weight: .bold))
+                            .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .bold))
                     }
                     .foregroundStyle(Color.brand)
                     .contentShape(Rectangle())
@@ -105,20 +105,20 @@ struct MarketKapisi: View {
         } label: {
             HStack(spacing: normalizeWidth(10)) {
                 Image(systemName: "chart.line.uptrend.xyaxis")
-                    .font(.system(size: normalize(15), weight: .semibold))
+                    .font(.interOlcekli(normalize(15), relativeTo: .subheadline, weight: .semibold))
                     .foregroundStyle(accent)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(verbatim: "CRYPTOMARKET")
-                        .font(.dmSans(normalize(12), weight: .bold))
+                        .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .bold))
                         .kerning(1.8)
                         .foregroundStyle(Color.colorTextDark)
                     Text(AppLocale.t("market.door.sub"))
-                        .font(.dmSans(normalize(10), weight: .medium))
+                        .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                         .foregroundStyle(Color.colorTextDark.opacity(0.55))
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: normalize(12), weight: .bold))
+                    .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .bold))
                     .foregroundStyle(accent)
             }
             .padding(.horizontal, normalizeWidth(14))
