@@ -1,0 +1,36 @@
+ham hex literali (Color.swift dışı): benzersiz 87 · toplam 144
+
+YEŞİL ailesi — 8 benzersiz, 9 kullanım
+  0F4D3E ×2   NewComponents/Common/ReaderLoadingView.swift
+  7EFFD8 ×1   NewComponents/Settings/UpgradeBadge.swift
+  00ED97 ×1   NewComponents/Settings/UpgradeBadge.swift
+  B5E3A3 ×1   NewComponents/Crypto/Coins.swift
+  1A7142 ×1   Components/Silkroad/CaravanCardBase.swift
+  5EEAD4 ×1   View/Main/Game/LFAPlayView.swift
+  22C55E ×1   View/Main/Forge/QuantumForgeView.swift
+  6FBF8F ×1   View/Main/Games/FightArena/DojoGateView.swift
+
+KIRMIZI ailesi — 6 benzersiz, 6 kullanım
+  E0562B ×1   Components/Identity/SetCompletionHost.swift
+  A32C2C ×1   Components/Common/TierFrameView.swift
+  3B0000 ×1   Model/ItemTier.swift
+  FCA5A5 ×1   View/Main/Game/LFAPlayView.swift
+  DC2626 ×1   View/Main/Game/LFAPlayView.swift
+  FF6467 ×1   View/Main/Profile/ProfileSubViews/ItemStageView.swift
+
+Sistem .green/.red kullanımı: 1 yer, 1 dosya
+  1   .red  NewComponents/Common/HoloFrame.swift
+
+PnL bağlamlı dosyalarda renk mekanizmaları:
+  Components/Animations/PnLCelebrationOverlay.swift → {'hex:FF6B2C': 1, 'brandRed': 4, 'brandCyan': 2}
+  Components/CryptoMarket/TradesCard.swift → {'hex:FF8900': 1, 'brandGreen': 1, 'brandRed': 3}
+  Components/CryptoMarket/CoinAction.swift → {'brandGreen': 2, 'brandRed': 2}
+  NewComponents/Activity/ActivityPnl.swift → {'brandGreen': 1, 'brandRed': 1, 'brandCyan': 1}
+  NewComponents/Activity/PnLInfoCard.swift → {'brandGreen': 1, 'brandRed': 1, 'brandCyan': 1}
+  Components/CryptoMarket/FavoritesCoins.swift → {'brandGreen': 1, 'brandRed': 1}
+  Components/CryptoMarket/TpSlPosition.swift → {'colorError': 2}
+  Components/CryptoMarket/OrdersList.swift → {'brandGreen': 1, 'brandRed': 1}
+  View/Main/Activity/PnlAnalysisView.swift → {'brandCyan': 2}
+  Components/Market/MarketBottomControls.swift → {'brandCyan': 1}
+  View/Main/Rift/RiftView.swift → {'colorError': 1}
+  View/Main/Clash/ClashLobbyView.swift → {'colorError': 1}
