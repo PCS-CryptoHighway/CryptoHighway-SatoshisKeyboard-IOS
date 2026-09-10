@@ -2849,7 +2849,7 @@ private struct PacksContent: View {
                         "title": AppLocale.t("purchase.owned.title"),
                         "message": AppLocale.t("purchase.owned.body"),
                         "icon": "checkmark.seal.fill",
-                        "color": "2DD4A8",
+                        "color": Color.brandCyanHex,
                     ])
                     return
                 }

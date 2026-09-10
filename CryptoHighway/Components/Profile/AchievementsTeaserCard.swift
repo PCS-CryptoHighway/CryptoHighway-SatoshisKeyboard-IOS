@@ -48,8 +48,8 @@ struct AchievementsTeaserCard: View {
                         .frame(width: normalize(40), height: normalize(40))
                     Image(systemName: latestUnlock?.icon ?? "rosette")
                         .font(.system(size: normalize(20), weight: .semibold))
-                        .foregroundStyle(Color(hex: latestUnlock?.category.color ?? "8B5CF6"))
-                        .shadow(color: Color(hex: latestUnlock?.category.color ?? "8B5CF6").opacity(0.5), radius: 4)
+                        .foregroundStyle(Color(hex: latestUnlock?.category.color ?? Color.brandPurpleHex))
+                        .shadow(color: Color(hex: latestUnlock?.category.color ?? Color.brandPurpleHex).opacity(0.5), radius: 4)
                 }
 
                 VStack(alignment: .leading, spacing: 4) {

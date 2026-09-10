@@ -398,7 +398,7 @@ struct LFAGame: View {
             HStack(spacing: 4) {
                 Image(systemName: "chart.line.uptrend.xyaxis")
                     .font(.system(size: normalize(7), weight: .medium))
-                    .foregroundStyle(Color(hex: "f97316"))
+                    .foregroundStyle(Color.tierAncient)
 
                 Text("MR")
                     .font(.inter(normalize(7), weight: .medium))
@@ -417,7 +417,7 @@ struct LFAGame: View {
                     LinearGradient(
                         colors: [
                             Color(hex: "fb923c"),
-                            Color(hex: "fbbf24"),
+                            Color.brandAmberBright,
                             Color(hex: "fb923c"),
                         ],
                         startPoint: .leading,

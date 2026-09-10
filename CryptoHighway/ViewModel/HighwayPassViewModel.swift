@@ -103,7 +103,7 @@ final class HighwayPassViewModel: ObservableObject {
             case .none:    return AppLocale.t("pass.cer.plain")
             }
         }()
-        let color = worn.map { colorHex($0) } ?? "FFD700"
+        let color = worn.map { colorHex($0) } ?? Color.brandGoldHex
 
         NotificationCenter.default.post(
             name: .achievementUnlocked,
@@ -149,7 +149,7 @@ final class HighwayPassViewModel: ObservableObject {
         // MONEY IN — Ryu: premium şerit TAÇLA açılır. accentHex worn doktrin / amber —
         // brandGold KULLANILMAZ (earned-only). Title saf statü (compliance, virtual).
         let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
-        let ascHex = worn?.accentHex ?? "FBBF24"
+        let ascHex = worn?.accentHex ?? Color.brandAmberBrightHex
         NotificationCenter.default.post(
             name: .purchaseAscension,
             object: PurchaseAscensionPayload(
@@ -356,7 +356,7 @@ final class HighwayPassViewModel: ObservableObject {
             id: "season-claim-\(idSuffix)",
             title: title,
             description: detail,
-            categoryColor: track == "PREMIUM" ? "00BFFF" : "FFD700",
+            categoryColor: track == "PREMIUM" ? "00BFFF" : Color.brandGoldHex,
             icon: "flag.checkered",
             headerLabel: AppLocale.t("pass.cer.footer"),
             isMilestone: milestone

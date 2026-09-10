@@ -56,9 +56,9 @@ struct CryptoView: View {
     /// MainTabView.swift:124-128 ile senkron tutulmalı.
     private var chartTintHex: String {
         switch selectedCoin {
-        case "BTC": return "#F7931A"   // Bitcoin orange
-        case "ETH": return "#627EEA"   // Ethereum blue
-        case "SOL": return "#9945FF"   // Solana purple
+        case "BTC": return Color.coinBTCHex   // Bitcoin orange
+        case "ETH": return Color.coinETHHex   // Ethereum blue
+        case "SOL": return Color.coinSOLHex   // Solana purple
         default:    return "#33FFEB"   // brand teal fallback
         }
     }

@@ -128,7 +128,7 @@ final class DailyChallengeViewModel: ObservableObject {
                             format: AppLocale.t(isFirstEverClaim
                                 ? "daily.claim.body.first" : "daily.claim.body"),
                             "\(result.rewardP1x)"),
-                        categoryColor: isFirstEverClaim ? "8B5CF6" : "FFD700",
+                        categoryColor: isFirstEverClaim ? Color.brandPurpleHex : Color.brandGoldHex,
                         icon: isFirstEverClaim ? "flame.fill" : "calendar.badge.clock",
                         headerLabel: isFirstEverClaim
                             ? "◇  FIRST DAILY CLAIM  ◇"

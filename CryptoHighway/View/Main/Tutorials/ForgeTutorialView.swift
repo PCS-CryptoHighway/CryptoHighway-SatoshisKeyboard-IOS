@@ -26,24 +26,24 @@ struct ForgeTutorialView: View {
                         // ve oran hesabının HİÇBİRİ o kapı geçilmeden anlam
                         // taşımıyor. Sıra oyuncunun yaşadığı sıraya çevrildi.
                         sectionView(titleKey: "forge.tut.gate.title", subtitleKey: "forge.tut.gate.subtitle", items: [
-                            ("lock.fill", "94A3B8", "forge.tut.gate.row.title", "forge.tut.gate.desc"),
+                            ("lock.fill", Color.brandMutedHex, "forge.tut.gate.row.title", "forge.tut.gate.desc"),
                         ])
                         sectionView(titleKey: "forge.tut.cost.title", subtitleKey: "forge.tut.cost.subtitle", items: [
                             // PARA İŞARETİ (P1XSymbol.swift) — "P1X cost"
                             // satırının ikonu dollarsign.circle.fill idi:
                             // gerçek para YOK, dolar glifi de olmamalı.
                             // x.circle.fill = P1X'in kendi harfi.
-                            ("x.circle.fill", "2DD4A8", "forge.tut.cost.p1x.title", "forge.tut.cost.p1x.desc"),
-                            ("circle.grid.cross.fill", "FFD700", "forge.tut.cost.gold.title", "forge.tut.cost.gold.desc"),
+                            ("x.circle.fill", Color.brandCyanHex, "forge.tut.cost.p1x.title", "forge.tut.cost.p1x.desc"),
+                            ("circle.grid.cross.fill", Color.brandGoldHex, "forge.tut.cost.gold.title", "forge.tut.cost.gold.desc"),
                         ])
                         sectionView(titleKey: "forge.tut.rate.title", subtitleKey: "forge.tut.rate.subtitle", items: [
-                            ("percent", "60A5FA", "forge.tut.rate.base.title", "forge.tut.rate.base.desc"),
-                            ("checkmark.seal.fill", "2DD4A8", "forge.tut.rate.sacrifice.title", "forge.tut.rate.sacrifice.desc"),
-                            ("scroll.fill", "F59E0B", "forge.tut.rate.boost.title", "forge.tut.rate.boost.desc"),
+                            ("percent", Color.brandBlueHex, "forge.tut.rate.base.title", "forge.tut.rate.base.desc"),
+                            ("checkmark.seal.fill", Color.brandCyanHex, "forge.tut.rate.sacrifice.title", "forge.tut.rate.sacrifice.desc"),
+                            ("scroll.fill", Color.brandAmberHex, "forge.tut.rate.boost.title", "forge.tut.rate.boost.desc"),
                         ])
                         sectionView(titleKey: "forge.tut.path.title", subtitleKey: "forge.tut.path.subtitle", items: [
-                            ("crown.fill", "EF4444", "forge.tut.path.math.title", "forge.tut.path.math.desc"),
-                            ("arrow.up.circle.fill", "F97316", "forge.tut.path.transition.title", "forge.tut.path.transition.desc"),
+                            ("crown.fill", Color.brandRedHex, "forge.tut.path.math.title", "forge.tut.path.math.desc"),
+                            ("arrow.up.circle.fill", Color.tierAncientHex, "forge.tut.path.transition.title", "forge.tut.path.transition.desc"),
                         ])
                         // KAYIP LİSTESİ ARTIK TAM (ADIM 3, en zayıf eşik).
                         // Eski liste "Materials burned: Sacrifice + Boost Scrolls"
@@ -52,9 +52,9 @@ struct ForgeTutorialView: View {
                         // (`refinement.service.ts:336-362` → `:370` → `:395-408`).
                         // Kaybın yarısını yazmak, kaybı gizlemenin kibar hâlidir.
                         sectionView(titleKey: "forge.tut.fail.title", subtitleKey: "forge.tut.fail.subtitle", items: [
-                            ("minus.circle.fill", "EF4444", "forge.tut.fail.spent.title", "forge.tut.fail.spent.desc"),
-                            ("flame.fill", "F97316", "forge.tut.fail.burned.title", "forge.tut.fail.burned.desc"),
-                            ("shield.fill", "2DD4A8", "forge.tut.fail.preserved.title", "forge.tut.fail.preserved.desc"),
+                            ("minus.circle.fill", Color.brandRedHex, "forge.tut.fail.spent.title", "forge.tut.fail.spent.desc"),
+                            ("flame.fill", Color.tierAncientHex, "forge.tut.fail.burned.title", "forge.tut.fail.burned.desc"),
+                            ("shield.fill", Color.brandCyanHex, "forge.tut.fail.preserved.title", "forge.tut.fail.preserved.desc"),
                         ])
                         // İÇ NOT EKRANDAN ÇIKTI (ADIM 3). Bölüm başlığı
                         // "Compliance / Apple gambling defense" idi ve son satırı
@@ -64,9 +64,9 @@ struct ForgeTutorialView: View {
                         // gibi okunuyor ve anlatılanın güvenilirliğini düşürüyordu.
                         // Derecelendirme satırı mağaza sayfasına ait; buradan iner.
                         sectionView(titleKey: "forge.tut.transparency.title", subtitleKey: "forge.tut.transparency.subtitle", items: [
-                            ("eye.fill", "60A5FA", "forge.tut.transparency.rate.title", "forge.tut.transparency.rate.desc"),
-                            ("checkmark.shield.fill", "2DD4A8", "forge.tut.transparency.determinism.title", "forge.tut.transparency.determinism.desc"),
-                            ("banknote", "94A3B8", "forge.tut.transparency.currency.title", "forge.tut.transparency.currency.desc"),
+                            ("eye.fill", Color.brandBlueHex, "forge.tut.transparency.rate.title", "forge.tut.transparency.rate.desc"),
+                            ("checkmark.shield.fill", Color.brandCyanHex, "forge.tut.transparency.determinism.title", "forge.tut.transparency.determinism.desc"),
+                            ("banknote", Color.brandMutedHex, "forge.tut.transparency.currency.title", "forge.tut.transparency.currency.desc"),
                         ])
                         // K-D — ÇIKIŞI OLAN KAPANIŞ. Sayfanın tek çıkışı sağ
                         // üstteki X'ti (§6: tetikleyen öğe satırı boş kalamaz).

@@ -201,7 +201,7 @@ final class DailyReturnViewModel: ObservableObject {
         if let c = pendingCrown {
             pendingCrown = nil
             if let g = c.streakGuard { UserDefaults.standard.set(g, forKey: "dailyReturnCrownedStreak") }
-            let wornHex = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accentHex ?? "F59E0B"
+            let wornHex = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accentHex ?? Color.brandAmberHex
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 Self.postCrownWhenClear(PurchaseAscensionPayload(
                     title: c.title, subtitle: c.subtitle, accentHex: wornHex, rank: c.rank

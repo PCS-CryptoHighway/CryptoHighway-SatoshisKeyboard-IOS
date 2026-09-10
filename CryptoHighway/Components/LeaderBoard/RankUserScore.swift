@@ -67,13 +67,13 @@ struct RankUserScore: View {
     /// Top-3 sci-fi treatment: HUD frame + accent glow + medal color.
     /// 4-10 mid-tier subtle treatment. 11+ minimal. Skorsuz satır nötr.
     private var rankAccent: String {
-        guard hasScore else { return "94A3B8" }
+        guard hasScore else { return Color.brandMutedHex }
         switch rank {
-        case 1:  return "FFD700"  // gold
+        case 1:  return Color.brandGoldHex  // gold
         case 2:  return "C0C0C0"  // silver
         case 3:  return "CD7F32"  // bronze
-        case 4...10: return "60A5FA"
-        default: return "94A3B8"
+        case 4...10: return Color.brandBlueHex
+        default: return Color.brandMutedHex
         }
     }
 

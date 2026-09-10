@@ -67,7 +67,7 @@ final class VIPViewModel: ObservableObject {
             id: "vip-rankup-\(tier)",
             title: AppLocale.t("vip.rankUp.title", data.tierName ?? "VIP"),
             description: AppLocale.t("vip.rankUp.desc"),
-            categoryColor: data.color ?? "8B5CF6",
+            categoryColor: data.color ?? Color.brandPurpleHex,
             icon: "crown.fill",
             headerLabel: AppLocale.t("vip.rankUp.header"),
             isMilestone: true

@@ -21,35 +21,35 @@ struct TutorialHubView: View {
     private let entries: [TutorialEntry] = [
         TutorialEntry(
             icon: "scope",
-            color: "2DD4A8",
+            color: Color.brandCyanHex,
             title: "Laser Focus Again",
             subtitle: AppLocale.t("tutorialhub.sub.lfa"),
             destination: .lfa
         ),
         TutorialEntry(
             icon: "flame.fill",
-            color: "F97316",
+            color: Color.tierAncientHex,
             title: AppLocale.t("tutorials.streakSystem"),
             subtitle: AppLocale.t("tutorialhub.sub.streak"),
             destination: .streak
         ),
         TutorialEntry(
             icon: "sparkles",
-            color: "FFD700",
+            color: Color.brandGoldHex,
             title: AppLocale.t("page.quantumForge"),
             subtitle: AppLocale.t("tutorialhub.sub.forge"),
             destination: .forge
         ),
         TutorialEntry(
             icon: "shield.lefthalf.filled",
-            color: "60A5FA",
+            color: Color.brandBlueHex,
             title: "Tier System",
             subtitle: AppLocale.t("tutorialhub.sub.tier"),
             destination: .tier
         ),
         TutorialEntry(
             icon: "crown.fill",
-            color: "EF4444",
+            color: Color.brandRedHex,
             title: AppLocale.t("tutorials.subscriptionTiers"),
             subtitle: AppLocale.t("tutorialhub.sub.subscription"),
             destination: .subscription

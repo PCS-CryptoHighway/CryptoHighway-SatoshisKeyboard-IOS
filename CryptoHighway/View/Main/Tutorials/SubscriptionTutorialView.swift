@@ -25,7 +25,7 @@ struct SubscriptionTutorialView: View {
         return [
         SubTier(
             name: "Basic",
-            color: "94A3B8",
+            color: Color.brandMutedHex,
             tagline: t("basic.tagline"),
             firstGrant: [t("basic.f1"), t("basic.f2"), t("basic.f3"), t("basic.f4")],
             monthlyGrant: [t("basic.m1"), t("basic.m2"), t("basic.m3")],
@@ -33,7 +33,7 @@ struct SubscriptionTutorialView: View {
         ),
         SubTier(
             name: "Premium",
-            color: "60A5FA",
+            color: Color.brandBlueHex,
             tagline: t("premium.tagline"),
             firstGrant: [t("premium.f1"), t("premium.f2"), t("premium.f3"),
                          t("premium.f4"), t("premium.f5")],
@@ -42,7 +42,7 @@ struct SubscriptionTutorialView: View {
         ),
         SubTier(
             name: "Pro",
-            color: "F97316",
+            color: Color.tierAncientHex,
             tagline: t("pro.tagline"),
             firstGrant: [t("pro.f1"), t("pro.f2"), t("pro.f3"), t("pro.f4"), t("pro.f5")],
             monthlyGrant: [t("pro.m1"), t("pro.m2"), t("pro.m3"), t("pro.m4"), t("pro.m5")],
@@ -50,7 +50,7 @@ struct SubscriptionTutorialView: View {
         ),
         SubTier(
             name: "Ultimate",
-            color: "EF4444",
+            color: Color.brandRedHex,
             tagline: t("ultimate.tagline"),
             firstGrant: [t("ultimate.f1"), t("ultimate.f2"), t("ultimate.f3"),
                          t("ultimate.f4"), t("ultimate.f5")],

@@ -179,7 +179,7 @@ final class CaravanViewModel: ObservableObject {
                                 object: PurchaseAscensionPayload(
                                     title: crown?.title ?? item.name.uppercased(),
                                     subtitle: crown?.subtitle ?? "Secured to your arsenal.",
-                                    accentHex: "FBBF24",
+                                    accentHex: Color.brandAmberBrightHex,
                                     rank: 1,
                                     isSpend: true  // gerçek harcama — Order-witness satırı görünebilir
                                 )

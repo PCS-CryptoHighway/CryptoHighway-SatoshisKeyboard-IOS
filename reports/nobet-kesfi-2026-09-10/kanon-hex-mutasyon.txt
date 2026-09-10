@@ -1,0 +1,24 @@
+M0 (temiz)                                   exit=0  ✅ KANON HEX — 23 palet hex'i · ham kopya 8 (taban 8)
+✅ MK1 · ham Color(hex: brandAmber) eklenir      exit=1 (beklenen 1)
+    🔴 KANON HEX: ham kopya ARTTI 9 > taban 8 — renk token'dan gelir
+    ✕ ViewModel/CaravanTopupsViewModel.swift:209 A78BFA (tierProHex)
+    ✕ ViewModel/SignalViewModel.swift:298 00BFFF (tierPremiumHex)
+    ✕ ViewModel/HighwayPassViewModel.swift:359 00BFFF (tierPremiumHex)
+    ✕ NewComponents/Activity/InstantComboView.swift:454 A78BFA (tierProHex)
+    ✕ NewComponents/Common/StreakBadge.swift:41 A78BFA (tierProHex)
+    ✕ Components/Signal/LFAButton.swift:91 A78BFA (tierProHex)
+    ✕ View/Main/Game/LFAPlayView.swift:2212 A78BFA (tierProHex)
+    ✕ Service/RealTime/RealTimeService.swift:1473 00BFFF (tierPremiumHex)
+✅ MK2 · ham veri dizesi brandGold eklenir       exit=1 (beklenen 1)
+    🔴 KANON HEX: ham kopya ARTTI 9 > taban 8 — renk token'dan gelir
+    ✕ ViewModel/CaravanTopupsViewModel.swift:209 A78BFA (tierProHex)
+    ✕ ViewModel/SignalViewModel.swift:298 00BFFF (tierPremiumHex)
+    ✕ ViewModel/HighwayPassViewModel.swift:359 00BFFF (tierPremiumHex)
+    ✕ NewComponents/Activity/InstantComboView.swift:454 A78BFA (tierProHex)
+    ✕ NewComponents/Common/StreakBadge.swift:41 A78BFA (tierProHex)
+    ✕ Components/Signal/LFAButton.swift:91 A78BFA (tierProHex)
+    ✕ View/Main/Game/LFAPlayView.swift:2212 A78BFA (tierProHex)
+    ✕ Service/RealTime/RealTimeService.swift:1473 00BFFF (tierPremiumHex)
+✅ KONTROL · yorumda palet hex'i                 exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · taban bire bir: True

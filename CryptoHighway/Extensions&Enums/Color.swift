@@ -89,12 +89,19 @@ extension Color {
     //   #EF4444 → brandRed   (short/sell, brandRed ile aynı)
 
     // Brand
-    static let brandCyan   = Color(hex: "2DD4A8")
+    /// 13.2 (2026-09-10): kanon hex TEK YERDE — 21 dosya `color: "2DD4A8"` dizesini elle taşıyordu.
+    static let brandCyanHex = "2DD4A8"
+    static let brandCyan   = Color(hex: brandCyanHex)
     static let brandBlue   = Color(hex: "60A5FA")
+    static let brandBlueHex = "60A5FA"  // 13.2: veri güdümlü dizeler için kanon hex
     static let brandPurple = Color(hex: "8B5CF6")
+    static let brandPurpleHex = "8B5CF6"  // 13.2: veri güdümlü dizeler için kanon hex
     static let brandAmber  = Color(hex: "F59E0B")
+    static let brandAmberHex = "F59E0B"  // 13.2: veri güdümlü dizeler için kanon hex
     static let brandGold   = Color(hex: "FFD700")
+    static let brandGoldHex = "FFD700"  // 13.2: veri güdümlü dizeler için kanon hex
     static let brandMuted  = Color(hex: "94A3B8")
+    static let brandMutedHex = "94A3B8"  // 13.2: veri güdümlü dizeler için kanon hex
     static let deepNavy    = Color(hex: "0A1128")
     // 2026-07-19 görsel denetim — "1A2345" 12 dosyada token'sız geziyordu;
     // biri elle değişirse yüzeyler sessizce ayrışır. Tek RDL token'ı.
@@ -103,6 +110,7 @@ extension Color {
     // Semantic (trading)
     static let brandGreen  = Color(hex: "10B981")  // buy / long / profit
     static let brandRed    = Color(hex: "EF4444")  // sell / short / loss
+    static let brandRedHex = "EF4444"  // 13.2: veri güdümlü dizeler için kanon hex
 
     // RDL PROGRAMI DALGA-1 (2026-08-16) — token'ı OLMAYAN ama tekrar eden
     // iki renk isimlendirildi. İsimler ölçümden çıktı, uydurulmadı:
@@ -117,6 +125,7 @@ extension Color {
     // (CaravanSection gold gradyanı, StreakBadge t2 — kodun kendi yorumu
     // "bright amber" diyordu). Tek başına değil, hep amber'la çift kullanılır.
     static let brandAmberBright = Color(hex: "FBBF24")
+    static let brandAmberBrightHex = "FBBF24"  // 13.2: veri güdümlü dizeler için kanon hex
     //
     // RDL DALGA-3 — `textBright`: koyu zeminde okunan yumuşak-beyaz metin.
     // SAHİPSİZDİ: aynı sabit ALTI ayrı dosyada `private static let
@@ -144,7 +153,9 @@ extension Color {
     // Değerler kasıtlı olarak farklı; "aynı tier, farklı hex" bir kaçak değil,
     // iki farklı işin iki farklı rengidir.
     static let tierParagon = Color(hex: "3B82F6")
+    static let tierParagonHex = "3B82F6"  // 13.2: veri güdümlü dizeler için kanon hex
     static let tierAncient = Color(hex: "F97316")
+    static let tierAncientHex = "F97316"  // 13.2: veri güdümlü dizeler için kanon hex
     // MÜHÜR 2026-08-16 — `tierPrimal` çağrısı SIFIR ve değeri gerçek primal
     // tier'le (F87171) uyuşmuyor. Silinmiyor ([[feedback-transform-dont-delete]]):
     // primal çerçevesi gerekirse doğru kaynak `ItemTier.primalAncient` ailesidir,
@@ -153,8 +164,11 @@ extension Color {
 
     // Crypto coin (per-coin tint)
     static let coinBTC = Color(hex: "F7931A")
+    static let coinBTCHex = "F7931A"  // 13.2: veri güdümlü dizeler için kanon hex
     static let coinETH = Color(hex: "627EEA")
+    static let coinETHHex = "627EEA"  // 13.2: veri güdümlü dizeler için kanon hex
     static let coinSOL = Color(hex: "9945FF")
+    static let coinSOLHex = "9945FF"  // 13.2: veri güdümlü dizeler için kanon hex
 
     // MARK: - Maximinimalist opacity helpers
     //
@@ -253,7 +267,7 @@ extension Color {
     /// C-17 — toast payload'ı hex STRING taşıdığı için tek-kaynak sabit:
     /// AppDelegate bu değeri kullanır; renk ile string ayrışamaz. Aynı
     /// gerekçe dördüne de uygulandı: taç töreni payload'ı hex taşıyor.
-    static let tierBasicHex = "2DD4A8"
+    static let tierBasicHex = brandCyanHex  // = brandCyan; tier "basic" rengi markanın kendisidir
     static let tierPremiumHex = "00BFFF"
     static let tierProHex = "A78BFA"
     static let tierUltimateHex = "FF0033"

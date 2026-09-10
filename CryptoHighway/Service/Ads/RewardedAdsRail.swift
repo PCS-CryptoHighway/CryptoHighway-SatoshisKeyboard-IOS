@@ -130,7 +130,7 @@ struct RewardedAdsRail: View {
                     "title": AppLocale.t("ads.reward.pending.title"),
                     "message": AppLocale.t("ads.reward.pending.body"),
                     "icon": "clock.arrow.circlepath",
-                    "color": "F59E0B",
+                    "color": Color.brandAmberHex,
                 ]
             )
         }
@@ -145,7 +145,7 @@ struct RewardedAdsRail: View {
         // (dailyWheel = brandGold) KULLANILMAZ (brandGold earned-only).
         let wornHex = IdentitySet(
             rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""
-        )?.accentHex ?? "F59E0B"
+        )?.accentHex ?? Color.brandAmberHex
         NotificationCenter.default.post(
             name: .purchaseAscension,
             object: PurchaseAscensionPayload(

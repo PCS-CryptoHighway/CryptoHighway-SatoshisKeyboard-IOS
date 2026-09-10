@@ -532,7 +532,7 @@ struct LiveEventDetailView: View {
                 // kaldırıldı (çift ses yok). accentHex worn doktrin ya da amber —
                 // event accent'i (TRADING_COMPETITION = brandGold) KULLANILMAZ
                 // (brandGold earned-only). Title saf statü (compliance).
-                let ascHex = IdentitySet(rawValue: wornRaw)?.accentHex ?? "FBBF24"
+                let ascHex = IdentitySet(rawValue: wornRaw)?.accentHex ?? Color.brandAmberBrightHex
                 NotificationCenter.default.post(
                     name: .purchaseAscension,
                     object: PurchaseAscensionPayload(

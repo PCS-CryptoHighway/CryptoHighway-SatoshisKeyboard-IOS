@@ -47,7 +47,7 @@
 #   bir üyesi; yalnız onu değiştirmek tutarsızlığı AZALTMAZ, ARTIRIR
 #   (ücretsiz Gold altınsız, satın alınan Gold altınlı kalır).
 
-TANIM|Extensions&Enums/Color.swift|Color|0,0,1|token'ın kendi bildirimi (`static let brandGold`); ölçülen tanım, tüketici değil.
+TANIM|Extensions&Enums/Color.swift|Color|0,0,2|token'ın kendi bildirimi (`static let brandGold`); ölçülen tanım, tüketici değil.
 
 # ── KAZANILDI — yasanın örnek uygulamaları ──────────────────────────────────
 KAZANILDI|NewComponents/Activity/CharacterHeroCard.swift|CharacterHeroCard|4,8,2|`isEarned ? Color.brandGold : accent` — altın DOĞRUDAN kazanım bayrağına kapılı; yasanın kanonik uygulaması.
@@ -67,7 +67,7 @@ KAZANILDI|View/Main/Profile/ProfileSubViews/ItemStageView.swift|ItemStageView|0,
 KAZANILDI|View/Main/Profile/ProfileSubViews/Inventory.swift|Inventory|1,1,1|`.master: return Color.brandGold` (ustalık kademesi) + set `complete` kapsülü + CODEX satırında yaldız ★ sayacı tinti (2026-09-04 F1.2: `setGilded` — kazanılmış ustalık işareti, InventoryPageItem ile aynı kanon).
 KAZANILDI|Components/Common/TierFrameView.swift|TierFrameView|0,1,0|tier çerçevesi — tier düşüşle/ilerlemeyle KAZANILIR.
 KAZANILDI|Components/Common/TierFrameView.swift|PrimalBorderOverlay|0,0,3|Primal tier taç + köşe gemleri.
-KAZANILDI|Components/LeaderBoard/RankUserScore.swift|RankUserScore|1,0,0|sıralama rozeti — sıra KAZANILIR (çiğ APS). 2026-09-10 (21.6 kazanım mührü): YUZEY 1→0 — koşulsuz altın unvan kapsülü BURADAN SÖKÜLDÜ; unvanın kökeni artık `UnvanMuhruKapsulu`da tek yerde karar veriliyor (`identityTitleEarned`). Kaybolan çapa değil, TAŞINAN çapa.
+KAZANILDI|Components/LeaderBoard/RankUserScore.swift|RankUserScore|1,0,1|sıralama rozeti — sıra KAZANILIR (çiğ APS). 2026-09-10 (21.6 kazanım mührü): YUZEY 1→0 — koşulsuz altın unvan kapsülü BURADAN SÖKÜLDÜ; unvanın kökeni artık `UnvanMuhruKapsulu`da tek yerde karar veriliyor (`identityTitleEarned`). Kaybolan çapa değil, TAŞINAN çapa.
 KAZANILDI|Components/LeaderBoard/UnvanMuhru.swift|UnvanMuhruDili|0,0,1|`kazanilmisDolgu = Color.brandGold` — yasanın KANONİK uygulaması: altın DOĞRUDAN sunucunun köken hükmüne (`identityTitleEarned` = 5/5 parçanın beşi de `EARNED_*`) kapılı; satın alınmış set unvanı NÖTR dış çizgide kalır (`notrCizgi`, brandMuted). Kutsandı 2026-09-10 (21.6) — nöbet: tools/numbers/unvan_muhru_guard.py (Y1 iki dil ayrıdır).
 KAZANILDI|View/Main/LeaderBoard/LeaderBoard.swift|LeaderBoard|2,1,0|Hall/zirve vurgusu — sıralama kazanımı.
 KAZANILDI|View/Main/OrderHubView.swift|OrderHubView|3,0,0|`rank == 1 ? Color.brandGold` — Order sıralaması.
@@ -100,7 +100,7 @@ KAZANILDI|NewComponents/Common/PulseMark.swift|PulseMark|0,1,0|aynı claim/kayı
 NOTR-KROM|View/Main/Forge/QuantumForgeView.swift|QuantumForgeView|4,2,2|Gold MALİYETİ (`formattedGoldCost`) ve "+50% Equal" bonus çipi; altın burada harcanan PARA BİRİMİNİN rengi ve şans merdiveni tonu.
 NOTR-KROM|View/Main/Purchase/PurchaseScreen.swift|LFADropRatesSection|0,0,1|`DropRateRow(tier: "Paragon", …)` — TIER MERDİVENİ rengi; `StreakHubView`deki Paragon ile birebir aynı. Mağaza ekranında durması onu CTA yapmaz.
 NOTR-KROM|Components/Silkroad/MerchantItems.swift|MerchantItems|0,2,0|`marketStateView` — BOŞ PAZAR / HATA durumunun ikonu ve "tekrar dene" aksiyonu; kervanın amber→gold marka gradyanı. Aksiyon satın alma başlatmaz.
-NOTR-KROM|View/Main/Tutorials/ForgeTutorialView.swift|ForgeTutorialView|0,1,0|öğretici hero gradyanı (`tierAncient → brandGold`); tier paletinin anlatımı, kazanım iddiası yok.
+NOTR-KROM|View/Main/Tutorials/ForgeTutorialView.swift|ForgeTutorialView|0,1,1|öğretici hero gradyanı (`tierAncient → brandGold`); tier paletinin anlatımı, kazanım iddiası yok.
 
 # ── OLU-YUZEY — render edilemez; canlı ihlal SAYILMAZ, mühürlenir ───────────
 OLU-YUZEY|NewComponents/Activity/CryptoMarketActivityCard.swift|CryptoMarketActivityCard|0,0,1|`private let gold = Color.brandGold` bildirilmiş ama dosyada HİÇ referans edilmiyor (ölçüldü: tek geçiş bildirimin kendisi) — ölü bağ. MÜHÜRLENDİ 2026-08-22: silinmez; kullanılırsa ratchet kırmızı yanar ve sınıflandırma istenir.
@@ -128,3 +128,15 @@ NOTR-KROM | View/Main/Profile/ProfileSubViews/NameColorSheet.swift | NameColorSh
 #   metin tinti ile yüzey aksanı arasındaki dağılımı. Sayıyı UYDURMAK yerine
 #   nöbetin kendi 'ölçülen' çıktısı yazıldı — ilk denemede tahmin ettim ve
 #   nöbet beşini birden geri çevirdi.
+
+# ═══ 2026-09-10 · HEX GÖÇÜNÜN GÖRÜNÜR KILDIĞI ALTIN (13.2) ══════════════════
+# Bu satırlar ham "FFD700" dizesi olarak yaşıyordu; nöbet ham hex'i GÖRMÜYORDU
+# (yalnız `brandGold` jetonuna bakar). Göç `Color.brandGoldHex`e taşıyınca
+# 10 çapa göründü — hepsi ÖNCEDEN de altındı, bugün sınıflandırıldı.
+KAZANILDI|Model/Achievement.swift|AchievementCategory|0,0,1|`.forge` başarım kategorisinin rengi — başarım KAZANILIR (hex sabiti, veri).
+KAZANILDI|Model/BadgeSlot.swift|BadgeSlot|0,0,1|3. rozet yuvasının rengi — rozet KAZANILIR (hex sabiti, veri).
+KAZANILDI|ViewModel/DailyChallengeViewModel.swift|DailyChallengeViewModel|0,0,1|günlük meydan okuma ödül kategorisinin rengi — ödül oynayarak KAZANILIR.
+KAZANILDI|ViewModel/HighwayPassViewModel.swift|HighwayPassViewModel|0,0,2|ÜCRETSİZ şerit ödül rengi + kuşanılmamış varsayılan; altın PARALI şeride (PREMIUM 00BFFF) değil ücretsiz şeride.
+NOTR-KROM|View/Main/Game/LFATutorialView.swift|LFATutorialView|0,0,3|öğretici maddelerinin ikon rengi (drop · akış adımı · oran) — anlatım; satın alma CTA'sı yok.
+NOTR-KROM|View/Main/Tutorials/TutorialHubView.swift|TutorialHubView|0,0,1|öğretici merkezi kart rengi — anlatım.
+NOTR-KROM|View/Onboarding/Onboarding.swift|Onboarding|0,0,1|"Omegatsu tamamla — ödül kazan" onboarding maddesi; kazanımı ANLATIR, satmaz.

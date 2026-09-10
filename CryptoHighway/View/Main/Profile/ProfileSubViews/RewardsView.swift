@@ -173,7 +173,7 @@ struct RewardsView: View {
                     ZStack {
                         Circle()
                             .stroke(
-                                Color(hex: campaign.isActive ? "8B5CF6" : "94A3B8").opacity(0.45),
+                                Color(hex: campaign.isActive ? Color.brandPurpleHex : Color.brandMutedHex).opacity(0.45),
                                 lineWidth: 1
                             )
                             .frame(width: normalize(34), height: normalize(34))

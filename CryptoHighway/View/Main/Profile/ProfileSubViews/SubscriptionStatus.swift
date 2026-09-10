@@ -454,10 +454,10 @@ struct SubscriptionStatus: View {
 
             // Tier preview row
             HStack(spacing: normalizeWidth(8)) {
-                tierPreview(name: "Basic", color: "94A3B8")
-                tierPreview(name: "Premium", color: "60A5FA")
-                tierPreview(name: "Pro", color: "F97316")
-                tierPreview(name: "Ultimate", color: "EF4444")
+                tierPreview(name: "Basic", color: Color.brandMutedHex)
+                tierPreview(name: "Premium", color: Color.brandBlueHex)
+                tierPreview(name: "Pro", color: Color.tierAncientHex)
+                tierPreview(name: "Ultimate", color: Color.brandRedHex)
             }
 
             // Compliance footnote — Apple review transparency

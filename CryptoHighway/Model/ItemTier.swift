@@ -129,7 +129,7 @@ extension ItemTier {
         case .standard:      return .white
         case .paragon:       return Color.brandBlue
         case .ancient:       return Color(hex: "FB923C")
-        case .primalAncient: return Color(hex: "F87171")
+        case .primalAncient: return Color.statusAlarm
         }
     }
 

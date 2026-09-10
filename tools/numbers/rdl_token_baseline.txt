@@ -40,7 +40,7 @@
 # kayar ve kalemi yanlışlıkla "açık" gösterirdi.
 
 [LITERAL_TOPLAM]
-152
+149
 
 [LITERAL_TABAN]
 CryptoHighway/Components/AccountInfo/OAuthReauthSheet.swift · 2
@@ -65,7 +65,7 @@ CryptoHighway/Components/Profile/IdentityShowcaseCard.swift · 2
 CryptoHighway/Components/Signal/LFAButton.swift · 3
 CryptoHighway/Components/Signal/SignalStreakBar.swift · 2
 CryptoHighway/Components/Silkroad/CaravanCardBase.swift · 3
-CryptoHighway/Model/ItemTier.swift · 7
+CryptoHighway/Model/ItemTier.swift · 6
 CryptoHighway/NewComponents/Activity/InstantComboView.swift · 7
 CryptoHighway/NewComponents/Activity/LFAActivityCard.swift · 1
 CryptoHighway/NewComponents/Activity/LFABadgeSection.swift · 1
@@ -82,7 +82,7 @@ CryptoHighway/NewComponents/Terminal/CaravanSection.swift · 7
 CryptoHighway/NewComponents/Terminal/TerminalCashCard.swift · 1
 CryptoHighway/View/Disclaimer/DisclaimerModal.swift · 4
 CryptoHighway/View/Main/Forge/QuantumForgeView.swift · 1
-CryptoHighway/View/Main/Game/LFAGame.swift · 4
+CryptoHighway/View/Main/Game/LFAGame.swift · 2
 CryptoHighway/View/Main/Game/LFAPlayView.swift · 21
 CryptoHighway/View/Main/Games/FightArena/DojoGateView.swift · 2
 CryptoHighway/View/Main/Games/FightArena/FightBoutView.swift · 3
@@ -96,8 +96,6 @@ CryptoHighway/View/Main/Purchase/PurchaseScreen.swift · 5
 CryptoHighway/View/Main/Streak/StreakHubView.swift · 4
 
 [KARMA_TOPLAM]
-3
+0
 
 [KARMA_TABAN]
-CryptoHighway/Components/Profile/AchievementsTeaserCard.swift · 2
-CryptoHighway/View/Main/Profile/ProfileSubViews/RewardsView.swift · 1

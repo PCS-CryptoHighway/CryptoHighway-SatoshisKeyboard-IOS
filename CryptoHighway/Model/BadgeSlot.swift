@@ -42,9 +42,9 @@ extension BadgeSlot {
         switch frameLevel {
         case 5: return "FF0000"
         case 4: return "FF4500"
-        case 3: return "FFD700"
-        case 2: return "8B5CF6"
-        case 1: return "2DD4A8"
+        case 3: return Color.brandGoldHex
+        case 2: return Color.brandPurpleHex
+        case 1: return Color.brandCyanHex
         default: return "808080"
         }
     }

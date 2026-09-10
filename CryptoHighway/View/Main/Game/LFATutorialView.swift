@@ -29,28 +29,28 @@ struct LFATutorialView: View {
                 title: "LFA Hub",
                 subtitle: AppLocale.t("lfa.tut.nav.hub.sub"),
                 icon: "flame.fill",
-                accentHex: "F59E0B",
+                accentHex: Color.brandAmberHex,
                 push: { $0.pushStreakHub() }
             ),
             LFAPageEntry(
                 title: "LFA Equipment",
                 subtitle: AppLocale.t("lfa.tut.nav.equip.sub"),
                 icon: "scope",
-                accentHex: "2DD4A8",
+                accentHex: Color.brandCyanHex,
                 push: { $0.pushLFACoreSettings() }
             ),
             LFAPageEntry(
                 title: "LFA Laser",
                 subtitle: AppLocale.t("lfa.tut.nav.laser.sub"),
                 icon: "bolt.fill",
-                accentHex: "60A5FA",
+                accentHex: Color.brandBlueHex,
                 push: { $0.pushLFALaser() }
             ),
             LFAPageEntry(
                 title: AppLocale.t("page.quantumForge"),
                 subtitle: AppLocale.t("lfa.tut.nav.forge.sub"),
                 icon: "sparkles",
-                accentHex: "8B5CF6",
+                accentHex: Color.brandPurpleHex,
                 push: { $0.pushQuantumForge() }
             )
         ]
@@ -69,9 +69,9 @@ struct LFATutorialView: View {
             title: AppLocale.t("lfa.tut.basics.title"),
             subtitle: AppLocale.t("lfa.tut.basics.sub"),
             items: [
-                TutorialItem(icon: "hand.tap.fill", color: "2DD4A8", title: AppLocale.t("lfa.tut.basics.tap.t"), description: AppLocale.t("lfa.tut.basics.tap.d")),
-                TutorialItem(icon: "hand.draw.fill", color: "3B82F6", title: AppLocale.t("lfa.tut.basics.swipe.t"), description: AppLocale.t("lfa.tut.basics.swipe.d")),
-                TutorialItem(icon: "bolt.fill", color: "F59E0B", title: AppLocale.t("lfa.tut.basics.combo.t"), description: AppLocale.t("lfa.tut.basics.combo.d"))
+                TutorialItem(icon: "hand.tap.fill", color: Color.brandCyanHex, title: AppLocale.t("lfa.tut.basics.tap.t"), description: AppLocale.t("lfa.tut.basics.tap.d")),
+                TutorialItem(icon: "hand.draw.fill", color: Color.tierParagonHex, title: AppLocale.t("lfa.tut.basics.swipe.t"), description: AppLocale.t("lfa.tut.basics.swipe.d")),
+                TutorialItem(icon: "bolt.fill", color: Color.brandAmberHex, title: AppLocale.t("lfa.tut.basics.combo.t"), description: AppLocale.t("lfa.tut.basics.combo.d"))
             ]
         ),
         TutorialSection(
@@ -79,42 +79,42 @@ struct LFATutorialView: View {
             subtitle: AppLocale.t("lfa.tut.chain.sub"),
             items: [
                 // Ultimate/Omegatsu başlıkları [K] — kazanılmış hamle adları.
-                TutorialItem(icon: "bolt.trianglebadge.exclamationmark.fill", color: "F59E0B", title: "Ultimate", description: AppLocale.t("lfa.tut.chain.ulti.d")),
-                TutorialItem(icon: "scope", color: "8B5CF6", title: "Omegatsu", description: AppLocale.t("lfa.tut.chain.omeg.d")),
-                TutorialItem(icon: "timer", color: "EF4444", title: AppLocale.t("lfa.tut.chain.timing.t"), description: AppLocale.t("lfa.tut.chain.timing.d"))
+                TutorialItem(icon: "bolt.trianglebadge.exclamationmark.fill", color: Color.brandAmberHex, title: "Ultimate", description: AppLocale.t("lfa.tut.chain.ulti.d")),
+                TutorialItem(icon: "scope", color: Color.brandPurpleHex, title: "Omegatsu", description: AppLocale.t("lfa.tut.chain.omeg.d")),
+                TutorialItem(icon: "timer", color: Color.brandRedHex, title: AppLocale.t("lfa.tut.chain.timing.t"), description: AppLocale.t("lfa.tut.chain.timing.d"))
             ]
         ),
         TutorialSection(
             title: AppLocale.t("lfa.tut.moves.title"),
             subtitle: AppLocale.t("lfa.tut.moves.sub"),
             items: [
-                TutorialItem(icon: "bolt.circle.fill", color: "8B5CF6", title: "Onegetsu", description: AppLocale.t("lfa.tutorial.onegetsu.desc")),
-                TutorialItem(icon: "star.fill", color: "FFD700", title: AppLocale.t("lfa.tut.moves.drops.t"), description: AppLocale.t("lfa.tut.moves.drops.d")),
-                TutorialItem(icon: "chart.line.uptrend.xyaxis", color: "2DD4A8", title: AppLocale.t("lfa.tut.moves.score.t"), description: AppLocale.t("lfa.tut.moves.score.d")),
+                TutorialItem(icon: "bolt.circle.fill", color: Color.brandPurpleHex, title: "Onegetsu", description: AppLocale.t("lfa.tutorial.onegetsu.desc")),
+                TutorialItem(icon: "star.fill", color: Color.brandGoldHex, title: AppLocale.t("lfa.tut.moves.drops.t"), description: AppLocale.t("lfa.tut.moves.drops.d")),
+                TutorialItem(icon: "chart.line.uptrend.xyaxis", color: Color.brandCyanHex, title: AppLocale.t("lfa.tut.moves.score.t"), description: AppLocale.t("lfa.tut.moves.score.d")),
                 // K2 L3 — ekranın en dikkat çekici sayacının el kitabındaki adı.
                 // >35 APS eşiği zaten Chain Mechanics'te beyan ediliyordu; burada
                 // sayacın KENDİSİ isimlendirilir.
-                TutorialItem(icon: "speedometer", color: "2DD4A8", title: AppLocale.t("lfa.tut.moves.aps.t"), description: AppLocale.t("lfa.tut.moves.aps.d"))
+                TutorialItem(icon: "speedometer", color: Color.brandCyanHex, title: AppLocale.t("lfa.tut.moves.aps.t"), description: AppLocale.t("lfa.tut.moves.aps.d"))
             ]
         ),
         TutorialSection(
             title: AppLocale.t("lfa.tut.flow.title"),
             subtitle: AppLocale.t("lfa.tut.flow.sub"),
             items: [
-                TutorialItem(icon: "1.circle.fill", color: "2DD4A8", title: AppLocale.t("lfa.tut.flow.s1.t"), description: AppLocale.t("lfa.tut.flow.s1.d")),
-                TutorialItem(icon: "2.circle.fill", color: "F59E0B", title: AppLocale.t("lfa.tut.flow.s2.t"), description: AppLocale.t("lfa.tut.flow.s2.d")),
-                TutorialItem(icon: "3.circle.fill", color: "8B5CF6", title: AppLocale.t("lfa.tut.flow.s3.t"), description: AppLocale.t("lfa.tut.flow.s3.d")),
-                TutorialItem(icon: "4.circle.fill", color: "FFD700", title: AppLocale.t("lfa.tut.flow.s4.t"), description: AppLocale.t("lfa.tut.flow.s4.d"))
+                TutorialItem(icon: "1.circle.fill", color: Color.brandCyanHex, title: AppLocale.t("lfa.tut.flow.s1.t"), description: AppLocale.t("lfa.tut.flow.s1.d")),
+                TutorialItem(icon: "2.circle.fill", color: Color.brandAmberHex, title: AppLocale.t("lfa.tut.flow.s2.t"), description: AppLocale.t("lfa.tut.flow.s2.d")),
+                TutorialItem(icon: "3.circle.fill", color: Color.brandPurpleHex, title: AppLocale.t("lfa.tut.flow.s3.t"), description: AppLocale.t("lfa.tut.flow.s3.d")),
+                TutorialItem(icon: "4.circle.fill", color: Color.brandGoldHex, title: AppLocale.t("lfa.tut.flow.s4.t"), description: AppLocale.t("lfa.tut.flow.s4.d"))
             ]
         ),
         TutorialSection(
             title: AppLocale.t("lfa.tut.mech.title"),
             subtitle: AppLocale.t("lfa.tut.mech.sub"),
             items: [
-                TutorialItem(icon: "link", color: "2DD4A8", title: AppLocale.t("lfa.tut.mech.attempt.t"), description: AppLocale.t("lfa.tut.mech.attempt.d")),
-                TutorialItem(icon: "chart.bar.xaxis", color: "F59E0B", title: AppLocale.t("lfa.tut.mech.odds.t"), description: AppLocale.t("lfa.tut.mech.odds.d")),
-                TutorialItem(icon: "bolt.fill", color: "EF4444", title: AppLocale.t("lfa.tut.mech.multi.t"), description: AppLocale.t("lfa.tut.mech.multi.d")),
-                TutorialItem(icon: "trophy.fill", color: "FBBF24", title: AppLocale.t("lfa.tut.mech.rank.t"), description: AppLocale.t("lfa.tut.mech.rank.d"))
+                TutorialItem(icon: "link", color: Color.brandCyanHex, title: AppLocale.t("lfa.tut.mech.attempt.t"), description: AppLocale.t("lfa.tut.mech.attempt.d")),
+                TutorialItem(icon: "chart.bar.xaxis", color: Color.brandAmberHex, title: AppLocale.t("lfa.tut.mech.odds.t"), description: AppLocale.t("lfa.tut.mech.odds.d")),
+                TutorialItem(icon: "bolt.fill", color: Color.brandRedHex, title: AppLocale.t("lfa.tut.mech.multi.t"), description: AppLocale.t("lfa.tut.mech.multi.d")),
+                TutorialItem(icon: "trophy.fill", color: Color.brandAmberBrightHex, title: AppLocale.t("lfa.tut.mech.rank.t"), description: AppLocale.t("lfa.tut.mech.rank.d"))
             ]
         ),
         TutorialSection(
@@ -124,9 +124,9 @@ struct LFATutorialView: View {
             title: AppLocale.t("lfa.tutorial.hurts.title"),
             subtitle: AppLocale.t("lfa.tutorial.hurts.sub"),
             items: [
-                TutorialItem(icon: "waveform.path.ecg", color: "EF4444", title: AppLocale.t("lfa.tutorial.hurts.i1.t"), description: AppLocale.t("lfa.tutorial.hurts.i1.d")),
-                TutorialItem(icon: "eye.fill", color: "2DD4A8", title: AppLocale.t("lfa.tutorial.hurts.i2.t"), description: AppLocale.t("lfa.tutorial.hurts.i2.d")),
-                TutorialItem(icon: "seal.fill", color: "F59E0B", title: AppLocale.t("lfa.tutorial.hurts.i3.t"), description: "It is going to hurt more. That is the point.")
+                TutorialItem(icon: "waveform.path.ecg", color: Color.brandRedHex, title: AppLocale.t("lfa.tutorial.hurts.i1.t"), description: AppLocale.t("lfa.tutorial.hurts.i1.d")),
+                TutorialItem(icon: "eye.fill", color: Color.brandCyanHex, title: AppLocale.t("lfa.tutorial.hurts.i2.t"), description: AppLocale.t("lfa.tutorial.hurts.i2.d")),
+                TutorialItem(icon: "seal.fill", color: Color.brandAmberHex, title: AppLocale.t("lfa.tutorial.hurts.i3.t"), description: "It is going to hurt more. That is the point.")
             ]
         ),
         TutorialSection(
@@ -153,11 +153,11 @@ struct LFATutorialView: View {
                 // HİÇBİRİ kalemi eklendi — Σ taban %1,11079 ⇒ %98,9'unda hiçbir
                 // şey düşmez. El kitabı bunu söylemezse "sahte kıtlık yok" iddiası
                 // ölçülemez. NÖBET: tools/numbers/drop_merdiveni_aynasi_guard.py
-                TutorialItem(icon: "minus.circle.fill", color: "94A3B8", title: AppLocale.t("lfa.tut.rates.none.t"), description: AppLocale.t("lfa.tut.rates.none.d")),
-                TutorialItem(icon: "circle.fill", color: "FFD700", title: AppLocale.t("lfa.tut.rates.basic.t"), description: AppLocale.t("lfa.tut.rates.basic.d")),
-                TutorialItem(icon: "diamond.fill", color: "3B82F6", title: AppLocale.t("lfa.tut.rates.normal.t"), description: AppLocale.t("lfa.tut.rates.normal.d")),
-                TutorialItem(icon: "sparkles", color: "8B5CF6", title: AppLocale.t("lfa.tut.rates.paragon.t"), description: AppLocale.t("lfa.tut.rates.paragon.d")),
-                TutorialItem(icon: "crown.fill", color: "EF4444", title: AppLocale.t("lfa.tut.rates.ancient.t"), description: AppLocale.t("lfa.tut.rates.ancient.d")),
+                TutorialItem(icon: "minus.circle.fill", color: Color.brandMutedHex, title: AppLocale.t("lfa.tut.rates.none.t"), description: AppLocale.t("lfa.tut.rates.none.d")),
+                TutorialItem(icon: "circle.fill", color: Color.brandGoldHex, title: AppLocale.t("lfa.tut.rates.basic.t"), description: AppLocale.t("lfa.tut.rates.basic.d")),
+                TutorialItem(icon: "diamond.fill", color: Color.tierParagonHex, title: AppLocale.t("lfa.tut.rates.normal.t"), description: AppLocale.t("lfa.tut.rates.normal.d")),
+                TutorialItem(icon: "sparkles", color: Color.brandPurpleHex, title: AppLocale.t("lfa.tut.rates.paragon.t"), description: AppLocale.t("lfa.tut.rates.paragon.d")),
+                TutorialItem(icon: "crown.fill", color: Color.brandRedHex, title: AppLocale.t("lfa.tut.rates.ancient.t"), description: AppLocale.t("lfa.tut.rates.ancient.d")),
                 TutorialItem(icon: "crown.fill", color: "FF0000", title: AppLocale.t("lfa.tut.rates.primal.t"), description: AppLocale.t("lfa.tut.rates.primal.d"))
             ]
         ),
@@ -165,18 +165,18 @@ struct LFATutorialView: View {
             title: AppLocale.t("page.quantumForge"),
             subtitle: AppLocale.t("lfa.tut.forge.sub"),
             items: [
-                TutorialItem(icon: "percent", color: "2DD4A8", title: AppLocale.t("lfa.tut.forge.prob.t"), description: AppLocale.t("lfa.tut.forge.prob.d")),
-                TutorialItem(icon: "checkmark.seal.fill", color: "2DD4A8", title: AppLocale.t("lfa.tut.forge.path.t"), description: AppLocale.t("lfa.tut.forge.path.d")),
-                TutorialItem(icon: "arrow.up.forward.circle", color: "F59E0B", title: AppLocale.t("lfa.tut.forge.grind.t"), description: AppLocale.t("lfa.tut.forge.grind.d"))
+                TutorialItem(icon: "percent", color: Color.brandCyanHex, title: AppLocale.t("lfa.tut.forge.prob.t"), description: AppLocale.t("lfa.tut.forge.prob.d")),
+                TutorialItem(icon: "checkmark.seal.fill", color: Color.brandCyanHex, title: AppLocale.t("lfa.tut.forge.path.t"), description: AppLocale.t("lfa.tut.forge.path.d")),
+                TutorialItem(icon: "arrow.up.forward.circle", color: Color.brandAmberHex, title: AppLocale.t("lfa.tut.forge.grind.t"), description: AppLocale.t("lfa.tut.forge.grind.d"))
             ]
         ),
         TutorialSection(
             title: AppLocale.t("lfa.tut.virtual.title"),
             subtitle: AppLocale.t("lfa.tut.virtual.sub"),
             items: [
-                TutorialItem(icon: "lock.fill", color: "94A3B8", title: AppLocale.t("lfa.tut.virtual.p1x.t"), description: AppLocale.t("lfa.tut.virtual.p1x.d")),
-                TutorialItem(icon: "circle.grid.cross.fill", color: "F59E0B", title: AppLocale.t("lfa.tut.virtual.gold.t"), description: AppLocale.t("lfa.tut.virtual.gold.d")),
-                TutorialItem(icon: "shield.lefthalf.filled", color: "2DD4A8", title: AppLocale.t("lfa.tut.virtual.value.t"), description: AppLocale.t("lfa.tut.virtual.value.d"))
+                TutorialItem(icon: "lock.fill", color: Color.brandMutedHex, title: AppLocale.t("lfa.tut.virtual.p1x.t"), description: AppLocale.t("lfa.tut.virtual.p1x.d")),
+                TutorialItem(icon: "circle.grid.cross.fill", color: Color.brandAmberHex, title: AppLocale.t("lfa.tut.virtual.gold.t"), description: AppLocale.t("lfa.tut.virtual.gold.d")),
+                TutorialItem(icon: "shield.lefthalf.filled", color: Color.brandCyanHex, title: AppLocale.t("lfa.tut.virtual.value.t"), description: AppLocale.t("lfa.tut.virtual.value.d"))
             ]
         )
     ]

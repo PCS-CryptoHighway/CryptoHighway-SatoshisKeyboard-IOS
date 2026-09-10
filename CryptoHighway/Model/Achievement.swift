@@ -36,11 +36,11 @@ enum AchievementCategory: String, CaseIterable, Identifiable {
     }
     var color: String {
         switch self {
-        case .combat:    return "EF4444"
-        case .streak:    return "F97316"
-        case .forge:     return "FFD700"
-        case .wealth:    return "2DD4A8"
-        case .collector: return "8B5CF6"
+        case .combat:    return Color.brandRedHex
+        case .streak:    return Color.tierAncientHex
+        case .forge:     return Color.brandGoldHex
+        case .wealth:    return Color.brandCyanHex
+        case .collector: return Color.brandPurpleHex
         }
     }
     var icon: String {

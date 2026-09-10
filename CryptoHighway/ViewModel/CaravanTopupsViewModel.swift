@@ -206,7 +206,7 @@ final class CaravanTopupsViewModel: ObservableObject {
                                     title: crown?.title ?? (isGold ? AppLocale.t("topup.secured.gold")
                                                                    : AppLocale.t("topup.secured.other", P1XSymbol.displayCode(item.currency).uppercased())),
                                     subtitle: crown?.subtitle ?? "+\(item.amount) \(isGold ? "Gold" : P1XSymbol.displayCode(item.currency))",
-                                    accentHex: isGold ? "FBBF24" : "A78BFA",
+                                    accentHex: isGold ? Color.brandAmberBrightHex : "A78BFA",
                                     rank: rank,
                                     isSpend: true  // gerçek harcama — Order-witness
                                 )
