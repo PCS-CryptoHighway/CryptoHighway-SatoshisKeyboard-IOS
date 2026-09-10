@@ -14,6 +14,8 @@ struct GamesHubView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @ObservedObject private var arenaVM = FightArenaViewModel.shared
+    /// 19.7 · Clash/Rift kartları sunucu bayrağına bağlı — bayrak yenilenince yeniden çizilsin.
+    @ObservedObject private var remoteFlags = RemoteConfigManager.shared
 
     var body: some View {
         ZStack {

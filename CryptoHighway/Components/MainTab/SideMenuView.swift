@@ -19,6 +19,8 @@ struct SideMenuView: View {
     // PULSE — satir isaretleri tek merkezden (dusuk frekans; kaynak VM'lerin
     // fetch sonuclarindan turetilir, yeni istek uretmez).
     @ObservedObject private var pulse = PulseLedger.shared
+    /// 19.7 · Clash girişi sunucu bayrağına bağlı — bayrak yenilenince yeniden çizilsin.
+    @ObservedObject private var remoteFlags = RemoteConfigManager.shared
     /// DM okunmamış rozeti — TEK KOPYA (liste ve rozet aynı gerçeği okur).
     @ObservedObject private var dmInbox = DmInboxViewModel.shared
     @Binding var isShowing: Bool

@@ -63,7 +63,17 @@ enum FeatureGate {
     /// Ölçüldü: prod `CLASH_ENABLED` **enabled=true · %100 · 29/29
     /// doğrulanmış kullanıcıda AÇIK** — sunucu ÖNCE açıldı, sonra bu satır.
     /// The Reader kararı (2026-08-28): *"doğrudan herkese aç."*
-    static let clashSurfaceEnabled = true
+    ///
+    /// 🔴 SABİT DEĞİL, UZAK BAYRAK (19.7, 2026-09-10). Bu satır bir SABİTTİ ve
+    /// "sunucu bayrağı açıkken true yapılır" sözü bir YORUMDA yaşıyordu. Kardeşi
+    /// `riftSurfaceEnabled`de o söz bozuldu: prod `PHOTON_ENABLED` 2026-09-10'da
+    /// **false** ölçüldü, sabit `true` kalmıştı — oyuncu 404 alan bir Rift menüsü
+    /// görüyordu. Hatırlamak mekanizma değildir: yüzey artık sunucunun söylediği
+    /// bayrağı OKUR (`GET /config/flags`, önbellekli, varsayılan REDDET). Bayrak
+    /// sunucuda değişince yüzey yeni build beklemeden onu izler.
+    /// Nöbet: `tools/numbers/uzak_bayrak_guard.py`.
+    static let clashRemoteFlag = "CLASH_ENABLED"
+    static var clashSurfaceEnabled: Bool { RemoteConfigManager.shared.isEnabled(clashRemoteFlag) }
 
     /// MINERIFT — co-op derinlik koşusu (M5f, 2026-08-28).
     ///
@@ -79,9 +89,16 @@ enum FeatureGate {
     ///
     /// 🔓 AÇILIR: `PHOTON_ENABLED` prod'da açıldığında bu sabit de `true`.
     /// ✅ **AÇILDI (2026-08-28) — ve SIRA İHLAL EDİLMEDİ.**
-    /// Prod ölçümü: `PHOTON_ENABLED` **enabled=true · %100**. Sunucu ÖNCE
+    /// Prod ölçümü (08-28): `PHOTON_ENABLED` **enabled=true · %100**. Sunucu ÖNCE
     /// açıldı, sonra bu satır. The Reader kararı: *"aç — sonra ölçüp düzelt."*
-    static let riftSurfaceEnabled = true
+    ///
+    /// 🔴 VE SÖZ BOZULDU (2026-09-10 ölçümü): prod `PHOTON_ENABLED` **enabled=false**,
+    /// bu sabit `true` — iki hafta boyunca oyuncu 404 alan bir Rift kartı gördü
+    /// (GamesHub `riftCard`). Sabitin sözü yorumdaydı; artık yüzey sunucunun
+    /// bayrağını OKUR: sunucu kapatınca kart "dövülüyor" hâline döner, açınca
+    /// yeni build beklemeden canlanır. ("aç — sonra ölçüp düzelt" — ölçüldü, düzeldi.)
+    static let riftRemoteFlag = "PHOTON_ENABLED"
+    static var riftSurfaceEnabled: Bool { RemoteConfigManager.shared.isEnabled(riftRemoteFlag) }
 
     /// REWARDS — Profile'daki "Rewards" satırı.
     ///

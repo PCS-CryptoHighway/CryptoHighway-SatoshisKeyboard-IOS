@@ -157,6 +157,17 @@ struct TmeHome: Decodable {
     let arc: TmeArc
     /// Yüzeyde TAM BİR TANE. Sunucu üretir; istemci seçmez, sıralamaz, çevirmez.
     let askLine: String
+    /// Sorunun TÜRÜ — `slipping` · `debt` · `plan` · `shape` · `stand` · `extra`
+    /// (sunucu `TmeAskLineKind`). 🔴 BU ALAN 2026-08-31'DEN BERİ "BİLİNEN BORÇ"TU
+    /// (`tests/ops/istemci-sozlesmesi.test.ts` `BILINEN_BORC`): sunucu gönderiyor,
+    /// istemci yok sayıyordu ve sözleşme kapısı ona af tanıyordu — af, bir sonraki
+    /// yeni alanı da sessizce kapsardı. Borç kapandı (19.8, 2026-09-10); kapı artık
+    /// SIFIR afla ölçer. Ton `askLine`ın kendisinde pişmiş gelir; tür bugün
+    /// karar vermez, YALNIZ okunur — okunmayan alan, sözleşmenin dışında kalır.
+    let askKind: String
+    /// Sorunun KANITI — `presenceDays` · `vigilDays` · `seasonTier`. V5 §7
+    /// ("SAYMA YOK") gereği rakam olarak BASILMAZ; sözleşme için okunur.
+    let evidence: TmeEvidence
     /// 🥇 ADLANDIRMA — deneyimden SONRA isimlendirir (V5 §1042: "günde en fazla 1,
     /// asla önceden gösterilmez, motivasyon dili YASAK, yalnız soru/sayı/gerçek").
     ///
@@ -177,6 +188,13 @@ struct TmeHome: Decodable {
     /// İstemci bunu YENİDEN KARAR VERMEZ; gelen değeri uygular.
     let ctaRoute: String?
     let ctaLabel: String?
+}
+
+/// 19.8 · sorunun kanıtı (sunucu `evidence`). Basılmaz (V5 §7); okunur.
+struct TmeEvidence: Decodable {
+    let presenceDays: Int
+    let vigilDays: Int
+    let seasonTier: Int
 }
 
 struct TmeHomeResponse: Decodable {

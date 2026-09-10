@@ -1,0 +1,15 @@
+M0 (temiz)                                   exit=0  ✅ UZAK BAYRAK — 2 yüzey kapısı sunucu bayrağını okuyor (clashSurfaceEnabled=CLASH_ENABLED 
+✅ MU1 · rift kapısı yeniden sabit olur               exit=1 (beklenen 1)
+    🔴 UZAK BAYRAK: 1 ihlal
+    ✕ Y1 `riftSurfaceEnabled` uzak bayrağı OKUMUYOR (sabit/başka şekil) — sunucu kapatınca yüzey 404'e davet eder
+✅ MU2 · anahtar yazım hatası                         exit=1 (beklenen 1)
+    🔴 UZAK BAYRAK: 1 ihlal
+    ✕ Y2 `riftSurfaceEnabled` = "PHOTON_ENABLD" sunucu bayrak defterinde YOK — yazım hatası sessizce 'kapalı' üret
+✅ MU3 · GamesHub bayrağı gözlemeyi bırakır           exit=1 (beklenen 1)
+    🔴 UZAK BAYRAK: 1 ihlal
+    ✕ Y3 `View/Main/Games/GamesHubView.swift` bayrak kapısını okuyor ama `RemoteConfigManager.shared`ı GÖZLEMİYOR 
+✅ MU4 · sahte sunucu: defter yok                     exit=1 (beklenen 1)
+    🔴 VAKUM: sunucu bayrak defteri okunamadı ya da < 10 anahtar (depo yok)
+✅ KONTROL · yorum değişir                            exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · dosyalar bire bir: True
