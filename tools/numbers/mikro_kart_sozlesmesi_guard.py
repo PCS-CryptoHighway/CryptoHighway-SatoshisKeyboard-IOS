@@ -57,8 +57,14 @@ KOK = Path(__file__).resolve().parents[2]
 KART = "CryptoHighway/NewComponents/Activity/PnLInfoCard.swift"
 IKIZ = "CryptoHighway/NewComponents/Activity/ActivityPnl.swift"
 
-NEGATIF = ".colorError"
-POZITIF = ".colorPrimary1"
+# 13.1 (2026-09-10): üçlünün RENKLERİ RDL kanonuna taşındı — yasa AYNI kaldı
+# ("yeni renk icat edilmez, kart ile ikiz BİREBİR"), yalnız kanon değişti:
+# kâr/zarar `.colorError`(#FF3B30 = hata rengi) / `.colorPrimary1`(#32D77E)
+# ile değil, RDL sözlüğünün brandRed (#EF4444 sell/short/loss) / brandGreen
+# (#10B981 buy/long/profit) token'larıyla çizilir. Ölçüm ve göç:
+# tools/numbers/renk_rolu_guard.py (üç paralel sistem → bir).
+NEGATIF = ".brandRed"
+POZITIF = ".brandGreen"
 
 # Kartın ASLA çağıramayacağı biçimleyiciler: çağıran FACT string'i verir.
 KISALTANLAR = [

@@ -95,7 +95,7 @@ struct ApplySignalSheet: View {
                         Text(String(format: "%.2f", value))
                             .font(.inter(normalize(13), weight: .bold))
                             .foregroundStyle(
-                                value > 0 ? .brand : value < 0 ? .colorError : .colorTextDark
+                                value > 0 ? .brand : value < 0 ? .brandRed : .colorTextDark
                             )
                     }
                     .frame(maxWidth: .infinity)

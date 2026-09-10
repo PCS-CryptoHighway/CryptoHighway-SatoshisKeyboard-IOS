@@ -139,7 +139,7 @@ struct WorldChatView: View {
             if let hata = vm.gonderimHatasi {
                 Text(hata)
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.colorError)
             }
             if let sonuc = vm.moderasyonSonucu {
                 Text(sonuc)
@@ -206,7 +206,7 @@ struct WorldChatView: View {
             CustomButton(
                 title: AppLocale.t("chat.action.block"),
                 bgColor: .colorSurfaceDark,
-                textColor: .red,
+                textColor: .brandRed,
                 action: {
                     vm.engelle(userId: m.senderId)
                     secilenMesaj = nil

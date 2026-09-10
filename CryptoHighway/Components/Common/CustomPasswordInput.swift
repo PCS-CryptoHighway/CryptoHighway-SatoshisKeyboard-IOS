@@ -87,7 +87,7 @@ struct CustomPasswordInput: View {
                 RoundedRectangle(cornerRadius: normalize(16))
                     .stroke(error ? Color.colorError : (!isFocused ? .clear : accent),
                             lineWidth: isFocused && !error ? 1.5 : 1)
-                    .fill(error ? Color(hex: "#FB2C36").opacity(0.1)
+                    .fill(error ? Color.colorError.opacity(0.1)
                                 : (isFocused ? accent.opacity(0.06) : .colorTextDark.opacity(0.05)))
             )
         }

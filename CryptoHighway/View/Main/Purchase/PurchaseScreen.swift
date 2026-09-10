@@ -3011,7 +3011,7 @@ private struct LFADropRatesSection: View {
                 DropRateRow(tier: "Normal", subtitle: AppLocale.t("purchase.drop.normal.sub"), chance: "0.0999%", color: Color(hex: "C0C0C0"))
                 DropRateRow(tier: "Paragon", subtitle: AppLocale.t("purchase.drop.paragon.sub"), chance: "0.0099%", color: Color.brandGold)
                 DropRateRow(tier: "Ancient", subtitle: AppLocale.t("purchase.drop.ancient.sub"), chance: "0.0009%", color: Color(hex: "FF4500"))
-                DropRateRow(tier: "Primal", subtitle: AppLocale.t("purchase.drop.primal.sub"), chance: "0.00009%", color: Color(hex: "FF0000"))
+                DropRateRow(tier: "Primal", subtitle: AppLocale.t("purchase.drop.primal.sub"), chance: "0.00009%", color: Color.tierPrimal)
             }
             .padding(normalizeWidth(12))
             .background(

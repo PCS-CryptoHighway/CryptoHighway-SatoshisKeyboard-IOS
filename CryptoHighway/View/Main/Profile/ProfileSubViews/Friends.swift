@@ -84,7 +84,7 @@ struct Friends: View {
             if let hata = friendsVM.sendRequestError {
                 Text(hata)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.colorError)
             } else if friendsVM.sendRequestSuccess {
                 Text(AppLocale.t("friends.add.sent"))
                     .font(.inter(normalize(12), weight: .medium))
@@ -138,7 +138,7 @@ struct Friends: View {
                                 .font(
                                     .inter(normalize(14), weight: .medium)
                                 )
-                                .foregroundStyle(.red)
+                                .foregroundStyle(.colorError)
                                 .padding(.top, normalizeHeight(16))
                             Button(AppLocale.t("common.retry")) {
                                 friendsVM.loadFirstPage(forceRefresh: true)
@@ -242,7 +242,7 @@ struct Friends: View {
                                 .font(
                                     .inter(normalize(14), weight: .medium)
                                 )
-                                .foregroundStyle(.red)
+                                .foregroundStyle(.colorError)
                                 .padding(.top, normalizeHeight(16))
                             Button(AppLocale.t("common.retry")) {
                                 friendsVM.loadRequestFirstPage(

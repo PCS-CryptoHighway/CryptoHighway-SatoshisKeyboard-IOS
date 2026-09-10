@@ -39,7 +39,7 @@ struct RiftView: View {
                 if let h = vm.hata {
                     Text(h)
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.red)
+                        .foregroundStyle(.colorError)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

@@ -20,7 +20,7 @@ struct PnlInfoCard: View {
     /// anlamıyordu — hem de asıl "oku ve öğren" ekranı burasıydı.
     ///
     /// Renk üçlüsü ActivityPnl ile BİREBİR aynı (yeni renk icat edilmez):
-    /// negatif `.colorError` · pozitif `.colorPrimary1` · sıfır nötr.
+    /// negatif `.brandRed` · pozitif `.brandGreen` · sıfır nötr (RDL kanonu, 13.1).
     ///
     /// [ARAŞTIRILMADI §5/B1-10] `PnlAnalysisSubData.trend` decode ediliyor ama
     /// değer kümesi sunucuda doğrulanmadı → renk kaynağı `trend` DEĞİL, bu
@@ -29,7 +29,7 @@ struct PnlInfoCard: View {
 
     private var valueColor: Color {
         guard let signal, signal != 0 else { return .colorTextDark }
-        return signal < 0 ? .colorError : .colorPrimary1
+        return signal < 0 ? .brandRed : .brandGreen
     }
     var body: some View {
         VStack(alignment: .leading) {

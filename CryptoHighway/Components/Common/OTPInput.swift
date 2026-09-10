@@ -49,7 +49,7 @@ struct OTPInput: View {
                     let strokeColor: Color = {
                         switch status {
                         case .none:    return .brandTunes500.opacity(0.2)
-                        case .success: return .green
+                        case .success: return .brandGreen
                         case .error:   return .colorError
                         }
                     }()

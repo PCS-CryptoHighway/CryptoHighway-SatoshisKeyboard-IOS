@@ -168,7 +168,7 @@ struct GiftSheet: View {
             if let hata = vm.sendError {
                 Text(hata)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.colorError)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

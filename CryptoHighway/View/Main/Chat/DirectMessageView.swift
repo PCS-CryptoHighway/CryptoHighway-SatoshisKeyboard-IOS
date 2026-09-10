@@ -164,7 +164,7 @@ struct DirectMessageView: View {
             if let hata = vm.gonderimHatasi {
                 Text(hata)
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.red)
+                    .foregroundStyle(.colorError)
             }
             if let sonuc = vm.moderasyonSonucu {
                 Text(sonuc)
@@ -240,7 +240,7 @@ struct DirectMessageView: View {
             CustomButton(
                 title: AppLocale.t("chat.action.block"),
                 bgColor: .colorSurfaceDark,
-                textColor: .red,
+                textColor: .brandRed,
                 action: {
                     secilenMesaj = nil
                     // ⚠ ENGELLEME SOHBETİ KAPATIR — ekranda kalan geçmiş

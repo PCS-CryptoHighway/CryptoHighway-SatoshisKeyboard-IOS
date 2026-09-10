@@ -23,7 +23,7 @@ struct TradesList: View {
                         sideColor: resolveDirection(
                             direction: position.direction,
                             side: position.side
-                        ).isShort ? .colorError : .colorPrimary1,
+                        ).isShort ? .brandRed : .brandGreen,
                         sizeUsd: position.sizeUsd,
                         marginUsd: position.marginUsd,
                         pnlUsd: position.pnlUsd,

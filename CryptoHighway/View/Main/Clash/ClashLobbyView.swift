@@ -198,7 +198,7 @@ struct ClashLobbyView: View {
     private func hataSatiri(_ h: String) -> some View {
         Text(h)
             .font(.inter(normalize(11), weight: .medium))
-            .foregroundStyle(.red)
+            .foregroundStyle(.colorError)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

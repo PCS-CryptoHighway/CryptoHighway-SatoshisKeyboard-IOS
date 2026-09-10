@@ -1,0 +1,16 @@
+M0 (temiz)                                   exit=0  ✅ RENK ROLÜ — sistem .red/.green 0 · işaret rengi kanon · ham kırmızı/yeşil 15 (taban 15) · 632 dosya
+✅ MR1 · sistem .red geri gelir                  exit=1 (beklenen 1)
+    ✕ Y1 sistem rengi `.red/.green` — ZzRenkRoluMutasyon.swift:2
+✅ MR2 · zarar hata rengine döner                exit=1 (beklenen 1)
+    ✕ Y2 kâr/zarar HATA rengiyle çizilmiş — ZzRenkRoluMutasyon.swift:3
+✅ MR3 · ham kırmızı hex eklenir                 exit=1 (beklenen 1)
+    ✕ Y3 ham kırmızı/yeşil hex ARTTI: 16 > taban 15
+    ✕    ↳ View/Main/Game/LFAPlayView.swift:2261 5EEAD4
+    ✕    ↳ View/Main/Game/LFAPlayView.swift:2273 FCA5A5
+    ✕    ↳ View/Main/Game/LFAPlayView.swift:2273 DC2626
+    ✕    ↳ View/Main/Profile/ProfileSubViews/ItemStageView.swift:487 FF6467
+    ✕    ↳ View/Main/Forge/QuantumForgeView.swift:827 22C55E
+    ✕    ↳ View/Main/Games/FightArena/DojoGateView.swift:335 6FBF8F
+✅ KONTROL · enum case .red + yorum              exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · taban bire bir: True

@@ -20,13 +20,13 @@ struct CoinAction: View {
                 
                 Text(pnl)
                     .font(.inter(normalize(10), weight: .regular))
-                    .foregroundStyle(pnl.hasPrefix("-") ? .colorError : .colorPrimary1)
+                    .foregroundStyle(pnl.hasPrefix("-") ? .brandRed : .brandGreen)
                     .contentTransition(.numericText())
                     .padding(.vertical, normalizeHeight(2))
                     .padding(.horizontal, normalizeWidth(3))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(4))
-                            .foregroundStyle(pnl.hasPrefix("-") ? .colorError.opacity(0.15) : .colorPrimary1.opacity(0.15))
+                            .foregroundStyle(pnl.hasPrefix("-") ? .brandRed.opacity(0.15) : .brandGreen.opacity(0.15))
                     )
                 
                 Spacer()

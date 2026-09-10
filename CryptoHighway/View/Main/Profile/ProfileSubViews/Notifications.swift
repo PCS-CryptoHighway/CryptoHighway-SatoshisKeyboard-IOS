@@ -106,7 +106,7 @@ struct Notifications: View {
                                         cornerRadius: normalize(12)
                                     )
                                     .foregroundStyle(
-                                        Color(hex: "FB2C36").opacity(0.1)
+                                        Color.colorError.opacity(0.1)
                                     )
                                 )
                         }

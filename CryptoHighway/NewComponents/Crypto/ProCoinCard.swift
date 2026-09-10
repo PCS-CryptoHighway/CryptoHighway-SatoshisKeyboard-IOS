@@ -17,7 +17,7 @@ struct ProCoinCard: View {
 
     private var changeColor: Color {
         if dayChangePct > 0 { return Color.brandCyan }
-        if dayChangePct < 0 { return Color.colorError.opacity(0.85) }
+        if dayChangePct < 0 { return Color.brandRed.opacity(0.85) }
         return .colorTextMutedDark
     }
 

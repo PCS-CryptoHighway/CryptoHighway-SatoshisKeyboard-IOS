@@ -53,7 +53,7 @@ struct TradesCard: View {
     }
 
     private var pnlPercentColor: Color {
-        isLoss ? .colorError : .colorPrimary1
+        isLoss ? .brandRed : .brandGreen
     }
 
     /// 2026-05-11 — History card closeReason badge. Backend
@@ -115,7 +115,7 @@ struct TradesCard: View {
     /// kâr = doktrin accent'i, zarar = kırmızı.
     private var edgeAccent: Color? {
         guard let worn = IdentitySet(rawValue: wornRaw)?.accent else { return nil }
-        return isLoss ? .colorError : worn
+        return isLoss ? .brandRed : worn
     }
 
 
