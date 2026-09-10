@@ -67,6 +67,9 @@ struct MainTabView: View {
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
 
     @State private var showSidebar = false
+    // 26.6 — push/pop zoom geçişinin TEK ad-uzayı; sabittir, gözlem açmaz.
+    // Kaynak kartlar ve varış ekranları Environment'tan okur (ZoomGecisi.swift).
+    @Namespace private var zoomNS
     @State private var showToast: Bool = false
     @State private var toastTitle: String = ""
     @State private var toastDeepLink: String = ""
@@ -294,6 +297,10 @@ struct MainTabView: View {
                 let isDoubleTap = (newTab == lastTappedTab) && (now.timeIntervalSince(lastTabTapTime) < 0.4)
                 lastTabTapTime = now
                 lastTappedTab = newTab
+                // TALEP-56 gözlem aleti — sekme değişimi (çift-tık ayrı olay değil, aynı kapı).
+                if newTab != selectedTab {
+                    FunnelTelemetry.shared.navTap(kaynak: "tabbar", hedef: String(describing: newTab))
+                }
 
                 let isAtRoot: Bool = {
                     switch newTab {
@@ -523,6 +530,7 @@ struct MainTabView: View {
             // MARK: - Side Menu
             SideMenuView(isShowing: $showSidebar)
         }
+        .environment(\.zoomNamespace, zoomNS)   // 26.6 — üç numune yer bunu okur
         .ignoresSafeArea(.keyboard, edges: .bottom)
         // Main-Navigator oyunun her yerinde aktif — TabBarHiddenKey artık ignore edilir.
         // .preference(key: TabBarHiddenKey.self, value: true) çağırıları no-op olur,

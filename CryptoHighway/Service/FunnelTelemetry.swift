@@ -233,6 +233,24 @@ enum FunnelEvent: String {
     /// props: `opened` (Apple sayfası gerçekten açıldı mı — "tıkladı ama
     /// hiçbir şey olmadı" ayrı bir arızadır ve ayrı sayılır).
     case manageSubscriptionTap = "manage_subscription_tap"
+    /// 🔴 2026-09-10 — GEZİNTİ GÖZLEMİ (TALEP-56'nın ölçüm aleti).
+    ///
+    /// Reader: *"main navigatoru ve side menüyü öyle bir ayarlasın ki en
+    /// bilmeyen anlamayanın bile anlayabileceği…"* — ölçütü bir GÖZLEM ister
+    /// (hangi sekmede kayboluyorlar, hangi satıra hiç basmıyorlar) ve o
+    /// gözlem bugüne dek YOKTU; kalem bu yüzden PARK-ARAC'taydı. Yeniden
+    /// tasarım ancak sayıyla açılır: hangi kapıya kaç kez basıldı, bir
+    /// kapıdan kaç saniye sonra başka kapıya kaçıldı.
+    ///
+    /// props (KAPALI sözlük — serbest metin ASLA):
+    ///   `kaynak` — `tabbar` · `menu`
+    ///   `hedef`  — tabbar: `BottomTab.rawValue` (streak · lfa · main · pro …)
+    ///              menu: satırın SF Symbol adı (`bell` · `bag` …) — satır
+    ///              başlığı DEĞİL (başlık dil taşır, ikon adı taşımaz)
+    ///   `sn`     — bir önceki gezinti dokunuşundan bu yana geçen saniye
+    ///              (0-3600, tam sayı; 3 sn altı "kaçış" sinyalidir)
+    /// Kilitli satır (isLocked) SAYILMAZ — o bir gezinti değil bir duvardır.
+    case navTap = "nav_tap"
 }
 
 /// Sürecin ANLIK bellek durumu. İki sayı da tek bir syscall'dır (µs);
@@ -638,6 +656,24 @@ final class FunnelTelemetry {
     /// okuması YOK, olay yayını YOK (ilk seferin dışında), gesture YOK,
     /// tap-frekansına bağlı state YOK. LFA sayı/oran/formül/eşik/süresine
     /// dokunmaz — yalnız sayar.
+    // ── TALEP-56 gezinti gözlemi (2026-09-10) ────────────────────────────
+    /// Son gezinti dokunuşunun anı — `sn` (kaçış sinyali) bundan türer.
+    /// Yalnız UI dokunuşlarından (ana iş parçacığı) yazılır.
+    @MainActor private var sonGezinti: Date? = nil
+
+    /// Bir gezinti dokunuşu: sekme (`tabbar`) ya da yan menü satırı (`menu`).
+    /// `hedef` kapalı sözlüktür (tab adı / SF Symbol adı) — serbest metin
+    /// ASLA; `acceptToken` zaten 32 karakter + [a-zA-Z0-9._-:] ile kapılıyor.
+    @MainActor
+    func navTap(kaynak: String, hedef: String) {
+        let simdi = Date()
+        let sn = sonGezinti.map { Int(min(3600, max(0, simdi.timeIntervalSince($0)))) }
+        sonGezinti = simdi
+        var props = ["kaynak": kaynak, "hedef": hedef]
+        if let sn { props["sn"] = String(sn) }
+        emit(.navTap, props: props)
+    }
+
     @MainActor
     func noteCoreAction() {
         Self.coreActionCount &+= 1

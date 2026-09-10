@@ -59,6 +59,8 @@ struct ScoreHeading: View, Equatable {
                 }
                 .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 .disabled(leaderBoardButton)
+                // 26.6 — skor başlığı büyüyerek sıralamaya açılır (iOS 18 zoom; altında no-op).
+                .zoomKaynagi(ZoomYeri.leaderBoard)
 
                 Spacer()
 

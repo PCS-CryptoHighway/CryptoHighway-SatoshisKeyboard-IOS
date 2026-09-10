@@ -680,7 +680,7 @@ final class MainFlowRouter: ObservableObject {
             case .wallet: Wallet()
             case .trade: Trade()
             case .activity: ActivityView()
-            case .inventory: Inventory()
+            case .inventory: Inventory().zoomVarisi(ZoomYeri.inventory)   // 26.6 — Profil kartından zoom
             case .friends: Friends()
             case .worldChat: WorldChatView()
             case let .directMessage(peerId, peerUsername):
@@ -690,7 +690,7 @@ final class MainFlowRouter: ObservableObject {
             case .rift: RiftView()
             case let .clashMatch(id): ClashMatchView(clashId: id)
             case .settings: Settings()
-            case .leaderBoard(let context): LeaderBoard(context: context)
+            case .leaderBoard(let context): LeaderBoard(context: context).zoomVarisi(ZoomYeri.leaderBoard)   // 26.6 — skor başlığından zoom
             case .maintenance(let title, let description):
                 // N-11 (2026-08-11): `onRetry` verilmediği için `MaintenanceView`
                 // SEMBOL `if onRetry != nil` dalına hiç girmiyordu → ÇIKMAZ
@@ -738,7 +738,9 @@ final class MainFlowRouter: ObservableObject {
             case .termsOfUse: TermsOfUseSheet()
             case .terminalCaravan: TerminalCaravanView()
             case .quantumForge: QuantumForgeView()
-            case .coinDetail(let symbol, let pairId, let itemId): CoinDetailView(symbol: symbol, pairId: pairId, itemId: itemId)
+            case .coinDetail(let symbol, let pairId, let itemId):
+                CoinDetailView(symbol: symbol, pairId: pairId, itemId: itemId)
+                    .zoomVarisi(ZoomYeri.coin(symbol))   // 26.6 — Terminal kartından zoom
             case .purchase(let tab): PurchaseScreen(selectedTab: tab)
             case .lfaCoreSettings: LFAGame()
             case .lfaLaser: LFALaserView()

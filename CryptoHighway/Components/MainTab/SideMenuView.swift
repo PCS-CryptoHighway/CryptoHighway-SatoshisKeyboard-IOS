@@ -935,6 +935,8 @@ struct MenuRowButton: View {
                     ]
                 )
             } else {
+                // TALEP-56 gözlem aleti — hangi satıra basıldı (ikon adı, kapalı sözlük).
+                FunnelTelemetry.shared.navTap(kaynak: "menu", hedef: icon)
                 action()
             }
         }) {

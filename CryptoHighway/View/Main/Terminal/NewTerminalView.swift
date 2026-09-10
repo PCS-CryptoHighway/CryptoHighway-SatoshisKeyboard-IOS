@@ -158,6 +158,8 @@ struct NewTerminalView: View {
                         )
                     }
                 )
+                // 26.6 — kart büyüyerek detaya açılır (iOS 18 zoom; altında no-op).
+                .zoomKaynagi(ZoomYeri.coin(vm.selectedPair?.baseItemName ?? ""))
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(12))
                 .coachmarkAnchor("terminal.pair")

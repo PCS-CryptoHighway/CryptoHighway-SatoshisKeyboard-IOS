@@ -144,6 +144,8 @@ extension Profile {
             )
             .padding(.top, normalizeHeight(12))
             .coachmarkAnchor("profile.inventory")
+            // 26.6 — envanter kartı büyüyerek açılır (iOS 18 zoom; altında no-op).
+            .zoomKaynagi(ZoomYeri.inventory)
 
             //MARK: Kazanım Sicili — envanterin KANIT ikizi
             //

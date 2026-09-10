@@ -1,6 +1,17 @@
-12
+14
 # ═══════════════════════════════════════════════════════════════════════════
 # EŞİK ATMOSFERİ TABANI — giriş zincirinin doku bütünlüğü (PK-gorsel-18)
+#
+# ── 2026-09-10 · BOŞLUK KAPANDI: 12 → 14 ─────────────────────────────────
+#   KAPI-1 tabanı alındı (build 360 Release, prod perf_sample: min 107 ·
+#   hitch ORT 14,5 ms/s — kırmızı ama ÖLÇÜLÜ; `karne/perf-taban-*/OLCUM.md`).
+#   "Ölçülmeden maliyet eklenmez" şartı yerine geldi: `AuthOptions` (AN-0) ve
+#   `GuestEntryView` düz `Color.colorTabBar` yerine `ThresholdBackdrop()`
+#   çiziyor. Maliyet sınıfı zincirdeki 12 ekranla AYNI (EsikGorseli
+#   AppDelegate'te ısıtılır; startBG hazırsa önceden çözülmüş bitmap).
+#   "SONRA" ölçümü: bu build'in ilk oyun oturumunun otomatik `perf_sample`
+#   örnekleri, özellikle `acilis` fazı (açılış ısınması); geriye dönüş
+#   `git revert` ile tek commit — T22.
 #
 # İlk satır SAYIDIR; kapı onu okur. Altı DEFTERDİR.
 #

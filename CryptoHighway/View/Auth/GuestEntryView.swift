@@ -28,7 +28,8 @@ struct GuestEntryView: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar.ignoresSafeArea()
+            // PK-gorsel-18 (2026-09-10): misafir girişi de zincirin tek gökyüzünde.
+            ThresholdBackdrop()
 
             VStack(spacing: 0) {
                 Spacer()

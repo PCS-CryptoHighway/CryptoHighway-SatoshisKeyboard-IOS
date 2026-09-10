@@ -78,10 +78,15 @@ struct AuthOptions: View {
             let imageHeight = normalizeWidth(408)
 
             ZStack(alignment: .top) {
-                Color.colorTabBar
-                    .ignoresSafeArea()
+                // PK-gorsel-18 (2026-09-10): AN-0 zincirin TEK gökyüzüne bağlandı.
+                // Düz `Color.colorTabBar` levhası kuşanmış oyuncuda atmosferi
+                // İKİ ekran (burası + GuestEntry) boyunca kaybettiriyordu;
+                // `ThresholdBackdrop` dokunulabilir zemin + atmosfer/startBG
+                // katmanını TEK yerde çizer (EsikGorseli AppDelegate'te ısıtılır).
+                // Maliyet ölçülü: taban 360'ta alındı, "sonra" otomatik perf_sample.
+                ThresholdBackdrop()
 
-               
+
 
                 // MARKA KAPISI — eski üç stok görselin yerine.
                 //

@@ -59,11 +59,12 @@ kökü dört ViewModel'i gözlüyor) gelir; efektler (BLOK B · F21 park efektle
 "önce/sonra" ile iner ve "sonra" bir sonraki oyun oturumunun otomatik
 örnekleridir — Reader'a yeniden okuma yaptırılmaz (T22).
 
-⚠ ETİKET SINIRI: HUD `ekran` alanı `MainFlowRouter.perfEkranAdi` üretir —
-`kok` (kök yığın) · `tab.<sekme>` (aktif sekme) · itilen ekranın adı. LFA
-Play / Terminal / Side Navigator ayrı etiket TAŞIMIYOR; bu yüzden aşağıdaki
-tablo sahneleri HUD etiketiyle adlandırıldı ve Side Navigator satırları
-`OLCULEMEDI` kaldı (yan menü bir ekran değil, bir katman). Eski hüküm
+⚠ ETİKET SÖZLÜĞÜ: HUD `ekran` alanı `MainFlowRouter.perfEkranAdi` +
+`MainTabView`'ın sekme damgasından gelir — `tab.main` = **Terminal**
+(`NewTerminalView`, ana sekme) · `tab.streak`/`tab.lfa` = LFA tarafı · `kok` =
+kök yığın (itilen ekran yok) · itilen ekranın adı. Yan menü bir katman, ekran
+değil — ayrı satırı yok. Bugünkü örneklerin tamamı Terminal ve kök; LFA
+sekmesinden HUD açıkken örnek düşmedi, o satırlar dürüstçe boş. Eski hüküm
 ("dokuzu OLCULEMEDI, cihaz yok") bu satırla kapanmıştır.
 
 ## ÖN KAPI — ALET HAZIR MI? (bugün ölçüldü, İKİSİ DE GEÇTİ)
@@ -143,15 +144,15 @@ Kapı: **min fps ≥ 110** VE **hitch ≤ 5 ms/s** (kesişim — en kötü yarı
 
 | # | Sahne | Tekrar | min fps | hitch ms/s | Hüküm |
 |---|---|---|---|---|---|
-| 1 | tab.main (ana sekme, uzun) | 1 | 110 | 36.6 | KIRMIZI — hitch ORT 16.1 ms/s (16:46:58Z, 4500 pencere) |
-| 2 | tab.main (ana sekme, uzun) | 2 | 113 | 51.6 | KIRMIZI — hitch ORT 13.2 ms/s (16:46:28Z) |
-| 3 | tab.main (ana sekme, uzun) | 3 | 109 | 49.6 | KIRMIZI — min 109 < 110 · hitch ORT 15.6 ms/s (16:45:58Z) |
-| 4 | kok (kök yığın, orta) | 1 | 107 | 66.7 | KIRMIZI — min 107 · hitch ORT 9.0 ms/s (19:24:16Z) |
-| 5 | kok (kök yığın, orta) | 2 | 102 | 78.1 | KIRMIZI — min 102 · hitch ORT 12.6 ms/s (19:23:46Z) |
-| 6 | kok (kök yığın, orta) | 3 | 105 | 82.7 | KIRMIZI — min 105 · hitch ORT 10.6 ms/s (19:23:16Z) |
-| 7 | Side Navigator | 1 | OLCULEMEDI | OLCULEMEDI | OLCULEMEDI — HUD etiketi yok (yan menü bir katman, ekran değil) |
-| 8 | Side Navigator | 2 | OLCULEMEDI | OLCULEMEDI | OLCULEMEDI — HUD etiketi yok |
-| 9 | Side Navigator | 3 | OLCULEMEDI | OLCULEMEDI | OLCULEMEDI — HUD etiketi yok |
+| 1 | Terminal (HUD: tab.main, uzun) | 1 | 110 | 36.6 | KIRMIZI — hitch ORT 16.1 ms/s (16:46:58Z, 4500 pencere) |
+| 2 | Terminal (HUD: tab.main, uzun) | 2 | 113 | 51.6 | KIRMIZI — hitch ORT 13.2 ms/s (16:46:28Z) |
+| 3 | Terminal (HUD: tab.main, uzun) | 3 | 109 | 49.6 | KIRMIZI — min 109 < 110 · hitch ORT 15.6 ms/s (16:45:58Z) |
+| 4 | kök yığın (HUD: kok, orta) | 1 | 107 | 66.7 | KIRMIZI — min 107 · hitch ORT 9.0 ms/s (19:24:16Z) |
+| 5 | kök yığın (HUD: kok, orta) | 2 | 102 | 78.1 | KIRMIZI — min 102 · hitch ORT 12.6 ms/s (19:23:46Z) |
+| 6 | kök yığın (HUD: kok, orta) | 3 | 105 | 82.7 | KIRMIZI — min 105 · hitch ORT 10.6 ms/s (19:23:16Z) |
+| 7 | LFA Play | 1 | OLCULEMEDI | OLCULEMEDI | OLCULEMEDI — bugün HUD açıkken LFA sekmesinde örnek 0 (`tab.streak`/`tab.lfa` yok) |
+| 8 | LFA Play | 2 | OLCULEMEDI | OLCULEMEDI | OLCULEMEDI — örnek 0 |
+| 9 | LFA Play | 3 | OLCULEMEDI | OLCULEMEDI | OLCULEMEDI — örnek 0; sonraki oturumda kendiliğinden dolar |
 
 `hitch ms/s` sütunu reçetenin 7. adımındaki gibi 30 sn'de GÖRÜLEN EN BÜYÜK
 0,5 sn penceresidir (`hitchMsPerSec`); Apple eşiği ORTALAMA içindir ve o
