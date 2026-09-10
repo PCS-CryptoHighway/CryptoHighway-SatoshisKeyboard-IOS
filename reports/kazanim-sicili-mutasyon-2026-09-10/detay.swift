@@ -78,6 +78,7 @@ struct SicilDetaySheet: View {
                     .foregroundStyle(Color.brand)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
+            .buttonStyle(ScaleButtonStyle())
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(SicilMetin.t("sicil.detail.close"))
         }
@@ -90,6 +91,7 @@ struct SicilDetaySheet: View {
 
     private var baslik: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            // i18n:[K] 2026-09-10 — SUNUCUNUN CÜMLESİ — modelin kendi notu: "İstemci burada metin ÜRETMEZ". Çok dilli sicil sunucu tarafı bir kalemdir.
             Text(satir.ad)
                 .font(.dmSans(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)

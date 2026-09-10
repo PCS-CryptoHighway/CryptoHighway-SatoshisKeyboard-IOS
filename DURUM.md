@@ -60,6 +60,39 @@ belgesi diskte yok).
 
 ⚠ Bunların **yalnız 25.10'u** indekste kanıtlı; kalanı `ÖLÇÜLMEDİ` — sıradaki turda kare/ölçümle damgalanır.
 
+## ARA KALEM — DROP ORANI 100 KAT ŞİŞİKTİ (2026-09-09, kapandı)
+
+**Kusur:** sunucu `BASE_DROP_RATES.Basic = 1.00` ve birim YÜZDE
+(`lfa.waterfall.ts` → `Math.random() * 100`), yani taban **%1,00**. Yanındaki
+`// 100%` yorumu kodu taklit ediyordu ve iki ekran o yorumu okumuş gibi
+yazıyordu: **paywall** (`LFADropRatesSection` → "Common … 100%") ve **el
+kitabı** (`LFATutorialView` → "100%."). Doğru olan tek ekran (`StreakHubView`
+→ `dropTiers Basic 1.00`) ödeme kararının verildiği ekran DEĞİLDİ. Paywall
+tablosunun kendi toplamı **%100,11** ediyordu — bir olasılık tablosu %100'ü
+aşamaz.
+
+**İkinci ve daha sessiz kusur:** Σ taban = %1,11079 ⇒ vuruşların **%98,88921**'i
+BOŞ döner ve bu sayı oyunun hiçbir yüzeyinde yazmıyordu (kapsam: tüm .swift +
+EN/TR tabloları + ContentPacks + AppStoreSubmission → 0 açıklama). T10:
+zorluk gizlenemez.
+
+**Yapılan (yalnız EKRAN — sunucuya DOKUNULMADI):** paywall + el kitabı `1.0%`
+yazıyor · kademe adı kanonikleşti (`Common` → `Basic`) · dört yüzeye de
+"hiçbiri %98,9" satırı kondu (paywall tablosu · el kitabı · streak kartı ·
+abonelik rehberi modalı) · EN+TR aynı turda · el kitabının oran cümle-anahtarları
+nokta-anahtara taşındı (strings_doctor C4 720 → 718).
+
+⚠ **Sunucu sayısı DEĞİŞTİRİLMEDİ ve değiştirilemez:** LFA mekaniği anayasa ile
+DONUK, değer `tests/lfa/lfa-freeze.test.ts` + `tests/lfa/serelti-davranisi.test.ts`
+ile çivili. "Ayrışmada suçlu backend'dir" kuralı bu vakanın İSTİSNASIDIR —
+`Basic`i 100 yapmak her Omegatsu'ya garantili Gold/Scroll musluğu açardı.
+
+**Nöbet:** `tools/numbers/drop_merdiveni_aynasi_guard.py` (YENİ) — 5 yasa
+(Y1 ayna · Y2 hiçbiri satırı · Y3 toplam ≤ %100 · Y4 kanonik ad · Y5 iki dil).
+M0 yeşil · 4 mutasyon (her biri kendi yasasını kırdı) · 1 kontrol yeşil kaldı.
+Kanıt: bu turun mutasyon karnesi; `tools/nobetler.sh` diskten keşfettiği için
+ayrı kayıt dosyası düzenlenmedi.
+
 ## BACKLOG (gizlenmiyor)
 
 - **WS saniyede bir kopup bağlanıyor** (outbox commit'inin kök nedeni) — sunucu tarafında mı, ölçülmedi → F19/F20 alt-faz adayı; outbox bir yama, kök neden değil.

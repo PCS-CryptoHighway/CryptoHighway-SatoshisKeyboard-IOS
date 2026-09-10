@@ -151,6 +151,7 @@ struct SicilKaidesi: View {
                     .padding(.horizontal, normalizeWidth(14))
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
+            .buttonStyle(ScaleButtonStyle())
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(SicilMetin.t(hat.kapiKey))
         }
@@ -167,6 +168,7 @@ struct SicilKaidesi: View {
                 } label: {
                     sicilRozeti(satir)
                 }
+                .buttonStyle(ScaleButtonStyle())
                 .accessibilityAddTraits(.isButton)
                 .accessibilityLabel(erisimEtiketi(satir))
                 .opacity(varildi ? 1 : 0)
@@ -189,6 +191,7 @@ struct SicilKaidesi: View {
                 .frame(width: normalizeWidth(6), height: normalizeWidth(6))
 
             VStack(alignment: .leading, spacing: 2) {
+                // i18n:[K] 2026-09-10 — SUNUCUNUN CÜMLESİ — kaideye düşen kaydın kendi adı, istemci üretmez.
                 Text(satir.ad)
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(.colorTextDark)

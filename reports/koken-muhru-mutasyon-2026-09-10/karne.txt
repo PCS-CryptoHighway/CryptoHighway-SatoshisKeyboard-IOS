@@ -20,6 +20,7 @@ MB5 YASA-7 (aile çapası canlı) → ✅ nöbet KIRMIZI
 MB6 YASA-3 (satın alan aşağılanmaz) → ✅ nöbet KIRMIZI
       · YASA-3 · mühür satın alanı ETİKETLİYOR: `strikethrough` — nötr satır SESSİZDİR
 
-KONTROL → 🔴 UYGULANAMADI: çapa 2 kez geçiyor (KokenMuhru.swift)
-      (sıfırıncı soru: mutasyon gerçekten uygulandı mı?)
+KONTROL (hiçbiri) → ✅ nöbet yeşil KALDI
+      mantra metni değişti — hiçbir yasa kırılmadı, nöbet metne değil KURALA bakıyor
+
 M0 (geri koyma sonrası) → ✅ yeşil
