@@ -69,10 +69,17 @@ def canli_kodlar():
 # ⇒ [[feedback_arac_kapsami]]: aracın VARLIĞI kapsamı değildir.
 #
 # Kapsam CANLI YÜZEYE göre genişletildi: sohbet uygulamada AÇIK bir yüzey,
-# o yüzden sohbet/engelleme/şikâyet ailesi ZORUNLU hâle geldi. Geri kalan
-# aile (clash · barter · gift · invite — iOS yüzeyi henüz yok) SAYILIR ve
-# BASILIR ama kırmızı yakmaz: yazılmamış bir sınır, olmayan bir sınırdır.
-CANLI_YUZEY_ONEKLERI = ("CHAT_", "BLOCK_", "REPORT_")
+# o yüzden sohbet/engelleme/şikâyet ailesi ZORUNLU hâle geldi.
+#
+# 🔴 İKİNCİ KAPSAM DERSİ (10.7, 2026-09-10): bu satırın eski hâli
+# "clash · barter · gift · invite — iOS yüzeyi henüz yok" diyordu ve bu
+# bir ÖLÇÜM değil bir SANIydı. Ölçüldü: `pushFriends` 5 yerden açılıyor
+# (hediye/takas sheet'leri oradan), `ClashMatchView`/`ClashViewModel` var —
+# üç aile oyuncuya ULAŞIYORDU ve hatası ham İngilizce basılıyordu. Sosyal
+# dört aile ZORUNLU'ya alındı. INVITE_ (photon/room oda daveti) eşlendi ama
+# zorunlu DEĞİL: `RiftService` 9 uç çağırıyor, hiçbiri davet değil (ölçüm).
+# Yüzey iddiası bundan sonra ÖLÇÜMSÜZ basılmaz.
+CANLI_YUZEY_ONEKLERI = ("CHAT_", "BLOCK_", "REPORT_", "FRIEND_", "GIFT_", "BARTER_", "CLASH_")
 
 # ⚠ Bu kodlar sunucuda YOK ama istemci onları KENDİ üretiyor (bağlantı yok
 # gibi yerel durumlar). Zorunluluk listesinden dışlanır, çünkü sözleşmenin
@@ -145,6 +152,8 @@ def main() -> int:
     #     küçükse KIRMIZI.
     ham = ham_kodlar()
     kapsam_disi = 0
+    ham_toplam = 0
+    cumleli = 0
 
     if ham is None:
         hata.append("ham kod tarayıcısı ÖLÇEMEDİ (sunucu deposu yok/okunamadı) — kapsam bilinmiyor")
@@ -162,10 +171,12 @@ def main() -> int:
             zorunlu.append("CHAT_MUTED")
         zorunlu = sorted(set(zorunlu) - ISTEMCI_URETIMI)
 
-        # VAKUM: canlı yüzeyde bu kadar az kod varsa tarayıcı bozulmuştur.
-        if len(zorunlu) < 8:
+        # VAKUM: canlı yüzeyde bu kadar az kod varsa tarayıcı ya da önek listesi
+        # bozulmuştur. Taban 40: sohbet ailesi tek başına ~19 verir; sosyal dört
+        # aile düşerse (mutasyon MH2) burası yakalar.
+        if len(zorunlu) < 40:
             hata.append(
-                "VAKUM: canlı yüzey zorunlu kümesi %d kod (en az 8 beklenir) — "
+                "VAKUM: canlı yüzey zorunlu kümesi %d kod (en az 40 beklenir) — "
                 "tarayıcı ya da önek listesi bozulmuş; boş kümede 'eksik yok' her zaman doğrudur"
                 % len(zorunlu)
             )
@@ -176,7 +187,11 @@ def main() -> int:
                 "CANLI YÜZEY kodları CÜMLEYE çevrilmiyor (%d): %s"
                 % (len(eksik), " ".join(eksik))
             )
-        kapsam_disi = len([k for k in ham if not k.startswith(CANLI_YUZEY_ONEKLERI)])
+        # Kapsam DIŞI = sunucunun yolladığı ve telefonda CÜMLEYE ÇEVRİLMEYEN kod.
+        # (Eski ölçü "zorunlu önek dışında kalan" idi — eşlenmiş kodu da sayıyordu.)
+        ham_toplam = len(ham)
+        cumleli = len([k for k in ham if f'"{k}"' in esleme])
+        kapsam_disi = ham_toplam - cumleli
 
     # 5. VAKUM
     if len(kodlar) < 10:
@@ -231,7 +246,9 @@ def main() -> int:
     tazelik = ("sunucu deposu okundu, anlık görüntü GÜNCEL" if canli is not None
                else "⚠ sunucu deposu YOK → tazelik ÖLÇÜLEMEDİ (kural 1-3 koştu)")
     print(f"✅ hata sözleşmesi: {len(kodlar)} kod tanınıyor ve cümleye çevriliyor · {tazelik}")
-    print(f"   kapsam: enum {len(kodlar)} + canlı yüzey (CHAT_/BLOCK_/REPORT_) ZORUNLU · kapsam DIŞI ~{kapsam_disi} kod — iOS yüzeyi yok (10.7)")
+    print(f"   kapsam: enum {len(kodlar)} + canlı yüzey ({'/'.join(CANLI_YUZEY_ONEKLERI)}) ZORUNLU")
+    print(f"   sunucu ham ~{ham_toplam} kod · cümleye çevrilen {cumleli} · cümlesiz ~{kapsam_disi} "
+          "(yüzey iddiası ÖLÇÜMSÜZ BASILMAZ — 10.7 dersi: 'yüzey yok' sanılan sosyal aile 5 yerden açılıyordu)")
     print("   ⚠ ~ İŞARETİ KASITLI: dar tarayıcı bile küçük bir bulaşma taşır "
           "(ör. `details` içindeki eşya kodu `APS_MASTER`). Sayı BÜYÜKLÜK bildirir, "
           "kesin envanter DEĞİL — sınıflandırılmamış sayı hüküm sayılmaz.")

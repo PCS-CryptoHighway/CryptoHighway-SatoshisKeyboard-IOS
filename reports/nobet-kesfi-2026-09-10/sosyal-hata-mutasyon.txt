@@ -1,4 +1,4 @@
-M0 (temiz)                                   exit=0  ✅ SOSYAL HATA SÖZLEŞMESİ — sunucu 52 kod · hepsi eşli · EN+TR tam · kök kusak-0
+M0 (temiz)                                   exit=0  ✅ SOSYAL HATA SÖZLEŞMESİ — sunucu 67 kod · hepsi eşli · EN+TR tam · kök kusak-0
 ✅ MS1 · GIFT_SELF eşlemesi silinir              exit=1 (beklenen 1)
     ✕ Y1 `GIFT_SELF` backendErrorMap'te YOK — telefonda ham İngilizce basılır
 ✅ MS2 · TR barterSelf satırı silinir            exit=1 (beklenen 1)

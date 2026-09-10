@@ -20,7 +20,7 @@ TR = IOS / 'CryptoHighway/Localization/tr.lproj/Localizable.strings'
 YEDEK = IOS / 'tools/numbers/.mutasyon-sosyal-hata'
 NOBET = IOS / 'tools/numbers/sosyal_hata_sozlesmesi_guard.py'
 YEDEK.mkdir(parents=True, exist_ok=True)
-HEDEF = {MAPPER: YEDEK / 'ErrorMapper.swift', TR: YEDEK / 'tr.strings'}
+HEDEF = {MAPPER: YEDEK / 'ErrorMapper.swift.orijinal', TR: YEDEK / 'tr.strings.orijinal'}  # yedek taranmasın
 
 
 def sha(p):

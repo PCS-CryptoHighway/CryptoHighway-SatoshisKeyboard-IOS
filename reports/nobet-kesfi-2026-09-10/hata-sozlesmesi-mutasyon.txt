@@ -1,0 +1,8 @@
+M0 (temiz)                                   exit=0  ✅ hata sözleşmesi: 17 kod tanınıyor ve cümleye çevriliyor · sunucu deposu okundu, anlık gö
+✅ MH1 · FRIEND_USER_NOT_FOUND eşlemesi silinir  exit=1 (beklenen 1)
+    • CANLI YÜZEY kodları CÜMLEYE çevrilmiyor (1): FRIEND_USER_NOT_FOUND
+✅ MH2 · önek listesi sosyal dörtlüyü kaybeder   exit=1 (beklenen 1)
+    • VAKUM: canlı yüzey zorunlu kümesi 17 kod (en az 40 beklenir) — tarayıcı ya da önek listesi bozulmuş; boş küm
+✅ KONTROL · yorum değişir                       exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · dosyalar bire bir: True

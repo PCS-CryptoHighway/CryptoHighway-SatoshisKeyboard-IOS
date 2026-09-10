@@ -1,0 +1,16 @@
+🔴 SOSYAL HATA SÖZLEŞMESİ: 15 ihlal
+   ✕ Y1 `BARTER_BAD_QUANTITY` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `CLASH_BAD_SLOT` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `CLASH_BAD_TURN` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `CLASH_CARD_ALREADY_PLAYED` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `CLASH_LOCATION_FULL` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `CLASH_LOCATION_LOCKED` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `CLASH_NOT_ENOUGH_ENERGY` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `CLASH_NOT_IN_HAND` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `CLASH_UNKNOWN_CARD` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `INVITE_ALREADY_IN` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `INVITE_BLOCKED` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `INVITE_NOT_FOUND` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `INVITE_NOT_FRIEND` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `INVITE_NOT_MEMBER` backendErrorMap'te YOK — telefonda ham İngilizce basılır
+   ✕ Y1 `INVITE_SELF` backendErrorMap'te YOK — telefonda ham İngilizce basılır

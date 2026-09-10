@@ -11,8 +11,13 @@ Kapanış iki uçlu: sunucu friend.service 12 hataya kod (sunucu testi
 tests/social/hata-kodu-sozlesmesi.test.ts), iOS 52 kod → anahtar + EN + TR.
 
 ═══ YASALAR (çapraz depo, worktree ÖNCE) ═════════════════════════════════════
-  Y1  Sunucu sosyal ailelerinde (friend·gift·barter·clash, *.service.ts) geçen her
-      `'[AİLE]_…'` kodu `backendErrorMap`te bir girdiye sahip.
+  Y1  Sunucu sosyal ailelerinde (friend·gift·barter·clash + photon/room'daki invite)
+      HttpError'a geçen ya da motor sonucu `kod:` ile taşınan her `'[AİLE]_…'` kodu
+      `backendErrorMap`te bir girdiye sahip.
+      ⚠ İLK TARAYICI ÜÇ YERDEN KÖRDÜ (2026-09-10, aynı gün ölçüldü): virgülle biten
+      çok satırlı çağrı (`BARTER_BAD_QUANTITY`) · değişkenle geçen motor kodu (8 CLASH_,
+      `clash.engine` → `clash.service:208`) · başka dizinde yaşayan aile (6 INVITE_,
+      photon/room). "52 kod, hepsi eşli" yeşili 15 kodu görmüyordu.
   Y2  Her girdinin `key`i EN ve TR `Localizable.strings`te VAR (boş değil).
   Y3  VAKUM: sunucu kökü yok ya da < 30 kod → ölçüm yok.
 Yorumlar sökülerek ölçülür.
@@ -28,7 +33,8 @@ EN = os.path.join(KAYNAK, "Localization", "en.lproj", "Localizable.strings")
 TR = os.path.join(KAYNAK, "Localization", "tr.lproj", "Localizable.strings")
 SUNUCU = [os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
           os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer")]
-AILELER = ["friend", "gift", "barter", "clash"]
+# (önek, sunucu dizini) — invite ailesi photon/room içinde yaşar (oda daveti).
+AILELER = [("friend", "friend"), ("gift", "gift"), ("barter", "barter"), ("clash", "clash"), ("invite", "photon/room")]
 
 
 def yorumsuz(s):
@@ -48,13 +54,17 @@ def main() -> int:
     if kok is None:
         print("🔴 VAKUM: sunucu deposu bulunamadı — sözleşme ölçülemez"); return 1
     kodlar = set()
-    for a in AILELER:
-        d = os.path.join(kok, "src", "features", a)
+    for a, dizin in AILELER:
+        d = os.path.join(kok, "src", "features", dizin)
         for kk, _, fs in os.walk(d):
             for f in fs:
                 if f.endswith(".ts") and not f.endswith(".test.ts"):
                     s = yorumsuz(open(os.path.join(kk, f), encoding="utf-8", errors="replace").read())
-                    kodlar.update(re.findall(r"new HttpError\([^;]*?'(%s_[A-Z_]+)'\s*\)" % a.upper(), s, flags=re.S))
+                    # (a) HttpError çağrısında son argüman — virgülle bitebilir (`'KOD',\n)`)
+                    kodlar.update(re.findall(r"new HttpError\([^;]*?'(%s_[A-Z_]+)'\s*,?\s*\)" % a.upper(), s, flags=re.S))
+                    # (b) motor sonucu `kod: 'KOD'` — servis bunu değişkenle HttpError'a geçirir
+                    #     (clash.service `throw new HttpError(400, d.mesaj, undefined, d.kod)`)
+                    kodlar.update(re.findall(r"kod:\s*'(%s_[A-Z_]+)'" % a.upper(), s))
     if len(kodlar) < 30:
         print("🔴 VAKUM: yalnız %d sosyal kod bulundu (≥30 bekleniyor) — tarama yola çıkmamış" % len(kodlar)); return 1
     m = yorumsuz(open(MAPPER, encoding="utf-8").read())

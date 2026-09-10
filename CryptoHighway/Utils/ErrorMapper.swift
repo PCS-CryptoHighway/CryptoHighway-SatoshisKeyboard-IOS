@@ -57,7 +57,8 @@ struct ErrorMapper {
 
     private static let backendErrorMap:
         [String: (code: AppErrorCode, key: String)] = [
-            // ── 10.7 SOSYAL SÖZLEŞME (2026-09-10) — friend · gift · barter · clash: 52 kod.
+            // ── 10.7 SOSYAL SÖZLEŞME (2026-09-10) — friend · gift · barter · clash · invite (oda daveti): 67 kod.
+            //    52 + 15: tarayıcının üç kör noktası aynı gün ölçüldü (virgüllü çağrı · motor `kod:` · photon/room).
             // Eskiden HİÇBİRİ eşlenmiyordu; sunucunun İngilizce cümlesi ham basılıyordu.
             // Kova status'a göre (404 entityNotFound · 400 validationError · 403 forbidden · 409 conflict).
             "BARTER_BAD_ITEMS": (code: .validationError, key: "errors.social.barterBadItems"),
@@ -112,6 +113,21 @@ struct ErrorMapper {
             "GIFT_NO_ITEM": (code: .validationError, key: "errors.social.giftNoItem"),
             "GIFT_NO_TARGET": (code: .validationError, key: "errors.social.giftNoTarget"),
             "GIFT_SELF": (code: .validationError, key: "errors.social.giftSelf"),
+            "BARTER_BAD_QUANTITY": (code: .validationError, key: "errors.social.barterBadQuantity"),
+            "CLASH_BAD_SLOT": (code: .validationError, key: "errors.social.clashBadSlot"),
+            "CLASH_BAD_TURN": (code: .validationError, key: "errors.social.clashBadTurn"),
+            "CLASH_CARD_ALREADY_PLAYED": (code: .conflict, key: "errors.social.clashCardAlreadyPlayed"),
+            "CLASH_LOCATION_FULL": (code: .validationError, key: "errors.social.clashLocationFull"),
+            "CLASH_LOCATION_LOCKED": (code: .validationError, key: "errors.social.clashLocationLocked"),
+            "CLASH_NOT_ENOUGH_ENERGY": (code: .validationError, key: "errors.social.clashNotEnoughEnergy"),
+            "CLASH_NOT_IN_HAND": (code: .validationError, key: "errors.social.clashNotInHand"),
+            "CLASH_UNKNOWN_CARD": (code: .validationError, key: "errors.social.clashUnknownCard"),
+            "INVITE_ALREADY_IN": (code: .conflict, key: "errors.social.inviteAlreadyIn"),
+            "INVITE_BLOCKED": (code: .forbiddenRequest, key: "errors.social.inviteBlocked"),
+            "INVITE_NOT_FOUND": (code: .entityNotFound, key: "errors.social.inviteNotFound"),
+            "INVITE_NOT_FRIEND": (code: .forbiddenRequest, key: "errors.social.inviteNotFriend"),
+            "INVITE_NOT_MEMBER": (code: .forbiddenRequest, key: "errors.social.inviteNotMember"),
+            "INVITE_SELF": (code: .validationError, key: "errors.social.inviteSelf"),
             "UNKNOWN_ERROR": (
                 code: .unknownError, key: "errors.backend.unknown"
             ),

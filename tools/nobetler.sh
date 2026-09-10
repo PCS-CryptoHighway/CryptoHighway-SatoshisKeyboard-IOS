@@ -64,7 +64,12 @@ while IFS= read -r g; do
   else
     YARDIMCI+=("$g")
   fi
-done < <(find tools -name '*.py' -not -path '*/__pycache__/*' | sort)
+# ⚠ GİZLİ DİZİN NÖBET EVİ DEĞİLDİR (2026-09-10, üçüncü ısırış): mutasyon koşusu
+#   nöbetin birebir yedeğini `tools/numbers/.mutasyon-*/…guard.py` adıyla diske
+#   koydu; desen tutuyordu, keşif onu 244. nöbet sanıp YANLIŞ KÖKTEN koşturdu →
+#   kırmızı. Yedek adı artık `.orijinal` sonekli (kemer) VE `.`-dizinler keşif
+#   dışı (askı): bir mekanizma bir yorumla değil bir kuralla kapanır.
+done < <(find tools -name '*.py' -not -path '*/__pycache__/*' -not -path '*/.*/*' | sort)
 
 # ── 🔴 KAYNAĞI DEĞİŞTİREN BETİK NÖBET DEĞİLDİR (2026-09-10) ──────────────
 #
