@@ -1,0 +1,16 @@
+M0 (temiz)                                          exit=0  ✅ SÖZLEŞME CÜMLELERİ KALICI — 4 anahtar iki dilde, coachmark dışında çağrılıyor (guardrail←VIPStatus
+✅ MS1 · TR leverage.contract silinir                   exit=1 (beklenen 1)
+      🔴 SÖZLEŞME CÜMLELERİ: 1 ihlal
+      ✕ Y1 GEREK-0022 `trade.leverage.contract` TR'de yok/boş — TR oyuncu sözleşmeyi okumaz
+✅ MS2 · TR vip.guardrail = EN                          exit=1 (beklenen 1)
+      🔴 SÖZLEŞME CÜMLELERİ: 1 ihlal
+      ✕ Y1 GEREK-0020 `vip.guardrail` TR = EN (çeviri yok)
+✅ MS3 · VIPStatusView çağrısı yorum olur               exit=1 (beklenen 1)
+      🔴 SÖZLEŞME CÜMLELERİ: 1 ihlal
+      ✕ Y2 GEREK-0020 `vip.guardrail` coachmark dışında hiçbir yüzeyden çağrılmıyor — sözlükte duran cümle kalıcı değildir
+✅ MS4 · LongShortSheet leverage.contract çağrısı       exit=1 (beklenen 1)
+      🔴 SÖZLEŞME CÜMLELERİ: 1 ihlal
+      ✕ Y2 GEREK-0022 `trade.leverage.contract` coachmark dışında hiçbir yüzeyden çağrılmıyor — sözlükte duran cümle kalıcı değildir
+✅ KONTROL · LeaderBoardListView yorumu                 exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · dört dosya bire bir: True

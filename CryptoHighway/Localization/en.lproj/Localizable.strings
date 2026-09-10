@@ -2788,6 +2788,7 @@
 "a11y.masteryTitle" = "Mastery title: %@";
 "a11y.header.online" = "%@ online";
 "a11y.header.reconnecting" = "reconnecting";
+"a11y.header.linking" = "linking";
 
 /* ── DÖNÜŞ (Tekrar terimi) + 2. OTURUM İNİŞİ.
    Denklem: Gelir = Kurulum × Aktivasyon × Ödeyen% × ARPPU × TEKRAR.

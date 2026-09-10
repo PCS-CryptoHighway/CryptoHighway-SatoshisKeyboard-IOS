@@ -1,0 +1,13 @@
+M0 (temiz)                                        exit=0  ✅ BAŞLIK A11Y UYUMU — göz 3 hâl = kulak 3 dal (linking, online, reconnecting) · anahtarlar EN+TR
+✅ MA1 · a11y iki dala döner                          exit=1 (beklenen 1)
+      🔴 BAŞLIK A11Y UYUMU: 1 ihlal
+      ✕ Y1 göz 3 hâl (activity.live.linking,activity.live.online,activity.live.reconnecting) · kulak 2 dal (a11y.header.online,a11y.header.reconnecting) — V
+✅ MA2 · TR a11y.header.linking silinir               exit=1 (beklenen 1)
+      🔴 BAŞLIK A11Y UYUMU: 1 ihlal
+      ✕ Y2 `a11y.header.linking` tr tablosunda yok/boş
+✅ MA3 · göz dördüncü hâl kazanır                     exit=1 (beklenen 1)
+      🔴 BAŞLIK A11Y UYUMU: 1 ihlal
+      ✕ Y1 göz 4 hâl (activity.live.linking,activity.live.online,activity.live.reconnecting,activity.live.stale) · kulak 3 dal (a11y.header.linking,a11y.hea
+✅ KONTROL · yorum değişir                            exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · iki dosya bire bir: True

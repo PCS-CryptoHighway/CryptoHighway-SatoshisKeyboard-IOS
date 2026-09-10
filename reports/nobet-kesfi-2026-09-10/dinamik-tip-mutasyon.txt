@@ -1,0 +1,8 @@
+M0 (temiz)                                         exit=0  ✅ DİNAMİK TİP MANDALI TUTUYOR — sabit punto sitesi 2484 = taban 2484 (632 dosya); borç donuk, erimes
+✅ MD1 · yeni sabit punto eklenir                       exit=1 (beklenen 1)
+      🔴 DİNAMİK TİP MANDALI KIRILDI — sabit punto sitesi 2485 > taban 2484 (yeni metin sabit puntoyla girdi; semantik `.font(.body/.headline…)` ya da `@Scal
+✅ MD2 · taban sayı satırı silinir (VAKUM)              exit=2 (beklenen 2)
+      🔴 VAKUM: taban okunamadı
+✅ KONTROL · yorumda sabit punto                        exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · iki dosya bire bir: True

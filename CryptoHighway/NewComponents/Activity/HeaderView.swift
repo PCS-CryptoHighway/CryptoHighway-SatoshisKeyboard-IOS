@@ -175,8 +175,15 @@ struct HeaderView: View {
         // duyusu farklı şey söyleyemez; `liveSegment`in dürüst sözleşmesi
         // (`:66`) sese de uygulanır. VoiceOver okunabilirliği için sözcük
         // ayrılır: "RECONNECTING" → "reconnecting".
+        //
+        // 🔴 A11Y UYUMU (anayasa 'a11y etiketi ≠ görünen metin' kuralı, 2026-09-10) — N-08 İKİNCİ dalı kapatmış, ÜÇÜNCÜSÜNÜ
+        // kaçırmıştı: göz üç hâl görüyor (LINKING · N ONLINE · RECONNECTING),
+        // kulak iki dal duyuyordu — bağlıyken sayaç 0 iken (LINKING) VoiceOver
+        // "0 online" diyordu; ekranın kendisi C-02'de "0 ONLINE basmak yalan"
+        // demişti. Ses, `liveSegment` ile AYNI üç dalı okur. Nöbet:
+        // tools/numbers/baslik_a11y_uyumu_guard.py (dal sayısı göz == kulak).
         .accessibilityLabel(
-            "\(title), \(realTimeVM.isSocketConnected ? AppLocale.t("a11y.header.online", "\(online)") : AppLocale.t("a11y.header.reconnecting")), \(ZeroLaw.daysVoice(streak))"
+            "\(title), \(realTimeVM.isSocketConnected ? (online > 0 ? AppLocale.t("a11y.header.online", "\(online)") : AppLocale.t("a11y.header.linking")) : AppLocale.t("a11y.header.reconnecting")), \(ZeroLaw.daysVoice(streak))"
         )
 
         // ══ PARA HÜCRELERİ (GOLD + P1X) — CANLANDIRMA, İCAT DEĞİL ═══════════

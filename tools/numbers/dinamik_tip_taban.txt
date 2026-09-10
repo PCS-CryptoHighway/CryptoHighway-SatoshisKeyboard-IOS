@@ -1,0 +1,8 @@
+2484
+# dinamik_tip_guard tabanı — SABİT PUNTO SİTESİ (`.font(.system(size:` + `.font(.inter(`).
+# Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir: nöbet düşen sayıyı kendisi kilitler.
+#
+# 2026-09-10 · TABAN DOĞDU — 2485 (632 Swift dosyası; dynamicTypeSize/@ScaledMetric/semantik font 5).
+#   anayasa 'Dynamic Type' kuralı "Dynamic Type desteklenmeli": bugün desteklenmiyor; `normalize()` ekran boyutuna
+#   ölçekler, erişilebilirlik ayarına değil. Borç tek turda kapanmaz — DONAR, sonra ERİR.
+# 2026-09-10 · MANDAL: taban 2485 → 2484 — dinamik_tip_guard otomatik kilitledi.
