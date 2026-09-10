@@ -35,4 +35,40 @@ struct SignalProgress: Decodable {
     /// sunucudan gelmezse `nil` → vaat BASILMAZ (susmak, yanlış vaatten
     /// iyidir).
     var dailyRewardEligible: Bool? = nil
+
+    // ═══ THE ROAD (F04 §3.2 · §5.5, 2026-09-10) — BEŞİ DE SUNUCUDAN ═══════
+    // Eski sunucu göndermezse nil → yüzey SUSAR. İstemci ne kırılmayı
+    // (`old != nil` çıkarımı) ne basamağı (`StreakTier.milestones`) ÇIKARMAZ.
+    /// Kırılma gerçeği — TEK ATIŞ: sunucu bir kez söyler (`brokenNoticeSeenAt`
+    /// yazılır), sonraki okumada susar. VM oturum boyunca tutar.
+    var streakBroken: Bool? = nil
+    /// Kırılan serinin uzunluğu (gün) — yalnız `streakBroken == true` iken dolu.
+    var brokenFrom: Int? = nil
+    /// Serinin bittiği gün — UTC gece yarısı, ISO-8601 (sunucunun takvimi).
+    var brokenAt: String? = nil
+    /// Mühürlenmiş ama seremonisi GÖSTERİLMEMİŞ basamaklar
+    /// (`UserStreakMilestone.ceremonyShownAt IS NULL`). Ack DB'ye yazar.
+    var pendingCeremony: [RoadCeremony]? = nil
+    /// Oyuncunun mühürlü basamak sayısı — kırılma kartı "işaretlerin mühürlü
+    /// kalır" cümlesini yalnız bu > 0 iken basar (mühür yoksa cümle yalan olur).
+    var sealedMilestoneCount: Int? = nil
+}
+
+/// THE ROAD basamağı — sunucu `StreakMilestoneDef` satırının seremoni kesiti.
+/// İstemci merdiveni BİLMEZ (§8.8): gün, ad ve rozet burada gelir.
+/// `markAsset` = diskteki `StreakBadgeT{n}.imageset` adı (yeni sanat yok, §8.14).
+struct RoadCeremony: Decodable, Equatable {
+    let day: Int
+    let code: String
+    let markAsset: String
+    let titleEn: String
+    let titleTr: String
+    /// Backfill ile tanınan basamak (kazanma tarihi bilinmez → "Recognized").
+    let retro: Bool
+}
+
+/// `POST /intel/streak/ceremony-ack` cevabı — işaretlenen satır sayısı.
+struct StreakCeremonyAckResponse: Decodable {
+    struct Payload: Decodable { let acked: Int }
+    let data: Payload
 }

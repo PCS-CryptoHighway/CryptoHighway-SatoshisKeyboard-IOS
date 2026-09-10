@@ -391,7 +391,6 @@
 "Open Market" = "Piyasayı Aç";
 
 //StreakHubView howToCard
-"One Chain a day keeps the streak alive. Each day adds +5% drop rate. Miss a day — chain resets." = "Günde bir zincir Streak'i canlı tutar. Her gün +%5 drop oranı ekler. Bir gün kaçırırsan — zincir sıfırlanır.";
 
 //LFATutorialView (PASS 8 — sections + items)
 // "Score" key zaten line 143'te tanımlı — PASS 10'da yarattığım duplicate kaldırıldı.
@@ -572,7 +571,6 @@
 "Didn't get a code?" = "Kod gelmedi mi?";
 "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop." = "Her UTC günü farklı bir kural LFA'yı dönüştürür.\nUyum sağla. Bonus drop'u kovala.";
 "Each scroll = +5% chance" = "Her scroll = +%5 şans";
-"Each streak day multiplies tier drop rates. Cap 1M%." = "Her streak günü tier drop oranını çarpar. Cap %1M.";
 "End your session or permanently delete your account." = "Oturumu bitir veya hesabını kalıcı olarak sil.";
 "Enhance your items to unlock higher tiers" = "Eşyalarını geliştir, daha yüksek tier'ları aç";
 "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate." = "Takılı Master'lar siz yokken sessizce P1X biriktirir. 12 saate kadar birikir.";
@@ -3666,3 +3664,14 @@
 "terminal.limit.tapToEdit" = "Düzenlemek için dokun";
 "terminal.limit.editing" = "Düzenleniyor";
 "auth.verify.cta.waiting" = "Önce kodu gir";
+
+// THE ROAD (F04 §6.3 · §6.4, 2026-09-10) — seremoni + kırılma kartı. EN ile lock-step.
+"road.ceremony.header" = "◇  YOL  ◇";
+"road.ceremony.title" = "%@ · GÜN %d";
+"road.ceremony.sealed" = "Mühürlendi. Seri kırılsa bile senin kalır.";
+"road.break.title" = "YÜRÜYÜŞ BİTTİ";
+"road.break.days" = "%d gün.";
+"road.break.ended" = "%@ tarihinde bitti.";
+"road.break.longest" = "En uzun yürüyüşün hâlâ %d gün. Onu kimse almaz.";
+"road.break.marks" = "İşaretlerin mühürlü kalır.";
+"road.break.dayOne" = "Bugün birinci gün. Yeniden.";

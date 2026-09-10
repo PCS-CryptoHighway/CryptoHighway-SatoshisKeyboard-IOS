@@ -396,7 +396,6 @@
 "Open Market" = "Open Market";
 
 //StreakHubView howToCard
-"One Chain a day keeps the streak alive. Each day adds +5% drop rate. Miss a day — chain resets." = "One Chain a day keeps the streak alive. Each day adds +5% drop rate. Miss a day — chain resets.";
 
 //LFATutorialView (PASS 8 — sections + items)
 "The fundamentals" = "The fundamentals";
@@ -632,7 +631,6 @@
 "Didn't get a code?" = "Didn't get a code?";
 "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop." = "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop.";
 "Each scroll = +5% chance" = "Each scroll = +5% chance";
-"Each streak day multiplies tier drop rates. Cap 1M%." = "Each streak day multiplies tier drop rates. Cap 1M%.";
 "End your session or permanently delete your account." = "End your session or permanently delete your account.";
 "Enhance your items to unlock higher tiers" = "Enhance your items to unlock higher tiers";
 "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate." = "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate.";
@@ -3824,3 +3822,14 @@
 "terminal.limit.tapToEdit" = "Tap to edit";
 "terminal.limit.editing" = "Editing";
 "auth.verify.cta.waiting" = "Enter the code first";
+
+// THE ROAD (F04 §6.3 · §6.4, 2026-09-10) — seremoni + kırılma kartı. TR ile lock-step.
+"road.ceremony.header" = "◇  THE ROAD  ◇";
+"road.ceremony.title" = "%@ · DAY %d";
+"road.ceremony.sealed" = "Sealed. It stays yours — even if the streak breaks.";
+"road.break.title" = "THE WALK ENDED";
+"road.break.days" = "%d days.";
+"road.break.ended" = "It ended on %@.";
+"road.break.longest" = "Your longest walk is still %d days. Nothing takes that.";
+"road.break.marks" = "Your marks stay sealed.";
+"road.break.dayOne" = "Today is day one. Again.";

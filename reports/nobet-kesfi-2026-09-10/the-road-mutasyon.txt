@@ -1,0 +1,26 @@
+M0 (temiz)                                         exit=0  ✅ THE ROAD — kırılma + seremoni SUNUCUDAN: model 5 alan · VM ack+markAsset · hub istemci-merdivensiz
+✅ MR1 · ack çağrısı silinir                          exit=1 (beklenen 1)
+      🔴 THE ROAD: 1 ihlal
+      ✕ Y2 `handleRoad` ack ÇAĞIRMIYOR — `ceremonyShownAt` NULL kalır, seremoni her açılışta tekrar oynar
+✅ MR2 · assetIcon: top.markAsset → nil (alev)        exit=1 (beklenen 1)
+      🔴 THE ROAD: 1 ihlal
+      ✕ Y2 seremoni `assetIcon: <…>.markAsset` taşımıyor — basamağın rozeti değil alev çizilir
+✅ MR3 · karta 'Restore streak — 500 Gold' düğmesi    exit=1 (beklenen 1)
+      🔴 THE ROAD: 2 ihlal
+      ✕ Y4 kartta DÜĞME var — kaybın anı satış/aksiyon anına çevrilemez
+      ✕ Y4 kartta para/kurtarma/geri sayım kelimesi: `Restore`
+✅ MR4 · @AppStorage lastMilestonePosted geri gelir   exit=1 (beklenen 1)
+      🔴 THE ROAD: 1 ihlal
+      ✕ Y3 Hub'da istemci-seremoni kalıntısı `lastMilestonePosted` — tekrar koruması cihaza geri döndü
+✅ MR5 · TR road.break.dayOne silinir                 exit=1 (beklenen 1)
+      🔴 THE ROAD: 1 ihlal
+      ✕ Y5 `road.break.dayOne` TR'de yok/boş — lock-step kırık
+✅ MR6 · model pendingCeremony kalkar                 exit=1 (beklenen 1)
+      🔴 THE ROAD: 1 ihlal
+      ✕ Y1 `SignalProgress.pendingCeremony` çözülmüyor — sunucu söylüyor, istemci DUYMUYOR
+✅ MR7 · roadBreakCard(brk) çağrısı kalkar            exit=1 (beklenen 1)
+      🔴 THE ROAD: 1 ihlal
+      ✕ Y4 kart gövdeye BAĞLI değil — yazıldı ama çizilmiyor
+✅ KONTROL · yorum değişir                            exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · dört dosya bire bir: True

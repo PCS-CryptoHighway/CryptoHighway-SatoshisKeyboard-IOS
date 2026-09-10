@@ -56,6 +56,10 @@ struct AchievementUnlockPayload {
     /// CONTINUE aynen kalır (tüm diğer achievement'lar sıfır regresyon).
     let ctaRoute: AchievementCTA?
     let ctaLabel: String?
+    /// THE ROAD (F04 §5.5) — basamağın KENDİ rozeti (asset catalog adı,
+    /// sunucu `markAsset`). nil → `icon` SF Symbol çizilir (diğer kutlamalar
+    /// sıfır regresyon).
+    let assetIcon: String?
 
     init(
         id: String,
@@ -66,7 +70,8 @@ struct AchievementUnlockPayload {
         headerLabel: String = "◇  ACHIEVEMENT UNLOCKED  ◇",
         isMilestone: Bool = false,
         ctaRoute: AchievementCTA? = nil,
-        ctaLabel: String? = nil
+        ctaLabel: String? = nil,
+        assetIcon: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -77,6 +82,7 @@ struct AchievementUnlockPayload {
         self.isMilestone = isMilestone
         self.ctaRoute = ctaRoute
         self.ctaLabel = ctaLabel
+        self.assetIcon = assetIcon
     }
 }
 
@@ -394,12 +400,22 @@ private struct AchievementCelebrationOverlay: View {
                         .scaleEffect(badgeScale)
                         .shadow(color: Color(hex: payload.categoryColor).opacity(0.6), radius: 16)
 
-                    // Central icon
-                    Image(systemName: payload.icon)
-                        .font(.system(size: normalize(42), weight: .bold))
-                        .foregroundStyle(Color(hex: payload.categoryColor))
-                        .shadow(color: Color(hex: payload.categoryColor), radius: 12)
-                        .scaleEffect(badgeScale)
+                    // Central icon — THE ROAD basamağı kendi rozetini taşır
+                    // (`assetIcon`, sunucu `markAsset`); diğerleri SF Symbol.
+                    if let asset = payload.assetIcon {
+                        Image(asset)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: normalize(64), height: normalize(64))
+                            .shadow(color: Color(hex: payload.categoryColor), radius: 12)
+                            .scaleEffect(badgeScale)
+                    } else {
+                        Image(systemName: payload.icon)
+                            .font(.system(size: normalize(42), weight: .bold))
+                            .foregroundStyle(Color(hex: payload.categoryColor))
+                            .shadow(color: Color(hex: payload.categoryColor), radius: 12)
+                            .scaleEffect(badgeScale)
+                    }
                 }
                 .frame(height: normalize(200))
 

@@ -9,6 +9,15 @@ import Combine
 import Foundation
 import SwiftUI  // 13.2 hex göçü: Color.<token> sabitleri için
 
+/// THE ROAD — kırılma gerçeği (F04 §6.4 kartının verisi). Dört sayı da SUNUCUDAN
+/// (`brokenFrom` · `brokenAt` · `longestStreak` · `sealedMilestoneCount`); uydurma yok.
+struct RoadBreakNotice: Equatable {
+    let days: Int
+    let endedAt: Date?
+    let longest: Int
+    let marks: Int
+}
+
 final class SignalViewModel: ObservableObject {
     @Published var signalData: SignalData?
     @Published var signalError: String?
@@ -45,6 +54,16 @@ final class SignalViewModel: ObservableObject {
     // Signal Progress (Streak, XP, Level)
     @Published var signalProgress: SignalProgress?
     @Published var isProgressLoading: Bool = false
+
+    // THE ROAD (F04 §3.2, 2026-09-10) — KIRILMA GERÇEĞİ OTURUM BOYUNCA TUTULUR.
+    // Sunucu TEK ATIŞ söyler (`brokenNoticeSeenAt`); ikinci `/intel/progress`
+    // `false` döner. VM saklar ki fetch'i hangi yüzey tetiklemiş olursa olsun
+    // (hub · FounderPeak · LFA sonucu · Signal) gerçek kaybolmasın; oyuncu hub'a
+    // gelince okur. Seri yeniden 2'ye yürüyünce düşer — bir daha söylenmez.
+    @Published var roadBreak: RoadBreakNotice?
+    /// Bu oturumda ack'e GİDEN basamaklar — iki eşzamanlı fetch aynı
+    /// `pendingCeremony`yi taşırsa seremoni İKİ KEZ basılmaz, ack İKİ KEZ gitmez.
+    private var ackedRoadDays: Set<Int> = []
 
     // Reactions
     @Published var reactions: [ReactionCount] = []
@@ -241,9 +260,95 @@ final class SignalViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] response in
                 self?.signalProgress = response.data
+                self?.handleRoad(response.data)
                 onSuccess?()
             }
             .store(in: &cancellables)
+    }
+
+    // MARK: - THE ROAD (F04 §3.2 + §5.5) — SUNUCU SÖYLER, İSTEMCİ ÇIKARMAZ
+
+    /// Kırılma + seremoni: ikisi de `/intel/progress` cevabından, ikisi de
+    /// sunucu-otoriter. Eski hâl (`StreakHubView.onChange`) merdiveni
+    /// `StreakTier.milestones`ten okuyup geçişi `@AppStorage` ile CİHAZDA
+    /// çıkarıyordu: ilk fetch'te ateşlenmiyor, tekrar-koruması yeniden kurulumda
+    /// sıfırlanıyor, retro kaskadı hiç kutlanmıyordu. Şimdi istemci merdiveni
+    /// BİLMEZ (§8.8): gün · ad · rozet sunucudan gelir, ack DB'ye yazılır.
+    private func handleRoad(_ p: SignalProgress) {
+        // Kırılma gerçeği — tek atış geldiğinde tutulur; seri 2'ye yürüyünce düşer.
+        if p.streakBroken == true, let from = p.brokenFrom, from > 0 {
+            roadBreak = RoadBreakNotice(
+                days: from,
+                endedAt: Self.roadDate(p.brokenAt),
+                longest: p.longestStreak,
+                marks: p.sealedMilestoneCount ?? 0
+            )
+        } else if p.currentStreak >= 2 {
+            roadBreak = nil
+        }
+
+        // Bekleyen seremoni — sunucu `ceremonyShownAt IS NULL` satırlarını gönderir.
+        let pending = (p.pendingCeremony ?? [])
+            .filter { !ackedRoadDays.contains($0.day) }
+            .sorted { $0.day < $1.day }
+        guard let top = pending.last else { return }
+
+        // TEK SİNYAL: AchievementCelebrationHost tek bekleyen payload tutar (eskisi
+        // düşer). Retro kaskadında (7 ve 30 aynı geçişte, Y5) EN YÜKSEK basamak
+        // seremoni olur; hepsi ack'lenir — alt basamaklar zaten mühürlü, kayıp yok.
+        let title = AppLocale.code.hasPrefix("tr") ? top.titleTr : top.titleEn
+        let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+        let payload = AchievementUnlockPayload(
+            id: "streak-milestone-\(top.day)",
+            title: AppLocale.t("road.ceremony.title", title, top.day),
+            description: AppLocale.t("road.ceremony.sealed"),
+            categoryColor: worn?.accentHex ?? "35E0FF",
+            icon: "flame.fill",
+            headerLabel: AppLocale.t("road.ceremony.header"),
+            isMilestone: true,
+            // "flame.fill" DEĞİL — basamağın KENDİ rozeti (sunucu `markAsset`).
+            assetIcon: top.markAsset
+        )
+        NotificationCenter.default.post(name: .achievementUnlocked, object: payload)
+
+        let days = pending.map(\.day)
+        days.forEach { ackedRoadDays.insert($0) }
+        ackStreakCeremony(days: days)
+    }
+
+    /// `ceremonyShownAt` SUNUCUDA yazılır — tekrar koruması DB kolonu, `@State` değil.
+    func ackStreakCeremony(days: [Int]) {
+        guard !days.isEmpty else { return }
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                SignalService.shared.ackStreakCeremony(days: days, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                if case .failure = completion {
+                    // Ack düştü → sunucu satırı NULL bıraktı → sonraki fetch aynı
+                    // basamağı yeniden getirir. Oturum kilidi kalkar ki tekrar
+                    // denensin; seremoni bir kez daha oynayabilir — bu KAYIP değil
+                    // TEKRARDIR ve dürüst taraf budur (sessizce yutmak kayıptır).
+                    days.forEach { self?.ackedRoadDays.remove($0) }
+                }
+            } receiveValue: { _ in }
+            .store(in: &cancellables)
+    }
+
+    /// Sunucu `Date` → JSON ISO-8601 (kesirli saniyeli). İkinci biçim eski/sade
+    /// damgalar içindir; ikisi de tutmazsa nil → kart tarih cümlesini BASMAZ.
+    private static let roadIso: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+    private static let roadIsoPlain = ISO8601DateFormatter()
+    private static func roadDate(_ s: String?) -> Date? {
+        guard let s else { return nil }
+        return roadIso.date(from: s) ?? roadIsoPlain.date(from: s)
     }
 
     // MARK: - Execute Feedback (kanonik $+5 dili)

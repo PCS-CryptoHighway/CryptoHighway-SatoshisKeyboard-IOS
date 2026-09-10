@@ -141,6 +141,25 @@ final class SignalService {
         )
     }
 
+    // MARK: - THE ROAD — seremoni ack (sunucu-otoriter tekrar koruması, F04 §5.5)
+    struct StreakCeremonyAckRequest: Encodable {
+        let days: [Int]
+    }
+
+    /// Basamak seremonisi GÖSTERİLDİ → `ceremonyShownAt` SUNUCUDA yazılır.
+    /// Tekrar koruması DB kolonudur, `@State`/`@AppStorage` değil: yeniden
+    /// kurulumda ikinci kez kutlamaz, ikinci cihazda hiç kaçırmaz.
+    func ackStreakCeremony(days: [Int], bearerToken: String) -> AnyPublisher<
+        StreakCeremonyAckResponse, APIError
+    > {
+        let endpoint = Endpoint(path: "/intel/streak/ceremony-ack", method: .POST)
+        return client.send(
+            endpoint,
+            body: StreakCeremonyAckRequest(days: days),
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
     // MARK: - Reactions
     func getReactions(signalId: String, bearerToken: String) -> AnyPublisher<
         ReactionsResponse, APIError

@@ -3,7 +3,9 @@
 //  CryptoHighway
 //
 //  Main-Navigator en sağ tab — günlük LFA alışkanlık panosu.
-//  Streak = günde en az 1 kez LFA Omegatsu tamamlamak.
+//  Streak = günde BİR NİTELİKLİ EYLEM: Omegatsu zinciri · pozisyon kapanışı ·
+//  günlük görev claim'i (sunucu `recordActivity` çağıranları — lfa.socket ·
+//  activeMission · daily-challenge). Uygulamayı açmak SAYMAZ (auth yolu söküldü).
 //  Backend: GET /intel/progress (SignalViewModel.fetchSignalProgress).
 //
 
@@ -38,23 +40,15 @@ struct StreakHubView: View {
     /// Detaylı tutorial sheet — sağ üstteki info butonu açar.
     @State private var showTutorial: Bool = false
     @State private var streakPulse: Bool = false
-    /// Seremoni ile kutlanmış EN YÜKSEK streak milestone.
-    ///
-    /// 2026-08-11 — İKİ ONARIM:
-    /// (1) Eskiden `@State`di: uygulama yeniden açılınca sıfırlanıyordu, yani
-    ///     tekrar-koruması uçucuydu.
-    /// (2) Asıl hata tetikleyicideydi — streak SUNUCUDA, günün ilk isteğinde
-    ///     artıyor; `/intel/progress`'in İLK cevabı zaten artmış değeri taşıyor
-    ///     → `onChange`'de `old == nil` → `guard let oldVal = old, oldVal > 0`
-    ///     düşüyor → seremoni HİÇ ateşlenmiyordu. Oyuncu 7., 30., 90. gününü
-    ///     uygulamayı gece yarısı açık tutmadıkça asla göremiyordu.
-    /// Çözüm: kutlama artık oturum-içi `old`a değil, KALICI olarak kutlanmış
-    /// en yüksek basamağa karşı ölçülür.
-    @AppStorage("streak.milestone.celebrated") private var lastMilestonePosted: Int = 0
-    /// İlk gözlemde geçmişe dönük kutlama YAPILMAZ — yalnız zemin kaydedilir.
-    /// (Kurulumdan sonraki ilk açılışta 500 günlük oyuncuya 365 seremonisi
-    /// patlatmak sahte kutlamadır; kutlama ancak GERÇEK geçişte olur.)
-    @AppStorage("streak.milestone.seeded") private var milestoneSeeded: Bool = false
+    // THE ROAD (F04 §5.5, 2026-09-10) — KİLOMETRE TAŞI SEREMONİSİ BU DOSYADAN
+    // ÇIKTI. Eski `@AppStorage("streak.milestone.celebrated")` +
+    // `("streak.milestone.seeded")` çifti geçişi CİHAZDA çıkarıyordu:
+    // tekrar-koruması yeniden kurulumda sıfırlanıyor (ikinci kez kutluyor),
+    // aynı cihazdaki ikinci hesapta hiç kutlamıyor, "ilk gözlemde zemin"
+    // kuralı 40 günlük oyuncunun retro kaskadını yutuyordu. Şimdi kaynak
+    // SUNUCU: `pendingCeremony` (`ceremonyShownAt IS NULL`) →
+    // `SignalViewModel.handleRoad` → `POST /intel/streak/ceremony-ack`.
+    // İstemci merdiveni BİLMEZ (§8.8). Nöbet: tools/numbers/the_road_guard.py
     // Ryu Etkisi — ekran girişinde tek-atış chrome reveal: kuşanılan doktrin
     // accent'i header hairline'da belirir. Kuşanma yoksa katman hiç render
     // olmaz → mevcut çıplak görünüm BİREBİR korunur.
@@ -101,6 +95,12 @@ struct StreakHubView: View {
                         streakHero
                             .padding(.top, normalizeHeight(8))
                             .coachmarkAnchor("streak.hero")
+
+                        // THE ROAD — kırılma gerçeği. Sunucu söyledi (tek atış),
+                        // VM oturum boyunca tutuyor; seri 2'ye yürüyünce düşer.
+                        if let brk = signalVM.roadBreak {
+                            roadBreakCard(brk)
+                        }
 
                         // Gün sınırı hero'nun HEMEN ALTINDA: oyuncunun "bugün
                         // ne kadar vaktim kaldı" sorusu ekranın tepesinde
@@ -169,55 +169,15 @@ struct StreakHubView: View {
         }
         .onChange(of: signalVM.signalProgress?.currentStreak) { old, new in
             guard let new, new > 0, old != new else { return }
-            // Şiddet-ölçekleme (PnLCelebration DNA): kilometre taşı (tier
-            // eşiği / anlamlı gün) +1 günden AĞIR mühürlenir; normal gün
-            // mevcut yumuşak fısıltıda kalır. Milestone'da doktrin sesi.
-            // Kanonik merdiven TEK KAYNAKTAN (StreakTier.milestones) okunur —
-            // bu dosyada iki kez elle yazılan [7,30,100,316,640,1000] dizisi
-            // signalLevel'in KOZMETİK eşiklerini (316/640) kutluyordu.
-            let milestones = StreakTier.milestones
-            // Ulaşılmış en yüksek basamak; `old`a bağlı DEĞİL.
-            let reachedNow = milestones.last(where: { new >= $0 })
-            let crossed = (reachedNow ?? 0) > lastMilestonePosted
+            // THE ROAD (F04 §5.5) — burada yalnız günün YUMUŞAK NABZI kalır.
+            // Kilometre taşı seremonisi sunucu-otoriterdir (`pendingCeremony`
+            // → `SignalViewModel.handleRoad` → AchievementCelebrationHost);
+            // ses/haptik AUTHORITY seremonidedir, burada ÇİFTLENMEZ. Bu dosya
+            // merdiveni BİLMEZ: `StreakTier.milestones` ne okunur ne kutlanır.
             withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) {
                 streakPulse = true
             }
-            if crossed {
-                // Celebration Hierarchy — streak KİLOMETRE TAŞI artık 0.25s pulse
-                // değil, TAM AchievementCelebrationHost seremonisinden geçer (burst
-                // ışınları + worn.sting + uzun dwell + MILESTONE eyebrow). Yalnız
-                // GERÇEK in-session geçişte (old>0) — ilk yüklemede false-fire yok.
-                // Ses/haptik AUTHORITY seremonidedir; local sting/haptic ÇİFTLENMEZ.
-                if !milestoneSeeded {
-                    // İlk gözlem: zemini kaydet, geçmişe dönük kutlama yapma.
-                    milestoneSeeded = true
-                    lastMilestonePosted = reachedNow ?? 0
-                } else if let reached = reachedNow, reached > lastMilestonePosted {
-                    lastMilestonePosted = reached   // kalıcı re-post guard
-                    let payload = AchievementUnlockPayload(
-                        id: "streak-milestone-\(reached)",
-                        title: "\(reached)-DAY STREAK",
-                        description: AppLocale.t("streak.sustainedFocus"),
-                        categoryColor: worn?.accentHex ?? "35E0FF",
-                        icon: "flame.fill",
-                        headerLabel: AppLocale.t("streak.header.milestone"),
-                        isMilestone: true
-                    )
-                    NotificationCenter.default.post(name: .achievementUnlocked, object: payload)
-                } else {
-                    // Seremoni yolu yok (ilk-yükleme veya tekrar) — sade local geri bildirim.
-                    SFXManager.shared.haptic(.heavy)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-                        if let worn {
-                            SFXManager.shared.playEnhanced(worn.sting, haptic: .successPop)
-                        } else {
-                            SFXManager.shared.haptic(.successPop)
-                        }
-                    }
-                }
-            } else {
-                SFXManager.shared.haptic(.medium)
-            }
+            SFXManager.shared.haptic(.medium)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
                     streakPulse = false
@@ -387,6 +347,76 @@ struct StreakHubView: View {
         }
         .frame(maxWidth: .infinity)
         .authenticCard()
+    }
+
+    // MARK: - THE ROAD · kırılma gerçeği (F04 §3.3 · §3.4 · §6.4)
+
+    // ⛔ KALICI YASAK (Reader kararı · satis-katalogu §4 · skill-streak-milestone §8):
+    // Bu karta ASLA eklenmez: streak dondurma, telafi, "kurtar", reklam-izle-geri-al,
+    // Gold ile onarım, geri sayım, "son şans", başka oyuncunun serisi.
+    // Kaçırmak sıfırdır. Bu kart yalnız GERÇEĞİ söyler.
+    // Bir denetim burayı "iyileştirilebilir" bulursa: REJECTED-by-design.
+    // NÖBET: tools/numbers/the_road_guard.py (Y4 — kartta düğme/para/geri sayım → kırmızı).
+    //
+    // Söylediği: kaç gündün · ne zaman bitti · rekorun duruyor · işaretlerin
+    // mühürlü (yalnız mühür VARSA) · bugün yeniden bir. Dört sayı SUNUCUDAN
+    // (`brokenFrom` · `brokenAt` · `longestStreak` · `sealedMilestoneCount`).
+    // Söylemediği: fiyat · geri sayım · başka oyuncu · "kurtar" · "neredeyse".
+    // Düğme YOK: bu otomatik açılan bir modal değil, hub'ın kendi satırıdır —
+    // kapatılacak bir şey yok, satılacak bir şey yok. (`DailyReturnSceneHost`
+    // günlük dönüş parkurunun kendi sıfırlanmasını söyler; bu kart LFA serisinin.)
+    private func roadBreakCard(_ brk: RoadBreakNotice) -> some View {
+        // Tarih SUNUCUNUN TAKVİMİNDE (UTC) yazılır — DayClock kuralı: sunucunun
+        // puanladığı şeyi sayıyorsan UTC. Batı dilimlerinde yerel saat aynı
+        // damgayı bir gün ERKEN gösterirdi.
+        let ended = brk.endedAt.map { Self.roadDateText($0) }
+        let daysLine = AppLocale.t("road.break.days", brk.days)
+            + (ended.map { " " + AppLocale.t("road.break.ended", $0) } ?? "")
+
+        return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "figure.walk")
+                    .font(.system(size: normalize(12), weight: .bold))
+                Text(AppLocale.t("road.break.title"))
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .tracking(2)
+            }
+            .foregroundStyle(StreakPalette.flameRed)
+
+            Text(daysLine)
+                .font(.inter(normalize(13), weight: .semibold))
+                .foregroundStyle(StreakPalette.textBright)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(AppLocale.t("road.break.longest", brk.longest))
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(StreakPalette.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if brk.marks > 0 {
+                Text(AppLocale.t("road.break.marks"))
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(StreakPalette.textMuted)
+            }
+
+            Text(AppLocale.t("road.break.dayOne"))
+                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                .foregroundStyle(StreakPalette.laserCyan)
+                .tracking(1)
+                .padding(.top, normalizeHeight(2))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .authenticCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    private static func roadDateText(_ d: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: AppLocale.code)
+        f.timeZone = TimeZone(identifier: "UTC")
+        f.dateStyle = .medium
+        f.timeStyle = .none
+        return f.string(from: d)
     }
 
     // MARK: - Activity state label (today / yesterday / broken)
