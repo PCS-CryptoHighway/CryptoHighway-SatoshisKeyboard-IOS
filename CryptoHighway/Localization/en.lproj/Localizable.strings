@@ -3844,3 +3844,16 @@
 "tme.voice.debt" = "debt %d";
 "tme.voice.noDebt" = "no debt";
 "tme.voice.closes" = "the day closes at %@";
+/* EV — anatominin kök ekranı (A.1, 2026-08-29) */
+"ev.enter.depth" = "depth: Room → Terminal → Market";
+"ev.card.sub" = "Tap chains. Earn drops.";
+"market.door.sub" = "live market · SIMULATED";
+"ev.enter.cta" = "ENTER THE ROOM";
+"ev.tme.cta" = "ATTACK";
+"a11y.ev.drawer" = "Menu";
+"a11y.ev.notifications" = "Notifications";
+"a11y.ev.close" = "Close";
+"nav.esc.ev" = "HOME";
+"nav.esc.vitrin" = "ACTIVITY";
+"nav.esc.dojo" = "DOJO";
+"a11y.esc.hint" = "Hold to stay in the dōjō. Hold again to leave.";

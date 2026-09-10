@@ -53,6 +53,16 @@ final class AppCoordinator: Coordinator {
     /// `isShowingNoInternet`den ayrı tutuluyor: o perde geçicidir ve
     /// `restorePreviousView()` onu kaldırır; bu perde kaldırılmaz.
     private var isShowingForceUpdate: Bool = false
+#if DEBUG
+    /// ÖLÇÜM KAPISI — kök DOĞRUDAN yazılsın, `UIView.transition` ile DEĞİL.
+    /// GEREKÇE (ölçüldü): `UIView.transition` animasyon süresince görünümün
+    /// `isUserInteractionEnabled`ını KAPATIR ve tamamlanınca geri açar. Probe
+    /// yolunda pencere daha yeni kurulduğu için animasyon düzgün kapanmıyor ve
+    /// dokunuş KALICI olarak kapalı kalıyordu: ekran çiziliyor, hiçbir tuş
+    /// çalışmıyordu — en üstteki sade bir DBG tuşu bile. Yani kusur oyunda
+    /// değil ÖLÇÜM ALETİNDEYDİ; alet yalan söylerse ölçüm de yalan olur.
+    private var probeDirectRootSwap = false
+#endif
 
     init(window: UIWindow?) {
         self.window = window
@@ -62,6 +72,38 @@ final class AppCoordinator: Coordinator {
         // Dil default'unu (cihaz dili/bölgesi → tr/en) ilk render'dan ÖNCE
         // hesaplat — LanguageManager.init app_language anahtarını set eder.
         _ = LanguageManager.shared
+#if DEBUG
+        // A.2 KANIT KAPISI — `-uiProbe kabuk`: oturum AÇMADAN oyun kabuğunu
+        // (MainTabView) doğrudan doğurur. NİYE: yeni anatominin kanıtı EV'in
+        // TEK BAŞINA çizilmesi DEĞİL, oyunun İÇİNDE — kök EV mi, altta tek tuş
+        // var mı? Giriş ekranının arkasında kalan bir kabuk ölçülemez; ölçemediğim
+        // şeyi "oldu" diye sunmak aletin en pahalı yalanıdır.
+        // Üretim yolu DEĞİŞMEZ: bayrak yoksa akış aynen splash → oturum kapısına gider.
+        if ProcessInfo.processInfo.arguments.contains("-uiProbe"),
+           let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-uiProbe"),
+           ProcessInfo.processInfo.arguments.indices.contains(ix + 1),
+           ProcessInfo.processInfo.arguments[ix + 1] == "kabuk" {
+            // `startMainFlow` KÖKÜ yazar ama pencereyi GÖRÜNÜR KILMAZ — bunu
+            // normal akışta splash satırı yapar (`makeKeyAndVisible`, :75).
+            // Bu sırayı atlayınca kabuk kuruluyor ama ekran SİYAH kalıyordu:
+            // aletin sessiz yalanının canlı örneği — süreç yaşıyor, kare boş.
+            // SIRA ÖNEMLİ: pencere ÖNCE görünür/anahtar yapılır, kök SONRA.
+            // Ters sırada `startMainFlow` kökü henüz anahtar OLMAYAN pencerede
+            // `UIView.transition` ile değiştiriyordu: ekran ÇİZİLİYOR ama
+            // DOKUNUŞ ALMIYORDU — ölçüm kapısının kendi yalanı.
+            // Pencereye ÖNCE gerçek bir kök verilir, SONRA görünür yapılır —
+            // normal akışın (splash) sırasının aynısı. Köksüz bir pencereyi
+            // `makeKeyAndVisible` edip ardından `UIView.transition` ile kök
+            // yazmak, ÇİZEN ama DOKUNUŞ ALMAYAN bir hiyerarşi bırakıyordu:
+            // ölçüm kapısının kendi yalanı (en üstteki sade bir tuş bile
+            // basılmıyordu). Kapı yalan söylerse ölçüm de yalan olur.
+            probeDirectRootSwap = true
+            window?.rootViewController = UIViewController()
+            window?.makeKeyAndVisible()
+            startMainFlow()
+            return
+        }
+#endif
         SessionManager.shared.start()
         disclaimerVM.fetchDisclaimer()
         self.observePhaseAndRoute()
@@ -583,6 +625,13 @@ final class AppCoordinator: Coordinator {
             savedViewController = hosting
             return
         }
+
+#if DEBUG
+        if probeDirectRootSwap {
+            window.rootViewController = hosting
+            return
+        }
+#endif
 
         UIView.transition(
             with: window,
