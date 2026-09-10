@@ -19,7 +19,7 @@ struct NewActionButton: View {
     var body: some View {
         Button(action: {
             if !isLoading {
-                if emitDefaultHaptic {
+                if emitDefaultHaptic, SFXManager.shared.hapticEnabled {
                     let generator = UIImpactFeedbackGenerator(style: .medium)
                     generator.impactOccurred()
                 }

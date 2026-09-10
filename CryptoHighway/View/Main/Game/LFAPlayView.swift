@@ -509,14 +509,14 @@ struct LFAPlayView: View {
                 onTap: {
                     lfaStore.sendNormal()
                     SFXManager.shared.playAttackThrottled(.lfaHit)
-                    haptic.impactOccurred()
+                    if SFXManager.shared.hapticEnabled { haptic.impactOccurred() }
                     triggerPump()
                     recordTap()
                 },
                 onSwipe: {
                     lfaStore.sendDash()
                     SFXManager.shared.playAttackThrottled(.lfaDash)
-                    heavyHaptic.impactOccurred()
+                    if SFXManager.shared.hapticEnabled { heavyHaptic.impactOccurred() }
                     triggerPump()
                     recordTap()
                 }

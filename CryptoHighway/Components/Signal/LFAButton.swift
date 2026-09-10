@@ -200,7 +200,7 @@ struct LFAButton: View {
             // animation YOK). Idle'da hiç render maliyeti.
             Button {
                 lfaStore.sendNormal()
-                haptic.impactOccurred()
+                if SFXManager.shared.hapticEnabled { haptic.impactOccurred() }
                 triggerCenterRipple()
             } label: {
                 ZStack {
@@ -256,7 +256,7 @@ struct LFAButton: View {
                 // window açıkken render edilir (conditional). Idle'da
                 // sadece flat Image, 0 sustained animation.
                 Button {
-                    heavyHaptic.impactOccurred()
+                    if SFXManager.shared.hapticEnabled { heavyHaptic.impactOccurred() }
                     lfaStore.sendUltimate()
                 } label: {
                     ZStack {
@@ -349,10 +349,10 @@ struct LFAButton: View {
                 // Aynı conditional pattern: glow halo YALNIZ canOmegatsu açıkken.
                 Button {
                     if lfaStore.canOmegatsu {
-                        heavyHaptic.impactOccurred()
+                        if SFXManager.shared.hapticEnabled { heavyHaptic.impactOccurred() }
                         lfaStore.sendOmegatsu()
                     } else {
-                        haptic.impactOccurred()
+                        if SFXManager.shared.hapticEnabled { haptic.impactOccurred() }
                         lfaStore.sendOnegetsu()
                     }
                 } label: {
@@ -459,19 +459,19 @@ struct LFAButton: View {
         switch zone {
         case .left:
             if lfaStore.canUltimate {
-                heavyHaptic.impactOccurred()
+                if SFXManager.shared.hapticEnabled { heavyHaptic.impactOccurred() }
                 lfaStore.sendUltimate()
             }
         case .right:
             if lfaStore.canOmegatsu {
-                heavyHaptic.impactOccurred()
+                if SFXManager.shared.hapticEnabled { heavyHaptic.impactOccurred() }
                 lfaStore.sendOmegatsu()
             } else {
-                haptic.impactOccurred()
+                if SFXManager.shared.hapticEnabled { haptic.impactOccurred() }
                 lfaStore.sendOnegetsu()
             }
         case .center:
-            haptic.impactOccurred()
+            if SFXManager.shared.hapticEnabled { haptic.impactOccurred() }
             lfaStore.sendNormal()
             triggerCenterRipple()
         }
@@ -480,7 +480,7 @@ struct LFAButton: View {
     /// Surface swipe (>30pt movement) → Dash. Her parmağın bağımsız swipe'ı
     /// ayrı action olarak tetiklenir (multi-touch).
     private func handleSurfaceSwipe(_ start: CGPoint, _ delta: CGSize, _ size: CGSize) {
-        haptic.impactOccurred()
+        if SFXManager.shared.hapticEnabled { haptic.impactOccurred() }
         lfaStore.sendDash()
     }
 

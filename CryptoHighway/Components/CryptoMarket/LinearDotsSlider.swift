@@ -141,7 +141,7 @@ struct LinearDotsSlider: View {
                                 let step = 1.0 / CGFloat(max(tickCount - 1, 1))
                                 let idx = Int(round((x / W) / step))
                                 if lastTickIndex != idx {
-                                    selectionFeedback.selectionChanged()
+                                    if SFXManager.shared.hapticEnabled { selectionFeedback.selectionChanged() }
                                     selectionFeedback.prepare()
                                     lastTickIndex = idx
                                 }
@@ -167,7 +167,7 @@ struct LinearDotsSlider: View {
                 withAnimation(.easeOut(duration: 0.15)) {
                     value = valueFromPosition(x / W)
                 }
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                if SFXManager.shared.hapticEnabled { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
             }
         }
         .frame(height: max(thumbSize, dotSize, trackHeight))
@@ -179,7 +179,7 @@ struct LinearDotsSlider: View {
         let minDelta: CGFloat = 0.01
         let deltaOK = (lastHapticValue < 0) || (abs(progress - lastHapticValue) >= minDelta)
         if deltaOK && (now - lastHapticTime) >= minInterval {
-            continuousImpact.impactOccurred(intensity: 0.9)
+            if SFXManager.shared.hapticEnabled { continuousImpact.impactOccurred(intensity: 0.9) }
             continuousImpact.prepare()
             lastHapticTime = now
             lastHapticValue = progress

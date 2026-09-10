@@ -1,0 +1,12 @@
+M0 (temiz)                                   exit=0  ✅ HAPTİK AYARI — 21 doğrudan çağrı · 0 kapısız (taban 0) · 3 yardımcı kapıyor
+✅ MH1 · Numpad kapısı sökülür                   exit=1 (beklenen 1)
+    ✕ Y1 KAPISIZ TİTREŞİM ÇAĞRISI ARTTI: 1 > taban 0
+    ✕    ↳ NewComponents/Terminal/TerminalNumpad.swift:195
+✅ MH2 · LFAButton'da bir çağrı kapıdan çıkar    exit=1 (beklenen 1)
+    ✕ Y1 KAPISIZ TİTREŞİM ÇAĞRISI ARTTI: 1 > taban 0
+    ✕    ↳ Components/Signal/LFAButton.swift:474
+✅ MH3 · yardımcı fire kapısını düşürür          exit=1 (beklenen 1)
+    ✕ Y2 yardımcı kapıyı DÜŞÜRMÜŞ: Utils/HapticManager.swift (`hapticEnabled` kapısı bulunamadı)
+✅ KONTROL · Numpad yerel `generator` → `uretec` exit=0 (beklenen 0)
+
+GERİ YAZILDI → M0 exit=0 · dosyalar yedekle bire bir: True

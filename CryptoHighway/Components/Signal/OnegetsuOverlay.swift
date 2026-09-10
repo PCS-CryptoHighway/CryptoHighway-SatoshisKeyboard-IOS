@@ -126,8 +126,7 @@ struct OnegetsuOverlay: View {
 
     private func startAnimation() {
         heavyFeedback.prepare()
-        heavyFeedback.impactOccurred()
-
+        if SFXManager.shared.hapticEnabled { heavyFeedback.impactOccurred() }
         spawnDust()
 
         // t=0: Laser shoots across — instant
@@ -158,8 +157,7 @@ struct OnegetsuOverlay: View {
     private func handleTap(onegetsu: Bool) {
         store.recordOmegatsuTap(onegetsu: onegetsu)
         SFXManager.shared.playAttackThrottled(.lfaHit)
-        lightFeedback.impactOccurred()
-
+        if SFXManager.shared.hapticEnabled { lightFeedback.impactOccurred() }
         // Brief intensity pulse
         withAnimation(.easeOut(duration: 0.05)) {
             pulseIntensity = 1.0
@@ -177,8 +175,7 @@ struct OnegetsuOverlay: View {
     private func handleSwipe() {
         store.recordOmegatsuSwipe()
         SFXManager.shared.playAttackThrottled(.lfaDash)
-        heavyFeedback.impactOccurred()
-
+        if SFXManager.shared.hapticEnabled { heavyFeedback.impactOccurred() }
         // Heavier intensity pulse for Dash
         withAnimation(.easeOut(duration: 0.05)) {
             pulseIntensity = 1.0

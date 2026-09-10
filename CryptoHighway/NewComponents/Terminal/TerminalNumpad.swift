@@ -189,8 +189,11 @@ struct TerminalNumpad: View {
     }
 
     private func handleTap(_ item: KeypadItem) {
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.impactOccurred()
+        // 14.1 · oyuncunun kapattığı titreşim burada da susar (ayar kapısı).
+        if SFXManager.shared.hapticEnabled {
+            let generator = UIImpactFeedbackGenerator(style: .light)
+            generator.impactOccurred()
+        }
         
         switch item {
         case .text(let str):

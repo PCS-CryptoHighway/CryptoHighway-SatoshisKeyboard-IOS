@@ -435,7 +435,7 @@ struct ForgeAnimationOverlay: View {
                 showText = true
                 phase = .result
             }
-            if isTierUpgrade {
+            if isTierUpgrade, SFXManager.shared.hapticEnabled {
                 UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
             }
         }
@@ -456,7 +456,7 @@ struct ForgeAnimationOverlay: View {
             for i in 1...5 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5 + Double(i) * 0.3) {
                     // Erken kapatıldıysa hayalet titreşim atma.
-                    guard !cancelled else { return }
+                    guard !cancelled, SFXManager.shared.hapticEnabled else { return }
                     UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
                 }
             }
