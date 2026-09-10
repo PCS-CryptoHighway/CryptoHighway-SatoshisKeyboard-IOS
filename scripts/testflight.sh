@@ -398,6 +398,16 @@ if [ "$EXPORT_RC" != "0" ]; then
     echo "      Bu bir arıza DEĞİL bir SINIR. Kimlik/imza sorunu YOK."
     echo "      ⇒ PARK-ARAC. Kota ~1 gün sonra resetlenir; telefona kurulum"
     echo "        etkilenmez (T21: telefon devam eder, TestFlight karardır)."
+    # K3 · KOTA ÖLÇÜM KANCASI (2026-09-10): "arşivden ÖNCE kota oku" kapısı
+    # yazılamıyor, çünkü Apple'ın günlük limiti bu depoda HİÇ ÖLÇÜLMEDİ
+    # (teslim-log'da 90382 yok; tahminle kapı yazmak "dolu alan ≠ doğru
+    # değer" tuzağıdır). Bu satır limiti İLK düşüşte ölçer: o günün başarılı
+    # yükleme sayısı deftere iner, sonraki kuşak kapıyı SAYIYLA yazar.
+    KOTA_DEFTER="$LOGDIR/../kota-olcumu.txt"
+    BUGUN_UTC="$(date -u +%Y%m%d)"
+    BUGUN_YUKLEME="$(ls "$LOGDIR" 2>/dev/null | grep -c "export-[0-9]*-${BUGUN_UTC}T" || true)"
+    echo "$(date -u +%FT%TZ) 90382 build=$BUILD bugunku_basarili_yukleme=${BUGUN_YUKLEME:-0}" >> "$KOTA_DEFTER"
+    echo "      ⓘ kota ölçüldü → $(basename "$KOTA_DEFTER"): bugün ${BUGUN_YUKLEME:-0} başarılı yükleme sonrası sınır."
   elif grep -qi "Failed to Use Accounts\|authentication\|Unable to authenticate" "$EXPORT_LOG"; then
     echo "   ⛔ SEBEP: KİMLİK. scripts/.asc-auth.env kur"
     echo "      (ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_PATH) ya da Xcode'da hesaba gir."
