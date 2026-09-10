@@ -132,7 +132,10 @@ print("   entitlements: %d/%d anahtar altin degerde (%s)" % (len(c), len(g), ", 
 #   pbxproj'da 2 KEZ geçiyor (Debug + Release), BENZERSİZ DEĞER 1:
 #   com.pcs.cryptohighway. Kapı ham 2'yi değil BENZERSİZ DEĞER KÜMESİNİ
 #   doğrular — ileride ikinci bir identifier sızarsa küme 2 olur ve kırmızı yanar.
-BID=$(grep -o 'PRODUCT_BUNDLE_IDENTIFIER = [^;]*;' "$PBX" | sed 's/.*= //; s/;$//' | sort -u)
+#   2026-09-11 (omurga inişi): UI test hedefi kendi kimliğini taşır
+#   (com.pcs.cryptohighway.uitests) — bu bir UYGULAMA kimliği DEĞİL, arşive
+#   girmez; kapı yalnız uygulama kimliklerini sayar (test son ekleri dışlanır).
+BID=$(grep -o 'PRODUCT_BUNDLE_IDENTIFIER = [^;]*;' "$PBX" | sed 's/.*= //; s/;$//' | grep -v -E '\.(uitests|tests)$' | sort -u)
 BID_N=$(printf '%s\n' "$BID" | grep -c . || true)
 [ "$BID_N" = 1 ] || {
   echo "🔴 PRODUCT_BUNDLE_IDENTIFIER benzersiz değer sayısı=$BID_N (1 bekleniyordu): ${BID//$'\n'/ , } — arşiv BAŞLATILMADI"; exit 1; }
