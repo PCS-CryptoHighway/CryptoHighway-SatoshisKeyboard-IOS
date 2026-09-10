@@ -134,7 +134,7 @@ struct AchievementsView: View {
             Text(String(format: AppLocale.t("ach.ui.unlocked"),
                         vm.totalUnlocked > 0 ? "\(vm.totalUnlocked)" : ZeroLaw.notYet,
                         "\(vm.totalCount)"))
-                .font(.dmSans(normalize(16), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .accessibilityLabel(ZeroLaw.countVoice(vm.totalUnlocked, label: AppLocale.t("a11y.noun.achievementsUnlocked")))
 

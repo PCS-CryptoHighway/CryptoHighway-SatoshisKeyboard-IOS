@@ -31,7 +31,7 @@ struct ProfileHeader: View {
                 .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 
                 Text(username)
-                    .font(.dmSans(normalize(22), weight: .bold))
+                    .font(.inter(normalize(22), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .onTapGesture {
                         hapticFeedback()

@@ -87,7 +87,7 @@ struct LFAActivityCard: View {
                     .foregroundStyle(purple)
                     .tracking(2)
                 Text("Laser Focus Again")
-                    .font(.dmSans(normalize(15), weight: .bold))
+                    .font(.inter(normalize(15), weight: .bold))
                     .foregroundStyle(.colorTextDark)
             }
 
@@ -134,7 +134,7 @@ struct LFAActivityCard: View {
                     .tracking(2.5)
 
                 Text("Laser Focus Again")
-                    .font(.dmSans(normalize(18), weight: .bold))
+                    .font(.inter(normalize(18), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)

@@ -527,7 +527,7 @@ struct SubscriptionStatus: View {
                 .frame(width: normalize(28), height: normalize(28))
                 .overlay(
                     Text(name.prefix(1))
-                        .font(.dmSans(normalize(13), weight: .black))
+                        .font(.inter(normalize(13), weight: .black))
                         .foregroundStyle(Color(hex: color))
                 )
             Text(name)

@@ -11,7 +11,7 @@ struct StrokeText: View {
     var text: String
     var body: some View {
         Text(text)
-            .font(.dmSans(normalize(14), weight: .regular))
+            .font(.inter(normalize(14), weight: .regular))
             .foregroundStyle(.colorTextDark)
             .padding(.vertical, normalizeHeight(8))
             .padding(.horizontal, normalizeWidth(48))

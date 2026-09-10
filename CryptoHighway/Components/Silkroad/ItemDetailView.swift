@@ -50,7 +50,7 @@ struct ItemDetailView: View {
                     Spacer()
                     
                     Text("Item Details")
-                        .font(.dmSans(normalize(16), weight: .bold))
+                        .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     
                     Spacer()
@@ -91,7 +91,7 @@ struct ItemDetailView: View {
                         //MARK: - Title & Price Section
                         HStack(alignment: .center) {
                             Text(itemName)
-                                .font(.dmSans(normalize(24), weight: .bold))
+                                .font(.inter(normalize(24), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                                 .multilineTextAlignment(.leading)
                             
@@ -99,11 +99,11 @@ struct ItemDetailView: View {
                             
                             VStack(alignment: .trailing) {
                                 Text(game)
-                                    .font(.dmSans(normalize(18), weight: .bold))
+                                    .font(.inter(normalize(18), weight: .bold))
                                     .foregroundStyle(.colorPrimary1)
                                 
                                 Text(category)
-                                    .font(.dmSans(normalize(14), weight: .medium))
+                                    .font(.inter(normalize(14), weight: .medium))
                                     .foregroundStyle(.colorTextMutedDark2)
                             }
                         }
@@ -120,11 +120,11 @@ struct ItemDetailView: View {
                         //MARK: - Description Section
                         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                             Text("Description")
-                                .font(.dmSans(normalize(16), weight: .bold))
+                                .font(.inter(normalize(16), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                             
                             Text(description)
-                                .font(.dmSans(normalize(14), weight: .regular))
+                                .font(.inter(normalize(14), weight: .regular))
                                 .foregroundStyle(.colorTextMutedDark2)
                                 .lineSpacing(4)
                         }

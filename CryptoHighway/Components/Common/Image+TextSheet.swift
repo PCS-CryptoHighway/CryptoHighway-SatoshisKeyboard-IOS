@@ -70,7 +70,7 @@ struct Image_TextSheet: View {
                 .padding(.top, normalizeHeight(40))
 
                 Text(LocalizedStringKey(text))
-                    .font(.dmSans(normalize(16), weight: .semibold))
+                    .font(.inter(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(12))
                     .multilineTextAlignment(.center)

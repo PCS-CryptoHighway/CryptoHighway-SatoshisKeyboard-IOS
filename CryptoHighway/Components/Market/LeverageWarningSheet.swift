@@ -36,7 +36,7 @@ struct LeverageWarningSheet: View {
             VStack(alignment: .leading, spacing: normalizeHeight(24)) {
 
                 Text("market.leverageWarning.title")
-                    .font(.dmSans(normalize(20), weight: .bold))
+                    .font(.inter(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(16))
@@ -91,7 +91,7 @@ struct LeverageWarningSheet: View {
 
                         // Label
                         Text("Don't show again for 30 days")
-                            .font(.dmSans(normalize(14), weight: .medium))
+                            .font(.inter(normalize(14), weight: .medium))
                             .foregroundStyle(Color.colorTextMutedDark)
                     }
                 }
@@ -101,7 +101,7 @@ struct LeverageWarningSheet: View {
                     handleConfirm()
                 }) {
                     Text("Okay")
-                        .font(.dmSans(normalize(16), weight: .bold))
+                        .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(.white)
                         .frame(maxWidth: .infinity)
                         .frame(height: normalizeHeight(50))
@@ -120,11 +120,11 @@ struct LeverageWarningSheet: View {
     private func warningRow(text: String) -> some View {
         HStack(alignment: .top, spacing: normalizeWidth(8)) {
             Text("•")
-                .font(.dmSans(normalize(16), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(Color.colorTextMutedDark2)
 
             Text(text)
-                .font(.dmSans(normalize(14), weight: .medium))
+                .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(Color.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
         }

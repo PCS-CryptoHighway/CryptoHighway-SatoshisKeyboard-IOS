@@ -20,7 +20,7 @@ struct CreateStoreItem: View {
             VStack{
                 
                 Text(AppLocale.t("chrome.inventory"))
-                    .font(.dmSans(normalize(16), weight: .semibold))
+                    .font(.inter(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(30))
                     .padding(.bottom, normalizeHeight(10))
@@ -63,13 +63,13 @@ struct CreateStoreItem: View {
                         VStack(spacing: normalizeHeight(16)) {
                             Text(LocalizedStringKey("createstore.empty.title"))
                                 .multilineTextAlignment(.center)
-                                .font(.dmSans(normalize(24), weight: .bold))
+                                .font(.inter(normalize(24), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                                 .padding(.top, normalizeHeight(10))
 
                             Text(LocalizedStringKey("createstore.empty.body"))
                                 .multilineTextAlignment(.center)
-                                .font(.dmSans(normalize(12), weight: .regular))
+                                .font(.inter(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorTextDark)
 
                             Button {
@@ -102,12 +102,12 @@ struct CreateStoreItem: View {
                         VStack(spacing: normalizeHeight(16)) {
                             Text(LocalizedStringKey("createstore.empty.listable.title"))
                                 .multilineTextAlignment(.center)
-                                .font(.dmSans(normalize(24), weight: .bold))
+                                .font(.inter(normalize(24), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                                 .padding(.top, normalizeHeight(10))
                             Text(LocalizedStringKey("createstore.empty.listable.body"))
                                 .multilineTextAlignment(.center)
-                                .font(.dmSans(normalize(12), weight: .regular))
+                                .font(.inter(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorTextDark)
                             Button {
                                 hapticFeedback()

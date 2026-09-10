@@ -51,7 +51,7 @@ struct Friends: View {
     private var oyuncuEkleBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("friends.add.title"))
-                .font(.dmSans(normalize(10), weight: .semibold))
+                .font(.inter(normalize(10), weight: .semibold))
                 .tracking(1.2)
                 .foregroundStyle(.colorTextMutedDark2)
 
@@ -83,11 +83,11 @@ struct Friends: View {
             // bırakırdı.
             if let hata = friendsVM.sendRequestError {
                 Text(hata)
-                    .font(.dmSans(normalize(12), weight: .medium))
+                    .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.red)
             } else if friendsVM.sendRequestSuccess {
                 Text(AppLocale.t("friends.add.sent"))
-                    .font(.dmSans(normalize(12), weight: .medium))
+                    .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorPrimary2)
             }
         }
@@ -136,7 +136,7 @@ struct Friends: View {
                         VStack(spacing: normalizeHeight(8)) {
                             Text(err)
                                 .font(
-                                    .dmSans(normalize(14), weight: .medium)
+                                    .inter(normalize(14), weight: .medium)
                                 )
                                 .foregroundStyle(.red)
                                 .padding(.top, normalizeHeight(16))
@@ -144,7 +144,7 @@ struct Friends: View {
                                 friendsVM.loadFirstPage(forceRefresh: true)
                             }
                             .buttonStyle(ScaleButtonStyle())   // 12.1 · yeniden dene — ikincil bağlantı
-                            .font(.dmSans(normalize(14), weight: .semibold))
+                            .font(.inter(normalize(14), weight: .semibold))
                             .foregroundStyle(.colorPrimary2)
                         }
                     } else if friendsVM.friends.isEmpty {
@@ -176,12 +176,12 @@ struct Friends: View {
                         // Reader'ındır. Yapılan tek şey, cümlenin doğru olması.
                         // Gönderme yolu geldiği gün bu iki dize geri gelir.
                         Text(LocalizedStringKey("friends.empty.title"))
-                            .font(.dmSans(normalize(12), weight: .medium))
+                            .font(.inter(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark2)
                             .padding(.top, normalizeHeight(8))
 
                         Text(LocalizedStringKey("friends.empty.reason"))
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
                         .multilineTextAlignment(.center)
                         .padding(.top, normalizeHeight(8))
@@ -240,7 +240,7 @@ struct Friends: View {
                         VStack(spacing: normalizeHeight(8)) {
                             Text(err)
                                 .font(
-                                    .dmSans(normalize(14), weight: .medium)
+                                    .inter(normalize(14), weight: .medium)
                                 )
                                 .foregroundStyle(.red)
                                 .padding(.top, normalizeHeight(16))
@@ -250,7 +250,7 @@ struct Friends: View {
                                 )
                             }
                             .buttonStyle(ScaleButtonStyle())   // 12.1 · yeniden dene — ikincil bağlantı
-                            .font(.dmSans(normalize(14), weight: .semibold))
+                            .font(.inter(normalize(14), weight: .semibold))
                             .foregroundStyle(.colorPrimary2)
                         }
                     } else if friendsVM.requests.isEmpty {
@@ -265,13 +265,13 @@ struct Friends: View {
                             .padding(.top, normalizeHeight(16))
 
                         Text(LocalizedStringKey("friends.requests.empty.title"))
-                            .font(.dmSans(normalize(12), weight: .medium))
+                            .font(.inter(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark2)
                             .padding(.top, normalizeHeight(8))
 
                         // Aynı gerçek: davet edebilecek bir istemci yok.
                         Text(LocalizedStringKey("friends.requests.empty.reason"))
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
                         .multilineTextAlignment(.center)
                         .padding(.top, normalizeHeight(8))

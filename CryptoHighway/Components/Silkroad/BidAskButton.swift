@@ -18,10 +18,10 @@ struct BidAskButton: View {
                 "",
                 text: $bidAskText,
                 prompt: Text("BID/ASK")
-                    .font(.dmSans(normalize(14), weight: .bold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
             )
-            .font(.dmSans(normalize(14), weight: .bold))
+            .font(.inter(normalize(14), weight: .bold))
             .keyboardType(.numberPad)
             .foregroundStyle(.colorTextDark)
             .textFieldStyle(.plain)

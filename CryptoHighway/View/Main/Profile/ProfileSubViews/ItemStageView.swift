@@ -282,7 +282,7 @@ struct ItemStageView: View {
             VStack(spacing: normalizeHeight(6)) {
                 // Temiz relic adı — tier öneki künyede, burada tekrar yok.
                 Text(item.name)
-                    .font(.dmSans(normalize(22), weight: .bold))
+                    .font(.inter(normalize(22), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(24))

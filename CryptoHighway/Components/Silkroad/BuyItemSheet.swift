@@ -233,7 +233,7 @@ struct BuyItemModal: View {
                                 .italic()
                                 .foregroundStyle(.colorTextMutedDark2)
                         )
-                        .font(.dmSans(normalize(10), weight: .regular))
+                        .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark)
                         .textFieldStyle(.plain)
                         .padding(.top, normalizeHeight(8))

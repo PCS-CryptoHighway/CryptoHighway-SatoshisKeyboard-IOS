@@ -65,12 +65,12 @@ struct CustomSheetView: View {
                     .frame(width: normalizeWidth(imageWidth), height: normalizeWidth(imageHeight))
                 
                 Text(LocalizedStringKey(firstText))
-                    .font(.dmSans(normalize(20), weight: .semibold))
+                    .font(.inter(normalize(20), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(40))
                 
                 Text(LocalizedStringKey(secondText))
-                    .font(.dmSans(normalize(20), weight: .regular))
+                    .font(.inter(normalize(20), weight: .regular))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(40))
                     .multilineTextAlignment(.center)

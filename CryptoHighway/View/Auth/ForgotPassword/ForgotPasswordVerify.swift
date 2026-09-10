@@ -134,7 +134,7 @@ extension ForgotPasswordVerify {
 
         HStack {
             Text(AppLocale.t("auth.verify.checkEmail"))
-                .font(.dmSans(normalize(24), weight: .bold))
+                .font(.inter(normalize(24), weight: .bold))
                 .foregroundColor(.colorTextDark)
             Spacer()
         }

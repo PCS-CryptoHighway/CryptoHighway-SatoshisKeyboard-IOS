@@ -81,7 +81,7 @@ struct ShowcaseManagement: View {
                         // Sayı tek kaynaktan (sunucu) okunur.
                         Text(String(format: AppLocale.t("showcase.nSlot", value: "%d-Slot Display"),
                                     cosmeticVM.showcaseSlots))
-                            .font(.dmSans(normalize(20), weight: .bold))
+                            .font(.inter(normalize(20), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                         Spacer()
                         // ZERO LAW (Doktrin 2. Kural) — hiç seçilmemişte sıfır
@@ -455,7 +455,7 @@ struct ShowcaseManagement: View {
             HStack(spacing: normalizeWidth(6)) {
                 // 🔴 TAVAN SUNUCUDAN (burada ÜÇ yerde birden sabitti).
                 Text(String(format: AppLocale.t("showcase.limit.count"), secili, tavan))
-                    .font(.dmSans(normalize(12), weight: .bold))
+                    .font(.inter(normalize(12), weight: .bold))
                     .foregroundStyle(secili >= tavan ? .brand : .colorTextMutedDark2)
                 if secili >= tavan {
                     Text(AppLocale.t("showcase.limit.full"))
@@ -501,7 +501,7 @@ struct ShowcaseManagement: View {
                             // ZERO LAW — bu seçici userItems'ı filtrelemiyor;
                             // tükenmiş relic "x0" basardı.
                             Text(item.quantity > 0 ? "x\(item.quantity)" : ZeroLaw.notYet)
-                                .font(.dmSans(normalize(11), weight: .medium))
+                                .font(.inter(normalize(11), weight: .medium))
                                 .foregroundStyle(.colorTextDark.opacity(0.5))
                         }
 

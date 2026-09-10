@@ -224,13 +224,13 @@ struct Trade: View {
         {
             VStack(spacing: normalizeHeight(12)) {
                 Text(err)
-                    .font(.dmSans(normalize(14), weight: .regular))
+                    .font(.inter(normalize(14), weight: .regular))
                     .foregroundStyle(.colorError)
                     .multilineTextAlignment(.center)
                 Button(AppLocale.t("common.retry")) {
                     storeItemsVM.loadUserStoreItemsFirstPage(forceRefresh: true)
                 }
-                .font(.dmSans(normalize(14), weight: .medium))
+                .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorPrimary1)
             }
             .padding(.top, normalizeHeight(24))
@@ -272,7 +272,7 @@ struct Trade: View {
                         HStack {
                             ProgressView().scaleEffect(0.8)
                             Text(AppLocale.t("trade.loadingMore"))
-                                .font(.dmSans(normalize(12), weight: .regular))
+                                .font(.inter(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorTextMutedDark)
                         }
                         .padding(.vertical, normalizeHeight(16))
@@ -280,7 +280,7 @@ struct Trade: View {
                         Button(AppLocale.t("common.retryMore")) {
                             storeItemsVM.loadMoreUserStoreItems()
                         }
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorPrimary1)
                         .padding(.vertical, normalizeHeight(12))
                     }
@@ -304,7 +304,7 @@ struct Trade: View {
         {
             VStack(spacing: normalizeHeight(12)) {
                 Text(err)
-                    .font(.dmSans(normalize(14), weight: .regular))
+                    .font(.inter(normalize(14), weight: .regular))
                     .foregroundStyle(.colorError)
                     .multilineTextAlignment(.center)
                 Button(AppLocale.t("common.retry")) {
@@ -312,7 +312,7 @@ struct Trade: View {
                         forceRefresh: true
                     )
                 }
-                .font(.dmSans(normalize(14), weight: .medium))
+                .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorPrimary1)
             }
             .padding(.top, normalizeHeight(24))
@@ -362,7 +362,7 @@ struct Trade: View {
                         HStack {
                             ProgressView().scaleEffect(0.8)
                             Text(AppLocale.t("trade.loadingMore"))
-                                .font(.dmSans(normalize(12), weight: .regular))
+                                .font(.inter(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorTextMutedDark)
                         }
                         .padding(.vertical, normalizeHeight(16))
@@ -370,7 +370,7 @@ struct Trade: View {
                         Button(AppLocale.t("common.retryMore")) {
                             storeItemsVM.loadMoreUserStoreItemsBids()
                         }
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorPrimary1)
                         .padding(.vertical, normalizeHeight(12))
                     }
@@ -394,13 +394,13 @@ struct Trade: View {
         {
             VStack(spacing: normalizeHeight(12)) {
                 Text(err)
-                    .font(.dmSans(normalize(14), weight: .regular))
+                    .font(.inter(normalize(14), weight: .regular))
                     .foregroundStyle(.colorError)
                     .multilineTextAlignment(.center)
                 Button(AppLocale.t("common.retry")) {
                     storeItemsVM.loadUserStoreBidsFirstPage(forceRefresh: true)
                 }
-                .font(.dmSans(normalize(14), weight: .medium))
+                .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorPrimary1)
             }
             .padding(.top, normalizeHeight(24))
@@ -447,7 +447,7 @@ struct Trade: View {
                         HStack {
                             ProgressView().scaleEffect(0.8)
                             Text(AppLocale.t("trade.loadingMore"))
-                                .font(.dmSans(normalize(12), weight: .regular))
+                                .font(.inter(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorTextMutedDark)
                         }
                         .padding(.vertical, normalizeHeight(16))
@@ -455,7 +455,7 @@ struct Trade: View {
                         Button(AppLocale.t("common.retryMore")) {
                             storeItemsVM.loadMoreUserStoreBids()
                         }
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorPrimary1)
                         .padding(.vertical, normalizeHeight(12))
                     }

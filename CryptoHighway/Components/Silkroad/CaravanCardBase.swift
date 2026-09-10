@@ -34,12 +34,12 @@ struct CaravanCardBase<Content: View, BackgroundLayer: View>: View {
                     .padding(.top, normalizeHeight(14))
 
                 Text("\(price) \(currency)")
-                    .font(.dmSans(normalize(12), weight: .regular))
+                    .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(11))
 
                 Text("BUY")
-                    .font(.dmSans(normalize(10), weight: .bold))
+                    .font(.inter(normalize(10), weight: .bold))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [

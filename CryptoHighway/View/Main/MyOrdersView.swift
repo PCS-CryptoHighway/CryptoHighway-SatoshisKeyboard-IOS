@@ -73,12 +73,12 @@ struct MyOrdersView: View {
         } else if let err = vm.errorMessage, vm.orders.isEmpty {
             VStack(spacing: normalizeHeight(12)) {
                 Text(err)
-                    .font(.dmSans(normalize(14), weight: .regular))
+                    .font(.inter(normalize(14), weight: .regular))
                     .foregroundStyle(.colorError)
                     .multilineTextAlignment(.center)
                 Button(AppLocale.t("common.retry")) { vm.load(force: true) }
                         .buttonStyle(ScaleButtonStyle())   // 12.1 · yeniden dene — ikincil
-                    .font(.dmSans(normalize(14), weight: .medium))
+                    .font(.inter(normalize(14), weight: .medium))
                     .foregroundStyle(.colorPrimary1)
             }
             .padding(.top, normalizeHeight(24))
@@ -118,11 +118,11 @@ struct MyOrdersView: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(order.baseItemName ?? "—")
-                    .font(.dmSans(normalize(15), weight: .medium))
+                    .font(.inter(normalize(15), weight: .medium))
                     .foregroundStyle(.colorTextDark)
                 // Emrin KİLİTLEDİĞİ şey — satırın tek cümlelik gerçeği.
                 Text(kilitCumlesi(order))
-                    .font(.dmSans(normalize(11), weight: .regular))
+                    .font(.inter(normalize(11), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
             }
 

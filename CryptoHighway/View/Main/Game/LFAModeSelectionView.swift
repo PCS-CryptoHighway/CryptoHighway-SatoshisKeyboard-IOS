@@ -24,7 +24,7 @@ struct LFAModeSelectionView: View {
                         // Title
                         VStack(spacing: normalizeHeight(6)) {
                             Text("LASER FOCUS AGAIN CORE")
-                                .font(.dmSans(normalize(13), weight: .bold))
+                                .font(.inter(normalize(13), weight: .bold))
                                 .foregroundStyle(.colorTextDark.opacity(0.5))
                                 .tracking(2)
 

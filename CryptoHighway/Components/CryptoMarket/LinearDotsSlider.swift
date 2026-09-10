@@ -223,7 +223,7 @@ struct LinearDotsSlider: View {
             }
             .overlay(
                 Text(text)
-                    .font(.dmSans(normalize(12), weight: .bold))
+                    .font(.inter(normalize(12), weight: .bold))
                     .foregroundStyle(textColor)
             )
         }

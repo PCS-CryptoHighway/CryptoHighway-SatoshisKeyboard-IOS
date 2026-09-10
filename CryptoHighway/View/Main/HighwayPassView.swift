@@ -134,7 +134,7 @@ struct HighwayPassView: View {
                 }
 
                 Text(seasonDisplayTitle(season.title))
-                    .font(.dmSans(normalize(20), weight: .bold))
+                    .font(.inter(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
 
@@ -1209,7 +1209,7 @@ private struct SeasonPromiseState: View {
             }
             VStack(spacing: normalizeHeight(10)) {
                 Text(AppLocale.t("pass.noSeason"))
-                    .font(.dmSans(normalize(16), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                 Text(AppLocale.t("pass.next.paving"))
                     .font(.inter(normalize(12), weight: .medium))

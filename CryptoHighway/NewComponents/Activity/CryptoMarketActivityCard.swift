@@ -54,7 +54,7 @@ struct CryptoMarketActivityCard: View {
                     .tracking(2.5)
 
                 Text(AppLocale.t("activity.market.subtitle"))
-                    .font(.dmSans(normalize(18), weight: .bold))
+                    .font(.inter(normalize(18), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)

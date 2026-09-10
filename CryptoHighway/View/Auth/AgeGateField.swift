@@ -23,7 +23,7 @@ struct AgeGateField: View {
     var body: some View {
         VStack(spacing: normalizeHeight(6)) {
             Text("Date of Birth")
-                .font(.dmSans(normalize(12), weight: .bold))
+                .font(.inter(normalize(12), weight: .bold))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
 
             DatePicker(
@@ -46,7 +46,7 @@ struct AgeGateField: View {
                 // veriyordu — iki yüzey iki dil. Tek anahtar (EN+TR).
                 // Nöbet: tools/numbers/yas_kapisi_guard.py.
                 Text(AppLocale.t("auth.fault.ageGate"))
-                    .font(.dmSans(normalize(11), weight: .medium))
+                    .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.red.opacity(0.8))
                     .multilineTextAlignment(.center)
             }

@@ -109,7 +109,7 @@ struct LiveEventCalendarView: View {
                         .tracking(2.5)
                 }
                 Text(AppLocale.t("event.calendar.tagline"))
-                    .font(.dmSans(normalize(18), weight: .bold))
+                    .font(.inter(normalize(18), weight: .bold))
                     .foregroundStyle(.colorTextDark)
             }
         }
@@ -252,7 +252,7 @@ struct LiveEventCalendarView: View {
                 .font(.system(size: normalize(34), weight: .bold))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
             Text(LocalizedStringKey("events.sealed.title"))
-                .font(.dmSans(normalize(16), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Text(LocalizedStringKey("events.sealed.body"))
                 .font(.inter(normalize(12), weight: .medium))
@@ -286,7 +286,7 @@ struct LiveEventCalendarView: View {
                 .font(.system(size: normalize(30), weight: .bold))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
             Text(LocalizedStringKey("events.none.title"))
-                .font(.dmSans(normalize(15), weight: .bold))
+                .font(.inter(normalize(15), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Text(LocalizedStringKey(sezonCanli ? "events.none.body" : "events.none.bodyNoSeason"))
                 .font(.inter(normalize(12), weight: .medium))

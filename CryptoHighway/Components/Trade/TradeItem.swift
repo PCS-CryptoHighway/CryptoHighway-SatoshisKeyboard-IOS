@@ -21,7 +21,7 @@ struct TradeItem: View {
                 .padding(.leading, normalizeWidth(8))
 
             Text("\(quantity)")
-                .font(.dmSans(normalize(16), weight: .medium))
+                .font(.inter(normalize(16), weight: .medium))
                 .foregroundStyle(.colorTextDark)
                 .background {
                     Circle()
@@ -34,14 +34,14 @@ struct TradeItem: View {
                 .padding(.leading, normalizeWidth(16))
 
             Text(tradeText)
-                .font(.dmSans(normalize(16), weight: .medium))
+                .font(.inter(normalize(16), weight: .medium))
                 .foregroundStyle(.colorTextDark)
                 .padding(.leading, normalizeWidth(16))
 
             Spacer()
 
             Text("\(price)")
-                .font(.dmSans(normalize(16), weight: .medium))
+                .font(.inter(normalize(16), weight: .medium))
                 .foregroundStyle(.colorTextDark)
 
             Button {
@@ -97,19 +97,19 @@ struct InteractiveTradeItem: View {
                 .padding(.leading, normalizeWidth(8))
 
             Text(tradeText)
-                .font(.dmSans(normalize(16), weight: .medium))
+                .font(.inter(normalize(16), weight: .medium))
                 .foregroundStyle(.colorTextDark)
                 .padding(.leading, normalizeWidth(6))
 
             Spacer()
 
             Text("\(price)")
-                .font(.dmSans(normalize(16), weight: .regular))
+                .font(.inter(normalize(16), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .padding(.leading, normalizeWidth(6))
 
             Text("\(requestPrice)")
-                .font(.dmSans(normalize(16), weight: .medium))
+                .font(.inter(normalize(16), weight: .medium))
                 .foregroundStyle(.colorTextDark)
                 .padding(.leading, normalizeWidth(6))
 

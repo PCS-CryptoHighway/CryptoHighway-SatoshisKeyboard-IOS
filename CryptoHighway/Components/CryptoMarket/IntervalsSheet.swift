@@ -42,7 +42,7 @@ struct IntervalsSheet: View {
             
             VStack{
                 Text("Intervals")
-                    .font(.dmSans(normalize(16), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(24))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -51,7 +51,7 @@ struct IntervalsSheet: View {
                     ForEach(times, id: \.self){time in
                         let isSelected = selected.contains(time)
                         Text(time)
-                            .font(.dmSans(normalize(16), weight: .regular))
+                            .font(.inter(normalize(16), weight: .regular))
                             .foregroundStyle(.colorTextDark)
                             .frame(minWidth: normalizeWidth(72), minHeight: normalizeWidth(40))
                             .background(
@@ -85,7 +85,7 @@ struct IntervalsSheet: View {
 //                } label: {
 //                    HStack {
 //                        Text("Select preferred intervals")
-//                            .font(.dmSans(normalize(16), weight: .regular))
+//                            .font(.inter(normalize(16), weight: .regular))
 //                            .foregroundStyle(.colorTextDark)
 //                        Spacer()
 //                        

@@ -74,7 +74,7 @@ struct MarketAttackOverlay: View {
                 VStack(spacing: 0) {
                     Spacer().frame(height: 40)
                     Text("\(leverage)X")
-                        .font(.dmSans(normalize(46), weight: .bold))
+                        .font(.inter(normalize(46), weight: .bold))
                         .foregroundColor(.colorTextDark)
                         .shadow(color: themeColor.opacity(0.75), radius: 16)
                         .scaleEffect(textScale)

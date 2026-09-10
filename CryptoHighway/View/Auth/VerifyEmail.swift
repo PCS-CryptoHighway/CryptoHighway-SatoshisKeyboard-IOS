@@ -30,7 +30,7 @@ struct VerifyEmail: View {
                     // Header
                     ZStack {
                         Text("Verify Email")
-                            .font(.dmSans(16, weight: .semibold))
+                            .font(.inter(16, weight: .semibold))
                             .foregroundStyle(.colorTextDark)
                         
                         HStack {
@@ -58,12 +58,12 @@ struct VerifyEmail: View {
                                 .padding(.top, normalizeHeight(40))
 
                             Text("Enter your verification code")
-                                .font(.dmSans(20, weight: .bold))
+                                .font(.inter(20, weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                                 .padding(.top, normalizeHeight(6))
                             
                             Text("We've sent a 4-digit code to")
-                                .font(.dmSans(14))
+                                .font(.inter(14))
                                 .foregroundStyle(.colorTextDark)
                                 .padding(.top, normalizeHeight(16))
 
@@ -71,11 +71,11 @@ struct VerifyEmail: View {
                             // kullanıyor (confirm/markVerified/resend); görüntülenen e-posta da
                             // createEmail olmalı (önceden verifyEmail gösterilip tutarsızlık vardı).
                             Text(router.createEmail)
-                                .font(.dmSans(14))
+                                .font(.inter(14))
                                 .foregroundStyle(.colorTextDark)
                             
                             Text("Please check your inbox and enter it below.")
-                                .font(.dmSans(14))
+                                .font(.inter(14))
                                 .foregroundStyle(.colorTextDark)
                         }
                         Spacer()
@@ -130,12 +130,12 @@ struct VerifyEmail: View {
                                 // Sayaç bitti → "Didn't get a code? Resend"
                                 HStack(spacing: normalizeWidth(6)) {
                                     Text("Didn't get a code?")
-                                        .font(.dmSans(14, weight: .regular))
+                                        .font(.inter(14, weight: .regular))
                                         .foregroundStyle(.colorTextDark)
                                     
                                     Button(action: resendCode) {
                                         Text("Resend")
-                                            .font(.dmSans(14, weight: .semibold))
+                                            .font(.inter(14, weight: .semibold))
                                             .foregroundStyle(.colorPrimary1)
                                     }
                                     .buttonStyle(.plain)
@@ -163,7 +163,7 @@ struct VerifyEmail: View {
 
                                     HStack(spacing: normalizeWidth(8)) {
                                         Text("Send code again")
-                                            .font(.dmSans(14, weight: .semibold))
+                                            .font(.inter(14, weight: .semibold))
                                             .foregroundStyle(.colorTextDark)
                                             .opacity(0.6)
 
@@ -171,7 +171,7 @@ struct VerifyEmail: View {
                                         // canResend = true'yu AYNI tick'te yazıyor;
                                         // crossfade sırasında ekranda 00:00 yanabiliyordu.
                                         Text(timeString(max(1, remainingSec)))
-                                            .font(.dmSans(14))
+                                            .font(.inter(14))
                                             .monospacedDigit()
                                             .foregroundStyle(.colorTextDark)
                                     }

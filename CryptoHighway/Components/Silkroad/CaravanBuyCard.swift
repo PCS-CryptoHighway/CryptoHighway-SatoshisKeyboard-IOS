@@ -80,7 +80,7 @@ struct CaravanBuyCard: View {
                         .foregroundStyle(.colorBackgroundDark)
 
                     Text(amount)
-                        .font(.dmSans(normalize(14), weight: .medium))
+                        .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark)
                 }
             }

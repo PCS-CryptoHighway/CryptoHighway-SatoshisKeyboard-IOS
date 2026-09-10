@@ -69,11 +69,11 @@ struct BodiesItem: View {
 
                     VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                         Text(title)
-                            .font(.dmSans(normalize(14), weight: .medium))
+                            .font(.inter(normalize(14), weight: .medium))
                             .foregroundStyle(.colorTextDark)
 
                         Text(subtitle)
-                            .font(.dmSans(normalize(12), weight: .regular))
+                            .font(.inter(normalize(12), weight: .regular))
                             .foregroundStyle(.colorTextMutedDark2)
                     }
 

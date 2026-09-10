@@ -16,7 +16,7 @@ struct CryptoHighwayHeader: View {
                 .frame(width: normalizeWidth(24), height: normalizeWidth(24))
             
             Text(navigationTitle)
-                .font(.dmSans(20, weight: .medium))
+                .font(.inter(20, weight: .medium))
                 .foregroundStyle(.colorTextDark)
             Spacer()
         }

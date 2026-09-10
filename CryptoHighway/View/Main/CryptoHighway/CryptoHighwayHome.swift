@@ -76,7 +76,7 @@ struct CryptoHighwayHome: View {
                                     } label: {
                                         HStack{
                                             Text("P1X / USDT = 1 USDT")
-                                                .font(.dmSans(normalize(14), weight: .medium))
+                                                .font(.inter(normalize(14), weight: .medium))
                                                 .foregroundStyle(.colorTextDark)
                                             
                                             Spacer()

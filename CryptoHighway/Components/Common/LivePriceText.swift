@@ -42,7 +42,7 @@ import SwiftUI
 
 struct LivePriceText: View {
     let symbol: String
-    var font: Font = .dmSans(normalize(14), weight: .bold)
+    var font: Font = .inter(normalize(14), weight: .bold)
     var forcedColor: Color? = nil
 
     // Global Store'u dinliyoruz

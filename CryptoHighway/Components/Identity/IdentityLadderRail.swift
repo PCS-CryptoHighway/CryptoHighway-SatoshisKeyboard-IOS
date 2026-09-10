@@ -195,7 +195,7 @@ struct IdentityLadderRail: View {
 
             // KANAL — merdiveni gösterip yolunu söylememek bir tuzaktır.
             Text(AppLocale.t("identity.ladder.channel"))
-                .font(.dmSans(normalize(10), weight: .medium))
+                .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -203,7 +203,7 @@ struct IdentityLadderRail: View {
             // satılmadığını aynı cümlede söyler.
             if sahiplenilen == 0 {
                 Text(AppLocale.t("identity.ladder.empty"))
-                    .font(.dmSans(normalize(10), weight: .medium))
+                    .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.55))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -243,7 +243,7 @@ struct IdentityLadderRail: View {
 
                 if acik {
                     Text(AppLocale.t(basamak.etkisiAnahtari))
-                        .font(.dmSans(normalize(10), weight: .medium))
+                        .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.7))
                         .fixedSize(horizontal: false, vertical: true)
                 } else {

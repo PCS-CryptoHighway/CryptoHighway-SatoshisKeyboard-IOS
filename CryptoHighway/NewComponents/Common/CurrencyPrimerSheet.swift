@@ -29,7 +29,7 @@ struct CurrencyPrimerSheet: View {
             VStack(alignment: .leading, spacing: normalizeHeight(14)) {
                 HStack {
                     Text(LocalizedStringKey("currency.rule.title"))
-                        .font(.dmSans(normalize(20), weight: .bold))
+                        .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     Spacer()
                     // his:[YOK] — sheet kapatma (xmark). Kapanış animasyonunun kendisi geri bildirimdir; ek his gürültü olur.

@@ -850,7 +850,7 @@ struct Wallet: View {
             // `heroBalanceCard`a İKİNCİ bir hukuk satırı eklenmedi: P1X saf
             // oyun-içi paradır ve orada `currency.rule.wallet` yerini tutar.
             Text(AppLocale.t("sim.notice.positions"))
-                .font(.dmSans(normalize(10), weight: .regular))
+                .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .padding(.top, normalizeHeight(6))
         }

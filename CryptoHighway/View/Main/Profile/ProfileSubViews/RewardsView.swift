@@ -41,7 +41,7 @@ struct RewardsView: View {
                         .padding(.top, normalizeHeight(12))
 
                         Text(AppLocale.t("rewards.active"))
-                            .font(.dmSans(normalize(20), weight: .bold))
+                            .font(.inter(normalize(20), weight: .bold))
                             .foregroundStyle(.colorTextDark)
 
                     if rewardVM.isLoading {
@@ -196,7 +196,7 @@ struct RewardsView: View {
                             )
                             .tracking(2)
                         Text(campaign.name)
-                            .font(.dmSans(normalize(15), weight: .bold))
+                            .font(.inter(normalize(15), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                     }
                 }

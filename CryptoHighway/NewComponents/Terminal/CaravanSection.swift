@@ -91,7 +91,7 @@ struct CaravanSection: View {
         // IAP Disclaimer
         // Plan §60 PASS 8 — text polish
         Text(AppLocale.t("caravan.iapDisclaimer"))
-            .font(.dmSans(normalize(9), weight: .medium))
+            .font(.inter(normalize(9), weight: .medium))
             .foregroundStyle(.colorTextDark.opacity(0.3))
             .multilineTextAlignment(.center)
             .padding(.top, normalizeHeight(8))

@@ -37,12 +37,12 @@ struct ClashMatchView: View {
                     if v.status == "COMPLETED" { sonucBlogu(v) } else { elBlogu(v) }
                 } else {
                     Text(AppLocale.t("clash.match.loading"))
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
                 }
                 if let h = vm.hata {
                     Text(h)
-                        .font(.dmSans(normalize(11), weight: .medium))
+                        .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(.red)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -65,27 +65,27 @@ struct ClashMatchView: View {
         HStack(spacing: normalizeWidth(10)) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("clash.match.turn"))
-                    .font(.dmSans(normalize(9), weight: .semibold))
+                    .font(.inter(normalize(9), weight: .semibold))
                     .tracking(1.0)
                     .foregroundStyle(.colorTextMutedDark2)
                 Text(verbatim: "\(v.turn)/6")
-                    .font(.dmSans(normalize(16), weight: .semibold).monospacedDigit())
+                    .font(.inter(normalize(16), weight: .semibold).monospacedDigit())
                     .foregroundStyle(.colorTextDark)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(AppLocale.t("clash.match.stake"))
-                    .font(.dmSans(normalize(9), weight: .semibold))
+                    .font(.inter(normalize(9), weight: .semibold))
                     .tracking(1.0)
                     .foregroundStyle(.colorTextMutedDark2)
                 // ⚠ BAHİS SIRALAMA PUANIDIR, PARA DEĞİL — modun kayıtlı kararı.
                 // `$` YAZILMAZ: satın alınabilir bir birimmiş gibi görünürdü.
                 Text(verbatim: "\(v.stake) RP")
-                    .font(.dmSans(normalize(16), weight: .semibold).monospacedDigit())
+                    .font(.inter(normalize(16), weight: .semibold).monospacedDigit())
                     .foregroundStyle(.colorPrimary2)
                 // Kendi sıralaman — bahsin neye karşı yatırıldığını gösterir.
                 Text(String(format: AppLocale.t("clash.match.yourRank"), v.yourRankPoints))
-                    .font(.dmSans(normalize(9), weight: .regular).monospacedDigit())
+                    .font(.inter(normalize(9), weight: .regular).monospacedDigit())
                     .foregroundStyle(.colorTextMutedDark2)
             }
         }
@@ -112,25 +112,25 @@ struct ClashMatchView: View {
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack {
                 Text(verbatim: f.pair)
-                    .font(.dmSans(normalize(13), weight: .semibold))
+                    .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                 Spacer()
                 // 🔴 AÇILMAMIŞ ALAN: kilit glifi + "?" — `bos` ile AYNI
                 // çizilseydi oyuncu kuralı bildiğini sanırdı.
                 if let e = f.effect {
                     Text(AppLocale.t("clash.effect.\(e)"))
-                        .font(.dmSans(normalize(10), weight: .semibold))
+                        .font(.inter(normalize(10), weight: .semibold))
                         .tracking(0.8)
                         .foregroundStyle(.colorPrimary2)
                 } else {
                     Text(AppLocale.t("clash.effect.hidden"))
-                        .font(.dmSans(normalize(10), weight: .medium))
+                        .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
                 }
             }
             if let e = f.effect {
                 Text(AppLocale.t("clash.effect.\(e).desc"))
-                    .font(.dmSans(normalize(10), weight: .regular))
+                    .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -171,7 +171,7 @@ struct ClashMatchView: View {
     private func elBlogu(_ v: ClashView) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("clash.hand.title"))
-                .font(.dmSans(normalize(10), weight: .semibold))
+                .font(.inter(normalize(10), weight: .semibold))
                 .tracking(1.1)
                 .foregroundStyle(.colorTextMutedDark2)
 
@@ -191,7 +191,7 @@ struct ClashMatchView: View {
 
             if v.youSubmitted {
                 Text(AppLocale.t("clash.match.waitingRival"))
-                    .font(.dmSans(normalize(11), weight: .medium))
+                    .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
             } else {
                 Text(
@@ -199,7 +199,7 @@ struct ClashMatchView: View {
                         ? AppLocale.t("clash.hand.pick")
                         : AppLocale.t("clash.hand.place")
                 )
-                .font(.dmSans(normalize(10), weight: .regular))
+                .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
 
                 CustomButton(
@@ -218,7 +218,7 @@ struct ClashMatchView: View {
                 // ⚠ BOŞ TESLİM MEŞRU: pas geçmek bir hamledir ve sunucu kabul
                 // ediyor. Butonu kilitlemek, var olan bir seçeneği yok gösterir.
                 Text(AppLocale.t("clash.match.submitEmptyOk"))
-                    .font(.dmSans(normalize(10), weight: .regular))
+                    .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
             }
 
@@ -229,7 +229,7 @@ struct ClashMatchView: View {
                         vm.yukselt()
                     } label: {
                         Text(AppLocale.t("clash.match.raise"))
-                            .font(.dmSans(normalize(10), weight: .semibold))
+                            .font(.inter(normalize(10), weight: .semibold))
                             .tracking(1.0)
                             .foregroundStyle(.colorPrimary2)
                             .padding(.horizontal, normalizeWidth(12))
@@ -246,7 +246,7 @@ struct ClashMatchView: View {
                     vm.cekil()
                 } label: {
                     Text(AppLocale.t("clash.match.retreat"))
-                        .font(.dmSans(normalize(10), weight: .semibold))
+                        .font(.inter(normalize(10), weight: .semibold))
                         .tracking(1.0)
                         .foregroundStyle(.colorTextMutedDark2)
                         .padding(.horizontal, normalizeWidth(12))
@@ -264,7 +264,7 @@ struct ClashMatchView: View {
             // `min(bahis, puanın)` ve puanı bahisten azsa `stake` yazmak
             // TUTULMAYAN BİR VAAT olurdu — söylenenden azı alınır.
             Text(String(format: AppLocale.t("clash.match.retreat.cost"), v.yourRetreatCost))
-                .font(.dmSans(normalize(10), weight: .regular))
+                .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
         }
     }
@@ -273,7 +273,7 @@ struct ClashMatchView: View {
         let k = vm.kart(key)
         return VStack(alignment: .leading, spacing: 2) {
             Text(AppLocale.t(key))
-                .font(.dmSans(normalize(10), weight: .semibold))
+                .font(.inter(normalize(10), weight: .semibold))
                 .foregroundStyle(.colorTextDark)
             // 🔴 SAYILAR SUNUCUDAN — istemcide kart tablosu YOK.
             // ⚠ HAM PİKTOGRAF YOK (`rdl_glif_guard`): `⚡` bir yazı tipi
@@ -282,19 +282,19 @@ struct ClashMatchView: View {
                 Image(systemName: "bolt.fill")
                     .font(.system(size: normalize(9), weight: .semibold))
                 Text(verbatim: "\(k?.cost ?? 0)")
-                    .font(.dmSans(normalize(11), weight: .semibold).monospacedDigit())
+                    .font(.inter(normalize(11), weight: .semibold).monospacedDigit())
                 Text(verbatim: "· \(k?.power ?? 0)")
-                    .font(.dmSans(normalize(11), weight: .semibold).monospacedDigit())
+                    .font(.inter(normalize(11), weight: .semibold).monospacedDigit())
             }
             .foregroundStyle(.colorPrimary2)
             if let y = k?.yetenek {
                 Text(AppLocale.t("clash.ability.\(y.tur)"))
-                    .font(.dmSans(normalize(8), weight: .medium))
+                    .font(.inter(normalize(8), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
             }
             if let s = yerlesti {
                 Text(String(format: AppLocale.t("clash.hand.placedAt"), s + 1))
-                    .font(.dmSans(normalize(8), weight: .semibold))
+                    .font(.inter(normalize(8), weight: .semibold))
                     .foregroundStyle(.colorPrimary2)
             }
         }
@@ -324,12 +324,12 @@ struct ClashMatchView: View {
             : oyunlar.map { "\(vm.kart($0.cardKey)?.power ?? 0)" }
         return HStack(spacing: normalizeWidth(6)) {
             Text(etiket)
-                .font(.dmSans(normalize(9), weight: .semibold))
+                .font(.inter(normalize(9), weight: .semibold))
                 .foregroundStyle(.colorTextMutedDark2)
                 .frame(width: normalizeWidth(42), alignment: .leading)
             ForEach(Array(hucreler.enumerated()), id: \.offset) { _, m in
                 Text(verbatim: m)
-                    .font(.dmSans(normalize(11), weight: .semibold).monospacedDigit())
+                    .font(.inter(normalize(11), weight: .semibold).monospacedDigit())
                     .foregroundStyle(
                         bos ? .colorTextMutedDark2 : (vurgu ? .colorPrimary2 : .colorTextDark)
                     )
@@ -347,7 +347,7 @@ struct ClashMatchView: View {
     private func sonucBlogu(_ v: ClashView) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(AppLocale.t("clash.result.title"))
-                .font(.dmSans(normalize(10), weight: .semibold))
+                .font(.inter(normalize(10), weight: .semibold))
                 .tracking(1.1)
                 .foregroundStyle(.colorTextMutedDark2)
             // ⚠ KAZANAN SUNUCUDAN. Ekran `winnerId`i kendi hesabıyla
@@ -361,7 +361,7 @@ struct ClashMatchView: View {
             .foregroundStyle(.colorTextDark)
             if let s = v.stakeAwarded {
                 Text(verbatim: "\(s) RP")
-                    .font(.dmSans(normalize(13), weight: .semibold).monospacedDigit())
+                    .font(.inter(normalize(13), weight: .semibold).monospacedDigit())
                     .foregroundStyle(.colorPrimary2)
             }
         }

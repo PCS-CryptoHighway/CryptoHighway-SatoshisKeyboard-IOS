@@ -28,7 +28,7 @@ struct MenuOptionRow: View {
                 }
                 
                 Text(title)
-                    .font(.dmSans(normalize(14), weight: .medium))
+                    .font(.inter(normalize(14), weight: .medium))
                     .foregroundStyle(.colorTextDark)
                 Spacer()
                 

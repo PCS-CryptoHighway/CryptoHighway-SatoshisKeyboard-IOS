@@ -56,7 +56,7 @@ struct ActionButton: View {
             // uygulandığında SwiftUI environment üzerinden içerideki tüm
             // butonlara miras kalır — üç ayrı satır yerine tek doğru yer.
             .buttonStyle(ScaleButtonStyle())
-            .font(.dmSans(normalize(14), weight: .semibold))
+            .font(.inter(normalize(14), weight: .semibold))
             .foregroundStyle(.colorBackgroundDark)
             .padding(.vertical, normalizeHeight(7))
             .padding(.horizontal, normalizeWidth(10))

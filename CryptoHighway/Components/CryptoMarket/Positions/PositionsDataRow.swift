@@ -15,13 +15,13 @@ struct PositionsDataRow: View {
     var body: some View {
         HStack {
             Text(title)
-                .font(.dmSans(normalize(12), weight: .medium))
+                .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(valueColor)
             
             Spacer()
             
             Text(value)
-                .font(.dmSans(normalize(12), weight: .medium))
+                .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(valueColor)
         }
     }
@@ -35,7 +35,7 @@ struct PositionActionButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.dmSans(normalize(12), weight: isPrimary ? .medium : .regular))
+                .font(.inter(normalize(12), weight: isPrimary ? .medium : .regular))
                 .foregroundStyle(.colorTextDark)
                 .padding(.vertical, normalizeHeight(2))
                 .padding(.horizontal, isPrimary ? normalizeWidth(4) : 0)

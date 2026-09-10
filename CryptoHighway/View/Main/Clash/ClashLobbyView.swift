@@ -55,7 +55,7 @@ struct ClashLobbyView: View {
     private var baslik: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(AppLocale.t("clash.lobby.title"))
-                .font(.dmSans(normalize(11), weight: .semibold))
+                .font(.inter(normalize(11), weight: .semibold))
                 .tracking(1.2)
                 .foregroundStyle(.colorTextMutedDark2)
             Text(AppLocale.t("clash.lobby.subtitle"))
@@ -69,14 +69,14 @@ struct ClashLobbyView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(10)) {
             if vm.queue?.inQueue == true {
                 Text(AppLocale.t("clash.queue.searching"))
-                    .font(.dmSans(normalize(12), weight: .semibold))
+                    .font(.inter(normalize(12), weight: .semibold))
                     .foregroundStyle(.colorPrimary2)
                 // ⚠ ÖLÇÜLEN SAYI, TAHMİN DEĞİL.
                 Text(verbatim: "\(vm.queue?.waitedSeconds ?? 0)s · ±\(vm.queue?.windowPoints ?? 0)")
-                    .font(.dmSans(normalize(11), weight: .regular).monospacedDigit())
+                    .font(.inter(normalize(11), weight: .regular).monospacedDigit())
                     .foregroundStyle(.colorTextMutedDark2)
                 Text(AppLocale.t("clash.queue.window.reason"))
-                    .font(.dmSans(normalize(10), weight: .regular))
+                    .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .fixedSize(horizontal: false, vertical: true)
                 CustomButton(
@@ -87,7 +87,7 @@ struct ClashLobbyView: View {
                 )
             } else {
                 Text(AppLocale.t("clash.queue.idle"))
-                    .font(.dmSans(normalize(12), weight: .medium))
+                    .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                     .fixedSize(horizontal: false, vertical: true)
                 CustomButton(
@@ -112,7 +112,7 @@ struct ClashLobbyView: View {
     private var aktifMaclarBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("clash.active.title"))
-                .font(.dmSans(normalize(10), weight: .semibold))
+                .font(.inter(normalize(10), weight: .semibold))
                 .tracking(1.1)
                 .foregroundStyle(.colorTextMutedDark2)
             ForEach(vm.aktifMaclar, id: \.id) { m in
@@ -122,17 +122,17 @@ struct ClashLobbyView: View {
                 } label: {
                     HStack(spacing: normalizeWidth(8)) {
                         Text(AppLocale.t("clash.active.turn"))
-                            .font(.dmSans(normalize(11), weight: .medium))
+                            .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark2)
                         Text(verbatim: "\(m.turn)/6")
-                            .font(.dmSans(normalize(12), weight: .semibold).monospacedDigit())
+                            .font(.inter(normalize(12), weight: .semibold).monospacedDigit())
                             .foregroundStyle(.colorTextDark)
                         Spacer()
                         // 🔴 "SIRA SENDE" — sunucunun `youSubmitted`ı; istemci
                         // bunu HESAPLAMAZ, okur.
                         if !m.youSubmitted {
                             Text(AppLocale.t("clash.active.yourTurn"))
-                                .font(.dmSans(normalize(10), weight: .semibold))
+                                .font(.inter(normalize(10), weight: .semibold))
                                 .foregroundStyle(.colorPrimary2)
                         }
                     }
@@ -167,27 +167,27 @@ struct ClashLobbyView: View {
     private var siralamaBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("clash.ladder.title"))
-                .font(.dmSans(normalize(10), weight: .semibold))
+                .font(.inter(normalize(10), weight: .semibold))
                 .tracking(1.1)
                 .foregroundStyle(.colorTextMutedDark2)
             // ⚠ SIRALAMA SATIN ALINAMAZ — modun kendi tezi, ve boşluğun sebebi
             // aynı cümlede: koşulsuz, çünkü ikisi de her hâlde doğru.
             Text(AppLocale.t("clash.ladder.reason"))
-                .font(.dmSans(normalize(10), weight: .regular))
+                .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(Array(vm.ladder.prefix(20).enumerated()), id: \.element.id) { i, r in
                 HStack(spacing: normalizeWidth(8)) {
                     Text(verbatim: "\(i + 1)")
-                        .font(.dmSans(normalize(11), weight: .semibold).monospacedDigit())
+                        .font(.inter(normalize(11), weight: .semibold).monospacedDigit())
                         .foregroundStyle(.colorTextMutedDark2)
                         .frame(width: normalizeWidth(22), alignment: .leading)
                     Text(verbatim: String(r.userId.prefix(8)))
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextDark)
                     Spacer()
                     Text(verbatim: "\(r.points)")
-                        .font(.dmSans(normalize(12), weight: .semibold).monospacedDigit())
+                        .font(.inter(normalize(12), weight: .semibold).monospacedDigit())
                         .foregroundStyle(.colorPrimary2)
                 }
                 .padding(.vertical, normalizeHeight(4))
@@ -197,7 +197,7 @@ struct ClashLobbyView: View {
 
     private func hataSatiri(_ h: String) -> some View {
         Text(h)
-            .font(.dmSans(normalize(11), weight: .medium))
+            .font(.inter(normalize(11), weight: .medium))
             .foregroundStyle(.red)
             .fixedSize(horizontal: false, vertical: true)
     }

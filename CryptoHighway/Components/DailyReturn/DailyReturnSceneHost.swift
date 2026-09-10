@@ -336,7 +336,7 @@ struct DailyReturnSceneView: View {
                 .tracking(3)
 
             Text(headerTitle)
-                .font(.dmSans(normalize(22), weight: .bold))
+                .font(.inter(normalize(22), weight: .bold))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
         }

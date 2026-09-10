@@ -33,12 +33,12 @@ struct InsufficientBalanceSheet: View {
                     .padding(.top, normalizeHeight(35))
                 
                 Text(AppLocale.t("balance.title"))
-                    .font(.dmSans(normalize(16), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(45))
                 
                 Text(AppLocale.t("balance.body"))
-                    .font(.dmSans(normalize(14), weight: .regular))
+                    .font(.inter(normalize(14), weight: .regular))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(32))
@@ -57,7 +57,7 @@ struct InsufficientBalanceSheet: View {
                     .padding(.top, normalizeHeight(4))
 
                 Text(AppLocale.t("caravan.iapDisclaimer"))
-                    .font(.dmSans(normalize(9), weight: .medium))
+                    .font(.inter(normalize(9), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(16))
@@ -108,7 +108,7 @@ struct InsufficientBalanceSheet: View {
                             .foregroundStyle(Color.colorSurfaceDark3)
 
                         Text(isAddFunds ? ctaTitle : "BID/ASK")
-                            .font(.dmSans(normalize(14), weight: .bold))
+                            .font(.inter(normalize(14), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                     }
                 }

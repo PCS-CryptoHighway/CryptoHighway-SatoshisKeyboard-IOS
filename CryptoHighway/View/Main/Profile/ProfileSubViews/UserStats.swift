@@ -37,7 +37,7 @@ struct UserStats: View {
                     .padding(.top, normalizeHeight(12))
 
                     Text(AppLocale.t("stats.careerPerformance"))
-                        .font(.dmSans(normalize(20), weight: .bold))
+                        .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
                     // Game picker
@@ -144,7 +144,7 @@ struct UserStats: View {
                         .foregroundStyle(Color.brandGold)
                         .tracking(2)
                     Text(AppLocale.t("stats.careerBest"))
-                        .font(.dmSans(normalize(15), weight: .bold))
+                        .font(.inter(normalize(15), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                 }
                 Spacer()

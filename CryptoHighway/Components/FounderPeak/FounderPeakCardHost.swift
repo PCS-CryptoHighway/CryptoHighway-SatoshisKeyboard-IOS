@@ -172,7 +172,7 @@ private struct FounderPeakCardView: View {
         .foregroundStyle(Color(hex: "FACC15"))
 
         Text(pack.name)
-            .font(.dmSans(normalize(20), weight: .bold))
+            .font(.inter(normalize(20), weight: .bold))
             .foregroundStyle(.white)
 
         Text(FounderOfferViewModel.contentsLine(pack))

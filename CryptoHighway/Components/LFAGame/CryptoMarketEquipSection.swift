@@ -18,7 +18,7 @@ struct CryptoMarketEquipSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(10)) {
             Text("CRYPTO EQUIPMENT")
-                .font(.dmSans(normalize(11), weight: .bold))
+                .font(.inter(normalize(11), weight: .bold))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .tracking(1.5)
 

@@ -105,7 +105,7 @@ struct CustomBorderButton: View {
             ZStack {
 
                 Text(LocalizedStringKey(title))
-                    .font(.dmSans(16, weight: .bold))
+                    .font(.inter(16, weight: .bold))
                     .foregroundStyle(textColor)
                     .padding(.vertical, normalizeHeight(height))
                     .padding(.horizontal, normalizeWidth(width))

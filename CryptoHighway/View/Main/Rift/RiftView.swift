@@ -38,7 +38,7 @@ struct RiftView: View {
                 anahtarBlogu
                 if let h = vm.hata {
                     Text(h)
-                        .font(.dmSans(normalize(11), weight: .medium))
+                        .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(.red)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -67,7 +67,7 @@ struct RiftView: View {
     private var baslik: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(AppLocale.t("rift.title"))
-                .font(.dmSans(normalize(11), weight: .semibold))
+                .font(.inter(normalize(11), weight: .semibold))
                 .tracking(1.2)
                 .foregroundStyle(.colorTextMutedDark2)
             Text(AppLocale.t("rift.subtitle"))
@@ -80,7 +80,7 @@ struct RiftView: View {
     private var girisKarti: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(10)) {
             Text(AppLocale.t("rift.enter.reason"))
-                .font(.dmSans(normalize(11), weight: .medium))
+                .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
             CustomButton(
@@ -103,18 +103,18 @@ struct RiftView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(alignment: .lastTextBaseline, spacing: normalizeWidth(6)) {
                 Text(AppLocale.t("rift.depth"))
-                    .font(.dmSans(normalize(9), weight: .semibold))
+                    .font(.inter(normalize(9), weight: .semibold))
                     .tracking(1.0)
                     .foregroundStyle(.colorTextMutedDark2)
                 Text(verbatim: "\(s.depth)")
-                    .font(.dmSans(normalize(34), weight: .semibold).monospacedDigit())
+                    .font(.inter(normalize(34), weight: .semibold).monospacedDigit())
                     .foregroundStyle(.colorPrimary2)
                 Spacer()
                 // 🔴 SONRAKİ ANAHTAR — yoksa satır HİÇ ÇİZİLMEZ. "—" ya da 0
                 // yazmak, olmayan bir hedefi varmış gibi gösterirdi.
                 if let k = s.nextKeyDepth {
                     Text(String(format: AppLocale.t("rift.nextKey"), k))
-                        .font(.dmSans(normalize(10), weight: .semibold))
+                        .font(.inter(normalize(10), weight: .semibold))
                         .foregroundStyle(.colorTextMutedDark2)
                 }
             }
@@ -123,7 +123,7 @@ struct RiftView: View {
             ProgressView(value: Double(gecilen), total: Double(max(1, s.resistance)))
                 .tint(.colorPrimary2)
             Text(String(format: AppLocale.t("rift.remaining"), s.remaining, s.resistance))
-                .font(.dmSans(normalize(10), weight: .regular).monospacedDigit())
+                .font(.inter(normalize(10), weight: .regular).monospacedDigit())
                 .foregroundStyle(.colorTextMutedDark2)
         }
         .padding(normalizeWidth(14))
@@ -136,10 +136,10 @@ struct RiftView: View {
             // 🔴 İKİ SAYI AYRI: kadronun toplamı ve senin katkın. Birleştirmek,
             // co-op bir modu tek kişilikmiş gibi göstermek olurdu.
             Text(String(format: AppLocale.t("rift.crew"), s.activePlayers, s.pooled))
-                .font(.dmSans(normalize(11), weight: .medium).monospacedDigit())
+                .font(.inter(normalize(11), weight: .medium).monospacedDigit())
                 .foregroundStyle(.colorTextDark)
             Text(String(format: AppLocale.t("rift.yours"), s.yourMined))
-                .font(.dmSans(normalize(10), weight: .regular).monospacedDigit())
+                .font(.inter(normalize(10), weight: .regular).monospacedDigit())
                 .foregroundStyle(.colorTextMutedDark2)
         }
     }
@@ -159,7 +159,7 @@ struct RiftView: View {
                 // olduğunu okumalı — ve süre SUNUCUNUN söylediği süredir.
                 if vm.bekliyor {
                     Text(String(format: AppLocale.t("rift.mine.cooldown"), s.mineCooldownMs))
-                        .font(.dmSans(normalize(10), weight: .regular).monospacedDigit())
+                        .font(.inter(normalize(10), weight: .regular).monospacedDigit())
                         .foregroundStyle(.colorTextMutedDark2)
                 }
             } else {
@@ -172,7 +172,7 @@ struct RiftView: View {
             }
             // ⚠ GRIND GERÇEK KALIR: hızlandırıcı YOK ve bu yazılı.
             Text(AppLocale.t("rift.grind.honest"))
-                .font(.dmSans(normalize(10), weight: .regular))
+                .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -181,12 +181,12 @@ struct RiftView: View {
     private var anahtarBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(AppLocale.t("rift.keys.title"))
-                .font(.dmSans(normalize(10), weight: .semibold))
+                .font(.inter(normalize(10), weight: .semibold))
                 .tracking(1.1)
                 .foregroundStyle(.colorTextMutedDark2)
             // Sebep KOŞULSUZ — boş da dolu da doğru (Clash lobisinin dersi).
             Text(AppLocale.t("rift.keys.reason"))
-                .font(.dmSans(normalize(10), weight: .regular))
+                .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(vm.keys?.keys ?? [], id: \.earnedAt) { k in
@@ -195,7 +195,7 @@ struct RiftView: View {
                         .font(.system(size: normalize(9), weight: .semibold))
                         .foregroundStyle(.colorPrimary2)
                     Text(verbatim: k.tier)
-                        .font(.dmSans(normalize(11), weight: .semibold))
+                        .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
                     Spacer()
                 }

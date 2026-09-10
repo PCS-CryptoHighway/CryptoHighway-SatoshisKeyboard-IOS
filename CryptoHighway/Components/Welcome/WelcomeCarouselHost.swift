@@ -226,7 +226,7 @@ private struct WelcomeCarouselView: View {
                 .tracking(3)
 
             Text(title)
-                .font(.dmSans(normalize(24), weight: .bold))
+                .font(.inter(normalize(24), weight: .bold))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
 

@@ -54,7 +54,7 @@ struct ProfileItem: View {
                 .foregroundStyle(.colorTextMutedDark2)
 
             Text(LocalizedStringKey(itemTitle))
-                .font(.dmSans(normalize(16), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
             Spacer()
@@ -65,7 +65,7 @@ struct ProfileItem: View {
                     onAttach()
                 } label: {
                     Text("Attach")
-                        .font(.dmSans(normalize(12), weight: .bold))
+                        .font(.inter(normalize(12), weight: .bold))
                         .foregroundStyle(.colorBackgroundDark)
                         .padding(.vertical, normalizeHeight(2))
                         .padding(.horizontal, normalizeWidth(10))
@@ -138,11 +138,11 @@ struct ProfileItem: View {
         VStack {
             HStack {
                 Text("Balance")
-                    .font(.dmSans(normalize(16), weight: .medium))
+                    .font(.inter(normalize(16), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                 Spacer()
                 Text("\(TrueScale.exactAmount(userVM.wallet?.p1xBalance ?? "0")) P1X")
-                    .font(.dmSans(normalize(16), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .contentTransition(.numericText())
             }
@@ -150,13 +150,13 @@ struct ProfileItem: View {
 
             HStack {
                 Text("GOLD")
-                    .font(.dmSans(normalize(16), weight: .medium))
+                    .font(.inter(normalize(16), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                 Spacer()
                 Text(
                     "\(TrueScale.exact(userVM.goldItem?.availableQuantity ?? 0))"
                 )
-                .font(.dmSans(normalize(16), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .contentTransition(.numericText())
             }
@@ -253,11 +253,11 @@ struct ProfileItem: View {
                 // olduğunu burada da öğrenir, tam ekranda yeniden öğrenmez.
                 VStack(spacing: normalizeHeight(4)) {
                     Text(AppLocale.t("empty.inventory.title"))
-                        .font(.dmSans(normalize(12), weight: .regular))
+                        .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark2)
 
                     Text(AppLocale.t("empty.inventory.body"))
-                        .font(.dmSans(normalize(12), weight: .regular))
+                        .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark2)
                         .multilineTextAlignment(.center)
                 }
@@ -315,11 +315,11 @@ struct ProfileItem: View {
                 // sonraki yüzey onu yeniden kullanır).
                 VStack {
                     Text(LocalizedStringKey("friends.empty.title"))
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
 
                     Text(LocalizedStringKey("friends.empty.reason"))
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                         .multilineTextAlignment(.center)
                         .padding(.top, normalizeHeight(4))
@@ -363,11 +363,11 @@ struct ProfileItem: View {
                 // onu vermiyordu, nokta-anahtar veriyor.
                 VStack {
                     Text(AppLocale.t("notif.list.empty.title"))
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
 
                     Text(AppLocale.t("notif.list.empty.body"))
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                         .multilineTextAlignment(.center)
                         .padding(.top, normalizeHeight(4))

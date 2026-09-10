@@ -50,12 +50,12 @@ struct InfoCloseSheet: View {
             
                 VStack(spacing: 0){
                     Text("Harvest Profits")
-                        .font(.dmSans(normalize(20), weight: .bold))
+                        .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                         .padding(.top, normalizeHeight(32))
                     
                     Text("No profits available to harvest right now.")
-                        .font(.dmSans(normalize(16), weight: .regular))
+                        .font(.inter(normalize(16), weight: .regular))
                         .foregroundStyle(.colorTextDark)
                         .padding(.top, normalizeHeight(32))
                     

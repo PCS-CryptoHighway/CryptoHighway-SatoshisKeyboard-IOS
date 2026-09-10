@@ -77,7 +77,7 @@ struct InventoryPageItem: View {
 
                 HStack(spacing: normalizeWidth(6)) {
                     Text(title)
-                        .font(.dmSans(normalize(14), weight: .medium))
+                        .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(tierInfo?.tier.nameColor ?? .colorTextDark)
                         .lineLimit(1)
                     Text("×\(quantity)")
@@ -116,7 +116,7 @@ struct InventoryPageItem: View {
                 }
 
                 Text(description)
-                    .font(.dmSans(normalize(12), weight: .regular))
+                    .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
                     .lineLimit(2)
 

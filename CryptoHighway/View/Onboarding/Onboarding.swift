@@ -39,7 +39,7 @@ struct Onboarding: View {
                             onFinished()
                         }
                         .buttonStyle(ScaleButtonStyle())   // 12.1 · atla — ikincil; çıkış ucuz kalır
-                        .font(.dmSans(14, weight: .medium))
+                        .font(.inter(14, weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
                         .padding(.trailing, normalizeWidth(20))
                         .padding(.top, normalizeHeight(16))
@@ -137,12 +137,12 @@ struct Onboarding: View {
                     .tracking(2.5)
 
                 Text("CryptoHighway")
-                    .font(.dmSans(34, weight: .bold))
+                    .font(.inter(34, weight: .bold))
                     .foregroundStyle(Color.brandCyan)
 
                 // Plan §60 PASS 11 — "Build" not "Forge" (TR fallback'i önler).
                 Text(AppLocale.t("onboarding.s1.tagline"))
-                    .font(.dmSans(18, weight: .medium))
+                    .font(.inter(18, weight: .medium))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
             }
@@ -169,7 +169,7 @@ struct Onboarding: View {
                 Text(AppLocale.t("onboarding.s1.promise.discipline"))
                 Text(AppLocale.t("onboarding.s1.promise.identity"))
             }
-            .font(.dmSans(15, weight: .medium))
+            .font(.inter(15, weight: .medium))
             .foregroundStyle(.colorTextDark.opacity(0.9))
             .multilineTextAlignment(.center)
             .padding(.horizontal, normalizeWidth(28))
@@ -179,7 +179,7 @@ struct Onboarding: View {
             // Güven eşiği bu ekranda ZATEN 7/10 — o yüzden cümle korunur,
             // yalnız kanonik hâline getirilir.
             Text(AppLocale.t("onboarding.s1.position"))
-                .font(.dmSans(13, weight: .regular))
+                .font(.inter(13, weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.55))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(28))
@@ -213,11 +213,11 @@ struct Onboarding: View {
                     .tracking(2.5)
 
                 Text("Laser Focus Again")
-                    .font(.dmSans(28, weight: .bold))
+                    .font(.inter(28, weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
                 Text(AppLocale.t("onboarding.s2.subtitle"))
-                    .font(.dmSans(15, weight: .medium))
+                    .font(.inter(15, weight: .medium))
                     .foregroundStyle(Color.brandCyan)
             }
 
@@ -257,11 +257,11 @@ struct Onboarding: View {
                     .tracking(2.5)
 
                 Text(AppLocale.t("onboarding.s3.title"))
-                    .font(.dmSans(28, weight: .bold))
+                    .font(.inter(28, weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
                 Text(AppLocale.t("onboarding.s3.subtitle"))
-                    .font(.dmSans(15, weight: .medium))
+                    .font(.inter(15, weight: .medium))
                     .foregroundStyle(Color.tierAncient)
             }
 
@@ -303,11 +303,11 @@ struct Onboarding: View {
                     .tracking(2.5)
 
                 Text("Quantum Reforge")
-                    .font(.dmSans(28, weight: .bold))
+                    .font(.inter(28, weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
                 Text(AppLocale.t("onboarding.forge.subtitle"))
-                    .font(.dmSans(15, weight: .medium))
+                    .font(.inter(15, weight: .medium))
                     .foregroundStyle(Color.tierAncient)
             }
 
@@ -340,7 +340,7 @@ struct Onboarding: View {
                     .foregroundStyle(.colorTextDark.opacity(0.55))
                     .tracking(3)
                 Text(AppLocale.t("onboarding.s4.title"))
-                    .font(.dmSans(26, weight: .bold))
+                    .font(.inter(26, weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
             }
@@ -356,7 +356,7 @@ struct Onboarding: View {
             .padding(.top, normalizeHeight(6))
 
             Text(AppLocale.t("onboarding.oath.note"))
-                .font(.dmSans(11, weight: .medium))
+                .font(.inter(11, weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(32))
@@ -402,7 +402,7 @@ struct Onboarding: View {
                     .foregroundStyle(set.accent)
                     .tracking(2)
                 Text(set.doctrineLine)
-                    .font(.dmSans(11.5, weight: .medium))
+                    .font(.inter(11.5, weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -450,7 +450,7 @@ struct Onboarding: View {
             // Hüküm süpürmesi: literal String localize edilmiyordu — anahtar
             // lookup'ına çevrildi (anahtar yoksa EN literal aynen görünür).
             Text(LocalizedStringKey(text))
-                .font(.dmSans(14, weight: .medium))
+                .font(.inter(14, weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

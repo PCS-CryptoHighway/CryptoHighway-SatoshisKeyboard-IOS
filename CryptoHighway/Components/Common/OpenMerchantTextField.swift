@@ -13,14 +13,14 @@ struct OpenMerchantTextField: View {
     var body: some View {
         HStack{
             Text(LocalizedStringKey(title))
-                .font(.dmSans(normalize(20), weight: .bold))
+                .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             
             Spacer()
             
             TextField("", text: $text)
                 .frame(width: normalizeWidth(145), height: normalizeHeight(40))
-                .font(.dmSans(normalize(10), weight: .bold))
+                .font(.inter(normalize(10), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.horizontal, normalizeWidth(10))
                 .background(

@@ -52,7 +52,7 @@ struct WorldChatView: View {
 
                 // ⚠ MODERASYON NOTU HER ZAMAN GÖRÜNÜR — görünmeyen koruma yok.
                 Text(AppLocale.t("chat.moderation.note"))
-                    .font(.dmSans(normalize(10), weight: .regular))
+                    .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, normalizeWidth(16))
@@ -61,7 +61,7 @@ struct WorldChatView: View {
                 if !vm.bagli {
                     // DÜRÜST BAĞLANTI HÂLİ: sayı uydurulmaz, durum söylenir.
                     Text(AppLocale.t("chat.offline"))
-                        .font(.dmSans(normalize(11), weight: .medium))
+                        .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
                         .padding(.top, normalizeHeight(6))
                 }
@@ -115,11 +115,11 @@ struct WorldChatView: View {
             // ⚠ Ad SUNUCUDAN gelir; gelmiyorsa kimliğin ilk 8 hanesi.
             // Uydurma takma ad ÜRETİLMEZ — olmayan bir kişi gösterirdi.
             Text(verbatim: m.senderId == benimId ? "•" : m.displayName)
-                .font(.dmSans(normalize(9), weight: .semibold))
+                .font(.inter(normalize(9), weight: .semibold))
                 .foregroundStyle(.colorTextMutedDark2)
             // ⚠ `verbatim:` — oyuncu metni ÇEVİRİ ANAHTARI DEĞİLDİR.
             Text(verbatim: m.body)
-                .font(.dmSans(normalize(13), weight: .medium))
+                .font(.inter(normalize(13), weight: .medium))
                 .foregroundStyle(.colorTextDark)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -138,18 +138,18 @@ struct WorldChatView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             if let hata = vm.gonderimHatasi {
                 Text(hata)
-                    .font(.dmSans(normalize(11), weight: .medium))
+                    .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.red)
             }
             if let sonuc = vm.moderasyonSonucu {
                 Text(sonuc)
-                    .font(.dmSans(normalize(11), weight: .medium))
+                    .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorPrimary2)
             }
 
             HStack(spacing: normalizeWidth(8)) {
                 TextField(AppLocale.t("chat.placeholder"), text: $vm.taslak, axis: .vertical)
-                    .font(.dmSans(normalize(13), weight: .medium))
+                    .font(.inter(normalize(13), weight: .medium))
                     .foregroundStyle(.colorTextDark)
                     .focused($yaziyor)
                     .lineLimit(1...3)
@@ -166,7 +166,7 @@ struct WorldChatView: View {
                     vm.gonder()
                 } label: {
                     Text(AppLocale.t("chat.send"))
-                        .font(.dmSans(normalize(11), weight: .semibold))
+                        .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(
                             vm.taslak.trimmingCharacters(in: .whitespaces).isEmpty
                                 ? .colorTextMutedDark2 : .colorPrimary2
@@ -189,7 +189,7 @@ struct WorldChatView: View {
     private func moderasyonSayfasi(_ m: ChatMessage) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(verbatim: m.body)
-                .font(.dmSans(normalize(13), weight: .medium))
+                .font(.inter(normalize(13), weight: .medium))
                 .foregroundStyle(.colorTextDark)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -214,7 +214,7 @@ struct WorldChatView: View {
             )
 
             Text(AppLocale.t("chat.moderation.note"))
-                .font(.dmSans(normalize(10), weight: .regular))
+                .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
         }

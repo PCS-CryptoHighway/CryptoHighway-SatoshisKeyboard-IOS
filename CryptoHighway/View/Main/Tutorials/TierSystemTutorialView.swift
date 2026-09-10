@@ -93,7 +93,7 @@ struct TierSystemTutorialView: View {
     private var header: some View {
         HStack {
             Text(LocalizedStringKey("tier.tut.title"))
-                .font(.dmSans(normalize(22), weight: .bold))
+                .font(.inter(normalize(22), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Spacer()
             // his:[YOK] — eğitim sheet'i kapatma.
@@ -160,7 +160,7 @@ struct TierSystemTutorialView: View {
                                 .stroke(tier.color, lineWidth: 2)
                         )
                     Text(tier.name.prefix(1))
-                        .font(.dmSans(normalize(22), weight: .black))
+                        .font(.inter(normalize(22), weight: .black))
                         .foregroundStyle(tier.color)
                 }
 

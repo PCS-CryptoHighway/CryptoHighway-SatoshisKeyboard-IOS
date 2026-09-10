@@ -130,7 +130,7 @@ struct LFAEquipmentSection: View {
                     // + zımni vaatti — SideMenu hüküm 5 ile aynı sınıf: SEALED.
                     if isDisabled {
                         Text("SEALED")
-                            .font(.dmSans(normalize(7), weight: .black))
+                            .font(.inter(normalize(7), weight: .black))
                             .foregroundStyle(.colorBackgroundDark)
                             .padding(.horizontal, normalizeWidth(4))
                             .padding(.vertical, 1)
@@ -157,13 +157,13 @@ struct LFAEquipmentSection: View {
                 // Sıfır glifi yerine ileri bakan hedef / durum kelimesi.
                 if isComplete {
                     Text(paragon > 0 ? "P.\(paragon)" : "COMPLETE")
-                        .font(.dmSans(normalize(paragon > 0 ? 9 : 8), weight: .bold))
+                        .font(.inter(normalize(paragon > 0 ? 9 : 8), weight: .bold))
                         .foregroundStyle(Color(hex: frameColor))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 } else {
                     Text(equippedCount > 0 ? "\(equippedCount)/3" : ZeroLaw.toTarget(3))
-                        .font(.dmSans(normalize(9), weight: .bold))
+                        .font(.inter(normalize(9), weight: .bold))
                         .foregroundStyle(accent.opacity(0.7))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)

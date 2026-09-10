@@ -22,7 +22,7 @@ struct SearchField: View {
                 text: $searchText,
                 prompt: Text("Search...").foregroundStyle(.colorTextDark)
             )
-            .font(.dmSans(normalize(14), weight: .regular))
+            .font(.inter(normalize(14), weight: .regular))
             .foregroundStyle(.colorTextDark)
         }
         .padding(.leading, normalizeWidth(16))

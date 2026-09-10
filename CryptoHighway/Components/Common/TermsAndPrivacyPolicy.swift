@@ -49,7 +49,7 @@ struct TermsAndPrivacyPolicy: View {
         VStack(spacing: 4) { 
             // 1. Satır: "By using CryptoHighway..."
             Text(LocalizedStringKey(firstText))
-                .font(.dmSans(12, weight: .regular))
+                .font(.inter(12, weight: .regular))
                 .foregroundStyle(.colorTextDark)
             
             // 2. Satır: Linklerin olduğu kısım
@@ -57,7 +57,7 @@ struct TermsAndPrivacyPolicy: View {
                 
                 // TERMS BUTONU
                 Text(LocalizedStringKey(terms))
-                    .font(.dmSans(12, weight: .bold))
+                    .font(.inter(12, weight: .bold))
                     .foregroundStyle(.colorPrimary1)
                     // his:[YOK] — tip ÇAĞRISIZ (yukarıdaki mühür): bu dokunuş hiç yaşanmıyor.
                     .onTapGesture {
@@ -67,12 +67,12 @@ struct TermsAndPrivacyPolicy: View {
                 
                 // " and "
                 Text(LocalizedStringKey(and))
-                    .font(.dmSans(12, weight: .regular))
+                    .font(.inter(12, weight: .regular))
                     .foregroundStyle(.colorTextDark)
                 
                 // PRIVACY POLICY BUTONU
                 Text(LocalizedStringKey(privacyPolicy))
-                    .font(.dmSans(12, weight: .bold))
+                    .font(.inter(12, weight: .bold))
                     .foregroundStyle(.colorPrimary1)
                     // his:[YOK] — tip ÇAĞRISIZ (yukarıdaki mühür): bu dokunuş hiç yaşanmıyor.
                     .onTapGesture {

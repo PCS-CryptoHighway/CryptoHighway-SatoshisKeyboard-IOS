@@ -29,7 +29,7 @@ struct ExpandablePicker: View {
             // Tek satır + minimumScaleFactor: uzun başlık daralır, iki kutu
             // aynı yükseklikte kalır.
             Text(title)
-                .font(.dmSans(normalize(14), weight: .bold))
+                .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

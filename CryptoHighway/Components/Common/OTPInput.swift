@@ -56,7 +56,7 @@ struct OTPInput: View {
 
                     ZStack {
                         Text(ch.isEmpty ? " " : ch)
-                            .font(.dmSans(24, weight: .bold))
+                            .font(.inter(24, weight: .bold))
                             .foregroundStyle(.colorTextDark)
                     }
                     .frame(width: cellW, height: cellH)

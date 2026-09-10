@@ -100,7 +100,7 @@ struct UnderlineSegmentedPickerWithoutFrame: View {
                 } label: {
                     Text(LocalizedStringKey(items[i]))
                         .font(
-                            .dmSans(
+                            .inter(
                                 normalize(16),
                                 weight: selection == i ? .bold : .regular
                             )
@@ -156,7 +156,7 @@ struct ScrollableUnderlinePicker: View {
                         VStack(spacing: normalizeWidth(6)) {
                             Text(LocalizedStringKey(items[index]))
                                 .font(
-                                    .dmSans(
+                                    .inter(
                                         normalize(16),
                                         weight: selection == index
                                             ? .bold : .medium

@@ -20,7 +20,7 @@ struct OAuthReauthSheet: View {
     var body: some View {
         VStack(spacing: 24) {
             Text("Re-authenticate")
-                .font(.dmSans(normalize(18), weight: .bold))
+                .font(.inter(normalize(18), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(32))
 

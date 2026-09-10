@@ -43,7 +43,7 @@ struct SecondaryTextButton: View {
         } label: {
             Text(text)
                 .foregroundStyle(.colorBackgroundDark)
-                .font(.dmSans(normalize(16), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .lineLimit(1)
                 .frame(width: normalizeWidth(90))
                 .padding(.horizontal, normalizeWidth(10))

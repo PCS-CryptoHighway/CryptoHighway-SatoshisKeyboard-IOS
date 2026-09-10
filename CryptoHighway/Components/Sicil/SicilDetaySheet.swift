@@ -93,7 +93,7 @@ struct SicilDetaySheet: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             // i18n:[K] 2026-09-10 — SUNUCUNUN CÜMLESİ — modelin kendi notu: "İstemci burada metin ÜRETMEZ". Çok dilli sicil sunucu tarafı bir kalemdir.
             Text(satir.ad)
-                .font(.dmSans(normalize(20), weight: .bold))
+                .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .fixedSize(horizontal: false, vertical: true)
 

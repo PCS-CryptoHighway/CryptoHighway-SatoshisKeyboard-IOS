@@ -137,10 +137,10 @@ struct AccountInfo: View {
                                     .foregroundStyle(Color.brandCyan)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(LocalizedStringKey("guest.link.rowTitle"))
-                                        .font(.dmSans(normalize(13), weight: .bold))
+                                        .font(.inter(normalize(13), weight: .bold))
                                         .foregroundStyle(.colorTextDark)
                                     Text(LocalizedStringKey("guest.link.rowBody"))
-                                        .font(.dmSans(normalize(11), weight: .regular))
+                                        .font(.inter(normalize(11), weight: .regular))
                                         .foregroundStyle(.colorTextDark.opacity(0.55))
                                         .multilineTextAlignment(.leading)
                                 }
@@ -212,7 +212,7 @@ struct AccountInfo: View {
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(LocalizedStringKey("namecolor.row.title"))
-                                    .font(.dmSans(normalize(14), weight: .bold))
+                                    .font(.inter(normalize(14), weight: .bold))
                                     .foregroundStyle(.colorTextDark)
                                 Text(LocalizedStringKey("namecolor.row.body"))
                                     .font(.inter(normalize(11), weight: .medium))
@@ -249,7 +249,7 @@ struct AccountInfo: View {
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(AppLocale.t("account.seatShare.title"))
-                                .font(.dmSans(normalize(14), weight: .bold))
+                                .font(.inter(normalize(14), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                             Text(AppLocale.t("account.seatShare.body"))
                                 .font(.inter(normalize(11), weight: .medium))
@@ -283,10 +283,10 @@ struct AccountInfo: View {
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Disclaimer")
-                                .font(.dmSans(normalize(14), weight: .bold))
+                                .font(.inter(normalize(14), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                             Text("Virtual-only currencies, no real money, deterministic Reforge path")
-                                .font(.dmSans(normalize(11), weight: .regular))
+                                .font(.inter(normalize(11), weight: .regular))
                                 .foregroundStyle(.colorTextDark.opacity(0.55))
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
@@ -326,10 +326,10 @@ struct AccountInfo: View {
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Sign out / Delete account")
-                                .font(.dmSans(normalize(14), weight: .bold))
+                                .font(.inter(normalize(14), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                             Text("End your session or permanently delete your account.")
-                                .font(.dmSans(normalize(11), weight: .regular))
+                                .font(.inter(normalize(11), weight: .regular))
                                 .foregroundStyle(.colorTextDark.opacity(0.55))
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
@@ -663,21 +663,21 @@ struct AccountInfo: View {
             }
             // NE OLDU + NE YAPILACAK — tek cümle, vaat yok.
             Text(AppLocale.t("account.email.unverified.body"))
-                .font(.dmSans(normalize(11), weight: .regular))
+                .font(.inter(normalize(11), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
 
             if let hata = dogrulamaHatasi {
                 // Hata metni SEBEBİ söyler; "bir hata oluştu" demez.
                 Text(hata)
-                    .font(.dmSans(normalize(11), weight: .medium))
+                    .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.colorError)
                     .fixedSize(horizontal: false, vertical: true)
             } else if dogrulamaGonderildi {
                 // ⚠ "Gönderildi" TESLİM KANITI DEĞİLDİR — bu deponun kayıtlı
                 // dersi. Metin de öyle söylüyor: kutunu kontrol et, dön.
                 Text(AppLocale.t("account.email.verification.sent"))
-                    .font(.dmSans(normalize(11), weight: .medium))
+                    .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(Color.brandCyan)
                     .fixedSize(horizontal: false, vertical: true)
             }

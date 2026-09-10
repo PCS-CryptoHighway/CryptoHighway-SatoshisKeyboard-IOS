@@ -24,14 +24,14 @@ struct CustomRoundedTextField: View {
             // Custom placeholder
             if value.isEmpty {
                 Text(placeholder)
-                    .font(.dmSans(normalize(12), weight: .regular))
+                    .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity, alignment: alignment)
             }
 
             HStack(spacing: normalizeWidth(4)) {
                 TextField("", text: $value)
-                    .font(.dmSans(normalize(12), weight: .regular))
+                    .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(textAlignment)
                     // .decimalPad — fiyat ve amount girişleri için doğru tip;
@@ -58,7 +58,7 @@ struct CustomRoundedTextField: View {
 
                 if let suffix {
                     Text(suffix)
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
                         .padding(.trailing, normalizeWidth(2))
                         .allowsHitTesting(false)

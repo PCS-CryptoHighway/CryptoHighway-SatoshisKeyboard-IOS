@@ -27,7 +27,7 @@ struct Score: View {
                     .foregroundStyle(color ?? .colorTextMutedDark2)
                 
                 Text(number)
-                    .font(.dmSans(normalize(12), weight: .regular))
+                    .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(textColor ?? .colorTextDark)
                     .padding(.trailing, normalizeWidth(4))
                 

@@ -6,10 +6,9 @@ import SwiftUI
 // (`.system(design: .monospaced)` = SF Mono) RDL kimliğinin çekirdeği,
 // ayrı katman — bu helper'a girmez, dokunulmaz.
 extension Font {
-    /// DM Sans çağrıları Inter'e delege — tek tutarlı gövde dili.
-    static func dmSans(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-        inter(size, weight: weight)
-    }
+    // 13.7 (2026-09-10): `dmSans()` aliası KALDIRILDI — 431 çağrı `.inter(`e taşındı,
+    // 7 DMSans .ttf ve Info.plist kayıtları paketten çıktı (kodda hiç yüklenmiyordu).
+    // Nöbet: tools/numbers/olu_font_guard.py (plist ↔ disk ↔ Font.custom).
 
     static func inter(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         switch weight {

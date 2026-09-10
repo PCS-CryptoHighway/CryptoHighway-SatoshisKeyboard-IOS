@@ -189,7 +189,7 @@ struct LFATutorialView: View {
                 // Header
                 HStack {
                     Text(AppLocale.t("How to Play"))
-                        .font(.dmSans(normalize(22), weight: .bold))
+                        .font(.inter(normalize(22), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     Spacer()
                     // his:[YOK]

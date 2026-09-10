@@ -133,7 +133,7 @@ struct IdentityClaimSheet: View {
 
             if isFirstNaming {
                 Text(LocalizedStringKey("identity.claim.freeNote"))
-                    .font(.dmSans(normalize(11), weight: .medium))
+                    .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(10))

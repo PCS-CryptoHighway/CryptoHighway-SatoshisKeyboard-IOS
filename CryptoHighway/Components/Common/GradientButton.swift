@@ -15,7 +15,7 @@ struct GradientButton: View {
     var body: some View {
         Button(action: action) {
             Text(LocalizedStringKey(title))
-                .font(.dmSans(16, weight: .bold))
+                .font(.inter(16, weight: .bold))
                 .foregroundStyle(.colorBackgroundDark)
                 .frame(
                     width: normalizeWidth(350),

@@ -19,7 +19,7 @@ struct LFASelectionCard<T: Hashable>: View {
             
             // BAŞLIK KISMI
             Text(title)
-                .font(.dmSans(normalize(12), weight: .bold))
+                .font(.inter(normalize(12), weight: .bold))
                 .foregroundStyle(.colorTextMutedDark2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, normalizeHeight(8))
@@ -36,7 +36,7 @@ struct LFASelectionCard<T: Hashable>: View {
                     } label: {
                         HStack {
                             Text(titleProvider(option))
-                                .font(.dmSans(normalize(14), weight: .medium))
+                                .font(.inter(normalize(14), weight: .medium))
                                 .foregroundStyle(
                                     selection == option ? .colorPrimary1 : .colorTextDark
                                 )

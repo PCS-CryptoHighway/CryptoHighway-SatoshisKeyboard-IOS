@@ -213,7 +213,7 @@ struct VIPStatusView: View {
             Text(text)
                 .foregroundStyle(.colorTextDark)
         }
-        .font(.dmSans(normalize(size), weight: .bold))
+        .font(.inter(normalize(size), weight: .bold))
     }
 
     /// Court standing — taht bireysel VIP-puanını gösterir; bu satır onun üstüne
@@ -508,7 +508,7 @@ struct VIPStatusView: View {
                 .font(.system(size: normalize(34), weight: .bold))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
             Text("Sealed.")
-                .font(.dmSans(normalize(16), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Text(AppLocale.t("vip.sealed.body"))
                 .font(.inter(normalize(12), weight: .medium))

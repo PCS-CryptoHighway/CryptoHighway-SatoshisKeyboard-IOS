@@ -161,7 +161,7 @@ struct SignalLeaderboardSheet: View {
                     .frame(width: normalizeWidth(28), height: normalizeWidth(28))
                 if entry.rank > 3 {
                     Text("\(entry.rank)")
-                        .font(.dmSans(normalize(14), weight: .bold))
+                        .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark.opacity(0.7))
                 }
             }

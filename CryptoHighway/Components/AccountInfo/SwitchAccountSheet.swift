@@ -43,7 +43,7 @@ struct SwitchAccountSheet: View {
                 showMemberSignOutConfirm = true
             } label: {
                 Text("Logout")
-                    .font(.dmSans(normalize(16), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.vertical, normalizeHeight(16))
                     .background(
@@ -64,7 +64,7 @@ struct SwitchAccountSheet: View {
                 deleteAccount()
             } label: {
                 Text("Delete Account")
-                    .font(.dmSans(normalize(16), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorError)
                     .padding(.vertical, normalizeHeight(16))
                     .background(

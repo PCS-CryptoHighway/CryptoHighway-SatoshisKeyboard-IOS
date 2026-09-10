@@ -170,7 +170,7 @@ struct LiveEventDetailView: View {
                             .blur(radius: normalize(11))
                     )
                 Text(detail.title)
-                    .font(.dmSans(normalize(20), weight: .bold))
+                    .font(.inter(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
                 Text(headerTiming(detail))

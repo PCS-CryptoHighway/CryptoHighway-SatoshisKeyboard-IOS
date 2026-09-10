@@ -22,7 +22,7 @@
                         .foregroundStyle(selected ? .colorSurfaceDark4 : .colorSurfaceDark)
                     
                     Text(LocalizedStringKey(name))
-                        .font(.dmSans(normalize(12), weight: .regular))
+                        .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextDark)
                 }
             }

@@ -1,0 +1,12 @@
+M0 (temiz)                                   exit=0  ✅ ÖLÜ FONT — plist 18 font · disk 18 dosya · kodda istenen aile Inter18pt · alias 0
+✅ MF1 · plist'e diskte olmayan DMSans kaydı     exit=1 (beklenen 1)
+    ✕ Y1 plist'te kayıtlı ama diskte YOK: DMSans-Bold.ttf
+✅ MF2 · kayıtlı ama kodda istenmeyen font       exit=1 (beklenen 1)
+    ✕ Y2 ÖLÜ FONT: Zz-Regular.ttf pakete giriyor, kodda `Font.custom("Zz…")` isteyen yok
+✅ MF3 · diskte plist'siz font                   exit=1 (beklenen 1)
+    ✕ Y3 diskte var, plist'te kayıtsız (pakete girer, yüklenmez): Zz-Regular.ttf
+✅ MF4 · `.dmSans(` aliası geri gelir            exit=1 (beklenen 1)
+    ✕ Y4 `.dmSans(` aliası geri geldi: 1 çağrı
+✅ KONTROL · yorum değişir                       exit=0 (beklenen 0)
+
+GERİ YAZILDI → M0 exit=0 · dosyalar yedekle bire bir: True

@@ -170,25 +170,25 @@ extension Signal {
                 // "Pozisyonun yok" ≠ "yükleyemedik".
                 VStack(spacing: normalizeHeight(8)) {
                     Text(AppLocale.t("signal.positions.loadFail"))
-                        .font(.dmSans(normalize(15), weight: .semibold))
+                        .font(.inter(normalize(15), weight: .semibold))
                         .foregroundStyle(.colorError)
                         .multilineTextAlignment(.center)
                     Button(AppLocale.t("common.retry")) {
                         signalVM.positionsError = nil
                         signalVM.fetchSignalPositions()
                     }
-                    .font(.dmSans(normalize(13), weight: .semibold))
+                    .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(.colorPrimary1)
                 }
                 .padding(.vertical, normalizeHeight(16))
             } else if !signalVM.isPositionsLoading {
                 Text(LocalizedStringKey("signal.empty.title"))
-                    .font(.dmSans(normalize(20), weight: .bold))
+                    .font(.inter(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(16))
 
                 Text(LocalizedStringKey("signal.empty.reason"))
-                    .font(.dmSans(normalize(14), weight: .regular))
+                    .font(.inter(normalize(14), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .padding(.top, normalizeHeight(16))
                     .padding(.bottom, normalizeHeight(16))
@@ -203,7 +203,7 @@ extension Signal {
                     .padding(.top, normalizeHeight(10))
 
                 Text(signalVM.signalData?.marketTrend ?? "No Trend")
-                    .font(.dmSans(normalize(14), weight: .bold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(20))
 

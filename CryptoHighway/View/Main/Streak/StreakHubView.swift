@@ -441,7 +441,7 @@ struct StreakHubView: View {
                 .foregroundStyle(StreakPalette.laserCyan.opacity(0.7))
             if eligible == true {
                 Text(LocalizedStringKey(broken ? "streak.reward.restart" : "streak.reward.tomorrow"))
-                    .font(.dmSans(normalize(11), weight: .medium))
+                    .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(StreakPalette.textMuted)
                 Text(verbatim: "+\(rewardK)K P1X")
                     .font(.inter(normalize(11), weight: .bold))
@@ -450,7 +450,7 @@ struct StreakHubView: View {
                 // Uygun DEĞİL ya da bilinmiyor: zincirin saydığı DOĞRU, ödemenin
                 // beklediği DOĞRU — sayı yok, çünkü sayı bu hesaba ödenmeyecek.
                 Text(LocalizedStringKey("streak.reward.pending"))
-                    .font(.dmSans(normalize(11), weight: .medium))
+                    .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(StreakPalette.textMuted)
             }
         }
@@ -898,7 +898,7 @@ struct StreakHubView: View {
             .frame(height: normalize(56))
 
             Text(String(format: AppLocale.t("streak.frame.dayPlus"), Self.girisGunu(tier)))
-                .font(.dmSans(normalize(8), weight: .bold))
+                .font(.inter(normalize(8), weight: .bold))
                 .foregroundStyle(
                     isCurrent
                         ? tier.accentColor

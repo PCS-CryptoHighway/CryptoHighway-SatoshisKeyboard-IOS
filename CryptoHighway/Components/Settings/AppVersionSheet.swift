@@ -17,11 +17,11 @@ struct AppVersionSheet: View {
                 HStack {
                     VStack(alignment: .leading) {
                         Text("App Version")
-                            .font(.dmSans(normalize(24), weight: .bold))
+                            .font(.inter(normalize(24), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                         
                         Text("App Information")
-                            .font(.dmSans(normalize(16), weight: .regular))
+                            .font(.inter(normalize(16), weight: .regular))
                             .foregroundStyle(.colorTextMutedDark)
                     }
                     
@@ -31,13 +31,13 @@ struct AppVersionSheet: View {
                 
                 HStack{
                     Text("Version")
-                        .font(.dmSans(normalize(16), weight: .medium))
+                        .font(.inter(normalize(16), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                     
                     Spacer()
                     
                     Text(appInfoVM.localVersionDisplay)
-                        .font(.dmSans(normalize(16), weight: .medium))
+                        .font(.inter(normalize(16), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                 }
                 .padding(.top, normalizeHeight(32))
@@ -49,13 +49,13 @@ struct AppVersionSheet: View {
                 
                 HStack{
                     Text("Build Number")
-                        .font(.dmSans(normalize(16), weight: .medium))
+                        .font(.inter(normalize(16), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                     
                     Spacer()
                     
                     Text(appInfoVM.localBuildNumber)
-                        .font(.dmSans(normalize(16), weight: .medium))
+                        .font(.inter(normalize(16), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                 }
                 .padding(.top, normalizeHeight(32))
@@ -67,13 +67,13 @@ struct AppVersionSheet: View {
                 
                 HStack{
                     Text("Platform")
-                        .font(.dmSans(normalize(16), weight: .medium))
+                        .font(.inter(normalize(16), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                     
                     Spacer()
                     
                     Text(appInfoVM.localPlatformName)
-                        .font(.dmSans(normalize(16), weight: .medium))
+                        .font(.inter(normalize(16), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                 }
                 .padding(.top, normalizeHeight(32))

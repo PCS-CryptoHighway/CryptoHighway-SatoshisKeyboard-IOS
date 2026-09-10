@@ -14,7 +14,7 @@ struct PageTitle: View {
     var horizontal: Bool = false
     var body: some View {
         Text(LocalizedStringKey(title))
-            .font(.dmSans(normalize(fontSize), weight: .semibold))
+            .font(.inter(normalize(fontSize), weight: .semibold))
             .foregroundStyle(LinearGradient(colors: colors, startPoint: horizontal ? .leading : .top, endPoint: horizontal ? .trailing : .bottom))
     }
 }

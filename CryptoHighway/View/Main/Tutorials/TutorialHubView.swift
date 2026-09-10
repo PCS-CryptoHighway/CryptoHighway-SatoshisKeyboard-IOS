@@ -81,7 +81,7 @@ struct TutorialHubView: View {
                             .shadow(color: Color.brandCyan.glowShadow(), radius: normalize(3))
                     }
                     Text("How to Play")
-                        .font(.dmSans(normalize(22), weight: .bold))
+                        .font(.inter(normalize(22), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     Spacer()
                 }

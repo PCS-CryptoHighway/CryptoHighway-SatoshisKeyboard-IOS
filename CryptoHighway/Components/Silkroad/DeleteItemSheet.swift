@@ -26,12 +26,12 @@ struct DeleteItemSheet: View {
 
             VStack {
                 Text(LocalizedStringKey(title))
-                    .font(.dmSans(normalize(16), weight: .semibold))
+                    .font(.inter(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(24))
 
                 Text(LocalizedStringKey(description))
-                    .font(.dmSans(normalize(12), weight: .semibold))
+                    .font(.inter(normalize(12), weight: .semibold))
                     .foregroundStyle(.colorTextMutedDark)
                     .padding(.top, normalizeHeight(24))
                     .multilineTextAlignment(.center)
@@ -46,7 +46,7 @@ struct DeleteItemSheet: View {
                         }
                     } label: {
                         Text(cancelButtonName)
-                            .font(.dmSans(normalize(16), weight: .bold))
+                            .font(.inter(normalize(16), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                             .padding(.vertical, normalizeHeight(10))
                             .frame(width: normalizeWidth(140))
@@ -70,7 +70,7 @@ struct DeleteItemSheet: View {
                         action()
                     } label: {
                         Text(LocalizedStringKey(actionButtonName))
-                            .font(.dmSans(normalize(16), weight: .bold))
+                            .font(.inter(normalize(16), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                             .padding(.vertical, normalizeHeight(10))
                             .frame(width: normalizeWidth(140))

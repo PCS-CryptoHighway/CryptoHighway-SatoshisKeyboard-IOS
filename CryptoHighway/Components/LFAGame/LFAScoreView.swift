@@ -17,7 +17,7 @@ struct LFAScoreView: View {
     var body: some View {
         VStack{
             Text(title)
-                .font(.dmSans(normalize(14), weight: .medium))
+                .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
             ZStack{
                 
@@ -53,7 +53,7 @@ struct LFAScoreView: View {
                     let hasRank = rank != "-" && rank != "0" && !rank.isEmpty
                     if hasRank {
                         Text("#\(rank)")
-                            .font(.dmSans(normalize(11), weight: .bold))
+                            .font(.inter(normalize(11), weight: .bold))
                             .foregroundStyle(LinearGradient(colors: [.lfaFirstBlue, .lfaSecondBlue, .lfaThirdBlue], startPoint: .leading, endPoint: .trailing))
                             .contentTransition(.numericText())
                     }
@@ -75,7 +75,7 @@ struct LFAScoreView: View {
                     let hasScore = score != "0" && !score.isEmpty
                     if hasScore {
                         Text("\(formatToShortNumber(score))")
-                            .font(.dmSans(normalize(hasRank ? 12 : 15), weight: .black))
+                            .font(.inter(normalize(hasRank ? 12 : 15), weight: .black))
                             .foregroundStyle(LinearGradient(colors: [.lfaFirstBlue, .lfaSecondBlue, .lfaThirdBlue], startPoint: .leading, endPoint: .trailing))
                             .contentTransition(.numericText())
                     }

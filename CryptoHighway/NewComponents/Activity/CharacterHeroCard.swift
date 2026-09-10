@@ -200,7 +200,7 @@ struct CharacterHeroCard: View {
                     .foregroundStyle((isEarned ? Color.brandGold : accent).opacity(isEarned ? 0.85 : 0.75))
                     .tracking(3)
                 Text(title)
-                    .font(.dmSans(normalize(34), weight: .black))
+                    .font(.inter(normalize(34), weight: .black))
                     // 5/5'te unvan brandGold'a KONFER olur (frame zaten gilded) —
                     // "dünyanın adını bildiği an"; aksi halde nötr + accent glow.
                     .foregroundStyle(isEarned ? Color.brandGold : Color.colorTextDark)

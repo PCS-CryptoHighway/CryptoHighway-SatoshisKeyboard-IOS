@@ -114,7 +114,7 @@ struct UpdatePasswordView: View {
                         
                         HStack {
                             Text("Passwords do not match")
-                                .font(.dmSans(normalize(12), weight: .regular))
+                                .font(.inter(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorError)
                             Spacer()
                         }

@@ -136,7 +136,7 @@ struct LinkAccountSheet: View {
 
             case .code:
                 Text(LocalizedStringKey("guest.link.codeHint"))
-                    .font(.dmSans(normalize(12), weight: .medium))
+                    .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(20))

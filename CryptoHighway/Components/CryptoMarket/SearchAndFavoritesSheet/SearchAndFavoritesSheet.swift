@@ -177,7 +177,7 @@ struct FavoritesRowContainer: View {
                 // Fiyat otomatik renklenir ve güncellenir
                 LivePriceText(
                     symbol: backendSymbol,
-                    font: .dmSans(normalize(14), weight: .semibold)
+                    font: .inter(normalize(14), weight: .semibold)
                 )
             }
         )

@@ -213,11 +213,11 @@ extension NotificationsSettingsView {
             HStack(alignment: .center) {
                 VStack(alignment: .leading) {
                     Text("Streak Reminder")
-                        .font(.dmSans(normalize(16), weight: .bold))
+                        .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
                     Text("22 h after each Omegatsu — \"your streak is at risk\"")
-                        .font(.dmSans(normalize(12), weight: .regular))
+                        .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark)
                 }
 
@@ -266,13 +266,13 @@ extension NotificationsSettingsView {
             HStack(alignment: .center) {
                 VStack(alignment: .leading) {
                     Text(AppLocale.t("settings.notif.dailyReturn"))
-                        .font(.dmSans(normalize(16), weight: .bold))
+                        .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
                     // W8 (Z-14 hizası) — ayar satırı GERÇEKTEN gönderilen
                     // cümleyi alıntılar (DailyReturnReminderScheduler başlığı).
                     Text(AppLocale.t("settings.notif.dailyReturn.sub"))
-                        .font(.dmSans(normalize(12), weight: .regular))
+                        .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark)
                 }
 
@@ -326,11 +326,11 @@ extension NotificationsSettingsView {
 
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 Text(AppLocale.t("notifications.primer.title"))
-                    .font(.dmSans(normalize(20), weight: .bold))
+                    .font(.inter(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
                 Text(AppLocale.t("notifications.primer.body"))
-                    .font(.dmSans(normalize(13), weight: .regular))
+                    .font(.inter(normalize(13), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -387,11 +387,11 @@ extension NotificationsSettingsView {
             HStack(alignment: .center) {
                 VStack(alignment: .leading) {
                     Text("Push Notifications")
-                        .font(.dmSans(normalize(16), weight: .bold))
+                        .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
                     Text("Enable or disable push notifications")
-                        .font(.dmSans(normalize(12), weight: .regular))
+                        .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark)
                 }
 
@@ -421,7 +421,7 @@ extension NotificationsSettingsView {
     private var topicsHeaderView: some View {
         HStack {
             Text("Notification Topics")
-                .font(.dmSans(normalize(20), weight: .bold))
+                .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Spacer()
         }

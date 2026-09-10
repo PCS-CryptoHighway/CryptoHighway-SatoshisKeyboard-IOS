@@ -149,7 +149,7 @@ struct DailyChallengeView: View {
                 .tracking(3)
 
             Text(AppLocale.t("daily.ch.todayModifier"))
-                .font(.dmSans(normalize(22), weight: .bold))
+                .font(.inter(normalize(22), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
             Text(AppLocale.t("daily.ch.subtitle"))
@@ -181,7 +181,7 @@ struct DailyChallengeView: View {
                         .foregroundStyle(Color.brandAmber.opacity(0.7))
                         .tracking(2)
                     Text(modifier.title)
-                        .font(.dmSans(normalize(20), weight: .bold))
+                        .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                 }
                 Spacer()

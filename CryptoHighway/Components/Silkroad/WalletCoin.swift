@@ -18,10 +18,10 @@ struct WalletCoin: View {
                 .foregroundStyle(.colorSurfaceDark)
             VStack{
                 Text(coinName)
-                    .font(.dmSans(normalize(10), weight: .medium))
+                    .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                 Text(coinValue)
-                    .font(.dmSans(normalize(10), weight: .medium))
+                    .font(.inter(normalize(10), weight: .medium))
                     // 🔴 FACT-BALANCE SIĞDIRMASI (2026-08-21) — bkz. HeaderCoin.
                     // Bakiye TAM gösterilir; sığmazsa KISALMAZ, ÖLÇEKLENİR.
                     .monospacedDigit()

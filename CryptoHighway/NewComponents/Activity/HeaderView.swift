@@ -552,7 +552,7 @@ struct HeaderOnlineCount: View {
             // ⚠ Gizlenmiyor: erişilebilirlik değeri tam sayıyı taşır.
             if showsCounts {
                 Text(formatOnlineCount(realTimeVM.onlineCount))
-                    .font(.dmSans(normalize(10), weight: .medium))
+                    .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                     .contentTransition(.numericText())
             }
@@ -613,10 +613,10 @@ struct HeaderCoin: View {
     var body: some View {
         VStack(spacing: 1) {
             Text(label)
-                .font(.dmSans(normalize(10), weight: .medium))
+                .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
             Text(value)
-                .font(.dmSans(normalize(10), weight: .medium))
+                .font(.inter(normalize(10), weight: .medium))
                 // 🔴 FACT-BALANCE SIĞDIRMASI (2026-08-21). Bakiye artık TAM
                 // gösteriliyor (`TrueScale`), yani dize uzayabilir. Kural
                 // "asla kısaltılmaz" der — ama "asla taşmaz" da demek gerekir,

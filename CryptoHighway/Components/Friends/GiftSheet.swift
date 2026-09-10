@@ -50,7 +50,7 @@ struct GiftSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(AppLocale.t("gift.sheet.title"))
-                .font(.dmSans(normalize(11), weight: .semibold))
+                .font(.inter(normalize(11), weight: .semibold))
                 .tracking(1.2)
                 .foregroundStyle(.colorTextMutedDark2)
 
@@ -60,7 +60,7 @@ struct GiftSheet: View {
 
             // SEBEP — kural, listeye BAKMADAN önce söylenir.
             Text(AppLocale.t("gift.sheet.reason"))
-                .font(.dmSans(normalize(11), weight: .medium))
+                .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -85,11 +85,11 @@ struct GiftSheet: View {
                                     // yapardı (F3.1 / Y-04 kuralı) ve C14
                                     // cırcırını kırdı.
                                     Text(verbatim: item.displayName)
-                                        .font(.dmSans(normalize(13), weight: .medium))
+                                        .font(.inter(normalize(13), weight: .medium))
                                         .foregroundStyle(.colorTextDark)
                                     Spacer()
                                     Text("×\(item.availableQuantity)")
-                                        .font(.dmSans(normalize(12), weight: .regular).monospacedDigit())
+                                        .font(.inter(normalize(12), weight: .regular).monospacedDigit())
                                         .foregroundStyle(.colorTextMutedDark2)
                                 }
                                 .padding(.horizontal, normalizeWidth(12))
@@ -121,7 +121,7 @@ struct GiftSheet: View {
             // ⚠ AYIKLANANIN SAYISI SÖYLENİR — sessizce eksilen liste yalandır.
             if vm.gizlenen > 0 {
                 Text(verbatim: "· \(vm.gizlenen)")
-                    .font(.dmSans(normalize(10), weight: .regular).monospacedDigit())
+                    .font(.inter(normalize(10), weight: .regular).monospacedDigit())
                     .foregroundStyle(.colorTextMutedDark2)
                     .accessibilityLabel(AppLocale.t("gift.sheet.reason"))
             }
@@ -155,19 +155,19 @@ struct GiftSheet: View {
             // `secili == nil` idi.
             if secili == nil && !vm.isSending {
                 Text(AppLocale.t("gift.sheet.pick"))
-                    .font(.dmSans(normalize(11), weight: .medium))
+                    .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
             }
 
             if vm.sentItemId != nil {
                 Text(AppLocale.t("gift.sheet.sent"))
-                    .font(.dmSans(normalize(12), weight: .medium))
+                    .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorPrimary2)
             }
 
             if let hata = vm.sendError {
                 Text(hata)
-                    .font(.dmSans(normalize(12), weight: .medium))
+                    .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
             }

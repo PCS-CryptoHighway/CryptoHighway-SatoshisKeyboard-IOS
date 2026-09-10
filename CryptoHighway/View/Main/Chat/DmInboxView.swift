@@ -82,7 +82,7 @@ struct DmInboxView: View {
                         .foregroundStyle(.colorTextDark)
                     // ⚠ `verbatim:` — oyuncu metni ÇEVİRİ ANAHTARI DEĞİLDİR.
                     Text(verbatim: t.sonMesaj)
-                        .font(.dmSans(normalize(11), weight: .regular))
+                        .font(.inter(normalize(11), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark2)
                         .lineLimit(1)
                 }
@@ -90,7 +90,7 @@ struct DmInboxView: View {
                 if t.okunmamis > 0 {
                     // ⚠ SAYI UYDURULMAZ: sunucunun saydığı okunmamış.
                     Text(verbatim: "\(min(t.okunmamis, 99))")
-                        .font(.dmSans(normalize(10), weight: .semibold).monospacedDigit())
+                        .font(.inter(normalize(10), weight: .semibold).monospacedDigit())
                         .foregroundStyle(.colorTabBar)
                         .padding(.horizontal, normalizeWidth(7))
                         .padding(.vertical, normalizeHeight(3))

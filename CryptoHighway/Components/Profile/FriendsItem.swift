@@ -18,7 +18,7 @@ struct FriendsItem: View {
             Avatar(imageName: avatarUrl, frame: normalizeWidth(32))
 
             Text("@\(username.replacingOccurrences(of: "@", with: ""))")
-                .font(.dmSans(normalize(14), weight: .medium))
+                .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorTextDark)
             Spacer()
         }

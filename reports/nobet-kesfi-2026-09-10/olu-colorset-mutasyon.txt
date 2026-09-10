@@ -1,0 +1,6 @@
+M0 (temiz)                                   exit=0  ✅ ÖLÜ COLORSET YOK — 25 colorset · 24 anılıyor · muaf AccentColor
+✅ MC1 · anılmayan Zz.colorset eklenir           exit=1 (beklenen 1)
+✅ MC2 · tek kullanımlı colorset ölür (LFAGame.swift) exit=1 (beklenen 1)
+✅ KONTROL · yorumda colorset adı              exit=0 (beklenen 0)
+
+GERİ YAZILDI → M0 exit=0 · dosyalar bire bir: True

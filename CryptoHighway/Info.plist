@@ -34,13 +34,6 @@
 	</dict>
 	<key>UIAppFonts</key>
 	<array>
-		<string>DMSans-Bold.ttf</string>
-		<string>DMSans-ExtraLight.ttf</string>
-		<string>DMSans-Light.ttf</string>
-		<string>DMSans-Medium.ttf</string>
-		<string>DMSans-Regular.ttf</string>
-		<string>DMSans-SemiBold.ttf</string>
-		<string>DMSans-Thin.ttf</string>
 		<string>Inter_18pt-Black.ttf</string>
 		<string>Inter_18pt-BlackItalic.ttf</string>
 		<string>Inter_18pt-Bold.ttf</string>

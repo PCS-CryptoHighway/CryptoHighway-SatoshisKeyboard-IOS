@@ -88,7 +88,7 @@ struct SubscriptionTutorialView: View {
     private var header: some View {
         HStack {
             Text(AppLocale.t("subsTut.title"))
-                .font(.dmSans(normalize(22), weight: .bold))
+                .font(.inter(normalize(22), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Spacer()
             // his:[YOK] — eğitim sheet'i kapatma.
@@ -165,7 +165,7 @@ struct SubscriptionTutorialView: View {
                         .fill(Color(hex: tier.color).opacity(0.2))
                         .frame(width: normalize(40), height: normalize(40))
                     Text(tier.name.prefix(1))
-                        .font(.dmSans(normalize(18), weight: .black))
+                        .font(.inter(normalize(18), weight: .black))
                         .foregroundStyle(Color(hex: tier.color))
                 }
 

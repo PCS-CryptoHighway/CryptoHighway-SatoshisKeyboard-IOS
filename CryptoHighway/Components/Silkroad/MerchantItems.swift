@@ -105,7 +105,7 @@ struct MerchantItems: View {
                             ProgressView()
                                 .scaleEffect(0.8)
                             Text(AppLocale.t("market.loadingMore"))
-                                .font(.dmSans(normalize(12), weight: .regular))
+                                .font(.inter(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorTextMutedDark)
                         }
                         .padding(.vertical, normalizeHeight(16))

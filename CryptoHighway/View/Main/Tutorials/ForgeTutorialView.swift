@@ -110,7 +110,7 @@ struct ForgeTutorialView: View {
     private var header: some View {
         HStack {
             Text(LocalizedStringKey("forge.tut.title"))
-                .font(.dmSans(normalize(22), weight: .bold))
+                .font(.inter(normalize(22), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Spacer()
             // his:[YOK] — eğitim sheet'i kapatma.

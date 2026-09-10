@@ -38,7 +38,7 @@ struct TpSlSheet: View {
 
             VStack(spacing: 0) {
                 Text("TP/SL")
-                    .font(.dmSans(normalize(14), weight: .semibold))
+                    .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, normalizeHeight(24))
@@ -46,7 +46,7 @@ struct TpSlSheet: View {
                 HStack {
                     VStack(alignment: .leading) {
                         Text("Take Profit")
-                            .font(.dmSans(normalize(12), weight: .medium))
+                            .font(.inter(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark)
 
                         CustomRoundedTextField(
@@ -65,7 +65,7 @@ struct TpSlSheet: View {
 
                     VStack(alignment: .leading) {
                         Text("Stop Loss")
-                            .font(.dmSans(normalize(12), weight: .medium))
+                            .font(.inter(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark)
 
                         CustomRoundedTextField(
@@ -88,7 +88,7 @@ struct TpSlSheet: View {
                 Text(
                     "Order-level TP/SL is sealed — it would be saved and never fire. Set it on the position after the order fills; there the server enforces it."
                 )
-                .font(.dmSans(normalize(10), weight: .regular))
+                .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -109,7 +109,7 @@ struct TpSlSheet: View {
                                 .foregroundStyle(.clear)
 
                             Text("Cancel")
-                                .font(.dmSans(normalize(16), weight: .bold))
+                                .font(.inter(normalize(16), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                         }
                     }
@@ -160,7 +160,7 @@ struct TpSlSheet: View {
                                 .foregroundStyle(.colorPrimary1)
 
                             Text("Save")
-                                .font(.dmSans(normalize(16), weight: .bold))
+                                .font(.inter(normalize(16), weight: .bold))
                                 .foregroundStyle(.colorBackgroundDark)
                         }
                     }
@@ -176,7 +176,7 @@ struct TpSlSheet: View {
 
                 // Apple 3.1.5(a) — simüle ticaret işareti.
                 Text(AppLocale.t("trade.tpsl.simNote"))
-                    .font(.dmSans(normalize(10), weight: .regular))
+                    .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(16))

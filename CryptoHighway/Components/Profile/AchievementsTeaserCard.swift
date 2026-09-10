@@ -55,7 +55,7 @@ struct AchievementsTeaserCard: View {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
                         Text(AppLocale.t("chrome.achievements"))
-                            .font(.dmSans(normalize(15), weight: .bold))
+                            .font(.inter(normalize(15), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                         Spacer()
                         // ZERO LAW (Doktrin 2. Kural) — "0 / 42" yerine hedefe

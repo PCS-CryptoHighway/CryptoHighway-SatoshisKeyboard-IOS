@@ -38,7 +38,7 @@ struct FriendsDetailItem: View {
                     giftAction()
                 } label: {
                     Text(AppLocale.t("friends.gift.cta"))
-                        .font(.dmSans(normalize(10), weight: .semibold))
+                        .font(.inter(normalize(10), weight: .semibold))
                         .tracking(1.0)
                         .foregroundStyle(.colorPrimary2)
                         .padding(.horizontal, normalizeWidth(10))
@@ -57,7 +57,7 @@ struct FriendsDetailItem: View {
                     messageAction()
                 } label: {
                     Text(AppLocale.t("friends.message.cta"))
-                        .font(.dmSans(normalize(10), weight: .semibold))
+                        .font(.inter(normalize(10), weight: .semibold))
                         .tracking(1.0)
                         .foregroundStyle(.colorPrimary2)
                         .padding(.horizontal, normalizeWidth(10))
@@ -77,7 +77,7 @@ struct FriendsDetailItem: View {
                     barterAction()
                 } label: {
                     Text(AppLocale.t("friends.barter.cta"))
-                        .font(.dmSans(normalize(10), weight: .semibold))
+                        .font(.inter(normalize(10), weight: .semibold))
                         .tracking(1.0)
                         .foregroundStyle(.colorPrimary2)
                         .padding(.horizontal, normalizeWidth(10))

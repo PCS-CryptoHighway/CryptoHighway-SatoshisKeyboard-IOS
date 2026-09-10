@@ -22,7 +22,7 @@ struct LimitMarketPicker: View {
                     }
                 } label: {
                     Text(items[i])
-                        .font(.dmSans(normalize(8), weight: .regular))
+                        .font(.inter(normalize(8), weight: .regular))
                         .foregroundStyle(.colorTextDark)
                         .padding(.vertical, normalizeHeight(2))
                         .padding(.horizontal, normalizeWidth(25))

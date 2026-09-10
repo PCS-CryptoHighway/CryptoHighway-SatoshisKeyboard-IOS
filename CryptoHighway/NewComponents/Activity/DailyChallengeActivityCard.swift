@@ -80,7 +80,7 @@ struct DailyChallengeActivityCard: View {
                 // (sunucu daily-challenge.config.ts ölçümü). Nöbet:
                 // tools/numbers/daily_metin_durustlugu_guard.py
                 Text(vm.challenge?.modifier.title ?? AppLocale.t("daily.card.title"))
-                    .font(.dmSans(normalize(18), weight: .bold))
+                    .font(.inter(normalize(18), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)

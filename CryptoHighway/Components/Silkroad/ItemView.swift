@@ -85,7 +85,7 @@ struct ItemView: View {
                         Image("ownerRectangle")
                             .padding(.bottom, normalizeHeight(10))
                         Text("owner")
-                            .font(.dmSans(normalize(8), weight: .semibold))
+                            .font(.inter(normalize(8), weight: .semibold))
                             .foregroundStyle(.colorTextDark)
                             .rotationEffect(.degrees(-45))
                             .padding(.bottom, normalizeHeight(26))

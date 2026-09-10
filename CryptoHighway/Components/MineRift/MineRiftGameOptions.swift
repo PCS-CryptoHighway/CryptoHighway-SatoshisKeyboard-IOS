@@ -67,7 +67,7 @@ struct MineRiftGameOptions: View {
                     //MARK: Solo Game
                 } label: {
                     Text("Solo")
-                        .font(.dmSans(normalize(16), weight: .regular))
+                        .font(.inter(normalize(16), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark2)
                 }
                 
@@ -75,7 +75,7 @@ struct MineRiftGameOptions: View {
                     //MARK: Solo Game
                 } label: {
                     Text("Party")
-                        .font(.dmSans(normalize(16), weight: .regular))
+                        .font(.inter(normalize(16), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark2)
                 }
                 
@@ -83,7 +83,7 @@ struct MineRiftGameOptions: View {
                     //MARK: Solo Game
                 } label: {
                     Text("Create")
-                        .font(.dmSans(normalize(16), weight: .regular))
+                        .font(.inter(normalize(16), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark2)
                 }
                 
@@ -91,7 +91,7 @@ struct MineRiftGameOptions: View {
                     //MARK: Solo Game
                 } label: {
                     Text("Join")
-                        .font(.dmSans(normalize(16), weight: .regular))
+                        .font(.inter(normalize(16), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark2)
                 }
             }

@@ -48,7 +48,7 @@ struct BarterSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(10)) {
             Text(AppLocale.t("barter.sheet.title"))
-                .font(.dmSans(normalize(11), weight: .semibold))
+                .font(.inter(normalize(11), weight: .semibold))
                 .tracking(1.2)
                 .foregroundStyle(.colorTextMutedDark2)
 
@@ -57,7 +57,7 @@ struct BarterSheet: View {
                 .foregroundStyle(.colorTextDark)
 
             Text(AppLocale.t("barter.sheet.reason"))
-                .font(.dmSans(normalize(11), weight: .medium))
+                .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -78,7 +78,7 @@ struct BarterSheet: View {
                 // bir sorgu gerekir; uydurmak yerine sayıyı söylemek dürüst.
                 HStack {
                     Text(AppLocale.t("barter.sheet.theirs"))
-                        .font(.dmSans(normalize(10), weight: .semibold))
+                        .font(.inter(normalize(10), weight: .semibold))
                         .tracking(1.0)
                         .foregroundStyle(.colorTextMutedDark2)
                     Spacer()
@@ -86,13 +86,13 @@ struct BarterSheet: View {
                         format: AppLocale.t("barter.sheet.theirs.count"),
                         vm.rakipKalemSayisi(myUserId: myUserId)
                     ))
-                    .font(.dmSans(normalize(11), weight: .medium).monospacedDigit())
+                    .font(.inter(normalize(11), weight: .medium).monospacedDigit())
                     .foregroundStyle(.colorTextMutedDark2)
                 }
 
                 // ── SENİN TARAFIN ─────────────────────────────────────────
                 Text(AppLocale.t("barter.sheet.yours"))
-                    .font(.dmSans(normalize(10), weight: .semibold))
+                    .font(.inter(normalize(10), weight: .semibold))
                     .tracking(1.0)
                     .foregroundStyle(.colorTextMutedDark2)
 
@@ -109,11 +109,11 @@ struct BarterSheet: View {
                             } label: {
                                 HStack(spacing: normalizeWidth(8)) {
                                     Text(verbatim: item.displayName)
-                                        .font(.dmSans(normalize(13), weight: .medium))
+                                        .font(.inter(normalize(13), weight: .medium))
                                         .foregroundStyle(.colorTextDark)
                                     Spacer()
                                     Text("×\(item.availableQuantity)")
-                                        .font(.dmSans(normalize(12), weight: .regular).monospacedDigit())
+                                        .font(.inter(normalize(12), weight: .regular).monospacedDigit())
                                         .foregroundStyle(.colorTextMutedDark2)
                                 }
                                 .padding(.horizontal, normalizeWidth(12))
@@ -139,7 +139,7 @@ struct BarterSheet: View {
 
                 // 🔴 İKİ KİLİT KURALI — SÖYLENİR, saklanmaz.
                 Text(AppLocale.t("barter.sheet.warn.reset"))
-                    .font(.dmSans(normalize(10), weight: .regular))
+                    .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -157,7 +157,7 @@ struct BarterSheet: View {
                 // SESSİZ KAPI OLMAZ — sebep yazılır.
                 if vm.secili.isEmpty && !vm.isSaving {
                     Text(AppLocale.t("barter.sheet.pick"))
-                        .font(.dmSans(normalize(11), weight: .medium))
+                        .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
                 }
 
@@ -181,24 +181,24 @@ struct BarterSheet: View {
                 // olduğunu okumadan anlamak mümkün olmalı.
                 if benimKilidim {
                     Text(AppLocale.t("barter.sheet.locked.you"))
-                        .font(.dmSans(normalize(11), weight: .medium))
+                        .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(.colorPrimary2)
                 } else if rakipKilidi {
                     Text(AppLocale.t("barter.sheet.locked.them"))
-                        .font(.dmSans(normalize(11), weight: .medium))
+                        .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(.colorPrimary2)
                 }
             }
 
             if vm.tamamlandi {
                 Text(AppLocale.t("barter.sheet.done"))
-                    .font(.dmSans(normalize(12), weight: .medium))
+                    .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorPrimary2)
             }
 
             if let hata = vm.hata {
                 Text(hata)
-                    .font(.dmSans(normalize(12), weight: .medium))
+                    .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.red)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -209,7 +209,7 @@ struct BarterSheet: View {
                     vm.iptal { dismiss() }
                 } label: {
                     Text(AppLocale.t("barter.sheet.cancel"))
-                        .font(.dmSans(normalize(11), weight: .semibold))
+                        .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(.colorTextMutedDark2)
                 }
                 .buttonStyle(LFAPressStyle())

@@ -42,12 +42,12 @@ struct MaintenanceView: View {
                 Image("equipment")
 
                 Text(LocalizedStringKey(title))
-                    .font(.dmSans(normalize(26), weight: .bold))
+                    .font(.inter(normalize(26), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(58))
 
                 Text(LocalizedStringKey(description))
-                    .font(.dmSans(normalize(16), weight: .regular))
+                    .font(.inter(normalize(16), weight: .regular))
                     .frame(maxWidth: normalizeWidth(290))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)

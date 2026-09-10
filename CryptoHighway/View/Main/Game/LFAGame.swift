@@ -278,13 +278,13 @@ struct LFAGame: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack {
                 Text("BADGE PASSIVE")
-                    .font(.dmSans(normalize(11), weight: .bold))
+                    .font(.inter(normalize(11), weight: .bold))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     .tracking(1.5)
                 Spacer()
                 if slot.setComplete {
                     Text("PARAGON \(slot.paragon)")
-                        .font(.dmSans(normalize(11), weight: .bold))
+                        .font(.inter(normalize(11), weight: .bold))
                         .foregroundStyle(Color(hex: slot.frameColor))
                 }
             }
@@ -307,7 +307,7 @@ struct LFAGame: View {
                             if let passives = slot.passives {
                                 let display = passives.map { "\($0.key): \(String(format: "%.0f", $0.value))" }.joined(separator: ", ")
                                 Text(display)
-                                    .font(.dmSans(normalize(10), weight: .medium))
+                                    .font(.inter(normalize(10), weight: .medium))
                                     .foregroundStyle(Color(hex: slot.frameColor).opacity(0.8))
                             }
                         }
@@ -343,7 +343,7 @@ struct LFAGame: View {
         ZStack {
             VStack(spacing: normalizeHeight(6)) {
                 Text("STATS")
-                    .font(.dmSans(normalize(11), weight: .bold))
+                    .font(.inter(normalize(11), weight: .bold))
                     .foregroundStyle(.colorTextDark.opacity(0.3))
                     .tracking(4)
 
@@ -401,14 +401,14 @@ struct LFAGame: View {
                     .foregroundStyle(Color(hex: "f97316"))
 
                 Text("MR")
-                    .font(.dmSans(normalize(7), weight: .medium))
+                    .font(.inter(normalize(7), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.7))
                     .textCase(.uppercase)
             }
 
             Text(mrValue)
                 // ZERO LAW — kelimeye düşerse punto küçülür, kutu sıçramaz.
-                .font(.dmSans(normalize(ZeroLaw.isWord(mrValue) ? 8 : 18), weight: .bold))
+                .font(.inter(normalize(ZeroLaw.isWord(mrValue) ? 8 : 18), weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(height: normalize(22))
@@ -427,7 +427,7 @@ struct LFAGame: View {
                 .contentTransition(.numericText())
 
             Text(AppLocale.t("lfa.mr.peakAps"))
-                .font(.dmSans(normalize(6), weight: .medium))
+                .font(.inter(normalize(6), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
 
             // Mini laser accent

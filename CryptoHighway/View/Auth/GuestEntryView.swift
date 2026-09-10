@@ -76,7 +76,7 @@ struct GuestEntryView: View {
                 // cihaza bağlıdır; uygulama silinirse geri gelmez. Bağlanınca
                 // kalıcılaşır. Bunu SÖYLEMEMEK, kaybettiren sürprizdir.
                 Text(LocalizedStringKey("guest.entry.deviceBound"))
-                    .font(.dmSans(normalize(11), weight: .medium))
+                    .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(14))

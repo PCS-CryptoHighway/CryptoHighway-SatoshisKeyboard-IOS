@@ -145,7 +145,7 @@ struct TpSlPosition: View {
     @ViewBuilder
     private func hint(_ text: String, warning: Bool = false) -> some View {
         Text(text)
-            .font(.dmSans(normalize(9), weight: .regular))
+            .font(.inter(normalize(9), weight: .regular))
             .foregroundStyle(warning ? Color.colorError : .colorTextMutedDark2)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -156,7 +156,7 @@ struct TpSlPosition: View {
     private func problemLine(_ text: String?) -> some View {
         if let text {
             Text(text)
-                .font(.dmSans(normalize(9), weight: .medium))
+                .font(.inter(normalize(9), weight: .medium))
                 .foregroundStyle(.colorError)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -172,7 +172,7 @@ struct TpSlPosition: View {
             ScrollView(showsIndicators: false) {
             VStack(spacing: 0) {
                 Text("TP/SL")
-                    .font(.dmSans(normalize(14), weight: .semibold))
+                    .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, normalizeHeight(24))
@@ -180,7 +180,7 @@ struct TpSlPosition: View {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading) {
                         Text("Take Profit")
-                            .font(.dmSans(normalize(12), weight: .medium))
+                            .font(.inter(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark)
 
                         CustomRoundedTextField(
@@ -200,7 +200,7 @@ struct TpSlPosition: View {
 
                     VStack(alignment: .leading) {
                         Text("Stop Loss")
-                            .font(.dmSans(normalize(12), weight: .medium))
+                            .font(.inter(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark)
 
                         CustomRoundedTextField(
@@ -235,7 +235,7 @@ struct TpSlPosition: View {
                                 .foregroundStyle(.clear)
 
                             Text("Cancel")
-                                .font(.dmSans(normalize(16), weight: .bold))
+                                .font(.inter(normalize(16), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                         }
                     }
@@ -280,7 +280,7 @@ struct TpSlPosition: View {
                                 .foregroundStyle(.colorPrimary1)
 
                             Text("Save")
-                                .font(.dmSans(normalize(16), weight: .bold))
+                                .font(.inter(normalize(16), weight: .bold))
                                 .foregroundStyle(.colorBackgroundDark)
                         }
                     }
@@ -298,7 +298,7 @@ struct TpSlPosition: View {
                 // Slippage'ı gizleyen bir simülasyon gerçek piyasaya yanlış
                 // hazırlar; bu ürünün varlık sebebine aykırıdır.
                 Text(AppLocale.t("trade.tpsl.triggersNote"))
-                    .font(.dmSans(normalize(10), weight: .semibold))
+                    .font(.inter(normalize(10), weight: .semibold))
                     .foregroundStyle(.colorTextMutedDark2)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(14))
@@ -306,7 +306,7 @@ struct TpSlPosition: View {
                 Text(
                     "When the market crosses your level, the position closes at the price of the tick that crossed it — which can be past your level, for better or worse."
                 )
-                .font(.dmSans(normalize(10), weight: .regular))
+                .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -315,7 +315,7 @@ struct TpSlPosition: View {
                 // Apple 3.1.5(a) — simüle ticaret işareti (TpSlSheet paritesi;
                 // pozisyon TP/SL formunda sim işareti eksikti).
                 Text(AppLocale.t("trade.tpsl.simNote"))
-                    .font(.dmSans(normalize(10), weight: .regular))
+                    .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(10))

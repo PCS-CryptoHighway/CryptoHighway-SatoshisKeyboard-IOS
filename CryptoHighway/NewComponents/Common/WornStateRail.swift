@@ -161,7 +161,7 @@ struct WornStateRail: View {
 
             // SLOTUN YASASI — tek cümlede: görünüm gücün yan ürünü değil.
             Text(AppLocale.t("dojo.worn.law"))
-                .font(.dmSans(normalize(11), weight: .medium))
+                .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.72))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -185,7 +185,7 @@ struct WornStateRail: View {
     private var bosDurum: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(AppLocale.t("dojo.worn.empty"))
-                .font(.dmSans(normalize(11), weight: .medium))
+                .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
             kanalSatiri
@@ -222,7 +222,7 @@ struct WornStateRail: View {
                     .minimumScaleFactor(0.8)
 
                 Text(AppLocale.t(set.dunyaCumlesiAnahtari))
-                    .font(.dmSans(normalize(9.5), weight: .medium))
+                    .font(.inter(normalize(9.5), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(d.acikMi ? 0.66 : 0.38))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -343,7 +343,7 @@ struct WornStateRail: View {
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .tracking(1.5)
                 Text(AppLocale.t("dojo.worn.release.note"))
-                    .font(.dmSans(normalize(9.5), weight: .medium))
+                    .font(.inter(normalize(9.5), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
             }
             .foregroundStyle(.colorTextDark.opacity(0.8))

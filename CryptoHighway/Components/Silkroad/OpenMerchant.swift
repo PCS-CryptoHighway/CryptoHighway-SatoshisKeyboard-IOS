@@ -52,7 +52,7 @@ struct OpenMerchant: View {
                     prompt: Text("Add a note for buyer (optional)")
                         .foregroundStyle(.colorTextDark)
                 )
-                .font(.dmSans(normalize(12), weight: .regular))
+                .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextDark)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(12))
@@ -150,11 +150,11 @@ struct OpenMerchant: View {
 
             VStack(alignment: .leading) {
                 Text(item.name)
-                    .font(.dmSans(normalize(14), weight: .medium))
+                    .font(.inter(normalize(14), weight: .medium))
                     .foregroundStyle(.colorTextDark)
 
                 Text(item.description)
-                    .font(.dmSans(normalize(12), weight: .regular))
+                    .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .lineLimit(2)
             }
@@ -175,7 +175,7 @@ struct OpenMerchant: View {
                 cancelAction()
             } label: {
                 Text("Cancel")
-                    .font(.dmSans(normalize(16), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(12))
@@ -191,7 +191,7 @@ struct OpenMerchant: View {
                 listForSaleAction()
             } label: {
                 Text("List for Sale")
-                    .font(.dmSans(normalize(16), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(12))

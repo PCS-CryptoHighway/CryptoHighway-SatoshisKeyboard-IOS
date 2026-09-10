@@ -417,7 +417,7 @@ private struct AchievementCelebrationOverlay: View {
                             .foregroundStyle(Color(hex: payload.categoryColor))
                             .tracking(3)
                         Text(payload.title)
-                            .font(.dmSans(normalize(26), weight: .black))
+                            .font(.inter(normalize(26), weight: .black))
                             .foregroundStyle(.white)
                         Text(payload.description)
                             .font(.inter(normalize(13), weight: .medium))

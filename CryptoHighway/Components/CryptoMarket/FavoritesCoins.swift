@@ -55,10 +55,10 @@ struct FavoritesRow<PriceContent: View>: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 (Text(shortSymbol)
-                    .font(.dmSans(normalize(14), weight: .semibold))
+                    .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     + Text(pairSuffix)
-                    .font(.dmSans(normalize(12), weight: .medium))
+                    .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark))
             }
             .padding(.leading, normalizeWidth(8))
@@ -71,7 +71,7 @@ struct FavoritesRow<PriceContent: View>: View {
                 
                 if let pnl = pnlText, !pnl.isEmpty {
                     Text(pnl)
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(
                             pnl.hasPrefix("-") ? .colorError : .colorPrimary1
                         )

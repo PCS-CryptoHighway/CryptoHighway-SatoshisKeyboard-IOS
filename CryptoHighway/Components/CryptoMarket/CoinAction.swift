@@ -14,12 +14,12 @@ struct CoinAction: View {
         VStack {
             HStack{
                 Text(text)
-                    .font(.dmSans(normalize(16), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.trailing, normalizeWidth(8))
                 
                 Text(pnl)
-                    .font(.dmSans(normalize(10), weight: .regular))
+                    .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(pnl.hasPrefix("-") ? .colorError : .colorPrimary1)
                     .contentTransition(.numericText())
                     .padding(.vertical, normalizeHeight(2))
@@ -31,7 +31,7 @@ struct CoinAction: View {
                 
                 Spacer()
                 
-                LivePriceText(symbol: text, font: .dmSans(normalize(16), weight: .regular))
+                LivePriceText(symbol: text, font: .inter(normalize(16), weight: .regular))
                 
             }
         }

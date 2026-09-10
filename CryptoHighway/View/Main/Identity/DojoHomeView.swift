@@ -124,7 +124,7 @@ struct DojoHomeView: View {
             // susturma değil BEYAN: *"bu veri çevrilecek nesir değildir."*
             // C14 cırcırının kendi taban dosyası düşürme yolunu böyle yazıyor.
             Text(verbatim: set.doctrineLine)
-                .font(.dmSans(normalize(13), weight: .medium))
+                .font(.inter(normalize(13), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.82))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(12))
@@ -198,7 +198,7 @@ struct DojoHomeView: View {
     private var nötrOda: some View {
         VStack(spacing: normalizeHeight(12)) {
             Text(AppLocale.t("dojo.home.unsworn.body"))
-                .font(.dmSans(normalize(13), weight: .medium))
+                .font(.inter(normalize(13), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.78))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(16))

@@ -27,10 +27,10 @@ struct InventoryItem: View {
 
             VStack(alignment: .leading) {
                 Text(title)
-                    .font(.dmSans(normalize(14), weight: .medium))
+                    .font(.inter(normalize(14), weight: .medium))
                     .foregroundStyle(.colorTextDark)
                 Text(description)
-                    .font(.dmSans(normalize(12), weight: .regular))
+                    .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
             }
             Spacer()

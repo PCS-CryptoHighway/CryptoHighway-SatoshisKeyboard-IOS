@@ -21,9 +21,9 @@ struct SelectableTicker: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(text)
-                .font(.dmSans(normalize(12), weight: .bold))
+                .font(.inter(normalize(12), weight: .bold))
                 .foregroundStyle(.colorTextDark)
-            LivePriceText(symbol: text, font: .dmSans(normalize(8), weight: .bold))
+            LivePriceText(symbol: text, font: .inter(normalize(8), weight: .bold))
         }
         .padding(.vertical, normalizeHeight(2))
         .padding(.horizontal, normalizeWidth(13))
