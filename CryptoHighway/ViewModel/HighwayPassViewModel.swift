@@ -357,7 +357,7 @@ final class HighwayPassViewModel: ObservableObject {
             id: "season-claim-\(idSuffix)",
             title: title,
             description: detail,
-            categoryColor: track == "PREMIUM" ? "00BFFF" : Color.brandGoldHex,
+            categoryColor: track == "PREMIUM" ? Color.tierPremiumHex : Color.brandGoldHex,
             icon: "flag.checkered",
             headerLabel: AppLocale.t("pass.cer.footer"),
             isMilestone: milestone

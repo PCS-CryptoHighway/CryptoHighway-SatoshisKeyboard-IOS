@@ -1,3 +1,3 @@
 # KANON HEX MANDALI — palet hex'inin Color.swift dışı ham kopyası.
 # Yalnız DÜŞER; düşünce aynı commit'te buraya işlenir. Hedef 0.
-8
+0

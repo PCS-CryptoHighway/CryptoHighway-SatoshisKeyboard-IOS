@@ -451,7 +451,7 @@ struct InstantComboView: View {
         case 100_000..<1_000_000:       // PRIMAL — magenta
             return (Color(hex: "EC4899"), Color(hex: "EC4899").opacity(0.45), 3)
         case 1_000_000..<10_000_000:    // MYTHIC — violet
-            return (Color(hex: "A78BFA"), Color(hex: "A78BFA").opacity(0.50), 3)
+            return (Color.tierPro, Color.tierPro.opacity(0.50), 3)
         case 10_000_000..<100_000_000:  // GODLIKE — deep purple
             return (Color.brandPurple, Color.brandPurple.opacity(0.50), 4)
         case 100_000_000..<1_000_000_000: // TRANSCENDENT — gold shimmer

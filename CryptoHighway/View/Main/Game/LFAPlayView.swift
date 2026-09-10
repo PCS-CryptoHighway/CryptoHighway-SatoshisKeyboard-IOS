@@ -2209,7 +2209,7 @@ enum ComboTier: Int, Equatable, CaseIterable {
         case .massive:      return Color.tierAncient      // orange (fury)
         case .legendary:    return Color.brandRed      // red (intense)
         case .primal:       return Color(hex: "EC4899")      // magenta (legendary)
-        case .mythic:       return Color(hex: "A78BFA")      // violet (mythic)
+        case .mythic:       return Color.tierPro      // violet (mythic)
         case .godlike:      return Color.brandPurple      // deep purple
         case .transcendent: return Color(hex: "FCD34D")      // gold shimmer
         case .absolute:     return Color(hex: "FFFFFF")      // pure white (transcend)

@@ -7,6 +7,7 @@
 
 import Combine
 import Foundation
+import SwiftUI  // 13.2 hex göçü: Color.<token> sabitleri için
 
 final class SignalViewModel: ObservableObject {
     @Published var signalData: SignalData?
@@ -295,7 +296,7 @@ final class SignalViewModel: ObservableObject {
         NotificationCenter.default.post(
             name: .showInAppToast,
             object: nil,
-            userInfo: ["title": title, "message": message, "icon": "info.circle", "color": "00BFFF"]
+            userInfo: ["title": title, "message": message, "icon": "info.circle", "color": Color.tierPremiumHex]
         )
     }
 

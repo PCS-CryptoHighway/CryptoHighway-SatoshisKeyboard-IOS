@@ -38,7 +38,7 @@ enum StreakTier: Int, CaseIterable {
         switch self {
         case .t1: return Color.brandAmber  // amber/gold — legendary
         case .t2: return Color.brandAmberBright  // bright amber
-        case .t3: return Color(hex: "A78BFA")  // violet — rare
+        case .t3: return Color.tierPro  // violet — rare
         case .t4: return Color.brandPurple  // purple
         case .t5: return Color.brandBlue  // sky — uncommon
         case .t6: return Color.brandCyan  // cyan — common

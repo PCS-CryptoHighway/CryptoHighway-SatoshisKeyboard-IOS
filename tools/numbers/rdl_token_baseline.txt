@@ -40,7 +40,7 @@
 # kayar ve kalemi yanlışlıkla "açık" gösterirdi.
 
 [LITERAL_TOPLAM]
-144
+139
 
 [LITERAL_TABAN]
 CryptoHighway/Components/AccountInfo/OAuthReauthSheet.swift · 2
@@ -60,18 +60,17 @@ CryptoHighway/Components/LeaderBoard/ExpandablePicker.swift · 1
 CryptoHighway/Components/LeaderBoard/RankUserScore.swift · 1
 CryptoHighway/Components/MainTab/SideMenuView.swift · 6
 CryptoHighway/Components/Profile/IdentityShowcaseCard.swift · 2
-CryptoHighway/Components/Signal/LFAButton.swift · 3
+CryptoHighway/Components/Signal/LFAButton.swift · 2
 CryptoHighway/Components/Signal/SignalStreakBar.swift · 2
 CryptoHighway/Components/Silkroad/CaravanCardBase.swift · 3
 CryptoHighway/Model/ItemTier.swift · 6
-CryptoHighway/NewComponents/Activity/InstantComboView.swift · 7
+CryptoHighway/NewComponents/Activity/InstantComboView.swift · 5
 CryptoHighway/NewComponents/Activity/LFAActivityCard.swift · 1
 CryptoHighway/NewComponents/Activity/LFABadgeSection.swift · 1
 CryptoHighway/NewComponents/Common/CircularStrokeImageButton.swift · 1
 CryptoHighway/NewComponents/Common/NewActionButton.swift · 1
 CryptoHighway/NewComponents/Common/ReaderLoadingView.swift · 3
 CryptoHighway/NewComponents/Common/StarfieldBackdrop.swift · 2
-CryptoHighway/NewComponents/Common/StreakBadge.swift · 1
 CryptoHighway/NewComponents/Crypto/Coins.swift · 1
 CryptoHighway/NewComponents/Settings/ChooseLanguageView.swift · 1
 CryptoHighway/NewComponents/Settings/UpgradeBadge.swift · 4
@@ -81,7 +80,7 @@ CryptoHighway/NewComponents/Terminal/TerminalCashCard.swift · 1
 CryptoHighway/View/Disclaimer/DisclaimerModal.swift · 4
 CryptoHighway/View/Main/Forge/QuantumForgeView.swift · 1
 CryptoHighway/View/Main/Game/LFAGame.swift · 2
-CryptoHighway/View/Main/Game/LFAPlayView.swift · 21
+CryptoHighway/View/Main/Game/LFAPlayView.swift · 20
 CryptoHighway/View/Main/Games/FightArena/DojoGateView.swift · 2
 CryptoHighway/View/Main/Games/FightArena/FightBoutView.swift · 3
 CryptoHighway/View/Main/Games/FightArena/FightStance.swift · 1

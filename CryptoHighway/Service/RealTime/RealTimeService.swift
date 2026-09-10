@@ -9,6 +9,7 @@
 import Combine
 import FirebaseAuth
 import Foundation
+import SwiftUI  // 13.2 hex göçü: Color.<token> sabitleri için
 import Network
 
 // MARK: - Outgoing Subscribe Models
@@ -1470,7 +1471,7 @@ public final class RealTimeService: NSObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": title, "message": message, "icon": "bell.fill", "color": "00BFFF"]
+                        userInfo: ["title": title, "message": message, "icon": "bell.fill", "color": Color.tierPremiumHex]
                     )
                 }
 
