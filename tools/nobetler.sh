@@ -66,6 +66,28 @@ while IFS= read -r g; do
   fi
 done < <(find tools -name '*.py' -not -path '*/__pycache__/*' | sort)
 
+# ── 🔴 KAYNAĞI DEĞİŞTİREN BETİK NÖBET DEĞİLDİR (2026-09-10) ──────────────
+#
+# Mutasyon koşuları (`*_mutasyon.py`) Swift/strings dosyalarını YAZAR ve geri
+# koyar. Keşif desenini taşıyan bir mutasyon koşusu bu suite PARALEL girer ve
+# öteki nöbetlerin okuduğu ağacı oyar. Ölçüldü (TestFlight 347 kapısı):
+# `set_merdiveni_mutasyon` EN sözlüğünü değiştirirken `streak_merdiveni_guard`
+# 0 anahtar okudu ve arşiv BAŞLAMADI. Aynı gün doğan üç betik aynı deseni
+# taşıyordu. Bu İKİNCİ ısırıştı: ilki `odul_seridi_mutasyon.py`de bir YORUMLA
+# çözülmüştü — yorum kural değildir ([[feedback_hatirlamak_mekanizma_degil]]).
+# Kural burada, adla: mutasyon betiği keşif deseni taşıyorsa suit KIRMIZI.
+declare -a KAYNAK_YAZAN=()
+for g in "${KESFEDILEN[@]}"; do
+  case "$(basename "$g")" in *_mutasyon.py) KAYNAK_YAZAN+=("$g");; esac
+done
+if [ "${#KAYNAK_YAZAN[@]}" -gt 0 ]; then
+  echo "🔴 MUTASYON KOŞUSU NÖBET SANILDI: ${#KAYNAK_YAZAN[@]} → ${KAYNAK_YAZAN[*]}"
+  echo "   Bu betikler kaynak ağacını DEĞİŞTİRİR; paralel suitte öteki nöbetlerin"
+  echo "   okuduğu dosyayı oyar. Keşif deseni tek parça yazılmaz"
+  echo "   (emsal: tools/numbers/odul_seridi_mutasyon.py kuyruğu)."
+  exit 1
+fi
+
 # ── PARALEL KOŞU (2026-08-23) ────────────────────────────────────────────
 #
 # 🔴 NEDEN DEĞİŞTİ: 73 nöbet SERİ koşarken 33 sn sürüyordu ve pre-push

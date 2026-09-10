@@ -1,0 +1,5 @@
+══ NÖBETLER ══
+🔴 MUTASYON KOŞUSU NÖBET SANILDI: 3 → tools/numbers/kazanim_sicili_mutasyon.py tools/numbers/koken_muhru_mutasyon.py tools/numbers/set_merdiveni_mutasyon.py
+   Bu betikler kaynak ağacını DEĞİŞTİRİR; paralel suitte öteki nöbetlerin
+   okuduğu dosyayı oyar. Keşif deseni tek parça yazılmaz
+   (emsal: tools/numbers/odul_seridi_mutasyon.py kuyruğu).

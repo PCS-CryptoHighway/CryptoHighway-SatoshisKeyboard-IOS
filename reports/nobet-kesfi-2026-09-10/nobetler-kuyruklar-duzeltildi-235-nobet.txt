@@ -1,0 +1,240 @@
+══ NÖBETLER ══
+  ✅ doktrin_sesi_guard                 DOKTRİN DUYULARI TEMİZ (göz↔kulak↔parmak aynı 
+  ✅ dokunus_hissi_guard                DOKUNUŞ HİSSİ: 0 hissiz ≤ taban 0 · 406 tetik 
+  ✅ gizli_jest_butcesi_guard           GİZLİ JEST BÜTÇESİ TUTUYOR — 0 = taban 0 · 632
+  ✅ haptik_anahtari_guard              
+  ✅ hedef_alani_guard                  HEDEF ALANI: 21 şüpheli ≤ taban 21 · 632 dosya
+  ✅ imza_kademesi_guard                İMZA KADEMESİ TEMİZ (3 tören çağırıyor · tanış
+  ✅ muhur_kapsami_guard                MÜHÜR KAPSAMI TEMİZ — 18 ölü yüzey · 13 mühürl
+  ✅ nefes_yerlesimi_guard              NEFES YERLEŞİMİ DOĞRU — 2 sürücü, ikisi de izi
+  ✅ olu_bilesen_muafiyeti_guard        ÖLÜ BİLEŞEN MUAFİYETİ TEMİZ (18 mühürlü tip: 1
+  ✅ reduce_motion_kapisi_guard         REDUCE MOTION KAPISI TAM — `RDLMotion.` taşıya
+  ✅ tap_a11y_guard                     TAP JESTİ DÜĞME ROLÜ TAŞIYOR — 60 kumanda jest
+  ✅ tap_jesti_guard                    TAP JESTİ: 85 ≤ taban 85 · 632 dosya tarandı
+  ✅ three_senses --strict                NewComponents/Sheets/SelectPairSheet.swift:2
+  ✅ alert_dili_guard                   Chrome dili tek: 15 `.alert(` + 41 `.pageTitle
+  ✅ avatar_tonu_guard                  AVATAR TONU TEMİZ — 13 yasaklı çerçeve kelimes
+  ✅ bicim_belirteci_paritesi_guard     BİÇİM PARİTESİ TEMİZ — 2874 ortak anahtar, ayr
+  ✅ cevirisiz_kopya_guard              çevirisiz kopya 28 = taban 28 — artmadı (20 ka
+  ✅ cogul_kapisi                       ÇOĞUL VERİDE — 2 dil · 6 giriş · her jetonun `
+  ✅ dizi_nesri_sayimi                  dizi nesri 49 = taban 49 — artmadı (10 dizi · 
+  ✅ doktrin_sesi_guard                 D1 · VAAT DİLİ: 0 (taban 0)
+  ✅ hukuk_unvan_paritesi_guard --strict HUKUKİ UNVAN PARİTESİ TEMİZ
+  ✅ kanonik_ad_guard                   KANONİK AD TEMİZ (12 ihlal ≤ taban 14 · 2874 o
+  ✅ kisa_yuva_tasma_guard              K1 · mutlak tavan: ölçülmüş dar yuvada (3 anah
+  ✅ para_yuzeyi_dili_guard             PARA YÜZEYİ SABİT — ödeme anında dil borcu BÜY
+  ✅ sahipsiz_yuzey_dili                ham nesir taşıyan yüzey 24 = taban 24 — yayılm
+  ✅ set_merdiveni_dizeleri             EN: 11 anahtar zaten tabloda — dokunulmadı.
+  ✅ strings_doctor --strict            
+  ✅ nobet_vakum_kapisi --strict        NÖBET VAKUM MANDALI TUTUYOR — kör 5 = taban 5
+  ✅ abonelik_bitis_dili_guard          ABONELİK BİTİŞ DİLİ TEMİZ — 2 yüzeyin hepsi `i
+  ✅ abonelik_yonetim_kapisi_guard      abonelik yönetim kapısı: düğme + Apple adresi 
+  ✅ alert_sozlesme_guard               ALERT SÖZLEŞMESİ TEMİZ (10 hata alert'i · heps
+  ✅ altin_yasasi_guard --strict           HÜKÜM VERİLDİ (SKILL, 2026-09-08) — NESNE i
+  ✅ anatomi_omurga_guard               ANATOMİ OMURGA — 113 navigasyonel yüzey · 8 ha
+  ✅ anayasa_kapi_kaydi_guard           ANAYASA KAPI KAYDI GÜNCEL (72 kural bir KAPIDA
+  ✅ anonim_silme_guard                 ANONİM SİLME TEMİZ (2 anonim dal)
+  ✅ anteroom_icerik_guard              
+  ✅ asagi_yuvarlama_guard              AŞAĞI YUVARLAMA TEMİZ
+  ✅ asset_butunlugu_guard              ASSET BÜTÜNLÜĞÜ TEMİZ (16 gömülü raster · 146 
+  ✅ auth_jest_kapsami_guard            AN-0 JEST KAPSAMI TEMİZ
+  ✅ auth_saglayici_esitlik_guard       SAĞLAYICI EŞİTLİĞİ TEMİZ — GEREK-0014 canlı yü
+  ✅ authoptions_rotasyon_guard         AN-0 ROTASYON TEMİZ (3 satır)
+  ✅ ayar_satiri_olay_guard             AYAR SATIRI OLAYI: HAT KURULMADI (0/14) — zehi
+  ✅ b0_dusus_guard                     B0 DÜŞÜŞÜ AÇIK — kuşanmamış hâlin ne çizdiği H
+  ✅ bedel_yuvarlama_guard              BEDEL YUKARI YUVARLANIYOR — `formatCostToShort
+  ✅ bos_durum_altin_standart_guard     BOŞ DURUM ALTIN STANDARDI TEMİZ (14 aday)
+  🔴 build_borcu_guard                  çıkış 1
+        🔴 TELEFON BORCU — oyuncuya inmemiş kod var
+  ✅ buton_merdiveni_guard              BUTON MERDİVENİ TEMİZ  (CryptoHighway/Componen
+  ✅ canlilik_dilimi_ikiz_guard         canlılık dilimi tek dilde — kompakt bar 3/3 an
+  ✅ carpan_yuzde_guard                 ÇARPAN↔YÜZDE TEMİZ
+  ✅ chrome_para_hucresi_guard          CHROME PARA HÜCRESİ: GOLD + P1X iki dalda da c
+  ✅ cikis_onayi_guard                  ÇIKIŞ ONAYI TEMİZ
+  ✅ ciplak_print_guard                 ÇIPLAK PRINT YOK
+  ✅ coachmark_yayin_guard              coachmark yayın nöbeti: kare-başı yayın kutuda
+  ✅ cokus_build_guard                  cokus_build_guard: çöküş satırı gerçek build'i
+  ✅ cokus_cerceve_guard                ÇÖKÜŞ ÇERÇEVESİ NÖBETİ TEMİZ — yalnız kendi bi
+  ✅ combo_merdiveni_sicili_guard       COMBO MERDİVENİ SİCİLİ TEMİZ  (CryptoHighway/V
+  ✅ compliance_metin_guard             COMPLIANCE ÇEKİRDEĞİ TEMİZ (3 anahtar × 2 dil 
+  ✅ countdown_kadans_guard             KURAL 0 — detektör canlı (5 örnekli sınav geçi
+  ✅ cover_cikis_guard                     CryptoHighway/View/Auth/CreateAccount/Start
+  ✅ cuzdan_havuz_guard                 CÜZDAN HAVUZ SÖZLEŞMESİ TEMİZ — 5 yasa · 11 se
+  ✅ daily_metin_durustlugu_guard       DAILY METİN DÜRÜSTLÜĞÜ TEMİZ (40 daily değeri 
+  ✅ decode_sozlesme_guard              DECODE SÖZLEŞMESİ TEMİZ
+  ✅ deeplink_sahipligi_guard           DEEP-LINK ŞEMA SAHİPLİĞİ TEMİZ
+  ✅ disclaimer_kapanmaz_guard          DISCLAIMER KAPANMAZ (GEREK-0066) — `.overlay` 
+  ✅ dojo_merdiven_kapisi_guard         
+  ✅ drop_carpan_aynasi_guard           DROP ÇARPANI AYNASI TEMİZ
+  ✅ drop_merdiveni_aynasi_guard        DROP MERDİVENİ TEMİZ (5 kademe × 3 yüzey + reh
+  ✅ dusen_vurus_guard                  DÜŞEN VURUŞ SÖYLENİYOR — yayın `dropped > 0` k
+  ✅ ekonomi_sabitleri_guard            EKONOMİ SABİTLERİ TEMİZ (GEREK-0873 nötr ikna 
+  ✅ ekonomi_sayisi_dogrulugu_guard     EKONOMİ SAYISI TUTUYOR — sunucu PAID_TIER_RECO
+  ✅ email_dogrulama_kilidi_guard       E-POSTA DOĞRULAMA KİLİDİ SAĞLAM (GEREK-1283) —
+  ✅ email_verify_chain_guard           E-POSTA DOĞRULAMA ZİNCİRİ TAM
+  ✅ emir_penceresi_guard               emir penceresi hizalı — tambur 30g/23s/59d ≤ s
+  ✅ envanter_govde_guard               ENVANTER GÖVDE TEMİZ (iş üreten sınıflar BİREB
+  ✅ esik_adlandirmasi_guard            L2 eşik tutuyor: 2 ikiz başlık × 2 dil doktrin
+  ✅ esik_atmosferi_guard               EŞİK ATMOSFERİ TUTUYOR — 12 ekran `ThresholdBa
+  ✅ esik_sesi_guard                    EŞİK ANI KORUNUYOR — 4 eşik çağrısı işaretli ·
+  ✅ fact_balance                       FACT-BALANCE temiz — bakiye hiçbir yerde kısal
+  ✅ faz_aksiyon_guard                  BOSS FAZI AKSİYONU TEMİZ (seçilebilir · bölgey
+  ✅ forge_para_beyani_guard            FORGE PARA BEYANI TEMİZ
+  ✅ format_yer_tutucu_guard            FORMAT YER TUTUCU NÖBETİ TEMİZ — 147 anahtar E
+  ✅ gate_circiri_guard                 GATE CIRCIRI TEMİZ (5 gate = taban 5 · friends
+  ✅ giris_telemetri_guard              GİRİŞ TELEMETRİSİ NÖBETİ TEMİZ — oauth provide
+  ✅ gizlilik_ugc_guard                 GİZLİLİK + UGC TEMİZ (ham tanı gönderimi 0 · d
+  ✅ gold_harcama_onayi_guard           Gold harcamasının iki ucu kapalı: 2 harcama ça
+  ✅ gorunum_slotu_guard                GÖRÜNÜM SLOTU — 7 yasa yeşil · anahtar EN 16/T
+  ✅ grafik_hali_guard                  GRAFİK HÂLİ TUTUYOR: 2/4 yüzey bekleme+hata ce
+  ✅ haftalik_ray_guard                 HAFTALIK RAY TEMİZ
+  ✅ harcama_yok_guard                  HARCAMA YOK TEMİZ (sfxKey yok · 43 .caf ≤ taba
+  ✅ hata_sozlesmesi_guard              hata sözleşmesi: 17 kod tanınıyor ve cümleye ç
+  ✅ hesap_kapsam_guard                 hesap kapsamı: 68 hesap + 11 önek · 29 cihaz ·
+  ✅ hesap_silme_kapanis_guard          HESAP SİLME KAPANIŞI TEMİZ
+  ✅ hitch_olcum_guard                  HITCH ÖLÇÜMÜ TEK YOLDA: 632 .swift tarandı, ik
+  ✅ hiz_skor_satilmaz_guard            hız/skor satış vaadi yok — 578 PARA yüzeyi diz
+  ✅ hxp_kota_canli_sayac_guard         HXP kota nöbeti temiz — elle yazılı sabit 0 · 
+  ✅ iki_sozluk_guard                   İKİ SÖZLÜK TEMİZ — ücretli tier 10 eşya veriyo
+  ✅ ikon_mutabakati_guard              İKON MUTABAKATI TAM — 41 eşleme ↔ 42 taban iko
+  ✅ ilk_iddia_capasi_guard             İLK-İDDİA ÇAPASI MÜHÜRLÜ
+  ✅ ilk_oturum_yuku_guard              İLK OTURUM YÜKÜ NÖBETİ TEMİZ — eşik bitmapi ar
+  ✅ ios_sozlesme_guard                 iOS SÖZLEŞMESİ TEMİZ — 1056 zorunlu alan sunuc
+  ✅ iptal_olcum_guard                  
+  ✅ islem_sahiplenme_guard             İŞLEM SAHİPLENME TEMİZ (7 satın alma çağrısı)
+  ✅ item_ikonu_merdiveni_guard         İtem ikonu merdiveni sağlam: 41 yerel eşleme ·
+  ✅ izin_istemi_guard --strict         İzin istemi tek yoldan: oyuncu toggle → primer
+  ✅ kapi_damgasi_kanitli_guard         KAPI DAMGASI KANITLI — 186 damganın hepsi kanı
+  ✅ karar_yuku_guard --strict          KARAR YÜKÜ sağlam: 9 dialog, en ağırı 3/3; bey
+  ✅ kare_hizi_talebi_guard             120 Hz TALEBİ TEMİZ (plist tavanı · sürücü bey
+  ✅ kazanc_beyani_guard                Kazanç beyanı ayakta: mekanik çivili (15 sabit
+  ✅ kazanim_fiili_guard                ücretli eylem yüzeyi temiz — 24 eylem anahtarı
+  ✅ kazanim_sicili_guard               KAZANIM SİCİLİ NÖBETİ TEMİZ
+  ✅ kendi_satirin_guard                KENDİ SATIRIN TEMİZ (lfa kapısı yok · zirve ya
+  ✅ kilitli_vitrin_guard               KİLİTLİ VİTRİN TEMİZ (tier iddiası yok · çifte
+  ✅ kirilma_karti_guard                Kırılma kartı dürüst: gerçek sıfırlanmada çizi
+  ✅ koc_dili_guard --strict            KOÇ DİLİ TEMİZ — 6 havuz / 41 dize tarandı (yo
+  ✅ kok_gozlem_guard                   KÖK GÖZLEM TEMİZ — okunmayan bağ yok
+  ✅ koken_kapisi_guard                 köken kapısı temiz — 3 kanal / 3 canlı yazar, 
+  ✅ koken_muhru_guard                  köken mührü temiz — 3 hat / 3 canlı yazar, 2 a
+  ✅ kozmetik_stat_kapisi_guard         Kozmetik yol güç taşımıyor: `IdentitySet` 9 üy
+  ✅ kritik_kapisiz_circiri             KRİTİK KAPISIZ CIRCIRI TUTUYOR: 5 ≤ taban 5
+  ✅ kusanma_dili_guard                 KUŞANMA KARARI TEK DİLDE — diyalog başlığı ve 
+  ✅ kutlama_kanit_guard                4 host · 24 tören post'u · 10 para yolu — kutl
+  ✅ laser_claim_parity                 LAZER HASAT PARİTESİ TAM
+  ✅ lfa_kontrol_envanteri_guard        5 kontrol ölçüldü = 5 bildirildi (3 LFA-KİLİTL
+  ✅ lfa_oturum_zirvesi_guard           LFA OTURUM ZİRVESİ NÖBETİ TEMİZ — oturum zirve
+  ✅ lfa_outbox_replay_guard            LFA OUTBOX REPLAY NÖBETİ TEMİZ — replay insan 
+  ✅ lfa_sabit_aynasi_guard             LFA SABİT AYNASI TEMİZ (2 ayna)
+  ✅ mikro_kart_sozlesmesi_guard        Mikro-kart sözleşmesi çivili: işaret üçlüsü ['
+  ✅ min_version_zinciri_guard          minVersion ZİNCİRİ BAĞLI
+  ✅ misafir_isareti_guard              Misafir işareti chrome'da: `SideMenuView` hâli
+  ✅ misafir_koprusu_guard              MİSAFİR KÖPRÜSÜ TEMİZ
+  ✅ misafir_odeme_koprusu_guard        MİSAFİR ÖDEME KÖPRÜSÜ TEMİZ
+  ✅ muhur_envanter_guard               MÜHÜR ENVANTERİ TEMİZ — 141 yüzeyin hepsi hesa
+  ✅ muhur_sozlugu_guard                MÜHÜR SÖZLÜĞÜ TEMİZ
+  ✅ muhurlu_tahta_guard                MÜHÜRLÜ TAHTA TEMİZ (iOS 4 tahta, ölü seçenek 
+  ✅ nobet_strings_capasi_guard         .STRINGS ÇIPASI TEMİZ (79 nöbet dosyası tarand
+  ✅ nufus_iddiasi_guard                NÜFUS İDDİASI TEMİZ
+  ✅ odul_seridi_tahtaya_ait_guard      ödül şeridi tahtaya ait: setFilters düşürür (4
+  ✅ olay_kimligi_guard                 olay kimliği: `eid` zarfta tek üretim, gönderi
+  ✅ olay_taksonomi_guard               OLAY TAKSONOMİSİ TEMİZ — tek an, tek ad
+  ✅ olmayan_mekanik_guard              OLMAYAN MEKANİK TEMİZ (2 kayıtlı yalan · 5748 
+  ✅ olu_bag_guard                      ÖLÜ BAĞ TEMİZ (632 dosya tarandı · fillGradien
+  ✅ olu_rota_guard --strict            ÖLÜ ROTA YOK — 54 rotanın hepsinin çağıranı va
+  ✅ olu_tap_guard --strict             ölü tap yok: 32 kapı denetlendi, 5/6 gerekçeli
+  ✅ olu_yuzey_muhur_guard              ÖLÜ YÜZEY MÜHRÜ TEMİZ — 481 View yüzeyinin hep
+  ✅ ortam_dev_guard                    ORTAM/ÇIKIŞ NÖBETİ TEMİZ — dev bayrağı iki kay
+  ✅ otoban_imlec_guard                 OTOBAN KONUM İMLECİ TEMİZ (isHere ≥2 okuyucu ·
+  ✅ p1x_kote_asset_guard               
+  ✅ para_ayrimi_guard                  PARA AYRIMI TEMİZ
+  ✅ para_isareti_guard                 PARA İŞARETİ TEMİZ (GEREK-0018 · 0019 · 0085) 
+  ✅ para_yolu_plan_guard               PARA YOLU PLANDA ADIYLA ANILIYOR
+  ✅ para_yuzeyi_dili_guard             para yüzeyi dili temiz — 3 görünüm, 6 kalıp
+  ✅ pencere_sifirlama_guard            PENCERE SIFIRLAMA TEMİZ (minFps+hitch pencered
+  ✅ plan_hijyen_guard                  PLAN HİJYENİ TEMİZ
+  ✅ policy_notice_guard                POLİTİKA BİLDİRİMİ TEMİZ
+  ✅ preauth_para_beyani_guard          PRE-AUTH PARA BEYANI TEMİZ (1 beyan · 6 ekran 
+  ✅ pricestore_batch_guard             PRICESTORE BATCH TEMİZ (listen batch'li · 4 ta
+  ✅ puan_istemi_guard                  PUAN İSTEMİ TEMİZ
+  ✅ pulse_agaci_guard                  Pulse ağacı gerçek: 5 yaprak, hepsi rotalı · a
+  ✅ quantum_reforge_adi_guard          mekaniğin adı tek: Quantum Reforge — 5758 değe
+  ✅ raf_basligi_guard                  RAF BAŞLIĞI TEMİZ
+  ✅ rank_ekseni_guard                  SIRALAMA EKSENİ TAM — söz iki dilde CANLI · sa
+  ✅ rdl_alert_guard                    RDL mandalı sağlam: serbest 13 = taban 13
+  ✅ rdl_benimseme_guard                RDL + ANATOMİ TEMİZ (ham animasyon 480 ≤ 480 ·
+  ✅ rdl_glif_guard                     RDL glif nöbeti temiz: 11 muaf, 0 serbest pikt
+  ✅ rdl_token_guard                    RDL token mandalı sağlam: LITERAL 152 = taban 
+  ✅ realtime_kuyruk_guard              REALTIME KUYRUK NÖBETİ TEMİZ — 25 alan ataması
+  ✅ refine_preview_parity              FORGE ÖNİZLEME PARİTESİ TAM
+  ✅ register_law                       REGISTER YASASI TEMİZ
+  ✅ reklam_dili_guard                  REKLAM RAYI DÜRÜST — CTA iki dilde de REKLAM d
+  ✅ reklam_odul_durustlugu_guard       Reklam ödülü dürüst: taç yalnız `toreniAt`de (
+  ✅ rekor_defteri_guard                rekor defteri: eşleme kapalı (4), tohumlama ya
+  ✅ restore_dallari_guard              RESTORE DALLARI TEMİZ (4 dal tanımlı · ayrı me
+  ✅ rota_adi_hedefi_guard              ROTA ADI ↔ HEDEFİ TEMİZ — 5 ayrışmanın hepsi g
+  ✅ set_merdiveni_guard                Set merdiveni sağlam: 3 basamak · 11 dize (EN↔
+  ✅ sezon_claim_sesi_guard             SEZON CLAIM SESİ TEMİZ (10 seremoni post'u · 4
+  ✅ sheet_zinciri_guard --strict       51 tipin hepsi tabanında · yeni zincir yok  ⚠ 
+  ✅ sicak_yol_guard                    SICAK YOL TEMİZ (26 shadow ≤ taban 26 · 10 yüz
+  ✅ silme_sayimi_guard                 SİLME SAYIMI: onay ne gideceğini SAYIYOR · boş
+  ✅ sim_cercevesi_guard --strict       SİMÜLE ÇERÇEVE TEMİZ
+  ✅ simulated_kapsam_guard             SİMÜLE KAPSAM TEMİZ
+  ✅ sir_kopyasi_guard                  SIR KOPYASI YOK — 2 kök · 3 `.env` şekilli dos
+  ✅ siralama_donem_dili_guard          dönem seçicisi yerelden (3 anahtar × 2 dil, de
+  ✅ siwa_iptal_guard                   SIWA İPTAL NÖBETİ TEMİZ — taze kod · revoke su
+  ✅ skor_kaynagi_guard                 SKOR KAYNAĞI TEMİZ
+  ✅ stale_price_guard                  BAYAT FİYAT (iOS) TEMİZ
+  ✅ streak_merdiveni_guard             STREAK MERDİVENİ TEK KAYNAK — eğitim `StreakTi
+  ✅ streak_rozet_merdiveni_guard       STREAK ROZET MERDİVENİ TEMİZ  (CryptoHighway/V
+  ✅ streak_teaching_guard              STREAK ÖĞRETİSİ TEMİZ
+  ✅ submission_kapisi_guard            SUBMISSION KAPISI TEMİZ
+  ✅ submission_plist_guard             SUBMISSION PLIST TEMİZ (aps=production · yasak
+  ✅ tab_gorunurluk_guard               SEKME GÖRÜNÜRLÜĞÜ + ANCHOR DEFTERİ TEMİZ
+  ✅ takas_onay_yuzeyi_guard            Takas onay yüzeyi sahipli: 632 .swift · 2 canl
+  ✅ talep_karnesi_guard                TALEP KARNESİ TUTARLI (75 talep · acik 3 · ask
+  ✅ tam_kaydirma_kapisi                TAM KAYDIRMA KORUMALI — özel KVC sondajlı (`re
+  ✅ tek_atis_devam_guard               tek-atış devam: 4 continuation, hepsi sarmalı;
+  ✅ tek_bos_durum_recete_guard         TEK BOŞ-DURUM REÇETESİ TEMİZ (31 çizen dal)
+  ✅ tek_yukleme_dili_guard --strict    TEK YÜKLEME DİLİ RATCHET TUTUYOR
+  ✅ telemetri_kapisi_guard             TELEMETRİ KAPISI TEMİZ (kural aynası · perf_sa
+  ✅ terminal_kayipsiz_guard            TERMINAL KAYIPSIZ
+  ✅ teslim_toreni_durustluk_guard      teslim töreni dürüst — 3 yüzeyde şans 0 · 6 fa
+  ✅ tier_merdiveni_guard               TIER MERDİVENİ TEMİZ (tek kaynak · sabitten tü
+  ✅ tme_cta_rotasi_guard               ATTACK rotası tutuyor: 3 metriğin hepsi kapılı
+  ✅ toren_gating_kapsami_guard         TÖREN GATING KAPSAMI: 22 aday · protokol içind
+  ✅ toren_sabitligi_guard              TÖREN SABİTLİĞİ TEMİZ
+  ✅ toren_yaz_oku_guard                TÖREN BAYRAĞI PROTOKOLÜ TAM
+  ✅ trauma_sozlugu_guard               TRAUMA SÖZLÜĞÜ TEMİZ — 9 basamak monoton (orde
+  ✅ uc_duyu_guard                      ÜÇ DUYU — 17 host tarandı · 4 kazanım sunuyor,
+  ✅ unvan_muhru_guard                  kazanım mührü sağlam — 4 dosya · 942 satır tar
+  ✅ ust_bar_okunabilirlik_guard        ÜST BAR SÖZLEŞMESİ: 4 madde de yerinde (mono f
+  ✅ ustalik_ekseni_guard               USTALIK EKSENİ TEMİZ (tek okuma noktası · hat 
+  ✅ vip_vitrin_guard                   VIP VİTRİNİ TEMİZ (tiers ForEach · howPoints ·
+  ✅ vitrin_slot_tavani_guard           Vitrin tavanı sunucudan: kilit 3 senaryoda doğ
+  ✅ vitrin_sozlesmesi_guard            Vitrin sözleşmesi yerinde: `purchase.economy.c
+  ✅ yas_kapisi_guard                   yas_kapisi_guard: tek eşik 17 · 2 ekran AgeGat
+  ✅ yon_sozlugu_guard                  YÖN SÖZLÜĞÜ TEMİZ (6 değişmez: wire · donuk te
+  ✅ yuzde_yuz_yol_dogrulugu_guard      K1 · destek ayakta (100 ≥ 100)
+  ✅ yuzey_an_guard                     141 YÜZEYİN HEPSİNDE `an` VAR — hepsi benzersi
+  ✅ zincir_atmosferi_guard             ZİNCİR ATMOSFERİ TEK
+  ✅ zincir_koprusu_guard               ZİNCİR KÖPRÜLERİ TEMİZ (3 köprü + 1 CTA · EN+T
+  ✅ kok_kabuk_normalize_guard          KÖK KABUK MANDALI TUTUYOR — 8 = taban 8 (MainT
+  ✅ offscreen_census                   OFFSCREEN TEMİZ: 77 büyük yüzeyli efekt (taban
+  ✅ pazar_tazeleme_guard               PAZAR TAZELEME TEMİZ: 1 sürücü, 4/4 kapı çözül
+  ✅ promotion_guard                    PROMOSYON KİLİDİ SAĞLAM
+  ✅ root_purity_guard                  KÖK SAFLIĞI TEMİZ
+  ✅ ses_kanal_guard                    SES KANALI TEMİZ — 43 dosyanın hepsi ≤ 2 kanal
+  ✅ tap_yolu_guard                     TAP YOLU TEMİZ — 3 giriş noktası doğrudan olay
+  ✅ yon_haptigi_guard                  YÖN SÖYLENİYOR — geçiş haptiği zincir sırasınd
+  ✅ catalog_parity                        parite tam
+  ✅ cta_fiyat_bosluk_guard             CTA FİYAT-BOŞLUK TEMİZ
+  ✅ cta_sku_yukleme_guard              CTA ↔ SKU YÜKLEME TEMİZ
+  ✅ deneme_vaadi_kapisi_guard          Deneme vaadi tek kapıdan: `canPromiseTrial` = 
+  ✅ free_trial_parity                     4/4 abonelikte FREE_TRIAL (free · P1W · ×1)
+  ✅ iap_contract_guard                 IAP TAŞIYICI SÖZLEŞME NÖBETİ TEMİZ
+  ✅ rail_product_guard                 ÖLÜ TEKLİF KARTI NÖBETİ TEMİZ
+  ✅ storekit_kimlik_guard              STOREKIT KİMLİK TEMİZ (2 dosya · 26 ürün kaydı
+
+  ⓘ nöbet DEĞİL (sys.exit(main()) yok), koşulmadı: 8 → tools/numbers/anteroom_mutasyon.py tools/numbers/gorunum_slotu_mutasyon.py tools/numbers/kazanim_sicili_mutasyon.py tools/numbers/koken_muhru_mutasyon.py tools/numbers/odul_seridi_mutasyon.py tools/numbers/set_merdiveni_mutasyon.py tools/ortak/kaynak.py tools/ortak/muhur.py
+🔴 235 nöbetten 1 KIRMIZI: build_borcu_guard

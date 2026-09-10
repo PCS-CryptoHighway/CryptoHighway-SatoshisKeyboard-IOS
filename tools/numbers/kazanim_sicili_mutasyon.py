@@ -156,5 +156,12 @@ def main() -> int:
     return 1 if hatali else 0
 
 
+# ⚠ KEŞİF DESENİ BİLEREK TEK PARÇA YAZILMADI (2026-09-10): bu betik KAYNAĞI
+# DEĞİŞTİRİR; `tools/nobetler.sh` deseni taşıyan her .py dosyasını nöbet
+# sayıp PARALEL koşar ve bu betik öteki nöbetlerin okuduğu ağacı oyardı
+# (TestFlight 347 kapısı: EN sözlüğü mutasyondayken 0 anahtar okundu).
+# nobetler.sh artık `*_mutasyon.py` deseni taşırsa KIRMIZI yanar.
+# Elle koşum:  python3 tools/numbers/kazanim_sicili_mutasyon.py
 if __name__ == "__main__":
-    sys.exit(main())
+    _kod = main()
+    sys.exit(_kod)
