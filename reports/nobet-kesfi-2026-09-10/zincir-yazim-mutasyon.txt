@@ -1,0 +1,17 @@
+M0 (temiz)                                     exit=0  ✅ CHAIN TEK SÖZLÜK — EN 'chain' 47 değer · TR İngilizce 'chain' 0 · tanım 2 anahtar iki dilde · 'tap
+✅ MZ1 · TR chains.1 çevrilmemiş 'Chain'            exit=1 (beklenen 1)
+      🔴 CHAIN ÇİFT-YAZIM: 2 ihlal
+      ✕ Y1 TR `streak.tut.chains.1` İngilizce 'chain' taşıyor: Her Omegatsu tamamlaması = 1 Chain
+      ✕ Y2 TR tanım `streak.tut.chains.1` yok ya da 'zincir' taşımıyor
+✅ MZ2 · TR tanım satırı silinir                    exit=1 (beklenen 1)
+      🔴 CHAIN ÇİFT-YAZIM: 1 ihlal
+      ✕ Y2 TR tanım `lfa.tut.mech.attempt.t` yok ya da 'zincir' taşımıyor
+✅ MZ3 · EN'e 'tap-chain' sızar                     exit=1 (beklenen 1)
+      🔴 CHAIN ÇİFT-YAZIM: 1 ihlal
+      ✕ Y3 en `streak.how.title` pazarlama biçimi 'tap-chain' taşıyor
+✅ MZ4 · EN tanım küçük c                           exit=1 (beklenen 1)
+      🔴 CHAIN ÇİFT-YAZIM: 1 ihlal
+      ✕ Y2 EN tanım `lfa.tut.mech.attempt.t` yok ya da 'Chain' (büyük C) taşımıyor
+✅ KONTROL · ilgisiz EN değer değişir               exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · iki tablo bire bir: True
