@@ -73,7 +73,9 @@ enum FeatureGate {
     /// sunucuda değişince yüzey yeni build beklemeden onu izler.
     /// Nöbet: `tools/numbers/uzak_bayrak_guard.py`.
     static let clashRemoteFlag = "CLASH_ENABLED"
-    static var clashSurfaceEnabled: Bool { RemoteConfigManager.shared.isEnabled(clashRemoteFlag) }
+    /// `@MainActor`: `RemoteConfigManager` ana aktöre bağlı; okuyanlar SwiftUI gövdeleri
+    /// (ana aktör). Arşiv 360 bunu yakaladı — `swiftc -parse` yakalayamaz (aktör izolasyonu tip kapısıdır).
+    @MainActor static var clashSurfaceEnabled: Bool { RemoteConfigManager.shared.isEnabled(clashRemoteFlag) }
 
     /// MINERIFT — co-op derinlik koşusu (M5f, 2026-08-28).
     ///
@@ -98,7 +100,7 @@ enum FeatureGate {
     /// bayrağını OKUR: sunucu kapatınca kart "dövülüyor" hâline döner, açınca
     /// yeni build beklemeden canlanır. ("aç — sonra ölçüp düzelt" — ölçüldü, düzeldi.)
     static let riftRemoteFlag = "PHOTON_ENABLED"
-    static var riftSurfaceEnabled: Bool { RemoteConfigManager.shared.isEnabled(riftRemoteFlag) }
+    @MainActor static var riftSurfaceEnabled: Bool { RemoteConfigManager.shared.isEnabled(riftRemoteFlag) }
 
     /// REWARDS — Profile'daki "Rewards" satırı.
     ///
