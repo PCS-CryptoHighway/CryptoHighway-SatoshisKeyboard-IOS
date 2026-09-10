@@ -279,7 +279,8 @@ struct LiveEventDetailView: View {
             .first(where: { rank >= $0.rankStart && rank <= $0.rankEnd })?
             .gold ?? 0
         let text = gold > 0
-            ? String(format: AppLocale.t("event.final.settled"), rank, formatToShortNumber("\(gold)"))
+            // GEREK-0084 · para yüzeyi DAİMA tam: bakiyeye yazılan ödül kısaltılmaz.
+            ? String(format: AppLocale.t("event.final.settled"), rank, TrueScale.exact(gold))
             : AppLocale.t("event.final", rank)
         return Text(text)
             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
@@ -317,7 +318,8 @@ struct LiveEventDetailView: View {
                             .foregroundStyle(.colorTextDark)
                         Spacer()
                         if let gold = tier.gold, gold > 0 {
-                            Text("+\(formatToShortNumber("\(gold)")) Gold")
+                            // GEREK-0084 · ödül miktarı tam (FACT-4).
+                            Text("+\(TrueScale.exact(gold)) Gold")
                                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                                 .foregroundStyle(Color.brandGold)
                         }

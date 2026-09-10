@@ -50,7 +50,10 @@ struct CharacterHeroCard: View {
         // (`p1xBalance`) ve `.rounded()` varsayılanı yarımı YUKARI atar:
         // oyuncu sahip OLMADIĞI parayı görürdü. Para yönü tek taraflıdır —
         // gösterim asla gerçeğin üstüne çıkamaz ([[feedback-olcek-sessiz-yuvarlar]]).
-        return formatToShortNumber("\(Int(n.rounded(.down)))")
+        // GEREK-0084 (2026-09-10) — BAKİYE bir FACT'tir, kahraman kartında da
+        // kısaltılmaz ("4.3q" değil "4,397,828,063,012"). Uzun sayı pill'de
+        // küçülerek sığar (`minimumScaleFactor`), asla yuvarlanarak değil.
+        return TrueScale.exact(Int(n.rounded(.down)))
     }
 
     /// Kuşanılan hattın 5 item'ı — sahip olma durumuyla (Ryu-skin loadout).
@@ -501,6 +504,9 @@ struct CharacterHeroCard: View {
                 .font(.system(size: normalize(17), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark)
                 .contentTransition(.numericText())
+                // GEREK-0084 — tam bakiye sığmazsa küçülür, kısalmaz.
+                .lineLimit(1)
+                .minimumScaleFactor(0.55)
             Text(unit)
                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextMutedDark2)

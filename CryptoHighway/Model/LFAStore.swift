@@ -167,7 +167,7 @@ class LFAStore: ObservableObject {
                         // (hata metni [Ç] ÇEVRİLİR — F3.1).
                         "message": rejection.reason == "INSUFFICIENT_P1X_FOR_ONEGETSU"
                             ? String(format: AppLocale.t("lfa.onegetsu.insufficient"),
-                                     LFACost.onegetsuP1XShort)
+                                     LFACost.onegetsuP1XExact)   // GEREK-0084 · uyarı = tam rakam
                             : rejection.reason,
                         "icon": "xmark.circle.fill",
                         "color": "FF6467"

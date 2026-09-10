@@ -445,7 +445,8 @@ struct VIPStatusView: View {
             }
 
             if let stipend = s.monthlyStipendGold, stipend > 0 {
-                perkRow(icon: "gift.fill", text: AppLocale.t("vip.perk.stipend", formatToShortNumber("\(stipend)")), accent: accent, on: active)
+                // GEREK-0084 · aylık Gold maaşı para yüzeyidir — tam yazılır.
+                perkRow(icon: "gift.fill", text: AppLocale.t("vip.perk.stipend", TrueScale.exact(stipend)), accent: accent, on: active)
             }
             perkRow(icon: "seal.fill", text: AppLocale.t("vip.perk.frame"), accent: accent, on: active)
 

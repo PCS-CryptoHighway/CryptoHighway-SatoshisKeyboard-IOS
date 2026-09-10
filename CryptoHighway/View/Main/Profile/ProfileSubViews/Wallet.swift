@@ -82,7 +82,8 @@ struct Wallet: View {
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(walletAccent.opacity(0.75))
                         .tracking(3)
-                    Text("\(formatToShortNumber("\(Int(v))")) P1X")
+                    // GEREK-0084 · bakiye eşiği bir FACT'tir; "1M" değil "1,000,000".
+                    Text("\(TrueScale.exact(Int(v))) P1X")
                         .font(.system(size: normalize(30), weight: .black, design: .monospaced))
                         .foregroundStyle(walletAccent)
                         .shadow(color: walletAccent.opacity(0.5), radius: 12)

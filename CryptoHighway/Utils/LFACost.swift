@@ -51,6 +51,11 @@ enum LFACost {
     /// yeni bir sayı biçimi İCAT EDİLMİYOR.
     static var onegetsuP1XShort: String { formatToShortNumber(onegetsuP1X) }
 
+    /// GEREK-0084 — UYARI metni bir FACT'tir ("yetersiz P1X" toast'ı): orada
+    /// "1M" değil "1,000,000" yazılır. Kısa biçim yalnız PERFORMANS SÜRERKEN
+    /// (R1 · oyun tuşunun alt etiketi) meşru kalır.
+    static var onegetsuP1XExact: String { TrueScale.exact(onegetsuP1X) }
+
     /// "3.7" / "3,7" — ondalık ayırıcı oyuncunun diline uyar (TR virgül).
     /// Sayının KENDİSİ tek kaynaktan gelir, yalnız sunumu yerelleşir.
     static var omegatsuPhaseSecondsText: String {

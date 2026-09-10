@@ -1,0 +1,18 @@
+M0 (temiz)                                         exit=0  ✅ PARA YÜZEYİ TAM RAKAM TEMİZ — 53 kısaltma çağrısı sınıflandı (para 0, izinli 1) · yerel kısaltıcı 
+✅ MP1 · etkinlik ödülü kısaltmaya döner              exit=1 (beklenen 1)
+      🔴 PARA YÜZEYİ TAM RAKAM: 2 ihlal
+      ✕ Y1 LiveEventDetailView.swift `formatToShortNumber("\(gold)")` — para yüzeyi kısaltılıyor
+      ✕ Y3 LiveEventDetailView.swift `TrueScale.exact(gold)` 1/2 — para yüzeyi tam rakamdan düşmüş
+✅ MP2 · VIP'e yerel K kısaltıcı girer                exit=1 (beklenen 1)
+      🔴 PARA YÜZEYİ TAM RAKAM: 1 ihlal
+      ✕ Y2 VIPStatusView.swift yerel K/M kısaltıcı doğmuş — önce sınıflandır (para mı efor mu)
+✅ MP3 · pass basamağı kısaltmaya döner               exit=1 (beklenen 1)
+      🔴 PARA YÜZEYİ TAM RAKAM: 2 ihlal
+      ✕ Y1 HighwayPassView.swift `formatToShortNumber(String(tier.deltaGold))` — para yüzeyi kısaltılıyor
+      ✕ Y3 HighwayPassView.swift `TrueScale.exact(tier.deltaGold)` 0/1 — para yüzeyi tam rakamdan düşmüş
+✅ MP4 · uyarı Short'a döner                          exit=1 (beklenen 1)
+      🔴 PARA YÜZEYİ TAM RAKAM: 1 ihlal
+      ✕ Y3 LFAStore.swift `LFACost.onegetsuP1XExact` 0/1 — para yüzeyi tam rakamdan düşmüş
+✅ KONTROL · yorum değişir                            exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · dört dosya bire bir: True
