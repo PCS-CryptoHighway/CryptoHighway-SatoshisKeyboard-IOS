@@ -3814,3 +3814,13 @@
 "errors.social.inviteNotFriend" = "You can only invite friends";
 "errors.social.inviteNotMember" = "Only room members can invite";
 "errors.social.inviteSelf" = "You can't invite yourself";
+"auth.chooseAvatar.pick" = "Pick an avatar";
+"a11y.minerift.editBody" = "Edit body";
+"a11y.minerift.chooseBody" = "Choose body";
+"a11y.minerift.chooseAvatar" = "Choose avatar";
+"a11y.limitPrice" = "Limit price";
+"a11y.slider.value" = "Value";
+"a11y.slider.margin" = "Margin amount";
+"terminal.limit.tapToEdit" = "Tap to edit";
+"terminal.limit.editing" = "Editing";
+"auth.verify.cta.waiting" = "Enter the code first";

@@ -152,7 +152,6 @@ struct BarterSheet: View {
                     action: { vm.masayiKaydet() }
                 )
                 .disabled(vm.secili.isEmpty || vm.isSaving)
-                .opacity(vm.secili.isEmpty || vm.isSaving ? 0.6 : 1)
 
                 // SESSİZ KAPI OLMAZ — sebep yazılır.
                 if vm.secili.isEmpty && !vm.isSaving {
@@ -175,7 +174,6 @@ struct BarterSheet: View {
                     }
                 )
                 .disabled(benimKilidim || vm.isLocking || vm.teklif == nil)
-                .opacity(benimKilidim || vm.isLocking ? 0.6 : 1)
 
                 // İki tarafın durumu AYRI cümlelerle — hangisinin sırası
                 // olduğunu okumadan anlamak mümkün olmalı.

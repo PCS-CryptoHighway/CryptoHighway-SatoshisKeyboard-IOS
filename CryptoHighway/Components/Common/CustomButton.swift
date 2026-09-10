@@ -51,12 +51,26 @@ import SwiftUI
 // ⚠ Bu sözleşme `tools/numbers/buton_merdiveni_guard.py` ile ÇİVİLİDİR.
 // ═══════════════════════════════════════════════════════════════════════════
 
+// ═══════════════════════════════════════════════════════════════════════════
+// DEVRE DIŞI HÂL — TEK KANON (15.2 · D-10, 2026-09-10)
+// ═══════════════════════════════════════════════════════════════════════════
+// KUSUR: bileşen `isEnabled`i OKUMUYORDU; devre dışı görünüm 22 çağrı yerinin
+// KENDİ icadıydı ve beş lehçe doğmuştu: `.brand.opacity(0.1)` zemin üstüne
+// koyu mürekkep (`brandTunes950`) + ayrıca `.opacity(0.5)` (AvatarSelection —
+// 37-avatar.png'de "içi boş gri bar", etiket OKUNMUYOR) · sistem `.gray` (6)
+// · bütün butona `.opacity(0.6)` (7) · `.colorTextDark.opacity(0.2)` (1) ·
+// hiçbir görsel fark YOK (3 — devre dışıyken etkin görünüyordu).
+// KANON: devre dışı = zemin `colorSurfaceDark` (#2E2E2E — buton VAR) + etiket
+// `colorTextDark.opacity(0.6)` (≈#A2A2A2, kontrast ≈5:1 — etiket OKUNUR ama
+// açıkça sönük). Çağrı yeri yalnız `.disabled(...)` der; renk/opaklık icat
+// etmez. Nöbet: `tools/numbers/devre_disi_cta_guard.py`.
 struct CustomButton: View {
     var title: String = "Button"
     var bgColor: Color = .colorSurfaceDark
     var textColor: Color = .colorTextDark
     var cornerRadius: CGFloat = 12
     var action: () -> Void = {}
+    @Environment(\.isEnabled) private var isEnabled
     var body: some View {
         Button {
             hapticFeedback()
@@ -65,12 +79,12 @@ struct CustomButton: View {
 
             Text(LocalizedStringKey(title))
                 .font(.inter(normalize(16), weight: .semibold))
-                .foregroundStyle(textColor)
+                .foregroundStyle(isEnabled ? textColor : Color.colorTextDark.opacity(0.6))
                 .padding(.vertical, normalizeHeight(16))
                 .frame(maxWidth: .infinity)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(cornerRadius))
-                        .foregroundStyle(bgColor)
+                        .foregroundStyle(isEnabled ? bgColor : Color.colorSurfaceDark)
                 )
         }
         // RDL merdiveni — BİRİNCİL basamak. Eksik olan buydu: haptik vardı,

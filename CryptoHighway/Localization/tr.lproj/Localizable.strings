@@ -3656,3 +3656,13 @@
 "errors.social.inviteNotFriend" = "Yalnız arkadaşlarını davet edebilirsin.";
 "errors.social.inviteNotMember" = "Yalnız oda üyeleri davet edebilir.";
 "errors.social.inviteSelf" = "Kendini davet edemezsin.";
+"auth.chooseAvatar.pick" = "Bir avatar seç";
+"a11y.minerift.editBody" = "Gövdeyi düzenle";
+"a11y.minerift.chooseBody" = "Gövde seç";
+"a11y.minerift.chooseAvatar" = "Avatar seç";
+"a11y.limitPrice" = "Limit fiyatı";
+"a11y.slider.value" = "Değer";
+"a11y.slider.margin" = "Teminat tutarı";
+"terminal.limit.tapToEdit" = "Düzenlemek için dokun";
+"terminal.limit.editing" = "Düzenleniyor";
+"auth.verify.cta.waiting" = "Önce kodu gir";

@@ -214,7 +214,6 @@ struct ClashMatchView: View {
                     action: { hapticFeedback(); elSecili = nil; vm.teslimEt() }
                 )
                 .disabled(vm.yukleniyor)
-                .opacity(vm.yukleniyor ? 0.6 : 1)
                 // ⚠ BOŞ TESLİM MEŞRU: pas geçmek bir hamledir ve sunucu kabul
                 // ediyor. Butonu kilitlemek, var olan bir seçeneği yok gösterir.
                 Text(AppLocale.t("clash.match.submitEmptyOk"))

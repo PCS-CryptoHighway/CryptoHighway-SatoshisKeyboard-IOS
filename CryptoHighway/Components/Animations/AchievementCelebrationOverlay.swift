@@ -540,6 +540,8 @@ private struct AchievementCelebrationOverlay: View {
             .onTapGesture { onDismiss() }
             .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
         }
+        // 15.4 · VoiceOver kaçış (iki parmak Z): arka plana dokunmanın erişilebilir ikizi
+        .accessibilityAction(.escape) { onDismiss() }
         .onAppear {
             // $+5 açılış flash'ı — peak → 0, tek-atış (canonical RealizePop timing).
             // Milestone massive-peak, normal strong-peak. repeatForever YOK.

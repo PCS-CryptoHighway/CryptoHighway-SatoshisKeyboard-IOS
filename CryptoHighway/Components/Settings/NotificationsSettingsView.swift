@@ -377,6 +377,8 @@ extension NotificationsSettingsView {
             .cardStyle(cornerRadius: normalize(24), accent: .brandCyan)
             .padding(.horizontal, normalizeWidth(20))
         }
+        // 15.4 · VoiceOver kaçış (iki parmak Z): arka plana dokunmanın erişilebilir ikizi
+        .accessibilityAction(.escape) { dismissPermissionPrimer() }
     }
 
     private var masterToggleSection: some View {

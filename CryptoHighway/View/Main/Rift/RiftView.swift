@@ -92,7 +92,6 @@ struct RiftView: View {
                 action: { hapticFeedback(); vm.odaKur(tier: nil) }
             )
             .disabled(vm.yukleniyor)
-            .opacity(vm.yukleniyor ? 0.6 : 1)
         }
         .padding(normalizeWidth(14))
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -154,7 +153,6 @@ struct RiftView: View {
                     action: { hapticFeedback(); vm.kaz() }
                 )
                 .disabled(vm.bekliyor)
-                .opacity(vm.bekliyor ? 0.6 : 1)
                 // ⚠ SESSİZ KAPI OLMAZ: buton kapalıysa oyuncu NEDEN kapalı
                 // olduğunu okumalı — ve süre SUNUCUNUN söylediği süredir.
                 if vm.bekliyor {

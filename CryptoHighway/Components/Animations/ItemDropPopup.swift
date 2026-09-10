@@ -184,6 +184,8 @@ struct ItemDropPopup: View {
                 .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
             }
         }
+        // 15.4 · VoiceOver kaçış (iki parmak Z): arka plana dokunmanın erişilebilir ikizi
+        .accessibilityAction(.escape) { dismissNow() }
         .onAppear {
             AmbienceManager.shared.duck(to: 0.08, restoreAfter: 2.5)
             startAnimation()

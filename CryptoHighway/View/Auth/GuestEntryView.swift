@@ -63,7 +63,7 @@ struct GuestEntryView: View {
                     title: isSubmitting
                         ? AppLocale.t("guest.entry.opening")
                         : AppLocale.t("guest.entry.setOut"),
-                    bgColor: (isOldEnough && !isSubmitting) ? .brand : .gray,
+                    bgColor: .brand,
                     textColor: .brandTunes950
                 ) {
                     startGuestBootstrap()

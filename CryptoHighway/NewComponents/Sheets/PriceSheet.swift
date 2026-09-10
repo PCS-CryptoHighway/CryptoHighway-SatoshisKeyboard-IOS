@@ -379,6 +379,8 @@ struct PriceSheet: View {
                 expiryPickerView
                     .padding(.top, expiryPickerY + 4)
                     .padding(.trailing, normalizeWidth(32))
+                    // 15.4 · VoiceOver kaçış (iki parmak Z): arka plana dokunmanın erişilebilir ikizi
+                    .accessibilityAction(.escape) { showExpiryActionSheet = false }
                     .transition(
                         .opacity.combined(
                             with: .scale(scale: 0.95, anchor: .topTrailing)

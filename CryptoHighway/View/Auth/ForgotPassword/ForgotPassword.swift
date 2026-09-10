@@ -91,8 +91,8 @@ struct ForgotPassword: View {
             .safeAreaInset(edge: .bottom, content: {
                 CustomButton(
                     title: vm.isLoading ? AppLocale.t("auth.forgot.cta.sending") : AppLocale.t("auth.forgot.cta.send"),
-                    bgColor: isEmailValid ? .brandTunes500 : .brand.opacity(0.1),
-                    textColor: isEmailValid ? .brandTunes950 : .colorTextDark.opacity(0.4),
+                    bgColor: .brandTunes500,
+                    textColor: .brandTunes950,
                     action: {
                         //MARK: Send Code Action
                         // In-flight kilidi: hızlı çift dokunuş iki doğrulama
@@ -110,8 +110,8 @@ struct ForgotPassword: View {
                         }
                     }
                 )
+                .disabled(!isEmailValid || vm.isLoading)   // 15.2 · GERÇEK devre dışı
                 .disabled(!isEmailValid || vm.isLoading)
-                .opacity((!isEmailValid || vm.isLoading) ? 0.5 : 1)
                 .padding(.bottom, normalizeHeight(16))
             })
             .padding(.horizontal, normalizeWidth(16))

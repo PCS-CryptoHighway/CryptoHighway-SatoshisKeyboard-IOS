@@ -37,6 +37,8 @@ struct FounderPeakCardHost: View {
                     .zIndex(1)
             }
         }
+        // 15.4 · VoiceOver kaçış (iki parmak Z): arka plana dokunmanın erişilebilir ikizi
+        .accessibilityAction(.escape) { if peakVM.isPresented { peakVM.dismiss(reason: "escape") } }
         .animation(.spring(response: 0.42, dampingFraction: 0.85), value: peakVM.isPresented)
         .onReceive(
             NotificationCenter.default.publisher(for: .founderFirstWinCandidate)

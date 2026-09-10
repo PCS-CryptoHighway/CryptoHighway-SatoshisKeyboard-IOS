@@ -44,6 +44,8 @@ struct MineRiftFirstPage: View {
                                 robotAction()
                             }
                         }
+                        .accessibilityAddTraits(.isButton)   // 15.4 · VoiceOver: bu görsel bir KUMANDA
+                        .accessibilityLabel(AppLocale.t("a11y.minerift.editBody"))
                     
                     Image(selectedAvatarImageName ?? "circle")
                         .frame(width: normalizeWidth(24), height: normalizeWidth(24))

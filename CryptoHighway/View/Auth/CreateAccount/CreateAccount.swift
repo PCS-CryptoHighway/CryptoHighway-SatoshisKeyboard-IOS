@@ -214,8 +214,8 @@ struct CreateAccount: View {
 
                     CustomButton(
                         title: authVM.isLoading ? "Sending code…" : createYourAccount,
-                        bgColor: canSubmit ? .brandTunes500 : .brand.opacity(0.1),
-                        textColor: canSubmit ? .brandTunes950 : .colorTextDark.opacity(0.4)
+                        bgColor: .brandTunes500,
+                        textColor: .brandTunes950
                     ) {
                         guard canSubmit, !didPush else { return }
                         // Kimlik daha huniye girerken normalleşir: sonraki her
@@ -237,9 +237,9 @@ struct CreateAccount: View {
                             }
                         )
                     }
+                    .disabled(!canSubmit || authVM.isLoading)   // 15.2 · sahte-devre-dışı (renkle) değil GERÇEK devre dışı
                     .padding(.top, normalizeHeight(66))
                     .disabled(!canSubmit)
-                    .opacity(canSubmit ? 1 : 0.5)
 
 
                 }

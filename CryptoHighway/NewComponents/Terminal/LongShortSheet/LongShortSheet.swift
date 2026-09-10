@@ -699,7 +699,7 @@ struct LongShortSheet: View {
                     .frame(width: normalizeWidth(10), height: normalizeWidth(10))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
 
-                Text(isLimitPriceActive ? "Editing" : "Tap to edit")
+                Text(AppLocale.t(isLimitPriceActive ? "terminal.limit.editing" : "terminal.limit.tapToEdit"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
             }
@@ -729,6 +729,8 @@ struct LongShortSheet: View {
             SFXManager.shared.haptic(.selectionChange)
             isLimitPriceActive = true
         }
+        .accessibilityAddTraits(.isButton)   // 15.4 · VoiceOver: limit fiyat alanı bir KUMANDA
+        .accessibilityLabel(AppLocale.t("a11y.limitPrice"))
     }
 
     private var orderInfoPanel: some View {

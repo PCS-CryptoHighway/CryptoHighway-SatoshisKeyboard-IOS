@@ -122,7 +122,7 @@ struct AvatarUpdateView: View {
                     }
                     CustomButton(
                         title: "Update",
-                        bgColor: authVM.updateAuthUserLoading ? .gray : .colorPrimary1,
+                        bgColor: .colorPrimary1,
                         textColor: .colorBackgroundDark
                     ) {
                         // MARK: Update Avatar

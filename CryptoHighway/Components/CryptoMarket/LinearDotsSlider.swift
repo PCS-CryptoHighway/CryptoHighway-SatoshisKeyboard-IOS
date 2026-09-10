@@ -25,6 +25,8 @@ struct LinearDotsSlider: View {
 
     var showBubbleOnlyWhileDragging: Bool = true
     var valueLabel: (Double) -> String = { v in "\(Int(v))" }
+    /// VoiceOver etiketi (yerelleştirme anahtarı) — çağıran yüzey ne kaydırıldığını söyler.
+    var accessibilityLabelKey: String = "a11y.slider.value"
 
     @GestureState private var isDraggingState = false
     @State private var isInteracting = false
@@ -159,7 +161,6 @@ struct LinearDotsSlider: View {
             }
             .frame(height: H)
             .contentShape(Rectangle())
-            // a11y:[YOK] — bir KAYDIRICI; doğru trait `.isAdjustable`dır, `.isButton` kör oyuncuya yanlış model öğretir.
             .onTapGesture { loc in
                 onEditingChanged(true)
                 
@@ -169,6 +170,19 @@ struct LinearDotsSlider: View {
                 }
                 if SFXManager.shared.hapticEnabled { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
             }
+            // 15.4 · VoiceOver: KAYDIRICI `.isButton` değil AYARLANABİLİR — kaydırma aralığın %10'u
+            // (UISlider varsayılanı); değer sesli okunur. Eylem zincirin BAŞINDA (tap_a11y_guard penceresi).
+            .accessibilityAdjustableAction { direction in
+                let adim = (maxValue - minValue) / 10
+                switch direction {
+                case .increment: value = min(maxValue, value + adim)
+                case .decrement: value = max(minValue, value - adim)
+                @unknown default: break
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(AppLocale.t(accessibilityLabelKey))
+            .accessibilityValue(valueLabel(value))
         }
         .frame(height: max(thumbSize, dotSize, trackHeight))
     }

@@ -106,6 +106,8 @@ struct DojoReturnCardHost: View {
                     .zIndex(1)
             }
         }
+        // 15.4 · VoiceOver kaçış (iki parmak Z): arka plana dokunmanın erişilebilir ikizi
+        .accessibilityAction(.escape) { if isPresented { dismiss(reason: "escape") } }
         .animation(.spring(response: 0.42, dampingFraction: 0.85), value: isPresented)
         .onReceive(
             NotificationCenter.default.publisher(for: .dojoReturnCandidate)

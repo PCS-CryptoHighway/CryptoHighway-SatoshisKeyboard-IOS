@@ -236,10 +236,12 @@ extension ForgotPasswordVerify {
     @ViewBuilder
     private var continueButtonContent: some View {
         let isSuccess = otpStatus == .success
+        // 15.2 · devre dışı etiket DURUMU söyler: kod doğrulanmadan "Devam" değil
+        // "Önce kodu doğrula" okunur (olu_tap_guard R1-b — etiket sebeptir).
         CustomButton(
-            title: AppLocale.t("auth.verify.cta"),
-            bgColor: isSuccess ? .brandTunes500 : .brand.opacity(0.1),
-            textColor: isSuccess ? .brandTunes950 : .colorTextDark.opacity(0.4)
+            title: isSuccess ? AppLocale.t("auth.verify.cta") : AppLocale.t("auth.verify.cta.waiting"),
+            bgColor: .brandTunes500,
+            textColor: .brandTunes950
         ) {
             guard isSuccess else { return }
             if let token = vm.resetToken {
@@ -247,5 +249,6 @@ extension ForgotPasswordVerify {
             }
             router.pushResetPassword()
         }
+        .disabled(!isSuccess)   // 15.2 · GERÇEK devre dışı
     }
 }

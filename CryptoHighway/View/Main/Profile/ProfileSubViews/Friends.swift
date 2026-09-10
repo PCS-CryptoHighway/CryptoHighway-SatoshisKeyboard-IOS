@@ -75,7 +75,6 @@ struct Friends: View {
                 action: { gonder() }
             )
             .disabled(friendsVM.isSendingRequest)
-            .opacity(friendsVM.isSendingRequest ? 0.6 : 1)
 
             // ⚠ Sonuç satırı DAİMA yer kaplamaz — boşken hiç çizilmez ki
             // liste yukarı zıplamasın. Ve başarı ile hata AYRI renkte:

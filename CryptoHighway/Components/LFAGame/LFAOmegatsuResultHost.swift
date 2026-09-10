@@ -300,6 +300,8 @@ struct LFAOmegatsuResultHost: View {
                 .zIndex(100)
             }
         }
+        // 15.4 · VoiceOver kaçış (iki parmak Z): arka plana dokunmanın erişilebilir ikizi
+        .accessibilityAction(.escape) { if let r = lfaStore.omegatsuResult { completeDismiss(with: r) } }
         }
         }
         // Denetim fix (HIGH, build 206) — lfaPeakCombo'nun tek yazarı

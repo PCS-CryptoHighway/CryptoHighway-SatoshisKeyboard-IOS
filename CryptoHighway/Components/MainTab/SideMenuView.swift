@@ -453,6 +453,8 @@ struct SideMenuView: View {
                 .zIndex(2)
             }
         }
+        // 15.4 · VoiceOver kaçış (iki parmak Z): arka plana dokunmanın erişilebilir ikizi
+        .accessibilityAction(.escape) { if isShowing { withAnimation(RDLMotion.honest(RDLMotion.panel)) { isShowing = false } } }
         .animation(
             .spring(response: 0.4, dampingFraction: 0.8, blendDuration: 0),
             value: isShowing

@@ -99,7 +99,6 @@ struct ClashLobbyView: View {
                     action: { hapticFeedback(); vm.kuyrugaGir() }
                 )
                 .disabled(vm.yukleniyor)
-                .opacity(vm.yukleniyor ? 0.6 : 1)
             }
         }
         .padding(normalizeWidth(14))

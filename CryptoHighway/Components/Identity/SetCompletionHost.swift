@@ -432,6 +432,8 @@ private struct SetCompletionCeremonyView: View {
             )
             .padding(.horizontal, normalizeWidth(24))
         }
+        // 15.4 · VoiceOver kaçış (iki parmak Z): arka plana dokunmanın erişilebilir ikizi
+        .accessibilityAction(.escape) { onDismiss() }
         .onAppear {
             revealed = true
             // P6 devre yakma: relic yayı otururken çizgi çizilir (0.5s

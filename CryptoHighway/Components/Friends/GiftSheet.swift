@@ -147,7 +147,6 @@ struct GiftSheet: View {
                 }
             )
             .disabled(secili == nil || vm.isSending)
-            .opacity(secili == nil || vm.isSending ? 0.6 : 1)
 
             // ⚠ SESSİZ KAPI OLMAZ (`olu_tap_guard`): buton kapalıysa oyuncu
             // NEDEN kapalı olduğunu okumalı. `isSending` akışkan (kendi

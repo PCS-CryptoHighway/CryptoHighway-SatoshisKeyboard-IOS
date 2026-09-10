@@ -42,7 +42,12 @@ ARKA_PLAN = re.compile(
     r"fieldFocused\s*=\s*false|focused\s*=\s*false|"
     r"hideKeyboard|dismissKeyboard|endEditing")
 OLU = re.compile(r"i18n:\[ÖLÜ\]")
-TRAIT = re.compile(r"accessibilityAddTraits\(\s*\.isButton")
+# 15.4 (2026-09-10): bir KAYDIRICI "düğme" değil AYARLANABİLİR'dir —
+# `.accessibilityAdjustableAction` de bir duyurudur (`.isAdjustable` trait'ini
+# kendisi ekler). `LinearDotsSlider` bugüne kadar `a11y:[YOK]` mührüyle
+# duruyordu; mühür yerine uygulama geldi, nöbet onu "düğme demiyor" diye
+# yakmamalı. (Kaçış eylemi ve mandal: tools/numbers/voiceover_kumanda_guard.py)
+TRAIT = re.compile(r"accessibilityAddTraits\(\s*\.isButton|accessibilityAdjustableAction")
 MUHUR = re.compile(r"a11y:\[YOK\]\s*—\s*\S")
 
 

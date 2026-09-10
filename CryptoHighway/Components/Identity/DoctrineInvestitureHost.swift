@@ -72,6 +72,8 @@ struct DoctrineInvestitureHost: View {
                     .transition(.opacity.combined(with: .scale(scale: 1.04)))
             }
         }
+        // 15.4 · VoiceOver kaçış (iki parmak Z): arka plana dokunmanın erişilebilir ikizi
+        .accessibilityAction(.escape) { if isPresented { dismiss() } }
         .onReceive(NotificationCenter.default.publisher(for: .doctrineInvested)) { note in
             guard let raw = note.userInfo?["line"] as? String,
                   let line = IdentitySet(rawValue: raw) else { return }

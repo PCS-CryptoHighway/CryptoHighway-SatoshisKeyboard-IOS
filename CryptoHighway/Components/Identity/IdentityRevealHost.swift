@@ -50,6 +50,8 @@ struct IdentityRevealHost: View {
                     .transition(.scale(scale: 0.94).combined(with: .opacity))
             }
         }
+        // 15.4 · VoiceOver kaçış (iki parmak Z): arka plana dokunmanın erişilebilir ikizi
+        .accessibilityAction(.escape) { if isPresented { dismiss(method: "escape") } }
         .onReceive(NotificationCenter.default.publisher(for: .identityRevealCandidate)) { _ in
             pendingCandidate = true
             // Chain Complete kapandı ama drop popup'ının kendi anı var —

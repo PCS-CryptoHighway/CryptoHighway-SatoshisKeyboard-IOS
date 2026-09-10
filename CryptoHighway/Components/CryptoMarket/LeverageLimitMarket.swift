@@ -95,7 +95,8 @@ struct LeverageLimitMarket: View {
                         trackHeight: 1,
                         thumbSize: 6,
                         dotSize: 4,
-                        snapToTicks: true
+                        snapToTicks: true,
+                        accessibilityLabelKey: "a11y.slider.margin"
                     )
                     .frame(width: normalizeWidth(140))
                     .onChange(of: coinValue) {

@@ -80,7 +80,8 @@ struct AvatarSelection: View {
                         // Varsayılan boş ikon
                         Image(systemName: "person.circle.fill")
                             .resizable()
-                            .foregroundStyle(.gray)
+                            // D-10 · sistem grisi değil tema yüzeyi (yüksek-kontrast sistem görünümü gitti)
+                            .foregroundStyle(Color.colorSurfaceDark3)
                             .frame(
                                 width: normalizeWidth(120),
                                 height: normalizeWidth(120)
@@ -171,9 +172,11 @@ struct AvatarSelection: View {
                 content: {
                     VStack {
                         // D-13 — iki uç netleşir: seç → onayla, seçme → Later.
+                        // 15.2 · devre dışı etiket DURUMU söyler ("Bir avatar seç"),
+                        // görünümü CustomButton kanonu çizer (renk/opaklık icat edilmez).
                         CustomButton(
-                            title: AppLocale.t("auth.chooseAvatar"),
-                            bgColor: selectedAvatarUrl.isEmpty ? .brand.opacity(0.1) : .brand,
+                            title: AppLocale.t(selectedAvatarUrl.isEmpty ? "auth.chooseAvatar.pick" : "auth.chooseAvatar"),
+                            bgColor: .brand,
                             textColor: .brandTunes950
                         ) {
                             guard !selectedAvatarUrl.isEmpty else { return }
@@ -183,7 +186,6 @@ struct AvatarSelection: View {
                         }
                         .padding(.top, normalizeHeight(16))
                         .disabled(selectedAvatarUrl.isEmpty || authVM.isLoading)
-                        .opacity(selectedAvatarUrl.isEmpty ? 0.5 : 1)
 
                         Text(
                             "You can change your avatar anytime."

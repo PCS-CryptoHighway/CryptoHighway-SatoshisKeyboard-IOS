@@ -1,0 +1,10 @@
+M0 (temiz)                                   exit=0  ✅ VOICEOVER KUMANDA — 85 dokunuş yüzeyi · sessiz 0 · arka plan 11 dosya kaçışlı · muaf 1/1
+✅ MV1 · Header başlık dokunuşu trait'ini kaybeder      exit=1 (beklenen 1)
+    ✕ Y1 SESSİZ `Components/Common/Header.swift:21` — kör oyuncu için ne düğme ne etiket ne kaçış
+✅ MV2 · SetCompletionHost kaçışını kaybeder            exit=1 (beklenen 1)
+    ✕ Y2 ARKA PLAN `Components/Identity/SetCompletionHost.swift` — dokunup kapatma var, VoiceOver kaçışı (.escape)
+✅ MV3 · sahte a11y:[YOK] muafiyeti eklenir             exit=1 (beklenen 1)
+    ✕ Y4 MANDAL: a11y:[YOK] muafiyeti 2 > taban 1 — muafiyet ölçülmeden büyüdü: NewComponents/Activity/InstantComb
+✅ KONTROL · sıradan yorum değişir                      exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · dosyalar bire bir: True

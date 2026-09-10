@@ -95,7 +95,7 @@ struct StartView: View {
 
                 CustomButton(
                     title: isSubmitting ? "Opening the gate…" : "Start",
-                    bgColor: (isOldEnough && !isSubmitting) ? .brand : .gray,
+                    bgColor: .brand,
                     textColor: .brandTunes950
                 ) {
                     guard isOldEnough, !isSubmitting else { return }
@@ -184,6 +184,7 @@ struct StartView: View {
                         )
                     }
                 }
+                .disabled(!isOldEnough || isSubmitting)   // 15.2 · GERÇEK devre dışı (VoiceOver "sönük" duyurur)
                 .padding(.top, normalizeHeight(40))
                 .disabled(!isOldEnough || isSubmitting)
 

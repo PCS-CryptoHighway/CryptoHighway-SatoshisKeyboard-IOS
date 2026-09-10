@@ -1,0 +1,11 @@
+M0 (temiz)                                   exit=0  ✅ DEVRE DIŞI CTA — kanon bileşende (isEnabled · zemin+etiket) · 43 çağrı yeri lehçesiz · s
+✅ MD1 · CustomButton zemini isEnabled şeklini kaybeder exit=1 (beklenen 1)
+    ✕ Y1 CustomButton devre dışı ŞEKLİ eksik — zemin ve etiket ikisi de `isEnabled ? x : Color.<token>` olmalı
+✅ MD2 · BarterSheet zincirine koşullu opaklık döner    exit=1 (beklenen 1)
+    ✕ Y2 `Components/Friends/BarterSheet.swift:155` zincirde koşullu opaklık: .opacity(vm.secili.isEmpty || vm.isS
+✅ MD3 · LinkAccountSheet sistem grisine döner          exit=1 (beklenen 1)
+    ✕ Y2 `View/Auth/LinkAccountSheet.swift:128` sönük lehçe: bgColor: canSendCode ? .brand : .gray,
+    ✕ Y4 `View/Auth/LinkAccountSheet.swift:128` sistem `.gray`: bgColor: canSendCode ? .brand : .gray,
+✅ KONTROL · yorum değişir                              exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · dosyalar bire bir: True

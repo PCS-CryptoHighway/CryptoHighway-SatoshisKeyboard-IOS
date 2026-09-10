@@ -791,7 +791,6 @@ struct CryptoView: View {
                 }
             }
             .disabled(positionsVM.isClosingAllPositions)
-            .opacity(positionsVM.isClosingAllPositions ? 0.6 : 1)
             .padding(.horizontal, normalizeWidth(32))
 
             Spacer()

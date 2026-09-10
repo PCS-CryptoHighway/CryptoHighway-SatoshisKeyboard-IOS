@@ -130,8 +130,8 @@ struct ApplySignalSheet: View {
                     // Confirm & Execute
                     CustomButton(
                         title: isValid ? "Confirm & Execute" : "Total must be 100%",
-                        bgColor: isValid ? .brand : .colorTextDark.opacity(0.2),
-                        textColor: isValid ? .colorTabBar : .colorTextDark.opacity(0.4),
+                        bgColor: .brand,
+                        textColor: .colorTabBar,
                         cornerRadius: 12
                     ) {
                         guard isValid else { return }

@@ -83,6 +83,8 @@ struct MineRiftSecondPage: View {
                                 }
                             }
                         }
+                        .accessibilityAddTraits(.isButton)   // 15.4 · VoiceOver: bu görsel bir KUMANDA
+                        .accessibilityLabel(AppLocale.t("a11y.minerift.chooseBody"))
                     
                     Image(selectedAvatarImageName ?? (avatarColored ? "circlecolored" : "circle"))
                         .frame(width: normalizeWidth(24), height: normalizeWidth(24))
@@ -100,6 +102,8 @@ struct MineRiftSecondPage: View {
                                 }
                             }
                         }
+                        .accessibilityAddTraits(.isButton)   // 15.4 · VoiceOver: bu görsel bir KUMANDA
+                        .accessibilityLabel(AppLocale.t("a11y.minerift.chooseAvatar"))
                 }
                 
                 VStack{

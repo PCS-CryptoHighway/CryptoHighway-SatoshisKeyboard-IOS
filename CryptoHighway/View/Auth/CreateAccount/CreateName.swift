@@ -81,8 +81,8 @@ struct CreateName: View {
                 // D-9 — boş (ya da yalnız boşluk) isimle hesap doğmaz.
                 CustomButton(
                     title: router.isProfileRecovery ? "Continue" : "Register",
-                    bgColor: trimmedName.isEmpty ? .brand.opacity(0.1) : .brandTunes500,
-                    textColor: trimmedName.isEmpty ? .colorTextDark.opacity(0.4) : .brandTunes950
+                    bgColor: .brandTunes500,
+                    textColor: .brandTunes950
                 ) {
                     submit()
                 }

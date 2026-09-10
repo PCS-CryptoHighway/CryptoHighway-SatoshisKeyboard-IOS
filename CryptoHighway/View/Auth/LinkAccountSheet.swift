@@ -125,7 +125,7 @@ struct LinkAccountSheet: View {
                     title: isWorking
                         ? AppLocale.t("guest.link.sending")
                         : AppLocale.t("guest.link.sendCode"),
-                    bgColor: canSendCode ? .brand : .gray,
+                    bgColor: .brand,
                     textColor: .brandTunes950
                 ) {
                     sendCode()
@@ -156,7 +156,7 @@ struct LinkAccountSheet: View {
                     title: isWorking
                         ? AppLocale.t("guest.link.linking")
                         : AppLocale.t("guest.link.confirm"),
-                    bgColor: (!code.isEmpty && !isWorking) ? .brand : .gray,
+                    bgColor: .brand,
                     textColor: .brandTunes950
                 ) {
                     confirmAndLink()
