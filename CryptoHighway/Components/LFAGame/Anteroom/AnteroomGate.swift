@@ -29,6 +29,15 @@
 
 import Foundation
 
+// ⚠️ MÜHÜRLÜ — ULAŞILAMAZ YÜZEY (2026-09-10, anatomi ölçümü)
+// MÜHÜR 2026-09-10 — `AnteroomGate` kendi klasörü dışında HİÇBİR yerden
+// çağrılmıyor (grep: dış=0). F21 içerik hattı bunu "ODA'nın önüne hazırlık
+// odası" niyetiyle üretti; niyet omurgaya (anatomi-tuvali/SPEC.md §1 doğuş
+// tablosu) işlenmedi ve kapı ölü doğdu. SİLİNMEZ ([[feedback_transform_dont_delete]]).
+// AÇILIŞ: ODA'nın önüne bir halka koymak OMURGA kararıdır — spec'e satır
+// yazılır (SKILL karar verir, Reader veto), sonra çağıran bağlanır ve
+// yuzeyler.json'daki `halka: ULASILAMAZ` gerçek halkasına döner.
+
 // MARK: - Kesik (THE CUT)
 
 /// Oyuncunun PLAY'e basmadan ÖNCE kendine koyduğu kısıt.
