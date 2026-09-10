@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""
+UYUM YÜZEYLERİ — mutasyon koşusu (2026-09-10) · tools/numbers/uyum_yuzeyleri_guard.py
+
+  MU1 · EN `auth.footer.marketData` "Powered by Binance" olur          → Y1
+  MU2 · CryptoView'dan `.simulatedChartWatermark()` kalkar              → Y2
+  MU3 · AuthOptions'a `Image("binance-logo")` girer                     → Y3
+  MU4 · gateLines'a "Nothing is bought that isn't earned." döner        → Y4
+  MU5 · showcasePair `.randomElement()` ile seçer                        → Y5
+  KONTROL · CryptoView'da yorum değişir                                  → YEŞİL
+Yedek DİSKTE (`.orijinal`); SHA karşılaştırması. Kaynağı DEĞİŞTİRİR — nobetler.sh ile eşzamanlı koşulmaz.
+"""
+import hashlib
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+IOS = Path(__file__).resolve().parents[2]
+EN = IOS / "CryptoHighway/Localization/en.lproj/Localizable.strings"
+CV = IOS / "CryptoHighway/View/Main/Terminal/CryptoView.swift"
+AO = IOS / "CryptoHighway/View/Auth/AuthOptions.swift"
+SP = IOS / "CryptoHighway/NewComponents/Sheets/SelectPairSheet.swift"
+NOBET = IOS / "tools/numbers/uyum_yuzeyleri_guard.py"
+YEDEK = IOS / "tools/numbers/.mutasyon-uyum-yuzeyleri"
+YEDEK.mkdir(parents=True, exist_ok=True)
+HEDEF = {EN: YEDEK / "en.strings.orijinal", CV: YEDEK / "CryptoView.swift.orijinal", AO: YEDEK / "AuthOptions.swift.orijinal", SP: YEDEK / "SelectPairSheet.swift.orijinal"}
+
+
+def sha(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def geri():
+    for c, y in HEDEF.items():
+        shutil.copyfile(y, c)
+
+
+def nobet():
+    p = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def degis(p, eski, yeni):
+    s = p.read_text(encoding="utf-8")
+    assert s.count(eski) >= 1, "çıpa %s: %r" % (p.name, eski[:60])
+    p.write_text(s.replace(eski, yeni, 1), encoding="utf-8")
+
+
+def main():
+    for c, y in HEDEF.items():
+        shutil.copyfile(c, y)
+    ilk = {c: sha(c) for c in HEDEF}
+    kod, cikti = nobet()
+    print("M0 (temiz)                                         exit=%d  %s" % (kod, cikti.splitlines()[0][:100]))
+    if kod != 0:
+        print("🔴 M0 yeşil değil"); print(cikti); return 1
+    sonuc = []
+
+    def adim(ad, imza, uygula):
+        geri(); uygula()
+        kod, cikti = nobet(); geri()
+        bekle = 0 if imza is None else 1
+        ok = kod == bekle and (imza is None or imza in cikti)
+        print("%s %-50s exit=%d (beklenen %d)" % ("✅" if ok else "🔴", ad, kod, bekle))
+        for l in cikti.splitlines():
+            if l.strip().startswith("✕") or l.startswith("🔴"):
+                print("      " + l.strip()[:150])
+        sonuc.append(ok)
+
+    adim("MU1 · marketData 'Powered by Binance'", "Y1", lambda: degis(
+        EN, '"auth.footer.marketData" = "MARKET DATA · BINANCE PUBLIC API";', '"auth.footer.marketData" = "Powered by Binance";'))
+    adim("MU2 · CryptoView filigranı kalkar", "Y2", lambda: degis(CV, "                            .simulatedChartWatermark()\n", ""))
+    adim("MU3 · AuthOptions'a binance-logo", "Y3", lambda: degis(
+        AO, "    private static let gateLines = [", "    private static let mutLogo = Image(\"binance-logo\")\n    private static let gateLines = ["))
+    adim("MU4 · gateLines'a durdurulmuş cümle", "Y4", lambda: degis(
+        AO, '        "Focus is the only currency here.",', '        "Focus is the only currency here.",\n        "Nothing is bought that isn\'t earned.",'))
+    adim("MU5 · showcasePair randomElement", "Y5", lambda: degis(
+        SP, "let day = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 0",
+        "let day = Int.random(in: 0..<365)"))
+    adim("KONTROL · yorum değişir", None, lambda: degis(
+        CV, "                            // DATA\") + alttaki TradingDisclaimerF", "                            // DATA\") + alttaki TradingDisclaimerF (kontrol)"))
+
+    geri()
+    kod, _ = nobet()
+    ayni = all(sha(c) == ilk[c] for c in HEDEF)
+    print("\nGERİ → M0 exit=%d · dört dosya bire bir: %s" % (kod, ayni))
+    return 0 if all(sonuc) and kod == 0 and ayni else 1
+
+
+# ⚠ Nöbet keşif deseni (exit çağrısı doğrudan main üstünde) TEK PARÇA yazılmaz —
+#   yorumda bile: nobetler.sh metne bakar (odul_seridi emsali — yorum kodu taklit eder).
+# Elle koşum:  python3 tools/numbers/uyum_yuzeyleri_mutasyon.py
+if __name__ == "__main__":
+    _kod = main()
+    sys.exit(_kod)

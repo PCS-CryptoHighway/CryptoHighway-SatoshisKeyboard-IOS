@@ -1,0 +1,21 @@
+M0 (temiz)                                         exit=0  ✅ UYUM YÜZEYLERİ TEMİZ — Binance atfı kanonik · 5 grafik ekranında filigran+footer · giriş kapısı ma
+✅ MU1 · marketData 'Powered by Binance'              exit=1 (beklenen 1)
+      🔴 UYUM YÜZEYLERİ: 2 ihlal
+      ✕ Y1 en `auth.footer.marketData` 'Powered by Binance'
+      ✕ Y1 `auth.footer.marketData` kanonik atıf değil: 'Powered by Binance'
+✅ MU2 · CryptoView filigranı kalkar                  exit=1 (beklenen 1)
+      🔴 UYUM YÜZEYLERİ: 1 ihlal
+      ✕ Y2 CryptoView.swift `.simulatedChartWatermark()` yok — grafikte SIMULATED filigranı kayboldu
+✅ MU3 · AuthOptions'a binance-logo                   exit=1 (beklenen 1)
+      🔴 UYUM YÜZEYLERİ: 1 ihlal
+      ✕ Y3 AuthOptions.swift `Image("binance-logo")` — giriş kapısında üçüncü-taraf marka görseli
+✅ MU4 · gateLines'a durdurulmuş cümle                exit=1 (beklenen 1)
+      🔴 UYUM YÜZEYLERİ: 1 ihlal
+      ✕ Y4 AuthOptions.swift literal `Nothing is bought that isn't earned.` — durdurulmuş mağaza cümlesi
+✅ MU5 · showcasePair randomElement                   exit=1 (beklenen 1)
+      🔴 UYUM YÜZEYLERİ: 2 ihlal
+      ✕ Y5 `showcasePair` gün-sayısıyla seçmiyor — vitrin deterministik değil
+      ✕ Y5 `showcasePair` rastgele seçiyor (random)
+✅ KONTROL · yorum değişir                            exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · dört dosya bire bir: True
