@@ -1,0 +1,7 @@
+M1 kanalsız hat	Y1	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y1 KANAL YOK: `.acilis` → src/features/sezon/sezon.dilimi.
+M2 nötr satır altın giydi	Y2	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y2 DİL KARIŞTI: `notrOzet` içinde `brandGold` — satın alın
+M3 istemci etiket uydurdu	Y3	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y3 İSTEMCİ ETİKET ÜRETTİ: SicilDetaySheet.swift → "Sezon 3
+M4 hareket RDL dışına kaçtı	Y5	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y5 HAREKET KAÇAĞI: SicilKaidesi.swift → ham süre — RDLMoti
+M5 yedek aynası çatladı	Y6	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y6 AYNA ÇATLADI: `enYedek` ↔ en/Sicil.strings ayrıştı → ['
+M6 sahte aciliyet girdi	Y4	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y4 SAHTE ACİLİYET: tr.strings → “son şans” — geri sayım/so
+KONTROL hat sırası değişti	—	beklenen=YESIL	sonuc=YESIL	derlendi=True	tek-yasa=True	—

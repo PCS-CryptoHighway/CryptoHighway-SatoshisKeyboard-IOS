@@ -2974,10 +2974,40 @@ private struct LFADropRatesSection: View {
                 .foregroundStyle(.white.opacity(0.4))
 
             // Hüküm süpürmesi: tablo backend gerçeğinden (lfa.config.ts) sapmıştı —
-            // iki tier tek satıra sıkışmış, Primal 10× yanlış basılmıştı. Kanonik
-            // merdiven StreakHub ile birebir; sayı elle değişmez, kaynak tek.
+            // iki tier tek satıra sıkışmış, Primal 10× yanlış basılmıştı.
+            //
+            // 🔴 2026-09-09 — YORUM KODU TAKLİT EDİYORDU. Buradaki eski satır
+            // *"Kanonik merdiven StreakHub ile birebir"* diyordu; ÖLÇÜM birebir
+            // OLMADIĞINI gösterdi: ilk satır `Common … 100%` basıyordu, sunucu
+            // ise `LFA_CONFIG.BASE_DROP_RATES.Basic = 1.00` ve birim YÜZDE
+            // (`lfa.waterfall.ts` → `const roll = Math.random() * 100`, eşikler
+            // `threshold += dBasic`). Ekrandaki sayı 100 KAT şişikti — ve
+            // tablonun kendi toplamı %100,11 ediyordu: bir olasılık tablosu
+            // %100'ü aşamaz, yani tablo kendi kendini çürütüyordu.
+            //
+            // ⚠ DÜZELTİLEN EKRANDAKİ SAYIDIR, SUNUCUDAKİ DEĞİL. Sunucu değeri
+            // `tests/lfa/lfa-freeze.test.ts` (ALTIN_BASE_DROP_RATES.Basic = 1.0)
+            // ve `tests/lfa/serelti-davranisi.test.ts` ile ÇİVİLİ, üstelik LFA
+            // mekaniği anayasa ile DONUK. "Ayrışmada suçlu backend'dir" refleksi
+            // BU VAKANIN İSTİSNASIDIR: Basic'i 100 yapmak her Omegatsu'ya
+            // garantili Gold/Scroll musluğu açardı.
+            //
+            // Ad da düzeltildi: sunucunun tier anahtarı `Basic`; `Common` diye
+            // bir kademe YOK (StreakHub zaten `Basic` diyordu — iki ekran iki
+            // ad kullanıyordu).
+            //
+            // HİÇBİRİ SATIRI EKLENDİ: Σ taban = 0,00009 + 0,0009 + 0,0099 +
+            // 0,0999 + 1,00 = %1,11079 ⇒ vuruşların %98,9'unda HİÇBİR ŞEY
+            // düşmez. Bu sayı ödemenin verildiği ekranda gizlenemez (T10:
+            // zorluk satılamaz/gizlenemez) ve yumuşatılamaz — "bazen
+            // düşmeyebilir" kusurun kılık değiştirmiş hâlidir. En üstte
+            // duruyor çünkü en olası sonuç odur.
+            //
+            // NÖBET: tools/numbers/drop_merdiveni_aynasi_guard.py — bu tablo,
+            // LFATutorialView ve StreakHubView sunucuyla ayrışırsa kırmızı yanar.
             VStack(spacing: 4) {
-                DropRateRow(tier: "Common", subtitle: AppLocale.t("purchase.drop.common.sub"), chance: "100%", color: .gray)
+                DropRateRow(tier: AppLocale.t("purchase.drop.none.tier"), subtitle: AppLocale.t("purchase.drop.none.sub"), chance: "98.9%", color: Color.brandMuted)
+                DropRateRow(tier: "Basic", subtitle: AppLocale.t("purchase.drop.basic.sub"), chance: "1.0%", color: .gray)
                 DropRateRow(tier: "Normal", subtitle: AppLocale.t("purchase.drop.normal.sub"), chance: "0.0999%", color: Color(hex: "C0C0C0"))
                 DropRateRow(tier: "Paragon", subtitle: AppLocale.t("purchase.drop.paragon.sub"), chance: "0.0099%", color: Color.brandGold)
                 DropRateRow(tier: "Ancient", subtitle: AppLocale.t("purchase.drop.ancient.sub"), chance: "0.0009%", color: Color(hex: "FF4500"))

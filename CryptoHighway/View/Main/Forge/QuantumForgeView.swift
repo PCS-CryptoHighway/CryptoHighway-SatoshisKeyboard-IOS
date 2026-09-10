@@ -537,6 +537,40 @@ struct QuantumForgeView: View {
                         )
                         .clipShape(Capsule())
                 }
+
+                // ═══ KAZANÇ SATIRI (2026-09-09) ═══════════════════════════
+                // 🔴 BU EKRAN BEDELİ KURUŞUNA KADAR YAZIYOR, GETİRİYİ HİÇ.
+                // Ölçüldü: P1X tam (`formattedP1xCost`, "asla kısaltılmaz"),
+                // Gold, taban+etkin yüzde, bonus çipleri ve ıskalama hâlinde
+                // TAM kayıp cümlesi ekranda; kazanç tarafında yalnız yeni AD
+                // ve "TIER UPGRADE!" rozeti vardı. 7 bölümlük Reforge
+                // rehberinde maliyet/kayıp için ~10 satır, kazanç için 0.
+                //
+                // ⚠ SATIR BEDEL BLOĞUNUN YANINA DEĞİL İÇİNE GİRMEZ:
+                // `costAndChanceSection` metinleri tarihli düzeltmelerin
+                // (kısaltılmış maliyet yalanı · half-up yuvarlama) mührüdür
+                // ve bu değişiklik oraya DOKUNMAZ. Kazanç, önce/sonra
+                // bloğunun kendi yerinde durur.
+                //
+                // ⚠ SAYILAR OKUNUR, ÜRETİLMEZ: `computeStat` LFA mekaniğidir
+                // ve DONUKTUR. Motora bağlı olmayan taslakta satır HİÇ
+                // çizilmez — olmayan bir gücü vaat etmek sessizlikten kötüdür.
+                if let taslak = ItemBlueprint.from(itemCode: item.itemCode),
+                   let delta = taslak.statDeltaMetni(from: preview.currentLevel,
+                                                     to: preview.nextLevel) {
+                    HStack(spacing: normalizeWidth(6)) {
+                        Text(taslak.statLabel)
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .tracking(1)
+                        Text(delta)
+                            .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                            .foregroundStyle(Self.accent)
+                            .monospacedDigit()
+                    }
+                    .padding(.top, normalizeHeight(2))
+                    .accessibilityElement(children: .combine)
+                }
             }
             .padding(normalizeWidth(12))
             .frame(maxWidth: .infinity)

@@ -166,6 +166,9 @@ struct LeaderBoardListView: View {
                                     score: formatScore(row.score),
                                     identityBadges: row.identityBadges,
                                     identityTitle: row.identityTitle,
+                                    // 21.6 — kökeni SUNUCU söyler; alan
+                                    // gelmezse `false` (kanıt uydurulmaz).
+                                    identityTitleEarned: row.identityTitleEarned == true,
                                     vipTier: row.vipTier,
                                     vipColor: row.vipColor,
                                     vipFrameMotif: row.vipFrameMotif,

@@ -1,0 +1,34 @@
+/* ═══ KAZANIM SİCİLİ / PROOF SHELF — EN KANONİK (2026-09-10) ═══════════════
+   Kalıcı raf: üç kazanım kanalı, boş kaide + yazılı kural.
+   ⚠ AYRI TABLO — gerekçe `SicilMetin.swift` künyesinde (Localizable.strings
+     üstünde ölçülmüş yazma çakışması).
+   ⚠ `sicil.mantra` bir DOKTRİN DAMGASIDIR — TR tablosunda da EN kalır.
+   ⚠ Kanal etiketleri ("LFA düşüşü · Ancient") BURADA YOKTUR ve olamaz:
+     o cümleyi sunucu yazar, istemci yalnız yankılar.
+   ⚠ Bu dosya `SicilMetin.enYedek` ile BİREBİR aynıdır — nöbet Y6 eşitler. */
+"sicil.title" = "PROOF SHELF";
+"sicil.subtitle" = "What you earned, from which channel, and the day it was written.";
+"sicil.mantra" = "A MOMENT BECOMES PROPERTY ONLY WHEN IT IS WRITTEN.";
+"sicil.line.chain" = "THE CHAIN";
+"sicil.line.threshold" = "THE THRESHOLD";
+"sicil.line.opening" = "THE OPENING";
+"sicil.rule.chain" = "Completed chains drop it. The longer the chain, the sooner the fall.";
+"sicil.rule.threshold" = "Cross the board's slice; the next day writes the line.";
+"sicil.rule.opening" = "Ten thousand seats. Written at the door, once.";
+"sicil.empty.title" = "NOTHING EARNED YET";
+"sicil.empty.opening.title" = "THE DOOR IS BEHIND YOU";
+"sicil.empty.shelfFree" = "The shelf is free. The line on it is not.";
+"sicil.gate.lfa" = "OPEN LASER FOCUS AGAIN";
+"sicil.gate.board" = "SEE THE BOARD";
+"sicil.gild.title" = "GILDED";
+"sicil.gild.count" = "%d chains";
+"sicil.gild.rule" = "Twenty-five chains, worn. The count moves only while it is on you.";
+"sicil.count.format" = "%d earned";
+"sicil.neutral.count" = "%d held";
+"sicil.neutral.rule" = "Held, not earned.";
+"sicil.detail.proof" = "PROOF";
+"sicil.detail.channel" = "CHANNEL";
+"sicil.detail.written" = "WRITTEN";
+"sicil.detail.noLabel" = "This line predates the record.";
+"sicil.detail.subtitle" = "The record of one line.";
+"sicil.detail.close" = "CLOSE THE RECORD";

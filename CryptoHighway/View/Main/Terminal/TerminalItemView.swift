@@ -84,9 +84,11 @@ struct ItemSectionContent: View {
     }
 
     private func getQuoteUnit() -> String {
-        // PARA İŞARETİ (P1XSymbol.swift) — "USD" backend kodudur, ekranda P1X.
+        // PARA İŞARETİ (P1XSymbol.swift) — yumuşak para kodu (`"P1X"`, göç
+        // öncesi `"USD"`) ekranda her hâlde P1X. NewTerminalView'daki
+        // `getQuoteUnit()` ile İKİZDİR; ikisi de aynı geçitten geçer.
         guard let pair = vm.selectedPair else { return P1XSymbol.code }
-        return pair.quoteAsset == "USD"
+        return P1XSymbol.isSoftCurrency(pair.quoteAsset)
             ? P1XSymbol.code : (pair.quoteItemName ?? pair.quoteAsset)
     }
 

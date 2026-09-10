@@ -1,0 +1,73 @@
+GÖRÜNÜM SLOTU — "HÂLİNİ KUŞAN" METİN BLOĞU (indeks:21.6, 2026-09-10)
+====================================================================
+
+NİYE BU DOSYA VAR (ve niye bir "kopya" değil bir KURTARMA KAYNAĞI):
+Bu blok `Localizable.strings`e eklendi ve **aynı oturumda başka bir ajan
+tarafından iki kez EZİLDİ** (EN 2841'e geri döndü, TR'ye `identity.ladder.*`
+bloğu yazıldı). İki hat aynı iki dosyaya yazıyor ve kaybeden sessiz kalıyor.
+
+⇒ Kayıp SESSİZ OLMASIN diye iki şey yapıldı:
+   1. Blok buraya, tek kaynak olarak yazıldı (yeniden yazmak gerekmez).
+   2. `tools/numbers/gorunum_slotu_guard.py` bu 16 anahtarı EN+TR'de ARAR;
+      blok yine ezilirse nöbet KIRMIZI yanar. Ezilme artık ölçülür.
+
+YENİDEN UYGULAMA: aşağıdaki iki blok, ilgili tablonun SONUNA eklenir.
+Anahtar sayısı 16'dır ve iki tabloda da 16 olmalıdır (nöbet sayar).
+
+⚠ DÜNYA ADLARI ([K]) BU BLOKTA YOK ve bu bilerek:
+   THE STILL DŌJŌ / THE STORM / THE FORGE → `IdentitySet.dunyaAdi`
+   (verbatim, çevrilmez — "STILL HAND" ve `doctrineLine` ile aynı sınıf).
+
+--------------------------------------------------------------------
+### en.lproj/Localizable.strings — SONA EKLE
+--------------------------------------------------------------------
+
+/* ═══ GÖRÜNÜM SLOTU — "HÂLİNİ KUŞAN" (indeks:21.6, 2026-09-10) ══════════
+   Kuşanılan DÜNYA bugüne kadar bir SEÇİM değil bir YAN ÜRÜNDÜ:
+   `syncWornDoctrine` onu ekipmandan türetiyordu ve eşya slottan çıkınca
+   kazanılmış hâl KAYBOLUYORDU. Bu blok o slotun dilidir.
+
+   · KANAL SATIRI ZORUNLUDUR: `dojo.worn.channel` bu içeriğin nasıl
+     KAZANILDIĞINI adıyla söyler (LFA düşüşü + sıralama dilimi). Kanalını
+     söylemeyen içerik ölü içeriktir.
+   · GERİ SAYIM / "SON ŞANS" YOK: `dojo.worn.locked` bir mesafe ve bir
+     KURAL yazar ("3'te açılır"), bir aciliyet değil. */
+"dojo.worn.eyebrow" = "WEAR YOUR STATE";
+"dojo.worn.law" = "Your gear is what you carry. Your state is what you are — it stays when the gear comes off.";
+"dojo.worn.channel" = "EARNED IN LFA · OR BY STANDING IN THE TOP 25";
+"dojo.worn.empty" = "No state is open yet. Three relics of one line open that line's world. Until then the world follows what you equip.";
+"dojo.worn.locked" = "%1$d/%2$d RELICS · OPENS AT %3$d";
+"dojo.worn.chip.open" = "OPEN";
+"dojo.worn.chip.proof" = "EARNED";
+"dojo.worn.chip.master" = "MASTER FORM";
+"dojo.worn.chip.worn" = "WORN";
+"dojo.worn.release" = "RELEASE THE STATE";
+"dojo.worn.release.note" = "The world follows your gear again.";
+"dojo.worn.desc.bushido" = "The floor does not move. Neither do you.";
+"dojo.worn.desc.tempest" = "The room is charged before you touch it.";
+"dojo.worn.desc.tetsu" = "Heat is the only honest teacher.";
+"dojo.worn.a11y.hint" = "Wears this state";
+"dojo.worn.a11y.hint.locked" = "Not open yet";
+
+--------------------------------------------------------------------
+### tr.lproj/Localizable.strings — SONA EKLE
+--------------------------------------------------------------------
+
+/* ═══ GÖRÜNÜM SLOTU — "HÂLİNİ KUŞAN" (indeks:21.6, 2026-09-10) ══════════
+   Bkz. EN tablosundaki aynı blok. Dünya adları ([K]) burada da YOK. */
+"dojo.worn.eyebrow" = "HÂLİNİ KUŞAN";
+"dojo.worn.law" = "Ekipman taşıdığındır. Hâl, olduğun şeydir — eşya çıkınca da yerinde kalır.";
+"dojo.worn.channel" = "LFA'DA KAZANILIR · YA DA İLK 25'TE DURARAK";
+"dojo.worn.empty" = "Henüz açık bir hâl yok. Bir hattın üç relic'i o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler.";
+"dojo.worn.locked" = "%1$d/%2$d RELIC · %3$d'TE AÇILIR";
+"dojo.worn.chip.open" = "AÇIK";
+"dojo.worn.chip.proof" = "KAZANILMIŞ";
+"dojo.worn.chip.master" = "USTA HÂLİ";
+"dojo.worn.chip.worn" = "KUŞANILI";
+"dojo.worn.release" = "HÂLİ BIRAK";
+"dojo.worn.release.note" = "Dünya yine ekipmanını izler.";
+"dojo.worn.desc.bushido" = "Zemin kımıldamaz. Sen de kımıldamazsın.";
+"dojo.worn.desc.tempest" = "Odaya sen dokunmadan önce yük binmiştir.";
+"dojo.worn.desc.tetsu" = "Isı, dürüst olan tek öğretmendir.";
+"dojo.worn.a11y.hint" = "Bu hâli kuşanır";
+"dojo.worn.a11y.hint.locked" = "Henüz açık değil";

@@ -1,0 +1,40 @@
+GÖRÜNÜM SLOTU — MUTASYON KARNESİ · 2026-09-10
+nöbet: tools/numbers/gorunum_slotu_guard.py
+==============================================================================
+M0   gölge ağaç · rc=0 · YEŞİL
+     ✅ GÖRÜNÜM SLOTU — 7 yasa yeşil · anahtar EN 16/TR 16 · `identityAmbienceLine` okuyan 124 dosya · slot dışı yazma 0 · brandGold 2 isabet, hepsi kanıt bildiriminde
+MG1   🔴 KIRMIZI (beklenen) · yasa=KANAL · rc=1
+     kırdığı kural: kanal satırından kazanım kanalının ADI silinir — içerik kanalsız kalır
+     🔴 KANAL · `dojo.worn.channel` bir kazanım kanalı ADI taşımıyor: 'A NEW LOOK FOR YOUR ROOM' (beklenen sözlük: LFA, TOP 25, RANK, STANDING, CHAIN)
+     ✕ GÖRÜNÜM SLOTU — 1 ihlal
+MG2   🔴 KIRMIZI (beklenen) · yasa=AYRI SLOT · rc=1
+     kırdığı kural: ekipman yolu yürürlüğü YİNE doğrudan yazar — görünüm gücün yan ürünü olur
+     🔴 AYRI SLOT · yürürlükteki hattı slot DIŞINDA yazan dosya(lar): CryptoHighway/ViewModel/LFAViewModel.swift ×1
+     ✕ GÖRÜNÜM SLOTU — 1 ihlal
+MG3   🔴 KIRMIZI (beklenen) · yasa=KANIT DİLİ · rc=1
+     kırdığı kural: brandGold kanıt DIŞI bir bildirime taşınır — kazanılan ile satın alınan aynı dili konuşur
+     🔴 KANIT DİLİ · `brandGold` kanıt DIŞI bir bildirimde: `baslik` (satır 160). İzinli: halkaRengi, rutbeAltini, rutbeCipi
+     ✕ GÖRÜNÜM SLOTU — 1 ihlal
+MG4   🔴 KIRMIZI (beklenen) · yasa=ACELE · rc=1
+     kırdığı kural: metne sahte aciliyet dili girer
+     🔴 ACELE · EN/dojo.worn.law sahte aciliyet dili: 'last chance'
+     ✕ GÖRÜNÜM SLOTU — 1 ihlal
+MG5   🔴 KIRMIZI (beklenen) · yasa=HAREKET · rc=1
+     kırdığı kural: hareket RDL kapısını atlar — Reduce Motion sözü tutulmaz
+     🔴 HAREKET · şeritte çıplak `withAnimation(` ×1 — Reduce Motion kapısı atlanıyor (`RDLMotion.akici` / `RDLMotion.honest` şart)
+     ✕ GÖRÜNÜM SLOTU — 1 ihlal
+MG6   🔴 KIRMIZI (beklenen) · yasa=EŞİK · rc=1
+     kırdığı kural: eşik metne gömülür — kod ile metin bir gün ayrışır
+     🔴 EŞİK · EN/dojo.worn.locked içinde %3$d YOK — eşik metne gömülmüş: '%1$d/%2$d RELICS · OPENS AT 3'
+     ✕ GÖRÜNÜM SLOTU — 1 ihlal
+MG7   🔴 KIRMIZI (beklenen) · yasa=AÇILIŞ KÖKEN SORMAZ · rc=1
+     kırdığı kural: köken kıyası açılış guard'ının ÖNÜNE geçer — Gold'la parça almış oyuncu hâlsiz kalır
+     🔴 AÇILIŞ KÖKEN SORMAZ · `durum(...)` içinde köken kıyası açılış guard'ından ÖNCE — parçasını Gold'la almış oyuncu bir gecede hâlsiz kalır (sessiz kayıp)
+     ✕ GÖRÜNÜM SLOTU — 1 ihlal
+MG8   🔴 KIRMIZI (beklenen) · yasa=PARA KAPISI · rc=1
+     kırdığı kural: slotun diline satış girer — kazanılan şey fiyatlanır
+     🔴 PARA KAPISI · TR/dojo.worn.release satış dili taşıyor: 'gold'
+     ✕ GÖRÜNÜM SLOTU — 1 ihlal
+KONTROL  🟢 YEŞİL (beklenen) · zararsız metin değişikliği — YEŞİL kalmalı
+==============================================================================
+SONUÇ · mutasyon 8 · başarısız 0

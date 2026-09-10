@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""
+KAZANIM SİCİLİ — MUTASYON KOŞUCUSU (2026-09-10)
+
+Her mutasyon KENDİ yasasını kırar. Yedek ÖNCE diske yazılır: `finally`
+öldürülen süreçte koşmaz, dolayısıyla geri alma bir `try/finally`ye
+emanet EDİLEMEZ. Ayrıca her Swift mutasyonu `swiftc -parse`ten geçirilir —
+DERLENMEYEN MUTASYON KANIT DEĞİLDİR (`Tests: 0 total` bir körlüktür).
+
+Koşum:  python3 tools/numbers/kazanim_sicili_mutasyon.py
+Çıkış:  beklenen davranışı vermeyen mutasyon varsa 1.
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+SRC = KOK / "CryptoHighway"
+NOBET = KOK / "tools" / "numbers" / "kazanim_sicili_guard.py"
+YEDEK = KOK / "reports" / "kazanim-sicili-mutasyon-2026-09-10"
+
+D = {
+    "model": SRC / "Model" / "KazanimIzi.swift",
+    "kaide": SRC / "Components" / "Sicil" / "SicilKaidesi.swift",
+    "detay": SRC / "Components" / "Sicil" / "SicilDetaySheet.swift",
+    "metin": SRC / "Components" / "Sicil" / "SicilMetin.swift",
+    "ekran": SRC / "View" / "Main" / "Profile" / "ProfileSubViews" / "KazanimSiciliView.swift",
+    "tr": SRC / "Localization" / "tr.lproj" / "Sicil.strings",
+    "en": SRC / "Localization" / "en.lproj" / "Sicil.strings",
+}
+SWIFT = [D["model"], D["kaide"], D["detay"], D["metin"], D["ekran"]]
+
+# (ad, kırdığı yasa, dosya, eski, yeni, beklenen)  beklenen: "KIRMIZI" | "YESIL"
+MUTASYONLAR = [
+    ("M1 kanalsız hat", "Y1",
+     "model",
+     'case .acilis: return "src/features/reward/early-user-reward.service.ts"',
+     'case .acilis: return "src/features/sezon/sezon.dilimi.ts"',
+     "KIRMIZI"),
+    ("M2 nötr satır altın giydi", "Y2",
+     "kaide",
+     '            Text(SicilMetin.tf("sicil.neutral.count", adet))\n'
+     '                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))\n'
+     '                .foregroundStyle(Color.brandMuted)',
+     '            Text(SicilMetin.tf("sicil.neutral.count", adet))\n'
+     '                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))\n'
+     '                .foregroundStyle(Color.brandGold)',
+     "KIRMIZI"),
+    ("M3 istemci etiket uydurdu", "Y3",
+     "detay",
+     '                    deger: SicilMetin.t("sicil.detail.noLabel"),',
+     '                    deger: "Sezon 3 · Rütbe 12",',
+     "KIRMIZI"),
+    ("M4 hareket RDL dışına kaçtı", "Y5",
+     "kaide",
+     '                .animation(\n'
+     '                    RDLMotion.honest(RDLMotion.reveal.delay(RDLMotion.staggerDelay(indeks))),\n'
+     '                    value: varildi\n'
+     '                )',
+     '                .animation(.easeInOut(duration: 0.3), value: varildi)',
+     "KIRMIZI"),
+    ("M5 yedek aynası çatladı", "Y6",
+     "metin",
+     '"sicil.empty.title": "NOTHING EARNED YET",',
+     '"sicil.empty.title": "NOTHING HERE YET",',
+     "KIRMIZI"),
+    ("M6 sahte aciliyet girdi", "Y4",
+     "tr",
+     '"sicil.empty.shelfFree" = "Raf ücretsizdir. Üstündeki satır değil.";',
+     '"sicil.empty.shelfFree" = "Raf ücretsizdir. SON ŞANS — süre doluyor!";',
+     "KIRMIZI"),
+    ("KONTROL hat sırası değişti", "—",
+     "model",
+     "    case zincir\n    /// EARNED_RANK",
+     "    case zincir  // sıra değişti: yasa değil GÖRÜNÜM\n    /// EARNED_RANK",
+     "YESIL"),
+]
+
+
+def yedekle() -> None:
+    YEDEK.mkdir(parents=True, exist_ok=True)
+    for ad, yol in D.items():
+        shutil.copy2(yol, YEDEK / f"{ad}{yol.suffix}")
+    print(f"💾 yedek diske yazıldı → {YEDEK}")
+
+
+def geri_al() -> None:
+    for ad, yol in D.items():
+        shutil.copy2(YEDEK / f"{ad}{yol.suffix}", yol)
+
+
+def nobet() -> tuple[int, str]:
+    r = subprocess.run([sys.executable, str(NOBET)], cwd=KOK,
+                       capture_output=True, text=True)
+    return r.returncode, r.stdout + r.stderr
+
+
+def parse_ok() -> bool:
+    r = subprocess.run(["xcrun", "swiftc", "-parse", *[str(p) for p in SWIFT]],
+                       cwd=KOK, capture_output=True, text=True)
+    return r.returncode == 0
+
+
+def main() -> int:
+    yedekle()
+    if nobet()[0] != 0:
+        print("❌ M0 TABAN KIRMIZI — mutasyon koşulmaz.")
+        return 1
+    print("✅ M0 taban yeşil\n")
+
+    karne, hatali = [], 0
+    for ad, yasa, hedef, eski, yeni, beklenen in MUTASYONLAR:
+        yol = D[hedef]
+        metin = yol.read_text(encoding="utf-8")
+        if eski not in metin:
+            print(f"❌ {ad}: çapa BULUNAMADI — mutasyon UYGULANMADI (sıfırıncı soru).")
+            hatali += 1
+            continue
+        yol.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
+
+        derlendi = parse_ok() if yol.suffix == ".swift" else True
+        kod, cikti = nobet()
+        sonuc = "KIRMIZI" if kod != 0 else "YESIL"
+        geri_al()
+
+        # 🔴 KIRMIZI YETMEZ — DOĞRU YASADAN kırmızı olmalı. Bir mutasyon
+        # başka bir yasayı tetikleyerek "işe yaradı" gibi görünebilir.
+        satirlar = [s.strip() for s in cikti.splitlines() if s.strip().startswith("•")]
+        # Tek bir mutasyon aynı yasayı BİRDEN ÇOK kez tetikleyebilir
+        # ("SON ŞANS — süre doluyor" iki yasak kelime taşır); aranan şey
+        # satır SAYISI değil, HER satırın AYNI yasadan gelmesidir.
+        dogru_yasa = (beklenen == "YESIL") or (
+            bool(satirlar) and all(s.startswith(f"• {yasa} ") for s in satirlar)
+        )
+        tamam = (sonuc == beklenen) and derlendi and dogru_yasa
+        hatali += 0 if tamam else 1
+        sebep = satirlar[0][2:60] if satirlar else "—"
+        karne.append((ad, yasa, beklenen, sonuc, derlendi, dogru_yasa, sebep))
+        isaret = "✅" if tamam else "❌"
+        print(f"{isaret} {ad} [{yasa}] → {sonuc} (beklenen {beklenen}) · "
+              f"derlendi={derlendi} · tek-yasa={dogru_yasa}")
+        if satirlar:
+            print(f"      ↳ {satirlar[0][2:]}")
+
+    print()
+    if nobet()[0] != 0:
+        print("❌ GERİ ALMA BAŞARISIZ — nöbet hâlâ kırmızı.")
+        return 1
+    print("✅ geri alma doğrulandı: nöbet yeniden yeşil")
+    (YEDEK / "karne.txt").write_text(
+        "\n".join(f"{a}\t{y}\tbeklenen={b}\tsonuc={s}\tderlendi={d}\ttek-yasa={t}\t{r}"
+                  for a, y, b, s, d, t, r in karne) + "\n", encoding="utf-8")
+    return 1 if hatali else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

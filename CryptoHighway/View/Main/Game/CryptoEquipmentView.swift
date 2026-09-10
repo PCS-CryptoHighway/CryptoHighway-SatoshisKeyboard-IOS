@@ -236,7 +236,19 @@ struct CryptoEquipmentView: View {
         // equipped item'ler picker'da kalır (swap akışı için zorunlu).
         // User raporu: "inventorymde daha iyi klavyeler var, listede
         // gözükmüyorlar" — eski global filter (tüm slot'lar) çok agresifti.
-        let currentSlotItemId = selectedSlot.flatMap { lfaVM.cryptoEquippedItem(forSlot: $0)?.id }
+        // ═══ KIYAS (2026-09-09) — ÜÇ İKİZ BİRLİKTE ═══════════════════════
+        // 🔴 SEÇİCİ, SLOTTAKİNİ LİSTEDEN ÇIKARIYOR (`filter { $0.id != ... }`)
+        // ve başlıkta yalnız "Equip to Slot N" yazıyordu: aday ile slottaki
+        // eşya ASLA aynı ekranda değildi. Oyuncu neyi neyle değiştirdiğini
+        // göremeden kuşanıyordu. Aynı desen üç dosyada birden yaşıyor
+        // (LFAItemEquipSection · CryptoMarketEquipSection · CryptoEquipmentView)
+        // ve üçü AYNI turda kapanır — tek yerde kapatılan kusur ikizinde
+        // yaşar ([[feedback_ikiz_ekran]]).
+        //
+        // ⚠ Kıyas SEVİYEYLE sınırlı değil: motora bağlı taslakta stat da
+        // yazılır (salt-okur; `computeStat` DONUK).
+        let mevcutEsya = selectedSlot.flatMap { lfaVM.cryptoEquippedItem(forSlot: $0) }
+        let currentSlotItemId = mevcutEsya?.id
         let pickerItems = lfaVM.cryptoAvailableItems.filter { $0.id != currentSlotItemId }
 
         return VStack(spacing: 0) {
@@ -245,6 +257,32 @@ struct CryptoEquipmentView: View {
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(20))
                 .padding(.bottom, normalizeHeight(12))
+
+            // Slottaki mevcut eşya — ADIYLA, seviyesiyle ve (varsa) statıyla.
+            if let mevcut = mevcutEsya {
+                HStack(spacing: normalizeWidth(6)) {
+                    Text(AppLocale.t("equip.current.label"))
+                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .tracking(1.5)
+                    Text(mevcut.displayName)
+                        .font(.inter(normalize(12), weight: .semibold))
+                        .foregroundStyle(mevcut.tierInfo.tier.nameColor)
+                        .lineLimit(1)
+                    if let taslak = ItemBlueprint.from(itemCode: mevcut.itemCode),
+                       let etki = taslak.statSatiri(level: mevcut.level ?? 0) {
+                        Text(etki)
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .lineLimit(1)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.bottom, normalizeHeight(10))
+                .accessibilityElement(children: .combine)
+            }
+
 
             if pickerItems.isEmpty {
                 Spacer()
@@ -285,6 +323,14 @@ struct CryptoEquipmentView: View {
                                         Text("Qty: \(item.availableQuantity)")
                                             .font(.inter(normalize(11), weight: .medium))
                                             .foregroundStyle(.colorTextDark.opacity(0.4))
+                                        if let taslak = ItemBlueprint.from(itemCode: item.itemCode),
+                                           let etki = taslak.statSatiri(level: item.level ?? 0) {
+                                            // Adayın statı — kıyasın öteki yarısı.
+                                            Text(etki)
+                                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                                                .foregroundStyle(.colorTextDark.opacity(0.45))
+                                                .lineLimit(1)
+                                        }
                                     }
 
                                     Spacer()

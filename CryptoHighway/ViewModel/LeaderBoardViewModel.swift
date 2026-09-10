@@ -41,6 +41,26 @@ final class LeaderBoardViewModel: ObservableObject {
     /// yenilenir: yeni gözlem kaynağı doğmaz.
     @Published var me: LeaderBoardMe?
 
+    /// 🔴 26.6 — ŞERİDİN KİMLİĞİ: `rewardPreview` hangi tahtanın/dönemin
+    /// CEVABI (2026-09-10). Bir cevap tek başına saklandığında hangi SORUnun
+    /// cevabı olduğunu taşımaz; taşımayınca da yabancı bir tahtanın ödül
+    /// kademeleri ekranda yaşamaya devam eder.
+    ///
+    /// İki işi birden yapar:
+    ///   · **Yaşlanma kapısı** — `setFilters` bunu da düşürür, böylece eski
+    ///     tahtanın kademeleri BİR KARE bile çizilmez.
+    ///   · **Geç cevap kapısı** — istek uçarken oyuncu tahtayı değiştirirse
+    ///     dönen cevabın anahtarı artık tutmaz ve cevap YUTULUR. (Sıra
+    ///     garantisi olmayan iki ağ isteğinde "son çıkan son yazar" değildir;
+    ///     [[feedback_koruma_zamanlamaya_birakilmaz]].)
+    private(set) var rewardKey: String?
+
+    /// Tahta + dönem ikilisinin tek anahtarı. Elle birleştirilmez: iki yerde
+    /// iki biçim bir gün ayrışır ([[glossary_naming]]).
+    static func rewardKey(_ leaderboardId: String, _ periodType: String) -> String {
+        "\(leaderboardId)|\(periodType)"
+    }
+
     private var rewardCancellables = Set<AnyCancellable>()
     /// Canlı sıralama aboneliği — ekran kapanınca sökülür.
     private var liveCancellables = Set<AnyCancellable>()
@@ -74,6 +94,19 @@ final class LeaderBoardViewModel: ObservableObject {
         // tahtanın sıraları kıyaslanıp sahte "geçildin" doğmasın.
         me = nil
         gecilme = nil
+        // 🔴 26.6 — ÖDÜL ŞERİDİ DE TAHTAYA AİTTİR (2026-09-10).
+        //
+        // Ölçüm: bu satırın yokluğunda `loadRewardPreview` YALNIZ `.onAppear`de
+        // koşuyordu; filtre değişince şerit yerinde kalıyor ve ÖNCEKİ tahtanın
+        // kademelerini çizmeye devam ediyordu. iOS'ta seçilebilen 4 tahta × 3
+        // dönem = 12 ikilinin 10'unda ekran YANLIŞ ödül vaat ediyordu; 6'sında
+        // (streak ×3 · mindLeague ×3) sunucu `active:false` derken ekran
+        // OLMAYAN bir ödülü söz veriyordu.
+        //
+        // VM zaten aynı disiplini `me` ve `gecilme` için uyguluyordu — şerit
+        // o disiplinin DIŞINDA bırakılmıştı ([[feedback_ikiz_ekran]]).
+        rewardPreview = nil
+        rewardKey = nil
         refresh()
     }
     
@@ -168,6 +201,17 @@ extension LeaderBoardViewModel {
     /// uydurma bir `active:false` yazmak, "ödül yok" ile "soruyu soramadım"ı
     /// aynı şeye çevirirdi (sunucuda kaçındığımız kusurun istemci ikizi).
     func loadRewardPreview(leaderboardId: String, periodType: String) {
+        let anahtar = Self.rewardKey(leaderboardId, periodType)
+
+        // 🔴 26.6 — AYNI SORU İKİ KEZ SORULMAZ. Bu ekranda iki çağrı kapısı
+        // var (`.onAppear` + `applyFilters`); anahtar olmadan ilk açılışta
+        // AYNI GET iki kez uçardı. Ve `.onAppear` yeniden koştuğunda (ekrana
+        // geri dönüş) cevap zaten elde ise ağ hiç dürtülmez.
+        // ⚠ Bu bir önbellek DEĞİL: `setFilters` anahtarı düşürdüğü için tahta
+        //   değişince soru MUTLAKA yeniden sorulur.
+        guard rewardKey != anahtar else { return }
+        rewardKey = anahtar
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
@@ -180,12 +224,28 @@ extension LeaderBoardViewModel {
                     .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
-            .sink { _ in
+            .sink { [weak self] completion in
                 // ⚠ HATA SESSİZ ama `rewardPreview` DEĞİŞMEZ: uydurma bir
                 // `active:false` yazmak, "ödül yok" ile "soruyu soramadım"ı
                 // aynı şeye çevirirdi — tam da sunucuda kaçındığımız kusur.
+                //
+                // ⚠ ANCAK ANAHTAR DÜŞER (26.6): aksi hâlde bir kez düşen istek
+                // ekran boyunca BİR DAHA sorulamazdı — "sorulmadı" ile
+                // "soruldu ve düştü" aynı şekle sahip olurdu
+                // ([[feedback_vakum_basari]]). Yalnız HÂLÂ bizim sorumuzsa:
+                // araya yeni bir tahta girdiyse onun anahtarını silmeyiz.
+                if case .failure = completion, self?.rewardKey == anahtar {
+                    self?.rewardKey = nil
+                }
             } receiveValue: { [weak self] response in
-                self?.rewardPreview = response.data
+                guard let self else { return }
+                // 🔴 GEÇ CEVAP YUTULUR (26.6): istek uçarken oyuncu tahtayı
+                // değiştirmiş olabilir. `setFilters` anahtarı düşürdüğü için
+                // eşleşme tutmaz ve YABANCI kademeler ekrana basılmaz.
+                // Bu bir yarış değil bir SIRA sorunudur: iki ağ isteğinin
+                // dönüş sırası garanti değildir.
+                guard self.rewardKey == anahtar else { return }
+                self.rewardPreview = response.data
             }
             .store(in: &rewardCancellables)
     }

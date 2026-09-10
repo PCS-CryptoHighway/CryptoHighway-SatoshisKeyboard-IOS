@@ -44,6 +44,32 @@ struct UserItem: Codable, Identifiable {
     /// çözümlemesi alanı gerçekten okur.
     var origin: String? = nil
 
+    /// KAZANIM İZİ — `"EARNED_DROP"` | `"EARNED_RANK"` | `"EARNED_EVENT"` |
+    /// `"PURCHASED_CASH"` | `"PURCHASED_GOLD"` | `"GRANT_SUB"` | `"UNKNOWN"`
+    /// (sunucu: `src/features/user/item/kazanim.ts`).
+    ///
+    /// 🔴 `origin` İLE AYNI ŞEY DEĞİLDİR ve onunla birleştirilemez. Sunucu
+    /// yorumu iki kafesin TERS yönlere kapandığını yazıyor:
+    ///   · `origin`      → "bu kopya nakit rayında mı geldi, Gold'a satılabilir mi"
+    ///                     (PARA GÜVENLİĞİ; karışımda en KISITLAYICI yapışır)
+    ///   · `acquisition` → "oyuncu bunu KAZANDI mı, rozeti hak ediyor mu"
+    ///                     (MÜLKİYET KANITI; karışımda en GÜÇLÜ KAZANIM yapışır)
+    ///
+    /// ⚠ 2026-09-10 ÖLÇÜMÜ — bu iki alan sunucuda 2026-09-07'den beri
+    /// cevaba yazılıyordu (`user.item.service.ts:116-117`, oyuncu rotası)
+    /// ve iOS deposunda `acquisition`/`sourceLabel` için TOPLAM 0 isabet
+    /// vardı: kanıt üretiliyor, taşınıyor ve telefonda çöpe gidiyordu.
+    ///
+    /// `var` + varsayılan — `origin` ile AYNI sebep: `let ... = nil` yazılırsa
+    /// derleyici alanı HİÇ decode etmez, alan daima `nil` kalır ve rozet
+    /// sessizce ölür (build yeşil, özellik yok — [[feedback_vakum_basari]]).
+    var acquisition: String? = nil
+
+    /// KÖKEN ETİKETİ — sunucunun oyuncuya gösterdiği CÜMLE, olduğu gibi.
+    /// Canlı sözlük 2026-09-10'da tam olarak beş cümledir; istemci bu alana
+    /// metin ÜRETMEZ, yalnız yankılar (bkz. `KazanimIzi.swift`).
+    var sourceLabel: String? = nil
+
     var isGilded: Bool { gildedAt != nil }
 
     /// Hediye/takas edilebilir mi — GÖRÜNÜRLÜK, yetki DEĞİL.

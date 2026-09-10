@@ -1,0 +1,96 @@
+═══ KÖKEN KAPISI — MUTASYON SINAVI · 2026-09-10 ═══
+kopya: /Users/ustareader/Documents/koken-mutasyon-kopya
+
+M0 TABAN (kopya, mutasyonsuz): rc=0
+   ✅ köken kapısı temiz — 3 kanal / 3 canlı yazar, 8 yasa, sunucu: kusak-0
+
+MB1 kanalsız kanal (EARNED_SEASON)
+   kırdığı kural : YASA-1 kanalsız içerik yok
+   beklenen      : 🔴 kırmızı
+   sonuç         : rc=1 ✅
+      🔴 KÖKEN KAPISI — 2 BULGU
+         · YASA-1 · 4 kanal ama 3 kanal kanıtı — her kanal kendi CANLI yazarını beyan etmeli
+         · YASA-1 · `EARNED_SEASON` kanalını YAZAN canlı sunucu dosyası yok — kanalsız içerik ölü içeriktir
+      
+
+MB2 kapalı kapıya rota
+   kırdığı kural : YASA-4 kapalı kapıya rota yok
+   beklenen      : 🔴 kırmızı
+   sonuç         : rc=1 ✅
+      🔴 KÖKEN KAPISI — 1 BULGU
+         · YASA-4 · `.olay` kapısı `.lfa` — kapanmış etkinliğe rota açmak sahte vaattir
+      
+         Doktrin: kanalsız içerik ölü içeriktir; kazanılan ile satın alınan
+
+MB3 decode ölümü (let ... = nil)
+   kırdığı kural : YASA-7 decode olmadan içerik yok
+   beklenen      : 🔴 kırmızı
+   sonuç         : rc=1 ✅
+      🔴 KÖKEN KAPISI — 1 BULGU
+         · YASA-7 · `UserItem.acquisition` decode edilmiyor: `let ... = nil` — Swift bu alanı HİÇ decode etmez, özellik sessizce ölür
+      
+         Doktrin: kanalsız içerik ölü içeriktir; kazanılan ile satın alınan
+
+MB4 ölü hücre (gövde EmptyView ile değiştirilir)
+   kırdığı kural : YASA-5 ölü hücre yok
+   beklenen      : 🔴 kırmızı
+   sonuç         : rc=1 ✅
+      🔴 KÖKEN KAPISI — 2 BULGU
+         · YASA-5 · `KokenHucresi` sicil bandından ÇAĞRILMIYOR — çağrısız hücre ölü içeriktir
+         · YASA-5 · band ortak görünürlük kapısını (`KokenHucresi.gorunur`) sormuyor — gövdesi boş sarmalayıcı, kazanılmamış parçanın bandında sessiz bir delik bırakır
+      
+
+MB5 ham sunucu metni ekrana (jeton süzgeci sökülür)
+   kırdığı kural : YASA-6 serbest metin kapı açmaz
+   beklenen      : 🔴 kırmızı
+   sonuç         : rc=1 ✅
+      🔴 KÖKEN KAPISI — 1 BULGU
+         · YASA-6 · `ayrinti` kuyruğu `jeton` süzgecinden GEÇİRMİYOR — ham sunucu metni ekrana basılır
+      
+         Doktrin: kanalsız içerik ölü içeriktir; kazanılan ile satın alınan
+
+MB6 44pt normalize edilir
+   kırdığı kural : YASA-8 44 normalize edilmez
+   beklenen      : 🔴 kırmızı
+   sonuç         : rc=1 ✅
+      🔴 KÖKEN KAPISI — 1 BULGU
+         · YASA-8 · hedef alanı 44pt mutlak eşiği yok (normalize edilmiş 44 küçük cihazda eşiği deler)
+      
+         Doktrin: kanalsız içerik ölü içeriktir; kazanılan ile satın alınan
+
+MB7 ikinci kafes (istemci kendi testini kurar)
+   kırdığı kural : YASA-2 kafes tek yerde
+   beklenen      : 🔴 kırmızı
+   sonuç         : rc=1 ✅
+      🔴 KÖKEN KAPISI — 2 BULGU
+         · YASA-2 · hücre kafesi ÇAĞIRMIYOR — ikinci bir kazanım testi kurulmuş olabilir
+         · YASA-2 · hücre KENDİ kazanım testini kurmuş — kural iki yerde durursa mutasyon yeşil kalır
+      
+
+MB8 band kendi kapısını kurar (ortak fonksiyon atlanır)
+   kırdığı kural : YASA-5/2 kapı TEK fonksiyondur
+   beklenen      : 🔴 kırmızı
+   sonuç         : rc=1 ✅
+      🔴 KÖKEN KAPISI — 2 BULGU
+         · YASA-5 · band ortak görünürlük kapısını (`KokenHucresi.gorunur`) sormuyor — gövdesi boş sarmalayıcı, kazanılmamış parçanın bandında sessiz bir delik bırakır
+         · YASA-2 · band KENDİ kazanım testini kurmuş (`hasPrefix("EARNED_")`) — kapı TEK fonksiyondur
+      
+
+KONTROL sicil satırı metni değişir
+   kırdığı kural : — (hiçbir yasa kırılmaz)
+   beklenen      : ✅ yeşil
+   sonuç         : rc=0 ✅
+      ✅ köken kapısı temiz — 3 kanal / 3 canlı yazar, 8 yasa, sunucu: kusak-0
+
+═══ DERLENEBİLİRLİK (swiftc -parse) ═══
+   MB1 kanalsız kanal (EARNED_SEASON): swiftc -parse rc=0
+   MB2 kapalı kapıya rota: swiftc -parse rc=0
+   MB3 decode ölümü (let ... = nil): swiftc -parse rc=0
+   MB4 ölü hücre (gövde EmptyView ile değiştirilir): swiftc -parse rc=0
+   MB5 ham sunucu metni ekrana (jeton süzgeci sökülür): swiftc -parse rc=0
+   MB6 44pt normalize edilir: swiftc -parse rc=0
+   MB7 ikinci kafes (istemci kendi testini kurar): swiftc -parse rc=0
+   MB8 band kendi kapısını kurar (ortak fonksiyon atlanır): swiftc -parse rc=0
+   KONTROL sicil satırı metni değişir: swiftc -parse rc=0
+
+═══ HÜKÜM: 9 deneme, 0 beklenmeyen sonuç ═══

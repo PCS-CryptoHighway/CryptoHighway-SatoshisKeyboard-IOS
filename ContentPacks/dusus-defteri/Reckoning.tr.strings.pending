@@ -1,0 +1,66 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE RECKONING — bekleyen dize bloğu (TR)  ·  2026-09-10
+   Kaynak: ContentPacks/dusus-defteri/dusus-defteri-icerik.json
+   Nöbet : tools/numbers/dusus_defteri_guard.py
+
+   ⚠ [K] satırları AYNEN EN kalır — doktrin damgası çevrilmez.
+   ⚠ Anahtar kümesi EN dosyasıyla BİREBİR aynıdır; biçim yer tutucuları
+     (%1$@ · %2$@ · %3$@ · %4$@) hem sayıca hem sırayla korunur.
+   ⚠ Ton: teselli YOK, özür YOK. Zorluk bir bedel değil bir mülkiyet kanıtı.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* [K] */ "reckoning.title" = "THE RECKONING";
+/* [K] */ "reckoning.mantra" = "Nothing here applauds. It writes down what you risked.";
+/* [K] */ "reckoning.mantra.number" = "The number was on the screen before it took anything from you.";
+/* [K] */ "reckoning.mantra.line" = "A fall is a line, not a verdict.";
+
+"reckoning.subtitle" = "Buradaki her satır sana bir şeye mal oldu.";
+"reckoning.entry.row" = "THE RECKONING";
+"reckoning.entry.count" = "%@ SATIR";
+"reckoning.entry.rule" = "Piyasa senin yerine bir pozisyonu kapattığında bir satır yazılır.";
+
+/* ── BANT ① THE FALLS ─────────────────────────────────────────────────── */
+"reckoning.falls.header" = "THE FALLS";
+"reckoning.falls.sub" = "Piyasanın senin yerine yaptığı kapanışlar.";
+"reckoning.notice.scope" = "Bu sayfa, piyasanın senin yerine yaptığı kapanışları tutar. Kendi kapattığın pozisyonlar bir düşüş değildir ve buraya işlenmez.";
+"reckoning.falls.empty.title" = "Henüz düşen bir şey yok";
+"reckoning.falls.empty.body" = "Bu sayfa, piyasa senin yerine bir pozisyonu kapattığında dolar — açtığında değil, kendi kendine hiç değil.";
+
+/* Satır grameri */
+"reckoning.line.pair" = "%1$@ · x%2$@";
+"reckoning.line.shown" = "Gösterilen: %@";
+"reckoning.line.took" = "%@ aldı";
+"reckoning.line.outcome.liquidation" = "piyasa kapattı";
+"reckoning.line.outcome.stop" = "stop'un kapattı";
+
+/* ── DOSYA (satır detayı) ─────────────────────────────────────────────── */
+"reckoning.file.header" = "SATIR";
+"reckoning.file.what" = "NE KAPATTI";
+"reckoning.file.what.liquidation" = "Piyasa kapattı. Pozisyon, kart açıkken gösterdiği seviyeye ulaştı.";
+"reckoning.file.what.stop" = "Kendi stop'un kapattı. Seviyeyi sen koydun; tuttu.";
+"reckoning.file.level" = "HANGİ EŞİKTE";
+"reckoning.file.level.body" = "Giriş %1$@ · ilan edilen seviye %2$@ · aralarında %3$@.";
+"reckoning.file.deviation" = "HANGİ SAPMAYLA";
+"reckoning.file.deviation.body" = "İlan edilen %1$@ · kapanan %2$@ · seviyeyi %3$@ geçti. Dolum, seviyenin kendisini değil seviyeyi geçen tick'i alır — bu satır o kuralın ölçülmüş hâlidir.";
+"reckoning.file.deviation.exact" = "İlan edilen %1$@ · kapanan %2$@ · aralarında mesafe yok.";
+"reckoning.file.cap" = "NEREDE DURDU";
+"reckoning.file.cap.body" = "Marjında durdu: %@. Onu geçemezdi.";
+"reckoning.file.prescription" = "BU SATIR NE ÖĞRETİYOR";
+
+/* ── REÇETELER — yalnız oyuncunun KENDİ satırlarından türer ───────────── */
+"reckoning.rx.noStop" = "Bu, stop seviyesi olmadan girdi. Pozisyon kartı pozisyon açıkken bir stop kabul ediyor — bu satır, o alan boşken neye benzediğidir.";
+"reckoning.rx.noStop.census" = "%1$@ düşüşünün %2$@ tanesinde stop yoktu.";
+"reckoning.rx.leverageCluster" = "Düşüşlerinin çoğu bu kaldıraçta. Kaldıraç yükseldikçe ilan edilen seviye girişine yaklaşır — burada aradaki mesafe %@ idi.";
+"reckoning.rx.roomThin" = "İlan edilen seviyeye %@ mesafede girdin. Bu pozisyonun sahip olduğu bütün alan buydu.";
+
+/* ── BANT ③ SHOWN AGAINST YOURS — n eşikli dil ───────────────────────── */
+"reckoning.account.header" = "SHOWN AGAINST YOURS";
+"reckoning.account.raw" = "%1$@ satır · ilan edilen seviye %2$@ tanesinde tuttu.";
+"reckoning.account.distance" = "19 satırın %1$@ tanesi. On dokuzun altında bir yüzde ölçüm değil gürültüdür; bu yüzden bu bant şimdilik sayıyor.";
+"reckoning.account.percent" = "İlan edilen seviye %2$@ satırın %1$@ tanesinde tuttu — %3$@. Bu kadar satırda okuma iki yöne de yirmi puan oynayabilir.";
+"reckoning.account.evidence" = "%1$@ satır. İlan edilen seviye %2$@ tanesinde tuttu — %3$@. Bu artık bir izlenim değil bir kanıt: iki yöne de on puan.";
+
+/* ── ERİŞİLEBİLİRLİK ─────────────────────────────────────────────────── */
+"reckoning.a11y.line" = "%1$@, %2$@, %3$@, %4$@ aldı. Satırı açar.";
+"reckoning.a11y.openFile" = "Satırı aç";
+"reckoning.a11y.board" = "The Reckoning, %@ satır";

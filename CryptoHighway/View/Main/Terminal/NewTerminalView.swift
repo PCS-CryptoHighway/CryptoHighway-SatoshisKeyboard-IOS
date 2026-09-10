@@ -497,7 +497,13 @@ struct NewTerminalView: View {
                 .sink { vm.baseUserItem = $0 }
                 .store(in: &vm.cancellables)
 
-            if pair.quoteAsset != "USD", let quoteId = pair.quoteItemId {
+            // İKİZ NÖBET (2026-09-09) — bu koşul iki yerde yaşar (onAppear
+            // yolu + pair seçimi). Ham `!= "USD"` mandalı P1X çiftinde
+            // YANLIŞLIKLA geçiyordu; sonuç yalnızca `quoteItemId` null
+            // olduğu için doğru çıkıyordu: doğru sonuç, yanlış sebep.
+            if !P1XSymbol.isSoftCurrency(pair.quoteAsset),
+                let quoteId = pair.quoteItemId
+            {
                 userVM.fetchSingleItem(itemId: quoteId)
                     .receive(on: DispatchQueue.main)
                     .sink { vm.quoteUserItem = $0 }
@@ -591,7 +597,12 @@ struct NewTerminalView: View {
             .sink { vm.baseUserItem = $0 }
             .store(in: &vm.cancellables)
 
-        if pair.quoteAsset != "USD", let quoteId = pair.quoteItemId {
+        // İKİZİN İKİNCİSİ (2026-09-09) — yukarıdaki `handleOnAppear` yolunun
+        // aynısı, tek farkı girintisi. İlk düzeltme turunda `replace_all`
+        // buraya DEĞMEDİ: ikiz, kılığını girintiyle değiştirmişti.
+        if !P1XSymbol.isSoftCurrency(pair.quoteAsset),
+            let quoteId = pair.quoteItemId
+        {
             userVM.fetchSingleItem(itemId: quoteId)
                 .receive(on: DispatchQueue.main)
                 .sink { vm.quoteUserItem = $0 }
@@ -659,11 +670,12 @@ struct NewTerminalView: View {
     }
 
     private func getQuoteUnit() -> String {
-        // PARA İŞARETİ (P1XSymbol.swift) — backend'in yumuşak para kodu "USD",
-        // oyuncunun birimi P1X. Gösterim adı tek geçitten geçer; filtre/istek
-        // hâlâ ham `quoteAsset` ile çalışır.
+        // PARA İŞARETİ (P1XSymbol.swift) — backend'in yumuşak para kodu
+        // 2026-04-11'e kadar `"USD"`, o günden beri `"P1X"`; oyuncunun birimi
+        // her hâlde P1X. Gösterim adı tek geçitten geçer; filtre/istek hâlâ
+        // ham `quoteAsset` ile çalışır.
         guard let pair = vm.selectedPair else { return P1XSymbol.code }
-        return pair.quoteAsset == "USD"
+        return P1XSymbol.isSoftCurrency(pair.quoteAsset)
             ? P1XSymbol.code : (pair.quoteItemName ?? pair.quoteAsset)
     }
 

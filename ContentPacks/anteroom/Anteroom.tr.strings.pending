@@ -1,0 +1,63 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE ANTEROOM — bekleyen dize bloğu (TR)  ·  2026-09-10
+
+   ⚠ Anahtar kümesi EN dosyasıyla BİREBİR aynı olmak zorundadır (nöbet Y2).
+   ⚠ [K] işaretli üç satır DOKTRİN DAMGASI — EN değeri AYNEN korunur.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* [K] */ "anteroom.title" = "THE ANTEROOM";
+/* [K] */ "anteroom.mantra" = "The loss is built here, not in there.";
+/* [K] */ "anteroom.mantra.board" = "Same operation for everyone. Read it or don't.";
+
+"anteroom.subtitle" = "Kapıdan önce üç okuma.";
+
+/* ── ① GÜNÜN OPERASYONU ──────────────────────────────────────────────── */
+"anteroom.op.header" = "GÜNÜN OPERASYONU";
+"anteroom.op.target" = "HEDEF · %d ZİNCİR";
+"anteroom.op.purse" = "KESE · %@";
+"anteroom.op.everyone" = "Bu herkese aynı düşer. 00:00 UTC'de değişir.";
+"anteroom.op.empty.title" = "Günün operasyonu gelmedi";
+"anteroom.op.empty.reason" = "Tahta bu odayı açtığında çekilir. Bağlantı cevap vermedi.";
+"anteroom.op.empty.cta" = "Tahtayı yeniden oku";
+
+"anteroom.op.line.FIRE_ONLY" = "Elli zincir, tahtadaki en hafif kese. Teçhizatın seni kurtaramayacağı kadar kısa — bunu ellerin karara bağlar.";
+"anteroom.op.line.NO_DASH" = "Altmış zincir, ölçülü bir kese. Denemediğin bir kurulumu açığa çıkaracak kadar uzun.";
+"anteroom.op.line.BOSS_RUSH" = "Seksen zincir, düz ödeme. İki yana da avantaj yok. Ne taşıyorsan onu alırsın.";
+"anteroom.op.line.DOUBLE_SPEED" = "Yetmiş zincir ve üstünde ödüyor. Daha iyi keseli orta hedef — gerçekten sahip olduğunu getir.";
+"anteroom.op.line.TIMED_FRENZY" = "Doksan zincir, en zengin kese. Burada yarım bıraktığın bir slot affedilmez.";
+"anteroom.op.line.PRECISION" = "Yüz zincir, düz ödeme. Tahtadaki en uzun hedef ve fazlası ödenmiyor. Dayanıklılık, teçhizat değil.";
+"anteroom.op.line.STREAK_DAY" = "Elli zincir. Mesele kese değil, gün. Neyin tutuyorsa onunla gir.";
+
+/* ── ② KISA LİSTE ────────────────────────────────────────────────────── */
+"anteroom.shortlist.header" = "KISA LİSTE";
+"anteroom.shortlist.meets" = "BUGÜNÜN HEDEFİNE UYAR";
+"anteroom.shortlist.sort.effect" = "ETKİYE GÖRE";
+"anteroom.shortlist.sort.tier" = "TIER'A GÖRE";
+"anteroom.shortlist.tier" = "TIER %@";
+"anteroom.shortlist.empty.title" = "Kısa listede bir şey yok";
+"anteroom.shortlist.empty.reason" = "Teçhizat tamamlanan zincirden gelir. Bir Omegatsu tamamla, ilk drop envanterine düşsün.";
+"anteroom.shortlist.empty.cta" = "Laser Focus Again'i aç";
+
+/* ── ③ KESİK ─────────────────────────────────────────────────────────── */
+"anteroom.cut.header" = "KESİK";
+"anteroom.cut.lead" = "Girmeden önce bir şeyi çıkar.";
+"anteroom.cut.notice" = "Bunu hiçbir yer kaydetmiyor. Mesele de bu.";
+"anteroom.cut.none" = "KESİK YOK";
+"anteroom.cut.none.body" = "Sahip olduğun her şeyle gir. Dürüst varsayılan budur.";
+"anteroom.cut.entering" = "ŞUNUNLA GİRİYORSUN · %@";
+
+"anteroom.cut.oneSlot.title" = "BİR SLOT BOŞ";
+"anteroom.cut.oneSlot.body" = "Üç slottan biri boşken gir.";
+"anteroom.cut.allSlots.title" = "TÜM SLOTLAR BOŞ";
+"anteroom.cut.allSlots.body" = "Hiçbir şey taşımadan gir. Zincirin uzunluğu iki hâlde de aynı.";
+"anteroom.cut.noPassive.title" = "PASİF YOK";
+"anteroom.cut.noPassive.body" = "Rozet pasifi seçili değilken gir. Rozet sende kalır, yardımından vazgeçersin.";
+
+"anteroom.cut.unmet" = "Kurulumun bu kesiğe henüz uymuyor.";
+"anteroom.cut.met" = "Kurulumun bu kesiğe uyuyor.";
+
+/* ── VoiceOver ───────────────────────────────────────────────────────── */
+"anteroom.a11y.op" = "Günün operasyonu. Hedef %1$d zincir. Kese %2$@.";
+"anteroom.a11y.cut.button" = "Kesik: %@. Seçmek için çift dokun.";
+"anteroom.a11y.cut.selected" = "Seçili.";
+"anteroom.a11y.shortlist.row" = "%1$@, tier %2$@. %3$@";

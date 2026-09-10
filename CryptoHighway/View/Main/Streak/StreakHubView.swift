@@ -722,6 +722,24 @@ struct StreakHubView: View {
                 }
             }
 
+            // 🔴 HİÇBİRİ SATIRI (2026-09-09). Merdiven yalnız DÜŞENLERİ
+            // sayıyordu; beş oranın toplamı %1,11079 ve geri kalan %98,88921
+            // hiçbir yüzeyde yazmıyordu (kapsam ölçüldü: tüm .swift + EN/TR
+            // tabloları + ContentPacks + AppStoreSubmission → 0 açıklama).
+            // Söylenmeyen bir olasılık, oyuncunun SESSİZCE kaybettiği bilgidir
+            // ve T10 gereği zorluk gizlenemez. Sayı AÇIK yazılır: "bazen
+            // düşmeyebilir" gibi yumuşak bir dil kusuru kılık değiştirir.
+            //
+            // ⚠ Bu ekrandaki tier ORANLARINA DOKUNULMADI — `dropTiers` zaten
+            // sunucuyla birebirdi (`Basic: 1.00`). Yanlış olan paywall ve el
+            // kitabıydı; doğru olan ekran, ödeme kararının verildiği ekran
+            // DEĞİLDİ. NÖBET: tools/numbers/drop_merdiveni_aynasi_guard.py
+            Text(LocalizedStringKey("streak.drop.none"))
+                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                .foregroundStyle(StreakPalette.textMuted.opacity(0.9))
+                .tracking(0.5)
+                .padding(.top, normalizeHeight(2))
+
             // Gerçek zincir, tek cümlede — çarpan vaadi yok, mekanizma var.
             Text(LocalizedStringKey("streak.drop.chain"))
                 .font(.system(size: normalize(10), weight: .medium, design: .monospaced))

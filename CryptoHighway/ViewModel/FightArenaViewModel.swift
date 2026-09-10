@@ -137,4 +137,14 @@ final class FightArenaViewModel: ObservableObject {
         finishResult = nil
         startBout(kataId: kataId)
     }
+
+    /// MERDİVEN YASASI — az önce AÇILAN düğüme doğrudan geçiş.
+    /// Tören ekranının birincil tuşu buraya bağlanır: kazanılan kapı
+    /// yalnız ANLATILMAZ, açılır. Bedeli yoktur (beceriyle kazanıldı).
+    func advance(to kataId: String) {
+        activeBout = nil
+        finishResult = nil
+        AnalyticsManager.shared.track("fightarena_ladder_advance", props: ["kata": kataId])
+        startBout(kataId: kataId)
+    }
 }

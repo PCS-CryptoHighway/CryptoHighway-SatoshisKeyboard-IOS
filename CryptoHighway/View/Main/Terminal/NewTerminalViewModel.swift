@@ -90,8 +90,15 @@ class NewTerminalViewModel: ObservableObject {
                     ?? 0
                 if price <= 0 { return max(0, snapshot.availableForSale) }
 
+                // 🔴 SESSİZ KAYIP (2026-09-09) — burada ham `== "USD"` vardı.
+                // Sunucu 2026-04-11'den beri `"P1X"` gönderiyor ⇒ koşul ASLA
+                // tutmuyordu ve P1X çiftinde `quoteUserItem` de hiç dolmuyor
+                // (`quoteItemId` null). quoteBalance = 0 → affordable = 0 →
+                // MAX/%75/%50 SIFIR, üstelik `clampNumpad` oyuncunun YAZDIĞI
+                // miktarı sessizce 0'a eziyordu. Sebep burasıydı; clamp
+                // yalnızca sonucu taşıyordu — eşiğe DOKUNULMADI.
                 let quoteBalance: Double = {
-                    if pair.quoteAsset == "USD" {
+                    if P1XSymbol.isSoftCurrency(pair.quoteAsset) {
                         return Double(wallet?.usdBalance ?? "0") ?? 0
                     } else {
                         return Double(quoteUserItem?.availableQuantity ?? 0)
@@ -374,7 +381,11 @@ class NewTerminalViewModel: ObservableObject {
         let baseName = pair.baseItemName
         // PARA İŞARETİ (P1XSymbol.swift) — rate/minReceived satırlarının BİRİMİ.
         // "1 CHAOS BLADE = 12,000 USD" yanlış birim söylüyordu; hesap aynı.
-        let quoteName = (pair.quoteAsset == "USD") ? P1XSymbol.code : (pair.quoteItemName ?? pair.quoteAsset)
+        // Karşılaştırma ham `== "USD"` idi: bugün KAZA ESERİ doğru sonuç
+        // veriyordu (false → `quoteItemName` zaten 'P1X' geliyor). Ölü ama
+        // yanlış bir mandal, ilk şema değişiminde sessizce yanlışa döner.
+        let quoteName = P1XSymbol.isSoftCurrency(pair.quoteAsset)
+            ? P1XSymbol.code : (pair.quoteItemName ?? pair.quoteAsset)
         
         let priceString = pairSnapShot?.lastPrice ?? pair.lastPrice ?? "0"
         

@@ -43,7 +43,14 @@ final class UserViewModel: ObservableObject {
     /// durum kaynağın yanında tek satırda güncellenir, kaçak imkânsız.
     /// Gerekçenin tamamı: `IdentitySet.refreshSetCompleteBridge`.
     @Published var userItems: [UserItem] = [] {
-        didSet { IdentitySet.refreshSetCompleteBridge(items: userItems) }
+        didSet {
+            IdentitySet.refreshSetCompleteBridge(items: userItems)
+            // 🔴 GÖRÜNÜM SLOTU (indeks:21.6) — hâl AÇIKLIĞI (3/5) ve rütbe
+            // (açık · kazanılmış · usta) de envanterden doğar. AYNI `didSet`
+            // ikisini birlikte tazeler: ikinci bir tetik yazmak, bir gün
+            // ayrışacak İKİNCİ bir tazeleme yolu demekti.
+            IdentityAppearanceSlot.kalibiTazele(items: userItems)
+        }
     }
     /// 🔴 İ3 (2026-08-24) — oyunun TAM katalog aynası. `userItems`ten AYRI:
     /// biri "neye sahibim", diğeri "oyunda ne var". Fark = kilitli vitrin.

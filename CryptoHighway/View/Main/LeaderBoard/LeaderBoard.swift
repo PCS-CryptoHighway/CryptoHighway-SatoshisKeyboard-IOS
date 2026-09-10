@@ -17,6 +17,24 @@ struct LeaderBoard: View {
     // (WR sezon-crest lobisi damarı; sosyal-kanıt yüzeyi). repeatForever YOK.
     @State private var hallIn = false
 
+    /// Filtre değişti ⇒ EKRANIN TAMAMI yeni tahtaya taşınır.
+    ///
+    /// 🔴 26.6 (2026-09-10) — ÖDÜL ŞERİDİ BU TAŞINMANIN DIŞINDA KALMIŞTI.
+    /// `loadRewardPreview` YALNIZ `.onAppear`de çağrılıyordu; oyuncu dönemi
+    /// ya da tahtayı değiştirince liste ve "üstündeki insan" şeridi
+    /// yenileniyor, ödül şeridi ÖNCEKİ tahtanın kademelerini çizmeye devam
+    /// ediyordu. Ekran, oyuncuya OLMAYAN bir ödül vaat ediyordu.
+    ///
+    /// Ölçüm (seed `leaderboard-rewards.seed.json`, 15 konfigürasyon):
+    /// iOS'ta seçilebilen 4 tahta × 3 dönem = 12 ikilinin **10'u yanlış**
+    /// gösteriliyordu; bunların **6'sında** (streak ×3 · mindLeague ×3)
+    /// sunucunun ödül konfigürasyonu HİÇ YOK (`active:false`) — yani ekran
+    /// var olmayan bir ödülü söz veriyordu. Kalan 4'ünde dönem yanlıştı
+    /// (haftalık 1000 Gold yerine günlük 300 Gold).
+    ///
+    /// ⚠ SATIŞ DEĞİL, KAZANIM: şerit yalnız OYNAYARAK kazanılan kademeleri
+    /// basar; telafi/atlama kapısı açılmaz (T10 — zorluk satılamaz).
+    /// ⚠ YENİ KAYNAK YOK: `leaderBoardVM` bu ekranda zaten enjekte.
     private func applyFilters() {
         let result = LeaderBoardQueryBuilder.buildQueries(
             sourceIsCrypto: (context == .cryptoMarket),
@@ -24,6 +42,13 @@ struct LeaderBoard: View {
             module: module
         )
         leaderBoardVM.setFilters(title: result.title, queries: result.queries)
+        // ⚠ SIRA ÖNEMLİ: `setFilters` şeridi ve anahtarını DÜŞÜRÜR, bu çağrı
+        // yenisini sorar. Ters sırada anahtar hemen silinir ve gelen cevap
+        // yutulurdu.
+        leaderBoardVM.loadRewardPreview(
+            leaderboardId: module.rewardBoardId,
+            periodType: period.rewardPeriodType
+        )
     }
     
     private func setupInitialState() {
@@ -192,6 +217,14 @@ struct LeaderBoard: View {
                 withAnimation(.easeOut(duration: 0.55).delay(0.05)) { hallIn = true }
 
                 // 🥇 Bu tahtada NE KAZANILIR — ve tahta CANLI görünsün.
+                //
+                // ⚠ 26.6 — BU ÇAĞRI TEK BAŞINA YETMEZ ve bu yüzden `applyFilters`
+                // de sorar: burası yalnız GİRİŞ kapısıdır, filtre değişimini
+                // görmez. Buradaki çağrının hâlâ var olma sebebi ise ekrana
+                // GERİ DÖNÜŞ (`didBootstrap` true ⇒ `applyFilters` koşmaz) ve
+                // ikiz ekranın (`.cryptoMarket` bağlamı, aynı VM) şeridi
+                // ezmiş olma ihtimalidir ([[feedback_ikiz_ekran]]).
+                // Anahtar aynıysa ağ dürtülmez — çift GET doğmaz.
                 leaderBoardVM.loadRewardPreview(
                     leaderboardId: module.rewardBoardId,
                     periodType: period.rewardPeriodType

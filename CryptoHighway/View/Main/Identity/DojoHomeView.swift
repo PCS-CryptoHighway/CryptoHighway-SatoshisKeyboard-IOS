@@ -57,9 +57,15 @@ struct DojoHomeView: View {
 
     /// Bir hattın kaç parçası sahiplenilmiş — `IdentitySet.isComplete`in
     /// SAYAN hâli. Aynı kaynak, aynı kural (ayrı bir sayım YAZILMADI).
+    ///
+    /// 🔴 SÜZGEÇ DÜZELTİLDİ (2026-09-10 · 21.6). Bu sayım `quantity > 0`
+    /// SÜZGECİNİ ATLIYORDU, `isComplete(in:)` ise atlamıyor. Miktarı sıfıra
+    /// düşmüş bir satır (harcanmış/takas edilmiş parça) burada "sahip"
+    /// sayılıyordu ⇒ oda "5 / 5" derken 5/5 töreni ASLA oynamazdı ve iki
+    /// gerçek aynı ekranda dururdu ([[feedback_dolu_alan_dogru_deger_degil]]).
+    /// Sayım artık merdivenin TEK kaynağından gelir.
     private func sahiplenilen(_ set: IdentitySet) -> Int {
-        let owned = Set(userVM.userItems.map { $0.itemCode })
-        return set.codes.filter { owned.contains($0) }.count
+        IdentityLadder.sahiplenilen(set, items: userVM.userItems)
     }
 
     var body: some View {
@@ -76,6 +82,12 @@ struct DojoHomeView: View {
                     } else {
                         nötrOda
                     }
+
+                    // 🔴 EKSİK OLAN FİİL (indeks:21.6): oda OKUNUYORDU ama
+                    // oyuncu hiçbir yerde "bu hâli KUŞANIYORUM" diyemiyordu.
+                    // Şerit o fiildir; aşağıdaki `hatlarSeridi` defter olarak
+                    // kalır (biri SEÇER, öteki SAYAR — ikisi ayrı iştir).
+                    WornStateRail()
 
                     hatlarSeridi
                 }
@@ -228,6 +240,7 @@ struct DojoHomeView: View {
                 // ⇒ Kuşanılmamışken hiçbir hat aktif değildir; üçü de eşit
                 //   sessizlikte durur ve oda yine DOLU kalır.
                 let aktif = worn.map { $0 == set } ?? false
+                VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(10)) {
                     Rectangle()
                         .fill(aktif ? set.accent : Color.colorTextMutedDark2.opacity(0.25))
@@ -247,6 +260,14 @@ struct DojoHomeView: View {
                         .foregroundStyle(n == set.codes.count
                                          ? Color.brandGold
                                          : .colorTextMutedDark2)
+                }
+
+                    // 🪜 MERDİVEN — sayı ne AÇTIĞINI söylemiyordu. "3/5" bir
+                    // sayaçtır; merdiven onu üç basamağa çevirir ve bir
+                    // sonraki kilidi ŞARTIYLA BİRLİKTE görünür tutar.
+                    // Kuşanılsın kuşanılmasın ÜÇ hatta da çizilir — B0
+                    // fakirleşmez (bkz. dosya başlığı).
+                    IdentityLadderRail(hat: set, sahiplenilen: n)
                 }
                 .padding(.horizontal, normalizeWidth(14))
                 .padding(.vertical, normalizeHeight(8))

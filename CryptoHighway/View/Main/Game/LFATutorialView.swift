@@ -135,13 +135,30 @@ struct LFATutorialView: View {
             items: [
                 // Hüküm süpürmesi: merdiven backend gerçeğiyle (lfa.config.ts)
                 // birebir hizalandı — iki tier tek satırdaydı, oranlar sapmıştı.
-                // Tier adları (Common/Normal/Paragon/Ancient/Primal) + Gold/
-                // Scroll [K]; oranlar SAYI — iki dilde aynı, DÜRÜST birebir.
-                TutorialItem(icon: "circle.fill", color: "FFD700", title: AppLocale.t("lfa.tut.rates.common.t"), description: "100%."),
-                TutorialItem(icon: "diamond.fill", color: "3B82F6", title: AppLocale.t("lfa.tut.rates.normal.t"), description: "0.0999%."),
-                TutorialItem(icon: "sparkles", color: "8B5CF6", title: AppLocale.t("lfa.tut.rates.paragon.t"), description: "0.0099%."),
-                TutorialItem(icon: "crown.fill", color: "EF4444", title: AppLocale.t("lfa.tut.rates.ancient.t"), description: "0.0009%."),
-                TutorialItem(icon: "crown.fill", color: "FF0000", title: AppLocale.t("lfa.tut.rates.primal.t"), description: "0.00009%.")
+                //
+                // 🔴 2026-09-09 — ÜSTTEKİ YORUM DA YALANDI. *"oranlar SAYI —
+                // iki dilde aynı, DÜRÜST birebir"* diyordu; ölçüldü:
+                //   · ilk satır `100%.` basıyordu, sunucu `BASE_DROP_RATES.Basic
+                //     = 1.00` ve birim YÜZDE (`Math.random() * 100`) → 100 KAT;
+                //   · "iki dilde aynı" da tutmuyordu: `"100%."` ve `"0.0009%."`
+                //     TR tablosunda karşılığı OLAN cümle-anahtarlardı ("%100."),
+                //     diğer üçününki YOKTU — aynı listede iki ondalık biçimi.
+                // Sayılar artık NOKTA-ANAHTARDA (`…rates.<tier>.d`): tek yerde
+                // durur, iki dilde de Türkçe ondalık ayıracıyla basılır ve
+                // cümle-anahtar borcu (strings_doctor C4/C20) büyümez.
+                //
+                // ⚠ Düzeltilen EKRANDAKİ SAYIDIR: sunucu değeri lfa-freeze.test.ts
+                // ile çivili ve LFA mekaniği DONUK.
+                //
+                // HİÇBİRİ kalemi eklendi — Σ taban %1,11079 ⇒ %98,9'unda hiçbir
+                // şey düşmez. El kitabı bunu söylemezse "sahte kıtlık yok" iddiası
+                // ölçülemez. NÖBET: tools/numbers/drop_merdiveni_aynasi_guard.py
+                TutorialItem(icon: "minus.circle.fill", color: "94A3B8", title: AppLocale.t("lfa.tut.rates.none.t"), description: AppLocale.t("lfa.tut.rates.none.d")),
+                TutorialItem(icon: "circle.fill", color: "FFD700", title: AppLocale.t("lfa.tut.rates.basic.t"), description: AppLocale.t("lfa.tut.rates.basic.d")),
+                TutorialItem(icon: "diamond.fill", color: "3B82F6", title: AppLocale.t("lfa.tut.rates.normal.t"), description: AppLocale.t("lfa.tut.rates.normal.d")),
+                TutorialItem(icon: "sparkles", color: "8B5CF6", title: AppLocale.t("lfa.tut.rates.paragon.t"), description: AppLocale.t("lfa.tut.rates.paragon.d")),
+                TutorialItem(icon: "crown.fill", color: "EF4444", title: AppLocale.t("lfa.tut.rates.ancient.t"), description: AppLocale.t("lfa.tut.rates.ancient.d")),
+                TutorialItem(icon: "crown.fill", color: "FF0000", title: AppLocale.t("lfa.tut.rates.primal.t"), description: AppLocale.t("lfa.tut.rates.primal.d"))
             ]
         ),
         TutorialSection(

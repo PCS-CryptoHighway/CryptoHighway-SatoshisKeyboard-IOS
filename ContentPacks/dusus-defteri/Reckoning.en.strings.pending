@@ -1,0 +1,73 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE RECKONING — bekleyen dize bloğu (EN)  ·  2026-09-10
+   Kaynak: ContentPacks/dusus-defteri/dusus-defteri-icerik.json
+   Nöbet : tools/numbers/dusus_defteri_guard.py
+
+   ⚠ NİYE .pending: `CryptoHighway/Localization/en.lproj/Localizable.strings`
+   ve `tr.lproj/…` şu an BAŞKA HATLARCA DEĞİŞTİRİLMİŞ durumda (git status:
+   ` M` her ikisi). Çakışan dosyaya yazmak yerine blok burada bekletiliyor;
+   dosyanın sahibi olan tur bunu OLDUĞU GİBİ append eder.
+
+   ⚠ [K] işaretli satırlar DOKTRİN DAMGASIDIR — TR dosyasında da AYNEN EN
+   kalır (çevrilmez). Nöbet bunu birebir denetler.
+
+   ⚠ AD: "LEDGER" bu blokta GEÇEMEZ. Ölçüldü — o kelime bu oyunda zaten
+   sunucunun defteri demek (error.ledger.* · pro.closeAll.heldTitle ·
+   caravan.house.ledger.*). Tek mekaniğe iki ad, iki mekanik gibi okunur.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* [K] */ "reckoning.title" = "THE RECKONING";
+/* [K] */ "reckoning.mantra" = "Nothing here applauds. It writes down what you risked.";
+/* [K] */ "reckoning.mantra.number" = "The number was on the screen before it took anything from you.";
+/* [K] */ "reckoning.mantra.line" = "A fall is a line, not a verdict.";
+
+"reckoning.subtitle" = "Every line here cost you something.";
+"reckoning.entry.row" = "THE RECKONING";
+"reckoning.entry.count" = "%@ LINES";
+"reckoning.entry.rule" = "A line is written when the market closes a position for you.";
+
+/* ── BAND ① THE FALLS ─────────────────────────────────────────────────── */
+"reckoning.falls.header" = "THE FALLS";
+"reckoning.falls.sub" = "Closes the market made for you.";
+"reckoning.notice.scope" = "This page holds the closes the market made for you. Positions you closed yourself are not falls and are not filed here.";
+"reckoning.falls.empty.title" = "Nothing has fallen yet";
+"reckoning.falls.empty.body" = "This page fills when the market closes a position for you — not when you open one, and not on its own.";
+
+/* Satır grameri — sıra: sembol · kaldıraç · tarih · sonuç · yakılan */
+"reckoning.line.pair" = "%1$@ · x%2$@";
+"reckoning.line.shown" = "Shown: %@";
+"reckoning.line.took" = "took %@";
+"reckoning.line.outcome.liquidation" = "closed by the market";
+"reckoning.line.outcome.stop" = "closed by your stop";
+
+/* ── DOSYA (satır detayı) ─────────────────────────────────────────────── */
+"reckoning.file.header" = "THE ROW";
+"reckoning.file.what" = "WHAT CLOSED IT";
+"reckoning.file.what.liquidation" = "The market did. The position reached the level the card was showing while it was open.";
+"reckoning.file.what.stop" = "Your own stop did. You set the level; it held.";
+"reckoning.file.level" = "AT WHICH LEVEL";
+"reckoning.file.level.body" = "Entry %1$@ · declared level %2$@ · %3$@ apart.";
+"reckoning.file.deviation" = "WITH WHAT DEVIATION";
+"reckoning.file.deviation.body" = "Declared %1$@ · closed %2$@ · %3$@ past the level. A fill takes the tick that crossed the level, not the level itself — this row is that rule, measured.";
+"reckoning.file.deviation.exact" = "Declared %1$@ · closed %2$@ · no distance between them.";
+"reckoning.file.cap" = "WHERE IT STOPPED";
+"reckoning.file.cap.body" = "It stopped at your margin: %@. It could not go past it.";
+"reckoning.file.prescription" = "WHAT THIS ROW TEACHES";
+
+/* ── REÇETELER — yalnız oyuncunun KENDİ satırlarından türer ───────────── */
+"reckoning.rx.noStop" = "This one went in without a stop level. The position card takes one while the position is open — this row is what it looks like when it is empty.";
+"reckoning.rx.noStop.census" = "%1$@ of your %2$@ falls carried no stop.";
+"reckoning.rx.leverageCluster" = "Most of your falls sit at this leverage. Higher leverage puts the declared level closer to your entry — here it was %@ away.";
+"reckoning.rx.roomThin" = "You entered %@ from the declared level. That was the entire room this position had.";
+
+/* ── BAND ③ SHOWN AGAINST YOURS — n eşikli dil ───────────────────────── */
+"reckoning.account.header" = "SHOWN AGAINST YOURS";
+"reckoning.account.raw" = "%1$@ lines · the declared level held on %2$@.";
+"reckoning.account.distance" = "%1$@ of 19 lines. Under nineteen a percentage is noise, not a measurement, so this band counts instead.";
+"reckoning.account.percent" = "The declared level held on %1$@ of %2$@ lines — %3$@. At this many lines the reading can still move twenty points either way.";
+"reckoning.account.evidence" = "%1$@ lines. The declared level held on %2$@ — %3$@. This is evidence now, not an impression: ten points either way.";
+
+/* ── ERİŞİLEBİLİRLİK ─────────────────────────────────────────────────── */
+"reckoning.a11y.line" = "%1$@, %2$@, %3$@, took %4$@. Opens the row.";
+"reckoning.a11y.openFile" = "Open the row";
+"reckoning.a11y.board" = "The Reckoning, %@ lines";

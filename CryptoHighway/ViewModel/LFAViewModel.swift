@@ -171,15 +171,12 @@ final class LFAViewModel: ObservableObject {
                 else if itemCode?.hasPrefix("TEMPEST_") == true { newLine = "tempest" }
                 else if itemCode?.hasPrefix("TETSU_") == true { newLine = "tetsu" }
                 if let newLine {
-                    let prev = UserDefaults.standard.string(forKey: "identityAmbienceLine")
-                    UserDefaults.standard.set(newLine, forKey: "identityAmbienceLine")
-                    if newLine != prev {
-                        NotificationCenter.default.post(
-                            name: .doctrineInvested,
-                            object: nil,
-                            userInfo: ["line": newLine]
-                        )
-                    }
+                    // 🔴 GÖRÜNÜM SLOTU (indeks:21.6) — ekipman artık hâli
+                    // DOĞRUDAN yazmaz. Oyuncunun seçimi varsa o kazanır;
+                    // seçim yoksa bugünkü davranış BİREBİR sürer.
+                    // `toren: true` = bu equip akışıdır; değişimde
+                    // `.doctrineInvested` yayınlanır (çift-tören kuralı aynen).
+                    IdentityAppearanceSlot.otomatikYaz(newLine, toren: true)
                 }
                 // Endgame ses evrimi — ulaşılan en yüksek tier oturum boyunca
                 // ödül/seremoni ailesini derinleştirir (monoton; UI dokusu sabit).
@@ -427,15 +424,19 @@ final class LFAViewModel: ObservableObject {
             }
         }
         let dominant = counts.max { $0.value < $1.value }?.key
-        let prev = UserDefaults.standard.string(forKey: "identityAmbienceLine")
-        guard dominant != prev else { return }
-        if let dominant {
-            // Sessiz reconcile — investiture töreni equip akışında (çift-tören yok).
-            UserDefaults.standard.set(dominant, forKey: "identityAmbienceLine")
-        } else {
-            // Hiç kimlik item'ı yok → STANDART nötr sürüme dön.
-            UserDefaults.standard.removeObject(forKey: "identityAmbienceLine")
-        }
+        // 🔴 GÖRÜNÜM SLOTU (indeks:21.6) — bu hesap artık "yürürlükteki hat"
+        // DEĞİL, "ekipmanın ÖNERDİĞİ hat"tır. Yürürlüğü tek yer çözer
+        // (`IdentityAppearanceSlot.cozumle`): oyuncunun seçimi varsa o kazanır
+        // ⇒ eşya slottan çıkınca KAZANILMIŞ HÂL KAYBOLMAZ; seçim yoksa
+        // aşağıdaki değer aynen yürürlüğe geçer (kimse fakirleşmez).
+        //
+        // ⚠ `prev` KIYASI BİLEREK SÖKÜLDÜ: kıyas `identityAmbienceLine`a
+        // bakıyordu ve o anahtar artık seçimle ezilebiliyor. Bırakılsaydı
+        // "otomatik hat değişti ama yürürlük seçimden geliyor" durumunda bu
+        // yol erken döner, otomatik değer bayatlar ve oyuncu seçimini
+        // bıraktığında ESKİ dünyaya düşerdi. Kıyas artık çözücünün içinde.
+        // Sessiz reconcile — investiture töreni equip akışında (çift-tören yok).
+        IdentityAppearanceSlot.otomatikYaz(dominant, toren: false)
     }
 
     func fetchCryptoAvailableItems() {
@@ -504,15 +505,12 @@ final class LFAViewModel: ObservableObject {
                 else if itemCode?.hasPrefix("TEMPEST_") == true { newLine = "tempest" }
                 else if itemCode?.hasPrefix("TETSU_") == true { newLine = "tetsu" }
                 if let newLine {
-                    let prev = UserDefaults.standard.string(forKey: "identityAmbienceLine")
-                    UserDefaults.standard.set(newLine, forKey: "identityAmbienceLine")
-                    if newLine != prev {
-                        NotificationCenter.default.post(
-                            name: .doctrineInvested,
-                            object: nil,
-                            userInfo: ["line": newLine]
-                        )
-                    }
+                    // 🔴 GÖRÜNÜM SLOTU (indeks:21.6) — ekipman artık hâli
+                    // DOĞRUDAN yazmaz. Oyuncunun seçimi varsa o kazanır;
+                    // seçim yoksa bugünkü davranış BİREBİR sürer.
+                    // `toren: true` = bu equip akışıdır; değişimde
+                    // `.doctrineInvested` yayınlanır (çift-tören kuralı aynen).
+                    IdentityAppearanceSlot.otomatikYaz(newLine, toren: true)
                 }
                 // Endgame ses evrimi — ulaşılan en yüksek tier oturum boyunca
                 // ödül/seremoni ailesini derinleştirir (monoton; UI dokusu sabit).

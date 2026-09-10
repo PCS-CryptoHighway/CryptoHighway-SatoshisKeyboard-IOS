@@ -28,6 +28,16 @@ struct InventoryPageItem: View {
     var masteryCount: Int? = nil
     /// FIRST MARKS izi (▲) — createdAt'ten türetilen DÜRÜST tazelik.
     var isNew: Bool = false
+    /// KÖKEN MÜHRÜ — sunucunun kazanım izi (`EARNED_DROP` · `EARNED_RANK` ·
+    /// `EARNED_EVENT` · satın alma değerleri · `UNKNOWN`).
+    ///
+    /// ⚠ VARSAYILAN `nil` VE BU BİR KARARDIR: mühür YALNIZ envanter listesine
+    /// düşer. `CreateStoreItem` (Silkroad ilan kurma) aynı satırı kullanıyor
+    /// ve orası bir PARA yüzeyidir — oyuncunun sattığı parçayı seçtiği ekran.
+    /// Oraya sessizce bir kanıt rozeti düşürmek, ölçülmemiş bir değişikliği
+    /// bir para akışına eklemek olurdu. Alan açık geçilir; o yüzeyin kararı
+    /// kendi turunda verilir.
+    var acquisition: String? = nil
 
     var body: some View {
         HStack {
@@ -78,6 +88,20 @@ struct InventoryPageItem: View {
                         Text("▲")
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandCyan)
+                    }
+                    // KÖKEN MÜHRÜ — kıyas aracı. Aynı adın +11'i ile +0'ı
+                    // komşu satırlarda durur (`@@unique([userId,itemId,level])`
+                    // + tier bölümünün `level` sıralaması); mühür hangisinin
+                    // kazanılmış hattan geldiğini SATIRDA söyler.
+                    //
+                    // 🔴 GÖRÜNÜRLÜK ÇAĞRI YERİNDE SORULUR: `HStack`in spacing'i
+                    // gövdesi boş bir sarmalayıcıya da boşluk ayırır —
+                    // kazanılmamış her satırın adının yanında sessiz bir delik
+                    // kalırdı. Sessiz olan MÜHÜR olmalı, boşluk değil.
+                    // Kapı TEK fonksiyondur (`KokenMuhru.gorunur`); burada
+                    // ikinci bir "kazanıldı mı" testi KURULMAZ.
+                    if KokenMuhru.gorunur(acquisition) {
+                        KokenMuhru(acquisition: acquisition)
                     }
                     if let m = masteryCount, m > 0 {
                         // Mastery mührü — kullanımla KAZANILIR (brandGold kanon).

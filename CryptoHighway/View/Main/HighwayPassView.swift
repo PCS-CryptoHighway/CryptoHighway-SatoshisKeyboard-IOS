@@ -683,89 +683,157 @@ struct HighwayPassView: View {
         }
     }
 
-    // MARK: - EARN HXP (gerçek kazanım kaynakları — server XP_CONFIG birebir)
+    // MARK: - EARN HXP (CANLI KOTA — sunucunun XP_CONFIG sayacı)
 
-    /// Kaynak kanıtı (backend repo CryptoHighwayServer) — değerler XP_CONFIG'ten
-    /// BİREBİR (src/features/season/season.service.ts:38-44), tick noktaları:
-    ///  · LOGIN            100 HXP, 1×/gün  — src/core/middlewares/auth.ts:89 (günlük giriş)
-    ///  · OMEGATSU_COMPLETE 20 HXP, 50×/gün — src/features/lfa/lfa.socket.ts:220 (Omegatsu tamamlama)
-    ///  · LFA_DROP          30 HXP, 30×/gün — src/features/lfa/lfa.socket.ts:222 (drop kazanımı)
-    ///  · TRADE_COMPLETE    40 HXP, 25×/gün — src/features/marketplace/deployment/market.deployment.service.ts:353 (yalnız MARKET emri)
-    ///  · FIGHTARENA_BOUT   25 HXP, 10×/gün — src/features/fightarena/fightarena.service.ts:416 (skorlu, yenilmemiş bout)
-    /// İstemci HXP HESAPLAMAZ — bu kart yalnız kaynağı söyler (server-authoritative).
-    /// Arena satırı FIGHTARENA_ENABLED karanlıkken gizli (arenaVM.isAvailable).
+    /// 🔴 ELLE YAZILI TABLO SÖKÜLDÜ — CANLI SAYAÇ GELDİ (2026-09-10).
+    ///
+    /// ═══ ESKİ HÂL VE İKİ KUSURU ═════════════════════════════════════════
+    /// Burada `hxpSources` adında ELLE yazılmış bir tablo duruyordu
+    /// (100/1 · 20/50 · 30/30 · 40/25 · 25/10) ve iki ayrı şey yanlıştı:
+    ///
+    ///  ① KURAL İKİ YERDEYDİ. Aynı ekonomi hem sunucuda (`XP_CONFIG`) hem
+    ///     burada yazılıydı. İki kopya kaçınılmaz olarak iki gerçeğe ayrışır
+    ///     ve ayrıştığında hangisinin yalan söylediği GÖRÜNMEZ. (Aynı depoda
+    ///     `xpPerTier` DÖRT yerde yaşamış ve ÜÇÜ ayrışmıştı.)
+    ///  ② CANLI SAYAÇ HİÇBİR YERDE YOKTU. Kart "×50/gün" diyordu ama oyuncu
+    ///     bugün 50'yi doldurup doldurmadığını ÖĞRENEMİYORDU. Sunucu tavanı
+    ///     sessizce uyguluyor (`if (used >= cfg.dailyCap) return;`), oyuncu
+    ///     aynı emeği verip **0 HXP** alıyordu. Kaybedilen ödül değil, o
+    ///     ödüle harcanan ZAMANDIR.
+    ///
+    /// ═══ YENİ HÂL ═══════════════════════════════════════════════════════
+    /// Satırlar sunucunun `dailyQuota` alanından gelir. Burada TEK kalan
+    /// şey SUNUM sözlüğüdür: ikon + lokalize ad. Sayı yok, cap yok, çarpan
+    /// yok — **istemci HESAPLAMAZ, OKUR.**
+    ///
+    /// ⚠ Bilinmeyen bir metrik adı gelirse satır ÇİZİLMEZ (uydurma ad
+    /// göstermek yerine susmak). Arena satırı, sunucu gönderse bile,
+    /// `FIGHTARENA_ENABLED` karanlıkken gizlidir (`arenaVM.isAvailable`) —
+    /// karanlık bir özelliğe kota vaadi verilmez.
     private struct HxpSource: Identifiable {
         let icon: String
         let name: String
-        let xp: Int
-        let dailyCap: Int
-        var id: String { icon }
+        let kota: SeasonQuotaDTO
+        var id: String { kota.metric }
+    }
+
+    /// metric → (ikon, lokalize ad). Sunucu sözlüğünün SUNUM karşılığı.
+    private func hxpGorunum(_ metric: String) -> (icon: String, name: String)? {
+        switch metric {
+        case "LOGIN":
+            return ("sunrise.fill", AppLocale.t("highway.earn.login", value: "Daily login"))
+        case "OMEGATSU_COMPLETE":
+            return ("bolt.fill", AppLocale.t("highway.earn.omegatsu", value: "Omegatsu complete"))
+        case "LFA_DROP":
+            return ("gift.fill", AppLocale.t("highway.earn.drop", value: "LFA drop"))
+        case "TRADE_COMPLETE":
+            return ("arrow.left.arrow.right", AppLocale.t("highway.earn.trade", value: "Market trade"))
+        case "FIGHTARENA_BOUT":
+            guard arenaVM.isAvailable else { return nil }
+            return ("figure.martial.arts", AppLocale.t("highway.earn.arena", value: "Arena bout"))
+        default:
+            return nil
+        }
     }
 
     private var hxpSources: [HxpSource] {
-        var rows: [HxpSource] = [
-            HxpSource(icon: "sunrise.fill",
-                      name: AppLocale.t("highway.earn.login", value: "Daily login"),
-                      xp: 100, dailyCap: 1),
-            HxpSource(icon: "bolt.fill",
-                      name: AppLocale.t("highway.earn.omegatsu", value: "Omegatsu complete"),
-                      xp: 20, dailyCap: 50),
-            HxpSource(icon: "gift.fill",
-                      name: AppLocale.t("highway.earn.drop", value: "LFA drop"),
-                      xp: 30, dailyCap: 30),
-            HxpSource(icon: "arrow.left.arrow.right",
-                      name: AppLocale.t("highway.earn.trade", value: "Market trade"),
-                      xp: 40, dailyCap: 25),
-        ]
-        if arenaVM.isAvailable {
-            rows.append(HxpSource(icon: "figure.martial.arts",
-                                  name: AppLocale.t("highway.earn.arena", value: "Arena bout"),
-                                  xp: 25, dailyCap: 10))
+        (vm.home?.dailyQuota ?? []).compactMap { kota in
+            guard let g = hxpGorunum(kota.metric) else { return nil }
+            return HxpSource(icon: g.icon, name: g.name, kota: kota)
         }
-        return rows
     }
 
-    private var earnHxpCard: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
-            HStack(spacing: 6) {
-                Image(systemName: "bolt.fill")
-                    .font(.system(size: normalize(10), weight: .bold))
-                    .foregroundStyle(Color.brandGold)
-                // Görsel tur 2026-08 (tur 3) — mono eyebrow'lar EN-kanonik
-                // ("HIGHWAY PASS" ile aynı konvansiyon); TR cihazda "HXP KAZAN"
-                // basıp eyebrow dilini bölüyordu → verbatim EN. Satır İÇERİKLERİ
-                // (Günlük giriş vb.) lokalize kalır.
-                Text(AppLocale.t("pass.earnHxp"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color.brandGold)
-                    .tracking(2.5)
-            }
+    /// Bugün en az bir kaynağın kotası doldu mu — dipnot buna bakar.
+    private var kotasiDolanVar: Bool { hxpSources.contains { $0.kota.dolu } }
 
-            VStack(spacing: normalizeHeight(8)) {
-                ForEach(hxpSources) { source in
-                    HStack(spacing: normalizeWidth(10)) {
-                        Image(systemName: source.icon)
-                            .font(.system(size: normalize(12), weight: .semibold))
-                            .foregroundStyle(Color.brandGold.opacity(0.8))
-                            .frame(width: normalize(18))
-                        Text(source.name)
-                            .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
-                        Spacer()
-                        Text(verbatim: "+\(source.xp)")
-                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color.brandGold)
-                        Text(String(format: AppLocale.t("highway.earn.cap", value: "×%d/day"), source.dailyCap))
-                            .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
-                            .foregroundStyle(.colorTextMutedDark2)
-                            .frame(width: normalizeWidth(44), alignment: .trailing)
+    @ViewBuilder
+    private var earnHxpCard: some View {
+        // ⚠ SUNUCU KOTA GÖNDERMEDİYSE KART HİÇ ÇİZİLMEZ. Elle yazılmış bir
+        // tabloya düşmek, az önce kapatılan kusuru geri getirirdi: YANLIŞ
+        // sayı gösteren bir kart, hiç kart olmamasından KÖTÜDÜR. (Arşiv
+        // sezonunda sunucu bu alanı zaten göndermez — HXP orada işlemez.)
+        if !hxpSources.isEmpty {
+            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+                HStack(spacing: 6) {
+                    Image(systemName: "bolt.fill")
+                        .font(.system(size: normalize(10), weight: .bold))
+                        .foregroundStyle(Color.brandGold)
+                    // Görsel tur 2026-08 (tur 3) — mono eyebrow'lar EN-kanonik
+                    // ("HIGHWAY PASS" ile aynı konvansiyon); TR cihazda "HXP KAZAN"
+                    // basıp eyebrow dilini bölüyordu → verbatim EN. Satır İÇERİKLERİ
+                    // (Günlük giriş vb.) lokalize kalır.
+                    Text(AppLocale.t("pass.earnHxp"))
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color.brandGold)
+                        .tracking(2.5)
+                    Spacer()
+                    // 2× ROZETİ — sunucu bayrağı. `xp` değerleri zaten 2×
+                    // İÇERİYOR; rozet onları AÇIKLAR, çarpmaz.
+                    if vm.home?.doubleYield == true {
+                        Text(AppLocale.t("highway.earn.double", value: "2× ACTIVE"))
+                            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color.deepNavy)
+                            .padding(.horizontal, normalizeWidth(6))
+                            .padding(.vertical, normalizeHeight(2))
+                            .background(Capsule().fill(Color.brandGold))
                     }
                 }
+
+                VStack(spacing: normalizeHeight(8)) {
+                    ForEach(hxpSources) { source in
+                        HStack(spacing: normalizeWidth(10)) {
+                            Image(systemName: source.icon)
+                                .font(.system(size: normalize(12), weight: .semibold))
+                                .foregroundStyle(Color.brandGold.opacity(source.kota.dolu ? 0.35 : 0.8))
+                                .frame(width: normalize(18))
+                            Text(source.name)
+                                .font(.inter(normalize(11), weight: .medium))
+                                .foregroundStyle(source.kota.dolu ? .colorTextMutedDark2 : .colorTextDark)
+                            Spacer()
+                            Text(verbatim: "+\(source.kota.xp)")
+                                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                                .foregroundStyle(source.kota.dolu
+                                                 ? Color.brandGold.opacity(0.35)
+                                                 : Color.brandGold)
+                            // 🔴 CANLI SAYAÇ — eskiden burada yalnız "×50/gün"
+                            // yazıyordu, yani KURAL vardı DURUM yoktu.
+                            Text(verbatim: "\(source.kota.used)/\(source.kota.dailyCap)")
+                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                                .foregroundStyle(source.kota.dolu
+                                                 ? .colorTextMutedDark2
+                                                 : .colorTextDark.opacity(0.7))
+                                .frame(width: normalizeWidth(48), alignment: .trailing)
+                                .accessibilityLabel(
+                                    String(format: AppLocale.t("highway.earn.usedA11y",
+                                                              value: "%1$@: %2$d of %3$d today"),
+                                           source.name, source.kota.used, source.kota.dailyCap))
+                        }
+                    }
+                }
+
+                // 🔴 SESSİZ KAYBIN SÖZE DÖKÜLDÜĞÜ YER.
+                //
+                // Ve dikkat: cümlenin İKİNCİ yarısı birincisi kadar önemli.
+                // "Kota doldu" tek başına oyuncuya *"boşuna mı oynuyorum"*
+                // dedirtir — oysa gerçek bu DEĞİL: vuruş sayılmaya devam
+                // eder, skor · P1X · drop hiç etkilenmez. Yalnız HXP durur
+                // ve yarın yenilenir. Eksik söylenen doğru, yanlıştan az
+                // zarar vermez.
+                if kotasiDolanVar {
+                    Text(AppLocale.t("highway.earn.capReached",
+                                     value: "Today's HXP quota is full for the dimmed rows. "
+                                          + "Your runs still count — score, P1X and drops are "
+                                          + "unaffected. HXP renews tomorrow."))
+                        .font(.inter(normalize(9), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, normalizeHeight(2))
+                }
             }
+            .padding(normalize(14))
+            .cardStyle(cornerRadius: 12, accent: .brandGold, fill: Color.deepNavy.opacity(0.42))
+            .padding(.horizontal, normalizeWidth(16))
         }
-        .padding(normalize(14))
-        .cardStyle(cornerRadius: 12, accent: .brandGold, fill: Color.deepNavy.opacity(0.42))
-        .padding(.horizontal, normalizeWidth(16))
     }
 
     // MARK: - Next milestone (ilk claim edilmemiş, şeridi açık tier vitrini)

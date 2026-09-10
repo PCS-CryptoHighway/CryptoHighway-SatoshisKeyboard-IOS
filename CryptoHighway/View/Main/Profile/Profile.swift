@@ -27,6 +27,9 @@ struct Profile: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
     @State private var identityRevealed = false
+    /// KAZANIM SİCİLİ satırı açılıp kapanmaz — doğrudan push eder. Binding
+    /// yalnız `ProfileItem`in imzasını karşılamak için var (VM'de yer tutmaz).
+    @State private var sicilExpanded = false
 
     var body: some View {
 
@@ -141,6 +144,24 @@ extension Profile {
             )
             .padding(.top, normalizeHeight(12))
             .coachmarkAnchor("profile.inventory")
+
+            //MARK: Kazanım Sicili — envanterin KANIT ikizi
+            //
+            // Envanter "neyin var" der; sicil "neyi KAZANDIN" der. İkisi
+            // yan yana durur ve ayrımı ekranda gösterir: rafa yalnız
+            // `EARNED_*` satırlar düşer, satın alınan hiçbir şey düşmez.
+            ProfileItem(
+                itemImageName: "Storefront",
+                itemTitle: AppLocale.t("sicil.title"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: $sicilExpanded,
+                section: .none,
+                onTapAction: {
+                    router.pushKazanimSicili()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
 
             // ══ FRIENDS MÜHÜRLENDİ (2026-08-12, skil hükmü) ═══════════════
             //

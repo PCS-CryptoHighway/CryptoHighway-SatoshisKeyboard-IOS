@@ -29,6 +29,10 @@ struct ItemStageView: View {
     @EnvironmentObject private var lfaVM: LFAViewModel
     @EnvironmentObject private var storeItemsVM: StoreItemsViewModel
     @EnvironmentObject private var userVM: UserViewModel
+    // KÖKEN KAPISI (2026-09-10) — sicil bandının köken hücresi bir ROTA açar;
+    // perde kapanır ve parçayı ÜRETEN sisteme inilir. Rota haritası burada
+    // DEĞİL `KokenKapisi.yurut` içindedir (tek yer).
+    @EnvironmentObject private var router: MainFlowRouter
 
     // Tek-atış giriş kademeleri (sahne ışığı → relic → sicil bandı → aksiyon).
     @State private var lit = false
@@ -348,6 +352,50 @@ struct ItemStageView: View {
                 }
             }
 
+            // ═══ ETKİ (2026-09-09) ═══════════════════════════════════════
+            // 🔴 BANT SİCİLİ SAYIYORDU, ETKİYİ HİÇ: OWNED · LEVEL · MASTERY ·
+            // FORGED · GILDED — beşi de "ne kadar / ne zaman", biri bile
+            // "NE YAPIYOR" demiyordu. Oyuncu bir Master eşyasının seviyesini
+            // görüyor ama o seviyenin oyunda karşılığını hiçbir yerde
+            // göremiyordu.
+            //
+            // ⚠ Sayı OKUNUR, üretilmez (`computeStat` LFA mekaniğidir,
+            // DONUK). Motora bağlı olmayan taslakta hücre HİÇ çizilmez.
+            if let taslak = ItemBlueprint.from(itemCode: item.itemCode),
+               let etki = taslak.statMetni(level: item.level) {
+                HStack(spacing: normalizeWidth(8)) {
+                    statCell(taslak.statLabel.uppercased(), etki)
+                }
+            }
+
+            // ═══ KÖKEN (2026-09-10) ══════════════════════════════════════
+            // 🔴 BANT NE KADAR · NE ZAMAN · NE YAPAR diyordu; NEREDEN GELDİ
+            // demiyordu. Kazanılmış her parça artık kendi kökenini üstünde
+            // taşır ve o köken bir METİN DEĞİL bir KAPIDIR: dokunuş, parçayı
+            // üreten sisteme iner (LFA · sıralama tahtası).
+            //
+            // ⚠ Satın alınan satır burada SESSİZDİR — hücre yalnız sunucunun
+            //   kazanım kafesi (`kazanilmisMi`) EVET derse doğar. Gerekçe ve
+            //   kanal kanıtı: `Components/Inventory/KokenKapisi.swift`.
+            //
+            // ⚠ Sarmalayıcı HStack YOK ve bu bilinçli: gövdesi boş bir
+            //   sarmalayıcıya da `VStack` boşluk ayırır; kazanılmamış parçanın
+            //   bandında 10pt'lik sessiz bir delik kalırdı.
+            if KokenHucresi.gorunur(item.acquisition) {
+                KokenHucresi(
+                    acquisition: item.acquisition,
+                    sourceLabel: item.sourceLabel
+                ) { kapi in
+                    // Perde ÖNCE kapanır: cover açıkken push edilen rota
+                    // perdenin ARKASINA girerdi (emsal: IdentityClaimSheet,
+                    // LongShortSheet — dismiss + asyncAfter).
+                    dismiss()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        kapi.yurut(router)
+                    }
+                }
+            }
+
             if !item.description.isEmpty {
                 VStack(alignment: .leading, spacing: normalizeHeight(5)) {
                     Text("INSCRIPTION")
@@ -592,9 +640,14 @@ struct ItemStageView: View {
         imageUrl: "",
         createdAt: "2026-05-12T10:00:00.000Z",
         masteryCount: 12,
-        gildedAt: "2026-06-01T10:00:00.000Z"
+        gildedAt: "2026-06-01T10:00:00.000Z",
+        // Köken hücresi önizlemede de DOLU gelsin — boş bir band, yeni
+        // hücrenin yokluğunu "tasarım" gibi gösterirdi.
+        acquisition: "EARNED_DROP",
+        sourceLabel: "LFA düşüşü · Ancient"
     ))
     .environmentObject(LFAViewModel())
     .environmentObject(StoreItemsViewModel())
     .environmentObject(UserViewModel())
+    .environmentObject(MainFlowRouter())
 }

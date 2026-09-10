@@ -25,9 +25,11 @@ struct TerminalCashCard: View {
     var onSelectPair: (() -> Void)? = nil
 
     private var quoteUnit: String {
-        // PARA İŞARETİ (P1XSymbol.swift) — "USD" backend kodudur, ekranda P1X.
+        // PARA İŞARETİ (P1XSymbol.swift) — yumuşak para kodu ekranda P1X.
+        // Ham `== "USD"` mandalı buradaydı; bugün kaza eseri doğru sonuç
+        // veriyordu (else dalı zaten 'P1X' basıyor), ama mandal ölüydü.
         guard let pair = pair else { return P1XSymbol.code }
-        if pair.quoteAsset == "USD" {
+        if P1XSymbol.isSoftCurrency(pair.quoteAsset) {
             return P1XSymbol.code
         } else {
             return pair.quoteItemName ?? pair.quoteAsset
@@ -78,7 +80,12 @@ struct TerminalCashCard: View {
                             ? pair.baseItemName
                             : (pair.quoteItemName ?? pair.quoteAsset)
 
-                        if assetToShow == "USD" {
+                        // 🔴 İKİZ (2026-09-09) — TerminalMerchantsCard'daki
+                        // aynı cüzdan satırının SATIŞ modundaki hâli. Ham
+                        // `== "USD"` mandalı tutmuyordu ⇒ cüzdan 0 yazıyordu.
+                        // Birini kapatıp ötekini bırakmak bu turun ana riski;
+                        // ikisi de aynı geçitten geçer.
+                        if P1XSymbol.isSoftCurrency(assetToShow) {
                             // Cüzdan satırı birimsizdi — yanındaki dal ITEM
                             // ADEDİ basıyor; hangi kap olduğu ancak işaretle
                             // ayrılır (P1XSymbol.swift).

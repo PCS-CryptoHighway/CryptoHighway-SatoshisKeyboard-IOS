@@ -8,9 +8,16 @@
 //  akar. Bağ: kendi doktrin accent'in/dilin. Karanlık: available:false → boş.
 //
 
+import Combine
 import SwiftUI
 
 struct OrderHubView: View {
+    /// SALUTE (Tanıklık) — akışın TEK oyuncu fiili. Ayrı uçtan beslenir
+    /// (`GET /orders/feed`) çünkü satırın KİMLİĞİ (`id`) sunucudan gelmeli:
+    /// istemcide `username-at-label` gibi türetilmiş bir anahtar kurmak,
+    /// aynı kuralı iki dilde iki kez yazmak olurdu.
+    @StateObject private var salutes = SaluteStore()
+
     /// B7 KANIT NÖBETİ — `joinState` yalnız **hiç doktrin parçası olmayana**
     /// görünüyor; sim hesabının 20 parçası var, yani kapı kare ile
     /// kanıtlanamıyordu. `-uiProbe orderjoin` bu dalı zorlar.
@@ -60,7 +67,10 @@ struct OrderHubView: View {
         }
         #endif
         .pageTitle(AppLocale.t("page.orders"))
-        .onAppear { vm.fetchIfStale() }
+        .onAppear {
+            vm.fetchIfStale()
+            salutes.loadIfStale()
+        }
     }
 
     @ViewBuilder
@@ -551,6 +561,16 @@ struct OrderHubView: View {
     }
 
     // MARK: - Order Feed (sosyal-kanıt — "yalnız değilsin")
+    //
+    // 🔴 2026-09-10 — BU AKIŞ SALT-OKURDU. Ölçüm: bu dosyada
+    // `reaction|Reaction|SALUTE|salute|onTapGesture` = **0 isabet**, `/orders`
+    // router'ında **tek uç** (GET /standings). Oyunun fiilleri vardı, oyuncunun
+    // SÖZÜ yoktu: topluluk akışında yapılabilecek TEK bir jest bile yoktu.
+    //
+    // SALUTE o boşluğu kapatır ve hakkı KAZANDIRIR, SATMAZ: günlük tanıklık
+    // kotası o günkü biyolojik LFA koşusundan doğar (0 koşu = 0 tanıklık),
+    // altınla/IAP'la artırılamaz. Ödül TANIK OLUNANA gider ve bir MUSLUK
+    // DEĞİLDİR — hiçbir para/puan üretmez, yalnız tanınma.
 
     private func feedSection(_ feed: [OrderFeedItemDTO], order: String, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
@@ -560,38 +580,164 @@ struct OrderHubView: View {
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent.opacity(0.85))
                     .tracking(1.5)
+                Spacer(minLength: 0)
+                witnessBadge(accent: accent)
             }
             .padding(.horizontal, normalizeWidth(16))
 
+            // ② ÖDÜL TANIK OLUNANA GİDER — "seni gören biri vardı".
+            // ZERO LAW: kimse görmediyse satır BASILMAZ (sıfır glifi yok).
+            if salutes.witnessed > 0 {
+                HStack(spacing: normalizeWidth(6)) {
+                    Image(systemName: "eye.fill")
+                        .font(.system(size: normalize(9), weight: .bold))
+                        .foregroundStyle(accent.opacity(0.9))
+                    Text(salutes.witnessed == 1
+                         ? "1 of your people saw your mark"
+                         : "\(salutes.witnessed) of your people saw your marks")
+                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, normalizeWidth(16))
+            }
+
+            // Kota bittiğinde SEBEBİ söylenir — sessiz ölü buton yok.
+            if let refusal = salutes.refusal {
+                Text(refusal)
+                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .lineLimit(2)
+                    .padding(.horizontal, normalizeWidth(16))
+            }
+
             VStack(spacing: normalizeHeight(4)) {
-                ForEach(feed) { f in
-                    HStack(spacing: normalizeWidth(10)) {
-                        Image(systemName: f.kind == "JOIN" ? "person.badge.plus" : (f.kind == "DROP" ? "sparkles" : "bolt.fill"))
-                            .font(.system(size: normalize(11), weight: .bold))
-                            .foregroundStyle(accent)
-                            .frame(width: normalizeWidth(18))
-                        Text(f.username)
-                            .font(.inter(normalize(11), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
-                            .lineLimit(1)
-                        Text(f.label)
-                            .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                            .foregroundStyle(accent.opacity(0.9))
-                            .lineLimit(1)
-                        Spacer()
-                        Text(relativeShort(f.at))
-                            .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
-                            .foregroundStyle(.colorTextMutedDark2)
+                // Canlı uç yüklenene kadar standings feed'i AYNEN görünür
+                // (boş ekran flaşı yok); tanıklık jesti yalnız server-truth
+                // kimlikli satırlarda açılır — uydurma anahtarla salute YOK.
+                if salutes.loaded, !salutes.items.isEmpty {
+                    ForEach(salutes.items) { item in
+                        feedRow(
+                            kind: item.kind,
+                            username: item.username,
+                            label: item.label,
+                            at: item.at,
+                            accent: accent,
+                            salute: item
+                        )
                     }
-                    .padding(.horizontal, normalizeWidth(12))
-                    .padding(.vertical, normalizeHeight(7))
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
-                            .fill(Color.deepNavy.opacity(0.4))
-                    )
+                } else {
+                    ForEach(feed) { f in
+                        feedRow(
+                            kind: f.kind,
+                            username: f.username,
+                            label: f.label,
+                            at: f.at,
+                            accent: accent,
+                            salute: nil
+                        )
+                    }
                 }
             }
             .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    /// Kalan tanıklık hakkı. Hak LFA'da kazanılır — 0 ise SEBEBİ yazılır,
+    /// rozet sessizce kaybolmaz (ölü yüzey ≠ yok olan yüzey).
+    @ViewBuilder
+    private func witnessBadge(accent: Color) -> some View {
+        if salutes.loaded {
+            HStack(spacing: normalizeWidth(4)) {
+                Image(systemName: "hand.raised.fill")
+                    .font(.system(size: normalize(8), weight: .bold))
+                Text(salutes.remaining > 0
+                     ? "\(salutes.remaining) SALUTE\(salutes.remaining == 1 ? "" : "S") LEFT"
+                     : "EARNED IN LFA")
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .tracking(0.6)
+            }
+            .foregroundStyle(salutes.remaining > 0 ? accent.opacity(0.9) : Color.colorTextMutedDark2)
+            .padding(.horizontal, normalizeWidth(7))
+            .padding(.vertical, normalizeHeight(3))
+            .background(
+                Capsule().fill((salutes.remaining > 0 ? accent : Color.colorTextMutedDark2).opacity(0.12))
+            )
+        }
+    }
+
+    private func feedRow(
+        kind: String,
+        username: String,
+        label: String,
+        at: String,
+        accent: Color,
+        salute: OrderSaluteItemDTO?
+    ) -> some View {
+        HStack(spacing: normalizeWidth(10)) {
+            Image(systemName: kind == "JOIN" ? "person.badge.plus" : (kind == "DROP" ? "sparkles" : "bolt.fill"))
+                .font(.system(size: normalize(11), weight: .bold))
+                .foregroundStyle(accent)
+                .frame(width: normalizeWidth(18))
+            Text(username)
+                .font(.inter(normalize(11), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+                .lineLimit(1)
+            Text(label)
+                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                .foregroundStyle(accent.opacity(0.9))
+                .lineLimit(1)
+            Spacer()
+            Text(relativeShort(at))
+                .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
+                .foregroundStyle(.colorTextMutedDark2)
+            if let salute {
+                saluteControl(salute, accent: accent)
+            }
+        }
+        .padding(.horizontal, normalizeWidth(12))
+        .padding(.vertical, normalizeHeight(7))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(10))
+                .fill(Color.deepNavy.opacity(0.4))
+        )
+    }
+
+    /// Tek jest. Kendi anın SALUTE ALMAZ — orada sayı bir ÖDÜLDÜR, buton değil.
+    @ViewBuilder
+    private func saluteControl(_ item: OrderSaluteItemDTO, accent: Color) -> some View {
+        if item.mine {
+            HStack(spacing: normalizeWidth(3)) {
+                Image(systemName: "eye.fill")
+                    .font(.system(size: normalize(9), weight: .bold))
+                // ZERO LAW — kimse görmediyse sayı basılmaz.
+                if item.salutes > 0 {
+                    Text("\(item.salutes)")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                }
+            }
+            .foregroundStyle(item.salutes > 0 ? accent.opacity(0.9) : Color.colorTextMutedDark2)
+            .frame(minWidth: normalizeWidth(26), alignment: .trailing)
+        } else {
+            Button {
+                salutes.salute(item.id)
+            } label: {
+                HStack(spacing: normalizeWidth(3)) {
+                    Image(systemName: item.saluted ? "hand.raised.fill" : "hand.raised")
+                        .font(.system(size: normalize(10), weight: .bold))
+                    if item.salutes > 0 {
+                        Text("\(item.salutes)")
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    }
+                }
+                .foregroundStyle(item.saluted ? accent : (salutes.remaining > 0 ? accent.opacity(0.55) : Color.colorTextMutedDark2))
+                .frame(minWidth: normalizeWidth(26), alignment: .trailing)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(item.saluted || salutes.remaining <= 0 || salutes.pending.contains(item.id))
         }
     }
 
@@ -1331,5 +1477,188 @@ private struct OrderDarkPromise: View {
             withAnimation(.easeOut(duration: 0.9)) { bloom = 1 }
             withAnimation(.easeOut(duration: 0.4).delay(0.1)) { textIn = true }
         }
+    }
+}
+
+// MARK: - SALUTE (Tanıklık) — akışın TEK oyuncu fiili
+//
+// ═══ NEDEN AYRI BİR UÇ ═══════════════════════════════════════════════════
+// Satırın KİMLİĞİ sunucudan gelmelidir. `OrderFeedItemDTO.id` istemcide
+// `"\(username)-\(at)-\(label)"` olarak TÜRETİLİYOR; bir salute'ü o anahtara
+// bağlamak, "hangi an" kuralını iki dilde iki kez yazmak olurdu (bu depoda
+// aynı kuralın iki yerde durması bir kusur olarak yazılı). `GET /orders/feed`
+// server-truth `id` taşır; jest ona bağlanır.
+//
+// ═══ SUNUCU GERÇEĞİ, İYİMSER YALAN YOK ═══════════════════════════════════
+// Sayı ve kota YALNIZ sunucunun döndüğü değerden güncellenir. İyimser
+// artırma yok: "dolu alan ≠ doğru değer".
+
+struct OrderSaluteItemDTO: Decodable, Identifiable {
+    let id: String
+    let username: String
+    let kind: String
+    let label: String
+    let at: String
+    let salutes: Int
+    let saluted: Bool
+    /// Bu an BENİM anım mı — kendi anına tanıklık yasaktır (çiftlik kapısı).
+    let mine: Bool
+}
+
+struct OrderSaluteAllowanceDTO: Decodable {
+    let cap: Int
+    let earned: Int
+    let spent: Int
+    let remaining: Int
+    /// Bugünkü biyolojik LFA koşusu — kotanın TEK kaynağı ("0 koşu = 0 tanıklık").
+    let lfaRunsToday: Int
+}
+
+struct OrderSaluteFeedDTO: Decodable {
+    let items: [OrderSaluteItemDTO]
+    let allowance: OrderSaluteAllowanceDTO
+    /// Son 3 günde BENİM anlarıma gelen tanıklık — ödül tanık olunanındır.
+    let witnessed: Int
+}
+
+struct OrderSaluteFeedData: Decodable {
+    let available: Bool
+    let feed: OrderSaluteFeedDTO?
+}
+
+struct OrderSaluteFeedResponse: Decodable { let data: OrderSaluteFeedData }
+
+struct OrderSaluteActionData: Decodable {
+    let feedEventId: String
+    let salutes: Int
+    let saluted: Bool
+    /// `false` = zaten tanıklık edilmişti (idempotent); kota harcanmadı.
+    let fresh: Bool
+    let allowance: OrderSaluteAllowanceDTO
+}
+
+struct OrderSaluteActionResponse: Decodable { let data: OrderSaluteActionData }
+
+@MainActor
+final class SaluteStore: ObservableObject {
+    @Published private(set) var items: [OrderSaluteItemDTO] = []
+    @Published private(set) var remaining = 0
+    @Published private(set) var cap = 0
+    @Published private(set) var lfaRunsToday = 0
+    @Published private(set) var witnessed = 0
+    @Published private(set) var loaded = false
+    @Published private(set) var pending: Set<String> = []
+    /// Reddin SEBEBİ. Ölü buton bırakmak yerine neden kapalı olduğunu söyler.
+    @Published private(set) var refusal: String?
+
+    private let client = APIClient()
+    private var cancellables = Set<AnyCancellable>()
+    private var lastFetch: Date?
+
+    func loadIfStale() {
+        if let lastFetch, Date().timeIntervalSince(lastFetch) < 45 { return }
+        load()
+    }
+
+    func load() {
+        lastFetch = Date()
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { [client] token -> AnyPublisher<OrderSaluteFeedResponse, Error> in
+                let endpoint = Endpoint(path: "/orders/feed", method: .GET)
+                return client.send(
+                    endpoint,
+                    body: Optional<EmptyRequestBody>.none,
+                    additionalHeaders: ["Authorization": "Bearer \(token)"]
+                )
+                .mapError { $0 as Error }
+                .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { _ in
+                // Sessiz düşüş: canlı uç gelmezse standings feed'i AYNEN kalır
+                // (salt-okur ama görünür) — ekran boşalmaz.
+            } receiveValue: { [weak self] response in
+                guard let self, let feed = response.data.feed else { return }
+                self.apply(feed)
+            }
+            .store(in: &cancellables)
+    }
+
+    private func apply(_ feed: OrderSaluteFeedDTO) {
+        items = feed.items
+        remaining = feed.allowance.remaining
+        cap = feed.allowance.cap
+        lfaRunsToday = feed.allowance.lfaRunsToday
+        witnessed = feed.witnessed
+        loaded = true
+        refusal = remaining > 0 ? nil : quotaLine(lfaRunsToday: feed.allowance.lfaRunsToday)
+    }
+
+    /// Kota bittiğinde oyuncuya SEBEBİ söylenir — ve sebep hep aynı kapıya
+    /// çıkar: tanıklık LFA'da kazanılır, satın alınmaz.
+    private func quotaLine(lfaRunsToday: Int) -> String {
+        lfaRunsToday == 0
+            ? "Witness is earned in LFA — run a session to salute your people."
+            : "Today's witness is spent. Another LFA run, another salute."
+    }
+
+    func salute(_ id: String) {
+        guard !pending.contains(id) else { return }
+        pending.insert(id)
+        hapticFeedback()
+        SFXManager.shared.playEnhanced(ActionSound.select)
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { [client] token -> AnyPublisher<OrderSaluteActionResponse, Error> in
+                let endpoint = Endpoint(path: "/orders/feed/\(id)/salute", method: .POST)
+                return client.send(
+                    endpoint,
+                    body: Optional<EmptyRequestBody>.none,
+                    additionalHeaders: ["Authorization": "Bearer \(token)"]
+                )
+                .mapError { $0 as Error }
+                .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.pending.remove(id)
+                guard case .failure(let error) = completion else { return }
+                // Red dalları AYRI okunur: "kota yok" ile "sunucu düştü" aynı
+                // sessizliğe girmez (non-fatal sayılmalı).
+                let code = (error as? APIError)?.backendCode
+                if code == "SALUTE_NO_QUOTA" {
+                    self.remaining = 0
+                    self.refusal = self.quotaLine(lfaRunsToday: self.lfaRunsToday)
+                    self.load()
+                }
+            } receiveValue: { [weak self] response in
+                guard let self else { return }
+                self.pending.remove(id)
+                let d = response.data
+                self.remaining = d.allowance.remaining
+                self.cap = d.allowance.cap
+                self.lfaRunsToday = d.allowance.lfaRunsToday
+                self.refusal = d.allowance.remaining > 0
+                    ? nil
+                    : self.quotaLine(lfaRunsToday: d.allowance.lfaRunsToday)
+                // Sunucunun döndüğü sayıyla değiştir — istemci sayı UYDURMAZ.
+                self.items = self.items.map { item in
+                    guard item.id == d.feedEventId else { return item }
+                    return OrderSaluteItemDTO(
+                        id: item.id,
+                        username: item.username,
+                        kind: item.kind,
+                        label: item.label,
+                        at: item.at,
+                        salutes: d.salutes,
+                        saluted: d.saluted,
+                        mine: item.mine
+                    )
+                }
+            }
+            .store(in: &cancellables)
     }
 }

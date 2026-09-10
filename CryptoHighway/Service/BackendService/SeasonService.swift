@@ -82,6 +82,38 @@ struct SeasonTierDTO: Decodable, Identifiable {
     var id: String { "\(tier):\(track)" }
 }
 
+/// 🔴 GÜNLÜK HXP KOTASI — SUNUCUNUN CANLI SAYACI (2026-09-10).
+///
+/// ═══ NEYİ KAPATIYOR ═════════════════════════════════════════════════════
+/// Sunucu `tickSeasonXp` içinde günlük tavanı SESSİZCE uyguluyordu
+/// (`if (used >= cfg.dailyCap) return;`). Oyuncu 50. Omegatsu'dan sonra tam
+/// aynı emeği veriyor, **0 HXP** alıyor ve bunu öğrenebileceği hiçbir yüzey
+/// yoktu. Kaybedilen ödül değil, o ödüle harcanan ZAMANDIR.
+///
+/// ═══ VE KURAL İKİ YERDEYDİ ══════════════════════════════════════════════
+/// `HighwayPassView.hxpSources` aynı tabloyu (100/1 · 20/50 · 30/30 · 40/25 ·
+/// 25/10) ELLE ikinci kez yazıyordu. İki kopya iki gerçeğe ayrışır ve
+/// ayrıştığında hangisinin yalan söylediği görünmez. Artık tek kaynak
+/// sunucunun `XP_CONFIG` tablosu — **istemci HESAPLAMAZ, OKUR.**
+///
+/// ⚠ `xp` FİİLEN ÖDENEN değerdir: DOUBLE_YIELD açıkken sunucu 2× ödüyor ve
+/// bu alan 2×'i İÇERİR. İstemci çarpanı kendi uygulamaz — yalnız
+/// `SeasonHomeData.doubleYield` ile ETİKETLER.
+struct SeasonQuotaDTO: Decodable, Identifiable {
+    /// LOGIN | OMEGATSU_COMPLETE | LFA_DROP | TRADE_COMPLETE | FIGHTARENA_BOUT
+    let metric: String
+    /// Bugün bu eylemin fiilen ödediği HXP (DOUBLE_YIELD dahil).
+    let xp: Int
+    let dailyCap: Int
+    /// Bugün kaç kez sayıldı (sunucu cap'e kırpar — "52/50" gösterilmez).
+    let used: Int
+    /// 0 ⇒ bugünün kotası doldu: emek HXP'ye dönmüyor, oyuncuya SÖYLENİR.
+    let remaining: Int
+    var id: String { metric }
+
+    var dolu: Bool { remaining <= 0 }
+}
+
 struct SeasonHomeData: Decodable {
     let available: Bool
     let season: SeasonInfoDTO?
@@ -109,6 +141,21 @@ struct SeasonHomeData: Decodable {
     /// → **uygun varsayılır** (regresyon yok); uyarı yalnız açık `false`ta
     /// çizilir. *Bilinmeyeni kısıt saymak, bilmeyen oyuncuyu cezalandırırdı.*
     let rewardEligible: Bool?
+
+    /// Bugünün HXP kota tablosu — sunucunun `XP_CONFIG`inden TÜRETİLİR.
+    ///
+    /// Opsiyonel, çünkü ARŞİV sezonunda sunucu bu alanı HİÇ göndermez
+    /// (bitmiş sezonda HXP işlemez; "kalan 50" ölü bir vaat olurdu). Eski
+    /// sunucu sürümünde de `nil` gelir → kart HİÇ çizilmez.
+    ///
+    /// ⚠ `nil` iken ELLE YAZILMIŞ bir tabloya DÜŞÜLMEZ. Düşmek, kapatılan
+    /// kusurun ta kendisini geri getirirdi: yanlış sayı gösteren bir kart,
+    /// hiç kart olmamasından KÖTÜDÜR.
+    let dailyQuota: [SeasonQuotaDTO]?
+
+    /// Bugün DOUBLE_YIELD açık mı — `dailyQuota[].xp` zaten 2× İÇERİR.
+    /// Bu bayrak yalnız ROZET içindir, hesap için değil.
+    let doubleYield: Bool?
 }
 
 struct SeasonHomeResponse: Decodable { let data: SeasonHomeData }

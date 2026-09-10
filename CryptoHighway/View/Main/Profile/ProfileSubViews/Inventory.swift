@@ -394,7 +394,11 @@ struct Inventory: View {
                                     itemCode: item.itemCode,
                                     gilded: item.isGilded,
                                     masteryCount: item.masteryCount,
-                                    isNew: RelicTime.isFreshForge(item.createdAt)
+                                    isNew: RelicTime.isFreshForge(item.createdAt),
+                                    // Köken mührü — sunucunun kazanım izi,
+                                    // olduğu gibi. İstemci burada değer
+                                    // ÜRETMEZ, yalnız yankılar.
+                                    acquisition: item.acquisition
                                 )
                             }
                             .buttonStyle(LFAPressStyle())

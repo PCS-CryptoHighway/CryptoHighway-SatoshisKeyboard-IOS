@@ -17,8 +17,11 @@ struct SelectPairSheet: View {
     
     @State private var selectedTab: Int = 0
     @State private var searchText: String = ""
-    // PARA İŞARETİ (P1XSymbol.swift) — sekme ETİKETİ; filtre aşağıda hâlâ ham
-    // `quoteAsset.contains("USD")` ile çalışır (davranış değişmez).
+    // PARA İŞARETİ (P1XSymbol.swift) — sekme ETİKETİ.
+    // 🔴 index 2 = P1X sekmesi. Filtresi (aşağıda `case 2:`) ham
+    // `quoteAsset.contains("USD")` ile çalışıyordu; sunucu 2026-04-11'den
+    // beri `"P1X"` gönderiyor ⇒ sekme HER ZAMAN BOŞTU. Kardeşi `case 3:`
+    // ("ITEM") çalışıyordu — asimetrik ikiz, kusurun en sinsi hâli.
     private let tabs = ["Owned", "All", P1XSymbol.code, "ITEM"]
     
     init(isBuyMode: Bool = true, onSelect: @escaping (PairData) -> Void) {
@@ -37,8 +40,9 @@ struct SelectPairSheet: View {
         case 1:
             tabFilteredList = marketPlaceVM.pairs
         case 2:
+            // Yumuşak para (P1X) ile kote edilen çiftler — TEK GEÇİT.
             tabFilteredList = marketPlaceVM.pairs.filter {
-                $0.quoteAsset.contains("USD")
+                P1XSymbol.isSoftCurrency($0.quoteAsset)
             }
         case 3:
             tabFilteredList = marketPlaceVM.pairs.filter {

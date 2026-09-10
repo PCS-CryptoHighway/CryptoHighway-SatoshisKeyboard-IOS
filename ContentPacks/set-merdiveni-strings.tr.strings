@@ -1,0 +1,17 @@
+/* ═══ KİMLİK MERDİVENİ (2026-09-10 · 21.6 set-merdiveni) ═══════════════
+   EN tablosundaki gerekçe kanoniktir. Yer tutucular EN ile BİREBİR aynı
+   (%1$d %2$d %3$d) — ayrışma bu depoda canlı cihazda SIGSEGV üretmiş bir
+   sınıftır (build 285, `forge.need.twoOptions`).
+
+   Uygulayıcı: python3 tools/i18n/set_merdiveni_dizeleri.py  (idempotent) */
+"identity.ladder.header" = "NE AÇILIR";
+"identity.ladder.rung.answers" = "HAT CEVAP VERİR";
+"identity.ladder.rung.stands" = "HAT AYAKTA DURUR";
+"identity.ladder.rung.named" = "HAT ADINI ALIR";
+"identity.ladder.effect.answers" = "Rengi bu odada senin — oyuna taşısan da taşımasan da.";
+"identity.ladder.effect.stands" = "Oda hattın kendi cümlesini tutar, sen yokken de tutmaya devam eder.";
+"identity.ladder.effect.named" = "Unvan senin, altın renginde. Buradaki altın satın alınmaz.";
+"identity.ladder.remain.one" = "%1$d/%2$d · BİR PARÇA KALDI";
+"identity.ladder.remain.many" = "%1$d/%2$d · %3$d PARÇA KALDI";
+"identity.ladder.channel" = "Parçalar LFA'da düşer. Combo ne kadar derinse düşüş o kadar sık.";
+"identity.ladder.empty" = "Bu hattan henüz parça yok. İlk basamak ikide açılır. Burada hiçbir şey satılmaz ve hiçbir şey tükenmez.";

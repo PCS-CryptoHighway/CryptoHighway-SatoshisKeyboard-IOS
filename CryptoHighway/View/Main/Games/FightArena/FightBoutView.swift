@@ -538,23 +538,62 @@ struct FightBoutView: View {
         }
     }
 
+    /// MERDİVEN YASASI — birincil tuş `FightCeremonyCTA.decide` ile SORULUR,
+    /// burada yeniden yazılmaz (yasa tek yerde durur, nöbet orayı koşturur).
     private func ceremonyActions(_ result: FightArenaFinishData) -> some View {
-        VStack(spacing: normalizeHeight(10)) {
-            Button {
-                hapticFeedback()
-                vm.rematch()
-            } label: {
-                Text(result.defeated ? "ATTACK AGAIN" : "ONE MORE BOUT")
-                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                    .tracking(2)
-                    .foregroundStyle(Color.inkOnAccent)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(14))
-                    .background(
-                        Capsule().fill(result.defeated ? IdentitySet.tetsu.accent : stance.accent)
-                    )
+        let cta = FightCeremonyCTA.decide(defeated: result.defeated, unlocked: result.unlockedKata)
+        return VStack(spacing: normalizeHeight(10)) {
+            switch cta {
+            case let .openGate(kataId, gateText):
+                // KAZANILAN KAPI birinciledir: adıyla görünür ve DOĞRUDAN açar.
+                Button {
+                    hapticFeedback()
+                    vm.advance(to: kataId)
+                } label: {
+                    Text(gateText)
+                        .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                        .tracking(2)
+                        .foregroundStyle(Color.inkOnAccent)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, normalizeHeight(14))
+                        .background(Capsule().fill(Color.brandGold))
+                }
+                .buttonStyle(PrimaryCTAStyle())
+
+                // Tekrar antrenman hakkı KAYBOLMAZ — yalnız ikincil satıra iner.
+                Button {
+                    hapticFeedback()
+                    vm.rematch()
+                } label: {
+                    Text("ONE MORE BOUT")
+                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                        .tracking(1.6)
+                        .foregroundStyle(stance.accent)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, normalizeHeight(11))
+                        .background(
+                            Capsule().strokeBorder(stance.accent.opacity(0.45), lineWidth: 1)
+                        )
+                }
+                .buttonStyle(PrimaryCTAStyle())
+
+            case .oneMoreBout, .attackAgain:
+                Button {
+                    hapticFeedback()
+                    vm.rematch()
+                } label: {
+                    Text(cta == .attackAgain ? "ATTACK AGAIN" : "ONE MORE BOUT")
+                        .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                        .tracking(2)
+                        .foregroundStyle(Color.inkOnAccent)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, normalizeHeight(14))
+                        .background(
+                            Capsule().fill(cta == .attackAgain ? IdentitySet.tetsu.accent : stance.accent)
+                        )
+                }
+                .buttonStyle(PrimaryCTAStyle())
             }
-            .buttonStyle(PrimaryCTAStyle())
 
             // B · KÖPRÜ — kapıya dönüş CTA'sı (bir `xmark` değil, adlandırılmış yol).
             Button {

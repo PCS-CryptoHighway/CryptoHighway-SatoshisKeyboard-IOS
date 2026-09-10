@@ -1,0 +1,16 @@
+YEDEK: /Users/ustareader/Documents/CryptoHighwayIOS/reports/set-merdiveni-mutasyon
+M0 (temiz)            → çıkış 0  [✅ yeşil]
+M1 Y2 · brandGold YALNIZ 5/5: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M2 Y1 · kanalsız içerik yok: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M2b Y1 · kanal VoiceOver'da da geçer: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M3 Y3 · kilitli basamak GÖRÜNÜR: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M4 Y7 · ölçülmemiş hareket girmez: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M5 Y4 · son eşik codes.count'ten TÜRETİLİR: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M6 Y5 · sahte aciliyet yok: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M7 Y8 · 5/5 gerçeğinin ikinci kaynağı doğmaz: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M8 Y9 · şerit bir OKUMADIR, kapı değil: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+K1 KONTROL · boşluk değişikliği nöbeti tetiklemez: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
+K2 KONTROL · yorumdaki yasak sözcük kod sayılmaz: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
+GERİ YÜKLEME sonrası   → çıkış 0  [✅ yeşil]
+
+✅ MUTASYON SINAVI TAM: 9 mutasyon kendi yasasini kırdı, 2 kontrol yeşil kaldı, hepsi geçerli Swift.

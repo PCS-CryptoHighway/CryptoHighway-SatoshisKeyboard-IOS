@@ -17,8 +17,12 @@ struct RankUserScore: View {
     /// skora/sıralamaya asla etki etmez; statik mini glyph'ler.
     var identityBadges: [String]? = nil
     /// Dalga 5 — kazanılmış set unvanı; herkese görünür statü (MLBB dersi:
-    /// unvan izleyicisiz yarım kalır). brandGold = kazanılan dil kanonu.
+    /// unvan izleyicisiz yarım kalır).
     var identityTitle: String? = nil
+    /// 21.6 KAZANIM MÜHRÜ — unvanın KÖKENİ (sunucu: `identityTitleEarned`).
+    /// `false` ⇒ nötr kapsül, mühür YOK. Varsayılan `false` bir kaza değil
+    /// bir KARARDIR: köken bilinmiyorsa kanıt UYDURULMAZ.
+    var identityTitleEarned: Bool = false
     /// FAZ-5 VIP satır kozmetiği (server-embedded). SATIR KOZMETİĞİ:
     /// skora/sıralamaya ASLA etki etmez — pay-to-win yok, yalnız frame+renk+badge.
     var vipTier: Int? = nil
@@ -103,9 +107,14 @@ struct RankUserScore: View {
         rawTitle.caseInsensitiveCompare(username) != .orderedSame
     }
 
-    /// Ryu Etkisi (Witnessed Doctrine) — kuşanılan doktrinin RENGİ. Bugün
-    /// unvan çipi herkeste düz brandGold; avatar'a hat aksanında ince halka
-    /// = "başkaları beni cyan Stormborn olarak görüyor" sergileme gururu.
+    /// Ryu Etkisi (Witnessed Doctrine) — kuşanılan doktrinin RENGİ. Avatar'a
+    /// hat aksanında ince halka = "başkaları beni cyan Stormborn olarak
+    /// görüyor" sergileme gururu.
+    ///
+    /// 🔴 YORUM DÜZELTİLDİ (21.6, 2026-09-10): burada "unvan çipi HERKESTE düz
+    /// brandGold" yazıyordu ve bu cümle artık YANLIŞ — çip kökeni taşıyor
+    /// (`UnvanMuhruKapsulu`). Kusuru ANLATAN yorum, kusur kapandıktan sonra
+    /// onu taklit etmeye devam eder ([[feedback_yorum_kodu_taklit_eder]]).
     /// TAM istemci-tarafı: mevcut plumbed identityTitle/identityBadges'ten
     /// türer (sıfır backend); satır kozmetiği — skora/sıralamaya SIFIR etki.
     private var doctrineAccent: Color? {
@@ -227,17 +236,19 @@ struct RankUserScore: View {
                             .frame(width: normalize(8), height: normalize(8))
                     }
 
-                    // Dalga 5 — kazanılmış unvan çipi (yalnız 5/5 set).
+                    // Dalga 5 — unvan çipi (yalnız 5/5 set).
+                    //
+                    // 🔴 21.6 KAZANIM MÜHRÜ (2026-09-10) — KAPSÜL ARTIK
+                    // KOŞULSUZ ALTIN DEĞİL. Buradaki eski hâl her unvanı
+                    // `Color.brandGold` ile boyuyordu: rütbeyle kazanılmış
+                    // bir set ile Gold'la toplanmış bir set aynı tahtada
+                    // BİREBİR aynı görünüyordu — "zorluk GİZLENEMEZ"in
+                    // doğrudan ihlali. Sunucu kökeni ZATEN gönderiyordu
+                    // (`identityTitleEarned`), telefon onu yere düşürüyordu.
+                    // İki dil tek yerde: `UnvanMuhruKapsulu`.
+                    // 🔒 Nöbet: tools/numbers/unvan_muhru_guard.py
                     if let identityTitle {
-                        Text(identityTitle)
-                            .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                            .tracking(0.6)
-                            .foregroundStyle(Color.inkOnAccent)
-                            .padding(.horizontal, normalizeWidth(4))
-                            .padding(.vertical, 1.5)
-                            .background(Capsule().fill(Color.brandGold))
-                            .lineLimit(1)
-                            .fixedSize()
+                        UnvanMuhruKapsulu(unvan: identityTitle, kazanilmis: identityTitleEarned)
                     }
 
                     // leaderboard-identity — kendi satırın kimlik işareti

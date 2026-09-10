@@ -109,6 +109,10 @@ struct FightArenaFinishData: Decodable, Equatable {
     let firstClear: Bool
     let newBest: Bool
     let bestScore: Int
+    /// MERDİVEN YASASI — bu bout kapıyı AÇTIYSA açılan düğüm; yoksa nil.
+    /// Tip `FightCeremonyGate.swift`te (nöbet onu swiftc ile koşturur).
+    /// Optional: eski sunucu alanı hiç göndermezse decode düşmez.
+    let unlockedKata: FightUnlockedKataDTO?
 }
 
 struct FightArenaFinishResponse: Decodable {

@@ -1,0 +1,25 @@
+KÖKEN MÜHRÜ — MUTASYON KARNESİ (2026-09-10)
+
+M0 (taban)  → ✅ yeşil · ✅ köken mührü temiz — 3 hat / 3 canlı yazar, 2 aile çapası, 8 yasa, sunucu: kusak-0
+
+MB1 YASA-2 (kafes tek yerde) → ✅ nöbet KIRMIZI
+      · YASA-2 · mühür kafesi ÇAĞIRMIYOR (`rozetBasar` yok) — ikinci bir kazanım testi kurulmuş olabilir
+
+MB2 YASA-5 (iç içe düğme yok) → ✅ nöbet KIRMIZI
+      · YASA-5 · mühürde dokunuş hedefi: `onTapGesture` — satır zaten düğmedir; iç içe hedef 44pt'yi böler ve VoiceOver'a iki hedef duyurur
+
+MB3 YASA-4 (ölü mühür yok) → ✅ nöbet KIRMIZI
+      · YASA-4 · `KokenMuhru` envanter satırından ÇAĞRILMIYOR — çağrısız mühür ölü içeriktir
+
+MB4 YASA-6 (sessiz delik yok) → ✅ nöbet KIRMIZI
+      · YASA-6 · satır ortak görünürlük kapısını (`KokenMuhru.gorunur`) sormuyor — HStack spacing'i boş sarmalayıcıya da boşluk ayırır, kazanılmamış satırda sessiz delik kalır
+
+MB5 YASA-7 (aile çapası canlı) → ✅ nöbet KIRMIZI
+      · YASA-7 · aile çapası ÇÜRÜK: `acquisition: targetItem.acquisitionYOK` artık `src/features/refinement/refinement.service.ts` içinde yok — seviye ekseni değiştiyse 'yan yana kıyas' iddiası yeniden yazılmalı
+
+MB6 YASA-3 (satın alan aşağılanmaz) → ✅ nöbet KIRMIZI
+      · YASA-3 · mühür satın alanı ETİKETLİYOR: `strikethrough` — nötr satır SESSİZDİR
+
+KONTROL → 🔴 UYGULANAMADI: çapa 2 kez geçiyor (KokenMuhru.swift)
+      (sıfırıncı soru: mutasyon gerçekten uygulandı mı?)
+M0 (geri koyma sonrası) → ✅ yeşil

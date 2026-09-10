@@ -186,3 +186,111 @@ enum ItemBlueprint: String, CaseIterable {
         allCases.first { $0.rawValue == itemCode }
     }
 }
+
+// MARK: - Stat SUNUMU (salt-okur)
+//
+// 🔴 BURASI YALNIZ OKUR. `base` · `standardScaling` · `paragonScaling` ve
+// `computeStat` MEKANİKTİR ve LFA mekaniği DONUKTUR: bu bölüm o sayılara
+// ASLA dokunmaz, yalnız ekrana çevirir. "+1 az geliyor, çarpanı yükseltelim"
+// refleksi doğrudan anayasa ihlalidir.
+// Nöbet formülün sabitliğini de çiviler: tools/numbers/kazanc_beyani_guard.py
+//
+// ═══ NİYE VAR ══════════════════════════════════════════════════════════
+// Ölçüldü (2026-09-09): `statName` yorumlar ayıklanmış taramada TEK bir
+// okuyucuya sahip değildi — tanımının kendisi dışında SIFIR çağrı. Yani
+// oyuncu Quantum Reforge'da P1X'i kuruşuna kadar, Gold'u, yüzdeyi ve ıskalama
+// hâlindeki tam kaybı görüyor; KAZANDIĞI şeyi hiçbir yerde görmüyordu.
+// Bedel yazılı, getiri değil.
+
+/// Statın OKUNUŞU — sayının ne anlama geldiği.
+enum ItemStatBirimi {
+    /// Çarpan: "×6".
+    case carpan
+    /// Sayılabilir tavan/limit: "6".
+    case adet
+}
+
+extension ItemBlueprint {
+
+    /// 🔴 MOTORA BAĞLI MI — beş taslağın hepsi bir şey YAPMIYOR.
+    ///
+    /// Ölçüm: `computeStat` yorumlar ayıklanmış taramada 3 yerde okunuyor ve
+    /// üçü de `LFAViewModel` (`cpsMaxLimit` · `mugetsuMultiplier` ·
+    /// `cpsPerTrigger`) → `LFAStore.configureEquipmentStats`. `ultimateMaster`
+    /// ve `atackMaster` hiçbir yerde okunmuyor.
+    ///
+    /// Bağlı olmayan bir taslağın statını ekrana basmak, OLMAYAN bir gücü
+    /// vaat etmek olurdu — sessizlikten daha kötü. Bu yüzden liste bir
+    /// TERCİH değil bir ÖLÇÜMÜN aynasıdır ve nöbet onu motorun gerçek
+    /// okuyucularından TÜRETEREK doğrular: liste ile motor ayrışırsa KIRMIZI.
+    var motoraBagli: Bool {
+        switch self {
+        case .apsMaster, .omegatsuMaster, .fireMaster: return true
+        case .ultimateMaster, .atackMaster: return false
+        }
+    }
+
+    var statBirimi: ItemStatBirimi {
+        switch self {
+        case .ultimateMaster, .omegatsuMaster: return .carpan
+        case .apsMaster, .fireMaster, .atackMaster: return .adet
+        }
+    }
+
+    /// Statın OYUNCU DİLİNDEKİ adı.
+    ///
+    /// ⚠ `statName` HAM İNGİLİZCE'dir ("Omegatsu Multiplier") ve doğrudan
+    /// ekrana basılamaz: karışık dilli bir karar yüzeyi, o yüzeyin bütün
+    /// dürüstlük kredisini harcar (`ItemStageView` kuşanma diyaloğunda aynı
+    /// kusur yaşandı ve `kusanma_dili_guard.py` ile çivilendi).
+    /// Anahtar yoksa `statName` yedeğe düşer — çeviri gecikmesi ekranı
+    /// boş bırakmaz.
+    var statLabel: String {
+        AppLocale.t("stat." + rawValue, value: statName)
+    }
+
+    /// Seviyedeki stat DEĞERİ — motorun okuduğu sayının aynısı.
+    /// Motora bağlı olmayan taslakta `nil`: olmayan güç yazılmaz.
+    func statMetni(level: Int) -> String? {
+        guard motoraBagli else { return nil }
+        return Self.bicim(computeStat(level: level), birim: statBirimi)
+    }
+
+    /// "Omegatsu Multiplier  ×6" — tek satır sunum.
+    func statSatiri(level: Int) -> String? {
+        guard let deger = statMetni(level: level) else { return nil }
+        return statLabel + "  " + deger
+    }
+
+    /// SAYISAL fark. Sunumdan bağımsız ölçülebilsin diye ayrı durur
+    /// (motora bağlı olmayan taslakta da hesaplanır; basılmaz).
+    func statFarki(from: Int, to: Int) -> Double {
+        computeStat(level: to) - computeStat(level: from)
+    }
+
+    /// "×6 → ×7" — Reforge'un ÖNCE/SONRA bloğuna giren kazanç cümlesi.
+    /// Fark sıfırsa `nil`: değişmeyen bir sayıyı ok ile göstermek, olmayan
+    /// bir kazancı varmış gibi çizmektir.
+    func statDeltaMetni(from: Int, to: Int) -> String? {
+        guard motoraBagli else { return nil }
+        guard statFarki(from: from, to: to) != 0 else { return nil }
+        let birim = statBirimi
+        return Self.bicim(computeStat(level: from), birim: birim)
+            + " → " + Self.bicim(computeStat(level: to), birim: birim)
+    }
+
+    /// Sayı → metin. Kısaltma YOK (FACT-4 dili: kazanç da bedel gibi tam
+    /// yazılır); tam sayı ise gruplanır, değilse tek hane ondalık.
+    private static func bicim(_ v: Double, birim: ItemStatBirimi) -> String {
+        let govde: String
+        if v == v.rounded() {
+            govde = TrueScale.exact(Int(v))
+        } else {
+            govde = String(format: "%.1f", v)
+        }
+        switch birim {
+        case .carpan: return "×" + govde
+        case .adet: return govde
+        }
+    }
+}

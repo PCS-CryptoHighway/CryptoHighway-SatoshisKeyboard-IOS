@@ -113,19 +113,57 @@ enum P1XSymbol {
         return mark(sign: String(first), String(formatted.dropFirst()))
     }
 
+    // MARK: - YUMUŞAK PARA KODU geçidi (tek doğruluk kaynağı)
+
+    /// Sunucunun yumuşak para birimini gösteren KODLARI.
+    ///
+    /// 🔴 BURASI BİR GÖÇÜN YARASIDIR (ölçüldü 2026-09-09).
+    /// Sunucu 2026-04-11'de (`a30a24c` "P1xelcrafts RPG Refactor") enum'u
+    /// `TradeQuoteAsset{USD,ITEM}` → `NetworkQuoteAsset{P1X,ITEM}` yaptı ve
+    /// aynı commit'te `quoteItemName`i `"USD"` yerine `"P1X"` göndermeye
+    /// başladı. iOS bu göçü YAPMADI: `PairData.quoteAsset` tipsiz bir
+    /// `String` olduğu için decode hiç patlamadı, kusur beş ay sessiz kaldı
+    /// (bir `as`/tipsizlik yine denetlemedi, SUSTURDU).
+    ///
+    /// Bedeli sessiz ve para yolundaydı: P1X sekmesi HER ZAMAN boş, limit
+    /// alım tavanı SIFIR (MAX/%75/%50 → 0), cüzdan satırı 0 yazıyordu.
+    /// Oyuncunun EMEĞİYLE kazandığı para kendi pazarında geçmiyordu.
+    ///
+    /// ⚠ İKİ KODU DA KABUL EDER ve bu kasıtlıdır. `"P1X"` bugünün sunucusu,
+    /// `"USD"` göç öncesi kayıt. Prod DB'nin gerçekten P1X taşıdığı
+    /// ÖLÇÜLMEDİ (kanıt: commit atalığı + lokal enum + seed). Eski veri
+    /// ihtimalini tek yönlü kapatmak yeni bir sessiz kayıp doğururdu:
+    /// bilinmeyeni "yok" saymak bu kusurun ta kendisidir.
+    ///
+    /// ⚠ ELLE YAZILMAZ: bu küme TEK yerdedir. Her dosyada ayrı bir
+    /// `== "P1X"` yazmak, kimsenin vermediği dosya-bazlı bir aftır
+    /// (mühür kapsamı TİPTİR, dosya değil). Nöbet:
+    /// `tools/numbers/p1x_kote_asset_guard.py`
+    static let softCurrencyCodes: Set<String> = ["P1X", "USD"]
+
+    /// Bu backend kodu OYUNCUNUN CÜZDANINDAKİ para mı (P1X), yoksa bir
+    /// EŞYA mı (GOLD, KEYBOARD…)?
+    ///
+    /// Karşılaştırma yapan HER yüzey buradan geçer: pazar sekmesi filtresi,
+    /// limit-alım kotası, cüzdan satırı, birim adı. `nil` → `false`
+    /// (bilinmeyen bir kod para sayılmaz; "Select Pair" da buraya düşer).
+    static func isSoftCurrency(_ backendCode: String?) -> Bool {
+        guard let backendCode else { return false }
+        return softCurrencyCodes.contains(backendCode.uppercased())
+    }
+
     // MARK: - Birim ADI geçidi (backend kodu → oyuncunun gördüğü ad)
 
-    /// Backend'in yumuşak para birimi KODU tarihsel olarak `"USD"`tir
-    /// (`UserWallet.usdBalance` yalnızca `p1xBalance`'ın takma adıdır — bkz.
-    /// UserWallet.swift). Bu kod ekranda AYNEN basıldığında oyuncuya yanlış
-    /// BİRİM söylenir: item fiyatı, pair kotasyonu, cüzdan künyesi ve satın
-    /// alma onayları "1,240 USD" diyordu. Sayı doğruydu, birim yanlıştı.
+    /// Backend'in yumuşak para KODU ekranda AYNEN basıldığında oyuncuya
+    /// yanlış BİRİM söylenir: item fiyatı, pair kotasyonu, cüzdan künyesi ve
+    /// satın alma onayları "1,240 USD" diyordu. Sayı doğruydu, birim yanlıştı.
+    /// (`UserWallet.usdBalance` zaten yalnızca `p1xBalance`'ın takma adıdır.)
     ///
     /// Bu geçit YALNIZ GÖSTERİM adını çevirir; filtreleme/eşleştirme/istek
     /// gövdesi hâlâ ham kodu kullanır (davranış değişmez).
     /// ITEM tarafındaki birimler (GOLD, KEYBOARD…) kendi adlarıyla geçer.
     static func displayCode(_ backendCode: String) -> String {
-        backendCode.uppercased() == "USD" ? code : backendCode
+        isSoftCurrency(backendCode) ? code : backendCode
     }
 
     // MARK: - TrueScale köprüsü (yeni çağrı yerleri için)

@@ -17,8 +17,19 @@ struct LeaderBoardData: Codable, Identifiable {
     /// ("bushido" | "tempest" | "tetsu"). Satır kozmetiği; skora asla etki etmez.
     let identityBadges: [String]?
     /// Dalga 5 — kazanılmış set unvanı (STILL HAND / STORMBORN / UNBROKEN);
-    /// yalnız 5/5 tamamlayanda döner. brandGold kanon (kazanılan dil).
+    /// yalnız 5/5 tamamlayanda döner.
     let identityTitle: String?
+    /// 21.6 KAZANIM MÜHRÜ — unvanın KÖKENİ. Sunucu (`leaderboard.service.ts`
+    /// → `unvanHesapla`) yalnız BEŞ parçanın BEŞİ DE `EARNED_*` ise `true`
+    /// yazar; Gold'la toplanmış bir set unvanı verir ama MÜHRÜ vermez.
+    ///
+    /// ⚠ OPSİYONEL ve bu KASITLI: alan sunucuda vardır ama eski bir cevap
+    /// gövdesinde YOKTUR; zorunlu yapılsaydı `JSONDecoder` TÜM satırı
+    /// düşürür ve tahta boş görünürdü ([[feedback_decode_sozlesme]] ailesi).
+    /// Eksik alan "bilinmiyor"dur, ve bilinmeyen köken MÜHÜR BASMAZ —
+    /// oyuncunun LEHİNE değil, KANITIN lehine yorumlanır: uydurulmuş bir
+    /// mühür, olmayan bir mühürden pahalıdır.
+    let identityTitleEarned: Bool?
     /// FAZ-5 VIP satır kozmetiği — server-embedded (VIP_ENABLED global). Frame/
     /// renk; SKORA/SIRALAMAYA ASLA ETKİ ETMEZ (pay-to-win yok — kozmetik).
     let vipTier: Int?

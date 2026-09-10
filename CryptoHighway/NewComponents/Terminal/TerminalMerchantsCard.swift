@@ -108,7 +108,14 @@ struct TerminalMerchantsCard: View {
                                 ? (pair.quoteItemName ?? pair.quoteAsset)
                                 : pair.baseItemName
 
-                            if assetToShow == "USD" {
+                            // 🔴 İKİZ (2026-09-09) — ham `== "USD"` mandalı
+                            // ALIM modunda hiç tutmuyordu (sunucu `"P1X"`
+                            // gönderiyor) ⇒ else dalı çalışıp `quoteUserItem`
+                            // adedini basıyordu; o da P1X çiftinde hiç
+                            // dolmadığı için yapışkan kartta CÜZDAN 0
+                            // görünüyordu. Bu satırın ikizi TerminalCashCard
+                            // içindedir (aynı cüzdan satırı, ters mod).
+                            if P1XSymbol.isSoftCurrency(assetToShow) {
                                 // Wallet'tan gelen string — PARA İŞARETİ
                                 // (P1XSymbol.swift): kardeş dal ITEM ADEDİ
                                 // basıyor, iki kap ancak işaretle ayrılır.

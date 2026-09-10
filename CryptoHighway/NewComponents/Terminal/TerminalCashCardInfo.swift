@@ -48,9 +48,10 @@ struct TerminalCashCardInfo: View {
 
     private var quoteAsset: String {
         // PARA İŞARETİ (P1XSymbol.swift) — "1 X = Y USD · sim" satırı yanlış
-        // BİRİM söylüyordu; kotasyon P1X cinsindendir.
+        // BİRİM söylüyordu; kotasyon P1X cinsindendir. Mandal ham `== "USD"`
+        // idi ve bugün kaza eseri doğru sonuç veriyordu; geçide bağlandı.
         guard let pair else { return P1XSymbol.code }
-        if pair.quoteAsset == "USD" {
+        if P1XSymbol.isSoftCurrency(pair.quoteAsset) {
             return P1XSymbol.code
         }
         return pair.quoteItemName ?? pair.quoteAsset

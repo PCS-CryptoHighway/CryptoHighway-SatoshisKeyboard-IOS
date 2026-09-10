@@ -62,15 +62,64 @@ struct UserWallet: Decodable, Identifiable {
     /// NEYİ ölçtükleri sorulur. Bu satır bir daha birleştirilmez —
     /// `tools/numbers/cuzdan_havuz_guard.py` nöbeti kırılmadan olmaz.
     var marketPoolAllocation: Double {
-        guard isBarbellActive else { return 0 }
-        if let pay = dagitimPayi("MARKET") { return totalBalanceDouble * pay }
-        return totalBalanceDouble * 0.1
+        totalBalanceDouble * havuzPaylari.market
     }
 
     /// SIGNAL havuzunun büyüklüğü — Cüzdan'da "%90" şeridinin sayısı.
     var signalPoolAllocation: Double {
-        if let pay = dagitimPayi("SIGNAL") { return totalBalanceDouble * pay }
-        return totalBalanceDouble * (isBarbellActive ? 0.9 : 1.0)
+        totalBalanceDouble * havuzPaylari.signal
+    }
+
+    /// 🔴 İKİ ŞERİDİN TEK KAYNAĞI — paylar TAMAMLAYICI çıkar (toplamları 1).
+    ///
+    /// ═══ KAPATILAN KUSUR (2026-09-10) ═══════════════════════════════════
+    /// Önce iki şerit AYRI AYRI türetiliyordu ve kaynakları asimetrikti:
+    ///
+    ///     market  = dagitimPayi("MARKET") ?? 0.1     ← tabloyu okuyabilir
+    ///     signal  = dagitimPayi("SIGNAL") ?? 0.9     ← tabloyu ASLA okuyamaz
+    ///
+    /// Çünkü sunucunun havuz kümesi `enum MemoryCorePool { MAIN ACTIVITY
+    /// TERMINAL MARKET }` — **SIGNAL diye bir havuz YOK** (prisma/schema.prisma
+    /// + `src/features/memoryCore/` taraması: 0 isabet). Yani `dagitimPayi
+    /// ("SIGNAL")` yapısal olarak daima `nil`; SIGNAL şeridi her koşulda %90
+    /// sabitine düşer. MARKET ise tabloyu onurlandırır.
+    ///
+    /// İki farklı kaynak ⇒ toplam artık bakiye DEĞİL. Gerçek üretim koduyla
+    /// ölçüldü (1.000 P1X, barbell AÇIK):
+    ///
+    ///     MARKET=0  (bugünkü sunucu tohumu)  →  100 + 900 = 1000  (%100) ✓
+    ///     MARKET=30 (setDistribution açılırsa) → 300 + 900 = 1200  (%120) ✗
+    ///     MARKET=50                            → 500 + 900 = 1400  (%140) ✗
+    ///
+    /// **200–400 P1X ekranda YOKTAN VAR EDİLİYORDU.** Bugün patlamıyor çünkü
+    /// sunucu her hesabı `MAIN=100, diğerleri 0` tohumluyor ve `setDistribution`
+    /// ucu (`PUT /memory-cores/distribution`) iOS'tan **hiç çağrılmıyor** — yani
+    /// kusur tam da o ucu bağlayacak turda patlayacaktı.
+    ///
+    /// ⚠ Bu kusuru asıl saklayan şey KODUN ALTINDAKİ YORUMDU: "Kapı toplam
+    /// üzerinedir, tek havuz üzerine değil: bir gün `setDistribution`
+    /// kullanılırsa (%70/%30 gibi) tablo devreye girer" — yorum tam da bu
+    /// senaryo için GÜVENLİ olduğunu iddia ediyordu. Kapı toplam üzerineydi,
+    /// evet; ama kapıdan sonra iki şerit AYRI kaynağa gidiyordu.
+    ///
+    /// 2026-08-22'nin AYNADAKİ GÖRÜNTÜSÜ: o gün para ekranda BUHARLAŞIYORDU
+    /// (960/1000), bugün YOKTAN VAR EDİLİYOR (1200/1000). Tek yasa ikisini de
+    /// kapatır: **iki şerit bakiyeyi PAYLAŞTIRIR, ondan bağımsız hesaplanmaz.**
+    ///
+    /// Sunucu gerçeği bunu doğrular: `mission.cycle.service.ts`
+    /// `getSignalPoolBalance` TÜM havuzları toplar, `BARBELL_SIGNAL_RATIO`
+    /// 0.90 ve market tavanı 0.10 — ikisi birlikte tam bakiye eder.
+    ///
+    /// Nöbet: `tools/numbers/cuzdan_havuz_guard.py` (YASA-1 TAMAMLAYICILIK) —
+    /// artık metin taraması değil, bu dosyayı `swiftc` ile DERLEYİP sayı ölçer.
+    private var havuzPaylari: (market: Double, signal: Double) {
+        // Barbell KAPALI: sunucu manuel emri 403 BARBELL_OFF ile reddeder —
+        // market şeridi 0, tüm sermaye sinyal tarafındadır.
+        guard isBarbellActive else { return (0, 1) }
+        let market = min(max(dagitimPayi("MARKET") ?? 0.1, 0), 1)
+        // SIGNAL payı TÜRETİLİR, ayrıca okunmaz. Sunucuda SIGNAL havuzu
+        // olmadığı için "sinyal payı" tanımı gereği MARKET'in tümleyenidir.
+        return (market, 1 - market)
     }
 
     /// Dağıtım tablosundaki pay — **tablo anlamlı DEĞİLSE `nil`**.
@@ -95,6 +144,16 @@ struct UserWallet: Decodable, Identifiable {
     /// Kapı toplam üzerinedir, tek havuz üzerine değil: bir gün
     /// `setDistribution` kullanılırsa (%70/%30 gibi) tablo devreye girer;
     /// bugün olduğu gibi hepsi 0 iken barbell kuralı konuşur.
+    ///
+    /// 🔴 DÜZELTME (2026-09-10) — YUKARIDAKİ SATIR BİR GÜVENLİK İDDİASIYDI VE
+    /// YANLIŞTI. Kapı gerçekten toplam üzerineydi, ama kapıdan SONRA iki şerit
+    /// AYRI kaynağa gidiyordu ve `setDistribution` açıldığı an toplam %120'ye
+    /// çıkıyordu. Kapı korunuyor (o ayrı bir kusuru, 2026-08-22 sıfırlarını
+    /// kapatır); tamamlayıcılık artık `havuzPaylari`nın işi. Yorum kodu taklit
+    /// eder: bu satır kusuru ANLATIRKEN kusurun ÜSTÜNÜ örtüyordu.
+    ///
+    /// ⚠ `havuz` parametresi olarak "SIGNAL" geçmek ANLAMSIZDIR — sunucunun
+    /// `MemoryCorePool` kümesinde SIGNAL yok, dönüş daima `nil`.
     private func dagitimPayi(_ havuz: String) -> Double? {
         guard let dagitimlar = distributions else { return nil }
         let oyunHavuzlari = dagitimlar.filter { $0.pool == "MARKET" || $0.pool == "SIGNAL" }

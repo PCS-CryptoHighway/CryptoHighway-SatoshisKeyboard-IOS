@@ -1,0 +1,68 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE ANTEROOM — bekleyen dize bloğu (EN)  ·  2026-09-10
+
+   ⚠ NİYE .pending: `CryptoHighway/Localization/en.lproj/Localizable.strings`
+   ve `tr.lproj/…` şu an BAŞKA HATLARCA DEĞİŞTİRİLMİŞ durumda (git status:
+   ` M` her ikisi). Çakışan bir dosyaya yazmak yerine blok burada bekletiliyor;
+   dosyanın sahibi olan tur bunu OLDUĞU GİBİ append eder.
+
+   ⚠ [K] işaretli satırlar DOKTRİN DAMGASIDIR — TR dosyasında da AYNEN EN
+   kalır (çevrilmez). Nöbet bunu birebir denetler.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* [K] */ "anteroom.title" = "THE ANTEROOM";
+/* [K] */ "anteroom.mantra" = "The loss is built here, not in there.";
+/* [K] */ "anteroom.mantra.board" = "Same operation for everyone. Read it or don't.";
+
+"anteroom.subtitle" = "Three readings before the door.";
+
+/* ── ① TODAY'S OPERATION ─────────────────────────────────────────────── */
+"anteroom.op.header" = "TODAY'S OPERATION";
+"anteroom.op.target" = "TARGET · %d CHAINS";
+"anteroom.op.purse" = "PURSE · %@";
+"anteroom.op.everyone" = "Everyone gets this one. It rotates at 00:00 UTC.";
+"anteroom.op.empty.title" = "Today's operation has not arrived";
+"anteroom.op.empty.reason" = "The board is fetched when you open this room. The connection did not answer.";
+"anteroom.op.empty.cta" = "Read the board again";
+
+"anteroom.op.line.FIRE_ONLY" = "Fifty chains, the lightest purse on the board. Short enough that gear will not save you — this one is decided by your hands.";
+"anteroom.op.line.NO_DASH" = "Sixty chains, a modest purse. Long enough to expose a loadout you have not tested.";
+"anteroom.op.line.BOSS_RUSH" = "Eighty chains, plain pay. No edge either way. What you carry is what you get.";
+"anteroom.op.line.DOUBLE_SPEED" = "Seventy chains, and it pays above them. The middle target with the better purse — bring what you actually own.";
+"anteroom.op.line.TIMED_FRENZY" = "Ninety chains, the richest purse. Nothing here forgives a slot you left half-built.";
+"anteroom.op.line.PRECISION" = "One hundred chains, plain pay. The longest target on the board and it pays no more for it. Endurance, not gear.";
+"anteroom.op.line.STREAK_DAY" = "Fifty chains. The purse is not the point — the day is. Come in with whatever holds.";
+
+/* ── ② THE SHORTLIST ─────────────────────────────────────────────────── */
+"anteroom.shortlist.header" = "THE SHORTLIST";
+"anteroom.shortlist.meets" = "MEETS TODAY'S TARGET";
+"anteroom.shortlist.sort.effect" = "BY EFFECT";
+"anteroom.shortlist.sort.tier" = "BY TIER";
+"anteroom.shortlist.tier" = "TIER %@";
+"anteroom.shortlist.empty.title" = "Nothing on the shortlist";
+"anteroom.shortlist.empty.reason" = "Gear comes from finished chains. Complete an Omegatsu and the first drop lands in your inventory.";
+"anteroom.shortlist.empty.cta" = "Open Laser Focus Again";
+
+/* ── ③ THE CUT ───────────────────────────────────────────────────────── */
+"anteroom.cut.header" = "THE CUT";
+"anteroom.cut.lead" = "Take something away before you enter.";
+"anteroom.cut.notice" = "Nothing records this. That is the point.";
+"anteroom.cut.none" = "NO CUT";
+"anteroom.cut.none.body" = "Enter with everything you own. This is the honest default.";
+"anteroom.cut.entering" = "ENTERING WITH · %@";
+
+"anteroom.cut.oneSlot.title" = "ONE SLOT EMPTY";
+"anteroom.cut.oneSlot.body" = "Enter with one of the three slots empty.";
+"anteroom.cut.allSlots.title" = "ALL SLOTS EMPTY";
+"anteroom.cut.allSlots.body" = "Enter carrying nothing. The chain is the same length either way.";
+"anteroom.cut.noPassive.title" = "NO PASSIVE";
+"anteroom.cut.noPassive.body" = "Enter with the badge passive unselected. You keep the badge. You give up its help.";
+
+"anteroom.cut.unmet" = "Your loadout does not match this cut yet.";
+"anteroom.cut.met" = "Your loadout matches this cut.";
+
+/* ── VoiceOver ───────────────────────────────────────────────────────── */
+"anteroom.a11y.op" = "Today's operation. Target %1$d chains. Purse %2$@.";
+"anteroom.a11y.cut.button" = "Cut: %@. Double tap to select.";
+"anteroom.a11y.cut.selected" = "Selected.";
+"anteroom.a11y.shortlist.row" = "%1$@, tier %2$@. %3$@";

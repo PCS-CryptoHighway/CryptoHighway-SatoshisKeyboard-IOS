@@ -59,6 +59,7 @@ KAZANILDI|Components/Identity/SetCompletionHost.swift|SetCompletionCeremonyView|
 KAZANILDI|Components/Identity/DoctrineInvestitureHost.swift|DoctrineInvestitureHost|0,1,0|doktrin kuşanma töreni; kuşanma KAZANILIR (etkinlik/rank), satılmaz.
 KAZANILDI|Components/Profile/IdentityShowcaseCard.swift|IdentityShowcaseCard|2,2,0|kazanılmış unvan/kimlik vitrini.
 KAZANILDI|NewComponents/Common/IdentityLinesRail.swift|IdentityLinesRail|0,1,0|`complete` — hat tamamlandığında kapsül altına döner.
+KAZANILDI|NewComponents/Common/WornStateRail.swift|WornStateRail|0,0,2|GÖRÜNÜM SLOTU şeridi (indeks:21.6, 2026-09-10). Altın YALNIZ iki kanıt bildiriminde doğuyor — `halkaRengi` ve `rutbeCipi` — ve ikisi de tek kapıdan besleniyor: `rutbeAltini(_:) = rütbe >= .kanitli`. Yani altın (a) sahip olunan parçaların HEPSİ `origin == "EARNED"` ise, ya da (b) hattın bir parçası `gildedAt != nil` ise (sunucu `GILD_THRESHOLD = 25`, takılıyken tamamlanan Omegatsu zinciri — Gold ne `EARNED_DROP` ne `EARNED_RANK` üretebilir, kapı YAPISAL kapalı). 🔴 AÇILIŞ EŞİĞİ (3/5) ALTIN ALMAZ ve bu bilerek: açılış köken sormaz (Gold'la parça almış oyuncu hâlsiz kalmasın diye), köken sormayan bir kapı da kanıt rozeti veremez. Ayrım `gorunum_slotu_guard.py` YASA-3 ile çivili: brandGold'un kanıt DIŞI bir bildirime taşınması mutasyonda (MG3) kırmızı yanıyor.
 KAZANILDI|NewComponents/Activity/InstantComboView.swift|InstantComboView|0,1,0|`identityEyebrow` — kazanılmış kimlik satırı kapsülü.
 KAZANILDI|Components/Common/ItemIcon.swift|ItemIcon|1,0,0|gilded ★ işareti — item yaldızı KAZANIMLA gelir.
 KAZANILDI|Components/Inventory/InventoryPageItem.swift|InventoryPageItem|1,0,0|envanterde kazanılmış/gilded item işareti.
@@ -66,7 +67,8 @@ KAZANILDI|View/Main/Profile/ProfileSubViews/ItemStageView.swift|ItemStageView|0,
 KAZANILDI|View/Main/Profile/ProfileSubViews/Inventory.swift|Inventory|1,1,1|`.master: return Color.brandGold` (ustalık kademesi) + set `complete` kapsülü + CODEX satırında yaldız ★ sayacı tinti (2026-09-04 F1.2: `setGilded` — kazanılmış ustalık işareti, InventoryPageItem ile aynı kanon).
 KAZANILDI|Components/Common/TierFrameView.swift|TierFrameView|0,1,0|tier çerçevesi — tier düşüşle/ilerlemeyle KAZANILIR.
 KAZANILDI|Components/Common/TierFrameView.swift|PrimalBorderOverlay|0,0,3|Primal tier taç + köşe gemleri.
-KAZANILDI|Components/LeaderBoard/RankUserScore.swift|RankUserScore|1,1,0|sıralama rozeti — sıra KAZANILIR (çiğ APS).
+KAZANILDI|Components/LeaderBoard/RankUserScore.swift|RankUserScore|1,0,0|sıralama rozeti — sıra KAZANILIR (çiğ APS). 2026-09-10 (21.6 kazanım mührü): YUZEY 1→0 — koşulsuz altın unvan kapsülü BURADAN SÖKÜLDÜ; unvanın kökeni artık `UnvanMuhruKapsulu`da tek yerde karar veriliyor (`identityTitleEarned`). Kaybolan çapa değil, TAŞINAN çapa.
+KAZANILDI|Components/LeaderBoard/UnvanMuhru.swift|UnvanMuhruDili|0,0,1|`kazanilmisDolgu = Color.brandGold` — yasanın KANONİK uygulaması: altın DOĞRUDAN sunucunun köken hükmüne (`identityTitleEarned` = 5/5 parçanın beşi de `EARNED_*`) kapılı; satın alınmış set unvanı NÖTR dış çizgide kalır (`notrCizgi`, brandMuted). Kutsandı 2026-09-10 (21.6) — nöbet: tools/numbers/unvan_muhru_guard.py (Y1 iki dil ayrıdır).
 KAZANILDI|View/Main/LeaderBoard/LeaderBoard.swift|LeaderBoard|2,1,0|Hall/zirve vurgusu — sıralama kazanımı.
 KAZANILDI|View/Main/OrderHubView.swift|OrderHubView|3,0,0|`rank == 1 ? Color.brandGold` — Order sıralaması.
 KAZANILDI|View/Main/Signal/Signal.swift|Signal|1,0,0|trophy.fill → leaderboard butonu; kupa kazanımın simgesi.
