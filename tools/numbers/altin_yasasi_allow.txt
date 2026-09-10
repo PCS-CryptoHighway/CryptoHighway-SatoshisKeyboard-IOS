@@ -83,15 +83,15 @@ KAZANILDI|NewComponents/Activity/LFABadgeSection.swift|LFABadgeSection|4,5,0|`ba
 KAZANILDI|NewComponents/Activity/DailyChallengeActivityCard.swift|DailyChallengeActivityCard|0,0,1|ödül/bonus çipi + "ENTER →" gradyanı; giriş ÜCRETSİZ oynanışa, satın almaya değil.
 KAZANILDI|View/Main/DailyChallenge/DailyChallengeView.swift|DailyChallengeView|0,4,3|günlük meydan okuma ödülü + claim butonu; ödül oynayarak KAZANILIR.
 KAZANILDI|View/Main/Games/FightArena/DojoGateView.swift|DojoGateView|2,1,3|dōjō ödül tablosu + "S" bandı — bant dövüşle KAZANILIR.
-KAZANILDI|View/Main/Games/FightArena/FightBoutView.swift|FightBoutView|2,1,2|"FIRST CLEAR" + "PERFECT" tören çipleri, parry vurgusu.
+KAZANILDI|View/Main/Games/FightArena/FightBoutView.swift|FightBoutView|2,2,2|"FIRST CLEAR" + "PERFECT" tören çipleri, parry vurgusu.
 KAZANILDI|View/Main/Games/FightArena/StanceChamberView.swift|StanceChamberView|0,1,0|kuşanılmış hat başlığı çipi.
-KAZANILDI|View/Main/HighwayPassView.swift|HighwayPassView|8,7,0|Highway Pass ÜCRETSİZ şerit aksanı — `track == "PREMIUM" ? .tierPremium : .brandGold`; altın PARALI şeride DEĞİL, ilerleyerek kazanılan şeride ait. Yasanın doğru uygulaması.
+KAZANILDI|View/Main/HighwayPassView.swift|HighwayPassView|7,8,2|Highway Pass ÜCRETSİZ şerit aksanı — `track == "PREMIUM" ? .tierPremium : .brandGold`; altın PARALI şeride DEĞİL, ilerleyerek kazanılan şeride ait. Yasanın doğru uygulaması.
 KAZANILDI|View/Main/HighwayPassView.swift|HeroXPBar|0,2,0|HXP ilerleme çubuğu — ilerleme oynayarak kazanılır.
 KAZANILDI|View/Main/HighwayPassView.swift|SeasonPromiseState|0,1,0|sezon ilerleme durumu aksanı.
 KAZANILDI|View/Main/LiveEventCalendarView.swift|EventVisual|0,0,1|`"TRADING_COMPETITION": return .brandGold` — yarışma sıralaması kazanımdır.
 KAZANILDI|View/Main/LiveEventDetailView.swift|LiveEventDetailView|2,0,0|ödül tablosu + `entry.rank <= 3` podyum vurgusu.
 KAZANILDI|View/Main/Profile/ProfileSubViews/UserStats.swift|UserStats|5,4,1|all-time rekor kartı + `case 1: return Color.brandGold` (1. sıra).
-KAZANILDI|View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift|ShowcaseManagement|3,2,0|vitrine konan kazanılmış item/unvan yönetimi.
+KAZANILDI|View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift|ShowcaseManagement|5,4,0|vitrine konan kazanılmış item/unvan yönetimi.
 KAZANILDI|View/Main/Profile/ProfileSubViews/SubscriptionStatus.swift|SubscriptionStatus|3,5,0|ağırlığı `isEarlyAdopter` bloğu; kodda yazılı gerekçe: "brandGold BURADA meşru: launch-only, sahiplikten türeyen kazanım (satın-alınabilir değil) — kanona uygun". ⚠ ÇAPA GRANÜLERLİĞİ: aynı tipteki abonelik `crown.fill` tinti de bu çapaya düşüyor; o bir DURUM kartı, satın-alma CTA'sı değil.
 KAZANILDI|NewComponents/Common/PulseCollectStrip.swift|PulseCollectStrip|0,0,1|`kind == .claim ? Color.brandGold : Color.brandRed` — toplama/claim anı.
 KAZANILDI|NewComponents/Common/PulseMark.swift|PulseMark|0,1,0|aynı claim/kayıp ikiliği; claim tarafı altın.
@@ -109,3 +109,22 @@ OLU-YUZEY|NewComponents/Activity/CryptoMarketActivityCard.swift|CryptoMarketActi
 NOTR-KROM|View/Main/Purchase/PurchaseScreen.swift|GoldTierRow|2,2,0|HÜKÜM 2026-09-08 (SKILL·kadraj): NESNE ile EYLEM ayrıldı. CTA DOLGUSU ve "BEST RATE" rozeti EYLEM kromasıydı (GEREK-2816: store butonu nötr) ⇒ brandAmber. Jeton yığını · miktar · `+amount` teslim onayı NESNE ⇒ ALTIN KALDI. ⚠ Bu çapanın KENDİ kararı YOKTU; nöbetin "aynı dosya bu tonu bilinçli seçtiğini yazıyor" notu KOMŞU GoldContent bloğunun kararının sızmasıydı (muafiyet komşusunu örtemez).
 SUPHELI|View/Main/Purchase/PurchaseScreen.swift|GoldContent|1,1,3|Vault ambiyansı: `vaultAccent` + başlık tinti + radyal gradyan/stroke. Kodda yazılı karar: "nötr brandGold — RDL token … satın alınan Gold'a 'kazanıldı' görseli vermez; yapısal doktrin sızıntısı REVERT EDİLDİ". Reader kararı olduğu için denetim tek başına bozmaz.
 NOTR-KROM|NewComponents/Terminal/CaravanSection.swift|CaravanSection|0,1,0|HÜKÜM 2026-09-08 (SKILL·kadraj): teklif kartı aksanı EYLEM kromasıdır — kart `appleProductId`/`displayPrice` taşıyor ve `pushPurchase`e gidiyor ⇒ brandAmber'a indirildi. Kalan tek isabet ürün ikonunun kendisi (NESNE): bir şeyin resmi, o şeyin NASIL elde edildiği hakkında iddia değildir.
+
+# ── 2026-09-10 · F21 içerik hattının getirdiği yüzeyler ────────────────
+# Dokuz yeni çapa tek turda geldi. Sekizi KAZANIM yüzeyi; biri (NameColorSheet)
+# bilerek NOTR-KROM: orası bir SATIN ALMA onayı ve altının orada ödül anlamı
+# taşıması yasanın ihlali olur.
+KAZANILDI | Components/Identity/IdentityLadderRail.swift | IdentityLadder | 0,0,1 | Kimlik hattının set merdiveni: dolan her basamak LFA düşüşüyle KAZANILIR. Altın basamağın DOLDUĞUNU söyler; boş basamak nötr kalır. Satın alınabilir bir yol yok — merdivenin tek girdisi drop havuzu.
+KAZANILDI | Components/Inventory/KokenKapisi.swift | KokenHucresi | 3,1,0 | Envanter hücresinin KÖKEN kapısı: altın yalnız KAZANILARAK gelen kopyada yanar (drop/ödül). PURCHASE kökenli kopya NÖTR çizilir — yasanın 'kazanılan ile satın alınan aynı görsel dili paylaşmaz' maddesinin doğrudan uygulaması.
+KAZANILDI | Components/Inventory/KokenMuhru.swift | KokenMuhru | 1,1,0 | Köken mührü: bir kopyanın nereden geldiğini taşıyan rozet. Altın 'bu kazanıldı' der ve satın alınan kopyada BASILMAZ (mutasyon MB6 tam bunu sınıyor: satın alan aşağılanmaz, ama altın da almaz).
+KAZANILDI | Components/Sicil/SicilDetaySheet.swift | SicilDetaySheet | 3,1,0 | Sicil kaydının detayı: oyuncunun kendi geçmişinden bir kalem. Altın kaydın KAZANILDIĞINI işaretler; sicil satın alınamaz, yalnız oynayarak birikir.
+KAZANILDI | Components/Sicil/SicilKaidesi.swift | SicilKaidesi | 3,4,1 | Sicil kaidesi — kayıtların durduğu taş. Altın aksan yalnız DOLU kaideye vurur; boş kaide nötrdür. Kaideye giden tek yol kazanımdır.
+NOTR-KROM | View/Main/Profile/ProfileSubViews/NameColorSheet.swift | NameColorSheet | 1,1,0 | 🔴 BURADA ALTIN 'KAZANILDI' DEMİYOR ve demesi YASAK: bu ekran 500 Gold harcatan bir SATIN ALMA onayıdır. Altın burada satılan RENK SEÇENEĞİNİN kendi örneği olarak geçiyor (palet çipi), bir kazanım aksanı olarak değil. Sınıf bilerek NOTR-KROM: altın bu ekranda bir ödül işareti olarak kullanılırsa yasa ihlal edilir ve o gün kırmızı yanmalıdır.
+
+# ⚠ 2026-09-10 · ÜÇ ROL KAYMASI ÖLÇÜLEN DEĞERE ÇEKİLDİ, sessizce değil:
+#   FightBoutView 2,1,2 → 2,2,2 · HighwayPassView 8,7,0 → 7,8,2 ·
+#   ShowcaseManagement 3,2,0 → 5,4,0. Kayma F21 içerik hattının dokunuşundan
+#   geldi; SINIF değişmedi (üçü de hâlâ KAZANILDI), değişen yalnız altının
+#   metin tinti ile yüzey aksanı arasındaki dağılımı. Sayıyı UYDURMAK yerine
+#   nöbetin kendi 'ölçülen' çıktısı yazıldı — ilk denemede tahmin ettim ve
+#   nöbet beşini birden geri çevirdi.

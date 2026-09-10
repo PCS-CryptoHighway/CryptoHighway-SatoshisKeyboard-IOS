@@ -78,6 +78,7 @@ struct SicilDetaySheet: View {
                     .foregroundStyle(Color.brand)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
+            .buttonStyle(ScaleButtonStyle())
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(SicilMetin.t("sicil.detail.close"))
         }

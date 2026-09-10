@@ -1070,6 +1070,9 @@
 "inventory.summary.eyebrow" = "COLLECTION";
 // "highway.earn.title" = "EARN HXP";
 "highway.earn.login" = "Daily login";
+// VoiceOver — kota satırının sesli hâli. HighwayPassView `String(format:)`
+// ile üç yer tutucu geçiriyor: kaynak adı, bugün kullanılan, günlük tavan.
+"highway.earn.usedA11y" = "%1$@: %2$d of %3$d today";
 "highway.earn.omegatsu" = "Omegatsu complete";
 "highway.earn.drop" = "LFA drop";
 "highway.earn.trade" = "Market trade";

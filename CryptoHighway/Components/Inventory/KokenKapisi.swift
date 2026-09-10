@@ -184,8 +184,12 @@ enum KokenKanali: String, CaseIterable {
     /// etmez: zorluk bir bedel değil bir MÜLKİYET KANITIDIR.
     var sicilSatiri: String {
         switch self {
+        // i18n:[K] 2026-09-10 — köken mührü mantrası — zincir kapandığında düşen kopya. Doktrin metni EN-kanonik
+        // kalır; çevrilirse töreni taşıyan cümle değil, tarifi olur.
         case .dusus: return "IT FELL WHEN THE CHAIN CLOSED."
         case .rutbe: return "YOU HELD THE BOARD WHEN THE DAY CLOSED."
+        // i18n:[K] 2026-09-10 — köken mührü mantrası — ilk on binin içindeki oyuncu. Doktrin metni EN-kanonik
+        // kalır; çevrilirse töreni taşıyan cümle değil, tarifi olur.
         case .olay:  return "YOU WERE INSIDE THE FIRST TEN THOUSAND."
         }
     }

@@ -1081,6 +1081,9 @@
 "inventory.summary.eyebrow" = "KOLEKSİYON";
 // "highway.earn.title" = "HXP KAZAN";
 "highway.earn.login" = "Günlük giriş";
+// VoiceOver — kota satırının sesli hâli. Yer tutucu SIRASI korunur
+// (%1$@ kaynak · %2$d kullanılan · %3$d tavan); sıra bozulursa nöbet kırar.
+"highway.earn.usedA11y" = "%1$@: bugün %3$d hakkın %2$d'i";
 "highway.earn.omegatsu" = "Omegatsu tamamlama";
 "highway.earn.drop" = "LFA drop";
 "highway.earn.trade" = "Market işlemi";

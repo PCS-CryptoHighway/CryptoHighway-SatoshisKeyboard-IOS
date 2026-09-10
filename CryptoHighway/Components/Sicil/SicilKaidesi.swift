@@ -151,6 +151,7 @@ struct SicilKaidesi: View {
                     .padding(.horizontal, normalizeWidth(14))
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
+            .buttonStyle(ScaleButtonStyle())
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(SicilMetin.t(hat.kapiKey))
         }
@@ -167,6 +168,7 @@ struct SicilKaidesi: View {
                 } label: {
                     sicilRozeti(satir)
                 }
+                .buttonStyle(ScaleButtonStyle())
                 .accessibilityAddTraits(.isButton)
                 .accessibilityLabel(erisimEtiketi(satir))
                 .opacity(varildi ? 1 : 0)

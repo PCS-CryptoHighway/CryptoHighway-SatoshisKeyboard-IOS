@@ -67,12 +67,43 @@ from pathlib import Path
 IOS_KOK = Path(__file__).resolve().parents[2]
 KAYNAK = IOS_KOK / "CryptoHighway"
 # Sunucu deposu kardeş konumda; yoksa R5 ATLANDI olarak RAPORLANIR (susmaz).
-SUNUCU_ANALYTICS = (
-    IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer"
-    / "src" / "features" / "analytics"
-)
+SUNUCU_DEPO = IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer"
+
+
+def _sunucu_analytics() -> tuple[Path, str]:
+    """Okunacak sunucu kökünü ÇÖZ ve hangisini seçtiğini SÖYLE.
+
+    🔴 BU FONKSİYON BİR YANLIŞ ALARMDAN DOĞDU (2026-09-10).
+    Kök sabitti ve ANA CHECKOUT'u gösteriyordu. O checkout üç ay eski ve
+    canlı hattın 1070 commit gerisinde (ölçüldü). Sonuç: bugün eklenen iki
+    olay (`worn_state_pick` · `fightarena_ladder_advance`) sunucunun ÇALIŞAN
+    hattında VAR olduğu hâlde nöbet "defterde YOK" dedi.
+
+    Bu, bu deponun aynı gün defter denetiminde yakaladığı kusurun ikizi:
+    bir yokluk iddiası YANLIŞ KÖKTE ölçülürse "yok" der ve o cümle yanlıştır
+    ([[feedback_yokluk_iddiasi]] — kapsam kanıtı ister).
+
+    ⚠ VE KÖK SESSİZCE SEÇİLMEZ: seçilen yol RAPORA BASILIR. Kapsamı
+    ölçülmemiş bir araç "denetleniyor" sandırır.
+    """
+    adaylar: list[Path] = []
+    wt = SUNUCU_DEPO / ".claude" / "worktrees"
+    if wt.is_dir():
+        adaylar += sorted(p / "src" / "features" / "analytics" for p in wt.iterdir() if p.is_dir())
+    adaylar.append(SUNUCU_DEPO / "src" / "features" / "analytics")
+    for a in adaylar:
+        if (a / "analytics.events.ts").is_file():
+            nasil = "worktree" if ".claude/worktrees/" in str(a) else "ana checkout"
+            return a, nasil
+    return SUNUCU_DEPO / "src" / "features" / "analytics", "bulunamadı"
+
+
+SUNUCU_ANALYTICS, SUNUCU_KOK_TURU = _sunucu_analytics()
 SUNUCU_DEFTER = SUNUCU_ANALYTICS / "analytics.events.ts"
 SUNUCU_ROTA = SUNUCU_ANALYTICS / "analytics.route.ts"
+# Ana checkout AYRICA okunur: olay orada YOKSA bu bir iOS kusuru DEĞİL,
+# bir İNİŞ BORCUdur (sunucu hattı henüz inmemiş) ve öyle raporlanır.
+ANA_DEFTER = SUNUCU_DEPO / "src" / "features" / "analytics" / "analytics.events.ts"
 
 ATLA = ("/build/", "DerivedData", "/Pods/", "/.build/")
 

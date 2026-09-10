@@ -68,10 +68,17 @@ MUTASYONLAR = [
     ),
 ]
 
+# 🔴 ÇAPA BİR YORUMA DA UYUYORDU (2026-09-10).
+# Eski çapa çıplak mantra dizesiydi ve dosyada İKİ kez geçiyor: `:17` bir
+# BAŞLIK YORUMU, `:135` gerçek sabit. Koşucu "çapa 2 kez geçiyor" deyip
+# kontrolü UYGULAYAMADI — yani altı mutasyon ısırdığı hâlde kapının GENEL
+# ALARM olmadığı kanıtlanmadan kaldı. Kontrolsüz bir mutasyon karnesi yarım
+# bir karnedir: kırmızıyı gösterir, YEŞİLİN anlamını göstermez.
+# Çapa artık KOD BAĞLAMINI taşıyor; yorum satırı eşleşemez.
 KONTROL = (
     "KONTROL", "hiçbiri", MUHUR,
-    "TWO OF THE SAME NAME. ONLY ONE CARRIES THE RECORD.",
-    "TWO OF ONE NAME. ONE OF THEM REMEMBERS THE ROAD.",
+    'MANTRA_AILE = "TWO OF THE SAME NAME. ONLY ONE CARRIES THE RECORD."',
+    'MANTRA_AILE = "TWO OF ONE NAME. ONE OF THEM REMEMBERS THE ROAD."',
 )
 
 

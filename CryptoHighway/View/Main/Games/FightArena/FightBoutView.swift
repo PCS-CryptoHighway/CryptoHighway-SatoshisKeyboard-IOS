@@ -565,6 +565,8 @@ struct FightBoutView: View {
                     hapticFeedback()
                     vm.rematch()
                 } label: {
+                    // i18n:[K] 2026-09-10 — dövüş töreni damgası — TME'nin 'bir kez daha' çağrısı. Doktrin metni EN-kanonik
+                    // kalır; çevrilirse töreni taşıyan cümle değil, tarifi olur.
                     Text("ONE MORE BOUT")
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .tracking(1.6)
@@ -582,6 +584,8 @@ struct FightBoutView: View {
                     hapticFeedback()
                     vm.rematch()
                 } label: {
+                    // i18n:[K] 2026-09-10 — dövüş töreni damgası — TME'nin 'bir kez daha' çağrısı. Doktrin metni EN-kanonik
+                    // kalır; çevrilirse töreni taşıyan cümle değil, tarifi olur.
                     Text(cta == .attackAgain ? "ATTACK AGAIN" : "ONE MORE BOUT")
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                         .tracking(2)
