@@ -1,0 +1,16 @@
+M0 (temiz)                                      exit=0  ✅ ONBOARDING YEMİNİ TEMİZ — kilit lock.fill+a11y · brandGold 0 · grant çağrısı 0 · eyebrow EARN/KAZA
+✅ MO1 · kilit brandGold                            exit=1 (beklenen 1)
+      🔴 ONBOARDING YEMİNİ: 1 ihlal
+      ✕ Y2 `doctrineBand` brandGold kullanıyor — kazanılmamış statüye yaldız
+✅ MO2 · lock.fill kalkar                           exit=1 (beklenen 1)
+      🔴 ONBOARDING YEMİNİ: 1 ihlal
+      ✕ Y1 doktrin kilidi `lock.fill` + `onboarding.s4.locked.a11y` taşımıyor
+✅ MO3 · grant( çağrısı                             exit=1 (beklenen 1)
+      🔴 ONBOARDING YEMİNİ: 1 ihlal
+      ✕ Y3 Onboarding grant/ödül çağrısı: `grant(`
+✅ MO4 · EN eyebrow EARN düşer                      exit=1 (beklenen 1)
+      🔴 ONBOARDING YEMİNİ: 1 ihlal
+      ✕ Y4 `onboarding.s4.eyebrow` EN 'EARN' taşımıyor
+✅ KONTROL · yorum değişir                          exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · iki dosya bire bir: True

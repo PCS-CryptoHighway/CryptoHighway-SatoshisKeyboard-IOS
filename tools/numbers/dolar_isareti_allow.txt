@@ -1,0 +1,15 @@
+# dolar_isareti_guard beyaz listesi — `"$` literali taşıyabilen dosyalar (yorumsuz ölçüm, 2026-09-10).
+# Biçim: <CryptoHighway'e göreli yol>|<gerekçe>. Liste yalnız DARALIR; yeni dosya gerekçesiz giremez.
+NewComponents/Crypto/CoinValue.swift|piyasa kotasyonu (BTC/ETH/SOL USD fiyatı) — simüle işlem birimi, P1X değil
+Components/CryptoMarket/Positions/PositionsCard.swift|pozisyon fiyat/PnL (simüle USD)
+Components/CryptoMarket/TradesCard.swift|işlem geçmişi fiyatı (simüle USD)
+NewComponents/Terminal/LongShortSheet/LongShortSheet.swift|emir fiyatı/teminat (simüle USD)
+View/Main/Pro/LiveFeedView.swift|canlı fiyat akışı (USD kotasyon)
+View/Main/Pro/CoinStatsCard.swift|coin istatistik fiyatı (USD kotasyon)
+NewComponents/Crypto/ProCoinCard.swift|coin kartı fiyatı (USD kotasyon)
+Components/Silkroad/CaravanCardBase.swift|kervan paketi gerçek fiyatı (StoreKit, gerçek para)
+View/Main/Pro/MatrixRainView.swift|dekoratif karakter dizisi ("$", "₿", "Ξ" …) — para iddiası değil
+Extensions&Enums/SymbolFormatting.swift|karakter sınıfı tablosu — para iddiası değil
+Extensions&Enums/P1XSymbol.swift|yasanın kendisi (tek geçit API; "$" yalnız açıklamada/karşılaştırmada)
+Components/Common/LivePriceText.swift|canlı fiyat metni (USD kotasyon) — `Text("$\(formattedPrice(price))")`
+Components/CryptoMarket/OrdersCard.swift|emir limit fiyatı (simüle USD)

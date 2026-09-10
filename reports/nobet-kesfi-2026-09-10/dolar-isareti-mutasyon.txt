@@ -1,0 +1,16 @@
+M0 (temiz)                                       exit=0  ✅ DOLAR İŞARETİ YERİNDE — P1X yanında $ 0 · `"$` taşıyan 12 dosya, hepsi beyaz listede (13 kayıt) · 
+✅ MD1 · View'a Text("$12 P1X")                       exit=1 (beklenen 1)
+      🔴 DOLAR İŞARETİ: 2 ihlal
+      ✕ Y1 View/Main/Streak/StreakHubView.swift `$12 P1X` — P1X dolarla gösterilemez
+      ✕ Y2 View/Main/Streak/StreakHubView.swift `"$` literali — beyaz listede değil (fiyat mı P1X mi?)
+✅ MD2 · EN '$12K P1X'                                exit=1 (beklenen 1)
+      🔴 DOLAR İŞARETİ: 1 ihlal
+      ✕ Y1 en `mut.p1x`: You hold $12K P1X
+✅ MD3 · View'a "$" literali                          exit=1 (beklenen 1)
+      🔴 DOLAR İŞARETİ: 1 ihlal
+      ✕ Y2 View/Main/Streak/StreakHubView.swift `"$` literali — beyaz listede değil (fiyat mı P1X mi?)
+✅ MD4 · beyaz liste boşalır                          exit=2 (beklenen 2)
+      🔴 VAKUM: dolar_isareti_allow.txt boş/yok
+✅ KONTROL · yorumda $ P1X                            exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · üç dosya bire bir: True

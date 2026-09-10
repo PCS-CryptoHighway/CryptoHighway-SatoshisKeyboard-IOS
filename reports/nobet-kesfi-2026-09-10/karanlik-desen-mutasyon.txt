@@ -1,0 +1,19 @@
+M0 (temiz)                                         exit=0  ✅ KARANLIK DESEN YOK — çapa fiyat 0 · sahte kıtlık 0 · kayıp-korkusu tutma 0 · dış satış 0 (632 dosy
+✅ MK1 · EN 'SAVE $5 vs monthly'                      exit=1 (beklenen 1)
+      🔴 KARANLIK DESEN: 1 ihlal
+      ✕ Y1 çapa fiyat · en `mut.anchor`: SAVE $5 vs monthly
+✅ MK2 · View'a .strikethrough()                      exit=1 (beklenen 1)
+      🔴 KARANLIK DESEN: 1 ihlal
+      ✕ Y1 çapa fiyat · StreakHubView.swift `.strikethrough(` — üstü çizili çapa fiyat
+✅ MK3 · TR 'TÜKENDİ'                                 exit=1 (beklenen 1)
+      🔴 KARANLIK DESEN: 1 ihlal
+      ✕ Y2 sahte kıtlık · tr `mut.soldout`: TÜKENDİ
+✅ MK4 · EN 'Rate locked while subscribed'            exit=1 (beklenen 1)
+      🔴 KARANLIK DESEN: 1 ihlal
+      ✕ Y3 kayıp-korkusu tutma · en `mut.lock`: Rate locked while subscribed
+✅ MK5 · View'a dış satış URL'si                      exit=1 (beklenen 1)
+      🔴 KARANLIK DESEN: 1 ihlal
+      ✕ Y4 dış satış · StreakHubView.swift `https://shop.example.com/checkout`
+✅ KONTROL · yorumda SOLD OUT                         exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · üç dosya bire bir: True
