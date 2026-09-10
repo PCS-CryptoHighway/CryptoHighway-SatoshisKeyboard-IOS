@@ -1,0 +1,31 @@
+colorset: 25
+kodda 0 kez anılan colorset: ['AccentColor', 'color-background-dark', 'color-border', 'color-error', 'color-primary1', 'color-primary2', 'color-surface-dark', 'color-surface-dark2', 'color-surface-dark3', 'color-surface-dark4', 'color-tab-bar', 'color-text-dark', 'color-text-muted-dark', 'color-text-muted-dark2', 'lfa-first-blue', 'lfa-first-purple', 'lfa-second-blue', 'lfa-second-purple', 'lfa-third-blue', 'lfa-third-purple']
+en çok anılan 5: [('brand', 170), ('colorBlack', 89), ('brandTunes500', 28), ('brandTunes950', 20), ('brandTunes400', 6)]
+Color.swift token: 29 · colorset adıyla çakışan: 0
+ham emoji taşıyan dosya: 12 · toplam: 51
+   22  Service/RealTime/RealTimeService.swift
+    5  ViewModel/OrderViewModel.swift
+    5  View/Main/Game/LFAPlayView.swift
+    4  Components/Tutorial/CoachmarkEngine.swift
+    4  Components/Signal/SignalReactionsBar.swift
+    4  Service/Core/APIClient.swift
+    2  Components/Settings/GraphicsSettingsView.swift
+    1  ViewModel/RiftViewModel.swift
+    1  NewComponents/Common/MultiTouchTapView.swift
+    1  Utils/AmbientBreath.swift
+    1  Utils/DeepLinkRouter.swift
+    1  View/Main/Profile/ProfileSubViews/ItemStageView.swift
+View/Main/Game/LFAPlayView.swift:2010  let tierName = tier.label.trimmingCharacters(in: CharacterSet(charactersIn: "◇✦ "))
+View/Main/Game/LFAPlayView.swift:2171  case .transcendent: return "✦  TRANSCENDENT  ✦"
+View/Main/Game/LFAPlayView.swift:2172  case .absolute:     return "✦  ABSOLUTE  ✦"
+Components/Tutorial/CoachmarkEngine.swift:105  "terminal.swap": ("Al ya da Sat", "Alış (yeşil) ile satış (kırmızı) arasında geçiş için kartın tepesindeki ↕ b
+Components/Tutorial/CoachmarkEngine.swift:139  "secondtap.terminal": ("Terminal, Bir Daha", "İkinci dokunuş alış ↔ satışı çevirir."),
+Components/Tutorial/CoachmarkEngine.swift:228  body: "Tap the ↕ button at the top of this card to flip between buying (green) and selling (red).",
+Components/Tutorial/CoachmarkEngine.swift:439  body: "A second tap flips buy ↔ sell."
+Components/Settings/GraphicsSettingsView.swift:361  (label: "\(ch.1 ? "✓" : "✕") \(ch.0)", on: ch.1)
+View/Main/Profile/ProfileSubViews/ItemStageView.swift:348  statCell("GILDED ★", RelicTime.stampLabel(item.gildedAt) ?? "EARNED", accent: .brandGold)
+NewComponents/Common/MultiTouchTapView.swift:87  print("⚠️ MultiTouchTapView: \(dropped) finger(s) dropped (cap \(maxTouches))")
+Utils/AmbientBreath.swift:91  print("⚠️ AmbientBreath: '\(key)' ikinci sürücü kaydı — geçiş mi kalıcı çift mi, 0,5 sn sonra ölçülecek.")
+ViewModel/RiftViewModel.swift:54  print("🔶 RIFT isteği düştü: \(e)")
+════ streak tutorial ════
+View/Main/Streak/StreakTutorialSheet.swift ham emoji: 0
