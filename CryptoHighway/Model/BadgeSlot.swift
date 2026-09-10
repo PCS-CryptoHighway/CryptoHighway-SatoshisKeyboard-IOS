@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftUI  // 13.2 hex göçü: `Color.<token>Hex` sabitleri için
 
 struct AllBadgeSlotsResponse: Decodable {
     let data: [BadgeSlot]

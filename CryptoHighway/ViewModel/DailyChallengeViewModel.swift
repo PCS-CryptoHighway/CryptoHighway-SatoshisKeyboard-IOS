@@ -7,6 +7,7 @@
 
 import Foundation
 import Combine
+import SwiftUI  // 13.2 hex göçü: `Color.<token>Hex` sabitleri için
 
 @MainActor
 final class DailyChallengeViewModel: ObservableObject {

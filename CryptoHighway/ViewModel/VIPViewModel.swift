@@ -10,6 +10,7 @@
 
 import Combine
 import Foundation
+import SwiftUI  // 13.2 hex göçü: `Color.<token>Hex` sabitleri için
 
 @MainActor
 final class VIPViewModel: ObservableObject {

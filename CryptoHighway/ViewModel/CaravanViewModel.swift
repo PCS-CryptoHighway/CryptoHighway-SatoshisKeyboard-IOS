@@ -8,6 +8,7 @@
 import Combine
 import Foundation
 import StoreKit
+import SwiftUI  // 13.2 hex göçü: `Color.<token>Hex` sabitleri için
 
 @MainActor
 final class CaravanViewModel: ObservableObject {
