@@ -204,11 +204,17 @@ enum KokenKanali: String, CaseIterable {
     }
 
     /// VoiceOver ipucu — işlevsel, şiirsel değil.
+    ///
+    /// 🔴 ÜÇÜ DE SÖZLÜKTEN GELİR (2026-09-10). İlk yazımda ham İngilizce
+    /// döndürülüyordu ve `strings_doctor` C12'yi kırdı. Doğrusu buydu:
+    /// bu satırlar doktrin DEĞİL, ekranı GÖREMEYEN oyuncunun tek yön
+    /// tarifidir — erişilebilirlik metni çevrilmezse o oyuncu için ekran
+    /// hiç yoktur.
     var sesliIpucu: String {
         switch self {
-        case .dusus: return "Opens LFA"
-        case .rutbe: return "Opens the leaderboard"
-        case .olay:  return "No destination — this gate is behind you"
+        case .dusus: return AppLocale.t("koken.gate.hint.drop", value: "Opens LFA")
+        case .rutbe: return AppLocale.t("koken.gate.hint.rank", value: "Opens the leaderboard")
+        case .olay:  return AppLocale.t("koken.gate.hint.none", value: "No destination — this gate is behind you")
         }
     }
 
@@ -352,6 +358,7 @@ struct KokenHucresi: View {
     private var hucre: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(3)) {
             HStack(spacing: normalizeWidth(4)) {
+                // i18n:[K] 2026-09-10 — kanonik TEK KELİME etiket ("ORIGIN") — nesir değil, mekaniğin adı.
                 Text(KokenSozlugu.HUCRE_ETIKETI)
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     // 🔴 KANIT ALTINDIR. Kazanılmamış hücreler bandın nötr

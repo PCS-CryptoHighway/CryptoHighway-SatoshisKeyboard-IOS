@@ -3574,3 +3574,14 @@
 "dojo.worn.desc.tetsu" = "Isı, dürüst olan tek öğretmendir.";
 "dojo.worn.a11y.hint" = "Bu hâli kuşanır";
 "dojo.worn.a11y.hint.locked" = "Üç relic ister";
+
+// KÖKEN KAPISI — VoiceOver yön ipuçları (2026-09-10).
+// İşlevsel metin, doktrin değil: ekranı göremeyen oyuncu bu üç cümleyle
+// nereye gittiğini bilir. `SicilMetin.t` ile çözülür.
+"koken.gate.hint.drop" = "LFA'yı açar";
+"koken.gate.hint.rank" = "Sıralamayı açar";
+"koken.gate.hint.none" = "Gidilecek yer yok — bu kapı artık arkanda";
+
+// VİTRİN YÖNETİMİ — oyuncu metni (2026-09-10).
+"showcase.pickFromInventory" = "Envanterinden parça seç";
+"showcase.save" = "Vitrini kaydet";

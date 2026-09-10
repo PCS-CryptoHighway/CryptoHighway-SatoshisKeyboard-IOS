@@ -565,8 +565,11 @@ struct FightBoutView: View {
                     hapticFeedback()
                     vm.rematch()
                 } label: {
-                    // i18n:[K] 2026-09-10 — dövüş töreni damgası — TME'nin 'bir kez daha' çağrısı. Doktrin metni EN-kanonik
-                    // kalır; çevrilirse töreni taşıyan cümle değil, tarifi olur.
+                    // i18n:[K-BLOK] 2026-09-10 — dövüş töreni damgası: TME'nin
+                    // "bir kez daha" çağrısı. Doktrin metni EN-KANONİK kalır;
+                    // çevrilirse töreni TAŞIYAN cümle değil, TARİFİ olur.
+                    // ⚠ `[K]` değil `[K-BLOK]`: C8/C9 yalnız blok mührünü okur
+                    // (`c8_full` döngüsü `bloklu_K`ya bakar, `kasitli_K`ya değil).
                     Text("ONE MORE BOUT")
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .tracking(1.6)

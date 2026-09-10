@@ -104,7 +104,7 @@ struct ShowcaseManagement: View {
                         .padding(.horizontal, normalizeWidth(16))
 
                     // Inventory picker
-                    Text("Select items from your inventory")
+                    Text(AppLocale.t("showcase.pickFromInventory", value: "Select items from your inventory"))
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.5))
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -148,7 +148,7 @@ struct ShowcaseManagement: View {
                                         .fill(Color.brand.opacity(0.6))
                                 )
                         } else {
-                            Text("Save Showcase")
+                            Text(AppLocale.t("showcase.save", value: "Save Showcase"))
                                 .font(.inter(normalize(14), weight: .bold))
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
@@ -404,6 +404,7 @@ struct ShowcaseManagement: View {
                                 .clipShape(RoundedRectangle(cornerRadius: normalize(8)))
                         }
 
+                        // i18n:[K] 2026-09-10 — EŞYA ADI — kayıtlı hüküm gereği kanonik ve DEĞİŞMEZ: bunlar eşyadır, mekanik değil. Çeviri eşyanın kimliğini ikiye böler.
                         Text(item.name)
                             .font(.inter(normalize(10), weight: .medium))
                             .foregroundStyle(.colorTextDark)
@@ -493,6 +494,7 @@ struct ShowcaseManagement: View {
                         }
 
                         VStack(alignment: .leading, spacing: 2) {
+                            // i18n:[K] 2026-09-10 — EŞYA ADI — aynı kanon; vitrinde görünen ad sunucunun verdiği addır.
                             Text(item.displayName)
                                 .font(.inter(normalize(14), weight: .medium))
                                 .foregroundStyle(.colorTextDark)

@@ -559,6 +559,7 @@ struct QuantumForgeView: View {
                    let delta = taslak.statDeltaMetni(from: preview.currentLevel,
                                                      to: preview.nextLevel) {
                     HStack(spacing: normalizeWidth(6)) {
+                        // i18n:[K] 2026-09-10 — KANONİK STAT ETİKETİ — mekaniğin adı (faz/yığın); çevrilirse Reforge sözlüğü ikiye böler.
                         Text(taslak.statLabel)
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.45))

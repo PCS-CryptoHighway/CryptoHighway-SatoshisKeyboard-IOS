@@ -265,6 +265,7 @@ struct CryptoEquipmentView: View {
                         .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .tracking(1.5)
+                    // i18n:[K] 2026-09-10 — EŞYA ADI — [K] mühürlü kanonik ad.
                     Text(mevcut.displayName)
                         .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(mevcut.tierInfo.tier.nameColor)

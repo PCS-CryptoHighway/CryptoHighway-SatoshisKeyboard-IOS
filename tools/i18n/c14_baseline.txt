@@ -1,4 +1,4 @@
-173
+169
 # ulasilabilir: 66
 # strings_doctor C14 tabanı — Text(<MODEL ÜYE ERİŞİMİ>) sayısı.
 # KAPSAM: argümanı literal OLMAYAN Text( çağrıları arasında,
@@ -11,3 +11,5 @@
 # 2026-08-22 · ULAŞILABİLİR tabanı doğdu: 68
 # 2026-08-22 · MANDAL: taban 175 → 173 — strings_doctor otomatik kilitledi (kazanç geri alınamaz).
 # 2026-08-22 · MANDAL: ulasilabilir 68 → 66 kilitlendi.
+# 2026-09-10 · MANDAL: taban 173 → 171 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-09-10 · MANDAL: taban 171 → 169 — strings_doctor otomatik kilitledi [agac: kirli].

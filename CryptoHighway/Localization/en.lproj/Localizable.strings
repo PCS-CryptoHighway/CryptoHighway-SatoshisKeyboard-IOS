@@ -3732,3 +3732,14 @@
 "identity.ladder.remain.many" = "%1$d/%2$d · %3$d MORE PIECES";
 "identity.ladder.channel" = "Pieces fall in LFA. The deeper the combo, the denser the fall.";
 "identity.ladder.empty" = "No piece of this line yet. The first step opens at two. Nothing here is sold, and nothing here runs out.";
+
+// KÖKEN KAPISI — VoiceOver yön ipuçları (2026-09-10).
+// İşlevsel metin, doktrin değil: ekranı göremeyen oyuncu bu üç cümleyle
+// nereye gittiğini bilir. `SicilMetin.t` ile çözülür.
+"koken.gate.hint.drop" = "Opens LFA";
+"koken.gate.hint.rank" = "Opens the leaderboard";
+"koken.gate.hint.none" = "No destination — this gate is behind you";
+
+// VİTRİN YÖNETİMİ — oyuncu metni (2026-09-10).
+"showcase.pickFromInventory" = "Select items from your inventory";
+"showcase.save" = "Save Showcase";
