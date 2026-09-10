@@ -184,6 +184,16 @@ def main() -> int:
         print("🔴 VAKUM: kapalı sekme bulunamadı — `show<X>Tab` deseni değişmiş "
               "olabilir; ölü varış yasası ÖLÇEMEZ hâle gelir.")
         return 2
+    # İNİŞ (2026-09-11, omurga): kapalılık BAYRAKTAN değil KAYITTAN okunur. `show<X>Tab = false`
+    # TALEP-50'nin "çubuk düğmesi yok" çivisidir; sekme çubuğu artık hiç çizilmiyor ve VİTRİN
+    # (`.activity`) EV'in öteki yüzü olarak `.tag(BottomTab.activity)` ile KAYITLI — oraya rota
+    # ölü değil, tek tuşun ta kendisidir. Kayıtlı bir tag'e rota ÖLÜ VARIŞ sayılmaz.
+    kayitli = set(re.findall(r"\.tag\((?:BottomTab)?\.([A-Za-z]+)\)", tabkod))
+    kapali -= kayitli
+    # KALİBRASYON: `.lfa` hâlâ hem bayrağı kapalı hem kayıtsız — yasa ölçmeye devam ediyor.
+    if "lfa" not in kapali:
+        print("🔴 KALİBRASYON: `.lfa` kapalı-ve-kayıtsız olmalıydı (bayrak false, tag yok) — ölçü çürümüş.")
+        return 2
 
     for f in swiftler:
         govde = _yorum_soy(f.read_text(encoding="utf-8", errors="ignore"))

@@ -293,6 +293,12 @@ struct MainTabView: View {
     // geçilir). Sabit kalsaydı L2 eşik nöbeti haklı olarak "kapalı sekmeye rota" derdi —
     // bayat bir bayrak, açık bir kapıyı kapalı gösteriyordu.
 
+    /// TALEP-50 çivisi (tab_gorunurluk_guard): Activity bir SEKME ÇUBUĞU DÜĞMESİ değildir — 5-buton
+    /// denemesi Reader kararıyla geri alındı. Omurga inişinde (2026-09-11) çubuk zaten ÇİZİLMİYOR (A.2);
+    /// VİTRİN, EV'in öteki yüzü olarak `.tag(BottomTab.activity)` ile KAYITLI ve tek tuşla geçilir.
+    /// Bayrak `false` kalır (düğme yok); kapalılığı L2 eşik nöbeti bayraktan değil KAYITTAN okur.
+    private let showActivityTab = false
+
     // Streak tab: günde en az 1 LFA Chain Complete = 1 streak.
     private let showStreakTab = true
 
