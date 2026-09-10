@@ -1,0 +1,16 @@
+M0 (temiz)                                       exit=0  ✅ TME HERO SESİ TEK CÜMLE — beş olgu (league·mindScore·remaining·debt·localResetClock) · 8 anahtar E
+✅ MT1 · voiceLine borcu okumaz                       exit=1 (beklenen 1)
+      🔴 TME HERO SESİ: 1 ihlal
+      ✕ Y2 `voiceLine` `debt` olgusunu okumuyor — cümle eksik
+✅ MT2 · TR tme.voice.closes silinir                  exit=1 (beklenen 1)
+      🔴 TME HERO SESİ: 1 ihlal
+      ✕ Y3 `tme.voice.closes` TR'de yok/boş
+✅ MT3 · accessibilityLabel kalkar                    exit=1 (beklenen 1)
+      🔴 TME HERO SESİ: 1 ihlal
+      ✕ Y1 hero grubunda `.accessibilityElement(children: .ignore)` + `.accessibilityLabel(TrueMind.voiceLine(` yok — VoiceOver parça parça okur
+✅ MT4 · ATTACK hero grubuna gömülür                  exit=1 (beklenen 1)
+      🔴 TME HERO SESİ: 1 ihlal
+      ✕ Y4 ATTACK düğmesi hero a11y grubunun İÇİNDE/önünde — düğme gömülür ya da bulunamadı
+✅ KONTROL · yorum değişir                            exit=0 (beklenen 0)
+
+GERİ → M0 exit=0 · üç dosya bire bir: True

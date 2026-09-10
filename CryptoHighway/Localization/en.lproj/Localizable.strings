@@ -3834,3 +3834,13 @@
 "road.break.longest" = "Your longest walk is still %d days. Nothing takes that.";
 "road.break.marks" = "Your marks stay sealed.";
 "road.break.dayOne" = "Today is day one. Again.";
+
+// TME hero VoiceOver — tek cümle (anayasa 'VoiceOver hero' kuralı, 2026-09-10). TR ile lock-step.
+"tme.voice.league" = "True Mind, %@ league";
+"tme.voice.slipping" = "slipping";
+"tme.voice.score" = "mind score %d";
+"tme.voice.toGo" = "%d to go today";
+"tme.voice.dayOpen" = "the day is open";
+"tme.voice.debt" = "debt %d";
+"tme.voice.noDebt" = "no debt";
+"tme.voice.closes" = "the day closes at %@";

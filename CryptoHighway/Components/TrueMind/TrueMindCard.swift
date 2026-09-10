@@ -83,10 +83,22 @@ struct TrueMindCard: View {
         if let h = vm.home, h.available {
             VStack(alignment: .leading, spacing: 14) {
                 dususAni()             // T6 — bir kereye mahsus
-                baslik(h)
-                kalanSatiri(h)
-                pipSatiri(h)
-                borcSatiri(h)          // 0'da kendini gizler
+                // HERO TEK CÜMLE (anayasa 'VoiceOver hero' kuralı, 2026-09-10):
+                // gören oyuncu dört satırı bir bakışta okur; VoiceOver kullanan
+                // oyuncu dört ayrı öğe dinliyor ve "TRUE MIND", "THE WANTING",
+                // "18", "TO GO", "DEBT", "3" gibi parçalardan durumu KENDİ
+                // birleştiriyordu. Şimdi dört satır TEK öğe, TEK cümle:
+                // lig (+kayıyor) · zihin puanı · kalan/gün açık · borç · kapanış
+                // saati — `TrueMind.voiceLine`. ATTACK düğmesi ve THE STANDING
+                // ayrı öğe kalır (düğme gömülmez). Nöbet: tools/numbers/tme_hero_sesi_guard.py
+                VStack(alignment: .leading, spacing: 14) {
+                    baslik(h)
+                    kalanSatiri(h)
+                    pipSatiri(h)
+                    borcSatiri(h)      // 0'da kendini gizler
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(TrueMind.voiceLine(h))
                 durusBolumu(h)         // lifetime 0'da HİÇ çizilmez — THE STANDING
                 adlandirmaSatiri(h)    // null'da kendini gizler — T10
                 askSatiri(h)

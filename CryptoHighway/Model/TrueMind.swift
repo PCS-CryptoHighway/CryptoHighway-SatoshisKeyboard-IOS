@@ -218,6 +218,26 @@ enum TrueMind {
     /// Bu, `floor1`in tersidir ve karıştırılırsa doktrin bozulur: sayım yalan
     /// söyleyemez, o yüzden 1'e yuvarlanmaz; ama 0 glifi de basılmaz, o yüzden
     /// satır gizlenir. İki farklı kural, iki farklı fonksiyon.
+    /// VoiceOver — HERO TEK CÜMLE (anayasa 'hero tek cümle' kuralı, 2026-09-10).
+    /// Beş olgu, aynı sırayla: lig (+kayıyor) · zihin puanı · kalan ya da
+    /// "gün açık" · borç ya da "borç yok" · günün kapanış saati (oyuncunun
+    /// saat diliminde — `DayClock.localResetClock`, streak hub ile aynı kaynak).
+    /// Lig adı KANONİKtir, çevrilmez; sayılar `showsCount` sözleşmesine uyar
+    /// (0 iken sayı okunmaz, kelime okunur — ZERO LAW sese de uygulanır).
+    static func voiceLine(_ h: TmeHome) -> String {
+        var lig = AppLocale.t("tme.voice.league", h.league.name)
+        if h.league.slipping { lig += ", " + AppLocale.t("tme.voice.slipping") }
+        let puan = AppLocale.t("tme.voice.score", h.state.mindScore)
+        let kalan = showsCount(h.today.remaining)
+            ? AppLocale.t("tme.voice.toGo", h.today.remaining)
+            : AppLocale.t("tme.voice.dayOpen")
+        let borc = showsCount(h.debt.amount)
+            ? AppLocale.t("tme.voice.debt", h.debt.amount)
+            : AppLocale.t("tme.voice.noDebt")
+        let kapanis = AppLocale.t("tme.voice.closes", DayClock.localResetClock())
+        return [lig, puan, kalan, borc, kapanis].joined(separator: ". ") + "."
+    }
+
     static func showsCount(_ value: Int) -> Bool {
         value > 0
     }

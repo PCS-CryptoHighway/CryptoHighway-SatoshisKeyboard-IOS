@@ -3676,3 +3676,13 @@
 "road.break.longest" = "En uzun yürüyüşün hâlâ %d gün. Onu kimse almaz.";
 "road.break.marks" = "İşaretlerin mühürlü kalır.";
 "road.break.dayOne" = "Bugün birinci gün. Yeniden.";
+
+// TME hero VoiceOver — tek cümle (anayasa 'VoiceOver hero' kuralı, 2026-09-10). EN ile lock-step.
+"tme.voice.league" = "True Mind, %@ ligi";
+"tme.voice.slipping" = "kayıyor";
+"tme.voice.score" = "zihin puanı %d";
+"tme.voice.toGo" = "bugün %d kaldı";
+"tme.voice.dayOpen" = "gün açık";
+"tme.voice.debt" = "borç %d";
+"tme.voice.noDebt" = "borç yok";
+"tme.voice.closes" = "gün %@ saatinde kapanır";
