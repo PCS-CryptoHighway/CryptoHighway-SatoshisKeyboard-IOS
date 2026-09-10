@@ -1,0 +1,12 @@
+M0 (temiz)                                   exit=0  ✅ SİNYAL BORUSU — sheet → VM → servis(gövde) → sunucu(şema+controller) · 5 yasa · sunucu kökü: kusak-0
+✅ MB1 · sheet onExecute() ARGÜMANSIZ            exit=1 (beklenen 1)
+    ✕ Y1 'Confirm & Execute' dalı `onExecute(<dağıtım>)` ile ARGÜMAN geçirmiyor
+✅ MB2 · VM servise allocations: nil             exit=1 (beklenen 1)
+    ✕ Y2 VM dağıtımı servise `allocations: allocations` ile geçirmiyor
+✅ MB3 · servis gövdeyi ATAR                     exit=1 (beklenen 1)
+    ✕ Y3 execute gövdesi `client.send(endpoint, body: body …)` ile GİTMİYOR — istek hâlâ gövdesiz
+✅ MB4 · yüzey kapanışı dağıtımı YUTAR           exit=1 (beklenen 1)
+    ✕ Y5 `Signal.swift` sheet'e dağıtım alan bir kapanış vermiyor (`onExecute: { <ad> in`)
+✅ KONTROL · sheet yerel `dagitim` → `pay`       exit=0 (beklenen 0)
+
+GERİ YAZILDI → M0 exit=0 · dört dosya yedekle bire bir: True

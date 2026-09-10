@@ -83,14 +83,37 @@ final class SignalService {
     }
 
     // MARK: - V3 Execute Signal
-    func executeSignal(bearerToken: String) -> AnyPublisher<
-        ExecuteSignalResponse, APIError
-    > {
+    //
+    // OYUNCU DAĞITIMI (2026-09-10, cuzdan-havuz ① "boruyu bağla"): `ApplySignalSheet`in
+    // kaydırıcıları buradan sunucuya İNER. Eskiden istek GÖVDESİZDİ ve oyuncunun
+    // kaydırdığı yüzdeler cihazda ölüyordu — sunucu sinyalin varsayılanıyla açıyordu.
+    // `allocations` nil ise gövde yine boş (sunucu: sinyal varsayılanı, eski davranış).
+    struct ExecuteSignalRequest: Encodable {
+        struct Allocation: Encodable {
+            let symbol: String
+            let percentage: Double
+        }
+        let allocations: [Allocation]
+    }
+
+    func executeSignal(
+        bearerToken: String,
+        allocations: [String: Double]? = nil
+    ) -> AnyPublisher<ExecuteSignalResponse, APIError> {
         let endpoint = Endpoint(path: "/intel/execute", method: .POST)
+        let headers = ["Authorization": "Bearer \(bearerToken)"]
+        if let allocations, !allocations.isEmpty {
+            let body = ExecuteSignalRequest(
+                allocations: allocations
+                    .sorted { $0.key < $1.key }
+                    .map { .init(symbol: $0.key, percentage: $0.value) }
+            )
+            return client.send(endpoint, body: body, additionalHeaders: headers)
+        }
         return client.send(
             endpoint,
             body: Optional<EmptyRequestBody>.none,
-            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+            additionalHeaders: headers
         )
     }
 

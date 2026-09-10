@@ -83,3 +83,6 @@ scripts/.asc-auth.env
 # mutasyon koşusu artıkları — yedek kopyalar commit'e GİRMEZ (2026-09-10)
 reports/**/*.orijinal
 reports/**/orijinal/
+
+# mutasyon koşusu yedek dizinleri (nokta önekli, takipsiz) — commit'e GİRMEZ (2026-09-10)
+tools/numbers/.mutasyon-*/

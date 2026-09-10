@@ -234,7 +234,9 @@ struct Wallet: View {
                         categoryCard(
                             title: "ReaderSignals",
                             balance: terminalBalance,
-                            subtitle: percentLabel(isBarbellOn ? 90 : 100)
+                            // Etiket ŞERİTLE aynı kaynaktan (2026-09-10, ÇÜRÜK-1): elle "90"
+                            // yazmak MARKET=%30 tablosunda 700'ün üstüne "90%" basardı.
+                            subtitle: percentLabel(userVM.wallet?.signalPayYuzde ?? (isBarbellOn ? 90 : 100))
                         )
                         .padding(.horizontal, normalizeWidth(16))
 
@@ -762,7 +764,7 @@ struct Wallet: View {
                     .font(.inter(normalize(14), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.7))
 
-                Text(percentLabel(isBarbellOn ? 10 : 0))
+                Text(percentLabel(userVM.wallet?.marketPayYuzde ?? (isBarbellOn ? 10 : 0)))
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(Color.brandCyan.opacity(0.6))
 

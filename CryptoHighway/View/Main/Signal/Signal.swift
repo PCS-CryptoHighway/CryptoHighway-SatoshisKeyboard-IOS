@@ -43,8 +43,10 @@ struct Signal: View {
             .onAppear(perform: setupView)
             .sheet(isPresented: $applySignalSheet) {
                 ApplySignalSheet(
-                    onExecute: {
-                        signalVM.executeSignal {
+                    // OYUNCU DAĞITIMI (2026-09-10): sheet'in kaydırıcıları `dagitim` ile
+                    // gelir ve sunucuya DEĞİŞTİRİLMEDEN iner (eskiden burada ölüyordu).
+                    onExecute: { dagitim in
+                        signalVM.executeSignal(allocations: dagitim) {
                             applySignalSheet = false
                             // Streak Execute başarısı — coin yağmuru (winner feeling).
                             SFXManager.shared.playEnhanced(.win, haptic: .successPop)

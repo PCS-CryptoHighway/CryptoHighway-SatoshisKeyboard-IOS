@@ -148,7 +148,11 @@ final class SignalViewModel: ObservableObject {
     /// Çözüm ev deseni: VM `onFailure` çağırır, YÜZEY üç-duyu toast'ını atar
     /// (`cancelBid` emsali). Ek olarak çağıran `onFailure` geçmese bile
     /// sessizlik kalmasın diye VM'in kendisi üç-duyu sinyalini verir.
+    /// `allocations`: OYUNCU DAĞITIMI (2026-09-10) — `ApplySignalSheet`in kaydırıcıları
+    /// (sembol → yüzde). nil = sinyal varsayılanı (eski davranış). Yüzeyden servise
+    /// DEĞİŞTİRİLMEDEN geçer; toplam/sembol kapısı sunucudadır.
     func executeSignal(
+        allocations: [String: Double]? = nil,
         onSuccess: (() -> Void)? = nil,
         onFailure: ((String) -> Void)? = nil
     ) {
@@ -159,7 +163,7 @@ final class SignalViewModel: ObservableObject {
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
-                SignalService.shared.executeSignal(bearerToken: token)
+                SignalService.shared.executeSignal(bearerToken: token, allocations: allocations)
                     .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)

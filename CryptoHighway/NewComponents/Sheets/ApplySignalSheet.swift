@@ -4,7 +4,9 @@ struct ApplySignalSheet: View {
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var userVM: UserViewModel
 
-    let onExecute: () -> Void
+    /// OYUNCU DAĞITIMI (2026-09-10): kaydırıcıların son hâli (sembol → yüzde) sunucuya
+    /// gitmek üzere yüzeyden çıkar. Eskiden `() -> Void` idi ve yüzdeler burada ölüyordu.
+    let onExecute: ([String: Double]) -> Void
     let onCancel: () -> Void
 
     @State private var allocations: [String: Double] = [:]
@@ -15,6 +17,16 @@ struct ApplySignalSheet: View {
 
     private var totalAllocation: Double {
         allocations.values.reduce(0, +)
+    }
+
+    /// Sunucuya giden dağıtım: her varlık için kaydırılan değer, kaydırılmamışsa sinyal
+    /// varsayılanı. (Sunucu anılmayan sembolü %0 sayar; varsayılanı SİLMEMEK için tamamlanır.)
+    private var dagitim: [String: Double] {
+        var d: [String: Double] = [:]
+        for asset in assets {
+            d[asset.symbol] = allocations[asset.symbol] ?? asset.percentage
+        }
+        return d
     }
 
     private var isValid: Bool {
@@ -123,7 +135,7 @@ struct ApplySignalSheet: View {
                         cornerRadius: 12
                     ) {
                         guard isValid else { return }
-                        onExecute()
+                        onExecute(dagitim)
                     }
                     .disabled(!isValid)
                     .padding(.horizontal, normalizeWidth(16))
@@ -268,7 +280,7 @@ private struct CoinIcon: View {
 #Preview {
     Color.colorTabBar.ignoresSafeArea()
         .sheet(isPresented: .constant(true)) {
-            ApplySignalSheet(onExecute: {}, onCancel: {})
+            ApplySignalSheet(onExecute: { _ in }, onCancel: {})
                 .environmentObject(SignalViewModel())
                 .environmentObject(UserViewModel())
         }

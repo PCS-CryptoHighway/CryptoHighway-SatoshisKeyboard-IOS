@@ -106,12 +106,30 @@ struct UserWallet: Decodable, Identifiable {
     /// (960/1000), bugün YOKTAN VAR EDİLİYOR (1200/1000). Tek yasa ikisini de
     /// kapatır: **iki şerit bakiyeyi PAYLAŞTIRIR, ondan bağımsız hesaplanmaz.**
     ///
-    /// Sunucu gerçeği bunu doğrular: `mission.cycle.service.ts`
-    /// `getSignalPoolBalance` TÜM havuzları toplar, `BARBELL_SIGNAL_RATIO`
-    /// 0.90 ve market tavanı 0.10 — ikisi birlikte tam bakiye eder.
+    /// ⚠ SUNUCU GERÇEĞİ — DÜZELTİLDİ (2026-09-10, çürütme turu ÇÜRÜK-2):
+    /// Buradaki eski cümle ("sunucu bunu doğrular… ikisi birlikte tam bakiye
+    /// eder") yalnız MARKET payı %10 iken doğruydu. Ölçülen sunucu:
+    /// `memoryCore.strategy.ts` `getMaxMarketRisk = toplam × 0.10` ve
+    /// `mission.cycle.service.ts` `signalCapital = toplam × 0.90` — İKİSİ DE
+    /// dağıtım tablosuna BAKMAZ; sunucunun barbell bölmesi SABİT 10/90'dır.
+    /// Bu model tabloyu okur (YASA-2), sunucu okumaz: MARKET=%30 yazan bir
+    /// tabloda ekran 300/700 gösterir, sunucu 100/900 ile açar. Bugün prod'da
+    /// tablo tohumdur (MAIN=100, diğerleri 0 → YASA-3 ile 10/90) ve iOS'ta
+    /// tabloyu değiştiren yüzey YOK; yani ayrışma GİZİL. Hangi tarafın
+    /// gerçek olacağı bir ÜRÜN KARARIDIR ve hüküm defterinde AÇIK durur
+    /// (`motor:butce-sinirinda-yarim-kalan-tur` → cuzdan-havuz). Bu yorum
+    /// o karar verilmeden "sunucu doğruluyor" DEMEZ.
     ///
     /// Nöbet: `tools/numbers/cuzdan_havuz_guard.py` (YASA-1 TAMAMLAYICILIK) —
     /// artık metin taraması değil, bu dosyayı `swiftc` ile DERLEYİP sayı ölçer.
+    ///
+    /// Yüzdelerin TEK KAYNAĞI (2026-09-10, ÇÜRÜK-1): Cüzdan kartlarının "%90"/"%10"
+    /// etiketleri eskiden elle yazılmış sabitlerdi ve şeritlerin sayısını
+    /// yalanlayabiliyordu (MARKET=%30'da "90%" yazıp 700 basardı). Etiket de
+    /// şerit de aynı paylardan türer:
+    var marketPayYuzde: Int { Int((havuzPaylari.market * 100).rounded()) }
+    var signalPayYuzde: Int { Int((havuzPaylari.signal * 100).rounded()) }
+
     private var havuzPaylari: (market: Double, signal: Double) {
         // Barbell KAPALI: sunucu manuel emri 403 BARBELL_OFF ile reddeder —
         // market şeridi 0, tüm sermaye sinyal tarafındadır.

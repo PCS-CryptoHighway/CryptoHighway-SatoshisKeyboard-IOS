@@ -1084,6 +1084,8 @@
 // VoiceOver — kota satırının sesli hâli. Yer tutucu SIRASI korunur
 // (%1$@ kaynak · %2$d kullanılan · %3$d tavan); sıra bozulursa nöbet kırar.
 "highway.earn.usedA11y" = "%1$@: bugün %3$d hakkın %2$d'i";
+"highway.earn.double" = "2× AKTİF";
+"highway.earn.capReached" = "Sönük satırların bugünkü HXP kotası doldu. Turların sayılmaya devam ediyor — skor, P1X ve drop etkilenmiyor. HXP yarın yenilenir.";
 "highway.earn.omegatsu" = "Omegatsu tamamlama";
 "highway.earn.drop" = "LFA drop";
 "highway.earn.trade" = "Market işlemi";
