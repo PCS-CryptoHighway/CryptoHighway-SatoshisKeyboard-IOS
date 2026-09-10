@@ -186,11 +186,24 @@ def main() -> int:
                     "Y3 — `rewardPreview = response.data` bir `rewardKey == …` kapısıyla "
                     "KORUNMUYOR: geç gelen cevap yabancı tahtanın kademelerini basar"
                 )
-            # Anahtar hiç KURULMUYORSA kapı da anlamsızdır. (Kurulum
-            # `receiveValue` DIŞINDA, isteği açmadan önce olur — bu ölçüm
-            # bilerek tüm gövdeye bakar.)
-            if not re.search(r'\brewardKey\s*=\s*(?!=)', g_load):
-                hata.append("Y3 — `loadRewardPreview` `rewardKey`i hiç KURMUYOR (kapı boşa çalışır)")
+            # 🔴 BU KONTROL BİR TUR BOYUNCA VAKUMDU (2026-09-10, çürütme turu).
+            # Eski hâli TÜM gövdede `rewardKey\s*=\s*(?!=)` arıyordu ve
+            # yorumu "bilerek tüm gövdeye bakar" diyordu. Ama Y4 hata dalında
+            # `rewardKey = nil` ZORUNLU kılıyor — o satır bu deseni HER ZAMAN
+            # tatmin ediyordu. Sonuç: `rewardKey = anahtar` kurulumu SİLİNSE de
+            # (MX1) nöbet yeşil kalıyor, `guard rewardKey == anahtar` nil'le
+            # karşılaştırıp her zaman düşüyor, ÖDÜL ŞERİDİ HİÇBİR TAHTADA
+            # ÇİZİLMİYOR. Tam özellik ölümü, nöbet yeşil.
+            # Bir assertion'ı memnun eden şey, sınadığını sandığı şey olmayabilir
+            # ([[feedback_mutasyon_yesil_kalirsa]] — kural İKİ yerde).
+            # ⇒ Kurulum İSTEĞİ AÇMADAN ÖNCE olur: `.sink` zincirinden ÖNCEKİ
+            #   blokta ve nil OLMAYAN bir değere. Y4'ün nil'i artık buraya
+            #   ulaşamaz.
+            sink_i = g_load.find('.sink')
+            on_blok = g_load[:sink_i] if sink_i >= 0 else g_load
+            if not re.search(r'\brewardKey\s*=\s*(?!nil\b)(?!=)\w', on_blok):
+                hata.append("Y3 — `loadRewardPreview` isteği açmadan ÖNCE `rewardKey`i "
+                            "KURMUYOR (kapı nil'le karşılaştırır, şerit hiç çizilmez)")
 
         # ── Y4 · HATA ANAHTARI DÜŞÜRÜR, ŞERİDİ UYDURMAZ ──────────────────
         g_hata = govde(g_load, 'if case .failure')

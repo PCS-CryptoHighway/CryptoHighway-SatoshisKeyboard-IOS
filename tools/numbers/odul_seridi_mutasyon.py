@@ -101,6 +101,15 @@ MUTASYONLAR = [
      "                if case .failure = completion, self?.rewardKey == anahtar {\n                    self?.rewardKey = nil\n                }",
      "                if case .failure = completion, self?.rewardKey == anahtar {\n                    _ = anahtar\n                }",
      "Y4"),
+    # 🔴 MX1 — ÇÜRÜTME TURUNUN BULDUĞU ÖLÜ DAL (2026-09-10). Kurulum satırı
+    # silinince `guard rewardKey == anahtar` nil'le karşılaştırıp HER ZAMAN
+    # düşüyor, ödül şeridi HİÇBİR tahtada çizilmiyor — ve eski Y3 yeşil
+    # kalıyordu, çünkü Y4'ün `rewardKey = nil`i onun desenini tatmin ediyordu.
+    # Bu mutasyon listede OLMADIĞI için o vakum bir tur boyunca görünmedi.
+    ("MX1 · anahtar KURULMASIN (rewardKey = anahtar silinsin)", VM,
+     "        rewardKey = anahtar\n",
+     "",
+     "Y3"),
     # KONTROL: yasayı DEĞİL yalnız yerel değişkenin ADINI değiştirir.
     # Nöbet bir ADA değil bir ROLE çapalıysa YEŞİL kalmalı.
     ("KONTROL · yerel değişken adı `anahtar` → `kimlik`", VM,
