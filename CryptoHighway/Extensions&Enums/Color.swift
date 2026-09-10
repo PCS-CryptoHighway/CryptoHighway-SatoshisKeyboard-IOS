@@ -22,18 +22,37 @@ import SwiftUI
 extension Color {
     // MARK: - Hex initializer
 
+    /// 13.6 (2026-09-10): eski gövde `Scanner` hatasını YUTUYORDU — bozuk girdi
+    /// ("", "#GGG", "abc", 8 haneli RGBA) sessizce SİYAH oluyordu. Ölçüldü: 173 dize
+    /// literali 6 haneli ve geçerli (nöbet `hex_gecerli_guard`); 67 çağrı VERİ
+    /// GÜDÜMLÜ (sunucu/config'ten gelen dize) — sessiz siyah tam orada oyuncuya
+    /// değer. Artık: girdi 6 (RRGGBB) ya da 8 (RRGGBBAA) hex hane değilse
+    /// DEBUG'da `assertionFailure` (geliştirici derhal görür); Release'de siyah
+    /// (davranış korunur — ve BİLEREK log yok: GEREK-1262 üretimde çıplak `print`
+    /// yasaklar, `ciplak_print_guard` bunu ısırdı). Sessizlik Release'de sürer;
+    /// kusur DEBUG'da ve nöbette (173 literal + veri güdümlü girdilerin kaynağı) yakalanır.
     init(hex: String) {
-        let scanner = Scanner(string: hex)
-        _ = scanner.scanString("#")
-
-        var rgb: UInt64 = 0
-        scanner.scanHexInt64(&rgb)
-
-        let red = Double((rgb >> 16) & 0xFF) / 255.0
-        let green = Double((rgb >> 8) & 0xFF) / 255.0
-        let blue = Double(rgb & 0xFF) / 255.0
-
-        self.init(red: red, green: green, blue: blue)
+        var s = hex.trimmingCharacters(in: .whitespacesAndNewlines)
+        if s.hasPrefix("#") { s.removeFirst() }
+        guard (s.count == 6 || s.count == 8), let rgb = UInt64(s, radix: 16) else {
+            assertionFailure("Color(hex:) geçersiz girdi: \"\(hex)\" — 6 ya da 8 hex hane bekleniyor")
+            self.init(red: 0, green: 0, blue: 0)
+            return
+        }
+        if s.count == 8 {
+            self.init(
+                red: Double((rgb >> 24) & 0xFF) / 255.0,
+                green: Double((rgb >> 16) & 0xFF) / 255.0,
+                blue: Double((rgb >> 8) & 0xFF) / 255.0,
+                opacity: Double(rgb & 0xFF) / 255.0
+            )
+            return
+        }
+        self.init(
+            red: Double((rgb >> 16) & 0xFF) / 255.0,
+            green: Double((rgb >> 8) & 0xFF) / 255.0,
+            blue: Double(rgb & 0xFF) / 255.0
+        )
     }
 
     // MARK: - Maximinimalist brand palette
