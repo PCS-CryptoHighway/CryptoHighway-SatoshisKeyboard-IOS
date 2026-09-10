@@ -77,10 +77,31 @@ GIRIS_NOKTALARI = (
     IOS_KOK / "CryptoHighway" / "AppDelegate.swift",
 )
 # Sunucu deposu kardeş konumda; yoksa R5 ATLANDI olarak RAPORLANIR (susmaz).
-SUNUCU_SEED = (
-    IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer"
-    / "src" / "seed" / "notification-template.seed.ts"
+#
+# 🔴 R5 BİR KEZ KÖR KALDI (19.4, 2026-09-10): `deepLink:` literalleri
+# `notification-template.seed.ts`te DEĞİL, onun okuduğu
+# `notification-templates.data.ts`te yaşıyor. Nöbet seed dosyasına bakıp
+# "tek bir deepLink bulunamadı" NOTU düşüp YEŞİL kalıyordu — ve sunucu
+# `leaderboard_reward` şablonuna `/inventory` eklediğinde (08-27 sonrası)
+# iOS sözlüğünde `/inventory` YOKTU: ödül bildirimi açılıyor, hiçbir yere
+# gitmiyordu. Artık iki dosya da okunur, worktree ÖNCE, ve sunucu VARKEN
+# sıfır deepLink bir NOT değil VAKUM KIRMIZISIdır.
+_SUNUCU_KOKLER = (
+    IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer" / ".claude" / "worktrees" / "kusak-0",
+    IOS_KOK.parent / "CryptoH1" / "CryptoHighwayServer",
 )
+SUNUCU_SEED_DOSYALARI = ("notification-template.seed.ts", "notification-templates.data.ts")
+
+
+def sunucu_seed_dosyalari():
+    for kok in _SUNUCU_KOKLER:
+        d = kok / "src" / "seed"
+        if d.is_dir():
+            return [d / ad for ad in SUNUCU_SEED_DOSYALARI if (d / ad).is_file()], kok
+    return [], None
+
+
+SUNUCU_SEED = _SUNUCU_KOKLER[1] / "src" / "seed" / "notification-template.seed.ts"  # eski ad, hata metni için
 
 # ── SDK'YA AİT ŞEMALAR — gerekçe metniyle yaşar ───────────────────────────
 # Bir şemanın işleyicisi olmaması HER ZAMAN kusur değildir. GoogleSignIn 9.0.0
@@ -290,15 +311,22 @@ def main() -> int:
             )
 
     # ══ R5 · SUNUCU SÖZ DAĞARCIĞI ══════════════════════════════════════════
-    if not SUNUCU_SEED.exists():
+    seed_dosyalari, sunucu_kok = sunucu_seed_dosyalari()
+    if sunucu_kok is None:
         notlar.append(
-            f"R5 ATLANDI: sunucu seed'i yok ({SUNUCU_SEED}). Atlandı — SESSİZ değil."
+            f"R5 ATLANDI: sunucu deposu yok ({SUNUCU_SEED.parent}). Atlandı — SESSİZ değil."
         )
     elif kabul is not None:
-        seed_yollari = set(re.findall(r"deepLink:\s*'([^']+)'", SUNUCU_SEED.read_text(encoding="utf-8")))
+        seed_yollari = set()
+        for sd in seed_dosyalari:
+            seed_yollari |= set(re.findall(r"deepLink:\s*'([^']+)'", sd.read_text(encoding="utf-8")))
         if not seed_yollari:
-            notlar.append("R5 ATLANDI: seed'de tek bir `deepLink:` bulunamadı (ayrıştırma değişmiş olabilir).")
+            ihlaller.append(
+                f"R5 VAKUM: sunucu deposu VAR ({sunucu_kok.name}) ama {len(seed_dosyalari)} seed dosyasında "
+                "tek bir `deepLink:` yok — tarayıcı kör, 'hepsi tanınıyor' denemez."
+            )
         else:
+            notlar.append(f"R5 kök: {sunucu_kok.name} · dosya: {', '.join(d.name for d in seed_dosyalari)}")
             tanimsiz = sorted(seed_yollari - kabul)
             if tanimsiz:
                 ihlaller.append(

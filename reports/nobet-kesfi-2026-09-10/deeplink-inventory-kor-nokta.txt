@@ -1,0 +1,13 @@
+🔴 DEEP-LINK SAHİPLİĞİ İHLALİ: 1
+
+   ✕ SUNUCU TANIMSIZ YOL ÜRETİYOR: ['/inventory'] — bildirim şablonları bu hedefleri sahaya gönderiyor ama istemci sözlüğünde yoklar. Bildirim gelir, dokunulur, uygulama açılır, hiçbir yere gidilmez.
+
+   · SDK şeması (işleyici gerekmez): `com.googleusercontent.apps.97065661157…` — GoogleSignIn-iOS 9.0.0 ters-client-ID şeması. `signIn(withPresenting:)` ASWebAuthenticationSession kullanır; dönüş app delegate'e uğramaz. Kayıt SDK uyumluluğu için; işleyici GEREKMEZ (tüketmek OAuth'u bozar).
+   · R5 kök: kusak-0 · dosya: notification-template.seed.ts, notification-templates.data.ts
+✅ DEEP-LINK ŞEMA SAHİPLİĞİ TEMİZ
+   · Info.plist'te 2 şema; sahiplenilen: `cryptohighway`
+   · söz dağarcığı PushDeepLinkHost ile EŞİT (10 yol)
+   · bağlama: SceneDelegate.swift · kancalar ['soğuk açılış', 'sıcak açılış']
+   · SDK şeması (işleyici gerekmez): `com.googleusercontent.apps.97065661157…` — GoogleSignIn-iOS 9.0.0 ters-client-ID şeması. `signIn(withPresenting:)` ASWebAuthenticationSession kullanır; dönüş app delegate'e uğramaz. Kayıt SDK uyumluluğu için; işleyici GEREKMEZ (tüketmek OAuth'u bozar).
+   · R5 kök: kusak-0 · dosya: notification-template.seed.ts, notification-templates.data.ts
+   · R5: sunucunun ürettiği 8 yolun hepsi tanınıyor.

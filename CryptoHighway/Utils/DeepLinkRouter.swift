@@ -72,6 +72,12 @@ enum DeepLinkRouter {
         "/store",
         "/signals",
         "/market/deployments",
+        // 🔴 ÖDÜL BİLDİRİMİ ÇIKMAZDI (19.4, 2026-09-10): sunucu `leaderboard_reward`
+        // şablonuna `/inventory` eklemişti ("haber bir YERE götürür"); iOS sözlüğünde
+        // yoktu — oyuncu dokunuyor, uygulama açılıyor, ödülü göremiyordu. Nöbet
+        // (`deeplink_sahipligi_guard` R5) seed'in DATA dosyasını okumadığı için
+        // kör kalmıştı; ikisi aynı turda düzeldi.
+        "/inventory",
     ]
 
     /// Bir URL'in başına gelebilecek HER SONUÇ — `Void` dönen bir işleyici

@@ -65,6 +65,12 @@ struct PushDeepLinkHost: View {
             router.pushSignal()
         case "/market/deployments":
             router.pushTrade()
+        case "/inventory":
+            // 🔴 ÖDÜL BİLDİRİMİ ÇIKMAZDI (19.4, 2026-09-10): sunucu `leaderboard_reward`
+            // şablonu `/inventory`ye götürüyor ("{{itemName}} envanterine geçti");
+            // burada karşılığı yoktu — bilinmeyen yol güvenli no-op, yani oyuncu
+            // ödülünü aramak zorunda kalıyordu. Haber artık ödülün yanına iner.
+            router.pushInventory()
         default:
             // Bilinmeyen yol: no-op — eski build yeni şablon linkinde kırılmaz.
             break
