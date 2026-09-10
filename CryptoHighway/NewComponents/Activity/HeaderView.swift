@@ -583,7 +583,7 @@ struct HeaderUPNL: View {
     @EnvironmentObject var realTimeVM: RealTimeViewModel
 
     private var pnlColor: Color {
-        if realTimeVM.unrealizedPnl < 0 { return .brandRed }
+        if realTimeVM.unrealizedPnl < 0 { return Color.brandRed }
         if realTimeVM.unrealizedPnl > 0 { return .colorPrimary1 }
         return .colorTextMutedDark2
     }

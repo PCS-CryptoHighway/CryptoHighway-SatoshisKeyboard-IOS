@@ -29,7 +29,7 @@ struct OrdersList: View {
                     sideColor: resolveDirection(
                         direction: order.direction,
                         side: order.side
-                    ).isShort ? .brandRed : .brandGreen,
+                    ).isShort ? Color.brandRed : Color.brandGreen,
                     sizeUsd: formattedPrice(order.sizeUsd),
                         marginUsd: formattedPrice(order.marginUsd),
                     limitPrice: formattedPrice(order.price),

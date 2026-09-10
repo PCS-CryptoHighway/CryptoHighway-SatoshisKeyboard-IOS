@@ -29,7 +29,7 @@ struct PnlInfoCard: View {
 
     private var valueColor: Color {
         guard let signal, signal != 0 else { return .colorTextDark }
-        return signal < 0 ? .brandRed : .brandGreen
+        return signal < 0 ? Color.brandRed : Color.brandGreen
     }
     var body: some View {
         VStack(alignment: .leading) {

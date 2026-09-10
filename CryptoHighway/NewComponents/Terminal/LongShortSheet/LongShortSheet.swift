@@ -198,7 +198,7 @@ struct LongShortSheet: View {
             // AYNI. Trading-standard renk korunur: LONG (green) / SHORT (red).
             CustomButton(
                 title: orderVM.isLoadingCreate ? "..." : (isShort ? "SHORT" : "LONG"),
-                bgColor: isShort ? .brandRed : .brandGreen,
+                bgColor: isShort ? Color.brandRed : Color.brandGreen,
                 textColor: .colorTextDark,
                 cornerRadius: 12
             ) {

@@ -206,7 +206,7 @@ struct WorldChatView: View {
             CustomButton(
                 title: AppLocale.t("chat.action.block"),
                 bgColor: .colorSurfaceDark,
-                textColor: .brandRed,
+                textColor: Color.brandRed,
                 action: {
                     vm.engelle(userId: m.senderId)
                     secilenMesaj = nil

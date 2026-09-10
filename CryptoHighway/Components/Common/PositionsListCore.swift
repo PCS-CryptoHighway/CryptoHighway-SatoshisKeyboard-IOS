@@ -34,7 +34,7 @@ struct PositionsListCore: View {
                     sideColor: resolveDirection(
                         direction: position.direction,
                         side: position.side
-                    ).isShort ? .brandRed : .brandGreen,
+                    ).isShort ? Color.brandRed : Color.brandGreen,
                     // 2026-05-11 — Backend snapshot. Null ise legacy pozisyon
                     // (migration öncesi açılmış); PositionsCard "Nx side"
                     // fallback'ine düşer (sahte tier üretmez).

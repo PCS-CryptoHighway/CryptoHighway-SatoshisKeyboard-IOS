@@ -101,8 +101,8 @@ struct ActivityPnl: View, Equatable {
         } else {
             let color: Color =
                 value < 0
-                ? .brandRed
-                : (value > 0 ? .brandGreen : .colorTextMutedDark2)
+                ? Color.brandRed
+                : (value > 0 ? Color.brandGreen : .colorTextMutedDark2)
             // 🔴 PnL ARTIK KISALTILMIYOR — FACT-BALANCE (2026-08-21).
             //
             // Buradaki çip 2026-05-02'de `formatToShortNumber`a bağlanmıştı

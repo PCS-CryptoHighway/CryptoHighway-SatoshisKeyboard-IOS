@@ -65,7 +65,7 @@ struct PositionsCard: View {
     }
 
     private var pnlPercentColor: Color {
-        isLoss ? .brandRed : .brandGreen
+        isLoss ? Color.brandRed : Color.brandGreen
     }
 
     // Living Position Card — açık pozisyon canlı bir savaşçı: PnL%'e göre kenar
@@ -90,7 +90,7 @@ struct PositionsCard: View {
     /// ENGRAVE tek-atış ikon morph state'i (repeatForever YOK; snap-back Transaction'lı).
     @State private var etched = false
     private var edgeAccent: Color {
-        if isLoss { return .brandRed }
+        if isLoss { return Color.brandRed }
         return IdentitySet(rawValue: wornRaw)?.accent ?? .colorPrimary1
     }
 

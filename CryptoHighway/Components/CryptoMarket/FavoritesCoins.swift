@@ -73,7 +73,7 @@ struct FavoritesRow<PriceContent: View>: View {
                     Text(pnl)
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(
-                            pnl.hasPrefix("-") ? .brandRed : .brandGreen
+                            pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen
                         )
                         .contentTransition(.numericText())
                 }

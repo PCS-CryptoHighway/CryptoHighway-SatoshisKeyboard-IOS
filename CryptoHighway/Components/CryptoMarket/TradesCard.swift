@@ -53,7 +53,7 @@ struct TradesCard: View {
     }
 
     private var pnlPercentColor: Color {
-        isLoss ? .brandRed : .brandGreen
+        isLoss ? Color.brandRed : Color.brandGreen
     }
 
     /// 2026-05-11 — History card closeReason badge. Backend
@@ -67,7 +67,7 @@ struct TradesCard: View {
     private var closeReasonBadge: (text: String, color: Color)? {
         switch closeReason {
         case "LIQUIDATION":
-            return ("Liquidated", .brandRed)
+            return ("Liquidated", Color.brandRed)
         case "TAKE_PROFIT":
             return ("TP", .brandAmber)
         case "STOP_LOSS":
@@ -115,7 +115,7 @@ struct TradesCard: View {
     /// kâr = doktrin accent'i, zarar = kırmızı.
     private var edgeAccent: Color? {
         guard let worn = IdentitySet(rawValue: wornRaw)?.accent else { return nil }
-        return isLoss ? .brandRed : worn
+        return isLoss ? Color.brandRed : worn
     }
 
 

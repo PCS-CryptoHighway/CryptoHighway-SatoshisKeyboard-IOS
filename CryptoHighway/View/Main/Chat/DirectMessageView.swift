@@ -240,7 +240,7 @@ struct DirectMessageView: View {
             CustomButton(
                 title: AppLocale.t("chat.action.block"),
                 bgColor: .colorSurfaceDark,
-                textColor: .brandRed,
+                textColor: Color.brandRed,
                 action: {
                     secilenMesaj = nil
                     // ⚠ ENGELLEME SOHBETİ KAPATIR — ekranda kalan geçmiş
