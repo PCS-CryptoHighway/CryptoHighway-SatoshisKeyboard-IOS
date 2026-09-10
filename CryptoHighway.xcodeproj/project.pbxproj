@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		0414D9E72EF12CE100D7891B /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 0414D9E62EF12CE100D7891B /* Kingfisher */; };
+		041E1E832F18C0A80000ADA6 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 041E1E822F18C0A70000ADA6 /* StoreKit.framework */; };
 		041FE73F2ED4894200B379DB /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 041FE73E2ED4894200B379DB /* GoogleSignIn */; };
 		041FE7412ED4894200B379DB /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 041FE7402ED4894200B379DB /* GoogleSignInSwift */; };
 		0424189F2ECAFF53007AF850 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 0424189E2ECAFF53007AF850 /* FirebaseMessaging */; };
@@ -73,6 +74,7 @@
 				044341512E60931B00E8549E /* FirebaseAuth in Frameworks */,
 				044341552E60931B00E8549E /* FirebaseStorage in Frameworks */,
 				041FE73F2ED4894200B379DB /* GoogleSignIn in Frameworks */,
+				041E1E832F18C0A80000ADA6 /* StoreKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -209,7 +211,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = "CryptoHighway/CryptoHighway-Anatomi.entitlements";
+				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 363;
@@ -220,7 +222,7 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CryptoHighway/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "CH Anatomi";
+				INFOPLIST_KEY_CFBundleDisplayName = CryptoHighway;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.educational-games";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -236,7 +238,7 @@
 				);
 				MARKETING_VERSION = 1.2;
 				OTHER_LDFLAGS = "";
-				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway.anatomi;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -250,7 +252,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = "CryptoHighway/CryptoHighway-Anatomi.entitlements";
+				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 363;
@@ -261,7 +263,7 @@
 				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CryptoHighway/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = "CH Anatomi";
+				INFOPLIST_KEY_CFBundleDisplayName = CryptoHighway;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.educational-games";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -277,7 +279,7 @@
 				);
 				MARKETING_VERSION = 1.2;
 				OTHER_LDFLAGS = "";
-				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway.anatomi;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
