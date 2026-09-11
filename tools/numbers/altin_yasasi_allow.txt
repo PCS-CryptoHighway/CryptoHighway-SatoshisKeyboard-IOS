@@ -151,3 +151,13 @@ KAZANILDI | Components/Inventory/HaritaKarti.swift | HaritaRenkKanunu | 0,0,6 | 
 KAZANILDI | Components/Inventory/HaritaKarti.swift | HaritaKartiGorunumu | 0,0,1 | `rol == .brandGold` karşılaştırması — renk değil ROL dalı: ilk ödeme satırından önceki hairline ayırıcının yeri. Altın token burada geçmez, enum dalı geçer.
 KAZANILDI | Components/Inventory/HaritaKarti.swift | HaritaOkumaNotu | 0,0,2 | Nöbetin tip çapası dosya sonundaki `#Preview` fikstürünü son tipe yazar: iki `renkRolu: "brandGold"` sunucunun ham değerini yankılayan ÖNİZLEME verisi. `HaritaOkumaNotu` gövdesinde altın YOK (düşüş notu brandCyan).
 KAZANILDI | Model/EnvanterHaritasi.swift | HaritaRenkRolu | 0,0,1 | Sunucunun `RenkRolu` birliğinin aynası: `case brandGold` — kazanım yolu. `coz` bilinmeyeni `.notr`a düşürür (fail-closed): satın alınana kanıt giydirilmez.
+
+# ── kavsak-sinavi (THE TOLL AHEAD, 2026-09-11 · hat 21.6) ───────────────────
+# Kavşak sınavının LFA yüzündeki kartı. Çekirdek SAF: SwiftUI yok, tint yok,
+# yüzey yok — token yalnız bir STRING olarak taşınır ve TEK yerden kurulur.
+KAZANILDI | Components/LFAGame/TollTrial/TollAheadCekirdegi.swift | TollAheadCekirdegi | 0,0,1 | `static let kazanimTokeni = "brandGold"` ve tek kurulum noktasi `if case .gecildi = hal { token = kazanimTokeni } else { token = notrToken }` — altin YALNIZ sinavi GECMIS hale vurur; kalan/park/yasadisi halleri `colorTextMutedDark2`ye duser (fail-closed). `tierPremium` bu dosyada HIC gecmez: premium serit kavsagin parcasi degil, dolayisiyla kartinda da yeri yok. Nobet: tools/numbers/kavsak_sinavi_icerik_guard.py K8 (+ mutasyon M10 bu kapiyi kirar).
+
+# ── kilit-anahtar-agi (THE WAY IN, 2026-09-11 · hat 21.6) ───────────────────
+# Kilit/anahtar ağının saf çekirdeği. SwiftUI yok, tint yok, yüzey yok: token
+# yalnız bir STRING olarak taşınır ve TEK yerden kurulur.
+KAZANILDI | Components/KeyNetwork/KilitAgiCekirdegi.swift | KilitAgiCekirdegi | 0,0,1 | `static let tokenKazanilmis = "brandGold"` ve tek kurulum noktasi `token(durum:koken:)`: altin YALNIZ `durum == .acik && koken == .kazanilmis` dalina vurur. Abonelik/paketle TESLIM EDILEN kopya `kervanAltini`ye, kilitli satir `brandMuted`a duser (fail-closed) — `.teslimEdilmis` icin brandGold donduren bir DAL YOKTUR. Nobet: tools/numbers/kilit_anahtar_agi_icerik_guard.py YASA-9 (+ mutasyon M10/M11 bu kapiyi kirar).

@@ -83,5 +83,9 @@ def main():
     return 0 if all(sonuc) and rc == 0 and ayni else 1
 
 
+# ⚠ KEŞİF DESENİ TAŞIMAZ: `sys.exit(main())` tek parça yazılırsa `tools/nobetler.sh` bu
+# betiği NÖBET sanır ve paralel suitte kaynak ağacını oyar (emsal: odul_seridi_mutasyon.py).
+# Elle koşum:  python3 tools/numbers/hitch_adresi_mutasyon.py
 if __name__ == "__main__":
-    sys.exit(main())
+    _kod = main()
+    sys.exit(_kod)
