@@ -59,7 +59,11 @@ shopt -s nullglob
 declare -a KESFEDILEN=()
 declare -a YARDIMCI=()
 while IFS= read -r g; do
-  if grep -q 'sys\.exit(main())' "$g" 2>/dev/null; then
+  # 🔴 YORUM KODU TAKLİT EDER (2026-09-11, dördüncü ısırış): desen bir YORUMDA geçtiği için
+  # iki mutasyon koşusu (unvan_muhru · hitch_adresi) "nöbet sanıldı" diye suiti kırmızı yaktı —
+  # oysa ikisi de deseni BİLEREK parçalamış, yalnız gerekçesinde ADIYLA anmıştı. Keşif artık
+  # yorum satırlarını saymaz: desen, satırda `#` ÖNCESİNDE geçmek zorunda.
+  if grep -q '^[^#]*sys\.exit(main())' "$g" 2>/dev/null; then
     KESFEDILEN+=("$g")
   else
     YARDIMCI+=("$g")
