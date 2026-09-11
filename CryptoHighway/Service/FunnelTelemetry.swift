@@ -320,6 +320,13 @@ enum AuthOutcome: String {
     case enter
     case ok
     case blocked
+    /// Oyuncunun KENDİ kararı — sheet'i kapattı. Arıza değildir ama ÖLÇÜLMELİDİR:
+    /// vazgeçen oyuncuyla düşen giriş aynı sayıya düşerse ikisi de görünmez olur.
+    case cancel
+    /// Giriş DÜŞTÜ. 2026-09-11 ölçümüne kadar bu sonuç YOKTU ve başarısız her
+    /// giriş huniden sessizce siliniyordu: `oauth` 129 `enter` / 0 `ok` görünüyor,
+    /// 121 hata AYRI bir kanalda yaşıyordu ve ikisi eşleşmiyordu.
+    case fail
 }
 
 final class FunnelTelemetry {

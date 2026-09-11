@@ -165,7 +165,14 @@ final class AuthTelemetry {
         provider: String? = nil,
         extra: [String: String] = [:]
     ) {
-        guard !AuthTelemetry.isUserCancellation(error) else { return }
+        guard !AuthTelemetry.isUserCancellation(error) else {
+            // İPTAL DE BİR SONUÇTUR. Buraya kadar `auth_fail` yazılmıyordu
+            // (doğru: iptal arıza değil) ama huniye de HİÇBİR ŞEY yazılmıyordu
+            // ve adım `enter`de asılı kalıyordu. Vazgeçen oyuncu ile düşen
+            // giriş aynı sessizliğe düşerse ikisi de görünmez olur.
+            FunnelTelemetry.shared.authStep(step, .cancel, provider: provider)
+            return
+        }
         let classified = AuthTelemetry.classify(error)
         report(
             step,
@@ -186,6 +193,11 @@ final class AuthTelemetry {
         extra: [String: String] = [:]
     ) {
         let safeCode = AuthTelemetry.sanitize(code)
+        // HUNİYİ KAPAT. Her gerçek hata bu fonksiyondan geçer (sekiz giriş
+        // fonksiyonunun sekizinde de çağrılıyor — ölçüldü), bu yüzden sonuç
+        // BURAYA yazılır: dağınık `catch` bloklarına serpiştirilen emisyon
+        // unutulabilir, boğaz noktası unutulamaz.
+        FunnelTelemetry.shared.authStep(step, .fail, provider: provider)
         var meta: [String: String] = [
             "event": "auth_fail",
             "step": step.rawValue,

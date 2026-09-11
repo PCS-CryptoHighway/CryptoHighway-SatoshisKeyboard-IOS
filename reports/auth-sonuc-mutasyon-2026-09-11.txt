@@ -1,0 +1,10 @@
+M0 (temiz)                                          exit=0  ✅ GİRİŞ SONUCU — sonuç kümesi 5 (blocked cancel enter fail ok) · iptal yazıl
+✅ MA1 · `case cancel` sökülür                          exit=1 (beklenen ≠0)  ✕ Y1 · `AuthOutcome` `cancel` taşımıyor — o sonuç YAZILAMAZ, yani o 
+✅ MA2 · `case fail` sökülür                            exit=1 (beklenen ≠0)  ✕ Y1 · `AuthOutcome` `fail` taşımıyor — o sonuç YAZILAMAZ, yani o hâ
+✅ MA3 · iptal dalındaki .cancel sökülür                exit=1 (beklenen ≠0)  ✕ Y2 · iptal dalı `.cancel` YAZMIYOR — vazgeçen oyuncu ile düşen gir
+✅ MA4 · boğazdaki .fail sökülür                        exit=1 (beklenen ≠0)  ✕ Y3 · boğaz noktası `.fail` YAZMIYOR — her hata huniden sessizce dü
+✅ MA5 · kapanışsız YENİ giriş adımı eklenir            exit=1 (beklenen ≠0)  ✕ Y4 · `Service/_MutasyonSessizAdim.swift` `.enter` yazıyor ama ne t
+✅ MA6 · tarayıcı kökü bozulur (vakum)                  exit=1 (beklenen ≠0)  ✕ Y1 · `AuthOutcome` bulunamadı — sonuç sözlüğü yok
+✅ KONTROL · yasakları ANAN yorum eklenir               exit=0 (beklenen 0)  ✅ GİRİŞ SONUCU — sonuç kümesi 5 (blocked cancel enter fail ok) · ipt
+
+GERİ → M0 exit=0 · üç dosya bire bir + sahte dosya silindi: True
