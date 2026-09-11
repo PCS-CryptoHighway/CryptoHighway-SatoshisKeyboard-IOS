@@ -10,20 +10,40 @@
 //  patlama yok. Burada bir KAYIT vardır. Kazanım bir andan bir mülke ancak
 //  YAZILDIĞINDA döner — bu ekran o yazının kendisidir.
 //
+//  ═══ PERDEYİ PARMAK AÇAR, SAAT DEĞİL ═════════════════════════════════════
+//  İ1 sentezinin ③. boşluğu: bu oyunda ödülü açan el DAİMA SAATTİ. Bu perde
+//  yalnız oyuncunun dokunuşuyla açılır ve içinde HİÇBİR zamanlayıcı yoktur
+//  (`asyncAfter` nöbetle yasak). Oyuncu kendi kazandığının seyircisi değil,
+//  okuyucusudur.
+//
 //  ═══ ⚠ CÜMLEYİ SUNUCU KURAR ══════════════════════════════════════════════
 //  `kaynakEtiketi` sunucunun `sourceLabel` alanıdır ve OLDUĞU GİBİ basılır.
 //  İstemci burada etiket ÜRETMEZ, birleştirmez, güzelleştirmez. Etiket
 //  yoksa yerine bir cümle UYDURULMAZ — eksikliğin kendisi yazılır.
+//  KAYIT satırı (`KokenKanali.sicilSatiri`) bir etiket DEĞİL, kanalın kendi
+//  doktrin cümlesidir; envanter sahnesiyle aynı cümle, tek kaynaktan.
+//
+//  ═══ ETİKET METİN DEĞİL KAPI OLUR ════════════════════════════════════════
+//  İ1 `envanter-kullanimi` hükmü: "kökene dokununca oyuncu o alt sisteme
+//  gider" — reklam panosu tam burada doğar. Kapı haritası TEK YERDE
+//  (`KokenKapisi.yurut`); bu perde rota BİLMEZ, yalnız kendisine verilen
+//  kapıyı yürütür. Kapı `.yok` ise (etkinlik: on bin koltuk, kapıda bir kez)
+//  düğme ÇİZİLMEZ — kapalı kapıya düğme koymak ölü varıştır; yerine kapının
+//  arkada kaldığı yazılır.
 //
 //  ═══ HAREKET ─ SIFIR ═════════════════════════════════════════════════════
 //  Bu perdenin İÇİNDE animasyon YOKTUR. Tek hareket sistemin kendi sheet
 //  sunumudur. Sebep: perde zaten bir varış; içine ikinci bir varış koymak
-//  aynı jesti iki kez çalmaktır (RDL yasası 2) ve ölçülmemiş bir maliyettir.
+//  aynı jesti iki kez çalmaktır (RDL yasası 2) ve ölçülmemiş bir maliyettir
+//  (taban: `karne/perf-taban-2026-08-22/OLCUM.md` — KAPI-1 kırmızı, itilen
+//  ekranlar için örnek yok).
 //
 import SwiftUI
 
 struct SicilDetaySheet: View {
     let satir: SicilSatiri
+    /// Kanalın kapısı — `nil` ise kapı arkada kalmıştır ve düğme çizilmez.
+    let kapiyaGit: (() -> Void)?
     let kapat: () -> Void
 
     var body: some View {
@@ -33,6 +53,12 @@ struct SicilDetaySheet: View {
             alan(
                 etiket: SicilMetin.t("sicil.detail.proof"),
                 deger: SicilMetin.t(satir.hat.adKey),
+                kanit: true
+            )
+
+            alan(
+                etiket: SicilMetin.t("sicil.detail.record"),
+                deger: satir.hat.kanal.sicilSatiri,
                 kanit: true
             )
 
@@ -61,6 +87,8 @@ struct SicilDetaySheet: View {
             if satir.yaldizli {
                 yaldizBlogu
             }
+
+            kapiBlogu
 
             Text(SicilMetin.t("sicil.mantra"))
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
@@ -115,6 +143,43 @@ struct SicilDetaySheet: View {
             Text(deger)
                 .font(.inter(normalize(14), weight: .semibold))
                 .foregroundStyle(kanit ? Color.brandGold : Color.brandMuted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// KANALIN KAPISI — açıksa düğme (≥44pt, VoiceOver'a DÜĞME), kapalıysa
+    /// kapının arkada kaldığı cümle. Üçüncü hâl yok: kapalı kapıya düğme
+    /// konmaz, açık kapı cümleyle geçiştirilmez.
+    @ViewBuilder
+    private var kapiBlogu: some View {
+        if let kapiyaGit {
+            Button {
+                hapticFeedback()
+                kapiyaGit()
+            } label: {
+                HStack(spacing: normalizeWidth(8)) {
+                    Image(systemName: satir.hat.glif)
+                        .font(.system(size: normalize(11), weight: .bold))
+                    Text(SicilMetin.t(satir.hat.kapiKey))
+                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                        .tracking(1.2)
+                }
+                .foregroundStyle(Color.brand)
+                .padding(.horizontal, normalizeWidth(14))
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(8))
+                        .stroke(Color.brand.opacity(0.35), lineWidth: 1)
+                )
+            }
+            .buttonStyle(ScaleButtonStyle())
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(SicilMetin.t(satir.hat.kapiKey))
+            .accessibilityHint(satir.hat.kanal.sesliIpucu)
+        } else {
+            Text(SicilMetin.t("sicil.detail.closed"))
+                .font(.inter(normalize(12), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

@@ -21,6 +21,10 @@ struct Inventory: View {
     @EnvironmentObject var coachmark: TutorialCoordinator
     // K5 — tier merdiveni rehberi (summaryHeader ⓘ → TierSystemTutorialView).
     @State private var showTierGuide = false
+    // F21.6 (2026-09-10) — ENVANTER HARİTASI deposu: düşük frekanslı, TTL'li
+    // okuma (`fetchIfStale` deseni). Kartlar SUNUCUDAN gelir; iOS kanal
+    // listesi KURMAZ (`Model/EnvanterHaritasi.swift` başlığı).
+    @StateObject private var harita = EnvanterHaritasiStore()
 
     // 2026-07-21 — Koleksiyon presence (MLBB koleksiyon bağı): kuşanılan
     // doktrin envanteri "aydınlatır". Kuşanılmamışsa nötr/sessiz — mevcut
@@ -201,7 +205,7 @@ struct Inventory: View {
                         LazyVStack(spacing: normalizeHeight(8)) {
                             inventoryEmptyState
                             codexSection
-                            remainingCatalogSection
+                            remainingCatalogSection  // F21.6 — harita; düşüşte kilitli ızgara
                         }
                         .padding(.top, normalizeHeight(4))
                         .padding(.bottom, normalizeHeight(60))
@@ -220,6 +224,8 @@ struct Inventory: View {
             // İ3 — düşük frekanslı, TTL'li: `fetchIfStale` deseni
             // (`PulseLedger`/`CosmeticViewModel` emsali).
             userVM.getItemCatalogIfStale()
+            // F21.6 — harita da aynı ritimle okunur (5 dk TTL; düşüş dürüst).
+            harita.oku()
             if !entered {
                 withAnimation(.easeOut(duration: 0.5)) { entered = true }
             }
@@ -426,7 +432,7 @@ struct Inventory: View {
                 // kalem) kapsıyordu; ölçüldü: medyan oyuncu kataloğun
                 // %24'ünü görüyordu (10/41), kalanı hiçbir yerde
                 // adı geçmiyordu. Aynı dil, tam kapsam.
-                remainingCatalogSection  // İÇ-A1 kuyruğu
+                remainingCatalogSection  // İÇ-A1 kuyruğu · F21.6 — harita; düşüşte kilitli ızgara
             }
             .padding(.top, normalizeHeight(4))
             .padding(.bottom, normalizeHeight(60))
@@ -561,6 +567,13 @@ struct Inventory: View {
                 )
                 .frame(height: 1)
 
+            // LINE DEPTH (21.6 · hat-ocagi, 2026-09-10) — koleksiyon ekseninin
+            // yanına YATIRIM ekseni: hattın zincir toplamı → düğüm → kademe,
+            // tavan streak'ten. Yeni ekran AÇILMAZ (0 dokunuş; katkı listesi
+            // tek dokunuşla yerinde açılır). Hareket YOK (ölçüm borcu, taban
+            // kırmızı). Nöbet: tools/numbers/hat_ocagi_guard.py Y8.
+            LineDepthRail(hat: set, items: userVM.userItems)
+
             // Edinme köprüsü — DÜRÜST kaynak + yakınlık. Eksik sette silüetler
             // LFA drop'undan gelir (doğrulanmış tek gerçek kaynak; sahte
             // satın-alma yolu YOK). 3-4/5'te CharacterHeroCard köprü diliyle
@@ -595,7 +608,33 @@ struct Inventory: View {
         .padding(.vertical, normalizeHeight(4))
     }
 
-    // MARK: - Catalog (İ3, 2026-08-24) — CODEX'in kalan kataloğu
+    // MARK: - HARİTA (F21.6, 2026-09-10) — kataloğun yerine; düşüşte katalog
+
+    /// Sarf kodları — `itemCatalog`tan TÜRETİLİR; GOLD/scroll literali YOK.
+    /// Evren kuralı `HaritaBolumuHesap.evren` (doktrin + sarf dışarıda).
+    private var sarfKodlari: Set<String> {
+        Set(userVM.itemCatalog.filter(\.consumable).map(\.itemCode))
+    }
+
+    /// KALAN KATALOG = HARİTA. Okunduysa harita (kanallar sunucudan, sahip
+    /// olunmayan kart şartını söyler); okunamadıysa eski kilitli ızgara + bunu
+    /// SÖYLEYEN not. Düşüş dürüsttür, sessiz değil (`EnvanterHaritasiStore`).
+    /// Ad korundu: `kilitli_vitrin_guard` iki kapıyı bu sembolün çağrı
+    /// yerlerinden ölçer (boş envanter dalı + süzgeç kuyruğu); ızgara artık
+    /// `lockedCatalogGrid`, kapılar aynı yerde açık.
+    @ViewBuilder
+    private var remainingCatalogSection: some View {
+        if let kartlar = harita.kartlar {
+            HaritaBolumu(kartlar: kartlar, doktrinKodlari: doktrinCodes, sarfKodlari: sarfKodlari)
+        } else {
+            if harita.basarisiz {
+                HaritaOkumaNotu { harita.oku(zorla: true) }
+            }
+            lockedCatalogGrid
+        }
+    }
+
+    // MARK: - Catalog (İ3, 2026-08-24) — CODEX'in kalan kataloğu (düşüş yolu)
 
     /// Doktrin setlerine ait KODLAR — bunlar zaten `codexSection`de
     /// gösteriliyor; burada TEKRAR edilmez (çifte-sayım = çifte-vitrin).
@@ -619,7 +658,7 @@ struct Inventory: View {
     }
 
     @ViewBuilder
-    private var remainingCatalogSection: some View {
+    private var lockedCatalogGrid: some View {
         let locked = lockedCatalogItems
         if !locked.isEmpty {
             VStack(alignment: .leading, spacing: normalizeHeight(10)) {

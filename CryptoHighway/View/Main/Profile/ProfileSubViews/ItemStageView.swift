@@ -313,7 +313,22 @@ struct ItemStageView: View {
 
     // MARK: - Bottom Panel (mono sicil bandı + inscription)
 
+    /// Bant KÜNYE ile uzadı (2026-09-10): dört hücre + köken + üç blok +
+    /// inscription bir kısa ekrana sığmayabilir. `ViewThatFits` sığdığı sürece
+    /// eski yerleşimi AYNEN korur (sahne kompozisyonu değişmez); sığmadığı
+    /// ekranda yalnız bant kaydırılır — sahne ve aksiyon bandı yerinde durur.
+    /// Kaydırma bir ScrollView'dur, yeni animasyon DEĞİLDİR; tek-atış giriş
+    /// (`bandIn`) dış sarmalayıcıda kalır ve her iki dalı da kapsar.
     private var bottomPanel: some View {
+        ViewThatFits(in: .vertical) {
+            sicilBandi
+            ScrollView(showsIndicators: false) { sicilBandi }
+        }
+        .opacity(bandIn ? 1 : 0)
+        .offset(y: bandIn ? 0 : normalizeHeight(10))
+    }
+
+    private var sicilBandi: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(10)) {
             HStack(spacing: normalizeWidth(8)) {
                 // ZERO LAW (Doktrin 2. Kural) — tükenmiş relic "×0" basmaz.
@@ -352,21 +367,27 @@ struct ItemStageView: View {
                 }
             }
 
-            // ═══ ETKİ (2026-09-09) ═══════════════════════════════════════
-            // 🔴 BANT SİCİLİ SAYIYORDU, ETKİYİ HİÇ: OWNED · LEVEL · MASTERY ·
-            // FORGED · GILDED — beşi de "ne kadar / ne zaman", biri bile
-            // "NE YAPIYOR" demiyordu. Oyuncu bir Master eşyasının seviyesini
-            // görüyor ama o seviyenin oyunda karşılığını hiçbir yerde
-            // göremiyordu.
+            // ═══ KÜNYE — ÜÇ BLOK (2026-09-10) — ETKİ hücresinin HALEFİ ═════
+            // 2026-09-09'da bant "NE YAPAR" demeyi öğrendi (ETKİ hücresi: sekiz
+            // taslaktan iOS motoruna bağlı üçü). Künye o cümlenin halefidir:
+            // ① IN PLAY sekiz dalın sekizini SUNUCU motorundan yankılar (skor
+            // sunucuda: lfa.socket → LFAService → lfa.redis), dalsız eşyada
+            // dürüst sessizlik · ② THE LADDER (dört basamak, kilitli olan da
+            // şartıyla; sayılar Reforge önizlemesinden OKUNUR) · ③ IN HAND
+            // (kopya · yakılınca ne olur · set yeri · daha fazlası nereden).
             //
-            // ⚠ Sayı OKUNUR, üretilmez (`computeStat` LFA mekaniğidir,
-            // DONUK). Motora bağlı olmayan taslakta hücre HİÇ çizilmez.
-            if let taslak = ItemBlueprint.from(itemCode: item.itemCode),
-               let etki = taslak.statMetni(level: item.level) {
-                HStack(spacing: normalizeWidth(8)) {
-                    statCell(taslak.statLabel.uppercased(), etki)
-                }
-            }
+            // ⚠ ETKİ hücresi BİLEREK ÇİZİLMİYOR: aynı ekranda iki "ne yapar"
+            //   grameri yaşamaz — ve OMEGATSU'da iki sayı AYRIŞIRDI (iOS
+            //   taslağı 1+level, sunucu motoru max(1, level); bulgu ana oturuma
+            //   raporlandı, LFA DONUK, sayı DEĞİŞTİRİLMEDİ). Taslağın
+            //   `statLabel` okuyucuları Reforge ve Anteroom'da duruyor
+            //   (kazanc_beyani_guard Y2 yeşil kalır).
+            //
+            // ⚠ Sayı OKUNUR, üretilmez: künye hiçbir formül hesaplamaz; sunucu
+            //   cevap vermezse susar. Kaynak/nöbet:
+            //   Components/Inventory/KunyeUcBlok.swift ·
+            //   tools/numbers/kunye_uc_blok_guard.py (Y11: monte + tek gramer).
+            KunyeUcBlok(item: item)
 
             // ═══ KÖKEN (2026-09-10) ══════════════════════════════════════
             // 🔴 BANT NE KADAR · NE ZAMAN · NE YAPAR diyordu; NEREDEN GELDİ
@@ -427,8 +448,6 @@ struct ItemStageView: View {
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.bottom, normalizeHeight(24))
-        .opacity(bandIn ? 1 : 0)
-        .offset(y: bandIn ? 0 : normalizeHeight(10))
     }
 
     private func statCell(_ label: String, _ value: String, accent: Color? = nil) -> some View {

@@ -4,6 +4,10 @@ struct LeaderBoardListView: View {
     @EnvironmentObject var leaderBoardVM: LeaderBoardViewModel
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
+    /// THE WITNESS (F21.6) — yaprağa açıkça geçilir (sheet ortamı miras
+    /// almaz; `Avatar` bunu ister). Zaten ağaçta var: satırdaki `Avatar` onu
+    /// bugün de okuyor.
+    @EnvironmentObject var userVM: UserViewModel
     let module: LBModule
 
     // Görsel tur 2026-08 — 3 satırlık listede panel tüm ekran boyu koyu boşluk
@@ -11,6 +15,11 @@ struct LeaderBoardListView: View {
     // içeriğe sarılır (içerik ekranı aşarsa maxHeight zaten parent'ta kırpılır
     // ve scroll aynen çalışır). Uydurma dolgu/sayı YOK — salt layout.
     @State private var listContentHeight: CGFloat = 0
+
+    /// THE WITNESS (F21.6, 2026-09-10) — dokunulan satırın vitrini. TEK modal
+    /// yuvası (`sheet_zinciri_guard`: bir tip, bir yuva); `nil` = kapalı.
+    /// Çapa `username` — ham `userId` yaprağa hiç girmez.
+    @State private var seyirciHedefi: WitnessTarget? = nil
 
     /// leaderboard-identity — bu satır oyuncunun kendisi mi? id ya da username
     /// (case-insensitive) eşleşir. Yalnız kendi satırını vurgulamak için.
@@ -158,23 +167,37 @@ struct LeaderBoardListView: View {
                                 id: \.element.id
                             ) { index, row in
                                 let rank = index + 1
-                                RankUserScore(
-                                    rank: rank,
-                                    name: row.name,
-                                    username: row.username,
-                                    avatarUrl: row.avatarUrl,
-                                    score: formatScore(row.score),
-                                    identityBadges: row.identityBadges,
-                                    identityTitle: row.identityTitle,
-                                    // 21.6 — kökeni SUNUCU söyler; alan
-                                    // gelmezse `false` (kanıt uydurulmaz).
-                                    identityTitleEarned: row.identityTitleEarned == true,
-                                    vipTier: row.vipTier,
-                                    vipColor: row.vipColor,
-                                    vipFrameMotif: row.vipFrameMotif,
-                                    orderCrests: row.orderCrests,
-                                    isCurrentUser: isSelf(row)
-                                )
+                                // THE WITNESS (F21.6, 2026-09-10) — satır artık bir
+                                // KAPI: dokunuş o oyuncunun vitrinini açar
+                                // (`GET /showcases/:username`). Yeni kolon YOK, yeni
+                                // ikon YOK, LFA'ya temas YOK; satırın görünümü
+                                // `RankUserScore` olarak birebir aynı kalır.
+                                // `Button` → VoiceOver "düğme" der; etiket satırın kendi
+                                // metinlerinden birleşir (sıra · ad · skor), ipucu eklenir.
+                                Button {
+                                    hapticFeedback()
+                                    seyirciHedefi = WitnessTarget(username: row.username)
+                                } label: {
+                                    RankUserScore(
+                                        rank: rank,
+                                        name: row.name,
+                                        username: row.username,
+                                        avatarUrl: row.avatarUrl,
+                                        score: formatScore(row.score),
+                                        identityBadges: row.identityBadges,
+                                        identityTitle: row.identityTitle,
+                                        // 21.6 — kökeni SUNUCU söyler; alan
+                                        // gelmezse `false` (kanıt uydurulmaz).
+                                        identityTitleEarned: row.identityTitleEarned == true,
+                                        vipTier: row.vipTier,
+                                        vipColor: row.vipColor,
+                                        vipFrameMotif: row.vipFrameMotif,
+                                        orderCrests: row.orderCrests,
+                                        isCurrentUser: isSelf(row)
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityHint(AppLocale.t("witness.a11y.hint"))
                                 .onAppear {
                                     if index == leaderBoardVM.items.count - 1 {
                                         leaderBoardVM.loadMore()
@@ -209,6 +232,14 @@ struct LeaderBoardListView: View {
             )
             .padding(.bottom, normalizeHeight(35))
             .padding(.horizontal, normalizeWidth(16))
+        }
+        // THE WITNESS — bu tipin TEK modal yuvası (sheet_zinciri_guard).
+        // ⚠ Sheet ortamı MİRAS ALMAZ — `Avatar` için userVM, kapılar için
+        // router açıkça geçilir (Friends.swift'teki emsalle aynı).
+        .sheet(item: $seyirciHedefi) { hedef in
+            WitnessSheet(username: hedef.username)
+                .environmentObject(userVM)
+                .environmentObject(router)
         }
     }
 

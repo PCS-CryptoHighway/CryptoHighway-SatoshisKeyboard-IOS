@@ -133,6 +133,17 @@ final class FPSMonitor: ObservableObject {
     /// Bir önceki karenin ilan ettiği teslim tarihi — hitch'in ölçüldüğü çapa.
     private var prevTarget: CFTimeInterval = 0
     private var hitchAccumMs: Double = 0
+    /// 🔴 HITCH'İN ADRESİ (indeks:17.3, 2026-09-11) — `ekran` alanı EMİSYON ANININ ekranıdır;
+    /// 30 sn'lik pencerede oyuncu 3-4 yüzey gezer ve takılma bambaşka birinde olmuş olabilir.
+    /// Ölçüm sebebi göstermiyorsa bir ALARMDIR, ADRES değildir (17.3'ün kendi cümlesi).
+    /// Bu iki defter her takılmayı OLDUĞU ANDAKİ yüzeye yazar: ms toplamı + sayı.
+    /// ⚠ SICAK YOLDA İŞ YOK: sözlüğe yalnız `lateBy > 0` olduğunda dokunulur (takılma nadirdir);
+    /// ekran adı kareden DEĞİL, 0,5 sn'lik pencere başında bir kez `UserDefaults`tan okunur
+    /// (`MainFlowRouter.triggerNavLoading` yazar). Normal karede ek maliyet SIFIR.
+    private var hitchNeredeMs: [String: Double] = [:]
+    private var hitchNeredeSay: [String: Int] = [:]
+    /// Pencere başında tazelenen ekran adı — karede UserDefaults okunmaz.
+    private var suAnkiEkran: String = "kok"
     /// Ölçüm ısınması: İLK pencere tabana KATILMAZ. O pencere aletin kendi
     /// kuruluşunu taşır (UIWindow + UIHostingController ilk layout'u), oyunun
     /// değil; sayılırsa taban kalıcı olarak aletin doğum maliyetine çakılır ve
@@ -185,6 +196,9 @@ final class FPSMonitor: ObservableObject {
         // seansın tabanı, önceki seansın en kötü penceresini miras almamalı.
         prevTarget = 0
         hitchAccumMs = 0
+        hitchNeredeMs = [:]
+        hitchNeredeSay = [:]
+        suAnkiEkran = UserDefaults.standard.string(forKey: "perf.ekran") ?? "kok"
         windowsSeen = 0
         sonGonderimPenceresi = 0
         minFps = 0
@@ -208,6 +222,8 @@ final class FPSMonitor: ObservableObject {
         gonderimHitchSay = 0
         prevTarget = 0
         hitchAccumMs = 0
+        hitchNeredeMs = [:]
+        hitchNeredeSay = [:]
         windowsSeen = 0
         sonGonderimPenceresi = 0
     }
@@ -221,13 +237,21 @@ final class FPSMonitor: ObservableObject {
         // bir ORTALAMA değil, biriktirilen bir borçtur.
         if prevTarget > 0 {
             let lateBy = l.timestamp - prevTarget
-            if lateBy > 0 { hitchAccumMs += lateBy * 1000 }
+            if lateBy > 0 {
+                let ms = lateBy * 1000
+                hitchAccumMs += ms
+                // ADRES: takılma HANGİ yüzeydeyken oldu (17.3). Yalnız takılma karesinde koşar.
+                hitchNeredeMs[suAnkiEkran, default: 0] += ms
+                hitchNeredeSay[suAnkiEkran, default: 0] += 1
+            }
         }
         prevTarget = l.targetTimestamp
 
         let now = l.timestamp
         let span = now - windowStart
         guard span >= 0.5 else { return }
+        // Ekran adı PENCERE BAŞINA bir kez okunur (saniyede iki kez) — kare başına değil.
+        suAnkiEkran = UserDefaults.standard.string(forKey: "perf.ekran") ?? "kok"
         fps = Double(frames) / span
         frameMs = span * 1000.0 / Double(frames)
         expectedFPS = 1.0 / max(l.targetTimestamp - l.timestamp, 1e-6)
@@ -290,6 +314,18 @@ final class FPSMonitor: ObservableObject {
                     // Hitch'in NEREDE olduğunu söyleyen tek alan. Bu olmadan
                     // ölçüm bir alarm, ama bir adres değildir.
                     "ekran": UserDefaults.standard.string(forKey: "perf.ekran") ?? "kok",
+                    // 🔴 HITCH'İN ADRESİ (17.3) — `ekran` emisyon anını, bu alan TAKILMANIN
+                    // KENDİSİNİ söyler: en ağır üç yüzey, "yüzey=toplamMs/adet" biçiminde,
+                    // ms'e göre azalan. Boşsa "yok" yazar — BOŞ DİZE bir ölçüm değil bir
+                    // belirsizliktir ([[feedback-vakum-basari]]: 0 ile 'bakmadım' aynı
+                    // şekle sahip olamaz). Pencere gönderimden sonra SIFIRLANIR.
+                    "hitchNerede": {
+                        let siralı = hitchNeredeMs.sorted { $0.value > $1.value }.prefix(3)
+                        if siralı.isEmpty { return "yok" }
+                        return siralı.map { ad, ms in
+                            "\(ad)=\(Int(ms.rounded()))/\(hitchNeredeSay[ad] ?? 0)"
+                        }.joined(separator: "·")
+                    }(),
                     // 🔴 FAZ — hitch'in NE ZAMAN olduğu (2026-08-24 gerçek prod
                     // ölçümü sonrası eklendi): `settings`in %62'sinde hitch 0
                     // ama en kötüsü 962 ms/s. `w` kümülatif pencere sayısı
@@ -323,6 +359,10 @@ final class FPSMonitor: ObservableObject {
             gonderimHitchMax = 0
             gonderimHitchTop = 0
             gonderimHitchSay = 0
+            // Adres defteri de PENCERE değeridir — sıfırlanmazsa "oturum boyu en ağır
+            // yüzey"e dönüşür ve 112 örneğin 112'sinde aynı adı taşır (aynı kusurun üçüncü ikizi).
+            hitchNeredeMs = [:]
+            hitchNeredeSay = [:]
         }
     }
 }

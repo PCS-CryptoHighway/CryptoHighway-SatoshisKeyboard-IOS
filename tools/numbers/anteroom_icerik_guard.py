@@ -45,6 +45,24 @@ Bu nöbet o cümleyi ÇİVİLER. Denetlediği yüzey:
      YASAK (Reduce Motion kapısını atlar); `repeatForever` varsa aynı dosyada
      `onDisappear` ZORUNLU.
 
+═══ ÜÇ YASA DAHA (2026-09-10 akşam — kısa liste CANLIYA indi) ══════════════
+ Y11 UYDURMA UYUM YOK — "bugünün koşuluna / hedefine UYAR" sınıfı rozet ve
+     cümle YASAK. Ölçüldü: günün operasyonu yalnız `targetScore` +
+     `bonusMultiplier` taşır; modifier id'nin oyun içindeki tek kullanımı bir
+     SF Symbol eşlemesi (DailyChallengeView.iconForModifier). Koşulun MEKANİK
+     EKSENİ yok ⇒ bir eşyanın ona "uyduğu" hiçbir alandan türetilemez;
+     türetilemeyen rozet uydurma sinyaldir (zorluk sahte olamaz).
+     ⚠ "matches this CUT" ihlal DEĞİLDİR: kesik ölçülebilir bir hâldir.
+ Y12 ÇİP ETİKETİ CANLI — `kisa_liste_suzgeci[].etiket_anahtari` her iki
+     Localizable.strings'te (EN+TR) BİR TANIM olarak bulunur. Pending
+     anahtarla çizilen çip ekrana HAM ANAHTAR basar; o çip yaşayamaz.
+ Y13 MÜHÜR ↔ HARİTA ↔ ÇAĞRI — AnteroomGate.swift'teki "MÜHÜRLÜ — ULAŞILAMAZ"
+     mührü, yuzeyler.json'daki `halka: ULASILAMAZ` kaydı ve AnteroomGate
+     tiplerinin klasör DIŞI çağrı sayısı (yorumlar ayıklanmış) ÜÇÜ BİRDEN
+     aynı şeyi söyler. Mühür kalkıp çağıran bağlanmazsa ölü kapı mühürsüz
+     kalır; çağıran bağlanıp mühür kalkmazsa harita yalan söyler. Harita
+     okunamazsa yasa KIRMIZI (bakılmayan yer yeşil sayılmaz).
+
 ═══ MUTASYON KANITI (karne/anteroom/) ══════════════════════════════════════
   MA1 bir kesikten `kanal` silinir                → 🔴 Y1
   MA2 kesiğe `skora_etkisi: "+%10"` yazılır       → 🔴 Y5
@@ -54,6 +72,10 @@ Bu nöbet o cümleyi ÇİVİLER. Denetlediği yüzey:
   MA6 EN dizesinde kesik "THE VOW" olur           → 🔴 Y8
   MA7 TR'den bir anahtar silinir                  → 🔴 Y9
   MA8 dedektör körleştirilir (vakum sınavı)       → 🔴 (yeşil DÖNMEMELİ)
+  MA9 "MEETS TODAY'S TARGET" iki dile geri konur  → 🔴 Y11
+  MA10 çip etiketi olmayan anahtara bağlanır      → 🔴 Y12
+  MA11 mühür silinir, çağıran bağlanmaz           → 🔴 Y13
+  MA12 dışarıdan çağıran eklenir, mühür kalır     → 🔴 Y13
   MK  KONTROL: meşru bir metin düzeltmesi         → 🟢 KALMALI
 """
 import json
@@ -66,6 +88,29 @@ ICERIK = KOK / "ContentPacks/anteroom/anteroom-icerik.json"
 DIZE_EN = KOK / "ContentPacks/anteroom/Anteroom.en.strings.pending"
 DIZE_TR = KOK / "ContentPacks/anteroom/Anteroom.tr.strings.pending"
 SWIFT_DIZIN = KOK / "CryptoHighway/Components/LFAGame/Anteroom"
+KAYNAK_DIZIN = KOK / "CryptoHighway"
+GATE = SWIFT_DIZIN / "AnteroomGate.swift"
+LOCALIZABLE = {
+    "EN": KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings",
+    "TR": KOK / "CryptoHighway/Localization/tr.lproj/Localizable.strings",
+}
+# Anatomi haritası — anatomi_omurga_guard.py ile AYNI kaynak (tek gerçek).
+YUZEYLER = Path.home() / ".claude/plans/piksel/yuzeyler.json"
+
+# Y13 — mühür işareti ve AnteroomGate'in dışarıdan çağrılabilir tipleri.
+MUHUR_ISARETI = "MÜHÜRLÜ — ULAŞILAMAZ"
+GATE_TIPLERI = re.compile(
+    r"\b(AnteroomCut|AnteroomLoadout|AnteroomCutJudge|AnteroomStanding|AnteroomStandingSource|"
+    r"AnteroomStandingGate|AnteroomProgress|AnteroomOperationLine)\b"
+)
+
+# Y11 — uydurma uyum sözlüğü (koşulun mekanik ekseni yok).
+UYDURMA_UYUM = [
+    "meets today", "fits today", "matches today", "suits today", "today's target",
+    "meets the condition", "fits the condition", "matches the condition",
+    "hedefine uyar", "koşuluna uyar", "kosuluna uyar", "koşula uyar", "kosula uyar",
+    "bugüne uyar", "bugune uyar", "bugünün hedefi", "bugunun hedefi",
+]
 
 # Sunucu deposu — iki aday (ana çalışma kopyası + worktree'ler).
 SUNUCU_ADAYLARI = [
@@ -74,7 +119,7 @@ SUNUCU_ADAYLARI = [
 ]
 
 # Kalem taşıyan bölümler — hepsi `kanal` ZORUNLU.
-KALEM_BOLUMLERI = ["mantralar", "okumalar", "gunun_operasyonu", "kesikler", "durus_slotlari"]
+KALEM_BOLUMLERI = ["mantralar", "okumalar", "gunun_operasyonu", "kesikler", "durus_slotlari", "kisa_liste_suzgeci"]
 
 # Y2 — kanal adı → (dosya, ROL deseni). Varlık değil ROL aranır.
 KANAL_KANITI = {
@@ -275,6 +320,69 @@ def kosu():
             if "repeatForever" in kod and "onDisappear" not in kod:
                 ihlaller.append(f"Y10 · {swift.name}: `repeatForever` var ama `onDisappear` YOK")
 
+    # ── Y11 · UYDURMA UYUM YOK ──────────────────────────────────────────
+    # Koşulun mekanik ekseni yok; "uyar" hükmü türetilemez. Aynı metin
+    # kaynakları (JSON oda satırları + kesik alanları + iki dize dosyası).
+    for yer, metin in metin_kaynaklari:
+        alt = metin.lower()
+        for söz in UYDURMA_UYUM:
+            if söz in alt:
+                ihlaller.append(f"Y11 · {yer}: uydurma uyum — '{söz}' (koşulun mekanik ekseni yok)")
+
+    # ── Y12 · ÇİP ETİKETİ CANLI ─────────────────────────────────────────
+    # Varlık değil TANIM aranır: `"anahtar" = "` satır başında.
+    cipler = veri.get("kisa_liste_suzgeci", [])
+    sayac["cip"] = len(cipler)
+    for dil, yol in LOCALIZABLE.items():
+        if not yol.exists():
+            ihlaller.append(f"Y12 · {dil} Localizable.strings BULUNAMADI — çip etiketi doğrulanamadı")
+            continue
+        canli = yol.read_text(encoding="utf-8", errors="replace")
+        for cip in cipler:
+            anahtar = cip.get("etiket_anahtari") or ""
+            if not re.search(r'^\s*"' + re.escape(anahtar) + r'"\s*=\s*"', canli, flags=re.M):
+                ihlaller.append(f"Y12 · {cip.get('id')}: etiket anahtarı '{anahtar}' {dil} Localizable'da TANIMSIZ — ham anahtar basılır")
+
+    # ── Y13 · MÜHÜR ↔ HARİTA ↔ ÇAĞRI ────────────────────────────────────
+    if not GATE.exists():
+        ihlaller.append("Y13 · AnteroomGate.swift YOK — mühür okunamadı")
+    else:
+        muhurlu = MUHUR_ISARETI in GATE.read_text(encoding="utf-8", errors="replace")
+        # Klasör DIŞI çağrılar — yorumlar ayıklanır (yorum kodu taklit eder).
+        disaridan = []
+        for swift in KAYNAK_DIZIN.rglob("*.swift"):
+            if SWIFT_DIZIN in swift.parents:
+                continue
+            govde = swift.read_text(encoding="utf-8", errors="replace")
+            govde = re.sub(r"/\*.*?\*/", "", govde, flags=re.S)
+            kod = "\n".join(s for s in govde.splitlines() if not s.lstrip().startswith("//"))
+            if GATE_TIPLERI.search(kod):
+                disaridan.append(swift.relative_to(KOK).as_posix())
+        sayac["gate_cagri"] = len(disaridan)
+
+        halka = None
+        if YUZEYLER.exists():
+            try:
+                harita = json.loads(YUZEYLER.read_text(encoding="utf-8"))
+                for y in harita.get("yuzeyler", []):
+                    if y.get("ad") == "AnteroomGate":
+                        halka = y.get("halka")
+                        break
+            except (OSError, ValueError):
+                halka = None
+        if halka is None:
+            ihlaller.append(f"Y13 · yuzeyler.json OKUNAMADI ya da AnteroomGate kaydı yok ({YUZEYLER}) — bakılmayan yer yeşil sayılmaz")
+        else:
+            haritada_olu = (halka == "ULASILAMAZ")
+            if muhurlu and disaridan:
+                ihlaller.append(f"Y13 · mühür duruyor ama dışarıdan {len(disaridan)} çağrı var — mühür bayat ya da çağrı kaçak: {', '.join(disaridan[:3])}")
+            if not muhurlu and not disaridan:
+                ihlaller.append("Y13 · mühür kalkmış ama AnteroomGate'i hâlâ kimse çağırmıyor — ölü kapı mühürsüz")
+            if haritada_olu != (not disaridan):
+                ihlaller.append(f"Y13 · harita '{halka}' diyor, kod {len(disaridan)} dış çağrı sayıyor — harita ile kod ayrışıyor")
+            if muhurlu != haritada_olu:
+                ihlaller.append(f"Y13 · mühür={'var' if muhurlu else 'yok'} ama harita halka='{halka}' — mühür ile harita ayrışıyor")
+
     return ihlaller, sayac
 
 
@@ -282,7 +390,7 @@ def main():
     ihlaller, sayac = kosu()
     print("═" * 74)
     print("THE ANTEROOM — içerik nöbeti")
-    print(f"  kalem: {sayac.get('kalem', 0)} · dize: {sayac.get('dize', 0)} · swift: {sayac.get('swift', 0)}")
+    print(f"  kalem: {sayac.get('kalem', 0)} · dize: {sayac.get('dize', 0)} · swift: {sayac.get('swift', 0)} · canlı çip: {sayac.get('cip', 0)} · gate dış çağrı: {sayac.get('gate_cagri', '—')}")
     print(f"  kanal kanıtı okunan sunucu kökü: {sayac.get('sunucu', '—')}")
     print("═" * 74)
     if ihlaller:
@@ -294,7 +402,7 @@ def main():
         # Vakum kapısı: hiçbir şey taranmadıysa yeşil YALAN olur.
         print("🔴 VAKUM — hiçbir kalem/dize taranmadı; yeşil bu hâlde anlamsızdır")
         return 1
-    print("🟢 TEMİZ — on yasa da tutuyor")
+    print("🟢 TEMİZ — on üç yasa da tutuyor")
     return 0
 
 

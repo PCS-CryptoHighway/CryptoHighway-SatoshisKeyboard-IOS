@@ -29,11 +29,10 @@
 "anteroom.op.line.STREAK_DAY" = "Elli zincir. Mesele kese değil, gün. Neyin tutuyorsa onunla gir.";
 
 /* ── ② KISA LİSTE ────────────────────────────────────────────────────── */
+/* 2026-09-10 · "BUGÜNÜN HEDEFİNE UYAR" + sıralama + TIER %@ SÖKÜLDÜ:
+   koşulun mekanik ekseni yok (uydurma sinyal); süzgeç çipleri CANLI anahtar
+   kullanır (stat.APS_MASTER · stat.OMEGATSU_MASTER · stat.FIRE_MASTER). */
 "anteroom.shortlist.header" = "KISA LİSTE";
-"anteroom.shortlist.meets" = "BUGÜNÜN HEDEFİNE UYAR";
-"anteroom.shortlist.sort.effect" = "ETKİYE GÖRE";
-"anteroom.shortlist.sort.tier" = "TIER'A GÖRE";
-"anteroom.shortlist.tier" = "TIER %@";
 "anteroom.shortlist.empty.title" = "Kısa listede bir şey yok";
 "anteroom.shortlist.empty.reason" = "Teçhizat tamamlanan zincirden gelir. Bir Omegatsu tamamla, ilk drop envanterine düşsün.";
 "anteroom.shortlist.empty.cta" = "Laser Focus Again'i aç";

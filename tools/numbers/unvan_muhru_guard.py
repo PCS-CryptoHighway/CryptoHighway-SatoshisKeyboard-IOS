@@ -50,12 +50,19 @@ demez. Gold'la toplanmış bir set orada BUGÜN de altın plaka alır
 reçetesi raporda; tek çok-noktalı kapı `IdentitySet.refreshSetCompleteBridge`
 ve o dosya bir KUTLAMA HOST'udur (başka bir hat orada çalışıyor, dokunulmadı).
 
-MUTASYON KANITI (yedeği: /tmp/kazanim-muhru/):
+MUTASYON KANITI — koşucu `tools/numbers/unvan_muhru_mutasyon.py`, karne
+`reports/unvan-muhru-mutasyon-<tarih>.txt` (ilk yazımda "/tmp" deniyordu;
+/tmp bir kanıt yeri değildir — depoda görünmeyen kanıt yok hükmündedir):
   MU1 `notrDolgu = Color.brandGold`                     → 🔴 Y1
-  MU2 `RankUserScore`ta koşulsuz altın kapsül geri gelir → 🔴 Y2
+  MU2 `RankUserScore`ta koşulsuz altın kapsül geri gelir → 🔴 Y2 (+Y7 aynı kök)
   MU3 `kazanilmis: true` sabiti                          → 🔴 Y2 (karar park)
-  MU4 çağrı yeri sökülür (bileşen ölü içerik olur)       → 🔴 Y7
-  MK  KONTROL: yalnız lore/yorum değişir                 → 🟢 KALIR
+  MU4 çağrı yeri sökülür (bileşen ölü içerik olur)       → 🔴 Y7 (+Y2 aynı kök)
+  MU5 mühür dosyası `origin`e dokunur                    → 🔴 Y3
+  MU6 mühürsüz sesli hâl "unsealed" der                  → 🔴 Y5
+  MU7 `.easeInOut` RDLMotion'sız                          → 🔴 Y6
+  MU8 liste `identityTitleEarned:` geçmez                → 🔴 Y7
+  MK1 KONTROL: glif literal'i değişir                    → 🟢 KALIR
+  MK2 KONTROL: YORUM eski altın kapsülü anlatır          → 🟢 KALIR
 """
 from __future__ import annotations
 

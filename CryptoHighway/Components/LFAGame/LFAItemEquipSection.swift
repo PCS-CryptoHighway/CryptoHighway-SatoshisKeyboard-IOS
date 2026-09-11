@@ -16,6 +16,8 @@ struct LFAItemEquipSection: View {
     @State private var selectedSlot: Int? = nil
     @State private var showPickerSheet: Bool = false
     @State private var showActionSheet: Bool = false
+    /// THE ANTEROOM ② — seçicideki etki-türü süzgeci; sheet her açılışta temiz başlar.
+    @State private var secilenTur: ItemBlueprint? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(10)) {
@@ -50,6 +52,7 @@ struct LFAItemEquipSection: View {
         ) {
             Button(AppLocale.t("item.swap")) {
                 lfaVM.fetchAvailableItems()
+                secilenTur = nil
                 showPickerSheet = true
             }
             Button(AppLocale.t("item.unequip"), role: .destructive) {
@@ -70,6 +73,7 @@ struct LFAItemEquipSection: View {
                 showActionSheet = true
             } else {
                 lfaVM.fetchAvailableItems()
+                secilenTur = nil
                 showPickerSheet = true
             }
         } label: {
@@ -146,7 +150,10 @@ struct LFAItemEquipSection: View {
         // yazılır (salt-okur; `computeStat` DONUK).
         let mevcutEsya = selectedSlot.flatMap { lfaVM.equippedItem(forSlot: $0) }
         let currentSlotItemId = mevcutEsya?.id
-        let pickerItems = lfaVM.availableItems.filter { $0.id != currentSlotItemId }
+        let adaylar = lfaVM.availableItems.filter { $0.id != currentSlotItemId }
+        // THE ANTEROOM ② (2026-09-10) — kısa liste ETKİ TÜRÜNE göre süzülür;
+        // sıralama yalnız aynı birim içinde. Gerekçe ve ölçüm: Anteroom/AnteroomShortlist.swift.
+        let pickerItems = AnteroomShortlist.apply(adaylar, kind: secilenTur)
 
         return VStack(spacing: 0) {
             Text(String(format: AppLocale.t("equip.toSlot"), selectedSlot ?? 1))
@@ -181,6 +188,12 @@ struct LFAItemEquipSection: View {
                 .accessibilityElement(children: .combine)
             }
 
+            // THE ANTEROOM ② — süzgeç çipleri: yalnız listede adayı olan türler
+            // çip olur, yani süzgeç boş liste üretemez (aşağıdaki boş durum
+            // "eşyan yok" der ve o cümle yalnız GERÇEKTEN eşya yokken doğrudur).
+            if !adaylar.isEmpty {
+                AnteroomShortlistFilterRow(items: adaylar, secilen: $secilenTur)
+            }
 
             if pickerItems.isEmpty {
                 Spacer()

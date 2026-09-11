@@ -33,6 +33,23 @@
 //  cümlesini ekrana basmak — bir KANIT UYDURMAKTIR ve
 //  `kazanim_sicili_guard.py` 3. yasası tam bunu kırmızıya çeker.
 //
+//  ═══ 🔴 BİR KANALIN TEK ADI VARDIR — RAF `KokenKanali`Yİ YANKILAR ═════════
+//  İlk yazımda (aynı gün) raf üç hattını "THE CHAIN / THE THRESHOLD / THE
+//  OPENING" diye anıyordu. Ölçüldü ve DÜŞÜRÜLDÜ:
+//    · "THE THRESHOLD / EŞİK" bu depoda L2 EKONOMİK KAPI demek
+//      (`Doctrine/TRUE_POWER_CHAIN_NESTING.md` "L2 — EŞİK" + "I — LFA: eşik
+//      yok, olamaz"; `esik_adlandirmasi_guard.py`). Anteroom paketi aynı adı
+//      aynı gün aynı gerekçeyle REDDETMİŞTİ. LFA'nın sıralama satırına
+//      "eşik" demek doktrinle çelişir.
+//    · Aynı üç kanal envanter sahnesinde `KokenKanali.ad` ile
+//      "LFA DROP / LEADERBOARD / EVENT" diye anılıyor. Aynı parça sahnede
+//      bir adla, rafta başka bir adla görünüyordu — tek mekaniğe iki ad, iki
+//      mekanik gibi okunur (T18 Quantum Reforge dersi; glossary_naming).
+//  ⇒ Rafın hat adı `KokenKanali.ad`ın AYNASIDIR, kayıt cümlesi
+//    `KokenKanali.sicilSatiri`dir, kayıt perdesinin kapısı `KokenKanali.kapi`
+//    haritasından yürür. İki kopya bir kural değil bir AYNADIR ve nöbet
+//    (`kazanim_sicili_guard.py` Y7) onları eşitler.
+//
 import SwiftUI
 
 // MARK: - Kazanım izi
@@ -67,79 +84,101 @@ enum KazanimIzi: String, CaseIterable {
 /// (`KAZANIM_SIRASI`) vardır, üç KAYNAĞI vardır. Bu üç kutu o üç kaynaktır;
 /// dördüncüsü ancak dördüncü bir CANLI YAZICI doğduğunda eklenir.
 ///
+/// Case adları `KokenKanali` ile BİREBİR (dusus · rutbe · olay): iki enum,
+/// tek sözlük. `iz` / `kanalKaynagi` / `glif` haritaları burada LİTERAL durur
+/// çünkü `koken_muhru_guard.py` onları bu dosyadan ayrıştırır; `KokenKanali`
+/// ile eşitliklerini `kazanim_sicili_guard.py` Y7 ölçer.
+///
 /// 🔴 `kanalKaynagi` BOŞ OLAMAZ — nöbetin 1. yasası ("kanalsız içerik yok").
 /// Kanalı olmayan bir hat ölü içeriktir; güzel olması onu kurtarmaz.
 enum SicilHatti: String, CaseIterable, Identifiable {
     /// EARNED_DROP — Omegatsu zinciri tamamlanır, parça düşer.
-    case zincir
+    case dusus
     /// EARNED_RANK — tahtanın ödül dilimine girilir, ertesi gün yazılır.
-    case esik
+    case rutbe
     /// EARNED_EVENT — kapıda yazılır; on bin koltuk.
-    case acilis
+    case olay
 
     var id: String { rawValue }
 
     /// Bu hattı DOLDURAN kazanım izi.
     var iz: KazanimIzi {
         switch self {
-        case .zincir: return .earnedDrop
-        case .esik:   return .earnedRank
-        case .acilis: return .earnedEvent
+        case .dusus: return .earnedDrop
+        case .rutbe: return .earnedRank
+        case .olay:  return .earnedEvent
+        }
+    }
+
+    /// Envanter sahnesindeki İKİZ — ad, kayıt cümlesi ve kapı haritası
+    /// oradan okunur; burada ikinci bir sözlük KURULMAZ.
+    var kanal: KokenKanali {
+        switch self {
+        case .dusus: return .dusus
+        case .rutbe: return .rutbe
+        case .olay:  return .olay
         }
     }
 
     /// 🔴 KANAL KANITI — bu hattı yazan CANLI sunucu sembolü.
     /// Nöbet bu yolu diskte AÇAR ve izin ham değerini İÇİNDE ARAR.
     /// Bayrak yok, kapı yok: üçü de koşulsuz çalışıyor (2026-09-10 ölçümü).
+    /// `KokenKanali.sunucuYazari` ile birebir — Y7 eşitler.
     var kanalKaynagi: String {
         switch self {
-        case .zincir: return "src/features/lfa/lfa.drop.ts"
-        case .esik:   return "src/workers/lfa-leaderboard-reward.worker.ts"
-        case .acilis: return "src/features/reward/early-user-reward.service.ts"
+        case .dusus: return "src/features/lfa/lfa.drop.ts"
+        case .rutbe: return "src/workers/lfa-leaderboard-reward.worker.ts"
+        case .olay:  return "src/features/reward/early-user-reward.service.ts"
         }
     }
 
-    /// Hattın ADI — doktrin damgası, EN kanonik (tabloda TR paritesi var).
+    /// Hattın ADI — `KokenKanali.ad`ın tablo anahtarı (EN değeri birebir
+    /// aynı; TR paritesi tabloda). Doktrin damgası, EN kanonik.
     var adKey: String {
         switch self {
-        case .zincir: return "sicil.line.chain"
-        case .esik:   return "sicil.line.threshold"
-        case .acilis: return "sicil.line.opening"
+        case .dusus: return "sicil.line.drop"
+        case .rutbe: return "sicil.line.rank"
+        case .olay:  return "sicil.line.event"
         }
     }
 
     /// KURAL SATIRI — kaide BOŞKEN de yazılıdır. Hedef gizlenmez.
     var kuralKey: String {
         switch self {
-        case .zincir: return "sicil.rule.chain"
-        case .esik:   return "sicil.rule.threshold"
-        case .acilis: return "sicil.rule.opening"
+        case .dusus: return "sicil.rule.drop"
+        case .rutbe: return "sicil.rule.rank"
+        case .olay:  return "sicil.rule.event"
         }
     }
 
-    /// Boş kaidenin BAŞLIĞI. `.acilis` ayrı: o kapı geriye kalmıştır,
+    /// Boş kaidenin BAŞLIĞI. `.olay` ayrı: o kapı geriye kalmıştır,
     /// "yakında" demek yalan olurdu.
     var bosBaslikKey: String {
         switch self {
-        case .zincir, .esik: return "sicil.empty.title"
-        case .acilis:        return "sicil.empty.opening.title"
+        case .dusus, .rutbe: return "sicil.empty.title"
+        case .olay:          return "sicil.empty.opening.title"
         }
     }
 
-    /// Boş kaidenin ÇIKIŞ KAPISI. `.acilis`in kendi kapısı yok — açık olan
+    /// Boş kaidenin ÇIKIŞ KAPISI. `.olay`ın kendi kapısı yok — açık olan
     /// hatta yollanır; bu bir teselli değil, tek dürüst yön.
     var kapiKey: String {
         switch self {
-        case .zincir, .acilis: return "sicil.gate.lfa"
-        case .esik:            return "sicil.gate.board"
+        case .dusus, .olay: return "sicil.gate.lfa"
+        case .rutbe:        return "sicil.gate.board"
         }
     }
 
+    /// KAYIT PERDESİNİN KAPISI — "bunu nerede kazandım, oraya git".
+    /// Harita TEK YERDE (`KokenKapisi.yurut`): `.olay` için `.yok` — kapı
+    /// arkada kalmıştır ve kapalı kapıya düğme konmaz (ölü varış yok).
+    var kayitKapisi: KokenKapisi { kanal.kapi }
+
     var glif: String {
         switch self {
-        case .zincir: return "link"
-        case .esik:   return "chart.bar.fill"
-        case .acilis: return "figure.walk.arrival"
+        case .dusus: return "link"
+        case .rutbe: return "chart.bar.fill"
+        case .olay:  return "figure.walk.arrival"
         }
     }
 }

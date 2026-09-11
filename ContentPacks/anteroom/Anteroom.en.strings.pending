@@ -34,11 +34,10 @@
 "anteroom.op.line.STREAK_DAY" = "Fifty chains. The purse is not the point — the day is. Come in with whatever holds.";
 
 /* ── ② THE SHORTLIST ─────────────────────────────────────────────────── */
+/* 2026-09-10 · "MEETS TODAY'S TARGET" + BY EFFECT/BY TIER + TIER %@ SÖKÜLDÜ:
+   koşulun mekanik ekseni yok (uydurma sinyal); süzgeç çipleri CANLI anahtar
+   kullanır (stat.APS_MASTER · stat.OMEGATSU_MASTER · stat.FIRE_MASTER). */
 "anteroom.shortlist.header" = "THE SHORTLIST";
-"anteroom.shortlist.meets" = "MEETS TODAY'S TARGET";
-"anteroom.shortlist.sort.effect" = "BY EFFECT";
-"anteroom.shortlist.sort.tier" = "BY TIER";
-"anteroom.shortlist.tier" = "TIER %@";
 "anteroom.shortlist.empty.title" = "Nothing on the shortlist";
 "anteroom.shortlist.empty.reason" = "Gear comes from finished chains. Complete an Omegatsu and the first drop lands in your inventory.";
 "anteroom.shortlist.empty.cta" = "Open Laser Focus Again";

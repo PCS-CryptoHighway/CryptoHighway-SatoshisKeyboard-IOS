@@ -13,7 +13,7 @@ Kusurun sinsi tarafı ölçülemez oluşuydu: kod DOĞRU çalışıyordu (yorumu
 öyle diyordu — *"Ownership KAYNAK DEĞİL — karar EQUIP durumundan"*). Yani
 "kural kazandı" ile "kural hiç sorulmadı" AYNI ŞEKLE sahipti.
 
-═══ ÇİVİLENEN YEDİ YASA ════════════════════════════════════════════════════
+═══ ÇİVİLENEN SEKİZ YASA (7 + ikinci turun AYNA'sı) ══════════════════════
 1. 🔴 KANAL YASASI — bu içerik nasıl KAZANILDIĞINI ekranda SÖYLEMEK
    zorunda. `dojo.worn.channel` iki tabloda da yaşar, EN değeri gerçek bir
    kazanım kanalını ADIYLA anar (LFA / sıralama), ve yüzey onu GERÇEKTEN
@@ -47,6 +47,24 @@ Kusurun sinsi tarafı ölçülemez oluşuydu: kod DOĞRU çalışıyordu (yorumu
    ÖNCE gelmeli: sıra ters dönerse parçasını Gold'la almış oyuncular bir
    gecede hâlsiz kalır — söylenmeden yaşanan kayıp, 1. ağırlık.
 
+8. 🔴 AYNA — TEK GERÇEK KAYNAK (2026-09-10, ikinci tur). Ölçüldü: bu blok
+   `Localizable.strings`te bir kez EZİLDİ (komşu hattın kaydı) ve ilk turun
+   "kurtarma kopyası" 17. anahtar doğunca sessizce BAYATLADI. Kopya kodu
+   taklit eder; tek kaynak + ölçülen eşitlik etmez. Dört ayna, dört kıyas:
+     (a) kanonik `ContentPacks/gorunum-slotu/GorunumSlotu.<dil>.strings`
+         ≡ `Localizable.strings` dojo.worn.* (anahtar kümesi VE değer, EN+TR)
+     (b) `gorunum-slotu-icerik.json` → `dizeler` ≡ kanonik (EN+TR)
+     (c) json `esikler.acik` / `esikler.usta_zincir` ≡ slotun
+         `static let acikEsik` / `static let ustaEsik` (sayı koddan, metne ve
+         belgeye gömülmez — Yasa 7'nin belge yarısı)
+     (d) json `haller[].dunya_EN` ≡ şeritteki `dunyaAdi` literalleri ([K]
+         dünya adı belgeyle ekran arasında ayrışamaz)
+   ve paketin KENDİ kanal yasası: json'daki her hâl ve her rütbe
+   `_kanal_kumesi`nden BİR kanal adı taşır (kanalsız içerik ölü içeriktir);
+   rütbe aynasında `brandGold` YALNIZ kanitli/usta'da (Yasa 3'ün belge yarısı).
+   Ayrışınca kırmızı basar ve onarım komutunu yazar:
+       python3 tools/i18n/gorunum_slotu_dizeleri.py   (idempotent uygulayıcı)
+
 ═══ VAKUM KORUMASI ═════════════════════════════════════════════════════════
 Dosya yoksa, anahtar yoksa, tarama boş dönerse nöbet KIRMIZI olur. `all([])`
 her zaman True'dur ([[feedback_vakum_basari]]); bu kapı boş ağaçta yeşil
@@ -66,6 +84,7 @@ yanardı.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -78,10 +97,16 @@ ODA = "CryptoHighway/View/Main/Identity/DojoHomeView.swift"
 EN = "CryptoHighway/Localization/en.lproj/Localizable.strings"
 TR = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
 
+# Yasa 8 — tek gerçek kaynak + makine aynası
+KANONIK_EN = "ContentPacks/gorunum-slotu/GorunumSlotu.en.strings"
+KANONIK_TR = "ContentPacks/gorunum-slotu/GorunumSlotu.tr.strings"
+AYNA_JSON = "ContentPacks/gorunum-slotu/gorunum-slotu-icerik.json"
+ONARIM = "python3 tools/i18n/gorunum_slotu_dizeleri.py"
+
 YURURLUK = "identityAmbienceLine"
 
 # ── VAKUM TABANLARI (sayıyı DONDURMAK değil, taramanın ölümünü görmek) ──────
-TABAN_ANAHTAR = 16      # yeni `dojo.worn.*` anahtar sayısı
+TABAN_ANAHTAR = 17      # `dojo.worn.*` anahtar sayısı (16 + ikinci turun `master.progress`i)
 TABAN_SWIFT_OKUYUCU = 30  # `identityAmbienceLine` okuyan dosya sayısı (2026-09-10: 55+)
 
 # Yasa 1 — kanal sözlüğü. Bir kazanım kanalının ADI geçmeli.
@@ -375,6 +400,100 @@ def main() -> int:
         else:
             notlar.append("açılış guard'ı köken kıyasından ÖNCE (sessiz kayıp kapalı)")
 
+    # ── YASA 8 — AYNA (tek gerçek kaynak) ───────────────────────────────────
+    ayna_sayac = 0
+    kanonik_en_yol, kanonik_tr_yol, json_yol = kok / KANONIK_EN, kok / KANONIK_TR, kok / AYNA_JSON
+    for etiket, yol in (("kanonik EN", kanonik_en_yol), ("kanonik TR", kanonik_tr_yol), ("ayna json", json_yol)):
+        if not yol.is_file():
+            ihlaller.append(f"AYNA · VAKUM: {etiket} dosyası YOK: {yol.relative_to(kok)}")
+    if all(y.is_file() for y in (kanonik_en_yol, kanonik_tr_yol, json_yol)):
+        kanonik = {"EN": anahtarlar(kanonik_en_yol), "TR": anahtarlar(kanonik_tr_yol)}
+        for dil, tablo in (("EN", en), ("TR", tr)):
+            kan = kanonik[dil]
+            if len(kan) < TABAN_ANAHTAR:
+                ihlaller.append(f"AYNA · VAKUM: kanonik {dil} bloğu taban altı ({len(kan)} < {TABAN_ANAHTAR})")
+            eksik = sorted(k for k in kan if k not in tablo)
+            fazla = sorted(k for k in tablo if k not in kan)
+            farkli = sorted(k for k in kan if k in tablo and tablo[k] != kan[k])
+            if eksik:
+                ihlaller.append(f"AYNA · {dil} tablosunda kanonik anahtar EKSİK ({len(eksik)}): {', '.join(eksik)} — onarım: {ONARIM}")
+            if fazla:
+                ihlaller.append(f"AYNA · {dil} tablosunda kanonikte OLMAYAN dojo.worn.* anahtar ({len(fazla)}): {', '.join(fazla)} — kanonik bloğa eklenmeli")
+            for k in farkli:
+                ihlaller.append(f"AYNA · {dil}/{k} DEĞERİ kanonikten ayrıştı: tablo {tablo[k]!r} ≠ kanonik {kan[k]!r}")
+            ayna_sayac += len(kan) - len(eksik) - len(farkli)
+        try:
+            ayna = json.loads(json_yol.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError) as e:
+            ayna = None
+            ihlaller.append(f"AYNA · json OKUNAMADI ({e.__class__.__name__}) — ayna kör")
+        if isinstance(ayna, dict):
+            dizeler = ayna.get("dizeler")
+            if not isinstance(dizeler, dict) or not dizeler:
+                ihlaller.append("AYNA · json `dizeler` yok ya da boş — belge kanonikten kopmuş")
+            else:
+                for dil in ("EN", "TR"):
+                    kan = kanonik[dil]
+                    j_eksik = sorted(k for k in kan if k not in dizeler)
+                    j_fazla = sorted(k for k in dizeler if k not in kan)
+                    j_farkli = sorted(k for k in kan if k in dizeler and dizeler[k].get(dil) != kan[k])
+                    if j_eksik:
+                        ihlaller.append(f"AYNA · json/dizeler {dil} EKSİK ({len(j_eksik)}): {', '.join(j_eksik)}")
+                    if j_fazla:
+                        ihlaller.append(f"AYNA · json/dizeler kanonikte OLMAYAN anahtar: {', '.join(j_fazla)}")
+                    for k in j_farkli:
+                        ihlaller.append(f"AYNA · json/dizeler {dil}/{k} kanonikten ayrıştı: {dizeler[k].get(dil)!r} ≠ {kan[k]!r}")
+            # (c) eşikler ≡ kod
+            esikler = ayna.get("esikler", {}) if isinstance(ayna.get("esikler"), dict) else {}
+            for json_alan, swift_ad in (("acik", "acikEsik"), ("usta_zincir", "ustaEsik")):
+                m_kod = re.search(r'static\s+let\s+' + swift_ad + r'\s*=\s*(\d+)', slot)
+                if not m_kod:
+                    ihlaller.append(f"AYNA · VAKUM: slotta `static let {swift_ad} = N` bulunamadı")
+                    continue
+                if esikler.get(json_alan) != int(m_kod.group(1)):
+                    ihlaller.append(
+                        f"AYNA · json esikler.{json_alan}={esikler.get(json_alan)!r} ≠ kod `{swift_ad} = {m_kod.group(1)}` "
+                        f"— eşik belgeye gömülmüş, koddan ayrıştı"
+                    )
+            # (d) dünya adları ≡ şerit
+            m_dunya = re.search(r'var\s+dunyaAdi\s*:\s*String\s*\{(.*?)\n\s{4}\}', serit, re.S)
+            ekran_adlari = set(re.findall(r'return\s+"([^"]+)"', m_dunya.group(1))) if m_dunya else set()
+            if not ekran_adlari:
+                ihlaller.append("AYNA · VAKUM: şeritte `dunyaAdi` literalleri bulunamadı")
+            haller = ayna.get("haller") if isinstance(ayna.get("haller"), list) else []
+            belge_adlari = {h.get("dunya_EN") for h in haller if isinstance(h, dict)}
+            if ekran_adlari and belge_adlari != ekran_adlari:
+                ihlaller.append(
+                    f"AYNA · json haller[].dunya_EN {sorted(belge_adlari)} ≠ şerit dunyaAdi {sorted(ekran_adlari)} "
+                    f"— [K] dünya adı belge ile ekran arasında ayrıştı"
+                )
+            # paketin kendi kanal yasası + belge yarısı kanıt dili
+            kume = ayna.get("_kanal_kumesi") if isinstance(ayna.get("_kanal_kumesi"), dict) else {}
+            kanallar = {k for k in kume if k != "aciklama"}
+            if not kanallar:
+                ihlaller.append("AYNA · json `_kanal_kumesi` boş — kanal yasası ölçülemez")
+            rutbeler = ayna.get("rutbeler") if isinstance(ayna.get("rutbeler"), list) else []
+            if not haller or not rutbeler:
+                ihlaller.append("AYNA · VAKUM: json haller/rutbeler boş — içerik yok, kanal sayılamaz")
+            for kalem in haller + rutbeler:
+                if not isinstance(kalem, dict):
+                    continue
+                if kalem.get("kanal") not in kanallar:
+                    ihlaller.append(
+                        f"KANAL · json kalem `{kalem.get('id', '?')}` kanalsız ya da küme dışı: {kalem.get('kanal')!r} "
+                        f"(izinli: {', '.join(sorted(kanallar))}) — kanalsız içerik ölü içeriktir"
+                    )
+            for r in rutbeler:
+                if not isinstance(r, dict):
+                    continue
+                altin = r.get("token") == "brandGold"
+                kanit_rutbe = r.get("id") in {"kanitli", "usta"}
+                if altin != kanit_rutbe:
+                    ihlaller.append(
+                        f"KANIT DİLİ · json rütbe `{r.get('id')}` token={r.get('token')!r}: brandGold YALNIZ kanitli/usta "
+                        f"(kazanılan ≠ satın alınan — belge yarısı)"
+                    )
+
     # ── HÜKÜM ───────────────────────────────────────────────────────────────
     if ihlaller:
         for i in ihlaller:
@@ -383,9 +502,9 @@ def main() -> int:
         return 1
 
     print(
-        f"✅ GÖRÜNÜM SLOTU — 7 yasa yeşil · anahtar EN {len(en)}/TR {len(tr)} · "
+        f"✅ GÖRÜNÜM SLOTU — 8 yasa yeşil · anahtar EN {len(en)}/TR {len(tr)} · "
         f"`{YURURLUK}` okuyan {okuyucu_dosya} dosya · slot dışı yazma 0 · "
-        f"brandGold {altin_isabet} isabet, hepsi kanıt bildiriminde"
+        f"brandGold {altin_isabet} isabet, hepsi kanıt bildiriminde · ayna {ayna_sayac} eşleşme"
     )
     for n in notlar:
         print(f"   · {n}")

@@ -33,6 +33,9 @@ struct Friends: View {
     private enum Modal: Identifiable {
         case hediye(Friend)
         case takas(Friend)
+        /// THE WITNESS (F21.6, 2026-09-10) — arkadaşın vitrini. Aynı yuva,
+        /// yeni dal: ikinci bir `.sheet` AÇILMAZ (yarış yapısal olarak imkânsız).
+        case vitrin(Friend)
         case silmeOnayi
         case silmeBasarili
 
@@ -40,6 +43,7 @@ struct Friends: View {
             switch self {
             case .hediye(let f): return "hediye-\(f.id)"
             case .takas(let f): return "takas-\(f.id)"
+            case .vitrin(let f): return "vitrin-\(f.id)"
             case .silmeOnayi: return "silme"
             case .silmeBasarili: return "silme-ok"
             }
@@ -207,7 +211,13 @@ struct Friends: View {
                                                 peerId: friends.id,
                                                 peerUsername: friends.username
                                             )
-                                        }
+                                        },
+                                        // THE WITNESS — avatar+ad alanı vitrini açar
+                                        // (`/showcases/:username`; çapa username).
+                                        // ⚠ Memberwise SIRA: `showcaseAction` en son
+                                        // bildirilen alan → argüman da en sonda
+                                        // (öne alınırsa derlenmez).
+                                        showcaseAction: { acikModal = .vitrin(friends) }
                                     )
                                     .onAppear {
                                         DispatchQueue.main.async {
@@ -333,6 +343,12 @@ struct Friends: View {
         // Tek yuva + `enum` bunu yapısal olarak imkânsız kılar.
         .sheet(item: $acikModal) { modal in
             switch modal {
+            case .vitrin(let hedef):
+                // THE WITNESS — tahta satırıyla AYNI yaprak (ikiz ekran: tek uç,
+                // tek görünüm). Detent'ler yaprağın içinde; iki yüzey ayrışamaz.
+                WitnessSheet(username: hedef.username)
+                    .environmentObject(userVM)
+                    .environmentObject(router)
             case .hediye(let hedef):
                 GiftSheet(toUserId: hedef.id, toUsername: hedef.username)
                     // ⚠ Sheet ortamı MİRAS ALMAZ — ikisi de açıkça geçilir.

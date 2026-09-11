@@ -4,3 +4,4 @@
 # Kural (DayClock.swift başlığı): sunucu PUANLIYORSA UTC; oyuncunun YAŞADIĞI SÜRE / kendi
 # geçmişini okuması ise yerel meşrudur. Satır numarası YOK — çapa çağrının kendisidir.
 View/Main/History/HistoryView.swift | Calendar.current.startOfDay | geçmiş işlemlerin gün başlıklarına GRUPLANMASI: oyuncu kendi geçmişini kendi saatinde okur, sunucu bu grubu puanlamaz
+Components/LFAGame/Sefer/SeferCekirdegi.swift | isDate(donus, inSameDayAs | "BACK AT" etiketi: dönüş anı oyuncunun cihaz saatinde "bugünse yalnız saat, değilse tarih+saat" diye YAZILIR — oyuncunun yaşadığı SÜRE cümlesidir; sunucu dönüşü mutlak anla (donduMu, ms karşılaştırması) puanlar, gün sınırıyla değil

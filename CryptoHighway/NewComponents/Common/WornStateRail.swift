@@ -17,8 +17,14 @@
 //  EDİLMEDİ.
 //
 //  ═══ KARE BÜTÇESİ — DÜRÜST KAYIT ═══════════════════════════════════════
-//  🔴 TABAN FPS ÖLÇÜMÜ BU DEPODA HENÜZ YOK (Reader'da park). O yüzden bu
-//  yüzey ölçüm gerektiren HİÇBİR YENİ MALİYET SINIFI açmaz:
+//  🔴 TABAN ALINDI VE KIRMIZI (2026-09-10, ikinci tur — ilk yazım "taban
+//  yok" diyordu, bayatladı): `karne/perf-taban-2026-08-22/OLCUM.md` build
+//  360 · iPhone Air · min 107 fps (kapı ≥110 ✗) · hitch 14,5 ms/s (kapı ≤5 ✗).
+//  Kırmızı taban parkı KALDIRMAZ, SERTLEŞTİRİR: efekt yalnız önce/sonra
+//  `perf_sample` ile iner (OLCUM.md sırası: önce BLOK A, sonra BLOK B).
+//  Bu yüzeyin kendi maliyeti cihazda ÖLÇÜLMEDİ; iddia "N ms" DEĞİL, "yeni
+//  maliyet sınıfı yok"tur. O yüzden bu yüzey ölçüm gerektiren HİÇBİR YENİ
+//  MALİYET SINIFI açmaz:
 //    · yeni katman YOK        — blur/material/gradient-mesh/Canvas/
 //                               TimelineView/gölge/parçacık: sıfır
 //    · yeni sürücü YOK        — `repeatForever` 0 · `Timer` 0 · `onReceive` 0
@@ -68,8 +74,12 @@
 //     hattın üçü de gerçek bir varyant taşıdığında anlamlıdır; şerit üçünü
 //     birden, kendi ilerlemesiyle gösterir.
 //
-//  Nöbet: `tools/numbers/gorunum_slotu_guard.py`
-//  Mutasyon: `tools/numbers/gorunum_slotu_mutasyon.py` (8 mutasyon + kontrol)
+//  Nöbet (metin, 8 yasa): `tools/numbers/gorunum_slotu_guard.py`
+//  Nöbet (mantık, derlenir+koşar): `tools/numbers/gorunum_slotu_fikstur_guard.py`
+//  Mutasyon: `gorunum_slotu_mutasyon.py` (12 + 2 kontrol) ·
+//            `gorunum_slotu_fikstur_mutasyon.py` (10 + 2 kontrol)
+//  İçerik paketi: `ContentPacks/gorunum-slotu-content-pack.md` ·
+//  makine aynası `ContentPacks/gorunum-slotu/gorunum-slotu-icerik.json`
 //
 
 import SwiftUI
@@ -126,7 +136,9 @@ struct WornStateRail: View {
             baslik
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: normalizeWidth(10)) {
+                // `.top`: açık kartta usta-ilerleme satırı var, kilitlide yok —
+                // boylar ayrışınca ortalama hizası kartları "yüzdürür".
+                HStack(alignment: .top, spacing: normalizeWidth(10)) {
                     ForEach(durumlar, id: \.set.rawValue) { d in
                         halKarti(d)
                     }
@@ -230,6 +242,7 @@ struct WornStateRail: View {
                 Spacer(minLength: 0)
 
                 rutbeCipi(d, kusanili: kusanili, kanit: kanit)
+                ustaIlerlemesi(d)
             }
             .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(10))
@@ -286,16 +299,23 @@ struct WornStateRail: View {
                     .monospacedDigit()
                     .foregroundStyle(.colorTextMutedDark2)
             } else {
+                // 🔴 `.acik` ÇİPİ NÖTRDÜR — hat aksanı DEĞİL (2026-09-10, ikinci
+                // tur). İlk yazımda çip aksanla çiziliyordu; BUSHIDŌ'nun aksanı
+                // (D9A441) brandGold'a (FFD700) o kadar yakın ki satın alınmış
+                // bir hâlin çipi KANIT gibi okunurdu. Rozet dili İKİ jetondur:
+                //   · kanıt      → `Color.brandGold`          (yalnız .kanitli/.usta)
+                //   · nötr       → `Color.colorTextMutedDark2` (.acik — köken sorulmadı)
+                // Hat rengi kartın BAŞLIĞINDA kalır: o KİMLİKTİR, kanıt değil.
                 Text(AppLocale.t(rutbeAnahtari(d.rutbe)))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .tracking(0.8)
-                    .foregroundStyle(kanit ? Color.inkOnAccent : d.set.accent)
+                    .foregroundStyle(kanit ? Color.inkOnAccent : Color.colorTextMutedDark2)
                     .padding(.horizontal, normalizeWidth(5))
                     .padding(.vertical, 2)
                     .background(
                         Capsule().fill(kanit
                                        ? Color.brandGold.opacity(d.rutbe == .usta ? 1.0 : 0.55)
-                                       : d.set.accent.opacity(0.14))
+                                       : Color.colorTextMutedDark2.opacity(0.14))
                     )
 
                 if kusanili {
@@ -317,14 +337,47 @@ struct WornStateRail: View {
         }
     }
 
+    // MARK: - Usta hâlinin kanalı (ekranda — kanalsız içerik yok)
+
+    /// 🔴 USTA HÂLİNİN KANALI DA GÖRÜNÜR. İlk yazımda `ustaEsik` ve `zincir`
+    /// hesaplanıyor ama HİÇ ÇİZİLMİYORDU: parlak fazın tek yolu (relic
+    /// takılıyken tamamlanan Omegatsu zinciri, sunucuda `GILD_THRESHOLD`)
+    /// oyuncuya söylenmiyordu — "kanalsız içerik" yasağının usta varyantı
+    /// için ihlali. Şimdi açık kartta mesafe + kanal adı durur; eşik koddan
+    /// gelir (`ustaEsik`), metne gömülmez (`dojo.worn.locked` ile aynı yasa).
+    /// Kilitli kartta çizilmez: açık olmayan hâlin ustası yoktur. Usta kartta
+    /// çizilmez: kanıt çipin kendisidir (dolu brandGold).
+    /// Sayı `zincir` = hattın en ileri relic'i; `min` ile eşiğe kırpılır —
+    /// sunucu verisi eşiği aşıp yaldız gecikmişse "27/25" yazılmaz.
+    @ViewBuilder
+    private func ustaIlerlemesi(_ d: IdentityAppearanceSlot.HatDurumu) -> some View {
+        if d.acikMi && d.rutbe != .usta {
+            Text(ustaIlerlemeMetni(d))
+                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                .monospacedDigit()
+                .foregroundStyle(.colorTextMutedDark2.opacity(0.85))
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func ustaIlerlemeMetni(_ d: IdentityAppearanceSlot.HatDurumu) -> String {
+        String(format: AppLocale.t("dojo.worn.master.progress"),
+               min(d.zincir, IdentityAppearanceSlot.ustaEsik),
+               IdentityAppearanceSlot.ustaEsik)
+    }
+
     private func a11yDurum(_ d: IdentityAppearanceSlot.HatDurumu, kusanili: Bool) -> String {
         guard d.acikMi else {
             return String(format: AppLocale.t("dojo.worn.locked"),
                           d.sahiplenilen, d.toplam, IdentityAppearanceSlot.acikEsik)
         }
-        let rutbe = AppLocale.t(rutbeAnahtari(d.rutbe))
-        guard kusanili else { return rutbe }
-        return rutbe + " · " + AppLocale.t("dojo.worn.chip.worn")
+        var parcalar = [AppLocale.t(rutbeAnahtari(d.rutbe))]
+        if kusanili { parcalar.append(AppLocale.t("dojo.worn.chip.worn")) }
+        // VoiceOver da usta kanalını duyar — gören oyuncudan fazlasını değil,
+        // azını da değil (ikiz kural: çizilen her şey okunur).
+        if d.rutbe != .usta { parcalar.append(ustaIlerlemeMetni(d)) }
+        return parcalar.joined(separator: " · ")
     }
 
     // MARK: - Bırakma (geri dönüş HER ZAMAN açık)

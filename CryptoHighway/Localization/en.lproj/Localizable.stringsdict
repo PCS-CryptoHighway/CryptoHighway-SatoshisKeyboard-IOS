@@ -70,5 +70,53 @@
 			<string>%d positions</string>
 		</dict>
 	</dict>
+	<key>identity.depth.nodes</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d NODE</string>
+			<key>other</key>
+			<string>%d NODES</string>
+		</dict>
+	</dict>
+	<key>identity.depth.days</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d DAY</string>
+			<key>other</key>
+			<string>%d DAYS</string>
+		</dict>
+	</dict>
+	<key>identity.depth.held</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@n@</string>
+		<key>n</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>d</string>
+			<key>one</key>
+			<string>%d NODE HELD BY THE CEILING</string>
+			<key>other</key>
+			<string>%d NODES HELD BY THE CEILING</string>
+		</dict>
+	</dict>
 </dict>
 </plist>

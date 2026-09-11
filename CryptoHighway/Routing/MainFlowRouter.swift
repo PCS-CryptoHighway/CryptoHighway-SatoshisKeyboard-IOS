@@ -174,6 +174,7 @@ final class MainFlowRouter: ObservableObject {
         /// Rota DOĞUMDA atandı ([[feedback_route_at_birth]]): yüzey ilk
         /// commit'inde ulaşılabilir, `= true` sabitine park EDİLMEDİ.
         case kazanimSicili
+        case kanitKozmetikleri
         case highwayPass       // FAZ-3 — Season/Battle Pass otoban ekranı
         case liveEvents        // FAZ-4 — Live Events takvim
         case liveEventDetail(code: String) // FAZ-4 — event detay + leaderboard
@@ -635,6 +636,12 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.kazanimSicili)
     }
 
+    /// KANIT KOZMETİKLERİ — üç raf (yaldız · mühür · dövme izi), satılmaz.
+    func pushKanitKozmetikleri() {
+        triggerNavLoading()
+        activePath.append(.kanitKozmetikleri)
+    }
+
     func pushGamesHub() {
         triggerNavLoading()
         activePath.append(.gamesHub)
@@ -797,6 +804,7 @@ final class MainFlowRouter: ObservableObject {
             case .userStats: UserStats()
             case .rewards: RewardsView()
             case .kazanimSicili: KazanimSiciliView()
+            case .kanitKozmetikleri: KanitKozmetikleriView()
             case .highwayPass: HighwayPassView()
             case .liveEvents: LiveEventCalendarView()
             case .liveEventDetail(let code): LiveEventDetailView(code: code)

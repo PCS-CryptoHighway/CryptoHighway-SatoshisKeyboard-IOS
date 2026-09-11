@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-KAZANIM SİCİLİ NÖBETİ (2026-09-10) — "PROOF SHELF" yüzeyinin altı yasası.
+KAZANIM SİCİLİ NÖBETİ (2026-09-10) — "PROOF SHELF" yüzeyinin dokuz yasası.
 
 ═══ NİYE VAR ════════════════════════════════════════════════════════════════
 Kazanım sicili, oyunun tek KANIT yüzeyi: rafa yalnız oyuncunun KAZANDIĞI
@@ -12,10 +12,14 @@ satır düşer. Bu yüzeyin bozulma biçimleri ekranda bağırmaz — hepsi sess
   · biri "Sezon 3 · Rütbe 12" gibi sunucunun HİÇ YAZMADIĞI bir etiketi
     istemcide üretir — bu bir kanıt uydurmaktır,
   · biri boş kaideye geri sayım koyar ve şeffaf kural sahte baskıya döner,
-  · biri kaideyi "nefes ettirir" ve ölçülmemiş bir kare maliyeti girer.
+  · biri kaideyi "nefes ettirir" ve ölçülmemiş bir kare maliyeti girer,
+  · biri rafın hat adını sahnedeki addan ayırır ve aynı parça iki adla gezer,
+  · biri rafın kapısını yanlış tabloyla çözer ve Profile satırı ham anahtar
+    basar ("sicil.title") — build yeşil, kapı adı yok,
+  · biri kayıt perdesine kendi rotasını yazar ve kapalı kapıya düğme koyar.
 
-Beşi de derlemeyi kırmaz, testi kırmaz, ekranda güzel görünür. Nöbet bu beşi
-(+ kendi körlüğünü) ölçer.
+Hiçbiri derlemeyi kırmaz, testi kırmaz, ekranda güzel görünür. Nöbet bu
+sekizi (+ kendi körlüğünü) ölçer.
 
 ═══ YASALAR ═════════════════════════════════════════════════════════════════
 Y0 ADAY KÜMESİ DİSKTEN — yüzey dosyaları her koşuda ağaçtan çıkarılır ve
@@ -34,8 +38,23 @@ Y3 ETİKETİ SUNUCU YAZAR — canlı etiket sözlüğü BEŞ cümledir; sayı ya
 Y4 SAHTE ACİLİYET YOK — ne kodda ne İKİ dil tablosunda geri sayım / son şans
    kelime ailesi. Kıtlık ancak kural şeffafsa statüdür.
 Y5 HAREKET RDL'DEN GEÇER — çıplak `withAnimation` / ham süre / `repeatForever`
-   / `TimelineView` / `Canvas` yok. `repeatForever` bir gün girerse
-   `onDisappear` ZORUNLU olur.
+   / `TimelineView` / `Canvas` / `asyncAfter` yok. `repeatForever` bir gün
+   girerse `onDisappear` ZORUNLU olur. Perdeyi PARMAK açar, saat değil.
+Y6 YEDEK BİR AYNADIR — `SicilMetin.enYedek` ↔ `en.lproj/Sicil.strings`
+   birebir; biri düzeltilip öteki unutulursa tablosuz cihaz ESKİ cümleyi görür.
+Y7 BİR KANALIN TEK ADI — rafın hat sözlüğü envanter sahnesindeki
+   `KokenKanali`nin AYNASIDIR: case adları aynı, ham iz aynı, sunucu yazarı
+   aynı, EN hat adı (`sicil.line.*`) `KokenKanali.ad` ile birebir. Aynı parça
+   sahnede bir adla, rafta başka bir adla GEZEMEZ (T18 dersi; ve "eşik" bu
+   depoda L2 ekonomik kapı demek — rafın sıralama hattı o adı taşıyamaz).
+Y8 KAPI ADI ÇÖZÜLÜR — Sicil yüzeyi DIŞINDAKİ hiçbir Swift dosyası bir
+   `"sicil.` anahtarını `SicilMetin.t(`/`SicilMetin.tf(` dışında bir yolla
+   çözemez. `AppLocale.t("sicil.title")` Localizable'a bakar, orada anahtar
+   yok, ekrana ham anahtar düşer (2026-09-10'da Profile satırında ÖLÇÜLDÜ).
+Y9 KAPI HARİTADAN YÜRÜR — kayıt perdesinin kapısı `KokenKapisi` haritasından
+   gelir (`kayitKapisi` gövdesinde `guard kapi.acikMi else { return nil }`),
+   perde dosyası rota BİLMEZ (`router`/`push` yok) ve kapalı kapıya düğme
+   çizilmez (`kapiBlogu`: tek `Button`, `if let kapiyaGit` altında).
 
 ⚠ YORUM AYIKLANIR — bu dosyadaki her metin araması ÖNCE yorumları söker.
 Kusuru ANLATAN yorum kusurun metnini alıntılar ([[feedback_yorum_kodu_taklit_eder]]);
@@ -72,8 +91,13 @@ TABLOLAR = {
 }
 YEDEK_DOSYASI = SRC / "Components" / "Sicil" / "SicilMetin.swift"
 
-# ── Y1: hat → (sunucu dosyası, kazanım izi) ─────────────────────────────────
-HAT_IZ = {"zincir": "EARNED_DROP", "esik": "EARNED_RANK", "acilis": "EARNED_EVENT"}
+# Y7 / Y8 / Y9 çapaları — Sicil yüzeyinin DIŞINDA duran, ama rafın kendisini
+# tanımlayan iki dosya: envanter sahnesinin kanal sözlüğü ve rafın giriş kapısı.
+IKIZ_DOSYASI = SRC / "Components" / "Inventory" / "KokenKapisi.swift"
+GIRIS_DOSYASI = SRC / "View" / "Main" / "Profile" / "Profile.swift"
+
+# ── Y1: hat → kazanım izi (case adları `KokenKanali` ile BİREBİR — Y7) ──────
+HAT_IZ = {"dusus": "EARNED_DROP", "rutbe": "EARNED_RANK", "olay": "EARNED_EVENT"}
 
 # ── Y3: canlı etiket sözlüğü (2026-09-10 ölçümü, TAM) ───────────────────────
 SOZLUK_TABANI = {
@@ -113,7 +137,12 @@ HAREKET_KACAKLARI = [
     (r"\.linear\s*\(\s*duration", "ham süre — RDLMotion token'ı kullan"),
     (r"TimelineView\s*<", "kare-başına-iş sınıfı — taban ölçümü yok"),
     (r"\bCanvas\s*\(", "kare-başına-iş sınıfı — taban ölçümü yok"),
+    (r"asyncAfter\s*\(", "zamanlayıcı — perdeyi parmak açar, saat değil"),
 ]
+
+# ── Y8 ──────────────────────────────────────────────────────────────────────
+# `"sicil.` anahtarı yalnız `SicilMetin.t(` / `SicilMetin.tf(` ile çözülür.
+YANLIS_COZUM = re.compile(r'(?<!SicilMetin\.t\()(?<!SicilMetin\.tf\()"sicil\.[A-Za-z.]+"')
 
 ihlaller: list[str] = []
 
@@ -200,12 +229,9 @@ def stringsiz(metin: str) -> str:
     return metin
 
 
-def govde(metin: str, ad: str) -> str | None:
-    """`ad` sembolünün süslü-parantez dengeli gövdesi (yorumsuz metin üstünde)."""
-    m = re.search(r"(?:func|var)\s+" + re.escape(ad) + r"\b", metin)
-    if not m:
-        return None
-    i = metin.find("{", m.end())
+def _dengeli(metin: str, baslangic: int) -> str | None:
+    """`baslangic`tan itibaren ilk `{`den süslü-parantez dengeli gövde."""
+    i = metin.find("{", baslangic)
     if i < 0:
         return None
     derinlik, j = 0, i
@@ -218,6 +244,34 @@ def govde(metin: str, ad: str) -> str | None:
                 return metin[i:j + 1]
         j += 1
     return None
+
+
+def govde(metin: str, ad: str) -> str | None:
+    """`ad` sembolünün süslü-parantez dengeli gövdesi (yorumsuz metin üstünde)."""
+    m = re.search(r"(?:func|var)\s+" + re.escape(ad) + r"\b", metin)
+    if not m:
+        return None
+    return _dengeli(metin, m.end())
+
+
+def enum_govdesi(metin: str, ad: str) -> str | None:
+    m = re.search(r"\benum\s+" + re.escape(ad) + r"\b", metin)
+    if not m:
+        return None
+    return _dengeli(metin, m.end())
+
+
+def case_harita(govde_metni: str) -> dict[str, str]:
+    """`case .x: return "..."` / `case .x: return .y` → {x: değer}."""
+    harita = {}
+    for m in re.finditer(r"case\s+\.(\w+):\s*return\s+(?:\"([^\"]+)\"|\.(\w+))", govde_metni):
+        harita[m.group(1)] = m.group(2) if m.group(2) is not None else m.group(3)
+    return harita
+
+
+def strings_tablosu(yol: Path) -> dict[str, str]:
+    return dict(re.findall(r'^"([^"]+)"\s*=\s*"((?:\\.|[^"\\])*)"\s*;',
+                           yol.read_text(encoding="utf-8"), re.MULTILINE))
 
 
 # ═══ SUNUCU DEPOSU — FAIL-CLOSED ═════════════════════════════════════════════
@@ -236,7 +290,25 @@ def sunucu_kokunu_bul() -> Path | None:
     return None
 
 
+def dedektor_sinavi() -> str | None:
+    """Kendi ayrıştırıcıları bilinen örnekte kör mü — kör nöbet yeşil kalır."""
+    if case_harita('case .a: return "x"\ncase .b: return .y') != {"a": "x", "b": "y"}:
+        return "case ayrıştırıcı kör"
+    if not YANLIS_COZUM.search('AppLocale.t("sicil.title")'):
+        return "Y8 dedektörü bilinen-kötü örneği yakalamıyor"
+    if YANLIS_COZUM.search('SicilMetin.t("sicil.title")') or YANLIS_COZUM.search('SicilMetin.tf("sicil.x", 1)'):
+        return "Y8 dedektörü doğru çözümü de yakalıyor"
+    if enum_govdesi("enum A { case x }\nenum B { case y }", "B") != "{ case y }":
+        return "enum gövde okuyucu kör"
+    return None
+
+
 def main() -> int:
+    kor = dedektor_sinavi()
+    if kor:
+        print(f"❌ Y0 DEDEKTÖR KÖR: {kor}")
+        return 1
+
     # ── Y0 ──────────────────────────────────────────────────────────────────
     adaylar = sorted(SICIL_DIZIN.glob("*.swift")) if SICIL_DIZIN.is_dir() else []
     adaylar += [p for p in EK_DOSYALAR if p.is_file()]
@@ -248,9 +320,16 @@ def main() -> int:
         for satir in ihlaller:
             print("❌ " + satir)
         return 1
+    for capa in (IKIZ_DOSYASI, GIRIS_DOSYASI):
+        if not capa.is_file():
+            print(f"❌ Y0 ÇAPA YOK: {capa.relative_to(IOS_KOK)} — Y7/Y8 ölçülemedi; 'ihlal yok' bir cevap değil.")
+            return 1
 
     swift = {p: yorumsuz(p.read_text(encoding="utf-8")) for p in adaylar}
     tum_swift = "\n".join(swift.values())
+    model = swift.get(SRC / "Model" / "KazanimIzi.swift", "")
+    ekran = swift.get(EK_DOSYALAR[1], "")
+    perde = swift.get(SICIL_DIZIN / "SicilDetaySheet.swift", "")
 
     sunucu = sunucu_kokunu_bul()
     if sunucu is None:
@@ -261,7 +340,6 @@ def main() -> int:
     ssrc = sunucu / "src"
 
     # ── Y1: kanalsız içerik yok ─────────────────────────────────────────────
-    model = swift.get(SRC / "Model" / "KazanimIzi.swift", "")
     kanal_govdesi = govde(model, "kanalKaynagi") or ""
     for hat, iz in HAT_IZ.items():
         m = re.search(r"case\s+\." + hat + r":\s*return\s+\"([^\"]+)\"", kanal_govdesi)
@@ -381,18 +459,101 @@ def main() -> int:
     # `SicilMetin.enYedek` tablo ulaşılamazsa basılan hâldir. İki kopya bir
     # kural değil bir AYNADIR ve ancak EŞİTLERSE öyle kalır: biri düzeltilip
     # öteki unutulursa, oyuncu tablosuz cihazda ESKİ cümleyi görür.
+    en_tablo: dict[str, str] = {}
     if YEDEK_DOSYASI.is_file() and TABLOLAR["en"].is_file():
         yedek_metin = YEDEK_DOSYASI.read_text(encoding="utf-8")
         blok = re.search(r"enYedek[^=]*=\s*\[(.*?)\n\s*\]", yedek_metin, re.DOTALL)
         yedek = dict(re.findall(r'"([^"]+)"\s*:\s*"((?:\\.|[^"\\])*)"', blok.group(1))) if blok else {}
-        tablo = dict(re.findall(r'^"([^"]+)"\s*=\s*"((?:\\.|[^"\\])*)"\s*;',
-                                TABLOLAR["en"].read_text(encoding="utf-8"), re.MULTILINE))
+        en_tablo = strings_tablosu(TABLOLAR["en"])
         if not yedek:
             ihlaller.append("Y6 YEDEK OKUNAMADI: `SicilMetin.enYedek` sözlüğü ayrıştırılamadı.")
-        elif yedek != tablo:
-            fark = sorted(set(yedek) ^ set(tablo)) or \
-                sorted(k for k in yedek if tablo.get(k) != yedek[k])
+        elif yedek != en_tablo:
+            fark = sorted(set(yedek) ^ set(en_tablo)) or \
+                sorted(k for k in yedek if en_tablo.get(k) != yedek[k])
             ihlaller.append(f"Y6 AYNA ÇATLADI: `enYedek` ↔ en/Sicil.strings ayrıştı → {fark}")
+
+    # ── Y7: BİR KANALIN TEK ADI — raf, `KokenKanali`nin aynasıdır ───────────
+    ikiz = yorumsuz(IKIZ_DOSYASI.read_text(encoding="utf-8"))
+    kanal_enum = enum_govdesi(ikiz, "KokenKanali") or ""
+    hat_enum = enum_govdesi(model, "SicilHatti") or ""
+    iz_enum = enum_govdesi(model, "KazanimIzi") or ""
+    kk_ham = dict(re.findall(r"case\s+(\w+)\s*=\s*\"(EARNED_\w+)\"", kanal_enum))
+    kk_ad = case_harita(govde(kanal_enum, "ad") or "")
+    kk_yazar = case_harita(govde(kanal_enum, "sunucuYazari") or "")
+    sh_iz = case_harita(govde(hat_enum, "iz") or "")
+    sh_yazar = case_harita(govde(hat_enum, "kanalKaynagi") or "")
+    sh_adkey = case_harita(govde(hat_enum, "adKey") or "")
+    iz_ham = dict(re.findall(r"case\s+(\w+)\s*=\s*\"(\w+)\"", iz_enum))
+    if not (kk_ham and kk_ad and kk_yazar and sh_iz and sh_yazar and sh_adkey and iz_ham):
+        ihlaller.append(
+            "Y7 SÖZLÜK OKUNAMADI: `KokenKanali` (ad/sunucuYazari) ya da `SicilHatti` "
+            f"(iz/kanalKaynagi/adKey) ayrıştırılamadı — kk={len(kk_ham)}/{len(kk_ad)}/{len(kk_yazar)} "
+            f"sh={len(sh_iz)}/{len(sh_yazar)}/{len(sh_adkey)} — 0 'temiz' değil KÖRDÜR."
+        )
+    else:
+        if set(sh_iz) != set(kk_ham):
+            ihlaller.append(
+                f"Y7 CASE ADLARI AYRIŞTI: SicilHatti={sorted(sh_iz)} KokenKanali={sorted(kk_ham)} "
+                "— iki enum, TEK sözlük; hat adı sahnedeki addan kopamaz."
+            )
+        for hat, iz_case in sh_iz.items():
+            if hat not in kk_ham:
+                continue
+            if iz_ham.get(iz_case) != kk_ham[hat]:
+                ihlaller.append(f"Y7 İZ AYRIŞTI: `.{hat}` rafta {iz_ham.get(iz_case)} sahnede {kk_ham[hat]}.")
+            if sh_yazar.get(hat) != kk_yazar.get(hat):
+                ihlaller.append(
+                    f"Y7 YAZAR AYRIŞTI: `.{hat}` rafta {sh_yazar.get(hat)} sahnede {kk_yazar.get(hat)} "
+                    "— aynı kanal iki ayrı sunucu dosyası beyan edemez."
+                )
+            en_ad = en_tablo.get(sh_adkey.get(hat, ""), None)
+            if en_ad != kk_ad.get(hat):
+                ihlaller.append(
+                    f"Y7 HAT ADI AYRIŞTI: `.{hat}` rafta “{en_ad}” sahnede “{kk_ad.get(hat)}” "
+                    "— aynı parça iki adla gezemez (`sicil.line.*` ↔ `KokenKanali.ad`)."
+                )
+        if HAT_IZ != {h: iz_ham.get(c, "") for h, c in sh_iz.items()}:
+            ihlaller.append(f"Y7 NÖBET TABANI ESKİDİ: HAT_IZ={HAT_IZ} ↔ model={ {h: iz_ham.get(c) for h, c in sh_iz.items()} }.")
+
+    # ── Y8: kapı adı çözülür — Sicil dışındaki dosyalar `SicilMetin.t` kullanır
+    aday_kumesi = set(adaylar)
+    for p in sorted(SRC.rglob("*.swift")):
+        if p in aday_kumesi:
+            continue
+        metin = yorumsuz(p.read_text(encoding="utf-8"))
+        if '"sicil.' not in metin:
+            continue
+        for m in YANLIS_COZUM.finditer(metin):
+            ihlaller.append(
+                f"Y8 KAPI ADI ÇÖZÜLMEDİ: {p.name} → {m.group(0)} `SicilMetin.t(` dışında bir yolla "
+                "çözülüyor — Localizable'da anahtar yok, ekrana ham anahtar düşer."
+            )
+    giris = yorumsuz(GIRIS_DOSYASI.read_text(encoding="utf-8"))
+    if 'SicilMetin.t("sicil.title")' not in giris:
+        ihlaller.append("Y8 GİRİŞ KAPISI YOK: Profile.swift rafın satırını `SicilMetin.t(\"sicil.title\")` ile adlandırmıyor.")
+
+    # ── Y9: kapı haritadan yürür — perde rota bilmez, kapalı kapıya düğme yok
+    kapi_govdesi = govde(ekran, "kayitKapisi")
+    if kapi_govdesi is None:
+        ihlaller.append("Y9 KAPI FONKSİYONU YOK: `kayitKapisi` bulunamadı — kayıt perdesinin kapısı haritasız.")
+    else:
+        if not re.search(r"guard\s+kapi\.acikMi\s+else\s*\{\s*return\s+nil\s*\}", kapi_govdesi):
+            ihlaller.append("Y9 KAPALI KAPI AÇILDI: `kayitKapisi` `guard kapi.acikMi else { return nil }` taşımıyor — `.yok` kapıya düğme doğar.")
+        if re.search(r"router\.push", kapi_govdesi):
+            ihlaller.append("Y9 KENDİ ROTASI: `kayitKapisi` kendi `router.push`unu yazıyor — harita `KokenKapisi.yurut`tadır.")
+    if re.search(r"\brouter\b|\.push[A-Z]\w*\(", perde):
+        ihlaller.append("Y9 PERDE ROTA BİLİYOR: SicilDetaySheet `router`/`push` taşıyor — perde yalnız verilen kapıyı yürütür.")
+    blok = govde(perde, "kapiBlogu")
+    if blok is None:
+        ihlaller.append("Y9 KAPI BLOĞU YOK: SicilDetaySheet `kapiBlogu` taşımıyor.")
+    else:
+        if "if let kapiyaGit" not in blok:
+            ihlaller.append("Y9 KAPI KOŞULSUZ: `kapiBlogu` `if let kapiyaGit` altında değil — kapalı kapıya düğme çizilir.")
+        # `Button {` bildirimi sayılır — `ScaleButtonStyle` / `.isButton` sözcük
+        # eşleşmesidir, düğme değildir ([[feedback_ham_sayi_yaniltir]]).
+        dugme_sayisi = len(re.findall(r"\bButton\s*\{", blok))
+        if dugme_sayisi != 1:
+            ihlaller.append(f"Y9 DÜĞME SAYISI: `kapiBlogu` {dugme_sayisi} `Button {{` taşıyor, tam 1 olmalı.")
 
     if ihlaller:
         print(f"❌ KAZANIM SİCİLİ NÖBETİ — {len(ihlaller)} ihlal")
@@ -406,8 +567,11 @@ def main() -> int:
     print(f"   Y2 görsel ayrım  : `{KANIT_GOVDESI}` altın · `{NOTR_GOVDESI}` nötr")
     print(f"   Y3 etiket sözlüğü: {len(SOZLUK_TABANI)} canlı cümle, istemcide üretim yok")
     print("   Y4 aciliyet      : geri sayım/son şans dili yok · EN↔TR parite tam")
-    print("   Y5 hareket       : RDLMotion dışı hareket yok · repeatForever yok")
+    print("   Y5 hareket       : RDLMotion dışı hareket yok · repeatForever yok · asyncAfter yok")
     print("   Y6 yedek aynası  : `SicilMetin.enYedek` ↔ en/Sicil.strings birebir")
+    print(f"   Y7 tek sözlük    : {len(sh_iz)} hat `KokenKanali` ile birebir (case · iz · yazar · ad)")
+    print("   Y8 kapı adı      : `\"sicil.` yalnız `SicilMetin.t` ile çözülüyor · Profile satırı adlı")
+    print("   Y9 kapı haritası : `kayitKapisi` → `KokenKapisi`; perde rota bilmez; kapalı kapıya düğme yok")
     return 0
 
 

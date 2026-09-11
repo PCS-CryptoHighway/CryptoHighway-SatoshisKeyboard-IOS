@@ -37,6 +37,13 @@
 //  "kazanılmamış" dili korunur. Boş bir oda göstermek, kimliği olmayan
 //  oyuncuya "burası sana ait değil" demek olurdu.
 //
+//  ═══ 🪜 BASAMAKLARIN ODADAKİ KARŞILIĞI (2026-09-10 · 21.6, 2. tur) ══════
+//  `IdentityLadderRail` üç basamak VAAT eder; ikisinin mekanizması BU
+//  dosyadadır (`hatlarSeridi`): 2/5'te hattın adı kendi rengini alır (`cevap`),
+//  3/5'te oda hattın [K] cümlesini tutar (`durus`). Üçüncüsü (5/5) zaten
+//  `SetCompletionHost` + brandGold sayaç. Nöbet: `set_merdiveni_guard.py`
+//  Y10–Y13 (vaat = mekanizma · tek eşik · 44pt).
+//
 import SwiftUI
 
 struct DojoHomeView: View {
@@ -173,6 +180,13 @@ struct DojoHomeView: View {
                     .font(.system(size: normalize(8), weight: .black))
             }
             .foregroundStyle(tam ? Color.brandGold : set.accent)
+            // 44pt — HIG asgari hedef alanı (2026-09-10, 2. tur). Bu köprü
+            // Dōjō'nun tek envanter yoluydu ve 9pt metin + chevron'dan ibaretti
+            // (~12pt yüksek). Görsel DEĞİŞMEDİ; yalnız dokunma çerçevesi büyüdü.
+            // `44` bilerek `normalize(44)` DEĞİL: HIG eşiği mutlaktır, küçük
+            // cihazda ölçeklenip altına inmemeli.
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(ScaleButtonStyle())
     }
@@ -214,6 +228,10 @@ struct DojoHomeView: View {
                     .padding(.horizontal, normalizeWidth(18))
                     .padding(.vertical, normalizeHeight(9))
                     .background(Capsule().fill(Color.brandCyan))
+                    // 44pt — HIG asgari hedef alanı; kapsül görseli AYNEN kalır
+                    // (29pt), yalnız dokunma çerçevesi büyür. B0'ın (%92) tek tuşu.
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(ScaleButtonStyle())
         }
@@ -240,6 +258,20 @@ struct DojoHomeView: View {
                 // ⇒ Kuşanılmamışken hiçbir hat aktif değildir; üçü de eşit
                 //   sessizlikte durur ve oda yine DOLU kalır.
                 let aktif = worn.map { $0 == set } ?? false
+                // 🪜 BASAMAK = MEKANİZMA (2026-09-10, 2. tur). Merdiven "hat
+                // cevap verir / hat ayakta durur" diye VAAT ediyordu ama oda
+                // yalnız KUŞANILAN hattı renklendiriyor ve yalnız onun cümlesini
+                // tutuyordu — vaat vardı, karşılığı yoktu
+                // ([[feedback_canlida_kurulu_calisti_degil]]). İki basamağın
+                // odadaki karşılığı BU İKİ DEĞİŞKENDİR:
+                //   · cevap (≥2/5): hattın ADI kendi rengini alır — kuşanılsın
+                //     kuşanılmasın ("carried into the game or not").
+                //   · durus (≥3/5): oda hattın [K] cümlesini TUTAR — sen yokken de.
+                // Çubuk ve kalın ağırlık KUŞANMANIN işareti olarak kalır: iki
+                // eksen (toplama ↔ kuşanma) ayrı okunur, karışmaz. Sıfır parçada
+                // ikisi de kapalıdır ⇒ B0 yasası bozulmaz (üçü eşit sessizlikte).
+                let cevap = IdentityLadder.acik(.cevap, sahiplenilen: n, toplam: set.codes.count)
+                let durus = IdentityLadder.acik(.durus, sahiplenilen: n, toplam: set.codes.count)
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(10)) {
                     Rectangle()
@@ -250,7 +282,7 @@ struct DojoHomeView: View {
                         .font(.system(size: normalize(11), weight: aktif ? .black : .medium,
                                       design: .monospaced))
                         .tracking(1.5)
-                        .foregroundStyle(aktif ? set.accent : .colorTextMutedDark2)
+                        .foregroundStyle((aktif || cevap) ? set.accent : .colorTextMutedDark2)
 
                     Spacer()
 
@@ -261,6 +293,16 @@ struct DojoHomeView: View {
                                          ? Color.brandGold
                                          : .colorTextMutedDark2)
                 }
+
+                    if durus {
+                        // 3/5 — "oda hattın kendi cümlesini tutar, sen yokken de".
+                        // Kuşanılmadan da durur; [K] kanonu: ÇEVRİLMEZ (`verbatim`).
+                        // Gölge/gradyan/animasyon YOK — düz metin, offscreen pass sıfır.
+                        Text(verbatim: set.doctrineLine)
+                            .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                            .foregroundStyle(set.accent.opacity(0.75))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
 
                     // 🪜 MERDİVEN — sayı ne AÇTIĞINI söylemiyordu. "3/5" bir
                     // sayaçtır; merdiven onu üç basamağa çevirir ve bir

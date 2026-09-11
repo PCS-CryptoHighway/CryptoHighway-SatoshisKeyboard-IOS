@@ -17,7 +17,7 @@
 "identity.ladder.rung.stands" = "THE LINE STANDS";
 "identity.ladder.rung.named" = "THE LINE IS NAMED";
 "identity.ladder.effect.answers" = "Its colour is yours in this room — carried into the game or not.";
-"identity.ladder.effect.stands" = "The room keeps the line's own sentence, and keeps it while you are away.";
+"identity.ladder.effect.stands" = "Its state can be worn from here on — and the room keeps the line's own sentence while you are away.";
 "identity.ladder.effect.named" = "The title is yours, in gold. Gold here is never bought.";
 "identity.ladder.remain.one" = "%1$d/%2$d · ONE MORE PIECE";
 "identity.ladder.remain.many" = "%1$d/%2$d · %3$d MORE PIECES";

@@ -6,8 +6,11 @@
 > **Tahta mantrası (EN kanonik, [K]):** *"Same operation for everyone. Read it or don't. — The Reader"*
 
 **Tek gerçek kaynak:** `ContentPacks/anteroom/anteroom-icerik.json`
-**Nöbet:** `tools/numbers/anteroom_icerik_guard.py` (10 yasa)
-**Mutasyon:** `tools/numbers/anteroom_mutasyon.py` → `karne/anteroom/mutasyon-2026-09-10.txt`
+**Nöbet:** `tools/numbers/anteroom_icerik_guard.py` (13 yasa — v2 Y11/Y12/Y13 ekledi; §VIII)
+**Mutasyon (v1):** `tools/numbers/anteroom_mutasyon.py` → `karne/anteroom/mutasyon-2026-09-10.txt` — ⚠ MA8'i v2 nöbetine karşı BAYAT (§VIII)
+**Mutasyon (v2, kum havuzu):** `tools/numbers/anteroom_v2_mutasyon.py` → `karne/anteroom/mutasyon-v2-2026-09-10.txt`
+**Kısa liste fikstürü (swiftc):** `tools/numbers/anteroom_kisa_liste_guard.py` + `anteroom_kisa_liste_mutasyon.py` → `karne/anteroom/kisa-liste-mutasyon-2026-09-10.txt`
+**v3 delta (bekleyen):** `ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json`
 **Saf çekirdek:** `CryptoHighway/Components/LFAGame/Anteroom/AnteroomGate.swift`
 **Bekleyen dizeler:** `ContentPacks/anteroom/Anteroom.{en,tr}.strings.pending`
 
@@ -270,3 +273,51 @@ Desen kırıldı; dosya artık `YARDIMCI` kovasında — koşulmaz ama **sayıl�
 Ve ilk düzeltmem yetmedi: açıklama yorumu yasak deseni **alıntılıyordu** ve
 koşucunun `grep`'i yorumu koddan ayırmıyor. Yorum kodu taklit eder; jeton
 yorumdan da silindi (ölçüldü: dosyada 0 isabet).
+
+---
+
+## VIII. ÜÇÜNCÜ DALGA — KANIT DALGASI (2026-09-10, akşam)
+
+**Bulunan hâl:** v2 dalgası (çalışma kopyası, 23:20–23:26) kısa liste süzgecini
+CANLIYA indirdi (`Anteroom/AnteroomShortlist.swift` + `LFAItemEquipSection.swift`
+seçicisi), nöbeti 13 yasaya çıkardı ve başlığına MA9–MA12'yi yazdı — ama
+(a) o dört mutasyonu hiçbir betik uygulamıyordu, (b) v1 betiğinin MA8'i v2
+nöbetinde artık olmayan bir satırı arıyordu (sessizce uygulanmaz → yeşil kalır;
+yeşil kalan mutasyon kanıt değildir), (c) Swift hiç derlenmemişti — tam build
+başka hattın dosyasında öldü (`karne/anteroom/build-2026-09-10.log` →
+`KanitRafiView.swift:176`). v2 dosyalarına DOKUNULMADI: beklenmediği hâlde
+değişik bulundu ve aynı ağaçta başka ajanlar canlıydı (23:31'de altı dosya daha
+değişti). Bu dalga yalnız YENİ dosya açtı.
+
+| ne | dosya | sonuç |
+|---|---|---|
+| Kısa liste fikstürü — GERÇEK `AnteroomShortlist.swift` + GERÇEK `Model/LFAEquipment.swift` + stub, `swiftc` ile derlenip KOŞTU | `tools/numbers/anteroom_kisa_liste_guard.py` (+ `anteroom_kisa_liste_probe.swift`, `anteroom_kisa_liste_probe_stub.swift`) | **29 iddia, 0 düşen.** 7 yasa: MOTOR AYNASI · MEVCUT TÜR · KİMLİK · TEK BİRİM · BÜYÜKTEN · NİL SEVİYE · YABANCI KOD. Vakum tabanı 26. |
+| Fikstür mutasyonu — gölge kopya, canlıya yazmaz | `tools/numbers/anteroom_kisa_liste_mutasyon.py` → `karne/anteroom/kisa-liste-mutasyon-2026-09-10.txt` | **8/8.** MS1 tür icadı → MOTOR AYNASI · MS2 ters sıra → BÜYÜKTEN · MS3 nil süzgeç boşaltır → KİMLİK · MS4 adaysız çip → MEVCUT TÜR · MS5 süzmeden sırala → TEK BİRİM · MS6 nil=10 → NİL SEVİYE · K1/K2 derlendi, YEŞİL kaldı |
+| İçerik nöbeti kum havuzu — nöbet + girdiler geçici dizine AYNI düzenle kopyalanır, canlıya yazılmaz | `tools/numbers/anteroom_v2_mutasyon.py` → `karne/anteroom/mutasyon-v2-2026-09-10.txt` | **19/19.** MA1–MA7 (v1 gerileme) · **MA8e BULGU** (v1 MA8 bayat: UYGULANMADI) · MA8 vakum (v2 satırı) · MA9 → Y11 · MA10 → Y12 · MA11/MA12 → Y13 · MK1–MK3 yeşil (MK3 "today's operation" — Y11 sınırı) · MD0 v3 delta birleşimi yeşil · MD1 → Y3 · MD2 → Y4 |
+| v3 içerik deltası (bekleyen) | `ContentPacks/anteroom/anteroom-icerik.v3-delta.pending.json` | `tanima_kaydi` ×3 (kanal `tanima-user-record`, kazanılan/brandGold, PARK-SUNUCU, yüzey null) · `park_gerekceleri_ek` · hareket sözleşmesi v3 · UX v3 · depolama reçetesi · EN/TR dizeler (parite MD0 ile kanıtlı) · kopyalanmayacaklar eki |
+
+**Karar çatalı — karar KAPANDI, uygulama PARK.** v2 "tanınma kaydı yazılsın mı"
+sorusunu SKILL'e bırakmıştı; brifing zaten karar vermiş: *"tanınma yüzeyi
+UserRecord rekor defteri … duruşun kanıtı BURAYA çapalanır"* (TME duruş defteri
+REDDEDİLDİ, çift karanlık). v1'in *"Nothing records this. That is the point."*
+cümlesi BUGÜN doğrudur (kayıt yok) ve sunucu yazımı indiği gün YALAN olur —
+o gün `anteroom.cut.notice.recorded` ile DEĞİŞTİRİLİR, yan yana durmaz. Yazım
+noktası `lfa.socket.ts` koşu-sonu dalı + `REKOR_ANAHTARLARI`'na 3 anahtar;
+sunucu ağacı (kusak-0) bu turda başka ajanlarca canlıydı (23:31'de `prisma
+migrate` koşuyordu) → **PARK-SUNUCU**. İçerik tam; yazım inince Y4 yüzey ister.
+
+**Hareket (v3):** taban artık VAR ve KIRMIZI — `karne/perf-taban-2026-08-22/OLCUM.md`,
+build 360 · iPhone Air · Release: **min fps 107** (kapı ≥110 ✗) · **hitch ORT
+14,5 ms/s** (kapı ≤5 ✗); LFA sekmesi OLCULEMEDI. PARK-OLCUM'un gerekçesi
+"ölçemedik"ten "ölçtük, bütçe zaten aşılmış"a döndü; efekt inme sırası OLCUM.md'de
+(önce BLOK A, sonra önce/sonra otomatik örnek). Canlı çipler: **0 animasyon ·
+0 zamanlayıcı · 0 kare-başı iş**; tek hareket `LFAPressStyle` (GPU katmanı, sınıf
+iddiası — ölçülmüş sayı değil); Reduce Motion AYNI; yaşam döngüsü yok (Y10).
+
+**Kalan (niye):** oda kapısı `AnteroomGate` ULAŞILAMAZ — OMURGA kararı, Y13 üçünü
+birlikte ister (spec satırı → çağıran → `yuzeyler.json` halkası); `Localizable.strings`
+de bu turda başka hatta değişikti, oda dizeleri `.pending`de · duruş slotları
+PARK-DEPOLAMA (yeni tablo `UserLoadoutPreset`; reçete deltada, `schema.prisma`
+paylaşımlı) · tanınma kaydı PARK-SUNUCU · v2 dosyaları + bu delta ana oturumun
+birleşimini bekliyor (`_birlesim` adımları deltada) · `anteroom_mutasyon.py` (v1)
+MA8 satırı v2'ye göre güncellenmeli ya da v2 kum havuzu betiği kanonik sayılmalı.

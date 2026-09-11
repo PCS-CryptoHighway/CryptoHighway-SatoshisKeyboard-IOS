@@ -19,31 +19,39 @@
 //  kilit ŞARTIYLA BİRLİKTE görünür durur.
 //
 //  ═══ ÜÇ BASAMAK — VE HER BİRİ NE AÇAR ═══════════════════════════════════
-//    2/5  HAT CEVAP VERİR   → hat KENDİ RENGİYLE bu odada durur; parçayı
+//    2/5  HAT CEVAP VERİR   → hattın ADI odada kendi rengini alır; parçayı
 //                             bir slota takmış olman GEREKMEZ.
-//    3/5  HAT AYAKTA DURUR  → oda hattın KENDİ CÜMLESİNİ ([K] doktrin
-//                             satırı) kalıcı olarak tutar.
+//                             (mekanizma: `DojoHomeView.hatlarSeridi` → `cevap`)
+//    3/5  HAT AYAKTA DURUR  → hâl KUŞANILABİLİR olur (`IdentityAppearanceSlot`,
+//                             komşu hattın canlı slotu) VE oda hattın KENDİ
+//                             CÜMLESİNİ ([K] doktrin satırı) tutar — sen
+//                             yokken de. (mekanizma: `hatlarSeridi` → `durus`)
 //    5/5  HAT ADINI ALIR    → unvan + brandGold + kabul töreni (zaten canlı,
 //                             `SetCompletionHost`; burada YALNIZ okunur).
 //
-//  ═══ 🔴 ADAYIN 3/5'İ DARALTILDI — VE NİYE (ölçüm, iddia değil) ══════════
-//  Aday metni 3/5 için *"hattın hâli KALICI OLARAK KUŞANILABİLİR olur"*
-//  diyordu. Ölçüldü ve REDDEDİLDİ:
+//  ═══ 🔴 3/5 YENİDEN ÖLÇÜLDÜ — İLK TURUN HÜKMÜ GERİ ÇEKİLDİ (2026-09-10, 2. tur) ═
+//  İlk tur 3/5'i "kuşanma değil DURUŞ hakkı" diye daraltmıştı; gerekçesi
+//  P2W'ydi: *hâli slotsuz yapmak oyuncuya bir ekipman slotu geri verir, o
+//  slot stat taşır, parça kervanda Gold'la satılır ⇒ USD → güç.* Aynı gün
+//  komşu hat (`IdentityAppearanceSlot`, aynı commit) 3/5'te hâli kuşanılabilir
+//  yaptı ve TestFlight 347/362 onu taşıyor. İki karar aynı ekrana indi; şerit
+//  "yalnız cümle" derken üstündeki şerit "OPENS AT 3" diyordu. Zincir
+//  YENİDEN ölçüldü ve P2W iddiası DÜŞTÜ — üç sebeple, üçü de koddan:
 //
-//    · `LFAViewModel.syncWornDoctrine()` — kuşanılan doktrin YALNIZ
-//      `equippedSlot != nil` olan kimlik eşyasından türer. Yani bugün bir
-//      hattın atmosferini taşımak BİR EKİPMAN SLOTUNA mal olur.
-//    · Kimlik parçalarının stat'ı YOK; o slotta duran bir stat eşyası
-//      olabilirdi. Demek ki atmosfer bugün STAT KARŞILIĞINDA alınıyor.
-//    · 3/5'te atmosferi "slotsuz" yapmak = oyuncuya BİR SLOT GERİ VERMEK
-//      = dolaylı GÜÇ.
-//    · Ve o güç satın alınabilir olurdu: parçalar kervanda Gold'la satılıyor
-//      (25k–120k), Gold IAP TOPUP ile geliyor ⇒ USD → Gold → 3 parça →
-//      boşalan slot → stat. **Pay-to-win yapısal imkânsızlığı delinirdi.**
+//    ① TAVAN DEĞİŞMİYOR. Atmosfer istemeyen oyuncu hiçbir slotu kozmetiğe
+//       harcamıyordu; bütün slotları zaten stat'taydı. Görünüm slotu güç
+//       tavanını YÜKSELTMEZ, kozmetik VERGİSİNİ kaldırır.
+//    ② SKOR ÇİĞ APS. Sıralamada item çarpanı yok (`project_lfacore_score_truth`);
+//       "boşalan slot" rakibe karşı değil, kendi P1X'ine çalışır.
+//    ③ USD → Gold → parça yolu ESKİ ve AYRI bir karardır (relic kervanı);
+//       görünüm slotu o yola yeni bir halka eklemez. Ödemeyen oyuncu aynı
+//       3/5'e LFA düşüşüyle varır (~265 Omegatsu · 1M combo) — aynı hâl.
 //
-//  ⇒ 3/5 bu yüzden bir KUŞANMA hakkı değil bir DURUŞ hakkıdır: oda hattın
-//    cümlesini tutar. Slot ekonomisine, LFA'ya, drop tablosuna DOKUNULMAZ.
-//    Merdiven yalnız GÖRÜNÜRLÜK açar — güç açmaz.
+//  ⇒ Şerit artık gerçeği söyler: 3/5'te hâl kuşanılabilir olur VE oda cümleyi
+//    tutar. Eşik TEK kaynaktan türer (`IdentityAppearanceSlot.acikEsik`);
+//    merdiven eşiği OKUR, seçimi yazmaz. Slot ekonomisine, LFA'ya, drop
+//    tablosuna hâlâ DOKUNULMAZ. Karar SKILL yetkisinde (copy/eşik); Reader
+//    vetosu açık — hüküm gelirse `effect.stands` dizesi ve bu başlık döner.
 //
 //  ═══ KANAL — KANALSIZ İÇERİK ÜRETİLMEZ ══════════════════════════════════
 //  Bu merdivenin TEK kazanım kanalı LFA düşüşüdür ve kanal CANLI:
@@ -61,11 +69,15 @@
 //  Bu dosyada TEK BİR animasyon yoktur ve bu bir eksiklik değil bir KARARDIR.
 //  Basamak dolumu için tasarlanan efektin (bkz. ContentPacks/
 //  set-merdiveni-content-pack.md §2) ana iş parçacığı maliyeti ÖLÇÜLMEDİ —
-//  cihazda koşulmadan ms verilemez. Bu depoda bugün üç ayrı kalemde aynı
-//  karar verildi: taban ölçümü yokken görsel maliyet EKLENMEZ.
-//  Dolayısıyla sevk edilen hâl, Reduce Motion hâlinin TA KENDİSİDİR: basamak
-//  dolduğunda snap eder. Ölçüm indiğinde yalnız HAREKETLİ hâl eklenir;
-//  dürüst hâl zaten canlıdır. Nöbet (Y7) bu borcu kırmızıyla korur.
+//  cihazda koşulmadan ms verilemez.
+//  2. TUR (2026-09-10 akşamı): taban artık VAR ve KIRMIZI —
+//  `karne/perf-taban-2026-08-22/OLCUM.md` build 360 · iPhone Air · min 107 fps
+//  (kapı ≥110 ✗) · hitch 14,5 ms/s (kapı ≤5 ✗). Belge park efektlerini
+//  BLOK B'ye bağlıyor: yalnız "önce/sonra" cihaz örnekleriyle iner, ve önce
+//  BLOK A (piksel değiştirmeyen performans işi) gelir. Yani borç kapanmadı,
+//  ADRESİ netleşti. Sevk edilen hâl, Reduce Motion hâlinin TA KENDİSİDİR:
+//  basamak dolduğunda snap eder. Ölçüm indiğinde yalnız HAREKETLİ hâl
+//  eklenir; dürüst hâl zaten canlıdır. Nöbet (Y7) bu borcu kırmızıyla korur.
 //
 
 import SwiftUI
@@ -82,11 +94,17 @@ enum KimlikBasamagi: CaseIterable {
     case durus   // 3/5 — hat ayakta durur
     case ad      // toplam/toplam — hat adını alır
 
-    /// Bu basamağın açılma eşiği. `ad` TÜRETİLİR — sabit değildir.
+    /// Bu basamağın açılma eşiği. `ad` ve `durus` TÜRETİLİR — sabit değildir.
+    ///
+    /// 🔴 `durus` NİYE `IdentityAppearanceSlot.acikEsik` (2026-09-10, ikinci tur):
+    /// aynı ekranda aynı eşik İKİ literal olarak yaşıyordu — burada `3`,
+    /// görünüm slotunda `acikEsik = 3`. Biri değişse öteki sessizce yalan
+    /// söylerdi: şerit "bir parça kaldı" derken hâl açılmaz (ya da tersi).
+    /// Merdiven eşiği OKUR; seçimi/kuşanmayı asla yazmaz (Y8 bu ayrımı ölçer).
     func esik(toplam: Int) -> Int {
         switch self {
         case .cevap: return 2
-        case .durus: return 3
+        case .durus: return IdentityAppearanceSlot.acikEsik
         case .ad: return toplam
         }
     }

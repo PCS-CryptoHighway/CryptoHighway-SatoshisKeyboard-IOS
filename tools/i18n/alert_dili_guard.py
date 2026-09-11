@@ -208,6 +208,22 @@ def main():
         return 2
 
     tablolar = {a: _tablo_oku(KOK / y) for a, y in TABLOLAR.items()}
+    # 🔴 KENDİ TABLOSUNU TAŞIYAN YÜZEYLER (2026-09-10): `Sicil.strings` ·
+    #    `Kanit.strings` · `Kunye.strings` … — `Localizable.strings` üstünde
+    #    ÖLÇÜLMÜŞ yazma çakışması yüzünden ayrı tablolar doğdu (gerekçe
+    #    `KanitMetin.swift` künyesi). Sayfa başlığı `KanitMetin.t("kanit.title")`
+    #    ile çözülür ve anahtar O tabloda VAR — nöbet yalnız Localizable'a
+    #    bakınca "TR tablosunda YOK → HAM basılır" diye YANLIŞ ALARM verdi
+    #    (kanıt kozmetikleri M0, 2026-09-10). Yasa aynı yasa: literal İKİ dilde
+    #    çözülmek zorunda; ölçülen şey anahtarın NEREDE durduğu değil, ÇÖZÜLÜP
+    #    çözülmediğidir. Localizable önce; kardeş tablolar `setdefault` ile
+    #    (Localizable'ı EZMEZ, yalnız boşluğu doldurur).
+    for a, y in TABLOLAR.items():
+        for kardes in sorted((KOK / y).parent.glob("*.strings")):
+            if kardes.name == "Localizable.strings":
+                continue
+            for k, v in _tablo_oku(kardes).items():
+                tablolar[a].setdefault(k, v)
     for a, t in tablolar.items():
         if len(t) < 500:
             print(f"🔴 VAKUM: {a} tablosu {len(t)} anahtar okundu — çok az.")

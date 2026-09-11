@@ -42,6 +42,13 @@ struct ItemIcon: View {
                         .shadow(color: .black.opacity(0.9), radius: 1)
                         .offset(x: -normalize(2), y: normalize(2))
                         .allowsHitTesting(false)
+                        // KULLANIM YALDIZI a11y (2026-09-11): yıldız VoiceOver'da
+                        // SESSİZDİ — sembol adı okunuyordu, kazanım değil.
+                        // Kazanılmış bir işaretin duyurulmaması bir kayıptır.
+                        // JEST EKLENMEZ (yıldız düğme değildir); yalnız etiket.
+                        // Metin sunucu bildirimi METINLER['a11y-yildiz'] aynası
+                        // (`Worn.strings`, EN+TR; nöbet Y2/Y5).
+                        .accessibilityLabel(WornMetin.t("worn.a11y.gilded"))
                 }
             }
     }

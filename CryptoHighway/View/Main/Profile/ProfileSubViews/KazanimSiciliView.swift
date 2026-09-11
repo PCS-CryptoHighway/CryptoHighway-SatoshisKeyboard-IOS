@@ -22,10 +22,11 @@
 //  (`tests/user/regalia-provenance.test.ts` — "SATIN ALMA KAZANIMI SİLMEZ".)
 //
 //  ═══ KAZANIM EĞRİSİ — ÖLÇÜLDÜ, UYDURULMADI ══════════════════════════════
-//  · GÜN 0 : kayıt anında 3 satır (`early-user-reward.service.ts` →
+//  · GÜN 0 : KALICI kayıt anında 3 satır (`early-user-reward.service.ts` →
 //            FIRE_MASTER · KEYBOARD · REFINE_MASTER, 10.000 koltuk dolana
-//            kadar). Slot dolduktan sonra raf BOŞ doğar — boş kaide grameri
-//            o gün gerçekten gerekir, süs değil.
+//            kadar; misafir hesap bağlanma anında alır — `handleGuestLinked`).
+//            Slot dolduktan sonra raf BOŞ doğar — boş kaide grameri o gün
+//            gerçekten gerekir, süs değil.
 //  · İLK DÜŞÜŞ : combo mertebesine göre 8-90 Omegatsu arası
 //            (`lfa.waterfall.ts:calculateDrop`).
 //  · İLK YALDIZ : 25. zincir, kimlik parçası TAKILIYKEN
@@ -33,13 +34,21 @@
 //  · İLK RÜTBE SATIRI : en erken GÜN 2, 00:00 UTC (cron '0 0 * * *' dünü
 //            ödüllendirir).
 //
+//  ═══ BİR KANALIN TEK ADI — SAHNE İLE RAF AYNI SÖZLÜĞÜ KONUŞUR ═══════════
+//  Kaide başlıkları `KokenKanali.ad`ın aynasıdır (LFA DROP · LEADERBOARD ·
+//  EVENT), kayıt perdesinin kapısı `KokenKanali.kapi` haritasından yürür.
+//  Bu ekran rota BİLMEZ; kapıyı yürütür. Gerekçe `KazanimIzi.swift` künyesinde.
+//
 //  ═══ HAREKET BÜTÇESİ ════════════════════════════════════════════════════
 //  Ekranın TAMAMINDA tek bir hareket sınıfı var: kaide satırlarının tek
 //  atışlık varışı (`RDLMotion.reveal` + `staggerDelay`, tavan 6 → 210 ms).
-//  `repeatForever` YOK · `TimelineView` YOK · `Canvas` YOK · gölge yığını YOK.
+//  `repeatForever` YOK · `TimelineView` YOK · `Canvas` YOK · gölge yığını YOK ·
+//  `asyncAfter` YOK (perdeyi parmak açar, saat değil).
 //  Nefes alan kaide ve yaldız parıltısı DÜŞÜNÜLDÜ ve EKLENMEDİ: ikisi de
-//  kare-başına-iş sınıfıdır ve bu depoda taban ölçümleri yok
-//  (ölçülmemiş maliyet eklenmez).
+//  kare-başına-iş sınıfıdır. Taban ölçümü ARTIK VAR ve KIRMIZI
+//  (`karne/perf-taban-2026-08-22/OLCUM.md`, build 360: min 107 fps · hitch
+//  14,5 ms/s; itilen ekranlar için örnek yok) — kırmızı tabana yeni maliyet
+//  eklenmez; efektler "önce/sonra" HUD kanıtıyla iner.
 //
 import SwiftUI
 
@@ -48,6 +57,9 @@ struct KazanimSiciliView: View {
     @EnvironmentObject private var userVM: UserViewModel
 
     @State private var acikSatir: SicilSatiri? = nil
+    /// Kayıt perdesi kapanırken yürütülecek kapı. Zamanlayıcı DEĞİL: sheet'in
+    /// kendi `onDismiss`i tetikler — perde tamamen kapanmadan rota itilmez.
+    @State private var bekleyenKapi: KokenKapisi? = nil
 
     /// Raf her `userItems` değişiminde BİR KEZ kurulur; kaideler hazır
     /// diziler alır. Görünüm gövdesinde filtre/tarih işi YOK.
@@ -89,9 +101,13 @@ struct KazanimSiciliView: View {
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(12))
         }
-        .sheet(item: $acikSatir) { satir in
-            SicilDetaySheet(satir: satir) { acikSatir = nil }
-                .presentationDetents([.medium])
+        .sheet(item: $acikSatir, onDismiss: kapiyiYurut) { satir in
+            SicilDetaySheet(
+                satir: satir,
+                kapiyaGit: kayitKapisi(satir.hat),
+                kapat: { acikSatir = nil }
+            )
+            .presentationDetents([.medium, .large])
         }
     }
 
@@ -108,13 +124,33 @@ struct KazanimSiciliView: View {
         }
     }
 
-    /// Boş kaidenin kapısı. `.esik` tahtaya, kalan ikisi açık olan hatta.
+    /// Boş kaidenin kapısı. `.rutbe` tahtaya, kalan ikisi açık olan hatta —
+    /// boş kaide bir ÇIKIŞ ister ve tek dürüst çıkış oynamaktır.
     private func kapiyiAc(_ hat: SicilHatti) {
         switch hat {
-        case .esik:
+        case .rutbe:
             router.pushLeaderBoard(context: .lfa)
-        case .zincir, .acilis:
+        case .dusus, .olay:
             router.pushLFAPlay()
         }
+    }
+
+    /// KAYIT PERDESİNİN KAPISI — "oraya git". Harita tek yerde
+    /// (`KokenKapisi`); kapalı kapı (`.yok`) için `nil` döner ve perde düğme
+    /// ÇİZMEZ. Bu fonksiyon kendi rotasını yazmaz.
+    private func kayitKapisi(_ hat: SicilHatti) -> (() -> Void)? {
+        let kapi = hat.kayitKapisi
+        guard kapi.acikMi else { return nil }
+        return {
+            bekleyenKapi = kapi
+            acikSatir = nil
+        }
+    }
+
+    /// Sheet kapandı — bekleyen kapı varsa şimdi yürür.
+    private func kapiyiYurut() {
+        guard let kapi = bekleyenKapi else { return }
+        bekleyenKapi = nil
+        kapi.yurut(router)
     }
 }

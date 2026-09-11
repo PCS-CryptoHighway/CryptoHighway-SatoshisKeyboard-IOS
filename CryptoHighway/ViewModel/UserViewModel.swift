@@ -44,12 +44,20 @@ final class UserViewModel: ObservableObject {
     /// Gerekçenin tamamı: `IdentitySet.refreshSetCompleteBridge`.
     @Published var userItems: [UserItem] = [] {
         didSet {
-            IdentitySet.refreshSetCompleteBridge(items: userItems)
             // 🔴 GÖRÜNÜM SLOTU (indeks:21.6) — hâl AÇIKLIĞI (3/5) ve rütbe
             // (açık · kazanılmış · usta) de envanterden doğar. AYNI `didSet`
             // ikisini birlikte tazeler: ikinci bir tetik yazmak, bir gün
             // ayrışacak İKİNCİ bir tazeleme yolu demekti.
+            //
+            // SIRA BİLİNÇLİ (2026-09-10, ikinci tur): ÖNCE yürürlük çözülür,
+            // SONRA köprü. Ters sırada köprü ESKİ yürürlüğe bakardı — oyuncu
+            // bir relic'ini satıp seçimi kapanınca dünya otomatiğe düşer ve
+            // köprü o yeni hattı bir sonraki fetch'e kadar görmezdi (altın
+            // geç gelir). Köprünün ikinci yazma noktası şeritteki seçimdir
+            // (`IdentityAppearanceSlot.sec`) — ikisi de envanteri ELİNDE
+            // tutan yerlerdir; üçüncü bir nokta yoktur.
             IdentityAppearanceSlot.kalibiTazele(items: userItems)
+            IdentitySet.refreshSetCompleteBridge(items: userItems)
         }
     }
     /// 🔴 İ3 (2026-08-24) — oyunun TAM katalog aynası. `userItems`ten AYRI:

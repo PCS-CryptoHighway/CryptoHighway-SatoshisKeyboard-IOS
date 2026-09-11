@@ -30,15 +30,18 @@ D = {
     "ekran": SRC / "View" / "Main" / "Profile" / "ProfileSubViews" / "KazanimSiciliView.swift",
     "tr": SRC / "Localization" / "tr.lproj" / "Sicil.strings",
     "en": SRC / "Localization" / "en.lproj" / "Sicil.strings",
+    # Y7 / Y8 çapaları — Sicil yüzeyinin dışında duran iki ikiz dosya.
+    "koken": SRC / "Components" / "Inventory" / "KokenKapisi.swift",
+    "profil": SRC / "View" / "Main" / "Profile" / "Profile.swift",
 }
-SWIFT = [D["model"], D["kaide"], D["detay"], D["metin"], D["ekran"]]
+SWIFT = [D["model"], D["kaide"], D["detay"], D["metin"], D["ekran"], D["koken"], D["profil"]]
 
 # (ad, kırdığı yasa, dosya, eski, yeni, beklenen)  beklenen: "KIRMIZI" | "YESIL"
 MUTASYONLAR = [
     ("M1 kanalsız hat", "Y1",
      "model",
-     'case .acilis: return "src/features/reward/early-user-reward.service.ts"',
-     'case .acilis: return "src/features/sezon/sezon.dilimi.ts"',
+     'case .olay:  return "src/features/reward/early-user-reward.service.ts"',
+     'case .olay:  return "src/features/sezon/sezon.dilimi.ts"',
      "KIRMIZI"),
     ("M2 nötr satır altın giydi", "Y2",
      "kaide",
@@ -72,10 +75,33 @@ MUTASYONLAR = [
      '"sicil.empty.shelfFree" = "Raf ücretsizdir. Üstündeki satır değil.";',
      '"sicil.empty.shelfFree" = "Raf ücretsizdir. SON ŞANS — süre doluyor!";',
      "KIRMIZI"),
+    ("M7 sahne adı raftan koptu", "Y7",
+     "koken",
+     '        case .rutbe: return "LEADERBOARD"',
+     '        case .rutbe: return "RANK"',
+     "KIRMIZI"),
+    ("M8 giriş kapısı yanlış tabloyla çözüldü", "Y8",
+     "profil",
+     '                itemTitle: SicilMetin.t("sicil.title"),',
+     '                itemTitle: AppLocale.t("sicil.title"),',
+     "KIRMIZI"),
+    ("M9 kapalı kapıya düğme doğdu", "Y9",
+     "ekran",
+     '        guard kapi.acikMi else { return nil }',
+     '        let _ = kapi.acikMi',
+     "KIRMIZI"),
+    ("M10 perdeyi saat açtı", "Y5",
+     "detay",
+     '        .padding(normalizeWidth(20))\n'
+     '        .frame(maxWidth: .infinity, alignment: .leading)',
+     '        .padding(normalizeWidth(20))\n'
+     '        .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { kapat() } }\n'
+     '        .frame(maxWidth: .infinity, alignment: .leading)',
+     "KIRMIZI"),
     ("KONTROL hat sırası değişti", "—",
      "model",
-     "    case zincir\n    /// EARNED_RANK",
-     "    case zincir  // sıra değişti: yasa değil GÖRÜNÜM\n    /// EARNED_RANK",
+     "    case dusus\n    /// EARNED_RANK",
+     "    case dusus  // sıra değişti: yasa değil GÖRÜNÜM\n    /// EARNED_RANK",
      "YESIL"),
 ]
 

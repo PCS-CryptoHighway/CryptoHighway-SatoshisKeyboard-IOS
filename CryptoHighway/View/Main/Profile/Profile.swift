@@ -30,6 +30,8 @@ struct Profile: View {
     /// KAZANIM SİCİLİ satırı açılıp kapanmaz — doğrudan push eder. Binding
     /// yalnız `ProfileItem`in imzasını karşılamak için var (VM'de yer tutmaz).
     @State private var sicilExpanded = false
+    /// KANIT KOZMETİKLERİ satırı da açılıp kapanmaz — doğrudan push eder.
+    @State private var kanitExpanded = false
 
     var body: some View {
 
@@ -152,15 +154,41 @@ extension Profile {
             // Envanter "neyin var" der; sicil "neyi KAZANDIN" der. İkisi
             // yan yana durur ve ayrımı ekranda gösterir: rafa yalnız
             // `EARNED_*` satırlar düşer, satın alınan hiçbir şey düşmez.
+            //
+            // 🔴 BAŞLIK `SicilMetin.t` İLE ÇÖZÜLÜR, `AppLocale.t` İLE DEĞİL
+            // (2026-09-10 ölçümü): rafın anahtarları kendi tablosunda
+            // (`Sicil.strings`) durur; `AppLocale.t` yalnız `Localizable`a
+            // bakar, orada `sicil.` anahtarı 0 — satır ekranda ham anahtarı
+            // ("sicil.title") basıyordu. Build yeşil, kapı adı yok
+            // ([[feedback_vakum_basari]]). Nöbet Y8 bu satırı tutar.
             ProfileItem(
                 itemImageName: "Storefront",
-                itemTitle: AppLocale.t("sicil.title"),
+                itemTitle: SicilMetin.t("sicil.title"),
                 buttonVisible: false,
                 isExpandable: false,
                 isExpanded: $sicilExpanded,
                 section: .none,
                 onTapAction: {
                     router.pushKazanimSicili()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
+
+            //MARK: Kanıt Kozmetikleri — sicilin GİYDİĞİ şey
+            //
+            // Sicil "neyi KAZANDIN" der; kanıt kozmetikleri "kazandığın
+            // ne GİYİYOR" der: üç raf (yaldız zemini · dönem mührü · dövme
+            // izi), üç ayrı besleyici, hiçbiri satılmaz. Kilitli karo
+            // şartıyla görünür — hedef gizlenmez.
+            ProfileItem(
+                itemImageName: "star",
+                itemTitle: KanitMetin.t("kanit.title"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: $kanitExpanded,
+                section: .none,
+                onTapAction: {
+                    router.pushKanitKozmetikleri()
                 }
             )
             .padding(.top, normalizeHeight(12))

@@ -21,8 +21,15 @@ struct FriendsDetailItem: View {
     /// Hediye/takasla AYNI sözleşme: verilmezse hiçbir şey çizilmez, yani
     /// mevcut çağrı yerleri bit-birebir aynı kalır.
     var messageAction: (() -> Void)? = nil
+    /// VİTRİN (THE WITNESS, F21.6, 2026-09-10) — avatar+ad alanı bir KAPI olur:
+    /// dokunuş o arkadaşın vitrinini açar. Aynı sözleşme: verilmezse alan düz
+    /// kalır (istek satırları birebir aynı). Yeni CTA metni YOK — satır zaten
+    /// dört düğme taşıyor; beşincisi gürültü olurdu. Hedef alanı avatarın
+    /// 48pt'iyle ≥44pt; `Button` → VoiceOver "düğme" der.
+    var showcaseAction: (() -> Void)? = nil
 
-    var body: some View {
+    /// Avatar + ad — kapı verilsin verilmesin AYNI gövde (ikiz ekran).
+    private var kimlik: some View {
         HStack(spacing: normalizeWidth(8)) {
             // Gerçek avatar (herkes 'human_1' değil) + RDL kart.
             Avatar(imageName: avatarUrl, frame: normalizeWidth(48))
@@ -30,6 +37,23 @@ struct FriendsDetailItem: View {
             Text(LocalizedStringKey("@\(username)"))
                 .font(.inter(normalize(16), weight: .medium))
                 .foregroundStyle(.colorTextDark)
+        }
+    }
+
+    var body: some View {
+        HStack(spacing: normalizeWidth(8)) {
+            if let showcaseAction {
+                Button {
+                    hapticFeedback()
+                    showcaseAction()
+                } label: {
+                    kimlik
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(AppLocale.t("witness.a11y.hint"))
+            } else {
+                kimlik
+            }
             Spacer()
 
             if let giftAction {

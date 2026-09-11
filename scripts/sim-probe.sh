@@ -148,6 +148,14 @@ fi
 echo "   token uzunluğu ${#TOK} bayt (değer BASILMADI)"
 
 # ── 2/4 tohum koşusu: perdeleri "görüldü" işaretle, sonra kapat ────────────
+# ── DURUM ÇUBUĞU SABİTLENİR (2026-09-10) ──────────────────────────────────
+# B0 kapısı ilk koşusunda terminal 0,158 % · activity 0,309 % ile RET verdi;
+# referans 60 sn önce dondurulmuştu ve iki karenin farkı SAAT RAKAMLARIYDI
+# (23:22 → 23:23). Piksel-diff'in ölçtüğü şey oyunun değil saatin
+# değişimiydi — ölçü kendi gürültüsünü ölçüyordu. Apple'ın kendi sabiti
+# (9:41) + dolu pil + tam çubuk: her kare aynı durum çubuğuyla doğar.
+xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged \
+  --batteryLevel 100 --wifiBars 3 --cellularBars 4 --operatorName "" >/dev/null 2>&1 || true
 echo "== 2/4 perde tohumu =="
 xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
 sleep 1

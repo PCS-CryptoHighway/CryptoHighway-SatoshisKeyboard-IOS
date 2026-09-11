@@ -228,6 +228,11 @@ enum IdentityAppearanceSlot {
     /// KENDİSİDİR. Boş string ile "hiç yazılmamış"ı ayırmasaydım, güncellemeyi
     /// alan her kuşanılı oyuncu ilk açılışta dünyasını nötr görürdü —
     /// söylenmeden yaşanan kayıp, ağırlık merdiveninin 1. basamağı.
+    ///
+    /// ⚠ Bu ayrımın öbür yarısı `otomatikYaz`dadır: "ekipman yok" HER ZAMAN
+    /// boş dize olarak YAZILIR, anahtar asla silinmez. Silinseydi miras
+    /// dalı ikinci kez çalışır ve oyuncunun seçimini "otomatik" diye geri
+    /// okurdu (fikstürün yakaladığı kusur, `otomatikYaz` içinde yazılı).
     static var otomatikHat: String? {
         if kullanicilar.object(forKey: otomatikAnahtari) == nil {
             let miras = kullanicilar.string(forKey: yururlukAnahtari) ?? ""
@@ -246,7 +251,16 @@ enum IdentityAppearanceSlot {
         if let hat, !hat.isEmpty {
             kullanicilar.set(hat, forKey: otomatikAnahtari)
         } else {
-            kullanicilar.removeObject(forKey: otomatikAnahtari)
+            // 🔴 "" YAZILIR, ANAHTAR SİLİNMEZ (2026-09-10, ikinci tur — fikstür
+            // `gorunum_slotu_fikstur_guard.py` ilk koşusunda yakaladı). İlk
+            // yazım `removeObject` çağırıyordu; `otomatikHat` silinmiş anahtarı
+            // "göç günü / hiç yazılmamış" sanıp YÜRÜRLÜKTEN okuyordu — yürürlük
+            // ise o an oyuncunun SEÇİMİYDİ. Sonuç: eşyası çıkarılmış oyuncunun
+            // "HÂLİ BIRAK" komutu sessizce yutuluyor, relic satıp kapanan hâl
+            // "otomatik" kılığında kalıyordu. Boş dize = "ekipman yok, bunu
+            // BİLİYORUM"; yokluk = "henüz hiç sorulmadı". İkisi aynı şekle
+            // sahip olamaz. Mutasyon MS6 bu satırı geri koyar, fikstür düşer.
+            kullanicilar.set("", forKey: otomatikAnahtari)
         }
         yururlugeYaz(cozumle(secim: secim, otomatik: hat, acikHatlar: acikHatlar), toren: toren)
     }
@@ -266,6 +280,14 @@ enum IdentityAppearanceSlot {
         // `DoctrineInvestitureHost`un tam olarak var olma sebebidir
         // ("The Investiture": kuşandığın saniyede duruş+renk+ses tek anda).
         kalibiTazele(items: items, toren: true)
+        // 🔴 5/5 KÖPRÜSÜ BURADA DA TAZELENİR (2026-09-10, ikinci tur). Yürürlük
+        // az önce DEĞİŞMİŞ olabilir; köprü (`identitySetComplete/For`) ise
+        // yalnız envanter tazelenince yazılıyordu. Tazelenmeseydi 5/5 bir
+        // hattı şeritten kuşanan oyuncu unvanını bir sonraki fetch'e kadar
+        // AKSANLA görürdü — altın GEÇ gelir (güvenli yön, ama yine de yanlış;
+        // köprünün çivisi hak edilmemiş altını zaten engelliyor). Envanter
+        // elde, köprü ucuz: dört UserDefaults yazımı.
+        IdentitySet.refreshSetCompleteBridge(items: items)
         return true
     }
 

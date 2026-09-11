@@ -2,20 +2,18 @@
   "sistem": "anteroom",
   "ad_EN": "THE ANTEROOM",
   "ad_TR_govde": "hazırlık odası",
-  "surum": "1",
+  "surum": "2",
   "tarih": "2026-09-10",
   "yuzey": "LFAGame.swift (LFA EQUIPMENT sayfası) — PLAY butonunun ÜSTÜ",
   "ilke": "Sonucun sahibi oyuncudur çünkü karar çekirdeğe GİRMEDEN ÖNCE verilir. Kayıp 'zayıfım' değil 'yanlış kurdum' diye okunur.",
-
   "_kanal_kumesi": {
     "aciklama": "KAPALI KÜME. Bu dosyadaki her içerik kalemi buradan BİR kanal adı taşır. Kanalsız kalem üretilmez.",
     "streak": "src/features/lfa/lfa.socket.ts → recordActivity(userId,'EXECUTE',peakAps) · CANLI, BAYRAKSIZ (src/app.ts app.use('/lfa', lfaRouter))",
     "omegatsu-zinciri": "prisma/schema.prisma → UserMissionProgress.longestChainCount / currentChainCount",
     "gunluk-gorev": "src/app.ts → app.use('/daily-challenge', dailyChallengeRouter) · yorum: 'Always-on (LFA-only launch'ta da aktif)'",
-    "tanima-user-record": "src/features/user/user-record.service.ts → REKOR_ANAHTARLARI (kapalı küme, GREATEST, ekonomiye dokunmaz)",
+    "tanima-user-record": "src/features/user/user-record.service.ts → REKOR_ANAHTARLARI (kapalı küme, GREATEST, ekonomiye dokunmaz) ⚠ BUGÜN 0 kalem taşır — bkz. karar_catali (tanınma kaydı PARK-KARAR).",
     "acik-herkese": "Kapı YOK. Bu kanalı taşıyan kalem HERKESE açıktır ve KARŞILIĞINDA HİÇBİR ŞEY VERMEZ (satis=satilmaz, odul=yok). Kanal beyanı bir muafiyet değil bir SINIRDIR."
   },
-
   "mantralar": [
     {
       "id": "anteroom.mantra.room",
@@ -34,7 +32,6 @@
       "not": "Doktrin damgası — EN kanonik. Dayanağı ölçüldü: getModifierForDate = dayKey % 7, kullanıcı girdisi YOK ⇒ cümle doğrudur."
     }
   ],
-
   "okumalar": [
     {
       "sira": 1,
@@ -57,8 +54,11 @@
       "kanal": "omegatsu-zinciri",
       "edinim": "kazanilan",
       "token": "brandGold",
-      "veri": "lfaVM.availableItems (envanterdeki eşya = LFA drop'uyla KAZANILMIŞ)",
-      "yeni_mekanik": false
+      "veri": "lfaVM.availableItems (envanterdeki eşya = LFA drop'uyla KAZANILMIŞ) → AnteroomShortlist.apply(_, kind:) ile ETKİ TÜRÜNE göre süzülür; sıralama yalnız aynı birim içinde (computeStat, DONUK — yalnız okunur)",
+      "yeni_mekanik": false,
+      "yuzey": "LFAItemEquipSection.swift → itemPickerSheet → AnteroomShortlistFilterRow (CANLI, 2026-09-10)",
+      "durum": "CANLI-SUZGEC",
+      "not": "'BUGÜNÜN KOŞULUNA UYAR' rozeti REDDEDİLDİ (bkz. reddedilen_rozetler). 'BY EFFECT' türler-arası sıralama REDDEDİLDİ (üç ayrı birim). Tier çipi ayrıca yazılmadı: tier zaten TierFrameView çerçevesi + ad rengiyle her satırda görünür (ItemTier.nameColor)."
     },
     {
       "sira": 3,
@@ -73,7 +73,6 @@
       "yeni_mekanik": false
     }
   ],
-
   "gunun_operasyonu": [
     {
       "modifierId": "FIRE_ONLY",
@@ -139,7 +138,6 @@
       "kanal": "gunluk-gorev"
     }
   ],
-
   "kesikler": [
     {
       "id": "anteroom.cut.oneSlot",
@@ -196,7 +194,6 @@
       "siralama_etkisi": "yok"
     }
   ],
-
   "reddedilen_kesikler": [
     {
       "ad_EN": "ONE FINGER",
@@ -211,7 +208,6 @@
       "gerekce": "ÖLÇÜLEBİLİR ama SESSİZ KAYIP üretir. lfa.service.ts:502 isOmegatsuTriggered = (action === 'Omegatsu') ve lfa.socket.ts:87 TÜM koşu-sonu bloğu bu dalın İÇİNDE: leaderboard yazımı, UserRecord'a giden peakCombo kuyruğu ve recordActivity(streak) 219. satırda oradadır. Ultimate atılmayan koşu Omegatsu'ya hiç ulaşmaz ⇒ oyuncu o günün STREAK'ini sessizce kaybeder. Ağırlık merdiveninin 1. basamağı: para/hak SÖYLENMEDEN kaybediliyor. Ayrıca 'Pencere Bir Kez Açılır' öğretisi telafi tanımıyor — kaybedilen gün geri gelmez."
     }
   ],
-
   "durus_slotlari": [
     {
       "sira": 1,
@@ -262,12 +258,11 @@
       "yuzey": null
     }
   ],
-
   "park_gerekceleri": {
     "PARK-DEPOLAMA": "Adlandırılmış düzen KAYDEDİLEMİYOR. prisma/schema.prisma:430-444 UserItemEquipment @@unique([userId, gameSlug, slot]) ⇒ slot başına TEK satır; ikinci bir düzen yazılamaz. Yeni tablo gerekir. Depolama YOKKEN slot yüzeye konsaydı, 7. günde kilidi açılan oyuncu HİÇBİR ŞEYE varırdı — esik_adlandirmasi_guard.py Y4 'ÖLÜ VARIŞ YOK'. Bu yüzden üç slotun da yuzey alanı null.",
-    "PARK-OLCUM": "Kesik alındığında çalacak 'mühür' seremonisi PARK. Taban ölçümü (iPhone Air, ana iş parçacığı 8.33 ms) bu kutuda alınamıyor; ölçülmemiş maliyet EKLENMEZ. Odanın kendi hareketi yalnız RDLMotion.state / .reveal token'larıyla sınırlı — ikisi de repoda ZATEN yaşayan, yeni maliyet sınıfı olmayan sürelerdir."
+    "PARK-OLCUM": "Kesik alındığında çalacak 'mühür' seremonisi PARK. Taban ölçümü (iPhone Air, ana iş parçacığı 8.33 ms) bu kutuda alınamıyor; ölçülmemiş maliyet EKLENMEZ. Odanın kendi hareketi yalnız RDLMotion.state / .reveal token'larıyla sınırlı — ikisi de repoda ZATEN yaşayan, yeni maliyet sınıfı olmayan sürelerdir.",
+    "PARK-KARAR": "Tanınma kaydı — brifing (UserRecord'a mühür) ile paket v1 ('hiç kayıt yok') çelişiyor; doktrin ikisini de yasaklamıyor. Karar SKILL'in, uygulama sunucuda (lfa.socket.ts koşu-sonu dalı). Bu turda açılmadı; dürüst reçete karar_catali'nde yazılı."
   },
-
   "gorsel_dil": {
     "kazanilan_token": "brandGold",
     "kazanilan_hex": "FFD700",
@@ -276,5 +271,74 @@
     "veri_hex": "2DD4A8",
     "yasak": "Bu sistemde 'satin-alinan' edinimi YOKTUR. brandGold YALNIZ kazanilan kalemde kullanılır.",
     "hedef_alani_pt": 44
-  }
+  },
+  "kisa_liste_suzgeci": [
+    {
+      "id": "anteroom.shortlist.kind.APS_MASTER",
+      "etiket_anahtari": "stat.APS_MASTER",
+      "tur": "ItemBlueprint.apsMaster",
+      "birim": "adet",
+      "motor_okuyucu": "LFAStore.configureEquipmentStats(cpsMaxLimit:)",
+      "kanal": "omegatsu-zinciri",
+      "edinim": "acik",
+      "token": "brandCyan",
+      "durum": "CANLI",
+      "yuzey": "LFAItemEquipSection.swift → itemPickerSheet → AnteroomShortlistFilterRow"
+    },
+    {
+      "id": "anteroom.shortlist.kind.OMEGATSU_MASTER",
+      "etiket_anahtari": "stat.OMEGATSU_MASTER",
+      "tur": "ItemBlueprint.omegatsuMaster",
+      "birim": "carpan",
+      "motor_okuyucu": "LFAStore.configureEquipmentStats(mugetsuMultiplier:)",
+      "kanal": "omegatsu-zinciri",
+      "edinim": "acik",
+      "token": "brandCyan",
+      "durum": "CANLI",
+      "yuzey": "LFAItemEquipSection.swift → itemPickerSheet → AnteroomShortlistFilterRow"
+    },
+    {
+      "id": "anteroom.shortlist.kind.FIRE_MASTER",
+      "etiket_anahtari": "stat.FIRE_MASTER",
+      "tur": "ItemBlueprint.fireMaster",
+      "birim": "adet",
+      "motor_okuyucu": "LFAStore.configureEquipmentStats(cpsPerTrigger:)",
+      "kanal": "omegatsu-zinciri",
+      "edinim": "acik",
+      "token": "brandCyan",
+      "durum": "CANLI",
+      "yuzey": "LFAItemEquipSection.swift → itemPickerSheet → AnteroomShortlistFilterRow"
+    }
+  ],
+  "kisa_liste_suzgeci_kurallari": {
+    "cip_kaynagi": "ItemBlueprint.allCases.filter { $0.motoraBagli } — ikinci liste YOK; kazanc_beyani_guard motorla eşit tutar",
+    "yalniz_mevcut_turler": "Listede en az bir adayı olan tür çip olur ⇒ süzgeç boş liste ÜRETEMEZ; 'eşyan yok' boş durumu yalnız gerçekten eşya yokken görünür",
+    "siralama": "Yalnız SEÇİLİ tür içinde computeStat(level:) büyükten küçüğe — aynı birim. Türler ARASI sıralama YOK (adet ile çarpan kıyaslanamaz)",
+    "etkisiz_etiketi": "BASILMAZ — motora bağlı olmayan taslağın (ULTIMATE/ATACK) sunucu tarafı ölçülmedi; olmayan güç yazılmadığı gibi olmayan güçsüzlük de yazılmaz",
+    "hareket": "SIFIR animasyon; Reduce Motion hâli aynı; yaşam döngüsü yok",
+    "punto": "semantik .caption2 — dinamik_tip_guard mandalına (2484) yeni site eklenmedi",
+    "dokunus": "1 dokunuş süz · 1 dokunuş kaldır · hedef ≥44pt · VoiceOver isButton+isSelected · his: SFXManager.haptic(.selectionChange)"
+  },
+  "reddedilen_rozetler": [
+    {
+      "ad_EN": "MEETS TODAY'S TARGET",
+      "kaynak": "aday brifingi — 'bugünün koşuluna uyar' rozeti (I1 defteri satır 583)",
+      "hukum": "REDDEDİLDİ — UYDURMA SİNYAL",
+      "gerekce": "Ölçüldü (2026-09-10): günün operasyonunun yükü yalnız targetScore + bonusMultiplier (daily-challenge.config.ts:136-185); modifier id'nin oyun içindeki TEK kullanımı SF Symbol eşlemesi (DailyChallengeView.swift iconForModifier) ⇒ koşulun MEKANİK EKSENİ yok. Eşya statları üç ayrı birim (APS tavanı adet · Omegatsu çarpanı × · Fire yığın tavanı adet; LFAEquipment.swift ItemBlueprint) ⇒ 'zincir hedefine uyar' hükmü hiçbir alandan TÜRETİLEMEZ. Türetilemeyen rozet uydurma sinyaldir — 'zorluk sahte olamaz' ve İDDİA DOĞRULUĞU basamağı. Yerine: etki TÜRÜ süzgeci (gerçek alan) + tür içi değer sıralaması (aynı birim). Nöbet Y11 bu sözlüğü çiviler."
+    }
+  ],
+  "karar_catali": [
+    {
+      "id": "anteroom.tanima.kaydi",
+      "konu": "Kesik tutulunca TANINMA kaydı yazılsın mı?",
+      "brifing": "'karşılığı yalnız TANINMADIR (mühür/çentik) … tanınma yüzeyi UserRecord rekor defteri; duruşun kanıtı BURAYA çapalanır' — TME duruş defteri (TmeStandAttempt/TmeSealGrant) REDDEDİLDİ (çift karanlık).",
+      "paket_v1": "'Nothing records this. That is the point.' — hiç kayıt yok; dayanak olarak TME 6. kural (SAYMA YOK) gösterildi.",
+      "olcum": "Doctrine/TRUE_MIND_EDUCATION.md:181 '6. KURAL — SAYMA YOK, GÖRSEL ÖLÇEKLENDİRME VAR' PERFORMANS SIRASINDA saymayı yasaklar (13 noktalı daire örneği); koşu SONRASI bir tanınma kaydını yasaklamaz. Yani v1'in 'hiç kayıt yok' kararı bir DOKTRİN GEREĞİ değil bir ÜRÜN TERCİHİDİR ve brifingle çelişir. Ayrıca 'tanima-user-record' kanalı kapalı kümede beyan edilmiş ama 0 kalem taşıyor: kanalsız içeriğin tersi — içeriksiz kanal.",
+      "durust_uygulama": "(1) REKOR_ANAHTARLARI'na 'anteroom.cutHeld.<kesik>' (0→1, GERİ DÖNMEZ — ceremony.firstFall deseni) eklenir + testi; (2) yazım YALNIZ lfa.socket.ts biyolojik/anti-cheat-temiz dalında, Omegatsu tamamlanınca, sunucunun O ANDA okuduğu UserItemEquipment satır sayısı / BadgeSlot pasifi ile — istemci beyanı YOK, beyan mesajı gerekmez (koşu ekranında teçhizat değiştirilemez); (3) ödül/çarpan/sıralama SIFIR (user-record.service.ts 3. kural); (4) iOS: KazanimSicili rekor defterinde tek satır, brandGold (kazanılan).",
+      "neden_bu_turda_yapilmadi": "Yazım noktası lfa.socket.ts koşu-sonu dalı — streak ve leaderboard yazımlarının yaşadığı, oyunun en riskli yolu; sunucu ağacında başka ajanlar aktif (çalışma kopyasında değişik: storefront-guard.ts · market.deployment.service.ts · nakit-rayi.test.ts); çakışma listesi 'LFA Laser salt-okur ucu'nu da kapatıyor. Karar SKILL'indir (ürün); uygulama ÖLÇÜM'ün (sunucu). Bu tur ikisini de açmadı, çatalı yazdı.",
+      "kanal": "tanima-user-record",
+      "durum": "PARK-KARAR",
+      "yuzey": null
+    }
+  ]
 }

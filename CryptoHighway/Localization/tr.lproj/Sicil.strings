@@ -1,17 +1,19 @@
 /* ═══ KAZANIM SİCİLİ (2026-09-10) ══════════════════════════════════════════
    Gerekçe EN tablosunda. `sicil.mantra` doktrin damgasıdır → EN kalır.
+   `sicil.line.*` TR paritesi `KokenKanali.ad` künyesinde vaat edilen üçlüdür
+   (LFA DÜŞÜŞÜ · SIRALAMA · ETKİNLİK).
    Anahtar kümesi EN ile BİREBİR aynı olmak zorundadır (nöbet Y4 paritesi). */
 "sicil.title" = "KAZANIM SİCİLİ";
 "sicil.subtitle" = "Neyi kazandın, hangi kanaldan, hangi gün yazıldı.";
 "sicil.mantra" = "A MOMENT BECOMES PROPERTY ONLY WHEN IT IS WRITTEN.";
-"sicil.line.chain" = "ZİNCİR";
-"sicil.line.threshold" = "EŞİK";
-"sicil.line.opening" = "AÇILIŞ";
-"sicil.rule.chain" = "Tamamlanan zincirler düşürür. Zincir uzadıkça düşüş erken gelir.";
-"sicil.rule.threshold" = "Tahtanın dilimine gir; satırı ertesi gün yazar.";
-"sicil.rule.opening" = "On bin koltuk. Kapıda, bir kez yazılır.";
+"sicil.line.drop" = "LFA DÜŞÜŞÜ";
+"sicil.line.rank" = "SIRALAMA";
+"sicil.line.event" = "ETKİNLİK";
+"sicil.rule.drop" = "Tamamlanan zincirler düşürür. Zincir uzadıkça düşüş erken gelir.";
+"sicil.rule.rank" = "Tahtanın dilimine gir; satırı ertesi gün yazar.";
+"sicil.rule.event" = "On bin koltuk. Kapıda, bir kez yazılır.";
 "sicil.empty.title" = "HENÜZ HİÇ KAZANILMADI";
-"sicil.empty.opening.title" = "KAPI ARKANDA KALDI";
+"sicil.empty.event.title" = "KAPI ARKANDA KALDI";
 "sicil.empty.shelfFree" = "Raf ücretsizdir. Üstündeki satır değil.";
 "sicil.gate.lfa" = "LASER FOCUS AGAIN'İ AÇ";
 "sicil.gate.board" = "TAHTAYA BAK";
@@ -22,8 +24,10 @@
 "sicil.neutral.count" = "%d elinde";
 "sicil.neutral.rule" = "Elinde var; kazanılmadı.";
 "sicil.detail.proof" = "KANIT";
+"sicil.detail.record" = "KAYIT";
 "sicil.detail.channel" = "KANAL";
 "sicil.detail.written" = "YAZILDI";
 "sicil.detail.noLabel" = "Bu satır sicilden eskidir.";
+"sicil.detail.closed" = "Kapıda, bir kez yazıldı. O kapıdan geri dönüş yok.";
 "sicil.detail.subtitle" = "Tek satırın sicili.";
 "sicil.detail.close" = "SİCİLİ KAPAT";
