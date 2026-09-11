@@ -51,23 +51,19 @@
 
 /* ── Basamaklar — ad [K] (ad bir KİMLİKTİR), satır çevrilir ───────────── */
 /* [K] */ "whatRemains.rung.CHAINS_50.title" = "THE HAND LEARNS";
-"whatRemains.rung.CHAINS_50.line" = "Fifty chains stand. The motion is yours now — none of it was given.";
 
 /* [K] */ "whatRemains.rung.CHAINS_250.title" = "THE DAY RESETS, THIS DOES NOT";
-"whatRemains.rung.CHAINS_250.line" = "Two hundred and fifty. Midnight cleared the day five times and this line never moved back.";
 
 /* [K] */ "whatRemains.rung.CHAINS_1000.title" = "THE FOURTH DIGIT";
-"whatRemains.rung.CHAINS_1000.line" = "One thousand. A digit nobody can hand you — it is only added by coming back.";
 
 /* [K] */ "whatRemains.rung.CHAINS_4000.title" = "NO ONE ASKED YOU TO";
-"whatRemains.rung.CHAINS_4000.line" = "Four thousand. No streak shield protected this and no purchase shortened it.";
 
 /* [K] */ "whatRemains.rung.CHAINS_16000.title" = "STILL HERE";
-"whatRemains.rung.CHAINS_16000.line" = "Sixteen thousand. What made this hard is the same thing that keeps it yours.";
 
 /* ── Basamak durumları ────────────────────────────────────────────────── */
 "whatRemains.state.locked" = "Not reached yet.";
 "whatRemains.state.ready" = "Reached. Yours to take.";
+"whatRemains.state.taking" = "Taking…";
 "whatRemains.state.taken" = "TAKEN";
 "whatRemains.state.guest" = "The count keeps running on a guest account. The reward needs a linked one.";
 

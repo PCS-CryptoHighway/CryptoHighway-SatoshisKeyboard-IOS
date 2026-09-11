@@ -638,9 +638,22 @@ def main() -> int:
     for anahtar in sorted(k_beyan):
         if en_degerler.get(anahtar) != tr_degerler.get(anahtar):
             kir("Y13 DIL PARITESI", f"[K] satiri cevrilmis: {anahtar}")
+    # 🔴 BASAMAK CUMLESI ARTIK SUNUCUNUN (2026-09-11). iOS tablosunda ikinci
+    #    bir kopyasi vardi; `kirilma_karti_guard` onu yakaladi ve kopya
+    #    soküldü. Parite bu yuzden KANONUN KENDI alanlarinda olculur
+    #    (`satirEn` / `satirTr`) — o alanlar sunucu katalogunun aynasidir.
+    #
+    # ⚠ ESKI HALI VAKUMDU: `anahtarSatir` yoksa karsilastirma
+    #   `None == None` olur ve HER basamak icin kirmizi yanardi. Olmayan bir
+    #   anahtarin iki dilde de olmamasi bir parite ihlali DEGILDIR.
     for b in basamaklar:
-        if en_degerler.get(b.get("anahtarSatir")) == tr_degerler.get(b.get("anahtarSatir")):
-            kir("Y13 DIL PARITESI", f"{b.get('kod')}: TR satiri EN ile AYNI — parite yok")
+        anahtar = b.get("anahtarSatir")
+        if anahtar:
+            if en_degerler.get(anahtar) == tr_degerler.get(anahtar):
+                kir("Y13 DIL PARITESI", f"{b.get('kod')}: TR satiri EN ile AYNI — parite yok")
+        elif b.get("satirEn") == b.get("satirTr"):
+            kir("Y13 DIL PARITESI",
+                f"{b.get('kod')}: kanonda satirTr == satirEn — sunucu aynasi bayat ya da ceviri yok")
 
     # ── Y14 KOMSU CAKISMASI ────────────────────────────────────────────────
     try:

@@ -1,0 +1,79 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   WHAT REMAINS (sıfırlanmayan defter) — bekleyen dize bloğu (EN) · 2026-09-11
+
+   ⚠ NİYE .pending: `CryptoHighway/Localization/en.lproj/Localizable.strings`
+   ve `tr.lproj/…` şu an BAŞKA HATLARCA değiştirilmiş durumda. Çakışan dosyaya
+   yazmak yerine blok burada bekletilir; dosyanın sahibi olan tur bunu OLDUĞU
+   GİBİ append eder.
+
+   ⚠ [K] işaretli satır DOKTRİN DAMGASIDIR — TR dosyasında da AYNEN EN kalır
+   (çevrilmez). Nöbet bunu birebir denetler (YASA-13).
+
+   ⚠ TEK KAYNAK sunucu kataloğudur:
+     src/features/defter/defter.katalogu.ts → ContentPacks/sifirlanmayan-defter/
+     sifirlanmayan-defter-icerik.json → bu dosya. Eşik/ödül/ad burada
+     UYDURULMAZ; nöbetin AYNA yasası (YASA-2) sunucuyu ayrıştırıp karşılaştırır.
+
+   ⚠ Ad çakışması ölçüldü (2026-09-11, canlı Localizable.strings):
+     "WHAT REMAINS" EN 0 / TR 0 · "whatRemains." EN 0 / TR 0 ·
+     "GERİYE KALAN" TR 0 ⇒ çakışma YOK.
+
+   ⚠ SAHTE ACİLİYET YOK: bu blokta geri sayım, "son şans" ya da süre dili
+     YOKTUR ve olamaz. Basamak süreye bağlı değildir: bugün ulaşmayan yarın
+     ulaşır.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+
+/* ── Başlık · mantra ──────────────────────────────────────────────────── */
+"whatRemains.title" = "WHAT REMAINS";
+/* [K] */ "whatRemains.mantra" = "MIDNIGHT TAKES THE DAY. IT DOES NOT TAKE THIS.";
+
+/* ── Lore [K] — TME tonu: zorluk bir bedel değil bir MÜLKİYET KANITI ──── */
+/* [K] */ "whatRemains.lore.1" = "Two clocks run under this game and both of them forget.";
+/* [K] */ "whatRemains.lore.2" = "The day forgets at midnight. The week forgets on the seventh turn.";
+/* [K] */ "whatRemains.lore.3" = "This page is the third clock. It has no hands and it does not turn.";
+/* [K] */ "whatRemains.lore.4" = "It only holds what you already did, in the order you did it.";
+/* [K] */ "whatRemains.lore.5" = "Nothing here can be bought, shortened, frozen or paid back later.";
+/* [K] */ "whatRemains.lore.6" = "That is not a rule against you. That is the only reason it is worth anything.";
+
+/* ── Boş durum — ZeroLaw: rakam değil KELİME ("0 / 50" bir duvardır) ──── */
+"whatRemains.empty" = "NOT YET — the third clock has nothing yet. One chain starts it, and nothing takes it back.";
+
+/* ── Bölüm başlıkları ─────────────────────────────────────────────────── */
+"whatRemains.section.counters" = "WHAT IT HOLDS";
+"whatRemains.section.rungs" = "WHAT IT PAYS";
+
+/* ── Ömür sayaçları ───────────────────────────────────────────────────── */
+"whatRemains.counter.CHAINS" = "CHAINS";
+"whatRemains.counter.DEEPEST_CHAIN" = "DEEPEST CHAIN";
+"whatRemains.counter.LONGEST_WATCH" = "LONGEST WATCH";
+"whatRemains.counter.PEAK_COMBO" = "PEAK COMBO";
+
+/* ── Basamaklar — ad [K] (ad bir KİMLİKTİR), satır çevrilir ───────────── */
+/* [K] */ "whatRemains.rung.CHAINS_50.title" = "THE HAND LEARNS";
+
+/* [K] */ "whatRemains.rung.CHAINS_250.title" = "THE DAY RESETS, THIS DOES NOT";
+
+/* [K] */ "whatRemains.rung.CHAINS_1000.title" = "THE FOURTH DIGIT";
+
+/* [K] */ "whatRemains.rung.CHAINS_4000.title" = "NO ONE ASKED YOU TO";
+
+/* [K] */ "whatRemains.rung.CHAINS_16000.title" = "STILL HERE";
+
+/* ── Basamak durumları ────────────────────────────────────────────────── */
+"whatRemains.state.locked" = "Not reached yet.";
+"whatRemains.state.ready" = "Reached. Yours to take.";
+"whatRemains.state.taking" = "Taking…";
+"whatRemains.state.taken" = "TAKEN";
+"whatRemains.state.guest" = "The count keeps running on a guest account. The reward needs a linked one.";
+
+/* ── Toplama düğmesi (gerçek Button — VoiceOver'a DÜĞME der) ──────────── */
+"whatRemains.claim.cta" = "TAKE IT";
+
+/* ── VoiceOver ────────────────────────────────────────────────────────── */
+"whatRemains.a11y.claim" = "Take this rung. Reward: %@ gold.";
+"whatRemains.a11y.rung" = "Rung %1$@. Reached at %2$@ chains.";
+"whatRemains.a11y.counter.CHAINS" = "Chains, lifetime total: %@. This number never resets.";
+"whatRemains.a11y.counter.DEEPEST_CHAIN" = "Deepest chain: %@. A peak — it only rises.";
+"whatRemains.a11y.counter.LONGEST_WATCH" = "Longest watch: %@ days. A peak — it stands even after a streak breaks.";
+"whatRemains.a11y.counter.PEAK_COMBO" = "Peak combo: %@. A peak — it only rises.";

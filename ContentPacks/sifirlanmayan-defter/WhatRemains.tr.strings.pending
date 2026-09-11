@@ -43,23 +43,19 @@
 
 /* ── Basamaklar — ad [K] (EN kalır), satır çevrilir ───────────────────── */
 /* [K] */ "whatRemains.rung.CHAINS_50.title" = "THE HAND LEARNS";
-"whatRemains.rung.CHAINS_50.line" = "Elli zincir duruyor. Hareket artık senin — hiçbiri sana verilmedi.";
 
 /* [K] */ "whatRemains.rung.CHAINS_250.title" = "THE DAY RESETS, THIS DOES NOT";
-"whatRemains.rung.CHAINS_250.line" = "İki yüz elli. Gece yarısı günü beş kez sildi, bu satır bir kez bile geri gitmedi.";
 
 /* [K] */ "whatRemains.rung.CHAINS_1000.title" = "THE FOURTH DIGIT";
-"whatRemains.rung.CHAINS_1000.line" = "Bin. Kimsenin sana veremeyeceği bir basamak — yalnız geri dönerek eklenir.";
 
 /* [K] */ "whatRemains.rung.CHAINS_4000.title" = "NO ONE ASKED YOU TO";
-"whatRemains.rung.CHAINS_4000.line" = "Dört bin. Bunu hiçbir seri kalkanı korumadı, hiçbir satın alma kısaltmadı.";
 
 /* [K] */ "whatRemains.rung.CHAINS_16000.title" = "STILL HERE";
-"whatRemains.rung.CHAINS_16000.line" = "On altı bin. Bunu zorlaştıran şeyle onu senin kılan şey aynı şeydir.";
 
 /* ── Basamak durumları ────────────────────────────────────────────────── */
 "whatRemains.state.locked" = "Henüz ulaşılmadı.";
 "whatRemains.state.ready" = "Ulaşıldı. Almak senin elinde.";
+"whatRemains.state.taking" = "Alınıyor…";
 "whatRemains.state.taken" = "ALINDI";
 "whatRemains.state.guest" = "Misafir hesapta sayaç işlemeye devam eder. Ödül bağlı bir hesap ister.";
 

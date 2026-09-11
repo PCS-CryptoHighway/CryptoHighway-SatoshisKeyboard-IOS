@@ -1,485 +1,584 @@
 {
- "sistem": "sifirlanmayan-defter",
- "ad_EN": "WHAT REMAINS",
- "ad_TR_baslik": "GERİYE KALAN",
- "tur": "yeni-sistem",
- "surum": "1",
- "tarih": "2026-09-11",
- "hat": "21.6 — LFA'nın ETRAFINA kurulur, İÇİNE değil",
- "sunucu_bildirimi": "src/features/defter/defter.katalogu.ts (commit 48b44e5) · sunucu nöbeti tests/defter/sifirlanmayan-defter.test.ts (31/31 yeşil, VERİTABANI AÇMAZ)",
- "ayna_kurali": "Bu dosya sunucu kataloğunun iOS AYNASIDIR. Ad · mantra · lore · boş durum · sayaç kimlikleri · basamak kodları/eşikleri/ödülleri/rozetleri · hareket künyeleri BİREBİR kopyadır; nöbet (sifirlanmayan_defter_icerik_guard.py YASA-2) sunucu TS dosyasını ayrıştırıp karşılaştırır. Ayrışırlarsa AYNA kırmızı yanar — iki gerçek olmaz.",
- "tek_kaynak": "Sunucu kataloğu → bu JSON → dizeler (.strings.pending). Eşik/ödül/sayaç istemcide HESAPLANMAZ: GET /ledger hepsini gövdede yollar (defter.controller.ts `katalog` bloğu), istemci OKUR.",
- "durum": "URETILDI-ICERIK+HAREKET-KUNYESI+UX-SOZLESMESI · PARK-OLCUM (iki efekt: basamak varışı · sayaç tırmanışı) · PARK-YUZEY (SwiftUI bölümü bu turda ÇİZİLMEDİ — komşu Day Ledger yüzeyi de PARK; ölü varış yasağı)",
- "ilke": "Günün ve haftanın ALTINDA üçüncü bir katman durur ve o katmanın saati yoktur. Sayaçlar ömür boyu birikir, gece yarısı onlara dokunamaz ve her eşikte GERÇEKTEN ödeyen bir düğüm bulunur. Alınan basamak bir daha sıfırlanmaz — çünkü onu tutan şey bir tablo satırı değil, ekonominin kendi benzersizlik kısıtıdır.",
- "niye_var": "Oyunun bugün canlı olan iki ritmi de SIFIRLANIYOR: `dailyChainCount` UTC gece yarısında 1'e döner, haftalık ray `% 7` ile başa sarar. Ömür boyu biriken tek sayaç (`totalExecutions`) hiçbir oyuncu yüzeyinde ADIYLA görünmüyordu ve üstünde ödeyen hiçbir düğüm yoktu: emek birikiyor, karşılığı söylenmiyordu. Bu katman o boşluğu kapatır — dördüncü bir sayaç DOĞURMAZ, var olanı okur.",
- "lfa_etkisi": {
-  "combo": "yok",
-  "drop": "yok",
-  "tier": "yok",
-  "siralama": "yok",
-  "quantum": "yok",
-  "pasif": "yok",
-  "tap_zone": "sıfır temas",
-  "not": "Defter yalnız OKUR: hiçbir sayaca yazmaz, hiçbir eşiği değiştirmez, LFA oturumuna tek bir jest eklemez. Sıralama çiğ APS kalır. Basamak ödülü LFA'nın drop/combo/tier tablolarına DOKUNMAZ."
- },
- "sayaclar": [
-  {
-   "kod": "CHAINS",
-   "adEn": "CHAINS",
-   "adTr": "ZİNCİR",
-   "tur": "TOPLAM",
-   "kanal": "LFA Omegatsu zinciri",
-   "kaynakAlani": "UserMissionProgress.totalExecutions",
-   "kaynakDosyasi": "src/features/mission/mission.progress.service.ts",
-   "kaynakSembolu": "recordActivity",
-   "yaziciDosyasi": "src/features/lfa/lfa.socket.ts",
-   "yaziciKalibi": "recordActivity(userId, 'EXECUTE'",
-   "bayraklar": [],
-   "sifirlanir": false,
-   "merdiveniVar": true,
-   "anahtar": "whatRemains.counter.CHAINS",
-   "a11yAnahtar": "whatRemains.a11y.counter.CHAINS"
+  "sistem": "sifirlanmayan-defter",
+  "ad_EN": "WHAT REMAINS",
+  "ad_TR_baslik": "GERİYE KALAN",
+  "tur": "yeni-sistem",
+  "surum": "1",
+  "tarih": "2026-09-11",
+  "hat": "21.6 — LFA'nın ETRAFINA kurulur, İÇİNE değil",
+  "sunucu_bildirimi": "src/features/defter/defter.katalogu.ts (commit 48b44e5) · sunucu nöbeti tests/defter/sifirlanmayan-defter.test.ts (31/31 yeşil, VERİTABANI AÇMAZ)",
+  "ayna_kurali": "Bu dosya sunucu kataloğunun iOS AYNASIDIR. Ad · mantra · lore · boş durum · sayaç kimlikleri · basamak kodları/eşikleri/ödülleri/rozetleri · hareket künyeleri BİREBİR kopyadır; nöbet (sifirlanmayan_defter_icerik_guard.py YASA-2) sunucu TS dosyasını ayrıştırıp karşılaştırır. Ayrışırlarsa AYNA kırmızı yanar — iki gerçek olmaz.",
+  "tek_kaynak": "Sunucu kataloğu → bu JSON → dizeler (.strings.pending). Eşik/ödül/sayaç istemcide HESAPLANMAZ: GET /ledger hepsini gövdede yollar (defter.controller.ts `katalog` bloğu), istemci OKUR.",
+  "durum": "URETILDI-ICERIK+HAREKET-KUNYESI+UX-SOZLESMESI · PARK-OLCUM (iki efekt: basamak varışı · sayaç tırmanışı) · PARK-YUZEY (SwiftUI bölümü bu turda ÇİZİLMEDİ — komşu Day Ledger yüzeyi de PARK; ölü varış yasağı)",
+  "ilke": "Günün ve haftanın ALTINDA üçüncü bir katman durur ve o katmanın saati yoktur. Sayaçlar ömür boyu birikir, gece yarısı onlara dokunamaz ve her eşikte GERÇEKTEN ödeyen bir düğüm bulunur. Alınan basamak bir daha sıfırlanmaz — çünkü onu tutan şey bir tablo satırı değil, ekonominin kendi benzersizlik kısıtıdır.",
+  "niye_var": "Oyunun bugün canlı olan iki ritmi de SIFIRLANIYOR: `dailyChainCount` UTC gece yarısında 1'e döner, haftalık ray `% 7` ile başa sarar. Ömür boyu biriken tek sayaç (`totalExecutions`) hiçbir oyuncu yüzeyinde ADIYLA görünmüyordu ve üstünde ödeyen hiçbir düğüm yoktu: emek birikiyor, karşılığı söylenmiyordu. Bu katman o boşluğu kapatır — dördüncü bir sayaç DOĞURMAZ, var olanı okur.",
+  "lfa_etkisi": {
+    "combo": "yok",
+    "drop": "yok",
+    "tier": "yok",
+    "siralama": "yok",
+    "quantum": "yok",
+    "pasif": "yok",
+    "tap_zone": "sıfır temas",
+    "not": "Defter yalnız OKUR: hiçbir sayaca yazmaz, hiçbir eşiği değiştirmez, LFA oturumuna tek bir jest eklemez. Sıralama çiğ APS kalır. Basamak ödülü LFA'nın drop/combo/tier tablolarına DOKUNMAZ."
   },
-  {
-   "kod": "DEEPEST_CHAIN",
-   "adEn": "DEEPEST CHAIN",
-   "adTr": "EN DERİN ZİNCİR",
-   "tur": "ZIRVE",
-   "kanal": "LFA Omegatsu zinciri (kesintisiz seri)",
-   "kaynakAlani": "UserMissionProgress.longestChainCount",
-   "kaynakDosyasi": "src/features/mission/mission.progress.service.ts",
-   "kaynakSembolu": "longestChainCount",
-   "yaziciDosyasi": "src/features/lfa/lfa.socket.ts",
-   "yaziciKalibi": "recordActivity(userId, 'EXECUTE'",
-   "bayraklar": [],
-   "sifirlanir": false,
-   "merdiveniVar": false,
-   "anahtar": "whatRemains.counter.DEEPEST_CHAIN",
-   "a11yAnahtar": "whatRemains.a11y.counter.DEEPEST_CHAIN"
-  },
-  {
-   "kod": "LONGEST_WATCH",
-   "adEn": "LONGEST WATCH",
-   "adTr": "EN UZUN NÖBET",
-   "tur": "ZIRVE",
-   "kanal": "Streak — her gün en az bir zincir",
-   "kaynakAlani": "UserMissionProgress.longestStreak",
-   "kaynakDosyasi": "src/features/mission/mission.progress.service.ts",
-   "kaynakSembolu": "longestStreak",
-   "yaziciDosyasi": "src/features/lfa/lfa.socket.ts",
-   "yaziciKalibi": "recordActivity(userId, 'EXECUTE'",
-   "bayraklar": [],
-   "sifirlanir": false,
-   "merdiveniVar": false,
-   "anahtar": "whatRemains.counter.LONGEST_WATCH",
-   "a11yAnahtar": "whatRemains.a11y.counter.LONGEST_WATCH"
-  },
-  {
-   "kod": "PEAK_COMBO",
-   "adEn": "PEAK COMBO",
-   "adTr": "ZİRVE COMBO",
-   "tur": "ZIRVE",
-   "kanal": "LFA combo — zincirin derinliği",
-   "kaynakAlani": "UserRecord['lfa.peakCombo']",
-   "kaynakDosyasi": "src/features/user/user-record.service.ts",
-   "kaynakSembolu": "yuksekSuIsaretiYaz",
-   "yaziciDosyasi": "src/features/user/user-record.service.ts",
-   "yaziciKalibi": "REKOR_ANAHTARLARI",
-   "bayraklar": [],
-   "sifirlanir": false,
-   "merdiveniVar": false,
-   "anahtar": "whatRemains.counter.PEAK_COMBO",
-   "a11yAnahtar": "whatRemains.a11y.counter.PEAK_COMBO"
-  }
- ],
- "uretilmeyen_sayaclar": [
-  {
-   "istenen": "toplam drop",
-   "olculenHal": "Sunucuda ömür-boyu düşüş sayacı YOK (`prisma/schema.prisma` içindeki `total*` alanları tarandı; düşüş sayan alan yok).",
-   "niye": "`UserItem` satırlarından türetmek SATIR sayardı, düşüş değil — tüketilebilirler `quantity` içinde birleşir. Yanlış sayı, sayısızlıktan kötüdür."
-  },
-  {
-   "istenen": "toplam seans",
-   "olculenHal": "Seans diye kaydedilen bir şey YOK. `signalXp` hem EXECUTE hem REACTION'dan beslenir.",
-   "niye": "`signalXp`i 'seans' diye okumak var olan bir alana olmayan bir anlam yüklemektir."
-  },
-  {
-   "istenen": "toplam duruş",
-   "olculenHal": "Ömür-boyu 'duruş' sayacı sunucuda YOK; duruş kavramı ayrı bir hattın (`durus-hafizasi`) konusudur ve orada da bir TOPLAM üretmez.",
-   "niye": "Kanalı ölçülemeyen sayaç üretilmez. Ölü içerik yazmaktansa eksik yazıldı."
-  }
- ],
- "basamaklar": [
-  {
-   "kod": "CHAINS_50",
-   "sayac": "CHAINS",
-   "esik": 50,
-   "adEn": "THE HAND LEARNS",
-   "satirEn": "Fifty chains stand. The motion is yours now — none of it was given.",
-   "satirTr": "Elli zincir duruyor. Hareket artık senin — hiçbiri sana verilmedi.",
-   "odulGold": 500,
-   "odulP1x": 0,
-   "odulItemKodlari": [],
-   "rozetTokeni": "brandGold",
-   "gorselDil": "KAZANIM",
-   "kanal": "LFA Omegatsu zinciri",
-   "birimBasinaOdul": 10.0,
-   "anahtarAd": "whatRemains.rung.CHAINS_50.title",
-   "anahtarSatir": "whatRemains.rung.CHAINS_50.line"
-  },
-  {
-   "kod": "CHAINS_250",
-   "sayac": "CHAINS",
-   "esik": 250,
-   "adEn": "THE DAY RESETS, THIS DOES NOT",
-   "satirEn": "Two hundred and fifty. Midnight cleared the day five times and this line never moved back.",
-   "satirTr": "İki yüz elli. Gece yarısı günü beş kez sildi, bu satır bir kez bile geri gitmedi.",
-   "odulGold": 1250,
-   "odulP1x": 0,
-   "odulItemKodlari": [],
-   "rozetTokeni": "brandGold",
-   "gorselDil": "KAZANIM",
-   "kanal": "LFA Omegatsu zinciri",
-   "birimBasinaOdul": 5.0,
-   "anahtarAd": "whatRemains.rung.CHAINS_250.title",
-   "anahtarSatir": "whatRemains.rung.CHAINS_250.line"
-  },
-  {
-   "kod": "CHAINS_1000",
-   "sayac": "CHAINS",
-   "esik": 1000,
-   "adEn": "THE FOURTH DIGIT",
-   "satirEn": "One thousand. A digit nobody can hand you — it is only added by coming back.",
-   "satirTr": "Bin. Kimsenin sana veremeyeceği bir basamak — yalnız geri dönerek eklenir.",
-   "odulGold": 3000,
-   "odulP1x": 0,
-   "odulItemKodlari": [],
-   "rozetTokeni": "brandGold",
-   "gorselDil": "KAZANIM",
-   "kanal": "LFA Omegatsu zinciri",
-   "birimBasinaOdul": 3.0,
-   "anahtarAd": "whatRemains.rung.CHAINS_1000.title",
-   "anahtarSatir": "whatRemains.rung.CHAINS_1000.line"
-  },
-  {
-   "kod": "CHAINS_4000",
-   "sayac": "CHAINS",
-   "esik": 4000,
-   "adEn": "NO ONE ASKED YOU TO",
-   "satirEn": "Four thousand. No streak shield protected this and no purchase shortened it.",
-   "satirTr": "Dört bin. Bunu hiçbir seri kalkanı korumadı, hiçbir satın alma kısaltmadı.",
-   "odulGold": 8000,
-   "odulP1x": 0,
-   "odulItemKodlari": [],
-   "rozetTokeni": "brandGold",
-   "gorselDil": "KAZANIM",
-   "kanal": "LFA Omegatsu zinciri",
-   "birimBasinaOdul": 2.0,
-   "anahtarAd": "whatRemains.rung.CHAINS_4000.title",
-   "anahtarSatir": "whatRemains.rung.CHAINS_4000.line"
-  },
-  {
-   "kod": "CHAINS_16000",
-   "sayac": "CHAINS",
-   "esik": 16000,
-   "adEn": "STILL HERE",
-   "satirEn": "Sixteen thousand. What made this hard is the same thing that keeps it yours.",
-   "satirTr": "On altı bin. Bunu zorlaştıran şeyle onu senin kılan şey aynı şeydir.",
-   "odulGold": 16000,
-   "odulP1x": 0,
-   "odulItemKodlari": [],
-   "rozetTokeni": "brandGold",
-   "gorselDil": "KAZANIM",
-   "kanal": "LFA Omegatsu zinciri",
-   "birimBasinaOdul": 1.0,
-   "anahtarAd": "whatRemains.rung.CHAINS_16000.title",
-   "anahtarSatir": "whatRemains.rung.CHAINS_16000.line"
-  }
- ],
- "kazanim_egrisi": {
-  "olcumKaynagi": "src/features/daily-challenge/daily-challenge.config.ts (2026-08-22, LFA kodundan çıkarılmış)",
-  "olculenTempo": "Omegatsu fazı 3,7 sn ⇒ zincirin ALT SINIRI 3,7 sn · 50 zincir ≈ 3 dakika · 100 zincir ≈ 6 dakika kesintisiz oyun",
-  "gunlukAralik": "10 (günlük görev tavanı `daily_omegatsu_10`) – 100 (günlük meydan okuma hedefi) zincir",
-  "basamakZamanlari": [
-   { "kod": "CHAINS_50", "esik": 50, "ulasim": "1. GÜN — ölçülen 3 dakikalık tek oturuş" },
-   { "kod": "CHAINS_250", "esik": 250, "ulasim": "1. hafta — 50/gün'de 5 gün · 10/gün tabanında 25 gün" },
-   { "kod": "CHAINS_1000", "esik": 1000, "ulasim": "~3. hafta — 50/gün'de 20 gün" },
-   { "kod": "CHAINS_4000", "esik": 4000, "ulasim": "~3. ay — 50/gün'de 80 gün" },
-   { "kod": "CHAINS_16000", "esik": 16000, "ulasim": "~1 yıl — 50/gün'de 320 gün" }
+  "sayaclar": [
+    {
+      "kod": "CHAINS",
+      "adEn": "CHAINS",
+      "adTr": "ZİNCİR",
+      "tur": "TOPLAM",
+      "kanal": "LFA Omegatsu zinciri",
+      "kaynakAlani": "UserMissionProgress.totalExecutions",
+      "kaynakDosyasi": "src/features/mission/mission.progress.service.ts",
+      "kaynakSembolu": "recordActivity",
+      "yaziciDosyasi": "src/features/lfa/lfa.socket.ts",
+      "yaziciKalibi": "recordActivity(userId, 'EXECUTE'",
+      "bayraklar": [],
+      "sifirlanir": false,
+      "merdiveniVar": true,
+      "anahtar": "whatRemains.counter.CHAINS",
+      "a11yAnahtar": "whatRemains.a11y.counter.CHAINS"
+    },
+    {
+      "kod": "DEEPEST_CHAIN",
+      "adEn": "DEEPEST CHAIN",
+      "adTr": "EN DERİN ZİNCİR",
+      "tur": "ZIRVE",
+      "kanal": "LFA Omegatsu zinciri (kesintisiz seri)",
+      "kaynakAlani": "UserMissionProgress.longestChainCount",
+      "kaynakDosyasi": "src/features/mission/mission.progress.service.ts",
+      "kaynakSembolu": "longestChainCount",
+      "yaziciDosyasi": "src/features/lfa/lfa.socket.ts",
+      "yaziciKalibi": "recordActivity(userId, 'EXECUTE'",
+      "bayraklar": [],
+      "sifirlanir": false,
+      "merdiveniVar": false,
+      "anahtar": "whatRemains.counter.DEEPEST_CHAIN",
+      "a11yAnahtar": "whatRemains.a11y.counter.DEEPEST_CHAIN"
+    },
+    {
+      "kod": "LONGEST_WATCH",
+      "adEn": "LONGEST WATCH",
+      "adTr": "EN UZUN NÖBET",
+      "tur": "ZIRVE",
+      "kanal": "Streak — her gün en az bir zincir",
+      "kaynakAlani": "UserMissionProgress.longestStreak",
+      "kaynakDosyasi": "src/features/mission/mission.progress.service.ts",
+      "kaynakSembolu": "longestStreak",
+      "yaziciDosyasi": "src/features/lfa/lfa.socket.ts",
+      "yaziciKalibi": "recordActivity(userId, 'EXECUTE'",
+      "bayraklar": [],
+      "sifirlanir": false,
+      "merdiveniVar": false,
+      "anahtar": "whatRemains.counter.LONGEST_WATCH",
+      "a11yAnahtar": "whatRemains.a11y.counter.LONGEST_WATCH"
+    },
+    {
+      "kod": "PEAK_COMBO",
+      "adEn": "PEAK COMBO",
+      "adTr": "ZİRVE COMBO",
+      "tur": "ZIRVE",
+      "kanal": "LFA combo — zincirin derinliği",
+      "kaynakAlani": "UserRecord['lfa.peakCombo']",
+      "kaynakDosyasi": "src/features/user/user-record.service.ts",
+      "kaynakSembolu": "yuksekSuIsaretiYaz",
+      "yaziciDosyasi": "src/features/user/user-record.service.ts",
+      "yaziciKalibi": "REKOR_ANAHTARLARI",
+      "bayraklar": [],
+      "sifirlanir": false,
+      "merdiveniVar": false,
+      "anahtar": "whatRemains.counter.PEAK_COMBO",
+      "a11yAnahtar": "whatRemains.a11y.counter.PEAK_COMBO"
+    }
   ],
-  "ilkBasamakYasasi": "İlk basamağın 1. GÜNDE açılması konfor değil YAŞAM ŞARTI: sıfır oyunculu bir oyunda haftalar süren ilk basamak ölü vaattir.",
-  "yenidenOlcum": "Bu sayılar İLK KOHORTLA yeniden ölçülür — kaynak dosyanın kendi uyarısı geçerli: sayı UYDURULMAZ."
- },
- "odul_egrisi": {
-  "kural": "Birim başına ödül basamak yükseldikçe DÜŞER — 'uzun oyna, orantısız kazan' cümlesi kurulamaz.",
-  "birimOdul": "10 → 5 → 3 → 2 → 1 Gold/zincir (onda bire iner)",
-  "omurToplami": 28750,
-  "karsilastirma": "Günlük görev rayı zincir başına ~140 Gold öder; bu defter o oranın yüzde biri mertebesinde kalır — bir gelir musluğu değil bir İŞARET."
- },
- "satis": {
-  "satilir": false,
-  "fiyatAlaniVar": false,
-  "niye": "Üç yasak aynı yere basıyor: skor satın alınamaz · zorluk satılamaz (mülkiyet kanıtıdır) · erteleme kolaylığı satılamaz. Bir basamağı parayla atlatmak üçünü birden çiğner. Katalogda fiyat/SKU ALANI YOKTUR — olmayan alan doldurulamaz."
- },
- "hareket": [
-  {
-   "kimlik": "basamak-varisi",
-   "durum": "PARK-OLCUM",
-   "rdlToken": "RDLMotion.akici(.reveal)",
-   "travel": false,
-   "butceSinifi": "OLCULMEDI",
-   "kareButcesi": null,
-   "butceDayanagi": "Şerit hiçbir pahalı kovaya girmiyor: gölge yok · blur/material yok · gradyan yok · GeometryReader yok · Canvas/TimelineView yok · parçacık yok; çizilen şey düz metin ve 1pt çizgi. SINIF ucuz görünüyor ama SAYI yok: taban ölçümü bugün KIRMIZI (build 360 · min 107 fps · hitch ORT 14,5 ms/s; kapı 110/5). Sayı olmadan efekt girmez.",
-   "reduceMotion": "İşaret SNAP eder — bugünkü sevkiyat hâlinin ta kendisi. Boşluk değil: basamak işareti ilk kareden itibaren TAM ve doğru.",
-   "yasamDongusu": "Tek atış; sürücü yok, ömür yok, durdurulacak bir şey yok.",
-   "repeatForever": false,
-   "onDisappear": false,
-   "disablesAnimations": true,
-   "parkSebebi": "Ana iş parçacığı taban ölçümü kırmızı; ölçülmemiş maliyet 'muhtemelen ucuz' diye eklenmez.",
-   "surekli_maliyet_ms": 0
-  },
-  {
-   "kimlik": "sayac-tirmanisi",
-   "durum": "PARK-OLCUM",
-   "rdlToken": null,
-   "travel": false,
-   "butceSinifi": "OLCULMEDI",
-   "kareButcesi": null,
-   "butceDayanagi": "Sayıyı 0'dan tırmandırmak her karede metin yeniden ölçümü demektir; bu yüzeyde taban ölçümü yok.",
-   "reduceMotion": "Sayı doğrudan son değerinde yazılır (park hâlinin kendisi).",
-   "yasamDongusu": "Yok — üretilmedi.",
-   "repeatForever": false,
-   "onDisappear": false,
-   "disablesAnimations": true,
-   "parkSebebi": "Hem ölçülmemiş hem de okunması gereken bir sayıyı gecikmeli yapar. İki sebeple de PARK.",
-   "surekli_maliyet_ms": 0
-  },
-  {
-   "kimlik": "basamak-alindi",
-   "durum": "URETILDI",
-   "rdlToken": "AchievementUnlockPayload → .achievementUnlocked (achievement host)",
-   "travel": false,
-   "butceSinifi": "DEVRALINAN",
-   "kareButcesi": "Yeni maliyet YOK: var olan kutlama hostunun kendi ölçülmüş maliyeti. Defter ona yalnız BİR payload yollar.",
-   "butceDayanagi": "Yeni kutlama ÜRETİLMEDİ. PnLCelebrationOverlay grameri kanon; host `AchievementCelebrationOverlay.swift` içinde `AchievementUnlockPayload` ile zaten canlı (emsal: HighwayPassViewModel · DailyChallengeViewModel · LeaderBoardViewModel). İzole ses YOK, ikinci kanal YOK.",
-   "reduceMotion": "Host'un kendi Reduce Motion yolu geçerlidir — defter ikinci bir yol açmaz.",
-   "yasamDongusu": "Host'un dwell'i; defterin kendi ömrü yok.",
-   "repeatForever": false,
-   "onDisappear": false,
-   "disablesAnimations": true,
-   "parkSebebi": null,
-   "surekli_maliyet_ms": 0
-  }
- ],
- "kutlama_tetigi": "TOPLAMA",
- "kutlama_tetigi_yasasi": "VARIŞ KUTLAMAZ — TOPLAMA KUTLAR. Basamağa ULAŞMAK hiçbir kutlama tetiklemez (yalnız sessiz bir işaret oturur); kutlama YALNIZ oyuncunun kendi 'topla' dokunuşunda doğar. Bu bir üslup tercihi değil bir ÇAKIŞMA KİLİDİ: komşu FIRST MARKS katmanı (RecordsLedger) aynı `totalExecutions` sayacında GEÇİŞTE otomatik kutlama ateşliyor ve iki eşiğimiz onunla çakışıyor (50 · 1000). Tetik geçişte olsaydı aynı karede iki seremoni üst üste binerdi — RecordsLedger'ın kendi yazılı disiplini bunu yasaklıyor ('üst üste seremoni yok — minimalist'). Tetiği oyuncunun dokunuşuna bağlamak çakışmayı YAPISAL olarak imkânsız kılar: biri geçişte otomatik, öteki kesinlikle sonra ve ancak elle.",
- "komsu_siniri": [
-  {
-   "komsu": "gun-defteri (THE DAY LEDGER)",
-   "dosya": "ContentPacks/gun-defteri/gun-defteri-icerik.json",
-   "ayrim": "Gün defteri DÖRT ritmi adlandırır ve KALICI ritminde dört ZİRVE satırı taşır (longestStreak · longestChainCount · bestPeakAps · mühürlü rütbeler); salt-okunur bir MAKBUZDUR, toplanacak hiçbir şeyi yoktur. Bu defter TOPLAM'ı (`totalExecutions`) ve onun üstündeki ÖDEYEN merdiveni getirir. ZİRVE ile TOPLAM aynı şey değildir ve merdiven yalnız TOPLAM üstüne kurulur: bir ZİRVEYİ ödüllendirmek rekoru fiyatlandırmak olurdu.",
-   "ortakAlanlar": [
-    "UserMissionProgress.longestChainCount",
-    "UserMissionProgress.longestStreak"
-   ],
-   "cakismaTuru": "SALT-OKUNUR — ikisi de aynı sunucu alanını OKUR, hiçbiri yazmaz ⇒ değer ayrışamaz.",
-   "yeniEkranMi": false
-  },
-  {
-   "komsu": "FIRST MARKS (RecordsLedger)",
-   "dosya": "CryptoHighway/Model/RecordsLedger.swift",
-   "ayrim": "FIRST MARKS erken-tutundurma katmanıdır: `plays` ekseni AYNI `totalExecutions` alanını okur (AchievementsViewModel → RecordsLedger.evaluate(plays:)) ve GEÇİŞTE otomatik '◇ NEW RECORD ◇' ateşler.",
-   "ortakAlanlar": [
-    "UserMissionProgress.totalExecutions"
-   ],
-   "cakismaTuru": "TETİK — aynı sayaçta iki merdiven; eşik çakışması ölçüldü ve BEYAN EDİLDİ.",
-   "komsuEsikleri": [10, 50, 100, 500, 1000, 5000],
-   "ortakEsikler": [50, 1000],
-   "cozum": "kutlama_tetigi = TOPLAMA (bkz. kutlama_tetigi_yasasi). Komşuya DOKUNULMADI.",
-   "yeniEkranMi": false
-  },
-  {
-   "komsu": "combo merdiveni (LFATutorialView.comboLadderSection)",
-   "dosya": "CryptoHighway/View/LFAPlayView.swift",
-   "ayrim": "11 basamaklı combo sicili ZATEN canlı ve `lfaPeakCombo` ile işaretli. Defter o merdiveni ÇİZMEZ, yalnız SAYIYLA anar.",
-   "ortakAlanlar": [
-    "UserRecord['lfa.peakCombo']"
-   ],
-   "cakismaTuru": "SALT-OKUNUR — ikinci bir combo merdiveni kurulmadı.",
-   "yeniEkranMi": false
-  }
- ],
- "ux": {
-  "yuzey": "Day Ledger › KALICI bölümü — AYNI ekranda bir BÖLÜM, yeni ekran DEĞİL",
-  "yeniEkranAcilirMi": false,
-  "niyeYeniEkranYok": "Gün defteri zaten 'dört saat döner, biri dönmez' diyen yüzeydir. Dönmeyen saati AYRI bir ekrana taşımak aynı gerçeği iki yerde anlatırdı; bu depo o kusuru defalarca ödedi. Üçüncü ritim, komşunun KALICI satırının açıldığı yerde yaşar.",
-  "dokunusSayisi": 2,
-  "dokunusYolu": ["Profile tab", "DAY LEDGER row"],
-  "minHedefPt": 44,
-  "dugmeSayanlar": ["BASAMAK_TOPLA"],
-  "saltOkunurDugmeTaklidiYapar": false,
-  "satinAlinabilirOgeSayisi": 0,
-  "gerisayimVar": false,
-  "bosDurum": {
-   "zeroLawKelimesi": "NOT YET",
-   "anahtar": "whatRemains.empty",
-   "satinAlmayaGoturur": false,
-   "niye": "'0 / 50' bir DUVARDIR; ilk oturuşta açılan bir basamağı duvar gibi göstermek yalan olurdu. ZeroLaw rakam değil KELİME basar."
-  },
-  "voiceOver": [
-   {
-    "kimlik": "BASAMAK_TOPLA",
-    "rol": "DÜĞME",
-    "anahtar": "whatRemains.a11y.claim",
-    "not": "Gerçek `Button`; VoiceOver'a DÜĞME der."
-   },
-   {
-    "kimlik": "SAYAC_SATIRI",
-    "rol": "METİN",
-    "anahtar": "whatRemains.a11y.counter.CHAINS",
-    "not": "Salt-okunur; dokunma afordansı YOK, düğme taklidi yapmaz."
-   },
-   {
-    "kimlik": "BASAMAK_SATIRI",
-    "rol": "METİN",
-    "anahtar": "whatRemains.a11y.rung",
-    "not": "Ulaşılmamış basamak salt-okunurdur; yalnız ulaşılan basamakta düğme doğar."
-   }
+  "uretilmeyen_sayaclar": [
+    {
+      "istenen": "toplam drop",
+      "olculenHal": "Sunucuda ömür-boyu düşüş sayacı YOK (`prisma/schema.prisma` içindeki `total*` alanları tarandı; düşüş sayan alan yok).",
+      "niye": "`UserItem` satırlarından türetmek SATIR sayardı, düşüş değil — tüketilebilirler `quantity` içinde birleşir. Yanlış sayı, sayısızlıktan kötüdür."
+    },
+    {
+      "istenen": "toplam seans",
+      "olculenHal": "Seans diye kaydedilen bir şey YOK. `signalXp` hem EXECUTE hem REACTION'dan beslenir.",
+      "niye": "`signalXp`i 'seans' diye okumak var olan bir alana olmayan bir anlam yüklemektir."
+    },
+    {
+      "istenen": "toplam duruş",
+      "olculenHal": "Ömür-boyu 'duruş' sayacı sunucuda YOK; duruş kavramı ayrı bir hattın (`durus-hafizasi`) konusudur ve orada da bir TOPLAM üretmez.",
+      "niye": "Kanalı ölçülemeyen sayaç üretilmez. Ölü içerik yazmaktansa eksik yazıldı."
+    }
   ],
-  "durumlar": [
-   { "kimlik": "ULASILMADI", "anahtar": "whatRemains.state.locked", "dugmeVar": false, "token": "brandMuted" },
-   { "kimlik": "ULASILDI", "anahtar": "whatRemains.state.ready", "dugmeVar": true, "token": "brandGold" },
-   { "kimlik": "TOPLANDI", "anahtar": "whatRemains.state.taken", "dugmeVar": false, "token": "brandGold" },
-   { "kimlik": "ODUL_UYGUN_DEGIL", "anahtar": "whatRemains.state.guest", "dugmeVar": false, "token": "brandMuted" }
+  "basamaklar": [
+    {
+      "kod": "CHAINS_50",
+      "sayac": "CHAINS",
+      "esik": 50,
+      "adEn": "THE HAND LEARNS",
+      "satirEn": "Fifty chains stand. The motion is yours now — none of it was given.",
+      "satirTr": "Elli zincir duruyor. Hareket artık senin — hiçbiri sana verilmedi.",
+      "odulGold": 500,
+      "odulP1x": 0,
+      "odulItemKodlari": [],
+      "rozetTokeni": "brandGold",
+      "gorselDil": "KAZANIM",
+      "kanal": "LFA Omegatsu zinciri",
+      "birimBasinaOdul": 10.0,
+      "anahtarAd": "whatRemains.rung.CHAINS_50.title",
+      "satirinEvi": "SUNUCU katalogu (`GET /ledger` → katalog.basamaklar[].satirEn/satirTr)"
+    },
+    {
+      "kod": "CHAINS_250",
+      "sayac": "CHAINS",
+      "esik": 250,
+      "adEn": "THE DAY RESETS, THIS DOES NOT",
+      "satirEn": "Two hundred and fifty. Midnight cleared the day five times and this line never moved back.",
+      "satirTr": "İki yüz elli. Gece yarısı günü beş kez sildi, bu satır bir kez bile geri gitmedi.",
+      "odulGold": 1250,
+      "odulP1x": 0,
+      "odulItemKodlari": [],
+      "rozetTokeni": "brandGold",
+      "gorselDil": "KAZANIM",
+      "kanal": "LFA Omegatsu zinciri",
+      "birimBasinaOdul": 5.0,
+      "anahtarAd": "whatRemains.rung.CHAINS_250.title",
+      "satirinEvi": "SUNUCU katalogu (`GET /ledger` → katalog.basamaklar[].satirEn/satirTr)"
+    },
+    {
+      "kod": "CHAINS_1000",
+      "sayac": "CHAINS",
+      "esik": 1000,
+      "adEn": "THE FOURTH DIGIT",
+      "satirEn": "One thousand. A digit nobody can hand you — it is only added by coming back.",
+      "satirTr": "Bin. Kimsenin sana veremeyeceği bir basamak — yalnız geri dönerek eklenir.",
+      "odulGold": 3000,
+      "odulP1x": 0,
+      "odulItemKodlari": [],
+      "rozetTokeni": "brandGold",
+      "gorselDil": "KAZANIM",
+      "kanal": "LFA Omegatsu zinciri",
+      "birimBasinaOdul": 3.0,
+      "anahtarAd": "whatRemains.rung.CHAINS_1000.title",
+      "satirinEvi": "SUNUCU katalogu (`GET /ledger` → katalog.basamaklar[].satirEn/satirTr)"
+    },
+    {
+      "kod": "CHAINS_4000",
+      "sayac": "CHAINS",
+      "esik": 4000,
+      "adEn": "NO ONE ASKED YOU TO",
+      "satirEn": "Four thousand. No streak shield protected this and no purchase shortened it.",
+      "satirTr": "Dört bin. Bunu hiçbir seri kalkanı korumadı, hiçbir satın alma kısaltmadı.",
+      "odulGold": 8000,
+      "odulP1x": 0,
+      "odulItemKodlari": [],
+      "rozetTokeni": "brandGold",
+      "gorselDil": "KAZANIM",
+      "kanal": "LFA Omegatsu zinciri",
+      "birimBasinaOdul": 2.0,
+      "anahtarAd": "whatRemains.rung.CHAINS_4000.title",
+      "satirinEvi": "SUNUCU katalogu (`GET /ledger` → katalog.basamaklar[].satirEn/satirTr)"
+    },
+    {
+      "kod": "CHAINS_16000",
+      "sayac": "CHAINS",
+      "esik": 16000,
+      "adEn": "STILL HERE",
+      "satirEn": "Sixteen thousand. What made this hard is the same thing that keeps it yours.",
+      "satirTr": "On altı bin. Bunu zorlaştıran şeyle onu senin kılan şey aynı şeydir.",
+      "odulGold": 16000,
+      "odulP1x": 0,
+      "odulItemKodlari": [],
+      "rozetTokeni": "brandGold",
+      "gorselDil": "KAZANIM",
+      "kanal": "LFA Omegatsu zinciri",
+      "birimBasinaOdul": 1.0,
+      "anahtarAd": "whatRemains.rung.CHAINS_16000.title",
+      "satirinEvi": "SUNUCU katalogu (`GET /ledger` → katalog.basamaklar[].satirEn/satirTr)"
+    }
   ],
-  "misafirDurustlugu": "Misafir/doğrulanmamış hesapta sayaç İLERLER ama para ÖDENMEZ ve bu ÖNCEDEN söylenir: okuma ucu `odulUygun:false` döner, düğme hiç doğmaz. Emek harcandıktan SONRA söylemek, hiç söylememenin pahalı biçimidir."
- },
- "kazanim_tokenlari": ["brandGold"],
- "satin_alim_tokenlari": [],
- "token_aynasi": {
-  "brandGold": "CryptoHighway/Extensions&Enums/Color.swift → static let brandGold = Color(hex: \"FFD700\")",
-  "brandMuted": "CryptoHighway/Extensions&Enums/Color.swift"
- },
- "gorsel_dil_ayrimi": "Bu yüzeyde SATIN ALINABİLİR ÖĞE YOKTUR (satinAlinabilirOgeSayisi=0), dolayısıyla nötr rozet de yoktur: kazanılanın dili (brandGold) burada tek başınadır. Ayrım bir renk tercihiyle değil, satılabilir bir ucun HİÇ OLMAMASIYLA korunur.",
- "uc_haritasi": [
-  {
-   "uc": "GET /ledger",
-   "dosya": "src/features/defter/defter.route.ts",
-   "sembol": "getDefterHandler",
-   "mountSatiri": "app.use('/ledger', defterRouter);",
-   "bayraklar": [],
-   "doner": "sayaclar · basamaklar (ulasildi/toplandi) · odulUygun · katalog (ad/mantra/eşik/ödül)"
+  "kazanim_egrisi": {
+    "olcumKaynagi": "src/features/daily-challenge/daily-challenge.config.ts (2026-08-22, LFA kodundan çıkarılmış)",
+    "olculenTempo": "Omegatsu fazı 3,7 sn ⇒ zincirin ALT SINIRI 3,7 sn · 50 zincir ≈ 3 dakika · 100 zincir ≈ 6 dakika kesintisiz oyun",
+    "gunlukAralik": "10 (günlük görev tavanı `daily_omegatsu_10`) – 100 (günlük meydan okuma hedefi) zincir",
+    "basamakZamanlari": [
+      {
+        "kod": "CHAINS_50",
+        "esik": 50,
+        "ulasim": "1. GÜN — ölçülen 3 dakikalık tek oturuş"
+      },
+      {
+        "kod": "CHAINS_250",
+        "esik": 250,
+        "ulasim": "1. hafta — 50/gün'de 5 gün · 10/gün tabanında 25 gün"
+      },
+      {
+        "kod": "CHAINS_1000",
+        "esik": 1000,
+        "ulasim": "~3. hafta — 50/gün'de 20 gün"
+      },
+      {
+        "kod": "CHAINS_4000",
+        "esik": 4000,
+        "ulasim": "~3. ay — 50/gün'de 80 gün"
+      },
+      {
+        "kod": "CHAINS_16000",
+        "esik": 16000,
+        "ulasim": "~1 yıl — 50/gün'de 320 gün"
+      }
+    ],
+    "ilkBasamakYasasi": "İlk basamağın 1. GÜNDE açılması konfor değil YAŞAM ŞARTI: sıfır oyunculu bir oyunda haftalar süren ilk basamak ölü vaattir.",
+    "yenidenOlcum": "Bu sayılar İLK KOHORTLA yeniden ölçülür — kaynak dosyanın kendi uyarısı geçerli: sayı UYDURULMAZ."
   },
-  {
-   "uc": "POST /ledger/claim",
-   "dosya": "src/features/defter/defter.route.ts",
-   "sembol": "claimBasamakHandler",
-   "mountSatiri": "app.use('/ledger', defterRouter);",
-   "bayraklar": [],
-   "doner": "toplandi · tekrar · basamakKodu · odulGold; eşik SUNUCUDA doğrulanır"
-  }
- ],
- "bayrak_olcumu": "Zincirin hiçbir halkasında `*_ENABLED` okuması YOKTUR: lfa.socket.ts (yazıcı) · mission.progress.service.ts (sayaç) · user-record.service.ts (monotonik defter) · user.route.ts /me/records (okuma ucu) · defter.route.ts (bu hattın uçları). Quest/season/events/daily'nin AKSİNE bu hat karanlık bir bayrağın arkasında doğmaz.",
- "yasak_sozlukler": {
-  "_kapsam": "Bu listeler YALNIZ oyuncuya GÖRÜNEN metinde (dize DEĞERLERİ + JSON'un görünen metin alanları) aranır — gerekçe yorumlarında değil. Bu deponun gerekçeleri yasak sözcükleri BİZZAT ALINTILAR; yorumu koda saymak beşinci kez ısırdı.",
-  "_ayna": "sahte_aciliyet ve erteleme_kolayligi listeleri sunucu nöbetinin (tests/defter/sifirlanmayan-defter.test.ts → ACELE_SOZLUGU · ERTELEME_SOZLUGU) BİREBİR kopyasıdır. İki kapının farklı sözlük taşıması, birinin yeşil ötekinin kırmızı olması demektir.",
-  "_niye_purchase_yasak_degil": "'purchase' · 'streak shield' gibi sözcükler YASAK LİSTEDE DEĞİLDİR ve olmamalıdır: basamak satırları onları OLUMSUZLAYARAK anar ('No streak shield protected this and no purchase shortened it'). Yokluğu ADIYLA söylemek bu içeriğin varlık sebebidir; o sözcükleri yasaklamak nöbeti içeriğin kendisine karşı çevirir ve düzeltme yolu cümleyi ZAYIFLATMAK olurdu. Satılmazlık prozayla değil YAPIYLA denetlenir (bkz. satis_yapisal).",
-  "sahte_aciliyet": ["last chance", "hurry", "expires", "expiring", "only today", "limited time", "act now", "ends in", "don’t miss", "don't miss", "son şans", "süre doluyor", "acele", "kaçırma", "bugüne özel", "sınırlı süre"],
-  "erteleme_kolayligi": ["streak freeze", "seri dondur", "telafi jetonu", "makeup token"],
-  "sakinlestirme": ["merak etme", "don't worry", "sorun değil", "no worries", "rahat ol", "take it easy", "üzülme"],
-  "satis_yapisal": ["price", "fiyat", "sku", "iap", "bedel", "satinAl", "productId", "urunKodu"]
- },
- "almadigimiz": [
-  {
-   "kimlik": "zorla-cekilis-hatti",
-   "olculenHal": "Referansın 'Go' tuşu oyuncuyu çekiliş hatlarına ZORLA dokunduruyor ('20 dövüşçü çek', 'EX-Move kartı çek').",
-   "niye": "Loot box/gacha YOK. Hedef yalnız OYNANIŞLA ölçülen metriklere bağlanır: her basamak `totalExecutions` üstündedir ve rastgelelik taşımaz."
+  "odul_egrisi": {
+    "kural": "Birim başına ödül basamak yükseldikçe DÜŞER — 'uzun oyna, orantısız kazan' cümlesi kurulamaz.",
+    "birimOdul": "10 → 5 → 3 → 2 → 1 Gold/zincir (onda bire iner)",
+    "omurToplami": 28750,
+    "karsilastirma": "Günlük görev rayı zincir başına ~140 Gold öder; bu defter o oranın yüzde biri mertebesinde kalır — bir gelir musluğu değil bir İŞARET."
   },
-  {
-   "kimlik": "giris-takvimi-14-gun",
-   "olculenHal": "Sadece GİRİŞ yaparak dolan 14 günlük takvim (IMG_3362) ikinci bir kalıcı hat olarak duruyor.",
-   "niye": "Giriş bir EMEK DEĞİLDİR. O rol zaten Günlük Dönüş'te; ve erteleme kolaylığı (streak freeze / telafi jetonu) hiçbir biçimde eklenmez — pencere bir kez açılır."
+  "satis": {
+    "satilir": false,
+    "fiyatAlaniVar": false,
+    "niye": "Üç yasak aynı yere basıyor: skor satın alınamaz · zorluk satılamaz (mülkiyet kanıtıdır) · erteleme kolaylığı satılamaz. Bir basamağı parayla atlatmak üçünü birden çiğner. Katalogda fiyat/SKU ALANI YOKTUR — olmayan alan doldurulamaz."
   },
-  {
-   "kimlik": "kalici-hattin-para-basmasi",
-   "olculenHal": "Referansta kalıcı hat SATIN ALINABİLİR para basıyor (elmas).",
-   "niye": "Bizde kalıcı hat ödülü hiçbir satın alınabilir şeyin kısayolu olmaz: ödül YALNIZ Gold, P1X ASLA, item YOK. Ödül kazanım kanallarını besler, mağazayı değil."
-  },
-  {
-   "kimlik": "hat-adlari-ve-rozet-ikonografisi",
-   "olculenHal": "Referansın hat adları ve rozet ikonografisi bir kimlik taşıyor.",
-   "niye": "Özel ad · hat adı · ikonografi ASLA taşınmaz. Alınan şey MEKANİZMA ve İLKE'dir; adlar bu evrenin kendi dilinden doğdu (odak · sabır · zincir · eşik)."
-  },
-  {
-   "kimlik": "rutbe-kademesi-I-II-III",
-   "olculenHal": "Kalıcı hatların yaygın hâli: aynı ödülün I/II/III kademeleriyle yeniden fiyatlandırılması.",
-   "niye": "Basamak adları FİİLDİR ya da DURUMDUR, rütbe eki değil. 'I/II/III' kazanılmış olanı yeniden fiyatlandırmanın dilidir ve bu depoda bir kez reddedildi."
-  },
-  {
-   "kimlik": "sayim-dili",
-   "olculenHal": "Kalıcı sayaç katmanlarının adı çoğunlukla sayımdan gelir ('count', 'total', 'tracker').",
-   "niye": "Adda 'COUNT/SAYIM' sözcüğü BİLEREK yok. Sınav Çekme Doktrini'nin 6. kuralı SAYMA YOK'tur; yasak olan ÇABANIN ORTASINDAKİ geri sayım sorusudur. Bu defter çaba bittikten SONRA okunur ama adını sayımdan almaz."
-  }
- ],
- "metinler": {
-  "mantra": {
-   "anahtar": "whatRemains.mantra",
-   "K": true,
-   "en": "MIDNIGHT TAKES THE DAY. IT DOES NOT TAKE THIS."
-  },
-  "lore": {
-   "anahtarOneki": "whatRemains.lore.",
-   "K": true,
-   "satirSayisi": 6,
-   "satirlar": [
-    "Two clocks run under this game and both of them forget.",
-    "The day forgets at midnight. The week forgets on the seventh turn.",
-    "This page is the third clock. It has no hands and it does not turn.",
-    "It only holds what you already did, in the order you did it.",
-    "Nothing here can be bought, shortened, frozen or paid back later.",
-    "That is not a rule against you. That is the only reason it is worth anything."
-   ]
-  },
-  "bosDurum": {
-   "anahtar": "whatRemains.empty",
-   "K": false,
-   "en": "NOT YET — the third clock has nothing yet. One chain starts it, and nothing takes it back.",
-   "tr": "NOT YET — üçüncü saatte henüz bir şey yok. Bir zincir onu başlatır ve kimse geri alamaz."
-  }
- },
- "ios_dizeler": {
-  "dosyalar": [
-   "ContentPacks/sifirlanmayan-defter/WhatRemains.en.strings.pending",
-   "ContentPacks/sifirlanmayan-defter/WhatRemains.tr.strings.pending"
+  "hareket": [
+    {
+      "kimlik": "basamak-varisi",
+      "durum": "PARK-OLCUM",
+      "rdlToken": "RDLMotion.akici(.reveal)",
+      "travel": false,
+      "butceSinifi": "OLCULMEDI",
+      "kareButcesi": null,
+      "butceDayanagi": "Şerit hiçbir pahalı kovaya girmiyor: gölge yok · blur/material yok · gradyan yok · GeometryReader yok · Canvas/TimelineView yok · parçacık yok; çizilen şey düz metin ve 1pt çizgi. SINIF ucuz görünüyor ama SAYI yok: taban ölçümü bugün KIRMIZI (build 360 · min 107 fps · hitch ORT 14,5 ms/s; kapı 110/5). Sayı olmadan efekt girmez.",
+      "reduceMotion": "İşaret SNAP eder — bugünkü sevkiyat hâlinin ta kendisi. Boşluk değil: basamak işareti ilk kareden itibaren TAM ve doğru.",
+      "yasamDongusu": "Tek atış; sürücü yok, ömür yok, durdurulacak bir şey yok.",
+      "repeatForever": false,
+      "onDisappear": false,
+      "disablesAnimations": true,
+      "parkSebebi": "Ana iş parçacığı taban ölçümü kırmızı; ölçülmemiş maliyet 'muhtemelen ucuz' diye eklenmez.",
+      "surekli_maliyet_ms": 0
+    },
+    {
+      "kimlik": "sayac-tirmanisi",
+      "durum": "PARK-OLCUM",
+      "rdlToken": null,
+      "travel": false,
+      "butceSinifi": "OLCULMEDI",
+      "kareButcesi": null,
+      "butceDayanagi": "Sayıyı 0'dan tırmandırmak her karede metin yeniden ölçümü demektir; bu yüzeyde taban ölçümü yok.",
+      "reduceMotion": "Sayı doğrudan son değerinde yazılır (park hâlinin kendisi).",
+      "yasamDongusu": "Yok — üretilmedi.",
+      "repeatForever": false,
+      "onDisappear": false,
+      "disablesAnimations": true,
+      "parkSebebi": "Hem ölçülmemiş hem de okunması gereken bir sayıyı gecikmeli yapar. İki sebeple de PARK.",
+      "surekli_maliyet_ms": 0
+    },
+    {
+      "kimlik": "basamak-alindi",
+      "durum": "URETILDI",
+      "rdlToken": "AchievementUnlockPayload → .achievementUnlocked (achievement host)",
+      "travel": false,
+      "butceSinifi": "DEVRALINAN",
+      "kareButcesi": "Yeni maliyet YOK: var olan kutlama hostunun kendi ölçülmüş maliyeti. Defter ona yalnız BİR payload yollar.",
+      "butceDayanagi": "Yeni kutlama ÜRETİLMEDİ. PnLCelebrationOverlay grameri kanon; host `AchievementCelebrationOverlay.swift` içinde `AchievementUnlockPayload` ile zaten canlı (emsal: HighwayPassViewModel · DailyChallengeViewModel · LeaderBoardViewModel). İzole ses YOK, ikinci kanal YOK.",
+      "reduceMotion": "Host'un kendi Reduce Motion yolu geçerlidir — defter ikinci bir yol açmaz.",
+      "yasamDongusu": "Host'un dwell'i; defterin kendi ömrü yok.",
+      "repeatForever": false,
+      "onDisappear": false,
+      "disablesAnimations": true,
+      "parkSebebi": null,
+      "surekli_maliyet_ms": 0
+    }
   ],
-  "niye_pending": "Canlı `Localizable.strings` dosyaları başka hatlarca değiştirilmiş durumda. Çakışan dosyaya yazmak yerine blok burada bekletilir; dosyanın sahibi olan tur bunu OLDUĞU GİBİ append eder.",
-  "ad_olcumu": "Canlı Localizable.strings ölçüldü (2026-09-11): 'WHAT REMAINS' EN 0 / TR 0 · 'whatRemains.' EN 0 / TR 0 · 'GERİYE KALAN' TR 0 ⇒ çakışma YOK.",
-  "onek": "whatRemains.",
-  "ek_anahtarlar": [
-   "whatRemains.title",
-   "whatRemains.section.counters",
-   "whatRemains.section.rungs",
-   "whatRemains.claim.cta"
+  "kutlama_tetigi": "TOPLAMA",
+  "kutlama_tetigi_yasasi": "VARIŞ KUTLAMAZ — TOPLAMA KUTLAR. Basamağa ULAŞMAK hiçbir kutlama tetiklemez (yalnız sessiz bir işaret oturur); kutlama YALNIZ oyuncunun kendi 'topla' dokunuşunda doğar. Bu bir üslup tercihi değil bir ÇAKIŞMA KİLİDİ: komşu FIRST MARKS katmanı (RecordsLedger) aynı `totalExecutions` sayacında GEÇİŞTE otomatik kutlama ateşliyor ve iki eşiğimiz onunla çakışıyor (50 · 1000). Tetik geçişte olsaydı aynı karede iki seremoni üst üste binerdi — RecordsLedger'ın kendi yazılı disiplini bunu yasaklıyor ('üst üste seremoni yok — minimalist'). Tetiği oyuncunun dokunuşuna bağlamak çakışmayı YAPISAL olarak imkânsız kılar: biri geçişte otomatik, öteki kesinlikle sonra ve ancak elle.",
+  "komsu_siniri": [
+    {
+      "komsu": "gun-defteri (THE DAY LEDGER)",
+      "dosya": "ContentPacks/gun-defteri/gun-defteri-icerik.json",
+      "ayrim": "Gün defteri DÖRT ritmi adlandırır ve KALICI ritminde dört ZİRVE satırı taşır (longestStreak · longestChainCount · bestPeakAps · mühürlü rütbeler); salt-okunur bir MAKBUZDUR, toplanacak hiçbir şeyi yoktur. Bu defter TOPLAM'ı (`totalExecutions`) ve onun üstündeki ÖDEYEN merdiveni getirir. ZİRVE ile TOPLAM aynı şey değildir ve merdiven yalnız TOPLAM üstüne kurulur: bir ZİRVEYİ ödüllendirmek rekoru fiyatlandırmak olurdu.",
+      "ortakAlanlar": [
+        "UserMissionProgress.longestChainCount",
+        "UserMissionProgress.longestStreak"
+      ],
+      "cakismaTuru": "SALT-OKUNUR — ikisi de aynı sunucu alanını OKUR, hiçbiri yazmaz ⇒ değer ayrışamaz.",
+      "yeniEkranMi": false
+    },
+    {
+      "komsu": "FIRST MARKS (RecordsLedger)",
+      "dosya": "CryptoHighway/Model/RecordsLedger.swift",
+      "ayrim": "FIRST MARKS erken-tutundurma katmanıdır: `plays` ekseni AYNI `totalExecutions` alanını okur (AchievementsViewModel → RecordsLedger.evaluate(plays:)) ve GEÇİŞTE otomatik '◇ NEW RECORD ◇' ateşler.",
+      "ortakAlanlar": [
+        "UserMissionProgress.totalExecutions"
+      ],
+      "cakismaTuru": "TETİK — aynı sayaçta iki merdiven; eşik çakışması ölçüldü ve BEYAN EDİLDİ.",
+      "komsuEsikleri": [
+        10,
+        50,
+        100,
+        500,
+        1000,
+        5000
+      ],
+      "ortakEsikler": [
+        50,
+        1000
+      ],
+      "cozum": "kutlama_tetigi = TOPLAMA (bkz. kutlama_tetigi_yasasi). Komşuya DOKUNULMADI.",
+      "yeniEkranMi": false
+    },
+    {
+      "komsu": "combo merdiveni (LFATutorialView.comboLadderSection)",
+      "dosya": "CryptoHighway/View/LFAPlayView.swift",
+      "ayrim": "11 basamaklı combo sicili ZATEN canlı ve `lfaPeakCombo` ile işaretli. Defter o merdiveni ÇİZMEZ, yalnız SAYIYLA anar.",
+      "ortakAlanlar": [
+        "UserRecord['lfa.peakCombo']"
+      ],
+      "cakismaTuru": "SALT-OKUNUR — ikinci bir combo merdiveni kurulmadı.",
+      "yeniEkranMi": false
+    }
   ],
-  "K_anahtarlari": [
-   "whatRemains.mantra",
-   "whatRemains.lore.1",
-   "whatRemains.lore.2",
-   "whatRemains.lore.3",
-   "whatRemains.lore.4",
-   "whatRemains.lore.5",
-   "whatRemains.lore.6",
-   "whatRemains.rung.CHAINS_50.title",
-   "whatRemains.rung.CHAINS_250.title",
-   "whatRemains.rung.CHAINS_1000.title",
-   "whatRemains.rung.CHAINS_4000.title",
-   "whatRemains.rung.CHAINS_16000.title"
-  ]
- },
- "kalan": [
-  "PARK-YUZEY: SwiftUI bölümü çizilmedi — içerik + hareket künyesi + UX sözleşmesi hazır; komşu Day Ledger yüzeyi de PARK, ölü varış açılmadı.",
-  "PARK-OLCUM: basamak varışı · sayaç tırmanışı (taban FPS kırmızı: build 360 min 107 · hitch 14,5 ms/s; kapı 110/5).",
-  "PARK-DIZE: .strings.pending blokları canlı Localizable.strings'e EKLENMEDİ (iki dosya da başka hatlarca değiştirilmiş).",
-  "PARK-ISTEMCI: `GET /ledger` için iOS servis/ViewModel yazılmadı — uç canlı ve bayraksız, taşıyıcı sonraki turda."
- ]
+  "ux": {
+    "yuzey": "Day Ledger › KALICI bölümü — AYNI ekranda bir BÖLÜM, yeni ekran DEĞİL",
+    "yeniEkranAcilirMi": false,
+    "niyeYeniEkranYok": "Gün defteri zaten 'dört saat döner, biri dönmez' diyen yüzeydir. Dönmeyen saati AYRI bir ekrana taşımak aynı gerçeği iki yerde anlatırdı; bu depo o kusuru defalarca ödedi. Üçüncü ritim, komşunun KALICI satırının açıldığı yerde yaşar.",
+    "dokunusSayisi": 2,
+    "dokunusYolu": [
+      "Profile tab",
+      "DAY LEDGER row"
+    ],
+    "minHedefPt": 44,
+    "dugmeSayanlar": [
+      "BASAMAK_TOPLA"
+    ],
+    "saltOkunurDugmeTaklidiYapar": false,
+    "satinAlinabilirOgeSayisi": 0,
+    "gerisayimVar": false,
+    "bosDurum": {
+      "zeroLawKelimesi": "NOT YET",
+      "anahtar": "whatRemains.empty",
+      "satinAlmayaGoturur": false,
+      "niye": "'0 / 50' bir DUVARDIR; ilk oturuşta açılan bir basamağı duvar gibi göstermek yalan olurdu. ZeroLaw rakam değil KELİME basar."
+    },
+    "voiceOver": [
+      {
+        "kimlik": "BASAMAK_TOPLA",
+        "rol": "DÜĞME",
+        "anahtar": "whatRemains.a11y.claim",
+        "not": "Gerçek `Button`; VoiceOver'a DÜĞME der."
+      },
+      {
+        "kimlik": "SAYAC_SATIRI",
+        "rol": "METİN",
+        "anahtar": "whatRemains.a11y.counter.CHAINS",
+        "not": "Salt-okunur; dokunma afordansı YOK, düğme taklidi yapmaz."
+      },
+      {
+        "kimlik": "BASAMAK_SATIRI",
+        "rol": "METİN",
+        "anahtar": "whatRemains.a11y.rung",
+        "not": "Ulaşılmamış basamak salt-okunurdur; yalnız ulaşılan basamakta düğme doğar."
+      }
+    ],
+    "durumlar": [
+      {
+        "kimlik": "ULASILMADI",
+        "anahtar": "whatRemains.state.locked",
+        "dugmeVar": false,
+        "token": "brandMuted"
+      },
+      {
+        "kimlik": "ULASILDI",
+        "anahtar": "whatRemains.state.ready",
+        "dugmeVar": true,
+        "token": "brandGold"
+      },
+      {
+        "kimlik": "TOPLANDI",
+        "anahtar": "whatRemains.state.taken",
+        "dugmeVar": false,
+        "token": "brandGold"
+      },
+      {
+        "kimlik": "ODUL_UYGUN_DEGIL",
+        "anahtar": "whatRemains.state.guest",
+        "dugmeVar": false,
+        "token": "brandMuted"
+      }
+    ],
+    "misafirDurustlugu": "Misafir/doğrulanmamış hesapta sayaç İLERLER ama para ÖDENMEZ ve bu ÖNCEDEN söylenir: okuma ucu `odulUygun:false` döner, düğme hiç doğmaz. Emek harcandıktan SONRA söylemek, hiç söylememenin pahalı biçimidir."
+  },
+  "kazanim_tokenlari": [
+    "brandGold"
+  ],
+  "satin_alim_tokenlari": [],
+  "token_aynasi": {
+    "brandGold": "CryptoHighway/Extensions&Enums/Color.swift → static let brandGold = Color(hex: \"FFD700\")",
+    "brandMuted": "CryptoHighway/Extensions&Enums/Color.swift"
+  },
+  "gorsel_dil_ayrimi": "Bu yüzeyde SATIN ALINABİLİR ÖĞE YOKTUR (satinAlinabilirOgeSayisi=0), dolayısıyla nötr rozet de yoktur: kazanılanın dili (brandGold) burada tek başınadır. Ayrım bir renk tercihiyle değil, satılabilir bir ucun HİÇ OLMAMASIYLA korunur.",
+  "uc_haritasi": [
+    {
+      "uc": "GET /ledger",
+      "dosya": "src/features/defter/defter.route.ts",
+      "sembol": "getDefterHandler",
+      "mountSatiri": "app.use('/ledger', defterRouter);",
+      "bayraklar": [],
+      "doner": "sayaclar · basamaklar (ulasildi/toplandi) · odulUygun · katalog (ad/mantra/eşik/ödül)"
+    },
+    {
+      "uc": "POST /ledger/claim",
+      "dosya": "src/features/defter/defter.route.ts",
+      "sembol": "claimBasamakHandler",
+      "mountSatiri": "app.use('/ledger', defterRouter);",
+      "bayraklar": [],
+      "doner": "toplandi · tekrar · basamakKodu · odulGold; eşik SUNUCUDA doğrulanır"
+    }
+  ],
+  "bayrak_olcumu": "Zincirin hiçbir halkasında `*_ENABLED` okuması YOKTUR: lfa.socket.ts (yazıcı) · mission.progress.service.ts (sayaç) · user-record.service.ts (monotonik defter) · user.route.ts /me/records (okuma ucu) · defter.route.ts (bu hattın uçları). Quest/season/events/daily'nin AKSİNE bu hat karanlık bir bayrağın arkasında doğmaz.",
+  "yasak_sozlukler": {
+    "_kapsam": "Bu listeler YALNIZ oyuncuya GÖRÜNEN metinde (dize DEĞERLERİ + JSON'un görünen metin alanları) aranır — gerekçe yorumlarında değil. Bu deponun gerekçeleri yasak sözcükleri BİZZAT ALINTILAR; yorumu koda saymak beşinci kez ısırdı.",
+    "_ayna": "sahte_aciliyet ve erteleme_kolayligi listeleri sunucu nöbetinin (tests/defter/sifirlanmayan-defter.test.ts → ACELE_SOZLUGU · ERTELEME_SOZLUGU) BİREBİR kopyasıdır. İki kapının farklı sözlük taşıması, birinin yeşil ötekinin kırmızı olması demektir.",
+    "_niye_purchase_yasak_degil": "'purchase' · 'streak shield' gibi sözcükler YASAK LİSTEDE DEĞİLDİR ve olmamalıdır: basamak satırları onları OLUMSUZLAYARAK anar ('No streak shield protected this and no purchase shortened it'). Yokluğu ADIYLA söylemek bu içeriğin varlık sebebidir; o sözcükleri yasaklamak nöbeti içeriğin kendisine karşı çevirir ve düzeltme yolu cümleyi ZAYIFLATMAK olurdu. Satılmazlık prozayla değil YAPIYLA denetlenir (bkz. satis_yapisal).",
+    "sahte_aciliyet": [
+      "last chance",
+      "hurry",
+      "expires",
+      "expiring",
+      "only today",
+      "limited time",
+      "act now",
+      "ends in",
+      "don’t miss",
+      "don't miss",
+      "son şans",
+      "süre doluyor",
+      "acele",
+      "kaçırma",
+      "bugüne özel",
+      "sınırlı süre"
+    ],
+    "erteleme_kolayligi": [
+      "streak freeze",
+      "seri dondur",
+      "telafi jetonu",
+      "makeup token"
+    ],
+    "sakinlestirme": [
+      "merak etme",
+      "don't worry",
+      "sorun değil",
+      "no worries",
+      "rahat ol",
+      "take it easy",
+      "üzülme"
+    ],
+    "satis_yapisal": [
+      "price",
+      "fiyat",
+      "sku",
+      "iap",
+      "bedel",
+      "satinAl",
+      "productId",
+      "urunKodu"
+    ]
+  },
+  "almadigimiz": [
+    {
+      "kimlik": "zorla-cekilis-hatti",
+      "olculenHal": "Referansın 'Go' tuşu oyuncuyu çekiliş hatlarına ZORLA dokunduruyor ('20 dövüşçü çek', 'EX-Move kartı çek').",
+      "niye": "Loot box/gacha YOK. Hedef yalnız OYNANIŞLA ölçülen metriklere bağlanır: her basamak `totalExecutions` üstündedir ve rastgelelik taşımaz."
+    },
+    {
+      "kimlik": "giris-takvimi-14-gun",
+      "olculenHal": "Sadece GİRİŞ yaparak dolan 14 günlük takvim (IMG_3362) ikinci bir kalıcı hat olarak duruyor.",
+      "niye": "Giriş bir EMEK DEĞİLDİR. O rol zaten Günlük Dönüş'te; ve erteleme kolaylığı (streak freeze / telafi jetonu) hiçbir biçimde eklenmez — pencere bir kez açılır."
+    },
+    {
+      "kimlik": "kalici-hattin-para-basmasi",
+      "olculenHal": "Referansta kalıcı hat SATIN ALINABİLİR para basıyor (elmas).",
+      "niye": "Bizde kalıcı hat ödülü hiçbir satın alınabilir şeyin kısayolu olmaz: ödül YALNIZ Gold, P1X ASLA, item YOK. Ödül kazanım kanallarını besler, mağazayı değil."
+    },
+    {
+      "kimlik": "hat-adlari-ve-rozet-ikonografisi",
+      "olculenHal": "Referansın hat adları ve rozet ikonografisi bir kimlik taşıyor.",
+      "niye": "Özel ad · hat adı · ikonografi ASLA taşınmaz. Alınan şey MEKANİZMA ve İLKE'dir; adlar bu evrenin kendi dilinden doğdu (odak · sabır · zincir · eşik)."
+    },
+    {
+      "kimlik": "rutbe-kademesi-I-II-III",
+      "olculenHal": "Kalıcı hatların yaygın hâli: aynı ödülün I/II/III kademeleriyle yeniden fiyatlandırılması.",
+      "niye": "Basamak adları FİİLDİR ya da DURUMDUR, rütbe eki değil. 'I/II/III' kazanılmış olanı yeniden fiyatlandırmanın dilidir ve bu depoda bir kez reddedildi."
+    },
+    {
+      "kimlik": "sayim-dili",
+      "olculenHal": "Kalıcı sayaç katmanlarının adı çoğunlukla sayımdan gelir ('count', 'total', 'tracker').",
+      "niye": "Adda 'COUNT/SAYIM' sözcüğü BİLEREK yok. Sınav Çekme Doktrini'nin 6. kuralı SAYMA YOK'tur; yasak olan ÇABANIN ORTASINDAKİ geri sayım sorusudur. Bu defter çaba bittikten SONRA okunur ama adını sayımdan almaz."
+    }
+  ],
+  "metinler": {
+    "mantra": {
+      "anahtar": "whatRemains.mantra",
+      "K": true,
+      "en": "MIDNIGHT TAKES THE DAY. IT DOES NOT TAKE THIS."
+    },
+    "lore": {
+      "anahtarOneki": "whatRemains.lore.",
+      "K": true,
+      "satirSayisi": 6,
+      "satirlar": [
+        "Two clocks run under this game and both of them forget.",
+        "The day forgets at midnight. The week forgets on the seventh turn.",
+        "This page is the third clock. It has no hands and it does not turn.",
+        "It only holds what you already did, in the order you did it.",
+        "Nothing here can be bought, shortened, frozen or paid back later.",
+        "That is not a rule against you. That is the only reason it is worth anything."
+      ]
+    },
+    "bosDurum": {
+      "anahtar": "whatRemains.empty",
+      "K": false,
+      "en": "NOT YET — the third clock has nothing yet. One chain starts it, and nothing takes it back.",
+      "tr": "NOT YET — üçüncü saatte henüz bir şey yok. Bir zincir onu başlatır ve kimse geri alamaz."
+    }
+  },
+  "ios_dizeler": {
+    "dosyalar": [
+      "ContentPacks/sifirlanmayan-defter/WhatRemains.en.strings.pending",
+      "ContentPacks/sifirlanmayan-defter/WhatRemains.tr.strings.pending"
+    ],
+    "niye_pending": "Canlı `Localizable.strings` dosyaları başka hatlarca değiştirilmiş durumda. Çakışan dosyaya yazmak yerine blok burada bekletilir; dosyanın sahibi olan tur bunu OLDUĞU GİBİ append eder.",
+    "ad_olcumu": "Canlı Localizable.strings ölçüldü (2026-09-11): 'WHAT REMAINS' EN 0 / TR 0 · 'whatRemains.' EN 0 / TR 0 · 'GERİYE KALAN' TR 0 ⇒ çakışma YOK.",
+    "onek": "whatRemains.",
+    "ek_anahtarlar": [
+      "whatRemains.title",
+      "whatRemains.section.counters",
+      "whatRemains.section.rungs",
+      "whatRemains.claim.cta",
+      "whatRemains.state.taking"
+    ],
+    "K_anahtarlari": [
+      "whatRemains.mantra",
+      "whatRemains.lore.1",
+      "whatRemains.lore.2",
+      "whatRemains.lore.3",
+      "whatRemains.lore.4",
+      "whatRemains.lore.5",
+      "whatRemains.lore.6",
+      "whatRemains.rung.CHAINS_50.title",
+      "whatRemains.rung.CHAINS_250.title",
+      "whatRemains.rung.CHAINS_1000.title",
+      "whatRemains.rung.CHAINS_4000.title",
+      "whatRemains.rung.CHAINS_16000.title"
+    ],
+    "basamak_cumlesi": "Basamak cümlesi iOS tablosunda TUTULMAZ: sunucu katalogu `satirEn`/`satirTr` olarak zaten gönderiyor. İki kopya bir gün ayrışır ve o gün hangisinin yalan söylediği görünmez. (2026-09-11 · `kirilma_karti_guard` ikinci kopyayı yakaladı.)"
+  },
+  "kalan": [
+    "PARK-YUZEY: SwiftUI bölümü çizilmedi — içerik + hareket künyesi + UX sözleşmesi hazır; komşu Day Ledger yüzeyi de PARK, ölü varış açılmadı.",
+    "PARK-OLCUM: basamak varışı · sayaç tırmanışı (taban FPS kırmızı: build 360 min 107 · hitch 14,5 ms/s; kapı 110/5).",
+    "PARK-DIZE: .strings.pending blokları canlı Localizable.strings'e EKLENMEDİ (iki dosya da başka hatlarca değiştirilmiş).",
+    "PARK-ISTEMCI: `GET /ledger` için iOS servis/ViewModel yazılmadı — uç canlı ve bayraksız, taşıyıcı sonraki turda."
+  ],
+  "notlar": {}
 }

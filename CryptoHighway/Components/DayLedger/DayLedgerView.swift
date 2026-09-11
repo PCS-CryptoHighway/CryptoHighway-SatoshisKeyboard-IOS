@@ -171,6 +171,12 @@ struct DayLedgerView: View {
             // KALICI katmanın beyanı katmanın SONUNDA durur: önce sayılar
             // görülür, sonra o sayıların neden düşmediği söylenir.
             if ritim == .kalici {
+                // ÜÇÜNCÜ RİTİM — WHAT REMAINS. İçerik paketinin kendi kararı:
+                // "AYNI ekranda bir BÖLÜM, yeni ekran DEĞİL". Dönmeyen saati
+                // ayrı bir ekrana taşımak aynı gerçeği iki yerde anlatırdı.
+                WhatRemainsSerit()
+                    .padding(.top, normalizeHeight(6))
+
                 Text(DayLedgerMetin.t("dayLedger.permanent.claim"))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
                     .foregroundStyle(Color.brandGold.opacity(0.78))
