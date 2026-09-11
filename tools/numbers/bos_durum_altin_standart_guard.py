@@ -177,6 +177,46 @@ def _grup_sonu(s: str, i: int) -> int | None:
     return None
 
 
+YEREL_CAGRI = re.compile(r"(?<![\w.])([a-z]\w{2,40})\s*\(")
+
+
+def dolayli_govde(yol: str, govde: str, derinlik: int = 1) -> str:
+    """Gövdedeki YEREL yardımcı çağrılarını BİR SEVİYE açar.
+
+    2026-09-11 · PENCERE KÖRLÜĞÜ. Dört parça çoğu yüzeyde yardımcıya taşınmış
+    oluyor (`eyebrow(...)` bir `Text`, `kapi(...)` bir `Button`). Nöbet düz
+    gövdede arayınca "yok" diyordu ve YANLIŞ kırmızı yakıyordu. Emsal:
+    `dokunus_hissi_guard` aynı körlüğü DOLAYLI HİS olarak kapattı.
+
+    Özyineleme YOK (derinlik 1) ve en çok 12 yardımcı açılır: kapı bir
+    çözümleyici değildir, sonsuz genişleme ölçümü değil gürültüyü büyütür.
+    """
+    if derinlik <= 0:
+        return govde
+    try:
+        src = (IOS_KOK / yol).read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return govde
+    ekler: list[str] = []
+    acilan = 0
+    for ad in dict.fromkeys(YEREL_CAGRI.findall(govde)):
+        if acilan >= 12:
+            break
+        for kalip in (r"private func %s\b" % re.escape(ad), r"private var %s\b" % re.escape(ad)):
+            m = re.search(kalip, src)
+            if not m:
+                continue
+            acilis = src.find("{", m.end())
+            if acilis == -1:
+                continue
+            g = kod_govdesi(src, acilis)
+            if g:
+                ekler.append(g)
+                acilan += 1
+            break
+    return govde + "\n" + "\n".join(ekler)
+
+
 def kapiyi_soy(govde: str) -> str:
     """Gövdeden `Button`/`NavigationLink` bloklarını (etiketleriyle) çıkarır.
 
@@ -441,12 +481,15 @@ def main() -> int:
         else:
             # Glif ve metinler KAPININ DIŞINDA aranır — buton etiketinin kendi
             # ikonu/metni üç parçayı taklit ediyordu (bkz. `kapiyi_soy`).
-            disari = kapiyi_soy(govde)
+            # Yardımcılar BİR SEVİYE açılır: parçalar `eyebrow(...)` /
+            # `kapi(...)` gibi yerel fonksiyonlarda yaşıyorsa da SAYILIR.
+            genis = dolayli_govde(yol, govde)
+            disari = kapiyi_soy(genis)
             if "Image(" not in disari:
                 eksik.append("glif YOK (`Image(`) — buton etiketinin ikonu glif SAYILMAZ")
             if len(re.findall(r"\bText\(", disari)) < 2:
                 eksik.append("SEBEP satırı YOK (kapı dışında `Text(` < 2) — boşluk bir olgu, sebebi oyuncunun bilmediği şeydir")
-            if not re.search(r"\bButton\s*[({]|\bNavigationLink\b", govde):
+            if not re.search(r"\bButton\s*[({]|\bNavigationLink\b", genis):
                 eksik.append("kapı YOK (`Button` / `NavigationLink`) — boş durum çıkmaz olamaz")
 
         # (d) EN+TR kilidi — gövdedeki her anahtar İKİ tabloda da

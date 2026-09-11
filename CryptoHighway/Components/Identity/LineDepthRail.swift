@@ -122,6 +122,9 @@ struct LineDepthRail: View {
 
             // KATKI LİSTESİ — tek dokunma hedefi. ≥44pt · DÜĞME · ipucu.
             Button {
+                // ÜÇ DUYU: açılıp kapanan bir liste parmakta da duyulur.
+                // Ses YOK — bu bir kutlama değil bir GÖZ AÇMA (kakofoni yasası).
+                HapticManager.fire(.soft)
                 katkiAcik.toggle()
             } label: {
                 HStack(spacing: normalizeWidth(6)) {

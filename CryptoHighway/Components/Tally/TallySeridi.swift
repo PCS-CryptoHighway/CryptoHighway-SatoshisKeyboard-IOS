@@ -279,6 +279,11 @@ struct TallySeridi: View {
     /// DRAW THE SIGIL — native `Button` (VoiceOver rolü DÜĞME), hedef alanı
     /// ≥44pt; `44` bilerek normalize edilmez, HIG eşiği mutlaktır.
     private func cekmeDugmesi(_ dugum: TallyDugumu) -> some View {
+        // Çetelenin kendi yasası (Y16 KUTLAMA) "Tally dosyalarında izole
+        // ses/haptik YOK" der: çekme bir KAZANIM anıdır ve duyusu kanonik
+        // başarım host'unun DNA'sından gelir (`AchievementUnlockPayload`).
+        // Buraya ayrı haptik koymak aynı anı İKİ KEZ duyurur — clutter.
+        // his:[YOK] — his kaldırılmadı, DOĞRU YERE bırakıldı (yukarı bak).
         Button {
             cekmeIstegi(dugum)
         } label: {

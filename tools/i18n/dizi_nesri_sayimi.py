@@ -67,7 +67,23 @@ def yorumsuz(metin: str) -> str:
     )
 
 
+ANAHTAR = re.compile(r"^[a-z][A-Za-z0-9]*(?:\.[a-zA-Z0-9]+)+$")
+
+
+def anahtar_mi(v: str) -> bool:
+    """Çeviri ANAHTARI mı? (2026-09-11 · kapının kendi körlüğü)
+
+    `"identity.depth.title"` noktayla bölününce üç "kelime" görünür ve nesir
+    sanılırdı. Oysa anahtar, metnin çeviri katmanından GEÇTİĞİNİN kanıtıdır —
+    bu kapı tam tersini, katmandan GEÇMEYEN havuzları arıyor. Gerçek nesirde
+    BOŞLUK vardır; anahtarda yoktur.
+    """
+    return " " not in v and bool(ANAHTAR.match(v))
+
+
 def nesir_mi(v: str) -> bool:
+    if anahtar_mi(v):
+        return False
     """≥3 kelimelik oyuncu metni. Tek kelimelik jetonlar (`+ + +`) sayılmaz."""
     return len(re.findall(r"[A-Za-zçğıöşüÇĞİÖŞÜ']+", v)) >= 3
 
