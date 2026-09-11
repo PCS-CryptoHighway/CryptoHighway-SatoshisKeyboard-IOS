@@ -3724,6 +3724,10 @@
    "DAY ONE" bir ZeroLaw HUD sözcüğüdür, çevrilmez (Extensions&Enums/ZeroLaw.swift).
 
    Uygulayıcı: python3 tools/i18n/hat_ocagi_dizeleri.py  (idempotent) */
+"identity.depth.mantra.system" = "Burada hiçbir şey harcanmadı, bu yüzden hiçbir şey kaybedilemez. Hat yalnızca hatırlar.";
+"identity.depth.mantra.bushido" = "Tek bir bıçağı bilemezsin. Hepsini tutan eli bilersin.";
+"identity.depth.mantra.tempest" = "Tek vuruş havadır. Bir mevsim vuruş iklimdir.";
+"identity.depth.mantra.tetsu" = "Demir günleri saymaz. Taşır.";
 "identity.depth.title" = "HAT DERİNLİĞİ";
 "identity.depth.subtitle" = "Derinlik hattın, tek parçanın değil.";
 "identity.depth.fuel" = "Bu hattı takarken kapattığın her zincir bir ekler. Yirmi beşi bir düğüm eder.";

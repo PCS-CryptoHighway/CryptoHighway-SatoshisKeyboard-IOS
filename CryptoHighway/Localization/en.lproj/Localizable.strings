@@ -3900,6 +3900,10 @@
    🔴 BU DOSYA KANONİK KAYNAKTIR. `Localizable.strings` bu turda başka hatlar
    tarafından TAM DOSYA yazılıyor (set-merdiveni ve görünüm-slotu aynı kaybı
    ölçtü). Uygulayıcı idempotenttir:  python3 tools/i18n/hat_ocagi_dizeleri.py */
+"identity.depth.mantra.system" = "Nothing here was ever spent, so nothing here can be lost. The line only remembers.";
+"identity.depth.mantra.bushido" = "You do not sharpen one blade. You sharpen the hand that holds them all.";
+"identity.depth.mantra.tempest" = "One strike is weather. A season of strikes is a climate.";
+"identity.depth.mantra.tetsu" = "Iron does not count the days. It carries them.";
 "identity.depth.title" = "LINE DEPTH";
 "identity.depth.subtitle" = "Depth belongs to the line, not to one piece.";
 "identity.depth.fuel" = "Every chain you close while wearing this line adds one. Twenty-five make a node.";
