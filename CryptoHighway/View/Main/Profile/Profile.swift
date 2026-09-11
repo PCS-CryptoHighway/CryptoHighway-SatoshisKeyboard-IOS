@@ -336,6 +336,24 @@ extension Profile {
             ))
             .padding(.top, normalizeHeight(12))
 
+            //MARK: GÜN DEFTERİ — bugün harcanan her hak, dört katmanda.
+            // HIGH WATER'ın hemen ALTINDA duruyor çünkü ikisi ardışık iki
+            // soruyu sorar: "ne kadar uzağa gittin" (asla düşmez) ve "bugün
+            // ne harcadın" (yarın döner). Sırayı bozmak, kalıcı olanı geçici
+            // olanın altına gömerdi.
+            ProfileItem(
+                itemImageName: "Logo",
+                itemTitle: DayLedgerMetin.t("dayLedger.title"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: .constant(false),
+                section: .none,
+                onTapAction: {
+                    router.pushDayLedger()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
+
             //MARK: Achievements — milestone progress teaser. Tap → grid.
             // Plan §29 retention loop: progress bar + count visible at glance.
             AchievementsTeaserCard {

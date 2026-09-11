@@ -913,10 +913,10 @@
     "LEDGER (tek başına)": "EN'de 3 başlık (`pro.closeAll.heldTitle` · `merchant.ledger.listing` · `trade.ledger.remembers`), toplam 22 satırda 'ledger' sözcüğü kervan/işlem defteri anlamında geçiyor ⇒ tek başına 'LEDGER' adı REDDEDİLDİ, iki sözcüklü 'THE DAY LEDGER' alındı."
   },
   "kalan": [
-    "PARK-YUZEY: Profile › Day Ledger ekranı (SwiftUI) çizilmedi — çekirdek + içerik hazır, yüzey sonraki turda.",
-    "PARK-OLCUM: sayaç tırmanışı · kota halkası nabzı · gün kapanış töreni (taban FPS kırmızı: min 107 / hitch 14,5 ms/s).",
-    "PARK-DIZE: .strings.pending blokları canlı Localizable.strings'e EKLENMEDİ (iki dosya da başka hatlarca değiştirilmiş).",
-    "PARK-SUNUCU: takvim için 'hangi günler oynandı' ucu YOK — MISSED etiketi bugün yalnız KALICI/streak okumasından türetilebilir; gerçek gün-gün takvim ucu sunucuda doğmalı."
+    "İNDİ (2026-09-11 · build 376): Profile › DAY LEDGER ekranı çizildi ve kapısı açıldı (Screen.dayLedger · pushDayLedger · Profile satırı). Nöbeti: gun_defteri_yuzey_guard (10 yasa + vakum), mutasyon 11/11.",
+    "İNDİ: .strings blokları CANLI tabloya taşındı — kendi tablosu (DayLedger.strings EN/TR) + DayLedgerMetin çözücüsü; Localizable çakışmasına hiç girilmedi.",
+    "PARK-OLCUM: sayaç tırmanışı · kota halkası nabzı · gün kapanış töreni (taban FPS kırmızı: min 107 / hitch 14,5 ms/s). Satır varışı İNDİ — o zaten canlı sınıf.",
+    "PARK-SUNUCU: takvim için 'hangi günler oynandı' ucu YOK; haftalık sıra ve mühür sayımı bu ekrana bağlı bir uçtan gelmiyor — üç satır sunucu susarken ÇİZİLMİYOR (uydurma sayı yok)."
   ],
   "reddedilenler": [
     {

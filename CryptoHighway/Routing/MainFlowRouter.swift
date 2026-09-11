@@ -134,6 +134,8 @@ final class MainFlowRouter: ObservableObject {
         case terminalCaravan
         case lfaPlay
         case quantumForge
+        /// GÜN DEFTERİ — bugün harcanan her hak, dört katmanda (21.7).
+        case dayLedger
         case coinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil)
         case purchase(tab: PurchaseTab = .subscriptions)
         case lfaCoreSettings
@@ -523,6 +525,12 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.quantumForge)
     }
 
+    /// GÜN DEFTERİ — Profile › DAY LEDGER. İki dokunuş (UX sözleşmesi).
+    func pushDayLedger() {
+        triggerNavLoading()
+        activePath.append(.dayLedger)
+    }
+
     func pushPurchase(tab: PurchaseTab = .subscriptions) {
         triggerNavLoading()
         activePath.append(.purchase(tab: tab))
@@ -745,6 +753,7 @@ final class MainFlowRouter: ObservableObject {
             case .termsOfUse: TermsOfUseSheet()
             case .terminalCaravan: TerminalCaravanView()
             case .quantumForge: QuantumForgeView()
+            case .dayLedger: DayLedgerView()
             case .coinDetail(let symbol, let pairId, let itemId):
                 CoinDetailView(symbol: symbol, pairId: pairId, itemId: itemId)
                     .zoomVarisi(ZoomYeri.coin(symbol))   // 26.6 — Terminal kartından zoom

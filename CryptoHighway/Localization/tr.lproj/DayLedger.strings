@@ -1,0 +1,77 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE DAY LEDGER (gün defteri) — bekleyen dize bloğu (TR)  ·  2026-09-11
+
+   ⚠ NİYE .pending: `CryptoHighway/Localization/en.lproj/Localizable.strings`
+   ve `tr.lproj/…` şu an BAŞKA HATLARCA değiştirilmiş durumda (git status:
+   ` M` her ikisi). Çakışan dosyaya yazmak yerine blok burada bekletilir;
+   dosyanın sahibi olan tur bunu OLDUĞU GİBİ append eder.
+
+   ⚠ [K] işaretli satır DOKTRİN DAMGASIDIR — TR dosyasında da AYNEN EN kalır
+   (çevrilmez). Nöbet bunu birebir denetler (YASA-14).
+
+   ⚠ ÜRETİLMİŞTİR, elle yazılmaz: tools/numbers/gun_defteri_ayna_uret.py
+   (kaynak: sunucu bildirimi → ContentPacks/gun-defteri/gun-defteri-icerik.json).
+
+   ⚠ Ad çakışması ölçüldü (2026-09-11, canlı Localizable.strings):
+     "DAY LEDGER" 0/0 · "dayLedger." öneki 0/0 ⇒ çakışma yok.
+     Tek başına "LEDGER" EN'de 3 başlıkta + 22 satırda kervan/işlem defteri
+     anlamında geçiyor ⇒ tek sözcüklü ad REDDEDİLDİ.
+
+   ⚠ SAHTE ACİLİYET YOK: burada geri sayım yoktur. "00:00 UTC" bir ROTASYON
+     BEYANIDIR (emsal: `quest.strip.empty.body`, `daily.ch.rule4`), baskı
+     aracı değildir.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+
+/* ── Başlık · mantra · tanım ─────────────────────────────────────────── */
+"dayLedger.title" = "GÜN DEFTERİ";
+/* [K] — doktrin damgası, TR'de de EN kalır. İşaret AYRI SATIRDA:
+   nöbetlerin ortak `.strings` ayrıştırıcısı SATIR BAŞINA ÇIPALIDIR ve
+   aynı satırdaki bir yorum kaydı ÖLÜ sayar (emsal: Kunye.strings). */
+"dayLedger.mantra" = "FOUR CLOCKS TURN. ONE DOES NOT.";
+"dayLedger.intro" = "Bugün harcadığın her şey yazılı: hangi hakkı kullandın, ne kadarı kaldı, hangi saate bağlı ve hangi katman hiçbirine bağlı değil.";
+
+/* ── Dört ritim: üçü döner, biri dönmez ──────────────────────────────── */
+"dayLedger.rhythm.day" = "GÜN";
+"dayLedger.rhythm.week" = "HAFTA";
+"dayLedger.rhythm.season" = "SEZON";
+"dayLedger.rhythm.permanent" = "KALICI";
+"dayLedger.clock.day" = "00:00 UTC’de döner.";
+"dayLedger.clock.week" = "Pazartesi 00:00 UTC’de döner.";
+"dayLedger.clock.season" = "Sezonun bitiş tarihinde döner. O tarih bir kez yazıldı ve asla oynatılmaz.";
+"dayLedger.clock.permanent" = "Bu katmanın saati yok. Hiç sıfırlanmadı.";
+
+/* ── Defterin satırları (sayı SUNUCUDAN okunur, burada yalnız ADI var) ─ */
+"dayLedger.row.gun.zincir" = "Bugünkü zincir";
+"dayLedger.row.gun.hxp.giris" = "Günlük giriş";
+"dayLedger.row.gun.hxp.omegatsu" = "Omegatsu tamamlama";
+"dayLedger.row.gun.hxp.dusus" = "LFA düşüşü";
+"dayLedger.row.gun.hxp.takas" = "Market işlemi";
+"dayLedger.row.gun.hxp.arena" = "Arena maçı";
+"dayLedger.row.hafta.siralama" = "Haftalık sıra";
+"dayLedger.row.sezon.serit" = "Sezon şeridi";
+"dayLedger.row.kalici.enUzunSeri" = "En uzun seri";
+"dayLedger.row.kalici.enUzunZincir" = "En uzun zincir";
+"dayLedger.row.kalici.enYuksekAps" = "Tepe efor";
+"dayLedger.row.kalici.muhurler" = "Mühürlü sıralar";
+
+/* ── Kota · kalıcı katman · kaçırılan gün · gün kapanışı · boş durum ─── */
+"dayLedger.permanent.claim" = "KALICI — bu katmanın saati yok ve hiç sıfırlanmadı. Oynamadığın bir gün onu düşüremez, ve onu yükseltebilecek satılık hiçbir şey yok.";
+"dayLedger.day.capFull" = "OMEGATSU BUGÜN DOLDU — 50/50. Vuruşların sayılmaya devam ediyor: score, P1X ve drop etkilenmiyor. Yalnız HXP sonraki güne kalıyor; o gün 00:00 UTC’de açılıyor.";
+"dayLedger.cap.counts" = "Tavan olayları sayar, puanları değil. ×2 penceresinde her olayın değeri iki katına çıkar, tavan olduğu yerde kalır.";
+"dayLedger.calendar.missed" = "KAÇIRILDI — bu gün oynamadın. Burada yazıyor çünkü defter olanı yazar. Serin birden yeniden başladı. Aşağıdaki kalıcı katman yerinden oynamadı.";
+"dayLedger.day.closed" = "GÜN KAPANDI. Bugünün emeği dört kalıcı sayaca sunuldu: en uzun seri, en uzun zincir, tepe efor, mühürlü sıralar. Rekorunu geçen ne varsa onu tuttu.";
+"dayLedger.empty" = "BUGÜN HENÜZ HİÇBİR ŞEY YAZILMADI. Defter yaptıklarından dolar: bir zincir, bir düşüş, bir işlem. Sana satacak bir şeyi ve seni sıkıştıracak bir şeyi yok. Bir turdan sonra dön.";
+"dayLedger.lore" = "Defter bir skor tahtası değildir. Skor tahtası herkese karşı nerede durduğunu söyler; defter gerçekte ne harcadığını söyler. Bu saatlerin üçü sana sormadan dönecek: gün gece yarısı, hafta pazartesi, sezon ise sen gelmeden önce belirlenmiş ve kimse için oynatılmayacak bir tarihte. Dördüncü saat yoktur. Kalıcı katmana koyduğun şeyi orada bir zamanlayıcı, bir abonelik ya da bir vaat tutmuyor — orada, çünkü onu sen yaptın ve o gün çoktan bitti. Defter sır tutmaz, kestirme satmaz ve senden olduğundan hızlı olmanı istemez. Yalnız olanı yazar, ve bir gün yazı okunacak kadar uzar.";
+
+/* ── Takvim etiketleri · satır açıklaması · VoiceOver ────────────────── */
+"dayLedger.calendar.written" = "YAZILDI";
+"dayLedger.calendar.today" = "BUGÜN";
+"dayLedger.calendar.missedTag" = "KAÇIRILDI";
+"dayLedger.a11y.quota" = "%1$@: bugün %3$d hakkın %2$d tanesi kullanıldı.";
+"dayLedger.a11y.quotaFull" = "%1$@: bugünkü kota %2$d ile doldu. Koşuların sayılmaya devam ediyor.";
+"dayLedger.a11y.plain" = "%1$@: %2$@. Bunun tavanı yok.";
+"dayLedger.a11y.none" = "%1$@: bugün henüz bir şey yazılmadı.";
+"dayLedger.a11y.rowInfo" = "Bu satırı açıkla. Sayının nereden geldiğini ve hangi saate bağlı olduğunu açar.";
+"dayLedger.a11y.calendarDay" = "%1$@ — %2$@.";
+"dayLedger.info.source" = "Bu sayı sunucudan okunur, telefonunda hesaplanmaz.";

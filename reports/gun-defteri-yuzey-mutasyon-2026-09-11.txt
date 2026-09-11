@@ -1,0 +1,14 @@
+M0 (temiz)                                    exit=0  ✅ GÜN DEFTERİ YÜZEYİ AYAKTA — yüzey var · kapı var · Profile'dan çağrılıyor · sayı çekir
+✅ MY1 · DayLedgerView artık View değil               exit=1 (beklenen ≠0)  🔴 GÜN DEFTERİ YÜZEYİ KIRIK: 1 ihlal
+✅ MY2 · destinationView rotayı çizmez                exit=1 (beklenen ≠0)  🔴 GÜN DEFTERİ YÜZEYİ KIRIK: 1 ihlal
+✅ MY3 ★ Profile kapıyı çağırmaz (ulaşılmaz)          exit=1 (beklenen ≠0)  🔴 GÜN DEFTERİ YÜZEYİ KIRIK: 1 ihlal
+✅ MY4 · sayı ELLE yazılır                            exit=1 (beklenen ≠0)  🔴 GÜN DEFTERİ YÜZEYİ KIRIK: 1 ihlal
+✅ MY5 · satırlar görünümde süzülür                   exit=1 (beklenen ≠0)  🔴 GÜN DEFTERİ YÜZEYİ KIRIK: 1 ihlal
+✅ MY6 · yüzeye mağaza kapısı eklenir                 exit=1 (beklenen ≠0)  🔴 GÜN DEFTERİ YÜZEYİ KIRIK: 1 ihlal
+✅ MY7 · varış gecikmesi elle yazılır                 exit=1 (beklenen ≠0)  🔴 GÜN DEFTERİ YÜZEYİ KIRIK: 1 ihlal
+✅ MY8 · TR tablosundan anahtar silinir               exit=1 (beklenen ≠0)  🔴 GÜN DEFTERİ YÜZEYİ KIRIK: 1 ihlal
+✅ MY9 · [K] mantra TR'de çevrilir                    exit=1 (beklenen ≠0)  🔴 GÜN DEFTERİ YÜZEYİ KIRIK: 1 ihlal
+✅ MY10 · çözücü AppLocale.t'ye düşer                 exit=1 (beklenen ≠0)  🔴 GÜN DEFTERİ YÜZEYİ KIRIK: 1 ihlal
+✅ KONTROL · yasakları ANAN yorum eklenir             exit=0 (beklenen 0)  ✅ GÜN DEFTERİ YÜZEYİ AYAKTA — yüzey var · kapı var · Profile'dan ç
+
+GERİ → M0 exit=0 · beş dosya da bire bir: True
