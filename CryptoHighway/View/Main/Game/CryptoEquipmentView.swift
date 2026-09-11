@@ -49,6 +49,14 @@ struct CryptoEquipmentView: View {
                                 .padding(.top, normalizeHeight(20))
                                 .coachmarkAnchor("equip.hero")
 
+                            // THE FOOTING — oyuncunun kendi yazdığı dizilim.
+                            // Sayfanın TEPESİNDE duruyor çünkü dizilim
+                            // kuşanmadan ÖNCE hatırlanır; aşağıda dursaydı
+                            // oyuncu altı yuvayı elleriyle kurduktan sonra
+                            // görürdü ve emek zaten harcanmış olurdu.
+                            FootingSerit(alan: .crypto)
+                                .padding(.horizontal, normalizeWidth(16))
+
                             // EQUIPMENT SLOTS card
                             cardWrap {
                                 VStack(alignment: .leading, spacing: normalizeHeight(14)) {

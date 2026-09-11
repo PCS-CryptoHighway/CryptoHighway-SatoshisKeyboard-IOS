@@ -53,6 +53,14 @@ struct LFAGame: View {
                         heroSection
                             .padding(.top, normalizeHeight(20))
 
+                        // THE FOOTING — oyuncunun kendi yazdığı dizilim.
+                        // Sayfanın TEPESİNDE: dizilim kuşanmadan ÖNCE
+                        // hatırlanır; aşağıda dursaydı oyuncu altı yuvayı
+                        // elleriyle kurduktan SONRA görürdü ve emek zaten
+                        // harcanmış olurdu.
+                        FootingSerit(alan: .lfa)
+                            .padding(.horizontal, normalizeWidth(16))
+
                         // STATS card
                         cardWrap {
                             VStack(spacing: normalizeHeight(16)) {

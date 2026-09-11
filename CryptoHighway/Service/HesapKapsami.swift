@@ -45,6 +45,9 @@ enum HesapKapsami {
     // MARK: - HESAP kapsamı (hesap değişince silinir)
 
     static let hesapAnahtarlari: Set<String> = [
+        // Oyuncunun kendi yazdığı dizilimler. HESABA aittir: aynı
+        // telefondaki ikinci oyuncu birincinin dizilimini görmemeli.
+        "footing.written.v1",
         // Ritüel mührünün TÖREN damgası: "bugün töreni oynattım mı".
         // HESABA aittir — hesap değişince yeni oyuncu töreni GÖRMELİ.
         // Cihazda kalsaydı aynı telefondaki ikinci oyuncu onu hiç
