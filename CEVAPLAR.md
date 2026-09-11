@@ -58,14 +58,36 @@ borçtur, "telefon ağda yok" bir fiziksel durumdur ve hiçbir commit onu
 kapatamaz. Ayrım artık kapıda ve iki şarta bağlı (cihaz gerçekten ulaşılamaz
 + o build zaten TestFlight'ta). Tam hikâye `HUKUM-DEFTERI.md` T27'de.
 
+### ⑤ SEN GİTTİKTEN SONRA — İKİ ÜRETİM DAHA EKRANA İNDİ
+
+**THE FOOTING (dizilim hafızası) — TestFlight 370.** LFA Core Settings ve
+Crypto Equipment sayfalarının tepesinde. Üzerindeki altı parçayı bir adla
+yazıyorsun, sonra tek dokunuşla geri kuruyorsun. Ad alanı boş doğmuyor
+("FOOTING I"); istersen değiştirirsin.
+
+🔴 Ve bir sessiz kayıp kapısı var: üzerindeki parçalardan biri hiçbir
+dizilimde yazılı DEĞİLSE, kurmadan önce kaç parçanın kaybolacağını SAYIYLA
+söylüyor. Yazılı bir dizilimin üstüne kurmak her zaman tek dokunuş.
+
+Dizilim satın alınamaz ve hızlandıramaz: yapıda çarpan alanı YOK. Eksik
+parçanın yolu tek: LFA. Mağaza yolu eklenemez.
+
+**Kavşak adımı tek kaynağa indi — TestFlight 371.** Highway Pass her beşinci
+gişeyi büyük çiziyordu ve o "5" iki yerde duruyordu. Artık tek yerde.
+Kavşağın KARARI (hangi yolu seçersin) hâlâ kapalı: rota seçimi sunucunun ödül
+yolunu gerektiriyor ve o inmeden çatal göstermek tamamlanamayan bir vaat
+olurdu — seçersin, hiçbir şey değişmez. Onu vaat etmiyorum.
+
 ### KALAN
 
-Telefonuna 369 kurulmadı (ağda değildin). Döndüğünde tek komut:
+TestFlight'ta sırasıyla **368** (anatomi sökümü) · **369** (HIGH WATER) ·
+**370** (THE FOOTING) · **371** (kavşak adımı) var. Telefonuna 369'dan
+sonrası kurulmadı çünkü ağda değildin. Döndüğünde tek komut:
 `bash tools/numbers/cihaza-kur.sh`
 
-Ekranı hâlâ olmayan iki üretim: kavşak haritası (Highway Pass gişelerinin
-arkasındaki karar) ve duruş hafızası (kuşanma dizilimini kaydetmek). İkisi de
-sırada.
+Ekranı hâlâ olmayan tek şey kavşağın KARARI ve sebebi yukarıda: sunucu ödül
+yolu inmeden o çatal bir vaat olur. Dizilimi öbür alana taşımak (CARRY OVER)
+da bu turda inmedi.
 
 ---
 
