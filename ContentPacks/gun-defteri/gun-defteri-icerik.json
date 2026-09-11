@@ -1,0 +1,939 @@
+{
+  "sistem": "gun-defteri",
+  "ad_EN": "THE DAY LEDGER",
+  "ad_TR_baslik": "GÜN DEFTERİ",
+  "ad_TR_govde": "gün defteri",
+  "tur": "yeni-sistem",
+  "surum": "1",
+  "tarih": "2026-09-11",
+  "hat": "21.6 — LFA'nın ETRAFINA kurulur, İÇİNE değil",
+  "uretici": "tools/numbers/gun_defteri_ayna_uret.py (elle yazılmaz)",
+  "sunucu_bildirimi": "src/content/gun-defteri/gun-defteri.icerik.ts (commit 48b44e5) · sunucu nöbeti tests/icerik/gun-defteri-nobet.test.ts",
+  "ayna_kurali": "Bu dosya sunucu bildiriminin iOS AYNASIDIR. Ritim · satır · metin · hareket · UX · yasak sözlük · almadığımız bölümleri BİREBİR kopyadır; nöbet (gun_defteri_icerik_guard.py YASA-12) sunucu TS dosyasını ayrıştırıp karşılaştırır. Ayrışırlarsa AYNA kırmızı yanar — iki gerçek olmaz.",
+  "tek_kaynak": "Sunucu bildirimi → bu JSON → dizeler (.strings.pending) + çekirdek (CryptoHighway/Components/DayLedger/DayLedgerReading.swift). Sayı hiçbir katmanda UYDURULMAZ: istemci OKUR, hesaplamaz.",
+  "durum": "URETILDI-ICERIK+UX+CEKIRDEK (sunucu aynası) · PARK-OLCUM (üç efekt: sayaç tırmanışı · kota halkası nabzı · gün kapanış töreni) · PARK-YUZEY (Profile › Day Ledger ekranı bu turda ÇİZİLMEDİ; çekirdek kendi klasörü dışından çağrılmaz — ölü varış yasağı)",
+  "ilke": "Dört saat döner, biri dönmez. Oyuncu bugün hangi hakkı ne kadar kullandığını, hangi saatin ne zaman döndüğünü ve hangi katmanın HİÇ dönmediğini TEK yüzeyde okur. Defter bir ödül değil, kendi emeğinin MAKBUZUDUR.",
+  "niye_var": "SESSİZ KAYIP: sunucu `tickSeasonXp` içinde `if (used >= cfg.dailyCap) return;` ile HXP'yi SÖYLEMEDEN düşürüyor. iOS yarısı 2026-09-10'da KISMEN kapandı: Highway Pass EARN HXP kartı artık sunucunun `dailyQuota` alanını okuyup used/dailyCap basıyor ve kota dolunca cümleyi yazıyor (elle yazılı tablo söküldü). KAPANMAYAN yarı üç boşluktur: (1) DÖRT RİTİM hiçbir yerde birlikte adlandırılmıyor, (2) KALICI katmanın sıfırlanmadığı hiçbir ekranda yazmıyor, (3) kaçırılan gün dürüstçe görünmüyor. Defter tam bu üç boşluğu kapatır — dördüncü bir sayaç DOĞURMAZ.",
+  "lfa_etkisi": {
+    "combo": "yok",
+    "drop": "yok",
+    "tier": "yok",
+    "siralama": "yok",
+    "quantum": "yok",
+    "pasif": "yok",
+    "tap_zone": "sıfır temas",
+    "not": "Defter yalnız OKUR: hiçbir sayaca yazmaz, hiçbir eşiği değiştirmez, LFA oturumuna tek bir jest eklemez. Kota OYNAMAYI kısmaz, yalnız ÖDÜL HIZINI: enerji/can barı ya da LFA'ya giriş bileti doğmaz."
+  },
+  "kanallar": [
+    "LFA_DROP",
+    "LFA_COMBO",
+    "ODUL",
+    "ZINCIR",
+    "STREAK",
+    "SIRALAMA",
+    "QUEST",
+    "HIGHWAY_PASS",
+    "VIP",
+    "ETKINLIK"
+  ],
+  "kanal_kanitlari": [
+    {
+      "kanal": "QUEST",
+      "tanimDosyasi": "src/features/daily-challenge/daily-challenge.controller.ts",
+      "tanimSembolu": "getUserChallengeStatusHandler",
+      "cagriDosyasi": "src/features/daily-challenge/daily-challenge.route.ts",
+      "cagriKalibi": "getUserChallengeStatusHandler",
+      "mountSatiri": "app.use('/daily-challenge', dailyChallengeRouter);",
+      "bayraklar": []
+    },
+    {
+      "kanal": "HIGHWAY_PASS",
+      "tanimDosyasi": "src/features/season/season.service.ts",
+      "tanimSembolu": "tickSeasonXp",
+      "cagriDosyasi": "src/features/lfa/lfa.socket.ts",
+      "cagriKalibi": "tickSeasonXp(userId",
+      "mountSatiri": "app.use('/season', seasonRouter);",
+      "bayraklar": [
+        "SEASON_ENABLED"
+      ]
+    },
+    {
+      "kanal": "STREAK",
+      "tanimDosyasi": "src/features/mission/mission.progress.service.ts",
+      "tanimSembolu": "recordActivity",
+      "cagriDosyasi": "src/features/lfa/lfa.socket.ts",
+      "cagriKalibi": "recordActivity(userId, 'EXECUTE'",
+      "mountSatiri": "app.use('/lfa', lfaRouter);",
+      "bayraklar": []
+    },
+    {
+      "kanal": "ZINCIR",
+      "tanimDosyasi": "src/features/mission/mission.progress.service.ts",
+      "tanimSembolu": "recordActivity",
+      "cagriDosyasi": "src/features/lfa/lfa.socket.ts",
+      "cagriKalibi": "recordActivity(userId, 'EXECUTE'",
+      "mountSatiri": "app.use('/lfa', lfaRouter);",
+      "bayraklar": []
+    },
+    {
+      "kanal": "LFA_COMBO",
+      "tanimDosyasi": "src/features/mission/mission.progress.service.ts",
+      "tanimSembolu": "recordActivity",
+      "cagriDosyasi": "src/features/lfa/lfa.socket.ts",
+      "cagriKalibi": "recordActivity(userId, 'EXECUTE'",
+      "mountSatiri": "app.use('/lfa', lfaRouter);",
+      "bayraklar": []
+    },
+    {
+      "kanal": "SIRALAMA",
+      "tanimDosyasi": "src/utils/time.ts",
+      "tanimSembolu": "resolveCurrentPeriod",
+      "cagriDosyasi": "src/features/leaderboard/leaderboard.service.ts",
+      "cagriKalibi": "resolveCurrentPeriod(",
+      "mountSatiri": "app.use('/leaderboards', leaderboardRouter);",
+      "bayraklar": []
+    }
+  ],
+  "ritimler": [
+    {
+      "ritim": "GUN",
+      "enAd": "DAY",
+      "trAd": "GÜN",
+      "doner": true,
+      "saatSembolu": "toUtcMidnight",
+      "saatDosyasi": "src/utils/time.ts",
+      "enSaat": "Turns at 00:00 UTC.",
+      "trSaat": "00:00 UTC’de döner.",
+      "anahtar_saat": "dayLedger.clock.day",
+      "anahtar_baslik": "dayLedger.rhythm.day",
+      "satis": "satilmaz"
+    },
+    {
+      "ritim": "HAFTA",
+      "enAd": "WEEK",
+      "trAd": "HAFTA",
+      "doner": true,
+      "saatSembolu": "getUtcWeekStart",
+      "saatDosyasi": "src/utils/time.ts",
+      "enSaat": "Turns Monday 00:00 UTC.",
+      "trSaat": "Pazartesi 00:00 UTC’de döner.",
+      "anahtar_saat": "dayLedger.clock.week",
+      "anahtar_baslik": "dayLedger.rhythm.week",
+      "satis": "satilmaz"
+    },
+    {
+      "ritim": "SEZON",
+      "enAd": "SEASON",
+      "trAd": "SEZON",
+      "doner": true,
+      "saatSembolu": "getSeasonHome",
+      "saatDosyasi": "src/features/season/season.service.ts",
+      "enSaat": "Turns at the season’s end date. That date was written once and is never moved.",
+      "trSaat": "Sezonun bitiş tarihinde döner. O tarih bir kez yazıldı ve asla oynatılmaz.",
+      "anahtar_saat": "dayLedger.clock.season",
+      "anahtar_baslik": "dayLedger.rhythm.season",
+      "satis": "satilmaz"
+    },
+    {
+      "ritim": "KALICI",
+      "enAd": "PERMANENT",
+      "trAd": "KALICI",
+      "doner": false,
+      "saatSembolu": null,
+      "saatDosyasi": null,
+      "enSaat": "This layer has no clock. It has never reset.",
+      "trSaat": "Bu katmanın saati yok. Hiç sıfırlanmadı.",
+      "anahtar_saat": "dayLedger.clock.permanent",
+      "anahtar_baslik": "dayLedger.rhythm.permanent",
+      "satis": "satilmaz"
+    }
+  ],
+  "ritim_adlari": [
+    "GUN",
+    "HAFTA",
+    "SEZON",
+    "KALICI"
+  ],
+  "satirlar": [
+    {
+      "kimlik": "gun.zincir",
+      "ritim": "GUN",
+      "enAd": "Chain today",
+      "trAd": "Bugünkü zincir",
+      "kaynakDosyasi": "src/features/daily-challenge/daily-challenge.service.ts",
+      "kaynakSembolu": "bugunkuZincir",
+      "kaynakAlani": "currentChain",
+      "kanal": "QUEST",
+      "emekKaynagi": "EXECUTE",
+      "kotaVar": true,
+      "bayraklar": [],
+      "karanliktaGizlenir": false,
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "anahtar": "dayLedger.row.gun.zincir",
+      "ios_sembol": "DailyChallengeStatus.currentChain",
+      "ios_dosya": "CryptoHighway/Service/BackendService/DailyChallengeService.swift",
+      "ios_durum": "CANLI",
+      "ios_uc": "/daily-challenge/status",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "gun.hxp.giris",
+      "ritim": "GUN",
+      "enAd": "Daily login",
+      "trAd": "Günlük giriş",
+      "kaynakDosyasi": "src/features/season/season.service.ts",
+      "kaynakSembolu": "getDailyQuota",
+      "kaynakAlani": "dailyQuota",
+      "kanal": "HIGHWAY_PASS",
+      "emekKaynagi": "LOGIN",
+      "kotaVar": true,
+      "bayraklar": [
+        "SEASON_ENABLED"
+      ],
+      "karanliktaGizlenir": true,
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "anahtar": "dayLedger.row.gun.hxp.giris",
+      "ios_sembol": "SeasonQuotaDTO",
+      "ios_dosya": "CryptoHighway/Service/BackendService/SeasonService.swift",
+      "ios_durum": "CANLI-BAYRAKLI",
+      "ios_uc": "/season/home → dailyQuota",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "gun.hxp.omegatsu",
+      "ritim": "GUN",
+      "enAd": "Omegatsu complete",
+      "trAd": "Omegatsu tamamlama",
+      "kaynakDosyasi": "src/features/season/season.service.ts",
+      "kaynakSembolu": "getDailyQuota",
+      "kaynakAlani": "dailyQuota",
+      "kanal": "HIGHWAY_PASS",
+      "emekKaynagi": "OMEGATSU_COMPLETE",
+      "kotaVar": true,
+      "bayraklar": [
+        "SEASON_ENABLED"
+      ],
+      "karanliktaGizlenir": true,
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "anahtar": "dayLedger.row.gun.hxp.omegatsu",
+      "ios_sembol": "SeasonQuotaDTO",
+      "ios_dosya": "CryptoHighway/Service/BackendService/SeasonService.swift",
+      "ios_durum": "CANLI-BAYRAKLI",
+      "ios_uc": "/season/home → dailyQuota",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "gun.hxp.dusus",
+      "ritim": "GUN",
+      "enAd": "LFA drop",
+      "trAd": "LFA düşüşü",
+      "kaynakDosyasi": "src/features/season/season.service.ts",
+      "kaynakSembolu": "getDailyQuota",
+      "kaynakAlani": "dailyQuota",
+      "kanal": "HIGHWAY_PASS",
+      "emekKaynagi": "LFA_DROP",
+      "kotaVar": true,
+      "bayraklar": [
+        "SEASON_ENABLED"
+      ],
+      "karanliktaGizlenir": true,
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "anahtar": "dayLedger.row.gun.hxp.dusus",
+      "ios_sembol": "SeasonQuotaDTO",
+      "ios_dosya": "CryptoHighway/Service/BackendService/SeasonService.swift",
+      "ios_durum": "CANLI-BAYRAKLI",
+      "ios_uc": "/season/home → dailyQuota",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "gun.hxp.takas",
+      "ritim": "GUN",
+      "enAd": "Market trade",
+      "trAd": "Market işlemi",
+      "kaynakDosyasi": "src/features/season/season.service.ts",
+      "kaynakSembolu": "getDailyQuota",
+      "kaynakAlani": "dailyQuota",
+      "kanal": "HIGHWAY_PASS",
+      "emekKaynagi": "TRADE_COMPLETE",
+      "kotaVar": true,
+      "bayraklar": [
+        "SEASON_ENABLED"
+      ],
+      "karanliktaGizlenir": true,
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "anahtar": "dayLedger.row.gun.hxp.takas",
+      "ios_sembol": "SeasonQuotaDTO",
+      "ios_dosya": "CryptoHighway/Service/BackendService/SeasonService.swift",
+      "ios_durum": "CANLI-BAYRAKLI",
+      "ios_uc": "/season/home → dailyQuota",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "gun.hxp.arena",
+      "ritim": "GUN",
+      "enAd": "Arena bout",
+      "trAd": "Arena maçı",
+      "kaynakDosyasi": "src/features/season/season.service.ts",
+      "kaynakSembolu": "getDailyQuota",
+      "kaynakAlani": "dailyQuota",
+      "kanal": "HIGHWAY_PASS",
+      "emekKaynagi": "FIGHTARENA_BOUT",
+      "kotaVar": true,
+      "bayraklar": [
+        "SEASON_ENABLED",
+        "FIGHTARENA_ENABLED"
+      ],
+      "karanliktaGizlenir": true,
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "anahtar": "dayLedger.row.gun.hxp.arena",
+      "ios_sembol": "SeasonQuotaDTO",
+      "ios_dosya": "CryptoHighway/Service/BackendService/SeasonService.swift",
+      "ios_durum": "KARANLIK",
+      "ios_uc": "/season/home → dailyQuota (FIGHTARENA_ENABLED kapalı)",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "hafta.siralama",
+      "ritim": "HAFTA",
+      "enAd": "Weekly standing",
+      "trAd": "Haftalık sıra",
+      "kaynakDosyasi": "src/utils/time.ts",
+      "kaynakSembolu": "resolveCurrentPeriod",
+      "kaynakAlani": "periodStart",
+      "kanal": "SIRALAMA",
+      "emekKaynagi": null,
+      "kotaVar": false,
+      "bayraklar": [],
+      "karanliktaGizlenir": false,
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "anahtar": "dayLedger.row.hafta.siralama",
+      "ios_sembol": "LBPeriod.weekly",
+      "ios_dosya": "CryptoHighway/Components/LeaderBoard/LeaderBoardFilterModel.swift",
+      "ios_durum": "CANLI",
+      "ios_uc": "/leaderboards (LBPeriod.weekly → query `periodType==WEEKLY`)",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "sezon.serit",
+      "ritim": "SEZON",
+      "enAd": "Season track",
+      "trAd": "Sezon şeridi",
+      "kaynakDosyasi": "src/features/season/season.service.ts",
+      "kaynakSembolu": "getSeasonHome",
+      "kaynakAlani": "season.endsAt",
+      "kanal": "HIGHWAY_PASS",
+      "emekKaynagi": null,
+      "kotaVar": false,
+      "bayraklar": [
+        "SEASON_ENABLED"
+      ],
+      "karanliktaGizlenir": true,
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "anahtar": "dayLedger.row.sezon.serit",
+      "ios_sembol": "SeasonInfoDTO",
+      "ios_dosya": "CryptoHighway/Service/BackendService/SeasonService.swift",
+      "ios_durum": "CANLI-BAYRAKLI",
+      "ios_uc": "/season/home → season.endsAt",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "kalici.enUzunSeri",
+      "ritim": "KALICI",
+      "enAd": "Longest streak",
+      "trAd": "En uzun seri",
+      "kaynakDosyasi": "src/features/mission/mission.progress.service.ts",
+      "kaynakSembolu": "recordActivity",
+      "kaynakAlani": "longestStreak",
+      "kanal": "STREAK",
+      "emekKaynagi": "EXECUTE",
+      "kotaVar": false,
+      "bayraklar": [],
+      "karanliktaGizlenir": false,
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "anahtar": "dayLedger.row.kalici.enUzunSeri",
+      "ios_sembol": "SignalProgress",
+      "ios_dosya": "CryptoHighway/Model/SignalProgress.swift",
+      "ios_durum": "CANLI",
+      "ios_uc": "/intel → signal progress",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "kalici.enUzunZincir",
+      "ritim": "KALICI",
+      "enAd": "Longest chain",
+      "trAd": "En uzun zincir",
+      "kaynakDosyasi": "src/features/mission/mission.progress.service.ts",
+      "kaynakSembolu": "recordActivity",
+      "kaynakAlani": "longestChainCount",
+      "kanal": "ZINCIR",
+      "emekKaynagi": "EXECUTE",
+      "kotaVar": false,
+      "bayraklar": [],
+      "karanliktaGizlenir": false,
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "anahtar": "dayLedger.row.kalici.enUzunZincir",
+      "ios_sembol": "SignalProgress",
+      "ios_dosya": "CryptoHighway/Model/SignalProgress.swift",
+      "ios_durum": "CANLI",
+      "ios_uc": "/intel → signal progress",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "kalici.enYuksekAps",
+      "ritim": "KALICI",
+      "enAd": "Peak effort",
+      "trAd": "Tepe efor",
+      "kaynakDosyasi": "src/features/mission/mission.progress.service.ts",
+      "kaynakSembolu": "recordActivity",
+      "kaynakAlani": "bestPeakAps",
+      "kanal": "LFA_COMBO",
+      "emekKaynagi": "EXECUTE",
+      "kotaVar": false,
+      "bayraklar": [],
+      "karanliktaGizlenir": false,
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "anahtar": "dayLedger.row.kalici.enYuksekAps",
+      "ios_sembol": "SignalProgress",
+      "ios_dosya": "CryptoHighway/Model/SignalProgress.swift",
+      "ios_durum": "CANLI",
+      "ios_uc": "/intel → signal progress",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "kalici.muhurler",
+      "ritim": "KALICI",
+      "enAd": "Sealed ranks",
+      "trAd": "Mühürlü sıralar",
+      "kaynakDosyasi": "src/features/statistics/statistics.service.ts",
+      "kaynakSembolu": "getLfaSealedRanks",
+      "kaynakAlani": "sealed",
+      "kanal": "SIRALAMA",
+      "emekKaynagi": null,
+      "kotaVar": false,
+      "bayraklar": [],
+      "karanliktaGizlenir": false,
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "anahtar": "dayLedger.row.kalici.muhurler",
+      "ios_sembol": "SealedRankEntry",
+      "ios_dosya": "CryptoHighway/Service/BackendService/StatisticsService.swift",
+      "ios_durum": "CANLI",
+      "ios_uc": "/statistics → sealed",
+      "satis": "satilmaz"
+    }
+  ],
+  "kalici_kanitlari": [
+    {
+      "alan": "longestStreak",
+      "monotonKalip": "Math.max(progress.longestStreak",
+      "yasakYazim": "longestStreak: 0",
+      "dosya": "src/features/mission/mission.progress.service.ts"
+    },
+    {
+      "alan": "longestChainCount",
+      "monotonKalip": "Math.max(progress.longestChainCount",
+      "yasakYazim": "longestChainCount: 0",
+      "dosya": "src/features/mission/mission.progress.service.ts"
+    },
+    {
+      "alan": "bestPeakAps",
+      "monotonKalip": "Math.max(progress.bestPeakAps",
+      "yasakYazim": "bestPeakAps: 0",
+      "dosya": "src/features/mission/mission.progress.service.ts"
+    }
+  ],
+  "sessiz_kayip": {
+    "dosya": "src/features/season/season.service.ts",
+    "fonksiyon": "tickSeasonXp",
+    "kalip": "if (used >= cfg.dailyCap) return;",
+    "kaybolan": "HXP",
+    "etkilenmeyenler": [
+      "score",
+      "P1X",
+      "drop"
+    ]
+  },
+  "tavan_neyi_sayar": {
+    "sayilan": "olay",
+    "sayilmayan": "puan",
+    "ikiKatEden": "DOUBLE_YIELD",
+    "tavanDegisirMi": false
+  },
+  "erteleme": {
+    "telafiYolu": null,
+    "tekYol": "yarın",
+    "parayla": false,
+    "reklamla": false
+  },
+  "satis": {
+    "satilir": false,
+    "yasakAfordanslar": [
+      "KOTA_YENILE",
+      "HEMEN_BITIR",
+      "STREAK_FREEZE",
+      "TELAFI_JETONU",
+      "GUN_ATLA",
+      "SAYAC_HIZLANDIR"
+    ],
+    "gercekAfordanslar": [
+      "DEFTERI_AC",
+      "TAKVIMDE_GUN_SEC",
+      "SATIR_ACIKLAMASI"
+    ]
+  },
+  "kacirilan_gun": {
+    "gorunur": true,
+    "enEtiket": "MISSED",
+    "trEtiket": "KAÇIRILDI",
+    "suclama": false,
+    "kanitGunuMu": true
+  },
+  "hareket": [
+    {
+      "kimlik": "satir-varisi",
+      "durum": "CANLI",
+      "rdlToken": "RDLMotion.reveal",
+      "kareButcesi": "Yeni maliyet sınıfı yok: opaklık + küçük ofset, ≤6 kademe, yeni katman/blur/gölge YOK. Aynı token uygulamada zaten canlı; bu yüzey ek bir çizim yükü doğurmaz.",
+      "reduceMotion": "Kademe düşer, satırlar TAM ve OKUNUR hâlde anında yerinde durur — sayılar ilk kareden itibaren doğru.",
+      "yasamDongusu": "Yüzey açılışında bir kez; 210 ms içinde biter, tekrar etmez.",
+      "repeatForever": false,
+      "parkSebebi": null,
+      "ios_olcum": "RDLMotion.reveal = .easeOut(duration: 0.22) · RDLMotion.stagger = 0.035 · RDLMotion.staggerCap = 6 ⇒ varış en geç 0.035 × 6 = 210 ms'de biter. Çekirdek bu tavanı KODLA uygular (varisGecikmesi ≤ 0.21, Reduce Motion'da 0) — prozayla değil.",
+      "ios_dosya": "CryptoHighway/Extensions&Enums/RDLMotion.swift",
+      "surekli_maliyet_ms": 0
+    },
+    {
+      "kimlik": "sayac-tirmanisi",
+      "durum": "PARK",
+      "rdlToken": null,
+      "kareButcesi": null,
+      "reduceMotion": "Sayı doğrudan son değerinde yazılır (park hâlinin kendisi).",
+      "yasamDongusu": "Yok — üretilmedi.",
+      "repeatForever": false,
+      "parkSebebi": "\"38/50\" sayısını 0’dan tırmandırmak her karede metin yeniden ölçümü demektir ve bu yüzeyde ana iş parçacığı taban ölçümü YOK. Ölçülmemiş maliyet eklenmez; üstelik tırmanış, okunması gereken bir sayıyı gecikmeli yapar.",
+      "ios_olcum": null,
+      "ios_dosya": null,
+      "surekli_maliyet_ms": 0
+    },
+    {
+      "kimlik": "kota-halkasi-nabzi",
+      "durum": "PARK",
+      "rdlToken": null,
+      "kareButcesi": null,
+      "reduceMotion": "Halka sabit; dolu oran statik yay olarak çizilir.",
+      "yasamDongusu": "Yok — üretilmedi.",
+      "repeatForever": false,
+      "parkSebebi": "Nabız atan bir kota halkası aciliyet üretir ve geri sayımı bir baskı aracına çevirir. Hem yasak (sahte aciliyet) hem ölçülmemiş (sürekli çizim). İki sebeple de PARK.",
+      "ios_olcum": null,
+      "ios_dosya": null,
+      "surekli_maliyet_ms": 0
+    },
+    {
+      "kimlik": "gun-kapanis-toreni",
+      "durum": "PARK",
+      "rdlToken": null,
+      "kareButcesi": null,
+      "reduceMotion": "Gün kapanışı düz metin satırı olarak yazılır.",
+      "yasamDongusu": "Yok — üretilmedi.",
+      "repeatForever": false,
+      "parkSebebi": "Kutlama grameri PnLCelebrationOverlay DNA’sına ve achievement host’a bağlanmayı gerektirir; o tetikler bu turda BAŞKA bir hatta açık. İzole ses/overlay gürültüdür — bağlanamıyorsa üretilmez.",
+      "ios_olcum": null,
+      "ios_dosya": null,
+      "surekli_maliyet_ms": 0
+    }
+  ],
+  "ux": {
+    "yuzey": "Profile › Day Ledger",
+    "dokunusSayisi": 2,
+    "dokunusYolu": [
+      "Profile tab",
+      "DAY LEDGER row"
+    ],
+    "ikinciGiris": "Highway Pass › EARN HXP card › DAY LEDGER row",
+    "ikinciGirisDokunus": 1,
+    "minHedefPt": 44,
+    "dugmeSayanlar": [
+      "SATIR_ACIKLAMASI",
+      "TAKVIMDE_GUN_SEC"
+    ],
+    "saltOkunurDugmeTaklidiYapar": false,
+    "satinAlinabilirOgeSayisi": 0
+  },
+  "metinler": [
+    {
+      "kimlik": "baslik",
+      "enMetin": "THE DAY LEDGER",
+      "trMetin": "GÜN DEFTERİ",
+      "kanal": "QUEST",
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "yuzey": "Profile › Day Ledger",
+      "anahtar": "dayLedger.title",
+      "K_BLOK": false,
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "mantra",
+      "enMetin": "FOUR CLOCKS TURN. ONE DOES NOT.",
+      "trMetin": null,
+      "kanal": "STREAK",
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "yuzey": "Profile › Day Ledger › header",
+      "anahtar": "dayLedger.mantra",
+      "K_BLOK": true,
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "tanim",
+      "enMetin": "Everything you spent today, written down: which right you used, how much of it is left, which clock it answers to, and which layer answers to none.",
+      "trMetin": "Bugün harcadığın her şey yazılı: hangi hakkı kullandın, ne kadarı kaldı, hangi saate bağlı ve hangi katman hiçbirine bağlı değil.",
+      "kanal": "QUEST",
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "yuzey": "Profile › Day Ledger › header",
+      "anahtar": "dayLedger.intro",
+      "K_BLOK": false,
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "kalici-beyani",
+      "enMetin": "PERMANENT — this layer has no clock and has never reset. A day you did not play cannot lower it, and there is nothing on sale that can raise it.",
+      "trMetin": "KALICI — bu katmanın saati yok ve hiç sıfırlanmadı. Oynamadığın bir gün onu düşüremez, ve onu yükseltebilecek satılık hiçbir şey yok.",
+      "kanal": "STREAK",
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "yuzey": "Profile › Day Ledger › PERMANENT",
+      "anahtar": "dayLedger.permanent.claim",
+      "K_BLOK": false,
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "kota-doldu",
+      "enMetin": "OMEGATSU IS FULL FOR TODAY — 50 of 50. Your taps keep counting: score, P1X and drop are untouched. Only HXP waits for the next day, which opens at 00:00 UTC.",
+      "trMetin": "OMEGATSU BUGÜN DOLDU — 50/50. Vuruşların sayılmaya devam ediyor: score, P1X ve drop etkilenmiyor. Yalnız HXP sonraki güne kalıyor; o gün 00:00 UTC’de açılıyor.",
+      "kanal": "HIGHWAY_PASS",
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "yuzey": "Profile › Day Ledger › DAY",
+      "anahtar": "dayLedger.day.capFull",
+      "K_BLOK": false,
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "tavan-neyi-sayar",
+      "enMetin": "A cap counts events, not points. During a ×2 window each event is worth double, and the cap stays exactly where it was.",
+      "trMetin": "Tavan olayları sayar, puanları değil. ×2 penceresinde her olayın değeri iki katına çıkar, tavan olduğu yerde kalır.",
+      "kanal": "ETKINLIK",
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "yuzey": "Profile › Day Ledger › DAY › info",
+      "anahtar": "dayLedger.cap.counts",
+      "K_BLOK": false,
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "kacirilan-gun",
+      "enMetin": "MISSED — you did not play on this day. It is written here because the ledger writes what happened. Your streak restarted at one. The permanent layer below did not move.",
+      "trMetin": "KAÇIRILDI — bu gün oynamadın. Burada yazıyor çünkü defter olanı yazar. Serin birden yeniden başladı. Aşağıdaki kalıcı katman yerinden oynamadı.",
+      "kanal": "STREAK",
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "yuzey": "Profile › Day Ledger › calendar",
+      "anahtar": "dayLedger.calendar.missed",
+      "K_BLOK": false,
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "gun-kapanisi",
+      "enMetin": "DAY CLOSED. Today’s work was offered to four permanent counters: longest streak, longest chain, peak effort, sealed ranks. Whatever passed its record kept it.",
+      "trMetin": "GÜN KAPANDI. Bugünün emeği dört kalıcı sayaca sunuldu: en uzun seri, en uzun zincir, tepe efor, mühürlü sıralar. Rekorunu geçen ne varsa onu tuttu.",
+      "kanal": "ZINCIR",
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "yuzey": "Profile › Day Ledger › day close",
+      "anahtar": "dayLedger.day.closed",
+      "K_BLOK": false,
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "bos-durum",
+      "enMetin": "NOTHING WRITTEN YET TODAY. The ledger fills from what you do: a chain, a drop, a trade. It has nothing to sell you and nothing to press you with. Come back after one round.",
+      "trMetin": "BUGÜN HENÜZ HİÇBİR ŞEY YAZILMADI. Defter yaptıklarından dolar: bir zincir, bir düşüş, bir işlem. Sana satacak bir şeyi ve seni sıkıştıracak bir şeyi yok. Bir turdan sonra dön.",
+      "kanal": "QUEST",
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "yuzey": "Profile › Day Ledger (empty)",
+      "anahtar": "dayLedger.empty",
+      "K_BLOK": false,
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "lore",
+      "enMetin": "A ledger is not a scoreboard. A scoreboard tells you where you stand against everyone else; a ledger tells you what you actually spent. Three of these clocks will turn without asking you: the day at midnight, the week on Monday, the season on a date that was set before you arrived and will not be moved for anyone. The fourth clock does not exist. What you put in the permanent layer is not held there by a timer, a subscription, or a promise — it is held there because you did it, on a day that has already ended. The ledger keeps no secrets, sells no shortcuts, and never asks you to be quicker than you are. It only writes down what happened, and one day the writing is long enough to read.",
+      "trMetin": "Defter bir skor tahtası değildir. Skor tahtası herkese karşı nerede durduğunu söyler; defter gerçekte ne harcadığını söyler. Bu saatlerin üçü sana sormadan dönecek: gün gece yarısı, hafta pazartesi, sezon ise sen gelmeden önce belirlenmiş ve kimse için oynatılmayacak bir tarihte. Dördüncü saat yoktur. Kalıcı katmana koyduğun şeyi orada bir zamanlayıcı, bir abonelik ya da bir vaat tutmuyor — orada, çünkü onu sen yaptın ve o gün çoktan bitti. Defter sır tutmaz, kestirme satmaz ve senden olduğundan hızlı olmanı istemez. Yalnız olanı yazar, ve bir gün yazı okunacak kadar uzar.",
+      "kanal": "STREAK",
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "yuzey": "Profile › Day Ledger › info",
+      "anahtar": "dayLedger.lore",
+      "K_BLOK": false,
+      "satis": "satilmaz"
+    }
+  ],
+  "ios_dizeler": [
+    {
+      "anahtar": "dayLedger.calendar.written",
+      "EN": "WRITTEN",
+      "TR": "YAZILDI",
+      "rol": "takvim etiketi"
+    },
+    {
+      "anahtar": "dayLedger.calendar.today",
+      "EN": "TODAY",
+      "TR": "BUGÜN",
+      "rol": "takvim etiketi"
+    },
+    {
+      "anahtar": "dayLedger.calendar.missedTag",
+      "EN": "MISSED",
+      "TR": "KAÇIRILDI",
+      "rol": "takvim etiketi"
+    },
+    {
+      "anahtar": "dayLedger.a11y.quota",
+      "EN": "%1$@: %2$d of %3$d used today.",
+      "TR": "%1$@: bugün %3$d hakkın %2$d tanesi kullanıldı.",
+      "rol": "VoiceOver okuması"
+    },
+    {
+      "anahtar": "dayLedger.a11y.quotaFull",
+      "EN": "%1$@: today's quota is full at %2$d. Your runs still count.",
+      "TR": "%1$@: bugünkü kota %2$d ile doldu. Koşuların sayılmaya devam ediyor.",
+      "rol": "VoiceOver okuması"
+    },
+    {
+      "anahtar": "dayLedger.a11y.plain",
+      "EN": "%1$@: %2$@. No cap on this one.",
+      "TR": "%1$@: %2$@. Bunun tavanı yok.",
+      "rol": "VoiceOver okuması"
+    },
+    {
+      "anahtar": "dayLedger.a11y.none",
+      "EN": "%1$@: nothing written yet today.",
+      "TR": "%1$@: bugün henüz bir şey yazılmadı.",
+      "rol": "VoiceOver okuması"
+    },
+    {
+      "anahtar": "dayLedger.a11y.rowInfo",
+      "EN": "Explain this row. Opens where the number comes from and which clock it answers to.",
+      "TR": "Bu satırı açıkla. Sayının nereden geldiğini ve hangi saate bağlı olduğunu açar.",
+      "rol": "VoiceOver düğme etiketi"
+    },
+    {
+      "anahtar": "dayLedger.a11y.calendarDay",
+      "EN": "%1$@ — %2$@.",
+      "TR": "%1$@ — %2$@.",
+      "rol": "VoiceOver düğme etiketi (takvim günü)"
+    },
+    {
+      "anahtar": "dayLedger.info.source",
+      "EN": "This number is read from the server, not counted on your phone.",
+      "TR": "Bu sayı sunucudan okunur, telefonunda hesaplanmaz.",
+      "rol": "satır açıklaması"
+    }
+  ],
+  "yasak_sozlukler": {
+    "aciliyet": [
+      "last chance",
+      "son şans",
+      "hurry",
+      "acele",
+      "act now",
+      "hemen al",
+      "ends soon",
+      "birazdan bitiyor",
+      "expires",
+      "süresi doluyor",
+      "only today",
+      "sadece bugün",
+      "limited time",
+      "sınırlı süre",
+      "final hours",
+      "son saatler",
+      "countdown",
+      "geri sayım"
+    ],
+    "sakinlestirme": [
+      "don’t worry",
+      "don't worry",
+      "merak etme",
+      "no pressure",
+      "baskı yok",
+      "take it easy",
+      "rahat ol",
+      "it’s okay",
+      "it's okay",
+      "sorun değil",
+      "relax",
+      "no big deal",
+      "önemli değil"
+    ],
+    "erteleme": [
+      "streak freeze",
+      "seri dondur",
+      "freeze your streak",
+      "repair",
+      "onar",
+      "revive",
+      "canlandır",
+      "restore your streak",
+      "catch up",
+      "telafi",
+      "make-up token",
+      "second chance",
+      "ikinci şans",
+      "skip a day",
+      "gün atla"
+    ],
+    "suclama": [
+      "you failed",
+      "başarısız oldun",
+      "you lost",
+      "kaybettin",
+      "wasted",
+      "boşa gitti",
+      "disappointing",
+      "hayal kırıklığı",
+      "shame",
+      "utan",
+      "you should have",
+      "yapmalıydın"
+    ]
+  },
+  "almadigimiz": [
+    {
+      "kimlik": "geri-sayim-satis-hizlandiricisi",
+      "olculenHal": "Ödeme-arkası 23 ekranın 21’inde (%91) geri sayım var; ücretsiz ekranlarda oran %37, kısmen-kilitlide %27. Sayaç ödeme yüzeyinde yoğunlaşıyor.",
+      "niye": "Geri sayım kararı hızlandırmak için kullanılmaz. Bu defterde saat bilgi taşır: mutlak an yazılır, animasyon yoktur, hiçbir sayaç nabız atmaz."
+    },
+    {
+      "kimlik": "ikinci-aciliyet-katmani",
+      "olculenHal": "Üç ekranda İKİ sayaç üst üste (vitrin ömrü + ayrı indirim sayacı; kaydın kendi ifadesi \"kademeli aciliyet\").",
+      "niye": "Tek yüzeyde ikinci bir aciliyet katmanı kurulmaz. Bir satır, bir saat."
+    },
+    {
+      "kimlik": "harcama-tamponu-penceresi",
+      "olculenHal": "Bilet düşme penceresi etkinlikten 2 gün ÖNCE kapanıyor — arada harcama tamponu.",
+      "niye": "Pencere bir kez yazılır ve asla uzatılmaz/kısaltılmaz; kazanım penceresiyle ödeme penceresi arasına yapay boşluk konmaz."
+    },
+    {
+      "kimlik": "suresi-dolan-kazanilmis-odul",
+      "olculenHal": "Postadaki ödülde \"süresi dolunca kaybolur\" baskısı.",
+      "niye": "KAZANILMIŞ ödül süresi dolduğu için alınmaz. Kazanım bir kez kazanılır."
+    },
+    {
+      "kimlik": "sayaci-satan-hizlandirici",
+      "olculenHal": "24 saatlik hızlandırıcılar sayacın kendisini satıyor.",
+      "niye": "Kota parayla yenilenmez, \"hemen bitir\" jetonu yoktur, streak-freeze ve telafi jetonu yoktur. Kota bittiğinde tek yol yarın gelmektir."
+    },
+    {
+      "kimlik": "enerji-bari",
+      "olculenHal": "Kota mekaniğinin yaygın hâli: oynamayı kısan enerji/can barı, giriş bileti.",
+      "niye": "Kota OYNAMAYI kısmaz, yalnız ÖDÜL HIZINI. Vuruşlar sayılmaya devam eder; skor, P1X ve düşüş etkilenmez. LFA’ya giriş bileti doğmaz."
+    }
+  ],
+  "kazanim_tokenlari": [
+    "brandGold"
+  ],
+  "satin_alim_tokenlari": [
+    "brandMuted",
+    "colorTextMutedDark2",
+    "surfaceNeutral"
+  ],
+  "token_aynasi": {
+    "aciklama": "Sunucu token adları → iOS Color.swift token'ları. KAZANIM tarafı iOS'ta `brandGold` (Color.swift `static let brandGold = Color(hex: \"FFD700\")`). SATIN_ALIM tarafının iOS karşılıkları nötrdür ve BU YÜZEYDE KULLANILMAZ: defterde satın alınabilir öge YOKTUR, dolayısıyla nötr rozet de yoktur.",
+    "brandGold": "brandGold",
+    "brandMuted": "brandMuted",
+    "colorTextMutedDark2": "colorTextMutedDark2",
+    "surfaceNeutral": "colorTextDark",
+    "kazanim_ios": [
+      "brandGold"
+    ],
+    "notr_ios": [
+      "brandMuted",
+      "colorTextMutedDark2",
+      "colorTextDark"
+    ],
+    "kural": "KAZANILAN ve SATIN ALINAN asla aynı görsel dili paylaşmaz. Defterde brandGold yalnız KAZANILMIŞ sayının kendisini taşır; kotası dolan satır SÖNER (colorTextMutedDark2) — sönme bir ceza değil, 'bugünlük bitti' okumasıdır ve emsali canlı (HighwayPassView `source.kota.dolu` dalı)."
+  },
+  "cekirdek": {
+    "dosya": "CryptoHighway/Components/DayLedger/DayLedgerReading.swift",
+    "sinav": "tools/numbers/gun_defteri_probe.swift",
+    "saflik": "Foundation-only — SwiftUI · UIKit · Timer · LFAStore · DispatchQueue İTHAL EDİLMEZ",
+    "sorumluluk": [
+      "bayrağı kapalı satırı GİZLE (kilitli/soluk değil — hiç çizme)",
+      "sunucu sayı göndermediyse satırı GİZLE (elle yazılı tavana ASLA düşme)",
+      "kullanımı tavana kırp (52/50 basılamaz)",
+      "Reduce Motion'da varış gecikmesini 0 yap; açıkken ≤ 0.21 sn'de bitir",
+      "×2 penceresinde tavanın DEĞİŞMEDİĞİNİ döndür",
+      "yasak afordansı (kota yenile / hemen bitir / streak freeze / telafi / gün atla) REDDET"
+    ],
+    "cagrilmaz": "Yüzey (Profile › Day Ledger) bu turda çizilmedi. Çekirdek klasörü DIŞINDAN çağrılmaz — ölü varış yasağı; nöbet bunu sayıyla ölçer."
+  },
+  "komsu_siniri": {
+    "highway-pass-earn-hxp": "Highway Pass EARN HXP kartı GÜN satırlarının kota sayısını ZATEN gösteriyor (2026-09-10). Defter onu kopyalamaz: kart 'bugün ne kadar kaldı' der, defter 'hangi saat ne zaman döner ve hangi katman hiç dönmez' der. Aynı sayı iki yerde OKUNUR ama tek yerde HESAPLANIR (sunucu).",
+    "the-road (streak)": "THE ROAD `currentStreak` · kırılma anı · basamak mühürleriyle ilgilenir; defter ona AİT sayıyı yeniden yorumlamaz, yalnız KALICI satırda `longestStreak`i OKUR.",
+    "sifirlanmayan-defter (WHAT REMAINS)": "Komşu hat ömür sayaçlarına BASAMAK ÖDÜLÜ bağlar (Gold). Gün defteri hiçbir şey ÖDEMEZ ve hiçbir eşik tanımlamaz — çakışma yok: biri ödül merdiveni, öteki makbuz.",
+    "daily-challenge": "Daily LFA Challenge ekranı hedefi ve ödülü yönetir; defter yalnız bugünkü zincir SAYISINI okur ve hangi saate bağlı olduğunu söyler."
+  },
+  "kazanim_egrisi": {
+    "gun_1": "GÜN satırı 1. günün İLK Omegatsu zincirinde dolar: sunucu `bugunkuZincir` yeni günde 1'den başlar (`dailyChainCount` aynı gün değilse 1).",
+    "gun_2": "KALICI satırın en uzun SERİ hanesi 2. günden önce 2 olamaz — `newStreak` yalnız ayrı takvim gününde artar. Bu bir kilit değil, takvimin kendisi.",
+    "kanit_gunu": "KALICI katman kendini oyuncunun İLK KAÇIRDIĞI gün ispatlar: `currentStreak` 1'e döner, `longestStreak` yerinde kalır. Bu yüzden kaçırılan gün defterde 'MISSED' yazar ve SUÇLANMAZ — o gün kalıcı katmanın kanıt günüdür.",
+    "hafta": "İlk kapanmış haftalık dönem en geç 7. günde iner (getUtcWeekStart penceresi 1. günden vardır).",
+    "sezon": "Bayrakla açılır (SEASON_ENABLED); kapalıyken SEZON satırı HİÇ görünmez.",
+    "arena": "Bugün ulaşılamaz (FIGHTARENA_ENABLED karanlık); satır doğar ama çizilmez."
+  },
+  "ad_olcumu": {
+    "yontem": "grep · CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings (canlı dizeler, 2026-09-11)",
+    "DAY LEDGER": "0 / 0 — çakışma yok",
+    "dayLedger.* anahtar öneki": "0 / 0 — çakışma yok",
+    "LEDGER (tek başına)": "EN'de 3 başlık (`pro.closeAll.heldTitle` · `merchant.ledger.listing` · `trade.ledger.remembers`), toplam 22 satırda 'ledger' sözcüğü kervan/işlem defteri anlamında geçiyor ⇒ tek başına 'LEDGER' adı REDDEDİLDİ, iki sözcüklü 'THE DAY LEDGER' alındı."
+  },
+  "kalan": [
+    "PARK-YUZEY: Profile › Day Ledger ekranı (SwiftUI) çizilmedi — çekirdek + içerik hazır, yüzey sonraki turda.",
+    "PARK-OLCUM: sayaç tırmanışı · kota halkası nabzı · gün kapanış töreni (taban FPS kırmızı: min 107 / hitch 14,5 ms/s).",
+    "PARK-DIZE: .strings.pending blokları canlı Localizable.strings'e EKLENMEDİ (iki dosya da başka hatlarca değiştirilmiş).",
+    "PARK-SUNUCU: takvim için 'hangi günler oynandı' ucu YOK — MISSED etiketi bugün yalnız KALICI/streak okumasından türetilebilir; gerçek gün-gün takvim ucu sunucuda doğmalı."
+  ],
+  "reddedilenler": [
+    {
+      "ne": "Kota halkasının nabız atması / geri sayım rakamının tıklaması",
+      "niye": "Sahte aciliyet + ölçülmemiş sürekli çizim. İki sebeple de PARK."
+    },
+    {
+      "ne": "'Bugünlük bitti, yarın 08:00'da dön' türü hatırlatma bildirimi",
+      "niye": "Bildirim bir geri çağırma aracına dönerdi; defter çağırmaz, YAZAR."
+    },
+    {
+      "ne": "Kaçırılan günü 'telafi et' satırı",
+      "niye": "Erteleme kolaylığı satılamaz/verilemez; kota bittiğinde tek yol yarın gelmektir."
+    },
+    {
+      "ne": "İstemcide yedek kota tablosu (sunucu susarsa 50/30/25/10 bas)",
+      "niye": "Düzeltmeye geldiği kusuru tekrar ederdi: yanlış sayı gösteren kart, hiç kart olmamasından kötüdür."
+    }
+  ]
+}

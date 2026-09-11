@@ -1,0 +1,724 @@
+{
+  "sistem": "paralel-kulvar",
+  "ad_EN": "HIGH WATER",
+  "ad_TR_govde": "YÜKSEK SU",
+  "surum": 1,
+  "tarih": "2026-09-11",
+  "tur": "yeni-sistem",
+  "hat": "21.6",
+  "ilke": "Tek liste tek kaybetme yoludur; aynı emek N ayrı eksende ölçülürse N kazanma yolu doğar — ve her tabloda oyuncunun satırı SABİT durur, mesafe SAYIYA döner.",
+  "tez": "Bu paketin İKİ yüzeyi var ve ikisi bambaşka işler yapıyor. ① KULVAR ŞERİDİ var olanı DÜRÜSTLEŞTİRİR: dört tahtanın dördünde de oyuncunun satırı zaten çiziliyor (İÇ-A4), ama hangi tahtanın hangi mesafeyi GERÇEKTEN verdiği hiçbir yerde yazılı değil. ② YÜKSEK SU karanlıktan bir şey çıkarır: 5 ölçü × 29 basamak KODDA VAR (RecordsLedger.metrics) ve bugün yalnız bir KUTLAMA tetikliyor — kovalanabilir bir listesi YOK. Oyuncu kendi merdivenini göremiyor.",
+  "ad_dayanagi": {
+    "secilen": "HIGH WATER",
+    "olcum": "canlı Localizable.strings (2026-09-11): 'high water' EN 0 · TR 0 isabet — oyuncu metninde BOŞ. Ama sözcük deponun KENDİ sözcüğü: sunucunun rekor yazıcısının adı `yuksekSuIsaretiYaz` (user-record.service.ts, 20.46) ve kuralı birebir 'yüksek-su işareti / yalnız yükselir'. Yani ad ithal değil, deponun içinden çıkıyor.",
+    "reddedilen": [
+      {
+        "aday": "RECORDS",
+        "isabet": "EN 6 · TR 4",
+        "hukum": "RED — `records.*` ZATEN bu mekaniğin KUTLAMA ad uzayı ('records.newPersonalRecord' · 'records.header.newRecord'). Salona da o adı vermek, bir kelimeye iki iş yüklerdi (T18 dersi: tek ada iki mekanik asılmaz)."
+      },
+      {
+        "aday": "MILESTONE",
+        "isabet": "EN 11 · TR 9",
+        "hukum": "RED — 'milestone' bu depoda achievement dilidir (`isMilestone`). Basamak achievement DEĞİLDİR: eşikleri bilerek ÇAKIŞMAZ (RecordsLedger başlık yorumu), iki ad bir olsaydı çakışmadığı da görünmezdi."
+      },
+      {
+        "aday": "MASTERY",
+        "isabet": "EN 2 · TR 1",
+        "hukum": "RED — referansın kendi sözcüğü (Masteries). Mekanizma alınır, SÖZCÜK alınmaz."
+      },
+      {
+        "aday": "LANES / ŞERİT",
+        "isabet": "lane EN 9 · şerit TR 7",
+        "hukum": "RED ve bu satır bu paketin en pahalı ölçümü — bkz. `_satin_alinanin_kelimesi`."
+      }
+    ]
+  },
+  "_satin_alinanin_kelimesi": {
+    "bulgu": "Bu oyunda 'lane/şerit' SATIN ALINAN şeyin adıdır: 'The premium lane is yours.' · 'Üst şerit bir kez alınır ve asla kapanmaz.' · 'Premium şeritte %@ ödülüne 1 tier kaldı.' (canlı Localizable.strings, EN 9 · TR 7 isabetin tamamı Highway Pass premium şeridi).",
+    "hukum": "Anayasa KAZANILAN ile SATIN ALINANI görsel dilde ayırıyor (kanıt brandGold · satın alınan nötr). Aynı ayrım SÖZCÜKTE de geçerlidir: kazanılmış bir sırayı satın alınan bir şeridin adıyla çağırmak, ayrımı renkte koruyup dilde bozmaktır.",
+    "sonuc": "Oyuncu metni 'lane' DEMEZ; 'board / tahta' der (TR 16 isabetle zaten sıralama tahtasının adı). Sunucu bildiriminde iki cümle bu yüzden DÜZELTİLDİ ('This lane is not open yet' → 'This board is not open yet'). Nöbet: sunucu YASA-13 · iOS Y9.",
+    "ic_ad_muafiyeti": "`paralel-kulvar` bu hattın İÇ adıdır ve öyle kalır — TR 'kulvar' canlı metinde 0 isabet, oyuncu o kelimeyi hiç görmüyor. Yasak OYUNCUNUN GÖRDÜĞÜ metin içindir."
+  },
+  "_kanal_kumesi": [
+    "LFA_COMBO",
+    "SIRALAMA",
+    "STREAK",
+    "ODUL",
+    "ZINCIR",
+    "QUEST",
+    "HIGHWAY_PASS",
+    "VIP",
+    "ETKINLIK"
+  ],
+  "_kanit": {
+    "kanal": "LFA_COMBO",
+    "kanal_hukmu": "CANLI — üç kanal da bayraksız ve bugün çalışıyor; bu hat hiçbirini KURMADI, üstlerine metin ve mesafe koydu.",
+    "capalar": [
+      {
+        "depo": "sunucu",
+        "dosya": "src/features/lfa/lfa.config.ts",
+        "sembol": "LFA_CONFIG",
+        "rol": "tanim",
+        "ne": "ACTIONS: Normal 1 · Dash 3 · Onegetsu 10 combo · DECAY_WINDOW_MS 1900"
+      },
+      {
+        "depo": "sunucu",
+        "dosya": "src/features/user/user-record.service.ts",
+        "sembol": "yuksekSuIsaretiYaz",
+        "rol": "tanim",
+        "ne": "ON CONFLICT … GREATEST — monotonik, yarışsız"
+      },
+      {
+        "depo": "sunucu",
+        "dosya": "src/features/leaderboard/leaderboard.handler.ts",
+        "sembol": "yuksekSuIsaretiYaz",
+        "rol": "cagri",
+        "ne": "yalnız BAYRAKLANMAMIŞ koşu bu dala girer"
+      },
+      {
+        "depo": "sunucu",
+        "dosya": "src/features/user/user-record.service.ts",
+        "sembol": "REKOR_ANAHTARLARI",
+        "rol": "tanim",
+        "ne": "kapalı küme — yeni anahtar bilinçli karar + test"
+      },
+      {
+        "depo": "sunucu",
+        "dosya": "src/features/mission/mission.progress.service.ts",
+        "sembol": "recordActivity",
+        "rol": "tanim",
+        "ne": "chains · aps · plays · streak tek işlemde"
+      },
+      {
+        "depo": "sunucu",
+        "dosya": "src/features/leaderboard/leaderboard.service.ts",
+        "sembol": "ustundekiInsan",
+        "rol": "tanim",
+        "ne": "rank + score + above + gap + rivalDays (YALNIZ LFA)"
+      },
+      {
+        "depo": "sunucu",
+        "dosya": "src/app.ts",
+        "sembol": "leaderboardRouter",
+        "rol": "cagri",
+        "ne": "/leaderboards monte"
+      },
+      {
+        "depo": "ios",
+        "dosya": "CryptoHighway/Model/RecordsLedger.swift",
+        "sembol": "metrics",
+        "rol": "tanim",
+        "ne": "5 ölçü · 29 basamak — BU DOSYA KAYNAK, salon onun aynası"
+      },
+      {
+        "depo": "ios",
+        "dosya": "CryptoHighway/ViewModel/AchievementsViewModel.swift",
+        "sembol": "RecordsLedger.evaluate",
+        "rol": "cagri",
+        "ne": "canlı bağ — mevcut debounce'lu recompute kuyruğu"
+      },
+      {
+        "depo": "ios",
+        "dosya": "CryptoHighway/Service/RekorDefteri.swift",
+        "sembol": "esitle",
+        "rol": "tanim",
+        "ne": "combo ekseni TAŞINIR: max(yerel, sunucu) iki yönlü"
+      },
+      {
+        "depo": "ios",
+        "dosya": "CryptoHighway/Components/LeaderBoard/LeaderBoardFilterModel.swift",
+        "sembol": "LBModule",
+        "rol": "tanim",
+        "ne": "kulvar adları — sunucu bildirimi bunun AYNASI (sunucu YASA-12)"
+      }
+    ],
+    "kazanim_egrisi": {
+      "ilk_basamak": "10 COMBO",
+      "ilk_basamak_dayanagi": "TEK Onegetsu tuşu +10 combo verir (LFA_CONFIG.ACTIONS.Onegetsu.combo=10) ⇒ ilk basamak BİR TAPTA geçilir; basamak Omegatsu kapanışında mühürlenir.",
+      "gun1_acilan_olcu": 4,
+      "gun1_dayanagi": "combo (1 tap) · chains 3 (3 Omegatsu) · aps 5 (1000 ms içinde 5 tap, yalnız Omegatsu fazında ölçülür) · plays 10 (tipik ilk oturum-iki).",
+      "gun1_imkansiz": "2-DAY WATCH — newStreak yalnız lastActive==dün ise +1 olur ⇒ en erken GÜN 2. Bu ölçü gün 1'de AÇILAMAZ ve bu metinde de öyle yazılıdır.",
+      "gun1_kulvar": "3 canlı kulvarın 2'si gün 1 (LFA satırı ilk Omegatsu'da doğar, streak 1 olur); market ilk POZİSYON KAPANIŞINDA açılır — LFA'dan bağımsız.",
+      "tepe": "5000 COMBO · 250 CHAINS · 25 APS · 5000 PLAYS · 50-DAY WATCH",
+      "tepe_gercekligi": "25 APS ulaşılabilir ama nadir: ölçülmüş gerçek zirve 29,5 APS (AchievementsViewModel yorumu, GEREK-0864).",
+      "mevcut_oyuncu": "Sahte rekor yağmuru YOK: `records.baseline.v1` ilk değerli geçişte mevcut seviyeyi SESSİZCE tohumlar (build 206 dersi).",
+      "bayrakli_kosu": "Bayraklanmış (makro) koşu HİÇBİRİNİ yazmaz — kazanım eğrisi temiz koşunundur."
+    }
+  },
+  "_ikiz_degil": {
+    "kural": "Şeridin dört cümlesi EKRANDA ZATEN VAR (F25.6 · F25.8 · İÇ-A4). Bu paket onları YENİDEN YAZMAZ, ANAHTARIYLA çağırır. Aday metin dördünü de yeniden yazmıştı ve üçü canlı olandan AYRIŞIYORDU — en pahalısı bir SÖZCÜKTÜ: aday 'TICKS' derken ekran 'TAPS' diyor. Aynı sayının iki adı oyuncuya iki ölçü gibi görünür.",
+    "devralinan_anahtarlar": [
+      {
+        "anahtar": "leaderboard.self.row",
+        "hal": "SIRA_VE_SKOR",
+        "cumle_EN": "YOU · #%1$d · %2$@",
+        "cumle_TR": "SEN · #%1$d · %2$@"
+      },
+      {
+        "anahtar": "lfa.rank.above.line",
+        "hal": "USTUNDEKI_INSAN",
+        "cumle_EN": "ABOVE YOU · %1$@ · %2$d TAPS AHEAD",
+        "cumle_TR": "ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE"
+      },
+      {
+        "anahtar": "lfa.rank.rival.line",
+        "hal": "RAKIP",
+        "cumle_EN": "RIVAL · %1$@ · AHEAD OF YOU %2$d TIMES THIS WEEK",
+        "cumle_TR": "RAKİP · %1$@ · BU HAFTA %2$d. KEZ ÖNÜNDE"
+      },
+      {
+        "anahtar": "lfa.rank.above.top",
+        "hal": "ZIRVE",
+        "cumle_EN": "YOU HOLD THE TOP · NO ONE ABOVE",
+        "cumle_TR": "ZİRVEDESİN · ÜSTÜNDE KİMSE YOK"
+      }
+    ]
+  },
+  "kulvarlar": [
+    {
+      "slug": "lfa",
+      "ad": "Laser Focus Again",
+      "durum": "CANLI",
+      "katmanlar": [
+        "SIRA",
+        "SKOR",
+        "USTUNDEKI",
+        "RAKIP",
+        "ODUL"
+      ],
+      "skor_alani": "LfaLeaderboard.bestScore",
+      "odul_konfigu": true,
+      "giris_anahtari": "boards.enter.lfa"
+    },
+    {
+      "slug": "market",
+      "ad": "Crypto Market",
+      "durum": "CANLI",
+      "katmanlar": [
+        "SIRA",
+        "SKOR",
+        "ODUL"
+      ],
+      "skor_alani": "MarketLeaderboard.avgPnlPercent",
+      "odul_konfigu": true,
+      "giris_anahtari": "boards.enter.market"
+    },
+    {
+      "slug": "streak",
+      "ad": "Streak",
+      "durum": "CANLI",
+      "katmanlar": [
+        "SIRA",
+        "SKOR"
+      ],
+      "skor_alani": "UserMissionProgress.currentStreak",
+      "odul_konfigu": false,
+      "giris_anahtari": "boards.enter.streak"
+    },
+    {
+      "slug": "mindleague",
+      "ad": "Mind League",
+      "durum": "KARANLIK",
+      "katmanlar": [
+        "SIRA",
+        "SKOR"
+      ],
+      "skor_alani": "TmeState.mindScore",
+      "odul_konfigu": false,
+      "giris_anahtari": null
+    }
+  ],
+  "_kulvar_hukmu": "Brief 'DÖRT tahtanın dördünde de üstündekiyle SAYILI fark' diyordu; ÖLÇÜM bunun üçte ikisini ÇÜRÜTTÜ ve bildirim ölçüme uyduruldu: `above` YALNIZ LFA'da üretiliyor (marketSiram · streakSiram · mindLeagueSiram üçü de `above: null` ve bu kasıtlı), ödül yalnız iki canlı tahtada var (seed beş tahta tanıyor, streak/mindleague YOK), dördüncü kulvar KARANLIK (TME_ENABLED kapalı DOĞUYOR).",
+  "olculer": [
+    {
+      "anahtar": "combo",
+      "baslik_bicimi": "%d COMBO",
+      "ikon": "scope",
+      "deger_alani": "UserRecord[lfa.peakCombo]",
+      "basamaklar": [
+        10,
+        25,
+        50,
+        100,
+        250,
+        500,
+        1000,
+        2500,
+        5000
+      ],
+      "tanim_anahtari": "highwater.measure.combo"
+    },
+    {
+      "anahtar": "chains",
+      "baslik_bicimi": "%d CHAINS",
+      "ikon": "link",
+      "deger_alani": "UserMissionProgress.longestChainCount",
+      "basamaklar": [
+        3,
+        5,
+        25,
+        50,
+        250
+      ],
+      "tanim_anahtari": "highwater.measure.chains"
+    },
+    {
+      "anahtar": "aps",
+      "baslik_bicimi": "%d APS PEAK",
+      "ikon": "bolt.fill",
+      "deger_alani": "UserMissionProgress.bestPeakAps",
+      "basamaklar": [
+        5,
+        10,
+        15,
+        20,
+        25
+      ],
+      "tanim_anahtari": "highwater.measure.aps"
+    },
+    {
+      "anahtar": "plays",
+      "baslik_bicimi": "%d PLAYS",
+      "ikon": "circle.hexagongrid.fill",
+      "deger_alani": "UserMissionProgress.totalExecutions",
+      "basamaklar": [
+        10,
+        50,
+        100,
+        500,
+        1000,
+        5000
+      ],
+      "tanim_anahtari": "highwater.measure.plays"
+    },
+    {
+      "anahtar": "watch",
+      "baslik_bicimi": "%d-DAY WATCH",
+      "ikon": "flame.fill",
+      "deger_alani": "UserMissionProgress.longestStreak",
+      "basamaklar": [
+        2,
+        5,
+        14,
+        50
+      ],
+      "tanim_anahtari": "highwater.measure.watch"
+    }
+  ],
+  "_ikiz_sayi": {
+    "kural": "'Nöbet' iki AYRI sayıyı adlandırıyor: merdivenin `watch` ölçüsü EN UZUN seridir (`longestStreak`), streak KULVARININ sırası ise ŞU ANKİ seridir (`currentStreak`). İki yüzey aynı kelimeyle iki sayı anlatırsa oyuncu birini yalancı sanır.",
+    "cozum": "Metinler AYRI yazıldı: merdiven 'longest / EN UZUN', kulvar 'right now / şu an itibarıyla' der. Ve oyuncuya ayrımı SÖYLEYEN bir cümle var: `highwater.twin`.",
+    "nobet": "sunucu YASA-6 · iOS Y6"
+  },
+  "_basamak_tasinir": {
+    "bulgu": "Merdivenin kutlama muhasebesi (`records.rung.*` · `records.hw.*`) CİHAZDA yaşar; ama beş ölçünün DEĞERİ sunucudan gelir (combo `RekorDefteri.esitle` ile iki yönlü max, diğer dördü `signalProgress`).",
+    "hukum": "SALON `records.rung.*` OKUMAZ. Şu anki değer + sonraki basamak + kalan mesafe YALNIZ DEĞERDEN türetilir. Böylece salon telefon değişince doğru gelir: kutlama muhasebesi sıfırlansa bile merdiven aynı yeri gösterir.",
+    "yapisal_dayanak": "Saf çekirdek `ParallelLanesReading` `UserDefaults` İTHAL ETMEZ — bu bir söz değil, derleyicinin tuttuğu bir yapı."
+  },
+  "metinler": [
+    {
+      "kimlik": "salon-basligi",
+      "anahtar": "highwater.title",
+      "EN": "HIGH WATER",
+      "TR": "YÜKSEK SU",
+      "kanal": "LFA_COMBO",
+      "token": "brandGold",
+      "yuzey": "Profile › HIGH WATER"
+    },
+    {
+      "kimlik": "salon-tanimi",
+      "anahtar": "highwater.subtitle",
+      "EN": "Every number here is the highest you have ever reached. None of them can go down.",
+      "TR": "Buradaki her sayı, şimdiye kadar ulaştığın en yüksek sayıdır. Hiçbiri geri düşmez.",
+      "kanal": "LFA_COMBO",
+      "token": "brandCyan",
+      "yuzey": "Profile › HIGH WATER"
+    },
+    {
+      "kimlik": "bos-salon",
+      "anahtar": "highwater.empty",
+      "EN": "NOTHING MEASURED YET. The first rung is one run away, and it is the cheapest rung you will ever pay for. There is nothing here to buy.",
+      "TR": "HENÜZ HİÇBİR ŞEY ÖLÇÜLMEDİ. İlk basamak tek bir koşu ötede ve ödeyeceğin en ucuz basamak o. Burada satılan hiçbir şey yok.",
+      "kanal": "LFA_COMBO",
+      "token": "brandCyan",
+      "yuzey": "Profile › HIGH WATER (empty)"
+    },
+    {
+      "kimlik": "ikiz-sayi-ayrimi",
+      "anahtar": "highwater.twin",
+      "EN": "This is your longest watch, not your current one. A broken streak changes the board. It does not change this.",
+      "TR": "Bu senin EN UZUN nöbetin, şu anki değil. Kırılan bir seri tahtayı değiştirir. Bunu değiştirmez.",
+      "kanal": "STREAK",
+      "token": "brandCyan",
+      "yuzey": "Profile › HIGH WATER › DAY WATCH"
+    },
+    {
+      "kimlik": "kulvar-basligi",
+      "anahtar": "boards.header",
+      "EN": "THE SAME WORK, MEASURED MORE THAN ONE WAY",
+      "TR": "AYNI EMEK, BİRDEN FAZLA ŞEKİLDE ÖLÇÜLÜR",
+      "kanal": "SIRALAMA",
+      "token": "brandCyan",
+      "yuzey": "Leaderboard › header"
+    },
+    {
+      "kimlik": "kulvar-tanimi",
+      "anahtar": "boards.info",
+      "EN": "Being last on one board is not a verdict. It is one measurement. Change the measure and the same session tells a different truth — both are true.",
+      "TR": "Bir tahtada sonuncu olmak bir hüküm değildir. Bir ölçümdür. Ölçüyü değiştir, aynı seans başka bir doğruyu söyler — ikisi de doğrudur.",
+      "kanal": "SIRALAMA",
+      "token": "brandCyan",
+      "yuzey": "Leaderboard › info"
+    },
+    {
+      "kimlik": "bos-tahta",
+      "anahtar": "boards.empty",
+      "EN": "THIS BOARD IS NOT FULL YET. Your rank is never padded, no one fake can stand above you, and nothing that is not a player can take a reward. An empty row is a shelf waiting, not an error.",
+      "TR": "BU TAHTA HENÜZ DOLU DEĞİL. Sıran şişirilmez, üstünde sahte biri duramaz, oyuncu olmayan hiçbir şey ödül alamaz. Boş bir satır bir hata değil, bekleyen bir raftır.",
+      "kanal": "SIRALAMA",
+      "token": "brandCyan",
+      "yuzey": "Leaderboard › (empty)"
+    },
+    {
+      "kimlik": "karanlik-kulvar-cumlesi",
+      "anahtar": "boards.dark",
+      "EN": "One board is still dark. We are not counting it, we are not selling early access to it, and we are not pretending it is full.",
+      "TR": "Bir tahta hâlâ karanlık. Ne sayıyoruz, ne erken erişimini satıyoruz, ne de doluymuş gibi gösteriyoruz.",
+      "kanal": "SIRALAMA",
+      "token": "brandCyan",
+      "yuzey": "Leaderboard › (module picker) › info"
+    },
+    {
+      "kimlik": "odulsuz-tahta-cumlesi",
+      "anahtar": "boards.noreward.info",
+      "EN": "Some boards pay nothing. That is not an oversight: the streak board measures whether you came back, and paying you for that would change why you came back.",
+      "TR": "Bazı tahtalar hiçbir şey ödemez. Bu bir eksiklik değil: seri tahtası geri dönüp dönmediğini ölçer, ve bunun için ödeme yapmak geri dönme sebebini değiştirir.",
+      "kanal": "STREAK",
+      "token": "brandCyan",
+      "yuzey": "Leaderboard › streak › info"
+    }
+  ],
+  "mesafe_grameri": [
+    {
+      "hal": "TAHTADA_DEGILSIN",
+      "anahtar": "boards.me.notyet",
+      "gerektirir": null,
+      "EN": "You are not on this board yet. %@",
+      "TR": "Bu tahtada henüz yoksun. %@",
+      "token": "brandCyan",
+      "devralinan": false
+    },
+    {
+      "hal": "ZIRVE",
+      "anahtar": "lfa.rank.above.top",
+      "gerektirir": "SIRA",
+      "EN": "YOU HOLD THE TOP · NO ONE ABOVE",
+      "TR": "ZİRVEDESİN · ÜSTÜNDE KİMSE YOK",
+      "token": "brandCyan",
+      "devralinan": true
+    },
+    {
+      "hal": "SIRA_VE_SKOR",
+      "anahtar": "leaderboard.self.row",
+      "gerektirir": "SKOR",
+      "EN": "YOU · #%1$d · %2$@",
+      "TR": "SEN · #%1$d · %2$@",
+      "token": "brandCyan",
+      "devralinan": true
+    },
+    {
+      "hal": "USTUNDEKI_INSAN",
+      "anahtar": "lfa.rank.above.line",
+      "gerektirir": "USTUNDEKI",
+      "EN": "ABOVE YOU · %1$@ · %2$d TAPS AHEAD",
+      "TR": "ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE",
+      "token": "brandCyan",
+      "devralinan": true
+    },
+    {
+      "hal": "RAKIP",
+      "anahtar": "lfa.rank.rival.line",
+      "gerektirir": "RAKIP",
+      "EN": "RIVAL · %1$@ · AHEAD OF YOU %2$d TIMES THIS WEEK",
+      "TR": "RAKİP · %1$@ · BU HAFTA %2$d. KEZ ÖNÜNDE",
+      "token": "brandCyan",
+      "devralinan": true
+    },
+    {
+      "hal": "ODUL_ICINDE",
+      "anahtar": "boards.reward.inside",
+      "gerektirir": "ODUL",
+      "EN": "You are inside the reward range. It is settled when the period closes.",
+      "TR": "Ödül aralığının içindesin. Hesap dönem kapanınca görülür.",
+      "token": "brandCyan",
+      "devralinan": false
+    },
+    {
+      "hal": "ODUL_MESAFESI",
+      "anahtar": "boards.reward.places",
+      "gerektirir": "ODUL",
+      "EN": "%d PLACES TO THE REWARD RANGE",
+      "TR": "ÖDÜL ARALIĞINA %d SIRA",
+      "token": "brandCyan",
+      "devralinan": false
+    },
+    {
+      "hal": "ODUL_TIK_MESAFESI",
+      "anahtar": "boards.reward.taps",
+      "gerektirir": "ODUL",
+      "EN": "%d TICKS TO THE ROW THAT HOLDS THE LINE",
+      "TR": "ÇİZGİYİ TUTAN SATIRA %d TIK",
+      "token": "brandCyan",
+      "devralinan": false
+    },
+    {
+      "hal": "ODUL_YOK",
+      "anahtar": "boards.reward.none",
+      "gerektirir": null,
+      "EN": "No reward on this board. The rank here is a mirror, not a prize.",
+      "TR": "Bu tahtada ödül yok. Buradaki sıra bir ödül değil, bir ayna.",
+      "token": "brandCyan",
+      "devralinan": false
+    },
+    {
+      "hal": "KULVAR_KARANLIK",
+      "anahtar": "boards.dark.line",
+      "gerektirir": null,
+      "EN": "This board is not open yet. It is not counted, and it is not sold.",
+      "TR": "Bu tahta henüz açık değil. Ne sayılıyor, ne satılıyor.",
+      "token": "brandCyan",
+      "devralinan": false
+    }
+  ],
+  "basamak_grameri": [
+    {
+      "hal": "OLCULMEDI",
+      "anahtar": "highwater.rung.notmeasured",
+      "EN": "NOT MEASURED YET",
+      "TR": "HENÜZ ÖLÇÜLMEDİ",
+      "token": "brandCyan"
+    },
+    {
+      "hal": "SONRAKI_BASAMAK",
+      "anahtar": "highwater.rung.next",
+      "EN": "NOW %@ · NEXT %@ · %@ TO GO",
+      "TR": "ŞİMDİ %@ · SONRAKİ %@ · %@ KALDI",
+      "token": "brandCyan"
+    },
+    {
+      "hal": "TEPE",
+      "anahtar": "highwater.rung.top",
+      "EN": "Top rung. There is no next number on this measure.",
+      "TR": "Son basamak. Bu ölçüde bir sonraki sayı yok.",
+      "token": "brandGold"
+    }
+  ],
+  "tahtaya_giris": [
+    {
+      "slug": "lfa",
+      "anahtar": "boards.enter.lfa",
+      "EN": "One finished run puts your row here.",
+      "TR": "Bitirdiğin tek bir koşu satırını buraya koyar.",
+      "kanal": "SIRALAMA"
+    },
+    {
+      "slug": "market",
+      "anahtar": "boards.enter.market",
+      "EN": "One closed position puts your row here.",
+      "TR": "Kapattığın tek bir pozisyon satırını buraya koyar.",
+      "kanal": "SIRALAMA"
+    },
+    {
+      "slug": "streak",
+      "anahtar": "boards.enter.streak",
+      "EN": "Coming back tomorrow puts your row here.",
+      "TR": "Yarın geri dönmen satırını buraya koyar.",
+      "kanal": "STREAK"
+    }
+  ],
+  "lore": {
+    "anahtar": "highwater.lore",
+    "EN": "A high water mark is not a memory. It is a line someone cut into the stone at the exact height the water reached, on the day it reached it, so that no one would have to argue about it later. The water always goes back down. The line does not. This hall is that stone: five measures, each one a different way of asking how far you got, none of them able to disagree with the others because none of them measure the same thing. You will be last in one of them. You will be first in another on the same day, from the same session, with the same hands. Neither number is a lie, and neither one is the whole of you. The only thing the stone refuses to do is come back down.",
+    "TR": "Yüksek su işareti bir hatıra değildir. Suyun ulaştığı tam yüksekliğe, ulaştığı gün, taşa açılmış bir çizgidir; sonradan kimse tartışmasın diye. Su her zaman geri çekilir. Çizgi çekilmez. Bu salon o taştır: beş ölçü, her biri 'ne kadar ilerledin' sorusunun başka bir sorulma biçimi; hiçbiri ötekiyle çelişemez, çünkü hiçbiri aynı şeyi ölçmüyor. Birinde sonuncu olacaksın. Aynı gün, aynı seanstan, aynı ellerle, bir başkasında birinci olacaksın. İki sayı da yalan değil, ikisi de senin tamamın değil. Taşın yapmayı reddettiği tek şey geri inmektir."
+  },
+  "mantra": {
+    "anahtar": "highwater.mantra",
+    "dil": "[K] KAZANILMIŞ — ÇEVRİLMEZ",
+    "EN": "No one can take a number you already reached. — The Reader",
+    "kazanim_tarifi_anahtari": "highwater.mantra.earnedby",
+    "kazanim_tarifi_EN": "One rung on every measure",
+    "kazanim_tarifi_hukmu": "Beş ölçünün BEŞİNDE de en az bir basamak. Tezin kendisi: tek eksende değil, paralel kulvarların hepsinde bir iz. Ve gün 1'de İMKÂNSIZ (2-DAY WATCH en erken gün 2) — mantra bir günde toplanamaz."
+  },
+  "hareket": {
+    "durum": "PARK-OLCUM",
+    "taban_olcumu": {
+      "dosya": "karne/perf-taban-2026-08-22/OLCUM.md",
+      "build": 360,
+      "cihaz": "iPhone Air · Release · uzun oturum",
+      "min_fps": 107,
+      "kapi_fps": 110,
+      "hitch_ms_s": 14.5,
+      "kapi_hitch_ms_s": 5,
+      "hukum": "KIRMIZI — iki kapı da düştü. Ölçülmemiş maliyet EKLENMEZ."
+    },
+    "surekli_maliyet_ms": 0,
+    "surekli_maliyet_kaniti": "Timer YOK · TimelineView YOK · Canvas YOK · repeatForever YOK · per-frame iş YOK · gölge yığını YOK. Salon bir ANLIK GÖRÜNTÜ okur ve bir daha kendini çizmez; şerit metni yerinde tazelenir.",
+    "kare_butcesi_ms": null,
+    "kare_butcesi_gerekce": "ÖLÇÜLMEDİ — bu oturumda cihaz üstünde kare ölçümü yapılmadı, dolayısıyla bir ms UYDURULMAZ. Tasarlanan tek geçiş OPACITY_ONLY sınıfındadır (layout geçersizleştirmesi yok) ve kardeş yüzeylerin sevk edilmiş sınıfıyla aynıdır — ama sınıf eşitliği bir ms değildir.",
+    "tasarlanan": [
+      {
+        "an": "salon satırlarının varışı",
+        "rdl_yolu": "RDLMotion.honest(RDLMotion.reveal.delay(RDLMotion.staggerDelay(indeks)))",
+        "travel": true,
+        "ozellikler": [
+          "opacity"
+        ],
+        "sure_ms": 210,
+        "sure_dayanagi": "stagger 0.035 × tavan 6 = 210 ms — KazanimSiciliView/KanitRafiView'ın ilan ettiği bütçenin AYNISI, yeni maliyet sınıfı değil.",
+        "reduce_motion_hali": "honest kapısı travel:true geçişi 0.12 sn çapraz geçişe indirir; beş ölçü aynı sırada, aynı yerde, TAM opaklıkta gelir. Kapalıyken hiçbir bilgi kaybolmaz — hareket bilgi taşımıyor.",
+        "yasam_dongusu": "Yüzey göründüğünde bir kez; bitince durur. Tekrar YOK, durdurulacak döngü YOK.",
+        "ship": "PARK-OLCUM — sevk hâlinde salon DURAĞAN gelir"
+      },
+      {
+        "an": "mesafe sayısının tazelenmesi",
+        "rdl_yolu": null,
+        "travel": false,
+        "ozellikler": [],
+        "sure_ms": 0,
+        "sure_dayanagi": "HAREKET YOK: metin yerinde tazelenir. Emsal YAZILI — LeaderBoard.swift: 'Sayı YOL ALMAZ (26.13 okunabilirlik): metin tazelenir, animasyon yok'. Yol alan bir sayı okunmaz, ve bu sayı bir KARARIN girdisidir.",
+        "reduce_motion_hali": "Reduce Motion açık ya da kapalı: FARK YOK. Bu satırda hiç animasyon yok; sayı yerinde değişir ve her iki hâlde de aynı anda TAM okunur.",
+        "yasam_dongusu": "Yok.",
+        "ship": "CANLI — maliyeti 0, çünkü efekt YOK"
+      },
+      {
+        "an": "basamak kutlaması",
+        "rdl_yolu": "MEVCUT host: .achievementUnlocked",
+        "travel": false,
+        "ozellikler": [],
+        "sure_ms": null,
+        "sure_dayanagi": "YENİ KUTLAMA YOK. Basamak zaten host'a düşüyor (payload `record-<olcu>-<basamak>`); salon o olayı ÜRETMEZ, yalnız LİSTELER.",
+        "reduce_motion_hali": "Host'un kendi kapısı geçerli; salon yeni yol açmaz.",
+        "yasam_dongusu": "Host yönetir; salon abone bile olmaz.",
+        "ship": "BAĞLANMAZ — izole ses/host eklenmedi (celebration routing yasası)"
+      },
+      {
+        "an": "basamak dolum metresi (çubuk + parıltı)",
+        "rdl_yolu": null,
+        "travel": false,
+        "ozellikler": [],
+        "sure_ms": null,
+        "sure_dayanagi": "PARK EDİLDİ. 'Şu an / sonraki' arasını dolduran çubuk + kazanılan basamakta parıltı DÜŞÜNÜLDÜ ve EKLENMEDİ: ikisi de kare-başına-iş sınıfıdır (gradient + maske, ÖLÇÜ BAŞINA bir tane, beş ölçü) ve taban KIRMIZI. Ölçülemeyen maliyet 'muhtemelen ucuz' diye eklenmez.",
+        "reduce_motion_hali": "Park: ne açık hâli var ne kapalı hâli. Sevk edilen ekranda mesafe SAYIYLA yazılıdır — Reduce Motion iki hâlde de aynı satırı gösterir, çünkü gösterilen şey bir çubuk değil bir sayı.",
+        "yasam_dongusu": "Yok.",
+        "ship": "PARK-OLCUM — bugün mesafe SAYIYLA anlatılıyor, çubukla değil; ve sayı zaten daha okunur"
+      }
+    ],
+    "yasak_cagri": "withAnimation(.easeInOut(duration:",
+    "yasak_cagri_gerekce": "Doğrudan withAnimation Reduce Motion kapısını ATLAR; bu depoda o kaçağın 8 örneği bulundu. Hareket YALNIZ RDLMotion üzerinden geçer.",
+    "repeatForever": false,
+    "onDisappearGerekir": false,
+    "onDisappear_gerekce": "repeatForever YOK ⇒ durdurulacak döngü de yok. Olmayan bir döngüyü durdurma taklidi de bir yalandır.",
+    "tap_zone_temasi": 0,
+    "tap_zone_gerekce": "LFA DONUK. İki yüzey de LFA sahnesinin DIŞINDADIR (Leaderboard · Profile); tap zone'a hiçbir jest eklenmez (iki revert emsali)."
+  },
+  "ux": {
+    "birincil_yuzey": "Profile › HIGH WATER",
+    "ikincil_yuzey": "Leaderboard › mesafe satırı (var olan şeridin grameri)",
+    "yeni_ekran": 1,
+    "dokunus": [
+      {
+        "katman": "kulvar-seridi",
+        "dokunusSayisi": 1,
+        "hedefAlaniPt": 44,
+        "voiceOverRolu": "DÜĞME",
+        "gerekce": "Şerit zaten sıralama ekranında; modül seçici bir dokunuş. Yeni yol açılmaz."
+      },
+      {
+        "katman": "yuksek-su-salonu",
+        "dokunusSayisi": 2,
+        "hedefAlaniPt": 44,
+        "voiceOverRolu": "DÜĞME",
+        "gerekce": "Profile sekmesi → HIGH WATER satırı. Kazanılmış bir şey uzakta durmaz (26.42 dersi: kazanılmış ödüle 3 adım bir KUSURDUR)."
+      }
+    ],
+    "hedef_alani_pt": 44,
+    "hedef_alani_yontemi": "Satır gövdesi zaten ≥44pt; ölçü satırı ayrı hedefse contentShape(Rectangle()) ile 44×44 garanti edilir. Layout-nötr.",
+    "voiceover_trait": ".accessibilityAddTraits(.isButton)",
+    "voiceover_anahtarlari": [
+      "highwater.a11y.rung",
+      "boards.a11y.me"
+    ],
+    "dinamik_punto": "Tüm satırlar Dynamic Type'a uyar; sabit punto YAZILMAZ.",
+    "bos_durum_anahtarlari": {
+      "kulvar-seridi": "boards.empty",
+      "yuksek-su-salonu": "highwater.empty"
+    },
+    "kazanim_tokeni": "brandGold",
+    "satin_alim_tokeni": "brandMuted",
+    "gorsel_dil_kurali": "Tören rengi (brandGold) YALNIZ kazanılmış iki yere düşer: salon başlığı ve TEPE basamağı. Mesafe · sıra · 'kalan' · sonraki basamak NÖTR/cyan kalır — henüz kazanılmamış bir şeyi altınla boyamak kanıt rengini enflasyona uğratır. ZİRVE satırı da cyan'dır ve bu canlı ekranın kendi yazılı kuralıdır (LeaderBoard.swift: 'brandGold bu dosyada kutsanmış iki tintle sınırlı').",
+    "geri_sayim": false,
+    "yaklasma_bildirimi": false,
+    "sahte_aciliyet_gerekce": "Geri sayım · 'son şans' · 'yalnız bugün' · sayaç YOK. Ödül cümleleri KURALI söyler ('dönem kapanınca'), KALAN SÜREYİ değil — zamanla söylenen mesafe bir şantajdır.",
+    "premium_dokunusu": "YOK. İki yüzey de bir satın alma akışına BAĞLANMAZ; pushPurchase çağrısı taşımaz."
+  },
+  "satis": {
+    "satilir_mi": false,
+    "gerekce": "Üç mühür: (1) `user-record.service.ts` kural 3 birebir — 'EKONOMİYE DOKUNMAZ … Rekor satılmaz, rekorla ödül verilmez (para etiği)'; (2) zorluk = gece bekçisi — basamak bir MÜLKİYET KANITIDIR, satılırsa kanıt olmaktan çıkar; (3) kazanılan ile satın alınan aynı görsel dili paylaşmaz.",
+    "hizlandirici": "YOK",
+    "sifirlanabilir": false,
+    "sifirlanamaz_dayanagi": "Yazım `GREATEST(EXCLUDED.value, UserRecord.value)` ile monotonik — geri alınamazlık bir söz değil bir SQL ifadesi.",
+    "paraya_kisalir_mi": false,
+    "tek_ekonomik_dokunus": "DOLAYLI ve dürüst: görünür bir sonraki basamak = ertesi gün geri dönme sebebi = Tekrar terimi. Gelir oradan gelir, satıştan değil."
+  },
+  "almadiklarimiz": [
+    {
+      "kimlik": "dolgu-havuzu",
+      "mekanizma": "Sıralama hatlarını İNSAN KILIĞINDAKİ botlarla ve çapraz-sunucu havuzlarıyla doldurmak — liste her zaman kalabalık görünür.",
+      "sebep": "İnsan kılığı ALINMADI: mühürlü karar (bot.identity.ts, 2026-08-17) sistem aktörünün SİSTEM ADI + ROZET taşımasını şart koşar. Çapraz-sunucu havuzu hiç yok. VE İDDİA ÖLÇÜLDÜĞÜ KADAR: lfa/market LİSTELERİ sistem aktörünü süzmüyor, ama SIRA · ÜSTÜNDEKİ KİŞİ · ÖDÜL üçü de süzüyor — metin de tam bu üçünü söylüyor, dördüncüyü değil."
+    },
+    {
+      "kimlik": "birinci-vitrini",
+      "mekanizma": "Birinci sıradaki oyuncunun tam boy sahnede sergilenmesi (kürsü vitrini).",
+      "sebep": "Satın alınabilir çerçeve/vitrin kalemleriyle karışır ve KAZANILANI SATIN ALINANLA aynı görsel dile sokar. Zirve zaten tek cümleyle söyleniyor."
+    },
+    {
+      "kimlik": "sifirlama-meydan-okumasi",
+      "mekanizma": "Sıralama puanını gönüllü sıfırlayıp yeniden kurma (prestij döngüsü).",
+      "sebep": "Kazanılan iz yalnız YUKARI hareket eder. Sıfırlanabilen bir rekor rekor değildir; ve sıfırlama bir gün 'hızlı yeniden kurma' satmanın kapısı olur."
+    },
+    {
+      "kimlik": "kayip-telafisi",
+      "mekanizma": "Kaçırılan günü jetonla telafi / seriyi dondurma.",
+      "sebep": "Erteleme kolaylığı satılamaz — pencere bir kez açılır. Nöbetin kırılması bir kusur değil bir ÖLÇÜMDÜR; telafi o ölçümü siler."
+    },
+    {
+      "kimlik": "basamak-vitrini",
+      "mekanizma": "Basamağı profil çerçevesi/rozeti olarak SATMAK ya da kozmetiğe bağlamak.",
+      "sebep": "Rekor defteri fiyat/ödül/sıralama ÜRETMEZ (kural 3). Basamak bir kanıt; kanıtın kozmetiği satılırsa kanıt bir vitrin kalemi olur."
+    }
+  ],
+  "olcum_borclari": [
+    {
+      "kimlik": "kare-butcesi",
+      "borc": "Salon satırlarının varış geçişinin ana iş parçacığı maliyeti cihazda ÖLÇÜLMEDİ.",
+      "kapanis_sarti": "perf tabanı yeşile döndüğünde (min FPS ≥110 · hitch ≤5 ms/s) cihazda 'önce/sonra' örneği."
+    },
+    {
+      "kimlik": "medyan-oyuncu",
+      "borc": "Basamakların GERÇEK geçilme dağılımı ölçülmedi — elde yalnız mekanizma var (1 tap = 10 combo), saha yok.",
+      "kapanis_sarti": "İlk 100 gerçek oyuncuda basamak başına geçiş sayısı; 'erken-yoğun, yukarı seyrek' iddiası ancak o zaman ÖLÇÜM olur."
+    },
+    {
+      "kimlik": "tik-mesafesi-kapsami",
+      "borc": "Ödül çizgisindeki satırın ilk sayfada bulunma ORANI ölçülmedi (ilk sayfa 20 satır, ödül çizgisi 10 — tipik hâlde vardır, ama kanıt yok).",
+      "kapanis_sarti": "Canlı sayfa yanıtlarında 'çizgi satırı sayfada var mı' sayacı. Yoksa TIK mesafesi zaten ÇİZİLMEZ — uydurma yok."
+    }
+  ],
+  "kalan": [
+    "MOUNT — `Profile › HIGH WATER` satırı (ProfileItem + router push) bu turda AÇILMADI: Profile.swift aynı gün kardeş hatların elinde ve üç raf (PROOF SHELF · RECORD HALL · HIGH WATER) aynı sekmenin altına düşüyor. Üçünün YERLEŞİMİ ana oturum kararıdır; bu paket kuralı taşır, yüzeyi işgal etmez.",
+    "STRINGS — `ParallelLanes.en/tr.strings` canlı bundle'a EKLENMEDİ (.pending). Ek, sahibinin turunda yapılır; ayrıca kendi çözücüsüyle okunmalı (`SicilMetin` emsali: `AppLocale.t` yalnız Localizable'a bakar ve ham anahtar basar).",
+    "ŞERİT METNİ — `boards.header` / `boards.info` / `boards.empty` LeaderBoard.swift'e bağlanmadı; o dosya çakışma listesinde değil ama şeridin TETİĞİ başka hattın elinde. Bağlama tek satır, kural burada yazılı.",
+    "BASAMAK DOLUM METRESİ — PARK-OLCUM (taban kırmızı)."
+  ]
+}

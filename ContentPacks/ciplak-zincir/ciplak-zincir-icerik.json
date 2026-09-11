@@ -1,0 +1,169 @@
+{
+  "sistem": "ciplak-zincir",
+  "ad_EN": "BARE CHAIN",
+  "ad_TR": "ÇIPLAK ZİNCİR",
+  "orkestrator_slug": "durus-yemini",
+  "surum": 1,
+  "tarih": "2026-09-11",
+  "hat": "21.6 — yeni sistem LFA'nın ETRAFINA kurulur, İÇİNE değil",
+  "ilke": "Zorluğu oyuncu KENDİ ELİYLE kurar ve ödül zorlukla değil SEÇİLEN zorlukla gelir — aynı seans, oyuncunun beyan ettiği kısıtla ikinci kez okunur. Kısıt tutulursa geri gelen şey bir ödül DEĞİL, kimin yaptığının KAYDIDIR.",
+  "ad_gerekcesi": "Orkestratör slug'ı 'durus-yemini'. 'DURUŞ / THE STANDING' sunucuda tutulu (prisma TmeStandAttempt · tme.service.ts openStandAttempt/creditStandProof · Terminal emirleri alanı) ve 'THE OATH' iOS onboarding töreninde tutulu (onboarding.oath.note). Kanonik ad BARE CHAIN; kayıt anahtarı ad değil namespace: vow.bareChain.",
+  "tek_kaynak": {
+    "aciklama": "Metin ve kural SUNUCUDA doğar; bu dosya ve iki .strings.pending onun AYNASIDIR. Doğrulama (yeminTutulduMu) SUNUCU otoritesidir ve iOS'a KOPYALANMAZ — iOS yalnız satır durumunu (sırt + çanta) ve erişilebilirlik etiketini üretir. Nöbet (tools/numbers/ciplak_zincir_guard.py Y1 AYNA) sunucu dosyalarını yeniden okur ve her görünen metni buradakiyle karşılaştırır; ayrışırsa iOS tarafı KIRMIZI yanar.",
+    "sunucu_icerik": "src/content/ciplak-zincir/ciplak-zincir.icerik.ts",
+    "sunucu_yuzey": "src/content/ciplak-zincir/ciplak-zincir.yuzey.ts",
+    "sunucu_nobet": "tests/icerik/ciplak-zincir-nobet.test.ts (YASA-1…8 · 26 test) + tests/icerik/ciplak-zincir-yuzey-nobet.test.ts (YASA-9…17 · 28 test)",
+    "sunucu_mutasyon": "tools/nobet/ciplak-zincir-mutasyon.sh → tools/nobet/ciplak-zincir-mutasyon-karnesi.txt",
+    "kural_yonu": "sunucu → iOS. Ters yönde yazım YASAK."
+  },
+  "durum": "PARK-BAGLAMA",
+  "durum_gerekcesi": "Sunucu tarafı açılış görüntüsü depolaması PARK ve vow.bareChain REKOR_ANAHTARLARI'na girmedi. Doğrulanamayan yemini seçtiren bir satır SAHTE bir söz olurdu; satır ancak defter yazabildiği gün bağlanır.",
+  "yuzey": null,
+  "yuzey_plani": {
+    "ekran": "CryptoHighway/View/Main/Game/LFAGame.swift — LFA EKİPMAN ekranı (PLAY'e basmadan önce durulan yer)",
+    "konum": "ScrollView (skor · ekipman · rozet kartları) ALTI · koleksiyon köprüsü (equip.collection.bridge) ÜSTÜ · PLAY tek birincil eylem kalır",
+    "cipa_play": "router.pushLFAPlay()",
+    "cipa_komsu": "LFAItemEquipSection()",
+    "vm": {
+      "sirt": "LFAViewModel.equippedItems",
+      "canta": "LFAViewModel.availableItems",
+      "rozet": "LFAViewModel.badgeSlot(forSlot: 1)",
+      "sokme": "LFAViewModel.unequipItem(slot:)"
+    },
+    "tap_zone": {
+      "dosya": "CryptoHighway/View/Main/Game/LFAPlayView.swift",
+      "dokunulmaz": true,
+      "yasak_sembol": "BareChain",
+      "neden": "Tap zone'a yeni jest ASLA — iki revert emsali. Yemin oyun alanının ÖNÜNE konur."
+    },
+    "kayit_yuzeyi": {
+      "boru": "CryptoHighway/Service/RekorDefteri.swift → GET /users/me/records",
+      "anahtar": "vow.bareChain",
+      "satir": "Sicil satırı (KazanimSiciliView / SicilKaidesi) — bağlama turunda; dosyalar bugün başka ajanda"
+    },
+    "cekirdek": "CryptoHighway/Components/LFAGame/BareChain/BareChainCekirdegi.swift (saf Foundation; SwiftUI yok; monte DEĞİL)",
+    "sinav": "tools/ciplak-zincir/ciplak_zincir_cekirdek_sinav.swift (xcrun swiftc ile derlenir ve KOŞAR)"
+  },
+  "kanal": {
+    "aciklama": "KAPALI KÜME — sunucunun KANALLAR dizisiyle aynı ad. Kanalsız kalem üretilmez.",
+    "LFA_COMBO": "src/sockets/wssOnline.ts case 'lfa:action' (FLAG YOK) → lfa.socket.ts isOmegatsuTriggered (karnenin tek doğum yeri: peak_aps · score · consumed_combo · peak_combo) → leaderboardQueue.add('lfa-score', { peakCombo }) → leaderboard.handler.ts yuksekSuIsaretiYaz → user-record.service.ts REKOR_ANAHTARLARI (kapalı küme, ON CONFLICT … GREATEST)",
+    "dogrulama_kaynagi": "lfa.service.ts getEquippedItemEffects — userItemEquipment{gameSlug:'lfa'} + userBadge{slot:1}: motor bunu her tap'te (30 sn TTL) zaten koşuyor; istemci beyanı YOK"
+  },
+  "metinler": [
+    { "id": "barechain.title", "kimlik": "ad", "kaynak": "icerik", "rol": "AD", "EN": "BARE CHAIN", "TR": "ÇIPLAK ZİNCİR", "K": false, "token": "brandMuted", "kanal": "LFA_COMBO" },
+    { "id": "barechain.row.bare", "kimlik": "yeminSatiri", "kaynak": "icerik", "rol": "YEMIN_SATIRI", "EN": "Nothing equipped. I close it myself.", "TR": "Hiçbir şey kuşanmadan. Kendim kapatacağım.", "K": false, "token": "brandMuted", "kanal": "LFA_COMBO" },
+    { "id": "barechain.row.carrying", "kimlik": "durumTasiyor", "kaynak": "yuzey", "rol": "DURUM_TASIYOR", "EN": "Carrying. Unequip above and the chain closes bare.", "TR": "Kuşanılısın. Yukarıdan çıkar, zincir çıplak kapansın.", "K": false, "token": "brandMuted", "kanal": "LFA_COMBO" },
+    { "id": "barechain.row.hint", "kimlik": "erisimIpucu", "kaynak": "yuzey", "rol": "ERISIM_IPUCU", "EN": "Opens the vow note.", "TR": "Yemin notunu açar.", "K": false, "token": "brandMuted", "kanal": "LFA_COMBO" },
+    { "id": "barechain.note.lore", "kimlik": "lore", "kaynak": "icerik", "rol": "LORE", "EN": "Equipment shortens the middle of the loop. That is what it is for. BARE CHAIN removes the shortening — the same threshold, reached on your own count. What comes back is not a reward. It is a record of who did it.", "TR": "Kuşandığın her şey döngünün ortasını kısaltır. Zaten bunun içindir. ÇIPLAK ZİNCİR kısaltmayı kaldırır — aynı eşik, kendi sayımınla. Geri gelen şey bir ödül değil. Kimin yaptığının kaydı.", "K": false, "token": "brandMuted", "kanal": "LFA_COMBO" },
+    { "id": "barechain.note.mantra", "kimlik": "mantra", "kaynak": "icerik", "rol": "MANTRA", "EN": "NOTHING CARRIED IT.", "TR": null, "K": true, "token": "brandGold", "kanal": "LFA_COMBO" },
+    { "id": "barechain.note.verify", "kimlik": "notaDogrulama", "kaynak": "yuzey", "rol": "NOTA_DOGRULAMA", "EN": "Read by the server from what it already sees: the three slots and the badge passive. Nothing to declare.", "TR": "Sunucu zaten gördüğünden okur: üç slot ve rozet pasifi. Beyan edecek bir şey yok.", "K": false, "token": "brandMuted", "kanal": "LFA_COMBO" },
+    { "id": "barechain.note.return", "kimlik": "notaKarsilik", "kaynak": "yuzey", "rol": "NOTA_KARSILIK", "EN": "No score, no combo, no drop, no rank. What comes back is a record.", "TR": "Skor yok, combo yok, drop yok, sıra yok. Geri gelen bir kayıttır.", "K": false, "token": "brandMuted", "kanal": "LFA_COMBO" },
+    { "id": "barechain.record.kept", "kimlik": "tutuldu", "kaynak": "icerik", "rol": "TUTULDU", "EN": "Chain closed bare. The record is yours.", "TR": "Zincir çıplak kapandı. Kayıt senin.", "K": false, "token": "brandGold", "kanal": "LFA_COMBO" },
+    { "id": "barechain.record.broken", "kimlik": "bozuldu", "kaynak": "icerik", "rol": "BOZULDU", "EN": "The chain closed carried. It does not count as bare.", "TR": "Zincir kuşanılı kapandı. Çıplak sayılmaz.", "K": false, "token": "brandMuted", "kanal": "LFA_COMBO" },
+    { "id": "barechain.record.waiting", "kimlik": "sicilBekliyor", "kaynak": "yuzey", "rol": "SICIL_BEKLIYOR", "EN": "Not yet closed bare.", "TR": "Henüz çıplak kapanmadı.", "K": false, "token": "brandMuted", "kanal": "LFA_COMBO" },
+    { "id": "barechain.record.unopened", "kimlik": "acilmadi", "kaynak": "icerik", "rol": "ACILMADI", "EN": "A vow needs something to give up.", "TR": "Bir yemin, vazgeçilecek bir şey ister.", "K": false, "token": "brandMuted", "kanal": "LFA_COMBO" },
+    { "id": "barechain.broken.notClosed", "kimlik": "ZINCIR_KAPANMADI", "kaynak": "bozulma", "rol": "BOZULMA_DALI", "EN": "The chain did not close. Nothing was read.", "TR": "Zincir kapanmadı. Hiçbir şey okunmadı.", "K": false, "token": "brandMuted", "kanal": "LFA_COMBO" },
+    { "id": "barechain.broken.carriedAtStart", "kimlik": "ACILISTA_KUSANILI", "kaynak": "bozulma", "rol": "BOZULMA_DALI", "EN": "You were carrying when the run started.", "TR": "Koşu başlarken kuşanılıydın.", "K": false, "token": "brandMuted", "kanal": "LFA_COMBO" },
+    { "id": "barechain.broken.carriedAtClose", "kimlik": "KAPANISTA_KUSANILI", "kaynak": "bozulma", "rol": "BOZULMA_DALI", "EN": "You were carrying when the chain closed.", "TR": "Zincir kapanırken kuşanılıydın.", "K": false, "token": "brandMuted", "kanal": "LFA_COMBO" }
+  ],
+  "ux": {
+    "satir_durumu": {
+      "aciklama": "Sırt (equippedItems + badgeSlot) ÖNCE, çanta (availableItems) SONRA. TASIYOR: sırtta bir şey var — yemin yürürlükte değil. CIPLAK: sırt boş, çantada verecek şey var — yemin yürürlükte. GIZLI: ne sırtta ne çantada — verecek şeyi olmayana yemin gösterilmez (bedava zorluk kanıtı sahte zorluktur).",
+      "tablo": [
+        { "canta": 0, "sirt": "boş", "durum": "GIZLI", "satir": null, "sicil": "barechain.record.unopened" },
+        { "canta": 1, "sirt": "boş", "durum": "CIPLAK", "satir": "barechain.row.bare", "sicil": "barechain.record.waiting", "not": "GÜN-0 — ilk-10k oyuncusu: FIRE_MASTER çantada, LFA sırtı boş (auto-equip yalnız KEYBOARD/crypto slot 1)" },
+        { "canta": "herhangi", "sirt": "1 eşya", "durum": "TASIYOR", "satir": "barechain.row.carrying", "sicil": "barechain.record.waiting" },
+        { "canta": "herhangi", "sirt": "rozet pasifi", "durum": "TASIYOR", "satir": "barechain.row.carrying", "sicil": "barechain.record.waiting" },
+        { "canta": "herhangi", "sirt": "herhangi", "centik": true, "sicil": "barechain.record.kept", "token": "brandGold" }
+      ]
+    },
+    "dokunus": {
+      "satiri_gorme": 0,
+      "yemini_tutma": { "navigasyon": 0, "slot_basina": 1, "fiil": "LFAItemEquipSection → unequipItem(slot:) — satırın hemen üstünde, aynı ekran" },
+      "nota_acma": 1,
+      "jestler": ["tap"]
+    },
+    "erisilebilirlik": {
+      "minHedefPt": 44,
+      "contentShape": "Rectangle",
+      "trait": "isButton",
+      "cocuklar": "combine",
+      "dinamikTip": true,
+      "etiket_bicimi": "\"<barechain.title>. <durum metni>\" — tek öğe; GIZLI'de öğe yok",
+      "ipucu": "barechain.row.hint"
+    },
+    "bos_durum": {
+      "GIZLI": "satır ÇİZİLMEZ; Sicil yüzeyi barechain.record.unopened söyler — boşluk değil, cümle",
+      "TASIYOR": "barechain.row.carrying",
+      "CIPLAK": "barechain.row.bare",
+      "sicil_centiksiz": "barechain.record.waiting"
+    },
+    "sahte_aciliyet": "YOK — yeminin süresi yoktur; geri sayım / son şans dili giremez"
+  },
+  "hareket": {
+    "tetik": "satır durumu TASIYOR ↔ CIPLAK (aynı ekranda sök/tak sonrası)",
+    "yol": "RDLMotion.honest(RDLMotion.state, travel: false)",
+    "token": "state",
+    "tokenSuresiMs": 140,
+    "travel": false,
+    "reduceMotion": { "gorunen": "aynı 140 ms opaklık geçişi — yol alan hareket yok; RDLMotion.honest travel:false HIG ayrımını uygular (opaklık/renk kalır, yol alan iner)", "bosluk": false },
+    "repeatForever": false,
+    "onDisappear": "GEREKMEZ — sürekli animasyon yok; tek atımlık geçiş kendi süresinde biter",
+    "kareButcesi": {
+      "olculdu": false,
+      "ms": null,
+      "dayanak": "karne/perf-taban-2026-08-22/OLCUM.md — LFA Play satırları (7–9) OLCULEMEDI (HUD açıkken örnek 0); ölçülen sahneler (Terminal · kök) zaten KIRMIZI (hitch 13–15 ms/s, kapı ≤ 5)",
+      "karar": "PARK-OLCUM"
+    },
+    "canliVarsayilan": "SNAP",
+    "frameRatePump": false,
+    "parkli_efektler": [
+      { "kimlik": "durumGecisi", "ne": "TASIYOR ↔ CIPLAK satır metninin opaklık geçişi", "yol": "RDLMotion.honest(RDLMotion.state, travel: false)", "token": "state", "travel": false, "reduceMotion": "aynı 140 ms opaklık geçişi (travel:false — HIG: opaklık kalır)", "repeatForever": false, "yasamDongusu": "tek atım; onDisappear gerekmez", "karar": "PARK-OLCUM" },
+      { "kimlik": "centikVarisi", "ne": "Sicil satırında çentiğin İLK belirişi", "yol": "RDLMotion.honest(RDLMotion.reveal)", "token": "reveal", "travel": true, "reduceMotion": "travel:true ⇒ honest() 0.12 s çapraz-geçişe indirir; satır yine görünür", "repeatForever": false, "yasamDongusu": "tek atım; kutlama TETİĞİ başka ajanda (achievement host kanon) — izole ses YOK", "karar": "PARK-OLCUM" },
+      { "kimlik": "centikNefesi", "ne": "Çentik rozetinin brandGold nefesi (idle)", "yol": "RDLMotion.honest(.easeInOut(duration: RDLMotion.breathPeriod / 2).repeatForever(autoreverses: true), travel: false)", "token": "breathPeriod", "travel": false, "reduceMotion": "nefes YOK — sabit brandGold; rozet yine okunur (boşluk değil)", "repeatForever": true, "yasamDongusu": "onDisappear ile durdurulur + Transaction(disablesAnimations) ile snap; ekran dışında tek kare bile çizilmez", "karar": "PARK-OLCUM" }
+    ]
+  },
+  "gorsel_dil": {
+    "aciklama": "Kazanılan ile satın alınan AYNI dili konuşmaz. Bu yüzeyde satılan HİÇBİR şey yok; satır NÖTR (brandMuted), yalnız ÇENTİK ve MANTRA altın (brandGold = Color.swift FFD700).",
+    "tokenlar": [
+      { "oge": "satir.TASIYOR", "token": "brandMuted" },
+      { "oge": "satir.CIPLAK", "token": "brandMuted" },
+      { "oge": "nota.lore", "token": "brandMuted" },
+      { "oge": "nota.mantra", "token": "brandGold" },
+      { "oge": "sicil.tutuldu", "token": "brandGold" },
+      { "oge": "sicil.bekliyor", "token": "brandMuted" }
+    ],
+    "satin_alinabilir_oge": 0
+  },
+  "ekonomik_etki": { "skor": 0, "combo": 0, "drop": 0, "siralama": 0, "ceza": 0, "centik": "vow.bareChain = 1 (0→1, GREATEST, sayaç DEĞİL)" },
+  "kazanim_egrisi": {
+    "kanit": "1 Omegatsu zinciri — grind değil, KAPI (lfa.socket.ts isOmegatsuTriggered)",
+    "esik": "ilk kuşanılabilir eşya: ilk-10k için GÜN 0 (FIRE_MASTER çantada); diğerleri için kuşanılabilir taban %0,11069 × (1 + combo×0,0001) ≈ %0,115/zincir ⇒ ≈ 870 Omegatsu gün-1 hızında; streak 7 → %0,134 · streak 30 → %0,21",
+    "yan_bulgu": "lfa.config.ts `Basic: 1.00 // 100%` yorumu yalan — değer 0–100 ölçeğinde %1 (DOKUNULMADI, raporlandı)"
+  },
+  "reddedilen_yeminler": [
+    { "ad": "NO ULTI", "sebep": "Karne isOmegatsuTriggered anında doğuyor; zincir combo YAKARAK kapanır. Combo yakmayan seans karne üretmez ⇒ başarı koşulu kendi kanıt kanalını imha eder." },
+    { "ad": "ONE FINGER", "sebep": "Sunucuda parmak sayısını ayıran sinyal YOK (peak_aps 6/11, bant 35). Ayırmak tap zone jesti/telemetrisi isterdi — iki revert. İstemci beyanı = doğrulanmamış zorluk = sahte zorluk." }
+  ],
+  "kopyalanmayanlar": [
+    { "ne": "Seçilen zorluğun ÖDÜLÜ ÇARPMASI (Challenge Score, modifier seviyesi) ve o skorun sıralamaya girmesi", "niye": "'skor satın alınamaz' (zorluk bir ödül çarpanına dönüşürse zorluk bir ÜRÜN olur) + LFA mekaniğinin donukluğu. Yemin skora/combo'ya/drop'a/sıralamaya DOKUNMAZ; karşılığı yalnız TANIMADIR." },
+    { "ne": "'+/- ile ceza SEVİYESİ' sayacı", "niye": "Sayısal ceza merdiveni TME'nin 'SAYMA YOK' kuralını çiğner. Yemin bir SEÇİMDİR, kadran değil; çentik 0→1." },
+    { "ne": "Yemin arayüzünün oyun alanının İÇİNE konması", "niye": "Tap zone'a hiçbir yeni jest eklenmez (iki revert). Satır oyun alanının ÖNÜNE konur — LFA'nın ETRAFINA, İÇİNE değil." },
+    { "ne": "Referansın özel isimleri (karakter · şehir · hamle · ikonografi)", "niye": "IP asla alınmaz; alınan şey MEKANİZMA ve İLKE. Emsal: LFA Laser." },
+    { "ne": "Ödül olarak DOĞRULAMA çarpanı / kare süsü / yemin kilidi satışı", "niye": "Zorluk satılamaz, gizlenemez, sahte olamaz; GOLD'la kolaylaştırılamaz, atlanamaz." }
+  ],
+  "park_gerekceleri": [
+    { "kimlik": "acilisGoruntusuDepolama", "ne": "Açılış kuşanım görüntüsünü seans boyunca saklayan depolama", "sebep": "LFA Redis anahtarlarına yazmak LFA state'ine dokunmaktır (DONUK); yeni tablo = şema göçü. İkisi de bu kalemin mandatosu dışında." },
+    { "kimlik": "montaj", "ne": "BareChain satırının LFAGame.swift'e montajı", "sebep": "Sunucu defteri yazamıyorken satır sahte söz olur. Çekirdek + sınav + dizeler hazır; montaj bağlama turunda." },
+    { "kimlik": "sicilSatiri", "ne": "Sicil satırı (çentik / bekliyor / açılmadı)", "sebep": "KazanimSiciliView / Sicil dosyaları bugün BAŞKA ajanda (çakışma listesi); RekorDefteri borusu hazır." },
+    { "kimlik": "hareket", "ne": "durumGecisi · centikVarisi · centikNefesi", "sebep": "PARK-OLCUM — LFA Play satırları OLCULEMEDI; ölçülmemiş maliyet eklenmez. Canlı varsayılan SNAP." },
+    { "kimlik": "centikToreni", "ne": "Çentik yazıldığında kutlama", "sebep": "Kutlama TETİKLERİ başka ajanda (LFA drop · Omegatsu kartı · Reforge · paket · günlük dönüş). İzole ses/overlay 'celebration routing' yasasını kırar; achievement host kanon." }
+  ],
+  "baglama_recetesi": [
+    { "sira": 1, "ne": "Açılış kuşanım görüntüsü depolaması", "nerede": "sunucu — LFA Redis anahtarları DIŞINDA" },
+    { "sira": 2, "ne": "vow.bareChain → REKOR_ANAHTARLARI beşinci anahtar + test", "nerede": "src/features/user/user-record.service.ts · tests/user/rekor-defteri.test.ts" },
+    { "sira": 3, "ne": "Zincir kapanışında iki uç okunup çentiğin yazılması", "nerede": "lfa.socket.ts isOmegatsuTriggered dalı — mevcut fire-and-forget kancaların yanına" },
+    { "sira": 4, "ne": "BareChain satırının montajı (ScrollView altı · köprü üstü)", "nerede": "CryptoHighway/View/Main/Game/LFAGame.swift" },
+    { "sira": 5, "ne": "Sicil satırı — çentik varsa TUTULDU (brandGold), yoksa bekliyor/açılmadı", "nerede": "KazanimSiciliView / SicilKaidesi" }
+  ]
+}

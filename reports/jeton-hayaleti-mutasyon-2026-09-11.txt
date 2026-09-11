@@ -1,0 +1,12 @@
+M0 (temiz)                                            exit=0  ✅ JETON HAYALETİ YOK — 38 içerik dosyasında 607 jeton geçişi · defter 5683
+✅ MJ1 · içeriğe uydurma jeton yazılır                    exit=1 (beklenen ≠0)  ✕ Y1 HAYALET `uydurmaJetonu9` — 1 kez ilan edilmiş ama iOS'ta YOK 
+✅ MJ2 · tarihî hayalet geri konur                        exit=1 (beklenen ≠0)  ✕ Y1 HAYALET `textSecondary` — 1 kez ilan edilmiş ama iOS'ta YOK (
+✅ MJ3 · renk defteri yolu bozulur                        exit=1 (beklenen ≠0)  ✕ Y2 VAKUM: Color.swift'ten 0 ad okundu (≥40 beklenir) — renk deft
+✅ MJ4 · hareket sözlüğü yolu bozulur                     exit=1 (beklenen ≠0)  ✕ Y2 VAKUM: RDLMotion'dan 0 ad okundu (≥8 beklenir) — hareket sözl
+✅ MJ5 · varlık kataloğu yolu bozulur                     exit=1 (beklenen ≠0)  ✕ Y2 VAKUM: varlık kataloğundan 0 colorset okundu (≥20 beklenir)
+✅ MJ6 · çözülebilir tarama boşaltılır                    exit=1 (beklenen ≠0)  ✕ Y2 VAKUM: Swift'ten 0 çözülebilir ad okundu (≥500 beklenir) — ka
+✅ MJ7 · içerik kökü bozulur (tarama vakumu)              exit=1 (beklenen ≠0)  ✕ Y3 VAKUM: 18 dosyada 278 jeton geçişi tarandı (≥20 dosya · ≥50 g
+✅ MJ8 · nöbetçi listesi hayaleti yutar                   exit=1 (beklenen ≠0)  ✕ Y5 MANDAL: nöbetçi kümesi büyütülmüş (uydurmajetonu9) — muafiyet
+✅ KONTROL · yasak adları ANAN yorum eklenir              exit=0 (beklenen 0)  ✅ JETON HAYALETİ YOK — 38 içerik dosyasında 607 jeton geçişi · def
+
+GERİ → M0 exit=0 · iki dosya bire bir: True

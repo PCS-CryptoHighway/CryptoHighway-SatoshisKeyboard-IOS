@@ -270,7 +270,7 @@
         "kaynak": "Assets.xcassets/Colors/color-text-muted-dark2.colorset (Xcode üretilmiş sembol); WornStateRail: 'nötr → Color.colorTextMutedDark2 (köken sorulmadı)'",
         "nerede": "SACRIFICE kapısı (Gold harcar)"
       },
-      "olcum_2026_09_11": "Sunucu bildirimi 2026-09-10'da nötr tarafı `textSecondary`/`surfaceNeutral` diye adlandırmıştı; iOS'ta ikisi de YOK (Color.swift static let 0 · colorset 0). Düzeltildi: SACRIFICE → colorTextMutedDark2; küme iOS'ta yaşayan iki ad ile GENİŞLETİLDİ (kardeş bildirimler 'textSecondary' taşıdığı için eski adlar SÖKÜLMEDİ — üç kardeş süiti kırardı). Nöbet Z2 bu bildirimin KULLANDIĞI her token'ın iOS'ta var olduğunu sınar."
+      "olcum_2026_09_11": "Sunucu bildirimi 2026-09-10'da nötr tarafı `brandMuted`/`surfaceNeutral` diye adlandırmıştı; iOS'ta ikisi de YOK (Color.swift static let 0 · colorset 0). Düzeltildi: SACRIFICE → colorTextMutedDark2; küme iOS'ta yaşayan iki ad ile GENİŞLETİLDİ (kardeş bildirimler 'brandMuted' taşıdığı için eski adlar SÖKÜLMEDİ — üç kardeş süiti kırardı). Nöbet Z2 bu bildirimin KULLANDIĞI her token'ın iOS'ta var olduğunu sınar."
     },
     "sahte_aciliyet": "YOK: geri sayım yok, 'son şans' yok, 'tükendi' yok, kota yok, kırmızı nokta yok, 'yakında' rozeti yok. Kül tablosu ilan edilmiş ve sabittir; raf yalnız SAYAR."
   },
@@ -507,7 +507,7 @@
   "kalan": [
     "Yüzey kodu (AshShelf*.swift): ①② kapanmadan tek satır yazılmaz — nöbet Y6/Z4 doğduğu gün hareket kapısını sınar.",
     "Prod LFA drop telemetrisi: sink kararı ve eşik kalibrasyonu buna bağlı; bugün SIFIR.",
-    "Ölü nötr token adları (`textSecondary`, `surfaceNeutral`) üç kardeş bildirimde (agirlik-kapisi · kullanim-yaldizi · asili-tabela) duruyor — bu hattın DIŞI; ana hat tek süpürmeyle `colorTextMutedDark2`/`brandMuted`a çevirince kul-rafi kümesindeki iki uyumluluk satırı silinir.",
+    "Ölü nötr token adları (`brandMuted`, `surfaceNeutral`) üç kardeş bildirimde (agirlik-kapisi · kullanim-yaldizi · asili-tabela) duruyor — bu hattın DIŞI; ana hat tek süpürmeyle `colorTextMutedDark2`/`brandMuted`a çevirince kul-rafi kümesindeki iki uyumluluk satırı silinir.",
     "Ayna .pending bloklarının canlı Localizable'a eklenmesi: yüzey doğduğu tur yapar (çakışan dosyaya yazılmaz)."
   ]
 }
