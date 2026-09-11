@@ -44,6 +44,13 @@ struct HighWaterHall: View {
     /// Kanonik yönlendirici — boş durumun kapısı buradan çıkar.
     @EnvironmentObject private var router: MainFlowRouter
 
+    /// Reduce Motion — kayma SIFIRLANIR; opaklık `honest` kapısından geçer.
+    @Environment(\.accessibilityReduceMotion) private var azHareket
+    /// Tek atışlık varış. `onAppear`de bir kez true olur ve bir daha dönmez —
+    /// tekrar YOK, durdurulacak döngü YOK.
+    @State private var varildi = false
+
+
     /// Ölçü anahtarı → SF Symbol. İçerik paketinin `ikon` alanının aynası.
     private func ikon(_ anahtar: String) -> String {
         switch anahtar {
@@ -66,8 +73,17 @@ struct HighWaterHall: View {
                 bosDurum
             } else {
                 VStack(alignment: .leading, spacing: normalizeHeight(10)) {
-                    ForEach(olculer, id: \.key) { olcu in
+                    // VARIŞ — tek atış, YALNIZ opaklık (+6pt), tavan 6×35 ms.
+                    // Sevk edilmiş sınıf: `KanitRafiView` ve `SicilKaidesi`
+                    // bugün canlıda aynı satırı çalıştırıyor.
+                    ForEach(Array(olculer.enumerated()), id: \.element.key) { indeks, olcu in
                         olcuSatiri(olcu)
+                            .opacity(varildi ? 1 : 0)
+                            .offset(y: azHareket ? 0 : (varildi ? 0 : 6))
+                            .animation(
+                                RDLMotion.honest(RDLMotion.reveal.delay(RDLMotion.staggerDelay(indeks))),
+                                value: varildi
+                            )
                     }
                 }
                 ikizNotu
@@ -76,6 +92,7 @@ struct HighWaterHall: View {
         }
         .padding(normalize(14))
         .cardStyle()
+        .onAppear { varildi = true }
     }
 
     // MARK: - Başlık

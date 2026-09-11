@@ -43,6 +43,13 @@ struct FootingSerit: View {
     // Ölçekli tipografi ORTAM OKUMASI ister; okunmazsa punto DONAR.
     @Environment(\.dynamicTypeSize) private var dinamikTip
 
+    /// Reduce Motion — kayma SIFIRLANIR; opaklık `honest` kapısından geçer.
+    @Environment(\.accessibilityReduceMotion) private var azHareket
+    /// Tek atışlık varış. `onAppear`de bir kez true olur ve bir daha dönmez —
+    /// tekrar YOK, durdurulacak döngü YOK.
+    @State private var varildi = false
+
+
     @State private var yazilanlar: [(ordinal: Int, footing: Footing)] = []
     @State private var adYaziliyor = false
     @State private var taslakAd = ""
@@ -97,8 +104,15 @@ struct FootingSerit: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             baslikBlogu
-            ForEach([1, 2], id: \.self) { ordinal in
+            // VARIŞ — tek atış, opaklık; iki satır 35 ms arayla gelir.
+            ForEach(Array([1, 2].enumerated()), id: \.element) { indeks, ordinal in
                 satir(ordinal)
+                    .opacity(varildi ? 1 : 0)
+                    .offset(y: azHareket ? 0 : (varildi ? 0 : 6))
+                    .animation(
+                        RDLMotion.honest(RDLMotion.reveal.delay(RDLMotion.staggerDelay(indeks))),
+                        value: varildi
+                    )
             }
             if let sonuc {
                 Text(sonuc)
@@ -110,7 +124,10 @@ struct FootingSerit: View {
         }
         .padding(normalize(12))
         .cardStyle()
-        .onAppear { yazilanlar = FootingStore.yazilanlar() }
+        .onAppear {
+            yazilanlar = FootingStore.yazilanlar()
+            varildi = true
+        }
         // 🔴 SESSİZ KAYIP ONAYI — `confirmationDialog`, sistem `alert`i DEĞİL.
         // Depo alert'ten tek yönlü geri çekiliyor (`rdl_alert_guard`): oyuncu
         // karar anında markasız bir iOS kutusu görmemeli. Yıkıcı onayın doğru

@@ -551,7 +551,7 @@
     "kazanim_tarifi_hukmu": "Beş ölçünün BEŞİNDE de en az bir basamak. Tezin kendisi: tek eksende değil, paralel kulvarların hepsinde bir iz. Ve gün 1'de İMKÂNSIZ (2-DAY WATCH en erken gün 2) — mantra bir günde toplanamaz."
   },
   "hareket": {
-    "durum": "PARK-OLCUM",
+    "durum": "CANLI",
     "taban_olcumu": {
       "dosya": "karne/perf-taban-2026-08-22/OLCUM.md",
       "build": 360,
@@ -578,7 +578,7 @@
         "sure_dayanagi": "stagger 0.035 × tavan 6 = 210 ms — KazanimSiciliView/KanitRafiView'ın ilan ettiği bütçenin AYNISI, yeni maliyet sınıfı değil.",
         "reduce_motion_hali": "honest kapısı travel:true geçişi 0.12 sn çapraz geçişe indirir; beş ölçü aynı sırada, aynı yerde, TAM opaklıkta gelir. Kapalıyken hiçbir bilgi kaybolmaz — hareket bilgi taşımıyor.",
         "yasam_dongusu": "Yüzey göründüğünde bir kez; bitince durur. Tekrar YOK, durdurulacak döngü YOK.",
-        "ship": "PARK-OLCUM — sevk hâlinde salon DURAĞAN gelir"
+        "ship": "CANLI — HighWaterHall.swift, beş ölçü kademeli gelir (tavan 6×35 ms)"
       },
       {
         "an": "mesafe sayısının tazelenmesi",
@@ -620,7 +620,8 @@
     "onDisappearGerekir": false,
     "onDisappear_gerekce": "repeatForever YOK ⇒ durdurulacak döngü de yok. Olmayan bir döngüyü durdurma taklidi de bir yalandır.",
     "tap_zone_temasi": 0,
-    "tap_zone_gerekce": "LFA DONUK. İki yüzey de LFA sahnesinin DIŞINDADIR (Leaderboard · Profile); tap zone'a hiçbir jest eklenmez (iki revert emsali)."
+    "tap_zone_gerekce": "LFA DONUK. İki yüzey de LFA sahnesinin DIŞINDADIR (Leaderboard · Profile); tap zone'a hiçbir jest eklenmez (iki revert emsali).",
+    "olcum_borcu": "İNDİ 2026-09-11 · 'SONRA' ÖLÇÜMÜ BORÇ. Taban hâlâ KIRMIZI (build 360 · min 107 fps · 14,5 ms/s) ve bu efektin sonrası ölçülmedi. Meşruiyeti SINIF EŞİTLİĞİ: `KanitRafiView:83` ve `SicilKaidesi:177` BUGÜN canlıda AYNI satırı çalıştırıyor (aynı token · aynı stagger · aynı tavan) — yeni bir maliyet sınıfı AÇILMADI, yeni ekranlar kardeşleriyle eşitlendi. Sürekli maliyet SIFIR: Timer/TimelineView/Canvas/repeatForever/kare-başına-iş YOK; bir kez gelir ve durur. 'Sonra' yarısı bir sonraki HUD'lu oturumun otomatik perf_sample örneklerinden gelir (T22). min düşerse ya da hitch artarsa GERİ PARKA."
   },
   "ux": {
     "birincil_yuzey": "Profile › HIGH WATER",
