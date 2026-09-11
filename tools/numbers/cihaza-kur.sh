@@ -34,7 +34,25 @@ if [ ! -f "$APP/default.metallib" ]; then
 fi
 echo "  metallib VAR"
 
-xcrun devicectl device install app --device "$DEV" "$APP" 2>&1 | grep -E "installationURL|error" | head -n 2
+# ③ İMZA — sürüm ve metallib DOĞRU olduğu hâlde paket imzasız olabilir
+# (`CODE_SIGNING_ALLOWED=NO` ile derlenen bir nöbet build'i aynı dizine
+# düşer). İmzasız paket cihaza GİRMEZ: "No code signature found".
+if ! codesign -dv "$APP" >/dev/null 2>&1; then
+  echo "🔴 PAKET İMZASIZ — cihaz kabul etmez. Kurmuyorum."
+  echo "   (İmzalı derle: xcodebuild … -allowProvisioningUpdates, CODE_SIGNING_ALLOWED=NO YOK)"
+  exit 1
+fi
+echo "  imza VAR"
+
+# ⚠ BORU YOK. `| grep` çıkış kodunu çöpe atar ve düşen kurulum sessizce
+# yeşil görünür (2026-09-11'de tam bu oldu: kurulum düştü, kayıt yazıldı).
+KURULUM_CIKTISI=$(xcrun devicectl device install app --device "$DEV" "$APP" 2>&1)
+KURULUM_KODU=$?
+echo "$KURULUM_CIKTISI" | grep -E "installationURL|ERROR|error" | head -n 3
+if [ "$KURULUM_KODU" -ne 0 ]; then
+  echo "🔴 KURULUM DÜŞTÜ (çıkış $KURULUM_KODU) — kayıt YAZILMADI."
+  exit 1
+fi
 xcrun devicectl device process launch --terminate-existing --device "$DEV" \
   --environment-variables '{"CHW_FPS":"1"}' com.pcs.cryptohighway 2>&1 | tail -n 1
 
