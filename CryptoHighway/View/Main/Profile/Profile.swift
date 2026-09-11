@@ -16,6 +16,9 @@ struct Profile: View {
     /// Bağlamsal tutorial — ilk Profile girişinde coachmark turu + header ⓘ replay.
     @EnvironmentObject var coachmark: TutorialCoordinator
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
+    /// HIGH WATER'ın beş ölçüsü buradan okunur — `AchievementsViewModel`in
+    /// `RecordsLedger.evaluate` çağrısıyla AYNI kaynak (ikinci gerçek yok).
+    @EnvironmentObject var signalVM: SignalViewModel
     let context: PageContext
 
     @StateObject private var vm = ProfileViewModel()
@@ -318,6 +321,20 @@ extension Profile {
                 )
                 .padding(.top, normalizeHeight(12))
             }
+
+            //MARK: HIGH WATER — beş kişisel en yüksek, hiçbiri düşmez.
+            // Başarım kartının HEMEN ÜSTÜNDE duruyor çünkü ikisi ayrı soru
+            // sorar: başarım "neyi açtın", yüksek su izi "ne kadar uzağa
+            // gittin". İkincisinin cevabı hiçbir zaman geri alınmaz ve
+            // burada satın alınabilecek hiçbir şey yoktur.
+            HighWaterHall(olculer: HighWaterKaynak.olculer(
+                comboTepe: UserDefaults.standard.integer(forKey: "lfaPeakCombo"),
+                zincir: signalVM.signalProgress?.longestChainCount ?? 0,
+                apsTepe: Int((signalVM.signalProgress?.bestPeakAps ?? 0).rounded(.down)),
+                oynama: signalVM.signalProgress?.totalExecutions ?? 0,
+                nobet: signalVM.signalProgress?.longestStreak ?? 0
+            ))
+            .padding(.top, normalizeHeight(12))
 
             //MARK: Achievements — milestone progress teaser. Tap → grid.
             // Plan §29 retention loop: progress bar + count visible at glance.

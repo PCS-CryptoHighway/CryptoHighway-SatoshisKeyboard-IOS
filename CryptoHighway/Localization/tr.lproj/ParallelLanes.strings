@@ -1,0 +1,48 @@
+/*
+  ParallelLanes.strings (TR) — HIGH WATER + tahta mesafe grameri
+
+  KENDİ TABLOSU: `Localizable.strings` iki dilde de kardeş hatların elinde ve
+  aynı dosyada kapışan iki hattan kaybeden SESSİZ oluyor (26 anahtar iz
+  bırakmadan kaybolmuştu). Bu yüzey kendi tablosunu taşır — `TallyMetin` ve
+  `SicilMetin` ile aynı kanon.
+
+  Tek gerçek kaynak: ContentPacks/paralel-kulvar/paralel-kulvar-icerik.json
+  Çözücü: `ParallelLanesMetin.t` (AppLocale DEĞİL — o yalnız Localizable'a bakar
+  ve bulamayınca HAM ANAHTARI ekrana basar).
+*/
+
+"highwater.title" = "YÜKSEK SU";
+"highwater.subtitle" = "Buradaki her sayı, şimdiye kadar ulaştığın en yüksek sayıdır. Hiçbiri geri düşmez.";
+"highwater.empty" = "HENÜZ HİÇBİR ŞEY ÖLÇÜLMEDİ. İlk basamak tek bir koşu ötede ve ödeyeceğin en ucuz basamak o. Burada satılan hiçbir şey yok.";
+"highwater.empty.cta" = "İLK ÇİZGİYİ AT";
+"highwater.twin" = "Bu senin EN UZUN nöbetin, şu anki değil. Kırılan bir seri tahtayı değiştirir. Bunu değiştirmez.";
+"highwater.rung.notmeasured" = "HENÜZ ÖLÇÜLMEDİ";
+"highwater.rung.next" = "ŞİMDİ %@ · SONRAKİ %@ · %@ KALDI";
+"highwater.rung.top" = "Son basamak. Bu ölçüde bir sonraki sayı yok.";
+"highwater.measure.combo.title" = "%d COMBO";
+"highwater.measure.combo.desc" = "Tek bir koşuda, pencere kapanmadan önce tuttuğun en uzun zincir.";
+"highwater.measure.chains.title" = "%d CHAINS";
+"highwater.measure.chains.desc" = "Seriyi kırmadan arka arkaya bitirdiğin en fazla koşu.";
+"highwater.measure.aps.title" = "%d APS PEAK";
+"highwater.measure.aps.desc" = "En hızlı tek saniyen; yalnız Omegatsu açıkken ölçülür. Aşağı yuvarlanır: ulaşmadığın bir zirve senin değildir.";
+"highwater.measure.plays.title" = "%d PLAYS";
+"highwater.measure.plays.desc" = "Bitirdiğin her koşu. Bu ölçü yalnız sayar, ve saymak yeter.";
+"highwater.measure.watch.title" = "%d-DAY WATCH";
+"highwater.measure.watch.desc" = "Şimdiye kadar tuttuğun en uzun nöbet: en iyi hâlinde üst üste döndüğün gün sayısı. Bir seri kırılınca bu düşmez.";
+"highwater.lore" = "Yüksek su işareti bir hatıra değildir. Suyun ulaştığı tam yüksekliğe, ulaştığı gün, taşa açılmış bir çizgidir; sonradan kimse tartışmasın diye. Su her zaman geri çekilir. Çizgi çekilmez. Bu salon o taştır: beş ölçü, her biri 'ne kadar ilerledin' sorusunun başka bir sorulma biçimi; hiçbiri ötekiyle çelişemez, çünkü hiçbiri aynı şeyi ölçmüyor. Birinde sonuncu olacaksın. Aynı gün, aynı seanstan, aynı ellerle, bir başkasında birinci olacaksın. İki sayı da yalan değil, ikisi de senin tamamın değil. Taşın yapmayı reddettiği tek şey geri inmektir.";
+"highwater.a11y.rung" = "%1$@. Şimdi %2$@, sonraki %3$@, %4$@ kaldı.";
+"boards.header" = "AYNI EMEK, BİRDEN FAZLA ŞEKİLDE ÖLÇÜLÜR";
+"boards.info" = "Bir tahtada sonuncu olmak bir hüküm değildir. Bir ölçümdür. Ölçüyü değiştir, aynı seans başka bir doğruyu söyler — ikisi de doğrudur.";
+"boards.empty" = "BU TAHTA HENÜZ DOLU DEĞİL. Sıran şişirilmez, üstünde sahte biri duramaz, oyuncu olmayan hiçbir şey ödül alamaz. Boş bir satır bir hata değil, bekleyen bir raftır.";
+"boards.dark" = "Bir tahta hâlâ karanlık. Ne sayıyoruz, ne erken erişimini satıyoruz, ne de doluymuş gibi gösteriyoruz.";
+"boards.dark.line" = "Bu tahta henüz açık değil. Ne sayılıyor, ne satılıyor.";
+"boards.me.notyet" = "Bu tahtada henüz yoksun. %@";
+"boards.reward.inside" = "Ödül aralığının içindesin. Hesap dönem kapanınca görülür.";
+"boards.reward.places" = "ÖDÜL ARALIĞINA %d SIRA";
+"boards.reward.taps" = "ÇİZGİYİ TUTAN SATIRA %d TIK";
+"boards.reward.none" = "Bu tahtada ödül yok. Buradaki sıra bir ödül değil, bir ayna.";
+"boards.noreward.info" = "Bazı tahtalar hiçbir şey ödemez. Bu bir eksiklik değil: seri tahtası geri dönüp dönmediğini ölçer, ve bunun için ödeme yapmak geri dönme sebebini değiştirir.";
+"boards.enter.lfa" = "Bitirdiğin tek bir koşu satırını buraya koyar.";
+"boards.enter.market" = "Kapattığın tek bir pozisyon satırını buraya koyar.";
+"boards.enter.streak" = "Yarın geri dönmen satırını buraya koyar.";
+"boards.a11y.me" = "Senin satırın. Sıra %1$d, skor %2$@.";
