@@ -224,9 +224,18 @@ struct AuthOptions: View {
                             SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                             router.pushGuestEntry()
                         } label: {
+                            // OKUNABİLİRLİK (2026-09-11 ölçümü): bu ekranın üç
+                            // eyleminden İKİSİ gerçek oyuncuda kırık — Google/Apple
+                            // 30 günde 129 denemede 0 başarı, parola 87'de 11.
+                            // Çalışan tek kapı BU ve ekrandaki en sönük öğeydi
+                            // (%55 opaklık · 13 punto). Sönüklük kasıtlıydı ve
+                            // bugünkü ölçümde anlamını yitirdi: çalışan tek kapıyı
+                            // gizlemek artık tasarım tercihi değil KAYIPTIR.
+                            // Hiyerarşi KORUNDU — sıra üçüncü, hâlâ buton değil
+                            // (§3.3 kararı devrilmedi); değişen yalnız görünürlük.
                             Text(LocalizedStringKey("guest.entry.cta"))
-                                .font(.inter(normalize(13), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                                .font(.inter(normalize(15), weight: .medium))
+                                .foregroundStyle(.colorTextDark.opacity(0.85))
                                 .underline()
                         }
                         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
