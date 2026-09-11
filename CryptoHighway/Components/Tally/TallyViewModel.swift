@@ -75,6 +75,17 @@ final class TallyViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] yanit in
                 self?.sonCekilenSigil = yanit.data.sigilId
+                // TÖREN YALNIZ GERÇEK ÇEKİMDE. `replayed` ise nişan zaten
+                // dolaptaydı; aynı kazanımı ikinci kez kutlamak onu ucuzlatır.
+                if yanit.data.drawn, let dugum = TallyHatti.dugumler.first(where: {
+                    $0.sira == yanit.data.knot
+                }) {
+                    // Kanonik host'a gider — izole ses/haptik YOK (Y16).
+                    // Ses · dokunuş · ışık PnLCelebration DNA'sından gelir.
+                    NotificationCenter.default.post(
+                        name: .achievementUnlocked,
+                        object: TallySeridi.kutlamaYuku(TallyKutlama.kart(dugum)))
+                }
                 self?.oku()
             }
             .store(in: &iptalKutusu)
