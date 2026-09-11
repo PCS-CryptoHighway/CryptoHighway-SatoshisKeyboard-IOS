@@ -250,7 +250,16 @@ enum EffectsSettings {
     /// BİREBİR eskisi (oyuncunun ayarı tek yetki); değişkeni ancak cihaza
     /// doğrudan komut veren biri set edebilir, mağaza binary'sinde kimse.
     static var fpsCounterOn: Bool {
-        if ProcessInfo.processInfo.environment["CHW_FPS"] == "1" { return true }
+        // Tanı koşumu bir DEFA açar ve açık KALIR: env yalnız o koşumda
+        // yaşar, oyuncu uygulamayı ana ekrandan yeniden açınca kaybolurdu
+        // ve sayaç kapalı doğardı. Yazım tek yönlü (kapatmaz) ve idempotent;
+        // kapatmak her zaman Graphics ayarında, oyuncunun elinde.
+        if ProcessInfo.processInfo.environment["CHW_FPS"] == "1" {
+            if !UserDefaults.standard.bool(forKey: kFPSCounter) {
+                UserDefaults.standard.set(true, forKey: kFPSCounter)
+            }
+            return true
+        }
         return UserDefaults.standard.bool(forKey: kFPSCounter)
     }
 
