@@ -1,0 +1,106 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE RECORD HALL — bekleyen dize bloğu (TR)  ·  2026-09-10
+   Kaynak : ContentPacks/kayit-salonu/kayit-salonu-icerik.json
+   Kanon  : CryptoHighwayServer/src/content/kayit-salonu/kayit-salonu.icerik.ts
+   Nöbet  : tools/numbers/kayit_salonu_icerik_guard.py
+
+   ⚠ [K] işaretli satırlar DOKTRİN DAMGASIDIR — EN ile AYNEN aynı kalır
+   (çevrilmez). "LFA", "Omegatsu", "APS" [K] sınıfı; çevrilmez.
+   ⚠ Bu blokta "UNSEALED" / "yemin" GEÇEMEZ (bkz. EN başlığı).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* [K] */ "recordhall.mantra" = "Bring the file, not the feeling.";
+
+"recordhall.title" = "KAYIT SALONU";
+"recordhall.subtitle" = "Kapattığın her zincirin burada bir satırı var.";
+"recordhall.entry.row" = "KAYIT SALONU";
+"recordhall.entry.rule" = "Satırı koşunun kendisi yazar. Satın alınabilecek hiçbir şey satır eklemez, hiçbir şey de silmez.";
+"recordhall.intro" = "Kapattığın her zincirin burada bir satırı var. Satırı koşunun kendisi yazar. Satın alınabilecek hiçbir şey satır eklemez, hiçbir şey de silmez.";
+"recordhall.lore" = "Bu salon en iyi gününü saklamak için kurulmadı. En iyi günün zaten saklanıyordu ve tek bir sayı zayıf bir tanıktır. Salon sıradan olanları saklar: kırkta biten koşuyu, çizgisiz açtığın pozisyonu, aynı dosya olduğu anlaşılan yedi dosyayı. Kayıt bir kupa değildir. Bir sonraki denemeye tahminle değil kanıtla başlamanı sağlayan tek şeydir. Burada satılmaz ve satılamazdı da: senden ölçüldü, yalnızca sana geri veriliyor.";
+
+/* ── ① SATIR ─────────────────────────────────────────────────────────── */
+"recordhall.rows.header" = "SATIR";
+"recordhall.rows.sub" = "Bir koşu, bir satır: gün, skor, ulaştığın tepe. Onu gösteren telefon değil, koşturan sunucu ölçtü.";
+"recordhall.rows.empty.title" = "HENÜZ SATIR YOK";
+"recordhall.rows.empty.body" = "İlkini tek bir zincir yazar — yaklaşık dört saniyelik oyun. Burada açılacak bir kilit de, beklenecek bir şey de yok.";
+"recordhall.day.chains" = "%d ZİNCİR";
+"recordhall.day.best" = "EN İYİ %@";
+"recordhall.day.peak" = "TEPE %@ APS";
+"recordhall.row.date" = "TARİH";
+"recordhall.row.score" = "SKOR";
+"recordhall.row.peakAps" = "TEPE APS";
+"recordhall.row.measured" = "Koşturan sunucu ölçtü.";
+
+/* ── ② DÜŞÜŞ DOSYASI ─────────────────────────────────────────────────── */
+"recordhall.file.header" = "DÜŞÜŞ DOSYASI";
+"recordhall.file.sub" = "Nereden girdin. Likidasyon çizgisi neredeydi. Kendi çizgini nereye koydun — ya da koymadığın. Ve onu kapatan tick.";
+"recordhall.file.empty.title" = "HENÜZ DÜŞÜŞ YOK";
+"recordhall.file.empty.body" = "Bu dosya bir pozisyon ilk kez likide olduğunda açılır. Erken açılamaz ve satın alınabilecek hiçbir şey onu açmaz.";
+"recordhall.file.entry" = "GİRİŞ";
+"recordhall.file.liquidationLine" = "LİKİDASYON ÇİZGİSİ";
+"recordhall.file.yourTarget" = "HEDEFİN";
+"recordhall.file.yourLine" = "ÇİZGİN";
+"recordhall.file.none" = "KURULMAMIŞ";
+"recordhall.file.closingTick" = "KAPATAN TICK";
+"recordhall.file.howItEnded" = "NASIL BİTTİ";
+"recordhall.file.ended.liquidation" = "piyasa kapattı, likidasyon çizgisinde";
+"recordhall.file.opened" = "AÇILIŞ";
+"recordhall.file.closed" = "KAPANIŞ";
+"recordhall.file.power" = "GÜÇ";
+"recordhall.file.pair" = "PARİTE";
+"recordhall.file.pricePath" = "FİYAT YOLU BURADA ÇİZİLMEZ. Paritenin fiyatını dakika dakika saklamıyoruz; başka bir yerden çizip \"seninki\" demeyiz. Saklanan şey kesindir ve tamamı burada.";
+
+/* ── ③ DESEN ─────────────────────────────────────────────────────────── */
+"recordhall.pattern.header" = "DESEN";
+"recordhall.pattern.sub" = "Yedi dosya bir desen eder. Salon deseni adlandırır ve ona karşı tek bir seans yazar. Seans bir atamadır, bir ayar değil.";
+"recordhall.pattern.empty.files.title" = "DOSYA YETMİYOR";
+"recordhall.pattern.empty.files.body" = "Bir desen yedi ister. Altı bir hikâyedir; hikâye sana zaten inandığın şeyi söyler.";
+"recordhall.pattern.empty.files.count" = "7 DOSYADAN %d";
+"recordhall.pattern.empty.days.title" = "YEDİ GÜN DÖNÜŞ";
+"recordhall.pattern.empty.days.body" = "Desen dönüşün yedinci gününde okunur. Yedi özel olduğu için değil — altı gün okumak bir alışkanlık, yedi gün bir kayıttır.";
+"recordhall.pattern.empty.days.count" = "7 GÜNDEN %d";
+"recordhall.pattern.none.title" = "BUNLARDA DESEN YOK";
+"recordhall.pattern.none.body" = "Yedi dosya, ve onları bir arada tutan tek bir alışkanlık yok. Bu da bir okumadır: kayıp dağılmış, tekrarlanmamış.";
+"recordhall.pattern.session" = "SEANS";
+
+"recordhall.pattern.noLine.title" = "ÇİZGİSİZ";
+"recordhall.pattern.noLine.body" = "Çizgisiz açtın. Çizgi yine de vardı — senin yerine, likidasyon fiyatında, seni tanımayan bir şey tarafından çizildi.";
+"recordhall.pattern.noLine.session" = "Sıradaki pozisyon: boyutu kurmadan ÖNCE çizgiyi kur.";
+"recordhall.pattern.noTarget.title" = "HEDEFSİZ";
+"recordhall.pattern.noTarget.body" = "Bunlarda hedef kurulmamış. Üstünde çıkışı olmayan bir pozisyon ancak altından biter.";
+"recordhall.pattern.noTarget.session" = "Sıradaki pozisyon: girmeden önce çıkış fiyatını yüksek sesle söyle.";
+"recordhall.pattern.heldTooLong.title" = "UZUN TUTUŞ";
+"recordhall.pattern.heldTooLong.body" = "Düşüşlerin, kapanışlarından daha uzun açık kaldı. Buradaki tutuş sabır değildi; sabrın bir çizgisi vardır, beklemenin yoktur.";
+"recordhall.pattern.heldTooLong.session" = "Bugün tek pozisyon. Çizgide kapat — erken ya da hiç.";
+"recordhall.pattern.heavyHand.title" = "AĞIR EL";
+"recordhall.pattern.heavyHand.body" = "Düşüşlere taşıdığın güç, kapanışlara taşıdığından yüksekti. Sonucu piyasadan önce boyut seçti.";
+"recordhall.pattern.heavyHand.session" = "Sıradaki üç pozisyon: üçünde de aynı güç. Hangisi olursa. Aynısı.";
+"recordhall.pattern.samePair.title" = "AYNI PARİTE";
+"recordhall.pattern.samePair.body" = "Dosyalar farklı günler, aynı parite. Piyasaya kaybetmiyorsun. Tek bir alışkanlığa kaybediyorsun; o alışkanlığın bir sembolü var, o kadar.";
+"recordhall.pattern.samePair.session" = "Sıradaki seans: o parite hariç herhangi biri.";
+
+/* ── DERS ALINDI (mühür) ─────────────────────────────────────────────── */
+"recordhall.lesson.header" = "DERS ALINDI";
+"recordhall.lesson.body" = "DERS ALINDI. Seans kapandı, mühür dosyada kaldı. Hiçbir şey ödemez. Ödül değildir; kayıttır ve çıkmaz.";
+"recordhall.lesson.open" = "SEANS AÇIK";
+"recordhall.lesson.open.since" = "SEANS AÇIK · SONRASINDA %d POZİSYON";
+"recordhall.lesson.takenOn" = "%d. POZİSYONDA ALINDI";
+"recordhall.lesson.written" = "YAZILDI %@";
+
+/* ── ④ İKİNCİ GEÇİŞ ──────────────────────────────────────────────────── */
+"recordhall.secondPass.header" = "İKİNCİ GEÇİŞ";
+"recordhall.secondPass.body" = "İKİNCİ GEÇİŞ. Bitirdiğin bir günü yeniden koş. İkinci kez hiçbir şey ödemez — o gün bir kez, o zamanki sana ödendi. Senin aldığın şey satır.";
+"recordhall.secondPass.empty.title" = "HENÜZ BİTEN YOK";
+"recordhall.secondPass.empty.body" = "Bir gün ancak geride kaldığında yeniden koşulabilir. Önce birini bitir; salon onu saklar.";
+"recordhall.secondPass.extra" = "İKİNCİ GEÇİŞ · +%d ZİNCİR";
+"recordhall.secondPass.finished" = "BİTTİ · %2$d HEDEFTEN %1$d";
+"recordhall.secondPass.notFinished" = "%2$d HEDEFTEN %1$d ZİNCİR";
+"recordhall.secondPass.targetUnknown" = "HEDEF DOSYADA DEĞİL";
+
+/* ── VoiceOver ───────────────────────────────────────────────────────── */
+"recordhall.a11y.entry" = "Kayıt Salonu. Satırlarını, dosyalarını ve desenlerini açar.";
+"recordhall.a11y.day" = "%1$@. %2$d zincir. En iyi skor %3$@. Tepe saniyede %4$@ eylem. Satırları açar.";
+"recordhall.a11y.file" = "%1$@, güç %2$d, %3$@. Dosyayı açar.";
+"recordhall.a11y.pattern" = "Desen: %@. Seansı açmak için iki kez dokun.";
+"recordhall.a11y.lesson.taken" = "Ders alındı.";
+"recordhall.a11y.lesson.open" = "Seans açık.";

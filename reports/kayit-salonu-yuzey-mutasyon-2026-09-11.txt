@@ -1,0 +1,16 @@
+M0 (temiz)                                    exit=0  ✅ KAYIT SALONU YÜZEYİ AYAKTA — yüzey var · kapı var · Profile'dan çağrılıyor · hüküm ç
+✅ MK1 · RecordHallView artık View değil            exit=1 (beklenen ≠0)  🔴 KAYIT SALONU YÜZEYİ KIRIK: 1 ihlal
+✅ MK2 · destinationView rotayı çizmez              exit=1 (beklenen ≠0)  🔴 KAYIT SALONU YÜZEYİ KIRIK: 1 ihlal
+✅ MK3 ★ Profile kapıyı çağırmaz                    exit=1 (beklenen ≠0)  🔴 KAYIT SALONU YÜZEYİ KIRIK: 1 ihlal
+✅ MK4 · desen kapısı görünümde kurulur             exit=1 (beklenen ≠0)  🔴 KAYIT SALONU YÜZEYİ KIRIK: 1 ihlal
+✅ MK5 · yedi eşiği çıplak yazılır                  exit=1 (beklenen ≠0)  🔴 KAYIT SALONU YÜZEYİ KIRIK: 1 ihlal
+✅ MK6 · çeviri kapısı atlanır                      exit=1 (beklenen ≠0)  🔴 KAYIT SALONU YÜZEYİ KIRIK: 2 ihlal
+✅ MK7 · kaynak düşen satırı saymaz                 exit=1 (beklenen ≠0)  🔴 KAYIT SALONU YÜZEYİ KIRIK: 1 ihlal
+✅ MK8 · yüzeye mağaza kapısı eklenir               exit=1 (beklenen ≠0)  🔴 KAYIT SALONU YÜZEYİ KIRIK: 1 ihlal
+✅ MK9 · ham hareket token'ı sızar                  exit=1 (beklenen ≠0)  🔴 KAYIT SALONU YÜZEYİ KIRIK: 1 ihlal
+✅ MK10 · TR tablosundan anahtar silinir            exit=1 (beklenen ≠0)  🔴 KAYIT SALONU YÜZEYİ KIRIK: 1 ihlal
+✅ MK11 · [K] mantra TR'de çevrilir                 exit=1 (beklenen ≠0)  🔴 KAYIT SALONU YÜZEYİ KIRIK: 1 ihlal
+✅ MK12 · çözücü AppLocale.t'ye düşer               exit=1 (beklenen ≠0)  🔴 KAYIT SALONU YÜZEYİ KIRIK: 1 ihlal
+✅ KONTROL · `opacity(0.7)` eklenir                 exit=0 (beklenen 0)  ✅ KAYIT SALONU YÜZEYİ AYAKTA — yüzey var · kapı var · Profile'
+
+GERİ → M0 exit=0 · altı dosya da bire bir: True

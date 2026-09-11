@@ -354,6 +354,23 @@ extension Profile {
             )
             .padding(.top, normalizeHeight(12))
 
+            //MARK: KAYIT SALONU — düşüşlerinin dosyası, deseni ve seansı.
+            // GÜN DEFTERİ'nin hemen ALTINDA: defter BUGÜNÜ, salon GEÇMİŞİ
+            // okur. Salonda satılık hiçbir şey yoktur ve mühür ödeme yapmaz;
+            // kazanım ödül değil KAYITTIR.
+            ProfileItem(
+                itemImageName: "Logo",
+                itemTitle: RecordHallMetin.t("recordhall.entry.row"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: .constant(false),
+                section: .none,
+                onTapAction: {
+                    router.pushRecordHall()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
+
             //MARK: Achievements — milestone progress teaser. Tap → grid.
             // Plan §29 retention loop: progress bar + count visible at glance.
             AchievementsTeaserCard {

@@ -136,6 +136,8 @@ final class MainFlowRouter: ObservableObject {
         case quantumForge
         /// GÜN DEFTERİ — bugün harcanan her hak, dört katmanda (21.7).
         case dayLedger
+        /// KAYIT SALONU — düşüşlerinin dosyası, deseni ve seansı (21.8).
+        case recordHall
         case coinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil)
         case purchase(tab: PurchaseTab = .subscriptions)
         case lfaCoreSettings
@@ -531,6 +533,12 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.dayLedger)
     }
 
+    /// KAYIT SALONU — Profile › THE RECORD HALL. İki dokunuş.
+    func pushRecordHall() {
+        triggerNavLoading()
+        activePath.append(.recordHall)
+    }
+
     func pushPurchase(tab: PurchaseTab = .subscriptions) {
         triggerNavLoading()
         activePath.append(.purchase(tab: tab))
@@ -754,6 +762,7 @@ final class MainFlowRouter: ObservableObject {
             case .terminalCaravan: TerminalCaravanView()
             case .quantumForge: QuantumForgeView()
             case .dayLedger: DayLedgerView()
+            case .recordHall: RecordHallView()
             case .coinDetail(let symbol, let pairId, let itemId):
                 CoinDetailView(symbol: symbol, pairId: pairId, itemId: itemId)
                     .zoomVarisi(ZoomYeri.coin(symbol))   // 26.6 — Terminal kartından zoom

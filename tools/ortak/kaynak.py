@@ -119,8 +119,18 @@ def yorumsuz(kaynak: str) -> str:
 # `.strings` kaydı — satır başına ÇIPALI. Yorumlanmış bir kayıt
 # (`// "a" = "b";`) bu desene UYMAZ; çıpasız desen ona uyar ve ölü
 # anahtarı canlı sayar.
-_STRINGS = re.compile(r'^[ \t]*"((?:[^"\\]|\\.)*)"[ \t]*=[ \t]*"((?:[^"\\]|\\.)*)"[ \t]*;',
-                      re.M)
+#
+# ⚠ TEK İSTİSNA: kaydın ÖNÜNDEKİ blok yorumu (`/* [K] */ "a" = "b";`).
+#   Bu bir yorumlanmış kayıt DEĞİLDİR — `plutil -lint` geçer ve NSBundle
+#   onu CANLI okur; üstelik [K] doktrin damgasının kanonik yazımı budur
+#   (`kayit_salonu_icerik_guard` mührü tam bu biçimde arar). İlk yazımda
+#   desen onu da ölü sayıyordu ve iki nöbet birbirini çürütüyordu:
+#   biri mührü AYNI SATIRDA şart koşuyor, öteki aynı satırı ölü ilan
+#   ediyordu. Blok yorumu satırın başındaysa ATLANIR, kayıt CANLIDIR.
+_STRINGS = re.compile(
+    r'^[ \t]*(?:/\*[^\n]*?\*/[ \t]*)?'
+    r'"((?:[^"\\]|\\.)*)"[ \t]*=[ \t]*"((?:[^"\\]|\\.)*)"[ \t]*;',
+    re.M)
 
 
 def strings_kayitlari(metin: str) -> dict:
