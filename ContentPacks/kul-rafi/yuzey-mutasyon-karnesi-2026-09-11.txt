@@ -1,0 +1,48 @@
+KÜL RAFI iOS YÜZEY nöbeti — mutasyon sınavı · 2026-09-11
+yedek: /Users/ustareader/Documents/CryptoHighwayIOS/karne/kul-rafi/yuzey-yedek
+kaynak (okunur, YAZILMAZ): /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/content/kul-rafi/kul-rafi.icerik.ts
+==========================================================================
+M0   taban                                        → exit 0  🟢
+      | ══════════════════════════════════════════════════════════════════════════
+      | KÜL RAFI — THE ASH SHELF · iOS yüzey sözleşmesi nöbeti
+      |   hedef: 7 · an: 8 · çözülen token: 2 · ayna anahtarı: 18 · kanal: 10
+      |   kaynak: /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/content/kul-rafi/kul-rafi.icerik.ts
+      | ══════════════════════════════════════════════════════════════════════════
+      | ⚠ BULGU Z2 · paylaşılan SATIN_ALIM kümesinde iOS'ta çözülmeyen ad: `textSecondary` (kul-rafi kullanmıyor; kardeş bildirimler taşıyor)
+      | ⚠ BULGU Z2 · paylaşılan SATIN_ALIM kümesinde iOS'ta çözülmeyen ad: `surfaceNeutral` (kul-rafi kullanmıyor; kardeş bildirimler taşıyor)
+      | ✅ TEMİZ — dokuz yasa tutuyor · 7 hedef · 8 an · 2 token iOS'ta çözüldü
+MZ1  hedef kanalsız                                 bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z0 · TEK YASA
+      | 🔴 Z0 · hedef `ASH SHELF çipi` kanalsız ya da kanal kümede yok: None
+MZ2  ayna kül tablosu Primal 4→5                    bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z1 · TEK YASA
+      | 🔴 Z1 · kül tablosu aynada {'Normal': 1, 'Paragon': 2, 'Ancient': 3, 'Primal': 5} ≠ kaynakta {'Normal': 1, 'Paragon': 2, 'Ancient': 3, 'Primal': 4}
+MZ3  kaynak+ayna: SACRIFICE 'surfaceNeutral' (ölü ad) bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z2 · TEK YASA
+      | 🔴 Z2 · token `surfaceNeutral` iOS'ta YOK (Color.swift static let / xcassets colorset) — kullanan: hedef SACRIFICE, kapı SACRIFICE
+MZ4  kaynak+ayna: SACRIFICE brandGold giyer         bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z3 · TEK YASA
+      | 🔴 Z3 · hedef `SACRIFICE` SATIN_ALIM dilinde ama nötr token giymiyor: 'brandGold'
+MZ5  .reveal anı ölçülmeden URETILDI                bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z4 · TEK YASA
+      | 🔴 Z4 · an `kul-sayaci-belirisi` RDLMotion token'lı ve URETILDI ama ölçüm kanıtı YOK — ölçülmemiş maliyet eklenmez (PARK-OLCUM olmalı)
+MZ6  statik an repeatForever, onDisappear yok       bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z4 · TEK YASA
+      | 🔴 Z4 · an `esik-rozeti-statik` repeatForever ama onDisappear/disablesAnimations yok
+MZ7  token RDLMotion.bounce (sözlükte yok)          bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z4 · TEK YASA
+      | 🔴 Z4 · an `kapi-secimi` RDLMotion sözlüğünde olmayan token: RDLMotion.bounce
+MZ8  KEEP 40pt                                      bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z5 · TEK YASA
+      | 🔴 Z5 · hedef `KEEP` hedef alanı <44pt: 40
+MZ9  SACRIFICE etiketi aynada olmayan anahtar       bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z5 · TEK YASA
+      | 🔴 Z5 · hedef `SACRIFICE` anahtarı EN aynasında YOK: ash.gate.sacrifice.missing
+MZ10 yüzey kökü LFA'ya taşınır                      bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z6 · TEK YASA
+      | 🔴 Z6 · yüzey kökü boş ya da LFA'ya dokunuyor: 'LFA › Tap Zone › Ash Shelf'
+MZ11 SPLIT hedefi devre dışı DEĞİL (kapı PARK)      bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z7 · TEK YASA
+      | 🔴 Z7 · kapı SPLIT kaynakta PARK ama hedef devre dışı değil ya da sebep anahtarı `ash.gate.split.parked` değil
+MZ12 üst durum URETILDI (an PARK-OLCUM iken)        bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z8 · TEK YASA
+      | 🔴 Z8 · park edilmiş an/kapı var ama üst durum 'URETILDI' — PARK-OLCUM olmalı
+MZ13 taban dosyası olmayan yola çevrilir            bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z8 · TEK YASA
+      | 🔴 Z8 · kare bütçesi taban dosyası diskte YOK: 'karne/yok/OLCUM.md'
+MZ14 hedef okuyucu körleştirilir (VAKUM)            bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Z5 · TEK YASA
+      | 🔴 Z5 · kapı KEEP için tam BİR dokunuş hedefi olmalı, 0 var
+MK1  JSON anahtar sırası + `_not` alanları          bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+MK2  bir anın serbest metni yeniden yazılır         bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+MK3  kaynakta TR eşik adı değişir                   bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+==========================================================================
+GERİ YÜKLEME sonrası taban → exit 0  🟢
+ağaç: TEMİZ (yedekle birebir)
+SONUÇ: 17/17 adım beklendiği gibi.

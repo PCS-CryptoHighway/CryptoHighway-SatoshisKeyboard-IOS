@@ -1,0 +1,12 @@
+// ═══ KÜL RAFI (2026-09-10) — bekleyen kalem · `MantraVault.earnable` dizisinin SONUNA eklenir ═══
+// ⚠ ELLE YAZILMAZ — ContentPacks/kul-rafi/gen_kul_rafi_strings.py türetir.
+// Kaynak (tek gerçek): /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/content/kul-rafi/kul-rafi.icerik.ts
+// DİL [K-BLOK] — BİLEREK ÇEVRİLMEZ: "— The Reader" imzalı KAZANILMIŞ mantra,
+// ustanın sesi tek dilde konuşur (MantraVault 2026-08-10 kararı).
+// Kanal: LFA_DROP · kilit: tek parçada 27 kül (KEPT eşiği) — satılmaz, deterministik.
+// Kutlama: achievement host (PnLCelebrationOverlay DNA) — izole ses YOK.
+EarnableMantra(
+    id: "ash",
+    text: "You did not get it again. You came back again. — The Reader",
+    earnedBy: "27 ash on a single piece"
+),

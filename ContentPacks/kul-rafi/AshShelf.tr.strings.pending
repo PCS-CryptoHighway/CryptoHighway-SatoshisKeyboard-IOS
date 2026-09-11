@@ -1,0 +1,56 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE ASH SHELF — bekleyen dize bloğu (TR)  ·  2026-09-10
+   ⚠ ELLE YAZILMAZ — ContentPacks/kul-rafi/gen_kul_rafi_strings.py türetir.
+   Kaynak (tek gerçek): /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/content/kul-rafi/kul-rafi.icerik.ts
+   Nöbet : tools/numbers/kul_rafi_icerik_guard.py  (ayna ≡ kaynak)
+
+   ⚠ NİYE .pending: yüzey HENÜZ YOK. SPLIT kapısı şema şartında PARK
+   (UserItem @@unique([userId,itemId,level]) kopya başına köken vermiyor);
+   "①②③ kapanmadan tek satır kod yazılmaz" hükmü yürürlükte. Canlı tabloya
+   şimdi anahtar eklemek, hiçbir ekranın okumadığı ÖLÜ DİZE olurdu. İkinci sebep
+   ölçüldü: 23:05'te en/tr Localizable.strings temizdi, 23:25'te ikisi de BAŞKA
+   HATLARCA değiştirilmiş bulundu (git status ` M`) — çakışan dosyaya yazılmaz;
+   sahibi olan tur bu bloğu yüzey doğduğunda OLDUĞU GİBİ append eder.
+
+   ⚠ KANAL: her anahtar bir kazanım kanalı taşır (satır üstü yorum). Kanalsız
+   kalem üreteçten GEÇMEZ. Kanal LFA_DROP — CANLI, bayraksız
+   (lfa.drop.ts resolveTieredDrop → userItem.upsert quantity increment).
+
+   ⚠ [K] satırı DOKTRİN DAMGASIDIR — TR dosyasında da AYNEN EN kalır.
+   ⚠ Mantra bu dosyada DEĞİL: MantraVault.ash.swift.pending ([K-BLOK]).
+
+   Kül tablosu (bozulan BİR kopya · ilan edilmiş · sabit · zar YOK): Normal 1 · Paragon 2 · Ancient 3 · Primal 4
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+
+/* ── RAF ── */
+/* kanal: LFA_DROP */ "ash.title" = "KÜL RAFI";
+/* kanal: LFA_DROP */ "ash.subtitle" = "Sahip olduğun her mükerrer kopya, sayılmış. Sunağın kabul ettiği küle dönebilir; etmediği bekler — raf hangisinin hangisi olduğunu söyler.";
+
+/* ── KÜL NEDİR ── */
+/* kanal: LFA_DROP */ "ash.info.body" = "Kül, bir mükerrer kopyanın bıraktığı şeydir. Geldiği parçanın yanında kalır. Para birimi değildir: alınamaz, satılamaz, takas edilemez, başka bir parçaya taşınamaz.";
+
+/* ── BOŞ DURUM — teaser yok, geri sayım yok ── */
+/* kanal: LFA_DROP */ "ash.empty.body" = "HENÜZ İKİNCİSİ GELMEDİ. Raf LFA düşüşlerinden dolar: zaten sahip olduğun bir parça yeniden düşerse buraya iner. Bunu öne çekecek satın alınabilir hiçbir şey yok.";
+
+/* ── LORE ── */
+/* kanal: LFA_DROP */ "ash.lore" = "Bu raf hazineler için kurulmadı. İkincisi için kuruldu, üçüncüsü, dokuzuncusu için: ağırlığını çoktan bildiğin parçalar için. İlk düşüş sana o şeyin ne olduğunu öğretir. Sonraki her düşüş senin ne olduğunu öğretir; hâlâ klavyenin başında olan biri. Raf sır tutmaz ve kestirme sunmaz. Yalnız sayar, ve saymak yeter.";
+
+/* ── EŞİKLER — parça başına, hesap geneli DEĞİL · brandGold (kazanılan) ── */
+/* kanal: LFA_DROP */ "ash.threshold.marked" = "İŞARETLİ";  /* kül: 3 */
+/* kanal: LFA_DROP */ "ash.threshold.marked.body" = "Bu parçayı birden fazla kez elinde tuttun.";
+/* kanal: LFA_DROP */ "ash.threshold.tempered" = "SU VERİLMİŞ";  /* kül: 9 */
+/* kanal: LFA_DROP */ "ash.threshold.tempered.body" = "Artık seni şaşırtmıyor. Yine de devam ettin.";
+/* kanal: LFA_DROP */ "ash.threshold.kept" = "KALAN";  /* kül: 27 */
+/* kanal: LFA_DROP */ "ash.threshold.kept.body" = "Bir yenisine hiç ihtiyacın olmadı. Bunu da hiç bırakmadın.";
+
+/* ── ÜÇ KAPI — seans sonu kararı · SACRIFICE nötr token (Gold harcar) ── */
+/* kanal: LFA_DROP */ "ash.gate.keep" = "SAKLA";
+/* kanal: LFA_DROP */ "ash.gate.keep.body" = "Satır yerinde kalır. Hiçbir şey harcanmaz. Varsayılan budur ve hep öyle kalır.";
+/* kanal: LFA_DROP */ "ash.gate.split" = "BÖL";
+/* kanal: LFA_DROP */ "ash.gate.split.body" = "Bir mükerrer kopya bu parçanın külüne dönüşür. Son kopya asla. Yalnız hiçbir ödeme rayının ulaşamadığı parçalarda açıktır.";
+/* kanal: LFA_DROP */ "ash.gate.sacrifice" = "KUR";
+/* kanal: LFA_DROP */ "ash.gate.sacrifice.body" = "Mükerrer kopyayı sunakta aynı parçaya ver. Yalnız aynı tip.";
+
+/* ── PARK — kapalı kapı SEBEBİNİ söyler (gizlemek yasak, yazmak dürüst hâl) ── */
+/* kanal: LFA_DROP */ "ash.gate.split.scope" = "BÖL yalnız parçanın hiçbir şekilde satın alınamadığı yerde açıktır. Bir yığında satın alınmış kopya ile kazanılmış kopya aynı görünür; adını koyamadığımız kopyayı yakmayız — kül bu yüzden yalnız hiçbir rayın satmadığı parçalardan doğar.";

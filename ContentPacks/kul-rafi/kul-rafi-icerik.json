@@ -1,0 +1,513 @@
+{
+  "surum": "1.0.0",
+  "tarih": "2026-09-11",
+  "sistem": "kul-rafi",
+  "ad_EN": "THE ASH SHELF",
+  "ad_TR": "KÜL RAFI",
+  "tur": "yeni-sistem",
+  "durum": "PARK-OLCUM",
+  "_okuma_kurali": "Bu dosya YÜZEY SÖZLEŞMESİDİR (hareket · UX · kopyalanmayanlar · kazanım eğrisi). Oyuncu METNİ burada DURMAZ: metin, tablo, eşik, kapı ve yasak sözlükler sunucu bildiriminde (tek gerçek) durur; iOS aynası (AshShelf.*.strings.pending) üreteçten türer. Bu dosyadaki her etiket/ipucu bir ANAHTARDIR, cümle değil — yeni oyuncu metni buradan doğamaz. `ayna_kontrolu` bloğu sunucunun yapısal gerçeklerini AYNALAR; nöbet (kul_rafi_yuzey_guard.py · Z1) aynayı kaynakla birebir karşılaştırır: burada bir sayıyı elle düzeltmek KIRMIZIDIR, doğru yol önce sunucuyu düzeltmektir.",
+  "tek_kaynak": {
+    "icerik": "<sunucu>/src/content/kul-rafi/kul-rafi.icerik.ts — METINLER · KUL_TABLOSU · KUL_ESIKLERI · UC_KAPI · KUL_SINKI · MUAFIYET · YASAK_* (nöbet: tests/icerik/kul-rafi-nobet.test.ts, 8 yasa · 31 iddia · M1-M10 + KONTROL)",
+    "ayna": "ContentPacks/kul-rafi/AshShelf.en.strings.pending · AshShelf.tr.strings.pending · MantraVault.ash.swift.pending — gen_kul_rafi_strings.py türetir (nöbet: tools/numbers/kul_rafi_icerik_guard.py, Y0-Y7 + vakum)",
+    "yuzey": "BU DOSYA — hareket + UX + kopyalanmayanlar + kazanım eğrisi (nöbet: tools/numbers/kul_rafi_yuzey_guard.py, Z0-Z8 + vakum)",
+    "sunucu_adaylari": [
+      "/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0",
+      "/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"
+    ]
+  },
+  "ilke": "Hiçbir düşüş ölü değildir. Mükerrer kopya bir hayal kırıklığı değil bir KAYITTIR: o parçanın yanına DÖNDÜĞÜNÜN kaydı. Raf enderliği ödemez, DÖNÜŞÜ öder. Kül parçaya bağlıdır (hesap geneli bakiye DEĞİL): fungible olmayan şey para birimi olamaz, para birimi olmayan şey aklanamaz.",
+  "kanal": {
+    "ad": "LFA_DROP",
+    "durum": "CANLI · bayraksız",
+    "kanit": "lfa.drop.ts `resolveTieredDrop` → `prisma.userItem.upsert({ update: { quantity: { increment: 1 } } })` — aynı item + aynı seviye ikinci kez düşerse yeni satır değil `quantity` artışı; 'fazla kopya' o increment'tir. Çağrı: lfa.socket.ts `resolveDrop(userId, dropTier)` — `isOmegatsuTriggered` bloğunda, etrafında flag yok. Havuz: `kademeliDropHavuzu()` (TEK KAYNAK) — 0j R2 (2026-09-11) ile doktrin reliklerini DIŞLAR.",
+    "_not": "Kanal kümesi burada YENİDEN YAZILMAZ: nöbet Z0 her kalemin `kanal` alanını sunucu KANALLAR dizisine karşı sınar (üreteç okur)."
+  },
+  "ayna_kontrolu": {
+    "_kural": "Sunucu bildiriminin YAPISAL gerçekleri. Nöbet Z1: kaynaktan yeniden okunanla birebir olmalı.",
+    "kul_tablosu": {
+      "Normal": 1,
+      "Paragon": 2,
+      "Ancient": 3,
+      "Primal": 4
+    },
+    "esikler": {
+      "marked": 3,
+      "tempered": 9,
+      "kept": 27
+    },
+    "kapilar": {
+      "KEEP": {
+        "durum": "CANLI",
+        "token": "brandGold",
+        "ucretliKaynakHarcar": false
+      },
+      "SPLIT": {
+        "durum": "CANLI",
+        "token": "brandGold",
+        "ucretliKaynakHarcar": false
+      },
+      "SACRIFICE": {
+        "durum": "CANLI",
+        "token": "colorTextMutedDark2",
+        "ucretliKaynakHarcar": true
+      }
+    },
+    "kazanim_tokenlari": [
+      "brandGold"
+    ],
+    "sink": {
+      "hedef": "ASH_MARK",
+      "hedefTipi": "KOZMETIK_KAZANIM_IZI",
+      "sarfKodu": null,
+      "satilir": false,
+      "tersYon": false
+    },
+    "muafiyet": {
+      "yontem": "TIP",
+      "tipAlani": "itemCode.onek",
+      "tipSembolu": "DOKTRIN_RELIK_ONEKLERI",
+      "kodListesi": null
+    }
+  },
+  "yuzey": {
+    "kok": "Profile › Inventory › Ash Shelf",
+    "rota": "Profile sekmesi → Profil kartı → `router.pushInventory()` (MainFlowRouter `case inventory`, Inventory().zoomVarisi) → `filterChips` satırına 'ASH SHELF' çipi (TierFilter kardeşi) → yalnız `quantity >= 2` satırlar → satır dokunuşu → ItemStageView (`statCell(\"OWNED\", \"×N\")` komşuluğuna ÜÇ KAPI bloğu, yalnız quantity >= 2 iken)",
+    "dokunus_sayisi": {
+      "raf": 3,
+      "bos_durum": 3,
+      "satir": 4,
+      "kapi": 5,
+      "bilgi_kul_nedir": 4
+    },
+    "cipa": {
+      "liste": "Inventory.swift `filterChips` / `enum TierFilter` (çip kardeşi; Inventory kendi hex'ini taşımaz, renk token'dan)",
+      "bilgi": "Inventory.swift `RDLInfoButton` (inventory.tiers.a11y emsali) — KÜL NEDİR sheet'i aynı desenle",
+      "kapilar": "ItemStageView.swift `statCell(\"OWNED\"` komşuluğu",
+      "bos_cta": "Inventory.swift `inventory.unforged.winLfa` → `router.pushLFA()` — mevcut rota, mevcut dize",
+      "sacrifice_rota": "`router.pushQuantumForge()` — Reforge ekranı BAŞKA HATTIN yüzeyi (çakışma listesi: Reforge bedel/getiri); raf ona yalnız YÖNLENDİRİR, içine yazmaz"
+    },
+    "lfa_temas": "SIFIR — raf Inventory'de yaşar; LFA tap zone'a, LFAMultiTouchSurface'a, combo/drop/tier/quantum/pasif mekaniğine hiçbir dokunuş yok. 21.6 grameri: LFA'nın ETRAFINA, içine değil."
+  },
+  "ux": {
+    "bos_durum": {
+      "ne_zaman": "oyuncunun `quantity >= 2` satırı yok (havuz N=24; ilk mükerrer medyan 7 Normal düşüş — bkz. kazanim_egrisi)",
+      "metin_anahtari": "ash.empty.body",
+      "cta": {
+        "etiket_anahtari": "inventory.unforged.winLfa",
+        "anahtar_kaynagi": "canli",
+        "rota": "router.pushLFA()"
+      },
+      "ne_DEGIL": "'Kilitli' değil, 'satın al' değil, teaser değil, geri sayım değil. Elin boş, yol açık: 'There is nothing you can buy that makes this happen sooner.' cümlesi ekranda yazılıdır."
+    },
+    "secim_akisi": [
+      "① Inventory çip satırında ASH SHELF çipine dokun (≥44pt, VoiceOver: düğme, etiket ash.title + ipucu ash.subtitle) → liste yalnız mükerrer satırlara süzülür; başlık ash.title, alt başlık ash.subtitle",
+      "② Satır: parça adı + '×N' (ItemStageView OWNED grameri) + kül sayısı + (varsa) eşik adı MARKED/TEMPERED/KEPT — eşik rozeti brandGold + glif (flame.fill) + KELİME; renk tek kanal değil",
+      "③ Satıra dokun → ItemStageView; OWNED hücresinin altında ÜÇ KAPI bloğu (yalnız quantity >= 2): KEEP · SPLIT · SACRIFICE — her biri ≥44pt düğme, etiket = kapı adı anahtarı, ipucu = kapı gövde anahtarı",
+      "④ KEEP: varsayılan ve daima açık; dokunuş hiçbir şey harcamaz, blok kapanır (ash.gate.keep.body)",
+      "⑤ SPLIT: KAPSAMLI AÇIK — ödeme rayı olmayan parçada etkin; kapsam dışında düğme sönük, GİZLİ DEĞİL ve hemen altında kapsam cümlesi ash.gate.split.scope düz metin olarak durur (kapalı kapı sebebini söyler); VoiceOver düğmeyi 'devre dışı' + sebebi okur",
+      "⑥ SACRIFICE: nötr token (colorTextMutedDark2), altın glif YOK — Gold harcayan kapıdır; dokunuş `router.pushQuantumForge()` ile mevcut Reforge ekranına yönlendirir (aynı-tip kurban orada zaten canlı: refinement.service.ts 'Sacrifice must be the same item type' · `quantity < 2` reddi · 'Cannot sacrifice an equipped item')",
+      "⑦ KÜL NEDİR: raf başlığındaki RDLInfoButton → sheet: ash.info.body + ash.lore; kapanış .accessibilityAction(.escape)"
+    ],
+    "dokunus_hedefleri": [
+      {
+        "ad": "ASH SHELF çipi",
+        "tur": "cip",
+        "kapi": null,
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket_anahtarlari": [
+          "ash.title"
+        ],
+        "ipucu_anahtarlari": [
+          "ash.subtitle"
+        ],
+        "anahtar_kaynagi": "ayna",
+        "jest": "tap",
+        "kanal": "LFA_DROP",
+        "gorsel_dil": "KAZANIM",
+        "token": "brandGold",
+        "not": "seçili: brandGold (0.85) · seçili değil: brandMuted (TierFilter .all/.standard kardeşliği)"
+      },
+      {
+        "ad": "raf satırı (mükerrer parça)",
+        "tur": "satir",
+        "kapi": null,
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket_anahtarlari": [
+          "ash.threshold.marked",
+          "ash.threshold.tempered",
+          "ash.threshold.kept"
+        ],
+        "ipucu_anahtarlari": [
+          "ash.threshold.marked.body",
+          "ash.threshold.tempered.body",
+          "ash.threshold.kept.body"
+        ],
+        "anahtar_kaynagi": "ayna",
+        "jest": "tap",
+        "kanal": "LFA_DROP",
+        "gorsel_dil": "KAZANIM",
+        "token": "brandGold",
+        "not": "etiket = parça adı (canlı veri) + '×N' + kül sayısı + (eşik varsa) eşik adı anahtardan; eşiksiz satır 'eşiksiz' DEMEZ (UnvanMuhru sessizlik paritesi)"
+      },
+      {
+        "ad": "KÜL NEDİR bilgi düğmesi",
+        "tur": "bilgi",
+        "kapi": null,
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket_anahtarlari": [
+          "ash.info.body"
+        ],
+        "ipucu_anahtarlari": [
+          "ash.lore"
+        ],
+        "anahtar_kaynagi": "ayna",
+        "jest": "tap",
+        "kanal": "LFA_DROP",
+        "gorsel_dil": "KAZANIM",
+        "token": "brandGold",
+        "not": "RDLInfoButton deseni (inventory.tiers.a11y emsali); sheet arka planı .accessibilityAction(.escape)"
+      },
+      {
+        "ad": "KEEP",
+        "tur": "kapi",
+        "kapi": "KEEP",
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket_anahtarlari": [
+          "ash.gate.keep"
+        ],
+        "ipucu_anahtarlari": [
+          "ash.gate.keep.body"
+        ],
+        "anahtar_kaynagi": "ayna",
+        "jest": "tap",
+        "kanal": "LFA_DROP",
+        "gorsel_dil": "KAZANIM",
+        "token": "brandGold",
+        "not": "varsayılan; hiçbir şey harcamaz; hiçbir sunucu çağrısı yok"
+      },
+      {
+        "ad": "SPLIT",
+        "tur": "kapi",
+        "kapi": "SPLIT",
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket_anahtarlari": [
+          "ash.gate.split"
+        ],
+        "ipucu_anahtarlari": [
+          "ash.gate.split.body",
+          "ash.gate.split.scope"
+        ],
+        "anahtar_kaynagi": "ayna",
+        "jest": "tap",
+        "kanal": "LFA_DROP",
+        "gorsel_dil": "KAZANIM",
+        "token": "brandGold",
+        "devre_disi": "kapsam",
+        "devre_disi_sebep_anahtari": "ash.gate.split.scope",
+        "not": "KAPSAM: düğme ödeme rayı OLMAYAN parçada etkin; kapsam dışında sönük ama GİZLİ DEĞİL, hemen altında kapsam cümlesi (`ash.gate.split.scope`). Karar tek yerde: sunucu `kul-kaynagi.ts#splitKapisi` (fails-closed)."
+      },
+      {
+        "ad": "SACRIFICE",
+        "tur": "kapi",
+        "kapi": "SACRIFICE",
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket_anahtarlari": [
+          "ash.gate.sacrifice"
+        ],
+        "ipucu_anahtarlari": [
+          "ash.gate.sacrifice.body"
+        ],
+        "anahtar_kaynagi": "ayna",
+        "jest": "tap",
+        "kanal": "LFA_DROP",
+        "gorsel_dil": "SATIN_ALIM",
+        "token": "colorTextMutedDark2",
+        "rota": "router.pushQuantumForge()",
+        "not": "Gold harcar (nakit komşusu) ⇒ NÖTR: colorTextMutedDark2, altın glif YOK, brandGold hiçbir bileşeninde yok"
+      },
+      {
+        "ad": "ENTER LFA (boş durum CTA)",
+        "tur": "cta",
+        "kapi": null,
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket_anahtarlari": [
+          "inventory.unforged.winLfa"
+        ],
+        "ipucu_anahtarlari": [],
+        "anahtar_kaynagi": "canli",
+        "jest": "tap",
+        "kanal": "LFA_DROP",
+        "gorsel_dil": "KAZANIM",
+        "token": "brandGold",
+        "rota": "router.pushLFA()",
+        "not": "mevcut canlı dize + mevcut rota — yeni metin YOK"
+      }
+    ],
+    "erisilebilirlik": {
+      "voiceover": "her dokunuş yüzeyi Button ya da .accessibilityAddTraits(.isButton); devre dışı SPLIT .accessibilityHint ile sebebi okur; bilgi sheet'i .accessibilityAction(.escape) (voiceover_kumanda_guard Y2)",
+      "dinamik_tip": "kül sayısı ve ×N .monospacedDigit(); eşik adı + gövde fixedSize(horizontal: false, vertical: true) — kırpılmaz; punto elle yazılmaz",
+      "renk_tek_kanal_degil": "kazanılmış = brandGold + glif (flame.fill) + KELİME (MARKED / TEMPERED / KEPT); nötr = colorTextMutedDark2 + glif yok; renk körü oyuncu şekli ve kelimeyi görür",
+      "reduce_motion": "hareket bölümünde an başına yazılı (RDLMotion.honest kapısı)",
+      "hedef_alani": "tüm dokunuş hedefleri ≥44pt — .frame(minHeight: 44) ve .contentShape(Rectangle())"
+    },
+    "kazanilan_vs_satin_alinan": {
+      "kural": "Anayasa: KAZANILAN ve SATIN ALINAN asla aynı görsel dili paylaşmaz. Kanıt-rozeti brandGold; satın alınan / nakit-komşusu NÖTR.",
+      "kazanim_tarafi": {
+        "token": "brandGold",
+        "kaynak": "Color.swift `static let brandGold` (FFD700); WornStateRail 'KANIT-ROZETİ KAPISI — brandGold YALNIZ burada doğar' kanonu",
+        "nerede": "raf çipi (seçili) · eşik rozetleri · kül sayısı · KEEP/SPLIT kapı adları · KÜL NEDİR"
+      },
+      "notr_taraf": {
+        "token": "colorTextMutedDark2",
+        "kaynak": "Assets.xcassets/Colors/color-text-muted-dark2.colorset (Xcode üretilmiş sembol); WornStateRail: 'nötr → Color.colorTextMutedDark2 (köken sorulmadı)'",
+        "nerede": "SACRIFICE kapısı (Gold harcar)"
+      },
+      "olcum_2026_09_11": "Sunucu bildirimi 2026-09-10'da nötr tarafı `textSecondary`/`surfaceNeutral` diye adlandırmıştı; iOS'ta ikisi de YOK (Color.swift static let 0 · colorset 0). Düzeltildi: SACRIFICE → colorTextMutedDark2; küme iOS'ta yaşayan iki ad ile GENİŞLETİLDİ (kardeş bildirimler 'textSecondary' taşıdığı için eski adlar SÖKÜLMEDİ — üç kardeş süiti kırardı). Nöbet Z2 bu bildirimin KULLANDIĞI her token'ın iOS'ta var olduğunu sınar."
+    },
+    "sahte_aciliyet": "YOK: geri sayım yok, 'son şans' yok, 'tükendi' yok, kota yok, kırmızı nokta yok, 'yakında' rozeti yok. Kül tablosu ilan edilmiş ve sabittir; raf yalnız SAYAR."
+  },
+  "hareket": {
+    "aciklama": "Her an bir RDLMotion TOKEN'ı, MEVCUT bir host ya da 'yok' taşır. Doğrudan withAnimation(.easeInOut(duration: N)) YOK — Reduce Motion kapısını atlar. repeatForever YOK. Timer YOK (geri sayım yok ⇒ saniyede yeniden çizen hiçbir şey yok). Raf bir SÜZGEÇTİR: Inventory'nin zaten çizdiği satırların alt kümesi; per-frame yeni iş sıfır.",
+    "kare_butcesi_dayanak": "karne/perf-taban-2026-08-22/OLCUM.md — build 360 · iPhone Air · tab.main uzun oturum min 107 fps (kapı ≥110 ✗) · hitch ORT 14,5 ms/s (kapı ≤5 ✗): TABAN KIRMIZI. Deponun kendi hükmü: efektler yalnız cihazda ÖNCE/SONRA ile iner. Bu hattın sürekli maliyeti analitik olarak 0 ms (per-frame iş yok); tek-atış geçişler mevcut token sınıfı (.state 140 ms / .reveal 220 ms). Ölçülmemiş maliyet EKLENMEZ ⇒ yeni geçişler PARK-OLCUM; token'sız ve host'lu anlar yeni maliyet sınıfı açmaz.",
+    "taban_dosyasi": "karne/perf-taban-2026-08-22/OLCUM.md",
+    "olcum_receti": "Yüzey doğunca: aynı cihaz (iPhone Air, Release, HUD açık) · Inventory'de ASH SHELF çipi seçili 60 sn kaydırma · perf_sample ÖNCE/SONRA; min fps ve hitch ms/s tabana karşı; .reveal/.state anları ancak SONRA ≥ ÖNCE ise URETILDI'ye geçer.",
+    "anlar": [
+      {
+        "an": "raf-girisi",
+        "ne": "ASH SHELF çipi seçilir, liste mükerrer satırlara süzülür",
+        "token": "yok",
+        "travel": false,
+        "reduce_motion": "aynı — raf kendi geçişini EKLEMEZ; Inventory'nin mevcut çip/liste geçişi neyse o (o dosya başka hattın; ölçüsü onun)",
+        "yasam_dongusu": "yok — başlayan/biten hiçbir şey yok; süzgeç anlık",
+        "kare_butcesi_ms": "0 sürekli · 0 tek-atış (yeni animasyon yok)",
+        "tekrar": "yok",
+        "ses": "yok",
+        "ekran_girisi_ceremony": 0,
+        "kanal": "LFA_DROP",
+        "durum": "URETILDI"
+      },
+      {
+        "an": "kul-sayaci-belirisi",
+        "ne": "Satırda kül sayısı ve ×N metni belirir (opaklık)",
+        "token": "RDLMotion.reveal",
+        "travel": false,
+        "reduce_motion": "aynen — travel=false, yalnız opaklık; RDLMotion.honest(travel:false) dokunmaz (HIG ayrımı)",
+        "yasam_dongusu": "220 ms tek-atış; başlangıç: satır ekrana girince; bitiş: sabit; tekrar yok",
+        "kare_butcesi_ms": "0 sürekli · ≤220 ms tek-atış (mevcut .reveal sınıfı) — cihazda ÖNCE/SONRA ölçülmeden AÇILMAZ",
+        "tekrar": "yok",
+        "ses": "yok",
+        "ekran_girisi_ceremony": 0,
+        "kanal": "LFA_DROP",
+        "durum": "PARK-OLCUM"
+      },
+      {
+        "an": "esik-rozeti-statik",
+        "ne": "MARKED / TEMPERED / KEPT rozeti satırda — STATİK (brandGold + flame.fill + kelime)",
+        "token": "yok",
+        "travel": false,
+        "reduce_motion": "aynı — hareket yok; rozet açılışta zaten oradadır, eşik geçişi ekran dışında (drop anında) olur",
+        "yasam_dongusu": "yok — nefes yok, parıltı yok, repeatForever yok (WornStateRail 'kanıt görünür, bedel sıfır' kanonu)",
+        "kare_butcesi_ms": "0 sürekli · 0 tek-atış",
+        "tekrar": "yok",
+        "ses": "yok",
+        "ekran_girisi_ceremony": 0,
+        "kanal": "LFA_DROP",
+        "durum": "URETILDI"
+      },
+      {
+        "an": "esik-toreni",
+        "ne": "Bir parçanın külü 3 / 9 / 27'ye ulaşınca — AchievementCelebrationHost (PnLCelebrationOverlay DNA'sının achievement kolu)",
+        "token": "host:AchievementCelebrationHost",
+        "travel": true,
+        "reduce_motion": "host'un kendi davranışı (tören mührü DOKUNULMAZ); raf katmanı hiçbir animasyon satırı EKLEMEZ",
+        "yasam_dongusu": "host: dwell 3,5 s (KEPT: isMilestone=true → 5 s) · 'Peak → 0, one-shot, repeatForever YOK' (host başlığı) · CelebrationExclusion.quietForAutoPresent kapısı · tek bekleyen payload; sunucu 'eşik geçildi' okuması ekran açılışı/foreground'da",
+        "kare_butcesi_ms": "YENİ maliyet sınıfı yok — mevcut host'un bir örneği; ölçüsü host'un ölçüsüdür",
+        "tekrar": "yok",
+        "ses": "host",
+        "ekran_girisi_ceremony": 1,
+        "payload": "AchievementUnlockPayload(id: 'ash-<itemId>-<esik>', title: ash.threshold.<esik>, description: ash.threshold.<esik>.body, categoryColor: Color.brandGoldHex, icon: 'flame.fill', headerLabel: ash.title, isMilestone: esik == kept, ctaRoute: nil)",
+        "kanal": "LFA_DROP",
+        "durum": "URETILDI",
+        "not": "KEPT aynı anda MantraVault.earnable('ash') kilidini açar; İKİNCİ tören YOK — ekran girişi başına ceremony EN FAZLA BİR (RDL yasa 2); mantra cümlesi KEPT payload description'ının ikinci satırıdır"
+      },
+      {
+        "an": "kapi-secimi",
+        "ne": "KEEP / SPLIT / SACRIFICE düğmesine basılı-bırak vurgusu (renk + opaklık)",
+        "token": "RDLMotion.state",
+        "travel": false,
+        "reduce_motion": "aynen — travel=false, yalnız renk/opaklık",
+        "yasam_dongusu": "140 ms tek-atış; başlangıç: dokunuş; bitiş: 140 ms sonra sabit",
+        "kare_butcesi_ms": "0 sürekli · ≤140 ms tek-atış (mevcut .state sınıfı) — cihazda ÖNCE/SONRA ölçülmeden AÇILMAZ",
+        "tekrar": "yok",
+        "ses": "yok",
+        "ekran_girisi_ceremony": 0,
+        "kanal": "LFA_DROP",
+        "durum": "PARK-OLCUM"
+      },
+      {
+        "an": "split-park-hali",
+        "ne": "SPLIT devre dışı + sebep cümlesi (ash.gate.split.scope) — STATİK metin",
+        "token": "yok",
+        "travel": false,
+        "reduce_motion": "aynı — hareket yok; devre dışı düğme ve sebep cümlesi Reduce Motion açıkken de aynen görünür (gizlenen bir şey yok)",
+        "yasam_dongusu": "yok — Timer YOK, TimelineView YOK, 'yakında' nefesi YOK; kapı açıldığı gün cümle aynadan SİLİNİR (nöbet Y7: canlı kapıda bayat park cümlesi yalandır)",
+        "kare_butcesi_ms": "0 sürekli · 0 tek-atış",
+        "tekrar": "yok",
+        "ses": "yok",
+        "ekran_girisi_ceremony": 0,
+        "kanal": "LFA_DROP",
+        "durum": "URETILDI"
+      },
+      {
+        "an": "bol-teyidi",
+        "ne": "SPLIT (kapı açıldığında): ×N bir azalır, kül sayısı artar — iki sayının değişimi (opaklık)",
+        "token": "RDLMotion.reveal",
+        "travel": false,
+        "reduce_motion": "aynen — travel=false, yalnız opaklık; sayı DEĞİŞİMİ Reduce Motion açıkken de görünür (boşluk değil, dürüst hâl)",
+        "yasam_dongusu": "220 ms tek-atış; başlangıç: sunucu 'bölündü' cevabı; bitiş: sabit; RealizePop DEĞİL — kül para değildir, cüzdan pop'u atılmaz",
+        "kare_butcesi_ms": "0 sürekli · ≤220 ms tek-atış (mevcut .reveal sınıfı) — kapı PARK, an ölçülmeden AÇILMAZ",
+        "tekrar": "yok",
+        "ses": "yok",
+        "ekran_girisi_ceremony": 0,
+        "kanal": "LFA_DROP",
+        "durum": "PARK-OLCUM"
+      },
+      {
+        "an": "sacrifice-yonlendirme",
+        "ne": "SACRIFICE → `router.pushQuantumForge()` — sistem push geçişi",
+        "token": "yok",
+        "travel": false,
+        "reduce_motion": "aynı — sistem push geçişi; raf hiçbir şey eklemez; Reforge ekranı başka hattın yüzeyi",
+        "yasam_dongusu": "yok — rota push'u dışında başlayan/biten hiçbir şey yok",
+        "kare_butcesi_ms": "0 sürekli · 0 tek-atış (yeni animasyon yok)",
+        "tekrar": "yok",
+        "ses": "yok",
+        "ekran_girisi_ceremony": 0,
+        "kanal": "LFA_DROP",
+        "durum": "URETILDI"
+      }
+    ],
+    "tap_zone": "SIFIR TEMAS. Raf Inventory'de yaşar; LFAMultiTouchSurface'a jest eklenmez (iki revert emsali), LFA tap zone'a rozet/animasyon EKLENMEZ."
+  },
+  "kazanim_egrisi": {
+    "olcu": "GÜN DEĞİL, OMEGATSU ZİNCİRİ — prod drop telemetrisi SIFIR (src/logs 668 'DROP ROLLED' satırının hepsi test koşumu; '🎁 … granted' 0). Zincir/gün oranı UYDURULMAZ.",
+    "sabitler": "lfa.config.ts BASE_DROP_RATES (yüzde birim): Normal 0,0999 · Paragon 0,0099 · Ancient 0,0009 · Primal 0,00009 · Basic 100 (kalan). Çarpan m = 1 + combo × 0,0001 (lfa.waterfall.ts applyComboBonus). P(Normal+0 düşüş / zincir) = 0,000999 × m.",
+    "havuz": "N=24 (prod ölçümü 2026-09-10: 39 eşyanın 15'i relik, 0j R2 ile dışlandı — lfa.drop.ts başlığı). Yerel tohum MASTER_ITEMS: 22. Aşağıda N=24.",
+    "ilk_mukerrer": "Doğum günü problemi, N=24: P(çakışma) k=6 → 0,49 · k=7 → 0,62 ⇒ MEDYAN 7 Normal düşüş (N=22: 6).",
+    "zincir_tablosu_ilk_mukerrer": [
+      {
+        "combo": 1000,
+        "m": 1.1,
+        "zincir": "≈ 6.400"
+      },
+      {
+        "combo": 10000,
+        "m": 2,
+        "zincir": "≈ 3.500"
+      },
+      {
+        "combo": 100000,
+        "m": 11,
+        "zincir": "≈ 640"
+      },
+      {
+        "combo": 1000000,
+        "m": 101,
+        "zincir": "≈ 69"
+      }
+    ],
+    "esik_tahmini": {
+      "model": "Poisson: K Normal düşüşte her parçanın kopya sayısı ~ Poisson(K/24); 'herhangi bir parça eşiğe ulaşır' olasılığı 1-(1-p)^24 ≥ 0,5 için p ≥ 0,0285. HESAPTIR, ÖLÇÜM DEĞİL.",
+      "marked_3_kul": {
+        "gerekli_normal_dusus": "≈ 28",
+        "zincir_m1_1": "≈ 25.000",
+        "zincir_m101": "≈ 270"
+      },
+      "tempered_9_kul": {
+        "gerekli_normal_dusus": "≈ 120",
+        "zincir_m1_1": "≈ 110.000",
+        "zincir_m101": "≈ 1.200"
+      },
+      "kept_27_kul": {
+        "gerekli_normal_dusus": "≈ 470",
+        "zincir_m1_1": "≈ 430.000",
+        "zincir_m101": "≈ 4.600"
+      }
+    },
+    "hukum": "Geç-oyun yüzeyi ve bu KUSUR DEĞİL TANIMDIR: mükerrer kopyan yokken kül rafına gidemezsin; sistem kendi girdisinden önce açılamaz. Onboarding'de sıfır değer üretir; 'yeni oyuncuya derinlik' diye satılamaz. Eşiklerin dört sayısı ilk prod telemetrisinde YENİDEN BAKILIR (KALİBRASYON PARK-OLCUM)."
+  },
+  "satis": {
+    "satilir": false,
+    "sku": null,
+    "gerekce": "Külün TEK meşru anlamı 'oynayarak biriktirdiğin fazlalığın karşılığı'. Satıldığı an oynamadan elde edilir ve mülkiyet kanıtı olmaktan çıkıp bakiyeye dönüşür (zorluk satılamaz/gizlenemez/sahte olamaz). Ne P1X ne Gold ile alınır; mağazada SKU'su, tezgâhı yoktur; ters yön (kül ← satın alma) yoktur."
+  },
+  "kopyalanmayanlar": [
+    {
+      "kod": "DISMISSAL_SHOP_DONGUSU",
+      "referanstaki_hal": "IMG_3386/3388 — 'Dismissal Shop': fazla karakteri dağıt, parasıyla YENİ karakter parçası al.",
+      "gerekce": "Bir çekiliş besleyicisidir: fazlalık → para → yeni çekiliş. Bizde kül HİÇBİR itemCode'a akmaz (KUL_SINKI.sarfKodu = null); kimlik/koleksiyon parçasına ASLA. 'Fazlanı dağıt, parasıyla yeni parça al' rayı yapısal olarak yoktur."
+    },
+    {
+      "kod": "SAHTE_KITLIK_TEZGAHI",
+      "referanstaki_hal": "IMG_3386 — '22 gün 6 saatte bir yenilenen tezgâh', 'Daily Purchase Limit 0/1', 'SOLD OUT', refresh butonu.",
+      "gerekce": "Kıtlık ancak kurallar şeffafsa statüdür. Kül oranı sabit, ilan edilmiş, kotasız; raf yenilenmez, dolmaz, tükenmez. Geri sayım / 'son şans' dili YASAK (sunucu YASAK_ACILIYET sözlüğü nöbetle taranır)."
+    },
+    {
+      "kod": "TERS_YON",
+      "referanstaki_hal": "Sandık ver → kristal al; kristalle sandık aç (çift yönlü dönüşüm).",
+      "gerekce": "Dönüşüm TEK YÖNLÜDÜR (KUL_SINKI.tersYon = false): çift yön bir arbitraj rayı açar ve nakit→emek aklamasının kapısıdır. Kül parçaya bağlıdır, taşınmaz, takas edilmez."
+    },
+    {
+      "kod": "KIMLIK_PARCASI_BOZULMASI",
+      "referanstaki_hal": "IMG_3349/3355 — tekrar (duplicate) karakteri malzeme yapıp yak.",
+      "gerekce": "Kimlik hattı parçaları bozulamaz (kozmetik mülkiyet kanıtı geri alınmaz). 0j R2 (2026-09-11) ile doktrin relikleri LFA havuzundan DIŞLANDI: mükerrer OLAMAZLAR, raf onlara hiç ulaşamaz. Muafiyet TİPE (itemCode öneki, tek kaynak relik-onekleri.ts) yazılıdır, koda değil."
+    },
+    {
+      "kod": "GERI_ALMA_MENUSU",
+      "referanstaki_hal": "IMG_3349/3355 — sağ dikey menü: Awakened / Reset / Dismiss / Return / Substitute — yatırım geri alınır, taşınır.",
+      "gerekce": "Erteleme/geri-alma kolaylığı satılmaz ve verilmez: KEEP hiçbir şey harcamaz (geri alacak bir şey yok), SPLIT ve SACRIFICE geri alınmaz. 'Hurt more' grameri: karar bir kez verilir; kapı bunu ekranda yazar (ash.gate.split.body 'Never the last copy.' — son kopya zaten korunur)."
+    },
+    {
+      "kod": "TAM_EKRAN_VFX_PATLAMASI",
+      "referanstaki_hal": "IMG_3356 — Awaken anı: tam ekran beyaz silüet + turuncu ışık patlaması, ayrı VFX karesi.",
+      "gerekce": "Ölçülmeden maliyet eklenmez (taban KIRMIZI). Eşik törenleri MEVCUT achievement host'tan geçer; yeni tam-ekran efekt sınıfı, yeni ses, yeni parçacık YOK."
+    }
+  ],
+  "park_gerekceleri": [
+    {
+      "kalem": "SPLIT kapısı",
+      "durum": "PARK",
+      "sebep": "② ŞEMA: UserItem @@unique([userId,itemId,level]) — kopya başına köken ayırt edilemiyor; yakılan kopyanın nakit rayından mı düştüğü BİLİNEMEZ. Kapı devre dışı, sebep oyuncuya yazılı (ash.gate.split.scope).",
+      "kapanis_yolu_onerisi": "KOD YOK, öneri: satır düzeyi `origin` şemada 'karışımda EN KISITLAYICI olana kapanır' (EARNED varsayılan, tek PURCHASE kopya satırı PURCHASE'a çevirir ve geri dönmez). Dolayısıyla `origin === 'EARNED'` olan satırın HER kopyası kazanılmıştır — fail-closed. SPLIT yalnız `origin === 'EARNED' && gildedAt == null && quantity >= 2` satırlarda açılabilir; karışık satırlar park cümlesini korur. Bu bir ÖLÇÜM+Reader kararıdır: prod drop telemetrisi sıfırken açılmaz."
+    },
+    {
+      "kalem": "Kül SİNKİ",
+      "durum": "PARK-OLCUM",
+      "sebep": "① Copy/Boost Scroll ÜCRETLİ MAL (packdefinition.seed.json 4 kayıt; subscription-grant 'PURCHASE'); bedava musluk doğrudan SKU'ya akardı. Bildirim sarfKodu = null: kül yalnız parçanın KENDİ kozmetik izi (ASH_MARK). Bir sarf hedefi seçmek ÖLÇÜM kararıdır ve daily-return.config.ts'in kendi şartına bağlıdır: 'aylık ücretsiz toplam < en küçük ücretli tier' — o oran prod LFA drop telemetrisi olmadan hesaplanamaz (bugün SIFIR)."
+    },
+    {
+      "kalem": "Hareket (.reveal / .state anları)",
+      "durum": "PARK-OLCUM",
+      "sebep": "Taban KIRMIZI (build 360: min 107 fps, hitch 14,5 ms/s). Yüzey henüz yok ⇒ ÖNCE/SONRA ölçülemez. Token'sız ve host'lu anlar yeni maliyet sınıfı açmadığı için URETILDI; RDLMotion token'lı üç an PARK."
+    },
+    {
+      "kalem": "Eşik kalibrasyonu (3 / 9 / 27)",
+      "durum": "PARK-OLCUM",
+      "sebep": "Gerçek oyuncuda kaç seansa denk düştüğü ölçülemez (prod drop telemetrisi sıfır). Sayılar ilan edilmiş ve sabit; ilk telemetride yeniden bakılır."
+    }
+  ],
+  "kalan": [
+    "Yüzey kodu (AshShelf*.swift): ①② kapanmadan tek satır yazılmaz — nöbet Y6/Z4 doğduğu gün hareket kapısını sınar.",
+    "Prod LFA drop telemetrisi: sink kararı ve eşik kalibrasyonu buna bağlı; bugün SIFIR.",
+    "Ölü nötr token adları (`textSecondary`, `surfaceNeutral`) üç kardeş bildirimde (agirlik-kapisi · kullanim-yaldizi · asili-tabela) duruyor — bu hattın DIŞI; ana hat tek süpürmeyle `colorTextMutedDark2`/`brandMuted`a çevirince kul-rafi kümesindeki iki uyumluluk satırı silinir.",
+    "Ayna .pending bloklarının canlı Localizable'a eklenmesi: yüzey doğduğu tur yapar (çakışan dosyaya yazılmaz)."
+  ]
+}
