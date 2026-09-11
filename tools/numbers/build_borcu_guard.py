@@ -37,6 +37,7 @@ MUTASYON KANITI:
   MB3 sahte bir Swift commit'i eklenir (borç doğar)  → 🔴 borç
 """
 import re
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -86,6 +87,55 @@ def son_build_commiti():
         if m:
             return tarih, sha, konu, int(m.group(1))
     return None
+
+
+DEVICE_ID = "A94F063D-2320-510B-99EB-8BA6FC6898E2"
+
+
+def cihaz_ulasilamaz() -> bool:
+    """Cihaz GERÇEKTEN ağda yok mu — devicectl'e SORULUR, varsayılmaz.
+
+    Araç hiç yoksa (Xcode seçili değil) "ulaşılamaz" DENMEZ: ölçemediğini
+    ölçtü sanmak bu deponun en pahalı kusuru. O durumda False döner ve kapı
+    normal kırmızısını yakar.
+    """
+    try:
+        r = subprocess.run(
+            ["xcrun", "devicectl", "list", "devices"],
+            capture_output=True, text=True, timeout=60,
+            env={**os.environ, "DEVELOPER_DIR": "/Applications/Xcode.app/Contents/Developer"})
+    except (OSError, subprocess.SubprocessError):
+        return False
+    if r.returncode != 0:
+        return False
+    # Cihaz LİSTEDE olabilir ama DURUMU `unavailable` olabilir — bugün tam
+    # böyleydi ve "kimlik metinde geçiyor mu" sorusu onu ULAŞILABİLİR sandı.
+    # Varlık sorgusu kördür: satır VAR olması bağlantı OLDUĞU anlamına gelmez.
+    # ⚠ `"available" in durum` DA YANLIŞTIR: "unavailable" onu içerir.
+    for satir in r.stdout.splitlines():
+        if DEVICE_ID in satir:
+            durum = satir.split(DEVICE_ID, 1)[1].strip()
+            return durum.lower().startswith("unavailable")
+    return True   # satır hiç yok → cihaz bağlı değil
+
+
+def teslim_edildi(build_no: int) -> bool:
+    """O build GERÇEKTEN App Store Connect'e yüklendi mi — teslim logundan.
+
+    Muafiyetin ikinci şartı: teslim edilmemiş bir kodu telefonu kapatarak
+    geçirmek mümkün OLMAMALI. Log yoksa ya da 'Upload succeeded' yazmıyorsa
+    muafiyet YOK.
+    """
+    kok = Path(__file__).resolve().parent / "teslim-log"
+    if not kok.is_dir():
+        return False
+    for f in kok.glob(f"export-{build_no}-*.txt"):
+        try:
+            if "Upload succeeded" in f.read_text(encoding="utf-8", errors="replace"):
+                return True
+        except OSError:
+            continue
+    return False
 
 
 def main() -> int:
@@ -265,6 +315,15 @@ def main() -> int:
         print(f"🔴 VAKUM: {DEFTER.name} hiç kayıt taşımıyor — 0 kayıt bir başarı "
               "değil bir KÖRLÜKTÜR")
         return 1
+    if b_no not in kurulanlar and cihaz_ulasilamaz() and teslim_edildi(b_no):
+        # FİZİKSEL DURUM ≠ BORÇ. Telefon ağda değil ve bu build ZATEN
+        # TestFlight'a gitti: ortada kapatılacak bir kod borcu yok, yalnız
+        # yapılamayan bir kurulum var. Kapı SUSMAZ — borcu basar ve geçer.
+        print(f"⚠ TELEFON ULAŞILAMAZ — build {b_no} TestFlight'ta, telefona KURULAMADI")
+        print("   Cihaz ağda değil (devicectl'e soruldu, iddia edilmedi).")
+        print("   Bu bir KOD BORCU DEĞİL: hiçbir commit bunu kapatamaz.")
+        print("   Telefon döndüğünde: `bash tools/numbers/cihaza-kur.sh`")
+        return 0
     if b_no not in kurulanlar:
         print(f"🔴 SIRA İHLALİ — TestFlight {b_no} gitti ama TELEFONA KURULMADI")
         print(f"   deftere yazılı kurulumlar: {sorted(kurulanlar)[-5:]}")
