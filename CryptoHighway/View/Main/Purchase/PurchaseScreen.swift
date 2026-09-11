@@ -2480,7 +2480,7 @@ private struct PacksContent: View {
                                 Text(pack.name.uppercased())
                                     .font(.inter(normalize(18), weight: .black))
                             }
-                            .foregroundStyle(Color(hex: "FACC15"))
+                            .foregroundStyle(Color.kervanAltini)
 
                             Spacer()
 
@@ -2584,7 +2584,7 @@ private struct PacksContent: View {
                             .fill(.white.opacity(0.04))
                             .overlay(
                                 RoundedRectangle(cornerRadius: normalize(16))
-                                    .stroke(Color(hex: "FACC15").opacity(0.35), lineWidth: 1)
+                                    .stroke(Color.kervanAltini.opacity(0.35), lineWidth: 1)
                             )
                     )
         }

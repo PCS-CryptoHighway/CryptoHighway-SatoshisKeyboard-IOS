@@ -112,6 +112,29 @@ extension Color {
     // silüetinde zaten yaşayan değer burada kanonlaşır: karakter AYNI DNA'dan
     // büyür, yeni renk icat edilmez (VIZYON-GORSEL §2).
     static let readerInk = Color(hex: "0F4D3E")
+
+    // ONE LANGUAGE (K60/K67) — bu altı renk canlıda ZATEN vardı ama ADI
+    // yoktu: 27 ham kopya hâlinde yirmi yerde tekrarlanıyordu. Aynı rengi
+    // iki yerde farklı yazmak bir dil değil bir kazadır. Değerler birebir
+    // korundu; değişen tek şey artık TEK kaynaktan konuşmaları.
+    /// Combo merdiveninin PRIMAL basamağı — magenta. LFA zincirinde
+    /// `.primal` ve 100K bandı bu adı paylaşır (iki yerde AYNI dil).
+    static let comboPrimal = Color(hex: "EC4899")
+    /// Combo merdiveninin TRANSCENDENT basamağı — altın parıltı.
+    /// brandGold DEĞİL: o kazanılmış 5/5 dilidir, bu bir combo basamağı.
+    static let comboTranscendent = Color(hex: "FCD34D")
+    /// ENSŌ KÂĞIDI — dōjō'nun kâğıt beyazı. Kırık beyaz; saf beyazın
+    /// sert kenarı yerine mürekkebin üzerine düştüğü yüzey.
+    static let ensoKagit = Color(hex: "E8E0CD")
+    /// KERVAN ALTINI — tüccar/kervan ve kuşanmasız oyuncunun nötr sarısı.
+    /// brandGold ASLA (kazanılmış 5/5 dili korunur): bu SATIN ALINABİLİR
+    /// tarafın sarısıdır, kazanılmışın değil.
+    static let kervanAltiniHex = "FACC15"
+    static let kervanAltini = Color(hex: kervanAltiniHex)
+    /// brandPurple'ın PARLAK eşi — Pro kademesinin vurgu ucu.
+    static let tierProParlak = Color(hex: "C084FC")
+    /// Basic/geri-düşüş gümüşü — kademesiz olanın rengi.
+    static let tierGumus = Color(hex: "CBD5E1")
     static let brandPurpleHex = "8B5CF6"  // 13.2: veri güdümlü dizeler için kanon hex
     static let brandAmber  = Color(hex: "F59E0B")
     static let brandAmberHex = "F59E0B"  // 13.2: veri güdümlü dizeler için kanon hex

@@ -556,7 +556,7 @@ struct LFAPlayView: View {
                     }
                     Text(dojoMantraText)
                         .font(.system(size: normalize(15), weight: .bold, design: .monospaced))
-                        .foregroundStyle(Color(hex: "E8E0CD"))
+                        .foregroundStyle(Color.ensoKagit)
                         .tracking(1)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, normalizeWidth(28))
@@ -2212,10 +2212,10 @@ enum ComboTier: Int, Equatable, CaseIterable {
         case .high:         return Color.brandAmberBright      // amber (heat)
         case .massive:      return Color.tierAncient      // orange (fury)
         case .legendary:    return Color.brandRed      // red (intense)
-        case .primal:       return Color(hex: "EC4899")      // magenta (legendary)
+        case .primal:       return Color.comboPrimal      // magenta (legendary)
         case .mythic:       return Color.tierPro      // violet (mythic)
         case .godlike:      return Color.brandPurple      // deep purple
-        case .transcendent: return Color(hex: "FCD34D")      // gold shimmer
+        case .transcendent: return Color.comboTranscendent      // gold shimmer
         case .absolute:     return Color(hex: "FFFFFF")      // pure white (transcend)
         }
     }
@@ -2296,7 +2296,7 @@ enum ComboTier: Int, Equatable, CaseIterable {
         case .absolute:
             // Beyazdan altın'a — uppermost tier
             return AnyShapeStyle(LinearGradient(
-                colors: [.white, Color(hex: "FCD34D"), Color.brandAmber],
+                colors: [.white, Color.comboTranscendent, Color.brandAmber],
                 startPoint: .top, endPoint: .bottom))
         }
     }

@@ -212,7 +212,7 @@ private struct PurchaseAscensionOverlay: View {
 
                     Text(payload.subtitle)
                         .font(.system(size: normalize(13), weight: .bold, design: .monospaced))
-                        .foregroundStyle(Color(hex: "E8E0CD").opacity(0.9))
+                        .foregroundStyle(Color.ensoKagit.opacity(0.9))
                         .tracking(2)
 
                     // Order-TANIKLIK (Core 5) — zirve-duyguda aidiyet: "yalnız değilsin,

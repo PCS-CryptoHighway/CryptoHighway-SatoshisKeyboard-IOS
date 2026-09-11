@@ -80,7 +80,7 @@ extension PackRevealPayload {
     /// töreninin ascHex'iyle AYNI olmak zorunda (iki tören tek renk konuşur).
     /// Kuşanmasız oyuncuda FACC15 nötr (F2.1: ikna katmanı kuşanma-şartlı olamaz).
     static func currentAccentHex() -> String {
-        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accentHex ?? "FACC15"
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accentHex ?? Color.kervanAltiniHex
     }
 
     /// Backend pack kataloğundan teslim töreni — **sunucu verisi**, elle ayna DEĞİL.

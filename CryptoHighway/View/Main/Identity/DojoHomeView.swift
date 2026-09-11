@@ -52,6 +52,11 @@ struct DojoHomeView: View {
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     @AppStorage(IdentitySet.setCompleteKey) private var setTam: Bool = false
+    /// K32 · RITUAL — zincirin görünür serveti. Kaynak TEK: TrueMind zinciri.
+    @ObservedObject private var trueMindVM = TrueMindViewModel.shared
+    /// Tören GÜNDE BİR: aynı gün ikinci girişte mühür açılmaz, durur.
+    @AppStorage("ritual.envelopeDay") private var torenGunu: String = ""
+    @State private var sigilReveal: CGFloat = 1
 
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
@@ -77,12 +82,48 @@ struct DojoHomeView: View {
 
     var body: some View {
         ZStack {
-            FocusChamberEnvironment(phase: faz, readerPresence: true)
+            // K33 — zincir KIRIKSA (streak 0) usta buz tonuna çekilir: ekran
+            // soğur. Zincir bilinmiyorsa (kapı kapalı) soğutma YOK — bilmediğini
+            // kötü haber diye göstermek sahte sinyaldir.
+            FocusChamberEnvironment(
+                phase: faz, readerPresence: true,
+                readerCold: trueMindVM.available
+                    && (trueMindVM.home?.state.streakDays ?? 1) == 0)
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: normalizeHeight(28)) {
                     baslik
+
+                    // K32 · RITUAL — kişisel mühür: her tamamlanan gün bir
+                    // çentik, her 7. gün uzun ve parlak. Ustanın önünde durur.
+                    // Zincir yoksa (0 ya da kapı kapalı) HİÇ doğmaz — boş
+                    // mühür bir vaat değil bir yalandır.
+                    if trueMindVM.available,
+                       let s = trueMindVM.home?.state.streakDays, s > 0 {
+                        RitualSigil(
+                            streak: s,
+                            accent: worn?.accent ?? .brandCyan,
+                            reveal: sigilReveal)
+                            .frame(
+                                width: normalizeWidth(96),
+                                height: normalizeWidth(96))
+                            .padding(.top, normalizeHeight(4))
+                            // Günün İLK girişi: mühür törenle açılır. DŌJŌ'nun
+                            // ekran-girişi ceremony'si BUDUR (RDL yasa 2 —
+                            // giriş başına tek tören) ve günde bir kez oynar.
+                            .onAppear {
+                                let bugun = String(Int(
+                                    Calendar.current.startOfDay(for: Date())
+                                        .timeIntervalSince1970))
+                                guard torenGunu != bugun else { return }
+                                torenGunu = bugun
+                                sigilReveal = 0
+                                RDLMotion.akici(RDLMotion.ceremony) {
+                                    sigilReveal = 1
+                                }
+                            }
+                    }
 
                     if let w = worn {
                         kusanmisOda(w)

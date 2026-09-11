@@ -128,7 +128,7 @@ private struct FounderPeakCardView: View {
                 )
                 .strokeBorder(
                     LinearGradient(
-                        colors: [Color(hex: "FACC15").opacity(0.6), Color.brandAmber.opacity(0.3)],
+                        colors: [Color.kervanAltini.opacity(0.6), Color.brandAmber.opacity(0.3)],
                         startPoint: .leading,
                         endPoint: .trailing
                     ),
@@ -171,7 +171,7 @@ private struct FounderPeakCardView: View {
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .tracking(1.2)
         }
-        .foregroundStyle(Color(hex: "FACC15"))
+        .foregroundStyle(Color.kervanAltini)
 
         Text(pack.name)
             .font(.inter(normalize(20), weight: .bold))

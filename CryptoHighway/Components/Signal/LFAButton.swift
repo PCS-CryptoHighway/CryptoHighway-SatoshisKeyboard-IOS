@@ -87,10 +87,10 @@ struct LFAButton: View {
         case ..<1_000:                     return .white
         case 1_000..<10_000:               return Color.tierAncient
         case 10_000..<100_000:             return Color.brandRed
-        case 100_000..<1_000_000:          return Color(hex: "EC4899")
+        case 100_000..<1_000_000:          return Color.comboPrimal
         case 1_000_000..<10_000_000:       return Color.tierPro
         case 10_000_000..<100_000_000:     return Color.brandPurple
-        case 100_000_000..<1_000_000_000:  return Color(hex: "FCD34D")
+        case 100_000_000..<1_000_000_000:  return Color.comboTranscendent
         default:                           return .white
         }
     }

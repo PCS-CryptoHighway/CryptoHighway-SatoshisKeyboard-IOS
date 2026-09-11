@@ -456,15 +456,15 @@ struct InstantComboView: View {
         case 10_000..<100_000:          // LEGENDARY — red intense
             return (Color.brandRed, Color.brandRed.opacity(0.45), 3)
         case 100_000..<1_000_000:       // PRIMAL — magenta
-            return (Color(hex: "EC4899"), Color(hex: "EC4899").opacity(0.45), 3)
+            return (Color.comboPrimal, Color.comboPrimal.opacity(0.45), 3)
         case 1_000_000..<10_000_000:    // MYTHIC — violet
             return (Color.tierPro, Color.tierPro.opacity(0.50), 3)
         case 10_000_000..<100_000_000:  // GODLIKE — deep purple
             return (Color.brandPurple, Color.brandPurple.opacity(0.50), 4)
         case 100_000_000..<1_000_000_000: // TRANSCENDENT — gold shimmer
-            return (Color(hex: "FCD34D"), Color(hex: "FCD34D").opacity(0.55), 4)
+            return (Color.comboTranscendent, Color.comboTranscendent.opacity(0.55), 4)
         default:                        // ABSOLUTE — white-hot + gold halo
-            return (.white, Color(hex: "FCD34D").opacity(0.60), 4)
+            return (.white, Color.comboTranscendent.opacity(0.60), 4)
         }
     }
 

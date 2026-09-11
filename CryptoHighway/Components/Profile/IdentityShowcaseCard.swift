@@ -160,12 +160,12 @@ struct IdentityShowcaseCard: View {
                                 HStack(spacing: 3) {
                                     Circle()
                                         .trim(from: 0.06, to: 0.96)
-                                        .stroke(Color(hex: "E8E0CD").opacity(0.8), lineWidth: 1.4)
+                                        .stroke(Color.ensoKagit.opacity(0.8), lineWidth: 1.4)
                                         .rotationEffect(.degrees(-60))
                                         .frame(width: normalize(9), height: normalize(9))
                                     Text("BUSHIDŌ \(bushidoCount)/5")
                                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                                        .foregroundStyle(Color(hex: "E8E0CD").opacity(0.8))
+                                        .foregroundStyle(Color.ensoKagit.opacity(0.8))
                                 }
                             }
                             if tempestCount > 0 {

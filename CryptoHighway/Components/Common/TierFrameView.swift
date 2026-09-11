@@ -140,7 +140,7 @@ struct TierFrameView<Content: View>: View {
                 Circle()
                     .trim(from: 0.06, to: 0.96)
                     .stroke(
-                        Color(hex: "E8E0CD").opacity(0.55),
+                        Color.ensoKagit.opacity(0.55),
                         style: StrokeStyle(lineWidth: max(1.5, size.dim * 0.035), lineCap: .round)
                     )
                     .rotationEffect(.degrees(-60))
