@@ -242,8 +242,16 @@ enum EffectsSettings {
     }
 
     /// FPS sayacı HUD'u — default KAPALI (diğer flag'lerin aksine opt-in).
+    ///
+    /// TANI KAPISI (2026-09-11): sayaç açılış ORTAMINDAN da açılabilir
+    /// (`CHW_FPS=1`). Sebep ölçülmüş bir tıkanıklık: perf tabanı 2026-08-22'den
+    /// beri dokuz satır BOŞ ve tek engeli "önce ayarlardan sayacı aç" adımıydı —
+    /// ölçüm aleti, ölçtüğü işi zorlaştırıyordu. Ortam değişkeni YOKSA davranış
+    /// BİREBİR eskisi (oyuncunun ayarı tek yetki); değişkeni ancak cihaza
+    /// doğrudan komut veren biri set edebilir, mağaza binary'sinde kimse.
     static var fpsCounterOn: Bool {
-        UserDefaults.standard.bool(forKey: kFPSCounter)
+        if ProcessInfo.processInfo.environment["CHW_FPS"] == "1" { return true }
+        return UserDefaults.standard.bool(forKey: kFPSCounter)
     }
 
     /// TimelineView(.animation) minimumInterval yardımcısı — fps tavanından
