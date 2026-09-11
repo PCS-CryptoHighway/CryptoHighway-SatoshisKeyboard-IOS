@@ -64,6 +64,12 @@ enum HesapKapsami {
         "dailyChallengeFirstClaimEver", "questDailyClearedDay",
         "streak.milestone.celebrated", "streak.milestone.seeded", "firstStreakEverShown",
         "pathVowLastStreak", "dojoHomeguardDate",
+        // ÇIPLAK ZİNCİR çentiği — yemin HESABA aittir, cihaza değil. Aynı
+        // telefondaki ikinci oyuncu birincinin yeminini TAŞIYAMAZ; "kimin
+        // yaptığının kaydı" kimliği değişince kayıt da değişir. Değer
+        // sunucudan yeniden iner (`RekorDefteri.sadeceInen`), yani silmek
+        // kayıp değil TAZELEMEDİR.
+        "vowBareChain",
         // Cüzdan / ustalık / rekor kütüğü
         "wallet.lastMilestone", "mastery.originStrand.v1",
         "achievement.baseline.v1", "records.baseline.v1",

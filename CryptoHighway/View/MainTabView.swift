@@ -1418,6 +1418,10 @@ struct MainTabView: View {
                     //    alınamazsa "yüzey canlandı" bir İDDİADIR. Emsal:
                     //    `friends` (2026-08-27) aynı sebeple eklenmişti.
                     //    Hiçbiri yazım tetiklemez; yalnız ekranı açar.
+                    // ÇIPLAK ZİNCİR satırı bu ekranda yaşıyor (ekipman
+                    // kartı altı · PLAY üstü) — karesi olmadan "indi"
+                    // demek bir iddia olurdu.
+                    case "equip":     router.pushLFACoreSettings()
                     case "sefer":     router.pushSefer()
                     case "dayledger": router.pushDayLedger()
                     case "recordhall": router.pushRecordHall()

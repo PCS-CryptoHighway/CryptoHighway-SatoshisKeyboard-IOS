@@ -50,6 +50,25 @@ enum RekorDefteri {
         "ceremony.firstEdge": "hasSeenFirstTriumph",
     ]
 
+    /// 🔴 TEK YÖNLÜ ANAHTARLAR — sunucudan İNER, cihazdan ÇIKMAZ.
+    ///
+    /// `esleme`deki her anahtar İKİ yönlüdür: yerel değer sunucudakinden
+    /// büyükse `seed` ucuyla YUKARI taşınır. O yol 20.46'da bilerek açıldı ve
+    /// gerekçesi ÖLÇÜLEN rekorlar içindi (zirve combo, en iyi skor) — aksi
+    /// hâlde mevcut her oyuncunun geçmişi silinirdi.
+    ///
+    /// `vow.bareChain` bir ölçüm değil bir YEMİNDİR: tek kanıtı sunucunun koşu
+    /// boyunca gördüğüdür ("Nothing to declare"). `esleme`ye konsaydı çentik
+    /// bir `UserDefaults` satırı yazılarak alınabilirdi — zorluk yaşanarak
+    /// değil BEYAN EDİLEREK kazanılmış olurdu.
+    ///
+    /// ⚠ ASIL KAPI SUNUCUDA: `user-record.service.ts` → `SUNUCU_MUHURLU`,
+    ///   `source='client'` yazımını ATIYOR. Buradaki ayrım o kapının aynası;
+    ///   istemci tarafı tek başına bir güvenlik sınırı değildir.
+    static let sadeceInen: [String: String] = [
+        "vow.bareChain": "vowBareChain",
+    ]
+
     private static let client = APIClient()
     private static var cancellables = Set<AnyCancellable>()
     /// Oturum başına tek atış — `evaluate` her token yenilemesinde koşar.
@@ -92,15 +111,22 @@ enum RekorDefteri {
         let d = UserDefaults.standard
         var tasinacak: [String: String] = [:]
 
-        for (sunucuAnahtari, cihazAnahtari) in esleme {
+        // ⚠ YERELE YAZIM TEK YERDE. İlk yazımda tek yönlü anahtarlar için
+        //   İKİNCİ bir döngü açılmıştı ve `rekor_defteri_guard` onu yakaladı:
+        //   iki yazım yeri iki kural demektir ve biri bir gün diğerinden
+        //   ayrışır. Tek yönlülük bir YAZIM farkı değil bir TAŞIMA farkıdır —
+        //   ayrım `tasinacak` dalında yaşar, `d.set` dalında değil.
+        let tumEsleme = esleme.merging(sadeceInen, uniquingKeysWith: { a, _ in a })
+        for (sunucuAnahtari, cihazAnahtari) in tumEsleme {
             let yerel = d.integer(forKey: cihazAnahtari)
             let sunucu = Int(sunucudan[sunucuAnahtari] ?? "") ?? 0
             if sunucu > yerel {
                 d.set(sunucu, forKey: cihazAnahtari)   // yeni cihaz: rekor GELDİ
-            } else if yerel > sunucu, yerel > 0 {
+            } else if yerel > sunucu, yerel > 0, sadeceInen[sunucuAnahtari] == nil {
                 tasinacak[sunucuAnahtari] = String(yerel)  // eski rekor: TAŞINIR
             }
         }
+
         guard !tasinacak.isEmpty else { return }
 
         FirebaseAuthService.shared.getTokenAsync()
@@ -125,6 +151,9 @@ enum RekorDefteri {
     /// töreni yine ikinci kez oynatırdı. Sunucu yalnız YÜKSELTİR; ağ yoksa
     /// sessizce düşer ve bir sonraki girişin tohumlaması TAŞIR (kayıp yok).
     static func bildir(cihazAnahtari: String) {
+        // Tek yönlü anahtar YUKARI gönderilmez — `esleme`de zaten yok, ama
+        // kapı ADIYLA yazılı dursun: sessiz bir yokluk bir kural değildir.
+        guard !sadeceInen.values.contains(cihazAnahtari) else { return }
         guard let sunucuAnahtari = esleme.first(where: { $0.value == cihazAnahtari })?.key else {
             return  // kapalı küme dışı → gönderilmez
         }

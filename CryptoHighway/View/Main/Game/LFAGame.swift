@@ -106,6 +106,25 @@ struct LFAGame: View {
                     .padding(.horizontal, normalizeWidth(20))
                 }
 
+                // ⛓️ ÇIPLAK ZİNCİR SATIRI (2026-09-12 · 21.17) — yemin
+                // KUŞANIMLA ilgilidir ve kuşanımın yönetildiği yer burasıdır.
+                // Oyuncu slotlarını hemen yukarıda boşaltır; satır tam o
+                // kararın yanında durup NE ANLAMA GELDİĞİNİ söyler.
+                //
+                // ⚠ CTA DEĞİL: PLAY bu ekranın tek birincil eylemi kalır.
+                //   Satır köprü satırının görsel dilini aynen kullanır ve
+                //   dokunuşu yalnız yemin notunu açar.
+                // ⚠ ÇENTİĞİ SUNUCU YAZAR: `vow.bareChain` SUNUCU MÜHÜRLÜDÜR
+                //   (`user-record.service.ts`), cihaz yalnız OKUR. Yerel
+                //   değer `RekorDefteri.sadeceInen` yoluyla iner.
+                BareChainSatiri(
+                    kusanilanSayisi: lfaVM.equippedItems.count,
+                    rozetPasifi: lfaVM.badgeSlot(forSlot: 1)?.selectedPassive,
+                    kusanilabilirSahiplik: lfaVM.availableItems.count,
+                    centikVar: UserDefaults.standard.integer(forKey: "vowBareChain") > 0
+                )
+                .padding(.horizontal, normalizeWidth(20))
+
                 // 🔗 ZİNCİR KÖPRÜSÜ B6 (2026-08-24) — TALEP-34'ün ölçülmüş
                 // kopukluğu: "(LFA(ItemTerminal(CryptoMarket))) authenticity
                 // is True Power."

@@ -1,4 +1,4 @@
-65
+66
 # 74 = 2026-09-09 (indeks:12.0) — MUAFİYET TAVANI DOĞDU.
 #
 # 🔴 NİYE: `dokunus_hissi_guard`ın başlığı "muafiyet ucuz değildir, kayda
@@ -34,3 +34,11 @@
 #   ANLATAN yorumlar, çoğu bu tavanın kendi belgesi). Yani tavan bir muafiyeti
 #   affetmedi, KENDİ SAYACINI düzeltti: cırcır kendi belgesini cezalandırıyordu
 #   ([[feedback_yorum_kodu_taklit_eder]]). Gerçek mühür sayısı 65.
+# 2026-09-12 · 65 → 66 · BareChainNotu kapatma X'i — KAPANIŞ SINIFI emsali
+#   (yukarıda 21 mühürle zaten mühürlü sınıf). Sheet aşağı kayar ve altındaki
+#   ekran geri gelir: geri bildirim GÖRSEL olarak zaten verilmiştir. Kapanışa
+#   ayrı ses/dokunuş koymak oyuncunun ZATEN gördüğü bir olayı ikinci kez
+#   duyurmak olurdu; kapanış bir kazanım değil bir çıkıştır. Satırın KENDİ
+#   kumandası mühürlü DEĞİLDİR: `playEnhanced(.select, haptic: .light)` ile
+#   sesi ve dokunuşu aynı koşuldan alır — mühür his YERİNE değil, hissin
+#   ANLAMSIZ olduğu yere konuldu.
