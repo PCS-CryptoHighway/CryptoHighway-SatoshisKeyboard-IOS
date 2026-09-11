@@ -497,7 +497,11 @@ struct HighwayPassView: View {
     }
 
     private func tollMarker(tier: Int, currentTier: Int, maxTier: Int) -> some View {
-        let isInterchange = tier % 5 == 0
+        // KAVŞAK ADIMI TEK YERDE DURUR. Buradaki `tier % 5 == 0` literali
+        // `InterchangeCore.step` ile AYNI sayıydı ve iki yerde duran bir sayı
+        // bir gün ikiye ayrılır: biri 5 kalır, öteki 6 olur ve kimse fark
+        // etmez. Karar çekirdekte, çizim burada.
+        let isInterchange = InterchangeCore.isInterchange(tier: tier)
         let isFinish = tier == maxTier
         let reached = tier <= currentTier
         // 🔴 KONUM İMLECİ (2026-08-24) — otobanda oyuncunun KENDİ yeri

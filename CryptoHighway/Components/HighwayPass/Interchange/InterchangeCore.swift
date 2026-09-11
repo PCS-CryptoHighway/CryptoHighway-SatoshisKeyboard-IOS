@@ -48,7 +48,19 @@
 
 import Foundation
 
-// ⚠️ MÜHÜRLÜ — ULAŞILAMAZ YÜZEY (2026-09-10)
+// ⚠️ MÜHÜRLÜ — KARAR ULAŞILAMAZ (2026-09-11'de DARALDI)
+//
+// Mühür KALKMADI, KAPSAMI daraldı. Çekirdeğin KARAR yüzeyi — durum
+// (`state`), rota (`InterchangeRoad`), ödeme sınıfı (`payKind`) — hâlâ
+// hiçbir yerden çağrılmıyor ve ÇAĞRILMAMALI: rota seçimi sunucunun ödül
+// yolunu gerektiriyor, o inmeden seçim sunmak tamamlanamayan bir vaat olur
+// (oyuncu çatalı görür, seçer, hiçbir şey değişmez).
+//
+// TEK CANLI ÜYE: `isInterchange(tier:)`. `HighwayPassView` her beşinci
+// gişeyi büyük çizerken artık kendi `tier % 5` literalini taşımıyor,
+// kararı buraya soruyor — sayı TEK yerde durur (nöbet Y13).
+//
+// AÇILIŞ: sunucu ödül yolu `payKind`i uygularsa karar da canlanır.
 // MÜHÜR 2026-09-10 — `InterchangeCore` kendi klasörü dışında HİÇBİR yerden
 // çağrılmıyor (nöbet Y15: dış çağrı = 0 ⇔ mühür durur). Açılış üç adımdır ve
 // üçü de bu dosyanın DIŞINDADIR: (1) sunucu `UserSeasonRoute` + sınav hükmü

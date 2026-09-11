@@ -422,11 +422,18 @@ def kosu():
     if not HIGHWAY.exists():
         ihlaller.append("Y13 · HighwayPassView.swift YOK — kavşak literali okunamadı")
     else:
-        m = re.search(r"let\s+isInterchange\s*=\s*tier\s*%\s*(\d+)\s*==\s*0", HIGHWAY.read_text(encoding="utf-8", errors="replace"))
-        if not m:
-            ihlaller.append("Y13 · HighwayPassView'da `isInterchange = tier % N == 0` literali bulunamadı")
-        elif int(m.group(1)) != adim:
-            ihlaller.append(f"Y13 · adim={adim} ama HighwayPassView `tier % {m.group(1)}` diyor")
+        hp = HIGHWAY.read_text(encoding="utf-8", errors="replace")
+        # 2026-09-11 · YASA TERSİNE DÖNDÜ VE GÜÇLENDİ. Eskiden görünümdeki
+        # `tier % N == 0` literali ARANIR ve çekirdekle EŞİT tutulurdu; bu,
+        # tek kaynak olmanın zayıf hâliydi — sayı yine iki yerde duruyor,
+        # nöbet onları her tur barıştırıyordu. Artık literal YASAK: görünüm
+        # kararı çekirdeğe SORAR. Barıştırılacak iki sayı kalmadı.
+        if re.search(r"let\s+isInterchange\s*=\s*tier\s*%\s*\d+\s*==\s*0", hp):
+            ihlaller.append("Y13 · HighwayPassView kavşak adımını KENDİ literaliyle "
+                            "hesaplıyor — `InterchangeCore.isInterchange(tier:)` çağrılmalı")
+        if "InterchangeCore.isInterchange(" not in hp:
+            ihlaller.append("Y13 · HighwayPassView `InterchangeCore.isInterchange(` "
+                            "ÇAĞIRMIYOR — kavşak adımı tek kaynaktan okunmuyor")
     if core_kod:
         m = re.search(r"static\s+let\s+step\s*=\s*(\d+)", core_kod)
         if not m:
