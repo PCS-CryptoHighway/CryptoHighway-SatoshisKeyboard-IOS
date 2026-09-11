@@ -371,6 +371,23 @@ extension Profile {
             )
             .padding(.top, normalizeHeight(12))
 
+            //MARK: KAZANIM DOLABI — her kapısı camdan.
+            // Kilitli karo soluk çizilmez, gizlenmez, "devre dışı" demez:
+            // anahtarını yazar ve seni onu kazandıracak ekrana götürür.
+            // Dolap bir mağaza değil bir TABELADIR.
+            ProfileItem(
+                itemImageName: "Logo",
+                itemTitle: LockerMetin.t("locker.subtitle"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: .constant(false),
+                section: .none,
+                onTapAction: {
+                    router.pushKazanimDolabi()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
+
             //MARK: Achievements — milestone progress teaser. Tap → grid.
             // Plan §29 retention loop: progress bar + count visible at glance.
             AchievementsTeaserCard {

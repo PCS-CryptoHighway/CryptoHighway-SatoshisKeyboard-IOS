@@ -138,6 +138,8 @@ final class MainFlowRouter: ObservableObject {
         case dayLedger
         /// KAYIT SALONU — düşüşlerinin dosyası, deseni ve seansı (21.8).
         case recordHall
+        /// KAZANIM DOLABI — her kapısı camdan, kilitli karo da anahtarını yazar (21.11).
+        case kazanimDolabi
         case coinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil)
         case purchase(tab: PurchaseTab = .subscriptions)
         case lfaCoreSettings
@@ -539,6 +541,12 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.recordHall)
     }
 
+    /// KAZANIM DOLABI — Profile › THE PROOF LOCKER. İki dokunuş.
+    func pushKazanimDolabi() {
+        triggerNavLoading()
+        activePath.append(.kazanimDolabi)
+    }
+
     func pushPurchase(tab: PurchaseTab = .subscriptions) {
         triggerNavLoading()
         activePath.append(.purchase(tab: tab))
@@ -763,6 +771,7 @@ final class MainFlowRouter: ObservableObject {
             case .quantumForge: QuantumForgeView()
             case .dayLedger: DayLedgerView()
             case .recordHall: RecordHallView()
+            case .kazanimDolabi: KazanimDolabiView()
             case .coinDetail(let symbol, let pairId, let itemId):
                 CoinDetailView(symbol: symbol, pairId: pairId, itemId: itemId)
                     .zoomVarisi(ZoomYeri.coin(symbol))   // 26.6 — Terminal kartından zoom

@@ -1,0 +1,69 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE PROOF LOCKER — bekleyen dize bloğu (EN)  ·  2026-09-11  ·  hat 21.6
+
+   ⚠ NİYE .pending: `CryptoHighway/Localization/en.lproj/Localizable.strings`
+   ve `tr.lproj/…` şu an BAŞKA HATLARCA DEĞİŞTİRİLMİŞ durumda. Çakışan bir
+   dosyaya yazmak yerine blok burada bekletiliyor; dosyanın sahibi olan tur
+   bunu OLDUĞU GİBİ append eder.
+
+   ⚠ [K] işaretli satırlar DOKTRİN DAMGASIDIR — TR dosyasında da AYNEN EN
+   kalır (çevrilmez). Nöbet (kazanim_dolabi_icerik_guard.py D9) birebir
+   denetler.
+
+   🔴 BU BLOKTA EŞİK SAYISI YOKTUR. Ne nöbet basamağı (7/30/90/365/730/1280)
+   ne de sezon HXP'si (400/1000) burada geçer. Hepsi `%d` ile gelir:
+   basamaklar `StreakTier.milestones`ten, HXP sunucunun `xpPerTier`ından.
+   Sebep ölçülmüş: uygulamada BUGÜN iki streak merdiveni yaşıyor
+   (`StreakTier.milestones` = kanonik; `AchievementsViewModel` = 3/7/30/100/365)
+   ve bu bloğa bir sayı yazmak ÜÇÜNCÜSÜNÜ doğururdu.
+
+   🔴 DEVRALINAN ADLAR BURADA YENİDEN YAZILMAZ. Rayların adı kardeş
+   hatların malıdır ve anahtarıyla çağrılır:
+       streak.how.title   "HOW STREAKS WORK"   (canlı Localizable)
+       interchange.title  "THE INTERCHANGE"    (ContentPacks/kavsak-haritasi)
+       orders.crestHall   "THE CREST HALL"     (canlı Localizable)
+       pass.title         "HIGHWAY PASS"       (canlı Localizable)
+   İkiz cümle bir dil değil bir kazadır.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── KİMLİK ───────────────────────────────────────────────────────────── */
+/* [K] */ "locker.title" = "THE PROOF LOCKER";
+/* [K] */ "locker.mantra" = "What you held, you wear. — The Reader";
+/* [K] */ "locker.rule.noSale" = "Nothing in this locker is for sale.";
+
+"locker.subtitle" = "Every door in here is glass.";
+"locker.counter" = "%1$d / %2$d PROVEN";
+
+/* ── RAY KURALLARI — karo BOŞKEN de yazılıdır ────────────────────────── */
+"locker.rail.watch.rule" = "The day is kept or it is not. Nothing in here restores a broken chain.";
+"locker.rail.interchange.rule" = "The free lane is paid in days, never in money.";
+"locker.rail.seal.rule" = "An Order takes the week, not a player. No contribution, no seal.";
+
+/* ── REÇETELER — kilitli karo kendi anahtarını YAZAR ─────────────────── */
+"locker.key.watch" = "Day %d+ unbroken";
+"locker.key.interchange" = "%1$@ · Interchange %2$d · %3$d HXP";
+"locker.key.seal.noOrder" = "Join an Order. Contribute. Let the week be theirs.";
+"locker.key.seal" = "Your Order takes the week, and you were in it.";
+"locker.key.seal.held" = "%d sealed";
+
+/* ── HÂLLER — dördüncüsü yok; "yakında" ve "son şans" bu kafeste yer bulmaz */
+"locker.state.locked" = "LOCKED";
+"locker.state.earned" = "EARNED";
+"locker.state.owned" = "OWNED";
+"locker.state.waiting" = "WAITING FOR YOU";
+
+/* ── VARIŞ — dolap bir mağaza değil bir TABELA ───────────────────────── */
+"locker.goto.watch" = "OPEN THE WATCH";
+"locker.goto.interchange" = "OPEN THE PASS";
+"locker.goto.seal" = "OPEN THE ORDER";
+
+/* ── BOŞ DURUM — boşluk DEĞİL, dürüst hâl ────────────────────────────── */
+"locker.empty.title" = "NOTHING EARNED. NOTHING HIDDEN.";
+"locker.empty.body" = "Every tile below is drawn in full and carries its own key. Read what opens it before you spend a single day.";
+
+/* ── ERİŞİLEBİLİRLİK — kilitli karo DÜĞME'dir, "devre dışı" değil ────── */
+"locker.a11y.tile" = "%1$@, %2$@, key: %3$@";
+"locker.a11y.hint" = "Opens the screen that earns it";
+
+/* ── LORE — TME tonu: zorluk bir bedel değil bir MÜLKİYET KANITI ─────── */
+"locker.lore" = "A locker is not a reward. It is the record of the days you did not break. Every door in here is glass: you can read what opens it long before you can open it. The key is never money and never luck — it is the same day, kept again.";
