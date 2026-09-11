@@ -1,0 +1,16 @@
+M0 (temiz)                                  exit=0  ✅ THE WAY IN AYAKTA — çekirdek saf · iki kapı da monteli · klavye filtreli · sahte i
+✅ MW1 · çekirdeğe SwiftUI sızar                  exit=1 (beklenen ≠0)  🔴 THE WAY IN YÜZEYİ KIRIK: 1 ihlal
+✅ MW2 · eşik görünümde çıplak                    exit=1 (beklenen ≠0)  🔴 THE WAY IN YÜZEYİ KIRIK: 1 ihlal
+✅ MW3 · yuva indeksi çıplak                      exit=1 (beklenen ≠0)  🔴 THE WAY IN YÜZEYİ KIRIK: 1 ihlal
+✅ MW4 ★ üçüncü yuva kapısı sökülür               exit=1 (beklenen ≠0)  🔴 THE WAY IN YÜZEYİ KIRIK: 1 ihlal
+✅ MW5 ★ terminal kapısı sökülür                  exit=1 (beklenen ≠0)  🔴 THE WAY IN YÜZEYİ KIRIK: 1 ihlal
+✅ MW6 · klavye filtresi kalkar                   exit=1 (beklenen ≠0)  🔴 THE WAY IN YÜZEYİ KIRIK: 1 ihlal
+✅ MW7 · sahte ilerleme sözlüğü sızar             exit=1 (beklenen ≠0)  🔴 THE WAY IN YÜZEYİ KIRIK: 1 ihlal
+✅ MW8 · geri sayım sızar                         exit=1 (beklenen ≠0)  🔴 THE WAY IN YÜZEYİ KIRIK: 1 ihlal
+✅ MW9 · mağaza kapısı eklenir                    exit=1 (beklenen ≠0)  🔴 THE WAY IN YÜZEYİ KIRIK: 1 ihlal
+✅ MW10 · ham hareket token'ı sızar               exit=1 (beklenen ≠0)  🔴 THE WAY IN YÜZEYİ KIRIK: 2 ihlal
+✅ MW11 · TR tablosundan anahtar silinir          exit=1 (beklenen ≠0)  🔴 THE WAY IN YÜZEYİ KIRIK: 1 ihlal
+✅ MW12 · çözücü AppLocale.t'ye düşer             exit=1 (beklenen ≠0)  🔴 THE WAY IN YÜZEYİ KIRIK: 1 ihlal
+✅ KONTROL · yuva ADLI kalır                      exit=0 (beklenen 0)  ✅ THE WAY IN AYAKTA — çekirdek saf · iki kapı da monteli · k
+
+GERİ → M0 exit=0 · altı dosya da bire bir: True

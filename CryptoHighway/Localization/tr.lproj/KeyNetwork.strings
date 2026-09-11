@@ -1,0 +1,43 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE WAY IN — kilit/anahtar ağı · bekleyen dize bloğu (TR) · 2026-09-11
+
+   EN tablosundaki gerekçe KANONİKTİR. Yer tutucular EN ile BİREBİR aynı
+   (%1$d %2$d · %1$@ %2$@ %3$@ · %d) — ayrışma bu depoda canlı cihazda
+   SIGSEGV üretmiş bir sınıftır (build 285, `forge.need.twoOptions`).
+
+   [K] satırı ÇEVRİLMEZ: doktrin damgası iki dilde de EN kalır.            */
+
+"wayin.title" = "GİRİŞ YOLU";
+"wayin.lede" = "Buradaki her kapı anahtarını söyler ve adımlarını sayar.";
+
+"wayin.key.label" = "ANAHTAR";
+"wayin.opens.label" = "AÇILAN";
+"wayin.count" = "%1$d/%2$d";
+
+"wayin.state.locked" = "KİLİTLİ";
+"wayin.state.open" = "AÇIK";
+
+"wayin.origin.earned" = "KAZANILDI";
+"wayin.origin.delivered" = "PLANLA TESLİM EDİLDİ";
+
+"wayin.rule.time" = "Buradaki hiçbir kilit süreyle kısalmaz. Burada hiçbir şey geri saymaz.";
+"wayin.rule.copy" = "Kazanılmış da olsa teslim edilmiş de olsa anahtar aynı kapıyı açar. Yalnız kazanılmış olan altındır.";
+"wayin.rule.read" = "Henüz tutamadığın anahtar bile yazılıdır.";
+
+/* [K] */ "wayin.mantra" = "Every door says what opens it. — The Reader";
+
+"wayin.lore" = "Okuyamadığın kapı zorluk değildir, gürültüdür. Zorluk, anahtarı üstünde açık harflerle yazılı olan ve yine de günlerini alan kapıdır. Anahtarı oku. Adımları say. Sonra arkasındakini isteyip istemediğine karar ver — antrenman o karardır.";
+
+"wayin.gate.slot.title" = "ÜÇÜNCÜ YUVA";
+"wayin.gate.slot.key" = "%d LFA eşyası tak. Her LFA eşyası sayılır.";
+"wayin.gate.slot.opens" = "Set rozeti ve pasifi.";
+"wayin.gate.slot.how" = "Eşyalar LFA'da düşer. Kervan onları Gold karşılığı listeler.";
+
+"wayin.gate.terminal.title" = "TERMİNAL KAPISI";
+"wayin.gate.terminal.key" = "Crypto yuvasına takılı bir Keyboard.";
+"wayin.gate.terminal.opens" = "Terminal'de pozisyon açmak.";
+"wayin.gate.terminal.how" = "Kervan bir tanesini %d Gold'a listeler. Günde bir zincir onu öder.";
+
+"wayin.a11y.locked" = "%1$@. Kilitli. Anahtar: %2$@. İlerleme %3$@.";
+"wayin.a11y.open" = "%1$@. Açık. Elde tutulan anahtar: %2$@.";
+"wayin.a11y.hint" = "Bu anahtarın kazanıldığı ekranı açar.";

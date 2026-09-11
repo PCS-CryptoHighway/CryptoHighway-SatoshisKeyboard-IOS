@@ -143,6 +143,12 @@ struct ActivityView: View {
                         .padding(.top, normalizeHeight(12))
 
                     LFABadgeSection()
+
+                    // THE WAY IN — üçüncü yuva kapısı, rozet bölümünün HEMEN
+                    // ALTINDA. Kilit bugün sessizdi: oyuncu üçüncü yuvanın
+                    // neden kapalı olduğunu hiçbir yerde okuyamıyordu.
+                    // Okunamayan kapı zorluk değil gürültüdür.
+                    KeyNetworkSerit(kimlik: .ucuncuYuva)
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(12))
 

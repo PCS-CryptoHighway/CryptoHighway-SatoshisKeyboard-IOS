@@ -275,6 +275,14 @@ struct CryptoView: View {
                         // ödediği basamak). Aynı sessiz lehçe; leaf kendi
                         // observe eder, CryptoView gövdesine observation
                         // EKLENMEZ. Salt okunur — hiçbir erişimi koşullamaz.
+                        // THE WAY IN — terminal kapısı, 403 duvarına
+                        // ÇARPMADAN önce. Bugüne kadar oyuncu pozisyon
+                        // açmayı deneyip sunucudan KEYBOARD_REQUIRED yiyordu;
+                        // koşul hiçbir yerde önceden yazılı değildi. Emek
+                        // harcandıktan sonra söylemek, hiç söylememenin
+                        // pahalı biçimidir.
+                        KeyNetworkSerit(kimlik: .terminal)
+
                         MarketProvenanceLine()
 
                         Color.clear.frame(height: 0).id("listAnchor")
