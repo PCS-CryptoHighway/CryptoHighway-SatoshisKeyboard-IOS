@@ -200,6 +200,31 @@ def main() -> int:
                 f"SIFIRDAN BAŞKA bir şey atanmıyor (yalnız sıfırlanıyorsa ölçüm yoktur)"
             )
 
+    # ── KOŞUL 4: TAKILMA TANIMI (17.5, 2026-09-11 — prod cebiriyle)
+    #
+    # Önceki hâl HAM GECİKMEYİ sayıyordu ve canlı veri onun bağımsız bir
+    # ölçü olmadığını gösterdi:  hitchMsPerSec ≈ (1 − fps / 120) × 1000
+    #   · minFps 18  → beklenen 850 · ÖLÇÜLEN 852,1
+    #   · minFps 105 → beklenen 125 · ÖLÇÜLEN  83,5
+    # Yani alan `minFps`in yeniden yazılmış hâliydi: `preferred: 120`
+    # istendiği için 120'nin altındaki HER kare — akıcı 60 Hz dahil — "geç"
+    # sayılıyordu ve `hitch ≤ 5 ms/s` kapısı YAPISAL OLARAK geçilemezdi.
+    #
+    # Doğru tanım: kaçırılan teslim BİR KAREDEN uzun olmalı. Aşağıdaki iki
+    # çapa o çıkarmayı çiviler; biri düşerse ölçüm sessizce eski hâline
+    # döner ve altı efekt yeniden park eder.
+    if "let kareSuresi = max(l.targetTimestamp - l.timestamp" not in hud_kod:
+        ihlaller.append(
+            f"{HUD.relative_to(ROOT)} — TAKILMA TANIMI: karenin kendi süresi ölçülmüyor "
+            "(`kareSuresi`). Bu olmadan ölçüm bir takılma değil KADANS AÇIĞI sayar."
+        )
+    if "let lateBy = (l.timestamp - prevTarget) - kareSuresi" not in hud_kod:
+        ihlaller.append(
+            f"{HUD.relative_to(ROOT)} — TAKILMA TANIMI: gecikmeden bir kare ÇIKARILMIYOR. "
+            "Ham gecikme (1 − fps/120)×1000'e eşittir; ölçüldü (852,1 ≈ 850). "
+            "Böyle bir alan `minFps`i tekrar eder ve eşiği yapısal olarak kapatır."
+        )
+
     if ihlaller:
         print(f"🔴 HITCH ÖLÇÜMÜ: {len(ihlaller)} ihlal")
         for i in ihlaller:

@@ -256,7 +256,25 @@ final class FPSMonitor: ObservableObject {
         // örneklenseydi kaçırmaların neredeyse tamamı hiç görülmezdi — hitch
         // bir ORTALAMA değil, biriktirilen bir borçtur.
         if prevTarget > 0 {
-            let lateBy = l.timestamp - prevTarget
+            // 🔴 BİR KAREYİ AŞAN KISIM BORÇTUR (17.5, 2026-09-11 · PROD CEBİRİYLE).
+            //
+            // Önceki hâl ham gecikmeyi sayıyordu ve canlı veri şunu gösterdi:
+            //     hitchMsPerSec ≈ (1 − fps / 120) × 1000
+            //     · minFps 18  → beklenen 850 · ÖLÇÜLEN 852,1
+            //     · minFps 105 → beklenen 125 · ÖLÇÜLEN  83,5
+            // Yani alan bağımsız bir takılma ölçüsü değil, `minFps`in yeniden
+            // yazılmış hâliydi. Sebep: `preferred: 120` isteniyor,
+            // `targetTimestamp` o İSTEĞE göre kuruluyor ve 120'nin altındaki
+            // her kare — TAMAMEN AKICI 60 Hz dahil — "geç" sayılıyordu.
+            //
+            // Sonucu: `hitch ≤ 5 ms/s` kapısı yapısal olarak geçilemezdi ve
+            // altı görsel efekt o kapının arkasında park etti.
+            //
+            // Doğru tanım (Apple'ın hitch tanımı da budur): kaçırılan teslim
+            // BİR KAREDEN uzun olmalı. Kararlı 60 Hz → 0 borç. 55 ms süren bir
+            // kare → 38,9 ms borç.
+            let kareSuresi = max(l.targetTimestamp - l.timestamp, 1.0 / 240.0)
+            let lateBy = (l.timestamp - prevTarget) - kareSuresi
             if lateBy > 0 {
                 let ms = lateBy * 1000
                 hitchAccumMs += ms

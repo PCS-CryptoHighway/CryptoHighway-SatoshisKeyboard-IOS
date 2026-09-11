@@ -202,3 +202,49 @@ perf_sample yok`. Yol açık, veri henüz yok.
 
 **Ve taban, ölçtüğü kadarını iddia eder:** yalnız HUD açıkken gezilen
 ekranları kapsar. Kapsanmayan ekran ölçülmemiştir — "sorun yok" değil.
+
+---
+
+## 🔴 ALET DEĞİŞTİ — 2026-09-11 (build 376) · ESKİ SAYILARLA KIYASLAMAYIN
+
+İki kusur arka arkaya bulundu ve ikincisi kapının NİYE hiç açılmadığını
+açıklıyor.
+
+### ① Takılmanın adresi prod'a hiç ulaşmıyordu (17.4)
+500 prod örneğinin 9'u adres alanını taşıyordu ve **dokuzunun da değeri
+"yok"tu** — yani alan YALNIZ takılma OLMADIĞINDA görünüyordu. Sebep sözlük
+kapısıydı (`AuthTelemetry.acceptToken`): paketlenmiş adres `'=' '/' '·'`
+taşıdığı için sessizce düşürülüyordu. Artık her yüzey kendi anahtarında
+(`hnA`/`hnAms`/`hnAn` · B · C) ve `hitchYuzeySay` "kaç ayrı yüzey" der.
+
+### ② `hitchMsPerSec` bir TAKILMA değil KADANS AÇIĞI ölçüyordu (17.5)
+Adres düzelince gelen ilk gerçek örnek ortalama gecikmeyi **3,5 ms** gösterdi
+— 120 Hz'de bir karenin bütçesi 8,33 ms. Yani "takılma" sayılanların çoğu bir
+kareyi bile geçmiyordu. Cebir canlı veriyle doğrulandı:
+
+| ekran | minFps | formülün beklediği | GERÇEKTEN ÖLÇÜLEN |
+|---|---|---|---|
+| kok/acilis | 18 | 850 | 852,1 |
+| tab.main/uzun | 105 | 125 | 83,5 |
+
+`hitchMsPerSec ≈ (1 − fps/120) × 1000`. Alan bağımsız bir ölçü değil,
+**`minFps`in yeniden yazılmış hâliydi**. Sebep: `preferredFrameRateRange`
+120 İSTİYOR, `targetTimestamp` o isteğe göre kuruluyor ve 120'nin altındaki
+her kare — **tamamen akıcı 60 Hz dahil** — "geç" sayılıyordu.
+
+**Bunun bedeli ölçülebilir:** `hitch ≤ 5 ms/s` kapısı yapısal olarak
+geçilemezdi (oyunun sürekli %99,5 oranında 120 Hz vermesi gerekirdi) ve altı
+görsel efekt o kapının arkasında park etti. Park, oyunun yavaşlığından değil
+**aletin tanımından** kapalıydı.
+
+**Yeni tanım (Apple'ın hitch tanımı):** kaçırılan teslim BİR KAREDEN uzun
+olmalı. Kararlı 60 Hz → 0 borç. 55 ms süren bir kare → 38,9 ms borç.
+Nöbet: `hitch_olcum_guard` KOŞUL 4 (iki çapa, ikisi de mutasyonla sınandı).
+
+### Ne yapılmalı
+· 376 öncesi hiçbir `hitchMsPerSec` değeri yeni eşikle kıyaslanamaz.
+· Taban YENİDEN alınır: HUD açık, 376 ile birkaç dakika gezinti.
+· `min ≥ 110` yarısı DEĞİŞMEDİ — o zaten fps'i ölçüyordu ve dürüsttü.
+
+⚠ Yeni sayıların düşük çıkması bir performans iyileşmesi DEĞİLDİR. Alet
+düzeldi; oyun aynı oyun.
