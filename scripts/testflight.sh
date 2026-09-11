@@ -250,7 +250,15 @@ NOBETLER=tools/nobetler.sh
 #   aylarca hiç görülmemişti) koşucu YİNE exit 0 verir — bu satır vermez.
 #   `|| true`: grep hiç eşleşmezse boru exit 1 verir ve `set -e` betiği
 #   öldürürdü; boşluk aşağıda AÇIKÇA kırmızıya çevrilsin diye yutuluyor.
-DISK_NOBET=$(find tools -name '*.py' -not -path '*/__pycache__/*' -exec grep -l 'sys\.exit(main())' {} + 2>/dev/null | grep -c . || true)
+# 🔴 DESEN KOŞUCUYLA BİREBİR AYNI OLMAK ZORUNDA (2026-09-11 ölçümü).
+#   Koşucu `^[^#]*sys\.exit(main())` arar — YORUMDAKİ anma nöbet saymaz.
+#   Buradaki sayım çıpasızdı ve deseni yorumda anan 9 mutasyon koşucusunu
+#   da nöbet sanıyordu (285 ≠ 294). Sonuç: kapı doğru kodu "atlanmış nöbet"
+#   ilan edip HER arşivi durduruyordu. İki sayı ancak AYNI SORUYU
+#   sorduğunda birbirini denetler; farklı soru soran iki sayı çapraz ölçüm
+#   değil kalıcı yanlış alarmdır. Bağımsızlık korunur: disk yine KENDİ
+#   taranır, koşucunun raporuna güvenilmez.
+DISK_NOBET=$(find tools -name '*.py' -not -path '*/__pycache__/*' -exec grep -l '^[^#]*sys\.exit(main())' {} + 2>/dev/null | grep -c . || true)
 [ "${DISK_NOBET:-0}" -gt 0 ] || {
   echo "🔴 VAKUM: diskte HİÇ nöbet bulunamadı (tools/**/*.py) — yol yanlış ya da dosyalar silinmiş."
   echo "   'Sıfır kırmızı' burada iyi haber DEĞİLDİR — arşiv BAŞLATILMADI"; exit 1; }
