@@ -140,6 +140,8 @@ final class MainFlowRouter: ObservableObject {
         case recordHall
         /// KAZANIM DOLABI — her kapısı camdan, kilitli karo da anahtarını yazar (21.11).
         case kazanimDolabi
+        /// SEFER — oynanmayan varlık sahadan ÇEKİLEREK getiri üretir (21.13).
+        case sefer
         case coinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil)
         case purchase(tab: PurchaseTab = .subscriptions)
         case lfaCoreSettings
@@ -547,6 +549,12 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.kazanimDolabi)
     }
 
+    /// SEFER — Profile › THE OUTBOUND. İki dokunuş.
+    func pushSefer() {
+        triggerNavLoading()
+        activePath.append(.sefer)
+    }
+
     func pushPurchase(tab: PurchaseTab = .subscriptions) {
         triggerNavLoading()
         activePath.append(.purchase(tab: tab))
@@ -772,6 +780,7 @@ final class MainFlowRouter: ObservableObject {
             case .dayLedger: DayLedgerView()
             case .recordHall: RecordHallView()
             case .kazanimDolabi: KazanimDolabiView()
+            case .sefer: SeferView()
             case .coinDetail(let symbol, let pairId, let itemId):
                 CoinDetailView(symbol: symbol, pairId: pairId, itemId: itemId)
                     .zoomVarisi(ZoomYeri.coin(symbol))   // 26.6 — Terminal kartından zoom

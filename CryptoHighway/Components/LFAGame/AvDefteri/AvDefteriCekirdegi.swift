@@ -274,18 +274,35 @@ enum MesafeHesabi {
         return satirlar.contains { $0.menzilde }
     }
 
-    /// Kısa P1X yazımı (yalnız gösterim: 2.4M · 312K · 950). Sayı üretmez, biçimler.
-    static func kisaP1x(_ deger: Int64) -> String {
-        let d = Double(max(0, deger))
-        func kirp(_ x: Double, _ ek: String) -> String {
-            let s = String(format: "%.1f", x)
-            let t = s.hasSuffix(".0") ? String(s.dropLast(2)) : s
-            return t + ek
+    /// P1X yazımı — GRUPLU ve TAM. "2,400,000" · "312,000" · "950".
+    ///
+    /// 🔴 BURADA ÖNCE BİR KISALTICI VARDI (`2.4M` · `312K`) ve iki yasayı
+    ///   birden çiğniyordu:
+    ///     · Sayı politikası (`TrueScale` künyesi · Doctrine §7b.2): bakiye,
+    ///       fiyat ve BORÇ birer FACT'tir — asla kısaltılmaz. Mesafe satırı
+    ///       "şu kadar P1X uzaktasın" der; oyuncunun yanlış bilmekten ZARAR
+    ///       GÖRECEĞİ sayı tam olanıdır.
+    ///     · Yuvarlama yönü (§7b.5): `String(format: "%.1f")` HALF-UP'tır,
+    ///       yani 2.450.000 → "2.5M". Eksik görünen bir borç oyuncunun
+    ///       LEHİNE yuvarlamadır ve tam olarak yasaklanan şey budur.
+    ///   Nöbet: `tools/numbers/para_yuzeyi_tam_rakam_guard.py` Y2 — kısaltıcı
+    ///   geri doğarsa kırmızı yanar (o nöbet bugüne dek KOŞMUYORDU; keşif
+    ///   deseni tutmadığı için süitin dışında kalmıştı).
+    ///
+    /// ⚠ `TrueScale.exact` NEDEN ÇAĞRILMIYOR: bu çekirdek BAĞIMLILIKSIZDIR ve
+    ///   tek başına derlenip koşturuluyor (`tools/av-defteri/…_sinav.swift`).
+    ///   Çıktı `TrueScale.exact` ile BİREBİR aynıdır: gruplu, kesirsiz,
+    ///   negatifi sıfıra kırpılmış. İki yazım ayrışırsa sınav kırılır.
+    static func p1xYazimi(_ deger: Int64) -> String {
+        let rakamlar = Array(String(max(0, deger)))
+        var parcalar: [String] = []
+        var i = rakamlar.count
+        while i > 3 {
+            parcalar.insert(String(rakamlar[(i - 3)..<i]), at: 0)
+            i -= 3
         }
-        if d >= 1_000_000_000 { return kirp(d / 1_000_000_000, "B") }
-        if d >= 1_000_000 { return kirp(d / 1_000_000, "M") }
-        if d >= 1_000 { return kirp(d / 1_000, "K") }
-        return String(Int64(d))
+        parcalar.insert(String(rakamlar[0..<i]), at: 0)
+        return parcalar.joined(separator: ",")
     }
 }
 

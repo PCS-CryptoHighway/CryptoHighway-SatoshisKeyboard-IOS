@@ -28,13 +28,19 @@
 //
 //  ⚠ TAP ZONE'A SIFIR TEMAS. Sefer bir ekran-dışı seçimdir (iki revert emsali).
 //
-//  🅿 PARK-UC (2026-09-10): sunucu UCU YOK — sunucu hattı saf kural + içerik +
-//    nöbet indirdi, rota/tablo/equip kilidi indirmedi. Uç yokken yüzeye
-//    bağlamak ÖLÜ VARIŞTIR; bu yüzden bu çekirdek kendi klasörü dışından
-//    ÇAĞRILMAZ ve nöbet (`tools/numbers/sefer_icerik_guard.py` Y5) bunu ölçer.
-//    Uç gelince: `SeferDonusKarti.metin(...)` → `AchievementUnlockPayload`
-//    (tek satır eşleme; `categoryColor: Color.brandCyanHex` — token → kanon hex)
-//    ve `sefer-icerik.json` `durum`/`yuzey` birlikte değişir.
+//  ✅ PARK KALKTI (2026-09-12). 2026-09-10'da bu satırda bir uç-parkı damgası
+//    duruyordu: sunucu hattı saf kuralı + içeriği + nöbeti indirmiş, UCU
+//    indirmemişti ve uç yokken yüzeye bağlamak ÖLÜ VARIŞTIR. O gün kapalı üçü
+//    bugün canlıya alındı:
+//      · `Sefer` tablosu (migration + 0_baseline),
+//      · `POST /sefer/gonder` · `GET /sefer/durum` · `POST /sefer/topla`,
+//      · equip kilidi (`equipUserItem` seferdeki parçayı 422 ile reddeder).
+//    Ödeme `applyMutationTx` üzerinden idempotenttir; kırılım GÖNDERİM anında
+//    donar. Nöbet: `tests/sefer/sefer-yolu.test.ts` 6/6 + mutasyon 5/5, prod
+//    doğrulaması `/sefer/durum` → 401 (kimliksiz) ve tablo canlı.
+//    Yüzey: `Components/Sefer/SeferView.swift` (rota `.sefer`, giriş Profile).
+//    ⚠ `sefer-icerik.json` `durum`/`yuzey` bu dosyayla BİRLİKTE değişir; nöbet
+//      (`tools/numbers/sefer_icerik_guard.py` Y5) ikisinin ayrışmasını ölçer.
 //
 //  Sınav: `tools/sefer/sefer_cekirdek_sinav.swift` (nöbet her koşumda derler
 //  ve çalıştırır; derlenmeyen çekirdek kanıt değildir).

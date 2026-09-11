@@ -14,8 +14,21 @@
     "sunucu_mutasyon": "tools/sefer/sefer_mutasyon.py → sefer-mutasyon-sonuc-2026-09-10.txt (6 mutasyon kırmızı · 1 kontrol yeşil)",
     "kural_yonu": "sunucu → iOS. Ters yönde yazım YASAK."
   },
-  "durum": "PARK-UC",
-  "yuzey": null,
+  "durum": "CANLI",
+  "yuzey": {
+    "ekran": "CryptoHighway/Components/Sefer/SeferView.swift",
+    "parcalar": [
+      "CryptoHighway/Components/Sefer/SeferMetin.swift",
+      "CryptoHighway/ViewModel/SeferViewModel.swift",
+      "CryptoHighway/Service/BackendService/SeferService.swift",
+      "CryptoHighway/Components/LFAGame/Sefer/SeferCekirdegi.swift"
+    ],
+    "rota": "MainFlowRouter `case sefer` → pushSefer()",
+    "giris": "CryptoHighway/View/Main/Profile/Profile.swift → router.pushSefer()",
+    "tablo": "CryptoHighway/Localization/{en,tr}.lproj/Sefer.strings (ayrı tablo; Localizable'da iki hat kapışıyor ve kaybeden SESSİZ oluyor)",
+    "uc": "GET /sefer/durum · POST /sefer/gonder · POST /sefer/topla (canlı 2026-09-12)",
+    "dokunus_yolu": "Profile (1) → THE OUTBOUND (2) → yol + gönderim (3)"
+  },
   "yuzey_plani": {
     "giris": "LFALaserView.swift → equipFooter'ın ALTINA ikinci bir köprü satırı: `sefer.title` (THE OUTBOUND) → router.pushSefer() (yeni rota, bağlama turunda). Pasif yüzeyin kendisi (hero · harvestCard · CLAIM) DOKUNULMAZ; sefer AYRI bir itilen ekrandır.",
     "ekran": "SeferView (yeni, bağlama turunda) — üç slot · yol seçici · kalibrasyon sayacı · sonuç bloğu",
@@ -600,7 +613,8 @@
     "pasif_karsilastirma": "12 saat pasif hasat = 18.000.000 P1X (1.500.000 × 12, DEĞİŞMEDİ). Sefer tavanı 270.000.000 = pasifin 15 katı — yalnız ÜÇ KANITI birden taşıyana (Primal + 20 gün seri + günlük 1. sıra + K3)."
   },
   "park_gerekceleri": {
-    "PARK-UC": "Sunucu UCU YOK. Sunucu hattı (48b44e5) SAF kural + içerik + nöbet indirdi: sefer.hesap.ts / sefer.icerik.ts / tests/sefer — ama rota (POST /sefer/gonder · GET /sefer/durum · POST /sefer/topla), kalıcılık (Sefer tablosu: userId · userItemId · saat · baslangic · donus · kalibrasyonBasamagi · kirilim anlık görüntüsü · claimedAt) ve equip kilidi (seferdeki parça UserItemEquipment'a yazılamaz) YOK. Uç yokken yüzeyi ekrana koymak ÖLÜ VARIŞTIR (esik_adlandirmasi_guard Y4) — bu yüzden `yuzey: null` ve pure çekirdek (SeferCekirdegi.swift) kendi klasörü dışından ÇAĞRILMAZ (nöbet Y5 bunu ölçer).",
-    "PARK-OLCUM": "Yeni geçişler (.state · .panel · .reveal) mevcut token sınıfıdır ve sürekli maliyet 0'dır; yine de taban KIRMIZI (OLCUM.md build 360) ve deponun hükmü açık: efektler yalnız cihazda önce/sonra ile iner. Bağlama turu, `perf_sample` ile önce/sonra okur; okunmadan geçiş kodu yazılmaz. Host'lara bağlanan iki an (donus-karti · kalibrasyon-basamak) ve pop (p1x-kredisi) YENİ maliyet sınıfı değildir."
+    "COZULDU-UC": "2026-09-12: sunucu yarisi indi ve CANLIYA alindi — `Sefer` tablosu (migration + 0_baseline), `POST /sefer/gonder` · `GET /sefer/durum` · `POST /sefer/topla`, odeme idempotent (`applyMutationTx`), equip kilidi (`equipUserItem` seferdeki parcayi reddeder). Prod dogrulamasi: /sefer/durum 401 (kimliksiz), Sefer tablosu canli. Nobet: tests/sefer/sefer-yolu.test.ts 6/6, mutasyon 5/5.",
+    "PARK-OLCUM": "Host'lara baglanan iki an (donus-karti · kalibrasyon-basamak) ve pop (p1x-kredisi) BEKLIYOR. Yuzey bugun yalniz tek-atis varis kullaniyor (RDLMotion.reveal) — yeni maliyet sinifi yok.",
+    "PARK-KALIBRASYON": "`kalibrasyonBasamagi` sunucuda bugun 0'da sabit: basamagi ilerleten tek sey ZINCIRDIR (`sayaciIlerletirMi`) ve o sayacin kalici yazicisi henuz yok. Uydurulmus bir basamak taban orani sisirir ve oyuncuya hak etmedigi sayiyi oder."
   }
 }

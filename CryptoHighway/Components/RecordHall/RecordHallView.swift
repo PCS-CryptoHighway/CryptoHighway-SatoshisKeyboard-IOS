@@ -74,6 +74,10 @@ struct RecordHallView: View {
                 loreBlogu
             }
             .padding(normalize(14))
+            // ALT ŞERİT AÇIKLIĞI — yüzen sekme şeridi (65) son satırı
+            // örtüyordu (ölçüm: karne/probe/dayledger.png). Ölçü
+            // `HistoryView` emsalinden; yeni sayı icat edilmedi.
+            .padding(.bottom, normalizeHeight(70))
         }
         .pageTitle(RecordHallMetin.t("recordhall.title"))
         .onAppear {

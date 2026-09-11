@@ -101,5 +101,11 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    _kod = main()
-    sys.exit(_kod)
+    # ⚠ BU SATIR BİR BİÇİM TERCİHİ DEĞİL, KEŞİF ŞARTIDIR: `tools/nobetler.sh`
+    #   nöbetleri `sys.exit(main())` desenine bakarak bulur. Burada eskiden
+    #   ara değişkenli bir kuyruk vardı (`_kod = main(); sys.exit(_kod)`) ve
+    #   desene takılmadığı için bu nöbet süitin "nöbet DEĞİL" listesindeydi:
+    #   yazılmış bir yasa hiç sorulmuyordu. (Keşfe girdiği ilk turda Y2
+    #   kırmızı yandı ve gerçek bir ihlal buldu — av defterindeki yerel K/M
+    #   kısaltıcısı.)
+    sys.exit(main())

@@ -388,6 +388,23 @@ extension Profile {
             )
             .padding(.top, normalizeHeight(12))
 
+            //MARK: SEFER — oynanmayan varlık, sahadan ÇEKİLEREK getiri üretir.
+            // Her yerleştirme aktif güçten GERÇEK bir feragat: seferdeki parça
+            // kuşanılamaz. Ne pencereyi kısaltan, ne oranı büyüten, ne slot
+            // açan bir ürün vardır.
+            ProfileItem(
+                itemImageName: "Logo",
+                itemTitle: SeferMetin.t("sefer.title"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: .constant(false),
+                section: .none,
+                onTapAction: {
+                    router.pushSefer()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
+
             //MARK: Achievements — milestone progress teaser. Tap → grid.
             // Plan §29 retention loop: progress bar + count visible at glance.
             AchievementsTeaserCard {

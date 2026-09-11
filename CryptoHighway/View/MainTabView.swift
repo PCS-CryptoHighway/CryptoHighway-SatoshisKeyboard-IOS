@@ -1412,6 +1412,17 @@ struct MainTabView: View {
                     case "primer": router.pushProfile(context: .terminal)
                     // C9 kanıt kareleri için 3 rota (2026-08-14, DEBUG-only) —
                     // emsal: plan "Dalga 5 karne rotaları: -uiProbe'a 6 satır".
+                    // 🔬 21.13 İÇERİK YÜZEYLERİ (2026-09-12) — dört yeni okuma
+                    //    yüzeyi indi ve dördünün kanıtı METİNDE kalıyordu:
+                    //    rota probe listesinde yoksa kare alınamaz, kare
+                    //    alınamazsa "yüzey canlandı" bir İDDİADIR. Emsal:
+                    //    `friends` (2026-08-27) aynı sebeple eklenmişti.
+                    //    Hiçbiri yazım tetiklemez; yalnız ekranı açar.
+                    case "sefer":     router.pushSefer()
+                    case "dayledger": router.pushDayLedger()
+                    case "recordhall": router.pushRecordHall()
+                    case "dolap":     router.pushKazanimDolabi()
+                    case "sicil":     router.pushKazanimSicili()
                     case "caravan":   router.pushTerminalCaravan()
                     case "daily":     router.pushDailyChallenge()
                     case "vip":       router.pushVipStatus()

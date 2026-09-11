@@ -18,7 +18,7 @@ Denetlediği yüzey:
   CryptoHighway/Components/LFAGame/Sefer/*.swift        (saf çekirdek — SwiftUI yok)
   tools/sefer/sefer_cekirdek_sinav.swift                (çekirdeğin ÇALIŞAN sınavı)
   CryptoHighway/**/*.swift                              (dış çağrı · kaçak anahtar)
-  CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings (canlı tablo)
+  CryptoHighway/Localization/{en,tr}.lproj/Sefer.strings (canlı tablo)
   <sunucu>/src/features/sefer/sefer.icerik.ts           (TEK GERÇEK KAYNAK — metin + sayı)
   <sunucu>/src/features/sefer/sefer.hesap.ts · tycoon.service.ts · kazanim.ts
   <sunucu>/tests/sefer/*.test.ts · tools/sefer/sefer-mutasyon-sonuc-*.txt (iddia ≡ kanıt)
@@ -233,7 +233,13 @@ HOST_TIPLERI = {
 DIZE_DESENI = re.compile(
     r'^\s*(?:/\*\s*(?P<muhur>\[K\])\s*\*/\s*)?"(?P<anahtar>[^"]+)"\s*=\s*"(?P<deger>(?:[^"\\]|\\.)*)"\s*;'
 )
-CANLI_DIZE = re.compile(r'^\s*"(?P<anahtar>[^"]+)"\s*=\s*"(?P<deger>(?:[^"\\]|\\.)*)"\s*;')
+# ⚠ SATIR BAŞINDAKİ BLOK YORUMU BİR YORUM DEĞİL BİR MÜHÜRDÜR:
+#   `/* [K] */ "sefer.mantra" = "…";` biçimi bu depoda [K] damgasının kanonik
+#   yazımıdır (emsal: Kunye.strings · RecordHall.strings) ve NSBundle onu
+#   CANLI okur. Desen onu atlamazsa mühürlü satır "yok" sanılır — ilk yazımda
+#   tam bu oldu ve üç mantra kayıp göründü.
+CANLI_DIZE = re.compile(
+    r'^\s*(?:/\*[^\n]*?\*/\s*)?"(?P<anahtar>[^"]+)"\s*=\s*"(?P<deger>(?:[^"\\]|\\.)*)"\s*;')
 
 
 # ─── yardımcılar ─────────────────────────────────────────────────────────────
@@ -664,11 +670,26 @@ def kosu():
             ihlaller.append(f"Y5 · çekirdek `{durum}` işaretini taşımıyor — mühür ile JSON ayrışıyor")
         if not parkli and "🅿 PARK" in cg:
             ihlaller.append("Y5 · sistem canlı ama çekirdekte bayat PARK işareti duruyor")
+    # 🔴 CANLI TABLO `Sefer.strings` (2026-09-12). `Localizable.strings` iki
+    #    dilde de kardeş hatların elinde ve orada kapışan iki hattan kaybeden
+    #    SESSİZ oluyor (26 anahtar iz bırakmadan kayboldu). O günden beri her
+    #    yüzey KENDİ tablosunu taşıyor. Yasa gevşemedi — bakılan dosya değişti;
+    #    dizelerin CANLI olması ve EN/TR birebir eşleşmesi hâlâ şart.
     for dil in ("en", "tr"):
-        canli = canli_dizin / f"{dil}.lproj/Localizable.strings"
+        canli = canli_dizin / f"{dil}.lproj/Sefer.strings"
+        eski_tablo = canli_dizin / f"{dil}.lproj/Localizable.strings"
         if not canli.exists():
             ihlaller.append(f"Y5 · canlı {dil.upper()} tablosu YOK: {canli}")
             continue
+        # İKİ TABLO İKİ GERÇEK: `sefer.` anahtarı Localizable'da DOĞMAMALI.
+        if eski_tablo.exists():
+            for satir in oku(eski_tablo).splitlines():
+                m = CANLI_DIZE.match(satir)
+                if m and m.group("anahtar").startswith("sefer."):
+                    ihlaller.append(
+                        f"Y5 · `sefer.` anahtarı Localizable.strings ({dil.upper()}) içinde "
+                        "de var — iki tablo iki gerçek demektir")
+                    break
         canli_sefer = {}
         for satir in oku(canli).splitlines():
             m = CANLI_DIZE.match(satir)

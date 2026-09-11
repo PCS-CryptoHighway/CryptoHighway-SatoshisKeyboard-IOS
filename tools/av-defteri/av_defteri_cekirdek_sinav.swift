@@ -95,11 +95,16 @@ enum AvDefteriCekirdekSinavi {
         iddia(MesafeHesabi.menzildeMi(relic, satirlar: relicSatirlar) == false, "relic uzak → menzilde değil")
         let relicMenzil = MesafeHesabi.hedefIcin(relic, enUcuzIlanP1x: 100, bakiyeP1x: 100, gunlukSira: 40, bugunTamamlananZincir: 0)
         iddia(MesafeHesabi.menzildeMi(relic, satirlar: relicMenzil) == true, "kervan karşılandı → menzilde")
-        iddia(MesafeHesabi.kisaP1x(2_400_000) == "2.4M", "2.4M yazımı")
-        iddia(MesafeHesabi.kisaP1x(312_000) == "312K", "312K yazımı")
-        iddia(MesafeHesabi.kisaP1x(950) == "950", "950 yazımı")
-        iddia(MesafeHesabi.kisaP1x(1_000_000) == "1M", "1M yazımı (.0 kırpılır)")
-        iddia(MesafeHesabi.kisaP1x(-5) == "0", "negatif → 0")
+        // PARA KISALTILMAZ — eski sınav "2.4M" bekliyordu ve o beklenti
+        // yasanın kendisini sınıyordu (bkz. `p1xYazimi` künyesi).
+        iddia(MesafeHesabi.p1xYazimi(2_400_000) == "2,400,000", "milyon gruplu")
+        iddia(MesafeHesabi.p1xYazimi(312_000) == "312,000", "yüz bin gruplu")
+        iddia(MesafeHesabi.p1xYazimi(950) == "950", "üç basamak ayraçsız")
+        iddia(MesafeHesabi.p1xYazimi(1_000) == "1,000", "dört basamakta ilk ayraç")
+        // 🔴 YUVARLAMA YÖNÜ: kısaltıcı bunu "2.5M" yazıyordu — borcu EKSİK
+        //    gösteren, yani oyuncunun LEHİNE bir yuvarlama.
+        iddia(MesafeHesabi.p1xYazimi(2_450_000) == "2,450,000", "yuvarlama yok")
+        iddia(MesafeHesabi.p1xYazimi(-5) == "0", "negatif → 0")
 
         // ── KURAL 4 · PAKET sayaçsız ────────────────────────────────────────
         iddia(HedefTuru.nakitPaket.ilerlemeCubuguVarMi == false, "paket: çubuk yok")
