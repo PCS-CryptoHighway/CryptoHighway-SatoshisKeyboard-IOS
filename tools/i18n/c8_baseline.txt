@@ -1,4 +1,4 @@
-105
+106
 # ulasilabilir: 49
 # hedef: 74 · tarih: 2026-10-31
 # strings_doctor C8 tabanı — ham Text("nesir") sayısı.
@@ -81,3 +81,8 @@
 # 2026-09-10 · MANDAL: taban 109 → 108 — strings_doctor otomatik kilitledi [agac: kirli].
 # 2026-09-10 · MANDAL: taban 108 → 106 — strings_doctor otomatik kilitledi [agac: kirli].
 # 2026-09-11 · MANDAL: taban 106 → 105 — strings_doctor otomatik kilitledi [agac: temiz].
+# 2026-09-11 · 105 → 106 · ANATOMİ SÖKÜLDÜ. Taban 106'dan 105'e, omurga inişinin
+#   `MainTabView`i bir ham cümleyi anahtarladığı için düşmüştü. Reader kararıyla
+#   o kabuk eski canlı hâline döndü ve cümle de onunla döndü. Bu bir mandal
+#   GEVŞETMESİ DEĞİL, kaldırılan kodun tabanını geri vermesidir; 363'teki değer
+#   zaten 106'ydı ve borç o gün neyse bugün de o.

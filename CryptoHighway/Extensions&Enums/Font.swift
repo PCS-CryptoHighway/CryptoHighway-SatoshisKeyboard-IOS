@@ -14,7 +14,7 @@ extension Font {
     /// Dynamic Type ile ÖLÇEKLENEN Inter (anayasa R12 'Dynamic Type desteklenmeli').
     /// `inter()` sabit puntodur ve `dinamik_tip_guard` onu borç sayar; yeni metin BUNU kullanır:
     /// `size` tasarım puntosu, `relativeTo` oyuncunun "Daha Büyük Metin" ayarıyla büyüyen stil.
-    /// İlk kullanıcı: omurga inişi (EV · HalkaBar · EscMedallion · EVProbeCover, 2026-09-11).
+    /// Yeni metin BUNU kullanır; `inter()` sabit puntodur ve borç sayılır.
     static func interOlcekli(_ size: CGFloat, relativeTo style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
         return .custom(interAdi(weight), size: size, relativeTo: style)
     }

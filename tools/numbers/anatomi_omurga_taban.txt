@@ -1,3 +1,0 @@
-# ANATOMİ OMURGA MANDALI — halkasız navigasyonel yüzey sayısı.
-# İlk ölçüm 2026-09-10. Yalnız DÜŞER; düşünce aynı commit'te buraya işlenir.
-105

@@ -9,20 +9,11 @@ import Combine
 import SwiftUI
 
 enum BottomTab: Equatable, Hashable {
-    case ev      // KÖK — uygulama burada açılır (A.3). Vitrin'in flip karşılığı.
-    case activity // VİTRİN — EV'in öteki yüzü; tek tuş ikisi arasında çevirir.
+    case activity
     case lfa     // Main-Navigator merkez tab — oyunun kalbi (LFAPlayView)
     case main    // Terminal — en sağda
     case pro
     case streak
-
-    /// 🔴 İNİŞ YÜZEYİ — TEK KAYNAK.
-    /// Hem görünen sekme (`MainTabView.selectedTab`) hem yönlendiricinin yığın
-    /// seçicisi (`MainFlowRouter.activeTab` / `selectedBottomTab`) BURADAN doğar.
-    /// İkisi ayrı ayrı yazıldığında oyuncu EV'e bakarken Terminal'in görünmeyen
-    /// yığınına itiyordu (gerekçe: `MainFlowRouter.activeTab` başlığı).
-    /// `iniş_tek_kaynak_guard` bu üç yerin ayrışmasını kırmızıya çevirir.
-    static let landing: BottomTab = .ev
 }
 
 enum PageContext: String, CaseIterable, Equatable {
@@ -208,61 +199,7 @@ struct MainTabView: View {
     /// kez açtığında onAppear bu değeri BİR defalık `.streak`e (LFAPlayView)
     /// çevirir (firstSessionLanded exactly-once). 2. oturumdan itibaren `.main`
     /// korunur; tab bar ile çıkış her an serbest — zorlama huni yok.
-    /// A.3 — VARSAYILAN İNİŞ ARTIK EV. Eski değer `.main` (Terminal) idi:
-    /// oyuncu doğrudan mağazanın ortasına düşüyordu. Yeni anatomide uygulama
-    /// EŞİKTE açılır; odalara EV'den inilir.
-    /// Değer ELLE yazılmaz — `BottomTab.landing` tek kaynaktır (bkz. oradaki
-    /// gerekçe: iki yerde ayrı yazılınca oyuncu görünmeyen yığına itiyordu).
-    /// 🔴 GÖRÜNEN YÜZEY TEK KAYNAKTAN OKUNUR — `router.selectedBottomTab`.
-    ///
-    /// KAPATILAN KUSUR (2026-08-30, ölçümle bulundu): burada ayrıca bir
-    /// `@State selectedTab` kopyası vardı. Tuşlar BASILIYOR, eylemler
-    /// KOŞUYOR (paylaşılan nesneye yazılan iz bunu kanıtladı) ama
-    /// `selectedTab = hedef` yazısı TUTMUYORDU — ekran değişmiyordu.
-    /// Bütün gün "tuşlar çalışmıyor" diye kovalanan şey buydu: yazı,
-    /// görünümün yaşamayan bir kopyasına gidiyordu.
-    ///
-    /// Çözüm kopyayı KALDIRMAK: yüzey bilgisi zaten yönlendiricinin malı
-    /// (`activeTab` yığını seçer, `selectedBottomTab` görüneni söyler).
-    /// İki yerde tutmak, bugün üç ayrı kusurun kaynağıydı.
-    private var selectedTab: BottomTab { router.selectedBottomTab }
-
-    /// TEST KANCASI (DEBUG) — `-inis oda|terminal|market|vitrin`.
-    /// Aletin kör olmadığını kanıtlamak için oyunun KENDİ tuşuna basmak
-    /// gerekiyor, o da bir odada. Üretim yolu değişmez.
-    static func inisYuzeyi() -> BottomTab {
-#if DEBUG
-        let a = ProcessInfo.processInfo.arguments
-        if let i = a.firstIndex(of: "-inis"), a.indices.contains(i + 1) {
-            switch a[i + 1] {
-            case "oda": return .streak
-            case "terminal": return .main
-            case "market": return .pro
-            case "vitrin": return .activity
-            default: break
-            }
-        }
-#endif
-        return .landing
-    }
-
-    /// Yüzeyi DEĞİŞTİR — tek kapı. Yığın seçici ile görünen yüzey birlikte yazılır.
-    private func yuzeyYaz(_ t: BottomTab) {
-        router.activeTab = t
-        router.selectedBottomTab = t
-    }
-#if DEBUG
-    /// A.1 KANIT KAPISI (DEBUG-only) — `-uiProbe ev` ile EV ekranı tam ekran
-    /// açılır. Üretim yolu DEĞİŞMEZ: EV'in gerçek rotası ve varsayılan iniş
-    /// A.3'ün işi. Bu kapı yalnız "ekran gerçekten çiziliyor mu" sorusunu
-    /// SAYIYLA değil GÖZLE cevaplamak için var (probe izi doktrini: bir rota
-    /// sessizce çalışmadığında kare PERDE gösterir — aletin en pahalı yalanı).
-    @State private var evProbe: Bool = false
-#endif
-    /// A.2 — DŌJŌ KİLİDİ. Basılı tut ile açılır/kapanır. Açıkken tuş ve
-    /// kaydırma gezinme YAPMAZ: oyuncu odaya kapanmıştır. Kaza önlemi değil,
-    /// TAAHHÜTtür (TME'nin navigasyona işlenmiş hâli).
-    @State private var dojoLocked: Bool = false
+    @State private var selectedTab: BottomTab = .main
     @State private var lastTabTapTime: Date = .distantPast
     @State private var lastTappedTab: BottomTab? = nil
 
@@ -288,15 +225,11 @@ struct MainTabView: View {
     /// erişim korunur. Tab bar 2 tab gözükür: [LFA (eski Streak) | Terminal].
     /// Pro post-launch v1.1 açılınca 3. tab olarak sağa girer.
     private let showLfaTab = false
-    // `showActivityTab = false` sabiti SİLİNDİ (omurga inişi, 2026-09-11): VİTRİN (Activity)
-    // artık EV'in öteki yüzü olarak KAYITLI bir sekme (`.tag(BottomTab.activity)`, tek tuşla
-    // geçilir). Sabit kalsaydı L2 eşik nöbeti haklı olarak "kapalı sekmeye rota" derdi —
-    // bayat bir bayrak, açık bir kapıyı kapalı gösteriyordu.
-
-    /// TALEP-50 çivisi (tab_gorunurluk_guard): Activity bir SEKME ÇUBUĞU DÜĞMESİ değildir — 5-buton
-    /// denemesi Reader kararıyla geri alındı. Omurga inişinde (2026-09-11) çubuk zaten ÇİZİLMİYOR (A.2);
-    /// VİTRİN, EV'in öteki yüzü olarak `.tag(BottomTab.activity)` ile KAYITLI ve tek tuşla geçilir.
-    /// Bayrak `false` kalır (düğme yok); kapalılığı L2 eşik nöbeti bayraktan değil KAYITTAN okur.
+    /// 2026-05-02 — Önceden Activity sol-en-sol tab'dı; user direktifi
+    /// (yeni): "EN SOLDA LFA gelecek; LFA'dayken LFA'ya tıklayınca Activity
+    /// ekranı açılacak." Activity tab'ı bar'dan kalkar, LFA (showStreakTab)
+    /// sol-en-sol kalır, double-tap → pushActivity. Activity hala
+    /// Side-Navigator destination ve LFA double-tap üzerinden erişilebilir.
     private let showActivityTab = false
 
     // Streak tab: günde en az 1 LFA Chain Complete = 1 streak.
@@ -376,7 +309,6 @@ struct MainTabView: View {
                     // bu dallar bugün erişilemez. SİLİNMEDİ: 5-buton denemesi
                     // (`0d55508`→revert) sekmeleri geri getirirse dallar hazır;
                     // o gün pushActivity iki-ev dersi (fc047e0) da geri gelir.
-                    case .ev: return router.evPath.isEmpty
                     case .activity: return router.activityPath.isEmpty
                     case .lfa: return router.lfaPath.isEmpty
                     case .main: return router.mainPath.isEmpty
@@ -396,132 +328,13 @@ struct MainTabView: View {
                 } else {
                     SFXManager.shared.playEnhanced(ActionSound.tab)
                     AnalyticsManager.shared.track("screen_view", props: ["tab": String(describing: newTab)])
-                    yuzeyYaz(newTab)
+                    selectedTab = newTab
                     router.activeTab = newTab
                     router.selectedBottomTab = newTab
                     router.popToRoot()
                 }
             }
         )
-    }
-
-    // MARK: - A.2 · ESC KURALI
-
-    /// TEK TUŞ — BAS. İşlevi asla değişmez:
-    ///   · EV'de değilsen  → EV'e döner (hangi odada olursan ol).
-    ///   · EV'deysen       → VİTRİN'e çevirir.
-    ///   · Zaten o kökteysen ve yığın doluysa → köke kadar çıkar (yenile).
-    /// Kilitliyken hiçbir şey yapmaz. Reddedişin SESİ ve HİSSİ madalyonun kendi
-    /// gövdesindedir — bu fonksiyon yalnız GEZİNMEden sorumludur.
-    ///
-    /// ÜÇ DUYUNUN TAMAMI NİYE BİLEŞENDE: `MainTabView` içinde haptikli bir ses
-    /// çağrısı bulundurmak, ±24 satır ötedeki MÜHÜRLÜ haptiksiz sekme sesini
-    /// (`ActionSound.tab`) nöbetin gözünde "artık haptikli" gösteriyordu — o mühür
-    /// bilinçli bir karardır ("şerit titremez"). Hissi dokunulan yere taşımak
-    /// hem mührü korur hem doğru sınırı çizer: bileşen HİSSİ, kök GEZİNMEYİ tutar.
-    private func escTapped() {
-        guard !dojoLocked else { return }
-
-        let hedef: BottomTab = (selectedTab == .ev) ? .activity : .ev
-
-        if selectedTab == hedef {
-            // Aynı yüzeydeyiz — yığını köke çek (başa kaydır/yenile).
-            router.popToRoot()
-            return
-        }
-
-        // Odadan çıkarken o odanın yığını KÖKE çekilir: geri dönüldüğünde
-        // oyuncu yarım kalmış bir derinliğin ortasında uyanmaz.
-        router.popToRoot()
-        yuzeyYaz(hedef)
-        AnalyticsManager.shared.track("screen_view", props: ["tab": String(describing: hedef)])
-    }
-
-    /// TEK TUŞ — BASILI TUT. DŌJŌ KİLİDİ'ni çevirir.
-    /// Kilidin sesi/hissi de madalyonda (yukarıdaki gerekçe); burada yalnız hâl.
-    private func toggleDojoLock() {
-        withAnimation(RDLMotion.honest(RDLMotion.state, travel: false)) {
-            dojoLocked.toggle()
-        }
-    }
-
-    // MARK: - MATRUŞKA — halkalar arası geçiş
-    //
-    // NİYE `NavigationStack` PUSH'U DEĞİL, YÜZEY GEÇİŞİ:
-    // Odalar (LFA · Terminal · Market) canlı oyunda ZATEN ayrı yüzeyler olarak
-    // yaşıyor ve o geçiş yolu ÇALIŞIYOR (tek tuş de aynı yolu kullanıyor).
-    // Matruşkanın vaadi "geri bir üst halkaya çıkar"dır; bunu yüzey sırasıyla
-    // vermek, çalışan bir mekanizmanın üstüne kurmak demek. Yığın push'una
-    // geçiş ayrı bir adımdır ve odaların gövdesine dokunmayı gerektirir.
-
-    /// Halka sırası — dıştan içe. EV kök, sonra üç oda.
-    private static let halkalar: [BottomTab] = [.ev, .streak, .main, .pro]
-
-    private func halkaAdi(_ t: BottomTab) -> String {
-        switch t {
-        case .ev: return "EV"
-        case .streak, .lfa: return "ODA"
-        case .main: return "TERMINAL"
-        case .pro: return "MARKET"
-        case .activity: return "VİTRİN"
-        }
-    }
-
-    /// O yüzeyin üst barı ne göstersin? EV ve VİTRİN bar taşımaz.
-    private func halkaBilgisi(_ t: BottomTab) -> (ust: String?, alt: String?, baslik: String)? {
-        guard let i = Self.halkalar.firstIndex(of: t), i > 0 else { return nil }
-        let ust = halkaAdi(Self.halkalar[i - 1])
-        // TERMİNAL'in alt kapısı ÜST BARDA DEĞİL, altta (CRYPTOMARKET barı).
-        let alt: String? = (t == .main) ? nil
-            : (i + 1 < Self.halkalar.count ? halkaAdi(Self.halkalar[i + 1]) : "PRO")
-        return (ust, alt, halkaAdi(t))
-    }
-
-    /// Bir halka YUKARI (geri) — matruşka katman katman çıkar, atlama yok.
-    private func halkaYukari() {
-        guard let i = Self.halkalar.firstIndex(of: selectedTab), i > 0 else { return }
-        yuzeyeGec(Self.halkalar[i - 1])
-    }
-
-    /// Bir halka AŞAĞI (ileri).
-    private func halkaAsagi() {
-        guard let i = Self.halkalar.firstIndex(of: selectedTab),
-              i + 1 < Self.halkalar.count else { return }
-        yuzeyeGec(Self.halkalar[i + 1])
-    }
-
-    /// Yüzey geçişi — üçlü BİRLİKTE yazılır (görünen sekme, yığın seçici, yayın).
-    /// Ayrı yazmak, ekranın bir yüzeyi gösterip itmelerin başka yığına gitmesine
-    /// yol açıyordu; o kusurun bedeli ödendi.
-    func yuzeyeGec(_ hedef: BottomTab) {
-        guard !dojoLocked else { return }
-        guard selectedTab != hedef else { return }
-        router.popToRoot()
-        yuzeyYaz(hedef)
-        AnalyticsManager.shared.track("screen_view", props: ["tab": String(describing: hedef)])
-    }
-
-    /// Odanın kendi ağacına takılacak halka barı.
-    @ViewBuilder
-    func halkaBariIcin(_ yuzey: BottomTab) -> some View {
-        if let h = halkaBilgisi(yuzey) {
-            HalkaBar(
-                ustHalka: h.ust, altHalka: h.alt, baslik: h.baslik,
-                onGeri: { yuzeyeGec(birUst(yuzey)) },
-                onIleri: { yuzeyeGec(birAlt(yuzey)) }
-            )
-        }
-    }
-
-    private func birUst(_ t: BottomTab) -> BottomTab {
-        guard let i = Self.halkalar.firstIndex(of: t), i > 0 else { return .ev }
-        return Self.halkalar[i - 1]
-    }
-
-    private func birAlt(_ t: BottomTab) -> BottomTab {
-        guard let i = Self.halkalar.firstIndex(of: t),
-              i + 1 < Self.halkalar.count else { return t }
-        return Self.halkalar[i + 1]
     }
 
     /// Same-tab tap actions
@@ -536,11 +349,6 @@ struct MainTabView: View {
             coachSecondTapToken += 1
         }
         switch tab {
-        case .ev:
-            // EV'in derinliği YOKTUR — eşiktir. İkinci dokunuş bir yere daha
-            // götürmez; oyunun kendisi kartın içindedir (InstantComboView).
-            // Boş dal bilinçli: burada bir şey yapmak EV'i dashboard'laştırır.
-            break
         case .activity:
             showSidebar = true
         case .lfa:
@@ -572,53 +380,12 @@ struct MainTabView: View {
         }
     }
 
-    /// ODALARIN yığın taşıyıcısı. EV burada DEĞİL — gerekçe yukarıda.
-    /// 7.20 — yüzey (EV ya da TabView) + kabuk şeridi, DİKEY kardeş: sayfa şeridin
-    /// üstünde biter. `openSidebar` kapaması yüzeye uygulanır (şeride değil).
-    @ViewBuilder
-    private var yuzeyVeSerit: some View {
-        VStack(spacing: 0) {
-            YuzeyKabi {
-                if router.selectedBottomTab == .ev {
-                    // EV artık İTMİYOR — matruşkanın halkaları YÜZEY GEÇİŞİYLE
-                    // dolaşılıyor (oyunun zaten çalışan yolu). Bu yüzden EV'in
-                    // kendi yığın kabı ve tam-kaydırma sarmalayıcısı KALDIRILDI:
-                    // ölçüldü, o iki sarmalayıcı EV'in tuşlarını sağırlaştırıyordu
-                    // (sarmalayıcısız `TAP=1`, sarmalayıcılı `TAP=0`).
-                    // Çekmece/zil gibi İTEN yüzeyler kendi köklerinde açılır.
-                    EVView(showSidebar: $showSidebar,
-                           onOdayaGir: { yuzeyeGec(.streak) })
-                } else {
-                    tabGovdesi
-                }
-            }
-            .environment(\.openSidebar, { showSidebar = true })
-
-            // TEK TUŞ + MARKET KAPISI — yüzeyin altında GERÇEK kardeş.
-                AltSerit(
-                    yuzey: router.selectedBottomTab,
-                    locked: dojoLocked,
-                    dimmed: disableTabSwipe,
-                    onMarket: { yuzeyeGec(.pro) },
-                    onEsc: { escTapped() },
-                    onHold: { toggleDojoLock() }
-                )
-        }
-    }
-
-    @ViewBuilder
-    private var tabGovdesi: some View {
-        // 🔴 SEÇİM DOĞRUDAN YÖNLENDİRİCİYE BAĞLI (2026-09-04, ölçüldü): eski
-        // `Binding(get:set:)` ile programatik geçiş bazen UYGULANMIYORDU —
-        // router `.main` yazıldı, kök yeniden değerlendirildi, TabView LFA'da
-        // kaldı (⑤/④ iki koşuda da; ③ aynı adımla geçti). `$router.x`
-        // yönlendiricinin yayınlanan alanına bağlı gerçek bir Binding'dir.
-        // `activeTab` senkronu kökteki `.onChange(of: router.selectedBottomTab)`
-        // (08-12 dersi) ile ZATEN yapılıyor; burada ikinci bir kopya yok.
-        // Eski setter'ın çift-dokunuş/aynı-sekme-başa-sar davranışı YALNIZ
-        // sekme çubuğu tıklamasında vardı; çubuk anatomide çizilmeyecek (A.2).
-        TabView(selection: $router.selectedBottomTab) {
-
+    var body: some View {
+        ZStack {
+            // Main-Navigator 3 tab order: Streak (left) → LFA (center) → Terminal (right).
+            // Activity Side-Navigator'ın en üstünde (push destination); Pro post-launch açılır.
+            // Tab bar oyunun her yerinde aktif kalır (`.toolbar(.visible, for: .tabBar)`).
+            TabView(selection: tabBinding) {
                 // MARK: - ACTIVITY (LEFT-MOST) — Plan §61 (2026-05-02) user
                 // direktifi: "Main-Navigator'un soluna basınca Activity
                 // sayfası açılacak." Oyuncunun "bana ait" hub sayfası
@@ -640,39 +407,51 @@ struct MainTabView: View {
                 // LFA = oyun (Laser Focus Again). Tab tap → LFAPlayView.
                 // LFAGame (Equipment) Sidebar > Try-Train > "LFA Equipment"
                 // link'inden erişilir. StreakHubView (Hub) Sidebar > "LFA Hub".
-                NavigationStack(path: $router.streakPath) {
-                    LFAPlayView()
-                        .halkaBariyle(.streak, self)
-                        .ekranKimligi("oda.root")
-                        .withRouterDestinations(router: router)
-                        .enableFullSwipeBack()
+                if showStreakTab {
+                    NavigationStack(path: $router.streakPath) {
+                        LFAPlayView()
+                            .withRouterDestinations(router: router)
+                            .enableFullSwipeBack()
+                    }
+                    .toolbar(.visible, for: .tabBar)
+                    .tabItem {
+                        Image(uiImage: Self.tabSymbolImage("scope"))
+                        Text("LFA")
+                    }
+                    // PULSE — görünür tüketici. Öncelik activityPulseText'in
+                    // İÇİNDE ve TERSİNE ÇEVRİLMİŞ durumda: claim sayısı varsa
+                    // SAYI (ödül), yoksa streak "!" (görev). Dönen oyuncu artık
+                    // önce "beni bekleyen var"ı görür.
+                    .badge(activityPulseText)
+                    .tag(BottomTab.streak)
                 }
-                .toolbar(.hidden, for: .tabBar)   // A.2: çubuk ÇİZİLMEZ (d9095292 bisect'te .visible bırakmıştı; ölçüldü: madalyonun dokunuşunu çalıyordu)
-                .tabItem {
-                    Image(uiImage: Self.tabSymbolImage("scope"))
-                    Text("LFA")
-                }
-                // PULSE — görünür tüketici. Öncelik activityPulseText'in
-                // İÇİNDE ve TERSİNE ÇEVRİLMİŞ durumda: claim sayısı varsa
-                // SAYI (ödül), yoksa streak "!" (görev). Dönen oyuncu artık
-                // önce "beni bekleyen var"ı görür.
-                .badge(activityPulseText)
-                .tag(BottomTab.streak)
+
                 // MARK: - LFA dedicated tap tab — Plan §44'te tab bar'dan
                 // kaldırıldı. LFAPlayView destination router'da kalır,
                 // Side-Navigator + StreakHub Play CTA ile push edilir.
                 // showLfaTab = false default; flag bırakıldı çünkü post-launch
                 // re-enable kolay olsun.
+                if showLfaTab {
+                    NavigationStack(path: $router.lfaPath) {
+                        LFAPlayView()
+                            .withRouterDestinations(router: router)
+                            .enableFullSwipeBack()
+                    }
+                    .toolbar(.visible, for: .tabBar)
+                    .tabItem {
+                        Image(uiImage: Self.tabSymbolImage("scope"))
+                        Text("LFA Play")
+                    }
+                    .tag(BottomTab.lfa)
+                }
 
                 // MARK: - TERMINAL (CENTER) — marketplace, purchase, intel
                 NavigationStack(path: $router.mainPath) {
                     NewTerminalView()
-                        .halkaBariyle(.main, self)
-                        .ekranKimligi("terminal.root")
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
-                .toolbar(.hidden, for: .tabBar)   // A.2: çubuk ÇİZİLMEZ (d9095292 bisect'te .visible bırakmıştı; ölçüldü: madalyonun dokunuşunu çalıyordu)
+                .toolbar(.visible, for: .tabBar)
                 .tabItem {
                     Image(uiImage: Self.tabSymbolImage("arrow.up.arrow.down"))
                     Text("Terminal")
@@ -683,130 +462,73 @@ struct MainTabView: View {
                 // (2026-04-27): "Pro tab'ı Main-Navigator'un sağına koy".
                 // Plan §57 PASS 2 ROLLBACK: showProTab=false → backend deploy
                 // edilince true flip. Tab order: [LFA | Terminal | Pro].
-                NavigationStack(path: $router.proPath) {
-                    CryptoView()
-                        .halkaBariyle(.pro, self)
-                        .ekranKimligi("market.root")
-                        .withRouterDestinations(router: router)
-                        .enableFullSwipeBack()
+                if showProTab {
+                    NavigationStack(path: $router.proPath) {
+                        CryptoView()
+                            .withRouterDestinations(router: router)
+                            .enableFullSwipeBack()
+                    }
+                    .toolbar(.visible, for: .tabBar)
+                    .tabItem {
+                        Image(uiImage: Self.tabSymbolImage("chart.line.uptrend.xyaxis"))
+                        Text("Pro")
+                    }
+                    .tag(BottomTab.pro)
                 }
-                .toolbar(.hidden, for: .tabBar)   // A.2: çubuk ÇİZİLMEZ (d9095292 bisect'te .visible bırakmıştı; ölçüldü: madalyonun dokunuşunu çalıyordu)
-                .tabItem {
-                    Image(uiImage: Self.tabSymbolImage("chart.line.uptrend.xyaxis"))
-                    Text("Pro")
-                }
-                .tag(BottomTab.pro)
+            }
+            .tint(currentTabTint)
+            .environment(\.openSidebar, { showSidebar = true })
+            .gesture(
+                DragGesture(minimumDistance: 50, coordinateSpace: .global)
+                    .onEnded { value in
+                        // 2026-06-11 — LFAPlayView gibi tap-frequency sayfaları
+                        // `.preference(DisableTabSwipeKey, true)` ile bu gesture'ı
+                        // kapatır. Tap zone üstünde yanlışlıkla yatay swipe → tab
+                        // değişimi engellenir.
+                        guard !disableTabSwipe else { return }
+                        let horizontal = value.translation.width
+                        guard abs(horizontal) > abs(value.translation.height) else { return }
 
-                // 🔴 SIRA HAYATİ — YENİ SAYFALAR EN SONA YAZILIR (2026-08-30).
-                //
-                // ÖLÇÜLEN KUSUR: EV ve VİTRİN başta (mevcut `if showStreakTab {…}`
-                // bloklarının ÖNÜNDE) tanımlıyken, o sayfalar EKRANDA ÇİZİLİYOR
-                // ama HİÇBİR DOKUNUŞ ALMIYORDU. Sade bir `Button` bile ölüydü;
-                // koordinatla basmak da işe yaramıyordu. Diğer sayfalar (Terminal)
-                // aynı anda gayet çalışıyordu — yani uygulama donmuş değildi.
-                //
-                // SEBEP: `TabView`ın ViewBuilder'ı çocukları KONUM kimliğiyle
-                // eşler. Koşullu blokların (`if showStreakTab`, `if showProTab`)
-                // ÖNÜNE koşulsuz sayfa eklemek bu eşlemeyi kaydırıyor: görünen
-                // sayfa ile dokunuşu alan sayfa AYRIŞIYOR.
-                //
-                // BİSECT KANITI: blok aynen SONA taşındı, tek satır içerik
-                // değişmeden sayfa CANLANDI (tuş sayısı 31→29 = dokunuş işledi).
-                //
-                // ⚠ Bu sıra GÖRSEL sırayı belirlemez — sekme çubuğu zaten
-                // çizilmiyor; oyuncunun gördüğü sıra tek tuş ve kaydırma
-                // listesindedir (`order` dizisi, aşağıda). Burayı "mantıklı
-                // olsun" diye başa almak kusuru geri getirir.
+                        // Visible tab ordering (left → right):
+                        //   .activity (if visible) → .streak (if visible) → .lfa (if visible) → .main (Terminal) → .pro (if visible, RIGHT)
+                        let order: [BottomTab] = {
+                            var arr: [BottomTab] = []
+                            if showActivityTab { arr.append(.activity) }
+                            if showStreakTab { arr.append(.streak) }
+                            if showLfaTab { arr.append(.lfa) }
+                            arr.append(.main)
+                            if showProTab { arr.append(.pro) }
+                            return arr
+                        }()
+                        guard let currentIndex = order.firstIndex(of: selectedTab) else { return }
 
-
-                // MARK: - VİTRİN (Activity) — EV'in öteki yüzü.
-                // 2026-05-02'de sekme çubuğundan çıkarılmıştı (showActivityTab
-                // = false) ve yalnız çekmece + LFA çift-tık ile açılıyordu.
-                // Tek tuş anatomisinde VİTRİN yeniden KÖK olur: tuş EV'deyken
-                // buraya çevirir. Sekme çubuğu gizli olduğu için görsel kalabalık
-                // eklemez — yalnız yığın kazanır.
-                NavigationStack(path: $router.activityPath) {
-                    ActivityView()
-                        .ekranKimligi("vitrin.root")
-                        .withRouterDestinations(router: router)
-                        .enableFullSwipeBack()
-                }
-                .toolbar(.hidden, for: .tabBar)   // A.2: çubuk ÇİZİLMEZ (d9095292 bisect'te .visible bırakmıştı; ölçüldü: madalyonun dokunuşunu çalıyordu)
-                .tabItem { Image(uiImage: Self.tabSymbolImage("square.grid.2x2")); Text("Vitrin") }
-                .tag(BottomTab.activity)
-
-
-            
-        }
-        .tint(currentTabTint)
-    }
-
-    var body: some View {
-        ZStack {
-            // A.2 — SEKME ÇUBUĞU ÇİZİLMEZ. Eskiden burada 3 eşit sekme vardı
-            // (LFA | Terminal | Pro) ve her sekme kendi kökünü iddia ediyordu;
-            // yeni anatomide TEK KÖK var (EV) ve TEK TUŞ (aşağıdaki madalyon).
-            // TabView SÖKÜLMEDİ, GÖRÜNMEZ KILINDI: her yüzeyin kendi
-            // NavigationStack'i, rozetleri ve erişilebilirliği yerinde kalır —
-            // sökülseydi 120Hz invariantı ve LFA tap-zone korumaları yeniden
-            // hak edilmek zorunda kalırdı (CustomTabBar mührünün dersi).
-            // Yüzey sırası: EV (kök) · VİTRİN · LFA · Terminal · Pro.
-            // 🔴 EV, SEKME DEĞİL — KÖKTÜR (2026-08-30, ölçümle varıldı).
-            //
-            // ÖNCE SEKME OLARAK DENENDİ VE ÖLÇÜLDÜ: EV bir `TabView` sayfası
-            // olarak eklendiğinde ekranda ÇİZİLİYOR ama HİÇBİR dokunuş almıyordu
-            // — içine konan SADE bir `Button` bile ölüydü, koordinatla basmak da
-            // işe yaramadı. Aynı anda Terminal sayfası gayet çalışıyordu, yani
-            // uygulama donmuş değildi. Sıra değiştirmek, koşullu blokları
-            // kaldırmak, `.tabItem` eklemek — hiçbiri çözmedi.
-            //
-            // Ve doğrusu ZATEN BUYDU: yeni anatomide EV bir sekme değil, tek
-            // KÖKtür (matruşkanın dış halkası). Sekme çubuğu da çizilmiyor.
-            // Bu yüzden EV kendi `NavigationStack`i olarak TabView'ın DIŞINDA
-            // yaşar; TabView yalnız ODALARIN yığın taşıyıcısı olarak kalır.
-            //
-            // Kazanç: EV'in yığını (`evPath`) bozulmadan durur, geri yolu
-            // katmanlı çıkar, ve tek tuş iki kök arasında çevirmeye devam eder.
-            // 🔴 YÜZEY + ŞERİT = DİKEY KARDEŞ (7.20, 2026-09-04, ölçüldü — E26/E30/E31):
-            // şerit `safeAreaInset` iken sayfanın ÇERÇEVESİ tam ekran kalıyor,
-            // yalnız safe-area'sı daralıyordu; ODA'nın tam-ekran UIKit dokunuş
-            // yüzeyi (`MultiTouchTapView`, `ignoresSafeArea`) madalyonun altına
-            // uzanıyor ve UIKit hit-test'te (TabView görünümü sonradan kurulduğu
-            // için şeridin ÜSTÜNDE) dokunuşu alıyordu — SwiftUI Button da, UIKit
-            // kalkan da, sayfaya verilen pay da yenilemedi. VStack'te TabView'ın
-            // çerçevesi şeridin üstünde BİTER; `ignoresSafeArea` çerçeveyi aşamaz;
-            // UIKit hit-test o noktaya inmez. Oda gövdesi değişmez, madalyon aynı
-            // yerde (§2.1 Konum). Ayrı özellik: kök gövdesinin tip-kontrol bütçesi.
-            yuzeyVeSerit
-
-
-            // MARK: - A.2 TEK TUŞ — ESC madalyonu
-            // Sekme çubuğunun yerini alan TEK kontrol. Her yüzeyde aynı yerde,
-            // aynı boyutta durur (yüzeyler kendi başlarına çizmez — sabit yıldız).
-            // Çekmece ve törenler bunun ÜSTÜNDE açılır: SideMenuView sonra gelir.
-            //
-            // 🔴 NİYE `overlay` DEĞİL `safeAreaInset` (2026-08-29 düzeltmesi):
-            // İlk hâli `.overlay` idi — yani madalyon HİÇ YER KAPLAMIYOR, sadece
-            // üste biniyordu. Sekme çubuğunun bıraktığı ~65-83pt'lik güvenli alan
-            // da kalkınca ALTTA YAŞAYAN HER ŞEY yukarı kaydı ve madalyonun altına
-            // girdi. En ağırı `CoinDetailView`: Apple'ın ZORUNLU kıldığı işlem
-            // uyarısı (Guideline 1.4.1 / 3.1.5a) ve birincil "Trade" tuşu tam
-            // madalyonun altına düşüyor, madalyon o tuşa giden dokunuşu yiyordu.
-            // Ayrıca listelerin son satırı madalyonun altında kayboluyor,
-            // alt kartlar (`PackReveal` 90 · `DojoHandoff` 92 · `OrderToast` 96)
-            // artık var olmayan bir çubuğa göre hizalandığı için boşlukta duruyordu.
-            // `safeAreaInset` madalyonu GERÇEK bir alt kenar yapar: çubuğun
-            // bıraktığı boşluk geri gelir, altta yaşayan her şey yine üstünde durur.
+                        if horizontal < -50 {
+                            // Swipe left → next tab (or sidebar at end)
+                            if currentIndex + 1 < order.count {
+                                let nextTab = order[currentIndex + 1]
+                                selectedTab = nextTab
+                                router.activeTab = nextTab
+                                router.selectedBottomTab = nextTab
+                            } else {
+                                router.pushProfile(context: .terminal)
+                            }
+                        } else if horizontal > 50 {
+                            // Swipe right → previous tab (sidebar before activity)
+                            if currentIndex - 1 >= 0 {
+                                let prevTab = order[currentIndex - 1]
+                                selectedTab = prevTab
+                                router.activeTab = prevTab
+                                router.selectedBottomTab = prevTab
+                            } else {
+                                showSidebar = true
+                            }
+                        }
+                        hapticFeedback()
+                    }
+            )
 
             // MARK: - Side Menu
             SideMenuView(isShowing: $showSidebar)
-#if DEBUG
-                // Kapağın GÖRÜNÜR ÇIKIŞI `EVProbeCover`ın içindedir (§4.10.D.1):
-                // `fullScreenCover` parmakla kapanmaz, çıkış tuşsuz kapak kilittir.
-                .fullScreenCover(isPresented: $evProbe) {
-                    EVProbeCover(showSidebar: $showSidebar)
-                }
-#endif
         }
         .environment(\.zoomNamespace, zoomNS)   // 26.6 — üç numune yer bunu okur
         .ignoresSafeArea(.keyboard, edges: .bottom)
@@ -1192,6 +914,9 @@ struct MainTabView: View {
         .preferredColorScheme(selectedColorScheme)
         .onPreferenceChange(DisableTabSwipeKey.self) { disableTabSwipe = $0 }
         .onChange(of: router.selectedBottomTab) { _, newTab in
+            if selectedTab != newTab {
+                selectedTab = newTab
+            }
             // `activeTab` DA taşınır (2026-08-12): `MainFlowRouter.activePath`
             // yığını `activeTab`tan seçiyor. Yalnız `selectedBottomTab`
             // yazılınca (push deep-link yolu: `PushDeepLinkHost:35-44`) görünen
@@ -1226,9 +951,7 @@ struct MainTabView: View {
         case .main: return .terminal
         case .lfa, .streak: return .lfa
         case .pro: return .pro
-        // EV eşiktir, oda değil: vitrinle aynı sakin ambiyansı taşır —
-        // EV'in kendi sesi (usta nezaret ediyor) sahnenin işidir, track'in değil.
-        case .ev, .activity: return .menu
+        case .activity: return .menu
         }
     }
 
@@ -1516,25 +1239,11 @@ struct MainTabView: View {
             //   · gün anahtarı sunucu `signalProgress`/streak ile CROSS-CHECK
             //     edilir — cihaz-yerel damga tek kaynak olamaz.
             // Reader'ın vetosu saklı; denetim gerekçesiz genişletirse: REJECTED.
-            // 🔴 İNİŞ HİZASI — HER AÇILIŞTA, KOŞULSUZ.
-            // `AppCoordinator.startMainFlow()` her girişte YENİ `MainFlowRouter`
-            // kurar; onun `activeTab`i varsayılanında doğar. `MainTabView`in
-            // `selectedTab`i de varsayılanında doğar. İkisi aynı sabitten
-            // (`BottomTab.landing`) türese bile, ileride biri değişirse kusur
-            // SESSİZ olur — ve bu kusurun bedeli ödendi: oyuncu EV'e bakarken
-            // bastığı her kapı görünmeyen yığına gidiyordu. Bu üç satır o
-            // sessizliği imkânsız kılar: görünen yüzey NE İSE, yığın seçici odur.
-
-            // İLK OTURUM İNİŞİ — eskiden `.streak` (LFAPlayView) idi ve yeni
-            // anatomiyi EZİYORDU: EV'i kök yaptık ama yeni oyuncu EV'i hiç
-            // görmüyordu. Artık iniş herkes için AYNI: EŞİK. Onboarding'in
-            // "LFA = kalp" vaadi EV'in kendi oynanabilir kartıyla zaten
-            // ilk dokunuşta kapanıyor — ayrı bir zorlama huniye gerek yok.
             if showStreakTab, welcomeCarouselPending, !firstSessionLanded {
                 firstSessionLanded = true
-                yuzeyYaz(.landing)
-                router.activeTab = .landing
-                router.selectedBottomTab = .landing
+                selectedTab = .streak
+                router.activeTab = .streak
+                router.selectedBottomTab = .streak
             }
             configureTabBarAppearance()
             // FPS sayacı — ayrı UIWindow'da yaşar (build 214 kuralı: MainTabView
@@ -1593,11 +1302,6 @@ struct MainTabView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { probeTrace("SONRA") }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { probeTrace("+2sn ") }
                     switch probe {
-                    // A.1 — EV ekranı kanıt kapısı (DEBUG-only).
-                    //   simctl launch <sim> com.pcs.cryptohighway.anatomi -uiProbe ev
-                    case "ev":
-                        evProbe = true
-
                     // ÇÖKME NÖBETİ (2026-08-14, DEBUG-only).
                     // Telefonda ölçülen çökmeyi otomatik üretir: Activity'yi
                     // İKİ AYRI sekme yığınına sokar. `TabView` her iki yığını
@@ -1643,8 +1347,8 @@ struct MainTabView: View {
                     // için: seri ekranı probe'la açılabilir olmalıydı, değildi.
                     case "streak":    router.pushStreakHub()
                     case "sidemenu":  withAnimation { showSidebar = true }
-                    case "pro":       yuzeyYaz(.pro)
-                    case "terminal":  yuzeyYaz(.main)
+                    case "pro":       selectedTab = .pro; router.activeTab = .pro
+                    case "terminal":  selectedTab = .main; router.activeTab = .main
                     // Akış-avı doğrulama rotaları (para yüzeyleri):
                     case "store":     router.pushPurchase()
                     case "packs":     router.pushPurchase(tab: .packs)
@@ -1660,7 +1364,7 @@ struct MainTabView: View {
                     // olduğu için TabView'a HİÇ kayıtlı değil — probe bu rotayı
                     // seçince hiçbir şey olmuyordu. LFAPlayView'ın gerçek evi
                     // `.streak` tag'idir (`:298-314`).
-                    case "lfa":       yuzeyYaz(.streak)
+                    case "lfa":       selectedTab = .streak; router.activeTab = .streak
                     // ARKADAŞ YÜZEYİ (2026-08-27) — `friendsSurfaceEnabled`
                     // açıldığı turda eklendi. Kapı açıldı ama KANITI yoktu:
                     // rota probe listesinde olmayınca kare alınamıyor ve
@@ -1758,8 +1462,7 @@ struct MainTabView: View {
                     // burayı da düzenlemek gerekmez — kopya kural bir gün
                     // ayrışır ([[feedback_muhur_kapsami_tiptir]]).
                     case let probe where probe.hasPrefix("omegatsu"):
-                        // İNİŞ (2026-09-11): canlı kural (ÖNEK) + anatomi mekanizması (yuzeyYaz: activeTab + selectedBottomTab birlikte).
-                        yuzeyYaz(.streak)
+                        selectedTab = .streak
                         router.activeTab = .streak
                     // Kurucu töreni — ömürde bir kez basılır ve `earlySupporter
                     // ToastShown` ile mühürlenir; çekim için sahne doğrudan
@@ -1809,7 +1512,7 @@ struct MainTabView: View {
                         // sırada ezilirse ezilsin son söz probe'un olur.
                         for delay in [1.5, 2.8, 4.0] {
                             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                                yuzeyYaz(.streak)
+                                selectedTab = .streak
                                 router.activeTab = .streak
                             }
                         }
@@ -1825,7 +1528,7 @@ struct MainTabView: View {
                     case "dropnow":
                         for delay in [1.5, 2.8, 4.0] {
                             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                                yuzeyYaz(.streak)
+                                selectedTab = .streak
                                 router.activeTab = .streak
                             }
                         }
@@ -1845,7 +1548,7 @@ struct MainTabView: View {
                     case "dropgate":
                         for delay in [1.5, 2.8, 4.0] {
                             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                                yuzeyYaz(.streak)
+                                selectedTab = .streak
                                 router.activeTab = .streak
                             }
                         }
@@ -2236,108 +1939,3 @@ private struct AccountLinkBridge: ViewModifier {
             }
     }
 }
-
-
-// MARK: - Halka barı, ODANIN KENDİSİNE takılır
-
-/// 🔴 NİYE ODANIN İÇİNE: kabuğa (`Group`) takılan her katman — ister
-/// `safeAreaInset` ister `overlay` ister kardeş — ÇİZİLİYOR ama DOKUNUŞ
-/// ALMIYOR (ölçüldü). Odanın KENDİ tuşları ise çalışıyor. Bu yüzden bar,
-/// odanın kendi görünüm ağacına takılır: dokunuşun çalıştığı yere.
-extension View {
-    @ViewBuilder
-    func halkaBariyle(_ yuzey: BottomTab, _ kok: MainTabView) -> some View {
-        self.safeAreaInset(edge: .top, spacing: 0) {
-            kok.halkaBariIcin(yuzey)
-        }
-    }
-}
-
-
-// MARK: - YÜZEY KABI — yayını DUYAN yaprak
-
-/// 🔴 NİYE VAR (2026-08-30, ölçümle bulundu):
-/// `MainTabView` kökü, bu kod tabanının kendi kuralı gereği hiçbir şeyi
-/// gözlemiyor (build 214: "kök hiçbir VM observe etmez"). Bunun bedeli
-/// bugün ölçüldü: tuşa basılıyor, eylem koşuyor, yönlendiriciye DOĞRU değer
-/// yazılıyor (`YAZ:EV` izi düştü) — ama KÖK bu yayını duymadığı için ekran
-/// değişmiyordu. Bütün gün "tuşlar çalışmıyor" sanılan şey buydu.
-///
-/// Çözüm kodun kendi deseni: yayını KÖK değil, küçük bir YAPRAK duyar
-/// (emsal: `GlobalLoadingOverlayHost`, `CoachmarkBridge`). Kök ellenmez,
-/// yalnız hangi yüzeyin çizileceği bu yaprakta kararlaşır.
-private struct YuzeyKabi<Icerik: View>: View {
-    @EnvironmentObject private var router: MainFlowRouter
-    @ViewBuilder let icerik: () -> Icerik
-    var body: some View { icerik() }
-}
-
-
-// MARK: - ALT ŞERİT — yayını KENDİ gövdesinde duyan bileşen
-
-/// Tek tuş + Market kapısı. Kök (`MainTabView`) yayını duymadığı için
-/// "hangi yüzeydeyiz" koşulları BURADA okunur; gezinildikçe tazelenir.
-/// (Ölçüldü: kökte okununca Market kapısı Terminal'e varınca belirmiyordu.)
-private struct AltSerit: View {
-    /// 🔴 YÜZEY PARAMETRE OLARAK GELİR, BURADA GÖZLENMEZ (2026-08-30, ölçüldü).
-    /// Bu şerit `@EnvironmentObject` ile yönlendiriciyi gözlüyordu ve YAYINI
-    /// DUYMUYORDU: gezinildikten sonra kök doğru değeri görürken (`SB=main`)
-    /// şerit eskide kalıyordu (`SB=streak`) — Market kapısı bu yüzden
-    /// Terminal'e varınca belirmiyordu. Aynı nesne (id eşitti), farklı görüş.
-    /// Değer yukarıdan geçince şerit girdisi değişir ve kesin tazelenir.
-    /// 🔴 YÜZEY PARAMETRE OLARAK GELİR ve bu şerit KÖKÜN DOĞRUDAN ÇOCUĞU
-    /// DEĞİL, `YuzeyKabi`nin içindedir (2026-09-04, E2…E8 izleriyle ölçüldü):
-    /// kökün doğrudan çocuğuyken yeni değer ona TESLİM EDİLMİYORDU —
-    /// parametre, @EnvironmentObject, Equatable, environment anahtarı: hiçbiri
-    /// gövdeyi yeniden koşturmadı; `.id` koşturdu ama şeridi yeniden kurup
-    /// madalyonu bir an yok etti. Yaprağın içindeki çocuklar (EV↔ODA geçişi,
-    /// TabView seçimi) yeni değeri alıyor; şerit oraya taşındı.
-    let yuzey: BottomTab
-    let locked: Bool
-    let dimmed: Bool
-    let onMarket: () -> Void
-    let onEsc: () -> Void
-    let onHold: () -> Void
-
-    var body: some View {
-        // Şerit içerik boyutundadır; yerleşimi `safeAreaInset(edge: .bottom)` verir.
-        VStack(spacing: 0) {
-            // MARKET'İN TEK KAPISI (SPEC §1) — yalnız TERMİNAL'de.
-            // 🔴 PADDING'LER SABİT, `normalize*` DEĞİL (2026-09-04, 21 ölçüm turu):
-            // bu gövde `.padding(.bottom, normalizeHeight(6))` çağırırken şerit
-            // yüzey değişince BİR DAHA GÜNCELLENMİYORDU — madalyon etiketi EV'de
-            // kalıyor, Market kapısı Terminal'de doğmuyordu. Aynı gövde sabit
-            // `6` ile güncelleniyor; `.padding`in kendisi değil, `normalizeHeight`
-            // (gövde değerlendirmesi ortasında UIKit penceresinden
-            // `safeAreaInsets` okur — `Normalize.computeUsableSize`) sonucu
-            // değiştiriyor. SwiftUI'ın bu güncellemeyi neden düşürdüğü ÖLÇÜLEMEDİ;
-            // ölçülen tek değişkenli fark budur. Alt bileşenler (`EscMedallion`,
-            // `MarketKapisi`) kendi gövdelerinde `normalize*` kullanıyor ve
-            // güncelleniyor; kural bu KÖK-seviyesi şeridin gövdesi için.
-            // Parmak testleri ④ (kapı) ve ⑥ (etiket) bunu nöbet tutar.
-            if yuzey == .main {
-                MarketKapisi(onGir: onMarket)
-                    .padding(.horizontal, 14)
-                    .padding(.bottom, 6)
-            }
-            EscMedallion(
-                isOnEV: yuzey == .ev,
-                isLocked: locked,
-                dimmed: dimmed,
-                onTap: onEsc,
-                onHold: onHold
-            )
-            .padding(.bottom, 6)
-        }
-        .frame(maxWidth: .infinity)
-        // Şerit artık sayfanın DIŞINDA (dikey kardeş, 7.20): altındaki zemin kökün
-        // arka planı olurdu (gri). Tuvalin zemini deepNavy (SPEC tasarım dili);
-        // ev göstergesinin altına da uzanır.
-        .background(Color.deepNavy.ignoresSafeArea(edges: .bottom))
-    }
-}
-
-
-
-
-

@@ -1,4 +1,4 @@
-1
+0
 # ═══════════════════════════════════════════════════════════════════════════
 # GİZLİ JEST TABANI — anatomi SPEC §2.5 (indeks:7.x hattı)
 #
@@ -35,3 +35,6 @@
 #   DŌJŌ KİLİDİ basılı-tut (`Components/MainTab/EscMedallion.swift`, LongPressGesture 0,55 s)
 #   SPEC §2.5'in tek izinli gizli jesti — bütçe 1 ve DOLU. Taban 0 → 1, tam yukarıda yazıldığı gibi
 #   ("kilidin bu depoya İNDİĞİ commit'te 1 olur — ÖNCE DEĞİL"). Tap zone'a dokunulmadı.
+# 2026-09-11 · 1 → 0 · ANATOMİ SÖKÜLDÜ. Tek izinli gizli jest ESC madalyonunun
+#   basılı-tut hareketiydi (DŌJŌ kilidi); madalyon Reader kararıyla kaldırıldı,
+#   jest de onunla gitti. Bütçe yeniden SIFIR: oyunda görünmez hiçbir jest yok.
