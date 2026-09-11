@@ -616,7 +616,7 @@ struct RealizePopView: View {
     /// THE HURT sözlüğü kazanç tarafına sızmaz).
     private var heatBandColor: Color {
         switch heatTier {
-        case 3:  return Color(hex: "FF6B2C")   // köz — UNSTOPPABLE
+        case 3:  return .pulseEmber            // köz — UNSTOPPABLE (RDL jetonu)
         case 2:  return .brandAmber            // ısınıyor — UNCHAINED
         default: return spec.accent            // doktrin aksanı — değişmez
         }

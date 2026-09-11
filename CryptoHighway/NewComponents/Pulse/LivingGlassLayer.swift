@@ -164,16 +164,25 @@ struct AwakeningOverlay: View {
                 // cihazda da bedavaya akıcılık.
                 .padding(.horizontal, normalizeWidth(16))
                 .opacity(mantraOpacity)
+
+                // ATLAMA YÜZEYİ — jest DEĞİL DÜĞME (tap_jesti yasası: bir
+                // KUMANDA ise `Button` olmalı; basılı-durum, odak merdiveni ve
+                // VoiceOver düğme rolü onunla bedava gelir). Görünmez ama
+                // TAM yüzey: perde nereye dokunursan kalkar.
+                Button { finish(skipped: true) } label: {
+                    Color.clear.contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .ignoresSafeArea()
+                // ÜÇ DUYUNUN GÖZSÜZ HALİ — perde kör oyuncuya SESSİZ kalamaz:
+                // mantra okunur, atlanabilir olduğu duyulur ve VoiceOver kaçışı
+                // dokunmanın erişilebilir ikizidir (voiceover_kumanda Y1/Y2).
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(AppLocale.t("lfa.mantra.base")))
+                .accessibilityHint(Text(AppLocale.t("a11y.awakening.skip")))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction(.escape) { finish(skipped: true) }
             }
-            .contentShape(Rectangle())
-            .onTapGesture { finish(skipped: true) }   // oyuncu atlayabilir
-            // ÜÇ DUYUNUN GÖZSÜZ HALİ — perde kör oyuncuya SESSİZ kalamaz:
-            // mantra okunur, atlanabilir olduğu duyulur ve VoiceOver kaçışı
-            // dokunmanın erişilebilir ikizidir (voiceover_kumanda Y1/Y2).
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(AppLocale.t("lfa.mantra.base")))
-            .accessibilityAddTraits(.isButton)
-            .accessibilityAction(.escape) { finish(skipped: true) }
             .onAppear { start() }
         }
     }
@@ -210,10 +219,18 @@ struct AwakeningOverlay: View {
 
     private func finish(skipped: Bool) {
         guard !finished else { return }
+        // ÜÇ DUYU: atlamak bir KARARDIR ve karar parmakta da hissedilir.
+        // Kendiliğinden bitişte YOK (oyuncu bir şey yapmadı, cevap verilmez).
+        #if !targetEnvironment(simulator)
+        if skipped { HapticManager.fire(.soft) }
+        #endif
         // Perde + mantra birlikte söner — Terminal altından ışıldar.
         // Sim'de akici'nin FrameRatePump'ı (CADisplayLink) atlanır (K17 tanısı).
         #if targetEnvironment(simulator)
-        withAnimation(RDLMotion.ceremony) {
+        // KAPI: perde YOL ALMAZ, SÖNER — sınıf `travel: false`. Yine de kapıdan
+        // geçer: ayarı okuyup çağrı yolunda yok saymak, ayarı hiç sunmamaktan
+        // kötüdür (reduce_motion_kapisi Y1).
+        withAnimation(RDLMotion.honest(RDLMotion.ceremony, travel: false)) {
             curtain = 0
             mantraOpacity = 0
         }

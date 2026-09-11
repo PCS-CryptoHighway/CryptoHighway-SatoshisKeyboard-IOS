@@ -2763,6 +2763,7 @@
    sayaç İSİMLERİ anahtarlandı; isim çevrilmezse cümle "3 chains"
    olurdu. ZERO LAW'ın kendisi korunur: sıfırda RAKAM değil KELİME.
    [K]: Streak · VIP · Gold · P1X. */
+"a11y.awakening.skip" = "Double tap to skip the awakening";
 "a11y.days.has" = "%1$d %2$@";
 "a11y.days.zero" = "No %@ yet, day one";
 "a11y.count.has" = "%1$d %2$@";
@@ -3707,6 +3708,12 @@
 /* 🔴 "Not open yet" YAZMIŞTIM, D1 (VAAT DİLİ) HAKLI ÇIKTI: tarih verilemeyen
    bir vaat BORÇTUR. Doğru cümle bir söz değil bir KURAL — şimdiki zaman. */
 "dojo.worn.a11y.hint.locked" = "Needs three relics";
+/* 🔴 USTA HÂLİNİN KANALI (2026-09-10, ikinci tur): ilk yazımda parlak fazın
+   yolu ekranda YOKTU — `ustaEsik` hesaplanıp çizilmiyordu. Eşik %2$d ile
+   koddan gelir (`IdentityAppearanceSlot.ustaEsik` = sunucu GILD_THRESHOLD
+   aynası); metne "25" yazılmaz. Sayı: relic TAKILIYKEN tamamlanan Omegatsu
+   zinciri — Gold ne zincir ne yaldız üretebilir. */
+"dojo.worn.master.progress" = "MASTER FORM · %1$d/%2$d CHAINS WITH A RELIC EQUIPPED";
 
 /* ═══ KİMLİK MERDİVENİ (2026-09-10 · 21.6 set-merdiveni) ═══════════════
    Set tamamlama bir ANAHTAR değil bir MERDİVEN: 2/5 · 3/5 · 5/5, her
@@ -3727,7 +3734,7 @@
 "identity.ladder.rung.stands" = "THE LINE STANDS";
 "identity.ladder.rung.named" = "THE LINE IS NAMED";
 "identity.ladder.effect.answers" = "Its colour is yours in this room — carried into the game or not.";
-"identity.ladder.effect.stands" = "The room keeps the line's own sentence, and keeps it while you are away.";
+"identity.ladder.effect.stands" = "Its state can be worn from here on — and the room keeps the line's own sentence while you are away.";
 "identity.ladder.effect.named" = "The title is yours, in gold. Gold here is never bought.";
 "identity.ladder.remain.one" = "%1$d/%2$d · ONE MORE PIECE";
 "identity.ladder.remain.many" = "%1$d/%2$d · %3$d MORE PIECES";
@@ -3857,3 +3864,53 @@
 "nav.esc.vitrin" = "ACTIVITY";
 "nav.esc.dojo" = "DOJO";
 "a11y.esc.hint" = "Hold to stay in the dōjō. Hold again to leave.";
+
+// THE WITNESS — vitrine seyirci (F21.6, 2026-09-10). Sunucu zarfı kopyayı KENDİSİ taşır
+// (heading/body/mantra/legend, EN+TR — seyirci.icerik.ts); burada YALNIZ istemcinin kendi
+// cümleleri durur. Eyebrow'lar (CARRIED · LINES) ve mantra EN-kanonik `verbatim:` — tabloya girmez.
+// Sahte aciliyet YOK · "satın al" YOK — görünürlük satılmaz, sırada durarak kazanılır. TR ile lock-step.
+"witness.a11y.hint" = "Opens the showcase";
+"witness.a11y.close" = "Close the showcase";
+"witness.standing.line" = "#%1$d · %2$@";
+"witness.period.daily" = "DAILY BOARD";
+"witness.period.weekly" = "WEEKLY BOARD";
+"witness.period.monthly" = "MONTHLY BOARD";
+"witness.cta.arrange" = "ARRANGE YOUR SHOWCASE";
+"witness.cta.stand" = "STAND ON THE BOARD";
+"witness.error.title" = "Could not read this showcase.";
+"witness.error.body" = "The board did not answer. Read again.";
+
+/* ═══ HAT DERİNLİĞİ — "LINE DEPTH" (2026-09-10 · indeks:21.6 · iç ad hat-ocagi) ═══
+   Sunucu bildiriminin BİREBİR aynası:
+       CryptoHighwayServer/src/content/hat-ocagi/hat-ocagi.icerik.ts → METINLER + UX_YUZEYLERI
+   Kural İKİ yerde durmaz: buradaki her değer o dosyadaki `enMetin`/`bosDurumEN`
+   ile karakter karakter aynıdır ve `tools/numbers/hat_ocagi_guard.py` (Y4)
+   ikisini karşılaştırır. Değiştirilecekse ÖNCE sunucu bildirimi değişir.
+
+   · KANAL CÜMLELERİ ZORUNLU: `fuel` (YAKIT = Omegatsu zinciri) ve `ceiling`
+     (TAVAN = streak günü) — kanalsız içerik üretilmez.
+   · GERİ ALMA YAPIDADIR: `reset` ekranda YAZILIDIR; bir düğme değildir.
+   · KAZANILAN ≠ SATIN ALINAN: `bought` satın alınan tarafın kendi cümlesidir —
+     gizlemek de yalan olurdu, altın giydirmek de.
+   · Kademe adları ve mantralar BURADA YOK: [K] mühürlü, `LineDepthRail.swift`
+     içinde `Text(verbatim:)` ile yaşarlar (STILL HAND ile aynı sınıf).
+   · `empty.first` eşiği `%1$d` ile ALIR (`IdentityAppearanceSlot.ustaEsik`);
+     metne "25" yazılmaz — ikiz sayı yasağı.
+
+   🔴 BU DOSYA KANONİK KAYNAKTIR. `Localizable.strings` bu turda başka hatlar
+   tarafından TAM DOSYA yazılıyor (set-merdiveni ve görünüm-slotu aynı kaybı
+   ölçtü). Uygulayıcı idempotenttir:  python3 tools/i18n/hat_ocagi_dizeleri.py */
+"identity.depth.title" = "LINE DEPTH";
+"identity.depth.subtitle" = "Depth belongs to the line, not to one piece.";
+"identity.depth.fuel" = "Every chain you close while wearing this line adds one. Twenty-five make a node.";
+"identity.depth.ceiling" = "Your ceiling is the number of days you came back. Miss a day and it returns to one.";
+"identity.depth.ceiling.wall" = "The chains are there. The days are not — yet. The ceiling is not a paywall; it is the count of days you actually returned.";
+"identity.depth.reset" = "Nothing is spent here, so nothing can be misspent. Swap your pieces whenever you want — the count follows the line.";
+"identity.depth.bought" = "Bought pieces still count. They just do not wear the gold.";
+"identity.depth.carried" = "WHO CARRIED THIS LINE";
+"identity.depth.empty.first" = "FIRST NODE AT %1$d CHAINS";
+"identity.depth.empty.noChains" = "NO CHAINS ON THIS LINE YET. WEAR A PIECE AND RUN ONE.";
+"identity.depth.empty.nothingWorn" = "NOTHING WORN ON THIS LINE";
+"identity.depth.chains" = "%1$d CHAINS · NEXT NODE AT %2$d";
+"identity.depth.next" = "NEXT · %1$@ AT NODE %2$d";
+"identity.depth.ceiling.readout" = "CEILING · %1$@";

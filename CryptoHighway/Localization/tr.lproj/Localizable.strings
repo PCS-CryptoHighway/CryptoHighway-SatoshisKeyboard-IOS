@@ -2700,6 +2700,7 @@
    sayaç İSİMLERİ anahtarlandı; isim çevrilmezse cümle "3 chains"
    olurdu. ZERO LAW'ın kendisi korunur: sıfırda RAKAM değil KELİME.
    [K]: Streak · VIP · Gold · P1X. */
+"a11y.awakening.skip" = "Uyanışı atlamak için çift dokun";
 "a11y.days.has" = "%1$d %2$@";
 "a11y.days.zero" = "Henüz %@ yok, ilk gün";
 "a11y.count.has" = "%1$d %2$@";
@@ -3548,7 +3549,7 @@
 "identity.ladder.rung.stands" = "HAT AYAKTA DURUR";
 "identity.ladder.rung.named" = "HAT ADINI ALIR";
 "identity.ladder.effect.answers" = "Rengi bu odada senin — oyuna taşısan da taşımasan da.";
-"identity.ladder.effect.stands" = "Oda hattın kendi cümlesini tutar, sen yokken de tutmaya devam eder.";
+"identity.ladder.effect.stands" = "Hâli artık kuşanılabilir — ve oda hattın kendi cümlesini sen yokken de tutar.";
 "identity.ladder.effect.named" = "Unvan senin, altın renginde. Buradaki altın satın alınmaz.";
 "identity.ladder.remain.one" = "%1$d/%2$d · BİR PARÇA KALDI";
 "identity.ladder.remain.many" = "%1$d/%2$d · %3$d PARÇA KALDI";
@@ -3575,6 +3576,8 @@
 "dojo.worn.desc.tetsu" = "Isı, dürüst olan tek öğretmendir.";
 "dojo.worn.a11y.hint" = "Bu hâli kuşanır";
 "dojo.worn.a11y.hint.locked" = "Üç relic ister";
+/* Usta kanalı — bkz. EN bloğu. Eşik %2$d ile koddan gelir. */
+"dojo.worn.master.progress" = "USTA HÂLİ · RELIC TAKILIYKEN %1$d/%2$d ZİNCİR";
 
 // KÖKEN KAPISI — VoiceOver yön ipuçları (2026-09-10).
 // İşlevsel metin, doktrin değil: ekranı göremeyen oyuncu bu üç cümleyle
@@ -3699,3 +3702,39 @@
 "nav.esc.vitrin" = "VİTRİN";
 "nav.esc.dojo" = "DŌJŌ";
 "a11y.esc.hint" = "Dōjōda kalmak için basılı tut. Çıkmak için yine basılı tut.";
+
+// THE WITNESS — vitrine seyirci (F21.6, 2026-09-10). Sunucu zarfı kopyayı KENDİSİ taşır;
+// burada yalnız istemcinin kendi cümleleri. Sahte aciliyet YOK · "satın al" YOK. EN ile lock-step.
+"witness.a11y.hint" = "Vitrini açar";
+"witness.a11y.close" = "Vitrini kapat";
+"witness.standing.line" = "%2$@ · #%1$d";
+"witness.period.daily" = "GÜNLÜK TAHTA";
+"witness.period.weekly" = "HAFTALIK TAHTA";
+"witness.period.monthly" = "AYLIK TAHTA";
+"witness.cta.arrange" = "VİTRİNİNİ DİZ";
+"witness.cta.stand" = "TAHTADA DUR";
+"witness.error.title" = "Bu vitrin okunamadı.";
+"witness.error.body" = "Tahta cevap vermedi. Yeniden oku.";
+
+/* ═══ HAT DERİNLİĞİ — "LINE DEPTH" (2026-09-10 · indeks:21.6 · iç ad hat-ocagi) ═══
+   EN tablosundaki gerekçe kanoniktir. Değerler sunucu bildiriminin `trMetin` /
+   `bosDurumTR` alanlarıyla BİREBİR aynıdır (nöbet Y4 karşılaştırır).
+   Yer tutucular EN ile aynı dizilimde (%1$d %2$d %1$@) — ayrışma bu depoda canlı
+   cihazda SIGSEGV üretmiş bir sınıftır (build 285, `forge.need.twoOptions`).
+   "DAY ONE" bir ZeroLaw HUD sözcüğüdür, çevrilmez (Extensions&Enums/ZeroLaw.swift).
+
+   Uygulayıcı: python3 tools/i18n/hat_ocagi_dizeleri.py  (idempotent) */
+"identity.depth.title" = "HAT DERİNLİĞİ";
+"identity.depth.subtitle" = "Derinlik hattın, tek parçanın değil.";
+"identity.depth.fuel" = "Bu hattı takarken kapattığın her zincir bir ekler. Yirmi beşi bir düğüm eder.";
+"identity.depth.ceiling" = "Tavanın geri döndüğün gün sayısıdır. Bir gün kaçırırsan bire döner.";
+"identity.depth.ceiling.wall" = "Zincirler var. Günler henüz yok. Tavan bir ödeme duvarı değil; gerçekten geri döndüğün günlerin sayısı.";
+"identity.depth.reset" = "Burada hiçbir şey harcanmaz, bu yüzden yanlış harcanamaz. Parçalarını istediğin zaman değiştir — sayı hattı izler.";
+"identity.depth.bought" = "Satın alınan parçalar da sayılır. Yalnız altını giymezler.";
+"identity.depth.carried" = "BU HATTI KİM TAŞIDI";
+"identity.depth.empty.first" = "İLK DÜĞÜM %1$d ZİNCİRDE";
+"identity.depth.empty.noChains" = "BU HATTA HENÜZ ZİNCİR YOK. BİR PARÇA TAK VE BİR KOŞU KAPAT.";
+"identity.depth.empty.nothingWorn" = "BU HATTA TAKILI PARÇA YOK";
+"identity.depth.chains" = "%1$d ZİNCİR · SONRAKİ DÜĞÜM %2$d";
+"identity.depth.next" = "SONRAKİ · %1$@ · %2$d. DÜĞÜM";
+"identity.depth.ceiling.readout" = "TAVAN · %1$@";
