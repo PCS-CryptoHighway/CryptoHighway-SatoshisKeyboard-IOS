@@ -6,9 +6,8 @@
   "tarih": "2026-09-10",
   "hat": "21.6 — yeni sistem LFA'nın ETRAFINA kurulur, İÇİNE değil",
   "ilke": "Koleksiyon eylemleri tek bir KALICI sayım hattını besler; hat sekiz düğümlü, GERİ SAYIMSIZ ve son düğüm hep açıktır — bugün ulaşmayan yarın ulaşır. Her düğüm bir kozmetik nişan (sigil) öder; nişan dolap defterine düşer, para değil.",
-
-  "durum": "PARK-SUNUCU",
-  "yuzey": null,
+  "durum": "CANLI",
+  "yuzey": "AchievementsView → heroSection ile categoryFilters ARASI (`TallySeridi(defter:okunuyor:cekmeIstegi:)`)",
   "yuzey_plani": {
     "giris": "AchievementsView.swift → heroSection ile categoryFilters ARASINA `TallySeridi(defter:okunuyor:cekmeIstegi:)` montajı (bağlama turunda). Başarım ekranı zaten 22 sayacın evi; çetele o sayaçların ilk kez bir kasaya bağlandığı yerdir. Kanal dışı hiçbir kapı açılmaz.",
     "dokunus_kokten": 2,
@@ -17,7 +16,6 @@
     "neden_park": "KASA SUNUCUDA YOK. Sayım istemciden hesaplanamaz (Achievement.swift:6 'Client-side achievement system' — 22 sayaç cihazda; kasa sunucuda kurulur) ve sahiplik 'bir zamanlar' sorusu bugünkü satırlardan türetilemez: `userItem.delete` üç yerde çağrılıyor (exchange.service.ts · item.service.ts · refinement.service.ts burnItem) — satılan/yakılan relik satırı YOK OLUYOR, yani 'ilk kez sahip oldu' izi bir olay defteri ister. Defter inmeden şerit monte edilirse oyuncu ulaştığı düğümde HİÇBİR ŞEYE varır (ölü varış). Mühür kasa inince kalkar.",
     "muhur_kaldirma_sarti": "sunucu `src/features/tally/` + `GET /tally` + `POST /tally/draw` canlı · AchievementsView bağlar · durum → CANLI · yuzey → 'AchievementsView.swift' · yuzeyler.json halka → EV (nöbet Y4 üçünü birden ölçer)"
   },
-
   "tek_kaynak": {
     "aciklama": "Sayı SUNUCUDA doğar; bu dosya ve Tally.strings onun AYNASIDIR. iOS hiçbir vuruş ÜRETMEZ — sunucunun olay satırlarını toplayıp toplamı yalnız DOĞRULAR (toplam tekrar üretilmiyorsa kırılım basılmaz, toplam basılır). Kasa henüz yokken ayna tek yönlüdür: JSON ↔ Swift çekirdeği (nöbet Y14). Kasa inince aynı yasa sunucu tablosunu da eşitler.",
     "sunucu_kasa": "src/features/tally/tally.katalogu.ts — YOK (PARK-SUNUCU). Bu dosyanın `dugumler` ve `aileler` tabloları o dosyanın şablonudur.",
@@ -25,7 +23,6 @@
     "ios_sinav": "tools/toplama-hatti/tally_cekirdek_sinav.swift (xcrun swiftc ile derlenir ve ÇALIŞIR — nöbet Y3/Y14)",
     "kural_yonu": "sunucu → iOS. Ters yönde yazım YASAK."
   },
-
   "_kanal_kumesi": {
     "aciklama": "KAPALI KÜME. Her aile buradan BİR kanal adı taşır; her nişan `dugum` kanalını taşır (düğüm = ailelerin toplamı). Kanalsız kalem üretilmez. Karanlık (bayrak arkası) sistemlerin adı — SEASON · VIP · EVENTS · FIGHTARENA · CLASH · QUESTS — kanal olarak YAZILAMAZ.",
     "omegatsu-zinciri": "src/sockets/wssOnline.ts → handleLFAAction → recordActivity → src/features/mission/mission.progress.service.ts `longestChainCount` (monotonik: Math.max) · CANLI, BAYRAKSIZ (lfa.socket.ts içinde tek `*_ENABLED`/`flags.` okuması yok)",
@@ -35,19 +32,62 @@
     "hat-tamamligi": "iOS IdentitySet.codes (3 hat × 5 kod) — sunucu kasası aynı 15 kodu okur; beşi de EARNED_* iken BİR KEZ yazılır",
     "dugum": "Kapı YOK. Bu kanalı taşıyan nişan yalnız düğüm eşiğine ULAŞMAKLA çekilir; başka hiçbir yol yoktur (satılmaz, açılmaz, hediye edilmez)."
   },
-
   "kanal_kanitlari": [
-    { "kanal": "omegatsu-zinciri", "dosya": "src/features/mission/mission.progress.service.ts", "sembol": "longestChainCount", "rol": "monotonik zincir sayacı — `Math.max(progress.longestChainCount, newChainCount)`" },
-    { "kanal": "omegatsu-zinciri", "dosya": "src/features/lfa/lfa.socket.ts", "sembol": "recordActivity(", "rol": "canlı soket yolunda ÇAĞRI (varlık değil rol)" },
-    { "kanal": "yaldiz", "dosya": "src/features/user/item/identity-mastery.service.ts", "sembol": "export const GILD_THRESHOLD", "rol": "eşik tek kaynak" },
-    { "kanal": "yaldiz", "dosya": "src/features/user/item/identity-mastery.service.ts", "sembol": "gildedAt: new Date()", "rol": "yaldız yazımı (idempotent)" },
-    { "kanal": "yaldiz", "dosya": "src/features/lfa/lfa.socket.ts", "sembol": "registerIdentityMasteryTick(", "rol": "canlı soket yolunda ÇAĞRI" },
-    { "kanal": "lfa-drop", "dosya": "src/features/lfa/lfa.drop.ts", "sembol": "resolveTieredDrop(", "rol": "relik düşüşü — consumable=false havuz" },
-    { "kanal": "lfa-drop", "dosya": "src/features/user/item/kazanim.ts", "sembol": "export function kazanilmisMi(", "rol": "kazanım kapısı — `startsWith('EARNED_')`" },
-    { "kanal": "lfa-drop", "dosya": "src/features/lfa/lfa.drop.ts", "sembol": "ensureTradePairForItem(", "rol": "⚠ TUZAK KANITI: her düşen Item için GOLD çifti açılır — nişan bu yüzden Item satırı OLAMAZ (Y12)" },
-    { "kanal": "tahta-odulu", "dosya": "src/seed/leaderboard-rewards.seed.json", "sembol": "APS_MASTER", "rol": "rank ödülü Master parçası" }
+    {
+      "kanal": "omegatsu-zinciri",
+      "dosya": "src/features/mission/mission.progress.service.ts",
+      "sembol": "longestChainCount",
+      "rol": "monotonik zincir sayacı — `Math.max(progress.longestChainCount, newChainCount)`"
+    },
+    {
+      "kanal": "omegatsu-zinciri",
+      "dosya": "src/features/lfa/lfa.socket.ts",
+      "sembol": "recordActivity(",
+      "rol": "canlı soket yolunda ÇAĞRI (varlık değil rol)"
+    },
+    {
+      "kanal": "yaldiz",
+      "dosya": "src/features/user/item/identity-mastery.service.ts",
+      "sembol": "export const GILD_THRESHOLD",
+      "rol": "eşik tek kaynak"
+    },
+    {
+      "kanal": "yaldiz",
+      "dosya": "src/features/user/item/identity-mastery.service.ts",
+      "sembol": "gildedAt: new Date()",
+      "rol": "yaldız yazımı (idempotent)"
+    },
+    {
+      "kanal": "yaldiz",
+      "dosya": "src/features/lfa/lfa.socket.ts",
+      "sembol": "registerIdentityMasteryTick(",
+      "rol": "canlı soket yolunda ÇAĞRI"
+    },
+    {
+      "kanal": "lfa-drop",
+      "dosya": "src/features/lfa/lfa.drop.ts",
+      "sembol": "resolveTieredDrop(",
+      "rol": "relik düşüşü — consumable=false havuz"
+    },
+    {
+      "kanal": "lfa-drop",
+      "dosya": "src/features/user/item/kazanim.ts",
+      "sembol": "export function kazanilmisMi(",
+      "rol": "kazanım kapısı — `startsWith('EARNED_')`"
+    },
+    {
+      "kanal": "lfa-drop",
+      "dosya": "src/features/lfa/lfa.drop.ts",
+      "sembol": "ensureTradePairForItem(",
+      "rol": "⚠ TUZAK KANITI: her düşen Item için GOLD çifti açılır — nişan bu yüzden Item satırı OLAMAZ (Y12)"
+    },
+    {
+      "kanal": "tahta-odulu",
+      "dosya": "src/seed/leaderboard-rewards.seed.json",
+      "sembol": "APS_MASTER",
+      "rol": "rank ödülü Master parçası"
+    }
   ],
-
   "aileler": [
     {
       "id": "chain",
@@ -59,15 +99,36 @@
       "kazanim_kapisi": null,
       "konu_turu": "eşik (1 · 10 · 100 · 500 · 1000) — olay değil EŞİK konudur; aynı Omegatsu iki kez sayılamaz çünkü eşik bir kez geçilir",
       "basamaklar": [
-        { "esik": 1, "vurus": 10 },
-        { "esik": 10, "vurus": 20 },
-        { "esik": 100, "vurus": 40 },
-        { "esik": 500, "vurus": 60 },
-        { "esik": 1000, "vurus": 80 }
+        {
+          "esik": 1,
+          "vurus": 10
+        },
+        {
+          "esik": 10,
+          "vurus": 20
+        },
+        {
+          "esik": 100,
+          "vurus": 40
+        },
+        {
+          "esik": 500,
+          "vurus": 60
+        },
+        {
+          "esik": 1000,
+          "vurus": 80
+        }
       ],
       "tavan": 210,
       "dedupe": "tally:<userId>:chain:<esik>",
-      "bagli_sayaclar": ["combat-first-omegatsu", "combat-chains-10", "combat-chains-100", "combat-chains-500", "combat-chains-1000"],
+      "bagli_sayaclar": [
+        "combat-first-omegatsu",
+        "combat-chains-10",
+        "combat-chains-100",
+        "combat-chains-500",
+        "combat-chains-1000"
+      ],
       "esik_dayanagi": "AchievementsViewModel.swift threshold: 1 · 10 · 100 · 500 · 1000 (canlı, istemci) ↔ sunucu longestChainCount (monotonik) — nöbet Y3 iki listeyi eşitler"
     },
     {
@@ -102,7 +163,10 @@
       "havuz_olcumu": "set-merdiveni paketi ölçümü: tiered havuz ≈38 (lfa.drop.ts resolveTieredDrop: status ACTIVE · consumable=false · itemCode notIn BASIC_CONSUMABLE_CODES)",
       "tavan": 380,
       "dedupe": "tally:<userId>:relic:<itemCode>",
-      "bagli_sayaclar": ["collector-master-1", "collector-master-3"],
+      "bagli_sayaclar": [
+        "collector-master-1",
+        "collector-master-3"
+      ],
       "neden_olay_defteri": "`userItem.delete` üç yolda çağrılır (exchange · item.service · refinement burnItem) — satır yok olur, iz kalmaz. 'Bir zamanlar kazanılmış' ancak olay satırıyla kalıcıdır."
     },
     {
@@ -122,60 +186,294 @@
       "bagli_sayaclar": []
     }
   ],
-
   "tavan_toplam": 1190,
-
   "dugumler": [
-    { "sira": 1, "esik": 10, "sigil": "one-stroke", "ilk_yol": "chain:1 (+10) — İLK GÜN, İLK SEANS" },
-    { "sira": 2, "esik": 30, "sigil": "the-gate", "ilk_yol": "chain:1 + chain:10 (+30) — 10 zincir" },
-    { "sira": 3, "esik": 60, "sigil": "gilt-stroke", "ilk_yol": "30 + ilk yaldız (+30) — 25 zincir parça takılı · ya da chain:100 (+40 → 70)" },
-    { "sira": 4, "esik": 100, "sigil": "the-shelf", "ilk_yol": "70 + yaldız ya da 3 relik · ya da chain:500 (130)" },
-    { "sira": 5, "esik": 200, "sigil": "the-count", "ilk_yol": "chain:1000 tek başına 210 · ya da karışık koleksiyon" },
-    { "sira": 6, "esik": 350, "sigil": "the-patient-hand", "ilk_yol": "zincir tek başına YETMEZ (tavan 210) — relik + yaldız + hat" },
-    { "sira": 7, "esik": 600, "sigil": "the-long-wall", "ilk_yol": "210 + 3 hat (150) + 8 yaldız (240)" },
-    { "sira": 8, "esik": 1000, "sigil": "full-tally", "ilk_yol": "kaynak tavanının %84'ü — büyük ödül, süresiz açık" }
+    {
+      "sira": 1,
+      "esik": 10,
+      "sigil": "one-stroke",
+      "ilk_yol": "chain:1 (+10) — İLK GÜN, İLK SEANS"
+    },
+    {
+      "sira": 2,
+      "esik": 30,
+      "sigil": "the-gate",
+      "ilk_yol": "chain:1 + chain:10 (+30) — 10 zincir"
+    },
+    {
+      "sira": 3,
+      "esik": 60,
+      "sigil": "gilt-stroke",
+      "ilk_yol": "30 + ilk yaldız (+30) — 25 zincir parça takılı · ya da chain:100 (+40 → 70)"
+    },
+    {
+      "sira": 4,
+      "esik": 100,
+      "sigil": "the-shelf",
+      "ilk_yol": "70 + yaldız ya da 3 relik · ya da chain:500 (130)"
+    },
+    {
+      "sira": 5,
+      "esik": 200,
+      "sigil": "the-count",
+      "ilk_yol": "chain:1000 tek başına 210 · ya da karışık koleksiyon"
+    },
+    {
+      "sira": 6,
+      "esik": 350,
+      "sigil": "the-patient-hand",
+      "ilk_yol": "zincir tek başına YETMEZ (tavan 210) — relik + yaldız + hat"
+    },
+    {
+      "sira": 7,
+      "esik": 600,
+      "sigil": "the-long-wall",
+      "ilk_yol": "210 + 3 hat (150) + 8 yaldız (240)"
+    },
+    {
+      "sira": 8,
+      "esik": 1000,
+      "sigil": "full-tally",
+      "ilk_yol": "kaynak tavanının %84'ü — büyük ödül, süresiz açık"
+    }
   ],
-
   "sigiller": [
-    { "id": "one-stroke", "dugum": 1, "ad_EN": "ONE STROKE", "lore_EN": "One stroke on the wall. Nobody saw it. The wall did.", "glif": "line.diagonal", "kanal": "dugum", "edinim": "kazanilan", "token": "brandGold", "odul_turu": "kozmetik", "item_satiri": false },
-    { "id": "the-gate", "dugum": 2, "ad_EN": "THE GATE", "lore_EN": "Four strokes and a bar across them. The first shape a count makes.", "glif": "number", "kanal": "dugum", "edinim": "kazanilan", "token": "brandGold", "odul_turu": "kozmetik", "item_satiri": false },
-    { "id": "gilt-stroke", "dugum": 3, "ad_EN": "GILT STROKE", "lore_EN": "Twenty-five chains with the piece worn. The stroke is gilt now; gilt does not come off.", "glif": "sparkle", "kanal": "dugum", "edinim": "kazanilan", "token": "brandGold", "odul_turu": "kozmetik", "item_satiri": false },
-    { "id": "the-shelf", "dugum": 4, "ad_EN": "THE SHELF", "lore_EN": "A hundred on the wall. Now there is something to keep.", "glif": "books.vertical.fill", "kanal": "dugum", "edinim": "kazanilan", "token": "brandGold", "odul_turu": "kozmetik", "item_satiri": false },
-    { "id": "the-count", "dugum": 5, "ad_EN": "THE COUNT", "lore_EN": "Two hundred. You stopped counting. The wall did not.", "glif": "sum", "kanal": "dugum", "edinim": "kazanilan", "token": "brandGold", "odul_turu": "kozmetik", "item_satiri": false },
-    { "id": "the-patient-hand", "dugum": 6, "ad_EN": "THE PATIENT HAND", "lore_EN": "Three hundred and fifty. Nothing here was rushed, because nothing here could be.", "glif": "hand.raised.fill", "kanal": "dugum", "edinim": "kazanilan", "token": "brandGold", "odul_turu": "kozmetik", "item_satiri": false },
-    { "id": "the-long-wall", "dugum": 7, "ad_EN": "THE LONG WALL", "lore_EN": "Six hundred strokes. The wall is longer than the room now.", "glif": "rectangle.split.3x1.fill", "kanal": "dugum", "edinim": "kazanilan", "token": "brandGold", "odul_turu": "kozmetik", "item_satiri": false },
-    { "id": "full-tally", "dugum": 8, "ad_EN": "THE FULL TALLY", "lore_EN": "One thousand. The line ends here. The count does not.", "glif": "checkmark.seal.fill", "kanal": "dugum", "edinim": "kazanilan", "token": "brandGold", "odul_turu": "kozmetik", "item_satiri": false, "kilometre_tasi": true }
+    {
+      "id": "one-stroke",
+      "dugum": 1,
+      "ad_EN": "ONE STROKE",
+      "lore_EN": "One stroke on the wall. Nobody saw it. The wall did.",
+      "glif": "line.diagonal",
+      "kanal": "dugum",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "odul_turu": "kozmetik",
+      "item_satiri": false
+    },
+    {
+      "id": "the-gate",
+      "dugum": 2,
+      "ad_EN": "THE GATE",
+      "lore_EN": "Four strokes and a bar across them. The first shape a count makes.",
+      "glif": "number",
+      "kanal": "dugum",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "odul_turu": "kozmetik",
+      "item_satiri": false
+    },
+    {
+      "id": "gilt-stroke",
+      "dugum": 3,
+      "ad_EN": "GILT STROKE",
+      "lore_EN": "Twenty-five chains with the piece worn. The stroke is gilt now; gilt does not come off.",
+      "glif": "sparkle",
+      "kanal": "dugum",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "odul_turu": "kozmetik",
+      "item_satiri": false
+    },
+    {
+      "id": "the-shelf",
+      "dugum": 4,
+      "ad_EN": "THE SHELF",
+      "lore_EN": "A hundred on the wall. Now there is something to keep.",
+      "glif": "books.vertical.fill",
+      "kanal": "dugum",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "odul_turu": "kozmetik",
+      "item_satiri": false
+    },
+    {
+      "id": "the-count",
+      "dugum": 5,
+      "ad_EN": "THE COUNT",
+      "lore_EN": "Two hundred. You stopped counting. The wall did not.",
+      "glif": "sum",
+      "kanal": "dugum",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "odul_turu": "kozmetik",
+      "item_satiri": false
+    },
+    {
+      "id": "the-patient-hand",
+      "dugum": 6,
+      "ad_EN": "THE PATIENT HAND",
+      "lore_EN": "Three hundred and fifty. Nothing here was rushed, because nothing here could be.",
+      "glif": "hand.raised.fill",
+      "kanal": "dugum",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "odul_turu": "kozmetik",
+      "item_satiri": false
+    },
+    {
+      "id": "the-long-wall",
+      "dugum": 7,
+      "ad_EN": "THE LONG WALL",
+      "lore_EN": "Six hundred strokes. The wall is longer than the room now.",
+      "glif": "rectangle.split.3x1.fill",
+      "kanal": "dugum",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "odul_turu": "kozmetik",
+      "item_satiri": false
+    },
+    {
+      "id": "full-tally",
+      "dugum": 8,
+      "ad_EN": "THE FULL TALLY",
+      "lore_EN": "One thousand. The line ends here. The count does not.",
+      "glif": "checkmark.seal.fill",
+      "kanal": "dugum",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "odul_turu": "kozmetik",
+      "item_satiri": false,
+      "kilometre_tasi": true
+    }
   ],
-
   "sayac_siniflandirmasi": {
     "aciklama": "AchievementsViewModel.swift'teki 22 `id` — nöbet Y13 kümeyi DOSYADAN türetir ve buradakiyle EŞİTLER (eksik ya da fazla id kırmızı). Karar üç değerden biri: BAGLI (aile doğrudan yazar) · SARTLI (yalnız kazanım kapısından geçen kopya yazar) · BAGLANMAZ (gerekçeli). Para hareketli sayaç (Gold/IAP ile oynatılabilen) BAGLI OLAMAZ.",
     "kalemler": [
-      { "id": "combat-first-omegatsu", "karar": "BAGLI", "aile": "chain", "neden": "longestChainCount ≥ 1 — sunucuda monotonik; ilk gün ilk seans; 1. düğümün tek yolu." },
-      { "id": "combat-chains-10", "karar": "BAGLI", "aile": "chain", "neden": "longestChainCount ≥ 10 — 2. düğümün yolu; zincir Gold ile alınamaz." },
-      { "id": "combat-chains-100", "karar": "BAGLI", "aile": "chain", "neden": "longestChainCount ≥ 100 — 3. düğümün zincirle ikinci yolu (70)." },
-      { "id": "combat-chains-500", "karar": "BAGLI", "aile": "chain", "neden": "longestChainCount ≥ 500 — derin kullanım; kilometre taşı kutlaması ZATEN başarım host'unda." },
-      { "id": "combat-chains-1000", "karar": "BAGLI", "aile": "chain", "neden": "longestChainCount ≥ 1000 — zincir ailesinin tavanı (210); tek başına 5. düğüme ulaşır, 6.'ya ulaşamaz." },
-      { "id": "combat-aps-30", "karar": "BAGLANMAZ", "aile": null, "neden": "APS bir PERFORMANS sayacıdır ve sıralamanın eksenidir (çiğ APS). Sıralama ekseninden çetele beslemek çeteleyi skora komşu yapar — ALMADIĞIMIZ ①'in ikizi; sahiplik/kullanım/set değil." },
-      { "id": "combat-aps-50", "karar": "BAGLANMAZ", "aile": null, "neden": "APS performans ekseni; sahiplik/kullanım/set değil. Ayrıca sunucu anti-cheat 35 APS üstünü işaretler — bu sayacın kendi dürüstlüğü ayrı bir kalemdir, çetele ona yaslanmaz." },
-      { "id": "streak-3", "karar": "BAGLANMAZ", "aile": null, "neden": "Streak bir VARLIK (presence) sayacıdır, sahiplik/kullanım/set değil; ve zaten kendi rayını öder (drop çarpanı, streak merdiveni sicili). Tek emek iki kez ödenmez." },
-      { "id": "streak-7", "karar": "BAGLANMAZ", "aile": null, "neden": "Varlık sayacı; streak kendi rayını öder. Ayrıca istemci currentStreak okuyor (seri kırılınca rozet yeniden kilitleniyor) — monotonik alan longestStreak; o ayrışma streak hattının kalemi, çetelenin değil." },
-      { "id": "streak-30", "karar": "BAGLANMAZ", "aile": null, "neden": "Varlık sayacı; streak kendi rayını öder. Tek emek iki kez ödenmez." },
-      { "id": "streak-100", "karar": "BAGLANMAZ", "aile": null, "neden": "Varlık sayacı; streak kendi rayını öder. Tek emek iki kez ödenmez." },
-      { "id": "streak-365", "karar": "BAGLANMAZ", "aile": null, "neden": "Varlık sayacı; streak kendi rayını öder. Tek emek iki kez ödenmez." },
-      { "id": "forge-first", "karar": "BAGLANMAZ", "aile": null, "neden": "Reforge bedeli P1X + GOLD (refinement.service.ts calcGoldCost) ve Gold IAP'den gelir ⇒ para hareketli sayaç. Kanıt rafı bunu ELDE hâliyle çözüyor; çetele hiç bağlamaz." },
-      { "id": "forge-paragon", "karar": "BAGLANMAZ", "aile": null, "neden": "Reforge bedeli Gold taşır (IAP) ⇒ para hareketli; satın alınmış parça da dövülür. Bağlamak parayla vuruş yazdırır." },
-      { "id": "forge-ancient", "karar": "BAGLANMAZ", "aile": null, "neden": "Reforge bedeli Gold taşır (IAP) ⇒ para hareketli. Bağlamak parayla vuruş yazdırır." },
-      { "id": "forge-primal", "karar": "BAGLANMAZ", "aile": null, "neden": "Reforge bedeli Gold taşır (IAP) ⇒ para hareketli. Bağlamak parayla vuruş yazdırır." },
-      { "id": "wealth-p1x-1m", "karar": "BAGLANMAZ", "aile": null, "neden": "Bakiye bir EYLEM değil bir DURUMDUR ve monotonik değildir (harcanır); sunucuda zirve bakiye alanı yok ⇒ kanal kanıtı yok. Kanalsız içerik üretilmez." },
-      { "id": "wealth-p1x-1b", "karar": "BAGLANMAZ", "aile": null, "neden": "Bakiye durum sayacı, monotonik değil, zirve alanı yok ⇒ kanal kanıtı yok." },
-      { "id": "wealth-gold-1k", "karar": "BAGLANMAZ", "aile": null, "neden": "Gold IAP ile alınır — 'Hold 1,000 Gold' satın alınabilir bir sayaçtır; bağlamak parayla vuruş yazdırır (anayasa: kazanılan ≠ satın alınan)." },
-      { "id": "collector-master-1", "karar": "SARTLI", "aile": "relic", "neden": "Master parçası EARNED_RANK ile gelirse relik ailesi +10 yazar. Koşulsuz bağlanamaz: vendor-liquidity.config.ts APS_MASTER 55 (Gold ile alınabilir) ve tier-grant.config.ts (abonelik hediyesi GRANT_SUB). Kapı: kazanim.ts kazanilmisMi." },
-      { "id": "collector-master-3", "karar": "SARTLI", "aile": "relic", "neden": "Üç Master da yalnız EARNED_* kopyalarla sayılır; Gold ya da abonelik kopyası relik ailesine girmez." },
-      { "id": "collector-100", "karar": "BAGLANMAZ", "aile": null, "neden": "Toplam adet: tüketilebilirler ve Gold ile alınan kopyalar sayılıyor ⇒ para hareketli; koleksiyon değil biriktirme." }
+      {
+        "id": "combat-first-omegatsu",
+        "karar": "BAGLI",
+        "aile": "chain",
+        "neden": "longestChainCount ≥ 1 — sunucuda monotonik; ilk gün ilk seans; 1. düğümün tek yolu."
+      },
+      {
+        "id": "combat-chains-10",
+        "karar": "BAGLI",
+        "aile": "chain",
+        "neden": "longestChainCount ≥ 10 — 2. düğümün yolu; zincir Gold ile alınamaz."
+      },
+      {
+        "id": "combat-chains-100",
+        "karar": "BAGLI",
+        "aile": "chain",
+        "neden": "longestChainCount ≥ 100 — 3. düğümün zincirle ikinci yolu (70)."
+      },
+      {
+        "id": "combat-chains-500",
+        "karar": "BAGLI",
+        "aile": "chain",
+        "neden": "longestChainCount ≥ 500 — derin kullanım; kilometre taşı kutlaması ZATEN başarım host'unda."
+      },
+      {
+        "id": "combat-chains-1000",
+        "karar": "BAGLI",
+        "aile": "chain",
+        "neden": "longestChainCount ≥ 1000 — zincir ailesinin tavanı (210); tek başına 5. düğüme ulaşır, 6.'ya ulaşamaz."
+      },
+      {
+        "id": "combat-aps-30",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "APS bir PERFORMANS sayacıdır ve sıralamanın eksenidir (çiğ APS). Sıralama ekseninden çetele beslemek çeteleyi skora komşu yapar — ALMADIĞIMIZ ①'in ikizi; sahiplik/kullanım/set değil."
+      },
+      {
+        "id": "combat-aps-50",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "APS performans ekseni; sahiplik/kullanım/set değil. Ayrıca sunucu anti-cheat 35 APS üstünü işaretler — bu sayacın kendi dürüstlüğü ayrı bir kalemdir, çetele ona yaslanmaz."
+      },
+      {
+        "id": "streak-3",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "Streak bir VARLIK (presence) sayacıdır, sahiplik/kullanım/set değil; ve zaten kendi rayını öder (drop çarpanı, streak merdiveni sicili). Tek emek iki kez ödenmez."
+      },
+      {
+        "id": "streak-7",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "Varlık sayacı; streak kendi rayını öder. Ayrıca istemci currentStreak okuyor (seri kırılınca rozet yeniden kilitleniyor) — monotonik alan longestStreak; o ayrışma streak hattının kalemi, çetelenin değil."
+      },
+      {
+        "id": "streak-30",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "Varlık sayacı; streak kendi rayını öder. Tek emek iki kez ödenmez."
+      },
+      {
+        "id": "streak-100",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "Varlık sayacı; streak kendi rayını öder. Tek emek iki kez ödenmez."
+      },
+      {
+        "id": "streak-365",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "Varlık sayacı; streak kendi rayını öder. Tek emek iki kez ödenmez."
+      },
+      {
+        "id": "forge-first",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "Reforge bedeli P1X + GOLD (refinement.service.ts calcGoldCost) ve Gold IAP'den gelir ⇒ para hareketli sayaç. Kanıt rafı bunu ELDE hâliyle çözüyor; çetele hiç bağlamaz."
+      },
+      {
+        "id": "forge-paragon",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "Reforge bedeli Gold taşır (IAP) ⇒ para hareketli; satın alınmış parça da dövülür. Bağlamak parayla vuruş yazdırır."
+      },
+      {
+        "id": "forge-ancient",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "Reforge bedeli Gold taşır (IAP) ⇒ para hareketli. Bağlamak parayla vuruş yazdırır."
+      },
+      {
+        "id": "forge-primal",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "Reforge bedeli Gold taşır (IAP) ⇒ para hareketli. Bağlamak parayla vuruş yazdırır."
+      },
+      {
+        "id": "wealth-p1x-1m",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "Bakiye bir EYLEM değil bir DURUMDUR ve monotonik değildir (harcanır); sunucuda zirve bakiye alanı yok ⇒ kanal kanıtı yok. Kanalsız içerik üretilmez."
+      },
+      {
+        "id": "wealth-p1x-1b",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "Bakiye durum sayacı, monotonik değil, zirve alanı yok ⇒ kanal kanıtı yok."
+      },
+      {
+        "id": "wealth-gold-1k",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "Gold IAP ile alınır — 'Hold 1,000 Gold' satın alınabilir bir sayaçtır; bağlamak parayla vuruş yazdırır (anayasa: kazanılan ≠ satın alınan)."
+      },
+      {
+        "id": "collector-master-1",
+        "karar": "SARTLI",
+        "aile": "relic",
+        "neden": "Master parçası EARNED_RANK ile gelirse relik ailesi +10 yazar. Koşulsuz bağlanamaz: vendor-liquidity.config.ts APS_MASTER 55 (Gold ile alınabilir) ve tier-grant.config.ts (abonelik hediyesi GRANT_SUB). Kapı: kazanim.ts kazanilmisMi."
+      },
+      {
+        "id": "collector-master-3",
+        "karar": "SARTLI",
+        "aile": "relic",
+        "neden": "Üç Master da yalnız EARNED_* kopyalarla sayılır; Gold ya da abonelik kopyası relik ailesine girmez."
+      },
+      {
+        "id": "collector-100",
+        "karar": "BAGLANMAZ",
+        "aile": null,
+        "neden": "Toplam adet: tüketilebilirler ve Gold ile alınan kopyalar sayılıyor ⇒ para hareketli; koleksiyon değil biriktirme."
+      }
     ],
     "ozet": "BAGLI 5 · SARTLI 2 · BAGLANMAZ 15 = 22"
   },
-
   "kazanim_egrisi": {
     "dugum_1": "İLK GÜN, İLK SEANS — ilk tamamlanan Omegatsu zinciri (+10 = 10). Dayanak: combat-first-omegatsu threshold 1 canlı; longestChainCount monotonik.",
     "dugum_2": "10 zincir (+20 = 30). Günlük görev kataloğu 'FIRST CHAIN' 150 Gold'la aynı eylemi zaten öder — çetele onu ÖDEMEZ, yalnız SAYAR (Gold yok).",
@@ -183,7 +481,6 @@
     "ust_dugumler": "6.–8. düğüm zincirle ULAŞILAMAZ (zincir tavanı 210): relik (+10, havuz ≈38), yaldız (+30, havuz 15), hat (+50, havuz 3). Tavan 1190; 8. düğüm 1000 = kaynakların %84'ü — büyük ödül, süresiz açık.",
     "ters_kurulsaydi": "Alt düğümler relikle beslenseydi yeni oyuncu ilk düğümü ~900 Omegatsu beklerdi ve hat doğduğu an ölürdü (quest.katalogu.ts ULAŞILABİLİRLİK YASASI'nın aynısı: 'sayacı, o gün oyunu açan HER oyuncu tetikleyebiliyor mu?'). Nöbet Y3 bunu SAYIYLA çiviler."
   },
-
   "sunucu_sozlesmesi": {
     "aciklama": "Kasa sunucuda kurulur; bu blok o kalemin ŞABLONUDUR (sunucu hattının işi). İstemci hiçbir vuruş üretmez.",
     "tablo_olay": "TallyEvent { id · userId · family: CHAIN|GILD|RELIC|LINE · subject · strokes Int · dedupeKey @unique · createdAt }",
@@ -207,9 +504,9 @@
       "nişan bir Item satırı OLAMAZ — lfa.drop.ts ensureTradePairForItem her Item için GOLD çifti açar; Item olarak verilen nişan Terminal'de Gold'la alınır ve sınır sessizce çöker",
       "Gold / P1X / elmas ÖDEMEZ; hiçbir SKU, paket, jeton ya da hızlandırıcı çeteleye yazamaz",
       "SeasonXpEvent boru hattını tüketmez; kendi dedupe anahtarı"
-    ]
+    ],
+    "inis": "2026-09-11 · kasa indi: src/features/tally/ (katalog · servis · kontrolcü · rota), app.ts '/tally'. YENİ TABLO YOK ve migration YOK — iz `EconomyMutation.idempotencyKey` ile tutulur (`defter` hattının kanonu); `userItem.delete` izi silemez, çetele DÜŞMEZ. Nöbet: tests/icerik/tally-kasasi-nobet.test.ts (8 yasa + vakum, 10/10 yeşil); mutasyon: tools/nobet/tally-kasasi-mutasyon.sh (7/7 kendi yasasını kırdı, kontrol yeşil)."
   },
-
   "hareket": {
     "durum": "PARK-OLCUM",
     "sevk_hali": "Sıfır animasyon. Şeritte tek bir hareket satırı yok; düğüm dolduğunda ve nişan çekildiğinde hâl SNAP eder.",
@@ -222,7 +519,6 @@
     "reduce_motion": "Sevk hâli = Reduce Motion hâli: snap. Kapalıyken görünen şey boşluk değil, bugün canlı olan dürüst hâldir; hareketin içinde hiçbir bilgi yoktur. Efekt indiğinde yalnız `RDLMotion.honest` kapısından geçer (travel=false ⇒ opaklık aynen, kayma 120 ms çapraz-geçiş).",
     "yasam_dongusu": "`repeatForever` yok ⇒ durdurulacak ömür yok; tek atış. Efekt indiğinde de tek atış kalır — nöbet Y7 `ÖLÇÜM BORCU` literali dururken her animasyon sembolünü kırmızı yakar; ham `withAnimation(.easeInOut` koşulsuz yasak."
   },
-
   "ux": {
     "yuzey": "AchievementsView (mühür kalkınca) — heroSection altı, 22 sayacın üstü",
     "dokunus": "2 (şeride varış) · 3 (nişan çekimi)",
@@ -236,21 +532,36 @@
     "sahte_aciliyet": "Sıfır. Geri sayım yok, süre yok, 'son şans' yok, rotasyon yok. Mantra bunu açıkça söyler: THE COUNT KEEPS NO CLOCK.",
     "jest": "YOK. Tap zone'a sıfır temas; şerit LFA okumaz; çekim bir Button'dur, jest değil."
   },
-
   "satis": {
     "karar": "satılmaz",
     "gerekce": "Düğüm, vuruş ve nişan hiçbir rayda satılmaz; hat premium para (elmas/P1X) ÖDEMEZ ve P1X'le AÇILMAZ. Beslediği alan zaten 'SATIN ALINAMAZ, yalnız kullanımla birikir' mührünü taşır (prisma UserItem.masteryCount). Nişan Item satırı olmadığı için Terminal'e düşemez (Y12)."
   },
-
   "kopyalanmayanlar": [
-    { "ref": "GÜÇ merdiveniyle beslenen hat — 'Awaken 31 A fighters to A+', '8 A fighters to SSS+1' (IMG_3235/3236)", "almadik": "O hat doğrudan savaş gücüne çıkıyor ve pay-to-win'e komşu. Bizim hattımız YALNIZ sahiplik (relik) + kullanım (zincir · yaldız) + set tamamlığından beslenir; hiçbir çarpana, skora, drop'a DOKUNMAZ — sıralama çiğ APS kalır. Bu yüzden APS ve forge sayaçları da bağlanmadı." },
-    { "ref": "Kademe sekmelerinin yanındaki kırmızı '!'li SÜRELİ etkinlik ve komşu 'Trial of Justice' geri sayımı (04d 05h)", "almadik": "Geri sayım / 'son şans' dili yasak. Bizde tek meşru rozet BEKLEYEN NİŞAN rozetidir (kazanılmış hak), süreli baskı değil. Grand prize is always available cümlesini ALDIK; yanındaki saati almadık." },
-    { "ref": "Ödül olarak ELMAS (premium para) — 80/100/120 · 200/300/400", "almadik": "Hat KOZMETİK öder, para değil; yoksa koleksiyon bir gelir musluğuna döner ve 'içerik kazanımla gelir' tersine çevrilir. Nişan Item bile değildir (Terminal'e düşemez)." },
-    { "ref": "Takas çadırı / Material Exchange dönüştürme rayı", "almadik": "Ayrı hat, ayrı hasat; çetele hiçbir şeyi dönüştürmez, yalnız sayar." },
-    { "ref": "Kademe SEKMELERİ (B / A / SSS) — üç ayrı görev listesi", "almadik": "Bizde tek hat, sekiz düğüm; sekme yok. Sekmeler ilerlemeyi böler; tek hat oyuncuya tek sayı söyler (TALLY N)." },
-    { "ref": "Özel adlar, portreler, ikonografi", "almadik": "Sözlük kendi evrenimizin: duvar · çentik yerine DÜĞÜM · sayım · dolap. Glifler sistem SF sembolleri. 'Crest' (Orders'ın kazanılmış amblemi) ve 'notch' (TrueMind oturuş arkı) ölçüldü ve bilerek KULLANILMADI — tek ada iki mekanik, iki mekanik gibi okunur (T18)." }
+    {
+      "ref": "GÜÇ merdiveniyle beslenen hat — 'Awaken 31 A fighters to A+', '8 A fighters to SSS+1' (IMG_3235/3236)",
+      "almadik": "O hat doğrudan savaş gücüne çıkıyor ve pay-to-win'e komşu. Bizim hattımız YALNIZ sahiplik (relik) + kullanım (zincir · yaldız) + set tamamlığından beslenir; hiçbir çarpana, skora, drop'a DOKUNMAZ — sıralama çiğ APS kalır. Bu yüzden APS ve forge sayaçları da bağlanmadı."
+    },
+    {
+      "ref": "Kademe sekmelerinin yanındaki kırmızı '!'li SÜRELİ etkinlik ve komşu 'Trial of Justice' geri sayımı (04d 05h)",
+      "almadik": "Geri sayım / 'son şans' dili yasak. Bizde tek meşru rozet BEKLEYEN NİŞAN rozetidir (kazanılmış hak), süreli baskı değil. Grand prize is always available cümlesini ALDIK; yanındaki saati almadık."
+    },
+    {
+      "ref": "Ödül olarak ELMAS (premium para) — 80/100/120 · 200/300/400",
+      "almadik": "Hat KOZMETİK öder, para değil; yoksa koleksiyon bir gelir musluğuna döner ve 'içerik kazanımla gelir' tersine çevrilir. Nişan Item bile değildir (Terminal'e düşemez)."
+    },
+    {
+      "ref": "Takas çadırı / Material Exchange dönüştürme rayı",
+      "almadik": "Ayrı hat, ayrı hasat; çetele hiçbir şeyi dönüştürmez, yalnız sayar."
+    },
+    {
+      "ref": "Kademe SEKMELERİ (B / A / SSS) — üç ayrı görev listesi",
+      "almadik": "Bizde tek hat, sekiz düğüm; sekme yok. Sekmeler ilerlemeyi böler; tek hat oyuncuya tek sayı söyler (TALLY N)."
+    },
+    {
+      "ref": "Özel adlar, portreler, ikonografi",
+      "almadik": "Sözlük kendi evrenimizin: duvar · çentik yerine DÜĞÜM · sayım · dolap. Glifler sistem SF sembolleri. 'Crest' (Orders'ın kazanılmış amblemi) ve 'notch' (TrueMind oturuş arkı) ölçüldü ve bilerek KULLANILMADI — tek ada iki mekanik, iki mekanik gibi okunur (T18)."
+    }
   ],
-
   "cakisma": [
     "Kanıt Kozmetikleri (KanitKozmetikleri.swift, başka ajan, aynı gün): üç raf gildedAt/sealed/level okur — çetele bu raflara YAZMAZ ve onların sayacını beslemez; yaldız ailesi aynı sunucu alanını (gildedAt) OKUR, iki yüzey aynı kuralı taşır (köken sorulmaz). Nişanlar o raflara eklenmedi (dosya başkasının); dolap satırı şeridin kendi içinde.",
     "AchievementsView.swift bu turda DEĞİŞTİRİLMEDİ (mühür). İçinde ham `withAnimation(.easeOut(duration: 0.5))` var — brief'in saydığı 8 kaçaktan biri; bağlama turunun kalemi, raporlandı.",

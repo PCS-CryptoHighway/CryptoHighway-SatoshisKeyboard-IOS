@@ -48,6 +48,7 @@ struct FootingSerit: View {
     @State private var taslakAd = ""
     @State private var yazilacakOrdinal = 1
     @State private var onayBekleyen: (ordinal: Int, plan: FootingSetPlan)?
+    @State private var tasiOnayi: (ordinal: Int, plan: FootingSetPlan)?
     @State private var sonuc: String?
 
     // MARK: - Kilit kapıları
@@ -128,6 +129,22 @@ struct FootingSerit: View {
             // kaybı söylemek değil, örtmektir.
             Text(FootingMetin.tf("footing.set.confirm.body",
                                  onayBekleyen?.plan.replacesUnwritten ?? 0))
+        }
+        // TAŞIMA da bir KURMADIR ve aynı sessiz kayıp kapısından geçer:
+        // öbür alanda üzerinde olan yazılmamış bir parçayı siliyorsa bu
+        // SÖYLENİR. Tek fark hedefin karşı alan olması.
+        .confirmationDialog(FootingMetin.t("footing.carry"),
+                            isPresented: Binding(get: { tasiOnayi != nil },
+                                                 set: { if !$0 { tasiOnayi = nil } }),
+                            titleVisibility: .visible) {
+            Button(FootingMetin.t("footing.set"), role: .destructive) {
+                if let t = tasiOnayi { uygula(t.plan, yalnizKarsiAlan: true) }
+                tasiOnayi = nil
+            }
+            Button(AppLocale.t("common.cancel"), role: .cancel) { tasiOnayi = nil }
+        } message: {
+            Text(FootingMetin.tf("footing.set.confirm.body",
+                                 tasiOnayi?.plan.replacesUnwritten ?? 0))
         }
     }
 
@@ -229,6 +246,24 @@ struct FootingSerit: View {
                     .background(Capsule().fill(Color.brandGold))
             }
             .buttonStyle(LFAPressStyle())
+
+            // CARRY OVER — yalnız ÖBÜR alanda kurulacak parça VARSA çizilir.
+            // Karşı yarısı boş bir dizilim için düğme göstermek, basıldığında
+            // hiçbir şey yapmayan bir kapı olurdu.
+            if karsiAlandaKurulacak(footing) > 0 {
+                Button {
+                    HapticManager.fire(.soft)
+                    tasiOnayi = (ordinal, plan)
+                } label: {
+                    Text(FootingMetin.t("footing.carry"))
+                        .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
+                        .tracking(1.1)
+                        .foregroundStyle(Color.brandGold)
+                        .padding(.horizontal, normalizeWidth(8))
+                        .frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            }
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(FootingMetin.tf("footing.a11y.row", footing.name,
@@ -327,6 +362,15 @@ struct FootingSerit: View {
         }
     }
 
+    /// Bu dizilimin ÖBÜR alanında kaç parça kurulabilir.
+    ///
+    /// Sıfırsa CARRY OVER çizilmez: basıldığında hiçbir şey yapmayan bir
+    /// düğme bir kapı değil bir vaattir.
+    private func karsiAlandaKurulacak(_ footing: Footing) -> Int {
+        let karsi: FootingField = (alan == .lfa) ? .crypto : .lfa
+        return footing.pieces.filter { $0.key.field == karsi && sahipOlunan.contains($0.value) }.count
+    }
+
     /// Mantra — satın alınmaz, dizilim yazıldığında görünür.
     private var mantraSatiri: some View {
         Text(yazilanlar.isEmpty
@@ -354,8 +398,13 @@ struct FootingSerit: View {
 
     /// Kurma — hüküm ÇEKİRDEKTEN gelir, bu fonksiyon yalnız uygular.
     /// Eksik parça için yuva BOŞ bırakılır: uydurma bir şey kuşanılmaz.
-    private func uygula(_ plan: FootingSetPlan) {
+    /// - Parameter yalnizKarsiAlan: CARRY OVER'da yalnız ÖBÜR alanın yuvaları
+    ///   kurulur. Bulunduğun alanı da kurmak, "taşı" düğmesini sessizce bir
+    ///   "her şeyi kur" düğmesine çevirirdi — oyuncunun basmadığı bir eylem.
+    private func uygula(_ plan: FootingSetPlan, yalnizKarsiAlan: Bool = false) {
+        let karsi: FootingField = (alan == .lfa) ? .crypto : .lfa
         for (berth, itemId) in plan.toSet {
+            if yalnizKarsiAlan && berth.field != karsi { continue }
             switch berth.field {
             case .lfa:    lfaVM.equipItem(userItemId: itemId, slot: berth.slot)
             case .crypto: lfaVM.equipCryptoItem(userItemId: itemId, slot: berth.slot)

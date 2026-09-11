@@ -43,15 +43,16 @@
 //
 import SwiftUI
 
-// ⚠️ MÜHÜRLÜ — ULAŞILAMAZ YÜZEY (2026-09-10, kasa sunucuda YOK)
-// MÜHÜR 2026-09-10 — `TallySeridi` kendi klasörü dışında HİÇBİR yerden
-// çağrılmıyor (dış=0) ve çağrılMAMALI: kasa (`src/features/tally/`, GET /tally,
-// POST /tally/draw) sunucuda henüz yok. Defter inmeden monte edilen şerit
-// oyuncuyu ulaştığı düğümde HİÇBİR ŞEYE vardırır — ölü varış. SİLİNMEZ
-// ([[feedback_transform_dont_delete]]). AÇILIŞ: kasa iner → AchievementsView
-// bağlar → `toplama-hatti-icerik.json` durum CANLI, yuzey dolu → yuzeyler.json
-// halka gerçek halkasına döner. Nöbet Y4 üçünü birden ölçer; biri geri
-// kalırsa kırmızı.
+// ✅ MÜHÜR KALKTI (2026-09-11) — kasa indi, şerit bağlandı.
+//
+// 2026-09-10 mührü şu şartı yazmıştı: "AÇILIŞ: kasa iner → AchievementsView
+// bağlar → durum CANLI". Üçü de oldu: sunucuda `src/features/tally/`
+// (GET /tally + POST /tally/draw) doğdu — YENİ TABLO YOK, iz
+// `EconomyMutation.idempotencyKey` ile tutuluyor (`defter` hattının kanonu) —
+// on yasalı nöbet ve yedi mutasyon yeşil, şerit `AchievementsView`de.
+//
+// ⚠ KASA CANLIYA İNENE KADAR uç 404 döner ve bu DOĞRU davranıştır: şerit
+//   `defter == nil` hâlinde "cevap vermedi" der, SIFIR BASMAZ.
 
 struct TallySeridi: View {
     // Ölçekli tipografi ORTAM OKUMASI ister: `monoOlcekli`/`interOlcekli`

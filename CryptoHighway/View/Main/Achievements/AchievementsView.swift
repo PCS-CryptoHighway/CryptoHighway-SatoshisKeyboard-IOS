@@ -18,6 +18,8 @@ struct AchievementsView: View {
     @EnvironmentObject var signalVM: SignalViewModel
 
     @StateObject private var vm = AchievementsViewModel()
+    /// THE TALLY kanalı — vuruşları İSTEMCİ ÜRETMEZ, kasadan okur.
+    @StateObject private var tallyVM = TallyViewModel()
     @State private var selectedCategory: AchievementCategory? = nil
 
     private let columns: [GridItem] = [
@@ -54,6 +56,19 @@ struct AchievementsView: View {
 
                         VStack(spacing: normalizeHeight(20)) {
                             heroSection
+
+                            // THE TALLY — 22 sayacın ilk kez bir KASAYA
+                            // bağlandığı yer. Başarım ekranı o sayaçların evi;
+                            // çetele burada durmasaydı oyuncu aynı sayıyı iki
+                            // ayrı yerde farklı biçimde okurdu.
+                            TallySeridi(
+                                defter: tallyVM.defter,
+                                okunuyor: tallyVM.okunuyor,
+                                cekmeIstegi: { dugum in
+                                    tallyVM.cek(dugum: dugum.sira)
+                                }
+                            )
+
                             categoryFilters
                             achievementsGrid
                             Spacer().frame(height: normalizeHeight(40))
@@ -66,6 +81,7 @@ struct AchievementsView: View {
         }
         .navigationTitle(AppLocale.t("chrome.achievements"))
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear { tallyVM.oku() }
         .onAppear {
             vm.recompute(userVM: userVM, signalVM: signalVM)
             guard !entered else { return }
