@@ -71,8 +71,11 @@ def main() -> int:
 
     # ── 1. Gönderilen alanlar PENCERE değişkenlerinden okunmalı
     #    Emit props sözlüğünün gövdesini al.
-    i = kod.find('.perfSample')
-    j = kod.find('\n            )', i) if i >= 0 else -1
+    # ⚠ ÇIPA 2026-09-11'de taşındı: adres yüzey başına anahtar ürettiği için
+    # props artık sözlük literali DEĞİL, önce kurulan bir `var`. `.perfSample`
+    # bloğun başında değil SONUNDA. Yasa aynı; okunan yer aynı.
+    i = kod.find('var props: [String: String] = [')
+    j = kod.find('FunnelTelemetry.shared.emit(.perfSample', i) if i >= 0 else -1
     props = kod[i:j] if i >= 0 and j > i else ''
     if not props:
         print('🔴 ÖLÇÜLEMEDİ: perfSample props gövdesi ayrıştırılamadı')
@@ -124,7 +127,9 @@ def main() -> int:
 
     # ── 2. Gönderimden SONRA sıfırlama — emit çağrısının kapanışıyla
     #    fonksiyon sonu arasında iki atama olmalı.
-    kuyruk = kod[j:j + 400] if j > 0 else ''
+    # 900: `yorum_maskele` yorumları BOŞLUKLA doldurur, silmez — sıfırlama
+    # bloğunun önündeki gerekçe yorumu pencereyi yiyordu (400 yetmedi).
+    kuyruk = kod[j:j + 900] if j > 0 else ''
     if not re.search(r'\bgonderimMinFps\s*=\s*0\b', kuyruk):
         ihlal.append(
             'Gönderimden SONRA `gonderimMinFps = 0` YOK.\n'

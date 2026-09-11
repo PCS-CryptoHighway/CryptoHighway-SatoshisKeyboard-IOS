@@ -1,0 +1,13 @@
+M0 (temiz)                                      exit=0  ✅ HITCH ADRESİ TUTUYOR — takılma kendi yüzeyine yazılıyor VE kapıdan geçiyor (paket yok · 
+✅ MH1 · `hitchYuzeySay` alanı sökülür                  exit=1 (beklenen ≠0)  🔴 HITCH ADRESİ KIRIK: 1 ihlal
+✅ MH2 · adres takılma dalından çıkar                   exit=1 (beklenen ≠0)  🔴 HITCH ADRESİ KIRIK: 1 ihlal
+✅ MH3 · takılma dalında UserDefaults okunur            exit=1 (beklenen ≠0)  🔴 HITCH ADRESİ KIRIK: 1 ihlal
+✅ MH4 · gönderim sonrası sıfırlama silinir             exit=1 (beklenen ≠0)  🔴 HITCH ADRESİ KIRIK: 1 ihlal
+✅ MH5 ★ PAKETLİ adres geri gelir (kök neden)           exit=1 (beklenen ≠0)  🔴 HITCH ADRESİ KIRIK: 4 ihlal
+✅ MH6 · `hnAms` anahtarı düşürülür                     exit=1 (beklenen ≠0)  🔴 HITCH ADRESİ KIRIK: 1 ihlal
+✅ MH7 · yüzey adı kırpılmadan gönderilir               exit=1 (beklenen ≠0)  🔴 HITCH ADRESİ KIRIK: 1 ihlal
+✅ MH8 · `guvenliAd` sınırı 24 → 32                     exit=1 (beklenen ≠0)  🔴 HITCH ADRESİ KIRIK: 1 ihlal
+✅ MH9 ★ KAPI değişir (acceptToken 32 → 64)             exit=1 (beklenen ≠0)  🔴 HITCH ADRESİ KIRIK: 1 ihlal
+✅ KONTROL · alanları anan YORUM eklenir                exit=0 (beklenen 0)  ✅ HITCH ADRESİ TUTUYOR — takılma kendi yüzeyine yazılıyor VE kapıdan g
+
+GERİ → M0 exit=0 · iki dosya da bire bir: True

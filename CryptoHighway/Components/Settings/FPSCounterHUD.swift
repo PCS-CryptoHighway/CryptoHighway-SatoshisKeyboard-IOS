@@ -228,6 +228,26 @@ final class FPSMonitor: ObservableObject {
         sonGonderimPenceresi = 0
     }
 
+    /// Yüzey adını sözlük kapısından GEÇECEK hâle getirir.
+    ///
+    /// Kapı (`AuthTelemetry.acceptToken`) TEMİZLEMEZ, REDDEDER: geçmeyen bir
+    /// ad sessizce düşer ve adres yine boş görünür — düzelttiğimiz kusurun
+    /// ta kendisi. O yüzden ad BURADA, gönderilmeden önce kırpılır.
+    ///
+    /// Sınır 24: kapı "≤32" der ama nokta içeren değere "≤24" uygular ve
+    /// yüzey adlarımız noktalıdır (`tab.ev`). İki sınırı birden sağlayan tek
+    /// sayı 24'tür; 32 yazmak noktalı adları sessizce düşürürdü.
+    static func guvenliAd(_ ham: String) -> String {
+        let temiz = ham.unicodeScalars.map { s -> Character in
+            let ok = CharacterSet.alphanumerics.contains(s)
+                || s == "." || s == "_" || s == "-" || s == ":"
+            return ok ? Character(s) : "_"
+        }
+        let kirpik = String(String(temiz).prefix(24))
+        // Boş dize kapıdan geçmez (`!raw.isEmpty`) — boş ad da bir adrestir.
+        return kirpik.isEmpty ? "bilinmiyor" : kirpik
+    }
+
     @objc private func tick(_ l: CADisplayLink) {
         frames += 1
         // Bu kare, bir önceki karenin vaat ettiği teslim tarihinden ne kadar
@@ -295,9 +315,24 @@ final class FPSMonitor: ObservableObject {
         // duvar saatine göre DEĞİL — arka plandan dönen seans sayacı sıfırlar.
         if windowsSeen - sonGonderimPenceresi >= 60 {
             sonGonderimPenceresi = windowsSeen
-            FunnelTelemetry.shared.emit(
-                .perfSample,
-                props: [
+            // ── 🔴 ADRESİN ANAHTARLARI (17.4, 2026-09-11 · PROD ÖLÇÜMÜYLE) ──
+            // Adres ÖNCE tek pakette gidiyordu: "tab.ev=412/3·kok=88/1".
+            // 500 prod örneğinin 9'u alanı taşıdı ve DOKUZUNUN DA değeri
+            // "yok"tu — alan YALNIZ takılma olmadığında görünüyordu. Sebep
+            // sözlük kapısı (`AuthTelemetry.acceptToken`): '=' '/' '·'
+            // kabul etmez, 32 karakteri aşanı düşürür, nokta içeren 24
+            // üstünü düşürür. Paketli adres ÜÇÜNE birden takılıyor ve
+            // `emit` içinde SESSİZCE düşürülüyordu.
+            //
+            // Aracın başarısızlığı başarısıyla aynı şekle sahipti: ekranda
+            // "adres yok" ile "takılma yok" AYNI görünüyordu
+            // ([[feedback_vakum_basari]]). Nöbet de yeşildi çünkü VARLIK
+            // soruyordu ([[feedback_varlik_sorgusu_kordur]]).
+            //
+            // ⚠ KAPI GEVŞETİLMEZ — o bir PII kalkanıdır. Ölçüm onun
+            //   ÜSTÜNDEN değil ALTINDAN geçer: her yüzey KENDİ anahtarında.
+            let adresler = hitchNeredeMs.sorted { $0.value > $1.value }.prefix(3)
+            var props: [String: String] = [
                     // 🔴 PENCERE değerleri — oturum-boyu/anlık DEĞİL.
                     // Gönderimden sonra sıfırlanırlar (aşağıda); her örnek
                     // KENDİ 30 saniyesini anlatır. Eski davranış prod'da 112
@@ -314,18 +349,12 @@ final class FPSMonitor: ObservableObject {
                     // Hitch'in NEREDE olduğunu söyleyen tek alan. Bu olmadan
                     // ölçüm bir alarm, ama bir adres değildir.
                     "ekran": UserDefaults.standard.string(forKey: "perf.ekran") ?? "kok",
-                    // 🔴 HITCH'İN ADRESİ (17.3) — `ekran` emisyon anını, bu alan TAKILMANIN
-                    // KENDİSİNİ söyler: en ağır üç yüzey, "yüzey=toplamMs/adet" biçiminde,
-                    // ms'e göre azalan. Boşsa "yok" yazar — BOŞ DİZE bir ölçüm değil bir
-                    // belirsizliktir ([[feedback-vakum-basari]]: 0 ile 'bakmadım' aynı
-                    // şekle sahip olamaz). Pencere gönderimden sonra SIFIRLANIR.
-                    "hitchNerede": {
-                        let siralı = hitchNeredeMs.sorted { $0.value > $1.value }.prefix(3)
-                        if siralı.isEmpty { return "yok" }
-                        return siralı.map { ad, ms in
-                            "\(ad)=\(Int(ms.rounded()))/\(hitchNeredeSay[ad] ?? 0)"
-                        }.joined(separator: "·")
-                    }(),
+                    // 🔴 KAÇ AYRI YÜZEYDE takıldı. "0" DA BİR ÖLÇÜMDÜR: bu alan
+                    // olmadan "alanı hiç taşımayan eski build" ile "takılma
+                    // olmadı" ayırt edilemez ve ayırt edilemeyen iki hâl bir
+                    // ölçüm değildir. Adreslerin kendisi `hnA/hnB/hnC`
+                    // anahtarlarında, KAPIDAN GEÇECEK boyda gönderilir.
+                    "hitchYuzeySay": String(hitchNeredeMs.count),
                     // 🔴 FAZ — hitch'in NE ZAMAN olduğu (2026-08-24 gerçek prod
                     // ölçümü sonrası eklendi): `settings`in %62'sinde hitch 0
                     // ama en kötüsü 962 ms/s. `w` kümülatif pencere sayısı
@@ -349,8 +378,16 @@ final class FPSMonitor: ObservableObject {
                         yayinBasi = simdi
                         return String(fark)
                     }(),
-                ]
-            )
+            ]
+            // Her yüzey ÜÇ anahtar: adı · toplam ms · takılma adedi. Üçü de
+            // tek başına kapıdan geçer (ad kırpılır, sayılar zaten rakam).
+            for (sira, parca) in adresler.enumerated() {
+                let harf = sira == 0 ? "A" : (sira == 1 ? "B" : "C")
+                props["hn" + harf] = Self.guvenliAd(parca.key)
+                props["hn" + harf + "ms"] = String(Int(parca.value.rounded()))
+                props["hn" + harf + "n"] = String(hitchNeredeSay[parca.key] ?? 0)
+            }
+            FunnelTelemetry.shared.emit(.perfSample, props: props)
             // 🔴 PENCERE SIFIRLAMA — gönderimin AYRILMAZ parçası. Bu iki satır
             // olmadan alanlar "oturum boyu en kötü"ye dönüşür ve prod'da
             // ölçülen kusur (112 örnek, tek değer) aynen geri gelir.

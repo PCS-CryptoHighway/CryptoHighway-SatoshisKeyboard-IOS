@@ -1,17 +1,26 @@
 #!/usr/bin/env python3
 """
-HITCH ADRESİ — mutasyon koşusu (indeks:17.3, 2026-09-11)
+HITCH ADRESİ — mutasyon koşusu (indeks:17.3 → 17.4, 2026-09-11)
   nöbet: tools/numbers/hitch_adresi_guard.py
 
-  MH1 · `"hitchNerede"` alanı gönderimden SÖKÜLÜR            → Y1 kırmızı
+17.4 dersi: eski koşu 5/5 yeşildi ve alan PROD'A ULAŞMIYORDU. Mutasyonlar
+alanın VARLIĞINI sınıyordu, kapıdan GEÇİŞİNİ değil. Yeni koşu kök nedeni de
+sınar (MH5) ve kapının kendisini de (MH9).
+
+  MH1 · `hitchYuzeySay` alanı sökülür                        → Y1 kırmızı
   MH2 · adres yazımı takılma dalından çıkarılır              → Y2 kırmızı
   MH3 · takılma dalında `UserDefaults` okunur (sıcak yol)    → Y3 kırmızı
   MH4 · gönderim sonrası `hitchNeredeMs = [:]` silinir       → Y4 kırmızı
-  MH5 · boş pencere `""` yazar (`"yok"` yerine)              → Y5 kırmızı
-  KONTROL · dosyaya alanı ANAN bir YORUM eklenir             → yeşil (yorum kod değildir)
+  MH5 · PAKETLİ adres geri gelir (`joined(separator: "·")`)  → Y5 kırmızı  ★ kök neden
+  MH6 · `hnAms` anahtarı düşürülür                           → Y6 kırmızı
+  MH7 · yüzey adı kırpılmadan gönderilir                     → Y7 kırmızı
+  MH8 · `guvenliAd` sınırı 24 → 32 yükseltilir               → Y8 kırmızı
+  MH9 · KAPI değişir (`acceptToken` 32 → 64)                 → Y9 kırmızı  ★ varsayım aynası
+  KONTROL · dosyaya alanları ANAN bir YORUM eklenir          → yeşil (yorum kod değildir)
 
-Yedek DİSKTE (`tools/numbers/.mutasyon-hitch-adresi/`, gitignore'da) + SHA karşılaştırması:
-koşum bitince dosya BİRE BİR geri gelmiş olmalı, yoksa karne geçersizdir.
+Yedek DİSKTE (`tools/numbers/.mutasyon-hitch-adresi/`, gitignore'da) + SHA
+karşılaştırması: koşum bitince İKİ dosya da bire bir geri gelmiş olmalı,
+yoksa karne geçersizdir.
 """
 import hashlib
 import shutil
@@ -21,10 +30,12 @@ from pathlib import Path
 
 IOS = Path(__file__).resolve().parents[2]
 HUD = IOS / "CryptoHighway/Components/Settings/FPSCounterHUD.swift"
+KAPI = IOS / "CryptoHighway/Service/AuthTelemetry.swift"
 NOBET = IOS / "tools/numbers/hitch_adresi_guard.py"
 YEDEK = IOS / "tools/numbers/.mutasyon-hitch-adresi"
 YEDEK.mkdir(parents=True, exist_ok=True)
 ORJ = YEDEK / "FPSCounterHUD.swift.orijinal"
+ORJ_KAPI = YEDEK / "AuthTelemetry.swift.orijinal"
 
 
 def sha(p):
@@ -33,53 +44,82 @@ def sha(p):
 
 def kos():
     p = subprocess.run([sys.executable, str(NOBET)], capture_output=True, text=True)
-    return p.returncode, (p.stdout + p.stderr).strip().splitlines()[0] if (p.stdout + p.stderr).strip() else ""
+    ciktilar = (p.stdout + p.stderr).strip().splitlines()
+    return p.returncode, ciktilar[0] if ciktilar else ""
 
 
-def degis(eski, yeni):
-    s = HUD.read_text(encoding="utf-8")
+def degis(hedef, eski, yeni):
+    s = hedef.read_text(encoding="utf-8")
     assert s.count(eski) >= 1, "çıpa yok: %r" % eski[:60]
-    HUD.write_text(s.replace(eski, yeni, 1), encoding="utf-8")
+    hedef.write_text(s.replace(eski, yeni, 1), encoding="utf-8")
 
 
 def ekle(metin):
     HUD.write_text(HUD.read_text(encoding="utf-8") + metin, encoding="utf-8")
 
 
+def geri():
+    shutil.copyfile(ORJ, HUD)
+    shutil.copyfile(ORJ_KAPI, KAPI)
+
+
 def main():
     shutil.copyfile(HUD, ORJ)
-    ilk = sha(HUD)
+    shutil.copyfile(KAPI, ORJ_KAPI)
+    ilk, ilkKapi = sha(HUD), sha(KAPI)
     rc, sat = kos()
     print("M0 (temiz)%sexit=%s  %s" % (" " * 38, rc, sat[:90]))
     if rc != 0:
-        print("🔴 M0 yeşil değil — mutasyon koşulmaz."); shutil.copyfile(ORJ, HUD); return 1
+        print("🔴 M0 yeşil değil — mutasyon koşulmaz.")
+        geri()
+        return 1
     sonuc = []
 
     def adim(ad, uygula, bekle_kirmizi=True):
-        shutil.copyfile(ORJ, HUD)
+        geri()
         uygula()
         rc, sat = kos()
-        shutil.copyfile(ORJ, HUD)
+        geri()
         ok = (rc != 0) == bekle_kirmizi
-        print("%s %-52s exit=%s (beklenen %s)  %s" % ("✅" if ok else "🔴", ad, rc, "≠0" if bekle_kirmizi else "0", sat[:70]))
+        print("%s %-52s exit=%s (beklenen %s)  %s"
+              % ("✅" if ok else "🔴", ad, rc, "≠0" if bekle_kirmizi else "0", sat[:70]))
         sonuc.append(ok)
 
-    adim("MH1 · `hitchNerede` alanı sökülür", lambda: degis('                    "hitchNerede": {', '                    "hitchNereMASKE": {'))
+    adim("MH1 · `hitchYuzeySay` alanı sökülür", lambda: degis(
+        HUD, '                    "hitchYuzeySay": String(hitchNeredeMs.count),',
+        '                    "hitchYuzeyMASKE": String(hitchNeredeMs.count),'))
     adim("MH2 · adres takılma dalından çıkar", lambda: degis(
-        "                hitchNeredeMs[suAnkiEkran, default: 0] += ms\n                hitchNeredeSay[suAnkiEkran, default: 0] += 1\n", ""))
+        HUD,
+        "                hitchNeredeMs[suAnkiEkran, default: 0] += ms\n"
+        "                hitchNeredeSay[suAnkiEkran, default: 0] += 1\n", ""))
     adim("MH3 · takılma dalında UserDefaults okunur", lambda: degis(
-        "                let ms = lateBy * 1000\n",
-        '                let ms = lateBy * 1000\n                _ = UserDefaults.standard.string(forKey: "perf.ekran")\n'))
+        HUD, "                let ms = lateBy * 1000\n",
+        '                let ms = lateBy * 1000\n'
+        '                _ = UserDefaults.standard.string(forKey: "perf.ekran")\n'))
     adim("MH4 · gönderim sonrası sıfırlama silinir", lambda: degis(
-        "            hitchNeredeMs = [:]\n            hitchNeredeSay = [:]\n        }\n    }\n}", "        }\n    }\n}"))
-    adim("MH5 · boş pencere boş dize yazar", lambda: degis('return "yok"', 'return ""'))
-    adim("KONTROL · alanı anan YORUM eklenir", lambda: ekle(
-        "\n// hitchNerede · hitchNeredeMs · suAnkiEkran — bu satır bir YORUMDUR, ölçüm değil (kontrol).\n"), bekle_kirmizi=False)
+        HUD, "            hitchNeredeMs = [:]\n            hitchNeredeSay = [:]\n", ""))
+    adim("MH5 ★ PAKETLİ adres geri gelir (kök neden)", lambda: degis(
+        HUD, '                    "hitchYuzeySay": String(hitchNeredeMs.count),',
+        '                    "hitchYuzeySay": String(hitchNeredeMs.count),\n'
+        '                    "hitchNerede": hitchNeredeMs.map { "\\($0.key)=\\(Int($0.value))" }'
+        '.joined(separator: "·"),'))
+    adim("MH6 · `hnAms` anahtarı düşürülür", lambda: degis(
+        HUD, '                props["hn" + harf + "ms"] = String(Int(parca.value.rounded()))\n', ""))
+    adim("MH7 · yüzey adı kırpılmadan gönderilir", lambda: degis(
+        HUD, 'props["hn" + harf] = Self.guvenliAd(parca.key)',
+        'props["hn" + harf] = parca.key'))
+    adim("MH8 · `guvenliAd` sınırı 24 → 32", lambda: degis(
+        HUD, "String(String(temiz).prefix(24))", "String(String(temiz).prefix(32))"))
+    adim("MH9 ★ KAPI değişir (acceptToken 32 → 64)", lambda: degis(
+        KAPI, "raw.count <= 32", "raw.count <= 64"))
+    adim("KONTROL · alanları anan YORUM eklenir", lambda: ekle(
+        "\n// hitchYuzeySay · guvenliAd · hnA — bu satır bir YORUMDUR, ölçüm değil (kontrol).\n"),
+        bekle_kirmizi=False)
 
-    shutil.copyfile(ORJ, HUD)
+    geri()
     rc, _ = kos()
-    ayni = sha(HUD) == ilk
-    print("\nGERİ → M0 exit=%s · dosya bire bir: %s" % (rc, ayni))
+    ayni = sha(HUD) == ilk and sha(KAPI) == ilkKapi
+    print("\nGERİ → M0 exit=%s · iki dosya da bire bir: %s" % (rc, ayni))
     return 0 if all(sonuc) and rc == 0 and ayni else 1
 
 

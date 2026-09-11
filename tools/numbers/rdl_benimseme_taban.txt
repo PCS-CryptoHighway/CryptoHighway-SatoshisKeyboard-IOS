@@ -1,4 +1,4 @@
-480 220
+480 176
 # ═══════════════════════════════════════════════════════════════════════════
 # RDL BENİMSEME TABANI — ham animasyon · palet dışı hex
 #
@@ -22,3 +22,9 @@
 #   Kapı bu yüzden "DÜŞTÜ — tabanı AYNI COMMIT'te güncelle" satırını basıyor;
 #   o satır okunmazsa taban gerçeğin üstünde asılı kalır ve mandal gevşer.
 # ═══════════════════════════════════════════════════════════════════════════
+# ── 2026-09-11 · 220 → 176 (palet dışı hex) ───────────────────────────────
+# ⚠ BU DÜŞÜŞ DE BU COMMIT'TEN DEĞİL — anatomi sökümünün yan etkisi. EV kökü,
+#   halka barı ve ESC madalyonu kaldırıldı; o üç dosya palet dışı hex taşıyordu.
+#   Yani kazanç bir temizlik değil bir SÖKÜMÜN artığı; öyle de yazılıyor.
+#   Mandal yine de İNİYOR: bir sayı düştüyse tavan onu izler, sebebi ne olursa
+#   olsun — yoksa tavan bir gün gerçeği değil hatırayı korur.
