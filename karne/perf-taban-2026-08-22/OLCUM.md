@@ -248,3 +248,41 @@ Nöbet: `hitch_olcum_guard` KOŞUL 4 (iki çapa, ikisi de mutasyonla sınandı).
 
 ⚠ Yeni sayıların düşük çıkması bir performans iyileşmesi DEĞİLDİR. Alet
 düzeldi; oyun aynı oyun.
+
+---
+
+## İLK DÜRÜST OKUMA — build 376, 2026-09-11 23:0x
+
+Alet düzeldikten sonra ölçülen ilk pencereler. **Bu bir TABAN DEĞİLDİR** —
+bu dosyanın kendi kuralı 3'ten az örneğe hüküm verdirmez ve Release tarafında
+elimde **bir** pencere var.
+
+### Release (dbg=0) — n=1, HÜKÜM VERMEZ
+| pencere | minFps | hitchORT | hitchMAX | adres |
+|---|---|---|---|---|
+| tab.main/acilis | 93 | **3,7** | 33,9 | tab.main = 123 ms / 15 takılma |
+
+### Debug (dbg=1) — n=11, yalnız ALETİ doğrular
+minFps medyan 94 · **hitchORT medyan 4,6** · hitchMAX 31–59 ·
+adres her pencerede `tab.main`, 12–21 takılma / 112–163 ms.
+
+Aynı cihazda 375 (eski alet, tek pencere): hitchORT **121,6** · 925 "takılma".
+Aradaki fark bir performans kazancı değil, **aletin düzelmesidir**.
+
+### Kapının iki yarısı artık AYRI yerlerde duruyor
+* `hitch ≤ 5 ms/s` — **GEÇİYOR** (Release 3,7 · Debug medyan 4,6). Bu yarı
+  eskiden yapısal olarak geçilemezdi; artık gerçek kaçırılmış kareleri sayıyor
+  ve sayı eşiğin altında.
+* `min ≥ 110` — **GEÇMİYOR** (93). Ve bu, uygulama `tab.main`de BOŞTA
+  dururken ölçüldü: ekranda bir şey olmadan kare hızı 120'ye çıkmıyor.
+
+⇒ Park kapısını bugüne kadar tutan şey **hitch yarısıydı ve o yarı yalandı**.
+Gerçek engel şimdi adıyla görünür oldu: `tab.main` boştayken bile kare hızı
+düşük. Bir sonraki iş bu; adres artık elimizde, tahmin gerekmiyor.
+
+### Ne eksik
+Release tarafında tek pencere var çünkü telefon büyük ihtimalle ekranı
+kapattı (HUD arka planda DURUR — ölçüm aleti arka planda ölçmez, bu doğru
+davranıştır). Gerçek taban, HUD açıkken birkaç dakikalık **oynanmış** bir
+seans ister: LFA'da bir zincir, Terminal'de bir gezinti, Profil'de bir
+kaydırma, DAY LEDGER'a bir giriş.
