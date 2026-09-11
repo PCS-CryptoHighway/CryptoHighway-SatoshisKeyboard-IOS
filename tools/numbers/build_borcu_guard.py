@@ -164,6 +164,11 @@ def main() -> int:
             ["git", "merge-base", "--is-ancestor", k_sha, son_sha],
             cwd=KOK, capture_output=True).returncode == 0
         if son is not None and son > b_no and icerir:
+            # Kayıt bir İDDİADIR; paket bir ÖLÇÜMDÜR. Yeşil yanmadan önce sor.
+            paket_sorunu = paket_dogrulamasi(son)
+            if paket_sorunu:
+                print(paket_sorunu)
+                return 1
             print("✅ TELEFON BORCU YOK — son kod %s (%s) telefonda: build %d "
                   "(%s içeriyor)" % (k_sha, k_tarih[:10], son, son_sha))
             print("   ⓘ TestFlight'ta en son build %d var; %d telefonda ama "
@@ -279,6 +284,31 @@ def main() -> int:
         print("     Sık sebep: profil güveni · Ayarlar › Genel › VPN ve Cihaz "
               "Yönetimi › geliştirici profiline GÜVEN. READER-EL.")
     return 0
+
+
+
+def paket_dogrulamasi(kayit_build):
+    """Kaydın söylediği build diskteki paketle aynı mı — 2026-09-11 dersi.
+
+    O gün kurulum betiği `find | head -n 1` ile ESKİ bir ürün dizinini seçti
+    (Release-iphoneos, 9 Ağustos, CFBundleVersion 236, metal kütüphanesi YOK) ve
+    gün boyu onu kurdu. Kayıt elle 365 yazılmıştı; bu nöbet kaydı okuyup ✅ yandı.
+    Oyuncu bir aylık uygulamayı oynadı. Kayıt bir İDDİADIR; paket bir ÖLÇÜMDÜR.
+    """
+    import plistlib
+    kok = Path(__file__).resolve().parents[2]
+    paket = kok / "build/DeviceDD/Build/Products/Debug-iphoneos/CryptoHighway.app/Info.plist"
+    if not paket.is_file():
+        return None  # paket yok — bu nöbetin işi değil, ölçemediğini iddia etme
+    try:
+        v = plistlib.loads(paket.read_bytes()).get("CFBundleVersion")
+    except Exception:
+        return None
+    if str(v) != str(kayit_build):
+        return ("🔴 PAKET DOĞRULAMASI: kurulum kaydı build %s diyor ama diskteki paket %s "
+                "— kayıt bir İDDİA, paket bir ÖLÇÜM (2026-09-11: eski ürün dizini kuruldu, "
+                "kayıt elle yazıldı, nöbet yeşil yandı)." % (kayit_build, v))
+    return None
 
 
 if __name__ == "__main__":
