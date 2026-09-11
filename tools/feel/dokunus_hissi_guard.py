@@ -88,7 +88,17 @@ HAPTIK = re.compile(
     r'UIImpactFeedbackGenerator|'
     r'\.impactOccurred\(|\.selectionChanged\(|\.notificationOccurred\('
 )
+# ALINTI ≠ BİLDİRİM (2026-09-11). `\`his:[YOK]\`` biçiminde, ters tırnak
+# içinde geçen işaret mühürden SÖZ EDER; mühür KOYMAZ. Kapı bunu ayırmazsa
+# mührü açıklayan her yorum muafiyet cırcırını bir büyütür ve cırcır kendi
+# belgesini cezalandırır. Ters tırnaklı kapsamlar önce soyulur.
+TERS_TIRNAK = re.compile(r'`[^`\n]*`')
 MUAFIYET = re.compile(r'his:\[YOK\]')
+
+
+def alintisiz(metin: str) -> str:
+    """Ters tırnak içindeki kapsamları boşluğa çevirir (alıntı ≠ bildirim)."""
+    return TERS_TIRNAK.sub(' ', metin)
 
 # 🔴 ÖLÜ YÜZEY DIŞLAMASI (2026-08-25) — `strings_doctor`ın KANONU buraya taşındı.
 #
@@ -248,7 +258,7 @@ def tara():
                     continue
                 # Muafiyet mührü tetiğin ÜSTÜNDEKİ 3 satırda, HAM metinde
                 # aranır — mühür bir yorumdur, `yorumsuz` onu siler.
-                if MUAFIYET.search('\n'.join(ham_s[max(0, i - 3):i + 1])):
+                if MUAFIYET.search(alintisiz('\n'.join(ham_s[max(0, i - 3):i + 1]))):
                     continue
                 # 🔴 DOLAYLI HİS (2026-09-08, indeks:12.0) — PENCERE KÖRDÜ.
                 #
@@ -304,10 +314,13 @@ def main() -> int:
     # sıfıra indirmenin iki yolu var: his EKLEMEK ya da mühür YAZMAK.
     # İkincisi bedava kaldığı sürece cırcır bir AKLAMA KANALIDIR — bulgu
     # kapatılmadan kaybolur ([[feedback_hatirlamak_mekanizma_degil]]).
+    # ALINTI ≠ BİLDİRİM: ters tırnak içindeki işaret mühürden SÖZ EDER,
+    # mühür koymaz. Soyulmazsa mührü AÇIKLAYAN her yorum cırcırı büyütür ve
+    # cırcır kendi belgesini cezalandırır (2026-09-11 ölçümü: 75 → 76).
     muafiyet_sayisi = 0
     for yol in KAYNAK.rglob('*.swift'):
-        muafiyet_sayisi += io.open(yol, encoding='utf-8',
-                                   errors='replace').read().count('his:[YOK]')
+        govde = io.open(yol, encoding='utf-8', errors='replace').read()
+        muafiyet_sayisi += len(MUAFIYET.findall(alintisiz(govde)))
     MUAF_TABAN_DOSYA = TABAN.with_name('muafiyet_taban.txt')
     if not MUAF_TABAN_DOSYA.is_file():
         print('🔴 ÖLÇÜLEMEDİ: muafiyet tabanı YOK (%s)'

@@ -1912,6 +1912,7 @@
 "pair.owned.buyFirst" = "İLK ITEM'I AL";
 "loading.firstMaster" = "İLK USTA";
 "loading.barter" = "MASA AÇILIYOR";
+"loading.witness" = "Vitrin kaydı okunuyor";
 "lfa.tutorial.train" = "ÇALIŞ";
 "purchase.cta.connecting" = "Bağlanıyor…";
 /* W8 (C-19) — sahipli non-consumable kartın kalıcı hâli + already-owned sebebi */
@@ -3724,10 +3725,6 @@
    "DAY ONE" bir ZeroLaw HUD sözcüğüdür, çevrilmez (Extensions&Enums/ZeroLaw.swift).
 
    Uygulayıcı: python3 tools/i18n/hat_ocagi_dizeleri.py  (idempotent) */
-"identity.depth.mantra.system" = "Burada hiçbir şey harcanmadı, bu yüzden hiçbir şey kaybedilemez. Hat yalnızca hatırlar.";
-"identity.depth.mantra.bushido" = "Tek bir bıçağı bilemezsin. Hepsini tutan eli bilersin.";
-"identity.depth.mantra.tempest" = "Tek vuruş havadır. Bir mevsim vuruş iklimdir.";
-"identity.depth.mantra.tetsu" = "Demir günleri saymaz. Taşır.";
 "identity.depth.title" = "HAT DERİNLİĞİ";
 "identity.depth.subtitle" = "Derinlik hattın, tek parçanın değil.";
 "identity.depth.fuel" = "Bu hattı takarken kapattığın her zincir bir ekler. Yirmi beşi bir düğüm eder.";
@@ -3739,6 +3736,8 @@
 "identity.depth.empty.first" = "İLK DÜĞÜM %1$d ZİNCİRDE";
 "identity.depth.empty.noChains" = "BU HATTA HENÜZ ZİNCİR YOK. BİR PARÇA TAK VE BİR KOŞU KAPAT.";
 "identity.depth.empty.nothingWorn" = "BU HATTA TAKILI PARÇA YOK";
+"identity.depth.empty.why" = "Derinlik kuşandığından gelir. Bu hattın kuşanılan her parçası ustalığını raya ekler.";
+"identity.depth.empty.cta" = "BİR PARÇA KUŞAN";
 "identity.depth.chains" = "%1$d ZİNCİR · SONRAKİ DÜĞÜM %2$d";
 "identity.depth.next" = "SONRAKİ · %1$@ · %2$d. DÜĞÜM";
 "identity.depth.ceiling.readout" = "TAVAN · %1$@";

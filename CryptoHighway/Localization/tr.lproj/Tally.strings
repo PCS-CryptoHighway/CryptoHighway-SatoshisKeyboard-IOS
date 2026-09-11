@@ -20,6 +20,7 @@
 "tally.knot.mark.waiting" = "BEKLİYOR";
 "tally.cabinet.title" = "DOLAP DEFTERİ";
 "tally.cabinet.empty" = "Henüz nişan yok. İlk düğüm on uzakta — bir tamamlanmış zincir on yazar. Burada hiçbir şey satılmaz. Burada hiçbir şey tükenmez.";
+"tally.cabinet.empty.title" = "HENÜZ ÇEKİLMEDİ";
 "tally.record.reading" = "SAYIM OKUNUYOR";
 "tally.record.silent" = "SAYIM CEVAP VERMEDİ";
 "tally.record.total" = "Sayım yalnız toplamla cevap verdi; satırları toplamı tutmadı, o yüzden yalnız toplam gösteriliyor.";

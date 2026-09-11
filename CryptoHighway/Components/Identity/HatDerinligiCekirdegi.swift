@@ -268,17 +268,28 @@ enum HatDerinligiKademeleri {
                cumle: "Twelve nodes deep. It is going to hurt more, and you know it now."),
     ]
 
-    /// Sistemin mantrası — [K]. ANAHTAR döndürür, cümle DEĞİL: çekirdek
-    /// metin taşımaz, sözlük taşır. (2026-09-11: burada duran üç cümle
-    /// Türkçe oyuncuya İngilizce gidiyordu; dil kapısı yakaladı.)
-    static let sistemMantrasiAnahtari = "identity.depth.mantra.system"
+    /// Sistemin mantrası.
+    ///
+    /// i18n:[K] — BİLEREK çevrilmez (ustanın sesi). Kademe adları ve
+    /// cümleleriyle aynı sınıf; `Text(verbatim:)` ile basılır ve dize
+    /// tablosuna SIZMAZ (hat_ocagi Y9).
+    static let sistemMantrasi =
+        "Nothing here was ever spent, so nothing here can be lost. The line only remembers."
 
-    /// Hattın mantrasının ANAHTARI — [K]. Bilinmeyen hat → `nil` (uydurulmaz).
-    static func hatMantrasiAnahtari(_ hat: String) -> String? {
+    /// Hattın mantrası. Bilinmeyen hat → `nil` (uydurulmaz).
+    ///
+    /// Üçü de BİLEREK İngilizce: kademe adları/cümleleriyle aynı sınıf —
+    /// ustanın sesi, çeviri katmanına ASLA girmez. `hat_ocagi` Y9 bunu ayrıca
+    /// yasa olarak tutar: canlı tabloda `identity.depth.*` anahtarı görünürse
+    /// kırmızı yanar ("kural iki yerde duramaz"). 2026-09-11'de bir kez çeviri
+    /// katmanına taşındı ve mühür kırıldı; geri alındı.
+    static func hatMantrasi(_ hat: String) -> String? {
+        // i18n:[K] — üç dal da mühürlü; mühür 8 satırlık pencereye sığsın
+        // diye gerekçenin değil switch'in yanında durur.
         switch hat {
-        case "bushido": return "identity.depth.mantra.bushido"
-        case "tempest": return "identity.depth.mantra.tempest"
-        case "tetsu":   return "identity.depth.mantra.tetsu"
+        case "bushido": return "You do not sharpen one blade. You sharpen the hand that holds them all."
+        case "tempest": return "One strike is weather. A season of strikes is a climate."
+        case "tetsu":   return "Iron does not count the days. It carries them."
         default:        return nil
         }
     }

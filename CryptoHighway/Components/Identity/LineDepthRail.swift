@@ -64,8 +64,20 @@
 import SwiftUI
 
 struct LineDepthRail: View {
+    // Ölçekli tipografi ORTAM OKUMASI ister: `monoOlcekli`/`interOlcekli`
+    // `UIFontMetrics`i gövde çizilirken sorar; ortam okunmazsa SwiftUI
+    // ayar değişince gövdeyi yeniden çizmez ve punto DONAR.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
+
     let hat: IdentitySet
     let items: [UserItem]
+
+    /// Boş durumun KAPISI — kuşanmanın yapıldığı yere çıkar.
+    ///
+    /// Opsiyonel: kanalı olmayan montaj yeri değişmek zorunda değil, ama
+    /// kanal verildiği an kapı canlanır. `nil` iken düğme görünmez ve
+    /// dokunulamaz — boş durum hiçbir zaman OLMAYAN bir yere söz vermez.
+    var gardirobaGit: (() -> Void)? = nil
 
     /// TAVAN kaynağı — `currentStreak`. Kök enjeksiyonu `AppCoordinator`
     /// (`.environmentObject(signalVM)`); Profil ağacında `AchievementsTeaserCard`
@@ -129,12 +141,12 @@ struct LineDepthRail: View {
             } label: {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(AppLocale.t("identity.depth.carried"))
-                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                        .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
                         .tracking(1.5)
                         .foregroundStyle(Color.brandMuted)
                     Spacer(minLength: 0)
                     Image(systemName: katkiAcik ? "chevron.up" : "chevron.down")
-                        .font(.system(size: normalize(8), weight: .bold))
+                        .font(.glifOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
                         .foregroundStyle(Color.brandMuted)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44)
@@ -149,9 +161,9 @@ struct LineDepthRail: View {
             }
 
             // Hattın mantrası — [K], çevrilmez.
-            Text(AppLocale.t(HatDerinligiKademeleri.hatMantrasiAnahtari(hat.rawValue)
-                 ?? HatDerinligiKademeleri.sistemMantrasiAnahtari))
-                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+            Text(verbatim: HatDerinligiKademeleri.hatMantrasi(hat.rawValue)
+                 ?? HatDerinligiKademeleri.sistemMantrasi)
+                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                 .foregroundStyle(hat.accent.opacity(0.55))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -164,20 +176,20 @@ struct LineDepthRail: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(6)) {
                 Text(AppLocale.t("identity.depth.title"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
                     .tracking(2)
                     .foregroundStyle(Color.brandMuted)
                 Spacer(minLength: 0)
                 // Düğüm sayacı — ton çekirdekten: tamamı kazanılmışsa altın.
                 Text(AppLocale.plural("identity.depth.nodes", sonuc.dugum))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                     .monospacedDigit()
                     .tracking(1)
                     .foregroundStyle(renk(sonuc.ton))
             }
 
             Text(AppLocale.t("identity.depth.subtitle"))
-                .font(.inter(normalize(10), weight: .medium))
+                .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                 .foregroundStyle(Color.textBright.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -185,12 +197,12 @@ struct LineDepthRail: View {
                 // BOŞ DURUM — hedef yazılır ("0 düğüm" basılmaz). Eşik metne
                 // yazılmaz, `ustaEsik`ten gelir (ikiz sayı yasağı).
                 Text(AppLocale.t("identity.depth.empty.first", maliyet))
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(Color.brandMuted)
             } else if sonuc.zincir == 0 {
                 Text(AppLocale.t("identity.depth.empty.noChains"))
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                     .foregroundStyle(Color.brandMuted)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
@@ -200,17 +212,17 @@ struct LineDepthRail: View {
             // KANAL — iki eksen, ikisi de yazılı. Derinliği gösterip yolunu
             // söylememek tuzaktır.
             Text(AppLocale.t("identity.depth.fuel"))
-                .font(.inter(normalize(10), weight: .medium))
+                .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                 .foregroundStyle(Color.textBright.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
             Text(AppLocale.t("identity.depth.ceiling"))
-                .font(.inter(normalize(10), weight: .medium))
+                .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                 .foregroundStyle(Color.textBright.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
 
             // GERİ ALMA — bir düğme değil, yazılı bir yokluk.
             Text(AppLocale.t("identity.depth.reset"))
-                .font(.inter(normalize(10), weight: .medium))
+                .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                 .foregroundStyle(Color.textBright.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -222,23 +234,23 @@ struct LineDepthRail: View {
             Text(AppLocale.t("identity.depth.chains",
                              sonuc.zincir,
                              HatDerinligi.sonrakiDugumZinciri(zincir: sonuc.zincir, maliyet: maliyet)))
-                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(renk(sonuc.ton))
 
             Text(AppLocale.t("identity.depth.ceiling.readout", tavanMetni))
-                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(Color.brandMuted)
 
             if sonuc.tavaninTuttugu > 0 {
                 // TAVAN TUTUYOR — gizlenmez, sayısı ve gerekçesi yazılır.
                 Text(AppLocale.plural("identity.depth.held", sonuc.tavaninTuttugu))
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(Color.brandMuted)
                 Text(AppLocale.t("identity.depth.ceiling.wall"))
-                    .font(.inter(normalize(10), weight: .medium))
+                    .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.textBright.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -247,11 +259,11 @@ struct LineDepthRail: View {
                 // KADEME — unvan derinliği. [K], çevrilmez. Set unvanının
                 // YERİNE değil ALTINA.
                 Text(verbatim: k.ad)
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                     .tracking(1.2)
                     .foregroundStyle(renk(sonuc.ton))
                 Text(verbatim: k.cumle)
-                    .font(.inter(normalize(10), weight: .medium))
+                    .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.textBright.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -259,7 +271,7 @@ struct LineDepthRail: View {
             if let s = sonraki {
                 // Sonraki kilit ŞARTIYLA BİRLİKTE görünür durur.
                 Text(AppLocale.t("identity.depth.next", s.ad, s.dugum))
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(Color.brandMuted)
             }
@@ -267,7 +279,7 @@ struct LineDepthRail: View {
             if sonuc.kazanilmisZincir < sonuc.zincir {
                 // Satın alınan katkı — sayılır, altın giymez; cümlesi nötr.
                 Text(AppLocale.t("identity.depth.bought"))
-                    .font(.inter(normalize(10), weight: .medium))
+                    .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(Color.brandMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -276,24 +288,70 @@ struct LineDepthRail: View {
 
     // MARK: - Katkı listesi (1 dokunuş)
 
+    /// Boş durum — DÖRT PARÇA (glif · başlık · SEBEP · kapı).
+    ///
+    /// Ayrı bir sembolde durur çünkü `.isEmpty` dalının içine çizilen boş
+    /// durum ÖLÇÜLEMEZ: `bos_durum_altin_standart_guard` adaylarını sembol
+    /// adından keşfeder ve adsız yüzeyi hiç görmez. Görülmeyen yer yeşil
+    /// sayılmaz.
+    private var katkiEmptyState: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+            Image(systemName: "circle.dotted")
+                .font(.glifOlcekli(normalize(16), relativeTo: .subheadline, weight: .light))
+                .foregroundStyle(Color.brandMuted.opacity(0.6))
+
+            Text(AppLocale.t("identity.depth.empty.nothingWorn"))
+                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
+                .foregroundStyle(Color.brandMuted)
+
+            // SEBEP — "boş" bir olgu; oyuncunun bilmediği MEKANİK bu satırda.
+            Text(AppLocale.t("identity.depth.empty.why"))
+                .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .fixedSize(horizontal: false, vertical: true)
+
+            // KAPI — kuşanma ODA'da yapılır; boş durum çıkmaz olamaz.
+            Button {
+                // ÜÇ DUYU: kapıya basmak parmakta da duyulur. Kutlama DEĞİL
+                // bir GEÇİŞ — ses yok, yalnız temasın onayı.
+                HapticManager.fire(.soft)
+                gardirobaGit?()
+            } label: {
+                HStack(spacing: normalizeWidth(5)) {
+                    Image(systemName: "arrow.right.circle.fill")
+                        .font(.glifOlcekli(normalize(10), relativeTo: .caption2, weight: .semibold))
+                    Text(AppLocale.t("identity.depth.empty.cta"))
+                        .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
+                        .tracking(0.8)
+                }
+                .foregroundStyle(.colorBackgroundDark)
+                .padding(.horizontal, normalizeWidth(12))
+                .padding(.vertical, normalizeHeight(6))
+                .background(Capsule().fill(renk(HatDerinligi.altinToken)))
+            }
+            .buttonStyle(LFAPressStyle())
+            .opacity(gardirobaGit == nil ? 0 : 1)
+            .allowsHitTesting(gardirobaGit != nil)
+            .padding(.top, normalizeHeight(2))
+        }
+    }
+
     private var katkiListesi: some View {
         let sahip = HatDerinligi.parcalar(kodlar: hat.codes, envanter: envanter)
         return VStack(alignment: .leading, spacing: normalizeHeight(3)) {
             if sahip.isEmpty {
-                Text(AppLocale.t("identity.depth.empty.nothingWorn"))
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                    .foregroundStyle(Color.brandMuted)
+                katkiEmptyState
             } else {
                 ForEach(sahip, id: \.itemCode) { parca in
                     HStack(spacing: normalizeWidth(6)) {
                         // KOD, metin değil — çevrilmez (verbatim beyanı).
                         Text(verbatim: parca.itemCode)
-                            .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                            .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
                             .foregroundStyle(renk(HatDerinligi.katkiTonu(acquisition: parca.acquisition)))
                             .lineLimit(1)
                         Spacer(minLength: 0)
                         Text("\(max(0, parca.masteryCount))")
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
                             .monospacedDigit()
                             .foregroundStyle(renk(HatDerinligi.katkiTonu(acquisition: parca.acquisition)))
                     }

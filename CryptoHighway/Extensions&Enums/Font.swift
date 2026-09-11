@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 // The Reader tipografisi — TEK tutarlı gövde fontu: Inter (modern, nötr,
 // sessiz; tasarımın önüne geçmez, görsel şölenleri/bağ katmanını bozmaz).
@@ -16,6 +17,53 @@ extension Font {
     /// İlk kullanıcı: omurga inişi (EV · HalkaBar · EscMedallion · EVProbeCover, 2026-09-11).
     static func interOlcekli(_ size: CGFloat, relativeTo style: Font.TextStyle, weight: Font.Weight = .regular) -> Font {
         return .custom(interAdi(weight), size: size, relativeTo: style)
+    }
+
+    /// Dynamic Type ile ÖLÇEKLENEN MONO — RDL'nin HUD/eyebrow/rakam katmanı.
+    ///
+    /// Mono katmanı `interOlcekli`ye giremez (ayrı tipografi kimliği) ve bu
+    /// yüzden 2026-09-11'e kadar ölçekli bir karşılığı YOKTU: `dinamik_tip_guard`
+    /// azaltılmasını istiyordu ama azaltılacak bir yol bırakılmamıştı. Araç
+    /// olmadan istenen borç erimez.
+    ///
+    /// `size` tasarım puntosudur ve DEĞİŞMEZ; `UIFontMetrics` onu oyuncunun
+    /// metin boyu ayarına göre ölçekler. `design: .monospaced` yerinde kalır,
+    /// yani rakam hizası ve HUD kimliği bozulmaz.
+    ///
+    /// ⚠ Çağıran görünüm `@Environment(\.dynamicTypeSize)` OKUMALIDIR; yoksa
+    ///   ayar değişince SwiftUI gövdeyi yeniden çizmez ve punto donar.
+    static func monoOlcekli(_ size: CGFloat,
+                            relativeTo style: Font.TextStyle = .caption2,
+                            weight: Font.Weight = .regular) -> Font {
+        let olcek = UIFontMetrics(forTextStyle: uiStili(style)).scaledValue(for: size)
+        return .system(size: olcek, weight: weight, design: .monospaced)
+    }
+
+    /// SF Symbol glifinin ölçekli hâli — metin büyürken ikon sabit kalırsa
+    /// hiza bozulur; bu bir erişilebilirlik kusurudur, bir tercih değil.
+    static func glifOlcekli(_ size: CGFloat,
+                            relativeTo style: Font.TextStyle = .caption2,
+                            weight: Font.Weight = .regular) -> Font {
+        let olcek = UIFontMetrics(forTextStyle: uiStili(style)).scaledValue(for: size)
+        return .system(size: olcek, weight: weight)
+    }
+
+    /// SwiftUI stili → UIKit stili. `UIFontMetrics` yalnız UIKit stilini bilir.
+    private static func uiStili(_ style: Font.TextStyle) -> UIFont.TextStyle {
+        switch style {
+        case .largeTitle: return .largeTitle
+        case .title:      return .title1
+        case .title2:     return .title2
+        case .title3:     return .title3
+        case .headline:   return .headline
+        case .subheadline: return .subheadline
+        case .body:       return .body
+        case .callout:    return .callout
+        case .footnote:   return .footnote
+        case .caption:    return .caption1
+        case .caption2:   return .caption2
+        @unknown default: return .body
+        }
     }
 
     /// Ağırlık → paketteki Inter dosya adı (tek kaynak; `inter()` ve `interOlcekli()` buradan okur).

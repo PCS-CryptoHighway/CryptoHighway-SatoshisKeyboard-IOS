@@ -25,8 +25,8 @@ enum AvDefteriCekirdekSinavi {
     static func main() {
         let relic = Hedef(tur: .kilitliRelic, kod: "BUSHIDO_ZANSHIN_BLADE", ad: "Zanshin Blade")
         let ilan = Hedef(tur: .kervanIlani, kod: "TETSU_ANVIL", ad: "Tetsu Anvil")
-        let klavye = Hedef(tur: .klavye, kod: "KEYBOARD", ad: "Keyboard")
-        let paket = Hedef(tur: .paket, kod: "starter_499", ad: "Starter")
+        let klavye = Hedef(tur: .kusanilamayanKlavye, kod: "KEYBOARD", ad: "Keyboard")
+        let paket = Hedef(tur: .nakitPaket, kod: "starter_499", ad: "Starter")
 
         // ── KURAL 1 · TEK HEDEF; eşikler sunucu aynası ──────────────────────
         iddia(AvDefteriAynasi.seriSeviye2Gun == 316, "STREAK_LEVEL_2 aynası 316")
@@ -42,7 +42,9 @@ enum AvDefteriCekirdekSinavi {
         iddia(SlotHesabi.aylikBitisSayilirMi(sonAylikSira: 0) == false, "sıra 0 geçersiz → sayılmaz")
         iddia(AvSlotu.temel.esik == nil, "temel slotun eşiği yok")
         iddia(AvSlotu.seri.esik == 316 && AvSlotu.tahta.esik == 25, "slot eşikleri aynadan")
-        iddia(AvSlotu.temel.tokenAdi == "colorTextDark", "temel slot nötr")
+        // Temel slot NÖTR DEĞİL: bedelsiz açık olmak satın alınmış olmak
+        // değildir; nötr dil SATIN ALINANA ayrılmıştır (sunucu A2).
+        iddia(AvSlotu.temel.tokenAdi == "brandGold", "temel slot da kazanım dilinde")
         iddia(AvSlotu.seri.tokenAdi == "brandGold" && AvSlotu.tahta.tokenAdi == "brandGold", "kazanılan slot brandGold")
         iddia(SlotHesabi.seritAnahtari(.seri, acik: false) == "hunt.slot.streak.opens", "kilitli slot ŞARTINI yazar")
         iddia(SlotHesabi.seritAnahtari(.tahta, acik: true) == "hunt.slot.earned", "açık slot EARNED")
@@ -100,10 +102,10 @@ enum AvDefteriCekirdekSinavi {
         iddia(MesafeHesabi.kisaP1x(-5) == "0", "negatif → 0")
 
         // ── KURAL 4 · PAKET sayaçsız ────────────────────────────────────────
-        iddia(HedefTuru.paket.ilerlemeCubuguVarMi == false, "paket: çubuk yok")
-        iddia(HedefTuru.paket.bildirimVarMi == false, "paket: bildirim yok")
-        iddia(HedefTuru.paket.daraltmaVarMi == false, "paket: daraltma yok")
-        iddia(HedefTuru.kilitliRelic.ilerlemeCubuguVarMi && HedefTuru.kervanIlani.ilerlemeCubuguVarMi && HedefTuru.klavye.ilerlemeCubuguVarMi, "kazanılabilir türler çubuk alır")
+        iddia(HedefTuru.nakitPaket.ilerlemeCubuguVarMi == false, "paket: çubuk yok")
+        iddia(HedefTuru.nakitPaket.bildirimVarMi == false, "paket: bildirim yok")
+        iddia(HedefTuru.nakitPaket.daraltmaVarMi == false, "paket: daraltma yok")
+        iddia(HedefTuru.kilitliRelic.ilerlemeCubuguVarMi && HedefTuru.kervanIlani.ilerlemeCubuguVarMi && HedefTuru.kusanilamayanKlavye.ilerlemeCubuguVarMi, "kazanılabilir türler çubuk alır")
         iddia(MesafeHesabi.hedefIcin(paket, enUcuzIlanP1x: 100, bakiyeP1x: 0, gunlukSira: 1, bugunTamamlananZincir: 9).isEmpty, "paket: mesafe satırı BOŞ")
         iddia(MesafeHesabi.menzildeMi(paket, satirlar: [Mesafe(birim: .p1x, deger: 0, menzilde: true, anahtar: "x")]) == false, "paket: menzil hiç doğmaz")
         iddia(PusulaAnahtari.satirlar(paket, enUcuzIlanP1x: nil, ilanKalktiMi: false, gunlukSira: nil) == ["hunt.pack.note"], "paket: yalnız nötr not")

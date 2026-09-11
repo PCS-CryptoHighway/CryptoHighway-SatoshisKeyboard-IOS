@@ -41,6 +41,9 @@
 import SwiftUI
 
 struct SicilDetaySheet: View {
+    // Ölçekli tipografi ORTAM OKUMASI ister; okunmazsa punto DONAR.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
+
     let satir: SicilSatiri
     /// Kanalın kapısı — `nil` ise kapı arkada kalmıştır ve düğme çizilmez.
     let kapiyaGit: (() -> Void)?
@@ -101,7 +104,7 @@ struct SicilDetaySheet: View {
                 kapat()
             } label: {
                 Text(SicilMetin.t("sicil.detail.close"))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
                     .tracking(1.2)
                     .foregroundStyle(Color.brand)
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -126,7 +129,7 @@ struct SicilDetaySheet: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(SicilMetin.t("sicil.detail.subtitle"))
-                .font(.inter(normalize(12), weight: .regular))
+                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
         }
     }
@@ -159,7 +162,7 @@ struct SicilDetaySheet: View {
             } label: {
                 HStack(spacing: normalizeWidth(8)) {
                     Image(systemName: satir.hat.glif)
-                        .font(.system(size: normalize(11), weight: .bold))
+                        .font(.glifOlcekli(normalize(11), relativeTo: .caption, weight: .bold))
                     Text(SicilMetin.t(satir.hat.kapiKey))
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .tracking(1.2)

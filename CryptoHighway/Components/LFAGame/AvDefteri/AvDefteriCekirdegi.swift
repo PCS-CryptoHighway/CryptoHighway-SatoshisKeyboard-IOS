@@ -63,20 +63,50 @@ enum AvDefteriAynasi {
 
 // MARK: - Hedef
 
+/// Mesafenin hangi DİLDE söylendiği — KAPALI KÜME.
+///
+/// "2 kademe uzakta" ile "12.000 GOLD uzakta" aynı cümle değildir; her hedef
+/// türü kendi biriminde konuşur ve o birim UYDURULAMAZ. Kural içerikte
+/// (`av-defteri-icerik.json` → `hedef_turleri[*].dil`) yaşıyordu ama kodda
+/// karşılığı yoktu: tek yerde duran kural, ikinci yerde sessizce çürür.
+enum MesafeDili: String, CaseIterable {
+    case kademe = "KADEME"
+    case p1x = "P1X"
+    case gold = "GOLD"
+    case sira = "SIRA"
+    case seans = "SEANS"
+    /// Gerçek para. Mesafesi ANLATILMAZ — çubuk da hatırlatma da almaz.
+    case nakit = "NAKIT"
+}
+
 enum HedefTuru: String, CaseIterable {
     case kilitliRelic = "kilitli-relic"
     case kervanIlani = "kervan-ilani"
-    case klavye = "klavye"
-    case paket = "paket"
+    case kusanilamayanKlavye = "kusanilamayan-klavye"
+    case siralamaOdulu = "siralama-odulu"
+    case zincirHedefi = "zincir-hedefi"
+    case nakitPaket = "nakit-paket"
+
+    /// İçerikteki `dil` alanının aynası — birebir, uydurma yok.
+    var mesafeDili: MesafeDili {
+        switch self {
+        case .kilitliRelic:        return .kademe
+        case .kervanIlani:         return .p1x
+        case .kusanilamayanKlavye: return .gold
+        case .siralamaOdulu:       return .sira
+        case .zincirHedefi:        return .seans
+        case .nakitPaket:          return .nakit
+        }
+    }
 
     /// Madde (e): yalnız KAZANILABİLİR hedef ilerleme çubuğu alır.
-    var ilerlemeCubuguVarMi: Bool { self != .paket }
+    var ilerlemeCubuguVarMi: Bool { self != .nakitPaket }
 
-    /// Madde (e): paket için hatırlatma/bildirim BASILMAZ.
-    var bildirimVarMi: Bool { self != .paket }
+    /// Madde (e): nakit paket için hatırlatma/bildirim BASILMAZ.
+    var bildirimVarMi: Bool { self != .nakitPaket }
 
-    /// Paket teslim havuzunda değildir — daraltma uygulanmaz.
-    var daraltmaVarMi: Bool { self != .paket }
+    /// Nakit paket teslim havuzunda değildir — daraltma uygulanmaz.
+    var daraltmaVarMi: Bool { self != .nakitPaket }
 }
 
 struct Hedef: Equatable {
@@ -102,8 +132,13 @@ enum AvSlotu: String, CaseIterable {
         }
     }
 
-    /// Kazanılan slot brandGold rozet taşır; temel slot nötrdür (Y3).
-    var tokenAdi: String { self == .temel ? "colorTextDark" : "brandGold" }
+    /// Üç slot da brandGold taşır.
+    ///
+    /// Temel slot NÖTR DEĞİLDİR: bedelsiz açık olmak satın alınmış olmak
+    /// demek değildir ve sunucunun A2 kuralı "defter rozetleri nötr token
+    /// kullanamaz" der. Nötr dil SATIN ALINANA ayrılmıştır; ilk hedefini
+    /// oyuncu parayla almadı, o yüzden kabuk KAZANIM dilindedir.
+    var tokenAdi: String { "brandGold" }
 }
 
 enum SlotHesabi {
@@ -213,11 +248,18 @@ enum MesafeHesabi {
                           gunlukSira: Int?,
                           bugunTamamlananZincir: Int) -> [Mesafe] {
         switch hedef.tur {
-        case .paket:
+        case .nakitPaket:
             return []
         case .kervanIlani:
             return [kervan(enUcuzIlanP1x: enUcuzIlanP1x, bakiyeP1x: bakiyeP1x)].compactMap { $0 }
-        case .kilitliRelic, .klavye:
+        case .siralamaOdulu:
+            // Dil SIRA: mesafe yalnız tahtadan okunur. Sırasız oyuncuya
+            // satır BASILMAZ — sıra yoksa mesafe de yok (uydurulmaz).
+            return [tahta(gunlukSira: gunlukSira)].compactMap { $0 }
+        case .zincirHedefi:
+            // Dil SEANS: bugün tamamlanan zincir sayısı. Tek satır, tek kaynak.
+            return [zincir(bugunTamamlanan: bugunTamamlananZincir)]
+        case .kilitliRelic, .kusanilamayanKlavye:
             var satirlar: [Mesafe] = []
             if let k = kervan(enUcuzIlanP1x: enUcuzIlanP1x, bakiyeP1x: bakiyeP1x) { satirlar.append(k) }
             if let t = tahta(gunlukSira: gunlukSira) { satirlar.append(t) }
@@ -256,12 +298,18 @@ enum PusulaAnahtari {
                          ilanKalktiMi: Bool,
                          gunlukSira: Int?) -> [String] {
         switch hedef.tur {
-        case .paket:
+        case .nakitPaket:
             return ["hunt.pack.note"]
         case .kervanIlani:
             if ilanKalktiMi { return ["hunt.compass.listingGone"] }
             return enUcuzIlanP1x == nil ? ["hunt.compass.noListing"] : []
-        case .kilitliRelic, .klavye:
+        case .siralamaOdulu:
+            // Sırasızsan pusula yön gösterir: "henüz tahtada değilsin".
+            return gunlukSira == nil ? ["hunt.compass.unranked"] : []
+        case .zincirHedefi:
+            // Zincir her seans elde; ulaşılamayan bir yön YOK, pusula susar.
+            return []
+        case .kilitliRelic, .kusanilamayanKlavye:
             var s: [String] = []
             if enUcuzIlanP1x == nil { s.append("hunt.compass.noListing") }
             s.append(gunlukSira == nil ? "hunt.compass.unranked" : "hunt.compass.board")
@@ -290,10 +338,19 @@ enum AileAnahtari {
 
     static func aile(_ hedef: Hedef) -> String? {
         switch hedef.tur {
-        case .paket:
+        case .nakitPaket:
             return nil
-        case .klavye:
+        case .kusanilamayanKlavye:
             return "keys"
+        case .siralamaOdulu:
+            // Ödül eşyası tahtadan teslim edilir; daraltmanın anahtarı
+            // eşyanın kendi kodudur (set önekliyse set).
+            if let onek = setOneki(hedef.kod) { return "set:\(onek)" }
+            return "item:\(hedef.kod)"
+        case .zincirHedefi:
+            // Teslim edilen bir eşya YOK → daraltılacak havuz da yok.
+            // Buraya uydurma bir aile yazmak, olmayan bir kural icat etmektir.
+            return nil
         case .kilitliRelic:
             if let onek = setOneki(hedef.kod) { return "set:\(onek)" }
             return "item:\(hedef.kod)"
@@ -348,7 +405,7 @@ enum GorselDil {
     /// Hedef kartı: menzildeyken okuma rengi brandCyan; aksi hâlde nötr.
     /// Hiçbir durumda brandGold — hedef henüz kazanılmamıştır.
     static func hedefKartiToken(_ hedef: Hedef, menzilde: Bool) -> String {
-        if hedef.tur == .paket { return "colorTextDark" }
+        if hedef.tur == .nakitPaket { return "colorTextDark" }
         return menzilde ? "brandCyan" : "colorTextDark"
     }
 }

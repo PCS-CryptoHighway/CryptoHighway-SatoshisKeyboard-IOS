@@ -32,3 +32,8 @@
 "identity.depth.chains" = "%1$d CHAINS · NEXT NODE AT %2$d";
 "identity.depth.next" = "NEXT · %1$@ AT NODE %2$d";
 "identity.depth.ceiling.readout" = "CEILING · %1$@";
+
+/* Boş durum — DÖRT PARÇA (glif · başlık · SEBEP · kapı).
+   Sebep mekaniği söyler, kapı kuşanmanın yapıldığı yere çıkar. */
+"identity.depth.empty.why" = "Depth comes from what you wear. Each worn piece of this line adds its mastery to the rail.";
+"identity.depth.empty.cta" = "WEAR A PIECE";

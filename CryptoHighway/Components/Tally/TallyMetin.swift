@@ -48,6 +48,7 @@ enum TallyMetin {
         "tally.knot.mark.drawn": "DRAWN",
         "tally.knot.mark.waiting": "WAITING",
         "tally.cabinet.title": "THE CABINET",
+        "tally.cabinet.empty.title": "NOTHING DRAWN YET",
         "tally.cabinet.empty": "No sigil yet. The first knot is ten away — one finished chain writes ten. Nothing here is sold. Nothing here runs out.",
         "tally.record.reading": "READING THE COUNT",
         "tally.record.silent": "THE COUNT DID NOT ANSWER",

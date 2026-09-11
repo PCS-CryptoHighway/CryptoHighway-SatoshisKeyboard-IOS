@@ -239,7 +239,13 @@ def sabit_dize(kaynak: str, ad: str) -> str:
 # ═══════════════════════════════════════════════════════════════════════════
 # .strings ayristirici — /* [K] */ isareti KORUNUR, yorum bloklari atilir
 # ═══════════════════════════════════════════════════════════════════════════
-ANAHTAR_KALIBI = re.compile(r'"([^"]+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
+# ÇIPALI: satır başı (yalnız boşluk/tab önde). `// "olu" = "x";` bir
+# YORUMDUR ve çıpasız hâli onu canlı sayıyordu — bu depoda EN 8 · TR 8 ölü
+# kayıt var. `[K]` mantığı bozulmaz: blok sökücüsü `/* [K] */` yerine boşluk
+# bıraktığı için kayıt yine satır başında kalır.
+ANAHTAR_KALIBI = re.compile(
+    r'^[ \t]*"((?:[^"\\]|\\.)*)"[ \t]*=[ \t]*"((?:[^"\\]|\\.)*)"[ \t]*;',
+    re.M)
 
 
 def dizeleri_oku(yol: Path) -> tuple[dict[str, str], set[str], list[str]]:

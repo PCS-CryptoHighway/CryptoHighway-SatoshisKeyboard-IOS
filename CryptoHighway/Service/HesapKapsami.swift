@@ -45,6 +45,11 @@ enum HesapKapsami {
     // MARK: - HESAP kapsamı (hesap değişince silinir)
 
     static let hesapAnahtarlari: Set<String> = [
+        // Ritüel mührünün TÖREN damgası: "bugün töreni oynattım mı".
+        // HESABA aittir — hesap değişince yeni oyuncu töreni GÖRMELİ.
+        // Cihazda kalsaydı aynı telefondaki ikinci oyuncu onu hiç
+        // görmezdi (sessiz kayıp).
+        "ritual.envelopeDay",
         // LFA — kazanım ve öğretim sicili
         "lfaPeakCombo", "lfaAllTimeBestScore", "lfaLastChainStreak", "lfaLastChainTs",
         "lfaApsNamedOnce", "lfaTierNamedOnce", "lfaCoreFirstTapHintCount",

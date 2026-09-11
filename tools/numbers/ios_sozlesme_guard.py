@@ -157,6 +157,42 @@ def main() -> int:
     uyari: list = []
     bakilan = 0
 
+    # ── MÜHÜRLÜ KLASÖRLER — ölçülerek bulunur, elle yazılmaz ────────────
+    # Bir klasörde `MÜHÜRLÜ — ULAŞILAMAZ YÜZEY` mührü taşıyan dosya varsa VE
+    # o klasörün hiçbir tipi dışarıdan çağrılmıyorsa, klasördeki DTO'lar
+    # bugün hiçbir yanıtı çözmez. İkinci şart olmadan mühür bir PROMİSTİR;
+    # ikisiyle birlikte bir ÖLÇÜMDÜR.
+    #
+    # ⚠ MÜHÜR HAM METİNDEN OKUNUR. `kodlar` yorumları SÖKÜLMÜŞ hâlidir ve
+    #   mühür bir YORUMDUR — sökülmüş metinde aranırsa hiçbir zaman bulunmaz
+    #   ve muafiyet sessizce hiç çalışmaz (ilk yazımda tam bu oldu).
+    MUHUR = 'MÜHÜRLÜ — ULAŞILAMAZ YÜZEY'
+    muhurlu_klasorler = {
+        q.parent for q in kodlar
+        if MUHUR in q.read_text(encoding='utf-8', errors='ignore')
+    }
+    kapali_klasorler = set()
+    for klasor in muhurlu_klasorler:
+        icerideki_tipler = set()
+        for q, k in kodlar.items():
+            if q.parent != klasor:
+                continue
+            for mm in TIP_BASI.finditer(k):
+                if mm.group(1) in ('struct', 'class', 'enum'):
+                    icerideki_tipler.add(mm.group(2))
+        disarida = False
+        for q, k in kodlar.items():
+            if q.parent == klasor:
+                continue
+            for t in icerideki_tipler:
+                if re.search(rf'\b{re.escape(t)}\s*\(', k):
+                    disarida = True
+                    break
+            if disarida:
+                break
+        if not disarida:
+            kapali_klasorler.add(klasor)
+
     for p, kod in kodlar.items():
         satirlar = kod.split('\n')
         cur = None
@@ -198,7 +234,11 @@ def main() -> int:
             if re.search(rf'\b{re.escape(ad)}\b', hepsi):
                 continue
             kayit = (f'{p.relative_to(IOS)} · `{cur}.{ad}: {tip}`')
-            if cur in opsiyonel_tipler:
+            if p.parent in kapali_klasorler:
+                uyari.append(
+                    kayit + '  (MÜHÜRLÜ+ULAŞILAMAZ klasör, dış çağrı 0 — bugün '
+                    'hiçbir yanıtı çözmüyor; kasa inince SUNUCUYA eklenir)')
+            elif cur in opsiyonel_tipler:
                 uyari.append(kayit + '  (ebeveyni OPSİYONEL — bugün düşürmez)')
             else:
                 kirmizi.append(

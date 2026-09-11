@@ -118,6 +118,9 @@ extension IdentitySet {
 // MARK: - Şerit
 
 struct WornStateRail: View {
+    // Ölçekli tipografi ORTAM OKUMASI ister; okunmazsa punto DONAR.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
+
     @EnvironmentObject var userVM: UserViewModel
 
     /// Seçim — yalnız BU şerit yazar.
@@ -353,7 +356,7 @@ struct WornStateRail: View {
     private func ustaIlerlemesi(_ d: IdentityAppearanceSlot.HatDurumu) -> some View {
         if d.acikMi && d.rutbe != .usta {
             Text(ustaIlerlemeMetni(d))
-                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
                 .monospacedDigit()
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.85))
                 .lineLimit(2)

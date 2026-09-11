@@ -26,6 +26,7 @@
 "tally.knot.mark.waiting" = "WAITING";
 "tally.cabinet.title" = "THE CABINET";
 "tally.cabinet.empty" = "No sigil yet. The first knot is ten away — one finished chain writes ten. Nothing here is sold. Nothing here runs out.";
+"tally.cabinet.empty.title" = "NOTHING DRAWN YET";
 "tally.record.reading" = "READING THE COUNT";
 "tally.record.silent" = "THE COUNT DID NOT ANSWER";
 "tally.record.total" = "The count answered with a total only; its lines did not add up, so only the total is shown.";

@@ -20,3 +20,8 @@
 "identity.depth.chains" = "%1$d ZİNCİR · SONRAKİ DÜĞÜM %2$d";
 "identity.depth.next" = "SONRAKİ · %1$@ · %2$d. DÜĞÜM";
 "identity.depth.ceiling.readout" = "TAVAN · %1$@";
+
+/* Boş durum — DÖRT PARÇA (glif · başlık · SEBEP · kapı).
+   Sebep mekaniği söyler, kapı kuşanmanın yapıldığı yere çıkar. */
+"identity.depth.empty.why" = "Derinlik kuşandığından gelir. Bu hattın kuşanılan her parçası ustalığını raya ekler.";
+"identity.depth.empty.cta" = "BİR PARÇA KUŞAN";

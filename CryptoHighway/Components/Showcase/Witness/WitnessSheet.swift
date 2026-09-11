@@ -92,8 +92,9 @@ struct WitnessSheet: View {
                     )
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    ProgressView()
-                        .tint(Color.brandMuted)
+                    // TEK YÜKLEME DİLİ: tam sayfa bekleme markanın imza
+                    // perdesiyle çizilir, sistem çarkıyla değil.
+                    ReaderLoadingView(note: AppLocale.t("loading.witness"))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
             }

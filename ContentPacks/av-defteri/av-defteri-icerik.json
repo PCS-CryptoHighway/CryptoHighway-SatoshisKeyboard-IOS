@@ -15,7 +15,6 @@
   "yuzey_plani": "Uç gelene kadar çekirdek kendi klasörü dışından ÇAĞRILMAZ (ölü varış yasağı, Y16). Uç gelince: HuntLedgerView (Profile altı) + LFA üst şeridine tek satır + codexRow/LockedRelicTile Menu üçüncü seçeneği + kervan ilan kartına DECLARE.",
   "ilke": "Rastgeleliğin üstüne oyuncunun kendi iradesi konur ve NİYET KAYDEDİLİR: hedef bildirilir, ödül rayı oyuncunun kendisi tarafından dizilir, ve elde edilemeyen şey bile ödül değil PUSULA olur. (Sunucu: 'Daralma bir şans değil bir BEYANIN karşılığıdır.')",
   "ilke_uygulamasi": "Aynı anda TEK hedef (FOCUS); ikinci slot (RETURN) iki anahtardan HERHANGİ biriyle, üçüncü (STANDING) İKİSİYLE açılır — merdiven ters dönmez. Hedef bildirildiği an: (1) LFA üst şeridinde mesafe HEDEFİN DİLİNDE görünür (KADEME · P1X · GOLD · SIRA · SEANS; nakit hedef için mesafe YOK) ve zincir sonunda/sayfaya dönünce kapanmış görünür; (2) günün görevi hedefe göre KURULMAZ (katalog global) — günün üçünden hedefi yaklaştıranlar İŞARETLENİR; (3) mesafe bildirim anındaki değerin %10'una inince TEK haber düşer, satış cümlesi taşımaz. Kazanılmış teslim noktasında (sıralama ödülü) havuz ilan edilen ailenin — Item.categoryId — lehine daraltılır; kademe/oran/sıra kımıldamaz.",
-
   "lfa_etkisi": {
     "combo": "yok",
     "drop": "yok",
@@ -26,30 +25,62 @@
     "tap_zone": "sıfır temas",
     "not": "Daraltma yalnız TESLİM noktasında (grantRewardItem). lfa.drop.ts resolveTieredDrop AYNI ŞEKİLLİ ikinci havuzdur ve DOKUNULMAZ (sunucu HAVUZ_SAYIMI: 4 seçim noktası, 3 dosya, izinli 1). LFA üst şeridindeki mesafe satırı tap başına DEĞİL, zincir sonu / foreground / sayfa açılışında yeniden çizilir: LFAStore gözlemi × 30 APS yeniden çizim 5-sekme çöküşünün kök sınıfıdır (Reader geri aldı)."
   },
-
   "_kanal_kumesi": {
     "aciklama": "KAPALI KÜME. Her kalem buradan BİR kanal adı taşır (Y1). Her kanal sunucu bildiriminin KazanimKanali sözlüğünden bir ada eşlenir (sunucu_kanali). Kanıt VARLIK değil ROL sorgusuyla (Y2).",
-    "omegatsu-zinciri": { "sunucu_kanali": "ZINCIR", "kanit": "src/features/lfa/lfa.socket.ts → tickQuest(userId, 'OMEGATSU_COMPLETE') (~:347) · LFA soketinden fire-and-forget · CANLI, BAYRAKSIZ" },
-    "gunun-ilk-zinciri": { "sunucu_kanali": "ZINCIR", "kanit": "src/features/mission/mission.progress.service.ts → recordActivity dönüş alanı isFirstChainOfDay (:81) · hakkın CANLI kaynağı; yeni sayaç icat edilmedi" },
-    "siralama-dilimi": { "sunucu_kanali": "SIRALAMA", "kanit": "src/features/lfa/lfa.socket.ts → LFALeaderboardService.updateRank(userId, …) (~:195) · tek kapı isFlagged (anti-hile), FEATURE FLAG YOK" },
-    "tahta-muhru": { "sunucu_kanali": "SIRALAMA", "kanit": "src/features/statistics/statistics.service.ts → getLfaSealedRanks (:66) · aylık dönem senin satırınla KAPANDI = TAHTA anahtarı (sayı değil OLAY); iOS: LeaderBoardViewModel response.data.sealed isSealed" },
-    "tahta-teslimi": { "sunucu_kanali": "SIRALAMA", "kanit": "src/workers/lfa-leaderboard-reward.worker.ts → grantRewardItem: items[Math.floor(Math.random() * items.length)] (:115) · EARNED_RANK · PM2 cryptohighway-worker · 3 cron 00:00 UTC — daraltmanın uygulandığı TEK yer" },
-    "kervan-ilani": { "sunucu_kanali": "ODUL", "kanit": "src/features/store/item/store.item.service.ts → createStoreItem (:27) · oyuncu pazarı P1X ilanı · app.use('/store') (app.ts:278) · P1X yalnız oyundan KAZANILIR (satılmaz)" },
-    "gunluk-gorev": { "sunucu_kanali": "QUEST", "kanit": "src/app.ts → app.use('/quests', questRouter) (:262) · quest.katalogu.ts daily_omegatsu_1 target 1 + ULAŞILABİLİRLİK YASASI" },
-    "klavye-ilk-odul": { "sunucu_kanali": "ODUL", "kanit": "src/features/reward/early-user-reward.service.ts → EARLY_USER_REWARD_ITEMS içinde 'KEYBOARD' (:84)" },
-    "gercek-para": { "sunucu_kanali": "ODUL", "kanit": "Kapı: satın alma. Bu kanalı taşıyan kalem SAYAÇ / ÇUBUK / HATIRLATMA ALMAZ (madde e). Kanal beyanı bir muafiyet değil bir SINIRDIR; sunucu HEDEF_TURLERI nakit-paket nakitle:true." },
-    "acik-herkese": { "sunucu_kanali": "ZINCIR", "kanit": "Kapı YOK; karşılığında hiçbir şey vermez (FOCUS slotu, defter kabuğu)." }
+    "omegatsu-zinciri": {
+      "sunucu_kanali": "ZINCIR",
+      "kanit": "src/features/lfa/lfa.socket.ts → tickQuest(userId, 'OMEGATSU_COMPLETE') (~:347) · LFA soketinden fire-and-forget · CANLI, BAYRAKSIZ"
+    },
+    "gunun-ilk-zinciri": {
+      "sunucu_kanali": "ZINCIR",
+      "kanit": "src/features/mission/mission.progress.service.ts → recordActivity dönüş alanı isFirstChainOfDay (:81) · hakkın CANLI kaynağı; yeni sayaç icat edilmedi"
+    },
+    "siralama-dilimi": {
+      "sunucu_kanali": "SIRALAMA",
+      "kanit": "src/features/lfa/lfa.socket.ts → LFALeaderboardService.updateRank(userId, …) (~:195) · tek kapı isFlagged (anti-hile), FEATURE FLAG YOK"
+    },
+    "tahta-muhru": {
+      "sunucu_kanali": "SIRALAMA",
+      "kanit": "src/features/statistics/statistics.service.ts → getLfaSealedRanks (:66) · aylık dönem senin satırınla KAPANDI = TAHTA anahtarı (sayı değil OLAY); iOS: LeaderBoardViewModel response.data.sealed isSealed"
+    },
+    "tahta-teslimi": {
+      "sunucu_kanali": "SIRALAMA",
+      "kanit": "src/workers/lfa-leaderboard-reward.worker.ts → grantRewardItem: items[Math.floor(Math.random() * items.length)] (:115) · EARNED_RANK · PM2 cryptohighway-worker · 3 cron 00:00 UTC — daraltmanın uygulandığı TEK yer"
+    },
+    "kervan-ilani": {
+      "sunucu_kanali": "ODUL",
+      "kanit": "src/features/store/item/store.item.service.ts → createStoreItem (:27) · oyuncu pazarı P1X ilanı · app.use('/store') (app.ts:278) · P1X yalnız oyundan KAZANILIR (satılmaz)"
+    },
+    "gunluk-gorev": {
+      "sunucu_kanali": "QUEST",
+      "kanit": "src/app.ts → app.use('/quests', questRouter) (:262) · quest.katalogu.ts daily_omegatsu_1 target 1 + ULAŞILABİLİRLİK YASASI"
+    },
+    "klavye-ilk-odul": {
+      "sunucu_kanali": "ODUL",
+      "kanit": "src/features/reward/early-user-reward.service.ts → EARLY_USER_REWARD_ITEMS içinde 'KEYBOARD' (:84)"
+    },
+    "gercek-para": {
+      "sunucu_kanali": "ODUL",
+      "kanit": "Kapı: satın alma. Bu kanalı taşıyan kalem SAYAÇ / ÇUBUK / HATIRLATMA ALMAZ (madde e). Kanal beyanı bir muafiyet değil bir SINIRDIR; sunucu HEDEF_TURLERI nakit-paket nakitle:true."
+    },
+    "acik-herkese": {
+      "sunucu_kanali": "ZINCIR",
+      "kanit": "Kapı YOK; karşılığında hiçbir şey vermez (FOCUS slotu, defter kabuğu)."
+    }
   },
-
   "token_aynasi": {
     "aciklama": "Sunucu token adları → iOS Color.swift token'ları. Sunucu KAZANIM = ['brandGold'] · SATIN_ALIM = ['brandMuted','surfaceNeutral']; iOS'ta brandMuted/surfaceNeutral YOK (ölçüldü: Color.swift) → en yakın nötrler.",
     "brandGold": "brandGold",
     "brandMuted": "brandMuted",
     "surfaceNeutral": "colorTextDark",
-    "kazanim_ios": ["brandGold"],
-    "satin_alim_ios": ["brandMuted", "colorTextDark"]
+    "kazanim_ios": [
+      "brandGold"
+    ],
+    "satin_alim_ios": [
+      "brandMuted",
+      "colorTextDark"
+    ]
   },
-
   "mantralar": [
     {
       "id": "hunt.mantra.reader",
@@ -66,7 +97,6 @@
       "satis": "satilmaz"
     }
   ],
-
   "hedef_turleri": [
     {
       "id": "kilitli-relic",
@@ -79,12 +109,18 @@
       "hatirlatma": true,
       "nakitle": false,
       "kanal": "tahta-teslimi",
-      "kanallar_ek": ["omegatsu-zinciri", "kervan-ilani", "siralama-dilimi"],
+      "kanallar_ek": [
+        "omegatsu-zinciri",
+        "kervan-ilani",
+        "siralama-dilimi"
+      ],
       "edinim": "kazanilabilir",
       "token": "brandGold",
       "mesafe_hesabi": "günlük tahtadaki sıranın KADEMESİ ile eşya ödeyen son kademe (Normal 11-25) arasındaki kademe sayısı — REWARD_TABLE aynası (Primal·Ancient·Paragon·Normal·Basic); sırasızsa pusula 'unranked'. Hesap DEĞİL okuma: sıra WS'den, tablo aynadan.",
       "aile": "Item.categoryId (ilan anında sunucudan okunur) — kod listesi YOK",
-      "yuzey_hareket": ["Profile › Inventory › Codex › kilitli relic satırı → DECLARE (sunucu YUZEYLER envanter-kilitli-relic)"],
+      "yuzey_hareket": [
+        "Profile › Inventory › Codex › kilitli relic satırı → DECLARE (sunucu YUZEYLER envanter-kilitli-relic)"
+      ],
       "satis": "satilmaz"
     },
     {
@@ -98,12 +134,16 @@
       "hatirlatma": true,
       "nakitle": false,
       "kanal": "kervan-ilani",
-      "kanallar_ek": ["omegatsu-zinciri"],
+      "kanallar_ek": [
+        "omegatsu-zinciri"
+      ],
       "edinim": "kazanilabilir",
       "token": "brandGold",
       "mesafe_hesabi": "ilan fiyatı − P1X bakiyesi (iki sunucu sayısının farkı); ilan satılır/kalkarsa hedef ailede kalır, pusula bunu söyler",
       "aile": "ilanın eşyasının Item.categoryId'si",
-      "yuzey_hareket": ["Terminal › Caravan › ilan kartı → DECLARE (P1X rezerve ETMEZ; teklif ve 'kazanmaya git' yanında üçüncü yol)"],
+      "yuzey_hareket": [
+        "Terminal › Caravan › ilan kartı → DECLARE (P1X rezerve ETMEZ; teklif ve 'kazanmaya git' yanında üçüncü yol)"
+      ],
       "satis": "satilmaz"
     },
     {
@@ -117,7 +157,10 @@
       "hatirlatma": true,
       "nakitle": false,
       "kanal": "klavye-ilk-odul",
-      "kanallar_ek": ["tahta-teslimi", "kervan-ilani"],
+      "kanallar_ek": [
+        "tahta-teslimi",
+        "kervan-ilani"
+      ],
       "edinim": "kazanilabilir",
       "token": "brandGold",
       "mesafe_hesabi": "satıcı Gold fiyatı − Gold bakiyesi; satıcıda fiyat yoksa pusula 'noVendor' (uydurma fiyat basılmaz)",
@@ -139,7 +182,9 @@
       "hatirlatma": true,
       "nakitle": false,
       "kanal": "siralama-dilimi",
-      "kanallar_ek": ["tahta-teslimi"],
+      "kanallar_ek": [
+        "tahta-teslimi"
+      ],
       "edinim": "kazanilabilir",
       "token": "brandGold",
       "mesafe_hesabi": "günlük sıra − hedef kademenin rankEnd'i (REWARD_TABLE aynası); LeaderBoardViewModel output.me.rank okunur",
@@ -161,7 +206,9 @@
       "hatirlatma": true,
       "nakitle": false,
       "kanal": "omegatsu-zinciri",
-      "kanallar_ek": ["gunluk-gorev"],
+      "kanallar_ek": [
+        "gunluk-gorev"
+      ],
       "edinim": "kazanilabilir",
       "token": "brandGold",
       "mesafe_hesabi": "(hedef zincir − mevcut zincir) ÷ oyuncunun KENDİ seans başı ortalaması (ölçülmüş); ortalama yoksa 'N chains to go' (SAYIM, tahmin değil). Bu bir SAYI hedefidir, rastgele düşüş değil — seans tahmini burada meşru, relic/klavye için değil.",
@@ -195,7 +242,6 @@
       "satis": "satilmaz"
     }
   ],
-
   "slot_anahtarlari": [
     {
       "id": "SERI",
@@ -215,18 +261,18 @@
       "id": "TAHTA",
       "ad_EN": "STANDING",
       "ad_TR": "DURUŞ",
-      "esik": null,
-      "esik_sembolu": null,
-      "esik_dosyasi": null,
+      "esik": 25,
+      "esik_sembolu": "REWARD_TABLE · eşya ödeyen son kademenin rankEnd'i",
+      "esik_dosyasi": "src/workers/lfa-leaderboard-reward.worker.ts",
       "kaynak_ios": "OLAY, sayı değil: aylık dönem senin satırınla kapandı (getLfaSealedRanks) — LeaderBoardViewModel response.data.sealed içinde periodType MONTHLY & isSealed. top-100/top-25 İDDİA EDİLMEZ (o ödül tablosudur, mühür tablosu değil).",
       "kanal": "tahta-muhru",
       "edinim": "kazanilan",
       "token": "brandGold",
       "satin_alinabilir": false,
-      "satis": "satilmaz"
+      "satis": "satilmaz",
+      "esik_notu": "Sunucuda ÖLÇÜLDÜ: consumableOnly:false olan son kademe rankEnd=25 (Normal 11-25). Çekirdek `tahtaEsyaSiraTavani = 25` ile aynı sayı. Tabloda null duruyordu; boş eşik nöbeti SUSTURUR — karşılaştırma hiç yapılmadığı için ayna yalan söylemeden kör kalıyordu."
     }
   ],
-
   "slotlar": [
     {
       "id": "slot_focus",
@@ -249,7 +295,10 @@
       "ad_TR": "DÖNÜŞ",
       "sira": 2,
       "kip": "HERHANGI",
-      "anahtarlar": ["SERI", "TAHTA"],
+      "anahtarlar": [
+        "SERI",
+        "TAHTA"
+      ],
       "kilit_EN": "A second target opens two ways: come back {seriGun} days in a row, or close one monthly board with your name on it. Either one is enough.",
       "kilit_TR": "İkinci hedef iki yoldan açılır: {seriGun} gün üst üste dön, ya da bir aylık tahtayı adınla kapat. Biri yeter.",
       "kanal": "gunun-ilk-zinciri",
@@ -263,7 +312,10 @@
       "ad_TR": "DURUŞ",
       "sira": 3,
       "kip": "HEPSI",
-      "anahtarlar": ["SERI", "TAHTA"],
+      "anahtarlar": [
+        "SERI",
+        "TAHTA"
+      ],
       "kilit_EN": "A third target opens when you hold both: {seriGun} days in a row AND a monthly board closed with your name on it.",
       "kilit_TR": "Üçüncü hedef ikisini birden tuttuğunda açılır: {seriGun} gün üst üste VE adınla kapanmış bir aylık tahta.",
       "kanal": "tahta-muhru",
@@ -272,7 +324,6 @@
       "satis": "satilmaz"
     }
   ],
-
   "hak": {
     "ad_EN": "DECLARATION RIGHT",
     "ad_TR": "BİLDİRİM HAKKI",
@@ -291,7 +342,6 @@
     "gun1_erisim": "quest.katalogu.ts daily_omegatsu_1 target=1 + ULAŞILABİLİRLİK YASASI; Omegatsu bedelsiz (ONEGETSU_P1X_COST Onegetsu'ya ait, lfa.service.ts:23).",
     "satis": "satilmaz"
   },
-
   "menzil": {
     "kalanOran": 0.1,
     "tekBildirim": true,
@@ -300,19 +350,26 @@
     "satisCumlesi": false,
     "butonVar": false,
     "tanim": "'Menzile girdi' = bildirim anındaki mesafenin %10'u ya da azı kaldı. Sabit ve İLAN EDİLMİŞ; zar yok, kişiye göre kaymaz. Bir bildirim için ömür boyu EN FAZLA bir haber.",
-    "EN": { "title": "IN RANGE", "body": "Your target is in range." },
-    "TR": { "title": "MENZİLDE", "body": "Hedefin menzilde." },
+    "EN": {
+      "title": "IN RANGE",
+      "body": "Your target is in range."
+    },
+    "TR": {
+      "title": "MENZİLDE",
+      "body": "Hedefin menzilde."
+    },
     "sablon_anahtari": "hunt_in_range",
     "deep_link": "Profile › Hunt Ledger (varış noktası ZORUNLU: götürmeyen bildirim çıkmazdır)",
     "kanal": "tahta-teslimi",
-    "kanallar_ek": ["kervan-ilani"],
+    "kanallar_ek": [
+      "kervan-ilani"
+    ],
     "edinim": "kazanilan",
     "token": "brandGold",
     "durum": "PARK-PROD — NotificationTemplate şablonu canlı yazım ister (T20); metin hazır",
     "yuzey": null,
     "satis": "satilmaz"
   },
-
   "daraltma": {
     "ad_EN": "BOARD LEAN",
     "ad_TR": "TAHTA EĞİMİ",
@@ -329,7 +386,11 @@
     "dususOraniDegistirir": false,
     "drop_tablosu": "DONUK",
     "ikinci_havuz": "src/features/lfa/lfa.drop.ts resolveTieredDrop — AYNI ŞEKİLLİ, DOKUNULMAZ (LFA DROP)",
-    "basamaklar": ["kategori ∖ sahip olunan", "kategori", "tam havuz"],
+    "basamaklar": [
+      "kategori ∖ sahip olunan",
+      "kategori",
+      "tam havuz"
+    ],
     "kural": "Kazanılmış kademenin İÇİNDEKİ eşya seçimi ilan edilen KATEGORİYE yönelir. Kategoride o kademede eşya yoksa daraltma DÜŞER, tam havuz kullanılır — boş havuz kazanılmış ödülün KAYBIDIR (sunucu: worker items.length===0 → null). Rastgele seçim yine yapılır, yalnız daha dar bir havuzdan. Consumable kademe (Basic 26-100) daraltılmaz: orada aile yoktur.",
     "veri_notu": "⚠ ÖLÇÜLMEDİ (prod): src/scripts/migrate-items.ts göç ettirdiği HER eşyaya prisma.category.findFirst() ile TEK kategori yazıyor. Prod'da ACTIVE non-consumable eşyaların kaç FARKLI categoryId taşıdığı salt-okur sayılmadan daraltmanın 'tam havuza düşme' oranı bilinmez. Sayım ana oturumun (prod salt-okur).",
     "saf_modul": "src/features/leaderboard/reward/av-defteri-daraltma.ts",
@@ -340,31 +401,82 @@
     "durum": "SAF-MODUL-HAZIR · KABLO PARK-UC (hedef modeli yok: worker ilanı OKUYAMAZ)",
     "satis": "satilmaz"
   },
-
   "havuz_sayimi": {
     "toplamSecim": 4,
     "izinliNokta": "src/workers/lfa-leaderboard-reward.worker.ts",
     "noktalar": [
-      { "dosya": "src/features/user/guest-codename.ts", "adet": 1, "rol": "ESYA_DISI" },
-      { "dosya": "src/features/lfa/lfa.drop.ts", "adet": 2, "rol": "ESYA_HAVUZU_DONUK" },
-      { "dosya": "src/workers/lfa-leaderboard-reward.worker.ts", "adet": 1, "rol": "ESYA_HAVUZU" }
+      {
+        "dosya": "src/features/user/guest-codename.ts",
+        "adet": 1,
+        "rol": "ESYA_DISI"
+      },
+      {
+        "dosya": "src/features/lfa/lfa.drop.ts",
+        "adet": 2,
+        "rol": "ESYA_HAVUZU_DONUK"
+      },
+      {
+        "dosya": "src/workers/lfa-leaderboard-reward.worker.ts",
+        "adet": 1,
+        "rol": "ESYA_HAVUZU"
+      }
     ],
     "not": "Sunucu nöbeti bu sayımı src/**/*.ts üzerinde ÖLÇER; saf modül `av-defteri-daraltma.ts` rastgele seçim YAPMAZ (çağıran yapar) — sayım 4'te kalır (ölçüldü: 49/49 yeşil)."
   },
-
   "teslim_noktalari": [
-    { "id": "siralama-odulu", "ad_EN": "Rank reward", "dosya": "src/workers/lfa-leaderboard-reward.worker.ts", "durum": "CANLI", "sebep": null },
-    { "id": "zincir-kesesi", "ad_EN": "Chain drop", "dosya": "src/features/lfa/lfa.drop.ts", "durum": "YASAK", "sebep": "LFA DONUK — drop havuzu combo/drop/tier matematiğinin parçasıdır." },
-    { "id": "gorev-odulu", "ad_EN": "Quest reward", "dosya": "src/features/quest/quest.katalogu.ts", "durum": "YOK", "sebep": "Daraltılacak rastgelelik yok: her ödül SABİT itemCode (Gold + scroll)." },
-    { "id": "sezon-kademesi", "ad_EN": "Season tier", "dosya": null, "durum": "PARK", "sebep": "src/ ağacında sezon kademesine ait rastgele EŞYA havuzu BULUNAMADI (havuz sayımı 4, hepsi sayılı)." }
+    {
+      "id": "siralama-odulu",
+      "ad_EN": "Rank reward",
+      "dosya": "src/workers/lfa-leaderboard-reward.worker.ts",
+      "durum": "CANLI",
+      "sebep": null
+    },
+    {
+      "id": "zincir-kesesi",
+      "ad_EN": "Chain drop",
+      "dosya": "src/features/lfa/lfa.drop.ts",
+      "durum": "YASAK",
+      "sebep": "LFA DONUK — drop havuzu combo/drop/tier matematiğinin parçasıdır."
+    },
+    {
+      "id": "gorev-odulu",
+      "ad_EN": "Quest reward",
+      "dosya": "src/features/quest/quest.katalogu.ts",
+      "durum": "YOK",
+      "sebep": "Daraltılacak rastgelelik yok: her ödül SABİT itemCode (Gold + scroll)."
+    },
+    {
+      "id": "sezon-kademesi",
+      "ad_EN": "Season tier",
+      "dosya": null,
+      "durum": "PARK",
+      "sebep": "src/ ağacında sezon kademesine ait rastgele EŞYA havuzu BULUNAMADI (havuz sayımı 4, hepsi sayılı)."
+    }
   ],
-
   "uc_olay": [
-    { "id": "mesafe-lfa-ustunde", "ad_EN": "Distance, in the language of the target", "durum": "CANLI", "yuzey": "LFA › üst şerit (tek satır)", "ios_cizim": "değer değişiminde tek Text; zincir sonu / foreground / sayfa açılışı — tap başına DEĞİL" },
-    { "id": "gunun-gorevi-hedefe-gore", "ad_EN": "Today's quests, rebuilt around the target", "durum": "PARK", "yuzey": "Quest › bugünün üçü (işaret)", "park_sebebi": "todaysDefinitions GLOBAL seçer; kişiselleştirme ULAŞILABİLİRLİK YASASINI kırar", "yerine_gecen": "Defter günün üçünü yeniden yazmaz; hedefi yaklaştıranları işaretler (metric OMEGATSU_COMPLETE → zincir hedefi/hak; sıfır yeni sayaç)." },
-    { "id": "menzil-bildirimi", "ad_EN": "One notice when the target comes into range", "durum": "CANLI", "yuzey": "Notification (SYSTEM) + achievement host" }
+    {
+      "id": "mesafe-lfa-ustunde",
+      "ad_EN": "Distance, in the language of the target",
+      "durum": "CANLI",
+      "yuzey": "LFA › üst şerit (tek satır)",
+      "ios_cizim": "değer değişiminde tek Text; zincir sonu / foreground / sayfa açılışı — tap başına DEĞİL"
+    },
+    {
+      "id": "gunun-gorevi-hedefe-gore",
+      "ad_EN": "Today's quests, rebuilt around the target",
+      "durum": "PARK",
+      "yuzey": null,
+      "park_sebebi": "todaysDefinitions GLOBAL seçer; kişiselleştirme ULAŞILABİLİRLİK YASASINI kırar",
+      "yerine_gecen": "Defter günün üçünü yeniden yazmaz; hedefi yaklaştıranları işaretler (metric OMEGATSU_COMPLETE → zincir hedefi/hak; sıfır yeni sayaç).",
+      "yuzey_plani": "Quest › bugünün üçü (işaret)"
+    },
+    {
+      "id": "menzil-bildirimi",
+      "ad_EN": "One notice when the target comes into range",
+      "durum": "CANLI",
+      "yuzey": "Notification (SYSTEM) + achievement host"
+    }
   ],
-
   "antrenman_satiri": {
     "ad_EN": "TODAY'S DRILL",
     "ad_TR": "GÜNÜN ANTRENMANI",
@@ -374,7 +486,6 @@
     "token": "brandGold",
     "satis": "satilmaz"
   },
-
   "hareket": {
     "aciklama": "Sunucu HAREKET listesinin aynası: 6 parça, kimlik/token/durum birebir. Her CANLI parça repoda ZATEN yaşayan bir RDL token sınıfıdır ('YENİ SINIF YOK'); ölçemediğimiz ambiyans (nabız · bloom) PARK-OLCUM. Çıplak süre YOK, withAnimation( YOK, Timer YOK, rolling-number YOK, izole ses YOK.",
     "kare_butcesi_dayanak": "karne/perf-taban-2026-08-22/OLCUM.md — build 360 · iPhone Air · min 107 fps · hitch ORT 14,5 ms/s: taban ALINDI ve KIRMIZI (kapı 110/5). CANLI parçalar yeni sınıf eklemez (mevcut RDL token süreleri RDLMotion.swift'te ilan); iOS çizim disiplini: sürekli iş 0 ms — per-frame yok, tap başına yeniden çizim yok.",
@@ -401,7 +512,7 @@
         "repeatForever": false,
         "onDisappear": false,
         "snap": false,
-        "kare_butcesi": "YENİ SINIF YOK: RDLMotion.reveal (0.22 s) satır belirişi kanonu; tek atış, tek satır",
+        "kare_butcesi": "YENİ SINIF YOK: RDLMotion.reveal (0.22 s) satır belirişi kanonu; tek atış, tek satır — 0 sürekli kare; satır bir kez belirir, timer yok",
         "reduce_motion": "travel=true ⇒ honest 0.12 s çapraz geçiş; satır BELİRİR, kaymaz; boş kare yok",
         "yasam_dongusu": "bildirim onaylandığı an bir kez; 0.22 s sonra biter",
         "durum": "CANLI",
@@ -415,7 +526,7 @@
         "repeatForever": false,
         "onDisappear": false,
         "snap": false,
-        "kare_butcesi": "YENİ SINIF YOK: RDLMotion.staggerDelay 0.035 s × EN FAZLA 3 satır = 105 ms; panelin kendi kaymasının içinde biter — tek jest",
+        "kare_butcesi": "YENİ SINIF YOK: RDLMotion.staggerDelay 0.035 s × EN FAZLA 3 satır = 105 ms; panelin kendi kaymasının içinde biter — tek jest — 0 sürekli kare; kademe bir kez akar, tekrar yok",
         "reduce_motion": "travel=true ⇒ her satır 0.12 s çapraz geçiş; kademe gecikmesi korunur, toplam 105 ms",
         "yasam_dongusu": "slot açıldığı ekranda bir kez; en fazla 3 satır, sonra durur",
         "durum": "CANLI",
@@ -429,7 +540,7 @@
         "repeatForever": false,
         "onDisappear": false,
         "snap": false,
-        "kare_butcesi": "YENİ SINIF YOK: RDLMotion.arrive (0.45 s) başlık oturması kanonu; achievement host'a bağlanır — İZOLE SES YOK, yeni haptik YOK",
+        "kare_butcesi": "YENİ SINIF YOK: RDLMotion.arrive (0.45 s) başlık oturması kanonu; achievement host'a bağlanır — İZOLE SES YOK, yeni haptik YOK — 0 sürekli kare; başlık bir kez oturur, repeatForever yok",
         "reduce_motion": "travel=true ⇒ 0.12 s çapraz geçiş; haber metni yerinde belirir",
         "yasam_dongusu": "bildirim başına ömür boyu bir kez (menzil.tekBildirim)",
         "durum": "CANLI",
@@ -465,13 +576,52 @@
       }
     ]
   },
-
   "ux": {
     "yuzeyler": [
-      { "id": "envanter-kilitli-relic", "yuzey": "Profile › Inventory › Codex › kilitli relic satırı", "dokunus": 3, "hedef_alani_pt": 44, "voiceover": "düğme", "eylem_EN": "DECLARE", "eylem_TR": "HEDEFİM", "token": "brandGold", "ios": "Inventory.codexRow Menu (Inventory.swift:518) + LockedRelicTile Menu üçüncü seçenek" },
-      { "id": "kervan-ilani", "yuzey": "Terminal › Caravan › ilan kartı", "dokunus": 3, "hedef_alani_pt": 44, "voiceover": "düğme", "eylem_EN": "DECLARE", "eylem_TR": "HEDEFİM", "token": "brandGold", "ios": "yetersiz-bakiye sheet'i: teklif + kazanmaya git yanında üçüncü yol; P1X rezerve etmez" },
-      { "id": "defter-kokun", "yuzey": "Profile › Hunt Ledger", "dokunus": 2, "hedef_alani_pt": 44, "voiceover": "düğme", "eylem_EN": "OPEN LEDGER", "eylem_TR": "DEFTERİ AÇ", "token": "brandGold", "ios": "Profile alt sayfası (router.pushHuntLedger — YENİ rota, doğumda atanır)" },
-      { "id": "lfa-mesafe-satiri", "yuzey": "LFA › üst şerit", "dokunus": 1, "hedef_alani_pt": 44, "voiceover": "metin", "eylem_EN": "Distance to your declared target", "eylem_TR": "Bildirdiğin hedefe mesafe", "token": "brandGold", "ios": "LFAModeStickyHeader komşuluğu; tek satır; zincir sonu okuması" }
+      {
+        "id": "envanter-kilitli-relic",
+        "yuzey": "Profile › Inventory › Codex › kilitli relic satırı",
+        "dokunus": 3,
+        "hedef_alani_pt": 44,
+        "voiceover": "düğme",
+        "eylem_EN": "DECLARE",
+        "eylem_TR": "HEDEFİM",
+        "token": "brandGold",
+        "ios": "Inventory.codexRow Menu (Inventory.swift:518) + LockedRelicTile Menu üçüncü seçenek"
+      },
+      {
+        "id": "kervan-ilani",
+        "yuzey": "Terminal › Caravan › ilan kartı",
+        "dokunus": 3,
+        "hedef_alani_pt": 44,
+        "voiceover": "düğme",
+        "eylem_EN": "DECLARE",
+        "eylem_TR": "HEDEFİM",
+        "token": "brandGold",
+        "ios": "yetersiz-bakiye sheet'i: teklif + kazanmaya git yanında üçüncü yol; P1X rezerve etmez"
+      },
+      {
+        "id": "defter-kokun",
+        "yuzey": "Profile › Hunt Ledger",
+        "dokunus": 2,
+        "hedef_alani_pt": 44,
+        "voiceover": "düğme",
+        "eylem_EN": "OPEN LEDGER",
+        "eylem_TR": "DEFTERİ AÇ",
+        "token": "brandGold",
+        "ios": "Profile alt sayfası (router.pushHuntLedger — YENİ rota, doğumda atanır)"
+      },
+      {
+        "id": "lfa-mesafe-satiri",
+        "yuzey": "LFA › üst şerit",
+        "dokunus": 1,
+        "hedef_alani_pt": 44,
+        "voiceover": "metin",
+        "eylem_EN": "Distance to your declared target",
+        "eylem_TR": "Bildirdiğin hedefe mesafe",
+        "token": "brandGold",
+        "ios": "LFAModeStickyHeader komşuluğu; tek satır; zincir sonu okuması"
+      }
     ],
     "kart_yapisi": [
       "① HUNT LEDGER başlığı + tagline ('One thing at a time. The ledger remembers which one.')",
@@ -505,22 +655,140 @@
     "sahte_aciliyet": "YOK — 'The daily board closes at 00:00 UTC.' rotasyon beyanıdır (anteroom emsali quest.strip.empty.body); geri sayım yok",
     "kazanilan_vs_satin_alinan": "Defter kabuğu, slot rozetleri, hedef satırı KAZANIM dilinde brandGold (sunucu A2: defter rozetleri nötr token kullanamaz). Nakit hedef satırı SATIN_ALIM dilinde: brandMuted metin + colorTextDark çizgi — çubuk yok, hatırlatma yok."
   },
-
   "metinler": [
-    { "id": "baslik", "anahtar": "hunt.title", "EN": "HUNT LEDGER", "TR": "AV DEFTERİ", "kanal": "omegatsu-zinciri", "edinim": "kazanilan", "token": "brandGold", "yuzey": "Profile › Hunt Ledger", "satis": "satilmaz" },
-    { "id": "tanim", "anahtar": "hunt.tagline", "EN": "One thing at a time. The ledger remembers which one.", "TR": "Bir seferde tek şey. Defter hangisi olduğunu hatırlar.", "kanal": "omegatsu-zinciri", "edinim": "kazanilan", "token": "brandGold", "yuzey": "Profile › Hunt Ledger", "satis": "satilmaz" },
-    { "id": "bildirim-tanimi", "anahtar": "hunt.info.declare", "EN": "Declaring a target costs nothing and buys nothing. It changes no price, no drop rate and no rank. It tells the game which way you are walking, and the game answers by measuring the distance in the language of the thing you named.", "TR": "Hedef bildirmek hiçbir şeye mal olmaz ve hiçbir şey satın almaz. Ne bir fiyatı, ne bir düşüş oranını, ne bir sırayı değiştirir. Oyuna hangi yöne yürüdüğünü söyler; oyun da mesafeyi adını koyduğun şeyin dilinde ölçerek cevap verir.", "kanal": "omegatsu-zinciri", "edinim": "kazanilan", "token": "brandGold", "yuzey": "Profile › Hunt Ledger › info", "satis": "satilmaz" },
-    { "id": "daraltma-tanimi", "anahtar": "hunt.info.lean", "EN": "When a rank period closes and you have earned a tier, the ledger points that tier at the family you declared. The tier does not change. The rank does not change. Nothing becomes more likely to drop. Only the choice inside a reward you already earned learns where you were headed.", "TR": "Bir sıralama dönemi kapandığında ve kademeni kazandığında, defter o kademeyi bildirdiğin ailenin yönüne çevirir. Kademe değişmez. Sıra değişmez. Hiçbir şeyin düşme ihtimali artmaz. Yalnız zaten kazandığın bir ödülün İÇİNDEKİ seçim nereye gittiğini öğrenir.", "kanal": "tahta-teslimi", "edinim": "kazanilan", "token": "brandGold", "yuzey": "Profile › Hunt Ledger › info", "satis": "satilmaz" },
-    { "id": "bos-durum", "anahtar": "hunt.empty.body", "EN": "NOTHING DECLARED. Anything you cannot reach yet can go here: a locked relic, a listing you cannot afford, a keyboard you cannot equip. Put one in and the distance starts showing above the board.", "TR": "HENÜZ HEDEF YOK. Şu an ulaşamadığın her şey buraya girebilir: kilitli bir relic, gücünün yetmediği bir ilan, kuşanamadığın bir klavye. Birini koy, mesafe tahtanın üstünde görünmeye başlasın.", "kanal": "omegatsu-zinciri", "edinim": "kazanilan", "token": "brandGold", "yuzey": "Profile › Hunt Ledger (empty)", "satis": "satilmaz" },
-    { "id": "hak-tanimi", "anahtar": "hunt.info.right", "EN": "The first target you put in an empty slot is free. Changing a target takes the day’s right, and that right is born from the first clean chain you finish that day. It cannot be bought.", "TR": "Boş bir slota koyduğun ilk hedef bedelsizdir. Hedefi DEĞİŞTİRMEK günün hakkını harcar; o hak da o gün bitirdiğin ilk temiz zincirden doğar. Satın alınamaz.", "kanal": "gunun-ilk-zinciri", "edinim": "kazanilan", "token": "brandGold", "yuzey": "Profile › Hunt Ledger › info", "satis": "satilmaz" },
-    { "id": "menzil-haberi", "anahtar": "hunt.notify.inRange.body", "EN": "Your target is in range.", "TR": "Hedefin menzilde.", "kanal": "tahta-teslimi", "edinim": "kazanilan", "token": "brandGold", "yuzey": "Notification (SYSTEM)", "satis": "satilmaz" },
-    { "id": "nakit-hedef-cumlesi", "anahtar": "hunt.cash.note", "EN": "This one is sold for money, so the ledger keeps the name and nothing else: no distance, no bar, no reminder. A target you can buy is not a road, and we will not draw one.", "TR": "Bu parayla satılıyor; defter yalnız adını tutar, başka bir şey değil: mesafe yok, çubuk yok, hatırlatma yok. Satın alınabilen bir hedef bir yol değildir, biz de ona yol çizmeyiz.", "kanal": "gercek-para", "edinim": "satin-alinan", "token": "brandMuted", "yuzey": "Profile › Hunt Ledger › nakit hedef satırı", "satis": "satilmaz" },
-    { "id": "gorev-isareti-cumlesi", "anahtar": "hunt.drill.note", "EN": "Today’s three are the same three for everyone. The ledger does not rewrite them for you; it marks the ones that move your target.", "TR": "Bugünün üçü herkes için aynı üçtür. Defter onları senin için yeniden yazmaz; hedefini yaklaştıranları işaretler.", "kanal": "gunluk-gorev", "edinim": "acik", "token": "brandGold", "yuzey": "Quest › bugünün üçü", "satis": "satilmaz" },
-    { "id": "lore", "anahtar": "hunt.info.lore", "EN": "A hunter’s ledger is not a list of kills. It is a list of bearings. You write down the thing you cannot reach, and from that day the distance has a number, and a number can be worked. Most of what is in this book will not be crossed out this week, or this season, and that is not the book failing. A thing that stays out of reach for a long time is doing the only job it was ever given: it keeps you facing one direction while the days pass. The ledger holds one line for a long time on purpose. Anyone can want everything. Wanting one thing until the distance closes is the harder skill, and it is the only one that shows up in the score.", "TR": "Bir avcının defteri av listesi değildir; yön listesidir. Ulaşamadığın şeyi yazarsın ve o günden sonra mesafenin bir sayısı olur — sayı ise çalışılabilir. Bu defterdekilerin çoğu bu hafta, hatta bu sezon üstü çizilmeyecek; bu defterin başarısızlığı değildir. Uzun süre ulaşılamayan bir şey, kendisine verilmiş tek işi yapıyordur: günler geçerken yüzünü tek bir yöne dönük tutar. Defter tek satırı uzun süre BİLEREK tutar. Herkes her şeyi isteyebilir. Mesafe kapanana kadar TEK şeyi istemek zor olan beceridir, ve skorda görünen tek beceri odur.", "kanal": "omegatsu-zinciri", "edinim": "kazanilan", "token": "brandGold", "yuzey": "Profile › Hunt Ledger › info", "satis": "satilmaz" },
-    { "id": "mantra", "anahtar": "hunt.mantra.reader", "EN": "The thing you could not reach told you which way you were facing. — The Reader", "TR": null, "kanal": "omegatsu-zinciri", "edinim": "kazanilan", "token": "brandGold", "yuzey": "MantraVault.earnable (achievement host)", "satis": "satilmaz" },
-    { "id": "mantra-kazanim-tarifi", "anahtar": "hunt.mantra.earnedBy", "EN": "Close the distance on a target you declared", "TR": null, "kanal": "omegatsu-zinciri", "edinim": "kazanilan", "token": "brandGold", "yuzey": "MantraVault.earnable (earnedBy)", "satis": "satilmaz" }
+    {
+      "id": "baslik",
+      "anahtar": "hunt.title",
+      "EN": "HUNT LEDGER",
+      "TR": "AV DEFTERİ",
+      "kanal": "omegatsu-zinciri",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "yuzey": "Profile › Hunt Ledger",
+      "satis": "satilmaz"
+    },
+    {
+      "id": "tanim",
+      "anahtar": "hunt.tagline",
+      "EN": "One thing at a time. The ledger remembers which one.",
+      "TR": "Bir seferde tek şey. Defter hangisi olduğunu hatırlar.",
+      "kanal": "omegatsu-zinciri",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "yuzey": "Profile › Hunt Ledger",
+      "satis": "satilmaz"
+    },
+    {
+      "id": "bildirim-tanimi",
+      "anahtar": "hunt.info.declare",
+      "EN": "Declaring a target costs nothing and buys nothing. It changes no price, no drop rate and no rank. It tells the game which way you are walking, and the game answers by measuring the distance in the language of the thing you named.",
+      "TR": "Hedef bildirmek hiçbir şeye mal olmaz ve hiçbir şey satın almaz. Ne bir fiyatı, ne bir düşüş oranını, ne bir sırayı değiştirir. Oyuna hangi yöne yürüdüğünü söyler; oyun da mesafeyi adını koyduğun şeyin dilinde ölçerek cevap verir.",
+      "kanal": "omegatsu-zinciri",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "yuzey": "Profile › Hunt Ledger › info",
+      "satis": "satilmaz"
+    },
+    {
+      "id": "daraltma-tanimi",
+      "anahtar": "hunt.info.lean",
+      "EN": "When a rank period closes and you have earned a tier, the ledger points that tier at the family you declared. The tier does not change. The rank does not change. Nothing becomes more likely to drop. Only the choice inside a reward you already earned learns where you were headed.",
+      "TR": "Bir sıralama dönemi kapandığında ve kademeni kazandığında, defter o kademeyi bildirdiğin ailenin yönüne çevirir. Kademe değişmez. Sıra değişmez. Hiçbir şeyin düşme ihtimali artmaz. Yalnız zaten kazandığın bir ödülün İÇİNDEKİ seçim nereye gittiğini öğrenir.",
+      "kanal": "tahta-teslimi",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "yuzey": "Profile › Hunt Ledger › info",
+      "satis": "satilmaz"
+    },
+    {
+      "id": "bos-durum",
+      "anahtar": "hunt.empty.body",
+      "EN": "NOTHING DECLARED. Anything you cannot reach yet can go here: a locked relic, a listing you cannot afford, a keyboard you cannot equip. Put one in and the distance starts showing above the board.",
+      "TR": "HENÜZ HEDEF YOK. Şu an ulaşamadığın her şey buraya girebilir: kilitli bir relic, gücünün yetmediği bir ilan, kuşanamadığın bir klavye. Birini koy, mesafe tahtanın üstünde görünmeye başlasın.",
+      "kanal": "omegatsu-zinciri",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "yuzey": "Profile › Hunt Ledger (empty)",
+      "satis": "satilmaz"
+    },
+    {
+      "id": "hak-tanimi",
+      "anahtar": "hunt.info.right",
+      "EN": "The first target you put in an empty slot is free. Changing a target takes the day’s right, and that right is born from the first clean chain you finish that day. It cannot be bought.",
+      "TR": "Boş bir slota koyduğun ilk hedef bedelsizdir. Hedefi DEĞİŞTİRMEK günün hakkını harcar; o hak da o gün bitirdiğin ilk temiz zincirden doğar. Satın alınamaz.",
+      "kanal": "gunun-ilk-zinciri",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "yuzey": "Profile › Hunt Ledger › info",
+      "satis": "satilmaz"
+    },
+    {
+      "id": "menzil-haberi",
+      "anahtar": "hunt.notify.inRange.body",
+      "EN": "Your target is in range.",
+      "TR": "Hedefin menzilde.",
+      "kanal": "tahta-teslimi",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "yuzey": "Notification (SYSTEM)",
+      "satis": "satilmaz"
+    },
+    {
+      "id": "nakit-hedef-cumlesi",
+      "anahtar": "hunt.cash.note",
+      "EN": "This one is sold for money, so the ledger keeps the name and nothing else: no distance, no bar, no reminder. A target you can buy is not a road, and we will not draw one.",
+      "TR": "Bu parayla satılıyor; defter yalnız adını tutar, başka bir şey değil: mesafe yok, çubuk yok, hatırlatma yok. Satın alınabilen bir hedef bir yol değildir, biz de ona yol çizmeyiz.",
+      "kanal": "gercek-para",
+      "edinim": "satin-alinan",
+      "token": "brandMuted",
+      "yuzey": "Profile › Hunt Ledger › nakit hedef satırı",
+      "satis": "satilmaz"
+    },
+    {
+      "id": "gorev-isareti-cumlesi",
+      "anahtar": "hunt.drill.note",
+      "EN": "Today’s three are the same three for everyone. The ledger does not rewrite them for you; it marks the ones that move your target.",
+      "TR": "Bugünün üçü herkes için aynı üçtür. Defter onları senin için yeniden yazmaz; hedefini yaklaştıranları işaretler.",
+      "kanal": "gunluk-gorev",
+      "edinim": "acik",
+      "token": "brandGold",
+      "yuzey": "Quest › bugünün üçü",
+      "satis": "satilmaz"
+    },
+    {
+      "id": "lore",
+      "anahtar": "hunt.info.lore",
+      "EN": "A hunter’s ledger is not a list of kills. It is a list of bearings. You write down the thing you cannot reach, and from that day the distance has a number, and a number can be worked. Most of what is in this book will not be crossed out this week, or this season, and that is not the book failing. A thing that stays out of reach for a long time is doing the only job it was ever given: it keeps you facing one direction while the days pass. The ledger holds one line for a long time on purpose. Anyone can want everything. Wanting one thing until the distance closes is the harder skill, and it is the only one that shows up in the score.",
+      "TR": "Bir avcının defteri av listesi değildir; yön listesidir. Ulaşamadığın şeyi yazarsın ve o günden sonra mesafenin bir sayısı olur — sayı ise çalışılabilir. Bu defterdekilerin çoğu bu hafta, hatta bu sezon üstü çizilmeyecek; bu defterin başarısızlığı değildir. Uzun süre ulaşılamayan bir şey, kendisine verilmiş tek işi yapıyordur: günler geçerken yüzünü tek bir yöne dönük tutar. Defter tek satırı uzun süre BİLEREK tutar. Herkes her şeyi isteyebilir. Mesafe kapanana kadar TEK şeyi istemek zor olan beceridir, ve skorda görünen tek beceri odur.",
+      "kanal": "omegatsu-zinciri",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "yuzey": "Profile › Hunt Ledger › info",
+      "satis": "satilmaz"
+    },
+    {
+      "id": "mantra",
+      "anahtar": "hunt.mantra.reader",
+      "EN": "The thing you could not reach told you which way you were facing. — The Reader",
+      "TR": null,
+      "kanal": "omegatsu-zinciri",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "yuzey": "MantraVault.earnable (achievement host)",
+      "satis": "satilmaz"
+    },
+    {
+      "id": "mantra-kazanim-tarifi",
+      "anahtar": "hunt.mantra.earnedBy",
+      "EN": "Close the distance on a target you declared",
+      "TR": null,
+      "kanal": "omegatsu-zinciri",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "yuzey": "MantraVault.earnable (earnedBy)",
+      "satis": "satilmaz"
+    }
   ],
-
   "gorsel_dil": {
     "kazanilan": "brandGold",
     "satin_alinan": "brandMuted",
@@ -528,7 +796,6 @@
     "silüet": "LockedRelicTile çizimi — yeni görsel icat edilmez",
     "kural": "KAZANILAN ve SATIN ALINAN asla aynı görsel dili paylaşmaz. Sunucu A2 aynası: KAZANIM kümesi {brandGold}, SATIN_ALIM kümesi {brandMuted, colorTextDark}; kesişim boş. Defter kabuğu KAZANIM dilindedir; nakit hedef satırı SATIN_ALIM."
   },
-
   "satis": {
     "hedef_slotu": "satilmaz",
     "hak": "satilmaz",
@@ -538,22 +805,56 @@
     "gold_yolu": "yok",
     "not": "Hak yalnız günün ilk temiz zincirinden doğar; slot anahtarları satın alınamaz (sunucu satinAlinabilir:false). P1X ile satın alınabilir hiçbir parça üretilmiyor."
   },
-
   "kopyalanmayanlar": [
-    { "ne": "ÇEKİLİŞİN KENDİSİ", "niye": "banner rotasyonu, 1x/10x kademeleri, paralel havuzlar, Special Summon: anayasa loot box/gacha YOK; İ1 `cekilis` ve `hedefli-cekilis` YAPILMAYACAK. Yalnız 'niyeti KAYDET + kazanılmış teslimde havuzu daralt' yarısı alındı." },
-    { "ne": "GARANTİ (PITY) SAYACI", "niye": "rastgeleliğin sattığı teselli; ocağımız zaten %100 garantili (Quantum Reforge)." },
-    { "ne": "AV/SEÇİM HAKKININ GOLD YA DA GERÇEK PARAYLA ALINMASI", "niye": "loot box'ın kılık değiştirmiş hâli; hak yalnız günün ilk zincirinden doğar." },
-    { "ne": "HEDEF BİLDİRİMİNDE SATIŞ CÜMLESİ", "niye": "'hedefine 2 gün kaldı, şimdi Gold al' = sahte kıtlık + whale-avı; haber buton/fiyat/sayaç taşımaz." },
-    { "ne": "NAKİT HEDEFE SAYAÇ/HATIRLATMA", "niye": "hedef taşı sessizce teklif rayına dönerdi; ad tutulur, yol çizilmez." },
-    { "ne": "LFA DROP TABLOSUNA DOKUNMAK", "niye": "LFA DONUK; daraltma yalnız teslim noktasında (resolveTieredDrop havuzu sayılı ve DONUK)." },
-    { "ne": "IP: EX-Move / Divination / Wish List / fraksiyon adları / tarot ikonografisi / 'Draw' sekmesi", "niye": "kopyalama değil ilke-çıkarma; kendi dilimiz: hedef · pusula · zincir · eşik." },
-    { "ne": "SANİYEDE TIKLAYAN SAYAÇLAR ve 20+ kırmızı '!' rozeti (IMG_3227 / IMG_3249)", "niye": "geri sayım yasak; her karede yeniden çizim ölçülmemiş maliyet; rozet fırtınası sahte aciliyet." },
-    { "ne": "RASTGELE DÜŞÜŞ İÇİN 'N SEANS KALDI' KALAN-TAHMİNİ", "niye": "relic/klavye düşüşü rastgele ve DONUK; seans tahmini yalnız SAYI hedefinde (zincir-hedefi) meşru — o bir sayım, düşüş vaadi değil." },
-    { "ne": "HEDEFE GÖRE KİŞİYE ÖZEL GÜNLÜK GÖREV", "niye": "katalog GLOBAL, ULAŞILABİLİRLİK YASASI; görev hedefe göre işaretlenir, kurulmaz (sunucu ①)." },
-    { "ne": "OYUN-İÇİ HUD'DA TAP BAŞINA KAPANAN MESAFE", "niye": "LFAStore gözlemi × 30 APS yeniden çizim 5-sekme çöküşünün kök sınıfı; mesafe zincir sonunda kapanmış görünür." },
-    { "ne": "SLOT İÇİN 'AYLIK İLK 25/100' EŞİĞİ (sürüm 1'in kendi icadı)", "niye": "sunucu ölçtü: LfaLeaderboard satırı skorlanan HER koşuda doğar; top-100 ödül tablosudur, mühür tablosu değil. TAHTA anahtarı bir OLAY: dönem senin satırınla kapandı. Sahte eşik yazmak 'zorluk sahte olamaz'ı kırar." }
+    {
+      "ne": "ÇEKİLİŞİN KENDİSİ",
+      "niye": "banner rotasyonu, 1x/10x kademeleri, paralel havuzlar, Special Summon: anayasa loot box/gacha YOK; İ1 `cekilis` ve `hedefli-cekilis` YAPILMAYACAK. Yalnız 'niyeti KAYDET + kazanılmış teslimde havuzu daralt' yarısı alındı."
+    },
+    {
+      "ne": "GARANTİ (PITY) SAYACI",
+      "niye": "rastgeleliğin sattığı teselli; ocağımız zaten %100 garantili (Quantum Reforge)."
+    },
+    {
+      "ne": "AV/SEÇİM HAKKININ GOLD YA DA GERÇEK PARAYLA ALINMASI",
+      "niye": "loot box'ın kılık değiştirmiş hâli; hak yalnız günün ilk zincirinden doğar."
+    },
+    {
+      "ne": "HEDEF BİLDİRİMİNDE SATIŞ CÜMLESİ",
+      "niye": "'hedefine 2 gün kaldı, şimdi Gold al' = sahte kıtlık + whale-avı; haber buton/fiyat/sayaç taşımaz."
+    },
+    {
+      "ne": "NAKİT HEDEFE SAYAÇ/HATIRLATMA",
+      "niye": "hedef taşı sessizce teklif rayına dönerdi; ad tutulur, yol çizilmez."
+    },
+    {
+      "ne": "LFA DROP TABLOSUNA DOKUNMAK",
+      "niye": "LFA DONUK; daraltma yalnız teslim noktasında (resolveTieredDrop havuzu sayılı ve DONUK)."
+    },
+    {
+      "ne": "IP: EX-Move / Divination / Wish List / fraksiyon adları / tarot ikonografisi / 'Draw' sekmesi",
+      "niye": "kopyalama değil ilke-çıkarma; kendi dilimiz: hedef · pusula · zincir · eşik."
+    },
+    {
+      "ne": "SANİYEDE TIKLAYAN SAYAÇLAR ve 20+ kırmızı '!' rozeti (IMG_3227 / IMG_3249)",
+      "niye": "geri sayım yasak; her karede yeniden çizim ölçülmemiş maliyet; rozet fırtınası sahte aciliyet."
+    },
+    {
+      "ne": "RASTGELE DÜŞÜŞ İÇİN 'N SEANS KALDI' KALAN-TAHMİNİ",
+      "niye": "relic/klavye düşüşü rastgele ve DONUK; seans tahmini yalnız SAYI hedefinde (zincir-hedefi) meşru — o bir sayım, düşüş vaadi değil."
+    },
+    {
+      "ne": "HEDEFE GÖRE KİŞİYE ÖZEL GÜNLÜK GÖREV",
+      "niye": "katalog GLOBAL, ULAŞILABİLİRLİK YASASI; görev hedefe göre işaretlenir, kurulmaz (sunucu ①)."
+    },
+    {
+      "ne": "OYUN-İÇİ HUD'DA TAP BAŞINA KAPANAN MESAFE",
+      "niye": "LFAStore gözlemi × 30 APS yeniden çizim 5-sekme çöküşünün kök sınıfı; mesafe zincir sonunda kapanmış görünür."
+    },
+    {
+      "ne": "SLOT İÇİN 'AYLIK İLK 25/100' EŞİĞİ (sürüm 1'in kendi icadı)",
+      "niye": "sunucu ölçtü: LfaLeaderboard satırı skorlanan HER koşuda doğar; top-100 ödül tablosudur, mühür tablosu değil. TAHTA anahtarı bir OLAY: dönem senin satırınla kapandı. Sahte eşik yazmak 'zorluk sahte olamaz'ı kırar."
+    }
   ],
-
   "kazanim_egrisi": {
     "gun": 1,
     "seans": 1,
@@ -561,7 +862,6 @@
     "dayanak": "daily_omegatsu_1 target=1 · ULAŞILABİLİRLİK YASASI · Omegatsu bedelsiz · ilkBildirimBedelsiz:true",
     "ilk_teslim": "en geç ertesi 00:00 UTC (worker günlük cron). Ödül tablosu 1 · 2-3 · 4-10 · 11-25 · 26-100; eşya için sıra ≤ 25 (tablonun kendisi, tahmin değil)."
   },
-
   "kalan": [
     "SUNUCU HEDEF MODELİ + UÇ: şemada hedef modeli yok (StoreItemBid niyet değil). Gerekli: UserHunt {userId, slot, hedefTuru, hedefKodu, categoryId, ilkMesafe, ilanTarihi, hakGunu} + POST/GET/DELETE /hunt + hak kapısı (isFirstChainOfDay) + menzil hesabı (%10). Migration deploy ile iner → PARK-UC, ana oturum kararı.",
     "WORKER KABLOSU: grantRewardItem :115'e tek satır havuzuDaralt(items, categoryId, sahipOlunanItemIds); saf modül + test hazır. Model yokken worker ilanı OKUYAMAZ; sahte kablo çekilmedi.",
@@ -571,7 +871,6 @@
     "HAREKET ÖLÇÜMÜ: nabız (breathPeriod) ve bloom (ceremony) — sunucuyla aynı PARK-OLCUM; LFA üst şeridinde ÖNCE/SONRA HUD örneği alınmadan açılmaz.",
     "DİZELER .pending: Localizable.strings EN/TR başka hatlarca değiştirilmiş (git ` M`); blok dosyanın sahibi turda olduğu gibi eklenir."
   ],
-
   "reddedilenler": [
     "'THE HUNT' + 'MARK IT' + 'MY MARK' (sürüm 1'in adları) — sunucu bildirimi görülmeden yazılmıştı; tek mekaniğe iki ad iki mekanik gibi okunur (T18). Sunucu adı HUNT LEDGER / DECLARE kanon; 'ledger' 22 canlı dizede aynı sesle ('THE LEDGER REMEMBERS' trade.ledger.remembers) — yankı, çakışma değil.",
     "Slot açılışı için 'aylık ilk 25' eşiği (sürüm 1) — sunucu ②: sahte eşik; TAHTA anahtarı bir OLAY.",

@@ -161,3 +161,13 @@ KAZANILDI | Components/LFAGame/TollTrial/TollAheadCekirdegi.swift | TollAheadCek
 # Kilit/anahtar ağının saf çekirdeği. SwiftUI yok, tint yok, yüzey yok: token
 # yalnız bir STRING olarak taşınır ve TEK yerden kurulur.
 KAZANILDI | Components/KeyNetwork/KilitAgiCekirdegi.swift | KilitAgiCekirdegi | 0,0,1 | `static let tokenKazanilmis = "brandGold"` ve tek kurulum noktasi `token(durum:koken:)`: altin YALNIZ `durum == .acik && koken == .kazanilmis` dalina vurur. Abonelik/paketle TESLIM EDILEN kopya `kervanAltini`ye, kilitli satir `brandMuted`a duser (fail-closed) — `.teslimEdilmis` icin brandGold donduren bir DAL YOKTUR. Nobet: tools/numbers/kilit_anahtar_agi_icerik_guard.py YASA-9 (+ mutasyon M10/M11 bu kapiyi kirar).
+
+# ── 2026-09-11 · F21 İÇERİK HATTININ ALTIN ÇAPALARI ────────────────────────
+# Altısı da altını bir KAZANIM KAPISINA bağlıyor; hiçbiri satın alınana altın
+# vermiyor. Sınıflandırma kod okunarak yapıldı, ad benzerliğiyle değil.
+KAZANILDI|Components/Identity/HatDerinligiCekirdegi.swift|HatDerinligi|0,0,1|`altinToken` yalnız TAMAMI kazanılmış katkıda döner; karışımda `brandMuted`. Çekirdek renk çizmez, KAZANIM ADINI döndürür — görünüm o adı `renk(_:)` kapısından geçirir.
+KAZANILDI|Components/Identity/LineDepthRail.swift|LineDepthRail|0,0,1|`renk(_:)` TEK renk kapısı: `ton == HatDerinligi.altinToken ? brandGold : brandMuted`. Altın doğrudan kazanım tonuna kapılı; boş durumun kapısı da aynı kapıdan geçer.
+KAZANILDI|Components/LFAGame/AvDefteri/AvDefteriCekirdegi.swift|AvSlotu|0,0,1|Üç hedef slotu da kazanımla açılır (temel bedelsiz, seri/tahta eşikle) — hiçbiri parayla alınmaz, o yüzden üçü de kazanım dilindedir. Nötr dil SATIN ALINANA ayrılmıştır.
+KAZANILDI|Components/LFAGame/AvDefteri/AvDefteriCekirdegi.swift|GorselDil|0,0,1|`edinim → token` eşlemesi: yalnız kazanım sınıfı brandGold alır, `satin-alinan` brandMuted/colorTextDark. Yasanın kendisini KODA yazan yer.
+KAZANILDI|Components/Locker/KazanimDolabiCekirdegi.swift|KaroHali|0,0,1|`case .kazanilmis: return "brandGold"` — kanıt rozeti; kilitli/satın alınan haller ayrı tokenlara gider. Altın kazanım bayrağının kendisidir.
+KAZANILDI|Components/Tally/TallySeridi.swift|TallySeridi|7,4,1|Altın YALNIZ ulaşılmış düğüm işaretinde, bekleyen kartta ve dolap karosunda doğar (kendi nöbeti Y2 bunu ayrıca sayar: izinli 12 dal). Kilitli etiket ve kaynak bloğu altın ailesinden hiçbir token taşımaz.

@@ -107,6 +107,9 @@ KANAL_KANITI = {
     "gunun-ilk-zinciri": ("src/features/mission/mission.progress.service.ts", r"isFirstChainOfDay\s*:\s*boolean"),
     "siralama-dilimi": ("src/features/lfa/lfa.socket.ts", r"LFALeaderboardService\.updateRank\(\s*userId"),
     "tahta-teslimi": ("src/workers/lfa-leaderboard-reward.worker.ts", r"items\[Math\.floor\(Math\.random\(\)\s*\*\s*items\.length\)\]"),
+    # Aylık dönemin SENİN satırınla kapanması — sayı değil OLAY. Kanalın
+    # kendi bildirimi bu sembolü adlandırıyor; reçete oradan türedi.
+    "tahta-muhru": ("src/features/statistics/statistics.service.ts", r"getLfaSealedRanks"),
     "kervan-ilani": ("src/features/store/item/store.item.service.ts", r"export const createStoreItem\s*="),
     "gunluk-gorev": ("src/app.ts", r"app\.use\(\s*['\"]/quests['\"]"),
     "klavye-ilk-odul": ("src/features/reward/early-user-reward.service.ts", r"EARLY_USER_REWARD_ITEMS\s*=\s*\[[^\]]*['\"]KEYBOARD['\"]"),
@@ -146,8 +149,19 @@ IP_SOZLUGU = ["wish list", "wishlist", "pity", "banner", "summon", "divination",
               "tarot", "gacha", "ex-move", "fraksiyon"]
 
 # Y10 — hareket sözlüğü
-RDL_TOKENLARI = {"yok", "RDLMotion.state", "RDLMotion.reveal", "RDLMotion.panel",
-                 "RDLMotion.arrive", "RDLMotion.ceremony", "RDLMotion.tapIn", "RDLMotion.tapOut"}
+# KAZANIM ↔ SATIN ALIM ayrımı — içeriğin `token_aynasi` bölümünün aynası.
+# Sunucu KAZANIM = ['brandGold'], SATIN_ALIM = ['brandMuted','surfaceNeutral'];
+# iOS'ta brandMuted/surfaceNeutral yok, en yakın nötrlere eşlenir. Kazanım
+# sınıfı ÜÇ değerlidir: alındı · alınabilir · bedelsiz açık. Üçü de parayla
+# alınmadığı için üçü de altındır.
+KAZANIM_SINIFI = {"kazanilan", "kazanilabilir", "acik"}
+KAZANIM_TOKENLARI = {"brandGold"}
+SATIN_ALIM_TOKENLARI = {"brandMuted", "colorTextDark"}
+
+# Token ADLARI çıplak yazılır; `RDLMotion.` öneki bir Swift çağrısıdır,
+# bir sözlük adı değil. Kapı ikisini de kabul eder (önek soyulur).
+RDL_TOKENLARI = {"yok", "state", "reveal", "panel", "arrive",
+                 "ceremony", "tapIn", "tapOut", "breathPeriod"}
 
 # Y14 — çekirdek dizininde yasak jetonlar (Foundation-only)
 TAP_ZONE_YASAK = ["import SwiftUI", "import UIKit", "Gesture", "onTapGesture", "LFAStore",
@@ -280,18 +294,31 @@ def kosu():
         edinim, token, kanal = kalem.get("edinim"), kalem.get("token"), kalem.get("kanal")
         if edinim is None and token is None:
             continue
-        if (edinim == "kazanilan") != (token == "brandGold"):
-            ihlaller.append(f"Y3 · {bolum}/{etiket}: edinim='{edinim}' ↔ token='{token}' — kazanılan ⟺ brandGold")
+        # KAZANIM SINIFI üç değerlidir, bir değil: `kazanilan` (alındı),
+        # `kazanilabilir` (kazanılır, henüz alınmadı), `acik` (bedelsiz ve
+        # herkese). Üçü de ALTINDIR çünkü üçü de para ile alınmaz. Karşı
+        # taraf tek: `satin-alinan`. Tek kelimeye bakan eski yasa, kilitli
+        # bir relic'i "satın alınmış" sanıyordu.
+        if (edinim in KAZANIM_SINIFI) != (token in KAZANIM_TOKENLARI):
+            ihlaller.append(f"Y3 · {bolum}/{etiket}: edinim='{edinim}' ↔ token='{token}' — kazanım sınıfı ⟺ {sorted(KAZANIM_TOKENLARI)}")
         if kanal == "gercek-para":
-            if token != "colorTextDark" or edinim != "satin-alinan":
-                ihlaller.append(f"Y3 · {bolum}/{etiket}: gercek-para kanalı nötr token + satin-alinan edinim ister")
-            if kalem.get("ilerleme_cubugu") is not False or kalem.get("bildirim") is not False:
-                ihlaller.append(f"Y3 · {bolum}/{etiket}: gercek-para kanalı ÇUBUK/BİLDİRİM alamaz (madde e)")
-            if kalem.get("mesafe_birimleri"):
-                ihlaller.append(f"Y3 · {bolum}/{etiket}: gercek-para kanalına mesafe birimi yazılamaz")
+            if token not in SATIN_ALIM_TOKENLARI or edinim != "satin-alinan":
+                ihlaller.append(f"Y3 · {bolum}/{etiket}: gercek-para kanalı {sorted(SATIN_ALIM_TOKENLARI)} token + satin-alinan edinim ister")
+            if kalem.get("ilerleme_cubugu") is not False or kalem.get("hatirlatma") is not False:
+                ihlaller.append(f"Y3 · {bolum}/{etiket}: gercek-para kanalı ÇUBUK/HATIRLATMA alamaz (madde e)")
+            if kalem.get("dil") not in (None, "NAKIT"):
+                ihlaller.append(f"Y3 · {bolum}/{etiket}: gercek-para kanalına mesafe dili yazılamaz ('{kalem.get('dil')}')")
     gd = veri.get("gorsel_dil", {})
-    if gd.get("kazanilan") != "brandGold" or gd.get("satin_alinan") == "brandGold" or gd.get("notr") == "brandGold":
-        ihlaller.append("Y3 · gorsel_dil: kazanilan=brandGold, satin_alinan/notr≠brandGold olmalı")
+    if gd.get("kazanilan") != "brandGold":
+        ihlaller.append(f"Y3 · gorsel_dil.kazanilan='{gd.get('kazanilan')}' — brandGold olmalı")
+    for alan in ("satin_alinan", "notr_cizgi"):
+        if gd.get(alan) == "brandGold":
+            ihlaller.append(f"Y3 · gorsel_dil.{alan} brandGold OLAMAZ — kazanılanla aynı dili konuşur")
+    ta = veri.get("token_aynasi", {})
+    if set(ta.get("kazanim_ios") or []) != KAZANIM_TOKENLARI:
+        ihlaller.append(f"Y3 · token_aynasi.kazanim_ios={ta.get('kazanim_ios')} ≠ {sorted(KAZANIM_TOKENLARI)}")
+    if set(ta.get("satin_alim_ios") or []) != SATIN_ALIM_TOKENLARI:
+        ihlaller.append(f"Y3 · token_aynasi.satin_alim_ios={ta.get('satin_alim_ios')} ≠ {sorted(SATIN_ALIM_TOKENLARI)}")
 
     # ── Y4 · SATILMAZ ───────────────────────────────────────────────────
     for bolum, etiket, kalem in kalemleri_topla(veri):
@@ -315,11 +342,14 @@ def kosu():
     if lfa.get("tap_zone") != "sıfır temas":
         ihlaller.append("Y5 · lfa_etkisi.tap_zone 'sıfır temas' değil")
     d = veri.get("daraltma", {})
-    if d.get("uygulama_noktasi") != "grantRewardItem":
-        ihlaller.append(f"Y5 · daraltma.uygulama_noktasi='{d.get('uygulama_noktasi')}' — yalnız grantRewardItem")
-    for alan in ("kademe_degisir", "oran_degisir", "sira_degisir"):
+    # Alan adları SUNUCUDAN gelir (`src/content/av-defteri/av-defteri.icerik.ts`):
+    # `noktaSembolu` · `kademeDegistirir` · … Nöbetin ilk yazımı bunları
+    # snake_case uydurmuştu ve her biri None okunup kırmızı yanıyordu.
+    if d.get("noktaSembolu") != "grantRewardItem":
+        ihlaller.append(f"Y5 · daraltma.noktaSembolu='{d.get('noktaSembolu')}' — yalnız grantRewardItem")
+    for alan in ("kademeDegistirir", "seviyeDegistirir", "siraDegistirir", "dususOraniDegistirir"):
         if d.get(alan) is not False:
-            ihlaller.append(f"Y5 · daraltma.{alan}={d.get(alan)} — kademe/oran/sıra DEĞİŞMEZ")
+            ihlaller.append(f"Y5 · daraltma.{alan}={d.get(alan)} — kademe/seviye/sıra/oran DEĞİŞMEZ")
     if d.get("drop_tablosu") != "DONUK":
         ihlaller.append("Y5 · daraltma.drop_tablosu 'DONUK' değil")
     if "DOKUNULMAZ" not in str(d.get("ikinci_havuz", "")) or "resolveTieredDrop" not in str(d.get("ikinci_havuz", "")):
@@ -349,10 +379,11 @@ def kosu():
     # ── Y7 · BİLDİRİMDE SATIŞ CÜMLESİ YOK ───────────────────────────────
     bildirim_metinleri = [(f"EN/{k}", v[0]) for k, v in en.items() if k.startswith("hunt.notify.")]
     bildirim_metinleri += [(f"TR/{k}", v[0]) for k, v in tr.items() if k.startswith("hunt.notify.")]
-    b = veri.get("bildirim", {})
+    # Bildirim bölümünün adı `menzil` — "menzile girdi" haberini o taşıyor.
+    b = veri.get("menzil", {})
     for dil in ("EN", "TR"):
         for k, v in (b.get(dil) or {}).items():
-            bildirim_metinleri.append((f"json.bildirim.{dil}.{k}", v))
+            bildirim_metinleri.append((f"json.menzil.{dil}.{k}", v))
     if not bildirim_metinleri:
         ihlaller.append("Y7 · bildirim metni YOK — menzil haberi tanımsız (0/0 yeşil değildir)")
     for yol, metin in bildirim_metinleri:
@@ -363,8 +394,20 @@ def kosu():
         for w in SATIS_TR:
             if w in kucuk:
                 ihlaller.append(f"Y7 · {yol}: bildirimde satış cümlesi — '{w}'")
-    if b.get("satis_cumlesi", "").split()[:1] != ["YASAK"] or b.get("geri_sayim") != "YASAK":
-        ihlaller.append("Y7 · bildirim.satis_cumlesi / geri_sayim 'YASAK' diye yazılmalı")
+    # DAVRANIŞ sınavı, metin sınavı değil: "YASAK" yazan bir cümle aramak
+    # kapıyı bir yazım denetçisine indirger. Yasanın kendisi üç bool + bir
+    # konu adıdır ve üçü de sunucu bildiriminin aynasıdır.
+    if b.get("satisCumlesi") is not False:
+        ihlaller.append(f"Y7 · menzil.satisCumlesi={b.get('satisCumlesi')} — bildirimde satış cümlesi YASAK")
+    if b.get("butonVar") is not False:
+        ihlaller.append(f"Y7 · menzil.butonVar={b.get('butonVar')} — bildirimde satın alma düğmesi YASAK")
+    if b.get("tekBildirim") is not True:
+        ihlaller.append(f"Y7 · menzil.tekBildirim={b.get('tekBildirim')} — bir hedef için ömür boyu EN FAZLA bir haber")
+    if b.get("konu") != "SYSTEM" or b.get("yasakKonu") != "MARKETING":
+        ihlaller.append(f"Y7 · menzil konusu '{b.get('konu')}' / yasak '{b.get('yasakKonu')}' — SYSTEM olmalı, MARKETING asla")
+    oran = b.get("kalanOran")
+    if not isinstance(oran, (int, float)) or not (0 < oran <= 0.25):
+        ihlaller.append(f"Y7 · menzil.kalanOran={oran} — İLAN EDİLMİŞ sabit bir eşik olmalı (0 < oran ≤ 0.25)")
 
     # ── Y9 · DİL PARİTESİ + [K] + ANAHTAR CANLI ─────────────────────────
     if not en or not tr:
@@ -388,6 +431,15 @@ def kosu():
             ihlaller.append("Y9 · [K] doktrin damgası en az 2 olmalı (mantralar EN kanonik)")
         for m in veri.get("mantralar", []):
             mid = m.get("id")
+            # PARK edilmiş mantranın YÜZEYİ yoktur; yüzeyi olmayan kalemden
+            # canlı dize beklemek kapıyı yalancı yapar (yüzeysiz dize ölü
+            # dizedir ve `strings_doctor` onu ayrı sayar). Park bittiğinde
+            # kalem `durum` alanını değiştirir ve bu yasa kendiliğinden
+            # devreye girer — muafiyet KALICI DEĞİL, DURUMA bağlıdır.
+            if str(m.get("durum", "")).startswith("PARK"):
+                if m.get("yuzey"):
+                    ihlaller.append(f"Y9 · mantra '{mid}' PARK ama `yuzey` dolu — ölü varış")
+                continue
             if mid not in en or not en[mid][1] or en[mid][0] != m.get("EN"):
                 ihlaller.append(f"Y9 · mantra '{mid}' EN dizesinde [K] ile BİREBİR yok")
         if CEKIRDEK.exists():
@@ -412,52 +464,77 @@ def kosu():
     toren = 0
     for an in anlar:
         ad = an.get("an", "?")
-        for alan in ("token", "reduce_motion", "yasam_dongusu", "kare_butcesi_ms", "durum"):
+        for alan in ("token", "reduce_motion", "yasam_dongusu", "kare_butcesi", "durum"):
             if alan not in an or an[alan] in ("", None):
                 ihlaller.append(f"Y10 · hareket/{ad}: `{alan}` YOK")
-        token = str(an.get("token", ""))
+        # Token ÇIPLAK yazılır (`state`), `RDLMotion.` önekiyle değil — kayıt
+        # bir SÖZLÜK ADIDIR, bir Swift çağrısı değil. İki yazım da kabul
+        # edilir ki sunucu aynası hangi biçimi yazarsa yazsın kapı çalışsın.
+        token = str(an.get("token", "")).replace("RDLMotion.", "")
         if token not in RDL_TOKENLARI and not token.startswith("mevcut host"):
             ihlaller.append(f"Y10 · hareket/{ad}: token '{token}' RDLMotion sözlüğünde değil")
-        butce = str(an.get("kare_butcesi_ms", ""))
-        if an.get("durum") != "PARK-OLCUM" and not butce.startswith("0 sürekli · 0"):
-            ihlaller.append(f"Y10 · hareket/{ad}: durum='{an.get('durum')}' ama bütçe '{butce}' — ÖLÇÜLMEMİŞ MALİYET EKLENMEZ")
-        if "Reduce Motion" not in butce and "reduce_motion" in an and not str(an["reduce_motion"]).strip():
+        # Reduce Motion kapısı: `honest` ya da açıkça kapısız olduğu yazılı.
+        if an.get("kapi") not in ("honest", "akici", "yok", None):
+            ihlaller.append(f"Y10 · hareket/{ad}: kapı '{an.get('kapi')}' — honest/akici dışı")
+        if an.get("repeatForever") and not an.get("onDisappear"):
+            ihlaller.append(f"Y10 · hareket/{ad}: repeatForever var, onDisappear YOK")
+        # SÜREKLİ MALİYET YASAĞI: bütçe cümlesi "0 sürekli" demek ZORUNDA.
+        # Eski yasa cümlenin BAŞINDA arıyordu; gerçek bildirimlerde gerekçe
+        # önce, ölçü sonra geliyor. Aranan şey bir cümle başı değil bir
+        # TAAHHÜTTÜR — nerede durduğu değil, VAR OLUP OLMADIĞI önemli.
+        butce = str(an.get("kare_butcesi", ""))
+        if an.get("durum") != "PARK-OLCUM" and "0 sürekli" not in butce:
+            ihlaller.append(f"Y10 · hareket/{ad}: durum='{an.get('durum')}' ama bütçe '0 sürekli' demiyor — ÖLÇÜLMEMİŞ MALİYET EKLENMEZ")
+        if not str(an.get("reduce_motion", "")).strip():
             ihlaller.append(f"Y10 · hareket/{ad}: Reduce Motion hâli boş")
-        toren += int(an.get("ekran_girisi_ceremony", 0) or 0)
+        if token == "ceremony" and an.get("durum") != "PARK-OLCUM":
+            toren += 1
     if toren > 1:
         ihlaller.append(f"Y10 · ekran girişinde {toren} ceremony — en fazla 1")
     if "kare_butcesi_dayanak" not in h or "OLCUM.md" not in str(h.get("kare_butcesi_dayanak", "")):
         ihlaller.append("Y10 · hareket.kare_butcesi_dayanak taban ölçümünü (OLCUM.md) adlandırmalı")
 
     # ── Y11 · UYDURMA MESAFE YOK ────────────────────────────────────────
-    IZINLI = {"kervan-ilani": "P1X", "siralama-dilimi": "places", "omegatsu-zinciri": "chains", "gercek-para": "yok"}
-    gorulen = set()
-    for m in veri.get("mesafe_dili", []):
-        kanal, birim = m.get("kanal"), m.get("birim")
-        gorulen.add(kanal)
-        if IZINLI.get(kanal) != birim:
-            ihlaller.append(f"Y11 · mesafe_dili/{kanal}: birim '{birim}' — izinli: {IZINLI.get(kanal)}")
-        if kanal == "omegatsu-zinciri" and "kalan" not in str(m.get("hesap", "")).lower():
-            ihlaller.append("Y11 · mesafe_dili/omegatsu-zinciri: hesap 'KALAN değil' diye yazmalı (sayım)")
-    for kanal in IZINLI:
-        if kanal not in gorulen:
-            ihlaller.append(f"Y11 · mesafe_dili: '{kanal}' kanalının birimi yazılmamış")
-    for t in veri.get("hedef_turleri", []):
-        for birim in t.get("mesafe_birimleri", []):
-            if birim not in ("P1X", "places", "chains"):
-                ihlaller.append(f"Y11 · hedef_turleri/{t.get('id')}: birim '{birim}' kapalı küme dışı")
+    # Mesafe dili AYRI bir bölümde değil, her hedef türünün `dil` alanında
+    # yaşar — ve kapalı küme odur. Eski yasa olmayan bir `mesafe_dili`
+    # bölümünü arıyor, boş bulunca "birimi yazılmamış" diyordu: bakılmayan
+    # yeri dolu sanmak, vakumun ters yüzü.
+    MESAFE_DILI = {"KADEME", "P1X", "GOLD", "SIRA", "SEANS", "NAKIT"}
+    turler = veri.get("hedef_turleri", [])
+    if not turler:
+        ihlaller.append("Y11 · hedef_turleri BOŞ — mesafe dili ölçülemez (vakum)")
+    gorulen_dil = set()
+    for t in turler:
+        dil = t.get("dil")
+        gorulen_dil.add(dil)
+        if dil not in MESAFE_DILI:
+            ihlaller.append(f"Y11 · hedef_turleri/{t.get('id')}: dil '{dil}' kapalı küme dışı")
+        if not str(t.get("mesafe_hesabi", "")).strip():
+            ihlaller.append(f"Y11 · hedef_turleri/{t.get('id')}: `mesafe_hesabi` YOK — uydurulmuş mesafe")
+        # NAKIT tek istisna: gerçek para kanalının mesafesi ANLATILMAZ.
+        if dil == "NAKIT" and t.get("kanal") != "gercek-para":
+            ihlaller.append(f"Y11 · hedef_turleri/{t.get('id')}: NAKIT dili yalnız gercek-para kanalına aittir")
+    eksik = MESAFE_DILI - gorulen_dil
+    if eksik:
+        ihlaller.append(f"Y11 · mesafe dili kullanılmayan kayıt(lar): {sorted(eksik)} — kapalı küme ÖLÜ üye taşımaz")
     if CEKIRDEK.exists():
         kod = yorumsuz_swift(CEKIRDEK.read_text(encoding="utf-8"))
-        m = re.search(r"enum MesafeBirimi\s*:\s*String\s*\{([^}]*)\}", kod)
+        # `: String, CaseIterable {` de geçerli bir bildirimdir — desen
+        # yalnız `: String {` görüyordu ve var olan sözlüğü YOK sanıyordu.
+        m = re.search(r"enum MesafeDili\s*:\s*String[^{]*\{([^}]*)\}", kod)
         if not m:
-            ihlaller.append("Y11 · çekirdekte MesafeBirimi sözlüğü YOK")
+            ihlaller.append("Y11 · çekirdekte MesafeDili sözlüğü YOK")
         else:
-            ham = set(re.findall(r'=\s*"([^"]+)"', m.group(1)))
-            if ham != {"P1X", "places", "chains"}:
-                ihlaller.append(f"Y11 · çekirdek MesafeBirimi {sorted(ham)} — tam olarak P1X/places/chains olmalı")
+            ham = set(re.findall(r'case\s+\w+\s*=\s*"([^"]+)"', m.group(1)))
+            if ham != MESAFE_DILI:
+                ihlaller.append(f"Y11 · çekirdek MesafeDili {sorted(ham)} ≠ içerik {sorted(MESAFE_DILI)}")
 
     # ── Y12 · EŞİK AYNASI ───────────────────────────────────────────────
-    slot = {s.get("id"): s for s in veri.get("slotlar", [])}
+    # Eşik SLOTTA değil ANAHTARDA yaşar: bir slot iki anahtarla da açılabilir
+    # ("HERHANGI"), o yüzden eşik anahtarın özelliğidir. Nöbetin ilk yazımı
+    # tek-eşikli bir slot varsayıyordu ve `slot['seri']` diye hiç var olmayan
+    # bir kimliği arıyordu — None ≠ 316 çıkınca da kırmızı yanıyordu.
+    anahtar = {a.get("id"): a for a in veri.get("slot_anahtarlari", [])}
     if secilen is not None:
         seri_dosya = secilen / SERI_SABIT[0]
         tahta_dosya = secilen / TAHTA_TABLO[0]
@@ -466,8 +543,10 @@ def kosu():
             ihlaller.append("Y12 · sunucuda STREAK_LEVEL_2 OKUNAMADI")
         else:
             sunucu_seri = int(sm.group(1))
-            if slot.get("seri", {}).get("esik") != sunucu_seri:
-                ihlaller.append(f"Y12 · slotlar/seri.esik={slot.get('seri', {}).get('esik')} ≠ sunucu STREAK_LEVEL_2={sunucu_seri}")
+            if anahtar.get("SERI", {}).get("esik") != sunucu_seri:
+                ihlaller.append(f"Y12 · slot_anahtarlari/SERI.esik={anahtar.get('SERI', {}).get('esik')} ≠ sunucu STREAK_LEVEL_2={sunucu_seri}")
+            if anahtar.get("SERI", {}).get("esik_sembolu") != "STREAK_LEVEL_2":
+                ihlaller.append("Y12 · slot_anahtarlari/SERI eşiğinin SEMBOLÜNÜ adlandırmalı (sayı tek başına çürür)")
             if CEKIRDEK.exists():
                 cm = re.search(r"seriSeviye2Gun\s*=\s*(\d+)", yorumsuz_swift(CEKIRDEK.read_text(encoding="utf-8")))
                 if not cm or int(cm.group(1)) != sunucu_seri:
@@ -477,8 +556,10 @@ def kosu():
             ihlaller.append("Y12 · sunucuda REWARD_TABLE eşya kademeleri OKUNAMADI")
         else:
             sunucu_tahta = max(int(x) for x in tm)
-            if slot.get("tahta", {}).get("esik") != sunucu_tahta:
-                ihlaller.append(f"Y12 · slotlar/tahta.esik={slot.get('tahta', {}).get('esik')} ≠ sunucu eşya kademesi son rankEnd={sunucu_tahta}")
+            if anahtar.get("TAHTA", {}).get("esik") != sunucu_tahta:
+                ihlaller.append(f"Y12 · slot_anahtarlari/TAHTA.esik={anahtar.get('TAHTA', {}).get('esik')} ≠ sunucu eşya kademesi son rankEnd={sunucu_tahta}")
+            if not str(anahtar.get("TAHTA", {}).get("esik_sembolu") or "").strip():
+                ihlaller.append("Y12 · slot_anahtarlari/TAHTA eşiğinin SEMBOLÜNÜ adlandırmalı (sayı tek başına çürür)")
             if CEKIRDEK.exists():
                 cm = re.search(r"tahtaEsyaSiraTavani\s*=\s*(\d+)", yorumsuz_swift(CEKIRDEK.read_text(encoding="utf-8")))
                 if not cm or int(cm.group(1)) != sunucu_tahta:
@@ -493,19 +574,38 @@ def kosu():
     slotlar = veri.get("slotlar", [])
     if len(slotlar) != 3:
         ihlaller.append(f"Y13 · slot sayısı {len(slotlar)} — tam 3 (temel + seri + tahta)")
-    temel = [s for s in slotlar if s.get("acilis") == "temel"]
-    if len(temel) != 1:
-        ihlaller.append(f"Y13 · 'temel' açılışlı slot sayısı {len(temel)} — tam 1 (TEK hedef)")
+    # TEK HEDEF: gün 1'de bedelsiz açık olan tam bir slot vardır. Ötekiler
+    # ANAHTARLA açılır; anahtarın kipi "HERHANGI" (biri yeter) ya da "HEPSI"
+    # (ikisi de) olabilir — bu, eski nöbetin tek-eşikli modeline sığmayan
+    # gerçek tasarımdır.
+    acik = [s for s in slotlar if s.get("kip") == "ACIK"]
+    if len(acik) != 1:
+        ihlaller.append(f"Y13 · 'ACIK' kipli slot sayısı {len(acik)} — tam 1 (TEK hedef)")
     for s in slotlar:
-        ac = str(s.get("acilis", ""))
-        if ac not in ("temel", "streak-seviye-2", "aylik-tahta-esya-siralari"):
-            ihlaller.append(f"Y13 · slotlar/{s.get('id')}: açılış '{ac}' — yalnız temel / streak-seviye-2 / aylik-tahta-esya-siralari")
-        for kotu in ("gold", "satın", "satin", "purchase", "reklam", "ad "):
-            if kotu in ac.lower():
+        kip = str(s.get("kip", ""))
+        if kip not in ("ACIK", "HERHANGI", "HEPSI"):
+            ihlaller.append(f"Y13 · slotlar/{s.get('id')}: kip '{kip}' — yalnız ACIK / HERHANGI / HEPSI")
+        anahtarlari = s.get("anahtarlar") or []
+        if kip == "ACIK" and anahtarlari:
+            ihlaller.append(f"Y13 · slotlar/{s.get('id')}: ACIK slot anahtar taşıyamaz ({anahtarlari})")
+        if kip != "ACIK" and not anahtarlari:
+            ihlaller.append(f"Y13 · slotlar/{s.get('id')}: kilitli slotun anahtarı YOK — neyle açıldığı söylenmiyor")
+        for a in anahtarlari:
+            if a not in anahtar:
+                ihlaller.append(f"Y13 · slotlar/{s.get('id')}: '{a}' anahtarı slot_anahtarlari'nda TANIMSIZ")
+        # Açılış PARAYA bağlanamaz — ne slotun kendisinde ne anahtarında.
+        govde = json.dumps({"s": s, "a": [anahtar.get(x) for x in anahtarlari]}, ensure_ascii=False).lower()
+        for kotu in ("satın al", "satin al", "purchase", "iap", "reklam izle"):
+            if kotu in govde:
                 ihlaller.append(f"Y13 · slotlar/{s.get('id')}: açılış satın almaya bağlı — '{kotu}'")
-        if s.get("acilis") != "temel" and s.get("esik") is None:
-            ihlaller.append(f"Y13 · slotlar/{s.get('id')}: kazanılan slotun eşiği YOK")
-    if not str(veri.get("hak", {}).get("yenilenme", "")).startswith("günde 1"):
+    hak = veri.get("hak", {})
+    if hak.get("gunlukAdet") != 1:
+        ihlaller.append(f"Y13 · hak.gunlukAdet={hak.get('gunlukAdet')} — günde 1")
+    if hak.get("satinAlinabilir") is not False:
+        ihlaller.append(f"Y13 · hak.satinAlinabilir={hak.get('satinAlinabilir')} — hak SATILMAZ")
+    if hak.get("ikinciKaynak") is not None:
+        ihlaller.append(f"Y13 · hak.ikinciKaynak='{hak.get('ikinciKaynak')}' — ikinci bir hak musluğu YOK")
+    if not str(hak.get("yenilenme", "")).startswith("günde 1"):
         ihlaller.append("Y13 · hak.yenilenme 'günde 1' ile başlamalı")
     if CEKIRDEK.exists():
         cm = re.search(r"gunlukHakSayisi\s*=\s*(\d+)", yorumsuz_swift(CEKIRDEK.read_text(encoding="utf-8")))

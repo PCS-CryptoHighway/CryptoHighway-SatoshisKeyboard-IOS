@@ -47,6 +47,9 @@
 import SwiftUI
 
 struct DojoHomeView: View {
+    // Ölçekli tipografi ORTAM OKUMASI ister; okunmazsa punto DONAR.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
+
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
 
@@ -242,7 +245,7 @@ struct DojoHomeView: View {
                 .foregroundStyle(n == set.codes.count ? Color.brandGold : set.accent)
             // Unvan da [K]: STILL HAND / STORMBORN / UNBROKEN çevrilmez.
             Text(verbatim: set.title)
-                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .bold))
                 .tracking(2)
                 .foregroundStyle(.colorTextMutedDark2)
         }

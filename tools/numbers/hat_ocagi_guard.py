@@ -101,6 +101,18 @@ BOS_DURUM_HARITASI = {
 }
 # iOS'a özgü BİÇİM anahtarları (sayı + sözcük) — sunucu karşılığı bilerek yok.
 IOS_YALNIZ = {"identity.depth.chains", "identity.depth.next", "identity.depth.ceiling.readout"}
+
+# DÖRT-PARÇA BOŞ DURUMUNUN iOS'A ÖZGÜ PARÇALARI (2026-09-11).
+#
+# `bos_durum_altin_standart_guard` her boş durumdan dört parça ister: glif ·
+# başlık · SEBEP · kapı. Sunucu bildirimi yalnız BAŞLIĞI taşıyor
+# (`ux.katki-listesi` → `empty.nothingWorn`); sebep cümlesi ile kapı etiketi
+# arayüz kararıdır ve sunucuda karşılığı BİLEREK yoktur.
+#
+# Ayrı küme, çünkü `IOS_YALNIZ` biçim anahtarlarının (sayı+sözcük) kümesidir
+# ve bunlar nesirdir. Muafiyeti tipinden koparmak, kimsenin vermediği bir af
+# üretir — o yüzden sınıf kendi adıyla bildirilir.
+IOS_BOS_DURUM_EKI = {"identity.depth.empty.why", "identity.depth.empty.cta"}
 COGUL_ANAHTARLARI = {"identity.depth.nodes", "identity.depth.days", "identity.depth.held"}
 CAPA = "identity.depth.title"
 
@@ -402,7 +414,9 @@ def kosu() -> tuple[list[str], dict]:
 
     # ── Y4 · AYNA ≡ KAYNAK ────────────────────────────────────────────────
     if bildirim is not None:
-        beklenen_anahtarlar = set(ANAHTAR_HARITASI.values()) | set(BOS_DURUM_HARITASI.values()) | IOS_YALNIZ
+        beklenen_anahtarlar = (set(ANAHTAR_HARITASI.values())
+                               | set(BOS_DURUM_HARITASI.values())
+                               | IOS_YALNIZ | IOS_BOS_DURUM_EKI)
         for kimlik in [m.get("kimlik") for m in bildirim["metinler"]]:
             if kimlik in K_KIMLIKLERI or kimlik in ANAHTAR_HARITASI:
                 continue

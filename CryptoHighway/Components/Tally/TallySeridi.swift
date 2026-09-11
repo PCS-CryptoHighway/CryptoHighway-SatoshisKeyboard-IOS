@@ -54,6 +54,11 @@ import SwiftUI
 // kalırsa kırmızı.
 
 struct TallySeridi: View {
+    // Ölçekli tipografi ORTAM OKUMASI ister: `monoOlcekli`/`interOlcekli`
+    // `UIFontMetrics`i gövde çizilirken sorar; ortam okunmazsa SwiftUI
+    // ayar değişince gövdeyi yeniden çizmez ve punto DONAR.
+    @Environment(\.dynamicTypeSize) private var dinamikTip
+
     /// Sunucu defteri — `nil` = okunamadı (sayı uydurulmaz, sıfır basılmaz).
     let defter: TallyDefteri?
     /// Okuma sürüyor mu — `defter == nil` iken hangi cümlenin basılacağı.
@@ -91,12 +96,12 @@ struct TallySeridi: View {
     private var baslikBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(TallyMetin.t("tally.title"))
-                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
                 .tracking(2.2)
                 .foregroundStyle(.colorTextDark)
 
             Text(TallyMetin.t("tally.subtitle"))
-                .font(.inter(normalize(12), weight: .regular))
+                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -107,7 +112,7 @@ struct TallySeridi: View {
     /// Sunucu okunamadıysa sayı UYDURULMAZ: "okunuyor" ya da "cevap vermedi".
     private var kayitDurumu: some View {
         Text(TallyMetin.t(okunuyor ? "tally.record.reading" : "tally.record.silent"))
-            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+            .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
             .tracking(1.4)
             .foregroundStyle(.colorTextMutedDark2)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -116,7 +121,7 @@ struct TallySeridi: View {
     /// Satırlar toplamı tutmadı — yalnız toplam gösterildi, sebebi yazılı.
     private var toplamNotu: some View {
         Text(TallyMetin.t("tally.record.total"))
-            .font(.inter(normalize(11), weight: .regular))
+            .font(.interOlcekli(normalize(11), relativeTo: .caption, weight: .regular))
             .foregroundStyle(.colorTextMutedDark2)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -127,12 +132,12 @@ struct TallySeridi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 Text(TallyMetin.tf("tally.count", vurus))
-                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
                     .tracking(1.6)
                     .foregroundStyle(.colorTextDark)
                 Spacer(minLength: 0)
                 Text(sonrakiMetni)
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                     .tracking(1.2)
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.trailing)
@@ -146,7 +151,7 @@ struct TallySeridi: View {
             }
 
             Text(TallyMetin.tf("tally.knot", TallyHatti.ulasilan(vurus: vurus), TallyHatti.sayi))
-                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
                 .tracking(1.2)
                 .foregroundStyle(.colorTextMutedDark2)
         }
@@ -192,14 +197,14 @@ struct TallySeridi: View {
                     .fill(Color.brandGold)
                     .frame(width: normalize(8), height: normalize(8))
                 Text(TallyMetin.t("tally.knot.mark.drawn"))
-                    .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .bold))
                     .foregroundStyle(Color.brandGold.opacity(0.85))
             case .bekliyor:
                 Circle()
                     .stroke(Color.brandGold, lineWidth: 1.5)
                     .frame(width: normalize(8), height: normalize(8))
                 Text(TallyMetin.t("tally.knot.mark.waiting"))
-                    .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
+                    .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .bold))
                     .foregroundStyle(Color.brandGold.opacity(0.85))
             case .kilitli:
                 kilitliEtiket(dugum.esik)
@@ -216,7 +221,7 @@ struct TallySeridi: View {
                 .stroke(Color.colorTextMutedDark2.opacity(0.35), lineWidth: 1)
                 .frame(width: normalize(8), height: normalize(8))
             Text(TallyMetin.tf("tally.locked", esik))
-                .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(7), relativeTo: .caption2, weight: .bold))
                 .foregroundStyle(Color.colorTextMutedDark2.opacity(0.7))
         }
     }
@@ -239,7 +244,7 @@ struct TallySeridi: View {
                 Text(bekleyenler.count == 1
                      ? TallyMetin.t("tally.pending.one")
                      : TallyMetin.tf("tally.pending.many", bekleyenler.count))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
                     .tracking(1.6)
                     .foregroundStyle(Color.brandGold)
 
@@ -254,16 +259,16 @@ struct TallySeridi: View {
     private func bekleyenKarti(_ dugum: TallyDugumu) -> some View {
         HStack(alignment: .center, spacing: normalizeWidth(10)) {
             Image(systemName: TallySigilleri.glif(dugum.sigilId))
-                .font(.system(size: normalize(14), weight: .bold))
+                .font(.glifOlcekli(normalize(14), relativeTo: .footnote, weight: .bold))
                 .foregroundStyle(Color.brandGold)
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(TallyMetin.sigilAdi(dugum.sigilId))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                     .tracking(1.4)
                     .foregroundStyle(Color.brandGold)
                 Text(TallyMetin.sigilLore(dugum.sigilId))
-                    .font(.inter(normalize(11), weight: .regular))
+                    .font(.interOlcekli(normalize(11), relativeTo: .caption, weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.7))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -288,7 +293,7 @@ struct TallySeridi: View {
             cekmeIstegi(dugum)
         } label: {
             Text(TallyMetin.t("tally.draw"))
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
                 .tracking(1.4)
                 .foregroundStyle(.colorTextDark)
                 .padding(.horizontal, normalizeWidth(10))
@@ -308,7 +313,7 @@ struct TallySeridi: View {
     private var kaynakBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(5)) {
             Text(TallyMetin.t("tally.source.header"))
-                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
                 .tracking(1.6)
                 .foregroundStyle(.colorTextMutedDark2)
 
@@ -321,13 +326,13 @@ struct TallySeridi: View {
                          TallyMetin.tf("tally.source.each", TallyTablosu.hatVurusu))
 
             Text(TallyMetin.t("tally.channel"))
-                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
                 .tracking(1.0)
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(TallyMetin.t("tally.bought.rule"))
-                .font(.inter(normalize(11), weight: .regular))
+                .font(.interOlcekli(normalize(11), relativeTo: .caption, weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -343,12 +348,12 @@ struct TallySeridi: View {
     private func kaynakSatiri(_ ad: String, _ deger: String) -> some View {
         HStack(alignment: .top, spacing: normalizeWidth(8)) {
             Text(ad)
-                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
                 .tracking(1.0)
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
             Spacer(minLength: 0)
             Text(deger)
-                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.trailing)
         }
@@ -356,19 +361,52 @@ struct TallySeridi: View {
 
     // MARK: - Dolap defteri (çekilen nişanlar)
 
+    /// Dolabın boş durumu — DÖRT PARÇA (glif · başlık · SEBEP · kapı).
+    ///
+    /// Kapı yeni bir rota DEĞİL, şeridin kendi eylemidir: bekleyen bir düğüm
+    /// varsa ilk sigili çekmek tam da oyuncunun yapması gereken şeydir.
+    /// Bekleyen yoksa düğme çizilmez — olmayan bir eyleme kapı koymak sahte
+    /// kapıdır ve boş durumu bir vaade çevirir.
+    ///
+    /// Hissin mührü burada DEĞİL `cekmeDugmesi`dedir — kapı odur.
+    private var dolapEmptyState: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+            Image(systemName: "square.dashed")
+                .font(.glifOlcekli(normalize(16), relativeTo: .subheadline, weight: .light))
+                .foregroundStyle(.colorTextDark.opacity(0.35))
+
+            Text(TallyMetin.t("tally.cabinet.empty.title"))
+                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
+                .tracking(1.2)
+                .foregroundStyle(.colorTextDark.opacity(0.7))
+
+            // SEBEP — mekaniğin kendisi: ilk düğüm kaç vuruş uzakta.
+            Text(TallyMetin.t("tally.cabinet.empty"))
+                .font(.interOlcekli(normalize(11), relativeTo: .caption, weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .fixedSize(horizontal: false, vertical: true)
+
+            // KAPI — YENİ bir düğme çizilmez: bekleyen düğümün çekme
+            // düğmesi zaten bu eylemin kanonik hâlidir. Aynı eylemi iki ayrı
+            // düğmeyle çizmek hem altını izinli dalların dışına sızdırır
+            // (Y2) hem ikinci bir `his:[YOK]` mührü doğururdu.
+            if let ilk = bekleyenler.first {
+                cekmeDugmesi(ilk)
+                    .padding(.top, normalizeHeight(2))
+            }
+        }
+    }
+
     private var dolapBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(TallyMetin.t("tally.cabinet.title"))
-                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
                 .tracking(1.6)
                 .foregroundStyle(.colorTextMutedDark2)
 
             let kayitlar = (defter?.drawn ?? []).sorted { $0.knot < $1.knot }
             if kayitlar.isEmpty {
-                Text(TallyMetin.t("tally.cabinet.empty"))
-                    .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
-                    .fixedSize(horizontal: false, vertical: true)
+                dolapEmptyState
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: normalizeWidth(8)) {
@@ -385,10 +423,10 @@ struct TallySeridi: View {
     private func dolapKarosu(_ kayit: TallySigilKaydi) -> some View {
         HStack(spacing: normalizeWidth(6)) {
             Image(systemName: TallySigilleri.glif(kayit.sigilId))
-                .font(.system(size: normalize(11), weight: .bold))
+                .font(.glifOlcekli(normalize(11), relativeTo: .caption, weight: .bold))
                 .foregroundStyle(Color.brandGold)
             Text(TallyMetin.sigilAdi(kayit.sigilId))
-                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
                 .tracking(1.2)
                 .foregroundStyle(Color.brandGold)
         }
@@ -403,7 +441,7 @@ struct TallySeridi: View {
 
     private var mantraSatiri: some View {
         Text(TallyMetin.t("tally.mantra"))
-            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+            .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
             .tracking(1.4)
             .foregroundStyle(.colorTextMutedDark2)
             .fixedSize(horizontal: false, vertical: true)

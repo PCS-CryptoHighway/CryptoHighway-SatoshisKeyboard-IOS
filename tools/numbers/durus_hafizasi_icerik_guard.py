@@ -115,6 +115,10 @@ def yesil(mesaj: str) -> None:
 
 # ── yardımcılar ─────────────────────────────────────────────────────────────
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from kaynak import strings_kayitlari  # noqa: E402
+
+
 def swift_yorum_ayikla(metin: str) -> str:
     """Yorum kodu taklit eder: metin nöbeti önce yorumu ayıklar."""
     metin = re.sub(r"/\*.*?\*/", " ", metin, flags=re.S)
@@ -131,10 +135,10 @@ def strings_degerleri(yol: Path) -> dict[str, str]:
     """
     ham = yol.read_text(encoding="utf-8")
     ham = re.sub(r"/\*.*?\*/", " ", ham, flags=re.S)
-    cikti: dict[str, str] = {}
-    for m in re.finditer(r'"([^"]+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', ham):
-        cikti[m.group(1)] = m.group(2)
-    return cikti
+    # TEK KAYNAK: `strings_kayitlari` satır başına ÇİVİLİDİR, yani
+    # `// "olu" = "x";` kaydını canlı saymaz. Kendi desenimiz çıpasızdı ve
+    # bu depoda gerçekten 8+8 yorumlanmış kayıt var (EN/TR).
+    return strings_kayitlari(ham)
 
 
 def tr_kucult(metin: str) -> str:
