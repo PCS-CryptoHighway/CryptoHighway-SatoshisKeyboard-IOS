@@ -77,7 +77,7 @@ struct DojoHomeView: View {
 
     var body: some View {
         ZStack {
-            FocusChamberEnvironment(phase: faz)
+            FocusChamberEnvironment(phase: faz, readerPresence: true)
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {

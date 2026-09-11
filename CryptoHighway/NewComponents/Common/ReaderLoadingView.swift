@@ -170,7 +170,7 @@ private struct ReaderCanvas: View {
         let headGradient = GraphicsContext.Shading.radialGradient(
             Gradient(colors: [
                 accent.opacity(0.9),
-                Color(hex: "0F4D3E").opacity(0.6),
+                Color.readerInk.opacity(0.6),
             ]),
             center: headCenter,
             startRadius: 0,
@@ -203,7 +203,7 @@ private struct ReaderCanvas: View {
             with: .linearGradient(
                 Gradient(colors: [
                     accent.opacity(0.6),
-                    Color(hex: "0F4D3E").opacity(0.4),
+                    Color.readerInk.opacity(0.4),
                 ]),
                 startPoint: CGPoint(x: centerX, y: shoulderTop),
                 endPoint: CGPoint(x: centerX, y: shoulderBottom)

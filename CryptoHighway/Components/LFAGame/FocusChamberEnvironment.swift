@@ -108,6 +108,12 @@ struct FocusChamberEnvironment: View {
     /// canlı). YALNIZ LFA Play opt-in; Activity/Terminal default false → birebir
     /// eski görünüm. Kazanılmış motif/unvan YOK — earned-only çizgisi korunur.
     var neutralWorld: Bool = false
+    /// K28 · THE READER — usta bu odada YAŞASIN mı? Opt-in: yalnız SEANS
+    /// yüzeyleri (DŌJŌ evi + LFA Play) açar; Terminal/Activity/Crypto
+    /// varsayılan false → birebir eski görünüm. Faz yükseldikçe usta yaklaşır.
+    var readerPresence: Bool = false
+    /// K33 — zincir kırığı soğuması (yalnız readerPresence açıkken anlamlı).
+    var readerCold: Bool = false
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var activeWorn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
@@ -139,6 +145,13 @@ struct FocusChamberEnvironment: View {
             ZStack {
                 if let cfg { world(cfg, w: w, h: h) }
                 else { neutralChamber(w: w, h: h) }
+                // K28 · THE READER — seans odalarının ustası (opt-in).
+                if readerPresence {
+                    ReaderPresence(
+                        phase: phase,
+                        accent: cfg?.accent ?? .brandCyan,
+                        cold: readerCold)
+                }
             }
             .frame(width: w, height: h)
         }

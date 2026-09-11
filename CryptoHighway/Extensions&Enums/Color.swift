@@ -107,6 +107,11 @@ extension Color {
     /// brandBlue'dan ayrı iş: o marka mavisi, bu SICAKLIK dilidir).
     static let pulseIceLight = Color(hex: "9BE8FF")
     static let pulseIceDeep = Color(hex: "3E7DFF")
+
+    // THE READER MÜREKKEBİ — ustanın gövde gölgesi. `ReaderLoadingView`in
+    // silüetinde zaten yaşayan değer burada kanonlaşır: karakter AYNI DNA'dan
+    // büyür, yeni renk icat edilmez (VIZYON-GORSEL §2).
+    static let readerInk = Color(hex: "0F4D3E")
     static let brandPurpleHex = "8B5CF6"  // 13.2: veri güdümlü dizeler için kanon hex
     static let brandAmber  = Color(hex: "F59E0B")
     static let brandAmberHex = "F59E0B"  // 13.2: veri güdümlü dizeler için kanon hex

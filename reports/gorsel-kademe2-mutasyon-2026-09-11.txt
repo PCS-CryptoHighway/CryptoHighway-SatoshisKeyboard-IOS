@@ -1,0 +1,15 @@
+M0 (temiz)                                          exit=0  ✅ GÖRSEL KADEME 2 — 3 Swift · usta yalnız 2 seans yüzeyinde · bakış sayaçlı ve
+✅ MR1 · usta varsayılan AÇIK olur                          exit=1 (beklenen ≠0)  ✕ Y1 DAVET: `readerPresence` varsayılanı `false` DEĞİL — usta davets
+✅ MR2 · Terminal de ustayı açar (serpiştirme)              exit=1 (beklenen ≠0)  ✕ Y1 DAVET: `View/Main/Terminal/NewTerminalView.swift` ustayı açıyor
+✅ MR3 · LFA koşusu ustayı AÇMAZ                            exit=1 (beklenen ≠0)  ✕ Y1 DAVET: seans yüzeyi `View/Main/Game/LFAPlayView.swift` ustayı A
+✅ MR4 · sayaç sıfırlanınca stop() sökülür                  exit=1 (beklenen ≠0)  ✕ Y2 SAYAÇ: sayaç sıfırlanınca `stop()` çağrılmıyor — bakış motoru y
+✅ MR5 · birak() bağı sökülür                               exit=1 (beklenen ≠0)  ✕ Y2 SAYAÇ: usta sahnesi `edin()`/`birak()` çiftini bağlamıyor
+✅ MR6 · Reduce Motion kontrolü çıkarılır                   exit=1 (beklenen ≠0)  ✕ Y3 REDUCE MOTION: bakış motoru donanımı yine de AÇIYOR — açmamalı,
+✅ MR7 · usta katmanı dokunuş alır                          exit=1 (beklenen ≠0)  ✕ Y4 TEMAS: usta katmanı dokunuş alıyor — LFA tap zone DOKUNULMAZDIR
+✅ MR8 · paused'dan ambientOn sökülür                       exit=1 (beklenen ≠0)  ✕ Y5 SAAT: `paused` ambientOn okumuyor
+✅ MR9 · Reader'a repeatForever eklenir                     exit=1 (beklenen ≠0)  ✕ Y6 SONSUZ: ReaderPresence.swift `repeatForever` taşıyor — boşta iş
+✅ MR10 · Reader'a ham hex eklenir                          exit=1 (beklenen ≠0)  ✕ Y7 HAM HEX: ReaderPresence.swift renk literali taşıyor — mürekkep 
+✅ MR11 · faz animasyonu kapıdan çıkarılır                  exit=1 (beklenen ≠0)  ✕ Y8 KAPI: ReaderPresence.swift `RDLMotion.` çağrısı honest(/akici( 
+✅ KONTROL · yasakları ANAN yorum eklenir                   exit=0 (beklenen 0)  ✅ GÖRSEL KADEME 2 — 3 Swift · usta yalnız 2 seans yüzeyinde · bakış 
+
+GERİ → M0 exit=0 · dört dosya bire bir: True

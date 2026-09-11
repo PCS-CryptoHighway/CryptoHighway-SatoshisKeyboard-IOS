@@ -493,7 +493,11 @@ struct LFAPlayView: View {
                 driveEnabled: true,
                 // Kuşanmasız oyuncu düz colorTabBar DEĞİL nötr yaşayan oda görür
                 // (motifsiz marka-cyan chamber) — dünya ilk saniyeden canlı.
-                neutralWorld: true
+                neutralWorld: true,
+                // K28 · THE READER — zihin eğitimi SEANSININ ustası: koşu fazı
+                // yükseldikçe usta yaklaşır. Zemin katmanında, hit-test kapalı,
+                // a11y'de gizli — LFA mekaniğine SIFIR temas (tap zone dokunulmaz).
+                readerPresence: true
             )
             .ignoresSafeArea()
 
