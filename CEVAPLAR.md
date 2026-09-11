@@ -78,10 +78,44 @@ Kavşağın KARARI (hangi yolu seçersin) hâlâ kapalı: rota seçimi sunucunun
 yolunu gerektiriyor ve o inmeden çatal göstermek tamamlanamayan bir vaat
 olurdu — seçersin, hiçbir şey değişmez. Onu vaat etmiyorum.
 
+### ⑥ "GÜZELLİKLERİ BİTİRMEDİN" — haklıydın, üçünü kapattım
+
+**ÇETELE (THE TALLY) artık gerçek — TestFlight 372.** Sunucuda kasası yoktu;
+yazdım. Yeni tablo AÇMADIM: iz ekonominin kendi defterine benzersiz anahtarla
+yazılıyor, çünkü bir eşyayı yakınca satırı siliniyor ve saf hesap çeteleyi
+DÜŞÜRÜRDÜ. Çetelenin tek sözü düşmemek. Sekiz düğüm, Başarımlar ekranında.
+Kasa cevap vermezse sıfır basmıyor, "cevap vermedi" diyor.
+
+**Ekranlar durağan doğmuştu — VARIŞ indi, TestFlight 373.** HIGH WATER'da beş
+ölçü, dizilim şeridinde iki satır 35 ms arayla geliyor. Aynı satır Kanıt Rafı
+ve Sicil Kaidesi'nde zaten canlıydı; yeni bir maliyet açmadım, yeni ekranları
+kardeşleriyle eşitledim. Sürekli maliyet sıfır: bir kez gelir, durur.
+
+**Nişan çektiğinde artık bir şey oluyor — TestFlight 374.** Kutlama yazılmıştı
+ve hiç çağrılmıyordu: düğümü çekiyordun, nişan dolaba giriyordu, ekranda
+hiçbir şey olmuyordu. Artık sunucu onayladıktan sonra kanonik kutlama
+çalışıyor. Tekrar çekimde çalışmıyor — aynı kazanımı iki kez kutlamak onu
+ucuzlatır.
+
+### 🔴 KALAN GÜZELLİK TEK BİR ÖLÇÜME BAĞLI — ve o sende
+
+İki yüzeyin hareketi hâlâ kapalı: çetele şeridi ve vitrin seyircisi. Sebep
+uydurma değil, kodda yazılı iki yasa: performans tabanı KIRMIZI olduğu sürece
+o iki klasöre hareket giremez (taban: build 360, saniyede ~15 ms takılma,
+kapı 5).
+
+Tabanı yeşile çevirmek için takılmanın NEREDE olduğunu bilmem lazım. O aleti
+kurdum ve canlıda sıfır örnek var — çünkü ölçüm ancak sen oynarken düşüyor.
+
+**Senden tek şey:** telefon ağa gelince ben kuracağım (uygulama FPS sayacı
+açık başlıyor), sen bir iki dakika gez. Sayılar kendiliğinden düşüyor, senin
+bir şey yazman ya da okuman gerekmiyor. Sonrasını ben alırım.
+
 ### KALAN
 
 TestFlight'ta sırasıyla **368** (anatomi sökümü) · **369** (HIGH WATER) ·
-**370** (THE FOOTING) · **371** (kavşak adımı) var. Telefonuna 369'dan
+**370** (THE FOOTING) · **371** (kavşak adımı) · **372** (ÇETELE) ·
+**373** (varış hareketi) · **374** (çekim töreni) var. Telefonuna 369'dan
 sonrası kurulmadı çünkü ağda değildin. Döndüğünde tek komut:
 `bash tools/numbers/cihaza-kur.sh`
 
