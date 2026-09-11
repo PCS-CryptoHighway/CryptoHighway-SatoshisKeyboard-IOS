@@ -95,6 +95,18 @@ extension Color {
     static let brandBlue   = Color(hex: "60A5FA")
     static let brandBlueHex = "60A5FA"  // 13.2: veri güdümlü dizeler için kanon hex
     static let brandPurple = Color(hex: "8B5CF6")
+
+    // KADEME 1 — AKIŞ SICAKLIĞI (Görsel Devrim inişi). Sayının kendi dili:
+    // artış ısıtır, silme buz tutar. "brandRed ASLA (kayıp dili)" kanunu
+    // (PnLCelebrationOverlay) akış canlılığına da uygulanır — bu jetonlar
+    // KAZANÇ/KAYIP değil SICAKLIK söyler.
+    /// Köz — ısı rampasının tepesi. Değer RealizePop'un UNSTOPPABLE köz
+    /// literaliyle BİLEREK aynı: iki sistem tek sıcaklık dili konuşur.
+    static let pulseEmber = Color(hex: "FF6B2C")
+    /// Buz çifti — donun açık ve derin ucu (azalış gradyanı; yargısız nötr,
+    /// brandBlue'dan ayrı iş: o marka mavisi, bu SICAKLIK dilidir).
+    static let pulseIceLight = Color(hex: "9BE8FF")
+    static let pulseIceDeep = Color(hex: "3E7DFF")
     static let brandPurpleHex = "8B5CF6"  // 13.2: veri güdümlü dizeler için kanon hex
     static let brandAmber  = Color(hex: "F59E0B")
     static let brandAmberHex = "F59E0B"  // 13.2: veri güdümlü dizeler için kanon hex

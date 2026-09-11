@@ -79,6 +79,10 @@ struct NewTerminalView: View {
             vm.reset()
             marketplaceVM.marketQuote = nil
         }
+        // K28 — UYANIŞ: açılış başına BİR kez (karanlık → kalp atışı → taban
+        // mantra harf harf → perde kalkar). Dokunuş atlar; celebrationsOn
+        // kapısı AwakeningHost'un içinde. Ekran girişinin TEK töreni (RDL 2).
+        .overlay(AwakeningHost())
     }
 
     // MARK: - Layout

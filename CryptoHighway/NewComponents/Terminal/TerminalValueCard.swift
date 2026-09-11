@@ -7,6 +7,7 @@
 
 import Kingfisher
 import SwiftUI
+import UIKit
 
 struct TerminalValueCard: View {
     var valueText: String
@@ -15,6 +16,24 @@ struct TerminalValueCard: View {
     var estimatedText: String?
     var quoteUnit: String
     var isLoading: Bool = false
+
+    // KADEME 1 — SAYININ CANLANMASI (Taze Plan v2, K26 sonrası kürasyon):
+    // yalnız sayının kendisi yaşar — artış ısıtır (amber→köz), silme buz
+    // tutar; yuvarlanma YÖNLÜ (K25 canlı-uPnlBar kanonu: artışta yukarı,
+    // silmede aşağı); hafif ışıma + mikro kabarma + parmak tıkları.
+    // PARÇACIK YOK (kademe 2'nin işi; kakofoni yasası HUKUM K23).
+    @State private var pulseTint: Color? = nil
+    @State private var pulseGlow: CGFloat = 0
+    @State private var pulseScale: CGFloat = 1.0
+    @State private var rollsDown = false
+    // K28 — BİRLEŞİK PLAN: kademe 2+3+4 tek bağla geri (motor K24 dilinde
+    // rafta bekliyordu): uçan rakamlar + KOPMA FLAŞI (yokluk-testi kanıtlı;
+    // "gidince üzüldüm") + şok çizgileri. Kıvılcım alanı + aim ölçümü:
+    @StateObject private var sparks = SparkField()
+    // K16-b — spawn-yerinde kıvılcım için kart genişliği (birim-x hesabı).
+    @State private var cardWidth: CGFloat = 0
+    // K21 — AİM: sayı metninin GERÇEK piksel genişliği (virgül hatasız).
+    @State private var valueTextWidth: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -44,12 +63,28 @@ struct TerminalValueCard: View {
                 Text(formattedQuantity(valueText))
                     .font(.inter(28, weight: .bold))
                     .monospacedDigit()
-                    .foregroundStyle(.colorTextDark)
-                    .contentTransition(.numericText())
+                    // KADEME 1 — vuruş anında ısı/buz, sonra öz renge döner
+                    // (vuruş dışında canlıyla AYNI koyu ton — K25 güvencesi).
+                    .foregroundStyle(pulseTint ?? .colorTextDark)
+                    .shadow(
+                        color: (pulseTint ?? .clear).opacity(pulseGlow > 0 ? 0.55 : 0),
+                        radius: pulseGlow)
+                    .scaleEffect(pulseScale)
+                    // KADEME 1 — YÖN (K25): artışta yukarı, silmede AŞAĞI
+                    // yuvarlanır; canlıdaki uPnlBar countsDown kanonu.
+                    .contentTransition(.numericText(countsDown: rollsDown))
                     // Ölü fitil ateşlendi — contentTransition animasyonsuz
                     // değişimde ÇALIŞMAZ (MerchantsCard'daki kanıt); numpad'e
                     // her dokunuş artık yuvarlanarak cevap verir.
                     .animation(.easeOut(duration: 0.25), value: valueText)
+                    // K21 — gerçek genişlik ölçümü (aim düzeltmesinin gözü).
+                    .background(GeometryReader { g in
+                        Color.clear
+                            .onAppear { valueTextWidth = g.size.width }
+                            .onChange(of: g.size.width) { _, w in
+                                valueTextWidth = w
+                            }
+                    })
 
                 // GERÇEK fix (görsel tur 2) — input doluyken önizleme asla boş
                 // kalmaz / 0 basmaz: quote henüz yoksa (ilk istek, düşen cevap,
@@ -97,9 +132,68 @@ struct TerminalValueCard: View {
             RoundedRectangle(cornerRadius: 12)
                 .fill(.colorBlack.opacity(0.2))
         )
-    }
+        // K28 — kart genişliği ölçümü (spawn birim-x'i için) + kıvılcım
+        // tuvali: uçan rakamlar, kopma flaşı ve şok çizgileri bu katmanda.
+        .background(GeometryReader { g in
+            Color.clear.onAppear { cardWidth = g.size.width }
+        })
+        .overlay(SparkCanvas(field: sparks))
+        // KADEME 1 — vuruş kancası: numpad'in her dokunuşu sayıya kan
+        // pompalar (görsel + parmak tıkı; ses yok — K22 kararı).
+        .onChange(of: valueText) { old, new in
+            pulse(from: old, to: new)
+        }
     }
 
+    /// KADEME 1 vuruşu — tek atış: tint + glow + mikro ölçek yükselir,
+    /// RDL sözlüğüyle söner (ham withAnimation YASAK — rdl_benimseme).
+    /// Gate'ler: glow → EffectsSettings.glowOn, ölçek → reduceMotion.
+    /// SIMULATED etiketi ve estimate satırı ETKİLENMEZ (Apple 3.1.5a).
+    private func pulse(from old: String, to new: String) {
+        // K25 — YÖN guard'dan önce atanır (eşit/sıfır geçişte son yön kalır).
+        rollsDown = (Double(new) ?? 0) < (Double(old) ?? 0)
+        guard let hit = ValueHeat.measure(
+            old: Double(old) ?? 0, new: Double(new) ?? 0)
+        else { return }
+        let tint = hit.tone.color(magnitude: hit.magnitude)
+        let reduceMotion = UIAccessibility.isReduceMotionEnabled
+
+        RDLMotion.akici(RDLMotion.tapIn) {
+            pulseTint = tint
+            pulseGlow = EffectsSettings.glowOn
+                ? normalize(4 + 10 * hit.magnitude) * CGFloat(EffectsSettings.intensity)
+                : 0
+            if !reduceMotion { pulseScale = 1.0 + 0.03 * hit.magnitude }
+        }
+        RDLMotion.akici(RDLMotion.arrive.delay(0.12)) {
+            pulseTint = nil
+            pulseGlow = 0
+            pulseScale = 1.0
+        }
+
+        // K16-b/K21/K28 — kıvılcım DEĞİŞİMİN OLDUĞU YERDEN doğar: genişlik
+        // GERÇEK ölçümden (pulse anında henüz ESKİ metnin ölçüsü; ısıda +1
+        // karakter payı), hedef son rakamın MERKEZİ. Motor tek burst'te
+        // uçan rakamları + KOPMA FLAŞINI + şok çizgilerini üretir.
+        let charW = normalize(28) * 0.60
+        let olculenW: CGFloat = valueTextWidth > 0
+            ? valueTextWidth + (hit.tone == .heat ? charW : 0)
+            : CGFloat(max(formattedQuantity(new).count, 1)) * charW
+        let unitX: CGFloat = cardWidth > 0
+            ? min(0.94, 0.5 + (olculenW / 2 - charW * 0.5) / cardWidth)
+            : 0.62
+        // Uçan rakam glifi — bastığın/sildiğin rakamın kendisi kopar.
+        let glyph = hit.tone == .heat ? new.last.map(String.init)
+                                      : old.last.map(String.init)
+        sparks.burst(
+            at: CGPoint(x: unitX, y: 0.40),
+            tone: hit.tone, magnitude: hit.magnitude,
+            digits: max(new.count, 1),
+            glyph: glyph)
+        // Akış tıkı — throttle PulseHaptics'te (80ms), yazan parmak boğulmaz.
+        PulseHaptics.shared.tick(magnitude: hit.magnitude)
+    }
+}
 
 #Preview {
     TerminalValueCard(

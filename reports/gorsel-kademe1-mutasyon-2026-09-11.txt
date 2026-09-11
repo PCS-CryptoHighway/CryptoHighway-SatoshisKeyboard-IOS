@@ -1,0 +1,13 @@
+M0 (temiz)                                        exit=0  ✅ GÖRSEL KADEME 1 — 2 Swift + 1 metal · zemin RM'de durur · kıvılcım boşta durur
+✅ MG1 · paused'dan ambientOn sökülür                     exit=1 (beklenen ≠0)  ✕ Y1 LIVING GLASS: `paused` ambientOn okumuyor — kapatılan ambiyans yine
+✅ MG2 · paused'dan Reduce Motion sökülür                 exit=1 (beklenen ≠0)  ✕ Y1 LIVING GLASS: `paused` Reduce Motion okumuyor — hareket duyarlılığı
+✅ MG3 · Pulse'a repeatForever eklenir                    exit=1 (beklenen ≠0)  ✕ Y2 SONSUZ: PulseKit.swift `repeatForever` taşıyor — boşta iş yapan ani
+✅ MG4 · kıvılcım saati sabitlenir                        exit=1 (beklenen ≠0)  ✕ Y3 KIVILCIM: TimelineView `paused: !field.isActive` taşımıyor — parçac
+✅ MG5 · değer kartına ham süre eklenir                   exit=1 (beklenen ≠0)  ✕ Y4 HAM SÜRE: TerminalValueCard.swift `withAnimation(.easeOut(` — harek
+✅ MG6 · PulseKit'e ham hex eklenir                       exit=1 (beklenen ≠0)  ✕ Y5 HAM HEX: PulseKit.swift renk literali taşıyor — jeton RDL renk deft
+✅ MG7 · glow ataması kapısız bırakılır                   exit=1 (beklenen ≠0)  ✕ Y6 KAPI: `pulseGlow` ataması glowOn kapısıyla BAŞLAMIYOR — kapatılan ı
+✅ MG8 · perdenin kaçış eylemi sökülür                    exit=1 (beklenen ≠0)  ✕ Y7 SESSİZ PERDE: UYANIŞ töreninde VoiceOver kaçışı yok (dokunmanın iki
+✅ MG9 · SparkCanvas mount'u sökülür                      exit=1 (beklenen ≠0)  ✕ Y8 VAKUM: TerminalValueCard kıvılcım alanını mount ETMİYOR — kademe 1 
+✅ KONTROL · yasakları ANAN yorum eklenir                 exit=0 (beklenen 0)  ✅ GÖRSEL KADEME 1 — 2 Swift + 1 metal · zemin RM'de durur · kıvılcım boş
+
+GERİ → M0 exit=0 · üç dosya bire bir: True

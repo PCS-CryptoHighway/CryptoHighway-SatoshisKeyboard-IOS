@@ -347,6 +347,10 @@ struct FocusChamberEnvironment: View {
                 colors: [Color.brandCyan.opacity(0.05), .clear, Color.deepNavy.opacity(0.4)],
                 startPoint: .top, endPoint: .bottom
             )
+            // K28 — UFUK IZGARASI: nefes alan retrowave zemin (Kademe 1 inişi).
+            // İş GPU'da (LivingGlass.metal); ambientOn kapalı ya da Reduce
+            // Motion → saat DURUR, tek statik kare kalır. Dokunuş almaz.
+            LivingGlassLayer(energy: 0.5, tint: .brandCyan)
             // Marka amblemi — kuşanılı dünyalarla AYNI leaf (parity-safe), düşük enerji.
             if EffectsSettings.ambientOn {
                 ChwWarpEmblem(
