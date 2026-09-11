@@ -1,0 +1,59 @@
+WHAT REMAINS (sifirlanmayan defter) — MUTASYON KARNESI
+tarih: 2026-09-11T15:39:10
+nobet: tools/numbers/sifirlanmayan_defter_icerik_guard.py
+mutasyon: 21 · kontrol: 4 · basarisiz: 0
+========================================================================
+M0  (mutasyonsuz taban)                              → YESIL
+    ✅ SIFIRLANMAYAN DEFTER — 4 sayac · 5 basamak · 3 hareket · 36 dize (EN=TR) · 12 [K] · komsu ortak esik [50, 1000] BEYANLI · 16 yasa
+
+── MUTASYONLAR (her biri KENDI yasasini kirmali) ──────────────────────
+✅ M01 AYNA — basamak adi sunucudan ayrisir
+    → Y2 AYNA KIRMIZI · ✕ Y2 AYNA: CHAINS_50.adEn ayristi
+✅ M02 KAZANILAN!=SATIN — yuzeye satilabilir oge girer
+    → Y3 KAZANILAN!=SATIN KIRMIZI · ✕ Y3 KAZANILAN!=SATIN: bu yuzeyde satin alinabilir oge sayisi 0 olmali
+✅ M03 SATILMAZ — JSON'a fiyat ANAHTARI doger
+    → Y4 SATILMAZ KIRMIZI · ✕ Y4 SATILMAZ: JSON'da satis ANAHTARI dogmus: 'fiyat' — olmayan alan doldurulamaz
+✅ M04 P1X ASLA — bir basamak P1X oder
+    → Y5 P1X ASLA KIRMIZI · ✕ Y5 P1X ASLA: CHAINS_50: odulP1x != 0
+✅ M05 BIRIM ODUL — beyan hesapla tutmaz
+    → Y6 BIRIM ODUL DUSER KIRMIZI · ✕ Y6 BIRIM ODUL DUSER: CHAINS_250: beyan edilen birim odul (7.0) hesapla tutmuyor (5.0)
+✅ M06 MERDIVEN — esikler kesin artmaz
+    → Y7 MERDIVEN KIRMIZI · ✕ Y7 MERDIVEN: esikler kesin artmiyor: 50 → 40
+✅ M07 SAHTE ACILIYET — gorunen metne aciliyet dili girer
+    → Y8 SAHTE ACILIYET KIRMIZI · ✕ Y8 SAHTE ACILIYET: whatRemains.rung.CHAINS_50.line: yasak sozcuk 'last chance'
+✅ M08 ERTELEME — telafi urunu dili girer
+    → Y9 ERTELEME YOK KIRMIZI · ✕ Y9 ERTELEME YOK: whatRemains.state.locked: yasak sozcuk 'streak freeze'
+✅ M09 SAKINLESTIRME — TME tonu kirilir
+    → Y10 SAKINLESTIRME YOK KIRMIZI · ✕ Y10 SAKINLESTIRME YOK: whatRemains.state.locked: yasak sozcuk 'merak etme'
+✅ M10 LFA DONUK — combo'ya dolayli etki beyan edilir
+    → Y11 LFA DONUK KIRMIZI · ✕ Y11 LFA DONUK: lfa_etkisi.combo != 'yok' (dolaylı)
+✅ M11 HAREKET — URETILDI ama kare butcesi bos
+    → Y12 HAREKET KUNYESI KIRMIZI · ✕ Y12 HAREKET KUNYESI: basamak-alindi: URETILDI ama kare butcesi YOK — olculmemis maliyet eklenmez
+✅ M12 HAREKET — surekli surucu (repeatForever) acilir
+    → Y12 HAREKET KUNYESI KIRMIZI · ✕ Y12 HAREKET KUNYESI: basamak-varisi: repeatForever true — bu yuzeyde surekli surucu YOK
+✅ M13 DIL PARITESI — TR'de bir anahtar kaybolur
+    → Y13 DIL PARITESI KIRMIZI · ✕ Y13 DIL PARITESI: TR dizede YOK: whatRemains.section.rungs
+✅ M14 [K] — doktrin damgasi TR'de cevrilir
+    → Y13 DIL PARITESI KIRMIZI · ✕ Y13 DIL PARITESI: [K] satiri cevrilmis: whatRemains.rung.CHAINS_16000.title
+✅ M15 KOMSU — ortak esik beyandan dusurulur
+    → Y14 KOMSU CAKISMASI KIRMIZI · ✕ Y14 KOMSU CAKISMASI: BEYANSIZ CAKISMA: gercek ortak esikler [50, 1000] ≠ beyan [50]
+✅ M16 KOMSU — kutlama tetigi VARIS'a cekilir
+    → Y14 KOMSU CAKISMASI KIRMIZI · ✕ Y14 KOMSU CAKISMASI: kutlama tetigi TOPLAMA degil (VARIS) — varis kutlarsa komsuyla ayni karede iki seremoni
+✅ M17 UX — hedef alani 44pt altina duser
+    → Y15 UX KIRMIZI · ✕ Y15 UX: hedef alani 30pt < 44pt
+✅ M18 UX — ana yol 2 dokunusu asar
+    → Y15 UX KIRMIZI · ✕ Y15 UX: ana yol 4 dokunus > 2
+✅ M19 KANALSIZ ICERIK — bir sayacin kanali silinir
+    → Y1 KANALSIZ ICERIK KIRMIZI · ✕ Y1 KANALSIZ ICERIK: CHAINS: kanal adi YOK
+✅ M20 SOZLUK — yasak sozcuk sessizce budanir (liste dolu kalir)
+    → Y8/Y9 SOZLUK AYNASI KIRMIZI · ✕ Y8/Y9 SOZLUK AYNASI: sahte_aciliyet sunucu kanonundan (ACELE_SOZLUGU) ayristi: fazla ['_cop_'] · eksik ['las
+✅ M21 VAKUM — erteleme sozlugu tumden bosaltilir
+    → Y0 VAKUM KIRMIZI · ✕ Y0 VAKUM: erteleme_kolayligi sozlugu BOS — bos sozluk her metni yesil gosterir
+
+── KONTROLLER (zararsiz duzenleme → YESIL kalmali) ────────────────────
+✅ K1 gerekce prozasi degisir (yuk tasimayan alan) → YESIL kaldi
+✅ K2 KOPYALANMAYACAKLAR gerekcesi yeniden yazilir → YESIL kaldi
+✅ K3 token aynasina zararsiz bir satir eklenir → YESIL kaldi
+✅ K4 basamak satiri yoklugu ADIYLA anar (purchase/streak shield) → YESIL kaldi
+
+M0' (geri sarma sonrasi taban) → YESIL

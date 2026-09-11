@@ -1,0 +1,14 @@
+/* ═══ KULLANIM YALDIZI (2026-09-11) ═══════════════════════════════════════════
+   Gerekçe EN tablosunda. Sunucu bildirimi §8 METINLER `trMetin` ile BİREBİR.
+   Özel adlar (OMEGATSU) [K] kalır; cümlenin geri kalanı çevrilir.
+   Anahtar kümesi EN ile BİREBİR aynı olmak zorundadır (nöbet Y2 paritesi).
+   Eşik sözcükle ("yirmi beş"), rakamla değil. */
+"worn.label" = "TAŞINMIŞ";
+"worn.rule" = "Yaldız kullanımla yazılır: bu parça takılıyken tamamlanan yirmi beş Omegatsu zinciri. Satın alınamaz, hediye edilemez, takas edilemez, sıfırlanamaz.";
+"worn.progress" = "Yirmi beş zincirin %d tanesinde taşındı.";
+"worn.empty.collected" = "TOPLANDI, HİÇ TAŞINMADI. Raf sahip olduğunu sayar. Bu satır zincire yanında götürdüğünü sayar. Bir parçayı tak, sayaç başlar.";
+"worn.empty.none" = "HENÜZ TAŞINAN YOK. Takılı bir kimlik parçası yok, dolayısıyla sayılan da yok. Sayaç hesabın değil, parçanın üstündedir.";
+"worn.takeoff" = "Çıkarmak yazılanı silmez. Yalnız saymayı durdurur.";
+"worn.confession" = "Parça satın alınabilir. Üstündeki işaret alınamaz. Bir şeye sahip olmakla onu kullanmış olmak arasındaki bütün fark budur.";
+"worn.a11y.gilded" = "Yaldızlı. Yirmi beş zincir boyunca taşındı.";
+"worn.a11y.counter" = "%2$d parçanın %1$d tanesi sende. %2$d parçanın %3$d tanesi yaldızlı.";

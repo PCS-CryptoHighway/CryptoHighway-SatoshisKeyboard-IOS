@@ -1,0 +1,350 @@
+{
+  "sistem": "durus-hafizasi",
+  "ad_EN": "THE FOOTING",
+  "ad_TR_govde": "dizilim",
+  "birim_EN": "footing",
+  "birim_TR": "dizilim",
+  "surum": "1",
+  "tarih": "2026-09-11",
+  "tur": "yeni-sistem",
+  "hat": "21.6 — LFA'nın ETRAFINA kurulur, İÇİNE değil",
+  "ilke": "Aynı nesnelerden İKİNCİ MERTEBE bir nesne doğar: kombinasyonun kendisi adlandırılabilir, saklanabilir, taşınabilir bir varlık olur — katalog, tek yeni parça üretilmeden büyür.",
+  "tez": "Oyuncu bugün altı kuşanma konumunu (lfa 1-3 + crypto 1-3) HER seansta elleriyle yeniden kuruyor ve o emeğin hiçbir izi kalmıyor. Bu paket o emeği bir NESNEYE çevirir: oyuncunun KENDİ yazdığı, KENDİ adlandırdığı bir dizilim. Dizilim hiçbir çarpan vermez — yalnız HATIRLAR. Verseydi 'düzeni satın al, skoru al' kapısı açılırdı; hatırladığı için açılmaz. Ve oyun hiçbir zaman oyuncunun yerine yazmaz: referansın 'Auto Deploy'u ALINMADI, çünkü kendi dizilimini oyunun kurması ustalığın kanıtını siler.",
+  "ad_dayanagi": {
+    "FOOTING": "ÖLÇÜLDÜ (2026-09-11, yalnız DEĞER satırları): en.lproj/Localizable.strings içinde 'footing' 0 isabet. Seçilme sebebi çift kayıt: otoban dünyasında tekerleğin yere basışı, dōjō dünyasında ayağın yere basışı. TME tonu: 'find your footing' — kazanılır, satın alınmaz.",
+    "NEDEN_STANCE_DEĞİL": "ÖLÇÜLDÜ: 'STANCE' ZATEN ALINMIŞ — en.lproj `fight.gate.stanceChamber`='STANCE CHAMBER' · `fight.stance.take`='TAKE THIS STANCE' · `page.stanceChamber`='Stance Chamber'. Üçü de FightArena yüzeyi ve FIGHTARENA_ENABLED prod'da KARANLIK. Karanlık bir yüzeyin sözcüğünü canlı bir sisteme takmak, o yüzeyi zımnen reklam etmektir. ALINMADI.",
+    "NEDEN_LOADOUT_DEĞİL": "ÖLÇÜLDÜ: 'loadout' oyuncuya GÖRÜNÜR sekiz yerde canlı (`activity.hero.loadout`='YOUR LOADOUT' · `lfa.equipment.subtitle`='Loadout & Stats' · `identity.loadout.footer.*` · `lfa.tut.nav.equip.sub`). LOADOUT = ŞU AN üzerindeki. FOOTING = yazdığın, geri dönebildiğin. İki ayrı kavram iki ayrı sözcük ister; aynı sözcük ikisini birden taşısaydı oyuncu hangisini sildiğini bilemezdi.",
+    "TR_dizilim": "ÖLÇÜLDÜ: TR 'duruş' ZATEN ALINMIŞ — `fight.stance.take`='BU DURUŞU AL' (karanlık FightArena) · `page.stanceChamber`='Duruş Odası' · `subs.longestStand`='En uzun duruşun…'. 'dizilim' ise TR dosyasında yalnız bir YORUM satırında geçiyor (3721), değerlerde 0. Sistemin iç kimliği `durus-hafizasi` kalır (hat adı), oyuncunun gördüğü TR sözcük `dizilim`'dir.",
+    "yeni_sozluk_sayisi": 1,
+    "yeni_sozluk_gerekcesi": "Tek yeni isim açıldı (FOOTING/dizilim). Yuva için ÜÇÜNCÜ bir isim (berth/bay/rack) açılmadı: yuva zaten dizilimin kendisidir — 'FOOTING I' · 'FOOTING II'. Emsal: kavsak-haritasi 'branch/path/track üç yeni sözlük açardı' notu."
+  },
+  "_kanal_kumesi": {
+    "aciklama": "KAPALI KÜME. Bu dosyadaki HER içerik kalemi buradan BİR kanal adı taşır. Kanalsız kalem üretilmez. Kanalı BAYRAK ARKASINDA olan kalem de üretilmez — bayrak bugün açık ölçülemiyorsa o vaat açıldığı gün tamamlanamayan bir vaattir.",
+    "omegatsu-zinciri": {
+      "rol": "FOOTING I'i açar.",
+      "cagri_yeri": "src/features/lfa/lfa.socket.ts SEMBOL `void registerIdentityMasteryTick(userId)` — Omegatsu faz bloğunun İÇİNDE, drop teslimi TAMAMLANDIKTAN sonra.",
+      "bayrak": "YOK",
+      "bayraksizlik_kaniti": "Aynı blokta hemen ALTTAKİ satır `void tickQuest(userId, 'OMEGATSU_COMPLETE')` ve `void tickSeasonXp(userId, 'OMEGATSU_COMPLETE')` bayrak arkasında no-op'tur (QUEST/SEASON kapıları). Yani aynı çağrı yerinde bayraklı ve bayraksız üye YAN YANA duruyor; zincir yolunun KENDİSİNDE FeatureFlag yok.",
+      "kalibrasyon": "src/features/user/item/identity-mastery.service.ts SEMBOL `GILD_THRESHOLD = 25` — bu deponun KENDİ kalibre ettiği 'veteran' eşiği. Sayı uydurulmadı, ödünç alındı."
+    },
+    "siralama-dilimi": {
+      "rol": "FOOTING II'yi açar.",
+      "cagri_yeri": "src/workers/lfa-leaderboard-reward.worker.ts SEMBOL `REWARD_TABLE` — şerit `{ rankStart: 26, rankEnd: 100, tierName: \"Basic\" }`; kurucu `startLFALeaderboardRewardWorker`; kayıt yeri src/workers/run-worker.ts.",
+      "bayrak": "YOK",
+      "calisti_kaniti": "Worker üç cron kurar (`cron.schedule('0 0 * * *')` günlük · `'0 0 * * 1'` haftalık · `'0 0 1 * *'` aylık, UTC). Ödül `origin: 'EARNED', acquisition: 'EARNED_RANK'` ile yazılır ve `kazanimIziniYukselt(prisma, odul.id, 'EARNED_RANK', …)` iz bırakır. Dosyanın kendi başlığında PROD LOG kanıtı var (2026-08-31: üç oyuncuya Primal·Ancient·Ancient düştü) — yani 'kurulu' değil 'ÇALIŞTI'.",
+      "kalibrasyon": "26-100 bandı REWARD_TABLE'ın EN GENİŞ kazanım şerididir (75 kişilik). Eşik oraya konuldu ki ikinci dizilim bir zirve ödülü değil bir KATILIM kanıtı olsun."
+    }
+  },
+  "_reddedilen_kanallar": {
+    "aciklama": "Bu dörtlü üretim SIRASINDA reddedildi ve burada kalır ki sessizce geri sızmasın. Her biri bir kural kırıyordu.",
+    "streak-zinciri": {
+      "oneri": "Adayın '7 günlük zincir'i birinci slotu açsın.",
+      "red_sebebi": "ÜÇ ölçüm: (1) src/features/daily-return/daily-return.service.ts başlığı birebir 'Streak Taş 1'de tamamen kozmetiktir'; (2) `const cycleDay = prev ? (prev.cycleDay % CYCLE_LENGTH) + 1 : 1` — sayaç takvim gününe değil CLAIM'e göre ilerler, yani '7 günlük zincir' aslında '7. claim'dir ve o iki şey aynı vaat değildir; (3) tüm yüzey `flags.DAILY_ENABLED?.enabled === true` arkasında.",
+      "ayrica": "Anayasa satırı: 'erteleme kolaylığı satılamaz (streak freeze / telafi jetonu YOK)'. Zincire bağlı bir kolaylık ürünü o satırın tam komşusudur."
+    },
+    "sezon-ucretsiz-ray": {
+      "oneri": "Adayın 'sezonun ÜCRETSİZ rayı' üçüncü slotu açsın.",
+      "red_sebebi": "ÖLÇEMEDİM VE ÖLÇEMEDİĞİMİ ÖLÇTÜM. SEASON_ENABLED'in PROD durumu bugün okunamadı (bu makinenin .env'i LOKAL test veritabanına bakıyor; prod'a SSH izin sınıflandırıcısı tarafından engellendi). Prod /health `\"season\":{\"status\":\"ok\"}` yalnızca sezon ZİNCİRİNİN sağlam olduğunu söyler, bayrağın OYUNCUYA AÇIK olduğunu değil. Son kayıtlı prod ölçümü ~2026-08-16 ve bayat.",
+      "sonuc": "ÜÇÜNCÜ DİZİLİM ÜRETİLMEDİ. Bkz. `ucuncu_dizilim`."
+    },
+    "usta-yaldizi": {
+      "oneri": "Slotu `gildedAt` / `masteryCount` eşiğine bağla (sayaç zaten var).",
+      "red_sebebi": "TUZAK: `masteryCount` yalnız BUSHIDO_/TEMPEST_/TETSU_ önekli bir parça TAKILIYKEN artar (identity-mastery.service.ts SEMBOL `IDENTITY_PREFIXES`, `takiliKimlikParcalari`). Doktrin KOSTÜMLERİ satılabilir kalemlerdir ⇒ 'kostümü al, eşiği daha hızlı geç' diye PARAYA KOMŞU bir kapı doğardı. Eşiğin SAYISI ödünç alındı (25), KAPISI alınmadı.",
+      "dogru_yol": "Sayaç KENDİ satırında doğar — `masteryCount` emsali: kendi kolonu, kendi yazıcısı, hiçbir kuşanma koşulu YOK."
+    },
+    "kullanici-rekor-defteri": {
+      "oneri": "Slotu `lfa.peakCombo` / `lfa.bestScore` üstünden aç.",
+      "red_sebebi": "🔴 MÜHÜRLÜ. src/features/user/user-record.service.ts (20.46) defterinin 3. kuralı birebir: 'EKONOMİYE DOKUNMAZ … rekorla ödül verilmez'. Dizilim yuvasını oradan okumak o mührü DELER.",
+      "dogru_yol": "UserRecord OKUNMAZ. Sayaç kendi satırında doğar."
+    }
+  },
+  "_sunucu_sozlesmesi": {
+    "aciklama": "Bu paket sunucuya KOD YAZMAZ — sözleşmeyi YAZAR. Nöbet, sözleşmenin dayandığı her çapanın sunucu deposunda ROLÜYLE durduğunu doğrular (varlık sorgusu kördür; rol sorgusu değildir).",
+    "substrat": {
+      "model": "prisma/schema.prisma SEMBOL `model UserItemEquipment` — `@@unique([userId, gameSlug, slot])`.",
+      "yazici": "src/features/user/item/user.item.service.ts SEMBOL `equipUserItem` — slot kapısı `if (slot < 1 || slot > 3)`.",
+      "silici": "aynı dosya SEMBOL `unequipUserItem`.",
+      "alanlar": [
+        "userId",
+        "userItemId",
+        "gameSlug",
+        "slot"
+      ],
+      "gameSlug_kumesi": [
+        "lfa",
+        "crypto"
+      ],
+      "konum_sayisi": 6,
+      "konum_matematigi": "2 gameSlug × 3 slot = 6. Dizilimin sakladığı TAM küme budur; yedinci bir konum YOKTUR."
+    },
+    "istemci_uclari": {
+      "lfa_oku": "CryptoHighwayIOS/CryptoHighway/Service/BackendService/LFAService.swift SEMBOL `/users/\\(userId)/items/equipped/lfa`",
+      "crypto_oku": "aynı dosya SEMBOL `/users/\\(userId)/items/equipped/crypto`",
+      "kusan": "aynı dosya SEMBOL `equipItem` ve `equipCryptoItem` — ikisi de `/users/\\(userId)/items/equip` POST'una `gameSlug` ile gider."
+    },
+    "klavye_duzeltmesi": {
+      "iddia": "Görev tanımı 'LFA slotları + CryptoMarket slotları + klavye kuşanması' diyor — ÜÇ substrat gibi.",
+      "olcum": "ÜÇÜNCÜ SUBSTRAT YOK. Klavye bir ITEM'dır ve crypto gameSlug'ının İÇİNDE yaşar: src/features/leverage/deployment/deployment.service.ts SEMBOL `KEYBOARD_ITEM_CODE = 'KEYBOARD'`, `userItem: { item: { itemCode: KEYBOARD_ITEM_CODE } }`; iOS SEMBOL `keyboardLeverage` slot 3'ü okur (LFAViewModel: 'Returns the keyboard level equipped in Crypto slot (slot 3)').",
+      "sonuc": "Dizilim altı konumu saklar; klavye o altının biridir (crypto/3). Üç substrat yazmak sayıyı şişirir ve nöbeti yalana çevirirdi."
+    },
+    "yeni_sayac": {
+      "ad": "footingChainCount",
+      "kural": "KENDİ satırında doğar. `UserRecord` OKUNMAZ (mühür). `masteryCount` OKUNMAZ (paraya komşu kapı). Hiçbir kuşanma koşulu YOKTUR — zinciri tamamlayan sayar, ne taktığı sayılmaz.",
+      "yazici_yeri": "src/features/lfa/lfa.socket.ts Omegatsu bloğu — `registerIdentityMasteryTick` ile AYNI fire-and-forget desen; hatası drop yoluna ASLA taşmaz.",
+      "lfa_temasi": "SIFIR. Combo/drop/tier/sıralama/quantum/pasif hesabı ne okunur ne yazılır. Tap zone'a jest EKLENMEZ."
+    }
+  },
+  "diziligler": [
+    {
+      "kimlik": "footing_I",
+      "ad_EN": "FOOTING I",
+      "ad_TR": "I. DİZİLİM",
+      "kanal": "omegatsu-zinciri",
+      "esik": 25,
+      "esik_birimi": "tamamlanmış Omegatsu zinciri",
+      "esik_dayanagi": "src/features/user/item/identity-mastery.service.ts SEMBOL `GILD_THRESHOLD = 25`. Deponun KENDİ kalibre ettiği veteran eşiği — uydurulmadı, ödünç alındı.",
+      "sure_dayanagi": "Bir zincir ≈ 6,1 sn: canOmegatsu 1,9 sn + boss fazı 3,7 sn + teslim ~0,5 sn. İki bağımsız kaynak aynı üç sayıyı yazıyor — iOS `DropMultiplierLockedOverlayHost.swift` ('canOmegatsu 1.9s + phase 3.7s + result delivery ~0.5s ≈ 6.1s') ve sunucu `src/features/lfa/lfa.config.ts` (`DECAY_WINDOW_MS: 1900`, `OMEGATSU_PHASE_MS: 3700`).",
+      "egri": "25 × 6,1 sn ≈ 2,5 dk SAF zincir penceresi. Araya Ultimate'a kadar combo kurma girdiği için gerçekte 1-3 odaklı seans ⇒ bağlı bir oyuncu için 1-3 GÜN. Bir haftalık duvar DEĞİL.",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "satis": "satilmaz",
+      "guc_etkisi": "yok",
+      "skora_etkisi": "yok",
+      "stat": "yok",
+      "durum": "MUHURLU"
+    },
+    {
+      "kimlik": "footing_II",
+      "ad_EN": "FOOTING II",
+      "ad_TR": "II. DİZİLİM",
+      "kanal": "siralama-dilimi",
+      "esik": 100,
+      "esik_birimi": "haftalık LFA tahtasında en iyi sıra",
+      "esik_dayanagi": "src/workers/lfa-leaderboard-reward.worker.ts SEMBOL `REWARD_TABLE` — `{ rankStart: 26, rankEnd: 100 }` bandı tablonun en geniş kazanım şerididir. Zirve değil KATILIM kanıtı.",
+      "sure_dayanagi": "Haftalık cron `'0 0 * * 1'` (pazartesi 00:00 UTC) ⇒ en erken oyuncunun ilk haftasının sonunda.",
+      "egri": "Bir hafta. Beklemek değil KOŞMAK gerekir: tahtaya girmeden hafta geçmesi hiçbir şey açmaz.",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "satis": "satilmaz",
+      "guc_etkisi": "yok",
+      "skora_etkisi": "yok",
+      "stat": "yok",
+      "durum": "MUHURLU"
+    }
+  ],
+  "ucuncu_dizilim": {
+    "uretildi": false,
+    "sebep": "Adayın önerdiği kanal ('sezonun ÜCRETSİZ rayı') bugün KANITLANAMIYOR: SEASON_ENABLED'in prod durumu ölçülemedi. Bayrak arkasındaki bir kanal üçüncü dizilimi TAŞIYAMAZ — bugün üretilirse, bayrağın açıldığı gün tamamlanamayan bir vaat olur.",
+    "yeniden_acilma_kosulu": "SEASON_ENABLED prod'da AÇIK ölçüldüğü GÜN eklenir; ölçümün tarihi ve yöntemi bu alana yazılır. Önce değil.",
+    "asla_kosulu": "PREMIUM raydan ASLA. O an dizilim hafızası ödeyene ayrıcalık olurdu — 'erteleme kolaylığı satılamaz'ın kardeşi."
+  },
+  "metinler": {
+    "aciklama": "Anahtarlar `Footing.en.strings.pending` / `Footing.tr.strings.pending` ile BİREBİR. [K] = çevrilmez (doktrin damgası / mantra).",
+    "mantralar_K": [
+      {
+        "anahtar": "footing.mantra.wrote",
+        "EN": "YOU WROTE THIS.",
+        "not": "Anti-AutoDeploy tezi tek cümlede. Oyun senin yerine yazmadı."
+      },
+      {
+        "anahtar": "footing.mantra.remembers",
+        "EN": "A FOOTING REMEMBERS. IT DOES NOT LIFT.",
+        "not": "Çarpan-yok yasası tek cümlede. 'Lift' = kaldırmak/yükseltmek."
+      },
+      {
+        "anahtar": "footing.mantra.neverStands",
+        "EN": "THE GAME NEVER STANDS FOR YOU.",
+        "not": "Referansın 'Auto Deploy'una verilen cevap."
+      },
+      {
+        "anahtar": "footing.mantra.earned",
+        "EN": "THE MISSING PIECE IS EARNED.",
+        "not": "Boş yuvanın yönü: mağaza değil, kazanım."
+      }
+    ],
+    "cevrilenler": [
+      "footing.title",
+      "footing.empty.title",
+      "footing.empty.body",
+      "footing.locked.I",
+      "footing.locked.II",
+      "footing.locked.progress",
+      "footing.write",
+      "footing.write.hint",
+      "footing.set",
+      "footing.carry",
+      "footing.set.confirm.title",
+      "footing.set.confirm.body",
+      "footing.set.confirm.cta",
+      "footing.result.full",
+      "footing.result.partial",
+      "footing.piece.missing",
+      "footing.piece.missing.cta",
+      "footing.a11y.row",
+      "footing.a11y.locked",
+      "footing.a11y.missing"
+    ]
+  },
+  "lore": {
+    "aciklama": "TME tonu. Zorluk bir BEDEL değil bir MÜLKİYET KANITI. 'Sakinleştirme' dili YASAK — bu depoda o dil için nöbet var.",
+    "EN": [
+      "The road does not remember you. You remember the road.",
+      "Twenty-five chains is not a wall. It is the first place the game stops guessing who you are.",
+      "Six pieces. You set them every session, and every session the setting was forgotten. Not any more — because you wrote it down, not because the game watched you.",
+      "A footing carries nothing. No multiplier hides in it. What it carries is the fact that you stood here before, and you know how."
+    ],
+    "TR": [
+      "Yol seni hatırlamaz. Yolu sen hatırlarsın.",
+      "Yirmi beş zincir bir duvar değil. Oyunun kim olduğunu tahmin etmeyi bıraktığı ilk yer.",
+      "Altı parça. Her seans onları sen kuruyordun ve her seans kurduğun unutuluyordu. Artık değil — çünkü sen yazdın, oyun seni izlediği için değil.",
+      "Bir dizilim hiçbir şey taşımaz. İçinde saklı bir çarpan yok. Taşıdığı tek şey şu: buraya daha önce bastın ve nasıl bastığını biliyorsun."
+    ]
+  },
+  "hareket": {
+    "durum": "PARK-OLCUM",
+    "park_sebebi": "TABAN ALINDI VE KIRMIZI. `karne/perf-taban-2026-08-22/OLCUM.md` (BUILD: 360 · iPhone Air · Release · 69 örnek): min fps 107 (kapı ≥110 ✗) · hitch 30 sn ORTALAMASI medyan 14,5 ms/s (kapı ≤5 ms/s ✗). İki yarısıyla kırmızı bir tabanın üstüne ölçülmemiş görsel maliyet EKLENMEZ. Bu, bu deponun bugün üç ayrı kalemde verdiği aynı karardır.",
+    "taban_dayanagi": "karne/perf-taban-2026-08-22/OLCUM.md",
+    "taban_build": 360,
+    "sevk_edilen_hareket": "YOK — mühürlü çekirdekte tek bir animasyon satırı bulunmaz. Liste statik çizilir, 'set' onayı statik durum değişimidir. Nöbet bunu çiviler (Y11: çekirdekte `withAnimation(` = 0).",
+    "acilma_kosulu": "Kapı-1 iki yarısıyla YEŞİL ölçüldüğünde (min fps ≥110 VE hitch ORT ≤5 ms/s), aşağıdaki üç hareket 'önce/sonra' örnekleriyle iner. 'Sonra' bir sonraki oyun oturumunun OTOMATİK `perf_sample` örnekleridir — Reader'a yeniden okuma yaptırılmaz.",
+    "tasarlanan": [
+      {
+        "ad": "yuva-varisi",
+        "ne_zaman": "Dizilim listesi açıldığında satırlar sırayla belirir.",
+        "token": "RDLMotion.reveal",
+        "cagri_sekli": "RDLMotion.akici(RDLMotion.reveal) { … } + RDLMotion.staggerDelay(index)",
+        "yasak_sekil": "withAnimation(.easeInOut(duration: 0.22)) — Reduce Motion kapısını atlar, YAZILMAZ.",
+        "kare_butcesi_borcu": "ÖLÇÜLMEDİ. Tahmin yazılmadı: 'muhtemelen ucuz' bu deponun yasak listesindedir. Ölçüm reçetesi: build N ile 3 satırlı liste 60 sn açık, `perf_sample` min fps + hitch ms/s; aynı build'de liste kapalı kontrol koşusu. Fark 0,5 ms/s'yi aşarsa hareket düşer.",
+        "reduce_motion": "RDLMotion.honest travel=true ⇒ 0,12 sn çapraz geçiş. Boşluk DEĞİL: satırlar aynı sırada, aynı içerikle, aynı anda tam opaklıkta durur. Kademe gecikmesi 0'a iner (staggerDelay atlanır).",
+        "yasam_dongusu": "Tek atış (one-shot). `repeatForever` YOK ⇒ durdurulacak bir şey yok; yine de görünüm kaybolduğunda `onDisappear` ile index sıfırlanır, geri dönüşte kademe baştan başlar.",
+        "repeat_forever": false
+      },
+      {
+        "ad": "kuruldu-hali",
+        "ne_zaman": "Oyuncu SET dedikten sonra satır 'kurulu' durumuna geçer.",
+        "token": "RDLMotion.state",
+        "cagri_sekli": "RDLMotion.honest(RDLMotion.state, travel: false) — yalnız renk/opaklık, geometri DEĞİŞMEZ.",
+        "kare_butcesi_borcu": "ÖLÇÜLMEDİ. travel=false olduğu için Reduce Motion'da AYNEN kalır (HIG ayrımı) ve layout geçişi üretmez; ama 'üretmez' bir ARGÜMANDIR, ölçüm değildir. Park kuralı argümana değil sayıya bakar.",
+        "reduce_motion": "AYNEN KALIR — yol almayan (travel=false) animasyon HIG'e göre kısılmaz. Dürüst hâl: rozet rengi 140 ms'te oturur.",
+        "yasam_dongusu": "Tek atış. `repeatForever` YOK.",
+        "repeat_forever": false
+      },
+      {
+        "ad": "yuva-acildi-toreni",
+        "ne_zaman": "FOOTING II, haftalık tahtada ilk 100'e girildiği hafta açılır.",
+        "token": "PnLCelebrationOverlay grameri",
+        "host": "achievement",
+        "izole_ses": "yok",
+        "kural": "Yeni kutlama achievement host'una bağlanır; izole ses = gürültü (DOKUNULMAZ-2 + celebration routing hükmü). Overlay `omegatsuResult` gating'i taşır.",
+        "kare_butcesi_borcu": "ÖLÇÜLMEDİ ve bu en pahalı kalemdir (tören sınıfı, `RDLMotion.ceremony` 0,90 sn bandı). Ekran girişi başına EN FAZLA BİR tören yasası (RDL yasa 2) gereği, dizilim töreni bir başka törenle AYNI girişte çakışamaz — sıraya achievement host karar verir.",
+        "reduce_motion": "Tören animasyonu düşer; yerine statik kazanım kartı kalır — kart İÇERİĞİ aynıdır (ne açıldı, hangi kanaldan, hangi eşikle). Kutlamanın kaybı bilginin kaybı değildir.",
+        "yasam_dongusu": "Tek atış, host'un kuyruğunda. `repeatForever` YOK.",
+        "repeat_forever": false
+      }
+    ],
+    "lfa_temasi": "SIFIR. Tap zone'a jest EKLENMEZ (iki revert emsali). Drop kartı SLAM'ine ve tören zamanlamasına DOKUNULMAZ (YASAK-5)."
+  },
+  "ux": {
+    "yuzeyler": [
+      {
+        "ad": "LFA Core Settings",
+        "rota": "router.pushLFACoreSettings()",
+        "giris": "Activity → equipment slot 1 (LFA) → sayfanın TEPESİNDE tek satırlık dizilim şeridi.",
+        "dokunus_sayisi_giris": 2,
+        "durum": "MUHURLU — şerit henüz bağlanmadı; çekirdek kendi klasörü dışından çağrılmıyor."
+      },
+      {
+        "ad": "Crypto Equipment",
+        "rota": "router.pushCryptoEquipment()",
+        "giris": "Activity → equipment slot 3 (PRO) → sayfanın TEPESİNDE aynı şerit.",
+        "dokunus_sayisi_giris": 2,
+        "durum": "MUHURLU"
+      }
+    ],
+    "dokunuslar": {
+      "yaz": {
+        "sayi": 2,
+        "akis": "WRITE (1) → ad alanı dürüst varsayılanla açılır ('FOOTING I') → CONFIRM (1). Yazmak isteyen yazar; yazmayan varsayılanı onaylar.",
+        "not": "Ad alanı BOŞ doğmaz. Boş alan 'bir şey yapman lazım' der ve oyuncu ne yapacağını bilmez; dolu alan 'istersen değiştir' der."
+      },
+      "kur": {
+        "sayi_kisa_yol": 1,
+        "sayi_uzun_yol": 2,
+        "kural": "🔴 SESSİZ KAYIP KAPISI. SET tek dokunuştur — ANCAK üzerindeki mevcut dizilim YAZILI DEĞİLSE iki dokunuş olur: araya 'şu an üzerinde olan yazılı değil; kurarsan geri dönemezsin' onayı girer ve ne kaybedileceği ADIYLA listelenir. Yazılmamış bir emeği tek dokunuşla silmek ağırlık merdiveni #1'dir (para/hak SÖYLENMEDEN kaybediliyor).",
+        "not": "Bu bir sürtünme EKLEMESİ değil, bir kaybın SÖYLENMESİDİR. Yazılı dizilimin üstüne kurmak her zaman tek dokunuştur."
+      },
+      "tasi": {
+        "sayi": 2,
+        "akis": "CARRY OVER (1) → hedef alan seçimi (1). Aynı dizilim öbür alana (lfa ↔ crypto) taşınır; taşınamayan parça o alanda BOŞ yuva olur."
+      }
+    },
+    "bos_durum": {
+      "hic_yazilmamis": {
+        "EN": "NOTHING WRITTEN YET.",
+        "EN_govde": "Stand the way you stand. Then write it down.",
+        "TR": "HENÜZ HİÇBİR ŞEY YAZILMADI.",
+        "TR_govde": "Nasıl duruyorsan öyle dur. Sonra yaz."
+      },
+      "yuva_kilitli": {
+        "EN_I": "FOOTING I opens at 25 completed chains.",
+        "EN_II": "FOOTING II opens in the weekly top 100.",
+        "ilerleme": "Sayı SUNUCUDAN gelir (%d/%d). İstemci eşiği kendi hesaplamaz.",
+        "sahte_aciliyet": "YOK — geri sayım yok, 'son şans' yok, 'yakında' yok. Kilit cümlesi NE GEREKTİĞİNİ söyler, ne zaman biteceğini değil."
+      },
+      "parca_eksik": {
+        "EN": "EMPTY — this piece is gone.",
+        "EN_cta": "EARN IT IN LFA",
+        "TR": "BOŞ — bu parça artık sende değil.",
+        "TR_cta": "LFA'DA KAZAN",
+        "rota": "LFA'ya çıkar. MAĞAZAYA ÇIKMAZ. Bu satır bu sistemin en kolay ihlal edilecek yeridir ve nöbet onu ayrı bir yasayla çiviler."
+      },
+      "kismi_kurulum": {
+        "EN": "4 of 6 set. 2 berths left empty.",
+        "TR": "6 parçanın 4'ü kuruldu. 2 yuva boş kaldı.",
+        "kural": "Kısmi kurulum SESSİZ OLAMAZ. Kaç parça kuruldu, kaçı kurulamadı, hangileri — hepsi söylenir. 'Kuruldu' deyip 4/6 kurmak bir yalandır."
+      }
+    },
+    "erisilebilirlik": {
+      "hedef_alani_pt": 44,
+      "kural": "Her dizilim satırı ve her eylem düğmesi ≥44pt. Satır yüksekliği Dinamik Tip ile büyür, küçülmez.",
+      "voiceover": {
+        "satir": "DÜĞME der. Etiket NE OLACAĞINI söyler: 'Dizilimi kur, sabah dizilimi, altı parça, ikisi eksik' — 'sabah dizilimi' demekle yetinmez.",
+        "kilitli": "'Kilitli. I. dizilim 25 tamamlanmış zincirde açılır. Şu an 12.' — kilidin SEBEBİ ve MESAFESİ okunur.",
+        "eksik": "'Boş yuva. Bu parça artık sende değil. LFA'da kazan düğmesi.'",
+        "tap_jesti": "Tap jesti VoiceOver'a DÜĞME der (.isButton); dekoratif rozetler .isImage değil, gizlenir."
+      },
+      "dinamik_tip": "Sabit punto YAZILMAZ. Sayı şeridi (%d/%d) monospaced digit ile hizalanır ama punto ölçeklenir."
+    },
+    "kazanilan_vs_satin_alinan": {
+      "kazanilan_token": "brandGold",
+      "kazanilan_hex": "FFD700",
+      "satin_alinan_token": "YOK",
+      "kural": "Bu sistemde SATIN ALINAN HİÇBİR ŞEY YOKTUR ⇒ nötr karşılığı da yoktur. `brandGold` yalnız yuva-açıldı rozetinde kullanılır; satır gövdesi, ad metni ve eylem düğmeleri nötr kalır. Altın bir SÜS değil bir KANITTIR; her yere sürülürse kanıt olmaktan çıkar.",
+      "nobet": "Nöbet iki yönlü sınar: (a) `edinim=kazanilan` ⟺ `token=brandGold`; (b) `edinim=satin-alinan` olan kalem sayısı = 0."
+    }
+  },
+  "satis": {
+    "durum": "satilmaz",
+    "kapsam": "Ne yuva, ne yuva SAYISI, ne dizilimin KENDİSİ hiçbir para biriminde satılamaz — P1X dahil, Gold dahil.",
+    "uc_anayasa_satiri": [
+      "'erteleme kolaylığı satılamaz' — dizilim hafızası bir KOLAYLIK ürünüdür; ödeyene ayrıcalık olarak verilseydi streak-freeze ile aynı sınıfa düşerdi.",
+      "'KAZANILAN ve SATIN ALINAN asla aynı görsel dili paylaşmaz' — yuva rozeti brandGold kanıt dilinde kalır; mağazada hiçbir eşi doğmaz.",
+      "'pay-to-win yapısal imkânsız' — dizilim hiçbir çarpan/stat vermez; verseydi 'düzeni satın al, skoru al' kapısı açılırdı."
+    ],
+    "carpan_yok_inceligi": "DÜRÜST NOT: bir dizilimi KURMAK, crypto/3'teki klavyeyi yerine takar ve klavye kaldıraç verir (`leverage = keyboardLevel + 1`). Bu kaldıracı DİZİLİM vermez — kuşanma verir; dizilim yalnız oyuncunun kendi elleriyle zaten yapabileceği altı dokunuşu tekrarlar. Sınır keskindir ve nöbet onu çiviler: dizilim kaydında hiçbir çarpan/stat ALANI yoktur ⇒ olmayan alan yanlışlıkla doldurulamaz.",
+    "sahiplik_kapisi": "Dizilim yalnız oyuncunun O AN sahip olduğu parçaları kurabilir. Elden çıkmış parça kurulmaz, satın alma önerilmez, yuva BOŞ görünür."
+  },
+  "_kopyalanmayanlar": {
+    "auto_deploy": "Referansın 'oyun senin yerine en iyi dizilimi kurar' özelliği ALINMADI. Sebep tek cümlede: kendi dizilimini oyunun kurması ustalığın KANITINI siler. Bu sistemin tüm tezi oyuncunun yazması üzerine kuruludur; oyun yazarsa yazılacak bir şey kalmaz.",
+    "satilabilir_slot": "Referansta slot sayısı satılabilir bir kalemdir (30 ekranın 18'i kısmen kilitli, 1'i doğrudan ödeme arkası). ALINMADI. Yuva satılmaz; kazanılır.",
+    "preset_kolayligi": "Referansta preset bir KOLAYLIK ÜRÜNÜDÜR — ödeyen daha hızlı hazırlanır. ALINMADI: kolaylık satılırsa zorluk satılmış olur, ve zorluk bu oyunda gece bekçisidir.",
+    "ozel_isimler": "Referansın hiçbir özel ismi (karakter · şehir · hamle · ikonografi) taşınmadı. Alınan şey yalnız MEKANİZMA'dır: 'kombinasyonun kendisi adlandırılabilir bir nesnedir'. Ad, eşik, kanal, ton, görsel dil — hepsi bu evrenin kendi ölçümlerinden doğdu.",
+    "oneri_motoru": "Referansın 'önerilen dizilim' rozeti ALINMADI — oyunun 'şunu kur' demesi, Auto Deploy'un yumuşak hâlidir."
+  },
+  "_kalan": {
+    "ucuncu_dizilim": "ÜRETİLMEDİ — SEASON_ENABLED prod ölçümü bekliyor (bkz. `ucuncu_dizilim`).",
+    "hareket": "PARK-OLCUM — kapı-1 iki yarısıyla yeşile dönene kadar sevk edilmez.",
+    "sunucu_sayaci": "`footingChainCount` SÖZLEŞME olarak yazıldı, KOD olarak yazılmadı: sunucuda yeni kolon migration ister ve bu tur commit atmıyor. Sözleşmenin dayandığı her çapa nöbetle çivilendi; kolon açıldığı gün nöbet ADIYLA kontrol eder.",
+    "yuzey_baglama": "Şerit iki sayfaya BAĞLANMADI (mühür). Bağlanma üç adımdır ve üçü de bu dosyanın DIŞINDADIR: (1) sunucu sayaç + eşik hükmü, (2) iki sayfaya şerit, (3) mührün kaldırılması."
+  }
+}

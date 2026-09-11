@@ -1,0 +1,354 @@
+{
+  "sistem": "kayit-salonu",
+  "ad_EN": "THE RECORD HALL",
+  "ad_TR_govde": "kayıt salonu",
+  "surum": "1",
+  "tarih": "2026-09-10",
+  "kanon": "CryptoH1/CryptoHighwayServer/src/content/kayit-salonu/kayit-salonu.icerik.ts (sunucu hattı, aynı gün) — bu dosya o bildirimin iOS AYNASIDIR: adlar · katmanlar · alanlar · eşikler · metinler ORADAN alındı, ikinci bir ad üretilmedi (T18 dersi: tek mekaniğe iki ad, iki mekanik gibi okunur).",
+  "ilke": "Yenilgi veriye çevrilir: oyuncu bir sonraki denemeye tahminle değil KANITLA girer — ve o kanıt zaten ölçülmüş olanın sahibine geri verilmesidir.",
+  "yuzey": "Profile › Record Hall (Profile satırı, 1 dokunuş) — ⚠ kardeş hat sınırı için `komsu_hat` bölümüne bak",
+
+  "_kanal_kumesi": {
+    "aciklama": "KAPALI KÜME. Bu dosyadaki her içerik kalemi buradan BİR kanal adı taşır (Y1). Her kanalın kanıtı VARLIK değil ROL sorgusudur (Y2): çağrı/montaj/kolon olarak sunucu deposunda aranır. Üçü de CANLI ve BAYRAKSIZ (app.ts: /leaderboards ve /lfa mount satırlarında bayrak NOTU yok; evaluateFlagsForUser lfa/ ve leaderboard/ altında 0 isabet).",
+    "omegatsu-zinciri": "src/features/lfa/lfa.socket.ts → LFALeaderboardService.updateRank(userId, finalState.score, finalState.peak_aps) — koşu olayı; salon bu olayın ALTINCI tüketicisidir, yeni tetik YOK",
+    "streak": "src/features/lfa/lfa.socket.ts → recordActivity(userId, 'EXECUTE', peakAps) — gün satırının birimi (UTC gün, isFirstChainOfDay)",
+    "gunluk-zincir": "src/features/daily-challenge/daily-challenge.service.ts → bugunkuZincir(progress) — ikinci geçişin ölçüsü (bugünün zinciri; dünün sayısı bugüne sayılmaz)",
+    "dusus": "src/features/leverage/activeMission/activeMission.service.ts → yuksekSuIsaretiYaz(userId, 'ceremony.firstFall', '1', 'server') — gerçek LIQUIDATION kapanışında, sunucu otoritesiyle; dosyayı takvim değil DÜŞÜŞ açar"
+  },
+
+  "mantralar": [
+    {
+      "id": "recordhall.mantra",
+      "EN": "Bring the file, not the feeling. — The Reader",
+      "mantra_id": "kiroku",
+      "earnedBy": "your first sealed lesson",
+      "kanal": "dusus",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "durum": "PARK-UC",
+      "yuzey": null,
+      "not": "Doktrin damgası — EN kanonik, TR'ye çevrilmez ([K-BLOK], MantraVault.earnable kanonu: ustanın sesi tek dilde konuşur). MantraVault.swift'e eklenmesi, kilidini açan olayın (ilk LESSON TAKEN) CANLI olmasını ister; o olay `saf_cekirdek`te türetiliyor ama çağıranı (yüzey) henüz yok ⇒ PARK-UC, yüzey null (Y4: ölü varış yok)."
+    }
+  ],
+
+  "katmanlar": [
+    {
+      "kimlik": "ROW",
+      "sira": 1,
+      "id": "recordhall.layer.row",
+      "ad_EN": "THE ROW",
+      "ad_TR": "SATIR",
+      "kanal": "omegatsu-zinciri",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "ucretli": false,
+      "kilitli": false,
+      "kirpilir": false,
+      "bulanik": false,
+      "saklamaPenceresiGun": null,
+      "birim": "Bir Omegatsu = bir zincir = bir satır (lfa.redis.ts: skor yeni fazda sıfırlanır ⇒ LFAScoreEntry.score o zincirin çiğ tık sayısıdır). Ekranda satırlar UTC GÜNE göre gruplanır (streak kanalının birimi); gün satırı açılınca zincir satırları görünür.",
+      "bosDurumAnahtari": "recordhall.rows.empty.title",
+      "durum": "PARK-UC",
+      "yuzey": null,
+      "parkSebebi": "Masa kurulu, sofra hiç açılmamış: LFAScoreEntry tablosunu bugün YAZAN ve OKUYAN sıfır satır (kapsam: tüm src/ + prisma/, node_modules hariç; yöntem: grep -rniE 'lfascoreentry|lfa_score_entry' → şema + migration SQL dışında 0). Yazıcı (lfa-score kuyruğu tüketicisi) ve salt-okur uç sunucu hattının işidir; uç doğmadan bu katman ekrana konursa oyuncu boş bir duvara varır (Y4)."
+    },
+    {
+      "kimlik": "FALL_FILE",
+      "sira": 2,
+      "id": "recordhall.layer.fallFile",
+      "ad_EN": "THE FALL FILE",
+      "ad_TR": "DÜŞÜŞ DOSYASI",
+      "kanal": "dusus",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "ucretli": false,
+      "kilitli": false,
+      "kirpilir": false,
+      "bulanik": false,
+      "saklamaPenceresiGun": null,
+      "birim": "Bir gerçek LIQUIDATION kapanışı = bir dosya. Veri BUGÜN çekilebilir: GET /active-intel?status==CLOSED (activeMission.service.ts süzgeci: çağıran status'ü açıkça verirse varsayılan OPEN devre dışı — kardeş THE RECKONING paketinin ölçtüğü rol).",
+      "bosDurumAnahtari": "recordhall.file.empty.title",
+      "durum": "CANLI-VERI",
+      "yuzey": "Profile › Record Hall › row file — ⚠ İKİZ EKRAN YASAK: aynı Profile altında THE RECKONING (dusus-defteri) aynı ActiveMission satırının dosyasını zaten çiziyor; ana oturum TEK dosya ekranı seçer (bkz. komsu_hat). Bu katmanın alan etiketleri sunucu kanonundan gelir."
+    },
+    {
+      "kimlik": "PATTERN",
+      "sira": 3,
+      "id": "recordhall.layer.pattern",
+      "ad_EN": "THE PATTERN",
+      "ad_TR": "DESEN",
+      "kanal": "dusus",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "ucretli": false,
+      "kilitli": false,
+      "kirpilir": false,
+      "bulanik": false,
+      "saklamaPenceresiGun": null,
+      "birim": "Yedi dosya bir desen eder (yedi satırdan az veriyle 'desen' demek uydurma iddiadır — feedback_ham_sayi_yaniltir). Desen yalnız SAKLANAN kolonlardan okunur; hedefli seans bir ATAMA'dır, mekanik değişikliği değil; seans kapanınca LESSON TAKEN mührü basılır.",
+      "bosDurumAnahtari": "recordhall.pattern.empty.files.title",
+      "durum": "CANLI-VERI",
+      "yuzey": "Profile › Record Hall › PATTERN — saf çekirdek `RecordHallReading.swift` deseni ve mührü ÇAĞIRAN bağlanınca türetir (yeni depolama YOK: mühür kapanmış satırların saf fonksiyonudur)"
+    },
+    {
+      "kimlik": "SECOND_PASS",
+      "sira": 4,
+      "id": "recordhall.layer.secondPass",
+      "ad_EN": "SECOND PASS",
+      "ad_TR": "İKİNCİ GEÇİŞ",
+      "kanal": "gunluk-zincir",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "ucretli": false,
+      "kilitli": false,
+      "kirpilir": false,
+      "bulanik": false,
+      "saklamaPenceresiGun": null,
+      "birim": "Bitmiş bir gün (o günün zinciri ≥ o günün hedefi) yeniden koşulur; hedefin üstündeki her zincir İKİNCİ GEÇİŞ satırıdır. Ödül TEKRARLANMAZ: daily-challenge.service.ts claimRedisKey + SET NX gün+oyuncu başına TEK claim (yapısal kilit). Kazanılan şey sıralama satırı, kayıt ve mantra havuzudur.",
+      "bosDurumAnahtari": "recordhall.secondPass.empty.title",
+      "durum": "PARK-UC",
+      "yuzey": null,
+      "parkSebebi": "İki eksik uç: (1) satırlar ROW katmanıyla aynı masadan gelir (o masa okunmuyor); (2) o günün hedef zinciri sunucunun getModifierForDate(dayKey % 7) rotasyonudur ve iOS onu YENİDEN HESAPLAMAZ — aynı gerçeğin iki kopyası bu deponun defalarca ödediği kusur sınıfı. Hedef, satırla birlikte sunucudan gelmelidir; saf çekirdek hedefi GİRDİ olarak alır, üretmez."
+    }
+  ],
+
+  "satir_alanlari": [
+    { "kimlik": "tarih", "etiket_EN": "DATE", "etiket_TR": "TARİH", "kaynak": "LFAScoreEntry.scoredAt", "durum": "ARSIVDE", "parkSebebi": null, "kanal": "omegatsu-zinciri" },
+    { "kimlik": "skor", "etiket_EN": "SCORE", "etiket_TR": "SKOR", "kaynak": "LFAScoreEntry.score", "durum": "ARSIVDE", "parkSebebi": null, "kanal": "omegatsu-zinciri" },
+    { "kimlik": "tepe-aps", "etiket_EN": "PEAK APS", "etiket_TR": "TEPE APS", "kaynak": "LFAScoreEntry.mr", "durum": "ARSIVDE", "parkSebebi": null, "kanal": "omegatsu-zinciri" },
+    { "kimlik": "tepe-zincir", "etiket_EN": "PEAK CHAIN", "etiket_TR": "TEPE ZİNCİR", "kaynak": null, "durum": "PARK-SEMA", "parkSebebi": "Koşunun tepe combo'su yalnız kuyruk yükünde (leaderboardQueue 'lfa-score' payload.peakCombo) ve tüm-zamanlar yüksek-su işaretinde (UserRecord lfa.peakCombo) yaşıyor; koşu BAŞINA kolon YOK. Yazmak LFAScoreEntry'ye yeni kolon = MIGRATION demektir; bildirimin sözü 'yeni migration yok'.", "kanal": "omegatsu-zinciri" },
+    { "kimlik": "drop", "etiket_EN": "DROP", "etiket_TR": "DÜŞEN", "kaynak": null, "durum": "PARK-SEMA", "parkSebebi": "O koşuda düşen parça UserItem'da upsert ile birikir (lfa.drop.ts quantity increment); hangi KOŞUYA ait olduğu hiçbir yerde tutulmaz. Zaman damgasıyla eşleştirmek bir TAHMİNDİR ve tahmin bir kayıt satırında kanıt kılığına girer.", "kanal": "omegatsu-zinciri" },
+    { "kimlik": "gunun-mantrasi", "etiket_EN": "MANTRA OF THE DAY", "etiket_TR": "GÜNÜN MANTRASI", "kaynak": null, "durum": "PARK-SEMA", "parkSebebi": "Mantra havuzu iOS'ta UserDefaults ile yaşıyor (MantraVault); o gün hangi mantrayla oynandığı sunucuda HİÇ kayıtlı değil — istemci yereli sunucu kaydı gibi gösterilirse ikinci cihazda satır yalan söyler. ⚠ AD: sunucu bildirimi bu alana 'VOW OF THE DAY' dedi; iOS aynası MANTRA der — ölçüldü (anteroom paketi, 2026-09-10): vow/oath/sworn bu oyunda ZATEN doktrin hattı kuşanmak demek (CharacterHeroCard.swift:99 · SideMenuView.swift:88 · dojo.home.unsworn.*). Alan park; oyuncu bugün iki adı da görmüyor; ana oturum tekilleştirir.", "kanal": "omegatsu-zinciri" }
+  ],
+
+  "dosya_alanlari": [
+    { "kimlik": "giris", "etiket_EN": "ENTRY", "etiket_TR": "GİRİŞ", "kaynak": "ActiveMission.deploymentIndex", "durum": "ARSIVDE", "parkSebebi": null, "kanal": "dusus" },
+    { "kimlik": "likidasyon-cizgisi", "etiket_EN": "LIQUIDATION LINE", "etiket_TR": "LİKİDASYON ÇİZGİSİ", "kaynak": "ActiveMission.failureThreshold", "durum": "ARSIVDE", "parkSebebi": null, "kanal": "dusus" },
+    { "kimlik": "hedef", "etiket_EN": "YOUR TARGET", "etiket_TR": "HEDEFİN", "kaynak": "ActiveMission.takeProfit", "durum": "ARSIVDE", "parkSebebi": null, "kanal": "dusus" },
+    { "kimlik": "cizgi", "etiket_EN": "YOUR LINE", "etiket_TR": "ÇİZGİN", "kaynak": "ActiveMission.stopLoss", "durum": "ARSIVDE", "parkSebebi": null, "kanal": "dusus" },
+    { "kimlik": "kapanis", "etiket_EN": "THE TICK THAT CLOSED IT", "etiket_TR": "KAPATAN TICK", "kaynak": "ActiveMission.closePrice", "durum": "ARSIVDE", "parkSebebi": null, "kanal": "dusus" },
+    { "kimlik": "kapanis-sebebi", "etiket_EN": "HOW IT ENDED", "etiket_TR": "NASIL BİTTİ", "kaynak": "ActiveMission.closeReason", "durum": "ARSIVDE", "parkSebebi": null, "kanal": "dusus" },
+    { "kimlik": "acilis-ani", "etiket_EN": "OPENED", "etiket_TR": "AÇILIŞ", "kaynak": "ActiveMission.openedAt", "durum": "ARSIVDE", "parkSebebi": null, "kanal": "dusus" },
+    { "kimlik": "kapanis-ani", "etiket_EN": "CLOSED", "etiket_TR": "KAPANIŞ", "kaynak": "ActiveMission.closedAt", "durum": "ARSIVDE", "parkSebebi": null, "kanal": "dusus" },
+    { "kimlik": "el-agirligi", "etiket_EN": "POWER", "etiket_TR": "GÜÇ", "kaynak": "ActiveMission.powerMultiplier", "durum": "ARSIVDE", "parkSebebi": null, "kanal": "dusus" },
+    { "kimlik": "sembol", "etiket_EN": "PAIR", "etiket_TR": "PARİTE", "kaynak": "ActiveMission.symbol", "durum": "ARSIVDE", "parkSebebi": null, "kanal": "dusus" },
+    { "kimlik": "fiyat-yolu", "etiket_EN": "PRICE PATH", "etiket_TR": "FİYAT YOLU", "kaynak": null, "durum": "PARK-KAYNAK", "parkSebebi": "Pozisyonun açık kaldığı aralıkta BTC/ETH/SOL fiyat serisi hiçbir yerde SAKLANMIYOR (kapsam prisma/schema.prisma, yöntem model-adı taraması Candle|PriceHistory|Kline|PriceTick|MarketPrice|PriceSnapshot|Ohlc → 0). Tek OHLC ucu getOHLCData oyun-içi pazar takaslarından mum üretir, kripto fiyatı değildir. Alakasız bir seriyi 'senin kaybın' diye çizmek dosyanın tek işini (kanıt olmak) yok eder. Çizilmez; sayılar ve mesafeler durur.", "kanal": "dusus" }
+  ],
+
+  "desenler": [
+    {
+      "kimlik": "cizgisiz", "id": "recordhall.pattern.noLine", "ad_EN": "NO LINE", "ad_TR": "ÇİZGİSİZ",
+      "olcut": ["ActiveMission.stopLoss", "ActiveMission.closeReason"],
+      "okuma_kurali": "Yedi dosyanın ÇOĞUNLUĞUNDA (4+) stopLoss null. Çoğunluk bir SKILL kararıdır (Reader veto): 'yedisinde de' deseni imkânsız kılar, 'birinde bile' hikâyeye döner.",
+      "seans_EN": "Next position: set the line before you set the size.",
+      "muhur_kurali": "Atamadan sonra AÇILAN ilk pozisyonda stopLoss != null ⇒ LESSON TAKEN; değilse seans bir sonraki pozisyona taşınır (deneme sayısı kayda geçer).",
+      "kanal": "dusus", "edinim": "kazanilan", "token": "brandGold", "durum": "CANLI-VERI", "yuzey": "Profile › Record Hall › PATTERN"
+    },
+    {
+      "kimlik": "hedefsiz", "id": "recordhall.pattern.noTarget", "ad_EN": "NO TARGET", "ad_TR": "HEDEFSİZ",
+      "olcut": ["ActiveMission.takeProfit", "ActiveMission.closeReason"],
+      "okuma_kurali": "Yedi dosyanın çoğunluğunda takeProfit null.",
+      "seans_EN": "Next position: name the exit price out loud before you enter.",
+      "muhur_kurali": "Atamadan sonra açılan ilk pozisyonda takeProfit != null ⇒ LESSON TAKEN.",
+      "kanal": "dusus", "edinim": "kazanilan", "token": "brandGold", "durum": "CANLI-VERI", "yuzey": "Profile › Record Hall › PATTERN"
+    },
+    {
+      "kimlik": "uzun-tutus", "id": "recordhall.pattern.heldTooLong", "ad_EN": "HELD TOO LONG", "ad_TR": "UZUN TUTUŞ",
+      "olcut": ["ActiveMission.openedAt", "ActiveMission.closedAt", "ActiveMission.closeReason"],
+      "okuma_kurali": "Düşüşlerin medyan açık süresi, LIQUIDATION olmayan kapanışların medyan açık süresinden BÜYÜK. Kıyas kapanışı yoksa desen OKUNMAZ (nil) — kıyassız iddia uydurmadır.",
+      "seans_EN": "One position today. Close it at your line, early or not at all.",
+      "muhur_kurali": "Atamadan sonra açılan ilk pozisyon LIQUIDATION DIŞI bir sebeple kapanır (STOP_LOSS/TAKE_PROFIT = çizgide, MANUAL = erken) ⇒ LESSON TAKEN. Pozisyon hâlâ açıksa seans AÇIK kalır.",
+      "kanal": "dusus", "edinim": "kazanilan", "token": "brandGold", "durum": "CANLI-VERI", "yuzey": "Profile › Record Hall › PATTERN"
+    },
+    {
+      "kimlik": "agir-el", "id": "recordhall.pattern.heavyHand", "ad_EN": "HEAVY HAND", "ad_TR": "AĞIR EL",
+      "olcut": ["ActiveMission.powerMultiplier", "ActiveMission.closeReason"],
+      "okuma_kurali": "Düşüşlerin medyan powerMultiplier'ı, LIQUIDATION olmayan kapanışların medyanından BÜYÜK. Kıyas kapanışı yoksa desen okunmaz.",
+      "seans_EN": "Next three positions: the same power on all three. Any power. The same one.",
+      "muhur_kurali": "Atamadan sonra açılan ilk ÜÇ pozisyon aynı powerMultiplier'ı taşır ⇒ LESSON TAKEN (üçüncü pozisyonun açılışında). Üçlü bozulursa pencere bir sonraki pozisyondan yeniden başlar.",
+      "kanal": "dusus", "edinim": "kazanilan", "token": "brandGold", "durum": "CANLI-VERI", "yuzey": "Profile › Record Hall › PATTERN"
+    },
+    {
+      "kimlik": "ayni-parite", "id": "recordhall.pattern.samePair", "ad_EN": "SAME PAIR", "ad_TR": "AYNI PARİTE",
+      "olcut": ["ActiveMission.symbol", "ActiveMission.closeReason"],
+      "okuma_kurali": "Tek bir parite yedi dosyanın çoğunluğunu taşır VE bu dosyalar en az İKİ ayrı UTC güne yayılır ('farklı günler, aynı parite').",
+      "seans_EN": "Next session: any pair but that one.",
+      "muhur_kurali": "Atamadan sonra açılan ilk pozisyonun paritesi o parite DEĞİL ⇒ LESSON TAKEN.",
+      "kanal": "dusus", "edinim": "kazanilan", "token": "brandGold", "durum": "CANLI-VERI", "yuzey": "Profile › Record Hall › PATTERN"
+    },
+    {
+      "kimlik": "dar-cizgi", "id": "recordhall.pattern.lineTooClose", "ad_EN": "LINE TOO CLOSE", "ad_TR": "ÇİZGİ ÇOK YAKIN",
+      "olcut": ["ActiveMission.stopLoss", "ActiveMission.deploymentIndex", "ActiveMission.failureThreshold"],
+      "okuma_kurali": "PARK — 'sıradan gürültü' bandı için YAYINLANMIŞ bir sayı yok. Ölçüldü: tp-sl.band.ts stop ODASINI (100/kaldıraç) ve dar bant eşiğini (TpSlBand.isNarrow: oda < %0,5) tanımlar — ikisi de odanın tamamı hakkındadır, çizginin girişe uzaklığı hakkında değil; ReckoningCore.thinRoomTrigger (%2) giriş↔likidasyon mesafesidir. Uydurma bir kesir ('odanın çeyreği') koymak eşik uydurmaktır.",
+      "seans_EN": "Next position: put the line where being wrong would actually mean something.",
+      "muhur_kurali": "PARK — okuma kuralı olmayan desenin mührü de olmaz.",
+      "kanal": "dusus", "edinim": "kazanilan", "token": "brandGold", "durum": "PARK-OLCU", "yuzey": null
+    }
+  ],
+
+  "muhur": {
+    "kimlik": "LESSON_TAKEN",
+    "ad_EN": "LESSON TAKEN",
+    "ad_TR": "DERS ALINDI",
+    "odulOder": false,
+    "p1xBasar": false,
+    "geriAlinir": false,
+    "token": "brandGold",
+    "edinim": "kazanilan",
+    "kanal": "dusus",
+    "depolama": "YOK — mühür KAPANMIŞ satırların saf fonksiyonudur (RecordHallReading.swift). Yeni kolon, UserDefaults, REKOR_ANAHTARLARI genişletmesi yok ⇒ ikinci cihazda AYNI mühür türer (mülk taşınabilir), ve geri alınamazlık bir söz değil YAPIDIR: fonksiyon yalnız atamadan sonraki İLK pencereye bakar, sonraki bir düşüş onu değiştiremez.",
+    "not": "Mühür bir DURUM değişimidir, tören değil (RDLMotion.state). Kutlama istenirse achievement host'a bağlanır; bu yüzeyde izole overlay/ses AÇILMAZ."
+  },
+
+  "ikinci_gecis": {
+    "odulOder": false,
+    "p1xBasar": false,
+    "siralamayaGirer": true,
+    "kilitDosyasi": "src/features/daily-challenge/daily-challenge.service.ts",
+    "kilitSembolu": "claimRedisKey",
+    "kilitKalibi": "NX: true",
+    "hedef_kaynagi": "SUNUCU (getModifierForDate → targetScore). iOS rotasyonu KOPYALAMAZ; saf çekirdek hedefi girdi olarak alır (hedef yoksa 'bilinmiyor' der, hesaplamaz)."
+  },
+
+  "esikler": [
+    { "kimlik": "ilk-satir", "olcu": "ZINCIR", "deger": 1, "acilan": "THE ROW", "dayanak": "mission.progress.service.ts isFirstChainOfDay ilk EXECUTE'ta true olur; salon BOŞ DOĞMAZ, ilk zincirde (~4 sn oyun) bir satırı olur." },
+    { "kimlik": "mantra-1", "olcu": "ZINCIR", "deger": 10, "acilan": "MANTRA FIELD (first)", "dayanak": "MantraVault.earnable zanshin, earnedBy '10 Omegatsu chains' — ~37 sn temiz oyun, yani İLK OTURUM." },
+    { "kimlik": "mantra-2", "olcu": "ZINCIR", "deger": 25, "acilan": "MANTRA FIELD (second)", "dayanak": "MantraVault.earnable enso, earnedBy '25 Omegatsu chains' — ~1,5 dk." },
+    { "kimlik": "dusus-dosyasi", "olcu": "OLAY", "deger": null, "acilan": "THE FALL FILE", "dayanak": "activeMission.service.ts yuksekSuIsaretiYaz(userId, 'ceremony.firstFall', '1', 'server') gerçek LIQUIDATION kapanışında ZATEN yazılıyor; YENİ EŞİK YOK. Kaçıncı gün olduğu oyuncuya göre değişir ve DEĞİŞMESİ doğrudur: dosyayı takvim değil DÜŞÜŞ açar." },
+    { "kimlik": "desen", "olcu": "GUN", "deger": 7, "acilan": "THE PATTERN + targeted session", "dayanak": "MantraVault.earnable ember, earnedBy 'a 7-day return streak', metni birebir 'Track the pain. Ask again: HOW?' — kayıp deseni okumanın kendisi. Ayrıca yedi DOSYA gerekir (bos-desen metni)." },
+    { "kimlik": "duvar", "olcu": "GUN", "deger": 30, "acilan": "THE WALL (full hall)", "dayanak": "MantraVault.earnable certainty, earnedBy 'a 30-day return streak'." }
+  ],
+  "taban_olcu": {
+    "zincirAltSinirSn": 3.7,
+    "dayanakDosyasi": "src/features/daily-challenge/daily-challenge.config.ts",
+    "kiyas": "Günlük meydan okuma hedefleri 50-100 zincir (3-6 dk); salonun ilk üç eşiği günlük hedefin ÇOK ALTINDA — oyuncu salonu kazanmak için fazladan hiçbir şey yapmıyor, zaten yaptığı şeyin kaydını alıyor."
+  },
+
+  "satis": {
+    "hukum": "SATILMAZ. İstisna ARANMADI.",
+    "satilir": false,
+    "kirpilipSatilir": false,
+    "saklamaPenceresiGun": null,
+    "kilitliKatmanSayisi": 0,
+    "miras": "src/features/user/user-record.service.ts başlığı: 'EKONOMİYE DOKUNMAZ… Rekor satılmaz, rekorla ödül verilmez (para etiği).' Salon o tablonun oturduğu yere oturur ve kuralı miras alır.",
+    "gerekce": [
+      "(a) kardeş kural canlı — MantraVault.swift başlığı: mantralar ASLA satılmaz, yalnız deterministik kazanım",
+      "(b) zorluk satılamaz/gizlenemez — kaybın kaydı zorluğun görünür hâlidir; kısaltılıp 'tamamını aç' diye satılamaz",
+      "(c) ağırlık merdiveni 1. basamak — 'neden düştüğünü' bir ödeme kapısının ardına koymak SESSİZ KAYIPtır; dört katman da ücretsiz"
+    ],
+    "money_in": "DOLAYLI ve dürüstçe öyle etiketleniyor: bu bir SATIŞ değil TUTUNDURMA kalemidir (Gelir = … × Tekrar). Yenilgiyi kanıta çeviren oyuncu ertesi gün geri gelir. Bu kalem tek başına gelir açmaz; bunu 'para kapısına bağ' diye şişirmek iddia doğruluğu ihlali olurdu."
+  },
+
+  "hareket": [
+    {
+      "kimlik": "satir-varisi", "yuzey": "Record Hall › rows / files",
+      "rdlYolu": "RDLMotion.honest(RDLMotion.reveal.delay(RDLMotion.staggerDelay(indeks)))",
+      "durum": "CANLI", "olculdu": false,
+      "dayanak": "EMSAL: canlı SicilKaidesi.swift varışının BİREBİR aynısı — yalnız opaklık + 6pt kayma (compositor tarafı; layout/text yeniden ölçümü tetiklemez), kademe tavanı 6 × 0.035 = 210 ms, tek atış. Yeni bir per-frame iş sınıfı EKLENMİYOR ⇒ 8,33 ms bütçesine eklenen kalem, aynı ekranda zaten kabul edilmiş kurulumun yükü kadardır. Cihaz ölçümü YOK ⇒ bu satır bir ölçüm iddiası DEĞİL, bir yeniden-kullanım iddiasıdır.",
+      "reduceMotionHali": "Kayma SIFIRLANIR (offset 0), opaklık kalır, süre honest() kapısında 120 ms'e iner. Oyuncu boşluk görmez: satırlar yerinde ve okunur gelir.",
+      "yasamDongusu": "onAppear tek atış (varildi = true); onDisappear'da bayrak sıfırlanır. repeatForever YOK ⇒ durdurulacak süreklilik yok.",
+      "repeatForever": false, "timelineViewVeyaCanvas": false, "izoleSes": false
+    },
+    {
+      "kimlik": "dosya-acilisi", "yuzey": "Record Hall › row → fall file",
+      "rdlYolu": "RDLMotion.akici(RDLMotion.panel)",
+      "durum": "CANLI", "olculdu": false,
+      "dayanak": "EMSAL: RDLMotion.panel (spring 0.34/0.86) bu depodaki her çekmece/panel girişinin kanonik yoludur; dosya bir panel açılışıdır, yeni bir sınıf değil.",
+      "reduceMotionHali": "Panel kayması 120 ms çapraz geçişe iner; dosya aynı içerikle anında yerinde durur.",
+      "yasamDongusu": "Sunum kapanınca state ile birlikte biter; süreklilik yok.",
+      "repeatForever": false, "timelineViewVeyaCanvas": false, "izoleSes": false
+    },
+    {
+      "kimlik": "muhur-basimi", "yuzey": "Record Hall › PATTERN › LESSON TAKEN",
+      "rdlYolu": "RDLMotion.akici(RDLMotion.state)",
+      "durum": "CANLI", "olculdu": false,
+      "dayanak": "EMSAL: RDLMotion.state (0.14 s, yalnız renk+opaklık, travel YOK) — mühür bir DURUM değişimidir, tören değil. HIG ayrımı: travel olmayan hareket Reduce Motion'da kısaltılmaz.",
+      "reduceMotionHali": "Renk geçişi anında olur; mühür yerinde belirir. Kayma zaten yok.",
+      "yasamDongusu": "Tek atış; mühür kalıcı bir durumdur, animasyon değildir.",
+      "repeatForever": false, "timelineViewVeyaCanvas": false, "izoleSes": false
+    },
+    {
+      "kimlik": "fiyat-yolu-cizimi", "yuzey": "Record Hall › fall file › price path",
+      "rdlYolu": null,
+      "durum": "PARK-OLCUM", "olculdu": false,
+      "dayanak": "İKİ KEZ PARK: (1) KAYNAK yok — fiyat serisi saklanmıyor (dosya_alanlari/fiyat-yolu). (2) MALİYET ölçülmedi — bir çizim yüzeyi (Canvas/Path) bu depoda kare bütçesi ölçülmemiş YENİ bir sınıftır ve 'muhtemelen ucuz' bu deponun yasak listesindedir.",
+      "reduceMotionHali": "Park. Dosyada çizim yerine sayılar ve mesafeler durur — parkta bile oyuncu boşluk görmez, dosya eksiksiz okunur.",
+      "yasamDongusu": "Yok (park).",
+      "repeatForever": false, "timelineViewVeyaCanvas": false, "izoleSes": false
+    }
+  ],
+  "kutlama": "YOK. Salonda tören tetiklenmez; LESSON TAKEN bir durum değişimidir. Kutlama grameri istenirse PnLCelebrationOverlay DNA'sı kanondur ve achievement host'a bağlanır (NotificationCenter .achievementUnlocked) — izole ses gürültüdür. Tap zone'a SIFIR temas; LFA'nın içine SIFIR dokunuş.",
+
+  "ux": {
+    "yuzey": "Profile › Record Hall (Profile satırı, ProfileItem deseni — KazanimSicili satırıyla aynı gramer). İçeride üç bant: PATTERN (canlı) · FALL FILE kapısı (canlı, tek dosya ekranı) · ROW ve SECOND PASS (park — çizilmez, çünkü ölü varış yok).",
+    "dokunus": [
+      { "katman": "ROW", "yol": "Profile › Record Hall › day", "dokunusSayisi": 2, "hedefAlaniPt": 44, "voiceOverRolu": "DÜĞME" },
+      { "katman": "FALL_FILE", "yol": "Profile › Record Hall › row file", "dokunusSayisi": 2, "hedefAlaniPt": 44, "voiceOverRolu": "DÜĞME" },
+      { "katman": "PATTERN", "yol": "Profile › Record Hall › PATTERN", "dokunusSayisi": 1, "hedefAlaniPt": 44, "voiceOverRolu": "DÜĞME" },
+      { "katman": "SECOND_PASS", "yol": "Profile › Record Hall › day › SECOND PASS", "dokunusSayisi": 2, "hedefAlaniPt": 44, "voiceOverRolu": "DÜĞME" }
+    ],
+    "bos_durum_kurali": "Çıplak 'yok' YASAK: her boş durum neyin doldurduğunu söyler, özür dilemez, teselli etmez. Sayaç sıfırken RAKAM değil KELİME (ZeroLaw: NOT YET / UNMEASURED — 'UNSEALED' bu yüzeyde ASLA: salon 'sealed lesson' der (mühür A anlamı) ve A ile C aynı ekranda buluşamaz).",
+    "kilit_dili": "Kilitli kapı 'LOCKED' demez, kalan mesafeyi söyler: '%d OF 7 FILES' · '%d OF 7 DAYS'. Geri sayım yok, 'son şans' yok.",
+    "erisilebilirlik": {
+      "hedef_alani_pt": 44,
+      "satir_rolu": "Her satır/dosya/desen kartı VoiceOver'a DÜĞME der (.accessibilityAddTraits(.isButton)); etiket tek nefeste okunur ve anahtardan gelir (recordhall.a11y.*).",
+      "renk_tek_basina_degil": "brandGold yalnız KAZANILAN mührün/kanıt çipinin rengidir ve yanında her zaman kelime vardır (LESSON TAKEN); renk tek başına durum taşımaz.",
+      "dinamik_yazi": "Satır iki sütunlu; büyük puntoda sütunlar alt alta iner, sayı ASLA kırpılmaz."
+    },
+    "gizlilik": "Salon YALNIZ oyuncunun kendi satırlarını okur. Başka oyuncunun künyesi bu sistemde YOKTUR."
+  },
+
+  "gorsel_dil": {
+    "kazanilan_token": "brandGold",
+    "kazanilan_hex": "FFD700",
+    "kazanilan_yerleri": "LESSON TAKEN mührü · desen kartının kanıt çipi · Profile satırının başlık ikonu. Kazanılan ile satın alınan AYNI dili paylaşmaz.",
+    "notr_token": "brandMuted",
+    "notr_hex": "94A3B8",
+    "metin_token": "textBright",
+    "kayip_token": "brandRed",
+    "kayip_kurali": "brandRed YALNIZ gerçekleşmiş kaybın SAYISINDA; satır kırmızı ZEMİN almaz — salon bir alarm yüzeyi değildir.",
+    "satin_alinan": "Bu sistemde 'satin-alinan' edinimi YOKTUR — satın alınabilecek hiçbir kalemi yok; ayrım YAPISALDIR: karşı taraf boş. Nöbet Y3 `satin-alinan` gören ilk kalemde kırmızı yanar.",
+    "hedef_alani_pt": 44
+  },
+
+  "saf_cekirdek": {
+    "dosya": "CryptoHighway/Components/RecordHall/RecordHallReading.swift",
+    "bagimlilik": "yalnız Foundation — SwiftUI yok, ağ yok, UserDefaults yok, Date() yok (saat girdi olarak gelir; türetme SAATSİZDİR ve iki cihazda aynı çıktıyı verir)",
+    "cagiran": null,
+    "cagiran_notu": "ÇAĞIRANI YOK — bilerek yazılı (AnteroomGate dersi: kapı ölü doğarsa mühürlenir). Çağıran, Profile › Record Hall yüzeyidir ve o yüzeyin doğuşu ana oturumun kardeş-hat kararına bağlı (komsu_hat). Çekirdek sınanabilir kuralı taşır: desen okuma · seans ataması · LESSON TAKEN türetimi · ikinci geçiş sayımı.",
+    "typecheck": "xcrun swiftc -typecheck -parse-as-library (karne/kayit-salonu/typecheck-2026-09-10.txt)"
+  },
+
+  "komsu_hat": {
+    "aciklama": "Aynı gün aynı Profile altında dört raf doğdu; sınırları YAZILI kalsın. Bu paket komşunun canlı dosyasına DOKUNMADI.",
+    "raflar": [
+      { "ad": "PROOF SHELF (KazanimSiciliView)", "tutar": "KAZANILMIŞ ŞEY — ne · hangi kanal · ne zaman" },
+      { "ad": "THE RECKONING (dusus-defteri, ReckoningCore.swift)", "tutar": "DÜŞÜŞ SATIRLARI — LIQUIDATION + STOP_LOSS; gösterilen ↔ gerçekleşen; satır başına reçete" },
+      { "ad": "HIGH WATER (paralel-kulvar, sunucu bildirimi)", "tutar": "HER ÖLÇÜNÜN ZİRVESİ + sıradaki basamak (mesafe)" },
+      { "ad": "THE RECORD HALL (bu paket)", "tutar": "HER KOŞU (LFAScoreEntry satırları) · yedi dosyadan DESEN + seans + LESSON TAKEN · SECOND PASS" }
+    ],
+    "cakisma_1": "FALL FILE ↔ THE RECKONING: ikisi de aynı ActiveMission satırının dosyasını çizer. Öneri (SKILL, Reader veto): TEK dosya ekranı — Record Hall'ın FALL FILE kapısı Reckoning'in dosyasını açar; Record Hall'ın kendine özgü katkısı yedi dosyayı ÇAPRAZ okuyan PATTERN + seans + mühürdür (Reckoning satır BAŞINA reçete yazar, salon dosyalar ARASI desen okur). Karar ana oturumda.",
+    "cakisma_2": "AD: Reckoning'in dosya başlığı 'reckoning.file.header = THE ROW' — Record Hall'ın birinci katmanının kanonik adı da THE ROW (koşu satırı). Bir ad, iki mekanik. Öneri: Reckoning'in dosya başlığı 'THE FILE' olsun (kendi VoiceOver etiketi zaten 'Opens the file' diyor). Komşunun dosyasına dokunulmadı; ana oturum tekilleştirir.",
+    "cakisma_3": "AD: sunucu bildirimi 'VOW OF THE DAY' · iOS aynası 'MANTRA OF THE DAY' (alan PARK-SEMA, oyuncu görmüyor). Gerekçe satir_alanlari/gunun-mantrasi içinde ölçümle yazılı.",
+    "eksik": "dusus-defteri paketinin JSON'u `tools/numbers/dusus_defteri_guard.py` adını veriyor; o dosya DİSKTE YOK (ls tools/numbers | grep dusus → yalnız b0_dusus_guard.py). Bu paketin sorunu değil; raporlanıyor."
+  },
+
+  "reddedilenler": [
+    { "ad": "RAKİP DOSYASI HAZIR", "kaynak": "referans 'Stats' düğmesi", "hukum": "ALINMADI", "gerekce": "Bilgi bir özellik değil BECERİ olsun ve satın alınamasın diye; rakiplik bu depoda zaten kazanılıyor (leaderboard.service.ts rakipGunSayisi). Salon o hattı genişletmez." },
+    { "ad": "30 GÜN SAKLAMA PENCERESİ", "kaynak": "referans maç tekrarı", "hukum": "ALINMADI", "gerekce": "Pencere bir kıtlık kaldıracıdır; kaybın kaydı oyuncunun mülkiyet kanıtıdır, kısaltılıp satılamaz." },
+    { "ad": "SAVUNMA DİZİLİMİ", "kaynak": "referans Defense kapısı", "hukum": "ALINMADI", "gerekce": "Bizde ancak 'kaybedilen şey YALNIZ sıralama puanı' şartıyla doğabilir — ayrı karar, bu adaya bulaştırılmadı." },
+    { "ad": "İKİNCİ TUR ÖDÜLÜ", "kaynak": "ustalık turu", "hukum": "ALINMADI", "gerekce": "P1X basmaz; gün+oyuncu kilidi (claimRedisKey + SET NX) yapısal. Kazanılan şey satır, sıralama ve mantra havuzu." },
+    { "ad": "×1,5 İKİNCİ TUR HEDEFİ", "kaynak": "İ1 çapraz defteri kazanım yolu", "hukum": "ALINMADI", "gerekce": "Yayınlanmış bir sabit değil; eşik uydurulmaz. İkinci geçiş hedefin ÜSTÜNDEKİ zinciri sayar, yeni hedef icat etmez." },
+    { "ad": "İNCELEME KİLİDİ", "kaynak": "paket/abonelik refleksi", "hukum": "YASAK", "gerekce": "'Neden düştüğünü' bir kapının ardına koymak sessiz kayıptır; dört katman da ücretsiz." },
+    { "ad": "FİYAT YOLU ÇİZİMİ", "kaynak": "aday tasarım", "hukum": "PARK-KAYNAK + PARK-OLCUM", "gerekce": "Fiyat serisi saklanmıyor; çizim yüzeyinin kare bütçesi ölçülmedi. İki park da yazılı." },
+    { "ad": "MÜHÜR TÖRENİ (overlay/ses/haptik)", "kaynak": "kutlama refleksi", "hukum": "REDDEDİLDİ", "gerekce": "Mühür bir durum değişimidir. İzole ses gürültü; istenirse achievement host'a bağlanır." },
+    { "ad": "MÜHÜR DEPOLAMASI (yeni kolon / UserDefaults / REKOR_ANAHTARLARI)", "kaynak": "tasarım refleksi", "hukum": "REDDEDİLDİ", "gerekce": "Mühür kapanmış satırların saf fonksiyonudur: ikinci cihazda aynı türer, geri alınamazlık yapısaldır. Yeni depolama = yeni sessiz-ayrışma yüzeyi." },
+    { "ad": "IP: Battle Report · Master Trial · Honor Shop · Newsflash · rakip portreleri", "kaynak": "referans", "hukum": "ALINMADI", "gerekce": "Alınan şey MEKANİZMA ve İLKE'dir (emsal: LFA Laser)." }
+  ],
+
+  "nobet": {
+    "dosya": "tools/numbers/kayit_salonu_icerik_guard.py",
+    "mutasyon": "tools/numbers/kayit_salonu_mutasyon.py",
+    "karne": "karne/kayit-salonu/ (gitignore) + ContentPacks/kayit-salonu/mutasyon-karnesi-2026-09-10.txt (commit'lenebilir kopya)"
+  }
+}

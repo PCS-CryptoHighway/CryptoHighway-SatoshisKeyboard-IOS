@@ -1,0 +1,435 @@
+{
+  "sistem": "kazanim-dolabi",
+  "ad_EN": "THE PROOF LOCKER",
+  "ad_TR_govde": "KAZANIM DOLABI",
+  "surum": 1,
+  "tarih": "2026-09-11",
+  "tur": "kozmetik-koleksiyon",
+  "hat": "21.6",
+
+  "ilke": "Kilitli karo GİZLENMEZ; tam görünür durur ve üstünde TAM anahtarı yazar — kazanılan ile satın alınan aynı dolapta durur ama asla aynı görsel dili konuşmaz.",
+
+  "tez": "Dolap bir ödül vitrini değil bir KAYITTIR. Referansın dolabı bir mağazadır (komşu sekme çift sayaçla kostüm satar, 'Limit 1/1' tekil kıtlık kurar, koleksiyonun çoğu çekilişten gelir ve IMG_3293'te 'ücretsiz ilerleme yolu görünmüyor' diye kayda geçmiştir). Bizimki tersini yapar: her karo KAZANIMLA açılır, her kilitli karo kendi reçetesini ÜSTÜNDE taşır, ve hiçbir kilitli karonun yanına satın alma kısayolu çizilmez. Kıtlık ancak kurallar şeffafsa statüdür — bu yüzden dolap gizlemek yerine YAZAR.",
+
+  "ad_dayanagi": {
+    "secilen": "THE PROOF LOCKER",
+    "olcum": "Depoda zaten yaşayan komşu adlarla çakışma taraması yapıldı: KAZANIM SİCİLİ (envanter kökeni · kazanim-sicili), KÜL RAFI, VİTRİN (seyirci), KAYIT SALONU, THE CREST HALL. 'Locker' iOS deposunda hiçbir Swift dosyasında geçmiyordu (2026-09-11 ölçümü). 'Proof' seçildi çünkü dolabın taşıdığı şey eşya değil KANITTIR: brandGold'un depo genelindeki tanımı da tam bu ('kazanılmış 5/5 dili').",
+    "reddedilen": [
+      { "aday": "THE COLLECTION", "isabet": "referans dili", "hukum": "Koleksiyon bir TOPLAMA fiilidir; bu dolapta toplanan değil TUTULAN şey durur. Ayrıca referansın kendi sözcüğü." },
+      { "aday": "THE VAULT", "isabet": "kasa/kıtlık dili", "hukum": "Kasa saklar. Bu dolabın tek mekanizması SAKLAMAMAKTIR (cam kapak)." },
+      { "aday": "KAZANIM SİCİLİ", "isabet": "ContentPacks/kazanim-sicili", "hukum": "ALINDI — kardeş hat. İkinci bir sicil ikinci bir gerçek olurdu." }
+    ]
+  },
+
+  "_kanal_kumesi": ["nobet", "kavsak", "muhur"],
+
+  "_kanit": {
+    "kanal_hukmu": "Üç ray, üç CANLI sunucu yazıcısı. Dördüncü ray ancak dördüncü bir canlı yazıcı doğduğunda açılır.",
+    "capalar": [
+      {
+        "ray": "nobet",
+        "depo": "sunucu",
+        "dosya": "src/features/daily-return/daily-return.service.ts",
+        "sembol": "streak: { current: currentStreak, longest: longestAgg._max.streak ?? 0 }",
+        "rol": "yazici",
+        "ne": "Nöbet serisini SUNUCU sayar ve gövdeye yazar (satır ~116). İstemci seri ÜRETMEZ."
+      },
+      {
+        "ray": "nobet",
+        "depo": "sunucu",
+        "dosya": "src/app.ts",
+        "sembol": "app.use('/daily-return', dailyReturnRouter)",
+        "rol": "mount",
+        "ne": "Uç canlı (satır 264). DAILY_ENABLED prod'da true."
+      },
+      {
+        "ray": "nobet",
+        "depo": "iOS",
+        "dosya": "CryptoHighway/NewComponents/Common/StreakBadge.swift",
+        "sembol": "static let milestones: [Int] = [7, 30, 90, 365, 730, 1280]",
+        "rol": "merdiven-kaynagi",
+        "ne": "Basamakların TEK kanonik kaynağı [7,30,90,365,730,1280]. Dolap bu diziyi PARAMETRE olarak alır; kendi içinde eşik TAŞIMAZ."
+      },
+      {
+        "ray": "nobet",
+        "depo": "iOS",
+        "dosya": "CryptoHighway/View/Main/Streak/StreakHubView.swift",
+        "sembol": "badgeRung",
+        "rol": "emsal-mekanizma",
+        "ne": "Kilitli karo mekanizması BU HATTIN İCADI DEĞİL: 2026-09-04'te inen `saturation(earned ? 1 : 0)` · `opacity(earned ? 1 : 0.35)` + `girisGunu` anahtar satırı. Dolap onu ÇOĞALTIR, yeniden icat etmez."
+      },
+      {
+        "ray": "kavsak",
+        "depo": "sunucu",
+        "dosya": "src/features/season/season.service.ts",
+        "sembol": "const trackOpen = rt.track === TRACK_FREE || progress.premium",
+        "rol": "ucretsiz-serit-kapisi",
+        "ne": "FREE şerit herkese açık; premium SORGULANMIYOR (satır 363/424). Ödemesiz ray kanıtı."
+      },
+      {
+        "ray": "kavsak",
+        "depo": "sunucu",
+        "dosya": "prisma/schema.prisma",
+        "sembol": "model UserSeasonRewardClaim",
+        "rol": "kalici-iz",
+        "ne": "@@unique([userId, seasonId, tier, track]) — 'kademe 10 FREE alındı' server-authoritative bir OLGU (satır 3319). Dolap onu TÜRETİR, saklamaz."
+      },
+      {
+        "ray": "kavsak",
+        "depo": "sunucu",
+        "dosya": "src/app.ts",
+        "sembol": "app.use('/season', seasonRouter)",
+        "rol": "mount",
+        "ne": "Uç canlı (satır 265). SEASON_ENABLED prod'da true."
+      },
+      {
+        "ray": "muhur",
+        "depo": "sunucu",
+        "dosya": "src/features/orders/orders.service.ts",
+        "sembol": "prisma.userOrderCrest.upsert",
+        "rol": "yazici",
+        "ne": "settleConvergence içinde, YALNIZ `points: { gt: 0 }` katkı veren üyeye (satır 402 havuz koşulu → 448 upsert). Mühür satın alınamaz; şema onu bir OLGU olarak tutar."
+      },
+      {
+        "ray": "muhur",
+        "depo": "sunucu",
+        "dosya": "prisma/schema.prisma",
+        "sembol": "model UserOrderCrest",
+        "rol": "kalici-iz",
+        "ne": "@@unique([userId, weekKey]) (satır 3595). Doktrin yorumu: 'kazanılan haftalık zafer onuru (satılmaz; brandGold-kazanılan kuralı)'."
+      },
+      {
+        "ray": "muhur",
+        "depo": "sunucu",
+        "dosya": "src/jobs/scheduler.ts",
+        "sembol": "settleDueConvergences",
+        "rol": "cron",
+        "ne": "Haftalık settlement canlı koşuyor — mühür teorik değil."
+      },
+      {
+        "ray": "muhur",
+        "depo": "sunucu",
+        "dosya": "src/features/orders/orders.route.ts",
+        "sembol": "router.get('/standings'",
+        "rol": "okuma-ucu",
+        "ne": "Dolabın okuduğu tek uç. `crests` ve `lastWin` buradan gelir."
+      }
+    ],
+
+    "bayrak_gercegi": {
+      "kaynak": "/Users/ustareader/.claude/plans/canli-rapor-money-in.md → 'FLAG GERÇEĞİ' bloğu",
+      "acik": ["DAILY_ENABLED", "SEASON_ENABLED", "ORDERS_ENABLED"],
+      "kapali_ya_da_karanlik": ["ADS_ENABLED", "BOTS_ENABLED", "TME_ENABLED", "FIGHTARENA_ENABLED"],
+      "hukum": "Üç rayın ÜÇÜ de bugün AÇIK. FightArena ve TME dolaba GİREMEZ — kanalı olmayan içerik ölü içeriktir."
+    },
+
+    "kazanim_egrisi": {
+      "hukum": "DOLAP GÜN 1'DE BOŞ DEĞİL — ve bu tahmin değil türetme.",
+      "nobet_karo_1_gun": 1,
+      "nobet_karo_1_dayanagi": "StreakHubView.badgeRung → `earned = streak > 0 && tier.rawValue >= current.rawValue`; streak=1 → forStreak(1)=.t7 → giriş rozeti kazanılmış. Çekirdek bunu 14 sınır iddiasıyla birebir üretiyor (0→0, 1→1, 6→1, 7→2, …, 1280→7).",
+      "nobet_basamaklari_kaynaktan": "StreakTier.milestones",
+      "sezon_ilk_kademe_gun_araligi": "3–4 (S3 ekonomisi)",
+      "sezon_ilk_kademe_dayanagi": "SEASON_XP_PER_TIER = 400 (season.config.ts). XP_CONFIG: LOGIN 100/gün cap 1 · OMEGATSU_COMPLETE 20 · LFA_DROP 30 · TRADE_COMPLETE 40. Yalnız giriş → Kademe 1 GÜN 4; giriş + 1 Omegatsu + 1 drop = 150/gün → GÜN 3.",
+      "sezon_ilk_esya_gun_araligi": "27–40 (S3 ekonomisi)",
+      "sezon_ilk_esya_dayanagi": "S3'te FREE yalnız kademe 10/30/50'de dolu; kademe 10 = 4.000 HXP. 150/gün → ~GÜN 27; yalnız girişle GÜN 40.",
+      "sezon_eski_ekonomi_riski": "S1/S2 1000/kademe idi. Canlıda hâlâ eski ekonomi koşuyorsa eğri 2,5× yavaşlar (Kademe 1 GÜN 10, kademe 10 GÜN 67). ⇒ DOLAP SAYIYI SUNUCUDAN OKUR: HXP = kademe × `SeasonInfoDTO.xpPerTier`. İstemcide 400 de 1000 da YAZILI DEĞİL, o yüzden ekonomi değişince dolap KENDİLİĞİNDEN düzelir (çekirdek sınavı bunu ayrı bir iddiayla kanıtlıyor).",
+      "muhur_en_erken": "1. haftalık settlement (GÜN 7) — AMA GARANTİ DEĞİL",
+      "muhur_dili": "Kazanan per-capita lideri order VE `points > 0` katkı şartı. Mühür karosu bu yüzden 'hedef' değil OLASILIK dilinde durur; reçetede TARİH ve ÖDÜL vaat edilmez.",
+      "olculmeyen": "Bugün hangi sezonun ACTIVE olduğunu prod DB okumadan iddia etmem. Bu bir eksiklik değil bir tasarım kararıdır: dolap zaten aktif sezonun kodunu ve xpPerTier'ını sunucudan okuyor, yani doğru cevabı bilmesine gerek yok."
+    }
+  },
+
+  "_ikiz_degil": {
+    "kural": "Rayların ADI bu hattın malı DEĞİLDİR. Kardeş hatların cümlesi yeniden YAZILMAZ, anahtarıyla çağrılır. İkiz cümle bir dil değil bir kazadır: tek yerde düzeltilen bir kusur ikizinde yaşamaya devam eder.",
+    "devralinan_anahtarlar": [
+      { "anahtar": "streak.how.title", "sahip": "CryptoHighway/Localization/en.lproj/Localizable.strings", "cumle_EN": "HOW STREAKS WORK" },
+      { "anahtar": "interchange.title", "sahip": "ContentPacks/kavsak-haritasi/Interchange.en.strings.pending", "cumle_EN": "THE INTERCHANGE" },
+      { "anahtar": "orders.crestHall", "sahip": "CryptoHighway/Localization/en.lproj/Localizable.strings", "cumle_EN": "THE CREST HALL" },
+      { "anahtar": "pass.title", "sahip": "CryptoHighway/Localization/en.lproj/Localizable.strings", "cumle_EN": "HIGHWAY PASS" }
+    ],
+    "devralinan_kural": [
+      {
+        "kural": "ZeroLaw — sayaç kımıldamadıysa rakam değil kelime",
+        "sahip": "ContentPacks/kavsak-haritasi/Interchange.en.strings.pending",
+        "uygulama": "Mühür karosunun ÜÇ reçetesi var; sıfır olanı SAYI BASMAZ (`locker.key.seal` argümansız). '0 sealed' yazmak kımıldamamış bir sayacı kımıldamış göstermek olurdu."
+      }
+    ]
+  },
+
+  "raylar": [
+    {
+      "kod": "nobet",
+      "adAnahtari": "streak.how.title",
+      "adEN_devralinan": "HOW STREAKS WORK",
+      "kuralAnahtari": "locker.rail.watch.rule",
+      "karoSayisi": "türetilir: StreakTier.milestones.count + 1",
+      "karoSayisi_bugun": 7,
+      "receteAnahtari": "locker.key.watch",
+      "kanalKaynagi": "src/features/daily-return/daily-return.service.ts",
+      "rolCapasi": "longest",
+      "varisEkrani": "StreakHubView",
+      "varisAnahtari": "locker.goto.watch",
+      "capa_rolu": "ÇAPA KANAL — dolap gün 1'de boş olmasın diye ilk karo buradan gelir."
+    },
+    {
+      "kod": "kavsak",
+      "adAnahtari": "interchange.title",
+      "adEN_devralinan": "THE INTERCHANGE",
+      "kuralAnahtari": "locker.rail.interchange.rule",
+      "karoSayisi": "türetilir: sunucunun FREE şerit satırları + SAHİPLENİLMİŞ PREMIUM satırları",
+      "karoSayisi_bugun": null,
+      "karoSayisi_gerekce": "SUNUCU SÖYLER. S3 seed'inde FREE yalnız 10/30/50'de dolu ama bu sayı istemciye YAZILMAZ — sezon değişince liste değişir.",
+      "receteAnahtari": "locker.key.interchange",
+      "kanalKaynagi": "src/features/season/season.service.ts",
+      "rolCapasi": "userSeasonRewardClaim",
+      "varisEkrani": "HighwayPassView",
+      "varisAnahtari": "locker.goto.interchange",
+      "capa_rolu": "İKİNCİ RAY — ödemesiz şerit."
+    },
+    {
+      "kod": "muhur",
+      "adAnahtari": "orders.crestHall",
+      "adEN_devralinan": "THE CREST HALL",
+      "kuralAnahtari": "locker.rail.seal.rule",
+      "karoSayisi": 1,
+      "karoSayisi_gerekce": "🔴 ÖLÇÜLMÜŞ SINIR, TASARIM TERCİHİ DEĞİL: `/orders/standings` yalnız bir SAYAÇ döndürür (`crests: Int?`) + `lastWin`. Hafta hafta mühür listesi veren bir uç YOKTUR (2026-09-11 ölçümü). Üç mühür için üç karo çizip altlarına hafta yazmak, sunucunun hiç söylemediği bir cümleyi uydurmak olurdu.",
+      "receteAnahtari": "locker.key.seal",
+      "kanalKaynagi": "src/features/orders/orders.service.ts",
+      "rolCapasi": "userOrderCrest",
+      "varisEkrani": "OrderHubView",
+      "varisAnahtari": "locker.goto.seal",
+      "capa_rolu": "ÜÇÜNCÜ RAY — kazanılan, şemada satılamaz."
+    }
+  ],
+
+  "_hex_nerede": "🔴 HİÇBİR YERDE — bu dosyada da, çekirdekte de. Hex'in TEK EVİ CryptoHighway/Extensions&Enums/Color.swift'tir. İlk yazımda hem çekirdek hem bu dosya ham hex taşıyordu ve nöbet ikisini karşılaştırıyordu — yani İKİ KOPYAYI birbirine onaylatıyordu; ikisi birden eskiyebilir ve nöbet yeşil kalabilirdi. `kanon_hex_guard` bunu bağımsız yakaladı ('ham kopya ARTTI 3 > taban 0 — renk token'dan gelir'). Bugün: çekirdek TOKEN ADI taşır, nöbet hex'i Color.swift'ten ÇÖZER ve üçünün AYRI olduğunu orada doğrular.",
+
+  "haller": [
+    {
+      "kod": "kazanilmis",
+      "token": "brandGold",
+      "doygunluk": 1,
+      "opaklik": 1,
+      "hukum": "KANIT ROZETİ. Depo genelinde brandGold'un tanımı zaten budur ('kazanılmış 5/5 dili' — Color.swift'in kendi yorumu)."
+    },
+    {
+      "kod": "satinAlinmis",
+      "token": "kervanAltini",
+      "doygunluk": 1,
+      "opaklik": 1,
+      "hukum": "NÖTR. Bu hat YENİ RENK İCAT ETMEDİ: Color.swift'in kendi yorumu bu token için zaten 'brandGold ASLA (kazanılmış 5/5 dili korunur): bu SATIN ALINABİLİR tarafın sarısıdır, kazanılmışın değil' diyor. Kural zaten yazılıydı; dolap ona UYAR."
+    },
+    {
+      "kod": "kilitli",
+      "token": "brandMuted",
+      "doygunluk": 0,
+      "opaklik": 0.35,
+      "hukum": "GİZLENMEZ, SOLAR. Doygunluk/opaklık değerleri StreakHubView'ın CANLI kilit dilinden birebir alındı — ikinci bir kilit dili icat edilmedi."
+    }
+  ],
+
+  "premium_karo_kurali": {
+    "sahipsiz_premium_cizilir_mi": false,
+    "gerekce": "Sunucu `hasPremium` iken PREMIUM satırlarını da yollar. Dolap onların YALNIZ `claimed == true` olanını çizer. Sahiplenilmemiş bir premium karo, kilitli karonun yanında duran bir SATIN ALMA KISAYOLU olurdu — referansın tam da almadığımız yanı. Çekirdek bunu yapısal olarak yapar (`if odemeli && !satir.alindi { return nil }`), bir bayrakla değil.",
+    "premiumPurchasable_okunur_mu": false,
+    "premiumPurchasable_gerekce": "Sunucu bu alanı gönderiyor ve doğru bir alan — ama bu YÜZEYDE okunmaz. Onu okumak, dolabı bir satış kanalına çevirmenin en kısa yoludur.",
+    "ilke_ile_iliskisi": "İlkenin 'kazanılan ile satın alınan aynı dolapta durur' yarısı BURADA gerçekleşir ve gerçekten ölçülebilir: sunucunun aynı `tiers[]` dizisi hem FREE hem PREMIUM satırı taşır. Sahip olunan premium karo dolapta DURUR (nötr dilde), sahip olunmayan HİÇ ÇİZİLMEZ."
+  },
+
+  "metinler": [
+    { "kimlik": "locker.title", "enMetin": "THE PROOF LOCKER", "damga": true, "kanal": "—", "gorselDil": "baslik", "not": "[K] iki dilde AYNEN" },
+    { "kimlik": "locker.mantra", "enMetin": "What you held, you wear. — The Reader", "damga": true, "kanal": "—", "gorselDil": "mantra", "not": "[K] TME tonu: zorluk bir bedel değil bir MÜLKİYET KANITI" },
+    { "kimlik": "locker.rule.noSale", "enMetin": "Nothing in this locker is for sale.", "damga": true, "kanal": "—", "gorselDil": "kural", "not": "[K] Dolap kendi kuralını YÜZÜNDE taşır" },
+    { "kimlik": "locker.subtitle", "enMetin": "Every door in here is glass.", "trMetin": "Buradaki her kapak camdır.", "kanal": "—", "gorselDil": "altbaslik", "not": "Mekanizmanın kendisi: kilitli karo gizlenmez" },
+    { "kimlik": "locker.counter", "enMetin": "%1$d / %2$d PROVEN", "trMetin": "%1$d / %2$d KANITLI", "kanal": "—", "gorselDil": "sayac", "not": "Payda SATIN ALINANI SAYMAZ (kanitSayaci)" },
+    { "kimlik": "locker.rail.watch.rule", "enMetin": "The day is kept or it is not. Nothing in here restores a broken chain.", "trMetin": "Gün ya tutulur ya tutulmaz. Kırılan zinciri buradaki hiçbir şey geri getirmez.", "kanal": "nobet", "gorselDil": "ray-kurali", "not": "Erteleme kolaylığı SATILAMAZ — streak freeze / telafi jetonu yok, ve bu cümle onu YÜZE yazıyor" },
+    { "kimlik": "locker.rail.interchange.rule", "enMetin": "The free lane is paid in days, never in money.", "trMetin": "Ücretsiz şerit günle ödenir, parayla asla.", "kanal": "kavsak", "gorselDil": "ray-kurali" },
+    { "kimlik": "locker.rail.seal.rule", "enMetin": "An Order takes the week, not a player. No contribution, no seal.", "trMetin": "Haftayı bir oyuncu değil bir Order alır. Katkı yoksa mühür de yok.", "kanal": "muhur", "gorselDil": "ray-kurali", "not": "`points > 0` şartının oyuncu dilindeki hâli" },
+    { "kimlik": "locker.key.watch", "enMetin": "Day %d+ unbroken", "trMetin": "Gün %d+ kırılmadan", "kanal": "nobet", "gorselDil": "recete", "not": "Sayı `StreakTier.milestones`ten TÜRETİLİR, dizede YAZILI DEĞİL" },
+    { "kimlik": "locker.key.interchange", "enMetin": "%1$@ · Interchange %2$d · %3$d HXP", "trMetin": "%1$@ · Kavşak %2$d · %3$d HXP", "kanal": "kavsak", "gorselDil": "recete", "not": "HXP = kademe × sunucunun xpPerTier'ı. Gold tier-2 dersi." },
+    { "kimlik": "locker.key.seal.noOrder", "enMetin": "Join an Order. Contribute. Let the week be theirs.", "trMetin": "Bir Order'a katıl. Katkı ver. Hafta onların olsun.", "kanal": "muhur", "gorselDil": "recete", "not": "`crests == nil` hâli — '0' DEĞİL, 'bilinmiyor/hiç katkı yok'" },
+    { "kimlik": "locker.key.seal", "enMetin": "Your Order takes the week, and you were in it.", "trMetin": "Order'ın haftayı alır ve sen içindesindir.", "kanal": "muhur", "gorselDil": "recete", "not": "ZeroLaw: 0'da SAYI BASMAZ" },
+    { "kimlik": "locker.key.seal.held", "enMetin": "%d sealed", "trMetin": "%d mühür", "kanal": "muhur", "gorselDil": "recete", "not": "Yalnız ≥1'de" },
+    { "kimlik": "locker.state.locked", "enMetin": "LOCKED", "trMetin": "KİLİTLİ", "kanal": "—", "gorselDil": "hal" },
+    { "kimlik": "locker.state.earned", "enMetin": "EARNED", "trMetin": "KAZANILDI", "kanal": "—", "gorselDil": "hal" },
+    { "kimlik": "locker.state.owned", "enMetin": "OWNED", "trMetin": "SAHİPSİN", "kanal": "—", "gorselDil": "hal", "not": "'EARNED' DEMEZ — iki dil asla buluşmaz" },
+    { "kimlik": "locker.state.waiting", "enMetin": "WAITING FOR YOU", "trMetin": "SENİ BEKLİYOR", "kanal": "kavsak", "gorselDil": "hal", "not": "Kazanılmış ama alınmamış. Bir dördüncü hâl DEĞİL, kazanılmışın işareti. Geri sayım YOK — ödül kaybolmaz." },
+    { "kimlik": "locker.goto.watch", "enMetin": "OPEN THE WATCH", "trMetin": "NÖBETİ AÇ", "kanal": "nobet", "gorselDil": "varis" },
+    { "kimlik": "locker.goto.interchange", "enMetin": "OPEN THE PASS", "trMetin": "PASS'İ AÇ", "kanal": "kavsak", "gorselDil": "varis" },
+    { "kimlik": "locker.goto.seal", "enMetin": "OPEN THE ORDER", "trMetin": "ORDER'I AÇ", "kanal": "muhur", "gorselDil": "varis" },
+    { "kimlik": "locker.empty.title", "enMetin": "NOTHING EARNED. NOTHING HIDDEN.", "trMetin": "HİÇBİRİ KAZANILMADI. HİÇBİRİ GİZLENMEDİ.", "kanal": "—", "gorselDil": "bos-durum", "not": "Boş durum boşluk DEĞİL" },
+    { "kimlik": "locker.empty.body", "enMetin": "Every tile below is drawn in full and carries its own key. Read what opens it before you spend a single day.", "trMetin": "Aşağıdaki her karo tam çizilir ve kendi anahtarını taşır. Tek bir gün harcamadan önce onu neyin açtığını oku.", "kanal": "—", "gorselDil": "bos-durum", "not": "İlk yazım 'Read the price…' idi ve nöbetin para sözlüğüne takıldı. Mecazdı — ama nöbeti mecaz için gevşetmek, gerçek sızıntının girdiği kapıdır. Cümle değişti, nöbet BLUNT kaldı." },
+    { "kimlik": "locker.a11y.tile", "enMetin": "%1$@, %2$@, key: %3$@", "trMetin": "%1$@, %2$@, anahtar: %3$@", "kanal": "—", "gorselDil": "a11y" },
+    { "kimlik": "locker.a11y.hint", "enMetin": "Opens the screen that earns it", "trMetin": "Onu kazandıracak ekranı açar", "kanal": "—", "gorselDil": "a11y", "not": "Kilitli karo 'devre dışı' DEMEZ" },
+    { "kimlik": "locker.lore", "enMetin": "A locker is not a reward. It is the record of the days you did not break. Every door in here is glass: you can read what opens it long before you can open it. The key is never money and never luck — it is the same day, kept again.", "trMetin": "Dolap bir ödül değildir. Kırılmadığın günlerin kaydıdır. Buradaki her kapak camdır: onu neyin açtığını, açabilmenden çok önce okursun. Anahtar hiçbir zaman para ya da şans değildir — aynı günü, bir kez daha tutmaktır.", "kanal": "—", "gorselDil": "lore", "ton": "TME — sakinleştirme dili YOK" }
+  ],
+
+  "hareket": {
+    "durum": "PARK-OLCUM",
+    "taban_olcumu": {
+      "dosya": "karne/perf-taban-2026-08-22/OLCUM.md",
+      "build": 360,
+      "cihaz": "iPhone Air · Release · uzun oturum · 69 örnek",
+      "min_fps": 107,
+      "kapi_fps": 110,
+      "hitch_ms_s": 14.5,
+      "kapi_hitch_ms_s": 5,
+      "hukum": "KIRMIZI — iki kapı da düştü. Ölçülmemiş maliyet EKLENMEZ."
+    },
+    "surekli_maliyet_ms": 0,
+    "surekli_maliyet_kaniti": "Timer YOK · TimelineView YOK · Canvas YOK · repeatForever YOK · per-frame iş YOK · canlı sayaç aboneliği YOK. Dolap üç ANLIK GÖRÜNTÜ okur (seri · sezon satırları · mühür sayacı) ve bir daha kendini çizmez. Yenileme YALNIZ `refreshable` ile, oyuncunun isteğiyle.",
+    "kare_butcesi_ms": null,
+    "kare_butcesi_gerekce": "ÖLÇÜLMEDİ — bu oturumda cihaz üstünde kare ölçümü yapılmadı, dolayısıyla bir ms UYDURULMAZ. Tasarlanan iki geçiş de PROPERTY_ONLY/TEXT_ONLY sınıfındadır (var olan bir karonun opaklığı, doygunluğu ve 6pt kayması değişir; yeni katman · blur · gölge · layout geçersizleştirmesi YOK) ve sevk edilmiş bir sınıfın içinde kalır — ama sınıf eşitliği bir ms DEĞİLDİR. Taban yeşile dönünce cihazda 'önce/sonra' otomatik `perf_sample` örneğiyle ölçülür; Reader'a yeniden okuma yaptırılmaz.",
+    "tasarlanan": [
+      {
+        "an": "karoların sahneye varışı (kademeli)",
+        "rdl_yolu": "RDLMotion.akici(RDLMotion.reveal) + RDLMotion.staggerDelay(index)",
+        "travel": true,
+        "ozellikler": ["opacity", "offset 6pt"],
+        "sure_ms": 220,
+        "kademe_ms": "0.035 × min(index, 6) = en çok 210 ms",
+        "kademe_gerekce": "Cascade, panelin kendi kaymasının (0.34 s) İÇİNDE biter; iki animasyon değil TEK jest. Tavan RDLMotion'ın kendi `staggerCap`ı — bu hat yeni sayı icat etmedi.",
+        "reduce_motion_hali": "honest kapısı travel:true geçişi 120 ms çapraz-geçişe indirir ve offset SIFIRLANIR. Kapalıyken görünen şey boşluk DEĞİL: aynı yedi karo, aynı reçeteler, tam opaklıkta, aynı anda. Hareketin içinde HİÇBİR BİLGİ yok — sıra bilgisi zaten karonun konumunda.",
+        "yasam_dongusu": "tek-atış · tekrar yok · durdurulacak döngü yok",
+        "ship": "PARK-OLCUM — sevk hâlinde karolar DURAĞAN gelir"
+      },
+      {
+        "an": "kilitli → kazanılmış dönüşü (yenilemeden sonra)",
+        "rdl_yolu": "RDLMotion.honest(RDLMotion.state, travel: false)",
+        "travel": false,
+        "ozellikler": ["opacity", "saturation"],
+        "sure_ms": 140,
+        "reduce_motion_hali": "travel:false ⇒ honest kapısı DOKUNMAZ; karo animasyonsuz, ANINDA ve TAM renkli görünür. HIG'in ayrımı budur: yol almayan (yalnız renk/opaklık) hareket Reduce Motion'da kısaltılmaz.",
+        "yasam_dongusu": "tek-atış · yalnız oyuncunun tetiklediği yenilemede · canlı sayaçla DEĞİL",
+        "ship": "PARK-OLCUM"
+      },
+      {
+        "an": "kazanım ANI (kutlama)",
+        "rdl_yolu": "YOK — bu yüzey kutlama TETİKLEMEZ",
+        "travel": false,
+        "ozellikler": [],
+        "sure_ms": null,
+        "reduce_motion_hali": "—",
+        "yasam_dongusu": "—",
+        "ship": "BAĞLANMAZ",
+        "gerekce": "Kazanım BAŞKA ekranlarda olur (nöbet dönüşü · sezon claim · haftalık settlement) ve kutlama TETİKLERİ bu turda BAŞKA BİR HATTIN elindedir (çakışma listesi: 'ödül/kutlama overlay'lerinin TETİĞİ'). Dolap bir KAYITTIR, bir tören değil: sonradan bakılan yerde kutlama patlatmak izole ses = gürültüdür. PnLCelebrationOverlay grameri kanon olarak KALIR, bu yüzey ona yeni bir tetik EKLEMEZ."
+      }
+    ],
+    "yasak_cagri": "withAnimation(.easeInOut(duration:",
+    "yasak_cagri_gerekce": "Doğrudan withAnimation Reduce Motion kapısını ATLAR; bu depoda o kaçağın 8 örneği bulundu. Hareket YALNIZ RDLMotion üzerinden geçer.",
+    "repeatForever": false,
+    "onDisappearGerekir": false,
+    "onDisappear_gerekce": "repeatForever YOK ⇒ durdurulacak döngü de yok. Olmayan bir döngüyü durdurma taklidi de bir yalandır — nöbet `onDisappear` İDDİASINI repeatForever yokken KIRMIZI çeker.",
+    "ceremony_sayisi": 0,
+    "ceremony_gerekce": "RDL yasa 2: ekran girişinde en fazla BİR ceremony. Dolap itilen bir ekrandır ve hiç ceremony kullanmaz — kalıcılık ile süre TERSTİR, ve bu yüzey tekrar tekrar açılır.",
+    "tap_zone_temasi": 0,
+    "tap_zone_gerekce": "LFA DONUK. Dolap LFA sahasının DIŞINDA, ayrı bir ekrandır; tap zone'a hiçbir jest eklenmez (iki revert emsali). LFA mekaniğine (combo/drop/tier/sıralama/quantum/pasif) tek satır dokunulmadı."
+  },
+
+  "ux": {
+    "birincil_yuzey": "Yeni itilen ekran — KazanimDolabiView",
+    "birincil_giris": "Side-Navigator satırı",
+    "yeni_ekran": 1,
+    "dokunus_dolaba": 2,
+    "dokunus_gerekce": "Side-Navigator aç (1) → 'THE PROOF LOCKER' satırı (2). Üç rayın üçü de TEK kaydırmada; ray başına ayrı sekme YOK — sekme, dolabın tek vaadi olan 'hepsini BİR ARADA gör'ü bozardı.",
+    "dokunus_kazandiracak_ekrana": 3,
+    "dokunus_kazandiracak_gerekce": "Karoya bas (3) → onu kazandıracak ekran. Karo bir hedef değil bir TABELA.",
+    "hedef_alani_pt": 44,
+    "hedef_alani_yontemi": "Karo taban ölçüsü `KazanimDolabi.hedefAlaniPt` (44) ile çivilendi; kilitli karo da AYNI ölçüdedir — kilitli olması onu küçültmez. Çekirdek sınavı bu tabanı ayrı bir iddiayla okur.",
+    "voiceover_rolu": "DÜĞME",
+    "voiceover_trait": ".isButton (kilitli karoda DA)",
+    "voiceover_etiketi": "locker.a11y.tile → '<ray adı>, <hâl>, key: <reçete>'",
+    "voiceover_ipucu": "locker.a11y.hint",
+    "voiceover_kilitli_hukmu": "🔴 Kilitli karo `.disabled` DEĞİLDİR ve VoiceOver'a 'devre dışı' DEMEZ: dokunulabilir ve seni kazandıracak ekrana götürür. Kazanılmış bir karo ile kilitli bir karo arasındaki tek fark RENKTİR, ERİŞİM değil.",
+    "dinamik_punto": "Sabit punto YOK; reçete satırı minimumScaleFactor ile daralır, kesilmez",
+    "bos_durum_kimligi": "locker.empty.title + locker.empty.body",
+    "bos_durum_hukmu": "Boş dolap KAPALI görünmez. Sıfır seride yedi nöbet karosunun YEDİSİ de tam çizilir ve yedisi de anahtarını yazar. ('Sıfırda kazanılmış-görünüm YASAK' kararının ikizi: çizilir ama hiçbiri altın değildir.)",
+    "kazanim_tokeni": "brandGold",
+    "satin_alim_tokeni": "kervanAltini",
+    "kilit_tokeni": "brandMuted",
+    "gorsel_dil_kurali": "Üç hâl, üç AYRI hex, yeni renk İCAT EDİLMEDİ. Kazanılan (FFD700) ile satın alınan (FACC15) ASLA aynı hex'i paylaşmaz; kural `KaroHali.tokenHex` içinde TEK SATIRDIR ve istisnası yoktur. Kilitli (94A3B8) ayrıca doygunluk 0 + opaklık 0.35 ile solar — ama ÇİZİLİR.",
+    "geri_sayim": false,
+    "yaklasma_bildirimi": false,
+    "sureli_rotasyon": false,
+    "sahte_aciliyet_gerekce": "Geri sayım · 'son şans' · 'yalnız bugün' · süreli rotasyon YOK. Kıtlık ancak kurallar şeffafsa statüdür ve bu dolabın tek mekanizması kuralı YÜZE YAZMAKTIR. Kazanılmış-ama-alınmamış sezon ödülü bile 'WAITING FOR YOU' der, 'kaçırmadan al' demez — sunucu zaten arşiv sezonda bile o ödülü saklıyor ('aldığın şerit kapanmaz' sözleşmesi).",
+    "satin_alma_kisayolu": false,
+    "satin_alma_kisayolu_gerekce": "🔴 Kilitli karonun yanına satın alma kısayolu ÇİZİLMEZ. Sahipsiz PREMIUM karo hiç çizilmez, `premiumPurchasable` hiç okunmaz, fiyat/SKU/para birimi bu yüzeyde YOKTUR. Bugünkü satın alma akışlarına (isim rengi, vitrin slotu) DOKUNULMADI — dolap onların YANINA ikinci ve asıl yolu açar, yerlerini almaz."
+  },
+
+  "satis": {
+    "satilir_mi": false,
+    "gerekce": "Dolaptaki her karo KAZANIMLA açılır. P1X satılmaz · loot box/gacha yok · sahte kıtlık yok · skor satın alınamaz · zorluk satılamaz. Bu yüzeyin ekonomik dokunuşu SIFIRDIR: fiyat yok, SKU yok, CTA yok, mağazaya çıkan yol yok.",
+    "tek_ekonomik_temas": "Sahiplenilmiş bir PREMIUM sezon karosunun NÖTR dilde GÖRÜNMESİ — ve bu bir satış değil bir DÜRÜSTLÜKTÜR: oyuncunun sahip olduğu şeyi saklamak da bir yalandır.",
+    "erteleme_kolayligi": "SATILMAZ — streak freeze / telafi jetonu yok ve `locker.rail.watch.rule` bunu oyuncunun yüzüne yazıyor: 'Kırılan zinciri buradaki hiçbir şey geri getirmez.'"
+  },
+
+  "almadiklarimiz": {
+    "komsu_satis_sekmesi": "Referansta dolabın komşu sekmesi çift sayaçla kostüm satıyor (IMG_3291 46g/16g · IMG_3292 32g/02g). ALINMADI: bu dolabın sekmesi yok, komşusu yok, sayacı yok. Tek sayaç `%1$d / %2$d PROVEN` ve paydası SATIN ALINANI SAYMAZ.",
+    "limit_1_1_tekil_sahiplik": "Referansın 'Limit 1/1' tekil sahiplik kıtlığı ALINMADI. Kıtlık ancak kurallar şeffafsa statüdür; 'yalnız bir kişi alabilir' bir kural değil bir kıskaçtır.",
+    "gizli_ucretsiz_yol": "IMG_3293'te 'ücretsiz ilerleme yolu görünmüyor' diye kayda geçmiş. TAM TERSİ ALINDI: ücretsiz yol yalnız görünür değil, her kilitli karonun ÜSTÜNDE YAZILIDIR.",
+    "cekilis": "Referansta koleksiyonun büyük kısmı çekilişten geliyor. ALINMADI: üç rayın üçü de deterministik. Mühür bile şansa değil per-capita lideri order + `points > 0` katkı şartına bağlı — ve o belirsizlik reçetede OLASILIK dilinde durur, 'şans' diye satılmaz.",
+    "sureli_rotasyon_ve_son_sans": "ALINMADI. Süreli rotasyon yok, geri sayım yok, 'son şans' dili yok.",
+    "ozel_ad_ve_ikonografi": "Referansın karakter adları, kostüm adları, taç ve plaka ikonografisi TAŞINMADI. Alınan tek şey bir MEKANİZMADIR: 'kilitli karo görünür kalır ve anahtarını yazar'. Ve o mekanizma bile bu depoda zaten yaşıyordu (StreakHubView.badgeRung, 2026-09-04) — dolap onu İCAT ETMİYOR, ÇOĞALTIYOR.",
+    "lfa_ya_dokunma": "LFA mekaniğine (combo/drop/tier/sıralama/quantum/pasif) TEK SATIR dokunulmadı; tap zone'a jest EKLENMEDİ. Dolap LFA'nın ETRAFINA kurulur, içine değil.",
+    "canli_sayac": "Dolapta canlı sayaç YOK. Üç anlık görüntü okunur ve ekran bir daha kendini çizmez — ölçülmemiş kare maliyeti eklenmez."
+  },
+
+  "olcum_borclari": [
+    {
+      "borc": "Haftalık mühür LİSTESİ uç yok",
+      "niye": "`/orders/standings` yalnız `crests: Int?` sayacı ve `lastWin` döndürüyor; `UserOrderCrest` satırları (weekKey + order) hiçbir oyuncu ucundan yayılmıyor.",
+      "etkisi": "Mühür rayı TEK karo. Üç mühür için üç karo çizmek isteyen sonraki tur, ÖNCE ucu açmak zorunda — istemcide hafta uydurulamaz.",
+      "recete": "src/features/orders/orders.route.ts → `GET /orders/crests` (userId'nin `UserOrderCrest` satırları, weekKey desc). Uç doğduğu gün dolap N karoya kendiliğinden genişler."
+    },
+    {
+      "borc": "Kare bütçesi ms cinsinden ölçülmedi",
+      "niye": "Taban ölçümü KIRMIZI (min fps 107 < 110 · hitch 14,5 ms/s > 5) ve bu oturumda cihaz üstünde önce/sonra örneği alınmadı.",
+      "etkisi": "Hareket PARK-OLCUM. İçerik ve UX sevk edilir, karolar DURAĞAN gelir.",
+      "recete": "Taban yeşile döndükten sonra HUD açık bir oyun oturumunda otomatik `perf_sample` örnekleri ile önce/sonra. Reader'a elle okuma yaptırılmaz (T22)."
+    },
+    {
+      "borc": "Bugün hangi sezonun ACTIVE olduğu prod DB'den okunmadı",
+      "niye": "Prod veriye erişim bu turun yetkisinde değil ve okunmadan iddia edilmez.",
+      "etkisi": "SIFIR — dolap sezon kodunu ve xpPerTier'ı zaten sunucudan okuyor. Bu borç bir eksiklik değil, o borcu ÖNEMSİZ kılan tasarımın kanıtıdır.",
+      "recete": "—"
+    }
+  ],
+
+  "kalan": [
+    {
+      "kalem": "Ekranın kendisi (KazanimDolabiView.swift) ve Side-Navigator montajı",
+      "niye": "Bu turda ÇEKİRDEK + İÇERİK + NÖBET üretildi. Görünüm katmanı ve navigasyon montajı CANLI dosyalara dokunur (Side-Navigator), ve bu turda iki hat daha paralel koşuyor. Ölü varış da yazmadım: çekirdek şu an çekirdek klasörü dışından ÇAĞRILMIYOR ve bu satır onu YAZILI olarak söylüyor.",
+      "recete": "① `CryptoHighway/View/Main/KazanimDolabiView.swift` — `KazanimDolabi.dolap(...)` çağırır, `SignalViewModel.signalProgress?.currentStreak`, `HighwayPassViewModel`in `SeasonHomeData.tiers`/`season.xpPerTier`/`season.code`, `OrdersViewModel`in `crests` alanlarını okur. ② Side-Navigator'a tek satır: başlık `locker.title`, itilen hedef bu ekran. ③ EN/TR .pending blokları Localizable.strings sahibi tur tarafından AYNEN append edilir."
+    },
+    {
+      "kalem": "Zincir karosu ('kırılmadan 100 zincir') ve mertebe/rütbe karosu",
+      "niye": "🔴 REDDEDİLDİ — ve sebebi kanal YOKLUĞU değil, kanalın BAŞKASINA ait olması. İkisinin de canlı yazıcısı var (EARNED_DROP → src/features/lfa/lfa.drop.ts; EARNED_RANK → src/workers/lfa-leaderboard-reward.worker.ts) ama ikisi de KAZANIM SİCİLİ'nin hatlarıdır (`SicilHatti.zincir` / `.esik`, 2026-09-10). Dolapta bir ikizini çizmek İKİNCİ BİR MERDİVEN doğururdu — bu depoda tam o kusurun kaydı var (AchievementsViewModel'in rakip streak merdiveni).",
+      "recete": "Açılacaksa dolap o karoları ÜRETMEZ, KAZANIM SİCİLİ'nden OKUR ve oraya bir bağ verir."
+    },
+    {
+      "kalem": "FightArena ve TME yüzleri",
+      "niye": "REDDEDİLDİ — `FIGHTARENA_ENABLED` prod DB'de YOK (karanlık), `TME_ENABLED` false. Kanalı olmayan içerik ölü içeriktir; güzel olması onu kurtarmaz.",
+      "recete": "Bayrak açıldığı gün yeniden bakılır."
+    }
+  ],
+
+  "cakisma_sinirlari": {
+    "dokunulmayanlar": [
+      "SelectPairSheet",
+      "Terminal numpad (calculateMaxNumpadValue)",
+      "abonelik satış ekranı ve drop oranı tabloları",
+      "Streak drop tablosu",
+      "ödül/kutlama overlay'lerinin TETİĞİ",
+      "Reforge bedel/getiri ekranları",
+      "isim rengi ve vitrin slotu satın alma akışları",
+      "'DAILY SPIN' / 'REFORGE BOOST' metinleri",
+      "storefront-guard.ts",
+      "teklif rayı (offer rail) kaynakları",
+      "tests/store · tests/purchase · tests/faz1",
+      "LFA Laser salt-okur ucu",
+      "Boost Scroll ekonomisi"
+    ],
+    "hukum": "Bu turda YALNIZ YENİ dosya açıldı. Hiçbir canlı iOS ya da sunucu dosyası değiştirilmedi — StreakHubView, StreakBadge, AchievementsViewModel, season.service.ts, orders.service.ts yalnız OKUNDU.",
+    "beklenmedik_degisim": "YOK — okunan hiçbir dosya beklenmedik hâlde bulunmadı."
+  }
+}

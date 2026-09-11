@@ -1,0 +1,56 @@
+KANIT KOZMETİKLERİ — DERLEME KANITI · 2026-09-10 (23:36 → 00:05)
+Makine: Xcode 26.6 (17F113) · `xcode-select` CLT'ye bakıyor ⇒ her koşu
+  DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer ile.
+Komut (dört koşuda aynı):
+  xcodebuild -project CryptoHighway.xcodeproj -scheme CryptoHighway -configuration Debug
+    -destination 'generic/platform=iOS Simulator' -derivedDataPath build/AgentDD
+    CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+Ham günlükler: /tmp/kanit/build{,2,3,4}.log (bu makinede; kalıcı değil — özet burada).
+
+⚠ PARSE ≠ DERLEME. Önceki kesimin mutasyon koşucusu `swiftc -parse` ile "parse OK"
+diyordu; ilk xcodebuild aynı dosyada tip hatası buldu. "Derlenmeyen mutasyon kanıt
+değildir" cümlesi bu tur canlı ağacın kendisi için geçerli çıktı.
+
+──────────────────────────────────────────────────────────────────────────────
+KOŞU ①  23:36  XCODEBUILD_EXIT=65  🔴 KANIT (bizim)
+  Components/Kanit/KanitRafiView.swift:176:13: error: type '()' cannot conform to 'View'
+  Sebep: `sayacMetni` `@ViewBuilder` gövdesinde `if/else` dallarıyla ATAMA yapıyordu.
+  Düzeltme: metin `sayacDegeri(_:) -> String`e taşındı; `@ViewBuilder` düştü.
+
+KOŞU ②  23:50  XCODEBUILD_EXIT=65  🔴 KANIT (bizim)
+  Components/Kanit/KanitTip.swift:50:45: error: call to main actor-isolated global
+    function 'normalize' in a synchronous nonisolated context
+  Components/Kanit/KanitTip.swift:67:68: (aynı)
+  Sebep: `normalize()` `@MainActor`; yalıtımsız statik gövdeden çağrı (Swift 6).
+  Düzeltme: `@MainActor enum KanitTip`.
+  (Bu koşuda KanitRafiView/KanitMetin/KanitKozmetikleri/KanitKozmetikleriView için
+   hata basılmadı ⇒ koşu ①'in düzeltmesi tuttu.)
+
+KOŞU ③  23:57  XCODEBUILD_EXIT=65  🔴 BAŞKA HAT (dokunulmadı)
+  Components/Showcase/Witness/WitnessTip.swift:37:45: error: call to main
+    actor-isolated global function 'normalize' in a synchronous nonisolated context
+  Components/Showcase/Witness/WitnessTip.swift:54:68: (aynı)
+  Kanit dosyalarında hata YOK. WitnessTip kardeş hattın dosyası (vitrin-seyirci);
+  aynı kusur, aynı bir satırlık çare (`@MainActor`). Canlı ağaçta o dosyaya
+  DOKUNULMADI — raporda söylendi.
+
+KOŞU ④  00:00  GÖLGE  XCODEBUILD_EXIT=0  ✅  (0 error, Kanit için 0 warning)
+  Yöntem: /tmp/kanit/golge_derleme.sh — canlı ağacın rsync kopyası (build/ .git/
+  karne/ reports/ hariç), kopyada TEK satır yama: `@MainActor` → WitnessTip
+  (1 isabet), ayrı DerivedData (/tmp/kanit/golge-dd). Canlı ağaç el değmedi.
+  Derlenen Kanit dosyaları (arm64 + x86_64):
+    Components/Kanit/KanitKozmetikleri.swift
+    Components/Kanit/KanitMetin.swift
+    Components/Kanit/KanitRafiView.swift
+    Components/Kanit/KanitTip.swift
+    View/Main/Profile/ProfileSubViews/KanitKozmetikleriView.swift
+  Paket kanıtı (vakum sorusu: kendi tablosu bundle'a iner mi?):
+    CryptoHighway.app/en.lproj/Kanit.strings  2067 B  ✅
+    CryptoHighway.app/tr.lproj/Kanit.strings  2698 B  ✅
+  ⇒ Senkron klasör grubu `.lproj` tablolarını kopyalıyor; `KanitMetin.t` cihazda
+    anahtar adı değil çeviri basar.
+
+──────────────────────────────────────────────────────────────────────────────
+HÜKÜM: Kanit yüzeyi DERLENİYOR. Canlı ağacın bütün olarak derlenmesi kardeş hattın
+`WitnessTip.swift` bir-satırlık ana-aktör borcuna bağlı (§7-f, içerik paketi).
+Cihaz karesi YOK (Reader-el); İNMİŞ damgası bu dosyayla DEĞİL kareyle gelir.

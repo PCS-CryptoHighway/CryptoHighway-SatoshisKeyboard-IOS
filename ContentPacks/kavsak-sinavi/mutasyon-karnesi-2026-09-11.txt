@@ -1,0 +1,67 @@
+THE TOLL AHEAD — mutasyon sınavı · 2026-09-11
+nöbet: tools/numbers/kavsak_sinavi_icerik_guard.py
+yedek: karne/kavsak-sinavi/yedek  (koşum ölürse ağaç buradan onarılır)
+==============================================================================
+M0       taban                                  bekle=YESIL   sonuc=YESIL   TUTTU
+         ✅ TEMİZ — on beş yasa tutuyor · 11 kalem · 11 dize · 9 çapa · 4 ölçü · çekirdek 33 iddiayla KOŞTU · 
+M1       K1     bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         metin kaleminden kanal SÖKÜLDÜ
+         kırılan: 1 İHLAL | K1
+M2       K1     bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         kanal kümesine karanlık sistem eklendi
+         kırılan: 1 İHLAL | K1
+M3       K3     bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         ölçü adı sunucudan AYRIŞTIRILDI
+         kırılan: 1 İHLAL | K3
+M4       K3     bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         çekirdek park ölçüyü SAYI KABUL EDER yaptı
+         kırılan: 2 İHLAL | K15 | K3
+M5       K4     bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         kardeş hattın cümlesi YENİDEN YAZILDI
+         kırılan: 1 İHLAL | K4
+M6       K5     bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         SAHNE KAPISI söküldü (saha üstünde kart)
+         kırılan: 2 İHLAL | K15 | K5
+M7       K5     bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         çekirdeğe SwiftUI sokuldu
+         kırılan: 1 İHLAL | K5
+M8       K6     bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         hile bandı kapısı etkisizleştirildi
+         kırılan: 2 İHLAL | K15 | K6
+M9       K6     bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         oyuncu metnine ÇIPLAK 140 yazıldı
+         kırılan: 2 İHLAL | K6
+M10      K8     bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         kazanılmamış hâle altın giydirildi
+         kırılan: 1 İHLAL | K8
+M11      K9     bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         başlığa FİYAT kondu
+         kırılan: 1 İHLAL | K9
+M12      K10    bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         sahte aciliyet dili eklendi
+         kırılan: 1 İHLAL | K10
+M13      K12    bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         TR biçim jetonu düşürüldü
+         kırılan: 2 İHLAL | K12
+M14      K13    bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         ölçülmemiş kare bütçesi SAYIYLA yazıldı
+         kırılan: 1 İHLAL | K13
+M15      K14    bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         geri sayım açıldı
+         kırılan: 1 İHLAL | K14
+M16      K15    bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         çekirdek DERLENMEZ hâle getirildi
+         kırılan: 1 İHLAL | K15
+M17      VAKUM  bekle=KIRMIZI sonuc=KIRMIZI TUTTU
+         dize tablosu boşaltıldı
+         kırılan: VAKUM
+KONTROL-1—      bekle=YESIL   sonuc=YESIL   TUTTU
+         metin sırası ters çevrildi
+KONTROL-2—      bekle=YESIL   sonuc=YESIL   TUTTU
+         serbest gerekçe metni uzatıldı
+KONTROL-3—      bekle=YESIL   sonuc=YESIL   TUTTU
+         çekirdeğe yorum satırı eklendi
+==============================================================================
+GERİ YÜKLEME sonrası taban → exit 0  🟢
+ağaç: TEMİZ (yedekle birebir)
+SONUÇ: 21/21 adım beklendiği gibi.

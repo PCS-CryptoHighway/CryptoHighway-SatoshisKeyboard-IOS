@@ -1,0 +1,51 @@
+/* ═══ KÜNYE — ÜÇ BLOK (2026-09-10) ══════════════════════════════════════════
+   Gerekçe EN tablosunda. `kunye.mantra` ve `kunye.ladder.range.max`
+   doktrin/tier damgasıdır → EN kalır. Anahtar kümesi EN ile BİREBİR aynı
+   olmak zorundadır (nöbet Y8 paritesi). Mekaniğin adı Quantum Reforge (T18):
+   oyuncuya "Forge" DENMEZ; RefineMaster bir EŞYA adıdır, çevrilmez. */
+/* [K] — doktrin damgası, EN kalır (işaret ayrı satırda: ortak `.strings` okuyucusu satır başından çıpalı). */
+"kunye.mantra" = "A CARD IS A CONTRACT. EVERY LINE HAS A WORKING BRANCH BEHIND IT.";
+"kunye.block.play" = "OYUNDA";
+"kunye.block.ladder" = "MERDİVEN";
+"kunye.block.hand" = "ELDE";
+"kunye.effect.ATACK_MASTER" = "Takılıyken her vuruşa +%@ combo.";
+"kunye.effect.APS_MASTER" = "Saniyede %@ APS'ye kadar sayılır; her biri tam bir ek vuruş öder.";
+"kunye.effect.OMEGATSU_MASTER" = "Omegatsu fazında her vuruşa ×%@.";
+"kunye.effect.FIRE_MASTER" = "Alev yükü tavanı %@. On APS bir yük yakar; Ultimate hepsini harcar.";
+"kunye.effect.PRISM_REFRACTOR" = "Omegatsu faz çarpanı 10 + %@ = ×%@.";
+"kunye.effect.ULTIMATE_MASTER" = "Her Ultimate ödemesinde P1X +%%%@.";
+"kunye.effect.KEYBOARD" = "Terminal'de açılan her pozisyona ×%@ kaldıraç. Bunu yalnız bu seviye belirler.";
+"kunye.effect.REFINE_MASTER" = "%@ ve altındaki her eşyaya Reforge'u açar. Kendi kapısından muaf.";
+"kunye.effect.zero" = "BU SEVİYEDE HENÜZ HİÇBİR ŞEY. YUKARI TEK YOL REFORGE.";
+"kunye.effect.none" = "STAT TAŞIMAZ — TAKILIR, VURMAZ.";
+"kunye.effect.consumable" = "STAT YOK — TAKILMAZ, REFORGE'DA HARCANIR.";
+"kunye.ladder.range" = "+0 → +%@";
+/* [K] — tier damgası, çevrilmez. */
+"kunye.ladder.range.max" = "MAX";
+"kunye.ladder.state.here" = "BURADASIN";
+"kunye.ladder.state.climbed" = "TIRMANILDI";
+"kunye.ladder.state.after" = "%@ SONRA";
+"kunye.ladder.state.rank.one" = "%@. SIRA BİR PARÇA İNDİRİR";
+"kunye.ladder.state.rank.band" = "%@–%@. SIRA BİR PARÇA İNDİRİR";
+"kunye.ladder.consumable" = "MERDİVEN YOK. REFORGE'DA HARCANIR, TIRMANILMAZ.";
+"kunye.ladder.next" = "SIRADAKİ · %@";
+"kunye.ladder.cost" = "%@ P1X · %@ GOLD · TABAN %%%@";
+"kunye.ladder.copy.scroll" = "Bir %@ kopya yakar. Yerine Copy Scroll geçebilir.";
+"kunye.ladder.copy.crossing" = "Bir %@ kopya yakar. Bu geçişi hiçbir scroll karşılamaz.";
+"kunye.ladder.copy.tier" = "Bir %@ kopya yakar; ya da %@ seviyesinde bir kopya, zara +%@.";
+"kunye.ladder.hundred" = "Aynı seviye +%@, beş Boost Scroll +%@: yüz her zaman ulaşılabilir.";
+"kunye.ladder.gate" = "RefineMaster'ın %@ ya da üstünde olmalı.";
+"kunye.ladder.max" = "MAX. Merdiven burada biter; Reforge tek P1X almadan reddeder.";
+"kunye.ladder.noPath" = "Reforge bu adı almaz. Basamağı, kazanıldığı yerdir.";
+"kunye.ladder.reading" = "REFORGE OKUNUYOR";
+"kunye.ladder.silent" = "REFORGE CEVAP VERMEDİ. BURADA HİÇBİR ŞEY TAHMİN EDİLMEZ.";
+"kunye.hand.free.all" = "×%@ · HEPSİ SERBEST";
+"kunye.hand.free.some" = "×%@ SERBEST / ×%@ · %@ TERMINAL'DE LİSTEDE";
+"kunye.hand.burn.material" = "Yalnız kendi adına yakılır. Hedefin seviyesindeyse: zara +%@.";
+"kunye.hand.burn.spent" = "Reforge'da harcanır. Malzeme değil, bedel.";
+"kunye.hand.burn.none" = "Yakılmaz. Reforge bu adı almaz.";
+"kunye.hand.set" = "%@ · %@/%@ ELDE";
+"kunye.hand.set.none" = "SET YOK · TEK BAŞINA DURUR";
+/* KANAL — adlar Sicil tablosunun kanal adlarıyla aynı (LFA DÜŞÜŞÜ · SIRALAMA); kademe söylenmez. */
+"kunye.hand.more" = "YENİ KOPYALAR LFA DÜŞÜŞÜNDE DÜŞER VE HER GÜN SIRALAMANIN İLK 25'İNE GİDER.";
+"kunye.hand.more.consumable" = "YENİ KOPYALAR LFA DÜŞÜŞÜNDE BASIC KADEMEDE DÜŞER VE SIRALAMADA 26–100. SIRAYA GİDER.";

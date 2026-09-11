@@ -1,0 +1,19 @@
+/* ═══ KULLANIM YALDIZI / WORN INSCRIPTION — EN KANONİK (2026-09-11) ═══════════
+   Aynı nesne iki bağımsız hatta ilerler: SAHİPLİK ayrı, KULLANIM USTALIĞI ayrı.
+   Kanal: Omegatsu zinciri, parça TAKILIYKEN (sunucu GILD_THRESHOLD; bayraksız).
+   ⚠ AYRI TABLO — gerekçe `WornMetin.swift` künyesinde (Localizable.strings
+     başka hatların elinde; kardeş emsal `Kanit.strings` / `Sicil.strings`).
+   ⚠ TEK GERÇEK SUNUCUDA: sunucu bildirimi §8 METINLER ile BİREBİR — nöbet Y2.
+   ⚠ Eşik SÖZCÜKLE ("Twenty-five"), rakamla DEĞİL — nöbet Y3 sözcüğü
+     `IdentityAppearanceSlot.ustaEsik`e eşitler. Buraya rakam YAZILMAZ.
+   ⚠ Fiyat / geri sayım / "son şans" / zar / sakinleştirme / stat dili YOK.
+   ⚠ Bu dosya `WornMetin.enYedek` ile BİREBİR aynıdır — nöbet Y2 eşitler. */
+"worn.label" = "WORN";
+"worn.rule" = "Gilding is written by use: Twenty-five Omegatsu chains completed while this piece is equipped. It cannot be bought, gifted, traded or reset.";
+"worn.progress" = "Worn through %d of Twenty-five chains.";
+"worn.empty.collected" = "COLLECTED, NEVER CARRIED. The shelf counts what you own. This line counts what you took into the chain. Equip a piece and the count starts.";
+"worn.empty.none" = "NOTHING WORN YET. No identity piece is equipped, so nothing is being counted. The count belongs to the piece, not to the account.";
+"worn.takeoff" = "Taking it off does not erase what is written. It only stops the count.";
+"worn.confession" = "The piece can be bought. The mark on it cannot. That is the whole difference between owning a thing and having used it.";
+"worn.a11y.gilded" = "Gilded. Worn through Twenty-five chains.";
+"worn.a11y.counter" = "Owned %1$d of %2$d. Gilded %3$d of %2$d.";

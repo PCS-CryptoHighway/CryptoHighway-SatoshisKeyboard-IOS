@@ -1,0 +1,29 @@
+/*
+  TollAhead.tr.strings.pending — İLERİDEKİ GİŞE (kavsak-sinavi · 21.6)
+
+  ⚠ .pending: canlı `tr.lproj/Localizable.strings` bu turda BAŞKA HATLARIN
+    elinde. Tek gerçek kaynak:
+    ContentPacks/kavsak-sinavi/kavsak-sinavi-icerik.json
+
+  ⚠ [K] mantra AYNEN EN kalır — kazanılmış cümle çevrilmez.
+  ⚠ Biçim jetonları EN ile BİREBİR aynıdır (%@ · %d · %1$@ · %2$d · %3$@);
+    sırası da aynıdır. Kayan bir jeton sessiz bir çökmedir.
+*/
+
+/* [K] KAZANILMIŞ MANTRA — ÇEVRİLMEZ */
+"toll.mantra" = "THE CLIMB IS SHOWN WHERE IT IS EARNED.";
+
+"toll.ahead.title" = "İLERİDEKİ GİŞE";
+"toll.ahead.subtitle" = "Sezonun sen oynarken tırmanır. Bu, kendiliğinden tırmanmadığı tek düğüm.";
+
+"toll.ahead.measure" = "ÖLÇÜ · %@";
+"toll.ahead.requirement" = "ŞART · %1$@ %2$d";
+"toll.ahead.record" = "SENİN KAYDIN · %d";
+"toll.ahead.short" = "%d KALDI";
+"toll.ahead.cleared" = "GEÇİLDİ";
+
+"toll.ahead.snapshot" = "Bu kart koşular ARASINDA okunur, koşu sırasında değil. Sen oynarken burada hiçbir şey kımıldamaz.";
+
+"toll.ahead.empty.season" = "AÇIK BİR SEZON YOK. HİÇBİR ŞEY BİR BEDELİN ARDINA KAPANMADI — SADECE DURULACAK BİR GİŞE YOK.";
+
+"toll.ahead.a11y" = "İleride gişe. Ölçü: %1$@. Şart: %2$@. Senin kaydın: %3$@. Kavşağı açar.";

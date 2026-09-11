@@ -1,0 +1,23 @@
+/* ═══ GÖRÜNÜM SLOTU — "WEAR YOUR STATE" · KANONİK BLOK (indeks:21.6, 2026-09-10)
+   Bu dosya tek gerçek kaynaktır; `Localizable.strings`teki blok bunun AYNASIDIR.
+   Nöbet: tools/numbers/gorunum_slotu_guard.py (Y8 AYNA) — ayrışma kırmızı.
+   Uygulayıcı (idempotent): python3 tools/i18n/gorunum_slotu_dizeleri.py
+   Dünya adları ([K]) burada YOK: THE STILL DŌJŌ / THE STORM / THE FORGE
+   `IdentitySet.dunyaAdi`de VERBATIM durur, çevrilmez. */
+"dojo.worn.eyebrow" = "WEAR YOUR STATE";
+"dojo.worn.law" = "Your gear is what you carry. Your state is what you are — it stays when the gear comes off.";
+"dojo.worn.channel" = "EARNED IN LFA · OR BY STANDING IN THE TOP 25";
+"dojo.worn.empty" = "No state is open yet. Three relics of one line open that line's world. Until then the world follows what you equip.";
+"dojo.worn.locked" = "%1$d/%2$d RELICS · OPENS AT %3$d";
+"dojo.worn.chip.open" = "OPEN";
+"dojo.worn.chip.proof" = "EARNED";
+"dojo.worn.chip.master" = "MASTER FORM";
+"dojo.worn.chip.worn" = "WORN";
+"dojo.worn.release" = "RELEASE THE STATE";
+"dojo.worn.release.note" = "The world follows your gear again.";
+"dojo.worn.desc.bushido" = "The floor does not move. Neither do you.";
+"dojo.worn.desc.tempest" = "The room is charged before you touch it.";
+"dojo.worn.desc.tetsu" = "Heat is the only honest teacher.";
+"dojo.worn.a11y.hint" = "Wears this state";
+"dojo.worn.a11y.hint.locked" = "Needs three relics";
+"dojo.worn.master.progress" = "MASTER FORM · %1$d/%2$d CHAINS WITH A RELIC EQUIPPED";

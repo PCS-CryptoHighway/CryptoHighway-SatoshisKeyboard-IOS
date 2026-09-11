@@ -1,0 +1,76 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE HUNT (av defteri) — bekleyen dize bloğu (TR)  ·  2026-09-10
+
+   ⚠ Anahtar kümesi EN dosyasıyla BİREBİR aynı olmak zorundadır (nöbet Y9).
+   ⚠ [K] işaretli üç satır DOKTRİN DAMGASI — EN değeri AYNEN korunur.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* [K] */ "hunt.title" = "THE HUNT";
+/* [K] */ "hunt.mantra.mark" = "A mark is not a wish. A wish waits. A mark trains.";
+/* [K] */ "hunt.mantra.compass" = "What you cannot reach is not a prize. It is a direction.";
+
+"hunt.subtitle" = "Aynı anda tek hedef.";
+
+/* ── ① HEDEFİM — hedef kartı ─────────────────────────────────────────── */
+"hunt.card.header" = "HEDEFİM";
+"hunt.action.mark" = "HEDEFİM";
+"hunt.action.unmark" = "Hedefi bırak";
+"hunt.a11y.mark" = "Hedefim. %@ hedefin olur.";
+"hunt.a11y.unmark" = "Hedefi bırak. Slotu boşaltır; yeni hedef günün ilk zincirini ister.";
+"hunt.a11y.distance" = "Hedefe kalan: %@";
+"hunt.slotFull" = "Aynı anda tek hedef. Yenisi için mevcut hedefi bırak.";
+"hunt.rule.noSale" = "Burada satılık bir şey yok — ne hedef, ne slot, ne eğim.";
+
+/* ── ② HEDEFE KALAN — mesafe hedefin dilinde ─────────────────────────── */
+"hunt.distance.header" = "HEDEFE KALAN";
+"hunt.distance.p1x" = "%@ P1X";
+"hunt.distance.places" = "eşya sıralarına %d basamak";
+"hunt.distance.inRange" = "MENZİLDE";
+"hunt.distance.inRange.caravan" = "P1X'in en ucuz ilanı karşılıyor.";
+"hunt.distance.inRange.board" = "Eşya sıralarının içindesin. Günlük tahta 00:00 UTC'de kapanır.";
+
+/* ── ③ PUSULA — elde edilemeyen şey yön olur ─────────────────────────── */
+"hunt.compass.header" = "PUSULA";
+"hunt.compass.drop" = "Omegatsu zincirinden düşer. Bugünkü zincir: %d.";
+"hunt.compass.board" = "Günlük tahta ilk %d'ye eşya öder. Sıran: %d.";
+"hunt.compass.unranked" = "Günlük tahtada değilsin. Tek temiz zincir seni tahtaya yazar.";
+"hunt.compass.noListing" = "Kervanda bugün ilan yok. Hedef ailede kalır.";
+"hunt.compass.listingGone" = "O ilan kalktı. Hedef ailede kalır.";
+
+/* ── ④ TAHTA EĞİMİ — kazanılmış teslim noktasında daraltma ───────────── */
+"hunt.lean.header" = "TAHTA EĞİMİ";
+"hunt.lean.body" = "Tahta sana eşya ödediğinde seçim hedefinin ailesine yönelir: %@.";
+"hunt.lean.rule" = "Sıra, kademe ve oran kımıldamaz. Yalnız kademenin içindeki seçim.";
+
+/* ── ⑤ GÜNÜN ANTRENMANI — görev hedefe göre OKUNUR ──────────────────── */
+"hunt.drill.header" = "GÜNÜN ANTRENMANI";
+"hunt.drill.row" = "%@ · %d/%d";
+"hunt.drill.go" = "Git";
+"hunt.drill.empty" = "Görev tahtası gelmedi.";
+
+/* ── ⑥ HEDEF HAKKI — hak günün ilk zincirinden doğar ────────────────── */
+"hunt.right.header" = "HEDEF HAKKI";
+"hunt.right.ready" = "Hazır — günün ilk zinciri açtı.";
+"hunt.right.used" = "Bugün kullanıldı. Bir sonraki ilk zincir yeniden açar.";
+"hunt.right.none" = "Açılmadı. Günün ilk Omegatsu zinciri açar.";
+"hunt.right.cta" = "Zincire git";
+
+/* ── ⑦ SLOTLAR — tek hedef; ikinci seriyle, üçüncü tahtayla ─────────── */
+"hunt.slot.base" = "HEDEF";
+"hunt.slot.streak" = "SERİ HEDEFİ";
+"hunt.slot.streak.opens" = "%d günlük seride açılır.";
+"hunt.slot.board" = "TAHTA HEDEFİ";
+"hunt.slot.board.opens" = "Aylık tahtayı ilk %d içinde bitirince açılır.";
+"hunt.slot.open" = "AÇIK";
+"hunt.slot.earned" = "KAZANILDI";
+
+/* ── ⑧ BOŞ DURUM / PAKET ─────────────────────────────────────────────── */
+"hunt.empty.title" = "Henüz hedef yok.";
+"hunt.empty.body" = "Koleksiyonu aç, elinin ermediğini bul, hedefle. Av defteri aynı anda tek hedef tutar.";
+"hunt.empty.cta" = "Koleksiyonu aç";
+"hunt.pack.note" = "Bu bir satın alma. Av defteri onun için sayaç tutmaz.";
+
+/* ── ⑨ BİLDİRİM — hunt_in_range (satış cümlesi YASAK, geri sayım YASAK) ── */
+"hunt.notify.inRange.title" = "MENZİLDE";
+"hunt.notify.inRange.caravan" = "%@ menzile girdi — P1X'in en ucuz ilanı karşılıyor.";
+"hunt.notify.inRange.board" = "%@ menzile girdi — günlük tahtanın eşya sıralarındasın.";

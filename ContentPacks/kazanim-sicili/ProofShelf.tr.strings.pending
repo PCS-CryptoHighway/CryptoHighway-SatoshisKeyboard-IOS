@@ -1,0 +1,24 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   KAZANIM SİCİLİ — bekleyen dize bloğu (TR)  ·  2026-09-10
+   Gerekçe EN dosyasında. Anahtar kümesi EN ile BİREBİR aynı olmak zorundadır
+   (nöbet Y7). [K] satırı doktrin damgasıdır — EN değeri AYNEN korunur.
+   Her satır bir kazanım kanalı taşır (Y1); geri sayım / son şans /
+   sakinleştirme sözlüğü YASAK (Y6).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── LORE — raf başlığının altı ── */
+/* kanal: LFA_DROP */ "sicil.lore" = "Bu raf bakılmak için yapılmadı. Üstüne yazılmak için yapıldı; ve üstüne yalnız bir el yazabilir: kalan el. Buradaki her satırın bedeli, kaydedilmeden önce ödendi — kapanan bir zincir, gün kapanırken tutulan bir tahta, bir kez geçilen bir kapı. Satın aldığın envantere gider. Kazandığın buraya gelir.";
+
+/* ── LORE — kaide başına, kural satırının altı ── */
+/* kanal: LFA_DROP */ "sicil.lore.drop" = "Kapanan zincir sana bir parça değil, bir zar alır. Zincir uzadıkça zar ağırlaşır. Parça sonunda düştüğünde bu, şansın nezaketi değildi — tuttuğun zincirdi.";
+/* kanal: EARNED_RANK */ "sicil.lore.rank" = "Tahta ne yapmak istediğini hatırlamaz. Gün kapanırken nerede durduğunu hatırlar. Satır ertesi sabah, saatle yazılır; hiçbir el onu hızlandıramaz.";
+/* kanal: EARNED_EVENT */ "sicil.lore.event" = "On bin koltuk; kapıda, bir kez yazıldı. İkinci kapı yok. Satırın buradaysa erkendin; değilse değildin — ve raf aksini söylemez.";
+
+/* ── LORE — kayıt perdesi yaldız bloğu ── */
+/* kanal: YALDIZ */ "sicil.lore.gild" = "Yaldız bir parçaya sahip olduğun için verilmez. Onu yirmi beş kapanan zincir boyunca taşıdığın için verilir. Çıkarırsan sayaç durur. Satın alabileceğin hiçbir şey o sayıyı oynatmaz.";
+
+/* ── BOŞ RAF — üç kaide de boşken ── */
+/* kanal: LFA_DROP */ "sicil.lore.empty" = "Kaideler yanıyor, kurallar yazılı. Teklifin tamamı bu. Buradaki hiçbir satır satılık değil, hiçbir satır saate bağlı değil, hiçbir satır senden gizli değil. Git ve birini kazan.";
+
+/* ── MANTRA ADAYI — doktrin damgası, EN kalır ── */
+/* [K] kanal: YALDIZ */ "sicil.mantra.gild" = "WORN THROUGH. NOT PAID FOR.";

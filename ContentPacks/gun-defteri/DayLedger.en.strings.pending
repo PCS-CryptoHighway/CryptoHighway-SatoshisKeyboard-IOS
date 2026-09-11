@@ -1,0 +1,74 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE DAY LEDGER (gün defteri) — bekleyen dize bloğu (EN)  ·  2026-09-11
+
+   ⚠ NİYE .pending: `CryptoHighway/Localization/en.lproj/Localizable.strings`
+   ve `tr.lproj/…` şu an BAŞKA HATLARCA değiştirilmiş durumda (git status:
+   ` M` her ikisi). Çakışan dosyaya yazmak yerine blok burada bekletilir;
+   dosyanın sahibi olan tur bunu OLDUĞU GİBİ append eder.
+
+   ⚠ [K] işaretli satır DOKTRİN DAMGASIDIR — TR dosyasında da AYNEN EN kalır
+   (çevrilmez). Nöbet bunu birebir denetler (YASA-14).
+
+   ⚠ ÜRETİLMİŞTİR, elle yazılmaz: tools/numbers/gun_defteri_ayna_uret.py
+   (kaynak: sunucu bildirimi → ContentPacks/gun-defteri/gun-defteri-icerik.json).
+
+   ⚠ Ad çakışması ölçüldü (2026-09-11, canlı Localizable.strings):
+     "DAY LEDGER" 0/0 · "dayLedger." öneki 0/0 ⇒ çakışma yok.
+     Tek başına "LEDGER" EN'de 3 başlıkta + 22 satırda kervan/işlem defteri
+     anlamında geçiyor ⇒ tek sözcüklü ad REDDEDİLDİ.
+
+   ⚠ SAHTE ACİLİYET YOK: burada geri sayım yoktur. "00:00 UTC" bir ROTASYON
+     BEYANIDIR (emsal: `quest.strip.empty.body`, `daily.ch.rule4`), baskı
+     aracı değildir.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+
+/* ── Başlık · mantra · tanım ─────────────────────────────────────────── */
+"dayLedger.title" = "THE DAY LEDGER";
+/* [K] */ "dayLedger.mantra" = "FOUR CLOCKS TURN. ONE DOES NOT.";
+"dayLedger.intro" = "Everything you spent today, written down: which right you used, how much of it is left, which clock it answers to, and which layer answers to none.";
+
+/* ── Dört ritim: üçü döner, biri dönmez ──────────────────────────────── */
+"dayLedger.rhythm.day" = "DAY";
+"dayLedger.rhythm.week" = "WEEK";
+"dayLedger.rhythm.season" = "SEASON";
+"dayLedger.rhythm.permanent" = "PERMANENT";
+"dayLedger.clock.day" = "Turns at 00:00 UTC.";
+"dayLedger.clock.week" = "Turns Monday 00:00 UTC.";
+"dayLedger.clock.season" = "Turns at the season’s end date. That date was written once and is never moved.";
+"dayLedger.clock.permanent" = "This layer has no clock. It has never reset.";
+
+/* ── Defterin satırları (sayı SUNUCUDAN okunur, burada yalnız ADI var) ─ */
+"dayLedger.row.gun.zincir" = "Chain today";
+"dayLedger.row.gun.hxp.giris" = "Daily login";
+"dayLedger.row.gun.hxp.omegatsu" = "Omegatsu complete";
+"dayLedger.row.gun.hxp.dusus" = "LFA drop";
+"dayLedger.row.gun.hxp.takas" = "Market trade";
+"dayLedger.row.gun.hxp.arena" = "Arena bout";
+"dayLedger.row.hafta.siralama" = "Weekly standing";
+"dayLedger.row.sezon.serit" = "Season track";
+"dayLedger.row.kalici.enUzunSeri" = "Longest streak";
+"dayLedger.row.kalici.enUzunZincir" = "Longest chain";
+"dayLedger.row.kalici.enYuksekAps" = "Peak effort";
+"dayLedger.row.kalici.muhurler" = "Sealed ranks";
+
+/* ── Kota · kalıcı katman · kaçırılan gün · gün kapanışı · boş durum ─── */
+"dayLedger.permanent.claim" = "PERMANENT — this layer has no clock and has never reset. A day you did not play cannot lower it, and there is nothing on sale that can raise it.";
+"dayLedger.day.capFull" = "OMEGATSU IS FULL FOR TODAY — 50 of 50. Your taps keep counting: score, P1X and drop are untouched. Only HXP waits for the next day, which opens at 00:00 UTC.";
+"dayLedger.cap.counts" = "A cap counts events, not points. During a ×2 window each event is worth double, and the cap stays exactly where it was.";
+"dayLedger.calendar.missed" = "MISSED — you did not play on this day. It is written here because the ledger writes what happened. Your streak restarted at one. The permanent layer below did not move.";
+"dayLedger.day.closed" = "DAY CLOSED. Today’s work was offered to four permanent counters: longest streak, longest chain, peak effort, sealed ranks. Whatever passed its record kept it.";
+"dayLedger.empty" = "NOTHING WRITTEN YET TODAY. The ledger fills from what you do: a chain, a drop, a trade. It has nothing to sell you and nothing to press you with. Come back after one round.";
+"dayLedger.lore" = "A ledger is not a scoreboard. A scoreboard tells you where you stand against everyone else; a ledger tells you what you actually spent. Three of these clocks will turn without asking you: the day at midnight, the week on Monday, the season on a date that was set before you arrived and will not be moved for anyone. The fourth clock does not exist. What you put in the permanent layer is not held there by a timer, a subscription, or a promise — it is held there because you did it, on a day that has already ended. The ledger keeps no secrets, sells no shortcuts, and never asks you to be quicker than you are. It only writes down what happened, and one day the writing is long enough to read.";
+
+/* ── Takvim etiketleri · satır açıklaması · VoiceOver ────────────────── */
+"dayLedger.calendar.written" = "WRITTEN";
+"dayLedger.calendar.today" = "TODAY";
+"dayLedger.calendar.missedTag" = "MISSED";
+"dayLedger.a11y.quota" = "%1$@: %2$d of %3$d used today.";
+"dayLedger.a11y.quotaFull" = "%1$@: today's quota is full at %2$d. Your runs still count.";
+"dayLedger.a11y.plain" = "%1$@: %2$@. No cap on this one.";
+"dayLedger.a11y.none" = "%1$@: nothing written yet today.";
+"dayLedger.a11y.rowInfo" = "Explain this row. Opens where the number comes from and which clock it answers to.";
+"dayLedger.a11y.calendarDay" = "%1$@ — %2$@.";
+"dayLedger.info.source" = "This number is read from the server, not counted on your phone.";

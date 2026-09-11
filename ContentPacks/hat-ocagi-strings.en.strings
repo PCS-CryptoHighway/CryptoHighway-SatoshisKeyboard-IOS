@@ -1,0 +1,34 @@
+/* ═══ HAT DERİNLİĞİ — "LINE DEPTH" (2026-09-10 · indeks:21.6 · iç ad hat-ocagi) ═══
+   Sunucu bildiriminin BİREBİR aynası:
+       CryptoHighwayServer/src/content/hat-ocagi/hat-ocagi.icerik.ts → METINLER + UX_YUZEYLERI
+   Kural İKİ yerde durmaz: buradaki her değer o dosyadaki `enMetin`/`bosDurumEN`
+   ile karakter karakter aynıdır ve `tools/numbers/hat_ocagi_guard.py` (Y4)
+   ikisini karşılaştırır. Değiştirilecekse ÖNCE sunucu bildirimi değişir.
+
+   · KANAL CÜMLELERİ ZORUNLU: `fuel` (YAKIT = Omegatsu zinciri) ve `ceiling`
+     (TAVAN = streak günü) — kanalsız içerik üretilmez.
+   · GERİ ALMA YAPIDADIR: `reset` ekranda YAZILIDIR; bir düğme değildir.
+   · KAZANILAN ≠ SATIN ALINAN: `bought` satın alınan tarafın kendi cümlesidir —
+     gizlemek de yalan olurdu, altın giydirmek de.
+   · Kademe adları ve mantralar BURADA YOK: [K] mühürlü, `LineDepthRail.swift`
+     içinde `Text(verbatim:)` ile yaşarlar (STILL HAND ile aynı sınıf).
+   · `empty.first` eşiği `%1$d` ile ALIR (`IdentityAppearanceSlot.ustaEsik`);
+     metne "25" yazılmaz — ikiz sayı yasağı.
+
+   🔴 BU DOSYA KANONİK KAYNAKTIR. `Localizable.strings` bu turda başka hatlar
+   tarafından TAM DOSYA yazılıyor (set-merdiveni ve görünüm-slotu aynı kaybı
+   ölçtü). Uygulayıcı idempotenttir:  python3 tools/i18n/hat_ocagi_dizeleri.py */
+"identity.depth.title" = "LINE DEPTH";
+"identity.depth.subtitle" = "Depth belongs to the line, not to one piece.";
+"identity.depth.fuel" = "Every chain you close while wearing this line adds one. Twenty-five make a node.";
+"identity.depth.ceiling" = "Your ceiling is the number of days you came back. Miss a day and it returns to one.";
+"identity.depth.ceiling.wall" = "The chains are there. The days are not — yet. The ceiling is not a paywall; it is the count of days you actually returned.";
+"identity.depth.reset" = "Nothing is spent here, so nothing can be misspent. Swap your pieces whenever you want — the count follows the line.";
+"identity.depth.bought" = "Bought pieces still count. They just do not wear the gold.";
+"identity.depth.carried" = "WHO CARRIED THIS LINE";
+"identity.depth.empty.first" = "FIRST NODE AT %1$d CHAINS";
+"identity.depth.empty.noChains" = "NO CHAINS ON THIS LINE YET. WEAR A PIECE AND RUN ONE.";
+"identity.depth.empty.nothingWorn" = "NOTHING WORN ON THIS LINE";
+"identity.depth.chains" = "%1$d CHAINS · NEXT NODE AT %2$d";
+"identity.depth.next" = "NEXT · %1$@ AT NODE %2$d";
+"identity.depth.ceiling.readout" = "CEILING · %1$@";

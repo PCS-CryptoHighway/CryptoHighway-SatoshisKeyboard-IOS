@@ -1,0 +1,161 @@
+{
+  "sistem": "anteroom",
+  "surum": "3-delta",
+  "tarih": "2026-09-10",
+  "dalga": "üçüncü — KANIT dalgası. v1 (37205a26) içerik+çekirdek, v2 (çalışma kopyası, 23:20-23:26) kısa liste süzgeci CANLI. Bu dalga v2 dosyalarına DOKUNMADI: beklenmediği hâlde değişik bulundu, başka ajanlar aynı ağaçta canlı (23:31'de altı dosya daha değişti).",
+  "_birlesim": {
+    "hedef": "ContentPacks/anteroom/anteroom-icerik.json (v2) + Anteroom.{en,tr}.strings.pending + tools/numbers/anteroom_icerik_guard.py — üçü de bu turda başka dalganın çalışma kopyasında değişik; bu delta birleşene kadar burada bekler.",
+    "nasil": "(1) `tanima_kaydi` bölümü JSON'a eklenir · (2) anteroom_icerik_guard.py KALEM_BOLUMLERI listesine \"tanima_kaydi\" eklenir (Y1/Y3/Y4 kapsasın) · (3) `dizeler.EN` / `dizeler.TR` satırları iki .pending dosyasına AYNEN append edilir · (4) `park_gerekceleri_ek` park_gerekceleri'ne eklenir · (5) `hareket_sozlesmesi_v3` park_gerekceleri.PARK-OLCUM'un gerekçesini GÜNCELLER (taban artık var ve kırmızı).",
+    "kanit": "karne/anteroom/mutasyon-v2-2026-09-10.txt → MD0: bu delta v2 nöbetiyle birleşince YEŞİL kalır · MD1: deltanın kazanılan kaydına brandCyan → Y3 KIRMIZI · MD2: PARK kaydına yüzey → Y4 KIRMIZI. Kum havuzunda koştu; canlı ağaca yazılmadı."
+  },
+  "karar_kapanisi": {
+    "id": "anteroom.tanima.kaydi",
+    "v2_durumu": "PARK-KARAR — 'Karar SKILL'in' diye bırakılmıştı.",
+    "bu_dalga": "Karar ZATEN brifingde verilmiş: 'tanınma yüzeyi UserRecord rekor defteri … Duruşun kanıtı BURAYA çapalanır' (kazanım kanalı kanıtı bölümü). TME duruş defteri (TmeStandAttempt/TmeSealGrant) REDDEDİLDİ (çift karanlık). Kalan şey KARAR değil UYGULAMA: sunucu yazım noktası. O da bu turda açılmadı — gerekçe park_gerekceleri_ek.PARK-SUNUCU.",
+    "kopya_sonucu": "v1'in 'Nothing records this. That is the point.' cümlesi BUGÜN doğrudur (kayıt yok) ve sunucu yazımı indiği GÜN yalan olur. Geçiş kuralı: `anteroom.cut.notice` o gün `anteroom.cut.notice.recorded` ile DEĞİŞTİRİLİR (yan yana durmaz). Nöbet tarafı: yazım indiğinde `tanima_kaydi[].durum` PARK'tan çıkar ve Y4 yüzey ister — ölü varış yok."
+  },
+  "tanima_kaydi": [
+    {
+      "id": "anteroom.cutHeld.oneSlot",
+      "kesik": "anteroom.cut.oneSlot",
+      "ad_EN": "CUT HELD · ONE SLOT EMPTY",
+      "ad_TR": "KESİK TUTULDU · BİR SLOT BOŞ",
+      "govde_EN": "You finished a chain with a slot you chose to leave empty. Written once. Never bought.",
+      "govde_TR": "Bilerek boş bıraktığın bir slotla zinciri bitirdin. Bir kez yazılır. Satın alınmaz.",
+      "rekor_anahtari": "anteroom.cutHeld.oneSlot",
+      "deger": "0 → 1, GERİ DÖNMEZ (ceremony.firstFall deseni; yuksekSuIsaretiYaz GREATEST ile monotonik)",
+      "yazim_noktasi": "src/features/lfa/lfa.socket.ts — Omegatsu tamamlanınca, biyolojik/anti-cheat-temiz dalın İÇİNDE (recordActivity ile aynı dal); sunucunun O ANDA okuduğu UserItemEquipment(userId, gameSlug='lfa') satır sayısı ≤ 2. İstemci beyanı YOK (koşu ekranında teçhizat değiştirilemez).",
+      "kanal": "tanima-user-record",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "satis": "satilmaz",
+      "odul": "yok",
+      "skora_etkisi": "yok",
+      "combo_etkisi": "yok",
+      "drop_etkisi": "yok",
+      "siralama_etkisi": "yok",
+      "durum": "PARK-SUNUCU",
+      "yuzey": null
+    },
+    {
+      "id": "anteroom.cutHeld.allSlots",
+      "kesik": "anteroom.cut.allSlots",
+      "ad_EN": "CUT HELD · ALL SLOTS EMPTY",
+      "ad_TR": "KESİK TUTULDU · TÜM SLOTLAR BOŞ",
+      "govde_EN": "You finished a chain carrying nothing. The chain was the same length. You were not.",
+      "govde_TR": "Hiçbir şey taşımadan zinciri bitirdin. Zincir aynı uzunluktaydı. Sen değildin.",
+      "rekor_anahtari": "anteroom.cutHeld.allSlots",
+      "deger": "0 → 1, GERİ DÖNMEZ",
+      "yazim_noktasi": "aynı dal; UserItemEquipment satır sayısı == 0",
+      "kanal": "tanima-user-record",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "satis": "satilmaz",
+      "odul": "yok",
+      "skora_etkisi": "yok",
+      "combo_etkisi": "yok",
+      "drop_etkisi": "yok",
+      "siralama_etkisi": "yok",
+      "durum": "PARK-SUNUCU",
+      "yuzey": null
+    },
+    {
+      "id": "anteroom.cutHeld.noPassive",
+      "kesik": "anteroom.cut.noPassive",
+      "ad_EN": "CUT HELD · NO PASSIVE",
+      "ad_TR": "KESİK TUTULDU · PASİF YOK",
+      "govde_EN": "You finished a chain with the badge's help switched off. Written once.",
+      "govde_TR": "Rozetin yardımı kapalıyken zinciri bitirdin. Bir kez yazılır.",
+      "rekor_anahtari": "anteroom.cutHeld.noPassive",
+      "deger": "0 → 1, GERİ DÖNMEZ",
+      "yazim_noktasi": "aynı dal; BadgeSlot(slot 1).selectedPassive == null (sunucu kaydı)",
+      "kanal": "tanima-user-record",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "satis": "satilmaz",
+      "odul": "yok",
+      "skora_etkisi": "yok",
+      "combo_etkisi": "yok",
+      "drop_etkisi": "yok",
+      "siralama_etkisi": "yok",
+      "durum": "PARK-SUNUCU",
+      "yuzey": null
+    }
+  ],
+  "park_gerekceleri_ek": {
+    "PARK-SUNUCU": "Tanınma kaydının yazım noktası lfa.socket.ts koşu-sonu dalı (streak + leaderboard yazımlarının yaşadığı, oyunun en riskli yolu) + user-record.service.ts REKOR_ANAHTARLARI kapalı kümesine 3 anahtar + testi. Sunucu ağacı (kusak-0) bu turda başka ajanlarca CANLI: çalışma kopyasında storefront-guard.ts · market.deployment.service.ts · nakit-rayi.test.ts değişik ve 23:31'de bir `prisma migrate` süreci koşuyordu. Motor kuralı: başka oturumun klasörüne yazılmaz. İçerik burada TAM; yazım indiği gün durum PARK'tan çıkar, yüzey KazanimSiciliView rekor defteri (tek satır, brandGold) olur."
+  },
+  "hareket_sozlesmesi_v3": {
+    "taban": "karne/perf-taban-2026-08-22/OLCUM.md — BUILD 360 · iPhone Air · Release · prod perf_sample 69 örnek: min fps 107 (kapı ≥110 ✗) · hitch ORT 14,5 ms/s (kapı ≤5 ms/s ✗). İKİ YARI KIRMIZI. LFA sekmesi OLCULEMEDI (HUD açıkken örnek 0).",
+    "hukum": "Kırmızı tabana yeni görsel maliyet EKLENMEZ. PARK-OLCUM'un gerekçesi değişti: v1'de 'ölçemedik', bugün 'ölçtük ve bütçe zaten aşılmış'. Efektin inme sırası OLCUM.md'de yazılı — önce BLOK A (piksel değiştirmeyen performans işi), sonra 'önce/sonra' otomatik örnekle (T22: Reader'a yeniden okuma yaptırılmaz).",
+    "kisa_liste_cipleri_canli": {
+      "animasyon": 0,
+      "zamanlayici": 0,
+      "kare_basi_is": 0,
+      "tek_hareket": "LFAPressStyle basılı-bırak — scaleEffect + opacity, GPU katmanı; dosyanın kendi başlığı 'main thread maliyet 0' der (sınıf iddiası, bu turda ölçülmüş sayı DEĞİL)",
+      "kare_butcesi": "+0 ms animasyon (hareket yok). Layout: ≤3 Capsule (motoraBagli 3 tür) tek yatay ScrollView, yalnız dokunuşta yeniden çizilir. ÖLÇÜLMEDİ ve 'ucuz' DENMİYOR — iddia yalnız 'kare başına iş sıfır'dır; taban kırmızıyken bu kadarı bile 'önce/sonra' örneğiyle doğrulanmalı.",
+      "reduce_motion": "AYNI — hareket olmadığı için kısaltılacak yol yok",
+      "yasam_dongusu": "yok — repeatForever yok, onDisappear gerekmez; Y10 çiviler"
+    },
+    "oda_hareketi": "AnteroomGate ULAŞILAMAZ (mühürlü) — çizilmeyen yüzeyin maliyeti 0. Açıldığı gün v1 §V sözleşmesi geçerli: RDLMotion.state 140 ms travel=false (Reduce Motion'da aynen) · RDLMotion.reveal 220 ms · staggerDelay ≤210 ms — hepsi RDLMotion.honest/akici kapısından; doğrudan withAnimation YOK.",
+    "muhur_seremonisi": "PARK-OLCUM (değişmedi, gerekçesi güçlendi). Gerekirse PnLCelebrationOverlay grameri, achievement host'a bağlı, izole ses yok."
+  },
+  "ux_v3": {
+    "kisa_liste_suzgeci_canli": {
+      "yuzey": "LFAGame (LFA EQUIPMENT) → slot kartı → itemPickerSheet → AnteroomShortlistFilterRow",
+      "dokunus": "Yan menü → Laser Focus Again → EQUIPMENT; slot 1 dokunuş → sheet; çip 1 dokunuş süz · aynı çip 1 dokunuş kaldır",
+      "bos_durum": "çip satırı yalnız ≥2 türde çizilir; süzgeç boş liste ÜRETEMEZ — 'eşyan yok' yalnız gerçekten eşya yokken (fikstür yasası MEVCUT TÜR, tools/numbers/anteroom_kisa_liste_guard.py)",
+      "hedef_alani": ".frame(minWidth: 44, minHeight: 44) — AnteroomShortlist.swift chip()",
+      "voiceover": ".accessibilityLabel(kind.statLabel) + .isButton (+ .isSelected) — tap jesti DÜĞME der",
+      "gorsel_dil": "acik · brandCyan (veri). Envanterdeki eşya kazanılmış olsa da ÇİP bir süzgeçtir, kanıt-rozeti değil — brandGold TAŞIMAZ (Y3). Satın alınan parça bu sistemde yok."
+    },
+    "gunun_operasyonu_bugun": "Oyuncu 'DAILY OPERATION'ı bugün iki yerde zaten görür: Activity kartı (DailyChallengeActivityCard.swift:72) ve Yan menü → Daily Challenge (DailyChallengeView.swift:146, router.pushDailyChallenge). Bilgi saklı DEĞİL. Odanın katkısı onu KARAR NOKTASINA (PLAY'in üstü) taşımak; o da OMURGA kararıdır (AnteroomGate mührü: spec satırı → çağıran → yuzeyler.json halkası, üçü birlikte — Y13).",
+    "tanima_kaydi": {
+      "yuzey": null,
+      "hedef_yuzey": "KazanimSiciliView rekor defteri — tek satır, brandGold (kazanılan). Dosya bugün başka hatta değişik (23:23:54), dokunulmadı.",
+      "bos_durum": "kayıt yoksa satır ÇİZİLMEZ — 0 bir yokluk işareti değil; ceremony.firstFall ile aynı desen",
+      "dokunus": "Profil → Kazanım Sicili: satır salt-okur, dokunuş yok; VoiceOver: anteroom.a11y.record.cutHeld"
+    }
+  },
+  "depolama_recetesi": {
+    "kalem": "durus_slotlari (STANDING I/II/III)",
+    "durum": "PARK-DEPOLAMA",
+    "yuzey": null,
+    "tablo": "model UserLoadoutPreset { id · userId · gameSlug · presetIndex Int (1..3) · label String (KAPALI etiket kümesinden — serbest metin moderasyon yüzeyi açar, açılmaz) · slots Json [{slot, userItemId}] · createdAt · updatedAt · @@unique([userId, gameSlug, presetIndex]) }",
+    "kilit": "sunucu tarafı, okunan alanlar ZATEN var: UserMissionProgress.currentStreak ≥ 7 (I) · longestChainCount ≥ 100 (II) · currentStreak ≥ 30 (III). İstemci beyanı yok.",
+    "uclar": "GET /lfa/loadout-presets · PUT /lfa/loadout-presets/:index · POST /lfa/loadout-presets/:index/apply — apply mevcut equip servisiyle UserItemEquipment'a yazar; yeni mekanik yok",
+    "lfa_donuk": "teçhizat LFA mekaniği değil; combo/drop/tier/sıralama/quantum/pasif hesabına dokunmaz",
+    "satis": "satilmaz — GOLD/VIP ile slot açılmaz (v1 §III)",
+    "neden_bu_turda_yapilmadi": "schema.prisma paylaşımlı ve kusak-0'da bu turda bir `prisma migrate` süreci koşuyordu (23:31); başka oturumun klasörüne yazılmaz."
+  },
+  "dizeler": {
+    "EN": [
+      "/* ── TANINMA KAYDI (v3 delta · PARK-SUNUCU — sunucu yazımı inene kadar yüzeysiz) ── */",
+      "\"anteroom.record.header\" = \"CUTS HELD\";",
+      "\"anteroom.record.cutHeld.oneSlot.title\" = \"CUT HELD · ONE SLOT EMPTY\";",
+      "\"anteroom.record.cutHeld.oneSlot.body\" = \"You finished a chain with a slot you chose to leave empty. Written once. Never bought.\";",
+      "\"anteroom.record.cutHeld.allSlots.title\" = \"CUT HELD · ALL SLOTS EMPTY\";",
+      "\"anteroom.record.cutHeld.allSlots.body\" = \"You finished a chain carrying nothing. The chain was the same length. You were not.\";",
+      "\"anteroom.record.cutHeld.noPassive.title\" = \"CUT HELD · NO PASSIVE\";",
+      "\"anteroom.record.cutHeld.noPassive.body\" = \"You finished a chain with the badge's help switched off. Written once.\";",
+      "\"anteroom.cut.notice.recorded\" = \"A held cut is written to your record. Nothing else changes.\";",
+      "\"anteroom.a11y.record.cutHeld\" = \"Cut held: %@. Written to your record.\";"
+    ],
+    "TR": [
+      "/* ── TANINMA KAYDI (v3 delta · PARK-SUNUCU — sunucu yazımı inene kadar yüzeysiz) ── */",
+      "\"anteroom.record.header\" = \"TUTULAN KESİKLER\";",
+      "\"anteroom.record.cutHeld.oneSlot.title\" = \"KESİK TUTULDU · BİR SLOT BOŞ\";",
+      "\"anteroom.record.cutHeld.oneSlot.body\" = \"Bilerek boş bıraktığın bir slotla zinciri bitirdin. Bir kez yazılır. Satın alınmaz.\";",
+      "\"anteroom.record.cutHeld.allSlots.title\" = \"KESİK TUTULDU · TÜM SLOTLAR BOŞ\";",
+      "\"anteroom.record.cutHeld.allSlots.body\" = \"Hiçbir şey taşımadan zinciri bitirdin. Zincir aynı uzunluktaydı. Sen değildin.\";",
+      "\"anteroom.record.cutHeld.noPassive.title\" = \"KESİK TUTULDU · PASİF YOK\";",
+      "\"anteroom.record.cutHeld.noPassive.body\" = \"Rozetin yardımı kapalıyken zinciri bitirdin. Bir kez yazılır.\";",
+      "\"anteroom.cut.notice.recorded\" = \"Tutulan kesik siciline yazılır. Başka hiçbir şey değişmez.\";",
+      "\"anteroom.a11y.record.cutHeld\" = \"Kesik tutuldu: %@. Siciline yazıldı.\";"
+    ]
+  },
+  "kopyalanmayacaklar_ek": {
+    "referans": "derinlik-ham.json — 'New Fighter Trial Realm' (IMG_3227/3230): sahip OLUNMAYAN premium karakterin süreli ücretsiz denemesi + 'Global Awakening' kademeli koleksiyon (IMG_3233-3236).",
+    "alinmadi": "(a) 'Süreli deneme' mekaniği ALINMADI — geri sayım dili yasak (Y6) ve 'satın alınacak şeyin tadımı' bu sistemde satılacak şey olmadığı için anlamsız. (b) 'Uyandırma kademesi' (B → A → S → SSS) ALINMADI — tanınma kaydı kademesiz, 0→1, tek yazım; kademe eklemek 'daha çok kesik = daha çok altın' sayacı doğurur, TME 6. kural (SAYMA YOK) ile çelişir. (c) Karakter/hamle/diyar adları ALINMADI. Alınan tek şey: 'karar kapıdan önce verilir ve kaybın sahibi oyuncudur'."
+  }
+}

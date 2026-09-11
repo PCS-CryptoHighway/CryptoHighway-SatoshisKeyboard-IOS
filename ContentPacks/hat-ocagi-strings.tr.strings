@@ -1,0 +1,22 @@
+/* ═══ HAT DERİNLİĞİ — "LINE DEPTH" (2026-09-10 · indeks:21.6 · iç ad hat-ocagi) ═══
+   EN tablosundaki gerekçe kanoniktir. Değerler sunucu bildiriminin `trMetin` /
+   `bosDurumTR` alanlarıyla BİREBİR aynıdır (nöbet Y4 karşılaştırır).
+   Yer tutucular EN ile aynı dizilimde (%1$d %2$d %1$@) — ayrışma bu depoda canlı
+   cihazda SIGSEGV üretmiş bir sınıftır (build 285, `forge.need.twoOptions`).
+   "DAY ONE" bir ZeroLaw HUD sözcüğüdür, çevrilmez (Extensions&Enums/ZeroLaw.swift).
+
+   Uygulayıcı: python3 tools/i18n/hat_ocagi_dizeleri.py  (idempotent) */
+"identity.depth.title" = "HAT DERİNLİĞİ";
+"identity.depth.subtitle" = "Derinlik hattın, tek parçanın değil.";
+"identity.depth.fuel" = "Bu hattı takarken kapattığın her zincir bir ekler. Yirmi beşi bir düğüm eder.";
+"identity.depth.ceiling" = "Tavanın geri döndüğün gün sayısıdır. Bir gün kaçırırsan bire döner.";
+"identity.depth.ceiling.wall" = "Zincirler var. Günler henüz yok. Tavan bir ödeme duvarı değil; gerçekten geri döndüğün günlerin sayısı.";
+"identity.depth.reset" = "Burada hiçbir şey harcanmaz, bu yüzden yanlış harcanamaz. Parçalarını istediğin zaman değiştir — sayı hattı izler.";
+"identity.depth.bought" = "Satın alınan parçalar da sayılır. Yalnız altını giymezler.";
+"identity.depth.carried" = "BU HATTI KİM TAŞIDI";
+"identity.depth.empty.first" = "İLK DÜĞÜM %1$d ZİNCİRDE";
+"identity.depth.empty.noChains" = "BU HATTA HENÜZ ZİNCİR YOK. BİR PARÇA TAK VE BİR KOŞU KAPAT.";
+"identity.depth.empty.nothingWorn" = "BU HATTA TAKILI PARÇA YOK";
+"identity.depth.chains" = "%1$d ZİNCİR · SONRAKİ DÜĞÜM %2$d";
+"identity.depth.next" = "SONRAKİ · %1$@ · %2$d. DÜĞÜM";
+"identity.depth.ceiling.readout" = "TAVAN · %1$@";

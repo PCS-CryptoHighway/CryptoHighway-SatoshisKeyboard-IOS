@@ -1,0 +1,75 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   WHAT REMAINS (sıfırlanmayan defter) — bekleyen dize bloğu (TR) · 2026-09-11
+
+   ⚠ NİYE .pending: canlı `Localizable.strings` dosyaları başka hatlarca
+   değiştirilmiş durumda; blok burada bekletilir ve sahibi olan tur OLDUĞU
+   GİBİ append eder.
+
+   ⚠ [K] işaretli satır DOKTRİN DAMGASIDIR — bu dosyada da AYNEN EN kalır
+   (çevrilmez). Nöbet bunu birebir denetler (YASA-13).
+
+   ⚠ BAŞLIK çevrilir, AD çevrilmez: `whatRemains.title` bir BAŞLIKTIR ve TR
+     karşılığı yazılır; basamak adları ([K]) bir KİMLİKTİR ve EN kalır.
+
+   ⚠ SAKİNLEŞTİRME DİLİ YOK: "merak etme / sorun değil / rahat ol" bu blokta
+     geçmez. Zorluk bir bedel değil bir MÜLKİYET KANITIDIR.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+
+/* ── Başlık · mantra ──────────────────────────────────────────────────── */
+"whatRemains.title" = "GERİYE KALAN";
+/* [K] */ "whatRemains.mantra" = "MIDNIGHT TAKES THE DAY. IT DOES NOT TAKE THIS.";
+
+/* ── Lore [K] — EN kalır, çevrilmez ───────────────────────────────────── */
+/* [K] */ "whatRemains.lore.1" = "Two clocks run under this game and both of them forget.";
+/* [K] */ "whatRemains.lore.2" = "The day forgets at midnight. The week forgets on the seventh turn.";
+/* [K] */ "whatRemains.lore.3" = "This page is the third clock. It has no hands and it does not turn.";
+/* [K] */ "whatRemains.lore.4" = "It only holds what you already did, in the order you did it.";
+/* [K] */ "whatRemains.lore.5" = "Nothing here can be bought, shortened, frozen or paid back later.";
+/* [K] */ "whatRemains.lore.6" = "That is not a rule against you. That is the only reason it is worth anything.";
+
+/* ── Boş durum — ZeroLaw kelimesi ("NOT YET") çevrilmez, cümle çevrilir ─ */
+"whatRemains.empty" = "NOT YET — üçüncü saatte henüz bir şey yok. Bir zincir onu başlatır ve kimse geri alamaz.";
+
+/* ── Bölüm başlıkları ─────────────────────────────────────────────────── */
+"whatRemains.section.counters" = "NELERİ TUTUYOR";
+"whatRemains.section.rungs" = "NELERİ ÖDÜYOR";
+
+/* ── Ömür sayaçları ───────────────────────────────────────────────────── */
+"whatRemains.counter.CHAINS" = "ZİNCİR";
+"whatRemains.counter.DEEPEST_CHAIN" = "EN DERİN ZİNCİR";
+"whatRemains.counter.LONGEST_WATCH" = "EN UZUN NÖBET";
+"whatRemains.counter.PEAK_COMBO" = "ZİRVE COMBO";
+
+/* ── Basamaklar — ad [K] (EN kalır), satır çevrilir ───────────────────── */
+/* [K] */ "whatRemains.rung.CHAINS_50.title" = "THE HAND LEARNS";
+"whatRemains.rung.CHAINS_50.line" = "Elli zincir duruyor. Hareket artık senin — hiçbiri sana verilmedi.";
+
+/* [K] */ "whatRemains.rung.CHAINS_250.title" = "THE DAY RESETS, THIS DOES NOT";
+"whatRemains.rung.CHAINS_250.line" = "İki yüz elli. Gece yarısı günü beş kez sildi, bu satır bir kez bile geri gitmedi.";
+
+/* [K] */ "whatRemains.rung.CHAINS_1000.title" = "THE FOURTH DIGIT";
+"whatRemains.rung.CHAINS_1000.line" = "Bin. Kimsenin sana veremeyeceği bir basamak — yalnız geri dönerek eklenir.";
+
+/* [K] */ "whatRemains.rung.CHAINS_4000.title" = "NO ONE ASKED YOU TO";
+"whatRemains.rung.CHAINS_4000.line" = "Dört bin. Bunu hiçbir seri kalkanı korumadı, hiçbir satın alma kısaltmadı.";
+
+/* [K] */ "whatRemains.rung.CHAINS_16000.title" = "STILL HERE";
+"whatRemains.rung.CHAINS_16000.line" = "On altı bin. Bunu zorlaştıran şeyle onu senin kılan şey aynı şeydir.";
+
+/* ── Basamak durumları ────────────────────────────────────────────────── */
+"whatRemains.state.locked" = "Henüz ulaşılmadı.";
+"whatRemains.state.ready" = "Ulaşıldı. Almak senin elinde.";
+"whatRemains.state.taken" = "ALINDI";
+"whatRemains.state.guest" = "Misafir hesapta sayaç işlemeye devam eder. Ödül bağlı bir hesap ister.";
+
+/* ── Toplama düğmesi (gerçek Button — VoiceOver'a DÜĞME der) ──────────── */
+"whatRemains.claim.cta" = "AL";
+
+/* ── VoiceOver ────────────────────────────────────────────────────────── */
+"whatRemains.a11y.claim" = "Bu basamağı al. Ödül: %@ altın.";
+"whatRemains.a11y.rung" = "%1$@ basamağı. %2$@ zincirde ulaşılır.";
+"whatRemains.a11y.counter.CHAINS" = "Zincir, ömür boyu toplam: %@. Bu sayı hiç sıfırlanmaz.";
+"whatRemains.a11y.counter.DEEPEST_CHAIN" = "En derin zincir: %@. Bir zirve — yalnız yükselir.";
+"whatRemains.a11y.counter.LONGEST_WATCH" = "En uzun nöbet: %@ gün. Bir zirve — seri kırılsa da durur.";
+"whatRemains.a11y.counter.PEAK_COMBO" = "Zirve combo: %@. Bir zirve — yalnız yükselir.";

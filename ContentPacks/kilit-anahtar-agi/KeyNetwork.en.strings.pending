@@ -1,0 +1,62 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE WAY IN — kilit/anahtar ağı · bekleyen dize bloğu (EN) · 2026-09-11 · hat 21.6
+
+   ⚠ NİYE .pending: `CryptoHighway/Localization/en.lproj/Localizable.strings`
+   bu turda başka hatlarca değiştirilmiş durumda. Çakışan dosyaya yazmak
+   yerine blok burada bekletiliyor; dosyanın sahibi olan tur OLDUĞU GİBİ
+   append eder.
+
+   ⚠ [K] işaretli satır DOKTRİN DAMGASIDIR — TR dosyasında da AYNEN EN kalır.
+   Nöbet `kilit_anahtar_agi_icerik_guard.py` YASA-15 birebir denetler.
+
+   🔴 BU BLOKTA EŞİK SAYISI YOKTUR. Ne "3" (takılı eşya eşiği) ne "30"
+   (Keyboard'un Gold fiyatı) burada geçer; ikisi de `%d` ile gelir ve
+   kaynakları sunucudur:
+       eşik  → src/features/v3-badge/badge.service.ts  REQUIRED_ITEMS
+       fiyat → vendor-liquidity.config.ts              GOLD_PRICES.KEYBOARD
+   Kopyalanan eşik, iki defterin sessizce ayrıştığı yerdir.
+
+   🔴 BU BLOKTA GERİ SAYIM YOKTUR. "last chance" · "hurry" · "expires" ·
+   "speed up" · "skip" sözlüğü yasak (YASA-6): buradaki hiçbir kilit süreyle
+   kısalmaz, çünkü oyunda da kısalmıyor.                                    */
+
+"wayin.title" = "THE WAY IN";
+"wayin.lede" = "Every door here names its key and counts your steps.";
+
+"wayin.key.label" = "KEY";
+"wayin.opens.label" = "OPENS";
+"wayin.count" = "%1$d/%2$d";
+
+"wayin.state.locked" = "LOCKED";
+"wayin.state.open" = "OPEN";
+
+/* Kazanılan ile teslim edileni AYIRAN iki kelime. Renk ayrımı ayrıca
+   token'dadır (brandGold ↔ kervanAltini); metin onu tekrarlar, gizlemez. */
+"wayin.origin.earned" = "EARNED";
+"wayin.origin.delivered" = "DELIVERED WITH A PLAN";
+
+"wayin.rule.time" = "No lock here is shortened by time. Nothing here counts down.";
+"wayin.rule.copy" = "Earned or delivered, a key opens the same door. Only the earned one is gold.";
+"wayin.rule.read" = "A key you cannot hold yet is still written down.";
+
+/* [K] */ "wayin.mantra" = "Every door says what opens it. — The Reader";
+
+"wayin.lore" = "A door you cannot read is not difficulty; it is noise. Difficulty is a door whose key is written on it in plain letters and still takes you days. Read the key. Count the steps. Then decide whether you want what is behind it — that decision is the training.";
+
+/* Kapı 1 — canlı kural SAYIMDIR: o modülde takılı eşya sayısı. Adlandırılmış
+   üçlü (badge.blueprint.ts) çalışma zamanında okunmuyor; koşul diye yazılamaz. */
+"wayin.gate.slot.title" = "THE THIRD SLOT";
+"wayin.gate.slot.key" = "Equip %d LFA items. Any LFA item counts.";
+"wayin.gate.slot.opens" = "The set badge and its passive.";
+"wayin.gate.slot.how" = "Items fall in LFA. The Caravan lists them for Gold.";
+
+/* Kapı 2 — iki adım: sahip olmak yetmez, Crypto yuvasına TAKILI olmalı. */
+"wayin.gate.terminal.title" = "THE TERMINAL DOOR";
+"wayin.gate.terminal.key" = "A Keyboard equipped in the Crypto slot.";
+"wayin.gate.terminal.opens" = "Positions in the Terminal.";
+"wayin.gate.terminal.how" = "The Caravan lists one for %d Gold. One chain a day pays it.";
+
+/* VoiceOver — satır bir DÜĞMEDİR ve anahtarı da ilerlemeyi de söyler. */
+"wayin.a11y.locked" = "%1$@. Locked. Key: %2$@. Progress %3$@.";
+"wayin.a11y.open" = "%1$@. Open. Key held: %2$@.";
+"wayin.a11y.hint" = "Opens the screen where this key is earned.";

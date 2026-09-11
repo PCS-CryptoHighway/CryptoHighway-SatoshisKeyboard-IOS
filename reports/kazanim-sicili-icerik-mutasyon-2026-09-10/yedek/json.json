@@ -1,0 +1,323 @@
+{
+  "sistem": "kazanim-sicili",
+  "ad_EN": "PROOF SHELF",
+  "ad_TR": "KAZANIM SİCİLİ",
+  "tur": "kozmetik-koleksiyon",
+  "surum": 1,
+  "tarih": "2026-09-10",
+  "hat": "21.6 — yeni sistem LFA'nın ETRAFINA kurulur, İÇİNE değil",
+  "ilke": "Tamamlanan koleksiyon KALICI bir rafta durur ve raf BOŞKEN bile hedefi gösterir: altın spot ışıklı kaide + yazılı kural. Tören bir ANDIR; sicil o anın KANITIDIR — kazanım bir andan bir mülke ancak yazıldığında döner.",
+
+  "tek_kaynak": {
+    "aciklama": "Rafa düşen SATIRI sunucu yazar (acquisition + sourceLabel). Bu dosya o yazıcıların, eğrinin ve rafın oyuncuya görünen metninin AYNASIDIR; iOS hiçbir kanıt cümlesi ÜRETMEZ. Nöbet (kazanim_sicili_icerik_guard.py) sunucu dosyalarını her koşuda yeniden okur ve buradaki her iddiayı onlarla karşılaştırır; ayrışırsa bu paket KIRMIZI yanar.",
+    "kural_yonu": "sunucu → iOS. Ters yönde yazım YASAK.",
+    "sunucu_kural": "src/features/user/item/kazanim.ts (kazanilmisMi = startsWith('EARNED_') · KAZANIM_SIRASI)",
+    "sunucu_cevap": "src/features/user/item/user.item.service.ts (acquisition · sourceLabel → oyuncu ucu user.item.route.ts GET /)",
+    "ios_ayna": "CryptoHighway/Model/KazanimIzi.swift (rozetBasar = hasPrefix(\"EARNED_\"))"
+  },
+
+  "yuzey_durumu": "CANLI",
+  "lore_durumu": "PENDING",
+  "efekt_durumu": "PARK-OLCUM",
+  "yuzey": {
+    "ekran": "CryptoHighway/View/Main/Profile/ProfileSubViews/KazanimSiciliView.swift",
+    "parcalar": [
+      "CryptoHighway/Components/Sicil/SicilKaidesi.swift",
+      "CryptoHighway/Components/Sicil/SicilDetaySheet.swift",
+      "CryptoHighway/Components/Sicil/SicilMetin.swift",
+      "CryptoHighway/Model/KazanimIzi.swift"
+    ],
+    "rota": "MainFlowRouter .kazanimSicili → pushKazanimSicili()",
+    "giris": "CryptoHighway/View/Main/Profile/Profile.swift → ProfileItem(itemTitle: SicilMetin.t(\"sicil.title\")) → router.pushKazanimSicili()",
+    "tablo": "CryptoHighway/Localization/{en,tr}.lproj/Sicil.strings (ayrı tablo; gerekçe SicilMetin.swift künyesi)",
+    "indi": "37205a26 feat(F21) 2026-09-10 11:58 — build 362 içinde (Release, TestFlight)",
+    "sahip": "kardeş hat (2026-09-10 23:21-23:28 ikinci kesim: hat adları KokenKanali aynası oldu; bu paket o dosyalara DOKUNMAZ)"
+  },
+
+  "_kanal_kumesi": {
+    "aciklama": "KAPALI KÜME. Dört CANLI yazıcı, dördü bayraksız, dördü çağıranına kadar izlendi (2026-09-10 23:3x ölçümü, sunucu deposu kusak-0). Bu dosyadaki her içerik kalemi buradan BİR kanal adı taşır. Kanalsız kalem üretilmez. Karanlık sistemlerin adı (SEASON · VIP · HIGHWAY_PASS · QUESTS · EVENTS_TAKVIM) kanal olarak YAZILAMAZ — hiçbiri EARNED_* yazmıyor.",
+    "LFA_DROP": {
+      "iz": "EARNED_DROP",
+      "hat": "LFA DROP · dusus",
+      "sunucu_dosya": "src/features/lfa/lfa.drop.ts",
+      "rol_deseni": "kazanimIziniYukselt\\(prisma,\\s*dusen\\.id,\\s*'EARNED_DROP',\\s*",
+      "rol_aciklama": "resolveDrop → kazanimIziniYukselt(prisma, dusen.id, 'EARNED_DROP', 'LFA düşüşü') ve `LFA düşüşü · ${dropTier}`",
+      "cagiran_dosya": "src/features/lfa/lfa.socket.ts",
+      "cagiran_deseni": "await\\s+resolveDrop\\(userId,\\s*dropTier\\)",
+      "bayrak": "YOK",
+      "etiketler": ["LFA düşüşü", "LFA düşüşü · <dropTier>"],
+      "canli_kanit": "src/logs/application-2026-08-29.log → lfa.drop.deliver.deferred (uyarı ancak resolveDrop bir sonuç ürettikten SONRA basılır)"
+    },
+    "EARNED_RANK": {
+      "iz": "EARNED_RANK",
+      "hat": "LEADERBOARD · rutbe",
+      "sunucu_dosya": "src/workers/lfa-leaderboard-reward.worker.ts",
+      "rol_deseni": "'EARNED_RANK',\\s*`Sıralama · \\$\\{tier\\.tierName\\}`",
+      "rol_aciklama": "kazanimIziniYukselt(prisma, odul.id, 'EARNED_RANK', `Sıralama · ${tier.tierName}`); idempotency çapası leaderboardRewardDistribution",
+      "cagiran_dosya": "src/workers/run-worker.ts",
+      "cagiran_deseni": "^\\s*startLFALeaderboardRewardWorker\\(\\);",
+      "bayrak": "YOK",
+      "etiketler": ["Sıralama · <tierName>"],
+      "cron": ["0 0 * * *", "0 0 * * 1", "0 0 1 * *"]
+    },
+    "EARNED_EVENT": {
+      "iz": "EARNED_EVENT",
+      "hat": "EVENT · olay",
+      "sunucu_dosya": "src/features/reward/early-user-reward.service.ts",
+      "rol_deseni": "'EARNED',\\s*'EARNED_EVENT',\\s*'İlk 10\\.000 oyuncu'",
+      "rol_aciklama": "EARLY_USER_REWARD_ITEMS = FIRE_MASTER · KEYBOARD · REFINE_MASTER; her kayıtta (handleUserCreated) ve misafir bağlanmasında (handleGuestLinked)",
+      "cagiran_dosya": "src/features/reward/reward.service.ts",
+      "cagiran_deseni": "await\\s+tryGrantEarlyUserReward\\(userId\\)",
+      "bayrak": "YOK — tek kapı EARLY_USER_TOTAL_SLOTS sayacı",
+      "etiketler": ["İlk 10.000 oyuncu"]
+    },
+    "YALDIZ": {
+      "iz": "gildedAt (masteryCount ≥ GILD_THRESHOLD)",
+      "hat": "GILDED · rafta ayrı hat DEĞİL, kazanılmış satırın kalınlaşmış hâli",
+      "sunucu_dosya": "src/features/user/item/identity-mastery.service.ts",
+      "rol_deseni": "gildedAt:\\s*null,\\s*masteryCount:\\s*\\{\\s*gte:\\s*GILD_THRESHOLD\\s*\\}",
+      "rol_aciklama": "registerIdentityMasteryTick: masteryCount increment yalnız TAKILIYKEN; eşik geçilince gildedAt damgası (idempotent)",
+      "cagiran_dosya": "src/features/lfa/lfa.socket.ts",
+      "cagiran_deseni": "void\\s+registerIdentityMasteryTick\\(userId\\)",
+      "bayrak": "YOK",
+      "etiketler": []
+    }
+  },
+
+  "rozet_basmayanlar": {
+    "aciklama": "Rafa DÜŞMEZ — kural sunucuda tek satır (kazanilmisMi). Para envanterdeki ADEDİ artırır, KANITI değil (tests/user/regalia-provenance.test.ts: SATIN ALMA KAZANIMI SİLMEZ · SONRADAN KAZANMAK İZİ YÜKSELTİR).",
+    "PURCHASED_CASH": "nakit rayı",
+    "PURCHASED_GOLD": "Gold rayı",
+    "GRANT_SUB": "abonelik hediyesi — etiketi 'Abonelik' (subscription-grant.service.ts:259-283); beşinci canlı cümle, rozet BASMAZ",
+    "UNKNOWN": "göçten gelen satır — köken uydurulmaz"
+  },
+
+  "egri": {
+    "aciklama": "ÖLÇÜLDÜ, UYDURULMADI. Sayılar sunucu kaynağından; nöbet Y3 her koşuda yeniden ayrıştırır.",
+    "taban_oranlari": { "Primal": 0.00009, "Ancient": 0.0009, "Paragon": 0.0099, "Normal": 0.0999, "Basic": 1.0 },
+    "taban_toplami_yuzde": 1.11079,
+    "combo_katsayisi": 0.0001,
+    "zar_olcegi": 100,
+    "kademe_tavani": 100,
+    "formul": "P(herhangi bir düşüş, %) = 1.11079 × (1 + combo × 0.0001); zar Math.random()×100, kümülatif eşik, ilk geçen kazanır",
+    "yorum_kusuru": "lfa.config.ts `Basic: 1.00 // 100%` YORUMU YANLIŞ — gövde 1.00'ı %1 olarak kullanır. LFA DONUK; dosyaya dokunulmadı (DURUM.md 2026-09-09 ara kalemi bunu ekranlarda düzeltti).",
+    "yaldiz_esigi": 25,
+    "koltuk": 10000,
+    "cron": { "gunluk": "0 0 * * *", "haftalik": "0 0 * * 1", "aylik": "0 0 1 * *" },
+    "turetilen": {
+      "aciklama": "beklenen Omegatsu sayısı = 1/p (geometrik); garanti = ceil((100/taban − 1)/katsayı). Görev metni taban toplamını 1,11069 diye toplamıştı (hata; gerçek 1,11079 — DURUM.md 2026-09-09 ara kalemiyle aynı) ve eşiği '≥ 890.330' vermişti; nöbet Y3 ilk koşumda yakaladı. Doğru eşik 890.261.",
+      "combo_0_beklenen_omegatsu": 90,
+      "combo_9000_beklenen_omegatsu": 47,
+      "combo_100000_beklenen_omegatsu": 8,
+      "garanti_combo": 890261
+    },
+    "raf_gunlugu": {
+      "gun_0": "kalıcı kayıt (ya da misafir bağlanma) anında 3 satır — 10.000 koltuk dolana kadar. Koltuk dolunca raf BOŞ doğar; boş kaide grameri süs değil.",
+      "ilk_dusus": "combo mertebesine göre 8-90 Omegatsu",
+      "ilk_yaldiz": "kimlik parçası TAKILIYKEN tamamlanan 25. zincir",
+      "ilk_rutbe": "en erken GÜN 2, 00:00 UTC; yalnız o günün tahtasında ödül dilimine girdiyse"
+    }
+  },
+
+  "mantralar": [
+    {
+      "id": "sicil.mantra",
+      "EN": "A MOMENT BECOMES PROPERTY ONLY WHEN IT IS WRITTEN.",
+      "K": true,
+      "canli": true,
+      "bekleyen": false,
+      "kanal": "LFA_DROP",
+      "edinim": "acik",
+      "token": "colorTextMutedDark2",
+      "not": "CANLI — Sicil.strings sicil.mantra (raf altı + kayıt perdesi). Doktrin damgası, TR tablosunda da EN."
+    },
+    {
+      "id": "sicil.mantra.gild",
+      "EN": "WORN THROUGH. NOT PAID FOR.",
+      "K": true,
+      "canli": false,
+      "bekleyen": true,
+      "kanal": "YALDIZ",
+      "edinim": "acik",
+      "token": "colorTextMutedDark2",
+      "not": "ADAY — yaldız bloğunun altına (SicilDetaySheet.yaldizBlogu). Sahibi olan hat karar verir; bu paket dosyaya dokunmaz."
+    }
+  ],
+
+  "lore": [
+    {
+      "id": "sicil.lore",
+      "kanal": "LFA_DROP",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yer": "raf başlığının altı (sicil.subtitle'ın devamı) — bir kez, kaydırınca görünür",
+      "EN": "The shelf was not built to be looked at. It was built to be written on, and only one hand can write on it: the one that stayed. Every line here was paid for before it was recorded — a chain closed, a board held when the day closed, a door walked through once. What you buy goes to your inventory. What you earn comes here.",
+      "TR": "Bu raf bakılmak için yapılmadı. Üstüne yazılmak için yapıldı; ve üstüne yalnız bir el yazabilir: kalan el. Buradaki her satırın bedeli, kaydedilmeden önce ödendi — kapanan bir zincir, gün kapanırken tutulan bir tahta, bir kez geçilen bir kapı. Satın aldığın envantere gider. Kazandığın buraya gelir.",
+      "not": "üç kanalın ortak cümlesi; birincil besleyici LFA_DROP"
+    },
+    {
+      "id": "sicil.lore.drop",
+      "kanal": "LFA_DROP",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yer": "LFA DROP kaidesinin kural satırı altı (dokununca açılan ikinci satır DEĞİL — daima yazılı)",
+      "EN": "A closed chain buys a roll, not a piece. The longer the chain, the heavier the roll. When the piece finally falls, that was not luck being kind — that was the chain you kept.",
+      "TR": "Kapanan zincir sana bir parça değil, bir zar alır. Zincir uzadıkça zar ağırlaşır. Parça sonunda düştüğünde bu, şansın nezaketi değildi — tuttuğun zincirdi.",
+      "not": "düşüş OLASILIKTIR (taban %1,11); cümle bunu gizlemez, combo ağırlığını söyler (lfa.waterfall.ts)"
+    },
+    {
+      "id": "sicil.lore.rank",
+      "kanal": "EARNED_RANK",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yer": "LEADERBOARD kaidesinin kural satırı altı",
+      "EN": "The board does not remember what you meant to do. It remembers where you stood when the day closed. The line is written the next morning, by the clock, and no hand can bring it sooner.",
+      "TR": "Tahta ne yapmak istediğini hatırlamaz. Gün kapanırken nerede durduğunu hatırlar. Satır ertesi sabah, saatle yazılır; hiçbir el onu hızlandıramaz.",
+      "not": "yazma zamanı bir GERÇEK (cron 00:00 UTC); okuma oyuncunun parmağıyla — İ1 ③ boşluğu"
+    },
+    {
+      "id": "sicil.lore.event",
+      "kanal": "EARNED_EVENT",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yer": "EVENT kaidesinin kural satırı altı",
+      "EN": "Ten thousand seats, written once, at the door. There is no second door. If your line is here, you were early; if it is not, you were not — and the shelf will not pretend otherwise.",
+      "TR": "On bin koltuk; kapıda, bir kez yazıldı. İkinci kapı yok. Satırın buradaysa erkendin; değilse değildin — ve raf aksini söylemez.",
+      "not": "kapalı kapıya düğme yok (KokenKapisi.yok); cümle kapının arkada kaldığını söyler"
+    },
+    {
+      "id": "sicil.lore.gild",
+      "kanal": "YALDIZ",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yer": "kayıt perdesi yaldız bloğu (sicil.gild.rule'un devamı)",
+      "EN": "Gilding is not given for owning a piece. It is given for wearing it through twenty-five closed chains. Take it off and the count stops. Nothing you can buy moves that number.",
+      "TR": "Yaldız bir parçaya sahip olduğun için verilmez. Onu yirmi beş kapanan zincir boyunca taşıdığın için verilir. Çıkarırsan sayaç durur. Satın alabileceğin hiçbir şey o sayıyı oynatmaz.",
+      "not": "sayaç yalnız takılıyken artar (identity-mastery.service.ts userItemEquipment sorgusu boşsa return)"
+    },
+    {
+      "id": "sicil.lore.empty",
+      "kanal": "LFA_DROP",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yer": "üç kaide de boşken rafın altı (10.000 koltuk dolduktan sonraki oyuncu — gerçek bir durum)",
+      "EN": "The pedestals are lit and the rules are written. That is the whole offer. No line here is for sale, no line runs on a clock, and no line is hidden from you. Go and earn one.",
+      "TR": "Kaideler yanıyor, kurallar yazılı. Teklifin tamamı bu. Buradaki hiçbir satır satılık değil, hiçbir satır saate bağlı değil, hiçbir satır senden gizli değil. Git ve birini kazan.",
+      "not": "boş raf paywall arkasına konmaz — hedefi gizlemek 'zorluk gizlenemez'i çiğner"
+    }
+  ],
+
+  "gorsel_dil": {
+    "kanit": "Color.brandGold",
+    "kanit_yerleri": ["SicilKaidesi.kaideIsigi (boş kaidenin statik hedef ışığı)", "SicilKaidesi.sicilRozeti (kazanılmış satırın çipi)", "GILDED çipi (aynı altın, kalın kenar; yeni renk GİRMEZ)", "SicilDetaySheet.alan(kanit: true)"],
+    "notr": "Color.brandMuted",
+    "notr_yerleri": ["SicilNotrOzet.notrOzet (sahip olunan ama kazanılmamış adet)", "SicilDetaySheet.alan(kanit: false)"],
+    "kural": "KAZANILAN ve SATIN ALINAN aynı görsel dili paylaşmaz; ayrım ANLATAN bir cümle değil GÖSTEREN iki ayrı gövdedir (kardeş nöbet Y2 iki gövdeyi karşılaştırır)"
+  },
+
+  "kopyalanmayacaklar": [
+    {
+      "no": 1,
+      "referans": "IMG_3385.PNG — lonca ödül vitrini, BOŞ DURUM (master-detail; sağda altın spot ışıklı 3B kaide; 'lonca henüz hiç ödül kazanmadı' cümlesi)",
+      "alinan": "'boş vitrin hedefi gösterir' GRAMERİ: kaide boşken de çizilir, ışık statik, kural yazılı",
+      "alinmayan": "raf LONCA rafı ve dolduran şey lonca sıralaması — bizde lonca yok; sosyal yapı alınmadı, raf KİŞİSEL"
+    },
+    {
+      "no": 2,
+      "referans": "sezon perdesi rütbe ifşası (zamanlayıcı açar)",
+      "alinan": "hiçbir şey",
+      "alinmayan": "perdeyi bizde ZAMANLAYICI değil PARMAK açar (İ1 sentezi ③: 'ödülü açan el daima SAAT; oyuncu kendi kazandığı anın seyircisi'); emniyet zamanlayıcısı sunucuda kalır (cron satırı yazar, kimse ödülünü kaçırmaz); perde içinde asyncAfter yasak (kardeş Y5)"
+    },
+    {
+      "no": 3,
+      "referans": "IMG_3227.PNG · IMG_3238.PNG — kilometre taşı kartlarında bekleyen-ödül '!' rozeti + vitrin geri sayımı",
+      "alinan": "bekleyen-ödül rozeti ALINABİLİR (kazanılmış hak) — ama bu turda ÜRETİLMEDİ: okundu-durumu için ne sunucuda ne lokalde alan var; kanalsız içerik üretilmez → PARK",
+      "alinmayan": "SÜRELİ BASKI: geri sayım / 'son şans' dili iki dilde 0 (kardeş Y4 + bu nöbet Y6)"
+    },
+    {
+      "no": 4,
+      "referans": "IMG_3392–3399.PNG — 7 paralel puan/sıralama hattı tek ekranda",
+      "alinan": "hiçbir şey",
+      "alinmayan": "hattı çoğaltmak derinlik değil DAĞITIMDIR; bizde TEK merdiven (KAZANIM_SIRASI), üç kaynak"
+    },
+    {
+      "no": 5,
+      "referans": "özel isimler · roma rakamlı rütbe ikonografisi · harf-derece çerçeveleri",
+      "alinan": "hiçbir şey",
+      "alinmayan": "glifler sistem SF sembolleri (link · chart.bar.fill · figure.walk.arrival · circle.dashed); adlar kendi evrenimizin (LFA DROP · LEADERBOARD · EVENT · GILDED · PROOF SHELF)"
+    }
+  ],
+
+  "ip_yasak_sozlugu": [
+    "Glory Prize", "Glory", "Guild", "Milestones",
+    "Wind Ranking", "Thunder Ranking", "Flame Ranking", "Master Ranking", "Infernal Ranking",
+    "Wind Points", "Thunder Points", "Flame Points", "Master Points", "Infernal Points",
+    "Supreme Fist", "Shadowlands", "Challenge Cleared"
+  ],
+
+  "hareket": {
+    "var": {
+      "ad": "kaide satırlarının tek atışlık varışı",
+      "dosya": "CryptoHighway/Components/Sicil/SicilKaidesi.swift → doluKaide",
+      "token": "RDLMotion.reveal (easeOut 0.22 s) + RDLMotion.staggerDelay(i) = 0.035 × min(i, 6) → tavan 210 ms; panelin 340 ms'inin İÇİNDE biter (tek jest)",
+      "kapi": "RDLMotion.honest(...) — Reduce Motion açıkken 0.12 s çapraz-geçiş",
+      "ne_oynar": "opaklık 0→1 + 6pt dikey kayma (azHareket ile kayma 0)",
+      "yeni_mi": false
+    },
+    "yok": ["repeatForever", "TimelineView", "Canvas", "withAnimation(", "asyncAfter", "blur", "gölge yığını", "Timer"],
+    "kaide_isigi": "statik RadialGradient brandGold 0.13 → clear (SicilKaidesi.kaideIsigi); bir kez birleştirilir, kare başına iş SIFIR",
+    "ms_iddiasi": null,
+    "ms_niye_yok": "cihaz izi yok (iPhone Air · 120 Hz · 8,33 ms); taban KIRMIZI; 'muhtemelen ucuz' bu deponun yasak listesinde. Sınıf iddiası yeterli: kare-başına-iş SIFIR (statik gradyan + tek atış).",
+    "olcum_kaniti": null,
+    "taban": {
+      "dosya": "karne/perf-taban-2026-08-22/OLCUM.md",
+      "build": 360,
+      "min_fps": 107,
+      "hitch_ms_s": 14.5,
+      "kapi": "min fps ≥ 110 VE hitch ≤ 5 ms/s",
+      "durum": "KIRMIZI",
+      "sonuc": "kırmızı tabana yeni maliyet sınıfı EKLENMEZ; efektler ancak önce/sonra HUD kanıtıyla iner"
+    },
+    "reduce_motion": "kayma 0, opaklık 120 ms; kapalıyken görünen BOŞLUK DEĞİL — aynı raf, aynı sayaçlar, aynı kurallar; hareketin içinde bilgi yok",
+    "yasam_dongusu": "onAppear { varildi = true }; süregiden animasyon yok → durdurulacak şey yok; yeniden girişte varış tekrar oynamaz (RDL yasası 1: kalıcılık ile süre ters)",
+    "kutlama": "YOK — tören düşüş anında kendi host'unda yaşandı (ItemDropPopup / Omegatsu sonuç kartı); raf kanıttır, töreni tekrar çalmaz; izole ses gürültüdür",
+    "park": [
+      { "id": "kaide-nefesi", "ne": "boş kaidenin altın ışığında 4,0 s nefes (RDLMotion.breathPeriod)", "durum": "PARK-OLCUM", "yuzey": null, "niye": "kare-başına-iş sınıfı; taban kırmızı; önce/sonra HUD kanıtı yok" },
+      { "id": "yaldiz-suplemesi", "ne": "GILDED çipinde tek atışlık altın süpürme", "durum": "PARK-OLCUM", "yuzey": null, "niye": "aynı sınıf; ölçülmemiş maliyet eklenmez" },
+      { "id": "yeni-satir-varisi", "ne": "rafa yeni düşen satırın ilk açılışta AYRI varışı (kutlama değil, dikkat)", "durum": "PARK-OLCUM", "yuzey": null, "niye": "okundu-durumu yok (seenAt ne sunucuda ne lokalde) — önce kanal, sonra efekt" }
+    ]
+  },
+
+  "ux": {
+    "yuzey": "Profil çekmecesi → PROOF SHELF satırı → KazanimSiciliView (itilen ekran, kaydırmalı)",
+    "dokunus": {
+      "profilden": 1,
+      "yan_menuden": 2,
+      "kokten": 3,
+      "yol": "Terminal (yan menü tuşu) → Profil → PROOF SHELF; Activity kahraman kartından Profil → PROOF SHELF = 2",
+      "satir_sicili": "+1: satıra dokun → SicilDetaySheet (.medium/.large); kapı düğmesi → LFA ya da tahta; EVENT satırında kapı YOK (arkada kaldı)"
+    },
+    "bos_durum": {
+      "baslik_EN": "NOTHING EARNED YET",
+      "olay_baslik_EN": "THE DOOR IS BEHIND YOU",
+      "govde_EN": "The shelf is free. The line on it is not.",
+      "kapi_EN": ["OPEN LASER FOCUS AGAIN", "SEE THE BOARD"],
+      "kural_daima_yazili": true,
+      "geri_sayim": false,
+      "kaide_isigi": "brandGold statik spot — hedef gizlenmez"
+    },
+    "hedef_alani": "minHeight 44 — normalize EDİLMEZ (HIG mutlak eşiği)",
+    "voiceover": "her satır ve kapı .isButton; satır etiketi = ad, hat adı, kaynak etiketi, GILDED; kapı ipucu KokenKanali.sesliIpucu (koken.gate.hint.*)",
+    "token_ayrimi": "kanıt brandGold · nötr brandMuted — iki dil aynı gövdede buluşmaz",
+    "sahte_aciliyet": "YOK",
+    "erisilebilirlik_notu": "Reduce Motion'da kayma 0; Dinamik Tip mandalı repo geneli (dinamik_tip_guard)"
+  },
+
+  "uretilmeyenler": [
+    { "ne": "kazanılmış unvanlar satırı", "niye": "identityTitleEarned ayrı bir kanal DEĞİL — aynı EARNED_* kayıtlarının türevi (leaderboard.service.ts: 'unvan artık KÖKENİNİ TAŞIYOR … yalnız BEŞ parçanın BEŞİ DE kazanılmışsa'; kazanilanKodlar). Rafta ayrı satır, aynı kaydın ikinci görünümü olurdu.", "durum": "YAPILMAYACAK" },
+    { "ne": "sezon dilimi satırı / 'Sezon 3 · Rütbe 12' etiketi", "niye": "canlı yazıcı YOK; cümle yalnız iki yorumda yaşıyor (schema.prisma doc satırı + user.item.service.ts başlığı). İstemcide üretmek kanıt uydurmaktır (kardeş nöbet Y3 + M3). Sezon = LEADERBOARD hattının günlük/haftalık/aylık dilimi ve etiketi sunucu yazar ('Sıralama · <tierName>').", "durum": "YAPILMAYACAK" },
+    { "ne": "bekleyen-ödül '!' rozeti (okunmamış satır)", "niye": "okundu-durumu için alan yok (seenAt ne sunucuda ne lokalde); lokal saklama cihazlar arası ayrışır. Önce kanal kararı.", "durum": "PARK-READER" },
+    { "ne": "kaide nefesi · yaldız süpürmesi · yeni satır varışı", "niye": "ölçülmemiş maliyet eklenmez; taban KIRMIZI", "durum": "PARK-OLCUM" },
+    { "ne": "TR sourceLabel", "niye": "cümleyi sunucu yazar (TR); EN oyuncu TR etiket görür — çok dilli etiket sunucu kalemidir, iOS uydurmaz", "durum": "PARK-SUNUCU" }
+  ]
+}

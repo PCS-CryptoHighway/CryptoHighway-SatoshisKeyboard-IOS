@@ -1,0 +1,55 @@
+/* THE FOOTING — durus-hafizasi · EN (kanonik) · 2026-09-11
+ *
+ * ⚠ .pending — canlı Localizable.strings'e HENÜZ girilmedi. Yüzey mühürlü
+ *   (FootingCore.swift klasör dışından çağrılmıyor); dizeler mühür kalkınca
+ *   tek blok hâlinde iner. İki dosya BİREBİR aynı anahtar kümesini taşır.
+ *
+ * [K] = ÇEVRİLMEZ. Doktrin damgası / mantra; TR dosyasında AYNEN aynı değer.
+ *
+ * SÖZLÜK KARARI (ölçümle): 'STANCE' alınmadı (fight.* karanlık yüzeyin sözcüğü),
+ * 'LOADOUT' alınmadı (ŞU AN üzerindeki küme — sekiz canlı anahtar). FOOTING
+ * yeni ve boştu: en.lproj değer satırlarında 0 isabet.
+ */
+
+/* ── Başlık ───────────────────────────────────────────────────────────── */
+"footing.title" = "YOUR FOOTINGS";
+"footing.subtitle" = "Six pieces, written down in your own hand.";
+
+/* ── Mantralar [K] ────────────────────────────────────────────────────── */
+"footing.mantra.wrote" = "YOU WROTE THIS.";
+"footing.mantra.remembers" = "A FOOTING REMEMBERS. IT DOES NOT LIFT.";
+"footing.mantra.neverStands" = "THE GAME NEVER STANDS FOR YOU.";
+"footing.mantra.earned" = "THE MISSING PIECE IS EARNED.";
+
+/* ── Boş durum ────────────────────────────────────────────────────────── */
+"footing.empty.title" = "NOTHING WRITTEN YET.";
+"footing.empty.body" = "Stand the way you stand. Then write it down.";
+
+/* ── Kilitli yuvalar — sahte aciliyet YOK, geri sayım YOK ─────────────── */
+"footing.locked.I" = "FOOTING I opens at %d completed chains.";
+"footing.locked.II" = "FOOTING II opens in the weekly top %d.";
+"footing.locked.progress" = "%d / %d";
+
+/* ── Eylemler ─────────────────────────────────────────────────────────── */
+"footing.write" = "WRITE THIS FOOTING";
+"footing.write.hint" = "Name it. You will read this name later, not the game.";
+"footing.set" = "SET";
+"footing.carry" = "CARRY OVER";
+
+/* ── Kurma onayı — yalnız üzerindeki dizilim YAZILMAMIŞSA ─────────────── */
+"footing.set.confirm.title" = "WHAT YOU HAVE ON IS NOT WRITTEN.";
+"footing.set.confirm.body" = "Setting this footing replaces %d piece(s) you never wrote down. They will not come back on their own.";
+"footing.set.confirm.cta" = "REPLACE IT";
+
+/* ── Sonuç — kısmi kurulum SESSİZ OLAMAZ ─────────────────────────────── */
+"footing.result.full" = "Set. All %d pieces.";
+"footing.result.partial" = "%1$d of %2$d set. %3$d berth(s) left empty.";
+
+/* ── Eksik parça — MAĞAZAYA DEĞİL, KAZANMAYA çıkar ───────────────────── */
+"footing.piece.missing" = "EMPTY — this piece is gone.";
+"footing.piece.missing.cta" = "EARN IT IN LFA";
+
+/* ── VoiceOver — etiket NE OLACAĞINI söyler ──────────────────────────── */
+"footing.a11y.row" = "Set footing, %1$@, %2$d pieces, %3$d missing";
+"footing.a11y.locked" = "Locked. %1$@. %2$d of %3$d.";
+"footing.a11y.missing" = "Empty berth. This piece is gone. Earn it in LFA, button.";

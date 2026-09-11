@@ -1,0 +1,55 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   KAZANIM DOLABI — bekleyen dize bloğu (TR)  ·  2026-09-11  ·  hat 21.6
+
+   ⚠ [K] satırları DOKTRİN DAMGASIDIR ve burada da AYNEN EN kalır. Çevirmek
+   bir iyilik değil bir kayıptır: damga uygulamanın her dilinde AYNI cümledir.
+
+   ⚠ BİÇİM JETONLARI EN ile BİREBİR aynı çokluktadır (%1$d %2$d %1$@ …).
+   Nöbet (kazanim_dolabi_icerik_guard.py D10) anahtar başına jeton
+   ÇOKLU-KÜMESİNİ karşılaştırır — sıra değişebilir, KÜME değişemez.
+
+   🔴 BU BLOKTA DA EŞİK SAYISI YOKTUR. Aynı gerekçe: ikinci bir merdiven
+   ikinci bir gerçek demektir.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── KİMLİK ───────────────────────────────────────────────────────────── */
+/* [K] */ "locker.title" = "THE PROOF LOCKER";
+/* [K] */ "locker.mantra" = "What you held, you wear. — The Reader";
+/* [K] */ "locker.rule.noSale" = "Nothing in this locker is for sale.";
+
+"locker.subtitle" = "Buradaki her kapak camdır.";
+"locker.counter" = "%1$d / %2$d KANITLI";
+
+/* ── RAY KURALLARI — karo BOŞKEN de yazılıdır ────────────────────────── */
+"locker.rail.watch.rule" = "Gün ya tutulur ya tutulmaz. Kırılan zinciri buradaki hiçbir şey geri getirmez.";
+"locker.rail.interchange.rule" = "Ücretsiz şerit günle ödenir, parayla asla.";
+"locker.rail.seal.rule" = "Haftayı bir oyuncu değil bir Order alır. Katkı yoksa mühür de yok.";
+
+/* ── REÇETELER — kilitli karo kendi anahtarını YAZAR ─────────────────── */
+"locker.key.watch" = "Gün %d+ kırılmadan";
+"locker.key.interchange" = "%1$@ · Kavşak %2$d · %3$d HXP";
+"locker.key.seal.noOrder" = "Bir Order'a katıl. Katkı ver. Hafta onların olsun.";
+"locker.key.seal" = "Order'ın haftayı alır ve sen içindesindir.";
+"locker.key.seal.held" = "%d mühür";
+
+/* ── HÂLLER — dördüncüsü yok ─────────────────────────────────────────── */
+"locker.state.locked" = "KİLİTLİ";
+"locker.state.earned" = "KAZANILDI";
+"locker.state.owned" = "SAHİPSİN";
+"locker.state.waiting" = "SENİ BEKLİYOR";
+
+/* ── VARIŞ ────────────────────────────────────────────────────────────── */
+"locker.goto.watch" = "NÖBETİ AÇ";
+"locker.goto.interchange" = "PASS'İ AÇ";
+"locker.goto.seal" = "ORDER'I AÇ";
+
+/* ── BOŞ DURUM — boşluk DEĞİL, dürüst hâl ────────────────────────────── */
+"locker.empty.title" = "HİÇBİRİ KAZANILMADI. HİÇBİRİ GİZLENMEDİ.";
+"locker.empty.body" = "Aşağıdaki her karo tam çizilir ve kendi anahtarını taşır. Tek bir gün harcamadan önce onu neyin açtığını oku.";
+
+/* ── ERİŞİLEBİLİRLİK ──────────────────────────────────────────────────── */
+"locker.a11y.tile" = "%1$@, %2$@, anahtar: %3$@";
+"locker.a11y.hint" = "Onu kazandıracak ekranı açar";
+
+/* ── LORE ─────────────────────────────────────────────────────────────── */
+"locker.lore" = "Dolap bir ödül değildir. Kırılmadığın günlerin kaydıdır. Buradaki her kapak camdır: onu neyin açtığını, açabilmenden çok önce okursun. Anahtar hiçbir zaman para ya da şans değildir — aynı günü, bir kez daha tutmaktır.";

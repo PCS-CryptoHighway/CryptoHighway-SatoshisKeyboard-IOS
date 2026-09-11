@@ -1,0 +1,606 @@
+{
+  "sistem": "sefer",
+  "ad_EN": "THE OUTBOUND",
+  "ad_TR": "SEFER",
+  "surum": 1,
+  "tarih": "2026-09-10",
+  "hat": "21.6 — yeni sistem LFA'nın ETRAFINA kurulur, İÇİNE değil",
+  "ilke": "Oynanmayan varlık ekonomiye katkı üretir — ama ancak sahadan ÇEKİLEREK: her yerleştirme aktif güçten gerçek bir feragat, karşılığı saat başına akan ve KADEME KADEME yükselen bir orandır.",
+  "tek_kaynak": {
+    "aciklama": "Sayı ve metin SUNUCUDA doğar; bu dosya ve iki .strings.pending onun AYNASIDIR. iOS hiçbir P1X sayısı ÜRETMEZ — kırılımı yalnız DOĞRULAR (toplam tekrar üretilmiyorsa kırılım basılmaz, toplam basılır). Nöbet (Y3 AYNA) sunucu dosyasını yeniden okur ve her görünen değeri buradakiyle karşılaştırır; ayrışırsa iOS tarafı KIRMIZI yanar.",
+    "sunucu_icerik": "src/features/sefer/sefer.icerik.ts",
+    "sunucu_kural": "src/features/sefer/sefer.hesap.ts",
+    "sunucu_nobet": "tests/sefer/sefer-hatti.test.ts (10 yasa · 39 test · 2026-09-10 koşumu 39/39 yeşil)",
+    "sunucu_mutasyon": "tools/sefer/sefer_mutasyon.py → sefer-mutasyon-sonuc-2026-09-10.txt (6 mutasyon kırmızı · 1 kontrol yeşil)",
+    "kural_yonu": "sunucu → iOS. Ters yönde yazım YASAK."
+  },
+  "durum": "PARK-UC",
+  "yuzey": null,
+  "yuzey_plani": {
+    "giris": "LFALaserView.swift → equipFooter'ın ALTINA ikinci bir köprü satırı: `sefer.title` (THE OUTBOUND) → router.pushSefer() (yeni rota, bağlama turunda). Pasif yüzeyin kendisi (hero · harvestCard · CLAIM) DOKUNULMAZ; sefer AYRI bir itilen ekrandır.",
+    "ekran": "SeferView (yeni, bağlama turunda) — üç slot · yol seçici · kalibrasyon sayacı · sonuç bloğu",
+    "neden_ayri_ekran": "Pasif hasat LFA mekaniğidir ve DONUK; aynı kartın içine ikinci bir oran koymak iki oranı tek mekanik gibi okutur. Ayrı ekran = ayrı katman, gözle de ayrı.",
+    "dokunus_kokten": 6,
+    "dokunus_yuzeyden": 4,
+    "dokunus_yolu": "Side Navigator (1) → LFA Laser (2) → THE OUTBOUND (3) → boş slot (4) → parça (5) → yol + SEND IT OUT (6)"
+  },
+  "_kanal_kumesi": {
+    "aciklama": "KAPALI KÜME ve sunucunun CANLI_KANALLAR dizisiyle BİREBİR aynı adlar. Bu dosyadaki her içerik kalemi buradan BİR kanal adı taşır. Kanalsız kalem üretilmez. Karanlık (bayrak arkası) sistemlerin adı — SEASON · VIP · EVENTS · FIGHTARENA · CLASH · QUESTS — kanal olarak YAZILAMAZ.",
+    "LFA_DROP": "src/features/lfa/lfa.socket.ts → resolveDrop(userId, dropTier) her Omegatsu tamamlanışında · lfa.drop.ts#resolveDrop → kazanimIziniYukselt(…, 'EARNED_DROP') · uç src/app.ts app.use('/lfa', lfaRouter) — FeatureFlag YOK",
+    "EARNED_RANK": "src/workers/lfa-leaderboard-reward.worker.ts#REWARD_TABLE (1 · 2-3 · 4-10 · 11-25 kuşanılabilir consumableOnly:false; 26-100 yalnız tüketilen) · acquisition:'EARNED_RANK' · run-worker.ts startLFALeaderboardRewardWorker()",
+    "STREAK": "src/features/mission/mission.progress.service.ts#recordActivity → currentStreak; lfa.socket.ts içinden Omegatsu tamamlanışında çağrılıyor; bayrak okuması yok",
+    "QUANTUM_REFORGE": "src/features/refinement/refinement.service.ts#refineItem · uç src/app.ts app.use('/refinement', refinementRouter) · bayrak yok (REFORGE_TRIAL_ENABLED ayrı bir şeydir: src/features/trial/)",
+    "ZINCIR": "UserMissionProgress zincir sayaçları (currentChainCount / longestChainCount) · daily-challenge.config.ts ölçüsü: 50 zincir ≈ 3 dk · 100 zincir ≈ 6 dk kesintisiz oyun"
+  },
+  "mantralar": [
+    {
+      "id": "sefer.mantra",
+      "EN": "It only pays while it is gone.",
+      "sunucu_alani": "SEFER_KIMLIK.mantra",
+      "kanal": "LFA_DROP",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "not": "Doktrin damgası — EN kanonik, TR'ye çevrilmez ([K]). Mekaniğin tamamı tek cümlede."
+    },
+    {
+      "id": "sefer.mantra.cost",
+      "EN": "A thing you can spare was never a cost.",
+      "sunucu_alani": "SEFER_KIMLIK.bedelMantra",
+      "kanal": "LFA_DROP",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "not": "Seçim ekranının yasası — bedel ısırmıyorsa karar yoktur. [K]"
+    },
+    {
+      "id": "sefer.mantra.calibration",
+      "EN": "The counter does not answer to gold. It answers to chains.",
+      "sunucu_alani": "SEFER_KIMLIK.kalibrasyonMantra",
+      "kanal": "ZINCIR",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "not": "Satılamazlığın kendi cümlesi. [K]"
+    }
+  ],
+  "yollar": [
+    {
+      "kod": "YAKIN_YOL",
+      "id": "sefer.road.YAKIN_YOL",
+      "ad_EN": "NEAR ROAD",
+      "ad_TR": "YAKIN YOL",
+      "saat": 4,
+      "acilisSeriGunu": 1,
+      "lore_EN": "Four hours without it. Long enough to feel the hand go light.",
+      "lore_TR": "Dört saat onsuz. Elin hafiflediğini fark etmene yeter.",
+      "kanal": "STREAK",
+      "edinim": "kazanilan-seri",
+      "token": "brandCyan",
+      "kilitli_token": "brandMuted",
+      "satis": "satilmaz"
+    },
+    {
+      "kod": "UZUN_YOL",
+      "id": "sefer.road.UZUN_YOL",
+      "ad_EN": "LONG ROAD",
+      "ad_TR": "UZUN YOL",
+      "saat": 8,
+      "acilisSeriGunu": 3,
+      "lore_EN": "Eight hours. You will finish a session missing it, and still finish.",
+      "lore_TR": "Sekiz saat. Bir oturumu onsuz bitireceksin — ve yine bitireceksin.",
+      "kanal": "STREAK",
+      "edinim": "kazanilan-seri",
+      "token": "brandCyan",
+      "kilitli_token": "brandMuted",
+      "satis": "satilmaz"
+    },
+    {
+      "kod": "UZAK_YOL",
+      "id": "sefer.road.UZAK_YOL",
+      "ad_EN": "FAR ROAD",
+      "ad_TR": "UZAK YOL",
+      "saat": 12,
+      "acilisSeriGunu": 7,
+      "lore_EN": "Twelve hours — the whole ceiling. Nothing you own covers the gap.",
+      "lore_TR": "On iki saat — tavanın tamamı. Sahip olduğun hiçbir şey bu boşluğu kapatmaz.",
+      "kanal": "STREAK",
+      "edinim": "kazanilan-seri",
+      "token": "brandCyan",
+      "kilitli_token": "brandMuted",
+      "satis": "satilmaz"
+    }
+  ],
+  "kalibrasyon": [
+    {
+      "kod": "KALIBRASYON_0",
+      "id": "sefer.calibration.KALIBRASYON_0",
+      "basamak": 0,
+      "ad_EN": "UNCALIBRATED",
+      "ad_TR": "KALİBRASYONSUZ",
+      "saatlikP1x": 250000,
+      "bedelP1x": 0,
+      "zincirHedefi": 0,
+      "lore_EN": "The road is open. Nothing has been tuned yet.",
+      "lore_TR": "Yol açık. Henüz hiçbir şey ayarlanmadı.",
+      "kanal": "ZINCIR",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "satis": "satilmaz"
+    },
+    {
+      "kod": "KALIBRASYON_1",
+      "id": "sefer.calibration.KALIBRASYON_1",
+      "basamak": 1,
+      "ad_EN": "THE FIRST THRESHOLD",
+      "ad_TR": "İLK EŞİK",
+      "saatlikP1x": 320000,
+      "bedelP1x": 25000000,
+      "zincirHedefi": 50,
+      "lore_EN": "Fifty chains and the money you already earned. Gold buys none of it.",
+      "lore_TR": "Elli zincir ve zaten kazandığın para. Altın bunun hiçbirini almaz.",
+      "kanal": "ZINCIR",
+      "edinim": "kazanilan-zincir",
+      "token": "brandCyan",
+      "kilitli_token": "brandMuted",
+      "satis": "satilmaz"
+    },
+    {
+      "kod": "KALIBRASYON_2",
+      "id": "sefer.calibration.KALIBRASYON_2",
+      "basamak": 2,
+      "ad_EN": "THE MIDDLE OF THE LOOP",
+      "ad_TR": "DÖNGÜNÜN ORTASI",
+      "saatlikP1x": 400000,
+      "bedelP1x": 120000000,
+      "zincirHedefi": 150,
+      "lore_EN": "The middle is where the counter stops moving on its own.",
+      "lore_TR": "Döngünün ortası, sayacın kendi kendine ilerlemeyi bıraktığı yerdir.",
+      "kanal": "ZINCIR",
+      "edinim": "kazanilan-zincir",
+      "token": "brandCyan",
+      "kilitli_token": "brandMuted",
+      "satis": "satilmaz"
+    },
+    {
+      "kod": "KALIBRASYON_3",
+      "id": "sefer.calibration.KALIBRASYON_3",
+      "basamak": 3,
+      "ad_EN": "THE LONG PATIENCE",
+      "ad_TR": "UZUN SABIR",
+      "saatlikP1x": 500000,
+      "bedelP1x": 500000000,
+      "zincirHedefi": 400,
+      "lore_EN": "Four hundred chains. The rate stops here; the proof does not.",
+      "lore_TR": "Dört yüz zincir. Oran burada durur; kanıt durmaz.",
+      "kanal": "ZINCIR",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "kilitli_token": "brandMuted",
+      "satis": "satilmaz",
+      "not": "Merdivenin TEPESİ — set merdiveni emsali (brandGold YALNIZ 5/5): alt basamaklar mekanik aksanı, tepe kanıt rozeti."
+    }
+  ],
+  "slotlar": [
+    {
+      "kod": "SLOT_1",
+      "id": "sefer.slot.1",
+      "sira": 1,
+      "ad_EN": "FIRST SLOT",
+      "ad_TR": "BİRİNCİ SLOT",
+      "acilis_EN": "Open on your first day of the chain.",
+      "acilis_TR": "Serinin ilk gününde açılır.",
+      "kanal": "STREAK",
+      "edinim": "kazanilan-seri",
+      "token": "brandCyan",
+      "kilitli_token": "brandMuted",
+      "satis": "satilmaz"
+    },
+    {
+      "kod": "SLOT_2",
+      "id": "sefer.slot.2",
+      "sira": 2,
+      "ad_EN": "SECOND SLOT",
+      "ad_TR": "İKİNCİ SLOT",
+      "acilis_EN": "Open once the daily board has paid you — rank 25 or better.",
+      "acilis_TR": "Günlük tablo sana bir kez ödediğinde açılır — 25 ve üstü.",
+      "kanal": "EARNED_RANK",
+      "edinim": "kazanilan-rutbe",
+      "token": "brandCyan",
+      "kilitli_token": "brandMuted",
+      "satis": "satilmaz"
+    },
+    {
+      "kod": "SLOT_3",
+      "id": "sefer.slot.3",
+      "sira": 3,
+      "ad_EN": "THIRD SLOT",
+      "ad_TR": "ÜÇÜNCÜ SLOT",
+      "acilis_EN": "Open at the middle of the loop.",
+      "acilis_TR": "Döngünün ortasında açılır.",
+      "kanal": "ZINCIR",
+      "edinim": "kazanilan-zincir",
+      "token": "brandCyan",
+      "kilitli_token": "brandMuted",
+      "satis": "satilmaz"
+    }
+  ],
+  "yuzey_metinleri_ios": [
+    {
+      "id": "sefer.road.opens",
+      "EN": "Opens on day %d of the chain.",
+      "TR": "Serinin %d. gününde açılır.",
+      "rol": "kilitli yolun ŞARTI — 'LOCKED' yazılmaz, mesafe yazılır (esik D-5)",
+      "kanal": "STREAK"
+    },
+    {
+      "id": "sefer.reject.unknown",
+      "EN": "Its origin is not on record. The road takes only what you won.",
+      "TR": "Kökeni kayıtlı değil. Yol yalnız kazandığını alır.",
+      "rol": "acquisition UNKNOWN / nil için FAIL-CLOSED ret cümlesi — kanıt uydurulmaz, sebep gizlenmez",
+      "kanal": "LFA_DROP"
+    },
+    {
+      "id": "sefer.slot.away",
+      "EN": "OUT",
+      "TR": "SEFERDE",
+      "rol": "kurulum slotunda parçanın YOKLUĞUNU söyleyen çip — bedel görünür kalır",
+      "kanal": "LFA_DROP"
+    },
+    {
+      "id": "sefer.empty.cta",
+      "EN": "ENTER LFA",
+      "TR": "LFA'YA GİR",
+      "rol": "boş durumun İLERLETEN aksiyonu → router.pushLFAPlay() (alert sözleşmesi: en az bir ilerleten aksiyon)",
+      "kanal": "LFA_DROP"
+    },
+    {
+      "id": "sefer.claim",
+      "EN": "TAKE WHAT IT PAID",
+      "TR": "ÖDEDİĞİNİ AL",
+      "rol": "dönüş sonrası tahsil düğmesi — parayı bankaya yazan tek dokunuş",
+      "kanal": "LFA_DROP"
+    },
+    {
+      "id": "sefer.calibration.invest",
+      "EN": "PUT IN %@ P1X",
+      "TR": "%@ P1X YATIR",
+      "rol": "kalibrasyon başlatma düğmesi — bedel P1X'tir (emek parası), GOLD değil",
+      "kanal": "ZINCIR"
+    },
+    {
+      "id": "sefer.calibration.rungUp",
+      "EN": "The rate stands at %@ P1X per hour now.",
+      "TR": "Oran artık saatte %@ P1X.",
+      "rol": "basamak atlama kartının gövdesi (achievement host) — sayı sunucudan",
+      "kanal": "ZINCIR"
+    },
+    {
+      "id": "sefer.a11y.send",
+      "EN": "Send it out. It leaves your loadout until it returns.",
+      "TR": "Sefere yolla. Dönene kadar kurulumundan çıkar.",
+      "rol": "SEND IT OUT düğmesinin VoiceOver ipucu — bedeli SESLE de söyler",
+      "kanal": "LFA_DROP"
+    },
+    {
+      "id": "sefer.a11y.slot.away",
+      "EN": "On the road. Back at %@.",
+      "TR": "Seferde. Dönüş %@.",
+      "rol": "seferdeki slotun VoiceOver etiketi — mutlak saat, geri sayım değil",
+      "kanal": "STREAK"
+    },
+    {
+      "id": "sefer.a11y.returned",
+      "EN": "Returned. %@ P1X from tier, streak and rank.",
+      "TR": "Seferden döndü. Kademe, seri ve sıralamadan %@ P1X.",
+      "rol": "dönüş kartının VoiceOver özeti — üç girdi sesle de sayılır",
+      "kanal": "LFA_DROP"
+    }
+  ],
+  "lfa_etkisi": {
+    "aciklama": "LFA DONUK. Sefer LFA'nın ETRAFINDA bir katmandır; aşağıdaki alanların HEPSİ 'yok' olmak ZORUNDA (nöbet Y6).",
+    "skor": "yok",
+    "combo": "yok",
+    "drop": "yok",
+    "siralama": "yok",
+    "pasif_formul": "yok",
+    "tap_zone_gesture": "yok",
+    "pasif_tavan": "MAX_OFFLINE_HOURS = 12 SABİT — en uzun yol 12 saat, tavana eşit, tavanı BÜYÜTMEZ"
+  },
+  "gorsel_dil": {
+    "aciklama": "KAZANILAN ve SATIN ALINAN aynı görsel dili PAYLAŞMAZ. Sözlük yeni token İCAT ETMEZ — UnvanMuhru.swift'teki iki dilli sözlüğü (UnvanMuhruDili) OKUR.",
+    "kazanilan_token": "brandGold",
+    "kazanilan_hex": "FFD700",
+    "kazanilan_kaynak": "UnvanMuhruDili.kazanilmisDolgu + kazanilmisGlif (checkmark.seal.fill) + damga PROVEN",
+    "notr_token": "brandMuted",
+    "notr_hex": "94A3B8",
+    "notr_kaynak": "UnvanMuhruDili.notrCizgi / notrMurekkep — dolgu YOK, glif YOK, altın YOK",
+    "mekanik_token": "brandCyan",
+    "mekanik_hex": "2DD4A8",
+    "mekanik_kaynak": "LFALaserView.accent — açık yol, aktif slot, mekanik sayılar · çekirdek `SeferDonusKarti.mekanikAksanToken` (hex değil TOKEN taşır)",
+    "acik_token": "colorTextDark",
+    "kademe_tokenlari": "TierDisplayInfo.from(internalLevel:) — brandMuted / tierParagon / tierAncient / brandRed; sefer ikinci bir kademe merdiveni ÇİZMEZ",
+    "brandGold_nerede": [
+      "sefere yollanan parçanın PROVEN mührü (acquisition EARNED_*) — UnvanMuhruKapsulu aynen",
+      "KALIBRASYON_3 (merdivenin tepesi) ulaşılmış işareti"
+    ],
+    "brandGold_nerede_DEGIL": [
+      "satın alınmış / kökeni bilinmeyen parça satırı (nötr çizgi, glif yok, satır devre dışı)",
+      "açık yol / açık slot (mekanik aksan brandCyan)",
+      "P1X tutarı (RealizePop kendi worn aksanını kullanır)"
+    ],
+    "yasak": "Bu sistemde 'satin-alinan' edinimi YOKTUR: satılan hiçbir kalem olmadığı için satın alınan bir görsel dil de yoktur. brandGold YALNIZ edinim=kazanilan kalemde kullanılır.",
+    "hedef_alani_pt": 44
+  },
+  "hareket": {
+    "aciklama": "Her an bir RDLMotion TOKEN'ı ya da MEVCUT bir host taşır. Doğrudan withAnimation(.easeInOut(duration: N)) YOK — Reduce Motion kapısını atlar. repeatForever YOK. Timer YOK (geri sayım yok ⇒ saniyede yeniden çizen hiçbir şey yok).",
+    "kare_butcesi_dayanak": "karne/perf-taban-2026-08-22/OLCUM.md — build 360 · iPhone Air · tab.main uzun oturum min 107-113 fps · hitch ORT 13-16 ms/s: TABAN KIRMIZI. Deponun kendi hükmü: efektler (BLOK B · F21 park efektleri) yalnız cihazda ÖNCE/SONRA ile iner. Bu hattın sürekli maliyeti analitik olarak 0 ms (per-frame iş yok); tek-atış geçişler mevcut token sınıfı. Ölçülmemiş maliyet EKLENMEZ ⇒ yeni geçişler PARK-OLCUM.",
+    "anlar": [
+      {
+        "an": "ekran-girisi",
+        "ne": "SeferView açılır",
+        "token": "yok",
+        "travel": false,
+        "reduce_motion": "aynı — hareket zaten yok; sistem push geçişi kalır",
+        "yasam_dongusu": "yok — hareket yok; sistem push geçişi dışında başlayan/biten hiçbir şey yok",
+        "kare_butcesi_ms": "0 sürekli · 0 tek-atış",
+        "ekran_girisi_ceremony": 0,
+        "durum": "URETILDI"
+      },
+      {
+        "an": "yol-secimi",
+        "ne": "4h / 8h / 12h segmentinde seçim değişir (renk + opaklık)",
+        "token": "RDLMotion.state",
+        "travel": false,
+        "reduce_motion": "aynen — travel=false, yalnız renk/opaklık; RDLMotion.honest(travel:false) dokunmaz",
+        "yasam_dongusu": "140 ms tek-atış; başlangıç: dokunuş; bitiş: 140 ms sonra sabit",
+        "kare_butcesi_ms": "0 sürekli · ≤140 ms tek-atış (mevcut .state sınıfı)",
+        "ekran_girisi_ceremony": 0,
+        "durum": "PARK-OLCUM"
+      },
+      {
+        "an": "gonderim",
+        "ne": "SEND IT OUT: parça çipi slottan ayrılır, slot 'OUT · BACK AT 21:40' hâline geçer",
+        "token": "RDLMotion.panel",
+        "travel": true,
+        "reduce_motion": "RDLMotion.honest(.panel) → 120 ms çapraz geçiş; çip yol almaz, durum satırı yine görünür (boşluk değil, dürüst hâl)",
+        "yasam_dongusu": "340 ms tek-atış; başlangıç: sunucu 'gönderildi' cevabı; bitiş: spring oturunca sabit; tek geçiş, tekrar yok",
+        "kare_butcesi_ms": "0 sürekli · ≤340 ms tek-atış (mevcut .panel sınıfı)",
+        "ekran_girisi_ceremony": 0,
+        "durum": "PARK-OLCUM"
+      },
+      {
+        "an": "seferde-slot",
+        "ne": "Slot seferdeyken: 'OUT' çipi + 'BACK AT 21:40' — STATİK metin",
+        "token": "yok",
+        "travel": false,
+        "reduce_motion": "aynı — hareket yok",
+        "yasam_dongusu": "yok — Timer YOK, TimelineView YOK; saat mutlak ve bir kez yazılır; dönüş anında yeniden çizim sunucu okumasıyla (ekran açılışı / foreground) olur",
+        "kare_butcesi_ms": "0 sürekli — referansın saniyede tıklayan sayacı (IMG_3249/3250 'Idle Time 43:01:17') bilerek ALINMADI",
+        "ekran_girisi_ceremony": 0,
+        "durum": "URETILDI"
+      },
+      {
+        "an": "donus-karti",
+        "ne": "RETURNED kartı — AchievementCelebrationHost (PnLCelebrationOverlay DNA'sının achievement kolu)",
+        "token": "host:AchievementCelebrationHost",
+        "travel": true,
+        "reduce_motion": "host'un kendi davranışı (DOKUNULMAZ #3/#5: tören mührü); sefer katmanı hiçbir animasyon satırı EKLEMEZ",
+        "yasam_dongusu": "host: isMilestone=false · dwell 3.5 s · repeatForever YOK (host başlığı: 'repeatForever YOK (0→1 tek-atış)') · quietForAutoPresent kapısı · EffectsSettings.celebrations · tek bekleyen payload",
+        "kare_butcesi_ms": "YENİ maliyet sınıfı yok — mevcut host'un bir örneği; ölçüsü host'un ölçüsüdür",
+        "ekran_girisi_ceremony": 0,
+        "ses": "host'un kendi sesi; izole ses YOK",
+        "payload": "AchievementUnlockPayload(id: 'sefer-<seferId>', title: sefer.returned.title, description: TIER ×2.00 · STREAK ×1.70 · RANK ×1.50, categoryColor: Color.brandCyanHex (çekirdek token: brandCyan — hex bağlama turunda Color.swift'ten), icon: 'arrow.uturn.backward.circle.fill', headerLabel: sefer.title, isMilestone: false, ctaRoute: nil)",
+        "durum": "URETILDI"
+      },
+      {
+        "an": "p1x-kredisi",
+        "ne": "'+N P1X · EARNED' pop'u",
+        "token": "host:BalanceDeltaWatcher→RealizePop",
+        "travel": true,
+        "reduce_motion": "RealizePop DNA'sı (DOKUNULMAZ #3)",
+        "yasam_dongusu": "ZATEN VAR: BalanceDeltaWatcher cüzdan artışında kanonik pop'u atar. Sefer yüzeyi KENDİ pop'unu POST ETMEZ — ikinci pop çift-pop kusur sınıfıdır (ClosePopDedup'un kapattığı hata).",
+        "kare_butcesi_ms": "yeni maliyet yok — mevcut izleyici",
+        "ekran_girisi_ceremony": 0,
+        "durum": "URETILDI",
+        "ses": "RealizePop'un kendi sesi (BalanceDeltaWatcher taşır); izole ses YOK"
+      },
+      {
+        "an": "kalibrasyon-sayac",
+        "ne": "'37 / 50 chains' sayacı — sunucu okumasıyla güncellenen METİN; dolum çubuğu yok",
+        "token": "RDLMotion.reveal",
+        "travel": false,
+        "reduce_motion": "aynen — travel=false, yalnız opaklık",
+        "yasam_dongusu": "220 ms tek-atış; sayaç değeri sunucudan geldiğinde bir kez",
+        "kare_butcesi_ms": "0 sürekli · ≤220 ms tek-atış (mevcut .reveal sınıfı)",
+        "ekran_girisi_ceremony": 0,
+        "durum": "PARK-OLCUM"
+      },
+      {
+        "an": "kalibrasyon-basamak",
+        "ne": "Sayaç hedefe ULAŞINCA basamak kartı — AchievementCelebrationHost (headerLabel: sefer.calibration.title)",
+        "token": "host:AchievementCelebrationHost",
+        "travel": true,
+        "reduce_motion": "host'un kendi davranışı",
+        "yasam_dongusu": "host · isMilestone=false · tek payload · quietForAutoPresent",
+        "kare_butcesi_ms": "yeni maliyet sınıfı yok",
+        "ekran_girisi_ceremony": 0,
+        "ses": "host'un kendi sesi; izole ses YOK",
+        "durum": "URETILDI"
+      }
+    ],
+    "tap_zone": "SIFIR TEMAS. Sefer bir ekran-öncesi/ekran-dışı seçimdir; LFAMultiTouchSurface'a jest eklenmez (iki revert emsali)."
+  },
+  "ux": {
+    "bos_durum": {
+      "ne_zaman": "oyuncunun EARNED_* izli kuşanılabilir parçası yok",
+      "metin": "sefer.empty (sunucu bosDurum) — 'Nothing to send out yet. The road takes only what you won — a relic dropped in LFA, or one the daily board paid you.'",
+      "cta": "sefer.empty.cta → router.pushLFAPlay()",
+      "ne_DEGIL": "'Kilitli' değil, 'satın al' değil — elin boş, yol açık. Fark ekranda yazılır."
+    },
+    "secim_akisi": [
+      "① Boş slota dokun (≥44pt, VoiceOver: düğme, etiket: slot adı + açılış şartı)",
+      "② Parça listesi: EARNED_* parçalar önce (PROVEN mührü brandGold), satın alınmış/bilinmeyen parçalar listede KALIR ama devre dışıdır ve satırında ret cümlesi yazar (sefer.reject.bought / sefer.reject.unknown) — gizlenmez",
+      "③ Yol seçici: 4h / 8h / 12h; kilitli yol ŞARTINI yazar (sefer.road.opens %d) — 'LOCKED' yok",
+      "④ WHAT YOU GIVE UP bloğu: parçanın kuşanılı stat satırları (LFAItemEquipSection'ın gösterdiği aynı sayılar — okunur, hesaplanmaz)",
+      "⑤ SEND IT OUT (≥44pt, VoiceOver: düğme + ipucu sefer.a11y.send) → sunucu; cevap gelene kadar düğme disabled, spinner"
+    ],
+    "seferde": [
+      "Slot: parça silüeti + 'OUT' çipi + 'BACK AT 21:40' (mutlak saat, cihaz saat dilimi, geri sayım YOK)",
+      "LFA kurulum slotu boş görünür — bedel gözle sabit; equip listesinde parça 'OUT' etiketiyle devre dışı (sunucu equip kapısı onu reddeder)",
+      "İptal: YOK. Yol bir kez seçildi; erken geri çağırmak 'erteleme kolaylığı'nın ikizidir."
+    ],
+    "donus": [
+      "Ekran açılışı / foreground'da sunucu okuması 'döndü' derse: RETURNED kartı (achievement host) — quietForAutoPresent sakinse; değilse tek bekleyen payload olarak bekler",
+      "Sonuç bloğu (LFALaserView.resultBlock grameri): BASE RATE 320,000 P1X / HOUR · 12h · TIER ×2.00 · STREAK ×1.70 · RANK ×1.50 → +69,120,000 P1X — kırılım tutarlıysa; değilse yalnız toplam ve ✕ kırılım (uydurma sayı basılmaz)",
+      "TAKE WHAT IT PAID (≥44pt) → sunucu tahsil → cüzdan yeniler → BalanceDeltaWatcher '+N P1X · EARNED' pop'u (yeni pop kodu YOK)"
+    ],
+    "kalibrasyon": [
+      "Basamak listesi: ulaşılan basamak mekanik aksan (brandCyan), tepe (K3) brandGold; sonraki basamak şartıyla görünür: bedel P1X + hedef zincir",
+      "PUT IN %@ P1X (≥44pt) → sayaç başlar: '0 / 50 chains'",
+      "GOLD ile hızlandırma yüzeyi YOK — hiçbir düğme, hiçbir sheet, hiçbir SKU; sefer.calibration.goldReject cümlesi bilgi satırıdır, bir engelin cevabı değil"
+    ],
+    "dokunus_hedefleri": [
+      {
+        "ad": "slot",
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket": "slot adı + durum (boş / OUT · BACK AT) + açılış şartı"
+      },
+      {
+        "ad": "parça satırı",
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket": "parça adı + kademe + PROVEN (yalnız kazanılmışsa; mühürsüz hâl 'mühürsüz' DEMEZ — UnvanMuhru sessizlik paritesi) + ret cümlesi (devre dışıysa)"
+      },
+      {
+        "ad": "yol segmenti",
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket": "yol adı + saat + (kilitliyse) açılış günü"
+      },
+      {
+        "ad": "SEND IT OUT",
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket": "sefer.send + ipucu sefer.a11y.send"
+      },
+      {
+        "ad": "TAKE WHAT IT PAID",
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket": "sefer.claim + sefer.a11y.returned"
+      },
+      {
+        "ad": "PUT IN P1X",
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket": "sefer.calibration.invest + hedef zincir"
+      },
+      {
+        "ad": "ENTER LFA (boş durum)",
+        "min_pt": 44,
+        "voiceover_rol": "düğme",
+        "etiket": "sefer.empty.cta"
+      }
+    ],
+    "erisilebilirlik": {
+      "voiceover": "her dokunuş yüzeyi Button ya da .accessibilityAddTraits(.isButton); kart arka planı .accessibilityAction(.escape) (voiceover_kumanda_guard Y2)",
+      "dinamik_tip": "sayılar .monospacedDigit(); metin fixedSize(vertical) — kırpılmaz",
+      "renk_tek_kanal_degil": "kazanılmış = altın + glif (checkmark.seal.fill) + 'PROVEN' — renk körü oyuncu şekli ve kelimeyi görür",
+      "reduce_motion": "hareket bölümünde an başına yazılı"
+    },
+    "sahte_aciliyet": "YOK: geri sayım yok, 'son şans' yok, kırmızı nokta yok, tavan dolunca 'kaybediyorsun' yok. Dönüş MUTLAK SAATTİR (BACK AT 21:40)."
+  },
+  "satis": {
+    "kalemler": "hiçbiri satılmıyor: ek slot YOK · süre kısaltma jetonu YOK · 'hemen bitir' YOK · tavan yükseltme YOK · satın alınmış parça sefere GİREMEZ",
+    "anayasa_maddesi": "erteleme kolaylığı satılamaz (streak freeze / telafi jetonu yasağıyla AYNI madde) · P1X satılmaz · pay-to-win yapısal imkânsız",
+    "yapisal_kanit": "sunucu sefer.hesap.ts#sayaciIlerletirMi — tek true dalı ZINCIR; GOLD/CASH/BEKLEME false. Sunucu nöbeti S3/S3b. Mekanikte ZAMAN yok ⇒ satılacak yüzey yok."
+  },
+  "kopyalanmayanlar": [
+    {
+      "kod": "SURE_SATISI",
+      "referanstaki_hal": "Süre kısaltan jetonlar ayrı bir mağaza sekmesidir (IMG_3241 'Speed-Up Items'); yükseltme saatlerce bekletir.",
+      "gerekce": "Erteleme kolaylığı satılamaz. Bizde mekanikte ZAMAN yoktur: kalibrasyon bir sayaçtır, sayacı yalnız zincir doldurur."
+    },
+    {
+      "kod": "HEMEN_BITIR",
+      "referanstaki_hal": "'Hemen bitir' paketi bekleyişi parayla kapatır.",
+      "gerekce": "Bedeli kaldırmak kararı da kaldırır. Bedelsiz konuşlandırma sahte kıtlıktır."
+    },
+    {
+      "kod": "EK_SLOT_SATISI",
+      "referanstaki_hal": "Ek görev/işçi slotu satın alınır.",
+      "gerekce": "Paralel kapasite satmak kazanılmamış hızı satmaktır; üç slot seri/sıralama/zincir ile açılır."
+    },
+    {
+      "kod": "TAVAN_SATISI",
+      "referanstaki_hal": "Depo/tavan yükseltmesi satılır (IMG_3280-3283 'Idle reward hours: +72'); yokluk ürünleştirilir.",
+      "gerekce": "MAX_OFFLINE_HOURS = 12 sabit kalır. Tavanı satmak yokluğu satmaktır — oran kazanımla yükselir, tavan yükselmez."
+    },
+    {
+      "kod": "KAYBEDIYORSUN_DILI",
+      "referanstaki_hal": "Dolan tavan geri sayan kırmızı bir uyarıyla 'kaybediyorsun' der.",
+      "gerekce": "tycoon.service.ts'in kendi kararı: 'capped bir ACİLİYET KALDIRACI DEĞİLDİR'. Tavan dürüstçe yazılır, baskı üretilmez."
+    },
+    {
+      "kod": "IP_ADLARI",
+      "referanstaki_hal": "Tesis adları, izometrik üs sahnesi, birim sekmesi adları (Resident/Mercenary/Target).",
+      "gerekce": "Özel ad · ikonografi · sahne ASLA taşınmaz. Bizim dilimiz: odak · sabır · zincir · eşik · döngünün ortası."
+    },
+    {
+      "kod": "KIRMIZI_ROZET",
+      "referanstaki_hal": "Kum saati ikonunda daima yanan kırmızı ünlem = 'biriken ödül hazır' (IMG_3243/3247/3248).",
+      "gerekce": "Daima yanan kırmızı nokta üretilmiş kıtlıktır (tycoon.service.ts 'daima yanan kırmızı nokta … yasaktır'). Dönüş bir OLAYDIR (kart), bir rozet değil."
+    },
+    {
+      "kod": "CANLI_SAYAC",
+      "referanstaki_hal": "Modal açıkken bile saniyede tıklayan 'Idle Time 43:01:17' (IMG_3249 → 3250 arasında 4 sn ilerler).",
+      "gerekce": "Saniyede yeniden çizen sayaç hem geri sayım (aciliyet) hem ölçülmemiş kare maliyetidir. Bizde MUTLAK dönüş saati bir kez yazılır: 'BACK AT 21:40'."
+    }
+  ],
+  "kazanim_egrisi": {
+    "aciklama": "İKİ RAY, İKİ EĞRİ — depo sabitlerinden hesaplandı, oyuncu davranışından DEĞİL (gerçek kohort yok; daily-challenge.config.ts: 'Gerçek kalibrasyon verisi ilk kohortla gelir').",
+    "ray_A_siralama": "1. GÜN: günlük tabloda 1-25 kuşanılabilir parça (consumableOnly:false) + EARNED_RANK ⇒ ilk gün sefere yollanacak parça. Eşik 25'tir, 100 değil (26-100 yalnız GOLD/scroll).",
+    "ray_B_drop": "MEDYAN ~6-11 GÜN: kuşanılabilir tier toplamı %0,11079 (BASE_DROP_RATES) × combo 1.000'de ×1,1 ⇒ %0,1219/chain; 100 chain/gün → medyan ≈ 5,7 gün (ort 8,2); 50 chain/gün → medyan ≈ 11,4 gün (ort 16,4); combo 100.000'de çarpan 11 → medyan ~1 gün.",
+    "yollar": "seri günü 1 → 4h · 3 → 8h · 7 → 12h (pencere bir kez açılır; telafi yok)",
+    "slotlar": "seri ≥1 → 1 slot · günlük sıra ≤25 → +1 · KALIBRASYON_2 → +1",
+    "getiri_ornekleri_kaynak": "tools/sefer/ornek.ts (sunucu) — 2026-09-10 koşumu; sayılar BURADAN çıkar, elle değil",
+    "getiri_ornekleri": [
+      {
+        "durum": "1. gün · Standard · sırasız · K0 · 4h",
+        "taban": 250000,
+        "kademeYuz": 100,
+        "seriYuz": 110,
+        "siralamaYuz": 100,
+        "toplamP1x": 1100000
+      },
+      {
+        "durum": "7. gün · Paragon · 25. sıra · K0 · 12h",
+        "taban": 250000,
+        "kademeYuz": 200,
+        "seriYuz": 170,
+        "siralamaYuz": 150,
+        "toplamP1x": 15300000
+      },
+      {
+        "durum": "20. gün · Ancient · 4. sıra · K1 · 12h",
+        "taban": 320000,
+        "kademeYuz": 300,
+        "seriYuz": 300,
+        "siralamaYuz": 200,
+        "toplamP1x": 69120000
+      },
+      {
+        "durum": "TAVAN · Primal · 1. sıra · K3 · 12h",
+        "taban": 500000,
+        "kademeYuz": 500,
+        "seriYuz": 300,
+        "siralamaYuz": 300,
+        "toplamP1x": 270000000
+      }
+    ],
+    "pasif_karsilastirma": "12 saat pasif hasat = 18.000.000 P1X (1.500.000 × 12, DEĞİŞMEDİ). Sefer tavanı 270.000.000 = pasifin 15 katı — yalnız ÜÇ KANITI birden taşıyana (Primal + 20 gün seri + günlük 1. sıra + K3)."
+  },
+  "park_gerekceleri": {
+    "PARK-UC": "Sunucu UCU YOK. Sunucu hattı (48b44e5) SAF kural + içerik + nöbet indirdi: sefer.hesap.ts / sefer.icerik.ts / tests/sefer — ama rota (POST /sefer/gonder · GET /sefer/durum · POST /sefer/topla), kalıcılık (Sefer tablosu: userId · userItemId · saat · baslangic · donus · kalibrasyonBasamagi · kirilim anlık görüntüsü · claimedAt) ve equip kilidi (seferdeki parça UserItemEquipment'a yazılamaz) YOK. Uç yokken yüzeyi ekrana koymak ÖLÜ VARIŞTIR (esik_adlandirmasi_guard Y4) — bu yüzden `yuzey: null` ve pure çekirdek (SeferCekirdegi.swift) kendi klasörü dışından ÇAĞRILMAZ (nöbet Y5 bunu ölçer).",
+    "PARK-OLCUM": "Yeni geçişler (.state · .panel · .reveal) mevcut token sınıfıdır ve sürekli maliyet 0'dır; yine de taban KIRMIZI (OLCUM.md build 360) ve deponun hükmü açık: efektler yalnız cihazda önce/sonra ile iner. Bağlama turu, `perf_sample` ile önce/sonra okur; okunmadan geçiş kodu yazılmaz. Host'lara bağlanan iki an (donus-karti · kalibrasyon-basamak) ve pop (p1x-kredisi) YENİ maliyet sınıfı değildir."
+  }
+}

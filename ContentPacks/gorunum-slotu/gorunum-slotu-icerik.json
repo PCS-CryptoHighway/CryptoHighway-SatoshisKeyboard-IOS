@@ -1,0 +1,278 @@
+{
+  "sistem": "gorunum-slotu",
+  "ad_EN": "WEAR YOUR STATE",
+  "ad_TR": "HÂLİNİ KUŞAN",
+  "tur": "yeni-sistem",
+  "indeks": "21.6",
+  "surum": "2",
+  "tarih": "2026-09-10",
+  "ilke": "Görünüm AYRI BİR SLOTTUR, gücün yan ürünü değil. Hâl, güç ekipmanından bağımsız SEÇİLİR; kazanılmış hâl eşya çıkınca kaybolmaz. Referanstan alınan tek şey mekanizmadır (Skin ≠ ekipman); özel isim, satış rayı, 3B gövde, Aura sığlığı alınmadı.",
+  "_kanal_kumesi": {
+    "aciklama": "KAPALI KÜME. Bu dosyadaki her hâl ve her rütbe buradan BİR kanal adı taşır. Kanalsız kalem üretilmez; nöbet Y8 sayar.",
+    "lfa-dusus": "src/features/lfa/lfa.drop.ts → resolveTieredDrop (havuz status:'ACTIVE', consumable:false; doktrin parçaları içinde) → acquisition:'EARNED_DROP'. Çağrı: lfa.socket.ts omegatsu teslim bloğu. BAYRAKSIZ.",
+    "siralama-dilimi": "src/workers/lfa-leaderboard-reward.worker.ts → REWARD_TABLE sıra 1-25 consumableOnly:false → grantRewardItem → acquisition:'EARNED_RANK'; cron günlük/haftalık/aylık. Prod kanıtı: Weekly 3 verildi (TETSU_ parçası dağıtıldı). BAYRAKSIZ.",
+    "yaldiz": "src/features/user/item/identity-mastery.service.ts → GILD_THRESHOLD = 25 · registerIdentityMasteryTick (kimlik item'ı TAKILIYKEN tamamlanan Omegatsu zinciri; 25'te gildedAt). Çağrı: lfa.socket.ts:342. Parayla ÜRETİLEMEZ. BAYRAKSIZ."
+  },
+  "esikler": {
+    "acik": 3,
+    "acik_kaynak": "IdentityAppearanceSlot.acikEsik — hattın 3/5 parçası sahiplenilince hâl KALICI kuşanılabilir; köken SORULMAZ (sessiz kayıp kapısı: Gold'la parça almış oyuncu hâlsiz kalmaz)",
+    "usta_zincir": 25,
+    "usta_kaynak": "IdentityAppearanceSlot.ustaEsik = sunucu GILD_THRESHOLD aynası; kararı sunucu verir (gildedAt), iOS yalnız ilerleme metni çizer",
+    "toplam_parca": 5
+  },
+  "anahtarlar": {
+    "secim": "identityWornChoice",
+    "acik_hatlar": "identityWornOpenLines",
+    "otomatik": "identityWornAuto",
+    "yururluk": "identityAmbienceLine",
+    "not": "Yürürlüğü yazan TEK yer IdentityAppearanceSlot.yururlugeYaz; ~125 dosya yalnız OKUR. Çözüm sırası: açık seçim > ekipmandan türeyen otomatik > nötr."
+  },
+  "haller": [
+    {
+      "id": "bushido",
+      "dunya_EN": "THE STILL DŌJŌ",
+      "unvan_EN": "STILL HAND",
+      "doktrin_EN": "Stillness is speed. — The Reader",
+      "cumle_anahtari": "dojo.worn.desc.bushido",
+      "aksan_hex": "D9A441",
+      "kanal": "lfa-dusus",
+      "edinim": "kazanilan-veya-alinan",
+      "token": "colorTextMutedDark2",
+      "relicler": [
+        "BUSHIDO_ZANSHIN_BLADE",
+        "BUSHIDO_ENSO_BRUSH",
+        "BUSHIDO_MUSHIN_KEYS",
+        "BUSHIDO_FUDO_EMBER",
+        "BUSHIDO_IKKEN_TAIKO"
+      ],
+      "lore_kaynagi": "CryptoHighway/Components/Inventory/RelicLore.swift — 5 kazınmış satır, [K], mühürlü (F3.1); yeniden yazılmadı",
+      "savas_ekrani": {
+        "zemin": "0C0800/241705/060400",
+        "motif": "enso",
+        "isik_merkezi": "0.5,0.40",
+        "mote": 20
+      }
+    },
+    {
+      "id": "tempest",
+      "dunya_EN": "THE STORM",
+      "unvan_EN": "STORMBORN",
+      "doktrin_EN": "Don't measure the storm. Be the storm. — The Reader",
+      "cumle_anahtari": "dojo.worn.desc.tempest",
+      "aksan_hex": "35E0FF",
+      "kanal": "lfa-dusus",
+      "edinim": "kazanilan-veya-alinan",
+      "token": "colorTextMutedDark2",
+      "relicler": [
+        "TEMPEST_RAIKO_FANG",
+        "TEMPEST_ARASHI_KEYS",
+        "TEMPEST_KAMINARI_DRUM",
+        "TEMPEST_DENKO_COIL",
+        "TEMPEST_SUSANOO_BANNER"
+      ],
+      "lore_kaynagi": "CryptoHighway/Components/Inventory/RelicLore.swift — 5 kazınmış satır, [K], mühürlü (F3.1); yeniden yazılmadı",
+      "savas_ekrani": {
+        "zemin": "00080E/06182A/00060E",
+        "motif": "storm",
+        "isik_merkezi": "0.5,0.42",
+        "mote": 24
+      }
+    },
+    {
+      "id": "tetsu",
+      "dunya_EN": "THE FORGE",
+      "unvan_EN": "UNBROKEN",
+      "doktrin_EN": "It is going to hurt more. — The Reader",
+      "cumle_anahtari": "dojo.worn.desc.tetsu",
+      "aksan_hex": "E0562B",
+      "kanal": "lfa-dusus",
+      "edinim": "kazanilan-veya-alinan",
+      "token": "colorTextMutedDark2",
+      "relicler": [
+        "TETSU_ANVIL",
+        "TETSU_HAMMER",
+        "TETSU_CHAIN",
+        "TETSU_BRAND",
+        "TETSU_CORE"
+      ],
+      "lore_kaynagi": "CryptoHighway/Components/Inventory/RelicLore.swift — 5 kazınmış satır, [K], mühürlü (F3.1); yeniden yazılmadı",
+      "savas_ekrani": {
+        "zemin": "0C0400/26100A/1A0800",
+        "motif": "forge",
+        "isik_merkezi": "0.5,0.82",
+        "mote": 26
+      }
+    }
+  ],
+  "rutbeler": [
+    {
+      "id": "kilitli",
+      "sart": "sahiplenilen < 3",
+      "cip_anahtari": "dojo.worn.locked",
+      "token": "colorTextMutedDark2",
+      "kanal": "lfa-dusus",
+      "not": "Kilit değil MESAFE: n/5 + 'OPENS AT 3' (eşik %3$d ile koddan). Kart seçilemez (.disabled), VoiceOver 'Needs three relics'."
+    },
+    {
+      "id": "acik",
+      "sart": "sahiplenilen ≥ 3 · köken sorulmadı",
+      "cip_anahtari": "dojo.worn.chip.open",
+      "token": "colorTextMutedDark2",
+      "kanal": "lfa-dusus",
+      "not": "NÖTR çip — hat aksanı DEĞİL (BUSHIDŌ aksanı D9A441 brandGold'a çok yakın; satın alınmış hâl kanıt gibi okunurdu). Halka: hat aksanı."
+    },
+    {
+      "id": "kanitli",
+      "sart": "sahip olunan HER parça origin == EARNED (nil ≠ kazanılmış)",
+      "cip_anahtari": "dojo.worn.chip.proof",
+      "token": "brandGold",
+      "kanal": "siralama-dilimi",
+      "not": "Kanal: EARNED_DROP (lfa-dusus) ya da EARNED_RANK (siralama-dilimi) — ikisi de EARNED köken yazar; Gold yazamaz. brandGold ince halka + %55 çip."
+    },
+    {
+      "id": "usta",
+      "sart": "hattın bir parçası gildedAt != nil (25 zincir, relic takılıyken)",
+      "cip_anahtari": "dojo.worn.chip.master",
+      "token": "brandGold",
+      "kanal": "yaldiz",
+      "not": "Dolu brandGold çip. 5/5 DEĞİL: 5/5 ≈ 94 tiered item = kupon şansı; yaldız = kullanım. Gold ne zincir ne yaldız üretebilir. Parlak-faz IŞILTISI PARK-OLCUM."
+    }
+  ],
+  "dizeler": {
+    "dojo.worn.eyebrow": {
+      "EN": "WEAR YOUR STATE",
+      "TR": "HÂLİNİ KUŞAN"
+    },
+    "dojo.worn.law": {
+      "EN": "Your gear is what you carry. Your state is what you are — it stays when the gear comes off.",
+      "TR": "Ekipman taşıdığındır. Hâl, olduğun şeydir — eşya çıkınca da yerinde kalır."
+    },
+    "dojo.worn.channel": {
+      "EN": "EARNED IN LFA · OR BY STANDING IN THE TOP 25",
+      "TR": "LFA'DA KAZANILIR · YA DA İLK 25'TE DURARAK"
+    },
+    "dojo.worn.empty": {
+      "EN": "No state is open yet. Three relics of one line open that line's world. Until then the world follows what you equip.",
+      "TR": "Henüz açık bir hâl yok. Bir hattın üç relic'i o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler."
+    },
+    "dojo.worn.locked": {
+      "EN": "%1$d/%2$d RELICS · OPENS AT %3$d",
+      "TR": "%1$d/%2$d RELIC · %3$d'TE AÇILIR"
+    },
+    "dojo.worn.chip.open": {
+      "EN": "OPEN",
+      "TR": "AÇIK"
+    },
+    "dojo.worn.chip.proof": {
+      "EN": "EARNED",
+      "TR": "KAZANILMIŞ"
+    },
+    "dojo.worn.chip.master": {
+      "EN": "MASTER FORM",
+      "TR": "USTA HÂLİ"
+    },
+    "dojo.worn.chip.worn": {
+      "EN": "WORN",
+      "TR": "KUŞANILI"
+    },
+    "dojo.worn.release": {
+      "EN": "RELEASE THE STATE",
+      "TR": "HÂLİ BIRAK"
+    },
+    "dojo.worn.release.note": {
+      "EN": "The world follows your gear again.",
+      "TR": "Dünya yine ekipmanını izler."
+    },
+    "dojo.worn.desc.bushido": {
+      "EN": "The floor does not move. Neither do you.",
+      "TR": "Zemin kımıldamaz. Sen de kımıldamazsın."
+    },
+    "dojo.worn.desc.tempest": {
+      "EN": "The room is charged before you touch it.",
+      "TR": "Odaya sen dokunmadan önce yük binmiştir."
+    },
+    "dojo.worn.desc.tetsu": {
+      "EN": "Heat is the only honest teacher.",
+      "TR": "Isı, dürüst olan tek öğretmendir."
+    },
+    "dojo.worn.a11y.hint": {
+      "EN": "Wears this state",
+      "TR": "Bu hâli kuşanır"
+    },
+    "dojo.worn.a11y.hint.locked": {
+      "EN": "Needs three relics",
+      "TR": "Üç relic ister"
+    },
+    "dojo.worn.master.progress": {
+      "EN": "MASTER FORM · %1$d/%2$d CHAINS WITH A RELIC EQUIPPED",
+      "TR": "USTA HÂLİ · RELIC TAKILIYKEN %1$d/%2$d ZİNCİR"
+    }
+  },
+  "hareket": {
+    "yol": "RDLMotion.akici(RDLMotion.state) — 0.14 s easeInOut, tek atış, el hızıyla (≤1/sn)",
+    "degisen": "yalnız stroke rengi + çip opaklığı + kart zemin opaklığı; offset/scale/frame OYNAMAZ ⇒ yeni layout pass yok",
+    "kare_butcesi": "ÖLÇÜLMEDİ (cihaz perf_sample bu yüzey için alınmadı). İddia 'N ms' DEĞİL, 'yeni maliyet sınıfı yok': repeatForever 0 · Timer 0 · TimelineView 0 · Canvas 0 · blur 0 · gölge 0. Taban: karne/perf-taban-2026-08-22/OLCUM.md build 360 min 107 fps · hitch 14,5 ms/s (KIRMIZI).",
+    "reduce_motion": "RDLMotion.honest kapısı: Reduce Motion açıkken 0.12 s çapraz-geçiş. Hareket yük taşımaz — seçili hâl halkadan ve WORN çipinden OKUNUR; kapalıyken görünen aynı kartın seçili hâlidir (boşluk değil).",
+    "yasam_dongusu": "sürücü yok ⇒ durdurulacak ömür yok; onDisappear gerekmez (nöbet Y6: repeatForever varsa onDisappear şart).",
+    "toren": "Yeni kutlama YAZILMADI: seçim anında var olan DoctrineInvestitureHost (.doctrineInvested) devreye girer — kanona katıldı, izole ses yok. Ekipman yolu sessiz reconcile (çift tören yok).",
+    "park": "PARK-OLCUM — usta hâlinin ışıltısı/nabzı (repeatForever ister). Statik brandGold ile verilir; efekt önce/sonra perf_sample ile iner (OLCUM.md BLOK B sırası)."
+  },
+  "ux": {
+    "yuzey": "Dōjō (DojoHomeView) — kuşanılmış/nötr odanın altı, hatlarSeridi'nin üstü",
+    "dokunus": "Profil sekmesi (1) → IdentityShowcaseCard (2, router.pushDojoHome) → şeritte kart (3). Bırakma: aynı ekranda 'RELEASE THE STATE' (1 dokunuş).",
+    "bos_durum": "dojo.worn.empty — üç kart yine n/5 ilerlemesiyle durur; 'burası sana ait değil' denmez; kanal satırı boş durumda da çizilir",
+    "hedef_alani_pt": 44,
+    "kart": "168 × ≥76 pt, ScaleButtonStyle; kilitli kart .disabled",
+    "voiceover": "Button + accessibilityLabel(dünya adı) + accessibilityValue(rütbe · WORN · usta ilerlemesi) + accessibilityHint('Wears this state' / 'Needs three relics')",
+    "kazanilan_vs_satin_alinan": "brandGold YALNIZ .kanitli/.usta (rutbeAltini · halkaRengi · rutbeCipi); .acik çipi ve halkası nötr/aksan. Nöbet Y3 sembol çapasıyla sayar.",
+    "sahte_aciliyet": "0 — geri sayım yok, 'son şans' yok (nöbet Y5 sözlüğü)",
+    "acik_gramer_borcu": "Aynı ekranda iki ilerleme grameri: şerit '3/5 RELICS · OPENS AT 3' ↔ merdiven '3/5 · BİR PARÇA KALDI' (set-merdiveni). Tek gramer kararı ANA OTURUMUN — copy/ton SKILL alanı, Reader'a gitmez."
+  },
+  "kazanim_egrisi": {
+    "havuz": 41,
+    "hat_parcasi_olasiligi": "5/41 = %12,2",
+    "beklenen_tiered_item": {
+      "3/5": 32,
+      "5/5": 94
+    },
+    "tiered_dusus_orani": "%0,11079 × (1 + combo × 0,0001) — lfa.config.ts BASE_DROP_RATES + lfa.waterfall.ts applyComboBonus",
+    "omegatsu_3_5": {
+      "combo_100k": 2630,
+      "combo_1M": 290,
+      "combo_10M_doyum": 32
+    },
+    "siralama_tek_basina": "haftalık ilk 25 → 1 tiered item/hafta ⇒ 3/5 ≈ 32 hafta; hızlandırıcıdır, vaat değil",
+    "manset": "'N. günde açılır' DİYE SATILAMAZ — açılış takvime değil combo derinliğine bağlı; oyuncuya gösterilen cümle n/5 + 'EARNED IN LFA' grameridir"
+  },
+  "almadigimiz": [
+    {
+      "ne": "Kostüm SATIŞ rayı (Limit 1/1 + iki katmanlı geri sayım, 6 ödeme-arkası ekran)",
+      "niye": "Hâl yalnız hattın relic'leriyle açılır; pakete/teklif rayına/premium raya girmez — konsaydı gösterge emeğe değil paraya bağlanırdı. Nöbet Y4 (para dili 0) + Y5 (geri sayım 0)."
+    },
+    {
+      "ne": "3B gövde giydirme + döndürülebilir model önizlemesi",
+      "niye": "Karakter yuvarlak portre, gövde yok; ölçülmemiş render bütçesi 'ölçülmeden maliyet eklenmez' hükmüne çarpar. Ölü MineRift gövde kodu SİLİNMEZ (dönüştür-silme)."
+    },
+    {
+      "ne": "Karakter / hamle / şehir özel isimleri",
+      "niye": "Hiçbiri taşınmadı; üç dünya adı deponun kendi WorldConfig adlarıdır."
+    },
+    {
+      "ne": "Aura sekmesinin 1-sahip-1-kilitli sığlığı",
+      "niye": "Şerit üç hattı birden, kendi ilerlemesiyle gösterir; seçim ancak üç hat da gerçek varyant taşıdığında anlamlıdır."
+    }
+  ],
+  "duzeltme": {
+    "aday_cumlesi": "sahiplik zaten yalnız drop ve Terminal kervanı (oyuncular arası P1X) yoluyla geliyor",
+    "gercek": "YANLIŞ. system_caravan_trader parçaları GOLD karşılığı satıyor (25.000–120.000 Gold; prod VENDOR 63 ilan) ve Gold gerçek parayla dolduruluyor ($9,99 → 25.000). 'Para bu kapıya hiç dokunamaz' cümlesi kurulamaz.",
+    "sonuc": "Bu yüzden (1) fiyat/vitrin/SKU tarafına tek satır eklenmedi, (2) görsel dil KÖKENE göre ayrıldı (.kanitli/.usta brandGold, .acik nötr), (3) usta fazı parayla üretilemez (yaldız), (4) açılış köken sormaz (sessiz kayıp kapısı)."
+  },
+  "p2w_sorusu": {
+    "soru": "Görünüm slotu syncWornDoctrine'ın ekipman şartını kaldırıyor mu, boşalan slot Gold'la (USD) alınmış stat'a mı gider? (set-merdiveni paketi §6b-2)",
+    "cevap": "Görünüm için ekipman şartı EVET kalkar — referansın çekirdeği tam olarak budur. Bu bir P2W açığı DEĞİLDİR: (a) sıralama ÇİĞ APS'tir, item çarpanı YOKTUR (lfa.redis.ts scoreBN += 1n; project_lfacore_score_truth) ⇒ boşalan slot sıralamayı DEĞİŞTİREMEZ; (b) slot sayısı bu turda değişmedi, slot satın alma kodu yok (iOS + sunucu grep: 0); (c) kozmetik relic'in bir güç slotu işgal etmesi bir VERGİYDİ, kaldırılan şey o vergidir. Kalan etki: stat item'ları P1X kazanma hızını artırır — bu eskiden de böyleydi ve bilinçli tasarımdır."
+  },
+  "park": {
+    "PARK-OLCUM": "usta hâlinin ışıltısı (repeatForever) — tabansız bedel savunulamaz; taban alındı ve KIRMIZI (build 360), efekt BLOK B sırasında önce/sonra ile iner",
+    "PARK-READER": "slot için '— The Reader' imzalı yeni bir mantra YAZILMADI: imza yalnız Reader'ındır; şeridin yasası (dojo.worn.law) imzasız çevrilebilir nesirdir. Reader imzalı bir satır isterse verir."
+  }
+}

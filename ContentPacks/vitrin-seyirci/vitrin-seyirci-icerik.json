@@ -1,0 +1,426 @@
+{
+  "sistem": "vitrin-seyirci",
+  "ad_EN": "THE WITNESS",
+  "ad_TR_govde": "vitrine seyirci",
+  "indeks": "21.6 (yeni sistem — LFA'nın ETRAFINA) · 6.30 (leaderboard seyirci yüzeyi)",
+  "surum": "1",
+  "tarih": "2026-09-10",
+  "ilke": "Kozmetik, BAŞKALARININ göreceği her sosyal satırda taşınır. Vitrini değerli yapan şey bedeli değil SEYİRCİSİDİR; görünürlük satılmaz, kazanılır.",
+  "_okuma_kurali": "Bu dosya iOS'un TEK gerçek kaynağıdır ve SUNUCUNUN AYNASIDIR: metinler `CryptoHighwayServer/src/features/showcase/seyirci/seyirci.icerik.ts`ten BİREBİR gelir, burada ikinci bir kural YAZILMAZ. Ayna kaynaktan saparsa nöbet (Y3) kırmızı yanar. EN kanonik; `damga: true` olan satırlarda TR NULL'dur ve bu bir eksiklik değil bir kuraldır ([K]).",
+  "kaynak": {
+    "sunucu_icerik": "src/features/showcase/seyirci/seyirci.icerik.ts",
+    "sunucu_kapi": "src/features/showcase/seyirci/seyirci.kapi.ts",
+    "sunucu_cevap": "src/features/showcase/seyirci/seyirci.cevap.ts",
+    "sunucu_servis": "src/features/showcase/seyirci/seyirci.service.ts",
+    "sunucu_rota": "src/features/showcase/seyirci/seyirci.route.ts → router.use(authenticator) ÖNCE, router.get('/:username') SONRA",
+    "sunucu_montaj": "src/app.ts → app.use('/showcases', showcaseWitnessRouter) — global authenticator sınırının ALTINDA",
+    "sunucu_nobet": "tests/showcase/vitrine-seyirci.test.ts (§0–§11) + tests/showcase/seyirci-servisi.test.ts — M0 51/51",
+    "sunucu_mutasyon": "tools/nobet/seyirci-mutasyon-karnesi.txt — 7 mutasyon + 1 kontrol, KARNE TAM",
+    "ios_model": "CryptoHighway/Model/WitnessShowcase.swift",
+    "ios_servis": "CryptoHighway/Service/BackendService/WitnessService.swift (YALNIZ GET)",
+    "ios_yaprak": "CryptoHighway/Components/Showcase/Witness/WitnessSheet.swift",
+    "ios_punto": "CryptoHighway/Components/Showcase/Witness/WitnessTip.swift",
+    "ios_nobet": "tools/numbers/vitrin_seyirci_guard.py (Y0–Y13)",
+    "ios_mutasyon": "tools/numbers/vitrin_seyirci_mutasyon.py → karne/vitrin-seyirci/"
+  },
+  "_kanal_kumesi": {
+    "aciklama": "KAPALI KÜME — sunucu `KanalKodu` ile BİREBİR. Bu dosyadaki her içerik kalemi buradan BİR kanal adı taşır. Kanalsız kalem üretilmez. Kanıt bir VARLIK değil bir ROL sorgusudur (nöbet Y2).",
+    "LFA_PERIOD_BOARD": {
+      "ne": "Dönem tahtasında (DAILY/WEEKLY/MONTHLY) sıralı yüzün içinde durmak — vitrinin izleyiciye AÇILMA kapısı ve EARNED_RANK mührünün kaynağı.",
+      "dosya": "src/features/leaderboard/leaderboard.service.ts",
+      "rol": "export async function lfaSira( — sıra POSTGRES'ten, listeyle AYNI anahtar (LFA_LEADERBOARD_SORT_CFG), botlar dışarıda, satır yoksa null",
+      "dilim_dosyasi": "src/workers/lfa-leaderboard-reward.worker.ts",
+      "dilim_rolu": "REWARD_TABLE son kademe rankEnd: 100 · dağıtım döngüsü Math.min(rankedUserIds.length, 100) — 100 sayısı İCAT EDİLMEDİ, var olan dilim",
+      "cumle_EN": "Stand inside the ranked hundred on a period board.",
+      "cumle_TR": "Dönem tahtasında sıralı yüzün içinde dur."
+    },
+    "LFA_DROP": {
+      "ne": "Omegatsu zinciri kapanınca düşen relic — vitrine konan parçanın kökeni (EARNED_DROP).",
+      "dosya": "src/features/lfa/lfa.drop.ts",
+      "rol": "acquisition: 'EARNED_DROP' — düşüş anında kazanım izi yazılır",
+      "cumle_EN": "Taken from the chain, in the middle of the loop.",
+      "cumle_TR": "Zincirden alındı — döngünün ortasında."
+    },
+    "EARLY_USER_EVENT": {
+      "ne": "İlk 10.000 kalıcı hesap — bir kez, bir daha değil (EARNED_EVENT).",
+      "dosya": "src/features/reward/early-user-reward.service.ts",
+      "rol": "'EARNED_EVENT' — addUserItemByCode ile yazılır; EARLY_USER_TOTAL_SLOTS = 10_000",
+      "cumle_EN": "Given for being early, once, and never again.",
+      "cumle_TR": "Erken geldiğin için verildi — bir kez, bir daha değil."
+    },
+    "IDENTITY_MASTERY": {
+      "ne": "Kimlik parçası TAKILIYKEN bitmiş 25 Omegatsu zinciri → yaldız (gildedAt). Kökenden BAĞIMSIZ; satın alınamaz.",
+      "dosya": "src/features/user/item/identity-mastery.service.ts",
+      "rol": "export const GILD_THRESHOLD = 25 · masteryCount: { gte: GILD_THRESHOLD } → gildedAt yazılır (idempotent); tetik lfa.socket.ts registerIdentityMasteryTick — LFA mekaniğine sıfır temas",
+      "cumle_EN": "Twenty-five chains finished while you wore it.",
+      "cumle_TR": "Sen takarken bitmiş yirmi beş zincir."
+    }
+  },
+  "mantralar": [
+    {
+      "id": "mantra.mirror",
+      "EN": "A showcase without a witness is a mirror.",
+      "TR": null,
+      "damga": true,
+      "kanal": "LFA_PERIOD_BOARD",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yuzey": "WitnessSheet.mantra — kapalı vitrinde (UNWITNESSED) yaprağın dibi",
+      "not": "Doktrin damgası — EN kanonik, çevrilmez ([K]). Sunucu `copy.mantra` alanında `tr: null` ile gelir."
+    },
+    {
+      "id": "mantra.eyes",
+      "EN": "You do not buy the eyes. You stand where they already look.",
+      "TR": null,
+      "damga": true,
+      "kanal": "LFA_PERIOD_BOARD",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yuzey": "WitnessSheet.mantra — açık vitrinde (WITNESSED) yaprağın dibi",
+      "not": "Doktrin damgası — görünürlük satılmaz cümlesinin kendisi."
+    },
+    {
+      "id": "mantra.wear",
+      "EN": "Gilding is wear, not paint.",
+      "TR": null,
+      "damga": true,
+      "kanal": "IDENTITY_MASTERY",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yuzey": null,
+      "durum": "PARK-YUZEY",
+      "not": "Sunucuda tanımlı (`MANTRALAR`), zarfın `copy.mantra` alanına bugün SEÇİLMİYOR (seyirci.cevap.ts yalnız mirror/eyes seçer). Yüzeysiz durur; yüzey verilmesi sunucu zarfına yeni bir seçim dalı ister — bu tur o dalı açmadı (sunucu commitli)."
+    }
+  ],
+  "yuzey_metinleri": [
+    {
+      "id": "witness.title",
+      "EN": "THE FACE YOU SHOW",
+      "TR": "GÖSTERDİĞİN YÜZ",
+      "kanal": "LFA_PERIOD_BOARD",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yuzey": "WitnessSheet.baslik — zarf.copy.heading (WITNESSED ya da sahip)"
+    },
+    {
+      "id": "witness.subtitle",
+      "EN": "Witnessed — this showcase stands on a period board.",
+      "TR": "Görüldü — bu vitrin bir dönem tahtasında duruyor.",
+      "kanal": "LFA_PERIOD_BOARD",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yuzey": "WitnessSheet.baslik — zarf.copy.body (WITNESSED)"
+    },
+    {
+      "id": "unwitnessed.title",
+      "EN": "NO WITNESS YET",
+      "TR": "HENÜZ SEYİRCİ YOK",
+      "kanal": "LFA_PERIOD_BOARD",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yuzey": "WitnessSheet.unwitnessedEmptyState — yabancı kapalı vitrine bakıyor"
+    },
+    {
+      "id": "unwitnessed.body",
+      "EN": "A showcase opens to watchers by standing, not by paying. Stand inside the ranked hundred on the daily, weekly or monthly board and this face becomes visible.",
+      "TR": "Vitrin izleyiciye ödeyerek değil DURARAK açılır. Günlük, haftalık ya da aylık tahtada sıralı yüzün içinde dur — bu yüz o zaman görünür olur.",
+      "kanal": "LFA_PERIOD_BOARD",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yuzey": "WitnessSheet.unwitnessedEmptyState — kural AÇIKÇA ilan edilir: şeffaf, geri sayımsız, satılamaz"
+    },
+    {
+      "id": "owner.mirror",
+      "EN": "Your showcase is a mirror today. One standing turns it into a window.",
+      "TR": "Vitrinin bugün bir ayna. Bir kez sırada durmak onu pencereye çevirir.",
+      "kanal": "LFA_PERIOD_BOARD",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yuzey": "WitnessSheet.baslik — sahip KAPALI vitrinine bakıyor (viewerIsOwner && !witnessed)"
+    },
+    {
+      "id": "relics.empty",
+      "EN": "Nothing carried yet. What you carry is what they read.",
+      "TR": "Henüz taşınan bir şey yok. Ne taşıyorsan onu okurlar.",
+      "kanal": "LFA_DROP",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yuzey": "WitnessSheet.relicsEmptyState — vitrin açık ama raf boş; kapı: ARRANGE YOUR SHOWCASE"
+    },
+    {
+      "id": "seals.legend",
+      "EN": "Gold marks proof. Everything bought stays quiet.",
+      "TR": "Altın kanıtı işaretler. Satın alınan sessiz kalır.",
+      "kanal": "LFA_PERIOD_BOARD",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yuzey": "WitnessSheet.relicRafi — rafın altındaki lejant"
+    }
+  ],
+  "muhurler": [
+    {
+      "acquisition": "EARNED_RANK",
+      "EN": "BY RANK",
+      "TR": "SIRAYLA",
+      "kanal": "LFA_PERIOD_BOARD",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "yuzey": "WitnessRelicTile.seal — kapsül dolgusu = ton (brandGold), mürekkep inkOnAccent"
+    },
+    {
+      "acquisition": "EARNED_DROP",
+      "EN": "BY THE CHAIN",
+      "TR": "ZİNCİRLE",
+      "kanal": "LFA_DROP",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "yuzey": "WitnessRelicTile.seal"
+    },
+    {
+      "acquisition": "EARNED_EVENT",
+      "EN": "BY THE SEASON",
+      "TR": "SEZONLA",
+      "kanal": "EARLY_USER_EVENT",
+      "edinim": "kazanilan",
+      "token": "brandGold",
+      "yuzey": "WitnessRelicTile.seal"
+    }
+  ],
+  "muhursuz": {
+    "aciklama": "UNKNOWN · PURCHASED_CASH · PURCHASED_GOLD · GRANT_SUB için mühür YOKTUR ve bu kasıtlıdır: bilinmeyen kökeni etiketlemek uydurmanın kibar hâli, satın alınmış kökeni kazanım gibi etiketlemek zorluğu SATMAKTIR. Ekranda: mühür kapsülü ÇİZİLMEZ (nil → hiçbir şey), ad rengi brandMuted, gri rozet YOK, üstü çizili mühür YOK, teselli cümlesi YOK.",
+    "kaynak": "src/features/user/item/kazanim.ts → kazanilmisMi (a.startsWith('EARNED_')) · seyirci.kapi.ts → kokenMuhru null",
+    "edinim": "notr",
+    "token": "brandMuted"
+  },
+  "yaldiz": {
+    "EN": "GILDED · 25 CHAINS",
+    "TR": "YALDIZLI · 25 ZİNCİR",
+    "kanal": "IDENTITY_MASTERY",
+    "edinim": "kazanilan",
+    "token": "brandGold",
+    "yuzey": "WitnessRelicTile.gild — kökenden BAĞIMSIZ ayrı satır; satın alınmış parça yaldızlıysa ÇERÇEVE/ad nötr kalır, yaldız satırı altın olur (iki kanal ayrı boyanır)",
+    "not": "identity-mastery.service.ts hükmü: yaldız SATIN ALINAMAZ — yalnız kullanımla kazanılır. ItemIcon(gilded:) yaldız yıldızı kanon."
+  },
+  "serit_etiketleri": [
+    {
+      "id": "witness.eyebrow.carried",
+      "EN": "CARRIED",
+      "TR": null,
+      "damga": true,
+      "kanal": "LFA_DROP",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yuzey": "WitnessSheet.relicRafi / relicsEmptyState — mono doktrin şeridi (RANK · USERNAME · SCORE kardeşleri gibi verbatim)"
+    },
+    {
+      "id": "witness.eyebrow.lines",
+      "EN": "LINES",
+      "TR": null,
+      "damga": true,
+      "kanal": "LFA_PERIOD_BOARD",
+      "edinim": "acik",
+      "token": "colorTextDark",
+      "yuzey": "WitnessSheet.hatlar — mono doktrin şeridi"
+    }
+  ],
+  "istemci_dizeleri": {
+    "aciklama": "iOS'un kendi dizeleri — CANLI tabloda (Localizable.strings EN+TR, `witness.` öneki). Bu blok o tablonun AYNASIDIR; ayrışırsa Y7 kırmızı. Sunucu zarfına girmeyen, yalnız yaprağın kabuğuna ait metinler.",
+    "kalemler": [
+      { "anahtar": "witness.a11y.hint", "EN": "Opens the showcase", "TR": "Vitrini açar", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "LeaderBoardListView satır düğmesi + FriendsDetailItem kimlik düğmesi — VoiceOver ipucu" },
+      { "anahtar": "witness.a11y.close", "EN": "Close the showcase", "TR": "Vitrini kapat", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet.ustBar kapat düğmesi — VoiceOver etiketi" },
+      { "anahtar": "witness.standing.line", "EN": "#%1$d · %2$@", "TR": "%2$@ · #%1$d", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet.baslik duruş satırı — KONUM cümlesi, rozet değil (nötr mürekkep + cyan glif)" },
+      { "anahtar": "witness.period.daily", "EN": "DAILY BOARD", "TR": "GÜNLÜK TAHTA", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet.donemAdi" },
+      { "anahtar": "witness.period.weekly", "EN": "WEEKLY BOARD", "TR": "HAFTALIK TAHTA", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet.donemAdi" },
+      { "anahtar": "witness.period.monthly", "EN": "MONTHLY BOARD", "TR": "AYLIK TAHTA", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet.donemAdi" },
+      { "anahtar": "witness.cta.arrange", "EN": "ARRANGE YOUR SHOWCASE", "TR": "VİTRİNİNİ DİZ", "kanal": "LFA_DROP", "edinim": "acik", "token": "brandCyan", "yuzey": "WitnessSheet.relicsEmptyState kapısı → router.pushShowcaseManagement() (dizmek; slot SATIN ALMA akışı değil)" },
+      { "anahtar": "witness.cta.stand", "EN": "STAND ON THE BOARD", "TR": "TAHTADA DUR", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "brandCyan", "yuzey": "WitnessSheet.unwitnessedEmptyState + sahip-ayna kapısı → router.pushLFA() — kapı kanalın kendisidir" },
+      { "anahtar": "witness.error.title", "EN": "Could not read this showcase.", "TR": "Bu vitrin okunamadı.", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet → EmptyListView(isError: true) — ağ hatası boş-durum DEĞİL, dürüst hata + RE-READ" },
+      { "anahtar": "witness.error.body", "EN": "The board did not answer. Read again.", "TR": "Tahta cevap vermedi. Yeniden oku.", "kanal": "LFA_PERIOD_BOARD", "edinim": "acik", "token": "colorTextDark", "yuzey": "WitnessSheet → EmptyListView(retry:)" }
+    ]
+  },
+  "kapi": {
+    "kural": "lfaSira(userId, periodType, periodStart) !== null && rank <= 100, DAILY ∪ WEEKLY ∪ MONTHLY'den EN AZ BİRİNDE → vitrin izleyiciye AÇIK. Başka hiçbir yol yok: para yok, abonelik yok, slot yok, arkadaşlık yok.",
+    "dilim": 100,
+    "dilim_dayanagi": "src/workers/lfa-leaderboard-reward.worker.ts REWARD_TABLE rankEnd: 100 + Math.min(rankedUserIds.length, 100) — oyunun BUGÜN sıralı saydığı dilim; seyirci.kapi.ts SEYIRCI_DILIMI = 100 (sunucu nöbeti §3 worker'dan TÜRETİR)",
+    "sira_kaynagi": "Postgres `lfaSira` — ödül worker'ının Redis ZSET lexicografik sırası DEĞİL (iki sıra = ikiz-ekran kusuru)",
+    "donemler": ["DAILY", "WEEKLY", "MONTHLY"],
+    "all_time": "KASITLI YOK — seyirci CANLI durur",
+    "esitlik_kurali": "küçük sıra kazanır; eşit sırada UZUN dönem ağır basar (MONTHLY 3 > WEEKLY 2 > DAILY 1) — zarfın `standing` alanı bu tek duruşu taşır",
+    "kapali_vitrin": "404 DEĞİL 200 — state: UNWITNESSED, relics/lines BOŞ, kuralın kendisi zarfta (copy.body). Sahip kendi kapalı vitrinini görür ama DÜRÜST okur: 'bugün bir ayna'.",
+    "kazanim_egrisi": "Gün 1'de açılabilir — 'oynadın' değil 'sırada durdun' ile: leaderboard.handler.ts handleLfaLeaderboard İLK skorda satırı doğurur ve DAILY+WEEKLY+MONTHLY'yi aynı anda açar (tahtaya giriş 1 LFA turu mesafesinde). Küçük nüfusta kapı geniştir, nüfus büyüdükçe kendiliğinden daralır — ilan edilmiş sıra kuralı, sahte kıtlık değil.",
+    "satis": "satilmaz",
+    "satin_alma_on_kosulu": "yok — skor satın alınamaz (anayasa), dolayısıyla kapı da satın alınamaz",
+    "gold_ne_yapar": "YALNIZ raf sayısını (SHOWCASE_SLOT_PRICE_GOLD = 1000, cosmetic-purchase.service.ts) — KİMİN BAKTIĞINI değil. O akış başka hattın yüzeyi; bu sistem ona DOKUNMAZ, karşılığını VAR EDER."
+  },
+  "beyaz_liste": {
+    "aciklama": "Zarf beyaz listedir, kara liste değil. İstemci modeli (WitnessShowcase.swift) sunucunun izinli alanlarından GENİŞ olamaz; Decodable tanımadığı anahtarı düşürür. Bir izleyicinin SAYABİLECEĞİ hiçbir şey modele giremez.",
+    "zarf": ["copy", "lines", "player", "relics", "standing", "state", "title", "viewerIsOwner", "witnessed"],
+    "oyuncu": ["avatarUrl", "name", "username"],
+    "relic": ["gild", "imageUrl", "level", "name", "seal", "tone"],
+    "yasak_alanlar": ["userId", "itemId", "quantity", "email", "balance", "gold", "p1x", "password", "token", "deviceId"],
+    "capa": "username — ham userId ne istenir ne kabul edilir (seyirci.schema.ts strict). Tahta satırı iç anahtarı bilerek siler (leaderboard.service.ts delete r._userId); arkadaş satırı friend.id taşır; ortak alan username."
+  },
+  "hareket": {
+    "durum": "PARK-OLCUM",
+    "taban_dosyasi": "karne/perf-taban-2026-08-22/OLCUM.md",
+    "taban_okumasi_2026_09_10": "BUILD 360 · ölçülen 6 okumanın 6'sı KIRMIZI (min fps 102–113 < 110 · hitch 36–83 ms/s > 5) · 3 satır OLCULEMEDI — plan_hijyen_guard.taban_olcumu_ayristir ile MEKANİK okundu",
+    "kural": "Taban kırmızıyken görsel maliyet EKLENMEZ ('muhtemelen ucuz' yasak). Nöbet Y8 tabanı her koşuda yeniden okur: taban yeşile dönerse bu alanın 'PARK-OLCUM' kalması KIRMIZI olur (bayat park) — efekt önce/sonra ölçümle açılır ya da park gerekçesi yeniden yazılır.",
+    "bugun": {
+      "yaprak_gecisi": "iOS'un kendi sheet sunum geçişi — ek maliyet 0 (yaprak .presentationDetents medium/large)",
+      "icerde_animasyon_cagrisi": 0,
+      "zemin": "bgDeepEnd DÜZ — blur/material yok (Reduce Transparency ayrıca gerekmez)",
+      "reduce_motion": "sistem geçişini iOS kendisi kısaltır; içerik zaten hareketsiz ve TAM — boşluk değil, dürüst statik hâl",
+      "yasam_dongusu": "ambient/repeatForever YOK → durdurulacak şey yok; yaprak kapanınca WitnessViewModel serbest kalır",
+      "kutlama": "yok — izleyiciye açılmak bir KAZANIM ANI değil bir DURUM'dur; sıralama ödülü zaten kendi host'unda kutlanır",
+      "ses": "yok — izole ses gürültüdür",
+      "haptik": "hapticFeedback() yalnız düğme basışında — deponun standart dokunuş geri bildirimi, kutlama değil"
+    },
+    "acilacak_hal": {
+      "ne": "relic'lerin kademeli varışı (3 kare)",
+      "token": "RDLMotion.reveal",
+      "sure_ms": 220,
+      "kademe": "RDLMotion.staggerDelay(i) — 35 ms × ≤6 = ≤210 ms (cascade panelin kendi kaymasının içinde biter)",
+      "ozellik": "yalnız opaklık + 6pt offset — Canvas yok, per-frame iş yok, yeni maliyet SINIFI yok",
+      "travel": true,
+      "reduce_motion": "RDLMotion.honest(.reveal, travel: true) → 120 ms çapraz geçiş; travel olmayan hareket kısaltılmaz (HIG ayrımı)",
+      "yasam_dongusu": "tek atış — repeatForever yok, onDisappear gerekmez; onAppear'da durum sıfırdan başlar",
+      "kare_butcesi": "ÖLÇÜLMEDİ — bu yüzden PARK. Açılış koşulu: cihazda önce/sonra perf_sample (OLCUM.md: 'sonra' bir sonraki oyun oturumunun otomatik örnekleridir; Reader'a yeniden okuma yaptırılmaz — T22)",
+      "cagri_bicimi": "RDLMotion.akici(RDLMotion.reveal) { gorunur = true } — doğrudan withAnimation( ASLA (Reduce Motion kapısını atlar)"
+    }
+  },
+  "ux": {
+    "yuzeyler": [
+      {
+        "ad": "Sıralama satırı",
+        "dosya": "CryptoHighway/Components/LeaderBoard/LeaderBoardListView.swift",
+        "dokunus": 1,
+        "jest": "Button (RankUserScore satırının kendisi düğme olur) — yeni kolon YOK, yeni ikon YOK, görünüm birebir aynı",
+        "voiceover": "satırın kendi metinleri (sıra · ad · skor) + ipucu witness.a11y.hint",
+        "yuva": "TEK .sheet(item: $seyirciHedefi) — sheet_zinciri_guard: bir tip, bir yuva; ortam (userVM · router) açıkça geçilir",
+        "capa": "WitnessTarget(username: row.username) — ham userId yaprağa hiç girmez"
+      },
+      {
+        "ad": "Arkadaş satırı",
+        "dosya": "CryptoHighway/Components/Friends/FriendsDetailItem.swift + View/Main/Profile/ProfileSubViews/Friends.swift",
+        "dokunus": 1,
+        "jest": "Button (avatar+ad alanı) — showcaseAction verilmezse alan düz kalır (istek satırları birebir aynı); beşinci CTA metni YOK (satır zaten dört düğme taşıyor)",
+        "voiceover": "@username + ipucu witness.a11y.hint",
+        "yuva": "Friends.Modal enum'una `.vitrin(Friend)` dalı — ikinci .sheet AÇILMAZ (yarış yapısal olarak imkânsız)",
+        "capa": "hedef.username"
+      },
+      {
+        "ad": "Kendi profilin",
+        "dosya": "CryptoHighway/Components/Profile/IdentityShowcaseCard.swift",
+        "dokunus": null,
+        "jest": "DOKUNULMADI — başka hat. 'seen as' satırı o hattın işi.",
+        "durum": "PARK-HAT"
+      }
+    ],
+    "bos_durumlar": [
+      {
+        "hal": "Vitrin GÖRÜLMEMİŞ, izleyen yabancı",
+        "glif": "eye.slash (kilit ikonu KULLANILMAZ — kilit 'ödersen açılır' der)",
+        "baslik": "unwitnessed.title",
+        "sebep": "unwitnessed.body — kural AÇIKÇA yazılır; geri sayım YOK, 'satın al' YOK",
+        "kapi": "witness.cta.stand → router.pushLFA() (izleyenin KENDİ yolu: tahtada durmak)",
+        "not_EN": "Not hidden — not opened yet. The rule is printed, not sold."
+      },
+      {
+        "hal": "Vitrin AÇIK ama relic YOK",
+        "glif": "square.dashed",
+        "baslik": "CARRIED (şerit)",
+        "sebep": "relics.empty — 'ne taşıyorsan onu okurlar'",
+        "kapi": "witness.cta.arrange → router.pushShowcaseManagement() (dizmek — slot satın alma akışına giden yol DEĞİL)",
+        "not_EN": "An empty shelf is a state with a reason and a door, never a blank."
+      },
+      {
+        "hal": "SAHİP kapalı vitrinine bakıyor",
+        "glif": "—",
+        "baslik": "witness.title",
+        "sebep": "owner.mirror — dürüst ayna cümlesi; sahibe yalan söyleyen zarf sessiz kayıptır",
+        "kapi": "witness.cta.stand → router.pushLFA()",
+        "not_EN": "The owner always sees the shelf, and always hears whether anyone else can."
+      },
+      {
+        "hal": "Ağ cevap vermedi",
+        "glif": "EmptyListView(isError: true) kırmızı glif",
+        "baslik": "witness.error.title",
+        "sebep": "witness.error.body",
+        "kapi": "RE-READ (retry) — yalancı boş-durum yerine dürüst hata",
+        "not_EN": "A failed read is an error, not an empty showcase."
+      }
+    ],
+    "erisilebilirlik": {
+      "satir_jesti": "her iki yüzeyde Button → VoiceOver 'düğme' der; .accessibilityHint(witness.a11y.hint)",
+      "kapat": "44×44 pt MUTLAK (.frame(minWidth: 44, minHeight: 44)) — normalize edilmez, HIG tabanı; .accessibilityLabel(witness.a11y.close)",
+      "kapilar": "kapi(_:glif:action:) tek kalıp — .frame(minHeight: 44), LFAPressStyle",
+      "satir_hedefi": "arkadaş satırında avatar 48pt ⇒ ≥44pt; tahta satırı zaten kendi dokunuş alanını taşır",
+      "relic_karesi": "accessibilityElement(children: .ignore) + sesli etiket: ad, mühür metni, yaldız metni — renk TEK sinyal değildir (renk körlüğünde kanıt kaybolmaz)",
+      "muhur_metni": "her zaman yazılır (seal.en/tr) — kapsül rengi tek başına durum taşımaz",
+      "dinamik_tip": "punto TEK kapıdan (WitnessTip): Inter relativeTo .body · sistem mono/simge UIFontMetrics + @Environment(\\.dynamicTypeSize) — sabit punto sitesi 0 (dinamik_tip_guard mandalı)"
+    }
+  },
+  "gorsel_dil": [
+    { "ne": "köken mührü (BY RANK / BY THE CHAIN / BY THE SEASON) — kapsül dolgusu", "edinim": "kazanilan", "token": "brandGold", "hex": "FFD700", "hukum": "sunucu tone: 'brandGold' (kazanim.ts kazanilmisMi)" },
+    { "ne": "yaldız satırı (GILDED · 25 CHAINS)", "edinim": "kazanilan", "token": "brandGold", "hex": "FFD700", "hukum": "sunucu gild.tone: 'brandGold' — kökenden bağımsız" },
+    { "ne": "kazanılmış hat unvanı kapsülü (beşi de EARNED_*)", "edinim": "kazanilan", "token": "brandGold", "hex": "FFD700", "hukum": "UnvanMuhruKapsulu(kazanilmis: true) — UnvanMuhruDili.kazanilmisDolgu" },
+    { "ne": "satın alınmış / bilinmeyen kökenli relic adı", "edinim": "notr", "token": "brandMuted", "hex": "94A3B8", "hukum": "sunucu tone: 'brandMuted' — mühür kapsülü ÇİZİLMEZ (nil)" },
+    { "ne": "satın alınmış kostüm setinden doğan unvan", "edinim": "notr", "token": "brandMuted", "hex": "94A3B8", "hukum": "UnvanMuhruKapsulu(kazanilmis: false) — notrCizgi/notrMurekkep" },
+    { "ne": "duruş satırı (#7 · WEEKLY BOARD) — KONUM cümlesi, rozet değil", "edinim": "acik", "token": "brandCyan", "hex": "2DD4A8", "hukum": "glif brandCyan, metin colorTextDark — altın DEĞİL (sıra bir kanıt rozeti değil bir adres)" },
+    { "ne": "kapılar (STAND ON THE BOARD · ARRANGE YOUR SHOWCASE)", "edinim": "acik", "token": "brandCyan", "hex": "2DD4A8", "hukum": "üçü de KAZANIMA götürür; satın almaya götüren kapı YOK" },
+    { "ne": "başlık · gövde · lejant · mantra · şerit", "edinim": "acik", "token": "colorTextDark", "hex": null, "hukum": "herkese aynı metin, karşılığı yok" }
+  ],
+  "kopyalanmayanlar": [
+    {
+      "ne": "Gezilebilir 2.5D lonca sahnesi — üyeler sahnede karakter olarak duruyor, en az 8 tıklanabilir kapı (Guild Info · Donation · Crusade · Shadowlands · Glory Prize · Guild Shop · Contribution · sohbet)",
+      "kaynak": "IMG_3379 (derinlik-ham.json)",
+      "niye": "Ölçülmemiş bir sahne bütçesi (taban zaten kırmızı) ve bizde lonca YOK — Order Hub bir sahne değil bir sıralama/katkı yüzeyidir. Alınan şey MEKANİZMA: 'başkasını görürsün' fikri tek bir yaprağa indi."
+    },
+    {
+      "ne": "Profil satırında AÇILAN alanlar — seviye + EXP çubuğu · toplam güç (6183K) · sunucu no · 6 savaşçı kadrosu · lonca adı · rozet sayısı",
+      "kaynak": "IMG_3255 — Player Settings modalı, Basic Info sekmesi (derinlik-ham.json: 'Level 131 + EXP bar 542200/4126562, Guild p1xel, 6183K toplam, 1879K Strongest, 6 savaşçı portresi')",
+      "niye": "Bizim okuma ucumuz YALNIZ 3 relic + köken mührü + yaldız + hat unvanı verir. Envanter miktarı · bakiye · e-posta · iç anahtar ASLA (beyaz liste, sunucu §6 + iOS Y4). 'Güç' sayısı bizde yoktur: skor çiğ APS'tir ve satın alınamaz; bir güç sayısı, kadro ve seviye birleşince pay-to-win imasına döner."
+    },
+    {
+      "ne": "'Vitrini genişlet' bir MAĞAZA kalemi olarak; görünürlüğün/slotun dükkân rafından açılması",
+      "kaynak": "referansın Player Settings / Accessory Shop ızgarası (kazanım-mührü paketi §1 ②)",
+      "niye": "Görünürlük SATILMAZ: vitrinin izleyiciye açılması yalnız sıralama dilimiyle kazanılır; Gold yalnız raf SAYISINI değiştirir ve o akış başka hattın yüzeyidir — bu sistem satışı büyütmez, karşılığını var eder (SESSİZ KAYIP kapanışı)."
+    },
+    {
+      "ne": "'Zone 1 Top 1' / 'Zone 1 No. 42' gibi bölge/sunucu özel sıralama unvanları (sohbet rozetleri)",
+      "kaynak": "IMG_3325 (Battle Zone sohbet paneli)",
+      "niye": "Bölge/sunucu kavramı bizde yok (tek küresel tahta, BTC/ETH/SOL sabit). Duruş satırı unvan değil ADRES'tir (#7 · WEEKLY BOARD): brandCyan glif + nötr metin, altın DEĞİL — sıra bir kanıt rozeti değil, o an durulan yerdir."
+    },
+    {
+      "ne": "Kilit ikonu / 'Locked' durumu / geri sayımlı açılış",
+      "kaynak": "referansın kilitli küre düğümleri (IMG_3379: 'biri yeşil açık, biri mor KİLİTLİ')",
+      "niye": "Kilit 'ödersen açılır' der. Kapalı vitrin 'gizlenmiş' değil 'henüz açılmamış'tır: kural zarfta yazılıdır, glif eye.slash, geri sayım / son şans dili YASAK (Y6)."
+    },
+    {
+      "ne": "Özel isimler · karakter adları · şehir/hamle adları · ikonografi",
+      "kaynak": "referansın tamamı",
+      "niye": "Hiç taşınmadı. Sözlük kendi evrenimizin: odak · sabır · zincir · döngünün ortası · tahta · duruş. Glifler sistem SF sembolleri (eye.slash · square.dashed · scope · location.circle)."
+    }
+  ],
+  "reddedilen": [
+    {
+      "ne": "İkinci kapı: 'bir hattı 5/5 tamamla' → vitrin açılır",
+      "niye": "Satılabilir: BUSHIDO/TEMPEST/TETSU artık KOSTÜM ve SATILABİLİR (Reader 2026-08-11) — 5/5 sahipliğe bağlı kapı = görünürlüğün satılması (anayasa ihlali). Kazanılmış hâli hedeflenebilir DEĞİL: grantRewardItem havuzdan üniform rastgele seçer; göç eski satırları UNKNOWN doğurdu (UNKNOWN rozet basmaz) ⇒ açıldığı gün TAMAMLANAMAZ bir vaat olurdu. identityTitleEarned yine de GÖSTERİLİR (UnvanMuhruKapsulu) — kapı olarak KULLANILMAZ."
+    },
+    {
+      "ne": "Vitrinin izleyiciye açıldığı an için kutlama / ses",
+      "niye": "Açılmak bir DURUM'dur, kazanım anı değil; kazanım anı (sıralama ödülü) zaten kendi host'unda kutlanır. İzole ses = gürültü. PnLCelebrationOverlay grameri o ana aittir, buraya taşınmaz (Y12)."
+    },
+    {
+      "ne": "Tahta satırına yeni ikon/kolon ('vitrini gör' oku)",
+      "niye": "Satır zaten dokunuş alanı taşır; ikon eklemek olmayan bir 'tıklanabilirlik' vaadi ve görsel gürültü. Satırın kendisi düğme olur, görünümü birebir kalır."
+    }
+  ],
+  "olcemedigim": [
+    "Bugün canlıda top-100'e girmek kaç skor ister — prod DB okuması çitli; mekanizma kanıtlandı, nüfus dağılımı değil (feedback_canlida_kurulu_calisti_degil).",
+    "Yaldız (25 zincir) kaç GÜN eder — seans başına zincir sayısı bu depodan ölçülemedi; TME protokolü seans sayısı verir, zincir/seans vermez.",
+    "Kare bütçesi — taban KIRMIZI (OLCUM.md), bu yüzden efekt PARK; 'muhtemelen ucuz' yazılmadı.",
+    "Cihaz karesi — sim/cihaz görüntüsü bu turda alınmadı; İNMİŞ damgası Reader'ın 'telefona attım, bak' turuna bağlı (kod varlığı deneyim kanıtı değildir).",
+    "Dynamic Type'ın canlı yeniden çizimi (ayar yaprak açıkken değişirse) — ortam okunuyor, davranış cihazda ölçülmedi."
+  ]
+}

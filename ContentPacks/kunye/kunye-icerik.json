@@ -1,0 +1,871 @@
+{
+  "sistem": "kunye-uc-blok",
+  "ad_EN": "THE CARD IS A CONTRACT",
+  "ad_TR_govde": "künye — üç blok",
+  "tur": "item-ailesi",
+  "surum": "1",
+  "tarih": "2026-09-10",
+  "uretici": "ContentPacks/kunye/gen_kunye_icerik.py — tablo ELLE YAZILMADI; sunucu seed + blueprint + kanal dosyalarından regex'le üretildi, bir kaynak yoksa üretim durur.",
+  "ilke": "Bir eşyanın künyesi bir REKLAM değil bir SÖZLEŞMEDİR: ne yaptığı, kilitli olanın şartı ve karşılığı aynı kartta, sayıyla yazılıdır. Vaat edilen her satırın arkasında işleyen bir dal vardır; kilitli satır silinmez, şartıyla gösterilir.",
+  "mantra": {
+    "id": "kunye.mantra",
+    "EN": "A CARD IS A CONTRACT. EVERY LINE HAS A WORKING BRANCH BEHIND IT.",
+    "K": true,
+    "not": "Doktrin damgası — EN kanonik, TR tablosunda da EN kalır ([K]). Ekrana basılmaz; sicilin dilidir (KunyeUcBlok.swift başlığı + Kunye.strings)."
+  },
+  "yuzey": {
+    "ekran": "Profile › Inventory › eşya satırı → ItemStageView (tam ekran sahne) › sicil bandı",
+    "dokunus": 1,
+    "montaj": "ItemStageView.bottomPanel → KunyeUcBlok(item:) — bandın ETKİ hücresinin YERİNE (aynı ekranda iki 'ne yapar' grameri yaşamaz); bant ViewThatFits ile sığmazsa kaydırılır",
+    "bosDurum": "Misafir hesap 0. günde eşya taşımaz ⇒ künye AÇILMAZ (sahne yalnız sahip olunan satırdan açılır); envanterin kilitli vitrini LockedRelicTile gramerine düşer (silüet + kanal, tier iddiası yok)."
+  },
+  "_kanal_kumesi": {
+    "aciklama": "KAPALI KÜME. Tablodaki her kalem buradan en az BİR kanal adı taşır (nöbet Y2). Her kanalın kanıtı VARLIK değil ROL sorgusudur: çağrı/kayıt/mount satırı sunucu deposunda aranır; bulunmazsa nöbet kırmızı.",
+    "siralama-dilimi": {
+      "ne": "Günlük 00:00 UTC (+haftalık pazartesi, +aylık ayın 1'i) ilk 25 → GARANTİLİ non-consumable eşya, RNG yok; ödül seviyesi rütbeyle gelir (1 → Primal 11010 · 2-3 → Ancient 1010 · 4-10 → Paragon 10 · 11-25 → Normal 0). 26-100 → Basic consumable.",
+      "dosya": "src/workers/lfa-leaderboard-reward.worker.ts",
+      "rol": [
+        "startLFALeaderboardRewardWorker",
+        "cron.schedule",
+        "EARNED_RANK",
+        "consumable: false"
+      ],
+      "kayit": {
+        "dosya": "src/workers/run-worker.ts",
+        "rol": "startLFALeaderboardRewardWorker()"
+      },
+      "bayrak": "YOK",
+      "olu_ikiz": "src/workers/lfa-cycle.worker.ts#executeDailyCycleReset — dosya dışında 0 çağrı (run-worker.ts: cron'ları kaldırıldı, duplicate-reward yarışı). Kanal SANILMAZ."
+    },
+    "lfa-drop": {
+      "ne": "Omegatsu sonunda kademeli düşüş; non-consumable havuzun TAMAMINDAN rastgele eşya, önce tier sonra eşya seçilir (bu yüzden kart tier söylemez).",
+      "dosya": "src/features/lfa/lfa.drop.ts",
+      "rol": [
+        "resolveTieredDrop",
+        "consumable: false",
+        "EARNED_DROP"
+      ],
+      "oran": {
+        "dosya": "src/features/lfa/lfa.config.ts",
+        "rol": "BASE_DROP_RATES",
+        "taban_yuzde_nonconsumable": 0.11079,
+        "carpan": "1 + combo × 0.0001"
+      },
+      "bayrak": "YOK"
+    },
+    "lfa-drop-basic": {
+      "ne": "Basic kademe (%1,00 taban) — GOLD / Boost Scroll / Copy Scroll.",
+      "dosya": "src/features/lfa/lfa.drop.ts",
+      "rol": [
+        "BASIC_CONSUMABLE_CODES"
+      ],
+      "bayrak": "YOK"
+    },
+    "siralama-dilimi-26-100": {
+      "ne": "Rütbe 26-100 → rastgele Basic consumable.",
+      "dosya": "src/workers/lfa-leaderboard-reward.worker.ts",
+      "rol": [
+        "consumableOnly: true"
+      ],
+      "bayrak": "YOK"
+    },
+    "erken-kullanici": {
+      "ne": "E-posta ile kayıt anında 3 eşya (RNG yok); kontenjan 10.000; misafir hesap ALMAZ (`if (!user?.email) return`).",
+      "dosya": "src/features/reward/early-user-reward.service.ts",
+      "rol": [
+        "EARLY_USER_REWARD_ITEMS",
+        "tryGrantEarlyUserReward",
+        "EARNED_EVENT"
+      ],
+      "kodlar": [
+        "FIRE_MASTER",
+        "KEYBOARD",
+        "REFINE_MASTER"
+      ],
+      "kontenjan": 10000,
+      "bayrak": "YOK"
+    },
+    "reforge-onizleme": {
+      "ne": "Blok ②'nin sayı kaynağı — eşyayı VERMEZ, merdivenin sıradaki basamağının bedelini/şansını/kurbanını OKUR. Sayı üretilmez; istek düşerse ekran susar.",
+      "dosya": "src/features/refinement/refinement.route.ts",
+      "rol": [
+        "router.get('/preview/:userItemId'"
+      ],
+      "mount": {
+        "dosya": "src/app.ts",
+        "rol": "app.use('/refinement', refinementRouter)"
+      },
+      "alanlar": [
+        "currentTier",
+        "nextTier",
+        "p1xCost",
+        "goldCost",
+        "baseChance",
+        "requiresSacrifice",
+        "copyScrollAllowed",
+        "refineFireRequired",
+        "minSacrificeLevel",
+        "effectiveChance",
+        "isGuaranteed"
+      ],
+      "bayrak": "YOK"
+    }
+  },
+  "bloklar": [
+    {
+      "sira": 1,
+      "id": "kunye.block.play",
+      "EN": "IN PLAY",
+      "TR": "OYUNDA",
+      "kural": "Metin elle yazılmaz: cümle anahtarı `kunye.effect.<KOD>`, sayı SUNUCU motorunun uyguladığı sayı (KunyeEtkiDali.sayi). Dalsız eşya `kunye.effect.none` (dürüst sessizlik), consumable `kunye.effect.consumable`.",
+      "dal_kumesi": [
+        "ULTIMATE_MASTER",
+        "APS_MASTER",
+        "OMEGATSU_MASTER",
+        "FIRE_MASTER",
+        "ATACK_MASTER",
+        "REFINE_MASTER",
+        "KEYBOARD",
+        "PRISM_REFRACTOR"
+      ]
+    },
+    {
+      "sira": 2,
+      "id": "kunye.block.ladder",
+      "EN": "THE LADDER",
+      "TR": "MERDİVEN",
+      "kural": "Dört basamak SIRAYLA (STANDARD · PARAGON · ANCIENT · PRIMAL ANCIENT); kilitli basamak silinmez, şartı `kunye.ladder.state.after` ile yazılır; sıradaki basamağın sözleşmesi Reforge önizlemesinden OKUNUR.",
+      "basamaklar": [
+        "STANDARD +0→+9",
+        "PARAGON +0→+999",
+        "ANCIENT +0→+9999",
+        "PRIMAL ANCIENT · MAX"
+      ]
+    },
+    {
+      "sira": 3,
+      "id": "kunye.block.hand",
+      "EN": "IN HAND",
+      "TR": "ELDE",
+      "kural": "Kaç kopya serbest (ZeroLaw: ×0 basılmaz), yakılırsa ne olur (Reforge kurbanı, yalnız kendi adına), set yeri (IdentitySet.codes'tan türer), ve KANAL satırı: daha fazlası nereden gelir."
+    }
+  ],
+  "kazanim_egrisi": {
+    "dakika_0": "E-posta ile kayıt: 3 DOLU kart (FIRE_MASTER · KEYBOARD · REFINE_MASTER) — üçü de blok ①'de gerçek sayı basar; REFINE_MASTER sayesinde blok ② 0. günden CANLI (preview gerçek sayı döndürür). Kontenjan 10.000, 2026-09-06'da tüketilen 18. Misafir: BOŞ (LockedRelicTile silüeti).",
+    "gun_1_0000_utc": "İlk sıralama dilimi: ilk 25'e garantili non-consumable eşya, seviyesi rütbeyle (blok ② basamağını da doldurur).",
+    "lfa_drop_medyan_omegatsu": {
+      "10000_combo": 313,
+      "100000_combo": 57,
+      "1000000_combo": 6
+    },
+    "formul": "p = 0.11079% × (1 + combo×0.0001); medyan = ln2 / p"
+  },
+  "hareket": {
+    "durum": "PARK-OLCUM",
+    "tasarlanan": "Basamak işaretinin RDLMotion.reveal (0.22 s easeOut, tek atış) ile bir kez oturması.",
+    "neden_park": "Taban FPS/hitch ölçümü KIRMIZI (karne/perf-taban-2026-08-22: min 107 fps, hitch 14,5 ms/s) ve künye için 'sonra' örneği yok; ölçülmemiş maliyet eklenmez.",
+    "reduce_motion": "Sevk edilen hâl = hareketsiz hâl; bant ItemStageView.bandIn tek-atış girişini miras alır (kapı sahnenindir).",
+    "yasam_dongusu": "repeatForever yok ⇒ onDisappear borcu yok. Nöbet Y9: ÖLÇÜM BORCU açıkken dosyaya animasyon sembolü giremez.",
+    "kare_butcesi": "Sınıf: gölge/blur/gradyan/Canvas/TimelineView YOK — düz metin + RoundedRectangle dolgu. Sayı YOK; sayı olmadan efekt girmez."
+  },
+  "sayilar": {
+    "havuz_nonconsumable": 38,
+    "dalli": 8,
+    "dalsiz": 30,
+    "consumable": 3,
+    "dal_yuzdesi": 21.1
+  },
+  "tablo": [
+    {
+      "kod": "APS_MASTER",
+      "ad": "APSMaster",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": true,
+      "dalRolu": {
+        "dosya": "src/features/lfa/lfa.service.ts",
+        "desen": "itemCode === 'APS_MASTER'",
+        "isleyenSatir": "effects.cpsMasterLimit = Math.max"
+      },
+      "blok1": "kunye.effect.APS_MASTER",
+      "blok2": "reforge-onizleme",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ATACK_MASTER",
+      "ad": "AttackMaster",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": true,
+      "dalRolu": {
+        "dosya": "src/features/lfa/lfa.service.ts",
+        "desen": "itemCode === 'ATACK_MASTER'",
+        "isleyenSatir": "appliedCombo += effects.comboDamageBonus"
+      },
+      "blok1": "kunye.effect.ATACK_MASTER",
+      "blok2": "reforge-onizleme",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "FIRE_MASTER",
+      "ad": "FireMaster",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": true,
+      "dalRolu": {
+        "dosya": "src/features/lfa/lfa.service.ts",
+        "desen": "itemCode === 'FIRE_MASTER'",
+        "isleyenSatir": "effects.fireStackLimit = Math.max"
+      },
+      "blok1": "kunye.effect.FIRE_MASTER",
+      "blok2": "reforge-onizleme",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi",
+        "erken-kullanici"
+      ]
+    },
+    {
+      "kod": "KEYBOARD",
+      "ad": "Keyboard",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": true,
+      "dalRolu": {
+        "dosya": "src/features/leverage/deployment/deployment.service.ts",
+        "desen": "resolveKeyboardMultiplier",
+        "isleyenSatir": "KEYBOARD_REQUIRED"
+      },
+      "blok1": "kunye.effect.KEYBOARD",
+      "blok2": "reforge-onizleme",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi",
+        "erken-kullanici"
+      ]
+    },
+    {
+      "kod": "OMEGATSU_MASTER",
+      "ad": "OmegatsuMaster",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": true,
+      "dalRolu": {
+        "dosya": "src/features/lfa/lfa.service.ts",
+        "desen": "itemCode === 'OMEGATSU_MASTER'",
+        "isleyenSatir": "effects.mugetsuMultiplier = Math.max(effects.mugetsuMultiplier, level)"
+      },
+      "blok1": "kunye.effect.OMEGATSU_MASTER",
+      "blok2": "reforge-onizleme",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "PRISM_REFRACTOR",
+      "ad": "Prism Refractor",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": true,
+      "dalRolu": {
+        "dosya": "src/features/lfa/lfa.service.ts",
+        "desen": "itemCode === 'PRISM_REFRACTOR'",
+        "isleyenSatir": "effects.phaseMultiplierBonus += level"
+      },
+      "blok1": "kunye.effect.PRISM_REFRACTOR",
+      "blok2": "reforge-onizleme",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "REFINE_MASTER",
+      "ad": "RefineMaster",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": true,
+      "dalRolu": {
+        "dosya": "src/features/refinement/refinement.service.ts",
+        "desen": "REFINE_FIRE_ITEM_CODE = 'REFINE_MASTER'",
+        "isleyenSatir": "REFINE_MASTER_INSUFFICIENT"
+      },
+      "blok1": "kunye.effect.REFINE_MASTER",
+      "blok2": "reforge-onizleme",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi",
+        "erken-kullanici"
+      ]
+    },
+    {
+      "kod": "ULTIMATE_MASTER",
+      "ad": "Ultimate Master",
+      "kaynak": "src/seed/master-items.seed.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": true,
+      "dalRolu": {
+        "dosya": "src/features/lfa/lfa.service.ts",
+        "desen": "itemCode === 'ULTIMATE_MASTER'",
+        "isleyenSatir": "effects.p1xBonusPercent += stats.usdMultiplier"
+      },
+      "blok1": "kunye.effect.ULTIMATE_MASTER",
+      "blok2": "reforge-onizleme",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "BUSHIDO_ENSO_BRUSH",
+      "ad": "Ensō Brush",
+      "kaynak": "scripts/seed-bushido-line.ts",
+      "consumable": false,
+      "hat": "BUSHIDŌ",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "BUSHIDŌ",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "BUSHIDO_FUDO_EMBER",
+      "ad": "Fudō Ember",
+      "kaynak": "scripts/seed-bushido-line.ts",
+      "consumable": false,
+      "hat": "BUSHIDŌ",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "BUSHIDŌ",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "BUSHIDO_IKKEN_TAIKO",
+      "ad": "Ikken Taiko",
+      "kaynak": "scripts/seed-bushido-line.ts",
+      "consumable": false,
+      "hat": "BUSHIDŌ",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "BUSHIDŌ",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "BUSHIDO_MUSHIN_KEYS",
+      "ad": "Mushin Keys",
+      "kaynak": "scripts/seed-bushido-line.ts",
+      "consumable": false,
+      "hat": "BUSHIDŌ",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "BUSHIDŌ",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "BUSHIDO_ZANSHIN_BLADE",
+      "ad": "Zanshin Blade",
+      "kaynak": "scripts/seed-bushido-line.ts",
+      "consumable": false,
+      "hat": "BUSHIDŌ",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "BUSHIDŌ",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "CRITICAL_OVERDRIVE",
+      "ad": "Critical Overdrive",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ITM_001",
+      "ad": "Chaos Blade",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ITM_002",
+      "ad": "Maymun Kılıcı",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ITM_003",
+      "ad": "Şiş kebap bıçak",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ITM_004",
+      "ad": "Buldozer Ezerkan",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ITM_005",
+      "ad": "Para Kaldıran",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ITM_006",
+      "ad": "Böcek Temizleyici",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ITM_007",
+      "ad": "Item Getiren",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ITM_008",
+      "ad": "Kolluk Kuvvetleri",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ITM_009",
+      "ad": "Item Silici",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ITM_010",
+      "ad": "Kazıklayıcı",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ITM_011",
+      "ad": "Şafağın Mızrağı",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ITM_013",
+      "ad": "Ioslayıcı",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "ITM_015",
+      "ad": "Androidleyici",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "MOMENTUM_LENS",
+      "ad": "Momentum Lens",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": false,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "TEMPEST_ARASHI_KEYS",
+      "ad": "Arashi Keys",
+      "kaynak": "scripts/seed-tempest-line.ts",
+      "consumable": false,
+      "hat": "TEMPEST",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "TEMPEST",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "TEMPEST_DENKO_COIL",
+      "ad": "Denkō Coil",
+      "kaynak": "scripts/seed-tempest-line.ts",
+      "consumable": false,
+      "hat": "TEMPEST",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "TEMPEST",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "TEMPEST_KAMINARI_DRUM",
+      "ad": "Kaminari Drum",
+      "kaynak": "scripts/seed-tempest-line.ts",
+      "consumable": false,
+      "hat": "TEMPEST",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "TEMPEST",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "TEMPEST_RAIKO_FANG",
+      "ad": "Raikō Fang",
+      "kaynak": "scripts/seed-tempest-line.ts",
+      "consumable": false,
+      "hat": "TEMPEST",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "TEMPEST",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "TEMPEST_SUSANOO_BANNER",
+      "ad": "Susanoo Banner",
+      "kaynak": "scripts/seed-tempest-line.ts",
+      "consumable": false,
+      "hat": "TEMPEST",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "TEMPEST",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "TETSU_ANVIL",
+      "ad": "Tetsu Anvil",
+      "kaynak": "scripts/seed-tetsu-line.ts",
+      "consumable": false,
+      "hat": "TETSU",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "TETSU",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "TETSU_BRAND",
+      "ad": "Yakiin Brand",
+      "kaynak": "scripts/seed-tetsu-line.ts",
+      "consumable": false,
+      "hat": "TETSU",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "TETSU",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "TETSU_CHAIN",
+      "ad": "Kusari Weight",
+      "kaynak": "scripts/seed-tetsu-line.ts",
+      "consumable": false,
+      "hat": "TETSU",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "TETSU",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "TETSU_CORE",
+      "ad": "Tanren Core",
+      "kaynak": "scripts/seed-tetsu-line.ts",
+      "consumable": false,
+      "hat": "TETSU",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "TETSU",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "TETSU_HAMMER",
+      "ad": "Kaji Hammer",
+      "kaynak": "scripts/seed-tetsu-line.ts",
+      "consumable": false,
+      "hat": "TETSU",
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.none",
+      "blok2": "kunye.ladder.noPath",
+      "blok3Set": "TETSU",
+      "kanallar": [
+        "lfa-drop",
+        "siralama-dilimi"
+      ]
+    },
+    {
+      "kod": "GOLD",
+      "ad": "Gold",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": true,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.consumable",
+      "blok2": "yok-harcanir",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop-basic",
+        "siralama-dilimi-26-100"
+      ]
+    },
+    {
+      "kod": "REFINEMENT_BOOST_SCROLL",
+      "ad": "Boost Scroll",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": true,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.consumable",
+      "blok2": "yok-harcanir",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop-basic",
+        "siralama-dilimi-26-100"
+      ]
+    },
+    {
+      "kod": "REFINEMENT_COPY_SCROLL",
+      "ad": "Copy Scroll",
+      "kaynak": "src/scripts/migrate-items.ts",
+      "consumable": true,
+      "hat": null,
+      "dal": false,
+      "dalRolu": null,
+      "blok1": "kunye.effect.consumable",
+      "blok2": "yok-harcanir",
+      "blok3Set": null,
+      "kanallar": [
+        "lfa-drop-basic",
+        "siralama-dilimi-26-100"
+      ]
+    }
+  ]
+}

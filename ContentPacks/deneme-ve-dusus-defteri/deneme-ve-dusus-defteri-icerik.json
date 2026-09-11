@@ -1,0 +1,640 @@
+{
+  "sistem": "deneme-ve-dusus-defteri",
+  "ad_EN": "THE PROVING",
+  "ad_TR_baslik": "SINANMA DEFTERİ",
+  "ad_TR_govde": "sınanma defteri",
+  "tur": "yeni-sistem",
+  "surum": "1",
+  "tarih": "2026-09-11",
+  "hat": "21.6 — LFA'nın ETRAFINA kurulur, İÇİNE değil",
+  "sunucu_bildirimi": "src/content/deneme-ve-dusus-defteri/deneme-ve-dusus-defteri.icerik.ts · nöbet tests/icerik/deneme-ve-dusus-defteri-nobet.test.ts · mutasyon karnesi tools/nobet/deneme-ve-dusus-defteri-mutasyon-karnesi.txt",
+  "ayna_kurali": "Bu dosya sunucu bildiriminin iOS AYNASIDIR ve ELLE YAZILMAZ: npx tsx tools/nobet/deneme-ve-dusus-defteri-ayna-uret.ts ile üretilir. Ad · satır grameri · n merdiveni · eşikler · metinler SUNUCUDAN gelir; iOS yalnız ÇİZİM DİSİPLİNİ ekler (yeniden çizim ritmi, token çevirisi, VoiceOver, boş durum). İkisi ayrışırsa sunucu kazanır ve YASA-12 kırmızı yanar.",
+  "durum": "URETILDI-ICERIK+UX · PARK-OLCUM (iki tek-atis gecis) · PARK-UC (satir yazicisi + migration)",
+  "ilke": "Oran ödenmeden ÖNCE gösterildi; bu sayfa yalnız ikisinin tuttuğunu denetler. Her ıska ve her likidasyon bir SATIR yazar; satırı yazan şey RİSK ALMAKTIR.",
+  "kanallar": [
+    "LFA_DROP",
+    "LFA_COMBO",
+    "ODUL",
+    "ZINCIR",
+    "STREAK",
+    "SIRALAMA",
+    "QUEST",
+    "HIGHWAY_PASS",
+    "VIP",
+    "ETKINLIK",
+    "REFORGE",
+    "TERMINAL"
+  ],
+  "kullanilan_kanallar": [
+    "REFORGE",
+    "TERMINAL"
+  ],
+  "kanal_kaniti": [
+    {
+      "kanal": "REFORGE",
+      "tanimDosyasi": "src/features/refinement/refinement.service.ts",
+      "tanimSembolu": "export function calcBaseChance",
+      "cagriDosyasi": "src/features/refinement/refinement.service.ts",
+      "cagriKalibi": "zarTutar(effectiveChance)",
+      "bayrakli": false,
+      "bayrakOlcumDizini": "src/features/refinement"
+    },
+    {
+      "kanal": "TERMINAL",
+      "tanimDosyasi": "prisma/schema.prisma",
+      "tanimSembolu": "enum ActiveMissionCloseReason",
+      "cagriDosyasi": "src/features/leverage/activeMission/activeMission.service.ts",
+      "cagriKalibi": "yuksekSuIsaretiYaz(userId, 'ceremony.firstFall'",
+      "bayrakli": false,
+      "bayrakOlcumDizini": "src/features/leverage/activeMission"
+    }
+  ],
+  "geriye_donuk_yazim": false,
+  "gecmis_kurali": {
+    "geriyeDonukYazim": false,
+    "mevcutIz": "MemoryCoreTransaction type=REFINEMENT_COST · referenceId=userItem.id · meta={itemCode, level}",
+    "eksikAlanlar": [
+      "boostItemsUsed",
+      "equalLevelBonus"
+    ],
+    "sebep": "Seviyeden calcBaseChance ile geri hesaplanan oran, scroll ya da esit-seviye kurban kullanilmis her denemede gercekten gosterilenden DUSUK cikar. Geriye donuk satir \"o an sana su oran gosterildi\" cumlesini yalan yapardi.",
+    "acilisTarihiniSoyler": true
+  },
+  "token_aynasi": {
+    "aciklama": "Sunucu token adları → iOS Color.swift token adları. Bu hatta SATIN ALINAN hiçbir parça YOKTUR; nötr küme yalnız KAYIT parçaları için referanstır.",
+    "kazanim": [
+      "brandGold"
+    ],
+    "satin_alim": [
+      "brandMuted",
+      "colorTextDark"
+    ],
+    "kayit": [
+      "colorTextDark",
+      "brandMuted",
+      "brandCyan"
+    ]
+  },
+  "satir_turleri": [
+    {
+      "kimlik": "satir.attempt",
+      "kanal": "REFORGE",
+      "ilanTuru": "ORAN",
+      "altToplamaGirer": true,
+      "ilanKaynagi": "refinement.service.ts → effectiveChance (Math.min(baseChance + equalBonus + totalBoostChance, 100))",
+      "sonucKaynagi": "refinement.service.ts → zarTutar(effectiveChance) → RefinementResult.success",
+      "adEN": "ATTEMPT",
+      "adTR": "DENEME",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "satir.fall",
+      "kanal": "TERMINAL",
+      "ilanTuru": "ESIK",
+      "altToplamaGirer": false,
+      "ilanKaynagi": "prisma/schema.prisma → ActiveMission.failureThreshold (ilan edilen likidasyon seviyesi)",
+      "sonucKaynagi": "prisma/schema.prisma → ActiveMission.closeReason + closePrice + closedAt",
+      "adEN": "FALL",
+      "adTR": "DÜŞÜŞ",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz"
+    }
+  ],
+  "kapanis_sebepleri": [
+    "TAKE_PROFIT",
+    "STOP_LOSS",
+    "LIQUIDATION",
+    "MANUAL",
+    "SIGNAL_CLOSE"
+  ],
+  "oran_merdiveni": {
+    "ilkSatirIcSeviyesi": 10,
+    "garantiliUstSinir": 9,
+    "ilkYuzAltiOran": 99,
+    "tabanaIlkDegenSeviye": 1001,
+    "tabanOran": 25,
+    "ancientSifir": 1010,
+    "primalSifir": 11010
+  },
+  "garanti_merdiveni": [
+    {
+      "scroll": 0,
+      "seviyeSayisi": 667
+    },
+    {
+      "scroll": 1,
+      "seviyeSayisi": 66
+    },
+    {
+      "scroll": 2,
+      "seviyeSayisi": 67
+    },
+    {
+      "scroll": 3,
+      "seviyeSayisi": 67
+    },
+    {
+      "scroll": 4,
+      "seviyeSayisi": 67
+    },
+    {
+      "scroll": 5,
+      "seviyeSayisi": 10076
+    }
+  ],
+  "sayim_merdiveni": [
+    {
+      "kimlik": "sayim.ham",
+      "enAzDeneme": 1,
+      "bantPuan": 0,
+      "yuzdeGoster": false,
+      "kanitDili": false,
+      "enMetin": "%1$d attempts · %2$d answered. Too few to average — a percentage here would be noise, not a measurement.",
+      "trMetin": "%1$d deneme · %2$d karşılık. Ortalama için az — buradaki bir yüzde ölçüm değil gürültü olurdu.",
+      "kanal": "REFORGE",
+      "token": "brandMuted",
+      "edinim": "kayit",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "sayim.okuma",
+      "enAzDeneme": 19,
+      "bantPuan": 20,
+      "yuzdeGoster": true,
+      "kanitDili": false,
+      "enMetin": "Shown %1$d%% · yours %2$d%% · %3$d attempts. At this count the reading carries ±%4$d points.",
+      "trMetin": "Gösterilen %%%1$d · senin %%%2$d · %3$d deneme. Bu sayıda okuma ±%4$d puan taşır.",
+      "kanal": "REFORGE",
+      "token": "brandCyan",
+      "edinim": "kayit",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "sayim.daraltilmis",
+      "enAzDeneme": 33,
+      "bantPuan": 15,
+      "yuzdeGoster": true,
+      "kanitDili": false,
+      "enMetin": "Shown %1$d%% · yours %2$d%% · %3$d attempts. ±%4$d points.",
+      "trMetin": "Gösterilen %%%1$d · senin %%%2$d · %3$d deneme. ±%4$d puan.",
+      "kanal": "REFORGE",
+      "token": "brandCyan",
+      "edinim": "kayit",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "sayim.kanit",
+      "enAzDeneme": 73,
+      "bantPuan": 10,
+      "yuzdeGoster": true,
+      "kanitDili": true,
+      "enMetin": "Shown %1$d%% · yours %2$d%% · %3$d attempts. ±%4$d points — this is evidence now, not an impression.",
+      "trMetin": "Gösterilen %%%1$d · senin %%%2$d · %3$d deneme. ±%4$d puan — bu artık izlenim değil kanıt.",
+      "kanal": "REFORGE",
+      "token": "brandGold",
+      "edinim": "kazanilan",
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "sayim.sicil",
+      "enAzDeneme": 289,
+      "bantPuan": 5,
+      "yuzdeGoster": true,
+      "kanitDili": true,
+      "enMetin": "Shown %1$d%% · yours %2$d%% · %3$d attempts. ±%4$d points.",
+      "trMetin": "Gösterilen %%%1$d · senin %%%2$d · %3$d deneme. ±%4$d puan.",
+      "kanal": "REFORGE",
+      "token": "brandGold",
+      "edinim": "kazanilan",
+      "satis": "satilmaz"
+    }
+  ],
+  "kucuk_n_kaniti": {
+    "deneme": 4,
+    "ilanEdilenOran": 25,
+    "sifirBasariOlasiligi": 0.3164
+  },
+  "metinler": [
+    {
+      "kimlik": "baslik",
+      "anahtar": "proving.title",
+      "EN": "THE PROVING",
+      "TR": "SINANMA DEFTERİ",
+      "kanal": "REFORGE",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "altbaslik",
+      "anahtar": "proving.subtitle",
+      "EN": "Every attempt and every fall, in the numbers you were shown.",
+      "TR": "Her deneme ve her düşüş, sana gösterilen sayılarla.",
+      "kanal": "REFORGE",
+      "token": "brandMuted",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "acilis",
+      "anahtar": "proving.opened.on",
+      "EN": "This ledger opened on %@. Nothing before that date was recorded, so nothing before it is shown.",
+      "TR": "Bu defter %@ tarihinde açıldı. O tarihten öncesi kaydedilmedi, o yüzden gösterilmiyor.",
+      "kanal": "REFORGE",
+      "token": "brandMuted",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "satir.attempt.baslik",
+      "anahtar": "proving.row.attempt",
+      "EN": "%1$@ · shown %2$d%% · %3$@ burned · %4$@",
+      "TR": "%1$@ · gösterilen %%%2$d · %3$@ yakıldı · %4$@",
+      "kanal": "REFORGE",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "satir.sonuc.olumlu",
+      "anahtar": "proving.result.answered",
+      "EN": "ANSWERED",
+      "TR": "KARŞILIK VERDİ",
+      "kanal": "REFORGE",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "satir.sonuc.olumsuz",
+      "anahtar": "proving.result.unanswered",
+      "EN": "DID NOT ANSWER",
+      "TR": "KARŞILIK VERMEDİ",
+      "kanal": "REFORGE",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "satir.fall.baslik",
+      "anahtar": "proving.row.fall",
+      "EN": "%1$@ · threshold %2$@ · closed at %3$@ · %4$@",
+      "TR": "%1$@ · eşik %2$@ · kapanış %3$@ · %4$@",
+      "kanal": "TERMINAL",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "alttoplam.baslik",
+      "anahtar": "proving.foot.title",
+      "EN": "SHOWN AND YOURS",
+      "TR": "GÖSTERİLEN VE SENİN",
+      "kanal": "REFORGE",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "alttoplam.olcek",
+      "anahtar": "proving.foot.scope",
+      "EN": "Falls are listed but not averaged here: a liquidation threshold is a price, not a rate. Two scales do not share one average.",
+      "TR": "Düşüşler listelenir ama buraya ortalanmaz: likidasyon eşiği bir fiyattır, bir oran değil. İki ölçek tek ortalamayı paylaşmaz.",
+      "kanal": "TERMINAL",
+      "token": "brandMuted",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "alttoplam.kucukn",
+      "anahtar": "proving.why.small",
+      "EN": "At a shown rate of %1$d%%, four attempts end with nothing answered about one time in three. That is the rate working, not failing.",
+      "TR": "Gösterilen %%%1$d oranda, dört deneme yaklaşık üç kezden birinde hiç karşılık vermeden biter. Bu oranın çalışmasıdır, bozulması değil.",
+      "kanal": "REFORGE",
+      "token": "brandMuted",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "dosya.baslik",
+      "anahtar": "proving.file.title",
+      "EN": "THE FILE",
+      "TR": "DOSYA",
+      "kanal": "TERMINAL",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "dosya.ne.bitirdi",
+      "anahtar": "proving.file.ended",
+      "EN": "What ended it: %@",
+      "TR": "Bitiren şey: %@",
+      "kanal": "TERMINAL",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "dosya.esik",
+      "anahtar": "proving.file.threshold",
+      "EN": "The threshold you were shown: %@",
+      "TR": "Sana gösterilen eşik: %@",
+      "kanal": "TERMINAL",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "dosya.sapma",
+      "anahtar": "proving.file.drift",
+      "EN": "How far past it went: %@",
+      "TR": "Ne kadar aşıldı: %@",
+      "kanal": "TERMINAL",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "duzeltme.baslik",
+      "anahtar": "proving.correction.title",
+      "EN": "THE CORRECTION",
+      "TR": "DÜZELTME",
+      "kanal": "TERMINAL",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "duzeltme.esik",
+      "anahtar": "proving.correction.threshold",
+      "EN": "The threshold was crossed by %@. The next one is set, not guessed: widen the distance or cut the size.",
+      "TR": "Eşik %@ kadar aşıldı. Bir sonraki tahminle değil ölçüyle kurulur: mesafeyi aç ya da boyu kes.",
+      "kanal": "TERMINAL",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "duzeltme.oran",
+      "anahtar": "proving.correction.rate",
+      "EN": "You committed at %1$d%%. The same item reaches 100%% with an equal-level sacrifice and %2$d boost scrolls — the preview says so before you pay.",
+      "TR": "Bu denemeye %%%1$d ile girdin. Aynı parça eşit seviyeli bir kurban ve %2$d boost scroll ile %%100'e ulaşır — önizleme bunu ödemeden önce söyler.",
+      "kanal": "REFORGE",
+      "token": "colorTextDark",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "bos.defter",
+      "anahtar": "proving.empty.body",
+      "EN": "Nothing has gone wrong yet — and that is a fact about the ladder, not about you. Below Paragon every reforge is announced at 100%% and answered at 100%%. The first line waits at the first rate under 100.",
+      "TR": "Henüz ters giden bir şey yok — ve bu merdivenle ilgili bir gerçek, seninle değil. Paragon altında her reforge %%100 ilan edilir ve %%100 karşılık verir. İlk satır, 100'ün altındaki ilk oranda bekliyor.",
+      "kanal": "REFORGE",
+      "token": "brandMuted",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "bos.dusus",
+      "anahtar": "proving.empty.falls",
+      "EN": "No falls recorded. A position that closes at your own hand is not a fall and is not written here.",
+      "TR": "Kayıtlı düşüş yok. Kendi elinle kapattığın bir pozisyon düşüş değildir ve buraya yazılmaz.",
+      "kanal": "TERMINAL",
+      "token": "brandMuted",
+      "edinim": "kayit",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": null
+    },
+    {
+      "kimlik": "mantra.oran",
+      "anahtar": "proving.mantra.rate",
+      "EN": "The rate was shown before it was paid. This page only checks that the two agree.",
+      "TR": null,
+      "kanal": "REFORGE",
+      "token": "brandGold",
+      "edinim": "kazanilan",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": "Write the first line: commit one reforge at a shown rate under 100%."
+    },
+    {
+      "kimlik": "mantra.satir",
+      "anahtar": "proving.mantra.line",
+      "EN": "A line is written by risk, not by loss.",
+      "TR": null,
+      "kanal": "TERMINAL",
+      "token": "brandGold",
+      "edinim": "kazanilan",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": "Have one position close on its own announced threshold."
+    },
+    {
+      "kimlik": "mantra.sayi",
+      "anahtar": "proving.mantra.count",
+      "EN": "Four attempts is weather. Nineteen is a reading. Seventy-three is evidence.",
+      "TR": null,
+      "kanal": "REFORGE",
+      "token": "brandGold",
+      "edinim": "kazanilan",
+      "satis": "satilmaz",
+      "kilit": "kilitlenemez",
+      "kazanim_tarifi_EN": "Reach nineteen recorded attempts — the count at which a reading is allowed to exist."
+    }
+  ],
+  "hareket": {
+    "perf_tabani": "karne/perf-taban-2026-08-22/OLCUM.md — build 360 · min 107 fps · hitch ORT 14,5 ms/s: taban ALINDI ve KIRMIZI (kapı 110/5). Bu hattın SÜREKLİ maliyeti 0 ms.",
+    "rdl_motion_sozlugu": [
+      "yok",
+      "RDLMotion.tapIn",
+      "RDLMotion.tapOut",
+      "RDLMotion.state",
+      "RDLMotion.reveal",
+      "RDLMotion.panel",
+      "RDLMotion.arrive",
+      "RDLMotion.ceremony"
+    ],
+    "anlar": [
+      {
+        "kimlik": "hareket.sayfa",
+        "token": "yok",
+        "travel": false,
+        "reduceMotion": "aynı — sayfa statik açılır, giriş animasyonu yok",
+        "yasamDongusu": "yok (tek çizim)",
+        "sureklilikMs": 0,
+        "tekAtisMs": 0,
+        "durum": "URETILDI",
+        "ceremony": false
+      },
+      {
+        "kimlik": "hareket.satir.acilis",
+        "token": "RDLMotion.reveal",
+        "travel": true,
+        "reduceMotion": "RDLMotion.honest(.reveal) → 120 ms çapraz geçiş; dosya yol almaz, metin görünür. VARSAYILAN STATİK.",
+        "yasamDongusu": "220 ms tek-atış, tekrar yok, onDisappear gerekmez (repeatForever yok)",
+        "sureklilikMs": 0,
+        "tekAtisMs": 220,
+        "durum": "PARK-OLCUM",
+        "ceremony": false
+      },
+      {
+        "kimlik": "hareket.alttoplam.kademe",
+        "token": "RDLMotion.state",
+        "travel": false,
+        "reduceMotion": "aynen (renk/opaklık; honest(travel:false) dokunmaz). VARSAYILAN STATİK.",
+        "yasamDongusu": "140 ms tek-atış; eşik geçişi SAYFA AÇILIŞINDA okunur, canlı sayaçla değil",
+        "sureklilikMs": 0,
+        "tekAtisMs": 140,
+        "durum": "PARK-OLCUM",
+        "ceremony": false
+      }
+    ],
+    "kutlama": {
+      "yeniKutlama": false,
+      "achievementHostaBaglanir": false,
+      "izoleSes": false,
+      "sebep": "Iska biriktirmek bir kazanim degildir; esik gecisi sessizdir."
+    },
+    "lfa_etkisi": {
+      "combo": "yok",
+      "drop": "yok",
+      "tier": "yok",
+      "siralama": "yok",
+      "quantum": "yok",
+      "pasif": "yok",
+      "tapZone": "sıfır temas",
+      "not": "Reforge oranlari OKUNUR, degistirilmez. refinement.service.ts bu hat tarafindan DUZENLENMEZ."
+    }
+  },
+  "ux": {
+    "okumaYuzeyi": "Profile › THE PROVING (yeni ekran)",
+    "dokunusSayisi": 2,
+    "satirHedefAlaniPt": 44,
+    "voiceOverRolu": "düğme",
+    "voiceOverSatir": "Open the file for this attempt. Shown %1$d percent. %2$@.",
+    "bosDurumCagrisi": null,
+    "bosDurumSebebi": "Bos durum CTA TASIMAZ. Reforge'a yonlendirmek P1X + Gold + Boost Scroll harcamaya yonlendirmektir ve Boost Scroll UCRETLI raylarda satiliyor (packdefinition.seed.json + subscription-grant.service.ts). Bir defterin bos sayfasi bir satis yuzeyi olamaz.",
+    "parkEdilenGirisler": [
+      "Reforge sonuç sayfası altbilgisi (çakışma: \"Reforge bedel/getiri ekranları\")",
+      "Terminal kapanış kartı altbilgisi (çakışma: \"ödül/kutlama overlay tetiği\")"
+    ],
+    "cizim_disiplini": "Sayfa STATİK açılır. Liste sayfalanır (ilk 50 satır), kaydırmada sayfa eklenir; canlı sayaç YOKTUR — alt toplam sayfa açılışında ve dosya kapanışında yeniden okunur, tap başına değil. LFAStore gözlemi × 30 APS yeniden çizim 5-sekme çöküşünün kök sınıfıdır ve bu sayfa o gözleme HİÇ abone olmaz.",
+    "yuzey_plani": "Uç gelene kadar ekran BAĞLANMAZ (ölü varış yasağı). Uç gelince: ProvingView (Profile altı) + satır → FileSheet. Reforge/Terminal altbilgi girişleri PARK-YUZEY-CAKISMA."
+  },
+  "kopyalanmayanlar": [
+    {
+      "kimlik": "mac-video-tekrari",
+      "ne": "Maç VİDEO TEKRARI + 30 günlük saklama (IMG_3438)",
+      "niye": "Kayit/oynatma icin taban olcumumuz yok; olculemeyen maliyet eklenmez. Yerine sayisal iz."
+    },
+    {
+      "kimlik": "rakip-kunyesi",
+      "ne": "Rakibin künyesinin tek seferde açılması / satın alınması",
+      "niye": "Aksi halde \"rakip okuma\" bir beceri degil bir urun olurdu. Oynadikca kademe kademe acilir."
+    },
+    {
+      "kimlik": "defter-kilidi",
+      "ne": "Defteri abonelik/paket arkasına koymak",
+      "niye": "Kendi yenilgisini gormeyi kapinin ardina koymak zorlugu GIZLEMEKtir."
+    },
+    {
+      "kimlik": "guc-sayilari",
+      "ne": "Referansın stat panelindeki rakip güç sayıları",
+      "niye": "Bizde skor cigdir; kiyas carpanla degil eylem sayisiyla yapilir."
+    },
+    {
+      "kimlik": "pity-sayaci",
+      "ne": "Pity / \"artık gelmesi lazım\" sayacı",
+      "niye": "Rastgeleligin sattigi teselli. Bizim yolumuz %100 garantili ve ILAN EDILMIS."
+    },
+    {
+      "kimlik": "telafi-bonusu",
+      "ne": "Üst üste ıska sonrası \"telafi bonusu\" / kayıp serisi indirimi",
+      "niye": "Zorlugu geri satmak olurdu; erteleme kolayligi da satilamaz."
+    },
+    {
+      "kimlik": "baskasinin-defteri",
+      "ne": "Başkalarının ıska/düşüş sıralaması, herkese açık yenilgi tahtası",
+      "niye": "Defter SENIN. Baskasinin dususunu vitrine koymak bag degil utanc uretir."
+    },
+    {
+      "kimlik": "ozel-isimler",
+      "ne": "Referansın karakter/şehir/hamle adları ve ikonografisi",
+      "niye": "IP alinmaz; alinan sey MEKANIZMA ve ILKEDIR."
+    }
+  ],
+  "park": [
+    {
+      "kimlik": "park.yazici",
+      "ne": "model ProvingLine { userId, kanal, ilanTuru, ilanDegeri, sonuc, yakilanP1x, yakilanGold, boostSayisi, esitKurban, referansId, olusmaAni }",
+      "tur": "PARK-UC",
+      "sebep": "Reforge bugun hicbir deneme kaydi yazmiyor. Yeni tablo + migration prod deploy ister; ayrica yazma noktasi refinement.service.ts icindedir ve o dosya CAKISMA listesindeki \"Boost Scroll ekonomisi\" ile ayni govdededir. Sahte kablo cekilmedi (kod canlida != calisti)."
+    },
+    {
+      "kimlik": "park.terminal.yazici",
+      "ne": "ActiveMission kapanışında düşüş satırı yazımı (closeReason + failureThreshold + closePrice)",
+      "tur": "PARK-UC",
+      "sebep": "Alanlar SEMADA VAR ve dolu; eksik olan sey satiri PROVING icin okunabilir kilan uctur. Ayni migration ile iner."
+    },
+    {
+      "kimlik": "park.giris.reforge",
+      "ne": "Reforge sonuç sayfasından deftere giriş",
+      "tur": "PARK-YUZEY-CAKISMA",
+      "sebep": "Reforge bedel/getiri ekranlari baska bir hattin elinde (cakisma listesi)."
+    },
+    {
+      "kimlik": "park.hareket",
+      "ne": "reveal / state tek-atış geçişleri",
+      "tur": "PARK-OLCUM",
+      "sebep": "Perf tabani KIRMIZI (107 fps · 14,5 ms/s) ve bu sayfada ONCE/SONRA olcumu yok."
+    }
+  ],
+  "satis": {
+    "satilir": false,
+    "kilitlenebilir": false,
+    "bulaniklastirilabilir": false,
+    "moneyInRolu": "TUTUNDURMA",
+    "p1xDokunusu": "yok"
+  }
+}

@@ -1,0 +1,94 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE INTERCHANGE + THE ATLAS — bekleyen dize bloğu (TR)  ·  2026-09-10
+
+   ⚠ NİYE .pending: iki Localizable.strings şu an BAŞKA HATLARCA değiştirilmiş
+   (git status ` M`). Blok burada bekler; dosyanın sahibi olan tur OLDUĞU GİBİ
+   append eder.
+
+   ⚠ [K] satırlar EN'de olduğu gibi AYNEN kalır (doktrin damgası — çevrilmez).
+   ⚠ "TIER", "Gold", "P1X", "APS", "Omegatsu", "Streak", "LFA" ve hat/başarım
+     adları bu oyunda TR yüzeyde de EN kalır (canlı emsal: "TIER 1'E
+     YAKLAŞIYOR" · ach.cat.streak = "Streak").
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── THE INTERCHANGE ─────────────────────────────────────────────────── */
+/* [K] */ "interchange.title" = "THE INTERCHANGE";
+/* [K] */ "interchange.mantra" = "Every fork costs a road. Choose, and the other one is gone. — The Reader";
+/* [K] */ "interchange.mantra.toll" = "The toll here is not paid. It is passed. — The Reader";
+
+"interchange.subtitle" = "Her beşinci gişe bir çataldır.";
+"interchange.header" = "KAVŞAK %1$d · TIER %2$d";
+"interchange.finish" = "BİTİŞ ÇİZGİSİ · TIER %d";
+
+/* durumlar */
+"interchange.state.locked" = "HENÜZ DEĞİL";
+"interchange.state.open" = "SINAV AÇIK";
+"interchange.state.ready" = "YOL SEÇİMİ";
+"interchange.state.routed" = "%@ · ROTALANDI";
+"interchange.state.through" = "DÜZ GEÇİLDİ";
+
+/* kurallar */
+"interchange.rule.fork" = "Sonraki beş gişe için tek yol. Seçmediğin yol bu kesim için, bu sezon kapanır. Sezon dönünce harita temizdir.";
+"interchange.rule.power" = "Hiçbir yol seni güçlendirmez. Yol gişenin ne ödediğini değiştirir, vurduğun sayıyı asla.";
+"interchange.rule.toll" = "Bu çatal LFA kaydınla açılır — Gold'la değil, saatle değil. Her koşu bir denemedir. Deneme bedavadır ve tükenmez.";
+"interchange.rule.default" = "Geçmeden önce alınan gişe Gold öder — şerit neyse o. Başka bir şey ödemesini istiyorsan önce geç.";
+"interchange.rule.premium" = "Üst şerit bu çatalın parçası değil. Hep ödediğini öder.";
+
+/* sınav */
+"interchange.gate.peak" = "TEPE APS · %d";
+"interchange.gate.chain" = "ZİNCİR · %d OMEGATSU";
+"interchange.gate.streak" = "STREAK · %d GÜN";
+"interchange.gate.record" = "KAYDIN · %@";
+"interchange.gate.met" = "Kaydın bu gişeyi geçiyor.";
+"interchange.gate.short" = "Gişeye %@ kaldı.";
+"interchange.gate.where" = "Koşular LFA'da sayılır. Yalnız temiz kayıt — bayraklı koşu hiçbir şey yazmaz.";
+
+/* yollar */
+"interchange.road.gold" = "GOLD YOLU";
+"interchange.road.gold.body" = "Şerit neyse o. Her gişe Gold öder. Çatal gerekmez.";
+"interchange.road.relic" = "RELIC YOLU";
+"interchange.road.relic.body" = "Bu kesimin beşinci gişesi, henüz elinde olmayan bir doktrin hattı parçası öder. Güç değil kimlik — tablonun gördüğünü değiştirir, vurduğun sayıyı asla.";
+"interchange.road.relic.full" = "Her parça elinde. Bu yolun ödeyecek bir şeyi kalmadı.";
+"interchange.road.p1x" = "P1X YOLU";
+"interchange.road.p1x.body" = "Sonraki beş gişe Gold yerine P1X öder. Şeritte kazanılır, şeritte asla satılmaz.";
+"interchange.road.take" = "Bu yolu al";
+"interchange.road.driveOn" = "Düz geç";
+"interchange.road.confirm" = "%@ alınsın mı? Öteki yol bu kesim için kapanır.";
+"interchange.road.closed" = "%@ · BU KESİMDE KAPALI";
+
+"interchange.claimAll.halt" = "Kavşak %d hazır. Bir yol seç ya da Gold için düz geç.";
+"interchange.empty" = "Bu şeritte henüz çatal yok. İlki beşinci tier'da durur. Burada hiçbir şey satılmaz ve hiçbir şey tükenmez.";
+"interchange.season.reset" = "Sezon bitti. Yollar sıfırlandı. Kaydın sıfırlanmadı.";
+
+/* erişilebilirlik */
+"interchange.a11y.node" = "Kavşak %1$d, tier %2$d, %3$@";
+"interchange.a11y.road" = "%1$@. %2$@";
+"interchange.a11y.gate" = "%1$@. Kaydın %2$@.";
+
+/* ── THE ATLAS ───────────────────────────────────────────────────────── */
+/* [K] */ "atlas.title" = "THE ATLAS";
+/* [K] */ "atlas.mantra" = "A list tells you what you did. A map tells you where you stand. — The Reader";
+
+"atlas.subtitle" = "Tek harita. Nerede durduğun ve sıradaki.";
+"atlas.section.codex" = "CODEX YOLLARI";
+"atlas.section.achievements" = "BAŞARIM YOLU";
+"atlas.section.season" = "BU SEZON";
+
+"atlas.codex.line" = "%1$@ · %2$d/%3$d · %%%4$d";
+"atlas.codex.here" = "BURADASIN";
+"atlas.codex.next" = "SIRADAKİ · %@";
+"atlas.codex.channel" = "Parçalar LFA'da düşer.";
+
+"atlas.ach.streak" = "STREAK YOLU";
+"atlas.ach.chain" = "ZİNCİR YOLU";
+"atlas.ach.here" = "BURADASIN · %@";
+"atlas.ach.next" = "SIRADAKİ · %1$@ · %2$@ KALDI";
+"atlas.ach.start" = "HENÜZ DEĞİL · YOL %@ İLE BAŞLAR";
+"atlas.ach.proof" = "Bu yoldaki rozetler kanıttır, ödeme değil. Burada hiçbir şey tahsil edilmez.";
+
+"atlas.season.line" = "Kavşak %1$d · %2$@";
+"atlas.season.none" = "Yolda şu an sezon yok. Harita kazandığını tutar.";
+"atlas.empty" = "İlk koşuya kadar harita boştur. Burada hiçbir şey satılmaz.";
+
+"atlas.a11y.codex" = "%1$@ hattı, %3$d parçadan %2$d, yüzde %4$d";
+"atlas.a11y.ach" = "%1$@, %2$@ noktasında, sıradaki %3$@";

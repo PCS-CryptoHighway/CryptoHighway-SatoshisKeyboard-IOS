@@ -1,0 +1,62 @@
+SET MERDİVENİ — 3. TUR: BAĞIMSIZ DOĞRULAMA KAYDI (2026-09-10 23:30–23:45 · indeks 21.6)
+═══════════════════════════════════════════════════════════════════════════════════
+
+NİYE BU TUR ÜRETİM DEĞİL DOĞRULAMA
+  Kalem bugün İKİ kez üretilmişti: 1. tur commit 37205a26 (11:58, TestFlight 347/362),
+  2. tur uncommitted (dosyalar 23:17–23:28, bu tur 23:30'da doğdu). Aynı gerçeği üçüncü
+  kez yazmak yerine 2. turun HER iddiası taze koşularla ölçüldü. 2. turun dosyalarına
+  DOKUNULMADI (23:28'de başka el yazmış olabilir; kural: beklenmedik değişen dosyaya
+  dokunma, raporla). Bu turun tek yazdığı: bu kayıt + karne-3tur-2026-09-10.txt.
+
+ÖLÇÜMLER (ham · sembol çapalı)
+  nöbet M0 canlı ağaç ........ python3 tools/numbers/set_merdiveni_guard.py → exit 0
+  dizeler .................... identity.ladder.* EN 11 / TR 11 (Localizable.strings mtime 23:27:31 —
+                               başka el TAM DOSYA yazdı, anahtarlar SAĞ)
+  şerit canlı mı ............. IdentityLadderRail( → DojoHomeView.swift:312 (tek çağrı, hatlarSeridi içinde)
+  2/5 mekanizma .............. DojoHomeView `cevap` (:273) → `.foregroundStyle((aktif || cevap) ? set.accent …)` (:285)
+  3/5 mekanizma .............. `durus` (:274) → `if durus { Text(verbatim: set.doctrineLine) }` (:297–301)
+  3/5 eşiği tek kaynak ....... KimlikBasamagi.esik `.durus → IdentityAppearanceSlot.acikEsik` (slot:111 `static let acikEsik = 3`)
+  44pt ....................... DojoHomeView `.frame(minHeight: 44)` :188 (envanterKoprusu) · :233 (nötr oda)
+  swiftc -parse .............. OK ×4 (IdentityLadderRail · DojoHomeView · SetCompletionHost · IdentityAppearanceSlot)
+  brandGold şeritte .......... 4 ham isabet / 1 kod isabeti (`rozetRengi` `.ad` dalı; kalanı yorum — nöbet yorumsuz okur)
+  mühür ...................... muhur_sozlugu_guard → yeşil (REJECTED kütüğü 2 kayıt, SetCompletionHost isComplete el değmemiş)
+  komşu slot ................. gorunum_slotu_guard → yeşil (7 yasa)
+  KANAL (sunucu, kusak-0) .... lfa.drop.ts:143 resolveTieredDrop · :147–149 `status:'ACTIVE', consumable:false, itemCode notIn BASIC_CONSUMABLE_CODES`
+                               · :158 `items[Math.floor(Math.random()*items.length)]` · :166 `origin:'EARNED', acquisition:'EARNED_DROP'`
+                               · :169 kazanimIziniYukselt(…,'EARNED_DROP','LFA düşüşü · tier') · kazanim.ts:79–80 kazanilmisMi = startsWith('EARNED_')
+                               · seed-bushido-line.ts:96–97 `status:'ACTIVE'` + `consumable:false` · feature-flag.service.ts: IDENTITY_SET/DROP bayrağı YOK
+  EĞRİ (yeniden türetildi) ... kupon: 38/5=7,6 · +38/4=17,1 · +38/3=29,77 · +38/2=48,77 · +38=86,77 ✓ (brief ile birebir)
+                               tiered taban .00009+.0009+.0099+.0999 = %0,11079 ✓ · lfa.waterfall.ts:44 `base*combo*0.0001+base` cap 100 ✓
+                               · :53 `Math.random()*100` (yüzde birimi) ✓ · 1M combo ×101 → %11,19 → 8,94 Omegatsu/düşüş ✓
+  MUTASYON (taze, bu tur) .... 15/15 mutasyon kendi yasasını kırdı · 4/4 kontrol yeşil · hepsi swiftc -parse OK
+                               · canlı SHA önce==sonra · karne: reports/set-merdiveni-mutasyon/karne-3tur-2026-09-10.txt
+                               (2. tur karnesine göre EN/TR SHA farklı: 10a0→f45f · 218b→3ff0 — 23:27 başka el; M0 yine yeşil)
+
+BULGULAR (bu turun kattığı)
+  B1 🔴 strings_doctor --strict → EXIT 1 (2. tur "0" demişti; o an doğruydu). C14 172 vs taban 171 (+1).
+     Tam liste (--tam) çalışma ağacı ↔ temiz HEAD ihracı (git archive) karşılaştırıldı; ÜÇ yeni isabet, ÜÇÜ de
+     BAŞKA hatların untracked dosyasında — set-merdiveni 0:
+        Components/Inventory/KunyeUcBlok.swift            Text(satir.metin)
+        Components/Kanit/KanitRafiView.swift              Text(ZeroLaw.notYet)
+        Components/LFAGame/Anteroom/AnteroomShortlist.swift Text(kind.statLabel)
+     ⚠ Ve taban dosyasındaki not ("SAHTE KİLİT GERİ ALINDI: 169 → 171 … regresyon DEĞİL") temiz HEAD ölçümüyle
+     ÇELİŞİYOR: HEAD temiz = 169 (doktor kendisi "taban 169 ile eşit" dedi). Tabanı 171'e çekmek +3'ün ikisini
+     görünmez kılıyor — mandalın anlamı sessizce eriyor. Dosya başkasının (tools/i18n/c14_baseline.txt, M);
+     DOKUNULMADI, ana oturuma rapor.
+  B2 Brief "withAnimation(.easeInOut(duration: 0.3)) kaçağı 8 yerde" ↔ ölçüm: tam `0.3` 3 · herhangi süre 54 ·
+     RDLMotion.honest/akici çağrısı 21. Şeritte 0. 5/5 töreni (SetCompletionHost, MÜHÜRLÜ + çakışma listesinde
+     "kutlama overlay tetiği") 3 doğrudan withAnimation(.easeOut…) taşıyor, Reduce Motion/RDLMotion referansı 0 —
+     tören Reduce Motion kapısından geçmiyor. Bu kalemin dışı; raporlandı, dokunulmadı.
+  B3 Dōjō'ya varış (koddan): Profile'a 1 dokunuş (Activity `CharacterHeroCard:233` ya da yan menü satırı :673/:692;
+     Market:86; son sekmeden sola kaydırma MainTabView:513) → `IdentityShowcaseCard:102 pushDojoHome()` 1 dokunuş
+     → DojoHomeView `ScrollView` içinde `WornStateRail`in ALTINDA `hatlarSeridi` (kaydırma gerekebilir; cihaz
+     karesi yok). Şeridin kendisinde 0 dokunuş (okuma, kapı değil).
+  B4 Bu worktree'de 37 claude süreci; untracked 40+ dosya (anteroom · kul-rafi · sefer · kanit · witness · kunye …).
+     Localizable.strings 23:27'de yeniden yazıldı; 11 anahtar sağ. Uygulayıcı tools/i18n/set_merdiveni_dizeleri.py
+     (00:21, tracked, idempotent) hatlar oturunca BİR KEZ daha koşulabilir — bu tur gerek görmedi (11/11 mevcut).
+
+DURUM
+  İçerik ✅ · UX ✅ · nöbet ✅ (13 yasa, M0 yeşil) · mutasyon ✅ (15+4, taze karne) · efekt 🅿 PARK-OLCUM
+  (taban var ve KIRMIZI: build 360 · min 107 fps · hitch 14,5 ms/s → BLOK B; cihaz Reader'da, "sonra" örneği
+  üretilemez). Brief'in kendi tanımıyla kalem durumu PARK-OLCUM: içerik ve UX üretildi, efekt ölçülene kadar park.
+  Commit ana oturumun.

@@ -1,0 +1,32 @@
+ENVANTER HARİTASI — MUTASYON KARNESİ (2026-09-11)
+
+M0 (taban)  → ✅ yeşil · ✅ envanter haritası temiz — 7 çapa canlı, 26 sunucu adı kartta yok, 24 anahtar aynada, 4 düğme/4×44pt, 11 yasa, sunucu: kusak-0
+
+MH1 Y5 (kazanılan ≠ satın alınan) → ✅ nöbet KIRMIZI
+      · Y5 · NÖTR dal altına boyanmış: `case .notr:      return Color.brandGold` — satın alınan kanıt dili giyemez
+
+MH2 Y6 (sıra sunucunundur) → ✅ nöbet KIRMIZI
+      · Y6 · kart kanalları YENİDEN SIRALIYOR/SÜZÜYOR: `.reversed(` — sıra sunucunundur (kazanım önce, ödeme sonda)
+
+MH3 Y10 (hedef 44) → ✅ nöbet KIRMIZI
+      · Y10 · 4 düğmeye karşı 3 `.frame(minHeight: 44` — hedef alanı 44pt altına iner
+
+MH4 Y2 (kanal metni sunucunun) → ✅ nöbet KIRMIZI
+      · Y2 · kart kanal adını KENDİ yazıyor: "LFA Drop" — adlar sunucudan okunur, liste elle yazılmaz
+
+MH5 Y11 (ölü harita yok) → ✅ nöbet KIRMIZI
+      · Y11 · `Inventory.swift` haritayı OKUMUYOR (`harita.oku()`) — bölüm çizilir, kart hiç gelmez
+
+MH6 Y9 (ölçülmemiş hareket girmez) → ✅ nöbet KIRMIZI
+      · Y9 · `ÖLÇÜM BORCU` dururken hareket sembolü: `withAnimation` — ölçülmemiş maliyet eklenmez
+
+MH7 Y3 (iki birlik aynada) → ✅ nöbet KIRMIZI
+      · Y3 · `HaritaKanalId` ≠ TS `KanalId`: yalnız iOS ['RANK_SLICES'] · yalnız sunucu ['RANK_SLICE']
+
+MH8 Y8 (metin aynası) → ✅ nöbet KIRMIZI
+      · Y8 · `harita.card.unheld` yedek ile EN AYRIŞMIŞ: "NOT OWNED" ≠ "NOT HELD"
+
+KONTROL (hiçbiri) → ✅ nöbet yeşil KALDI
+      mantra cümlesi değişti — hiçbir yasa kırılmadı, nöbet metne değil KURALA bakıyor
+
+M0 (geri koyma sonrası) → ✅ yeşil

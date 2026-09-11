@@ -1,0 +1,45 @@
+GÖRÜNÜM SLOTU — FİKSTÜR MUTASYON KARNESİ · 2026-09-10
+fikstür: tools/numbers/gorunum_slotu_probe.swift · nöbet: gorunum_slotu_fikstur_guard.py
+==============================================================================
+M0   canlı slot · DERLENDİ ve KOŞTU · 41 iddia yeşil · rc=0
+MS1  🔴 KIRMIZI (beklenen) · yasa=EŞİK · derlendi · 17 iddia düştü · rc=1
+     kırdığı kural: eşik bir kaydırılır — 3/5 artık açmaz
+     ✕ EŞİK · 3/5 + satın alınmış parça → AÇIK (Gold'la alan oyuncu hâlsiz kalmaz)
+MS2  🔴 KIRMIZI (beklenen) · yasa=KANIT · derlendi · 1 iddia düştü · rc=1
+     kırdığı kural: bilinmeyen köken (nil) kanıt sayılır — hak edilmemiş altın
+     ✕ KANIT · 3/5 biri köken-bilinmez (nil) → AÇIK, kanıt DEĞİL (nil ≠ kazanılmış)
+MS3  🔴 KIRMIZI (beklenen) · yasa=EŞİK · derlendi · 4 iddia düştü · rc=1
+     kırdığı kural: açılış köken SORAR — Gold'la parça almış oyuncu bir gecede hâlsiz kalır
+     ✕ EŞİK · 3/5 + satın alınmış parça → AÇIK (Gold'la alan oyuncu hâlsiz kalmaz)
+MS4  🔴 KIRMIZI (beklenen) · yasa=ÇÖZÜM · derlendi · 2 iddia düştü · rc=1
+     kırdığı kural: KAPALI seçim yürürlüğe geçer — açılmamış dünya kuşanılır
+     ✕ ÇÖZÜM · KAPALI seçim yürürlüğe geçemez → otomatiğe düşer
+MS5  🔴 KIRMIZI (beklenen) · yasa=USTA · derlendi · 2 iddia düştü · rc=1
+     kırdığı kural: usta = 5/5 olur — para (Gold → 5 relic) usta hâli üretebilir
+     ✕ USTA · 5/5 hepsi satın alınmış, yaldız yok → AÇIK (para usta üretemez)
+     ✕ USTA · 3/5 + bir parça yaldızlı → USTA (yaldız yalnız kullanımla)
+MS6  🔴 KIRMIZI (beklenen) · yasa=DURUM · derlendi · 1 iddia düştü · rc=1
+     kırdığı kural: ilk turun kusuru geri konur — eşya yokken 'HÂLİ BIRAK' sessizce yutulur
+     ✕ DURUM · eşya yokken BIRAKMAK nötre döner — bırakma sessizce yutulmaz
+MS7  🔴 KIRMIZI (beklenen) · yasa=DURUM · derlendi · 5 iddia düştü · rc=1
+     kırdığı kural: ekipman yolu seçimi EZER — görünüm yeniden gücün yan ürünü
+     ✕ DURUM · ekipman değişimi SEÇİMİ EZEMEZ
+     ✕ DURUM · eşya slottan çıkınca KAZANILMIŞ HÂL KAYBOLMAZ
+     ✕ DURUM · ekipman yolu, yürürlük değişmeyince tören yayınlamaz (çift-tören yok)
+MS8  🔴 KIRMIZI (beklenen) · yasa=DURUM · derlendi · 1 iddia düştü · rc=1
+     kırdığı kural: 5/5 köprüsü seçimden sonra tazelenmez — unvan altını bir sonraki fetch'e kalır
+     ✕ DURUM · 5/5 köprüsü seçimden SONRA, YENİ yürürlüğü görerek tazelendi
+MS9  🔴 KIRMIZI (beklenen) · yasa=DURUM · derlendi · 5 iddia düştü · rc=1
+     kırdığı kural: sessiz reconcile de tören yayınlar — çift tören
+     ✕ DURUM · sessiz reconcile (toren:false) tören YAYINLAMAZ
+     ✕ DURUM · oyuncunun kendi seçimi TEK tören yayınlar (The Investiture)
+     ✕ DURUM · ekipman yolu, yürürlük değişmeyince tören yayınlamaz (çift-tören yok)
+MS10 🔴 KIRMIZI (beklenen) · yasa=DURUM · derlendi · 4 iddia düştü · rc=1
+     kırdığı kural: bırakmak nötre DÜŞER — geri dönüş bir kayba döner
+     ✕ DURUM · BIRAKMAK otomatiğe döner, nötre DÜŞMEZ (ekipman varken)
+     ✕ DURUM · bırakınca dünya değişti → tören (oyuncunun eli)
+     ✕ DURUM · KAPALI hat seçilemez, yürürlük kıpırdamaz
+K1   🟢 YEŞİL (beklenen) · yerel ad değişimi (tüm geçişler) — derlenir, YEŞİL kalmalı · 41 iddia
+K2   🟢 YEŞİL (beklenen) · yorum metni değişimi — YEŞİL kalmalı · 41 iddia
+==============================================================================
+SONUÇ · mutasyon 10 · kontrol 2 · başarısız 0

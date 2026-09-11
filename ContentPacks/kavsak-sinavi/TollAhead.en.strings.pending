@@ -1,0 +1,38 @@
+/*
+  TollAhead.en.strings.pending — THE TOLL AHEAD (kavsak-sinavi · 21.6)
+
+  ⚠ .pending: canlı `en.lproj/Localizable.strings` bu turda BAŞKA HATLARIN
+    elinde (ölçüldü: dosya kirli). Ekleme sahibinin turunda yapılır; bu dosya
+    o ekin BEKLEYEN hâlidir. Tek gerçek kaynak:
+    ContentPacks/kavsak-sinavi/kavsak-sinavi-icerik.json
+
+  ⚠ İKİZ CÜMLE YOK: aşağıda kardeş hatların cümleleri YENİDEN YAZILMADI.
+    Kart bunları ANAHTARIYLA çağırır —
+      interchange.state.locked  (kavsak.katalog.ts → KAVSAK_UX.kilitliHal)
+      interchange.gate.where    (kavsak-haritasi)
+      olcek.park.bos            (esik-olcegi.ts → METINLER)
+      olcek.park.sebep          (esik-olcegi.ts → METINLER)
+      olcek.kidem               (esik-olcegi.ts → METINLER)
+      olcek.premium.ayrim       (esik-olcegi.ts → METINLER)
+    Ayrışan iki cümle bir gün iki farklı kural olur.
+*/
+
+/* [K] KAZANILMIŞ MANTRA — ÇEVRİLMEZ */
+"toll.mantra" = "THE CLIMB IS SHOWN WHERE IT IS EARNED.";
+
+"toll.ahead.title" = "THE TOLL AHEAD";
+"toll.ahead.subtitle" = "Your season climbs while you play. This is the one node it does not climb into on its own.";
+
+"toll.ahead.measure" = "MEASURE · %@";
+"toll.ahead.requirement" = "REQUIREMENT · %1$@ %2$d";
+"toll.ahead.record" = "YOUR RECORD · %d";
+"toll.ahead.short" = "%d SHORT";
+"toll.ahead.cleared" = "CLEARED";
+
+/* Bu hattın imza cümlesi — LFA DONUK hükmünün oyuncuya söylenmiş hâli. */
+"toll.ahead.snapshot" = "This card is read between runs, not during one. Nothing here moves while you play.";
+
+/* Boş durum: sebebini söyleyen cümle, boşluk değil. */
+"toll.ahead.empty.season" = "NO SEASON IS RUNNING. NOTHING IS CLOSED BEHIND A PRICE — THERE IS SIMPLY NO TOLL TO STAND AT.";
+
+"toll.ahead.a11y" = "Toll ahead. Measure: %1$@. Requirement: %2$@. Your record: %3$@. Opens the interchange.";

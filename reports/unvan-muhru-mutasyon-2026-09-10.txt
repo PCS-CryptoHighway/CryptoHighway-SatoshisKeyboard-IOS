@@ -1,0 +1,164 @@
+═══ KAZANIM MÜHRÜ — TAHTA YARISI · MUTASYON KARNESİ · 2026-09-10 ═══
+nöbet  : tools/numbers/unvan_muhru_guard.py (Y1–Y7)
+yöntem : geçici KOPYA üstünde; canlı ağaca dokunulmadı; her Swift mutasyonu `xcrun swiftc -parse`
+
+M0 CANLI (salt-okur)  → rc=0 ✅
+   ✅ kazanım mührü sağlam — 4 dosya · 942 satır tarandı, altın 1 bağlamada, çağrı yeri 1
+kopya  : /var/folders/kw/q8x2zq9x54j2sk4lkjtdwy_w0000gn/T/unvan-muhru-mutasyon-tepw3jqx
+M0 KOPYA (mutasyonsuz) → rc=0 ✅
+   ✅ kazanım mührü sağlam — 4 dosya · 942 satır tarandı, altın 1 bağlamada, çağrı yeri 1
+
+── MU1 nötr dolgu ALTIN giyer
+   dosya         : CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+   kırdığı kural : Y1
+   beklenen      : 🔴 kırmızı (Y1)
+      --- a/CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+      +++ b/CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+      @@ -77,3 +77,3 @@
+           /// bir unvan tahtada bir yüzey işgal etmez, yalnız kendini söyler.
+      -    static let notrDolgu = Color.clear
+      +    static let notrDolgu = Color.brandGold
+           static let notrCizgi = Color.brandMuted.opacity(0.55)
+   derlendi(parse): True · rc=1 · yanan yasa=['Y1']
+   sonuç         : ✅ nöbet KIRMIZI
+   ilk bulgu     : ✕ Y1 · `notrDolgu` ALTIN taşıyor — satın alınan, kazanılanın dilini giydi.
+
+── MU2 koşulsuz altın kapsül GERİ GELİR (eski hâl)
+   dosya         : CryptoHighway/Components/LeaderBoard/RankUserScore.swift
+   kırdığı kural : Y2
+   beklenen      : 🔴 kırmızı (Y2)
+      --- a/CryptoHighway/Components/LeaderBoard/RankUserScore.swift
+      +++ b/CryptoHighway/Components/LeaderBoard/RankUserScore.swift
+      @@ -250,3 +250,7 @@
+                           if let identityTitle {
+      -                        UnvanMuhruKapsulu(unvan: identityTitle, kazanilmis: identityTitleEarned)
+      +                        Text(identityTitle)
+      +                            .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+      +                            .foregroundStyle(Color.inkOnAccent)
+      +                            .padding(.horizontal, normalizeWidth(4))
+      +                            .background(Capsule().fill(Color.brandGold))
+                           }
+   derlendi(parse): True · rc=1 · yanan yasa=['Y2', 'Y7']
+   sonuç         : ✅ nöbet KIRMIZI
+   ilk bulgu     : ✕ Y2 · `RankUserScore`ta KOŞULSUZ altın kapsül geri geldi — kazanılan ile satın alınan aynı görsel dili paylaşamaz.
+
+── MU3 köken kararı koda SABİTLENİR (kazanilmis: true)
+   dosya         : CryptoHighway/Components/LeaderBoard/RankUserScore.swift
+   kırdığı kural : Y2
+   beklenen      : 🔴 kırmızı (Y2)
+      --- a/CryptoHighway/Components/LeaderBoard/RankUserScore.swift
+      +++ b/CryptoHighway/Components/LeaderBoard/RankUserScore.swift
+      @@ -250,3 +250,3 @@
+                           if let identityTitle {
+      -                        UnvanMuhruKapsulu(unvan: identityTitle, kazanilmis: identityTitleEarned)
+      +                        UnvanMuhruKapsulu(unvan: identityTitle, kazanilmis: true)
+                           }
+   derlendi(parse): True · rc=1 · yanan yasa=['Y2']
+   sonuç         : ✅ nöbet KIRMIZI
+   ilk bulgu     : ✕ Y2 · `kazanilmis: true` SABİTİ — köken kararı koda park edilmiş; hüküm sunucunun, sabitin değil.
+
+── MU4 çağrı yeri sökülür — bileşen ÖLÜ İÇERİK olur
+   dosya         : CryptoHighway/Components/LeaderBoard/RankUserScore.swift
+   kırdığı kural : Y7
+   beklenen      : 🔴 kırmızı (Y7)
+      --- a/CryptoHighway/Components/LeaderBoard/RankUserScore.swift
+      +++ b/CryptoHighway/Components/LeaderBoard/RankUserScore.swift
+      @@ -249,5 +249,3 @@
+                           // 🔒 Nöbet: tools/numbers/unvan_muhru_guard.py
+      -                    if let identityTitle {
+      -                        UnvanMuhruKapsulu(unvan: identityTitle, kazanilmis: identityTitleEarned)
+      -                    }
+      +                    EmptyView()
+       
+   derlendi(parse): True · rc=1 · yanan yasa=['Y2', 'Y7']
+   sonuç         : ✅ nöbet KIRMIZI
+   ilk bulgu     : ✕ Y2 · unvan `UnvanMuhruKapsulu` üzerinden basılmıyor — iki dil tek yerde durmuyor.
+
+── MU5 mühür dosyası `origin` kafesine dokunur
+   dosya         : CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+   kırdığı kural : Y3
+   beklenen      : 🔴 kırmızı (Y3)
+      --- a/CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+      +++ b/CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+      @@ -111,2 +111,3 @@
+           let kazanilmis: Bool
+      +    let origin: String? = nil
+       
+   derlendi(parse): True · rc=1 · yanan yasa=['Y3']
+   sonuç         : ✅ nöbet KIRMIZI
+   ilk bulgu     : ✕ Y3 · mühür dosyası `\borigin\b` kelimesine dokunuyor — `origin` PARA GÜVENLİĞİ kafesidir, karışımda PURCHASE'a yapışır ve mührü ona bağlamak kanıtı SİLER.
+
+── MU6 mühürsüz sesli hâl SUÇLAR ("unsealed")
+   dosya         : CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+   kırdığı kural : Y5
+   beklenen      : 🔴 kırmızı (Y5)
+      --- a/CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+      +++ b/CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+      @@ -144,3 +144,3 @@
+           private var sesliEtiket: String {
+      -        kazanilmis ? "\(unvan), \(UnvanMuhruDili.damga)" : unvan
+      +        kazanilmis ? "\(unvan), \(UnvanMuhruDili.damga)" : "\(unvan), unsealed"
+           }
+   derlendi(parse): True · rc=1 · yanan yasa=['Y5']
+   sonuç         : ✅ nöbet KIRMIZI
+   ilk bulgu     : ✕ Y5 · mühürsüz sesli hâl çıplak unvan değil (`"\(unvan), unsealed"`) — ekranda görünmeyen bir suçlama seste de doğmaz.
+
+── MU7 kapıdan geçmeyen hareket (.easeInOut, RDLMotion'sız)
+   dosya         : CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+   kırdığı kural : Y6
+   beklenen      : 🔴 kırmızı (Y6)
+      --- a/CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+      +++ b/CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+      @@ -135,2 +135,3 @@
+               )
+      +        .animation(.easeInOut(duration: 0.3), value: kazanilmis)
+               .fixedSize()
+   derlendi(parse): True · rc=1 · yanan yasa=['Y6']
+   sonuç         : ✅ nöbet KIRMIZI
+   ilk bulgu     : ✕ Y6 · mühürde kapıdan geçmeyen hareket/çizim (`\.easeInOut\(`) — taban ölçümü yokken görsel maliyet EKLENMEZ (bütçe 8.33 ms).
+
+── MU8 liste kökeni satıra GEÇMEZ (alan çözülür, kullanılmaz)
+   dosya         : CryptoHighway/Components/LeaderBoard/LeaderBoardListView.swift
+   kırdığı kural : Y7
+   beklenen      : 🔴 kırmızı (Y7)
+      --- a/CryptoHighway/Components/LeaderBoard/LeaderBoardListView.swift
+      +++ b/CryptoHighway/Components/LeaderBoard/LeaderBoardListView.swift
+      @@ -170,3 +170,2 @@
+                                           // gelmezse `false` (kanıt uydurulmaz).
+      -                                    identityTitleEarned: row.identityTitleEarned == true,
+                                           vipTier: row.vipTier,
+   derlendi(parse): True · rc=1 · yanan yasa=['Y7']
+   sonuç         : ✅ nöbet KIRMIZI
+   ilk bulgu     : ✕ Y7 · liste satıra kökeni GEÇMİYOR — alan çözülüyor ama kullanılmıyor.
+
+── MK1 KONTROL — mühür glifi değişir (yasa yok)
+   dosya         : CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+   kırdığı kural : — (hiçbir yasa kırılmaz)
+   beklenen      : 🟢 yeşil KALIR
+      --- a/CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+      +++ b/CryptoHighway/Components/LeaderBoard/UnvanMuhru.swift
+      @@ -73,3 +73,3 @@
+           /// KAZANILMIŞ — mührün ŞEKLİ. Renkten bağımsız ikinci kanal.
+      -    static let kazanilmisGlif = "checkmark.seal.fill"
+      +    static let kazanilmisGlif = "checkmark.seal"
+       
+   derlendi(parse): True · rc=0 · yanan yasa=—
+   sonuç         : ✅ nöbet yeşil KALDI
+
+── MK2 KONTROL — YORUM eski hâli anlatır (yorum kodu taklit eder)
+   dosya         : CryptoHighway/Components/LeaderBoard/RankUserScore.swift
+   kırdığı kural : — (hiçbir yasa kırılmaz)
+   beklenen      : 🟢 yeşil KALIR
+      --- a/CryptoHighway/Components/LeaderBoard/RankUserScore.swift
+      +++ b/CryptoHighway/Components/LeaderBoard/RankUserScore.swift
+      @@ -249,2 +249,3 @@
+                           // 🔒 Nöbet: tools/numbers/unvan_muhru_guard.py
+      +                    // eski hâl: .background(Capsule().fill(Color.brandGold))
+                           if let identityTitle {
+   derlendi(parse): True · rc=0 · yanan yasa=—
+   sonuç         : ✅ nöbet yeşil KALDI
+
+M0 CANLI (kapanış)     → rc=0 ✅
+kopya silindi: /var/folders/kw/q8x2zq9x54j2sk4lkjtdwy_w0000gn/T/unvan-muhru-mutasyon-tepw3jqx
+
+✅ 8 mutasyon + 2 kontrol — hepsi beklendiği gibi; canlı ağaca dokunulmadı.

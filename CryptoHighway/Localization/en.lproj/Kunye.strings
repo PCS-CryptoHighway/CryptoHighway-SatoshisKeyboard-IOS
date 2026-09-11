@@ -1,0 +1,60 @@
+/* ═══ KÜNYE — ÜÇ BLOK / THE CARD IS A CONTRACT — EN KANONİK (2026-09-10) ═══
+   Envanter künyesinin üç bloğu: ① IN PLAY (ne yapar — SUNUCU dalından
+   türer, elle yazılmaz) · ② THE LADDER (basamak + sıradaki basamağın ŞARTI;
+   kilitli satır silinmez) · ③ IN HAND (kopya · yakılınca ne olur · set yeri).
+   ⚠ AYRI TABLO — gerekçe `SicilMetin.swift` künyesinde (Localizable.strings
+     üstünde ölçülmüş yazma çakışması, 2026-09-10). Aynı kural, sıfır çakışma.
+   ⚠ `kunye.mantra` bir DOKTRİN DAMGASIDIR — TR tablosunda da EN kalır.
+   ⚠ Bu dosya `KunyeMetin.enYedek` ile BİREBİR aynıdır — nöbet Y8 eşitler.
+   ⚠ Sayı bu dosyada YAZILMAZ: her %@ sunucunun önizlemesinden ya da
+     `TierConstants`/sunucu-çapalı sabitten gelir. Tek istisna "10 +" —
+     Omegatsu faz tabanı, `KunyeSunucuCapasi.fazTabani` ile aynı sayı. */
+/* [K] — doktrin damgası, TR'de de EN kalır. İşaret AYRI satırda: nöbetlerin ortak
+   `.strings` okuyucusu satır BAŞINDAN çıpalıdır; satır içi yorum kaydı ölü sayardı. */
+"kunye.mantra" = "A CARD IS A CONTRACT. EVERY LINE HAS A WORKING BRANCH BEHIND IT.";
+"kunye.block.play" = "IN PLAY";
+"kunye.block.ladder" = "THE LADDER";
+"kunye.block.hand" = "IN HAND";
+"kunye.effect.ATACK_MASTER" = "+%@ combo on every strike while worn.";
+"kunye.effect.APS_MASTER" = "Up to %@ APS a second count, each one paying a full extra strike.";
+"kunye.effect.OMEGATSU_MASTER" = "×%@ on every strike inside the Omegatsu phase.";
+"kunye.effect.FIRE_MASTER" = "Flame stacks cap at %@. Ten APS lights one; Ultimate spends them all.";
+"kunye.effect.PRISM_REFRACTOR" = "Omegatsu phase multiplier 10 + %@ = ×%@.";
+"kunye.effect.ULTIMATE_MASTER" = "+%@%% P1X on every Ultimate payout.";
+"kunye.effect.KEYBOARD" = "×%@ leverage on every Terminal position. This level sets it; nothing else does.";
+"kunye.effect.REFINE_MASTER" = "Opens the Reforge for every item at %@ or below. Exempt from its own gate.";
+/* Nötr seviye (toplamsal 0 / çarpımsal 1): sıfır bir stat gibi basılmaz — ZeroLaw, dürüst eksiklik. */
+"kunye.effect.zero" = "NOTHING YET AT THIS LEVEL. THE REFORGE IS THE ONLY WAY UP.";
+"kunye.effect.none" = "CARRIES NO STAT — WORN, NOT WIELDED.";
+"kunye.effect.consumable" = "NO STAT — SPENT IN THE REFORGE, NOT WORN.";
+"kunye.ladder.range" = "+0 → +%@";
+/* [K] — tier damgası ("MAX" merdivenin tepesi), çevrilmez. */
+"kunye.ladder.range.max" = "MAX";
+"kunye.ladder.state.here" = "HERE";
+"kunye.ladder.state.climbed" = "CLIMBED";
+"kunye.ladder.state.after" = "AFTER %@";
+/* Reforge yolu OLMAYAN eşyanın kilitli basamağı: dilim sunucu REWARD_TABLE'dan; "a piece" — hangi ad geleceği seçilmez. */
+"kunye.ladder.state.rank.one" = "RANK %@ LANDS A PIECE";
+"kunye.ladder.state.rank.band" = "RANK %@–%@ LANDS A PIECE";
+"kunye.ladder.consumable" = "NO LADDER. SPENT IN THE REFORGE, NOT CLIMBED.";
+"kunye.ladder.next" = "NEXT · %@";
+"kunye.ladder.cost" = "%@ P1X · %@ GOLD · BASE %@%%";
+"kunye.ladder.copy.scroll" = "Burns a %@ copy. A Copy Scroll can stand in for it.";
+"kunye.ladder.copy.crossing" = "Burns a %@ copy. No scroll covers this crossing.";
+"kunye.ladder.copy.tier" = "Burns a %@ copy, or one at %@ for +%@ on the roll.";
+"kunye.ladder.hundred" = "Same level +%@, five Boost Scrolls +%@: the hundred is always within reach.";
+"kunye.ladder.gate" = "Needs your RefineMaster at %@ or above.";
+"kunye.ladder.max" = "MAX. The ladder ends here; the Reforge refuses before it takes a P1X.";
+"kunye.ladder.noPath" = "The Reforge does not take this name. Its rung is where it was earned.";
+"kunye.ladder.reading" = "READING THE REFORGE";
+"kunye.ladder.silent" = "THE REFORGE DID NOT ANSWER. NOTHING IS GUESSED HERE.";
+"kunye.hand.free.all" = "×%@ · ALL FREE";
+"kunye.hand.free.some" = "×%@ FREE OF ×%@ · %@ LISTED ON THE TERMINAL";
+"kunye.hand.burn.material" = "Burns only into its own name. At the target's level: +%@ on the roll.";
+"kunye.hand.burn.spent" = "Spent in the Reforge. Cost, not material.";
+"kunye.hand.burn.none" = "Not burned. The Reforge does not take this name.";
+"kunye.hand.set" = "%@ · %@/%@ HELD";
+"kunye.hand.set.none" = "NO SET · STANDS ALONE";
+/* KANAL — kanalsız içerik yok. Adlar `KokenKanali.ad` sözlüğüyle aynı (LFA DROP · LEADERBOARD); tier söylenmez. */
+"kunye.hand.more" = "MORE OF THESE FALL IN LFA DROP AND GO TO THE LEADERBOARD'S TOP 25 EACH DAY.";
+"kunye.hand.more.consumable" = "MORE OF THESE FALL AT BASIC IN LFA DROP AND GO TO LEADERBOARD RANKS 26–100.";

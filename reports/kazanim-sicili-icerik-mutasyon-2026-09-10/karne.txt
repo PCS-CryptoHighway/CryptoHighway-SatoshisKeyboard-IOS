@@ -1,0 +1,13 @@
+M1 lore satırı kanalını kaybetti	Y1	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y1 KANALSIZ DİZE (EN): "sicil.lore.drop" = "A closed chain buys a roll, not a piece. The long 
+M2 kanal rolü sunucuda yok (EARNED_SEASON)	Y2	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y2 ROL YOK: EARNED_EVENT → src/features/reward/early-user-reward.service.ts `'EARNED',\s*'EARN
+M3 yaldız eşiği pakette 30 oldu	Y3	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y3 YALDIZ EŞİĞİ AYRIŞTI: sunucu=25 paket=30
+M4 garanti combo görev metninin yuvarlamasına döndü	Y3	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y3 TÜRETİLEN AYRIŞTI: garanti_combo hesap=890261 paket=890330
+M5 referans adı lore'a sızdı	Y5	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y5 IP SIZDI (EN ProofShelf.en.strings.pending): “Glory Prize”
+M6 sahte aciliyet TR'ye girdi	Y6	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y6 SAHTE ACİLİYET: TR sicil.lore.empty → “son şans”
+M7 TR bekleyen bir anahtarını kaybetti	Y7	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y7 PARİTE KIRIK: EN⊕TR = ['sicil.lore.gild', 'sicil.lore.gild.x']
+M8 ölçülmemiş ms iddiası yazıldı	Y8	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y8 ÖLÇÜLMEMİŞ MS: hareket.ms_iddiasi=0.4 ama olcum_kaniti diskte yok — 'muhtemelen ucuz' yasak
+M9 raf abonelik kapısı arkasına kondu (gölge)	Y9	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y9 RAF KAPI ARKASINDA: KazanimSiciliView.swift → `isPremium` — boş rafı saklamak hedefi gizlem
+M10 yüzey ölü anahtara başvurdu (gölge)	Y4	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y4 ÖLÜ ANAHTAR: KazanimIzi.swift → "sicil.gate.play" şurada YOK: ['EN', 'TR', 'enYedek'] — ekr
+M11 paket md canlı tabloyu yanlış alıntıladı	Y10	beklenen=KIRMIZI	sonuc=KIRMIZI	derlendi=True	tek-yasa=True	Y10 AYNA ÇATLADI (EN): `sicil.empty.title` md=“NOTHING HERE YET” canlı=“NOTHING EARNED YET”
+KONTROL-1 JSON'a not alanı eklendi	—	beklenen=YESIL	sonuc=YESIL	derlendi=True	tek-yasa=True	—
+KONTROL-2 EN bekleyene YORUM içinde referans adı	—	beklenen=YESIL	sonuc=YESIL	derlendi=True	tek-yasa=True	—

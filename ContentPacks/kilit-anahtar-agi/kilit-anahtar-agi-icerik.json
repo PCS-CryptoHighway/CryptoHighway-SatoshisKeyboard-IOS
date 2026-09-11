@@ -1,0 +1,366 @@
+{
+  "kimlik": "kilit-anahtar-agi",
+  "ad_EN": "THE WAY IN",
+  "ad_TR_baslik": "GİRİŞ YOLU",
+  "tur": "yeni-sistem",
+  "hat": "21.6",
+  "tarih": "2026-09-11",
+  "satilir_mi": false,
+  "tek_kaynak": "ContentPacks/kilit-anahtar-agi/kilit-anahtar-agi-icerik.json",
+  "ilke": "Bir sistemdeki ilerleme başka bir sistemin AÇIK YAZILI anahtarıdır. Kilit gizlenemez: koşul da ilerleme de kapının üstünde yazılıdır.",
+  "mantra": {
+    "anahtar": "wayin.mantra",
+    "EN": "Every door says what opens it. — The Reader",
+    "muhurlu_K": true,
+    "not": "[K] — iki dilde AYNEN; doktrin damgası çevrilmez."
+  },
+  "kural_satirlari": [
+    {
+      "anahtar": "wayin.rule.time",
+      "EN": "No lock here is shortened by time. Nothing here counts down.",
+      "TR": "Buradaki hiçbir kilit süreyle kısalmaz. Burada hiçbir şey geri saymaz.",
+      "dayanak": "İki kapının hiçbir yerinde süre/hızlandırıcı yok; ölçüldü: deployment.service.ts KEYBOARD_REQUIRED dalı ve v3-badge REQUIRED_ITEMS sayımı zamana bakmaz."
+    },
+    {
+      "anahtar": "wayin.rule.copy",
+      "EN": "Earned or delivered, a key opens the same door. Only the earned one is gold.",
+      "TR": "Kazanılmış da olsa teslim edilmiş de olsa anahtar aynı kapıyı açar. Yalnız kazanılmış olan altındır.",
+      "dayanak": "KEYBOARD abonelik kademesiyle de geliyor (tier-grant.config.ts ALL_FUNCTION_EQUIPMENT_CODES). Bu bir istisna talebi değil, mevcut gerçeğin ifşasıdır: metin 'yalnız oynayarak kazanılır' DİYEMEZ; ayrımı GÖRSEL DİL taşır."
+    },
+    {
+      "anahtar": "wayin.rule.read",
+      "EN": "A key you cannot hold yet is still written down.",
+      "TR": "Henüz tutamadığın anahtar bile yazılıdır.",
+      "dayanak": "Zorluk gizlenemez (T10). Referansın 'Coming Soon' boş slotu ve koşulsuz kilitli düğümü alınmadı."
+    }
+  ],
+  "lore": {
+    "anahtar": "wayin.lore",
+    "EN": "A door you cannot read is not difficulty; it is noise. Difficulty is a door whose key is written on it in plain letters and still takes you days. Read the key. Count the steps. Then decide whether you want what is behind it — that decision is the training.",
+    "TR": "Okuyamadığın kapı zorluk değildir, gürültüdür. Zorluk, anahtarı üstünde açık harflerle yazılı olan ve yine de günlerini alan kapıdır. Anahtarı oku. Adımları say. Sonra arkasındakini isteyip istemediğine karar ver — antrenman o karardır."
+  },
+  "kapilar": [
+    {
+      "id": "kapi.ucuncu_yuva",
+      "ad_EN": "THE THIRD SLOT",
+      "ad_TR": "ÜÇÜNCÜ YUVA",
+      "anahtar_EN": "Equip %d LFA items. Any LFA item counts.",
+      "anahtar_TR": "%d LFA eşyası tak. Her LFA eşyası sayılır.",
+      "anahtar_kodu": null,
+      "acilan_EN": "The set badge and its passive.",
+      "acilan_TR": "Set rozeti ve pasifi.",
+      "acilan_sinifi": "kapasite",
+      "kural_tipi": "sayim",
+      "esik": 3,
+      "esik_kaynagi": "src/features/v3-badge/badge.service.ts SEMBOL REQUIRED_ITEMS",
+      "sayac_kaynagi": "/lfa/badge → equippedCount (src/features/lfa/badge/badge.service.ts)",
+      "kanal": "lfa-dusus",
+      "kanallar": [
+        "lfa-dusus",
+        "gunluk-gorev",
+        "kervan-tezgahi",
+        "ilk-10k-odulu"
+      ],
+      "yuzey": "ActivityView → LFABadgeSection",
+      "bos_durum_kaynagi": "ZeroLaw.toTarget",
+      "ilerleme_cubugu": true,
+      "ilerleme_birimi": "takili_esya",
+      "gorsel_dil": {
+        "kazanilmis": "brandGold",
+        "teslim_edilmis": "kervanAltini",
+        "kilitli": "brandMuted"
+      },
+      "olcum_notu": "CANLI KURAL SAYIMDIR. badge.blueprint.ts BADGE_SETS üçlüsü (FIRE_MASTER+APS_MASTER+OMEGATSU_MASTER) çalışma zamanında okunmaz — ölü defter; ekranda koşul diye yazılamaz."
+    },
+    {
+      "id": "kapi.terminal",
+      "ad_EN": "THE TERMINAL DOOR",
+      "ad_TR": "TERMİNAL KAPISI",
+      "anahtar_EN": "A Keyboard equipped in the Crypto slot.",
+      "anahtar_TR": "Crypto yuvasına takılı bir Keyboard.",
+      "anahtar_kodu": "KEYBOARD",
+      "acilan_EN": "Positions in the Terminal.",
+      "acilan_TR": "Terminal'de pozisyon açmak.",
+      "acilan_sinifi": "tezgah-kalitesi",
+      "kural_tipi": "takili_mi",
+      "esik": 1,
+      "esik_kaynagi": "src/features/leverage/deployment/deployment.service.ts SEMBOL KEYBOARD_ITEM_CODE",
+      "sayac_kaynagi": "userItemEquipment (gameSlug='crypto') — 403 KEYBOARD_REQUIRED aynı satırdan doğar",
+      "kanal": "kervan-tezgahi",
+      "kanallar": [
+        "kervan-tezgahi",
+        "gunluk-gorev",
+        "ilk-10k-odulu",
+        "abonelik-teslimi"
+      ],
+      "yuzey": "Market / Terminal girişi — duvara ÇARPMADAN önce",
+      "bos_durum_kaynagi": "ZeroLaw.notYet",
+      "ilerleme_cubugu": true,
+      "ilerleme_birimi": "sahiplik_ve_takili",
+      "fiyat_gold": 30,
+      "fiyat_kaynagi": "src/features/marketplace/vendor/vendor-liquidity.config.ts SEMBOL GOLD_PRICES.KEYBOARD",
+      "gorsel_dil": {
+        "kazanilmis": "brandGold",
+        "teslim_edilmis": "kervanAltini",
+        "kilitli": "brandMuted"
+      },
+      "olcum_notu": "İKİ ADIM: sahip olmak yetmez, Crypto yuvasına TAKILI olmak gerekir (resolveKeyboardMultiplier findFirst). Bugün oyuncu bunu ancak 403 duvarına çarpınca öğreniyor."
+    }
+  ],
+  "agin_kenarlari": [
+    {
+      "id": "kenar.omegatsu-dusus",
+      "nereden": "LFA Omegatsu",
+      "nereye": "eşya (olası anahtar)",
+      "kanal": "lfa-dusus",
+      "kanit_dosya": "src/features/lfa/lfa.socket.ts",
+      "kanit_rol": "resolveDrop\\(\\s*userId\\s*,\\s*dropTier\\s*\\)"
+    },
+    {
+      "id": "kenar.omegatsu-gorev",
+      "nereden": "LFA Omegatsu",
+      "nereye": "günlük görev sayacı → Gold",
+      "kanal": "gunluk-gorev",
+      "kanit_dosya": "src/features/lfa/lfa.socket.ts",
+      "kanit_rol": "tickQuest\\(\\s*userId\\s*,\\s*['\"]OMEGATSU_COMPLETE['\"]\\s*\\)"
+    },
+    {
+      "id": "kenar.dusus-gorev",
+      "nereden": "LFA düşüşü",
+      "nereye": "günlük görev sayacı → Gold",
+      "kanal": "gunluk-gorev",
+      "kanit_dosya": "src/features/lfa/lfa.socket.ts",
+      "kanit_rol": "tickQuest\\(\\s*userId\\s*,\\s*['\"]LFA_DROP['\"]\\s*\\)"
+    },
+    {
+      "id": "kenar.terminal-gorev",
+      "nereden": "Terminal işlemi",
+      "nereye": "günlük görev sayacı → Gold",
+      "kanal": "gunluk-gorev",
+      "kanit_dosya": "src/features/marketplace/deployment/market.deployment.service.ts",
+      "kanit_rol": "tickQuest\\([^)]*['\"]TRADE_COMPLETE['\"]",
+      "uyari": "Bu dosya bu turda BAŞKA bir ajanın elinde (git status: M). Yalnız OKUNDU."
+    },
+    {
+      "id": "kenar.gold-kervan",
+      "nereden": "Gold",
+      "nereye": "Kervan tezgâhında listelenen anahtar",
+      "kanal": "kervan-tezgahi",
+      "kanit_dosya": "src/features/marketplace/vendor/vendor-liquidity.config.ts",
+      "kanit_rol": "KEYBOARD:\\s*\\d+"
+    },
+    {
+      "id": "kenar.anahtar-kapi",
+      "nereden": "takılı anahtar",
+      "nereye": "kapı açılır",
+      "kanal": "lfa-dusus",
+      "kanit_dosya": "src/features/v3-badge/badge.service.ts",
+      "kanit_rol": "setComplete\\s*=\\s*equippedItems\\.length\\s*>=\\s*REQUIRED_ITEMS"
+    }
+  ],
+  "kanal_kaniti": {
+    "lfa-dusus": {
+      "dosya": "src/features/lfa/lfa.drop.ts",
+      "rol": "origin:\\s*'EARNED',\\s*acquisition:\\s*'EARNED_DROP'"
+    },
+    "gunluk-gorev": {
+      "dosya": "src/features/quest/quest.katalogu.ts",
+      "rol": "code:\\s*'daily_omegatsu_1'"
+    },
+    "kervan-tezgahi": {
+      "dosya": "src/features/marketplace/vendor/vendor-liquidity.config.ts",
+      "rol": "export const GOLD_PRICES"
+    },
+    "ilk-10k-odulu": {
+      "dosya": "src/features/reward/early-user-reward.service.ts",
+      "rol": "EARLY_USER_REWARD_ITEMS\\s*=\\s*\\[[^\\]]*'KEYBOARD'"
+    },
+    "abonelik-teslimi": {
+      "dosya": "src/features/subscription/grant/tier-grant.config.ts",
+      "rol": "ALL_FUNCTION_EQUIPMENT_CODES\\s*=\\s*\\[[^\\]]*'KEYBOARD'"
+    }
+  },
+  "gorev_serisi": {
+    "kanal": "gunluk-gorev",
+    "kaynak": "src/features/quest/quest.katalogu.ts",
+    "satirlar": [
+      {
+        "kod": "daily_omegatsu_1",
+        "hedef": 1,
+        "gold": 150
+      },
+      {
+        "kod": "daily_drop_1",
+        "hedef": 1,
+        "gold": 200
+      },
+      {
+        "kod": "daily_trade_1",
+        "hedef": 1,
+        "gold": 150
+      }
+    ],
+    "hukum": "Terminal kapısı (30 Gold) günün İLK zinciriyle kapanır: 150 > 30."
+  },
+  "ilerleme_yasasi": {
+    "cubuk_neyi_gosterir": [
+      "takili_esya",
+      "sahiplik_ve_takili",
+      "gold"
+    ],
+    "cubuk_asla_gostermez": [
+      "dusus_sansi",
+      "olasilik",
+      "sure",
+      "tahmini_seans"
+    ],
+    "gerekce": "Belirli bir master'ın düşme şansı ≈ %0,002 / Omegatsu (BASE_DROP_RATES yüzde; tiered toplam %0,1108; havuz ≈53 kalem, lfa.drop.ts resolveTieredDrop düzgün dağılım). Böyle bir sayıyı çubuk diye göstermek SAHTE İLERLEMEDİR. Rozet setinin gerçek eğrisi düşüş değil GOLD'dur.",
+    "sifir_hali": "Sayaç 0 iken rakam BASILMAZ: ZeroLaw kelimesi yazılır (toTarget / notYet). Doktrin 2. Kural — SIFIR YOK."
+  },
+  "hareket": {
+    "durum": "PARK-OLCUM",
+    "kare_butcesi_ms": null,
+    "kare_butcesi_gerekce": "Bu oturumda cihazda ölçüm yapılmadı; bir ms UYDURULMAZ. Taban zaten KIRMIZI (karne/perf-taban-2026-08-22/OLCUM.md · build 360 · min fps 107, kapı ≥110 ✗ · hitch 14,5 ms/s, kapı ≤5 ✗) ⇒ ölçülmemiş maliyet EKLENMEZ.",
+    "surekli_maliyet_ms": 0,
+    "surekli_maliyet_gerekce": "Timer yok · TimelineView yok · Canvas yok · repeatForever yok · canlı abonelik yok. Satırlar veriden tek seferde doğar.",
+    "anlar": [
+      {
+        "an": "kapı satırlarının varışı",
+        "rdl_yolu": "RDLMotion.reveal",
+        "cagri": "RDLMotion.akici(.reveal)",
+        "travel": true,
+        "ozellik": "opacity · offset 6pt",
+        "kademe": "RDLMotion.staggerDelay(i) — tavan 0.035 × 6 = 210 ms",
+        "reduce_motion": "honest kapısı 120 ms çapraz-geçişe indirir; offset SIFIRLANIR. Görünen şey boşluk değil — aynı kapı satırları, tam opaklıkta, tam metinle.",
+        "yasam_dongusu": "tek-atış"
+      },
+      {
+        "an": "kilitli → açık geçişi",
+        "rdl_yolu": "RDLMotion.state",
+        "cagri": "RDLMotion.honest(.state, travel: false)",
+        "travel": false,
+        "ozellik": "opacity · saturation · token değişimi",
+        "reduce_motion": "honest kapısı DOKUNMAZ (travel:false) — satır anında ve tam renkli.",
+        "yasam_dongusu": "tek-atış, yalnız yenilemede"
+      },
+      {
+        "an": "kapı açılma ANI (tören)",
+        "rdl_yolu": "yok",
+        "cagri": "yok",
+        "travel": false,
+        "ozellik": "yok",
+        "reduce_motion": "yok",
+        "yasam_dongusu": "BAĞLANMAZ"
+      }
+    ],
+    "repeatForever": false,
+    "onDisappear_iddiasi": false,
+    "onDisappear_gerekce": "repeatForever YOK ⇒ durdurma iddiası da YOK. Olmayan döngüyü durdurma taklidi bir yalandır.",
+    "toren_sayisi": 0,
+    "kutlama": "BAĞLANMAZ — kapının açıldığı AN başka hatların tetiğinde (LFA drop · Omegatsu kartı · paket teslimi). Ağ bir HARİTADIR, tören değil; sonradan bakılan yerde kutlama patlatmak izole ses = gürültüdür.",
+    "tap_zone": "dokunulmaz — LFA donuk, ağ LFA'nın ETRAFINDA."
+  },
+  "ux": {
+    "yuzeyler": [
+      {
+        "kapi": "kapi.ucuncu_yuva",
+        "yuzey": "ActivityView → LFABadgeSection'ın hemen altı",
+        "dokunus": 1,
+        "yeni_ekran": false
+      },
+      {
+        "kapi": "kapi.terminal",
+        "yuzey": "Market / Terminal girişi — 403 duvarından ÖNCE",
+        "dokunus": 1,
+        "yeni_ekran": false
+      }
+    ],
+    "min_hedef_pt": 44,
+    "voiceover_trait": "isButton",
+    "a11y_etiketi": "wayin.a11y.locked / wayin.a11y.open — ad + durum + ANAHTAR + ilerleme",
+    "a11y_ipucu": "wayin.a11y.hint — dokunuş anahtarın kazanıldığı ekrana gider",
+    "bos_durum": "Kilitli satır GİZLENMEZ. Sayaç 0 iken ZeroLaw kelimesi (TO 3 / NOT YET) basılır; satır aynı punto, aynı yükseklik.",
+    "kilitli_okunakliligi": "Kilitli satırın metin boyutu açık satırla AYNIDIR; kilit soluklaştırılarak okunmaz hâle getirilemez (zorluk gizlenemez).",
+    "sahte_aciliyet": false,
+    "geri_sayim": false,
+    "gorsel_dil_ayrimi": {
+      "kazanilmis": "Color.brandGold (FFD700) — yalnız origin EARNED / acquisition EARNED_DROP izi taşıyan kopya",
+      "satin_alinan_veya_teslim": "Color.kervanAltini (FACC15) — Color.swift'in kendi cümlesi: 'brandGold ASLA … bu SATIN ALINABİLİR tarafın sarısıdır'",
+      "kilitli": "Color.brandMuted (94A3B8)"
+    }
+  },
+  "dizeler": {
+    "en": "ContentPacks/kilit-anahtar-agi/KeyNetwork.en.strings.pending",
+    "tr": "ContentPacks/kilit-anahtar-agi/KeyNetwork.tr.strings.pending",
+    "anahtarlar": [
+      "wayin.title",
+      "wayin.lede",
+      "wayin.key.label",
+      "wayin.opens.label",
+      "wayin.count",
+      "wayin.state.locked",
+      "wayin.state.open",
+      "wayin.origin.earned",
+      "wayin.origin.delivered",
+      "wayin.rule.time",
+      "wayin.rule.copy",
+      "wayin.rule.read",
+      "wayin.mantra",
+      "wayin.lore",
+      "wayin.gate.slot.title",
+      "wayin.gate.slot.key",
+      "wayin.gate.slot.opens",
+      "wayin.gate.slot.how",
+      "wayin.gate.terminal.title",
+      "wayin.gate.terminal.key",
+      "wayin.gate.terminal.opens",
+      "wayin.gate.terminal.how",
+      "wayin.a11y.locked",
+      "wayin.a11y.open",
+      "wayin.a11y.hint"
+    ]
+  },
+  "kopyalanmayanlar": [
+    {
+      "referans": "Growth Gift Pack — karakter 'grade' koşulunu paketle geçmek (IMG_3294)",
+      "almadik": "Hiçbir kapı paketle geçilmez. Kilidin kısayolu RAFTA DURMAZ.",
+      "niye": "Zorluk satılamaz (T10): bekçiyi parayla söktürmek, kazanımın değerini yok eder."
+    },
+    {
+      "referans": "Mastery basamaklarının abonelikle alınması (IMG_3280-3290)",
+      "almadik": "Basamak satılmaz; ağ yalnız zaten kazanılmış ilerlemeleri bağlar.",
+      "niye": "pay-to-win yapısal imkânsız."
+    },
+    {
+      "referans": "'Speed-Up Items' sekmesi ve 24h hızlandırıcılar (IMG_3241)",
+      "almadik": "Süre satılmaz; hiçbir kilidin ZAMAN yarısı yoktur.",
+      "niye": "Bekleme-satın-alma anayasa reddi; 'erteleme kolaylığı satılamaz'."
+    },
+    {
+      "referans": "'Coming Soon' boş slot (IMG_3450) ve koşulu yazmayan kilitli düğümler",
+      "almadik": "Kilit gizlenemez: koşul ve ilerleme ÖNDEN yazılıdır.",
+      "niye": "Zorluk açıklanır — görünmeyen bekçi korumaz, yalnız yıldırır (T10)."
+    },
+    {
+      "referans": "Referansın özel adları · ikonografisi · düğüm ağacı estetiği",
+      "almadik": "Tek bir özel isim, şehir, hamle adı ya da glif taşınmadı.",
+      "niye": "Kopyalama değil ilke-çıkarma: alınan şey MEKANİZMA (ilerleme → anahtar → kapı), IP değil."
+    },
+    {
+      "referans": "Yeni bir kilit icat etmek (giriş kotası / enerji kapısı)",
+      "almadik": "Yeni kilit YOK. Ağ yalnız BUGÜN CANLI iki kapıyı çizer.",
+      "niye": "LFA mekaniği DONUK; ağ LFA'nın etrafında kurulur, içine değil."
+    }
+  ],
+  "kapsam_disi": [
+    {
+      "kalem": "MineRift TIER_2 / TIER_3 odaları",
+      "sebep": "PHOTON_ENABLED prod'da KAPALI (photon.route.ts PHOTON_FLAG → 404). Motor çalışıyor ama oyuncuya 404. Bugün o kapıyı çizmek, açıldığı gün tamamlanamayacak bir vaat olurdu.",
+      "kanit": "src/features/photon/photon.route.ts SEMBOL PHOTON_FLAG · DURUM.md K-15(c) ✅ KAPALI"
+    },
+    {
+      "kalem": "Reforge bedel/getiri ekranları · Boost Scroll metinleri · teklif rayı",
+      "sebep": "Bu tur BAŞKA AJANDA (çakışma listesi). Ağ bu yüzeylere DOKUNMAZ."
+    }
+  ]
+}

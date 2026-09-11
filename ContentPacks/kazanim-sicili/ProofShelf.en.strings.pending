@@ -1,0 +1,37 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PROOF SHELF — bekleyen dize bloğu (EN)  ·  2026-09-10
+   Kaynak (tek gerçek): ContentPacks/kazanim-sicili/kazanim-sicili-icerik.json
+   Nöbet : tools/numbers/kazanim_sicili_icerik_guard.py
+
+   ⚠ NİYE .pending: rafın CANLI tablosu (Localization/{en,tr}.lproj/Sicil.strings)
+   bu dakikalarda kardeş hattın elinde (2026-09-10 23:21-23:28 ikinci kesim);
+   başka hattın elindeki dosyaya satır koymak o satırı sessizce kaybetmenin en
+   kısa yoludur. Sahibi olan tur bu bloğu Sicil.strings'e OLDUĞU GİBİ append
+   eder ve SicilMetin.enYedek'e aynı anahtarları ekler (kardeş nöbet Y6 aynayı
+   eşitler). Bu blok yüzeye montaj edilene kadar hiçbir ekran okumaz — ölü dize
+   değil, BEKLEYEN dize; sahibi belli.
+
+   ⚠ KANAL: her satır bir kazanım kanalı taşır (satır başı yorum). Kanalsız
+   satır nöbetten GEÇMEZ (Y1). Küme kapalı: LFA_DROP · EARNED_RANK ·
+   EARNED_EVENT · YALDIZ — dördü CANLI ve bayraksız (Y2 rolüyle ölçer).
+
+   ⚠ [K] satırı DOKTRİN DAMGASIDIR — TR dosyasında da AYNEN EN kalır (Y7).
+   ⚠ Geri sayım / son şans / sakinleştirme sözlüğü YASAK (Y6).
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── LORE — raf başlığının altı ── */
+/* kanal: LFA_DROP */ "sicil.lore" = "The shelf was not built to be looked at. It was built to be written on, and only one hand can write on it: the one that stayed. Every line here was paid for before it was recorded — a chain closed, a board held when the day closed, a door walked through once. What you buy goes to your inventory. What you earn comes here.";
+
+/* ── LORE — kaide başına, kural satırının altı ── */
+/* kanal: LFA_DROP */ "sicil.lore.drop" = "A closed chain buys a roll, not a piece. The longer the chain, the heavier the roll. When the piece finally falls, that was not luck being kind — that was the chain you kept.";
+/* kanal: EARNED_RANK */ "sicil.lore.rank" = "The board does not remember what you meant to do. It remembers where you stood when the day closed. The line is written the next morning, by the clock, and no hand can bring it sooner.";
+/* kanal: EARNED_EVENT */ "sicil.lore.event" = "Ten thousand seats, written once, at the door. There is no second door. If your line is here, you were early; if it is not, you were not — and the shelf will not pretend otherwise.";
+
+/* ── LORE — kayıt perdesi yaldız bloğu ── */
+/* kanal: YALDIZ */ "sicil.lore.gild" = "Gilding is not given for owning a piece. It is given for wearing it through twenty-five closed chains. Take it off and the count stops. Nothing you can buy moves that number.";
+
+/* ── BOŞ RAF — üç kaide de boşken (koltuklar dolduktan sonraki oyuncu) ── */
+/* kanal: LFA_DROP */ "sicil.lore.empty" = "The pedestals are lit and the rules are written. That is the whole offer. No line here is for sale, no line runs on a clock, and no line is hidden from you. Go and earn one.";
+
+/* ── MANTRA ADAYI — yaldız bloğunun altı · doktrin damgası ── */
+/* [K] kanal: YALDIZ */ "sicil.mantra.gild" = "WORN THROUGH. NOT PAID FOR.";

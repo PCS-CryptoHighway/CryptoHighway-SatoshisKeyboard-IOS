@@ -1,0 +1,68 @@
+KANIT KOZMETİKLERİ — MUTASYON KARNESİ · 2026-09-10
+nöbet: tools/numbers/kanit_kozmetikleri_guard.py
+yedek: karne/kanit-kozmetikleri/yedek (9 dosya, koşudan önce, birebir)
+yöntem: her mutasyon geçici GÖLGE kopyada; canlı ağaca dokunulmaz; Swift mutasyonu `swiftc -parse`
+==============================================================================
+M0   gölge ağaç · rc=0 · YEŞİL
+     ✅ KANIT KOZMETİKLERİ — 12 yasa yeşil · anahtar EN 35/TR 35 · 3 kanal sunucuda doğrulandı · brandGold 4 isabet, hepsi kanıt bildiriminde
+M1   🔴 KIRMIZI (beklenen) · TEK YASA · bekle=Y1 · parse OK
+     kırdığı kural: yaldız rafının kanal kaynağı sunucuda OLMAYAN bir dosyaya çevrilir — raf kanalsız kalır
+     🔴 Y1 KANAL · `.yaldiz` → src/features/sezon/sezon.dilimi.ts sunucuda BULUNAMADI (ölü kanal)
+     ✕ KANIT KOZMETİKLERİ — 1 ihlal
+M2   🔴 KIRMIZI (beklenen) · TEK YASA · bekle=Y3 · parse OK
+     kırdığı kural: kilitli karonun kesik çizgisi brandGold olur — hedef, kanıt rengini giyer
+     🔴 Y3 ALTIN · `brandGold` kanıt DIŞI bir bildirimde: `kilitliKaro` (satır 298). İzinli: acikZemin, kanitCipi
+     🔴 Y3 ALTIN · `kilitliKaro` gövdesinde `brandGold` — kilit/elde kanıt dilini giydi
+     ✕ KANIT KOZMETİKLERİ — 2 ihlal
+M3   🔴 KIRMIZI (beklenen) · TEK YASA · bekle=Y2 · parse OK
+     kırdığı kural: yaldız eşiği koddan koparılıp literal 25 yazılır — sunucu eşiği değişince ekran yalan söyler
+     🔴 Y2 EŞİK · yaldız eşiği `IdentityAppearanceSlot.ustaEsik`ten okunmuyor
+     🔴 Y2 EŞİK · yüzey gövdesinde çıplak eşik literali `25` (satır 469) — eşik metne/koda gömülmüş
+     ✕ KANIT KOZMETİKLERİ — 2 ihlal
+M4   🔴 KIRMIZI (beklenen) · TEK YASA · bekle=Y5 · parse OK
+     kırdığı kural: mühür kuralına 'last chance' girer (EN + yedek birlikte, ayna bozulmadan)
+     🔴 Y5 ACELE · EN/kanit.rule.seal sahte aciliyet dili: 'last chance'
+     ✕ KANIT KOZMETİKLERİ — 1 ihlal
+M5   🔴 KIRMIZI (beklenen) · TEK YASA · bekle=Y7 · parse OK
+     kırdığı kural: varış animasyonu RDL kapısının dışına taşınır — Reduce Motion sözü tutulmaz
+     🔴 Y7 HAREKET · yüzeyte ham süreli `.animation(.easeInOut(` ×1 — RDL kapısı dışında
+     🔴 Y7 HAREKET · VAKUM: yüzeyde `RDLMotion.honest` yok — hareket kapısı sökülmüş
+     ✕ KANIT KOZMETİKLERİ — 2 ihlal
+M6   🔴 KIRMIZI (beklenen) · TEK YASA · bekle=Y8 · parse OK
+     kırdığı kural: rota sayfayı kurmaz — derlenir, kimse ulaşamaz, raf ölü içerik olur
+     🔴 Y8 ÖLÜ RAF · rota `.kanitKozmetikleri` için sayfayı KURMUYOR
+     ✕ KANIT KOZMETİKLERİ — 1 ihlal
+M7   🔴 KIRMIZI (beklenen) · TEK YASA · bekle=Y6 · parse OK
+     kırdığı kural: yüzey kilitli karoları süzer — hedef gizlenir
+     🔴 Y6 KİLİT · yüzey karoları DURUMA göre süzüyor — kilitli karo gizlenmiş
+     ✕ KANIT KOZMETİKLERİ — 1 ihlal
+M8   🔴 KIRMIZI (beklenen) · TEK YASA · bekle=Y4 · parse OK
+     kırdığı kural: kilitli kapı metnine Gold bedeli girer — eşik fiyata döner
+     🔴 Y4 PARA · TR/kanit.gate.forge satış dili taşıyor: 'gold'
+     ✕ KANIT KOZMETİKLERİ — 1 ihlal
+M9   🔴 KIRMIZI (beklenen) · TEK YASA · bekle=Y9 · parse OK
+     kırdığı kural: yedek EN gövdesi tablodan ayrışır — iki gerçek doğar
+     🔴 Y9 AYNA · `kanit.state.earned` değeri ayrıştı: yedek 'OWNED' ≠ EN 'EARNED'
+     ✕ KANIT KOZMETİKLERİ — 1 ihlal
+M10  🔴 KIRMIZI (beklenen) · TEK YASA · bekle=Y11 · parse OK
+     kırdığı kural: kilitli karo VoiceOver'a düğme demez — kapı sesli okumada kaybolur
+     🔴 Y11 ERİŞİM · kilitli karo VoiceOver'a DÜĞME demiyor
+     ✕ KANIT KOZMETİKLERİ — 1 ihlal
+M11  🔴 KIRMIZI (beklenen) · TEK YASA · bekle=Y10 · parse OK
+     kırdığı kural: kazanılmış karoya tap jesti eklenir — tap zone'a jest ASLA
+     🔴 Y10 LFA · Kanit gövdesi JEST kuruyor: `onTapGesture` — tap zone'a jest ASLA
+     ✕ KANIT KOZMETİKLERİ — 1 ihlal
+M12  🔴 KIRMIZI (beklenen) · TEK YASA · bekle=Y0 · parse OK
+     kırdığı kural: TR tablosu silinir — ölçülecek gövde yok, nöbet VAKUM der (yeşil sayamaz)
+     🔴 Y0 VAKUM · TR dosyası YOK: /private/var/folders/kw/q8x2zq9x54j2sk4lkjtdwy_w0000gn/T/kanit-kozmetik-rlbhwj8c/CryptoHighway/Localization/tr.lproj/Kanit.strings
+     ✕ KANIT KOZMETİKLERİ — ölçülecek gövde yok (vakum)
+M13  🔴 KIRMIZI (beklenen) · TEK YASA · bekle=Y12 · parse OK
+     kırdığı kural: sayaç puntosu sabit boyuta döner — Dynamic Type kapısı atlanır
+     🔴 Y12 PUNTO · yüzeyte sabit punto sitesi ×1 — punto yalnız `KanitTip`ten gelir (Dynamic Type)
+     ✕ KANIT KOZMETİKLERİ — 1 ihlal
+MK1  🟢 YEŞİL (beklenen) · zararsız yerel ad değişikliği (davranış aynı)
+MK2  🟢 YEŞİL (beklenen) · YORUMDA çıplak withAnimation + fiyat sözcükleri — yorum kodu taklit eder, nöbet yorumu ayıklar
+M0'  canlı ağaç · rc=0 · YEŞİL
+     canlı ↔ yedek: BİREBİR
+==============================================================================
+SONUÇ · mutasyon 13 · tek-yasa 13 · kontrol 2 · başarısız 0

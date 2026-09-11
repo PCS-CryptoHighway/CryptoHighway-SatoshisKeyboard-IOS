@@ -1,0 +1,97 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE INTERCHANGE + THE ATLAS — bekleyen dize bloğu (EN)  ·  2026-09-10
+
+   ⚠ NİYE .pending: `CryptoHighway/Localization/en.lproj/Localizable.strings`
+   ve `tr.lproj/…` şu an BAŞKA HATLARCA DEĞİŞTİRİLMİŞ durumda (git status:
+   ` M` her ikisi). Çakışan bir dosyaya yazmak yerine blok burada bekletiliyor;
+   dosyanın sahibi olan tur bunu OLDUĞU GİBİ append eder.
+
+   ⚠ [K] işaretli satırlar DOKTRİN DAMGASIDIR — TR dosyasında da AYNEN EN
+   kalır (çevrilmez). Nöbet (kavsak_haritasi_icerik_guard.py Y10) birebir
+   denetler.
+
+   ⚠ Bu blokta SAYI YOKTUR: sınav çubukları `%d` ile sunucudan gelir (eşik
+   ölçüme borçlu — Y12). 140 hiçbir yerde geçmez.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── THE INTERCHANGE ─────────────────────────────────────────────────── */
+/* [K] */ "interchange.title" = "THE INTERCHANGE";
+/* [K] */ "interchange.mantra" = "Every fork costs a road. Choose, and the other one is gone. — The Reader";
+/* [K] */ "interchange.mantra.toll" = "The toll here is not paid. It is passed. — The Reader";
+
+"interchange.subtitle" = "Every fifth toll is a fork.";
+"interchange.header" = "INTERCHANGE %1$d · TIER %2$d";
+"interchange.finish" = "FINISH LINE · TIER %d";
+
+/* durumlar — ZeroLaw: sayaç kımıldamadıysa rakam değil kelime */
+"interchange.state.locked" = "NOT YET";
+"interchange.state.open" = "TRIAL OPEN";
+"interchange.state.ready" = "ROAD CHOICE";
+"interchange.state.routed" = "%@ · ROUTED";
+"interchange.state.through" = "DROVE THROUGH";
+
+/* kurallar — şeffaf kıtlık: kural yazılır, perde çekilmez */
+"interchange.rule.fork" = "One road for the next five tolls. The road you do not take is closed for this stretch, this season. Next season the map is clean.";
+"interchange.rule.power" = "No road makes you stronger. A road changes what a toll pays, never what you hit for.";
+"interchange.rule.toll" = "This fork opens on your LFA record — not on Gold, not on the clock. Every run is an attempt. Attempts are free and do not run out.";
+"interchange.rule.default" = "A toll claimed before you cross pays Gold — the lane as it is. Cross first if you want it to pay something else.";
+"interchange.rule.premium" = "The top lane is not part of this fork. It pays what it always paid.";
+
+/* sınav — biçim kesin, sayı sunucudan (%d) */
+"interchange.gate.peak" = "PEAK APS · %d";
+"interchange.gate.chain" = "CHAIN · %d OMEGATSU";
+"interchange.gate.streak" = "STREAK · %d DAYS";
+"interchange.gate.record" = "YOUR RECORD · %@";
+"interchange.gate.met" = "Your record clears this toll.";
+"interchange.gate.short" = "%@ short of the toll.";
+"interchange.gate.where" = "Runs count in LFA. The clean record only — a flagged run writes nothing.";
+
+/* yollar */
+"interchange.road.gold" = "GOLD ROAD";
+"interchange.road.gold.body" = "The lane as it is. Every toll pays Gold. No fork needed.";
+"interchange.road.relic" = "RELIC ROAD";
+"interchange.road.relic.body" = "The fifth toll of this stretch pays one piece of a doctrine line you do not hold yet. Identity, not power — it changes what the board sees, never what you hit for.";
+"interchange.road.relic.full" = "You hold every piece. This road has nothing left to pay.";
+"interchange.road.p1x" = "P1X ROAD";
+"interchange.road.p1x.body" = "The next five tolls pay P1X instead of Gold. Earned on the lane, never sold on it.";
+"interchange.road.take" = "Take this road";
+"interchange.road.driveOn" = "Drive on";
+"interchange.road.confirm" = "Take %@? The other road closes for this stretch.";
+"interchange.road.closed" = "%@ · CLOSED THIS STRETCH";
+
+"interchange.claimAll.halt" = "Interchange %d is ready. Choose a road, or drive on for Gold.";
+"interchange.empty" = "No fork on this lane yet. The first one stands at tier five. Nothing here is sold, and nothing here runs out.";
+"interchange.season.reset" = "Season over. Roads reset. Your record does not.";
+
+/* erişilebilirlik — jest VoiceOver'a DÜĞME der (trait), etiket durumu söyler */
+"interchange.a11y.node" = "Interchange %1$d, tier %2$d, %3$@";
+"interchange.a11y.road" = "%1$@. %2$@";
+"interchange.a11y.gate" = "%1$@. Your record %2$@.";
+
+/* ── THE ATLAS ───────────────────────────────────────────────────────── */
+/* [K] */ "atlas.title" = "THE ATLAS";
+/* [K] */ "atlas.mantra" = "A list tells you what you did. A map tells you where you stand. — The Reader";
+
+"atlas.subtitle" = "One map. Where you stand, and what is next.";
+"atlas.section.codex" = "CODEX ROADS";
+"atlas.section.achievements" = "ACHIEVEMENT ROAD";
+"atlas.section.season" = "THIS SEASON";
+
+"atlas.codex.line" = "%1$@ · %2$d/%3$d · %4$d%%";
+"atlas.codex.here" = "YOU ARE HERE";
+"atlas.codex.next" = "NEXT · %@";
+"atlas.codex.channel" = "Pieces fall in LFA.";
+
+"atlas.ach.streak" = "STREAK ROAD";
+"atlas.ach.chain" = "CHAIN ROAD";
+"atlas.ach.here" = "YOU ARE HERE · %@";
+"atlas.ach.next" = "NEXT · %1$@ · %2$@ TO GO";
+"atlas.ach.start" = "NOT YET · THE ROAD STARTS AT %@";
+"atlas.ach.proof" = "Badges on this road are proof, not pay. Nothing is claimed here.";
+
+"atlas.season.line" = "Interchange %1$d · %2$@";
+"atlas.season.none" = "No season on the road right now. The map keeps what you earned.";
+"atlas.empty" = "The map is blank until the first run. Nothing here is sold.";
+
+"atlas.a11y.codex" = "%1$@ line, %2$d of %3$d pieces, %4$d percent";
+"atlas.a11y.ach" = "%1$@, at %2$@, next %3$@";

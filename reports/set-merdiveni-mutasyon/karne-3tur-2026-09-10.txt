@@ -1,0 +1,27 @@
+YEDEK: /Users/ustareader/Documents/CryptoHighwayIOS/reports/set-merdiveni-mutasyon   SAHNE: /var/folders/kw/q8x2zq9x54j2sk4lkjtdwy_w0000gn/T/set-merdiveni-sahne-q2ist_ho
+CANLI SHA-256 (önce): serit=64756627242a7f79 oda=5d7f949eec3947bf muhur=e92deb25c062d597 slot=cc1baf029b98502e en=f45f7c2d73a1b215 tr=3ff0dfffd86ab1e7
+M0 (temiz, CANLI ağaç)  → çıkış 0  [✅ yeşil]
+M0 (temiz, SAHNE kopyası) → çıkış 0  [✅ yeşil]
+M1 Y2 · brandGold YALNIZ 5/5: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M2 Y1 · kanalsız içerik yok: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M2b Y1 · kanal VoiceOver'da da geçer: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M3 Y3 · kilitli basamak GÖRÜNÜR: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M4 Y7 · ölçülmemiş hareket girmez: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M5 Y4 · son eşik codes.count'ten TÜRETİLİR: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M6 Y5 · sahte aciliyet yok: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M7 Y8 · 5/5 gerçeğinin ikinci kaynağı doğmaz: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M8 Y9 · şerit bir OKUMADIR, kapı değil: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M9 Y10 · 2/5 vaadi mekanizmasız kalamaz: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M10 Y11 · 3/5 cümlesi sahiplikten, kuşanmadan değil: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M11 Y12 · 3/5 eşiği tek kaynaktan: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M11b Y8 · slottan yalnız eşik okunur: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M12 Y13 · 44pt hedef alanı: çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+M13 Y6 · güç vaadi (tam sözcük `stats`): çıkış 1 (beklenen 1) · swiftc -parse OK  ✅
+K1 KONTROL · boşluk değişikliği nöbeti tetiklemez: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
+K2 KONTROL · yorumdaki yasak sözcük kod sayılmaz: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
+K3 KONTROL · `state` alt-dizesi `stat` sayılmaz: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
+K4 KONTROL · oda aralık değişikliği nöbeti tetiklemez: çıkış 0 (beklenen 0) · swiftc -parse OK  ✅
+CANLI SHA-256 (sonra): serit=64756627242a7f79 oda=5d7f949eec3947bf muhur=e92deb25c062d597 slot=cc1baf029b98502e en=f45f7c2d73a1b215 tr=3ff0dfffd86ab1e7
+SON (canlı ağaç)        → çıkış 0  [✅ yeşil]
+
+✅ MUTASYON SINAVI TAM: 15 mutasyon kendi yasasını kırdı, 4 kontrol yeşil kaldı, hepsi geçerli Swift, canlı ağaç el değmedi.

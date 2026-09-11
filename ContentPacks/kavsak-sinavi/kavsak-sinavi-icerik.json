@@ -1,0 +1,434 @@
+{
+  "sistem": "kavsak-sinavi",
+  "ad_EN": "THE TOLL AHEAD",
+  "ad_TR_govde": "İLERİDEKİ GİŞE",
+  "surum": 1,
+  "tarih": "2026-09-11",
+  "tur": "yeni-sistem",
+  "hat": "21.6",
+
+  "ilke": "Bir ilerleme rayında birikim RİTMİ verir; rayın her N'inci düğümü birikimle değil ölçülen TEK bir beceriyle açılır. Kademe bir bekleyişin değil bir KANITIN sonucudur.",
+
+  "tez": "Kavşak sınavının sunucu yarısı indi (eşik köken kapısı) ve kavşağın kendisi kardeş hatta indi (çatal + rota). AÇIK KALAN TEK YARI, sınavın OYNANAN YERDE görünmesiydi: tırmanış Highway Pass'te duruyor, oyuncu ise LFA'da. Bu paket o ikinci yüzeyi üretir — LFA sahnesinin KENARINDA duran, koşu sırasında KIMILDAMAYAN, hiçbir şey satmayan bir kart.",
+
+  "ad_dayanagi": {
+    "secilen": "THE TOLL AHEAD",
+    "olcum": "canlı Localizable.strings (2026-09-11): 'toll' EN 0 · TR 0 isabet — oyuncu metninde boş. Kodda 2 dosyada var ve ikisi de TANIMLAYICI: HighwayPassView.tollMarker · InterchangeCore (kardeş hat). Yani ad oyunun KENDİ sözcüğüdür ve oyuncuya ilk kez burada görünür.",
+    "reddedilen": [
+      {
+        "aday": "TRIAL",
+        "isabet": "EN 12 · TR 11",
+        "hukum": "RED — 'trial' bu depoda ZATEN ödeme mekaniğinin adı (subs.trial.line · pulse.source.reforgeTrial 'REFORGE TRIAL'). T18: tek ada iki mekanik asılmaz."
+      },
+      {
+        "aday": "GATE",
+        "isabet": "yaygın",
+        "hukum": "RED — 'gate' depoda bayrak/kapı anlamında teknik sözcük; oyuncu adı olarak bulanık."
+      }
+    ]
+  },
+
+  "_kanal_kumesi": ["LFA_DROP", "LFA_COMBO", "ODUL", "ZINCIR", "STREAK", "SIRALAMA", "QUEST", "HIGHWAY_PASS", "VIP", "ETKINLIK"],
+
+  "_kanit": {
+    "kanal": "HIGHWAY_PASS",
+    "kanal_hukmu": "CANLI — üç katman ayrı ayrı ölçüldü",
+    "capalar": [
+      { "depo": "sunucu", "dosya": "src/app.ts", "sembol": "seasonRouter", "rol": "cagri", "ne": "kanal monte" },
+      { "depo": "sunucu", "dosya": "src/features/season/season.service.ts", "sembol": "seasonEnabled", "rol": "tanim", "ne": "kapı SEASON_ENABLED" },
+      { "depo": "sunucu", "dosya": "src/features/season/season.service.ts", "sembol": "tickSeasonXp", "rol": "tanim", "ne": "HXP akıyor" },
+      { "depo": "sunucu", "dosya": "src/features/lfa/lfa.socket.ts", "sembol": "tickSeasonXp", "rol": "cagri", "ne": "OMEGATSU_COMPLETE + LFA_DROP" },
+      { "depo": "sunucu", "dosya": "src/features/season/season.config.ts", "sembol": "SEASON_XP_PER_TIER", "rol": "tanim", "ne": "400 HXP/kademe" },
+      { "depo": "sunucu", "dosya": "src/content/kavsak-sinavi/esik-olcegi.ts", "sembol": "OLCEKLER", "rol": "tanim", "ne": "TEK GERÇEK KAYNAK — eşiğin kökeni" },
+      { "depo": "sunucu", "dosya": "src/features/season/kavsak.katalog.ts", "sembol": "SINAV_SOZLESMESI", "rol": "tanim", "ne": "kardeş hat — sınav sözleşmesi" },
+      { "depo": "ios", "dosya": "CryptoHighway/View/Main/HighwayPassView.swift", "sembol": "tollMarker", "rol": "tanim", "ne": "kavşak düğümü ekranda" },
+      { "depo": "ios", "dosya": "CryptoHighway/Components/HighwayPass/Interchange/InterchangeCore.swift", "sembol": "InterchangeGate", "rol": "tanim", "ne": "ölçü rotasyonunun kanonu — BU DOSYA AYNA, o KAYNAK" }
+    ],
+    "kazanim_egrisi": {
+      "ilk_kavsak_tier": 5,
+      "ilk_kavsak_hxp": 2000,
+      "dayanak": "tier % 5 == 0 (HighwayPassView) × SEASON_XP_PER_TIER 400",
+      "gunluk_tavan_hxp": 3000,
+      "gunluk_tavan_dayanagi": "XP_CONFIG (season.service.ts): LOGIN 100×1 + OMEGATSU_COMPLETE 20×50 + LFA_DROP 30×30 + TRADE_COMPLETE 40×25. FIGHTARENA_BOUT SAYILMADI — bayrağı DB'de yok (karanlık).",
+      "olculmus_hiz_hxp_gun": 594,
+      "olculmus_hiz_dayanagi": "S1 ölçümü (season.config.ts yorumu): 71 kayıtta en iyi oyuncu 17.820 HXP ÷ 30 gün (seed-season-3 DURATION_DAYS).",
+      "ilk_kavsak_gun_araligi": "tavanı döven 1. gün · ölçülmüş en iyi oyuncu ≈ 4. gün",
+      "olculmeyen": "MEDYAN oyuncunun HXP/gün'ü ÖLÇÜLMEDİ — elde yalnız 71 kayıtlık S1'in ZİRVESİ var, dağılımı yok. Bu yüzden 'medyan oyuncu N. günde açar' cümlesi YAZILMADI."
+    }
+  },
+
+  "_ikiz_degil": {
+    "kural": "Bu depo aynı turda üç yerde kavşak yazdı. İKİNCİ BİR GERÇEK ÜRETİLMEZ: kardeş hatların ZATEN yazdığı cümle burada yeniden YAZILMAZ, ANAHTARIYLA çağrılır. Ayrışan iki cümle bir gün iki farklı kural olur (emsal: xpPerTier dört yerde yaşadı, üçü ayrışmıştı — season.config.ts'in varoluş sebebi).",
+    "devralinan_anahtarlar": [
+      { "anahtar": "interchange.rule.toll", "sahip": "kavsak-haritasi → Interchange.en.strings.pending", "cumle_EN": "This fork opens on your LFA record — not on Gold, not on the clock. Every run is an attempt. Attempts are free and do not run out." },
+      { "anahtar": "interchange.gate.where", "sahip": "kavsak-haritasi → gate.where", "cumle_EN": "Runs count in LFA. The clean record only — a flagged run writes nothing." },
+      { "anahtar": "olcek.park.bos", "sahip": "esik-olcegi.ts → METINLER", "cumle_EN": "THE MEASURE IS NAMED. THE NUMBER IS NOT SET YET." },
+      { "anahtar": "olcek.park.sebep", "sahip": "esik-olcegi.ts → METINLER", "cumle_EN": "No player has run this column long enough to read it. Until then it stays blank." },
+      { "anahtar": "olcek.kidem", "sahip": "esik-olcegi.ts → METINLER", "cumle_EN": "ONE OF THESE ASKS WHAT YOU HAVE EVER DONE. IT OPENS ON YOUR FIRST DAY BACK." },
+      { "anahtar": "olcek.premium.ayrim", "sahip": "esik-olcegi.ts → METINLER", "cumle_EN": "The premium lane pays more. It does not lower a measure, and it never buys a fork." }
+    ]
+  },
+
+  "sahneler": [
+    {
+      "kod": "ONCESI",
+      "adEN": "BEFORE THE RUN",
+      "adTR": "KOŞUDAN ÖNCE",
+      "kart_gorunur": true,
+      "durum": "URETILDI",
+      "yuzey": "LFA giriş yüzeyi (mod seçimi / anteroom şeridi) — sahanın KENARI",
+      "gerekce": "Tırmanış, oynanacak yerde görünür. Oyuncu sahaya girmeden önce bugün neyin ölçüldüğünü okur."
+    },
+    {
+      "kod": "SIRASINDA",
+      "adEN": "DURING THE RUN",
+      "adTR": "KOŞU SIRASINDA",
+      "kart_gorunur": false,
+      "durum": "YAPISAL OLARAK YASAK",
+      "yuzey": null,
+      "gerekce": "İKİ SEBEP, İKİSİ DE SERT. (1) LFA DONUK: saha üstüne çizilen her şey tap zone'un komşusudur ve bu deponun iki revert geçmişi vardır. (2) ÖLÇÜLMEDEN MALİYET EKLENMEZ: canlı bir sayaç kare başına iş demektir, taban KIRMIZI (107 fps · 14,5 ms/s). Çekirdek bu sahnede yapısal olarak nil döner — bir yorumla değil bir dönüş değeriyle."
+    },
+    {
+      "kod": "SONRASI",
+      "adEN": "AFTER THE RUN",
+      "adTR": "KOŞUDAN SONRA",
+      "kart_gorunur": true,
+      "durum": "KALAN",
+      "yuzey": "koşu-sonu özeti",
+      "gerekce": "Sahnenin kendisi bu turda BAŞKA BİR HATTIN elinde (ödül/kutlama overlay tetikleri). Çekirdek sahneyi tanır ve kartı üretir; montaj o hat çıkınca tek satırdır. Bağlanmadan önce yüzeye çağrılmaz — ölü varış üretilmez."
+    }
+  ],
+
+  "olculer": [
+    {
+      "kod": "dailyChainCount",
+      "adEN": "TODAY'S CHAIN",
+      "adTR": "BUGÜNÜN ZİNCİRİ",
+      "sifirlanma": "GUNLUK",
+      "olcekTuru": "MERDIVEN",
+      "sayiKabulEder": true,
+      "kanitEN": "You did it today, in one sitting.",
+      "kanitTR": "Bugün, tek oturuşta yaptın.",
+      "merdiven_kaynagi": "sunucu: daily-challenge.config.ts → DAILY_CHALLENGE_MODIFIERS.targetScore",
+      "merdiven_basamaklari_kaynaktan": [50, 60, 70, 80, 90, 100],
+      "merdiven_aritmetigi": "tap → (≤1,9 sn) Ultimate → (≤4,0 sn) Omegatsu = 1 chain; Omegatsu fazı 3,7 sn ⇒ 50 chain ≈ 3 dk, 100 chain ≈ 6 dk kesintisiz oyun.",
+      "kanal": "ZINCIR"
+    },
+    {
+      "kod": "longestChainCount",
+      "adEN": "THE LONGEST CHAIN",
+      "adTR": "EN UZUN ZİNCİR",
+      "sifirlanma": "ASLA",
+      "olcekTuru": "PARK",
+      "sayiKabulEder": false,
+      "kanitEN": "You have done it before, and it was never taken back.",
+      "kanitTR": "Bunu daha önce yaptın ve senden geri alınmadı.",
+      "merdiven_kaynagi": null,
+      "merdiven_basamaklari_kaynaktan": [],
+      "merdiven_aritmetigi": "YOK — park. Günlük merdiven (50…100) TEK GÜNLÜK bir sayaç için kalibre edildi; bu sütun streak boyunca birikir ve asla düşmez. Aynı sayıyı buraya taşımak zorluğu SESSİZCE değiştirir.",
+      "kanal": "ZINCIR"
+    },
+    {
+      "kod": "currentStreak",
+      "adEN": "THE RETURN",
+      "adTR": "GERİ DÖNÜŞ",
+      "sifirlanma": "GUN_ATLAYINCA",
+      "olcekTuru": "MERDIVEN",
+      "sayiKabulEder": true,
+      "kanitEN": "You came back on a day you did not feel like coming back.",
+      "kanitTR": "Dönmek istemediğin bir günde geri döndün.",
+      "merdiven_kaynagi": "ios: StreakBadge.swift → milestones",
+      "merdiven_basamaklari_kaynaktan": [7, 30, 90, 365, 730, 1280],
+      "merdiven_aritmetigi": "Sezon penceresi 30 gün (seed-season-3 DURATION_DAYS) ⇒ bir sezon içinde ulaşılabilir basamak merdivenin İLK İKİSİDİR; gerisi sezondan uzundur ve vaat edilemez.",
+      "kanal": "STREAK"
+    },
+    {
+      "kod": "bestPeakAps",
+      "adEN": "THE PEAK HAND",
+      "adTR": "ZİRVE EL",
+      "sifirlanma": "ASLA",
+      "olcekTuru": "BANT",
+      "sayiKabulEder": true,
+      "kanitEN": "Your hand held a rate it does not hold by accident.",
+      "kanitTR": "Elin, kazara tutmadığı bir hızı tuttu.",
+      "merdiven_kaynagi": "sunucu: lfa.redis.ts → BIYOLOJIK_TAVAN_TEK_PARMAK",
+      "merdiven_basamaklari_kaynaktan": [],
+      "merdiven_aritmetigi": "Bant TEK PARMAĞIN biyolojik tavanının (35) ALTINDA kalır. Kodda duran 140, o tavanın desteklenen parmak sayısıyla çarpımıdır (35×4) ve bir HİLE eşiğidir — başarı eşiği olarak KOPYALANAMAZ.",
+      "kanal": "LFA_COMBO"
+    }
+  ],
+
+  "yasak_esikler": {
+    "biyolojik_tavan_tek_parmak": 35,
+    "hile_tavani": 140,
+    "kural": "peakAps ölçüsünde eşik ≥ 35 ise YASADIŞI. Sebep iki katlı: (1) 35 tek parmağın biyolojik tavanıdır — üstü ancak çok parmakla tutulur; (2) [35, 140) aralığı anti-hile kapısının ETRAFINDA oynamayı ödüllendirir. 140 ise bir hile eşiğidir ve başarı eşiği olarak yazılamaz.",
+    "canli_kanit": "Reader'ın iki hesabında ölçülen peak_aps: 6 ve 11 (lfa.socket.ts yorumu, 2026-08-31 canlı şikâyet kaydı). Görevin ilk taslağındaki '10 sn boyunca 30 APS' adayı bu ölçümle ÇÜRÜDÜ: 30 APS gerçek elin 3-5 katı ve hile bandının dibidir; geçen oyuncu bayraklanır.",
+    "yasak_sutunlar": [
+      { "sutun": "signalLevel", "sebep": "SATIN ALINABİLİR — computeLevel, paidTier===4 ise currentStreak'e HİÇ bakmadan 4 döner." },
+      { "sutun": "paidTier", "sebep": "DOĞRUDAN ÖDEME SÜTUNU — sınavın ölçüsü olsaydı kavşağı para açardı." }
+    ]
+  },
+
+  "kavsak_olcu_rotasyonu": {
+    "kaynak": "ios: InterchangeCore.swift → InterchangeGate.forFork (KARDEŞ HATTIN KANONU — burası AYNA)",
+    "eslesme": [
+      { "catal": [1, 4, 7], "olcu": "bestPeakAps" },
+      { "catal": [2, 5, 8], "olcu": "longestChainCount" },
+      { "catal": [3, 6, 9], "olcu": "currentStreak" }
+    ],
+    "olculen_gerilim": "Rotasyonun ZİNCİR yuvası `longestChainCount`a bakıyor; oyunun TEK canlı-kalibre zincir merdiveni ise `dailyChainCount` üzerinde yaşıyor (targetScore 50…100, yazılı aritmetiğiyle). Yani 2·5·8 çatalları, dağılım ölçülene kadar YAPISAL OLARAK PARK'tır. Bu bir kusur raporu değil bir ÖLÇÜM BORCUDUR — ve bu kart onu gizlemez: park ölçüde SAYI BASMAZ, park cümlesini basar."
+  },
+
+  "metinler": [
+    {
+      "kimlik": "toll.mantra",
+      "enMetin": "THE CLIMB IS SHOWN WHERE IT IS EARNED.",
+      "trMetin": null,
+      "kanal": "HIGHWAY_PASS",
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "not": "[K] — kazanılmış mantra, çevrilmez."
+    },
+    {
+      "kimlik": "toll.ahead.title",
+      "enMetin": "THE TOLL AHEAD",
+      "trMetin": "İLERİDEKİ GİŞE",
+      "kanal": "HIGHWAY_PASS",
+      "gorselDil": "KAZANIM",
+      "token": "colorTextDark"
+    },
+    {
+      "kimlik": "toll.ahead.subtitle",
+      "enMetin": "Your season climbs while you play. This is the one node it does not climb into on its own.",
+      "trMetin": "Sezonun sen oynarken tırmanır. Bu, kendiliğinden tırmanmadığı tek düğüm.",
+      "kanal": "HIGHWAY_PASS",
+      "gorselDil": "KAZANIM",
+      "token": "colorTextMutedDark2"
+    },
+    {
+      "kimlik": "toll.ahead.measure",
+      "enMetin": "MEASURE · %@",
+      "trMetin": "ÖLÇÜ · %@",
+      "kanal": "HIGHWAY_PASS",
+      "gorselDil": "KAZANIM",
+      "token": "colorTextMutedDark2"
+    },
+    {
+      "kimlik": "toll.ahead.requirement",
+      "enMetin": "REQUIREMENT · %1$@ %2$d",
+      "trMetin": "ŞART · %1$@ %2$d",
+      "kanal": "HIGHWAY_PASS",
+      "gorselDil": "KAZANIM",
+      "token": "colorTextDark"
+    },
+    {
+      "kimlik": "toll.ahead.record",
+      "enMetin": "YOUR RECORD · %d",
+      "trMetin": "SENİN KAYDIN · %d",
+      "kanal": "HIGHWAY_PASS",
+      "gorselDil": "KAZANIM",
+      "token": "colorTextDark"
+    },
+    {
+      "kimlik": "toll.ahead.short",
+      "enMetin": "%d SHORT",
+      "trMetin": "%d KALDI",
+      "kanal": "HIGHWAY_PASS",
+      "gorselDil": "KAZANIM",
+      "token": "colorTextMutedDark2"
+    },
+    {
+      "kimlik": "toll.ahead.cleared",
+      "enMetin": "CLEARED",
+      "trMetin": "GEÇİLDİ",
+      "kanal": "HIGHWAY_PASS",
+      "gorselDil": "KAZANIM",
+      "token": "brandGold"
+    },
+    {
+      "kimlik": "toll.ahead.snapshot",
+      "enMetin": "This card is read between runs, not during one. Nothing here moves while you play.",
+      "trMetin": "Bu kart koşular ARASINDA okunur, koşu sırasında değil. Sen oynarken burada hiçbir şey kımıldamaz.",
+      "kanal": "HIGHWAY_PASS",
+      "gorselDil": "KAZANIM",
+      "token": "colorTextMutedDark2",
+      "not": "BU HATTIN İMZA CÜMLESİ. LFA DONUK hükmünün oyuncuya yüksek sesle söylenmiş hâli: saha üstünde canlı sayaç yok, çünkü gözün sahada kalması gerekiyor."
+    },
+    {
+      "kimlik": "toll.ahead.empty.season",
+      "enMetin": "NO SEASON IS RUNNING. NOTHING IS CLOSED BEHIND A PRICE — THERE IS SIMPLY NO TOLL TO STAND AT.",
+      "trMetin": "AÇIK BİR SEZON YOK. HİÇBİR ŞEY BİR BEDELİN ARDINA KAPANMADI — SADECE DURULACAK BİR GİŞE YOK.",
+      "kanal": "HIGHWAY_PASS",
+      "gorselDil": "KAZANIM",
+      "token": "colorTextMutedDark2",
+      "not": "Ölçülmüş 'çift karanlık' hâli (season.service.ts available:false + Profile.swift seasonVM.available). Boş durum bir boşluk değil, sebebini söyleyen bir cümledir."
+    },
+    {
+      "kimlik": "toll.ahead.a11y",
+      "enMetin": "Toll ahead. Measure: %1$@. Requirement: %2$@. Your record: %3$@. Opens the interchange.",
+      "trMetin": "İleride gişe. Ölçü: %1$@. Şart: %2$@. Senin kaydın: %3$@. Kavşağı açar.",
+      "kanal": "HIGHWAY_PASS",
+      "gorselDil": "KAZANIM",
+      "token": "colorTextDark"
+    }
+  ],
+
+  "lore": {
+    "enMetin": "Every road has a place where the road itself asks a question. You do not answer it with what you have collected; you answer it with what your hand can still do. The toll takes nothing from you and gives nothing away. It only asks, and it asks the same thing of everyone standing there.",
+    "trMetin": "Her yolun, yolun kendisinin bir soru sorduğu bir yeri vardır. O soruya biriktirdiğinle değil, elinin hâlâ yapabildiğiyle cevap verirsin. Gişe senden bir şey almaz ve bir şey de bağışlamaz. Yalnızca sorar — ve orada duran herkese aynı şeyi sorar.",
+    "ton": "TME · zorluk bir bedel değil bir MÜLKİYET KANITI"
+  },
+
+  "hareket": {
+    "durum": "PARK-OLCUM",
+    "taban_olcumu": {
+      "dosya": "karne/perf-taban-2026-08-22/OLCUM.md",
+      "build": 360,
+      "cihaz": "iPhone Air · Release · uzun oturum · 69 örnek",
+      "min_fps": 107,
+      "kapi_fps": 110,
+      "hitch_ms_s": 14.5,
+      "kapi_hitch_ms_s": 5,
+      "hukum": "KIRMIZI — iki kapı da düştü. Ölçülmemiş maliyet EKLENMEZ."
+    },
+    "surekli_maliyet_ms": 0,
+    "surekli_maliyet_kaniti": "Timer YOK · TimelineView YOK · Canvas YOK · repeatForever YOK · per-frame iş YOK · LFAStore aboneliği YOK. Kart bir ANLIK GÖRÜNTÜ okur ve bir daha kendini çizmez.",
+    "kare_butcesi_ms": null,
+    "kare_butcesi_gerekce": "ÖLÇÜLMEDİ — bu oturumda cihaz üstünde kare ölçümü yapılmadı, dolayısıyla bir ms UYDURULMAZ. Tasarlanan tek geçiş TEXT_ONLY/PROPERTY_ONLY sınıfındadır (var olan bir etiketin metni ve opaklığı değişir; yeni görünüm · katman · blur · gölge · layout geçersizleştirmesi YOK) ve sevk edilmiş bir sınıfın içinde kalır — ama sınıf eşitliği bir ms değildir. Taban yeşile dönünce cihazda 'önce/sonra' örneğiyle ölçülür.",
+    "tasarlanan": [
+      {
+        "an": "kartın sahneye varışı",
+        "rdl_yolu": "RDLMotion.honest(RDLMotion.reveal, travel: true)",
+        "travel": true,
+        "ozellikler": ["opacity", "offset 6pt"],
+        "sure_ms": 220,
+        "reduce_motion_hali": "honest kapısı travel:true geçişi 120 ms çapraz-geçişe indirir; offset SIFIRLANIR. Kapalıyken görünen şey boşluk DEĞİL — aynı kart, aynı satırlar, tam opaklıkta. Hareketin içinde hiçbir bilgi yok.",
+        "yasam_dongusu": "tek-atış · tekrar yok · durdurulacak döngü yok",
+        "ship": "PARK-OLCUM — sevk hâlinde kart DURAĞAN gelir"
+      },
+      {
+        "an": "şart satırı park → sayı",
+        "rdl_yolu": "RDLMotion.honest(RDLMotion.state, travel: false)",
+        "travel": false,
+        "ozellikler": ["opacity"],
+        "sure_ms": 140,
+        "reduce_motion_hali": "travel:false ⇒ honest kapısı DOKUNMAZ; sayı animasyonsuz, ANINDA ve TAM görünür. Yer tutucu boş bırakılmaz.",
+        "yasam_dongusu": "tek-atış · sahne açılışında bir kez okunur, canlı sayaçla değil",
+        "ship": "PARK-OLCUM"
+      },
+      {
+        "an": "GEÇİLDİ hâli",
+        "rdl_yolu": "MEVCUT host: AchievementCelebrationHost",
+        "travel": false,
+        "ozellikler": [],
+        "sure_ms": null,
+        "reduce_motion_hali": "host'un kendi kapısı geçerli",
+        "yasam_dongusu": "host yönetir",
+        "ship": "BAĞLANMAZ — bu turda kutlama TETİKLERİ başka bir hattın elinde. Kart yalnız DURUMU basar; izole ses KOYULMAZ, yeni tetik AÇILMAZ."
+      }
+    ],
+    "yasak_cagri": "withAnimation(.easeInOut(duration:",
+    "yasak_cagri_gerekce": "Doğrudan withAnimation Reduce Motion kapısını ATLAR; bu depoda o kaçağın 8 örneği bulundu. Hareket YALNIZ RDLMotion üzerinden geçer.",
+    "repeatForever": false,
+    "onDisappearGerekir": false,
+    "onDisappear_gerekce": "repeatForever YOK ⇒ durdurulacak döngü de yok. Olmayan bir döngüyü durdurma taklidi de bir yalandır.",
+    "tap_zone_temasi": 0,
+    "tap_zone_gerekce": "LFA DONUK. Kart sahanın KENARINDADIR ve 'SIRASINDA' sahnesinde YAPISAL OLARAK üretilmez; tap zone'a hiçbir jest eklenmez (iki revert emsali)."
+  },
+
+  "ux": {
+    "birincil_yuzey": "LFA giriş yüzeyi (koşu öncesi şerit)",
+    "ikincil_yuzey": "koşu-sonu özeti — KALAN (o sahnenin sahibi bu turda başka bir hat)",
+    "yeni_ekran": 0,
+    "dokunus_karta_kadar": 0,
+    "dokunus_karta_kadar_gerekce": "Kart zaten oyuncunun girdiği şeritte durur; okumak için dokunuş GEREKMEZ. Tırmanışın oynanan yerde görünmesinin bütün anlamı budur.",
+    "dokunus_kavsaga": 1,
+    "dokunus_kavsaga_gerekce": "Kart bir DÜĞMEDİR ve Highway Pass'teki kavşağı açar. Ödül tahsili bu yolda DEĞİLDİR (26.42 dersi: kazanılmış ödüle 3 adım bir kusurdur) — burası bir OKUMA yoludur.",
+    "hedef_alani_pt": 44,
+    "hedef_alani_yontemi": "Kart gövdesi zaten ≥44pt; ölçü adı satırı ayrı bir hedefse contentShape(Rectangle()) ile 44×44 garanti edilir. Layout-nötr.",
+    "voiceover_rolu": "DÜĞME",
+    "voiceover_trait": ".accessibilityAddTraits(.isButton)",
+    "voiceover_etiketi": "toll.ahead.a11y",
+    "dinamik_punto": "Tüm satırlar Dynamic Type'a uyar; sabit punto YAZILMAZ.",
+    "bos_durum_kimligi": "toll.ahead.empty.season",
+    "park_durum_kimligi": "olcek.park.bos",
+    "park_sebep_kimligi": "olcek.park.sebep",
+    "kazanim_tokeni": "brandGold",
+    "satin_alim_tokeni": "tierPremium",
+    "gorsel_dil_kurali": "GEÇİLDİ hâli brandGold taşır — kazanılmış tek şey odur. AÇIK/park/mesafe hâlleri colorTextMutedDark2 (nötr). tierPremium BU KARTTA HİÇ KULLANILMAZ: premium şerit kavşağın parçası değildir, dolayısıyla kartında yeri de yoktur.",
+    "geri_sayim": false,
+    "yaklasma_bildirimi": false,
+    "sahte_aciliyet_gerekce": "Geri sayım · 'son şans' · 'yalnız bugün' · sayaç YOK. Mesafe ÖLÇÜNÜN KENDİ BİRİMİYLE söylenir ('%d SHORT'), zamanla değil — zamanla söylenen mesafe bir şantajdır.",
+    "premium_dokunusu": "YOK. Bu kart bir satın alma akışına BAĞLANMAZ; pushPurchase çağrısı taşımaz."
+  },
+
+  "satis": {
+    "satilir_mi": false,
+    "gerekce": "Üç anayasa satırının kesişimi: (1) 'zorluk satılamaz/gizlenemez/sahte olamaz' — kavşak bir ZORLUK düğümüdür; (2) 'pay-to-win yapısal imkânsız' — kavşak kademeye ve sıralamaya kapı olduğu için atlama jetonu doğrudan pay-to-win olur; (3) 'erteleme kolaylığı satılamaz' — 'deneme hakkı' ya da 'sınav bileti' satmak streak freeze'in başka kılığıdır.",
+    "sinav_bedeli": "YOK",
+    "deneme_sayisi": "SINIRSIZ",
+    "dusus_cezasi": "yalnız zaman",
+    "premium_rolu": "DEĞİŞMEZ — premium şerit yalnız EK ÖDÜL açar (claimReward: TRACK_PREMIUM && !p.premium → 403); kademenin kendisi tierFromXp ile SADECE HXP'den doğar. Premium ne sınavı kolaylaştırır, ne deneme satar, ne kavşağı atlatır.",
+    "tek_ekonomik_dokunus": "Kavşağı GEÇMENİN kendisi bir kanıt-rozeti üretir ve o rozet brandGold'dur; premium'un verdiği hiçbir kozmetik o dili kullanamaz."
+  },
+
+  "almadiklarimiz": {
+    "basamak_satisi": "Referansta kademe RAYININ KENDİSİ satılıyor ('Packs Purchased 1→5' — altı ekranda aynı ray; kaydın kendi cümlesi: 'ücretsiz oyuncu bu rayda ilerleyemez, yalnız görür'). ALINMADI: hiçbir kavşak parayla açılmaz, atlama jetonu yoktur.",
+    "bolum_kademesini_gem_ile_acma": "Referans 'Travel Perks II' bölüm kademesini 9.000 gem'e satıyor ('Earn x45,000 · 3000% Rebate'). ALINMADI — bizde kademe HXP ile gelir, kavşak KANITLA açılır.",
+    "esikleri_gizleme": "Referans kademeyi satarken şartı da bulanıklaştırır. ALINMADI — ölçünün ADI, KÖKENİ ve eşiği kilitliyken de ekranda yazılıdır. Gizlenen zorluk zorluk değil TUZAKTIR.",
+    "ozel_ad_ve_ikonografi": "Referansın etkinlik/afiş özel adları, karakter ve şehir adları, ikonografisi ALINMADI. Alınan tek şey MEKANİZMA: 'birikim ritmi + ölçülen tek kanıt'.",
+    "sahte_kitlik": "Referansın geri sayımlı 'son şans' perdesi ALINMADI — kıtlık ancak kurallar şeffafsa statüdür.",
+    "lfa_ya_dokunma": "Sınav ölçüsü LFA'nın ZATEN ölçtüğü çiğ değerlerden okunur; combo/drop/tier/sıralama/quantum/pasif formülüne DOKUNULMADI. Sistem LFA'nın ETRAFINA kuruldu, içine değil.",
+    "canli_sayac": "Referansın oyun içi ilerleme çubuğu ALINMADI. Saha üstünde canlı sayaç, hem ölçülmemiş kare maliyeti hem de gözü sahadan alan bir dikkat vergisidir."
+  },
+
+  "olcum_borclari": [
+    {
+      "borc": "MEDYAN oyuncunun HXP/gün dağılımı",
+      "niye": "Elde yalnız S1'in 71 kayıtlık ZİRVESİ var (en iyi 17.820 HXP). Dağılım basılmadan 'medyan oyuncu N. günde kavşağa varır' cümlesi bir tahmindir.",
+      "alet": "UserSeasonProgress.xp yüzdelikleri (ham ortalama DEĞİL)",
+      "etkisi": "Sınavın KAÇINCI çatalda hangi sertlikte olacağı sabitlenemez; bu yüzden kart eşiği kendisi ÜRETMEZ, sunucudan okur."
+    },
+    {
+      "borc": "dailyChainCount dağılımı",
+      "niye": "daily-challenge.config.ts'in kendi kaydı aynı şeyi söylüyor: 'Gerçek kalibrasyon verisi ilk kohortla gelir… sayı UYDURULMAZ.'",
+      "alet": "DailyChallengeProgress üzerinden eşiği geçen oyuncu oranı",
+      "etkisi": "50…100 merdiveni bir kavşak eşiğine DEVREDİLEBİLİR mi sorusu açık."
+    },
+    {
+      "borc": "longestChainCount dağılımı",
+      "niye": "Monotonik sütun; günlük merdiven buraya devredilemez.",
+      "alet": "UserMissionProgress.longestChainCount yüzdelikleri",
+      "etkisi": "Rotasyonun 2·5·8 çatalları park kalır."
+    },
+    {
+      "borc": "kare bütçesi (ms)",
+      "niye": "Taban KIRMIZI ve bu oturumda cihaz ölçümü yapılmadı.",
+      "alet": "iOS perf aleti · 'önce/sonra' cihaz örneği",
+      "etkisi": "İki geçiş de PARK-OLCUM; kart durağan sevk edilir."
+    }
+  ],
+
+  "kalan": [
+    {
+      "kalem": "Kartın LFA giriş yüzeyine MONTAJI",
+      "niye": "LFAPlayView.swift ve FocusChamberEnvironment.swift bu turda BAŞKA AJANLARIN elinde (ölçüldü: ' M' kirli). Aynı dosyaya yazmak onların işini SESSİZCE ezerdi.",
+      "recete": "Çekirdek hazır; montaj `TollAheadCekirdegi.kart(...)` çağrısı + bir satır görünüm. Sahne `.oncesi` geçilir."
+    },
+    {
+      "kalem": "Koşu-sonu sahnesi",
+      "niye": "Ödül/kutlama overlay TETİKLERİ bu turda başka bir hattın elinde.",
+      "recete": "Sahne `.sonrasi` çekirdekte TANIMLI ve kart üretir; o hat çıkınca montaj tek satırdır."
+    },
+    {
+      "kalem": "Sunucu ucu (kartın beslendiği alan)",
+      "niye": "Kavşak durumu bugün sunucudan gelmiyor; kardeş hattın sözleşmesi var, rotası yok.",
+      "recete": "Season /home yanıtına kavşak durumu alanı eklenince kart canlı okur. O gelene kadar kart yüzeye BAĞLANMAZ — ölü varış üretilmez."
+    },
+    {
+      "kalem": "Sezon 4 penceresi",
+      "niye": "Başlamış bir sezonun ekonomisi CANLI BİR SÖZLEŞMEDİR ve geriye dönük daraltılmaz (season.config.ts). Kavşak sınavı ANCAK yeni bir sezonla doğar.",
+      "recete": "UYGULAMA_PENCERESI.hedefSezonDurumu = 'SCHEDULED' — kardeş hattın kanonu."
+    }
+  ]
+}

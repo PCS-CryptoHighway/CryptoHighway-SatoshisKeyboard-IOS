@@ -1,0 +1,22 @@
+/* ═══ GÖRÜNÜM SLOTU — "HÂLİNİ KUŞAN" · KANONİK BLOK (indeks:21.6, 2026-09-10)
+   Bkz. EN kanonik blok. Bu dosya tek gerçek kaynaktır; `Localizable.strings`
+   AYNADIR. Nöbet: tools/numbers/gorunum_slotu_guard.py (Y8 AYNA).
+   Uygulayıcı (idempotent): python3 tools/i18n/gorunum_slotu_dizeleri.py
+   Dünya adları ([K]) burada da YOK — çevrilmez. */
+"dojo.worn.eyebrow" = "HÂLİNİ KUŞAN";
+"dojo.worn.law" = "Ekipman taşıdığındır. Hâl, olduğun şeydir — eşya çıkınca da yerinde kalır.";
+"dojo.worn.channel" = "LFA'DA KAZANILIR · YA DA İLK 25'TE DURARAK";
+"dojo.worn.empty" = "Henüz açık bir hâl yok. Bir hattın üç relic'i o hattın dünyasını açar. O zamana kadar dünya kuşandığın ekipmanı izler.";
+"dojo.worn.locked" = "%1$d/%2$d RELIC · %3$d'TE AÇILIR";
+"dojo.worn.chip.open" = "AÇIK";
+"dojo.worn.chip.proof" = "KAZANILMIŞ";
+"dojo.worn.chip.master" = "USTA HÂLİ";
+"dojo.worn.chip.worn" = "KUŞANILI";
+"dojo.worn.release" = "HÂLİ BIRAK";
+"dojo.worn.release.note" = "Dünya yine ekipmanını izler.";
+"dojo.worn.desc.bushido" = "Zemin kımıldamaz. Sen de kımıldamazsın.";
+"dojo.worn.desc.tempest" = "Odaya sen dokunmadan önce yük binmiştir.";
+"dojo.worn.desc.tetsu" = "Isı, dürüst olan tek öğretmendir.";
+"dojo.worn.a11y.hint" = "Bu hâli kuşanır";
+"dojo.worn.a11y.hint.locked" = "Üç relic ister";
+"dojo.worn.master.progress" = "USTA HÂLİ · RELIC TAKILIYKEN %1$d/%2$d ZİNCİR";

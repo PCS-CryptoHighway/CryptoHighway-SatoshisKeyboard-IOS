@@ -1,0 +1,2 @@
+❌ PROOF SHELF İÇERİK NÖBETİ — 1 ihlal
+  • Y4 ÖLÜ ANAHTAR: KazanimIzi.swift → "sicil.empty.opening.title" şurada YOK: ['EN', 'TR', 'enYedek'] — ekran ham anahtarı basar (build yeşil, kaide boş).

@@ -1,0 +1,29 @@
+/* ═══ ENVANTER HARİTASI (2026-09-10) ═══════════════════════════════════════
+   Gerekçe EN tablosunda. Anahtar kümesi EN ile BİREBİR aynı olmak zorundadır
+   (nöbet Y8 paritesi). Kanal metinleri sunucudan gelir (`adTr` / `satirTr`).
+   [K] adlar çevrilmez: Laser Focus Again · Terminal · Highway Pass ·
+   Quantum Reforge. */
+"harita.title" = "HARİTA";
+"harita.subtitle" = "Her parça yolunu söyler. Burada hiçbir şey saklı değil.";
+"harita.count.held" = "%@ / %@ ELDE";
+"harita.count.unheld" = "HARİTADA %@ · %@";
+"harita.count.none" = "HARİTADA %@ · HENÜZ HİÇBİRİ ELDE DEĞİL";
+"harita.card.unheld" = "ELDE DEĞİL";
+"harita.more" = "+%@ YOL DAHA";
+"harita.less" = "DAHA AZ YOL";
+"harita.a11y.more" = "Bu parçanın tüm yollarını gösterir";
+"harita.a11y.less" = "Fazla yolları gizler";
+"harita.empty.title" = "HER MEVKİ ELDE";
+"harita.empty.body" = "Haritada elde olmayan parça kalmadı. Kalan şey Quantum Reforge: parça değil, seviye.";
+"harita.empty.cta" = "QUANTUM REFORGE'U AÇ";
+"harita.failed.title" = "HARİTA YÜKLENMEDİ · KATALOG GÖSTERİLİYOR";
+"harita.failed.cta" = "HARİTAYI YENİDEN OKU";
+"harita.a11y.opens.LFA" = "Laser Focus Again'i açar";
+"harita.a11y.opens.LEADERBOARD" = "Sıralama tahtasını açar";
+"harita.a11y.opens.TERMINAL" = "Terminal kervanını açar";
+"harita.a11y.opens.SUBSCRIPTION" = "Abonelikleri açar";
+"harita.a11y.opens.STORE" = "Terminal kervanının nakit rafını açar";
+"harita.a11y.opens.QUESTS" = "Günlük görevi açar";
+"harita.a11y.opens.SEASON" = "Highway Pass'i açar";
+"harita.a11y.opens.EVENTS" = "Canlı etkinlikleri açar";
+"harita.a11y.opens.YOK" = "Varış yok. Bu yol buradan yürünmez";

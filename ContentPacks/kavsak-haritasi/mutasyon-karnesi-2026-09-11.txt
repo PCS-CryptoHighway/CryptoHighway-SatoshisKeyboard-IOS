@@ -1,0 +1,53 @@
+THE INTERCHANGE — mutasyon sınavı · 2026-09-11
+yedek: /Users/ustareader/Documents/CryptoHighwayIOS/karne/kavsak-haritasi/yedek
+==========================================================================
+M0  taban                                          → exit 0  🟢
+      | ══════════════════════════════════════════════════════════════════════════
+      | THE INTERCHANGE + THE ATLAS — içerik nöbeti (kavsak-haritasi)
+      |   kalem: 12 · dize: 122 · probe iddia: 34 · dış çağrı: 0
+      |   kanal kanıtı okunan sunucu kökü: /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0
+      | ══════════════════════════════════════════════════════════════════════════
+      | 🟢 TEMİZ — on yedi yasa da tutuyor
+      | ✅ kavsak-haritasi: 17 yasa · mühür ↔ çağrı · aritmetik tek kaynak
+MA1   P1X yolundan `kanal` silinir                   beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y1 · yollar/interchange.road.p1x: `kanal` YOK — kanalsız içerik üretilmez
+MA2   RELIC yoluna guc_etkisi='+5% APS'              beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y6 · interchange.road.relic: guc_etkisi='+5% APS' — yol GÜÇ VEREMEZ
+MA3   `acik` mantraya brandGold                      beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y3 · mantralar/interchange.mantra: kazanılmayan kalem brandGold TAŞIYOR
+MA4   PARK edilen bölüm yüzeyde kalır                beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y4 · atlas_bolumleri/atlas.section.codex: PARK edilmiş kalem yüzeye bağlı ('AtlasView (yeni sayfa; Profil → THE ATLAS satırı — bağlanacak yer)') — ölü varış
+MA5   EN kuralı 'Last chance … expires … Hurry'      beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y8 · EN/interchange.rule.toll: sahte aciliyet — /last chance/
+      | 🔴 Y8 · EN/interchange.rule.toll: sahte aciliyet — /\bhurry/
+      | 🔴 Y8 · EN/interchange.rule.toll: sahte aciliyet — /\bexpires?\b/
+MA6   sınav eşiği 140 yazılır                        beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y12 · interchange.gate.peak: esik=140 yazılmış ama ölçüm kanıtı yok — sayı uydurulmaz
+      | 🔴 Y12 · interchange.gate.peak: 140 bir HİLE eşiğidir, başarı eşiği değil
+MA7   TR'den bir anahtar silinir                     beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y10 · TR'de EKSİK anahtar: interchange.gate.met
+MA8   JSON adım 5→4                                  beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y13 · adim=4 ama HighwayPassView `tier % 5` diyor
+      | 🔴 Y13 · adim=4 ama çekirdek step=5
+      | 🔴 Y13 · kavsak_sayisi=10 ≠ 50//4
+MA9   EN atlas 'kata ladder … arena'                 beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y14 · EN/atlas.subtitle: karanlık kanal reklamı — /\bkata\b/
+      | 🔴 Y14 · EN/atlas.subtitle: karanlık kanal reklamı — /\barena\b/
+MA10  çekirdeğe withAnimation(.easeInOut) girer      beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y11 · çekirdekte doğrudan `withAnimation(` — RDLMotion kapısını atlar
+MA11  çekirdek SwiftUI + LFAViewModel'e uzanır       beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y5 · çekirdek SwiftUI import ediyor — saf çekirdek değil
+      | 🔴 Y5 · çekirdek LFA/jest jetonu taşıyor: `LFAViewModel`
+MA12  mühür silinir, çağıran bağlanmaz               beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y15 · mühür kalkmış ama InterchangeCore'u hâlâ kimse çağırmıyor — ölü kapı mühürsüz
+MA13  RELIC ROAD UNKNOWN izle CANLI ilan edilir      beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y16 · RELIC ROAD CANLI ama sezon teslimatı UNKNOWN iz yazıyor — parça rozetsiz gelir
+MA14  çekirdek step 5→4                              beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 Y13 · adim=5 ama çekirdek step=4
+MA15  dedektör körleştirilir (VAKUM)                 beklenen=KIRMIZI  gerçek=KIRMIZI  ✅
+      | 🔴 VAKUM — hiçbir kalem/dize taranmadı; yeşil bu hâlde anlamsızdır
+MK1   meşru metin düzeltmesi                         beklenen=YESIL    gerçek=YESIL    ✅
+MK2   Swift YORUMUNA withAnimation( / LFAViewModel   beklenen=YESIL    gerçek=YESIL    ✅
+==========================================================================
+GERİ YÜKLEME sonrası taban → exit 0  🟢
+SONUÇ: 17/17 adım beklendiği gibi.

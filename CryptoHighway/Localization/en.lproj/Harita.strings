@@ -1,0 +1,32 @@
+/* ═══ ENVANTER HARİTASI / THE MAP — EN KANONİK (2026-09-10) ═══════════════
+   Sahip olunmayan her kart kendi kanallarını sunucudan alır; bu tablo yalnız
+   İSKELETİ taşır (başlık · sayaç · "+N" · boş durum · düşüş notu · VoiceOver).
+   ⚠ AYRI TABLO — gerekçe `HaritaMetin.swift` künyesinde.
+   ⚠ Kanal adı / mekanizma cümlesi / boş hâl cümlesi BURADA YOKTUR ve olamaz:
+     o cümleleri sunucu türetir (`kanal-haritasi.ts`), istemci yankılar.
+   ⚠ Oran · kademe adı · geri sayım · "son şans" bu tabloya GİREMEZ (nöbet Y4).
+   ⚠ Bu dosya `HaritaMetin.enYedek` ile BİREBİR aynıdır — nöbet Y8 eşitler. */
+"harita.title" = "THE MAP";
+"harita.subtitle" = "Every piece names its road. Nothing here is hidden.";
+"harita.count.held" = "%@ OF %@ HELD";
+"harita.count.unheld" = "%@ ON THE MAP · %@";
+"harita.count.none" = "%@ ON THE MAP · NONE HELD YET";
+"harita.card.unheld" = "NOT HELD";
+"harita.more" = "+%@ MORE ROADS";
+"harita.less" = "FEWER ROADS";
+"harita.a11y.more" = "Shows every road for this piece";
+"harita.a11y.less" = "Hides the extra roads";
+"harita.empty.title" = "EVERY POSITION IS HELD";
+"harita.empty.body" = "Nothing on the map is unheld. What remains is Quantum Reforge: levels, not pieces.";
+"harita.empty.cta" = "OPEN QUANTUM REFORGE";
+"harita.failed.title" = "THE MAP DID NOT LOAD · SHOWING THE CATALOG";
+"harita.failed.cta" = "READ THE MAP AGAIN";
+"harita.a11y.opens.LFA" = "Opens Laser Focus Again";
+"harita.a11y.opens.LEADERBOARD" = "Opens the leaderboard";
+"harita.a11y.opens.TERMINAL" = "Opens the Terminal caravan";
+"harita.a11y.opens.SUBSCRIPTION" = "Opens subscriptions";
+"harita.a11y.opens.STORE" = "Opens the Terminal caravan's cash shelf";
+"harita.a11y.opens.QUESTS" = "Opens the daily quest";
+"harita.a11y.opens.SEASON" = "Opens the Highway Pass";
+"harita.a11y.opens.EVENTS" = "Opens live events";
+"harita.a11y.opens.YOK" = "No destination. This road cannot be walked from here";

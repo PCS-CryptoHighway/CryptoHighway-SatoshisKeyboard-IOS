@@ -1,0 +1,56 @@
+THE OUTBOUND (SEFER) iOS nöbeti — mutasyon sınavı · 2026-09-10
+yedek: /Users/ustareader/Documents/CryptoHighwayIOS/karne/sefer/yedek
+sunucu deposu: OKUNUR, YAZILMAZ (ma2 yalnız kökü yok sayar)
+==========================================================================
+M0   taban                                          → exit 0  🟢
+      | ══════════════════════════════════════════════════════════════════════════
+      | THE OUTBOUND (SEFER) — iOS içerik nöbeti
+      |   kalem: 23 · dize: 96 · hareket anı: 8 · görünen metin: 159 · sefer swift: 1 · dış çağrı: 0 · swiftc: 0.9 sn
+      |   sunucu kökü: /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0
+      | ══════════════════════════════════════════════════════════════════════════
+      | ✅ TEMİZ — on üç yasa tutuyor · 96 dize · ayna ≡ sunucu · çekirdek koştu
+MA1   yollar[0] kanalsız kalır                       bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y1 · TEK YASA
+      | 🔴 Y1 · yollar/sefer.road.YAKIN_YOL: `kanal` YOK — kanalsız içerik üretilmez
+MA1b  yollar[0] karanlık kanala (SEASON) yaslanır    bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y1 · TEK YASA
+      | 🔴 Y1 · yollar/sefer.road.YAKIN_YOL: `kanal`='SEASON' kapalı kümede YOK
+MA2   sunucu kökü yok edilir                         bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y2 · TEK YASA
+      | 🔴 Y2 · sunucu deposu (sefer.icerik.ts taşıyan) BULUNAMADI — kanal kanıtı ve ayna OKUNAMADI; bakılmayan yer yeşil sayılmaz
+MA3   yalnız ayna: EN lore yeniden yazılır           bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y3 · TEK YASA
+      | 🔴 Y3 · EN: ayna sunucudan SAPMIŞ — sefer.road.YAKIN_YOL.lore ('Four hours without it. Just enough to notice the hand is lighter.' ≠ 'Four hours withou
+MA3b  JSON iddiası '39 test' → '41 test'             bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y3 · TEK YASA
+      | 🔴 Y3 · iddia '41 test' ≠ sayılan 39
+MA4   KALIBRASYON_3 (kazanılan) brandCyan olur       bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y4 · TEK YASA
+      | 🔴 Y4 · kalibrasyon/sefer.calibration.KALIBRASYON_3: kazanılan kalem brandGold DEĞİL ('brandCyan')
+MA4b  gorsel_dil.mekanik_hex altına (FFD700) kayar   bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y4 · TEK YASA
+      | 🔴 Y4 · kart aksanı 2DD4A8 ≠ gorsel_dil.mekanik_hex FFD700
+MA5   PARK'ken `yuzey` atanır                        bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y5 · TEK YASA
+      | 🔴 Y5 · durum PARK-UC ama yüzeye bağlı ('LFALaserView') — ölü varış
+MA5b  klasör dışından çekirdeği çağıran sonda        bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y5 · TEK YASA
+      | 🔴 Y5 · PARK-UC ama çekirdek klasör DIŞINDAN 1 yerde çağrılıyor: Probe/SeferProbe.swift
+MA6   lfa_etkisi.combo = '+%5'                       bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y6 · TEK YASA
+      | 🔴 Y6 · lfa_etkisi.combo='+%5' — sefer LFA'ya DOKUNAMAZ
+MA7   JSON+ayna: boş durum CTA'ya 'HURRY'            bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y7 · TEK YASA
+      | 🔴 Y7 · EN/sefer.empty.cta: sahte aciliyet — 'hurry'
+MA8   çekirdek kopyası: kapı her izi geçirir         bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y4,Y8
+      | 🔴 Y8 · çekirdek sınavı DÜŞTÜ: SEFER ÇEKİRDEK SINAVI 🔴 — düşen: PURCHASED_CASH geçmez | PURCHASED_GOLD geçmez | GRANT_SUB geçmez | UNKNOWN geçmez | küç
+MA9   TR'den bir anahtar silinir                     bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y9 · TEK YASA
+      | 🔴 Y9 · TR'de EKSİK anahtar: sefer.slot.2.opens
+MA10  hareket anı doğrudan withAnimation(.easeInOut) bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y10 · TEK YASA
+      | 🔴 Y10 · an 'yol-secimi': token `withAnimation(.easeInOut(duration: 0.3))` izinli değil (yok · RDLMotion.<token> · host:*) — Reduce Motion kapısını atl
+MA10b ölçülmemiş RDLMotion geçişi URETILDI           bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y10 · TEK YASA
+      | 🔴 Y10 · an 'yol-secimi': ölçülmemiş geçiş URETILDI — ölçüm dosyası yokken maliyet EKLENMEZ (PARK-OLCUM)
+MA11  dokunuş hedefi 32pt                            bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y11 · TEK YASA
+      | 🔴 Y11 · hedef 'slot': 32pt < 44pt
+MA12  kopyalanmayanın gerekçesi silinir              bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y12 · TEK YASA
+      | 🔴 Y12 · SURE_SATISI: referanstaki hâl ya da gerekçe yok/kısa — gerekçesiz üretim yok
+MA13  tavan örneğinin toplamı 1 P1X şişirilir        bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y13 · TEK YASA
+      | 🔴 Y13 · örnek 'TAVAN · Primal · 1. sıra · K3 · 12h': toplam 270000001 ≠ formül 270000000
+MA14  dize deseni körleştirilir (VAKUM)              bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y3 · TEK YASA
+      | 🔴 Y3 · sunucuda var, aynada YOK — sefer.a11y.returned
+MK1   EN aynasına yorum + sıra değişimi              bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+MK2   klasör dışı sondada YORUMDA withAnimation(     bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+MK3   JSON'a `_not` alanı + alfabetik sıra           bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+==========================================================================
+GERİ YÜKLEME sonrası taban → exit 0  🟢
+ağaç: TEMİZ (yedekle birebir)
+SONUÇ: 22/22 adım beklendiği gibi.

@@ -1,0 +1,119 @@
+PARALEL KULVAR — iOS MUTASYON KARNESİ (2026-09-11 14:57) [--strict]
+nöbet : tools/numbers/paralel_kulvar_icerik_guard.py
+hedef : ContentPacks/paralel-kulvar/paralel-kulvar-icerik.json · CryptoHighway/Components/ParallelLanes/ParallelLanesReading.swift · strings.pending
+──────────────────────────────────────────────────────────────────────────
+M0  TABAN (mutasyonsuz) [hepsi]
+   beklenen=GREEN  ölçülen=GREEN   ✓
+M1  metin kanalsız kaldı [Y1 KANALSIZ İÇERİK YOK]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y1 · metin salon-basligi: kanal 'OYLE_BIR_KANAL_YOK' kapalı sözlükte YOK
+   kıran: 🔴 1 İHLAL
+M2  kanal çapası uydurma sembole bağlandı [Y1 KANALSIZ İÇERİK YOK]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y1 · çapa yuksekSuIsaretiYazmaz: TANIM rolü src/features/user/user-record.service.ts içinde bulunamadı
+   kıran: 🔴 1 İHLAL
+M3  EN cümle sunucudan ayrıştı [Y2 AYNA ≡ SUNUCU]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y2 · 'salon-tanimi' cümlesi sunucu bildiriminde YOK (ayna ayrışmış)
+   kıran: 🔴 1 İHLAL
+M4  sözlükten anahtar düştü [Y3 SÖZLÜK PARİTESİ]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y3 · anahtar EN sözlükte YOK: highwater.twin
+   kıran: 🔴 Y3 · EN'de SAHİPSİZ anahtar: highwater.twin.eski (JSON onu tanımıyor)
+   kıran: 🔴 Y6 · ayrımı SÖYLEYEN cümle (highwater.twin) sözlükte yok
+M5  [K] mantra TR'ye çevrildi [Y3 SÖZLÜK PARİTESİ]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y3 · [K] mantra TR'ye ÇEVRİLMİŞ: highwater.mantra — kazanılmış mantra tek dilde konuşur
+   kıran: 🔴 1 İHLAL
+M6  basamak tablosu RecordsLedger'dan ayrıştı [Y4 BASAMAK = RECORDSLEDGER]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y2 · ölçü combo: basamaklar sunucuda AYRIŞIK
+   kıran: 🔴 Y4 · combo: basamaklar canlı RecordsLedger ile AYRIŞIK ([10, 25, 50, 100, 250, 500, 1000, 2500, 5000] ≠ [10, 25, 50, 100, 250, 500, 1000, 2500, 4000])
+   kıran: 🔴 2 İHLAL
+M7  başlık 'APS PEAK' → 'PEAK APS' [Y4 BASAMAK = RECORDSLEDGER]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y2 · ölçü aps: başlık biçimi sunucuda AYRIŞIK
+   kıran: 🔴 Y4 · aps: başlık biçimi AYRIŞIK ('%d APS PEAK' ≠ '%d PEAK APS')
+   kıran: 🔴 2 İHLAL
+M8  kulvar adı seçiciden ayrıştı [Y5 KULVAR = LBMODULE]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y2 · kulvar market: ad 'Market' sunucuda AYRIŞIK
+   kıran: 🔴 Y5 · kulvar market: ad canlı seçiciyle AYRIŞIK ('Crypto Market' ≠ 'Market')
+   kıran: 🔴 2 İHLAL
+M9  KARANLIK tahtaya giriş kapısı açıldı [Y5 KULVAR = LBMODULE]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y2 · 'mindleague' cümlesi sunucu bildiriminde YOK (ayna ayrışmış)
+   kıran: 🔴 Y3 · anahtar EN sözlükte YOK: boards.enter.mindleague
+   kıran: 🔴 Y5 · KARANLIK kulvar mindleague: kapısı VAR — karanlık tahta davet etmez
+M10 merdivenin nöbeti currentStreak'e bağlandı [Y6 İKİZ SAYI]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y6 · merdivenin `watch` ölçüsü longestStreak'e bağlı DEĞİL
+   kıran: 🔴 Y6 · iki yüzey AYNI alanı kullanıyor — ikiz sayı ayrışmamış
+   kıran: 🔴 2 İHLAL
+M11 devralınan cümle yeniden yazıldı (TAPS→TICKS) [Y7 DEVRALINAN CÜMLE]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y2 · 'USTUNDEKI_INSAN' cümlesi sunucu bildiriminde YOK (ayna ayrışmış)
+   kıran: 🔴 Y7 · lfa.rank.above.line: EN canlı dizeyle AYRIŞIK ('ABOVE YOU · %1$@ · %2$d TAPS AHEAD' ≠ 'ABOVE YOU · %1$@ · %2$d TICKS AHEAD')
+   kıran: 🔴 2 İHLAL
+M12 canlıda olan cümle 'yeni' sayıldı [Y7 DEVRALINAN CÜMLE]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y3 · anahtar EN sözlükte YOK: lfa.rank.above.top
+   kıran: 🔴 Y7 · devralınan cümle 3 < 4 — ölçüm dört tanesini buldu
+   kıran: 🔴 Y7 · ZIRVE: cümle canlıda AYNEN var ama devralınan işaretlenmemiş
+M13 metne eşik sayısı çivilendi [Y8 SAYI ÇİVİLENMEZ]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y2 · 'ODUL_MESAFESI' cümlesi sunucu bildiriminde YOK (ayna ayrışmış)
+   kıran: 🔴 Y8 · ODUL_MESAFESI: oyuncu metninde ÇIPLAK RAKAM var
+   kıran: 🔴 2 İHLAL
+M14 kazanılan tahta 'lane' diye çağrıldı [Y9 YASAK DİL]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y2 · 'KULVAR_KARANLIK' cümlesi sunucu bildiriminde YOK (ayna ayrışmış)
+   kıran: 🔴 Y9 · KULVAR_KARANLIK: yasak dil [satin_alinanin_kelimesi] → 'lane'
+   kıran: 🔴 2 İHLAL
+M15 boş salona 'last chance' eklendi [Y9 YASAK DİL]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y2 · 'bos-salon' cümlesi sunucu bildiriminde YOK (ayna ayrışmış)
+   kıran: 🔴 Y9 · bos-salon: yasak dil [aciliyet] → 'last chance'
+   kıran: 🔴 2 İHLAL
+M16 Reduce Motion hâli silindi [Y10 HAREKET DÜRÜST]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y10 · salon satırlarının varışı: Reduce Motion hâli YAZILI DEĞİL
+   kıran: 🔴 1 İHLAL
+M17 park edilen metre withAnimation ile CANLI yapıldı [Y10 HAREKET DÜRÜST]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y10 · basamak dolum metresi (çubuk + parıltı): doğrudan withAnimation/easeInOut kaçağı — Reduce Motion kapısını atlar
+   kıran: 🔴 1 İHLAL
+M18 saf çekirdek UserDefaults okudu [Y10 HAREKET DÜRÜST]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y10 · saf çekirdek UserDefaults — kutlama muhasebesi okunmaz taşıyor
+   kıran: 🔴 1 İHLAL
+M19 çekirdek 'above == nil' ⇒ ZİRVE sandı [Y10 (saf çekirdek sınavı)]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y10 · saf çekirdek SINAVI kırmızı: ['  ✕ above yok ama rank 7 ⇒ ZİRVE DEĞİL']
+   kıran: 🔴 1 İHLAL
+M20 RAKİP eşiği 2 → 1 (rakiplik atandı) [Y10 (saf çekirdek sınavı)]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y10 · saf çekirdek SINAVI kırmızı: ['  ✕ rivalDays 1 ⇒ RAKİP cümlesi YOK']
+   kıran: 🔴 1 İHLAL
+M21 salon 3 dokunuşa taşındı [Y11 ULAŞILABİLİRLİK]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y11 · yuksek-su-salonu: 3 dokunuş — kazanılmış şey uzakta durmaz (≤2)
+   kıran: 🔴 1 İHLAL
+M22 basamak satılır ilan edildi [Y12 SATILMAZ]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y12 · satilir_mi false DEĞİL
+   kıran: 🔴 Y12 · hızlandırıcı beyan edilmiş
+   kıran: 🔴 2 İHLAL
+M23 kazanılan iz sıfırlanabilir yapıldı [Y12 SATILMAZ · SIFIRLANMAZ]
+   beklenen=RED  ölçülen=RED   ✓
+   kıran: 🔴 Y12 · sifirlanabilir false DEĞİL — kazanılan iz yalnız YUKARI hareket eder
+   kıran: 🔴 1 İHLAL
+KONTROL-1 TR ifade değişikliği [—]
+   beklenen=GREEN  ölçülen=GREEN   ✓
+KONTROL-2 çekirdeğe yorum eklendi [—]
+   beklenen=GREEN  ölçülen=GREEN   ✓
+KONTROL-3 ölçüm borcu eklendi [—]
+   beklenen=GREEN  ölçülen=GREEN   ✓
+──────────────────────────────────────────────────────────────────────────
+SONUÇ: 27/27 adım beklendiği gibi
+çalışma ağacı TEMİZ — mutasyonlar yalnız geçici sahnede yaşadı

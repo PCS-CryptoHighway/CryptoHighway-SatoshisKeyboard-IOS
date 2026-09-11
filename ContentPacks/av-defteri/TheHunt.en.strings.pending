@@ -1,0 +1,85 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THE HUNT (av defteri) — bekleyen dize bloğu (EN)  ·  2026-09-10
+
+   ⚠ NİYE .pending: `CryptoHighway/Localization/en.lproj/Localizable.strings`
+   ve `tr.lproj/…` şu an BAŞKA HATLARCA DEĞİŞTİRİLMİŞ durumda (git status:
+   ` M` her ikisi). Çakışan bir dosyaya yazmak yerine blok burada bekletiliyor;
+   dosyanın sahibi olan tur bunu OLDUĞU GİBİ append eder.
+
+   ⚠ [K] işaretli satırlar DOKTRİN DAMGASIDIR — TR dosyasında da AYNEN EN
+   kalır (çevrilmez). Nöbet bunu birebir denetler (av_defteri_icerik_guard Y9).
+
+   ⚠ Ad çakışması ölçüldü (2026-09-10): "HUNT" 0/0 · "COMPASS" 0/0 ·
+     "MARK IT" 0/0 · "MY MARK" 0/0 (EN/TR canlı Localizable.strings).
+     "LEDGER" 22 canlı dizede kervan/defter anlamında → REDDEDİLDİ.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* [K] */ "hunt.title" = "THE HUNT";
+/* [K] */ "hunt.mantra.mark" = "A mark is not a wish. A wish waits. A mark trains.";
+/* [K] */ "hunt.mantra.compass" = "What you cannot reach is not a prize. It is a direction.";
+
+"hunt.subtitle" = "One mark at a time.";
+
+/* ── ① MY MARK — hedef kartı ─────────────────────────────────────────── */
+"hunt.card.header" = "MY MARK";
+"hunt.action.mark" = "MARK IT";
+"hunt.action.unmark" = "Drop the mark";
+"hunt.a11y.mark" = "Mark it. Sets %@ as your mark.";
+"hunt.a11y.unmark" = "Drop the mark. Frees the slot; the next mark needs the day's first chain.";
+"hunt.a11y.distance" = "To the mark: %@";
+"hunt.slotFull" = "One mark at a time. Drop the current mark to set another.";
+"hunt.rule.noSale" = "Nothing here is for sale — not the mark, not the slot, not the lean.";
+
+/* ── ② TO THE MARK — mesafe hedefin dilinde ──────────────────────────── */
+"hunt.distance.header" = "TO THE MARK";
+"hunt.distance.p1x" = "%@ P1X";
+"hunt.distance.places" = "%d places to the item ranks";
+"hunt.distance.inRange" = "IN RANGE";
+"hunt.distance.inRange.caravan" = "Your P1X covers the cheapest listing.";
+"hunt.distance.inRange.board" = "You are inside the item ranks. The daily board closes at 00:00 UTC.";
+
+/* ── ③ COMPASS — elde edilemeyen şey yön olur ────────────────────────── */
+"hunt.compass.header" = "COMPASS";
+"hunt.compass.drop" = "Drops from Omegatsu chains. Chains today: %d.";
+"hunt.compass.board" = "The daily board pays items to the top %d. Your rank: %d.";
+"hunt.compass.unranked" = "Not on the daily board yet. One clean chain puts you on it.";
+"hunt.compass.noListing" = "No listing on the caravan today. The mark stays on the family.";
+"hunt.compass.listingGone" = "That listing is gone. The mark stays on the family.";
+
+/* ── ④ BOARD LEAN — kazanılmış teslim noktasında daraltma ────────────── */
+"hunt.lean.header" = "BOARD LEAN";
+"hunt.lean.body" = "When the board pays you an item, it leans to your mark's family: %@.";
+"hunt.lean.rule" = "Rank, tier and odds do not move. Only the pick inside your tier does.";
+
+/* ── ⑤ TODAY'S DRILL — görev hedefe göre OKUNUR ─────────────────────── */
+"hunt.drill.header" = "TODAY'S DRILL";
+"hunt.drill.row" = "%@ · %d/%d";
+"hunt.drill.go" = "Go";
+"hunt.drill.empty" = "The board of quests has not arrived.";
+
+/* ── ⑥ MARK RIGHT — hak günün ilk zincirinden doğar ─────────────────── */
+"hunt.right.header" = "MARK RIGHT";
+"hunt.right.ready" = "Ready — the first chain of the day opened it.";
+"hunt.right.used" = "Used today. The next first chain opens it again.";
+"hunt.right.none" = "Not opened. The first Omegatsu chain of the day opens it.";
+"hunt.right.cta" = "Go chain";
+
+/* ── ⑦ SLOTS — tek hedef; ikinci seriyle, üçüncü tahtayla ───────────── */
+"hunt.slot.base" = "MARK";
+"hunt.slot.streak" = "STREAK MARK";
+"hunt.slot.streak.opens" = "Opens at a %d-day streak.";
+"hunt.slot.board" = "BOARD MARK";
+"hunt.slot.board.opens" = "Opens by finishing a month inside the top %d of the monthly board.";
+"hunt.slot.open" = "OPEN";
+"hunt.slot.earned" = "EARNED";
+
+/* ── ⑧ BOŞ DURUM / PAKET ─────────────────────────────────────────────── */
+"hunt.empty.title" = "No mark yet.";
+"hunt.empty.body" = "Open the collection, find what you cannot have, and mark it. The hunt keeps one mark at a time.";
+"hunt.empty.cta" = "Open the collection";
+"hunt.pack.note" = "A purchase. The hunt keeps no count for it.";
+
+/* ── ⑨ BİLDİRİM — hunt_in_range (satış cümlesi YASAK, geri sayım YASAK) ── */
+"hunt.notify.inRange.title" = "IN RANGE";
+"hunt.notify.inRange.caravan" = "%@ is within reach — your P1X covers the cheapest listing.";
+"hunt.notify.inRange.board" = "%@ is within reach — you are inside the item ranks of the daily board.";

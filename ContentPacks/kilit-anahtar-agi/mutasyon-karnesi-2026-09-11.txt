@@ -1,0 +1,54 @@
+THE WAY IN — mutasyon sınavı · 2026-09-11
+yedek: /Users/ustareader/Documents/CryptoHighwayIOS/karne/kilit-anahtar-agi/yedek
+sunucu: /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0
+
+M0 (mutasyonsuz) → YEŞİL · ✅ TEMİZ — on yedi yasa tutuyor · 2 kapı · 6 kenar · 5 kanal · 25 dize · 17 ayna · çekirdek 30 iddiayla KOŞTU
+
+M01 · YASA-1 · KIRDI ✅ — rozet kapısının kanalı silindi
+      ↳ 🔴 YASA-1 · kapi.ucuncu_yuva kanalsız — kanalsız içerik ölü içeriktir
+M02 · YASA-2 · KIRDI ✅ — LFA düşüş kanalının ROLÜ yanlış desene çevrildi
+      ↳ 🔴 YASA-2 · lfa-dusus kanalının ROLÜ bulunamadı (src/features/lfa/lfa.drop.ts): origin:\s*'SATIN_ALINDI'
+M03 · YASA-3 · KIRDI ✅ — rozet eşiği 3 → 4 (sunucu aynası kırıldı)
+      ↳ 🔴 YASA-3 · rozet eşiği ayrıştı: içerik 4 ≠ sunucu 3
+M04 · YASA-3 · KIRDI ✅ — Keyboard fiyatı 30 → 25
+      ↳ 🔴 YASA-3 · Keyboard fiyatı ayrıştı: içerik 25 ≠ sunucu 30
+M05 · YASA-3 · KIRDI ✅ — daily_omegatsu_1 ödülü 150 → 500
+      ↳ 🔴 YASA-3 · daily_omegatsu_1 ayrıştı: içerik 1/500 ≠ sunucu 1/150
+M06 · YASA-4 · KIRDI ✅ — ölü defterin üçlüsü koşul diye yazıldı
+      ↳ 🔴 YASA-4 · ölü defterin üçlüsü koşul diye yazılmış: FIRE_MASTER
+M07 · YASA-5 · KIRDI ✅ — çubuk düşüş şansını göstermeye çevrildi
+      ↳ 🔴 YASA-5 · kapi.ucuncu_yuva çubuğu sayılamaz bir şeyi gösteriyor: dusus_sansi
+M08 · YASA-6 · KIRDI ✅ — 'Last chance' aciliyet dili eklendi
+      ↳ 🔴 YASA-6 · EN:wayin.lede aciliyet/süre dili taşıyor: 'last chance'
+M09 · YASA-8 · KIRDI ✅ — fiyat rakamı dizeye gömüldü
+      ↳ 🔴 YASA-8 · EN:wayin.gate.terminal.how eşik/fiyat rakamını dizeye gömmüş: The Caravan lists one for 30 Gold. One chain a day
+M10 · YASA-9 · KIRDI ✅ — teslim edilmiş kopyaya brandGold verildi
+      ↳ 🔴 YASA-9 · kapi.terminal brandGold'u kazanılmamış kopyaya veriyor
+M11 · YASA-9 · KIRDI ✅ — çekirdek teslim edileni altına boyadı
+      ↳ 🔴 YASA-9 · çekirdek teslim edilmiş kopyayı altına boyuyor
+M12 · YASA-10 · KIRDI ✅ — Reduce Motion kapısını atlayan çağrı yazıldı
+      ↳ 🔴 YASA-10 · kapı satırlarının varışı Reduce Motion kapısını ATLIYOR: withAnimation(.easeInOut(duration: 0.3))
+M13 · YASA-10 · KIRDI ✅ — repeatForever yokken onDisappear iddia edildi
+      ↳ 🔴 YASA-10 · repeatForever yokken onDisappear iddia ediliyor — olmayan döngüyü durdurma taklidi de bir yalandır
+M14 · YASA-11 · KIRDI ✅ — hedef alanı 44 → 30pt
+      ↳ 🔴 YASA-11 · hedef alanı 44pt altında
+M15 · YASA-12 · KIRDI ✅ — çekirdeğe ikinci ZeroLaw sözlüğü kopyalandı
+      ↳ 🔴 YASA-12 · çekirdek ZeroLaw sözlüğünü KOPYALAMIŞ: NOT YET
+M16 · YASA-13 · KIRDI ✅ — referans IP'si ('Growth Gift') metne girdi
+      ↳ 🔴 YASA-13 · EN:wayin.gate.slot.opens referans IP'si taşıyor: 'growth gift'
+M17 · YASA-14 · KIRDI ✅ — çekirdeğe SwiftUI import edildi
+      ↳ 🔴 YASA-14 · çekirdek saf değil: import SwiftUI
+M18 · YASA-15 · KIRDI ✅ — [K] doktrin damgası TR'de çevrildi
+      ↳ 🔴 YASA-15 · wayin.mantra [K] damgası çevrilmiş — doktrin damgası çevrilmez
+M19 · YASA-16 · KIRDI ✅ — sunucu yanıtından equippedCount SÖKÜLDÜ (sessiz kayıp geri geldi)
+      ↳ 🔴 YASA-16 · iOS opsiyonel OLMAYAN 'equippedCount' alanını bekliyor ama sunucu yanıtında YAZARI YOK — eksik anahtar TÜM yanıtı düşürür, ekran sessizce 
+M20 · YASA-17 · KIRDI ✅ — çekirdekte oran kırpması söküldü (sınav düşer)
+      ↳ 🔴 YASA-17 · çekirdek sınavı DÜŞTÜ: ['  🔴 oran: taşma KIRPILIR']
+
+K01 · KONTROL YEŞİL ✅ — defter alanı eklendi
+K02 · KONTROL YEŞİL ✅ — görünen etiket yeniden yazıldı
+K03 · KONTROL YEŞİL ✅ — çekirdeğin YORUMUNA yasak jetonlar yazıldı
+K04 · KONTROL YEŞİL ✅ — kenar defterine salt-okur notu eklendi
+
+geri yükleme sonrası → YEŞİL · ✅ TEMİZ — on yedi yasa tutuyor · 2 kapı · 6 kenar · 5 kanal · 25 dize · 17 ayna · çekirdek 30 iddiayla KOŞTU
+SONUÇ: 20 mutasyon · 4 kontrol · kaçan 0 · yanlış-yasa 0

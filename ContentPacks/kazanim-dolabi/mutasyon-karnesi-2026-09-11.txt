@@ -1,0 +1,41 @@
+THE PROOF LOCKER — mutasyon karnesi
+tarih: 2026-09-11
+nöbet: tools/numbers/kazanim_dolabi_icerik_guard.py
+mutasyon: 16 · kontrol: 3
+kopya ağaçta koşuldu — canlı dosyaya DOKUNULMADI
+
+⚠ `tek-yasa=False` BİR BAŞARISIZLIK DEĞİLDİR — ve karışmasın diye
+  yazılıyor. ÖLÇÜT şudur: BEKLENEN yasa ateşledi mi? (`atesleyen`
+  sütununda beklenen yasa VARSA mutasyon geçerlidir.) `tek-yasa`
+  yalnız o mutasyonun BAŞKA bir yasayı da tetikleyip tetiklemediğini
+  söyler. Bu koşumda fazladan ateşleyenlerin tamamı İKİ BAĞIMSIZ
+  DEDEKTÖRÜN AYNI gerçek kusuru görmesidir, yanlış sebep değil:
+    · D16 (koşan çekirdek sınavı) metin nöbetiyle AYNI kusuru yakalar
+      — M2/M3/M4/M11/M12/M14. Bu bir gürültü değil, derinlemesine
+      savunmadır: biri körleşirse diğeri hâlâ görür.
+    · D9+D11 birlikte ateşler çünkü bir anahtarı silmek hem dil
+      paritesini hem çekirdek↔dize aynasını kırar — M6/M8/M14.
+    · D1+D2 birlikte ateşler çünkü boş bir kanal yolu hem 'kanalsız'
+      hem 'dosya yok'tur — M1.
+  Yanlış sebeple kırmızı olan TEK mutasyon YOKTUR.
+
+M0  mutasyonsuz kopya	—	beklenen=YESIL	sonuc=YESIL	—
+M1  kanalsız ray	D1	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D1,D2	tek-yasa=False	✗ D1 — ray 'muhur' KANALSIZ — kanalı olmayan içerik ölü içeriktir
+M2  satın alınan altın giydi	D5	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D16,D5	tek-yasa=False	✗ D5 — JSON ↔ çekirdek token ayrıştı: {'kazanilmis': 'brandGold', 'satinAlinmis': 'kervanAltini', 'kilitli': '
+M2b çekirdeğe ham hex geri döndü	D5	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D16,D5	tek-yasa=False	✗ D5 — JSON ↔ çekirdek token ayrıştı: {'kazanilmis': 'brandGold', 'satinAlinmis': 'kervanAltini', 'kilitli': '
+M3  çekirdeğe eşik yazıldı	D3	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D16,D3	tek-yasa=False	✗ D3 — çekirdekte ÇIPLAK streak eşiği: 90 — üçüncü merdiven tohumu
+M4  HXP sabiti gömüldü	D4	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D16,D4	tek-yasa=False	✗ D4 — çekirdekte HXP sabiti: 400 — sayı SUNUCUDAN okunur
+M5  sahte aciliyet girdi	D7	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D7	tek-yasa=True	✗ D7 — TR içinde SAHTE ACİLİYET: 'son şans'
+M6  dil paritesi kırıldı	D9	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D11,D9	tek-yasa=False	✗ D9 — EN/TR anahtar kümesi ayrıştı: EN-TR=['locker.state.owned'] TR-EN=[]
+M7  olmayan döngü durduruldu	D12	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D12	tek-yasa=True	✗ D12 — repeatForever YOK ama onDisappear İDDİA EDİLİYOR — olmayan döngüyü durdurma taklidi
+M8  kardeşin cümlesi yeniden yazıldı	D15	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D11,D15,D9	tek-yasa=False	✗ D9 — EN/TR anahtar kümesi ayrıştı: EN-TR=['interchange.title'] TR-EN=[]
+M9  saf çekirdek kirlendi	D14	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D14	tek-yasa=True	✗ D14 — saf çekirdek KİRLENDİ: 'import SwiftUI' — LFA donuk, çekirdek saf
+M10 park edilmiş bütçeye sayı uyduruldu	D12	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D12	tek-yasa=True	✗ D12 — PARK-OLCUM ama kare bütçesi SAYI taşıyor — ölçülmemiş maliyet uydurulamaz
+M11 satın alma kapısı okundu	D6	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D16,D6	tek-yasa=False	✗ D6 — çekirdek `premiumPurchasable` OKUYOR — dolabı satış kanalına çeviren en kısa yol
+M12 ZeroLaw kırıldı (0 sayı bastı)	D16	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D16	tek-yasa=True	✗ D16 — çekirdek sınavı DÜŞTÜ: KIRMIZI — 1/71 düştü:
+M13 biçim jetonu ayrıştı	D10	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D10	tek-yasa=True	✗ D10 — jeton çoklu-kümesi ayrıştı: locker.counter → EN={'%1$d': 1, '%2$d': 1} TR={'%1$d': 1}
+M14 çekirdeğin anahtarı dizede yok	D11	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D11,D16	tek-yasa=False	✗ D11 — çekirdeğin ürettiği anahtar EN dizelerinde YOK: locker.state.pending
+M15 kanal yanlış dosyaya bağlandı	D2	beklenen=KIRMIZI	sonuc=KIRMIZI	atesleyen=D2	tek-yasa=True	✗ D2 — ray 'muhur' rolü kaynağında YOK: 'userOrderCrest'
+KONTROL-1 ray sırası değişti	—	beklenen=YESIL	sonuc=YESIL	—
+KONTROL-2 nötr TR cümlesi yeniden yazıldı	—	beklenen=YESIL	sonuc=YESIL	—
+KONTROL-3 çekirdeğe yorum satırı eklendi	—	beklenen=YESIL	sonuc=YESIL	—

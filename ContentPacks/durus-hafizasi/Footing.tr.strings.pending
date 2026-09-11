@@ -1,0 +1,56 @@
+/* THE FOOTING — durus-hafizasi · TR · 2026-09-11
+ *
+ * ⚠ .pending — canlı Localizable.strings'e HENÜZ girilmedi.
+ *
+ * [K] = ÇEVRİLMEZ. Mantra değerleri EN dosyasıyla BİREBİR AYNIDIR.
+ *
+ * SÖZLÜK KARARI (ölçümle): TR 'duruş' ALINMADI — `fight.stance.take`="BU DURUŞU AL"
+ * (karanlık FightArena), `page.stanceChamber`="Duruş Odası", `subs.longestStand`
+ * zaten o sözcüğü kullanıyor. 'dizilim' TR dosyasında yalnız bir YORUM satırında
+ * geçiyordu, DEĞERLERDE 0 isabet — boş ve bizim.
+ *
+ * Biçim jetonları (%d · %@ · %1$d) EN ile anahtar başına AYNI kümedir.
+ */
+
+/* ── Başlık ───────────────────────────────────────────────────────────── */
+"footing.title" = "DİZİLİMLERİN";
+"footing.subtitle" = "Altı parça, kendi elinle yazılmış.";
+
+/* ── Mantralar [K] — EN ile AYNEN aynı ───────────────────────────────── */
+"footing.mantra.wrote" = "YOU WROTE THIS.";
+"footing.mantra.remembers" = "A FOOTING REMEMBERS. IT DOES NOT LIFT.";
+"footing.mantra.neverStands" = "THE GAME NEVER STANDS FOR YOU.";
+"footing.mantra.earned" = "THE MISSING PIECE IS EARNED.";
+
+/* ── Boş durum ────────────────────────────────────────────────────────── */
+"footing.empty.title" = "HENÜZ HİÇBİR ŞEY YAZILMADI.";
+"footing.empty.body" = "Nasıl duruyorsan öyle dur. Sonra yaz.";
+
+/* ── Kilitli yuvalar — sahte aciliyet YOK, geri sayım YOK ─────────────── */
+"footing.locked.I" = "I. dizilim %d tamamlanmış zincirde açılır.";
+"footing.locked.II" = "II. dizilim haftalık tahtada ilk %d'e girince açılır.";
+"footing.locked.progress" = "%d / %d";
+
+/* ── Eylemler ─────────────────────────────────────────────────────────── */
+"footing.write" = "BU DİZİLİMİ YAZ";
+"footing.write.hint" = "Adını sen koy. Bu adı sonra sen okuyacaksın, oyun değil.";
+"footing.set" = "KUR";
+"footing.carry" = "ÖBÜR ALANA TAŞI";
+
+/* ── Kurma onayı — yalnız üzerindeki dizilim YAZILMAMIŞSA ─────────────── */
+"footing.set.confirm.title" = "ÜZERİNDEKİ DİZİLİM YAZILI DEĞİL.";
+"footing.set.confirm.body" = "Bu dizilimi kurmak, hiç yazmadığın %d parçanın yerini alır. Kendiliğinden geri gelmezler.";
+"footing.set.confirm.cta" = "YERİNİ AL";
+
+/* ── Sonuç — kısmi kurulum SESSİZ OLAMAZ ─────────────────────────────── */
+"footing.result.full" = "Kuruldu. %d parçanın hepsi.";
+"footing.result.partial" = "%2$d parçanın %1$d'i kuruldu. %3$d yuva boş kaldı.";
+
+/* ── Eksik parça — MAĞAZAYA DEĞİL, KAZANMAYA çıkar ───────────────────── */
+"footing.piece.missing" = "BOŞ — bu parça artık sende değil.";
+"footing.piece.missing.cta" = "LFA'DA KAZAN";
+
+/* ── VoiceOver — etiket NE OLACAĞINI söyler ──────────────────────────── */
+"footing.a11y.row" = "Dizilimi kur, %1$@, %2$d parça, %3$d eksik";
+"footing.a11y.locked" = "Kilitli. %1$@. %3$d parçanın %2$d'i.";
+"footing.a11y.missing" = "Boş yuva. Bu parça artık sende değil. LFA'da kazan, düğme.";

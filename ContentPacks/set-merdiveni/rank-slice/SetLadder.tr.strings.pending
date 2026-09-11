@@ -1,0 +1,27 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   NE AÇILIR — KİMLİK MERDİVENİ · kanal düzeltmesi (TR) · 2026-09-11 · 21.6 3. tur
+
+   ⚠ NİYE .pending: hedef dosyalar başka bir ajan tarafından STAGED-değişik;
+   blok burada bekliyor. Uygulama reçetesi: SEVK-NOTU.md.
+   ⚠ KANONİK KAYNAK: CryptoHighwayServer/src/content/set-merdiveni/set-merdiveni.icerik.ts
+   (sunucu nöbeti YASA-13 bu bloğu o dosyayla BİREBİR eşler).
+   Mantra [K] ÇEVRİLMEZ — `IdentityLadder.mantra` içinde EN kalır, bu blokta yoktur.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* DEĞİŞTİ */
+"identity.ladder.channel" = "Parçalar tahtadan gelir. Günü LFA tahtasının eşya veren sıralarında kapat; havuzdan bir parça sana verilir. Haftalık ve aylık kapanışlar da verir.";
+
+/* DEĞİŞTİ */
+"identity.ladder.empty" = "Bu hattan henüz parça yok. İlk basamak ikide açılır. Burada hiçbir basamak satılmaz — parçalar tahtadan gelir.";
+
+/* DEĞİŞTİ */
+"identity.ladder.effect.named" = "Unvan senin, altın renginde. Buradaki altın satın alınmaz — beşi de kazanıldı, hiçbiri ödenmedi.";
+
+/* YENİ */
+"identity.ladder.effect.named.unproven" = "Hat adını aldı. Unvan profilinde hattın kendi renginde durur. Altın, kazanılmış beş parçaya saklıdır.";
+
+/* YENİ */
+"identity.ladder.channel.pace" = "Tuttuğun her kapanış tüm havuzdan bir parçadır; bu hat onun beşi. Tutmadığın gün sana hiçbir şey vermez.";
+
+/* YENİ */
+"identity.ladder.lore" = "Tahta kimin gürültülü olduğunu hatırlamaz. Kapanırken kimin orada olduğunu hatırlar. Parça iyi bir koşunun ödülü değildir; bir yer tuttuğun günün makbuzudur. Beş makbuz — ve hat bir koleksiyon olmaktan çıkıp bir ad olmaya başlar.";

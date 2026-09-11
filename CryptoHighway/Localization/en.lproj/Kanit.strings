@@ -1,0 +1,44 @@
+/* ═══ KANIT KOZMETİKLERİ / PROOF COSMETICS — EN KANONİK (2026-09-10) ═══════
+   Üç raf, üç besleyici, sıfır fiyat: GILT GROUND · PERIOD SEAL · FORGE MARK.
+   ⚠ AYRI TABLO — gerekçe `KanitMetin.swift` künyesinde (Localizable.strings
+     üstünde ölçülmüş yazma çakışması; kardeş hat `Sicil.strings` emsali).
+   ⚠ `kanit.mantra` bir DOKTRİN DAMGASIDIR — TR tablosunda da EN kalır.
+   ⚠ Eşikler METİNDE DEĞİL KODDA: `%d` yer tutucuları `TierConstants` ve
+     `IdentityAppearanceSlot.ustaEsik`ten dolar. Buraya sayı YAZILMAZ.
+   ⚠ Fiyat / satın alma / geri sayım / "son şans" dili YOK — nöbet tarar.
+   ⚠ Bu dosya `KanitMetin.enYedek` ile BİREBİR aynıdır — nöbet Y9 eşitler. */
+"kanit.title" = "PROOF COSMETICS";
+"kanit.subtitle" = "Three shelves. None for sale. Each fed by a different channel.";
+"kanit.mantra" = "NOTHING HERE HAS A PRICE. EVERYTHING HERE HAS A THRESHOLD.";
+"kanit.shelf.gilt" = "GILT GROUND";
+"kanit.shelf.seal" = "PERIOD SEAL";
+"kanit.shelf.forge" = "FORGE MARK";
+"kanit.rule.gilt" = "Twenty-five chains with the line worn. The ground opens under the line and never closes.";
+"kanit.rule.seal" = "Be on the board when the period closes. The server dates the seal; nothing else can.";
+"kanit.rule.forge" = "Carry one piece to the rung. The frame follows where the piece stands; the proof follows where it came from.";
+"kanit.channel.gilt" = "OMEGATSU CHAIN · LINE WORN";
+"kanit.channel.seal" = "LEADERBOARD · PERIOD CLOSE";
+"kanit.channel.forge" = "QUANTUM REFORGE · TIERED DROP · BOARD REWARD";
+"kanit.count" = "%1$d / %2$d EARNED";
+"kanit.state.earned" = "EARNED";
+"kanit.forge.rung" = "RUNG %d";
+"kanit.cond.forge" = "REACH RUNG %d";
+"kanit.cond.forge.paragon" = "Ten steps. Every one of them guaranteed.";
+"kanit.cond.seal" = "On the board at close";
+"kanit.cond.gilt" = "%1$d / %2$d CHAINS · WORN";
+"kanit.cond.gilt.noPiece" = "No piece of this line yet";
+"kanit.seal.best" = "BEST #%d";
+"kanit.gate.lfa" = "OPEN LASER FOCUS AGAIN";
+"kanit.gate.board" = "SEE THE BOARD";
+"kanit.gate.forge" = "OPEN THE FORGE";
+"kanit.record.reading" = "READING THE RECORD";
+"kanit.record.silent" = "THE RECORD DID NOT ANSWER";
+"kanit.a11y.earned" = "%@, earned";
+"kanit.a11y.held" = "%@, held, not earned";
+"kanit.a11y.locked" = "%@, locked, %@";
+"kanit.a11y.gate.lfa" = "Opens Laser Focus Again";
+"kanit.a11y.gate.board" = "Opens the leaderboard";
+"kanit.a11y.gate.forge" = "Opens the forge";
+"kanit.held.count" = "%d held";
+"kanit.held.rule" = "Held, not earned.";
+"kanit.gilt.chains" = "%d chains";

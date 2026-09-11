@@ -1,0 +1,100 @@
+══ GÜN DEFTERİ — MUTASYON KARNESİ ══
+tarih     : 2026-09-11T11:29:22
+nöbet     : tools/numbers/gun_defteri_icerik_guard.py (20 yasa)
+yöntem    : her mutasyon TEMİZ sahne kopyasında koşar — canlı depo hiç değişmez
+
+M00 · MUTASYON YOK          → ✅ YEŞİL (beklenen: YEŞİL)
+
+── MUTASYONLAR (her biri KENDİ yasasını kırmalı) ──────────────────────
+M01 · Y0 VAKUM                   ✅ YAKALANDI
+      ne yapıldı : satırlar listesi boşaltılır
+      yanan yasa : Y0, Y12, Y14
+      ilk ihlal  : ✕ Y0 VAKUM: satirlar sayımı 0 — 'ihlal yok' değil, körlük
+M02 · Y1 KANALSIZ                ✅ YAKALANDI
+      ne yapıldı : bir satırın kanalı silinir
+      yanan yasa : Y1, Y12, Y2
+      ilk ihlal  : ✕ Y12 AYNA: satirlar/gun.zincir: ayrışan alan(lar) ['kanal']
+M03 · Y2 KANAL KANITI            ✅ YAKALANDI
+      ne yapıldı : kanal ÇAĞRI kalıbı olmayan bir çağrıya çevrilir
+      yanan yasa : Y12, Y2
+      ilk ihlal  : ✕ Y12 AYNA: `kanal_kanitlari` sunucu bildirimiyle AYRIŞMIŞ — iki gerçek olamaz
+M04 · Y3 KAZANILAN≠SATIN ALINAN  ✅ YAKALANDI
+      ne yapıldı : kalıcı satıra NÖTR token verilir
+      yanan yasa : Y12, Y3
+      ilk ihlal  : ✕ Y12 AYNA: satirlar/kalici.enUzunSeri: ayrışan alan(lar) ['token']
+M05 · Y4 SATILMAZ                ✅ YAKALANDI
+      ne yapıldı : satış bloğuna price anahtarı doğar
+      yanan yasa : Y12, Y4
+      ilk ihlal  : ✕ Y12 AYNA: `satis` sunucu bildirimiyle AYRIŞMIŞ — iki gerçek olamaz
+M06 · Y5 LFA DONUK               ✅ YAKALANDI
+      ne yapıldı : çekirdek SwiftUI ithal eder
+      yanan yasa : Y5
+      ilk ihlal  : ✕ Y5 LFA DONUK: çekirdek saf değil: import SwiftUI
+M07 · Y6 SAHTE ACİLİYET          ✅ YAKALANDI
+      ne yapıldı : boş durum dizesine 'LAST CHANCE' eklenir
+      yanan yasa : Y6
+      ilk ihlal  : ✕ Y6 SAHTE ACİLİYET: dize-en:dayLedger.empty → yasak sözcük 'last chance': 'LAST CHANCE — NOTHING WRITTEN YET TODAY. The
+M08 · Y7 SAKİNLEŞTİRME           ✅ YAKALANDI
+      ne yapıldı : kaçırılan gün TR metnine 'merak etme' eklenir
+      yanan yasa : Y7
+      ilk ihlal  : ✕ Y7 SAKİNLEŞTİRME: dize-tr:dayLedger.calendar.missed → yasak sözcük 'merak etme': 'KAÇIRILDI — merak etme, bu gün oynam
+M09 · Y8 SUÇLAMA                 ✅ YAKALANDI
+      ne yapıldı : kaçırılan güne suçlama açılır
+      yanan yasa : Y12, Y8
+      ilk ihlal  : ✕ Y12 AYNA: `kacirilan_gun` sunucu bildirimiyle AYRIŞMIŞ — iki gerçek olamaz
+M10 · Y9 ERTELEME                ✅ YAKALANDI
+      ne yapıldı : kota parayla yenilenebilir işaretlenir
+      yanan yasa : Y12, Y9
+      ilk ihlal  : ✕ Y12 AYNA: `erteleme` sunucu bildirimiyle AYRIŞMIŞ — iki gerçek olamaz
+M11 · Y10 DÖRT RİTİM             ✅ YAKALANDI
+      ne yapıldı : KALICI katman 'döner' yapılır
+      yanan yasa : Y10, Y12
+      ilk ihlal  : ✕ Y12 AYNA: ritimler/KALICI: ayrışan alan(lar) ['doner']
+M12 · Y11 SAYAÇ SUNUCUDAN        ✅ YAKALANDI
+      ne yapıldı : çekirdeğe elle yazılmış tavan (50) konur
+      yanan yasa : Y11
+      ilk ihlal  : ✕ Y11 SAYAÇ SUNUCUDAN: çekirdekte elle yazılmış tavan literali 50 — ikiz tablo geri geliyor
+M13 · Y12 AYNA                   ✅ YAKALANDI
+      ne yapıldı : başlık metni sunucudan ayrıştırılır
+      yanan yasa : Y12
+      ilk ihlal  : ✕ Y12 AYNA: metinler/baslik: ayrışan alan(lar) ['enMetin']
+M14 · Y13 HAREKET KÜNYESİ        ✅ YAKALANDI
+      ne yapıldı : park edilmiş nabız CANLI + uydurma token yapılır
+      yanan yasa : Y12, Y13
+      ilk ihlal  : ✕ Y12 AYNA: hareket/kota-halkasi-nabzi: ayrışan alan(lar) ['durum', 'kareButcesi', 'rdlToken']
+M15 · Y14 DİL PARİTESİ           ✅ YAKALANDI
+      ne yapıldı : TR dosyasından bir anahtar silinir
+      yanan yasa : Y14
+      ilk ihlal  : ✕ Y14 DİL PARİTESİ: anahtar kümeleri ayrışmış · TR'de yok: ['dayLedger.lore'] · EN'de yok: []
+M16 · Y15 UX                     ✅ YAKALANDI
+      ne yapıldı : hedef alanı 32pt'ye düşürülür
+      yanan yasa : Y12, Y15
+      ilk ihlal  : ✕ Y12 AYNA: `ux` sunucu bildirimiyle AYRIŞMIŞ — iki gerçek olamaz
+M17 · Y16 KOTA DÜRÜSTLÜĞÜ        ✅ YAKALANDI
+      ne yapıldı : tavan 'puan sayar' + ×2'de oynar yapılır
+      yanan yasa : Y12, Y16
+      ilk ihlal  : ✕ Y12 AYNA: `tavan_neyi_sayar` sunucu bildirimiyle AYRIŞMIŞ — iki gerçek olamaz
+M18 · Y17 ÖLÜ VARIŞ              ✅ YAKALANDI
+      ne yapıldı : bayraklı arena satırı karanlıkta GÖRÜNÜR yapılır
+      yanan yasa : Y12, Y17
+      ilk ihlal  : ✕ Y12 AYNA: satirlar/gun.hxp.arena: ayrışan alan(lar) ['karanliktaGizlenir']
+M19 · Y18 ÇEKİRDEK SINAVI        ✅ YAKALANDI
+      ne yapıldı : çekirdek kullanımı tavana KIRPMAZ olur (52/50)
+      yanan yasa : Y18
+      ilk ihlal  : ✕ Y18 ÇEKİRDEK SINAVI: sınav KIRMIZI: ['✕ S2a kullanım tavana kırpılır', '✕ S2c metin 50/50']
+M20 · Y19 SESSİZ KAYIP           ✅ YAKALANDI
+      ne yapıldı : sessiz kayıp çapası olmayan bir kalıba çevrilir
+      yanan yasa : Y12, Y19
+      ilk ihlal  : ✕ Y12 AYNA: `sessiz_kayip` sunucu bildirimiyle AYRIŞMIŞ — iki gerçek olamaz
+M21 · Y18 ÇEKİRDEK SINAVI        ✅ YAKALANDI
+      ne yapıldı : Reduce Motion dalı kademeyi sıfırlamaz olur
+      yanan yasa : Y13, Y18
+      ilk ihlal  : ✕ Y13 HAREKET KÜNYESİ: çekirdek Reduce Motion dalını kaybetmiş
+
+── KONTROLLER (nöbet YEŞİL kalmalı — yanlış kırmızı avı) ──────────────
+K01 · ✅ YEŞİL KALDI   — çekirdeğe yasak sözcük ALINTILAYAN yorum
+K02 · ✅ YEŞİL KALDI   — dize dosyasına yasak sözcük içeren YORUM satırı
+K03 · ✅ YEŞİL KALDI   — JSON yeniden biçimlendirilir (girinti 4)
+
+✅ HÜKÜM: 21 mutasyonun hepsi KENDİ yasasını kırdı · 3 kontrol yeşil kaldı · taban yeşil
+karne: reports/gun-defteri-mutasyon-2026-09-11.txt
