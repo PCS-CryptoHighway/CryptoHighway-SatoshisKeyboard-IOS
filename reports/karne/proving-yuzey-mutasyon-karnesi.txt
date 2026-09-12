@@ -1,4 +1,4 @@
-SINANMA DEFTERİ YÜZEYİ — MUTASYON KARNESİ 2026-09-12T16:13:28Z
+SINANMA DEFTERİ YÜZEYİ — MUTASYON KARNESİ 2026-09-12T16:56:37Z
 nöbet: tools/numbers/proving_yuzey_guard.py
 yedek: reports/karne/yedek-proving-yuzey
 

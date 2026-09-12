@@ -28,7 +28,7 @@ enum ProvingMetin {
         "proving.correction.rate": "You committed at %1$d%%. The same item reaches 100%% with an equal-level sacrifice and %2$d boost scrolls — the preview says so before you pay.",
         "proving.correction.threshold": "The threshold was crossed by %@. The next one is set, not guessed: widen the distance or cut the size.",
         "proving.correction.title": "THE CORRECTION",
-        "proving.empty.body": "Nothing has gone wrong yet — and that is a fact about the ladder, not about you. Below Paragon every reforge is announced at 100%% and answered at 100%%. The first line waits at the first rate under 100.",
+        "proving.empty.body": "Nothing has gone wrong yet — and that is a fact about the ladder, not about you. Below Paragon every reforge is announced at 100% and answered at 100%. The first line waits at the first rate under 100.",
         "proving.empty.falls": "No falls recorded. A position that closes at your own hand is not a fall and is not written here.",
         "proving.file.drift": "How far past it went: %@",
         "proving.file.ended": "What ended it: %@",

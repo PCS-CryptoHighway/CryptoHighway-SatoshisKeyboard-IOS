@@ -277,10 +277,11 @@ struct ProvingLedgerView: View {
                 .font(.interOlcekli(normalize(13), relativeTo: .subheadline, weight: .medium))
                 .foregroundStyle(Color.colorTextDark.opacity(0.8))
                 .fixedSize(horizontal: false, vertical: true)
-            Text(ProvingMetin.t("proving.empty.falls"))
-                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.55))
-                .fixedSize(horizontal: false, vertical: true)
+            // ⚠ DÜŞÜŞ CÜMLESİ BURADAN ÇIKARILDI (2026-09-12 simülatör karesi):
+            //   bu blok DENEME defteri boşken çizilir ve "No falls recorded"
+            //   diyordu — hemen ALTINDA on dokuz düşüş satırı dururken.
+            //   Kendi ekranıyla çelişen bir kart, oyuncunun okuduğu her sayıya
+            //   gölge düşürür. Düşüşün boş hâli KENDİ bandında (`dususBosDurum`).
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(normalize(14))
