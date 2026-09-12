@@ -88,6 +88,14 @@ struct TerminalCaravanView: View {
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
+            // 🔴 KAYDIRMA BAĞLAMI (2026-09-12). Bu ekranda HİÇ YOKTU ve probe
+            //   jesti bunu adıyla söyledi: `[probe] scroll 0 → SCROLLVIEW YOK`.
+            //   `MerchantItems` künyesi "parent kendi scroll context'ini
+            //   sağlıyor" diyor; bu ebeveyn sağlamıyordu. Sonuç: ilk satır
+            //   saatin altında, son satırlar ekranın dışında ve sığmayan her
+            //   ürün ULAŞILAMAZ — üstelik kuyruk satırı hiç görünmediği için
+            //   SAYFALAMA da ölüydü.
+            ScrollView {
             VStack(spacing: 0) {
                 if !showSearch {
                     CaravanSection()
@@ -157,6 +165,10 @@ struct TerminalCaravanView: View {
             }
             .padding(.horizontal, normalizeWidth(16))
             .frame(maxWidth: .infinity, alignment: .top)
+            // Son satır yüzen sekme şeridinin arkasında kalmasın — ölçü tek
+            // yerde (aynı kare turunda üç okuma yüzeyinde de ölçüldü).
+            .padding(.bottom, AltSeritAcikligi.pay)
+            }
             // Tüccar/Merchant bölgesi — düz %60 nötr veil doktrin atmosferini
             // örtüp "kırık" gösteriyordu (kullanıcı raporu); doktrine döner.
             .background { DoctrineAtmosphere() }
