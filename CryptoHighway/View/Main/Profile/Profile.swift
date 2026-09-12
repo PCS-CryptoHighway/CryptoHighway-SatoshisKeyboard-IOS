@@ -405,6 +405,21 @@ extension Profile {
             )
             .padding(.top, normalizeHeight(12))
 
+            // AV DEFTERİ (THE HUNT) — ulaşamadığın şeyi İŞARETLERSİN; oyun
+            // onu unutmaz ve kazanılmış teslim noktasında ödül havuzu o
+            // işaretin ailesine yaslanır. Kademe · oran · sıra DEĞİŞMEZ.
+            ProfileItem(
+                itemImageName: "Logo",
+                itemTitle: HuntMetin.t("hunt.title"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: .constant(false),
+                section: .none,
+                onTapAction: {
+                    router.pushHuntLedger()
+                }
+            )
+
             //MARK: Achievements — milestone progress teaser. Tap → grid.
             // Plan §29 retention loop: progress bar + count visible at glance.
             AchievementsTeaserCard {

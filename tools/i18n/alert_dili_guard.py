@@ -113,7 +113,18 @@ def _pagetitle_literalleri(kod: str):
             if deger.strip() and "\\(" not in deger:
                 yield deger
 
-STRINGS_SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;\s*$')
+# 🔴 KENDİ DESENİNİ YAZMA — ORTAK SÖKÜCÜYE BAĞLAN (2026-09-12).
+#
+# Buradaki desen `^\s*"` ile başlıyordu ve bu depoda MÜHÜRLÜ satırın kanonik
+# yazımı `/* [K] */ "anahtar" = "değer";`tir (NSBundle onu CANLI okur). Desen
+# mührü atlamadığı için o satırlar "tabloda YOK" sanıldı ve nöbet YANLIŞ ALARM
+# verdi: `hunt.title` iki dilde de yazılıyken "TR tablosunda yok" dedi.
+#
+# Aynı kusur BUGÜN ÜÇÜNCÜ kez çıktı (`ortak/kaynak.py` · `sefer_icerik_guard`
+# · burası). [[feedback_hatirlamak_mekanizma_degil]]: ikinci kez olduysa ilk
+# çözüm yorumdu. Dördüncü bir desen yazmak yerine TEK SÖKÜCÜYE bağlanıyoruz.
+sys.path.insert(0, str(KOK / 'tools'))
+from ortak.kaynak import muhurlu_anahtarlar, strings_kayitlari  # noqa: E402
 
 
 def _yorum_soy(kaynak: str) -> str:
@@ -190,14 +201,10 @@ def _preview_disi(kod: str) -> str:
 
 
 def _tablo_oku(yol: Path) -> dict:
-    out = {}
+    """Tabloyu ORTAK sökücüyle okur — mühürlü satır dahil, yorumlu satır hariç."""
     if not yol.exists():
-        return out
-    for satir in yol.read_text(encoding="utf-8").splitlines():
-        m = STRINGS_SATIR.match(satir)
-        if m:
-            out.setdefault(m.group(1), m.group(2))
-    return out
+        return {}
+    return strings_kayitlari(yol.read_text(encoding="utf-8"))
 
 
 def main():
@@ -218,8 +225,16 @@ def main():
     #    çözülmek zorunda; ölçülen şey anahtarın NEREDE durduğu değil, ÇÖZÜLÜP
     #    çözülmediğidir. Localizable önce; kardeş tablolar `setdefault` ile
     #    (Localizable'ı EZMEZ, yalnız boşluğu doldurur).
+    # 🔴 [K] MÜHÜRLÜ ANAHTARLAR (2026-09-12). `[K]` şu demektir: bu değer
+    #    KANONİK ADDIR ve ÇEVRİLMEZ — TR'de EN ile birebir aynı olması bir
+    #    kusur değil MÜHRÜN TA KENDİSİDİR. Kapı bunu tanımazsa DOĞRU yazılmış
+    #    her damgayı ihlal sayar (`hunt.title` = "THE HUNT" bugün tam bunu
+    #    yaşadı). Muafiyet ELLE YAZILMAZ: mühür satırın kendisinde durur ve
+    #    oradan okunur — iki yerde tutulan bir muafiyet bir gün ayrışır.
+    muhurlu = set()
     for a, y in TABLOLAR.items():
         for kardes in sorted((KOK / y).parent.glob("*.strings")):
+            muhurlu |= muhurlu_anahtarlar(kardes.read_text(encoding="utf-8"))
             if kardes.name == "Localizable.strings":
                 continue
             for k, v in _tablo_oku(kardes).items():
@@ -261,7 +276,10 @@ def main():
                         f"\"{literal[:56]}\". SwiftUI karşılığı olmayan bir "
                         "literali sessizce KENDİSİ olarak basar — 'çevrildi' ile "
                         "'çevrilmedi' kodda AYNI görünür.")
-                elif en == tr:
+                elif en == tr and literal not in muhurlu:
+                    # ⚠ `literal not in muhurlu`: [K] damgalı ad ÇEVRİLMEZ ve
+                    #   iki tabloda birebir aynı olmak zorundadır. Onu kopya
+                    #   saymak, doğru yazılmış mührü cezalandırmak olurdu.
                     ihlal.append(
                         f"`{bagil}` alert {ne} literalinin TR değeri EN ile "
                         f"BİREBİR AYNI: \"{literal[:48]}\" — kopya çeviri "

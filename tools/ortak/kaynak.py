@@ -144,6 +144,27 @@ def strings_kayitlari(metin: str) -> dict:
     return {a: d for a, d in _STRINGS.findall(metin)}
 
 
+_MUHURLU = re.compile(
+    r'^[ \t]*/\*[^\n]*?\[K\][^\n]*?\*/[ \t]*'
+    r'"((?:[^"\\]|\\.)*)"[ \t]*=[ \t]*"(?:[^"\\]|\\.)*"[ \t]*;',
+    re.M)
+
+
+def muhurlu_anahtarlar(metin: str) -> set:
+    """`[K]` DOKTRİN DAMGASI taşıyan anahtarlar.
+
+    ⚠ MÜHÜR SATIRIN KENDİSİNDE DURUR, ayrı bir muafiyet listesinde değil.
+    İki yerde tutulan bir muafiyet bir gün ayrışır ve o gün hangisinin geçerli
+    olduğunu kimse bilemez ([[feedback_muhur_kapsami_tiptir]]).
+
+    `[K]` şu demektir: bu değer KANONİK ADDIR ve ÇEVRİLMEZ — TR tablosunda EN
+    ile BİREBİR aynı olması bir kusur değil, mührün TA KENDİSİDİR. Kopya-çeviri
+    arayan nöbetler bu kümeyi dışlamak zorundadır, yoksa doğru yazılmış her
+    damgayı ihlal sayarlar.
+    """
+    return set(_MUHURLU.findall(metin))
+
+
 def _kendini_sina() -> None:
     """İki yönlü sınav: sökmesi gerekeni sök, sökmemesi gerekeni BIRAK.
 

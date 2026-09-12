@@ -1423,6 +1423,7 @@ struct MainTabView: View {
                     // demek bir iddia olurdu.
                     case "equip":     router.pushLFACoreSettings()
                     case "sefer":     router.pushSefer()
+                    case "hunt":      router.pushHuntLedger()
                     case "dayledger": router.pushDayLedger()
                     case "recordhall": router.pushRecordHall()
                     case "dolap":     router.pushKazanimDolabi()

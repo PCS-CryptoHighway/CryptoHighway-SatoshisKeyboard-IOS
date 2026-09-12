@@ -142,6 +142,7 @@ final class MainFlowRouter: ObservableObject {
         case kazanimDolabi
         /// SEFER — oynanmayan varlık sahadan ÇEKİLEREK getiri üretir (21.13).
         case sefer
+        case huntLedger
         case coinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil)
         case purchase(tab: PurchaseTab = .subscriptions)
         case lfaCoreSettings
@@ -555,6 +556,13 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.sefer)
     }
 
+    /// THE HUNT (AV DEFTERİ) — ulaşamadığın şeyi İŞARETLERSİN ve
+    /// kazanılmış teslim noktasında havuz o işarete yaslanır.
+    func pushHuntLedger() {
+        triggerNavLoading()
+        activePath.append(.huntLedger)
+    }
+
     func pushPurchase(tab: PurchaseTab = .subscriptions) {
         triggerNavLoading()
         activePath.append(.purchase(tab: tab))
@@ -781,6 +789,7 @@ final class MainFlowRouter: ObservableObject {
             case .recordHall: RecordHallView()
             case .kazanimDolabi: KazanimDolabiView()
             case .sefer: SeferView()
+            case .huntLedger: HuntLedgerView()
             case .coinDetail(let symbol, let pairId, let itemId):
                 CoinDetailView(symbol: symbol, pairId: pairId, itemId: itemId)
                     .zoomVarisi(ZoomYeri.coin(symbol))   // 26.6 — Terminal kartından zoom
