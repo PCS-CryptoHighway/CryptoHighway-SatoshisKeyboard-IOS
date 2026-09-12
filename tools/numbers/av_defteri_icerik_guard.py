@@ -106,7 +106,13 @@ KANAL_KANITI = {
     "omegatsu-zinciri": ("src/features/lfa/lfa.socket.ts", r"tickQuest\(\s*userId\s*,\s*['\"]OMEGATSU_COMPLETE['\"]\s*\)"),
     "gunun-ilk-zinciri": ("src/features/mission/mission.progress.service.ts", r"isFirstChainOfDay\s*:\s*boolean"),
     "siralama-dilimi": ("src/features/lfa/lfa.socket.ts", r"LFALeaderboardService\.updateRank\(\s*userId"),
-    "tahta-teslimi": ("src/workers/lfa-leaderboard-reward.worker.ts", r"items\[Math\.floor\(Math\.random\(\)\s*\*\s*items\.length\)\]"),
+    # 🔴 ROL ÇAPASI KABLOYU İZLER (2026-09-12). Teslim noktası artık DARALTILMIŞ
+    #    havuzdan seçiyor (`havuz[...]`) — hedef modeli (`UserHunt`) indi ve
+    #    daraltma canlı. Eski çapa `items[...]` idi ve kablo çekilince kırmızı
+    #    yandı; HAKLI olarak, çünkü rolün kanıtı "rastgele seçim var" değil
+    #    "SEÇİM BU NOKTADA yapılıyor"dur. Yeni çapa daha güçlü: daraltma
+    #    sökülürse de kırılır.
+    "tahta-teslimi": ("src/workers/lfa-leaderboard-reward.worker.ts", r"havuz\[Math\.floor\(Math\.random\(\)\s*\*\s*havuz\.length\)\]"),
     # Aylık dönemin SENİN satırınla kapanması — sayı değil OLAY. Kanalın
     # kendi bildirimi bu sembolü adlandırıyor; reçete oradan türedi.
     "tahta-muhru": ("src/features/statistics/statistics.service.ts", r"getLfaSealedRanks"),
