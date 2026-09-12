@@ -863,13 +863,13 @@
     "ilk_teslim": "en geç ertesi 00:00 UTC (worker günlük cron). Ödül tablosu 1 · 2-3 · 4-10 · 11-25 · 26-100; eşya için sıra ≤ 25 (tablonun kendisi, tahmin değil)."
   },
   "kalan": [
-    "SUNUCU HEDEF MODELİ + UÇ: şemada hedef modeli yok (StoreItemBid niyet değil). Gerekli: UserHunt {userId, slot, hedefTuru, hedefKodu, categoryId, ilkMesafe, ilanTarihi, hakGunu} + POST/GET/DELETE /hunt + hak kapısı (isFirstChainOfDay) + menzil hesabı (%10). Migration deploy ile iner → PARK-UC, ana oturum kararı.",
-    "WORKER KABLOSU: grantRewardItem :115'e tek satır havuzuDaralt(items, categoryId, sahipOlunanItemIds); saf modül + test hazır. Model yokken worker ilanı OKUYAMAZ; sahte kablo çekilmedi.",
-    "KATEGORİ VERİSİ (prod salt-okur ÖLÇÜM): migrate-items.ts her eşyaya findFirst() kategorisini yazıyor; ACTIVE non-consumable eşyalarda FARKLI categoryId sayısı bilinmeden daraltmanın 'tam havuza düşme' oranı bilinmez. Sayım ana oturumun.",
-    "BİLDİRİM ŞABLONU hunt_in_range: NotificationTemplate seed'i canlıya yazım ister (T20 PARK-PROD). Metin EN/TR hazır ('Your target is in range.').",
-    "iOS YÜZEY KABLOSU: HuntLedgerView (Profile altı, yeni rota doğumda atanır) + LFA üst şeridi tek satır + Codex/LockedRelicTile Menu üçüncü seçeneği + kervan ilan kartı DECLARE — uç yokken ölü varış (Y16 dış çağrı 0). Klavye / sıralama kademesi / zincir sayısı hedef türleri için DECLARE yüzeyi sunucu bildiriminde YOK → PARK-YUZEY (karar ana oturumun).",
-    "HAREKET ÖLÇÜMÜ: nabız (breathPeriod) ve bloom (ceremony) — sunucuyla aynı PARK-OLCUM; LFA üst şeridinde ÖNCE/SONRA HUD örneği alınmadan açılmaz.",
-    "DİZELER .pending: Localizable.strings EN/TR başka hatlarca değiştirilmiş (git ` M`); blok dosyanın sahibi turda olduğu gibi eklenir."
+    "✅ ÇÖZÜLDÜ 2026-09-12 · SUNUCU HEDEF MODELİ + UÇ: `UserHunt` indi (userId · slot · hedefTuru · hedefKodu · categoryId · ilkMesafe · ilanTarihi · hakGunu · menzilBildirildi), göç prod'a uygulandı. Uçlar canlı: GET /hunt/durum · POST /hunt/bildir · DELETE /hunt/:slot (kimliksiz 401). Hak kapısı `dailyChainCount`+`dailyChainDate` üzerinden; menzil %10. Nöbet tests/hunt/av-defteri.test.ts 12/12, mutasyon 8/8.",
+    "✅ ÇÖZÜLDÜ 2026-09-12 · WORKER KABLOSU: `grantRewardItem` artık `kategoriyeDaralt(items, kategoriler, kodlar)` çağırıyor ve seçim DARALTILMIŞ havuzdan yapılıyor. Eksen `Item.categoryId` (TİP) — aile-öneki listesi (`SET_ONEKLERI`) bilerek KULLANILMADI: elle yazılan liste, listeye girmeyen canlı kardeş tipi sessizce dışarıda bırakırdı. Daraltma hak yemez (boş kategoride tam havuza düşer), consumable kademe daraltılmaz, hatası kendi try/catch'inde kalır. Nöbet ⑧ 'kablo YOK' iddiasından 'kablo CANLI'ya çevrildi.",
+    "KATEGORİ VERİSİ (prod salt-okur ÖLÇÜM): ACTIVE non-consumable eşyalarda FARKLI `categoryId` sayısı hâlâ sayılmadı. Daraltma yapısal olarak güvenli (boş kategoride tam havuza düşer) ama 'kaç kez gerçekten daraldı' sorusunun cevabı ölçümle gelir — `daraltma:` alanı artık ödül logunda basılıyor, ilk kohortla okunacak.",
+    "BİLDİRİM ŞABLONU hunt_in_range: NotificationTemplate seed'i canlıya yazım ister (T20 PARK-PROD). Metin EN/TR hazır. `menzilIsaretle` haberin doğduğu anı zaten TEK kez üretiyor; eksik olan şablonun kendisi.",
+    "iOS YÜZEY KABLOSU: HuntLedgerView (Profile altı) + LFA üst şeridi tek satır + Codex/LockedRelicTile DECLARE + kervan ilan kartı DECLARE. Uçlar CANLI olduğu için artık ölü varış değil — sıradaki iş.",
+    "HAREKET ÖLÇÜMÜ: nabız (breathPeriod) ve bloom (ceremony) PARK-OLCUM; LFA üst şeridinde ÖNCE/SONRA HUD örneği alınmadan açılmaz.",
+    "DİZELER .pending: yüzey turunda kendi tablosuna (`Hunt.strings`) alınır — Localizable'da iki hat kapışıyor ve kaybeden sessiz oluyor."
   ],
   "reddedilenler": [
     "'THE HUNT' + 'MARK IT' + 'MY MARK' (sürüm 1'in adları) — sunucu bildirimi görülmeden yazılmıştı; tek mekaniğe iki ad iki mekanik gibi okunur (T18). Sunucu adı HUNT LEDGER / DECLARE kanon; 'ledger' 22 canlı dizede aynı sesle ('THE LEDGER REMEMBERS' trade.ledger.remembers) — yankı, çakışma değil.",
