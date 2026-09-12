@@ -1602,7 +1602,19 @@ struct MainTabView: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
                             NotificationCenter.default.post(name: .debugForceOrderJoinState, object: nil)
                         }
-                    default: break
+                    case "rewards":   router.pushRewards()
+                    case "achievements": router.pushAchievements()
+                    // 🔴 BİLİNMEYEN ROTA SESSİZ KALAMAZ (2026-09-12 ölçümü).
+                    //   `-uiProbe rewards` bu switch'te YOKTU; `default: break`
+                    //   sessizce hiçbir şey yapmadı, uygulama Terminal'de kaldı
+                    //   ve `sim-probe.sh` "PROBE OK" deyip `rewards.png` yazdı.
+                    //   Kare TERMİNAL'di ama adı REWARDS'tı — aracın
+                    //   BAŞARISIZLIĞI başarısıyla aynı şekle sahipti
+                    //   ([[feedback_vakum_basari]]). Artık bağırır.
+                    default:
+                        print("[uiProbe:" + probe + "] 🔴 BİLİNMEYEN ROTA — "
+                              + "hiçbir gezinme yapılmadı; çekilen kare BU YÜZEYİN "
+                              + "kanıtı DEĞİLDİR.")
                     }
                 }
             }
