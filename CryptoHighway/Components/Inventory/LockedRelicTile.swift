@@ -31,6 +31,9 @@ struct LockedRelicTile: View {
     var accent: Color = .brandCyan
     let onWinInLFA: () -> Void
     let onFindMarket: () -> Void
+    /// ÜÇÜNCÜ SEÇENEK — AV DEFTERİ (2026-09-12). Verilmezse menüde GÖRÜNMEZ:
+    /// bir kapı ancak arkasında bir şey varken çizilir.
+    var onMarkIt: (() -> Void)? = nil
 
     var body: some View {
         Menu {
@@ -47,6 +50,21 @@ struct LockedRelicTile: View {
                 onFindMarket()
             } label: {
                 Label(AppLocale.t("inventory.unforged.findMarket"), systemImage: "cart")
+            }
+            // ⛏ AV DEFTERİ — MENÜNÜN ÜÇÜNCÜ SEÇENEĞİ (2026-09-12 · 21.19).
+            //
+            // ⚠ YENİ JEST YOK: menü ZATEN vardı ve gizli jest bütçesi 1 ve
+            //   DOLU. Üçüncü satır aynı menüye girer, yeni bir dokunuş
+            //   grameri doğurmaz.
+            // ⚠ HİS AYNI KOŞULDAN: kardeş iki satırın deseni aynen.
+            if let onMarkIt {
+                Button {
+                    hapticFeedback()
+                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                    onMarkIt()
+                } label: {
+                    Label(HuntMetin.t("hunt.action.mark"), systemImage: "scope")
+                }
             }
         } label: {
             VStack(spacing: 3) {

@@ -699,6 +699,28 @@ struct Inventory: View {
                             },
                             onFindMarket: {
                                 router.pushTerminalCaravan()
+                            },
+                            // ⛏ AV DEFTERİ — ulaşamadığın şeyi İŞARETLE.
+                            //
+                            // ⚠ MESAFE "0" GÖNDERİLİYOR VE BU BİR EKSİKLİK
+                            //   DEĞİL BİR DÜRÜSTLÜK: kilitli relic RASTGELE
+                            //   DÜŞÜŞLE gelir ve rastgele düşüşün "şu kadar
+                            //   kaldı"sı YOKTUR. İçerik kanonu bunu adıyla
+                            //   yasaklıyor: *"kalan tahmini uydurma
+                            //   sinyaldir; yalnız yapılan zincir sayılır."*
+                            //   Sunucu da buna göre davranır — `menzildeMi`
+                            //   ilk mesafe 0 iken HER ZAMAN false döner, yani
+                            //   sahte bir "menzile girdin" haberi doğmaz.
+                            //   Bu hedefin dili MESAFE değil PUSULADIR.
+                            onMarkIt: {
+                                HuntViewModel.shared.bildir(
+                                    slot: 1,
+                                    hedefTuru: "kilitli-relic",
+                                    hedefKodu: item.itemCode,
+                                    categoryId: nil,
+                                    ilkMesafe: "0",
+                                )
+                                router.pushHuntLedger()
                             }
                         )
                     }
