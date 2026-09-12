@@ -55,6 +55,26 @@ echo "══ NÖBETLER ══"
 # Nöbet tanımı MEKANİKTİR, konuma göre değil: `sys.exit(main())` deseni
 # taşıyan her `tools/**/*.py`. Yardımcı modüller (bu deseni taşımayanlar)
 # kendiliğinden dışarıda kalır ve SAYILIR — atlanan hiçbir şey sessiz olmaz.
+# ── KOD SÜZGECİ: üç-tırnaklı blokları (docstring) atar ───────────────────
+# Satırdaki üç-tırnak sayısı TEK ise blok durumu değişir; ÇİFT ise (tek
+# satırlık docstring) değişmez ve o satır da atılır.
+KOD_SUZ_BETIK="$(mktemp)"
+trap 'rm -f "$KOD_SUZ_BETIK"' EXIT
+cat > "$KOD_SUZ_BETIK" <<'AWKEOF'
+BEGIN { icerde = 0 }
+{
+  satir = $0
+  n = gsub(/"""/, "x", satir)
+  m = gsub(/\x27\x27\x27/, "x", satir)
+  toplam = n + m
+  if (icerde) { if (toplam % 2 == 1) icerde = 0; next }
+  if (toplam % 2 == 1) { icerde = 1; next }
+  if (toplam >= 2) next
+  print
+}
+AWKEOF
+KOD_SUZ="awk -f $KOD_SUZ_BETIK"
+
 shopt -s nullglob
 declare -a KESFEDILEN=()
 declare -a YARDIMCI=()
@@ -63,7 +83,11 @@ while IFS= read -r g; do
   # iki mutasyon koşusu (unvan_muhru · hitch_adresi) "nöbet sanıldı" diye suiti kırmızı yaktı —
   # oysa ikisi de deseni BİLEREK parçalamış, yalnız gerekçesinde ADIYLA anmıştı. Keşif artık
   # yorum satırlarını saymaz: desen, satırda `#` ÖNCESİNDE geçmek zorunda.
-  if grep -q '^[^#]*sys\.exit(main())' "$g" 2>/dev/null; then
+  # 🔴 BEŞİNCİ ISIRIŞ (2026-09-12): desen bu kez bir DOCSTRING'de geçti —
+  #   `yankili_cumle_mutasyon.py`nin künyesi "bu dosya sys.exit(main( )) kuyruğu
+  #   taşımaz" diye yazıyordu ve keşif onu kod saydı. Docstring de bir yorumdur.
+  #   Süzgeç üç-tırnaklı blokları atar; `#` kuralı aynen duruyor.
+  if $KOD_SUZ "$g" | grep -q '^[^#]*sys\.exit(main())'; then
     KESFEDILEN+=("$g")
   else
     YARDIMCI+=("$g")
@@ -179,9 +203,17 @@ if [ "$KOSAN" -ne "${#KESFEDILEN[@]}" ]; then
   echo "🔴 VAKUM: diskte ${#KESFEDILEN[@]} nöbet keşfedildi ama $KOSAN tanesi koştu."
   exit 1
 fi
-if [ "$KOSAN" -lt 8 ]; then
+# 🔴 NÖBET TABANI — MANDAL (2026-09-12).
+# Eski sınır 8'di ve 291 nöbetli bir depoda KAPALI bir kapıydı: keşif süzgeci
+# bozulup iki yüz nöbeti düşürse suit "✅ 91 NÖBET, KIRMIZI YOK" derdi ve
+# aracın BAŞARISIZLIĞI başarısıyla aynı şekle sahip olurdu. Taban bugünkü
+# gerçeğe çakılıdır; nöbet EKLEYEN turun bu sayıyı yükseltmesi beklenir,
+# nöbet SİLEN turun ise düşürmeyi GEREKÇELENDİRMESİ.
+NOBET_TABANI=294
+if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
-  echo "🔴 VAKUM: yalnız $KOSAN nöbet koştu (beklenen 10+) — liste sessizce küçülmüş olabilir."
+  echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
+  echo "   Nöbet silindiyse tabanı GEREKÇESİYLE düşür; silinmediyse keşif bozuk."
   exit 1
 fi
 

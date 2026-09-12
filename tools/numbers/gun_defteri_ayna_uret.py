@@ -118,6 +118,7 @@ METIN_ANAHTAR = {
     "tanim": "dayLedger.intro",
     "kalici-beyani": "dayLedger.permanent.claim",
     "kota-doldu": "dayLedger.day.capFull",
+    "kota-doldu-hxp": "dayLedger.day.capFull.hxp",
     "tavan-neyi-sayar": "dayLedger.cap.counts",
     "kacirilan-gun": "dayLedger.calendar.missed",
     "gun-kapanisi": "dayLedger.day.closed",

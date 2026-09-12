@@ -47,11 +47,11 @@ struct SicilKaidesi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(10)) {
             baslikSatiri
 
-            Text(SicilMetin.t(hat.kuralKey))
-                .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.62))
-                .fixedSize(horizontal: false, vertical: true)
-
+            // ⚠ KANAL KURALI İKİ DALIN İÇİNDE (2026-09-12). Eskiden burada,
+            //   iki daldan da ÖNCE basılıyordu; çıktı aynıydı ama BOŞ DURUM
+            //   kendi SEBEBİNİ gövdesinde taşımıyordu ve altın standart
+            //   nöbeti onu göremiyordu. Kopyalanmadı, TAŞINDI: aynı anda
+            //   yalnız bir dal çizilir.
             if satirlar.isEmpty {
                 kaideEmptyState
             } else {
@@ -135,10 +135,17 @@ struct SicilKaidesi: View {
                     .foregroundStyle(.colorTextDark)
             }
 
-            Text(SicilMetin.t("sicil.empty.shelfFree"))
-                .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+            // SEBEP — boşluk bir olgudur; sebebi oyuncunun bilmediği şeydir.
+            // Bu kanalın kuralı: raf boşken bile hedef YAZILIDIR.
+            Text(SicilMetin.t(hat.kuralKey))
+                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.62))
                 .fixedSize(horizontal: false, vertical: true)
+
+            // ⚠ `sicil.empty.shelfFree` BURADA BASILMAZ. O cümlenin
+            //   kapsamı RAFTIR, kaide değil — kaide başına basılınca üç boş
+            //   kaidede ÜÇ KEZ okunuyordu (ölçüm: karne/probe/sicil.png,
+            //   2026-09-12). Kapsamı raf olan cümle rafın altında, bir kez.
 
             Button {
                 hapticFeedback()
@@ -160,7 +167,15 @@ struct SicilKaidesi: View {
     // MARK: - Dolu kaide
 
     private var doluKaide: some View {
-        VStack(spacing: normalizeHeight(6)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            // Kanal kuralı dolu kaidede de yazılıdır — kural kazanınca
+            // kaybolmaz, ne olduğunu anlatmaya devam eder.
+            Text(SicilMetin.t(hat.kuralKey))
+                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.62))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, normalizeHeight(2))
+
             ForEach(Array(satirlar.enumerated()), id: \.element.id) { indeks, satir in
                 Button {
                     hapticFeedback()

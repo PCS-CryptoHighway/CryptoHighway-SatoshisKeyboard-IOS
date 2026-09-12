@@ -67,6 +67,11 @@ struct KazanimSiciliView: View {
         KazanimSicili.raf(userVM.userItems)
     }
 
+    /// Boş kaide var mı — raf cümlesinin TEK koşulu.
+    private var bosKaideVar: Bool {
+        SicilHatti.allCases.contains { (raf[$0] ?? []).isEmpty }
+    }
+
     /// Sahip olunan ama KAZANILMAMIŞ satır sayısı (nötr dilin konusu).
     private var notrAdet: Int {
         userVM.userItems.filter { !KazanimIzi.coz($0.acquisition).rozetBasar }.count
@@ -84,6 +89,16 @@ struct KazanimSiciliView: View {
                         kapiyaGit: { kapiyiAc(hat) },
                         satiraDokun: { acikSatir = $0 }
                     )
+                }
+
+                // RAF CÜMLESİ — kapsamı RAFTIR, bir kez basılır ve yalnız
+                // BOŞ bir kaide varken anlamlıdır. Üç kaidenin üçünde de
+                // basıldığı hâli ölçüldü (karne/probe/sicil.png, 2026-09-12).
+                if bosKaideVar {
+                    Text(SicilMetin.t("sicil.empty.shelfFree"))
+                        .font(.inter(normalize(12), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
 
                 if notrAdet > 0 {

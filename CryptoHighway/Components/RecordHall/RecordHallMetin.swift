@@ -103,7 +103,6 @@ enum RecordHallMetin {
         "recordhall.secondPass.header": "SECOND PASS",
         "recordhall.secondPass.notFinished": "%1$d OF %2$d CHAINS",
         "recordhall.secondPass.targetUnknown": "TARGET NOT ON FILE",
-        "recordhall.subtitle": "Every chain you closed has a row here.",
         "recordhall.title": "THE RECORD HALL",
     ]
 

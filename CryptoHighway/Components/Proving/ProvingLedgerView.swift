@@ -80,7 +80,7 @@ struct ProvingLedgerView: View {
             .padding(normalize(14))
             // ALT ŞERİT AÇIKLIĞI — yüzen sekme şeridi son satırı örterdi.
             // Ölçü kardeş defterlerden (AV DEFTERİ); yeni sayı icat edilmedi.
-            .padding(.bottom, normalizeHeight(70))
+            .padding(.bottom, AltSeritAcikligi.pay)
         }
         .pageTitle(ProvingMetin.t("proving.title"))
         .onAppear {

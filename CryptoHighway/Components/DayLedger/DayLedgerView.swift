@@ -110,7 +110,7 @@ struct DayLedgerView: View {
             // ALT ŞERİT AÇIKLIĞI — yüzen sekme şeridi (65) son satırı
             // örtüyordu (ölçüm: karne/probe/dayledger.png). Ölçü
             // `HistoryView` emsalinden; yeni sayı icat edilmedi.
-            .padding(.bottom, normalizeHeight(70))
+            .padding(.bottom, AltSeritAcikligi.pay)
         }
         .pageTitle(DayLedgerMetin.t("dayLedger.title"))
         .onAppear {
@@ -124,8 +124,16 @@ struct DayLedgerView: View {
 
     // MARK: - Başlık
 
+    /// ⚠ `.pageTitle(...)` BU EKRAN SINIFINDA ÇİZİLMİYOR — ölçüldü
+    ///   (karne/probe/dayledger.png, 2026-09-12): modifier yalnız `router.pageTitle`e yazar ve onu
+    ///   basan `TopNavigatorBar` İTİLEN okuma yüzeylerinde render edilmez.
+    ///   Başlık GÖVDEDE; modifier geri dönüşteki üst çubuk için duruyor.
     private var baslikBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            Text(DayLedgerMetin.t("dayLedger.title"))
+                .font(.interOlcekli(normalize(22), relativeTo: .title2, weight: .bold))
+                .foregroundStyle(Color.colorTextDark)
+
             // [K] MÜHÜRLÜ — doktrin damgası çevrilmez, TR tablosunda da EN durur.
             Text(DayLedgerMetin.t("dayLedger.mantra"))
                 .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
@@ -277,12 +285,38 @@ struct DayLedgerView: View {
 
     // MARK: - Kota bloğu (sessiz kaybın sesi)
 
+    /// Bugün DOLAN satırlar. Cümle bunlardan doğar; elle yazılmaz.
+    private var dolanlar: [DayLedgerKaynak.Cizilecek] { tumSatirlar.filter { $0.okuma.dolu } }
+
     private var kotaBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            Text(DayLedgerMetin.t("dayLedger.day.capFull"))
-                .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
-                .foregroundStyle(Color.colorTextMutedDark2)
-                .fixedSize(horizontal: false, vertical: true)
+            // 🔴 HER DOLAN SATIR KENDİ CÜMLESİNİ YAZAR (2026-09-12).
+            //   Eskiden burada TEK ve SABİT bir cümle vardı: metriğin adı
+            //   ("OMEGATSU") ve sayıları ("50 of 50") metnin İÇİNE yazılıydı,
+            //   ama basılma koşulu "HERHANGİ bir kota doldu" idi. Simülatör
+            //   karesinde dolan satır `Daily login 1/1`di ve cümle iki satır
+            //   yukarıdaki `Omegatsu complete 0/50` satırıyla ÇELİŞİYORDU.
+            //   Ekranın kendi sayısını yalanlaması, hiç cümle olmamasından
+            //   kötüdür.
+            ForEach(dolanlar) { c in
+                if let s = DayLedgerReading.doluSayilari(c.okuma) {
+                    Text(DayLedgerMetin.tf("dayLedger.day.capFull",
+                                           DayLedgerMetin.t(c.satir.adAnahtari),
+                                           s.kullanilan, s.tavan))
+                        .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
+                        .foregroundStyle(Color.colorTextMutedDark2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            // TESELLİ AYRI CÜMLE, AYRI KAPSAM: yalnız bir HXP satırı
+            // dolduğunda doğrudur (kural çekirdekte, sınanabilir).
+            if DayLedgerReading.hxpTesellisiGerekliMi(dolanlar.map(\.satir.kimlik)) {
+                Text(DayLedgerMetin.t("dayLedger.day.capFull.hxp"))
+                    .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
+                    .foregroundStyle(Color.colorTextMutedDark2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
             // Tavan OLAY sayar, puan değil — ×2 penceresinde de yerinde durur.
             Text(DayLedgerMetin.t("dayLedger.cap.counts"))

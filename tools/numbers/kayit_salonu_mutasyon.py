@@ -228,10 +228,17 @@ def ma9():
 
 
 def ma10():
-    """Y8 — ad çakışması: iOS'a özgü alt başlığa 'sworn' girer (doktrin hattının kelimesi)."""
+    """Y8 — ad çakışması: tanım cümlesine 'sworn' girer (doktrin hattının kelimesi).
+
+    ⚠ HEDEF DEĞİŞTİ (2026-09-12): eski hedef `recordhall.subtitle`dı ve o
+      cümle `recordhall.intro`nun ÖNEKİ olduğu için ekranda İKİ KEZ
+      okunuyordu (karne/probe/recordhall.png) — anahtar silindi. Mutasyon
+      düşürülmedi, hedefi taşındı: Y8 tablodaki TÜM değerleri tarar, yani
+      tanım cümlesi aynı yasayı aynı güçle sınar.
+    """
     return {"KAYIT_SALONU_BEKLEYEN_DIZIN": str(ayna_kopyasi(
         "ma10",
-        en_degistir=deger_degistir("recordhall.subtitle", "Every sworn chain has a row here."),
+        en_degistir=deger_degistir("recordhall.intro", "Every sworn chain has a row here."),
     ))}
 
 

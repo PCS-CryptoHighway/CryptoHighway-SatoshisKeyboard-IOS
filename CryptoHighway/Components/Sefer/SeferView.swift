@@ -84,7 +84,7 @@ struct SeferView: View {
             // ALT ŞERİT AÇIKLIĞI — yüzen sekme şeridi (65) son satırı
             // örtüyordu (ölçüm: karne/probe/dayledger.png). Ölçü
             // `HistoryView` emsalinden; yeni sayı icat edilmedi.
-            .padding(.bottom, normalizeHeight(70))
+            .padding(.bottom, AltSeritAcikligi.pay)
         }
         .pageTitle(SeferMetin.t("sefer.title"))
         .onAppear {

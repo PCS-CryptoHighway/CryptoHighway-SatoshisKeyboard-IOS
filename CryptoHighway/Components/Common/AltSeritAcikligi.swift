@@ -1,0 +1,36 @@
+//
+//  AltSeritAcikligi.swift
+//  CryptoHighway
+//
+//  YÜZEN SEKME ŞERİDİNİN ALTINDA KALAN METİN — tek sayı, tek yer (2026-09-12).
+//
+//  ═══ NİYE VAR ══════════════════════════════════════════════════════════════
+//  Okuma yüzeylerinin son kartı yüzen sekme şeridinin ARKASINDA kalıyordu ve
+//  her ekran kendi payını EL YORDAMIYLA yazıyordu. `normalizeHeight(70)` üç
+//  ayrı dosyada tekrarlanmıştı ve ÜÇÜ DE YETMİYORDU: `karne/probe/dayledger.png`
+//  (2026-09-12) 70pt payla çekildi ve kapanış paragrafının son dört satırı
+//  hâlâ şeridin altında kaldı.
+//
+//  ⚠ Sayı ÖLÇÜLDÜ, TÜRETİLMEDİ: şeridin geometrisi çağrı yerinde değil kök
+//    görünümde kuruluyor ve `tabBarStaticHeight` sabiti (65) hiçbir yerde
+//    KULLANILMIYOR — yani koddan okunacak bir gerçek yok. Ölçü karenin
+//    kendisinden alındı: 896pt yüksekliğinde bir karede şeridin üst kenarı
+//    ~812pt'de duruyor ⇒ 84pt örtülü alan. Buna bir nefes payı eklenir.
+//
+//  ⚠ TEK YER: aynı sayı iki dosyada durursa bir gün ayrışır ve ayrışan
+//    kopya SESSİZ olur — okunmayan metin hata vermez, yalnız okunmaz.
+//
+import SwiftUI
+
+@MainActor
+enum AltSeritAcikligi {
+    /// Yüzen sekme şeridinin ÖRTTÜĞÜ yükseklik + nefes payı.
+    ///
+    /// Kullanım: kaydırma gövdesinin en dışına `.padding(.bottom, AltSeritAcikligi.pay)`.
+    /// `normalizeHeight` çağrısı BURADA yapılır; çağıran yalnız adı taşır.
+    ///
+    /// ⚠ `@MainActor`: `normalizeHeight` ana aktöre bağlıdır (ekran ölçüsünü
+    ///   okur). Sabit onu SARDIĞI için aynı yalıtımı taşımak zorunda —
+    ///   çağıran görünüm gövdeleri zaten ana aktördedir.
+    static var pay: CGFloat { normalizeHeight(96) }
+}

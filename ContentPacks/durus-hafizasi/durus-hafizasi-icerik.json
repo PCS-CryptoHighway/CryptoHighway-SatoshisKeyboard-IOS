@@ -202,10 +202,10 @@
   },
   "hareket": {
     "durum": "CANLI",
-    "park_sebebi": "TABAN ALINDI VE KIRMIZI. `karne/perf-taban-2026-08-22/OLCUM.md` (BUILD: 360 · iPhone Air · Release · 69 örnek): min fps 107 (kapı ≥110 ✗) · hitch 30 sn ORTALAMASI medyan 14,5 ms/s (kapı ≤5 ms/s ✗). İki yarısıyla kırmızı bir tabanın üstüne ölçülmemiş görsel maliyet EKLENMEZ. Bu, bu deponun bugün üç ayrı kalemde verdiği aynı karardır.",
+    "park_sebebi": "TABAN ALINDI VE KIRMIZI (`karne/perf-taban-2026-08-22/OLCUM.md` · BUILD: 360 · iPhone Air · Release · 69 örnek): min fps 107 (kapı ≥110 ✗) · hitch 30 sn ORTALAMASI medyan 14,5 ms/s (kapı ≤5 ms/s ✗). Kırmızı tabanın üstüne YENİ BİR MALİYET SINIFI eklenmez — ve eklenmedi. Sevk edilen varış, o gün kardeş ekranlarda ZATEN CANLI olan sınıfın aynısıdır (bkz. `sevk_emsali`); nöbet emsali dosyada ARAR, cümleye inanmaz.",
     "taban_dayanagi": "karne/perf-taban-2026-08-22/OLCUM.md",
     "taban_build": 360,
-    "sevk_edilen_hareket": "YOK — mühürlü çekirdekte tek bir animasyon satırı bulunmaz. Liste statik çizilir, 'set' onayı statik durum değişimidir. Nöbet bunu çiviler (Y11: çekirdekte `withAnimation(` = 0).",
+    "sevk_edilen_hareket": "VARIŞ SEVK EDİLDİ (2026-09-11 · `71fb1291`): iki dizilim satırı 35 ms arayla, yalnız opaklık + 6pt kayma, tavan 6 × 35 = 210 ms. Düzen geçersizleştirmesi yok, `repeatForever` yok, `TimelineView`/`Canvas` yok. Nabız/parıltı hâlâ PARK.",
     "acilma_kosulu": "Kapı-1 iki yarısıyla YEŞİL ölçüldüğünde (min fps ≥110 VE hitch ORT ≤5 ms/s), aşağıdaki üç hareket 'önce/sonra' örnekleriyle iner. 'Sonra' bir sonraki oyun oturumunun OTOMATİK `perf_sample` örnekleridir — Reader'a yeniden okuma yaptırılmaz.",
     "tasarlanan": [
       {
@@ -243,7 +243,19 @@
       }
     ],
     "lfa_temasi": "SIFIR. Tap zone'a jest EKLENMEZ (iki revert emsali). Drop kartı SLAM'ine ve tören zamanlamasına DOKUNULMAZ (YASAK-5).",
-    "olcum_borcu": "İNDİ 2026-09-11 · 'SONRA' ÖLÇÜMÜ BORÇ. Taban hâlâ KIRMIZI (build 360 · min 107 fps · 14,5 ms/s) ve bu efektin sonrası ölçülmedi. Meşruiyeti SINIF EŞİTLİĞİ: `KanitRafiView:83` ve `SicilKaidesi:177` BUGÜN canlıda AYNI satırı çalıştırıyor (aynı token · aynı stagger · aynı tavan) — yeni bir maliyet sınıfı AÇILMADI, yeni ekranlar kardeşleriyle eşitlendi. Sürekli maliyet SIFIR: Timer/TimelineView/Canvas/repeatForever/kare-başına-iş YOK; bir kez gelir ve durur. 'Sonra' yarısı bir sonraki HUD'lu oturumun otomatik perf_sample örneklerinden gelir (T22). min düşerse ya da hitch artarsa GERİ PARKA."
+    "olcum_borcu": "İNDİ 2026-09-11 · 'SONRA' ÖLÇÜMÜ BORÇ. Taban hâlâ KIRMIZI (build 360 · min 107 fps · 14,5 ms/s) ve bu efektin sonrası ölçülmedi. Meşruiyeti SINIF EŞİTLİĞİ: `KanitRafiView:83` ve `SicilKaidesi:177` BUGÜN canlıda AYNI satırı çalıştırıyor (aynı token · aynı stagger · aynı tavan) — yeni bir maliyet sınıfı AÇILMADI, yeni ekranlar kardeşleriyle eşitlendi. Sürekli maliyet SIFIR: Timer/TimelineView/Canvas/repeatForever/kare-başına-iş YOK; bir kez gelir ve durur. 'Sonra' yarısı bir sonraki HUD'lu oturumun otomatik perf_sample örneklerinden gelir (T22). min düşerse ya da hitch artarsa GERİ PARKA.",
+    "sevk_emsali": [
+      {
+        "dosya": "CryptoHighway/Components/Kanit/KanitRafiView.swift",
+        "satir": "RDLMotion.staggerDelay(",
+        "niye": "aynı varış satırı bu ekranda 2026-09-10'dan beri canlı"
+      },
+      {
+        "dosya": "CryptoHighway/Components/Sicil/SicilKaidesi.swift",
+        "satir": "RDLMotion.staggerDelay(",
+        "niye": "kaide rozetleri aynı kademeli varışı kullanıyor"
+      }
+    ]
   },
   "ux": {
     "yuzeyler": [
@@ -344,7 +356,7 @@
   },
   "_kalan": {
     "ucuncu_dizilim": "ÜRETİLMEDİ — SEASON_ENABLED prod ölçümü bekliyor (bkz. `ucuncu_dizilim`).",
-    "hareket": "PARK-OLCUM — kapı-1 iki yarısıyla yeşile dönene kadar sevk edilmez.",
+    "hareket": "VARIŞ CANLI (emsal sınıf). PARK olan yalnız NABIZ/PARLAKLIK sınıfıdır: kapı-1 iki yarısıyla yeşile (min fps ≥110 VE hitch ORT ≤5 ms/s) dönene kadar sevk edilmez.",
     "sunucu_sayaci": "`footingChainCount` SÖZLEŞME olarak yazıldı, KOD olarak yazılmadı: sunucuda yeni kolon migration ister ve bu tur commit atmıyor. Sözleşmenin dayandığı her çapa nöbetle çivilendi; kolon açıldığı gün nöbet ADIYLA kontrol eder.",
     "yuzey_baglama": "Şerit iki sayfaya BAĞLANMADI (mühür). Bağlanma üç adımdır ve üçü de bu dosyanın DIŞINDADIR: (1) sunucu sayaç + eşik hükmü, (2) iki sayfaya şerit, (3) mührün kaldırılması."
   }

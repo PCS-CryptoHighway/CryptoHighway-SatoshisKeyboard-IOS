@@ -189,5 +189,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    _kod = main()
-    sys.exit(_kod)
+    # KEŞİF İMZASI TEK PARÇA: `_kod = main(); sys.exit(_kod)` kuyruğu
+    # MUTASYON KOŞUCULARININ imzasıdır ve bu dosya bir NÖBETTİR. Parçalı
+    # kuyruk yüzünden `nobetler.sh` onu 2026-09-12'ye kadar hiç koşmadı.
+    sys.exit(main())

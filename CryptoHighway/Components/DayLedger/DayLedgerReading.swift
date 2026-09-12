@@ -245,6 +245,32 @@ public enum DayLedgerReading {
         okumalar.contains { $0.dolu }
     }
 
+    /// HXP TESELLİSİ YALNIZ HXP SATIRI DOLDUĞUNDA BASILIR.
+    ///
+    /// 🔴 NİYE VAR (2026-09-12): teselli cümlesi *"score, P1X ve drop
+    ///   etkilenmiyor — yalnız HXP sonraki güne kalıyor"* diyor. Bu cümle
+    ///   `gun.hxp.*` satırları için DOĞRU, `gun.zincir` (günlük görev
+    ///   zinciri) için YANLIŞTIR: o bir HXP kotası değildir. Kapsamı
+    ///   ölçmeyen bir teselli, doğru anda basılan yanlış bir cümledir.
+    ///
+    /// ⚠ KİMLİK ÖNEKİ İLE ÖLÇÜLÜR, metrik adıyla değil: metrik adları
+    ///   sunucunun `XP_CONFIG` sözlüğünden gelir ve o sözlük büyüyebilir;
+    ///   satır kimliği içeriğin kararıdır ve `DayLedgerKaynak.satirlar` ile
+    ///   birebirdir.
+    public static let hxpSatirOneki = "gun.hxp."
+
+    public static func hxpTesellisiGerekliMi(_ doluKimlikler: [String]) -> Bool {
+        doluKimlikler.contains { $0.hasPrefix(hxpSatirOneki) }
+    }
+
+    /// Dolan bir satırın cümlesine giren iki sayı. Cümle SABİT SAYI TAŞIMAZ —
+    /// 2026-09-12'de taşıyordu ve ekran kendi satırını yalanlıyordu
+    /// (`OMEGATSU IS FULL … 50 of 50` yazarken satır `0/50` diyordu).
+    public static func doluSayilari(_ okuma: DayLedgerOkuma) -> (kullanilan: Int, tavan: Int)? {
+        guard case let .kotali(kullanilan, tavan) = okuma, kullanilan >= tavan else { return nil }
+        return (kullanilan, tavan)
+    }
+
     // ── Tavanın ne saydığı ────────────────────────────────────────────────
 
     /// ×2 penceresi tavanı DEĞİŞTİRİR Mİ — hayır. `dailyCap` OLAY sayar,

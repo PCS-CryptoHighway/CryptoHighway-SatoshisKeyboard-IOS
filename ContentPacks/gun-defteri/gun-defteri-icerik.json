@@ -621,13 +621,25 @@
     },
     {
       "kimlik": "kota-doldu",
-      "enMetin": "OMEGATSU IS FULL FOR TODAY — 50 of 50. Your taps keep counting: score, P1X and drop are untouched. Only HXP waits for the next day, which opens at 00:00 UTC.",
-      "trMetin": "OMEGATSU BUGÜN DOLDU — 50/50. Vuruşların sayılmaya devam ediyor: score, P1X ve drop etkilenmiyor. Yalnız HXP sonraki güne kalıyor; o gün 00:00 UTC’de açılıyor.",
+      "enMetin": "FULL FOR TODAY — %1$@, %2$d of %3$d.",
+      "trMetin": "BUGÜN DOLDU — %1$@, %2$d/%3$d.",
       "kanal": "HIGHWAY_PASS",
       "gorselDil": "KAZANIM",
       "token": "brandGold",
       "yuzey": "Profile › Day Ledger › DAY",
       "anahtar": "dayLedger.day.capFull",
+      "K_BLOK": false,
+      "satis": "satilmaz"
+    },
+    {
+      "kimlik": "kota-doldu-hxp",
+      "enMetin": "Your runs still count: score, P1X and drop are untouched. Only HXP waits for the next day, which opens at 00:00 UTC.",
+      "trMetin": "Koşuların sayılmaya devam ediyor: score, P1X ve drop etkilenmiyor. Yalnız HXP sonraki güne kalıyor; o gün 00:00 UTC’de açılıyor.",
+      "kanal": "HIGHWAY_PASS",
+      "gorselDil": "KAZANIM",
+      "token": "brandGold",
+      "yuzey": "Profile › Day Ledger › DAY",
+      "anahtar": "dayLedger.day.capFull.hxp",
       "K_BLOK": false,
       "satis": "satilmaz"
     },
@@ -865,7 +877,7 @@
   "token_aynasi": {
     "aciklama": "Sunucu token adları → iOS Color.swift token'ları. KAZANIM tarafı iOS'ta `brandGold` (Color.swift `static let brandGold = Color(hex: \"FFD700\")`). SATIN_ALIM tarafının iOS karşılıkları nötrdür ve BU YÜZEYDE KULLANILMAZ: defterde satın alınabilir öge YOKTUR, dolayısıyla nötr rozet de yoktur.",
     "brandGold": "brandGold",
-    "brandMuted": "brandMuted",
+    "textSecondary": "brandMuted",
     "colorTextMutedDark2": "colorTextMutedDark2",
     "surfaceNeutral": "colorTextDark",
     "kazanim_ios": [
@@ -913,10 +925,10 @@
     "LEDGER (tek başına)": "EN'de 3 başlık (`pro.closeAll.heldTitle` · `merchant.ledger.listing` · `trade.ledger.remembers`), toplam 22 satırda 'ledger' sözcüğü kervan/işlem defteri anlamında geçiyor ⇒ tek başına 'LEDGER' adı REDDEDİLDİ, iki sözcüklü 'THE DAY LEDGER' alındı."
   },
   "kalan": [
-    "İNDİ (2026-09-11 · build 376): Profile › DAY LEDGER ekranı çizildi ve kapısı açıldı (Screen.dayLedger · pushDayLedger · Profile satırı). Nöbeti: gun_defteri_yuzey_guard (10 yasa + vakum), mutasyon 11/11.",
-    "İNDİ: .strings blokları CANLI tabloya taşındı — kendi tablosu (DayLedger.strings EN/TR) + DayLedgerMetin çözücüsü; Localizable çakışmasına hiç girilmedi.",
-    "PARK-OLCUM: sayaç tırmanışı · kota halkası nabzı · gün kapanış töreni (taban FPS kırmızı: min 107 / hitch 14,5 ms/s). Satır varışı İNDİ — o zaten canlı sınıf.",
-    "PARK-SUNUCU: takvim için 'hangi günler oynandı' ucu YOK; haftalık sıra ve mühür sayımı bu ekrana bağlı bir uçtan gelmiyor — üç satır sunucu susarken ÇİZİLMİYOR (uydurma sayı yok)."
+    "PARK-YUZEY: Profile › Day Ledger ekranı (SwiftUI) çizilmedi — çekirdek + içerik hazır, yüzey sonraki turda.",
+    "PARK-OLCUM: sayaç tırmanışı · kota halkası nabzı · gün kapanış töreni (taban FPS kırmızı: min 107 / hitch 14,5 ms/s).",
+    "PARK-DIZE: .strings.pending blokları canlı Localizable.strings'e EKLENMEDİ (iki dosya da başka hatlarca değiştirilmiş).",
+    "PARK-SUNUCU: takvim için 'hangi günler oynandı' ucu YOK — MISSED etiketi bugün yalnız KALICI/streak okumasından türetilebilir; gerçek gün-gün takvim ucu sunucuda doğmalı."
   ],
   "reddedilenler": [
     {

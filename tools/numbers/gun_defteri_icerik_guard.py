@@ -65,7 +65,9 @@ Denetlediği yüzey:
  Y15 UX                 hedef alanı ≥44pt; ana yol ≤2 dokunuş; salt-okunur
                         satır düğme TAKLİDİ yapmaz; boş durum metni satın
                         almaya GÖTÜRMEZ.
- Y16 KOTA DÜRÜSTLÜĞÜ    "kota doldu" cümlesi score · P1X · drop üçünü ADIYLA
+ Y16 KOTA DÜRÜSTLÜĞÜ    "kota doldu" TESELLİSİ score · P1X · drop üçünü ADIYLA
+ Y16b SABİT SAYI/METRİK duyuru cümlesi metrik adını ve sayıyı GÖVDESİNDE
+                        taşıyamaz — biçim belirteçleriyle DIŞARIDAN alır
                         sayar ve HXP'nin yarına kaldığını söyler; tavanın
                         OLAY saydığı (puan değil) yazılıdır ve ×2 tavanı
                         oynatmaz.
@@ -524,17 +526,47 @@ def main() -> int:
                 kir("Y15 UX", f"boş durum satışa götürüyor: {satis_dili!r}")
 
     # ── Y16 KOTA DÜRÜSTLÜĞÜ ────────────────────────────────────────────────
+    # Cümle İKİYE ayrıldı (2026-09-12): duyuru ile teselli AYRI kapsamlarda.
+    #   `kota-doldu`      → dolan satırı ADIYLA anar, KENDİ sayılarını taşır
+    #   `kota-doldu-hxp`  → sessiz kaybın tesellisi; YALNIZ HXP satırı için
+    # Teselli `gun.zincir` (günlük görev zinciri) için YANLIŞTIR — o bir HXP
+    # kotası değildir. Tek cümlede tutmak, doğru anda basılan yanlış bir
+    # cümle üretiyordu.
     kota = next((m for m in veri["metinler"] if m["kimlik"] == "kota-doldu"), None)
+    teselli = next((m for m in veri["metinler"] if m["kimlik"] == "kota-doldu-hxp"), None)
     if kota is None:
         kir("Y16 KOTA DÜRÜSTLÜĞÜ", "'kota doldu' metni YOK — sessiz kayıp söze dökülmemiş")
+    if teselli is None:
+        kir("Y16 KOTA DÜRÜSTLÜĞÜ", "'kota doldu · HXP tesellisi' metni YOK — sessiz kayıp söze dökülmemiş")
     else:
         for kelime in veri["sessiz_kayip"]["etkilenmeyenler"]:
-            if kelime.lower() not in kota["enMetin"].lower():
-                kir("Y16 KOTA DÜRÜSTLÜĞÜ", f"EN metni etkilenmeyeni ADIYLA saymıyor: {kelime}")
-            if kelime.lower() not in (kota["trMetin"] or "").lower():
-                kir("Y16 KOTA DÜRÜSTLÜĞÜ", f"TR metni etkilenmeyeni ADIYLA saymıyor: {kelime}")
-        if veri["sessiz_kayip"]["kaybolan"].lower() not in kota["enMetin"].lower():
+            if kelime.lower() not in teselli["enMetin"].lower():
+                kir("Y16 KOTA DÜRÜSTLÜĞÜ", f"EN tesellisi etkilenmeyeni ADIYLA saymıyor: {kelime}")
+            if kelime.lower() not in (teselli["trMetin"] or "").lower():
+                kir("Y16 KOTA DÜRÜSTLÜĞÜ", f"TR tesellisi etkilenmeyeni ADIYLA saymıyor: {kelime}")
+        if veri["sessiz_kayip"]["kaybolan"].lower() not in teselli["enMetin"].lower():
             kir("Y16 KOTA DÜRÜSTLÜĞÜ", "ne bekleyeceği (HXP) yazılmamış")
+
+    # ── Y16b · SABİT SAYI / SABİT METRİK YASAĞI ────────────────────────────
+    # 🔴 2026-09-12 ölçümü: duyuru cümlesi metriğin ADINI ("OMEGATSU") ve
+    #   sayılarını ("50 of 50") GÖVDESİNDE taşıyordu ama basılma koşulu
+    #   "HERHANGİ bir kota doldu" idi. Karede dolan satır `Daily login 1/1`di
+    #   ve ekran iki satır yukarıdaki kendi sayısını yalanlıyordu.
+    #   ⇒ Cümle satırı ve sayıları DIŞARIDAN almak ZORUNDA.
+    if kota is not None:
+        for dil, metin in (("EN", kota["enMetin"]), ("TR", kota["trMetin"] or "")):
+            if "%1$@" not in metin:
+                kir("Y16b SABİT METRİK", f"{dil} duyurusu dolan satırı DIŞARIDAN almıyor (%1$@ yok)")
+            if "%2$d" not in metin or "%3$d" not in metin:
+                kir("Y16b SABİT SAYI", f"{dil} duyurusu sayıları DIŞARIDAN almıyor (%2$d/%3$d yok)")
+            for basamak in ("50", "80", "30", "25"):
+                govde = metin.replace("%1$@", "").replace("%2$d", "").replace("%3$d", "")
+                if basamak in govde:
+                    kir("Y16b SABİT SAYI",
+                        f"{dil} duyurusu gövdesinde SABİT sayı taşıyor: {basamak}")
+        # Çekirdek yasası: teselli KAPSAMI ölçülüyor mu.
+        if "hxpTesellisiGerekliMi" not in cekirdek_kod:
+            kir("Y16b KAPSAM", "çekirdek HXP teselli kapısını taşımıyor — teselli her satırda basılır")
     tavan = veri["tavan_neyi_sayar"]
     if tavan.get("sayilan") != "olay" or tavan.get("tavanDegisirMi") is not False:
         kir("Y16 KOTA DÜRÜSTLÜĞÜ", "tavanın OLAY saydığı / ×2'de oynamadığı bildirimi bozulmuş")

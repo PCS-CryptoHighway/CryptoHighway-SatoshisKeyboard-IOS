@@ -57,7 +57,7 @@ struct HuntLedgerView: View {
             .padding(normalize(14))
             // ALT ŞERİT AÇIKLIĞI — yüzen sekme şeridi (65) son satırı örterdi.
             // Ölçü `HistoryView` emsalinden; yeni sayı icat edilmedi.
-            .padding(.bottom, normalizeHeight(70))
+            .padding(.bottom, AltSeritAcikligi.pay)
         }
         .pageTitle(HuntMetin.t("hunt.title"))
         .onAppear {

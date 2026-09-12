@@ -75,9 +75,9 @@ struct RecordHallView: View {
             }
             .padding(normalize(14))
             // ALT ŞERİT AÇIKLIĞI — yüzen sekme şeridi (65) son satırı
-            // örtüyordu (ölçüm: karne/probe/dayledger.png). Ölçü
+            // örtüyordu (ölçüm: karne/probe/recordhall.png). Ölçü
             // `HistoryView` emsalinden; yeni sayı icat edilmedi.
-            .padding(.bottom, normalizeHeight(70))
+            .padding(.bottom, AltSeritAcikligi.pay)
         }
         .pageTitle(RecordHallMetin.t("recordhall.title"))
         .onAppear {
@@ -90,14 +90,21 @@ struct RecordHallView: View {
 
     // MARK: - Başlık
 
+    /// ⚠ `.pageTitle(...)` BU EKRAN SINIFINDA ÇİZİLMİYOR — ölçüldü
+    ///   (karne/probe/recordhall.png, 2026-09-12): modifier yalnız `router.pageTitle`e yazar ve onu
+    ///   basan `TopNavigatorBar` İTİLEN okuma yüzeylerinde render edilmez.
+    ///   Başlık GÖVDEDE; modifier geri dönüşteki üst çubuk için duruyor.
     private var baslikBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            Text(RecordHallMetin.t("recordhall.subtitle"))
-                .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
-                .tracking(1.6)
+            Text(RecordHallMetin.t("recordhall.title"))
+                .font(.interOlcekli(normalize(22), relativeTo: .title2, weight: .bold))
                 .foregroundStyle(Color.colorTextDark)
-                .fixedSize(horizontal: false, vertical: true)
 
+            // ⚠ `recordhall.subtitle` BURADA BASILMAZ: o cümle
+            //   `recordhall.intro`nun İLK CÜMLESİDİR ve ikisi arka arkaya
+            //   basılınca oyuncu aynı cümleyi üst üste okuyordu
+            //   (ölçüm: karne/probe/recordhall.png, 2026-09-12). Üst satırın
+            //   işi artık ekranın ADINI söylemek.
             Text(RecordHallMetin.t("recordhall.intro"))
                 .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
                 .foregroundStyle(Color.colorTextDark.opacity(0.62))
@@ -168,6 +175,15 @@ struct RecordHallView: View {
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
                         .foregroundStyle(Color.colorTextDark.opacity(0.5))
 
+                    // HANGİ GÜN — bir düşüş dosyası bir ANIN kaydıdır.
+                    // Tarihi olmayan yedi özdeş satır bir defter değil bir
+                    // tekrardır (ölçüm: karne/probe/recordhall.png).
+                    if let kapandi = dosya.closedAt {
+                        Text(gunYazisi(kapandi))
+                            .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
+                            .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                    }
+
                     Spacer(minLength: normalizeWidth(6))
 
                     // Kendi çizgisini koymuş mu — dosyanın en ağır tek bilgisi.
@@ -176,6 +192,15 @@ struct RecordHallView: View {
                         .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
                         .tracking(0.8)
                         .foregroundStyle(Color.colorTextMutedDark2)
+
+                    // AÇILIR OLDUĞUNU SÖYLEYEN İŞARET. Kart dört alan söz
+                    // veriyor ve dördü de satırın ARKASINDAYDI; satırda
+                    // dokunulabilirlik işareti yoktu. Söz veren kart ile sözü
+                    // tutan gövde arasında görünmez bir kapı duruyordu.
+                    Image(systemName: "chevron.right")
+                        .font(.system(.caption2).weight(.semibold))
+                        .foregroundStyle(Color.colorTextMutedDark2)
+                        .rotationEffect(.degrees(acik ? 90 : 0))
                 }
                 .frame(minHeight: normalizeHeight(44))
                 .contentShape(Rectangle())
@@ -218,6 +243,16 @@ struct RecordHallView: View {
     }
 
     /// FACT SAYI KISALTILMAZ: fiyat tam basılır, "1,2K" yazılmaz.
+    /// Satırın günü. Emsal: `ProvingLedgerView.gunYazisi` — aynı biçim,
+    /// oyuncunun SEÇTİĞİ dilde (cihaz dili değil).
+    private func gunYazisi(_ t: Date) -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: AppLocale.code)
+        f.dateStyle = .medium
+        f.timeStyle = .none
+        return f.string(from: t)
+    }
+
     private func sayi(_ d: Decimal?) -> String? {
         guard let d else { return nil }
         return NSDecimalNumber(decimal: d).stringValue

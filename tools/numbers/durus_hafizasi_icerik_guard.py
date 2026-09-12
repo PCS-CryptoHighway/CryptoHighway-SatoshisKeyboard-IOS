@@ -54,8 +54,12 @@ Denetlediği yüzey:
      merak etme" 0.
  Y12 DİL PARİTESİ + [K] — EN/TR anahtar kümeleri birebir; mantra ([K])
      değerleri AYNEN aynı; biçim jetonları anahtar başına aynı çoklu küme.
- Y13 HAREKET KAPISI — `hareket.durum = PARK-OLCUM` ise taban dosyası VAR ve
-     `BUILD:` taşır; tasarlanan hiçbir token ham `withAnimation`/
+ Y13 HAREKET KAPISI — durum PARK-OLCUM ya da CANLI. İKİSİNDE DE taban
+     dosyası VAR ve `BUILD:` taşır, build eşleşir. PARK-OLCUM'da sevk YOK.
+     CANLI'da `sevk_emsali` ZORUNLU: kırmızı tabanın üstünde sevk yalnız
+     "bu sınıf ZATEN canlı" gerekçesiyle meşrudur ve o gerekçe ÖLÇÜLÜR —
+     emsal dosya açılır, satır ARANIR, bulunmazsa kırmızı;
+     tasarlanan hiçbir token ham `withAnimation`/
      `easeInOut(duration` değildir; çekirdekte `withAnimation(` 0;
      `repeatForever` varsa `onDisappear` zorunlu; sevk edilen hareket YOK.
  Y14 MÜHÜR ↔ ÇAĞRI — çekirdekte "MÜHÜRLÜ — ULAŞILAMAZ" mührü ⟺ klasör dışı
@@ -469,8 +473,12 @@ if not any(h.startswith("Y12") for h in hatalar):
 
 # ══ Y13 HAREKET KAPISI ══════════════════════════════════════════════════════
 hareket = V.get("hareket", {})
-if hareket.get("durum") != "PARK-OLCUM":
-    kirmizi("Y13", f"hareket durumu '{hareket.get('durum')}' — taban kırmızıyken PARK-OLCUM olmalı")
+durum = hareket.get("durum")
+if durum not in ("PARK-OLCUM", "CANLI"):
+    kirmizi("Y13", f"hareket durumu '{durum}' — yalnız PARK-OLCUM ya da CANLI olabilir")
+
+# Taban dosyası HER İKİ DALDA da aranır: kırmızı bir tabanın üstünde sevk
+# etmek, tabanı OKUMADAN sevk etmekle aynı şey değildir.
 if not TABAN.exists():
     kirmizi("Y13", f"taban dosyası yok: {TABAN}")
 else:
@@ -480,8 +488,29 @@ else:
     m = re.search(r"BUILD:\s*(\d+)", taban_metin)
     if m and hareket.get("taban_build") != int(m.group(1)):
         kirmizi("Y13", f"taban_build {hareket.get('taban_build')} ≠ dosyadaki {m.group(1)} — BAYAT")
-if hareket.get("sevk_edilen_hareket", "").strip().upper()[:3] != "YOK":
-    kirmizi("Y13", "hareket sevk edilmiş görünüyor — taban kırmızıyken maliyet eklenmez")
+
+if durum == "PARK-OLCUM":
+    if hareket.get("sevk_edilen_hareket", "").strip().upper()[:3] != "YOK":
+        kirmizi("Y13", "PARK-OLCUM ama hareket sevk edilmiş görünüyor")
+elif durum == "CANLI":
+    # 🔴 SEVK GEREKÇESİ ÖLÇÜLÜR, OKUNMAZ (2026-09-12).
+    #   Kırmızı bir tabanın üstüne hareket sevk etmenin TEK meşru gerekçesi
+    #   şudur: eklenen şey yeni bir maliyet SINIFI değil, o gün ZATEN CANLI
+    #   olan bir sınıfın aynısıdır. O iddia bir cümleyle kanıtlanamaz —
+    #   emsal ÇAĞRI YERİ adıyla verilir ve dosyada ARANIR.
+    emsaller = hareket.get("sevk_emsali", [])
+    if not emsaller:
+        kirmizi("Y13", "CANLI ama `sevk_emsali` yok — kırmızı tabanın üstünde "
+                       "sevk, ADIYLA gösterilen canlı bir emsal ister")
+    for e in emsaller:
+        yol = KOK / e.get("dosya", "")
+        satir = (e.get("satir") or "").strip()
+        if not yol.exists():
+            kirmizi("Y13", f"sevk emsali dosyası YOK: {e.get('dosya')}")
+        elif satir and satir not in yol.read_text(encoding="utf-8"):
+            kirmizi("Y13", f"sevk emsali ÇÜRÜMÜŞ: '{satir}' artık {e.get('dosya')} içinde yok")
+    if hareket.get("sevk_edilen_hareket", "").strip().upper()[:3] == "YOK":
+        kirmizi("Y13", "CANLI ama `sevk_edilen_hareket` hâlâ 'YOK' diyor — bildirim kendiyle çelişiyor")
 tasarlanan = hareket.get("tasarlanan", [])
 sayaclar["hareket"] = len(tasarlanan)
 if not tasarlanan:
@@ -615,7 +644,21 @@ if hatalar:
         print(f"  🔴 {h}")
     print()
     print(f"🔴 {len(hatalar)} ihlal · sayaçlar: {sayaclar}")
-    sys.exit(1)
-print()
-print(f"🟢 17 yasa YEŞİL · sayaçlar: {sayaclar}")
-sys.exit(0)
+else:
+    print()
+    print(f"🟢 17 yasa YEŞİL · sayaçlar: {sayaclar}")
+
+
+def main() -> int:
+    """KEŞİF İMZASI — hüküm yukarıda basıldı, burada yalnız KODA çevrilir.
+
+    🔴 NİYE DEĞİŞTİ (2026-09-12): bu dosya `sys.exit(1)` / `sys.exit(0)` ile
+      bitiyordu ve `nobetler.sh`in keşif deseni (`sys.exit(main())`) ona
+      uymuyordu. Sonuç: on yedi yasa diskte duruyor ve 291 nöbetin İÇİNDE
+      DEĞİL. Elle koşturulunca Y13 KIRMIZI çıktı — yani bir yasa aylardır
+      kırmızıydı ve kimse görmüyordu. Var olmak koşmak değildir.
+    """
+    return 1 if hatalar else 0
+
+
+sys.exit(main())
