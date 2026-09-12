@@ -354,9 +354,30 @@ def paket_dogrulamasi(kayit_build):
     gün boyu onu kurdu. Kayıt elle 365 yazılmıştı; bu nöbet kaydı okuyup ✅ yandı.
     Oyuncu bir aylık uygulamayı oynadı. Kayıt bir İDDİADIR; paket bir ÖLÇÜMDÜR.
     """
+    import os
     import plistlib
+    import re as _re
     kok = Path(__file__).resolve().parents[2]
-    paket = kok / "build/DeviceDD/Build/Products/Debug-iphoneos/CryptoHighway.app/Info.plist"
+
+    # 🔴 YOL BETİKTEN OKUNUR, BURAYA KOPYALANMAZ (2026-09-12 dersi).
+    #   Eskiden burada `build/DeviceDD/…` yazılıydı ve `device-deploy.sh`
+    #   çoktan `~/Library/Developer/Xcode/DerivedData/chw-device`e taşınmıştı.
+    #   İki kopya ayrıştı: nöbet 11 Eylül'den kalma ÖLÜ bir pakete bakıp
+    #   "kayıt 389, paket 374" diye YANLIŞ ALARM verdi — ve daha kötüsü, o
+    #   gün gerçek paket bayat olsaydı SESSİZ KALACAKTI.
+    dd = None
+    betik = kok / "scripts/device-deploy.sh"
+    if betik.is_file():
+        m = _re.search(r'^DD=\$\{CHW_DERIVED:-(.+?)\}\s*$',
+                       betik.read_text(encoding="utf-8", errors="replace"), _re.M)
+        if m:
+            dd = Path(os.path.expandvars(m.group(1).replace("$HOME", str(Path.home()))))
+    if dd is None:
+        # Yolu okuyamadıysak HÜKÜM VERMEYİZ: "ölçemedim" ile "sorun yok"
+        # aynı şekle sahip olamaz.
+        return None
+
+    paket = dd / "Build/Products/Debug-iphoneos/CryptoHighway.app/Info.plist"
     if not paket.is_file():
         return None  # paket yok — bu nöbetin işi değil, ölçemediğini iddia etme
     try:
