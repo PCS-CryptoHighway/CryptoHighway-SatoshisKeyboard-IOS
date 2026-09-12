@@ -244,6 +244,24 @@ public enum KazanimDolabi {
     /// karonun yanında duran bir satın alma kısayolu olurdu.
     ///
     /// HXP eşiği `kademe × xpPerTier` ile TÜRETİLİR; istemci sabit taşımaz.
+    /// Sunucunun sezon KODUNU oyuncunun okuyacağı ADA çevirir.
+    ///
+    /// 🔴 NİYE VAR: `season_2` bir veritabanı kodudur ve 2026-09-12'de
+    ///   OYUNCUNUN EKRANINDA görüldü (`karne/probe/dolap.png`). Bu dosyanın
+    ///   kendi künyesi doğru biçimi zaten yazıyordu ("SEASON 3 · Interchange
+    ///   10 · 4000 HXP"); eksik olan tek şey dönüşümdü.
+    ///
+    /// ⚠ TANIMADIĞI BİÇİMİ BOZMAZ: beklenen kalıba uymayan bir kod OLDUĞU
+    ///   GİBİ döner. Uydurmak, ham kod basmaktan daha kötüdür — yanlış bir ad
+    ///   doğru görünür.
+    public static func sezonAdi(_ kod: String) -> String {
+        let temiz = kod.trimmingCharacters(in: .whitespaces)
+        guard temiz.lowercased().hasPrefix("season_") else { return temiz }
+        let kuyruk = temiz.dropFirst("season_".count)
+        guard !kuyruk.isEmpty, kuyruk.allSatisfy(\.isNumber) else { return temiz }
+        return "SEASON \(kuyruk)"
+    }
+
     public static func kavsakKarolari(
         satirlar: [DolapSezonSatiri],
         xpPerTier: Int,

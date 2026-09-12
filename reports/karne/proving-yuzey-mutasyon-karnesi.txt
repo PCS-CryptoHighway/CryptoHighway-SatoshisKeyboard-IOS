@@ -1,4 +1,4 @@
-SINANMA DEFTERİ YÜZEYİ — MUTASYON KARNESİ 2026-09-12T14:27:16Z
+SINANMA DEFTERİ YÜZEYİ — MUTASYON KARNESİ 2026-09-12T16:13:28Z
 nöbet: tools/numbers/proving_yuzey_guard.py
 yedek: reports/karne/yedek-proving-yuzey
 
@@ -6,7 +6,7 @@ M0       bekle=YESIL    sonuc=YESIL    TUTTU
 
 M1       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
         kural: Y1 — girişi sökersen ekran ULAŞILAMAZ olur (dosya var, yol yok)
-        kırılan: Y1 · EKRAN ULAŞILAMAZ — `pushProvingLedger()` hiçbir yerden çağrılmıyor
+        kırılan: Y1 · EKRAN OYUNCUYA ULAŞILAMAZ — `pushProvingLedger()` yalnız debug rotasından çağrılıyor (ya da hiç)
 
 M2       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
         kural: Y1 — rota başka ekrana giderse defter açılmaz

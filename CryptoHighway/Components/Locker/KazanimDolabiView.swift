@@ -66,7 +66,10 @@ struct KazanimDolabiView: View {
             basamaklar: StreakTier.milestones,
             sezonSatirlari: sezonSatirlari,
             xpPerTier: seasonVM.home?.season?.xpPerTier ?? 0,
-            sezonKodu: seasonVM.home?.season?.code ?? "",
+            // HAM KOD DEĞİL AD: `season_2` bir veritabanı kodudur ve
+            // ekranda görüldü (2026-09-12 simülatör karesi). Dönüşüm
+            // çekirdekte, saf ve sınanabilir.
+            sezonKodu: KazanimDolabi.sezonAdi(seasonVM.home?.season?.code ?? ""),
             // 🔴 `nil` ile `0` AYRI ŞEY: `nil` = oyuncu bir Order'a HİÇ katkı
             // vermemiş (sunucu alanı yalnız `myOrder` varken doldurur),
             // `0` = katkı var ama hafta alınmadı. Çekirdek ikisine AYRI

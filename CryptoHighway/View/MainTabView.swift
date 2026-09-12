@@ -1424,6 +1424,7 @@ struct MainTabView: View {
                     case "equip":     router.pushLFACoreSettings()
                     case "sefer":     router.pushSefer()
                     case "hunt":      router.pushHuntLedger()
+                    case "proving":   router.pushProvingLedger()
                     case "dayledger": router.pushDayLedger()
                     case "recordhall": router.pushRecordHall()
                     case "dolap":     router.pushKazanimDolabi()

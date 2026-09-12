@@ -37,7 +37,15 @@ ROUTER = KOK / "CryptoHighway/Routing/MainFlowRouter.swift"
 EN = KOK / "CryptoHighway/Localization/en.lproj/Proving.strings"
 TR = KOK / "CryptoHighway/Localization/tr.lproj/Proving.strings"
 
-SATIS_SOZLUGU = ["price", "fiyat", "buy now", "purchase", "iap", "paywall", "satın al", "abonelik"]
+# 🔴 TEKLİF ŞEKLİ — KÖK DEĞİL. `price`/`fiyat` köklerini aramak yanlış alarm
+#    verir: bir likidasyon defterinde KAPANIŞ FİYATI bir satış değil bir
+#    PİYASA GERÇEĞİDİR (2026-09-12: nöbet `closePrice` ve `fiyat(_:)`
+#    yüzünden kendi ekranını yaktı). Aranan şey bir TEKLİFTİR.
+SATIS_SOZLUGU = [
+    "buy now", "purchase for", "unlock for", "paywall",
+    "satın al", "abonelik", "hemen al", "kilidi aç",
+    "$", "€", "₺",
+]
 
 
 def yorumsuz(m: str) -> str:
@@ -67,14 +75,25 @@ def main() -> int:
                       ("case .provingLedger: ProvingLedgerView()", "görünüm eşlemesi")]:
         if parca not in router:
             ihlal.append(f"Y1 · {ad} YOK ({parca})")
+    # 🔴 DEBUG ROTASI OYUNCU YOLU DEĞİLDİR. `-uiProbe` tablosundaki
+    #    `case "proving": router.pushProvingLedger()` satırı bir NÖBET
+    #    kısayoludur; onu "ulaşılabilir" saymak, oyuncu girişi sökülse bile
+    #    yasayı YEŞİL tutardı (2026-09-12: mutasyon M1 tam bu yüzden kaçtı —
+    #    probe rotasını eklediğim an yasa körleşti).
     cagiranlar = []
     for sw in KOK.joinpath("CryptoHighway").rglob("*.swift"):
         if sw.name == "MainFlowRouter.swift":
             continue
-        if "pushProvingLedger()" in yorumsuz(sw.read_text(encoding="utf-8", errors="replace")):
+        for satir in yorumsuz(sw.read_text(encoding="utf-8", errors="replace")).splitlines():
+            if "pushProvingLedger()" not in satir:
+                continue
+            if re.match(r'\s*case\s+"', satir):
+                continue  # probe/rota tablosu — oyuncu yolu DEĞİL
             cagiranlar.append(sw.name)
+            break
     if not cagiranlar:
-        ihlal.append("Y1 · EKRAN ULAŞILAMAZ — `pushProvingLedger()` hiçbir yerden çağrılmıyor")
+        ihlal.append("Y1 · EKRAN OYUNCUYA ULAŞILAMAZ — `pushProvingLedger()` "
+                     "yalnız debug rotasından çağrılıyor (ya da hiç)")
 
     # ── Y2 — eşik/formül ekranda OLAMAZ ─────────────────────────────────────
     for kalip, ad in [(r"\bsqrt\b", "bant formülü"), (r"1\.96", "z katsayısı"),
@@ -96,10 +115,27 @@ def main() -> int:
         ihlal.append("Y4 · `brandGold` `kanitDili` dalına bağlı DEĞİL")
 
     # ── Y5 — satılmaz ───────────────────────────────────────────────────────
-    dusuk = gorunum.lower()
+    # ⚠ KAPSAM: OYUNCUNUN OKUDUĞU METİN. Kod adları (`closePrice` · `fiyat`)
+    #   taranmaz — onlar oyuncuya görünmez ve tarandıklarında yasa hem yanlış
+    #   alarm verir hem de asıl kusuru kaçırır: `.strings` içine giren gerçek
+    #   bir teklif cümlesi Swift kaynağında HİÇ geçmez.
+    oyuncu_metni = " ".join(
+        strings_kayitlari(EN.read_text(encoding="utf-8")).values()
+    ) + " " + " ".join(
+        strings_kayitlari(TR.read_text(encoding="utf-8")).values()
+    )
+    # ⚠ BİÇİM BELİRTEÇLERİ ÖNCE SÖKÜLÜR: `%1$@` içindeki `$` bir para birimi
+    #   DEĞİL bir yer tutucudur. İlk yazımda nöbet tam bu yüzden yandı — ham
+    #   dize taraması sözdizimini içerik sandı.
+    dusuk = re.sub(r"%\d*\$?[@a-zA-Z%]", " ", oyuncu_metni).lower()
     for k in SATIS_SOZLUGU:
+        if k in ("$", "€", "₺"):
+            # Para İŞARETİ ancak bir SAYIYA bitişikse bir FİYATTIR.
+            if re.search(rf"\{k}\s?\d", dusuk):
+                ihlal.append(f"Y5 · fiyat etiketi OYUNCU METNİNDE: '{k}<sayı>'")
+            continue
         if k in dusuk:
-            ihlal.append(f"Y5 · satış sözlüğü ekranda: '{k}'")
+            ihlal.append(f"Y5 · satış/teklif sözlüğü OYUNCU METNİNDE: '{k}'")
 
     # ── Y6 — hareket kapısı ─────────────────────────────────────────────────
     if "RDLMotion.honest(" not in gorunum:

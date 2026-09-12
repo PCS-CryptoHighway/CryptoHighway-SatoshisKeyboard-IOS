@@ -50,6 +50,12 @@ struct ProvingLedgerView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(14)) {
                 ekranBasligi
                 if let hata = vm.hataMesaji { hataBlogu(hata) }
+                // 🔴 OKUMA OLMASA DA EKRAN KONUŞUR. Eski hâlde gövdenin
+                //    TAMAMI `if let okuma` içindeydi: okuma düşünce ya da
+                //    henüz gelmeyince oyuncu BOŞ BİR SİYAHLIK görüyordu —
+                //    nereye geldiğini bile bilmeden. Kapsam cümlesi ve
+                //    mantralar VERİDEN BAĞIMSIZDIR; onlar her hâlde durur.
+                if okuma == nil { kapsamBlogu }
                 if let o = okuma {
                     acilisBlogu(o).modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 0))
                     if o.deneme == 0 {
@@ -62,9 +68,14 @@ struct ProvingLedgerView: View {
                         }
                         satirListesi(o).modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 4))
                     }
-                    dususBandi.modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 5))
-                    mantraBlogu.modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 6))
                 }
+                // 🔴 DÜŞÜŞ BANDI OKUMAYA BAĞLI DEĞİLDİR ve öyle olmamalıydı:
+                //    kendi kaynağı var (`vm.dususler` ← terminal ucu). Eski
+                //    hâlde `if let okuma` içindeydi, yani DENEME defteri
+                //    düşünce DÜŞÜŞ satırları da kayboluyordu — birbirinden
+                //    bağımsız iki ölçek, tek arızada birlikte susuyordu.
+                dususBandi.modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 5))
+                mantraBlogu.modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 6))
             }
             .padding(normalize(14))
             // ALT ŞERİT AÇIKLIĞI — yüzen sekme şeridi son satırı örterdi.
@@ -80,12 +91,30 @@ struct ProvingLedgerView: View {
 
     // MARK: - Başlık
 
+    /// ⚠ `.pageTitle(...)` BU EKRAN SINIFINDA ÇİZİLMİYOR — ölçüldü
+    ///   (`karne/probe/proving.png`, 2026-09-12): modifier `router.pageTitle`e
+    ///   yazar ve onu basan `TopNavigatorBar` İTİLEN okuma yüzeylerinde render
+    ///   edilmez. Aynı ölçüm kardeş dosyada (HuntLedgerView) ZATEN yazılıydı ve
+    ///   ben okumadan aynı kusuru ürettim. Başlık GÖVDEDE; modifier geri
+    ///   dönüşteki üst çubuk için duruyor.
     private var ekranBasligi: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            Text(ProvingMetin.t("proving.title"))
+                .font(.interOlcekli(normalize(22), relativeTo: .title2, weight: .bold))
+                .foregroundStyle(Color.colorTextDark)
+
             Text(ProvingMetin.t("proving.subtitle"))
-                .font(.interOlcekli(normalize(13), relativeTo: .subheadline, weight: .medium))
-                .foregroundStyle(Color.colorTextDark.opacity(0.72))
+                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .regular))
+                .foregroundStyle(Color.colorTextDark.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
+
+            // [K] DOKTRİN DAMGASI — iki dilde de EN kalır.
+            Text(ProvingMetin.t("proving.mantra.rate"))
+                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
+                .tracking(1.2)
+                .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, normalizeHeight(4))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -189,6 +218,22 @@ struct ProvingLedgerView: View {
         .cardStyle()
     }
 
+    /// Fiyat — `TrueScale` ile, KISALTMASIZ (FACT sayılar kısaltılmaz).
+    private func fiyat(_ d: Decimal) -> String {
+        TrueScale.exactMoney(NSDecimalNumber(decimal: d).doubleValue)
+    }
+
+    /// İLAN EDİLEN ile GERÇEKLEŞEN arasındaki mesafe.
+    ///
+    /// ⚠ SIFIR OLMAK ZORUNDA DEĞİL ve sıfır olmaması bir KUSUR DEĞİLDİR:
+    ///   dolum, seviyenin KENDİSİNİ değil seviyeyi GEÇEN tick'i alır ve bu
+    ///   kural yayınlıdır. Defter o kuralı DOĞRULAR, suçlamaz.
+    private func mesafeYazisi(_ satir: ReckoningRow) -> String {
+        guard let mesafe = satir.distanceFromDeclared else { return "—" }
+        let yuzde = NSDecimalNumber(decimal: mesafe).doubleValue * 100
+        return ProvingMetin.tf("proving.file.drift", String(format: "%.2f%%", yuzde))
+    }
+
     /// Oranı OLDUĞU GİBİ basar; yalnız kuyruk sıfırları kırpılır (98,9252 → 98,9252
     /// · 100,0000 → 100). Yuvarlama YOKTUR.
     private func oranYazisi(_ ham: String) -> String {
@@ -273,27 +318,38 @@ struct ProvingLedgerView: View {
                 dususBosDurum
             } else {
                 ForEach(vm.dususler.prefix(SATIR_TAVANI)) { satir in
-                    HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
-                        Text(gunYazisi(satir.closedAt))
-                            .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                            .foregroundStyle(Color.colorTextDark.opacity(0.5))
-                        // `verbatim:` — sembol bir KANONİK ADDIR (BTC · ETH ·
-                        // SOL) ve ÇEVRİLMEZ. Çıplak `Text(model.alan)` dil
-                        // mandalını kırar ve haklı olarak kırar: model metni
-                        // genelde çevrilmesi gerekendir. Burada gerekmiyor ve
-                        // bu, niyeti YAZIYLA değil TİPLE söyleyen yoldur.
+                    VStack(alignment: .leading, spacing: normalizeHeight(1)) {
+                        // Üst satır YALNIZ sembol: tarih ve sonuç aşağıdaki
+                        // gramerin İÇİNDE zaten var; iki kez basmak tekrardı.
                         Text(verbatim: satir.symbol)
                             .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .bold))
                             .foregroundStyle(Color.colorTextDark.opacity(0.8))
-                        Spacer(minLength: normalize(4))
-                        // SEBEP HAM KOD DEĞİL CÜMLEDİR — `localizationKey`
-                        // çekirdeğin kendi eşlemesidir; istemci ikinci bir
-                        // sözlük tutmaz.
-                        Text(ProvingMetin.t(satir.outcome.localizationKey))
-                            .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
-                            .foregroundStyle(Color.brandMuted)
+
+                        // 🔴 GRAMER BİLDİRİMİN: "%1$@ · threshold %2$@ ·
+                        //    closed at %3$@ · %4$@" = tarih · EŞİK · KAPANIŞ
+                        //    FİYATI · sonuç. İlk yazımda dört yuvanın DÖRDÜ DE
+                        //    kaymıştı ve kare MAKUL görünüyordu — sayılar
+                        //    birbirine yakındı. Yuvaları bildirimden okumak,
+                        //    kendi sıramı uydurmaktan güvenlidir.
+                        Text(ProvingMetin.tf(
+                            "proving.row.fall",
+                            gunYazisi(satir.closedAt),
+                            fiyat(satir.declaredLevel),
+                            fiyat(satir.closePrice),
+                            ProvingMetin.t(satir.outcome.localizationKey)))
+                            .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
+                            .foregroundStyle(Color.colorTextDark.opacity(0.55))
+                            .fixedSize(horizontal: false, vertical: true)
+
+                        // MESAFE AYRI SATIRDA ve sıfır olması bir KUSUR DEĞİL:
+                        // dolum seviyenin KENDİSİNİ değil onu GEÇEN tick'i
+                        // alır; kural yayınlı, defter onu DOĞRULAR.
+                        Text(mesafeYazisi(satir))
+                            .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .regular))
+                            .foregroundStyle(Color.colorTextDark.opacity(0.38))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, normalizeHeight(3))
                 }
             }
         }
@@ -318,9 +374,13 @@ struct ProvingLedgerView: View {
     // MARK: - Mantralar — [K] damgaları, TR'de AYNEN EN kalır
 
     private var mantraBlogu: some View {
+        // ⚠ `proving.mantra.rate` BURADA YOK: o cümle BAŞLIKTA duruyor.
+        //   İlk karede ikisi de basılıyordu ve aynı cümle ekranda İKİ KEZ
+        //   görünüyordu (`karne/probe/proving.png`, 2026-09-12). Tekrar bir
+        //   vurgu değil bir dikkatsizliktir.
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            Text(ProvingMetin.t("proving.mantra.rate"))
             Text(ProvingMetin.t("proving.mantra.count"))
+            Text(ProvingMetin.t("proving.mantra.line"))
         }
         .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
         .foregroundStyle(Color.colorTextDark.opacity(0.45))
@@ -333,9 +393,13 @@ struct ProvingLedgerView: View {
     private func hataBlogu(_ mesaj: String) -> some View {
         // "Defter boş" ile "okuyamadım" AYNI ŞEKLE sahip olamaz; ikisi aynı
         // görünürse oyuncu kendi geçmişinin silindiğini sanır.
+        // ⚠ ALARM DEĞİL BİLGİ: okumanın düşmesi oyuncunun HATASI değildir ve
+        //   kırmızı bir şerit onu öyle gösterir. Kardeş ekran (THE HUNT) aynı
+        //   hâli sönük bir kartta söylüyor; ölçü oradan alındı, yeni renk
+        //   icat edilmedi.
         Text(mesaj)
-            .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
-            .foregroundStyle(Color.colorError)
+            .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
+            .foregroundStyle(Color.colorTextMutedDark2)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(normalize(12))
