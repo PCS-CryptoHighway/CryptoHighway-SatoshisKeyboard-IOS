@@ -249,7 +249,22 @@ struct StreakHubView: View {
     // MARK: - Hero: Current Streak
 
     private var streakHero: some View {
-        let streak = signalVM.signalProgress?.currentStreak ?? 0
+        // 🔴 KIRIK SERİ SAYI GÖSTERMEZ (2026-09-13, karne/probe/streak.png).
+        //   Kare şunu gösteriyordu:
+        //       1
+        //       DAY STREAK
+        //       Streak broken — restart today
+        //   Yani aynı kart hem "bir günlük serin var" hem "serin kırıldı"
+        //   diyordu. Sebep: kahraman sayı `currentStreak`i HAM okuyordu,
+        //   faz ise `lastActive`ten hesaplanıyor. Sunucu seriyi bir sonraki
+        //   oyuna kadar SIFIRLAMIYOR, yani sayı BAYAT kalıyor.
+        //   ⇒ Faz KIRIK derken sayı 0 sayılır ve ZERO LAW devreye girer
+        //     ("DAY ONE"). Kırık bir seriyi sayıyla göstermek, oyuncuya
+        //     sahip olmadığı bir şeyi göstermektir.
+        //   ⇒ Karar TEK YERDE: `DurustSeri` (üst şerit de aynı kuralı okur).
+        let streak = DurustSeri.gosterilecek(
+            sayac: signalVM.signalProgress?.currentStreak ?? 0,
+            sonAktifISO: signalVM.signalProgress?.lastActiveDate)
         // Ryu Etkisi — streak halosu kuşanılan doktrinin renginde yanar
         // (disiplinin en görünür artefaktı senin doktrinin); yoksa amber.
         let color: Color = streak > 0 ? (worn?.accent ?? StreakPalette.focusHeat) : StreakPalette.textMuted

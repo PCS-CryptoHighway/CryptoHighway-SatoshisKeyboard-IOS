@@ -52,7 +52,9 @@ struct HeaderView: View {
     /// minimalist okunabilirlik için sadece üç bilgi kalır.
     private var compactBody: some View {
         let p = signalVM.signalProgress
-        let streak = p?.currentStreak ?? 0
+        // 🔴 KIRIK SERİ SAYI GÖSTERMEZ — kural tek yerde (`DurustSeri`).
+        let streak = DurustSeri.gosterilecek(
+            sayac: p?.currentStreak ?? 0, sonAktifISO: p?.lastActiveDate)
         let online = realTimeVM.onlineCount
         let title = router.pageTitle.isEmpty ? "TERMINAL" : router.pageTitle.uppercased()
         // KAPSAMA OKUMASI (L3) — zincir yüzeylerinde başlık, doktrinin kendi
@@ -648,7 +650,9 @@ struct StreakIndicator: View {
     let progress: SignalProgress?
 
     var body: some View {
-        let streak = progress?.currentStreak ?? 0
+        // 🔴 KIRIK SERİ SAYI GÖSTERMEZ — kural tek yerde (`DurustSeri`).
+        let streak = DurustSeri.gosterilecek(
+            sayac: progress?.currentStreak ?? 0, sonAktifISO: progress?.lastActiveDate)
         let fraction = streakFraction()
 
         ZStack {
@@ -676,7 +680,9 @@ struct StreakIndicator: View {
 
     private func streakFraction() -> CGFloat {
         guard let progress else { return 0 }
-        let streak = progress.currentStreak
+        // 🔴 KIRIK SERİ SAYI GÖSTERMEZ — kural tek yerde (`DurustSeri`).
+        let streak = DurustSeri.gosterilecek(
+            sayac: progress.currentStreak, sonAktifISO: progress.lastActiveDate)
         if streak <= 0 { return 0 }
         // Normalize streak within current level (0-1 range)
         let levels = [0, 7, 30, 90, 365]

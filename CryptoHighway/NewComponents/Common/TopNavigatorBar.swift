@@ -84,7 +84,11 @@ struct TopNavigatorBar: View {
 
     private var content: some View {
         let p = signalVM.signalProgress
-        let streak = p?.currentStreak ?? 0
+        // 🔴 KIRIK SERİ ŞERİTTE DE SAYI GÖSTERMEZ (2026-09-13). Burası ham
+        //   `currentStreak`i okuyordu ve seri fiilen ölmüşken "STREAK 1d"
+        //   yazıyordu (karne/probe/streak.png). Kural tek yerde: `DurustSeri`.
+        let streak = DurustSeri.gosterilecek(
+            sayac: p?.currentStreak ?? 0, sonAktifISO: p?.lastActiveDate)
         let online = realTimeVM.onlineCount
 
         return VStack(alignment: .leading, spacing: normalizeHeight(10)) {
