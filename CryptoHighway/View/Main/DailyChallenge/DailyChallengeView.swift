@@ -81,7 +81,11 @@ struct DailyChallengeView: View {
                             } else if let error = vm.errorMessage {
                                 errorCard(error)
                             }
-                            Spacer().frame(height: normalizeHeight(40))
+                            // ALT ŞERİT AÇIKLIĞI — elle yazılmış 40pt yüzen
+                            // sekme şeridini KARŞILAMIYOR ve KURALLAR kartı
+                            // onun arkasında kesiliyordu (ölçüm:
+                            // karne/probe/daily.png). Ölçü tek yerde.
+                            Spacer().frame(height: AltSeritAcikligi.pay)
                         }
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(16))
