@@ -135,21 +135,32 @@ public enum MissingRoute: String, Sendable {
 public struct FootingGate: Sendable {
     public let channel: String
     public let threshold: Int
-    public let progress: Int
+    /// ÖLÇÜLEN ilerleme — `nil` ise ÖLÇÜLEMİYOR demektir, SIFIR demek DEĞİL.
+    ///
+    /// 🔴 NİYE OPSİYONEL (2026-09-12): FOOTING II'nin ilerlemesi ÇAĞRI
+    ///   YERİNDE `0` OLARAK ÇAKILIYDI ve ekran herkese `0 / 100` gösteriyordu
+    ///   — dünyanın birincisine de (`karne/probe/equip.png`). İlerliyormuş
+    ///   gibi duran sabit bir sayı, olmayan bir sayıdan KÖTÜDÜR: oyuncu
+    ///   çabasının sayıldığını sanır. Haftalık sıra ucu bu yüzeye bağlı
+    ///   değil (aynı tespit GÜN DEFTERİ'nde de yazılı), yani doğru davranış
+    ///   sayıyı düzeltmek değil OLMAYAN sayıyı BASMAMAKTIR.
+    public let progress: Int?
 
-    public init?(channel: String, threshold: Int, progress: Int) {
+    public init?(channel: String, threshold: Int, progress: Int?) {
         // Kanalsız kilit doğmaz; eşiksiz kilit doğmaz.
         guard !channel.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
-        guard threshold > 0, progress >= 0 else { return nil }
+        guard threshold > 0 else { return nil }
+        if let progress, progress < 0 { return nil }
         self.channel = channel
         self.threshold = threshold
         self.progress = progress
     }
 
-    public var isOpen: Bool { progress >= threshold }
+    /// ÖLÇÜLEMEYEN ilerleme kilidi AÇMAZ — bilinmeyen bir sayı "yeter" diyemez.
+    public var isOpen: Bool { (progress ?? 0) >= threshold }
 
-    /// Kalan mesafe. NEGATİF DÖNMEZ — açılmış kilit "0 kaldı" der.
-    public var remaining: Int { max(0, threshold - progress) }
+    /// Kalan mesafe — yalnız ÖLÇÜLDÜYSE vardır. NEGATİF DÖNMEZ.
+    public var remaining: Int? { progress.map { max(0, threshold - $0) } }
 }
 
 /// İki kanal ve iki eşik — sunucu ölçümünden ödünç alındı, uydurulmadı.

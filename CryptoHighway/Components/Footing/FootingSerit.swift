@@ -69,10 +69,16 @@ struct FootingSerit: View {
     }
 
     /// FOOTING II — haftalık sıralama dilimi.
+    ///
+    /// ⚠ `progress: nil` — SAYI YOK, SIFIR DEĞİL. Haftalık sıra ucu bu
+    ///   yüzeye bağlı değil; eskiden burada `0` yazılıydı ve ekran HERKESE
+    ///   `0 / 100` gösteriyordu (ölçüm: karne/probe/equip.png, 2026-09-12).
+    ///   Uç bağlandığı gün buraya gerçek sıra girer; o güne kadar oyuncuya
+    ///   uydurma bir ilerleme gösterilmez. Kilit ŞARTI yazılı kalır.
     private var kapiII: FootingGate? {
         FootingGate(channel: FootingChannels.rankChannel,
                     threshold: FootingChannels.rankThreshold,
-                    progress: 0)
+                    progress: nil)
     }
 
     private func kapi(_ ordinal: Int) -> FootingGate? { ordinal == 1 ? kapiI : kapiII }
@@ -209,9 +215,12 @@ struct FootingSerit: View {
                     .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
-                Text(FootingMetin.tf("footing.locked.progress", kapi.progress, kapi.threshold))
-                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
-                    .foregroundStyle(.colorTextMutedDark2)
+                // ÖLÇÜLMEYEN İLERLEME BASILMAZ — `nil` ile `0` AYRI şeylerdir.
+                if let ilerleme = kapi.progress {
+                    Text(FootingMetin.tf("footing.locked.progress", ilerleme, kapi.threshold))
+                        .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
+                        .foregroundStyle(.colorTextMutedDark2)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -220,7 +229,7 @@ struct FootingSerit: View {
             "footing.a11y.locked",
             ordinal == 1 ? FootingMetin.tf("footing.locked.I", kapi.threshold)
                          : FootingMetin.tf("footing.locked.II", kapi.threshold),
-            kapi.progress, kapi.threshold))
+            kapi.progress ?? 0, kapi.threshold))
     }
 
     /// YAZILI — ad · parça sayısı · eksik sayısı · SET düğmesi.
