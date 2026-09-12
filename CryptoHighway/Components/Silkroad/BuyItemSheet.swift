@@ -49,6 +49,25 @@ struct BuyItemModal: View {
         purseAmount >= (Double(itemPrice) ?? 0)
     }
 
+    // MARK: - AV DEFTERİ · işaret (2026-09-12 · 21.19)
+
+    /// Bu ilana OLAN MESAFE — iki sunucu sayısının FARKI, hesap değil OKUMA.
+    ///
+    /// ⚠ Burada mesafe GERÇEKTEN var: ilan fiyatı da bakiye de sunucudan gelen
+    ///   sayılar. Kilitli relic hedefinde `0` gönderiliyor çünkü orada
+    ///   ölçülecek bir şey YOK (rastgele düşüş); burada `0` göndermek YALAN
+    ///   olurdu — bu yüzden iki çağrı yeri aynı alanı farklı doldurur ve
+    ///   ikisinin de gerekçesi yazılıdır.
+    ///
+    /// ⚠ YALNIZ P1X (yumuşak para) ilanı: USD ilanının mesafesi bu hattın
+    ///   dili değildir ve gerçek para hiçbir hedefin ölçüsü olamaz.
+    private var isaretMesafesi: Int64? {
+        guard P1XSymbol.isSoftCurrency(itemCurrency) else { return nil }
+        guard let fiyat = Double(itemPrice), fiyat > 0 else { return nil }
+        let fark = fiyat - purseAmount
+        return fark > 0 ? Int64(fark.rounded(.down)) : 0
+    }
+
     /// Künye metni — USD ilanında cüzdan P1X'i (TAM, exactAmount), item-currency
     /// ilanında o item'ın adedi (Int, kısaltmasız). İŞLEV #6 emsali birebir.
     private var purseText: String {
@@ -286,6 +305,45 @@ struct BuyItemModal: View {
             .presentationDragIndicator(.visible)
             .scrollDismissesKeyboard(.interactively)
             .safeAreaInset(edge: .bottom) {
+                VStack(spacing: normalizeHeight(6)) {
+                // ⛏ AV DEFTERİ — TEKLİF ve SATIN ALMA yanında ÜÇÜNCÜ YOL:
+                //   "alamıyorum, ama İŞARETLİYORUM". P1X REZERVE ETMEZ,
+                //   fiyat söylemez, satın alma çağrısı yapmaz.
+                //
+                // ⚠ CTA DEĞİL: BUY bu sayfanın tek birincil eylemi kalır.
+                //   Satır köprü grameriyle çizilir (9pt mono, düşük opaklık) —
+                //   üçüncü bir düğme hiyerarşisi doğmaz.
+                // ⚠ YALNIZ ULAŞILAMAYANA: kese yetiyorsa işaret anlamsızdır
+                //   (zaten alabilirsin) ve satır HİÇ çizilmez.
+                if let mesafe = isaretMesafesi, mesafe > 0, let kod = itemCode {
+                    Button {
+                        SFXManager.shared.playEnhanced(.select, haptic: .light)
+                        HuntViewModel.shared.bildir(
+                            slot: 1,
+                            hedefTuru: "kervan-ilani",
+                            hedefKodu: kod,
+                            categoryId: nil,
+                            ilkMesafe: String(mesafe),
+                        )
+                    } label: {
+                        HStack(spacing: normalizeWidth(4)) {
+                            Text(HuntMetin.t("hunt.action.mark"))
+                                .tracking(2)
+                            Text(verbatim: "·")
+                            Text(HuntMetin.tf("hunt.distance.p1x",
+                                              TrueScale.exact(Int(clamping: mesafe))))
+                        }
+                        .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
+                        .foregroundStyle(Color.colorTextDark.opacity(0.35))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .frame(minHeight: normalizeHeight(44))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(HuntMetin.tf("hunt.a11y.mark", itemText))
+                    .padding(.horizontal, normalizeWidth(30))
+                }
+
                 HStack {
                     BidAskButton(bidAskText: $bidAskText)
 
@@ -319,6 +377,7 @@ struct BuyItemModal: View {
                 }
                 .padding(.horizontal, normalizeWidth(30))
                 .padding(.vertical, normalizeHeight(10))
+                }
             }
         }
     }
