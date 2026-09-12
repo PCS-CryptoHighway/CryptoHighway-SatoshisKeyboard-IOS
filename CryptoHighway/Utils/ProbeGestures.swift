@@ -32,6 +32,17 @@
 //  `[probe] sheet … → OK|TANIMSIZ`, `[probe] scroll … → OK|SCROLLVIEW YOK` —
 //  kare kanıt olmadan önce log okunur (jest uygulanmadıysa kare üst ekrandır
 //  ve "vitrin boş" YALANI doğar — [[feedback_vakum_basari]]).
+//  ⚠ `SCROLLVIEW YOK` NE DEMEK DEĞİL (2026-09-12, ölçüldü): bu satır
+//    *"şu anda KAYDIRILABİLİR bir scroll view bulamadım"* der — *"kodda
+//    ScrollView yok"* DEMEZ. İçerik ekrandan kısaysa scroll view vardır ama
+//    kaydırılmaz ve arama onu bulmaz. İki durum aynı satırı basar:
+//      · KERVAN — kodda gerçekten YOKTU (ayrıca statik olarak da doğrulandı;
+//        düzeltilince ekranın üst yarısı ilk kez göründü),
+//      · CÜZDAN — kodda VARDI, içerik kısaydı; gerçek kusur alt şerit
+//        açıklığıydı (son kart şeridin arkasında kesiliyordu).
+//    ⇒ Bu satırı tek başına KANIT saymak, iki ayrı kusuru tek ada sıkıştırır.
+//      Doğru okuma: satır bir İŞARETTİR, hükmü kod + kare birlikte verir.
+//
 //  Bilinen sınır: `-probeScroll -1` LazyVStack'te BOŞLUĞA düşebilir (tahmini
 //  contentSize gerçekten uzun) — alttan sayarken -900 gibi bir pay verilir.
 //

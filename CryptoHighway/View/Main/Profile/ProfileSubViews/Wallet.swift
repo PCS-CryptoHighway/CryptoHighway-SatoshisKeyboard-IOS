@@ -250,8 +250,12 @@ struct Wallet: View {
                     itemCategoryCard
                         .padding(.horizontal, normalizeWidth(16))
 
+                    // ALT ŞERİT AÇIKLIĞI — 32pt pay yüzen sekme şeridini
+                    // KARŞILAMIYORDU ve eşya kartı onun arkasında kesiliyordu
+                    // (ölçüm: karne/probe/wallet.png, 2026-09-12). Ölçü tek
+                    // yerde; kardeş okuma yüzeyleri aynı sabiti okuyor.
                     Spacer()
-                        .frame(height: normalizeHeight(32))
+                        .frame(height: AltSeritAcikligi.pay)
                 }
             }
             .onChange(of: coachmark.scrollToken) { _, _ in
