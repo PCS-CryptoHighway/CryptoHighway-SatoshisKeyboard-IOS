@@ -420,6 +420,22 @@ extension Profile {
                 }
             )
 
+            // SINANMA DEFTERİ (THE PROVING) — oyun sana bir sayı söyledi
+            // ("şansın %25"); bu defter o sayının TUTUP TUTMADIĞINI gösterir.
+            // Burada satılan, telafi edilen, yumuşatılan hiçbir şey yok:
+            // gösterilen oran ile yaşanan oran yan yana durur.
+            ProfileItem(
+                itemImageName: "Logo",
+                itemTitle: ProvingMetin.t("proving.title"),
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: .constant(false),
+                section: .none,
+                onTapAction: {
+                    router.pushProvingLedger()
+                }
+            )
+
             //MARK: Achievements — milestone progress teaser. Tap → grid.
             // Plan §29 retention loop: progress bar + count visible at glance.
             AchievementsTeaserCard {

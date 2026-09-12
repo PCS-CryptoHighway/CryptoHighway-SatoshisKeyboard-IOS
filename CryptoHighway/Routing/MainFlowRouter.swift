@@ -143,6 +143,8 @@ final class MainFlowRouter: ObservableObject {
         /// SEFER — oynanmayan varlık sahadan ÇEKİLEREK getiri üretir (21.13).
         case sefer
         case huntLedger
+        /// SINANMA DEFTERİ — gösterilen oran ile yaşanan oran yan yana (21.27).
+        case provingLedger
         case coinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil)
         case purchase(tab: PurchaseTab = .subscriptions)
         case lfaCoreSettings
@@ -563,6 +565,13 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.huntLedger)
     }
 
+    /// THE PROVING (SINANMA DEFTERİ) — "%25 dendi, kırk denemede yedisi tuttu."
+    /// Oyunun kendi dürüstlüğünü sınadığı yer; satılan hiçbir şey yoktur.
+    func pushProvingLedger() {
+        triggerNavLoading()
+        activePath.append(.provingLedger)
+    }
+
     func pushPurchase(tab: PurchaseTab = .subscriptions) {
         triggerNavLoading()
         activePath.append(.purchase(tab: tab))
@@ -790,6 +799,7 @@ final class MainFlowRouter: ObservableObject {
             case .kazanimDolabi: KazanimDolabiView()
             case .sefer: SeferView()
             case .huntLedger: HuntLedgerView()
+            case .provingLedger: ProvingLedgerView()
             case .coinDetail(let symbol, let pairId, let itemId):
                 CoinDetailView(symbol: symbol, pairId: pairId, itemId: itemId)
                     .zoomVarisi(ZoomYeri.coin(symbol))   // 26.6 — Terminal kartından zoom

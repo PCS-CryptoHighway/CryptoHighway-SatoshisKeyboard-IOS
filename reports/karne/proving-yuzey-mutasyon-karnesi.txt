@@ -1,0 +1,42 @@
+SINANMA DEFTERİ YÜZEYİ — MUTASYON KARNESİ 2026-09-12T14:27:16Z
+nöbet: tools/numbers/proving_yuzey_guard.py
+yedek: reports/karne/yedek-proving-yuzey
+
+M0       bekle=YESIL    sonuc=YESIL    TUTTU
+
+M1       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y1 — girişi sökersen ekran ULAŞILAMAZ olur (dosya var, yol yok)
+        kırılan: Y1 · EKRAN ULAŞILAMAZ — `pushProvingLedger()` hiçbir yerden çağrılmıyor
+
+M2       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y1 — rota başka ekrana giderse defter açılmaz
+        kırılan: Y1 · görünüm eşlemesi YOK (case .provingLedger: ProvingLedgerView())
+
+M3       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y3 — boş defter '%0 gösterildi' diye okunamaz
+        kırılan: Y3 · `gosterilen ?? 0` — boş defter '%0 gösterildi' diye okunur
+
+M4       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y4 — altın KAZANIMA bağlıdır, her kademede yanmaz
+        kırılan: Y4 · `brandGold` `kanitDili` dalına bağlı DEĞİL
+
+M5       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y6 — Reduce Motion kapısı atlanamaz, çıplak süre yazılamaz
+        kırılan: Y6 · Reduce Motion kapısı (`RDLMotion.honest`) YOK
+
+M6       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y7 — okuma düşünce 'defter boş' görünemez
+        kırılan: Y7 · hata bloğu YOK — okuma düşünce 'defter boş' görünür
+
+M7       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y8 — en ↔ tr parite bozulamaz
+        kırılan: Y8 · en↔tr parite bozuk (tr'de yok: ['proving.foot.title'] · en'de yok: ['proving.foot.title.TR'])
+
+M8       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y2 — eşik EKRANDA hesaplanamaz, sunucudan gelir
+        kırılan: Y2 · ekranda merdiven eşiği sabiti var — sayı SUNUCUDAN gelir, burada hesaplanmaz
+
+KONTROL  bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonlar geri alındı, ağaç temiz
+
+SONUÇ: 8/8 mutasyon kendi yasasını kırdı.

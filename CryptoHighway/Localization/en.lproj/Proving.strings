@@ -1,0 +1,32 @@
+/* THE PROVING — EN (kanonik) · üretilmiş dosya, ELLE DÜZENLEME (kaynak: sunucu bildirimi)
+   [K] satırları doktrin damgasıdır: TR'de AYNEN EN kalır. */
+
+"proving.title" = "THE PROVING";
+"proving.subtitle" = "Every attempt and every fall, in the numbers you were shown.";
+"proving.opened.on" = "This ledger opened on %@. Nothing before that date was recorded, so nothing before it is shown.";
+"proving.row.attempt" = "%1$@ · shown %2$d%% · %3$@ burned · %4$@";
+"proving.result.answered" = "ANSWERED";
+"proving.result.unanswered" = "DID NOT ANSWER";
+"proving.row.fall" = "%1$@ · threshold %2$@ · closed at %3$@ · %4$@";
+"proving.foot.title" = "SHOWN AND YOURS";
+"proving.foot.scope" = "Falls are listed but not averaged here: a liquidation threshold is a price, not a rate. Two scales do not share one average.";
+"proving.why.small" = "At a shown rate of %1$d%%, four attempts end with nothing answered about one time in three. That is the rate working, not failing.";
+"proving.file.title" = "THE FILE";
+"proving.file.ended" = "What ended it: %@";
+"proving.file.threshold" = "The threshold you were shown: %@";
+"proving.file.drift" = "How far past it went: %@";
+"proving.correction.title" = "THE CORRECTION";
+"proving.correction.threshold" = "The threshold was crossed by %@. The next one is set, not guessed: widen the distance or cut the size.";
+"proving.correction.rate" = "You committed at %1$d%%. The same item reaches 100%% with an equal-level sacrifice and %2$d boost scrolls — the preview says so before you pay.";
+"proving.empty.body" = "Nothing has gone wrong yet — and that is a fact about the ladder, not about you. Below Paragon every reforge is announced at 100%% and answered at 100%%. The first line waits at the first rate under 100.";
+"proving.empty.falls" = "No falls recorded. A position that closes at your own hand is not a fall and is not written here.";
+/* [K] */ "proving.mantra.rate" = "The rate was shown before it was paid. This page only checks that the two agree.";
+/* [K] */ "proving.mantra.line" = "A line is written by risk, not by loss.";
+/* [K] */ "proving.mantra.count" = "Four attempts is weather. Nineteen is a reading. Seventy-three is evidence.";
+"proving.foot.ham" = "%1$d attempts · %2$d answered. Too few to average — a percentage here would be noise, not a measurement.";
+"proving.foot.okuma" = "Shown %1$d%% · yours %2$d%% · %3$d attempts. At this count the reading carries ±%4$d points.";
+"proving.foot.daraltilmis" = "Shown %1$d%% · yours %2$d%% · %3$d attempts. ±%4$d points.";
+"proving.foot.kanit" = "Shown %1$d%% · yours %2$d%% · %3$d attempts. ±%4$d points — this is evidence now, not an impression.";
+"proving.foot.sicil" = "Shown %1$d%% · yours %2$d%% · %3$d attempts. ±%4$d points.";
+"proving.kind.attempt" = "ATTEMPT";
+"proving.kind.fall" = "FALL";
