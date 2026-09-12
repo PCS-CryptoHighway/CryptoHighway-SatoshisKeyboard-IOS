@@ -48,7 +48,7 @@ struct HuntLedgerView: View {
                 if let d = durum {
                     hakBlogu(d)
                     ForEach(Array(slotlar(d).enumerated()), id: \.element.sira) { indeks, s in
-                        slotKarti(s)
+                        slotKarti(s, ilkBos: ilkBosSlotSirasi(slotlar(d)))
                             .modifier(HuntVaris(varildi: varildi, azHareket: azHareket, sira: indeks))
                     }
                     yaslanmaBlogu
@@ -169,23 +169,36 @@ struct HuntLedgerView: View {
         }
     }
 
-    private func slotKarti(_ s: SlotSatiri) -> some View {
+    private func slotKarti(_ s: SlotSatiri, ilkBos: Int?) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            // ⚠ ETİKET SLOTUN DOĞASINI SÖYLER, DURUMUNU DEĞİL. İlk yazımda
-            //   açık/kapalıya bağlıydı ve KİLİTLİ slotun üstünde "EARNED"
-            //   yazıyordu — bir bakışta "bu zaten sende" gibi okunuyordu
-            //   (ölçüm: karne/probe/hunt.png). Birinci slot DOĞASI GEREĞİ
-            //   açıktır (herkeste), diğer ikisi DOĞASI GEREĞİ kazanımla gelir.
-            //   Durum zaten RENKLE ve altındaki şart cümlesiyle konuşuyor.
+            // 🔴 ROZET YALNIZ AÇIK SLOTTA BASILIR (2026-09-12).
+            //   Kare (`karne/probe/hunt.png`) şunu gösterdi:
+            //       BOARD MARK                              EARNED
+            //       Opens by finishing a month inside the top 25…
+            //   Yani "KAZANILDI" rozeti, bir satır altında "şunu yapınca
+            //   AÇILIR" diyen bir slotun üstünde duruyordu. Kart kendisiyle
+            //   çelişiyordu.
+            //
+            //   ⚠ BU DOSYANIN KENDİ YORUMU KUSURU ZATEN TARİF ETMİŞTİ
+            //     ("bir bakışta 'bu zaten sende' gibi okunuyordu") ama
+            //     düzeltme rozetin KOŞULUNU değil GEREKÇESİNİ değiştirmişti:
+            //     etiket "slotun doğası" sayıldı ve kilitli slotta BASILMAYA
+            //     DEVAM ETTİ. Yorum mekanizma değildir.
+            //
+            //   ⇒ Kapalı slotta rozet YOK; altındaki ŞART cümlesi zaten
+            //     "kazanımla açılır" diyor — doğa oradan okunur. Çekirdek de
+            //     aynı kuralı taşıyor (`seritAnahtari`: EARNED yalnız `acik`).
             HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                 Text(HuntMetin.t(slotAdi(s.sira)))
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                     .tracking(1.4)
                     .foregroundStyle(s.acik ? Color.brandCyan : Color.brandMuted)
                 Spacer(minLength: normalizeWidth(6))
-                Text(HuntMetin.t(s.sira == 1 ? "hunt.slot.open" : "hunt.slot.earned"))
-                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.colorTextDark.opacity(0.45))
+                if s.acik {
+                    Text(HuntMetin.t(s.sira == 1 ? "hunt.slot.open" : "hunt.slot.earned"))
+                        .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .regular))
+                        .foregroundStyle(Color.colorTextDark.opacity(0.45))
+                }
             }
             .frame(minHeight: normalizeHeight(44))
 
@@ -199,7 +212,7 @@ struct HuntLedgerView: View {
             } else if let hedef = s.satir {
                 doluSlot(hedef)
             } else {
-                bosSlot()
+                bosSlot(ilkBosMu: s.sira == ilkBos)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -246,18 +259,34 @@ struct HuntLedgerView: View {
     /// BOŞ SLOT — ZERO LAW: "kilitli" değil, "işaret yok, koleksiyon açık".
     /// Kapı MAĞAZAYA değil KOLEKSİYONA çıkar: işaret ancak sahip olmadığın
     /// bir şeye konur.
-    private func bosSlot() -> some View {
+    /// İlk BOŞ ve AÇIK slotun sırası — yönerge yalnız orada yazılır.
+    ///
+    /// 🔴 NİYE (2026-09-12): iki boş slot, İKİ KEZ aynı paragrafı ve aynı
+    ///   kapıyı basıyordu (`karne/probe/hunt.png`): "Open the collection,
+    ///   find what you cannot have, and mark it…" — kelimesi kelimesine.
+    ///   Yönergenin kapsamı DEFTERDİR, slot değil; slot başına basılınca
+    ///   doktrin cümlesi gürültüye döner. Aynı desen bugün KANIT RAFI'nda ve
+    ///   KAYIT SALONU'nda da bulundu ⇒ nöbeti var (`yankili_cumle_guard`),
+    ///   ama o nöbet TABLOYU ölçer; TEKRARLI ÇİZİMİ ancak kare gösterir.
+    private func ilkBosSlotSirasi(_ satirlar: [SlotSatiri]) -> Int? {
+        satirlar.first { $0.acik && $0.satir == nil }?.sira
+    }
+
+    private func bosSlot(ilkBosMu: Bool) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(5)) {
             Text(HuntMetin.t("hunt.empty.title"))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                 .tracking(1.2)
                 .foregroundStyle(Color.colorTextDark.opacity(0.62))
 
-            Text(HuntMetin.t("hunt.empty.body"))
-                .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.5))
-                .fixedSize(horizontal: false, vertical: true)
+            if ilkBosMu {
+                Text(HuntMetin.t("hunt.empty.body"))
+                    .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
+                    .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
+            if ilkBosMu {
             Button {
                 SFXManager.shared.playEnhanced(.select, haptic: .light)
                 router.pushInventory()
@@ -271,6 +300,7 @@ struct HuntLedgerView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            }
         }
     }
 
