@@ -2451,7 +2451,7 @@
 "purchase.sec.firstPurchase" = "FIRST PURCHASE";
 "purchase.sec.everyMonth" = "EVERY MONTH";
 "purchase.starter.oneTime" = "ONE-TIME";
-"purchase.starter.item1" = "Chaos Blade (ITM_001) at +0";
+"purchase.starter.item1" = "Chaos Blade at +0";
 "purchase.starter.item2" = "3x Boost Scroll (+5% reforge success)";
 "purchase.starter.item3" = "3x Copy Scroll (sacrifice replacement)";
 "purchase.starter.item4" = "A head start for Quantum Reforge — from day one";
@@ -2977,7 +2977,7 @@
 "subsTut.basic.f1" = "1,500 Gold";
 "subsTut.basic.f2" = "3 Boost Scrolls";
 "subsTut.basic.f3" = "3 Copy Scrolls";
-"subsTut.basic.f4" = "1× ITM_001 (Standard)";
+"subsTut.basic.f4" = "1× Chaos Blade (Standard)";
 "subsTut.basic.m1" = "1,500 Gold";
 "subsTut.basic.m2" = "2 Boost Scrolls";
 "subsTut.basic.m3" = "1 Copy Scroll";

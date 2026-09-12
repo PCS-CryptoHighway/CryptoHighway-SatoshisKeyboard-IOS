@@ -28,6 +28,13 @@
 # `-probeScroll -1` ile kaydırıcı DİBE alınır (ProbeGestures, DEBUG-only),
 # 18 sn beklenir (soğuk açılış + sunucu verisi), kare `<rota>-alt.png` olur.
 #
+# 🔴 TEMBEL LİSTEDE DİP KARESİ BOŞLUĞA DÜŞEBİLİR — ölçüldü (2026-09-12,
+#   `inventory`): `-probeScroll -1` `LazyVGrid`in TAHMİNİ içerik boyunu
+#   kullanır ve gerçek içeriğin ÖTESİNE geçebilir. Çıkan kare kapkara olur ve
+#   "envanter boş" gibi görünür — oysa üst kare 29 Primal Ancient satırı
+#   gösteriyordu. ⇒ Dip karesi BOŞ çıktıysa ÖNCE üst kareyi çek; aracın
+#   başarısızlığı bir BULGU gibi görünmemelidir.
+#
 # ⚠ `[probe] scroll … → SCROLLVIEW YOK` satırı TEK BAŞINA KANIT DEĞİLDİR:
 #   *"şu anda kaydırılabilir bir alan yok"* demektir. İçerik ekrandan kısaysa
 #   scroll view VARDIR ama kaydırılmaz (ölçüldü: kervan = kodda gerçekten
