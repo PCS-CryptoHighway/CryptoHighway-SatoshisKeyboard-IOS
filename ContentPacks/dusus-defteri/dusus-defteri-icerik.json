@@ -7,27 +7,66 @@
   "yuzey": "Profile → 'THE RECKONING · N LINES' satırı → ReckoningBoard (yeni ekran)",
   "ilke": "Her ıska, her likidasyon bir SATIR yazar. Satır, O AN GÖSTERİLEN sayıyı yanında taşır; oyuncu ilan edileni gerçekleşenle karşılaştırabildiği için kayıp adil hisseder ve bir sonraki deneme tahminle değil kanıtla kurulur.",
   "ad_gerekcesi": "'LEDGER' REDDEDİLDİ — ölçüldü: en.lproj/Localizable.strings içinde 'ledger' ZATEN sunucunun defteri demek (error.ledger.title/positions/orders/history · pro.closeAll.heldTitle 'THE LEDGER HELD' · caravan.house.ledger.*). Bir mekaniğe iki ad, iki mekanik gibi okunur (T18 Quantum Reforge dersi). 'TRIAL' de reddedildi: sunucuda REFORGE TRIAL adında CANLI bir başka mekanik var (app.ts → app.use('/trial', trialRouter)). 'THE RECKONING' ölçüldü: EN tablosunda 0 isabet.",
-
   "_kanal_kumesi": {
     "aciklama": "KAPALI KÜME. Bu dosyadaki her içerik kalemi buradan BİR kanal adı taşır (Y1). Her kanalın kanıtı VARLIK değil ROL sorgusudur (Y2): çağrı/montaj/kolon olarak aranır.",
     "quantum-reforge": {
       "tanim": "İlan edilen oranı ÜRETEN tek canlı yer. Bayrak kapısı YOK — src/features/refinement/ ağacında 'flags.' ve '_ENABLED' için 0 isabet (bu depoda istisna; sezon/quest/TME/FightArena hepsi bayraklı).",
       "kanitlar": [
-        { "dosya": "src/app.ts", "desen": "app\\.use\\(\\s*'/refinement'", "rol": "MONTAJ" },
-        { "dosya": "src/features/refinement/refinement.route.ts", "desen": "router\\.post\\(\\s*'/refine'", "rol": "ÇAĞRI" },
-        { "dosya": "src/features/refinement/refinement.types.ts", "desen": "effectiveChance:\\s*number", "rol": "SÖZLEŞME — ilan edilen oran istemciye önizlemede DE sonuçta DA gider" },
-        { "dosya": "src/features/refinement/refinement.service.ts", "desen": "Math\\.random\\(\\)\\s*\\*\\s*100\\s*<=\\s*effectiveChance", "rol": "ZAR — gizli ikinci oran yok, zar TAM ilan edilen sayıya atılıyor" },
-        { "dosya": "src/features/refinement/refinement.service.ts", "desen": "export function calcBaseChance", "rol": "EĞRİ — defterin eşiği bu fonksiyondan HESAPLANDI, uydurulmadı" }
+        {
+          "dosya": "src/app.ts",
+          "desen": "app\\.use\\(\\s*'/refinement'",
+          "rol": "MONTAJ"
+        },
+        {
+          "dosya": "src/features/refinement/refinement.route.ts",
+          "desen": "router\\.post\\(\\s*'/refine'",
+          "rol": "ÇAĞRI"
+        },
+        {
+          "dosya": "src/features/refinement/refinement.types.ts",
+          "desen": "effectiveChance:\\s*number",
+          "rol": "SÖZLEŞME — ilan edilen oran istemciye önizlemede DE sonuçta DA gider"
+        },
+        {
+          "dosya": "src/features/refinement/refinement.service.ts",
+          "desen": "Math\\.random\\(\\)\\s*\\*\\s*100\\s*<=\\s*effectiveChance",
+          "rol": "ZAR — gizli ikinci oran yok, zar TAM ilan edilen sayıya atılıyor"
+        },
+        {
+          "dosya": "src/features/refinement/refinement.service.ts",
+          "desen": "export function calcBaseChance",
+          "rol": "EĞRİ — defterin eşiği bu fonksiyondan HESAPLANDI, uydurulmadı"
+        }
       ]
     },
     "terminal-dusus": {
       "tanim": "Düşüş satırlarını yazan ikinci besleyici. Kapanış sebebi, ilan edilen likidasyon seviyesi ve gerçekleşen kapanış fiyatı KOLON olarak duruyor; kapalı pozisyon listesi de BUGÜN çekilebiliyor (yeni uç gerekmiyor).",
       "kanitlar": [
-        { "dosya": "prisma/schema.prisma", "desen": "enum ActiveMissionCloseReason", "rol": "SEBEP KÜMESİ — TAKE_PROFIT STOP_LOSS LIQUIDATION MANUAL SIGNAL_CLOSE" },
-        { "dosya": "prisma/schema.prisma", "desen": "closeReason\\s+ActiveMissionCloseReason\\?", "rol": "KOLON — satırın sonucu kalıcı" },
-        { "dosya": "prisma/schema.prisma", "desen": "closePrice\\s+Decimal\\?", "rol": "KOLON — gerçekleşen kapanış fiyatı kalıcı" },
-        { "dosya": "src/features/leverage/activeMission/activeMission.service.ts", "desen": "closeReason === ActiveMissionCloseReason\\.LIQUIDATION", "rol": "YAZAN EL — gerçek likidasyon dalı" },
-        { "dosya": "src/features/leverage/activeMission/activeMission.service.ts", "desen": "baseWhere as any\\)\\?\\.status \\? \\{\\} : \\{ status: ActiveMissionStatus\\.OPEN \\}", "rol": "SÜZGEÇ — çağıran status'ü AÇIKÇA verirse varsayılan OPEN devre dışı ⇒ CLOSED liste BUGÜN çekilebilir" }
+        {
+          "dosya": "prisma/schema.prisma",
+          "desen": "enum ActiveMissionCloseReason",
+          "rol": "SEBEP KÜMESİ — TAKE_PROFIT STOP_LOSS LIQUIDATION MANUAL SIGNAL_CLOSE"
+        },
+        {
+          "dosya": "prisma/schema.prisma",
+          "desen": "closeReason\\s+ActiveMissionCloseReason\\?",
+          "rol": "KOLON — satırın sonucu kalıcı"
+        },
+        {
+          "dosya": "prisma/schema.prisma",
+          "desen": "closePrice\\s+Decimal\\?",
+          "rol": "KOLON — gerçekleşen kapanış fiyatı kalıcı"
+        },
+        {
+          "dosya": "src/features/leverage/activeMission/activeMission.service.ts",
+          "desen": "closeReason === ActiveMissionCloseReason\\.LIQUIDATION",
+          "rol": "YAZAN EL — gerçek likidasyon dalı"
+        },
+        {
+          "dosya": "src/features/leverage/activeMission/activeMission.service.ts",
+          "desen": "baseWhere as any\\)\\?\\.status \\? \\{\\} : \\{ status: ActiveMissionStatus\\.OPEN \\}",
+          "rol": "SÜZGEÇ — çağıran status'ü AÇIKÇA verirse varsayılan OPEN devre dışı ⇒ CLOSED liste BUGÜN çekilebilir"
+        }
       ]
     },
     "acik-herkese": {
@@ -35,7 +74,6 @@
       "kanitlar": []
     }
   },
-
   "mantralar": [
     {
       "id": "reckoning.mantra",
@@ -62,7 +100,6 @@
       "not": "[K]. Sakinleştirme DEĞİL: cümle acıyı küçültmüyor, KAYDIN ne olduğunu söylüyor. 'Üzülme' demiyor, 'bu bir satır' diyor."
     }
   ],
-
   "bantlar": [
     {
       "sira": 1,
@@ -107,23 +144,75 @@
       "yuzey": "ReckoningBoard — dip bant"
     }
   ],
-
   "satir_grameri": [
-    { "alan": "tarih", "kaynak_kolon": "closedAt", "kanal": "terminal-dusus", "not": "Satırın kimliği; sıralama buna göre (yeni üstte)." },
-    { "alan": "gosterilen", "kaynak_kolon": "liquidationPrice", "kanal": "terminal-dusus", "not": "O AN GÖSTERİLEN sayı — pozisyon kartı açıkken bu seviyeyi yazıyordu. Defter onu satırın yanında SAKLAR; sonradan hesaplanmaz." },
-    { "alan": "yakilan", "kaynak_kolon": "marginUsd", "kanal": "terminal-dusus", "not": "Ne gitti. Tavan kuralı sunucunun kendi kuralıdır: finalPnl = max(pnl, -baseEnergy) ⇒ kayıp marjını AŞAMAZ ve satır bunu söyler." },
-    { "alan": "sonuc", "kaynak_kolon": "closeReason", "kanal": "terminal-dusus", "not": "LIQUIDATION | STOP_LOSS. Ham kod BASILMAZ; oyuncu dilinde karşılığı vardır." },
-    { "alan": "sapma", "kaynak_kolon": "closePrice ↔ liquidationPrice", "kanal": "terminal-dusus", "not": "İlan edilenle gerçekleşenin FARKI. Sıfır olmak zorunda DEĞİLDİR ve bu bir kusur değildir: dolum, seviye DEĞİL seviyeyi geçen TICK fiyatıdır (kural yayınlı: Position.TpSlBand.fillIsTickPrice). Defter o kuralı DOĞRULAR." }
+    {
+      "alan": "tarih",
+      "kaynak_kolon": "closedAt",
+      "kanal": "terminal-dusus",
+      "not": "Satırın kimliği; sıralama buna göre (yeni üstte)."
+    },
+    {
+      "alan": "gosterilen",
+      "kaynak_kolon": "liquidationPrice",
+      "kanal": "terminal-dusus",
+      "not": "O AN GÖSTERİLEN sayı — pozisyon kartı açıkken bu seviyeyi yazıyordu. Defter onu satırın yanında SAKLAR; sonradan hesaplanmaz."
+    },
+    {
+      "alan": "yakilan",
+      "kaynak_kolon": "marginUsd",
+      "kanal": "terminal-dusus",
+      "not": "Ne gitti. Tavan kuralı sunucunun kendi kuralıdır: finalPnl = max(pnl, -baseEnergy) ⇒ kayıp marjını AŞAMAZ ve satır bunu söyler."
+    },
+    {
+      "alan": "sonuc",
+      "kaynak_kolon": "closeReason",
+      "kanal": "terminal-dusus",
+      "not": "LIQUIDATION | STOP_LOSS. Ham kod BASILMAZ; oyuncu dilinde karşılığı vardır."
+    },
+    {
+      "alan": "sapma",
+      "kaynak_kolon": "closePrice ↔ liquidationPrice",
+      "kanal": "terminal-dusus",
+      "not": "İlan edilenle gerçekleşenin FARKI. Sıfır olmak zorunda DEĞİLDİR ve bu bir kusur değildir: dolum, seviye DEĞİL seviyeyi geçen TICK fiyatıdır (kural yayınlı: Position.TpSlBand.fillIsTickPrice). Defter o kuralı DOĞRULAR."
+    }
   ],
-
   "dosya_bolumleri": [
-    { "sira": 1, "id": "reckoning.file.what", "ad_EN": "WHAT CLOSED IT", "kanal": "terminal-dusus", "icerik": "closeReason'ın oyuncu dilindeki hâli + kapanışı yapan elin kim olduğu (piyasa mı, senin kurduğun stop mu)." },
-    { "sira": 2, "id": "reckoning.file.level", "ad_EN": "AT WHICH LEVEL", "kanal": "terminal-dusus", "icerik": "Giriş · ilan edilen seviye · aradaki mesafe (%). Mesafe satırın KENDİ iki sayısından çıkar; kural kopyalanmaz." },
-    { "sira": 3, "id": "reckoning.file.deviation", "ad_EN": "WITH WHAT DEVIATION", "kanal": "terminal-dusus", "icerik": "İlan edilen seviye ↔ gerçekleşen kapanış farkı (%). Yönü de yazılır: kuralın söylediği yönde mi, değil mi." },
-    { "sira": 4, "id": "reckoning.file.cap", "ad_EN": "WHERE IT STOPPED", "kanal": "terminal-dusus", "icerik": "Kaybın marjda durduğu satır. Tavan sunucunun kuralıdır; defter onun TUTTUĞUNU satır satır gösterir." },
-    { "sira": 5, "id": "reckoning.file.prescription", "ad_EN": "WHAT THIS ROW TEACHES", "kanal": "terminal-dusus", "icerik": "Hedefli antrenman reçetesi — YALNIZ oyuncunun KENDİ satırlarından türetilir. Yeni mekanik yok, mağazaya yol yok." }
+    {
+      "sira": 1,
+      "id": "reckoning.file.what",
+      "ad_EN": "WHAT CLOSED IT",
+      "kanal": "terminal-dusus",
+      "icerik": "closeReason'ın oyuncu dilindeki hâli + kapanışı yapan elin kim olduğu (piyasa mı, senin kurduğun stop mu)."
+    },
+    {
+      "sira": 2,
+      "id": "reckoning.file.level",
+      "ad_EN": "AT WHICH LEVEL",
+      "kanal": "terminal-dusus",
+      "icerik": "Giriş · ilan edilen seviye · aradaki mesafe (%). Mesafe satırın KENDİ iki sayısından çıkar; kural kopyalanmaz."
+    },
+    {
+      "sira": 3,
+      "id": "reckoning.file.deviation",
+      "ad_EN": "WITH WHAT DEVIATION",
+      "kanal": "terminal-dusus",
+      "icerik": "İlan edilen seviye ↔ gerçekleşen kapanış farkı (%). Yönü de yazılır: kuralın söylediği yönde mi, değil mi."
+    },
+    {
+      "sira": 4,
+      "id": "reckoning.file.cap",
+      "ad_EN": "WHERE IT STOPPED",
+      "kanal": "terminal-dusus",
+      "icerik": "Kaybın marjda durduğu satır. Tavan sunucunun kuralıdır; defter onun TUTTUĞUNU satır satır gösterir."
+    },
+    {
+      "sira": 5,
+      "id": "reckoning.file.prescription",
+      "ad_EN": "WHAT THIS ROW TEACHES",
+      "kanal": "terminal-dusus",
+      "icerik": "Hedefli antrenman reçetesi — YALNIZ oyuncunun KENDİ satırlarından türetilir. Yeni mekanik yok, mağazaya yol yok."
+    }
   ],
-
   "receteler": [
     {
       "id": "reckoning.rx.noStop",
@@ -183,7 +272,6 @@
       "yuzey": null
     }
   ],
-
   "esik_dili": {
     "aciklama": "Bu adayın en büyük tuzağı: küçük N'de çizilen bir 'gösterilen %X ↔ senin %Y' satırı, DÜRÜST bir sistemde bile 'oyun kazık atıyor' diye okunur ve adayın kendi gerekçesini tersine çevirir. Sayıyla kapatıldı.",
     "olcum": "p = 0,25 ilan edilen oranda 4 denemede 0 başarı olasılığı 0,3164 — yani dürüst bir sistemde her ÜÇ oyuncudan biri. Binom %95 aralığı yarım genişliği 1,96·√(p(1−p)/n): ≤20 puan → n ≥ 19 · ≤15 puan → n ≥ 33 · ≤10 puan → n ≥ 73 · ≤5 puan → n ≥ 289.",
@@ -193,18 +281,36 @@
     "kural": "n < 19 → YÜZDE YOK, yalnız ham sayı ('4 lines · 1 held'). n ≥ 19 → yüzde + ±20 puan uyarısı. n ≥ 73 → 'kanıt' dili serbest (±10 puan). Satır-satır defter İLK SATIRDAN İTİBAREN açıktır; kapanan şey yalnız ALT TOPLAM DİLİDİR.",
     "niye_gizlemek_degil": "Alt toplam gizlenmiyor — n < 19 iken de bant çizilir, ham sayıyı ve kalan mesafeyi ('%1$@ / 19') yazar. Gizlenen bir şey yok; erken bir YÜZDE'nin ölçüm değil GÜRÜLTÜ olduğu söyleniyor."
   },
-
   "kazanim_egrisi": {
     "aciklama": "DEFTER GÜNLE DEĞİL RİSKLE AÇILIR. Eşikler uydurulmadı; calcBaseChance ile hesaplandı (0..11009 iç seviye tarandı).",
     "adimlar": [
-      { "sira": 1, "ad": "İLK SATIR (ROLLS)", "olcum": "İç seviye 10'a kadar ıska MATEMATİKSEL OLARAK İMKÂNSIZ — calcBaseChance: level < 10 ⇒ 100. Yeni oyuncunun ROLLS bandı BOŞ doğar ve bu dürüsttür. İlk <100 oran seviye 10'da %99." },
-      { "sira": 2, "ad": "İLK ANLAMLI SAPMA", "olcum": "99 − (d−1)·0,0748 tabanı Math.max(chance, 25)'e İLK seviye 1001'de değiyor (tarandı). Ancient +0 (1010) ve Primal +0 (11010) düz %25." },
-      { "sira": 3, "ad": "SATIR KAÇINILMAZ", "olcum": "10.076 seviye (%91,5 — TÜM Ancient + TÜM Primal) 5 Boost Scroll OLMADAN %100'e ulaşamıyor (mühürlü ölçüm, refinement.service.ts başlığı). Ancient'a giren ve tam scroll stoğu olmayan oyuncu ıskayı SEÇMEZ, KARŞILAR." },
-      { "sira": 4, "ad": "ALT TOPLAM", "olcum": "n = 19'da doğar (±20 puan), n = 73'te 'kanıt' dilini kullanabilir (±10 puan)." },
-      { "sira": 5, "ad": "FALLS EŞİKSİZ", "olcum": "Terminal tarafı eğrisiz: ilk likidasyon ilk satırı yazar. Eşik yok, olay tartışmasız." }
+      {
+        "sira": 1,
+        "ad": "İLK SATIR (ROLLS)",
+        "olcum": "İç seviye 10'a kadar ıska MATEMATİKSEL OLARAK İMKÂNSIZ — calcBaseChance: level < 10 ⇒ 100. Yeni oyuncunun ROLLS bandı BOŞ doğar ve bu dürüsttür. İlk <100 oran seviye 10'da %99."
+      },
+      {
+        "sira": 2,
+        "ad": "İLK ANLAMLI SAPMA",
+        "olcum": "99 − (d−1)·0,0748 tabanı Math.max(chance, 25)'e İLK seviye 1001'de değiyor (tarandı). Ancient +0 (1010) ve Primal +0 (11010) düz %25."
+      },
+      {
+        "sira": 3,
+        "ad": "SATIR KAÇINILMAZ",
+        "olcum": "10.076 seviye (%91,5 — TÜM Ancient + TÜM Primal) 5 Boost Scroll OLMADAN %100'e ulaşamıyor (mühürlü ölçüm, refinement.service.ts başlığı). Ancient'a giren ve tam scroll stoğu olmayan oyuncu ıskayı SEÇMEZ, KARŞILAR."
+      },
+      {
+        "sira": 4,
+        "ad": "ALT TOPLAM",
+        "olcum": "n = 19'da doğar (±20 puan), n = 73'te 'kanıt' dilini kullanabilir (±10 puan)."
+      },
+      {
+        "sira": 5,
+        "ad": "FALLS EŞİKSİZ",
+        "olcum": "Terminal tarafı eğrisiz: ilk likidasyon ilk satırı yazar. Eşik yok, olay tartışmasız."
+      }
     ]
   },
-
   "satis": {
     "hukum": "SATILMAZ. İstisna ARANMADI.",
     "gerekce": [
@@ -217,18 +323,56 @@
     "p1x": "P1X'e hiç dokunulmuyor.",
     "money_in": "DOLAYLI ve dürüstçe öyle etiketleniyor: bu bir SATIŞ değil TUTUNDURMA kalemidir (Gelir = … × Tekrar). Yenilgiyi kanıta çeviren oyuncu ertesi gün geri gelir."
   },
-
   "reddedilenler": [
-    { "ad": "MAÇ VİDEO TEKRARI + 30 gün saklama", "kaynak": "referans (IMG_3438)", "hukum": "ALINMADI", "gerekce": "Kayıt/oynatma için taban ölçümümüz YOK; ölçülemeyen maliyet eklenmez. Yerine SAYISAL iz tutulur — aynı soruyu (neyin öldürdüğü, hangi eşikte, hangi sapmayla) rakamla cevaplar." },
-    { "ad": "RAKİBİN KÜNYESİ TEK SEFERDE", "kaynak": "referans stat paneli", "hukum": "ALINMADI", "gerekce": "Rakip okuma bir ÜRÜN değil bir BECERİ olmalı: oynadıkça kademe kademe açılır ve satın alınamaz. Aksi hâlde bilgi pay-to-win kılığına girer." },
-    { "ad": "DEFTERİN KİLİTLENMESİ / abonelik-paket arkası", "kaynak": "adayın kendi ALMADIĞIMIZ (c) maddesi", "hukum": "YASAK", "gerekce": "Kendi yenilgisini görmeyi kapının ardına koymak zorluğu GİZLEMEKTİR." },
-    { "ad": "RAKİP GÜÇ SAYILARI (stat paneli çarpanları)", "kaynak": "referans", "hukum": "ALINMADI", "gerekce": "Bizde skor ÇİĞDİR; kıyas çarpanla değil EYLEM SAYISIYLA yapılır." },
-    { "ad": "'THE LEDGER' adı", "kaynak": "ilk ad denemesi", "hukum": "REDDEDİLDİ (ölçümle)", "gerekce": "'ledger' bu oyunda ZATEN sunucunun defteri (5 canlı EN anahtarı). Tek mekaniğe iki ad, iki mekanik gibi okunur." },
-    { "ad": "ALT TOPLAM AÇILINCA KUTLAMA / haptik / ses", "kaynak": "kutlama grameri refleksi", "hukum": "REDDEDİLDİ", "gerekce": "Bu sistem 19 ıskayı ALKIŞLAYAMAZ. İzole ses = gürültü kuralı zaten var; burada dahası var — tören, defterin ne olduğunu (ayna) yalanlar. Mantra bunu yüze söyler: 'Nothing here applauds.'" },
-    { "ad": "SAPMA ÇUBUĞU (deviation bar)", "kaynak": "görselleştirme refleksi", "hukum": "REDDEDİLDİ", "gerekce": "İki sebep: (1) taban ölçümü olmayan yeni bir çizim katmanı, (2) sayının yanına ölçekle okunan İKİNCİ bir görsel dil kurardı. Sayı zaten mesajın kendisi." },
-    { "ad": "'BU KURULUMU TEKRAR DENE' düğmesi", "kaynak": "tutundurma refleksi", "hukum": "REDDEDİLDİ", "gerekce": "Kayıp defterini yeniden-giriş hunisine çevirirdi; ayrıca Terminal yüzeyine dokunur (başka hat orada)." }
+    {
+      "ad": "MAÇ VİDEO TEKRARI + 30 gün saklama",
+      "kaynak": "referans (IMG_3438)",
+      "hukum": "ALINMADI",
+      "gerekce": "Kayıt/oynatma için taban ölçümümüz YOK; ölçülemeyen maliyet eklenmez. Yerine SAYISAL iz tutulur — aynı soruyu (neyin öldürdüğü, hangi eşikte, hangi sapmayla) rakamla cevaplar."
+    },
+    {
+      "ad": "RAKİBİN KÜNYESİ TEK SEFERDE",
+      "kaynak": "referans stat paneli",
+      "hukum": "ALINMADI",
+      "gerekce": "Rakip okuma bir ÜRÜN değil bir BECERİ olmalı: oynadıkça kademe kademe açılır ve satın alınamaz. Aksi hâlde bilgi pay-to-win kılığına girer."
+    },
+    {
+      "ad": "DEFTERİN KİLİTLENMESİ / abonelik-paket arkası",
+      "kaynak": "adayın kendi ALMADIĞIMIZ (c) maddesi",
+      "hukum": "YASAK",
+      "gerekce": "Kendi yenilgisini görmeyi kapının ardına koymak zorluğu GİZLEMEKTİR."
+    },
+    {
+      "ad": "RAKİP GÜÇ SAYILARI (stat paneli çarpanları)",
+      "kaynak": "referans",
+      "hukum": "ALINMADI",
+      "gerekce": "Bizde skor ÇİĞDİR; kıyas çarpanla değil EYLEM SAYISIYLA yapılır."
+    },
+    {
+      "ad": "'THE LEDGER' adı",
+      "kaynak": "ilk ad denemesi",
+      "hukum": "REDDEDİLDİ (ölçümle)",
+      "gerekce": "'ledger' bu oyunda ZATEN sunucunun defteri (5 canlı EN anahtarı). Tek mekaniğe iki ad, iki mekanik gibi okunur."
+    },
+    {
+      "ad": "ALT TOPLAM AÇILINCA KUTLAMA / haptik / ses",
+      "kaynak": "kutlama grameri refleksi",
+      "hukum": "REDDEDİLDİ",
+      "gerekce": "Bu sistem 19 ıskayı ALKIŞLAYAMAZ. İzole ses = gürültü kuralı zaten var; burada dahası var — tören, defterin ne olduğunu (ayna) yalanlar. Mantra bunu yüze söyler: 'Nothing here applauds.'"
+    },
+    {
+      "ad": "SAPMA ÇUBUĞU (deviation bar)",
+      "kaynak": "görselleştirme refleksi",
+      "hukum": "REDDEDİLDİ",
+      "gerekce": "İki sebep: (1) taban ölçümü olmayan yeni bir çizim katmanı, (2) sayının yanına ölçekle okunan İKİNCİ bir görsel dil kurardı. Sayı zaten mesajın kendisi."
+    },
+    {
+      "ad": "'BU KURULUMU TEKRAR DENE' düğmesi",
+      "kaynak": "tutundurma refleksi",
+      "hukum": "REDDEDİLDİ",
+      "gerekce": "Kayıp defterini yeniden-giriş hunisine çevirirdi; ayrıca Terminal yüzeyine dokunur (başka hat orada)."
+    }
   ],
-
   "gorsel_dil": {
     "kazanilan_token": "brandGold",
     "kazanilan_hex": "FFD700",
@@ -242,20 +386,30 @@
     "satin_alinan": "Bu sistemde 'satin-alinan' edinimi YOKTUR — satın alınabilecek hiçbir kalemi yok. Kazanılan ile satın alınanın ayrımı burada YAPISALDIR: karşı taraf boş.",
     "hedef_alani_pt": 44
   },
-
   "hareket": {
     "yasa": "Bu sistem YENİ HAREKET İCAT ETMEZ. Kullanılan üç token da repoda ölçülmüş sürelerdir; yeni çizim katmanı, yeni gradyan, yeni gölge, Canvas ve TimelineView YOKTUR.",
     "kullanilan": [
-      { "token": "RDLMotion.reveal", "sure_ms": 220, "yer": "satır varışı (opaklık + 6pt kayma)" },
-      { "token": "RDLMotion.staggerDelay", "sure_ms": 210, "yer": "kademe — 6 × 0,035 s tavanlı; panelin kendi 340 ms'inin İÇİNDE biter ⇒ iki animasyon değil TEK jest" },
-      { "token": "RDLMotion.state", "sure_ms": 140, "yer": "alt bant n ≥ 19'da ham sayıdan yüzdeye geçerken (yalnız renk/opaklık — travel YOK)" }
+      {
+        "token": "RDLMotion.reveal",
+        "sure_ms": 220,
+        "yer": "satır varışı (opaklık + 6pt kayma)"
+      },
+      {
+        "token": "RDLMotion.staggerDelay",
+        "sure_ms": 210,
+        "yer": "kademe — 6 × 0,035 s tavanlı; panelin kendi 340 ms'inin İÇİNDE biter ⇒ iki animasyon değil TEK jest"
+      },
+      {
+        "token": "RDLMotion.state",
+        "sure_ms": 140,
+        "yer": "alt bant n ≥ 19'da ham sayıdan yüzdeye geçerken (yalnız renk/opaklık — travel YOK)"
+      }
     ],
     "kare_butcesi": "Ana iş parçacığında EK maliyet ≈ 0. Dayanak: animasyonlu özellikler yalnız opaklık ve 6pt dikey kayma — ikisi de compositor tarafında; layout/text yeniden ölçümü TETİKLEMEZ. Aynı anda hareket eden düğüm sayısı tavanlı (staggerCap 6). Yeni gölge/blur/gradyan/Canvas YOK ⇒ çizim maliyeti mevcut liste satırının maliyetidir. 8,33 ms bütçesine EKLENEN yeni bir kalem yoktur.",
     "reduce_motion": "RDLMotion.honest kapısından geçer: Reduce Motion açıkken kademe DÜŞER ve satırlar 0,12 s'lik çapraz geçişle TAM hâlleriyle gelir. Kapalıyken görünen şey BOŞLUK DEĞİL, defterin dürüst hâlidir: aynı satırlar, aynı sayılar, hareketsiz.",
     "yasam_dongusu": "repeatForever YOK ⇒ durdurulacak bir şey yok. Varış tek atıştır; ekran kapanınca hiçbir zamanlayıcı arkada kalmaz. TimelineView/Canvas yok, nefes yok, parıltı yok.",
     "toren": "YOK. Bu sistem hiçbir noktada kutlama tetiklemez, achievement host'a bağlanmaz, haptik ve ses çalmaz (bkz. reddedilenler)."
   },
-
   "ux": {
     "yuzey": "Profile → 'THE RECKONING · N LINES' satırı → ReckoningBoard (tam ekran, kendi başlığıyla).",
     "dokunus_sayisi": "Profil sekmesindeyken 1 dokunuş defterin kendisine; 2. dokunuş bir satırın DOSYAsına. Uygulamanın herhangi bir yerinden en fazla 3.",
@@ -277,14 +431,20 @@
     },
     "gizlilik": "Defter YALNIZ oyuncunun kendi satırlarını okur. Başka oyuncunun künyesi/istatistiği bu sistemde YOKTUR."
   },
-
   "park_gerekceleri": {
     "PARK-DEPOLAMA": "ROLLS bandı ve reckoning.rx.rolls.path — Reforge denemesi hiçbir yere YAZILMIYOR. Bu bir kanal eksiği değil, bir İNŞA MALİYETİDİR ve gizlenmiyor: kalıcı bir deneme tablosu (kullanıcı · item · tarih · gösterilen effectiveChance · yakılan kaynaklar · sonuç) + refine akışında tek yazım + salt-okur bir uç. Tablo doğana kadar bandın yüzeyi NULL'dur (Y4 — ölü varış yok): oyuncuya boş bir kapı gösterilmez."
   },
-
   "nobet": {
     "dosya": "tools/numbers/dusus_defteri_guard.py",
     "mutasyon": "tools/numbers/dusus_defteri_mutasyon.py",
     "karne": "karne/dusus-defteri/"
+  },
+  "_ikiz_muhru": {
+    "durum": "KAPSANDI",
+    "kapsayan": "deneme-ve-dusus-defteri (THE PROVING)",
+    "tarih": "2026-09-12",
+    "sebep": "Aynı defter iki adla doğdu (09-10 RECKONING · 09-11 PROVING) ve üç parçası birebir örtüşüyor: düşüş satırı · deneme satırı · gösterilen↔yaşanan karşılaştırması. İki ekran açmak, aynı olayı farklı sayan iki defter üretirdi ve oyuncu hangisine inanacağını bilemezdi.",
+    "kazananin_gerekcesi": "Sunucu zemini PROVING adına indi (UserReforgeAttempt + GET /refinement/proving) ve iki ölçeğin (ORAN ↔ EŞİK) ayrımını TİPLE taşıyor; RECKONING onu bant adıyla anlatıyordu.",
+    "korunanlar": "Düşüş yarısının ölçümü GEÇERLİDİR ve çekirdekte durur: kapsam LIQUIDATION|STOP_LOSS, MANUAL dışlanır, kayıp marjı aşamaz. PROVING düşüş satırlarını aldığında kaynak orasıdır."
   }
 }

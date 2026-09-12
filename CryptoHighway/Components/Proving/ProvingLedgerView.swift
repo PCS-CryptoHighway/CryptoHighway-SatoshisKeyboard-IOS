@@ -60,6 +60,7 @@ struct ProvingLedgerView: View {
                         if !o.yuzdeGoster {
                             kucukNBlogu.modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 3))
                         }
+                        satirListesi(o).modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 4))
                     }
                     mantraBlogu.modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 4))
                 }
@@ -146,6 +147,58 @@ struct ProvingLedgerView: View {
             Int(gosterilen.rounded()), Int(senin.rounded()), o.deneme, Int(bant.rounded()))
     }
 
+    // MARK: - SATIRLAR — defterin kendisi
+
+    /// Her satır O AN GÖSTERİLEN oranı yanında taşır.
+    ///
+    /// ⚠ ORAN YENİDEN BİÇİMLENMEZ: sunucu dizeyi `Decimal(7,4)` kolonundan
+    ///   olduğu gibi gönderir ve ekran onu olduğu gibi basar. Bir `Double`
+    ///   dönüşümü + yeniden biçimleme, defterin TEK işini riske atardı.
+    private func satirListesi(_ o: ProvingOkumasi) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            ForEach(o.satirlar.prefix(SATIR_TAVANI)) { satir in
+                HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
+                    Text(gunYazisi(satir.tarih))
+                        .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
+                        .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                    Text(oranYazisi(satir.gosterilenOran))
+                        .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
+                        .foregroundStyle(Color.colorTextDark.opacity(0.85))
+                    Spacer(minLength: normalize(4))
+                    // SONUÇ HAM KOD DEĞİL CÜMLEDİR: "true/false" bir defter dili değildir.
+                    Text(ProvingMetin.t(satir.tuttu
+                        ? "proving.result.answered" : "proving.result.unanswered"))
+                        .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .bold))
+                        // 🔴 ALTIN YOK: tutan bir deneme bir KAZANIM DEĞİL bir
+                        //    SONUÇTUR. Altını buraya koymak, şansı başarı gibi
+                        //    göstermek olurdu.
+                        .foregroundStyle(satir.tuttu ? Color.brandCyan : Color.brandMuted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if o.kirpildi {
+                // SESSİZ KIRPMA SAYIYI YALAN YAPAR — kırpıldıysa SÖYLENİR.
+                Text(ProvingMetin.t("proving.mantra.line"))
+                    .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
+                    .foregroundStyle(Color.colorTextDark.opacity(0.4))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(normalize(12))
+        .cardStyle()
+    }
+
+    /// Oranı OLDUĞU GİBİ basar; yalnız kuyruk sıfırları kırpılır (98,9252 → 98,9252
+    /// · 100,0000 → 100). Yuvarlama YOKTUR.
+    private func oranYazisi(_ ham: String) -> String {
+        var s = ham
+        if s.contains(".") {
+            while s.hasSuffix("0") { s.removeLast() }
+            if s.hasSuffix(".") { s.removeLast() }
+        }
+        return "%" + s
+    }
+
     // MARK: - Kapsam — iki ölçek tek ortalamaya girmez
 
     private var kapsamBlogu: some View {
@@ -225,6 +278,11 @@ struct ProvingLedgerView: View {
 }
 
 /// Ekranın SAYI sabitleri — ikinci bir kaynak değil, sunucu bildiriminin aynası.
+/// Ekranda çizilen EN FAZLA satır. Kırpma SESSİZ değildir — kırpıldıysa
+/// ekran söyler (`kirpildi`). Sayı kare bütçesinden gelir: bugün ölçülen taban
+/// KIRMIZI ve uzun liste kaydırmada iş demektir.
+private let SATIR_TAVANI = 50
+
 enum ProvingSabitleri {
     /// `KUCUK_N_KANITI.ilanEdilenOran` (sunucu bildirimi). Cümlede geçen tek
     /// sayı budur ve neden küçük n'in yasak olduğunu ANLATIR.

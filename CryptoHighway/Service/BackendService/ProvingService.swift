@@ -44,6 +44,24 @@ struct ProvingOkumasi: Decodable, Equatable {
     /// Okumanın tavanı ve kırpılıp kırpılmadığı — sessiz kırpma sayıyı yalan yapar.
     let tavan: Int
     let kirpildi: Bool
+    /// Defterin SATIRLARI — en yeni üstte. Alt toplam bir ÖZETTİR; "%25 dendi"
+    /// cümlesi ancak satır görülünce sınanabilir.
+    let satirlar: [ProvingSatiri]
+}
+
+struct ProvingSatiri: Decodable, Equatable, Identifiable {
+    let tarih: Date
+    let itemCode: String
+    let seviye: Int
+    /// 🔴 DİZE — sunucu `Decimal(7,4)` kolonunu OLDUĞU GİBİ gönderir.
+    ///   `Double`a çevirip yeniden biçimlemek, defterin tek işini (sayıyı
+    ///   DEĞİŞTİRMEDEN taşımak) riske atardı.
+    let gosterilenOran: String
+    let parsomen: Int
+    let esitSeviyeKurbani: Bool
+    let tuttu: Bool
+
+    var id: String { "\(tarih.timeIntervalSince1970)-\(itemCode)-\(seviye)" }
 }
 
 struct ProvingKademesi: Decodable, Equatable {

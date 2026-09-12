@@ -4,6 +4,36 @@
 //
 //  THE RECKONING — düşüş defterinin SAF çekirdeği (2026-09-10).
 //
+//  ═══════════════════════════════════════════════════════════════════════════
+//  🗄 İKİZ MÜHRÜ (2026-09-12) — BU DEFTER **THE PROVING** TARAFINDAN KAPSANDI.
+//  ═══════════════════════════════════════════════════════════════════════════
+//
+//  ÖLÇÜM: iki içerik paketi BİR GÜN ARAYLA doğmuş ve AYNI defteri anlatıyor:
+//
+//    dusus-defteri (09-10) THE RECKONING : FALLS · ROLLS · SHOWN AGAINST YOURS
+//    deneme-ve-dusus-defteri (09-11) THE PROVING : satir.fall · satir.attempt
+//                                                  · SHOWN AND YOURS
+//
+//  Aynı üç parça, aynı sıra, İKİ AD. İkisini de ekrana koymak, bu deponun
+//  adını koyduğu kusuru yeniden üretirdi: *tek yerde kapatılan kusur
+//  İKİZİNDE yaşar* ([[feedback_ikiz_ekran]]). Ve bu ikizde bedel daha ağır
+//  olurdu — iki defter aynı olayı farklı sayarsa oyuncu HANGİSİNE inanacağını
+//  bilemez, üstelik defterin tek işi zaten "sayı değişmedi" demektir.
+//
+//  SEÇİM VE SEBEBİ: THE PROVING kazandı çünkü sunucu zemini ONUN adına indi
+//  (2026-09-12: `UserReforgeAttempt` + `GET /refinement/proving`) ve iki
+//  ölçeğin (ORAN ↔ EŞİK) ayrımını YAPISAL taşıyor — RECKONING'in `bantlar`
+//  kurgusu bu ayrımı bir bant adıyla anlatıyordu, tiple değil.
+//
+//  BU DOSYA SİLİNMEDİ ([[feedback_transform_dont_delete]]): çekirdeğin düşüş
+//  yarısı (LIQUIDATION/STOP_LOSS kapsamı, MANUAL'ın dışlanması, marj tavanı)
+//  ÖLÇÜLMÜŞ ve DOĞRU bir iştir. THE PROVING düşüş satırlarını ekrana
+//  aldığında kaynak BURASIDIR — yeniden yazılmaz, buradan okunur.
+//
+//  ⚠ ÇAĞRISI SIFIR VE ÖYLE KALMALI: bu çekirdeğe bir `View` bağlanırsa ikiz
+//    canlanır. Nöbet bunu sayar (`proving_yuzey_guard.py` → Y10).
+//
+//
 //  ═══ NİYE SAF ════════════════════════════════════════════════════════════
 //  Bu dosya bilerek BAĞIMLILIKSIZ: yalnız `Foundation`. Ne SwiftUI, ne
 //  ViewModel, ne ağ, ne router. Üç sebep, üçü de bu deponun ödediği kusurlar:
