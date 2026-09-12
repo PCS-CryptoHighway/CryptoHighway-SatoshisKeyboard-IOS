@@ -138,30 +138,77 @@ fi
 # ⚠ ÇIKTI SIRASI KORUNUR: sonuçlar diske yazılır, keşif sırasıyla okunur.
 # Sırasını kaybeden bir rapor iki koşum arasında karşılaştırılamaz hâle
 # gelir — ve karşılaştırılamayan rapor, okunmayan rapordur.
+# 🔴 PARALELLİK MAKİNENİN ÖLÇÜSÜDÜR (2026-09-13). Tavan 8'de ÇAKILIYDI ve
+#   16 çekirdekli makinede kapı 45,6 sn sürüyordu — kancanın bütçesi 30.
+#   Ölçüm: 297 nöbet · toplam CPU 321 sn · medyan 0,18 sn · en yavaş 22,9 sn.
+#   Yani iş CPU'ya bağlı ve çekirdek boşta duruyordu.
+#   ⚠ "Sınırsız fork" hâlâ YANLIŞ (297 python yorumlayıcısı makineyi boğar);
+#     doğru olan çekirdek sayısı. Alt sınır 4 — tek çekirdekli bir kutuda
+#     bile kapı koşar.
 CEKIRDEK="$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) )"
-[ "$CEKIRDEK" -gt 8 ] && CEKIRDEK=8
+
+[ "$CEKIRDEK" -lt 4 ] && CEKIRDEK=4
 GECICI="$(mktemp -d)"
 trap 'rm -rf "$GECICI"' EXIT
 
-i=0
-for g in "${KESFEDILEN[@]}"; do
-  # `--strict` KABUL EDEN nöbetler onunla koşar — gevşek koşmak, koşmamanın
-  # sessiz hâlidir. Bayrağı desteklemeyen nöbete geçirmek onu kırardı, o
-  # yüzden dosyanın kendisine sorulur.
-  if grep -q '\-\-strict' "$g" 2>/dev/null; then
-    ( python3 "$g" --strict > "$GECICI/$i.out" 2>&1; echo $? > "$GECICI/$i.kod" ) &
-  else
-    ( python3 "$g" > "$GECICI/$i.out" 2>&1; echo $? > "$GECICI/$i.kod" ) &
-  fi
-  i=$((i + 1))
-  # Aynı anda en fazla $CEKIRDEK iş: sınırsız fork 73 python yorumlayıcısını
-  # birden açar ve makineyi yavaşlatır — paralelliğin kendi tuzağı.
-  while [ "$(jobs -rp | wc -l)" -ge "$CEKIRDEK" ]; do wait -n 2>/dev/null || break; done
-done
-wait
+# ── EN UZUN İŞ ÖNCE (LPT) ────────────────────────────────────────────────
+#
+# 🔴 SIRA RASTGELEYDİ: 22,9 sn'lik nöbet kuyruğun SONUNDA başlarsa duvar
+#   saatine tam boyu eklenir. Klasik çare en uzun işi öne almaktır.
+#
+# ⚠ SÜRE ÖNBELLEĞİ KENDİNİ ÖLÇER: her koşum her nöbetin süresini yazar,
+#   sonraki koşum ona göre sıralar. Elle liste tutulmaz — çürür.
+# ⚠ ÖNBELLEK YOKSA ZARAR YOK: bilinmeyen nöbet 0 sn sayılır, sona düşer ve
+#   ilk koşumdan sonra kendi süresiyle yerini alır.
+# ⚠ ÇIKTI SIRASI DEĞİŞMEZ: yalnız BAŞLATMA sırası değişir; sonuçlar aşağıda
+#   hâlâ KEŞİF sırasıyla okunur.
+SURE_DOSYASI="tools/numbers/.nobet-sureleri.txt"
+declare -a SIRA=()
+while IFS= read -r g; do SIRA+=("$g"); done < <(
+  for g in "${KESFEDILEN[@]}"; do
+    ad="$(basename "$g")"
+    sure="$(awk -F'\t' -v a="$ad" '$1==a{print $2}' "$SURE_DOSYASI" 2>/dev/null | tail -1)"
+    printf '%s\t%s\n' "${sure:-0}" "$g"
+  done | sort -rn | cut -f2-
+)
+
+SURE_YENI="$GECICI/sureler.txt"
+
+# ── TEK NÖBET KOŞUCUSU (xargs çağırır) ───────────────────────────────────
+#
+# 🔴 NİYE `xargs -P` VE NİYE `wait -n` DEĞİL (2026-09-13): macOS bash 3.2'de
+#   `wait -n` YOKTUR. Eski kısıt `wait -n 2>/dev/null || break` yazıyordu;
+#   `wait -n` başarısız olunca ANINDA `break` ediyordu ⇒ KISIT HİÇ
+#   UYGULANMADI ve 297 python süreci AYNI ANDA fork edildi. Ölçüldü: 16
+#   çekirdekli makinede %33–45 doluluk, duvar saati 52–61 sn. Kısıt satırı
+#   oradaydı ve okununca "kısıt var" gibi görünüyordu — kod okumak ölçüm
+#   değildir.
+#   `xargs -P` POSIX'tir, bash 3.2'de çalışır ve tam olarak N süreç tutar.
+cat > "$GECICI/kos.sh" <<'KOSEOF'
+#!/bin/bash
+g="$1"; GECICI="$2"; SURE_YENI="$3"
+ad_dosya="$(basename "$g" .py)"
+t0=$(date +%s)
+if grep -q '\-\-strict' "$g" 2>/dev/null; then
+  python3 "$g" --strict > "$GECICI/$ad_dosya.out" 2>&1
+else
+  python3 "$g" > "$GECICI/$ad_dosya.out" 2>&1
+fi
+k=$?
+echo $k > "$GECICI/$ad_dosya.kod"
+printf '%s\t%s\n' "$(basename "$g")" "$(( $(date +%s) - t0 ))" >> "$SURE_YENI"
+KOSEOF
+chmod +x "$GECICI/kos.sh"
+
+printf '%s\n' "${SIRA[@]}" \
+  | xargs -P "$CEKIRDEK" -n 1 -I{} "$GECICI/kos.sh" {} "$GECICI" "$SURE_YENI"
+
+# SÜRE ÖNBELLEĞİ — bir sonraki koşum bu sayılara göre sıralar.
+[ -s "$SURE_YENI" ] && sort -u "$SURE_YENI" > "$SURE_DOSYASI"
 
 i=0
 for g in "${KESFEDILEN[@]}"; do
+  ad_dosya="$(basename "$g" .py)"
   ad="$(basename "$g" .py)"
   grep -q '\-\-strict' "$g" 2>/dev/null && ad="$ad --strict"
   KOSAN=$((KOSAN + 1))
@@ -169,13 +216,13 @@ for g in "${KESFEDILEN[@]}"; do
   # koşmayan bir kapıyı yeşil ilan etmek olurdu — bu betiğin var oluş sebebi
   # tam olarak bu şekildir ([[feedback-vakum-basari]]). Mutasyonla kanıtlandı:
   # ilk nöbet sessizce atlandığında "ÇIKIŞ KODU YOK — koşmadı" basıldı.
-  if [ ! -f "$GECICI/$i.kod" ]; then
+  if [ ! -f "$GECICI/$ad_dosya.kod" ]; then
     KIRMIZI=$((KIRMIZI + 1)); BASARISIZ+=("$ad")
     printf '  🔴 %-34s ÇIKIŞ KODU YOK — koşmadı\n' "$ad"
     i=$((i + 1)); continue
   fi
-  kod="$(cat "$GECICI/$i.kod")"
-  cikti="$(cat "$GECICI/$i.out" 2>/dev/null)"
+  kod="$(cat "$GECICI/$ad_dosya.kod")"
+  cikti="$(cat "$GECICI/$ad_dosya.out" 2>/dev/null)"
   if [ "$kod" -eq 0 ]; then
     printf '  ✅ %-34s %s\n' "$ad" "$(echo "$cikti" | grep -m1 '✅' | sed 's/✅ *//' | cut -c1-46)"
   else

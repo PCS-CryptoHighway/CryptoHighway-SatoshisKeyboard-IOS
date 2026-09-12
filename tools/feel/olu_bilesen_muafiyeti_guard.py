@@ -119,17 +119,29 @@ def main() -> int:
     # Ulaşılabilirlik geçişlidir: ölüden ölüye giden çağrı oyuncuya varmaz.
     # ⇒ Yalnız MÜHÜRSÜZ (canlı) bir dosyadan gelen çağrı mührü yalanlar.
     muhurlu_yollar = {v[0] for v in muhurlu.values()}
+
+    # 🔴 DOSYALAR BİR KEZ OKUNUR (2026-09-13). Eski hâl her MÜHÜRLÜ AD için
+    #   ağacın TAMAMINI yeniden okuyup yorum ayıklıyordu: 20 ad × 713 dosya =
+    #   ~14.000 okuma ve ~14.000 yorum ayıklama. Ölçüldü: bu nöbet TEK BAŞINA
+    #   22,9 sn sürüyordu ve 297 nöbetlik kapının ALT SINIRINI o belirliyordu
+    #   (kancanın bütçesi 30 sn). Yasa DEĞİŞMEDİ — yalnız aynı iş bir kez
+    #   yapılıyor.
+    canli_kod: dict = {}
+    for q in dosyalar:
+        if q in muhurlu_yollar:
+            continue
+        try:
+            canli_kod[q] = ONIZLEME.sub('', yorumsuz(q.read_text(encoding='utf-8', errors='ignore')))
+        except OSError:
+            continue
+
     for ad, (yol, _, _tur) in muhurlu.items():
         cagri = []
-        for q in dosyalar:
-            if q == yol or q in muhurlu_yollar:
+        desen = re.compile(rf'\b{re.escape(ad)}\s*\(')
+        for q, kod in canli_kod.items():
+            if q == yol:
                 continue
-            try:
-                kod = yorumsuz(q.read_text(encoding='utf-8', errors='ignore'))
-            except OSError:
-                continue
-            kod = ONIZLEME.sub('', kod)
-            if re.search(rf'\b{re.escape(ad)}\s*\(', kod):
+            if desen.search(kod):
                 cagri.append(q.name)
         if cagri:
             ihlal.append(
