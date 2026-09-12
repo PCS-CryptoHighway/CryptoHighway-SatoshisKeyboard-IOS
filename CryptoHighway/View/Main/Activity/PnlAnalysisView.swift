@@ -16,6 +16,12 @@ struct PnlAnalysisView: View {
         ZStack(alignment: .top) {
             DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
+            // 🔴 KAYDIRMA BAĞLAMI GERİ GELDİ (2026-09-12). Gövdede yoktu;
+            //   içerik bugün sığdığı için kusur görünmüyordu. Kervanda aynı
+            //   eksik ölçüldü ve orada kesilen şey PARA YOLUYDU (teklif rayı
+            //   ve Premium kartı hiç görünmüyordu). Uyarı metni `safeAreaInset`
+            //   ile ekranda ÇİVİLİ kalır; kaydırıcı onun üstüne gelir.
+            ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
@@ -124,6 +130,7 @@ struct PnlAnalysisView: View {
             .padding(.horizontal, normalizeWidth(16))
             .onAppear {
                 pnlStatsVM.getPnlAnalysis()
+            }
             }
 
         }
