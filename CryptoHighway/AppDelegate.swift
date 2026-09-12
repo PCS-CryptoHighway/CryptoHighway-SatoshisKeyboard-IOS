@@ -47,6 +47,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         // parmağın yerine geçer. Sözleşme: `Utils/ProbeGestures.swift`.
         ProbeGestures.scheduleIfRequested()
 
+        // 🔴 GÖRSEL BELLEK TAVANI — ÖLÇÜMDEN DOĞDU (2026-09-12).
+        //    Prod örnekleri: bellek 114 MB'ı geçince takılma 3,4 KATINA çıkıyor
+        //    (12,0 → 50,1 ms/s · r = 0,492) ve bellek geri İNMİYOR — Terminal
+        //    p50 75 MB iken sonraki her ekranın MİNİMUMU 95-134 MB.
+        //    Sebep: resim önbelleğine hiç sınır konmamıştı; yapılandırma
+        //    yokken Kingfisher varsayılanı cihaz belleğinin %25'idir.
+        //    Gerekçenin tamamı: `Components/Common/GorselBellekKapisi.swift`.
+        //    ⚠ AĞ YOK, DİSK YOK — yalnız birkaç alan ataması; açılış bütçesi
+        //      bozulmaz ve bu yüzden telemetriden ÖNCE çağrılabilir.
+        GorselBellekKapisi.kur()
+
         FunnelTelemetry.shared.beginSession()
         FunnelTelemetry.shared.installCrashHandlers()
         // 2026-08-16 — `unclean_shutdown` gerçek kurulumlarda %70'ti ve NEDENİ

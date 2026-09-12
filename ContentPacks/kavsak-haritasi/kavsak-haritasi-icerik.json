@@ -31,7 +31,7 @@
     "sezon_ekonomisi": "season.config.ts `SEASON_XP_PER_TIER = 400` (S1 ölçümünün dayattığı sayı) · `SEASON_MAX_TIER = 50`.",
     "ucretsiz_serit_bugun": "scripts/seed-season-3.ts `freeGold(tier) = tier % 5 === 0 ? 300 : 120`; FREE item: tier 10 boost(1) · 30 copy(1) · 50 boost(2). Bu tablo GOLD ROAD'un ta kendisidir; yol onu yeniden yazmaz, yalnız Gold bileşenini dönüştürür.",
     "prod_hiz": "season-chain.service.ts yorumu: S2'nin 6. gününde EN İYİ oyuncu 8.840 HXP ⇒ ~1.473 HXP/gün. Medyan ÖLÇÜLMEDİ.",
-    "iz_kusuru": "src/features/user/item/kanal-haritasi.ts `SEASON_TIER.izYazar: 'UNKNOWN'` — sezon kademesi ödülü `applyMutationTx` geçidinden akar ve kazanım izi UNKNOWN doğar ('teslimat rozetsiz gelir'). RELIC ROAD bu kusur kapanmadan CANLI olamaz (Y16).",
+    "iz_kusuru": "✅ KAPANDI 2026-09-12 — `SEASON_TIER.izYazar` artık `EARNED_SEASON`. Geçit (`applyMutationTx`) izi ÇAĞIRANDAN taşıyor ve `season.service.ts` claim yolunda söylüyor; teslimat rozetsiz gelmiyor. ⚠ YALNIZ ÜCRETSİZ HAT: premium hat SATIN ALINIR ve satın alınmış yoldan gelen parça rozet ALMAZ (zorluk satılamaz). RELIC ROAD'un Y16 ön koşulu kalktı; kalan tek engel EŞİKLERDİR (nüfus ölçümü 15/30).",
     "hile_esigi": "src/features/lfa/lfa.flag-sebep.ts: 140 APS bir HİLE eşiğidir, başarı eşiği DEĞİL — kavşak sınavına kopyalanamaz (Y12).",
     "arena_karanlik": "src/features/configuration/feature-flag.service.ts `PHASE_FLAG_SEED` → `FIGHTARENA_ENABLED` ('hepsi kapalı doğar'); envanter:5145 'arena karanlık, açılış Reader kararı'."
   },
@@ -201,7 +201,7 @@
       "premium_serit_etkisi": "yok",
       "satis": "satilmaz",
       "miktar": "OLCUM-BORCU — sezon başına relic ödeyen kesim sayısı (`relik_yolu_kotasi`). Çapa: set-merdiveni eğrisi 5/5 ≈ 772 Omegatsu (1M combo). Yol bu duvarı ALT EDEMEZ (zorluk = gece bekçisi) ⇒ öneri 1–3 kesim/sezon; sayı ölçümden.",
-      "onkosul": "kanal-haritasi.ts `SEASON_TIER.izYazar` bugün 'UNKNOWN' → parça ROZETSİZ gelir (kazanım kanıtı sessizce kaybolur). Bu yol CANLI olmadan önce sezon teslimatı `EARNED_*` iz yazmalı (Y16).",
+      "onkosul": "✅ İZ ÖN KOŞULU KAPANDI (2026-09-12): sezon teslimatı artık `EARNED_SEASON` yazıyor, parça rozetiyle geliyor. KALAN ENGEL EŞİKLER — dokuz çatalın dokuz `esik` alanı hâlâ boş çünkü dağılım ölçüldü ve nüfus taban altında (APS ölçülebilir 15, aletin tabanı 30). Yol eşiksiz CANLI olamaz: eşiksiz bir çatal ya herkese bedava ya kimseye kapalıdır.",
       "kanal": "sezon-tahsil",
       "edinim": "kazanilan",
       "token": "brandGold",
@@ -484,7 +484,7 @@
   ],
   "kalan": [
     "🔴 SUNUCU TABLOSU BUGÜN AÇILMAZ (2026-09-12 kararı): `UserSeasonRoute` kurulsaydı kapısı hiç açılmayacak kalıcı bir yapı doğardı — eşikler yazılamadı (nüfus yetmiyor, bkz. olcum_borclari.sinav_esikleri) ve çekirdek `bar == nil` iken YAPISAL olarak kapalıdır. Kurulu olmak çalışmak değildir.",
-    "SUNUCU: `SEASON_TIER.izYazar` UNKNOWN → EARNED_* (Y16 ön koşulu; RELIC ROAD bundan önce canlı olamaz). Bu eşikten BAĞIMSIZ ve ayrı bir turda yapılabilir.",
+    "✅ YAPILDI 2026-09-12 — SUNUCU: `SEASON_TIER.izYazar` UNKNOWN → EARNED_SEASON. Y16 ön koşulu kapandı; 'eşikten bağımsız' denen kalem gerçekten eşikten bağımsızmış ve ayrı turda yapıldı.",
     "iOS: `tollMarker` → düğme + kavşak sayfası (.sheet) + AtlasView + `pushAtlas` rotası + yuzeyler.json kayıtları. Mühür kalkınca Y15 iki yönlü ölçer.",
     "ÖLÇÜM: beş borcun DÖRDÜ 2026-09-12'de ölçüldü (karne: CryptoHighwayServer/karne/kavsak-esik-olcumu-2026-09-12.md). Cevap: nüfus yetmiyor. Yeniden ölçüm TETİĞİ takvim değil SAYI — APS'si ölçülebilir oyuncu 30'a ulaştığında (bugün 15)."
   ]

@@ -1,0 +1,34 @@
+GÖRSEL BELLEK KAPISI — MUTASYON KARNESİ 2026-09-12T13:56:11Z
+nöbet: tools/numbers/gorsel_bellek_kapisi_guard.py
+yedek: reports/karne/yedek-gorsel-bellek
+
+M0       bekle=YESIL    sonuc=YESIL    TUTTU
+
+M1       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y3 — tavan ÖLÇÜLEN eşiğin üstüne çıkamaz
+        kırılan: Y3: RAM tavanı 512 MB > 96 MB. Ölçülen eşik 114 MB'dır ve taban ≈75 MB; bu tavanla toplam eşiği aşar.
+
+M2       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y3 — tavan bir yere BAĞLANMALI (hesaplanıp atılamaz)
+        kırılan: Y3: `totalCostLimit` ataması yok — tavan hiçbir yere bağlanmamış
+
+M3       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y4 — adet tavanı olmadan küçük görseller sözlüğü şişirir
+        kırılan: Y4: adet tavanı (`countLimit`) yok
+
+M4       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y5 — süresiz büyüyen disk önbelleği de bir sızıntıdır
+        kırılan: Y5: disk tavanı (`diskStorage.config.sizeLimit`) yok
+
+M5       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y2 — çağrı YORUMA çevrilirse kapı ölür (yorum kodu taklit eder)
+        kırılan: Y2: AppDelegate'te çağrı 0 kez (1 olmalı, yorumlar ayıklandı)
+
+M6       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y3 — sıfır tavan bir tavan DEĞİLDİR
+        kırılan: Y3: RAM tavanı 0 MB — sıfır/negatif tavan tavan DEĞİLDİR
+
+KONTROL  bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonlar geri alındı, ağaç temiz
+
+SONUÇ: 6/6 mutasyon kendi yasasını kırdı.
