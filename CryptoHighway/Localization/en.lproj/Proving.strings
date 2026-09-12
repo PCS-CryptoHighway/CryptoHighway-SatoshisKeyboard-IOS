@@ -30,3 +30,8 @@
 "proving.foot.sicil" = "Shown %1$d%% · yours %2$d%% · %3$d attempts. ±%4$d points.";
 "proving.kind.attempt" = "ATTEMPT";
 "proving.kind.fall" = "FALL";
+
+/* DÜŞÜŞ SEBEPLERİ — çekirdeğin `ReckoningOutcome.localizationKey` eşlemesi.
+   Ham `closeReason` kodu ASLA ekrana basılmaz. */
+"reckoning.line.outcome.liquidation" = "THE MARKET CLOSED IT";
+"reckoning.line.outcome.stop" = "YOUR OWN LEVEL HELD";

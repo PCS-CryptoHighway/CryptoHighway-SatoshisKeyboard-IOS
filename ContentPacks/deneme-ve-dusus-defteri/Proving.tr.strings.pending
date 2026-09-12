@@ -30,3 +30,8 @@
 "proving.foot.sicil" = "Gösterilen %%%1$d · senin %%%2$d · %3$d deneme. ±%4$d puan.";
 "proving.kind.attempt" = "DENEME";
 "proving.kind.fall" = "DÜŞÜŞ";
+
+/* DÜŞÜŞ SEBEPLERİ — çekirdeğin `ReckoningOutcome.localizationKey` eşlemesi.
+   Ham `closeReason` kodu ASLA ekrana basılmaz. */
+"reckoning.line.outcome.liquidation" = "PİYASA KAPATTI";
+"reckoning.line.outcome.stop" = "KENDİ SEVİYEN TUTTU";

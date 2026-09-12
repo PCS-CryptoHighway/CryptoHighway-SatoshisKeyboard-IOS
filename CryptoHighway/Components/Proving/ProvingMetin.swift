@@ -54,6 +54,8 @@ enum ProvingMetin {
         "proving.subtitle": "Every attempt and every fall, in the numbers you were shown.",
         "proving.title": "THE PROVING",
         "proving.why.small": "At a shown rate of %1$d%%, four attempts end with nothing answered about one time in three. That is the rate working, not failing.",
+        "reckoning.line.outcome.liquidation": "THE MARKET CLOSED IT",
+        "reckoning.line.outcome.stop": "YOUR OWN LEVEL HELD",
     ]
 
     static func t(_ key: String) -> String {

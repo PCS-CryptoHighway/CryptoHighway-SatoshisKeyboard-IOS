@@ -62,7 +62,8 @@ struct ProvingLedgerView: View {
                         }
                         satirListesi(o).modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 4))
                     }
-                    mantraBlogu.modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 4))
+                    dususBandi.modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 5))
+                    mantraBlogu.modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 6))
                 }
             }
             .padding(normalize(14))
@@ -239,6 +240,79 @@ struct ProvingLedgerView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(normalize(14))
         .cardStyle()
+    }
+
+    // MARK: - DÜŞÜŞ BANDI — defterin ikinci yarısı
+
+    /// Düşüş satırları: ilan edilen seviye ile gerçekleşen kapanış yan yana.
+    ///
+    /// 🔴 ORTALAMAYA GİRMEZ ve bu ekranda YAZILI (`proving.foot.scope`): bir
+    ///    likidasyon eşiği bir FİYATTIR, bir olasılık değil. İki ölçek tek
+    ///    ortalamaya sokulursa "%X gösterildi, %Y yaşadın" cümlesi ANLAMSIZ
+    ///    olur ([[feedback_olcek_sessiz_yuvarlar]]).
+    ///
+    /// 🔴 KAPSAM ÇEKİRDEĞİN: `MANUAL` kapanış burada YOKTUR — kendi elinle
+    ///    kapattığın bir pozisyon bir düşüş değildir ve ekran bunu söyler.
+    @ViewBuilder
+    private var dususBandi: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            Text(ProvingMetin.t("proving.kind.fall"))
+                .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .bold))
+                // ALTIN YOK: bir düşüş bir kazanım değildir.
+                .foregroundStyle(Color.brandMuted)
+
+            if let hata = vm.dususHatasi {
+                // "Hiç düşüş yok" ile "okuyamadım" AYNI ŞEKLE sahip olamaz.
+                Text(hata)
+                    .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
+                    .foregroundStyle(Color.colorError)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if vm.dususler.isEmpty {
+                // BOŞ DURUM KENDİ SEMBOLÜNDE: `.isEmpty` dalının içine çizilen
+                // bir gövdeyi dört-parça yasası HİÇ GÖREMEZ (nöbet ölçüyor).
+                dususBosDurum
+            } else {
+                ForEach(vm.dususler.prefix(SATIR_TAVANI)) { satir in
+                    HStack(alignment: .firstTextBaseline, spacing: normalize(8)) {
+                        Text(gunYazisi(satir.closedAt))
+                            .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
+                            .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                        // `verbatim:` — sembol bir KANONİK ADDIR (BTC · ETH ·
+                        // SOL) ve ÇEVRİLMEZ. Çıplak `Text(model.alan)` dil
+                        // mandalını kırar ve haklı olarak kırar: model metni
+                        // genelde çevrilmesi gerekendir. Burada gerekmiyor ve
+                        // bu, niyeti YAZIYLA değil TİPLE söyleyen yoldur.
+                        Text(verbatim: satir.symbol)
+                            .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .bold))
+                            .foregroundStyle(Color.colorTextDark.opacity(0.8))
+                        Spacer(minLength: normalize(4))
+                        // SEBEP HAM KOD DEĞİL CÜMLEDİR — `localizationKey`
+                        // çekirdeğin kendi eşlemesidir; istemci ikinci bir
+                        // sözlük tutmaz.
+                        Text(ProvingMetin.t(satir.outcome.localizationKey))
+                            .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .medium))
+                            .foregroundStyle(Color.brandMuted)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(normalize(12))
+        .cardStyle()
+    }
+
+    /// Düşüş bandının BOŞ HÂLİ — kanıt uydurmaz, özür dilemez.
+    ///
+    /// "Hiç düşüş yok" bir başarısızlık DEĞİLDİR ve ekran onu öyle anlatmaz:
+    /// kendi elinle kapattığın pozisyon buraya yazılmaz, yani boşluk çoğu
+    /// zaman KAPSAM kararının sonucudur.
+    private var dususBosDurum: some View {
+        Text(ProvingMetin.t("proving.empty.falls"))
+            .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
+            .foregroundStyle(Color.colorTextDark.opacity(0.5))
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - Mantralar — [K] damgaları, TR'de AYNEN EN kalır
