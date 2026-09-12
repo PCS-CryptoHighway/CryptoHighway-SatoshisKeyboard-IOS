@@ -15,7 +15,6 @@
     "ATLAS": "Çakışma ölçüldü: iki Localizable.strings + 572 .swift'te 'atlas' 0 isabet. Otoban dünyasında 'yolların ciltli haritası' — ROAD/LEDGER/SHELF/HALL/ROOM adlarının hiçbiriyle çakışmaz (RoadLedgerLine, RecordsLedger, KanitRafi, RecordHall, Anteroom ölçüldü).",
     "ROAD": "Dal adı için 'road' seçildi çünkü Highway Pass copy'si zaten yol dilinde konuşur (`pass.ledger.*` 'the road keeps no hurry'); 'branch/path/track' üç yeni sözlük açardı ('track' zaten FREE/PREMIUM şeridinin sunucu alanıdır — ÇAKIŞIR, alınmadı)."
   },
-
   "_kanal_kumesi": {
     "aciklama": "KAPALI KÜME. Bu dosyadaki her içerik kalemi buradan BİR kanal adı taşır. Kanalsız kalem üretilmez; kanalı KARANLIK olan kalem de üretilmez (bkz. _cikarilanlar).",
     "sezon-hxp": "src/features/lfa/lfa.socket.ts → `tickSeasonXp(userId,'OMEGATSU_COMPLETE')` / `'LFA_DROP'` · src/core/middlewares/auth.ts → `'LOGIN'` · market.deployment.service.ts → `'TRADE_COMPLETE'`. Kapı: season.service.ts `seasonEnabled` (SEASON_ENABLED). PROD: 2026-08-26 SEASON_ENABLED=true (autenticity-envanter:4996) — CANLI.",
@@ -27,7 +26,6 @@
     "basarim-istemci": "iOS `AchievementsViewModel.swift` → 22 başarım, eşikler `threshold:` (nöbet 3/7/30/100/365 · zincir 1/10/100/500/1000). İSTEMCİ TARAFI, ÖDÜLSÜZ: rozet GÖSTERİLİR, ödül vaat EDİLMEZ.",
     "acik-herkese": "Kapı YOK. Bu kanalı taşıyan kalem HERKESE açıktır ve KARŞILIĞINDA HİÇBİR ŞEY VERMEZ (mantra, kural cümlesi). Kanal beyanı bir muafiyet değil bir SINIRDIR."
   },
-
   "_kanit": {
     "kavsak_bos": "HighwayPassView.swift `tollMarker`: `let isInterchange = tier % 5 == 0`; TEK kullanım üç görsel özellik — lineWidth 1.4/0.8 · width/height 30/24 · font 12/10. Ardında karar yok.",
     "sezon_ekonomisi": "season.config.ts `SEASON_XP_PER_TIER = 400` (S1 ölçümünün dayattığı sayı) · `SEASON_MAX_TIER = 50`.",
@@ -37,7 +35,6 @@
     "hile_esigi": "src/features/lfa/lfa.flag-sebep.ts: 140 APS bir HİLE eşiğidir, başarı eşiği DEĞİL — kavşak sınavına kopyalanamaz (Y12).",
     "arena_karanlik": "src/features/configuration/feature-flag.service.ts `PHASE_FLAG_SEED` → `FIGHTARENA_ENABLED` ('hepsi kapalı doğar'); envanter:5145 'arena karanlık, açılış Reader kararı'."
   },
-
   "kavsak": {
     "adim": 5,
     "hxp_per_tier": 400,
@@ -55,13 +52,37 @@
       "borc": "MEDYAN OYUNCUNUN HIZI ÖLÇÜLMEDİ — `UserSeasonProgress.xp` yüzdelikleri (ham ortalama DEĞİL) ölçülmeden kavşak eşiği kesinleşmez."
     }
   },
-
   "durumlar": [
-    { "ad": "LOCKED",  "kosul": "currentTier < 5k", "ekran": "interchange.state.locked", "not": "ZeroLaw: sayaç kımıldamadıysa rakam değil kelime." },
-    { "ad": "OPEN",    "kosul": "currentTier ≥ 5k ∧ kesimde tahsil edilmemiş gişe var ∧ sınav KAYDA göre geçilmemiş", "ekran": "interchange.state.open", "not": "Sınav CANLI okunur; her LFA koşusu bir denemedir." },
-    { "ad": "READY",   "kosul": "sınav kayda göre geçildi ∧ yol seçilmedi ∧ kesimde tahsil edilmemiş gişe var", "ekran": "interchange.state.ready", "not": "Claim All burada DURUR (görünür çatal; sessiz kayıp yok)." },
-    { "ad": "ROUTED",  "kosul": "yol seçildi (sezon boyu KALICI)", "ekran": "interchange.state.routed", "not": "Seçim geri alınmaz; seçilmeyen yol bu kesim için kapanır." },
-    { "ad": "THROUGH", "kosul": "kesimin beş gişesi yol seçilmeden tahsil edildi (Gold) ∨ k = 10 (bitiş)", "ekran": "interchange.state.through", "not": "Düz geçmek meşrudur ve Gold öder; çatal yalnız bir SEÇENEKTİR, hiçbir ödülü rehin tutmaz." }
+    {
+      "ad": "LOCKED",
+      "kosul": "currentTier < 5k",
+      "ekran": "interchange.state.locked",
+      "not": "ZeroLaw: sayaç kımıldamadıysa rakam değil kelime."
+    },
+    {
+      "ad": "OPEN",
+      "kosul": "currentTier ≥ 5k ∧ kesimde tahsil edilmemiş gişe var ∧ sınav KAYDA göre geçilmemiş",
+      "ekran": "interchange.state.open",
+      "not": "Sınav CANLI okunur; her LFA koşusu bir denemedir."
+    },
+    {
+      "ad": "READY",
+      "kosul": "sınav kayda göre geçildi ∧ yol seçilmedi ∧ kesimde tahsil edilmemiş gişe var",
+      "ekran": "interchange.state.ready",
+      "not": "Claim All burada DURUR (görünür çatal; sessiz kayıp yok)."
+    },
+    {
+      "ad": "ROUTED",
+      "kosul": "yol seçildi (sezon boyu KALICI)",
+      "ekran": "interchange.state.routed",
+      "not": "Seçim geri alınmaz; seçilmeyen yol bu kesim için kapanır."
+    },
+    {
+      "ad": "THROUGH",
+      "kosul": "kesimin beş gişesi yol seçilmeden tahsil edildi (Gold) ∨ k = 10 (bitiş)",
+      "ekran": "interchange.state.through",
+      "not": "Düz geçmek meşrudur ve Gold öder; çatal yalnız bir SEÇENEKTİR, hiçbir ödülü rehin tutmaz."
+    }
   ],
   "durum_kurallari": [
     "Kesimdeki gişelerin `claimable` hükmü BUGÜNKÜ kural olarak kalır (`earned && trackOpen && !claimed`); yol, tahsil anında yalnız Gold bileşeninin CİNSİNİ çözer. Seed'li item'lar (tier 10/30/50 scroll) HER yolda dokunulmaz.",
@@ -69,12 +90,15 @@
     "Sezon dönünce rota bedava sıfırlanır (yeni sezon = temiz harita); KAYIT sıfırlanmaz (bestPeakAps/longestChainCount monotonik; currentStreak kendi yasasıyla yaşar).",
     "Sunucu hükmü: durum, sınav ve rota SUNUCUDA çözülür (`UserSeasonRoute` — henüz YOK, bkz. kalan); iOS yalnız OKUR (server-authoritative — HighwayPassView'ın kendi sözleşmesi)."
   ],
-
   "sinavlar": [
     {
       "id": "interchange.gate.peak",
       "ad_EN": "PEAK APS",
-      "catallar": [1, 4, 7],
+      "catallar": [
+        1,
+        4,
+        7
+      ],
       "okuma": "bestPeakAps",
       "yazma": "yok",
       "kalicilik": "monotonik — bir kez geçilen tepe oyuncunundur (mülkiyet kanıtı); çubuk k ile yükselir",
@@ -95,7 +119,11 @@
     {
       "id": "interchange.gate.chain",
       "ad_EN": "CHAIN",
-      "catallar": [2, 5, 8],
+      "catallar": [
+        2,
+        5,
+        8
+      ],
       "okuma": "longestChainCount",
       "yazma": "yok",
       "kalicilik": "monotonik — tamamlanan Omegatsu zincirinin en uzun serisi; AchievementsViewModel'in 2026-08-12 kararıyla aynı alan (kazanılan geri alınmaz)",
@@ -116,7 +144,11 @@
     {
       "id": "interchange.gate.streak",
       "ad_EN": "STREAK",
-      "catallar": [3, 6, 9],
+      "catallar": [
+        3,
+        6,
+        9
+      ],
       "okuma": "currentStreak",
       "yazma": "yok",
       "kalicilik": "CANLI — gün kaçırılınca 1'e iner. Kapı geçildiği anda değerlendirilir; ROUTED olduktan sonra düşüş rotayı geri almaz (seçim kalıcı). 'Pencere bir kez açılır': telafi jetonu YOK.",
@@ -135,7 +167,6 @@
       "yuzey": "InterchangeCore.swift (mühürlü) → HighwayPassView.tollMarker (bağlanacak yer)"
     }
   ],
-
   "yollar": [
     {
       "id": "interchange.road.gold",
@@ -198,7 +229,6 @@
       "yuzey": "InterchangeCore.swift (mühürlü) → kavşak sayfası yol kartı (bağlanacak yer)"
     }
   ],
-
   "mantralar": [
     {
       "id": "interchange.mantra",
@@ -225,7 +255,6 @@
       "not": "Atlas'ın varoluş sebebi tek cümlede."
     }
   ],
-
   "atlas_bolumleri": [
     {
       "id": "atlas.section.codex",
@@ -262,7 +291,6 @@
       "yuzey": "AtlasView (yeni sayfa — bağlanacak yer)"
     }
   ],
-
   "_cikarilanlar": {
     "aciklama": "KANALI OLMAYAN İÇERİK ÜRETİLMEZ. Aşağıdakiler haritaya ÇİZİLMEDİ ve dize taşımaz (Y14 bunu ölçer).",
     "kata_merdiveni": {
@@ -283,25 +311,53 @@
       "sebep": "KANAL YOK — F06 kostüm/karakter (COSTUME/CHARACTER) kodda yok; isim rengi ve vitrin slotu akışları başka hattın elinde (çakışma listesi). Kanalı belirlenmeden dal üretilmez; kartı çizilmez ('Coming Soon' boş slotu üretilmiş kıtlıktır)."
     }
   },
-
   "hareket": {
     "durum": "PARK-OLCUM",
     "dayanak": "karne/perf-taban-2026-08-22/OLCUM.md",
     "dayanak_ozeti": "build 360 · iPhone Air · Release · uzun oturum 69 örnek · min 107 fps (kapı ≥110 ✗) · hitch medyan 14,5 ms/s (kapı ≤5 ✗) ⇒ taban KIRMIZI; park efektleri BLOK B'de 'önce/sonra' cihaz örnekleriyle iner.",
     "tasarlanan": [
-      { "ad": "Çatal sayfası varışı", "token": "sistem .sheet (RDLMotion.panel sınıfı; OS kendi sunumu)", "ozellik": "yok — yeni maliyet sınıfı yok", "ship": "OS sheet" },
-      { "ad": "Üç yol kartının varışı", "token": "RDLMotion.reveal + RDLMotion.staggerDelay(0/1/2) = 0/35/70 ms", "ozellik": "opacity + 6pt offset", "ship": "PARK — kartlar sheet ile birlikte durağan gelir" },
-      { "ad": "ROUTED çipinin oturması", "token": "RDLMotion.state (0.14 s, travel:false)", "ozellik": "opacity", "ship": "PARK — çip durağan basılır" },
-      { "ad": "Raydaki kavşak dairesi", "token": "YOK", "ozellik": "yok", "ship": "HAREKET EKLENMEZ — ODA yasası: giriş töreni kotası HeroXPBar shimmer'ında dolu; auto-scroll animasyonsuz (dosyanın kendi kararı)" },
-      { "ad": "Sınav geçildi anı (OPEN → READY)", "token": "mevcut host: .achievementUnlocked → AchievementCelebrationHost", "ozellik": "headerLabel '◇  INTERCHANGE k  ◇' · isMilestone: false · icon 'arrow.triangle.branch'", "ship": "host zaten canlı; izole ses YOK" },
-      { "ad": "Yol seçildi anı (ROUTED)", "token": "YOK", "ozellik": "yok", "ship": "KUTLAMA YOK — seçim bir ödül değil bir VAZGEÇİŞTİR; kutlamak vazgeçişi yalanlar" }
+      {
+        "ad": "Çatal sayfası varışı",
+        "token": "sistem .sheet (RDLMotion.panel sınıfı; OS kendi sunumu)",
+        "ozellik": "yok — yeni maliyet sınıfı yok",
+        "ship": "OS sheet"
+      },
+      {
+        "ad": "Üç yol kartının varışı",
+        "token": "RDLMotion.reveal + RDLMotion.staggerDelay(0/1/2) = 0/35/70 ms",
+        "ozellik": "opacity + 6pt offset",
+        "ship": "PARK — kartlar sheet ile birlikte durağan gelir"
+      },
+      {
+        "ad": "ROUTED çipinin oturması",
+        "token": "RDLMotion.state (0.14 s, travel:false)",
+        "ozellik": "opacity",
+        "ship": "PARK — çip durağan basılır"
+      },
+      {
+        "ad": "Raydaki kavşak dairesi",
+        "token": "YOK",
+        "ozellik": "yok",
+        "ship": "HAREKET EKLENMEZ — ODA yasası: giriş töreni kotası HeroXPBar shimmer'ında dolu; auto-scroll animasyonsuz (dosyanın kendi kararı)"
+      },
+      {
+        "ad": "Sınav geçildi anı (OPEN → READY)",
+        "token": "mevcut host: .achievementUnlocked → AchievementCelebrationHost",
+        "ozellik": "headerLabel '◇  INTERCHANGE k  ◇' · isMilestone: false · icon 'arrow.triangle.branch'",
+        "ship": "host zaten canlı; izole ses YOK"
+      },
+      {
+        "ad": "Yol seçildi anı (ROUTED)",
+        "token": "YOK",
+        "ozellik": "yok",
+        "ship": "KUTLAMA YOK — seçim bir ödül değil bir VAZGEÇİŞTİR; kutlamak vazgeçişi yalanlar"
+      }
     ],
     "kare_butcesi": "ms RAKAMI İDDİA EDİLMİYOR. Tasarlanan tek sınıf (opacity + 6pt offset, 3 alt ağaç) deponun sevk ettiği KanitRafi varışıyla aynı sınıf ve yeni maliyet sınıfı açmaz; ama taban KIRMIZI (OLCUM.md) ve set-merdiveni emsali aynı tabanla her efekti park etti. Ölçülmemiş maliyet eklenmez ⇒ ship hâli DURAĞAN.",
     "reduce_motion": "Kapalıyken görünen şey BOŞLUK DEĞİL: aynı sayfa, aynı kartlar, aynı sınav satırı, aynı çipler. Hareketin içinde hiçbir bilgi yoktur. Park kalkarsa: offset SIFIRLANIR, opaklık `RDLMotion.honest` kapısında 120 ms çapraz-geçişe iner (`disablesAnimations` ile snap).",
     "yasam_dongusu": "`repeatForever` YOK · `TimelineView` YOK · `Canvas` YOK · `Timer` YOK. Sheet kapanınca durum sıfırlanır (`onDisappear`); durdurulacak süregiden animasyon yok.",
     "lfa_temas": "Tap zone'a jest EKLENMEDİ. Çekirdek `LFAViewModel`/`LFAStore` okumaz; yalnız `UserMissionProgress` sütunlarının sunucu aynasını okur."
   },
-
   "ux": {
     "interchange": {
       "yuzey": "HighwayPassView (ODA) — mevcut `tollMarker` (tier % 5 == 0) DÜĞME olur; dokununca kavşak sayfası (.sheet) açılır.",
@@ -327,7 +383,6 @@
       "tokenlar": "açılan/tamamlanan brandGold · kilitli colorTextMutedDark2 · hat adı hat accent'i (codexRow ile aynı kanon) · satın alınan dil YOK (bu sayfada satılan hiçbir şey yoktur)"
     }
   },
-
   "_sinirlar": {
     "p1x_satilmaz": "P1X ROAD yalnız ÜCRETSİZ şeritte; premium şerit P1X vermez (invariant korunur).",
     "premium_serit": "Bugünkü satış (season_X__premium_pass, NON_CONSUMABLE) aynen devam eder; kavşak ona hiçbir yeni satış yüzeyi EKLEMEZ ve `pushPurchase` davranışı çatala TAŞINMAZ.",
@@ -337,30 +392,100 @@
     "lfa_donuk": "Sınav LFA'nın İÇİNE bir mod/jest eklemez; her normal koşu bir denemedir çünkü kapı KAYDI okur.",
     "kazanilan_satin_alinan": "brandGold yalnız kazanılmışta; bu iki yüzeyde satın alınan hiçbir şey yoktur, tierPremium kullanılmaz."
   },
-
   "almadiklarimiz": [
-    { "kod": "a", "ne": "KADEME TAHSİLİ ÖDEMENİN ARKASINA KONMADI", "referans": "IMG_3278/3279 — 'Claim' yalnız satın alma sonrası açılır ('Gain lots of gem rewards AFTER PURCHASING by completing specified chapters', 'Event Ends: Unlimited')", "niye": "Ücretsiz şeritte biriken kademe ücretsiz şeritte TAHSİL EDİLİR; premium şerit yalnız EK ödül açar — gişeyi açmaz, sınavı kolaylaştırmaz, deneme hakkı satmaz." },
-    { "kod": "b", "ne": "KAVŞAK PARAYLA AÇILMAZ", "referans": "premium şeridin bugünkü `pushPurchase` davranışı", "niye": "Çatal yalnız ücretsiz hatta ve yalnız HXP + geçilen sınavla doğar." },
-    { "kod": "c", "ne": "DALLAR GÜÇ VERMEZ", "referans": "referansın kademe perk'leri (VIP Mastery Lv.)", "niye": "Yol yalnız ödülün TÜRÜNÜ değiştirir; aksi hâlde skor satın alınabilir hâle gelirdi." },
-    { "kod": "d", "ne": "ATLAMA JETONU / KADEME SATIN ALMA / 'SINAVI GEÇ' PAKETİ YOK", "referans": "referansın speed-up/skip kalemleri", "niye": "Zorluk satılamaz; erteleme kolaylığı satılamaz." },
-    { "kod": "e", "ne": "TAKVİM KİLİDİ ALINMADI", "referans": "IMG_3461 — Wind Tower Pzt/Per/Paz, Flame Tower Çar/Cmt/Paz", "niye": "Oyuncunun gününü oyunun takvimine tabi kılar; 'pencere bir kez açılır' öğretisiyle çakışır. Bizim kilidimiz GÜN değil KAZANIMDIR." },
-    { "kod": "f", "ne": "'COMING SOON' BOŞ SLOTU VE GERİ SAYAN SEZON PERDESİ ALINMADI", "referans": "IMG_3450 'Coming Soon' · IMG_3269 'Resets in 46d 05h'", "niye": "Üretilmiş kıtlık." },
-    { "kod": "g", "ne": "IP ALINMADI", "referans": "Inverse World / Trial Grounds / Supreme Fist / Shadaloo* bölge adları · uzay-düğüm görselliği · WANTED afişi", "niye": "Alınan şey MEKANİZMA ve İLKEDİR: 'çatal + vazgeçiş + kayıtla açılan gişe + kalıcı harita imleci'." },
-    { "kod": "h", "ne": "TRIAL CHEST 'ödülü kendin diz' SLOT TABLOSU ALINMADI", "referans": "IMG_3465 — 10 slotluk kendi dizdiğin ödül rayı + 24h/8h sandık zamanlayıcıları", "niye": "Zamanlayıcılı sandık = üretilmiş bekleme (sahte zorluk). Alınan ilke yalnız 'seçim = ilerleme sahipliği' ve o ilke çatalda yaşıyor." }
+    {
+      "kod": "a",
+      "ne": "KADEME TAHSİLİ ÖDEMENİN ARKASINA KONMADI",
+      "referans": "IMG_3278/3279 — 'Claim' yalnız satın alma sonrası açılır ('Gain lots of gem rewards AFTER PURCHASING by completing specified chapters', 'Event Ends: Unlimited')",
+      "niye": "Ücretsiz şeritte biriken kademe ücretsiz şeritte TAHSİL EDİLİR; premium şerit yalnız EK ödül açar — gişeyi açmaz, sınavı kolaylaştırmaz, deneme hakkı satmaz."
+    },
+    {
+      "kod": "b",
+      "ne": "KAVŞAK PARAYLA AÇILMAZ",
+      "referans": "premium şeridin bugünkü `pushPurchase` davranışı",
+      "niye": "Çatal yalnız ücretsiz hatta ve yalnız HXP + geçilen sınavla doğar."
+    },
+    {
+      "kod": "c",
+      "ne": "DALLAR GÜÇ VERMEZ",
+      "referans": "referansın kademe perk'leri (VIP Mastery Lv.)",
+      "niye": "Yol yalnız ödülün TÜRÜNÜ değiştirir; aksi hâlde skor satın alınabilir hâle gelirdi."
+    },
+    {
+      "kod": "d",
+      "ne": "ATLAMA JETONU / KADEME SATIN ALMA / 'SINAVI GEÇ' PAKETİ YOK",
+      "referans": "referansın speed-up/skip kalemleri",
+      "niye": "Zorluk satılamaz; erteleme kolaylığı satılamaz."
+    },
+    {
+      "kod": "e",
+      "ne": "TAKVİM KİLİDİ ALINMADI",
+      "referans": "IMG_3461 — Wind Tower Pzt/Per/Paz, Flame Tower Çar/Cmt/Paz",
+      "niye": "Oyuncunun gününü oyunun takvimine tabi kılar; 'pencere bir kez açılır' öğretisiyle çakışır. Bizim kilidimiz GÜN değil KAZANIMDIR."
+    },
+    {
+      "kod": "f",
+      "ne": "'COMING SOON' BOŞ SLOTU VE GERİ SAYAN SEZON PERDESİ ALINMADI",
+      "referans": "IMG_3450 'Coming Soon' · IMG_3269 'Resets in 46d 05h'",
+      "niye": "Üretilmiş kıtlık."
+    },
+    {
+      "kod": "g",
+      "ne": "IP ALINMADI",
+      "referans": "Inverse World / Trial Grounds / Supreme Fist / Shadaloo* bölge adları · uzay-düğüm görselliği · WANTED afişi",
+      "niye": "Alınan şey MEKANİZMA ve İLKEDİR: 'çatal + vazgeçiş + kayıtla açılan gişe + kalıcı harita imleci'."
+    },
+    {
+      "kod": "h",
+      "ne": "TRIAL CHEST 'ödülü kendin diz' SLOT TABLOSU ALINMADI",
+      "referans": "IMG_3465 — 10 slotluk kendi dizdiğin ödül rayı + 24h/8h sandık zamanlayıcıları",
+      "niye": "Zamanlayıcılı sandık = üretilmiş bekleme (sahte zorluk). Alınan ilke yalnız 'seçim = ilerleme sahipliği' ve o ilke çatalda yaşıyor."
+    }
   ],
-
   "olcum_borclari": [
-    { "ad": "sinav_esikleri", "ne": "bestPeakAps / longestChainCount / currentStreak yüzdelik dağılımı (aktif oyuncu)", "neden": "eşik uydurulmaz; 140 hile eşiğidir", "nerede": "prod DB salt-okur (bu oturumun erişimi yok)" },
-    { "ad": "medyan_hxp_hizi", "ne": "UserSeasonProgress.xp yüzdelikleri (S2/S3)", "neden": "ilk çatalın günü tek sayıyla değil aralıkla verildi; medyan bilinmiyor", "nerede": "prod DB salt-okur" },
-    { "ad": "relik_yolu_kotasi", "ne": "sezon başına relic ödeyen kesim sayısı", "neden": "LFA düşüş duvarını (772 Omegatsu) alt edemez", "nerede": "ekonomi ölçümü (ÖLÇÜM karar verir)" },
-    { "ad": "p1x_gise_miktari", "ne": "P1X ROAD gişe başına P1X", "neden": "çapa DAILY_STREAK_P1X_PER_DAY=1000; tavan ≤ bir streak-günü hipotez", "nerede": "ekonomi ölçümü" },
-    { "ad": "kare_butcesi", "ne": "kart varışı + çip için önce/sonra cihaz örneği", "neden": "taban KIRMIZI (OLCUM.md)", "nerede": "BLOK B, otomatik perf_sample" }
+    {
+      "ad": "sinav_esikleri",
+      "durum": "OLCULDU-YETERSIZ",
+      "ne": "bestPeakAps / longestChainCount / currentStreak yüzdelik dağılımı",
+      "olculdu": "2026-09-12 · prod salt-okur (psql, yalnız SELECT)",
+      "sonuc": "bestPeakAps n=15 (p50 7,00 · p75 24,50 · max 35,00) · longestChainCount n=26 (p50 3 · p75 15 · max 669) · currentStreak n=26 (p50 1 · p75 1 · max 8)",
+      "hukum": "EŞİK YAZILAMAZ. Ölçüm aletinin kendi tabanı MIN_ORNEK=30 ve gerekçesi yazılı: 'az örnekten eşik uydurmak, ölçmemekten daha tehlikelidir çünkü ölçülmüş gibi görünür.' Üç ölçünün üçü de tabanın altında. Dokuz `esik` alanı null KALIR.",
+      "yeniden_olcum_tetigi": "APS'si ölçülebilir oyuncu 30'a ulaştığında (bugün 15)",
+      "karne": "CryptoHighwayServer/karne/kavsak-esik-olcumu-2026-09-12.md"
+    },
+    {
+      "ad": "medyan_hxp_hizi",
+      "durum": "OLCULDU",
+      "ne": "UserSeasonProgress.xp yüzdelikleri",
+      "olculdu": "2026-09-12 · prod salt-okur",
+      "sonuc": "iki sezon: n=90 (p50 100 · p75 100 · p90 200 · max 33.145) ve n=70 (p50 100 · p75 100 · p90 600 · max 17.820)",
+      "hukum": "MEDYAN 100 ve TAVAN 33.145 — dağılım tek bir oyuncunun etrafında. 'Medyan bilinmiyor' borcu kapandı; cevap medyanın TEK BİR KADEME olduğu. İlk çatalın günü bu dağılımdan türetilemez çünkü dağılımın ortası yok."
+    },
+    {
+      "ad": "relik_yolu_kotasi",
+      "durum": "OLCULDU",
+      "ne": "sezon başına relic ödeyen kesim sayısı",
+      "olculdu": "2026-09-12 · prod salt-okur",
+      "sonuc": "99 talep, 3 KİŞİ (FREE 66 · PREMIUM 33), en yüksek kademe 33",
+      "hukum": "Kesim 3 kişi. Bir RELIC ROAD kotası bu nüfusta bir kota değil bir istisnadır; kota yazmak için önce oyuncu gerekiyor."
+    },
+    {
+      "ad": "p1x_gise_miktari",
+      "durum": "PARK-TUREV",
+      "ne": "P1X ROAD gişe başına P1X",
+      "sebep": "Bu sayı sınav eşiklerinden TÜREYECEK ve o eşikler yazılamadı. Çapa (DAILY_STREAK_P1X_PER_DAY=1000) duruyor; tavan hipotezi ölçüm gelmeden sayıya dönüşmez."
+    },
+    {
+      "ad": "kare_butcesi",
+      "durum": "PARK-OLCUM",
+      "ne": "kart varışı + çip için önce/sonra cihaz örneği",
+      "sebep": "taban KIRMIZI (OLCUM.md) — cihaz örneği alınmadı"
+    }
   ],
-
   "kalan": [
-    "SUNUCU: `UserSeasonRoute` (userId · seasonId · fork · road · routedAt) + sınav hükmü (`InterchangeGate.judge`in TS ikizi) + tahsil anında yol çözümü (`applyMutationTx`ten ÖNCE deltaGold→P1X / relic dönüşümü) + Claim All'un READY'de durması. İskeleti bu paket verir; kod sunucu hattında yazılır.",
-    "SUNUCU: `SEASON_TIER.izYazar` UNKNOWN → EARNED_* (Y16 ön koşulu; RELIC ROAD bundan önce canlı olamaz).",
+    "🔴 SUNUCU TABLOSU BUGÜN AÇILMAZ (2026-09-12 kararı): `UserSeasonRoute` kurulsaydı kapısı hiç açılmayacak kalıcı bir yapı doğardı — eşikler yazılamadı (nüfus yetmiyor, bkz. olcum_borclari.sinav_esikleri) ve çekirdek `bar == nil` iken YAPISAL olarak kapalıdır. Kurulu olmak çalışmak değildir.",
+    "SUNUCU: `SEASON_TIER.izYazar` UNKNOWN → EARNED_* (Y16 ön koşulu; RELIC ROAD bundan önce canlı olamaz). Bu eşikten BAĞIMSIZ ve ayrı bir turda yapılabilir.",
     "iOS: `tollMarker` → düğme + kavşak sayfası (.sheet) + AtlasView + `pushAtlas` rotası + yuzeyler.json kayıtları. Mühür kalkınca Y15 iki yönlü ölçer.",
-    "ÖLÇÜM: beş borç (olcum_borclari). Eşikler yazılmadan hiçbir kapı AÇILMAZ — çekirdek `bar == nil` iken yapısal olarak kapalıdır."
+    "ÖLÇÜM: beş borcun DÖRDÜ 2026-09-12'de ölçüldü (karne: CryptoHighwayServer/karne/kavsak-esik-olcumu-2026-09-12.md). Cevap: nüfus yetmiyor. Yeniden ölçüm TETİĞİ takvim değil SAYI — APS'si ölçülebilir oyuncu 30'a ulaştığında (bugün 15)."
   ]
 }
