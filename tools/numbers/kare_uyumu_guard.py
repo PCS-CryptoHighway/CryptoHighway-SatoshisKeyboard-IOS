@@ -84,6 +84,17 @@ Bu araç ŞUNLARI GÖRMEZ ve yeşili onları aklamaz:
   · kenar kırpılması ve alt barın içeriği örtmesi
   · RENGİN ANLAMI: `brandGold` bir ekranda para, ötekinde eylem tuşu olabilir
     ve bu araç ikisini de "kanon içi" görür. **Anlam çakışması AYRI yasadır.**
+  · KATMANLI ZEMİN: izdüşüm TEK bir zemin varsayar (sayfanın koyu tabanı).
+    Gerçek ekranlarda zemin katmanlıdır — sayfa → kart → gradyan → gölge.
+    Bir kanon renginin KART üstünde düşük alfayla karışmış hâli, sayfa
+    zeminine göre izdüşürülünce "kanon dışı" okunabilir.
+    🔴 ÖLÇÜLMÜŞ ÖRNEK (2026-09-14): `achievements` karesindeki `#204050`
+      (%0,84) izi sürüldü — kaynak koddaki `Color(hex:)` DEĞİL (ekranın
+      kategori paleti beş kanon token), colorset DEĞİL (en yakını 35,8
+      uzakta), bitmap DEĞİL (ekranda yalnız SF Symbol var). Geriye
+      `StarfieldBackdrop` + `RadialGradient` + gölgelerin katmanlı harmanı
+      kalıyor. Bu bir SÜRÜKLENME DEĞİL bir ÖLÇÜM SINIRIDIR ve mandalda
+      bilerek tutuluyor: kaldırmak, sınırın kendisini gizlerdi.
 Her biri AYRI alet ister. Bu aracın yeşili yalnız **renk paleti** hakkında.
 
 Koşum:
