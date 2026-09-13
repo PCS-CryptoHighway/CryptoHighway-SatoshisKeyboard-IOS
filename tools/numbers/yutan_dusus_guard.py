@@ -59,20 +59,38 @@ SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 
 # ═══ MANDAL — ÖLÇÜLDÜ 2026-09-15, 715 dosya ═════════════════════════════
 #
-# 26 sessiz düşüş dalı GERÇEKTEN var. İki grup, ikisi de ayrı kalem:
+# 22 sessiz düşüş dalı GERÇEKTEN var (ilk ölçüm 26'ydı; ④. konuşma yolu
+# eklenince DÜŞTÜ — aşağıdaki PARA YOLU ölçümü onu doğurdu). İki grup:
 #
-#   ⓐ ALTYAPI / TAŞIYICI — 18
-#     AppDelegate ×2 · PulseKit · GuestSession · IAPManager ×4 ·
-#     RealTimeService ×6 · SessionManager ×2 · SiwaIptal ×2
-#     Bunların bir kısmı DOĞRU sessizdir (bozuk WS karesi yok sayılır),
-#     bir kısmı değildir (IAPManager ürün yükleme düşüşü PARA YOLUDUR).
-#     Ayrım ölçüm ister; mandal o ölçüme kadar sayıyı çiviler.
+#   ⓐ ALTYAPI / TAŞIYICI — 14
+#     AppDelegate ×2 · PulseKit · GuestSession · SiwaIptal ×2 ·
+#     RealTimeService ×6 · SessionManager ×2
+#     Bir kısmı DOĞRU sessizdir (bozuk WS karesi yok sayılır); mandal
+#     ayrım ölçülene kadar sayıyı çiviler.
 #
 #   ⓑ OKUNMAYAN KANAL — 8
 #     AppInfoViewModel · IdentityClaimViewModel · LFAViewModel ·
 #     NotificationsPreferencesViewModel · PnlStatsViewModel ·
 #     SignalViewModel · StoreItemsViewModel · UserViewModel
 #     Düşüş bir alana yazılıyor ve o alanı HİÇBİR görünür dosya okumuyor.
+#
+# 🔴 PARA YOLU ÖLÇÜLDÜ VE AKLANDI — ilk rapor `IAPManager`i "muhtemelen
+#   gerçek kusur (PARA YOLU)" diye işaretlemişti. Dördü de okundu:
+#     · `loadProducts` catch'i sessiz AMA YÜZEY KONUŞUYOR: fiyat gelmezse
+#       `SubscriptionTierCard.isPurchaseBlocked` butonu KAPATIYOR ve
+#       `offer.fault.storeNotReady` satırını basıyor (2026-08-12'de tam
+#       bu kusur için kapatılmış).
+#     · `AppStore.sync` düşüşü `syncOK`u düşürüyor ve `RestoreOutcome`la
+#       çağırana gidiyor.
+#     · `checkVerified` düşüşü `return .unverified` — tipli sonuç.
+#     · 409 dalının kendi mantığı var.
+#   ⇒ Paywall YALAN SÖYLEMİYOR. Bu, ölçümün beni durdurduğu BEŞİNCİ
+#     yanlış iddia; ve aynı ölçüm nöbete ④. konuşma yolunu kazandırdı.
+#
+# ⚠ NÖBETİN KENDİ SINIRI — sayı 22 "22 kusur" DEMEK DEĞİLDİR:
+#   nöbet DALI ölçer, YÜZEYİ değil. Bir dal sessiz olabilir ve yüzey
+#   yokluğu dürüstçe anlatabilir (yukarıdaki paywall tam böyle). Sayı bir
+#   ARAŞTIRMA LİSTESİDİR; her kalem ayrıca sınıflandırılır.
 #
 # ⚠ ÖLÇÜM BENİ İKİ KEZ YANLIŞ İDDİADAN DÖNDÜRDÜ:
 #   1. İlk kalıbım `$buyStoreError` biçimini (Combine yayıncısı) görmedi
@@ -82,10 +100,10 @@ SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 #   2. `acceptBid`/`rejectBid`/`cancelBid` kanalları da "okunmuyor" çıktı —
 #      doğru, ama hata `onFailure:` ile söyleniyor (ses + haptik + toast).
 #      ⇒ ②. yol (YUKARI TAŞIMA) bu yüzden nöbetin yasasıdır.
-TABAN = 26
+TABAN = 22
 
 # ⚠ KONUŞAN dal sayısı da ölçüldü: 49. Sıfıra düşerse kalıp çürümüştür.
-KONUSAN_TABANI = 30
+KONUSAN_TABANI = 34
 
 # ① ALGILANAN EYLEM + ② YUKARI TAŞIMA
 SESLI = re.compile(
@@ -93,7 +111,14 @@ SESLI = re.compile(
     r"showInAppToast|realizePop|\.alert\(|ErrorSheet|ChartErrorView|"
     r"onFailure\??\(|onError\??\(|completion\(\s*\.failure|"
     r"\bthrow\b|return\s+\.failure|promise\(\s*\.failure|Fail\(\s*error:|"
-    r"handleFailure\(|resume\(\s*throwing:|\.send\(\s*completion:"
+    r"handleFailure\(|resume\(\s*throwing:|\.send\(\s*completion:|"
+    # ④ TİPLİ SONUÇ DÖNDÜRME — 2026-09-15'te ÖLÇÜMLE eklendi.
+    #    `catch { return .unverified }` düşüşü YUTMAZ: çağırana ayırt
+    #    edilebilir bir sonuç verir. İlk sürüm bunu saymıyordu ve 26'lık
+    #    sayıyı ŞİŞİRİYORDU — `IAPManager`in dört dalını ölçerken çıktı.
+    #    ⚠ SINIR: çağıranın o sonuçla NE YAPTIĞINI ölçmez. Ama düşüş artık
+    #      başarıdan AYIRT EDİLEBİLİR; ölçtüğümüz yasa budur.
+    r"return\s+\.\w+"
 )
 
 # ③ Dal içinde bir alana yazma
@@ -237,9 +262,11 @@ def main() -> int:
         return 1
 
     print(f"\n🟢 MANDAL TUTUYOR — sessiz düşüş {len(sessiz)} ≤ {TABAN}")
-    print(f"   ⚠ BU 'SIFIR' DEĞİL: {len(sessiz)} sessiz dal GERÇEKTEN var.")
-    print("     18'i altyapı/taşıyıcı, 8'i okunmayan kanal — ikisi de")
-    print("     ayrı kalem, başlıkta gruplanmış.")
+    print(f"   ⚠ BU 'SIFIR' DEĞİL: {len(sessiz)} sessiz dal GERÇEKTEN var")
+    print("     (14 altyapı/taşıyıcı + 8 okunmayan kanal, başlıkta gruplu).")
+    print("   ⚠ VE BU '22 KUSUR' DA DEĞİL: nöbet DALI ölçer, YÜZEYİ değil.")
+    print("     Dal sessizken yüzey yokluğu dürüstçe anlatıyor olabilir —")
+    print("     paywall tam böyle ölçüldü. Sayı bir ARAŞTIRMA LİSTESİDİR.")
     return 0
 
 

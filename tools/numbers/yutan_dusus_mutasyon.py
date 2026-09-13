@@ -46,11 +46,11 @@ YASALAR = [
      "KIRMIZI", "③ 'görünür dosya' kümesi boşalırsa hiçbir kanal okunmuş sayılmaz"),
 
     ("mandal-gevset",
-     "TABAN = 26", "TABAN = 999",
+     "TABAN = 22", "TABAN = 999",
      "YESIL", "KONTROL: mandal gevşetmek sayıyı gizler — nöbet susar"),
 
     ("konusan-vakumu",
-     "KONUSAN_TABANI = 30", "KONUSAN_TABANI = 9999",
+     "KONUSAN_TABANI = 34", "KONUSAN_TABANI = 9999",
      "KIRMIZI", "vakum: konuşan dal sayısı tabanın altına düşerse kalıp çürümüştür"),
 ]
 
