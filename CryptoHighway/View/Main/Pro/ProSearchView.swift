@@ -40,6 +40,38 @@ struct ProSearchView: View {
         }
     }
 
+    /// Buy/bid hata yönlendirme — `TerminalCaravanView.routePurchaseError`
+    /// AYNASI. Metin gerçekten bakiye hatasıysa InsufficientBalance sheet'i;
+    /// değilse dürüst toast. "Add Funds" CTA'sı YALNIZ gerçek bakiye
+    /// kıtlığında görünür.
+    private func routePurchaseError(_ error: String?) {
+        guard let error, let item = selectedItem else { return }
+        if error.localizedCaseInsensitiveContains("balance")
+            || error.localizedCaseInsensitiveContains("insufficient") {
+            activeSheet = .insufficientBalance(item: item)
+        } else {
+            notifyLedgerRefusal(error, title: AppLocale.t("market.err.trade"))
+        }
+    }
+
+    /// Sessiz başarısızlık yasak: ses + haptik + toast (üç duyu, aynı
+    /// koşuldan). Sheet KAPATILMAZ — oyuncu alanları düzeltip yeniden dener.
+    private func notifyLedgerRefusal(_ error: String?, title: String) {
+        guard let error else { return }
+        SFXManager.shared.playEnhanced(ActionSound.error)
+        HapticManager.fire(.error)
+        NotificationCenter.default.post(
+            name: .showInAppToast,
+            object: nil,
+            userInfo: [
+                "title": title,
+                "message": error,
+                "icon": "exclamationmark.triangle.fill",
+                "color": "FF6467",
+            ]
+        )
+    }
+
     var body: some View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: normalizeHeight(8)) {
@@ -59,15 +91,22 @@ struct ProSearchView: View {
                     .onChange(of: selectedItem) { _, new in
                         if let item = new { activeSheet = .itemDetail(item: item) }
                     }
+                    // 🔴 HATA DÜRÜSTLÜĞÜ (2026-09-15, diriliş bedeli).
+                    //
+                    // ESKİSİ HER HATADA "paran yetmedi" DİYORDU: `error != nil`
+                    // yeterliydi ve bağlantı kopsa da, ürün satılsa da, sunucu
+                    // 500 dönse de oyuncuya **bakiye** sheet'i açılıyordu —
+                    // üstelik içinde "Add Funds" CTA'sıyla. Yani oyuncu para
+                    // hakkında YANLIŞ bir cümle duyup harcamaya yönlendiriliyordu.
+                    //
+                    // Canlı ikizi `TerminalCaravanView` bu kusuru İŞLEV #6'da
+                    // kapatmıştı; ölü ikiz eski hâliyle duruyordu. İKİZ EKRAN
+                    // KURALI: tek yerde kapatılan kusur ikizinde yaşar.
                     .onReceive(storeItemsVM.$buyStoreError) { error in
-                        if error != nil, let item = selectedItem {
-                            activeSheet = .insufficientBalance(item: item)
-                        }
+                        routePurchaseError(error)
                     }
                     .onReceive(storeItemsVM.$bidStoreError) { error in
-                        if error != nil, let item = selectedItem {
-                            activeSheet = .insufficientBalance(item: item)
-                        }
+                        routePurchaseError(error)
                     }
                 case .signal:
                     ForEach(filteredTickers, id: \.symbol) { ticker in
