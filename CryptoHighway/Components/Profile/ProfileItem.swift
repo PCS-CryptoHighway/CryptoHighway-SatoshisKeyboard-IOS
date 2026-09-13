@@ -12,7 +12,19 @@ struct ProfileItem: View {
 
     var itemImageName: String = "Link"
     var itemTitle: String = ""
-    var buttonVisible: Bool = true
+    /// 🔴 VARSAYILAN `false` (2026-09-14, A8 taraması).
+    ///
+    /// Eskiden `true` idi ve bu, kimsenin İSTEMEDİĞİ bir varsayılandı:
+    /// ölçüldü, **18 çağrının 18'i de `false` geçiyor**, ağaçta `true` geçen
+    /// TEK bir çağrı yok. Yani varsayılan, hiçbir çağıranın istemediği hâli
+    /// üretiyordu.
+    ///
+    /// ⚠ NİYE ÖNEMLİ: `onAttach` varsayılanı BOŞ kapanış. Biri `buttonVisible`ı
+    ///   geçmeyi unutsaydı ekrana "Attach" düğmesi düşerdi; o düğme önce
+    ///   `hapticFeedback()` çalıp SONRA hiçbir şey yapmazdı. Bu deponun kendi
+    ///   dersi: *"Ölü bir tuşa his eklemek onu CANLI hissettirir."*
+    ///   Güvenli varsayılan, o kazayı YAPISAL olarak imkânsız kılar.
+    var buttonVisible: Bool = false
     var color: Color = .colorPrimary1
     var onAttach: () -> Void = {}
     var isExpandable: Bool = true
