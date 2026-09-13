@@ -79,13 +79,22 @@ final class UserService {
             itemId: String? = nil,
             bearerToken: String,
             limit: Int,
-            cursor: String? = nil
+            cursor: String? = nil,
+            /// 🔴 SAYFA SINIRINA BAĞLANMAYAN KALEM SORGUSU (2026-09-13).
+            /// Sunucu `?query=alan.yol==deger` biçimini zaten destekliyor
+            /// (`filter-parser.ts` · `singleQueryStringSchema`). Kalıcı
+            /// chrome'un para okuması ilk sayfada ARAMAKLA değil SORMAKLA
+            /// yapılır. Kanıt: tests/item/gold-cipi-nobeti.test.ts (5/5).
+            itemCode: String? = nil
         ) -> AnyPublisher<GetUserItemResponse, APIError> {
             
             // 1. QUERY PARAMS (Ortak)
             var queryItems: [URLQueryItem] = [
                 URLQueryItem(name: "limit", value: String(limit))
             ]
+            if let kod = itemCode, !kod.isEmpty {
+                queryItems.append(URLQueryItem(name: "query", value: "item.itemCode==\(kod)"))
+            }
             if let cursor, !cursor.isEmpty {
                 queryItems.append(URLQueryItem(name: "cursor", value: cursor))
             }

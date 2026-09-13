@@ -251,12 +251,38 @@ final class UserViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
+    /// GOLD bakiyesini getirir — SAYFA SINIRINDAN BAĞIMSIZ.
+    ///
+    /// 🔴 ESKİ HÂL SESSİZ PARA KAYBIYDI (2026-09-13). Burası envanterin İLK
+    ///    SAYFASINI (limit 100) çekip içinde `itemCode == "GOLD"` arıyordu.
+    ///    Sayfa `createdAt DESC` sıralı ve GOLD her hesabın EN ESKİ
+    ///    satırlarından biri ⇒ 100'den çok satırı olan HER oyuncuda GOLD ilk
+    ///    sayfada yoktur. Sonucu `karne/probe/myorders.png`de görüldü: üst
+    ///    şerit "GOLD -" derken aynı ekranın gövdesi "Gold 1,045,368" diyordu.
+    ///
+    /// ⚠ BU BİR SAYI KUSURU DEĞİL PARA YOLU KUSURU: `HeaderGoldCoin.isLowGold`
+    ///   (< 10) `goldItem` nil iken DAİMA false döner ⇒ düşük-Gold çapası ve
+    ///   `pushPurchase(tab:.gold)` yolu envanteri büyük oyuncuda HİÇ
+    ///   ateşlenmiyordu. "Kimse tıklamadı" ile "kod hiç koşmadı" aynı şekle
+    ///   sahipti ([[feedback_vakum_basari]]).
+    ///
+    /// Sunucu filtresi zaten vardı (`?query=item.itemCode==GOLD`); eksik olan
+    /// tek şey onu SORMAKTI. Kanıt: tests/item/gold-cipi-nobeti.test.ts (5/5).
     func fetchGoldItem() {
         if let gold = userItems.first(where: { $0.itemCode == "GOLD" }) {
             goldItem = gold
             return
         }
-        getUserItems()
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
+        UserRepository.shared.fetchUserItemByCode(userId: userId, itemCode: "GOLD")
+            .receive(on: DispatchQueue.main)
+            .sink { _ in
+                // Sessiz başarısızlık: çip "-" kalır. Uydurma sayı basmak,
+                // bilmediğini söylemekten kötüdür.
+            } receiveValue: { [weak self] gold in
+                if let gold { self?.goldItem = gold }
+            }
+            .store(in: &cancellables)
     }
 
     func fetchSingleItem(itemId: String) -> AnyPublisher<UserItem?, Never> {

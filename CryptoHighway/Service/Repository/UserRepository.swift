@@ -72,6 +72,36 @@ final class UserRepository {
     }
 
     // MARK: Fetch User Items (first page: limit=20, cursor=nil)
+    /// TEK KALEMİ KODUYLA getirir — sayfa sınırından BAĞIMSIZ.
+    ///
+    /// 🔴 NİYE AYRI YOL: `fetchUserItemsFirstPage` envanterin ilk sayfasını
+    ///    çeker ve çağıran içinde arar. Sayfa `createdAt DESC` sıralı; GOLD
+    ///    her hesabın EN ESKİ satırlarından biri ⇒ 100'den çok satırı olan
+    ///    oyuncuda ilk sayfada YOKTUR ve üst şerit "-" gösterirdi
+    ///    (`karne/probe/myorders.png`: şeritte "-", gövdede 1,045,368).
+    ///    Kanıt: sunucu tarafında tests/item/gold-cipi-nobeti.test.ts (5/5).
+    ///
+    /// ⚠ LİSTE ÖNBELLEĞİNE DOKUNMAZ: tek satırlık cevap tüm envanterin
+    ///   yerine geçseydi, envanter ekranı tek kaleme düşerdi.
+    func fetchUserItemByCode(
+        userId: String,
+        itemCode: String
+    ) -> AnyPublisher<UserItem?, Error> {
+        SessionManager.shared.accessTokenPublisher
+            .flatMap { token in
+                UserService.shared.getUserItems(
+                    userId: userId,
+                    bearerToken: token,
+                    limit: 1,
+                    cursor: nil,
+                    itemCode: itemCode
+                )
+                .map { $0.data.first { $0.itemCode == itemCode } }
+                .mapError { $0 as Error }
+            }
+            .eraseToAnyPublisher()
+    }
+
     func fetchUserItemsFirstPage(
         userId: String,
         itemId: String? = nil,
