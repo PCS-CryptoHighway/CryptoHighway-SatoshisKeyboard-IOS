@@ -41,7 +41,16 @@ struct CharacterHeroCard: View {
 
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
     private var accent: Color { worn?.accent ?? .brandCyan }
-    private var streak: Int { signalVM.signalProgress?.currentStreak ?? 0 }
+    // 🔴 AYNI EKRAN İKİ ŞEY SÖYLÜYORDU (2026-09-13, karne/probe/activity.png).
+    //    Üst şerit "DAY ONE" yazarken bu kart "🔥 1 DAY" yazıyordu — tek
+    //    karede, birbirinin 60 punto altında. Sebep: şerit `DurustSeri`den
+    //    geçiyordu, bu kart `currentStreak`i HAM okuyordu ve sunucu seriyi
+    //    bir sonraki oyuna kadar sıfırlamadığı için sayaç BAYATTI.
+    //    ⇒ Kural altıncı kez elle yazılmadı; tek yerden okunuyor.
+    private var streak: Int {
+        DurustSeri.gosterilecek(sayac: signalVM.signalProgress?.currentStreak ?? 0,
+                                sonAktifISO: signalVM.signalProgress?.lastActiveDate)
+    }
     private var username: String { authVM.user?.username ?? "" }
     private var p1x: String {
         let raw = userVM.wallet?.p1xBalance ?? "0"

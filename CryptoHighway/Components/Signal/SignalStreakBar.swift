@@ -81,7 +81,11 @@ struct SignalStreakBar: View {
     private var streakPill: some View {
         // ZERO LAW (Doktrin 2. Kural) — "0 day" yerine "DAY ONE"; aynı
         // iki-parçalı kapsül düzeni korunur, sahte gün uydurulmaz.
-        let s = progress.currentStreak
+        // 🔴 KIRIK SERİ SAYI GÖSTERMEZ — kural tek yerde (`DurustSeri`).
+        //    Ham `currentStreak` bayattır: sunucu seriyi bir sonraki oyuna
+        //    kadar sıfırlamaz, yani seri fiilen ölmüşken kapsül "1 day" der.
+        let s = DurustSeri.gosterilecek(sayac: progress.currentStreak,
+                                        sonAktifISO: progress.lastActiveDate)
         return HStack(spacing: normalizeWidth(4)) {
             Text(s > 0 ? "\(s)" : "DAY")
                 .font(.inter(normalize(14), weight: .bold))

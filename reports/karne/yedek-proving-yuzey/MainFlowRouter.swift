@@ -1,0 +1,835 @@
+import Foundation
+import SwiftUI
+
+@MainActor
+final class MainFlowRouter: ObservableObject {
+    // MARK: - Properties
+    @Published var activityPath: [Screen] = []
+    @Published var lfaPath: [Screen] = []
+    @Published var mainPath: [Screen] = []
+    @Published var proPath: [Screen] = []
+    @Published var streakPath: [Screen] = []
+    /// Plan §61 (2026-05-02) — Activity tab eklendi (sol-en-sol). Default
+    /// landing Terminal (.main) — "oyunun merkezi terminal". Önceki default
+    /// `.streak` (LFA hub) ikinci tab olarak kalmaya devam.
+    @Published var activeTab: BottomTab = .main
+    @Published var selectedBottomTab: BottomTab = .main
+    @Published var terminalDeeplink: TerminalTab? = nil
+    /// 2026-07-19 — Identity Lines / reveal kartından Terminal'e pair
+    /// deep-link'i: baseItemCode buraya yazılır, NewTerminalView pairs
+    /// yüklüyse hemen (değilse yüklenince) o pair'i seçer ve temizler.
+    @Published var pendingPairItemCode: String? = nil
+    @Published var selectedTerminalTab: TerminalTab = .store
+    /// Plan §62 (2026-05-02) — Terminal'deyken Terminal tab'a tekrar tap →
+    /// vm.isBuyMode toggle. Counter pattern (her artış bir toggle tetikler).
+    @Published var terminalToggleTradeModeCounter: Int = 0
+    /// Plan §66 (2026-05-02) — Pro'dayken Pro tab'a tekrar tap → selectedCoin
+    /// cycle (BTC → ETH → SOL → BTC). CryptoView onChange handler counter
+    /// her artışında bir sonraki coin'e geçer.
+    @Published var proCoinCycleCounter: Int = 0
+
+    /// 2026-05-04 — Pro tab tap'inde "sayfanın yukarısında değilse yukarı al"
+    /// davranışı. Mevcut cycle (proCoinCycleCounter) işlevi korunur; bu
+    /// counter ek olarak fire eder ve CryptoView ScrollViewReader proxy
+    /// ile "top" anchor'a scroll yapar. Zaten en üstteyse no-op.
+    @Published var proScrollToTopCounter: Int = 0
+
+    /// 2026-05-05 — DailyChallenge'da "Take Today's Position" tuşuna basınca
+    /// bu field set edilip Pro tab'a navigate edilir. CryptoView observe
+    /// ediyor: set olduğunda selectedCoin offer.coin'e atanır, LongShortSheet
+    /// otomatik açılır (side preset = ATTACK→short, REINFORCE→long), sonra
+    /// field nil'e döner. User mevcut LongShortSheet UI'da pozisyonu özgürce
+    /// edit edebilir (size / leverage / side hepsi değiştirilebilir).
+    /// Barbell strategy aktif değilse showBarbellWarning tetiklenir.
+    @Published var proPendingMarketOffer: MarketOffer? = nil
+
+    /// 2026-05-03 — Pro tab seçili iken Main-Navigator Pro tuşunun rengi
+    /// aktif coin'e göre değişir (BTC=orange, ETH=blue, SOL=purple).
+    /// CryptoView selectedCoin'i bu state'e yazar; MainTabView .tint()
+    /// computed property'si activeTab == .pro iken bu değere bakar.
+    @Published var proSelectedCoin: String = "BTC"
+
+    /// 2026-05-03 — Terminal tab seçili iken Main-Navigator Terminal tuşunun
+    /// rengi BUY/SELL moduna göre değişir (BUY=yeşil, SELL=kırmızı).
+    /// NewTerminalView vm.isBuyMode'u bu state'e yazar; MainTabView
+    /// .tint() activeTab == .main iken bu değere bakar.
+    @Published var terminalIsBuyMode: Bool = true
+
+    /// Plan §59 — Page title (sol-üst, Top-Navigator'un YUKARISINDA gösterilir).
+    /// Her sayfa onAppear'da `router.pageTitle = "X"` set eder; navigation
+    /// pop'unda yeni sayfa override eder. Boş ise TopNavigatorBar render etmez.
+    @Published var pageTitle: String = "LFA"
+
+    /// Navigation push anında siyah ekran + back-chevron race condition'ı kapatır.
+    /// GlobalLoadingOverlayHost bu flag'i observe eder → ReaderLoadingView render eder.
+    @Published var isLoadingDestination: Bool = false
+    private var loadingDismissTask: Task<Void, Never>?
+    /// Chrome Dalga 1 — kurulu grace penceresinin oturumu; dismissNavLoading
+    /// nil'ler → gecikmeli perde açılışı iptal olur (perde hiç görünmez).
+    private var curtainArmedSession: Int?
+    /// Her trigger için artan session id; safety-net dispatch'in eski session'a
+    /// ait dismiss'i yeni push'un üstüne bindirmesini engeller.
+    private var loadingSession: Int = 0
+
+    private var activePath: [Screen] {
+        get {
+            switch activeTab {
+            case .activity: return activityPath
+            case .lfa: return lfaPath
+            case .main: return mainPath
+            case .pro: return proPath
+            case .streak: return streakPath
+            }
+        }
+        set {
+            switch activeTab {
+            case .activity: activityPath = newValue
+            case .lfa: lfaPath = newValue
+            case .main: mainPath = newValue
+            case .pro: proPath = newValue
+            case .streak: streakPath = newValue
+            }
+        }
+    }
+
+    // MARK: - Destinations
+    enum Screen: Hashable {
+        case profile(context: PageContext)
+        case accountInfo
+        case wallet
+        case trade
+        case activity   // Side-Navigator'dan push edilen Activity hub
+        case inventory
+        case friends
+        case worldChat
+        /// 1:1 MESAJLAŞMA — Reader'ın listesindeki kapanmamış kalem.
+        /// ⚠ `peerId` ROTADA taşınır: kanal anahtarını SUNUCU kurar, istemci
+        /// yalnız kiminle konuştuğunu bilir.
+        case directMessage(peerId: String, peerUsername: String)
+        /// DM GELEN KUTUSU — "kim bana yazdı".
+        case dmInbox
+        /// CLASH LOBİSİ — kuyruk · aktif maçlar · sıralama (M4f).
+        case clashLobby
+        /// CLASH MAÇI. ⚠ Yalnız `id` taşınır: tahtanın tamamı SUNUCUDAN
+        /// okunur. Rotada durum taşısaydım, geri gelen oyuncu BAYAT bir
+        /// tahta görürdü ve sunucunun gerçeğiyle ayrışırdı.
+        case clashMatch(id: String)
+        /// MINERIFT — co-op derinlik koşusu (M5f).
+        case rift
+        case settings
+        case leaderBoard(context: PageContext)
+        case maintenance(title: String?, description: String?)
+        case notifications
+        case signal
+        case lfa
+        case history
+        case historyDetail(params: HistoryDetailParams)
+        case pnlAnalysis
+        case notificationsSettings
+        case graphicsSettings
+        case chooseLanguage
+        case updatePassword
+        case privacyPolicy
+        case termsOfUse
+        case terminalCaravan
+        case lfaPlay
+        case quantumForge
+        /// GÜN DEFTERİ — bugün harcanan her hak, dört katmanda (21.7).
+        case dayLedger
+        /// KAYIT SALONU — düşüşlerinin dosyası, deseni ve seansı (21.8).
+        case recordHall
+        /// KAZANIM DOLABI — her kapısı camdan, kilitli karo da anahtarını yazar (21.11).
+        case kazanimDolabi
+        /// SEFER — oynanmayan varlık sahadan ÇEKİLEREK getiri üretir (21.13).
+        case sefer
+        case huntLedger
+        /// SINANMA DEFTERİ — gösterilen oran ile yaşanan oran yan yana (21.27).
+        case provingLedger
+        case coinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil)
+        case purchase(tab: PurchaseTab = .subscriptions)
+        case lfaCoreSettings
+        case lfaLaser   // Side-Navigator → Try-Train → passive income hub (memory glossary_lfa.md)
+        case cryptoEquipment   // Activity > CryptoHighway slot → push (eski sheet `CryptoMarketEquipSection` yerine)
+        case streakHub   // Plan §63 (2026-05-02) — LFA tab artık LFAGame; StreakHubView'a erişim Side-Navigator push'tan
+        case tutorials  // Side-Navigator → Help → centralized tutorial hub
+        case dailyChallenge   // Side-Navigator → Daily → Plan §16.3 modifier rotator
+        case achievements     // Side-Navigator + Profile → milestone wall (client-side computed)
+        case subscriptionStatus
+        /// 🏯 THE DŌJŌ — kimliğin kendi odası (vizyon #17, 2026-08-25).
+        /// Kimlik bir profil satırıydı; artık GİDİLEN bir yer.
+        case dojoHome
+        case showcaseManagement
+        case userStats
+        case rewards
+        /// 🥇 KAZANIM SİCİLİ — Profile → kalıcı raf (üç kazanım kanalı).
+        /// Rota DOĞUMDA atandı ([[feedback_route_at_birth]]): yüzey ilk
+        /// commit'inde ulaşılabilir, `= true` sabitine park EDİLMEDİ.
+        case kazanimSicili
+        case kanitKozmetikleri
+        case highwayPass       // FAZ-3 — Season/Battle Pass otoban ekranı
+        case liveEvents        // FAZ-4 — Live Events takvim
+        case liveEventDetail(code: String) // FAZ-4 — event detay + leaderboard
+        case vipStatus         // FAZ-5 — VIP Hub / durum
+        case orderHub          // Community — Doctrine Orders aidiyet salonu
+        case myOrders          // EMİRLERİM — oyuncunun varlığını KİLİTLEYEN açık emirler
+        case gamesHub          // Faz A — Activity > GAME MODULES → üç oyun vitrini
+        case fightArenaGate    // Faz A — DŌJŌ giriş (kata merdiveni + Stance Chamber)
+        case stanceChamber     // Faz A — duruş vitrini (MLBB skin-preview damarı)
+    }
+
+    // MARK: - Navigation Loading Overlay
+    //
+    // CHROME DALGA 1 (build 232) — PERDE ARTIK ŞARTLI.
+    //
+    // Eski hâl: HER push'ta perde (tam ekran Matrix Rain) KOŞULSUZ 450ms
+    // gösteriliyordu — 46 rota × her geçiş. Ekran çoktan hazırken bile perde
+    // duruyordu: oyunun en büyük takılma kaynağı ve DÜRÜST ihlali (hiçbir
+    // şey yüklenmiyorken yükleme göstergesi). TopNavigatorBar'ın perdeyi
+    // elle bastırması (dismissNavLoading çağrısı) yamaydı; kural buydu.
+    //
+    // Yeni hâl: perde hemen AÇILMAZ — 120ms grace penceresi kurulur. Hedef
+    // ekran bu pencerede hazır sinyali verirse (PageTitleModifier.onAppear →
+    // dismissNavLoading; 46 rotanın tamamını tek satır kurtarır) perde HİÇ
+    // görünmez. 120ms altındaki perde zaten "geçiş" değil TİTREMEdir (HIG
+    // hareket tabanı 100ms). Gerçekten bekleyenler (IAP/HighwayPass/
+    // LiveEvents) extendLoading ile perdeyi KENDİLERİ çağırır — perde artık
+    // geçiş süsü değil BEKLEME göstergesidir.
+    /// Telemetri için KISA ve GÜVENLİ ekran adı.
+    ///
+    /// 🔴 İlk yazım `String(describing:)` çıktısını ham gönderiyordu ve alan
+    /// hiç ulaşmadı (2026-08-24, canlı ölçümle yakalandı). Sebep:
+    /// `FunnelTelemetry` her prop'u `AuthTelemetry.acceptToken`dan geçirir —
+    /// yalnız `[a-zA-Z0-9._-:]`, en fazla 32 karakter. `Screen` enum'ının
+    /// betimlemesi `profile(context: CryptoHighway.PageContext.main)` gibi
+    /// BOŞLUK ve PARANTEZ taşır; kapı onu **sessizce düşürür** (kırpmaz,
+    /// hata vermez — çift hiç yazılmaz).
+    ///
+    /// Ders: bir alanı GÖNDERMEK, karşı tarafın onu KABUL ETTİĞİ anlamına
+    /// gelmez. Kapıdan geçebilen bir ad burada üretilir.
+    static func perfEkranAdi(_ ekran: Screen?) -> String {
+        guard let ekran else { return "kok" }
+        let ham = String(describing: ekran)
+        // Parantezden önceki kısım = case adı. Kalanı ayrıştırmaya gerek yok:
+        // hitch'in adresi için ekran KİMLİĞİ yeter, parametreleri değil.
+        let bas = ham.prefix(while: { $0.isLetter || $0.isNumber || $0 == "_" })
+        let ad = bas.isEmpty ? "bilinmeyen" : String(bas)
+        return String(ad.prefix(24))
+    }
+
+    func triggerNavLoading(durationMs: Int = 450) {
+        // 🔴 ÖLÇÜM KÖPRÜSÜ — hitch NEREDE oluyor?
+        //
+        // Release ölçümü geldi ve KAPI-1 kapalı çıktı (min fps medyan 97,
+        // hitch medyan 62,7 ms/s — eşiğin 12 katı). Ama "nerede" sorusunun
+        // cevabı YOKTU: `perf_sample` hangi ekranda alındığını söylemiyordu.
+        // Ölçüm, sebebi göstermiyorsa yalnız bir alarmdır.
+        //
+        // Ekran adı burada YAZILIR (rota başına bir kez — düşük frekans) ve
+        // `FpsTracker` örnek gönderirken OKUR. Sıcak yolda ne gözlem ne
+        // yazma var; `PulseLedger.persistTabBadge` emsali.
+        UserDefaults.standard.set(Self.perfEkranAdi(activePath.last), forKey: "perf.ekran")
+
+        // 🔴 120 Hz TALEBİ — 46 push rotasının ORTAK yolu burasıdır.
+        // Ölçüldü (2026-08-24): oyunun 558 SwiftUI animasyonundan hiçbiri
+        // yüksek kare hızı TALEP etmiyordu; `preferredFrameRateRange` yalnız
+        // FPS HUD'unda geçiyordu. iPhone'da sistem otomatik kare-pacing
+        // yapmaz — istenmeyen hız verilmez. Tek satır, bütün geçişler.
+        FrameRatePump.iste(Double(durationMs) / 1000.0 + 0.2)
+        loadingDismissTask?.cancel()
+        loadingSession += 1
+        let mySession = loadingSession
+        // Ses/haptik ANINDA kalır — dokunuşa cevap hissi perdeye bağlı değil.
+        SFXManager.shared.play(.tap, haptic: .light)
+        curtainArmedSession = mySession
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(120)) { [weak self] in
+            guard let self, self.curtainArmedSession == mySession else { return }
+            self.showCurtainNow(durationMs: durationMs, session: mySession)
+        }
+    }
+
+    /// Perdeyi GERÇEKTEN aç (grace penceresi doldu ya da destination bilerek
+    /// bekletiyor). Otomatik sönüş + hard-cap emniyeti aynen korunur.
+    private func showCurtainNow(durationMs: Int, session: Int) {
+        isLoadingDestination = true
+        loadingDismissTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(durationMs) * 1_000_000)
+            guard !Task.isCancelled else { return }
+            isLoadingDestination = false
+        }
+        // Safety net — Task scheduler MainActor bloke olduğunda dismiss kuyruğa
+        // alınamayabilir. Bağımsız main-queue dispatch ile en geç hard-cap'te
+        // overlay zorla kapanır. session check'i, bu arada yeni bir push
+        // başlamışsa onun overlay'ine dokunmamayı garanti eder.
+        let capMs = max(durationMs + 1000, 1500)
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(capMs)) { [weak self] in
+            guard let self, self.loadingSession == session else { return }
+            self.isLoadingDestination = false
+        }
+    }
+
+    /// Destination view'ın kendi async fetch'i için loading perdesi ister.
+    /// Örn. PurchaseScreen IAP ürünlerini yüklerken çağırır. GRACE YOK —
+    /// çağıran GERÇEKTEN beklediğini beyan ediyor; perde anında açılır
+    /// (dürüst bekleme göstergesi).
+    /// 🗄 C-20 MÜHÜRÜ (2026-08-14) — SAYIM YAPILDI: 0 çağrı. Chrome Dalga
+    /// 1'in perde sözleşmesi (120ms grace + PageTitleModifier.onAppear
+    /// dismiss) gerçekten bekleyen rotaları da kapsıyor: ekran iskeleti
+    /// göründüğü an perde iner, içerik kendi yüzeyinde yüklenir. Bu API
+    /// gelecekte "iskeletsiz uzun bekleme" çıkarsa diye SİLİNMEDİ
+    /// (feedback_transform_dont_delete); yeni çağrı eklenmeden önce bu
+    /// mühür okunmalı.
+    func extendLoading(durationMs: Int = 600) {
+        loadingDismissTask?.cancel()
+        loadingSession += 1
+        curtainArmedSession = nil
+        showCurtainNow(durationMs: durationMs, session: loadingSession)
+    }
+
+    /// Destination hazır sinyali — PageTitleModifier.onAppear her rotada
+    /// çağırır: kurulmuş grace penceresi varsa iptal (perde hiç açılmaz),
+    /// açık perde varsa kapanır.
+    func dismissNavLoading() {
+        curtainArmedSession = nil
+        loadingDismissTask?.cancel()
+        isLoadingDestination = false
+    }
+
+    // MARK: - Navigation Actions
+    func pushProfile(context: PageContext) {
+        if activePath.last == .profile(context: context) {
+            return
+        }
+        triggerNavLoading()
+        activePath.append(.profile(context: context))
+    }
+
+    func pushAccountInfo() {
+        triggerNavLoading()
+        activePath.append(.accountInfo)
+    }
+
+    func pushTrade() {
+        triggerNavLoading()
+        activePath.append(.trade)
+    }
+
+    /// 🔴 ACTIVITY'NİN TEK EVİ VAR — ikinci canlı örnek uygulamayı KAPATIYORDU.
+    ///
+    /// KANIT (gerçek telefon, `devicectl --console`):
+    ///   `AmbientBreath.swift:75: Assertion failed:
+    ///    'activity.heroRing' ekranında İKİNCİ sürücü` → `signal 5`
+    ///
+    /// ZİNCİR: `CharacterHeroCard`ın (ActivityView'ın tek çağrı yeri) ambient
+    /// sürücüsü ekran başına TEK olmak zorunda (Dalga 4 kuralı, `755d354`,
+    /// 2026-08-09). Ama Activity her sekmenin KENDİ yığınına push
+    /// edilebiliyordu ve `TabView` tüm sekme yığınlarını CANLI TUTAR:
+    ///   · LFA'da çift-tık → `streakPath`e Activity
+    ///   · Terminal'e geç → yan menü → `mainPath`e İKİNCİ Activity
+    /// İki `ActivityView` aynı anda monteli → sayaç 2 → assert → kapanma.
+    /// Sekme değişiminde çağrılan `popToRoot()` de bunu KURTARMIYOR: o,
+    /// `activeTab` yeni değere yazıldıktan SONRA koştuğu için YENİ sekmenin
+    /// yığınını temizliyor, eskisindeki Activity hayatta kalıyor.
+    ///
+    /// DÜZELTME: push etmeden önce Activity TÜM yığınlardan sökülür. Yan
+    /// kazanç: Activity'nin içinden bir yere gidip (örn. Wallet) sonra yan
+    /// menüden tekrar Activity'ye basmak artık üst üste ikinci kopya
+    /// yığmıyor, o sayfaya GERİ DÖNÜYOR.
+    ///
+    /// ⚠ Bu düzeltme navigatör anatomisine DOKUNMAZ — 3 sekme aynen kalır.
+    func pushActivity() {
+        if activePath.last == .activity { return }
+        stripActivityFromAllStacks()
+        triggerNavLoading()
+        activePath.append(.activity)
+    }
+
+    /// Her yığında `.activity` görülen ilk yerden İTİBAREN keser (o ekranın
+    /// üstündeki sayfalara Activity üzerinden gidilmişti; onlar da gider).
+    private func stripActivityFromAllStacks() {
+        func strip(_ path: [Screen]) -> [Screen] {
+            guard let ix = path.firstIndex(of: .activity) else { return path }
+            return Array(path.prefix(ix))
+        }
+        activityPath = strip(activityPath)
+        lfaPath = strip(lfaPath)
+        mainPath = strip(mainPath)
+        proPath = strip(proPath)
+        streakPath = strip(streakPath)
+    }
+
+    func pushWallet() {
+        if activePath.last == .wallet {
+            return
+        }
+        triggerNavLoading()
+        activePath.append(.wallet)
+    }
+
+    func pushInventory() {
+        if activePath.last == .inventory {
+            return
+        }
+        triggerNavLoading()
+        activePath.append(.inventory)
+    }
+
+    func pushFriends() {
+        triggerNavLoading()
+        activePath.append(.friends)
+    }
+
+    /// DÜNYA SOHBETİ (M2, 2026-08-27).
+    /// ⚠ App Store 1.2: bu yüzey rapor+engelle olmadan AÇILAMAZ; ikisi de
+    /// `WorldChatView` içinde, her mesajın iki dokunuş ötesinde.
+    func pushWorldChat() {
+        if activePath.last == .worldChat { return }
+        triggerNavLoading()
+        activePath.append(.worldChat)
+    }
+
+    /// 1:1 MESAJLAŞMA (M2c, 2026-08-27).
+    /// ⚠ App Store 1.2: bu yüzey de rapor+engelle taşır — dünya sohbetiyle
+    /// AYNI moderasyon dili, ikinci bir kalıp doğmaz.
+    func pushDirectMessage(peerId: String, peerUsername: String) {
+        // ⚠ Aynı kişiye ikinci kez push YOK: yığında iki aynı sohbet,
+        // geri tuşunu anlamsız kılar.
+        if case let .directMessage(mevcut, _) = activePath.last, mevcut == peerId { return }
+        triggerNavLoading()
+        activePath.append(.directMessage(peerId: peerId, peerUsername: peerUsername))
+    }
+
+    /// MINERIFT (M5f, 2026-08-28) — co-op derinlik koşusu.
+    func pushRift() {
+        if activePath.last == .rift { return }
+        triggerNavLoading()
+        activePath.append(.rift)
+    }
+
+    /// CLASH LOBİSİ (M4f, 2026-08-27).
+    func pushClashLobby() {
+        if activePath.last == .clashLobby { return }
+        triggerNavLoading()
+        activePath.append(.clashLobby)
+    }
+
+    /// CLASH MAÇI. Aynı maça ikinci kez push YOK — yığında iki aynı tahta,
+    /// geri tuşunu anlamsız kılar (DM emsali).
+    func pushClashMatch(id: String) {
+        if case let .clashMatch(mevcut) = activePath.last, mevcut == id { return }
+        triggerNavLoading()
+        activePath.append(.clashMatch(id: id))
+    }
+
+    /// DM GELEN KUTUSU (M2c, 2026-08-27) — mesajın GELDİĞİNİ görebilme yolu.
+    func pushDmInbox() {
+        if activePath.last == .dmInbox { return }
+        triggerNavLoading()
+        activePath.append(.dmInbox)
+    }
+
+    func pushSettings() {
+        triggerNavLoading()
+        activePath.append(.settings)
+    }
+
+    func pushLeaderBoard(context: PageContext) {
+        triggerNavLoading()
+        activePath.append(.leaderBoard(context: context))
+    }
+
+    // ═══ SİLİNDİ: `pushMaintenance(title:description:)` — 2026-08-22 ═══════
+    // KUSUR: 47 rota sarmalayıcısından biriydi ve HİÇBİR ÇAĞIRANI YOKTU.
+    // Swift, kullanılmayan `internal` bir metot için UYARI ÜRETMEZ; bu yüzden
+    // sessizce duruyor ve sonraki okuyucuya "demek ki bu ekrana push ile
+    // gidiliyor" dedirten YANLIŞ bir emsal oluşturuyordu. Adı depoda tek bir
+    // yerde daha geçiyordu: `AppCoordinator.swift` içinde bir YORUM — üstelik
+    // bu yolu REDDEDEN cümlenin içinde.
+    //
+    // NEDEN GERİ GELMEMELİ: bakım/duvar ekranı push ile açılırsa "Try again"
+    // `pop()` çağırır ve geri jesti de açık kalır — zorla-güncelleme duvarı
+    // tek dokunuşla aşılırdı. Gerekçenin tamamı `AppCoordinator.swift` SEMBOL
+    // `showForceUpdateGate()` üstündeki yorum bloğundadır.
+    //
+    // EKRAN ÖLÜ DEĞİL, ölü olan ROTAYDI: `MaintenanceView` iki canlı yoldan
+    // KÖK DEĞİŞTİRİLEREK açılıyor — `AppCoordinator.swift` SEMBOL
+    // `showForceUpdateGate()` ve SEMBOL `showNoInternetView()`.
+    //
+    // ⚠ ARTAKALAN: `Screen` SEMBOL `case maintenance` ve aşağıdaki
+    // `case .maintenance` render dalı DURUYOR, ama artık onu inşa eden hiçbir
+    // çağrı yok. Kapsam kararıyla bu turda bırakıldı; nöbet
+    // `tools/numbers/olu_rota_guard.py` yalnız `push*` sarmalayıcılarını ölçer.
+
+    func pushNotificationsScreen() {
+        triggerNavLoading()
+        activePath.append(.notifications)
+    }
+
+    func pushSignal() {
+        triggerNavLoading()
+        activePath.append(.signal)
+    }
+
+    func pushLFA() {
+        triggerNavLoading()
+        activePath.append(.lfa)
+    }
+
+    func pushLFAPlay() {
+        triggerNavLoading()
+        activePath.append(.lfaPlay)
+    }
+
+    func pushHistoryView() {
+        triggerNavLoading()
+        activePath.append(.history)
+    }
+
+    func pushHistoryDetailView(params: HistoryDetailParams){
+        triggerNavLoading()
+        activePath.append(.historyDetail(params: params))
+    }
+
+    func pushPnlAnalysisView() {
+        triggerNavLoading()
+        activePath.append(.pnlAnalysis)
+    }
+
+    func pushNotificationsSettings(){
+        triggerNavLoading()
+        activePath.append(.notificationsSettings)
+    }
+
+    func pushGraphicsSettings(){
+        triggerNavLoading()
+        activePath.append(.graphicsSettings)
+    }
+
+    func pushChooseLanguage(){
+        triggerNavLoading()
+        activePath.append(.chooseLanguage)
+    }
+
+    func pushUpdatePassword(){
+        triggerNavLoading()
+        activePath.append(.updatePassword)
+    }
+
+    func pushPrivacyPolicy(){
+        triggerNavLoading()
+        activePath.append(.privacyPolicy)
+    }
+
+    func pushTermsOfUse(){
+        triggerNavLoading()
+        activePath.append(.termsOfUse)
+    }
+
+    func pushTerminalCaravan(){
+        triggerNavLoading()
+        activePath.append(.terminalCaravan)
+    }
+
+    func pushQuantumForge() {
+        triggerNavLoading()
+        activePath.append(.quantumForge)
+    }
+
+    /// GÜN DEFTERİ — Profile › DAY LEDGER. İki dokunuş (UX sözleşmesi).
+    func pushDayLedger() {
+        triggerNavLoading()
+        activePath.append(.dayLedger)
+    }
+
+    /// KAYIT SALONU — Profile › THE RECORD HALL. İki dokunuş.
+    func pushRecordHall() {
+        triggerNavLoading()
+        activePath.append(.recordHall)
+    }
+
+    /// KAZANIM DOLABI — Profile › THE PROOF LOCKER. İki dokunuş.
+    func pushKazanimDolabi() {
+        triggerNavLoading()
+        activePath.append(.kazanimDolabi)
+    }
+
+    /// SEFER — Profile › THE OUTBOUND. İki dokunuş.
+    func pushSefer() {
+        triggerNavLoading()
+        activePath.append(.sefer)
+    }
+
+    /// THE HUNT (AV DEFTERİ) — ulaşamadığın şeyi İŞARETLERSİN ve
+    /// kazanılmış teslim noktasında havuz o işarete yaslanır.
+    func pushHuntLedger() {
+        triggerNavLoading()
+        activePath.append(.huntLedger)
+    }
+
+    /// THE PROVING (SINANMA DEFTERİ) — "%25 dendi, kırk denemede yedisi tuttu."
+    /// Oyunun kendi dürüstlüğünü sınadığı yer; satılan hiçbir şey yoktur.
+    func pushProvingLedger() {
+        triggerNavLoading()
+        activePath.append(.provingLedger)
+    }
+
+    func pushPurchase(tab: PurchaseTab = .subscriptions) {
+        triggerNavLoading()
+        activePath.append(.purchase(tab: tab))
+    }
+
+    func pushLFACoreSettings() {
+        triggerNavLoading()
+        activePath.append(.lfaCoreSettings)
+    }
+
+    func pushLFALaser() {
+        triggerNavLoading()
+        activePath.append(.lfaLaser)
+    }
+
+    func pushCryptoEquipment() {
+        triggerNavLoading()
+        activePath.append(.cryptoEquipment)
+    }
+
+    func pushStreakHub() {
+        triggerNavLoading()
+        activePath.append(.streakHub)
+    }
+
+    func pushTutorials() {
+        triggerNavLoading()
+        activePath.append(.tutorials)
+    }
+
+    func pushDailyChallenge() {
+        triggerNavLoading()
+        activePath.append(.dailyChallenge)
+    }
+
+    func pushAchievements() {
+        triggerNavLoading()
+        activePath.append(.achievements)
+    }
+
+    func pushSubscriptionStatus() {
+        triggerNavLoading()
+        activePath.append(.subscriptionStatus)
+    }
+
+    func pushShowcaseManagement() {
+        triggerNavLoading()
+        activePath.append(.showcaseManagement)
+    }
+
+    /// 🏯 Kimlik odası. `route` DOĞUMDA atandı ([[feedback_route_at_birth]]):
+    /// yüzey kendi rotasıyla birlikte doğuyor, sonradan bağlanmıyor.
+    func pushDojoHome() {
+        triggerNavLoading()
+        activePath.append(.dojoHome)
+    }
+
+    func pushUserStats() {
+        triggerNavLoading()
+        activePath.append(.userStats)
+    }
+
+    func pushRewards() {
+        triggerNavLoading()
+        activePath.append(.rewards)
+    }
+
+    func pushKazanimSicili() {
+        triggerNavLoading()
+        activePath.append(.kazanimSicili)
+    }
+
+    /// KANIT KOZMETİKLERİ — üç raf (yaldız · mühür · dövme izi), satılmaz.
+    func pushKanitKozmetikleri() {
+        triggerNavLoading()
+        activePath.append(.kanitKozmetikleri)
+    }
+
+    func pushGamesHub() {
+        triggerNavLoading()
+        activePath.append(.gamesHub)
+    }
+
+    func pushHighwayPass() {
+        triggerNavLoading()
+        activePath.append(.highwayPass)
+    }
+
+    func pushLiveEvents() {
+        triggerNavLoading()
+        activePath.append(.liveEvents)
+    }
+
+    func pushLiveEventDetail(code: String) {
+        triggerNavLoading()
+        activePath.append(.liveEventDetail(code: code))
+    }
+
+    func pushVipStatus() {
+        triggerNavLoading()
+        activePath.append(.vipStatus)
+    }
+
+    /// EMİRLERİM — kilitli P1X/item'ın tek ulaşılabilir yüzeyi (2026-08-17).
+    /// Bid ekranı (`Trade.swift`) `Profile.swift:125-129` kararıyla ölü koda
+    /// düşmüştü; bu rota o boşluğun yerine geçer.
+    func pushMyOrders() {
+        if activePath.last == .myOrders { return }
+        triggerNavLoading()
+        activePath.append(.myOrders)
+    }
+
+    func pushOrderHub() {
+        // Denetim fix — dedup guard (standart desen): Convergence-victory
+        // "ENTER THE HALL" CTA'sı Hub zaten üstteyken çift push yapmasın.
+        if activePath.last == .orderHub { return }
+        triggerNavLoading()
+        activePath.append(.orderHub)
+    }
+
+    func pushFightArenaGate() {
+        triggerNavLoading()
+        activePath.append(.fightArenaGate)
+    }
+
+    func pushStanceChamber() {
+        triggerNavLoading()
+        activePath.append(.stanceChamber)
+    }
+
+    func pushCoinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil) {
+        triggerNavLoading()
+        activePath.append(.coinDetail(symbol: symbol, pairId: pairId, itemId: itemId))
+    }
+
+    func pop() {
+        if !activePath.isEmpty {
+            activePath.removeLast()
+        }
+    }
+
+    func popToRoot() {
+        activePath.removeAll()
+    }
+
+    func navigateToTerminal(_ tab: TerminalTab) {
+        mainPath.removeAll()
+        DispatchQueue.main.async {
+            self.selectedBottomTab = .main
+            self.activeTab = .main
+            self.terminalDeeplink = tab
+        }
+    }
+
+    // MARK: - View Builder
+    @ViewBuilder
+    func destinationView(for screen: Screen) -> some View {
+        Group {
+            switch screen {
+            case .profile(let context): Profile(context: context)
+            case .accountInfo: AccountInfo()
+            case .wallet: Wallet()
+            case .trade: Trade()
+            case .activity: ActivityView()
+            case .inventory: Inventory().zoomVarisi(ZoomYeri.inventory)   // 26.6 — Profil kartından zoom
+            case .friends: Friends()
+            case .worldChat: WorldChatView()
+            case let .directMessage(peerId, peerUsername):
+                DirectMessageView(peerId: peerId, peerUsername: peerUsername)
+            case .dmInbox: DmInboxView()
+            case .clashLobby: ClashLobbyView()
+            case .rift: RiftView()
+            case let .clashMatch(id): ClashMatchView(clashId: id)
+            case .settings: Settings()
+            case .leaderBoard(let context): LeaderBoard(context: context).zoomVarisi(ZoomYeri.leaderBoard)   // 26.6 — skor başlığından zoom
+            case .maintenance(let title, let description):
+                // N-11 (2026-08-11): `onRetry` verilmediği için `MaintenanceView`
+                // SEMBOL `if onRetry != nil` dalına hiç girmiyordu → ÇIKMAZ
+                // EKRAN, tek çıkış geri jesti. Emsal: `AppCoordinator.swift`
+                // SEMBOL `showNoInternetView()` (`retryAfterNoInternet` bağlar).
+                // Burada "yeniden dene" = ekrandan çık; router'a itilen bakım
+                // ekranının arkasında zaten canlı bir yığın var.
+                //
+                // ⚠ 2026-08-22: bu dalı İNŞA EDEN kimse kalmadı —
+                // `pushMaintenance` silindi (yukarıdaki SİLİNDİ notu). Dal
+                // bilerek bırakıldı; rotayı yeniden açan olursa sözleşme hazır.
+                let retry: (@escaping (Bool) -> Void) -> Void = { [weak self] done in
+                    self?.pop()
+                    done(true)
+                }
+                if let title, let description {
+                    MaintenanceView(title: title, description: description, onRetry: retry)
+                } else {
+                    MaintenanceView(onRetry: retry)
+                }
+            case .notifications: Notifications()
+            // 2026-08-11 — ÖLÜ KONTROL KAPANDI. `onOpenMarket` BOŞ closure
+            // geçiliyordu ve `Signal.swift:159` onu `SignalPositionsList`in
+            // `onTapPosition`ına bağlıyor: yani ekrandaki AÇIK POZİSYONA
+            // dokunmak hiçbir şey yapmıyordu. Dokunulabilir görünen ama
+            // dokununca susan kontrol, oyuncuya "uygulama bozuk" dedirtir.
+            //
+            // Bu ekranın tek girişi sunucu push'u (`/signals` — üç şablon:
+            // signal_created / signal_updated / signal_executed). Yani
+            // oyuncu buraya BİLDİRİMLE geliyor, pozisyonuna dokunuyor ve
+            // hiçbir yere gidemiyor. Pozisyonun evi Terminal'dir.
+            case .signal: Signal(onOpenMarket: { [weak self] in
+                self?.navigateToTerminal(.signal)
+            })
+            case .lfa: LFAPlayView()
+            case .lfaPlay: LFAPlayView()
+            case .history: HistoryView()
+            case .historyDetail(let params): HistoryDetailView(params: params)
+            case .pnlAnalysis: PnlAnalysisView()
+            case .notificationsSettings: NotificationsSettingsView()
+            case .graphicsSettings: GraphicsSettingsView()
+            case .chooseLanguage: ChooseLanguageView()
+            case .updatePassword: UpdatePasswordView()
+            case .privacyPolicy: PrivacyPolicySheet()
+            case .termsOfUse: TermsOfUseSheet()
+            case .terminalCaravan: TerminalCaravanView()
+            case .quantumForge: QuantumForgeView()
+            case .dayLedger: DayLedgerView()
+            case .recordHall: RecordHallView()
+            case .kazanimDolabi: KazanimDolabiView()
+            case .sefer: SeferView()
+            case .huntLedger: HuntLedgerView()
+            case .provingLedger: ProvingLedgerView()
+            case .coinDetail(let symbol, let pairId, let itemId):
+                CoinDetailView(symbol: symbol, pairId: pairId, itemId: itemId)
+                    .zoomVarisi(ZoomYeri.coin(symbol))   // 26.6 — Terminal kartından zoom
+            case .purchase(let tab): PurchaseScreen(selectedTab: tab)
+            case .lfaCoreSettings: LFAGame()
+            case .lfaLaser: LFALaserView()
+            case .cryptoEquipment: CryptoEquipmentView()
+            case .streakHub: StreakHubView()
+            case .tutorials: TutorialHubView()
+            case .dailyChallenge: DailyChallengeView()
+            case .achievements: AchievementsView()
+            case .subscriptionStatus: SubscriptionStatus()
+            case .dojoHome: DojoHomeView()
+            case .showcaseManagement: ShowcaseManagement()
+            case .userStats: UserStats()
+            case .rewards: RewardsView()
+            case .kazanimSicili: KazanimSiciliView()
+            case .kanitKozmetikleri: KanitKozmetikleriView()
+            case .highwayPass: HighwayPassView()
+            case .liveEvents: LiveEventCalendarView()
+            case .liveEventDetail(let code): LiveEventDetailView(code: code)
+            case .vipStatus: VIPStatusView()
+            case .orderHub: OrderHubView()
+            case .myOrders: MyOrdersView()
+            case .gamesHub: GamesHubView()
+            case .fightArenaGate: DojoGateView()
+            case .stanceChamber: StanceChamberView()
+            }
+        }
+        .navigationBarBackButtonHidden()
+        .interactiveDismissDisabled(false)
+    }
+}

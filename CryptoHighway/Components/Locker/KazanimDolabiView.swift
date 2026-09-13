@@ -62,7 +62,20 @@ struct KazanimDolabiView: View {
 
     private var karolar: [DolapKarosu] {
         KazanimDolabi.dolap(
-            seri: signalVM.signalProgress?.currentStreak ?? 0,
+            // 🔴 KAZANILAN GERİ ALINMAZ (2026-09-13). Burası `currentStreak`i
+            //    okuyordu: 7 günlük seriyi TAMAMLAMIŞ bir oyuncunun serisi
+            //    kırılınca 3. ve 7. gün NÖBET karoları KAZANILMIŞ'tan
+            //    KİLİTLİ'ye düşüyordu — dolabın kanıt sayacı da ("3 / 12")
+            //    onunla birlikte geriliyordu. Dolap bir DURUM panosu değil
+            //    bir KANIT defteridir.
+            //    Sunucu bu kuralı zaten yazmış: basamak mührü
+            //    `reach = max(longestStreak, newStreak)` ile atılır ve
+            //    `@@unique` sayesinde ÖMÜRDE BİR KEZ — "kırılma işareti
+            //    silmez, tekrar da açmaz" (mission.progress.service.ts).
+            //    Ekran o ölçüyü kullanmıyordu; artık kullanıyor.
+            //    (`longestStreak` sunucuda `max(...)` ile yazılır, yani
+            //     daima ≥ `currentStreak`; ayrıca max almak gereksiz.)
+            seri: signalVM.signalProgress?.longestStreak ?? 0,
             basamaklar: StreakTier.milestones,
             sezonSatirlari: sezonSatirlari,
             xpPerTier: seasonVM.home?.season?.xpPerTier ?? 0,

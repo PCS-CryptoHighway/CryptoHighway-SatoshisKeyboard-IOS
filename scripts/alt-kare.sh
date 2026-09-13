@@ -59,6 +59,11 @@ else
   [ -n "$SIM" ] || { echo "🔴 booted simülatör YOK. CHW_SIM=<udid> ver."; exit 1; }
 fi
 
+# TAZELİK KAPISI — bu betik de DERLEMEZ; kare eski ikiliyi gösterebilirdi.
+# shellcheck source=scripts/tazelik-kapisi.sh
+. "$KOK/scripts/tazelik-kapisi.sh"
+tazelik_kapisi "$SIM" "$BUNDLE" "$KOK" || exit 1
+
 [ -f "$KOK/.sim-token" ] || { echo "🔴 .sim-token yok — önce scripts/sim-probe.sh koş."; exit 1; }
 TOK="$(cat "$KOK/.sim-token")"   # ⚠ DEĞER BASILMAZ
 

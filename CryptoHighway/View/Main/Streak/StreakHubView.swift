@@ -672,7 +672,14 @@ struct StreakHubView: View {
         // kendi rekorunu kırmana kaç gün kaldı.
         let longest = signalVM.signalProgress?.longestStreak ?? 0
         let plays = signalVM.signalProgress?.totalExecutions ?? 0
-        let current = signalVM.signalProgress?.currentStreak ?? 0
+        // 🔴 KIRIK SERİDE "REKORDASIN" DEMEK (2026-09-13). Ham sayaç
+        //    bayattır; `current >= longest` kırık seride de DOĞRU çıkıyor ve
+        //    karo "RECORD" yazıyordu — aynı ekranın "Streak broken" cümlesinin
+        //    yanında. Kırıkta doğru cevap `longest + 1`: rekoru kırmak için
+        //    baştan o kadar gün gerekir.
+        let current = DurustSeri.gosterilecek(
+            sayac: signalVM.signalProgress?.currentStreak ?? 0,
+            sonAktifISO: signalVM.signalProgress?.lastActiveDate)
         let toRecord: String = {
             if longest <= 0 { return ZeroLaw.notYet }        // henüz rekor yok
             if current >= longest { return ZeroLaw.record(current) } // rekordasın
@@ -885,7 +892,13 @@ struct StreakHubView: View {
     }
 
     private var streakFramesShowcase: some View {
-        let streak = signalVM.signalProgress?.currentStreak ?? 0
+        // 🔴 Bu bloğun kendi kuralı üstte yazılı: "streak 0 → hiçbiri
+        //    vurgulu, hepsi soluk". Ham sayaç bayat olduğu için kural kırık
+        //    seride UYGULANMIYORDU — oyuncu artık taşımadığı kademeyi halolu
+        //    görüyordu.
+        let streak = DurustSeri.gosterilecek(
+            sayac: signalVM.signalProgress?.currentStreak ?? 0,
+            sonAktifISO: signalVM.signalProgress?.lastActiveDate)
         let current = StreakTier.forStreak(streak)
 
         return VStack(alignment: .leading, spacing: normalizeHeight(12)) {
@@ -991,7 +1004,14 @@ struct StreakHubView: View {
         // vaat etmektir. Aynı ekranın hero'su "DAY ONE / the chain starts
         // here" derken buton "seriyi SÜRDÜR" diyordu: tek ekranda iki farklı
         // gerçek. ZeroLaw'ın eşik dili butona da uygulanır.
-        let hasChain = (signalVM.signalProgress?.currentStreak ?? 0) > 0
+        // 🔴 O KUSUR GERİ GELMİŞTİ (2026-09-13). Yukarıdaki 2026-08-11
+        //    notu "hero DAY ONE derken buton SÜRDÜR diyordu" kusurunu
+        //    kapatıyor — ama ham sayaç üzerinden. Hero artık `DurustSeri`den
+        //    geçtiği için kırık seride hero "DAY ONE", buton yine
+        //    "CONTINUE STREAK" diyordu: aynı kusur, başka kapıdan.
+        let hasChain = DurustSeri.gosterilecek(
+            sayac: signalVM.signalProgress?.currentStreak ?? 0,
+            sonAktifISO: signalVM.signalProgress?.lastActiveDate) > 0
         return Button {
             hapticFeedback()
             router.pushLFA()

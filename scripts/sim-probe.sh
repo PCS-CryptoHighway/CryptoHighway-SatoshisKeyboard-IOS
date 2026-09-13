@@ -121,6 +121,12 @@ else
 fi
 echo "== sim: $SIM =="
 
+# ── 0/4 TAZELİK KAPISI — ortak parça (scripts/tazelik-kapisi.sh) ──────────
+# Kare, DERLENMİŞ kodun kanıtıdır. Gerekçesi ortak dosyada.
+# shellcheck source=scripts/tazelik-kapisi.sh
+. "$IOS_DIR/scripts/tazelik-kapisi.sh"
+tazelik_kapisi "$SIM" "$BUNDLE" "$IOS_DIR" || exit 1
+
 # ── 1/4 token: yoksa ya da 50 dakikadan eskiyse yeniden bas ────────────────
 # (Firebase custom token ömrü 1 saat — 50 dk eşiği ölçüm ortasında düşmesini
 #  engeller. "Dosya var" ≠ "token geçerli"; süre de ÖLÇÜLÜR.)

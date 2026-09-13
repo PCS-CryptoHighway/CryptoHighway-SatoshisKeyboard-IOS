@@ -46,7 +46,27 @@ final class AchievementsViewModel: ObservableObject {
         let hasAncient = userVM.userItems.contains { $0.level >= TierConstants.paragonMax && $0.level < TierConstants.ancientMax }
         let hasPrimal = userVM.userItems.contains { $0.level >= TierConstants.ancientMax }
 
-        let currentStreak = signalVM.signalProgress?.currentStreak ?? 0
+        // 🔴 KAZANILAN GERİ ALINMAZ — AYNI KUSURUN İKİNCİ ALANI (2026-09-13).
+        //
+        // Hemen aşağıdaki 2026-08-12 notu `currentChainCount` için tam bu
+        // kusuru anlatıyor ve kalıcı alana (`longestChainCount`) geçiyor.
+        // AMA BİR SATIR YUKARISI AYNI HATAYI YAPMAYA DEVAM EDİYORDU: seri
+        // başarılarının BEŞİ de (`streak-3/7/30/100/365`) `currentStreak`
+        // okuyordu ve sunucu o alanı seri kırılınca SIFIRLIYOR. Sonucu:
+        // 30 günlük seriye ulaşmış oyuncu bir gün kaçırınca ızgarada BEŞ
+        // rozetini birden yeniden KİLİTLİ görüyordu.
+        //
+        // Doğru alan sunucuda ZATEN monotonik:
+        // `mission.progress.service.ts:203 newLongest = Math.max(progress.longestStreak, newStreak)`
+        // ve basamak mührü de aynı ölçüyü kullanıyor
+        // (`:312 reach = Math.max(newLongest, newStreak)` — "kırılma işareti
+        // silmez, tekrar da açmaz"). Rozet ızgarası artık o ölçüyü okuyor.
+        //
+        // ⚠ `longestStreak ≥ currentStreak` sunucunun `max`'ı gereği DAİMA
+        //   doğrudur; yani bu geçiş hiçbir rozeti KAPATAMAZ, yalnız
+        //   kapanmasını engeller. Kutlama salınımının kaynağı da böylece
+        //   kurur (kilitlen-açıl-kilitlen döngüsü).
+        let streakPeak = signalVM.signalProgress?.longestStreak ?? 0
         // 🔴 KAZANILAN GERİ ALINMAZ (2026-08-12).
         //
         // Burası `currentChainCount` okuyordu — ve sunucu o alanı seri
@@ -165,8 +185,8 @@ final class AchievementsViewModel: ObservableObject {
                 category: .streak,
                 icon: "flame.fill",
                 threshold: 3,
-                progress: currentStreak,
-                unlocked: currentStreak >= 3
+                progress: streakPeak,
+                unlocked: streakPeak >= 3
             ),
             Achievement(
                 id: "streak-7",
@@ -175,8 +195,8 @@ final class AchievementsViewModel: ObservableObject {
                 category: .streak,
                 icon: "flame.fill",
                 threshold: 7,
-                progress: currentStreak,
-                unlocked: currentStreak >= 7
+                progress: streakPeak,
+                unlocked: streakPeak >= 7
             ),
             Achievement(
                 id: "streak-30",
@@ -185,8 +205,8 @@ final class AchievementsViewModel: ObservableObject {
                 category: .streak,
                 icon: "flame.circle.fill",
                 threshold: 30,
-                progress: currentStreak,
-                unlocked: currentStreak >= 30
+                progress: streakPeak,
+                unlocked: streakPeak >= 30
             ),
             Achievement(
                 id: "streak-100",
@@ -195,8 +215,8 @@ final class AchievementsViewModel: ObservableObject {
                 category: .streak,
                 icon: "crown.fill",
                 threshold: 100,
-                progress: currentStreak,
-                unlocked: currentStreak >= 100
+                progress: streakPeak,
+                unlocked: streakPeak >= 100
             ),
             // Plan §42.9 — 365-day milestone. "617 gün her gün denerse
             // bir şeyler başka bir boyuta geçer" felsefesi → 1 yıl streak
@@ -208,8 +228,8 @@ final class AchievementsViewModel: ObservableObject {
                 category: .streak,
                 icon: "infinity",
                 threshold: 365,
-                progress: currentStreak,
-                unlocked: currentStreak >= 365
+                progress: streakPeak,
+                unlocked: streakPeak >= 365
             ),
 
             // Forge
