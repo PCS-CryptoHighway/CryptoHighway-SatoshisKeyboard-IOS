@@ -45,7 +45,7 @@ struct Settings: View {
 
             // 2026-05-02 — LFALaser scaffolding.
             VStack(spacing: 0) {
-                Spacer().frame(height: normalizeHeight(60))
+                Spacer().frame(height: normalizeHeight(RDLOlcu.altBarPayi))
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(220),

@@ -59,7 +59,7 @@ struct HistoryView: View {
             // 2026-05-02 — LFALaser görsel diliyle hizalandı: starfield
             // backdrop + monospaced HUD title strip.
             VStack(spacing: 0) {
-                Spacer().frame(height: normalizeHeight(60))
+                Spacer().frame(height: normalizeHeight(RDLOlcu.altBarPayi))
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(220),

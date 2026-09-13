@@ -193,7 +193,7 @@ struct Wallet: View {
             // backdrop heroBalanceCard'ın arkasında. Mevcut içerik
             // (BarbellToggle, category cards, item card) korunur.
             VStack(spacing: 0) {
-                Spacer().frame(height: normalizeHeight(60))
+                Spacer().frame(height: normalizeHeight(RDLOlcu.altBarPayi))
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(280),

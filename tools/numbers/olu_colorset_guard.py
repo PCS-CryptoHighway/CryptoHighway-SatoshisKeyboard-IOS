@@ -37,8 +37,18 @@ def main() -> int:
             if f.endswith(".swift"):
                 kod.append(open(os.path.join(k, f), encoding="utf-8", errors="replace").read())
     metin = "\n".join(kod)
-    metin = re.sub(r"/\*.*?\*/", "", metin, flags=re.S)
+    # 🔴 SIRA TERSİYDİ VE NÖBETİ KÖRLEŞTİRİYORDU (2026-09-13).
+    #    Blok yorum ayıklayıcısı ÖNCE koşuyordu. Bir `//` SATIR yorumunun
+    #    içinde geçen `/*` dizisi — örneğin bir yol deseni yazarken
+    #    `karne/probe/*.png` — sahte bir blok açıyor ve `.*?` bir sonraki
+    #    `*/`e kadar her şeyi yutuyordu. Ölçüldü: **2.88 MB kaynak** siliniyor,
+    #    yani neredeyse tüm depo. Sonuç: canlı colorset'ler (`lfaFirstBlue`,
+    #    `colorBorder`) "kodda hiç anılmıyor" diye ÖLÜ raporlanıyordu —
+    #    aracın başarısızlığı başarısıyla aynı şekle sahipti.
+    #    ⇒ ÖNCE satır yorumu, SONRA blok. Satır yorumu silinince içindeki
+    #      `/*` de gider ve sahte blok hiç doğmaz.
     metin = re.sub(r"^[^\S\n]*//.*$", "", metin, flags=re.M)
+    metin = re.sub(r"/\*.*?\*/", "", metin, flags=re.S)
     if len(colorsets) < 15:
         print("🔴 VAKUM: yalnız %d colorset — ölçüm yok" % len(colorsets)); return 1
     olu, anilan = [], 0

@@ -136,7 +136,7 @@ struct PurchaseScreen: View {
             // 2026-05-02 — LFALaser scaffolding (IAP sayfası — MONEY IN'e
             // yakın, kullanıcı sıkça görür).
             VStack(spacing: 0) {
-                Spacer().frame(height: normalizeHeight(60))
+                Spacer().frame(height: normalizeHeight(RDLOlcu.altBarPayi))
                 StarfieldBackdrop(
                     starCount: 50,
                     height: normalizeHeight(280),

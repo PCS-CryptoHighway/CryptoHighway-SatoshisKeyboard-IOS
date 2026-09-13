@@ -19,7 +19,7 @@ struct HistoryDetailView: View {
 
             // Bölge RDL dili — starfield backdrop (History ekranıyla hizalı).
             VStack(spacing: 0) {
-                Spacer().frame(height: normalizeHeight(60))
+                Spacer().frame(height: normalizeHeight(RDLOlcu.altBarPayi))
                 StarfieldBackdrop(starCount: 24, height: normalizeHeight(200), accent: Color.brandCyan)
                     .allowsHitTesting(false)
                 Spacer()

@@ -292,6 +292,14 @@ struct HaritaBolumu: View {
                 Text(HaritaMetin.t("harita.empty.cta"))
                     .font(HaritaTip.inter(13, weight: .black))
                     .foregroundStyle(Color.colorBackgroundDark)
+                    // 🔴 KAPININ ADI KIRPILMAZ (2026-09-13, G-serisi).
+                    // `karne/probe/inventory-alt.png`: `OPEN QUANTUM REFOR…`
+                    // Boş-durum kapısının ÜSTÜNDEKİ YAZI kesilirse oyuncu
+                    // nereye gittiğini bilmez — kapı hâlâ orada ama adı yok.
+                    // Emsal ve gerekçe `UpgradeBadge`de yazılı: daralması
+                    // gereken taraf GÖVDE metnidir, çağrının kendisi değil.
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
                     .padding(.horizontal, normalizeWidth(18))
                     .padding(.vertical, normalizeHeight(12))
                     .frame(minHeight: 44)

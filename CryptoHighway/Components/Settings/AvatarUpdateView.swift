@@ -104,7 +104,7 @@ struct AvatarUpdateView: View {
                                 selectedAvatarUrl: $selectedAvatarUrl
                             )
                             .padding(.top, normalizeHeight(22))
-                            .padding(.bottom, normalizeHeight(60))
+                            .padding(.bottom, normalizeHeight(RDLOlcu.altBarPayi))
                         }
                     }
 

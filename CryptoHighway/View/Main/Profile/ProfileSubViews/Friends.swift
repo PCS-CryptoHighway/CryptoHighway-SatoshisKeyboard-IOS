@@ -319,7 +319,7 @@ struct Friends: View {
                             }
                         }
                         .padding(.top, normalizeHeight(16))
-                        .padding(.bottom, normalizeHeight(60))
+                        .padding(.bottom, normalizeHeight(RDLOlcu.altBarPayi))
                     }
                 }
 
