@@ -2509,7 +2509,7 @@
 "purchase.grant.fillsMany" = "FILLS %d NEW SLOTS IN YOUR COLLECTION";
 "purchase.orders.lead" = "You lead %@ this week.";
 "purchase.orders.vanguard" = "%@ leads the Vanguard — rise to meet them.";
-"purchase.orders.stand" = "%@ %@ stand this week — you among them.";
+"purchase.orders.stand" = "Standing this week: %@ %@ — you among them.";
 "purchase.gold.forgeLevels" = "≈ %@ reforge levels from +0";
 "purchase.reread" = "RE-READ";
 "purchase.founder.blurb" = "One-time Genesis bundle — only in your first hours.";
