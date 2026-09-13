@@ -50,6 +50,59 @@ struct HeaderView: View {
     /// Kompakt tek satır nav — page title + online + streak. 2026-05-03
     /// kullanıcı direktifi: CHAINS ve EFFORT metric'leri kaldırıldı,
     /// minimalist okunabilirlik için sadece üç bilgi kalır.
+    /// Zincir satırının TEK varyantı. `ViewThatFits` merdiveninin basamağı.
+    ///
+    /// `live`/`streak` `nil` geçilirse o dilim ÇİZİLMEZ — küçültülmez,
+    /// kırpılmaz. Merdivenin anlamı budur: sığmayan dilim KÜÇÜLMEZ, DÜŞER.
+    ///
+    /// ⚠ `minimumScaleFactor` YALNIZ en dar basamakta (`live == nil`) var.
+    ///   Üst basamaklarda olsaydı SwiftUI "küçülerek sığdım" der ve merdiven
+    ///   hiç çalışmazdı — tam olarak `settings` karesindeki kusur (bakiye
+    ///   yarım puntoya düşüp yine kırpılmıştı).
+    /// ⚠ `fixedSize(horizontal:)` basamağın ideal genişliğini otoriter kılar;
+    ///   olmazsa `ViewThatFits` daralmış bir ölçüyle "sığdı" sanır.
+    @ViewBuilder
+    private func zincirSatiri(
+        headline: String, live: String?, streak: String?, bagliMi: Bool = true, nokta: Bool = false
+    ) -> some View {
+        HStack(spacing: 0) {
+            // Başlık hiçbir basamakta düşmez: zincirdeki yerin başka hiçbir
+            // yüzeyde yazmaz (21.144 — iddia bu satırın kendisidir).
+            Text(live == nil && streak == nil && !nokta ? headline : "\(headline) · ")
+            if let live, !nokta {
+                Text(live)
+                    .frame(minWidth: normalizeWidth(92))
+            }
+            if nokta {
+                // 🔴 CANLILIK KELİMESİZ DE KONUŞUR — ve bu icat DEĞİL, bu
+                //    dosyanın kendi reçetesi: `HeaderOnlineCount`ın R0 MUTE
+                //    dalı zaten *"nokta ve renk 'dünya açık' demeye yeter"*
+                //    diyor. Merdiven canlılık kelimelerini düşürdüğünde soket
+                //    durumu SESSİZCE silinmesin diye o dal buraya çağrılır.
+                // ⚠ Bir kusuru düzeltirken başka bir sinyali öldürmek de bir
+                //   kusurdur: para hanesini kurtarıp "BAĞLANIYOR"u yok etmek,
+                //   kaybı rastgelelikten çıkarıp KASITLI yapardı — ama yine
+                //   kayıp olurdu.
+                Circle()
+                    .fill(bagliMi ? Color.brandCyan : Color.brandAmber)
+                    .frame(width: normalize(5), height: normalize(5))
+                    .accessibilityLabel(live ?? "")
+            }
+            if let streak {
+                Text(" · \(streak)")
+            }
+        }
+        .font(.system(size: 10, weight: .medium, design: .monospaced))
+        .foregroundStyle(.colorTextDark.opacity(0.65))
+        .tracking(0.5)
+        .lineLimit(1)
+        // Son çare küçültme YALNIZ en dar basamakta (başlık tek başına).
+        // Üst basamaklarda olsaydı hepsi "küçülerek sığdım" der, merdiven
+        // hiç çalışmazdı — `settings` karesindeki kusurun ta kendisi.
+        .minimumScaleFactor(live == nil && !nokta ? 0.7 : 1.0)
+        .fixedSize(horizontal: live != nil || nokta, vertical: false)
+    }
+
     private var compactBody: some View {
         let p = signalVM.signalProgress
         // 🔴 KIRIK SERİ SAYI GÖSTERMEZ — kural tek yerde (`DurustSeri`).
@@ -116,46 +169,49 @@ struct HeaderView: View {
                 // komşu dilimleri sağa-sola KAYDIRIYORDU (üst barda genişlik
                 // değişmez yasası; emsal TopNavigatorBar metricCol minWidth).
                 // Üç dilim ayrı Text, orta dilim minWidth'li — font/renk aynı.
-                HStack(spacing: 0) {
-                    // 🔴 ZİNCİR İDDİASI KIRPILIYORDU (2026-09-15, ekran turu).
-                    //
-                    // Kare kanıtı: Terminal'de üst bar `LFA(TERMI…` yazıyordu.
-                    // `LFA(ItemTerminal(CryptoMarket))` bu oyunun TEZİDİR;
-                    // yarıda kesilmiş bir tez ne tezdir ne veridir — ekranda
-                    // veri gibi duran, hiçbir şey söylemeyen bir iz olur.
-                    //
-                    // SEBEP ÖLÇÜLDÜ, tahmin değil: satırdaki ÜÇ Text'ten
-                    // ORTADAKİNİN `minWidth 92` tabanı var, başlığın YOK.
-                    // Yer daralınca SwiftUI tabanı olmayanı kırpar — yani
-                    // her zaman iddiayı. `widthBudget` kapısı (26 karakter)
-                    // bunu KURTARAMAZ çünkü o KARAKTER sayar, satır ise
-                    // NOKTA ile dolar: `LFA(TERMINAL)` 13 karakter, eşiğin
-                    // çok altında, ama satıra sığmıyor.
-                    //
-                    // ⇒ İddia artık ÖNCELİKLİ. Daralma orta dilime düşer;
-                    //   o dilimin en uzun değeri ölçülü (12 karakter, yukarıda)
-                    //   ve kendi tabanı zaten var.
-                    Text("\(headline) · ")
-                        .layoutPriority(1)
-                    Text(liveSegment)
-                        .frame(minWidth: normalizeWidth(92))
-                    // ⚠ SERİYE DE ÖNCELİK VERMEYİ DENEDİM VE KARE REDDETTİ.
-                    //   Gerekçem makuldü: `STREAK 12d` kazanılmış bir sayıdır,
-                    //   o da kırpılmamalı. Ama İKİSİ de öncelikli olunca
-                    //   SwiftUI yeri ARALARINDA paylaştırdı ve başlık YİNE
-                    //   kesildi — `LFA(TERMI…` geri geldi. Kare hakemdir:
-                    //   geri alındı.
-                    //   ⇒ Üçlüden yalnız BİRİ öncelikli olabilir ve o, bu
-                    //     satırda SADECE burada söylenen şeydir: iddia.
-                    //     Seri başka yüzeylerde de okunur (Streak hub, görev
-                    //     şeridi); zincirdeki yerin başka hiçbir yerde yazmaz.
-                    Text(" · \(streakSegment)")
+                // ══ SIĞMAYAN ŞERİTTE NE DÜŞECEĞİ BİR KARARDIR ══════════════
+                // 🔴 KARE KANITI (2026-09-13, `karne/probe/serit-ustbar.png` —
+                //    beş ekranın üst bandı tek karede üst üste yığıldı):
+                //
+                //      equip        · seri dilimi YOK (sağ kenardan taşmış)
+                //      settings     · P1X bakiyesi PUNTOSU YARIYA DÜŞMÜŞ ve
+                //                     üstüne KIRPIK: `4,067,990,958…`
+                //      achievements · BAŞLIK kırpık: `ACHIEVEME…`
+                //      inventory    · seri dilimi YOK
+                //
+                //    Aynı hesabın aynı satırı, dört ekranda dört ayrı kayıp.
+                //    Yani şerit taşıyabileceğinden fazlasını taşıyor ve
+                //    KİMİN ÖLECEĞİNİ düzen motoru seçiyor. Kaybın kendisi
+                //    rastgele olunca hiçbir dilim güvende değil — bir ekranda
+                //    para hanesi, ötekinde oyunun tezi ölüyor.
+                //
+                // ✅ ÇÖZÜM `minimumScaleFactor`I BÜYÜTMEK DEĞİL: küçülterek
+                //    sığdırmak tam olarak `settings`teki kusurdur (okunamayan
+                //    bir bakiye, gizlenmiş bir bakiyedir). Dilimler artık
+                //    YAZILI BİR SIRAYLA DÜŞER — `ViewThatFits` sığan İLK
+                //    varyantı seçer, seçim deterministiktir:
+                //
+                //      ① başlık · canlılık · seri     (hepsi)
+                //      ② başlık · canlılık            (seri düşer)
+                //      ③ başlık                       (canlılık da düşer)
+                //
+                //    ⚠ SIRANIN GEREKÇESİ: seri EN ÖNCE düşer çünkü başka
+                //      yüzeylerde de okunur (Streak hub, görev şeridi, gün
+                //      defteri). Canlılık ikinci düşer. Başlık hiç düşmez —
+                //      zincirdeki yerin başka hiçbir yerde yazmaz.
+                //    ⚠ `minimumScaleFactor` varyantların İÇİNDE YOK: olsaydı
+                //      ① her zaman "sığdım" derdi (küçülerek) ve merdiven hiç
+                //      çalışmazdı. Yalnız EN DAR varyantta, son çare olarak var.
+                //    ⚠ Para hücreleri bu merdivenin DIŞINDADIR ve satırda
+                //      `layoutPriority(2)` taşır (aşağıda): bakiye hiçbir
+                //      varyantta daralmaz.
+                ViewThatFits(in: .horizontal) {
+                    zincirSatiri(headline: headline, live: liveSegment, streak: streakSegment)
+                    zincirSatiri(headline: headline, live: liveSegment, streak: nil)
+                    zincirSatiri(headline: headline, live: liveSegment, streak: nil,
+                                 bagliMi: realTimeVM.isSocketConnected, nokta: true)
+                    zincirSatiri(headline: headline, live: nil, streak: nil)
                 }
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .foregroundStyle(.colorTextDark.opacity(0.65))
-                    .tracking(0.5)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
 
                 CompactTitleSigil(depth: chain?.ring.rawValue)
 
@@ -171,6 +227,8 @@ struct HeaderView: View {
             .padding(.horizontal, normalizeWidth(12))
         }
         .buttonStyle(LFAPressStyle())
+        // ADIM-6 kapsül — İLK zincir-yüzeyi görünümünde notasyon bir kez
+        // adlanır (YOU STAND INSIDE THE CHAIN). Anchor yalnız layout okur,
         // ADIM-6 kapsül — İLK zincir-yüzeyi görünümünde notasyon bir kez
         // adlanır (YOU STAND INSIDE THE CHAIN). Anchor yalnız layout okur,
         // gesture EKLEMEZ; zincir-dışı ekran (chain nil) tetiklemez.
@@ -243,6 +301,15 @@ struct HeaderView: View {
         //    ortasına hizalanırsa kapsül barın dışına sarkar ve altındaki
         //    ScrollView onu ÜSTTEN örter — görünmeyen çapa, olmayan çapayla
         //    aynı şeydir.
+        // 🔴 PARA BLOĞU ÖNCELİKLİDİR — ve bu bir zevk değil bir YASA.
+        //    `karne/probe/serit-ustbar.png`: `settings` karesinde P1X bakiyesi
+        //    hem puntosu YARIYA düşmüş hem KIRPILMIŞTI (`4,067,990,958…`).
+        //    `HeaderCoin`in kendi yorumu 2026-09-13'te bunu zaten yasaklamıştı
+        //    (*"kırpma yalnız gizlemez, BÜYÜKLÜK HAKKINDA YANILTIR"*) ve
+        //    `minWidth`+`fixedSize` eklemişti — ama o koruma HÜCRENİN İÇİNDE
+        //    kalıyordu: SATIR bloğa daha az yer verdiğinde hücre yine eziliyordu.
+        //    Koruma artık satır seviyesinde: `layoutPriority(2)` ile bakiye
+        //    genişliğini ÖNCE alır, kalan yer zincir merdivenine gider.
         return HStack(alignment: .top, spacing: normalizeWidth(6)) {
             HStack(spacing: normalizeWidth(6)) {
                 HeaderGoldCoin()
@@ -250,8 +317,10 @@ struct HeaderView: View {
                 HeaderP1XCoin()
             }
             .padding(.top, normalizeHeight(3))
+            .layoutPriority(2)
 
             gate
+                .layoutPriority(0)
         }
         .padding(.leading, normalizeWidth(10))
     }

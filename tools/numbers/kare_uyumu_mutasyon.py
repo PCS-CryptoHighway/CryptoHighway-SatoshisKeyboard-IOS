@@ -1,0 +1,200 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+MUTASYON SINAVI — `kare_uyumu_guard.py`
+
+Her mutasyon KENDİ yasasını kırmalı ve nöbet onu GÖRMELİ. Görmeyen mutasyon
+"yeşil kaldı" demek değildir — o yasanın ÖLÇMEDİĞİ anlamına gelir
+([[feedback_mutasyon_yesil_kalirsa]]).
+
+⚠ YEDEK ÖNCE DİSKE: mutasyonlar gerçek dosyalar üzerinde koşar (nöbet mutlak
+yollarla çalışıyor), bu yüzden her koşum başında `.orijinal` yedekleri yazılır
+ve `finally` ile geri alınır. Yedek diskte durur; süreç ölürse elle geri
+alınabilir.
+
+⚠ Bu dosya bir NÖBET DEĞİL bir KOŞUCUdur — `sys.exit(main())` bilerek yok.
+
+Koşum:
+    python3 tools/numbers/kare_uyumu_mutasyon.py
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+BURASI = Path(__file__).resolve().parent
+KOK = BURASI.parents[1]
+NOBET = BURASI / "kare_uyumu_guard.py"
+CIPA = BURASI / "fikstur/kare-uyumu-cipa.png"
+TABAN = BURASI / "kare_uyumu_taban.txt"
+KARNE = KOK / "karne/kare-uyumu"
+
+
+def kos() -> tuple[int, str]:
+    r = subprocess.run(
+        [sys.executable, str(NOBET)], capture_output=True, text=True, cwd=str(KOK)
+    )
+    return r.returncode, r.stdout + r.stderr
+
+
+def cipa_yaz(bozuk: tuple[int, int, int], kanon: tuple[int, int, int]) -> None:
+    """Çıpayı verilen iki renkle yeniden üretir (mutasyon aracı)."""
+    import struct
+    import zlib
+
+    W, H, ZEMIN = 414, 900, (11, 20, 26)
+    satirlar = bytearray()
+    for y in range(H):
+        satirlar.append(0)
+        for x in range(W):
+            if 200 <= y < 400 and 60 <= x < 354:
+                r, g, b = bozuk
+            elif 500 <= y < 620 and 60 <= x < 354:
+                r, g, b = kanon
+            else:
+                r, g, b = ZEMIN
+            satirlar += bytes((r, g, b, 255))
+
+    def parca(t: bytes, g: bytes) -> bytes:
+        return (struct.pack(">I", len(g)) + t + g
+                + struct.pack(">I", zlib.crc32(t + g) & 0xFFFFFFFF))
+
+    d = b"\x89PNG\r\n\x1a\n"
+    d += parca(b"IHDR", struct.pack(">IIBBBBB", W, H, 8, 6, 0, 0, 0))
+    d += parca(b"IDAT", zlib.compress(bytes(satirlar), 9))
+    d += parca(b"IEND", b"")
+    CIPA.write_bytes(d)
+
+
+# (ad, ne yapar, hangi yasayı kırar, çıktıda aranan iz)
+MUTASYONLAR = [
+    (
+        "kanon-korlugu",
+        lambda: NOBET.write_text(
+            NOBET.read_text(encoding="utf-8").replace(
+                "    return kanon\n", "    return {}\n", 1),
+            encoding="utf-8"),
+        "V1 — kanon boşalırsa araç düşmeli, 'temiz' dememeli",
+        "VAKUM V1",
+    ),
+    (
+        "cipa-kanona-cekildi",
+        lambda: cipa_yaz(bozuk=(45, 212, 168), kanon=(45, 212, 168)),
+        "V3a — çıpadaki kanon dışı renk kaybolursa araç körlüğünü söylemeli",
+        "VAKUM V3a",
+    ),
+    (
+        "cipadan-kanon-silindi",
+        lambda: cipa_yaz(bozuk=(255, 0, 255), kanon=(255, 0, 255)),
+        "V3b — çıpadaki kanon içi turkuaz kaybolursa araç kendi ölçüsünden şüphe etmeli",
+        "VAKUM V3b",
+    ),
+    (
+        "esik-sonsuz",
+        lambda: NOBET.write_text(
+            NOBET.read_text(encoding="utf-8").replace(
+                "IZDUSUM_ESIGI = 26", "IZDUSUM_ESIGI = 9999", 1),
+            encoding="utf-8"),
+        # ⚠ İLK BEKLENTİM 'mandal gevşer'di ve YANLIŞTI; nöbet daha iyisini
+        #   yaptı: eşik sonsuz olunca ÇIPANIN macentası da bir token'a oturur,
+        #   V3a ateşlenir ve araç KOŞMAYI REDDEDER. Vakum kapısı, gevşetilmiş
+        #   bir eşiğin sessizce yeşile dönmesini engelliyor.
+        "G2/V3a — eşik sonsuzsa çıpa görünmez olur; araç koşmayı REDDETMELİ",
+        "VAKUM V3a",
+    ),
+    (
+        "tavan-bir",
+        lambda: NOBET.write_text(
+            NOBET.read_text(encoding="utf-8").replace(
+                "TAVAN_AKSAN = 4", "TAVAN_AKSAN = 1", 1),
+            encoding="utf-8"),
+        "G1 — tavan düşünce ihlal sayısı artmalı ve mandal KIRILMALI",
+        "MANDAL KIRILDI",
+    ),
+    (
+        "taban-sifir",
+        lambda: TABAN.write_text("0\n", encoding="utf-8"),
+        "MANDAL — ölçülen 40 ihlal taban 0'ı aşmalı",
+        "MANDAL KIRILDI",
+    ),
+]
+
+KONTROL = (
+    "kontrol-yeniden-adlandirma",
+    lambda: NOBET.write_text(
+        NOBET.read_text(encoding="utf-8").replace(
+            "def en_yakin(", "def enYakinKomsu(").replace(
+            "en_yakin(", "enYakinKomsu("),
+        encoding="utf-8"),
+    "davranış değişmemeli — yalnız yerel ad değişti",
+)
+
+
+def main() -> int:
+    KARNE.mkdir(parents=True, exist_ok=True)
+    yedekler = {p: p.read_bytes() for p in (NOBET, CIPA, TABAN)}
+
+    satirlar: list[str] = []
+    basarili = 0
+    try:
+        kod, cikti = kos()
+        m0 = kod == 0
+        satirlar.append(f"M0 (mutasyonsuz)                 → exit {kod}  {'🟢' if m0 else '🔴 M0 YEŞİL DEĞİL'}")
+        if not m0:
+            satirlar.append("   ⚠ M0 yeşil değilse mutasyonların hiçbiri kanıt değildir.")
+            satirlar.append(cikti[-600:])
+
+        for ad, uygula, yasa, iz in MUTASYONLAR:
+            for p, b in yedekler.items():
+                p.write_bytes(b)
+            oncesi = {q: q.read_bytes() for q in yedekler}
+            uygula()
+            degisti = any(q.read_bytes() != oncesi[q] for q in yedekler)
+            if not degisti:
+                # 🔴 GÖZLENEMEYEN MUTASYON KANIT DEĞİLDİR (hüküm 21.131).
+                #    Uygulanmamış bir mutasyon "nöbet kaçırdı" demek değil,
+                #    "sınav hiç koşmadı" demektir — ve ikisi aynı şekle sahip
+                #    olamaz. Bu bir KOŞUCU hatasıdır, nöbet hatası değil.
+                satirlar.append(
+                    f"{ad:<28} → 🔴 KOŞUCU HATASI: mutasyon dosyayı HİÇ DEĞİŞTİRMEDİ "
+                    f"(çıpa çürümüş) — sonuç kanıt değildir"
+                )
+                continue
+            kod, cikti = kos()
+            gordu = iz in cikti
+            basarili += 1 if gordu else 0
+            satirlar.append(
+                f"{ad:<28} → exit {kod}  {'🔴 GÖRDÜ' if gordu else '🟢 KAÇTI'}   [{yasa}]"
+            )
+            if not gordu:
+                satirlar.append(f"   ⚠ beklenen iz bulunamadı: {iz!r}")
+                satirlar.append("   " + cikti.strip().replace("\n", "\n   ")[:700])
+
+        for p, b in yedekler.items():
+            p.write_bytes(b)
+        ad, uygula, yasa = KONTROL
+        uygula()
+        kod, _ = kos()
+        kontrol_ok = kod == 0
+        satirlar.append(f"{ad:<28} → exit {kod}  {'🟢 YEŞİL (doğru)' if kontrol_ok else '🔴 SAHTE ALARM'}   [{yasa}]")
+    finally:
+        for p, b in yedekler.items():
+            p.write_bytes(b)
+
+    ozet = (
+        f"\nKARNE: {basarili}/{len(MUTASYONLAR)} mutasyon görüldü · "
+        f"kontrol {'yeşil' if kontrol_ok else 'KIRMIZI'}"
+    )
+    satirlar.append(ozet)
+    metin = "\n".join(satirlar)
+    print(metin)
+    (KARNE / "karne.txt").write_text(metin + "\n", encoding="utf-8")
+    print(f"\n→ {KARNE / 'karne.txt'}")
+    return 0 if (basarili == len(MUTASYONLAR) and kontrol_ok and m0) else 1
+
+
+# ⚠ `sys.exit(main())` BİLEREK YAZILMADI — bu bir koşucu, nöbet değil.
+_kod = main()
+sys.exit(_kod)
