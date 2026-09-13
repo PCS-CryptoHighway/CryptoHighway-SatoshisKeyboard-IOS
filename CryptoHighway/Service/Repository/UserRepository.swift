@@ -102,6 +102,49 @@ final class UserRepository {
             .eraseToAnyPublisher()
     }
 
+    /// Envanter sayfa tavanı — sonsuz döngüye karşı ÜST sınır, hedef değil.
+    /// 50 × 100 = 5.000 satır; bugünkü en büyük hesap bunun çok altında.
+    private static let envanterSayfaTavani = 50
+
+    /// 🔴 ENVANTERİN İKİNCİ SAYFASI HİÇ İSTENMİYORDU (2026-09-13).
+    ///
+    /// `karne/probe/inventory.png`: ekran "100 shown · 16,861 total" diyordu.
+    /// İlk sayfa `limit=100` ile çekiliyor, cevabın `cursor` alanı ise
+    /// `.map(\.data)` ile ATILIYORDU. Yani 100'den çok satırı olan oyuncu
+    /// koleksiyonunun geri kalanına HİÇBİR yoldan ulaşamıyordu — ve ekran
+    /// bunu söylemiyordu. Aynı kök GOLD çipini de "-" gösteriyordu.
+    ///
+    /// ⚠ DURMA ÖLÇÜTÜ `cursor` DEĞİL SAYFA BOYU: sunucu (`cursor-helper.ts`)
+    ///   satır varsa SON sayfada da imleç döndürür. Güvenilir sinyal
+    ///   "gelen satır < istenen limit"tir. En kötü hâlde tam katlarda bir
+    ///   fazladan boş istek olur; yanlış sayfa kesme olmaz.
+    private func sayfalariYuru(
+        userId: String,
+        limit: Int,
+        token: String,
+        imlec: String?,
+        birikmis: [UserItem],
+        kalanSayfa: Int
+    ) -> AnyPublisher<[UserItem], Error> {
+        UserService.shared.getUserItems(
+            userId: userId, bearerToken: token, limit: limit, cursor: imlec
+        )
+        .mapError { $0 as Error }
+        .flatMap { [weak self] cevap -> AnyPublisher<[UserItem], Error> in
+            let toplam = birikmis + cevap.data
+            let doluSayfa = cevap.data.count >= limit
+            guard let self, doluSayfa, kalanSayfa > 1,
+                  let sonraki = cevap.cursor, !sonraki.isEmpty
+            else {
+                return Just(toplam).setFailureType(to: Error.self).eraseToAnyPublisher()
+            }
+            return self.sayfalariYuru(
+                userId: userId, limit: limit, token: token,
+                imlec: sonraki, birikmis: toplam, kalanSayfa: kalanSayfa - 1)
+        }
+        .eraseToAnyPublisher()
+    }
+
     func fetchUserItemsFirstPage(
         userId: String,
         itemId: String? = nil,
@@ -117,16 +160,23 @@ final class UserRepository {
         }
 
         return SessionManager.shared.accessTokenPublisher
-            .flatMap { token in
-                UserService.shared.getUserItems(
-                    userId: userId,
-                    itemId: itemId,
-                    bearerToken: token,
-                    limit: limit,
-                    cursor: nil
-                )
-                .map(\.data)
-                .mapError { $0 as Error }
+            .flatMap { [weak self] token -> AnyPublisher<[UserItem], Error> in
+                guard let self else {
+                    return Just([]).setFailureType(to: Error.self).eraseToAnyPublisher()
+                }
+                // TEKİL KALEM YOLU sayfasızdır — olduğu gibi bırakılır.
+                if let itemId, !itemId.isEmpty {
+                    return UserService.shared.getUserItems(
+                        userId: userId, itemId: itemId, bearerToken: token,
+                        limit: limit, cursor: nil
+                    )
+                    .map(\.data)
+                    .mapError { $0 as Error }
+                    .eraseToAnyPublisher()
+                }
+                return self.sayfalariYuru(
+                    userId: userId, limit: limit, token: token,
+                    imlec: nil, birikmis: [], kalanSayfa: Self.envanterSayfaTavani)
             }
             .handleEvents(receiveOutput: { [weak self] items in
                 guard let self = self else { return }

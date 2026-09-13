@@ -1062,8 +1062,8 @@
 "Open Orders" = "Open Orders";
 "Show" = "Show";
 "Hide" = "Hide";
-"inventory.summary.count" = "%@ shown · %@ total";
-"inventory.summary.emptyTier" = "%@ in this tier · %@ total";
+"inventory.summary.count" = "%1$@ relics · %2$@ items held";
+"inventory.summary.emptyTier" = "%1$@ in this tier · %2$@ items held";
 "inventory.summary.empty" = "%@ — your first relic awaits";
 "inventory.summary.eyebrow" = "COLLECTION";
 // "highway.earn.title" = "EARN HXP";

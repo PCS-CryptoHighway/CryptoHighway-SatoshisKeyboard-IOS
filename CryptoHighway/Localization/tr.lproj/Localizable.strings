@@ -1073,8 +1073,8 @@
 "Open Orders" = "Açık Emirler";
 "Show" = "Göster";
 "Hide" = "Gizle";
-"inventory.summary.count" = "%@ gösterilen · %@ toplam";
-"inventory.summary.emptyTier" = "%@ bu kademede · %@ toplam";
+"inventory.summary.count" = "%1$@ relic · %2$@ parça elde";
+"inventory.summary.emptyTier" = "%1$@ bu kademede · %2$@ parça elde";
 "inventory.summary.empty" = "%@ — ilk relic'in seni bekliyor";
 "inventory.summary.eyebrow" = "KOLEKSİYON";
 // "highway.earn.title" = "HXP KAZAN";

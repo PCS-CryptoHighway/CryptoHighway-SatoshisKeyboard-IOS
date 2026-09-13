@@ -100,16 +100,29 @@ struct Inventory: View {
         return nf.string(from: NSNumber(value: n)) ?? "\(n)"
     }
 
+    /// 🔴 İKİ FARKLI BİRİM TEK CÜMLEDE (2026-09-13, `karne/probe/inventory.png`).
+    ///
+    /// Satır "100 shown · 16,861 total" diyordu. Soldaki sayı KART (satır)
+    /// sayısı, sağdaki PARÇA (adet) toplamıydı — "shown/total" kalıbı ikisini
+    /// bir ORAN gibi okutuyordu: *"16.861 şeyimin 100'ünü görüyorum."*
+    ///
+    /// İki ayrı kusurdu ve ikisi de kapandı:
+    ///   ① Liste gerçekten KIRPIKTI (sayfa 2 hiç istenmiyordu) —
+    ///      `UserRepository.sayfalariYuru`. Ölçüm: 100 → 139 satır,
+    ///      16.861 → 1.066.282 parça.
+    ///   ② Cümle artık BİRİMLERİ SÖYLÜYOR: "139 relics · 1,066,282 items held".
+    ///      "relic" icat edilmiş bir kelime değil — boş durum zaten onu
+    ///      kullanıyor ("your first relic awaits").
     private var summaryCountText: String {
         if totalCount > 0 {
             if filteredItems.count > 0 {
                 return String(
-                    format: AppLocale.t("inventory.summary.count", value: "%@ shown · %@ total"),
+                    format: AppLocale.t("inventory.summary.count", value: "%1$@ relics · %2$@ items held"),
                     groupedCount(filteredItems.count), groupedCount(totalCount)
                 )
             }
             return String(
-                format: AppLocale.t("inventory.summary.emptyTier", value: "%@ in this tier · %@ total"),
+                format: AppLocale.t("inventory.summary.emptyTier", value: "%1$@ in this tier · %2$@ items held"),
                 ZeroLaw.notYet, groupedCount(totalCount)
             )
         }
