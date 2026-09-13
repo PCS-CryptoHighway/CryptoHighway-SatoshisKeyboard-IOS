@@ -49,20 +49,21 @@ BLOK_YORUM = re.compile(r"/\*[\s\S]*?\*/")
 SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 ONIZLEME = re.compile(r"#Preview[^{]*\{")
 
-# 🔴 MANDAL — ÖLÇÜLDÜ (2026-09-15). SIFIR DEĞİL ve bunu yazmak dürüstlüktür.
+# 🟢 MANDAL SIFIR — 2026-09-15'te ÖLÇÜLDÜ VE SIKILDI.
 #
-# Tek aday: `CryptoHighwayHome` — `ForEach(0..<15)` ile BİRBİRİNİN AYNI
-# 15 satır çiziyor, hepsi `"P1X / USDT = 1 USDT"`. Bu bir liste değil,
-# liste TAKLİDİDİR; oyuncu onu piyasa verisi sanardı.
+# Tek aday `CryptoHighwayHome` idi: `ForEach(0..<15)` ile BİRBİRİNİN AYNI
+# 15 satır, hepsi `"P1X / USDT = 1 USDT"`. Ekran ulaşılamaz olduğu için
+# 🟡 diriliş borcuydu; Reader'ın 21.137 hükmüyle diriliş turuna girildi ve
+# borç ÖDENDİ: liste artık `marketplaceVM.pairs` — sunucunun gerçek
+# çiftleri — ve liste boşken ZERO LAW cümlesi basılıyor.
 #
-# Ama ULAŞAMAZ: ekran deponun hiçbir yerinden çağrılmıyar — tek örnekleme
-# kendi `#Preview`ında. ⇒ GEREK-0065 gereği 🔴 canlı ihlal DEĞİL,
-# 🟡 DİRİLİŞ BORCU.
+# ⚠ MANDAL AYNI TURDA SIKILDI (1 → 0): borcun yeri boş bırakılsaydı oraya
+#   sessizce yeni bir maket girebilirdi (hüküm 21.133).
 #
-# ⚠ MANDAL BU BORCU SAKLAMAZ: aşağıdaki `ulasilabilir_mi()` her adayın
-#   ekranını AYRICA ölçer. Ekran diriltilirse (dışarıdan tek çağrı yeter)
-#   sayı 1 kalsa bile nöbet KIRMIZI yanar. Diriliş bedeli ÖNCE ödenir.
-TABAN = 1
+# ⚠ VE ARTIK GERÇEKTEN "SIFIR": ağaçta sahte veri maketi YOK. Bu cümleyi
+#   kurabilmemin tek sebebi vakum çıpasının ağacın DIŞINA taşınmış
+#   olmasıdır — yoksa temizlik, sınavı da öldürürdü.
+TABAN = 0
 
 # Piyasa görünümlü eleman — canlı veri kılığı.
 # ⚠ RAKAM ŞART — ÖLÇÜLDÜ, sonra daraltıldı.
@@ -165,10 +166,20 @@ def imza2(g: str, rel: str) -> list[str]:
     return bulgu
 
 
-# 🔴 BİLİNEN KUSURUN GERÇEK ADRESİ.
-# Vakum sınavı UYDURMA örnek üzerinde koşarsa aletin kendi kopyasını
-# sınar ve HER ZAMAN yeşil yanar. Bu yüzden çıpa DOSYADIR.
-BILINEN = AGAC / "View/Main/CryptoHighway/CryptoHighwayHome.swift"
+# 🔴 VAKUM ÇIPASI — DEĞİŞMEZ FİKSTÜR.
+#
+# Vakum sınavı UYDURMA örnek üzerinde koşarsa aletin kendi kopyasını sınar
+# ve HER ZAMAN yeşil yanar; bu kalıbın ilk sürümü tam o yüzden bilinen
+# kusuru KAÇIRMIŞTI. Bu yüzden çıpa bir DOSYADIR.
+#
+# ⚠ ÇIPA 2026-09-15'te TAŞINDI ve sebebi aletin kendi dürüstlüğüdür:
+#   çıpa `CryptoHighwayHome`in 15 tekrarlı maketiydi ve O KUSUR KAPANDI.
+#   Nöbet doğru davranıp "VAKUM ÇIPASI DÜŞTÜ" deyip kırmızı yandı —
+#   artık gördüğünü KANITLAYAMIYORDU. Ağaç temizlendikçe sınavın ölmesi
+#   bir tasarım hatasıdır; çıpa artık uygulama ağacının DIŞINDA, bilerek
+#   kusurlu, derlenmeyen bir fikstür.
+BILENEN_FIKSTUR = KOK / "tools/numbers/fikstur/SahteVeriFiksturu.swift.ornek"
+BILINEN = BILENEN_FIKSTUR
 
 
 TIP_ADI = re.compile(r"^\s*(?:public\s+|internal\s+)?struct\s+(\w+)\s*:\s*View\b", re.M)
@@ -196,15 +207,19 @@ def ulasilabilir_mi(p: Path, hepsi: list[Path]) -> bool:
 def vakum() -> list[str]:
     h = []
 
-    # V1 — BİLİNEN KUSURU, GERÇEK DOSYADAN, YAKALIYOR MU?
+    # V1 — FİKSTÜRDEKİ İKİ KUSURU DA YAKALIYOR MU?
+    #      Fikstür ağacın DIŞINDA ve BİLEREK kusurlu; "temizlenirse" sınav
+    #      ölür, bu yüzden ikisi de ayrı ayrı aranır.
     if BILINEN.exists():
         g = onizlemesiz(yorumsuz(BILINEN.read_text(encoding="utf-8")))
         if not imza1(g, "vakum"):
-            h.append(
-                "VAKUM: bilinen 15 tekrarlı maketi GERÇEK dosyada yakalamıyor "
-                f"({BILINEN.name}) — kalıp gerçeğe değil kendine uyuyor."
-            )
-    # Dosya yoksa kusur kaldırılmış olabilir; bu bir hata değil, ama SÖYLENİR.
+            h.append("VAKUM: fikstürdeki 15 tekrarlı maketi yakalamıyor "
+                     f"({BILINEN.name}) — kalıp gerçeğe değil kendine uyuyor.")
+        if not imza2(g, "vakum"):
+            h.append("VAKUM: fikstürdeki değer taklidi dizisini yakalamıyor "
+                     f"({BILINEN.name}) — ② imzası çürümüş.")
+    else:
+        h.append(f"VAKUM ÇIPASI DÜŞTÜ: {BILINEN.name} yok — sınav koşamıyor.")
 
     # V2 — değer taklidini yakalar mı?
     for ornek in ('"P1X / USDT = 1 USDT"', '"$1,024.50"', '"+2.34%"'):
@@ -254,9 +269,9 @@ def main() -> int:
     print(f"   🔴 ulaşılan   : {len(canli)}   (mandal 0 — pazarlık yok)")
     if not BILINEN.exists():
         print()
-        print("   ⚠ VAKUM ÇIPASI DÜŞTÜ: bilinen kusur dosyası artık yok.")
-        print("     Sınav hâlâ koşuyor ama GERÇEK bir kusura karşı DEĞİL;")
-        print("     yeni bir çıpa seçilmeli (KATMAN-0 §6).")
+        print("   ⚠ VAKUM ÇIPASI DÜŞTÜ: fikstür dosyası yok.")
+        print(f"     {BILINEN}")
+        print("     Sınav KOŞAMAZ — 'bakamadım' bir başarı değildir.")
     print()
     for b in bulgular[:25]:
         print(f"   🔎 {b}")
@@ -278,7 +293,9 @@ def main() -> int:
         return 1
 
     if TABAN == 0:
-        print("\n🟢 SAHTE VERİ ADAYI YOK.")
+        print("\n🟢 SAHTE VERİ ADAYI YOK — ve bu kez GERÇEKTEN sıfır.")
+        print("   Vakum çıpası ağacın DIŞINDA (fikstür), yani temizlik")
+        print("   sınavı öldürmedi: alet hâlâ gördüğünü kanıtlıyor.")
     else:
         print(f"\n🟢 MANDAL TUTUYOR — aday {len(bulgular)} ≤ {TABAN} · ulaşılan 0")
         print(f"   ⚠ BU 'SIFIR' DEĞİL: {len(bulgular)} maket GERÇEKTEN var,")

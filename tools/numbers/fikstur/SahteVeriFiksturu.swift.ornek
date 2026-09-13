@@ -1,0 +1,41 @@
+//
+//  SahteVeriFiksturu.swift.ornek — VAKUM ÇIPASI (A6), 2026-09-15
+//
+//  🔴 BU DOSYA DERLENMEZ ve UYGULAMA AĞACINDA DEĞİLDİR.
+//     Uzantısı bilerek `.swift.ornek`; Xcode onu görmez, `nobetler.sh`
+//     taraması `CryptoHighway/` altını okur, burası dışarıdadır.
+//
+//  NİYE VAR — ÖLÇÜLMÜŞ BİR BOŞLUK:
+//  `sahte_veri_guard`ın vakum sınavı bilinen GERÇEK bir kusura çakılıydı
+//  (`CryptoHighwayHome`in 15 tekrarlı maketi). O kusur 2026-09-15'te
+//  KAPATILDI ve nöbet — doğru davranarak — "VAKUM ÇIPASI DÜŞTÜ" deyip
+//  kırmızı yandı: artık kendi görebildiğini KANITLAYAMIYORDU.
+//
+//  Uydurma bir örnek (`ForEach(0..<15) { _ in`) yazmak ilk kalıbı zaten
+//  bir kez KAÇIRTMIŞTI — alet kendi kopyasını sınar ve hep yeşil yanar.
+//  Çözüm: kusuru GERÇEK bir dosyada, aletin dışında, DEĞİŞMEZ olarak
+//  saklamak. Ağaç ne kadar temizlenirse temizlensin sınav koşar.
+//
+//  ⚠ BU DOSYA DÜZELTİLMEZ. İçindeki iki kusur BİLEREK durur; "temizlemek"
+//    vakum sınavını öldürür. Değiştirilirse nöbet kırmızı yanar.
+//
+
+import SwiftUI
+
+struct SahteVeriFiksturu: View {
+    var body: some View {
+        VStack {
+            // ① TEKRARLI BOŞ SATIR — indeks gövdede KULLANILMIYOR.
+            //    15 tane BİRBİRİNİN AYNI satır: liste değil, liste TAKLİDİ.
+            ForEach(0..<15, id: \.self) { index in
+                Text("P1X / USDT = 1 USDT")
+            }
+
+            // ② DEĞER TAKLİDİ DİZİSİ — sabit dizi, elemanları canlı fiyat kılığında.
+            let sahteFiyatlar = ["$1,024.50", "$2,048.10", "$4,096.25"]
+            ForEach(sahteFiyatlar, id: \.self) { fiyat in
+                Text(fiyat)
+            }
+        }
+    }
+}

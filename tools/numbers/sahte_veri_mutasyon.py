@@ -23,7 +23,10 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 NOBET = KOK / "tools/numbers/sahte_veri_guard.py"
-EV = KOK / "CryptoHighway/View/Main/CryptoHighway/CryptoHighwayHome.swift"
+# ⚠ VAKUM ÇIPASI 2026-09-15'te TAŞINDI: eskiden `CryptoHighwayHome`in
+#   gerçek maketiydi, o kusur kapandı ve nöbet doğru davranıp "çıpa düştü"
+#   dedi. Çıpa artık uygulama ağacının DIŞINDA, bilerek kusurlu bir fikstür.
+EV = KOK / "tools/numbers/fikstur/SahteVeriFiksturu.swift.ornek"
 CANLI = KOK / "CryptoHighway/View/Main/Market/Market.swift"
 CAPA = "struct Market: View {"
 
@@ -52,7 +55,7 @@ YASALAR = [
      "KIRMIZI", "indeksi KULLANAN ForEach gerçek listedir"),
 
     ("mandal-gevset",
-     "TABAN = 1", "TABAN = 99",
+     "TABAN = 0", "TABAN = 99",
      "YESIL", "KONTROL: mandal gevşetmek sayıyı gizler — nöbet susar"),
 ]
 
@@ -84,9 +87,14 @@ IKI_SATIR = """
         ForEach(0..<2, id: \\.self) { _ in Text("$1,024.50") }
     }
 """
-DIRILIS = """
-    private var mutasyonDirilis: some View { CryptoHighwayHome() }
-"""
+# ⚠ ESKİ `dirilis-bedeli` MUTASYONU KALDIRILDI, sebebi ölçüldü:
+#   `CryptoHighwayHome()`u canlı bir ekrana koyup "ölü ekran dirilirse
+#   mandal korumaz" diye sınıyordu. O ekranın MAKETİ ARTIK YOK (2026-09-15,
+#   gerçek çiftlere bağlandı), yani mutasyon kırmızı üretemez —
+#   GÖZLENEMEZ hâle geldi. Gözlenemeyen mutasyon kanıt değildir (21.131);
+#   sildim, yerine aynı yasayı GÖZLENEBİLİR sınayan `canli-maket` ve
+#   `canli-dizi` duruyor: ikisi de ulaşılabilir yüzeye maket enjekte eder
+#   ve "CANLI SAHTE VERİ" beklemesiyle ölçülür.
 DIZI = """
     private let mutasyonDizi = ["$1,024.50", "$2,048.10", "$4,096.25"]
 """
@@ -105,11 +113,6 @@ def gercek_liste():
 def iki_satir():
     kod, _ = _enjekte(IKI_SATIR)
     return kod == 0
-
-
-def dirilis_bedeli():
-    kod, c = _enjekte(DIRILIS)
-    return kod != 0 and "CANLI SAHTE VERİ" in c
 
 
 def canli_dizi():
@@ -131,8 +134,8 @@ def esik_gozlenebilir():
 
 
 def capa_kaybi():
-    """Bilinen kusur dosyası giderse → vakum ÇIPA KAYBINI SÖYLEMELİ."""
-    yedek = EV.with_suffix(".swift.mutasyon-yedek")
+    """Fikstür giderse → vakum ÇIPA KAYBINI SÖYLEMELİ; sınav KOŞAMAZ."""
+    yedek = EV.with_suffix(".mutasyon-yedek")
     EV.rename(yedek)
     try:
         _, c = kos()
@@ -144,7 +147,6 @@ def capa_kaybi():
 AGAC_MUTASYONLARI = [
     ("canli-maket", canli_maket, "KIRMIZI", "ulaşılabilir yüzeyde maket her zaman ihlal"),
     ("canli-dizi", canli_dizi, "KIRMIZI", "canlı ekranda değer taklidi dizisi"),
-    ("dirilis-bedeli", dirilis_bedeli, "KIRMIZI", "ölü ekran dirilirse mandal korumaz"),
     ("esik-gozlenebilir", esik_gozlenebilir, "KIRMIZI", "eşik kalkınca 2 satır da maket sayılır"),
     ("capa-kaybi", capa_kaybi, "KIRMIZI", "vakum çıpası düşünce SUSMAZ, söyler"),
     ("k:gercek-liste", gercek_liste, "YESIL", "KONTROL: indeksi kullanan liste maket değil"),
