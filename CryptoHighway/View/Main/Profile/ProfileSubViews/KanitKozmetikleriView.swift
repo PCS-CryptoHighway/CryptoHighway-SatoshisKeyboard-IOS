@@ -29,7 +29,7 @@ import SwiftUI
 struct KanitKozmetikleriView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 KanitRafiView()
                 Spacer().frame(height: normalizeHeight(32))
             }

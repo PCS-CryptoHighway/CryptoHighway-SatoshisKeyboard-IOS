@@ -26,7 +26,7 @@ struct SelectableTicker: View {
             LivePriceText(symbol: text, font: .inter(normalize(8), weight: .bold))
         }
         .padding(.vertical, normalizeHeight(2))
-        .padding(.horizontal, normalizeWidth(13))
+        .padding(.horizontal, normalizeWidth(12))
         .background(
             Group {
                 if isSelected {
@@ -85,7 +85,7 @@ struct SelectableTickerPicker: View {
                     .font(.caption2.weight(.bold).monospaced())   // semantik: sistem puntosuyla büyür
                     .tracking(0.5)
                     .foregroundStyle(.colorTextMutedDark2)
-                    .padding(.horizontal, normalizeWidth(3))
+                    .padding(.horizontal, normalizeWidth(2))
                     .background(Color.colorBackgroundDark.opacity(0.85))
                     .accessibilityLabel(AppLocale.t("a11y.simulated"))
             }

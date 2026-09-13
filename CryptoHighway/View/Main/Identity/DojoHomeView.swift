@@ -95,7 +95,7 @@ struct DojoHomeView: View {
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: normalizeHeight(28)) {
+                VStack(spacing: normalizeHeight(24)) {
                     baslik
 
                     // K32 · RITUAL — kişisel mühür: her tamamlanan gün bir
@@ -162,13 +162,13 @@ struct DojoHomeView: View {
             // Kuşanmamışta bileşen kendi nötr hâlini çiziyor (RONIN dili).
             IdentityTitleNameplate(earned: setTam, size: normalize(15))
         }
-        .padding(.top, normalizeHeight(18))
+        .padding(.top, normalizeHeight(16))
     }
 
     // MARK: - Kuşanmış oda
 
     private func kusanmisOda(_ set: IdentitySet) -> some View {
-        VStack(spacing: normalizeHeight(18)) {
+        VStack(spacing: normalizeHeight(16)) {
             // Doktrinin kendi cümlesi — [K] kanonu: ÇEVRİLMEZ.
             // `verbatim:` ŞART — doktrin cümlesi [K] kanonudur: ÇEVRİLMEZ
             // (`MantraVault` mührüyle aynı sınıf, F3.1). `verbatim` burada bir
@@ -215,7 +215,7 @@ struct DojoHomeView: View {
             SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
             router.pushInventory()
         } label: {
-            HStack(spacing: normalizeWidth(5)) {
+            HStack(spacing: normalizeWidth(4)) {
                 Text(AppLocale.t(tam ? "dojo.home.bridge.complete"
                                      : "dojo.home.bridge.partial"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
@@ -269,8 +269,8 @@ struct DojoHomeView: View {
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .tracking(2)
                     .foregroundStyle(.colorTabBar)
-                    .padding(.horizontal, normalizeWidth(18))
-                    .padding(.vertical, normalizeHeight(9))
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.vertical, normalizeHeight(8))
                     .background(Capsule().fill(Color.brandCyan))
                     // 44pt — HIG asgari hedef alanı; kapsül görseli AYNEN kalır
                     // (29pt), yalnız dokunma çerçevesi büyür. B0'ın (%92) tek tuşu.
@@ -286,7 +286,7 @@ struct DojoHomeView: View {
     /// Kuşanılsın kuşanılmasın ÜÇÜ DE görünür: oyuncu neyin peşinde
     /// olduğunu tek bakışta görür. Kuşanılan hat aksanıyla, diğerleri sessiz.
     private var hatlarSeridi: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             Text(AppLocale.t("dojo.home.lines"))
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .tracking(3)
@@ -317,7 +317,7 @@ struct DojoHomeView: View {
                 let cevap = IdentityLadder.acik(.cevap, sahiplenilen: n, toplam: set.codes.count)
                 let durus = IdentityLadder.acik(.durus, sahiplenilen: n, toplam: set.codes.count)
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                HStack(spacing: normalizeWidth(10)) {
+                HStack(spacing: normalizeWidth(8)) {
                     Rectangle()
                         .fill(aktif ? set.accent : Color.colorTextMutedDark2.opacity(0.25))
                         .frame(width: normalize(2), height: normalizeHeight(22))
@@ -355,7 +355,7 @@ struct DojoHomeView: View {
                     // fakirleşmez (bkz. dosya başlığı).
                     IdentityLadderRail(hat: set, sahiplenilen: n)
                 }
-                .padding(.horizontal, normalizeWidth(14))
+                .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(8))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))

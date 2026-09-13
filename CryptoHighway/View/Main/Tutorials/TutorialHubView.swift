@@ -73,7 +73,7 @@ struct TutorialHubView: View {
                 LFAModeStickyHeader(currentMode: .information)
 
                 // Header
-                HStack(spacing: normalizeWidth(10)) {
+                HStack(spacing: normalizeWidth(8)) {
                     if worn != nil {
                         Capsule()
                             .fill(Color.brandCyan)
@@ -104,7 +104,7 @@ struct TutorialHubView: View {
                     .padding(.top, normalizeHeight(2))
 
                 ScrollView(showsIndicators: false) {
-                    LazyVStack(spacing: normalizeHeight(10)) {
+                    LazyVStack(spacing: normalizeHeight(8)) {
                         ForEach(entries) { entry in
                             Button {
                                 hapticFeedback()
@@ -131,7 +131,7 @@ struct TutorialHubView: View {
     // MARK: - Row
 
     private func entryRow(_ entry: TutorialEntry) -> some View {
-        HStack(spacing: normalizeWidth(14)) {
+        HStack(spacing: normalizeWidth(12)) {
             ZStack {
                 Circle()
                     .fill(Color(hex: entry.color).opacity(0.15))
@@ -157,7 +157,7 @@ struct TutorialHubView: View {
                 .font(.system(size: normalize(12), weight: .semibold))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(12))

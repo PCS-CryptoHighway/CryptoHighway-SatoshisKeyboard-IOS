@@ -57,7 +57,7 @@ struct ItemView: View {
                         .foregroundStyle(.colorTextDark)
                 }
             }
-            .padding(.vertical, normalizeHeight(14))
+            .padding(.vertical, normalizeHeight(12))
             .padding(.horizontal, normalizeWidth(16))
             // Token fix — hardcoded hex zemin bölge standardına çekildi
             // (altta DoctrineAtmosphere nefes alır).
@@ -75,20 +75,20 @@ struct ItemView: View {
                     Capsule()
                         .fill(accent.opacity(0.7))
                         .frame(width: normalize(2.5))
-                        .padding(.vertical, normalizeHeight(9))
-                        .padding(.leading, normalize(1))
+                        .padding(.vertical, normalizeHeight(8))
+                        .padding(.leading, normalize(0))
                 }
             }
             .overlay(alignment: .topLeading){
                 if ownerItem{
                     ZStack {
                         Image("ownerRectangle")
-                            .padding(.bottom, normalizeHeight(10))
+                            .padding(.bottom, normalizeHeight(8))
                         Text("owner")
                             .font(.inter(normalize(8), weight: .semibold))
                             .foregroundStyle(.colorTextDark)
                             .rotationEffect(.degrees(-45))
-                            .padding(.bottom, normalizeHeight(26))
+                            .padding(.bottom, normalizeHeight(24))
                     }
                 }
             }

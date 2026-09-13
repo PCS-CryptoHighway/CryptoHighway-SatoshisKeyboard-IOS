@@ -112,8 +112,8 @@ private struct FounderPeakCardView: View {
             }
         }
         .padding(.horizontal, normalizeWidth(20))
-        .padding(.top, normalizeHeight(18))
-        .padding(.bottom, normalizeHeight(28))
+        .padding(.top, normalizeHeight(16))
+        .padding(.bottom, normalizeHeight(24))
         .frame(maxWidth: .infinity)
         .background(
             UnevenRoundedRectangle(
@@ -195,8 +195,8 @@ private struct FounderPeakCardView: View {
         if let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
             let ledger = Self.foundingLedger(signalVM.signalProgress)
             let record = ledger.count >= 2 ? ledger.joined(separator: "  ·  ") : Self.foundingVow(worn)
-            VStack(spacing: normalizeHeight(3)) {
-                HStack(spacing: normalizeWidth(5)) {
+            VStack(spacing: normalizeHeight(2)) {
+                HStack(spacing: normalizeWidth(4)) {
                     Image(systemName: "shoeprints.fill")
                         .font(.system(size: normalize(9), weight: .black))
                     // Hüküm süpürmesi: satın alma 'isminin kaydı' vaadi taşıyamaz —
@@ -272,7 +272,7 @@ private struct FounderPeakCardView: View {
             }
             .foregroundStyle(Color.inkOnAccent)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(14))
+            .padding(.vertical, normalizeHeight(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(

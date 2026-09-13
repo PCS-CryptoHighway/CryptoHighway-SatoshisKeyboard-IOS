@@ -72,7 +72,7 @@ struct KeyNetworkSerit: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             baslikSatiri
             alan("wayin.key.label", KeyNetworkMetin.tf(kimlik.kok + ".key", kimlik.esik))
             alan("wayin.opens.label", KeyNetworkMetin.t(kimlik.kok + ".opens"))

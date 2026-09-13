@@ -52,7 +52,7 @@ struct UnderlineSegmentedImagePicker: View {
     private var underlineW: CGFloat { normalizeWidth(width ?? 16) }
 
     var body: some View {
-        HStack(spacing: normalizeWidth(120)) {
+        HStack(spacing: normalizeWidth(64)) {
             ForEach(items.indices, id: \.self) { i in
                 Button {
                     hapticFeedback()
@@ -62,7 +62,7 @@ struct UnderlineSegmentedImagePicker: View {
                         .resizable()
                         .renderingMode(.template)
                         .frame(width: iconSize, height: iconSize)
-                        .padding(.bottom, normalizeHeight(10))
+                        .padding(.bottom, normalizeHeight(8))
                         .foregroundStyle(.colorTextMutedDark2)
                         .overlay(alignment: .bottom) {
                             Rectangle()
@@ -109,7 +109,7 @@ struct UnderlineSegmentedPickerWithoutFrame: View {
                             selection == i
                                 ? .colorTextDark : .colorTextMutedDark
                         )
-                        .padding(.horizontal, normalizeWidth(10))
+                        .padding(.horizontal, normalizeWidth(8))
                         .padding(.vertical, normalizeHeight(6))
                         .overlay(alignment: .bottom) {
                             Rectangle()
@@ -265,7 +265,7 @@ struct StrokeImageTextPicker: View {
                                     : .colorTextDark.opacity(0.6)
                             )
                     }
-                    .padding(.vertical, normalizeHeight(10))
+                    .padding(.vertical, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(24))

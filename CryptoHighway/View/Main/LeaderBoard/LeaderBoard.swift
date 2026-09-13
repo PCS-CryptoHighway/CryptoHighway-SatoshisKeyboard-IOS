@@ -113,7 +113,7 @@ struct LeaderBoard: View {
                     // YALNIZ .lfa bağlamında: crypto market tahtası ekonomiyle
                     // sürülür ve orada aynı cümle YANLIŞ olurdu.
                     if context == .lfa {
-                        VStack(spacing: normalizeHeight(3)) {
+                        VStack(spacing: normalizeHeight(2)) {
                             Text(LocalizedStringKey("lfa.rank.axis.headline"))
                                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                                 .foregroundStyle(Color.brandCyan.opacity(0.95))
@@ -123,7 +123,7 @@ struct LeaderBoard: View {
                                 .foregroundStyle(.colorTextDark.opacity(0.45))
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .padding(.horizontal, normalizeWidth(28))
+                                .padding(.horizontal, normalizeWidth(24))
                         }
                         .padding(.top, normalizeHeight(6))
                         .opacity(hallIn ? 1 : 0)
@@ -193,8 +193,8 @@ struct LeaderBoard: View {
                     ZStack(alignment: .top) {
                         // Liste
                         LeaderBoardListView(module: module)
-                            .padding(.top, normalizeHeight(60))
-                            .padding(.bottom, normalizeHeight(72))
+                            .padding(.top, normalizeHeight(64))
+                            .padding(.bottom, normalizeHeight(64))
 
                         // Filtre bar
                         LeaderBoardFilterBar(
@@ -280,7 +280,7 @@ extension LeaderBoard {
     /// yalnız `rank == 1`de; aksi hâlde yalnız kendi satırın (uydurma yok).
     @ViewBuilder
     func ustundekiSeridi(_ me: LeaderBoardMe, module: LBModule) -> some View {
-        VStack(spacing: normalizeHeight(3)) {
+        VStack(spacing: normalizeHeight(2)) {
             if module == .lfa, let ust = me.above {
                 Text(String(format: AppLocale.t("lfa.rank.above.line"), ust.gorunenAd, ust.gap))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
@@ -317,7 +317,7 @@ extension LeaderBoard {
         }
         .multilineTextAlignment(.center)
         .padding(.top, normalizeHeight(6))
-        .padding(.horizontal, normalizeWidth(28))
+        .padding(.horizontal, normalizeWidth(24))
         .accessibilityElement(children: .combine)
     }
 
@@ -349,7 +349,7 @@ extension LeaderBoard {
                 }
             }
         }
-        .padding(.horizontal, normalizeWidth(28))
+        .padding(.horizontal, normalizeWidth(24))
         .padding(.top, normalizeHeight(8))
         .padding(.bottom, normalizeHeight(2))
     }

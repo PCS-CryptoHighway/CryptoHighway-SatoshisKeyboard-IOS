@@ -58,8 +58,8 @@ struct ActionButton: View {
             .buttonStyle(ScaleButtonStyle())
             .font(.inter(normalize(14), weight: .semibold))
             .foregroundStyle(.colorBackgroundDark)
-            .padding(.vertical, normalizeHeight(7))
-            .padding(.horizontal, normalizeWidth(10))
+            .padding(.vertical, normalizeHeight(6))
+            .padding(.horizontal, normalizeWidth(8))
             
         }
         .frame(height: normalizeHeight(36))

@@ -67,7 +67,7 @@ struct ProActionPanel: View {
             hapticFeedback()
             action()
         }) {
-            VStack(spacing: normalizeHeight(1)) {
+            VStack(spacing: normalizeHeight(0)) {
                 Text(label)
                     .font(.inter(14, weight: .semibold))
                     .foregroundStyle(Color.inkOnAccent)
@@ -77,7 +77,7 @@ struct ProActionPanel: View {
                     .foregroundStyle(Color.inkOnAccent.opacity(0.62))
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .contentShape(Rectangle())
         }
         .buttonStyle(LFAPressStyle())

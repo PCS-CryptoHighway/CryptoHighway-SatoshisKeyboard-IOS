@@ -59,7 +59,7 @@ struct IdentityLinesRail: View {
             .padding(.horizontal, normalizeWidth(16))
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: normalizeWidth(10)) {
+                HStack(spacing: normalizeWidth(8)) {
                     ForEach(IdentitySet.allCases, id: \.rawValue) { set in
                         lineCard(set)
                     }
@@ -99,13 +99,13 @@ struct IdentityLinesRail: View {
                 router.activeTab = .main
             }
         } label: {
-            HStack(spacing: normalizeWidth(10)) {
+            HStack(spacing: normalizeWidth(8)) {
                 // Ryu Etkisi — 5/5 tamamlama vitrin relic'ini KALICI altına
                 // çevirir (CR Star Level): tamamlama ana ekranda görünür bir
                 // costly-signal olur. brandGold yıldız = kazanılan dil.
                 ItemIcon(itemCode: heroCode(set), imageUrl: nil, size: normalize(40), gilded: complete)
 
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(set.rawValue.uppercased())
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .foregroundStyle(set.accent)
@@ -117,7 +117,7 @@ struct IdentityLinesRail: View {
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .tracking(0.8)
                             .foregroundStyle(Color.inkOnAccent)
-                            .padding(.horizontal, normalizeWidth(5))
+                            .padding(.horizontal, normalizeWidth(4))
                             .padding(.vertical, 2)
                             .background(Capsule().fill(Color.brandGold))
                     } else if owned > 0 {
@@ -142,7 +142,7 @@ struct IdentityLinesRail: View {
                 }
             }
             .padding(.horizontal, normalizeWidth(12))
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(

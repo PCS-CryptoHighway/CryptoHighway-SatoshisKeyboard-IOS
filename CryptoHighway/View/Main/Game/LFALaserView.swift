@@ -49,7 +49,7 @@ struct LFALaserView: View {
 
                         Spacer().frame(height: normalizeHeight(40))
                     }
-                    .padding(.horizontal, normalizeWidth(28))
+                    .padding(.horizontal, normalizeWidth(24))
                 }
             } // VStack
         }
@@ -141,7 +141,7 @@ struct LFALaserView: View {
     @ViewBuilder
     private var oranSatiri: some View {
         if let r = tycoonVM.harvestResult, let oran = r.formattedRate {
-            HStack(spacing: normalizeWidth(5)) {
+            HStack(spacing: normalizeWidth(4)) {
                 Image(systemName: "arrow.up.right")
                     .font(.system(size: normalize(9), weight: .black))
                 Text(String(format: AppLocale.t("lfa.laser.rate"), oran))
@@ -212,7 +212,7 @@ struct LFALaserView: View {
     }
 
     private func resultBlock(result: TycoonHarvestResult) -> some View {
-        VStack(spacing: normalizeHeight(14)) {
+        VStack(spacing: normalizeHeight(12)) {
             VStack(spacing: normalizeHeight(4)) {
                 Text("OFFLINE HOURS")
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
@@ -261,7 +261,7 @@ struct LFALaserView: View {
             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
             .foregroundStyle(Color.deepNavy)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(15))
+            .padding(.vertical, normalizeHeight(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Self.accent)
@@ -289,7 +289,7 @@ struct LFALaserView: View {
                     .font(.system(size: normalize(10), weight: .bold))
             }
             .foregroundStyle(Self.accent.opacity(0.85))
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .frame(maxWidth: .infinity)
         }
         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

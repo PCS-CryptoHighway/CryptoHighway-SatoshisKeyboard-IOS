@@ -93,7 +93,7 @@ struct GiftSheet: View {
                                         .foregroundStyle(.colorTextMutedDark2)
                                 }
                                 .padding(.horizontal, normalizeWidth(12))
-                                .padding(.vertical, normalizeHeight(10))
+                                .padding(.vertical, normalizeHeight(8))
                                 .background(
                                     RoundedRectangle(cornerRadius: normalizeWidth(8))
                                         .fill(Color.colorSurfaceDark)

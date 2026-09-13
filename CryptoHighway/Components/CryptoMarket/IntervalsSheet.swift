@@ -93,7 +93,7 @@ struct IntervalsSheet: View {
                 
                 Spacer()
             }
-            .padding(.horizontal, normalizeWidth(30))
+            .padding(.horizontal, normalizeWidth(32))
         }
         .presentationDetents([.height(normalizeHeight(363))])
     }

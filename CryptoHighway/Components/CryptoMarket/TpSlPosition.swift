@@ -301,7 +301,7 @@ struct TpSlPosition: View {
                     .opacity(canSave ? 1 : 0.5)
 
                 }
-                .padding(.top, normalizeHeight(30))
+                .padding(.top, normalizeHeight(32))
 
                 // DOLUM DÜRÜSTLÜĞÜ — seviye bir EŞİKTİR, garanti değildir.
                 // Slippage'ı gizleyen bir simülasyon gerçek piyasaya yanlış
@@ -310,7 +310,7 @@ struct TpSlPosition: View {
                     .font(.inter(normalize(10), weight: .semibold))
                     .foregroundStyle(.colorTextMutedDark2)
                     .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.top, normalizeHeight(14))
+                    .padding(.top, normalizeHeight(12))
 
                 Text(
                     "When the market crosses your level, the position closes at the price of the tick that crossed it — which can be past your level, for better or worse."
@@ -327,7 +327,7 @@ struct TpSlPosition: View {
                     .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.top, normalizeHeight(10))
+                    .padding(.top, normalizeHeight(8))
 
                 Spacer(minLength: normalizeHeight(12))
             }

@@ -129,14 +129,14 @@ struct AvatarSelection: View {
                             .foregroundStyle(Color.brandCyan.opacity(0.7))
                             .tracking(2)
                     }
-                    .padding(.top, normalizeHeight(50))
+                    .padding(.top, normalizeHeight(48))
                 } else if let fault = avatarVM.errorMessage {
                     // SESSİZ EKRAN (2026-08-05): avatar listesi çekilemediğinde
                     // `avatarVM.errorMessage` doluyordu ama bu dosyada hiç
                     // okunmuyordu — kullanıcı BOŞ bir grid görüyor, sebebini
                     // bilmiyor, tekrar deneme yolu da yok. Kayıt hunisinin
                     // sondan bir önceki adımı buydu.
-                    VStack(spacing: normalizeHeight(14)) {
+                    VStack(spacing: normalizeHeight(12)) {
                         AuthGuardLine(.fault, fault)
                         CustomButton(
                             title: "Try again",
@@ -148,7 +148,7 @@ struct AvatarSelection: View {
                     }
                     .padding(.top, normalizeHeight(40))
                 } else if avatarVM.avatars.isEmpty {
-                    VStack(spacing: normalizeHeight(14)) {
+                    VStack(spacing: normalizeHeight(12)) {
                         AuthGuardLine(
                             .guidance,
                             "No faces in this set. Try another set, or continue with Later."
@@ -161,7 +161,7 @@ struct AvatarSelection: View {
                             avatars: avatarVM.avatars,
                             selectedAvatarUrl: $selectedAvatarUrl
                         )
-                        .padding(.top, normalizeHeight(22))
+                        .padding(.top, normalizeHeight(20))
                     }
                 }
                 Spacer()

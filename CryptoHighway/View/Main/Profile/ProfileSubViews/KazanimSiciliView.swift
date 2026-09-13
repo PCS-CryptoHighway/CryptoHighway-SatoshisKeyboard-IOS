@@ -79,7 +79,7 @@ struct KazanimSiciliView: View {
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 baslikBlogu
 
                 ForEach(SicilHatti.allCases) { hat in

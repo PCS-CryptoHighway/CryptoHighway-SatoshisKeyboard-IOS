@@ -356,7 +356,7 @@ struct KokenHucresi: View {
     }
 
     private var hucre: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             HStack(spacing: normalizeWidth(4)) {
                 // i18n:[K] 2026-09-10 — kanonik TEK KELİME etiket ("ORIGIN") — nesir değil, mekaniğin adı.
                 Text(KokenSozlugu.HUCRE_ETIKETI)
@@ -389,7 +389,7 @@ struct KokenHucresi: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(9))
+        .padding(normalize(8))
         // ⚠ 44 NORMALIZE EDİLMEZ: hedef alanı bir TASARIM ölçüsü değil, HIG
         // mutlak eşiğidir. `normalize` küçük cihazda 1'in altına çarpar ve
         // eşiği sessizce delerdi.
@@ -409,7 +409,7 @@ struct KokenHucresi: View {
 }
 
 #Preview {
-    VStack(spacing: 10) {
+    VStack(spacing: 8) {
         KokenHucresi(
             acquisition: "EARNED_DROP",
             sourceLabel: "LFA düşüşü · Ancient",

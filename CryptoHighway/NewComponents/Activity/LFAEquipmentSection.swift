@@ -133,7 +133,7 @@ struct LFAEquipmentSection: View {
                             .font(.inter(normalize(7), weight: .black))
                             .foregroundStyle(.colorBackgroundDark)
                             .padding(.horizontal, normalizeWidth(4))
-                            .padding(.vertical, 1)
+                            .padding(.vertical, 0)
                             .background(
                                 Capsule().fill(accent.opacity(0.85))
                             )
@@ -170,7 +170,7 @@ struct LFAEquipmentSection: View {
                 }
             }
             .frame(width: normalizeWidth(80))
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .background {
                 // Deep navy gradient — LFALaser bgDeep palette.
                 RoundedRectangle(cornerRadius: normalize(12))

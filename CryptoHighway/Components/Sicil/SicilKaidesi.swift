@@ -44,7 +44,7 @@ struct SicilKaidesi: View {
     @State private var varildi = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             baslikSatiri
 
             // ⚠ KANAL KURALI İKİ DALIN İÇİNDE (2026-09-12). Eskiden burada,
@@ -58,7 +58,7 @@ struct SicilKaidesi: View {
                 doluKaide
             }
         }
-        .padding(normalizeWidth(14))
+        .padding(normalizeWidth(12))
         .background(kaideZemini)
         .onAppear { varildi = true }
     }
@@ -155,7 +155,7 @@ struct SicilKaidesi: View {
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .tracking(1.2)
                     .foregroundStyle(Color.brand)
-                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.horizontal, normalizeWidth(12))
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
             .buttonStyle(ScaleButtonStyle())
@@ -200,7 +200,7 @@ struct SicilKaidesi: View {
     /// Yaldız (25 zincir) ayrı bir işaret değil, aynı kanıtın kalınlaşmış
     /// hâlidir: kenar çizgisi kalınlaşır, yeni bir renk GİRMEZ.
     private func sicilRozeti(_ satir: SicilSatiri) -> some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             Circle()
                 .fill(Color.brandGold)
                 .frame(width: normalizeWidth(6), height: normalizeWidth(6))
@@ -228,13 +228,13 @@ struct SicilKaidesi: View {
                     .tracking(1.0)
                     .foregroundStyle(Color.brandGold)
                     .padding(.horizontal, normalizeWidth(6))
-                    .padding(.vertical, normalizeHeight(3))
+                    .padding(.vertical, normalizeHeight(2))
                     .background(
                         Capsule().stroke(Color.brandGold.opacity(0.7), lineWidth: 1)
                     )
             }
         }
-        .padding(.horizontal, normalizeWidth(10))
+        .padding(.horizontal, normalizeWidth(8))
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(8))

@@ -251,7 +251,7 @@ struct IdentityLadderRail: View {
                 .fill(acik ? renk : Color.clear)
                 .overlay(Circle().stroke(renk, lineWidth: acik ? 0 : 1))
                 .frame(width: normalize(7), height: normalize(7))
-                .padding(.top, normalizeHeight(3))
+                .padding(.top, normalizeHeight(2))
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(AppLocale.t(basamak.basligiAnahtari))

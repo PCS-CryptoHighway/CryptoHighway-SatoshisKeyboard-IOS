@@ -96,19 +96,19 @@ struct DailyReturnActivityCard: View {
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .tracking(1)
                             .foregroundStyle(Color.inkOnAccent)
-                            .padding(.horizontal, normalizeWidth(10))
-                            .padding(.vertical, normalizeHeight(5))
+                            .padding(.horizontal, normalizeWidth(8))
+                            .padding(.vertical, normalizeHeight(4))
                             .background(Capsule().fill(Color.brandGold))
                     } else {
                         // Dalga 6 — claim edilince kart ölmez: yarının ödülü
                         // soluk önizleme (CR sandık şeffaflığı; timer/baskı yok).
-                        VStack(spacing: 3) {
+                        VStack(spacing: 2) {
                             Image(systemName: "checkmark.seal.fill")
                                 .font(.system(size: normalize(16), weight: .bold))
                                 .foregroundStyle(Color.brandCyan.opacity(0.8))
 
                             if let next = tomorrowEntry {
-                                HStack(spacing: normalizeWidth(3)) {
+                                HStack(spacing: normalizeWidth(2)) {
                                     Text("TOMORROW")
                                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                                         .tracking(0.8)
@@ -126,7 +126,7 @@ struct DailyReturnActivityCard: View {
                         }
                     }
                 }
-                .padding(.horizontal, normalizeWidth(14))
+                .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))

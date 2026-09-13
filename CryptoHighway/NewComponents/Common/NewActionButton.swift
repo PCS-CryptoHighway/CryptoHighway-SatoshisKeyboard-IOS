@@ -37,7 +37,7 @@ struct NewActionButton: View {
                     .foregroundStyle(Color.inkOnAccent)
                     .opacity(isLoading ? 0 : 1)
             }
-            .padding(.vertical, normalizeHeight(14))
+            .padding(.vertical, normalizeHeight(12))
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 12)

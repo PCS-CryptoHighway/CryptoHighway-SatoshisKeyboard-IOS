@@ -25,14 +25,14 @@ struct ToastMessageView: View {
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
     var body: some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             // Compact icon — 16pt regular, sits inline
             Image(systemName: icon)
                 .font(.system(size: normalize(16), weight: .regular))
                 .foregroundStyle(accentColor)
                 .frame(width: normalize(20), height: normalize(20))
 
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(title)
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
@@ -47,8 +47,8 @@ struct ToastMessageView: View {
 
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, normalizeWidth(14))
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.horizontal, normalizeWidth(12))
+        .padding(.vertical, normalizeHeight(8))
         .background(
             Capsule(style: .continuous)
                 .fill(.ultraThinMaterial)
@@ -71,8 +71,8 @@ struct ToastMessageView: View {
                 Capsule(style: .continuous)
                     .fill(worn.accent.opacity(0.5))
                     .frame(width: normalize(2.5))
-                    .padding(.vertical, normalizeHeight(7))
-                    .padding(.leading, normalizeWidth(5))
+                    .padding(.vertical, normalizeHeight(6))
+                    .padding(.leading, normalizeWidth(4))
                     .allowsHitTesting(false)
             }
         }

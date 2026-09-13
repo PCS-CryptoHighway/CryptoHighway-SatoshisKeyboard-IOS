@@ -190,7 +190,7 @@ private struct PurchaseAscensionOverlay: View {
                 .position(x: w * 0.5, y: h * 0.42)
 
                 // 5) TAÇ + ünvan — törenin kalbi.
-                VStack(spacing: normalizeHeight(10)) {
+                VStack(spacing: normalizeHeight(8)) {
                     Image(systemName: "crown.fill")
                         .font(.system(size: normalize(isSupernova ? 54 : 42), weight: .black))
                         .foregroundStyle(accent)

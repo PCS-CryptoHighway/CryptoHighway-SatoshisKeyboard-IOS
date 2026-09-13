@@ -20,7 +20,7 @@ struct LFAItemEquipSection: View {
     @State private var secilenTur: ItemBlueprint? = nil
 
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text("EQUIPMENT")
                 .font(.inter(normalize(11), weight: .bold))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
@@ -111,7 +111,7 @@ struct LFAItemEquipSection: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .background {
                 TransparentBlurView(removeAllFilters: true)
                     .blur(radius: 4, opaque: true)
@@ -184,7 +184,7 @@ struct LFAItemEquipSection: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.bottom, normalizeHeight(10))
+                .padding(.bottom, normalizeHeight(8))
                 .accessibilityElement(children: .combine)
             }
 

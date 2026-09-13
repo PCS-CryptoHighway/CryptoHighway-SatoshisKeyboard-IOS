@@ -52,7 +52,7 @@ struct DojoHandoffHost: View {
             if visible {
                 handoffPill
                     .padding(.horizontal, normalizeWidth(20))
-                    .padding(.bottom, normalizeHeight(92))
+                    .padding(.bottom, normalizeHeight(64))
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -150,8 +150,8 @@ struct DojoHandoffHost: View {
                     .font(.system(size: normalize(13), weight: .heavy))
                     .foregroundStyle(a.opacity(0.8))
             }
-            .padding(.horizontal, normalizeWidth(18))
-            .padding(.vertical, normalizeHeight(14))
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.vertical, normalizeHeight(12))
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))

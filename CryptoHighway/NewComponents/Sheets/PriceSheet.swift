@@ -126,7 +126,7 @@ struct PriceSheet: View {
                     .font(.inter(normalize(11), weight: .regular)))
                     .foregroundStyle(.colorTextDark)
             }
-            .padding(.vertical, normalizeHeight(13))
+            .padding(.vertical, normalizeHeight(12))
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 ZStack {
@@ -205,7 +205,7 @@ struct PriceSheet: View {
                 .frame(height: 1)
                 .foregroundStyle(.colorTextDark.opacity(0.2))
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(28))
+                .padding(.top, normalizeHeight(24))
 
             VStack {
                 HStack {
@@ -258,7 +258,7 @@ struct PriceSheet: View {
                 RoundedRectangle(cornerRadius: normalize(16))
                     .foregroundStyle(.colorBlack.opacity(0.2))
             )
-            .padding(.top, normalizeHeight(28))
+            .padding(.top, normalizeHeight(24))
             .padding(.horizontal, normalizeWidth(16))
 
             Spacer()
@@ -550,7 +550,7 @@ struct PriceSheet: View {
         .scrollTargetBehavior(.viewAligned)
         .scrollPosition(id: scrollPosition)
         .padding(.vertical, normalizeHeight(12))
-        .padding(.horizontal, normalizeWidth(23))
+        .padding(.horizontal, normalizeWidth(24))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
                 .stroke(.colorTextDark.opacity(0.05))

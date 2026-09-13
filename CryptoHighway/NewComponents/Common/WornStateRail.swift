@@ -135,13 +135,13 @@ struct WornStateRail: View {
     private var acikVarMi: Bool { durumlar.contains(where: \.acikMi) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             baslik
 
             ScrollView(.horizontal, showsIndicators: false) {
                 // `.top`: açık kartta usta-ilerleme satırı var, kilitlide yok —
                 // boylar ayrışınca ortalama hizası kartları "yüzdürür".
-                HStack(alignment: .top, spacing: normalizeWidth(10)) {
+                HStack(alignment: .top, spacing: normalizeWidth(8)) {
                     ForEach(durumlar, id: \.set.rawValue) { d in
                         halKarti(d)
                     }
@@ -248,7 +248,7 @@ struct WornStateRail: View {
                 ustaIlerlemesi(d)
             }
             .padding(.horizontal, normalizeWidth(12))
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .frame(width: normalizeWidth(168), alignment: .leading)
             // ≥44pt hedef alanı — kart yüksekliği tabandan kilitli.
             .frame(minHeight: normalizeHeight(76), alignment: .topLeading)
@@ -293,7 +293,7 @@ struct WornStateRail: View {
     private func rutbeCipi(_ d: IdentityAppearanceSlot.HatDurumu,
                            kusanili: Bool,
                            kanit: Bool) -> some View {
-        HStack(spacing: normalizeWidth(5)) {
+        HStack(spacing: normalizeWidth(4)) {
             if !d.acikMi {
                 // DÜRÜST İLERLEME — kilit değil MESAFE; kural açıkça yazılı.
                 Text(String(format: AppLocale.t("dojo.worn.locked"),
@@ -313,7 +313,7 @@ struct WornStateRail: View {
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .tracking(0.8)
                     .foregroundStyle(kanit ? Color.inkOnAccent : Color.colorTextMutedDark2)
-                    .padding(.horizontal, normalizeWidth(5))
+                    .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, 2)
                     .background(
                         Capsule().fill(kanit

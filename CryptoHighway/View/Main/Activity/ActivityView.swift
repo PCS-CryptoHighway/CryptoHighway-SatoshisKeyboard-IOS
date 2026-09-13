@@ -133,11 +133,11 @@ struct ActivityView: View {
                     // iki kapı, bir gün sessizce ayrışır).
                     TrueMindCard()
                         .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(14))
+                        .padding(.top, normalizeHeight(12))
 
                     // Equipment slotları (LFA/Terminal/Pro navigasyonu).
                     ActivitySectionLabel(title: "EQUIPMENT")
-                        .padding(.top, normalizeHeight(28))
+                        .padding(.top, normalizeHeight(24))
 
                     LFAEquipmentSection()
                         .padding(.top, normalizeHeight(12))
@@ -158,11 +158,11 @@ struct ActivityView: View {
 
                     // LFA KALBİNE varış çerçevesi — climax hissi (doktrin renginde).
                     ActivitySectionLabel(title: "LASER FOCUS AGAIN")
-                        .padding(.top, normalizeHeight(26))
+                        .padding(.top, normalizeHeight(24))
 
                     InstantComboView()
                         .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(10))
+                        .padding(.top, normalizeHeight(8))
                         .id("activity.core")
                         .coachmarkAnchor("activity.core")
 
@@ -393,7 +393,7 @@ private struct ActivityExtrasPnlCard: View {
                     isLoading: pnlStatsVM.isLoading
                 )
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(36))
+                .padding(.top, normalizeHeight(32))
             }
         }
         .onAppear {
@@ -432,12 +432,12 @@ private struct ActivityExtrasNavSection: View {
             // Dalga 12 (FAZ-2 quest) — günlük görev şeridi (self-gating,
             // QUESTS_ENABLED kapalıyken sıfır iz).
             QuestStripView()
-                .padding(.top, normalizeHeight(14))
+                .padding(.top, normalizeHeight(12))
 
             // Community — Order presence (self-gating: Order yoksa/kapalıysa
             // sıfır iz). Aidiyetin her gün görünürlüğü — "yalnız değilsin."
             OrderPresenceCard()
-                .padding(.top, normalizeHeight(14))
+                .padding(.top, normalizeHeight(12))
 
             DailyChallengeActivityCard()
                 .padding(.horizontal, normalizeWidth(16))
@@ -488,7 +488,7 @@ private struct ActivityExtrasNavSection: View {
             // available değilken SIFIR iz). LFA kalp — kart LFA'nın ALTINDA.
             GameModulesCard()
                 .padding(.top, normalizeHeight(12))
-                .padding(.bottom, normalizeHeight(28))
+                .padding(.bottom, normalizeHeight(24))
         }
         .onAppear {
             positionsVM.refreshPositions(forceRefresh: true)

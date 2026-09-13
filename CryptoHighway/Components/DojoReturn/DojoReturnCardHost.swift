@@ -201,7 +201,7 @@ struct DojoReturnCardHost: View {
                     .tracking(1)
                     .foregroundStyle(Color.inkOnAccent)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(14))
+                    .padding(.vertical, normalizeHeight(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .fill(accent)
@@ -222,8 +222,8 @@ struct DojoReturnCardHost: View {
             .buttonStyle(ScaleButtonStyle())
         }
         .padding(.horizontal, normalizeWidth(20))
-        .padding(.top, normalizeHeight(18))
-        .padding(.bottom, normalizeHeight(28))
+        .padding(.top, normalizeHeight(16))
+        .padding(.bottom, normalizeHeight(24))
         .frame(maxWidth: .infinity)
         .background(
             UnevenRoundedRectangle(

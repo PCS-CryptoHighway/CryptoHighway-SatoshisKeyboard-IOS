@@ -140,7 +140,7 @@ struct RewardsView: View {
                 }
                 .font(.inter(normalize(13), weight: .black))
                 .foregroundStyle(.colorBackgroundDark)
-                .padding(.horizontal, normalizeWidth(18))
+                .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(12))
                 .background(
                     Capsule().fill(Color.brandCyan)
@@ -166,10 +166,10 @@ struct RewardsView: View {
     // MARK: - Campaign Card
 
     private func campaignCard(_ campaign: RewardCampaign) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             // Header row — sci-fi icon badge + status pill
             HStack {
-                HStack(spacing: normalizeWidth(10)) {
+                HStack(spacing: normalizeWidth(8)) {
                     ZStack {
                         Circle()
                             .stroke(
@@ -231,7 +231,7 @@ struct RewardsView: View {
             }
             .padding(.top, normalizeHeight(2))
         }
-        .padding(normalizeWidth(14))
+        .padding(normalizeWidth(12))
         .holoFrame(
             accent: campaign.isActive ? .purple : .cyan,
             label: campaign.isActive ? "OP" : nil

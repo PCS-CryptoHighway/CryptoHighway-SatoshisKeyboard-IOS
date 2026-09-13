@@ -485,7 +485,7 @@ struct Trade: View {
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
 
             Button {
                 hapticFeedback()
@@ -500,8 +500,8 @@ struct Trade: View {
                         .tracking(1)
                 }
                 .foregroundStyle(.colorBackgroundDark)
-                .padding(.horizontal, normalizeWidth(14))
-                .padding(.vertical, normalizeHeight(9))
+                .padding(.horizontal, normalizeWidth(12))
+                .padding(.vertical, normalizeHeight(8))
                 .background(
                     Capsule().fill(Color.brandCyan)
                 )

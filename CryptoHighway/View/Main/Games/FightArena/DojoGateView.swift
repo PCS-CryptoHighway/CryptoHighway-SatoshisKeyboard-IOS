@@ -48,7 +48,7 @@ struct DojoGateView: View {
                         Spacer().frame(height: normalizeHeight(40))
                     }
                     .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(14))
+                    .padding(.top, normalizeHeight(12))
                 }
             }
         }
@@ -101,7 +101,7 @@ struct DojoGateView: View {
                 }
                 .foregroundStyle(.colorTextMutedDark2)
             }
-            .padding(normalize(14))
+            .padding(normalize(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
                     .fill(Color.deepNavy.opacity(0.55))
@@ -131,7 +131,7 @@ struct DojoGateView: View {
                         .foregroundStyle(daily.nextRewardPercent > 0 ? Color.brandGold : .colorTextDark.opacity(0.4))
                 }
 
-                HStack(spacing: normalizeWidth(5)) {
+                HStack(spacing: normalizeWidth(4)) {
                     ForEach(0..<(daily.fullSlots + daily.halfSlots), id: \.self) { i in
                         let used = i < daily.fullSlotsUsed
                         let isFull = i < daily.fullSlots
@@ -151,7 +151,7 @@ struct DojoGateView: View {
                         .foregroundStyle(.colorTextMutedDark2)
                 }
             }
-            .padding(normalize(14))
+            .padding(normalize(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.4))
@@ -327,7 +327,7 @@ struct DojoGateView: View {
 
                 HStack(spacing: normalizeWidth(8)) {
                     ForEach(kusaklar, id: \.ad) { kusak in
-                        VStack(spacing: 3) {
+                        VStack(spacing: 2) {
                             // i18n:[K] 2026-09-14 — KUŞAK HARFİ BİR KİMLİKTİR, NESİR DEĞİL.
                             // "S · A · B · C" Türkçede de "S · A · B · C"dir; oyunun
                             // her yerinde (sonuç töreni, `bandColor(_:)`) çevrilmeden
@@ -355,7 +355,7 @@ struct DojoGateView: View {
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
             }
-            .padding(normalize(14))
+            .padding(normalize(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.4))

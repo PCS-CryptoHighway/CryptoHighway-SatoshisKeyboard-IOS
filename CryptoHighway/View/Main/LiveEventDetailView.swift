@@ -237,7 +237,7 @@ struct LiveEventDetailView: View {
             }
         }
         .padding(.horizontal, normalizeWidth(16))
-        .padding(.vertical, normalizeHeight(14))
+        .padding(.vertical, normalizeHeight(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .fill(accent.opacity(0.1))
@@ -286,8 +286,8 @@ struct LiveEventDetailView: View {
             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
             .foregroundStyle(accent)
             .tracking(1)
-            .padding(.horizontal, normalizeWidth(14))
-            .padding(.vertical, normalizeHeight(9))
+            .padding(.horizontal, normalizeWidth(12))
+            .padding(.vertical, normalizeHeight(8))
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: normalize(8))
@@ -324,8 +324,8 @@ struct LiveEventDetailView: View {
                                 .foregroundStyle(Color.brandGold)
                         }
                     }
-                    .padding(.horizontal, normalizeWidth(14))
-                    .padding(.vertical, normalizeHeight(9))
+                    .padding(.horizontal, normalizeWidth(12))
+                    .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
                             .fill(Color.deepNavy.opacity(0.45))
@@ -413,7 +413,7 @@ struct LiveEventDetailView: View {
                         .brandChipBackground(accent: accent)
                 }
             }
-            .padding(.horizontal, normalizeWidth(14))
+            .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
@@ -605,7 +605,7 @@ struct LiveEventDetailView: View {
     }
 
     private func leaderboardRow(_ entry: EventLeaderboardEntryDTO, accent: Color) -> some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             Text("\(entry.rank)")
                 .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                 .foregroundStyle(entry.rank <= 3 ? Color.brandGold : .colorTextMutedDark2)

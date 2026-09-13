@@ -230,7 +230,7 @@ struct LineDepthRail: View {
 
     /// Zincir · tavan · kademe · sonraki — yalnız zincir varken.
     private var derinlikSatirlari: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(AppLocale.t("identity.depth.chains",
                              sonuc.zincir,
                              HatDerinligi.sonrakiDugumZinciri(zincir: sonuc.zincir, maliyet: maliyet)))
@@ -295,7 +295,7 @@ struct LineDepthRail: View {
     /// adından keşfeder ve adsız yüzeyi hiç görmez. Görülmeyen yer yeşil
     /// sayılmaz.
     private var katkiEmptyState: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Image(systemName: "circle.dotted")
                 .font(.glifOlcekli(normalize(16), relativeTo: .subheadline, weight: .light))
                 .foregroundStyle(Color.brandMuted.opacity(0.6))
@@ -317,7 +317,7 @@ struct LineDepthRail: View {
                 HapticManager.fire(.soft)
                 gardirobaGit?()
             } label: {
-                HStack(spacing: normalizeWidth(5)) {
+                HStack(spacing: normalizeWidth(4)) {
                     Image(systemName: "arrow.right.circle.fill")
                         .font(.glifOlcekli(normalize(10), relativeTo: .caption2, weight: .semibold))
                     Text(AppLocale.t("identity.depth.empty.cta"))
@@ -338,7 +338,7 @@ struct LineDepthRail: View {
 
     private var katkiListesi: some View {
         let sahip = HatDerinligi.parcalar(kodlar: hat.codes, envanter: envanter)
-        return VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+        return VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             if sahip.isEmpty {
                 katkiEmptyState
             } else {

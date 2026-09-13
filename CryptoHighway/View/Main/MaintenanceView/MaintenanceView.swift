@@ -44,14 +44,14 @@ struct MaintenanceView: View {
                 Text(LocalizedStringKey(title))
                     .font(.inter(normalize(24), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                    .padding(.top, normalizeHeight(58))
+                    .padding(.top, normalizeHeight(64))
 
                 Text(LocalizedStringKey(description))
                     .font(.inter(normalize(16), weight: .regular))
                     .frame(maxWidth: normalizeWidth(290))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
-                    .padding(.top, normalizeHeight(38))
+                    .padding(.top, normalizeHeight(40))
 
                 if onRetry != nil {
                     // Denemenin SONUCU söylenir. Sessiz buton, butonsuz ekran

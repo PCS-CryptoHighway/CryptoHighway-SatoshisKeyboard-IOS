@@ -71,7 +71,7 @@ struct QuestStripView: View {
                         // + KADANS SATIRI (sinyal ağı adım 7): oyuncu sıradakinin
                         // NE ZAMAN geleceğini bilir — "sürekli yeni bir şey"
                         // döngüsünü teslim eden copy tahmin değil takvimdir.
-                        VStack(alignment: .trailing, spacing: 1) {
+                        VStack(alignment: .trailing, spacing: 0) {
                             Text(AppLocale.t("activity.quest.cleared"))
                                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                                 .tracking(1)
@@ -164,7 +164,7 @@ struct QuestStripView: View {
     private func questRowTrailing(_ quest: QuestEntryDTO) -> some View {
         if vm.justClaimedCode == quest.code {
             // Satır-içi kutlama (GoldTierRow morph dili).
-            HStack(spacing: 3) {
+            HStack(spacing: 2) {
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: normalize(12), weight: .black))
                 Text("+\(quest.rewardGold)g")
@@ -194,8 +194,8 @@ struct QuestStripView: View {
                     }
                 }
                 .foregroundStyle(Color.inkOnAccent)
-                .padding(.horizontal, normalizeWidth(10))
-                .padding(.vertical, normalizeHeight(5))
+                .padding(.horizontal, normalizeWidth(8))
+                .padding(.vertical, normalizeHeight(4))
                 .background(Capsule().fill(Color.brandGold))
             }
             .buttonStyle(PrimaryCTAStyle())
@@ -257,7 +257,7 @@ struct QuestStripView: View {
         // `return` AÇIK: sağ taraf ayrı fonksiyona çıkınca gövde çok-ifadeli
         // kaldı ve derleyici örtük dönüşü çıkaramadı. Açık yazmak tip
         // çıkarımını da hızlandırır (bu deponun kayıtlı type-check sınırı).
-        return HStack(spacing: normalizeWidth(10)) {
+        return HStack(spacing: normalizeWidth(8)) {
             // Progress halkası — statik trim (Achievements eşik dili).
             ZStack {
                 Circle()
@@ -287,7 +287,7 @@ struct QuestStripView: View {
             }
             .frame(width: normalize(28), height: normalize(28))
 
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(quest.title)
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(quest.claimed ? .colorTextDark.opacity(0.4) : .colorTextDark)

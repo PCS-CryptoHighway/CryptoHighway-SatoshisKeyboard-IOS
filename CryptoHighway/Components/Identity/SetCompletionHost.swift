@@ -335,7 +335,7 @@ private struct SetCompletionCeremonyView: View {
                 // his:[YOK] — tören arka planına dokunup kapatma.
                 .onTapGesture { onDismiss() }
 
-            VStack(spacing: normalizeHeight(14)) {
+            VStack(spacing: normalizeHeight(12)) {
                 Text(AppLocale.t("identity.setComplete.title"))
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                     .foregroundStyle(set.accent)
@@ -384,7 +384,7 @@ private struct SetCompletionCeremonyView: View {
                     .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
                     .foregroundStyle(set.accent.opacity(0.9))
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, normalizeWidth(30))
+                    .padding(.horizontal, normalizeWidth(32))
 
                 Text(AppLocale.t("identity.setComplete.tapToContinue"))
                     .font(.inter(normalize(10), weight: .medium))
@@ -414,12 +414,12 @@ private struct SetCompletionCeremonyView: View {
             // zaten böyle; bu ikisinde eksikti.
             //
             // ⚠ VE `maxWidth` BİLEREK KONMADI: emsal 320pt sınır taşıyor ama
-            // buradaki `set.doctrineLine` kendi `.padding(.horizontal, 30)`
+            // buradaki `set.doctrineLine` kendi `.padding(.horizontal, 32)`
             // ile sarıyor — sınır koymak satırı YENİDEN SARARDI ve "tören
             // ölçeği AYNEN" korumasının ihlali olurdu. Zemin eklendi,
             // yerleşim DEĞİŞMEDİ; zamanlama/spring/ses'e dokunulmadı.
             .padding(.horizontal, normalizeWidth(20))
-            .padding(.vertical, normalizeHeight(22))
+            .padding(.vertical, normalizeHeight(20))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
                     .fill(Color.deepNavy)

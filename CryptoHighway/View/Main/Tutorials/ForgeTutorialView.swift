@@ -80,7 +80,7 @@ struct ForgeTutorialView: View {
 
     /// Kapanış — sayfanın arkasında Forge zaten açık; çıkış onu ADIYLA anar.
     private var footerBlock: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             Text(LocalizedStringKey("forge.tut.footer.line.forge"))
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
@@ -94,7 +94,7 @@ struct ForgeTutorialView: View {
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                     .tracking(2)
                     .foregroundStyle(Color.brandCyan)
-                    .padding(.horizontal, normalizeWidth(22))
+                    .padding(.horizontal, normalizeWidth(20))
                     .padding(.vertical, normalizeHeight(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
@@ -146,7 +146,7 @@ struct ForgeTutorialView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
         }
     }
 
@@ -171,7 +171,7 @@ struct ForgeTutorialView: View {
     }
 
     private func tutorialRow(icon: String, color: String, titleKey: String, descKey: String) -> some View {
-        HStack(alignment: .top, spacing: normalizeWidth(14)) {
+        HStack(alignment: .top, spacing: normalizeWidth(12)) {
             ZStack {
                 Circle()
                     .fill(Color(hex: color).opacity(0.15))

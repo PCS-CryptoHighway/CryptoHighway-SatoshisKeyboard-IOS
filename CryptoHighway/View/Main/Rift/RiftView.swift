@@ -26,7 +26,7 @@ struct RiftView: View {
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 baslik
                 if let s = vm.state {
                     derinlikKarti(s)
@@ -78,7 +78,7 @@ struct RiftView: View {
     }
 
     private var girisKarti: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("rift.enter.reason"))
                 .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
@@ -93,7 +93,7 @@ struct RiftView: View {
             )
             .disabled(vm.yukleniyor)
         }
-        .padding(normalizeWidth(14))
+        .padding(normalizeWidth(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.colorSurfaceDark))
     }
@@ -125,7 +125,7 @@ struct RiftView: View {
                 .font(.inter(normalize(10), weight: .regular).monospacedDigit())
                 .foregroundStyle(.colorTextMutedDark2)
         }
-        .padding(normalizeWidth(14))
+        .padding(normalizeWidth(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.colorSurfaceDark))
     }
@@ -241,7 +241,7 @@ struct RiftView: View {
                                 .foregroundStyle(.colorTextDark)
                             Spacer()
                         }
-                        .padding(.vertical, normalizeHeight(3))
+                        .padding(.vertical, normalizeHeight(2))
                     }
                 }
             } else {

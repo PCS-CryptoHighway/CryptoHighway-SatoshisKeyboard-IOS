@@ -26,7 +26,7 @@ struct CurrencyPrimerSheet: View {
         ZStack {
             DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 HStack {
                     Text(LocalizedStringKey("currency.rule.title"))
                         .font(.inter(normalize(20), weight: .bold))
@@ -39,7 +39,7 @@ struct CurrencyPrimerSheet: View {
                             .foregroundStyle(.colorTextDark.opacity(0.5))
                     }
                 }
-                .padding(.top, normalizeHeight(18))
+                .padding(.top, normalizeHeight(16))
 
                 PnlInfoCard(
                     title: "P1X",
@@ -64,7 +64,7 @@ struct CurrencyPrimerSheet: View {
                 // Gold satın alınabilir → mağaza. P1X yalnız kazanılır →
                 // LFA. Buradaki simetri, üstteki iki kartın metnini EYLEME
                 // çevirir; yeni bir vaat üretmez.
-                HStack(spacing: normalizeWidth(10)) {
+                HStack(spacing: normalizeWidth(8)) {
                     Button {
                         // Para yüzeyine giden yol — his ŞART (dismiss DEĞİL, CTA).
                         hapticFeedback()

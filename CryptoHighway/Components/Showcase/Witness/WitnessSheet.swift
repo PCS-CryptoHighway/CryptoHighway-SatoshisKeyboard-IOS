@@ -109,9 +109,9 @@ struct WitnessSheet: View {
     // MARK: - Üst bar
 
     private var ustBar: some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             Avatar(imageName: vm.zarf?.player.avatarUrl ?? "", frame: normalizeWidth(40))
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(gorunenAd)
                     .font(WitnessTip.inter(14, weight: .bold))
                     .foregroundStyle(.colorTextDark)
@@ -139,7 +139,7 @@ struct WitnessSheet: View {
             .accessibilityLabel(AppLocale.t("witness.a11y.close"))
         }
         .padding(.horizontal, normalizeWidth(20))
-        .padding(.top, normalizeHeight(14))
+        .padding(.top, normalizeHeight(12))
         .padding(.bottom, normalizeHeight(6))
     }
 
@@ -152,7 +152,7 @@ struct WitnessSheet: View {
 
     @ViewBuilder
     private func govde(_ zarf: WitnessEnvelope) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             if zarf.witnessed || zarf.viewerIsOwner {
                 baslik(zarf)
 
@@ -182,7 +182,7 @@ struct WitnessSheet: View {
         }
         .padding(.horizontal, normalizeWidth(20))
         .padding(.top, normalizeHeight(6))
-        .padding(.bottom, normalizeHeight(28))
+        .padding(.bottom, normalizeHeight(24))
     }
 
     /// Başlık: sunucunun eyebrow'u + (açıksa) duruş satırı + durum cümlesi.
@@ -295,7 +295,7 @@ struct WitnessSheet: View {
                     .tracking(1)
             }
             .foregroundStyle(.colorBackgroundDark)
-            .padding(.horizontal, normalizeWidth(14))
+            .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(8))
             .frame(minHeight: 44)
             .background(Capsule().fill(Color.brandCyan))
@@ -380,7 +380,7 @@ struct WitnessRelicTile: View {
     private var ton: Color { SeyirciTonu.renk(relic.tone) }
 
     var body: some View {
-        VStack(spacing: normalizeHeight(5)) {
+        VStack(spacing: normalizeHeight(4)) {
             TierFrameView(tier: tier, size: .large, motif: nil) {
                 ItemIcon(itemCode: nil, imageUrl: relic.imageUrl, tier: tier, gilded: relic.gild != nil)
             }
@@ -396,7 +396,7 @@ struct WitnessRelicTile: View {
                     .font(WitnessTip.mono(7, weight: .black, olcek: dinamikTip))
                     .tracking(0.6)
                     .foregroundStyle(Color.inkOnAccent)
-                    .padding(.horizontal, normalizeWidth(5))
+                    .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, 2)
                     .background(Capsule().fill(ton))
             }

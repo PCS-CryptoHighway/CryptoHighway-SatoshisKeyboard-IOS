@@ -20,7 +20,7 @@ struct CryptoHighwayHeader: View {
                 .foregroundStyle(.colorTextDark)
             Spacer()
         }
-        .padding(.top, normalizeHeight(30))
+        .padding(.top, normalizeHeight(32))
     }
 }
 

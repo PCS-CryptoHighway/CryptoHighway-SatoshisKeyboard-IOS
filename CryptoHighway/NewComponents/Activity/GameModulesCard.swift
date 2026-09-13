@@ -50,7 +50,7 @@ struct GameModulesCard: View {
 
                     BrandChip("DŌJŌ LIVE", accent: Color.brandCyan)
                 }
-                .padding(.horizontal, normalizeWidth(14))
+                .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(16))

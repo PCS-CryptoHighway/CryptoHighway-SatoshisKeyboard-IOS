@@ -22,8 +22,8 @@ struct CreateStoreItem: View {
                 Text(AppLocale.t("chrome.inventory"))
                     .font(.inter(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
-                    .padding(.top, normalizeHeight(30))
-                    .padding(.bottom, normalizeHeight(10))
+                    .padding(.top, normalizeHeight(32))
+                    .padding(.bottom, normalizeHeight(8))
                     .overlay(alignment: .bottom){
                         RoundedRectangle(cornerRadius: 100)
                             .frame(width: normalizeWidth(120), height: normalizeHeight(1))
@@ -65,7 +65,7 @@ struct CreateStoreItem: View {
                                 .multilineTextAlignment(.center)
                                 .font(.inter(normalize(24), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
-                                .padding(.top, normalizeHeight(10))
+                                .padding(.top, normalizeHeight(8))
 
                             Text(LocalizedStringKey("createstore.empty.body"))
                                 .multilineTextAlignment(.center)
@@ -79,14 +79,14 @@ struct CreateStoreItem: View {
                                 Text(LocalizedStringKey("empty.cta.openLFA"))
                                     .font(.inter(normalize(13), weight: .black))
                                     .foregroundStyle(Color.colorBackgroundDark)
-                                    .padding(.horizontal, normalizeWidth(18))
+                                    .padding(.horizontal, normalizeWidth(16))
                                     .padding(.vertical, normalizeHeight(12))
                                     .background(Capsule().fill(Color.brandCyan))
                             }
                             .buttonStyle(LFAPressStyle())
                         }
                     }
-                    .padding(.top, normalizeHeight(17))
+                    .padding(.top, normalizeHeight(16))
                
                 }else if userVM.userItems.filter({ $0.availableQuantity > 0 && $0.itemCode != "GOLD" }).isEmpty {
                     // E-02 — ÜÇÜNCÜ boş durum: eşya VAR ama LİSTELENEBİLİR yok
@@ -104,7 +104,7 @@ struct CreateStoreItem: View {
                                 .multilineTextAlignment(.center)
                                 .font(.inter(normalize(24), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
-                                .padding(.top, normalizeHeight(10))
+                                .padding(.top, normalizeHeight(8))
                             Text(LocalizedStringKey("createstore.empty.listable.body"))
                                 .multilineTextAlignment(.center)
                                 .font(.inter(normalize(12), weight: .regular))
@@ -116,14 +116,14 @@ struct CreateStoreItem: View {
                                 Text(LocalizedStringKey("empty.cta.openLFA"))
                                     .font(.inter(normalize(13), weight: .black))
                                     .foregroundStyle(Color.colorBackgroundDark)
-                                    .padding(.horizontal, normalizeWidth(18))
+                                    .padding(.horizontal, normalizeWidth(16))
                                     .padding(.vertical, normalizeHeight(12))
                                     .background(Capsule().fill(Color.brandCyan))
                             }
                             .buttonStyle(LFAPressStyle())
                         }
                     }
-                    .padding(.top, normalizeHeight(17))
+                    .padding(.top, normalizeHeight(16))
                 }else{
                     ScrollView{
                         LazyVStack(spacing: normalizeHeight(8)){

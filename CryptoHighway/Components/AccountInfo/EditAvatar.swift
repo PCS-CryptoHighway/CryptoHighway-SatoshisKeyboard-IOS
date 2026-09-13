@@ -30,8 +30,8 @@ struct EditAvatar: View {
                             .frame(width: normalizeWidth(12), height: normalizeWidth(12))
                             .foregroundStyle(.colorTextMutedDark2)
                     )
-                    .padding(.bottom, normalizeHeight(5))
-                    .padding(.trailing, normalizeWidth(5))
+                    .padding(.bottom, normalizeHeight(4))
+                    .padding(.trailing, normalizeWidth(4))
             }
             .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
         }

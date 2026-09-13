@@ -317,7 +317,7 @@ struct Inventory: View {
                         Text(filter.rawValue)
                             .font(.inter(normalize(12), weight: isSelected ? .black : .semibold))
                             .foregroundStyle(isSelected ? .colorBackgroundDark : filter.color)
-                            .padding(.horizontal, normalizeWidth(14))
+                            .padding(.horizontal, normalizeWidth(12))
                             .padding(.vertical, normalizeHeight(8))
                             .background(
                                 Capsule()
@@ -353,7 +353,7 @@ struct Inventory: View {
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(.colorTextDark.opacity(0.4))
                             .multilineTextAlignment(.center)
-                            .padding(.horizontal, normalizeWidth(28))
+                            .padding(.horizontal, normalizeWidth(24))
                         // E-10 — şablonun dördüncü ayağı: İLERLETEN buton
                         // (glif → başlık → sebep → CTA; altın standart kapsül).
                         Button {
@@ -363,7 +363,7 @@ struct Inventory: View {
                             Text(AppLocale.t("empty.cta.openLFA"))
                                 .font(.inter(normalize(13), weight: .black))
                                 .foregroundStyle(Color.colorBackgroundDark)
-                                .padding(.horizontal, normalizeWidth(18))
+                                .padding(.horizontal, normalizeWidth(16))
                                 .padding(.vertical, normalizeHeight(12))
                                 .background(Capsule().fill(Color.brandCyan))
                         }
@@ -373,7 +373,7 @@ struct Inventory: View {
                     // Spacer'lar gitti: ScrollView içinde ortalamazlar,
                     // kartın altında artık CODEX var.
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(28))
+                    .padding(.vertical, normalizeHeight(24))
                 } else {
                     ForEach(tierSections) { section in
                         // Vitrin-1 — tier eşiği (Diablo ağırlığı): ağır
@@ -395,7 +395,7 @@ struct Inventory: View {
                                 .frame(height: 0.5)
                         }
                         .padding(.horizontal, normalizeWidth(20))
-                        .padding(.top, normalizeHeight(10))
+                        .padding(.top, normalizeHeight(8))
 
                         ForEach(section.items) { item in
                             Button {
@@ -491,7 +491,7 @@ struct Inventory: View {
                         .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         .tracking(0.8)
                         .foregroundStyle(Color.inkOnAccent)
-                        .padding(.horizontal, normalizeWidth(5))
+                        .padding(.horizontal, normalizeWidth(4))
                         .padding(.vertical, 2)
                         .background(Capsule().fill(Color.brandGold))
                 }
@@ -550,7 +550,7 @@ struct Inventory: View {
                                 Label(AppLocale.t("inventory.unforged.findMarket"), systemImage: "cart")
                             }
                         } label: {
-                            VStack(spacing: 3) {
+                            VStack(spacing: 2) {
                                 ItemIcon(itemCode: code, imageUrl: nil, size: normalize(40))
                                     .opacity(0.12)
                                     .overlay(
@@ -601,7 +601,7 @@ struct Inventory: View {
                     SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                     router.pushLFA()
                 } label: {
-                    HStack(spacing: normalizeWidth(5)) {
+                    HStack(spacing: normalizeWidth(4)) {
                         Text(nearing
                              ? "◇  \(remaining) RELIC\(remaining == 1 ? "" : "S") FROM \(set.title)  ◇"
                              : AppLocale.t("inventory.origin.line"))
@@ -674,7 +674,7 @@ struct Inventory: View {
     private var lockedCatalogGrid: some View {
         let locked = lockedCatalogItems
         if !locked.isEmpty {
-            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(6)) {
                     Text("CATALOG")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
@@ -701,7 +701,7 @@ struct Inventory: View {
 
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.flexible(), spacing: normalizeWidth(8)), count: 5),
-                    spacing: normalizeHeight(10)
+                    spacing: normalizeHeight(8)
                 ) {
                     ForEach(locked) { item in
                         LockedRelicTile(
@@ -748,7 +748,7 @@ struct Inventory: View {
     private var inventoryEmptyState: some View {
         // İÇ-A1 (2026-09-04) — Spacer'lar kaldırıldı: kart artık bir
         // ScrollView'un başında durur, altında CODEX + katalog var.
-        VStack(spacing: normalizeHeight(14)) {
+        VStack(spacing: normalizeHeight(12)) {
             Image(systemName: "shippingbox.fill")
                 .font(.system(size: normalize(60), weight: .light))
                 .foregroundStyle(
@@ -773,7 +773,7 @@ struct Inventory: View {
                 .foregroundStyle(.colorTextDark.opacity(0.55))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, normalizeWidth(36))
+                .padding(.horizontal, normalizeWidth(32))
 
             Button {
                 // Plan §51 — Plan §44 defect fix. BottomTab.lfa tab bar'dan
@@ -787,7 +787,7 @@ struct Inventory: View {
                 }
                 .font(.inter(normalize(13), weight: .black))
                 .foregroundStyle(.colorBackgroundDark)
-                .padding(.horizontal, normalizeWidth(18))
+                .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(12))
                 .background(
                     Capsule().fill(Color.brandCyan)
@@ -797,7 +797,7 @@ struct Inventory: View {
             .padding(.top, normalizeHeight(8))
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, normalizeHeight(36))
+        .padding(.top, normalizeHeight(32))
         .padding(.bottom, normalizeHeight(8))
     }
 }

@@ -625,7 +625,7 @@ struct SideMenuView: View {
                 }
             )
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(authVM.user?.username ?? "—")
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(Color(hex: "E6EEF0"))
@@ -859,7 +859,7 @@ struct CollapsibleMenuSection<Content: View>: View {
                         .animation(RDLMotion.honest(RDLMotion.state), value: isExpanded)
                 }
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.vertical, normalizeHeight(15))
+                .padding(.vertical, normalizeHeight(16))
                 .contentShape(Rectangle())
             }
             .buttonStyle(LFAPressStyle())
@@ -970,7 +970,7 @@ struct MenuRowButton: View {
                         .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         .tracking(0.8)
                         .foregroundStyle(accent.opacity(0.9))
-                        .padding(.vertical, normalizeHeight(3))
+                        .padding(.vertical, normalizeHeight(2))
                         .padding(.horizontal, normalizeWidth(6))
                         .brandChipBackground(accent: accent)
                 }
@@ -982,7 +982,7 @@ struct MenuRowButton: View {
                     PulseMark(count: pulseCount, kind: pulseKind)
                 }
             }
-            .padding(.vertical, normalizeHeight(7))
+            .padding(.vertical, normalizeHeight(6))
             .padding(.horizontal, normalizeWidth(20))
             .contentShape(Rectangle())
             .overlay {

@@ -95,8 +95,8 @@ struct FightBoutView: View {
 
                     pads
                         .padding(.horizontal, normalizeWidth(12))
-                        .padding(.top, normalizeHeight(10))
-                        .padding(.bottom, normalizeHeight(26))
+                        .padding(.top, normalizeHeight(8))
+                        .padding(.bottom, normalizeHeight(24))
                 }
 
                 // Geri sayım perdesi
@@ -152,7 +152,7 @@ struct FightBoutView: View {
                 .frame(width: normalize(44), alignment: .trailing)
         }
         .padding(.horizontal, normalizeWidth(16))
-        .padding(.top, normalizeHeight(14))
+        .padding(.top, normalizeHeight(12))
     }
 
     private func remainingLabel(nowMs: Int) -> String {
@@ -192,7 +192,7 @@ struct FightBoutView: View {
                     .offset(x: incoming ? -normalizeWidth(10) : 0)
                     .animation(.easeOut(duration: 0.25), value: incoming)
             }
-            .padding(.horizontal, normalizeWidth(44))
+            .padding(.horizontal, normalizeWidth(40))
 
             // Yargı bandı — tek etiket, frame-türevi sönüş.
             if let last = lastJudgment {
@@ -322,7 +322,7 @@ struct FightBoutView: View {
     // MARK: - Pad'ler (touch-down kaydı — ritim hassasiyeti)
 
     private var pads: some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             FightPad(label: "PARRY", accent: verbColor(.parry)) {
                 registerInput(.parry)
             }
@@ -393,7 +393,7 @@ struct FightBoutView: View {
     private var submitVeil: some View {
         ZStack {
             Color.inkOnAccent.opacity(0.82).ignoresSafeArea()
-            VStack(spacing: normalizeHeight(14)) {
+            VStack(spacing: normalizeHeight(12)) {
                 if vm.submitError {
                     Text(AppLocale.t("fight.bout.signalLost"))
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
@@ -409,7 +409,7 @@ struct FightBoutView: View {
                             .tracking(1.4)
                             .foregroundStyle(Color.inkOnAccent)
                             .padding(.horizontal, normalizeWidth(20))
-                            .padding(.vertical, normalizeHeight(10))
+                            .padding(.vertical, normalizeHeight(8))
                             .background(Capsule().fill(Color.brandCyan))
                     }
                     .buttonStyle(PrimaryCTAStyle())
@@ -471,7 +471,7 @@ struct FightBoutView: View {
             }
 
             // Stat üçlüsü
-            HStack(spacing: normalizeWidth(18)) {
+            HStack(spacing: normalizeWidth(16)) {
                 ceremonyStat("PERFECT", "\(result.perfects)", Color.brandGold)
                 ceremonyStat("HIT", "\(result.hits)", Color.brandCyan)
                 ceremonyStat("MISS", "\(result.misses)", Color(hex: "8FA3AD"))
@@ -493,19 +493,19 @@ struct FightBoutView: View {
                             .tracking(1)
                     }
                 }
-                .padding(.top, normalizeHeight(10))
+                .padding(.top, normalizeHeight(8))
             } else {
                 Text(AppLocale.t("fight.bout.trainingYield"))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
                     .tracking(1)
-                    .padding(.top, normalizeHeight(10))
+                    .padding(.top, normalizeHeight(8))
             }
         }
     }
 
     private func defeatCeremony(_ result: FightArenaFinishData) -> some View {
-        VStack(spacing: normalizeHeight(14)) {
+        VStack(spacing: normalizeHeight(12)) {
             Text(AppLocale.t("fight.bout.firstRule"))
                 .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                 .foregroundStyle(IdentitySet.tetsu.accent)
@@ -527,7 +527,7 @@ struct FightBoutView: View {
     }
 
     private func ceremonyStat(_ label: String, _ value: String, _ color: Color) -> some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 2) {
             Text(value)
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(color)
@@ -542,7 +542,7 @@ struct FightBoutView: View {
     /// burada yeniden yazılmaz (yasa tek yerde durur, nöbet orayı koşturur).
     private func ceremonyActions(_ result: FightArenaFinishData) -> some View {
         let cta = FightCeremonyCTA.decide(defeated: result.defeated, unlocked: result.unlockedKata)
-        return VStack(spacing: normalizeHeight(10)) {
+        return VStack(spacing: normalizeHeight(8)) {
             switch cta {
             case let .openGate(kataId, gateText):
                 // KAZANILAN KAPI birinciledir: adıyla görünür ve DOĞRUDAN açar.
@@ -555,7 +555,7 @@ struct FightBoutView: View {
                         .tracking(2)
                         .foregroundStyle(Color.inkOnAccent)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, normalizeHeight(14))
+                        .padding(.vertical, normalizeHeight(12))
                         .background(Capsule().fill(Color.brandGold))
                 }
                 .buttonStyle(PrimaryCTAStyle())
@@ -575,7 +575,7 @@ struct FightBoutView: View {
                         .tracking(1.6)
                         .foregroundStyle(stance.accent)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, normalizeHeight(11))
+                        .padding(.vertical, normalizeHeight(12))
                         .background(
                             Capsule().strokeBorder(stance.accent.opacity(0.45), lineWidth: 1)
                         )
@@ -594,7 +594,7 @@ struct FightBoutView: View {
                         .tracking(2)
                         .foregroundStyle(Color.inkOnAccent)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, normalizeHeight(14))
+                        .padding(.vertical, normalizeHeight(12))
                         .background(
                             Capsule().fill(cta == .attackAgain ? IdentitySet.tetsu.accent : stance.accent)
                         )

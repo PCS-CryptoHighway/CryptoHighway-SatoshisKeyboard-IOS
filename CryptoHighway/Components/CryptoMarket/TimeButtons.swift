@@ -59,7 +59,7 @@ struct TimeButtons: View {
                         } label: {
                             Text(displayLabel(for: time))
                                 .font(.inter(normalize(11), weight: selectedTime == time ? .semibold : .regular))
-                                .padding(.vertical, normalizeHeight(3))
+                                .padding(.vertical, normalizeHeight(2))
                                 .padding(.horizontal, normalizeWidth(6))
                                 .background(
                                     RoundedRectangle(cornerRadius: normalize(6))
@@ -84,7 +84,7 @@ struct TimeButtons: View {
         Color.colorTabBar.ignoresSafeArea()
         TimeButtons(intervals: $intervals, selectedTime: $selectedTime)
             .padding(.leading, normalizeWidth(16))
-            .padding(.trailing, normalizeWidth(100))
-            .padding(.top, normalizeHeight(30))
+            .padding(.trailing, normalizeWidth(64))
+            .padding(.top, normalizeHeight(32))
     }
 }

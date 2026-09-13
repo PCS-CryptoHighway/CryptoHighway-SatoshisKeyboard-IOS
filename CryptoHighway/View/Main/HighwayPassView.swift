@@ -74,7 +74,7 @@ struct HighwayPassView: View {
         let finalWindow = isFinalWindow(season.endsAt)
         let closingAccent = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandAmber
         ScrollView(showsIndicators: false) {
-            VStack(spacing: normalizeHeight(18)) {
+            VStack(spacing: normalizeHeight(16)) {
                 header(season: season, progress: progress, finalWindow: finalWindow, closingAccent: closingAccent)
 
                 // GEREK-1076 — ÖNCE UYARI, SONRA SATIŞ. Şerit CTA'dan ÖNCE
@@ -161,7 +161,7 @@ struct HighwayPassView: View {
                 }
 
                 xpBar(season: season, progress: progress)
-                    .padding(.horizontal, normalizeWidth(28))
+                    .padding(.horizontal, normalizeWidth(24))
                     .padding(.top, normalizeHeight(4))
             }
             .padding(.horizontal, normalizeWidth(16))
@@ -310,12 +310,12 @@ struct HighwayPassView: View {
                 // paydayı şişirirdik.
                 NotificationCenter.default.post(name: .presentAccountLink, object: "season")
             } label: {
-                HStack(spacing: normalizeWidth(10)) {
+                HStack(spacing: normalizeWidth(8)) {
                     Image(systemName: "person.crop.circle.badge.exclamationmark")
                         .font(.system(size: normalize(14), weight: .semibold))
                         .foregroundStyle(Color.brandAmber)
 
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(LocalizedStringKey("season.guest.notice.title"))
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandAmber.opacity(0.9))
@@ -337,7 +337,7 @@ struct HighwayPassView: View {
                         .font(.system(size: normalize(10), weight: .bold))
                         .foregroundStyle(Color.brandAmber.opacity(0.7))
                 }
-                .padding(.horizontal, normalizeWidth(14))
+                .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
@@ -364,7 +364,7 @@ struct HighwayPassView: View {
                     .tracking(2)
 
                 ForEach(archives) { a in
-                    HStack(spacing: normalizeWidth(10)) {
+                    HStack(spacing: normalizeWidth(8)) {
                         Image(systemName: "archivebox.fill")
                             .font(.system(size: normalize(13), weight: .semibold))
                             .foregroundStyle(Color.brandAmber)
@@ -424,7 +424,7 @@ struct HighwayPassView: View {
         // kilit ikonları taşıyordu. Sol kenara sabit (scroll etmeyen) dikey
         // mono mini etiketler: PREMIUM üst şerit / FREE alt şerit.
         HStack(spacing: normalizeWidth(2)) {
-            VStack(spacing: normalizeHeight(7)) {
+            VStack(spacing: normalizeHeight(6)) {
                 laneTag(AppLocale.t("pass.lane.premium"), accent: Color.tierPremium)
                 Color.clear.frame(width: 1, height: normalize(24))
                 laneTag(AppLocale.t("pass.lane.free"), accent: Color.brandGold)
@@ -452,11 +452,11 @@ struct HighwayPassView: View {
             //      dış dikey ScrollView'ı hedeflememesi için.
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
-                    LazyHStack(spacing: normalizeWidth(10)) {
+                    LazyHStack(spacing: normalizeWidth(8)) {
                         ForEach(1...season.maxTier, id: \.self) { t in
                             let free = byTier[t]?.first { $0.track == "FREE" }
                             let premium = byTier[t]?.first { $0.track == "PREMIUM" }
-                            VStack(spacing: normalizeHeight(7)) {
+                            VStack(spacing: normalizeHeight(6)) {
                                 laneNode(premium, track: "PREMIUM", progress: progress, premiumOwned: progress.premium)
                                 tollMarker(tier: t, currentTier: progress.tier, maxTier: season.maxTier)
                                 laneNode(free, track: "FREE", progress: progress, premiumOwned: progress.premium)
@@ -621,7 +621,7 @@ struct HighwayPassView: View {
             case .locked: return 0.35
             }
         }()
-        return VStack(spacing: normalizeHeight(3)) {
+        return VStack(spacing: normalizeHeight(2)) {
             // Ödül görseli — item varsa ilk item ikonu, yoksa Gold sikke.
             ZStack {
                 if let first = tier.items.first {
@@ -758,7 +758,7 @@ struct HighwayPassView: View {
         // sayı gösteren bir kart, hiç kart olmamasından KÖTÜDÜR. (Arşiv
         // sezonunda sunucu bu alanı zaten göndermez — HXP orada işlemez.)
         if !hxpSources.isEmpty {
-            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: 6) {
                     Image(systemName: "bolt.fill")
                         .font(.system(size: normalize(10), weight: .bold))
@@ -786,7 +786,7 @@ struct HighwayPassView: View {
 
                 VStack(spacing: normalizeHeight(8)) {
                     ForEach(hxpSources) { source in
-                        HStack(spacing: normalizeWidth(10)) {
+                        HStack(spacing: normalizeWidth(8)) {
                             Image(systemName: source.icon)
                                 .font(.system(size: normalize(12), weight: .semibold))
                                 .foregroundStyle(Color.brandGold.opacity(source.kota.dolu ? 0.35 : 0.8))
@@ -835,7 +835,7 @@ struct HighwayPassView: View {
                         .padding(.top, normalizeHeight(2))
                 }
             }
-            .padding(normalize(14))
+            .padding(normalize(12))
             .cardStyle(cornerRadius: 12, accent: .brandGold, fill: Color.deepNavy.opacity(0.42))
             .padding(.horizontal, normalizeWidth(16))
         }
@@ -862,12 +862,12 @@ struct HighwayPassView: View {
                     .foregroundStyle(accent)
                     .tracking(2.5)
 
-                HStack(spacing: normalizeWidth(10)) {
+                HStack(spacing: normalizeWidth(8)) {
                     if let first = next.items.first {
                         ItemIcon(itemCode: first.itemCode, imageUrl: nil, size: normalize(44))
                     }
                     if next.deltaGold > 0 {
-                        HStack(spacing: normalizeWidth(5)) {
+                        HStack(spacing: normalizeWidth(4)) {
                             if next.items.first == nil {
                                 Image(systemName: "circle.hexagongrid.fill")
                                     .font(.system(size: normalize(24), weight: .bold))
@@ -904,7 +904,7 @@ struct HighwayPassView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(normalize(14))
+            .padding(normalize(12))
             .cardStyle(cornerRadius: 12, accent: accent, fill: Color.deepNavy.opacity(0.42))
             .padding(.horizontal, normalizeWidth(16))
         }
@@ -1089,7 +1089,7 @@ private struct SeasonClosingLabel: View {
     let accent: Color
 
     var body: some View {
-        VStack(spacing: normalizeHeight(3)) {
+        VStack(spacing: normalizeHeight(2)) {
             TimeWindowLabel(
                 remaining: { now in TimeWindow.secondsRemaining(iso: endsAt, now: now) },
                 format: .hms,
@@ -1193,7 +1193,7 @@ private struct SeasonPromiseState: View {
     private var accent: Color { .brandGold }
 
     var body: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             ZStack {
                 Circle()
                     .fill(
@@ -1212,7 +1212,7 @@ private struct SeasonPromiseState: View {
                     .scaleEffect(iconScale)
                     .shadow(color: accent.glowShadow(), radius: normalize(8))
             }
-            VStack(spacing: normalizeHeight(10)) {
+            VStack(spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("pass.noSeason"))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)

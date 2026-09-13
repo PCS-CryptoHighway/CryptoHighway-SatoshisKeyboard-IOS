@@ -46,7 +46,7 @@ struct DailyChallengeActivityCard: View {
                 topRow
                 footerRow
             }
-            .padding(normalize(14))
+            .padding(normalize(12))
             .holoFrame(accent: .orange, label: AppLocale.t("daily.op.short"))
             .contentShape(Rectangle())
             // Mevcut davranış korunur: her görünüşte tazele (gün dönümü).
@@ -65,7 +65,7 @@ struct DailyChallengeActivityCard: View {
     // MARK: - Top row: hero + content + bonus chip
 
     private var topRow: some View {
-        HStack(alignment: .top, spacing: normalizeWidth(14)) {
+        HStack(alignment: .top, spacing: normalizeWidth(12)) {
             heroGlyph
 
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -114,7 +114,7 @@ struct DailyChallengeActivityCard: View {
     // MARK: - Footer: countdown pill + ENTER CTA
 
     private var footerRow: some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             countdownPill
             Spacer()
             enterCTA
@@ -201,7 +201,7 @@ struct DailyChallengeActivityCard: View {
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .tracking(1)
         }
-        .padding(.horizontal, normalizeWidth(10))
+        .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))
         .brandChipBackground(accent: amber)
     }
@@ -219,7 +219,7 @@ struct DailyChallengeActivityCard: View {
                 .foregroundStyle(dark)
         }
         .padding(.horizontal, normalizeWidth(12))
-        .padding(.vertical, normalizeHeight(7))
+        .padding(.vertical, normalizeHeight(6))
         .background(
             Capsule()
                 .fill(

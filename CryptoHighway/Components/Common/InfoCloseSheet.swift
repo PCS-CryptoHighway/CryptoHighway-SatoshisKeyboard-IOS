@@ -62,7 +62,7 @@ struct InfoCloseSheet: View {
                     CustomButton(title: "Close", bgColor: .colorPrimary1, textColor: .colorBackgroundDark) {
                         action()
                     }
-                    .padding(.top, normalizeHeight(30))
+                    .padding(.top, normalizeHeight(32))
                     
                     Spacer()
                 }

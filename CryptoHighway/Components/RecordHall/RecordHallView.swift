@@ -67,13 +67,13 @@ struct RecordHallView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 baslikBlogu
                 dosyaBolumu
                 desenBolumu
                 loreBlogu
             }
-            .padding(normalize(14))
+            .padding(normalize(12))
             // ALT ŞERİT AÇIKLIĞI — yüzen sekme şeridi (65) son satırı
             // örtüyordu (ölçüm: karne/probe/recordhall.png). Ölçü
             // `HistoryView` emsalinden; yeni sayı icat edilmedi.
@@ -111,14 +111,14 @@ struct RecordHallView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
     // MARK: - ① Dosya bölümü
 
     private var dosyaBolumu: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             bolumBasligi("recordhall.file.header", "recordhall.file.sub")
 
             if dususler.isEmpty {
@@ -152,7 +152,7 @@ struct RecordHallView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -163,7 +163,7 @@ struct RecordHallView: View {
                 hapticFeedback()
                 acikDosya = acik ? nil : dosya.id
             } label: {
-                HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(10)) {
+                HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                     // ÖZEL AD — çift kodu çevrilmez; `verbatim` bunu BEYAN eder
                     // (yoksa `strings_doctor` C14 onu çevrilmemiş model metni sayar).
                     Text(verbatim: dosya.symbol)
@@ -261,7 +261,7 @@ struct RecordHallView: View {
     // MARK: - ② Desen + ③ Seans
 
     private var desenBolumu: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             bolumBasligi("recordhall.pattern.header", "recordhall.pattern.sub")
 
             switch kapi {
@@ -290,7 +290,7 @@ struct RecordHallView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -299,7 +299,7 @@ struct RecordHallView: View {
         let ders = RecordHallKaynak.atamaAni(sonuc.dosyalar).map {
             RecordHallReading.lesson(for: desen, assignedAt: $0, positions: sonuc.dosyalar)
         }
-        return VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(RecordHallMetin.t(kok + ".title"))
                 .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
                 .tracking(1.4)
@@ -344,7 +344,7 @@ struct RecordHallView: View {
                 .foregroundStyle(Color.colorTextMutedDark2)
                 .accessibilityLabel(RecordHallMetin.t("recordhall.a11y.lesson.open"))
         case let .taken(_, onAttempt):
-            VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(RecordHallMetin.t("recordhall.lesson.header"))
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                     .tracking(1.6)
@@ -357,7 +357,7 @@ struct RecordHallView: View {
                     .foregroundStyle(Color.colorTextDark.opacity(0.55))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.top, normalizeHeight(3))
+            .padding(.top, normalizeHeight(2))
             .accessibilityLabel(RecordHallMetin.t("recordhall.a11y.lesson.taken"))
         }
     }
@@ -365,7 +365,7 @@ struct RecordHallView: View {
     // MARK: - Ortak parçalar
 
     private func bolumBasligi(_ baslik: String, _ alt: String) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(RecordHallMetin.t(baslik))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                 .tracking(2.2)
@@ -404,7 +404,7 @@ struct RecordHallView: View {
             .foregroundStyle(Color.colorTextDark.opacity(0.45))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(normalize(14))
+            .padding(normalize(12))
             .cardStyle()
     }
 }

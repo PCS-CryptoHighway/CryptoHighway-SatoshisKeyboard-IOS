@@ -17,7 +17,7 @@ struct MenuOptionRow: View {
     
     var body: some View {
         Button(action: action) {
-            HStack(spacing: normalizeWidth(10)) {
+            HStack(spacing: normalizeWidth(8)) {
                 if icon != nil {
                     Image(icon ?? "Joystick")
                         .resizable()
@@ -41,8 +41,8 @@ struct MenuOptionRow: View {
                         .foregroundStyle(.colorTextMutedDark)
                 }
             }
-            .padding(.vertical, normalizeHeight(10))
-            .padding(.horizontal, normalizeWidth(10))
+            .padding(.vertical, normalizeHeight(8))
+            .padding(.horizontal, normalizeWidth(8))
             .contentShape(Rectangle())
             .background(
                 RoundedRectangle(cornerRadius: normalize(8), style: .continuous)

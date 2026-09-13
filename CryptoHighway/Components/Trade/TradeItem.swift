@@ -62,7 +62,7 @@ struct TradeItem: View {
             .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
 
         }
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(8))
         .padding(.horizontal, normalizeWidth(4))
         .background(
             RoundedRectangle(cornerRadius: normalize(4))
@@ -168,7 +168,7 @@ struct InteractiveTradeItem: View {
             }
 
         }
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(8))
         .padding(.horizontal, normalizeWidth(4))
         .background(
             RoundedRectangle(cornerRadius: normalize(4))

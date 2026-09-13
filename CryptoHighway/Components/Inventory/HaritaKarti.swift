@@ -213,7 +213,7 @@ struct HaritaBolumu: View {
         let sayim = HaritaBolumuHesap.sayim(evren)
         let acikKartlar = HaritaBolumuHesap.eldeOlmayan(evren)
 
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             baslik(sayim)
 
             if acikKartlar.isEmpty {
@@ -283,7 +283,7 @@ struct HaritaBolumu: View {
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
             Button {
                 hapticFeedback()
                 SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
@@ -300,7 +300,7 @@ struct HaritaBolumu: View {
                     // gereken taraf GÖVDE metnidir, çağrının kendisi değil.
                     .lineLimit(1)
                     .fixedSize(horizontal: true, vertical: false)
-                    .padding(.horizontal, normalizeWidth(18))
+                    .padding(.horizontal, normalizeWidth(16))
                     .padding(.vertical, normalizeHeight(12))
                     .frame(minHeight: 44)
                     .background(Capsule().fill(Color.brandCyan))
@@ -349,8 +349,8 @@ struct HaritaKartiGorunumu: View {
                 katlamaDugmesi(gizli: kat.gizli)
             }
         }
-        .padding(.horizontal, normalizeWidth(14))
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.horizontal, normalizeWidth(12))
+        .padding(.vertical, normalizeHeight(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .foregroundStyle(.colorSurfaceDark2)
@@ -365,7 +365,7 @@ struct HaritaKartiGorunumu: View {
     // MARK: Künye — ikon silüet, ad, NOT HELD
 
     private var kunye: some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             // Silüet grameri `LockedRelicTile` ile aynı: düşük opaklık + kesikli
             // çerçeve. KİLİT İKONU YOK — kilit "kapalı" der, biz şart söyleriz.
             ItemIcon(itemCode: kart.itemCode, imageUrl: kart.imageUrl.isEmpty ? nil : kart.imageUrl, size: normalize(40))
@@ -474,11 +474,11 @@ struct HaritaKartiGorunumu: View {
                 Image(systemName: "chevron.right")
                     .font(HaritaTip.simge(weight: .bold))
                     .foregroundStyle(HaritaRenkKanunu.metin(kanal.rol).opacity(0.55))
-                    .padding(.top, normalizeHeight(3))
+                    .padding(.top, normalizeHeight(2))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, normalizeHeight(5))
+        .padding(.vertical, normalizeHeight(4))
         // 44 NORMALIZE EDİLMEZ: HIG mutlak eşiği; normalize küçük cihazda deler.
         .frame(minHeight: 44, alignment: .leading)
         .contentShape(Rectangle())

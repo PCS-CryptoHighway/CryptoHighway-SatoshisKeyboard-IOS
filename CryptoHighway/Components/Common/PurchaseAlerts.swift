@@ -125,8 +125,8 @@ struct PurchaseNoticeCard: View {
     let onKapat: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(14)) {
-            HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                 Image(systemName: bildirim.ikon)
                     .font(.system(size: normalize(16), weight: .semibold))
                     .foregroundStyle(bildirim.vurgu)
@@ -153,7 +153,7 @@ struct PurchaseNoticeCard: View {
 
             Spacer(minLength: normalizeHeight(4))
 
-            VStack(spacing: normalizeHeight(10)) {
+            VStack(spacing: normalizeHeight(8)) {
                 if let etiket = bildirim.ilerletenEtiket {
                     Button {
                         hapticFeedback()
@@ -163,7 +163,7 @@ struct PurchaseNoticeCard: View {
                             .font(.inter(normalize(14), weight: .semibold))
                             .foregroundStyle(bildirim.vurgu)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, normalizeHeight(13))
+                            .padding(.vertical, normalizeHeight(12))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
                                     .stroke(bildirim.vurgu.opacity(0.3), lineWidth: 1)
@@ -182,13 +182,13 @@ struct PurchaseNoticeCard: View {
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, normalizeHeight(11))
+                        .padding(.vertical, normalizeHeight(12))
                 }
                 .buttonStyle(LFAPressStyle())
             }
         }
-        .padding(.horizontal, normalizeWidth(22))
-        .padding(.top, normalizeHeight(26))
+        .padding(.horizontal, normalizeWidth(20))
+        .padding(.top, normalizeHeight(24))
         .padding(.bottom, normalizeHeight(20))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }

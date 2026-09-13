@@ -16,7 +16,7 @@ struct ImageGridView: View {
     ]
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: normalizeWidth(18)) {
+        LazyVGrid(columns: columns, spacing: normalizeWidth(16)) {
             // FIX (audit HIGH): her hücre KENDİ isFailed state'ini tutar. Önceden tek
             // paylaşılan @State vardı; bir avatarın KFImage.onFailure'ı TÜM grid'i xmark'a
             // çeviriyordu. Hücre alt-view'a çıkarıldı → izole hata.

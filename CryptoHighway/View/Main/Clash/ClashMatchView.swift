@@ -30,7 +30,7 @@ struct ClashMatchView: View {
 
     var body: some View {
         ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 if let v = vm.view {
                     ustSerit(v)
                     alanlar(v)
@@ -62,7 +62,7 @@ struct ClashMatchView: View {
     // MARK: - Üst şerit
 
     private func ustSerit(_ v: ClashView) -> some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("clash.match.turn"))
                     .font(.inter(normalize(9), weight: .semibold))
@@ -90,7 +90,7 @@ struct ClashMatchView: View {
             }
         }
         .padding(.horizontal, normalizeWidth(12))
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(8))
         .background(
             RoundedRectangle(cornerRadius: normalizeWidth(8)).fill(Color.colorSurfaceDark)
         )
@@ -277,7 +277,7 @@ struct ClashMatchView: View {
             // 🔴 SAYILAR SUNUCUDAN — istemcide kart tablosu YOK.
             // ⚠ HAM PİKTOGRAF YOK (`rdl_glif_guard`): `⚡` bir yazı tipi
             // kumarıdır — cihazdan cihaza başka çizilir ve RDL'nin dışındadır.
-            HStack(spacing: normalizeWidth(3)) {
+            HStack(spacing: normalizeWidth(2)) {
                 Image(systemName: "bolt.fill")
                     .font(.system(size: normalize(9), weight: .semibold))
                 // 🔴 YOKLUK SIFIR GİBİ GÖRÜNEMEZ (2026-09-14). İki satır
@@ -340,7 +340,7 @@ struct ClashMatchView: View {
                         bos ? .colorTextMutedDark2 : (vurgu ? .colorPrimary2 : .colorTextDark)
                     )
                     .padding(.horizontal, normalizeWidth(6))
-                    .padding(.vertical, normalizeHeight(3))
+                    .padding(.vertical, normalizeHeight(2))
                     .background(
                         RoundedRectangle(cornerRadius: normalizeWidth(4))
                             .fill(Color.colorBlack.opacity(bos ? 0.12 : 0.25))

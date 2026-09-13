@@ -109,7 +109,7 @@ struct DailyChallengeView: View {
     // MARK: - Hero — Sci-fi mission briefing aesthetic
 
     private var heroSection: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             // Plan §58 sade rewrite — 5 katman (3 ring + 8 rotating ticks +
             // satellite dot + sustained 12s rotation) → 2 katman (single
             // hairline ring + central glyph). Pixel-art space-age, sustained
@@ -161,7 +161,7 @@ struct DailyChallengeView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
         }
         .padding(.top, normalizeHeight(8))
     }
@@ -169,8 +169,8 @@ struct DailyChallengeView: View {
     // MARK: - Modifier Card (HoloFrame wrapped)
 
     private func modifierCard(_ modifier: DailyChallengeModifier) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
-            HStack(spacing: normalizeWidth(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack(spacing: normalizeWidth(8)) {
                 ZStack {
                     Circle()
                         .stroke(Color.brandAmber.opacity(0.4), lineWidth: 1)
@@ -254,7 +254,7 @@ struct DailyChallengeView: View {
                 .padding(.top, normalizeHeight(2))
             }
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         // 🔴 HAM KİMLİK EKRANDAYDI (2026-09-13, `karne/probe/daily.png`).
         //    Etiket `OP-DOUB` yazıyordu: `modifier.id`in ilk dört harfi.
@@ -277,7 +277,7 @@ struct DailyChallengeView: View {
     //   - claimed → "Reward claimed today" success state
 
     private var progressCard: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(14), weight: .bold))
@@ -354,7 +354,7 @@ struct DailyChallengeView: View {
                     .foregroundStyle(.colorTextDark.opacity(0.45))
             }
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .holoFrame(accent: .cyan, label: "PROGRESS")
     }
 
@@ -427,7 +427,7 @@ struct DailyChallengeView: View {
     // MARK: - Countdown Card (HoloFrame wrapped)
 
     private var countdownCard: some View {
-        HStack(spacing: normalizeWidth(14)) {
+        HStack(spacing: normalizeWidth(12)) {
             ZStack {
                 Circle()
                     .stroke(Color.brandBlue.opacity(0.4), lineWidth: 1)
@@ -466,7 +466,7 @@ struct DailyChallengeView: View {
                     .foregroundStyle(.colorTextDark.opacity(0.4))
             }
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .holoFrame(accent: .cyan, label: "TIMER")
     }
 
@@ -490,7 +490,7 @@ struct DailyChallengeView: View {
             }
             .padding(.horizontal, normalizeWidth(2))
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .holoFrame(accent: .cyan, label: AppLocale.t("daily.ch.weekRail"))
     }
 
@@ -542,13 +542,13 @@ struct DailyChallengeView: View {
             ruleRow(icon: "trophy.fill", text: AppLocale.t("daily.ch.rule3"))
             ruleRow(icon: "arrow.clockwise", text: AppLocale.t("daily.ch.rule4"))
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .holoFrame(accent: .cyan, label: AppLocale.t("daily.ch.rules"))
     }
 
     private func ruleRow(icon: String, text: String) -> some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             Image(systemName: icon)
                 .font(.system(size: normalize(13), weight: .semibold))
                 .foregroundStyle(Color.brandCyan)
@@ -582,7 +582,7 @@ struct DailyChallengeView: View {
             .font(.inter(normalize(14), weight: .black))
             .foregroundStyle(.colorBackgroundDark)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(14))
+            .padding(.vertical, normalizeHeight(12))
             .background(
                 LinearGradient(
                     colors: [Color.brandAmber, Color.brandGold],
@@ -599,7 +599,7 @@ struct DailyChallengeView: View {
     // MARK: - Error
 
     private func errorCard(_ msg: String) -> some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: normalize(24)))
                 .foregroundStyle(.colorError)
@@ -675,7 +675,7 @@ struct DailyChallengeView: View {
             .font(.inter(normalize(14), weight: .black))
             .foregroundStyle(.colorBackgroundDark)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(14))
+            .padding(.vertical, normalizeHeight(12))
             .background(
                 LinearGradient(
                     colors: [Color.brandCyan, Color.brandBlue],

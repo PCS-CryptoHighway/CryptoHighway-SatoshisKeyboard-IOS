@@ -50,7 +50,7 @@ struct BarbellToggleCard: View {
                 }
             }
         }
-        .padding(.horizontal, normalizeWidth(14))
+        .padding(.horizontal, normalizeWidth(12))
         .padding(.vertical, normalizeHeight(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))

@@ -42,7 +42,7 @@ struct RewardedAdsRail: View {
                         .padding(.horizontal, normalizeWidth(16))
 
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: normalizeWidth(10)) {
+                        HStack(spacing: normalizeWidth(8)) {
                             ForEach(manager.readyShopPlacements) { placement in
                                 rewardCard(placement)
                             }
@@ -69,7 +69,7 @@ struct RewardedAdsRail: View {
             bekleyeniKur(placement)
             manager.present(placement) { userVM.refreshAfterAction() }
         } label: {
-            HStack(spacing: normalizeWidth(10)) {
+            HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: placement.icon)
                     .font(.system(size: normalize(16), weight: .bold))
                     .foregroundStyle(placement.accent)
@@ -95,7 +95,7 @@ struct RewardedAdsRail: View {
                           accent: placement.accent, size: .regular)
             }
             .padding(.horizontal, normalizeWidth(12))
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.6))

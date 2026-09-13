@@ -81,7 +81,7 @@ struct TrueMindCard: View {
     private var govde: some View {
         // Karanlık sistemin yüzeyi olmaz — `available:false` iken HİÇ ÇİZİLMEZ.
         if let h = vm.home, h.available {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 12) {
                 dususAni()             // T6 — bir kereye mahsus
                 // HERO TEK CÜMLE (anayasa 'VoiceOver hero' kuralı, 2026-09-10):
                 // gören oyuncu dört satırı bir bakışta okur; VoiceOver kullanan
@@ -91,7 +91,7 @@ struct TrueMindCard: View {
                 // lig (+kayıyor) · zihin puanı · kalan/gün açık · borç · kapanış
                 // saati — `TrueMind.voiceLine`. ATTACK düğmesi ve THE STANDING
                 // ayrı öğe kalır (düğme gömülmez). Nöbet: tools/numbers/tme_hero_sesi_guard.py
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 12) {
                     baslik(h)
                     kalanSatiri(h)
                     pipSatiri(h)
@@ -105,7 +105,7 @@ struct TrueMindCard: View {
                 attackButonu(h)        // T8 — tek birincil CTA
                 tabanSatiri(h)         // HİÇ KAYBOLMAZ
             }
-            .padding(18)
+            .padding(16)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(Color.colorTabBar.opacity(0.55))
@@ -243,7 +243,7 @@ struct TrueMindCard: View {
     private func durusBolumu(_ h: TmeHome) -> some View {
         Group {
             if h.stand.lifetime >= 1 {
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(verbatim: "THE STANDING")
                             .font(.system(size: 8, weight: .bold, design: .monospaced))
@@ -307,7 +307,7 @@ struct TrueMindCard: View {
 
     /// Sabit taban satırı — HİÇ KAYBOLMAZ (§7).
     private func tabanSatiri(_ h: TmeHome) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 6) {
                 Text(verbatim: "WILL")
                     .font(.system(size: 8, weight: .bold, design: .monospaced))
@@ -373,7 +373,7 @@ struct TrueMindCard: View {
                     .tracking(2)
                     .foregroundStyle(Color.colorTabBar)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 11)
+                    .padding(.vertical, 12)
                     .background(
                         RoundedRectangle(cornerRadius: 12, style: .continuous)
                             .fill(Color.brandCyan)

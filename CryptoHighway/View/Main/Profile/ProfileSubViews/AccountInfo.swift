@@ -131,7 +131,7 @@ struct AccountInfo: View {
                             SFXManager.shared.playEnhanced(.login, haptic: .medium)
                             aktifSheet = .link
                         } label: {
-                            HStack(spacing: normalizeWidth(10)) {
+                            HStack(spacing: normalizeWidth(8)) {
                                 Image(systemName: "link.badge.plus")
                                     .font(.system(size: normalize(14), weight: .semibold))
                                     .foregroundStyle(Color.brandCyan)
@@ -149,7 +149,7 @@ struct AccountInfo: View {
                                     .font(.system(size: normalize(11), weight: .semibold))
                                     .foregroundStyle(.colorTextDark.opacity(0.35))
                             }
-                            .padding(normalize(10))
+                            .padding(normalize(8))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(8))
                                     .fill(Color.brandCyan.opacity(0.08))
@@ -179,12 +179,12 @@ struct AccountInfo: View {
                         // "doğrulandı" diyebilirdi.
                         if authVM.user?.isVerified == false {
                             dogrulamaSatiri
-                                .padding(.top, normalizeHeight(10))
+                                .padding(.top, normalizeHeight(8))
                         }
                     }
                 }
-                .padding(.horizontal, normalizeWidth(10))
-                .padding(.vertical, normalizeHeight(10))
+                .padding(.horizontal, normalizeWidth(8))
+                .padding(.vertical, normalizeHeight(8))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(16))
                         .foregroundStyle(.colorBlack.opacity(0.2))
@@ -223,7 +223,7 @@ struct AccountInfo: View {
                                 .font(.system(size: normalize(11), weight: .bold))
                                 .foregroundStyle(.colorTextDark.opacity(0.3))
                         }
-                        .padding(.vertical, normalizeHeight(10))
+                        .padding(.vertical, normalizeHeight(8))
                     }
                     .buttonStyle(LFAPressStyle())
                 }
@@ -260,7 +260,7 @@ struct AccountInfo: View {
                             .font(.system(size: normalize(11), weight: .bold))
                             .foregroundStyle(.colorTextDark.opacity(0.3))
                     }
-                    .padding(.vertical, normalizeHeight(10))
+                    .padding(.vertical, normalizeHeight(8))
                 }
                 .buttonStyle(LFAPressStyle())
                 .simultaneousGesture(
@@ -696,15 +696,15 @@ struct AccountInfo: View {
                         .font(.inter(normalize(12), weight: .black))
                         .foregroundStyle(Color.colorBackgroundDark)
                 }
-                .padding(.horizontal, normalizeWidth(14))
-                .padding(.vertical, normalizeHeight(9))
+                .padding(.horizontal, normalizeWidth(12))
+                .padding(.vertical, normalizeHeight(8))
                 .background(Capsule().fill(Color.brandAmber))
             }
             .buttonStyle(LFAPressStyle())
             .disabled(dogrulamaGonderiliyor)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(10))
+        .padding(normalize(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
                 .fill(Color.brandAmber.opacity(0.08))

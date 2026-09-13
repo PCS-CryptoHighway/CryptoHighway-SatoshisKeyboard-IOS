@@ -718,8 +718,8 @@ struct RealizePopView: View {
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(heatBandColor)
                     .tracking(2 + CGFloat(heatTier) * 0.6)   // nefes: harf aralığı sıcaklıkla açılır
-                    .padding(.horizontal, normalizeWidth(10))
-                    .padding(.vertical, normalizeHeight(3))
+                    .padding(.horizontal, normalizeWidth(8))
+                    .padding(.vertical, normalizeHeight(2))
                     .background(
                         Capsule().fill(heatBandColor.opacity(heatTier >= 2 ? 0.18 : 0.14))
                             // ×8+ — LFAOmegatsuResultHost kapsülünün hairline lehçesi

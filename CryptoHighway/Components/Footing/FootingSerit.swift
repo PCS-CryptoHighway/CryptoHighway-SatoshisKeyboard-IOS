@@ -174,7 +174,7 @@ struct FootingSerit: View {
     // MARK: - Başlık
 
     private var baslikBlogu: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(FootingMetin.t("footing.title"))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                 .tracking(1.8)
@@ -302,7 +302,7 @@ struct FootingSerit: View {
             Image(systemName: "square.and.pencil")
                 .font(.glifOlcekli(normalize(12), relativeTo: .caption2, weight: .light))
                 .foregroundStyle(Color.brandMuted.opacity(0.6))
-            VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(FootingMetin.t("footing.empty.title"))
                     .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
                     .tracking(1.2)
@@ -338,13 +338,13 @@ struct FootingSerit: View {
     /// Alan BOŞ DOĞMAZ: boş alan "bir şey yapman lazım" der ve oyuncu ne
     /// yapacağını bilmez; dolu alan "istersen değiştir" der.
     private func adAlani(_ ordinal: Int) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             TextField(FootingCore.defaultName(forOrdinal: ordinal), text: $taslakAd)
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                 .foregroundStyle(.colorTextDark)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
-                .padding(.horizontal, normalizeWidth(10))
+                .padding(.horizontal, normalizeWidth(8))
                 .frame(minHeight: 44)
                 .background(RoundedRectangle(cornerRadius: normalize(8))
                     .fill(Color.colorBlack.opacity(0.25)))

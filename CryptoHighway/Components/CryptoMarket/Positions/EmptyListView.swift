@@ -68,7 +68,7 @@ struct EmptyListView: View {
                         .tracking(1.2)
                         .foregroundStyle(Color.brand)
                         .padding(.vertical, normalizeHeight(8))
-                        .padding(.horizontal, normalizeWidth(18))
+                        .padding(.horizontal, normalizeWidth(16))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(8))
                                 .fill(Color.brand.opacity(0.05))
@@ -76,7 +76,7 @@ struct EmptyListView: View {
                         )
                 }
                 .buttonStyle(LFAPressStyle())
-                .padding(.top, normalizeHeight(14))
+                .padding(.top, normalizeHeight(12))
             }
 
             // Yönlendiren buton — Inventory altın-standart kapsülü birebir
@@ -89,17 +89,17 @@ struct EmptyListView: View {
                     Text(actionTitle)
                         .font(.inter(normalize(13), weight: .black))
                         .foregroundStyle(Color.colorBackgroundDark)
-                        .padding(.horizontal, normalizeWidth(18))
+                        .padding(.horizontal, normalizeWidth(16))
                         .padding(.vertical, normalizeHeight(12))
                         .background(Capsule().fill(Color.brandCyan))
                 }
                 .buttonStyle(LFAPressStyle())
-                .padding(.top, normalizeHeight(14))
+                .padding(.top, normalizeHeight(12))
             }
 
             // Boş an ustanın sesiyle dolar ("usta seni bekliyor"). Statik.
             if let worn {
-                VStack(spacing: normalizeHeight(3)) {
+                VStack(spacing: normalizeHeight(2)) {
                     Text(worn.title)
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .tracking(2)

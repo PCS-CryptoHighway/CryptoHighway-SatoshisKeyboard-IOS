@@ -55,7 +55,7 @@ struct AnimatedStoryPages: View {
                     .transition(.opacity)
             }
         }
-        .padding(.top, normalizeHeight(21))
+        .padding(.top, normalizeHeight(20))
         .animation(.easeInOut, value: storyStep)
         .task {
             if storyStep == 0 {

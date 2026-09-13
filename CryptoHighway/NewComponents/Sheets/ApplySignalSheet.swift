@@ -108,7 +108,7 @@ struct ApplySignalSheet: View {
                             )
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(10))
+                    .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .fill(.colorTextDark.opacity(0.05))
@@ -129,12 +129,12 @@ struct ApplySignalSheet: View {
                 .padding(.bottom, normalizeHeight(8))
 
             // Action buttons
-            VStack(spacing: normalizeHeight(10)) {
+            VStack(spacing: normalizeHeight(8)) {
                 if signalVM.isExecuteLoading {
                     ProgressView()
                         .tint(.brand)
                         .scaleEffect(1.2)
-                        .padding(.vertical, normalizeHeight(14))
+                        .padding(.vertical, normalizeHeight(12))
                 } else {
                     // Confirm & Execute
                     CustomButton(
@@ -249,7 +249,7 @@ private struct AssetAllocationRow: View {
                 }
             }
         }
-        .padding(normalizeWidth(14))
+        .padding(normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .fill(.colorTextDark.opacity(0.04))

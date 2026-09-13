@@ -86,7 +86,7 @@ struct OrderHubView: View {
         // Kendi Order'ının GERÇEK üye sayısı (server-authoritative) — aidiyet sayıya döner.
         let myMembers = myOrder.flatMap { mo in orders.first(where: { $0.order == mo })?.members }
         ScrollView(showsIndicators: false) {
-            VStack(spacing: normalizeHeight(18)) {
+            VStack(spacing: normalizeHeight(16)) {
                 OrderHeroBanner(
                     myOrder: myOrder,
                     accent: heroAccent,
@@ -155,7 +155,7 @@ struct OrderHubView: View {
                     .tracking(2)
                 Spacer()
                 if let closes = convergenceCloseText(weekKey: weekKey) {
-                    HStack(spacing: normalizeWidth(3)) {
+                    HStack(spacing: normalizeWidth(2)) {
                         Image(systemName: "hourglass")
                             .font(.system(size: normalize(7), weight: .bold))
                         Text(closes)
@@ -192,7 +192,7 @@ struct OrderHubView: View {
     private func convergenceRow(_ o: OrderStandingDTO, rank: Int, isMine: Bool, maxPer: Int) -> some View {
         let acc = accent(o.order)
         let frac = min(1.0, Double(o.perCapita) / Double(maxPer))
-        return VStack(spacing: normalizeHeight(5)) {
+        return VStack(spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(8)) {
                 Text("\(rank)")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
@@ -207,7 +207,7 @@ struct OrderHubView: View {
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .foregroundStyle(acc)
                         .tracking(0.8)
-                        .padding(.vertical, 1).padding(.horizontal, normalizeWidth(5))
+                        .padding(.vertical, 0).padding(.horizontal, normalizeWidth(4))
                         .brandChipBackground(accent: acc)
                 }
                 Spacer()
@@ -231,7 +231,7 @@ struct OrderHubView: View {
             .frame(height: normalizeHeight(6))
         }
         .padding(.horizontal, normalizeWidth(12))
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .fill(isMine ? acc.opacity(0.1) : Color.deepNavy.opacity(0.42))
@@ -278,11 +278,11 @@ struct OrderHubView: View {
     private func convergenceObligation(orders: [OrderStandingDTO], myOrder: String?) -> some View {
         if let ob = obligationLine(orders: orders, myOrder: myOrder), let mo = myOrder {
             let acc = accent(mo)
-            HStack(alignment: .top, spacing: normalizeWidth(7)) {
+            HStack(alignment: .top, spacing: normalizeWidth(6)) {
                 Image(systemName: ob.leading ? "shield.lefthalf.filled" : "flame.fill")
                     .font(.system(size: normalize(11), weight: .bold))
                     .foregroundStyle(acc)
-                    .padding(.top, normalize(1))
+                    .padding(.top, normalize(0))
                 Text(ob.text)
                     .font(.inter(normalize(11), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
@@ -290,7 +290,7 @@ struct OrderHubView: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, normalizeWidth(12))
-            .padding(.vertical, normalizeHeight(9))
+            .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(acc.opacity(0.1))
@@ -407,7 +407,7 @@ struct OrderHubView: View {
             }
         }
         .padding(.horizontal, normalizeWidth(16))
-        .padding(.vertical, normalizeHeight(14))
+        .padding(.vertical, normalizeHeight(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .fill(accent.opacity(0.1))
@@ -466,8 +466,8 @@ struct OrderHubView: View {
 
             VStack(spacing: normalizeHeight(4)) {
                 ForEach(vanguard) { v in
-                    VStack(alignment: .leading, spacing: normalizeHeight(3)) {
-                        HStack(spacing: normalizeWidth(10)) {
+                    VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                        HStack(spacing: normalizeWidth(8)) {
                             Image(systemName: (v.rank == 1 && !solo) ? "crown.fill" : "shield.fill")
                                 .font(.system(size: normalize(11), weight: .bold))
                                 .foregroundStyle((v.rank == 1 && !solo) ? Color.brandGold : accent.opacity(0.7))
@@ -490,7 +490,7 @@ struct OrderHubView: View {
                                 .foregroundStyle(.colorTextDark)
                         }
                         .padding(.horizontal, normalizeWidth(12))
-                        .padding(.vertical, normalizeHeight(7))
+                        .padding(.vertical, normalizeHeight(6))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(8))
                                 .fill(v.isMe ? accent.opacity(0.1) : Color.deepNavy.opacity(0.4))
@@ -521,7 +521,7 @@ struct OrderHubView: View {
             let aheadGap = above.map { $0.points - me.points } ?? 0
             let behindGap = below.map { me.points - $0.points } ?? 0
             if (above != nil && aheadGap > 0) || (below != nil && behindGap > 0) {
-                VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     if let above, aheadGap > 0 {
                         vanguardRivalRow(
                             icon: "arrow.up.forward",
@@ -540,7 +540,7 @@ struct OrderHubView: View {
                     }
                 }
                 .padding(.horizontal, normalizeWidth(12))
-                .padding(.top, normalizeHeight(1))
+                .padding(.top, normalizeHeight(0))
             }
         }
     }
@@ -574,7 +574,7 @@ struct OrderHubView: View {
 
     private func feedSection(_ feed: [OrderFeedItemDTO], order: String, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            HStack(spacing: 5) {
+            HStack(spacing: 4) {
                 Circle().fill(Color.brandGreen).frame(width: normalize(6), height: normalize(6))
                 Text(String(format: AppLocale.t("orders.hub.live"), people(order).uppercased()))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
@@ -660,8 +660,8 @@ struct OrderHubView: View {
                     .tracking(0.6)
             }
             .foregroundStyle(salutes.remaining > 0 ? accent.opacity(0.9) : Color.colorTextMutedDark2)
-            .padding(.horizontal, normalizeWidth(7))
-            .padding(.vertical, normalizeHeight(3))
+            .padding(.horizontal, normalizeWidth(6))
+            .padding(.vertical, normalizeHeight(2))
             .background(
                 Capsule().fill((salutes.remaining > 0 ? accent : Color.colorTextMutedDark2).opacity(0.12))
             )
@@ -676,7 +676,7 @@ struct OrderHubView: View {
         accent: Color,
         salute: OrderSaluteItemDTO?
     ) -> some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             Image(systemName: kind == "JOIN" ? "person.badge.plus" : (kind == "DROP" ? "sparkles" : "bolt.fill"))
                 .font(.system(size: normalize(11), weight: .bold))
                 .foregroundStyle(accent)
@@ -698,7 +698,7 @@ struct OrderHubView: View {
             }
         }
         .padding(.horizontal, normalizeWidth(12))
-        .padding(.vertical, normalizeHeight(7))
+        .padding(.vertical, normalizeHeight(6))
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
                 .fill(Color.deepNavy.opacity(0.4))
@@ -709,7 +709,7 @@ struct OrderHubView: View {
     @ViewBuilder
     private func saluteControl(_ item: OrderSaluteItemDTO, accent: Color) -> some View {
         if item.mine {
-            HStack(spacing: normalizeWidth(3)) {
+            HStack(spacing: normalizeWidth(2)) {
                 Image(systemName: "eye.fill")
                     .font(.system(size: normalize(9), weight: .bold))
                 // ZERO LAW — kimse görmediyse sayı basılmaz.
@@ -724,7 +724,7 @@ struct OrderHubView: View {
             Button {
                 salutes.salute(item.id)
             } label: {
-                HStack(spacing: normalizeWidth(3)) {
+                HStack(spacing: normalizeWidth(2)) {
                     Image(systemName: item.saluted ? "hand.raised.fill" : "hand.raised")
                         .font(.system(size: normalize(10), weight: .bold))
                     if item.salutes > 0 {
@@ -843,7 +843,7 @@ private struct OrderHomecomingBanner: View {
                     .font(.system(size: normalize(16), weight: .bold))
                     .foregroundStyle(accent)
                     .shadow(color: accent.glowShadow(), radius: normalize(5))
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(String(format: AppLocale.t("orders.hub.return"), peopleName.uppercased()))
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .foregroundStyle(accent)
@@ -860,10 +860,10 @@ private struct OrderHomecomingBanner: View {
             }
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                    HStack(alignment: .top, spacing: normalizeWidth(7)) {
+                    HStack(alignment: .top, spacing: normalizeWidth(6)) {
                         Circle().fill(accent.opacity(0.7))
                             .frame(width: normalize(4), height: normalize(4))
-                            .padding(.top, normalize(5))
+                            .padding(.top, normalize(4))
                         Text(line)
                             .font(.inter(normalize(10), weight: .medium))
                             .foregroundStyle(.colorTextDark)
@@ -876,7 +876,7 @@ private struct OrderHomecomingBanner: View {
                 .foregroundStyle(accent.opacity(0.85))
                 .italic()
         }
-        .padding(.horizontal, normalizeWidth(14))
+        .padding(.horizontal, normalizeWidth(12))
         .padding(.vertical, normalizeHeight(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
@@ -1007,7 +1007,7 @@ private struct CrestHall: View {
     private var hasLatest: Bool { !(latestWeekKey ?? "").isEmpty }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             header
             if crests > 0 {
                 LazyVGrid(
@@ -1022,7 +1022,7 @@ private struct CrestHall: View {
                 emptyPlinth
             }
         }
-        .padding(.horizontal, normalizeWidth(14))
+        .padding(.horizontal, normalizeWidth(12))
         .padding(.vertical, normalizeHeight(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
@@ -1044,7 +1044,7 @@ private struct CrestHall: View {
             Image(systemName: "shield.lefthalf.filled")
                 .font(.system(size: normalize(13), weight: .bold))
                 .foregroundStyle(accent)
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(AppLocale.t("orders.crestHall"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent.opacity(0.9))
@@ -1111,7 +1111,7 @@ private struct CrestHall: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, normalizeHeight(18))
+        .padding(.vertical, normalizeHeight(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .fill(Color.deepNavy.opacity(0.35))
@@ -1199,7 +1199,7 @@ private struct OrderConvergenceUrgencyCard: View {
                 .foregroundStyle(.colorTextDark)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, normalizeWidth(14))
+        .padding(.horizontal, normalizeWidth(12))
         .padding(.vertical, normalizeHeight(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
@@ -1279,7 +1279,7 @@ private struct OrderHeroBanner: View {
                             .foregroundStyle(.colorTextMutedDark2)
                             .italic()
                             .multilineTextAlignment(.center)
-                            .padding(.horizontal, normalizeWidth(28))
+                            .padding(.horizontal, normalizeWidth(24))
                     }
                     // Authenticity D1 (yasa 1,2) — az-nüfus hali: '1 STAND THIS
                     // WEEK' tek-kullanıcılı dünyayı ifşa ediyordu. members<3 iken
@@ -1289,13 +1289,13 @@ private struct OrderHeroBanner: View {
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(accent.opacity(0.9))
                             .tracking(1.5)
-                            .padding(.top, normalizeHeight(1))
+                            .padding(.top, normalizeHeight(0))
                     } else if let members, members > 0 {
                         Text(AppLocale.t("orders.firstToStand"))
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(accent.opacity(0.9))
                             .tracking(1.5)
-                            .padding(.top, normalizeHeight(1))
+                            .padding(.top, normalizeHeight(0))
                     }
                     // Crest count elevated to THE CREST HALL (scroll section, member path).
                 } else {
@@ -1348,7 +1348,7 @@ private struct OrderJoinPromise: View {
     @State private var textIn = false
 
     var body: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             ZStack {
                 Circle()
                     .fill(
@@ -1361,7 +1361,7 @@ private struct OrderJoinPromise: View {
                     .scaleEffect(0.5 + bloom)
                     .opacity(Double(1 - bloom))
                     .allowsHitTesting(false)
-                HStack(spacing: normalizeWidth(14)) {
+                HStack(spacing: normalizeWidth(12)) {
                     ForEach(Array(IdentitySet.allCases.enumerated()), id: \.offset) { i, line in
                         Image(systemName: "shield.lefthalf.filled")
                             .font(.system(size: normalize(20), weight: .bold))
@@ -1414,12 +1414,12 @@ private struct OrderJoinPromise: View {
                     Text(AppLocale.t("equip.empty.cta"))
                         .font(.inter(normalize(13), weight: .black))
                         .foregroundStyle(Color.colorBackgroundDark)
-                        .padding(.horizontal, normalizeWidth(18))
+                        .padding(.horizontal, normalizeWidth(16))
                         .padding(.vertical, normalizeHeight(12))
                         .background(Capsule().fill(Color.brandCyan))
                 }
                 .buttonStyle(LFAPressStyle())
-                .padding(.top, normalizeHeight(14))
+                .padding(.top, normalizeHeight(12))
             }
             .opacity(textIn ? 1 : 0)
             .offset(y: textIn ? 0 : normalizeHeight(6))
@@ -1443,7 +1443,7 @@ private struct OrderDarkPromise: View {
     private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandCyan }
 
     var body: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             ZStack {
                 Circle()
                     .fill(
@@ -1461,7 +1461,7 @@ private struct OrderDarkPromise: View {
                     .foregroundStyle(accent.opacity(0.8))
                     .shadow(color: accent.glowShadow(), radius: normalize(7))
             }
-            VStack(spacing: normalizeHeight(10)) {
+            VStack(spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("orders.sealed.title"))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)

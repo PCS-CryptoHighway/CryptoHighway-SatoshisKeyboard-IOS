@@ -241,7 +241,7 @@ struct LFATutorialView: View {
                             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.deepNavy)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, normalizeHeight(15))
+                            .padding(.vertical, normalizeHeight(16))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
                                     .fill(Color.brandCyan)
@@ -276,10 +276,10 @@ struct LFATutorialView: View {
 
             LazyVGrid(
                 columns: [
-                    GridItem(.flexible(), spacing: normalizeWidth(10)),
-                    GridItem(.flexible(), spacing: normalizeWidth(10))
+                    GridItem(.flexible(), spacing: normalizeWidth(8)),
+                    GridItem(.flexible(), spacing: normalizeWidth(8))
                 ],
-                spacing: normalizeHeight(10)
+                spacing: normalizeHeight(8)
             ) {
                 ForEach(lfaPages.indices, id: \.self) { idx in
                     pageTile(lfaPages[idx])
@@ -301,7 +301,7 @@ struct LFATutorialView: View {
                 entry.push(router)
             }
         } label: {
-            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 ZStack {
                     Circle()
                         .strokeBorder(accent.opacity(0.35), lineWidth: 0.5)
@@ -325,7 +325,7 @@ struct LFATutorialView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(normalize(14))
+            .padding(normalize(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                     .fill(
@@ -377,7 +377,7 @@ struct LFATutorialView: View {
                     // Ulaşılan basamak KENDİNİ de işaretler (<=): spark'a çıkan
                     // oyuncu 1/10'u dolu görür. rawValue zaten sıra; eşik yok.
                     let climbed = tier.rawValue <= reached.rawValue
-                    HStack(spacing: normalizeWidth(10)) {
+                    HStack(spacing: normalizeWidth(8)) {
                         Text(tier.rung)
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.45))
@@ -453,7 +453,7 @@ struct LFATutorialView: View {
     // MARK: - Item Row
 
     private func tutorialItemRow(_ item: TutorialItem) -> some View {
-        HStack(alignment: .top, spacing: normalizeWidth(14)) {
+        HStack(alignment: .top, spacing: normalizeWidth(12)) {
             ZStack {
                 Circle()
                     .fill(Color(hex: item.color).opacity(0.15))
@@ -473,7 +473,7 @@ struct LFATutorialView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(12))

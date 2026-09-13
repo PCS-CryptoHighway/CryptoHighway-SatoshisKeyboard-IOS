@@ -108,7 +108,7 @@ struct CryptoView: View {
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .fill(.colorBlack.opacity(0.2))
-                        .padding(normalizeWidth(10))
+                        .padding(normalizeWidth(8))
                         .shimmering(active: marketVM.isLoading)
                 )
                 .allowsHitTesting(false)
@@ -262,7 +262,7 @@ struct CryptoView: View {
                         )
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(8))
-                        .padding(.bottom, normalizeHeight(10))
+                        .padding(.bottom, normalizeHeight(8))
                         .id("proAction")
 
                         // REFORGE TRIAL — sahiplik-yolu SESSİZ köprüsü
@@ -924,7 +924,7 @@ private struct CryptoCoinSelectSheet: View {
                                     .foregroundStyle(Color.brandCyan)
                             }
                         }
-                        .padding(normalizeWidth(14))
+                        .padding(normalizeWidth(12))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .fill(.colorBlack.opacity(selectedCoin == coin.symbol ? 0.4 : 0.2))
@@ -953,7 +953,7 @@ private struct SimulationNoticeSheet: View {
             Image(systemName: "exclamationmark.shield.fill")
                 .font(.system(size: normalize(40)))
                 .foregroundStyle(Color.brandCyan)
-                .padding(.top, normalizeHeight(28))
+                .padding(.top, normalizeHeight(24))
 
             Text(AppLocale.t("pro.simSheet.title"))
                 .font(.inter(normalize(20), weight: .bold))
@@ -982,7 +982,7 @@ private struct SimulationNoticeSheet: View {
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTabBar)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(14))
+                    .padding(.vertical, normalizeHeight(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .fill(Color.brandCyan)

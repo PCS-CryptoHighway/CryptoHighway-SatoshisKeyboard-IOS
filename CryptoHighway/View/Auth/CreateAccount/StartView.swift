@@ -67,7 +67,7 @@ struct StartView: View {
                 }
                 .frame(width: normalizeWidth(128), height: normalizeWidth(128))
                 .clipShape(Circle())
-                .padding(.top, normalizeHeight(140))
+                .padding(.top, normalizeHeight(64))
                
                 // Mono eyebrow hiyerarşisi — RDL karşılama dili (düz Inter yerine).
                 Text(AppLocale.t("auth.start.welcome"))

@@ -92,7 +92,7 @@ struct NotificationsSettingsView: View {
                             .tracking(0.6)
                     }
                     .foregroundStyle(Color.brandCyan)
-                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(8))
                     .background(Capsule().fill(.colorBlack.opacity(0.55)))
                     .padding(.bottom, normalizeHeight(24))
@@ -334,7 +334,7 @@ extension NotificationsSettingsView {
                     .foregroundStyle(.colorTextMutedDark)
                     .fixedSize(horizontal: false, vertical: true)
 
-                HStack(spacing: normalizeWidth(10)) {
+                HStack(spacing: normalizeWidth(8)) {
                     // his:[YOK]
                     Button {
                         dismissPermissionPrimer()
@@ -372,7 +372,7 @@ extension NotificationsSettingsView {
                 }
                 .padding(.top, normalizeHeight(4))
             }
-            .padding(.horizontal, normalizeWidth(18))
+            .padding(.horizontal, normalizeWidth(16))
             .padding(.vertical, normalizeHeight(20))
             .cardStyle(cornerRadius: normalize(24), accent: .brandCyan)
             .padding(.horizontal, normalizeWidth(20))

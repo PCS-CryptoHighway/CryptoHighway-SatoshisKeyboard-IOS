@@ -40,7 +40,7 @@ struct ScoreHeading: View, Equatable {
         // 4 ekranda yaşıyor (Profile/Market/Home/MineRift) — kural artık
         // paranın GÖRÜNDÜĞÜ her yerde bir satır altta durur ve tek dokunuş
         // primer sheet'i açar. Carousel'ı atlamak artık bedava.
-        VStack(spacing: normalizeHeight(3)) {
+        VStack(spacing: normalizeHeight(2)) {
             HStack(alignment: .top, spacing: 0) {
                 Score(
                     iconName: "ellipse",
@@ -50,7 +50,7 @@ struct ScoreHeading: View, Equatable {
                         ? "\(formatToShortNumber(realTimeVM.onlineCount))" : "—",
                     color: .colorPrimary1
                 )
-                .padding(.top, normalizeHeight(3))
+                .padding(.top, normalizeHeight(2))
                 .padding(.leading, normalizeWidth(16))
                 // B · KÖPRÜ — sıralamaya.
                 .onTapGesture {

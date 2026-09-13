@@ -134,7 +134,7 @@ struct IdentityShowcaseCard: View {
                             .frame(width: normalize(44), height: normalize(44))
                     }
 
-                    VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+                    VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                         HStack(spacing: normalizeWidth(6)) {
                             Text(AppLocale.t("profile.identity.dojoTitle"))
                                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
@@ -148,16 +148,16 @@ struct IdentityShowcaseCard: View {
                                         .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                                         .tracking(0.8)
                                         .foregroundStyle(Color.inkOnAccent)
-                                        .padding(.horizontal, normalizeWidth(5))
+                                        .padding(.horizontal, normalizeWidth(4))
                                         .padding(.vertical, 2)
                                         .background(Capsule().fill(Color.brandGold))
                                 }
                             }
                         }
 
-                        HStack(spacing: normalizeWidth(10)) {
+                        HStack(spacing: normalizeWidth(8)) {
                             if bushidoCount > 0 {
-                                HStack(spacing: 3) {
+                                HStack(spacing: 2) {
                                     Circle()
                                         .trim(from: 0.06, to: 0.96)
                                         .stroke(Color.ensoKagit.opacity(0.8), lineWidth: 1.4)
@@ -169,7 +169,7 @@ struct IdentityShowcaseCard: View {
                                 }
                             }
                             if tempestCount > 0 {
-                                HStack(spacing: 3) {
+                                HStack(spacing: 2) {
                                     TempestBoltShape()
                                         .stroke(IdentitySet.tempest.accent.opacity(0.85), lineWidth: 1.4)
                                         .frame(width: normalize(7), height: normalize(9))
@@ -180,7 +180,7 @@ struct IdentityShowcaseCard: View {
                                 }
                             }
                             if tetsuCount > 0 {
-                                HStack(spacing: 3) {
+                                HStack(spacing: 2) {
                                     Circle()
                                         .fill(IdentitySet.tetsu.accent)
                                         .frame(width: normalize(7), height: normalize(7))
@@ -225,7 +225,7 @@ struct IdentityShowcaseCard: View {
                                     )
                                 )
                                 .frame(height: 1)
-                                .padding(.top, normalizeHeight(3))
+                                .padding(.top, normalizeHeight(2))
                         }
                     }
 
@@ -235,7 +235,7 @@ struct IdentityShowcaseCard: View {
                         .font(.system(size: normalize(12), weight: .bold))
                         .foregroundStyle(.white.opacity(0.3))
                 }
-                .padding(.horizontal, normalizeWidth(14))
+                .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))

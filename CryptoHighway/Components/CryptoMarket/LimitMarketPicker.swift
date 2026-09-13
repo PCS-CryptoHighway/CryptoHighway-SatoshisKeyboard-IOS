@@ -25,7 +25,7 @@ struct LimitMarketPicker: View {
                         .font(.inter(normalize(8), weight: .regular))
                         .foregroundStyle(.colorTextDark)
                         .padding(.vertical, normalizeHeight(2))
-                        .padding(.horizontal, normalizeWidth(25))
+                        .padding(.horizontal, normalizeWidth(24))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(4))
                                 .fill(isSelected ? Color.colorSurfaceDark4  : Color.clear)

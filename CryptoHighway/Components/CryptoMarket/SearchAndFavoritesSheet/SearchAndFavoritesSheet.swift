@@ -34,7 +34,7 @@ struct SearchAndFavoritesSheet: View {
             VStack(spacing: 0) {
                 // Search
                 SearchField(searchText: $searchText)
-                    .padding(.top, normalizeHeight(30))
+                    .padding(.top, normalizeHeight(32))
                     .padding(.horizontal, normalizeWidth(16))
 
                 // Segmented
@@ -76,7 +76,7 @@ struct SearchAndFavoritesSheet: View {
                             EmptySearch(text: AppLocale.t("market.empty.noFavorites"))
                                 .padding(.top, normalizeHeight(24))
                         } else {
-                            LazyVStack(spacing: normalizeHeight(10)) {
+                            LazyVStack(spacing: normalizeHeight(8)) {
                                 ForEach(backendCoins, id: \.self) { bsym in
                                     // Yardımcı Container Kullanıyoruz
                                     FavoritesRowContainer(
@@ -102,7 +102,7 @@ struct SearchAndFavoritesSheet: View {
                             EmptySearch(text: isSearchEmpty ? "Loading markets..." : "No results!")
                                 .padding(.top, normalizeHeight(24))
                         } else {
-                            LazyVStack(spacing: normalizeHeight(10)) {
+                            LazyVStack(spacing: normalizeHeight(8)) {
                                 ForEach(displayList, id: \.symbol) { info in
                                     let bsym = info.symbol.uppercased()
                                     let short = info.baseAsset.uppercased()

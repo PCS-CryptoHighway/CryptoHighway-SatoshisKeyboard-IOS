@@ -163,7 +163,7 @@ struct HeaderView: View {
             // Kapının tek işi kapıyı açmaktır.
             openSidebar()
         } label: {
-            VStack(spacing: normalizeHeight(3)) {
+            VStack(spacing: normalizeHeight(2)) {
                 // C-01 — canlılık dilimi SABİT-GENİŞLİK yuvada: "LINKING" ↔
                 // "12 ONLINE" ↔ "RECONNECTING" geçişleri tek birleşik Text'te
                 // komşu dilimleri sağa-sola KAYDIRIYORDU (üst barda genişlik
@@ -246,7 +246,7 @@ struct HeaderView: View {
         // mevcut tap'i zaten çekmeceyi açıyor.
         .overlay(alignment: .leading) {
             PulseRootDot()
-                .padding(.leading, normalizeWidth(10))
+                .padding(.leading, normalizeWidth(8))
                 .allowsHitTesting(false)
         }
         // ADIM-6 [15] — çekmece kapısının görünür kolu: tam barın soluk
@@ -256,7 +256,7 @@ struct HeaderView: View {
             Image(systemName: "chevron.right")
                 .font(.system(size: normalize(10), weight: .bold))
                 .foregroundStyle(.colorTextDark.opacity(0.3))
-                .padding(.trailing, normalizeWidth(10))
+                .padding(.trailing, normalizeWidth(8))
                 .allowsHitTesting(false)
         }
         // N-08 (2026-08-11): etiket KOŞULSUZ "\(online) online" diyordu — göz
@@ -316,13 +316,13 @@ struct HeaderView: View {
                 headerDivider
                 HeaderP1XCoin()
             }
-            .padding(.top, normalizeHeight(3))
+            .padding(.top, normalizeHeight(2))
             .layoutPriority(2)
 
             gate
                 .layoutPriority(0)
         }
-        .padding(.leading, normalizeWidth(10))
+        .padding(.leading, normalizeWidth(8))
     }
 
     /// Kök pulse — yaprak-izole gözlem (SyncPulseDot emsali): HeaderView
@@ -646,7 +646,7 @@ struct HeaderOnlineCount: View {
     var showsCounts: Bool = true
 
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: 2) {
             Circle()
                 .fill(.brand)
                 .frame(width: 6, height: 6)
@@ -718,7 +718,7 @@ struct HeaderCoin: View {
     var valueColor: Color = .colorTextDark
 
     var body: some View {
-        VStack(spacing: 1) {
+        VStack(spacing: 0) {
             Text(label)
                 .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
@@ -947,7 +947,7 @@ private struct CompactTitleSigil: View {
         Group {
             if let depth {
                 // 7×3 + 1.5×2 = 24pt — tek kapsülle BİREBİR aynı ayak izi.
-                HStack(spacing: normalizeWidth(1.5)) {
+                HStack(spacing: normalizeWidth(2)) {
                     ForEach(1...3, id: \.self) { ring in
                         let lit = ring <= depth
                         Capsule(style: .continuous)

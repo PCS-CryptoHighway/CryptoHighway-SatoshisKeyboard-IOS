@@ -49,15 +49,15 @@ struct LFABadgeSection: View {
     }
 
     private var coldFoldedLabel: some View {
-        HStack(spacing: normalizeWidth(10)) {
-            HStack(spacing: normalizeWidth(5)) {
+        HStack(spacing: normalizeWidth(8)) {
+            HStack(spacing: normalizeWidth(4)) {
                 ForEach(0..<3, id: \.self) { _ in
                     RoundedRectangle(cornerRadius: normalize(4))
                         .strokeBorder(Color.brandCyan.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
                         .frame(width: normalize(18), height: normalize(18))
                 }
             }
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(AppLocale.t("activity.badge.setBonus"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
@@ -71,8 +71,8 @@ struct LFABadgeSection: View {
                 .font(.system(size: normalize(10), weight: .bold))
                 .foregroundStyle(Color.brandCyan.opacity(0.5))
         }
-        .padding(.horizontal, normalizeWidth(14))
-        .padding(.vertical, normalizeHeight(11))
+        .padding(.horizontal, normalizeWidth(12))
+        .padding(.vertical, normalizeHeight(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .fill(Color.deepNavy.opacity(0.4))
@@ -120,7 +120,7 @@ struct LFABadgeSection: View {
                 lockedBadgeView
             }
         }
-        .padding(normalizeWidth(14))
+        .padding(normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .fill(
@@ -241,7 +241,7 @@ struct LFABadgeSection: View {
                         }
                     }
                 }
-                .padding(normalizeWidth(10))
+                .padding(normalizeWidth(8))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))
                         .fill(Color.brandGold.opacity(0.06))

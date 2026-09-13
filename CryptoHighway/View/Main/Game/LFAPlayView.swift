@@ -559,7 +559,7 @@ struct LFAPlayView: View {
                         .foregroundStyle(Color.ensoKagit)
                         .tracking(1)
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal, normalizeWidth(28))
+                        .padding(.horizontal, normalizeWidth(24))
                         .padding(.top, normalizeHeight(2))
                 }
                 .allowsHitTesting(false)
@@ -1009,7 +1009,7 @@ struct LFAPlayView: View {
             // combo'nun üstünde belirir, fade in/out. Idle/active/hard
             // intensity → typography + color.
             coachPrompt
-                .padding(.top, normalizeHeight(22))
+                .padding(.top, normalizeHeight(20))
 
             Spacer()
 
@@ -1066,7 +1066,7 @@ struct LFAPlayView: View {
         }
         .opacity(liveAPS == 0 ? 0.25 : 1.0)
         .animation(.easeInOut(duration: 0.3), value: liveAPS == 0)
-        .padding(.top, normalizeHeight(14))
+        .padding(.top, normalizeHeight(12))
         .padding(.trailing, normalizeWidth(20))
         .allowsHitTesting(false)
     }
@@ -1102,7 +1102,7 @@ struct LFAPlayView: View {
                     .frame(height: 1.5)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .scaleEffect(x: progress, y: 1, anchor: .leading)
-                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.horizontal, normalizeWidth(12))
                     .padding(.top, normalizeHeight(2))
                     .allowsHitTesting(false)
             } else {
@@ -1138,7 +1138,7 @@ struct LFAPlayView: View {
                     .foregroundStyle(wornAccent)
                     .contentTransition(.numericText())
             }
-            .padding(.horizontal, normalizeWidth(14))
+            .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(8))
             .background(
                 // 2026-07-19 görsel denetim — düz dolgu kapsül aynı ekrandaki
@@ -1296,7 +1296,7 @@ struct LFAPlayView: View {
             if comboValue == 0 {
                 IdentityTitleNameplate(earned: wornSetComplete, size: 12)
                     .opacity(min(1.0, idleSubtitleBreath + 0.15))
-                    .padding(.bottom, normalizeHeight(3))
+                    .padding(.bottom, normalizeHeight(2))
                     .transition(.opacity)
             }
 
@@ -1305,7 +1305,7 @@ struct LFAPlayView: View {
             // K2 L2 — KALICI basamak çipi: "◇ SPARK ◇ 1/10". Merdivenin
             // varlığı ve oyuncunun yeri her karede görünür; tamamen statik,
             // türetilmiş, sıfır yeni state. Idle'da rung boş → çip yok.
-            HStack(spacing: normalizeWidth(5)) {
+            HStack(spacing: normalizeWidth(4)) {
                 Text(tier.label)
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(wornAccent.opacity(comboValue == 0 ? idleSubtitleBreath : 0.85))
@@ -1645,7 +1645,7 @@ struct LFAPlayView: View {
             .tracking(1.5)
             .foregroundStyle(wornAccent.opacity(0.9))
             .padding(.horizontal, normalizeWidth(8))
-            .padding(.vertical, normalizeHeight(3))
+            .padding(.vertical, normalizeHeight(2))
             .background(
                 Capsule()
                     .fill(Color.deepNavy.opacity(0.88))

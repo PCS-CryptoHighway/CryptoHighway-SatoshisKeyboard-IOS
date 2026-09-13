@@ -171,8 +171,8 @@ struct AuthOptions: View {
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                         .multilineTextAlignment(.center)
-                        .padding(.top, normalizeHeight(10))
-                        .padding(.horizontal, normalizeWidth(28))
+                        .padding(.top, normalizeHeight(8))
+                        .padding(.horizontal, normalizeWidth(24))
                         .animation(.easeInOut(duration: 0.25), value: currentPage)
 
                     Spacer()
@@ -191,7 +191,7 @@ struct AuthOptions: View {
                                 .animation(.easeInOut(duration: 0.25), value: currentPage)
                         }
                     }
-                    .padding(.bottom, normalizeHeight(18))
+                    .padding(.bottom, normalizeHeight(16))
 
                     Spacer()
                 }
@@ -239,7 +239,7 @@ struct AuthOptions: View {
                                 .underline()
                         }
                         .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
-                        .padding(.top, normalizeHeight(10))
+                        .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(2))
                     }
                 }

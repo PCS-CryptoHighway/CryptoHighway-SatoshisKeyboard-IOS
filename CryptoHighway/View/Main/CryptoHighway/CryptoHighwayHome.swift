@@ -63,7 +63,7 @@ struct CryptoHighwayHome: View {
                                 )
                             
                             UnderlineSegmentedPicker(selection: $selection, items: ["USD", "PCS"])
-                                .padding(.horizontal, normalizeWidth(13))
+                                .padding(.horizontal, normalizeWidth(12))
                             
                             Button {
                                 //
@@ -73,7 +73,7 @@ struct CryptoHighwayHome: View {
                                     .renderingMode(.template)
                                     .frame(width: normalizeWidth(24), height: normalizeWidth(24))
                                     .foregroundStyle(.colorTextDark)
-                                    .padding(normalize(3))
+                                    .padding(normalize(2))
                                     .background(
                                         RoundedRectangle(cornerRadius: normalize(4))
                                             .foregroundStyle(.colorSurfaceDark)
@@ -104,7 +104,7 @@ struct CryptoHighwayHome: View {
                             .padding(.top, normalizeHeight(16))
                         }
                     }
-                    .padding(.top, normalizeHeight(26))
+                    .padding(.top, normalizeHeight(24))
                     
                     Spacer()
                 }

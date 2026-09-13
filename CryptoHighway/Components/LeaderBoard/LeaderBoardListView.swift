@@ -72,11 +72,11 @@ struct LeaderBoardListView: View {
     /// Kendi satırının tek gövdesi — sayılı ve sayısız hâl AYNI kalıptan
     /// (ikiz ekran: iki gövde zamanla ayrışır).
     private func kendiSatirGovdesi(baslik: String, govde: String?) -> some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             Image(systemName: "location.circle")
                 .font(.system(size: normalize(13), weight: .bold))
                 .foregroundStyle(Color.brandCyan.opacity(0.7))
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(baslik)
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .tracking(1)
@@ -145,7 +145,7 @@ struct LeaderBoardListView: View {
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .tracking(1.5)
                     .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .padding(.leading, normalizeWidth(44))
+                    .padding(.leading, normalizeWidth(40))
                 Spacer()
                 Text(verbatim: "SCORE")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
@@ -153,8 +153,8 @@ struct LeaderBoardListView: View {
                     .foregroundStyle(.colorTextDark.opacity(0.4))
             }
             .padding(.top, normalizeHeight(20))
-            .padding(.bottom, normalizeHeight(10))
-            .padding(.horizontal, normalizeWidth(36))
+            .padding(.bottom, normalizeHeight(8))
+            .padding(.horizontal, normalizeWidth(32))
 
             ZStack {
                 if leaderBoardVM.items.isEmpty && !leaderBoardVM.isLoadingMore {
@@ -230,7 +230,7 @@ struct LeaderBoardListView: View {
                 RoundedRectangle(cornerRadius: normalize(12))
                     .foregroundStyle(.colorBlack.opacity(0.2))
             )
-            .padding(.bottom, normalizeHeight(35))
+            .padding(.bottom, normalizeHeight(32))
             .padding(.horizontal, normalizeWidth(16))
         }
         // THE WITNESS — bu tipin TEK modal yuvası (sheet_zinciri_guard).
@@ -261,7 +261,7 @@ struct LeaderBoardListView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
 
             Button {
                 hapticFeedback()
@@ -277,7 +277,7 @@ struct LeaderBoardListView: View {
                         .tracking(1)
                 }
                 .foregroundStyle(.colorBackgroundDark)
-                .padding(.horizontal, normalizeWidth(14))
+                .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(8))
                 .background(
                     Capsule().fill(Color.brandCyan)

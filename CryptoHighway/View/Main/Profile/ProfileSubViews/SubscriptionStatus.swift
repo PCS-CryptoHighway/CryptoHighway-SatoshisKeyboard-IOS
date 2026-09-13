@@ -61,7 +61,7 @@ struct SubscriptionStatus: View {
         let isEarlyAdopter = sub.isEarlyAdopterGrant
         return VStack(spacing: normalizeHeight(16)) {
             // Tier badge
-            HStack(spacing: normalizeWidth(10)) {
+            HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "crown.fill")
                     .font(.system(size: normalize(24)))
                     .foregroundStyle(Color.brandGold)
@@ -183,7 +183,7 @@ struct SubscriptionStatus: View {
                     }
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(14))
+                    .padding(.vertical, normalizeHeight(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .fill(Color.brand.opacity(0.15))
@@ -479,7 +479,7 @@ struct SubscriptionStatus: View {
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.colorBackgroundDark)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, normalizeHeight(13))
+                        .padding(.vertical, normalizeHeight(12))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .fill(
@@ -509,7 +509,7 @@ struct SubscriptionStatus: View {
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · planları karşılaştır — ikincil bağlantı
             }
         }
-        .padding(normalizeWidth(18))
+        .padding(normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
                 .fill(Color.colorTextDark.opacity(0.05))

@@ -82,7 +82,7 @@ struct SignalLeaderboardSheet: View {
                         .font(.inter(normalize(14), weight: selectedTab == tab ? .bold : .medium))
                         .foregroundStyle(selectedTab == tab ? .colorTextDark : .colorTextDark.opacity(0.4))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, normalizeHeight(10))
+                        .padding(.vertical, normalizeHeight(8))
                         .background(
                             selectedTab == tab
                                 ? Capsule().fill(.colorTextDark.opacity(0.1))
@@ -107,7 +107,7 @@ struct SignalLeaderboardSheet: View {
             Text("User")
                 .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
-                .padding(.leading, normalizeWidth(44))
+                .padding(.leading, normalizeWidth(40))
             Spacer()
             Text(selectedTab == .streak ? "Days" : "Count")
                 .font(.inter(normalize(11), weight: .medium))

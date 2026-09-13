@@ -94,7 +94,7 @@ private struct FPSCounterOverlayRoot: View {
             HStack {
                 Spacer()
                 FPSCounterBody()
-                    .padding(.trailing, normalizeWidth(10))
+                    .padding(.trailing, normalizeWidth(8))
                     .padding(.top, normalizeHeight(48))
             }
             Spacer()
@@ -511,7 +511,7 @@ private struct FPSCounterBody: View {
     private var verdictColor: Color { color(max(fpsSeverity(displayMinFps), hitchSeverity)) }
 
     var body: some View {
-        HStack(spacing: normalizeWidth(5)) {
+        HStack(spacing: normalizeWidth(4)) {
             Circle()
                 .fill(statusColor)
                 .frame(width: normalize(5), height: normalize(5))

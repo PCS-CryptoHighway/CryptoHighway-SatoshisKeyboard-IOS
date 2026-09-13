@@ -58,7 +58,7 @@ struct CoinValue: View {
                         .font(.system(size: normalize(8), weight: .bold, design: .rounded))
                         .tracking(1)
                         .foregroundStyle(.colorTextDark.opacity(0.45))
-                        .padding(.horizontal, normalizeWidth(5))
+                        .padding(.horizontal, normalizeWidth(4))
                         .padding(.vertical, normalizeHeight(2))
                         .background(
                             Capsule().fill(.colorTextDark.opacity(0.10))

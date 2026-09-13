@@ -62,7 +62,7 @@ struct SeferView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 ekranBasligi
                 baslikBlogu
                 if let hata = vm.hataMesaji { hataBlogu(hata) }
@@ -80,7 +80,7 @@ struct SeferView: View {
                     kalibrasyonBlogu(d)
                 }
             }
-            .padding(normalize(14))
+            .padding(normalize(12))
             // ALT ŞERİT AÇIKLIĞI — yüzen sekme şeridi (65) son satırı
             // örtüyordu (ölçüm: karne/probe/dayledger.png). Ölçü
             // `HistoryView` emsalinden; yeni sayı icat edilmedi.
@@ -121,7 +121,7 @@ struct SeferView: View {
     // MARK: - Bedel başlığı
 
     private var baslikBlogu: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(SeferMetin.t("sefer.cost.header"))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                 .tracking(2.0)
@@ -136,7 +136,7 @@ struct SeferView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -147,7 +147,7 @@ struct SeferView: View {
             .foregroundStyle(Color.colorTextMutedDark2)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(normalize(14))
+            .padding(normalize(12))
             .cardStyle()
     }
 
@@ -202,14 +202,14 @@ struct SeferView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
         .accessibilityElement(children: .contain)
     }
 
     /// KIRILIM — toplam değil, toplamın NEREDEN geldiği.
     private func kirilimBlogu(_ k: SeferKirilimi) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             satir("sefer.breakdown.base", TrueScale.exact(k.temelSaatlikP1x) + " P1X/h")
             satir("sefer.breakdown.tier", k.kademe)
             satir("sefer.breakdown.streak", "%\(k.seriYuz / 10_000)")
@@ -246,7 +246,7 @@ struct SeferView: View {
             ForEach(d.katalog.slotlar) { slot in
                 let acik = slot.sira <= d.slotTavani
                 let anahtar = "sefer.slot.\(slot.sira)"
-                VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(SeferMetin.t(anahtar + ".name"))
                         .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                         .tracking(1.2)
@@ -261,7 +261,7 @@ struct SeferView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -273,7 +273,7 @@ struct SeferView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             ForEach(d.katalog.pencereler) { p in
                 let acik = d.seriGun >= p.acilisSeriGunu
-                VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                         Text(SeferMetin.t(yolAnahtari(p.saatSayisi) + ".name"))
                             .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
@@ -307,7 +307,7 @@ struct SeferView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -344,7 +344,7 @@ struct SeferView: View {
             ForEach(d.katalog.basamaklar) { b in
                 let ulasildi = b.basamak <= d.kalibrasyonBasamagi
                 let anahtar = "sefer.calibration.\(b.kod)"
-                VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                         // ULAŞILMIŞ basamak kanıt mührünü taşır; altın kararı
                         // tek sözlükte (`UnvanMuhruDili`) verilir.
@@ -397,7 +397,7 @@ struct SeferView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -427,7 +427,7 @@ struct SeferView: View {
             .buttonStyle(.plain)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 }

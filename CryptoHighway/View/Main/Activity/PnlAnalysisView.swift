@@ -34,7 +34,7 @@ struct PnlAnalysisView: View {
                     .foregroundStyle(.colorTextDark.opacity(0.45))
                     .tracking(2.5)
                     .padding(.top, normalizeHeight(20))
-                    .padding(.bottom, normalizeHeight(22))
+                    .padding(.bottom, normalizeHeight(20))
 
                 if let analysis = pnlStatsVM.pnlAnalysis {
                     LazyVGrid(columns: columns, spacing: normalizeHeight(12)) {
@@ -134,14 +134,14 @@ struct PnlAnalysisView: View {
                         }
                         .foregroundStyle(Color.brandCyan)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, normalizeHeight(14))
+                        .padding(.vertical, normalizeHeight(12))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .stroke(Color.brandCyan.opacity(0.4), lineWidth: 1)
                         )
                     }
                     .buttonStyle(LFAPressStyle())
-                    .padding(.top, normalizeHeight(22))
+                    .padding(.top, normalizeHeight(20))
                 }
 
                 Spacer()

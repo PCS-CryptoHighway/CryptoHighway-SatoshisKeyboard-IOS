@@ -50,7 +50,7 @@ struct MineRiftFirstPage: View {
                     Image(selectedAvatarImageName ?? "circle")
                         .frame(width: normalizeWidth(24), height: normalizeWidth(24))
                         .foregroundStyle(.colorSurfaceDark3)
-                        .padding(.top, normalizeHeight(26))
+                        .padding(.top, normalizeHeight(24))
                 }
                 
                 
@@ -60,11 +60,11 @@ struct MineRiftFirstPage: View {
                         gearAction()
                     }
                 }
-                .padding(.leading, normalizeWidth(30))
+                .padding(.leading, normalizeWidth(32))
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.horizontal, normalizeWidth(30))
-            .padding(.top, normalizeHeight(87))
+            .padding(.horizontal, normalizeWidth(32))
+            .padding(.top, normalizeHeight(64))
             
             ImageButton(imageName: "cekic_icon", action: {
                 //MARK: Cekic Button
@@ -72,10 +72,10 @@ struct MineRiftFirstPage: View {
                     imageAction()
                 }
             })
-            .padding(.top, normalizeHeight(50))
+            .padding(.top, normalizeHeight(48))
             
             StrokeText(text: "24 USD / 24 h.")
-                .padding(.top, normalizeHeight(50))
+                .padding(.top, normalizeHeight(48))
             
             Spacer()
         }

@@ -35,7 +35,7 @@ struct InventoryItem: View {
             }
             Spacer()
         }
-        .padding(.horizontal, normalizeWidth(26))
+        .padding(.horizontal, normalizeWidth(24))
 
     }
 }

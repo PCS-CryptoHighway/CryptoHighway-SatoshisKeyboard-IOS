@@ -67,7 +67,7 @@ struct LockedRelicTile: View {
                 }
             }
         } label: {
-            VStack(spacing: 3) {
+            VStack(spacing: 2) {
                 ItemIcon(itemCode: itemCode, imageUrl: imageUrl, size: normalize(40))
                     .opacity(0.12)
                     .overlay(

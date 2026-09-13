@@ -212,7 +212,7 @@ struct ItemStageView: View {
     }
 
     private var stageBlock: some View {
-        VStack(spacing: normalizeHeight(14)) {
+        VStack(spacing: normalizeHeight(12)) {
             // Künye önce iner — drop reveal kadansının sahne yankısı.
             Text(tierBanner)
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
@@ -255,7 +255,7 @@ struct ItemStageView: View {
                         tier: item.tierInfo.tier,
                         gilded: item.isGilded
                     )
-                    .padding(normalize(10))
+                    .padding(normalize(8))
                 }
                 .scaleEffect(heroIn ? 1 : 0.9)
                 .opacity(heroIn ? 1 : 0)
@@ -271,7 +271,7 @@ struct ItemStageView: View {
                             .tracking(2)
                     }
                     .foregroundStyle(accent)
-                    .padding(normalize(14))
+                    .padding(normalize(12))
                     .background(Circle().fill(Color.colorBackgroundDark.opacity(0.72)))
                     .overlay(Circle().stroke(accent.opacity(0.6), lineWidth: 1))
                     .transition(.scale(scale: 0.6).combined(with: .opacity))
@@ -303,7 +303,7 @@ struct ItemStageView: View {
                         .foregroundStyle((line?.accent ?? Color.white).opacity(0.65))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, normalizeWidth(30))
+                        .padding(.horizontal, normalizeWidth(32))
                 }
             }
             .opacity(heroIn ? 1 : 0)
@@ -329,7 +329,7 @@ struct ItemStageView: View {
     }
 
     private var sicilBandi: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 // ZERO LAW (Doktrin 2. Kural) — tükenmiş relic "×0" basmaz.
                 statCell("OWNED", item.quantity > 0 ? "×\(item.quantity)" : ZeroLaw.notYet)
@@ -418,7 +418,7 @@ struct ItemStageView: View {
             }
 
             if !item.description.isEmpty {
-                VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                     Text("INSCRIPTION")
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.white.opacity(0.45))
@@ -451,7 +451,7 @@ struct ItemStageView: View {
     }
 
     private func statCell(_ label: String, _ value: String, accent: Color? = nil) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(label)
                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle((accent ?? Color.white).opacity(accent == nil ? 0.4 : 0.8))
@@ -463,7 +463,7 @@ struct ItemStageView: View {
                 .minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(9))
+        .padding(normalize(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
                 .fill(Color.colorBackgroundDark.opacity(0.4))

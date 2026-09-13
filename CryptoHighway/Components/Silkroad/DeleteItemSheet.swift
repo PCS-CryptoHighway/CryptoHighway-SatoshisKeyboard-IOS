@@ -48,9 +48,9 @@ struct DeleteItemSheet: View {
                         Text(cancelButtonName)
                             .font(.inter(normalize(16), weight: .bold))
                             .foregroundStyle(.colorTextDark)
-                            .padding(.vertical, normalizeHeight(10))
+                            .padding(.vertical, normalizeHeight(8))
                             .frame(width: normalizeWidth(140))
-                            .padding(.horizontal, normalizeWidth(10))
+                            .padding(.horizontal, normalizeWidth(8))
                             .background(
                                 (buttonColors != nil
                                     && buttonColors!.indices.contains(0))
@@ -72,9 +72,9 @@ struct DeleteItemSheet: View {
                         Text(LocalizedStringKey(actionButtonName))
                             .font(.inter(normalize(16), weight: .bold))
                             .foregroundStyle(.colorTextDark)
-                            .padding(.vertical, normalizeHeight(10))
+                            .padding(.vertical, normalizeHeight(8))
                             .frame(width: normalizeWidth(140))
-                            .padding(.horizontal, normalizeWidth(10))
+                            .padding(.horizontal, normalizeWidth(8))
                             .background(
                                 (buttonColors != nil
                                     && buttonColors!.indices.contains(1))

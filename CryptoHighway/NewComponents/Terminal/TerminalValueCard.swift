@@ -55,7 +55,7 @@ struct TerminalValueCard: View {
             }
             .frame(width: normalizeWidth(136), height: normalizeWidth(136))
             .opacity(0.12)
-            .padding(.vertical, normalizeHeight(30))
+            .padding(.vertical, normalizeHeight(32))
 
             VStack {
                 // Canlı binlik ayraç — bakiye/kur satırıyla AYNI en_US lehçesi

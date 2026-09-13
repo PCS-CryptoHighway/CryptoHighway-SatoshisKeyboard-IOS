@@ -47,7 +47,7 @@ struct CreateName: View {
                 }
 
                 ThresholdEyebrow(.name)
-                    .padding(.top, normalizeHeight(110))
+                    .padding(.top, normalizeHeight(64))
 
                 TextField(
                     "",

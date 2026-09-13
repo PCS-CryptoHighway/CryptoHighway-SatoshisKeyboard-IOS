@@ -58,11 +58,11 @@ struct BodiesAndChips: View {
                 RoundedRectangle(cornerRadius: normalize(100))
                     .frame(width: normalizeWidth(40), height: normalizeHeight(3))
                     .foregroundStyle(.colorTextMutedDark)
-                    .padding(.top, normalizeHeight(10))
+                    .padding(.top, normalizeHeight(8))
                     .padding(.bottom, normalizeHeight(20))
                 
                 UnderlineSegmentedPicker(selection: $selection, items: items, color: Color.colorPrimary1)
-                    .padding(.horizontal, normalizeWidth(22))
+                    .padding(.horizontal, normalizeWidth(20))
                 
                 TabView(selection: $selection) {
                     ScrollView{
@@ -71,7 +71,7 @@ struct BodiesAndChips: View {
                         }
                     }
                     .tag(0)
-                    .padding(.top, normalizeHeight(10))
+                    .padding(.top, normalizeHeight(8))
                     .background(
                         Color.colorSurfaceDark
                     )
@@ -83,7 +83,7 @@ struct BodiesAndChips: View {
                         }
                     }
                     .tag(1)
-                    .padding(.top, normalizeHeight(10))
+                    .padding(.top, normalizeHeight(8))
                     .background(
                         Color.colorSurfaceDark
                     )
@@ -95,7 +95,7 @@ struct BodiesAndChips: View {
                         }
                     }
                     .tag(2)
-                    .padding(.top, normalizeHeight(10))
+                    .padding(.top, normalizeHeight(8))
                     .background(
                         Color.colorSurfaceDark
                     )

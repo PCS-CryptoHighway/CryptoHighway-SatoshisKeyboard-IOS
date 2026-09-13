@@ -39,7 +39,7 @@ struct NewHeader: View {
 
             }
             .padding(.leading, normalizeWidth(32))
-            .padding(.trailing, normalizeWidth(18))
+            .padding(.trailing, normalizeWidth(16))
         }
         .padding(.top, normalizeHeight(12))
     }

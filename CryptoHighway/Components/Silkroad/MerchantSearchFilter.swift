@@ -33,7 +33,7 @@ struct MerchantSearchFilter: View {
                                         : .colorTextDark.opacity(0.6)
                                 )
                                 .lineLimit(1)
-                                .padding(.vertical, normalizeHeight(8.5))
+                                .padding(.vertical, normalizeHeight(8))
                                 .padding(.horizontal, normalizeWidth(12))
                                 .background(
                                     RoundedRectangle(cornerRadius: normalize(16))

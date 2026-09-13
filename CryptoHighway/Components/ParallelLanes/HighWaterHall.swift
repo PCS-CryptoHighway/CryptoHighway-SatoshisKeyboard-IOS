@@ -72,7 +72,7 @@ struct HighWaterHall: View {
             if bosMu {
                 bosDurum
             } else {
-                VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                     // VARIŞ — tek atış, YALNIZ opaklık (+6pt), tavan 6×35 ms.
                     // Sevk edilmiş sınıf: `KanitRafiView` ve `SicilKaidesi`
                     // bugün canlıda aynı satırı çalıştırıyor.
@@ -90,7 +90,7 @@ struct HighWaterHall: View {
             }
             if mantraKazanildi { mantraSatiri }
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
         .onAppear { varildi = true }
     }
@@ -117,13 +117,13 @@ struct HighWaterHall: View {
     /// KENDİ biçimi kullanılır (`%d COMBO`) — sayı ile birim asla ayrışmaz.
     private func olcuSatiri(_ olcu: HighWaterMeasure) -> some View {
         let okuma = ParallelLanesReading.rung(for: olcu)
-        return HStack(alignment: .top, spacing: normalizeWidth(10)) {
+        return HStack(alignment: .top, spacing: normalizeWidth(8)) {
             Image(systemName: ikon(olcu.key))
                 .font(.glifOlcekli(normalize(14), relativeTo: .caption, weight: .semibold))
                 .foregroundStyle(renk(okuma))
                 .frame(width: normalizeWidth(20), alignment: .center)
 
-            VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(basligi(olcu, okuma))
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                     .tracking(1.2)
@@ -196,7 +196,7 @@ struct HighWaterHall: View {
     /// Mantra satın alınmaz: beş ölçünün HEPSİNDE bir basamak gerekir
     /// (`ParallelLanesReading.mantraEarned`). Tek eksende değil, hepsinde bir iz.
     private var mantraSatiri: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             // [K] — kazanılmış mantra ÇEVRİLMEZ; TR tablosunda bilerek yok,
             // çözücü EN yedeğe düşer.
             Text(ParallelLanesMetin.t("highwater.mantra"))
@@ -243,7 +243,7 @@ struct HighWaterHall: View {
                 HapticManager.fire(.soft)
                 router.pushLFAPlay()
             } label: {
-                HStack(spacing: normalizeWidth(5)) {
+                HStack(spacing: normalizeWidth(4)) {
                     Image(systemName: "arrow.right.circle.fill")
                         .font(.glifOlcekli(normalize(10), relativeTo: .caption2, weight: .semibold))
                     Text(ParallelLanesMetin.t("highwater.empty.cta"))

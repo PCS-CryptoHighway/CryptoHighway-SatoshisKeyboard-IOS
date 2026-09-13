@@ -39,7 +39,7 @@ struct ResetPasswordSuccess: View {
                     .resizable()
                     .scaledToFit()
                     .scaleEffect(appeared ? 1.5 : 1.35)
-                    .padding(.top, normalizeHeight(108))
+                    .padding(.top, normalizeHeight(64))
 
                 Spacer()
             }

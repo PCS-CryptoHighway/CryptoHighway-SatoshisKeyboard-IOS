@@ -364,7 +364,7 @@ struct KunyeUcBlok: View {
     // MARK: ② THE LADDER
 
     private var merdivenBlogu: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             baslikMetni(KunyeMetin.t("kunye.block.ladder"))
             if item.consumable {
                 // Consumable'ın merdiveni YOKTUR: Basic kademe eşya merdiveninde
@@ -590,7 +590,7 @@ private extension View {
     func kunyeKabugu() -> some View {
         self
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(normalize(9))
+            .padding(normalize(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(8))
                     .fill(Color.colorBackgroundDark.opacity(0.4))

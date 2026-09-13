@@ -74,8 +74,8 @@ struct DisclaimerModal: View {
                     .foregroundStyle(Color.brandCyan)
                     .tracking(2.5)
             }
-            .padding(.top, normalizeHeight(28))
-            .padding(.horizontal, normalizeWidth(28))
+            .padding(.top, normalizeHeight(24))
+            .padding(.horizontal, normalizeWidth(24))
 
             // MARK: Title
             Text(disclaimerVM.firstLaunchTitle)
@@ -83,14 +83,14 @@ struct DisclaimerModal: View {
                 .foregroundStyle(.colorTextDark)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, normalizeHeight(14))
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.top, normalizeHeight(12))
+                .padding(.horizontal, normalizeWidth(24))
 
             // MARK: Hairline divider
             Rectangle()
                 .fill(.colorTextDark.opacity(0.08))
                 .frame(height: 0.5)
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
                 .padding(.top, normalizeHeight(20))
 
             // MARK: Body — monospaced for legal-grade readability
@@ -101,8 +101,8 @@ struct DisclaimerModal: View {
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .lineSpacing(4)
-                    .padding(.horizontal, normalizeWidth(28))
-                    .padding(.vertical, normalizeHeight(18))
+                    .padding(.horizontal, normalizeWidth(24))
+                    .padding(.vertical, normalizeHeight(16))
             }
             .frame(maxHeight: normalizeHeight(420))
             // İ-11 — 24pt STATİK alt fade: metnin kesildiği yerde "devamı
@@ -120,7 +120,7 @@ struct DisclaimerModal: View {
             Rectangle()
                 .fill(.colorTextDark.opacity(0.08))
                 .frame(height: 0.5)
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
 
             // MARK: Primary CTA
             Button {

@@ -91,7 +91,7 @@ struct DayLedgerView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 baslikBlogu
                 if bosMu {
                     bosDurum
@@ -106,7 +106,7 @@ struct DayLedgerView: View {
                 }
                 loreBlogu
             }
-            .padding(normalize(14))
+            .padding(normalize(12))
             // ALT ŞERİT AÇIKLIĞI — yüzen sekme şeridi (65) son satırı
             // örtüyordu (ölçüm: karne/probe/dayledger.png). Ölçü
             // `HistoryView` emsalinden; yeni sayı icat edilmedi.
@@ -147,15 +147,15 @@ struct DayLedgerView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
     // MARK: - Katman (bir ritim)
 
     private func katman(_ ritim: DayLedgerRitim, satirlar: [DayLedgerKaynak.Cizilecek]) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
-            VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(DayLedgerMetin.t(ritim.baslikAnahtari))
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                     .tracking(2.4)
@@ -196,7 +196,7 @@ struct DayLedgerView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -207,7 +207,7 @@ struct DayLedgerView: View {
         let sayi = DayLedgerReading.sayiMetni(cizilecek.okuma) ?? ""
         let acik = acikAciklama == cizilecek.id
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(10)) {
+            HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                 Text(ad)
                     .font(.interOlcekli(normalize(12), relativeTo: .caption, weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.86))
@@ -325,7 +325,7 @@ struct DayLedgerView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -339,7 +339,7 @@ struct DayLedgerView: View {
             .foregroundStyle(.colorTextDark.opacity(0.62))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(normalize(14))
+            .padding(normalize(12))
             .cardStyle()
     }
 
@@ -351,7 +351,7 @@ struct DayLedgerView: View {
             .foregroundStyle(.colorTextDark.opacity(0.45))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(normalize(14))
+            .padding(normalize(12))
             .cardStyle()
     }
 }

@@ -203,7 +203,7 @@ extension SignIn {
             .font(.inter(normalize(13), weight: .medium))
             .padding(.top, normalizeHeight(6))
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, normalizeWidth(52))
+            .padding(.leading, normalizeWidth(48))
     }
 
     @ViewBuilder
@@ -275,7 +275,7 @@ extension SignIn {
                     .tracking(2.5)
             }
             .frame(width: normalizeWidth(350), height: normalizeHeight(60))
-            .padding(.top, normalizeHeight(42))
+            .padding(.top, normalizeHeight(40))
         } else {
             CustomButton(
                 title: signInVM.signIn,

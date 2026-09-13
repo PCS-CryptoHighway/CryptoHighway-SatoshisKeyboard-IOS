@@ -93,7 +93,7 @@ struct ShowcaseManagement: View {
                              : ZeroLaw.toTarget(tavan))
                             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
-                            .padding(.horizontal, normalizeWidth(10))
+                            .padding(.horizontal, normalizeWidth(8))
                             .padding(.vertical, normalizeHeight(4))
                             .brandChipBackground(accent: Color.brandGold)
                     }
@@ -142,7 +142,7 @@ struct ShowcaseManagement: View {
                             ProgressView()
                                 .tint(.white)
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, normalizeHeight(14))
+                                .padding(.vertical, normalizeHeight(12))
                                 .background(
                                     RoundedRectangle(cornerRadius: normalize(12))
                                         .fill(Color.brand.opacity(0.6))
@@ -152,7 +152,7 @@ struct ShowcaseManagement: View {
                                 .font(.inter(normalize(14), weight: .bold))
                                 .foregroundStyle(.white)
                                 .frame(maxWidth: .infinity)
-                                .padding(.vertical, normalizeHeight(14))
+                                .padding(.vertical, normalizeHeight(12))
                                 .background(
                                     RoundedRectangle(cornerRadius: normalize(12))
                                         .fill(Color.brand)
@@ -211,7 +211,7 @@ struct ShowcaseManagement: View {
                 // var; ödeme kararı ikinci bir dokunuşla verilir.
                 slotOnayiAcik = true
             } label: {
-                HStack(spacing: normalizeWidth(10)) {
+                HStack(spacing: normalizeWidth(8)) {
                     Image(systemName: "plus.rectangle.on.rectangle")
                         .font(.system(size: normalize(14), weight: .semibold))
                         .foregroundStyle(Color.brandAmber)
@@ -259,7 +259,7 @@ struct ShowcaseManagement: View {
                             .frame(width: normalize(14), height: normalize(14))
                     }
                 }
-                .padding(.horizontal, normalizeWidth(14))
+                .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
@@ -318,7 +318,7 @@ struct ShowcaseManagement: View {
     @ViewBuilder
     private var makbuzSeridi: some View {
         if let harcanan = cosmeticVM.sonHarcananAltin {
-            HStack(spacing: normalizeWidth(10)) {
+            HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: normalize(14), weight: .semibold))
                     .foregroundStyle(Color.brandGold)
@@ -352,7 +352,7 @@ struct ShowcaseManagement: View {
                 }
                 .accessibilityLabel(AppLocale.t("cosmetic.receipt.dismiss"))
             }
-            .padding(.horizontal, normalizeWidth(14))
+            .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
@@ -512,7 +512,7 @@ struct ShowcaseManagement: View {
                             .foregroundStyle(isSelected ? .brand : .colorTextDark.opacity(0.3))
                     }
                     .padding(.horizontal, normalizeWidth(12))
-                    .padding(.vertical, normalizeHeight(10))
+                    .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
                             .fill(isSelected ? Color.brand.opacity(0.08) : Color.colorTextDark.opacity(0.03))

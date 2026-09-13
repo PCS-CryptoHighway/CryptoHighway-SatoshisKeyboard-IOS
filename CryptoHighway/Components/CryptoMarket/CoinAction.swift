@@ -23,7 +23,7 @@ struct CoinAction: View {
                     .foregroundStyle(pnl.hasPrefix("-") ? Color.brandRed : Color.brandGreen)
                     .contentTransition(.numericText())
                     .padding(.vertical, normalizeHeight(2))
-                    .padding(.horizontal, normalizeWidth(3))
+                    .padding(.horizontal, normalizeWidth(2))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(4))
                             .foregroundStyle(pnl.hasPrefix("-") ? Color.brandRed.opacity(0.15) : Color.brandGreen.opacity(0.15))

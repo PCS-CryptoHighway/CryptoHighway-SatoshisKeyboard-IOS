@@ -46,7 +46,7 @@ struct DoctrineSegmentedControl: View {
                     }
                     onSelect(item.title)
                 } label: {
-                    HStack(spacing: normalizeWidth(5)) {
+                    HStack(spacing: normalizeWidth(4)) {
                         if let icon = item.icon {
                             Image(systemName: icon)
                                 .font(.system(size: normalize(10), weight: .semibold))
@@ -86,7 +86,7 @@ struct DoctrineSegmentedControl: View {
                 .buttonStyle(LFAPressStyle())
             }
         }
-        .padding(normalizeWidth(3))
+        .padding(normalizeWidth(2))
         .background(
             RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                 .fill(Color.colorBlack.opacity(0.30))

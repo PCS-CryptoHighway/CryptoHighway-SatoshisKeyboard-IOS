@@ -212,7 +212,7 @@ struct HistoryView: View {
                                 .padding()
                         }
                     }
-                    .padding(.bottom, normalizeHeight(70))
+                    .padding(.bottom, normalizeHeight(64))
                 }
                 .refreshable {
                     tradeVM.loadFirstPage()
@@ -239,7 +239,7 @@ struct HistoryView: View {
     /// Plan §15.4 — LFA-only launch trade gated; History boş olur.
     /// Reviewer ve user için friendly empty state + Marketplace CTA.
     private var emptyState: some View {
-        VStack(spacing: normalizeHeight(14)) {
+        VStack(spacing: normalizeHeight(12)) {
             Spacer()
 
             Image(systemName: "tray")
@@ -273,8 +273,8 @@ struct HistoryView: View {
                         .tracking(1)
                 }
                 .foregroundStyle(.colorBackgroundDark)
-                .padding(.horizontal, normalizeWidth(18))
-                .padding(.vertical, normalizeHeight(10))
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.vertical, normalizeHeight(8))
                 .background(
                     Capsule()
                         .fill(Color.brandCyan)

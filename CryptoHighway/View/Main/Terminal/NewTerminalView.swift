@@ -203,7 +203,7 @@ struct NewTerminalView: View {
                             // Kimlik hatları vitrini — açılış tab'ında ilk-bakış
                             // sergisi (Merchant listesinin hemen üstü).
                             IdentityLinesRail()
-                                .padding(.top, normalizeHeight(14))
+                                .padding(.top, normalizeHeight(12))
 
                             // 3) Store — IAP CTA + marketplace listesi
                             // VITRIN-1 — al-sat onarımı: tap delegasyonu

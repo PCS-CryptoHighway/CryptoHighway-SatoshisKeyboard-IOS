@@ -76,7 +76,7 @@ struct Notifications: View {
                             Text("Read All")
                                 .font(.inter(normalize(12), weight: .medium))
                                 .foregroundStyle(.colorTextDark.opacity(0.6))
-                                .padding(.vertical, normalizeHeight(8.5))
+                                .padding(.vertical, normalizeHeight(8))
                                 .padding(.horizontal, normalizeWidth(12))
                                 .background(
                                     RoundedRectangle(
@@ -100,7 +100,7 @@ struct Notifications: View {
                                     height: normalizeWidth(20)
                                 )
                                 .padding(.vertical, normalizeHeight(6))
-                                .padding(.horizontal, normalizeWidth(10))
+                                .padding(.horizontal, normalizeWidth(8))
                                 .background(
                                     RoundedRectangle(
                                         cornerRadius: normalize(12)
@@ -192,7 +192,7 @@ struct Notifications: View {
                     // iddia, ve destekleyemediğimiz bir iddia.
                     // "Bildirimin yok" ≠ "yükleyemedik".
                     Spacer()
-                    VStack(spacing: normalizeHeight(10)) {
+                    VStack(spacing: normalizeHeight(8)) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .resizable()
                             .scaledToFit()
@@ -208,7 +208,7 @@ struct Notifications: View {
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorPrimary1)
                     }
-                    .padding(.horizontal, normalizeWidth(28))
+                    .padding(.horizontal, normalizeWidth(24))
                     Spacer()
                 } else if userVM.notificationsItems.isEmpty {
                     // PK-gorsel-12 (2026-08-22) — GÖVDE `emptyState` SEMBOLÜNE
@@ -291,7 +291,7 @@ struct Notifications: View {
     /// gövdede birleştirilirse hata sessizleşir ve ekran destekleyemediğimiz
     /// bir olgu iddia eder.
     private var emptyState: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             Image("notification-fill")
                 .resizable()
                 .renderingMode(.template)
@@ -309,14 +309,14 @@ struct Notifications: View {
             Text(AppLocale.t("notif.list.empty.title"))
                 .font(.inter(normalize(16), weight: .semibold))
                 .foregroundStyle(.colorTextDark)
-                .padding(.top, normalizeHeight(14))
+                .padding(.top, normalizeHeight(12))
 
             Text(AppLocale.t("notif.list.empty.body"))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
 
             Button {
                 hapticFeedback()
@@ -328,8 +328,8 @@ struct Notifications: View {
                 }
                 .font(.inter(normalize(12), weight: .bold))
                 .foregroundStyle(.brand)
-                .padding(.horizontal, normalizeWidth(14))
-                .padding(.vertical, normalizeHeight(9))
+                .padding(.horizontal, normalizeWidth(12))
+                .padding(.vertical, normalizeHeight(8))
                 .brandChipBackground(accent: .brand)
             }
             .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven

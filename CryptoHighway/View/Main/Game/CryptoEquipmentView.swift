@@ -44,7 +44,7 @@ struct CryptoEquipmentView: View {
                             accent: Self.accent
                         )
 
-                        VStack(spacing: normalizeHeight(36)) {
+                        VStack(spacing: normalizeHeight(32)) {
                             heroSection
                                 .padding(.top, normalizeHeight(20))
                                 .coachmarkAnchor("equip.hero")
@@ -59,7 +59,7 @@ struct CryptoEquipmentView: View {
 
                             // EQUIPMENT SLOTS card
                             cardWrap {
-                                VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+                                VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                                     Text(AppLocale.t("equip.slots.title"))
                                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                                         .foregroundStyle(Self.accent)
@@ -221,7 +221,7 @@ struct CryptoEquipmentView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.black.opacity(0.25))
@@ -288,7 +288,7 @@ struct CryptoEquipmentView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.bottom, normalizeHeight(10))
+                .padding(.bottom, normalizeHeight(8))
                 .accessibilityElement(children: .combine)
             }
 

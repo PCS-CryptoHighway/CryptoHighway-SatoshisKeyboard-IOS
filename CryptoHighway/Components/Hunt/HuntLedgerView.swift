@@ -42,7 +42,7 @@ struct HuntLedgerView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 ekranBasligi
                 if let hata = vm.hataMesaji { hataBlogu(hata) }
                 if let d = durum {
@@ -54,7 +54,7 @@ struct HuntLedgerView: View {
                     yaslanmaBlogu
                 }
             }
-            .padding(normalize(14))
+            .padding(normalize(12))
             // ALT ŞERİT AÇIKLIĞI — yüzen sekme şeridi (65) son satırı örterdi.
             // Ölçü `HistoryView` emsalinden; yeni sayı icat edilmedi.
             .padding(.bottom, AltSeritAcikligi.pay)
@@ -101,7 +101,7 @@ struct HuntLedgerView: View {
             .foregroundStyle(Color.colorTextMutedDark2)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(normalize(14))
+            .padding(normalize(12))
             .cardStyle()
     }
 
@@ -144,7 +144,7 @@ struct HuntLedgerView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
         .accessibilityElement(children: .contain)
     }
@@ -216,14 +216,14 @@ struct HuntLedgerView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
         .accessibilityElement(children: .contain)
     }
 
     /// DOLU SLOT — işaret ve o işarete olan mesafe.
     private func doluSlot(_ hedef: HuntSatiri) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(HuntMetin.t("hunt.card.header"))
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
                 .tracking(0.8)
@@ -273,7 +273,7 @@ struct HuntLedgerView: View {
     }
 
     private func bosSlot(ilkBosMu: Bool) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(HuntMetin.t("hunt.empty.title"))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                 .tracking(1.2)
@@ -335,7 +335,7 @@ struct HuntLedgerView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 

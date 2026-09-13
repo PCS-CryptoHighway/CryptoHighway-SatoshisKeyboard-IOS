@@ -147,9 +147,9 @@ struct MyOrdersView: View {
             .disabled(vm.cancellingId == order.id)
             .opacity(vm.cancellingId == order.id ? 0.4 : 1)
             .accessibilityLabel(Text(AppLocale.t("orders.mine.cancel.a11y")))
-            .padding(.trailing, normalizeWidth(10))
+            .padding(.trailing, normalizeWidth(8))
         }
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(4))
                 .foregroundStyle(.colorSurfaceDark2)

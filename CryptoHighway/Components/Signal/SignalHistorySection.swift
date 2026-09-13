@@ -34,7 +34,7 @@ struct SignalHistorySection: View {
                     emptyState
                 }
             } else {
-                LazyVStack(spacing: normalizeHeight(10)) {
+                LazyVStack(spacing: normalizeHeight(8)) {
                     ForEach(signalVM.signalCards) { card in
                         SignalHistoryCard(card: card)
                             .onAppear {
@@ -132,7 +132,7 @@ struct SignalHistorySection: View {
                             .tracking(1)
                     }
                     .foregroundStyle(.colorBackgroundDark)
-                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(8))
                     .background(Capsule().fill(Color.brandCyan))
                 }
@@ -207,7 +207,7 @@ private struct SignalHistoryCard: View {
                 Spacer()
             }
         }
-        .padding(normalizeWidth(14))
+        .padding(normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .foregroundStyle(.colorBlack.opacity(0.2))

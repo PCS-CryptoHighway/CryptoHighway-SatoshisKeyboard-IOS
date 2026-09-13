@@ -98,7 +98,7 @@ struct StreakGuardBridge: ViewModifier {
         ZStack {
             Color.black.opacity(0.55).ignoresSafeArea()
 
-            VStack(spacing: normalizeHeight(10)) {
+            VStack(spacing: normalizeHeight(8)) {
                 Image(systemName: "bell.badge")
                     .font(.system(size: normalize(24), weight: .semibold))
                     .foregroundStyle(Color.brandCyan)
@@ -152,7 +152,7 @@ struct StreakGuardBridge: ViewModifier {
                     )
                     .shadow(color: Color.brandCyan.opacity(0.15), radius: 14)
             )
-            .padding(.horizontal, normalizeWidth(36))
+            .padding(.horizontal, normalizeWidth(32))
         }
     }
 }

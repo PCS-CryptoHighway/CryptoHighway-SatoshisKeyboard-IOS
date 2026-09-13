@@ -30,7 +30,7 @@ struct CreateUsername: View {
                 }
 
                 ThresholdEyebrow(.handle)
-                    .padding(.top, normalizeHeight(18))
+                    .padding(.top, normalizeHeight(16))
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text(LocalizedStringKey("This is the name the leaderboard will carry."))

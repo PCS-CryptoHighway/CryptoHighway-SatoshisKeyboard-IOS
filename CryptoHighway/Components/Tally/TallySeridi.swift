@@ -88,7 +88,7 @@ struct TallySeridi: View {
             dolapBlogu
             mantraSatiri
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -258,7 +258,7 @@ struct TallySeridi: View {
 
     /// Ulaşılmış, çekilmemiş düğümün kartı — ALTIN kanıt dili + çekim düğmesi.
     private func bekleyenKarti(_ dugum: TallyDugumu) -> some View {
-        HStack(alignment: .center, spacing: normalizeWidth(10)) {
+        HStack(alignment: .center, spacing: normalizeWidth(8)) {
             Image(systemName: TallySigilleri.glif(dugum.sigilId))
                 .font(.glifOlcekli(normalize(14), relativeTo: .footnote, weight: .bold))
                 .foregroundStyle(Color.brandGold)
@@ -278,7 +278,7 @@ struct TallySeridi: View {
 
             cekmeDugmesi(dugum)
         }
-        .padding(normalize(10))
+        .padding(normalize(8))
         .cardStyle(accent: .brandGold)
     }
 
@@ -297,7 +297,7 @@ struct TallySeridi: View {
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
                 .tracking(1.4)
                 .foregroundStyle(.colorTextDark)
-                .padding(.horizontal, normalizeWidth(10))
+                .padding(.horizontal, normalizeWidth(8))
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -312,7 +312,7 @@ struct TallySeridi: View {
     /// nöbet Y1 bu bloğun çizildiğini ölçer. Renk `brandCyan` — kanal rengi,
     /// Kanıt rafıyla aynı; altın DEĞİL.
     private var kaynakBlogu: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(TallyMetin.t("tally.source.header"))
                 .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
                 .tracking(1.6)
@@ -371,7 +371,7 @@ struct TallySeridi: View {
     ///
     /// Hissin mührü burada DEĞİL `cekmeDugmesi`dedir — kapı odur.
     private var dolapEmptyState: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Image(systemName: "square.dashed")
                 .font(.glifOlcekli(normalize(16), relativeTo: .subheadline, weight: .light))
                 .foregroundStyle(.colorTextDark.opacity(0.35))

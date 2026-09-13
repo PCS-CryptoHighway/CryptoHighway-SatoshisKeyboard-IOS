@@ -39,7 +39,7 @@ struct DropMultiplierLockedOverlayHost: View {
                 bannerView(snap)
                     .opacity(bannerOpacity)
                     .transition(.move(edge: .top))
-                    .padding(.top, normalizeHeight(72))
+                    .padding(.top, normalizeHeight(64))
                     .padding(.horizontal, normalizeWidth(16))
                     // 2026-06-11 — Tap-to-dismiss (Blade & Soul). Banner alanına
                     // tap → animation cancel + dismiss. Banner DIŞI tap'ler ZStack
@@ -204,8 +204,8 @@ struct DropMultiplierLockedOverlayHost: View {
             // Yüzde kolonlarıyla birlikte onları başlıktan ayıran hairline de
             // gereksizleşti, o da kaldırıldı.
         }
-        .padding(.horizontal, normalizeWidth(14))
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.horizontal, normalizeWidth(12))
+        .padding(.vertical, normalizeHeight(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                 .fill(.ultraThinMaterial)

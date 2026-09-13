@@ -110,7 +110,7 @@ private struct BareChainNotu: View {
         let sicil = BareChainCekirdegi.sicilAnahtari(centikVar: centikVar, durum: durum)
 
         ScrollView {
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 Text(BareChainMetin.t("barechain.title"))
                     .font(.interOlcekli(normalize(20), relativeTo: .title2, weight: .bold))
                     .foregroundStyle(Color.colorTextDark)
@@ -142,11 +142,11 @@ private struct BareChainNotu: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(normalize(14))
+                .padding(normalize(12))
                 .cardStyle()
                 .accessibilityElement(children: .combine)
             }
-            .padding(normalize(18))
+            .padding(normalize(16))
         }
         .presentationDetents([.medium, .large])
         .overlay(alignment: .topTrailing) {

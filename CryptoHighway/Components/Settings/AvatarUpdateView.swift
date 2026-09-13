@@ -96,14 +96,14 @@ struct AvatarUpdateView: View {
                     // GRID VIEW (API Data ile)
                     if avatarVM.isLoading {
                         ProgressView()
-                            .padding(.top, normalizeHeight(50))
+                            .padding(.top, normalizeHeight(48))
                     } else {
                         ScrollView {
                             ImageGridView(
                                 avatars: avatarVM.avatars,
                                 selectedAvatarUrl: $selectedAvatarUrl
                             )
-                            .padding(.top, normalizeHeight(22))
+                            .padding(.top, normalizeHeight(20))
                             .padding(.bottom, normalizeHeight(RDLOlcu.altBarPayi))
                         }
                     }

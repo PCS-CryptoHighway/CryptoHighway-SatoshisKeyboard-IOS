@@ -206,7 +206,7 @@ struct CharacterHeroCard: View {
     var body: some View {
         VStack(spacing: normalizeHeight(12)) {
             // Doktrin etiketi + unvan (büyük, karakter kimliği).
-            VStack(spacing: normalizeHeight(3)) {
+            VStack(spacing: normalizeHeight(2)) {
                 Text(rankEyebrow)
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle((isEarned ? Color.brandGold : accent).opacity(isEarned ? 0.85 : 0.75))
@@ -333,8 +333,8 @@ struct CharacterHeroCard: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, normalizeHeight(22))
-        .padding(.horizontal, normalizeWidth(18))
+        .padding(.vertical, normalizeHeight(20))
+        .padding(.horizontal, normalizeWidth(16))
         .background(panel)
         .onAppear {
             signalVM.fetchSignalProgress()
@@ -608,13 +608,13 @@ private struct DeedsMonument: View {
                                 .stroke(monumentColor.opacity(0.16),
                                         style: StrokeStyle(lineWidth: 1, dash: isEarned ? [] : [2, 3]))
                                 .frame(height: 1)
-                                .padding(.horizontal, normalizeWidth(10))
+                                .padding(.horizontal, normalizeWidth(8))
                         }
                         band(deed)
                     }
                 }
-                .padding(.vertical, normalizeHeight(9))
-                .padding(.horizontal, normalizeWidth(14))
+                .padding(.vertical, normalizeHeight(8))
+                .padding(.horizontal, normalizeWidth(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                         .fill(
@@ -682,13 +682,13 @@ private struct DeedsMonument: View {
                     .foregroundStyle(monumentColor.opacity(0.9))
                     .tracking(1)
                     .padding(.horizontal, normalizeWidth(4))
-                    .padding(.vertical, normalizeHeight(1.5))
+                    .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(monumentColor.opacity(0.12)))
                     .allowsHitTesting(false)
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, normalizeHeight(3.5))
+        .padding(.vertical, normalizeHeight(4))
         .padding(.horizontal, normalizeWidth(4))
         .background(
             RoundedRectangle(cornerRadius: normalize(6))

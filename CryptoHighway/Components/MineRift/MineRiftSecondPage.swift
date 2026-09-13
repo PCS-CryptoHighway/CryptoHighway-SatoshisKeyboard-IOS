@@ -64,7 +64,7 @@ struct MineRiftSecondPage: View {
                 
                 Spacer()
             }
-            .padding(.top, normalizeHeight(27))
+            .padding(.top, normalizeHeight(24))
             .padding(.horizontal, normalizeWidth(16))
             HStack(alignment: .top) {
                 ZStack(alignment: .top) {
@@ -89,7 +89,7 @@ struct MineRiftSecondPage: View {
                     Image(selectedAvatarImageName ?? (avatarColored ? "circlecolored" : "circle"))
                         .frame(width: normalizeWidth(24), height: normalizeWidth(24))
                         .foregroundStyle(.colorSurfaceDark3)
-                        .padding(.top, normalizeHeight(26))
+                        .padding(.top, normalizeHeight(24))
                         .onTapGesture {
                             toggleCircleExclusive()
                             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
@@ -128,17 +128,17 @@ struct MineRiftSecondPage: View {
                     }
                     
                 }
-                .padding(.leading, normalizeWidth(30))
+                .padding(.leading, normalizeWidth(32))
                 
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(.top, normalizeHeight(36))
-            .padding(.horizontal, normalizeWidth(30))
+            .padding(.top, normalizeHeight(32))
+            .padding(.horizontal, normalizeWidth(32))
             
             Image("joystick")
                 .resizable()
                 .frame(width: normalizeWidth(65), height: normalizeHeight(70))
-            .padding(.top, normalizeHeight(100))
+            .padding(.top, normalizeHeight(64))
             
             Spacer()
         }

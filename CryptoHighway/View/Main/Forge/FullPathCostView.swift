@@ -93,7 +93,7 @@ struct FullPathCostView: View {
             DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: normalizeHeight(18)) {
+                VStack(spacing: normalizeHeight(16)) {
                     header
                         .padding(.top, normalizeHeight(24))
 
@@ -139,7 +139,7 @@ struct FullPathCostView: View {
     // MARK: - Segment card
 
     private func segmentCard(_ segment: PathSegment) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 Circle()
                     .fill(segment.accent)
@@ -160,7 +160,7 @@ struct FullPathCostView: View {
                 costColumn(label: "P1X", value: compactNumber(segment.p1xTotal))
             }
 
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(segment.chanceNote)
                     .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
                     .foregroundStyle(Color.textBright.opacity(0.6))
@@ -171,7 +171,7 @@ struct FullPathCostView: View {
                 }
             }
         }
-        .padding(normalizeWidth(14))
+        .padding(normalizeWidth(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
@@ -192,7 +192,7 @@ struct FullPathCostView: View {
     // MARK: - Total card
 
     private var totalCard: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             Text(AppLocale.t("forge.fullPath.total"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan)
@@ -205,7 +205,7 @@ struct FullPathCostView: View {
             }
         }
         .padding(.vertical, normalizeHeight(16))
-        .padding(.horizontal, normalizeWidth(14))
+        .padding(.horizontal, normalizeWidth(12))
         .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: normalize(12))

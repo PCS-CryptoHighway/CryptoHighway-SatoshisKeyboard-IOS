@@ -67,7 +67,7 @@ struct DirectMessageView: View {
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(10))
+                    .padding(.top, normalizeHeight(8))
 
                 Text(AppLocale.t("chat.moderation.note"))
                     .font(.inter(normalize(10), weight: .regular))
@@ -202,7 +202,7 @@ struct DirectMessageView: View {
                 )
             }
             .padding(.horizontal, normalizeWidth(12))
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalizeWidth(8))
                     .fill(Color.colorSurfaceDark)

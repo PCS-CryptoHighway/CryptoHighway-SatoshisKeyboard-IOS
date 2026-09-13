@@ -74,7 +74,7 @@ struct UpdatePasswordView: View {
                                 .foregroundStyle(.colorTextDark.opacity(0.6))
                             Spacer()
                         }
-                        .padding(.top, normalizeHeight(28))
+                        .padding(.top, normalizeHeight(24))
                         CustomPasswordInput(
                             password: $currentPassword,
                             placeholder: "Current Password",

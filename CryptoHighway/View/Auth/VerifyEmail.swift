@@ -60,7 +60,7 @@ struct VerifyEmail: View {
                             Spacer()
                         }
                     }
-                    .padding(.top, normalizeHeight(22))
+                    .padding(.top, normalizeHeight(20))
                     
                     // Info texts
                     HStack {
@@ -105,7 +105,7 @@ struct VerifyEmail: View {
                     // taşınmış (aşağıda). Boş gövde, "burada bir şey olmalı"
                     // izlenimi veren ölü bir çağrıydı. Davranış DEĞİŞMEZ.
                     OTPInput(code: $code, status: $otpStatus)
-                    .padding(.top, normalizeHeight(60))
+                    .padding(.top, normalizeHeight(64))
                     // D-7 — in-flight sırasında kutular ölü değil, susturulmuş.
                     .opacity(vm.isLoading ? 0.65 : 1)
                     .allowsHitTesting(!vm.isLoading)
@@ -140,7 +140,7 @@ struct VerifyEmail: View {
                         CustomButton(title: "Create your account", bgColor: .brandTunes500, textColor: .brandTunes950) {
                             router.pushCreateName()
                         }
-                        .padding(.top, normalizeHeight(110))
+                        .padding(.top, normalizeHeight(64))
                     } else {
                         Group {
                             if canResend {
@@ -201,7 +201,7 @@ struct VerifyEmail: View {
                                 .transition(.opacity)
                             }
                         }
-                        .padding(.top, normalizeHeight(110))
+                        .padding(.top, normalizeHeight(64))
                         .animation(.easeInOut, value: canResend)
                     }
                     

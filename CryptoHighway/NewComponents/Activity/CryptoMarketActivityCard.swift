@@ -36,7 +36,7 @@ struct CryptoMarketActivityCard: View {
             footerRow
             disclaimerLine
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .holoFrame(accent: .cyan, label: AppLocale.t("activity.card.marketOps"))
         .contentShape(Rectangle())
     }
@@ -44,7 +44,7 @@ struct CryptoMarketActivityCard: View {
     // MARK: - Top: hero + content + GAMEPLAY ONLY chip
 
     private var topRow: some View {
-        HStack(alignment: .top, spacing: normalizeWidth(14)) {
+        HStack(alignment: .top, spacing: normalizeWidth(12)) {
             heroGlyph
 
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -75,7 +75,7 @@ struct CryptoMarketActivityCard: View {
     // MARK: - Footer: positions pill + OPEN MARKET CTA
 
     private var footerRow: some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             openPositionsPill
             Spacer()
             openMarketCTA
@@ -142,7 +142,7 @@ struct CryptoMarketActivityCard: View {
                 .foregroundStyle(amber)
                 .tracking(1)
         }
-        .padding(.horizontal, normalizeWidth(7))
+        .padding(.horizontal, normalizeWidth(6))
         .padding(.vertical, normalizeHeight(4))
         .background(
             Capsule()
@@ -175,7 +175,7 @@ struct CryptoMarketActivityCard: View {
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .tracking(1)
         }
-        .padding(.horizontal, normalizeWidth(10))
+        .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))
         .background(
             Capsule()
@@ -197,7 +197,7 @@ struct CryptoMarketActivityCard: View {
                 .foregroundStyle(dark)
         }
         .padding(.horizontal, normalizeWidth(12))
-        .padding(.vertical, normalizeHeight(7))
+        .padding(.vertical, normalizeHeight(6))
         .background(
             Capsule()
                 .fill(

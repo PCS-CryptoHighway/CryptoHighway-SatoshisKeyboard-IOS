@@ -83,7 +83,7 @@ struct MarketingConsentSheet: View {
                         .font(.inter(normalize(14), weight: .black))
                         .foregroundStyle(.colorBackgroundDark)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(14))
+                    .padding(.vertical, normalizeHeight(12))
                     .background(Capsule().fill(Color.brandCyan))
                 }
                 .buttonStyle(LFAPressStyle())

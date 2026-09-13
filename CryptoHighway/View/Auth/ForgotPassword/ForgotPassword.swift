@@ -65,14 +65,14 @@ struct ForgotPassword: View {
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     Spacer()
                 }
-                .padding(.top, normalizeHeight(22))
+                .padding(.top, normalizeHeight(20))
 
                 CustomTextInput(
                     input: $email,
                     placeholder: emailPlaceholder,
                     iconName: "email"
                 )
-                .padding(.top, normalizeHeight(28))
+                .padding(.top, normalizeHeight(24))
 
                 // Ya "bakılıyor" ya "sebep" — sessiz no-op yasak.
                 Group {

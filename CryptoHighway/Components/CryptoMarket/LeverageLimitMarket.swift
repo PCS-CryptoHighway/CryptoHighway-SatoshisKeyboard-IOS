@@ -34,7 +34,7 @@ struct LeverageLimitMarket: View {
         VStack{
             keyboardStatusRow
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(10))
+                .padding(.top, normalizeHeight(8))
 
             HStack(alignment: .top) {
                 VStack {
@@ -111,7 +111,7 @@ struct LeverageLimitMarket: View {
                     }
                 }
             }
-            .padding(.top, normalizeHeight(17))
+            .padding(.top, normalizeHeight(16))
             .padding(.horizontal, normalizeWidth(16))
         }
         .onAppear {

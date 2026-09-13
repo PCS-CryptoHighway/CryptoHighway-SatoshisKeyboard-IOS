@@ -22,7 +22,7 @@ struct OpenMerchantTextField: View {
                 .frame(width: normalizeWidth(145), height: normalizeHeight(40))
                 .font(.inter(normalize(10), weight: .bold))
                 .foregroundStyle(.colorTextDark)
-                .padding(.horizontal, normalizeWidth(10))
+                .padding(.horizontal, normalizeWidth(8))
                 .background(
                     Color.colorSurfaceDark3
                 )

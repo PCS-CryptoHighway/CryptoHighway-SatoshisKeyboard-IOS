@@ -54,11 +54,11 @@ struct GuestEntryView: View {
                     .font(.inter(normalize(13), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
                     .multilineTextAlignment(.center)
-                    .padding(.top, normalizeHeight(10))
-                    .padding(.horizontal, normalizeWidth(28))
+                    .padding(.top, normalizeHeight(8))
+                    .padding(.horizontal, normalizeWidth(24))
 
                 AgeGateField(birthDate: $birthDate, isOldEnough: $isOldEnough)
-                    .padding(.top, normalizeHeight(28))
+                    .padding(.top, normalizeHeight(24))
 
                 CustomButton(
                     title: isSubmitting
@@ -69,7 +69,7 @@ struct GuestEntryView: View {
                 ) {
                     startGuestBootstrap()
                 }
-                .padding(.top, normalizeHeight(28))
+                .padding(.top, normalizeHeight(24))
                 .padding(.horizontal, normalizeWidth(16))
                 .disabled(!isOldEnough || isSubmitting)
 
@@ -80,7 +80,7 @@ struct GuestEntryView: View {
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
                     .multilineTextAlignment(.center)
-                    .padding(.top, normalizeHeight(14))
+                    .padding(.top, normalizeHeight(12))
                     .padding(.horizontal, normalizeWidth(32))
 
                 Spacer()

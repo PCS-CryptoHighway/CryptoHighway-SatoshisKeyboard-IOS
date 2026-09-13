@@ -81,15 +81,15 @@ struct TerminalActionPanel: View {
                         .frame(width: geo.size.width * commitRatio, height: normalizeHeight(2))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
                 }
-                .padding(.horizontal, normalizeWidth(14))
-                .padding(.bottom, normalizeHeight(5))
+                .padding(.horizontal, normalizeWidth(12))
+                .padding(.bottom, normalizeHeight(4))
                 .allowsHitTesting(false)
             }
             .scaleEffect(1 + 0.035 * commitRatio)
             .shadow(color: commitColor.opacity(0.55 * commitRatio), radius: normalize(4 + 14 * commitRatio))
             .animation(.easeOut(duration: 0.25), value: commitRatio)
             .padding(.horizontal, normalizeWidth(16))
-            .padding(.bottom, normalizeHeight(10))
+            .padding(.bottom, normalizeHeight(8))
 
             TerminalNumpad(
                 input: $vm.numpadValue,

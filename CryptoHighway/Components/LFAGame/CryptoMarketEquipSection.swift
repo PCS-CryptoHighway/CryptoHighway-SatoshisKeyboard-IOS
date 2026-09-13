@@ -16,7 +16,7 @@ struct CryptoMarketEquipSection: View {
     @State private var showActionSheet: Bool = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text("CRYPTO EQUIPMENT")
                 .font(.inter(normalize(11), weight: .bold))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
@@ -99,7 +99,7 @@ struct CryptoMarketEquipSection: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .background {
                 TransparentBlurView(removeAllFilters: true)
                     .blur(radius: 4, opaque: true)
@@ -166,7 +166,7 @@ struct CryptoMarketEquipSection: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.bottom, normalizeHeight(10))
+                .padding(.bottom, normalizeHeight(8))
                 .accessibilityElement(children: .combine)
             }
 

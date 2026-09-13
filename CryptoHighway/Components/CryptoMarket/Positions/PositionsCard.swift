@@ -114,7 +114,7 @@ struct PositionsCard: View {
                     .foregroundStyle(sideColor)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .padding(.vertical, normalizeHeight(3.5))
+                    .padding(.vertical, normalizeHeight(4))
                     .padding(.horizontal, normalizeWidth(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
@@ -125,7 +125,7 @@ struct PositionsCard: View {
                 Text("SIM")
                     .font(.inter(normalize(9), weight: .bold))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .padding(.vertical, normalizeHeight(3))
+                    .padding(.vertical, normalizeHeight(2))
                     .padding(.horizontal, normalizeWidth(6))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
@@ -234,7 +234,7 @@ struct PositionsCard: View {
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(pnlPercentColor)
                             .contentTransition(.numericText())
-                            .padding(.vertical, normalizeHeight(1.5))
+                            .padding(.vertical, normalizeHeight(2))
                             .padding(.horizontal, normalizeWidth(4))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(6))

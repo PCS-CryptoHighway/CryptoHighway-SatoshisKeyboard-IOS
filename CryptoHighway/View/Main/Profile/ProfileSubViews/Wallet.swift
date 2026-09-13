@@ -559,7 +559,7 @@ struct Wallet: View {
                     .font(.system(size: normalize(8), weight: .bold, design: .rounded))
                     .tracking(1)
                     .foregroundStyle(.colorTextDark.opacity(0.45))
-                    .padding(.horizontal, normalizeWidth(5))
+                    .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(.colorTextDark.opacity(0.10)))
                     .padding(.top, normalizeHeight(6))
@@ -580,7 +580,7 @@ struct Wallet: View {
                 }
                 .buttonStyle(LFAPressStyle())
                 .accessibilityLabel(Text(LocalizedStringKey("currency.rule.title")))
-                .padding(.bottom, normalizeHeight(18))
+                .padding(.bottom, normalizeHeight(16))
             }
         }
         .frame(height: normalizeHeight(240))
@@ -724,13 +724,13 @@ struct Wallet: View {
                                 SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                                 router.pushLFA()
                             } label: {
-                                HStack(spacing: 5) {
+                                HStack(spacing: 4) {
                                     Image(systemName: "scope")
                                     Text(AppLocale.t("empty.cta.openLFA"))
                                 }
                                 .font(.inter(normalize(11), weight: .black))
                                 .foregroundStyle(.colorBackgroundDark)
-                                .padding(.horizontal, normalizeWidth(14))
+                                .padding(.horizontal, normalizeWidth(12))
                                 .padding(.vertical, normalizeHeight(8))
                                 .background(Capsule().fill(Color.brandCyan))
                             }

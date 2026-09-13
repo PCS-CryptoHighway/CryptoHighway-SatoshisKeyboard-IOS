@@ -35,7 +35,7 @@ struct NewCustomTabBar: View {
             Rectangle()
                 .frame(height: 1)
                 .foregroundStyle(.colorTextDark.opacity(0.05))
-                .padding(.bottom, normalizeHeight(10))
+                .padding(.bottom, normalizeHeight(8))
 
             HStack(spacing: 0) {
 

@@ -88,7 +88,7 @@ struct PassiveHarvestSheet: View {
                             .font(.inter(normalize(14), weight: .bold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, normalizeHeight(14))
+                            .padding(.vertical, normalizeHeight(12))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
                                     .fill(Color.brandCyan)
@@ -111,7 +111,7 @@ struct PassiveHarvestSheet: View {
                         ProgressView()
                             .tint(.white)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, normalizeHeight(14))
+                            .padding(.vertical, normalizeHeight(12))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
                                     .fill(Color.brandCyan.opacity(0.6))
@@ -121,7 +121,7 @@ struct PassiveHarvestSheet: View {
                             .font(.inter(normalize(14), weight: .bold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, normalizeHeight(14))
+                            .padding(.vertical, normalizeHeight(12))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
                                     .fill(Color.brandCyan)

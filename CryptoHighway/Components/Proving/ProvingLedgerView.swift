@@ -47,7 +47,7 @@ struct ProvingLedgerView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 ekranBasligi
                 if let hata = vm.hataMesaji { hataBlogu(hata) }
                 // 🔴 OKUMA OLMASA DA EKRAN KONUŞUR. Eski hâlde gövdenin
@@ -77,7 +77,7 @@ struct ProvingLedgerView: View {
                 dususBandi.modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 5))
                 mantraBlogu.modifier(ProvingVaris(varildi: varildi, azHareket: azHareket, sira: 6))
             }
-            .padding(normalize(14))
+            .padding(normalize(12))
             // ALT ŞERİT AÇIKLIĞI — yüzen sekme şeridi son satırı örterdi.
             // Ölçü kardeş defterlerden (AV DEFTERİ); yeni sayı icat edilmedi.
             .padding(.bottom, AltSeritAcikligi.pay)
@@ -151,7 +151,7 @@ struct ProvingLedgerView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -284,7 +284,7 @@ struct ProvingLedgerView: View {
             //   gölge düşürür. Düşüşün boş hâli KENDİ bandında (`dususBosDurum`).
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -319,7 +319,7 @@ struct ProvingLedgerView: View {
                 dususBosDurum
             } else {
                 ForEach(vm.dususler.prefix(SATIR_TAVANI)) { satir in
-                    VStack(alignment: .leading, spacing: normalizeHeight(1)) {
+                    VStack(alignment: .leading, spacing: normalizeHeight(0)) {
                         // Üst satır YALNIZ sembol: tarih ve sonuç aşağıdaki
                         // gramerin İÇİNDE zaten var; iki kez basmak tekrardı.
                         Text(verbatim: satir.symbol)
@@ -350,7 +350,7 @@ struct ProvingLedgerView: View {
                             .foregroundStyle(Color.colorTextDark.opacity(0.38))
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.vertical, normalizeHeight(3))
+                    .padding(.vertical, normalizeHeight(2))
                 }
             }
         }

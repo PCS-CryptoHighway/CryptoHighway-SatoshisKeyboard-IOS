@@ -66,7 +66,7 @@ struct LiveEventCalendarView: View {
     @ViewBuilder
     private func content(_ cal: EventCalendarData) -> some View {
         ScrollView(showsIndicators: false) {
-            VStack(spacing: normalizeHeight(18)) {
+            VStack(spacing: normalizeHeight(16)) {
                 header
 
                 section(title: AppLocale.t("events.cal.liveNow"), accent: .brandGreen,
@@ -87,7 +87,7 @@ struct LiveEventCalendarView: View {
                 // Doğru koşul: OYNANABİLİR bir şey (now/soon) var mı.
                 if (cal.now?.isEmpty ?? true) && (cal.soon?.isEmpty ?? true) {
                     noRunningEventBlock
-                        .padding(.top, normalizeHeight(28))
+                        .padding(.top, normalizeHeight(24))
                 }
             }
             .padding(.top, normalizeHeight(8))
@@ -184,7 +184,7 @@ struct LiveEventCalendarView: View {
                         .foregroundStyle(accent)
                 }
 
-                VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(event.title)
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark)
@@ -194,7 +194,7 @@ struct LiveEventCalendarView: View {
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark2)
                     if event.enrolled {
-                        HStack(spacing: 3) {
+                        HStack(spacing: 2) {
                             Image(systemName: "checkmark.seal.fill")
                                 .font(.system(size: normalize(8), weight: .bold))
                             // ZERO LAW (Doktrin 2. Kural) — "ENTERED · 0 pts"
@@ -211,7 +211,7 @@ struct LiveEventCalendarView: View {
 
                 statusPill(event, accent: accent)
             }
-            .padding(.horizontal, normalizeWidth(14))
+            .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
@@ -247,7 +247,7 @@ struct LiveEventCalendarView: View {
     /// `"Not open yet." → "Sealed."` kararının aynı sınıfı: söylenmemiş bir
     /// geleceğe söz vermek. Mühürlü olduğunu söyler, tarih vermez.
     private var unavailableState: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "calendar.badge.clock")
                 .font(.system(size: normalize(32), weight: .bold))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
@@ -281,7 +281,7 @@ struct LiveEventCalendarView: View {
     /// da uydurulmaz — SEASON açıksa Highway Pass, kapalıysa LFA (her koşulda
     /// canlı olan tek yüzey). Metin de o dala göre seçilir.
     private var noRunningEventBlock: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "calendar.badge.clock")
                 .font(.system(size: normalize(32), weight: .bold))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
@@ -292,7 +292,7 @@ struct LiveEventCalendarView: View {
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, normalizeWidth(36))
+                .padding(.horizontal, normalizeWidth(32))
 
             Button {
                 hapticFeedback()
@@ -305,8 +305,8 @@ struct LiveEventCalendarView: View {
                 Text(LocalizedStringKey(sezonCanli ? "events.none.cta" : "events.none.ctaAlt"))
                     .font(.inter(normalize(12), weight: .semibold))
                     .foregroundStyle(Color.brandPurple)
-                    .padding(.vertical, normalizeHeight(10))
-                    .padding(.horizontal, normalizeWidth(18))
+                    .padding(.vertical, normalizeHeight(8))
+                    .padding(.horizontal, normalizeWidth(16))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
                             .stroke(Color.brandPurple.opacity(0.35), lineWidth: 1)

@@ -86,7 +86,7 @@ struct LinkAccountSheet: View {
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
                 .tracking(2.5)
-                .padding(.top, normalizeHeight(28))
+                .padding(.top, normalizeHeight(24))
 
             Text(LocalizedStringKey("guest.link.title"))
                 .font(.inter(normalize(20), weight: .bold))
@@ -100,7 +100,7 @@ struct LinkAccountSheet: View {
                 .foregroundStyle(.colorTextDark.opacity(0.55))
                 .multilineTextAlignment(.center)
                 .padding(.top, normalizeHeight(8))
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
 
             switch step {
             case .credentials:
@@ -109,12 +109,12 @@ struct LinkAccountSheet: View {
                         .keyboardType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .padding(normalize(14))
+                        .padding(normalize(12))
                         .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.colorBlack.opacity(0.25)))
                         .foregroundStyle(.colorTextDark)
 
                     SecureField("Password (min 8)", text: $password)
-                        .padding(normalize(14))
+                        .padding(normalize(12))
                         .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.colorBlack.opacity(0.25)))
                         .foregroundStyle(.colorTextDark)
                 }
@@ -140,17 +140,17 @@ struct LinkAccountSheet: View {
                     .foregroundStyle(.colorTextDark.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(20))
-                    .padding(.horizontal, normalizeWidth(28))
+                    .padding(.horizontal, normalizeWidth(24))
 
                 TextField("Code", text: $code)
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.center)
                     .font(.system(size: normalize(20), weight: .bold, design: .monospaced))
-                    .padding(normalize(14))
+                    .padding(normalize(12))
                     .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.colorBlack.opacity(0.25)))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(12))
-                    .padding(.horizontal, normalizeWidth(60))
+                    .padding(.horizontal, normalizeWidth(64))
 
                 CustomButton(
                     title: isWorking

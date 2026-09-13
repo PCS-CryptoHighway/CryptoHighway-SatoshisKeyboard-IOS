@@ -130,7 +130,7 @@ extension ForgotPasswordVerify {
             ThresholdEyebrow(.again)
             Spacer()
         }
-        .padding(.top, normalizeHeight(30))
+        .padding(.top, normalizeHeight(32))
 
         HStack {
             Text(AppLocale.t("auth.verify.checkEmail"))
@@ -146,7 +146,7 @@ extension ForgotPasswordVerify {
                 .foregroundStyle(.colorTextDark)
             Spacer()
         }
-        .padding(.top, normalizeHeight(22))
+        .padding(.top, normalizeHeight(20))
     }
 
     @ViewBuilder
@@ -154,7 +154,7 @@ extension ForgotPasswordVerify {
         OTPInput(code: $code, status: $otpStatus) { _ in
 
         }
-        .padding(.top, normalizeHeight(28))
+        .padding(.top, normalizeHeight(24))
         .onChange(of: code) { _, newValue in
             if newValue.count == 4 && otpStatus != .success {
                 otpStatus = .none

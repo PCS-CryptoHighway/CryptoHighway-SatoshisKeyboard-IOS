@@ -83,7 +83,7 @@ struct UserStats: View {
                         Text(statsVM.displayName(for: title))
                             .font(.inter(normalize(13), weight: .semibold))
                             .foregroundStyle(isSelected ? .white : .colorTextDark.opacity(0.6))
-                            .padding(.horizontal, normalizeWidth(14))
+                            .padding(.horizontal, normalizeWidth(12))
                             .padding(.vertical, normalizeHeight(8))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(8))
@@ -126,7 +126,7 @@ struct UserStats: View {
     // MARK: - All-time Card (HoloFrame wrapped)
 
     private func allTimeCard(_ info: AllTimeRankInfo) -> some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 ZStack {
                     Circle()
@@ -217,12 +217,12 @@ struct UserStats: View {
             }
 
             ForEach(muhurler) { m in
-                HStack(spacing: normalizeWidth(10)) {
+                HStack(spacing: normalizeWidth(8)) {
                     Text("#\(m.rank)")
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .foregroundStyle(rankColor(m.rank))
                         .frame(width: normalize(40), alignment: .leading)
-                    VStack(alignment: .leading, spacing: 1) {
+                    VStack(alignment: .leading, spacing: 0) {
                         Text("\(m.periodLabel) · \(m.formattedPeriod)")
                             .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.5))
@@ -281,7 +281,7 @@ struct UserStats: View {
                                 .foregroundStyle(rankColor(entry.rank))
                         }
 
-                        VStack(alignment: .leading, spacing: 1) {
+                        VStack(alignment: .leading, spacing: 0) {
                             Text(entry.formattedPeriod)
                                 .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
                                 .foregroundStyle(.colorTextDark.opacity(0.5))
@@ -300,7 +300,7 @@ struct UserStats: View {
                 }
             }
         }
-        .padding(normalizeWidth(14))
+        .padding(normalizeWidth(12))
         .holoFrame(accent: .cyan, label: title.uppercased().prefix(6) == "DAILY " ? "DAY" : "PERIOD")
     }
 

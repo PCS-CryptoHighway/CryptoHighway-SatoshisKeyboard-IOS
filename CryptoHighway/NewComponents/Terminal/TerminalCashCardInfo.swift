@@ -74,7 +74,7 @@ struct TerminalCashCardInfo: View {
             }
         }
         .padding(.horizontal, normalizeWidth(16))
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(8))
         .frame(maxWidth: .infinity)
         .background(backgroundView)
     }
@@ -170,8 +170,8 @@ struct TerminalCashCardInfo: View {
                                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                                 .tracking(1.2)
                                 .foregroundStyle(Color.brandAmber.opacity(0.7))
-                                .padding(.horizontal, normalizeWidth(5))
-                                .padding(.vertical, 1)
+                                .padding(.horizontal, normalizeWidth(4))
+                                .padding(.vertical, 0)
                                 .overlay(
                                     Capsule()
                                         .strokeBorder(Color.brandAmber.opacity(0.35), lineWidth: 0.5)

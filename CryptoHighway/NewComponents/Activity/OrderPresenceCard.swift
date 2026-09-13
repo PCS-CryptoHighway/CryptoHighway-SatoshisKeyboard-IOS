@@ -56,7 +56,7 @@ struct OrderPresenceCard: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: normalizeWidth(5)) {
+                    HStack(spacing: normalizeWidth(4)) {
                         Text(String(format: AppLocale.t("orders.youAre"), people(me.order).uppercased()))
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .foregroundStyle(acc)
@@ -95,8 +95,8 @@ struct OrderPresenceCard: View {
                     .font(.system(size: normalize(12), weight: .bold))
                     .foregroundStyle(acc.opacity(0.6))
             }
-            .padding(.horizontal, normalizeWidth(14))
-            .padding(.vertical, normalizeHeight(11))
+            .padding(.horizontal, normalizeWidth(12))
+            .padding(.vertical, normalizeHeight(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.45))

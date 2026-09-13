@@ -80,7 +80,7 @@ struct ProfileItem: View {
                         .font(.inter(normalize(12), weight: .bold))
                         .foregroundStyle(.colorBackgroundDark)
                         .padding(.vertical, normalizeHeight(2))
-                        .padding(.horizontal, normalizeWidth(10))
+                        .padding(.horizontal, normalizeWidth(8))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(8))
                                 .foregroundStyle(color)
@@ -119,7 +119,7 @@ struct ProfileItem: View {
             }
 
         }
-        .padding(.horizontal, normalizeWidth(26))
+        .padding(.horizontal, normalizeWidth(24))
         .padding(.vertical, normalizeHeight(6))
         .contentShape(Rectangle())
         .onTapGesture {
@@ -194,8 +194,8 @@ struct ProfileItem: View {
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(2))
         }
-        .padding(.horizontal, normalizeWidth(10))
-        .padding(.bottom, normalizeHeight(10))
+        .padding(.horizontal, normalizeWidth(8))
+        .padding(.bottom, normalizeHeight(8))
         .sheet(isPresented: $showCurrencyPrimer) {
             CurrencyPrimerSheet()
         }
@@ -397,7 +397,7 @@ struct ProfileItem: View {
                                 title: item.title,
                                 description: item.body
                             )
-                            .padding(.leading, normalizeWidth(26))
+                            .padding(.leading, normalizeWidth(24))
                         }
                     }
                 }

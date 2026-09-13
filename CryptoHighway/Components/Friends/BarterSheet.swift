@@ -46,7 +46,7 @@ struct BarterSheet: View {
     private var rakipKilidi: Bool { vm.rakipKilidi(myUserId: myUserId) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("barter.sheet.title"))
                 .font(.inter(normalize(11), weight: .semibold))
                 .tracking(1.2)
@@ -117,7 +117,7 @@ struct BarterSheet: View {
                                         .foregroundStyle(.colorTextMutedDark2)
                                 }
                                 .padding(.horizontal, normalizeWidth(12))
-                                .padding(.vertical, normalizeHeight(10))
+                                .padding(.vertical, normalizeHeight(8))
                                 .background(
                                     RoundedRectangle(cornerRadius: normalizeWidth(8))
                                         .fill(Color.colorSurfaceDark)

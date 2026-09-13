@@ -21,7 +21,7 @@ struct PurchaseSuccessBadge: View {
     var lines: [String] = []
 
     var body: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: normalize(40), weight: .black))
                 .foregroundStyle(accent)
@@ -41,7 +41,7 @@ struct PurchaseSuccessBadge: View {
             }
 
             if !lines.isEmpty {
-                VStack(spacing: 3) {
+                VStack(spacing: 2) {
                     ForEach(lines, id: \.self) { line in
                         Text(line)
                             .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
@@ -51,7 +51,7 @@ struct PurchaseSuccessBadge: View {
                 .padding(.top, 2)
             }
         }
-        .padding(.vertical, normalizeHeight(18))
+        .padding(.vertical, normalizeHeight(16))
         .padding(.horizontal, normalizeWidth(16))
         .frame(maxWidth: .infinity)
     }

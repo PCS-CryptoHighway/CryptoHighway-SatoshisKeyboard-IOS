@@ -52,7 +52,7 @@ struct LFAActivityCard: View {
             topRow
             footerRow
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .holoFrame(accent: .purple, label: AppLocale.t("activity.card.focusLoop"))
         .contentShape(Rectangle())
         .onTapGesture {
@@ -103,7 +103,7 @@ struct LFAActivityCard: View {
                     .foregroundStyle(purple)
             }
         }
-        .padding(.horizontal, normalizeWidth(14))
+        .padding(.horizontal, normalizeWidth(12))
         .padding(.vertical, normalizeHeight(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
@@ -124,7 +124,7 @@ struct LFAActivityCard: View {
     // MARK: - Top: hero + content + ready badge
 
     private var topRow: some View {
-        HStack(alignment: .top, spacing: normalizeWidth(14)) {
+        HStack(alignment: .top, spacing: normalizeWidth(12)) {
             heroGlyph
 
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -155,7 +155,7 @@ struct LFAActivityCard: View {
     // MARK: - Footer: status pill + ENTER LFA CTA
 
     private var footerRow: some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             statusPill
             Spacer()
             enterCTA
@@ -208,7 +208,7 @@ struct LFAActivityCard: View {
                 .foregroundStyle(Color.brandCyan)
                 .tracking(1)
         }
-        .padding(.horizontal, normalizeWidth(7))
+        .padding(.horizontal, normalizeWidth(6))
         .padding(.vertical, normalizeHeight(4))
         .brandChipBackground(accent: Color.brandCyan)
     }
@@ -228,7 +228,7 @@ struct LFAActivityCard: View {
                 .foregroundStyle(.colorTextDark.opacity(0.7))
                 .tracking(1)
         }
-        .padding(.horizontal, normalizeWidth(10))
+        .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))
         .brandChipBackground(accent: purple)
     }
@@ -246,7 +246,7 @@ struct LFAActivityCard: View {
                 .foregroundStyle(dark)
         }
         .padding(.horizontal, normalizeWidth(12))
-        .padding(.vertical, normalizeHeight(7))
+        .padding(.vertical, normalizeHeight(6))
         .background(
             Capsule()
                 .fill(

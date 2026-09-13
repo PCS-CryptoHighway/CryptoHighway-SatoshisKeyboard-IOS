@@ -208,7 +208,7 @@ struct RankUserScore: View {
                     // Community — Order Crest sayısı (kazanılan zafer onuru;
                     // kozmetik, skora etkisiz). Doktrin rengi varsa onu kullan.
                     if let c = orderCrests, c > 0 {
-                        HStack(spacing: 1) {
+                        HStack(spacing: 0) {
                             Image(systemName: "shield.lefthalf.filled")
                                 .font(.system(size: normalize(8), weight: .bold))
                             Text("\(c)")
@@ -272,7 +272,7 @@ struct RankUserScore: View {
                             .tracking(0.8)
                             .foregroundStyle(selfAccent)
                             .padding(.horizontal, normalizeWidth(4))
-                            .padding(.vertical, 1.5)
+                            .padding(.vertical, 2)
                             .background(
                                 Capsule()
                                     .fill(selfAccent.opacity(0.12))
@@ -331,7 +331,7 @@ struct RankUserScore: View {
                 // Skor rozetlere yenilemez — satırın tek zorunlu bilgisi bu.
                 .layoutPriority(2)
         }
-        .padding(.top, normalizeHeight(14))
+        .padding(.top, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
         .padding(.bottom, normalizeHeight(12))
         .background(

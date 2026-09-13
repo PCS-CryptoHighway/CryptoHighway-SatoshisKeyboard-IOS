@@ -431,7 +431,7 @@ struct LFAButton: View {
                     }
                 }
             }
-            .padding(.horizontal, normalizeWidth(11))
+            .padding(.horizontal, normalizeWidth(12))
 
             // Plan §60 PASS 28 — Multi-touch surface (top layer, raw input).
             // SwiftUI Button'lar yukarıda .allowsHitTesting(false) ile pasif;

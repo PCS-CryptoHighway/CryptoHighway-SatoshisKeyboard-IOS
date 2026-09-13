@@ -137,7 +137,7 @@ struct SicilDetaySheet: View {
     /// Tek alan. `kanit == true` ise değer KAZANIM dilinde (altın);
     /// değilse nötr. İki dil aynı satırda buluşmaz.
     private func alan(etiket: String, deger: String, kanit: Bool) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(etiket)
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .tracking(1.6)
@@ -168,7 +168,7 @@ struct SicilDetaySheet: View {
                         .tracking(1.2)
                 }
                 .foregroundStyle(Color.brand)
-                .padding(.horizontal, normalizeWidth(14))
+                .padding(.horizontal, normalizeWidth(12))
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))

@@ -48,7 +48,7 @@ struct LFAGame: View {
                     // Sarmalayan ZStack(.top) de gereksiz kalktı; VStack
                     // doğrudan ScrollView'ın çocuğu. (DailyChallengeView'daki
                     // backdrop kullanımı korunur — sadece LFA sayfası temizlendi.)
-                    VStack(spacing: normalizeHeight(36)) {
+                    VStack(spacing: normalizeHeight(32)) {
                         // Hero — concentric rings + scope icon + monospaced title
                         heroSection
                             .padding(.top, normalizeHeight(20))
@@ -182,14 +182,14 @@ struct LFAGame: View {
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.deepNavy)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(15))
+                    .padding(.vertical, normalizeHeight(16))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .fill(Self.accent)
                     )
                 }
                 .padding(.horizontal, normalizeWidth(20))
-                .padding(.bottom, normalizeHeight(30))
+                .padding(.bottom, normalizeHeight(32))
             }
         }
         .onAppear {
@@ -338,7 +338,7 @@ struct LFAGame: View {
                 SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                 showPassiveSheet = true
             } label: {
-                HStack(spacing: normalizeWidth(10)) {
+                HStack(spacing: normalizeWidth(8)) {
                     Image(systemName: "sparkles")
                         .font(.system(size: normalize(16), weight: .semibold))
                         .foregroundStyle(Color(hex: slot.frameColor))
@@ -516,7 +516,7 @@ struct LFAGame: View {
                 .frame(width: normalizeWidth(40), height: 0.5)
                 .shadow(color: .white.opacity(mrPulse ? 0.2 : 0.05), radius: 2)
         }
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(8))
         .padding(.horizontal, normalizeWidth(12))
         // 2026-05-04 — User feedback: "Laser Focus Again" yazısının altındaki
         // beyaz translucent rounded-rect zemin (background + border + shadow)

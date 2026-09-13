@@ -38,7 +38,7 @@ struct StanceChamberView: View {
                 Spacer()
 
                 // Sahne — büyük glif + unvan + doktrin.
-                VStack(spacing: normalizeHeight(14)) {
+                VStack(spacing: normalizeHeight(12)) {
                     FighterGlyph(accent: focused.accent)
                         .frame(width: normalize(96), height: normalize(150))
                         .shadow(color: focused.accent.opacity(0.35), radius: 24)
@@ -74,13 +74,13 @@ struct StanceChamberView: View {
                 Spacer()
 
                 // Duruş rayı — dört kart.
-                HStack(spacing: normalizeWidth(10)) {
+                HStack(spacing: normalizeWidth(8)) {
                     ForEach(FightStance.allCases) { stance in
                         stanceThumb(stance)
                     }
                 }
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.bottom, normalizeHeight(30))
+                .padding(.bottom, normalizeHeight(32))
             }
         }
         .navigationTitle("Stance Chamber")
@@ -119,15 +119,15 @@ struct StanceChamberView: View {
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .tracking(1.6)
                     .foregroundStyle(Color.inkOnAccent)
-                    .padding(.horizontal, normalizeWidth(22))
-                    .padding(.vertical, normalizeHeight(10))
+                    .padding(.horizontal, normalizeWidth(20))
+                    .padding(.vertical, normalizeHeight(8))
                     .background(Capsule().fill(focused.accent))
             }
             .buttonStyle(PrimaryCTAStyle())
             .padding(.top, normalizeHeight(6))
         } else if let line = focused.identityLine {
             // Kilit sahiplikten — satış dili YOK, yol tarifi VAR.
-            VStack(spacing: 3) {
+            VStack(spacing: 2) {
                 Text(String(format: AppLocale.t("identity.opensWith"), line.rawValue.uppercased()))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
@@ -136,7 +136,7 @@ struct StanceChamberView: View {
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, normalizeWidth(50))
+                    .padding(.horizontal, normalizeWidth(48))
             }
             .padding(.top, normalizeHeight(6))
         }
@@ -171,7 +171,7 @@ struct StanceChamberView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(isFocused ? 0.65 : 0.35))

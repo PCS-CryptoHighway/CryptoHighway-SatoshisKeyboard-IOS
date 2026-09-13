@@ -111,10 +111,10 @@ struct InstantComboView: View {
         //   Bu çakışma bugüne kadar GÖRÜLMEDİ çünkü kart hiçbir ekranda mount
         //   edilmemişti (tek referansı kendi #Preview'ıydı); EV onu sahneye
         //   çıkarınca ilk karede ortaya çıktı. Overlay'e kendi şeridi verildi.
-        .padding(.bottom, normalizeHeight(26))
+        .padding(.bottom, normalizeHeight(24))
         .overlay(alignment: .trailing) {
             LFAButton()
-                .padding(.top, normalizeHeight(80))
+                .padding(.top, normalizeHeight(64))
                 .padding(.trailing, normalizeWidth(20))
         }
         .overlay(alignment: .topTrailing) {
@@ -216,7 +216,7 @@ struct InstantComboView: View {
     @ViewBuilder
     private var identityEyebrow: some View {
         if let line = identityLine {
-            VStack(alignment: .trailing, spacing: 3) {
+            VStack(alignment: .trailing, spacing: 2) {
                 Text("◆ \(lineDisplayName(line))")
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .tracking(1.5)
@@ -228,12 +228,12 @@ struct InstantComboView: View {
                         .tracking(0.8)
                         .foregroundStyle(Color.inkOnAccent)
                         .padding(.horizontal, normalizeWidth(4))
-                        .padding(.vertical, 1.5)
+                        .padding(.vertical, 2)
                         .background(Capsule().fill(Color.brandGold))
                 }
             }
-            .padding(.top, normalizeHeight(10))
-            .padding(.trailing, normalizeWidth(14))
+            .padding(.top, normalizeHeight(8))
+            .padding(.trailing, normalizeWidth(12))
             .allowsHitTesting(false)
         }
     }
@@ -421,7 +421,7 @@ struct InstantComboView: View {
         let comboValue = Int(lfaStore.rawCombo) ?? 0
         let (counterColor, glowColor, glowRadius) = comboTierStyle(comboValue)
 
-        return HStack(alignment: .bottom, spacing: normalize(3)) {
+        return HStack(alignment: .bottom, spacing: normalize(2)) {
             Text("\(lfaStore.displayCombo)X")
                 .font(.inter(normalize(13), weight: .black))
                 .foregroundStyle(counterColor)
@@ -431,7 +431,7 @@ struct InstantComboView: View {
                 .font(.inter(normalize(8), weight: .bold))
                 // İmza rengi: kimlik hattı takılıysa hat aksanı, değilse cyan.
                 .foregroundStyle((identityLine?.accent ?? LFACorePalette.textAccent).opacity(0.85))
-                .padding(.bottom, 1)
+                .padding(.bottom, 0)
         }
     }
 

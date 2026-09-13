@@ -84,7 +84,7 @@ struct AnteroomShortlistFilterRow: View {
                 }
                 .padding(.horizontal, normalizeWidth(16))
             }
-            .padding(.bottom, normalizeHeight(10))
+            .padding(.bottom, normalizeHeight(8))
             .onChange(of: items.map(\.id)) { _, _ in
                 // Seçili tür listeden düştüyse (eşya kuşanıldı) süzgeç kendiliğinden kalkar.
                 if let s = secilen, !AnteroomShortlist.kindsPresent(in: items).contains(s) {

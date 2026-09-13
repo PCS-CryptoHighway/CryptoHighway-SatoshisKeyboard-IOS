@@ -65,12 +65,12 @@ struct OpenMerchant: View {
                     // Sessiz no-op yasak — AuthGuardLine grameri (satır-içi arıza).
                     AuthGuardLine(.fault, errorText)
                         .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(10))
+                        .padding(.top, normalizeHeight(8))
                 }
 
                 actionBar
                     .padding(.horizontal, normalizeWidth(16))
-                    .padding(.vertical, normalizeHeight(10))
+                    .padding(.vertical, normalizeHeight(8))
                     .padding(.bottom, normalizeHeight(16))
 
             }
@@ -99,8 +99,8 @@ struct OpenMerchant: View {
                 .font(.inter(normalize(16), weight: .semibold))
                 .foregroundStyle(.colorTextDark)
         }
-        .padding(.top, normalizeHeight(30))
-        .padding(.bottom, normalizeHeight(10))
+        .padding(.top, normalizeHeight(32))
+        .padding(.bottom, normalizeHeight(8))
         .overlay(alignment: .bottom) {
             RoundedRectangle(cornerRadius: 100)
                 .frame(
@@ -160,7 +160,7 @@ struct OpenMerchant: View {
             }
             Spacer()
         }
-        .padding(.vertical, normalizeHeight(13))
+        .padding(.vertical, normalizeHeight(12))
         .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: normalize(6))

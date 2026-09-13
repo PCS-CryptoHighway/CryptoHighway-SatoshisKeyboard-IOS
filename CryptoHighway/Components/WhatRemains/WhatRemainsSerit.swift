@@ -53,7 +53,7 @@ struct WhatRemainsSerit: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(WhatRemainsMetin.t("whatRemains.title"))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                 .tracking(2.2)
@@ -87,7 +87,7 @@ struct WhatRemainsSerit: View {
     // MARK: - WHAT IT HOLDS
 
     private var sayaclarBolumu: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(WhatRemainsMetin.t("whatRemains.section.counters"))
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
                 .tracking(1.6)

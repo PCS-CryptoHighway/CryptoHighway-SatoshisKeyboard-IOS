@@ -132,7 +132,7 @@ struct BuyItemModal: View {
                         if let infoError {
                             // Sessiz no-op yasak — AuthGuardLine grameri.
                             AuthGuardLine(.fault, infoError)
-                                .padding(.horizontal, normalizeWidth(27))
+                                .padding(.horizontal, normalizeWidth(24))
                                 .padding(.bottom, normalizeHeight(4))
                         }
 
@@ -232,14 +232,14 @@ struct BuyItemModal: View {
                                 .foregroundStyle(stageAccent.opacity(0.8))
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, normalizeWidth(40))
-                                .padding(.top, normalizeHeight(10))
+                                .padding(.top, normalizeHeight(8))
                         }
 
                         Text(description)
                             .font(.inter(normalize(12), weight: .regular))
                             .foregroundStyle(.colorTextDark.opacity(0.85))
                             .multilineTextAlignment(.center)
-                            .padding(.horizontal, normalizeWidth(50))
+                            .padding(.horizontal, normalizeWidth(48))
                             .padding(.top, normalizeHeight(16))
 
                         TextField(
@@ -257,13 +257,13 @@ struct BuyItemModal: View {
                         .textFieldStyle(.plain)
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(20))
-                        .padding(.leading, normalizeWidth(10))
+                        .padding(.leading, normalizeWidth(8))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(2))
                                 .foregroundStyle(.colorSurfaceDark2)
                         )
-                        .padding(.top, normalizeHeight(27))
-                        .padding(.horizontal, normalizeWidth(27))
+                        .padding(.top, normalizeHeight(24))
+                        .padding(.horizontal, normalizeWidth(24))
 
                         Spacer()
                     }
@@ -341,7 +341,7 @@ struct BuyItemModal: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(HuntMetin.tf("hunt.a11y.mark", itemText))
-                    .padding(.horizontal, normalizeWidth(30))
+                    .padding(.horizontal, normalizeWidth(32))
                 }
 
                 HStack {
@@ -375,8 +375,8 @@ struct BuyItemModal: View {
                     }
                     .buttonStyle(LFAPressStyle())
                 }
-                .padding(.horizontal, normalizeWidth(30))
-                .padding(.vertical, normalizeHeight(10))
+                .padding(.horizontal, normalizeWidth(32))
+                .padding(.vertical, normalizeHeight(8))
                 }
             }
         }

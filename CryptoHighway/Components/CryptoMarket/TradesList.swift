@@ -55,7 +55,7 @@ struct TradesList: View {
             }
             if positionsVM.isLoadingMore {
                 ProgressView()
-                    .padding(.top, normalizeHeight(10))
+                    .padding(.top, normalizeHeight(8))
             }
         }
     }

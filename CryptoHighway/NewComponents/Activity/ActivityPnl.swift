@@ -72,7 +72,7 @@ struct ActivityPnl: View, Equatable {
                     .foregroundStyle(.colorTextDark.opacity(0.4))
 
             }
-            .padding(.vertical, normalizeHeight(14))
+            .padding(.vertical, normalizeHeight(12))
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 // RDL kart reçetesi — bölgedeki son blur zemin söküldü

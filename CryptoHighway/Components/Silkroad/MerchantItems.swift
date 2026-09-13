@@ -28,7 +28,7 @@ struct MerchantItems: View {
             if storeItemsVM.isLoadingFirstPage && storeItemsVM.items.isEmpty {
                 ProgressView()
                     .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.top, normalizeHeight(50))
+                    .padding(.top, normalizeHeight(48))
             } else if let error = storeItemsVM.itemsError,
                 storeItemsVM.items.isEmpty
             {
@@ -185,7 +185,7 @@ struct MerchantItems: View {
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
 
             Button {
                 hapticFeedback()
@@ -195,8 +195,8 @@ struct MerchantItems: View {
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                     .tracking(1.5)
                     .foregroundStyle(Color.inkOnAccent)
-                    .padding(.horizontal, normalizeWidth(22))
-                    .padding(.vertical, normalizeHeight(11))
+                    .padding(.horizontal, normalizeWidth(20))
+                    .padding(.vertical, normalizeHeight(12))
                     .background(
                         Capsule()
                             .fill(

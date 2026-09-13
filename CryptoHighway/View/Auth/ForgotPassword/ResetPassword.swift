@@ -77,7 +77,7 @@ struct ResetPassword: View {
                     .multilineTextAlignment(.leading)
                     Spacer()
                 }
-                .padding(.top, normalizeHeight(13))
+                .padding(.top, normalizeHeight(12))
 
                 CustomPasswordInput(
                     password: $password,
@@ -85,7 +85,7 @@ struct ResetPassword: View {
                     leftIconName: "LockKey",
                     error: error
                 )
-                .padding(.top, normalizeHeight(28))
+                .padding(.top, normalizeHeight(24))
 
                 CustomPasswordInput(
                     password: $confirmPassword,

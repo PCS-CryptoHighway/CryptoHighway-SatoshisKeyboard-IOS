@@ -30,12 +30,12 @@ struct InsufficientBalanceSheet: View {
                     .renderingMode(.template)
                     .frame(width: normalizeWidth(72), height: normalizeWidth(72))
                     .foregroundStyle(.colorError)
-                    .padding(.top, normalizeHeight(35))
+                    .padding(.top, normalizeHeight(32))
                 
                 Text(AppLocale.t("balance.title"))
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                    .padding(.top, normalizeHeight(45))
+                    .padding(.top, normalizeHeight(48))
                 
                 Text(AppLocale.t("balance.body"))
                     .font(.inter(normalize(14), weight: .regular))
@@ -114,8 +114,8 @@ struct InsufficientBalanceSheet: View {
                 }
                 .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             }
-            .padding(.horizontal, normalizeWidth(30))
-            .padding(.bottom, normalizeHeight(10))
+            .padding(.horizontal, normalizeWidth(32))
+            .padding(.bottom, normalizeHeight(8))
         }
     }
 }

@@ -72,7 +72,7 @@ struct KanitRafiView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             baslikBlogu
 
             ForEach(Array(raflar.enumerated()), id: \.element.id) { indeks, raf in
@@ -118,7 +118,7 @@ struct KanitRafiView: View {
     // MARK: - Raf kartı
 
     private func rafKarti(_ raf: KanitRafDurumu) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: raf.raf.glif)
                     .font(KanitTip.simge(12, weight: .bold, olcek: dinamikTip))
@@ -157,7 +157,7 @@ struct KanitRafiView: View {
                 eldeSeridi(raf.elde)
             }
         }
-        .padding(normalizeWidth(14))
+        .padding(normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
                 .fill(Color.colorSurfaceDark2)
@@ -223,7 +223,7 @@ struct KanitRafiView: View {
             kanitCipi
         }
         .padding(.horizontal, normalizeWidth(6))
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(8))
         .frame(maxWidth: .infinity, minHeight: 44)
         .background(acikZemin)
         .accessibilityElement(children: .ignore)
@@ -244,7 +244,7 @@ struct KanitRafiView: View {
                 .minimumScaleFactor(0.8)
         }
         .padding(.horizontal, normalizeWidth(6))
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(8))
         .frame(maxWidth: .infinity, minHeight: 44)
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
@@ -290,7 +290,7 @@ struct KanitRafiView: View {
                     .foregroundStyle(Color.brandCyan.opacity(0.8))
             }
             .padding(.horizontal, normalizeWidth(6))
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(
                 RoundedRectangle(cornerRadius: normalize(8))

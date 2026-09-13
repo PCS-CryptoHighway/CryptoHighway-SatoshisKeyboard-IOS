@@ -112,7 +112,7 @@ struct CaravanSection: View {
                   let offer = founderVM.offer, offer.available, let pack = offer.pack {
             // Dalga 8 — TimelineView sarmalı kalktı (P7 perf): kart gövdesi
             // statik; 1Hz yalnız FounderCountdownLabel leaf'inde yaşar.
-                    VStack(spacing: normalizeHeight(10)) {
+                    VStack(spacing: normalizeHeight(8)) {
                         // FİYAT HENÜZ YOKKEN SATIN ALINMAZ (2026-08-22):
                         // PurchaseScreen'deki founder kartının BİREBİR ikizi.
                         // CTA etiketinin `displayPrice.isEmpty` ternary'si HİÇ
@@ -148,7 +148,7 @@ struct CaravanSection: View {
                                     )
                             }
 
-                            VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+                            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                                 Text(pack.name.uppercased())
                                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                                     .foregroundStyle(Color.kervanAltini)
@@ -185,8 +185,8 @@ struct CaravanSection: View {
                                     }
                                 }
                                 .foregroundStyle(Color.inkOnAccent)
-                                .padding(.horizontal, normalizeWidth(14))
-                                .padding(.vertical, normalizeHeight(9))
+                                .padding(.horizontal, normalizeWidth(12))
+                                .padding(.vertical, normalizeHeight(8))
                                 .background(
                                     Capsule()
                                         .fill(
@@ -219,7 +219,7 @@ struct CaravanSection: View {
                                 .multilineTextAlignment(.center)
                         }
                     }
-                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(16))
@@ -240,7 +240,7 @@ struct CaravanSection: View {
                             )
                     )
                     .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(14))
+                    .padding(.top, normalizeHeight(12))
         }
     }
 
@@ -337,7 +337,7 @@ struct CaravanSection: View {
             DoctrineOffersEyebrow()
 
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: normalizeWidth(10)) {
+                HStack(spacing: normalizeWidth(8)) {
                     if !sunucuKartlari.isEmpty {
                         // Hüküm 6 (karar yükü ≤3): sunucu kaç teklif gönderirse
                         // göndersin ray 3 kartla sınırlı — priority sırası sunucudan.
@@ -471,7 +471,7 @@ struct CaravanSection: View {
             )
             action()
         } label: {
-            HStack(spacing: normalizeWidth(10)) {
+            HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: icon)
                     .font(.system(size: normalize(16), weight: .bold))
                     .foregroundStyle(accent)
@@ -500,7 +500,7 @@ struct CaravanSection: View {
                 // altında ince amber "HH:MM:SS LEFT" leaf'i. Evergreen teklifte
                 // endsAt yok → sayaç HİÇ çizilmez (sıfır sahte kıtlık). 1Hz yalnız
                 // bu tek satırda yaşar; kart gövdesi statik (P7 dersi korunur).
-                VStack(alignment: .trailing, spacing: normalizeHeight(3)) {
+                VStack(alignment: .trailing, spacing: normalizeHeight(2)) {
                     BrandChip(price, accent: accent, size: .regular)
                     if let endsAt {
                         RailOfferCountdownLabel(offersVM: offersVM, endsAt: endsAt) {
@@ -514,7 +514,7 @@ struct CaravanSection: View {
                 }
             }
             .padding(.horizontal, normalizeWidth(12))
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.6))
@@ -617,7 +617,7 @@ struct CaravanSection: View {
                 .padding(.top, normalizeHeight(4))
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(28))
+            .padding(.vertical, normalizeHeight(24))
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
@@ -672,7 +672,7 @@ struct CaravanSection: View {
             hapticFeedback()
             router.pushSubscriptionStatus()
         } label: {
-            VStack(spacing: normalizeHeight(14)) {
+            VStack(spacing: normalizeHeight(12)) {
                 // Hero glyph — büyük crown + concentric ring + radial glow
                 ZStack {
                     Circle()
@@ -759,7 +759,7 @@ struct CaravanSection: View {
                 }
                 .foregroundStyle(Color.inkOnAccent)
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.vertical, normalizeHeight(10))
+                .padding(.vertical, normalizeHeight(8))
                 .background(
                     Capsule()
                         .fill(
@@ -774,7 +774,7 @@ struct CaravanSection: View {
                 .padding(.top, normalizeHeight(6))
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(28))
+            .padding(.vertical, normalizeHeight(24))
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 ZStack {
@@ -921,7 +921,7 @@ struct CaravanSection: View {
                 .padding(.top, normalizeHeight(4))
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(28))
+            .padding(.vertical, normalizeHeight(24))
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))

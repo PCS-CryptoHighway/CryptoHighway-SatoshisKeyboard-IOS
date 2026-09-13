@@ -161,7 +161,7 @@ struct VIPStatusView: View {
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
                     .tracking(2.5)
-                    .padding(.top, normalize(10))
+                    .padding(.top, normalize(8))
 
                 // Kazınmış rank — taşa oyulmuş çift-metin (inset derinlik).
                 engravedText(s.tierName ?? "Standard", size: 20)
@@ -171,7 +171,7 @@ struct VIPStatusView: View {
                 // sözü sessizce altında. Order'ın kendi accent'i (VIP tier rengi
                 // DEĞİL, brandGold DEĞİL). Statik, leaf-izole, tap-zone'a temassız.
                 if let d = wornDoctrine {
-                    VStack(spacing: normalizeHeight(3)) {
+                    VStack(spacing: normalizeHeight(2)) {
                         Text(AppLocale.t("vip.throne", d.title))
                             .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                             .foregroundStyle(d.accent)
@@ -193,7 +193,7 @@ struct VIPStatusView: View {
                         // rank yoksa hiç render edilmez (taht birebir korunur).
                         throneCourtStanding(d)
                     }
-                    .padding(.top, normalize(5))
+                    .padding(.top, normalize(4))
                     .padding(.horizontal, normalizeWidth(24))
                     .allowsHitTesting(false)
                 }
@@ -272,7 +272,7 @@ struct VIPStatusView: View {
                 .foregroundStyle(accent.opacity(0.8))
         }
         .padding(.horizontal, normalizeWidth(16))
-        .padding(.vertical, normalizeHeight(14))
+        .padding(.vertical, normalizeHeight(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .fill(accent.opacity(0.1))
@@ -320,7 +320,7 @@ struct VIPStatusView: View {
                     .padding(.top, normalizeHeight(2))
             }
             .padding(.horizontal, normalizeWidth(16))
-            .padding(.vertical, normalizeHeight(14))
+            .padding(.vertical, normalizeHeight(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.44))
@@ -341,13 +341,13 @@ struct VIPStatusView: View {
             if let hex = t.color, !hex.isEmpty { return Color(hex: hex) }
             return .brandPurple
         }()
-        return HStack(spacing: normalizeWidth(10)) {
+        return HStack(spacing: normalizeWidth(8)) {
             TierFrameView(tier: frameTier(t.frameMotif), size: .small) {
                 Image(systemName: "crown.fill")
                     .font(.system(size: normalize(12), weight: .black))
                     .foregroundStyle(lit ? rungColor : Color.colorTextMutedDark2)
             }
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: t.name.uppercased())
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .tracking(1)
@@ -415,7 +415,7 @@ struct VIPStatusView: View {
     private func ladderBar(_ s: VipStatusData, next: VipNextTierDTO, accent: Color) -> some View {
         let into = Double(s.pointsIntoTier ?? 0)
         let band = Double(max(1, s.pointsForNextTier ?? 1))
-        return VStack(spacing: normalizeHeight(5)) {
+        return VStack(spacing: normalizeHeight(4)) {
             HStack {
                 Text(AppLocale.t("vip.next", next.name.uppercased()))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
@@ -490,7 +490,7 @@ struct VIPStatusView: View {
             }
         }
         .padding(.horizontal, normalizeWidth(16))
-        .padding(.vertical, normalizeHeight(14))
+        .padding(.vertical, normalizeHeight(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .fill(Color.deepNavy.opacity(0.44))
@@ -522,12 +522,12 @@ struct VIPStatusView: View {
             .font(.inter(normalize(10), weight: .medium))
             .foregroundStyle(.colorTextMutedDark2.opacity(0.7))
             .multilineTextAlignment(.center)
-            .padding(.horizontal, normalizeWidth(28))
+            .padding(.horizontal, normalizeWidth(24))
             .padding(.top, normalizeHeight(4))
     }
 
     private var unavailableState: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "crown")
                 .font(.system(size: normalize(32), weight: .bold))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
@@ -628,7 +628,7 @@ private struct ThroneCourtStanding: View {
     let accent: Color
 
     var body: some View {
-        VStack(spacing: normalizeHeight(3)) {
+        VStack(spacing: normalizeHeight(2)) {
             // Kolektif içindeki yerin — GERÇEK server rank'ı (me.rank / members).
             Text(String(format: AppLocale.t("vip.court.rank"), rank, formatToShortNumber("\(members)"), peopleTitle))
                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
@@ -645,7 +645,7 @@ private struct ThroneCourtStanding: View {
                 }
                 .foregroundStyle(accent)
                 .padding(.vertical, normalize(2))
-                .padding(.horizontal, normalizeWidth(7))
+                .padding(.horizontal, normalizeWidth(6))
                 .brandChipBackground(accent: accent)
             } else if hasVanguard {
                 // Dürüst aspirasyon — Vanguard'daki isimler o statüyü kazandı.

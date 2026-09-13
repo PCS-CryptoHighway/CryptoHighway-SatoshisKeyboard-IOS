@@ -109,7 +109,7 @@ struct TierSystemTutorialView: View {
     }
 
     private var heroBlock: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "shield.lefthalf.filled")
                 .font(.system(size: normalize(60), weight: .light))
                 .foregroundStyle(
@@ -129,7 +129,7 @@ struct TierSystemTutorialView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
         }
     }
 
@@ -150,7 +150,7 @@ struct TierSystemTutorialView: View {
 
     private func tierCard(_ tier: TierExample) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            HStack(spacing: normalizeWidth(10)) {
+            HStack(spacing: normalizeWidth(8)) {
                 ZStack {
                     RoundedRectangle(cornerRadius: normalize(8))
                         .fill(tier.color.opacity(0.18))
@@ -190,7 +190,7 @@ struct TierSystemTutorialView: View {
                     .foregroundStyle(.colorTextDark.opacity(0.5))
             }
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
@@ -276,7 +276,7 @@ struct TierSystemTutorialView: View {
                         )
                 }
                 .buttonStyle(LFAPressStyle())
-                .padding(.top, normalizeHeight(10))
+                .padding(.top, normalizeHeight(8))
             }
         }
         .padding(.horizontal, normalizeWidth(16))

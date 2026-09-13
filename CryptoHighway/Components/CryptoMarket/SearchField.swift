@@ -52,7 +52,7 @@ struct PairSearchField: View {
             .foregroundStyle(.colorTextDark)
         }
         .padding(.leading, normalizeWidth(16))
-        .padding(.vertical, normalizeWidth(14))
+        .padding(.vertical, normalizeWidth(12))
         .background(.colorBlack.opacity(0.2))
         .applyConcentricity()
     }

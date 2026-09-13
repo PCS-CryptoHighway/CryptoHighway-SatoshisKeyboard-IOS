@@ -68,7 +68,7 @@ struct LFAModeSelectionView: View {
                                     .foregroundStyle(.colorTextDark.opacity(0.3))
                             }
                             .padding(.horizontal, normalizeWidth(16))
-                            .padding(.vertical, normalizeHeight(18))
+                            .padding(.vertical, normalizeHeight(16))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
                                     .fill(Color.white.opacity(0.06))

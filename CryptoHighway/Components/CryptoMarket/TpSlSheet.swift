@@ -102,7 +102,7 @@ struct TpSlSheet: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, normalizeHeight(10))
+                .padding(.top, normalizeHeight(8))
 
                 HStack {
                     // his:[YOK]
@@ -181,7 +181,7 @@ struct TpSlSheet: View {
                     .opacity(0.4)
 
                 }
-                .padding(.top, normalizeHeight(30))
+                .padding(.top, normalizeHeight(32))
 
                 // Apple 3.1.5(a) — simüle ticaret işareti.
                 Text(AppLocale.t("trade.tpsl.simNote"))

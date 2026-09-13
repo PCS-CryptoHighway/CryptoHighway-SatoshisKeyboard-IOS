@@ -52,7 +52,7 @@ struct SwitchAccountSheet: View {
                             .foregroundStyle(.colorSurfaceDark4)
                     )
                     .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(45))
+                    .padding(.top, normalizeHeight(48))
             }
             .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
             

@@ -37,7 +37,7 @@ struct ChartErrorView: View {
                     .tracking(1.2)
                     .foregroundStyle(Color.brand)
                     .padding(.horizontal, normalizeWidth(20))
-                    .padding(.vertical, normalizeHeight(9))
+                    .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
                             .fill(Color.brand.opacity(0.05))

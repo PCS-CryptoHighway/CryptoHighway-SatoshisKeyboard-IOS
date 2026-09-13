@@ -67,7 +67,7 @@ struct SignInWithButton: View {
                         .lineLimit(1)
                         .foregroundStyle(.colorBackgroundDark)
                 }
-                .padding(.horizontal, normalizeWidth(68))
+                .padding(.horizontal, normalizeWidth(64))
             }
         }
 

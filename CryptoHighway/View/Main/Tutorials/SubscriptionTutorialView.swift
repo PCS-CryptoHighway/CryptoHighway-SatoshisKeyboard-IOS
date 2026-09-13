@@ -105,7 +105,7 @@ struct SubscriptionTutorialView: View {
     }
 
     private var heroBlock: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "crown.fill")
                 .font(.system(size: normalize(60), weight: .light))
                 .foregroundStyle(
@@ -130,7 +130,7 @@ struct SubscriptionTutorialView: View {
     }
 
     private var complianceBanner: some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             Image(systemName: "checkmark.shield.fill")
                 .font(.system(size: normalize(16), weight: .semibold))
                 .foregroundStyle(Color.brandCyan)
@@ -158,8 +158,8 @@ struct SubscriptionTutorialView: View {
     }
 
     private func tierCard(_ tier: SubTier) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
-            HStack(spacing: normalizeWidth(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack(spacing: normalizeWidth(8)) {
                 ZStack {
                     Circle()
                         .fill(Color(hex: tier.color).opacity(0.2))
@@ -190,7 +190,7 @@ struct SubscriptionTutorialView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, normalizeHeight(4))
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(12))

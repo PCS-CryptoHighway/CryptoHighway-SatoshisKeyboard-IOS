@@ -161,10 +161,10 @@ private struct WelcomeCarouselView: View {
                             .animation(.easeOut(duration: 0.18), value: currentPage)
                     }
                 }
-                .padding(.bottom, normalizeHeight(18))
+                .padding(.bottom, normalizeHeight(16))
 
                 // CTA'lar
-                VStack(spacing: normalizeHeight(10)) {
+                VStack(spacing: normalizeHeight(8)) {
                     GradientButton(
                         // Hüküm süpürmesi: TR anahtarları hazırdı ama bağlı değildi —
                         // SEE PLANS abonelik hunisinin girişi TR cihazda EN kalıyordu.
@@ -191,7 +191,7 @@ private struct WelcomeCarouselView: View {
                     // yolculuğu mağazada zaten yaşıyor. `carousel.cta.plans`
                     // anahtarı tabloda kaldı (geri dönüş tek satır).
                 }
-                .padding(.bottom, normalizeHeight(36))
+                .padding(.bottom, normalizeHeight(32))
             }
         }
     }
@@ -205,7 +205,7 @@ private struct WelcomeCarouselView: View {
         title: String,
         body bodyText: String
     ) -> some View {
-        VStack(spacing: normalizeHeight(18)) {
+        VStack(spacing: normalizeHeight(16)) {
             Spacer()
 
             ZStack {
@@ -235,7 +235,7 @@ private struct WelcomeCarouselView: View {
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
                 .lineSpacing(3)
-                .padding(.horizontal, normalizeWidth(36))
+                .padding(.horizontal, normalizeWidth(32))
 
             Spacer()
         }

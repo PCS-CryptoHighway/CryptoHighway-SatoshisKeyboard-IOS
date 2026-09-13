@@ -263,7 +263,7 @@ struct ForgeAnimationOverlay: View {
             return p
         }()
 
-        VStack(spacing: normalizeHeight(3)) {
+        VStack(spacing: normalizeHeight(2)) {
             if !parts.isEmpty {
                 Text(verbatim: parts.joined(separator: "  ·  "))
                     .font(.system(size: normalize(11), weight: .heavy, design: .monospaced))
@@ -347,7 +347,7 @@ struct ForgeAnimationOverlay: View {
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.55))
                             .tracking(2)
-                            .padding(.top, normalizeHeight(14))
+                            .padding(.top, normalizeHeight(12))
                     }
                     .transition(.opacity)
                 }

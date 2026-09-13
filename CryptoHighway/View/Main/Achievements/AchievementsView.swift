@@ -23,9 +23,9 @@ struct AchievementsView: View {
     @State private var selectedCategory: AchievementCategory? = nil
 
     private let columns: [GridItem] = [
-        GridItem(.flexible(), spacing: 10),
-        GridItem(.flexible(), spacing: 10),
-        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 8),
+        GridItem(.flexible(), spacing: 8),
+        GridItem(.flexible(), spacing: 8),
     ]
 
     // Başarı ekranı girişinde tek-atış reveal state (repeatForever YOK).
@@ -219,7 +219,7 @@ struct AchievementsView: View {
                 .font(.inter(normalize(11), weight: isActive ? .black : .semibold))
                 .foregroundStyle(isActive ? .colorBackgroundDark : Color.brandPurple)
                 .padding(.horizontal, normalizeWidth(12))
-                .padding(.vertical, normalizeHeight(7))
+                .padding(.vertical, normalizeHeight(6))
                 .background(
                     Capsule()
                         .fill(isActive ? Color.brandPurple : Color.brandPurple.opacity(0.12))
@@ -245,7 +245,7 @@ struct AchievementsView: View {
             }
             .foregroundStyle(isActive ? .colorBackgroundDark : Color(hex: cat.color))
             .padding(.horizontal, normalizeWidth(12))
-            .padding(.vertical, normalizeHeight(7))
+            .padding(.vertical, normalizeHeight(6))
             .background(
                 Capsule()
                     .fill(isActive ? Color(hex: cat.color) : Color(hex: cat.color).opacity(0.12))
@@ -262,7 +262,7 @@ struct AchievementsView: View {
     }
 
     private var achievementsGrid: some View {
-        LazyVGrid(columns: columns, spacing: normalizeHeight(10)) {
+        LazyVGrid(columns: columns, spacing: normalizeHeight(8)) {
             ForEach(filtered) { ach in
                 badgeCard(ach)
             }
@@ -354,7 +354,7 @@ struct AchievementsView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(8))
         .padding(.horizontal, normalizeWidth(6))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))

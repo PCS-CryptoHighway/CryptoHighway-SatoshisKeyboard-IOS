@@ -36,7 +36,7 @@ struct OrdersCard: View {
                 Text("\(leverage)x \(side)")
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(sideColor)
-                    .padding(.vertical, normalizeHeight(3.5))
+                    .padding(.vertical, normalizeHeight(4))
                     .padding(.horizontal, normalizeWidth(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
@@ -47,7 +47,7 @@ struct OrdersCard: View {
                 Text("SIM")
                     .font(.inter(normalize(9), weight: .bold))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .padding(.vertical, normalizeHeight(3))
+                    .padding(.vertical, normalizeHeight(2))
                     .padding(.horizontal, normalizeWidth(6))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))

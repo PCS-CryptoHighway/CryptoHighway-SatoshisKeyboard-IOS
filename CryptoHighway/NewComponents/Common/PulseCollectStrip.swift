@@ -51,7 +51,7 @@ struct PulseCollectStrip: View {
                         .font(.system(size: normalize(10), weight: .bold))
                         .foregroundStyle(accent(for: kind).opacity(0.6))
                 }
-                .padding(.horizontal, normalizeWidth(14))
+                .padding(.horizontal, normalizeWidth(12))
                 .frame(height: normalizeHeight(28))
                 .contentShape(Rectangle())
             }

@@ -119,7 +119,7 @@ struct SubscriptionCompareStrip: View {
                                 .frame(maxWidth: .infinity)
                         }
                     }
-                    .padding(.vertical, normalizeHeight(7))
+                    .padding(.vertical, normalizeHeight(6))
                     .background(
                         rowIndex.isMultiple(of: 2)
                             ? Color.white.opacity(0.03)
@@ -127,7 +127,7 @@ struct SubscriptionCompareStrip: View {
                     )
                 }
             }
-            .padding(.horizontal, normalizeWidth(10))
+            .padding(.horizontal, normalizeWidth(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.white.opacity(0.03))

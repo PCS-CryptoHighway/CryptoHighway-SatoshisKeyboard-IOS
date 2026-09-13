@@ -31,6 +31,11 @@ oyuncunun gördüğü her kutu, kart, hap ve rozet aynı dilden mi geliyor?
   K2  KUYRUK ADLANDIRILIR. `KUYRUK_ESIGI`den az kullanılan her değer tek tek
       SAYILIR ve çıktıda ADIYLA görünür — bir kez kullanılan bir yarıçap ya
       bir kararın ya bir kazanın izidir; ikisi de görünmelidir.
+  K4  RİTİM ALFABESİ BÜYÜMEZ. Dikey/yatay boşluk (`padding` · `spacing`)
+      için ayrı değer sayısı `RITIM_TABAN`ı aşamaz.
+      ÖLÇÜLDÜ 2026-09-14: **64 ayrı değer · 4221 kullanım** → ölçek
+      uygulandı (0·2·4·6·8·12·16·20·24·32·40·48·64) → **13**.
+      En büyük taşımalar: 10→8 ×305 · 14→12 ×241 · 3→2 ×107 · 28→24 ×75.
   K3  ÖLÇEKLENMEMİŞ YARIÇAP SAYILIR. `cornerRadius: 12` (normalize'sız)
       küçük ekranda oransız kalır; sayısı `OLCEKSIZ_TABAN`ı aşamaz.
 
@@ -70,6 +75,7 @@ TABAN_DOSYASI = Path(__file__).resolve().parent / "kap_dili_taban.txt"
 
 KUYRUK_ESIGI = 5       # bundan az kullanılan değer "kuyruk"tur, adıyla sayılır
 OLCEKSIZ_TABAN = 48    # ÖLÇÜLDÜ (2026-09-14): normalize'sız yazım sayısı
+RITIM_TABAN = 13       # ÖLÇÜLDÜ: ölçek uygulandıktan sonra (64 idi)
 
 DESENLER = [
     re.compile(r"cornerRadius:\s*normalize\((\d+(?:\.\d+)?)\)"),
@@ -113,6 +119,30 @@ def say(kokler: list[Path]) -> tuple[Counter, dict, int, int]:
     return deger, dosya, toplam, olceksiz
 
 
+RITIM_DESEN = [
+    re.compile(r"\.padding\(\s*normalize(?:Width|Height)?\((\d+(?:\.\d+)?)\)"),
+    re.compile(r"\.padding\(\.\w+,\s*normalize(?:Width|Height)?\((\d+(?:\.\d+)?)\)"),
+    re.compile(r"spacing:\s*normalize(?:Width|Height)?\((\d+(?:\.\d+)?)\)"),
+    re.compile(r"\.padding\(\s*(\d+(?:\.\d+)?)\s*\)"),
+    re.compile(r"\.padding\(\.\w+,\s*(\d+(?:\.\d+)?)\s*\)"),
+    re.compile(r"spacing:\s*(\d+(?:\.\d+)?)\s*[,)]"),
+]
+
+
+def ritim_say() -> Counter:
+    """Boşluk alfabesi — `padding` + `spacing`."""
+    d: Counter = Counter()
+    for p in sorted(KAYNAK.rglob("*.swift")):
+        try:
+            t = suz(p.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            continue
+        for desen in RITIM_DESEN:
+            for g in desen.findall(t):
+                d[float(g)] += 1
+    return d
+
+
 def main() -> int:
     rapor = "--rapor" in sys.argv
 
@@ -154,6 +184,9 @@ def main() -> int:
     print(f"   kanonik `cardStyle` çağrısı: {cardstyle}  ·  elle çizilen: {toplam}")
     print(f"   ölçeklenmemiş (normalize'sız): {olceksiz} (taban {OLCEKSIZ_TABAN})")
     print(f"   çıpa görüldü: {sorted(c_deger)} ✓")
+    ritim = ritim_say()
+    print(f"   RİTİM: {sum(ritim.values())} boşluk · **{len(ritim)} AYRI DEĞER** "
+          f"(taban {RITIM_TABAN})")
     print("   ⚠ BU NÖBET YARIÇAPI SAYAR — dolgu ve zemin ÖLÇÜLMEZ. Kap dilinin")
     print("     üç ayağı var, bu araç birini tutuyor. Ve bir yarıçapın DOĞRU")
     print("     olduğunu söylemez; yalnız ALFABENİN kaç harfi olduğunu sayar.")
@@ -180,6 +213,11 @@ def main() -> int:
         kirmizi = True
     elif len(deger) < taban:
         print(f"🟢 K1 MANDAL SIKILABİLİR: {len(deger)} < taban {taban}")
+    if len(ritim) > RITIM_TABAN:
+        print(f"🔴 K4 RİTİM ALFABESİ BÜYÜDÜ: {len(ritim)} > {RITIM_TABAN}")
+        kirmizi = True
+    elif len(ritim) < RITIM_TABAN:
+        print(f"🟢 K4 MANDAL SIKILABİLİR: {len(ritim)} < {RITIM_TABAN}")
     if olceksiz > OLCEKSIZ_TABAN:
         print(f"🔴 K3 ÖLÇEKLENMEMİŞ YARIÇAP ARTTI: {olceksiz} > {OLCEKSIZ_TABAN}")
         kirmizi = True

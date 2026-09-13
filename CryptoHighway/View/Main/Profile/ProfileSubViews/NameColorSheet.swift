@@ -71,7 +71,7 @@ struct NameColorSheet: View {
         ZStack {
             Color.colorBackgroundDark.ignoresSafeArea()
 
-            VStack(spacing: normalizeHeight(18)) {
+            VStack(spacing: normalizeHeight(16)) {
                 HStack {
                     Text(LocalizedStringKey("namecolor.title"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
@@ -85,14 +85,14 @@ struct NameColorSheet: View {
                             .foregroundStyle(.colorTextDark.opacity(0.4))
                     }
                 }
-                .padding(.horizontal, normalizeWidth(18))
-                .padding(.top, normalizeHeight(18))
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(16))
 
                 Text(LocalizedStringKey("namecolor.body"))
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, normalizeWidth(28))
+                    .padding(.horizontal, normalizeWidth(24))
 
                 if let katalog = vm.catalog {
                     let secili = katalog.nameColor.current
@@ -126,14 +126,14 @@ struct NameColorSheet: View {
                                             .tracking(1)
                                     }
                                     .frame(maxWidth: .infinity)
-                                    .padding(.vertical, normalizeHeight(10))
+                                    .padding(.vertical, normalizeHeight(8))
                                 }
                                 .buttonStyle(LFAPressStyle())
                                 .disabled(vm.isPurchasing || anahtar == secili)
                             }
                         }
                     }
-                    .padding(.horizontal, normalizeWidth(18))
+                    .padding(.horizontal, normalizeWidth(16))
 
                     HStack(spacing: normalizeWidth(6)) {
                         // Fiyat SUNUCUDAN — sabit yazılmaz.
@@ -170,7 +170,7 @@ struct NameColorSheet: View {
                     // MAKBUZ — sunucunun "senden şu kadar aldım" cevabı.
                     // `spentGold` bu güne kadar YAZILIP hiç okunmuyordu.
                     if let harcanan = vm.sonHarcananAltin {
-                        VStack(spacing: normalizeHeight(3)) {
+                        VStack(spacing: normalizeHeight(2)) {
                             HStack(spacing: normalizeWidth(6)) {
                                 Image(systemName: "checkmark.seal.fill")
                                     .font(.system(size: normalize(12), weight: .semibold))
@@ -204,7 +204,7 @@ struct NameColorSheet: View {
                     Text(hata)
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(.colorError)
-                        .padding(.horizontal, normalizeWidth(18))
+                        .padding(.horizontal, normalizeWidth(16))
                 }
 
                 Spacer(minLength: 0)

@@ -32,7 +32,7 @@ struct AppleAndGoogleSquare: View {
     var appleAction: () -> Void = { }
     var googleAction: () -> Void = { }
     var body: some View {
-        HStack(spacing: normalizeWidth(27)) {
+        HStack(spacing: normalizeWidth(24)) {
             SquareButton(iconName: "apple-dark") { appleAction() }
             SquareButton(iconName: "google") { googleAction() }
         }

@@ -772,7 +772,7 @@ struct LFAOmegatsuResultHost: View {
                             .font(.inter(normalize(10), weight: .medium))
                             .foregroundStyle(.colorTextDark.opacity(0.6))
                     }
-                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(8))
                     .background(
                         Capsule()
@@ -871,8 +871,8 @@ struct LFAOmegatsuResultHost: View {
                             .foregroundStyle(chainTitleAccent)
                             .tracking(3)
                             .shadow(color: chainTitleAccent.opacity(0.8), radius: normalize(9))
-                            .padding(.horizontal, normalizeWidth(10))
-                            .padding(.vertical, normalizeHeight(3))
+                            .padding(.horizontal, normalizeWidth(8))
+                            .padding(.vertical, normalizeHeight(2))
                             .background(
                                 Capsule().strokeBorder(chainTitleAccent.opacity(0.55), lineWidth: 1)
                             )
@@ -887,15 +887,15 @@ struct LFAOmegatsuResultHost: View {
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(chainTitleAccent)
                             .tracking(2)
-                            .padding(.horizontal, normalizeWidth(9))
-                            .padding(.vertical, normalizeHeight(3))
+                            .padding(.horizontal, normalizeWidth(8))
+                            .padding(.vertical, normalizeHeight(2))
                             .background(
                                 Capsule().fill(chainTitleAccent.opacity(0.14))
                                     .overlay(Capsule().strokeBorder(chainTitleAccent.opacity(0.45), lineWidth: 0.8))
                             )
                             .shadow(color: chainTitleAccent.opacity(0.5), radius: normalize(6))
                             .transition(.scale(scale: 1.25).combined(with: .opacity))
-                            .padding(.top, normalizeHeight(3))
+                            .padding(.top, normalizeHeight(2))
                     }
                     // MARK: 🥇 TME — OTURUŞ SONU ADLANDIRMASI + DURUŞ ŞERİDİ
                     //
@@ -919,7 +919,7 @@ struct LFAOmegatsuResultHost: View {
                     // işaretler ve aynı gün bir daha konuşmaz. *"Teselli tekrar
                     // edilirse teselli olmaz"* kuralının kardeşi.
                     if titleStampVisible, tmeAdlandirmaGorunur {
-                        VStack(spacing: normalizeHeight(3)) {
+                        VStack(spacing: normalizeHeight(2)) {
                             // 🔴 DURUŞ ŞERİDİ — `standRun` RAKAM OLARAK BASILMAZ
                             // (§7), daima ŞEKİL. `lifetime == 0` iken şerit HİÇ
                             // doğmaz: kalıcı karanlık bir pip ayna değil,
@@ -953,8 +953,8 @@ struct LFAOmegatsuResultHost: View {
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        .padding(.top, normalizeHeight(5))
-                        .padding(.horizontal, normalizeWidth(10))
+                        .padding(.top, normalizeHeight(4))
+                        .padding(.horizontal, normalizeWidth(8))
                         .onAppear { tmeGorulenGun = tmeGunKey }
                     }
                 }
@@ -1003,7 +1003,7 @@ struct LFAOmegatsuResultHost: View {
                             )
                         }
 
-                        VStack(alignment: .leading, spacing: 3) {
+                        VStack(alignment: .leading, spacing: 2) {
                             Text(formatItemName(drop.itemName, level: drop.level))
                                 .font(.inter(normalize(13), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
@@ -1015,9 +1015,9 @@ struct LFAOmegatsuResultHost: View {
 
                         Spacer(minLength: 0)
                     }
-                    .padding(.vertical, normalizeHeight(10))
-                    .padding(.leading, normalizeWidth(14))
-                    .padding(.trailing, normalizeWidth(14))
+                    .padding(.vertical, normalizeHeight(8))
+                    .padding(.leading, normalizeWidth(12))
+                    .padding(.trailing, normalizeWidth(12))
                     .frame(maxWidth: .infinity)
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
@@ -1084,7 +1084,7 @@ struct LFAOmegatsuResultHost: View {
                 .shadow(color: tierAccent.opacity(0.18), radius: 40, y: 8)
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 4)
         )
-        .padding(.horizontal, normalizeWidth(28))
+        .padding(.horizontal, normalizeWidth(24))
         // 2026-06-11 — Önceki "pass-through" kararı revize. Modal artık tap'i
         // alır, completeDismiss() tetiklenir. Sonraki tap'ler normal şekilde
         // altındaki LFA tap zone'a düşer (Blade & Soul animation cancel).
@@ -1105,7 +1105,7 @@ struct LFAOmegatsuResultHost: View {
             rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""
         )?.accent ?? cyan
 
-        return VStack(spacing: normalizeHeight(10)) {
+        return VStack(spacing: normalizeHeight(8)) {
             // V8 (2026-08-17) — "◇ TRY AGAIN ◇" bir TALİMATTI; referans/24 §3.3'ün
             // adını koyduğu hata: ürünü anlatır ("şu düğmeye bas"), mekanizmayı
             // anlatmaz. "THAT WAS ONE" olan şeyi İSİMLENDİRİR — bir zincir kapandı.
@@ -1136,7 +1136,7 @@ struct LFAOmegatsuResultHost: View {
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
                 .opacity(tryAgainHeroOpacity)
 
             // Chain count counter — UI tek source of truth (Plan §42.11).
@@ -1147,7 +1147,7 @@ struct LFAOmegatsuResultHost: View {
             // koşulu — sayaç/mekanik hesabına sıfır dokunuş; veri gelince
             // contentTransition ile zaten dolar.
             if resolvedChainCount() > 0 {
-                HStack(spacing: normalizeWidth(5)) {
+                HStack(spacing: normalizeWidth(4)) {
                     Image(systemName: "link")
                         .font(.system(size: normalize(9), weight: .bold))
                         .foregroundStyle(cyan.opacity(0.75))
@@ -1157,7 +1157,7 @@ struct LFAOmegatsuResultHost: View {
                         .tracking(1)
                         .contentTransition(.numericText())
                 }
-                .padding(.horizontal, normalizeWidth(10))
+                .padding(.horizontal, normalizeWidth(8))
                 .padding(.vertical, normalizeHeight(4))
                 .background(
                     Capsule()

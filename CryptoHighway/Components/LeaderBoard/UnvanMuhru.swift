@@ -123,7 +123,7 @@ struct UnvanMuhruKapsulu: View {
         }
         .foregroundStyle(kazanilmis ? UnvanMuhruDili.kazanilmisMurekkep : UnvanMuhruDili.notrMurekkep)
         .padding(.horizontal, normalizeWidth(4))
-        .padding(.vertical, 1.5)
+        .padding(.vertical, 2)
         .background(
             Capsule().fill(kazanilmis ? UnvanMuhruDili.kazanilmisDolgu : UnvanMuhruDili.notrDolgu)
         )

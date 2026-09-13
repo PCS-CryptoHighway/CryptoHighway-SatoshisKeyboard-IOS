@@ -189,7 +189,7 @@ struct WorldChatView: View {
                 .disabled(vm.taslak.trimmingCharacters(in: .whitespaces).isEmpty || !vm.bagli)
             }
             .padding(.horizontal, normalizeWidth(12))
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalizeWidth(8))
                     .fill(Color.colorSurfaceDark)

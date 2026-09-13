@@ -45,7 +45,7 @@ struct IdentityClaimSheet: View {
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
                 .tracking(2.5)
-                .padding(.top, normalizeHeight(26))
+                .padding(.top, normalizeHeight(24))
 
             Text(LocalizedStringKey(isFirstNaming ? "identity.claim.title" : "identity.rename.title"))
                 .font(.inter(normalize(20), weight: .bold))
@@ -60,7 +60,7 @@ struct IdentityClaimSheet: View {
                     .foregroundStyle(.colorTextDark.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(8))
-                    .padding(.horizontal, normalizeWidth(28))
+                    .padding(.horizontal, normalizeWidth(24))
             } else if !renameCostText.isEmpty {
                 // Bedel SUNUCUDAN — istemci fiyat uydurmaz.
                 // Ç — ÜCRETLİ YÜZEYDE ÇEVİRİ SIZINTISI: bedel başlığı ham
@@ -83,11 +83,11 @@ struct IdentityClaimSheet: View {
                 .focused($fieldFocused)
                 .multilineTextAlignment(.center)
                 .font(.system(size: normalize(20), weight: .bold, design: .monospaced))
-                .padding(normalize(14))
+                .padding(normalize(12))
                 .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.colorBlack.opacity(0.25)))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(20))
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
                 .onChange(of: username) { _, _ in
                     // Bayat karar taşınmasın (D-10 dersi): her düzenleme
                     // Available/Taken kararını sıfırlar.
@@ -127,7 +127,7 @@ struct IdentityClaimSheet: View {
             ) {
                 submit()
             }
-            .padding(.top, normalizeHeight(18))
+            .padding(.top, normalizeHeight(16))
             .padding(.horizontal, normalizeWidth(20))
             .disabled(!canSubmit)
 
@@ -136,7 +136,7 @@ struct IdentityClaimSheet: View {
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
                     .multilineTextAlignment(.center)
-                    .padding(.top, normalizeHeight(10))
+                    .padding(.top, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(32))
             }
 
@@ -190,7 +190,7 @@ struct IdentityClaimSheet: View {
     private func sealedSeal(_ name: String) -> some View {
         ZStack {
             Color.colorBlack.opacity(0.72).ignoresSafeArea()
-            VStack(spacing: normalizeHeight(10)) {
+            VStack(spacing: normalizeHeight(8)) {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: normalize(40), weight: .bold))
                     .foregroundStyle(Color.brandAmber)
@@ -205,7 +205,7 @@ struct IdentityClaimSheet: View {
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, normalizeWidth(28))
+                    .padding(.horizontal, normalizeWidth(24))
             }
         }
         .transition(.opacity)

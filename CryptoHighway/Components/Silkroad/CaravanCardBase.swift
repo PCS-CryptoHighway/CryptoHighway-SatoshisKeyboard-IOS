@@ -31,12 +31,12 @@ struct CaravanCardBase<Content: View, BackgroundLayer: View>: View {
 
             VStack(spacing: 0) {
                 content
-                    .padding(.top, normalizeHeight(14))
+                    .padding(.top, normalizeHeight(12))
 
                 Text("\(price) \(currency)")
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark)
-                    .padding(.top, normalizeHeight(11))
+                    .padding(.top, normalizeHeight(12))
 
                 Text("BUY")
                     .font(.inter(normalize(10), weight: .bold))
@@ -49,12 +49,12 @@ struct CaravanCardBase<Content: View, BackgroundLayer: View>: View {
                             endPoint: .trailing
                         )
                     )
-                    .padding(.horizontal, normalizeWidth(10))
+                    .padding(.horizontal, normalizeWidth(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(4))
                             .foregroundStyle(.colorSurfaceDark)
                     )
-                    .padding(.bottom, normalizeHeight(9))
+                    .padding(.bottom, normalizeHeight(8))
             }
         }
         .frame(width: normalizeWidth(86), height: height)

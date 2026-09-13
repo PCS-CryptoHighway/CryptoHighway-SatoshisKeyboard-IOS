@@ -172,7 +172,7 @@ struct Onboarding: View {
             .font(.inter(14, weight: .medium))
             .foregroundStyle(.colorTextDark.opacity(0.9))
             .multilineTextAlignment(.center)
-            .padding(.horizontal, normalizeWidth(28))
+            .padding(.horizontal, normalizeWidth(24))
             .fixedSize(horizontal: false, vertical: true)
 
             // Konumlama cümlesi (§4.5 ADIM 2 kararı) + SIMULATED çerçevesi.
@@ -182,7 +182,7 @@ struct Onboarding: View {
                 .font(.inter(13, weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.55))
                 .multilineTextAlignment(.center)
-                .padding(.horizontal, normalizeWidth(28))
+                .padding(.horizontal, normalizeWidth(24))
                 .fixedSize(horizontal: false, vertical: true)
 
             Spacer()
@@ -221,13 +221,13 @@ struct Onboarding: View {
                     .foregroundStyle(Color.brandCyan)
             }
 
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 onboardingPoint(icon: "hand.tap.fill", color: Color.brandCyanHex, text: "Tap & swipe to build your combo")
                 onboardingPoint(icon: "bolt.trianglebadge.exclamationmark.fill", color: Color.brandAmberHex, text: "Chain into Ultimate, then Omegatsu")
                 onboardingPoint(icon: "star.fill", color: Color.brandGoldHex, text: "Complete an Omegatsu — earn rewards")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, normalizeWidth(28))
+            .padding(.horizontal, normalizeWidth(24))
 
             Spacer()
         }
@@ -265,13 +265,13 @@ struct Onboarding: View {
                     .foregroundStyle(Color.tierAncient)
             }
 
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 onboardingPoint(icon: "calendar", color: Color.tierAncientHex, text: "Show up every day to keep the flame")
                 onboardingPoint(icon: "chart.line.uptrend.xyaxis", color: Color.brandCyanHex, text: "Streak multiplies your combo — bigger combos, richer Omegatsu drops")
                 onboardingPoint(icon: "exclamationmark.triangle.fill", color: Color.brandRedHex, text: "Miss a day — back to day one. Discipline matters.")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, normalizeWidth(28))
+            .padding(.horizontal, normalizeWidth(24))
 
             Spacer()
         }
@@ -311,14 +311,14 @@ struct Onboarding: View {
                     .foregroundStyle(Color.tierAncient)
             }
 
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 // i18n:[K] — TIER MERDİVENİ: dördü de F3.1 [K] listesinde.
                 onboardingPoint(icon: "arrow.up.circle.fill", color: Color.tierAncientHex, text: "Standard → Paragon → Ancient → Primal Ancient")
                 onboardingPoint(icon: "checkmark.seal.fill", color: Color.brandCyanHex, text: "Always a 100% guaranteed path with max resources")
                 onboardingPoint(icon: "percent", color: Color.brandBlueHex, text: "Probability shown before you commit — no surprises")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, normalizeWidth(28))
+            .padding(.horizontal, normalizeWidth(24))
 
             Spacer()
         }
@@ -385,7 +385,7 @@ struct Onboarding: View {
             case .tetsu:   return "hammer.fill"     // örs
             }
         }()
-        return HStack(spacing: normalizeWidth(14)) {
+        return HStack(spacing: normalizeWidth(12)) {
             ZStack {
                 Circle()
                     .fill(RadialGradient(colors: [set.accent.opacity(0.35), .clear], center: .center, startRadius: 0, endRadius: normalize(26)))
@@ -396,7 +396,7 @@ struct Onboarding: View {
             }
             .frame(width: normalize(50), height: normalize(50))
 
-            VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(set.title)
                     .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                     .foregroundStyle(set.accent)
@@ -423,7 +423,7 @@ struct Onboarding: View {
             .padding(.vertical, normalizeHeight(4))
             .background(Capsule().strokeBorder(set.accent.opacity(0.4), lineWidth: 1))
         }
-        .padding(normalizeWidth(14))
+        .padding(normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(16), style: .continuous)
                 .fill(LinearGradient(colors: [c.mid.opacity(0.95), c.bottom.opacity(0.75)], startPoint: .leading, endPoint: .trailing))

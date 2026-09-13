@@ -75,7 +75,7 @@ struct QuantumForgeView: View {
                             )
                         )
 
-                        VStack(spacing: normalizeHeight(28)) {
+                        VStack(spacing: normalizeHeight(24)) {
                             // Hero — concentric rings + flame icon + monospaced title.
                             heroSection
                                 .padding(.top, normalizeHeight(20))
@@ -95,7 +95,7 @@ struct QuantumForgeView: View {
                             // Tutorial + Full Path Cost — ikiz text-link'ler.
                             // Full path cost: 0 → Primal toplam fiyat şeffaflığı
                             // (kumar-değil kanıtı + oyuncu güveni, MONEY IN).
-                            HStack(spacing: normalizeWidth(14)) {
+                            HStack(spacing: normalizeWidth(12)) {
                                 Button {
                                     hapticFeedback()
                                     showForgeTutorial = true
@@ -453,8 +453,8 @@ struct QuantumForgeView: View {
                 }
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.white)
-                .padding(.horizontal, normalizeWidth(28))
-                .padding(.vertical, normalizeHeight(14))
+                .padding(.horizontal, normalizeWidth(24))
+                .padding(.vertical, normalizeHeight(12))
                 .background(
                     LinearGradient(
                         colors: [Color.brandCyan, Color.brandBlue],
@@ -593,7 +593,7 @@ struct QuantumForgeView: View {
     // visual closure of the upgrade path; no resource sink possible.
 
     private var primalMaxSection: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "crown.fill")
                     .font(.system(size: normalize(16), weight: .bold))
@@ -680,7 +680,7 @@ struct QuantumForgeView: View {
             // Eski 7-row stacked layout küçük ekranlarda dağınık + GUARANTEED
             // capsule overflow oluşturuyordu (user: "olcekleri gorsel olarak
             // iyi degil"). Aynı bilgiyi daha net, daha kompakt veriyor.
-            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 // Row 1 — SUCCESS RATE label (left) + bonus chips (right)
                 HStack(spacing: normalizeWidth(6)) {
                     Text(LocalizedStringKey("forge.label.successRate"))
@@ -709,7 +709,7 @@ struct QuantumForgeView: View {
                     // satın aldığı an (MONEY IN'e en yakın forge duygusu)
                     // one-shot spring + successPop ile mühürlenir.
                     if vm.effectiveChance >= 100 {
-                        HStack(spacing: 3) {
+                        HStack(spacing: 2) {
                             Image(systemName: "checkmark.seal.fill")
                                 .font(.system(size: normalize(11), weight: .bold))
                             Text(LocalizedStringKey("forge.label.guaranteed"))
@@ -835,7 +835,7 @@ struct QuantumForgeView: View {
     // MARK: - Sacrifice Section
 
     private func sacrificeSection(preview: RefinementPreviewResponse) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(LocalizedStringKey("forge.label.material"))
                 .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
@@ -1025,7 +1025,7 @@ struct QuantumForgeView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .tracking(1)
 
-            HStack(spacing: normalizeWidth(10)) {
+            HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: vm.isRefineMasterExempt ? "checkmark.circle.fill" : (vm.refineMasterSufficient ? "checkmark.circle.fill" : "xmark.circle.fill"))
                     .font(.system(size: normalize(20)))
                     .foregroundStyle(vm.isRefineMasterExempt || vm.refineMasterSufficient ? Color.brandCyan : Color.brandRed)
@@ -1147,7 +1147,7 @@ struct QuantumForgeView: View {
                         .font(.inter(normalize(11), weight: .semibold))
                 }
                 .foregroundStyle(.colorTextDark.opacity(0.55))
-                .padding(.horizontal, normalizeWidth(10))
+                .padding(.horizontal, normalizeWidth(8))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -1186,7 +1186,7 @@ struct QuantumForgeView: View {
                         .foregroundStyle(.colorTextDark.opacity(0.45))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, normalizeWidth(28))
+                        .padding(.horizontal, normalizeWidth(24))
 
                     Text(LocalizedStringKey("forge.empty.items.how"))
                         .font(.inter(normalize(11), weight: .regular))
@@ -1255,7 +1255,7 @@ struct QuantumForgeView: View {
                             .foregroundStyle(.colorTextDark.opacity(0.5))
                             .multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, normalizeWidth(28))
+                            .padding(.horizontal, normalizeWidth(24))
                     }
 
                     if vm.isCopyScrollAllowed && vm.copyScrollCount > 0 && !vm.useCopyScroll {
@@ -1274,8 +1274,8 @@ struct QuantumForgeView: View {
                                     .tracking(0.5)
                             }
                             .foregroundStyle(.colorBackgroundDark)
-                            .padding(.horizontal, normalizeWidth(14))
-                            .padding(.vertical, normalizeHeight(10))
+                            .padding(.horizontal, normalizeWidth(12))
+                            .padding(.vertical, normalizeHeight(8))
                             .background(
                                 Capsule()
                                     .fill(Color.brandCyan)
@@ -1305,7 +1305,7 @@ struct QuantumForgeView: View {
                             }
                             .buttonStyle(LFAPressStyle())
                         }
-                        .padding(.horizontal, normalizeWidth(28))
+                        .padding(.horizontal, normalizeWidth(24))
                     }
 
                     Spacer()
@@ -1324,14 +1324,14 @@ struct QuantumForgeView: View {
                                 HStack(spacing: normalizeWidth(12)) {
                                     itemRow(item: candidate)
 
-                                    VStack(alignment: .trailing, spacing: 3) {
+                                    VStack(alignment: .trailing, spacing: 2) {
                                         if isEqualLevel {
                                             // Equal-level → +50% bonus chip
                                             Text("+50%")
                                                 .font(.inter(normalize(10), weight: .black))
                                                 .foregroundStyle(Color.brandGold)
                                                 .padding(.horizontal, 6)
-                                                .padding(.vertical, 3)
+                                                .padding(.vertical, 2)
                                                 .brandChipBackground(accent: Color.brandGold)
                                         } else {
                                             // Tier-floor → no bonus, but valid.
@@ -1340,7 +1340,7 @@ struct QuantumForgeView: View {
                                                 .foregroundStyle(Color.brandMuted)
                                                 .tracking(0.5)
                                                 .padding(.horizontal, 6)
-                                                .padding(.vertical, 3)
+                                                .padding(.vertical, 2)
                                                 .brandChipBackground(accent: Color.brandMuted)
                                         }
 
@@ -1352,7 +1352,7 @@ struct QuantumForgeView: View {
                                                 .font(.inter(normalize(8), weight: .black))
                                                 .foregroundStyle(Color.tierAncient)
                                                 .tracking(0.5)
-                                                .padding(.horizontal, 5)
+                                                .padding(.horizontal, 4)
                                                 .padding(.vertical, 2)
                                                 .brandChipBackground(accent: Color.tierAncient)
                                         }

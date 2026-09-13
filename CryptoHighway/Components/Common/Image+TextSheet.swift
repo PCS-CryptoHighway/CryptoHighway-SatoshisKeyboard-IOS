@@ -80,7 +80,7 @@ struct Image_TextSheet: View {
                 Rectangle()
                     .fill(accentColor)
                     .frame(width: hairlineWidth, height: 1)
-                    .padding(.top, normalizeHeight(14))
+                    .padding(.top, normalizeHeight(12))
                     .opacity(0.55)
             }
             .scaleEffect(contentScale)

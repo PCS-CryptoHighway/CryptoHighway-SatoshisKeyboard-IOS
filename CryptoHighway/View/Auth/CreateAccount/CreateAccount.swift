@@ -101,7 +101,7 @@ struct CreateAccount: View {
                         keyboard: .emailAddress,
                         submit: .continue
                     )
-                    .padding(.top, normalizeHeight(28))
+                    .padding(.top, normalizeHeight(24))
                     // T0-8b — kapı cevabı BURADA, huninin İLK adımında çizilir.
                     // Canlı vaka: kayıtlı e-posta kod aldı, 5 ekran doldurdu ve
                     // EN SON adımda "zaten kullanımda" çıkmazına düştü. Artık
@@ -155,7 +155,7 @@ struct CreateAccount: View {
                     }
 
                     orText()
-                        .padding(.top, normalizeHeight(36))
+                        .padding(.top, normalizeHeight(32))
                     
                     // ═══ GEREK-0014 — SAĞLAYICI EŞİTLİĞİ · İKİZ YÜZEY ═══
                     // Eşitliğin ölçüldüğü ikinci canlı yüzey; kardeşi
@@ -208,7 +208,7 @@ struct CreateAccount: View {
                         }
                         .disabled(authVM.isLoading)
                     }
-                    .padding(.top, normalizeHeight(36))
+                    .padding(.top, normalizeHeight(32))
 
                     Spacer()
 
@@ -238,7 +238,7 @@ struct CreateAccount: View {
                         )
                     }
                     .disabled(!canSubmit || authVM.isLoading)   // 15.2 · sahte-devre-dışı (renkle) değil GERÇEK devre dışı
-                    .padding(.top, normalizeHeight(66))
+                    .padding(.top, normalizeHeight(64))
                     .disabled(!canSubmit)
 
 

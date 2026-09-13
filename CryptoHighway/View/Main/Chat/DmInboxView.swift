@@ -75,8 +75,8 @@ struct DmInboxView: View {
             vm.markRead(peerId: t.peerId)
             router.pushDirectMessage(peerId: t.peerId, peerUsername: t.displayName)
         } label: {
-            HStack(spacing: normalizeWidth(10)) {
-                VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+            HStack(spacing: normalizeWidth(8)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(verbatim: "@\(t.displayName)")
                         .font(.inter(normalize(14), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
@@ -92,13 +92,13 @@ struct DmInboxView: View {
                     Text(verbatim: "\(min(t.okunmamis, 99))")
                         .font(.inter(normalize(10), weight: .semibold).monospacedDigit())
                         .foregroundStyle(.colorTabBar)
-                        .padding(.horizontal, normalizeWidth(7))
-                        .padding(.vertical, normalizeHeight(3))
+                        .padding(.horizontal, normalizeWidth(6))
+                        .padding(.vertical, normalizeHeight(2))
                         .background(Capsule().fill(Color.colorPrimary2))
                 }
             }
             .padding(.horizontal, normalizeWidth(12))
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.vertical, normalizeHeight(8))
             .background(
                 RoundedRectangle(cornerRadius: normalizeWidth(8))
                     .fill(Color.colorBlack.opacity(0.2))

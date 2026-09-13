@@ -46,7 +46,7 @@ struct StreakTutorialSheet: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: normalizeHeight(28)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(24)) {
                 header
 
                 // Core mechanic — what is streak?
@@ -207,7 +207,7 @@ struct StreakTutorialSheet: View {
     }
 
     private func section(title: String, bullets: [(Marker, String)]) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(title)   // .uppercased() YOK: Swift "i"yi "I" yapar, "İ" yapmaz
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
@@ -216,7 +216,7 @@ struct StreakTutorialSheet: View {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 ForEach(bullets.indices, id: \.self) { idx in
                     let (marker, text) = bullets[idx]
-                    HStack(alignment: .top, spacing: normalizeWidth(10)) {
+                    HStack(alignment: .top, spacing: normalizeWidth(8)) {
                         markerView(marker)
                             .frame(width: normalize(14), alignment: .leading)
                         Text(text)
@@ -227,7 +227,7 @@ struct StreakTutorialSheet: View {
                     }
                 }
             }
-            .padding(normalizeWidth(14))
+            .padding(normalizeWidth(12))
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))

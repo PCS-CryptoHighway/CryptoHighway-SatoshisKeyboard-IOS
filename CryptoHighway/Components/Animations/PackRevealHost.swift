@@ -373,8 +373,8 @@ struct PackRevealHost: View {
                     )
                     .contentTransition(.numericText())
                 }
-                .padding(.horizontal, normalizeWidth(14))
-                .padding(.vertical, normalizeHeight(7))
+                .padding(.horizontal, normalizeWidth(12))
+                .padding(.vertical, normalizeHeight(6))
                 .background(
                     Capsule()
                         .fill(Color.brandAmber.opacity(0.12))
@@ -412,7 +412,7 @@ struct PackRevealHost: View {
                                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                                     .foregroundStyle(.colorTextDark)
                                     .padding(.horizontal, normalize(4))
-                                    .padding(.vertical, normalize(1))
+                                    .padding(.vertical, normalize(0))
                                     .background(
                                         Capsule()
                                             .fill(Color.deepNavy.opacity(0.92))
@@ -427,7 +427,7 @@ struct PackRevealHost: View {
                 }
             }
         }
-        .padding(.horizontal, normalizeWidth(22))
+        .padding(.horizontal, normalizeWidth(20))
         .padding(.vertical, normalizeHeight(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
@@ -446,7 +446,7 @@ struct PackRevealHost: View {
                 .shadow(color: accent.opacity(0.18), radius: 16, y: 6)
         )
         .padding(.horizontal, normalizeWidth(24))
-        .padding(.bottom, normalizeHeight(90))
+        .padding(.bottom, normalizeHeight(64))
         .opacity(cardOpacity)
         .offset(y: cardOffset)
         .allowsHitTesting(false)

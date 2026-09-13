@@ -62,7 +62,7 @@ struct MarketChartSection: View {
             }
         }
         .padding(.horizontal, normalizeWidth(16))
-        .padding(.top, normalizeHeight(7))
+        .padding(.top, normalizeHeight(6))
         .task(id: "\(selectedSymbol)|\(selectedTime)") {
             startFetching()
         }

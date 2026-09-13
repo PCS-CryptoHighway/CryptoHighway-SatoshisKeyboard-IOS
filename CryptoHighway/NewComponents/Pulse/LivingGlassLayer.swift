@@ -143,7 +143,7 @@ struct AwakeningOverlay: View {
                 // vurgusu salt renkle (beyaz zaten baskın).
                 VStack(spacing: normalizeHeight(8)) {
                     ForEach(0..<lines.count, id: \.self) { li in
-                        HStack(spacing: 1) {
+                        HStack(spacing: 0) {
                             ForEach(lines[li], id: \.idx) { item in
                                 let lit = item.idx < litCount
                                 let ember = item.idx == litCount - 1

@@ -120,7 +120,7 @@ struct MarketProvenanceLine: View {
                 // olurdu. Sıfır boyutlu kap, onAppear'ın çalışması için durur.
                 Color.clear.frame(height: 0)
             } else {
-                VStack(spacing: normalizeHeight(3)) {
+                VStack(spacing: normalizeHeight(2)) {
                     whisper(edgeLine)
                     whisper(provenanceLine)
                 }

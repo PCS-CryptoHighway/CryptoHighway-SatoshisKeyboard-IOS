@@ -60,7 +60,7 @@ struct TopNavigatorBar: View {
                 moneyDivider
                 HeaderP1XCoin()
             }
-            .padding(.trailing, normalizeWidth(18))
+            .padding(.trailing, normalizeWidth(16))
             .padding(.top, normalizeHeight(12))
         }
         .onAppear {
@@ -91,7 +91,7 @@ struct TopNavigatorBar: View {
             sayac: p?.currentStreak ?? 0, sonAktifISO: p?.lastActiveDate)
         let online = realTimeVM.onlineCount
 
-        return VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             // Plan §59 PASS 4 (2026-04-27) — User feedback: "top-navigatoru
             // tekrar en üste al, bazı sayfalarda cut oluyor, muhteşem görünüm".
             // Page title sol-üst, sayfa-aware. Status bar altında nefes alacak
@@ -158,7 +158,7 @@ struct TopNavigatorBar: View {
                     // 2026-07-21 fix — yatay scroll'da metricCol maxWidth:.infinity
                     // içerik-genişliğine çöküyordu → "STREAK" ve "ONLINE" etiketleri
                     // bitişik ("STREAKONLINE"). HStack spacing + divider boşluğu ekle.
-                    HStack(spacing: normalizeWidth(18)) {
+                    HStack(spacing: normalizeWidth(16)) {
                         // DALGA 3 — ZERO LAW tam barda da: "STREAK 0d"
                         // vazgeçmenin glifidir; sayaç başlamadıysa KELİME.
                         // streak>0 → 16pt rozet (halo'suz — üst barda ambient
@@ -173,8 +173,8 @@ struct TopNavigatorBar: View {
                 }
                 .scrollTargetBehavior(.viewAligned)
             }
-            .padding(.horizontal, normalizeWidth(14))
-            .padding(.vertical, normalizeHeight(10))
+            .padding(.horizontal, normalizeWidth(12))
+            .padding(.vertical, normalizeHeight(8))
             .frame(maxWidth: .infinity, alignment: .leading)
             // Plan §60 PASS 32 — TopNavigator transparency.
             // User: "sayfa isimlerinin altında saydam olmalı". Mevcut dark overlay
@@ -199,7 +199,7 @@ struct TopNavigatorBar: View {
     }
 
     private func metricCol(label: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(label.uppercased())
                 .font(.system(size: normalize(8), weight: .semibold, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.45))
@@ -224,7 +224,7 @@ struct TopNavigatorBar: View {
         @State private var pop: CGFloat = 1
 
         var body: some View {
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text("STREAK")
                     .font(.system(size: normalize(8), weight: .semibold, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
@@ -373,7 +373,7 @@ private struct PageTitleView: View {
     private var isWorn: Bool { IdentitySet(rawValue: wornRaw) != nil }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(title.uppercased())
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark)

@@ -69,7 +69,7 @@ struct SignalStreakBar: View {
 
             Spacer()
         }
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(8))
         .padding(.horizontal, normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
@@ -97,7 +97,7 @@ struct SignalStreakBar: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ZeroLaw.daysVoice(s))
-        .padding(.horizontal, normalizeWidth(10))
+        .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))
         .background(
             Capsule()
@@ -118,7 +118,7 @@ struct SignalStreakBar: View {
                 .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
         }
-        .padding(.horizontal, normalizeWidth(10))
+        .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))
         .brandChipBackground(accent: levelColor)
     }
@@ -136,7 +136,7 @@ struct SignalStreakBar: View {
                 .foregroundStyle(.colorTextDark.opacity(0.7))
                 .contentTransition(.numericText())
         }
-        .padding(.horizontal, normalizeWidth(10))
+        .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))
         .background(
             Capsule()

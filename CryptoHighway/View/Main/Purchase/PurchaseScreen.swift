@@ -224,7 +224,7 @@ struct PurchaseScreen: View {
                 if vipVM.available, let s = vipVM.status {
                     vipStatusCard(s)
                         .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(10))
+                        .padding(.top, normalizeHeight(8))
                         .scaleEffect(vipCardAppeared ? 1 : 0.96)
                         .opacity(vipCardAppeared ? 1 : 0)
                         .onAppear {
@@ -259,7 +259,7 @@ struct PurchaseScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(10))
+                    .padding(.top, normalizeHeight(8))
                     .accessibilityIdentifier("purchase.economy.contract")
 
                 // Tab Bar
@@ -406,7 +406,7 @@ struct PurchaseScreen: View {
                         .foregroundStyle(accent)
                 }
 
-                VStack(alignment: .leading, spacing: 3) {
+                VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: normalizeWidth(6)) {
                         Text(s.tierName ?? "Standard")
                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
@@ -418,7 +418,7 @@ struct PurchaseScreen: View {
                                 .foregroundStyle(Color.brandGreen)
                                 .tracking(0.8)
                                 .padding(.vertical, 2)
-                                .padding(.horizontal, normalizeWidth(5))
+                                .padding(.horizontal, normalizeWidth(4))
                                 .brandChipBackground(accent: Color.brandGreen)
                         }
                     }
@@ -454,7 +454,7 @@ struct PurchaseScreen: View {
                     .font(.system(size: normalize(12), weight: .bold))
                     .foregroundStyle(accent.opacity(0.6))
             }
-            .padding(.horizontal, normalizeWidth(14))
+            .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
@@ -481,7 +481,7 @@ struct PurchaseScreen: View {
                         .font(.inter(normalize(12), weight: .semibold))
                         // Seçili sekme 'senin' renginde (nötr: .white).
                         .foregroundStyle(selectedTab == tab ? Color.brandCyan : .white.opacity(0.4))
-                        .padding(.vertical, normalizeHeight(10))
+                        .padding(.vertical, normalizeHeight(8))
                         .frame(maxWidth: .infinity)
                         .background {
                             if selectedTab == tab {
@@ -1261,7 +1261,7 @@ private struct SubscriptionTierCard: View {
                 Text(streakBadge)
                     .font(.inter(normalize(10), weight: .semibold))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(
                         Capsule().fill(tierColor.opacity(0.3))
@@ -1289,7 +1289,7 @@ private struct SubscriptionTierCard: View {
 
             // Grind-atlama satırı — tier'ın asıl kancası (LFA buff süresi).
             if let grindSkipLine {
-                HStack(spacing: normalizeWidth(5)) {
+                HStack(spacing: normalizeWidth(4)) {
                     Image(systemName: "bolt.fill")
                         .font(.system(size: normalize(10), weight: .bold))
                     Text(grindSkipLine)
@@ -1382,8 +1382,8 @@ private struct SubscriptionTierCard: View {
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .tracking(1.2)
                     .foregroundStyle(Color.inkOnAccent)
-                    .padding(.horizontal, normalizeWidth(10))
-                    .padding(.vertical, normalizeHeight(3))
+                    .padding(.horizontal, normalizeWidth(8))
+                    .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(tierColor))
                     .offset(y: -normalizeHeight(9))
             }
@@ -1574,7 +1574,7 @@ private struct PathLedger: View {
     }
 
     private func ledgerStat(_ value: String, _ label: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(value)
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(accent)
@@ -1825,7 +1825,7 @@ private struct GoldContent: View {
                 .padding(.top, normalizeHeight(2))
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(18))
+            .padding(.vertical, normalizeHeight(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(
@@ -1892,7 +1892,7 @@ private struct GoldContent: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
-                .padding(normalize(10))
+                .padding(normalize(8))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .fill(Color.statusAlarm.opacity(0.08))
@@ -2142,7 +2142,7 @@ private struct GoldTierRow: View {
                     .tracking(1)
                     .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(8))
-                    .padding(.vertical, normalizeHeight(3))
+                    .padding(.vertical, normalizeHeight(2))
                     // "BEST RATE" bir SATIŞ iddiasıdır, bir kazanım değil.
                     .background(Capsule().fill(Color.brandAmber))
                     .offset(x: -normalizeWidth(10), y: -normalizeHeight(7))
@@ -2241,7 +2241,7 @@ private struct PacksContent: View {
                     Text(AppLocale.t("purchase.starter.oneTime"))
                         .font(.inter(normalize(10), weight: .semibold))
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .background(
                             Capsule().fill(.brand.opacity(0.3))
@@ -2369,7 +2369,7 @@ private struct PacksContent: View {
                         .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTabBar)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, normalizeHeight(14))
+                        .padding(.vertical, normalizeHeight(12))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .fill(Color.brandAmber)
@@ -2504,7 +2504,7 @@ private struct PacksContent: View {
                             Text(AppLocale.t("purchase.founder.genesisOnly"))
                                 .font(.inter(normalize(10), weight: .semibold))
                                 .foregroundStyle(.white)
-                                .padding(.horizontal, 10)
+                                .padding(.horizontal, 8)
                                 .padding(.vertical, 4)
                                 .background(
                                     Capsule().fill(Color.brandAmber.opacity(0.35))
@@ -2564,7 +2564,7 @@ private struct PacksContent: View {
                             }
                             .foregroundStyle(.colorTabBar)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, normalizeHeight(14))
+                            .padding(.vertical, normalizeHeight(12))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
                                     .fill(
@@ -2638,7 +2638,7 @@ private struct PacksContent: View {
                 Text(AppLocale.t("purchase.starter.oneTime"))
                     .font(.inter(normalize(10), weight: .semibold))
                     .foregroundStyle(.white)
-                    .padding(.horizontal, 10)
+                    .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(
                         Capsule().fill(.brand.opacity(0.3))
@@ -2694,7 +2694,7 @@ private struct PacksContent: View {
                 }
                 .foregroundStyle(packOwned ? Color.brandCyan : .colorTabBar)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, normalizeHeight(14))
+                .padding(.vertical, normalizeHeight(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .fill(packOwned ? Color.brandCyan.opacity(0.12) : Color.brandAmber)

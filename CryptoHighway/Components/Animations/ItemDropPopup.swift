@@ -212,7 +212,7 @@ struct ItemDropPopup: View {
                         .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.5))
                 }
-                .padding(.horizontal, normalizeWidth(14))
+                .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(8))
                 .background(
                     Capsule(style: .continuous)
@@ -228,7 +228,7 @@ struct ItemDropPopup: View {
             }
             Spacer()
         }
-        .padding(.top, normalizeHeight(60))
+        .padding(.top, normalizeHeight(64))
     }
 
     // MARK: - Refined card (Normal / Paragon / Ancient / Primal)
@@ -287,7 +287,7 @@ struct ItemDropPopup: View {
                     .allowsHitTesting(false)
             }
 
-            VStack(spacing: normalizeHeight(18)) {
+            VStack(spacing: normalizeHeight(16)) {
                 // Frame-mog top hairline — center-out scan-sweep.
                 Rectangle()
                     .fill(
@@ -362,7 +362,7 @@ struct ItemDropPopup: View {
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                         .opacity(textOpacity)
-                        .padding(.horizontal, normalizeWidth(28))
+                        .padding(.horizontal, normalizeWidth(24))
 
                     // 🔴 SET İLERLEMESİ (2026-08-24) — düşen parça bir doktrin
                     // setine aitse, oyuncu o setin KAÇTA KAÇINDA olduğunu tam
@@ -440,8 +440,8 @@ struct ItemDropPopup: View {
 
                 }
             }
-            .padding(.vertical, normalizeHeight(28))
-            .padding(.horizontal, normalizeWidth(36))
+            .padding(.vertical, normalizeHeight(24))
+            .padding(.horizontal, normalizeWidth(32))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
                     .fill(Color.deepNavy)

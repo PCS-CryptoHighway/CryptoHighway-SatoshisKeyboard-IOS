@@ -131,7 +131,7 @@ struct TradesCard: View {
                 Text("\(leverage)x \(side)")
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorPrimary1)
-                    .padding(.vertical, normalizeHeight(3.5))
+                    .padding(.vertical, normalizeHeight(4))
                     .padding(.horizontal, normalizeWidth(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
@@ -142,7 +142,7 @@ struct TradesCard: View {
                 Text("SIM")
                     .font(.inter(normalize(9), weight: .bold))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .padding(.vertical, normalizeHeight(3))
+                    .padding(.vertical, normalizeHeight(2))
                     .padding(.horizontal, normalizeWidth(6))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
@@ -154,7 +154,7 @@ struct TradesCard: View {
                         .font(.inter(normalize(10), weight: .bold))
                         .tracking(0.5)
                         .foregroundStyle(badge.color)
-                        .padding(.vertical, normalizeHeight(3))
+                        .padding(.vertical, normalizeHeight(2))
                         .padding(.horizontal, normalizeWidth(6))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(6))
@@ -241,7 +241,7 @@ struct TradesCard: View {
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(pnlPercentColor)
                             .contentTransition(.numericText())
-                            .padding(.vertical, normalizeHeight(1.5))
+                            .padding(.vertical, normalizeHeight(2))
                             .padding(.horizontal, normalizeWidth(4))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(6))

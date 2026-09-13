@@ -66,7 +66,7 @@ struct ClashLobbyView: View {
     }
 
     private var kuyrukKarti: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             if vm.queue?.inQueue == true {
                 Text(AppLocale.t("clash.queue.searching"))
                     .font(.inter(normalize(12), weight: .semibold))
@@ -118,7 +118,7 @@ struct ClashLobbyView: View {
                 .disabled(vm.yukleniyor)
             }
         }
-        .padding(normalizeWidth(14))
+        .padding(normalizeWidth(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.colorSurfaceDark)
@@ -153,7 +153,7 @@ struct ClashLobbyView: View {
                         }
                     }
                     .padding(.horizontal, normalizeWidth(12))
-                    .padding(.vertical, normalizeHeight(10))
+                    .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalizeWidth(8))
                             .fill(Color.colorBlack.opacity(0.2))

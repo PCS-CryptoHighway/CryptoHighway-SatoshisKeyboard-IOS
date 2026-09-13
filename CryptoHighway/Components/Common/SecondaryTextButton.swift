@@ -46,8 +46,8 @@ struct SecondaryTextButton: View {
                 .font(.inter(normalize(16), weight: .bold))
                 .lineLimit(1)
                 .frame(width: normalizeWidth(90))
-                .padding(.horizontal, normalizeWidth(10))
-                .padding(.vertical, normalizeHeight(7))
+                .padding(.horizontal, normalizeWidth(8))
+                .padding(.vertical, normalizeHeight(6))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .foregroundStyle(.colorPrimary2)

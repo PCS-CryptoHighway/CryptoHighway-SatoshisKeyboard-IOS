@@ -29,7 +29,7 @@ struct EmptyPositionsView: View {
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
         }
-        .padding(.top, normalizeHeight(70))
+        .padding(.top, normalizeHeight(64))
     }
 }
 

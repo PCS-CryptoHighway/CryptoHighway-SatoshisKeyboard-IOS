@@ -156,7 +156,7 @@ struct HistoryDetailView: View {
                     Text("Dismiss")
                         .foregroundStyle(.colorTextDark)
                         .font(.inter(normalize(16), weight: .semibold))
-                        .padding(.vertical, normalizeHeight(13))
+                        .padding(.vertical, normalizeHeight(12))
                         .frame(maxWidth: .infinity)
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))

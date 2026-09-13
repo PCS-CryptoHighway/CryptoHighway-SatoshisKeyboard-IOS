@@ -41,10 +41,10 @@ struct TerminalNumpad: View {
 
     // Grid Columns
     private let columns = [
-        GridItem(.flexible(), spacing: normalizeWidth(10)),
-        GridItem(.flexible(), spacing: normalizeWidth(10)),
-        GridItem(.flexible(), spacing: normalizeWidth(10)),
-        GridItem(.flexible(), spacing: normalizeWidth(10)),
+        GridItem(.flexible(), spacing: normalizeWidth(8)),
+        GridItem(.flexible(), spacing: normalizeWidth(8)),
+        GridItem(.flexible(), spacing: normalizeWidth(8)),
+        GridItem(.flexible(), spacing: normalizeWidth(8)),
     ]
 
     // Data

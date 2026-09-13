@@ -234,7 +234,7 @@ extension Signal {
                 Text(signalVM.signalData?.currentMarket ?? "Current Market")
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                    .padding(.top, normalizeHeight(10))
+                    .padding(.top, normalizeHeight(8))
 
                 Text(signalVM.signalData?.marketTrend ?? "No Trend")
                     .font(.inter(normalize(14), weight: .bold))

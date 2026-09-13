@@ -345,7 +345,7 @@ struct DailyReturnSceneView: View {
     // MARK: Streak (kozmetik seri — ödül matematiğine girmez)
 
     private var streakSection: some View {
-        HStack(spacing: normalizeWidth(10)) {
+        HStack(spacing: normalizeWidth(8)) {
             // W8 (F4.2) — kazanılmamış işaret basılmaz: streak 0'da rozet YOK
             // (kazanılmamış T7 + halo "başlamadın" yazısının yanında yalan
             // söylüyordu). Yer tutucu layout'u korur (StreakHub emsali).
@@ -429,7 +429,7 @@ struct DailyReturnSceneView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(14))
+            .padding(.vertical, normalizeHeight(12))
             .holoFrame(accent: .orange, label: "DAY \(today.cycleDay)")
             .padding(.horizontal, normalizeWidth(20))
         }
@@ -457,7 +457,7 @@ struct DailyReturnSceneView: View {
                         }
                         .foregroundStyle(Color.inkOnAccent)
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, normalizeHeight(15))
+                        .padding(.vertical, normalizeHeight(16))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .fill(
@@ -482,7 +482,7 @@ struct DailyReturnSceneView: View {
     }
 
     private var claimedState: some View {
-        VStack(spacing: normalizeHeight(10)) {
+        VStack(spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(6)) {
                 Image(systemName: "checkmark.seal.fill")
                     .foregroundStyle(Color.brandCyan)
@@ -504,7 +504,7 @@ struct DailyReturnSceneView: View {
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandGold)
                     .tracking(1.5)
-                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(6))
                     .background(Capsule().fill(Color.white.opacity(0.06)))
             }
@@ -532,7 +532,7 @@ struct DailyReturnSceneView: View {
                     .tracking(1.5)
                     .foregroundStyle(Color.inkOnAccent)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(14))
+                    .padding(.vertical, normalizeHeight(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .fill(Color.brandCyan)
@@ -631,7 +631,7 @@ private struct HighwayPassProximityNudge: View {
         Group {
             if let model = resolve() {
                 Button(action: onOpen) {
-                    HStack(spacing: normalizeWidth(9)) {
+                    HStack(spacing: normalizeWidth(8)) {
                         Image(systemName: model.icon)
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(model.accent)
@@ -652,8 +652,8 @@ private struct HighwayPassProximityNudge: View {
                             .font(.system(size: normalize(11), weight: .bold))
                             .foregroundStyle(.white.opacity(0.4))
                     }
-                    .padding(.horizontal, normalizeWidth(14))
-                    .padding(.vertical, normalizeHeight(11))
+                    .padding(.horizontal, normalizeWidth(12))
+                    .padding(.vertical, normalizeHeight(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
                             .fill(Color.white.opacity(0.05))

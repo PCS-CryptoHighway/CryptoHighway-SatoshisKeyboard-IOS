@@ -30,7 +30,7 @@ struct AchievementsTeaserCard: View {
 
     var body: some View {
         Button(action: onTap) {
-            HStack(spacing: normalizeWidth(14)) {
+            HStack(spacing: normalizeWidth(12)) {
                 // Sci-fi badge slot — purple ring + rosette glyph
                 ZStack {
                     Circle()
@@ -115,7 +115,7 @@ struct AchievementsTeaserCard: View {
                     .font(.system(size: normalize(12), weight: .semibold))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
             }
-            .padding(normalize(14))
+            .padding(normalize(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.colorBackgroundDark.opacity(0.45))

@@ -115,8 +115,8 @@ struct CryptoMarket: View {
 //                            }
 //                        )
 //                        .padding(.leading, normalizeWidth(16))
-//                        .padding(.trailing, normalizeWidth(100))
-//                        .padding(.top, normalizeHeight(30))
+//                        .padding(.trailing, normalizeWidth(64))
+//                        .padding(.top, normalizeHeight(32))
 //
 //                        FavoritesCoinsAndSearch(
 //                            selectedSymbol: $selectedSymbol,
@@ -130,7 +130,7 @@ struct CryptoMarket: View {
 //                            }
 //                        )
 //                        .padding(.horizontal, normalizeWidth(16))
-//                        .padding(.top, normalizeHeight(7))
+//                        .padding(.top, normalizeHeight(6))
 //
 //                        ScrollView(showsIndicators: false) {
 //                            LazyVStack(
@@ -147,7 +147,7 @@ struct CryptoMarket: View {
 //                                    backfillLimit: 100
 //                                )
 //                                .padding(.horizontal, normalizeWidth(16))
-//                                .padding(.top, normalizeHeight(7))
+//                                .padding(.top, normalizeHeight(6))
 //
 //                                CoinAction(
 //                                    text: selectedSymbol,

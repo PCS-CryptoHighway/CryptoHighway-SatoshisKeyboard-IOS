@@ -18,7 +18,7 @@ struct TrendChart: View {
                 amount: abs(trendValue),
                 direction: trendValue >= 0 ? .right : .left
             )
-            HStack(spacing: normalizeWidth(65)){
+            HStack(spacing: normalizeWidth(64)){
                 Text("-1,0")
                 Text("-0,5")
                 Text("0    ")

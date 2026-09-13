@@ -46,7 +46,7 @@ struct LFAScoreView: View {
                             .stroke(.lfaFirstBlue, lineWidth: normalize(0.5))
                     }
                     
-                VStack(alignment: .center, spacing: normalizeHeight(3)){
+                VStack(alignment: .center, spacing: normalizeHeight(2)){
                     // 2026-07-21 fix — rank her zaman "-" (placeholder) geliyordu →
                     // "#-" bozuk/boş okunuyordu. Gerçek rank yoksa satırı gizle,
                     // skoru temiz+büyük göster (kullanıcı: "İstatistik boş/kırık").

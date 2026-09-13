@@ -146,8 +146,8 @@ struct LongShortSheet: View {
                                     ? accentColor
                                     : Color.colorTextDark.opacity(0.4)
                             )
-                            .padding(.horizontal, normalizeWidth(14))
-                            .padding(.vertical, normalizeHeight(9))
+                            .padding(.horizontal, normalizeWidth(12))
+                            .padding(.vertical, normalizeHeight(8))
                             .background(
                                 Group {
                                     if selected {
@@ -291,7 +291,7 @@ struct LongShortSheet: View {
                     }
                 }
             }
-            .padding(.top, normalizeHeight(14))
+            .padding(.top, normalizeHeight(12))
             // T16 + ADIM-6 [7] — ne keyboardMissing ne miktar-0 .disabled'da:
             // ikisi de guard-toast ile KONUŞUR; opacity soluk görünümü korur.
             .opacity((usdAmountInput == "0" || keyboardMissing) ? 0.5 : 1)
@@ -315,7 +315,7 @@ struct LongShortSheet: View {
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .multilineTextAlignment(.center)
-                .padding(.top, normalizeHeight(10))
+                .padding(.top, normalizeHeight(8))
 
             Spacer()
         }
@@ -444,7 +444,7 @@ struct LongShortSheet: View {
                     .font(.inter(normalize(13), weight: .bold))
                     .foregroundStyle(.colorTabBar)
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(10))
+                    .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
                             .fill(Color.brandCyan)
@@ -453,7 +453,7 @@ struct LongShortSheet: View {
             .buttonStyle(LFAPressStyle())   // 12.1 · birincil CTA — dolu cyan zemin, kartın ana eylemi
             .padding(.top, normalizeHeight(2))
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .fill(Color.brandCyan.opacity(0.06))
@@ -496,7 +496,7 @@ struct LongShortSheet: View {
                             .tracking(1)
                             .foregroundStyle(.colorTabBar)
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, normalizeHeight(9))
+                            .padding(.vertical, normalizeHeight(8))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(8))
                                     .fill(Color.brandAmber)
@@ -542,12 +542,12 @@ struct LongShortSheet: View {
                     Spacer()
                 }
                 .padding(.vertical, normalizeHeight(6))
-                .padding(.horizontal, normalizeWidth(10))
+                .padding(.horizontal, normalizeWidth(8))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))
                         .fill(Color.brandAmber.opacity(0.08))
                 )
-                .padding(.top, normalizeHeight(10))
+                .padding(.top, normalizeHeight(8))
             }
         }
     }
@@ -582,8 +582,8 @@ struct LongShortSheet: View {
                         .frame(width: normalizeWidth(12), height: normalizeWidth(12))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                 }
-                .padding(.vertical, normalizeHeight(10))
-                .padding(.horizontal, normalizeWidth(10))
+                .padding(.vertical, normalizeHeight(8))
+                .padding(.horizontal, normalizeWidth(8))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(6))
                         .foregroundStyle(.colorBlack.opacity(0.3))
@@ -602,7 +602,7 @@ struct LongShortSheet: View {
                     .foregroundStyle(.colorTextDark.opacity(0.4))
             }
             .padding(.vertical, normalizeHeight(8))
-            .padding(.horizontal, normalizeWidth(10))
+            .padding(.horizontal, normalizeWidth(8))
             .background(
                 RoundedRectangle(cornerRadius: normalize(6))
                     .foregroundStyle(.colorBlack.opacity(0.3))

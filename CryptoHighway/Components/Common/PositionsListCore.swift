@@ -69,7 +69,7 @@ struct PositionsListCore: View {
 
             if isLoadingMore {
                 ProgressView()
-                    .padding(.top, normalizeHeight(10))
+                    .padding(.top, normalizeHeight(8))
             }
         }
         .overlay {

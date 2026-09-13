@@ -78,7 +78,7 @@ struct ReaderLoadingView: View {
                         .shadow(color: .black.opacity(0.85), radius: 3)
                 }
             }
-            .padding(normalize(28))
+            .padding(normalize(24))
             .background(
                 RadialGradient(
                     colors: [Color.black.opacity(0.72), Color.black.opacity(0)],

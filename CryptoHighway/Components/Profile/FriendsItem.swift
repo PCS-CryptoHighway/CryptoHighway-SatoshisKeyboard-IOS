@@ -22,7 +22,7 @@ struct FriendsItem: View {
                 .foregroundStyle(.colorTextDark)
             Spacer()
         }
-        .padding(.leading, normalizeWidth(26))
+        .padding(.leading, normalizeWidth(24))
         
     }
 }

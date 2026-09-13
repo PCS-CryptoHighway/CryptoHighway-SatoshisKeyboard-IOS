@@ -50,7 +50,7 @@ struct SignalReactionsBar: View {
             }
             Spacer()
         }
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(8))
         .padding(.horizontal, normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
@@ -98,7 +98,7 @@ private struct ReactionButton: View {
                     .foregroundStyle(.colorTextDark)
                     .contentTransition(.numericText())
             }
-            .padding(.horizontal, normalizeWidth(14))
+            .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(8))
             .background(
                 Capsule()

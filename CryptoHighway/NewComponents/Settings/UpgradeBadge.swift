@@ -118,7 +118,7 @@ struct UpgradeBadge: View {
                     // henüz ödememiş oyuncu da parlak bir tuş görür.
                     .foregroundStyle(Color.inkOnAccent)
                     .padding(.vertical, normalizeHeight(8))
-                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.horizontal, normalizeWidth(12))
                     .background(worn?.accent ?? Color.brandCyan)
                     .clipShape(RoundedRectangle(cornerRadius: normalize(24)))
             }

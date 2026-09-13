@@ -96,7 +96,7 @@ struct KazanimDolabiView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 baslikBlogu
                 if KazanimDolabi.bos(karolar) { bosDurum }
                 ForEach(DolapRayi.allCases, id: \.rawValue) { ray in
@@ -105,11 +105,11 @@ struct KazanimDolabiView: View {
                 }
                 loreBlogu
             }
-            .padding(normalize(14))
+            .padding(normalize(12))
             // ALT ŞERİT AÇIKLIĞI — yüzen sekme şeridi (65) son satırı
             // örtüyordu (ölçüm: karne/probe/dayledger.png). Ölçü
             // `HistoryView` emsalinden; yeni sayı icat edilmedi.
-            .padding(.bottom, normalizeHeight(70))
+            .padding(.bottom, normalizeHeight(64))
         }
         .pageTitle(LockerMetin.t("locker.subtitle"))
         .onAppear {
@@ -120,7 +120,7 @@ struct KazanimDolabiView: View {
     }
 
     private var baslikBlogu: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             // Sayaç YALNIZ kanıtı sayar — satın alınan aynı paydaya girmez.
             Text(LockerMetin.tf("locker.counter", sayac.kazanilmis, sayac.toplam))
                 .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
@@ -133,7 +133,7 @@ struct KazanimDolabiView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -156,7 +156,7 @@ struct KazanimDolabiView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -252,7 +252,7 @@ struct KazanimDolabiView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalize(14))
+        .padding(normalize(12))
         .cardStyle()
     }
 
@@ -262,7 +262,7 @@ struct KazanimDolabiView: View {
             .foregroundStyle(Color.colorTextDark.opacity(0.45))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(normalize(14))
+            .padding(normalize(12))
             .cardStyle()
     }
 }

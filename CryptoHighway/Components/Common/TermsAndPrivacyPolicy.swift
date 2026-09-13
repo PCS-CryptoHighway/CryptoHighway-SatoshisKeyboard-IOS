@@ -81,7 +81,7 @@ struct TermsAndPrivacyPolicy: View {
                     .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
             }
         }
-        .padding(.top, normalizeHeight(42))
+        .padding(.top, normalizeHeight(40))
     }
 }
 

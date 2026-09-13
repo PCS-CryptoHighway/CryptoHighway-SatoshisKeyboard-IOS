@@ -259,8 +259,8 @@ struct TerminalCaravanView: View {
                     .resizable()
                     .frame(width: normalizeWidth(18), height: normalizeWidth(18))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .padding(.vertical, normalizeHeight(14))
-                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.vertical, normalizeHeight(12))
+                    .padding(.horizontal, normalizeWidth(12))
                     .background {
                         if #available(iOS 26.0, *) {
                             Circle()
@@ -274,7 +274,7 @@ struct TerminalCaravanView: View {
             .buttonStyle(.plain)
         }
         .padding(.horizontal, normalizeWidth(16))
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(8))
         .background(.clear)
     }
 
@@ -539,7 +539,7 @@ private struct CaravanThresholdHeader: View {
                 // KAZANILMIŞ ADIYLA tanır ve ona seslenir (aidiyet anı; transaction
                 // değil). Rozet = nameplate (badge); altındaki cümle = tanınma (voice).
                 // Unvan accent'te söylenir — brandGold DEĞİL (yalnız 5/5 kazanımda gold).
-                VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+                VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     // 🔴 `earned:` 2026-08-24'te BAĞLANDI. Yukarıdaki yorum
                     // ("yalnız 5/5 kazanımda gold") bir vaatti ve karşılığı
                     // YOKTU: parametre hiçbir çağrıda geçilmiyordu, varsayılan

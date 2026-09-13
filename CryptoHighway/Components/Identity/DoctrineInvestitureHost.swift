@@ -188,7 +188,7 @@ struct DoctrineInvestitureHost: View {
             // dependency YOK); veri yoksa satır çizilmez (yeni oyuncu → nötr,
             // sıfır regresyon). Mevcut textIn stagger'ına katılır → koreografi bozulmaz.
             if let journey = journeyLine() {
-                VStack(spacing: normalizeHeight(3)) {
+                VStack(spacing: normalizeHeight(2)) {
                     Text(AppLocale.t("identity.investiture.subtitle"))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .foregroundStyle(line.accent.opacity(0.5))
@@ -209,12 +209,12 @@ struct DoctrineInvestitureHost: View {
                     .tracking(1)
                     .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(8))
-                    .padding(.vertical, normalizeHeight(3))
+                    .padding(.vertical, normalizeHeight(2))
                     .background(Capsule().fill(Color.brandGold))
             }
         }
-        .padding(.vertical, normalizeHeight(28))
-        .padding(.horizontal, normalizeWidth(28))
+        .padding(.vertical, normalizeHeight(24))
+        .padding(.horizontal, normalizeWidth(24))
         .frame(maxWidth: normalizeWidth(320))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))

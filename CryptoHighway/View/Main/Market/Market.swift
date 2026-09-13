@@ -235,20 +235,20 @@ struct Market: View {
                     moreAction: { vm.showIntervals = true }
                 )
                 .padding(.leading, normalizeWidth(16))
-                .padding(.top, normalizeHeight(30))
+                .padding(.top, normalizeHeight(32))
 
                 FavoritesCoinsAndSearch(
                     selectedSymbol: $vm.selectedSymbol,
                     action: { vm.searchFavorite = true },
                 )
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(7))
+                .padding(.top, normalizeHeight(6))
 
                 MarketChartSection(
                     selectedSymbol: vm.selectedSymbol,
                     selectedTime: vm.selectedTime
                 )
-                .padding(.bottom, normalizeHeight(0.5))
+                .padding(.bottom, normalizeHeight(0))
 
                 // 🔴 FOOTER BURADAN ÇIKARILDI (2026-09-14, dirilişin 4. şartı).
                 //

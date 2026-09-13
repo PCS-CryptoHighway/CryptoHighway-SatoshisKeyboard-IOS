@@ -95,7 +95,7 @@ struct SelectPairSheet: View {
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(16))
-                .padding(.bottom, normalizeHeight(10))
+                .padding(.bottom, normalizeHeight(8))
 
                 Rectangle()
                     .frame(height: 1)
@@ -279,8 +279,8 @@ struct ShowcaseHeroCard: View {
                 }
             }
         }
-        .padding(.vertical, normalizeHeight(14))
-        .padding(.horizontal, normalizeWidth(14))
+        .padding(.vertical, normalizeHeight(12))
+        .padding(.horizontal, normalizeWidth(12))
         .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: normalize(12))

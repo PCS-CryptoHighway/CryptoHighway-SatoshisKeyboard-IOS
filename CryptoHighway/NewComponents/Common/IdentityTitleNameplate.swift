@@ -42,7 +42,7 @@ struct IdentityTitleNameplate: View {
     var body: some View {
         if let worn {
             let color = earnedResolved ? Color.brandGold : worn.accent
-            HStack(spacing: normalizeWidth(5)) {
+            HStack(spacing: normalizeWidth(4)) {
                 if showRules {
                     Rectangle()
                         .fill(color)

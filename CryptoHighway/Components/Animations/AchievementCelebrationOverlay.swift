@@ -469,7 +469,7 @@ private struct AchievementCelebrationOverlay: View {
                     // pass'i hak etmeyen yere koymam).
                     // `allowsHitTesting(false)`: bugün metne dokunmak HİÇBİR
                     // ŞEY yapmıyor (perde ALTTA), zemin o davranışı korur.
-                    .padding(.horizontal, normalizeWidth(18))
+                    .padding(.horizontal, normalizeWidth(16))
                     .padding(.vertical, normalizeHeight(16))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(16))
@@ -515,8 +515,8 @@ private struct AchievementCelebrationOverlay: View {
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .tracking(2)
                         .foregroundStyle(Color(hex: payload.categoryColor))
-                        .padding(.horizontal, normalizeWidth(28))
-                        .padding(.vertical, normalizeHeight(10))
+                        .padding(.horizontal, normalizeWidth(24))
+                        .padding(.vertical, normalizeHeight(8))
                         .background(
                             // D-3 İKİNCİ ÖRTÜŞME ZONU (2026-08-17, "sonra"
                             // karesiyle görüldü): metin plakası indikten SONRA

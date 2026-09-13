@@ -208,7 +208,7 @@ struct IdentityRevealHost: View {
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(line.accent)
                     .tracking(3)
-                    .padding(.top, normalizeHeight(22))
+                    .padding(.top, normalizeHeight(20))
 
                 // Hattın amiral relic'i — kimliğin yüzü.
                 ItemIcon(
@@ -229,7 +229,7 @@ struct IdentityRevealHost: View {
                     .multilineTextAlignment(.center)
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, normalizeWidth(28))
+                    .padding(.horizontal, normalizeWidth(24))
 
                 Text(String(format: AppLocale.t("identity.relicsTitle"), line.codes.count, line.title))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
@@ -244,7 +244,7 @@ struct IdentityRevealHost: View {
                         .tracking(2)
                         .foregroundStyle(Color.inkOnAccent)
                         .padding(.horizontal, normalizeWidth(24))
-                        .padding(.vertical, normalizeHeight(11))
+                        .padding(.vertical, normalizeHeight(12))
                         .background(Capsule().fill(line.accent))
                 }
                 .buttonStyle(ScaleButtonStyle())
@@ -264,7 +264,7 @@ struct IdentityRevealHost: View {
                 Text(AppLocale.t("identity.reveal.noTimer"))
                     .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
                     .foregroundStyle(Color.brandMuted.opacity(0.6))
-                    .padding(.bottom, normalizeHeight(18))
+                    .padding(.bottom, normalizeHeight(16))
             }
         }
         .frame(maxWidth: normalizeWidth(320))
@@ -285,7 +285,7 @@ struct IdentityRevealHost: View {
                 .shadow(color: line.accent.opacity(0.18), radius: 40, y: 8)
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 4)
         )
-        .padding(.horizontal, normalizeWidth(28))
+        .padding(.horizontal, normalizeWidth(24))
     }
 
     private func displayName(_ line: IdentitySet) -> String {

@@ -33,7 +33,7 @@ struct OrderContributionToastHost: View {
         VStack {
             Spacer()
             if visible, pending > 0, let accent = myAccent {
-                HStack(spacing: normalizeWidth(5)) {
+                HStack(spacing: normalizeWidth(4)) {
                     Image(systemName: "flame.fill")
                         .font(.system(size: normalize(10), weight: .bold))
                     // i18n:[K] — `Order` kanonik ad + sayı; nesir yok.
@@ -47,7 +47,7 @@ struct OrderContributionToastHost: View {
                 .brandChipBackground(accent: accent)
                 .shadow(color: accent.glowShadow(), radius: normalize(5))
                 .transition(.move(edge: .bottom).combined(with: .opacity))
-                .padding(.bottom, normalizeHeight(96)) // tab bar üstü
+                .padding(.bottom, normalizeHeight(64)) // tab bar üstü
             }
         }
         .allowsHitTesting(false)

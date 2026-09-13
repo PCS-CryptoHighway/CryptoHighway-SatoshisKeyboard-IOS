@@ -59,7 +59,7 @@ struct CustomSheetView: View {
                             .foregroundStyle(.colorTextDark)
                     }
                 }
-                .padding(.bottom, normalizeHeight(17))
+                .padding(.bottom, normalizeHeight(16))
                 Image(imageName)
                     .resizable()
                     .frame(width: normalizeWidth(imageWidth), height: normalizeWidth(imageHeight))

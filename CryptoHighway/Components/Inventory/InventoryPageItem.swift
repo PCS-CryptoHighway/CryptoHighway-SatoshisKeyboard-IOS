@@ -159,8 +159,8 @@ struct InventoryPageItem: View {
             .padding(.leading, normalizeWidth(16))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, normalizeWidth(14))
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.horizontal, normalizeWidth(12))
+        .padding(.vertical, normalizeHeight(8))
         // Mini-sahne zemini: RDL kart reçetesi (radius 12 + tier hairline —
         // kalınlık tier ile artar) + soldan süzülen tier ışığı + rarity kenar
         // fitili (hepsi statik; Standard'da nötr — eski görünüm birebir).
@@ -192,7 +192,7 @@ struct InventoryPageItem: View {
                                 )
                             )
                             .frame(width: normalize(3))
-                            .padding(.vertical, normalizeHeight(9))
+                            .padding(.vertical, normalizeHeight(8))
                             .offset(x: normalize(1.5))
                     }
                 }

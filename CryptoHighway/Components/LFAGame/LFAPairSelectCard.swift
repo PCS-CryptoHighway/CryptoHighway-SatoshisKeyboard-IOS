@@ -307,7 +307,7 @@ struct LFAModeSelectSheet: View {
                                     .foregroundStyle(accent)
                             }
                         }
-                        .padding(normalizeWidth(14))
+                        .padding(normalizeWidth(12))
                         // Aktif seçim aksan kenarlığı + başlık tint — tam ekran
                         // detent'te 0.4/0.2 fill farkı okunmuyordu (RDL kart aksanı).
                         .background(

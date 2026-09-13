@@ -269,7 +269,7 @@ struct StreakHubView: View {
         // (disiplinin en görünür artefaktı senin doktrinin); yoksa amber.
         let color: Color = streak > 0 ? (worn?.accent ?? StreakPalette.focusHeat) : StreakPalette.textMuted
 
-        return VStack(spacing: normalizeHeight(10)) {
+        return VStack(spacing: normalizeHeight(8)) {
             // ZERO LAW (Doktrin 2. Kural) — oyundaki EN BÜYÜK sıfır buradaydı:
             // yeni oyuncu bu ekranı açtığında ortada 80pt siyah mono bir "0"
             // duruyordu, yani vazgeçmenin glifi. Sayaç henüz başlamadıysa
@@ -551,7 +551,7 @@ struct StreakHubView: View {
         // ZERO LAW (Doktrin 2. Kural) — chains 0 → "NOT YET", ölçüm alınmadıysa
         // "UNMEASURED", rekor işaretlenmediyse "UNMARKED". Eski "—" de bir
         // yokluk işaretiydi; kelime hem dürüst hem de vazgeçme glifi taşımıyor.
-        return HStack(spacing: normalizeWidth(10)) {
+        return HStack(spacing: normalizeWidth(8)) {
             metricTile(
                 label: AppLocale.t("streak.metric.chains"),
                 value: ZeroLaw.count(chains),
@@ -685,7 +685,7 @@ struct StreakHubView: View {
             if current >= longest { return ZeroLaw.record(current) } // rekordasın
             return "\(longest - current + 1)"
         }()
-        return HStack(spacing: normalizeWidth(10)) {
+        return HStack(spacing: normalizeWidth(8)) {
             compactStatTile(label: AppLocale.t("streak.stat.longest"), value: ZeroLaw.record(longest),
                             voice: ZeroLaw.recordVoice(longest, label: AppLocale.t("a11y.noun.longestStreak")))
             compactStatTile(label: AppLocale.t("streak.stat.totalPlays"), value: ZeroLaw.count(plays),
@@ -755,7 +755,7 @@ struct StreakHubView: View {
         // Mekaniğe DOKUNULMADI ([[feedback-lfa-locked]]): tablo artık
         // sunucunun kendi taban oranlarını (`lfa.config.ts:16-22` ile birebir)
         // gösteriyor ve o oranı NEYİN oynattığını söylüyor.
-        VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             HStack(spacing: normalizeWidth(8)) {
                 Text(LocalizedStringKey("streak.drop.title"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
@@ -768,7 +768,7 @@ struct StreakHubView: View {
                     .tracking(1.5)
             }
 
-            VStack(spacing: normalizeHeight(10)) {
+            VStack(spacing: normalizeHeight(8)) {
                 ForEach(Self.dropTiers, id: \.order) { tier in
                     dropTierRow(tier: tier)
                 }
@@ -809,7 +809,7 @@ struct StreakHubView: View {
         let effective = tier.baseRate
         let progress = min(effective / 100.0, 1.0)
 
-        return HStack(spacing: normalizeWidth(10)) {
+        return HStack(spacing: normalizeWidth(8)) {
             // Tier dot — saturation düşürülmüş, "balon" hissi yerine sessiz nokta
             Circle()
                 .fill(tier.color.opacity(0.85))
@@ -1003,7 +1003,7 @@ struct StreakHubView: View {
     // MARK: - How-to Card
 
     private var howToCard: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(16), weight: .semibold))
@@ -1057,7 +1057,7 @@ struct StreakHubView: View {
             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
             .foregroundStyle(Color.deepNavy)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(15))
+            .padding(.vertical, normalizeHeight(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(StreakPalette.laserCyan)

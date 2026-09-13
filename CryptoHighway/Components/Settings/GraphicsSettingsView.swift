@@ -243,7 +243,7 @@ struct GraphicsSettingsView: View {
                 .padding(.bottom, normalizeHeight(8))
             }
 
-            VStack(spacing: normalizeHeight(10)) {
+            VStack(spacing: normalizeHeight(8)) {
                 ForEach(EffectQuality.allCases) { q in
                     presetCard(q)
                 }
@@ -262,7 +262,7 @@ struct GraphicsSettingsView: View {
             EffectsSettings.apply(q)
             SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
         } label: {
-            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                         Text(q.title)
@@ -306,7 +306,7 @@ struct GraphicsSettingsView: View {
                     }
                 }
             }
-            .padding(normalize(14))
+            .padding(normalize(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
                     .fill(.colorBlack.opacity(selected ? 0.32 : 0.2))
@@ -322,7 +322,7 @@ struct GraphicsSettingsView: View {
 
     /// Enerji göstergesi — 5 nokta, dolu sayısı tüketim sırası.
     private func energyMeter(rank: Int) -> some View {
-        HStack(spacing: normalizeWidth(2.5)) {
+        HStack(spacing: normalizeWidth(2)) {
             ForEach(0..<5, id: \.self) { i in
                 Circle()
                     .fill(i < rank ? Color.brand.opacity(0.8) : Color.white.opacity(0.12))
@@ -333,7 +333,7 @@ struct GraphicsSettingsView: View {
     }
 
     private func specChip(_ label: String, _ value: String) -> some View {
-        VStack(spacing: normalizeHeight(1)) {
+        VStack(spacing: normalizeHeight(0)) {
             Text(label)
                 .font(.system(size: normalize(7), weight: .heavy, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.45))
@@ -427,7 +427,7 @@ struct GraphicsSettingsView: View {
             .foregroundStyle(.colorTextDark.opacity(0.35))
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, normalizeHeight(14))
+            .padding(.top, normalizeHeight(12))
     }
 
     // MARK: - Ortak parçalar
@@ -495,7 +495,7 @@ struct GraphicsSettingsView: View {
     }
 
     private func effectToggleRow(icon: String, title: String, detail: String, isOn: Binding<Bool>) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             HStack {
                 Image(systemName: icon)
                     .font(.system(size: normalize(14), weight: .semibold))
@@ -537,20 +537,20 @@ private struct FlowChips: View {
 
     var body: some View {
         // 4+3 sabit iki satır — LazyVGrid yerine deterministik dizilim (ucuz).
-        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             chipRow(Array(items.prefix(4)))
             chipRow(Array(items.dropFirst(4)))
         }
     }
 
     private func chipRow(_ row: [(label: String, on: Bool)]) -> some View {
-        HStack(spacing: normalizeWidth(5)) {
+        HStack(spacing: normalizeWidth(4)) {
             ForEach(row, id: \.label) { chip in
                 Text(chip.label)
                     .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                     .foregroundStyle(chip.on ? Color.statusOk : .colorTextDark.opacity(0.35))
                     .padding(.horizontal, normalizeWidth(6))
-                    .padding(.vertical, normalizeHeight(3))
+                    .padding(.vertical, normalizeHeight(2))
                     .background(
                         Capsule().fill(chip.on ? Color.statusOk.opacity(0.1) : Color.white.opacity(0.04))
                     )

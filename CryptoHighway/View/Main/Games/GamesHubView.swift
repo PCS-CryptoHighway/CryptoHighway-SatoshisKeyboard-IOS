@@ -25,7 +25,7 @@ struct GamesHubView: View {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: normalizeHeight(14)) {
+                    VStack(spacing: normalizeHeight(12)) {
                         // Vitrin girişi — modüllerin tek cümlelik felsefesi.
                         VStack(spacing: normalizeHeight(4)) {
                             Text(AppLocale.t("games.hub.title"))
@@ -36,7 +36,7 @@ struct GamesHubView: View {
                                 .font(.inter(normalize(12), weight: .medium))
                                 .foregroundStyle(.colorTextMutedDark2)
                         }
-                        .padding(.top, normalizeHeight(18))
+                        .padding(.top, normalizeHeight(16))
                         .padding(.bottom, normalizeHeight(6))
 
                         if arenaVM.isAvailable {
@@ -91,7 +91,7 @@ struct GamesHubView: View {
             hapticFeedback()
             router.pushRift()
         } label: {
-            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack {
                     Text(AppLocale.t("games.hub.rift"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
@@ -119,7 +119,7 @@ struct GamesHubView: View {
                         .foregroundStyle(Color.brandCyan)
                 }
             }
-            .padding(normalizeWidth(14))
+            .padding(normalizeWidth(12))
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: normalizeWidth(12)).fill(Color.colorSurfaceDark))
             .overlay(
@@ -138,7 +138,7 @@ struct GamesHubView: View {
             hapticFeedback()
             router.pushClashLobby()
         } label: {
-            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack {
                     Text(AppLocale.t("games.hub.clash"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
@@ -166,7 +166,7 @@ struct GamesHubView: View {
                         .foregroundStyle(Color.brandCyan)
                 }
             }
-            .padding(normalizeWidth(14))
+            .padding(normalizeWidth(12))
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: normalizeWidth(12))
@@ -185,7 +185,7 @@ struct GamesHubView: View {
             hapticFeedback()
             router.pushFightArenaGate()
         } label: {
-            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack {
                     Text(AppLocale.t("games.hub.fightArena"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
@@ -270,7 +270,7 @@ struct GamesHubView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.3))
                 .tracking(1.2)
         }
-        .padding(normalize(14))
+        .padding(normalize(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
                 .fill(Color.deepNavy.opacity(0.3))
