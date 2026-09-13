@@ -33,6 +33,21 @@ struct SignalCard: Decodable, Identifiable {
     // Helpers
     var isOpen: Bool { status == "OPEN" }
 
+    /// Rozet metni — sunucunun HAM durum kodu ekrana çıkmaz (A5).
+    ///
+    /// `status` sunucudan gelir ve sözleşmesi yalnız yorumda yazılıdır
+    /// (`// OPEN, CLOSED`). Rozet onu doğrudan basıyordu: bugün okunabilir,
+    /// ama sunucu bir gün `PARTIALLY_FILLED` ya da `open` gönderirse
+    /// oyuncu makinenin kelimesini okur. Tanınmayan durumda ZERO LAW'ın
+    /// `unknown`ı basılır — bilmediğimizi söylemek, uydurmaktan dürüsttür.
+    var statusLabel: String {
+        switch status.uppercased() {
+        case "OPEN":   return AppLocale.t("signal.status.open", value: "OPEN")
+        case "CLOSED": return AppLocale.t("signal.status.closed", value: "CLOSED")
+        default:       return ZeroLaw.unknown
+        }
+    }
+
     var assetsSummary: String {
         assets.map { "\($0.symbol) \(Int($0.percentage))%" }.joined(separator: " · ")
     }

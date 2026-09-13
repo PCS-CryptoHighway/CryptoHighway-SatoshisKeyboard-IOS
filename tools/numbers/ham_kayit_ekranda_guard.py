@@ -47,11 +47,16 @@ HAM KAYIT EKRANDA — makine kimliği, dönüştürülmeden ekrana (A5, 2026-09-
    ⑤ `ItemStageView:443         Text(item.itemCode)`      KÜNYE DAMGASI
      — 8pt monospace, %25 opaklık, harf aralıklı: bir SERİ NUMARASI olarak
        tasarlanmış. Kusur DEĞİL; niyetin kendisi.
-   ⑥ `SignalHistorySection:219  Text(card.status)`        🟡 BORÇ
-     — model `// OPEN, CLOSED` diyor; değer SUNUCUDAN ham geliyor. Bugün
-       okunabilir, yarın `PARTIALLY_FILLED` gelirse rozet onu basar.
-       DİL ekseninde değil, KAYNAK ekseninde borç: ayrı kalem.
-   ⇒ 🔴 canlı ihlal 0 · 🟡 borç 1 · mandal 7.
+   ⑥ `SignalHistorySection:219  Text(card.status)`        ✅ ÖDENDİ
+     — model `// OPEN, CLOSED` diyordu; değer SUNUCUDAN ham geliyordu.
+       Bugün okunabilirdi, yarın `PARTIALLY_FILLED` gelse rozet onu
+       basardı. `SignalCard.statusLabel` eklendi: tanınan iki durum
+       sözlükten okunur, TANINMAYAN durumda `ZeroLaw.unknown`.
+   ⇒ 🔴 canlı ihlal 0 · 🟡 borç 0 · mandal 7 → **6** (ödendiği an sıkıldı).
+
+⚠ MANDAL AYNI TURDA SIKILDI. "Cırcır ancak sıkılırsa cırcırdır": borç
+  ödendiği hâlde taban 7'de bırakılsaydı, yerine yeni bir ham bağlama
+  sessizce girebilirdi.
 """
 from __future__ import annotations
 
@@ -66,7 +71,7 @@ BLOK_YORUM = re.compile(r"/\*[\s\S]*?\*/")
 SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 
 # 🔴 MANDAL — ölçüldü 2026-09-15, 715 dosya. Yedisi de başlıkta sınıflı.
-TABAN = 7
+TABAN = 6
 
 MAKINE = (r"(?:itemCode|code|key|id|uuid|slug|type|kind|status|state"
           r"|enumName|rawValue|identifier)")
@@ -144,9 +149,9 @@ def main() -> int:
         return 1
 
     print(f"\n🟢 MANDAL TUTUYOR — aday {len(bulgu)} ≤ {TABAN}")
-    print("   ⚠ BU 'SIFIR' DEĞİL: yedisi de başlıkta tek tek sınıflı —")
-    print("     beşi masum `rawValue`, biri künye damgası, biri 🟡 borç")
-    print("     (`SignalHistorySection` rozet metni sunucudan ham geliyor).")
+    print("   ⚠ BU 'SIFIR' DEĞİL: altısı da başlıkta tek tek sınıflı —")
+    print("     beşi masum `rawValue` (ham değer ZATEN oyuncu metni),")
+    print("     biri künye damgası (seri numarası, niyetin kendisi).")
     return 0
 
 

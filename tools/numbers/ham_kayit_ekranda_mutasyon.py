@@ -31,7 +31,7 @@ YASALAR = [
      "KIRMIZI", "vakum: bilinen ham bağlamayı GERÇEK dosyada arar"),
 
     ("mandal-gevset",
-     "TABAN = 7", "TABAN = 999",
+     "TABAN = 6", "TABAN = 999",
      "YESIL", "KONTROL: mandal gevşetmek sayıyı gizler — nöbet susar"),
 
     ("donusturucu-korlugu",

@@ -216,7 +216,7 @@ private struct SignalHistoryCard: View {
 
     // MARK: - Subviews
     private var statusBadge: some View {
-        Text(card.status)
+        Text(card.statusLabel)
             .font(.inter(normalize(10), weight: .bold))
             .foregroundStyle(card.isOpen ? .cyan : .colorTextDark.opacity(0.5))
             .padding(.horizontal, normalizeWidth(8))
