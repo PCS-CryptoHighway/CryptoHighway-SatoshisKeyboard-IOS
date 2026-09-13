@@ -122,6 +122,40 @@ extension Signal {
                     }
                 )
                 .padding(.top, normalizeHeight(16))
+            } else {
+                // 🔴 SİNYAL KARTI SESSİZCE KAYBOLUYORDU (2026-09-15, K1.2).
+                //
+                // Dal TEKTİ: `signalData` yoksa hiçbir şey çizilmiyordu.
+                // Ekranın GERİSİ (tepkiler, barbell, pozisyonlar) çizilmeye
+                // devam ettiği için ekran ÇALIŞIYOR gibi duruyor, yalnız ANA
+                // KART yok oluyordu — yani başarısızlık, "bugün sinyal yok"
+                // ile aynı şekle sahipti.
+                //
+                // `signalError` yazılıyordu ama HİÇBİR görünür dosya
+                // okumuyordu (ölçüldü: 0 atıf).
+                //
+                // ⚠ ÜÇ HÂL AYRI: yükleniyor · okuma düştü · gerçekten yok.
+                //   Hata METNİ varsa o basılır (uydurma yok).
+                // ⚠ AD-HOC SPINNER KOYDUM VE NÖBET REDDETTİ (`tek_yukleme_dili`).
+                //   Haklıydı: bu deponun TEK yükleme dili var ve o dil
+                //   `ReaderLoadingView`dir. Emsali PnL ekranından kopyalamak
+                //   yeterli değil — orada ZATEN duran bir spinner, yeni bir
+                //   spinner eklemeye izin vermez. Boş durumda öğrendiğim
+                //   dersin aynısı (hüküm 21.146): elle yazma, REÇETEYİ ÇAĞIR.
+                if signalVM.isSignalLoading {
+                    ReaderLoadingView()
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, normalizeHeight(24))
+                } else {
+                    EmptyListView(
+                        title: ZeroLaw.unknown,
+                        subtitle: signalVM.signalError
+                            ?? AppLocale.t("signal.current.unread"),
+                        isError: true,
+                        retry: { signalVM.getCurrentSignal(forceRefresh: true) }
+                    )
+                    .padding(.top, normalizeHeight(12))
+                }
             }
 
             // Streak / Level / XP bar + Leaderboard button

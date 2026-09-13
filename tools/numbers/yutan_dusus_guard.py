@@ -78,7 +78,7 @@ SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 #     SessionManager:156/454  signOut — uygulama yine çıkış durumuna geçer
 #     IdentityClaimViewModel:33  "tören retry bütçesiyle yeniden sorar"
 #
-# ⓑ OKUNMAYAN KANAL — 4 kaldı (başlangıç 6; ikisi bu turda ÖDENDİ).
+# ⓑ OKUNMAYAN KANAL — 3 kaldı (başlangıç 6; ÜÇÜ bu turda ÖDENDİ).
 #   Düşüş bir alana YAZILIYOR ve o alanı HİÇBİR görünür dosya okumuyor
 #   (ölçüldü: `View/`+`Components/`+`NewComponents/` altında 0 atıf).
 #
@@ -92,7 +92,13 @@ SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 #       bitti, veri yok" hâlinin cümlesi yoktu: çark kayboluyor ve ekran
 #       BOŞ kalıyordu. Aracın başarısızlığı başarısıyla aynı şekildeydi.
 #
-#   🟡 KALAN 4:
+#     SignalViewModel.signalError — `Signal.swift` dalı TEKTİ: `signalData`
+#       yoksa hiçbir şey çizilmiyordu. Ekranın GERİSİ (tepkiler, barbell,
+#       pozisyonlar) çizilmeye devam ettiği için ekran ÇALIŞIYOR gibi
+#       duruyor, yalnız ANA KART yok oluyordu — başarısızlık "bugün sinyal
+#       yok" ile AYNI ŞEKİLDEYDİ.
+#
+#   🟡 KALAN 3:
 #     LFAViewModel.getLfaItemsError   ← LFA eşyaları. DİKKAT: LFA mekaniği
 #       DONUK ve LFAPlayView bir ODAK yüzeyi; oraya toast atmak oyunun
 #       kendi tezine aykırı. Dürüst yer kuşanma rayının boş hâli.
@@ -103,7 +109,7 @@ SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 #       Düşüşün oyuncuya söyleyeceği bir şey YOK ⇒ ⓐ'ya yakın, ama
 #       kanalın kendisi hâlâ okunmadığı için burada sayılıyor.
 #     StoreItemsViewModel.marketBuyError ← fonksiyonun ÇAĞIRANI YOK (ölü).
-#   ⇒ CANLI borç 3, ölü 1, sınırda 1.
+#   ⇒ CANLI borç 1 (LFA), ölü 1, sınırda 1 (AppInfo).
 #
 # 🔴 SAYI İKİ KEZ DÜŞTÜ VE İKİSİ DE NÖBETİN KENDİ KUSURUYDU:
 #   26 → 22  ④ tipli sonuç (`return .unverified`) konuşma sayılmıyordu
@@ -118,7 +124,7 @@ SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 #
 # ⚠ NÖBETİN SINIRI DEĞİŞMEDİ: DALI ölçer, YÜZEYİ değil. IAPManager satırı
 #   bunun kanıtı — dal sessiz, yüzey konuşuyor.
-TABAN = 18
+TABAN = 17
 
 # ⚠ KONUŞAN dal sayısı da ölçüldü: 49. Sıfıra düşerse kalıp çürümüştür.
 KONUSAN_TABANI = 34
@@ -307,7 +313,7 @@ def main() -> int:
     print(f"   ⚠ BU 'SIFIR' DEĞİL: {len(sessiz)} sessiz dal var — ama artık")
     print("     TEK TEK OKUNDU ve sayı bir liste değil bir KARNEDİR:")
     print("        ⓐ 14 DOĞRU SESSİZ (gerekçesi kodda yazılı)")
-    print("        ⓑ  4 okunmayan kanal — ikisi 2026-09-15'te ÖDENDİ")
+    print("        ⓑ  3 okunmayan kanal — ÜÇÜ 2026-09-15'te ÖDENDİ")
     print("   ⚠ Nöbet DALI ölçer, YÜZEYİ değil: IAPManager dalı sessiz ama")
     print("     yüzey konuşuyor (fiyat yoksa buton kapanır + sebep basılır).")
     return 0

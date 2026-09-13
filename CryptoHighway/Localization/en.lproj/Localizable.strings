@@ -1043,6 +1043,7 @@
 "signal.history.empty.body" = "A signal you apply lands here after it closes, with the official result beside yours.";
 "signal.history.empty.cta" = "REVIEW CURRENT SIGNAL";
 "signal.history.loadFail" = "Couldn't load your signal history.";
+"signal.current.unread" = "Couldn't read the current signal.";
 "signal.status.open" = "OPEN";
 "signal.status.closed" = "CLOSED";
 "signal.positions.loadFail" = "Couldn't load your positions.";

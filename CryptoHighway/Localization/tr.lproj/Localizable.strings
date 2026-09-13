@@ -1054,6 +1054,7 @@
 "signal.history.empty.body" = "Uyguladığın bir sinyal, kapandıktan sonra burada görünür; resmî sonuç seninkinin yanında olur.";
 "signal.history.empty.cta" = "GÜNCEL SİNYALİ İNCELE";
 "signal.history.loadFail" = "Sinyal geçmişin yüklenemedi.";
+"signal.current.unread" = "Güncel sinyal okunamadı.";
 "signal.status.open" = "AÇIK";
 "signal.status.closed" = "KAPANDI";
 "signal.positions.loadFail" = "Pozisyonların yüklenemedi.";
