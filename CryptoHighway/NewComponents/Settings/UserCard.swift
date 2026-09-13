@@ -57,7 +57,7 @@ struct UserCard: View {
         // Sol kenar doktrin barı — kuşanma varsa; girişte dikey büyür + hafif accent aura.
         .overlay(alignment: .leading) {
             if let worn {
-                RoundedRectangle(cornerRadius: 1)
+                RoundedRectangle(cornerRadius: 2)
                     .fill(worn.accent)
                     .frame(width: 2)
                     .padding(.vertical, normalizeHeight(16))

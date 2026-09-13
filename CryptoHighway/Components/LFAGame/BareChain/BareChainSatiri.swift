@@ -112,7 +112,7 @@ private struct BareChainNotu: View {
         ScrollView {
             VStack(alignment: .leading, spacing: normalizeHeight(14)) {
                 Text(BareChainMetin.t("barechain.title"))
-                    .font(.interOlcekli(normalize(22), relativeTo: .title2, weight: .bold))
+                    .font(.interOlcekli(normalize(20), relativeTo: .title2, weight: .bold))
                     .foregroundStyle(Color.colorTextDark)
 
                 // [K] DOKTRİN DAMGASI — iki dilde de EN kalır.

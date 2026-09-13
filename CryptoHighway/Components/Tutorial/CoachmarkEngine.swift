@@ -760,7 +760,7 @@ struct CoachmarkOverlayGovde: View {
             .animation(.easeOut(duration: 0.18), value: coachmark.stepIndex)
 
             Text(step.displayTitle)
-                .font(.inter(normalize(15), weight: .bold))
+                .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(Color.colorTextDark)
 
             Text(step.displayBody)
@@ -791,7 +791,7 @@ struct CoachmarkOverlayGovde: View {
         }
         .padding(normalizeWidth(16))
         .frame(width: maxWidth, alignment: .leading)
-        .cardStyle(cornerRadius: 18, accent: coachAccent, fill: .colorSurfaceDark)
+        .cardStyle(cornerRadius: 16, accent: coachAccent, fill: .colorSurfaceDark)
         .shadow(color: Color.black.opacity(0.4), radius: 16, y: 6)
     }
 

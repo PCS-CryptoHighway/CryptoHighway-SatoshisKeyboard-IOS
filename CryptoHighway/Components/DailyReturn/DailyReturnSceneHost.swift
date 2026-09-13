@@ -320,7 +320,7 @@ struct DailyReturnSceneView: View {
                     vm.dismissScene()
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: normalize(15), weight: .bold))
+                        .font(.system(size: normalize(14), weight: .bold))
                         .foregroundStyle(.white.opacity(0.7))
                         .frame(width: normalize(36), height: normalize(36))
                         .background(Circle().fill(Color.white.opacity(0.08)))
@@ -336,7 +336,7 @@ struct DailyReturnSceneView: View {
                 .tracking(3)
 
             Text(headerTitle)
-                .font(.inter(normalize(22), weight: .bold))
+                .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
         }
@@ -451,7 +451,7 @@ struct DailyReturnSceneView: View {
                                 ProgressView().tint(Color.inkOnAccent)
                             } else {
                                 Text(AppLocale.t("daily.claimDay", today.cycleDay))
-                                    .font(.system(size: normalize(15), weight: .black, design: .monospaced))
+                                    .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                                     .tracking(1.5)
                             }
                         }
@@ -459,7 +459,7 @@ struct DailyReturnSceneView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(15))
                         .background(
-                            RoundedRectangle(cornerRadius: normalize(14))
+                            RoundedRectangle(cornerRadius: normalize(12))
                                 .fill(
                                     LinearGradient(
                                         colors: [Color.brandGold, Color.brandAmber],
@@ -534,7 +534,7 @@ struct DailyReturnSceneView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(14))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .fill(Color.brandCyan)
                     )
             }

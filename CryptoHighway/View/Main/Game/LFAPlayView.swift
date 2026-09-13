@@ -548,14 +548,14 @@ struct LFAPlayView: View {
                     // STORMBORN / UNBROKEN); dünya seni adınla selamlar.
                     if let wornSet {
                         Text(wornSet.title)
-                            .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                            .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                             .foregroundStyle(ritualAccent)
                             .tracking(4)
                             .shadow(color: ritualAccent.opacity(0.55), radius: normalize(14))
                             .padding(.top, normalizeHeight(2))
                     }
                     Text(dojoMantraText)
-                        .font(.system(size: normalize(15), weight: .bold, design: .monospaced))
+                        .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.ensoKagit)
                         .tracking(1)
                         .multilineTextAlignment(.center)
@@ -580,7 +580,7 @@ struct LFAPlayView: View {
                         .foregroundStyle(.white)
                         .tracking(3)
                     Text(AppLocale.t("lfa.mantra.line2"))
-                        .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                        .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandPurple)
                         .tracking(4)
                 }
@@ -1056,7 +1056,7 @@ struct LFAPlayView: View {
     private var apsReadout: some View {
         HStack(spacing: normalizeWidth(4)) {
             Text("\(liveAPS)")
-                .font(.system(size: normalize(18), weight: .heavy, design: .monospaced))
+                .font(.system(size: normalize(16), weight: .heavy, design: .monospaced))
                 .foregroundStyle(apsAccent)
                 .contentTransition(.numericText())
             Text("APS")
@@ -1229,7 +1229,7 @@ struct LFAPlayView: View {
         let tier = ComboTier.forCombo(comboValue)
         // Living Numeral — hero sayısı + sheen mask'ı aynı fontu paylaşır (birebir
         // hizalı foil süpürme). Weight .black → $+5 realize pop hero'suyla birebir.
-        let numeralFont = Font.system(size: normalize(72), weight: .black, design: .monospaced)
+        let numeralFont = Font.system(size: normalize(80), weight: .black, design: .monospaced)
 
         return VStack(spacing: normalizeHeight(6)) {
             // Kanonik $+5 dili — kalıcı combo sayacı: worn accent + .black monospace
@@ -1371,9 +1371,9 @@ struct LFAPlayView: View {
         // kez kompoze edilir, per-frame maliyeti yok. Sıfır @State.
         .background {
             ZStack {
-                RoundedRectangle(cornerRadius: normalize(34), style: .continuous)
+                RoundedRectangle(cornerRadius: normalize(32), style: .continuous)
                     .fill(.black.opacity(0.22))
-                RoundedRectangle(cornerRadius: normalize(34), style: .continuous)
+                RoundedRectangle(cornerRadius: normalize(32), style: .continuous)
                     .strokeBorder(
                         LinearGradient(
                             colors: [.white.opacity(0.35), .clear, .black.opacity(0.45)],
@@ -1461,7 +1461,7 @@ struct LFAPlayView: View {
             // capsule fill sol pill'e kayar; SF Symbol .bounce on activate.
             VStack(spacing: normalizeHeight(2)) {
                 Image(systemName: "bolt.trianglebadge.exclamationmark.fill")
-                    .font(.system(size: normalize(22), weight: .semibold))
+                    .font(.system(size: normalize(20), weight: .semibold))
                     .foregroundStyle(
                         lfaStore.canUltimate ? .white : Color.brandAmber.opacity(0.4)
                     )
@@ -1541,7 +1541,7 @@ struct LFAPlayView: View {
             // capsule fill sağ pill'e kayar; SF Symbol .bounce on activate.
             VStack(spacing: normalizeHeight(2)) {
                 Image(systemName: lfaStore.canOmegatsu ? "scope" : "circle.dashed")
-                    .font(.system(size: normalize(22), weight: .semibold))
+                    .font(.system(size: normalize(20), weight: .semibold))
                     .foregroundStyle(
                         lfaStore.canOmegatsu ? .white : Color.brandPurple.opacity(0.45)
                     )

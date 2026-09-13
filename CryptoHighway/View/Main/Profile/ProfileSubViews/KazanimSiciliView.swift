@@ -129,7 +129,7 @@ struct KazanimSiciliView: View {
     private var baslikBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(SicilMetin.t("sicil.title"))
-                .font(.inter(normalize(22), weight: .bold))
+                .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
             Text(SicilMetin.t("sicil.subtitle"))

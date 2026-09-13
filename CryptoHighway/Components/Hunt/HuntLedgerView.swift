@@ -75,7 +75,7 @@ struct HuntLedgerView: View {
     private var ekranBasligi: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(HuntMetin.t("hunt.title"))
-                .font(.interOlcekli(normalize(22), relativeTo: .title2, weight: .bold))
+                .font(.interOlcekli(normalize(20), relativeTo: .title2, weight: .bold))
                 .foregroundStyle(Color.colorTextDark)
 
             Text(HuntMetin.t("hunt.subtitle"))

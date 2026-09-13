@@ -50,8 +50,8 @@ MUTASYONLAR = [
     ),
     (
         "punto-taban-sifir",
-        lambda: yaz("PUNTO_TABAN = 0", "PUNTO_TABAN = 41"),
-        "T1 — ölçülen 41 ayrı punto taban 0'ı aşmalı",
+        lambda: yaz("PUNTO_TABAN = 0", "PUNTO_TABAN = 20"),
+        "T1 — ölçülen 20 ayrı punto taban 0'ı aşmalı",
         "T1 punto MANDAL KIRILDI",
     ),
     (

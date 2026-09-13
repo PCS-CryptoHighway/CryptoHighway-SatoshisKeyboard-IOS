@@ -29,7 +29,7 @@ struct RDLInfoButton: View {
             // RDL minimal: arka plan/daire YOK; header'ın muted metnine yakın
             // soluk + ince ikon. Tap alanı 30pt (ikon küçük ama dokunulabilir).
             Image(systemName: systemName)
-                .font(.system(size: normalize(15), weight: .light))
+                .font(.system(size: normalize(14), weight: .light))
                 .foregroundStyle(Color.colorTextDark.opacity(0.45))
                 .frame(width: normalizeWidth(30), height: normalizeWidth(30))
                 .contentShape(Rectangle())

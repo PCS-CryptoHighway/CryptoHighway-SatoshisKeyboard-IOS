@@ -43,7 +43,7 @@ struct GuestEntryView: View {
                     .padding(.top, normalizeHeight(24))
 
                 Text(LocalizedStringKey("guest.entry.title"))
-                    .font(.inter(normalize(26), weight: .bold))
+                    .font(.inter(normalize(24), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(6))

@@ -110,7 +110,7 @@ struct ExpandablePicker: View {
                     }
                 } label: {
                     Text(option.title)
-                        .font(.inter(normalize(15), weight: .medium))
+                        .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(
                             selectedOptionId == option.id
                                 ? .brand
@@ -130,7 +130,7 @@ struct ExpandablePicker: View {
         }
         .fixedSize()
         .background(
-            RoundedRectangle(cornerRadius: normalize(20))
+            RoundedRectangle(cornerRadius: normalize(16))
                 .foregroundStyle(Color(hex: "#072736"))
         )
     }

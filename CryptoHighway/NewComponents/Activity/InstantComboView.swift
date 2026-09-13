@@ -306,7 +306,7 @@ struct InstantComboView: View {
         // 2026-05-08 — User direktifi: tap zone kart oval olsun. Apple iOS 26
         // sheet/pill dili: cornerRadius 14 → 28 continuous. Daha yumuşak oval
         // ama tam Capsule değil (içerik padding'i şekli kaybetmez).
-        let shape = RoundedRectangle(cornerRadius: normalize(28), style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: normalize(24), style: .continuous)
         return shape
             .fill(.ultraThinMaterial)
             .overlay(

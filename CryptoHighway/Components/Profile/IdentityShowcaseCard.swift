@@ -129,7 +129,7 @@ struct IdentityShowcaseCard: View {
                         .buttonStyle(ScaleButtonStyle())
                     } else {
                         Image(systemName: "text.quote")
-                            .font(.system(size: normalize(22), weight: .black))
+                            .font(.system(size: normalize(20), weight: .black))
                             .foregroundStyle(Color.brandGold)
                             .frame(width: normalize(44), height: normalize(44))
                     }
@@ -238,10 +238,10 @@ struct IdentityShowcaseCard: View {
                 .padding(.horizontal, normalizeWidth(14))
                 .padding(.vertical, normalizeHeight(12))
                 .background(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .fill(Color.white.opacity(0.04))
                         .overlay(
-                            RoundedRectangle(cornerRadius: normalize(14))
+                            RoundedRectangle(cornerRadius: normalize(12))
                                 .strokeBorder(Color.brandGold.opacity(0.2), lineWidth: 1)
                         )
                 )
@@ -249,7 +249,7 @@ struct IdentityShowcaseCard: View {
                     // P5-lite — veteran specular süpürme (yalnız set-complete).
                     Group {
                         if anySetComplete {
-                            RoundedRectangle(cornerRadius: normalize(14))
+                            RoundedRectangle(cornerRadius: normalize(12))
                                 .fill(
                                     LinearGradient(
                                         colors: [.clear, .white.opacity(0.15), .clear],
@@ -265,7 +265,7 @@ struct IdentityShowcaseCard: View {
                     // P5-tam — reveal ritüeli sahnesi: kart karartılır, relic
                     // duruşa oturur, doktrin damgalanır. Tap'le erken kapanır.
                     if revealActive, let hero = heroItem, let hs = heroSet {
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .fill(Color.black.opacity(0.85))
                             .overlay(
                                 VStack(spacing: normalizeHeight(8)) {

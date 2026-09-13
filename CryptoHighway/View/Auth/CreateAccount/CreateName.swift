@@ -56,7 +56,7 @@ struct CreateName: View {
                         .colorTextDark.opacity(0.2)
                     )
                 )
-                .font(.inter(normalize(28), weight: .bold))
+                .font(.inter(normalize(24), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .multilineTextAlignment(.center)
                 .focused($isFocused)

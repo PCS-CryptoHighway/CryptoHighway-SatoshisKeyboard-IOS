@@ -56,10 +56,10 @@ struct HoloFrame<Content: View>: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             // Inner background — subtle accent glow
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(accent.color.opacity(0.04))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
                         .stroke(accent.color.opacity(0.18), lineWidth: 0.5)
                 )
 

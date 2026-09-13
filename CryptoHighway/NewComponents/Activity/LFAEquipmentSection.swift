@@ -121,7 +121,7 @@ struct LFAEquipmentSection: View {
 
                     // Icon with cyan glow shadow.
                     Image(systemName: icon)
-                        .font(.system(size: normalize(17), weight: .semibold))
+                        .font(.system(size: normalize(16), weight: .semibold))
                         .foregroundStyle(accent)
                         .shadow(color: accent.opacity(0.7), radius: 3)
 

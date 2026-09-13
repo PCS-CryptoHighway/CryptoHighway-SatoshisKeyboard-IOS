@@ -368,7 +368,7 @@ struct PackRevealHost: View {
                     CountingText(
                         value: goldValue,
                         formatter: { "+\(formatGold($0)) GOLD" },
-                        font: .system(size: normalize(15), weight: .heavy, design: .monospaced),
+                        font: .system(size: normalize(14), weight: .heavy, design: .monospaced),
                         color: Color.brandAmber
                     )
                     .contentTransition(.numericText())
@@ -430,10 +430,10 @@ struct PackRevealHost: View {
         .padding(.horizontal, normalizeWidth(22))
         .padding(.vertical, normalizeHeight(16))
         .background(
-            RoundedRectangle(cornerRadius: normalize(18))
+            RoundedRectangle(cornerRadius: normalize(16))
                 .fill(Color.deepNavy.opacity(0.96))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(18))
+                    RoundedRectangle(cornerRadius: normalize(16))
                         .strokeBorder(
                             LinearGradient(
                                 colors: [accent.opacity(0.45), accent.opacity(0.08)],

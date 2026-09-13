@@ -100,7 +100,7 @@ struct StreakGuardBridge: ViewModifier {
 
             VStack(spacing: normalizeHeight(10)) {
                 Image(systemName: "bell.badge")
-                    .font(.system(size: normalize(26), weight: .semibold))
+                    .font(.system(size: normalize(24), weight: .semibold))
                     .foregroundStyle(Color.brandCyan)
 
                 Text(AppLocale.t("notif.preprompt.title"))

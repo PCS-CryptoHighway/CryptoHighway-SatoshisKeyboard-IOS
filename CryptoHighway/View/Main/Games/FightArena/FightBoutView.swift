@@ -373,7 +373,7 @@ struct FightBoutView: View {
             Color.inkOnAccent.opacity(0.72).ignoresSafeArea()
             VStack(spacing: normalizeHeight(12)) {
                 Text(bout.kata.title)
-                    .font(.system(size: normalize(15), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark)
                     .tracking(3)
                 Text(bout.kata.line)
@@ -382,7 +382,7 @@ struct FightBoutView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(48))
                 Text("\(max(step, 1))")
-                    .font(.system(size: normalize(44), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(40), weight: .black, design: .monospaced))
                     .foregroundStyle(stance.accent)
                     .padding(.top, normalizeHeight(8))
             }
@@ -457,7 +457,7 @@ struct FightBoutView: View {
     private func clearCeremony(_ result: FightArenaFinishData) -> some View {
         VStack(spacing: normalizeHeight(16)) {
             Text(result.band)
-                .font(.system(size: normalize(84), weight: .black, design: .monospaced))
+                .font(.system(size: normalize(80), weight: .black, design: .monospaced))
                 .foregroundStyle(bandColor(result.band))
                 .shadow(color: bandColor(result.band).opacity(0.4), radius: 28)
 
@@ -507,7 +507,7 @@ struct FightBoutView: View {
     private func defeatCeremony(_ result: FightArenaFinishData) -> some View {
         VStack(spacing: normalizeHeight(14)) {
             Text(AppLocale.t("fight.bout.firstRule"))
-                .font(.system(size: normalize(26), weight: .black, design: .monospaced))
+                .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                 .foregroundStyle(IdentitySet.tetsu.accent)
                 .tracking(3)
 
@@ -529,7 +529,7 @@ struct FightBoutView: View {
     private func ceremonyStat(_ label: String, _ value: String, _ color: Color) -> some View {
         VStack(spacing: 3) {
             Text(value)
-                .font(.system(size: normalize(18), weight: .black, design: .monospaced))
+                .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(color)
             Text(label)
                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))

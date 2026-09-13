@@ -199,7 +199,7 @@ struct Notifications: View {
                             .foregroundStyle(.colorError)
                             .frame(width: normalizeWidth(34), height: normalizeWidth(34))
                         Text(AppLocale.t("notif.list.loadFail"))
-                            .font(.inter(normalize(15), weight: .semibold))
+                            .font(.inter(normalize(14), weight: .semibold))
                             .foregroundStyle(.colorTextDark)
                             .multilineTextAlignment(.center)
                         Button(AppLocale.t("common.retry")) {
@@ -307,7 +307,7 @@ struct Notifications: View {
                 )
 
             Text(AppLocale.t("notif.list.empty.title"))
-                .font(.inter(normalize(17), weight: .semibold))
+                .font(.inter(normalize(16), weight: .semibold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(14))
 

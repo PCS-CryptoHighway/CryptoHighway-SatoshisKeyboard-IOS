@@ -423,7 +423,7 @@ struct LFAButton: View {
                 .overlay(alignment: .bottom) {
                     if !lfaStore.canOmegatsu {
                         Text(verbatim: "ONE · \(AppLocale.t("lfa.action.one.sub"))")
-                            .font(.system(size: normalize(6.5), weight: .black, design: .monospaced))
+                            .font(.system(size: normalize(6), weight: .black, design: .monospaced))
                             .tracking(0.8)
                             .foregroundStyle(.white.opacity(0.35))
                             .offset(y: normalize(13))

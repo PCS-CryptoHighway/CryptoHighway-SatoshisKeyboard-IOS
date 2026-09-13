@@ -93,7 +93,7 @@ struct TierSystemTutorialView: View {
     private var header: some View {
         HStack {
             Text(LocalizedStringKey("tier.tut.title"))
-                .font(.inter(normalize(22), weight: .bold))
+                .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Spacer()
             // his:[YOK] — eğitim sheet'i kapatma.
@@ -121,7 +121,7 @@ struct TierSystemTutorialView: View {
                 .padding(.top, normalizeHeight(12))
 
             Text(LocalizedStringKey("tier.tut.hero.title"))
-                .font(.inter(normalize(17), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
             Text(LocalizedStringKey("tier.tut.hero.desc"))
@@ -160,7 +160,7 @@ struct TierSystemTutorialView: View {
                                 .stroke(tier.color, lineWidth: 2)
                         )
                     Text(tier.name.prefix(1))
-                        .font(.inter(normalize(22), weight: .black))
+                        .font(.inter(normalize(20), weight: .black))
                         .foregroundStyle(tier.color)
                 }
 
@@ -193,10 +193,10 @@ struct TierSystemTutorialView: View {
         .padding(normalize(14))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(Color(hex: tier.backgroundColor).opacity(0.4))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .stroke(tier.color.opacity(0.25), lineWidth: 1)
                 )
         )

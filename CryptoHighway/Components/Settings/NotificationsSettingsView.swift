@@ -487,11 +487,11 @@ extension NotificationsSettingsView {
             // Konu ikonu — çıplak metin yerine feed dili; aktifken brand,
             // pasifken soluk (durum bir bakışta okunur).
             Image(systemName: icon)
-                .font(.system(size: normalize(15), weight: .medium))
+                .font(.system(size: normalize(14), weight: .medium))
                 .foregroundStyle(Color.brand.opacity(isOn.wrappedValue ? 1 : 0.4))
                 .frame(width: normalize(24))
             Text(LocalizedStringKey(title))
-                .font(.inter(normalize(15), weight: .semibold))
+                .font(.inter(normalize(14), weight: .semibold))
                 .foregroundStyle(.colorTextDark)
             Spacer()
             Toggle("", isOn: isOn)

@@ -68,7 +68,7 @@ struct UpgradeBadge: View {
                 // uygulanıyor ve ona YALNIZ `LocalizedStringKey` cevap verir.
                 // Kanonik desen: `QuestStripView:38`.
                 Text(LocalizedStringKey("settings.upgrade.title"))
-                    .font(.inter(normalize(15), weight: .bold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                 Text(LocalizedStringKey("settings.upgrade.body"))
                     .font(.inter(normalize(12), weight: .medium))

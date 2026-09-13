@@ -402,7 +402,7 @@ struct PurchaseScreen: View {
                         .fill(accent.opacity(0.16))
                         .frame(width: normalize(44), height: normalize(44))
                     Image(systemName: "crown.fill")
-                        .font(.system(size: normalize(18), weight: .bold))
+                        .font(.system(size: normalize(16), weight: .bold))
                         .foregroundStyle(accent)
                 }
 
@@ -457,10 +457,10 @@ struct PurchaseScreen: View {
             .padding(.horizontal, normalizeWidth(14))
             .padding(.vertical, normalizeHeight(12))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(accent.opacity(0.1))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(accent.opacity(0.35), lineWidth: 1)
                     )
             )
@@ -854,12 +854,12 @@ private struct SubscriptionsContent: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(normalizeWidth(16))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     // Nötr hâl daha SESSİZ: kuşanmışın 0.06/0.28'i kazanılmış bir
                     // vurgudur; kuşanmamışta aynı şiddet "sanki kazanmışsın" der.
                     .fill(accent.opacity(worn == nil ? 0.035 : 0.06))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(accent.opacity(worn == nil ? 0.16 : 0.28), lineWidth: 1)
                     )
             )
@@ -1247,7 +1247,7 @@ private struct SubscriptionTierCard: View {
                         .foregroundStyle(tierColor.opacity(0.5 + 0.166 * Double(rank)))
                         .shadow(color: tierColor.opacity(0.16 * Double(rank)), radius: normalize(1.5 * CGFloat(rank)))
                     Text(tier)
-                        .font(.inter(normalize(18), weight: .black))
+                        .font(.inter(normalize(16), weight: .black))
                         .foregroundStyle(tierColor)
                     if isActive {
                         Image(systemName: "checkmark.seal.fill")
@@ -1449,7 +1449,7 @@ private struct GrantCollectionStrip: View {
                         // ring (brandGold DEĞİL — 'kazanıldı' değil, 'kazanacaksın' vurgusu).
                         .overlay {
                             if !isOwned {
-                                RoundedRectangle(cornerRadius: normalize(5))
+                                RoundedRectangle(cornerRadius: normalize(4))
                                     .strokeBorder(accent.opacity(0.75), lineWidth: 1)
                             }
                         }
@@ -1474,12 +1474,12 @@ private struct GrantCollectionStrip: View {
                 Text(newCount == 1
                      ? AppLocale.t("purchase.grant.fillsOne")
                      : String(format: AppLocale.t("purchase.grant.fillsMany"), newCount))
-                    .font(.system(size: normalize(8.5), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(accent.opacity(0.9))
                     .tracking(0.8)
             } else {
                 Text(AppLocale.t("purchase.subs.ownedRenews"))
-                    .font(.system(size: normalize(8.5), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.45))
                     .tracking(0.8)
             }
@@ -1579,7 +1579,7 @@ private struct PathLedger: View {
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(accent)
             Text(label)
-                .font(.system(size: normalize(7.5), weight: .black, design: .monospaced))
+                .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.42))
                 .tracking(0.6)
         }
@@ -1647,7 +1647,7 @@ private struct OrderStandingStrand: View {
 
                     if let leader {
                         Text(vanguardLine(leader: leader, order: me.order))
-                            .font(.system(size: normalize(9.5), weight: .bold, design: .monospaced))
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(accent.opacity(0.9))
                             .tracking(0.4)
                             .lineLimit(1)
@@ -1827,7 +1827,7 @@ private struct GoldContent: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(18))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(
                         RadialGradient(
                             colors: [
@@ -1840,7 +1840,7 @@ private struct GoldContent: View {
                         )
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .stroke(Color.brandGold.opacity(0.18), lineWidth: 1)
                     )
             )
@@ -1848,7 +1848,7 @@ private struct GoldContent: View {
             // bir kez bloom edip söner (var olan statik gradient'e DOKUNMAZ).
             // CR hazine sunumu DNA: tek varış parıltısı (dönen dürtme değil).
             .overlay {
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(
                         RadialGradient(
                             colors: [
@@ -2120,7 +2120,7 @@ private struct GoldTierRow: View {
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(8))
                 .background(
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         // ALTIN YASASI (2026-09-08) — GEREK-2816: satın-alma
                         // CTA'sı nötr. Jeton/miktar ALTIN kalır (nesne),
                         // eylemin kendisi altın boyanmaz.
@@ -2150,10 +2150,10 @@ private struct GoldTierRow: View {
         }
         .padding(normalizeWidth(16))
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(.white.opacity(0.04))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .stroke(Color.brandGold.opacity(0.15), lineWidth: 1)
                 )
         )
@@ -2233,7 +2233,7 @@ private struct PacksContent: View {
                 // Header
                 HStack {
                     Text(AppLocale.t("purchase.starter.name"))
-                        .font(.inter(normalize(18), weight: .black))
+                        .font(.inter(normalize(16), weight: .black))
                         .foregroundStyle(.brand)
 
                     Spacer()
@@ -2495,7 +2495,7 @@ private struct PacksContent: View {
                                 Image(systemName: "crown.fill")
                                     .font(.system(size: normalize(14), weight: .black))
                                 Text(pack.name.uppercased())
-                                    .font(.inter(normalize(18), weight: .black))
+                                    .font(.inter(normalize(16), weight: .black))
                             }
                             .foregroundStyle(Color.kervanAltini)
 
@@ -2630,7 +2630,7 @@ private struct PacksContent: View {
             // Header
             HStack {
                 Text(pack.name.uppercased())
-                    .font(.inter(normalize(18), weight: .black))
+                    .font(.inter(normalize(16), weight: .black))
                     .foregroundStyle(.brand)
 
                 Spacer()
@@ -2685,7 +2685,7 @@ private struct PacksContent: View {
                             Image(systemName: "checkmark.seal.fill")
                                 .font(.system(size: normalize(13)))
                             Text(AppLocale.t("purchase.cta.owned"))
-                                .font(.inter(normalize(15), weight: .bold))
+                                .font(.inter(normalize(14), weight: .bold))
                         }
                     } else {
                         Text(product.displayPrice)

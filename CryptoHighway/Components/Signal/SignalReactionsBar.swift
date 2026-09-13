@@ -91,7 +91,7 @@ private struct ReactionButton: View {
                 // Punto (18) ve HStack aralığı AYNEN korundu: dokunma hedefi,
                 // kapsül genişliği ve `scaleEffect` töreni kaymasın.
                 Image(systemName: symbol)
-                    .font(.system(size: normalize(18)))
+                    .font(.system(size: normalize(16)))
                     .foregroundStyle(.colorTextDark)
                 Text("\(count)")
                     .font(.inter(normalize(14), weight: .bold))

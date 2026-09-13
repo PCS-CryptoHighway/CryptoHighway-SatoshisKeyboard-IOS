@@ -118,7 +118,7 @@ struct MyOrdersView: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(order.baseItemName ?? "—")
-                    .font(.inter(normalize(15), weight: .medium))
+                    .font(.inter(normalize(14), weight: .medium))
                     .foregroundStyle(.colorTextDark)
                 // Emrin KİLİTLEDİĞİ şey — satırın tek cümlelik gerçeği.
                 Text(kilitCumlesi(order))

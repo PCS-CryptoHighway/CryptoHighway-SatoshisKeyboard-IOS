@@ -862,7 +862,7 @@ struct MainTabView: View {
             if showBarbellFeedback {
                 VStack(spacing: normalizeHeight(6)) {
                     Image(systemName: barbellFeedbackIcon)
-                        .font(.system(size: normalize(28), weight: .semibold))
+                        .font(.system(size: normalize(24), weight: .semibold))
                         .foregroundStyle(barbellFeedbackColor)
                     Text(barbellFeedbackText)
                         .font(.inter(normalize(13), weight: .bold))

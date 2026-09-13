@@ -763,7 +763,7 @@ private struct TradeSuccessSheetView: View {
                 .frame(width: normalizeWidth(40), height: 1)
 
             Text(title)
-                .font(.inter(normalize(15), weight: .bold))
+                .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
             if quantity > 0 {

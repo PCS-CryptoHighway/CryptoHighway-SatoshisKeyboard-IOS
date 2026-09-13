@@ -16,7 +16,7 @@ struct Header: View {
         VStack {
             HStack {
                 Text(LocalizedStringKey(pageName))
-                    .font(.inter(normalize(22), weight: .bold))
+                    .font(.inter(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .onTapGesture {
                         // Çekmece açılışı her ekranda yaşanır; sessiz

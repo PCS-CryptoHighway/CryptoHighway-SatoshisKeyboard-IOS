@@ -514,7 +514,7 @@ struct ShowcaseManagement: View {
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(10))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(8))
                             .fill(isSelected ? Color.brand.opacity(0.08) : Color.colorTextDark.opacity(0.03))
                     )
                 }

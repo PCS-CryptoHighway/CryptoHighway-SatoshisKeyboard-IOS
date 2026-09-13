@@ -209,7 +209,7 @@ struct StreakHubView: View {
                 showTutorial = true
             } label: {
                 Image(systemName: "info.circle")
-                    .font(.system(size: normalize(18), weight: .regular))
+                    .font(.system(size: normalize(16), weight: .regular))
                     .foregroundStyle(StreakPalette.textMuted)
                     .frame(width: normalize(28), height: normalize(28))
                     .background(
@@ -285,7 +285,7 @@ struct StreakHubView: View {
                         .contentTransition(.numericText())
                 } else {
                     Text(ZeroLaw.dayOne)
-                        .font(.system(size: normalize(34), weight: .black, design: .monospaced))
+                        .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                         .tracking(normalize(7))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -643,7 +643,7 @@ struct StreakHubView: View {
             .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(8))
             .background(
-                RoundedRectangle(cornerRadius: normalize(10))
+                RoundedRectangle(cornerRadius: normalize(8))
                     .fill(.white.opacity(0.04))
             )
             .accessibilityElement(children: .combine)

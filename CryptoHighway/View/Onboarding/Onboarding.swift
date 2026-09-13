@@ -137,12 +137,12 @@ struct Onboarding: View {
                     .tracking(2.5)
 
                 Text("CryptoHighway")
-                    .font(.inter(34, weight: .bold))
+                    .font(.inter(32, weight: .bold))
                     .foregroundStyle(Color.brandCyan)
 
                 // Plan §60 PASS 11 — "Build" not "Forge" (TR fallback'i önler).
                 Text(AppLocale.t("onboarding.s1.tagline"))
-                    .font(.inter(18, weight: .medium))
+                    .font(.inter(16, weight: .medium))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
             }
@@ -169,7 +169,7 @@ struct Onboarding: View {
                 Text(AppLocale.t("onboarding.s1.promise.discipline"))
                 Text(AppLocale.t("onboarding.s1.promise.identity"))
             }
-            .font(.inter(15, weight: .medium))
+            .font(.inter(14, weight: .medium))
             .foregroundStyle(.colorTextDark.opacity(0.9))
             .multilineTextAlignment(.center)
             .padding(.horizontal, normalizeWidth(28))
@@ -213,11 +213,11 @@ struct Onboarding: View {
                     .tracking(2.5)
 
                 Text("Laser Focus Again")
-                    .font(.inter(28, weight: .bold))
+                    .font(.inter(24, weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
                 Text(AppLocale.t("onboarding.s2.subtitle"))
-                    .font(.inter(15, weight: .medium))
+                    .font(.inter(14, weight: .medium))
                     .foregroundStyle(Color.brandCyan)
             }
 
@@ -257,11 +257,11 @@ struct Onboarding: View {
                     .tracking(2.5)
 
                 Text(AppLocale.t("onboarding.s3.title"))
-                    .font(.inter(28, weight: .bold))
+                    .font(.inter(24, weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
                 Text(AppLocale.t("onboarding.s3.subtitle"))
-                    .font(.inter(15, weight: .medium))
+                    .font(.inter(14, weight: .medium))
                     .foregroundStyle(Color.tierAncient)
             }
 
@@ -303,11 +303,11 @@ struct Onboarding: View {
                     .tracking(2.5)
 
                 Text("Quantum Reforge")
-                    .font(.inter(28, weight: .bold))
+                    .font(.inter(24, weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
                 Text(AppLocale.t("onboarding.forge.subtitle"))
-                    .font(.inter(15, weight: .medium))
+                    .font(.inter(14, weight: .medium))
                     .foregroundStyle(Color.tierAncient)
             }
 
@@ -340,7 +340,7 @@ struct Onboarding: View {
                     .foregroundStyle(.colorTextDark.opacity(0.55))
                     .tracking(3)
                 Text(AppLocale.t("onboarding.s4.title"))
-                    .font(.inter(26, weight: .bold))
+                    .font(.inter(24, weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
             }
@@ -390,7 +390,7 @@ struct Onboarding: View {
                 Circle()
                     .fill(RadialGradient(colors: [set.accent.opacity(0.35), .clear], center: .center, startRadius: 0, endRadius: normalize(26)))
                 Image(systemName: motif)
-                    .font(.system(size: normalize(22), weight: .bold))
+                    .font(.system(size: normalize(20), weight: .bold))
                     .foregroundStyle(set.accent)
                     .shadow(color: set.accent.opacity(0.6), radius: normalize(6))
             }
@@ -398,11 +398,11 @@ struct Onboarding: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(3)) {
                 Text(set.title)
-                    .font(.system(size: normalize(15), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                     .foregroundStyle(set.accent)
                     .tracking(2)
                 Text(set.doctrineLine)
-                    .font(.inter(11.5, weight: .medium))
+                    .font(.inter(11, weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -444,7 +444,7 @@ struct Onboarding: View {
     private func onboardingPoint(icon: String, color: String, text: String) -> some View {
         HStack(spacing: normalizeWidth(12)) {
             Image(systemName: icon)
-                .font(.system(size: normalize(18), weight: .semibold))
+                .font(.system(size: normalize(16), weight: .semibold))
                 .foregroundStyle(Color(hex: color))
                 .frame(width: normalize(28))
             // Hüküm süpürmesi: literal String localize edilmiyordu — anahtar

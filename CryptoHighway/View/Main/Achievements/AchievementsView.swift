@@ -300,17 +300,17 @@ struct AchievementsView: View {
                         .rotationEffect(.degrees(-90))
                         .frame(width: normalize(60), height: normalize(60))
                 }
-                RoundedRectangle(cornerRadius: normalize(10))
+                RoundedRectangle(cornerRadius: normalize(8))
                     .fill(color.opacity(bgOpacity))
                     .frame(width: normalize(54), height: normalize(54))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(8))
                             .stroke(color.opacity(strokeOpacity), lineWidth: 1)
                     )
 
                 if ach.unlocked {
                     Image(systemName: ach.icon)
-                        .font(.system(size: normalize(22), weight: .semibold))
+                        .font(.system(size: normalize(20), weight: .semibold))
                         .foregroundStyle(color)
                         .shadow(color: color.opacity(0.4), radius: 4)
                 } else {

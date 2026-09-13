@@ -193,7 +193,7 @@ struct ForgeAnimationOverlay: View {
                 .foregroundStyle(Color.brandCyan)
 
             Text(displayName)
-                .font(.inter(normalize(18), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(newTier.nameColor)
         }
         .transition(.scale.combined(with: .opacity))
@@ -208,15 +208,15 @@ struct ForgeAnimationOverlay: View {
             switch newTier {
             case .paragon:
                 Text("PARAGON \(itemName)!")
-                    .font(.inter(normalize(26), weight: .black))
+                    .font(.inter(normalize(24), weight: .black))
                     .foregroundStyle(Color.brandBlue)
             case .ancient:
                 Text("ANCIENT \(itemName)!")
-                    .font(.inter(normalize(26), weight: .black))
+                    .font(.inter(normalize(24), weight: .black))
                     .foregroundStyle(ItemTier.ancient.nameColor)
             case .primalAncient:
                 Text("PRIMAL ANCIENT \(itemName)!")
-                    .font(.inter(normalize(28), weight: .black))
+                    .font(.inter(normalize(24), weight: .black))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [ItemTier.primalAncient.nameColor, ItemTier.ancient.nameColor],
@@ -226,7 +226,7 @@ struct ForgeAnimationOverlay: View {
                     )
             default:
                 Text(displayName)
-                    .font(.inter(normalize(22), weight: .bold))
+                    .font(.inter(normalize(20), weight: .bold))
                     .foregroundStyle(.white)
             }
 
@@ -299,14 +299,14 @@ struct ForgeAnimationOverlay: View {
 
             VStack(spacing: normalizeHeight(12)) {
                 Image(systemName: "xmark.circle.fill")
-                    .font(.system(size: normalize(50)))
+                    .font(.system(size: normalize(40)))
                     .foregroundStyle(Color.brandRed)
                     .offset(x: shakeOffset)
 
                 if showText {
                     VStack(spacing: 4) {
                         Text(LocalizedStringKey("forge.fail.title"))
-                            .font(.inter(normalize(22), weight: .black))
+                            .font(.inter(normalize(20), weight: .black))
                             .foregroundStyle(Color.brandRed)
 
                         Text(LocalizedStringKey("forge.fail.preserved"))

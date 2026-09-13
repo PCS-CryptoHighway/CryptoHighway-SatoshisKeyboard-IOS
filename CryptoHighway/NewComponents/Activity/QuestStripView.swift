@@ -313,10 +313,10 @@ struct QuestStripView: View {
         .padding(.horizontal, normalizeWidth(12))
         .padding(.vertical, normalizeHeight(8))
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(Color.deepNavy.opacity(0.44))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .strokeBorder(accent.opacity(quest.completed && !quest.claimed ? 0.4 : 0.15), lineWidth: 1)
                 )
                 // "Ödülün hazır, gel al" çekimi — claim-hazır quest STATİK altın

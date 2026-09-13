@@ -213,7 +213,7 @@ struct QuantumForgeView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(normalizeWidth(12))
                                 .background(
-                                    RoundedRectangle(cornerRadius: normalize(14))
+                                    RoundedRectangle(cornerRadius: normalize(12))
                                         .fill(.colorBlack.opacity(0.3))
                                 )
 
@@ -379,7 +379,7 @@ struct QuantumForgeView: View {
                     .frame(width: normalize(96), height: normalize(96))
 
                 Image(systemName: "flame.fill")
-                    .font(.system(size: normalize(36), weight: .semibold))
+                    .font(.system(size: normalize(32), weight: .semibold))
                     .foregroundStyle(Self.accent)
             }
 
@@ -395,7 +395,7 @@ struct QuantumForgeView: View {
                 // TR karşılıkları Localizable.strings'e eklenecek. Mono eyebrow
                 // "◇ QUANTUM FORGE ◇" korunan desen — EN kalır.
                 Text(AppLocale.t("forge.hero.title", value: "Item Refinement"))
-                    .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
@@ -436,7 +436,7 @@ struct QuantumForgeView: View {
                 )
 
             Text(LocalizedStringKey("forge.empty.title"))
-                .font(.inter(normalize(18), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
             Text(LocalizedStringKey("forge.empty.body"))
@@ -451,7 +451,7 @@ struct QuantumForgeView: View {
                     Image(systemName: "plus.circle.fill")
                     Text(LocalizedStringKey("forge.cta.chooseItem"))
                 }
-                .font(.inter(normalize(15), weight: .bold))
+                .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, normalizeWidth(28))
                 .padding(.vertical, normalizeHeight(14))
@@ -462,7 +462,7 @@ struct QuantumForgeView: View {
                         endPoint: .trailing
                     )
                 )
-                .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
+                .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
             }
             // Plan §53 + P10 — Choose Item primer CTA (sheen'li press grameri)
             .buttonStyle(PrimaryCTAStyle())
@@ -516,7 +516,7 @@ struct QuantumForgeView: View {
             VStack(spacing: 4) {
                 let nextInfo = TierDisplayInfo.from(internalLevel: preview.nextLevel)
                 Text(formatItemName(item.name, level: preview.nextLevel))
-                    .font(.inter(normalize(15), weight: .bold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(nextInfo.tier.nameColor)
 
                 if preview.isTierUpgrade {
@@ -576,10 +576,10 @@ struct QuantumForgeView: View {
             .padding(normalizeWidth(12))
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(.colorBlack.opacity(0.3))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .stroke(Self.accent.opacity(0.3), lineWidth: 1)
                     )
             )
@@ -596,10 +596,10 @@ struct QuantumForgeView: View {
         VStack(spacing: normalizeHeight(10)) {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "crown.fill")
-                    .font(.system(size: normalize(18), weight: .bold))
+                    .font(.system(size: normalize(16), weight: .bold))
                     .foregroundStyle(Color.brandRed)
                 Text("PRIMAL ANCIENT")
-                    .font(.inter(normalize(15), weight: .black))
+                    .font(.inter(normalize(14), weight: .black))
                     .foregroundStyle(Color.brandRed)
                     .tracking(1.2)
             }
@@ -668,7 +668,7 @@ struct QuantumForgeView: View {
             .padding(normalizeWidth(12))
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(.colorBlack.opacity(0.3))
             )
 
@@ -701,7 +701,7 @@ struct QuantumForgeView: View {
                 // Row 2 — big effective % + GUARANTEED inline (or "Base X%" hint)
                 HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                     Text(String(format: "%.0f%%", vm.effectiveChance))
-                        .font(.inter(normalize(28), weight: .black))
+                        .font(.inter(normalize(24), weight: .black))
                         .foregroundStyle(.colorTextDark)
                         .contentTransition(.numericText())
 
@@ -787,7 +787,7 @@ struct QuantumForgeView: View {
             .padding(normalizeWidth(12))
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(.colorBlack.opacity(0.3))
             )
         }
@@ -888,7 +888,7 @@ struct QuantumForgeView: View {
                     }
                     .padding(normalizeWidth(12))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .fill(.colorBlack.opacity(0.3))
                     )
                 }
@@ -927,10 +927,10 @@ struct QuantumForgeView: View {
                     }
                     .padding(normalizeWidth(12))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .fill(.colorBlack.opacity(0.2))
                             .overlay(
-                                RoundedRectangle(cornerRadius: normalize(14))
+                                RoundedRectangle(cornerRadius: normalize(12))
                                     .stroke(
                                         vm.useCopyScroll ? Color.brandCyan.opacity(0.4) : .clear,
                                         lineWidth: 1
@@ -949,7 +949,7 @@ struct QuantumForgeView: View {
                 }
                 .padding(normalizeWidth(12))
                 .background(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .fill(.colorBlack.opacity(0.15))
                 )
             }
@@ -973,7 +973,7 @@ struct QuantumForgeView: View {
                     vm.decrementBoost()
                 } label: {
                     Image(systemName: "minus.circle.fill")
-                        .font(.system(size: normalize(28)))
+                        .font(.system(size: normalize(24)))
                         .foregroundStyle(vm.boostScrollsUsed > 0 ? Color.brandBlue : .colorTextDark.opacity(0.2))
                 }
                 .disabled(vm.boostScrollsUsed == 0)
@@ -1001,14 +1001,14 @@ struct QuantumForgeView: View {
                     vm.incrementBoost()
                 } label: {
                     Image(systemName: "plus.circle.fill")
-                        .font(.system(size: normalize(28)))
+                        .font(.system(size: normalize(24)))
                         .foregroundStyle(vm.boostScrollsUsed < 5 && vm.boostScrollsUsed < vm.boostScrollCount ? Color.brandBlue : .colorTextDark.opacity(0.2))
                 }
                 .disabled(vm.boostScrollsUsed >= 5 || vm.boostScrollsUsed >= vm.boostScrollCount)
             }
             .padding(normalizeWidth(12))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(.colorBlack.opacity(0.3))
             )
         }
@@ -1050,7 +1050,7 @@ struct QuantumForgeView: View {
             }
             .padding(normalizeWidth(12))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(.colorBlack.opacity(0.2))
             )
         }
@@ -1110,7 +1110,7 @@ struct QuantumForgeView: View {
                         Text("QUANTUM REFORGE")
                     }
                 }
-                .font(.inter(normalize(18), weight: .black))
+                .font(.inter(normalize(16), weight: .black))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, normalizeHeight(16))
@@ -1128,7 +1128,7 @@ struct QuantumForgeView: View {
                         }
                     }
                 )
-                .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
+                .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
                 .shadow(color: vm.canForge ? Color.brandCyan.glowShadow() : .clear, radius: 12)
             }
             // Plan §53 + P10 — Quantum Forge primer para CTA'sı: press
@@ -1160,7 +1160,7 @@ struct QuantumForgeView: View {
     private var itemPickerSheet: some View {
         VStack(spacing: 0) {
             Text(LocalizedStringKey("forge.sheet.selectItem"))
-                .font(.inter(normalize(18), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(20))
                 .padding(.bottom, normalizeHeight(12))
@@ -1174,11 +1174,11 @@ struct QuantumForgeView: View {
                     Spacer()
 
                     Image(systemName: "wand.and.stars")
-                        .font(.system(size: normalize(36), weight: .light))
+                        .font(.system(size: normalize(32), weight: .light))
                         .foregroundStyle(.colorTextDark.opacity(0.35))
 
                     Text(LocalizedStringKey("forge.empty.items.title"))
-                        .font(.inter(normalize(15), weight: .bold))
+                        .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark.opacity(0.75))
 
                     Text(LocalizedStringKey("forge.empty.items.reason"))
@@ -1223,7 +1223,7 @@ struct QuantumForgeView: View {
     private var sacrificePickerSheet: some View {
         VStack(spacing: 0) {
             Text(LocalizedStringKey("forge.sheet.selectSacrifice"))
-                .font(.inter(normalize(18), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(20))
                 .padding(.bottom, normalizeHeight(12))
@@ -1242,11 +1242,11 @@ struct QuantumForgeView: View {
                     Spacer()
 
                     Image(systemName: "scribble.variable")
-                        .font(.system(size: normalize(36), weight: .light))
+                        .font(.system(size: normalize(32), weight: .light))
                         .foregroundStyle(.colorTextDark.opacity(0.35))
 
                     Text(LocalizedStringKey("forge.empty.sacrifice.title"))
-                        .font(.inter(normalize(15), weight: .bold))
+                        .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark.opacity(0.75))
 
                     if let target = vm.selectedItem {
@@ -1422,7 +1422,7 @@ struct QuantumForgeView: View {
         }
         .padding(normalizeWidth(12))
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(.colorBlack.opacity(0.2))
         )
     }

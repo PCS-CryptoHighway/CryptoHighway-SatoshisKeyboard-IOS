@@ -218,10 +218,10 @@ private struct FounderPeakCardView: View {
             .padding(.horizontal, normalizeWidth(12))
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: normalize(10))
+                RoundedRectangle(cornerRadius: normalize(8))
                     .fill(worn.accent.opacity(0.08))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(8))
                             .strokeBorder(worn.accent.opacity(0.25), lineWidth: 1)
                     )
             )
@@ -274,7 +274,7 @@ private struct FounderPeakCardView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(14))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(
                         LinearGradient(
                             colors: [Color.brandAmberBright, Color.brandAmber],

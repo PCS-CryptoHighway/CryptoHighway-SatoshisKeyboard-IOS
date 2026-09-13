@@ -265,7 +265,7 @@ struct ItemStageView: View {
                 if sealPulse {
                     VStack(spacing: normalizeHeight(4)) {
                         Image(systemName: "checkmark.seal.fill")
-                            .font(.system(size: normalize(28), weight: .bold))
+                            .font(.system(size: normalize(24), weight: .bold))
                         Text("WORN")
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .tracking(2)
@@ -282,7 +282,7 @@ struct ItemStageView: View {
             VStack(spacing: normalizeHeight(6)) {
                 // Temiz relic adı — tier öneki künyede, burada tekrar yok.
                 Text(item.name)
-                    .font(.inter(normalize(22), weight: .bold))
+                    .font(.inter(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(24))
@@ -465,10 +465,10 @@ struct ItemStageView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(normalize(9))
         .background(
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .fill(Color.colorBackgroundDark.opacity(0.4))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
                 )
         )
@@ -563,11 +563,11 @@ struct ItemStageView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, normalizeHeight(12))
                 .background(
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         .fill(prominent ? accent : accent.opacity(0.10))
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         .stroke(accent.opacity(prominent ? 0 : 0.45), lineWidth: 1)
                 )
         }

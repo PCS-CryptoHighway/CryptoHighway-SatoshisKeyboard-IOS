@@ -123,7 +123,7 @@ struct FullPathCostView: View {
                 .tracking(3)
 
             Text(AppLocale.t("forge.fullPath.subtitle"))
-                .font(.inter(normalize(18), weight: .black))
+                .font(.inter(normalize(16), weight: .black))
                 .foregroundStyle(Color.textBright)
                 .tracking(1)
 

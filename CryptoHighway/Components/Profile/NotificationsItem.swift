@@ -54,7 +54,7 @@ struct NotificationsItem: View {
 
             VStack(alignment: .leading) {
                 Text(title)
-                    .font(.inter(normalize(15), weight: .semibold))
+                    .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                 
                 Text("\(notificationName) · \(formattedSentAt)")

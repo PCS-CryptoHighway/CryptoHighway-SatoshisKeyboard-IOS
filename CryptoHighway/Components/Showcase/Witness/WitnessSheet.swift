@@ -113,7 +113,7 @@ struct WitnessSheet: View {
             Avatar(imageName: vm.zarf?.player.avatarUrl ?? "", frame: normalizeWidth(40))
             VStack(alignment: .leading, spacing: 1) {
                 Text(gorunenAd)
-                    .font(WitnessTip.inter(15, weight: .bold))
+                    .font(WitnessTip.inter(14, weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .lineLimit(1)
                 if gorunenAd.caseInsensitiveCompare(username) != .orderedSame {

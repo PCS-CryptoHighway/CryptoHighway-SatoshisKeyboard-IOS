@@ -592,10 +592,10 @@ private extension View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(normalize(9))
             .background(
-                RoundedRectangle(cornerRadius: normalize(10))
+                RoundedRectangle(cornerRadius: normalize(8))
                     .fill(Color.colorBackgroundDark.opacity(0.4))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(8))
                             .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
                     )
             )

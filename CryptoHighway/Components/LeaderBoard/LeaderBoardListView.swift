@@ -93,10 +93,10 @@ struct LeaderBoardListView: View {
         .padding(.horizontal, normalizeWidth(16))
         .padding(.vertical, normalizeHeight(12))
         .background(
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .fill(Color.brandCyan.opacity(0.06))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         .strokeBorder(Color.brandCyan.opacity(0.2), lineWidth: 1)
                 )
         )
@@ -249,7 +249,7 @@ struct LeaderBoardListView: View {
     private var leaderboardEmptyState: some View {
         VStack(spacing: normalizeHeight(12)) {
             Image(systemName: "chart.bar.xaxis")
-                .font(.system(size: normalize(36), weight: .light))
+                .font(.system(size: normalize(32), weight: .light))
                 .foregroundStyle(.colorTextDark.opacity(0.35))
 
             Text(LocalizedStringKey("lfa.rank.empty.title"))

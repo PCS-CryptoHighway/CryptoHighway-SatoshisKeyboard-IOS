@@ -394,6 +394,20 @@ def aile_bul(rgb, kanon, zemin, ciftler) -> tuple[str | None, float, float]:
     if en_ad is not None and en_d <= IZDUSUM_ESIGI:
         return en_ad, en_d, en_a
 
+    # 🔴 GÖLGE, KANON DIŞI DEĞİLDİR (2026-09-14, ölçek turunda yakalandı).
+    #    `MIN_ALFA`nın altında kalan bir eşleşme yukarıda `continue` ile
+    #    ATLANIYOR ve renk sonunda "kanon dışı" diye raporlanıyordu — oysa
+    #    aracın KENDİ tanımı o bandı "aksan değil GÖLGE" diyor. Yani araç
+    #    kendi tanımıyla çelişiyordu: hem "bu bir gölge" hem "bu yabancı bir
+    #    renk". `inventory` karesinde `#402020` tam buydu: `brandRed`in
+    #    %16 alfayla zemine karışmış hâli.
+    #    ⇒ Gölge bandındaki eşleşme AİLEYE yazılmaz ama YABANCI da sayılmaz;
+    #      sessizce düşer. Görünmezlik burada doğru cevaptır.
+    for ad, k in kanon.items():
+        d, a = izdusum_mesafesi(rgb, k, zemin)
+        if d <= IZDUSUM_ESIGI and a < MIN_ALFA:
+            return "", d, a          # boş ad = GÖLGE, hiçbir kovaya girmez
+
     # ② token → token gradyan ara rengi — YALNIZ KAYNAĞIN GERÇEKTEN
     #    BİLDİRDİĞİ ÇİFTLER
     for a1, a2 in ciftler:
@@ -442,6 +456,8 @@ def kare_olc(yol: Path, kanon: dict, ciftler: list) -> tuple[dict[str, float], d
     yabanci: Counter = Counter()
     for rgb, n in sayac.items():
         ad, _d, _a = aile_bul(rgb, kanon, zemin, ciftler)
+        if ad == "":
+            continue                 # GÖLGE — sayılmaz (yukarıdaki gerekçe)
         if ad:
             aileler[ad] += n
         else:

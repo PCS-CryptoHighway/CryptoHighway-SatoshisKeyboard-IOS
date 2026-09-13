@@ -144,7 +144,7 @@ struct IdentityLinesRail: View {
             .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(10))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(
                         LinearGradient(
                             colors: [set.accent.opacity(0.16), Color.white.opacity(0.03)],
@@ -153,7 +153,7 @@ struct IdentityLinesRail: View {
                         )
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(set.accent.opacity(complete ? 0.55 : 0.3), lineWidth: 1.2)
                     )
             )

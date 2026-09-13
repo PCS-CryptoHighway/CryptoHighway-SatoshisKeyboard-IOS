@@ -151,7 +151,7 @@ struct AccountInfo: View {
                             }
                             .padding(normalize(10))
                             .background(
-                                RoundedRectangle(cornerRadius: normalize(10))
+                                RoundedRectangle(cornerRadius: normalize(8))
                                     .fill(Color.brandCyan.opacity(0.08))
                             )
                         }
@@ -206,7 +206,7 @@ struct AccountInfo: View {
                     } label: {
                         HStack(spacing: normalizeWidth(12)) {
                             Image(systemName: "paintpalette.fill")
-                                .font(.system(size: normalize(15), weight: .semibold))
+                                .font(.system(size: normalize(14), weight: .semibold))
                                 .foregroundStyle(Color.brandAmber)
                                 .frame(width: normalizeWidth(28))
 
@@ -243,7 +243,7 @@ struct AccountInfo: View {
                 ) {
                     HStack(spacing: normalizeWidth(12)) {
                         Image(systemName: "person.badge.plus")
-                            .font(.system(size: normalize(15), weight: .semibold))
+                            .font(.system(size: normalize(14), weight: .semibold))
                             .foregroundStyle(Color.brandAmber)
                             .frame(width: normalizeWidth(28))
 
@@ -277,7 +277,7 @@ struct AccountInfo: View {
                 } label: {
                     HStack(spacing: normalizeWidth(12)) {
                         Image(systemName: "doc.text.fill")
-                            .font(.system(size: normalize(15), weight: .semibold))
+                            .font(.system(size: normalize(14), weight: .semibold))
                             .foregroundStyle(Color.brandCyan)
                             .frame(width: normalizeWidth(28))
 
@@ -320,7 +320,7 @@ struct AccountInfo: View {
                 } label: {
                     HStack(spacing: normalizeWidth(12)) {
                         Image(systemName: "rectangle.portrait.and.arrow.right")
-                            .font(.system(size: normalize(15), weight: .semibold))
+                            .font(.system(size: normalize(14), weight: .semibold))
                             .foregroundStyle(Color.brandRed)
                             .frame(width: normalizeWidth(28))
 
@@ -706,7 +706,7 @@ struct AccountInfo: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(normalize(10))
         .background(
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .fill(Color.brandAmber.opacity(0.08))
         )
     }

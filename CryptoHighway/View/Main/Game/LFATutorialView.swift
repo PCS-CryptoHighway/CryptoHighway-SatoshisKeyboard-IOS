@@ -189,7 +189,7 @@ struct LFATutorialView: View {
                 // Header
                 HStack {
                     Text(AppLocale.t("How to Play"))
-                        .font(.inter(normalize(22), weight: .bold))
+                        .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     Spacer()
                     // his:[YOK]
@@ -327,7 +327,7 @@ struct LFATutorialView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(normalize(14))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
+                RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                     .fill(
                         LinearGradient(
                             colors: [Color.deepNavy, Color.bgDeepEnd],
@@ -337,7 +337,7 @@ struct LFATutorialView: View {
                     )
             )
             .overlay(
-                RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
+                RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                     .strokeBorder(accent.opacity(0.22), lineWidth: 0.5)
             )
         }
@@ -465,7 +465,7 @@ struct LFATutorialView: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 Text(AppLocale.t(item.title))
-                    .font(.inter(normalize(15), weight: .bold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                 Text(AppLocale.t(item.description))
                     .font(.inter(normalize(13), weight: .regular))
@@ -476,7 +476,7 @@ struct LFATutorialView: View {
         .padding(normalize(14))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(Color.colorBackgroundDark.opacity(0.4))
         )
     }

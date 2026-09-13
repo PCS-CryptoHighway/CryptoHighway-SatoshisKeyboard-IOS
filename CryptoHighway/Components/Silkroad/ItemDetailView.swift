@@ -99,7 +99,7 @@ struct ItemDetailView: View {
                             
                             VStack(alignment: .trailing) {
                                 Text(game)
-                                    .font(.inter(normalize(18), weight: .bold))
+                                    .font(.inter(normalize(16), weight: .bold))
                                     .foregroundStyle(.colorPrimary1)
                                 
                                 Text(category)

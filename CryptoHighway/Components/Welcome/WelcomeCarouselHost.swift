@@ -216,7 +216,7 @@ private struct WelcomeCarouselView: View {
                     ))
                     .frame(width: normalize(130), height: normalize(130))
                 Image(systemName: icon)
-                    .font(.system(size: normalize(52), weight: .black))
+                    .font(.system(size: normalize(60), weight: .black))
                     .foregroundStyle(tint)
             }
 

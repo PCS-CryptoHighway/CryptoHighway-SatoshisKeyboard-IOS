@@ -22,14 +22,14 @@ struct GameModulesCard: View {
             } label: {
                 HStack(spacing: normalizeWidth(12)) {
                     ZStack {
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(8))
                             .fill(Color.brandCyan.opacity(0.1))
                             .overlay(
-                                RoundedRectangle(cornerRadius: normalize(10))
+                                RoundedRectangle(cornerRadius: normalize(8))
                                     .strokeBorder(Color.brandCyan.opacity(0.3), lineWidth: 1)
                             )
                         Image(systemName: "gamecontroller.fill")
-                            .font(.system(size: normalize(15), weight: .bold))
+                            .font(.system(size: normalize(14), weight: .bold))
                             .foregroundStyle(Color.brandCyan)
                     }
                     .frame(width: normalize(36), height: normalize(36))

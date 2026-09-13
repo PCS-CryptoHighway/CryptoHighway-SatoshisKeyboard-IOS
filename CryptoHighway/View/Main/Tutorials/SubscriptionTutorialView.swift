@@ -88,7 +88,7 @@ struct SubscriptionTutorialView: View {
     private var header: some View {
         HStack {
             Text(AppLocale.t("subsTut.title"))
-                .font(.inter(normalize(22), weight: .bold))
+                .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Spacer()
             // his:[YOK] — eğitim sheet'i kapatma.
@@ -117,7 +117,7 @@ struct SubscriptionTutorialView: View {
                 .padding(.top, normalizeHeight(12))
 
             Text(AppLocale.t("subsTut.hero.title"))
-                .font(.inter(normalize(17), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
             Text(AppLocale.t("subsTut.hero.body"))
@@ -132,7 +132,7 @@ struct SubscriptionTutorialView: View {
     private var complianceBanner: some View {
         HStack(spacing: normalizeWidth(10)) {
             Image(systemName: "checkmark.shield.fill")
-                .font(.system(size: normalize(18), weight: .semibold))
+                .font(.system(size: normalize(16), weight: .semibold))
                 .foregroundStyle(Color.brandCyan)
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("subs.p1xRuleShort"))
@@ -165,7 +165,7 @@ struct SubscriptionTutorialView: View {
                         .fill(Color(hex: tier.color).opacity(0.2))
                         .frame(width: normalize(40), height: normalize(40))
                     Text(tier.name.prefix(1))
-                        .font(.inter(normalize(18), weight: .black))
+                        .font(.inter(normalize(16), weight: .black))
                         .foregroundStyle(Color(hex: tier.color))
                 }
 
@@ -193,10 +193,10 @@ struct SubscriptionTutorialView: View {
         .padding(normalize(14))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(Color(hex: tier.color).opacity(0.06))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .stroke(Color(hex: tier.color).opacity(0.25), lineWidth: 1)
                 )
         )

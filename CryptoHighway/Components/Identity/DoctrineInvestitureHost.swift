@@ -165,7 +165,7 @@ struct DoctrineInvestitureHost: View {
             .frame(height: normalize(96))
 
             Text(String(format: AppLocale.t("identity.investiture"), displayName(line)))
-                .font(.system(size: normalize(17), weight: .heavy, design: .monospaced))
+                .font(.system(size: normalize(16), weight: .heavy, design: .monospaced))
                 .foregroundStyle(Color.textBright)
                 .tracking(2)
                 .multilineTextAlignment(.center)
@@ -190,7 +190,7 @@ struct DoctrineInvestitureHost: View {
             if let journey = journeyLine() {
                 VStack(spacing: normalizeHeight(3)) {
                     Text(AppLocale.t("identity.investiture.subtitle"))
-                        .font(.system(size: normalize(7.5), weight: .black, design: .monospaced))
+                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .foregroundStyle(line.accent.opacity(0.5))
                         .tracking(2)
                     Text(journey)
@@ -217,10 +217,10 @@ struct DoctrineInvestitureHost: View {
         .padding(.horizontal, normalizeWidth(28))
         .frame(maxWidth: normalizeWidth(320))
         .background(
-            RoundedRectangle(cornerRadius: normalize(18))
+            RoundedRectangle(cornerRadius: normalize(16))
                 .fill(Color.deepNavy)
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(18))
+                    RoundedRectangle(cornerRadius: normalize(16))
                         .stroke(
                             LinearGradient(
                                 colors: [line.accent.opacity(0.55), line.accent.opacity(0.08)],

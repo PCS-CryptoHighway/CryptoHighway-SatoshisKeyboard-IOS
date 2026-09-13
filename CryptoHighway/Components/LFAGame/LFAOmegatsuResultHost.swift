@@ -650,7 +650,7 @@ struct LFAOmegatsuResultHost: View {
                     }
 
                     Text("CHAIN COMPLETE")
-                        .font(.inter(normalize(22), weight: .black))
+                        .font(.inter(normalize(20), weight: .black))
                         .foregroundStyle(.colorTextDark)
                         .tracking(1)
 
@@ -1020,7 +1020,7 @@ struct LFAOmegatsuResultHost: View {
                     .padding(.trailing, normalizeWidth(14))
                     .frame(maxWidth: .infinity)
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(8))
                             .fill(Color.white.opacity(0.02))
                             .overlay(alignment: .leading) {
                                 Rectangle()
@@ -1028,10 +1028,10 @@ struct LFAOmegatsuResultHost: View {
                                     .frame(width: 2)
                             }
                             .overlay(
-                                RoundedRectangle(cornerRadius: normalize(10))
+                                RoundedRectangle(cornerRadius: normalize(8))
                                     .strokeBorder(itemTier.nameColor.opacity(0.18), lineWidth: 0.5)
                             )
-                            .clipShape(RoundedRectangle(cornerRadius: normalize(10)))
+                            .clipShape(RoundedRectangle(cornerRadius: normalize(8)))
                     )
                     .padding(.horizontal, normalizeWidth(16))
                     // P2 — drop satırı muhasebe töreninin SON kalemi (T+0.95).
@@ -1049,7 +1049,7 @@ struct LFAOmegatsuResultHost: View {
                 // Z-02 — çıkış sözleşmesinin görünür yüzü: tören oyuncuyu
                 // kovalamaz, oda bekler; kapanış oyuncunun dokunuşudur.
                 Text(AppLocale.t("lfa.omegatsu.chamberOpen"))
-                    .font(.system(size: normalize(8.5), weight: .medium, design: .monospaced))
+                    .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
                     .tracking(1.2)
                     .padding(.top, normalizeHeight(4))
@@ -1060,7 +1060,7 @@ struct LFAOmegatsuResultHost: View {
         }
         .frame(maxWidth: normalizeWidth(320))
         .background(
-            RoundedRectangle(cornerRadius: normalize(20))
+            RoundedRectangle(cornerRadius: normalize(16))
                 .fill(Color.deepNavy)
                 .overlay(
                     // 2026-05-08 — Stroke clockwise draw-in (1.0s trim 0→1)
@@ -1068,7 +1068,7 @@ struct LFAOmegatsuResultHost: View {
                     // kaldırıldı, "iPhone gibi minimalist" user direktifi.
                     // Statik full stroke; tier-color vertical gradient,
                     // intensity tier'a göre top-opacity.
-                    RoundedRectangle(cornerRadius: normalize(20))
+                    RoundedRectangle(cornerRadius: normalize(16))
                         .stroke(
                             LinearGradient(
                                 colors: [

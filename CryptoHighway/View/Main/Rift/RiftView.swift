@@ -71,7 +71,7 @@ struct RiftView: View {
                 .tracking(1.2)
                 .foregroundStyle(.colorTextMutedDark2)
             Text(AppLocale.t("rift.subtitle"))
-                .font(.inter(normalize(15), weight: .medium))
+                .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorTextDark)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -106,7 +106,7 @@ struct RiftView: View {
                     .tracking(1.0)
                     .foregroundStyle(.colorTextMutedDark2)
                 Text(verbatim: "\(s.depth)")
-                    .font(.inter(normalize(34), weight: .semibold).monospacedDigit())
+                    .font(.inter(normalize(32), weight: .semibold).monospacedDigit())
                     .foregroundStyle(.colorPrimary2)
                 Spacer()
                 // 🔴 SONRAKİ ANAHTAR — yoksa satır HİÇ ÇİZİLMEZ. "—" ya da 0

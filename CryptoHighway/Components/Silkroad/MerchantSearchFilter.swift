@@ -75,7 +75,7 @@ struct MerchantSearchFilter: View {
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(8))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(8))
                             .foregroundStyle(
                                 showSearch
                                     ? .brand.opacity(0.2)
@@ -105,7 +105,7 @@ struct MerchantSearchFilter: View {
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(8))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(8))
                             .foregroundStyle(.colorBlack.opacity(0.2))
                     )
             }

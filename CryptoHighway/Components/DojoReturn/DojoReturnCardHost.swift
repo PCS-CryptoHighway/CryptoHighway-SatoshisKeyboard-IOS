@@ -203,7 +203,7 @@ struct DojoReturnCardHost: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(14))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .fill(accent)
                     )
             }

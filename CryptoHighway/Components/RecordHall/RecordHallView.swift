@@ -97,7 +97,7 @@ struct RecordHallView: View {
     private var baslikBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(RecordHallMetin.t("recordhall.title"))
-                .font(.interOlcekli(normalize(22), relativeTo: .title2, weight: .bold))
+                .font(.interOlcekli(normalize(20), relativeTo: .title2, weight: .bold))
                 .foregroundStyle(Color.colorTextDark)
 
             // ⚠ `recordhall.subtitle` BURADA BASILMAZ: o cümle

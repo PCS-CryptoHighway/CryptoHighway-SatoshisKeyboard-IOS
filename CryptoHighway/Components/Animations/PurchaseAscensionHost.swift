@@ -219,7 +219,7 @@ private struct PurchaseAscensionOverlay: View {
                     // görüyorlar". Yalnız gerçek spend + worn + server-truth; worn.accent.
                     if let witness = witnessLine {
                         Text(witness.text)
-                            .font(.system(size: normalize(9.5), weight: .black, design: .monospaced))
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(witness.color.opacity(0.85))
                             .tracking(1.6)
                             .padding(.top, normalizeHeight(6))

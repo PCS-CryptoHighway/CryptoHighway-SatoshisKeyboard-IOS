@@ -77,7 +77,7 @@ struct StartView: View {
                     .padding(.top, normalizeHeight(20))
 
                 Text(welcomeText)
-                    .font(.inter(normalize(26), weight: .bold))
+                    .font(.inter(normalize(24), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(6))
                     .multilineTextAlignment(.center)

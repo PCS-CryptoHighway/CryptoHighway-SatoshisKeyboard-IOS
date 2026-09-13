@@ -212,7 +212,7 @@ struct CharacterHeroCard: View {
                     .foregroundStyle((isEarned ? Color.brandGold : accent).opacity(isEarned ? 0.85 : 0.75))
                     .tracking(3)
                 Text(title)
-                    .font(.inter(normalize(34), weight: .black))
+                    .font(.inter(normalize(32), weight: .black))
                     // 5/5'te unvan brandGold'a KONFER olur (frame zaten gilded) —
                     // "dünyanın adını bildiği an"; aksi halde nötr + accent glow.
                     .foregroundStyle(isEarned ? Color.brandGold : Color.colorTextDark)
@@ -225,7 +225,7 @@ struct CharacterHeroCard: View {
                 // brandGold yalnız 5/5 kazanılmışta; aksi halde worn accent.
                 if let masteryRecord {
                     Text(masteryRecord)
-                        .font(.system(size: normalize(8.5), weight: .black, design: .monospaced))
+                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         .foregroundStyle((isEarned ? Color.brandGold : accent).opacity(0.7))
                         .tracking(2)
                         .contentTransition(.numericText())
@@ -472,7 +472,7 @@ struct CharacterHeroCard: View {
 
                 // Yakınken investiture'a çeken anticipation; aksi halde discovery.
                 Text(loadoutFooter.text)
-                    .font(.system(size: normalize(7.5), weight: loadoutFooter.isBridge ? .black : .bold, design: .monospaced))
+                    .font(.system(size: normalize(7), weight: loadoutFooter.isBridge ? .black : .bold, design: .monospaced))
                     .foregroundStyle(loadoutFooter.isBridge ? accent.opacity(0.85) : .colorTextMutedDark2.opacity(0.7))
                     .tracking(1.5)
                     .opacity(loadoutIn ? 1 : 0)
@@ -485,10 +485,10 @@ struct CharacterHeroCard: View {
     @ViewBuilder
     private func slotView(_ slot: (code: String, imageUrl: String?, owned: Bool)) -> some View {
         ZStack {
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .fill(slot.owned ? accent.opacity(0.12) : Color.colorSurfaceDark.opacity(0.42))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         .strokeBorder(slot.owned ? accent.opacity(0.6) : Color.colorTextMutedDark2.opacity(0.2), lineWidth: 1)
                 )
                 .frame(width: normalize(48), height: normalize(48))
@@ -510,7 +510,7 @@ struct CharacterHeroCard: View {
                 .font(.system(size: normalize(12), weight: .bold))
                 .foregroundStyle(accent)
             Text(value)
-                .font(.system(size: normalize(17), weight: .black, design: .monospaced))
+                .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark)
                 .contentTransition(.numericText())
                 // GEREK-0084 — tam bakiye sığmazsa küçülür, kısalmaz.

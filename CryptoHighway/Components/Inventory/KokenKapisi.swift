@@ -395,10 +395,10 @@ struct KokenHucresi: View {
         // eşiği sessizce delerdi.
         .frame(minHeight: 44, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .fill(Color.colorBackgroundDark.opacity(0.4))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         // Kanıt satırının çerçevesi de altındır (nötr hücre
                         // beyaz %6). KAZANILAN ile SATIN ALINAN aynı görsel
                         // dili paylaşmaz — ayrım token düzeyinde yazılıdır.

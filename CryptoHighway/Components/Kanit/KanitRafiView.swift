@@ -159,10 +159,10 @@ struct KanitRafiView: View {
         }
         .padding(normalizeWidth(14))
         .background(
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .fill(Color.colorSurfaceDark2)
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         .stroke(Color.colorTextMutedDark2.opacity(0.16), lineWidth: 1)
                 )
         )

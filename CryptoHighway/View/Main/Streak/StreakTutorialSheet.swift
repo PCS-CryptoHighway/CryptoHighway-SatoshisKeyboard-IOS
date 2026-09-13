@@ -170,7 +170,7 @@ struct StreakTutorialSheet: View {
             }
 
             Text(AppLocale.t("streak.tut.title"))
-                .font(.inter(normalize(22), weight: .black))
+                .font(.inter(normalize(20), weight: .black))
                 .foregroundStyle(.colorTextDark)
 
             Text(AppLocale.t("streak.tut.sub"))

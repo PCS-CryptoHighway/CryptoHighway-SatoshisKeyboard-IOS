@@ -109,7 +109,7 @@ struct LiveEventCalendarView: View {
                         .tracking(2.5)
                 }
                 Text(AppLocale.t("event.calendar.tagline"))
-                    .font(.inter(normalize(18), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
             }
         }
@@ -180,7 +180,7 @@ struct LiveEventCalendarView: View {
                         .fill(accent.opacity(0.14))
                         .frame(width: normalize(42), height: normalize(42))
                     Image(systemName: EventVisual.icon(event.type))
-                        .font(.system(size: normalize(18), weight: .bold))
+                        .font(.system(size: normalize(16), weight: .bold))
                         .foregroundStyle(accent)
                 }
 
@@ -214,10 +214,10 @@ struct LiveEventCalendarView: View {
             .padding(.horizontal, normalizeWidth(14))
             .padding(.vertical, normalizeHeight(12))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.55))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(accent.opacity(0.3), lineWidth: 1)
                     )
             )
@@ -249,7 +249,7 @@ struct LiveEventCalendarView: View {
     private var unavailableState: some View {
         VStack(spacing: normalizeHeight(10)) {
             Image(systemName: "calendar.badge.clock")
-                .font(.system(size: normalize(34), weight: .bold))
+                .font(.system(size: normalize(32), weight: .bold))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
             Text(LocalizedStringKey("events.sealed.title"))
                 .font(.inter(normalize(16), weight: .bold))
@@ -283,10 +283,10 @@ struct LiveEventCalendarView: View {
     private var noRunningEventBlock: some View {
         VStack(spacing: normalizeHeight(10)) {
             Image(systemName: "calendar.badge.clock")
-                .font(.system(size: normalize(30), weight: .bold))
+                .font(.system(size: normalize(32), weight: .bold))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
             Text(LocalizedStringKey("events.none.title"))
-                .font(.inter(normalize(15), weight: .bold))
+                .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Text(LocalizedStringKey(sezonCanli ? "events.none.body" : "events.none.bodyNoSeason"))
                 .font(.inter(normalize(12), weight: .medium))
@@ -308,7 +308,7 @@ struct LiveEventCalendarView: View {
                     .padding(.vertical, normalizeHeight(10))
                     .padding(.horizontal, normalizeWidth(18))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(8))
                             .stroke(Color.brandPurple.opacity(0.35), lineWidth: 1)
                     )
             }

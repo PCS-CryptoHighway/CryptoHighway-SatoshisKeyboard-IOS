@@ -385,7 +385,7 @@ struct HighwayPassView: View {
                                 ? Text(LocalizedStringKey("highway.archive.waiting.one"))
                                 : Text(String(format: AppLocale.t("highway.archive.waiting.n", value: "%d rewards still waiting"),
                                               a.claimableCount))
-                                .font(.system(size: normalize(9.5), weight: .medium, design: .monospaced))
+                                .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
                                 .foregroundStyle(.colorTextMutedDark2)
                         }
                         Spacer()
@@ -870,7 +870,7 @@ struct HighwayPassView: View {
                         HStack(spacing: normalizeWidth(5)) {
                             if next.items.first == nil {
                                 Image(systemName: "circle.hexagongrid.fill")
-                                    .font(.system(size: normalize(26), weight: .bold))
+                                    .font(.system(size: normalize(24), weight: .bold))
                                     .foregroundStyle(accent)
                             }
                             Text(verbatim: "+\(TrueScale.exact(next.deltaGold))g")   // GEREK-0084 · tam
@@ -1207,7 +1207,7 @@ private struct SeasonPromiseState: View {
                     .opacity(Double(1 - bloom))
                     .allowsHitTesting(false)
                 Image(systemName: "flag.checkered")
-                    .font(.system(size: normalize(34), weight: .bold))
+                    .font(.system(size: normalize(32), weight: .bold))
                     .foregroundStyle(accent.opacity(0.85))
                     .scaleEffect(iconScale)
                     .shadow(color: accent.glowShadow(), radius: normalize(8))

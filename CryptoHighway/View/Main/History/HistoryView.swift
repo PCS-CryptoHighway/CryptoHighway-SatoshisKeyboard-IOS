@@ -251,7 +251,7 @@ struct HistoryView: View {
                 )
 
             Text("No marketplace activity yet")
-                .font(.inter(normalize(15), weight: .semibold))
+                .font(.inter(normalize(14), weight: .semibold))
                 .foregroundStyle(.colorTextDark.opacity(0.75))
 
             Text("Trades you complete in the Terminal marketplace appear here.")

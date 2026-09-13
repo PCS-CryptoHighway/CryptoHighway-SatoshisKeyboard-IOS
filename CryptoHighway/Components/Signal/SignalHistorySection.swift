@@ -102,7 +102,7 @@ struct SignalHistorySection: View {
     private var emptyState: some View {
         VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "clock.arrow.circlepath")
-                .font(.system(size: normalize(28), weight: .light))
+                .font(.system(size: normalize(24), weight: .light))
                 .foregroundStyle(.colorTextDark.opacity(0.35))
                 .padding(.bottom, normalizeHeight(2))
 

@@ -49,7 +49,7 @@ struct PnlInfoCard: View {
             // çağıranın para değerini sessizce kısaltırdı. Kart artık verilen
             // string'i AYNEN basar; sığmazsa rakam silmez, ölçekler.
             Text(value)
-                .font(.system(size: normalize(22), weight: .bold, design: .monospaced))
+                .font(.system(size: normalize(20), weight: .bold, design: .monospaced))
                 .foregroundStyle(valueColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)

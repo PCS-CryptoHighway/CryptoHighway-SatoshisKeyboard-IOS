@@ -51,7 +51,7 @@ struct OrderPresenceCard: View {
                 ZStack {
                     Circle().fill(acc.opacity(0.16)).frame(width: normalize(40), height: normalize(40))
                     Image(systemName: "flame.fill")
-                        .font(.system(size: normalize(17), weight: .bold))
+                        .font(.system(size: normalize(16), weight: .bold))
                         .foregroundStyle(acc)
                 }
 
@@ -98,10 +98,10 @@ struct OrderPresenceCard: View {
             .padding(.horizontal, normalizeWidth(14))
             .padding(.vertical, normalizeHeight(11))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.45))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(acc.opacity(0.3), lineWidth: 1)
                     )
             )

@@ -63,7 +63,9 @@ KAYNAK = KOK / "CryptoHighway"
 FONT_DOSYASI = KAYNAK / "Extensions&Enums/Font.swift"
 CIPA = Path(__file__).resolve().parent / "fikstur/TipografiFiksturu.swift.ornek"
 
-PUNTO_TABAN = 41        # ÖLÇÜLDÜ 2026-09-14
+PUNTO_TABAN = 20        # ÖLÇÜLDÜ 2026-09-14, ÖLÇEK UYGULANDIKTAN SONRA
+                        # (41 idi; 308 punto ölçeğe çekildi — 15→14 ×92,
+                        #  18→16 ×52, 22→20 ×45, yarım puntolar tamamen)
 AGIRLIK_TABAN = 9       # ÖLÇÜLDÜ
 OLCEKSIZ_TABAN = 99     # ÖLÇÜLDÜ 2026-09-14, G7 düzeltmesinden SONRA
                         # (101 idi; SignInWithButton + TrueMindCard normalize'a çevrildi)

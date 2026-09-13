@@ -153,7 +153,7 @@ struct DojoGateView: View {
             }
             .padding(normalize(14))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.4))
             )
         }
@@ -184,7 +184,7 @@ struct DojoGateView: View {
                 }
             } else {
                 // Home henüz yüklenmediyse sessiz iskelet (tek satır).
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.3))
                     .frame(height: normalizeHeight(64))
             }
@@ -200,10 +200,10 @@ struct DojoGateView: View {
             HStack(spacing: normalizeWidth(12)) {
                 // Numara plakası — DI merdiven dili.
                 ZStack {
-                    RoundedRectangle(cornerRadius: normalize(9))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         .fill(kata.locked ? Color.colorTextDark.opacity(0.05) : stance.accent.opacity(0.1))
                         .overlay(
-                            RoundedRectangle(cornerRadius: normalize(9))
+                            RoundedRectangle(cornerRadius: normalize(8))
                                 .strokeBorder(
                                     kata.locked ? Color.colorTextDark.opacity(0.1) : stance.accent.opacity(0.35),
                                     lineWidth: 1
@@ -247,7 +247,7 @@ struct DojoGateView: View {
                     VStack(alignment: .trailing, spacing: 2) {
                         if let band = kata.bestBand {
                             Text(band)
-                                .font(.system(size: normalize(15), weight: .black, design: .monospaced))
+                                .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                                 .foregroundStyle(bandColor(band))
                         } else {
                             // ZERO LAW (Doktrin 2. Kural) — henüz kuşak
@@ -269,10 +269,10 @@ struct DojoGateView: View {
             }
             .padding(normalize(12))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(kata.locked ? 0.25 : 0.5))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(
                                 kata.locked ? Color.clear : stance.accent.opacity(0.14),
                                 lineWidth: 1
@@ -336,7 +336,7 @@ struct DojoGateView: View {
                             // değişmedi, yalnız ifadenin ŞEKLİ değişti; borç
                             // eklemiyorum, görünür kılıyorum.
                             Text(kusak.ad)
-                                .font(.system(size: normalize(15), weight: .black, design: .monospaced))
+                                .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                                 .foregroundStyle(bandColor(kusak.ad))
                             Text("\(kusak.altin)g")
                                 .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
@@ -345,7 +345,7 @@ struct DojoGateView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(8))
                         .background(
-                            RoundedRectangle(cornerRadius: normalize(10))
+                            RoundedRectangle(cornerRadius: normalize(8))
                                 .fill(Color.colorTextDark.opacity(0.04))
                         )
                     }
@@ -357,7 +357,7 @@ struct DojoGateView: View {
             }
             .padding(normalize(14))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.4))
             )
         }

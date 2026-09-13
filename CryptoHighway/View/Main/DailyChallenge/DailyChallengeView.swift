@@ -153,7 +153,7 @@ struct DailyChallengeView: View {
                 .tracking(3)
 
             Text(AppLocale.t("daily.ch.todayModifier"))
-                .font(.inter(normalize(22), weight: .bold))
+                .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
             Text(AppLocale.t("daily.ch.subtitle"))
@@ -176,7 +176,7 @@ struct DailyChallengeView: View {
                         .stroke(Color.brandAmber.opacity(0.4), lineWidth: 1)
                         .frame(width: normalize(40), height: normalize(40))
                     Image(systemName: iconForModifier(modifier.id))
-                        .font(.system(size: normalize(18), weight: .bold))
+                        .font(.system(size: normalize(16), weight: .bold))
                         .foregroundStyle(Color.brandAmber)
                 }
                 VStack(alignment: .leading, spacing: 2) {
@@ -388,7 +388,7 @@ struct DailyChallengeView: View {
                     endPoint: .trailing,
                 )
             )
-            .clipShape(RoundedRectangle(cornerRadius: normalize(10)))
+            .clipShape(RoundedRectangle(cornerRadius: normalize(8)))
             .shadow(color: Color.brandGold.glowShadow(), radius: 8)
         }
         .disabled(vm.isClaiming)
@@ -448,7 +448,7 @@ struct DailyChallengeView: View {
                 TimelineView(.countdown(deadline: resetDeadline)) { _ in
                     // ZERO LAW — saat çözülene kadar "—" değil durum.
                     Text(vm.resetCountdown ?? "SYNCING")
-                        .font(.system(size: normalize(22), weight: .black, design: .monospaced))
+                        .font(.system(size: normalize(20), weight: .black, design: .monospaced))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .foregroundStyle(.colorTextDark)
@@ -524,7 +524,7 @@ struct DailyChallengeView: View {
         .frame(width: normalize(64))
         .padding(.vertical, normalizeHeight(8))
         .background(
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .fill(isToday ? accent.opacity(0.10) : Color.clear)
         )
     }
@@ -579,7 +579,7 @@ struct DailyChallengeView: View {
                 Text(AppLocale.t("daily.ch.playCta"))
                     .tracking(1)
             }
-            .font(.inter(normalize(15), weight: .black))
+            .font(.inter(normalize(14), weight: .black))
             .foregroundStyle(.colorBackgroundDark)
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(14))
@@ -590,7 +590,7 @@ struct DailyChallengeView: View {
                     endPoint: .trailing
                 )
             )
-            .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
+            .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
             .shadow(color: Color.brandAmber.opacity(0.3), radius: 12, y: 2)
         }
         .buttonStyle(LFAPressStyle())
@@ -601,7 +601,7 @@ struct DailyChallengeView: View {
     private func errorCard(_ msg: String) -> some View {
         VStack(spacing: normalizeHeight(10)) {
             Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: normalize(28)))
+                .font(.system(size: normalize(24)))
                 .foregroundStyle(.colorError)
             Text(AppLocale.t("daily.ch.loadError"))
                 .font(.inter(normalize(14), weight: .bold))
@@ -672,7 +672,7 @@ struct DailyChallengeView: View {
                 Text(AppLocale.t("daily.op.takePosition"))
                     .tracking(1)
             }
-            .font(.inter(normalize(15), weight: .black))
+            .font(.inter(normalize(14), weight: .black))
             .foregroundStyle(.colorBackgroundDark)
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(14))
@@ -683,7 +683,7 @@ struct DailyChallengeView: View {
                     endPoint: .trailing
                 )
             )
-            .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
+            .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
             .shadow(color: Color.brandCyan.opacity(0.3), radius: 12, y: 2)
         }
         .buttonStyle(LFAPressStyle())

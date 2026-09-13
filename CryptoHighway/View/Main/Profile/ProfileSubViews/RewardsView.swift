@@ -178,7 +178,7 @@ struct RewardsView: View {
                             )
                             .frame(width: normalize(34), height: normalize(34))
                         Image(systemName: campaignIcon(campaign.type))
-                            .font(.system(size: normalize(15), weight: .bold))
+                            .font(.system(size: normalize(14), weight: .bold))
                             .foregroundStyle(
                                 campaign.isActive
                                     ? Color.brandPurple
@@ -196,7 +196,7 @@ struct RewardsView: View {
                             )
                             .tracking(2)
                         Text(campaign.name)
-                            .font(.inter(normalize(15), weight: .bold))
+                            .font(.inter(normalize(14), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                     }
                 }

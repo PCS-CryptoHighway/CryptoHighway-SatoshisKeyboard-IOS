@@ -251,7 +251,7 @@ struct LFAGame: View {
                     .frame(width: normalize(96), height: normalize(96))
 
                 Image(systemName: "scope")
-                    .font(.system(size: normalize(36), weight: .semibold))
+                    .font(.system(size: normalize(32), weight: .semibold))
                     .foregroundStyle(Self.accent)
             }
 
@@ -262,7 +262,7 @@ struct LFAGame: View {
                     .tracking(3)
 
                 Text(AppLocale.t("lfa.equipment.subtitle"))
-                    .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
@@ -405,10 +405,10 @@ struct LFAGame: View {
                 }
                 .padding(normalizeWidth(12))
                 .background(
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         .fill(Color(hex: slot.frameColor).opacity(0.06))
                         .overlay(
-                            RoundedRectangle(cornerRadius: normalize(10))
+                            RoundedRectangle(cornerRadius: normalize(8))
                                 .strokeBorder(Color(hex: slot.frameColor).opacity(0.2), lineWidth: 1)
                         )
                 )
@@ -444,7 +444,7 @@ struct LFAGame: View {
                     showInfoSheet = true
                 } label: {
                     Image(systemName: "info.circle")
-                        .font(.system(size: normalize(15), weight: .regular))
+                        .font(.system(size: normalize(14), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
                         .frame(width: normalizeWidth(34), height: normalizeWidth(34))
                         .background(

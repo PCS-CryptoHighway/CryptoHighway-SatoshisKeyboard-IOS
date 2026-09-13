@@ -47,13 +47,13 @@ struct LFAModeSelectionView: View {
                                         .frame(width: normalizeWidth(52), height: normalizeWidth(52))
 
                                     Image(systemName: "bolt.fill")
-                                        .font(.system(size: normalize(22), weight: .semibold))
+                                        .font(.system(size: normalize(20), weight: .semibold))
                                         .foregroundStyle(Color.brandCyan)
                                 }
 
                                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                                     Text("Core")
-                                        .font(.inter(normalize(18), weight: .bold))
+                                        .font(.inter(normalize(16), weight: .bold))
                                         .foregroundStyle(.colorTextDark)
 
                                     Text("Tap, combo, unleash Omegatsu")
@@ -70,10 +70,10 @@ struct LFAModeSelectionView: View {
                             .padding(.horizontal, normalizeWidth(16))
                             .padding(.vertical, normalizeHeight(18))
                             .background(
-                                RoundedRectangle(cornerRadius: normalize(14))
+                                RoundedRectangle(cornerRadius: normalize(12))
                                     .fill(Color.white.opacity(0.06))
                                     .overlay(
-                                        RoundedRectangle(cornerRadius: normalize(14))
+                                        RoundedRectangle(cornerRadius: normalize(12))
                                             .strokeBorder(Color.brandCyan.opacity(0.15), lineWidth: 1)
                                     )
                             )

@@ -23,7 +23,7 @@ struct PurchaseSuccessBadge: View {
     var body: some View {
         VStack(spacing: normalizeHeight(10)) {
             Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: normalize(44), weight: .black))
+                .font(.system(size: normalize(40), weight: .black))
                 .foregroundStyle(accent)
                 .transition(.scale(scale: 0.6).combined(with: .opacity))
 

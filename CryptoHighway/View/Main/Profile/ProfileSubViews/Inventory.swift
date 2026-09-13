@@ -750,7 +750,7 @@ struct Inventory: View {
         // ScrollView'un başında durur, altında CODEX + katalog var.
         VStack(spacing: normalizeHeight(14)) {
             Image(systemName: "shippingbox.fill")
-                .font(.system(size: normalize(56), weight: .light))
+                .font(.system(size: normalize(60), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
                         colors: [Color.brandBlue, Color.brandMuted],
@@ -765,7 +765,7 @@ struct Inventory: View {
             // zaten `empty.cta.openLFA` anahtarında vardı — literal onun
             // kopyasıydı ve ikisi zamanla ayrışabilirdi.
             Text(AppLocale.t("empty.inventory.title"))
-                .font(.inter(normalize(17), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
             Text(AppLocale.t("empty.inventory.body"))

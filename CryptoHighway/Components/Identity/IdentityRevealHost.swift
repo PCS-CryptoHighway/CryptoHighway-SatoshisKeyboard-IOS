@@ -269,10 +269,10 @@ struct IdentityRevealHost: View {
         }
         .frame(maxWidth: normalizeWidth(320))
         .background(
-            RoundedRectangle(cornerRadius: normalize(18))
+            RoundedRectangle(cornerRadius: normalize(16))
                 .fill(Color.deepNavy)
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(18))
+                    RoundedRectangle(cornerRadius: normalize(16))
                         .stroke(
                             LinearGradient(
                                 colors: [line.accent.opacity(0.55), line.accent.opacity(0.08)],

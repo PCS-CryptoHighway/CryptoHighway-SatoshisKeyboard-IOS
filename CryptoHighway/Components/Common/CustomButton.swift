@@ -124,7 +124,7 @@ struct CustomBorderButton: View {
                     .padding(.vertical, normalizeHeight(height))
                     .padding(.horizontal, normalizeWidth(width))
                     .background {
-                        RoundedRectangle(cornerRadius: normalize(20))
+                        RoundedRectangle(cornerRadius: normalize(16))
                             .stroke(bgColor, lineWidth: 1)
                             .foregroundStyle(.clear)
                     }

@@ -128,10 +128,10 @@ struct PurchaseNoticeCard: View {
         VStack(alignment: .leading, spacing: normalizeHeight(14)) {
             HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(10)) {
                 Image(systemName: bildirim.ikon)
-                    .font(.system(size: normalize(17), weight: .semibold))
+                    .font(.system(size: normalize(16), weight: .semibold))
                     .foregroundStyle(bildirim.vurgu)
                 Text(bildirim.baslik)
-                    .font(.inter(normalize(18), weight: .semibold))
+                    .font(.inter(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)

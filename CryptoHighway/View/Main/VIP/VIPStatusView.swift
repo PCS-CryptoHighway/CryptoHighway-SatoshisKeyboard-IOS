@@ -173,7 +173,7 @@ struct VIPStatusView: View {
                 if let d = wornDoctrine {
                     VStack(spacing: normalizeHeight(3)) {
                         Text(AppLocale.t("vip.throne", d.title))
-                            .font(.system(size: normalize(8.5), weight: .black, design: .monospaced))
+                            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                             .foregroundStyle(d.accent)
                             .tracking(2.5)
                             .shadow(color: d.accent.opacity(0.5), radius: normalize(5))
@@ -268,15 +268,15 @@ struct VIPStatusView: View {
             }
             Spacer()
             Image(systemName: "crown.fill")
-                .font(.system(size: normalize(22), weight: .bold))
+                .font(.system(size: normalize(20), weight: .bold))
                 .foregroundStyle(accent.opacity(0.8))
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.vertical, normalizeHeight(14))
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(accent.opacity(0.1))
-                .overlay(RoundedRectangle(cornerRadius: normalize(14)).strokeBorder(accent.opacity(0.35), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: normalize(12)).strokeBorder(accent.opacity(0.35), lineWidth: 1))
         )
         .padding(.horizontal, normalizeWidth(16))
     }
@@ -322,9 +322,9 @@ struct VIPStatusView: View {
             .padding(.horizontal, normalizeWidth(16))
             .padding(.vertical, normalizeHeight(14))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.44))
-                    .overlay(RoundedRectangle(cornerRadius: normalize(14)).strokeBorder(accent.opacity(0.25), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: normalize(12)).strokeBorder(accent.opacity(0.25), lineWidth: 1))
             )
             .padding(.horizontal, normalizeWidth(16))
         }
@@ -401,10 +401,10 @@ struct VIPStatusView: View {
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))
         .background(
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .fill(here ? accent.opacity(0.12) : Color.clear)
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         .strokeBorder(here ? accent.opacity(0.45) : Color.clear, lineWidth: 1)
                 )
         )
@@ -492,10 +492,10 @@ struct VIPStatusView: View {
         .padding(.horizontal, normalizeWidth(16))
         .padding(.vertical, normalizeHeight(14))
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(Color.deepNavy.opacity(0.44))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .strokeBorder(accent.opacity(active ? 0.55 : 0.25), lineWidth: active ? 1.4 : 1)
                 )
                 // Perkler aktifken kenar tier-accent ile YANAR (statik glow).
@@ -529,7 +529,7 @@ struct VIPStatusView: View {
     private var unavailableState: some View {
         VStack(spacing: normalizeHeight(10)) {
             Image(systemName: "crown")
-                .font(.system(size: normalize(34), weight: .bold))
+                .font(.system(size: normalize(32), weight: .bold))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
             Text("Sealed.")
                 .font(.inter(normalize(16), weight: .bold))
@@ -640,7 +640,7 @@ private struct ThroneCourtStanding: View {
                     Image(systemName: "shield.lefthalf.filled")
                         .font(.system(size: normalize(7), weight: .black))
                     Text(AppLocale.t("vip.vanguard.inBadge"))
-                        .font(.system(size: normalize(7.5), weight: .black, design: .monospaced))
+                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .tracking(1.2)
                 }
                 .foregroundStyle(accent)
@@ -650,7 +650,7 @@ private struct ThroneCourtStanding: View {
             } else if hasVanguard {
                 // Dürüst aspirasyon — Vanguard'daki isimler o statüyü kazandı.
                 Text(AppLocale.t("vip.vanguard.risesAbove"))
-                    .font(.inter(normalize(8.5), weight: .medium))
+                    .font(.inter(normalize(8), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                     .italic()
             }

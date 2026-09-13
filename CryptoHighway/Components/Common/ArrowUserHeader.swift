@@ -52,7 +52,7 @@ struct ArrowUserHeader: View {
             }
             
             Text(LocalizedStringKey(title))
-                .font(.inter(normalize(22), weight: .bold))
+                .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             
             Spacer()

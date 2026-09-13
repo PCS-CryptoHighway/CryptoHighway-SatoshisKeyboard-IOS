@@ -960,7 +960,7 @@ struct MenuRowButton: View {
                 // ([K]: Pro, Orders, LFA…, EN tabloda kendine eşit) aynen,
                 // betimleyici adlar TR sözlük çiftinden okunur (K3 hükmü).
                 Text(LocalizedStringKey(title))
-                    .font(.inter(normalize(15), weight: .semibold))
+                    .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.42 : 0.9))
 
                 if isLocked {
@@ -1041,7 +1041,7 @@ struct LargeActionButton: View {
         Button(action: action) {
             ZStack {
                 if isStroked {
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         .stroke(
                             gradient
                                 ?? LinearGradient(
@@ -1056,7 +1056,7 @@ struct LargeActionButton: View {
                             height: normalizeHeight(43)
                         )
                 } else {
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         .foregroundStyle(
                             gradient != nil
                                 ? AnyShapeStyle(gradient!)
@@ -1087,7 +1087,7 @@ struct LargeActionButton: View {
                     // "Settings"i TR'de "Ayarlar"a çevirip ekrandaki tek TR
                     // kelimeyi üretiyordu. İki çağrı da kanonik isim → verbatim.
                     Text(verbatim: title)
-                        .font(.inter(normalize(15), weight: .semibold))
+                        .font(.inter(normalize(14), weight: .semibold))
                         .foregroundStyle(
                             isStroked && gradient != nil
                                 ? AnyShapeStyle(gradient!)

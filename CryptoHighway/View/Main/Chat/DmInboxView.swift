@@ -100,7 +100,7 @@ struct DmInboxView: View {
             .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(10))
             .background(
-                RoundedRectangle(cornerRadius: normalizeWidth(10))
+                RoundedRectangle(cornerRadius: normalizeWidth(8))
                     .fill(Color.colorBlack.opacity(0.2))
             )
         }

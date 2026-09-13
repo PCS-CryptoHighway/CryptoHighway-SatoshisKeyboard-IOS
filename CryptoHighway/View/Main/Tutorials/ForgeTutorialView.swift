@@ -110,7 +110,7 @@ struct ForgeTutorialView: View {
     private var header: some View {
         HStack {
             Text(LocalizedStringKey("forge.tut.title"))
-                .font(.inter(normalize(22), weight: .bold))
+                .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Spacer()
             // his:[YOK] — eğitim sheet'i kapatma.
@@ -138,7 +138,7 @@ struct ForgeTutorialView: View {
                 .padding(.top, normalizeHeight(12))
 
             Text(LocalizedStringKey("forge.tut.hero.title"))
-                .font(.inter(normalize(18), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
             Text(LocalizedStringKey("forge.tut.hero.desc"))
@@ -156,7 +156,7 @@ struct ForgeTutorialView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(LocalizedStringKey(titleKey))
-                    .font(.inter(normalize(18), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                 Text(LocalizedStringKey(subtitleKey))
                     .font(.inter(normalize(12), weight: .medium))
@@ -177,7 +177,7 @@ struct ForgeTutorialView: View {
                     .fill(Color(hex: color).opacity(0.15))
                     .frame(width: normalize(40), height: normalize(40))
                 Image(systemName: icon)
-                    .font(.system(size: normalize(18), weight: .semibold))
+                    .font(.system(size: normalize(16), weight: .semibold))
                     .foregroundStyle(Color(hex: color))
             }
             VStack(alignment: .leading, spacing: 2) {

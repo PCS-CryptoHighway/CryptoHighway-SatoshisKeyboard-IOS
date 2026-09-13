@@ -84,7 +84,7 @@ struct Wallet: View {
                         .tracking(3)
                     // GEREK-0084 · bakiye eşiği bir FACT'tir; "1M" değil "1,000,000".
                     Text("\(TrueScale.exact(Int(v))) P1X")
-                        .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                        .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                         .foregroundStyle(walletAccent)
                         .shadow(color: walletAccent.opacity(0.5), radius: 12)
                 }
@@ -350,11 +350,11 @@ struct Wallet: View {
                     Spacer()
                     VStack(spacing: normalizeHeight(8)) {
                         Image(systemName: "scalemass.fill")
-                            .font(.system(size: normalize(44)))
+                            .font(.system(size: normalize(40)))
                             .foregroundStyle(Color.brandCyan)
 
                         Text("Barbell Strategy")
-                            .font(.inter(normalize(22), weight: .bold))
+                            .font(.inter(normalize(20), weight: .bold))
                             .foregroundStyle(.white)
                     }
                     Spacer()
@@ -438,7 +438,7 @@ struct Wallet: View {
     private var heroBalanceCard: some View {
         ZStack(alignment: .bottom) {
             // Sci-fi deep-space gradient base
-            RoundedRectangle(cornerRadius: normalize(20))
+            RoundedRectangle(cornerRadius: normalize(16))
                 .fill(
                     LinearGradient(
                         colors: [
@@ -457,11 +457,11 @@ struct Wallet: View {
                 height: normalizeHeight(240),
                 accent: Color.brandCyan
             )
-            .clipShape(RoundedRectangle(cornerRadius: normalize(20)))
+            .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
             .opacity(0.85)
 
             // Holo border with corner brackets — walletAccent (worn=nil → brandCyan, birebir nötr)
-            RoundedRectangle(cornerRadius: normalize(20))
+            RoundedRectangle(cornerRadius: normalize(16))
                 .stroke(
                     LinearGradient(
                         colors: [
@@ -525,12 +525,12 @@ struct Wallet: View {
                 HStack(alignment: .firstTextBaseline, spacing: 0) {
                     P1XGlyph(
                         size: normalize(34),
-                        font: .inter(normalize(34), weight: .black)
+                        font: .inter(normalize(32), weight: .black)
                     )
                     Text(TrueScale.exactMoney(toplamGosterim))
                         .contentTransition(.numericText())
                 }
-                .font(.inter(normalize(34), weight: .black))
+                .font(.inter(normalize(32), weight: .black))
                 .foregroundStyle(.colorTextDark)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -624,10 +624,10 @@ struct Wallet: View {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 P1XGlyph(
                     size: normalize(28),
-                    font: .system(size: normalize(28), weight: .bold, design: .monospaced)
+                    font: .system(size: normalize(24), weight: .bold, design: .monospaced)
                 )
                 Text(TrueScale.exactMoney(balance))
-                    .font(.system(size: normalize(28), weight: .bold, design: .monospaced))
+                    .font(.system(size: normalize(24), weight: .bold, design: .monospaced))
                     .contentTransition(.numericText())
             }
             .foregroundStyle(.colorTextDark)
@@ -807,10 +807,10 @@ struct Wallet: View {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 P1XGlyph(
                     size: normalize(28),
-                    font: .system(size: normalize(28), weight: .bold, design: .monospaced)
+                    font: .system(size: normalize(24), weight: .bold, design: .monospaced)
                 )
                 Text(TrueScale.exactMoney(pazarGosterim))
-                    .font(.system(size: normalize(28), weight: .bold, design: .monospaced))
+                    .font(.system(size: normalize(24), weight: .bold, design: .monospaced))
                     .contentTransition(.numericText())
             }
             .foregroundStyle(.colorTextDark)
@@ -912,7 +912,7 @@ struct Wallet: View {
 
         return VStack(spacing: normalizeHeight(20)) {
             Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
-                .font(.system(size: normalize(52)))
+                .font(.system(size: normalize(60)))
                 .foregroundStyle(pnlColor)
                 .padding(.top, normalizeHeight(8))
 

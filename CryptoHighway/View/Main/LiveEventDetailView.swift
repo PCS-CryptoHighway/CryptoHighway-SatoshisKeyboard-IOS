@@ -239,9 +239,9 @@ struct LiveEventDetailView: View {
         .padding(.horizontal, normalizeWidth(16))
         .padding(.vertical, normalizeHeight(14))
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(accent.opacity(0.1))
-                .overlay(RoundedRectangle(cornerRadius: normalize(14)).strokeBorder(accent.opacity(0.35), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: normalize(12)).strokeBorder(accent.opacity(0.35), lineWidth: 1))
         )
         .padding(.horizontal, normalizeWidth(16))
     }
@@ -290,10 +290,10 @@ struct LiveEventDetailView: View {
             .padding(.vertical, normalizeHeight(9))
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: normalize(10))
+                RoundedRectangle(cornerRadius: normalize(8))
                     .fill(accent.opacity(0.1))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(8))
                             .strokeBorder(accent.opacity(0.35), lineWidth: 1)
                     )
             )
@@ -327,7 +327,7 @@ struct LiveEventDetailView: View {
                     .padding(.horizontal, normalizeWidth(14))
                     .padding(.vertical, normalizeHeight(9))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(8))
                             .fill(Color.deepNavy.opacity(0.45))
                     )
                 }
@@ -416,10 +416,10 @@ struct LiveEventDetailView: View {
             .padding(.horizontal, normalizeWidth(14))
             .padding(.vertical, normalizeHeight(12))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(accent.opacity(0.1))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(accent.opacity(0.35), lineWidth: 1)
                     )
             )
@@ -638,10 +638,10 @@ struct LiveEventDetailView: View {
         .padding(.horizontal, normalizeWidth(12))
         .padding(.vertical, normalizeHeight(8))
         .background(
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .fill(entry.isMe ? accent.opacity(0.12) : Color.deepNavy.opacity(0.4))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         .strokeBorder(entry.isMe ? accent.opacity(0.4) : .clear, lineWidth: 0.5)
                 )
         )

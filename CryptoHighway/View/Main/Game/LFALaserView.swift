@@ -75,7 +75,7 @@ struct LFALaserView: View {
                     .frame(width: normalize(96), height: normalize(96))
 
                 Image(systemName: "leaf.fill")
-                    .font(.system(size: normalize(36), weight: .semibold))
+                    .font(.system(size: normalize(32), weight: .semibold))
                     .foregroundStyle(Self.accent)
             }
 
@@ -89,7 +89,7 @@ struct LFALaserView: View {
                     .tracking(3)
 
                 Text(AppLocale.t("lfa.laser.yieldTitle"))
-                    .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
@@ -219,7 +219,7 @@ struct LFALaserView: View {
                     .foregroundStyle(Self.textMuted)
                     .tracking(2)
                 Text("\(result.formattedHours)h")
-                    .font(.system(size: normalize(22), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(20), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
             }
 
@@ -234,7 +234,7 @@ struct LFALaserView: View {
                     .foregroundStyle(Self.textMuted)
                     .tracking(2)
                 Text("+\(result.formattedAmount)")
-                    .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.accent)
                     .contentTransition(.numericText())
             }

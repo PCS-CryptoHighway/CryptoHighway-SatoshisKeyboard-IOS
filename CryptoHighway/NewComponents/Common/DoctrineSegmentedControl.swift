@@ -49,7 +49,7 @@ struct DoctrineSegmentedControl: View {
                     HStack(spacing: normalizeWidth(5)) {
                         if let icon = item.icon {
                             Image(systemName: icon)
-                                .font(.system(size: normalize(10.5), weight: .semibold))
+                                .font(.system(size: normalize(10), weight: .semibold))
                         }
                         // Görsel tur 2 — String parametreli Text lokalize ETMEZ:
                         // sekmeler EN kalırken altındaki boş-durum TR konuşuyordu.
@@ -67,14 +67,14 @@ struct DoctrineSegmentedControl: View {
                     .background {
                         if isSelected {
                             ZStack {
-                                RoundedRectangle(cornerRadius: normalize(10), style: .continuous)
+                                RoundedRectangle(cornerRadius: normalize(8), style: .continuous)
                                     .fill(
                                         LinearGradient(
                                             colors: [accent.opacity(0.26), accent.opacity(0.11)],
                                             startPoint: .top, endPoint: .bottom
                                         )
                                     )
-                                RoundedRectangle(cornerRadius: normalize(10), style: .continuous)
+                                RoundedRectangle(cornerRadius: normalize(8), style: .continuous)
                                     .strokeBorder(accent.opacity(0.55), lineWidth: 1)
                             }
                             .shadow(color: accent.opacity(0.30), radius: normalize(6), y: 0)
@@ -88,10 +88,10 @@ struct DoctrineSegmentedControl: View {
         }
         .padding(normalizeWidth(3))
         .background(
-            RoundedRectangle(cornerRadius: normalize(13), style: .continuous)
+            RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                 .fill(Color.colorBlack.opacity(0.30))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(13), style: .continuous)
+                    RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                         .strokeBorder(accent.opacity(0.16), lineWidth: 1)
                 )
         )

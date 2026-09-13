@@ -42,7 +42,7 @@ struct MaintenanceView: View {
                 Image("equipment")
 
                 Text(LocalizedStringKey(title))
-                    .font(.inter(normalize(26), weight: .bold))
+                    .font(.inter(normalize(24), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(58))
 

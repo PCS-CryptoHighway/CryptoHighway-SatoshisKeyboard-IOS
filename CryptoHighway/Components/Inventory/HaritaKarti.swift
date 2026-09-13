@@ -450,7 +450,7 @@ struct HaritaKartiGorunumu: View {
     private func kanalGovdesi(_ kanal: HaritaKanali) -> some View {
         HStack(alignment: .top, spacing: normalizeWidth(8)) {
             if let fitil = HaritaRenkKanunu.fitil(kanal.rol) {
-                RoundedRectangle(cornerRadius: 1)
+                RoundedRectangle(cornerRadius: 2)
                     .fill(fitil)
                     .frame(width: 2)
                     .padding(.vertical, normalizeHeight(4))

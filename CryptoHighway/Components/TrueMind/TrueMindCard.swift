@@ -107,10 +107,10 @@ struct TrueMindCard: View {
             }
             .padding(18)
             .background(
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .fill(Color.colorTabBar.opacity(0.55))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .stroke(Color.brandCyan.opacity(0.18), lineWidth: 1)
                     )
             )

@@ -35,7 +35,7 @@ struct CurrencyPrimerSheet: View {
                     // his:[YOK] — sheet kapatma (xmark). Kapanış animasyonunun kendisi geri bildirimdir; ek his gürültü olur.
                     Button { dismiss() } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: normalize(22)))
+                            .font(.system(size: normalize(20)))
                             .foregroundStyle(.colorTextDark.opacity(0.5))
                     }
                 }

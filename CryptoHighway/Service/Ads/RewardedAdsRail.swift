@@ -71,7 +71,7 @@ struct RewardedAdsRail: View {
         } label: {
             HStack(spacing: normalizeWidth(10)) {
                 Image(systemName: placement.icon)
-                    .font(.system(size: normalize(18), weight: .bold))
+                    .font(.system(size: normalize(16), weight: .bold))
                     .foregroundStyle(placement.accent)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -97,10 +97,10 @@ struct RewardedAdsRail: View {
             .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(10))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.6))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(placement.accent.opacity(0.3), lineWidth: 1)
                     )
             )

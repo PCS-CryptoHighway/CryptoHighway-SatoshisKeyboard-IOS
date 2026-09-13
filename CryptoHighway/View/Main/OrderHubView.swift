@@ -220,10 +220,10 @@ struct OrderHubView: View {
             // per-capita bar
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: normalize(3))
+                    RoundedRectangle(cornerRadius: normalize(2))
                         .fill(Color.colorSurfaceDark)
                         .frame(height: normalizeHeight(6))
-                    RoundedRectangle(cornerRadius: normalize(3))
+                    RoundedRectangle(cornerRadius: normalize(2))
                         .fill(acc.opacity(isMine ? 1 : 0.7))
                         .frame(width: max(normalizeWidth(6), geo.size.width * frac), height: normalizeHeight(6))
                 }
@@ -409,9 +409,9 @@ struct OrderHubView: View {
         .padding(.horizontal, normalizeWidth(16))
         .padding(.vertical, normalizeHeight(14))
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(accent.opacity(0.1))
-                .overlay(RoundedRectangle(cornerRadius: normalize(14)).strokeBorder(accent.opacity(0.35), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: normalize(12)).strokeBorder(accent.opacity(0.35), lineWidth: 1))
         )
         .padding(.horizontal, normalizeWidth(16))
         .overlay(alignment: .bottom) {
@@ -492,7 +492,7 @@ struct OrderHubView: View {
                         .padding(.horizontal, normalizeWidth(12))
                         .padding(.vertical, normalizeHeight(7))
                         .background(
-                            RoundedRectangle(cornerRadius: normalize(10))
+                            RoundedRectangle(cornerRadius: normalize(8))
                                 .fill(v.isMe ? accent.opacity(0.1) : Color.deepNavy.opacity(0.4))
                         )
                         if v.isMe {
@@ -700,7 +700,7 @@ struct OrderHubView: View {
         .padding(.horizontal, normalizeWidth(12))
         .padding(.vertical, normalizeHeight(7))
         .background(
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .fill(Color.deepNavy.opacity(0.4))
         )
     }
@@ -840,7 +840,7 @@ private struct OrderHomecomingBanner: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "flame.circle.fill")
-                    .font(.system(size: normalize(18), weight: .bold))
+                    .font(.system(size: normalize(16), weight: .bold))
                     .foregroundStyle(accent)
                     .shadow(color: accent.glowShadow(), radius: normalize(5))
                 VStack(alignment: .leading, spacing: 1) {
@@ -880,10 +880,10 @@ private struct OrderHomecomingBanner: View {
         .padding(.vertical, normalizeHeight(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(accent.opacity(0.1))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .strokeBorder(accent.opacity(0.35), lineWidth: 1)
                 )
                 .shadow(color: accent.glowShadow(), radius: normalize(6))
@@ -1026,10 +1026,10 @@ private struct CrestHall: View {
         .padding(.vertical, normalizeHeight(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(accent.opacity(0.06))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .strokeBorder(accent.opacity(0.2), lineWidth: 1)
                 )
         )
@@ -1060,7 +1060,7 @@ private struct CrestHall: View {
             Spacer(minLength: 0)
             if crests > 0 {
                 Text("\(crests)")
-                    .font(.system(size: normalize(18), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
             }
         }
@@ -1090,10 +1090,10 @@ private struct CrestHall: View {
         }
         .frame(width: normalize(44), height: normalize(44))
         .background(
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .fill(accent.opacity(isNewest ? 0.14 : 0.07))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(8))
                         .strokeBorder(accent.opacity(isNewest ? 0.45 : 0.2), lineWidth: isNewest ? 1 : 0.5)
                 )
         )
@@ -1103,7 +1103,7 @@ private struct CrestHall: View {
     private var emptyPlinth: some View {
         VStack(spacing: normalizeHeight(8)) {
             Image(systemName: "shield")
-                .font(.system(size: normalize(30), weight: .light))
+                .font(.system(size: normalize(32), weight: .light))
                 .foregroundStyle(accent.opacity(0.3))
             Text(AppLocale.t("orders.crest.empty"))
                 .font(.inter(normalize(10), weight: .medium))
@@ -1178,7 +1178,7 @@ private struct OrderConvergenceUrgencyCard: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "hourglass")
-                    .font(.system(size: normalize(15), weight: .bold))
+                    .font(.system(size: normalize(14), weight: .bold))
                     .foregroundStyle(accent)
                     .shadow(color: accent.glowShadow(), radius: normalize(5))
                 Text(headline)
@@ -1203,10 +1203,10 @@ private struct OrderConvergenceUrgencyCard: View {
         .padding(.vertical, normalizeHeight(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(accent.opacity(0.1))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .strokeBorder(accent.opacity(0.35), lineWidth: 1)
                 )
                 .shadow(color: accent.glowShadow(), radius: normalize(6))
@@ -1261,7 +1261,7 @@ private struct OrderHeroBanner: View {
 
             VStack(spacing: normalizeHeight(6)) {
                 Image(systemName: myOrder != nil ? "flame.fill" : "person.3.fill")
-                    .font(.system(size: normalize(22), weight: .bold))
+                    .font(.system(size: normalize(20), weight: .bold))
                     .foregroundStyle(accent)
                     .scaleEffect(iconScale)
                     .shadow(color: accent.glowShadow(), radius: normalize(10))
@@ -1271,7 +1271,7 @@ private struct OrderHeroBanner: View {
                         .foregroundStyle(.colorTextMutedDark2)
                         .tracking(2.5)
                     Text(peopleName.uppercased())
-                        .font(.inter(normalize(22), weight: .bold))
+                        .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(accent)
                     if let doctrineLine {
                         Text(doctrineLine)
@@ -1457,7 +1457,7 @@ private struct OrderDarkPromise: View {
                     .opacity(Double(1 - bloom))
                     .allowsHitTesting(false)
                 Image(systemName: "person.3")
-                    .font(.system(size: normalize(34), weight: .bold))
+                    .font(.system(size: normalize(32), weight: .bold))
                     .foregroundStyle(accent.opacity(0.8))
                     .shadow(color: accent.glowShadow(), radius: normalize(7))
             }

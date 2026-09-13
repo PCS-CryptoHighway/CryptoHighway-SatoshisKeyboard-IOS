@@ -79,7 +79,7 @@ struct DisclaimerModal: View {
 
             // MARK: Title
             Text(disclaimerVM.firstLaunchTitle)
-                .font(.inter(normalize(22), weight: .black))
+                .font(.inter(normalize(20), weight: .black))
                 .foregroundStyle(.colorTextDark)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -159,10 +159,10 @@ struct DisclaimerModal: View {
             .padding(.bottom, normalizeHeight(24))
         }
         .background(
-            RoundedRectangle(cornerRadius: normalize(20), style: .continuous)
+            RoundedRectangle(cornerRadius: normalize(16), style: .continuous)
                 .fill(Color(hex: "0F1A2E"))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(20), style: .continuous)
+                    RoundedRectangle(cornerRadius: normalize(16), style: .continuous)
                         .strokeBorder(Color.brandCyan.opacity(0.10), lineWidth: 0.5)
                 )
                 .shadow(color: Color.brandCyan.opacity(0.15), radius: 50, y: 0)

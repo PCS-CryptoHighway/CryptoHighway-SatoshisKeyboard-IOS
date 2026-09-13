@@ -129,7 +129,7 @@ struct CryptoEquipmentView: View {
                     .frame(width: normalize(96), height: normalize(96))
 
                 Image(systemName: "keyboard")
-                    .font(.system(size: normalize(36), weight: .semibold))
+                    .font(.system(size: normalize(32), weight: .semibold))
                     .foregroundStyle(Self.accent)
             }
 
@@ -140,7 +140,7 @@ struct CryptoEquipmentView: View {
                     .tracking(3)
 
                 Text("Loadout")
-                    .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
@@ -165,10 +165,10 @@ struct CryptoEquipmentView: View {
             .padding(.vertical, normalizeHeight(20))
             .padding(.horizontal, normalizeWidth(16))
             .background(
-                RoundedRectangle(cornerRadius: normalize(18), style: .continuous)
+                RoundedRectangle(cornerRadius: normalize(16), style: .continuous)
                     .fill(Self.bgEnd.opacity(0.5))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(18), style: .continuous)
+                        RoundedRectangle(cornerRadius: normalize(16), style: .continuous)
                             .strokeBorder(Self.accent.opacity(0.18), lineWidth: 0.5)
                     )
             )
@@ -261,7 +261,7 @@ struct CryptoEquipmentView: View {
 
         return VStack(spacing: 0) {
             Text(String(format: AppLocale.t("equip.toSlot"), selectedSlot ?? 1))
-                .font(.inter(normalize(18), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(20))
                 .padding(.bottom, normalizeHeight(12))
@@ -350,7 +350,7 @@ struct CryptoEquipmentView: View {
                                 }
                                 .padding(normalizeWidth(12))
                                 .background(
-                                    RoundedRectangle(cornerRadius: normalize(10))
+                                    RoundedRectangle(cornerRadius: normalize(8))
                                         .fill(.colorBlack.opacity(0.2))
                                 )
                             }

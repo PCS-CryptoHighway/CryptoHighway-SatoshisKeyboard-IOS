@@ -45,7 +45,7 @@ struct MenuOptionRow: View {
             .padding(.horizontal, normalizeWidth(10))
             .contentShape(Rectangle())
             .background(
-                RoundedRectangle(cornerRadius: normalize(10), style: .continuous)
+                RoundedRectangle(cornerRadius: normalize(8), style: .continuous)
                     .fill(selected ? Color.white.opacity(0.1) : Color.clear)
             )
         }

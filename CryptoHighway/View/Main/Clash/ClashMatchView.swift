@@ -92,7 +92,7 @@ struct ClashMatchView: View {
         .padding(.horizontal, normalizeWidth(12))
         .padding(.vertical, normalizeHeight(10))
         .background(
-            RoundedRectangle(cornerRadius: normalizeWidth(10)).fill(Color.colorSurfaceDark)
+            RoundedRectangle(cornerRadius: normalizeWidth(8)).fill(Color.colorSurfaceDark)
         )
     }
 
@@ -140,10 +140,10 @@ struct ClashMatchView: View {
         .padding(normalizeWidth(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: normalizeWidth(10)).fill(Color.colorSurfaceDark)
+            RoundedRectangle(cornerRadius: normalizeWidth(8)).fill(Color.colorSurfaceDark)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: normalizeWidth(10))
+            RoundedRectangle(cornerRadius: normalizeWidth(8))
                 .stroke(
                     f.effect == nil ? Color.colorTextMutedDark2.opacity(0.2)
                         : Color.colorPrimary2.opacity(0.35),
@@ -363,7 +363,7 @@ struct ClashMatchView: View {
                     ? AppLocale.t("clash.result.draw")
                     : AppLocale.t("clash.result.decided")
             )
-            .font(.inter(normalize(15), weight: .semibold))
+            .font(.inter(normalize(14), weight: .semibold))
             .foregroundStyle(.colorTextDark)
             if let s = v.stakeAwarded {
                 Text(verbatim: "\(s) RP")
@@ -374,7 +374,7 @@ struct ClashMatchView: View {
         .padding(normalizeWidth(12))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: normalizeWidth(10)).fill(Color.colorSurfaceDark)
+            RoundedRectangle(cornerRadius: normalizeWidth(8)).fill(Color.colorSurfaceDark)
         )
     }
 }

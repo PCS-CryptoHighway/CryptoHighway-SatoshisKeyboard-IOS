@@ -122,7 +122,7 @@ struct LFABadgeSection: View {
         }
         .padding(normalizeWidth(14))
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(
                     LinearGradient(
                         colors: [Color.bgDeepEnd.opacity(0.45), Color.deepNavy.opacity(0.45)],
@@ -134,7 +134,7 @@ struct LFABadgeSection: View {
                 // çerçevesiz koyu leke değil; komşu kaplarla (Equipment
                 // slotları, InstantCombo rim) aynı RDL kart reçetesi.
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .strokeBorder(Color.brandCyan.opacity(0.2), lineWidth: 1)
                 )
                 // Set-complete altın katman — STATİK kazanılmış glow (QuestStrip/
@@ -142,7 +142,7 @@ struct LFABadgeSection: View {
                 // EffectsSettings gate — Low Power'da gerçek 0 radius).
                 .overlay(
                     badge.setComplete
-                        ? RoundedRectangle(cornerRadius: normalize(14))
+                        ? RoundedRectangle(cornerRadius: normalize(12))
                             .stroke(Color.brandGold.opacity(0.4), lineWidth: 1.5)
                         : nil
                 )
@@ -186,7 +186,7 @@ struct LFABadgeSection: View {
                     .font(.system(size: normalize(12)))
                     .foregroundStyle(Color.brandCyan)
             } else {
-                RoundedRectangle(cornerRadius: normalize(3))
+                RoundedRectangle(cornerRadius: normalize(2))
                     .strokeBorder(Color.brandCyan.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
                     .frame(width: normalize(11), height: normalize(11))
             }
@@ -204,7 +204,7 @@ struct LFABadgeSection: View {
                 // Kazanılmış unvan madalyası — ham 🏅 emoji yerine token'lı
                 // SF Symbol (brandGold kanonu; kart zaten altın glow'da).
                 Image(systemName: "rosette")
-                    .font(.system(size: normalize(18), weight: .semibold))
+                    .font(.system(size: normalize(16), weight: .semibold))
                     .foregroundStyle(Color.brandGold)
 
                 VStack(alignment: .leading, spacing: 2) {

@@ -357,7 +357,7 @@ struct ItemDropPopup: View {
                 // Item name — single line, bold but not screaming
                 if textOpacity > 0 {
                     Text(itemName)
-                        .font(.inter(normalize(15), weight: .bold))
+                        .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
@@ -443,13 +443,13 @@ struct ItemDropPopup: View {
             .padding(.vertical, normalizeHeight(28))
             .padding(.horizontal, normalizeWidth(36))
             .background(
-                RoundedRectangle(cornerRadius: normalize(20))
+                RoundedRectangle(cornerRadius: normalize(16))
                     .fill(Color.deepNavy)
                     .overlay(
                         // Frame-mog: tier-color vertical gradient stroke,
                         // saat yönünde çizilir. Eski düz hairline opacity
                         // 0.18 yerine gradient kendi falloff'unu yapar.
-                        RoundedRectangle(cornerRadius: normalize(20))
+                        RoundedRectangle(cornerRadius: normalize(16))
                             .trim(from: 0, to: strokeTrim)
                             .stroke(
                                 LinearGradient(

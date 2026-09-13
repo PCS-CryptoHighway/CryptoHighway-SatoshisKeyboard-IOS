@@ -29,7 +29,7 @@ struct MarketingConsentSheet: View {
             VStack(alignment: .leading, spacing: normalizeHeight(16)) {
                 HStack {
                     Image(systemName: "megaphone.fill")
-                        .font(.system(size: normalize(15), weight: .semibold))
+                        .font(.system(size: normalize(14), weight: .semibold))
                         .foregroundStyle(Color.brandCyan)
                     Text(LocalizedStringKey("consent.marketing.title"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))

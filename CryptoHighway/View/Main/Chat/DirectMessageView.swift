@@ -63,7 +63,7 @@ struct DirectMessageView: View {
                 // KİMİNLE konuşulduğu her zaman görünür — yanlış sohbete
                 // yazmak sessiz bir hatadır.
                 Text(verbatim: "@\(vm.peerUsername)")
-                    .font(.inter(normalize(15), weight: .semibold))
+                    .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, normalizeWidth(16))

@@ -48,7 +48,7 @@ struct IdentityClaimSheet: View {
                 .padding(.top, normalizeHeight(26))
 
             Text(LocalizedStringKey(isFirstNaming ? "identity.claim.title" : "identity.rename.title"))
-                .font(.inter(normalize(22), weight: .bold))
+                .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .multilineTextAlignment(.center)
                 .padding(.top, normalizeHeight(6))
@@ -84,7 +84,7 @@ struct IdentityClaimSheet: View {
                 .multilineTextAlignment(.center)
                 .font(.system(size: normalize(20), weight: .bold, design: .monospaced))
                 .padding(normalize(14))
-                .background(RoundedRectangle(cornerRadius: normalize(10)).fill(Color.colorBlack.opacity(0.25)))
+                .background(RoundedRectangle(cornerRadius: normalize(8)).fill(Color.colorBlack.opacity(0.25)))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(20))
                 .padding(.horizontal, normalizeWidth(28))
@@ -192,7 +192,7 @@ struct IdentityClaimSheet: View {
             Color.colorBlack.opacity(0.72).ignoresSafeArea()
             VStack(spacing: normalizeHeight(10)) {
                 Image(systemName: "checkmark.seal.fill")
-                    .font(.system(size: normalize(46), weight: .bold))
+                    .font(.system(size: normalize(40), weight: .bold))
                     .foregroundStyle(Color.brandAmber)
                 Text(LocalizedStringKey("identity.claim.sealed.title"))
                     .font(.inter(normalize(20), weight: .black))

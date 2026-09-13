@@ -105,7 +105,7 @@ struct CoinDetailView: View {
                                             Text("Token Info")
                                                 .font(
                                                     .inter(
-                                                        normalize(18),
+                                                        normalize(16),
                                                         weight: .semibold
                                                     )
                                                 )
@@ -229,7 +229,7 @@ struct CoinDetailView: View {
     private var overviewSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("About \(symbol)")
-                .font(.inter(normalize(18), weight: .semibold))
+                .font(.inter(normalize(16), weight: .semibold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(24))
@@ -301,7 +301,7 @@ struct CoinDetailView: View {
                 .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
             Text(value)
-                .font(.inter(normalize(15), weight: .semibold))
+                .font(.inter(normalize(14), weight: .semibold))
                 .foregroundStyle(.colorTextDark)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

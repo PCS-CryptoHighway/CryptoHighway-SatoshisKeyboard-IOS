@@ -267,7 +267,7 @@ struct ShowcaseHeroCard: View {
             )
 
             Text(pair.baseItemName)
-                .font(.inter(normalize(15), weight: .bold))
+                .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.white)
 
             HStack {
@@ -283,10 +283,10 @@ struct ShowcaseHeroCard: View {
         .padding(.horizontal, normalizeWidth(14))
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(Color.deepNavy)
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .strokeBorder(accent.opacity(0.35), lineWidth: 1)
                 )
         )

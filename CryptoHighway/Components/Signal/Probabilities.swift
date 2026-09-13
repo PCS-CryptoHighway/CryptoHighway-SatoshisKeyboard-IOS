@@ -22,7 +22,7 @@ struct Probabilities: View {
         HStack {
             VStack {
                 Text("Macro\nEnvironment")
-                    .font(.inter(normalize(15), weight: .bold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
                     .minimumScaleFactor(0.6)
@@ -119,7 +119,7 @@ struct Probabilities: View {
             )
             VStack {
                 Text("Medium")
-                    .font(.inter(normalize(15), weight: .bold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
                 Text("Trend Probability\nIndicator")
@@ -171,7 +171,7 @@ struct Probabilities: View {
 
             VStack {
                 Text("Long")
-                    .font(.inter(normalize(15), weight: .bold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
                 Text("Trend Probability\nIndicator")

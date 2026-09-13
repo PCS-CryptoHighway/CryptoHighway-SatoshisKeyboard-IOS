@@ -50,7 +50,7 @@ struct SignInWithButton: View {
             action()
         } label: {
             ZStack {
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .foregroundStyle(.colorTextDark)
                     .frame(height: normalizeHeight(54))
 
@@ -63,7 +63,7 @@ struct SignInWithButton: View {
                         )
                     Text(LocalizedStringKey(title))
                         .fontWeight(.semibold)
-                        .font(.inter(normalize(18)))
+                        .font(.inter(normalize(16)))
                         .lineLimit(1)
                         .foregroundStyle(.colorBackgroundDark)
                 }

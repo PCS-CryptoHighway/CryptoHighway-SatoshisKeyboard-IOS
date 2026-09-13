@@ -81,7 +81,7 @@ struct TutorialHubView: View {
                             .shadow(color: Color.brandCyan.glowShadow(), radius: normalize(3))
                     }
                     Text("How to Play")
-                        .font(.inter(normalize(22), weight: .bold))
+                        .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     Spacer()
                 }
@@ -143,7 +143,7 @@ struct TutorialHubView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.title)
-                    .font(.inter(normalize(15), weight: .bold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                 Text(entry.subtitle)
                     .font(.inter(normalize(12), weight: .medium))
@@ -160,7 +160,7 @@ struct TutorialHubView: View {
         .padding(normalize(14))
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(Color.colorBackgroundDark.opacity(0.4))
         )
     }

@@ -473,11 +473,11 @@ struct Trade: View {
     private func tradeEmptyState(title: String, message: String, cta: String) -> some View {
         VStack(spacing: normalizeHeight(12)) {
             Image(systemName: "tray")
-                .font(.system(size: normalize(36), weight: .light))
+                .font(.system(size: normalize(32), weight: .light))
                 .foregroundStyle(.colorTextDark.opacity(0.35))
 
             Text(title)
-                .font(.inter(normalize(15), weight: .bold))
+                .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.colorTextDark.opacity(0.75))
 
             Text(message)

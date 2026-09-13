@@ -140,7 +140,7 @@ struct LongShortSheet: View {
                         isShort = entry.sideIsShort
                     } label: {
                         Text(entry.label)
-                            .font(.inter(normalize(15), weight: .bold))
+                            .font(.inter(normalize(14), weight: .bold))
                             .foregroundStyle(
                                 selected
                                     ? accentColor
@@ -446,7 +446,7 @@ struct LongShortSheet: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(10))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(8))
                             .fill(Color.brandCyan)
                     )
             }
@@ -498,7 +498,7 @@ struct LongShortSheet: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(9))
                             .background(
-                                RoundedRectangle(cornerRadius: normalize(10))
+                                RoundedRectangle(cornerRadius: normalize(8))
                                     .fill(Color.brandAmber)
                             )
                     }
@@ -629,9 +629,9 @@ struct LongShortSheet: View {
             // altındaki bakiye `marketAvailableBalance` = P1X). Hero punto
             // olduğu için ÇİZİLMİŞ glif: çizgi kalınlığı bold gövdeye uyar.
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                P1XGlyph(size: normalize(30), font: .inter(normalize(30), weight: .bold))
+                P1XGlyph(size: normalize(30), font: .inter(normalize(32), weight: .bold))
                 Text(formattedPrice(Double(usdAmountInput) ?? 0))
-                    .font(.inter(normalize(30), weight: .bold))
+                    .font(.inter(normalize(32), weight: .bold))
             }
             .foregroundStyle(isLimitPriceActive ? .colorTextDark.opacity(0.4) : .colorTextDark)
             .lineLimit(1)
@@ -657,7 +657,7 @@ struct LongShortSheet: View {
             .padding(.vertical, normalizeHeight(4))
             .padding(.horizontal, normalizeWidth(8))
             .background(
-                RoundedRectangle(cornerRadius: normalize(40))
+                RoundedRectangle(cornerRadius: normalize(32))
                     .foregroundStyle(.colorTextDark.opacity(0.1))
             )
         }
@@ -687,7 +687,7 @@ struct LongShortSheet: View {
                 .foregroundStyle(.colorTextDark.opacity(0.4))
 
             Text("$\(formattedPrice(Double(limitPriceInput) ?? 0))")
-                .font(.inter(normalize(30), weight: .bold))
+                .font(.inter(normalize(32), weight: .bold))
                 .foregroundStyle(isLimitPriceActive ? .colorTextDark : .colorTextDark.opacity(0.4))
                 .padding(.top, normalizeHeight(8))
 
@@ -706,7 +706,7 @@ struct LongShortSheet: View {
             .padding(.vertical, normalizeHeight(4))
             .padding(.horizontal, normalizeWidth(8))
             .background(
-                RoundedRectangle(cornerRadius: normalize(40))
+                RoundedRectangle(cornerRadius: normalize(32))
                     .foregroundStyle(.colorTextDark.opacity(0.1))
             )
         }

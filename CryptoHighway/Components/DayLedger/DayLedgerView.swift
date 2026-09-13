@@ -131,7 +131,7 @@ struct DayLedgerView: View {
     private var baslikBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(DayLedgerMetin.t("dayLedger.title"))
-                .font(.interOlcekli(normalize(22), relativeTo: .title2, weight: .bold))
+                .font(.interOlcekli(normalize(20), relativeTo: .title2, weight: .bold))
                 .foregroundStyle(Color.colorTextDark)
 
             // [K] MÜHÜRLÜ — doktrin damgası çevrilmez, TR tablosunda da EN durur.

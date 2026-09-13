@@ -515,11 +515,11 @@ struct CryptoView: View {
                         // kalkan ikonu + amber "yanlış bir şey yaptın" diyordu;
                         // switch ikonu + cyan "bir anahtarı aç" der.
                         Image(systemName: "switch.2")
-                            .font(.system(size: normalize(48)))
+                            .font(.system(size: normalize(40)))
                             .foregroundStyle(Color.brandCyan)
 
                         Text(AppLocale.t("trade.barbell.offTitle"))
-                            .font(.inter(normalize(18), weight: .bold))
+                            .font(.inter(normalize(16), weight: .bold))
                             .foregroundStyle(.colorTextDark)
 
                         Text(AppLocale.t("trade.barbell.offBody"))
@@ -699,7 +699,7 @@ struct CryptoView: View {
 
         return VStack(spacing: normalizeHeight(20)) {
             Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
-                .font(.system(size: normalize(52)))
+                .font(.system(size: normalize(60)))
                 .foregroundStyle(pnlColor)
                 .padding(.top, normalizeHeight(8))
 
@@ -909,7 +909,7 @@ private struct CryptoCoinSelectSheet: View {
                     } label: {
                         HStack {
                             Text(coin.symbol)
-                                .font(.inter(normalize(15), weight: .bold))
+                                .font(.inter(normalize(14), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
 
                             Text(coin.name)
@@ -951,7 +951,7 @@ private struct SimulationNoticeSheet: View {
     var body: some View {
         VStack(spacing: normalizeHeight(16)) {
             Image(systemName: "exclamationmark.shield.fill")
-                .font(.system(size: normalize(46)))
+                .font(.system(size: normalize(40)))
                 .foregroundStyle(Color.brandCyan)
                 .padding(.top, normalizeHeight(28))
 
@@ -979,12 +979,12 @@ private struct SimulationNoticeSheet: View {
                 dismiss()
             } label: {
                 Text(AppLocale.t("pro.simSheet.confirm"))
-                    .font(.inter(normalize(15), weight: .bold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTabBar)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(14))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .fill(Color.brandCyan)
                     )
             }

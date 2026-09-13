@@ -167,7 +167,7 @@ struct MerchantItems: View {
             Spacer().frame(height: normalizeHeight(28))
 
             Image(systemName: icon)
-                .font(.system(size: normalize(44)))
+                .font(.system(size: normalize(40)))
                 .foregroundStyle(
                     LinearGradient(
                         colors: [Color.brandAmber, Color.brandGold],
@@ -177,7 +177,7 @@ struct MerchantItems: View {
                 )
 
             Text(title)
-                .font(.inter(normalize(17), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
             Text(message)

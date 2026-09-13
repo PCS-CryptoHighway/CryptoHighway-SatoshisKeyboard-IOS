@@ -25,7 +25,7 @@ struct ResetPasswordSuccess: View {
                     .padding(.bottom, normalizeHeight(6))
 
                 Text(AppLocale.t("auth.resetDone.title"))
-                    .font(.inter(normalize(28), weight: .bold))
+                    .font(.inter(normalize(24), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
 

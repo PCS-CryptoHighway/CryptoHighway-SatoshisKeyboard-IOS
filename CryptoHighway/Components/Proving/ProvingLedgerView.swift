@@ -100,7 +100,7 @@ struct ProvingLedgerView: View {
     private var ekranBasligi: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(ProvingMetin.t("proving.title"))
-                .font(.interOlcekli(normalize(22), relativeTo: .title2, weight: .bold))
+                .font(.interOlcekli(normalize(20), relativeTo: .title2, weight: .bold))
                 .foregroundStyle(Color.colorTextDark)
 
             Text(ProvingMetin.t("proving.subtitle"))

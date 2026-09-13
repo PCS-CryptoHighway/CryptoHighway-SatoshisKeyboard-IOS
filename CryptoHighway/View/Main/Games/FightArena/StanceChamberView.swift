@@ -173,10 +173,10 @@ struct StanceChamberView: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(10))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(isFocused ? 0.65 : 0.35))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(
                                 isFocused ? stance.accent.opacity(0.5) : Color.colorTextDark.opacity(0.06),
                                 lineWidth: 1

@@ -187,7 +187,7 @@ struct WornStateRail: View {
     /// sıralama dilimi. Geri sayım YOK, "son şans" YOK — kural, aciliyet değil.
     private var kanalSatiri: some View {
         Text(AppLocale.t("dojo.worn.channel"))
-            .font(.system(size: normalize(8.5), weight: .black, design: .monospaced))
+            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
             .tracking(1.5)
             .foregroundStyle(.colorTextMutedDark2.opacity(0.9))
     }
@@ -237,7 +237,7 @@ struct WornStateRail: View {
                     .minimumScaleFactor(0.8)
 
                 Text(AppLocale.t(set.dunyaCumlesiAnahtari))
-                    .font(.inter(normalize(9.5), weight: .medium))
+                    .font(.inter(normalize(9), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(d.acikMi ? 0.66 : 0.38))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -298,7 +298,7 @@ struct WornStateRail: View {
                 // DÜRÜST İLERLEME — kilit değil MESAFE; kural açıkça yazılı.
                 Text(String(format: AppLocale.t("dojo.worn.locked"),
                             d.sahiplenilen, d.toplam, IdentityAppearanceSlot.acikEsik))
-                    .font(.system(size: normalize(8.5), weight: .bold, design: .monospaced))
+                    .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                     .monospacedDigit()
                     .foregroundStyle(.colorTextMutedDark2)
             } else {
@@ -399,7 +399,7 @@ struct WornStateRail: View {
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .tracking(1.5)
                 Text(AppLocale.t("dojo.worn.release.note"))
-                    .font(.inter(normalize(9.5), weight: .medium))
+                    .font(.inter(normalize(9), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
             }
             .foregroundStyle(.colorTextDark.opacity(0.8))

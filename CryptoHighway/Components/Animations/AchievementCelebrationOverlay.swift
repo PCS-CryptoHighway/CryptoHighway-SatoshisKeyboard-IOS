@@ -390,11 +390,11 @@ private struct AchievementCelebrationOverlay: View {
                         .scaleEffect(glowScale)
 
                     // Inner badge frame
-                    RoundedRectangle(cornerRadius: normalize(20))
+                    RoundedRectangle(cornerRadius: normalize(16))
                         .fill(Color(hex: payload.categoryColor).opacity(0.18))
                         .frame(width: normalize(96), height: normalize(96))
                         .overlay(
-                            RoundedRectangle(cornerRadius: normalize(20))
+                            RoundedRectangle(cornerRadius: normalize(16))
                                 .stroke(Color(hex: payload.categoryColor), lineWidth: 2)
                         )
                         .scaleEffect(badgeScale)
@@ -411,7 +411,7 @@ private struct AchievementCelebrationOverlay: View {
                             .scaleEffect(badgeScale)
                     } else {
                         Image(systemName: payload.icon)
-                            .font(.system(size: normalize(42), weight: .bold))
+                            .font(.system(size: normalize(40), weight: .bold))
                             .foregroundStyle(Color(hex: payload.categoryColor))
                             .shadow(color: Color(hex: payload.categoryColor), radius: 12)
                             .scaleEffect(badgeScale)
@@ -433,7 +433,7 @@ private struct AchievementCelebrationOverlay: View {
                             .foregroundStyle(Color(hex: payload.categoryColor))
                             .tracking(3)
                         Text(payload.title)
-                            .font(.inter(normalize(26), weight: .black))
+                            .font(.inter(normalize(24), weight: .black))
                             .foregroundStyle(.white)
                         Text(payload.description)
                             .font(.inter(normalize(13), weight: .medium))
@@ -472,10 +472,10 @@ private struct AchievementCelebrationOverlay: View {
                     .padding(.horizontal, normalizeWidth(18))
                     .padding(.vertical, normalizeHeight(16))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(18))
+                        RoundedRectangle(cornerRadius: normalize(16))
                             .fill(Color.deepNavy)
                             .overlay(
-                                RoundedRectangle(cornerRadius: normalize(18))
+                                RoundedRectangle(cornerRadius: normalize(16))
                                     .stroke(
                                         LinearGradient(
                                             colors: [

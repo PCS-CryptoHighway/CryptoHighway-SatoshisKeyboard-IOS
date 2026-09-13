@@ -31,7 +31,7 @@ struct ItemView: View {
                 
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text("\(item.name) x\(item.quantity)")
-                        .font(.inter(normalize(15), weight: .semibold))
+                        .font(.inter(normalize(14), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
                         .lineLimit(1)
                     
@@ -62,10 +62,10 @@ struct ItemView: View {
             // Token fix — hardcoded hex zemin bölge standardına çekildi
             // (altta DoctrineAtmosphere nefes alır).
             .background(Color.colorBlack.opacity(0.2))
-            .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
+            .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
             // Doktrin kenarı — yalnız kuşanılıyken (unworn → sıfır, birebir eski).
             .overlay(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .strokeBorder((wornAccent ?? .clear).opacity(wornAccent != nil ? 0.18 : 0),
                                   lineWidth: wornAccent != nil ? 1 : 0)
             )

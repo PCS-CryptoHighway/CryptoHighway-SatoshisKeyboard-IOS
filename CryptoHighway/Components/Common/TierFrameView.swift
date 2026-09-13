@@ -159,7 +159,7 @@ struct TierFrameView<Content: View>: View {
             //   Standard tier'in çerçevesi. Tek token'a bağlanmaz.
             // KURAL #1'in imzası (statik; demir eğilmez, acı söner, iz kalır).
             if motif == .tetsu {
-                RoundedRectangle(cornerRadius: 1)
+                RoundedRectangle(cornerRadius: 2)
                     .fill(Color(hex: "6B7280").opacity(0.85))
                     .frame(width: size.dim * 0.26, height: max(2, size.dim * 0.06))
                     .offset(x: size.dim * 0.3, y: -size.dim * 0.36)

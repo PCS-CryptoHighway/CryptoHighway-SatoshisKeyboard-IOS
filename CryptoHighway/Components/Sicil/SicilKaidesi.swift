@@ -92,12 +92,12 @@ struct SicilKaidesi: View {
     /// istemez. Hedefi göstermek için hareket gerekmiyor.
     private var kaideZemini: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .fill(Color.colorSurfaceDark2)
             if satirlar.isEmpty {
                 kaideIsigi
             }
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(8))
                 .stroke(
                     satirlar.isEmpty
                         ? Color.brandGold.opacity(0.30)
@@ -109,7 +109,7 @@ struct SicilKaidesi: View {
 
     /// BOŞ KAİDENİN SPOT IŞIĞI — altın, statik, tek katman.
     private var kaideIsigi: some View {
-        RoundedRectangle(cornerRadius: normalize(10))
+        RoundedRectangle(cornerRadius: normalize(8))
             .fill(
                 RadialGradient(
                     colors: [Color.brandGold.opacity(0.13), Color.clear],

@@ -30,7 +30,7 @@ struct SignalLeaderboardSheet: View {
                 // Header
                 HStack {
                     Text("Streak Leaderboard")
-                        .font(.inter(normalize(18), weight: .bold))
+                        .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     Spacer()
                     // his:[YOK] — sheet kapatma (xmark).

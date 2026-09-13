@@ -161,7 +161,7 @@ struct AuthOptions: View {
                         .padding(.top, normalizeHeight(20))
 
                     Text(LocalizedStringKey("welcome_message"))
-                        .font(.inter(normalize(34), weight: .bold))
+                        .font(.inter(normalize(32), weight: .bold))
                         .multilineTextAlignment(.center)
                         .foregroundStyle(LinearGradient(colors: [Color.brandTunes500, Color.brandCyan], startPoint: .topTrailing, endPoint: .bottomLeading))
                         .padding(.horizontal, normalizeWidth(16))
@@ -234,7 +234,7 @@ struct AuthOptions: View {
                             // Hiyerarşi KORUNDU — sıra üçüncü, hâlâ buton değil
                             // (§3.3 kararı devrilmedi); değişen yalnız görünürlük.
                             Text(LocalizedStringKey("guest.entry.cta"))
-                                .font(.inter(normalize(15), weight: .medium))
+                                .font(.inter(normalize(14), weight: .medium))
                                 .foregroundStyle(.colorTextDark.opacity(0.85))
                                 .underline()
                         }

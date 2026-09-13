@@ -39,7 +39,7 @@ struct SquareButton: View {
             action()
         } label: {
             ZStack{
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .foregroundStyle(.colorTextDark)
                     .frame(width: normalizeWidth(44), height: normalizeHeight(44))
                 

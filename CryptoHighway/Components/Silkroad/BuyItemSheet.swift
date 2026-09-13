@@ -167,7 +167,7 @@ struct BuyItemModal: View {
 
                         HStack {
                             Text(itemText)
-                                .font(.inter(normalize(15), weight: .semibold))
+                                .font(.inter(normalize(14), weight: .semibold))
                                 .foregroundStyle(.colorTextDark)
 
                             // Fiyat plakası — mono tabular (terminal rakam ailesi).

@@ -20,7 +20,7 @@ struct SubscriptionStatus: View {
 
                     Text("Subscription")
                         .padding(.top, normalizeHeight(20))
-                        .font(.inter(normalize(22), weight: .bold))
+                        .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, normalizeWidth(16))
@@ -68,7 +68,7 @@ struct SubscriptionStatus: View {
 
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(sub.tierName)
-                        .font(.inter(normalize(18), weight: .bold))
+                        .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
                     Text(isEarlyAdopter ? AppLocale.t("subs.activeEarly") : AppLocale.t("subs.active"))
@@ -118,10 +118,10 @@ struct SubscriptionStatus: View {
                 }
                 .padding(normalize(12))
                 .background(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .fill(Color.brandGold.opacity(0.06))
                         .overlay(
-                            RoundedRectangle(cornerRadius: normalize(14))
+                            RoundedRectangle(cornerRadius: normalize(12))
                                 .strokeBorder(Color.brandGold.opacity(0.2), lineWidth: 1)
                         )
                 )
@@ -295,10 +295,10 @@ struct SubscriptionStatus: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(normalize(12))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(order.accent.opacity(0.06))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(order.accent.opacity(0.28), lineWidth: 1)
                     )
                     // Aidiyet aksanı — statik (repeatForever yok); glow ayarına tabi.
@@ -410,7 +410,7 @@ struct SubscriptionStatus: View {
                         )
                         .frame(width: normalize(80), height: normalize(80))
                     Image(systemName: "crown.fill")
-                        .font(.system(size: normalize(36), weight: .light))
+                        .font(.system(size: normalize(32), weight: .light))
                         .foregroundStyle(
                             LinearGradient(
                                 colors: [Color.brandGold, Color.tierAncient],
@@ -429,7 +429,7 @@ struct SubscriptionStatus: View {
                     .tracking(2.5)
 
                 Text(AppLocale.t("subs.upgrade.title"))
-                    .font(.inter(normalize(17), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
                 Text(AppLocale.t("subs.upgrade.body"))

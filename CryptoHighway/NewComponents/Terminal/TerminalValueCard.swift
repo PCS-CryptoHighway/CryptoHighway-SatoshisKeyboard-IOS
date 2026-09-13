@@ -61,7 +61,7 @@ struct TerminalValueCard: View {
                 // Canlı binlik ayraç — bakiye/kur satırıyla AYNI en_US lehçesi
                 // (formattedQuantity); vm'deki ham değer değişmez, yalnız gösterim.
                 Text(formattedQuantity(valueText))
-                    .font(.inter(28, weight: .bold))
+                    .font(.inter(24, weight: .bold))
                     .monospacedDigit()
                     // KADEME 1 — vuruş anında ısı/buz, sonra öz renge döner
                     // (vuruş dışında canlıyla AYNI koyu ton — K25 güvencesi).

@@ -168,7 +168,7 @@ extension Signal {
                         showLeaderboard = true
                     } label: {
                         Image(systemName: "trophy.fill")
-                            .font(.system(size: normalize(18), weight: .semibold))
+                            .font(.system(size: normalize(16), weight: .semibold))
                             .foregroundStyle(Color.brandGold)
                             .frame(width: normalizeWidth(44), height: normalizeWidth(44))
                             .background(
@@ -204,7 +204,7 @@ extension Signal {
                 // "Pozisyonun yok" ≠ "yükleyemedik".
                 VStack(spacing: normalizeHeight(8)) {
                     Text(AppLocale.t("signal.positions.loadFail"))
-                        .font(.inter(normalize(15), weight: .semibold))
+                        .font(.inter(normalize(14), weight: .semibold))
                         .foregroundStyle(.colorError)
                         .multilineTextAlignment(.center)
                     Button(AppLocale.t("common.retry")) {
@@ -232,7 +232,7 @@ extension Signal {
 
             VStack(spacing: 0) {
                 Text(signalVM.signalData?.currentMarket ?? "Current Market")
-                    .font(.inter(normalize(15), weight: .bold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(10))
 

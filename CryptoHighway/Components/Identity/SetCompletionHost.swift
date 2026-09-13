@@ -369,7 +369,7 @@ private struct SetCompletionCeremonyView: View {
 
                 // KAZANILAN unvan — brandGold kanon dili.
                 Text(set.title)
-                    .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandGold)
                     .tracking(4)
                     .opacity(revealed ? 1 : 0)
@@ -421,10 +421,10 @@ private struct SetCompletionCeremonyView: View {
             .padding(.horizontal, normalizeWidth(20))
             .padding(.vertical, normalizeHeight(22))
             .background(
-                RoundedRectangle(cornerRadius: normalize(20))
+                RoundedRectangle(cornerRadius: normalize(16))
                     .fill(Color.deepNavy)
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(20))
+                        RoundedRectangle(cornerRadius: normalize(16))
                             .stroke(
                                 LinearGradient(
                                     colors: [set.accent.opacity(0.55), set.accent.opacity(0.08)],

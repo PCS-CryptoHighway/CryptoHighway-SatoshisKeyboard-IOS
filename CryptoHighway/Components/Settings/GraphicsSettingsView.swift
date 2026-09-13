@@ -164,12 +164,12 @@ struct GraphicsSettingsView: View {
                 // FPS COUNTER — tanı HUD'u (preset'ten bağımsız tercih).
                 HStack {
                     Image(systemName: "speedometer")
-                        .font(.system(size: normalize(15), weight: .semibold))
+                        .font(.system(size: normalize(14), weight: .semibold))
                         .foregroundStyle(fxFPSCounter ? .brand : .colorTextDark.opacity(0.4))
                         .frame(width: normalize(20))
                     Toggle(isOn: $fxFPSCounter) {
                         Text(AppLocale.t("settings.graphics.fpsCounter"))
-                            .font(.inter(normalize(15), weight: .semibold))
+                            .font(.inter(normalize(14), weight: .semibold))
                             .foregroundStyle(.colorTextDark)
                     }
                     .tint(.brand)
@@ -233,10 +233,10 @@ struct GraphicsSettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(normalize(12))
                 .background(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .fill(Color.brandAmberBright.opacity(0.08))
                         .overlay(
-                            RoundedRectangle(cornerRadius: normalize(14))
+                            RoundedRectangle(cornerRadius: normalize(12))
                                 .stroke(Color.brandAmberBright.opacity(0.25), lineWidth: 1)
                         )
                 )
@@ -266,7 +266,7 @@ struct GraphicsSettingsView: View {
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                         Text(q.title)
-                            .font(.inter(normalize(15), weight: .bold))
+                            .font(.inter(normalize(14), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                         Text(q.subtitle)
                             .font(.inter(normalize(11), weight: .regular))
@@ -275,7 +275,7 @@ struct GraphicsSettingsView: View {
                     Spacer()
                     energyMeter(rank: q.energyRank)
                     Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                        .font(.system(size: normalize(18), weight: .semibold))
+                        .font(.system(size: normalize(16), weight: .semibold))
                         .foregroundStyle(selected ? .brand : .colorTextDark.opacity(0.25))
                 }
 
@@ -308,10 +308,10 @@ struct GraphicsSettingsView: View {
             }
             .padding(normalize(14))
             .background(
-                RoundedRectangle(cornerRadius: normalize(18))
+                RoundedRectangle(cornerRadius: normalize(16))
                     .fill(.colorBlack.opacity(selected ? 0.32 : 0.2))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(18))
+                        RoundedRectangle(cornerRadius: normalize(16))
                             .stroke(selected ? Color.brand.opacity(0.45) : Color.white.opacity(0.05), lineWidth: 1)
                     )
             )
@@ -447,11 +447,11 @@ struct GraphicsSettingsView: View {
     private func optionHeader(icon: String, title: String) -> some View {
         HStack {
             Image(systemName: icon)
-                .font(.system(size: normalize(15), weight: .semibold))
+                .font(.system(size: normalize(14), weight: .semibold))
                 .foregroundStyle(.brand)
                 .frame(width: normalize(20))
             Text(title)
-                .font(.inter(normalize(15), weight: .semibold))
+                .font(.inter(normalize(14), weight: .semibold))
                 .foregroundStyle(.colorTextDark)
             Spacer()
         }
@@ -498,12 +498,12 @@ struct GraphicsSettingsView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(3)) {
             HStack {
                 Image(systemName: icon)
-                    .font(.system(size: normalize(15), weight: .semibold))
+                    .font(.system(size: normalize(14), weight: .semibold))
                     .foregroundStyle(isOn.wrappedValue ? .brand : .colorTextDark.opacity(0.4))
                     .frame(width: normalize(20))
                 Toggle(isOn: isOn) {
                     Text(title)
-                        .font(.inter(normalize(15), weight: .semibold))
+                        .font(.inter(normalize(14), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
                 }
                 .tint(.brand)

@@ -80,7 +80,7 @@ struct DailyChallengeActivityCard: View {
                 // (sunucu daily-challenge.config.ts ölçümü). Nöbet:
                 // tools/numbers/daily_metin_durustlugu_guard.py
                 Text(vm.challenge?.modifier.title ?? AppLocale.t("daily.card.title"))
-                    .font(.inter(normalize(18), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -141,7 +141,7 @@ struct DailyChallengeActivityCard: View {
                 .frame(width: normalize(46), height: normalize(46))
 
             Image(systemName: "calendar.badge.clock")
-                .font(.system(size: normalize(22), weight: .light))
+                .font(.system(size: normalize(20), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
                         colors: [gold, Color.tierAncient],

@@ -49,7 +49,7 @@ struct CoinValue: View {
                         .shadow(color: tickColor.opacity(0.7 * tickFlash), radius: normalize(4))
 
                     Text("$")
-                        .font(.inter(normalize(30), weight: .bold))
+                        .font(.inter(normalize(32), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                         .shadow(color: tickColor.opacity(0.38 * tickFlash), radius: normalize(6))
 
@@ -75,7 +75,7 @@ struct CoinValue: View {
 
                 // ALT SATIR — rakamlar (kullanıcı: bir alt satırda dursun). $ üstte.
                 Text(priceDigits(price))
-                    .font(.inter(normalize(30), weight: .bold))
+                    .font(.inter(normalize(32), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .contentTransition(.numericText())
                     .animation(.easeInOut(duration: 0.3), value: price)

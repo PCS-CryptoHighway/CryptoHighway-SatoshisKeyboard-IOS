@@ -15,7 +15,7 @@ struct SettingsSectionTitle: View {
     var body: some View {
         HStack{
             if let accent {
-                RoundedRectangle(cornerRadius: 1)
+                RoundedRectangle(cornerRadius: 2)
                     .fill(accent.opacity(0.55))
                     .frame(width: 2, height: normalize(10))
                     .padding(.trailing, normalizeWidth(2))

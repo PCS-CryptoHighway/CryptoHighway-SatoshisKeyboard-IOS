@@ -251,10 +251,10 @@ private struct AssetAllocationRow: View {
         }
         .padding(normalizeWidth(14))
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(.colorTextDark.opacity(0.04))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .stroke(.colorTextDark.opacity(0.08), lineWidth: 1)
                 )
         )

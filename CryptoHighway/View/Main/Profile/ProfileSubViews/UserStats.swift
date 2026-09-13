@@ -144,7 +144,7 @@ struct UserStats: View {
                         .foregroundStyle(Color.brandGold)
                         .tracking(2)
                     Text(AppLocale.t("stats.careerBest"))
-                        .font(.inter(normalize(15), weight: .bold))
+                        .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                 }
                 Spacer()

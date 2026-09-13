@@ -132,12 +132,12 @@ extension Settings {
                 SettingsSectionCard {
                     HStack {
                         Image(systemName: sfxEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
-                            .font(.system(size: normalize(15), weight: .semibold))
+                            .font(.system(size: normalize(14), weight: .semibold))
                             .foregroundStyle(sfxEnabled ? .brand : .colorTextDark.opacity(0.4))
                             .frame(width: normalize(20))
                         Toggle(isOn: $sfxEnabled) {
                             Text("Sound Effects")
-                                .font(.inter(normalize(15), weight: .semibold))
+                                .font(.inter(normalize(14), weight: .semibold))
                                 .foregroundStyle(.colorTextDark)
                         }
                         .tint(.brand)
@@ -149,12 +149,12 @@ extension Settings {
                     SettingsDivider()
                     HStack {
                         Image(systemName: hapticEnabled ? "iphone.radiowaves.left.and.right" : "iphone.slash")
-                            .font(.system(size: normalize(15), weight: .semibold))
+                            .font(.system(size: normalize(14), weight: .semibold))
                             .foregroundStyle(hapticEnabled ? .brand : .colorTextDark.opacity(0.4))
                             .frame(width: normalize(20))
                         Toggle(isOn: $hapticEnabled) {
                             Text("Haptic Feedback")
-                                .font(.inter(normalize(15), weight: .semibold))
+                                .font(.inter(normalize(14), weight: .semibold))
                                 .foregroundStyle(.colorTextDark)
                         }
                         .tint(.brand)
@@ -166,12 +166,12 @@ extension Settings {
                     SettingsDivider()
                     HStack {
                         Image(systemName: ambienceEnabled ? "speaker.wave.3.fill" : "speaker.wave.3")
-                            .font(.system(size: normalize(15), weight: .semibold))
+                            .font(.system(size: normalize(14), weight: .semibold))
                             .foregroundStyle(ambienceEnabled ? .brand : .colorTextDark.opacity(0.4))
                             .frame(width: normalize(20))
                         Toggle(isOn: $ambienceEnabled) {
                             Text("Ambience")
-                                .font(.inter(normalize(15), weight: .semibold))
+                                .font(.inter(normalize(14), weight: .semibold))
                                 .foregroundStyle(.colorTextDark)
                         }
                         .tint(.brand)
@@ -261,7 +261,7 @@ extension Settings {
                     } label: {
                         HStack {
                             Text("Contact Us")
-                                .font(.inter(normalize(15), weight: .semibold))
+                                .font(.inter(normalize(14), weight: .semibold))
                                 .foregroundStyle(.colorTextDark)
 
                             Spacer()
@@ -338,7 +338,7 @@ extension Settings {
             }) {
                 HStack {
                     Text(LocalizedStringKey(title))
-                        .font(.inter(normalize(15), weight: .semibold))
+                        .font(.inter(normalize(14), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
 
                     Spacer()

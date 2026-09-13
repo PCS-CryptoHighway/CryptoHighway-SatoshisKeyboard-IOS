@@ -291,7 +291,7 @@ struct LFAModeSelectSheet: View {
 
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(mode.title)
-                                    .font(.inter(normalize(15), weight: .bold))
+                                    .font(.inter(normalize(14), weight: .bold))
                                     .foregroundStyle(currentMode == mode ? accent : .colorTextDark)
 
                                 Text(mode.subtitle)

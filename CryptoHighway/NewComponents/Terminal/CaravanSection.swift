@@ -473,7 +473,7 @@ struct CaravanSection: View {
         } label: {
             HStack(spacing: normalizeWidth(10)) {
                 Image(systemName: icon)
-                    .font(.system(size: normalize(18), weight: .bold))
+                    .font(.system(size: normalize(16), weight: .bold))
                     .foregroundStyle(accent)
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -516,10 +516,10 @@ struct CaravanSection: View {
             .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(10))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
+                RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.deepNavy.opacity(0.6))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(14))
+                        RoundedRectangle(cornerRadius: normalize(12))
                             .strokeBorder(accent.opacity(0.3), lineWidth: 1)
                     )
             )
@@ -537,7 +537,7 @@ struct CaravanSection: View {
                 .foregroundStyle(Color.brandCyan.opacity(0.7))
 
             Text("Sealed.")
-                .font(.inter(normalize(18), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .tracking(1.5)
 
@@ -561,7 +561,7 @@ struct CaravanSection: View {
                 .foregroundStyle(Color.brandCyan.opacity(0.7))
 
             Text(AppLocale.t("caravan.p1x.earnedTitle"))
-                .font(.inter(normalize(18), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .tracking(1.5)
 
@@ -586,7 +586,7 @@ struct CaravanSection: View {
         } label: {
             VStack(spacing: normalizeHeight(12)) {
                 Image(systemName: "bag.fill")
-                    .font(.system(size: normalize(36), weight: .semibold))
+                    .font(.system(size: normalize(32), weight: .semibold))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [Color.kervanAltini, Color.brandAmber],
@@ -711,7 +711,7 @@ struct CaravanSection: View {
 
                 // Tier name — büyük HUD title
                 Text(tierName.uppercased())
-                    .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [secondary, primary],
@@ -887,7 +887,7 @@ struct CaravanSection: View {
         } label: {
             VStack(spacing: normalizeHeight(12)) {
                 Image(systemName: "sparkles.rectangle.stack.fill")
-                    .font(.system(size: normalize(36), weight: .semibold))
+                    .font(.system(size: normalize(32), weight: .semibold))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [Color.brandCyan, Color.brandBlue],

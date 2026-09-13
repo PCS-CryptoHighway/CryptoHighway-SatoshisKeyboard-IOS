@@ -20,7 +20,7 @@ struct OAuthReauthSheet: View {
     var body: some View {
         VStack(spacing: 24) {
             Text("Re-authenticate")
-                .font(.inter(normalize(18), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(32))
 
@@ -48,7 +48,7 @@ struct OAuthReauthSheet: View {
                         }
                     } label: {
                         Label("Verify with Apple", systemImage: "applelogo")
-                            .font(.inter(normalize(15), weight: .semibold))
+                            .font(.inter(normalize(14), weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(14))
                             .background(Color(hex: "1C1C1E"))
@@ -67,7 +67,7 @@ struct OAuthReauthSheet: View {
                         }
                     } label: {
                         Label("Verify with Google", image: "google")
-                            .font(.inter(normalize(15), weight: .semibold))
+                            .font(.inter(normalize(14), weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(14))
                             .background(.colorTextDark)

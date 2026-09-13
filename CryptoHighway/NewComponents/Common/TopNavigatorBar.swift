@@ -375,7 +375,7 @@ private struct PageTitleView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(5)) {
             Text(title.uppercased())
-                .font(.system(size: normalize(18), weight: .black, design: .monospaced))
+                .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark)
                 .tracking(2)
 

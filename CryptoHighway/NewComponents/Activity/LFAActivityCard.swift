@@ -87,7 +87,7 @@ struct LFAActivityCard: View {
                     .foregroundStyle(purple)
                     .tracking(2)
                 Text("Laser Focus Again")
-                    .font(.inter(normalize(15), weight: .bold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
             }
 
@@ -106,10 +106,10 @@ struct LFAActivityCard: View {
         .padding(.horizontal, normalizeWidth(14))
         .padding(.vertical, normalizeHeight(12))
         .background(
-            RoundedRectangle(cornerRadius: normalize(14))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .fill(purple.opacity(0.08))
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14))
+                    RoundedRectangle(cornerRadius: normalize(12))
                         .strokeBorder(purple.opacity(0.25), lineWidth: 1)
                 )
         )
@@ -134,7 +134,7 @@ struct LFAActivityCard: View {
                     .tracking(2.5)
 
                 Text("Laser Focus Again")
-                    .font(.inter(normalize(18), weight: .bold))
+                    .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -182,7 +182,7 @@ struct LFAActivityCard: View {
                 .frame(width: normalize(46), height: normalize(46))
 
             Image(systemName: "target")
-                .font(.system(size: normalize(22), weight: .semibold))
+                .font(.system(size: normalize(20), weight: .semibold))
                 .foregroundStyle(
                     LinearGradient(
                         colors: [lavender, purple],

@@ -59,7 +59,7 @@ struct ClashLobbyView: View {
                 .tracking(1.2)
                 .foregroundStyle(.colorTextMutedDark2)
             Text(AppLocale.t("clash.lobby.subtitle"))
-                .font(.inter(normalize(15), weight: .medium))
+                .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorTextDark)
                 .fixedSize(horizontal: false, vertical: true)
         }

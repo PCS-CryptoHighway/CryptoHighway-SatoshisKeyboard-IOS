@@ -121,7 +121,7 @@ struct PriceSheet: View {
                 Spacer()
 
                 (Text("\(formattedPrice(priceText)) ")
-                    .font(.inter(normalize(15), weight: .semibold))
+                    .font(.inter(normalize(14), weight: .semibold))
                     + Text("\(quoteAssetName)")
                     .font(.inter(normalize(11), weight: .regular)))
                     .foregroundStyle(.colorTextDark)
@@ -158,7 +158,7 @@ struct PriceSheet: View {
                         HStack {
                             // Sözleşme değil GÖRÜNTÜ basılır (bkz. ExpiryType).
                             Text(LocalizedStringKey(selectedExpiry.displayKey))
-                                .font(.inter(normalize(15), weight: .medium))
+                                .font(.inter(normalize(14), weight: .medium))
                                 .foregroundStyle(.colorTextDark)
 
                             Image("CaretDown")
@@ -529,7 +529,7 @@ struct PriceSheet: View {
                         Text("\(item)")
                             .font(
                                 .inter(
-                                    normalize(15),
+                                    normalize(14),
                                     weight: isSelected(item)
                                         ? .semibold : .medium
                                 )
@@ -552,7 +552,7 @@ struct PriceSheet: View {
         .padding(.vertical, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(23))
         .background(
-            RoundedRectangle(cornerRadius: normalize(20))
+            RoundedRectangle(cornerRadius: normalize(16))
                 .stroke(.colorTextDark.opacity(0.05))
         )
         .frame(height: itemH * 3 + normalizeHeight(24))
@@ -583,7 +583,7 @@ struct PriceSheet: View {
                     // seçili satır ile kapalı hâldeki etiket AYNI kaynaktan
                     // gelmezse ikisi ayrışır (ikiz ekran dersi).
                     Text(LocalizedStringKey(option.displayKey))
-                        .font(.inter(normalize(15), weight: .medium))
+                        .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(
                             selectedExpiry == option
                             ? .brand
@@ -603,7 +603,7 @@ struct PriceSheet: View {
         }
         .fixedSize()
         .background(
-            RoundedRectangle(cornerRadius: normalize(20))
+            RoundedRectangle(cornerRadius: normalize(16))
                 .foregroundStyle(Color(hex: "#072736"))
         )
     }

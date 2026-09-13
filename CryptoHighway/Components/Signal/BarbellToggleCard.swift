@@ -60,7 +60,7 @@ struct BarbellToggleCard: View {
             if showFeedback, let text = feedbackText {
                 VStack(spacing: normalizeHeight(6)) {
                     Image(systemName: feedbackIcon)
-                        .font(.system(size: normalize(28), weight: .semibold))
+                        .font(.system(size: normalize(24), weight: .semibold))
                         .foregroundStyle(feedbackColor)
                     Text(text)
                         .font(.inter(normalize(13), weight: .bold))

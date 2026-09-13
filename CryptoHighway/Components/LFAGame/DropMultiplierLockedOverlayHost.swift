@@ -207,17 +207,17 @@ struct DropMultiplierLockedOverlayHost: View {
         .padding(.horizontal, normalizeWidth(14))
         .padding(.vertical, normalizeHeight(10))
         .background(
-            RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
+            RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                 .fill(.ultraThinMaterial)
                 .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
+                    RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                         .fill(Color.deepNavy.opacity(0.45))
                 )
                 .overlay(
                     // Frame-mog: cyan vertical-gradient stroke, saat yönünde
                     // çizilir (trim 0→1, 0.7s). Eski düz hairline opacity 0.18
                     // gradient'le sönümleniyor; restraint anchor bottom 0.10.
-                    RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
+                    RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                         .trim(from: 0, to: strokeTrim)
                         .stroke(
                             LinearGradient(

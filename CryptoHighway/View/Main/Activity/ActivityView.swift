@@ -343,7 +343,7 @@ private struct ActivitySectionLabel: View {
 
     var body: some View {
         HStack(spacing: normalizeWidth(8)) {
-            RoundedRectangle(cornerRadius: 1)
+            RoundedRectangle(cornerRadius: 2)
                 .fill(accent.opacity(0.75))
                 .frame(width: normalize(3), height: normalize(12))
             Text(title)

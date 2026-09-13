@@ -101,7 +101,7 @@ struct GamesHubView: View {
                     BrandChip("LIVE", accent: Color.brandCyan)
                 }
                 Text("MINERIFT")
-                    .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark)
                     .tracking(4)
                 Text(AppLocale.t("rift.subtitle"))
@@ -148,7 +148,7 @@ struct GamesHubView: View {
                     BrandChip("LIVE", accent: Color.brandCyan)
                 }
                 Text("CLASH")
-                    .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark)
                     .tracking(4)
                 Text(AppLocale.t("clash.lobby.subtitle"))
@@ -196,7 +196,7 @@ struct GamesHubView: View {
                 }
 
                 Text("DŌJŌ")
-                    .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark)
                     .tracking(4)
 
@@ -233,10 +233,10 @@ struct GamesHubView: View {
             }
             .padding(normalize(16))
             .background(
-                RoundedRectangle(cornerRadius: normalize(18))
+                RoundedRectangle(cornerRadius: normalize(16))
                     .fill(Color.deepNavy.opacity(0.6))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(18))
+                        RoundedRectangle(cornerRadius: normalize(16))
                             .strokeBorder(Color.brandCyan.opacity(0.25), lineWidth: 1)
                     )
             )

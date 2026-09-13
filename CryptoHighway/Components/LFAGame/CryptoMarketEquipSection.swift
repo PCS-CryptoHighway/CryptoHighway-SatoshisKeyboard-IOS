@@ -139,7 +139,7 @@ struct CryptoMarketEquipSection: View {
 
         return VStack(spacing: 0) {
             Text(String(format: AppLocale.t("equip.toSlot"), selectedSlot ?? 1))
-                .font(.inter(normalize(18), weight: .bold))
+                .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(20))
                 .padding(.bottom, normalizeHeight(12))
@@ -220,7 +220,7 @@ struct CryptoMarketEquipSection: View {
                                 }
                                 .padding(normalizeWidth(12))
                                 .background(
-                                    RoundedRectangle(cornerRadius: normalize(10))
+                                    RoundedRectangle(cornerRadius: normalize(8))
                                         .fill(.colorBlack.opacity(0.2))
                                 )
                             }
