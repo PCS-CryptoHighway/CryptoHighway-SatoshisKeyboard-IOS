@@ -33,6 +33,28 @@ HAM KAYIT EKRANDA — makine kimliği, dönüştürülmeden ekrana (A5, 2026-09-
      *yalan* değil *okunmaz*; onun kendi mandalı (C14) ve tarihli hedefi var.
      Buradaki eksen: metnin KAYNAĞI oyuncunun dili mi, makinenin mi.
 
+🔴 ÖLÇÜLMÜŞ KÖR NOKTA — BU NÖBET TEK BAŞINA A5'İ KAPATMAZ (2026-09-15)
+
+   Ekran turu (`karne/probe/equip-alt.png`) bu nöbetin GÖREMEDİĞİ iki
+   gerçek A5 kusuru buldu — LFA Ekipman ekranının rozet kartında:
+
+       OMEGATSU_MASTER                ← Text(passive), passive bir YEREL
+       omegatsuMultiplier: 34031      ← "\($0.key): …" sözlük ANAHTARI
+
+   İkisi de `Text(<şey>.<makineAlanı>)` kalıbına UYMUYOR: biri yerel bir
+   değişken, öteki dizge içine gömülmüş bir anahtar.
+
+   ⚠ KURALI GENİŞLETMEYİ DENEDİM VE ÖLÇÜM REDDETTİ: "sözlük anahtarı
+     dizgeye gömülmüş" kuralı ağaçta 3 isabet verdi ve ÜÇÜ DE MASUM
+     (ikisi `t("…\(key).desc")` ile SÖZLÜK ARIYOR, biri iç `id` üretiyor).
+     0 gerçek / 3 yanlış ⇒ ayırt etmeyen alet süstür (hüküm 21.143).
+     `Text(yerel)` hâli ise yerel VERİ AKIŞI ister; metin taramasıyla
+     çözülmez.
+
+   ⇒ BU YÜZDEN "6 aday, hepsi sınıflı" cümlesi **"A5 tamamen ölçüldü"
+     DEMEK DEĞİLDİR.** A5'in ikinci katmanı EKRAN TURUDUR (hüküm 21.147:
+     metin nöbeti YAZILANI ölçer, kare GÖRÜNENİ). İkisi birlikte koşar.
+
 ④ VAKUM SINAVI
    Ağaç küçükse kırmızı · kalıp bilinen bir GERÇEK çağrıyı yakalamıyorsa
    kırmızı (çıpa: `ItemStageView` künye damgası) · dönüştürücülü masum
@@ -149,6 +171,9 @@ def main() -> int:
         return 1
 
     print(f"\n🟢 MANDAL TUTUYOR — aday {len(bulgu)} ≤ {TABAN}")
+    print("   ⚠ VE BU 'A5 ÖLÇÜLDÜ' DEMEK DEĞİL: bu nöbetin ölçülmüş bir KÖR")
+    print("     NOKTASI var (başlıkta) — `Text(yerel)` ve dizgeye gömülü")
+    print("     anahtar kalıba uymaz. A5'in ikinci katmanı EKRAN TURUDUR.")
     print("   ⚠ BU 'SIFIR' DEĞİL: altısı da başlıkta tek tek sınıflı —")
     print("     beşi masum `rawValue` (ham değer ZATEN oyuncu metni),")
     print("     biri künye damgası (seri numarası, niyetin kendisi).")

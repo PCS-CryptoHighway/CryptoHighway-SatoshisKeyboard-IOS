@@ -301,6 +301,23 @@ struct LFAGame: View {
 
     // MARK: - Badge Passive Section
 
+    /// Sunucu kodunu oyuncunun okuyacağı ada çevirir (`stat.<KOD>`).
+    ///
+    /// Kod camelCase gelirse (JSON alan adı: `omegatsuMultiplier`) önce
+    /// SCREAMING_SNAKE'e çevrilir — sözlük anahtarları o biçimde.
+    /// Karşılığı YOKSA kod olduğu gibi döner: uydurma ad ICAT EDİLMEZ,
+    /// ve `ham_kayit_ekranda_guard` o hâli görebilsin diye gizlenmez.
+    static func pasifAdi(_ kod: String) -> String {
+        let buyuk = kod.contains("_")
+            ? kod.uppercased()
+            : kod.reduce(into: "") { acc, ch in
+                if ch.isUppercase, !acc.isEmpty { acc.append("_") }
+                acc.append(Character(ch.uppercased()))
+            }
+        let cozulen = AppLocale.t("stat.\(buyuk)")
+        return cozulen == "stat.\(buyuk)" ? kod : cozulen
+    }
+
     private func badgePassiveSection(_ slot: BadgeSlot) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack {
@@ -327,12 +344,48 @@ struct LFAGame: View {
                         .foregroundStyle(Color(hex: slot.frameColor))
 
                     if let passive = slot.selectedPassive {
+                        // 🔴 HAM KAYIT EKRANDAYDI (2026-09-15, alt kare kanıtı).
+                        //
+                        // Kare (`karne/probe/equip-alt.png`) şunu gösterdi:
+                        //     OMEGATSU_MASTER
+                        //     omegatsuMultiplier: 34031
+                        // Birincisi sunucunun ENUM değeri, ikincisi JSON
+                        // ALAN ADIdır. Oyuncu veritabanının kendi kelimelerini
+                        // okuyordu — üstelik kuşanımın en gururlu satırında.
+                        //
+                        // ⚠ EMSAL ZATEN VARDI VE İKİZİ KULLANIYORDU:
+                        //   `AnteroomShortlist` aynı kodları `stat.<KOD>`
+                        //   anahtarlarıyla çeviriyor ve kendi başlığında
+                        //   *"ham anahtar basılmaz"* diye yazıyor. Sözlükte
+                        //   üç anahtar EN+TR hazır duruyordu. İKİZ KURALI.
+                        //
+                        // ⚠ ÇEVİRİSİ OLMAYAN KOD UYDURULMAZ: `AppLocale.t`
+                        //   anahtar bulunamazsa anahtarın kendisini döndürür;
+                        //   o yüzden `stat.` öneki düşürülüp kod OLDUĞU GİBİ
+                        //   gösterilir — yanlış bir ad icat etmektense
+                        //   ham kodu göstermek dürüsttür ve nöbet onu sayar.
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(passive)
+                            Text(Self.pasifAdi(passive))
                                 .font(.inter(normalize(13), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                             if let passives = slot.passives {
-                                let display = passives.map { "\($0.key): \(String(format: "%.0f", $0.value))" }.joined(separator: ", ")
+                                // ⚠ ADLANDIRAMADIĞIMI GÖSTERMİYORUM (ölçüldü):
+                                //   sunucuda `passives` bir `Record<string, number>`
+                                //   — SABİT bir anahtar listesi YOK, dolayısıyla
+                                //   sözlüğe "hepsini" eklemek mümkün değil ve
+                                //   eksik olanlara ad UYDURMAK yasak.
+                                //   ⇒ Adı çözülen anahtar "Ad değer" olur;
+                                //     çözülemeyen anahtarın ADI BASILMAZ, yalnız
+                                //     DEĞERİ yazılır. Başlık zaten pasifin adını
+                                //     söylüyor; makinenin alan adını oyuncuya
+                                //     okutmaktansa sessiz kalmak dürüsttür.
+                                let display = passives
+                                    .map { çift -> String in
+                                        let ad = Self.pasifAdi(çift.key)
+                                        let deger = TrueScale.exactAmount(çift.value)
+                                        return ad == çift.key ? deger : "\(ad) \(deger)"
+                                    }
+                                    .joined(separator: " · ")
                                 Text(display)
                                     .font(.inter(normalize(10), weight: .medium))
                                     .foregroundStyle(Color(hex: slot.frameColor).opacity(0.8))
