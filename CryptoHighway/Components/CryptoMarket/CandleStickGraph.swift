@@ -31,6 +31,30 @@ struct PriceLineChart: View {
         let yMax: Double = (closes.max() ?? 1)
         let pad: Double = max((yMax - yMin) * 0.05, yMax * 0.0001)
 
+        // 🔴 YÖN RENGİ (2026-09-14, Reader talebi: "yükseliş/düşüş rengi ve dolgu").
+        //
+        // Eski hâlde çizgi de dolgu da TEK renkti (`colorTextDark`) ve fiyatın
+        // yönü grafikten OKUNMUYORDU. Üstelik renk mantığı zaten vardı:
+        // `LivePriceText.color(for:)` yönü renge çeviriyor — ama bu grafik onu
+        // `forcedColor: .colorTextDark` ile EZİYORDU.
+        //
+        // ⚠ RENK İCAT EDİLMEDİ: kanon `Color.swift`te yazılı —
+        //   brandGreen #10B981 (buy/long/profit) · brandRed #EF4444 (sell/short/loss).
+        // ⚠ YÖN GÖRÜNEN PENCEREDEN TÜRER, tüm seriden değil: oyuncu neye
+        //   bakıyorsa onun yönünü okur. Düz ise nötr kalır — uydurma yön yok.
+        let gorunen: [Candle] = items.filter { $0.day >= domainStart && $0.day <= domainEnd }
+        let yonSerisi: [Candle] = gorunen.count >= 2 ? gorunen : items
+        let yonRenk: Color = {
+            guard let ilk = yonSerisi.first?.close, let son = yonSerisi.last?.close,
+                  ilk != son else { return .colorTextDark }
+            return son > ilk ? .brandGreen : .brandRed
+        }()
+
+        // 🔴 VERİ HAREKETİ — `RDLMotion` tek kapısından geçer, yani oyuncunun
+        //    "Varış hareketi" düğmesi ve sistemin "Hareketi Azalt" ayarı
+        //    ikisi de BU grafiği de yönetir. Ayrı bir anahtar İCAT EDİLMEDİ.
+        let veriHareketi: Animation? = RDLMotion.honest(RDLMotion.reveal)
+
         let latest: Date = items.last?.day ?? Date()
         let defaultWindow: TimeInterval = defaultWindowSeconds(for: interval)
         let initialStart: Date = latest.addingTimeInterval(-defaultWindow)
@@ -58,7 +82,7 @@ struct PriceLineChart: View {
                     )
             } else {
                 Chart {
-                    seriesContent(items: items, yMin: yMin, pad: pad)
+                    seriesContent(items: items, yMin: yMin, pad: pad, renk: yonRenk)
                     if let lastItem = items.last {
                             currentPriceIndicator(symbol: symbol, item: lastItem)
                         }
@@ -73,7 +97,21 @@ struct PriceLineChart: View {
                 }
                 .chartXScale(domain: domain)
                 .chartYScale(domain: yDomain)
-                .transaction { $0.animation = nil }
+                // 🔴 ANİMASYON AYRIMI (2026-09-14). Eski hâl
+                // `.transaction { $0.animation = nil }` ile HER ŞEYİ
+                // donduruyordu — ve bunun HAKLI bir yarısı vardı:
+                // parmakla kaydırma/yakınlaştırma sırasında ölçek animasyonlu
+                // olursa hareket parmağın ARDINDAN gelir ve gecikme gibi
+                // okunur. Ama aynı satır veri değişimini de donduruyordu:
+                // fiyat geldiğinde çizgi akmıyor, ZIPLIYORDU.
+                //
+                // ⇒ İki değişim AYRILDI:
+                //     · etki alanı (pan/zoom)  → animasyon YOK, 1:1 parmak
+                //     · veri (yeni kapanış)    → akar
+                .animation(nil, value: domainStart)
+                .animation(nil, value: domainEnd)
+                .animation(veriHareketi, value: items.count)
+                .animation(veriHareketi, value: items.last?.close)
                 .chartXAxis {
                     AxisMarks(values: ticks) { v in
                         AxisGridLine()
@@ -208,7 +246,10 @@ private func currentPriceIndicator(
 private func seriesContent(
     items: [Candle],
     yMin: Double,
-    pad: Double
+    pad: Double,
+    /// Serinin YÖNÜ — çağıran türetir (görünen pencereden). Grafik rengi
+    /// icat etmez, kanondan (`brandGreen`/`brandRed`) gelir; düzde nötr.
+    renk: Color
 ) -> some ChartContent {
     ForEach(items, id: \.openTime) { item in
         LineMark(
@@ -217,7 +258,7 @@ private func seriesContent(
         )
         .interpolationMethod(.catmullRom)
         .lineStyle(.init(lineWidth: 2))
-        .foregroundStyle(Color.colorTextDark)
+        .foregroundStyle(renk)
 
         AreaMark(
             x: .value("Time", item.day),
@@ -228,8 +269,8 @@ private func seriesContent(
         .foregroundStyle(
             LinearGradient(
                 colors: [
-                    Color.colorTextDark.opacity(0.22),
-                    Color.colorTextDark.opacity(0),
+                    renk.opacity(0.22),
+                    renk.opacity(0),
                 ],
                 startPoint: .top,
                 endPoint: .bottom
