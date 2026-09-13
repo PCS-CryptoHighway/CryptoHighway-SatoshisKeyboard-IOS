@@ -59,48 +59,66 @@ SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 
 # ═══ MANDAL — ÖLÇÜLDÜ 2026-09-15, 715 dosya ═════════════════════════════
 #
-# 22 sessiz düşüş dalı GERÇEKTEN var (ilk ölçüm 26'ydı; ④. konuşma yolu
-# eklenince DÜŞTÜ — aşağıdaki PARA YOLU ölçümü onu doğurdu). İki grup:
+# 20 sessiz düşüş dalı var ve 2026-09-15'te YİRMİSİ DE TEK TEK OKUNDU.
+# Sayı artık bir liste değil bir KARNEDİR:
 #
-#   ⓐ ALTYAPI / TAŞIYICI — 14
-#     AppDelegate ×2 · PulseKit · GuestSession · SiwaIptal ×2 ·
-#     RealTimeService ×6 · SessionManager ×2
-#     Bir kısmı DOĞRU sessizdir (bozuk WS karesi yok sayılır); mandal
-#     ayrım ölçülene kadar sayıyı çiviler.
+# ⓐ DOĞRU SESSİZ — 14. Hepsinin gerekçesi KODDA YAZILI; sessizlik burada
+#   bir kusur değil bir karardır ve oyuncu hiçbir şey kaybetmez.
+#     AppDelegate:251   ses oturumu — "non-fatal, oyun yine çalışır"
+#     AppDelegate:264   ilk açılış signOut — akış devam eder
+#     PulseKit:133      haptik deseni — "his eksilir, oyun kırılmaz"
+#     GuestSession:206  bağ onarımı — İŞARET KALIR, sonraki açılışta yeniden denenir
+#     IAPManager:260    ürün yükleme — YÜZEY KONUŞUYOR: fiyat gelmezse
+#                       `isPurchaseBlocked` butonu kapatır + `storeNotReady` basar
+#     IAPManager:467    AppStore.sync — `syncOK` → `RestoreOutcome` ile çağırana
+#     RealTimeService:1260/1285/1318/1333  WS çözümleme — TEK bozuk kareyi yok
+#                       saymak DOĞRUDUR; sonraki kare düzeltir
+#     RealTimeService:1385  reauth — aşağı akışta `LAST KNOWN` rozeti ve
+#                       `RECONNECTING` dilimi zaten konuşuyor
+#     SessionManager:156/454  signOut — uygulama yine çıkış durumuna geçer
+#     IdentityClaimViewModel:33  "tören retry bütçesiyle yeniden sorar"
 #
-#   ⓑ OKUNMAYAN KANAL — 8
-#     AppInfoViewModel · IdentityClaimViewModel · LFAViewModel ·
-#     NotificationsPreferencesViewModel · PnlStatsViewModel ·
-#     SignalViewModel · StoreItemsViewModel · UserViewModel
-#     Düşüş bir alana yazılıyor ve o alanı HİÇBİR görünür dosya okumuyor.
+# ⓑ OKUNMAYAN KANAL — 4 kaldı (başlangıç 6; ikisi bu turda ÖDENDİ).
+#   Düşüş bir alana YAZILIYOR ve o alanı HİÇBİR görünür dosya okumuyor
+#   (ölçüldü: `View/`+`Components/`+`NewComponents/` altında 0 atıf).
 #
-# 🔴 PARA YOLU ÖLÇÜLDÜ VE AKLANDI — ilk rapor `IAPManager`i "muhtemelen
-#   gerçek kusur (PARA YOLU)" diye işaretlemişti. Dördü de okundu:
-#     · `loadProducts` catch'i sessiz AMA YÜZEY KONUŞUYOR: fiyat gelmezse
-#       `SubscriptionTierCard.isPurchaseBlocked` butonu KAPATIYOR ve
-#       `offer.fault.storeNotReady` satırını basıyor (2026-08-12'de tam
-#       bu kusur için kapatılmış).
-#     · `AppStore.sync` düşüşü `syncOK`u düşürüyor ve `RestoreOutcome`la
-#       çağırana gidiyor.
-#     · `checkVerified` düşüşü `return .unverified` — tipli sonuç.
-#     · 409 dalının kendi mantığı var.
-#   ⇒ Paywall YALAN SÖYLEMİYOR. Bu, ölçümün beni durdurduğu BEŞİNCİ
-#     yanlış iddia; ve aynı ölçüm nöbete ④. konuşma yolunu kazandırdı.
+#   ✅ ÖDENDİ (2026-09-15):
+#     NotificationsPreferences OKUMA yolu — aynı dosya YAZMA yolunu
+#       2026-08-17'de *"sessizlik arayüzü YALANCI yapıyordu"* diye
+#       düzeltmiş, OKUMA yolunu atlamıştı. İKİZ KURALI. Ve okuma kusuru
+#       DAHA AĞIR: tercihler yüklenemezse anahtarlar VARSAYILAN konumda
+#       çizilir, oyuncu ilk kareden itibaren kendi ayarı sanır.
+#     PnlAnalysisView — zincir İKİ daldı (veri / yükleniyor); "yükleme
+#       bitti, veri yok" hâlinin cümlesi yoktu: çark kayboluyor ve ekran
+#       BOŞ kalıyordu. Aracın başarısızlığı başarısıyla aynı şekildeydi.
 #
-# ⚠ NÖBETİN KENDİ SINIRI — sayı 22 "22 kusur" DEMEK DEĞİLDİR:
-#   nöbet DALI ölçer, YÜZEYİ değil. Bir dal sessiz olabilir ve yüzey
-#   yokluğu dürüstçe anlatabilir (yukarıdaki paywall tam böyle). Sayı bir
-#   ARAŞTIRMA LİSTESİDİR; her kalem ayrıca sınıflandırılır.
+#   🟡 KALAN 4:
+#     LFAViewModel.getLfaItemsError   ← LFA eşyaları. DİKKAT: LFA mekaniği
+#       DONUK ve LFAPlayView bir ODAK yüzeyi; oraya toast atmak oyunun
+#       kendi tezine aykırı. Dürüst yer kuşanma rayının boş hâli.
+#     SignalViewModel.signalError     ← `getCurrentSignal`; sinyal geçmişi
+#       yüzeyinin kendi `signal.history.loadFail` dili var, bu AYRI çağrı.
+#     AppInfoViewModel.getAppInfoError ← sürüm kapısı. `isBelowMinVersion`
+#       BİLEREK fail-open (kodda yazılı): appInfo yoksa kapı hiç kurulmaz.
+#       Düşüşün oyuncuya söyleyeceği bir şey YOK ⇒ ⓐ'ya yakın, ama
+#       kanalın kendisi hâlâ okunmadığı için burada sayılıyor.
+#     StoreItemsViewModel.marketBuyError ← fonksiyonun ÇAĞIRANI YOK (ölü).
+#   ⇒ CANLI borç 3, ölü 1, sınırda 1.
 #
-# ⚠ ÖLÇÜM BENİ İKİ KEZ YANLIŞ İDDİADAN DÖNDÜRDÜ:
-#   1. İlk kalıbım `$buyStoreError` biçimini (Combine yayıncısı) görmedi
-#      ve "satın alma hatası hiç okunmuyor" diyecektim. `TerminalCaravanView`
-#      onu `.onReceive(storeItemsVM.$buyStoreError)` ile okuyor ve tam
-#      bir hata dili kuruyor. Kalıba `$` eklendi.
-#   2. `acceptBid`/`rejectBid`/`cancelBid` kanalları da "okunmuyor" çıktı —
-#      doğru, ama hata `onFailure:` ile söyleniyor (ses + haptik + toast).
-#      ⇒ ②. yol (YUKARI TAŞIMA) bu yüzden nöbetin yasasıdır.
-TABAN = 22
+# 🔴 SAYI İKİ KEZ DÜŞTÜ VE İKİSİ DE NÖBETİN KENDİ KUSURUYDU:
+#   26 → 22  ④ tipli sonuç (`return .unverified`) konuşma sayılmıyordu
+#   22 → 21  `handleFailureLocked(` — kalıp yalnız `handleFailure(` arıyordu
+#   21 → 20  🔴 EN AĞIRI: gövde tarayıcısı derinlik 0'daki HER `case `
+#            kelimesinde duruyordu. Swift'te `case` bir DESEN eşleştirmede de
+#            geçer (`if let api = …, case .server(let s, _) = api`) ⇒ hesap
+#            silme dalının gövdesi 159 karakterde kesiliyor ve altındaki
+#            `self.deleteAuthUserError = …` GÖRÜNMÜYORDU. Oysa `AccountInfo`
+#            o hatayı ALERT olarak basıyor. Ayrım artık mekanik:
+#            switch etiketi SATIR BAŞINDADIR (`satir_basi`).
+#
+# ⚠ NÖBETİN SINIRI DEĞİŞMEDİ: DALI ölçer, YÜZEYİ değil. IAPManager satırı
+#   bunun kanıtı — dal sessiz, yüzey konuşuyor.
+TABAN = 18
 
 # ⚠ KONUŞAN dal sayısı da ölçüldü: 49. Sıfıra düşerse kalıp çürümüştür.
 KONUSAN_TABANI = 34
@@ -111,7 +129,7 @@ SESLI = re.compile(
     r"showInAppToast|realizePop|\.alert\(|ErrorSheet|ChartErrorView|"
     r"onFailure\??\(|onError\??\(|completion\(\s*\.failure|"
     r"\bthrow\b|return\s+\.failure|promise\(\s*\.failure|Fail\(\s*error:|"
-    r"handleFailure\(|resume\(\s*throwing:|\.send\(\s*completion:|"
+    r"handleFailure\w*\(|resume\(\s*throwing:|\.send\(\s*completion:|"
     # ④ TİPLİ SONUÇ DÖNDÜRME — 2026-09-15'te ÖLÇÜMLE eklendi.
     #    `catch { return .unverified }` düşüşü YUTMAZ: çağırana ayırt
     #    edilebilir bir sonuç verir. İlk sürüm bunu saymıyordu ve 26'lık
@@ -131,6 +149,30 @@ def yorumsuz(k: str) -> str:
     return SATIR_YORUM.sub(r"\1", BLOK_YORUM.sub("", k))
 
 
+def satir_basi(g: str, j: int) -> bool:
+    """`case` bir SWITCH ETİKETİ mi, yoksa bir `if case`in içinde mi?
+
+    🔴 ÖLÇÜLMÜŞ YANLIŞ POZİTİF (2026-09-15): gövde tarayıcısı derinlik 0'da
+    gördüğü HER `case ` kelimesinde duruyordu. Ama Swift'te `case` bir
+    desen eşleştirmede de geçer:
+
+        case .failure(let error):
+            if let api = error as? APIError, case .server(let s, _) = api,
+
+    İkinci `case` derinlik 0'dadır (henüz süslü parantez açılmamıştır) ⇒
+    gövde ORADA kesiliyordu ve altındaki `self.deleteAuthUserError = …`
+    satırı GÖRÜNMÜYORDU. Sonuç: hesap silme dalı "sessiz" sayılıyordu —
+    oysa `AccountInfo` o hatayı ALERT olarak basıyor.
+
+    Ayrım mekaniktir: switch etiketi SATIR BAŞINDADIR, desen içindeki
+    `case` satırın ORTASINDA. Sola doğru yalnız boşluk varsa etikettir.
+    """
+    k = j - 1
+    while k >= 0 and g[k] in " \t":
+        k -= 1
+    return k < 0 or g[k] == "\n"
+
+
 def case_govde(g: str, i: int) -> str:
     """`case .failure:` gövdesi — sonraki `case` ya da kapanan `}` ye kadar."""
     d, j = 0, i
@@ -142,7 +184,7 @@ def case_govde(g: str, i: int) -> str:
             if d == 0:
                 return g[i:j]
             d -= 1
-        elif d == 0 and g.startswith("case ", j):
+        elif d == 0 and g.startswith("case ", j) and satir_basi(g, j):
             return g[i:j]
         j += 1
     return g[i:]
@@ -262,11 +304,12 @@ def main() -> int:
         return 1
 
     print(f"\n🟢 MANDAL TUTUYOR — sessiz düşüş {len(sessiz)} ≤ {TABAN}")
-    print(f"   ⚠ BU 'SIFIR' DEĞİL: {len(sessiz)} sessiz dal GERÇEKTEN var")
-    print("     (14 altyapı/taşıyıcı + 8 okunmayan kanal, başlıkta gruplu).")
-    print("   ⚠ VE BU '22 KUSUR' DA DEĞİL: nöbet DALI ölçer, YÜZEYİ değil.")
-    print("     Dal sessizken yüzey yokluğu dürüstçe anlatıyor olabilir —")
-    print("     paywall tam böyle ölçüldü. Sayı bir ARAŞTIRMA LİSTESİDİR.")
+    print(f"   ⚠ BU 'SIFIR' DEĞİL: {len(sessiz)} sessiz dal var — ama artık")
+    print("     TEK TEK OKUNDU ve sayı bir liste değil bir KARNEDİR:")
+    print("        ⓐ 14 DOĞRU SESSİZ (gerekçesi kodda yazılı)")
+    print("        ⓑ  4 okunmayan kanal — ikisi 2026-09-15'te ÖDENDİ")
+    print("   ⚠ Nöbet DALI ölçer, YÜZEYİ değil: IAPManager dalı sessiz ama")
+    print("     yüzey konuşuyor (fiyat yoksa buton kapanır + sebep basılır).")
     return 0
 
 

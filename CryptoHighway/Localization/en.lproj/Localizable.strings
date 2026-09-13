@@ -1038,6 +1038,7 @@
 "orders.mine.fault.cancel" = "Withdrawal didn't settle";
 "signal.execute.failTitle" = "Signal didn't execute";
 "notif.prefs.saveFailTitle" = "Setting didn't save";
+"notif.prefs.loadFailTitle" = "Couldn't load your notification settings";
 "signal.history.empty" = "No signal history yet";
 "signal.history.empty.body" = "A signal you apply lands here after it closes, with the official result beside yours.";
 "signal.history.empty.cta" = "REVIEW CURRENT SIGNAL";
@@ -1418,6 +1419,7 @@
 
 /* PnL Analysis — the screen had no way forward (ADIM 7) */
 "pnl.analysis.cta.terminal" = "BACK TO THE TERMINAL";
+"pnl.analysis.unread" = "Couldn't read your analysis.";
 "streak.phase.dayOne" = "Day one — begin today";
 "streak.first.keepAlive" = "Show up tomorrow to keep it alive";
 "streak.phase.activeToday" = "Active today";

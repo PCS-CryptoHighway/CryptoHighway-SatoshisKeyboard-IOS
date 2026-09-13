@@ -1049,6 +1049,7 @@
 "orders.mine.fault.cancel" = "Geri çekme tamamlanamadı";
 "signal.execute.failTitle" = "Sinyal uygulanamadı";
 "notif.prefs.saveFailTitle" = "Ayar kaydedilemedi";
+"notif.prefs.loadFailTitle" = "Bildirim ayarların yüklenemedi";
 "signal.history.empty" = "Henüz sinyal geçmişin yok";
 "signal.history.empty.body" = "Uyguladığın bir sinyal, kapandıktan sonra burada görünür; resmî sonuç seninkinin yanında olur.";
 "signal.history.empty.cta" = "GÜNCEL SİNYALİ İNCELE";
@@ -1416,6 +1417,7 @@
 
 /* PnL Analizi — ekranın ileri yolu yoktu (ADIM 7) */
 "pnl.analysis.cta.terminal" = "TERMİNALE DÖN";
+"pnl.analysis.unread" = "Analizin okunamadı.";
 "streak.phase.dayOne" = "Birinci gün — bugün başla";
 "streak.first.keepAlive" = "Zinciri yaşatmak için yarın da gel";
 "streak.phase.activeToday" = "Bugün aktif";

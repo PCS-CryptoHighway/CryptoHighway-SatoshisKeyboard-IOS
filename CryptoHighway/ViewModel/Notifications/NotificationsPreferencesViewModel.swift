@@ -18,7 +18,7 @@ final class NotificationsPreferencesViewModel: ObservableObject {
     
     private var cancellables = Set<AnyCancellable>()
     
-    func getUserNotificationsPreferences(onSuccess: (() -> Void)? = nil) {
+    func getUserNotificationsPreferences(onSuccess: (() -> Void)? = nil, onFailure: ((String) -> Void)? = nil) {
         isGetUserNotificationsPreferencesLoading = true
         isGetUserNotificationsPreferencesError = nil
         
@@ -38,6 +38,16 @@ final class NotificationsPreferencesViewModel: ObservableObject {
                 case .failure(let error):
                     let appError = ErrorMapper.toAppError(error)
                     self.isGetUserNotificationsPreferencesError = appError.localizedDescription
+                    // 🔴 İKİZ KURALI — 2026-09-15.
+                    //
+                    // Bu dosya YAZMA yolunu 2026-08-17'de tam bu gerekçeyle
+                    // düzeltmişti: *"sessizlik arayüzü YALANCI yapıyordu"*.
+                    // OKUMA yolu atlanmıştı ve kusuru DAHA AĞIR: tercihler
+                    // hiç yüklenemezse anahtarlar VARSAYILAN konumda çizilir
+                    // ve oyuncu ilk kareden itibaren KENDİ ayarı sanır.
+                    // Yazma hatası bir işlemi kaybettirir; okuma hatası
+                    // baştan yanlış bir durum İDDİA EDER.
+                    onFailure?(appError.localizedDescription)
                 }
             } receiveValue: { [weak self] resp in
                 guard let self else { return }

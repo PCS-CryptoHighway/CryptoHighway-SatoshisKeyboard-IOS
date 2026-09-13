@@ -572,7 +572,24 @@ extension NotificationsSettingsView {
     }
 
     private func refreshBackendData() {
-        notificationsPreferencesVM.getUserNotificationsPreferences()
+        // 🔴 OKUMA DÜŞÜŞÜ ARTIK SESSİZ DEĞİL (2026-09-15). Tercihler
+        //    yüklenemezse anahtarlar VARSAYILAN konumda kalır ve ekran
+        //    oyuncunun ayarı değil bir TAHMİN gösterir. Yazma yolunun
+        //    2026-08-17'de aldığı üç-duyu grameri BİREBİR buraya da geldi.
+        notificationsPreferencesVM.getUserNotificationsPreferences(onFailure: { message in
+            SFXManager.shared.playEnhanced(ActionSound.error)
+            HapticManager.fire(.error)
+            NotificationCenter.default.post(
+                name: .showInAppToast,
+                object: nil,
+                userInfo: [
+                    "title": AppLocale.t("notif.prefs.loadFailTitle"),
+                    "message": message,
+                    "icon": "exclamationmark.triangle.fill",
+                    "color": "FF6467",
+                ]
+            )
+        })
     }
 
     // 2. Backend'den gelen veriyi UI'a işle

@@ -85,6 +85,28 @@ struct PnlAnalysisView: View {
                     ProgressView()
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(24))
+                } else {
+                    // 🔴 ÇARK DURUNCA GERİYE BOŞLUK KALIYORDU (2026-09-15).
+                    //
+                    // Zincir İKİ daldı: veri varsa ızgara, YÜKLENİRKEN çark.
+                    // Üçüncü hâlin — yükleme BİTTİ ve veri YOK — cümlesi
+                    // yoktu: çark kayboluyor, ekran boş kalıyordu. Yani
+                    // aracın BAŞARISIZLIĞI başarısıyla AYNI ŞEKLE sahipti
+                    // (bu deponun 1 numaralı dersi).
+                    //
+                    // `errorMessagePnlAnalysis` yazılıyordu ama HİÇBİR görünür
+                    // dosya okumuyordu (ölçüldü: 0 atıf) — düşüş hem sessiz
+                    // hem görünmezdi.
+                    //
+                    // ⚠ Hata METNİ varsa o basılır (uydurma yok); yoksa
+                    //   "bilmiyoruz" denir — ikisi AYNI cümle değildir.
+                    EmptyListView(
+                        title: ZeroLaw.unknown,
+                        subtitle: pnlStatsVM.errorMessagePnlAnalysis
+                            ?? AppLocale.t("pnl.analysis.unread"),
+                        isError: true,
+                        retry: { pnlStatsVM.getPnlAnalysis() }
+                    )
                 }
 
                 // Authenticity D1 (yasa 1) — yorumlu PositionInfoCard bloğu
