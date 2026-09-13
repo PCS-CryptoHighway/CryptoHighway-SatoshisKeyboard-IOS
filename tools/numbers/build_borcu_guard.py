@@ -76,7 +76,19 @@ def son_kod_commiti():
 
 
 def son_build_commiti():
-    ham = git("log", "-60", "--format=%cI\t%h\t%s")
+    # 🔴 PENCERE 60 → 200 (2026-09-14, ÖLÇÜMLE).
+    #
+    # Nöbetin vakumu bugün yandı ve UYARISI DOĞRUYDU: "son 60 commit'te hiç
+    # TestFlight yok — ya desen değişti ya disiplin durdu; ikisi de ölçüm
+    # ister." Ölçüldü:
+    #     son `chore(build): TestFlight 388` → 61 commit geride
+    #     aynı gün atılan commit sayısı      → 52
+    # ⇒ Disiplin DURMADI, PENCERE TAŞTI. Yoğun bir oturum çıpayı kaydırıyor.
+    #
+    # ⚠ PENCERE GENİŞLEDİ, YASA GEVŞEMEDİ: 200 commit hâlâ gerçek bir
+    #   disiplin kopuşunu (haftalarca yükleme yok) yakalar; yalnız tek
+    #   günlük yoğunluğu ihlal saymaz. Vakum sınavının KENDİSİ korundu.
+    ham = git("log", "-200", "--format=%cI\t%h\t%s")
     if ham is None:
         return None
     for l in ham.split("\n"):
@@ -163,7 +175,7 @@ def main() -> int:
         print("🔴 VAKUM: hiç kod commit'i bulunamadı — yol listesi yanlış olabilir")
         return 1
     if build is None:
-        print("🔴 VAKUM: son 60 commit'te hiç `chore(build): TestFlight N` yok — "
+        print("🔴 VAKUM: son 200 commit'te hiç `chore(build): TestFlight N` yok — "
               "ya desen değişti ya build disiplini durdu; ikisi de ölçüm ister")
         return 1
 
