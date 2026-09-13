@@ -127,18 +127,43 @@ MUTASYONLAR = [
         "MANDAL KIRILDI",
     ),
     (
-        "muafiyet-genisletildi",
+        "muafiyet-kaldirildi",
         lambda: NOBET.write_text(
             NOBET.read_text(encoding="utf-8").replace(
-                'aile.startswith(("coin", "tier", "set", "status"))',
-                'aile.startswith(("coin", "tier", "set", "status", "brand", "pulse", "bg", "deep", "reader", "kervan"))', 1),
+                'u.startswith(("coin", "tier", "set", "status"))',
+                'u.startswith(("__ASLA_ESLESMEZ__",))', 1),
             encoding="utf-8"),
         # ⚠ MUAFİYET BİR AF DEĞİL BİR TİP AYRIMIDIR (hüküm 21.115: muafiyet
         #   başka bir maddenin adına genişletilemez). Bu mutasyon muafiyeti
         #   marka tokenlerine de yayar — G3 çöker ve mandal 'sıkılabilir' der.
         #   Görülmezse muafiyet sessizce her şeyi yutabiliyor demektir.
-        "G3 — muafiyet marka tokenlerine yayılırsa sayı düşmeli ve GÖRÜNMELİ",
-        "MANDAL SIKILABİLİR",
+        # 🔴 BEKLENTİM DEĞİŞTİ ÇÜNKÜ DÜNYA DEĞİŞTİ (2026-09-14).
+        #   Eski mutasyon muafiyeti GENİŞLETİYORDU ve o gün gözlenirdi.
+        #   Birleştirme geldikten sonra G3 SIFIRA indi ⇒ genişletmek artık
+        #   hiçbir şeyi değiştirmiyor, yani mutasyon GÖZLENEMEZ hâle geldi
+        #   (hüküm 21.131). Gözlenebilir olan ters yön: muafiyeti KALDIR,
+        #   anlam-kapsamlı tokenler yeniden "yabancı aksan" sayılsın.
+        "G3 — muafiyet KALKARSA anlam-kapsamlı tokenler ihlal sayılmalı",
+        "MANDAL KIRILDI",
+    ),
+    (
+        "birlestirme-kapali",
+        lambda: NOBET.write_text(
+            NOBET.read_text(encoding="utf-8").replace(
+                "    kanon = ayirt_edilemezleri_birlestir(kanon)",
+                "    pass  # birlestirme KAPALI (mutasyon)", 1),
+            encoding="utf-8"),
+        # ⚠ Birleştirme TAŞIYICI: kapalıyken araç `brandRed` ile `tierPrimal`i
+        #   (AYNI HEX) ayrı sayar, `brandGold` pikselini `kervanAltini` diye
+        #   raporlar ve yapamadığı bir ayrımı yapmış gibi konuşur. Sayı
+        #   DEĞİŞMELİ; değişmezse birleştirme hiç okunmuyor demektir.
+        # ⚠ Mandal SAYISI burada güvenilmez: birleştirme kapanınca bazı
+        #   aileler bölünür (G1 artar) ama bazı G3'ler de muafiyete takılır
+        #   (azalır) ve toplam tesadüfen aynı kalabilir — nitekim kaldı.
+        #   Gözlenecek şey SAYININ kendisi değil, aracın kendi ÇÖZÜNÜRLÜK
+        #   beyanıdır: birleşme yoksa 37 token 37 aile olur.
+        "ÇÖZÜNÜRLÜK — birleştirme kapalıyken araç sahte kesinlik üretir",
+        "37 kanon token → 37 AYIRT EDİLEBİLİR aile",
     ),
     (
         "taban-sifir",

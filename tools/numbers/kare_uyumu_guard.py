@@ -204,6 +204,64 @@ RENK_LISTESI = re.compile(r"\[([^\[\]]{0,240}?Color\.[A-Za-z]\w+[^\[\]]{0,240}?)
 TOKEN_ADI = re.compile(r"Color\.([A-Za-z]\w+)|\.(brand\w+|tier\w+|coin\w+|pulse\w+|status\w+|bg\w+|deepNavy|readerInk|kervanAltini|ensoKagit|textBright|inkOnAccent|combo\w+)\b")
 
 
+def ayirt_edilemezleri_birlestir(kanon: dict) -> dict[str, tuple[int, int, int]]:
+    """Aracın AYIRT EDEMEDİĞİ tokenleri TEK aile adında birleştirir.
+
+    🔴 SAHTE KESİNLİK (2026-09-14, ölçüldü ve araç REDDEDİLDİ):
+    Araç ölçülen rengi "en yakın token"a atıyordu ve o adı KESİN gibi
+    raporluyordu. Ama kanonun kendi içinde, bu aracın eşiğinden (26) daha
+    yakın **sekiz çift** var:
+
+        brandRed    ↔ tierPrimal        d= 0.0   ← AYNI HEX (#EF4444)
+        brandCyan   ↔ statusOk          d=16.6
+        brandAmber  ↔ coinBTC           d=18.7
+        brandAmberBright ↔ kervanAltini d=19.9
+        deepNavy    ↔ inkOnAccent       d=21.7
+        brandGold   ↔ kervanAltini      d=24.2
+        pulseEmber  ↔ tierAncient       d=24.2
+        pulseIceDeep↔ tierParagon       d=10.7
+
+    ⇒ `highwaypass` karesinde "`kervanAltini` yabancı aksan" diye bir G3
+      ihlali raporlanmıştı. KAYNAĞA BAKTIM: `kervanAltini` o ekranda HİÇ
+      ÇAĞRILMIYOR. Gerçekte `brandGold` pikselleri 24 birim ötedeki komşuya
+      düşüyordu. Yani ihlal ekranda değil ARAÇTAYDI.
+
+    ⚠ Bir ölçüm aracı KENDİ ÇÖZÜNÜRLÜĞÜNDEN İNCE bir ayrımı rapor edemez.
+      Edince "bilmiyorum" ile "şu" aynı şekle sahip olur. Birleşik ad
+      (`brandGold|kervanAltini`) hem dürüsttür hem okunabilir: aracın ne
+      görebildiğini AÇIKÇA söyler.
+    """
+    adlar = sorted(kanon)
+    ebeveyn = {a: a for a in adlar}
+
+    def kok(a: str) -> str:
+        while ebeveyn[a] != a:
+            ebeveyn[a] = ebeveyn[ebeveyn[a]]
+            a = ebeveyn[a]
+        return a
+
+    for i, a in enumerate(adlar):
+        for b in adlar[i + 1:]:
+            d = sum((kanon[a][k] - kanon[b][k]) ** 2 for k in range(3)) ** 0.5
+            if d < IZDUSUM_ESIGI:
+                ra, rb = kok(a), kok(b)
+                if ra != rb:
+                    ebeveyn[rb] = ra
+
+    kumeler: dict[str, list[str]] = {}
+    for a in adlar:
+        kumeler.setdefault(kok(a), []).append(a)
+
+    birlesik: dict[str, tuple[int, int, int]] = {}
+    for r, uyeler in kumeler.items():
+        ad = "|".join(sorted(uyeler))
+        # Temsilci renk: kümenin ortalaması — tek bir üyeyi seçmek, yapılmayan
+        # ayrımı arka kapıdan geri getirirdi.
+        n = len(uyeler)
+        birlesik[ad] = tuple(sum(kanon[u][k] for u in uyeler) // n for k in range(3))
+    return birlesik
+
+
 def gradyan_ciftleri(kanon: dict) -> list[tuple[str, str]]:
     """Kaynağın GERÇEKTEN bildirdiği renk-listesi çiftlerini toplar.
 
@@ -328,8 +386,13 @@ def aile_bul(rgb, kanon, zemin, ciftler) -> tuple[str | None, float, float]:
     # ② token → token gradyan ara rengi — YALNIZ KAYNAĞIN GERÇEKTEN
     #    BİLDİRDİĞİ ÇİFTLER
     for a1, a2 in ciftler:
-        if a1 not in kanon or a2 not in kanon:
+        # Çiftler HAM token adlarıyla geldi; birleşik kanonda karşılıklarını
+        # bul (bir token artık `a|b` adlı bir ailenin üyesi olabilir).
+        k1 = next((k for k in kanon if a1 in k.split("|")), None)
+        k2 = next((k for k in kanon if a2 in k.split("|")), None)
+        if k1 is None or k2 is None or k1 == k2:
             continue
+        a1, a2 = k1, k2
         d, t = izdusum_mesafesi(rgb, kanon[a2], kanon[a1])
         # Uçlara çok yakınsa zaten ① yakalardı; ARA olduğunu isteriz.
         if d <= IZDUSUM_ESIGI and 0.05 < t < 0.95:
@@ -397,6 +460,8 @@ def main() -> int:
         print(f"🔴 VAKUM V1 — kanon şüpheli küçük ({len(kanon)}); desen çürümüş olabilir")
         return 1
     ciftler = gradyan_ciftleri(kanon)
+    ham_token = len(kanon)
+    kanon = ayirt_edilemezleri_birlestir(kanon)
 
     # ── V3 — çıpa İKİ YÖNLÜ sınanır ───────────────────────────────────────
     if not CIPA.exists():
@@ -410,7 +475,11 @@ def main() -> int:
     if not c_yabanci:
         print("🔴 VAKUM V3a — ÇIPADAKİ KANON DIŞI MACENTA GÖRÜLMEDİ. Araç kör.")
         return 1
-    if "brandCyan" not in c_aile:
+    # ⚠ ÜYELİK kontrolü, tam-ad DEĞİL: aile adı artık birleşik olabilir
+    #   (`brandCyan|statusOk`). Tam-ad araması bu birleşmeden sonra V3b'yi
+    #   sahte kırmızıya düşürdü ve vakum kapısı ARACI DURDURDU — doğru
+    #   davranış: kendi ölçüsünden şüphe eden araç koşmaz.
+    if not any("brandCyan" in a.split("|") for a in c_aile):
         print("🔴 VAKUM V3b — ÇIPADAKİ KANON İÇİ TURKUAZ TANINMADI. "
               "Araç kanonu da göremiyorsa 'kanon dışı' sayımı anlamsızdır.")
         return 1
@@ -460,7 +529,13 @@ def main() -> int:
             # `kervanAltini` gibi ADLANDIRILMIŞ MARKA aksanları bu sınıfta
             # DEĞİLDİR ve muaf olmaz: onların nadirliği bir anlam değil bir
             # ayrışma işaretidir (2026-09-13: tam da öyle çıktı).
-            if aile.startswith(("coin", "tier", "set", "status")) or "~" in aile:
+            # ⚠ ÜYELERE bakılır, birleşik adın ÖNEKİNE değil: `pulseEmber|
+            #   tierAncient` ailesi `tierAncient` içerir ve o anlam-kapsamlı
+            #   bir tokendir. Önek kontrolü birleşmeden sonra sahte bir G3
+            #   doğurdu (`inventory`de "yalnız 1 karede") — ölçüm yakaladı.
+            uyeler = aile.split("|")
+            if any(u.startswith(("coin", "tier", "set", "status")) for u in uyeler) \
+               or "~" in aile:
                 continue
             if yayilim[aile] <= KOMSU:
                 ihlaller.append(
@@ -487,8 +562,20 @@ def main() -> int:
     g1 = sum(1 for _, y, _ in ihlaller if y == "G1")
     g2 = sum(1 for _, y, _ in ihlaller if y == "G2")
     g3 = sum(1 for _, y, _ in ihlaller if y == "G3")
+    birlesenler = [a for a in kanon if "|" in a]
+    print(f"ⓘ ÇÖZÜNÜRLÜK: {ham_token} kanon token → {len(kanon)} AYIRT EDİLEBİLİR aile")
+    if birlesenler:
+        print("   ⚠ Bu araç şu tokenleri BİRBİRİNDEN AYIRAMAZ (kanonda "
+              f"eşikten yakınlar) ve tek ad altında raporlar:")
+        for a in sorted(birlesenler):
+            print(f"     · {a}")
     print(f"ⓘ KARE UYUMU: {len(tablo)} kare · {len(ihlaller)} ihlal "
           f"(G1 {g1} · G2 {g2} · G3 {g3}) · taban {taban}")
+    print("   ⚠ G1'İN BİLİNEN SINIRI: tavan, 'karmaşık ekran' ile 'işi gereği")
+    print("     çok kademeli ekran'ı AYIRT ETMEZ. `inventory` altı aile taşıyor")
+    print("     ama dördü KADEME rengi (Ancient/Ultimate/Primal/kimlik) ve o")
+    print("     ekranın İŞİ kademeleri göstermek. Kalan G1 bayrakları bu yüzden")
+    print("     birer SORU'dur, birer hüküm değil — her biri tek tek okunur.")
     print("   ⚠ BU ARAÇ YALNIZ RENK PALETİNİ ÖLÇER. Hizalama, tipografi, kap")
     print("     dili, kenar kırpılması ve RENGİN ANLAMI (aynı token hem para")
     print("     hem eylem olabilir) AYRI aletler ister ve HENÜZ YOKTUR.")
