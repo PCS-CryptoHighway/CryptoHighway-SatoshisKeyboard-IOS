@@ -779,8 +779,32 @@ enum ChainNesting {
     private static let long = ["LFA", "TERMINAL", "MARKET"]
     /// Dar ekran fallback'i — asla sarmaz, kısalır (R5).
     private static let short = ["LFA", "T", "M"]
-    /// Uzun form bu eşiği aşarsa kısa forma düşer (iPhone SE genişliği).
-    private static let widthBudget = 26
+    /// Uzun form bu eşiği aşarsa kısa forma düşer.
+    ///
+    /// 🔴 26 → 14, KAREYLE ÖLÇÜLDÜ (2026-09-15). Eski değer bir TAHMİNDİ
+    ///    ("iPhone SE genişliği") ve hiçbir zaman ateşlenmiyordu: en uzun
+    ///    gerçek form bile eşiğin altındaydı, o yüzden kısa forma düşüş
+    ///    ÖLÜ BİR DALDI. Kare kanıtları:
+    ///
+    ///      LFA(TERMINAL)            13  ✓ sığıyor   (karne/probe/terminal.png)
+    ///      LFA(EQUIPMENT)           14  ✓ sığıyor   (karne/probe/equip.png)
+    ///      LFA(TERMINAL(FORGE))     20  ✗ KIRPILDI  (karne/probe/forge.png)
+    ///
+    ///    ⇒ Gerçek sınır 14 ile 20 ARASINDA. 15–19 ÖLÇÜLMEDİ, bu yüzden
+    ///      eşik ölçülmüş en büyük SIĞAN değere çekildi: 14. Ölçmediğim
+    ///      aralığı "sığar" saymak, bu kusuru baştan doğuran varsayımın
+    ///      aynısı olurdu.
+    ///
+    ///    Yeni davranış (hepsi hesaplandı):
+    ///      Terminal  13 ≤ 14 → uzun kalır
+    ///      Equipment 14 ≤ 14 → uzun kalır
+    ///      Forge     20 > 14 → kısa: LFA(T(FORGE))  = 13 ✓
+    ///      Market    21 > 14 → kısa: LFA(T(M))      =  9 ✓
+    ///
+    ///    ⚠ `.layoutPriority(1)` (aynı gün) İDDİANIN KIRPILMAMASINI sağlar;
+    ///      bu eşik ise iddianın satıra SIĞMASINI sağlar. İkisi ayrı iş:
+    ///      biri olmadan öteki yetmiyor — Forge karesi tam bunu gösterdi.
+    private static let widthBudget = 14
 
     /// Zincir yüzeyi mi? `router.pageTitle.uppercased()` → (halka, iç etiket).
     /// Tanınmayan başlık = zincir dışı ekran → `nil`.
