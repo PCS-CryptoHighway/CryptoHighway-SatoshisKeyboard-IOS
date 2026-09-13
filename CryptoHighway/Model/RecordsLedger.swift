@@ -131,7 +131,13 @@ enum RecordsLedger {
         // (DailyReturnViewModel worn-hex deseni; brandGold ASLA — satın alınana gold yok).
         let accentHex = IdentitySet(
             rawValue: d.string(forKey: "identityAmbienceLine") ?? ""
-        )?.accentHex ?? "35E0FF"
+        // 🔴 HAM HEX KOPYASI SÖKÜLDÜ (2026-09-13, G-serisi).
+        // Kimlik doktrini renkleri (BUSHIDO/TEMPEST/TETSU) depoda SEKİZ dosyada
+        // elle kopyalanmıştı. `kanon_hex_guard` bunları göremiyordu ÇÜNKÜ kanonda
+        // yoktu: kopya tespiti kanona bağlı ve kanon eksikti. Üçü `Color.swift`e
+        // alınınca nöbet AYNI GÜN 15 kopya saydı.
+        // Renkler DEĞİŞMEDİ; yalnız kaynak tekilleşti.
+        )?.accentHex ?? KimlikRenkleri.tempest
 
         let payload = AchievementUnlockPayload(
             id: "record-\(metric.key)-\(rung)",

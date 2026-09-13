@@ -302,7 +302,13 @@ final class SignalViewModel: ObservableObject {
             id: "streak-milestone-\(top.day)",
             title: AppLocale.t("road.ceremony.title", title, top.day),
             description: AppLocale.t("road.ceremony.sealed"),
-            categoryColor: worn?.accentHex ?? "35E0FF",
+            // 🔴 HAM HEX KOPYASI SÖKÜLDÜ (2026-09-13, G-serisi).
+            // Kimlik doktrini renkleri (BUSHIDO/TEMPEST/TETSU) depoda SEKİZ dosyada
+            // elle kopyalanmıştı. `kanon_hex_guard` bunları göremiyordu ÇÜNKÜ kanonda
+            // yoktu: kopya tespiti kanona bağlı ve kanon eksikti. Üçü `Color.swift`e
+            // alınınca nöbet AYNI GÜN 15 kopya saydı.
+            // Renkler DEĞİŞMEDİ; yalnız kaynak tekilleşti.
+            categoryColor: worn?.accentHex ?? KimlikRenkleri.tempest,
             icon: "flame.fill",
             headerLabel: AppLocale.t("road.ceremony.header"),
             isMilestone: true,

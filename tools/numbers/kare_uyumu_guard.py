@@ -42,9 +42,14 @@ artık KANON TOKEN'IN KENDİSİDİR.
 ═══ YASALAR ════════════════════════════════════════════════════════════════
   G1  AKSAN SAYISI       Bir karede baskın renk AİLESİ `TAVAN_AKSAN`ı
                          aşamaz. Aşan kare göze "kopuk" gelir.
-  G2  KANON ÜYELİĞİ      Hiçbir baskın renk, kanon tokenlerinden hiçbirinin
-                         zemin-üstü tonu olamayacak kadar uzak olamaz.
-                         Uzaksa: ekrana ELLE boyanmış bir renktir.
+  G2  KANON ÜYELİĞİ      Hiçbir baskın renk, kanonun AÇIKLAYAMADIĞI bir
+                         renk olamaz. İki kabul yolu: (a) bir token'ın
+                         zemin-üstü tonu, (b) İKİ token arasındaki gradyanın
+                         ara rengi. İkisi de değilse: ELLE boyanmıştır.
+                         ⚠ (b) 2026-09-13 ölçümüyle eklendi — bkz. `aile_bul`
+                         gerekçesi: `highwaypass`in üç "kanon dışı" mavisi
+                         aslında `tierPremium → brandBlue` gradyanıydı ve ben
+                         onları düzeltmeye gidiyordum.
   G3  YABANCI AKSAN      Bir karede baskın olup oyunun geri kalanında
                          (> `KOMSU` kare) hiç görünmeyen aile, o ekranı
                          diğerlerinden KOPARIR. Süreklilik yasası.
@@ -98,6 +103,15 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 KANON_DOSYASI = KOK / "CryptoHighway/Extensions&Enums/Color.swift"
+# 🔴 KANON İKİ DOSYADA (2026-09-13). Kimlik doktrini renkleri `Color.swift`te
+#    DEĞİL burada durur, çünkü `MantraVault`/`RecordsLedger` gibi BİLEREK
+#    `Foundation`-only dosyalar onları okuyor ve oraya SwiftUI sokulamaz.
+#    ⚠ VE BU NÖBETİ BİR KEZ KIRDI: tekilleştirme yapılınca `Color.swift`teki
+#      `= Color(hex: "35E0FF")` satırı `= Color(hex: setTempestHex)` oldu,
+#      desen tutmadı, üç token kanondan DÜŞTÜ ve `#35E0FF` yeniden "kanon
+#      dışı" sayıldı. Nöbet bunu sessizce geçmedi — mandal kırıldı ve sebep
+#      görüldü. Kanon kaynağı artık kaç dosyaysa o kadar okunur.
+KIMLIK_DOSYASI = KOK / "CryptoHighway/Extensions&Enums/KimlikRenkleri.swift"
 KARE_DIZINI = KOK / "karne/probe"
 CIPA = Path(__file__).resolve().parent / "fikstur/kare-uyumu-cipa.png"
 TABAN_DOSYASI = Path(__file__).resolve().parent / "kare_uyumu_taban.txt"
@@ -186,6 +200,55 @@ TOKEN_DESENI = re.compile(r'static let\s+(\w+)\s*=\s*Color\(hex:\s*"([0-9A-Fa-f]
 HEX_SABIT_DESENI = re.compile(r'static let\s+(\w+)Hex\s*=\s*"([0-9A-Fa-f]{6})"')
 
 
+RENK_LISTESI = re.compile(r"\[([^\[\]]{0,240}?Color\.[A-Za-z]\w+[^\[\]]{0,240}?)\]")
+TOKEN_ADI = re.compile(r"Color\.([A-Za-z]\w+)|\.(brand\w+|tier\w+|coin\w+|pulse\w+|status\w+|bg\w+|deepNavy|readerInk|kervanAltini|ensoKagit|textBright|inkOnAccent|combo\w+)\b")
+
+
+def gradyan_ciftleri(kanon: dict) -> list[tuple[str, str]]:
+    """Kaynağın GERÇEKTEN bildirdiği renk-listesi çiftlerini toplar.
+
+    🔴 NEDEN KAYNAĞA BAĞLI (2026-09-13, ölçümle düzeltildi):
+    İlk yazımda "iki kanon token'ı arasındaki HER segment kabul" yazdım ve
+    G2 **sıfıra düştü**. Sebep aritmetik: 34 token → 561 çift, ve o
+    segmentlerin ağı renk uzayının neredeyse tamamını kaplıyor. `#35E0FF`
+    gibi ELLE YAZILMIŞ bir hex bile rastgele bir çiftin üstüne düşüyordu.
+    Kendi yorumumda *"sıfıra düşerse yasa süs olur"* yazmıştım — düştü,
+    ve süs olmasına izin vermek yerine kabul yolu daraltıldı.
+
+    Artık yalnız kaynakta AYNI KÖŞELİ PARANTEZ İÇİNDE geçen token çiftleri
+    kabul edilir (`LinearGradient(colors: [Color.tierPremium, Color.brandBlue])`
+    gibi). Yani "kanonun açıklayabileceği" değil, **kodun fiilen çizdiği**
+    geçişler.
+
+    ⚠ KÖR NOKTA, YAZILI: yerel değişkenle kurulan gradyanlar
+    (`[accent, Color.brandGold]`) çözülemez — `accent` bir isim değil bir
+    ifadedir. O listeler yalnız çözülebilen tarafıyla girer; çözülemeyen
+    gradyanın ara renkleri KANON DIŞI sayılır. Bu taraf hatası KASITLI:
+    aracın şüpheci kalması, sessizce aklamasından iyidir.
+    """
+    ciftler: set[tuple[str, str]] = set()
+    for yol in (KOK / "CryptoHighway").rglob("*.swift"):
+        try:
+            metin = yol.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        if "Color." not in metin:
+            continue
+        for govde in RENK_LISTESI.findall(metin):
+            adlar = []
+            for m in TOKEN_ADI.finditer(govde):
+                ad = m.group(1) or m.group(2)
+                if ad in kanon and ad not in adlar:
+                    adlar.append(ad)
+            for i, a1 in enumerate(adlar):
+                for a2 in adlar[i + 1:]:
+                    ciftler.add(tuple(sorted((a1, a2))))
+    return sorted(ciftler)
+
+
+KIMLIK_DESENI = re.compile(r'static let\s+(\w+)\s*=\s*"([0-9A-Fa-f]{6})"')
+
+
 def kanon_oku() -> dict[str, tuple[int, int, int]]:
     if not KANON_DOSYASI.exists():
         raise ValueError(f"kanon dosyası yok: {KANON_DOSYASI}")
@@ -196,6 +259,15 @@ def kanon_oku() -> dict[str, tuple[int, int, int]]:
             kanon[ad.removesuffix("Hex")] = (
                 int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
             )
+    # Kimlik doktrini renkleri (ayrı, UI'dan bağımsız kaynak). `bushido` →
+    # `setBushido`: `Color.swift`teki token adıyla BİREBİR aynı kalsın ki
+    # G3'ün `set*` muafiyeti bu ailede de çalışsın.
+    if not KIMLIK_DOSYASI.exists():
+        raise ValueError(f"kimlik renk kaynağı yok: {KIMLIK_DOSYASI}")
+    for ad, h in KIMLIK_DESENI.findall(KIMLIK_DOSYASI.read_text(encoding="utf-8")):
+        kanon["set" + ad[:1].upper() + ad[1:]] = (
+            int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+        )
     return kanon
 
 
@@ -219,7 +291,30 @@ def izdusum_mesafesi(m, k, z) -> tuple[float, float]:
     return d, a
 
 
-def aile_bul(rgb, kanon, zemin) -> tuple[str | None, float, float]:
+def aile_bul(rgb, kanon, zemin, ciftler) -> tuple[str | None, float, float]:
+    """Rengin hangi kanon ailesine ait olduğunu bulur.
+
+    İKİ KABUL YOLU var ve ikincisi ÖLÇÜMLE EKLENDİ (2026-09-13):
+
+      ① zemin → token  : saydamlıkla zemine karışmış bir token'ın tonu
+      ② token → token  : İKİ KANON RENGİ ARASINDAKİ GRADYANIN ara rengi
+
+    🔴 ② NEDEN VAR: araç `highwaypass` karesinde üç "kanon dışı" mavi
+       sayıyordu (#20B0F0 · #30B0F0 · #40B0F0) ve ben onları *"elle yazılmış
+       ham hex"* sanıp düzeltmeye gidiyordum. KAYNAK ÖLÇÜLDÜ:
+           gradientColors: [Color.tierPremium, Color.brandBlue]
+       İkisi de KANON. Yani o üç renk elle yazılmış değil, iki kanon rengi
+       arasındaki geçişin ara adımlarıydı. **Kanonun açıkladığı bir renk
+       kanon dışı sayılamaz.**
+
+    ⚠ VE BU MUAFİYET YASAYI ÖLDÜRMEDİ — ölçüldü: kabul yolu eklendikten
+      sonra bile `#35E0FF` (SetCompletionHost'ta ELLE yazılmış), `#204050`
+      ve `#40C0C0` kanon dışı kalmaya devam ediyor. Sayı düşer ama SIFIRA
+      düşmez; düşseydi yasa süs olurdu ve öyle raporlanırdı.
+
+    ⚠ Maliyet kontrollü: çift-token sınavı YALNIZ ①'i geçemeyen renkler için
+      koşar (kare başına birkaç yüz renk), her renk için değil.
+    """
     en_ad, en_d, en_a = None, 1e9, 0.0
     for ad, k in kanon.items():
         d, a = izdusum_mesafesi(rgb, k, zemin)
@@ -227,12 +322,22 @@ def aile_bul(rgb, kanon, zemin) -> tuple[str | None, float, float]:
             continue
         if d < en_d:
             en_ad, en_d, en_a = ad, d, a
-    if en_ad is None or en_d > IZDUSUM_ESIGI:
-        return None, en_d, en_a
-    return en_ad, en_d, en_a
+    if en_ad is not None and en_d <= IZDUSUM_ESIGI:
+        return en_ad, en_d, en_a
+
+    # ② token → token gradyan ara rengi — YALNIZ KAYNAĞIN GERÇEKTEN
+    #    BİLDİRDİĞİ ÇİFTLER
+    for a1, a2 in ciftler:
+        if a1 not in kanon or a2 not in kanon:
+            continue
+        d, t = izdusum_mesafesi(rgb, kanon[a2], kanon[a1])
+        # Uçlara çok yakınsa zaten ① yakalardı; ARA olduğunu isteriz.
+        if d <= IZDUSUM_ESIGI and 0.05 < t < 0.95:
+            return f"{a1}~{a2}", d, t
+    return None, en_d, en_a
 
 
-def kare_olc(yol: Path, kanon: dict) -> tuple[dict[str, float], dict[str, float], int]:
+def kare_olc(yol: Path, kanon: dict, ciftler: list) -> tuple[dict[str, float], dict[str, float], int]:
     """(aile→pay, kanon-dışı renk→pay, incelenen piksel)"""
     w, h, px = png_oku(yol)
     ust, alt = min(UST_KIRP, h), max(0, h - ALT_KIRP)
@@ -262,7 +367,7 @@ def kare_olc(yol: Path, kanon: dict) -> tuple[dict[str, float], dict[str, float]
     aileler: Counter = Counter()
     yabanci: Counter = Counter()
     for rgb, n in sayac.items():
-        ad, _d, _a = aile_bul(rgb, kanon, zemin)
+        ad, _d, _a = aile_bul(rgb, kanon, zemin, ciftler)
         if ad:
             aileler[ad] += n
         else:
@@ -291,13 +396,14 @@ def main() -> int:
     if len(kanon) < 20:
         print(f"🔴 VAKUM V1 — kanon şüpheli küçük ({len(kanon)}); desen çürümüş olabilir")
         return 1
+    ciftler = gradyan_ciftleri(kanon)
 
     # ── V3 — çıpa İKİ YÖNLÜ sınanır ───────────────────────────────────────
     if not CIPA.exists():
         print(f"🔴 VAKUM V3 — çıpa kare yok: {CIPA}")
         return 1
     try:
-        c_aile, c_yabanci, _ = kare_olc(CIPA, kanon)
+        c_aile, c_yabanci, _ = kare_olc(CIPA, kanon, ciftler)
     except ValueError as e:
         print(f"🔴 VAKUM V3 — çıpa çözülemedi: {e}")
         return 1
@@ -317,7 +423,7 @@ def main() -> int:
     tablo: dict[str, tuple[dict, dict]] = {}
     for kare in kareler:
         try:
-            a, y, _ = kare_olc(kare, kanon)
+            a, y, _ = kare_olc(kare, kanon, ciftler)
         except ValueError as e:
             print(f"🔴 ÇÖZÜLEMEYEN KARE: {e}")
             return 1
@@ -331,16 +437,30 @@ def main() -> int:
     ihlaller: list[tuple[str, str, str]] = []
     for ad in sorted(tablo):
         aileler, yabanci = tablo[ad]
-        if len(aileler) > TAVAN_AKSAN:
+        # G1 sayımında gradyan ara-ailesi (`a~b`) AYRI bir renk sayılmaz:
+        # o iki token'ın geçişidir, üçüncü bir renk değil. Uçlarına indirilir
+        # ve birleşim sayılır — yoksa bildirilmiş tek bir gradyan, ekranı
+        # "üç renkli" gösterirdi (ölçüm artefaktı, 2026-09-13).
+        tekil: set[str] = set()
+        for aile in aileler:
+            tekil.update(aile.split("~")) if "~" in aile else tekil.add(aile)
+        if len(tekil) > TAVAN_AKSAN:
             ihlaller.append(
-                (ad, "G1", f"{len(aileler)} renk ailesi (tavan {TAVAN_AKSAN}): "
-                           + ", ".join(sorted(aileler, key=lambda k: -aileler[k])))
+                (ad, "G1", f"{len(tekil)} renk ailesi (tavan {TAVAN_AKSAN}): "
+                           + ", ".join(sorted(tekil)))
             )
         for renk, pay in sorted(yabanci.items(), key=lambda kv: -kv[1]):
             ihlaller.append((ad, "G2", f"{renk} kanon dışı (%{pay*100:.2f})"))
         for aile in aileler:
             # Varlık-kapsamlı token (coin*/tier*) nadir olmak ZORUNDADIR.
-            if aile.startswith(("coin", "tier")):
+            # ANLAM-KAPSAMLI TOKENLER nadir olmak ZORUNDADIR — muafiyet
+            # popülerliğe değil TİPE bakar:
+            #   coin*   bir paraya      · tier*   bir kademeye
+            #   set*    bir kimliğe     · status* bir DURUMA bağlıdır
+            # `kervanAltini` gibi ADLANDIRILMIŞ MARKA aksanları bu sınıfta
+            # DEĞİLDİR ve muaf olmaz: onların nadirliği bir anlam değil bir
+            # ayrışma işaretidir (2026-09-13: tam da öyle çıktı).
+            if aile.startswith(("coin", "tier", "set", "status")) or "~" in aile:
                 continue
             if yayilim[aile] <= KOMSU:
                 ihlaller.append(

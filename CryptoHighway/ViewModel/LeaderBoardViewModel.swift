@@ -322,7 +322,13 @@ extension LeaderBoardViewModel {
                     id: "lfa-seal-\(sonMuhur.id)",
                     title: String(format: AppLocale.t("lfa.seal.title"), sonMuhur.periodLabel, sonMuhur.rank),
                     description: AppLocale.t("lfa.seal.desc"),
-                    categoryColor: "35E0FF",
+                    // 🔴 HAM HEX KOPYASI SÖKÜLDÜ (2026-09-13, G-serisi).
+                    // Kimlik doktrini renkleri (BUSHIDO/TEMPEST/TETSU) depoda SEKİZ dosyada
+                    // elle kopyalanmıştı. `kanon_hex_guard` bunları göremiyordu ÇÜNKÜ kanonda
+                    // yoktu: kopya tespiti kanona bağlı ve kanon eksikti. Üçü `Color.swift`e
+                    // alınınca nöbet AYNI GÜN 15 kopya saydı.
+                    // Renkler DEĞİŞMEDİ; yalnız kaynak tekilleşti.
+                    categoryColor: KimlikRenkleri.tempest,
                     icon: "seal.fill",
                     headerLabel: AppLocale.t("lfa.seal.header"),
                     isMilestone: false

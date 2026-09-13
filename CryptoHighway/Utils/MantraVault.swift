@@ -151,7 +151,13 @@ enum MantraVault {
                 "title": "Mantra earned",
                 "message": "\(mantra.text) — earned by \(mantra.earnedBy).",
                 "icon": "text.quote",
-                "color": "D9A441",
+                // 🔴 HAM HEX KOPYASI SÖKÜLDÜ (2026-09-13, G-serisi).
+                // Kimlik doktrini renkleri (BUSHIDO/TEMPEST/TETSU) depoda SEKİZ dosyada
+                // elle kopyalanmıştı. `kanon_hex_guard` bunları göremiyordu ÇÜNKÜ kanonda
+                // yoktu: kopya tespiti kanona bağlı ve kanon eksikti. Üçü `Color.swift`e
+                // alınınca nöbet AYNI GÜN 15 kopya saydı.
+                // Renkler DEĞİŞMEDİ; yalnız kaynak tekilleşti.
+                "color": KimlikRenkleri.bushido,
             ]
         )
         SFXManager.shared.playEnhanced(ActionSound.mantra, haptic: .successPop)

@@ -70,10 +70,16 @@ final class OrdersViewModel: ObservableObject {
         }()
         let color: String = {
             switch set {
-            case .bushido: return "D9A441"
-            case .tempest: return "35E0FF"
-            case .tetsu: return "E0562B"
-            case .none: return "35E0FF"
+            // 🔴 HAM HEX KOPYASI SÖKÜLDÜ (2026-09-13, G-serisi).
+            // Kimlik doktrini renkleri (BUSHIDO/TEMPEST/TETSU) depoda SEKİZ dosyada
+            // elle kopyalanmıştı. `kanon_hex_guard` bunları göremiyordu ÇÜNKÜ kanonda
+            // yoktu: kopya tespiti kanona bağlı ve kanon eksikti. Üçü `Color.swift`e
+            // alınınca nöbet AYNI GÜN 15 kopya saydı.
+            // Renkler DEĞİŞMEDİ; yalnız kaynak tekilleşti.
+            case .bushido: return KimlikRenkleri.bushido
+            case .tempest: return KimlikRenkleri.tempest
+            case .tetsu: return KimlikRenkleri.tetsu
+            case .none: return KimlikRenkleri.tempest
             }
         }()
 

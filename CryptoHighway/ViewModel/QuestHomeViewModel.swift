@@ -144,13 +144,19 @@ final class QuestHomeViewModel: ObservableObject {
         let (color, desc, header): (String, String, String) = {
             switch worn {
             case .bushido:
-                return ("D9A441", "Every operation still and complete. Stillness is speed.", "◇  STILL HAND — DAILY OPS  ◇")
+                // 🔴 HAM HEX KOPYASI SÖKÜLDÜ (2026-09-13, G-serisi).
+                // Kimlik doktrini renkleri (BUSHIDO/TEMPEST/TETSU) depoda SEKİZ dosyada
+                // elle kopyalanmıştı. `kanon_hex_guard` bunları göremiyordu ÇÜNKÜ kanonda
+                // yoktu: kopya tespiti kanona bağlı ve kanon eksikti. Üçü `Color.swift`e
+                // alınınca nöbet AYNI GÜN 15 kopya saydı.
+                // Renkler DEĞİŞMEDİ; yalnız kaynak tekilleşti.
+                return (KimlikRenkleri.bushido, "Every operation still and complete. Stillness is speed.", "◇  STILL HAND — DAILY OPS  ◇")
             case .tempest:
-                return ("35E0FF", "You cleared the board like a storm. Be the storm.", "◇  STORMBORN — DAILY OPS  ◇")
+                return (KimlikRenkleri.tempest, "You cleared the board like a storm. Be the storm.", "◇  STORMBORN — DAILY OPS  ◇")
             case .tetsu:
-                return ("E0562B", "Unbroken through every task. It only gets stronger.", "◇  UNBROKEN — DAILY OPS  ◇")
+                return (KimlikRenkleri.tetsu, "Unbroken through every task. It only gets stronger.", "◇  UNBROKEN — DAILY OPS  ◇")
             case .none:
-                return ("35E0FF", "Every daily operation complete. The chain holds.", "◇  DAILY OPS CLEARED  ◇")
+                return (KimlikRenkleri.tempest, "Every daily operation complete. The chain holds.", "◇  DAILY OPS CLEARED  ◇")
             }
         }()
 

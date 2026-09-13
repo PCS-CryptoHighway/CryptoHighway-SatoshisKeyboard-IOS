@@ -203,6 +203,28 @@ extension Color {
     static let tierPrimal  = Color(hex: "EF4444")  // brandRed ile aynı
 
     // Crypto coin (per-coin tint)
+    // ═══ KİMLİK DOKTRİNİ AKSANLARI (2026-09-13, G-serisi) ═════════════════
+    // BUSHIDO · TEMPEST · TETSU — `IdentitySet.accent`ın üç rengi. Kanona
+    // ALINDILAR, değiştirilmediler: bunlar bir sürüklenme değil, kasıtlı ve
+    // anlamı olan bir aileydi (kazanılan kimliğin rengi). `kare_uyumu_guard`
+    // onları "kanon dışı" sayıyordu ÇÜNKÜ kanonda yoktu — kusur tabloda
+    // değil, tablonun EKSİKLİĞİNDEYDİ.
+    //
+    // ⚠ VE AYNI ÜÇ DEĞER `SetCompletionHost`ta İKİ KEZ ELLE TUTULUYORDU
+    //   (`accent` + `accentHex`); dosyanın kendi yorumu bunu itiraf ediyordu:
+    //   *"accent Color'ı ile senkron tutulmalı"*. Senkronu yorum değil TİP
+    //   tutar: ikisi de artık bu sabitlerden okur.
+    // ⚠ Değerler burada DEĞİL `KimlikRenkleri`de durur: `MantraVault` ve
+    //   `RecordsLedger` bu dizileri kullanıyor ve ikisi de BİLEREK
+    //   `Foundation`-only (saf veri katmanı). Tek bir dize uğruna oraya
+    //   SwiftUI sokmak, kusuru düzeltirken mimariyi bozmak olurdu.
+    static let setBushidoHex = KimlikRenkleri.bushido
+    static let setTempestHex = KimlikRenkleri.tempest
+    static let setTetsuHex   = KimlikRenkleri.tetsu
+    static let setBushido = Color(hex: setBushidoHex)
+    static let setTempest = Color(hex: setTempestHex)
+    static let setTetsu   = Color(hex: setTetsuHex)
+
     static let coinBTC = Color(hex: "F7931A")
     static let coinBTCHex = "F7931A"  // 13.2: veri güdümlü dizeler için kanon hex
     static let coinETH = Color(hex: "627EEA")

@@ -71,21 +71,27 @@ enum IdentitySet: String, CaseIterable {
         }
     }
 
+    // 🔴 ÜÇ DEĞER İKİ KEZ ELLE TUTULUYORDU (2026-09-13, G-serisi).
+    //    Altındaki yorum *"accent Color'ı ile senkron tutulmalı"* diyordu —
+    //    yani senkronu bir YORUM tutuyordu. Yorum senkron tutmaz; biri
+    //    değişince öteki sessizce ayrışırdı ve kimliğin rengi iki yüzeyde
+    //    iki farklı şey olurdu. Üçü de RDL kanonuna alındı (`Color.swift`);
+    //    ikisi de aynı sabitten okuyor, ayrışma YAPISAL OLARAK imkânsız.
     var accent: Color {
         switch self {
-        case .bushido: return Color(hex: "D9A441")
-        case .tempest: return Color(hex: "35E0FF")
-        case .tetsu: return Color(hex: "E0562B")
+        case .bushido: return .setBushido
+        case .tempest: return .setTempest
+        case .tetsu: return .setTetsu
         }
     }
 
     /// accent'in hex string karşılığı — hex bekleyen API'ler (achievement
-    /// categoryColor gibi) için. accent Color'ı ile senkron tutulmalı.
+    /// categoryColor gibi) için. Aynı sabitten okur; ayrışamaz.
     var accentHex: String {
         switch self {
-        case .bushido: return "D9A441"
-        case .tempest: return "35E0FF"
-        case .tetsu: return "E0562B"
+        case .bushido: return KimlikRenkleri.bushido
+        case .tempest: return KimlikRenkleri.tempest
+        case .tetsu: return KimlikRenkleri.tetsu
         }
     }
 

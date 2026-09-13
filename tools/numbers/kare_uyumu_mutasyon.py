@@ -114,11 +114,24 @@ MUTASYONLAR = [
         "MANDAL KIRILDI",
     ),
     (
+        "gradyan-ciftleri-bos",
+        lambda: NOBET.write_text(
+            NOBET.read_text(encoding="utf-8").replace(
+                "    return sorted(ciftler)", "    return []", 1),
+            encoding="utf-8"),
+        # ⚠ Kaynaktan okunan gradyan çiftleri bu yasanın TAŞIYICI parçası:
+        #   boşalırsa `highwaypass`in bildirilmiş `tierPremium→brandBlue`
+        #   geçişi yeniden "kanon dışı" olur ve G2 patlar. Görülmezse, çift
+        #   listesi hiç okunmuyor demektir (vakum: varlık ≠ kullanım).
+        "G2 — kaynak çiftleri boşalırsa bildirilmiş gradyanlar kanon dışı olmalı",
+        "MANDAL KIRILDI",
+    ),
+    (
         "muafiyet-genisletildi",
         lambda: NOBET.write_text(
             NOBET.read_text(encoding="utf-8").replace(
-                'aile.startswith(("coin", "tier"))',
-                'aile.startswith(("coin", "tier", "brand", "pulse", "status", "bg"))', 1),
+                'aile.startswith(("coin", "tier", "set", "status"))',
+                'aile.startswith(("coin", "tier", "set", "status", "brand", "pulse", "bg", "deep", "reader", "kervan"))', 1),
             encoding="utf-8"),
         # ⚠ MUAFİYET BİR AF DEĞİL BİR TİP AYRIMIDIR (hüküm 21.115: muafiyet
         #   başka bir maddenin adına genişletilemez). Bu mutasyon muafiyeti
@@ -130,7 +143,7 @@ MUTASYONLAR = [
     (
         "taban-sifir",
         lambda: TABAN.write_text("0\n", encoding="utf-8"),
-        "MANDAL — ölçülen 21 ihlal taban 0'ı aşmalı",
+        "MANDAL — ölçülen 6 ihlal taban 0'ı aşmalı",
         "MANDAL KIRILDI",
     ),
 ]

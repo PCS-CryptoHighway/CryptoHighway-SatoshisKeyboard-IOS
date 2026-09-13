@@ -1,3 +1,3 @@
 # RENK ROLÜ MANDALI — Color.swift dışı ham kırmızı/yeşil hex sayısı.
 # Yalnız DÜŞER; düşünce aynı commit'te buraya işlenir.
-11
+10
