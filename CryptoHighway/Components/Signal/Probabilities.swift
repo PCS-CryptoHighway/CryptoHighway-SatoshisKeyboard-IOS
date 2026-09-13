@@ -79,7 +79,21 @@ struct Probabilities: View {
                             let yOffset: CGFloat = clamped >= 0 ? (h / 2 - fillH) : (h / 2)
 
                             ZStack(alignment: .top) {
-                                RoundedRectangle(cornerRadius: normalize(3))
+                                // 🔴 AYNI ÇUBUĞUN OLUĞU İLE DOLGUSU AYRI
+                                // YARIÇAP TAŞIYORDU (2026-09-14, G6 ölçümü):
+                                // oluk 3, dolgu 6. Dolgu oluğun İÇİNDE oturur;
+                                // iki farklı yuvarlama, dolgunun köşelerinin
+                                // oluktan TAŞMASI demektir. Oluk dolguya
+                                // eşitlendi — kap dilinin en küçük birimi bile
+                                // kendi içinde tutarlı olmalı.
+                                //
+                                // ⚠ VE BU, KUYRUĞUN TAMAMININ KUSUR OLMADIĞINI
+                                //   GÖSTEREN ÖLÇÜMDE BULUNDU: `3` başka iki
+                                //   yerde DOĞRU (6pt çubuğun tam kapsülü ·
+                                //   11pt karenin yuvarlaması). Az kullanılan
+                                //   bir değer "sürüklenme" değildir; küçük
+                                //   kaplar küçük yarıçap ister.
+                                RoundedRectangle(cornerRadius: normalize(6))
                                     .fill(.colorTextDark.opacity(0.05))
                                 RoundedRectangle(cornerRadius: normalize(6))
                                     .fill(fillColor)

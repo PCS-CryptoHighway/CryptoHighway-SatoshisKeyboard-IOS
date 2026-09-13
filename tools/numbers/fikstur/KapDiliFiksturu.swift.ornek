@@ -1,0 +1,22 @@
+//
+//  KapDiliFiksturu.swift.ornek — VAKUM ÇIPASI (2026-09-14)
+//
+//  🔴 BU DOSYA BİLEREK BOZUKTUR VE DERLENMEZ.
+//  `kap_dili_guard`ın K1/K2 taramasının GERÇEKTEN okuduğunu kanıtlar:
+//  içinde kanonda olmayan, kimsenin kullanmadığı bir yarıçap taşır (77).
+//  Nöbet bunu göremezse tarama kördür ve "21 değer" sayısı bir ölçüm değil
+//  bir dilektir.
+//
+//  ⚠ `.ornek` uzantısı KASITLI: Xcode hedefine girmez, derlenmez, ama
+//    ağacın İÇİNDE durur — temizlik onu `karne/` gibi silmez (hüküm 21.140:
+//    vakum çıpası ağacın dışında durur, temizlik sınavı öldürmez).
+//
+
+import SwiftUI
+
+struct KapDiliFiksturu: View {
+    var body: some View {
+        RoundedRectangle(cornerRadius: normalize(77))
+            .fill(Color.brandCyan)
+    }
+}
