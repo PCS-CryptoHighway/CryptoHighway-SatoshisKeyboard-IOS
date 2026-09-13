@@ -62,7 +62,7 @@ SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 # 20 sessiz düşüş dalı var ve 2026-09-15'te YİRMİSİ DE TEK TEK OKUNDU.
 # Sayı artık bir liste değil bir KARNEDİR:
 #
-# ⓐ DOĞRU SESSİZ — 14. Hepsinin gerekçesi KODDA YAZILI; sessizlik burada
+# ⓐ DOĞRU SESSİZ — 16. Hepsinin gerekçesi KODDA YAZILI; sessizlik burada
 #   bir kusur değil bir karardır ve oyuncu hiçbir şey kaybetmez.
 #     AppDelegate:251   ses oturumu — "non-fatal, oyun yine çalışır"
 #     AppDelegate:264   ilk açılış signOut — akış devam eder
@@ -78,7 +78,8 @@ SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 #     SessionManager:156/454  signOut — uygulama yine çıkış durumuna geçer
 #     IdentityClaimViewModel:33  "tören retry bütçesiyle yeniden sorar"
 #
-# ⓑ OKUNMAYAN KANAL — 3 kaldı (başlangıç 6; ÜÇÜ bu turda ÖDENDİ).
+# ⓑ OKUNMAYAN KANAL — 1 kaldı ve O DA ÖLÜ FONKSİYONDA.
+#   Başlangıç 6: üçü ÖDENDİ, ikisi ölçümle ⓐ'ya GEÇTİ.
 #   Düşüş bir alana YAZILIYOR ve o alanı HİÇBİR görünür dosya okumuyor
 #   (ölçüldü: `View/`+`Components/`+`NewComponents/` altında 0 atıf).
 #
@@ -98,18 +99,34 @@ SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 #       duruyor, yalnız ANA KART yok oluyordu — başarısızlık "bugün sinyal
 #       yok" ile AYNI ŞEKİLDEYDİ.
 #
-#   🟡 KALAN 3:
-#     LFAViewModel.getLfaItemsError   ← LFA eşyaları. DİKKAT: LFA mekaniği
-#       DONUK ve LFAPlayView bir ODAK yüzeyi; oraya toast atmak oyunun
-#       kendi tezine aykırı. Dürüst yer kuşanma rayının boş hâli.
-#     SignalViewModel.signalError     ← `getCurrentSignal`; sinyal geçmişi
-#       yüzeyinin kendi `signal.history.loadFail` dili var, bu AYRI çağrı.
-#     AppInfoViewModel.getAppInfoError ← sürüm kapısı. `isBelowMinVersion`
-#       BİLEREK fail-open (kodda yazılı): appInfo yoksa kapı hiç kurulmaz.
-#       Düşüşün oyuncuya söyleyeceği bir şey YOK ⇒ ⓐ'ya yakın, ama
-#       kanalın kendisi hâlâ okunmadığı için burada sayılıyor.
+#   🟢 KALAN İKİSİ DE ÖLÇÜLDÜ VE ⓐ'YA GEÇTİ (2026-09-15):
+#
+#     LFAViewModel.getLfaItemsError — planım bunu "oyunun kalbi" diye
+#       SIRANIN 2.'SİNE koymuştu. ÖLÇÜM PLANI DÜZELTTİ: `lfaStore.items`in
+#       depoda TEK tüketicisi `LFAPlayView:781`deki
+#       `if lfaStore.items.isEmpty { getLfaItems … }` — yani sonuç bir
+#       LİSTE olarak ÇİZİLMİYOR, yalnız yeniden-çekme kararına giriyor.
+#       Görünür kuşanma yüzeyleri BAŞKA bir çağrıyı okuyor
+#       (`lfaVM.equippedItems` ← `fetchEquippedItems`).
+#       ⇒ Düşüş kendi kendini onaran bir döngüye düşer (emsal:
+#         `GuestSession.attemptPendingLinkRepair` — "işaret kalır").
+#       ⇒ DOĞRU SESSİZ. Üstelik doğru çözüm de buydu: `LFAPlayView` bir
+#         ODAK yüzeyidir; oraya toast atmak oyunun kendi tezine aykırı olurdu.
+#
+#     AppInfoViewModel.getAppInfoError — `getAppInfo` YALNIZ açılışta
+#       `AppCoordinator`dan çağrılır ve tek işi sürüm kapısıdır.
+#       `isBelowMinVersion` BİLEREK fail-open (kodda yazılı): `appInfo` nil
+#       ise kapı HİÇ kurulmaz. Yani düşüşte oyuncu hiçbir şey KAYBETMEZ —
+#       oynamaya devam eder. "Güncelleme kontrol edilemedi" demek, hiçbir
+#       şeyin reddedilmediği bir yolda gürültü olurdu.
+#       ⇒ DOĞRU SESSİZ.
+#
+#   🟡 GERİYE TEK KALEM KALDI:
 #     StoreItemsViewModel.marketBuyError ← fonksiyonun ÇAĞIRANI YOK (ölü).
-#   ⇒ CANLI borç 1 (LFA), ölü 1, sınırda 1 (AppInfo).
+#       Sıraya GİRMEZ: kimsenin gitmediği yolu aydınlatmak (GEREK-0065).
+#       `marketBuy` diriltilirse ÖNCE bu kapanır — diriliş bedeli.
+#
+#   ⇒ CANLI okunmayan kanal: 0. Kalan 1 kalem ÖLÜ fonksiyonda.
 #
 # 🔴 SAYI İKİ KEZ DÜŞTÜ VE İKİSİ DE NÖBETİN KENDİ KUSURUYDU:
 #   26 → 22  ④ tipli sonuç (`return .unverified`) konuşma sayılmıyordu
@@ -312,8 +329,9 @@ def main() -> int:
     print(f"\n🟢 MANDAL TUTUYOR — sessiz düşüş {len(sessiz)} ≤ {TABAN}")
     print(f"   ⚠ BU 'SIFIR' DEĞİL: {len(sessiz)} sessiz dal var — ama artık")
     print("     TEK TEK OKUNDU ve sayı bir liste değil bir KARNEDİR:")
-    print("        ⓐ 14 DOĞRU SESSİZ (gerekçesi kodda yazılı)")
-    print("        ⓑ  3 okunmayan kanal — ÜÇÜ 2026-09-15'te ÖDENDİ")
+    print("        ⓐ 16 DOĞRU SESSİZ (gerekçesi kodda yazılı)")
+    print("        ⓑ  1 okunmayan kanal — o da ÖLÜ bir fonksiyonda")
+    print("   ⇒ CANLI okunmayan kanal: 0.")
     print("   ⚠ Nöbet DALI ölçer, YÜZEYİ değil: IAPManager dalı sessiz ama")
     print("     yüzey konuşuyor (fiyat yoksa buton kapanır + sebep basılır).")
     return 0
