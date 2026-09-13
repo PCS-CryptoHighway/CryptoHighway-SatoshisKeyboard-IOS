@@ -169,6 +169,14 @@ struct SideMenuView: View {
                                                   title: AppLocale.t("menu.market")) {
                                         handleAction { router.pushMarket() }
                                     }
+                                    // 🔴 PRO — 2026-09-15'te ölü yüzeyden
+                                    // diriltildi (Reader hükmü 21.137).
+                                    // Giriş kapısı BURASI: kodda olup menüde
+                                    // olmayan ekran, oyuncu için YOK demektir.
+                                    MenuRowButton(icon: "chart.line.uptrend.xyaxis",
+                                                  title: AppLocale.t("menu.pro")) {
+                                        handleAction { router.pushPro() }
+                                    }
                                     // DÜNYA SOHBETİ (M2, 2026-08-27).
                                     // ⚠ Yüzey App Store 1.2 gereği rapor+engelle
                                     // İLE BİRLİKTE doğdu; ikisi de her mesajın

@@ -16,9 +16,11 @@ korunuyordu — yorum kapı değildir.
   Y1  BINANCE: "powered by binance" Swift/strings/AppStoreSubmission'da 0;
       `auth.footer.marketData` EN = "MARKET DATA · BINANCE PUBLIC API";
       iOS yedek uyarı metni "not affiliated" + "Binance" taşır.
-  Y2  GRAFİK UYARISI: CryptoView · ProView · CoinDetailView hem
-      `.simulatedChartWatermark()` hem `TradingDisclaimerFooter()` taşır;
-      Market · PnlAnalysisView `TradingDisclaimerFooter()` taşır.
+  Y2  GRAFİK UYARISI: CryptoView · CoinDetailView (WebView grafiğini KENDİ
+      çizenler) hem `.simulatedChartWatermark()` hem `TradingDisclaimerFooter()`
+      taşır; Market · PnlAnalysisView · ProView (grafiği `MarketChartSection`a
+      devredenler) `TradingDisclaimerFooter()` taşır — filigran bileşenin
+      içindedir ve `simulated_kapsam_guard` onu ayrıca çiviler.
   Y3  GİRİŞ KAPISI: View/Auth altında `Image("…")` adı borsa/cüzdan markası
       taşımaz (binance|coinbase|kraken|bybit|okx|metamask|authoption); Swift
       literallerinde finansal ürün vaadi yok (perps|dao vote|staking|yield farming|apy).
@@ -44,8 +46,25 @@ TABLOLAR = {
 }
 STRINGS = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
 DISCLAIMER_VM = KAYNAK / "ViewModel/DisclaimerViewModel.swift"
-IKILI = ["View/Main/Terminal/CryptoView.swift", "View/Main/Pro/ProView.swift", "View/Main/Pro/CoinDetailView.swift"]
-TEKLI = ["View/Main/Market/Market.swift", "View/Main/Activity/PnlAnalysisView.swift"]
+# 🔴 `ProView` 2026-09-15'te IKILI'den TEKLI'ye TAŞINDI — ölçülmüş gerekçeyle.
+#
+# Ekran o turda ölü yüzeyden diriltildi ve grafiği WKWebView'li
+# `TradingChart`ten yerli `MarketChartSection`a geçti. Filigran artık
+# yüzeyde DEĞİL, bileşenin İÇİNDE (`CandleStickGraph.swift` →
+# `PriceLineChart` → `.simulatedChartWatermark()`).
+#
+# ⚠ BU BİR MUAFİYET DEĞİL, EMSAL UYGULAMASI: `Market.swift` tam olarak aynı
+#   yoldan çizer ve DOĞDUĞUNDAN BERİ TEKLI listesindedir. İki ekran aynı
+#   bileşeni kullanıp farklı yasaya tabi olamaz.
+#
+# ⚠ VE GARANTİ KAYBOLMADI, YER DEĞİŞTİRDİ: `simulated_kapsam_guard`
+#   `Components/CryptoMarket/CandleStickGraph.swift` dosyasını AYRICA
+#   çiviliyor (kendi listesinde adıyla yazılı). Filigran oradan silinirse
+#   O nöbet kırmızı yanar. Buraya filigran şartı geri konsaydı ekranda
+#   İKİ filigran çizilirdi — düzeltme değil, kusur.
+IKILI = ["View/Main/Terminal/CryptoView.swift", "View/Main/Pro/CoinDetailView.swift"]
+TEKLI = ["View/Main/Market/Market.swift", "View/Main/Activity/PnlAnalysisView.swift",
+         "View/Main/Pro/ProView.swift"]
 SELECT_PAIR = KAYNAK / "NewComponents/Sheets/SelectPairSheet.swift"
 MARKA = re.compile(r"binance|coinbase|kraken|bybit|okx|metamask|authoption", re.I)
 FIN = re.compile(r"\bperps\b|dao vote|\bstaking\b|yield farming|\bapy\b", re.I)

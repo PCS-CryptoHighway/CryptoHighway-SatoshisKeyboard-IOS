@@ -141,7 +141,6 @@ KUTUK: dict[str, str] = {
     "PositionsDataRow": "Components/CryptoMarket/Positions/PositionsDataRow.swift",
     "ProSearchView": "View/Main/Pro/ProSearchView.swift",
     "ProTabs": "NewComponents/Terminal/TerminalTabs.swift",
-    "ProView": "View/Main/Pro/ProView.swift",
     "RippleEffect": "Components/Signal/LFAButton.swift",
     "StrokeImageTextPicker": "Components/Common/UnderlineSegmentedPicker.swift",
     "TerminalTabs": "NewComponents/Terminal/TerminalTabs.swift",

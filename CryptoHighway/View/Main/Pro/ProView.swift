@@ -11,8 +11,6 @@ struct ProView: View {
     @State private var selectedInterval: String = "1D"
     @State private var showCoinSelectSheet: Bool = false
 
-    private var wsSymbol: String { selectedSymbol + "USDT" }
-
     var body: some View {
         VStack(spacing: 0) {
             HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
@@ -38,16 +36,31 @@ struct ProView: View {
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(12))
 
-                    // 3) Çizgi grafik — Terminal'deki TerminalValueCard pozisyonunda.
-                    TradingChart(
-                        candles: marketVM.candles,
-                        symbol: wsSymbol,
-                        interval: selectedInterval
+                    // 3) Çizgi grafik — DİRİLİŞ BEDELİ ÖDENDİ (2026-09-15).
+                    //
+                    // 🔴 ESKİSİ `TradingChart` İDİ: WKWebView içinde çalışan
+                    //    ikinci bir grafik motoru. Bu ekran canlandırılırken
+                    //    üç şey birden düzeldi:
+                    //
+                    //    ① TEK MOTOR — Reader kararı ("iki motoru tekleştir").
+                    //      Yerli `PriceLineChart` yön rengini ve dürüst
+                    //      hareketini taşıyor; WebView taşımıyor.
+                    //    ② HÂL MAKİNESİ — `TradingChart` çıplaktı: veri
+                    //      gelmezse ekranda boş bir alan kalırdı, yani
+                    //      BAŞARISIZLIK BOŞLUK GİBİ görünürdü (A7). Şimdi
+                    //      `MarketChartSection` üç hâli de söylüyor:
+                    //      yükleniyor · veri yok · hata + yeniden dene.
+                    //    ③ FİLİGRAN — `simulatedChartWatermark` artık
+                    //      `PriceLineChart`in İÇİNDE; yüzey onu unutamaz.
+                    //
+                    // ⚠ VE FETCH'İN TEK SAHİBİ VAR: `MarketChartSection` kendi
+                    //   `.task(id:)`iyle çekiyor. Bu yüzden bu ekranın eski
+                    //   `loadChart()` çağrıları KALDIRILDI — ikisi birden
+                    //   koşsaydı her sembol değişiminde ÇİFT istek giderdi.
+                    MarketChartSection(
+                        selectedSymbol: selectedSymbol,
+                        selectedTime: selectedInterval
                     )
-                    .frame(height: normalizeHeight(280))
-                    // Apple 3.1.5(a) — yüzey bugün yalnız preview'dan çağrılıyor
-                    // ama canlanırsa filigransız doğmasın (reçete tek satır).
-                    .simulatedChartWatermark()
                     .padding(.top, normalizeHeight(8))
 
                     Spacer(minLength: normalizeHeight(40))
@@ -63,25 +76,12 @@ struct ProView: View {
             CoinSelectSheet(selectedSymbol: $selectedSymbol)
         }
         .onAppear {
-            loadChart()
+            // ⚠ GRAFİK ÇEKİMİ BURADA DEĞİL: tek sahibi `MarketChartSection`.
+            //   Coin listesi ayrı bir kanal, o burada çekilir.
             if marketVM.allTickers.isEmpty {
                 marketVM.fetchAllTickers()
             }
         }
-        .onChange(of: selectedSymbol) { _, _ in
-            loadChart()
-        }
-        .onChange(of: selectedInterval) { _, _ in
-            loadChart()
-        }
-    }
-
-    private func loadChart() {
-        marketVM.start(
-            symbol: wsSymbol,
-            interval: selectedInterval,
-            forceRefresh: true
-        )
     }
 }
 

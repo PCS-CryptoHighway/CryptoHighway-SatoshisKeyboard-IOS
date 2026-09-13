@@ -1477,6 +1477,7 @@
 "loading.chat" = "KANAL AÇILIYOR";
 "page.chat" = "Dünya Sohbeti";
 "menu.market" = "Piyasa";
+"menu.pro" = "Pro Grafik";
 "a11y.simulated" = "Simüle işlem — gerçek alım satım yok";
 "chart.empty.noData" = "Bu aralık için henüz fiyat geçmişi yok. Piyasa aktıkça dolar.";
 "friends.barter.cta" = "TAKAS";
