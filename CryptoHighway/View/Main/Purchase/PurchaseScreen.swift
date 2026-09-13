@@ -296,7 +296,24 @@ struct PurchaseScreen: View {
                 // (2) Şeridin arkasında scrim yoktu; kart başlıkları şeridin
                 // gri metnine karışıyordu → tam-genişlik gradient scrim.
                 VStack(spacing: normalizeHeight(4)) {
-                    Text(AppLocale.t("purchase.legal.autorenew"))
+                    // 🔴 DİPNOT SEKMEYE GÖRE AYRIŞIR (2026-09-14).
+                    //
+                    // Bu blok `switch selectedTab`in DIŞINDA duruyor ve tek bir
+                    // cümle basıyordu: "Auto-renew monthly. Cancel in Settings."
+                    // Ama GOLD ve PACKS sekmelerindeki ürünler TÜKETİLİR
+                    // (tek seferlik satın alma), abonelik DEĞİL. Oyuncu $0.99'luk
+                    // altın kesesini alırken "aylık otomatik yenilenir" okuyordu:
+                    //   · aldığı şey hakkında YANLIŞ bir cümle,
+                    //   · ve tam PARA KAPISINDA üretilen bir tereddüt
+                    //     ("beni her ay borçlandıracak mı?").
+                    //
+                    // ⚠ Apple 3.1.2 yenileme bildirimini ABONELİK ödeme
+                    //   ekranında ŞART koşar — tüketilir ürün ekranında değil.
+                    //   Terms/Privacy bağlantıları her sekmede KALIR (aşağıda);
+                    //   ayrışan yalnız yenileme cümlesidir.
+                    Text(AppLocale.t(selectedTab == .subscriptions
+                                     ? "purchase.legal.autorenew"
+                                     : "purchase.legal.onetime"))
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.white.opacity(0.3))
                         .multilineTextAlignment(.center)

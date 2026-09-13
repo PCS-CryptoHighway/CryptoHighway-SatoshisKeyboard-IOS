@@ -298,6 +298,62 @@ def main():
                     "taşımıyor — Apple 3.1.2 üç ifşayı birlikte ister "
                     "(süre · sonraki fiyat · otomatik yenileme).")
 
+    # ═══ YENİLEME CÜMLESİ YALNIZ ABONELİK SEKMESİNDE (2026-09-14) ══════════
+    #
+    # 🔴 SİMÜLATÖR TURUNDA BULUNDU. `PurchaseScreen`in hukuk dipnotu
+    # `switch selectedTab`in DIŞINDA duruyor ve üç sekmede de TEK cümleyi
+    # basıyordu: *"Auto-renew monthly. Cancel in Settings."*
+    #
+    # Ama GOLD ve PACKS sekmesindeki ürünler TÜKETİLİR (tek seferlik). Oyuncu
+    # $0.99'luk Gold Pouch'u alırken "aylık otomatik yenilenir" okuyordu:
+    #   · aldığı şey hakkında YANLIŞ bir cümle (iddia doğruluğu, rank 2),
+    #   · ve tam PARA KAPISINDA tereddüt ("beni her ay borçlandıracak mı?").
+    #
+    # ⚠ YÖN TERS: Apple 3.1.2 yenileme ifşasını ABONELİK ödeme ekranında ŞART
+    #   koşar; tüketilir ürün ekranında o cümle bir GEREK değil bir HATADIR.
+    #   Terms/Privacy bağlantıları her sekmede kalır — ayrışan yalnız yenileme
+    #   cümlesidir.
+    #
+    # Bu yasa bu nöbete AİT: burası "para vaadi DOĞRU olmak zorunda"
+    # ailesidir; ayrı bir 301. kapı açmak aileyi böler.
+    YENILEME = "purchase.legal.autorenew"
+    TEK_SEFER = "purchase.legal.onetime"
+    ekran_ham = (KOK / EKRAN).read_text(encoding="utf-8")
+    ekran = _yorum_soy(ekran_ham)
+
+    # ① Yenileme cümlesi KOŞULSUZ basılamaz — sekmeye bağlı olmalı.
+    if YENILEME in ekran and "selectedTab == .subscriptions" not in ekran:
+        ihlal.append(
+            f"`{YENILEME}` sekmeden BAĞIMSIZ basılıyor — tüketilir ürün "
+            "(Gold/Packs) satın alan oyuncuya 'aylık otomatik yenilenir' "
+            "denir; aldığı şey hakkında yanlış cümle.")
+
+    # ② Tüketilir dalın kendi cümlesi VAR olmalı (boş dal = sessiz ihlal).
+    if TEK_SEFER not in ekran:
+        ihlal.append(
+            f"`{TEK_SEFER}` ekranda yok — tüketilir sekmelerin hukuk dipnotu "
+            "ya boş kalır ya yenileme cümlesine düşer.")
+
+    # ③ VAKUM: çıpalar çürüdüyse yasa SUSMAZ.
+    if YENILEME not in ekran_ham:
+        ihlal.append(
+            f"VAKUM: `{YENILEME}` çapası `{EKRAN}`da hiç yok — yasa kör.")
+    if _yorum_soy("// " + YENILEME).strip():
+        ihlal.append("VAKUM: yorum ayıklama çalışmıyor (yorum kod sayılıyor).")
+
+    # ④ İki cümle de EN+TR'de KARŞILIĞI olmalı ve yenileme SÖZÜ İÇERMEMELİ.
+    YENILEME_IZI = (r"auto[- ]?renew", r"otomatik\s+yenile")
+    for dil in ("en", "tr"):
+        tablo = _tablo_oku(KOK / f"CryptoHighway/Localization/{dil}.lproj/Localizable.strings")
+        deger = tablo.get(TEK_SEFER)
+        if not deger:
+            ihlal.append(f"`{TEK_SEFER}` {dil.upper()} karşılığı YOK.")
+            continue
+        if any(re.search(d, deger, re.I) for d in YENILEME_IZI):
+            ihlal.append(
+                f"`{TEK_SEFER}` {dil.upper()} değeri yenileme sözü taşıyor — "
+                "tek seferlik alım yenilenmez.")
+
     if ihlal:
         print(f"🔴 DENEME VAADİ KAPISI KIRILDI — {len(ihlal)} ihlal:")
         for s in ihlal:
@@ -309,7 +365,8 @@ def main():
 
     print(f"✅ Deneme vaadi tek kapıdan: `{KAPI}` = uygunluk ∧ ücretsizlik · "
           f"{len(swiftler)} .swift tarandı, kapısız okuma 0 · "
-          f"cümle kurucu süreyi TÜRETİYOR · copy EN+TR 3/3 ifşa")
+          f"cümle kurucu süreyi TÜRETİYOR · copy EN+TR 3/3 ifşa · "
+          f"yenileme cümlesi YALNIZ abonelik sekmesinde")
     return 0
 
 

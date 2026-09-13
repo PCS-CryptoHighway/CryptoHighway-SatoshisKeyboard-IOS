@@ -2456,6 +2456,7 @@
    kural şeridin de TR olmasını gerektirir. Ayrıca F3.1 "TÜM compliance
    metni [Ç]" der: Apple 3.1.2 dipnotun ANLAŞILMASINI ister. */
 "purchase.legal.autorenew" = "Aylık otomatik yenilenir. Ayarlar'dan iptal edilir. Sanal içerik — gerçek dünyada değeri yoktur.";
+"purchase.legal.onetime" = "Tek seferlik alım — abonelik yok, yenileme yok. Sanal içerik — gerçek dünyada değeri yoktur.";
 "purchase.legal.terms" = "Kullanım Koşulları";
 "purchase.legal.privacy" = "Gizlilik Politikası";
 "purchase.orders.people.bushido" = "Still Hand";

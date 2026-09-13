@@ -1,0 +1,36 @@
+YENİLEME CÜMLESİ YALNIZ ABONELİK SEKMESİNDE — KARNE · 2026-09-13
+nöbet : tools/storekit/deneme_vaadi_kapisi_guard.py
+─────────────────────────────────────────────────────────────────────
+M0    mutasyonsuz taban                        bekle=YESIL    sonuc=YESIL    TUTTU
+M1    nöbet koştu                              bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-① yenileme cümlesi sekmeden bağımsız basılamaz
+      kırılan: ✕ `purchase.legal.autorenew` sekmeden BAĞIMSIZ basılıyor — tüketilir ürün (Gold/Packs) satın alan oyuncuya 'aylık otomatik yenilenir' denir; aldığı şe
+M2    nöbet koştu                              bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-② tüketilir dalın kendi cümlesi VAR olmalı
+      kırılan: ✕ `purchase.legal.onetime` ekranda yok — tüketilir sekmelerin hukuk dipnotu ya boş kalır ya yenileme cümlesine düşer.
+M3    nöbet koştu                              bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-④ tek-sefer cümlesinin EN karşılığı olmalı
+      kırılan: ✕ `purchase.legal.onetime` EN karşılığı YOK.
+M4    nöbet koştu                              bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-④ tek-sefer cümlesinin TR karşılığı olmalı
+      kırılan: ✕ `purchase.legal.onetime` TR karşılığı YOK.
+M5    nöbet koştu                              bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-④ tek seferlik alım YENİLENMEZ (EN)
+      kırılan: ✕ `purchase.legal.onetime` EN değeri yenileme sözü taşıyor — tek seferlik alım yenilenmez.
+M6    nöbet koştu                              bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : YASA-④ tek seferlik alım YENİLENMEZ (TR)
+      kırılan: ✕ `purchase.legal.onetime` TR değeri yenileme sözü taşıyor — tek seferlik alım yenilenmez.
+M7    nöbet koştu                              bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : VAKUM: çapa kaybolursa yasa SUSMAZ
+      kırılan: ✕ VAKUM: `purchase.legal.autorenew` çapası `CryptoHighway/View/Main/Purchase/PurchaseScreen.swift`da hiç yok — yasa kör.
+K1    nöbet koştu                              bekle=YESIL    sonuc=YESIL    TUTTU
+      kural : KONTROL: yorum yasayı kırmaz
+      kırılan: —
+K2    nöbet koştu                              bekle=YESIL    sonuc=YESIL    TUTTU
+      kural : KONTROL: yenileme sözü içermeyen düzenleme serbest
+      kırılan: —
+─────────────────────────────────────────────────────────────────────
+TUTTU    : 10/10
+KACIRDI  : 0
+ESLESMEDI: 0
+KOSMADI  : 0

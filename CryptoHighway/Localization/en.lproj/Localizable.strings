@@ -2520,6 +2520,7 @@
    kural şeridin de TR olmasını gerektirir. Ayrıca F3.1 "TÜM compliance
    metni [Ç]" der: Apple 3.1.2 dipnotun ANLAŞILMASINI ister. */
 "purchase.legal.autorenew" = "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.";
+"purchase.legal.onetime" = "One-time purchase — no subscription, no renewal. Virtual items, no real-world value.";
 "purchase.legal.terms" = "Terms of Use";
 "purchase.legal.privacy" = "Privacy Policy";
 "purchase.orders.people.bushido" = "the Still Hand";
