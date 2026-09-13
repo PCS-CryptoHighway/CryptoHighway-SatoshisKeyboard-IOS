@@ -6,6 +6,7 @@
 //
 
 import Combine
+import QuartzCore
 import FirebaseAuth
 import Foundation
 
@@ -91,6 +92,16 @@ final class UserViewModel: ObservableObject {
     private var walletRefreshCancellable: AnyCancellable?
 
     init() {
+
+        // ── YAYIN İZİ (2026-09-13) ──────────────────────────────────────
+        // Takılmanın adresini bir EKRAN genişliğinden bir YAYINCI
+        // genişliğine indirir. Prod ölçümü: takılmanın %78'i `tab.main·diger`
+        // adlı İSİMSİZ kovada; isimsiz kova adres değil ALARMDIR.
+        // Maliyet: tek `CFTimeInterval` yazımı (sözlük/kilit/ayırma yok).
+        // Gerekçenin tamamı `Extensions&Enums/YayinIzi.swift` başlığında.
+        objectWillChange
+            .sink { YayinIzi.userVM = CACurrentMediaTime() }
+            .store(in: &cancellables)
         // İLK-KAZANIR kayıt (bkz. `shared` başlığı). `Self.shared == nil`
         // koşulu iki hâli birden karşılar: hiç kayıt yapılmamış olması ve
         // kaydedilen örneğin ölmüş olması (`weak` boşalır).

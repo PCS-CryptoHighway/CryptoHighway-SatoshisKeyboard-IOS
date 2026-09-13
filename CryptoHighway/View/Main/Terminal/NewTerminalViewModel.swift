@@ -6,6 +6,7 @@
 //
 
 import Combine
+import QuartzCore
 import SwiftUI
 
 @MainActor
@@ -47,6 +48,15 @@ class NewTerminalViewModel: ObservableObject {
 
     // MARK: - Initialization & Timer
     init() {
+        // ── YAYIN İZİ (2026-09-13) ──────────────────────────────────────
+        // Takılmanın adresini bir EKRAN genişliğinden bir YAYINCI
+        // genişliğine indirir. Prod ölçümü: takılmanın %78'i `tab.main·diger`
+        // adlı İSİMSİZ kovada; isimsiz kova adres değil ALARMDIR.
+        // Maliyet: tek `CFTimeInterval` yazımı (sözlük/kilit/ayırma yok).
+        // Gerekçenin tamamı `Extensions&Enums/YayinIzi.swift` başlığında.
+        objectWillChange
+            .sink { YayinIzi.terminalVM = CACurrentMediaTime() }
+            .store(in: &cancellables)
         // init'te timer başlatmıyoruz, view onAppear'da başlatacak
     }
 

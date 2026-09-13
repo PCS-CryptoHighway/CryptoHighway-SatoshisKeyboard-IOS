@@ -293,8 +293,28 @@ final class FPSMonitor: ObservableObject {
                 //   "kaynak PriceStore mu" sorusu TAHMİNLE değil SAYIYLA
                 //   cevaplanır. Eşik bir kare (~8,3 ms) değil, iki kare
                 //   payıyla 20 ms: yayın→çizim aynı kareye düşmeyebilir.
+                // 🔴 VE `·diger` KOVASI DA AÇILDI (2026-09-13, ikinci tur).
+                // Yukarıdaki ayrım bir hipotezi sınadı ve CEVAP VERDİ:
+                // prod ölçümünde `·fiyat` takılmanın yalnız **%2,2**'siydi
+                // (110 ms / 4962 ms) ⇒ `PriceStore` AKLANDI. Ama `%78`i
+                // `·diger` adlı İSİMSİZ kovada kaldı — ve isimsiz bir kova,
+                // tam da `hnA`nın bir zamanlar `tab.main` deyip "zaten
+                // bildiğimiz şeyi" söylemesi gibi, adres DEĞİL alarmdır.
+                //
+                // ⇒ Terminal kökünün gözlediği yayıncılar artık kendi son
+                //   yayın anlarını damgalıyor (`YayinIzi`); adres o damgadan
+                //   okunuyor. Hiçbiri pencerede değilse `·diger` KALIR ve bu
+                //   da bilgidir: kaynak gözlenen yayıncılar değildir.
                 let fiyatYakin = (l.timestamp - PriceStore.shared.sonYayinAt) < 0.020
-                let adres = suAnkiEkran + (fiyatYakin ? "·fiyat" : "·diger")
+                let ek: String
+                if fiyatYakin {
+                    ek = "·fiyat"
+                } else if let yayinci = YayinIzi.enYakin(l.timestamp) {
+                    ek = "·" + yayinci
+                } else {
+                    ek = "·diger"
+                }
+                let adres = suAnkiEkran + ek
                 hitchNeredeMs[adres, default: 0] += ms
                 hitchNeredeSay[adres, default: 0] += 1
             }
