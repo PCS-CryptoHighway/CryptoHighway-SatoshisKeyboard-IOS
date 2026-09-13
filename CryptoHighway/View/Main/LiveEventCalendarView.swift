@@ -317,18 +317,48 @@ struct LiveEventCalendarView: View {
         }
     }
 
+    /// 🔴 BU CÜMLELER HAM İNGİLİZCEYDİ (2026-09-13, `karne/probe/events.png`).
+    ///    Ekranın geri kalanı `AppLocale.t` kullanıyor; yalnız zaman satırı
+    ///    kodun içinde "Ends " + "in 5d 15h" diye kuruluyordu. TR oyuncu
+    ///    başlıkları Türkçe, zamanı İngilizce okuyordu.
+    ///    ⚠ Cümle PARÇA PARÇA birleştirilmiyor: "Ends" + "in …" iki dilde
+    ///      aynı sıraya gelmez (TR'de "… sonra biter"). Kalıp TEK anahtarda.
     private func countdownText(_ event: EventSummaryDTO) -> String {
         if event.status == "ACTIVE" {
-            return "Ends " + relative(event.endsAt)
-        } else if event.status == "SCHEDULED" {
-            return "Starts " + relative(event.startsAt)
+            guard let kalan = TimeWindow.secondsRemaining(iso: event.endsAt) else {
+                return AppLocale.t("events.cal.ended")
+            }
+            return kalan <= 0
+                ? AppLocale.t("events.cal.endsNow")
+                : AppLocale.t("events.cal.endsIn", TimeWindow.ledger(kalan))
         }
-        return "Ended"
+        if event.status == "SCHEDULED" {
+            guard let kalan = TimeWindow.secondsRemaining(iso: event.startsAt) else {
+                return AppLocale.t("events.cal.ended")
+            }
+            return kalan <= 0
+                ? AppLocale.t("events.cal.startsNow")
+                : AppLocale.t("events.cal.startsIn", TimeWindow.ledger(kalan))
+        }
+        // 🔴 "Ended" TEK BAŞINA AYIRT ETMİYORDU: RECENT rafında üç satır da
+        //    aynı adı ve aynı tek kelimeyi taşıyordu (haftalık tekrar eden
+        //    etkinlikler). Tarih ZATEN elimizde (`endsAt`); söylenmiyordu.
+        //    Tarih çözülemezse tek kelimeye düşülür — uydurma tarih yazılmaz.
+        if let gun = bitisGunu(event.endsAt) {
+            return AppLocale.t("events.cal.endedOn", gun)
+        }
+        return AppLocale.t("events.cal.ended")
     }
 
-    private func relative(_ iso: String) -> String {
-        guard let secs = TimeWindow.secondsRemaining(iso: iso) else { return "" }
-        if secs <= 0 { return "now" }
-        return "in \(TimeWindow.ledger(secs))"
+    /// ISO-8601 → yüzeyin dilinde kısa tarih ("Sep 6" / "6 Eyl").
+    private func bitisGunu(_ iso: String) -> String? {
+        let kesirli = ISO8601DateFormatter()
+        kesirli.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        guard let tarih = kesirli.date(from: iso)
+                ?? ISO8601DateFormatter().date(from: iso) else { return nil }
+        let bicim = DateFormatter()
+        bicim.locale = LanguageManager.shared.locale
+        bicim.setLocalizedDateFormatFromTemplate("MMMd")
+        return bicim.string(from: tarih)
     }
 }

@@ -3050,6 +3050,12 @@
 "events.cal.liveNow" = "ŞİMDİ CANLI";
 "events.cal.startingSoon" = "YAKINDA BAŞLIYOR";
 "events.cal.recent" = "GEÇMİŞ";
+"events.cal.endsIn" = "%@ sonra biter";
+"events.cal.startsIn" = "%@ sonra başlar";
+"events.cal.endsNow" = "Şimdi bitiyor";
+"events.cal.startsNow" = "Şimdi başlıyor";
+"events.cal.endedOn" = "%@ tarihinde bitti";
+"events.cal.ended" = "Bitti";
 /* 🔴 BEŞ REKLAM CÜMLESİ VAR OLMAYAN BEŞ MEKANİĞİ ADLANDIRIYORDU
    (indeks:3.8b, 2026-09-09). EN tablosundaki ölçümün aynısı; anahtar
    kümesi iki dilde simetrik kalır (Y4). Eski varyantlar (geri gelmesin):

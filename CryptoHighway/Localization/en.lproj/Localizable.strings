@@ -3113,6 +3113,12 @@
 "events.cal.liveNow" = "LIVE NOW";
 "events.cal.startingSoon" = "STARTING SOON";
 "events.cal.recent" = "RECENT";
+"events.cal.endsIn" = "Ends in %@";
+"events.cal.startsIn" = "Starts in %@";
+"events.cal.endsNow" = "Ends now";
+"events.cal.startsNow" = "Starts now";
+"events.cal.endedOn" = "Ended %@";
+"events.cal.ended" = "Ended";
 /* 🔴 BEŞ REKLAM CÜMLESİ VAR OLMAYAN BEŞ MEKANİĞİ ADLANDIRIYORDU
    (indeks:3.8b, 2026-09-09). Ölçüm: sunucu `daily_wheel` için SABİT 200
    Gold veriyor ve ödül dosyasında tek bir rastgeleci yok — çevrilecek
