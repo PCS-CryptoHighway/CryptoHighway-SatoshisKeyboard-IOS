@@ -1,0 +1,26 @@
+//
+//  TipografiFiksturu.swift.ornek — VAKUM ÇIPASI (2026-09-14)
+//
+//  🔴 BİLEREK BOZUK, DERLENMEZ.
+//  `tipografi_alfabesi_guard`ın GERÇEKTEN okuduğunu kanıtlar:
+//   · kanonda olmayan bir punto (`normalize(99)`)
+//   · düz `.system` ile yazılmış bir METİN (marka sesi DEĞİL)
+//  İkisi de sayımda görünmezse tarama kördür ve "41 değer" bir ölçüm değil
+//  bir dilektir.
+//
+//  ⚠ `.ornek` uzantısı KASITLI: Xcode hedefine girmez ama ağacın İÇİNDE
+//    durur — temizlik onu silmez (hüküm 21.140).
+//
+
+import SwiftUI
+
+struct TipografiFiksturu: View {
+    var body: some View {
+        VStack {
+            Text("cipa-punto")
+                .font(.inter(normalize(99)))
+            Text("cipa-duz-system-metin")
+                .font(.system(size: normalize(99), weight: .regular))
+        }
+    }
+}
