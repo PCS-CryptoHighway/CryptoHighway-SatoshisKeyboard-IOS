@@ -2837,6 +2837,8 @@
 "settings.graphics.fx.ambient.detail" = "Sürekli animasyonlu arka plan katmanları";
 "settings.graphics.fx.celebrations" = "Kutlamalar";
 "settings.graphics.fx.celebrations.detail" = "Kilometre taşı törenleri ve başarım patlamaları";
+"settings.graphics.fx.motion" = "Varış hareketi";
+"settings.graphics.fx.motion.detail" = "Basamaklar yerine oturur, satırlar sırayla gelir, sayaçlar geçiş yapar. Kapalıyken her şey anında belirir — hiçbir bilgi gizlenmez, yalnız hareket durur.";
 "settings.graphics.intensity" = "Efekt Şiddeti";
 "settings.graphics.intensity.detail" = "Parlama zirveleri, parıltı yarıçapları, sarsıntı mesafesi ve darbe ağırlığı için ana çarpan. %100 ayarlanmış taban; %130 Ultra artışıdır.";
 "settings.graphics.footer" = "Kare hızı sınırı ve render ölçeği sürekli çalışan ortam katmanlarını yönetir. Tek atışlık kutlamalar, arayüz geçişleri ve jestler sistem tarafından zamanlanır ve daima tepkisel kalır.";

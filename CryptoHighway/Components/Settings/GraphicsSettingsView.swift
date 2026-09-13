@@ -30,6 +30,9 @@ struct GraphicsSettingsView: View {
     @AppStorage(EffectsSettings.kSlash) private var fxSlash: Bool = true
     @AppStorage(EffectsSettings.kAmbient) private var fxAmbient: Bool = true
     @AppStorage(EffectsSettings.kCelebrations) private var fxCelebrations: Bool = true
+    /// 🔴 VARIŞ HAREKETİ (2026-09-14, Reader talebi). Sekiz efekt ailesinin
+    /// hepsinin düğmesi vardı, `RDLMotion` ailesinin YOKTU.
+    @AppStorage(EffectsSettings.kMotion) private var fxMotion: Bool = true
     @AppStorage(EffectsSettings.kIntensity) private var fxIntensity: Double = 1.0
     @AppStorage(EffectsSettings.kMaxFPS) private var fxMaxFPS: Int = 0
     @AppStorage(EffectsSettings.kRenderScale) private var fxRenderScale: Double = 1.0
@@ -390,6 +393,9 @@ struct GraphicsSettingsView: View {
                 Settings.SettingsDivider()
                 effectToggleRow(icon: "party.popper.fill", title: AppLocale.t("settings.graphics.fx.celebrations"),
                                 detail: AppLocale.t("settings.graphics.fx.celebrations.detail"), isOn: $fxCelebrations)
+                Settings.SettingsDivider()
+                effectToggleRow(icon: "arrow.down.to.line", title: AppLocale.t("settings.graphics.fx.motion"),
+                                detail: AppLocale.t("settings.graphics.fx.motion.detail"), isOn: $fxMotion)
 
                 Settings.SettingsDivider()
 

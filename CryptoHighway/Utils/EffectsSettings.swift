@@ -205,6 +205,9 @@ enum EffectsSettings {
     static let kMaxFPS       = "fx.maxFPS"       // Int: 0 = native, 60, 30
     static let kRenderScale  = "fx.renderScale"  // Double: 1.0 / 0.75 / 0.5
     static let kFPSCounter   = "fx.fpsCounter"   // Bool: default KAPALI (tanı HUD'u)
+    /// Bool: default AÇIK. Varış/oturma hareketleri (RDLMotion) — kapatınca
+    /// her şey ANINDA olur, hiçbir bilgi kaybolmaz.
+    static let kMotion       = "fx.motion"
 
     /// Set edilmemişse default TRUE (mevcut davranış = hepsi açık).
     private static func flag(_ key: String) -> Bool {
@@ -222,6 +225,23 @@ enum EffectsSettings {
     static var slashOn: Bool        { flag(kSlash) }
     static var ambientOn: Bool      { flag(kAmbient) }
     static var celebrationsOn: Bool { flag(kCelebrations) }
+
+    /// Varış/oturma hareketi — `RDLMotion`un TEK düğmesi (2026-09-14, Reader
+    /// talebi: *"kapatma düğmesi olsun"*).
+    ///
+    /// 🔴 NİYE VARDI BİR BOŞLUK: sekiz efekt ailesinin (pops · flashes ·
+    /// shake · glow · slash · ambient · celebrations) HEPSİNİN düğmesi vardı;
+    /// `RDLMotion` ile gelen varış/oturma ailesinin YOKTU. Düğmesiz gönderilen
+    /// bir efekt, oyuncunun reddedemediği bir efekttir.
+    ///
+    /// ⚠ PRESET'E DAHİL DEĞİL — emsal `fpsCounterOn`un gerekçesi: kalite
+    ///   merdiveni bir MALİYET eksenidir (GPU/CPU), bu ise bir TERCİH ekseni.
+    ///   Kimi oyuncu güçlü telefonda da kıpırdayan arayüz istemez. Maliyet
+    ///   tarafı zaten `FrameRatePump.iste`de üç kapıyla korunuyor.
+    ///
+    /// ⚠ SİSTEM AYARINDAN AYRIDIR: iOS'un "Hareketi Azalt"ı ayrı bir kapı
+    ///   (`RDLMotion.honest`); bu, oyunun KENDİ düğmesi.
+    static var motionOn: Bool       { flag(kMotion) }
 
     /// Yoğunluk çarpanı — set edilmemişse 1.0 (tam).
     static var intensity: Double {

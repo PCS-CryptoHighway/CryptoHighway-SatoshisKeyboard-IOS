@@ -2900,6 +2900,8 @@
 "settings.graphics.fx.ambient.detail" = "Continuously animated background layers";
 "settings.graphics.fx.celebrations" = "Celebrations";
 "settings.graphics.fx.celebrations.detail" = "Milestone ceremonies and achievement bursts";
+"settings.graphics.fx.motion" = "Arrival motion";
+"settings.graphics.fx.motion.detail" = "Steps land, rows arrive in sequence, counters transition. Off = everything appears instantly — nothing is hidden, only the movement stops.";
 "settings.graphics.intensity" = "Effect Intensity";
 "settings.graphics.intensity.detail" = "Master multiplier for flash peaks, glow radii, shake travel and slash weight. 100% is the tuned baseline; 130% is the Ultra boost.";
 "settings.graphics.footer" = "Frame rate limit and render scale govern continuously-running ambient layers. One-shot celebrations, UI transitions and gestures are scheduled by the system and always stay responsive.";

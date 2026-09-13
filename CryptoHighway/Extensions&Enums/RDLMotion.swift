@@ -82,11 +82,24 @@ enum RDLMotion {
     @MainActor
     @discardableResult
     static func akici<R>(_ animation: Animation?, _ govde: () -> R) -> R {
+        // 🔴 OYUNCU HAREKETİ KAPATTIYSA POMPA DA İSTENMEZ (2026-09-14).
+        //    Kapalı hareket için 120 Hz istemek, kimsenin görmeyeceği kareler
+        //    için pil yakmaktır. Kapı ANİMASYONDAN ÖNCE gelir.
+        guard EffectsSettings.motionOn else { return withAnimation(nil, govde) }
         FrameRatePump.iste(0.45)
         return withAnimation(honest(animation), govde)
     }
 
+    /// TEK KAPI — üç sorunun sırası ÖNEMLİ:
+    ///   ① oyuncunun kendi düğmesi (`fx.motion`) → kapalıysa hareket YOK
+    ///   ② sistem "Hareketi Azalt" + yol alan hareket → kısa çapraz geçiş
+    ///   ③ aksi hâlde istenen hareket
+    ///
+    /// ⚠ ① ÖNCE gelir çünkü oyuncunun AÇIK tercihi, sistemin genel ayarından
+    ///   daha spesifiktir. `nil` döndürmek "anında" demektir — bilgi kaybı
+    ///   YOKTUR, yalnız geçiş yoktur.
     static func honest(_ animation: Animation?, travel: Bool = true) -> Animation? {
+        guard EffectsSettings.motionOn else { return nil }
         guard travel, UIAccessibility.isReduceMotionEnabled else { return animation }
         return .easeInOut(duration: 0.12)
     }
