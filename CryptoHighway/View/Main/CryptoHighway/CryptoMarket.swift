@@ -60,9 +60,13 @@ struct CryptoMarket: View {
     @State private var searchText: String = ""
     @State private var searchSelection: Int = 0
     @State private var showIntervals: Bool = false
-    @State private var selectedIntervals: Set<String> = [
-        "1s", "1m", "3m", "5m", "30m", "1h",
-    ]
+    // 🔴 İKİZ EKRAN KURALI (2026-09-15). `MarketScreenViewModel`deki aynı
+    //    kusurun birebir ikizi burada da duruyordu: `3m` · `5m` · `30m`
+    //    sunucuda KARŞILIKSIZ. Bugün ZARARSIZ — iki kullanım yeri de yorum
+    //    satırında ve `CryptoMarket` gezinme grafiğinde yok — ama ekran bir
+    //    gün diriltilirse (Market bu turda tam öyle dirildi) yalan geri gelir.
+    //    Tek yerde kapatılan kusur ikizinde yaşar; bu yüzden ŞİMDİ kapandı.
+    @State private var selectedIntervals: Set<String> = MarketIntervals.varsayilan
     @State private var orderPlacedSheet: Bool = false
     @State private var limitInput: String = ""
     @State private var marginUsdInput: String = ""

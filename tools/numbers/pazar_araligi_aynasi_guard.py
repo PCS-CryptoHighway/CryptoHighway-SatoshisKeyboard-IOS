@@ -63,6 +63,9 @@ TUKETICILER = [
     KOK / "CryptoHighway/Components/CryptoMarket/IntervalsSheet.swift",
     KOK / "CryptoHighway/View/Main/Market/MarketScreenViewModel.swift",
     KOK / "CryptoHighway/NewComponents/Crypto/TimeSelect.swift",
+    # ⚠ İKİZ — ulaşılamaz ama ölçüldü ve kapatıldı (2026-09-15). Listeye
+    #   ALINDI ki ekran bir gün diriltilirse kusur onunla birlikte dirilmesin.
+    KOK / "CryptoHighway/View/Main/CryptoHighway/CryptoMarket.swift",
 ]
 
 BLOK_YORUM = re.compile(r"/\*[\s\S]*?\*/")
