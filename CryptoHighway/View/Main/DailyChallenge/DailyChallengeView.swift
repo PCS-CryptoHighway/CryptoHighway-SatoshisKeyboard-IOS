@@ -256,7 +256,16 @@ struct DailyChallengeView: View {
         }
         .padding(normalize(14))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .holoFrame(accent: .orange, label: "OP-\(modifier.id.prefix(4))")
+        // 🔴 HAM KİMLİK EKRANDAYDI (2026-09-13, `karne/probe/daily.png`).
+        //    Etiket `OP-DOUB` yazıyordu: `modifier.id`in ilk dört harfi.
+        //    Kartın içindeki gerçek ad "Above the Line" — yani köşedeki damga
+        //    ne oyuncunun okuyabileceği bir şey ne de o adla ilgili.
+        //    Komşu çerçeveler kelime taşıyor (PROGRESS · TIMER · THIS WEEK ·
+        //    RULES); tek aykırı buydu.
+        //    ⚠ YENİ KELİME İCAT EDİLMEDİ: `daily.op.short` ZATEN var, zaten
+        //      çevrili ve kardeş kart (`DailyChallengeActivityCard`) onu
+        //      kullanıyor — "DAILY OP" / "GÜNLÜK OP".
+        .holoFrame(accent: .orange, label: AppLocale.t("daily.op.short"))
     }
 
     // MARK: - Progress + Claim Card (Phase 2)
