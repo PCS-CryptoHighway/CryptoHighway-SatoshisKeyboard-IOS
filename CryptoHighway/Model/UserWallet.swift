@@ -173,11 +173,60 @@ struct UserWallet: Decodable, Identifiable {
     /// ⚠ `havuz` parametresi olarak "SIGNAL" geçmek ANLAMSIZDIR — sunucunun
     /// `MemoryCorePool` kümesinde SIGNAL yok, dönüş daima `nil`.
     private func dagitimPayi(_ havuz: String) -> Double? {
+        dagitimYuzdesi(havuz).map { Double($0) / 100.0 }
+    }
+
+    /// Aynı kuralın TAM SAYI hâli — Decimal aritmetiği için.
+    ///
+    /// 🔴 İKİ YERE YAZILMADI: `dagitimPayi` artık BUNU okuyor. Kuralı iki
+    ///    yere yazmak, birini değiştirip ötekini unutmanın davetidir.
+    private func dagitimYuzdesi(_ havuz: String) -> Int? {
         guard let dagitimlar = distributions else { return nil }
         let oyunHavuzlari = dagitimlar.filter { $0.pool == "MARKET" || $0.pool == "SIGNAL" }
         guard oyunHavuzlari.reduce(0, { $0 + $1.percentage }) > 0 else { return nil }
         guard let d = oyunHavuzlari.first(where: { $0.pool == havuz }) else { return nil }
-        return Double(d.percentage) / 100.0
+        return d.percentage
+    }
+
+    // ══ DECIMAL PAYLAŞTIRMA — PARÇALAR BÜTÜNÜ AŞAMAZ ════════════════════
+    //
+    // 🔴 ÖLÇÜLEN KUSUR (2026-09-13, `karne/probe/wallet.png`):
+    //
+    //     ActivityTerminal  4,067,990,958,340,273.00
+    //     ReaderSignals     3,661,191,862,506,246.00   ← gerçek ...245,70
+    //     CryptoMarket        406,799,095,834,027.30
+    //     ─────────────────────────────────────────
+    //     parçalar          4,067,990,958,340,273.30   ← bütünden 0,30 FAZLA
+    //
+    // Sebep: paylaştırma `Double` ile yapılıyordu. `Double`ın çözünürlüğü
+    // 4,5 katrilyonun üstünde 0,5'e çıkar ⇒ %90 satırı YUKARI yuvarlandı ve
+    // hata OYUNCUNUN LEHİNE oldu. Yasa bunu ayrıca yasaklar.
+    //
+    // ⚠ BU DOSYANIN KENDİ YASASI ZATEN YAZILIYDI (2026-09-10, yukarıda):
+    //   *"iki şerit bakiyeyi PAYLAŞTIRIR, ondan bağımsız hesaplanmaz."*
+    //   Yazılıydı ama İKİ ÇARPMAYLA uygulanıyordu; iki çarpımın toplamı
+    //   yuvarlama altında bütünü vermez. Aritmetik değil YAPI gerekiyordu:
+    //   **biri hesaplanır, öteki KALANDIR.**
+
+    /// Bakiye — kayıpsız. Sunucu zaten ondalık DİZE gönderiyor.
+    var totalBalanceDecimal: Decimal {
+        Decimal(string: p1xBalance, locale: Locale(identifier: "en_US_POSIX")) ?? 0
+    }
+
+    /// MARKET havuzu — AŞAĞI yuvarlanır (gösterim gerçeğin üstüne çıkamaz).
+    var marketPoolAllocationDecimal: Decimal {
+        guard isBarbellActive else { return 0 }
+        let yuzde = min(max(dagitimYuzdesi("MARKET") ?? 10, 0), 100)
+        var ham = totalBalanceDecimal * Decimal(yuzde) / 100
+        var sonuc = Decimal()
+        NSDecimalRound(&sonuc, &ham, 2, .down)
+        return sonuc
+    }
+
+    /// SIGNAL havuzu — HESAPLANMAZ, ÇIKARILIR. İki şerit her ölçekte
+    /// toplamı verir; bu bir aritmetik tercih değil YAPISAL bir garantidir.
+    var signalPoolAllocationDecimal: Decimal {
+        totalBalanceDecimal - marketPoolAllocationDecimal
     }
 
     /// Manuel (MARKET) işlemler için harcanabilir tavan.

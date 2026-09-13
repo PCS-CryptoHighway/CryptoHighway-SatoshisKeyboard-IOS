@@ -83,6 +83,19 @@ enum TrueScale {
         return moneyFormatter.string(from: NSNumber(value: v)) ?? String(format: "%.2f", v)
     }
 
+    /// `Decimal` değer → "12.34". **DOUBLE'A UĞRAMAZ.**
+    ///
+    /// 🔴 NİYE VAR (2026-09-13, `karne/probe/wallet.png`): cüzdanın havuz
+    ///    şeritleri `Double` üzerinden hesaplanıyordu. `Double`ın çözünürlüğü
+    ///    4,5 katrilyonun üstünde 0,5'e çıkar; 4.067.990.958.340.273'ün
+    ///    %90'ı gerçekte ...245,70 iken ekranda ...246,00 çıkıyordu. Parçalar
+    ///    bütünü 0,30 AŞIYORDU ve hata OYUNCUNUN LEHİNEYDİ — yasa bunu ayrıca
+    ///    yasaklar ("hiçbir yuvarlama oyuncunun lehine olamaz").
+    static func exactMoney(_ d: Decimal) -> String {
+        moneyFormatter.string(from: NSDecimalNumber(decimal: d))
+            ?? NSDecimalNumber(decimal: d).stringValue
+    }
+
     /// Backend Decimal string'i (örn. "12.340000000000002") → "12.34".
     /// Ham `String(num)` sızıntısına karşı tek savunma hattı.
     static func exactMoney(_ s: String?) -> String {

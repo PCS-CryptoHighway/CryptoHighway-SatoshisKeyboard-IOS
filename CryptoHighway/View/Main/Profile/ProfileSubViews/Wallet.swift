@@ -120,9 +120,24 @@ struct Wallet: View {
         userVM.wallet?.totalBalanceDouble ?? 0
     }
 
-    /// Terminal (Signal) pool — uses distribution-based allocation
-    private var terminalBalance: Double {
-        userVM.wallet?.signalPoolAllocation ?? totalBalance
+    // ══ GÖSTERİM DEĞERLERİ — DECIMAL, DOUBLE DEĞİL ══════════════════════
+    // 🔴 `karne/probe/wallet.png` (2026-09-13): üç kart yan yana duruyordu ve
+    //    parçalar bütünü 0,30 AŞIYORDU. Sebep `Double` paylaştırmaydı; ayrıntı
+    //    ve yapısal çözüm `UserWallet.marketPoolAllocationDecimal` künyesinde.
+    //    Ekranda yan yana duran üç sayı TOPLANIR; toplanan sayılar Double'dan
+    //    geçemez.
+    private var toplamGosterim: Decimal {
+        userVM.wallet?.totalBalanceDecimal ?? 0
+    }
+
+    /// ReaderSignals şeridi — bakiyenin KALANI (bkz. modeldeki yapısal not).
+    private var sinyalGosterim: Decimal {
+        userVM.wallet?.signalPoolAllocationDecimal ?? toplamGosterim
+    }
+
+    /// CryptoMarket şeridi — aşağı yuvarlanmış pay.
+    private var pazarGosterim: Decimal {
+        userVM.wallet?.marketPoolAllocationDecimal ?? 0
     }
 
     /// Crypto (Market) pool — uses distribution-based allocation
@@ -225,7 +240,7 @@ struct Wallet: View {
                         // Category Cards
                         categoryCard(
                             title: "ActivityTerminal",
-                            balance: totalBalance,
+                            balance: toplamGosterim,
                             // i18n:[K] — ÜÇ KANONİK AD ve bir artı işareti;
                             // çevrilecek kelime yok (glossary_naming).
                             subtitle: "ReaderSignals + CryptoMarket + Item"
@@ -234,7 +249,7 @@ struct Wallet: View {
 
                         categoryCard(
                             title: "ReaderSignals",
-                            balance: terminalBalance,
+                            balance: sinyalGosterim,
                             // Etiket ŞERİTLE aynı kaynaktan (2026-09-10, ÇÜRÜK-1): elle "90"
                             // yazmak MARKET=%30 tablosunda 700'ün üstüne "90%" basardı.
                             subtitle: percentLabel(userVM.wallet?.signalPayYuzde ?? (isBarbellOn ? 90 : 100))
@@ -512,7 +527,7 @@ struct Wallet: View {
                         size: normalize(34),
                         font: .inter(normalize(34), weight: .black)
                     )
-                    Text(formattedPrice(totalBalance))
+                    Text(TrueScale.exactMoney(toplamGosterim))
                         .contentTransition(.numericText())
                 }
                 .font(.inter(normalize(34), weight: .black))
@@ -523,7 +538,7 @@ struct Wallet: View {
                 // kenarlarına sıfır padding ile dayanıyordu; minimum yatay
                 // nefes garantisi (minimumScaleFactor zaten mevcut).
                 .padding(.horizontal, normalizeWidth(16))
-                .p1xVoiceGroup(formattedPrice(totalBalance))
+                .p1xVoiceGroup(TrueScale.exactMoney(toplamGosterim))
 
                 // 🔴 PK-compliance-11 — Apple 3.1.5(a): BAKİYE İŞARETSİZDİ.
                 //
@@ -586,7 +601,7 @@ struct Wallet: View {
 
     private func categoryCard(
         title: String,
-        balance: Double,
+        balance: Decimal,
         subtitle: String
     ) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -611,14 +626,14 @@ struct Wallet: View {
                     size: normalize(28),
                     font: .system(size: normalize(28), weight: .bold, design: .monospaced)
                 )
-                Text(formattedPrice(balance))
+                Text(TrueScale.exactMoney(balance))
                     .font(.system(size: normalize(28), weight: .bold, design: .monospaced))
                     .contentTransition(.numericText())
             }
             .foregroundStyle(.colorTextDark)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .p1xVoiceGroup(formattedPrice(balance))
+            .p1xVoiceGroup(TrueScale.exactMoney(balance))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, normalizeWidth(16))
@@ -794,14 +809,14 @@ struct Wallet: View {
                     size: normalize(28),
                     font: .system(size: normalize(28), weight: .bold, design: .monospaced)
                 )
-                Text(formattedPrice(cryptoBalance))
+                Text(TrueScale.exactMoney(pazarGosterim))
                     .font(.system(size: normalize(28), weight: .bold, design: .monospaced))
                     .contentTransition(.numericText())
             }
             .foregroundStyle(.colorTextDark)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
-            .p1xVoiceGroup(formattedPrice(cryptoBalance))
+            .p1xVoiceGroup(TrueScale.exactMoney(pazarGosterim))
 
             // uPNL mini bar if positions exist
             if hasPositions {
