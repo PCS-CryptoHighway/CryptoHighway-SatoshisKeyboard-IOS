@@ -35,6 +35,7 @@ struct FavoritesCoinsAndSearch: View {
 
         HStack {
             Button {
+                hapticFeedback()   // üç duyu: göz + parmak (Market dirilişi, 2026-09-14)
                 //MARK: Favorite Action
                 favoritesVM.toggleFavorite(coin: "\(selectedSymbol)")
             } label: {
@@ -63,6 +64,7 @@ struct FavoritesCoinsAndSearch: View {
             Spacer()
 
             Button {
+                hapticFeedback()   // üç duyu: göz + parmak (Market dirilişi, 2026-09-14)
                 //MARK: Search Action
                 action()
             } label: {

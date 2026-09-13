@@ -1,28 +1,12 @@
 //
-//  🗄 ÖLÜ YÜZEY MÜHÜRÜ (SearchAndFavoritesSheet, 2026-09-08 · PK-surec-15 turu) — bu sheet
-//  yalnız `Market.swift`ten ve kendi `#Preview`ından doğuyor. `Market.swift`
-//  2026-08-14'te ÖLÜ ilan edildi (üretimde sıfır çağrı, rota yok), yani
-//  `SearchAndFavoritesSheet` bugüne kadar **ölü bir ebeveyn sayesinde CANLI sayılıyordu**.
+//  SearchAndFavoritesSheet.swift · CryptoHighway
 //
-//  🔴 KUSUR NÖBETTEYDİ, KODDA DEĞİL: `muhur_envanter_guard` "bir dış dosyada
-//  geçiyorsa CANLI" diyordu ve o dış dosyanın kendisinin ölü olup olmadığına
-//  bakmıyordu. Canlılık GEÇİŞLİ DEĞİLDİR ([[feedback_var_olmak_anlamli_degil]]).
-//  Aynı turda `#Preview` de kullanım sayılmaz oldu — önizleme derleyiciye
-//  görünür, OYUNCUYA görünmez; zaten `Market.swift`i ölü ilan eden ÖLÇÜT
-//  buydu (PK-surec-15: *"yalnız kendi #Preview'larından doğuyor"*).
+//  ✅ CANLI (2026-09-14) — `Market` ekranıyla birlikte gezinme grafiğine
+//  girdi. Tarihçe DURUM.md 21.124'te.
 //
-//  SİLİNMEDİ: Market ekranı bir gün rota kazanırsa bu sheet'ler onunla
-//  birlikte döner. DİRİLME ŞARTI: `MainFlowRouter`a `case market` rotası
-//  eklenmesi — o gün bu mühür kaldırılır ve yüzey kendi dil/uyum nöbetlerine
-//  girer.
+//  ⚠ Bu sayfa CANLI fiyat listeliyor: liste başındaki SIMULATED mührü
+//    Apple 3.1.5(a) gereğidir ve `simulated_kapsam_guard` onu ölçer.
 //
-//
-//  SearchAndFavoritesSheet.swift
-//  CryptoHighway
-//
-//  Created by Mahmut Özkan on 3.09.2025.
-//
-
 import SwiftUI
 
 struct SearchAndFavoritesSheet: View {
@@ -59,6 +43,22 @@ struct SearchAndFavoritesSheet: View {
                     items: ["Favorites", "New"]
                 )
                 .padding(.top, normalizeHeight(16))
+
+                // 🔴 SIMULATED İŞARETİ (2026-09-14, Apple 3.1.5(a)).
+                //    Bu sayfa CANLI fiyat listeliyor ve Market dirilince
+                //    `simulated_kapsam_guard` onu yakaladı — nöbetin kendi
+                //    kaydında bu vaka adıyla yazılıydı:
+                //    *"SearchAndFavoritesSheet CANLI fiyat listeliyor,
+                //    SIMULATED yok."*
+                // ⚠ Liste başına TEK mühür: satır başına koymak 200+ satırda
+                //    gürültü olur ve okunmayan uyarı, olmayan uyarıdır.
+                Text("SIMULATED")
+                    .font(.caption2.weight(.bold).monospaced())   // semantik: sistem puntosuyla büyür
+                    .tracking(0.5)
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, normalizeHeight(6))
+                    .accessibilityLabel(AppLocale.t("a11y.simulated"))
 
                 ScrollView(showsIndicators: false) {
                     if searchSelection == 0 {

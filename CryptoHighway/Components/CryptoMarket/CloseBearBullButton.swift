@@ -12,6 +12,7 @@ struct CloseBearBullButton: View {
     var text: String
     var body: some View {
         Button {
+            hapticFeedback()   // üç duyu: göz + parmak (Market dirilişi, 2026-09-14)
             //
             action()
         } label: {

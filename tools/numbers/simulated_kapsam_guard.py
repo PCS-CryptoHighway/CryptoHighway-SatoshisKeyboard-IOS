@@ -128,14 +128,18 @@ VIEW_TIPI = re.compile(r"struct\s+(\w+)\s*:\s*View\b")
 #   yerine saymak kapının kendisini yanıltmaktı.
 #   İbare EN kaldı (kanonik emsal SimulatedChartWatermark), kapsül biçimi
 #   CoinValue'dan BİREBİR — yeniden tasarım değil, aynı reçete.
-BORC_TABANI = 14
+# 🔴 MANDAL SIKILDI 14 → 10 (2026-09-14). Market ekranı ölü yüzeyden
+# diriltilince bu nöbet dört yaprağı yakaladı ve dördü de kapatıldı:
+#   · CandleStickGraph        → `.simulatedChartWatermark()`
+#   · CoinAction              → fiyatın yanında SIMULATED çipi
+#   · SelectableTickerPicker  → şerit başına tek mühür (satır 8 punto, sığmaz)
+#   · SearchAndFavoritesSheet → liste başına tek mühür
+# Nöbetin kendi kuralı: *"cırcır ancak SIKILIRSA cırcırdır."*
+BORC_TABANI = 10
 BORC_ADLARI = {
     "Components/Common/LivePriceText.swift",
-    "Components/CryptoMarket/CandleStickGraph.swift",
-    "Components/CryptoMarket/CoinAction.swift",
     "Components/CryptoMarket/LeverageLimitMarket.swift",
     "Components/CryptoMarket/Positions/PositionsCard.swift",
-    "Components/CryptoMarket/SelectableTickerPicker.swift",
     "Components/CryptoMarket/TradesCard.swift",
     "Components/Signal/Probabilities.swift",
     "NewComponents/Sheets/PriceSheet.swift",

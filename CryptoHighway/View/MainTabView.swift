@@ -1340,6 +1340,7 @@ struct MainTabView: View {
                     // yoktu. Kanıt yasası metin değil GÖRÜNTÜ.
                     case "gameshub":  router.pushGamesHub()
                     case "dojo":      router.pushFightArenaGate()
+                    case "market":    router.pushMarket()
                     case "clash":     router.pushClashLobby()
                     case "rift":      router.pushRift()
                     case "riftnow":   router.pushRift()  // + `-riftProbeRun`

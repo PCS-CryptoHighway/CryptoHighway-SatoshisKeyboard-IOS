@@ -112,6 +112,13 @@ struct PriceLineChart: View {
                 .animation(nil, value: domainEnd)
                 .animation(veriHareketi, value: items.count)
                 .animation(veriHareketi, value: items.last?.close)
+                // 🔴 SIMULATED FİLİGRANI (2026-09-14, Apple 3.1.5(a)).
+                //    Market ekranı diriltilince `simulated_kapsam_guard` bu
+                //    yaprağı yakaladı: canlı fiyat çizen bir grafik, işlemin
+                //    SİMÜLE olduğunu söylemeden gösterilemez. Kanonik yardımcı
+                //    zaten vardı (`SimulatedChartWatermark`), grafik onu
+                //    çağırmıyordu — ölü yüzeyken kimse görmüyordu.
+                .simulatedChartWatermark()
                 .chartXAxis {
                     AxisMarks(values: ticks) { v in
                         AxisGridLine()
@@ -156,6 +163,7 @@ struct PriceLineChart: View {
                 .overlay(alignment: .topTrailing) {
                     if !isLiveFollowing {
                         Button {
+                            hapticFeedback()   // üç duyu: göz + parmak (Market dirilişi, 2026-09-14)
                             snapToLive(
                                 latest: items.last?.day,
                                 window: defaultWindow

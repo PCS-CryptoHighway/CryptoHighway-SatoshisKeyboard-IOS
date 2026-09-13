@@ -108,6 +108,12 @@ final class MainFlowRouter: ObservableObject {
         case directMessage(peerId: String, peerUsername: String)
         /// DM GELEN KUTUSU — "kim bana yazdı".
         case dmInbox
+        /// 🔴 MARKET — 2026-09-14'te ÖLÜ YÜZEY MÜHÜRÜNDEN çıkarıldı.
+        /// Ekran 2026-08-14'ten beri kodda duruyordu ama gezinme grafiğinde
+        /// DEĞİLDİ: `Market()` yalnız kendi `#Preview`'ünde doğuyordu. Mühür
+        /// diriliş için DÖRT şart yazmıştı; üçü zaten kapanmıştı, dördüncüsü
+        /// (compliance şeridi kaydırmanın içinde) bu turda kapatıldı.
+        case market
         /// CLASH LOBİSİ — kuyruk · aktif maçlar · sıralama (M4f).
         case clashLobby
         /// CLASH MAÇI. ⚠ Yalnız `id` taşınır: tahtanın tamamı SUNUCUDAN
@@ -403,6 +409,13 @@ final class MainFlowRouter: ObservableObject {
         if activePath.last == .rift { return }
         triggerNavLoading()
         activePath.append(.rift)
+    }
+
+    /// MARKET (diriliş, 2026-09-14) — canlı fiyat + yerel grafik + emir.
+    func pushMarket() {
+        if activePath.last == .market { return }
+        triggerNavLoading()
+        activePath.append(.market)
     }
 
     /// CLASH LOBİSİ (M4f, 2026-08-27).
@@ -744,6 +757,18 @@ final class MainFlowRouter: ObservableObject {
             case .dmInbox: DmInboxView()
             case .clashLobby: ClashLobbyView()
             case .rift: RiftView()
+            // 🔴 `onOpenSilkroad` GERÇEK BİR EYLEM ALIR (2026-09-14).
+            //    Mührün 1. şartı *"onOpenTerminal zaten ZORUNLU parametre"*
+            //    diyordu — ama ÖYLE DEĞİLDİ: `init`teki varsayılan `{}` idi.
+            //    Yani diriltilseydi o düğme HİÇBİR ŞEY YAPMAYACAKTI ve bu
+            //    tam olarak bu deponun yasakladığı ölü tuştur. Şart çürüktü;
+            //    eylem burada bağlanıyor: Terminal sekmesine dön.
+            case .market:
+                Market(onOpenSilkroad: { [weak self] in
+                    guard let self else { return }
+                    self.popToRoot()
+                    self.activeTab = .main
+                })
             case let .clashMatch(id): ClashMatchView(clashId: id)
             case .settings: Settings()
             case .leaderBoard(let context): LeaderBoard(context: context).zoomVarisi(ZoomYeri.leaderBoard)   // 26.6 — skor başlığından zoom

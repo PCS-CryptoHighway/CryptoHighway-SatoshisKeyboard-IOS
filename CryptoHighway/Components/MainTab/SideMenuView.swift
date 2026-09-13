@@ -159,6 +159,16 @@ struct SideMenuView: View {
                                     MenuRowButton(icon: "trophy", title: "Leaderboards") {
                                         handleAction { router.pushLeaderBoard(context: .lfa) }
                                     }
+                                    // 🔴 MARKET — 2026-09-14'te ölü yüzeyden
+                                    // diriltildi. Ekran kodda 2026-08-14'ten
+                                    // beri duruyordu ama HİÇBİR yol oraya
+                                    // çıkmıyordu. Giriş kapısı BURASI: kodda
+                                    // olup menüde olmayan ekran, oyuncu için
+                                    // YOK demektir.
+                                    MenuRowButton(icon: "chart.xyaxis.line",
+                                                  title: AppLocale.t("menu.market")) {
+                                        handleAction { router.pushMarket() }
+                                    }
                                     // DÜNYA SOHBETİ (M2, 2026-08-27).
                                     // ⚠ Yüzey App Store 1.2 gereği rapor+engelle
                                     // İLE BİRLİKTE doğdu; ikisi de her mesajın

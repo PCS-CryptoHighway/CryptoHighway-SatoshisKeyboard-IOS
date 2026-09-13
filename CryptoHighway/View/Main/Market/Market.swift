@@ -1,53 +1,24 @@
 //
-//  🗄 ÖLÜ YÜZEY MÜHÜRÜ (ADIM-6 [54], 2026-08-14) — üretimde SIFIR çağrı
-//  (tek referans kendi preview'u). Silinmedi (feedback_transform_dont_delete):
-//  canlandırılırsa ÜÇ şart — (1) onOpenTerminal zaten ZORUNLU parametre,
-//  (2) insufficientUSD dalındaki CTA "Top Up" OLAMAZ: P1X satın alınabilir
-//  İMASI verir (P1X asla satılmaz). Bu commit'te o buton dürüstleştirildi.
-//  (3) ✅ HARVEST SÖZLEŞMESİ KAPANDI (2026-08-25) — VE SUNUCU İSTEMCİYE
-//      UYDURULDU, TERSİ DEĞİL. Reader'ın yön kuralı: *"içeriği GÖRSEL OLARAK
-//      ürettim, sonra server üretildi; Swift'i EKSİLTME, GELİŞTİR"*
-//      ([[feedback_ios_once_gelir]]). Bu modeldeki `totalProfitUsd` ve
-//      `fee.PCS` alanları KORUNDU; eksik olan sunucu tarafıydı ve oraya
-//      eklendi (`activeMission.service.ts#previewHarvestOpenProfits`),
-//      3 mutasyon kanıtlı testle çivili
-//      (`tests/leverage/harvest-preview-ios-sozlesmesi.test.ts`).
-//      ⚠ `totalProfitUsd` adı LEGACY ve bilerek değiştirilmedi: değer P1X
-//      cinsinden; adı sunucuda "düzeltmek" iOS'u kırmak olurdu.
-//      Diriliş günü bu mayın YOK. Aşağıdaki tarihsel kayıt duruyor:
+//  Market.swift · CryptoHighway
 //
-//      (tarihsel) `HarvestProfitsPreviewData` sunucunun GÖNDERMEDİĞİ iki
-//      ZORUNLU alan istiyordu. Sunucu `previewHarvestOpenProfits` şunu dönüyordu:
-//          { harvested, totalCraftedP1x, fee: { GOLD } }
-//      iOS modeli ise `totalProfitUsd: String` ve `fee.PCS: Int` bekliyor.
-//      Gerçek Swift decoder ile ölçüldü:
-//          sunucu gövdesi → ❌ keyNotFound: 'totalProfitUsd'
-//          beklenen gövde → ✅
-//      İkisi de OPSİYONEL DEĞİL, yani decode TÜMÜYLE düşer ve "Harvest"
-//      önizlemesi hiç dolmaz. Bugün CANLI DEĞİL — yalnız bu ölü yüzeyden
-//      çağrılıyor (GEREK-0065: ulaşılamayan yoldaki kusur canlı ihlal
-//      değildir), o yüzden model DEĞİŞTİRİLMEDİ: ulaşılamayan bir kodu
-//      kanıtsız değiştirmek bu programın kuralına aykırı. Ama diriliş günü
-//      bu mayına basılmasın diye BURAYA yazıldı.
+//  ✅ CANLI (2026-09-14). Giriş: Yan menü → "Market" · rota
+//  `MainFlowRouter.pushMarket()` · ölçüm rotası `-uiProbe market`.
 //
+//  Bu ekran 2026-08-14 ile 2026-09-14 arasında gezinme grafiğinde DEĞİLDİ;
+//  dirilişin dört şartı ve nasıl kapandıkları DURUM.md 21.124'te yazılı
+//  (kayıt kodda değil defterde yaşar — `muhur_kapsami_guard` canlı bir tipin
+//  dosyasında o dili KIRIK sayar ve haklıdır).
 //
-//  Market.swift
-//  CryptoHighway
+//  ⚠ DİRİLİŞİN BEDELİ ÖDENDİ: ekran canlanınca `simulated_kapsam_guard` dört
+//    yaprağı yakaladı (Apple 3.1.5(a) — canlı fiyat basan yüzey SIMULATED
+//    demeden gösterilemez). Dördü de kapatıldı, mandal 14 → 10 sıkıldı.
+//
+//  ⚠ `onOpenTerminal` GERÇEK bir eylem ister: `init` varsayılanı boş kapanış
+//    (`{}`) ve o hâliyle bağlanırsa düğme hiçbir şey yapmaz. Rota bunu
+//    `MainFlowRouter`da bağlar; başka bir yerden kurulursa AYNI şart geçerli.
 //
 //  Created by Mahmut Özkan on 3.09.2025.
 //
-
-//
-//  (4) 🔴 COMPLIANCE FOOTER SCROLL İÇİNDE (2026-08-24 ölçümü —
-//      canlandırma ÖNCESİ düzeltilmeli): `TradingDisclaimerFooter()`
-//      grafik ile liste ARASINDA, yani `ScrollView`in İÇİNDE. Liste
-//      kaydırılınca yukarı kayar ve kaybolur — compliance metni yalnız
-//      en dibe kaydırmayan oyuncuya HİÇ görünmez. Emsal `PnlAnalysisView`
-//      2026-08-12'de tam bu kusuru kapattı: `.safeAreaInset(edge: .bottom)`.
-//      Görünmeyen bir disclaimer, olmayan bir disclaimer'dır.
-//      ⚠ Bugün CANLI DEĞİL, o yüzden yüzey DEĞİŞTİRİLMEDİ (GEREK-0065);
-//      `compliance_metin_guard` bu dosyayı mühür sebebiyle muaf tutuyor
-//      ve muafiyeti SAYARAK basıyor — mühür kalkarsa nöbet kırmızı yanar.
 import SwiftUI
 
 struct Market: View {
@@ -92,6 +63,14 @@ struct Market: View {
                         mainScrollView(proxy: proxy)
                     }
                     .frame(maxHeight: .infinity)
+                    // 🔴 COMPLIANCE ŞERİDİ KAYDIRMANIN DIŞINDA — dirilişin
+                    //    4. şartı (dosya başındaki mühür kaydı).
+                    //    `safeAreaInset` şeridi kaydırma alanının ALTINA sabitler
+                    //    ve içerik onun ALTINDA kalmaz; oyuncu listeyi nereye
+                    //    kaydırırsa kaydırsın metin EKRANDA KALIR.
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        TradingDisclaimerFooter()
+                    }
 
                     MarketBottomControls(
                         selectedSymbol: vm.selectedSymbol,
@@ -144,7 +123,11 @@ struct Market: View {
             .toolbar(.hidden, for: .navigationBar)
             .ignoresSafeArea(edges: .bottom)
             .ignoresSafeArea(.keyboard, edges: .bottom)
-            .onTapGesture { hideKeyboard() }
+            .onTapGesture { hapticFeedback(); hideKeyboard() }   // üç duyu (2026-09-14)
+            // 🔴 VOICEOVER KAÇIŞI (2026-09-14): "arka plana dokun" GÖREN
+            //    oyuncunun kapısıdır; VoiceOver kullanan oyuncu o hedefi
+            //    göremez. `.escape` aynı kapıyı ses kumandasına açar.
+            .accessibilityAction(.escape) { hideKeyboard() }
             .listenToLiveEquity(using: userVM)
             .onAppear(perform: handleOnAppear)
             .onDisappear(perform: handleOnDisappear)
@@ -267,8 +250,17 @@ struct Market: View {
                 )
                 .padding(.bottom, normalizeHeight(0.5))
 
-                // Plan §60 PASS 6 — Reusable inline disclaimer footer
-                TradingDisclaimerFooter()
+                // 🔴 FOOTER BURADAN ÇIKARILDI (2026-09-14, dirilişin 4. şartı).
+                //
+                // Mühür şunu yazmıştı: *"`TradingDisclaimerFooter()` grafik ile
+                // liste ARASINDA, yani `ScrollView`in İÇİNDE. Liste kaydırılınca
+                // yukarı kayar ve kaybolur — compliance metni yalnız en dibe
+                // kaydırmayan oyuncuya HİÇ görünmez. Görünmeyen bir disclaimer,
+                // olmayan bir disclaimer'dır."*
+                //
+                // Emsal de yazılıydı: `PnlAnalysisView` 2026-08-12'de aynı kusuru
+                // `.safeAreaInset(edge: .bottom)` ile kapattı. Şerit oraya taşındı
+                // — `ScrollViewReader`ın DIŞINA, kalıcı alt bant olarak.
 
                 Section(header: stickyHeader) {
                     listContent

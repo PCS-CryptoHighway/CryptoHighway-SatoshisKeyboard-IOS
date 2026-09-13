@@ -1474,6 +1474,9 @@
 "chat.moderation.note" = "Bir mesajı raporlayabilir ya da bir oyuncuyu engelleyebilirsin. Engelleme anında geçerlidir ve onu her yerde gizler.";
 "loading.chat" = "KANAL AÇILIYOR";
 "page.chat" = "Dünya Sohbeti";
+"menu.market" = "Piyasa";
+"a11y.simulated" = "Simüle işlem — gerçek alım satım yok";
+"chart.empty.noData" = "Bu aralık için henüz fiyat geçmişi yok. Piyasa aktıkça dolar.";
 "friends.barter.cta" = "TAKAS";
 "gift.sheet.sending" = "GÖNDERİLİYOR…";
 "gift.sheet.cta" = "GÖNDER";

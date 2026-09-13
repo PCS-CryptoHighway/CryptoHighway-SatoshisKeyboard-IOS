@@ -63,6 +63,7 @@ struct SelectableTickerPicker: View {
                         .id(item.id)
                         .contentShape(Rectangle())
                         .onTapGesture {
+                            hapticFeedback()   // üç duyu: göz + parmak (Market dirilişi, 2026-09-14)
                             selectedSymbol = item.symbol
                             onAnyTap()
                         }
@@ -72,6 +73,22 @@ struct SelectableTickerPicker: View {
                 .padding(.horizontal, normalizeWidth(4))
             }
             .frame(height: normalizeHeight(32))
+            // 🔴 SIMULATED İŞARETİ (2026-09-14, Apple 3.1.5(a)).
+            //    Bu şerit CANLI fiyat basıyor ve Market dirilince
+            //    `simulated_kapsam_guard` onu yakaladı.
+            // ⚠ İŞARET SATIR BAŞINA DEĞİL ŞERİT BAŞINA: tek satır 8 punto ve
+            //    oraya kelime sığmaz; sığdırılsaydı okunmaz olurdu ve
+            //    "var ama görünmüyor" en kötü hâldir. Şeridin sağ ucunda,
+            //    listeyle birlikte kayan tek bir mühür.
+            .overlay(alignment: .trailing) {
+                Text("SIMULATED")
+                    .font(.caption2.weight(.bold).monospaced())   // semantik: sistem puntosuyla büyür
+                    .tracking(0.5)
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .padding(.horizontal, normalizeWidth(3))
+                    .background(Color.colorBackgroundDark.opacity(0.85))
+                    .accessibilityLabel(AppLocale.t("a11y.simulated"))
+            }
             .onChange(of: selectedSymbol) { _, new in
                 withAnimation {
                     proxy.scrollTo(new, anchor: .center)

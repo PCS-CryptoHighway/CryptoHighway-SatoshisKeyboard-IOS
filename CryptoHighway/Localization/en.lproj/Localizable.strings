@@ -1479,6 +1479,9 @@
 "chat.moderation.note" = "You can report a message or block a player. Blocking is immediate and hides them everywhere.";
 "loading.chat" = "OPENING THE CHANNEL";
 "page.chat" = "World Chat";
+"menu.market" = "Market";
+"a11y.simulated" = "Simulated trading — no real transactions";
+"chart.empty.noData" = "No price history for this interval yet. It fills as the market ticks.";
 "friends.barter.cta" = "TRADE";
 "gift.sheet.sending" = "SENDING…";
 "gift.sheet.cta" = "SEND";

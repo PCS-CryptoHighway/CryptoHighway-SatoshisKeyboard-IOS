@@ -1,28 +1,15 @@
 //
-//  🗄 ÖLÜ YÜZEY MÜHÜRÜ (IntervalsSheet, 2026-09-08 · PK-surec-15 turu) — bu sheet
-//  yalnız `Market.swift`ten ve kendi `#Preview`ından doğuyor. `Market.swift`
-//  2026-08-14'te ÖLÜ ilan edildi (üretimde sıfır çağrı, rota yok), yani
-//  `IntervalsSheet` bugüne kadar **ölü bir ebeveyn sayesinde CANLI sayılıyordu**.
+//  IntervalsSheet.swift · CryptoHighway
 //
-//  🔴 KUSUR NÖBETTEYDİ, KODDA DEĞİL: `muhur_envanter_guard` "bir dış dosyada
-//  geçiyorsa CANLI" diyordu ve o dış dosyanın kendisinin ölü olup olmadığına
-//  bakmıyordu. Canlılık GEÇİŞLİ DEĞİLDİR ([[feedback_var_olmak_anlamli_degil]]).
-//  Aynı turda `#Preview` de kullanım sayılmaz oldu — önizleme derleyiciye
-//  görünür, OYUNCUYA görünmez; zaten `Market.swift`i ölü ilan eden ÖLÇÜT
-//  buydu (PK-surec-15: *"yalnız kendi #Preview'larından doğuyor"*).
+//  ✅ CANLI (2026-09-14) — `Market` ekranı rota kazandı, bu sayfa da onunla
+//  birlikte oyuncuya ulaşır oldu. Giriş: Market → zaman şeridi → "…".
 //
-//  SİLİNMEDİ: Market ekranı bir gün rota kazanırsa bu sheet'ler onunla
-//  birlikte döner. DİRİLME ŞARTI: `MainFlowRouter`a `case market` rotası
-//  eklenmesi — o gün bu mühür kaldırılır ve yüzey kendi dil/uyum nöbetlerine
-//  girer.
+//  ⓘ TARİHÇE: 2026-09-08'de bir ders buradan çıkmıştı ve hâlâ geçerli —
+//    CANLILIK GEÇİŞLİ DEĞİLDİR. Bir tip, kendisi oyuncuya ulaşmayan bir
+//    ebeveynden çağrıldığı için canlı sayılamaz; `#Preview` de kullanım
+//    sayılmaz (derleyiciye görünür, OYUNCUYA görünmez).
+//    Ayrıntı: DURUM.md 21.124.
 //
-//
-//  IntervalsSheet.swift
-//  CryptoHighway
-//
-//  Created by Mahmut Özkan on 17.10.2025.
-//
-
 import SwiftUI
 
 struct IntervalsSheet: View {
@@ -60,6 +47,7 @@ struct IntervalsSheet: View {
                                     .foregroundStyle(isSelected ? .colorPrimary2 : .colorTextDark)
                             )
                             .onTapGesture {
+                                hapticFeedback()   // üç duyu: göz + parmak (Market dirilişi, 2026-09-14)
                                 if isSelected {
                                     selected.remove(time)
                                 } else {

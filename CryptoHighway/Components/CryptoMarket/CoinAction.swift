@@ -32,7 +32,20 @@ struct CoinAction: View {
                 Spacer()
                 
                 LivePriceText(symbol: text, font: .inter(normalize(16), weight: .regular))
-                
+
+                // 🔴 SIMULATED İŞARETİ (2026-09-14, Apple 3.1.5(a)).
+                //    Market dirilince `simulated_kapsam_guard` bu satırı
+                //    yakaladı: CANLI fiyat basan bir yüzey, işlemin SİMÜLE
+                //    olduğunu söylemeden gösterilemez. Emsal `CoinValue`:
+                //    "nokta (canlı nabız) + dolar işareti + SIMULATED".
+                // ⚠ Kanonik EN, çevrilmez (F3.1 [K]) — marka gibi okunur ve
+                //    Apple incelemesi bu kelimeyi arar.
+                Text("SIMULATED")
+                    .font(.caption2.weight(.bold).monospaced())   // semantik: sistem puntosuyla büyür
+                    .tracking(0.6)
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .padding(.leading, normalizeWidth(4))
+                    .accessibilityLabel(AppLocale.t("a11y.simulated"))
             }
         }
     }
