@@ -84,8 +84,38 @@ struct AchievementsView: View {
         .onAppear { tallyVM.oku() }
         .onAppear {
             vm.recompute(userVM: userVM, signalVM: signalVM)
+            // 🔴 VERİ YOKSA İSTENİR. Bu ekran doğrudan açılabiliyor (bildirim ·
+            //    derin bağlantı · probe) ve `signalProgress` o an boş olabilir.
+            //    Boş veriyle "kilitli" çizmek, oyuncunun KAZANDIĞI rozeti
+            //    kilitli göstermektir.
+            if signalVM.signalProgress == nil { signalVM.fetchSignalProgress() }
             guard !entered else { return }
             withAnimation(.easeOut(duration: 0.5)) { entered = true }
+        }
+        // 🔴 İKİZ EKRAN (2026-09-13, karne/probe/achievements.png).
+        //
+        // `recompute` YALNIZ `onAppear`da koşuyordu. Veri sonradan gelirse
+        // ızgara BİR DAHA hesaplanmıyordu ⇒ 661 zinciri ve 23 günlük rekoru
+        // olan hesapta ZİNCİR ve SERİ rozetlerinin HEPSİ kilitli görünüyordu.
+        // İmza temizdi: açılan dokuz rozetin dokuzu da `userVM`den, kilitli
+        // kalanların hepsi `signalVM`den besleniyordu.
+        //
+        // ⚠ AYNI KUSUR PROFİLDEKİ ÖZET KARTINDA build 206'da KAPATILMIŞTI
+        //   (`AchievementsTeaserCard`: "async veri gelince yeniden hesapla").
+        //   Kapatılan kusur İKİZİNDE yaşadı — ve ikizi, oyuncunun rozetlerine
+        //   BAKTIĞI asıl ekrandı ([[feedback_ikiz_ekran]]).
+        //
+        // Tetikler TÜKETİLEN alanları izler: ızgara `longestStreak` ve
+        // `longestChainCount` okur (kalıcı alanlar), `currentStreak` DEĞİL.
+        // Okunmayan bir alanı izleyen tetik bir süstür.
+        .onChange(of: signalVM.signalProgress?.longestStreak ?? -1) { _, _ in
+            vm.recompute(userVM: userVM, signalVM: signalVM)
+        }
+        .onChange(of: signalVM.signalProgress?.longestChainCount ?? -1) { _, _ in
+            vm.recompute(userVM: userVM, signalVM: signalVM)
+        }
+        .onChange(of: userVM.userItems.count) { _, _ in
+            vm.recompute(userVM: userVM, signalVM: signalVM)
         }
         .pageTitle(AppLocale.t("page.achievements"))
     }
