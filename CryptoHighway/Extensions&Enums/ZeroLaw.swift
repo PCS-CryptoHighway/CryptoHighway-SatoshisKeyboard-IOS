@@ -113,6 +113,37 @@ enum ZeroLaw {
     /// Uydurma sayı DEĞİL — "day one" mührünün kısaltması.
     static let dayOneTight = "D1"
 
+    // MARK: - YOKLUK ≠ SIFIR (2026-09-14)
+    //
+    // 🔴 BU SÖZLÜKTE BİR BOŞLUK VARDI ve ölçüldü: yukarıdaki üç kelimenin
+    // (`NOT YET` · `UNMARKED` · `UNMEASURED`) HEPSİ *"değer sıfır ve sıfırın
+    // bir anlamı var"* der. Hiçbiri *"sunucu bunu SÖYLEMEDİ"* demez. Kelime
+    // olmayınca her yüzey aynı şeyi uyduruyordu: `?? 0`.
+    //
+    // Bulunduğu yer bunun neden pahalı olduğunu gösteriyor — DŌJŌ ödül kartı
+    // (`REWARD TABLE — FIXED, NO CHANCE`) eksik kuşağı `brandGold` ile "0g"
+    // basıyordu; oyuncu *"bu kuşak hiç ödemiyor"* okuyordu, gerçek ise
+    // *"bilmiyoruz"*du. Aynı şekil CLASH kart rozetinde "⚡0 · 0" üretiyordu:
+    // bir kart oyununda **bedava** ve **güçsüz** iddiası.
+    //
+    // ⇒ Yokluğun kendi kelimesi var. Sıfır kelimeleriyle KARIŞTIRILMAZ.
+
+    /// Sunucu bu değeri SÖYLEMEDİ. `unmeasured`ın tersi: orada ölçüm alınıp
+    /// sıfır çıkmış değildir — ölçüm HİÇ YOKTUR.
+    static let unknown = "UNKNOWN"
+
+    /// Dar rozetler için `unknown`ın sıkı biçimi (≤20pt kapsül/çip).
+    /// Uydurma sayı DEĞİL — yokluğun işareti.
+    static let unknownTight = "—"
+
+    /// Sunucudan gelen İSTEĞE BAĞLI bir sayı. `nil` ise yokluk işareti basar,
+    /// asla `0` uydurmaz. Değer gerçekten 0 ise `0` basılır — çünkü o zaman
+    /// sıfır SÖYLENMİŞTİR ve söylenmiş sıfır dürüsttür.
+    static func reported(_ value: Int?, missing: String = unknownTight) -> String {
+        guard let value else { return missing }
+        return "\(value)"
+    }
+
     /// Kesir (X/N) yüzeylerinde pay sıfırken kullanılan İLERİ BAKAN biçim:
     /// "TO 42" = hedefe doğru. Yokluk işareti DEĞİL; hedefi korur, sıfır
     /// glifini basmaz. Halka/çip/grid gibi dar yerlerde NOT YET'in yerine.

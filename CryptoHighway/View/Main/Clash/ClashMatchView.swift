@@ -280,9 +280,16 @@ struct ClashMatchView: View {
             HStack(spacing: normalizeWidth(3)) {
                 Image(systemName: "bolt.fill")
                     .font(.system(size: normalize(9), weight: .semibold))
-                Text(verbatim: "\(k?.cost ?? 0)")
+                // 🔴 YOKLUK SIFIR GİBİ GÖRÜNEMEZ (2026-09-14). İki satır
+                // yukarıdaki kural ("sayılar sunucudan") burada kırılıyordu:
+                // `vm.kart(key)` bir sözlük araması ve ıskalarsa `nil` döner
+                // (katalog daha inmediyse, ya da sunucu yeni bir kart
+                // eklediyse). `?? 0` o boşluğu "⚡0 · 0" diye dolduruyordu —
+                // bir kart oyununda **bedava** ve **güçsüz** iddiası, hem de
+                // kartı oynamadan önce okunan tek yerde.
+                Text(verbatim: ZeroLaw.reported(k?.cost))
                     .font(.inter(normalize(11), weight: .semibold).monospacedDigit())
-                Text(verbatim: "· \(k?.power ?? 0)")
+                Text(verbatim: "· " + ZeroLaw.reported(k?.power))
                     .font(.inter(normalize(11), weight: .semibold).monospacedDigit())
             }
             .foregroundStyle(.colorPrimary2)

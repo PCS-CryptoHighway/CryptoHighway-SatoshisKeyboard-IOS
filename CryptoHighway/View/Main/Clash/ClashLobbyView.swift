@@ -72,9 +72,26 @@ struct ClashLobbyView: View {
                     .font(.inter(normalize(12), weight: .semibold))
                     .foregroundStyle(.colorPrimary2)
                 // ⚠ ÖLÇÜLEN SAYI, TAHMİN DEĞİL.
-                Text(verbatim: "\(vm.queue?.waitedSeconds ?? 0)s · ±\(vm.queue?.windowPoints ?? 0)")
-                    .font(.inter(normalize(11), weight: .regular).monospacedDigit())
-                    .foregroundStyle(.colorTextMutedDark2)
+                //
+                // 🔴 VE BU KURAL BİR SATIR AŞAĞIDA KIRILIYORDU (2026-09-14):
+                // `waitedSeconds` ve `windowPoints` modelde `Int?` — sunucu
+                // ikisini de ATLAYABİLİR. `?? 0` o boşluğu doldurunca oyuncu
+                // kuyrukta **"0s · ±0"** okuyordu: *hiç beklemedin, eşleşme
+                // penceresi sıfır puan*. İkisi de yalan ve `monospacedDigit()`
+                // yüzünden ikisi de ÖLÇÜLMÜŞ gibi duruyordu.
+                //
+                // ⇒ Ölçülen ne varsa o yazılır, ölçülmeyen YAZILMAZ. İkisi de
+                //   yoksa satır hiç çizilmez — durumu üstteki "aranıyor"
+                //   cümlesi zaten taşıyor. Sessizlik, uydurma sayıdan iyidir.
+                let olculenler: [String] = [
+                    vm.queue?.waitedSeconds.map { "\($0)s" },
+                    vm.queue?.windowPoints.map { "±\($0)" },
+                ].compactMap { $0 }
+                if !olculenler.isEmpty {
+                    Text(verbatim: olculenler.joined(separator: " · "))
+                        .font(.inter(normalize(11), weight: .regular).monospacedDigit())
+                        .foregroundStyle(.colorTextMutedDark2)
+                }
                 Text(AppLocale.t("clash.queue.window.reason"))
                     .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)

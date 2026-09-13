@@ -286,9 +286,39 @@ struct DojoGateView: View {
 
     // MARK: - Ödül tablosu (önden yayınlı — FullPathCost şeffaflığı)
 
+    /// Kuşakların OKUNUŞ sırası — sunucunun kendi sırası (`BAND_REWARD_GOLD`).
+    /// Sunucu yeni bir kuşak eklerse listede yoktur ve SONA düşer: görünür,
+    /// sessizce kaybolmaz.
+    private static let kusakSirasi = ["S", "A", "B", "C", "D"]
+
     @ViewBuilder
     private var rewardTableCard: some View {
-        if let table = vm.home?.rewardTable {
+        // 🔴 YOKLUK SIFIR GİBİ GÖRÜNEMEZ (2026-09-14).
+        //
+        // Eski hâl kuşak listesini İSTEMCİDE elle yazıyordu
+        // (`ForEach(["S","A","B","C"])`) ve değeri `table[band] ?? 0` ile
+        // basıyordu. İki ayrı gerçek ekranda AYNI görünüyordu:
+        //   · sunucu o kuşağı GÖNDERMEDİ   → "0g"
+        //   · sunucu gerçekten 0 ÖDÜYOR    → "0g"
+        // Yani *"bilmiyoruz"* ile *"sana hiç ödenmez"* ayırt edilemiyordu —
+        // hem de kartın TEK işi ödemeyi önden açıklamak (FullPathCost
+        // şeffaflığı) ve sayı `brandGold` ile, yani KANIT rengiyle basılıyordu.
+        // Üstüne iki liste (istemcinin dördü · sunucunun beşi: S A B C **D**)
+        // birbirinden habersizdi; kayarlarsa ekran "kaydık" demiyor, "0g"
+        // diyordu.
+        //
+        // ⇒ Kuşaklar artık SUNUCUNUN KENDİ ANAHTARLARINDAN türetilir: ne
+        //   dediyse o çizilir, demediği çizilmez, `?? 0` yoktur. Tablo boşsa
+        //   kart HİÇ açılmaz — boş bir şeffaflık kartı, kartın yokluğundan
+        //   kötüdür (vakum: aracın başarısızlığı başarısı gibi görünemez).
+        let tablo = vm.home?.rewardTable ?? [:]
+        let kusaklar: [(ad: String, altin: Int)] =
+            Self.kusakSirasi.compactMap { ad in tablo[ad].map { (ad: ad, altin: $0) } }
+            + tablo.filter { !Self.kusakSirasi.contains($0.key) }
+                   .sorted { $0.key < $1.key }
+                   .map { (ad: $0.key, altin: $0.value) }
+
+        if !kusaklar.isEmpty {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("fight.gate.rewardTable"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
@@ -296,12 +326,19 @@ struct DojoGateView: View {
                     .tracking(1.6)
 
                 HStack(spacing: normalizeWidth(8)) {
-                    ForEach(["S", "A", "B", "C"], id: \.self) { band in
+                    ForEach(kusaklar, id: \.ad) { kusak in
                         VStack(spacing: 3) {
-                            Text(band)
+                            // i18n:[K] 2026-09-14 — KUŞAK HARFİ BİR KİMLİKTİR, NESİR DEĞİL.
+                            // "S · A · B · C" Türkçede de "S · A · B · C"dir; oyunun
+                            // her yerinde (sonuç töreni, `bandColor(_:)`) çevrilmeden
+                            // basılıyor. Eski satır `Text(band)` idi — aynı içerik,
+                            // yerel değişken olduğu için C14 görmüyordu. İçerik
+                            // değişmedi, yalnız ifadenin ŞEKLİ değişti; borç
+                            // eklemiyorum, görünür kılıyorum.
+                            Text(kusak.ad)
                                 .font(.system(size: normalize(15), weight: .black, design: .monospaced))
-                                .foregroundStyle(bandColor(band))
-                            Text("\(table[band] ?? 0)g")
+                                .foregroundStyle(bandColor(kusak.ad))
+                            Text("\(kusak.altin)g")
                                 .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                                 .foregroundStyle(Color.brandGold.opacity(0.8))
                         }

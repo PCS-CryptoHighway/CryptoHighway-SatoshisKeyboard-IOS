@@ -256,7 +256,7 @@ fi
 # aracın BAŞARISIZLIĞI başarısıyla aynı şekle sahip olurdu. Taban bugünkü
 # gerçeğe çakılıdır; nöbet EKLEYEN turun bu sayıyı yükseltmesi beklenir,
 # nöbet SİLEN turun ise düşürmeyi GEREKÇELENDİRMESİ.
-NOBET_TABANI=299
+NOBET_TABANI=300
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."

@@ -16,3 +16,5 @@
 # 2026-09-10 · SAHTE KİLİT GERİ ALINDI: 169 → 171. Düşüş kirli ağaçta ölçülmüştü (mutasyon/yarım iş) ve sayı tam kilitten önceki değerine döndü — regresyon DEĞİL.
 # 2026-09-11 · MANDAL: taban 171 → 169 — strings_doctor otomatik kilitledi [agac: kirli].
 # 2026-09-13 · MANDAL: taban 169 → 168 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-09-13 · SAHTE KİLİT GERİ ALINDI: 168 → 169. Düşüş kirli ağaçta ölçülmüştü (mutasyon/yarım iş) ve sayı tam kilitten önceki değerine döndü — regresyon DEĞİL.
+# 2026-09-13 · MANDAL: taban 169 → 168 — strings_doctor otomatik kilitledi [agac: kirli].
