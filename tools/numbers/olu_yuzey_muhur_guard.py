@@ -139,6 +139,7 @@ KUTUK: dict[str, str] = {
     "NewHeader": "NewComponents/Common/NewHeader.swift",
     "PositionActionButton": "Components/CryptoMarket/Positions/PositionsDataRow.swift",
     "PositionsDataRow": "Components/CryptoMarket/Positions/PositionsDataRow.swift",
+    "ProView": "View/Main/Pro/ProView.swift",
     "ProSearchView": "View/Main/Pro/ProSearchView.swift",
     "ProTabs": "NewComponents/Terminal/TerminalTabs.swift",
     "RippleEffect": "Components/Signal/LFAButton.swift",
@@ -368,7 +369,33 @@ def main() -> int:
                 f"{goreli}) — satır BAYAT, sil."
             )
         elif t.canli(sym):
-            ihlaller.append(f"KÜTÜK `{sym}` CANLANDI — satır BAYAT, sil.")
+            # 🔴 DİRİLİŞ KONTROL LİSTESİ — 2026-09-15'te ÖDENMİŞ BİR HATADAN
+            #    doğdu. O gün `ProView`i diriltip yan menüye kapı açtım; sonra
+            #    probe rota tablosunu okurken PRO SEKMESİNİN ZATEN CANLI
+            #    olduğunu (kökü `CryptoView`, 996 satır) ve dirilttiğim şeyin
+            #    onun DAHA FAKİR bir kopyası olduğunu gördüm. Kapı aynı gün
+            #    kapandı.
+            #
+            #    Eksik olan soru "çağrılıyor mu?" DEĞİLDİ — onu sormuştum ve
+            #    hayır cevabını diriliş gerekçesi saymıştım. Eksik olan
+            #    İKİNCİ soruydu: **BU İŞİ BAŞKA KİM YAPIYOR?**
+            #
+            #    ⚠ BU BİR NÖBET OLAMADI, ÖLÇÜLDÜ: bileşen-örtüşmesiyle ikiz
+            #      avlayan bir nöbet denendi ve HER eşikte 60–83 aday verdi;
+            #      gerçek vaka %62'de, gürültünün ALTINDA kaldı. Ayırt etmeyen
+            #      alet süstür, yazılmadı. Kural bu yüzden BURADA, dirilişin
+            #      kırmızı yandığı tek yerde duruyor.
+            ihlaller.append(
+                f"KÜTÜK `{sym}` CANLANDI — satır BAYAT, sil.\n"
+                "      ⚠ DİRİLİŞ KONTROL LİSTESİ — üçü de YAZILI cevaplanmadan silme:\n"
+                "        ① BU İŞİ BAŞKA KİM YAPIYOR? (sekme tablosu + probe rota\n"
+                "           tablosu + benzer adlı canlı yüzeyler okundu mu?)\n"
+                "        ② Ekranın BORÇLARI ödendi mi? (sahte veri · ölü tuş ·\n"
+                "           sessiz düşüş · yanlış hata dili · ikinci motor)\n"
+                "        ③ Ekranın KİMLİĞİ gerçek bir değere mi dayanıyor?\n"
+                "           (yazıcısı olmayan bir bayrak üstüne kurulu ekran\n"
+                "            diriltilemez — yüzlerinin bir kısmı asla görünmez)"
+            )
         else:
             ihlaller.append(
                 f"KÜTÜK `{sym}` MÜHÜRLENDİ ({t.muhur(sym)}) — satır BAYAT, sil."

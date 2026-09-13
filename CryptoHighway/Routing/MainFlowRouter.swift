@@ -114,16 +114,6 @@ final class MainFlowRouter: ObservableObject {
         /// diriliş için DÖRT şart yazmıştı; üçü zaten kapanmıştı, dördüncüsü
         /// (compliance şeridi kaydırmanın içinde) bu turda kapatıldı.
         case market
-        /// 🔴 PRO — 2026-09-15'te ÖLÜ YÜZEYDEN diriltildi (Reader hükmü 21.137:
-        /// *"Ölü ekranları dirilt. Silmek şuan yasak."*).
-        /// Ekran kodda duruyordu ama `ProView()` yalnız kendi `#Preview`'ünde
-        /// doğuyordu. DİRİLİŞ BEDELİ aynı turda ödendi:
-        ///   · WebView grafiği → yerli `MarketChartSection` (tek motor)
-        ///   · çıplak grafik → üç hâlli grafik (yükleniyor · veri yok · hata)
-        ///   · çift fetch → tek sahip
-        /// Coin seçici kapsamı ÖLÇÜLDÜ: sunucu `SYMBOL_TO_COINGECKO` yalnız
-        /// BTC/ETH/SOL döndürüyor, yani liste uydurma seçenek sunmuyor.
-        case pro
         /// CLASH LOBİSİ — kuyruk · aktif maçlar · sıralama (M4f).
         case clashLobby
         /// CLASH MAÇI. ⚠ Yalnız `id` taşınır: tahtanın tamamı SUNUCUDAN
@@ -426,13 +416,6 @@ final class MainFlowRouter: ObservableObject {
         if activePath.last == .market { return }
         triggerNavLoading()
         activePath.append(.market)
-    }
-
-    /// PRO (diriliş, 2026-09-15) — canlı fiyat + yerli grafik + coin seçici.
-    func pushPro() {
-        if activePath.last == .pro { return }
-        triggerNavLoading()
-        activePath.append(.pro)
     }
 
     /// CLASH LOBİSİ (M4f, 2026-08-27).
@@ -786,7 +769,6 @@ final class MainFlowRouter: ObservableObject {
                     self.popToRoot()
                     self.activeTab = .main
                 })
-            case .pro: ProView()
             case let .clashMatch(id): ClashMatchView(clashId: id)
             case .settings: Settings()
             case .leaderBoard(let context): LeaderBoard(context: context).zoomVarisi(ZoomYeri.leaderBoard)   // 26.6 — skor başlığından zoom

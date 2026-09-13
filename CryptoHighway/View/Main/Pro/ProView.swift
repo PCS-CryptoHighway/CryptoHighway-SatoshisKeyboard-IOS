@@ -1,3 +1,34 @@
+// ═══════════════════════════════════════════════════════════════════════════
+// i18n:[ÖLÜ] — DİRİLTİLDİ VE AYNI GÜN GERİ ALINDI (2026-09-15). ÖLÇÜMLE.
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// 🔴 BENİM HATAM, ADIYLA: bu ekranı "ölü yüzey" diye diriltip yan menüye
+//    bir kapı açtım. Sonra probe rota tablosunu okurken gördüm ki PRO
+//    SEKMESİ ZATEN CANLI (`MainTabView` `showProTab = true`, kök görünüm
+//    `CryptoView`, 996 satır) ve `ProView` onun KÜÇÜK BİR KOPYASI:
+//
+//      ProView    HeaderView · ProCoinCard · TimeSelect · grafik · footer
+//      CryptoView AYNILARI + ProActionPanel + pozisyon/emir listeleri +
+//                 ReforgeTrialBridgeLine + KeyNetworkSerit +
+//                 MarketProvenanceLine + coachmark + odak odası
+//
+//    Yani açtığım kapı, oyuncuyu zaten sahip olduğu bir ekranın DAHA
+//    FAKİR hâline götürüyordu. Kapı aynı turda kapatıldı.
+//
+// ⚠ EKSİK SORU ŞUYDU: "bu ekran çağrılıyor mu?" diye sordum ve hayır
+//   cevabını diriliş gerekçesi saydım. Sorulması gereken İKİNCİ soru
+//   "BU İŞİ BAŞKA KİM YAPIYOR?" — `CryptoHighwayHome` ve `MineRift` için
+//   bu soruyu sormuştum, burada SORMADIM çünkü dosya kendi başına eksiksiz
+//   ve dürüst görünüyordu. Eksiksizlik, tekliğin kanıtı değildir.
+//
+// 🟢 YİNE DE ÜÇ BORÇ ÖDENDİ VE ÖYLE KALIYOR (dosya bir gün gerekirse
+//    borçsuz doğsun):
+//      ① WebView grafiği → yerli `MarketChartSection` (tek motor kararı)
+//      ② çıplak grafik → üç hâlli (yükleniyor · veri yok · hata+yeniden dene)
+//      ③ çift fetch → tek sahip
+//
+// SİLİNMİYOR (hüküm 21.137).
+// ═══════════════════════════════════════════════════════════════════════════
 import SwiftUI
 
 struct ProView: View {
