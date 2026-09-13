@@ -125,3 +125,5 @@
 389 2026-09-13T17:39:37Z baslatildi c020f5fc
 389 2026-09-13T18:09:12Z baslatildi f09e4e50
 389 2026-09-13T18:16:50Z baslatildi 9d331be9
+389 2026-09-13T19:12:07Z kurulamadi-agdan-dustu ace0f367
+389 2026-09-13T19:12:46Z baslatildi ace0f367

@@ -114,9 +114,23 @@ MUTASYONLAR = [
         "MANDAL KIRILDI",
     ),
     (
+        "muafiyet-genisletildi",
+        lambda: NOBET.write_text(
+            NOBET.read_text(encoding="utf-8").replace(
+                'aile.startswith(("coin", "tier"))',
+                'aile.startswith(("coin", "tier", "brand", "pulse", "status", "bg"))', 1),
+            encoding="utf-8"),
+        # ⚠ MUAFİYET BİR AF DEĞİL BİR TİP AYRIMIDIR (hüküm 21.115: muafiyet
+        #   başka bir maddenin adına genişletilemez). Bu mutasyon muafiyeti
+        #   marka tokenlerine de yayar — G3 çöker ve mandal 'sıkılabilir' der.
+        #   Görülmezse muafiyet sessizce her şeyi yutabiliyor demektir.
+        "G3 — muafiyet marka tokenlerine yayılırsa sayı düşmeli ve GÖRÜNMELİ",
+        "MANDAL SIKILABİLİR",
+    ),
+    (
         "taban-sifir",
         lambda: TABAN.write_text("0\n", encoding="utf-8"),
-        "MANDAL — ölçülen 40 ihlal taban 0'ı aşmalı",
+        "MANDAL — ölçülen 21 ihlal taban 0'ı aşmalı",
         "MANDAL KIRILDI",
     ),
 ]

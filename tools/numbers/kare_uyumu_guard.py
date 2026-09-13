@@ -48,6 +48,14 @@ artık KANON TOKEN'IN KENDİSİDİR.
   G3  YABANCI AKSAN      Bir karede baskın olup oyunun geri kalanında
                          (> `KOMSU` kare) hiç görünmeyen aile, o ekranı
                          diğerlerinden KOPARIR. Süreklilik yasası.
+                         ⚠ VARLIK-KAPSAMLI TOKENLER MUAF (`coin*`, `tier*`):
+                         `coinSOL` YALNIZ SOL gösteren karede görünür ve bu
+                         bir kopukluk değil bir ANLAMDIR. Muafiyet 2026-09-13
+                         ölçümüyle kondu: Ayarlar temizlenince G3 11→13 çıktı
+                         çünkü palet daraldıkça anlamı gereği nadir olan
+                         tokenler eşiğe düşüyordu — yasanın kendi başarısı
+                         sahte alarm üretiyordu. Muafiyet bir AF değil bir
+                         TİP ayrımıdır: marka aksanı ↔ varlık rengi.
 
 ═══ VAKUM — ARACIN BAŞARISIZLIĞI BAŞARISI GİBİ GÖRÜNEMEZ ═══════════════════
 "0 ihlal" diyebilmek için ÖNCE şunlar kanıtlanır; biri düşerse çıktı YEŞİL
@@ -331,6 +339,9 @@ def main() -> int:
         for renk, pay in sorted(yabanci.items(), key=lambda kv: -kv[1]):
             ihlaller.append((ad, "G2", f"{renk} kanon dışı (%{pay*100:.2f})"))
         for aile in aileler:
+            # Varlık-kapsamlı token (coin*/tier*) nadir olmak ZORUNDADIR.
+            if aile.startswith(("coin", "tier")):
+                continue
             if yayilim[aile] <= KOMSU:
                 ihlaller.append(
                     (ad, "G3", f".{aile} yalnız {yayilim[aile]} karede — ekranı koparıyor")

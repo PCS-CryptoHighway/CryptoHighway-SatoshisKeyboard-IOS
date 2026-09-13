@@ -41,18 +41,22 @@ struct UpgradeBadge: View {
             // offer yoktu). 2026-09-04 (F11.14): deneme ifşası artık abonelik
             // KARTINDA, StoreKit `introOffers` + `canPromiseTrial` kapısıyla
             // (`PurchaseScreen.denemeSatiri`). Bu rozet dürüst değer copy'sidir.
-            // Legibility — açık gradyan üstünde KOYU metin + hiyerarşi
-            // (başlık bold, fiyat satırı hafif). Gökkuşağı gradyanda açık
-            // metin okunmuyordu.
+            // ⚠ BU YORUM 2026-09-13'te DÜZELTİLDİ. Eskiden *"açık gradyan
+            // üstünde KOYU metin; gökkuşağı gradyanda açık metin
+            // okunmuyordu"* diyordu — gradyan SÖKÜLDÜ (aşağıdaki
+            // `cardStyle` kaydı), zemin artık koyu, metin de açık.
+            // Hiyerarşi korundu: başlık bold, gövde hafif.
             VStack(alignment: .leading, spacing: 2) {
                 // Kuşanılan doktrinin unvanı (STILL HAND / STORMBORN / UNBROKEN).
-                // Açık gradyan üstünde okunurluk için KOYU + mono tracking;
-                // renk kimliği stroke/CTA/glyph'te taşınır.
+                // Mono tracking korundu; rengi 2026-09-13'te koyudan doktrinin
+                // KENDİ accent'ine döndü (zemin koyulaştı).
                 if let worn {
                     Text(worn.title)
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .tracking(2)
-                        .foregroundStyle(Color.inkOnAccent)
+                        // Koyu kart üstünde doktrinin KENDİ rengi: hem okunur
+                        // hem kimliği taşır. (Açık gradyan döneminde koyuydu.)
+                        .foregroundStyle(worn.accent)
                 }
                 // SE TURU (2026-08-12): bu iki satırın TR karşılığı YOKTU —
                 // Türk oyuncu Ayarlar'ın tamamını Türkçe okurken YALNIZ bu
@@ -65,10 +69,10 @@ struct UpgradeBadge: View {
                 // Kanonik desen: `QuestStripView:38`.
                 Text(LocalizedStringKey("settings.upgrade.title"))
                     .font(.inter(normalize(15), weight: .bold))
-                    .foregroundStyle(Color.inkOnAccent)
+                    .foregroundStyle(.colorTextDark)
                 Text(LocalizedStringKey("settings.upgrade.body"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(Color.inkOnAccent.opacity(0.7))
+                    .foregroundStyle(.colorTextMutedDark2)
             }
 
             Spacer()
@@ -104,10 +108,18 @@ struct UpgradeBadge: View {
                     // HENÜZ ÖDEMEMİŞ oyuncuda kayboluyordu — F2.1'in
                     // (pathVow kuşanma-şartlıydı) aynı sınıfı, ikinci yüzeyde.
                     // Prod ölçümü: hesapların %92'si kuşanmamış.
-                    .foregroundStyle(worn == nil ? Color.colorTextDark : Color.inkOnAccent)
+                    // 🔴 DAL KALDIRILDI (2026-09-13). Yukarıdaki kayıt
+                    // 2026-08-12'de CTA'nın hesapların %92'sinde görünmez
+                    // olduğunu anlatıyor ve çareyi bir DALDA aramıştı
+                    // (`worn == nil ? koyu : açık`). Dal, iki zemin arasında
+                    // gidip gelen bir tasarımın belirtisiydi. Zemin artık TEK
+                    // (koyu kart) ve kural da tek: CTA DOLU accent taşır,
+                    // metni koyudur. Nötr dalda accent `brandCyan` — yani
+                    // henüz ödememiş oyuncu da parlak bir tuş görür.
+                    .foregroundStyle(Color.inkOnAccent)
                     .padding(.vertical, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(14))
-                    .background(worn?.accent ?? Color.inkOnAccent)
+                    .background(worn?.accent ?? Color.brandCyan)
                     .clipShape(RoundedRectangle(cornerRadius: normalize(24)))
             }
             .buttonStyle(PrimaryCTAStyle())
@@ -133,17 +145,43 @@ struct UpgradeBadge: View {
         })
         .padding(.vertical, normalizeHeight(8))
         .padding(.horizontal, normalizeWidth(16))
-        .background(
-            RoundedRectangle(cornerRadius: normalize(24))
-                .foregroundStyle(LinearGradient(colors: [Color(hex: "7EFFD8"), Color(hex: "00ED97"), Color(hex: "0057FF")], startPoint: .leading, endPoint: .trailing))
-        )
-        // Kuşanma varsa doktrin accent kenarı (statik strokeBorder); nötr halde iz yok.
-        .overlay {
-            if let worn {
-                RoundedRectangle(cornerRadius: normalize(24))
-                    .strokeBorder(worn.accent.opacity(0.85), lineWidth: normalize(1.5))
-            }
-        }
+        // ══ 🔴 GÖKKUŞAĞI GRADYAN SÖKÜLDÜ (2026-09-13, G-serisi) ════════════
+        //
+        // The Reader: *"renk bile tutmuyor... baştan sonra kopuk bir deneyim
+        // veriyor."* Ve ölçüm onu doğruladı: `kare_uyumu_guard` bu tek
+        // yüzeyin `settings`/`settings-alt` karelerinde **7 kanon dışı ton**
+        // ürettiğini saydı — deponun EN KİRLİ iki karesi. Sebep buradaydı:
+        //     LinearGradient([#7EFFD8, #00ED97, #0057FF])
+        // Üç ham hex, üçü de kanonda YOK, ve aralarındaki geçiş DÖRT hue
+        // boyunca gidiyordu (nane → yeşil → cyan → mavi). Koyu zeminli bir
+        // oyunun içinde açık, dört renkli bir şerit: başka bir uygulamadan
+        // yapıştırılmış gibi duruyordu.
+        //
+        // ⚠ VE BU DOSYA ÜÇ KEZ YAMALANMIŞ — ÜÇÜ DE AYNI KÖKÜN BELİRTİSİ:
+        //   ① *"Gökkuşağı gradyanda açık metin okunmuyordu"* → metin koyuya
+        //     çevrildi (yukarıdaki yorum bu adı KENDİSİ koymuş)
+        //   ② SE turu: CTA metni sıkışıyordu → `fixedSize`
+        //   ③ 2026-08-12: CTA koyu-üstüne-koyu, hesapların %92'sinde
+        //     GÖRÜNMÜYORDU → dallı `foregroundStyle`
+        //   Her yama belirtiyi aldı, kökü bıraktı. *Kusur ikinci kez olduysa
+        //   ilk çözüm yorumdu* ([[feedback_hatirlamak_mekanizma_degil]]).
+        //
+        // ✅ KÖK ÇÖZÜM — ve rengi ben SEÇMEDİM, ÖLÇTÜM:
+        //   `kare_uyumu_guard` raporunda `.brandCyan` 73 karenin **32'sinde**
+        //   var ve oyunun kendi satın-alma yüzeyi olan `store` karesinin de
+        //   birincil rengi O. Yani bu banner zaten var olan bir dili
+        //   konuşmuyordu; artık konuşuyor (G10 — aynı rol, aynı görünüm).
+        //   Kap da icat değil: deponun kanonik `cardStyle` reçetesi.
+        //
+        // ⚠ `brandGold` BİLEREK KULLANILMADI: altın YALNIZ KAZANILANA ayrılmış
+        //   aksandır (`altin_yasasi_guard`) ve bu bir satın alma çağrısıdır.
+        //
+        // ⚠ DÜRÜST TAKAS: gökkuşağı şerit gözü daha çok çekiyordu ve bu bir
+        //   PARA yüzeyi. Ama CTA hâlâ ekrandaki en parlak dolu eleman — göz
+        //   yine oraya iniyor; kaybolan yalnız dört renkli ZEMİN. Karşılığında
+        //   üç yamanın kökü kapandı ve kontrast artık DALSIZ: dolu accent
+        //   üstünde koyu metin, kuşanılı da olsa değil de.
+        .cardStyle(cornerRadius: normalize(24), accent: worn?.accent ?? .brandCyan)
     }
 }
 
