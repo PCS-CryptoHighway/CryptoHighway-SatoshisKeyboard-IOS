@@ -475,6 +475,63 @@ def main() -> int:
                 "'hiçbiri' satırını atlıyor."
             )
 
+    # ═══ Y5 · BİÇİMLENDİRİCİ DE KAPSAMDA (2026-09-14) ═════════════════════
+    #
+    # 🔴 BU NÖBETİN KENDİ KÖR NOKTASI KAPATILIYOR. Başlığı *"Tolerans YOK
+    # (1e-9): '%0,1' gibi bir yuvarlama da ayrışmadır"* diyordu, sonra
+    # `StreakHubView.formatTierRate`i KAPSAM DIŞI bırakıp *"kendi mührü
+    # §7b.5'te"* diye devrediyordu.
+    #
+    # §7b.5 OKUNDU: o madde PARA sayılarını yönetiyor — *"bakiye ·
+    # fiyat/kotasyon · PnL · maliyet FACT'tir, ASLA kısaltılmaz"*. OLASILIK
+    # sayısı o listede YOK. Yani kapsam dışılık, vakayı KAPSAMAYAN bir
+    # yetkiye dayanıyordu ([[feedback_muhur_kapsami_tiptir]]: dosyaya
+    # genişletilen muafiyet kimsenin vermediği bir aftır).
+    #
+    # ÖLÇÜM (simülatör karesi `karne/probe/streak.png`): bantlar yukarıdan
+    # aşağı kontrol ediliyordu ve İKİ taban oranı bozuyordu —
+    #   · Normal 0,0999 → `>= 0.01` bandı, `%.2f` ⇒ "0.10%"  (YUKARI yuvarlama:
+    #     oyunu olduğundan CÖMERT gösterir)
+    #   · Primal 0,00009 → `>= 0.0001` eşiğinin altında ⇒ "<0.0001%"
+    # Aynı sayılar paywall'da TAM basılıyordu. Bir oran iki ekranda iki türlü
+    # okunamaz — hele oyunun kredibilite iddiası "yayınlanmış oran" ise.
+    BICIM = IOS_KOK / "CryptoHighway" / "View" / "Main" / "Streak" / "StreakHubView.swift"
+    if not BICIM.exists():
+        ihlaller.append(f"ÖLÇÜLEMEDİ: `{BICIM.name}` yok — biçim yasası kör.")
+    else:
+        bicim_ham = BICIM.read_text(encoding="utf-8")
+        bicim = yorumsuz(bicim_ham)
+        bicim_bas = bicim.find("private func formatTierRate")
+        if bicim_bas < 0:
+            ihlaller.append("ÖLÇÜLEMEDİ: `formatTierRate` bulunamadı — çapa çürüdü.")
+        else:
+            # ⚠ Yerel ad `govde` OLAMAZ: modülde aynı adlı bir FONKSİYON var ve
+            #   Python onu `main()` boyunca yerel sayıp çökertir (ölçüldü).
+            fn = bicim[bicim_bas:bicim.find("\n    }", bicim_bas)]
+            # ① %1 ALTINDA SABİT ONDALIK YASAK — tam değer basılır.
+            #   `>= 1` bandı serbest (orada 1 ondalık okunabilirliktir);
+            #   yasak yalnız ONDAN SONRAKİ gövdede geçerli.
+            alt_bant = fn.split("value >= 1 ")[-1] if "value >= 1 " in fn else fn
+            for kotu in ('"%.2f%%"', '"%.3f%%"', '"%.4f%%"'):
+                if kotu in alt_bant:
+                    ihlaller.append(
+                        f"`formatTierRate` %1 ALTINDA sabit ondalık kullanıyor ({kotu}) — "
+                        "0,0999 ⇒ '0.10%' gibi yuvarlamalar paywall tablosundan AYRIŞIR.")
+            # ② TAM YAZIM yardımcısı çağrılmalı.
+            if "tamOran(" not in fn:
+                ihlaller.append(
+                    "`formatTierRate` tam-yazım yardımcısını (`tamOran`) çağırmıyor — "
+                    "%1 altı oranlar tam basılmazsa iki ekran ayrışır.")
+            # ③ TABAN SENTİNELİ en küçük kanonik orandan KÜÇÜK olmalı.
+            en_kucuk = min(sunucu_oran.values()) if sunucu_oran else None
+            m = re.search(r'return "<([0-9.]+)%"', fn)
+            if not m:
+                ihlaller.append("`formatTierRate` taban sentineli (`<N%`) okunamadı.")
+            elif en_kucuk is not None and float(m.group(1)) > en_kucuk:
+                ihlaller.append(
+                    f"`formatTierRate` tabanı %{m.group(1)} — en küçük kanonik oran "
+                    f"%{en_kucuk} onun ALTINDA kalıyor ve '<{m.group(1)}%' diye gizleniyor.")
+
     # ═══ 🔴 VAKUM: hiçbir yüzey ölçülemediyse "temiz" demek YALANDIR ══════
     if not ihlaller and not any(yuzeyler.values()):
         print("🔴 VAKUM: HİÇBİR yüzey okunamadı ama ihlal de bulunamadı.")
@@ -494,8 +551,9 @@ def main() -> int:
         print(f"   · {o}")
     for ad, okunan in yuzeyler.items():
         print(f"   · {ad}: {len(okunan)} kademe + hiçbiri %{hicbiri[ad]}")
-    print("   ⚠ KAPSAM: kaynak SABİTLERİ çivilenir; StreakHub'ın ekran biçimi "
-          "`formatTierRate` ile yuvarlanır (ayrı mühür, §7b.5).")
+    print("   ⚠ KAPSAM: kaynak SABİTLERİ çivilenir VE `formatTierRate` biçimi "
+          "ölçülür (Y5, 2026-09-14 — eski 'ayrı mühür §7b.5' devri ÖLÇÜLDÜ ve "
+          "düştü: o madde PARA sayılarını yönetir, olasılığı değil).")
     return 0
 
 

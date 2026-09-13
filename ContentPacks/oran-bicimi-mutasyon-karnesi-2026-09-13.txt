@@ -1,0 +1,27 @@
+ORAN BİÇİMİ (Y5) — MUTASYON KARNESİ · 2026-09-13
+nöbet : tools/numbers/drop_merdiveni_aynasi_guard.py
+─────────────────────────────────────────────────────────────────────
+M0    mutasyonsuz taban                      bekle=YESIL    sonuc=YESIL    TUTTU
+M1    nöbet koştu                            bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : Y5-① %1 altında sabit ondalık yasak
+      kırılan: ✕ `formatTierRate` %1 ALTINDA sabit ondalık kullanıyor ("%.2f%%") — 0,0999 ⇒ '0.10%' gibi yuvarlamalar paywall tablosundan AYRIŞIR.
+M2    nöbet koştu                            bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : Y5-② tam-yazım yardımcısı çağrılmalı
+      kırılan: ✕ `formatTierRate` %1 ALTINDA sabit ondalık kullanıyor ("%.4f%%") — 0,0999 ⇒ '0.10%' gibi yuvarlamalar paywall tablosundan AYRIŞIR. | ✕ `formatTierRate` tam-yaz
+M3    nöbet koştu                            bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : Y5-③ taban sentineli en küçük kanonik orandan KÜÇÜK olmalı
+      kırılan: ✕ `formatTierRate` tabanı %0.0001 — en küçük kanonik oran %9e-05 onun ALTINDA kalıyor ve '<0.0001%' diye gizleniyor.
+M4    nöbet koştu                            bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+      kural : VAKUM: `formatTierRate` çapası kaybolursa yasa susmaz
+      kırılan: ✕ ÖLÇÜLEMEDİ: `formatTierRate` bulunamadı — çapa çürüdü.
+K1    nöbet koştu                            bekle=YESIL    sonuc=YESIL    TUTTU
+      kural : KONTROL: yorum yasayı kırmaz
+      kırılan: —
+K2    nöbet koştu                            bekle=YESIL    sonuc=YESIL    TUTTU
+      kural : KONTROL: %1 üstü bant yasanın konusu değil
+      kırılan: —
+─────────────────────────────────────────────────────────────────────
+TUTTU    : 7/7
+KACIRDI  : 0
+ESLESMEDI: 0
+KOSMADI  : 0

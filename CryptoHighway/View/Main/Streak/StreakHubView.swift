@@ -857,17 +857,49 @@ struct StreakHubView: View {
         formatToShortNumber(value)
     }
 
-    /// Tier rate formatı: 0.001% → 1.5K% → 1M%
+    /// Tier rate formatı: 0.00009% → 1.5K% → 1M%
     /// Cap %1.000.000; 100 üstü değerler "guaranteed" anlamı taşır ama büyüklük gösterilir.
+    ///
+    /// 🔴 AYNI ORAN İKİ EKRANDA İKİ SAYI OLAMAZ (2026-09-14, simülatör turu).
+    ///
+    /// Eski bantlar YUKARIDAN AŞAĞI kontrol ediliyordu ve taban oranların
+    /// ikisini bozuyordu:
+    ///   · Normal 0.0999 → `>= 0.01` bandına düşüyor, `%.2f` ⇒ **"0.10%"**
+    ///   · Primal 0.00009 → `>= 0.0001` eşiğinin ALTINDA ⇒ **"<0.0001%"**
+    /// Oysa aynı sayılar paywall tablosunda TAM basılıyor (0.0999% · 0.00009%).
+    /// Yani oyuncu, oyunun en kredibilite-hassas verisini iki yerde iki türlü
+    /// okuyordu — ve "0.10%" gerçek oranı YUKARI yuvarlayarak oyunu olduğundan
+    /// CÖMERT gösteriyordu.
+    ///
+    /// ⚠ `drop_merdiveni_aynasi_guard`ın kendi doktrini bu vakayı ADIYLA
+    ///   yazmıştı — *"Tolerans YOK (1e-9): '%0,1' gibi bir yuvarlama da
+    ///   ayrışmadır"* — ama aynı nöbet bu biçimlendiriciyi KAPSAM DIŞI
+    ///   bırakmış ve "§7b.5'teki kendi mührü" demişti. §7b.5 ölçüldü: o madde
+    ///   PARA sayılarını (bakiye · fiyat · PnL · maliyet) yönetiyor,
+    ///   OLASILIK sayılarını değil. Yani kapsam dışılık, o vakayı kapsamayan
+    ///   bir yetkiye dayanıyordu.
+    ///
+    /// ⇒ %1'in ALTINDA sayı TAM basılır (kanonik oranlar 5 ondalığa kadar
+    ///   anlamlı: 0.00009), gereksiz sıfır yazılmaz. Üst bantlar combo ile
+    ///   büyüyen değerler için AYNEN kalır — orada büyüklük okunur, hassasiyet
+    ///   değil.
     private func formatTierRate(_ value: Double) -> String {
         if value >= 1_000_000 { return "1M%" }
         // §7b.5: floor geçidi + "%" — yerel "%.1fK%%" HALF-UP idi (2_950 → "3.0K%").
         if value >= 1_000 { return formatToShortNumber(value) + "%" }
         if value >= 100 { return String(format: "%.0f%%", value) }
         if value >= 1 { return String(format: "%.1f%%", value) }
-        if value >= 0.01 { return String(format: "%.2f%%", value) }
-        if value >= 0.0001 { return String(format: "%.4f%%", value) }
-        return "<0.0001%"
+        if value >= 0.00001 { return Self.tamOran(value) }
+        return "<0.00001%"
+    }
+
+    /// %1 altındaki oranın TAM yazımı — sondaki gereksiz sıfırlar atılır.
+    /// 0.0999 → "0.0999%" · 0.00009 → "0.00009%" · 0.0009 → "0.0009%"
+    private static func tamOran(_ value: Double) -> String {
+        var s = String(format: "%.5f", value)
+        while s.hasSuffix("0") { s.removeLast() }
+        if s.hasSuffix(".") { s.removeLast() }
+        return s + "%"
     }
 
     // MARK: - Streak Frames Showcase
