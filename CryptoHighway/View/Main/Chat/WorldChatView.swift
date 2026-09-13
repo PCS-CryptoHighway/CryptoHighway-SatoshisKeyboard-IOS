@@ -82,6 +82,19 @@ struct WorldChatView: View {
                             .padding(.horizontal, normalizeWidth(16))
                             .padding(.top, normalizeHeight(12))
                         }
+                        // 🔴 SOHBET ALTTAN BAŞLAR (2026-09-13,
+                        //    `karne/probe/chat.png`). Üç mesajlık sohbette
+                        //    satırlar tepeye yapışıyor ve yazma şeridiyle
+                        //    aralarında YARIM EKRAN boşluk kalıyordu; ekran
+                        //    "bozuk" okunuyordu.
+                        //
+                        //    ⚠ KURAL BU DOSYADA ZATEN YAZILIYDI — hemen
+                        //      aşağıdaki `onChange` yorumu "sohbetin doğal
+                        //      yönü" diyor. Ama `scrollTo`, içerik ekrandan
+                        //      KISAYKEN kaydıracak bir şey bulamaz: kural
+                        //      yalnız uzun sohbette uygulanıyordu. Açılış
+                        //      hizası ayrı bir karardır ve ayrıca yazılır.
+                        .defaultScrollAnchor(.bottom)
                         .onChange(of: vm.messages.count) { _, _ in
                             // Yeni mesaj gelince en alta — sohbetin doğal yönü.
                             if let son = vm.messages.last {

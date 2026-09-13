@@ -640,7 +640,25 @@ struct HeaderCoin: View {
                 .foregroundStyle(valueColor)
                 .contentTransition(.numericText())
         }
-        .frame(width: normalizeWidth(40))
+        // 🔴 KIRPILAN SAYI, KISALTILAN SAYIDAN KÖTÜDÜR (2026-09-13).
+        //
+        // Çerçeve SABİT 40pt'ti ve `minimumScaleFactor(0.5)` 21 haneyi oraya
+        // sığdıramıyordu: bakiye `4,067,990,958…` diye KIRPILIYORDU
+        // (`karne/probe/activity.png`). Kırpma yalnız gizlemez, BÜYÜKLÜK
+        // HAKKINDA YANILTIR — baştaki haneler durduğu için 4 katrilyon, 4
+        // milyar gibi okunur. Kısaltma (`4.07q`) mertebeyi söyler, kırpma
+        // siler.
+        //
+        // Ve kısaltma bu depoda MÜHÜRLÜ OLARAK YASAK: v5 §7b.2 / BLOKE-7
+        // muafiyeti SİLDİ — *"bakiye — stat pill, HEADER ÇİPİ, her yer —
+        // daima tam"*; `TrueScale.balance` hiç yazılmaz. Yani tek yasal
+        // çözüm hücreyi SAYIYA GÖRE BÜYÜTMEK.
+        //
+        // ⚠ `minWidth`: kısa değerlerde bugünkü ritim birebir korunur
+        //   (40pt), yalnız taşan sayı kendine yer açar. `monospacedDigit`
+        //   genişliğin rakam değiştikçe ZIPLAMASINI hâlâ engelliyor.
+        .frame(minWidth: normalizeWidth(40))
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
 
