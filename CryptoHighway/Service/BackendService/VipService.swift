@@ -29,6 +29,18 @@ struct VipTierDTO: Decodable {
     let minPoints: Int
     let frameMotif: String?
     let color: String?
+    /// 🔴 SUNUCU GÖNDERİYORDU, İSTEMCİ DÜŞÜRÜYORDU (2026-09-13).
+    ///
+    /// `vip.service.ts` merdiven sorgusu her kademe için
+    /// `monthlyStipendGold` SEÇİYOR ve yolluyor. Bu yapı o alanı
+    /// çözümlemediği için merdiven basamakları yalnız EŞİK gösteriyordu:
+    /// oyuncu 5K · 20K · 60K · 150K puanlık PARALI bir merdiven görüyor ve
+    /// hiçbir basamağın ne verdiğini öğrenemiyordu (`karne/probe/vip.png`).
+    ///
+    /// ⚠ Oyunun kendi standardı bunun tersi: günlük ödül ekranı
+    ///   *"All 28 rewards are shown up front. No chance, no surprises."*
+    ///   diyor. Para yüzeyinde vaat KAPALI duramaz.
+    let monthlyStipendGold: Int?
 }
 
 struct VipStatusData: Decodable {

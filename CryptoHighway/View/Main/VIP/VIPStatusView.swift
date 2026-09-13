@@ -358,6 +358,29 @@ struct VIPStatusView: View {
                      : AppLocale.t("vip.ladder.entry"))
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
+                // 🔴 BASAMAK NE VERDİĞİNİ SÖYLER (2026-09-13).
+                //    Merdiven yalnız EŞİĞİ yazıyordu: oyuncu 5K/20K/60K/150K
+                //    puanlık PARALI bir merdiven görüyor ve hiçbir basamağın
+                //    karşılığını öğrenemiyordu. Sunucu veriyi ZATEN her kademe
+                //    için gönderiyor; istemci çözümlemede düşürüyordu.
+                //    ⚠ YENİ VAAT ÜRETİLMEDİ: sayı sunucudan gelir, cümle
+                //      `vip.perk.stipend` (zaten çevrili) ile kurulur.
+                //    ⚠ Ödeneksiz basamak SUSAR — "0 Gold" yazmak boş bir vaattir.
+                //    ⚠ ALTIN RENK KULLANILMAZ: `brandGold` "KAZANILDI" der ve VIP
+                //      ödeneği SATIN ALINIR. Nöbet bunu yakaladı
+                //      (`altin_yasasi_guard --strict`) ve haklıydı. Renk
+                //      basamağın kendi kimlik rengidir.
+                //    ⚠ PUNTO SEMANTİK: sabit punto mandalı (`dinamik_tip_guard`)
+                //      yeni sabit-punto sitesini reddetti; `.caption2`
+                //      Dynamic Type ile büyür.
+                if let odenek = t.monthlyStipendGold, odenek > 0 {
+                    Text(AppLocale.t("vip.perk.stipend", TrueScale.exact(odenek)))
+                        .font(.system(.caption2, design: .monospaced))
+                        .foregroundStyle(lit ? rungColor.opacity(0.85)
+                                             : Color.colorTextMutedDark2.opacity(0.8))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
             }
             Spacer(minLength: 0)
             if earned {
