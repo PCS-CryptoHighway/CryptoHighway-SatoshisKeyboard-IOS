@@ -71,12 +71,7 @@
 "Login Failed" = "Giriş Başarısız Oldu";
 
 //Verify Email View
-"Verify Email" = "E-postanı Doğrula";
-"Enter your verification code" = "Doğrulama kodunuzu girin";
-"We've sent a 4-digit code to" = "4 haneli kodu gönderdiğimiz hesap";
-"Please check your inbox and enter it below." = "Lütfen gelen kutunuzu kontrol edin ve aşağıya girin.";
 "Create your account" = "Hesabınızı oluşturun";
-"Resend" = "Yeniden Gönder";
 "Send code again" = "Kodu tekrar gönder";
 
 //Start View
@@ -568,7 +563,6 @@
 "CryptoMarket Balance" = "CryptoMarket Bakiyesi";
 "DROP RATE × STREAK" = "DROP ORANI × STREAK";
 "Daily USDT: 348/625" = "Günlük USDT: 348/625";
-"Didn't get a code?" = "Kod gelmedi mi?";
 "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop." = "Her UTC günü farklı bir kural LFA'yı dönüştürür.\nUyum sağla. Bonus drop'u kovala.";
 "Each scroll = +5% chance" = "Her scroll = +%5 şans";
 "End your session or permanently delete your account." = "Oturumu bitir veya hesabını kalıcı olarak sil.";
@@ -3747,3 +3741,8 @@
 "identity.depth.chains" = "%1$d ZİNCİR · SONRAKİ DÜĞÜM %2$d";
 "identity.depth.next" = "SONRAKİ · %1$@ · %2$d. DÜĞÜM";
 "identity.depth.ceiling.readout" = "TAVAN · %1$@";
+
+/* Kayıt hunisi — doğrulama ekranı (2026-09-13) */
+"auth.verify.title" = "E-postanı doğrula";
+"auth.verify.prompt" = "Doğrulama kodunu gir";
+"auth.verify.checkInbox" = "Gelen kutunu kontrol et ve aşağıya gir.";

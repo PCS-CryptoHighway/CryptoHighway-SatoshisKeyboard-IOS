@@ -71,12 +71,7 @@
 "Login Failed" = "Login Failed";
 
 //Verify Email View
-"Verify Email" = "Verify Email";
-"Enter your verification code" = "Enter your verification code";
-"We've sent a 4-digit code to" = "We've sent a 4-digit code to";
-"Please check your inbox and enter it below." = "Please check your inbox and enter it below.";
 "Create your account" = "Create your account";
-"Resend" = "Resend";
 "Send code again" = "Send code again";
 
 //Start View
@@ -628,7 +623,6 @@
 "CryptoMarket Balance" = "CryptoMarket Balance";
 "DROP RATE × STREAK" = "DROP RATE × STREAK";
 "Daily USDT: 348/625" = "Daily USDT: 348/625";
-"Didn't get a code?" = "Didn't get a code?";
 "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop." = "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop.";
 "Each scroll = +5% chance" = "Each scroll = +5% chance";
 "End your session or permanently delete your account." = "End your session or permanently delete your account.";
@@ -3923,3 +3917,8 @@
 "identity.depth.chains" = "%1$d CHAINS · NEXT NODE AT %2$d";
 "identity.depth.next" = "NEXT · %1$@ AT NODE %2$d";
 "identity.depth.ceiling.readout" = "CEILING · %1$@";
+
+/* Kayıt hunisi — doğrulama ekranı (2026-09-13) */
+"auth.verify.title" = "Verify Email";
+"auth.verify.prompt" = "Enter your verification code";
+"auth.verify.checkInbox" = "Please check your inbox and enter it below.";

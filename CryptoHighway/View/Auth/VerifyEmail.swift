@@ -1,5 +1,16 @@
 import SwiftUI
 
+// 🔴 KAYIT HUNİSİ YARIM EKRANDI (2026-09-13).
+//
+// Bu ekranın YEDİ cümlesi Swift'in içinde İngilizce kuruluyordu; TR oyuncu
+// başlıkları Türkçe, doğrulama adımını İngilizce okuyordu. Huni MONEY IN
+// zincirinin ikinci terimidir (Kurulum × **Aktivasyon** × …): burada kaybedilen
+// oyuncu bir daha geri gelmez.
+//
+// ⚠ Kapsam ölçüldü: depoda 53 dosyada 98 ham cümle var. Hepsi tek turda
+//   çevrilmedi — her cümle iki dile yazılmayı ve EKRANDA doğrulanmayı ister.
+//   Borç `ham_cumle_guard.py` mandalıyla DONDURULDU: yeni ham cümle GİREMEZ.
+//
 struct VerifyEmail: View {
     @EnvironmentObject private var router: AuthFlowRouter
     @Environment(\.dismiss) private var dismiss
@@ -29,7 +40,7 @@ struct VerifyEmail: View {
                 VStack {
                     // Header
                     ZStack {
-                        Text("Verify Email")
+                        Text(AppLocale.t("auth.verify.title"))
                             .font(.inter(16, weight: .semibold))
                             .foregroundStyle(.colorTextDark)
                         
@@ -57,24 +68,30 @@ struct VerifyEmail: View {
                             ThresholdEyebrow(.proof)
                                 .padding(.top, normalizeHeight(40))
 
-                            Text("Enter your verification code")
+                            Text(AppLocale.t("auth.verify.prompt"))
                                 .font(.inter(20, weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                                 .padding(.top, normalizeHeight(6))
                             
-                            Text("We've sent a 4-digit code to")
-                                .font(.inter(14))
-                                .foregroundStyle(.colorTextDark)
-                                .padding(.top, normalizeHeight(16))
-
                             // FIX (audit MEDIUM): kod gönderme/doğrulama router.createEmail
                             // kullanıyor (confirm/markVerified/resend); görüntülenen e-posta da
                             // createEmail olmalı (önceden verifyEmail gösterilip tutarsızlık vardı).
-                            Text(router.createEmail)
+                            //
+                            // 🔴 `auth.verify.sentTo` BİR KALIPTIR ("…to %@") ve yer tutucusu
+                            //    doldurulmadan basılırsa ekranda "%@" görünür. Ham cümleyi
+                            //    anahtara bağlarken tam bu tuzağa düştüm; kalıp olduğunu
+                            //    ikizinden gördüm.
+                            // ⚠ İKİZ HİZASI: `ForgotPasswordVerify` AYNI anahtarı ZATEN tek
+                            //   satırda ve argümanla kullanıyor. İki kardeş doğrulama ekranı
+                            //   artık aynı cümleyi aynı biçimde kuruyor
+                            //   ([[feedback_ikiz_ekran]]).
+                            Text(String(format: AppLocale.t("auth.verify.sentTo"),
+                                        router.createEmail))
                                 .font(.inter(14))
                                 .foregroundStyle(.colorTextDark)
+                                .padding(.top, normalizeHeight(16))
                             
-                            Text("Please check your inbox and enter it below.")
+                            Text(AppLocale.t("auth.verify.checkInbox"))
                                 .font(.inter(14))
                                 .foregroundStyle(.colorTextDark)
                         }
@@ -129,12 +146,12 @@ struct VerifyEmail: View {
                             if canResend {
                                 // Sayaç bitti → "Didn't get a code? Resend"
                                 HStack(spacing: normalizeWidth(6)) {
-                                    Text("Didn't get a code?")
+                                    Text(AppLocale.t("auth.verify.noCode"))
                                         .font(.inter(14, weight: .regular))
                                         .foregroundStyle(.colorTextDark)
                                     
                                     Button(action: resendCode) {
-                                        Text("Resend")
+                                        Text(AppLocale.t("auth.verify.resend"))
                                             .font(.inter(14, weight: .semibold))
                                             .foregroundStyle(.colorPrimary1)
                                     }
@@ -162,7 +179,7 @@ struct VerifyEmail: View {
                                         .tracking(2.5)
 
                                     HStack(spacing: normalizeWidth(8)) {
-                                        Text("Send code again")
+                                        Text(AppLocale.t("auth.verify.sendAgain"))
                                             .font(.inter(14, weight: .semibold))
                                             .foregroundStyle(.colorTextDark)
                                             .opacity(0.6)
