@@ -117,9 +117,38 @@ struct HeaderView: View {
                 // değişmez yasası; emsal TopNavigatorBar metricCol minWidth).
                 // Üç dilim ayrı Text, orta dilim minWidth'li — font/renk aynı.
                 HStack(spacing: 0) {
+                    // 🔴 ZİNCİR İDDİASI KIRPILIYORDU (2026-09-15, ekran turu).
+                    //
+                    // Kare kanıtı: Terminal'de üst bar `LFA(TERMI…` yazıyordu.
+                    // `LFA(ItemTerminal(CryptoMarket))` bu oyunun TEZİDİR;
+                    // yarıda kesilmiş bir tez ne tezdir ne veridir — ekranda
+                    // veri gibi duran, hiçbir şey söylemeyen bir iz olur.
+                    //
+                    // SEBEP ÖLÇÜLDÜ, tahmin değil: satırdaki ÜÇ Text'ten
+                    // ORTADAKİNİN `minWidth 92` tabanı var, başlığın YOK.
+                    // Yer daralınca SwiftUI tabanı olmayanı kırpar — yani
+                    // her zaman iddiayı. `widthBudget` kapısı (26 karakter)
+                    // bunu KURTARAMAZ çünkü o KARAKTER sayar, satır ise
+                    // NOKTA ile dolar: `LFA(TERMINAL)` 13 karakter, eşiğin
+                    // çok altında, ama satıra sığmıyor.
+                    //
+                    // ⇒ İddia artık ÖNCELİKLİ. Daralma orta dilime düşer;
+                    //   o dilimin en uzun değeri ölçülü (12 karakter, yukarıda)
+                    //   ve kendi tabanı zaten var.
                     Text("\(headline) · ")
+                        .layoutPriority(1)
                     Text(liveSegment)
                         .frame(minWidth: normalizeWidth(92))
+                    // ⚠ SERİYE DE ÖNCELİK VERMEYİ DENEDİM VE KARE REDDETTİ.
+                    //   Gerekçem makuldü: `STREAK 12d` kazanılmış bir sayıdır,
+                    //   o da kırpılmamalı. Ama İKİSİ de öncelikli olunca
+                    //   SwiftUI yeri ARALARINDA paylaştırdı ve başlık YİNE
+                    //   kesildi — `LFA(TERMI…` geri geldi. Kare hakemdir:
+                    //   geri alındı.
+                    //   ⇒ Üçlüden yalnız BİRİ öncelikli olabilir ve o, bu
+                    //     satırda SADECE burada söylenen şeydir: iddia.
+                    //     Seri başka yüzeylerde de okunur (Streak hub, görev
+                    //     şeridi); zincirdeki yerin başka hiçbir yerde yazmaz.
                     Text(" · \(streakSegment)")
                 }
                     .font(.system(size: 10, weight: .medium, design: .monospaced))
