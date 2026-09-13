@@ -14,9 +14,11 @@ class MarketScreenViewModel: ObservableObject {
     // MARK: - Market Data State
     @Published var selectedSymbol: String = "BTC"
     @Published var selectedTime: String = "1s"
-    @Published var selectedIntervals: Set<String> = [
-        "1s", "1m", "3m", "5m", "30m", "1h",
-    ]
+    // 🔴 `3m` · `5m` · `30m` SUNUCUDA KARŞILIKSIZDI (2026-09-15 zincir sınaması).
+    //    Oyuncu "5m"e basıyor, sunucu aralığı tanımıyor ve sessizce 1 GÜNLÜK
+    //    grafiği dönüyordu; ekran cevap vermiş gibi görünüyor ama düğmenin
+    //    yazdığını göstermiyordu. Tek kaynak: `MarketIntervals`.
+    @Published var selectedIntervals: Set<String> = MarketIntervals.varsayilan
 
     // MARK: - Input State (Leverage, Margin, Price)
     @Published var value: Double = 1  // Leverage

@@ -13,7 +13,11 @@
 import SwiftUI
 
 struct IntervalsSheet: View {
-    let times = ["1s", "1m", "3m", "5m", "30m", "2h", "6h", "8h", "12h", "3d", "1w", "1M"]
+    // 🔴 ESKİ HAVUZ 12 ARALIK SUNUYORDU, SUNUCU 3'ÜNÜ TANIYORDU.
+    //    `3m` `5m` `30m` `2h` `6h` `8h` `12h` `3d` `1w` → karşılıksız; üstelik
+    //    `3m` `8h` `3d` çubuğun sıra listesinde de yoktu, yani seçilse bile
+    //    EKRANDA HİÇ GÖRÜNMÜYORDU ("seçtin" der, çıkmaz). Tek kaynak aşağıda.
+    let times = MarketIntervals.bilinen
     @Binding var selected: Set<String>
     let columns = [
         GridItem(.flexible(), spacing: normalizeWidth(16)),

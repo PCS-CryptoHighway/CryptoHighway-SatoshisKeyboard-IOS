@@ -16,9 +16,14 @@ struct TimeSelect: View {
     ///   1w (7D)  — CoinGecko 7 day
     ///   All      — CoinGecko max
     /// Display label "7D" → "1w" TimeButtons.displayLabel'da map'lenir.
-    @State private var selectedIntervals: Set<String> = [
-        "1s", "1m", "1D", "7D", "ALL"
-    ]
+    /// ⚠ BU BEŞLİ ÖLÇÜLDÜ VE DOĞRUYDU — beşi de sunucunun bildiği aralık.
+    ///   (Terminal/Pro yolu bu yüzden kusursuzdu; kusur yalnız Piyasa
+    ///   ekranındaydı. Ölçüm beni "dört saat yalan söylüyor" diye YANLIŞ bir
+    ///   iddiadan döndürdü.) Yine de elle yazılı bırakılmadı: tek kaynak
+    ///   `MarketIntervals`, yoksa sunucu kümesi değişince liste bayatlar.
+    ///   Reader'ın 2026-05-03 direktifi olan BEŞ SEKMELİ set korunuyor.
+    @State private var selectedIntervals: Set<String> =
+        Set(MarketIntervals.bilinen.filter { ["1s", "1m", "1D", "7D", "ALL"].contains($0) })
     var body: some View {
         HStack {
             TimeButtons(intervals: $selectedIntervals, selectedTime: $selectedTime)

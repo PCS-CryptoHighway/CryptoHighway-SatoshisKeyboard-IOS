@@ -17,7 +17,12 @@ struct TimeButtons: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandTunes500 }
 
-    private let order = ["1s","1m","5m","15m","30m","1h","2h","4h","6h","12h","1D","7D","1W","1M","ALL"]
+    // 🔴 ELLE YAZILMIŞ SIRA KALDIRILDI (2026-09-15, zincir sınaması).
+    //    Eski dizi 15 aralık sayıyordu; sunucu bunların yalnız 7'sini
+    //    tanıyor. `5m` · `15m` · `30m` · `2h` · `4h` · `6h` · `12h` · `1W`
+    //    sunucuda KARŞILIKSIZ ve sessizce 1 günlük grafiğe düşüyordu.
+    //    Tek kaynak: `MarketIntervals.bilinen`.
+    private let order = MarketIntervals.bilinen
 
     /// Display labels: 1s → "Time", 7D → "1W", ALL → "All", others keep their value.
     /// Görsel tur 2 — kasa konvansiyonu: intraday küçük (1m), gün ve üstü
@@ -35,7 +40,9 @@ struct TimeButtons: View {
     }
 
     private var visible: [String] {
-        let chosen = intervals.isEmpty ? Set(["1s","1m","1h","4h","1D"]) : intervals
+        // ⚠ Eski varsayılan `4h` içeriyordu — sunucunun BİLMEDİĞİ bir aralık.
+        //   Yani hiçbir ekran bir şey seçmese bile beş düğmeden biri yalandı.
+        let chosen = intervals.isEmpty ? MarketIntervals.varsayilan : intervals
         return order.filter { chosen.contains($0) }
     }
 
