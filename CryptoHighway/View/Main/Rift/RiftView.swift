@@ -187,17 +187,75 @@ struct RiftView: View {
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
-            ForEach(vm.keys?.keys ?? [], id: \.earnedAt) { k in
-                HStack(spacing: normalizeWidth(6)) {
-                    Image(systemName: "key.fill")
-                        .font(.system(size: normalize(9), weight: .semibold))
-                        .foregroundStyle(.colorPrimary2)
-                    Text(verbatim: k.tier)
-                        .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
-                    Spacer()
+            // 🔴 ÜÇ HÂL TEK BOŞLUĞA ÇÖKÜYORDU (2026-09-15, ekran turu).
+            //
+            // Kare kanıtı: `YOUR KEYS` başlığı ve kural satırı çiziliyor,
+            // ALTINDA HİÇBİR ŞEY yok. `ForEach(vm.keys?.keys ?? [])` boş
+            // dizide hiçbir şey çizmez ve ÜÇ AYRI GERÇEK aynı boşluğa düşer:
+            //     ① `keys == nil`  → henüz okunmadı
+            //     ② okuma DÜŞTÜ    → `anahtarlariOku` `sessiz: true` ile
+            //                        çağrılıyor; hata hiçbir yere yazılmaz
+            //     ③ `keys == []`   → gerçekten anahtarın yok
+            // Oyuncu "anahtarım yok" ile "bilmiyoruz"u ayırt edemiyordu.
+            //
+            // ⚠ ① ile ② AYNI ŞEYE ÇÖKER ve bu BİLİNÇLİ: sessiz okuma
+            //   düştüğünde de `keys` nil kalır, yani elimizdeki dürüst
+            //   cümle ikisinde de aynıdır — BİLMİYORUZ. Uydurma bir ayrım
+            //   ("yükleniyor") yazmak, ölçmediğimiz bir şeyi iddia etmek olurdu.
+            //
+            // Emsal aynı turda ölçüldü: KANIT RAFI boş kaidede
+            // "NOTHING EARNED YET" der ve bu yüzden dürüsttür.
+            // ⚠ İLK DÜZELTMEM ELLE BOŞ DURUM YAZDI VE ÜÇ NÖBET REDDETTİ.
+            //   Üçü de haklıydı ve üçü de AYNI ŞEYİ söylüyordu: bu depoda
+            //   boş durumun TEK REÇETESİ var (glif → başlık → sebep → kapı)
+            //   ve elle yazılan bir `Text` o reçeteyi atlar. Ayrıca sabit
+            //   punto "Daha Büyük Metin" ayarına sağırdır.
+            //     · tek_bos_durum_recete_guard → "`EmptyListView(` çağır"
+            //     · dinamik_tip_guard          → sabit punto sitesi +2
+            //     · strings_doctor C14         → `Text(<üye>)` sitesi +2
+            //   ⇒ Kanonik bileşen kullanıldı; üç borç da kendiliğinden kapandı.
+            if let anahtarlar = vm.keys?.keys {
+                if anahtarlar.isEmpty {
+                    // ⚠ DÖRDÜNCÜ PARÇA — KAPI. `bos_durum_altin_standart_guard`
+                    //   çağrıyı görür görmez bunu istedi ve HAKLIYDI: boş
+                    //   durum bir ÇIKMAZ değil bir KAPIDIR (glif → başlık →
+                    //   sebep → kapı). Üçünü çizip dördüncüyü atlamak,
+                    //   "var olmak anlamlı olmak değildir"in tam kendisi.
+                    //   Yön UYDURULMADI: anahtar derinlikte düşer, derinlik
+                    //   de yarıkta kazılır — ekranın üstündeki `rift.enter.cta`
+                    //   düğmesiyle BİREBİR aynı eylem.
+                    EmptyListView(
+                        title: ZeroLaw.notYet,
+                        subtitle: AppLocale.t("rift.keys.none"),
+                        actionTitle: AppLocale.t("rift.enter.cta"),
+                        action: { hapticFeedback(); vm.odaKur(tier: nil) }
+                    )
+                } else {
+                    ForEach(anahtarlar, id: \.earnedAt) { k in
+                        HStack(spacing: normalizeWidth(6)) {
+                            Image(systemName: "key.fill")
+                                .font(.system(size: normalize(9), weight: .semibold))
+                                .foregroundStyle(.colorPrimary2)
+                            Text(verbatim: k.tier)
+                                .font(.inter(normalize(11), weight: .semibold))
+                                .foregroundStyle(.colorTextDark)
+                            Spacer()
+                        }
+                        .padding(.vertical, normalizeHeight(3))
+                    }
                 }
-                .padding(.vertical, normalizeHeight(3))
+            } else {
+                // 🔴 `keys == nil` = BİLMİYORUZ, "yok" DEĞİL. Okuma
+                //    `sessiz: true` ile yapılıyor: düşerse hiçbir yere
+                //    yazılmaz ve alan nil kalır. `isError` + `retry` bu
+                //    hâlin dürüst yüzüdür — ve sessiz düşüşe nihayet bir
+                //    SES verir (A7): oyuncu yeniden deneyebilir.
+                EmptyListView(
+                    title: ZeroLaw.unknown,
+                    subtitle: AppLocale.t("rift.keys.unread"),
+                    isError: true,
+                    retry: { vm.anahtarlariOku() }
+                )
             }
         }
     }

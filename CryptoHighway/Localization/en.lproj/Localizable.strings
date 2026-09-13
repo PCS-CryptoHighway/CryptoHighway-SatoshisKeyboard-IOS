@@ -3495,6 +3495,8 @@
 "rift.grind.honest" = "There is no way to speed this up, and nothing here is for sale.";
 "rift.keys.title" = "YOUR KEYS";
 "rift.keys.reason" = "Keys drop at depth and open the next tier. They cannot be bought.";
+"rift.keys.none" = "Depth writes them. Dig with a crew.";
+"rift.keys.unread" = "Couldn't read your keys. The line above still holds.";
 "games.hub.rift" = "CO-OP";
 "rift.enter.failed" = "Could not open a rift. Pull down or try again in a moment.";
 
