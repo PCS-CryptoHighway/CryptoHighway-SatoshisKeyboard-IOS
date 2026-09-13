@@ -142,7 +142,7 @@ extension ForgotPasswordVerify {
 
         HStack {
             Text(String(format: AppLocale.t("auth.verify.sentTo"), $router.forgotEmail.wrappedValue))
-                .font(.system(size: normalize(14), weight: .regular))
+                .font(.inter(normalize(14), weight: .regular))
                 .foregroundStyle(.colorTextDark)
             Spacer()
         }

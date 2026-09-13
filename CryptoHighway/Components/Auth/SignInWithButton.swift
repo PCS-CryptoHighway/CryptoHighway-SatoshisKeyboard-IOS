@@ -63,7 +63,7 @@ struct SignInWithButton: View {
                         )
                     Text(LocalizedStringKey(title))
                         .fontWeight(.semibold)
-                        .font(.system(size: 18))
+                        .font(.inter(normalize(18)))
                         .lineLimit(1)
                         .foregroundStyle(.colorBackgroundDark)
                 }

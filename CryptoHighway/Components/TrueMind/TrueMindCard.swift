@@ -136,7 +136,7 @@ struct TrueMindCard: View {
                     .tracking(1.4)
                     .foregroundStyle(Color.brandCyan)
                 Text("tme.floor.body")
-                    .font(.system(size: 10, weight: .regular))
+                    .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.white.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
             }
