@@ -7,6 +7,7 @@
 //
 
 import Combine
+import QuartzCore  // CACurrentMediaTime — takılma anıyla AYNI saat
 import Foundation
 import SwiftUI
 
@@ -56,6 +57,22 @@ final class PriceStore: ObservableObject {
     /// ⚠ SAYAÇ, DAVRANIŞ DEĞİL: `Int`, `@Published` değil, yayın üretmez.
     private(set) var yayinSayaci: Int = 0
 
+    /// 🔴 SON YAYININ ANI — `CACurrentMediaTime()` ölçeğinde (2026-09-14).
+    ///
+    /// NİYE VAR: `yayinSayaci` bir PENCERE toplamıdır ve *"bu 30 sn'de 56
+    /// yayın oldu"* der. Ama takılma bir ANDA olur; pencere toplamı o anı
+    /// gösteremez. İlk gerçek cihaz ölçümü bunu somut olarak kanıtladı:
+    /// `acilis` penceresinde yayın 54 · takılma 33.6, `orta` penceresinde
+    /// yayın 56 · takılma 72.6 — **yayın aynı, takılma iki katı.** Yani
+    /// pencere sayısı hipotezi ne doğrular ne çürütür.
+    ///
+    /// Bu alan takılma KARESİNDE okunur: son yayın bir kare önce olduysa
+    /// takılma "fiyat" adresine, olmadıysa "diger" adresine yazılır. Hipotez
+    /// böylece ölçülebilir hâle gelir.
+    ///
+    /// ⚠ SAYAÇ GİBİ: `@Published` DEĞİL, yayın ÜRETMEZ.
+    private(set) var sonYayinAt: CFTimeInterval = 0
+
     private var cancellables = Set<AnyCancellable>()
 
     private init() {
@@ -89,7 +106,7 @@ final class PriceStore: ObservableObject {
                     self.putInto(&next, symbol: base + "USDT", price: price, pct: pct)
                 }
                 self.tickers = next        // TEK yayın
-                self.yayinSayaci &+= 1     // gerçek yayın adedi
+                self.yayinSayaci &+= 1; sonYayinAt = CACurrentMediaTime()     // gerçek yayın adedi
             }
             .store(in: &cancellables)
     }
@@ -140,7 +157,7 @@ final class PriceStore: ObservableObject {
             putInto(&next, symbol: g.symbol, price: g.price, pct: g.pct)
         }
         tickers = next
-        yayinSayaci &+= 1
+        yayinSayaci &+= 1; sonYayinAt = CACurrentMediaTime()
     }
 
     /// Dış API — TEK atama + TEK yayın (backward-compat).
@@ -148,7 +165,7 @@ final class PriceStore: ObservableObject {
         var next = tickers
         putInto(&next, symbol: symbol, price: price, pct: pct)
         tickers = next
-        yayinSayaci &+= 1
+        yayinSayaci &+= 1; sonYayinAt = CACurrentMediaTime()
     }
 
     func manualUpdate(symbol: String, price: Double) {
@@ -166,6 +183,6 @@ final class PriceStore: ObservableObject {
             }
         }
         tickers = next
-        yayinSayaci &+= 1
+        yayinSayaci &+= 1; sonYayinAt = CACurrentMediaTime()
     }
 }

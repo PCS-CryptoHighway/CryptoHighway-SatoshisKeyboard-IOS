@@ -278,9 +278,25 @@ final class FPSMonitor: ObservableObject {
             if lateBy > 0 {
                 let ms = lateBy * 1000
                 hitchAccumMs += ms
-                // ADRES: takılma HANGİ yüzeydeyken oldu (17.3). Yalnız takılma karesinde koşar.
-                hitchNeredeMs[suAnkiEkran, default: 0] += ms
-                hitchNeredeSay[suAnkiEkran, default: 0] += 1
+                // ADRES: takılma HANGİ yüzeydeyken oldu (17.3).
+                //
+                // 🔴 ADRES BİR TOTOLOJİYDİ (2026-09-14, ilk cihaz ölçümü).
+                // Anahtar YALNIZ `suAnkiEkran`dı — yani `ekran` alanının
+                // birebir kopyası. Prod okumasında `hnA` = "tab.main" çıktı
+                // ve o zaten bildiğimiz şeydi. HUD'un kendi iddiası
+                // (*"ölçüm bir alarm, ama bir adres değildir"*) TUTMUYORDU:
+                // alan vardı, çözünürlüğü bir EKRAN genişliğindeydi.
+                //
+                // ⇒ Anahtara TEK bir ayrım eklendi ve o ayrım bir HİPOTEZİ
+                //   sınıyor: takılma anında canlı fiyat yayını yeni mi geldi?
+                //   `·fiyat` ile `·diger` ayrı toplanır; ikisi de ölçüldüğünde
+                //   "kaynak PriceStore mu" sorusu TAHMİNLE değil SAYIYLA
+                //   cevaplanır. Eşik bir kare (~8,3 ms) değil, iki kare
+                //   payıyla 20 ms: yayın→çizim aynı kareye düşmeyebilir.
+                let fiyatYakin = (l.timestamp - PriceStore.shared.sonYayinAt) < 0.020
+                let adres = suAnkiEkran + (fiyatYakin ? "·fiyat" : "·diger")
+                hitchNeredeMs[adres, default: 0] += ms
+                hitchNeredeSay[adres, default: 0] += 1
             }
         }
         prevTarget = l.targetTimestamp
