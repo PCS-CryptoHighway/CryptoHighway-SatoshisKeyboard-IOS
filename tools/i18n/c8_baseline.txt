@@ -1,5 +1,5 @@
-100
-# ulasilabilir: 49
+90
+# ulasilabilir: 44
 # hedef: 74 · tarih: 2026-10-31
 # strings_doctor C8 tabanı — ham Text("nesir") sayısı.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
@@ -87,3 +87,5 @@
 #   GEVŞETMESİ DEĞİL, kaldırılan kodun tabanını geri vermesidir; 363'teki değer
 #   zaten 106'ydı ve borç o gün neyse bugün de o.
 # 2026-09-13 · MANDAL: taban 106 → 100 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-09-13 · MANDAL: taban 100 → 90 — strings_doctor otomatik kilitledi [agac: kirli].
+# 2026-09-13 · MANDAL: ulasilabilir 49 → 44 kilitlendi [agac: kirli].

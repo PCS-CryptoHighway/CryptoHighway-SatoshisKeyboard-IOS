@@ -5,6 +5,15 @@
 //  Created by Mahmut Özkan on 13.03.2026.
 //
 
+// 🔴 UYGULAMA İÇİ DİL SEÇİMİ BU EKRANA ULAŞMIYORDU (2026-09-13).
+//
+// `AppLocale.t` seçilen dile göre AYRI bundle açar; `Text("literal")` ise
+// `Bundle.main` üzerinden CİHAZIN dilini okur. Telefonu İngilizce, oyunu
+// Türkçe seçmiş oyuncu burada yarım Türkçe görüyordu — ve çeviriler tabloda
+// ZATEN VARDI. Eksik olan çeviri değil, ona giden YOLDU.
+//
+// ⚠ Anahtarlar DEĞİŞMEDİ (cümle-anahtar borcu C4'ün konusu, ayrı kalem);
+//   yalnız çözümleme `AppLocale.t`ye alındı.
 import SwiftUI
 
 struct CoinValue: View {
@@ -100,13 +109,13 @@ struct CoinValue: View {
 
             HStack {
                 VStack(alignment: .leading) {
-                    Text("24h Vol")
+                    Text(AppLocale.t("24h Vol"))
                         .font(.inter(normalize(11), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
-                    Text("24h High")
+                    Text(AppLocale.t("24h High"))
                         .font(.inter(normalize(11), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
-                    Text("24h Low")
+                    Text(AppLocale.t("24h Low"))
                         .font(.inter(normalize(11), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                 }

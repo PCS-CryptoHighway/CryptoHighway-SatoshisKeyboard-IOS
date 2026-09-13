@@ -1,3 +1,12 @@
+// 🔴 UYGULAMA İÇİ DİL SEÇİMİ BU EKRANA ULAŞMIYORDU (2026-09-13).
+//
+// `AppLocale.t` seçilen dile göre AYRI bundle açar; `Text("literal")` ise
+// `Bundle.main` üzerinden CİHAZIN dilini okur. Telefonu İngilizce, oyunu
+// Türkçe seçmiş oyuncu burada yarım Türkçe görüyordu — ve çeviriler tabloda
+// ZATEN VARDI. Eksik olan çeviri değil, ona giden YOLDU.
+//
+// ⚠ Anahtarlar DEĞİŞMEDİ (cümle-anahtar borcu C4'ün konusu, ayrı kalem);
+//   yalnız çözümleme `AppLocale.t`ye alındı.
 import SwiftUI
 
 struct ApplySignalSheet: View {
@@ -36,12 +45,12 @@ struct ApplySignalSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             // Header
-            Text("Review Signal")
+            Text(AppLocale.t("Review Signal"))
                 .font(.inter(normalize(24), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(24))
 
-            Text("Adjust allocations. Total must equal 100%.")
+            Text(AppLocale.t("Adjust allocations. Total must equal 100%."))
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
@@ -50,7 +59,7 @@ struct ApplySignalSheet: View {
 
             // Total allocation indicator
             HStack {
-                Text("Total:")
+                Text(AppLocale.t("Total:"))
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
                 Spacer()
@@ -145,7 +154,7 @@ struct ApplySignalSheet: View {
                         SFXManager.shared.haptic(.selectionChange)
                         resetAllocations()
                     } label: {
-                        Text("Reset to Signal Default")
+                        Text(AppLocale.t("Reset to Signal Default"))
                             .font(.inter(normalize(12), weight: .semibold))
                             .foregroundStyle(.colorTextDark.opacity(0.5))
                     }
@@ -161,7 +170,7 @@ struct ApplySignalSheet: View {
                         Image(systemName: "xmark.circle.fill")
                             .font(.system(size: 14))
                             .foregroundStyle(.colorTextDark.opacity(0.4))
-                        Text("Cancel")
+                        Text(AppLocale.t("Cancel"))
                             .font(.inter(normalize(13), weight: .semibold))
                             .foregroundStyle(.colorTextDark.opacity(0.5))
                     }
@@ -232,7 +241,7 @@ private struct AssetAllocationRow: View {
                         SFXManager.shared.haptic(.selectionChange)
                         allocation = defaultPercentage
                     } label: {
-                        Text("Reset")
+                        Text(AppLocale.t("Reset"))
                             .font(.inter(normalize(10), weight: .bold))
                             .foregroundStyle(.brand.opacity(0.6))
                     }

@@ -5,6 +5,15 @@
 //  Created by Mahmut Özkan on 31.10.2025.
 //
 
+// 🔴 UYGULAMA İÇİ DİL SEÇİMİ BU EKRANA ULAŞMIYORDU (2026-09-13).
+//
+// `AppLocale.t` seçilen dile göre AYRI bundle açar; `Text("literal")` ise
+// `Bundle.main` üzerinden CİHAZIN dilini okur. Telefonu İngilizce, oyunu
+// Türkçe seçmiş oyuncu burada yarım Türkçe görüyordu — ve çeviriler tabloda
+// ZATEN VARDI. Eksik olan çeviri değil, ona giden YOLDU.
+//
+// ⚠ Anahtarlar DEĞİŞMEDİ (cümle-anahtar borcu C4'ün konusu, ayrı kalem);
+//   yalnız çözümleme `AppLocale.t`ye alındı.
 import SwiftUI
 
 /// EMİR (bekleyen order) TP/SL formu — **GEÇİCİ OLARAK KAPALI.**
@@ -45,7 +54,7 @@ struct TpSlSheet: View {
 
                 HStack {
                     VStack(alignment: .leading) {
-                        Text("Take Profit")
+                        Text(AppLocale.t("Take Profit"))
                             .font(.inter(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark)
 
@@ -64,7 +73,7 @@ struct TpSlSheet: View {
                     Spacer(minLength: normalizeWidth(40))
 
                     VStack(alignment: .leading) {
-                        Text("Stop Loss")
+                        Text(AppLocale.t("Stop Loss"))
                             .font(.inter(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark)
 
@@ -108,7 +117,7 @@ struct TpSlSheet: View {
                                 )
                                 .foregroundStyle(.clear)
 
-                            Text("Cancel")
+                            Text(AppLocale.t("Cancel"))
                                 .font(.inter(normalize(16), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                         }
@@ -159,7 +168,7 @@ struct TpSlSheet: View {
                                 )
                                 .foregroundStyle(.colorPrimary1)
 
-                            Text("Save")
+                            Text(AppLocale.t("Save"))
                                 .font(.inter(normalize(16), weight: .bold))
                                 .foregroundStyle(.colorBackgroundDark)
                         }
