@@ -76,10 +76,18 @@ struct LFAGame: View {
                                         rank: "-",
                                         score: lfaStore.displayScore
                                     )
+                                    // 🔴 MOR, OYUNDA BAŞKA HİÇBİR YERDE YOKTU
+                                    //    (2026-09-14 · indeks:21.201): `lfaFirstPurple`
+                                    //    ailesinin TEK çağrı yeri burasıydı. Yani
+                                    //    kardeş iki kutudan biri, oyunun hiçbir
+                                    //    yerinde anlamı olmayan bir renge boyanıyordu
+                                    //    — ve bileşen o rengi yalnız BAŞLIĞA
+                                    //    uyguladığı için ekranda MOR başlık + MAVİ
+                                    //    kutu + MAVİ sayı çıkıyordu.
+                                    // ⇒ İki kardeş TEK dil konuşur; onları AYIRAN
+                                    //   şey etiketleri ve sayılarıdır, renkleri değil.
                                     LFAScoreView(
                                         title: "COMBO",
-                                        colors: [.lfaFirstPurple, .lfaSecondPurple, .lfaThirdPurple],
-                                        showSun: false,
                                         rank: "-",
                                         score: lfaStore.displayCombo
                                     )
@@ -325,9 +333,17 @@ struct LFAGame: View {
                     .tracking(1.5)
                 Spacer()
                 if slot.setComplete {
+                    // 🔴 KADEME RENGİ BEŞ YÜZEYE BİRDEN BASILIYORDU
+                    //    (2026-09-14 · indeks:21.199 · `karne/probe/equip-alt.png`)
+                    //    etiket + ikon + değer + kart zemini + kart kenarı.
+                    //    Sonuç: doygun pikselin %19'u KIRMIZI — oyuncunun
+                    //    kazandığı kanıt, bir hata yüzeyi gibi okunuyordu.
+                    // ⇒ KADEME KAPTA YAŞAR (zemin + kenar). İÇERİK bilgidir.
+                    //   Üstelik bu etiket kademeyi ZATEN KELİMEYLE söylüyor
+                    //   ("PARAGON"); rengi de taşıması saf tekrardır.
                     Text("PARAGON \(slot.paragon)")
                         .font(.inter(normalize(11), weight: .bold))
-                        .foregroundStyle(Color(hex: slot.frameColor))
+                        .foregroundStyle(.colorTextDark.opacity(0.55))
                 }
             }
 
@@ -339,7 +355,7 @@ struct LFAGame: View {
                 HStack(spacing: normalizeWidth(8)) {
                     Image(systemName: "sparkles")
                         .font(.system(size: normalize(16), weight: .semibold))
-                        .foregroundStyle(Color(hex: slot.frameColor))
+                        .foregroundStyle(Color.brandCyan)
 
                     if let passive = slot.selectedPassive {
                         // 🔴 HAM KAYIT EKRANDAYDI (2026-09-15, alt kare kanıtı).
@@ -386,7 +402,7 @@ struct LFAGame: View {
                                     .joined(separator: " · ")
                                 Text(display)
                                     .font(.inter(normalize(10), weight: .medium))
-                                    .foregroundStyle(Color(hex: slot.frameColor).opacity(0.8))
+                                    .foregroundStyle(Color.brandCyan)
                             }
                         }
                     } else {
@@ -474,9 +490,14 @@ struct LFAGame: View {
     private var mrBox: some View {
         VStack(spacing: normalizeHeight(4)) {
             HStack(spacing: 4) {
+                // 🔴 KADEME RENGİ, KADEME OLMAYAN BİR YÜZEYE SIZMIŞTI
+                //    (2026-09-14 · indeks:21.201): `tierAncient` bir EŞYA
+                //    KADEMESİ rengidir; MR bir eşya değil, SCORE ve COMBO'nun
+                //    kardeşi olan bir ölçümdür. Aynı satırdaki üç ölçüm üç
+                //    ayrı dilde konuşuyordu (camgöbeği · mor · turuncu).
                 Image(systemName: "chart.line.uptrend.xyaxis")
                     .font(.system(size: normalize(7), weight: .medium))
-                    .foregroundStyle(Color.tierAncient)
+                    .foregroundStyle(Color.brandCyan)
 
                 Text("MR")
                     .font(.inter(normalize(7), weight: .medium))
@@ -491,13 +512,12 @@ struct LFAGame: View {
                 .minimumScaleFactor(0.7)
                 .frame(height: normalize(22))
                 .accessibilityLabel(ZeroLaw.measureVoice(signalVM.signalProgress?.bestPeakAps ?? 0, label: AppLocale.t("a11y.noun.matchRating")))
+                // MR, SCORE ve COMBO ile AYNI ailedendir — üçü de bir
+                // koşunun ölçüsüdür. Elle kurulmuş üç duraklı turuncu
+                // gradyan yerine kardeşlerinin dili.
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [
-                            Color(hex: "fb923c"),
-                            Color.brandAmberBright,
-                            Color(hex: "fb923c"),
-                        ],
+                        colors: [.lfaFirstBlue, .lfaSecondBlue, .lfaThirdBlue],
                         startPoint: .leading,
                         endPoint: .trailing
                     )

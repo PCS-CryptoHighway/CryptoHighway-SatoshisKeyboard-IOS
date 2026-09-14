@@ -10,18 +10,42 @@ import SwiftUI
 struct LFAScoreView: View {
     var title: String = "Best Score"
     var colors: [Color] = [.lfaFirstBlue, .lfaSecondBlue, .lfaThirdBlue]
-    var showSun: Bool = true
+    // 🔴 İKİ KARDEŞ KUTUDAN YALNIZ BİRİ PARLIYORDU. Üstelik parıltı ham
+    //    `Color.yellow` (kanon dışı sistem rengi) ve SARI bu oyunda PARA
+    //    rengidir — skor kutusunda para rengi bir süs, renge anlam yükleyen
+    //    bütün dili çürütür. Varsayılan KAPALI: iki kardeş artık yalnız
+    //    ETİKETİYLE ve SAYISIYLA ayrılır. Parametre duruyor (dönüştür, silme).
+    var showSun: Bool = false
     var rank: String = "0"
     var score: String = "0"
 
+    // 🔴 PARAMETRE YALAN SÖYLÜYORDU (2026-09-14 · indeks:21.201)
+    //    `colors` DÖRT yüzeyden YALNIZ BİRİNDE (başlık) kullanılıyordu;
+    //    kenarlık, sıra ve skor `.lfaFirstBlue` diye ÇAKILIYDI. Sonuç
+    //    karede görünüyor (`karne/probe/equip-alt.png`): COMBO başlığı MOR,
+    //    kutusu MAVİ, sayısı MAVİ. Yani bileşen kendi sözleşmesini
+    //    tutmuyordu ve ekranda ÜÇ renk birden çıkıyordu.
+    // ⇒ Tek kaynak: vurgu bir kez kurulur, dört yüzey de onu okur.
+    private var vurgu: LinearGradient {
+        LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing)
+    }
+
+    // 🔴 YUVALANMA OKUNMUYORDU (2026-09-14 · indeks:21.202)
+    //    `cardWrap` kabı r=12 ve İÇİNE konan kutular da r=12'ydi. Aynı
+    //    yarıçap iki kademede birden kullanılınca göz kabı içerikten
+    //    AYIRAMAZ — ekran yuvalanmış bir düzen değil, üst üste yığılmış
+    //    kutular gibi okunur. Alfabe zaten dardı ({8, 12, kapsül}); kusur
+    //    harf SAYISINDA değil, harflerin bir KADEME taşımamasındaydı.
+    // ⇒ KAP r=12 · KABIN İÇİ r=8 · kapsül yalnız BİRİNCİL EYLEM · çember
+    //   yalnız ikon-buton.
     var body: some View {
         VStack{
             Text(title)
                 .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing))
+                .foregroundStyle(vurgu)
             ZStack{
                 
-                RoundedRectangle(cornerRadius: normalize(12))
+                RoundedRectangle(cornerRadius: normalize(8))
                     .fill(Color.clear)
                     .frame(width: normalizeWidth(40), height: normalizeHeight(40))
                     .background {
@@ -38,12 +62,12 @@ struct LFAScoreView: View {
                                 startRadius: 0,
                                 endRadius: normalizeWidth(35)
                             )
-                            .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
+                            .clipShape(RoundedRectangle(cornerRadius: normalize(8)))
                         }
                     }
                     .overlay {
-                        RoundedRectangle(cornerRadius: normalize(12))
-                            .stroke(.lfaFirstBlue, lineWidth: normalize(0.5))
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .stroke(vurgu, lineWidth: normalize(0.5))
                     }
                     
                 VStack(alignment: .center, spacing: normalizeHeight(2)){
@@ -54,7 +78,7 @@ struct LFAScoreView: View {
                     if hasRank {
                         Text("#\(rank)")
                             .font(.inter(normalize(11), weight: .bold))
-                            .foregroundStyle(LinearGradient(colors: [.lfaFirstBlue, .lfaSecondBlue, .lfaThirdBlue], startPoint: .leading, endPoint: .trailing))
+                            .foregroundStyle(vurgu)
                             .contentTransition(.numericText())
                     }
 
@@ -76,7 +100,7 @@ struct LFAScoreView: View {
                     if hasScore {
                         Text("\(formatToShortNumber(score))")
                             .font(.inter(normalize(hasRank ? 12 : 15), weight: .black))
-                            .foregroundStyle(LinearGradient(colors: [.lfaFirstBlue, .lfaSecondBlue, .lfaThirdBlue], startPoint: .leading, endPoint: .trailing))
+                            .foregroundStyle(vurgu)
                             .contentTransition(.numericText())
                     }
                 }

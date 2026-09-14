@@ -312,12 +312,17 @@ struct FootingSerit: View {
                     taslakAd = FootingCore.defaultName(forOrdinal: ordinal)
                     adYaziliyor = true
                 } label: {
+                    // 🔴 ALTIN KAPSÜL, PLAY İLE YARIŞIYORDU (indeks:21.200)
+                    //    Kare `karne/probe/equip.png`: ekranda İKİ dolu
+                    //    kapsül vardı — PLAY (mint) ve bu (altın) — oysa
+                    //    LFAGame.swift'in kendi yorumu *"PLAY bu ekranın TEK
+                    //    birincil eylemi kalır"* diyor. Kural vardı, yarım
+                    //    uygulanmıştı: iki dolu kapsül iki birincil demektir
+                    //    ve o ekranın hiyerarşisi yoktur.
+                    //    ⚠ Üstelik altın bu oyunda PARA rengidir; "dizilimini
+                    //    yaz" ne harcar ne kazandırır — renk yalan söylüyordu.
                     Text(FootingMetin.t("footing.write"))
-                        .rdlYazi(.eylem)
-                        .foregroundStyle(.colorBackgroundDark)
-                        .padding(.horizontal, normalizeWidth(12))
-                        .frame(minHeight: 44)
-                        .background(Capsule().fill(Color.brandGold))
+                        .rdlTus(.ikincil)
                 }
                 .buttonStyle(LFAPressStyle())
             }
@@ -353,12 +358,17 @@ struct FootingSerit: View {
                     HapticManager.fire(.soft)
                     yazmayiBitir()
                 } label: {
+                    // 🔴 ALTIN KAPSÜL, PLAY İLE YARIŞIYORDU (indeks:21.200)
+                    //    Kare `karne/probe/equip.png`: ekranda İKİ dolu
+                    //    kapsül vardı — PLAY (mint) ve bu (altın) — oysa
+                    //    LFAGame.swift'in kendi yorumu *"PLAY bu ekranın TEK
+                    //    birincil eylemi kalır"* diyor. Kural vardı, yarım
+                    //    uygulanmıştı: iki dolu kapsül iki birincil demektir
+                    //    ve o ekranın hiyerarşisi yoktur.
+                    //    ⚠ Üstelik altın bu oyunda PARA rengidir; "dizilimini
+                    //    yaz" ne harcar ne kazandırır — renk yalan söylüyordu.
                     Text(FootingMetin.t("footing.write"))
-                        .rdlYazi(.eylem)
-                        .foregroundStyle(.colorBackgroundDark)
-                        .padding(.horizontal, normalizeWidth(12))
-                        .frame(minHeight: 44)
-                        .background(Capsule().fill(Color.brandGold))
+                        .rdlTus(.ikincil)
                 }
                 .buttonStyle(LFAPressStyle())
 

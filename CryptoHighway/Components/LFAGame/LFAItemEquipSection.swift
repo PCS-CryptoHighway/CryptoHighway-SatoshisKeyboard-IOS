@@ -30,6 +30,14 @@ struct LFAItemEquipSection: View {
     /// Her yuva yalnız KENDİ damgasını saklar; ötekiler kımıldamaz.
     @State private var sonDamga: [Int: Int] = [:]
 
+    // 🔴 YUVALANMA OKUNMUYORDU (2026-09-14 · indeks:21.202)
+    //    `cardWrap` kabı r=12 ve İÇİNE konan kutular da r=12'ydi. Aynı
+    //    yarıçap iki kademede birden kullanılınca göz kabı içerikten
+    //    AYIRAMAZ — ekran yuvalanmış bir düzen değil, üst üste yığılmış
+    //    kutular gibi okunur. Alfabe zaten dardı ({8, 12, kapsül}); kusur
+    //    harf SAYISINDA değil, harflerin bir KADEME taşımamasındaydı.
+    // ⇒ KAP r=12 · KABIN İÇİ r=8 · kapsül yalnız BİRİNCİL EYLEM · çember
+    //   yalnız ikon-buton.
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text("EQUIPMENT")
@@ -132,10 +140,26 @@ struct LFAItemEquipSection: View {
                     //     çerçeve → KADEME     ·     yazı → EŞYANIN ADI
                     //   Kademenin SEVİYESİ (`+N`) çerçevede YOKTUR; o yüzden
                     //   ayrı ve küçük bir çentik olarak kalır.
+                    // 🔴 KART BİR ALARM GİBİ GÖRÜNÜYORDU (2026-09-14 · indeks:21.199)
+                    //    Kare `karne/probe/equip-alt.png`: doygun pikselin
+                    //    **%19'u KIRMIZI, %6,6'sı TURUNCU** — ve hepsi bu üç
+                    //    karttan geliyordu. Sebep, kademe renginin BEŞ ayrı
+                    //    yüzeye birden basılmasıydı: çerçeve kenarı · çerçeve
+                    //    parıltısı · ikon zemini · AD · GÜÇ DEĞERİ.
+                    //    Üç kart × beş kırmızı yüzey = oyuncunun kazandığı en
+                    //    değerli şeyler, bir hata ekranı gibi okunuyordu.
+                    //
+                    // ⚠ Kendi kuralımı yarım uygulamışım: iki tur önce
+                    //   "çerçeve KADEME, yazı AD" diye yazdım ve yazının
+                    //   İÇERİĞİNİ düzelttim — ama RENGİNİ kademede bıraktım.
+                    //
+                    // ⇒ KART BAŞINA TEK KADEME YÜZEYİ: kademe yalnız ÇERÇEVEdedir.
+                    //   AD okunabilirlik rengindedir · GÜÇ kazanç rengindedir
+                    //   (brandCyan — ekranın PLAY ile paylaştığı tek aksan).
                     VStack(spacing: normalizeHeight(2)) {
                         Text(item.name)
                             .font(.inter(normalize(11), weight: .semibold))
-                            .foregroundStyle(item.tierInfo.tier.nameColor)
+                            .foregroundStyle(.colorTextDark)
                             .lineLimit(2)
                             .multilineTextAlignment(.center)
                             .minimumScaleFactor(0.85)
@@ -172,7 +196,7 @@ struct LFAItemEquipSection: View {
                            let guc = dal.kisaIsaret(level: item.level ?? 0) {
                             Text(guc)
                                 .rdlYazi(.satir)
-                                .foregroundStyle(item.tierInfo.tier.nameColor.opacity(0.75))
+                                .foregroundStyle(Color.brandCyan)
                         } else if let dl = item.tierInfo.displayLevel {
                             // Gücü olmayan parçada seviye çentiği kalır —
                             // çerçevenin taşımadığı tek olgu odur.
@@ -210,9 +234,9 @@ struct LFAItemEquipSection: View {
                     .blur(radius: 4, opaque: true)
                     .background(.white.opacity(0.05))
             }
-            .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
+            .clipShape(RoundedRectangle(cornerRadius: normalize(8)))
             .overlay(
-                RoundedRectangle(cornerRadius: normalize(12))
+                RoundedRectangle(cornerRadius: normalize(8))
                     .stroke(
                         item != nil ? Color.brandCyan.opacity(0.3) : .white.opacity(0.1),
                         lineWidth: 1
@@ -233,7 +257,7 @@ struct LFAItemEquipSection: View {
         .torenVurusu(
             tetik: sonDamga[slot] ?? 0,
             vurgu: item?.tierInfo.tier.nameColor ?? Color.white.opacity(0.35),
-            kose: normalize(12)
+            kose: normalize(8)
         )
     }
 
@@ -277,6 +301,13 @@ struct LFAItemEquipSection: View {
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .rdlYazi(.satir)
                     // i18n:[K] 2026-09-10 — EŞYA ADI — [K] mühürlü kanonik ad; çeviri eşyanın kimliğini böler.
+                    // ⚠ BURASI İSTİSNADIR VE GEREKÇESİ ÖLÇÜLDÜ: bu satırın
+                    //   yanında ÇERÇEVE YOK (tek satırlık "şu an takılı"
+                    //   başlığı). Kademe kapta yaşar kuralı, kap OLMADIĞINDA
+                    //   kademeyi sessizleştirmeyi değil, TEK KANALA düşmeyi
+                    //   gerektirir — yoksa oyuncu neyi neyle değiştirdiğini
+                    //   göremez. Nöbet B2 dosya bazlı saydığı için bu satır
+                    //   açıkça işaretlenir; sayı düşerse mandal kilitlenir.
                     Text(mevcut.displayName)
                         .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(mevcut.tierInfo.tier.nameColor)
@@ -335,9 +366,17 @@ struct LFAItemEquipSection: View {
                                     }
 
                                     VStack(alignment: .leading, spacing: 2) {
+                                        // 🔴 AYNI KUSUR, AYNI DOSYADA (indeks:21.199)
+                                        //    Bu satırın SOLUNDA zaten bir
+                                        //    `TierFrameView(size: .medium)` duruyor —
+                                        //    yani kademe ÇERÇEVEDE söyleniyor. Adın da
+                                        //    kademe rengini taşıması, yuvadaki kartta
+                                        //    düzelttiğim kusurun seçicideki İKİZİDİR
+                                        //    ([[feedback_ikiz_ekran]]) ve nöbet B2 onu
+                                        //    ben "bitti" dedikten SONRA yakaladı.
                                         Text(item.displayName)
                                             .font(.inter(normalize(14), weight: .semibold))
-                                            .foregroundStyle(item.tierInfo.tier.nameColor)
+                                            .foregroundStyle(.colorTextDark)
 
                                         Text("Qty: \(item.availableQuantity)")
                                             .font(.inter(normalize(11), weight: .medium))

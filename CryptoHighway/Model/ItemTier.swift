@@ -124,12 +124,28 @@ struct TierDisplayInfo {
 // MARK: - Tier Name Colors
 
 extension ItemTier {
+    // 🔴 EN DEĞERLİ EŞYA, "BİR ŞEY BOZUK" RENGİYLE ÇİZİLİYORDU
+    //    (2026-09-14 · indeks:21.198 · kare `karne/probe/equip-alt.png`)
+    //
+    // `Color.swift`in KENDİ yorumu şunu yazıyor:
+    //     "statusAlarm ile brandRed ayrı işlerdir: brandRed 'short/zarar'
+    //      demek — bir OYUN olayı; statusAlarm 'BİR ŞEY ÇALIŞMIYOR' demek.
+    //      Aynı yüzeyde ikisi birden görünebilir, KARIŞMAMALARI GEREKİR."
+    //
+    // Ama bu satır tam o karışmayı yapıyordu: `statusAlarm` oyunda YALNIZ
+    // üç yerde kullanılıyor — FPS bütçe aşımı uyarısı, satın alma hata
+    // yüzeyi, ve BURASI. Yani oyuncunun düşürdüğü en nadir parça,
+    // "kare bütçesi aşıldı" ile AYNI rengi taşıyordu.
+    //
+    // ⇒ Kademe merdiveninin sonu artık `brandRed` — ÇÜNKÜ `frameBorderColor`
+    //   zaten primal için `brandRed` döndürüyor: ad ile çerçeve nihayet
+    //   AYNI ŞEYİ söylüyor. Hata rengi eşya merdiveninden tamamen çıktı.
     var nameColor: Color {
         switch self {
         case .standard:      return .white
         case .paragon:       return Color.brandBlue
         case .ancient:       return Color(hex: "FB923C")
-        case .primalAncient: return Color.statusAlarm
+        case .primalAncient: return Color.brandRed
         }
     }
 
