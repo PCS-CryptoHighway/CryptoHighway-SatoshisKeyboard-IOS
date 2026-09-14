@@ -243,7 +243,7 @@ struct FullPathCostView: View {
             Text(value)
                 .font(.system(
                     size: normalize(emphasized ? 18 : 15),
-                    weight: .heavy,
+                    weight: .black,
                     design: .monospaced
                 ))
                 .foregroundStyle(emphasized ? Color.brandCyan : Color.textBright)

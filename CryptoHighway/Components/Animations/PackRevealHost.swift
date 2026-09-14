@@ -367,7 +367,7 @@ struct PackRevealHost: View {
                     CountingText(
                         value: goldValue,
                         formatter: { "+\(formatGold($0)) GOLD" },
-                        font: .system(size: normalize(14), weight: .heavy, design: .monospaced),
+                        font: .system(size: normalize(14), weight: .black, design: .monospaced),
                         color: Color.brandAmber
                     )
                     .contentTransition(.numericText())

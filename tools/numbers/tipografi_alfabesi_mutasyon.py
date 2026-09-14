@@ -56,9 +56,30 @@ MUTASYONLAR = [
     ),
     (
         "agirlik-taban-sifir",
-        lambda: yaz("AGIRLIK_TABAN = 0", "AGIRLIK_TABAN = 9"),
-        "T2 — ölçülen 9 ağırlık taban 0'ı aşmalı",
+        lambda: yaz("AGIRLIK_TABAN = 0", "AGIRLIK_TABAN = 6"),
+        "T2 — ölçülen 6 METİN ağırlığı taban 0'ı aşmalı",
         "T2 ağırlık MANDAL KIRILDI",
+    ),
+    (
+        "agirlik-uyelik-kor",
+        lambda: yaz('AGIRLIK_OLCEGI = ("regular", "medium", "semibold", "bold", "heavy", "light")',
+                    'AGIRLIK_OLCEGI = ("regular", "medium", "semibold", "bold", "black", "light")'),
+        # 🔴 SAYMAK ≠ ÜYELİK (T5'te öğrenilen ders, ağırlığa taşındı):
+        #   `black`i ölçekten çıkarıp `heavy` koymak SAYIYI değiştirmez
+        #   (yine 6 harf) ama 283+ kullanımlık `black` ölçek dışına düşer.
+        "T2 — ağırlık ölçeği bir SAYI değil bir KÜMEDİR",
+        "T2 ÖLÇEK DIŞI METİN AĞIRLIĞI",
+    ),
+    (
+        "ikon-agirligi-metne-karisti",
+        lambda: yaz('                if i_img > i_txt and False:',
+                    '                if i_img > i_txt:'),
+        # 🔴 İKON/METİN AYRIMI T2'NİN TAŞIYICI PARÇASI: kapalıyken 357 ikon
+        #   çizgi kalınlığı METİN ağırlığı sayılır ve `light`/`ultraLight`
+        #   ölçek dışına düşer. Bu ayrım 2026-09-14'e kadar YOKTU ve T2'nin
+        #   "9"u onun için kirliydi.
+        "T2 — ikon/metin ayrımı kapanınca ölçek dışı ağırlık DOĞMALI",
+        "T2 ÖLÇEK DIŞI METİN AĞIRLIĞI",
     ),
     (
         "olceksiz-taban-sifir",

@@ -183,7 +183,7 @@ struct LFAPlayView: View {
 
     private func actionSubLabelBody(_ metin: String, active: Bool, tint: Color) -> some View {
         Text(verbatim: metin)
-            .font(.system(size: normalize(7), weight: .heavy, design: .monospaced))
+            .font(.system(size: normalize(7), weight: .black, design: .monospaced))
             .foregroundStyle(active ? tint.opacity(0.8) : tint.opacity(0.35))
             .tracking(1)
             .lineLimit(1)
@@ -1055,7 +1055,7 @@ struct LFAPlayView: View {
     private var apsReadout: some View {
         HStack(spacing: normalizeWidth(4)) {
             Text("\(liveAPS)")
-                .font(.system(size: normalize(16), weight: .heavy, design: .monospaced))
+                .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(apsAccent)
                 .contentTransition(.numericText())
             Text("APS")
@@ -1122,7 +1122,7 @@ struct LFAPlayView: View {
                     .foregroundStyle(Color.brandMuted)
                     .rdlYazi(.satir)
                 Text(lfaStore.displayScore)
-                    .font(.system(size: normalize(14), weight: .heavy, design: .monospaced))
+                    .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                     // V13 (2026-08-17) — SKOR KAZANILMIŞ KİMLİĞİN DİLİNDE konuşur:
                     // `brandCyan` → `wornAccent`. Kuşanmamış oyuncuda `wornAccent`
                     // ZATEN `.brandCyan`e düşüyor (`:1030`), yani doğrulanmış

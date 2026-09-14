@@ -265,7 +265,7 @@ struct ForgeAnimationOverlay: View {
         VStack(spacing: normalizeHeight(2)) {
             if !parts.isEmpty {
                 Text(verbatim: parts.joined(separator: "  ·  "))
-                    .font(.system(size: normalize(11), weight: .heavy, design: .monospaced))
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandRed.opacity(0.85))
                     .multilineTextAlignment(.center)
             }

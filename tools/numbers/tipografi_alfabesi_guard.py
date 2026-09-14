@@ -22,7 +22,18 @@ Renk ve kap ekseninden sonra üçüncü eksen: YAZI. Ölçüm (2026-09-14):
 
 ═══ YASALAR ════════════════════════════════════════════════════════════════
   T1  YENİ PUNTO DOĞMAZ. Ayrı punto değeri sayısı `PUNTO_TABAN`ı aşamaz.
-  T2  YENİ AĞIRLIK DOĞMAZ. Ayrı `weight:` sayısı `AGIRLIK_TABAN`ı aşamaz.
+  T2  YENİ AĞIRLIK DOĞMAZ. **METİN** ağırlıklarının ayrı sayısı
+      `AGIRLIK_TABAN`ı aşamaz.
+      ⚠ İKON ÇİZGİ KALINLIĞI BU SAYIYA GİRMEZ ve bu KASITLIDIR: bir SF
+        Symbol'ün `.light` olması meşru bir çizgi tercihidir (ölçüldü:
+        28 saha), bir gövde metninin `.light` olması bir tipografi
+        kararıdır (2 saha). İkisini aynı mandala koymak, birini
+        düzeltirken ötekini bozmayı davet ederdi. (T4 bu ayrımı PUNTO
+        için zaten yapıyordu; T2 YAPMIYORDU — 2026-09-14'te eklendi.)
+      ⚠ `weight: .recommended` BİR FONT AĞIRLIĞI DEĞİLDİR: şifre gücü
+        API'sinin etiketi (`UpdatePasswordView` · `CreatePassword`).
+        Sayıma girmiyordu sanıyordum — GİRİYORDU ve T2'nin "9"unu
+        kirletiyordu. Artık AÇIKÇA dışarıda.
   T3  ÖLÇEKLENMEMİŞ PUNTO ARTMAZ. `normalize()`sız yazılmış punto sayısı
       `OLCEKSIZ_TABAN`ı aşamaz — sabit punto küçük ekranda oransız kalır.
   T4  MARKA SESİ KORUNUR. Düz `.system` ile yazılan METİN sayısı
@@ -73,7 +84,20 @@ CIPA = Path(__file__).resolve().parent / "fikstur/TipografiFiksturu.swift.ornek"
 PUNTO_TABAN = 20        # ÖLÇÜLDÜ 2026-09-14, ÖLÇEK UYGULANDIKTAN SONRA
                         # (41 idi; 308 punto ölçeğe çekildi — 15→14 ×92,
                         #  18→16 ×52, 22→20 ×45, yarım puntolar tamamen)
-AGIRLIK_TABAN = 9       # ÖLÇÜLDÜ
+AGIRLIK_TABAN = 6       # ÖLÇÜLDÜ 2026-09-14, METİN/İKON ayrımı VE ölçek
+                        # sonrası: regular · medium · semibold · bold · black
+                        # + MÜHÜRLÜ `light`.
+                        # (Kirli sayım 9 diyordu: içinde 357 İKON çizgi
+                        #  kalınlığı ve font OLMAYAN `recommended` vardı.
+                        #  Kuyruk süpürüldü: heavy→black ×18, light→regular ×1.)
+#
+# 🔴 `light` NEDEN ÖLÇEKTE: MÜHÜRLÜ BİR KARAR.
+# Mikro-kart sözleşmesinin üçüncü maddesi *"açıklama · Inter · light"*
+# (`mikro_kart_sozlesmesi_guard`). Ölçeği süpürürken o sahayı KÖR bir
+# kuralla `.regular` yapmıştım ve KOMŞU NÖBET yakaladı. Bir ölçek bir
+# mührün üstünden geçemez; geçerse bu bir sadeleştirme değil bir İPTALDİR.
+AGIRLIK_OLCEGI = ("regular", "medium", "semibold", "bold", "black", "light")
+_ESKI_AGIRLIK_TABAN = 9 # ÖLÇÜLDÜ
 OLCEKSIZ_TABAN = 99     # ÖLÇÜLDÜ 2026-09-14, G7 düzeltmesinden SONRA
                         # (101 idi; SignInWithButton + TrueMindCard normalize'a çevrildi)
 DUZ_METIN_TABAN = 5     # ÖLÇÜLDÜ: 8 idi, 3'ü düzeltildi → 5 meşru kaldı
@@ -133,7 +157,16 @@ def olc(kokler: list[Path]):
                     punto[float(g)] += 1
                     if not olcekli:
                         olceksiz += 1
-            for g in AGIRLIK_DESEN.findall(t):
+            for m in AGIRLIK_DESEN.finditer(t):
+                g = m.group(1)
+                if g == "recommended":
+                    continue        # font ağırlığı DEĞİL (şifre gücü API'si)
+                onceki = t[max(0, m.start() - 320):m.start()]
+                i_img = onceki.rfind("Image(systemName:")
+                i_txt = max(onceki.rfind("Text("), onceki.rfind("TextField("),
+                            onceki.rfind("SecureField("), onceki.rfind("Label("))
+                if i_img > i_txt:
+                    continue        # İKON çizgi kalınlığı — ayrı eksen
                 agirlik[g] += 1
             for g in TRACKING_DESEN.findall(t):
                 tracking[float(g)] += 1
@@ -187,7 +220,8 @@ def main() -> int:
     kuyruk = {v: n for v, n in punto.items() if n < 5}
     print(f"ⓘ TİPOGRAFİ ALFABESİ: {sum(punto.values())} punto · "
           f"**{len(punto)} AYRI DEĞER** (taban {PUNTO_TABAN})")
-    print(f"   ağırlık {len(agirlik)} ayrı (taban {AGIRLIK_TABAN}) · "
+    print(f"   METİN ağırlığı {len(agirlik)} ayrı (taban {AGIRLIK_TABAN}, "
+          f"ikon çizgisi HARİÇ) · "
           f"ölçeklenmemiş {olceksiz} (taban {OLCEKSIZ_TABAN})")
     print(f"   düz `.system` METİN: {len(duz)} (taban {DUZ_METIN_TABAN}) — "
           f"İKON boyutu bu sayıya GİRMEZ")
@@ -221,6 +255,17 @@ def main() -> int:
                 print(f"   · {d}")
 
     kirmizi = False
+
+    # ── T2 ÜYELİK — ölçek dışı bir METİN ağırlığı doğmuş mu? ─────────────
+    # SAYMAK ≠ ÜYELİK (T5'te öğrenildi): `black`i söküp `heavy` koymak
+    # sayıyı değiştirmez ama ölçeği bozar.
+    agirlik_disari = {w: n for w, n in agirlik.items() if w not in AGIRLIK_OLCEGI}
+    if agirlik_disari:
+        print("🔴 T2 ÖLÇEK DIŞI METİN AĞIRLIĞI: "
+              + " · ".join(f"{w}(×{n})" for w, n in sorted(agirlik_disari.items())))
+        print(f"   ilan edilen ölçek: {' · '.join(AGIRLIK_OLCEGI)}")
+        print("   ⚠ İKON çizgi kalınlığı bu yasaya TABİ DEĞİL (ayrı eksen).")
+        kirmizi = True
 
     # ── T5 — ÜYELİK: ölçek dışı bir harf doğmuş mu? ──────────────────────
     if disari:

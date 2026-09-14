@@ -335,7 +335,7 @@ struct GraphicsSettingsView: View {
     private func specChip(_ label: String, _ value: String) -> some View {
         VStack(spacing: normalizeHeight(0)) {
             Text(label)
-                .font(.system(size: normalize(7), weight: .heavy, design: .monospaced))
+                .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.45))
             Text(value)
                 .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
@@ -435,7 +435,7 @@ struct GraphicsSettingsView: View {
     private func specRow(label: String, value: String) -> some View {
         HStack {
             Text(label)
-                .font(.system(size: normalize(9), weight: .heavy, design: .monospaced))
+                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.45))
             Spacer()
             Text(value)

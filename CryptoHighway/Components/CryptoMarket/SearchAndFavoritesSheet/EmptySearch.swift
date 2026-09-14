@@ -19,7 +19,7 @@ struct EmptySearch: View {
                 )
             Text(text)
                 .font(
-                    .inter(normalize(12), weight: .light)
+                    .inter(normalize(12), weight: .regular)
                 )
                 .foregroundStyle(.colorTextMutedDark2)
         }

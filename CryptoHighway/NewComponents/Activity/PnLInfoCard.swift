@@ -55,6 +55,12 @@ struct PnlInfoCard: View {
                 .padding(.top, normalizeHeight(12))
 
             Text(description)
+                // ⚠ `.light` MÜHÜRLÜDÜR — mikro-kart sözleşmesinin üçüncü
+                //   maddesi ("açıklama · Inter · light",
+                //   `mikro_kart_sozlesmesi_guard`). 2026-09-14'te metin
+                //   ağırlık ölçeğini süpürürken burayı KÖR bir kuralla
+                //   `.regular` yapmıştım; nöbet yakaladı ve geri alındı.
+                //   Ölçek bir mührün üstünden geçemez.
                 .font(.inter(normalize(11), weight: .light))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .padding(.top, normalizeHeight(8))

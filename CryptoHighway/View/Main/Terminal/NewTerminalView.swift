@@ -770,7 +770,7 @@ private struct TradeSuccessSheetView: View {
                 CountingText(
                     value: qtyDisplay,
                     formatter: { "×\(Int($0.rounded()))" },
-                    font: .system(size: normalize(20), weight: .heavy, design: .monospaced),
+                    font: .system(size: normalize(20), weight: .black, design: .monospaced),
                     color: wornAccent
                 )
                 .shadow(color: wornAccent.opacity(0.6), radius: 8)

@@ -520,7 +520,7 @@ private struct FPSCounterBody: View {
                 .foregroundStyle(statusColor)
                 .contentTransition(.numericText())
             Text("FPS")
-                .font(.system(size: normalize(8), weight: .heavy, design: .monospaced))
+                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.45))
             Text(String(format: "%.1f ms", monitor.frameMs))
                 .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))

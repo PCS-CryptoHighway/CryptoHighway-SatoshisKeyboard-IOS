@@ -197,7 +197,7 @@ struct IdentityClaimSheet: View {
                     .foregroundStyle(.colorTextDark)
                 // Ad OYUNCUNUN yazdığı şey — veri taşır, verbatim (Y-04).
                 Text(verbatim: name)
-                    .font(.system(size: normalize(16), weight: .heavy, design: .monospaced))
+                    .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandAmber)
                 Text(LocalizedStringKey("identity.claim.sealed.body"))
                     .font(.inter(normalize(12), weight: .medium))

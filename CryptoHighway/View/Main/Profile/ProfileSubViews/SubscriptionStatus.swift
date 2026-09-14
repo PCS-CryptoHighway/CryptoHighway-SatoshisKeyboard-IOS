@@ -265,7 +265,7 @@ struct SubscriptionStatus: View {
                     if let rec = snap.recognition {
                         // Yeni kilometre taşı tanınması — non-blocking, izole ses YOK.
                         Text(rec)
-                            .font(.system(size: normalize(10), weight: .heavy, design: .monospaced))
+                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(order.accent)
                             .fixedSize(horizontal: false, vertical: true)
                     // ZERO LAW — "longest stand reached 0 days" basılmaz.

@@ -1114,7 +1114,7 @@ struct LFAOmegatsuResultHost: View {
             // Hero "TRY AGAIN" — 24pt mono. 2026-05-08 weight .black → .heavy
             // (iOS-native restraint, hâlâ vurgulu ama "gereksiz kalın" değil).
             Text("TRY AGAIN")
-                .font(.system(size: normalize(24), weight: .heavy, design: .monospaced))
+                .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark)
                 .tracking(3)
                 .shadow(color: cyan.opacity(0.45), radius: 6)
@@ -1176,7 +1176,7 @@ struct LFAOmegatsuResultHost: View {
                 .tracking(1.5)
             // 2026-05-08 — Stat rakamları .black → .heavy (iOS-native restraint).
             Text(value)
-                .font(.system(size: normalize(20), weight: .heavy, design: .monospaced))
+                .font(.system(size: normalize(20), weight: .black, design: .monospaced))
                 .foregroundStyle(accent)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -1207,7 +1207,7 @@ struct LFAOmegatsuResultHost: View {
             CountingText(
                 value: value,
                 formatter: formatter,
-                font: .system(size: normalize(20), weight: .heavy, design: .monospaced),
+                font: .system(size: normalize(20), weight: .black, design: .monospaced),
                 color: accent
             )
         }

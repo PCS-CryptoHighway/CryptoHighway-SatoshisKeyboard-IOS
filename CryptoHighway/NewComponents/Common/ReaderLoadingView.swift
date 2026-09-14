@@ -66,7 +66,7 @@ struct ReaderLoadingView: View {
                 // animasyon efekti yok, overlay'in mevcut .transition(.opacity)'sini miras alır.
                 if let worn {
                     Text(worn.title)
-                        .font(.inter(normalize(9), weight: .heavy))
+                        .font(.inter(normalize(9), weight: .black))
                         .tracking(3)
                         .foregroundStyle(accent.opacity(0.85))
                         .shadow(color: .black.opacity(0.85), radius: 3)
