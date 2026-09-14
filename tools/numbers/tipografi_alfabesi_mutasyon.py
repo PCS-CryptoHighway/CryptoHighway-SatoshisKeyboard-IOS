@@ -108,6 +108,15 @@ MUTASYONLAR = [
         "T4 düz metin MANDAL KIRILDI",
     ),
     (
+        "inter-imza-taban-sifir",
+        lambda: yaz("INTER_IMZA_TABAN = 0", "INTER_IMZA_TABAN = 54"),
+        # 🔴 T7 bir ÇÖZÜM değil bir KANAMA DURDURUCUDUR: Inter sesinin
+        #   1289 sahasının %85'inin ROLÜ kaynaktan okunamıyor, o yüzden
+        #   süpürülemiyor. Mandal alfabenin BÜYÜMESİNİ engeller.
+        "T7 — ölçülen 54 Inter imzası taban 0'ı aşmalı",
+        "T7 Inter imzası MANDAL KIRILDI",
+    ),
+    (
         "vakum-cipa-tracking-gormedi",
         lambda: yaz("TRACKING_OLCEGI = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 7.0)",
                     "TRACKING_OLCEGI = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0)"),

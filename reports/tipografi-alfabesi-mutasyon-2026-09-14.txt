@@ -8,10 +8,11 @@ ikon-agirligi-metne-karisti → exit 1  🔴 GÖRDÜ   [T2 — ikon/metin ayrım
 olceksiz-taban-sifir       → exit 1  🔴 GÖRDÜ   [T3 — ölçeklenmemiş punto tabanı sıfırlanırsa 99 onu aşmalı]
 ikon-ayrimi-kapali         → exit 1  🔴 GÖRDÜ   [T4 — ikon/metin ayrımı kapanınca düz-metin sayısı PATLAMALI]
 parantez-dengesi-bozuk     → exit 1  🔴 GÖRDÜ   [T4/21.173 — argüman gövdesi alınamazsa mono'lar düz sayılır]
+inter-imza-taban-sifir     → exit 1  🔴 GÖRDÜ   [T7 — ölçülen 54 Inter imzası taban 0'ı aşmalı]
 vakum-cipa-tracking-gormedi → exit 1  🔴 GÖRDÜ   [V4 — çıpadaki ölçek dışı harf görünmezse T5 taraması kör]
 tracking-taban-sifir       → exit 1  🔴 GÖRDÜ   [T5 — ölçülen 6 ayrı harf aralığı taban 0'ı aşmalı]
 tracking-uyelik-kor        → exit 1  🔴 GÖRDÜ   [T5 — ölçek bir SAYI değil bir KÜMEDİR; üyelik kontrolü canlı mı]
 negatif-taban-eksi         → exit 1  🔴 GÖRDÜ   [T6 — sıfır nüfuslu yasanın kapısı gerçekten çalışıyor mu]
 kontrol-yeniden-adlandirma → exit 0  🟢 YEŞİL (doğru)   [davranış değişmemeli — yalnız yerel ad değişti]
 
-KARNE: 13/13 mutasyon görüldü · kontrol yeşil
+KARNE: 14/14 mutasyon görüldü · kontrol yeşil

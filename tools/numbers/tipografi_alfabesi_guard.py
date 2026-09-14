@@ -45,6 +45,15 @@ Renk ve kap ekseninden sonra üçüncü eksen: YAZI. Ölçüm (2026-09-14):
       `TRACKING_OLCEGI` içinde kalır ve ayrı değer sayısı `TRACKING_TABAN`ı
       aşamaz. ⚠ Bu SAYMA değil ÜYELİK nöbetidir: sadece saysaydım 3'ü
       söküp 7 koymak sessiz geçerdi.
+  T7  MARKA SESİNİN İMZA ALFABESİ BÜYÜMEZ. `.inter(punto, weight)`
+      İKİLİLERİNİN ayrı sayısı `INTER_IMZA_TABAN`ı aşamaz.
+      ⚠ NEDEN BİR MANDAL, NEDEN BİR SÜPÜRGE DEĞİL: mono ses ROLE
+        bağlanabildi çünkü rolü anahtar adından okunabiliyordu. Inter
+        sesinde sahaların **%85'inin rolü kaynaktan OKUNAMIYOR** (ölçüldü:
+        1289 kullanımın 1092'si). Rolü bilmeden süpürmek, bu oturumda
+        270 satır silen kör kuralın aynısı olurdu.
+        ⇒ Bu mandal bir ÇÖZÜM DEĞİL, bir KANAMA DURDURUCUDUR: alfabe
+          küçülebilir, BÜYÜYEMEZ. Rol turu ayrı ve ekran ekran okumak ister.
   T6  SIKIŞTIRMA BİR ÖLÇEK DEĞİLDİR. Negatif `.tracking()` (satıra sığdırma
       düzeltmesi) `NEGATIF_TABAN`ı aşamaz — bugün 0. Doğarsa gerekçesiyle
       mandala yazılır, sessizce çoğalamaz.
@@ -106,6 +115,14 @@ DUZ_METIN_TABAN = 5     # ÖLÇÜLDÜ: 8 idi, 3'ü düzeltildi → 5 meşru kald
 # ÖLÇÜLDÜ 2026-09-14: 713 kullanım · 20 AYRI DEĞER (0.2 · 0.3 · 0.4 · 0.6 ·
 # 0.8 · 1.2 · 1.8 · 2.5 · 4 · 5 · 6 …). Aynı rol — bölüm başlığı — 69 ayrı
 # imzayla kuruluyordu. Ölçek uygulandı: 283 saha · 123 dosya → 6 harf.
+# ── MARKA SESİ (INTER) — imza alfabesi ──────────────────────────────────
+# ÖLÇÜLDÜ 2026-09-14: 1289 kullanım · 54 AYRI (punto, ağırlık) ikilisi ·
+# 240 dosya. Kuyruk: 16 imza <5 kullanım (6/medium · 7/black · 8/bold …).
+INTER_IMZA_TABAN = 54
+INTER_IMZA = re.compile(
+    r"\.inter\(\s*normalize\((\d+(?:\.\d+)?)\)"
+    r"(?:[^)]*weight:\s*\.(\w+))?[^)]*\)")
+
 TRACKING_OLCEGI = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0)
 TRACKING_TABAN = 6      # ilan edilen ölçeğin harf sayısı
 NEGATIF_TABAN = 0       # ÖLÇÜLDÜ: bugün sıfır sıkıştırma var
@@ -143,6 +160,7 @@ def olc(kokler: list[Path]):
     punto: Counter = Counter()
     agirlik: Counter = Counter()
     olceksiz = 0
+    inter_imza: Counter = Counter()
     tracking: Counter = Counter()
     duz_metin: list[str] = []
     for kk in kokler:
@@ -170,6 +188,8 @@ def olc(kokler: list[Path]):
                 agirlik[g] += 1
             for g in TRACKING_DESEN.findall(t):
                 tracking[float(g)] += 1
+            for m in INTER_IMZA.finditer(t):
+                inter_imza[(float(m.group(1)), m.group(2) or "regular")] += 1
             for m in re.finditer(r"\.system\(", t):
                 g = arguman(t, m.end())
                 if "monospaced" in g or "rounded" in g:
@@ -181,7 +201,7 @@ def olc(kokler: list[Path]):
                     continue
                 satir = t[:m.start()].count("\n") + 1
                 duz_metin.append(f"{p.relative_to(KOK)}:{satir}")
-    return punto, agirlik, olceksiz, duz_metin, tracking
+    return punto, agirlik, olceksiz, duz_metin, tracking, inter_imza
 
 
 def main() -> int:
@@ -192,7 +212,7 @@ def main() -> int:
         print("🔴 VAKUM V2 — `.inter` reçetesi bulunamadı; 'marka sesi' ölçüsü dayanaksız.")
         return 1
 
-    punto, agirlik, olceksiz, duz, tracking = olc([KAYNAK])
+    punto, agirlik, olceksiz, duz, tracking, inter_imza = olc([KAYNAK])
 
     # ── V1 ───────────────────────────────────────────────────────────────
     if not punto:
@@ -203,7 +223,7 @@ def main() -> int:
     if not CIPA.exists():
         print(f"🔴 VAKUM V3 — çıpa yok: {CIPA}")
         return 1
-    c_punto, _, _, c_duz, c_tracking = olc([CIPA])
+    c_punto, _, _, c_duz, c_tracking, _ = olc([CIPA])
     if not c_punto or not c_duz:
         print(f"🔴 VAKUM V3 — ÇIPA GÖRÜLMEDİ (punto {len(c_punto)} · düz metin {len(c_duz)}). Tarama kör.")
         return 1
@@ -230,6 +250,10 @@ def main() -> int:
     print(f"   harf aralığı: {sum(tracking.values())} kullanım · "
           f"**{len([v for v in tracking if v >= 0])} AYRI DEĞER** (taban {TRACKING_TABAN}) · "
           f"ölçek {' · '.join(f'{v:g}' for v in TRACKING_OLCEGI)}")
+    i_kuyruk = sorted(f"{pt:g}/{w}" for (pt, w), n in inter_imza.items() if n < 5)
+    print(f"   marka sesi (Inter): {sum(inter_imza.values())} kullanım · "
+          f"**{len(inter_imza)} AYRI İMZA** (taban {INTER_IMZA_TABAN}) · "
+          f"kuyruk {len(i_kuyruk)}")
     print(f"   çıpa görüldü: punto {sorted(c_punto)} · düz metin {len(c_duz)} · "
           f"ölçek dışı tracking {sorted(c_disari)} ✓")
     print("   ⚠ Bu nöbet bir puntonun DOĞRU olduğunu söylemez; alfabenin kaç")
@@ -282,11 +306,16 @@ def main() -> int:
         print("   Sıkıştırma bir düzeltmedir, ölçek değil: gerekçesiyle mandala yazılır.")
         kirmizi = True
 
+    if i_kuyruk and rapor:
+        print("   ── Inter kuyruğu (her biri <5 kullanım) ──")
+        print("      " + " · ".join(i_kuyruk))
+
     for ad, deger, taban in (("T1 punto", len(punto), PUNTO_TABAN),
                              ("T2 ağırlık", len(agirlik), AGIRLIK_TABAN),
                              ("T3 ölçeklenmemiş", olceksiz, OLCEKSIZ_TABAN),
                              ("T4 düz metin", len(duz), DUZ_METIN_TABAN),
-                             ("T5 harf aralığı", len([v for v in tracking if v >= 0]), TRACKING_TABAN)):
+                             ("T5 harf aralığı", len([v for v in tracking if v >= 0]), TRACKING_TABAN),
+                             ("T7 Inter imzası", len(inter_imza), INTER_IMZA_TABAN)):
         if deger > taban:
             print(f"🔴 {ad} MANDAL KIRILDI: {deger} > {taban}")
             kirmizi = True
