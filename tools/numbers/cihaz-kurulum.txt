@@ -148,3 +148,5 @@
 389 2026-09-14T18:53:15Z baslatildi 2586c02d
 389 2026-09-14T19:49:51Z baslatildi bfa62fc3
 389 2026-09-14T20:32:48Z kurulamadi-kayboldu 39e5284b
+389 2026-09-14T20:42:51Z kurulamadi-agdan-dustu 46b35156
+389 2026-09-14T20:46:34Z baslatildi 46b35156

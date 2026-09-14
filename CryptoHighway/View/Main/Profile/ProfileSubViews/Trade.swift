@@ -231,6 +231,7 @@ struct Trade: View {
                 }
                 .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorPrimary1)
+                .buttonStyle(ScaleButtonStyle())
             }
             .padding(.top, normalizeHeight(24))
 
@@ -281,6 +282,7 @@ struct Trade: View {
                         }
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorPrimary1)
+                        .buttonStyle(ScaleButtonStyle())
                         .padding(.vertical, normalizeHeight(12))
                     }
                 }
@@ -313,6 +315,7 @@ struct Trade: View {
                 }
                 .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorPrimary1)
+                .buttonStyle(ScaleButtonStyle())
             }
             .padding(.top, normalizeHeight(24))
 
@@ -371,6 +374,7 @@ struct Trade: View {
                         }
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorPrimary1)
+                        .buttonStyle(ScaleButtonStyle())
                         .padding(.vertical, normalizeHeight(12))
                     }
                 }
@@ -401,6 +405,7 @@ struct Trade: View {
                 }
                 .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorPrimary1)
+                .buttonStyle(ScaleButtonStyle())
             }
             .padding(.top, normalizeHeight(24))
 
@@ -456,6 +461,7 @@ struct Trade: View {
                         }
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorPrimary1)
+                        .buttonStyle(ScaleButtonStyle())
                         .padding(.vertical, normalizeHeight(12))
                     }
                 }
