@@ -299,10 +299,13 @@ struct LFAGame: View {
         content()
             .frame(maxWidth: .infinity)
             .padding(normalizeWidth(12))
-            .background(
-                RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(.colorBlack.opacity(0.2))
-            )
+            // 🔴 YEREL KABUK, KANONU AZINLIĞA DÜŞÜREN ŞEYDİ (indeks:21.208).
+            //    Bu fonksiyon oyunun kart malzemesini DOĞRU seçmişti ama
+            //    kendi başına seçmişti: aynı ekranda `cardStyle` kullanan
+            //    FOOTING opak gri, burası şeffaf çıkıyordu — tek karede İKİ
+            //    kart malzemesi. Malzeme artık `Color.kartZemini` adıyla
+            //    kanonun içinde; bu kabuk onu ÇAĞIRIYOR, kopyalamıyor.
+            .cardStyle()
     }
 
     // MARK: - Badge Passive Section

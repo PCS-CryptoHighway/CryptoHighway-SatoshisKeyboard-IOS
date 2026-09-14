@@ -258,6 +258,32 @@ extension Color {
     func ghost() -> Color { opacity(0.04) }
 }
 
+// MARK: - KART ZEMİNİ — oyunun kart malzemesi (2026-09-15 · indeks:21.208)
+//
+// 🔴 OYUNUN 141 AYRI KART MALZEMESİ VARDI. Ölçüldü (yorum değil, tarama):
+//    679 kap çizimi · 141 ayrı dolgu · 175 kap çizen yüzey dosyası.
+//    Kanonik kabuk (`cardStyle`) bunların YALNIZ 15'inde kullanılıyordu (%9).
+//
+// ⚠ VE KANON, AZINLIK OLDUĞU İÇİN YABANCI GÖRÜNÜYORDU. Reader FOOTING
+//   kartını işaret etti — *"gri background ... bizim tasarımdan kopuk"* —
+//   ama FOOTING kanonu KULLANAN 15 yüzeyden biriydi. Yabancı görünen şey
+//   yamanın kendisi değil, KANONUN VARSAYILANIYDI:
+//
+//        cardStyle varsayılanı   .colorSurfaceDark          OPAK gri   14 kullanım
+//        oyunun fiilî kartı      .colorBlack.opacity(0.2)   ŞEFFAF     28 kullanım
+//
+//   Yani Sefer · Hunt · DayLedger · KeyNetwork · Footing — eklediğimiz her
+//   YENİ yüzey o gri kabı miras aldı ve hepsi birden oyundan koptu.
+//
+// ⇒ BİR KANONU KİMSE BENİMSEMİYORSA, KANON YANLIŞTIR — görmezden
+//   gelinmiyordur. Malzeme çoğunluğun seçtiği şeye çekildi ve ADLANDIRILDI:
+//   artık bir tercih değil bir TOKEN. Opak zemin gerektiğinde (ör. üstte
+//   duran coachmark perdesi) `fill:` AÇIKÇA verilir — istisna görünür kalır.
+extension Color {
+    /// Oyunun kart zemini. Koyu zeminin üstünde YÜZER, onu boyamaz.
+    static let kartZemini = Color.colorBlack.opacity(0.2)
+}
+
 // MARK: - Maximinimalist card / surface modifiers
 //
 // Audit (2026-05-10) ile mevcut 15+ tekrarlı pattern saptandı:
@@ -271,12 +297,13 @@ extension Color {
 extension View {
     /// Standart Maximinimalist card kabuğu — RoundedRectangle background +
     /// hairline accent border (accentBorder = 0.18 opacity).
-    /// Default fill: `colorSurfaceDark`. Default accent: `brandCyan`.
+    /// Default fill: `kartZemini` — OYUNUN kart malzemesi (ölçümle seçildi,
+/// zevkle değil: 28 kullanım vs 14). Opak zemin isteyen AÇIKÇA verir.
     /// Default cornerRadius: 12 (audit'te en sık kullanılan).
     func cardStyle(
         cornerRadius: CGFloat = 12,
         accent: Color = .brandCyan,
-        fill: Color = .colorSurfaceDark
+        fill: Color = .kartZemini
     ) -> some View {
         self.background(
             RoundedRectangle(cornerRadius: cornerRadius)
