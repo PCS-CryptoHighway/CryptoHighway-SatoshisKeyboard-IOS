@@ -1,0 +1,11 @@
+/* ZİNCİR DURUŞU — ekipman sahnesi (2026-09-15) */
+"chain.a11y.bare" = "The chain is bare. %d berth(s) empty.";
+"chain.a11y.stands" = "The chain stands at %1$@. Weakest link: %2$@.";
+"chain.bare.note" = "An empty berth breaks the chain. It does not stand at all.";
+"chain.bare.title" = "THE CHAIN IS BARE";
+"chain.here" = "YOU STAND HERE";
+"chain.ladder" = "CHAIN LADDER";
+"chain.locked" = "NOT YET";
+"chain.stands" = "THE CHAIN STANDS AT";
+"chain.truth" = "A chain stands at its weakest link. Not its proudest one.";
+"chain.weakest" = "Weakest link: %@";

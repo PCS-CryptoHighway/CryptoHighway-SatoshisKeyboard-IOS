@@ -308,6 +308,40 @@ extension View {
         self.background(
             RoundedRectangle(cornerRadius: cornerRadius)
                 .fill(fill)
+                // 🔴 HER KAP DÜZ BİR DİKDÖRTGENDİ (2026-09-15 · indeks:21.211)
+                //
+                // Reader: *"VIP sayfasındaki her hangi ne içerikse İNŞAAT
+                // OLARAK GEOMETRİK İNŞA EDİLMİŞ ANATOMİK NİZAM VAR"* —
+                // yani mesele sayfanın ekseni değil, HER ÖĞENİN KENDİ
+                // İNŞASI. VIP'in basamak ikonlarında kenar payı, bizote,
+                // köşe taşı var: her biri bir NESNE. Ekipmanda ise her şey
+                // aynı farksız yuvarlak dikdörtgendi — dolgu + saç teli.
+                //
+                // ⚠ VE OYUNUN KENDİ "DÖVÜLMÜŞ" DİLİ ZATEN VARDI, ölçüldü:
+                //   `TierFrameView`in metal bizotesi — üstten ışık, alttan
+                //   gölge — depoda YALNIZ 2 yerde kullanılıyordu, ikisi de
+                //   eşya çerçevesinde. O dosyanın kendi yorumu şunu yazıyor:
+                //   *"dövülmüş metal bevel ... METALİN KENDİSİ HER TIER'DA
+                //   VARDIR."* Dil vardı, yüzeylere hiç uygulanmamıştı.
+                //
+                // ⇒ Bizote artık KANONİK KABUĞUN parçası: her kart dövülmüş
+                //   bir kenarla doğar. Yeni görsel dil icat edilmedi; var
+                //   olan dil yüzeylere taşındı.
+                .overlay(
+                    RoundedRectangle(cornerRadius: cornerRadius)
+                        .stroke(
+                            LinearGradient(
+                                colors: [
+                                    .white.opacity(0.14),
+                                    .clear,
+                                    .black.opacity(0.35),
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 1
+                        )
+                )
                 .overlay(
                     RoundedRectangle(cornerRadius: cornerRadius)
                         .stroke(accent.accentBorder(), lineWidth: 0.5)

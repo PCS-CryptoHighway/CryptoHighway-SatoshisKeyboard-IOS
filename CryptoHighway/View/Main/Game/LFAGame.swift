@@ -97,6 +97,30 @@ struct LFAGame: View {
                             }
                         }
 
+                        // 🔴 SAYFANIN GEOMETRİSİ BOZUKTU (2026-09-15 · indeks:21.210)
+                        //    Reader: *"sadece VIP membership sayfasında görsel
+                        //    authenticity hâkim ... en azından ANATOMİK olarak
+                        //    NİZAMİ duruyor"* + *"sayfadaki işin GEOMETRİSİNDEN
+                        //    bahsediyorum, geometrik olarak görsel olarak."*
+                        //
+                        //    VIP'in nizamı: her şey TEK DİKEY EKSENDE ve ÜÇ
+                        //    KATMAN derinlik (zemin → ışık → nesne). Ekipmanda
+                        //    eksen YOKTU: başlık ortalı, kartlar sola yaslı,
+                        //    skor kutuları solda, MR sağda — göz her blokta yeni
+                        //    bir hizaya atlıyordu. Ve tek düzlem: zemin yok,
+                        //    ışık yok, kaide yok.
+                        //
+                        //    Sahne o üç katmanı kurar ve parçaları EKSENE dizer.
+                        //    Yeni görsel dil icat edilmedi; VIP'in kanıtlanmış
+                        //    dağarcığı çağrıldı (Starfield · hale · ThronePlinth
+                        //    · TierFrameView · kazınmış metin).
+                        ZincirSahnesi(yuvalar: (1...3).map { s in
+                            lfaVM.equippedItem(forSlot: s).map {
+                                (kademe: $0.tierInfo.tier, ad: $0.name, kod: $0.itemCode)
+                            }
+                        })
+                        .padding(.bottom, normalizeHeight(4))
+
                         // EQUIPMENT card (3 item slots)
                         cardWrap {
                             LFAItemEquipSection()

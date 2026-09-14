@@ -1,0 +1,11 @@
+/* ZİNCİR DURUŞU — ekipman sahnesi (2026-09-15) */
+"chain.a11y.bare" = "Zincir çıplak. %d yuva boş.";
+"chain.a11y.stands" = "Zincir %1$@ kademesinde duruyor. En zayıf halka: %2$@.";
+"chain.bare.note" = "Boş bir yuva zinciri kırar. Zincir hiç durmaz.";
+"chain.bare.title" = "ZİNCİR ÇIPLAK";
+"chain.here" = "BURADA DURUYORSUN";
+"chain.ladder" = "ZİNCİR MERDİVENİ";
+"chain.locked" = "HENÜZ DEĞİL";
+"chain.stands" = "ZİNCİR ŞU KADEMEDE DURUYOR";
+"chain.truth" = "Bir zincir en zayıf halkası kadar durur. En gururlusu kadar değil.";
+"chain.weakest" = "En zayıf halka: %@";
