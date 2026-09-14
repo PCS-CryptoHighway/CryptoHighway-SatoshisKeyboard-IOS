@@ -128,7 +128,7 @@ struct HistoryView: View {
                 // soldan kayarak açılır (tek-atış; final durum BİREBİR mevcut).
                 .opacity(didReveal ? 1 : 0)
                 .offset(x: didReveal ? 0 : normalizeWidth(-10))
-                .animation(.easeOut(duration: 0.40), value: didReveal)
+                .animation(.easeOut(duration: 0.4), value: didReveal)
 
                 if tradeVM.trades.isEmpty {
                     emptyState

@@ -581,7 +581,7 @@ struct ItemDropPopup: View {
         }
         // P1 REVEAL SIRASI (CR/Diablo): önce NADİRLİK konuşur —
         // T+0.12 tier label + beam, T+0.15 glow; içerik bekletilir.
-        withAnimation(.easeOut(duration: 0.30).delay(0.12)) {
+        withAnimation(.easeOut(duration: 0.3).delay(0.12)) {
             tierLabelOpacity = 1.0
         }
         if dropType == .ancient || dropType == .primalAncient {
@@ -612,7 +612,7 @@ struct ItemDropPopup: View {
         withAnimation(.spring(response: 0.55, dampingFraction: 0.72).delay(0.55)) {
             itemScale = 1.0
         }
-        withAnimation(.easeOut(duration: 0.30).delay(0.55)) {
+        withAnimation(.easeOut(duration: 0.3).delay(0.55)) {
             iconOpacity = 1.0
         }
 
@@ -634,7 +634,7 @@ struct ItemDropPopup: View {
             // Primal — vuruştan önceki nefes: reveal'den hemen önce glow kısılır
             // (reveal nefesi flashesOn'la aynı gate'te geri getirir).
             if dropType == .primalAncient && EffectsSettings.flashesOn {
-                withAnimation(.easeIn(duration: 0.10).delay(revealAt - 0.12)) {
+                withAnimation(.easeIn(duration: 0.1).delay(revealAt - 0.12)) {
                     glowOpacity = 0.7
                 }
             }
@@ -659,7 +659,7 @@ struct ItemDropPopup: View {
                 }
                 if EffectsSettings.flashesOn {
                     // Tek-atış glow nefesi — sonra baseline'a döner.
-                    withAnimation(.easeIn(duration: 0.10)) {
+                    withAnimation(.easeIn(duration: 0.1)) {
                         glowOpacity = 1.0 + 0.3 * fxI
                     }
                     withAnimation(.easeOut(duration: 0.35).delay(0.12)) {

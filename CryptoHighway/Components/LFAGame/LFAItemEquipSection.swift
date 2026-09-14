@@ -19,6 +19,17 @@ struct LFAItemEquipSection: View {
     /// THE ANTEROOM ② — seçicideki etki-türü süzgeci; sheet her açılışta temiz başlar.
     @State private var secilenTur: ItemBlueprint? = nil
 
+    /// KADEMELİ VARIŞ (2026-09-14 · indeks:21.197) — üç yuva birlikte PATLAMAZ,
+    /// soldan sağa oturur. Tek jest: 2×35 ms gecikme + 220 ms varış = 290 ms,
+    /// `panel`in kendi süresinin mertebesinde.
+    @State private var vardi = false
+
+    /// TÖREN TETİĞİ — yuva başına SON damga.
+    /// ⚠ Doğrudan `lfaVM.kusanmaDamgasi` tetik olarak verilemez: 2. yuva
+    /// davrandığında 1. yuvanın tetiği de (damga → 0) DEĞİŞİR ve o da kutlar.
+    /// Her yuva yalnız KENDİ damgasını saklar; ötekiler kımıldamaz.
+    @State private var sonDamga: [Int: Int] = [:]
+
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text("EQUIPMENT")
@@ -32,11 +43,23 @@ struct LFAItemEquipSection: View {
                         slot: slot,
                         item: lfaVM.equippedItem(forSlot: slot)
                     )
+                    .opacity(vardi ? 1 : 0)
+                    .offset(y: vardi ? 0 : normalizeHeight(8))
+                    .animation(
+                        RDLMotion.honest(RDLMotion.reveal)?
+                            .delay(RDLMotion.staggerDelay(slot - 1)),
+                        value: vardi
+                    )
                 }
             }
         }
         .onAppear {
             lfaVM.fetchEquippedItems()
+            vardi = true
+        }
+        .onChange(of: lfaVM.kusanmaDamgasi) { _, yeni in
+            guard let slot = lfaVM.kusanmaSlotu else { return }
+            sonDamga[slot] = yeni
         }
         .sheet(isPresented: $showPickerSheet) {
             itemPickerSheet
@@ -197,6 +220,21 @@ struct LFAItemEquipSection: View {
             )
         }
         .buttonStyle(ScaleButtonStyle())
+        // 🔴 KUŞANMA ANI ARTIK GÖRÜLÜYOR (2026-09-14 · indeks:21.197).
+        //    Eskiden eşya yuvaya IŞINLANIYORDU: sheet kapanıyor, liste
+        //    sunucudan tazeleniyor, eşya bir sonraki karede ORADA oluyordu.
+        //    Artık davranan yuva TEK ATIŞLIK üç vuruşlu töreni oynar
+        //    (çarpma 0.08 → tutuş 0.22 → oturuş 0.14 = 0.44 ≈ `arrive`).
+        //
+        //    Halkanın rengi MARKA rengi değil, gelen parçanın KENDİ kademe
+        //    rengidir — tören neyin olduğunu renkle de söyler. Boş yuvada
+        //    (çıkarma) kademe rengi yoktur; kenar rengi kullanılır, çünkü
+        //    çıkarma bir kazanım değildir ve öyle parlamamalıdır.
+        .torenVurusu(
+            tetik: sonDamga[slot] ?? 0,
+            vurgu: item?.tierInfo.tier.nameColor ?? Color.white.opacity(0.35),
+            kose: normalize(12)
+        )
     }
 
     // MARK: - Picker Sheet

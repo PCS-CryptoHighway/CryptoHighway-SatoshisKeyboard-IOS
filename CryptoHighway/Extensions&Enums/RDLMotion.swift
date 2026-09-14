@@ -23,32 +23,66 @@ import SwiftUI
 import UIKit
 
 enum RDLMotion {
+    // ── SÜRE HARFLERİ ────────────────────────────────────────────────────
+    // 🔴 2026-09-14 — SÜRE artık İKİ YERDE yaşamıyor.
+    //    Animasyonlar aşağıda bu sabitlerden TÜRETİLİR. Hiçbir sayı
+    //    değişmedi; değişen tek şey, bir sürenin ADININ olması. Bir töreni
+    //    vuruşlara bölebilmek için süreye İSİMLE erişmek gerekir ve o ad
+    //    `.easeOut(duration: 0.08)`ın içinden okunamaz.
+    //    Ölçüm (indeks:21.195): oyunda 46 ayrı süre + 69 ayrı gecikme vardı;
+    //    aynı sayının iki yazımı yan yana yaşıyordu (0.3 ve 0.30 · 0.4 ve
+    //    0.40 · 0.8 ve 0.80) — kimsenin SEÇMEDİĞİNİN kanıtı.
+    static let tapInSuresi: Double = 0.08
+    static let stateSuresi: Double = 0.14
+    static let revealSuresi: Double = 0.22
+    static let arriveSuresi: Double = 0.45
+    static let ceremonySuresi: Double = 0.90
+
     // ── Basılı-bırak ──────────────────────────────────────────────────────
     /// Parmak İNERKEN. Kaynak: LFAPressStyle.swift (AYNEN — oyunun en çok
     /// dokunulan yüzeyinin kanıtlanmış hissi).
-    static let tapIn: Animation = .easeOut(duration: 0.08)
+    static let tapIn: Animation = .easeOut(duration: tapInSuresi)
     /// Parmak KALKARKEN. Kaynak: LFAPressStyle.swift spring(0.22, 0.7).
     static let tapOut: Animation = .spring(response: 0.22, dampingFraction: 0.7)
 
     // ── Durum değişimi ───────────────────────────────────────────────────
     /// Renk/opaklık/ikon durumu, chevron dönüşü. HIG: sık etkileşime uzun
     /// hareket eklenmez — cevap veren his 140 ms'te doğar.
-    static let state: Animation = .easeInOut(duration: 0.14)
+    static let state: Animation = .easeInOut(duration: stateSuresi)
 
     /// Akordiyon gövdesi, rozet varışı, satır belirişi. M3 short4 (200ms)
     /// komşuluğu + mevcut PulseMark varışının (0.25) hizalanmış hâli.
-    static let reveal: Animation = .easeOut(duration: 0.22)
+    static let reveal: Animation = .easeOut(duration: revealSuresi)
 
     /// Çekmece / panel giriş-çıkışı. Mevcut 0.4/0.8 spring'in aşımsız hâli —
     /// tam boy panelde aşım 120 Hz'de "gecikme" gibi okunur.
     static let panel: Animation = .spring(response: 0.34, dampingFraction: 0.86)
 
     /// Sigil çizimi, başlık oturması. Kaynak: PageTitleView 0.45 (AYNEN).
-    static let arrive: Animation = .easeOut(duration: 0.45)
+    static let arrive: Animation = .easeOut(duration: arriveSuresi)
 
     /// Hero bloom, seremonik tek an. Kaynak: OrderHubView/SideMenuView 0.9
     /// sınıfı. Ekran girişi başına EN FAZLA BİR (yasa 2).
-    static let ceremony: Animation = .easeOut(duration: 0.90)
+    static let ceremony: Animation = .easeOut(duration: ceremonySuresi)
+
+    // ── TÖREN VURUŞLARI — tek atış, ÜÇ vuruş ─────────────────────────────
+    // 🔴 2026-09-14 (indeks:21.195) — oyunda 0 adet çok-vuruşlu tören vardı.
+    //    Her hareket TEK bir A→B geçişiydi; "ikinci vuruş" istendiğinde 48
+    //    yerde `asyncAfter` ile ELLE kuruluyordu — yani ritim kodun içinde
+    //    değil, ZAMANLAYICININ içinde yaşıyordu ve iki vuruş birbirini
+    //    tanımıyordu (hızlı tekrar dokunuşta ilki ikincisini söndürüyordu;
+    //    PrimaryCTAStyle bu kusuru kendi başına `hideWorkItem` ile yamamıştı).
+    //
+    //    Bir törenin üç vuruşu vardır ve üçü de ZATEN VAR OLAN harflerden
+    //    kurulur — yeni süre İCAT EDİLMEZ:
+    //        ① ÇARPMA  0.08  (tapIn)   — sert giriş, olayın kendisi
+    //        ② TUTUŞ   0.22  (reveal)  — tepede tutma, gözün yakalaması
+    //        ③ OTURUŞ  0.14  (state)   — sakinleşme, olayın bitmesi
+    //    Toplam 0.44 ≈ `arrive` (0.45): tören UZUN değil, TEK jesttir.
+    static let vurusCarpma: Double = tapInSuresi
+    static let vurusTutus: Double = revealSuresi
+    static let vurusOturus: Double = stateSuresi
+    static let vurusToplam: Double = vurusCarpma + vurusTutus + vurusOturus
 
     // ── Kademeli varış ───────────────────────────────────────────────────
     /// Kademe adımı. Tavanla birlikte: 0.035 × 6 = 210 ms — cascade, panelin

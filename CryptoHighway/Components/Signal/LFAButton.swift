@@ -136,7 +136,7 @@ struct LFAButton: View {
                     // Player POV: radyal glow halo expand+fade (Discord
                     // notification dili). One-shot, 0.30s.
                     ultimateGlow = 1.0
-                    withAnimation(.easeOut(duration: 0.30).delay(0.05)) {
+                    withAnimation(.easeOut(duration: 0.3).delay(0.05)) {
                         ultimateGlow = 0
                     }
                 } else {
@@ -160,7 +160,7 @@ struct LFAButton: View {
                     }
                     // Player POV: glow halo (purple).
                     omegatsuGlow = 1.0
-                    withAnimation(.easeOut(duration: 0.30).delay(0.05)) {
+                    withAnimation(.easeOut(duration: 0.3).delay(0.05)) {
                         omegatsuGlow = 0
                     }
                 } else {

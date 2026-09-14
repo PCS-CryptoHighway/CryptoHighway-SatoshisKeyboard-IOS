@@ -1423,9 +1423,9 @@ struct LFAOmegatsuResultHost: View {
         let priorBest = UserDefaults.standard.double(forKey: "lfaAllTimeBestScore")
         let beatBest = priorBest > 0 && scoreFinal > priorBest
         if scoreFinal > priorBest { UserDefaults.standard.set(scoreFinal, forKey: "lfaAllTimeBestScore") }
-        withAnimation(.easeOut(duration: 0.30).delay(0.35)) { scoreColOpacity = 1 }
-        withAnimation(.easeOut(duration: 0.30).delay(0.55)) { apsColOpacity = 1 }
-        withAnimation(.easeOut(duration: 0.30).delay(0.75)) { streakColOpacity = 1 }
+        withAnimation(.easeOut(duration: 0.3).delay(0.35)) { scoreColOpacity = 1 }
+        withAnimation(.easeOut(duration: 0.3).delay(0.55)) { apsColOpacity = 1 }
+        withAnimation(.easeOut(duration: 0.3).delay(0.75)) { streakColOpacity = 1 }
         for t in [0.35, 0.55, 0.75] {
             DispatchQueue.main.asyncAfter(deadline: .now() + t) {
                 // Dalga 7 fix — erken dismiss sonrası hayalet titreşim yok.

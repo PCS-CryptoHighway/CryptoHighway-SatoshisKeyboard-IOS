@@ -279,7 +279,7 @@ struct PackRevealHost: View {
             cardOffset = 0
         }
         AmbienceManager.shared.duck(to: 0.10, restoreAfter: 3.0)
-        withAnimation(.easeOut(duration: 0.30).delay(0.05)) { headerOpacity = 1 }
+        withAnimation(.easeOut(duration: 0.3).delay(0.05)) { headerOpacity = 1 }
 
         var t: TimeInterval = 0.25
 
@@ -289,7 +289,7 @@ struct PackRevealHost: View {
                 guard payload == p else { return }
                 SFXManager.shared.play(.success, haptic: .successPop)
                 withAnimation(.easeOut(duration: 0.25)) { goldOpacity = 1 }
-                withAnimation(.easeOut(duration: 0.80)) { goldValue = Double(p.gold) }
+                withAnimation(.easeOut(duration: 0.8)) { goldValue = Double(p.gold) }
             }
             t += 0.45
         }
@@ -316,7 +316,7 @@ struct PackRevealHost: View {
         guard payload == p else { return }
         dismissWork?.cancel()
         dismissWork = nil
-        withAnimation(.easeIn(duration: 0.30)) {
+        withAnimation(.easeIn(duration: 0.3)) {
             cardOpacity = 0
             cardOffset = 20
         }

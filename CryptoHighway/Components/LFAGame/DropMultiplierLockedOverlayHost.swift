@@ -84,7 +84,7 @@ struct DropMultiplierLockedOverlayHost: View {
                 topStripScaleX = 1
             }
             // T+0.10: outer stroke saat yönünde çizilir
-            withAnimation(.easeOut(duration: 0.70).delay(0.10)) {
+            withAnimation(.easeOut(duration: 0.7).delay(0.10)) {
                 strokeTrim = 1
             }
             // T+0.20: ×combo 1'den stacked'e count-up

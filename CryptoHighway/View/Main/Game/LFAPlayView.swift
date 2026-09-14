@@ -732,7 +732,7 @@ struct LFAPlayView: View {
             // olur. Üçü de TEK ATIŞ (repeatForever YOK).
             withAnimation(.easeOut(duration: 0.35)) { floorLit = true }
             withAnimation(.spring(response: 0.45, dampingFraction: 0.85).delay(0.12)) { heroSettled = true }
-            withAnimation(.easeOut(duration: 0.40).delay(0.28)) { railIn = true }
+            withAnimation(.easeOut(duration: 0.4).delay(0.28)) { railIn = true }
             // K2 — kalıcı isimlendirme bayrakları @State'e bir kez tohumlanır
             // (tap yolunda AppStorage okuması yasak).
             apsNamed = apsNamedStored
@@ -1929,7 +1929,7 @@ struct LFAPlayView: View {
         coachText = text
         coachIntensity = intensity
         coachLastShown = Date()
-        withAnimation(.easeIn(duration: 0.30)) {
+        withAnimation(.easeIn(duration: 0.3)) {
             coachVisible = true
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + holdSec) {

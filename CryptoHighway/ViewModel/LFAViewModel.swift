@@ -20,6 +20,29 @@ final class LFAViewModel: ObservableObject {
     @Published var isEquipmentLoading: Bool = false
     @Published var isEquipActionLoading: Bool = false
 
+    // MARK: - KUŞANMA DAMGASI (2026-09-14 · indeks:21.197)
+    //
+    // 🔴 Ekipman ekranında HİÇBİR hareket yoktu (0 withAnimation · 0 transition
+    //    · 0 RDLMotion) — eşya yuvaya IŞINLANIYORDU. Ekranın VAR OLMA SEBEBİ
+    //    olan an sessizdi.
+    //
+    // ⚠ Töreni "yuvadaki eşya değişti"ye bağlamak YANLIŞ olurdu: liste her
+    //   `onAppear`da sunucudan geliyor, yani nil → eşya geçişi VERİ VARIŞIDIR,
+    //   OLAY DEĞİL. Öyle bağlansaydı oyuncu ekranı her açtığında kutlama
+    //   görürdü ve kutlama anlamını yitirirdi — "her şey kutlanıyorsa hiçbir
+    //   şey kutlanmıyordur".
+    //
+    // ⇒ Damga yalnız GERÇEK EYLEM başarısında artar ve hangi yuvanın
+    //   davrandığını söyler. Görünüm tarafı `(slot, damga)` çiftini tetik
+    //   olarak kullanır; öteki yuvalar kımıldamaz.
+    @Published private(set) var kusanmaDamgasi: Int = 0
+    @Published private(set) var kusanmaSlotu: Int? = nil
+
+    private func kusanmaDamgala(slot: Int) {
+        kusanmaSlotu = slot
+        kusanmaDamgasi &+= 1
+    }
+
     //MARK: Badge
     @Published var badgeStatus: BadgeStatus?
     @Published var isBadgeLoading: Bool = false
@@ -181,6 +204,16 @@ final class LFAViewModel: ObservableObject {
                 // Endgame ses evrimi — ulaşılan en yüksek tier oturum boyunca
                 // ödül/seremoni ailesini derinleştirir (monoton; UI dokusu sabit).
                 SFXManager.shared.setProgressionTier(tier ?? .standard)
+                // 🔴 ÜÇ DUYU, TEK KOŞUL (2026-09-14 · indeks:21.197) — İKİZ KUSURU.
+                //    Aynı jestin CryptoMarket ikizi (`equipCryptoItem`, ~40 satır
+                //    aşağıda) BAŞARIDA `HapticManager.fire(.success)` atıyordu;
+                //    LFA — yani oyunun KALBİ — atmıyordu. Kulak vardı, dokunuş
+                //    yoktu, göz yoktu. Aynı jest iki odada iki farklı oyun gibi
+                //    hissediliyordu ([[feedback_ikiz_ekran]]).
+                //    ⚠ Ekrandaki `hapticFeedback()` DOKUNUŞTA çalıyor, yani
+                //    başarıdan ÖNCE: o titreşim "duydum" der, "oldu" demez.
+                HapticManager.fire(.success)
+                self?.kusanmaDamgala(slot: slot)
                 self?.refreshAfterEquipChange()
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 onSuccess?()
@@ -210,6 +243,18 @@ final class LFAViewModel: ObservableObject {
                     )
                 }
             } receiveValue: { [weak self] _ in
+                // 🔴 ÇIKARMA ÜÇ DUYUDA DA SESSİZDİ (2026-09-14 · indeks:21.197).
+                //    Oyuncu kazandığı gücü söküyor ve oyun HİÇBİR ŞEY söylemiyordu:
+                //    ne ses, ne titreşim, ne görüntü. Oysa `sfx_unequip` (fermuar)
+                //    pakette ZATEN VAR ve ikiz `unequipCryptoItem` onu çalıyor —
+                //    yani ses üretilmişti, yalnız bu odada bağlanmamıştı.
+                //    Kayıp da onaylanmalıdır: onaylanmayan kayıp, olmamış gibi
+                //    hissedilir ve oyuncu ne taşıdığını unutur.
+                //    ⚠ Ton ikizin tonudur: `.rigid` (sert, kısa) — `.success`
+                //    DEĞİL; çıkarmak bir kazanım değildir.
+                SFXManager.shared.playEnhanced(ActionSound.unequip)
+                HapticManager.fire(.rigid)
+                self?.kusanmaDamgala(slot: slot)
                 self?.refreshAfterEquipChange()
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 onSuccess?()
