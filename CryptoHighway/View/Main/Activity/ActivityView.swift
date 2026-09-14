@@ -349,7 +349,7 @@ private struct ActivitySectionLabel: View {
             Text(title)
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.85))
-                .tracking(2.5)
+                .tracking(2)
             Rectangle()
                 .fill(
                     LinearGradient(

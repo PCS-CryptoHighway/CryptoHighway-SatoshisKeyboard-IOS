@@ -164,7 +164,7 @@ struct DojoReturnCardHost: View {
                     .font(.system(size: normalize(14), weight: .black))
                 Text(AppLocale.t("dojo.return.waits"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1.4)
+                    .tracking(1.5)
             }
             .foregroundStyle(accent)
 

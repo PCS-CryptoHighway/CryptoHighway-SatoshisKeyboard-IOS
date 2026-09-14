@@ -358,7 +358,7 @@ struct PackRevealHost: View {
             Text(LocalizedStringKey("packreveal.header.delivered"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(accent)
-                .tracking(4)
+                .tracking(3)
                 .opacity(headerOpacity)
 
             // Gold count-up chip — amber (satın-alınan miktar; brandGold DEĞİL).

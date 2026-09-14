@@ -65,7 +65,7 @@ struct EmptyListView: View {
                 } label: {
                     Text("RE-READ")
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                        .tracking(1.2)
+                        .tracking(1)
                         .foregroundStyle(Color.brand)
                         .padding(.vertical, normalizeHeight(8))
                         .padding(.horizontal, normalizeWidth(16))

@@ -117,7 +117,7 @@ struct LeaderBoard: View {
                             Text(LocalizedStringKey("lfa.rank.axis.headline"))
                                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                                 .foregroundStyle(Color.brandCyan.opacity(0.95))
-                                .tracking(1.2)
+                                .tracking(1)
                             Text(LocalizedStringKey("lfa.rank.axis.body"))
                                 .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
                                 .foregroundStyle(.colorTextDark.opacity(0.45))
@@ -179,7 +179,7 @@ struct LeaderBoard: View {
                         Text(String(format: AppLocale.t("lfa.rank.passed.line"), g.ad, g.eskiSira, g.yeniSira))
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandRed)
-                            .tracking(1.2)
+                            .tracking(1)
                             .padding(.top, normalizeHeight(4))
                             .transition(.opacity)
                             .task(id: g.id) {
@@ -285,14 +285,14 @@ extension LeaderBoard {
                 Text(String(format: AppLocale.t("lfa.rank.above.line"), ust.gorunenAd, ust.gap))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.95))
-                    .tracking(1.2)
+                    .tracking(1)
             } else if me.above == nil, me.rank == 1 {
                 // Altın yasası: brandGold bu dosyada kutsanmış iki tintle sınırlı
                 // (taç şeridi); zirve satırı eksen şeridiyle aynı cyan grameri.
                 Text(AppLocale.t("lfa.rank.above.top"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.95))
-                    .tracking(1.2)
+                    .tracking(1)
             }
             if module == .lfa {
                 Text(String(format: AppLocale.t("lfa.rank.above.you"), me.rank, me.score))
@@ -312,7 +312,7 @@ extension LeaderBoard {
                 Text(String(format: AppLocale.t("lfa.rank.rival.line"), ust.gorunenAd, n))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.75))
-                    .tracking(1.0)
+                    .tracking(1)
             }
         }
         .multilineTextAlignment(.center)
@@ -326,7 +326,7 @@ extension LeaderBoard {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(verbatim: AppLocale.t("leaderboard.rewards.title"))
                 .font(.system(size: normalize(8), weight: .semibold, design: .monospaced))
-                .tracking(1.4)
+                .tracking(1.5)
                 .foregroundStyle(.colorTextDark.opacity(0.45))
 
             ForEach(odul.tiers) { kademe in

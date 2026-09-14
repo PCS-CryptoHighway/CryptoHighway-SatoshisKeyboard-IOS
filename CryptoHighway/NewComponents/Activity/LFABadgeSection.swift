@@ -266,7 +266,7 @@ struct LFABadgeSection: View {
                 Text(AppLocale.t("activity.badge.unlocks"))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.3))
-                    .tracking(1.2)
+                    .tracking(1)
             }
         }
         .padding(.top, normalizeHeight(4))

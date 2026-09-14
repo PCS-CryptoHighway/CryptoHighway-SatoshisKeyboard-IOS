@@ -218,7 +218,7 @@ struct Wallet: View {
                         Text(AppLocale.t("wallet.eyebrow"))
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(walletAccent)
-                            .tracking(2.5)
+                            .tracking(2)
                         Spacer()
                     }
                     .padding(.horizontal, normalizeWidth(16))
@@ -394,7 +394,7 @@ struct Wallet: View {
                 Text(AppLocale.t("wallet.barbell.positioning"))
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1.2)
+                    .tracking(1)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(6))
 

@@ -98,7 +98,7 @@ struct TallySeridi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(TallyMetin.t("tally.title"))
                 .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
-                .tracking(2.2)
+                .tracking(2)
                 .foregroundStyle(.colorTextDark)
 
             Text(TallyMetin.t("tally.subtitle"))
@@ -114,7 +114,7 @@ struct TallySeridi: View {
     private var kayitDurumu: some View {
         Text(TallyMetin.t(okunuyor ? "tally.record.reading" : "tally.record.silent"))
             .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
-            .tracking(1.4)
+            .tracking(1.5)
             .foregroundStyle(.colorTextMutedDark2)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -134,12 +134,12 @@ struct TallySeridi: View {
             HStack(spacing: normalizeWidth(8)) {
                 Text(TallyMetin.tf("tally.count", vurus))
                     .font(.monoOlcekli(normalize(13), relativeTo: .footnote, weight: .black))
-                    .tracking(1.6)
+                    .tracking(1.5)
                     .foregroundStyle(.colorTextDark)
                 Spacer(minLength: 0)
                 Text(sonrakiMetni)
                     .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
-                    .tracking(1.2)
+                    .tracking(1)
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.trailing)
             }
@@ -153,7 +153,7 @@ struct TallySeridi: View {
 
             Text(TallyMetin.tf("tally.knot", TallyHatti.ulasilan(vurus: vurus), TallyHatti.sayi))
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(.colorTextMutedDark2)
         }
         .accessibilityElement(children: .ignore)
@@ -246,7 +246,7 @@ struct TallySeridi: View {
                      ? TallyMetin.t("tally.pending.one")
                      : TallyMetin.tf("tally.pending.many", bekleyenler.count))
                     .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                    .tracking(1.6)
+                    .tracking(1.5)
                     .foregroundStyle(Color.brandGold)
 
                 ForEach(bekleyenler) { dugum in
@@ -266,7 +266,7 @@ struct TallySeridi: View {
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(TallyMetin.sigilAdi(dugum.sigilId))
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1.4)
+                    .tracking(1.5)
                     .foregroundStyle(Color.brandGold)
                 Text(TallyMetin.sigilLore(dugum.sigilId))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption, weight: .regular))
@@ -295,7 +295,7 @@ struct TallySeridi: View {
         } label: {
             Text(TallyMetin.t("tally.draw"))
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(1.4)
+                .tracking(1.5)
                 .foregroundStyle(.colorTextDark)
                 .padding(.horizontal, normalizeWidth(8))
                 .frame(minHeight: 44)
@@ -315,7 +315,7 @@ struct TallySeridi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(TallyMetin.t("tally.source.header"))
                 .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
-                .tracking(1.6)
+                .tracking(1.5)
                 .foregroundStyle(.colorTextMutedDark2)
 
             kaynakSatiri(TallyMetin.t("tally.source.chain"), zincirBasamakMetni)
@@ -328,7 +328,7 @@ struct TallySeridi: View {
 
             Text(TallyMetin.t("tally.channel"))
                 .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
-                .tracking(1.0)
+                .tracking(1)
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -350,7 +350,7 @@ struct TallySeridi: View {
         HStack(alignment: .top, spacing: normalizeWidth(8)) {
             Text(ad)
                 .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
-                .tracking(1.0)
+                .tracking(1)
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
             Spacer(minLength: 0)
             Text(deger)
@@ -378,7 +378,7 @@ struct TallySeridi: View {
 
             Text(TallyMetin.t("tally.cabinet.empty.title"))
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(.colorTextDark.opacity(0.7))
 
             // SEBEP — mekaniğin kendisi: ilk düğüm kaç vuruş uzakta.
@@ -402,7 +402,7 @@ struct TallySeridi: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(TallyMetin.t("tally.cabinet.title"))
                 .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
-                .tracking(1.6)
+                .tracking(1.5)
                 .foregroundStyle(.colorTextMutedDark2)
 
             let kayitlar = (defter?.drawn ?? []).sorted { $0.knot < $1.knot }
@@ -428,7 +428,7 @@ struct TallySeridi: View {
                 .foregroundStyle(Color.brandGold)
             Text(TallyMetin.sigilAdi(kayit.sigilId))
                 .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(Color.brandGold)
         }
         .padding(.horizontal, normalizeWidth(8))
@@ -443,7 +443,7 @@ struct TallySeridi: View {
     private var mantraSatiri: some View {
         Text(TallyMetin.t("tally.mantra"))
             .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-            .tracking(1.4)
+            .tracking(1.5)
             .foregroundStyle(.colorTextMutedDark2)
             .fixedSize(horizontal: false, vertical: true)
     }

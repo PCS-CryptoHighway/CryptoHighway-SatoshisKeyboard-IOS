@@ -169,7 +169,7 @@ private struct FounderPeakCardView: View {
             // iki zıt şeyde okuyordu. Ücretli yüzeyin dili GENESIS.
             Text(LocalizedStringKey("genesis.window.open"))
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                .tracking(1.2)
+                .tracking(1)
         }
         .foregroundStyle(Color.kervanAltini)
 
@@ -210,7 +210,7 @@ private struct FounderPeakCardView: View {
                 (Text(worn.title).foregroundColor(worn.accent)
                     + Text("  ·  \(record)").foregroundColor(worn.accent.opacity(0.55)))
                     .font(.system(size: normalize(9), weight: .heavy, design: .monospaced))
-                    .tracking(0.6)
+                    .tracking(0.5)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
             }

@@ -260,7 +260,7 @@ struct LineDepthRail: View {
                 // YERİNE değil ALTINA.
                 Text(verbatim: k.ad)
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1.2)
+                    .tracking(1)
                     .foregroundStyle(renk(sonuc.ton))
                 Text(verbatim: k.cumle)
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
@@ -322,7 +322,7 @@ struct LineDepthRail: View {
                         .font(.glifOlcekli(normalize(10), relativeTo: .caption2, weight: .semibold))
                     Text(AppLocale.t("identity.depth.empty.cta"))
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                        .tracking(0.8)
+                        .tracking(1)
                 }
                 .foregroundStyle(.colorBackgroundDark)
                 .padding(.horizontal, normalizeWidth(12))

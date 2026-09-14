@@ -406,7 +406,7 @@ struct FightBoutView: View {
                     } label: {
                         Text(AppLocale.t("fight.bout.resendTape"))
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                            .tracking(1.4)
+                            .tracking(1.5)
                             .foregroundStyle(Color.inkOnAccent)
                             .padding(.horizontal, normalizeWidth(20))
                             .padding(.vertical, normalizeHeight(8))
@@ -521,7 +521,7 @@ struct FightBoutView: View {
                 Text(String(format: AppLocale.t("fight.bout.bestChain"), bestCombo))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(stance.accent.opacity(0.8))
-                    .tracking(1.4)
+                    .tracking(1.5)
             }
         }
     }
@@ -534,7 +534,7 @@ struct FightBoutView: View {
             Text(label)
                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
-                .tracking(1.2)
+                .tracking(1)
         }
     }
 
@@ -572,7 +572,7 @@ struct FightBoutView: View {
                     // (`c8_full` döngüsü `bloklu_K`ya bakar, `kasitli_K`ya değil).
                     Text("ONE MORE BOUT")
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                        .tracking(1.6)
+                        .tracking(1.5)
                         .foregroundStyle(stance.accent)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(12))
@@ -609,7 +609,7 @@ struct FightBoutView: View {
             } label: {
                 Text(AppLocale.t("fight.bout.returnGate"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .tracking(1.4)
+                    .tracking(1.5)
                     .foregroundStyle(.colorTextDark.opacity(0.5))
                     .padding(.vertical, normalizeHeight(8))
             }
@@ -632,7 +632,7 @@ private struct FightPad: View {
             Text(label)
                 .font(.system(size: normalize(compact ? 9 : 11), weight: .black, design: .monospaced))
                 .foregroundStyle(isDown ? Color.inkOnAccent : accent)
-                .tracking(1.6)
+                .tracking(1.5)
         }
         .frame(maxWidth: compact ? normalizeWidth(86) : .infinity)
         .frame(height: normalizeHeight(64))

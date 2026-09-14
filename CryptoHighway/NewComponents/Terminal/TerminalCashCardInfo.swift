@@ -168,7 +168,7 @@ struct TerminalCashCardInfo: View {
                         if isStalePrice {
                             Text(AppLocale.t("terminal.price.lastKnown"))
                                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                                .tracking(1.2)
+                                .tracking(1)
                                 .foregroundStyle(Color.brandAmber.opacity(0.7))
                                 .padding(.horizontal, normalizeWidth(4))
                                 .padding(.vertical, 0)

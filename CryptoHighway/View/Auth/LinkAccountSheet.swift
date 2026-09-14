@@ -85,7 +85,7 @@ struct LinkAccountSheet: View {
             Text(AppLocale.t("auth.link.title"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
-                .tracking(2.5)
+                .tracking(2)
                 .padding(.top, normalizeHeight(24))
 
             Text(LocalizedStringKey("guest.link.title"))

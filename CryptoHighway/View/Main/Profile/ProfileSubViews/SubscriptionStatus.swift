@@ -426,7 +426,7 @@ struct SubscriptionStatus: View {
                 Text(worn.map { "[\($0.title)]" } ?? AppLocale.t("subs.upgrade.eyebrow"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
-                    .tracking(2.5)
+                    .tracking(2)
 
                 Text(AppLocale.t("subs.upgrade.title"))
                     .font(.inter(normalize(16), weight: .bold))

@@ -137,7 +137,7 @@ struct DayLedgerView: View {
             // [K] MÜHÜRLÜ — doktrin damgası çevrilmez, TR tablosunda da EN durur.
             Text(DayLedgerMetin.t("dayLedger.mantra"))
                 .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
-                .tracking(2.0)
+                .tracking(2)
                 .foregroundStyle(Color.brandGold)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -158,7 +158,7 @@ struct DayLedgerView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(DayLedgerMetin.t(ritim.baslikAnahtari))
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(2.4)
+                    .tracking(2)
                     .foregroundStyle(ritim.doner ? Color.colorTextDark : Color.brandGold)
 
                 // Saat cümlesi bir BEYANDIR, geri sayım değil: ne kadar

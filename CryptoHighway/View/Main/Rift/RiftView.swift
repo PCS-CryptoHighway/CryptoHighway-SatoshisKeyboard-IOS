@@ -68,7 +68,7 @@ struct RiftView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(AppLocale.t("rift.title"))
                 .font(.inter(normalize(11), weight: .semibold))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(.colorTextMutedDark2)
             Text(AppLocale.t("rift.subtitle"))
                 .font(.inter(normalize(14), weight: .medium))
@@ -103,7 +103,7 @@ struct RiftView: View {
             HStack(alignment: .lastTextBaseline, spacing: normalizeWidth(6)) {
                 Text(AppLocale.t("rift.depth"))
                     .font(.inter(normalize(9), weight: .semibold))
-                    .tracking(1.0)
+                    .tracking(1)
                     .foregroundStyle(.colorTextMutedDark2)
                 Text(verbatim: "\(s.depth)")
                     .font(.inter(normalize(32), weight: .semibold).monospacedDigit())
@@ -180,7 +180,7 @@ struct RiftView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(AppLocale.t("rift.keys.title"))
                 .font(.inter(normalize(10), weight: .semibold))
-                .tracking(1.1)
+                .tracking(1)
                 .foregroundStyle(.colorTextMutedDark2)
             // Sebep KOŞULSUZ — boş da dolu da doğru (Clash lobisinin dersi).
             Text(AppLocale.t("rift.keys.reason"))

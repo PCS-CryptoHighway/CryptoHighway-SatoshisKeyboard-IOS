@@ -95,7 +95,7 @@ struct KeyNetworkSerit: View {
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(KeyNetworkMetin.t(kimlik.kok + ".title"))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(1.6)
+                .tracking(1.5)
                 // Altın YALNIZ açık kapıda: açan şey kazanılmış bir anahtardır.
                 .foregroundStyle(kapi.acik ? Color.brandGold : Color.colorTextDark.opacity(0.72))
 
@@ -110,7 +110,7 @@ struct KeyNetworkSerit: View {
 
             Text(KeyNetworkMetin.t(kapi.durumAnahtari))
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(kapi.acik ? Color.brandGold.opacity(0.75) : Color.colorTextMutedDark2)
         }
         .frame(minHeight: normalizeHeight(44))
@@ -120,7 +120,7 @@ struct KeyNetworkSerit: View {
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(KeyNetworkMetin.t(etiket))
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(0.8)
+                .tracking(1)
                 .foregroundStyle(Color.colorTextDark.opacity(0.42))
                 .frame(width: normalizeWidth(52), alignment: .leading)
             Text(deger)

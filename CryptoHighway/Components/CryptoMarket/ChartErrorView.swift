@@ -34,7 +34,7 @@ struct ChartErrorView: View {
             Button(action: onRetry) {
                 Text(AppLocale.t("chart.error.retry"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1.2)
+                    .tracking(1)
                     .foregroundStyle(Color.brand)
                     .padding(.horizontal, normalizeWidth(20))
                     .padding(.vertical, normalizeHeight(8))

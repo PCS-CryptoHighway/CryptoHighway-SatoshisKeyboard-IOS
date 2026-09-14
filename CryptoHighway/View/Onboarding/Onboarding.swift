@@ -134,7 +134,7 @@ struct Onboarding: View {
                 Text(AppLocale.t("onboarding.s1.eyebrow"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
-                    .tracking(2.5)
+                    .tracking(2)
 
                 Text("CryptoHighway")
                     .font(.inter(32, weight: .bold))
@@ -210,7 +210,7 @@ struct Onboarding: View {
                 Text(AppLocale.t("onboarding.s2.eyebrow"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
-                    .tracking(2.5)
+                    .tracking(2)
 
                 Text("Laser Focus Again")
                     .font(.inter(24, weight: .bold))
@@ -254,7 +254,7 @@ struct Onboarding: View {
                 Text(AppLocale.t("onboarding.s3.eyebrow"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.tierAncient.opacity(0.85))
-                    .tracking(2.5)
+                    .tracking(2)
 
                 Text(AppLocale.t("onboarding.s3.title"))
                     .font(.inter(24, weight: .bold))
@@ -300,7 +300,7 @@ struct Onboarding: View {
                 Text(AppLocale.t("onboarding.forge.eyebrow"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.tierAncient.opacity(0.85))
-                    .tracking(2.5)
+                    .tracking(2)
 
                 Text("Quantum Reforge")
                     .font(.inter(24, weight: .bold))

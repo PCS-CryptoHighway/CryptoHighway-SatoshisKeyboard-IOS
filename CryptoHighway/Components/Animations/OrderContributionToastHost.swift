@@ -39,7 +39,7 @@ struct OrderContributionToastHost: View {
                     // i18n:[K] — `Order` kanonik ad + sayı; nesir yok.
                         Text("ORDER +\(pending)")
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                        .tracking(0.8)
+                        .tracking(1)
                 }
                 .foregroundStyle(accent)
                 .padding(.vertical, normalizeHeight(6))

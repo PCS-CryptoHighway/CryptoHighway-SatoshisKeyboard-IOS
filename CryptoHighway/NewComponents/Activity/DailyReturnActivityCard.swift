@@ -67,7 +67,7 @@ struct DailyReturnActivityCard: View {
                         Text(AppLocale.t("activity.dailyReturn.title"))
                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
-                            .tracking(1.2)
+                            .tracking(1)
 
                         // Z-15 — kart "00:00 UTC" derken sahne göreli saat
                         // söylüyordu (iç tutarsızlık) ve UTC oyuncunun saati
@@ -85,7 +85,7 @@ struct DailyReturnActivityCard: View {
                             Text(AppLocale.t("activity.dailyReturn.dayYours", today.cycleDay))
                                 .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                                 .foregroundStyle(Color.brandGold.opacity(0.7))
-                                .tracking(0.8)
+                                .tracking(1)
                         }
                     }
 
@@ -111,7 +111,7 @@ struct DailyReturnActivityCard: View {
                                 HStack(spacing: normalizeWidth(2)) {
                                     Text("TOMORROW")
                                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                                        .tracking(0.8)
+                                        .tracking(1)
                                         .foregroundStyle(.colorTextMutedDark2)
                                     if let item = next.items.first {
                                         ItemIcon(itemCode: item.itemCode, imageUrl: nil, size: normalize(13))

@@ -173,7 +173,7 @@ struct PurchaseScreen: View {
                     Text("PREMIUM")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
-                        .tracking(2.5)
+                        .tracking(2)
                     Spacer()
 
                     // ══ K7 HÜKMÜ (2026-08-12) — MAĞAZA REHBERİ AÇILDI ═══════
@@ -253,7 +253,7 @@ struct PurchaseScreen: View {
                 // beyan satırı, bir kazanım işareti değil.
                 Text(AppLocale.t("purchase.economy.contract"))
                     .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
-                    .tracking(0.4)
+                    .tracking(0.5)
                     .foregroundStyle(Color.colorTextMutedDark)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -416,7 +416,7 @@ struct PurchaseScreen: View {
                             Text(AppLocale.t("purchase.vip.active"))
                                 .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                                 .foregroundStyle(Color.brandGreen)
-                                .tracking(0.8)
+                                .tracking(1)
                                 .padding(.vertical, 2)
                                 .padding(.horizontal, normalizeWidth(4))
                                 .brandChipBackground(accent: Color.brandGreen)
@@ -874,7 +874,7 @@ private struct SubscriptionsContent: View {
             Text(AppLocale.t("purchase.subs.wiifm"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextMutedDark2)
-                .tracking(1.4)
+                .tracking(1.5)
                 .frame(maxWidth: .infinity, alignment: .center)
 
             // Ryu — kuşanılan doktrinde paywall "yolunu sahiplen" andıyla açılır.
@@ -1274,7 +1274,7 @@ private struct SubscriptionTierCard: View {
                 Text(AppLocale.t("purchase.card.nextAscension"))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(tierColor)
-                    .tracking(1.6)
+                    .tracking(1.5)
             }
 
             // Title & description
@@ -1380,7 +1380,7 @@ private struct SubscriptionTierCard: View {
             if let ribbon {
                 Text(ribbon)
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1.2)
+                    .tracking(1)
                     .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(2))
@@ -1476,12 +1476,12 @@ private struct GrantCollectionStrip: View {
                      : String(format: AppLocale.t("purchase.grant.fillsMany"), newCount))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(accent.opacity(0.9))
-                    .tracking(0.8)
+                    .tracking(1)
             } else {
                 Text(AppLocale.t("purchase.subs.ownedRenews"))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.45))
-                    .tracking(0.8)
+                    .tracking(1)
             }
         }
     }
@@ -1581,7 +1581,7 @@ private struct PathLedger: View {
             Text(label)
                 .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.42))
-                .tracking(0.6)
+                .tracking(0.5)
         }
     }
 }
@@ -1636,7 +1636,7 @@ private struct OrderStandingStrand: View {
                     Text(AppLocale.t("purchase.orders.notAlone"))
                         .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         .foregroundStyle(accent.opacity(0.85))
-                        .tracking(1.4)
+                        .tracking(1.5)
 
                     if let members, members > 0 {
                         Text(String(format: AppLocale.t("purchase.orders.stand"), formatToShortNumber(members), peopleUpper(me.order)))
@@ -1649,7 +1649,7 @@ private struct OrderStandingStrand: View {
                         Text(vanguardLine(leader: leader, order: me.order))
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(accent.opacity(0.9))
-                            .tracking(0.4)
+                            .tracking(0.5)
                             .lineLimit(1)
                             .truncationMode(.tail)
                     }
@@ -1968,7 +1968,7 @@ private struct GoldContent: View {
                     } label: {
                         Text(AppLocale.t("purchase.reread"))
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                            .tracking(1.2)
+                            .tracking(1)
                             .foregroundStyle(Color.brand)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(20))

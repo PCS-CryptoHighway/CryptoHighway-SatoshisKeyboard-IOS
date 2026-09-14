@@ -48,7 +48,7 @@ struct StanceChamberView: View {
                             Text(focused.title)
                                 .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                                 .foregroundStyle(focused.accent)
-                                .tracking(5)
+                                .tracking(3)
                             if focused.isMaster(items: userVM.userItems), let line = focused.identityLine {
                                 BrandChip(line.title, accent: Color.brandGold, size: .regular)
                             }
@@ -117,7 +117,7 @@ struct StanceChamberView: View {
             } label: {
                 Text(AppLocale.t("fight.stance.take"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1.6)
+                    .tracking(1.5)
                     .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(20))
                     .padding(.vertical, normalizeHeight(8))
@@ -131,7 +131,7 @@ struct StanceChamberView: View {
                 Text(String(format: AppLocale.t("identity.opensWith"), line.rawValue.uppercased()))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .tracking(1.2)
+                    .tracking(1)
                 Text(String(format: AppLocale.t("identity.piecesHeld"), focused.ownedCount(items: userVM.userItems), line.codes.count))
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)

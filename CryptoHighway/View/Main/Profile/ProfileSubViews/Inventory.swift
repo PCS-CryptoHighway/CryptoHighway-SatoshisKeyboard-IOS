@@ -191,7 +191,7 @@ struct Inventory: View {
                     Text("INVENTORY")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
-                        .tracking(2.5)
+                        .tracking(2)
                     Spacer()
                 }
                 .padding(.horizontal, normalizeWidth(16))
@@ -489,7 +489,7 @@ struct Inventory: View {
                     // Kazanılan unvan — brandGold kanon.
                     Text(set.title)
                         .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                        .tracking(0.8)
+                        .tracking(1)
                         .foregroundStyle(Color.inkOnAccent)
                         .padding(.horizontal, normalizeWidth(4))
                         .padding(.vertical, 2)

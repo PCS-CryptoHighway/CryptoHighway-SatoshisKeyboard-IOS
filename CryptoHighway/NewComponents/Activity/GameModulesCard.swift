@@ -38,7 +38,7 @@ struct GameModulesCard: View {
                         Text(AppLocale.t("activity.gameModules"))
                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandCyan)
-                            .tracking(1.2)
+                            .tracking(1)
 
                         Text(AppLocale.t("activity.gameModules.sub"))
                             .font(.inter(normalize(11), weight: .medium))

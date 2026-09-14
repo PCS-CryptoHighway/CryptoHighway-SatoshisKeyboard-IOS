@@ -32,7 +32,7 @@ struct UserStats: View {
                         Text("STATISTICS")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
-                            .tracking(2.5)
+                            .tracking(2)
                     }
                     .padding(.top, normalizeHeight(12))
 
@@ -231,7 +231,7 @@ struct UserStats: View {
                              : AppLocale.t("stats.sealed.pending"))
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(m.isSealed ? Color.brandCyan.opacity(0.9) : .colorTextDark.opacity(0.35))
-                            .tracking(1.0)
+                            .tracking(1)
                     }
                     Spacer()
                     // ZERO LAW — geçmiş dönem satırı "0" basmaz.

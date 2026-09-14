@@ -49,7 +49,7 @@ struct BarterSheet: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("barter.sheet.title"))
                 .font(.inter(normalize(11), weight: .semibold))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(.colorTextMutedDark2)
 
             Text("@\(toUsername)")
@@ -79,7 +79,7 @@ struct BarterSheet: View {
                 HStack {
                     Text(AppLocale.t("barter.sheet.theirs"))
                         .font(.inter(normalize(10), weight: .semibold))
-                        .tracking(1.0)
+                        .tracking(1)
                         .foregroundStyle(.colorTextMutedDark2)
                     Spacer()
                     Text(verbatim: String(
@@ -93,7 +93,7 @@ struct BarterSheet: View {
                 // ── SENİN TARAFIN ─────────────────────────────────────────
                 Text(AppLocale.t("barter.sheet.yours"))
                     .font(.inter(normalize(10), weight: .semibold))
-                    .tracking(1.0)
+                    .tracking(1)
                     .foregroundStyle(.colorTextMutedDark2)
 
                 ScrollView(showsIndicators: false) {

@@ -118,7 +118,7 @@ struct UnvanMuhruKapsulu: View {
             }
             Text(unvan)
                 .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                .tracking(0.6)
+                .tracking(0.5)
                 .lineLimit(1)
         }
         .foregroundStyle(kazanilmis ? UnvanMuhruDili.kazanilmisMurekkep : UnvanMuhruDili.notrMurekkep)

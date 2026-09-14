@@ -269,7 +269,7 @@ struct RankUserScore: View {
                         // 🔒 Nöbet: tools/numbers/rank_ekseni_guard.py (Y6)
                         Text(verbatim: "YOU")
                             .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                            .tracking(0.8)
+                            .tracking(1)
                             .foregroundStyle(selfAccent)
                             .padding(.horizontal, normalizeWidth(4))
                             .padding(.vertical, 2)

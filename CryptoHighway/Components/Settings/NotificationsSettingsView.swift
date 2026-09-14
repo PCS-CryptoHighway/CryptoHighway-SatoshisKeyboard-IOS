@@ -89,7 +89,7 @@ struct NotificationsSettingsView: View {
                             .font(.system(size: normalize(12)))
                         Text(AppLocale.t("settings.notif.saved"))
                             .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
-                            .tracking(0.6)
+                            .tracking(0.5)
                     }
                     .foregroundStyle(Color.brandCyan)
                     .padding(.horizontal, normalizeWidth(12))

@@ -146,7 +146,7 @@ struct LFAEquipmentSection: View {
                 Text(name)
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark)
-                    .tracking(1.2)
+                    .tracking(1)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 

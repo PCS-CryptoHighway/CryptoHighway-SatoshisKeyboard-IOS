@@ -70,7 +70,7 @@ struct ShowcaseManagement: View {
                         Text("SHOWCASE")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
-                            .tracking(2.5)
+                            .tracking(2)
                     }
                     .padding(.top, normalizeHeight(12))
 

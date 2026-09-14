@@ -216,7 +216,7 @@ struct BuyItemModal: View {
                         if let code = itemCode, IdentitySet.kozmetikParcaMi(code) {
                             Text(AppLocale.t("merchant.buy.cosmeticOnly"))
                                 .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                                .tracking(0.8)
+                                .tracking(1)
                                 .foregroundStyle(.colorTextMutedDark2)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, normalizeWidth(40))

@@ -86,6 +86,40 @@ MUTASYONLAR = [
         "T4/21.173 — argüman gövdesi alınamazsa mono'lar düz sayılır",
         "T4 düz metin MANDAL KIRILDI",
     ),
+    (
+        "vakum-cipa-tracking-gormedi",
+        lambda: yaz("TRACKING_OLCEGI = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 7.0)",
+                    "TRACKING_OLCEGI = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0)"),
+        # Çıpanın ölçek DIŞI harfi (7) ölçeğin İÇİNE alınırsa çıpa görünmez
+        # olur. Nöbet bunu "ihlal yok" diye YEŞİL yutarsa T5 bir süstür.
+        "V4 — çıpadaki ölçek dışı harf görünmezse T5 taraması kör",
+        "VAKUM V4",
+    ),
+    (
+        "tracking-taban-sifir",
+        lambda: yaz("TRACKING_TABAN = 0", "TRACKING_TABAN = 6"),
+        "T5 — ölçülen 6 ayrı harf aralığı taban 0'ı aşmalı",
+        "T5 harf aralığı MANDAL KIRILDI",
+    ),
+    (
+        "tracking-uyelik-kor",
+        lambda: yaz("TRACKING_OLCEGI = (0.0, 0.5, 1.0, 1.5, 2.0, 3.5)",
+                    "TRACKING_OLCEGI = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0)"),
+        # 🔴 SAYMAK ≠ ÜYELİK: harf SAYISI hâlâ 6 ama 54 kullanımlık `3`
+        #   artık ölçek dışı. Yalnız sayan bir nöbet bunu GÖREMEZDİ —
+        #   `3`ü söküp `7` koymak sessiz geçerdi.
+        "T5 — ölçek bir SAYI değil bir KÜMEDİR; üyelik kontrolü canlı mı",
+        "T5 ÖLÇEK DIŞI HARF ARALIĞI",
+    ),
+    (
+        "negatif-taban-eksi",
+        lambda: yaz("NEGATIF_TABAN = -1", "NEGATIF_TABAN = 0"),
+        # T6'nın nüfusu bugün SIFIR. Sıfır nüfuslu bir yasa "hiç bakmıyor"
+        #   ile aynı şekle sahiptir; tabanı -1 yapmak kapının canlı
+        #   olduğunu kanıtlar (vakum yasası).
+        "T6 — sıfır nüfuslu yasanın kapısı gerçekten çalışıyor mu",
+        "T6 NEGATİF (SIKIŞTIRMA) TRACKING",
+    ),
 ]
 
 KONTROL = (

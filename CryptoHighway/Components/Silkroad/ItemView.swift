@@ -51,7 +51,7 @@ struct ItemView: View {
                     // diyordu; backend kodu USD, oyuncunun birimi P1X.
                     Text("\(TrueScale.exactAmount(item.price)) " + "\(P1XSymbol.displayCode(item.currency))")
                         .font(.system(size: normalize(13), weight: .semibold, design: .monospaced))
-                        .tracking(0.3)
+                        .tracking(0.5)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .foregroundStyle(.colorTextDark)

@@ -601,7 +601,7 @@ struct QuantumForgeView: View {
                 Text("PRIMAL ANCIENT")
                     .font(.inter(normalize(14), weight: .black))
                     .foregroundStyle(Color.brandRed)
-                    .tracking(1.2)
+                    .tracking(1)
             }
 
             Text(LocalizedStringKey("forge.primal.max.body"))
@@ -1297,7 +1297,7 @@ struct QuantumForgeView: View {
                             } label: {
                                 Text(AppLocale.t("forge.scroll.openPlans"))
                                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                                    .tracking(1.2)
+                                    .tracking(1)
                                     .foregroundStyle(Color.brandCyan)
                                     .padding(.horizontal, normalizeWidth(12))
                                     .padding(.vertical, normalizeHeight(6))

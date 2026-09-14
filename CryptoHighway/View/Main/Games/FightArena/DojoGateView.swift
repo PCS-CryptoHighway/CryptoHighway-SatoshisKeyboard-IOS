@@ -124,7 +124,7 @@ struct DojoGateView: View {
                     Text(AppLocale.t("fight.gate.rewardSlots"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.5))
-                        .tracking(1.6)
+                        .tracking(1.5)
                     Spacer()
                     Text(slotStateLine(daily))
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
@@ -173,7 +173,7 @@ struct DojoGateView: View {
             Text(AppLocale.t("fight.gate.kataLadder"))
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
-                .tracking(1.6)
+                .tracking(1.5)
                 .padding(.horizontal, normalizeWidth(2))
 
             if let katas = vm.home?.katas {
@@ -219,7 +219,7 @@ struct DojoGateView: View {
                     Text(kata.title)
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .foregroundStyle(kata.locked ? .colorTextDark.opacity(0.35) : .colorTextDark)
-                        .tracking(1.4)
+                        .tracking(1.5)
                     // 🔴 KİLİTLİ SATIR [Ç], KATA SATIRI [K] — ve ayrım F3.1'in kendisi.
                     // `kata.line` bir DOKTRİN cümlesidir: hiçbir şey AÇIKLAMAZ,
                     // İMZALAR ("The first strike is aimed at hesitation.") —
@@ -263,7 +263,7 @@ struct DojoGateView: View {
                         Text(String(format: AppLocale.t("fight.dojo.kataLine"), kata.eventCount, kata.durationMs / 1000))
                             .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.35))
-                            .tracking(0.6)
+                            .tracking(0.5)
                     }
                 }
             }
@@ -323,7 +323,7 @@ struct DojoGateView: View {
                 Text(AppLocale.t("fight.gate.rewardTable"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
-                    .tracking(1.6)
+                    .tracking(1.5)
 
                 HStack(spacing: normalizeWidth(8)) {
                     ForEach(kusaklar, id: \.ad) { kusak in

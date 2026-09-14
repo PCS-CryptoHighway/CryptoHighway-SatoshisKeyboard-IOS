@@ -425,7 +425,7 @@ struct LFAGame: View {
                 Text("STATS")
                     .font(.inter(normalize(11), weight: .bold))
                     .foregroundStyle(.colorTextDark.opacity(0.3))
-                    .tracking(4)
+                    .tracking(3)
 
                 // Laser Focus Line
                 LaserFocusLine(pulse: mrPulse)

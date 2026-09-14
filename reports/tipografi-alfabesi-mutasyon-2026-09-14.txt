@@ -1,0 +1,15 @@
+M0 (mutasyonsuz)          → exit 0  🟢
+vakum-inter-yok            → exit 1  🔴 GÖRDÜ   [V2 — `.inter` reçetesi kaybolursa 'marka sesi' ölçüsü dayanaksız]
+vakum-cipa-yok             → exit 1  🔴 GÖRDÜ   [V3 — çıpa kaybolursa tarama körlüğünü SÖYLEMELİ]
+punto-taban-sifir          → exit 1  🔴 GÖRDÜ   [T1 — ölçülen 20 ayrı punto taban 0'ı aşmalı]
+agirlik-taban-sifir        → exit 1  🔴 GÖRDÜ   [T2 — ölçülen 9 ağırlık taban 0'ı aşmalı]
+olceksiz-taban-sifir       → exit 1  🔴 GÖRDÜ   [T3 — ölçeklenmemiş punto tabanı sıfırlanırsa 99 onu aşmalı]
+ikon-ayrimi-kapali         → exit 1  🔴 GÖRDÜ   [T4 — ikon/metin ayrımı kapanınca düz-metin sayısı PATLAMALI]
+parantez-dengesi-bozuk     → exit 1  🔴 GÖRDÜ   [T4/21.173 — argüman gövdesi alınamazsa mono'lar düz sayılır]
+vakum-cipa-tracking-gormedi → exit 1  🔴 GÖRDÜ   [V4 — çıpadaki ölçek dışı harf görünmezse T5 taraması kör]
+tracking-taban-sifir       → exit 1  🔴 GÖRDÜ   [T5 — ölçülen 6 ayrı harf aralığı taban 0'ı aşmalı]
+tracking-uyelik-kor        → exit 1  🔴 GÖRDÜ   [T5 — ölçek bir SAYI değil bir KÜMEDİR; üyelik kontrolü canlı mı]
+negatif-taban-eksi         → exit 1  🔴 GÖRDÜ   [T6 — sıfır nüfuslu yasanın kapısı gerçekten çalışıyor mu]
+kontrol-yeniden-adlandirma → exit 0  🟢 YEŞİL (doğru)   [davranış değişmemeli — yalnız yerel ad değişti]
+
+KARNE: 11/11 mutasyon görüldü · kontrol yeşil

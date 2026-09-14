@@ -72,7 +72,7 @@ struct DisclaimerModal: View {
                 Text("CRYPTOHIGHWAY")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan)
-                    .tracking(2.5)
+                    .tracking(2)
             }
             .padding(.top, normalizeHeight(24))
             .padding(.horizontal, normalizeWidth(24))

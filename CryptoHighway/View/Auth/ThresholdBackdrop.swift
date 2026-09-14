@@ -135,6 +135,6 @@ struct ThresholdEyebrow: View {
         Text(gate.rawValue)
             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
             .foregroundStyle(Color.brandCyan.opacity(0.85))
-            .tracking(2.5)
+            .tracking(2)
     }
 }

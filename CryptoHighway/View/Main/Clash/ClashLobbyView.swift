@@ -56,7 +56,7 @@ struct ClashLobbyView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(AppLocale.t("clash.lobby.title"))
                 .font(.inter(normalize(11), weight: .semibold))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(.colorTextMutedDark2)
             Text(AppLocale.t("clash.lobby.subtitle"))
                 .font(.inter(normalize(14), weight: .medium))
@@ -129,7 +129,7 @@ struct ClashLobbyView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("clash.active.title"))
                 .font(.inter(normalize(10), weight: .semibold))
-                .tracking(1.1)
+                .tracking(1)
                 .foregroundStyle(.colorTextMutedDark2)
             ForEach(vm.aktifMaclar, id: \.id) { m in
                 Button {
@@ -184,7 +184,7 @@ struct ClashLobbyView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("clash.ladder.title"))
                 .font(.inter(normalize(10), weight: .semibold))
-                .tracking(1.1)
+                .tracking(1)
                 .foregroundStyle(.colorTextMutedDark2)
             // ⚠ SIRALAMA SATIN ALINAMAZ — modun kendi tezi, ve boşluğun sebebi
             // aynı cümlede: koşulsuz, çünkü ikisi de her hâlde doğru.

@@ -30,6 +30,13 @@ Renk ve kap ekseninden sonra üçüncü eksen: YAZI. Ölçüm (2026-09-14):
       ⚠ İKON boyutu (`Image(systemName:)` üstündeki `.font(.system(size:))`)
         bu sayıya GİRMEZ: o bir font değil bir ÖLÇÜDÜR. Ölçüldü: 389'un
         381'i ikon. Ayırmasaydım sayı 48 kat şişerdi.
+  T5  HARF ARALIĞI ÖLÇEKTEN ÇIKMAZ. `.tracking()` değerleri ilan edilmiş
+      `TRACKING_OLCEGI` içinde kalır ve ayrı değer sayısı `TRACKING_TABAN`ı
+      aşamaz. ⚠ Bu SAYMA değil ÜYELİK nöbetidir: sadece saysaydım 3'ü
+      söküp 7 koymak sessiz geçerdi.
+  T6  SIKIŞTIRMA BİR ÖLÇEK DEĞİLDİR. Negatif `.tracking()` (satıra sığdırma
+      düzeltmesi) `NEGATIF_TABAN`ı aşamaz — bugün 0. Doğarsa gerekçesiyle
+      mandala yazılır, sessizce çoğalamaz.
 
 ═══ VAKUM ══════════════════════════════════════════════════════════════════
   V1  Hiç punto bulunamazsa ölçüm YAPILMAMIŞTIR → kırmızı.
@@ -45,8 +52,8 @@ argümanının içinde `normalize(12)` diye bir iç parantez vardır. İlk
 ⇒ Bu dosyada argüman gövdesi PARANTEZ DENGESİ SAYILARAK alınır.
 
 ═══ KÖR NOKTA — YAZILI ═════════════════════════════════════════════════════
-  · `tracking` ve `lineSpacing` SAYILMAZ (20 ayrı tracking değeri ölçüldü,
-    mandala bağlanmadı — ayrı bir tur ister).
+  · `lineSpacing` SAYILMAZ. `tracking` ARTIK ölçülüyor (T5/T6, 2026-09-14:
+    20 ayrı değer → ölçek uygulandı → 6).
   · Bir puntonun DOĞRU olduğunu söylemez; alfabenin kaç harfi olduğunu sayar.
   · Büyük-harf/cümle düzeni (case) ölçülmez.
 """
@@ -71,6 +78,14 @@ OLCEKSIZ_TABAN = 99     # ÖLÇÜLDÜ 2026-09-14, G7 düzeltmesinden SONRA
                         # (101 idi; SignInWithButton + TrueMindCard normalize'a çevrildi)
 DUZ_METIN_TABAN = 5     # ÖLÇÜLDÜ: 8 idi, 3'ü düzeltildi → 5 meşru kaldı
 
+# ── DÖRDÜNCÜ ALFABE: HARF ARALIĞI ────────────────────────────────────────
+# ÖLÇÜLDÜ 2026-09-14: 713 kullanım · 20 AYRI DEĞER (0.2 · 0.3 · 0.4 · 0.6 ·
+# 0.8 · 1.2 · 1.8 · 2.5 · 4 · 5 · 6 …). Aynı rol — bölüm başlığı — 69 ayrı
+# imzayla kuruluyordu. Ölçek uygulandı: 283 saha · 123 dosya → 6 harf.
+TRACKING_OLCEGI = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0)
+TRACKING_TABAN = 6      # ilan edilen ölçeğin harf sayısı
+NEGATIF_TABAN = 0       # ÖLÇÜLDÜ: bugün sıfır sıkıştırma var
+
 PUNTO_DESEN = [
     (re.compile(r"\.inter\(\s*normalize\((\d+(?:\.\d+)?)\)"), True),
     (re.compile(r"\.inter\(\s*(\d+(?:\.\d+)?)\s*[,)]"), False),
@@ -78,6 +93,7 @@ PUNTO_DESEN = [
     (re.compile(r"\.system\(size:\s*(\d+(?:\.\d+)?)\s*[,)]"), False),
 ]
 AGIRLIK_DESEN = re.compile(r"weight:\s*\.(\w+)")
+TRACKING_DESEN = re.compile(r"\.tracking\(\s*(-?\d+(?:\.\d+)?)\s*\)")
 
 
 def suz(t: str) -> str:
@@ -103,6 +119,7 @@ def olc(kokler: list[Path]):
     punto: Counter = Counter()
     agirlik: Counter = Counter()
     olceksiz = 0
+    tracking: Counter = Counter()
     duz_metin: list[str] = []
     for kk in kokler:
         dosyalar = sorted(kk.rglob("*.swift")) if kk.is_dir() else [kk]
@@ -118,6 +135,8 @@ def olc(kokler: list[Path]):
                         olceksiz += 1
             for g in AGIRLIK_DESEN.findall(t):
                 agirlik[g] += 1
+            for g in TRACKING_DESEN.findall(t):
+                tracking[float(g)] += 1
             for m in re.finditer(r"\.system\(", t):
                 g = arguman(t, m.end())
                 if "monospaced" in g or "rounded" in g:
@@ -129,7 +148,7 @@ def olc(kokler: list[Path]):
                     continue
                 satir = t[:m.start()].count("\n") + 1
                 duz_metin.append(f"{p.relative_to(KOK)}:{satir}")
-    return punto, agirlik, olceksiz, duz_metin
+    return punto, agirlik, olceksiz, duz_metin, tracking
 
 
 def main() -> int:
@@ -140,7 +159,7 @@ def main() -> int:
         print("🔴 VAKUM V2 — `.inter` reçetesi bulunamadı; 'marka sesi' ölçüsü dayanaksız.")
         return 1
 
-    punto, agirlik, olceksiz, duz = olc([KAYNAK])
+    punto, agirlik, olceksiz, duz, tracking = olc([KAYNAK])
 
     # ── V1 ───────────────────────────────────────────────────────────────
     if not punto:
@@ -151,9 +170,18 @@ def main() -> int:
     if not CIPA.exists():
         print(f"🔴 VAKUM V3 — çıpa yok: {CIPA}")
         return 1
-    c_punto, _, _, c_duz = olc([CIPA])
+    c_punto, _, _, c_duz, c_tracking = olc([CIPA])
     if not c_punto or not c_duz:
         print(f"🔴 VAKUM V3 — ÇIPA GÖRÜLMEDİ (punto {len(c_punto)} · düz metin {len(c_duz)}). Tarama kör.")
+        return 1
+
+    # ── V4 — harf aralığı taraması da ÇIPALI ─────────────────────────────
+    # Çıpa ölçek DIŞI bir tracking taşır. Görülmezse T5 bir SÜSTÜR:
+    # "0 ihlal" ile "hiç bakmadım" aynı şekle sahip olurdu (vakum yasası).
+    c_disari = [v for v in c_tracking if v not in TRACKING_OLCEGI]
+    if not c_disari:
+        print(f"🔴 VAKUM V4 — ÇIPADA ölçek dışı tracking GÖRÜLMEDİ "
+              f"(bulunan: {sorted(c_tracking) or 'hiç'}). T5 taraması kör.")
         return 1
 
     kuyruk = {v: n for v, n in punto.items() if n < 5}
@@ -163,10 +191,16 @@ def main() -> int:
           f"ölçeklenmemiş {olceksiz} (taban {OLCEKSIZ_TABAN})")
     print(f"   düz `.system` METİN: {len(duz)} (taban {DUZ_METIN_TABAN}) — "
           f"İKON boyutu bu sayıya GİRMEZ")
-    print(f"   çıpa görüldü: punto {sorted(c_punto)} · düz metin {len(c_duz)} ✓")
+    disari = {v: n for v, n in tracking.items() if v >= 0 and v not in TRACKING_OLCEGI}
+    negatif = {v: n for v, n in tracking.items() if v < 0}
+    print(f"   harf aralığı: {sum(tracking.values())} kullanım · "
+          f"**{len([v for v in tracking if v >= 0])} AYRI DEĞER** (taban {TRACKING_TABAN}) · "
+          f"ölçek {' · '.join(f'{v:g}' for v in TRACKING_OLCEGI)}")
+    print(f"   çıpa görüldü: punto {sorted(c_punto)} · düz metin {len(c_duz)} · "
+          f"ölçek dışı tracking {sorted(c_disari)} ✓")
     print("   ⚠ Bu nöbet bir puntonun DOĞRU olduğunu söylemez; alfabenin kaç")
-    print("     harfi olduğunu sayar. `tracking` (20 ayrı değer) ve büyük-harf")
-    print("     düzeni ÖLÇÜLMEZ — ayrı tur ister.")
+    print("     harfi olduğunu sayar. `lineSpacing` ve büyük-harf düzeni")
+    print("     ÖLÇÜLMEZ — ayrı tur ister.")
     if kuyruk:
         print(f"   ── kuyruk ({len(kuyruk)} punto, her biri <5 kullanım) ──")
         print("      " + " · ".join(f"{v:g}({n})" for v, n in sorted(kuyruk.items())))
@@ -177,16 +211,37 @@ def main() -> int:
         print("\n   ── ağırlıklar ──")
         for v, n in agirlik.most_common():
             print(f"   {v:<14} → {n:4d}")
+        print("\n   ── harf aralığı ──")
+        for v, n in tracking.most_common():
+            isaret = "  " if v in TRACKING_OLCEGI else "🔴"
+            print(f"   {isaret} {v:6.2f} → {n:4d}")
         if duz:
             print("\n   ── düz `.system` METİN (meşru olanlar dahil) ──")
             for d in duz:
                 print(f"   · {d}")
 
     kirmizi = False
+
+    # ── T5 — ÜYELİK: ölçek dışı bir harf doğmuş mu? ──────────────────────
+    if disari:
+        print("🔴 T5 ÖLÇEK DIŞI HARF ARALIĞI: "
+              + " · ".join(f"{v:g}(×{n})" for v, n in sorted(disari.items())))
+        print(f"   ilan edilen ölçek: {' · '.join(f'{v:g}' for v in TRACKING_OLCEGI)}")
+        kirmizi = True
+
+    # ── T6 — SIKIŞTIRMA bir ölçek değildir ───────────────────────────────
+    if len(negatif) > NEGATIF_TABAN:
+        print("🔴 T6 NEGATİF (SIKIŞTIRMA) TRACKING: "
+              + " · ".join(f"{v:g}(×{n})" for v, n in sorted(negatif.items()))
+              + f" — taban {NEGATIF_TABAN}")
+        print("   Sıkıştırma bir düzeltmedir, ölçek değil: gerekçesiyle mandala yazılır.")
+        kirmizi = True
+
     for ad, deger, taban in (("T1 punto", len(punto), PUNTO_TABAN),
                              ("T2 ağırlık", len(agirlik), AGIRLIK_TABAN),
                              ("T3 ölçeklenmemiş", olceksiz, OLCEKSIZ_TABAN),
-                             ("T4 düz metin", len(duz), DUZ_METIN_TABAN)):
+                             ("T4 düz metin", len(duz), DUZ_METIN_TABAN),
+                             ("T5 harf aralığı", len([v for v in tracking if v >= 0]), TRACKING_TABAN)):
         if deger > taban:
             print(f"🔴 {ad} MANDAL KIRILDI: {deger} > {taban}")
             kirmizi = True

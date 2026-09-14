@@ -207,7 +207,7 @@ struct SubscriptionTutorialView: View {
             Text(label)
                 .font(.inter(normalize(9), weight: .black))
                 .foregroundStyle(.colorTextDark.opacity(0.45))
-                .tracking(1.2)
+                .tracking(1)
             ForEach(lines, id: \.self) { line in
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "checkmark.circle.fill")

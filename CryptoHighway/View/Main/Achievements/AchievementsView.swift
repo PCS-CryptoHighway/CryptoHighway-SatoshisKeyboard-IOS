@@ -157,7 +157,7 @@ struct AchievementsView: View {
             Text(AppLocale.t("ach.ui.eyebrow"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandPurple)
-                .tracking(2.5)
+                .tracking(2)
 
             // Kuşanılmış doktrin varsa kazanılmış ustalık unvanı sergiyi taçlandırır:
             // sergi = oyuncunun kimlik duvarı, sadece rozet ızgarası değil. Statik,

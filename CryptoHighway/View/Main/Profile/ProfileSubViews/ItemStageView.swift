@@ -221,7 +221,7 @@ struct ItemStageView: View {
                         ? Color.white.opacity(0.5)
                         : item.tierInfo.tier.nameColor
                 )
-                .tracking(2.5)
+                .tracking(2)
                 .opacity(lit ? 1 : 0)
                 .offset(y: lit ? 0 : normalizeHeight(-6))
 

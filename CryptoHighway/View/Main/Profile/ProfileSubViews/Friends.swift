@@ -56,7 +56,7 @@ struct Friends: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("friends.add.title"))
                 .font(.inter(normalize(10), weight: .semibold))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(.colorTextMutedDark2)
 
             CustomTextInput(

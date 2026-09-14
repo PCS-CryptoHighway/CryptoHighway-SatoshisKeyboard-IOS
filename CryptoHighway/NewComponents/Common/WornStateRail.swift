@@ -231,7 +231,7 @@ struct WornStateRail: View {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 Text(verbatim: set.dunyaAdi)
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1.2)
+                    .tracking(1)
                     .foregroundStyle(d.acikMi ? set.accent : .colorTextMutedDark2)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -311,7 +311,7 @@ struct WornStateRail: View {
                 // Hat rengi kartın BAŞLIĞINDA kalır: o KİMLİKTİR, kanıt değil.
                 Text(AppLocale.t(rutbeAnahtari(d.rutbe)))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                    .tracking(0.8)
+                    .tracking(1)
                     .foregroundStyle(kanit ? Color.inkOnAccent : Color.colorTextMutedDark2)
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, 2)
@@ -324,7 +324,7 @@ struct WornStateRail: View {
                 if kusanili {
                     Text(AppLocale.t("dojo.worn.chip.worn"))
                         .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                        .tracking(0.8)
+                        .tracking(1)
                         .foregroundStyle(.colorTextDark.opacity(0.85))
                 }
             }

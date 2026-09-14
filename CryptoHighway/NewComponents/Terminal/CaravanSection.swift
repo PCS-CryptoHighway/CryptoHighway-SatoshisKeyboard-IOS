@@ -152,7 +152,7 @@ struct CaravanSection: View {
                                 Text(pack.name.uppercased())
                                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                                     .foregroundStyle(Color.kervanAltini)
-                                    .tracking(1.2)
+                                    .tracking(1)
 
                                 Text(FounderOfferViewModel.contentsLine(pack))
                                     .font(.inter(normalize(11), weight: .medium))
@@ -825,7 +825,7 @@ struct CaravanSection: View {
                     .font(.system(size: normalize(9), weight: .bold))
                 Text(text)
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .tracking(0.8)
+                    .tracking(1)
             }
             .foregroundStyle(tint)
         }
@@ -987,7 +987,7 @@ private struct DoctrineOffersEyebrow: View {
                 (Text(worn.title).foregroundColor(worn.accent)
                     + Text("  ·  \(ledgerLine)").foregroundColor(worn.accent.opacity(0.5)))
                     .font(.system(size: normalize(8), weight: .heavy, design: .monospaced))
-                    .tracking(0.8)
+                    .tracking(1)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
             }

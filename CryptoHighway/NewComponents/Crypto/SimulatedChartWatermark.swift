@@ -33,7 +33,7 @@ extension View {
             VStack(spacing: normalizeHeight(2)) {
                 Text("SIMULATED")
                     .font(.system(size: normalize(40), weight: .black, design: .rounded))
-                    .tracking(4)
+                    .tracking(3)
                 Text(AppLocale.t("pro.sim.fromLiveData"))
                     .font(.system(size: normalize(12), weight: .bold, design: .rounded))
                     .tracking(2)

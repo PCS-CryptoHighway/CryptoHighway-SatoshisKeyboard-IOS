@@ -530,7 +530,7 @@ private struct CaravanThresholdHeader: View {
                 Text(AppLocale.t("caravan.zone.originLine"))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1.2)
+                    .tracking(1)
                     .foregroundStyle(.colorTextDark)
                 Spacer(minLength: 0)
             }

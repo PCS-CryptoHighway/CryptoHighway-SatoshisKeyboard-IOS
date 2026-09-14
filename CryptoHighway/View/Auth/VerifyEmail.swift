@@ -176,7 +176,7 @@ struct VerifyEmail: View {
                                     Text(AppLocale.t("auth.verify.codeOnWay"))
                                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                                         .foregroundStyle(Color.brandCyan.opacity(0.85))
-                                        .tracking(2.5)
+                                        .tracking(2)
 
                                     HStack(spacing: normalizeWidth(8)) {
                                         Text(AppLocale.t("auth.verify.sendAgain"))

@@ -663,7 +663,7 @@ struct SideMenuView: View {
                     Text(status.text)
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(accent.opacity(activeLine == nil ? 0.5 : 0.85))
-                        .tracking(1.4)
+                        .tracking(1.5)
 
                     // C-14 — hat yokken davet: iki kazanım yolu OLDUĞUNU
                     // isimlendirir (öğretmez, vaat etmez); hat kazanılınca düşer.
@@ -841,7 +841,7 @@ struct CollapsibleMenuSection<Content: View>: View {
                     // uppercase hâli anahtardır; [K] adlar EN tabloda kendine eşit.
                     Text(LocalizedStringKey(title.replacingOccurrences(of: "-", with: " ").uppercased()))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .tracking(1.6)
+                        .tracking(1.5)
                         .foregroundStyle(isExpanded ? accent : mutedTitle)
                     Spacer()
                     // Rollup — mevcut PulseMark aynen (yeni görsel dil YOK);
@@ -968,7 +968,7 @@ struct MenuRowButton: View {
                     // çipi (brandTunes değil): kilitli slot senin renginde bekliyor.
                     Text("SEALED") // 'SOON' zımni vaatti — mühür bugünün gerçeği (hüküm 5)
                         .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                        .tracking(0.8)
+                        .tracking(1)
                         .foregroundStyle(accent.opacity(0.9))
                         .padding(.vertical, normalizeHeight(2))
                         .padding(.horizontal, normalizeWidth(6))

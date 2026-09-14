@@ -137,7 +137,7 @@ struct UpdatePasswordView: View {
                             Text(LocalizedStringKey("settings.password.tips.title"))
                                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                                 .foregroundStyle(Color.brandCyan.opacity(0.85))
-                                .tracking(2.5)
+                                .tracking(2)
 
                             // Kayıt ekranıyla BİREBİR aynı sözleşme: doğru
                             // predikat (`meetsServerPolicy` = kurtarmanın

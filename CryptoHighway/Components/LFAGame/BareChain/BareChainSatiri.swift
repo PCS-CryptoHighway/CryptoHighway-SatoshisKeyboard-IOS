@@ -135,7 +135,7 @@ private struct BareChainNotu: View {
                     }
                     Text(BareChainMetin.t(sicil.anahtar))
                         .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                        .tracking(0.8)
+                        .tracking(1)
                         .foregroundStyle(sicil.altin
                                          ? Color.colorTextDark
                                          : Color.colorTextDark.opacity(0.55))

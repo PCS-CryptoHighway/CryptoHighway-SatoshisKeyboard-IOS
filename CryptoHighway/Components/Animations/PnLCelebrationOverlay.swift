@@ -740,7 +740,7 @@ struct RealizePopView: View {
                 Text(stamp)
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                     .foregroundStyle(spec.accent)
-                    .tracking(4)
+                    .tracking(3)
                     .shadow(color: spec.accent.opacity(0.6), radius: normalize(8))
                     .padding(.top, normalizeHeight(6))
             }

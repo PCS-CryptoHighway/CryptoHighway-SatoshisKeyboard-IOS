@@ -589,7 +589,7 @@ struct LiveEventDetailView: View {
                         Text(AppLocale.t("event.detail.boardFirstStands"))
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextMutedDark2)
-                            .tracking(0.8)
+                            .tracking(1)
                             .padding(.top, normalizeHeight(4))
                     }
                 }

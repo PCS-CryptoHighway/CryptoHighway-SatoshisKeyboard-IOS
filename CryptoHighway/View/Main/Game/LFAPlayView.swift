@@ -185,7 +185,7 @@ struct LFAPlayView: View {
         Text(verbatim: metin)
             .font(.system(size: normalize(7), weight: .heavy, design: .monospaced))
             .foregroundStyle(active ? tint.opacity(0.8) : tint.opacity(0.35))
-            .tracking(0.8)
+            .tracking(1)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .allowsHitTesting(false)
@@ -550,7 +550,7 @@ struct LFAPlayView: View {
                         Text(wornSet.title)
                             .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                             .foregroundStyle(ritualAccent)
-                            .tracking(4)
+                            .tracking(3)
                             .shadow(color: ritualAccent.opacity(0.55), radius: normalize(14))
                             .padding(.top, normalizeHeight(2))
                     }
@@ -582,7 +582,7 @@ struct LFAPlayView: View {
                     Text(AppLocale.t("lfa.mantra.line2"))
                         .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandPurple)
-                        .tracking(4)
+                        .tracking(3)
                 }
                 .allowsHitTesting(false)
                 // Görsel tur 3 (2026-08-10) — kutlama overlay'i açıkken sön.
@@ -1621,7 +1621,7 @@ struct LFAPlayView: View {
             Text(text)
                 .font(.inter(normalize(10), weight: .black))
                 .foregroundStyle(.colorBackgroundDark)
-                .tracking(1.2)
+                .tracking(1)
                 .padding(.horizontal, normalizeWidth(8))
                 .padding(.vertical, normalizeHeight(4))
                 .background(

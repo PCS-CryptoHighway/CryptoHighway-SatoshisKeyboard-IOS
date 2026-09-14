@@ -67,7 +67,7 @@ struct ReaderLoadingView: View {
                 if let worn {
                     Text(worn.title)
                         .font(.inter(normalize(9), weight: .heavy))
-                        .tracking(4)
+                        .tracking(3)
                         .foregroundStyle(accent.opacity(0.85))
                         .shadow(color: .black.opacity(0.85), radius: 3)
                 } else if let note {

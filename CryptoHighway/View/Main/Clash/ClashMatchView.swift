@@ -66,7 +66,7 @@ struct ClashMatchView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("clash.match.turn"))
                     .font(.inter(normalize(9), weight: .semibold))
-                    .tracking(1.0)
+                    .tracking(1)
                     .foregroundStyle(.colorTextMutedDark2)
                 Text(verbatim: "\(v.turn)/6")
                     .font(.inter(normalize(16), weight: .semibold).monospacedDigit())
@@ -76,7 +76,7 @@ struct ClashMatchView: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(AppLocale.t("clash.match.stake"))
                     .font(.inter(normalize(9), weight: .semibold))
-                    .tracking(1.0)
+                    .tracking(1)
                     .foregroundStyle(.colorTextMutedDark2)
                 // ⚠ BAHİS SIRALAMA PUANIDIR, PARA DEĞİL — modun kayıtlı kararı.
                 // `$` YAZILMAZ: satın alınabilir bir birimmiş gibi görünürdü.
@@ -120,7 +120,7 @@ struct ClashMatchView: View {
                 if let e = f.effect {
                     Text(AppLocale.t("clash.effect.\(e)"))
                         .font(.inter(normalize(10), weight: .semibold))
-                        .tracking(0.8)
+                        .tracking(1)
                         .foregroundStyle(.colorPrimary2)
                 } else {
                     Text(AppLocale.t("clash.effect.hidden"))
@@ -172,7 +172,7 @@ struct ClashMatchView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("clash.hand.title"))
                 .font(.inter(normalize(10), weight: .semibold))
-                .tracking(1.1)
+                .tracking(1)
                 .foregroundStyle(.colorTextMutedDark2)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -229,7 +229,7 @@ struct ClashMatchView: View {
                     } label: {
                         Text(AppLocale.t("clash.match.raise"))
                             .font(.inter(normalize(10), weight: .semibold))
-                            .tracking(1.0)
+                            .tracking(1)
                             .foregroundStyle(.colorPrimary2)
                             .padding(.horizontal, normalizeWidth(12))
                             .padding(.vertical, normalizeHeight(8))
@@ -246,7 +246,7 @@ struct ClashMatchView: View {
                 } label: {
                     Text(AppLocale.t("clash.match.retreat"))
                         .font(.inter(normalize(10), weight: .semibold))
-                        .tracking(1.0)
+                        .tracking(1)
                         .foregroundStyle(.colorTextMutedDark2)
                         .padding(.horizontal, normalizeWidth(12))
                         .padding(.vertical, normalizeHeight(8))
@@ -354,7 +354,7 @@ struct ClashMatchView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(AppLocale.t("clash.result.title"))
                 .font(.inter(normalize(10), weight: .semibold))
-                .tracking(1.1)
+                .tracking(1)
                 .foregroundStyle(.colorTextMutedDark2)
             // ⚠ KAZANAN SUNUCUDAN. Ekran `winnerId`i kendi hesabıyla
             // DOĞRULAMAZ — doğrulasaydı iki gerçek doğardı.

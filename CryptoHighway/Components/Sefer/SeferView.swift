@@ -124,7 +124,7 @@ struct SeferView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(SeferMetin.t("sefer.cost.header"))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(2.0)
+                .tracking(2)
                 .foregroundStyle(Color.colorTextDark.opacity(0.72))
 
             // Taban oran SUNUCUDAN — istemci tablosunda kopyası yok. Mekanik
@@ -159,7 +159,7 @@ struct SeferView: View {
                 Text(s.dondu ? SeferMetin.t("sefer.returned.title")
                              : SeferMetin.t("sefer.slot.away"))
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1.4)
+                    .tracking(1.5)
                     .foregroundStyle(s.dondu ? Color.brandCyan : Color.colorTextMutedDark2)
 
                 // PROVEN — kanıt mührü. Sunucu kapısı (`seferEUygunMu`) yalnız
@@ -191,7 +191,7 @@ struct SeferView: View {
                          ? SeferMetin.t("sefer.slot.away")
                          : SeferMetin.t("sefer.claim"))
                         .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                        .tracking(1.2)
+                        .tracking(1)
                         .foregroundStyle(Color.brandCyan)
                         .frame(minHeight: normalizeHeight(44))
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -227,7 +227,7 @@ struct SeferView: View {
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(SeferMetin.t(etiket))
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(0.8)
+                .tracking(1)
                 .foregroundStyle(Color.colorTextDark.opacity(0.42))
             Spacer(minLength: normalizeWidth(6))
             Text(verbatim: deger)
@@ -249,7 +249,7 @@ struct SeferView: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(SeferMetin.t(anahtar + ".name"))
                         .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                        .tracking(1.2)
+                        .tracking(1)
                         .foregroundStyle(acik ? Color.brandCyan : Color.brandMuted)
                     Text(SeferMetin.t(anahtar + ".opens"))
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
@@ -277,7 +277,7 @@ struct SeferView: View {
                     HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                         Text(SeferMetin.t(yolAnahtari(p.saatSayisi) + ".name"))
                             .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                            .tracking(1.2)
+                            .tracking(1)
                             .foregroundStyle(acik ? Color.brandCyan : Color.brandMuted)
                         Spacer(minLength: normalizeWidth(6))
                         Text(verbatim: "\(p.saatSayisi)h")
@@ -338,7 +338,7 @@ struct SeferView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(SeferMetin.t("sefer.calibration.title"))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(2.0)
+                .tracking(2)
                 .foregroundStyle(Color.colorTextDark.opacity(0.72))
 
             ForEach(d.katalog.basamaklar) { b in
@@ -355,7 +355,7 @@ struct SeferView: View {
                         }
                         Text(SeferMetin.t(anahtar + ".name"))
                             .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                            .tracking(1.2)
+                            .tracking(1)
                             .foregroundStyle(ulasildi ? Color.colorTextDark : Color.brandMuted)
                         Spacer(minLength: normalizeWidth(6))
                         Text(verbatim: TrueScale.exact(b.saatlikP1x) + " P1X/h")
@@ -371,7 +371,7 @@ struct SeferView: View {
                         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                             Text(SeferMetin.tf("sefer.calibration.invest", TrueScale.exact(b.bedelP1x)))
                                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                                .tracking(0.8)
+                                .tracking(1)
                                 .foregroundStyle(Color.brandMuted)
                             Spacer(minLength: normalizeWidth(6))
                             Text(verbatim: TrueScale.exact(b.zincirHedefi))
@@ -386,7 +386,7 @@ struct SeferView: View {
 
             Text(SeferMetin.t("sefer.calibration.goldReject"))
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(0.8)
+                .tracking(1)
                 .foregroundStyle(Color.colorTextDark.opacity(0.58))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -418,7 +418,7 @@ struct SeferView: View {
             } label: {
                 Text(SeferMetin.t("sefer.empty.cta"))
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1.4)
+                    .tracking(1.5)
                     .foregroundStyle(Color.brandCyan)
                     .frame(minHeight: normalizeHeight(44))
                     .frame(maxWidth: .infinity, alignment: .leading)

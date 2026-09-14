@@ -87,7 +87,7 @@ struct KanitRafiView: View {
 
             Text(KanitMetin.t("kanit.mantra"))
                 .font(KanitTip.mono(9, weight: .black, olcek: dinamikTip))
-                .tracking(1.4)
+                .tracking(1.5)
                 .foregroundStyle(.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -104,7 +104,7 @@ struct KanitRafiView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(KanitMetin.t("kanit.title"))
                 .font(KanitTip.mono(11, weight: .black, olcek: dinamikTip))
-                .tracking(2.2)
+                .tracking(2)
                 .foregroundStyle(.colorTextDark)
 
             Text(KanitMetin.t("kanit.subtitle"))
@@ -126,7 +126,7 @@ struct KanitRafiView: View {
 
                 Text(KanitMetin.t(raf.raf.adKey))
                     .font(KanitTip.mono(11, weight: .black, olcek: dinamikTip))
-                    .tracking(2.2)
+                    .tracking(2)
                     .foregroundStyle(.colorTextDark)
 
                 Spacer(minLength: 0)
@@ -143,7 +143,7 @@ struct KanitRafiView: View {
             // ölü raftır; nöbet Y1 bu satırın çizildiğini ölçer.
             Text(KanitMetin.t(raf.raf.kanalKey))
                 .font(KanitTip.mono(8, weight: .bold, olcek: dinamikTip))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -175,7 +175,7 @@ struct KanitRafiView: View {
     private func sayacMetni(_ raf: KanitRafDurumu) -> some View {
         Text(sayacDegeri(raf))
             .font(KanitTip.mono(9, weight: .bold, olcek: dinamikTip))
-            .tracking(1.0)
+            .tracking(1)
             .foregroundStyle(.colorTextMutedDark2)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -276,7 +276,7 @@ struct KanitRafiView: View {
                 // C14 "çevrilmeyen model metni" sayacına düşmez, karar kodda.
                 Text(verbatim: ZeroLaw.notYet)
                     .font(KanitTip.mono(7, weight: .black, olcek: dinamikTip))
-                    .tracking(1.0)
+                    .tracking(1)
                     .foregroundStyle(.colorTextMutedDark2)
                 Text(sart(karo))
                     .font(KanitTip.mono(8, weight: .semibold, olcek: dinamikTip))
@@ -313,7 +313,7 @@ struct KanitRafiView: View {
     private var kanitCipi: some View {
         Text(KanitMetin.t("kanit.state.earned"))
             .font(KanitTip.mono(7, weight: .black, olcek: dinamikTip))
-            .tracking(1.0)
+            .tracking(1)
             .foregroundStyle(Color.brandGold)
             .padding(.horizontal, normalizeWidth(6))
             .padding(.vertical, normalizeHeight(2))
@@ -410,7 +410,7 @@ struct KanitRafiView: View {
     private func karoAdMetni(_ karo: KanitKarosu) -> some View {
         Text(karoAdi(karo))
             .font(KanitTip.mono(8, weight: .black, olcek: dinamikTip))
-            .tracking(1.0)
+            .tracking(1)
             .foregroundStyle(.colorTextDark)
             .lineLimit(1)
             .minimumScaleFactor(0.7)

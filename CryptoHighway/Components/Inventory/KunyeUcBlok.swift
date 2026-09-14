@@ -405,14 +405,14 @@ struct KunyeUcBlok: View {
         return HStack(spacing: normalizeWidth(6)) {
             Text(KunyeMerdiven.ad(basamak))
                 .font(.system(.caption2, design: .monospaced, weight: .black))
-                .tracking(1.2)
+                .tracking(1)
                 .frame(width: normalizeWidth(104), alignment: .leading)
             Text(KunyeMerdiven.aralik(basamak))
                 .font(.system(.caption2, design: .monospaced, weight: .bold))
             Spacer(minLength: 0)
             Text(durum)
                 .font(.system(.caption2, design: .monospaced, weight: .bold))
-                .tracking(0.8)
+                .tracking(1)
         }
         .foregroundStyle(renk)
         .lineLimit(1)

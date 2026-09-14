@@ -43,7 +43,7 @@ struct QuestStripView: View {
                 Image(systemName: "clock")
                     .font(.system(size: normalize(7), weight: .bold))
                 Text(AppLocale.t("quest.strip.next.label"))
-                    .tracking(0.8)
+                    .tracking(1)
                 Text(DayClock.countdownText(from: context.date))
                     .monospacedDigit()
                     .contentTransition(.numericText())
@@ -190,7 +190,7 @@ struct QuestStripView: View {
                     } else {
                         Text(String(format: AppLocale.t("quest.claimGold"), quest.rewardGold))
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                            .tracking(0.8)
+                            .tracking(1)
                     }
                 }
                 .foregroundStyle(Color.inkOnAccent)

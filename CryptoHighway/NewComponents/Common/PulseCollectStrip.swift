@@ -42,7 +42,7 @@ struct PulseCollectStrip: View {
                     PulseMark(count: 1, kind: kind)
                     Text(stripLabel)
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .tracking(1.2)
+                        .tracking(1)
                         .foregroundStyle(accent(for: kind))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)

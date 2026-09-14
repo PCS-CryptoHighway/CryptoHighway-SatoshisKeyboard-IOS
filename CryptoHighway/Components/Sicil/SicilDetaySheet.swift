@@ -95,7 +95,7 @@ struct SicilDetaySheet: View {
 
             Text(SicilMetin.t("sicil.mantra"))
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .tracking(1.4)
+                .tracking(1.5)
                 .foregroundStyle(.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -105,7 +105,7 @@ struct SicilDetaySheet: View {
             } label: {
                 Text(SicilMetin.t("sicil.detail.close"))
                     .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
-                    .tracking(1.2)
+                    .tracking(1)
                     .foregroundStyle(Color.brand)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
@@ -140,7 +140,7 @@ struct SicilDetaySheet: View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(etiket)
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .tracking(1.6)
+                .tracking(1.5)
                 .foregroundStyle(.colorTextMutedDark2)
 
             Text(deger)
@@ -165,7 +165,7 @@ struct SicilDetaySheet: View {
                         .font(.glifOlcekli(normalize(11), relativeTo: .caption, weight: .bold))
                     Text(SicilMetin.t(satir.hat.kapiKey))
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                        .tracking(1.2)
+                        .tracking(1)
                 }
                 .foregroundStyle(Color.brand)
                 .padding(.horizontal, normalizeWidth(12))
@@ -192,7 +192,7 @@ struct SicilDetaySheet: View {
             HStack(spacing: normalizeWidth(6)) {
                 Text(SicilMetin.t("sicil.gild.title"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .tracking(1.4)
+                    .tracking(1.5)
                     .foregroundStyle(Color.brandGold)
 
                 Text(SicilMetin.tf("sicil.gild.count", satir.zincirSayaci))

@@ -32,7 +32,7 @@ struct PnlAnalysisView: View {
                 Text(AppLocale.t("pnl.window.allTime"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
-                    .tracking(2.5)
+                    .tracking(2)
                     .padding(.top, normalizeHeight(20))
                     .padding(.bottom, normalizeHeight(20))
 
@@ -128,7 +128,7 @@ struct PnlAnalysisView: View {
                         HStack(spacing: normalizeWidth(8)) {
                             Text(LocalizedStringKey("pnl.analysis.cta.terminal"))
                                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                                .tracking(1.8)
+                                .tracking(2)
                             Image(systemName: "arrow.right")
                                 .font(.system(size: normalize(11), weight: .heavy))
                         }

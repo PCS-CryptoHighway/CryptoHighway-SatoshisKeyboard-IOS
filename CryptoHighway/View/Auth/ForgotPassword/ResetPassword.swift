@@ -117,7 +117,7 @@ struct ResetPassword: View {
                     Text(AppLocale.t("auth.reset.tips.title"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan.opacity(0.85))
-                        .tracking(2.5)
+                        .tracking(2)
 
                     // İKİZLE PAYLAŞILAN ANAHTARLAR (2026-08-17). Bu iki cümle
                     // `CreatePassword`de de yaşıyordu — ama AYRI bir anahtar

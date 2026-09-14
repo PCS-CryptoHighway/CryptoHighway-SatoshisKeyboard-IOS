@@ -63,7 +63,7 @@ struct FriendsDetailItem: View {
                 } label: {
                     Text(AppLocale.t("friends.gift.cta"))
                         .font(.inter(normalize(10), weight: .semibold))
-                        .tracking(1.0)
+                        .tracking(1)
                         .foregroundStyle(.colorPrimary2)
                         .padding(.horizontal, normalizeWidth(8))
                         .padding(.vertical, normalizeHeight(6))
@@ -82,7 +82,7 @@ struct FriendsDetailItem: View {
                 } label: {
                     Text(AppLocale.t("friends.message.cta"))
                         .font(.inter(normalize(10), weight: .semibold))
-                        .tracking(1.0)
+                        .tracking(1)
                         .foregroundStyle(.colorPrimary2)
                         .padding(.horizontal, normalizeWidth(8))
                         .padding(.vertical, normalizeHeight(6))
@@ -102,7 +102,7 @@ struct FriendsDetailItem: View {
                 } label: {
                     Text(AppLocale.t("friends.barter.cta"))
                         .font(.inter(normalize(10), weight: .semibold))
-                        .tracking(1.0)
+                        .tracking(1)
                         .foregroundStyle(.colorPrimary2)
                         .padding(.horizontal, normalizeWidth(8))
                         .padding(.vertical, normalizeHeight(6))

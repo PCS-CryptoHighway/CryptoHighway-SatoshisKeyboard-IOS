@@ -51,7 +51,7 @@ struct GiftSheet: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text(AppLocale.t("gift.sheet.title"))
                 .font(.inter(normalize(11), weight: .semibold))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(.colorTextMutedDark2)
 
             Text("@\(toUsername)")

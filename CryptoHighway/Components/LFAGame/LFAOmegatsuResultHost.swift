@@ -646,7 +646,7 @@ struct LFAOmegatsuResultHost: View {
                         Text(result.dropTier.uppercased())
                             .font(.inter(normalize(11), weight: .black))
                             .foregroundStyle(tierAccent)
-                            .tracking(2.5)
+                            .tracking(2)
                     }
 
                     Text("CHAIN COMPLETE")
@@ -719,7 +719,7 @@ struct LFAOmegatsuResultHost: View {
                             Text(AppLocale.t("lfa.run.notRanked.\(sebep)"))
                                 .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
                                 .foregroundStyle(Color.brandMuted.opacity(0.7))
-                                .tracking(1.0)
+                                .tracking(1)
                                 .multilineTextAlignment(.center)
                                 .lineLimit(nil)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -935,7 +935,7 @@ struct LFAOmegatsuResultHost: View {
                                 notchCount: tmeArkCentik
                             ))
                             .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
-                            .tracking(1.2)
+                            .tracking(1)
                             .foregroundStyle(chainTitleAccent.opacity(0.85))
 
                             if tmeStandLifetime >= 1 {
@@ -948,7 +948,7 @@ struct LFAOmegatsuResultHost: View {
                             }
                             Text(verbatim: tmeNamingLine)
                                 .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
-                                .tracking(0.4)
+                                .tracking(0.5)
                                 .foregroundStyle(.colorTextDark.opacity(0.6))
                                 .multilineTextAlignment(.center)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -1051,7 +1051,7 @@ struct LFAOmegatsuResultHost: View {
                 Text(AppLocale.t("lfa.omegatsu.chamberOpen"))
                     .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
-                    .tracking(1.2)
+                    .tracking(1)
                     .padding(.top, normalizeHeight(4))
 
                 Color.clear.frame(height: normalizeHeight(4))

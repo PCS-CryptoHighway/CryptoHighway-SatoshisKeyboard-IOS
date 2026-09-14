@@ -40,7 +40,7 @@ struct FounderCountdownLabel: View {
                                 : "ENDS IN \(FounderOfferViewModel.countdownText(remaining))"
                         )
                         .font(.system(size: normalize(compact ? 10 : 11), weight: .black, design: .monospaced))
-                        .tracking(0.8)
+                        .tracking(1)
                     }
                     .foregroundStyle(Color.brandAmber)
                 } else {

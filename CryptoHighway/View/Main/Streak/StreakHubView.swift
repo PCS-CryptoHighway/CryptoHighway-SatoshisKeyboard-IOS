@@ -200,7 +200,7 @@ struct StreakHubView: View {
             Text(AppLocale.t("streak.hub.protocol"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(StreakPalette.focusHeat)
-                .tracking(2.5)
+                .tracking(2)
 
             Spacer()
 
@@ -704,7 +704,7 @@ struct StreakHubView: View {
             Text(label)
                 .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                 .foregroundStyle(StreakPalette.textMuted)
-                .tracking(1.8)
+                .tracking(2)
             Text(value)
                 .font(.system(size: normalize(isWord ? 11 : 22), weight: .black, design: .monospaced))
                 .foregroundStyle(StreakPalette.textBright)

@@ -768,7 +768,7 @@ struct LongShortSheet: View {
                         if !info.stageTag.isEmpty {
                             Text(info.stageTag)
                                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                                .tracking(1.2)
+                                .tracking(1)
                                 .foregroundStyle(info.tier.nameColor)
                         }
                         Text("\(lev)x")

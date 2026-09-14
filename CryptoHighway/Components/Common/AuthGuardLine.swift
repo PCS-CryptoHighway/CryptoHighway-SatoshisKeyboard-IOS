@@ -44,7 +44,7 @@ struct AuthGuardLine: View {
                 .font(.system(size: normalize(11)))
             Text(LocalizedStringKey(text))
                 .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
-                .tracking(0.4)
+                .tracking(0.5)
                 // 2 satıra sarılan hata kırpılmaz.
                 .fixedSize(horizontal: false, vertical: true)
         }

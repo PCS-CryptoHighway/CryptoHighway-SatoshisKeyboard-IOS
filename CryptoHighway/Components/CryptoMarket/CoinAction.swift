@@ -42,7 +42,7 @@ struct CoinAction: View {
                 //    Apple incelemesi bu kelimeyi arar.
                 Text("SIMULATED")
                     .font(.caption2.weight(.bold).monospaced())   // semantik: sistem puntosuyla büyür
-                    .tracking(0.6)
+                    .tracking(0.5)
                     .foregroundStyle(.colorTextMutedDark2)
                     .padding(.leading, normalizeWidth(4))
                     .accessibilityLabel(AppLocale.t("a11y.simulated"))

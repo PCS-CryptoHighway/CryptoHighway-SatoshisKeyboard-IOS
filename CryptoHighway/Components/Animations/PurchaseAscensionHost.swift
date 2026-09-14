@@ -221,7 +221,7 @@ private struct PurchaseAscensionOverlay: View {
                         Text(witness.text)
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(witness.color.opacity(0.85))
-                            .tracking(1.6)
+                            .tracking(1.5)
                             .padding(.top, normalizeHeight(6))
                             .opacity(witnessOpacity)
                     }

@@ -166,7 +166,7 @@ struct StreakTutorialSheet: View {
                 Text(AppLocale.t("streak.tut.eyebrow"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan)
-                    .tracking(2.5)
+                    .tracking(2)
             }
 
             Text(AppLocale.t("streak.tut.title"))

@@ -160,7 +160,7 @@ struct VIPStatusView: View {
                 Text(AppLocale.t("vip.card.membership"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
-                    .tracking(2.5)
+                    .tracking(2)
                     .padding(.top, normalize(8))
 
                 // Kazınmış rank — taşa oyulmuş çift-metin (inset derinlik).
@@ -175,7 +175,7 @@ struct VIPStatusView: View {
                         Text(AppLocale.t("vip.throne", d.title))
                             .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                             .foregroundStyle(d.accent)
-                            .tracking(2.5)
+                            .tracking(2)
                             .shadow(color: d.accent.opacity(0.5), radius: normalize(5))
                         // Reign Ledger — statik doktrin satırını GERÇEK-VERİ
                         // birikimine yükseltir: lifetimePoints (all-time) snapshot
@@ -641,7 +641,7 @@ private struct ThroneCourtStanding: View {
                         .font(.system(size: normalize(7), weight: .black))
                     Text(AppLocale.t("vip.vanguard.inBadge"))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                        .tracking(1.2)
+                        .tracking(1)
                 }
                 .foregroundStyle(accent)
                 .padding(.vertical, normalize(2))

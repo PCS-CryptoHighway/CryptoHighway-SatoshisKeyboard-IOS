@@ -63,7 +63,7 @@ struct Notifications: View {
                     Text("NOTIFICATIONS")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(headerAccent)
-                        .tracking(2.5)
+                        .tracking(2)
                     Spacer()
                     if userVM.isNotificationsLoading
                         || !userVM.notificationsItems.isEmpty

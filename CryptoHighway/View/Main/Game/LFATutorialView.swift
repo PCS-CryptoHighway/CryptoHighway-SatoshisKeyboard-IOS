@@ -270,7 +270,7 @@ struct LFATutorialView: View {
                 Text(AppLocale.t("lfa.tutorial.universe"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
-                    .tracking(2.5)
+                    .tracking(2)
                 Spacer()
             }
 

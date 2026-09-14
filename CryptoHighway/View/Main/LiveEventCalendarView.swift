@@ -106,7 +106,7 @@ struct LiveEventCalendarView: View {
                     Text(AppLocale.t("event.calendar.title"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandPurple)
-                        .tracking(2.5)
+                        .tracking(2)
                 }
                 Text(AppLocale.t("event.calendar.tagline"))
                     .font(.inter(normalize(16), weight: .bold))
@@ -236,7 +236,7 @@ struct LiveEventCalendarView: View {
         }()
         return Text(text)
             .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-            .tracking(0.8)
+            .tracking(1)
             .foregroundStyle(color)
             .padding(.vertical, normalizeHeight(4))
             .padding(.horizontal, normalizeWidth(8))

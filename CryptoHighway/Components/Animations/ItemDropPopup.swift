@@ -309,7 +309,7 @@ struct ItemDropPopup: View {
                     Text(label)
                         .font(.inter(normalize(10), weight: .black))
                         .foregroundStyle(accent)
-                        .tracking(2.5)
+                        .tracking(2)
                 }
                 .opacity(tierLabelOpacity)
 

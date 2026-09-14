@@ -51,7 +51,7 @@ struct CryptoMarketActivityCard: View {
                 Text(AppLocale.t("activity.market.eyebrow"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(cyan)
-                    .tracking(2.5)
+                    .tracking(2)
 
                 Text(AppLocale.t("activity.market.subtitle"))
                     .font(.inter(normalize(16), weight: .bold))
@@ -191,7 +191,7 @@ struct CryptoMarketActivityCard: View {
             Text(AppLocale.t("activity.market.open"))
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(dark)
-                .tracking(1.2)
+                .tracking(1)
             Image(systemName: "arrow.right")
                 .font(.system(size: normalize(11), weight: .black))
                 .foregroundStyle(dark)

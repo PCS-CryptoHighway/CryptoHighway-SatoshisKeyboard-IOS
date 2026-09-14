@@ -146,7 +146,7 @@ struct IdentityShowcaseCard: View {
                                 if set.isComplete(in: userVM.userItems) {
                                     Text(set.title)
                                         .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                                        .tracking(0.8)
+                                        .tracking(1)
                                         .foregroundStyle(Color.inkOnAccent)
                                         .padding(.horizontal, normalizeWidth(4))
                                         .padding(.vertical, 2)
@@ -199,7 +199,7 @@ struct IdentityShowcaseCard: View {
                         Text("MANTRAS EARNED \(earnedMantraCount > 0 ? "\(earnedMantraCount)/\(MantraVault.earnable.count)" : ZeroLaw.toTarget(MantraVault.earnable.count))")
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
-                            .tracking(0.8)
+                            .tracking(1)
 
                         // Ryu Etkisi — kuşanılan doktrinin kalıcı felsefe sesi
                         // (Ryu'nun monk felsefesi damarı). Kuşanma yoksa satır yok.

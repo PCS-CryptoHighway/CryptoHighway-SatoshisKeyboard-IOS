@@ -371,7 +371,7 @@ private struct SetCompletionCeremonyView: View {
                 Text(set.title)
                     .font(.system(size: normalize(32), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandGold)
-                    .tracking(4)
+                    .tracking(3)
                     .opacity(revealed ? 1 : 0)
                     .scaleEffect(revealed ? 1 : 1.25)
                     .animation(.spring(response: 0.5, dampingFraction: 0.72).delay(0.45), value: revealed)

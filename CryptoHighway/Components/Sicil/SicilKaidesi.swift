@@ -73,7 +73,7 @@ struct SicilKaidesi: View {
 
             Text(SicilMetin.t(hat.adKey))
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                .tracking(2.2)
+                .tracking(2)
                 .foregroundStyle(.colorTextDark)
 
             Spacer(minLength: 0)
@@ -131,7 +131,7 @@ struct SicilKaidesi: View {
 
                 Text(SicilMetin.t(hat.bosBaslikKey))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1.6)
+                    .tracking(1.5)
                     .foregroundStyle(.colorTextDark)
             }
 
@@ -153,7 +153,7 @@ struct SicilKaidesi: View {
             } label: {
                 Text(SicilMetin.t(hat.kapiKey))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1.2)
+                    .tracking(1)
                     .foregroundStyle(Color.brand)
                     .padding(.horizontal, normalizeWidth(12))
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -225,7 +225,7 @@ struct SicilKaidesi: View {
             if satir.yaldizli {
                 Text(SicilMetin.t("sicil.gild.title"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1.0)
+                    .tracking(1)
                     .foregroundStyle(Color.brandGold)
                     .padding(.horizontal, normalizeWidth(6))
                     .padding(.vertical, normalizeHeight(2))

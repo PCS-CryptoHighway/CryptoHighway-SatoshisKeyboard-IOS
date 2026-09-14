@@ -272,7 +272,7 @@ extension SignIn {
                 Text(AppLocale.t("auth.signin.gateOpening"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.7))
-                    .tracking(2.5)
+                    .tracking(2)
             }
             .frame(width: normalizeWidth(350), height: normalizeHeight(60))
             .padding(.top, normalizeHeight(40))

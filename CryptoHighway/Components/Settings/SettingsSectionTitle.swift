@@ -42,7 +42,7 @@ struct SettingsSectionTitle: View {
             Text(LocalizedStringKey(title))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                 .textCase(.uppercase)
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(.colorTextDark.opacity(0.55))
             Spacer()
         }

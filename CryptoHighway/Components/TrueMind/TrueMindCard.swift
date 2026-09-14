@@ -133,7 +133,7 @@ struct TrueMindCard: View {
                     .foregroundStyle(.white)
                 Text("tme.floor.title")
                     .font(.system(size: 11, weight: .bold, design: .monospaced))
-                    .tracking(1.4)
+                    .tracking(1.5)
                     .foregroundStyle(Color.brandCyan)
                 Text("tme.floor.body")
                     .font(.inter(normalize(10), weight: .regular))
@@ -149,13 +149,13 @@ struct TrueMindCard: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(verbatim: "TRUE MIND")
                 .font(.system(size: 9, weight: .bold, design: .monospaced))
-                .tracking(1.6)
+                .tracking(1.5)
                 .foregroundStyle(Color.brandCyan.opacity(0.75))
             Spacer(minLength: 0)
             // Lig adı sunucudan gelir ve KANONİK addır — çevrilmez.
             Text(verbatim: h.league.name.uppercased())
                 .font(.system(size: 9, weight: .semibold, design: .monospaced))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(
                     h.league.slipping ? Color.brandAmber : Color.white.opacity(0.55)
                 )
@@ -174,12 +174,12 @@ struct TrueMindCard: View {
                     .foregroundStyle(.white)
                 Text("tme.day.toGo")
                     .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                    .tracking(1.2)
+                    .tracking(1)
                     .foregroundStyle(.white.opacity(0.55))
             } else {
                 Text("tme.day.open")
                     .font(.system(size: 15, weight: .semibold, design: .monospaced))
-                    .tracking(1.2)
+                    .tracking(1)
                     .foregroundStyle(.white.opacity(0.75))
             }
         }
@@ -209,7 +209,7 @@ struct TrueMindCard: View {
             HStack(spacing: 6) {
                 Text(verbatim: "DEBT")
                     .font(.system(size: 8, weight: .bold, design: .monospaced))
-                    .tracking(1.4)
+                    .tracking(1.5)
                     .foregroundStyle(.white.opacity(0.4))
                 Text(verbatim: "\(h.debt.amount)")
                     .font(.system(size: 13, weight: .bold, design: .monospaced))
@@ -247,7 +247,7 @@ struct TrueMindCard: View {
                     HStack(spacing: 6) {
                         Text(verbatim: "THE STANDING")
                             .font(.system(size: 8, weight: .bold, design: .monospaced))
-                            .tracking(1.4)
+                            .tracking(1.5)
                             .foregroundStyle(.white.opacity(0.35))
                         // 🔴 `run` ŞEKİL olarak — rakam ASLA. Pip sayısı bugünün
                         // tavanına çapalı: oyuncu neyi tuttuğunu SAYMADAN görür.
@@ -261,7 +261,7 @@ struct TrueMindCard: View {
                     // KANIT sayıları — bunlar duruş sayısı değil, hiç düşmezler.
                     Text(verbatim: "PROOF \(TrueMind.floor1(h.stand.lifetime)) · PEAK \(TrueMind.floor1(h.stand.peak))")
                         .font(.system(size: 8, weight: .medium, design: .monospaced))
-                        .tracking(0.6)
+                        .tracking(0.5)
                         .foregroundStyle(.white.opacity(0.28))
                 }
             }
@@ -289,7 +289,7 @@ struct TrueMindCard: View {
             if let satir = h.namingLine, !satir.isEmpty {
                 Text(verbatim: satir)
                     .font(.system(size: 11, weight: .medium, design: .monospaced))
-                    .tracking(0.4)
+                    .tracking(0.5)
                     .foregroundStyle(.white.opacity(0.55))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -300,7 +300,7 @@ struct TrueMindCard: View {
     private func askSatiri(_ h: TmeHome) -> some View {
         Text(verbatim: h.askLine)
             .font(.system(size: 11, weight: .semibold, design: .monospaced))
-            .tracking(0.8)
+            .tracking(1)
             .foregroundStyle(Color.brandCyan)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -311,7 +311,7 @@ struct TrueMindCard: View {
             HStack(spacing: 6) {
                 Text(verbatim: "WILL")
                     .font(.system(size: 8, weight: .bold, design: .monospaced))
-                    .tracking(1.4)
+                    .tracking(1.5)
                     .foregroundStyle(.white.opacity(0.35))
                 // 🔴 DURUŞ sayısı — TEK GEÇİTTEN geçer.
                 Text(verbatim: TrueMind.floor1(h.state.willDays))

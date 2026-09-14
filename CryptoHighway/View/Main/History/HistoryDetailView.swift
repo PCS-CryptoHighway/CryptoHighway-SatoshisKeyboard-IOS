@@ -37,7 +37,7 @@ struct HistoryDetailView: View {
                     Text(AppLocale.t("history.tradeDetail"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
-                        .tracking(2.5)
+                        .tracking(2)
                     Spacer()
 
                     // 🔴 Apple 3.1.5(a) — EKRAN DÜZEYİ SİMÜLE ÇERÇEVESİ (2026-08-22).

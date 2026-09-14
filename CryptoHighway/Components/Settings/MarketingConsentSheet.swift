@@ -34,7 +34,7 @@ struct MarketingConsentSheet: View {
                     Text(LocalizedStringKey("consent.marketing.title"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark)
-                        .tracking(2.5)
+                        .tracking(2)
                     Spacer()
                     // his:[YOK] — kapatma; kapanış hareketi geri bildirimdir.
                     // ⚠ Kapatmak RIZA DEĞİLDİR: hiçbir kayıt yazılmaz.

@@ -168,7 +168,7 @@ struct RecordHallView: View {
                     // (yoksa `strings_doctor` C14 onu çevrilmemiş model metni sayar).
                     Text(verbatim: dosya.symbol)
                         .font(.monoOlcekli(normalize(12), relativeTo: .caption, weight: .black))
-                        .tracking(1.0)
+                        .tracking(1)
                         .foregroundStyle(Color.colorTextDark)
 
                     Text(RecordHallMetin.tf("recordhall.file.power") + " ×\(dosya.power)")
@@ -190,7 +190,7 @@ struct RecordHallView: View {
                     Text(RecordHallMetin.t(dosya.stopLine == nil
                                            ? "recordhall.file.none" : "recordhall.file.yourLine"))
                         .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                        .tracking(0.8)
+                        .tracking(1)
                         .foregroundStyle(Color.colorTextMutedDark2)
 
                     // AÇILIR OLDUĞUNU SÖYLEYEN İŞARET. Kart dört alan söz
@@ -233,7 +233,7 @@ struct RecordHallView: View {
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(RecordHallMetin.t(anahtar))
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(0.8)
+                .tracking(1)
                 .foregroundStyle(Color.colorTextDark.opacity(0.45))
             Spacer(minLength: normalizeWidth(6))
             Text(deger ?? RecordHallMetin.t("recordhall.file.none"))
@@ -302,7 +302,7 @@ struct RecordHallView: View {
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(RecordHallMetin.t(kok + ".title"))
                 .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
-                .tracking(1.4)
+                .tracking(1.5)
                 .foregroundStyle(Color.colorTextDark)
 
             Text(RecordHallMetin.t(kok + ".body"))
@@ -312,7 +312,7 @@ struct RecordHallView: View {
 
             Text(RecordHallMetin.t("recordhall.pattern.session"))
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(Color.colorTextDark.opacity(0.45))
                 .padding(.top, normalizeHeight(2))
 
@@ -340,14 +340,14 @@ struct RecordHallView: View {
                  ? RecordHallMetin.tf("recordhall.lesson.open.since", positionsSince)
                  : RecordHallMetin.t("recordhall.lesson.open"))
                 .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(1.0)
+                .tracking(1)
                 .foregroundStyle(Color.colorTextMutedDark2)
                 .accessibilityLabel(RecordHallMetin.t("recordhall.a11y.lesson.open"))
         case let .taken(_, onAttempt):
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(RecordHallMetin.t("recordhall.lesson.header"))
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1.6)
+                    .tracking(1.5)
                     .foregroundStyle(Color.brandGold)
                 Text(RecordHallMetin.tf("recordhall.lesson.takenOn", onAttempt))
                     .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .regular))
@@ -368,7 +368,7 @@ struct RecordHallView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(RecordHallMetin.t(baslik))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(2.2)
+                .tracking(2)
                 .foregroundStyle(Color.colorTextDark)
             Text(RecordHallMetin.t(alt))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
@@ -383,7 +383,7 @@ struct RecordHallView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(RecordHallMetin.t(baslik))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(1.4)
+                .tracking(1.5)
                 .foregroundStyle(Color.colorTextDark.opacity(0.7))
             Text(RecordHallMetin.t(govde))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
@@ -392,7 +392,7 @@ struct RecordHallView: View {
             if let sayac {
                 Text(sayac)
                     .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                    .tracking(1.2)
+                    .tracking(1)
                     .foregroundStyle(Color.colorTextMutedDark2)
             }
         }

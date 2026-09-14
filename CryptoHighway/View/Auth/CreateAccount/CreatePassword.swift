@@ -95,7 +95,7 @@ struct CreatePassword: View {
                     Text(LocalizedStringKey("REFORGE YOUR KEY"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan.opacity(0.85))
-                        .tracking(2.5)
+                        .tracking(2)
 
                     // 🔴 TAVSİYE YANLIŞ PREDİKATI OKUYORDU (HÜKÜM 2026-08-17).
                     // Satır `mixesNumbersAndSymbols` ölçüyordu (rakam + özel

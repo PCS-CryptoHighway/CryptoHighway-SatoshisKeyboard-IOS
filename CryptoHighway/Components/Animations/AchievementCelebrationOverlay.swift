@@ -426,7 +426,7 @@ private struct AchievementCelebrationOverlay: View {
                             Text(AppLocale.t("achievement.milestone.title"))
                                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                                 .foregroundStyle(Color(hex: payload.categoryColor).opacity(0.85))
-                                .tracking(4)
+                                .tracking(3)
                         }
                         Text(payload.headerLabel)
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))

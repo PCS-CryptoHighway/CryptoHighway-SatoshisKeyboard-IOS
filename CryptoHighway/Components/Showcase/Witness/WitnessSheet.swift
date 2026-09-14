@@ -394,7 +394,7 @@ struct WitnessRelicTile: View {
             if let seal = relic.seal {
                 Text(WitnessMetin.sec(en: seal.en, tr: seal.tr))
                     .font(WitnessTip.mono(7, weight: .black, olcek: dinamikTip))
-                    .tracking(0.6)
+                    .tracking(0.5)
                     .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, 2)
@@ -404,7 +404,7 @@ struct WitnessRelicTile: View {
             if let gild = relic.gild {
                 Text(WitnessMetin.sec(en: gild.en, tr: gild.tr))
                     .font(WitnessTip.mono(7, weight: .bold, olcek: dinamikTip))
-                    .tracking(0.4)
+                    .tracking(0.5)
                     .foregroundStyle(SeyirciTonu.renk(gild.tone))
                     .multilineTextAlignment(.center)
             }

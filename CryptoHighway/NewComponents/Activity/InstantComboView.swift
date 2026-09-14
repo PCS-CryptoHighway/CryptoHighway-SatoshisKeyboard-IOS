@@ -92,7 +92,7 @@ struct InstantComboView: View {
                     Text(AppLocale.t("lfa.card.wiifm"))
                         .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(LFACorePalette.textBright.opacity(0.4))
-                        .tracking(1.2)
+                        .tracking(1)
                         .allowsHitTesting(false)
                 }
 
@@ -225,7 +225,7 @@ struct InstantComboView: View {
                 if wornTitleEarned {
                     Text(line.title)
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                        .tracking(0.8)
+                        .tracking(1)
                         .foregroundStyle(Color.inkOnAccent)
                         .padding(.horizontal, normalizeWidth(4))
                         .padding(.vertical, 2)

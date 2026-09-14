@@ -83,7 +83,7 @@ struct CreateAccount: View {
                     Text(AppLocale.t("auth.create.join"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan.opacity(0.85))
-                        .tracking(2.5)
+                        .tracking(2)
                         .padding(.top, normalizeHeight(16))
 
                     // T7(a) — RelicLore aforizma grameri. Anahtar EN/TR

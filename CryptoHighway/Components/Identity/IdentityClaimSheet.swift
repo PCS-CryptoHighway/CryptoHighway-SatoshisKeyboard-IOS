@@ -44,7 +44,7 @@ struct IdentityClaimSheet: View {
             Text(LocalizedStringKey(isFirstNaming ? "identity.claim.eyebrow" : "identity.rename.eyebrow"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
-                .tracking(2.5)
+                .tracking(2)
                 .padding(.top, normalizeHeight(24))
 
             Text(LocalizedStringKey(isFirstNaming ? "identity.claim.title" : "identity.rename.title"))
@@ -73,7 +73,7 @@ struct IdentityClaimSheet: View {
                 )
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandAmber.opacity(0.9))
-                    .tracking(1.2)
+                    .tracking(1)
                     .padding(.top, normalizeHeight(8))
             }
 

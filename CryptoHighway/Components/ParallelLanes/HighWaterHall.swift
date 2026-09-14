@@ -101,7 +101,7 @@ struct HighWaterHall: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(ParallelLanesMetin.t("highwater.title"))
                 .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
-                .tracking(2.2)
+                .tracking(2)
                 .foregroundStyle(.colorTextDark)
 
             Text(ParallelLanesMetin.t("highwater.subtitle"))
@@ -126,7 +126,7 @@ struct HighWaterHall: View {
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(basligi(olcu, okuma))
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1.2)
+                    .tracking(1)
                     .foregroundStyle(renk(okuma))
 
                 Text(okumaCumlesi(okuma))
@@ -206,7 +206,7 @@ struct HighWaterHall: View {
 
             Text(ParallelLanesMetin.t("highwater.mantra.earnedby"))
                 .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(.colorTextMutedDark2)
         }
         .padding(.top, normalizeHeight(2))
@@ -224,7 +224,7 @@ struct HighWaterHall: View {
 
             Text(ParallelLanesMetin.t("highwater.rung.notmeasured"))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(1.2)
+                .tracking(1)
                 .foregroundStyle(Color.brandMuted)
 
             // SEBEP — ilk basamağın nasıl kazanıldığı ve burada satılık bir
@@ -248,7 +248,7 @@ struct HighWaterHall: View {
                         .font(.glifOlcekli(normalize(10), relativeTo: .caption2, weight: .semibold))
                     Text(ParallelLanesMetin.t("highwater.empty.cta"))
                         .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                        .tracking(0.8)
+                        .tracking(1)
                 }
                 .foregroundStyle(.colorBackgroundDark)
                 .padding(.horizontal, normalizeWidth(12))

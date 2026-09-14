@@ -72,7 +72,7 @@ struct DailyChallengeActivityCard: View {
                 Text(AppLocale.t("daily.op.title"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(amber)
-                    .tracking(2.5)
+                    .tracking(2)
 
                 // İÇ-B4 (2026-09-04) — ham EN fallback anahtara alındı; TR
                 // oyuncu İngilizce başlık görmesin. Gövdesi de yalan söylüyordu

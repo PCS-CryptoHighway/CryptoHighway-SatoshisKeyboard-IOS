@@ -76,7 +76,7 @@ struct NameColorSheet: View {
                     Text(LocalizedStringKey("namecolor.title"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark)
-                        .tracking(2.5)
+                        .tracking(2)
                     Spacer()
                     // his:[YOK] — sheet kapatma; kapanış hareketi geri bildirimdir.
                     Button { dismiss() } label: {

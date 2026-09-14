@@ -98,7 +98,7 @@ extension BrandChip where Content == Text {
                     design: .monospaced
                 ))
                 .foregroundStyle(accent)
-                .tracking(0.8)
+                .tracking(1)
         }
     }
 }

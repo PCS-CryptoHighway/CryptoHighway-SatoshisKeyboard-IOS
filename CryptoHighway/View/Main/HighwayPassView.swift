@@ -130,7 +130,7 @@ struct HighwayPassView: View {
                     Text(AppLocale.t("pass.title"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandGold)
-                        .tracking(2.5)
+                        .tracking(2)
                 }
 
                 Text(seasonDisplayTitle(season.title))
@@ -332,7 +332,7 @@ struct HighwayPassView: View {
                     Text(LocalizedStringKey("season.guest.notice.cta"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandAmber)
-                        .tracking(1.2)
+                        .tracking(1)
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(10), weight: .bold))
                         .foregroundStyle(Color.brandAmber.opacity(0.7))
@@ -770,7 +770,7 @@ struct HighwayPassView: View {
                     Text(AppLocale.t("pass.earnHxp"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandGold)
-                        .tracking(2.5)
+                        .tracking(2)
                     Spacer()
                     // 2× ROZETİ — sunucu bayrağı. `xp` değerleri zaten 2×
                     // İÇERİYOR; rozet onları AÇIKLAR, çarpmaz.
@@ -860,7 +860,7 @@ struct HighwayPassView: View {
                 Text(AppLocale.t("pass.nextMilestone"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
-                    .tracking(2.5)
+                    .tracking(2)
 
                 HStack(spacing: normalizeWidth(8)) {
                     if let first = next.items.first {

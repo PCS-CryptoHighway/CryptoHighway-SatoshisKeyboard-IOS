@@ -206,7 +206,7 @@ struct OrderHubView: View {
                     Text("YOU")
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .foregroundStyle(acc)
-                        .tracking(0.8)
+                        .tracking(1)
                         .padding(.vertical, 0).padding(.horizontal, normalizeWidth(4))
                         .brandChipBackground(accent: acc)
                 }
@@ -479,7 +479,7 @@ struct OrderHubView: View {
                             if v.isMe {
                                 Text("YOU")
                                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                                    .foregroundStyle(accent).tracking(0.8)
+                                    .foregroundStyle(accent).tracking(1)
                             }
                             Spacer()
                             // ZERO LAW — Vanguard satırı "0" basmaz.
@@ -657,7 +657,7 @@ struct OrderHubView: View {
                      ? "\(salutes.remaining) SALUTE\(salutes.remaining == 1 ? "" : "S") LEFT"
                      : "EARNED IN LFA")
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                    .tracking(0.6)
+                    .tracking(0.5)
             }
             .foregroundStyle(salutes.remaining > 0 ? accent.opacity(0.9) : Color.colorTextMutedDark2)
             .padding(.horizontal, normalizeWidth(6))
@@ -847,7 +847,7 @@ private struct OrderHomecomingBanner: View {
                     Text(String(format: AppLocale.t("orders.hub.return"), peopleName.uppercased()))
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .foregroundStyle(accent)
-                        .tracking(1.2)
+                        .tracking(1)
                     Text(daysAway == 1
                         ? AppLocale.t("orderhub.away.one")
                         : AppLocale.t("orderhub.away.many", daysAway))
@@ -1184,14 +1184,14 @@ private struct OrderConvergenceUrgencyCard: View {
                 Text(headline)
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
-                    .tracking(1.2)
+                    .tracking(1)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: normalizeWidth(6))
                 Text(String(format: AppLocale.t("orders.hub.closesIn"), closesIn))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(0.8)
+                    .tracking(1)
                     .fixedSize()
             }
             Text(detail)
@@ -1269,7 +1269,7 @@ private struct OrderHeroBanner: View {
                     Text(AppLocale.t("orders.youAreOneOf"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark2)
-                        .tracking(2.5)
+                        .tracking(2)
                     Text(peopleName.uppercased())
                         .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(accent)

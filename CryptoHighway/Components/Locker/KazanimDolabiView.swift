@@ -124,7 +124,7 @@ struct KazanimDolabiView: View {
             // Sayaç YALNIZ kanıtı sayar — satın alınan aynı paydaya girmez.
             Text(LockerMetin.tf("locker.counter", sayac.kazanilmis, sayac.toplam))
                 .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
-                .tracking(1.8)
+                .tracking(2)
                 .foregroundStyle(Color.brandGold)
 
             Text(LockerMetin.t("locker.subtitle"))
@@ -182,7 +182,7 @@ struct KazanimDolabiView: View {
                 HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                     Text(LockerMetin.t(KazanimDolabi.halAnahtari(karo)))
                         .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                        .tracking(1.2)
+                        .tracking(1)
                         .foregroundStyle(karoRengi(karo))
                     Spacer(minLength: normalizeWidth(6))
                     Text(LockerMetin.t(KazanimDolabi.varisAnahtari(karo)))
@@ -244,7 +244,7 @@ struct KazanimDolabiView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(LockerMetin.t("locker.empty.title"))
                 .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(1.4)
+                .tracking(1.5)
                 .foregroundStyle(Color.colorTextDark.opacity(0.72))
             Text(LockerMetin.t("locker.empty.body"))
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))

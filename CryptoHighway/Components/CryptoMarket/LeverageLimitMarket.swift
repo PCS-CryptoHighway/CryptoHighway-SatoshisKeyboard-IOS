@@ -151,7 +151,7 @@ struct LeverageLimitMarket: View {
                 Text(lfaVM.isKeyboardEquipped ? "KEYBOARD" : "NO KEYBOARD")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(keyboardAccent)
-                    .tracking(2.5)
+                    .tracking(2)
 
                 Spacer()
 
