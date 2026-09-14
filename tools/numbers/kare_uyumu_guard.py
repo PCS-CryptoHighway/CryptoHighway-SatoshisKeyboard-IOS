@@ -134,6 +134,28 @@ PAY_ESIGI = 0.0035    # incelenen pikselin ‰3.5'inden azı leke, aksan değil
 IZDUSUM_ESIGI = 26    # zemin→token doğrusuna bu mesafe içindeyse "o tonun"
 MIN_ALFA = 0.25       # α bunun altındaysa renk zemine o kadar karışmış ki
                       # artık bir aksan değil bir gölgedir
+# ═══ KALAN DÖRT G1 BAYRAĞI — DÖRDÜ DE OKUNDU (2026-09-14) ════════════════
+# Mandal 5 → 4 sıkıldı. Kalan dördü birer SORU'ydu ve dördüne de bakıldı;
+# yeniden açılmasın diye hükümleri BURAYA yazıldı:
+#
+#   · `inventory` (6 aile) — dördü KADEME rengi (Ancient · Ultimate ·
+#     Primal · kimlik seti). O ekranın İŞİ kademeleri göstermektir.  AKLANDI
+#   · `highwaypass-alt` (5) — altın/amber/mavi + `tierPremium`. Bir PASS
+#     ekranı kademe basar; aynı sınıf.                              AKLANDI
+#   · `vip` (5) — `tierPro` + `brandPurple`. Aynı sınıf.            AKLANDI
+#   · `achievements` (5) — `brandPurple` kahraman + kategori çipleri.
+#     🔴 İKİ ŞÜPHEM DE ÇÜRÜDÜ:
+#       (a) "mor yabancı bir aksan" sandım — ÖLÇTÜM: `brandPurple`
+#           **76 kullanım · ~25 dosya**, en yoğunu `LFAPlayView` (13).
+#           Oyunun ÇEKİRDEK oyun ekranında yaşayan bir kanon rengi.
+#       (b) "`coinSOL` bir başarım çipinde ne arıyor" dedim — ÖLÇTÜM:
+#           para renkleri YALNIZ paralara bağlı (`case "BTC": .coinBTC`,
+#           tek yer: `MainTabView`). Rapordaki ad bir SIZINTI değil,
+#           bu aracın EN YAKIN kanon adını basmasının sonucu (yukarıdaki
+#           "ayırt edilemeyen aileler" listesiyle aynı olgu).       AKLANDI
+#
+# ⇒ Dördü de "işi gereği çok kademeli ekran". G1 tavanı bu ayrımı YAPAMAZ
+#   ve yapmaya da çalışmaz; bu yüzden mandal onları SAYAR, yasaklamaz.
 TAVAN_AKSAN = 4
 KOMSU = 2
 
