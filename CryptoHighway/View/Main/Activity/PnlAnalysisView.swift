@@ -30,9 +30,8 @@ struct PnlAnalysisView: View {
                 // all-time sayıları 24 saatlik sanıyordu. Backend period
                 // parametresi bağlanana kadar tek dürüst pencere: ALL TIME.
                 Text(AppLocale.t("pnl.window.allTime"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                     .padding(.top, normalizeHeight(20))
                     .padding(.bottom, normalizeHeight(20))
 
@@ -127,8 +126,7 @@ struct PnlAnalysisView: View {
                     } label: {
                         HStack(spacing: normalizeWidth(8)) {
                             Text(LocalizedStringKey("pnl.analysis.cta.terminal"))
-                                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                                .tracking(2)
+                                .rdlYazi(.eylem)
                             Image(systemName: "arrow.right")
                                 .font(.system(size: normalize(11), weight: .heavy))
                         }

@@ -657,8 +657,7 @@ struct AccountInfo: View {
                     .font(.system(size: normalize(11), weight: .semibold))
                     .foregroundStyle(Color.brandAmber)
                 Text(AppLocale.t("account.email.unverified.badge"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.satir)
                     .foregroundStyle(Color.brandAmber)
             }
             // NE OLDU + NE YAPILACAK — tek cümle, vaat yok.

@@ -146,8 +146,7 @@ struct OrdersCard: View {
                         .foregroundStyle(.colorTextDark.opacity(0.4))
 
                     Text("RESTING")
-                        .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                         .foregroundStyle(Color.brandAmber)
 
                     Text(AppLocale.t("trade.order.waitsForPrice"))

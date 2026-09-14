@@ -70,9 +70,8 @@ struct DailyChallengeActivityCard: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 Text(AppLocale.t("daily.op.title"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(amber)
-                    .tracking(2)
+                    .rdlYazi(.bolum)
 
                 // İÇ-B4 (2026-09-04) — ham EN fallback anahtara alındı; TR
                 // oyuncu İngilizce başlık görmesin. Gövdesi de yalan söylüyordu
@@ -162,9 +161,8 @@ struct DailyChallengeActivityCard: View {
         let metin = carpan == carpan.rounded() ? String(Int(carpan)) : String(format: "%g", carpan)
         let bonusMu = carpan > 1.0
         return Text(String(format: AppLocale.t("daily.ch.rewardScale"), metin))
-            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
             .foregroundStyle(bonusMu ? gold : Color.colorTextDark.opacity(0.65))
-            .tracking(1)
+            .rdlYazi(.bolum)
             .padding(.horizontal, normalizeWidth(8))
             .padding(.vertical, normalizeHeight(4))
             .brandChipBackground(accent: bonusMu ? gold : Color.colorTextDark.opacity(0.35))
@@ -197,9 +195,8 @@ struct DailyChallengeActivityCard: View {
                     .contentTransition(.numericText())
             }
             Text("UTC")
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
-                .tracking(1)
+                .rdlYazi(.satir)
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))

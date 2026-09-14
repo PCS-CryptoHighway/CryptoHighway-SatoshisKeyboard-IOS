@@ -70,9 +70,8 @@ struct DisclaimerModal: View {
                     .fill(Color.brandCyan)
                     .frame(width: normalize(6), height: normalize(6))
                 Text("CRYPTOHIGHWAY")
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan)
-                    .tracking(2)
+                    .rdlYazi(.bolum)
             }
             .padding(.top, normalizeHeight(24))
             .padding(.horizontal, normalizeWidth(24))
@@ -132,7 +131,9 @@ struct DisclaimerModal: View {
                 }
             } label: {
                 HStack(spacing: normalizeWidth(8)) {
-                    Text(disclaimerVM.firstLaunchAcceptLabel.uppercased())
+                    // `.uppercased()` yerele duyarsızdı (Türkçe i → I).
+                    Text(disclaimerVM.firstLaunchAcceptLabel)
+                        .textCase(.uppercase)
                         .font(.inter(normalize(13), weight: .black))
                         .tracking(2)
                     Image(systemName: "arrow.right")

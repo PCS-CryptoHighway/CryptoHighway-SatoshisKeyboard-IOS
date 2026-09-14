@@ -146,9 +146,8 @@ struct LFAGame: View {
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(7), weight: .bold))
                 }
-                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                .rdlYazi(.eylem)
                 .foregroundStyle(.colorTextDark.opacity(0.35))
-                .tracking(2)
                 .contentShape(Rectangle())
                 .onTapGesture {
                     // His: bu dosyanın kendi deseni (`hapticFeedback()`,
@@ -257,9 +256,8 @@ struct LFAGame: View {
 
             VStack(spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("lfa.equipment.title"))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.accent)
-                    .tracking(3)
+                    .rdlYazi(.bolum)
 
                 Text(AppLocale.t("lfa.equipment.subtitle"))
                     .font(.system(size: normalize(24), weight: .black, design: .monospaced))

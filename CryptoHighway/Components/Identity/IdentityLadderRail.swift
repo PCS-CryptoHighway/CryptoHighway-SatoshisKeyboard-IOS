@@ -203,8 +203,7 @@ struct IdentityLadderRail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(AppLocale.t("identity.ladder.header"))
-                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .foregroundStyle(.colorTextMutedDark2)
 
             ForEach(Array(KimlikBasamagi.allCases.enumerated()), id: \.offset) { _, basamak in
@@ -255,8 +254,7 @@ struct IdentityLadderRail: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(AppLocale.t(basamak.basligiAnahtari))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(renk)
 
                 if acik {

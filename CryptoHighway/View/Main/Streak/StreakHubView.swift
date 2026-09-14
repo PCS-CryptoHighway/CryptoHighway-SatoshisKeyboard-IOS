@@ -198,9 +198,8 @@ struct StreakHubView: View {
                 .foregroundStyle(StreakPalette.focusHeat)
 
             Text(AppLocale.t("streak.hub.protocol"))
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(StreakPalette.focusHeat)
-                .tracking(2)
+                .rdlYazi(.bolum)
 
             Spacer()
 
@@ -393,8 +392,7 @@ struct StreakHubView: View {
                 Image(systemName: "figure.walk")
                     .font(.system(size: normalize(12), weight: .bold))
                 Text(AppLocale.t("road.break.title"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
             }
             .foregroundStyle(StreakPalette.flameRed)
 
@@ -415,9 +413,8 @@ struct StreakHubView: View {
             }
 
             Text(AppLocale.t("road.break.dayOne"))
-                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                 .foregroundStyle(StreakPalette.laserCyan)
-                .tracking(1)
+                .rdlYazi(.mantra)
                 .padding(.top, normalizeHeight(2))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -575,9 +572,8 @@ struct StreakHubView: View {
         let isWord = ZeroLaw.isWord(value)
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(label)
-                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                 .foregroundStyle(StreakPalette.textMuted)
-                .tracking(2)
+                .rdlYazi(.satir)
             Text(value)
                 .font(.system(size: normalize(isWord ? 15 : 28), weight: .black, design: .monospaced))
                 .foregroundStyle(StreakPalette.textBright)
@@ -702,9 +698,8 @@ struct StreakHubView: View {
         let isWord = ZeroLaw.isWord(value)
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(label)
-                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                 .foregroundStyle(StreakPalette.textMuted)
-                .tracking(2)
+                .rdlYazi(.satir)
             Text(value)
                 .font(.system(size: normalize(isWord ? 11 : 22), weight: .black, design: .monospaced))
                 .foregroundStyle(StreakPalette.textBright)
@@ -758,14 +753,12 @@ struct StreakHubView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             HStack(spacing: normalizeWidth(8)) {
                 Text(LocalizedStringKey("streak.drop.title"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(StreakPalette.laserCyan)
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                 Spacer()
                 Text(LocalizedStringKey("streak.drop.badge.perTap"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(StreakPalette.textMuted)
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
             }
 
             VStack(spacing: normalizeHeight(8)) {
@@ -787,9 +780,8 @@ struct StreakHubView: View {
             // kitabıydı; doğru olan ekran, ödeme kararının verildiği ekran
             // DEĞİLDİ. NÖBET: tools/numbers/drop_merdiveni_aynasi_guard.py
             Text(LocalizedStringKey("streak.drop.none"))
-                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                 .foregroundStyle(StreakPalette.textMuted.opacity(0.9))
-                .tracking(0.5)
+                .rdlYazi(.mantra)
                 .padding(.top, normalizeHeight(2))
 
             // Gerçek zincir, tek cümlede — çarpan vaadi yok, mekanizma var.
@@ -815,11 +807,10 @@ struct StreakHubView: View {
                 .fill(tier.color.opacity(0.85))
                 .frame(width: normalize(6), height: normalize(6))
 
-            Text(tier.name.uppercased())
-                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+            Text(tier.name)
                 .foregroundStyle(tier.color.opacity(0.95))
                 .frame(width: normalizeWidth(60), alignment: .leading)
-                .tracking(1)
+                .rdlYazi(.bolum)
 
             // Progress bar — GeometryReader cycle kaynağıydı; fixed-frame
             // ZStack ile fraction-width Capsule. Animasyon sadece Capsule
@@ -1009,9 +1000,8 @@ struct StreakHubView: View {
                     .font(.system(size: normalize(16), weight: .semibold))
                     .foregroundStyle(StreakPalette.laserCyan)
                 Text(LocalizedStringKey("streak.how.title"))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(StreakPalette.laserCyan)
-                    .tracking(2)
+                    .rdlYazi(.bolum)
             }
 
             // 2026-08-12 — bu paragraf DOĞRU ve olduğu gibi kalır: zinciri

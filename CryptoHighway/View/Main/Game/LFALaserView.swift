@@ -152,9 +152,8 @@ struct LFALaserView: View {
                         .opacity(0.6)
                 }
             }
-            .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+            .rdlYazi(.satir)
             .foregroundStyle(Self.accent.opacity(0.75))
-            .tracking(0.5)
             .padding(.top, normalizeHeight(6))
         }
     }
@@ -215,9 +214,8 @@ struct LFALaserView: View {
         VStack(spacing: normalizeHeight(12)) {
             VStack(spacing: normalizeHeight(4)) {
                 Text("OFFLINE HOURS")
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(Self.textMuted)
-                    .tracking(2)
+                    .rdlYazi(.satir)
                 Text("\(result.formattedHours)h")
                     .font(.system(size: normalize(20), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
@@ -230,9 +228,8 @@ struct LFALaserView: View {
 
             VStack(spacing: normalizeHeight(4)) {
                 Text("P1X EARNED")
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(Self.textMuted)
-                    .tracking(2)
+                    .rdlYazi(.satir)
                 Text("+\(result.formattedAmount)")
                     .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.accent)
@@ -283,8 +280,7 @@ struct LFALaserView: View {
                 Image(systemName: "slider.horizontal.3")
                     .font(.system(size: normalize(11), weight: .semibold))
                 Text("MANAGE EQUIPMENT")
-                    .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                 Image(systemName: "arrow.right")
                     .font(.system(size: normalize(10), weight: .bold))
             }

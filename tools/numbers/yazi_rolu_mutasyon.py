@@ -75,11 +75,47 @@ MUTASYONLAR = [
         "VAKUM V3",
     ),
     (
-        "mono-taban-sifir",
+        "mono-taban-eksi",
         "NOBET",
-        lambda: yazN("MONO_TABAN = 0", "MONO_TABAN = 6"),
-        "R4 — elle kalan 6 mono eyebrow taban 0'ı aşmalı",
+        lambda: yazN("MONO_TABAN = -1", "MONO_TABAN = 0"),
+        # R4'ün nüfusu artık SIFIR (466 saha role geçti). Sıfır nüfuslu bir
+        #   yasa "hiç bakmıyorum" ile aynı şekle sahiptir (vakum yasası);
+        #   tabanı -1'e çekmek kapının canlı olduğunu kanıtlar.
+        "R4 — sıfır nüfuslu mandalın kapısı gerçekten çalışıyor mu",
         "R4 ELLE KURULAN MONO EYEBROW MANDALI KIRILDI",
+    ),
+    (
+        "kapsam-ham-mono-kapali",
+        "NOBET",
+        lambda: yazN("|system_ASLA\\(size:", "|system\\(size:"),
+        # 🔴 BU DARALTMA GERÇEKTEN OLDU: nöbetin ilk hâli yalnız
+        #   `monoOlcekli` arıyordu ve ham `.system(design:.monospaced)`
+        #   yazılışındaki 363 sahayı HİÇ görmüyordu — "elle kurulan 6"
+        #   bir ölçüm değil ARACIN KAPSAMININ yansımasıydı. Çıpa bilerek
+        #   HAM yazılıştadır; dal kapanınca çıpa görünmez olur.
+        "V3 — ham mono yazılışı taranmazsa çıpa görünmez",
+        "VAKUM V3",
+    ),
+    (
+        "kapsam-arada-modifier-kapali",
+        "NOBET",
+        lambda: yazN("){0,0}?", "){0,3}?"),
+        # 🔴 İKİNCİ DARALTMA: `.font` ile `.tracking` BİTİŞİK olmalı denince
+        #   arasına `.foregroundStyle` giren 263 saha görünmez oldu. Çıpa
+        #   tam bu şekildedir.
+        "V3 — arada modifier varken tarama kör kalırsa çıpa görünmez",
+        "VAKUM V3",
+    ),
+    (
+        "buyutme-taban-eksi",
+        "NOBET",
+        lambda: yazN("UPPERCASED_TABAN = -1", "UPPERCASED_TABAN = 14"),
+        # 🔴 TÜRKÇE I: `String.uppercased()` yerele duyarsızdır ve
+        #   "Bildirimler" → "BILDIRIMLER" üretir (doğrusu "BİLDİRİMLER").
+        #   Kalan 14 saha ASCII kod ya da sunucudan gelen İngilizce ürün
+        #   adıdır; mandal onların ÇOĞALMASINI engeller.
+        "R5 — Swift'te büyütme mandalı gerçekten sayıyor mu",
+        "R5 SWIFT'TE BÜYÜTME MANDALI KIRILDI",
     ),
     (
         "bilesen-rol-silindi",

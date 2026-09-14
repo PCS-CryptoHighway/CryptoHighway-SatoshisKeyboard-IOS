@@ -74,9 +74,8 @@ struct NameColorSheet: View {
             VStack(spacing: normalizeHeight(16)) {
                 HStack {
                     Text(LocalizedStringKey("namecolor.title"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark)
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Spacer()
                     // his:[YOK] — sheet kapatma; kapanış hareketi geri bildirimdir.
                     Button { dismiss() } label: {
@@ -120,10 +119,9 @@ struct NameColorSheet: View {
                                                     anahtar == secili ? Color.brandAmber : .clear,
                                                     lineWidth: 2)
                                             )
-                                        Text(verbatim: anahtar.uppercased())
-                                            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                                        Text(verbatim: anahtar)
                                             .foregroundStyle(.colorTextDark.opacity(anahtar == secili ? 0.9 : 0.5))
-                                            .tracking(1)
+                                            .rdlYazi(.satir)
                                     }
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, normalizeHeight(8))
@@ -153,17 +151,15 @@ struct NameColorSheet: View {
                     // yarısını gizlemektir. Bilinmiyorsa hiç yazılmaz.
                     if let sahip = altin {
                         Text(AppLocale.t("cosmetic.balance", TrueScale.exact(sahip)))
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.45))
-                            .tracking(0.5)
+                            .rdlYazi(.satir)
                             .monospacedDigit()
                         if sahip < katalog.nameColor.priceGold {
                             // Dürüst eksiklik — baskı DEĞİL.
                             Text(AppLocale.t("cosmetic.short",
                                              TrueScale.exact(katalog.nameColor.priceGold - sahip)))
-                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                                 .foregroundStyle(.colorTextMutedDark2)
-                                .tracking(0.5)
+                                .rdlYazi(.satir)
                         }
                     }
 
@@ -185,9 +181,8 @@ struct NameColorSheet: View {
                             if let renk = vm.makbuzdakiRenk {
                                 Text(AppLocale.t("cosmetic.confirm.color.effect",
                                                  renk.uppercased()))
-                                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                                     .foregroundStyle(.colorTextDark.opacity(0.45))
-                                    .tracking(0.5)
+                                    .rdlYazi(.mantra)
                             }
                         }
                         .padding(.horizontal, normalizeWidth(12))

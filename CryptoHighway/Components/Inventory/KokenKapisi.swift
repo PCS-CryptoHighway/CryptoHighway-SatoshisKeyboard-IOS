@@ -381,9 +381,8 @@ struct KokenHucresi: View {
                 .minimumScaleFactor(0.7)
 
             Text(satir)
-                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.35))
-                .tracking(0.5)
+                .rdlYazi(.satir)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)

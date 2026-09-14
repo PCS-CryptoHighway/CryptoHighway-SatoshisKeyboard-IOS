@@ -144,9 +144,8 @@ struct LFAEquipmentSection: View {
 
                 // Name — bright (no muted fade for premium slot).
                 Text(name)
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark)
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 

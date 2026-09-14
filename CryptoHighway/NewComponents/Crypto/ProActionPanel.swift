@@ -72,8 +72,7 @@ struct ProActionPanel: View {
                     .font(.inter(14, weight: .semibold))
                     .foregroundStyle(Color.inkOnAccent)
                 Text(LocalizedStringKey(sub))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.satir)
                     .foregroundStyle(Color.inkOnAccent.opacity(0.62))
             }
             .frame(maxWidth: .infinity)

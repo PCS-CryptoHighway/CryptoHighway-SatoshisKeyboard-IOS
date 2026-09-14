@@ -137,9 +137,8 @@ struct DoctrineInvestitureHost: View {
     private func investitureCard(_ line: IdentitySet) -> some View {
         VStack(spacing: normalizeHeight(16)) {
             Text(AppLocale.t("identity.investiture.title"))
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(line.accent)
-                .tracking(3)
+                .rdlYazi(.bolum)
                 .opacity(textIn ? 1 : 0)
 
             // Hattın amiral relic'i — kimliğin yüzü. ATEŞLENIR: ışın patlaması +
@@ -194,9 +193,8 @@ struct DoctrineInvestitureHost: View {
                         .foregroundStyle(line.accent.opacity(0.5))
                         .tracking(2)
                     Text(journey)
-                        .font(.system(size: normalize(10), weight: .heavy, design: .monospaced))
                         .foregroundStyle(Color.textBright.opacity(0.8))
-                        .tracking(0.5)
+                        .rdlYazi(.bolum)
                         .multilineTextAlignment(.center)
                 }
                 .opacity(textIn ? 1 : 0)
@@ -205,8 +203,7 @@ struct DoctrineInvestitureHost: View {
             // 5/5 tamamlanmışsa kazanılmış unvan da görünür (brandGold kanon).
             if line.isComplete(in: userVM.userItems) {
                 Text(line.title)
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.satir)
                     .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(2))

@@ -63,9 +63,8 @@ struct AchievementsTeaserCard: View {
                         Text(vm.totalUnlocked > 0
                              ? "\(vm.totalUnlocked) / \(vm.totalCount)"
                              : ZeroLaw.toTarget(vm.totalCount))
-                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .foregroundStyle(accent)
-                            .tracking(1)
+                            .rdlYazi(.bolum)
                             .contentTransition(.numericText())
                     }
 

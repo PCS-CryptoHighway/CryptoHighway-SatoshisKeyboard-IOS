@@ -72,8 +72,7 @@ struct ReaderLoadingView: View {
                         .shadow(color: .black.opacity(0.85), radius: 3)
                 } else if let note {
                     Text(note)
-                        .font(.system(size: normalize(9), weight: .heavy, design: .monospaced))
-                        .tracking(3)
+                        .rdlYazi(.satir)
                         .foregroundStyle(Color.brandCyan.opacity(0.7))
                         .shadow(color: .black.opacity(0.85), radius: 3)
                 }

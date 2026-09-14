@@ -52,8 +52,7 @@ struct UpgradeBadge: View {
                 // KENDİ accent'ine döndü (zemin koyulaştı).
                 if let worn {
                     Text(worn.title)
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                        .tracking(2)
+                        .rdlYazi(.satir)
                         // Koyu kart üstünde doktrinin KENDİ rengi: hem okunur
                         // hem kimliği taşır. (Açık gradyan döneminde koyuydu.)
                         .foregroundStyle(worn.accent)

@@ -83,9 +83,8 @@ struct LFAActivityCard: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("activity.lfa.protocol"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(purple)
-                    .tracking(2)
+                    .rdlYazi(.satir)
                 Text("Laser Focus Again")
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
@@ -95,9 +94,8 @@ struct LFAActivityCard: View {
 
             HStack(spacing: normalizeWidth(4)) {
                 Text("ENTER")
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(purple)
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                 Image(systemName: "arrow.right")
                     .font(.system(size: normalize(10), weight: .black))
                     .foregroundStyle(purple)
@@ -129,9 +127,8 @@ struct LFAActivityCard: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 Text(AppLocale.t("activity.lfa.protocol"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(purple)
-                    .tracking(2)
+                    .rdlYazi(.satir)
 
                 Text("Laser Focus Again")
                     .font(.inter(normalize(16), weight: .bold))
@@ -204,9 +201,8 @@ struct LFAActivityCard: View {
                 .frame(width: normalize(6), height: normalize(6))
                 .shadow(color: Color.brandCyan.opacity(0.6), radius: 3)
             Text("READY")
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan)
-                .tracking(1)
+                .rdlYazi(.satir)
         }
         .padding(.horizontal, normalizeWidth(6))
         .padding(.vertical, normalizeHeight(4))
@@ -224,9 +220,8 @@ struct LFAActivityCard: View {
                 .font(.system(size: normalize(11), weight: .bold))
                 .foregroundStyle(purple)
             Text(AppLocale.t("activity.lfa.focusLoop"))
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.7))
-                .tracking(1)
+                .rdlYazi(.satir)
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))
@@ -238,9 +233,8 @@ struct LFAActivityCard: View {
     private var enterCTA: some View {
         HStack(spacing: normalizeWidth(6)) {
             Text(AppLocale.t("activity.lfa.enter"))
-                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(dark)
-                .tracking(1)
+                .rdlYazi(.eylem)
             Image(systemName: "arrow.right")
                 .font(.system(size: normalize(11), weight: .black))
                 .foregroundStyle(dark)

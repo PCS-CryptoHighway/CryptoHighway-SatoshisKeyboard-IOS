@@ -125,9 +125,8 @@ struct AvatarSelection: View {
                     VStack(spacing: normalizeHeight(8)) {
                         ProgressView().tint(.brandCyan)
                         Text(AppLocale.t("auth.avatar.summoning"))
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandCyan.opacity(0.7))
-                            .tracking(2)
+                            .rdlYazi(.satir)
                     }
                     .padding(.top, normalizeHeight(48))
                 } else if let fault = avatarVM.errorMessage {

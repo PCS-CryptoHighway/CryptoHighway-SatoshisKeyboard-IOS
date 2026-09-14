@@ -671,9 +671,8 @@ struct LFAOmegatsuResultHost: View {
                     // aynen. Eklenen tek şey bir satır METİN.
                     if result.ranked == false {
                         Text(AppLocale.t("lfa.run.notRanked"))
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.brandMuted)
-                            .tracking(1.5)
+                            .rdlYazi(.mantra)
                             .multilineTextAlignment(.center)
                             .padding(.top, normalizeHeight(4))
                             .allowsHitTesting(false)
@@ -854,9 +853,8 @@ struct LFAOmegatsuResultHost: View {
                     // Unvan damgası — doktrin tonunda skor bandı copy'si.
                     if titleStampVisible {
                         Text(chainTitle)
-                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .foregroundStyle(chainTitleAccent)
-                            .tracking(3)
+                            .rdlYazi(.bolum)
                             .transition(.scale(scale: 1.3).combined(with: .opacity))
                     }
 
@@ -884,9 +882,8 @@ struct LFAOmegatsuResultHost: View {
                     // 12.-üst-üste apayrı ekranlar (MOBA multi-kill "on fire" hissi).
                     if titleStampVisible, let heatBand {
                         Text(heatBand)
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(chainTitleAccent)
-                            .tracking(2)
+                            .rdlYazi(.satir)
                             .padding(.horizontal, normalizeWidth(8))
                             .padding(.vertical, normalizeHeight(2))
                             .background(
@@ -934,8 +931,7 @@ struct LFAOmegatsuResultHost: View {
                                 phase: tmeArkFazi,
                                 notchCount: tmeArkCentik
                             ))
-                            .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
-                            .tracking(1)
+                            .rdlYazi(.bolum)
                             .foregroundStyle(chainTitleAccent.opacity(0.85))
 
                             if tmeStandLifetime >= 1 {
@@ -1041,9 +1037,8 @@ struct LFAOmegatsuResultHost: View {
                 // Plan §42 — Brand tagline footer. Kartın en altında,
                 // mütevazı, brand identity vurgusu.
                 Text("LASER FOCUS AGAIN")
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.35))
-                    .tracking(3)
+                    .rdlYazi(.satir)
                     .padding(.top, normalizeHeight(8))
 
                 // Z-02 — çıkış sözleşmesinin görünür yüzü: tören oyuncuyu
@@ -1113,9 +1108,8 @@ struct LFAOmegatsuResultHost: View {
             // BİLEREK alınmadı, yoksa aynı cümle eşzamanlı ÇİFT basılırdı
             // (VERDICTS "küçük 1" tuzağı).
             Text(AppLocale.t("lfa.omegatsu.eyebrow"))
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(cyan)
-                .tracking(3)
+                .rdlYazi(.bolum)
 
             // Hero "TRY AGAIN" — 24pt mono. 2026-05-08 weight .black → .heavy
             // (iOS-native restraint, hâlâ vurgulu ama "gereksiz kalın" değil).
@@ -1152,9 +1146,8 @@ struct LFAOmegatsuResultHost: View {
                         .font(.system(size: normalize(9), weight: .bold))
                         .foregroundStyle(cyan.opacity(0.75))
                     Text(String(format: AppLocale.t("lfa.chainNumber"), resolvedChainCount()))
-                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(cyan)
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                         .contentTransition(.numericText())
                 }
                 .padding(.horizontal, normalizeWidth(8))

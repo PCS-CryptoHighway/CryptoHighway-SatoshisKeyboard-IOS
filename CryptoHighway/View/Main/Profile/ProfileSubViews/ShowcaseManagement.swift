@@ -68,9 +68,8 @@ struct ShowcaseManagement: View {
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(Color.brandGold)
                         Text("SHOWCASE")
-                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
-                            .tracking(2)
+                            .rdlYazi(.bolum)
                     }
                     .padding(.top, normalizeHeight(12))
 
@@ -218,9 +217,8 @@ struct ShowcaseManagement: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(LocalizedStringKey("showcase.slot.buy.title"))
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandAmber.opacity(0.9))
-                            .tracking(2)
+                            .rdlYazi(.bolum)
                         Text(LocalizedStringKey("showcase.slot.buy.body"))
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(.colorTextDark.opacity(0.75))
@@ -229,18 +227,16 @@ struct ShowcaseManagement: View {
                         // kararın yarısını gizlemektir.
                         if let sahip = altin {
                             Text(AppLocale.t("cosmetic.balance", TrueScale.exact(sahip)))
-                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                                 .foregroundStyle(.colorTextDark.opacity(0.45))
-                                .tracking(0.5)
+                                .rdlYazi(.satir)
                                 .monospacedDigit()
                         }
                         if yetersiz, let sahip = altin {
                             // Dürüst eksiklik — baskı DEĞİL: geri sayım yok,
                             // "son şans" yok, yalnız eksik tutar.
                             Text(AppLocale.t("cosmetic.short", TrueScale.exact(fiyat - sahip)))
-                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                                 .foregroundStyle(.colorTextMutedDark2)
-                                .tracking(0.5)
+                                .rdlYazi(.satir)
                         }
                     }
 
@@ -325,18 +321,16 @@ struct ShowcaseManagement: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(AppLocale.t("cosmetic.receipt.title"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandGold.opacity(0.9))
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Text(AppLocale.t("cosmetic.receipt.spent", TrueScale.exact(harcanan)))
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.75))
                     // Sunucunun bildirdiği YENİ tavan — istemci saymaz.
                     if let yeniTavan = cosmeticVM.makbuzdakiSlotSayisi {
                         Text(AppLocale.t("cosmetic.receipt.slots", yeniTavan))
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.45))
-                            .tracking(0.5)
+                            .rdlYazi(.mantra)
                     }
                 }
 

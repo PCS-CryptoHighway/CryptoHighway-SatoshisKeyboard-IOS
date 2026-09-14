@@ -221,9 +221,8 @@ private struct WelcomeCarouselView: View {
             }
 
             Text(eyebrow)
-                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(tint)
-                .tracking(3)
+                .rdlYazi(.bolum)
 
             Text(title)
                 .font(.inter(normalize(24), weight: .bold))

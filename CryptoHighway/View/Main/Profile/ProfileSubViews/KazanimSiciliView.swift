@@ -106,8 +106,7 @@ struct KazanimSiciliView: View {
                 }
 
                 Text(SicilMetin.t("sicil.mantra"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.mantra)
                     .foregroundStyle(.colorTextMutedDark2)
                     .padding(.top, normalizeHeight(4))
 

@@ -782,8 +782,7 @@ private struct TradeSuccessSheetView: View {
                     onToCaravan()
                 } label: {
                     Text(AppLocale.t("trade.success.toCaravan"))
-                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                        .tracking(1.5)
+                        .rdlYazi(.bolum)
                         .foregroundStyle(wornAccent)
                 }
                 .buttonStyle(LFAPressStyle())

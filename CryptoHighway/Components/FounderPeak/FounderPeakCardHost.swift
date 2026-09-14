@@ -168,8 +168,7 @@ private struct FounderPeakCardView: View {
             // adı taşıması en ağır güven riskiydi: oyuncu "founder" sözünü
             // iki zıt şeyde okuyordu. Ücretli yüzeyin dili GENESIS.
             Text(LocalizedStringKey("genesis.window.open"))
-                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                .tracking(1)
+                .rdlYazi(.eylem)
         }
         .foregroundStyle(Color.kervanAltini)
 
@@ -202,15 +201,13 @@ private struct FounderPeakCardView: View {
                     // Hüküm süpürmesi: satın alma 'isminin kaydı' vaadi taşıyamaz —
                     // şerit zaten YÜRÜNMÜŞ yolu (ledger) gösteriyor; başlık ona döndü.
                     Text(AppLocale.t("founder.peak.roadWalked"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                        .tracking(1)
+                        .rdlYazi(.satir)
                 }
                 .foregroundStyle(worn.accent)
 
                 (Text(worn.title).foregroundColor(worn.accent)
                     + Text("  ·  \(record)").foregroundColor(worn.accent.opacity(0.55)))
-                    .font(.system(size: normalize(9), weight: .heavy, design: .monospaced))
-                    .tracking(0.5)
+                    .rdlYazi(.satir)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
             }

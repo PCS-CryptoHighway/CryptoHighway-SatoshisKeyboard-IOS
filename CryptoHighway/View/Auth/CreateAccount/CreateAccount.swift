@@ -81,9 +81,8 @@ struct CreateAccount: View {
                     // Authenticity D1 (yasa 2) — RDL mono eyebrow hiyerarşisi
                     // (StartView'ın 'WELCOME TO CRYPTOHIGHWAY' dili).
                     Text(AppLocale.t("auth.create.join"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan.opacity(0.85))
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                         .padding(.top, normalizeHeight(16))
 
                     // T7(a) — RelicLore aforizma grameri. Anahtar EN/TR

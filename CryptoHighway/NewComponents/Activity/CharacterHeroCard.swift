@@ -208,9 +208,8 @@ struct CharacterHeroCard: View {
             // Doktrin etiketi + unvan (büyük, karakter kimliği).
             VStack(spacing: normalizeHeight(2)) {
                 Text(rankEyebrow)
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle((isEarned ? Color.brandGold : accent).opacity(isEarned ? 0.85 : 0.75))
-                    .tracking(3)
+                    .rdlYazi(.satir)
                 Text(title)
                     .font(.inter(normalize(32), weight: .black))
                     // 5/5'te unvan brandGold'a KONFER olur (frame zaten gilded) —
@@ -225,9 +224,8 @@ struct CharacterHeroCard: View {
                 // brandGold yalnız 5/5 kazanılmışta; aksi halde worn accent.
                 if let masteryRecord {
                     Text(masteryRecord)
-                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         .foregroundStyle((isEarned ? Color.brandGold : accent).opacity(0.7))
-                        .tracking(2)
+                        .rdlYazi(.satir)
                         .contentTransition(.numericText())
                 }
             }
@@ -444,9 +442,8 @@ struct CharacterHeroCard: View {
             VStack(spacing: normalizeHeight(6)) {
                 HStack {
                     Text(AppLocale.t("activity.hero.loadout"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(accent.opacity(0.8))
-                        .tracking(2)
+                        .rdlYazi(.satir)
                     Spacer()
                     // Doktrin değiştirmenin keşfi — "equip → change your path".
                     // ZERO LAW — koleksiyon hiç başlamadıysa "0/5" değil kelime.
@@ -517,9 +514,8 @@ struct CharacterHeroCard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
             Text(unit)
-                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextMutedDark2)
-                .tracking(1)
+                .rdlYazi(.satir)
         }
     }
 
@@ -595,9 +591,8 @@ private struct DeedsMonument: View {
     var body: some View {
         VStack(spacing: normalizeHeight(6)) {
             Text(AppLocale.t("activity.hero.chronicle"))
-                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle(monumentColor.opacity(0.7))
-                .tracking(3)
+                .rdlYazi(.satir)
 
             VStack(spacing: 0) {
                 // Kazıma bantları — taş panelde yükselen sütun (deed = kazınmış nişan).
@@ -670,9 +665,8 @@ private struct DeedsMonument: View {
             }
             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
             Text(deed.label)
-                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.85))
-                .tracking(1)
+                .rdlYazi(.satir)
             // FIRST MARKS izi — bu nişanın rekoru son 72 saatte kutlandıysa
             // "▲ NEW" mühürü (statik, animasyonsuz; kırılma ANI zaten tek-atış
             // carve glow + achievement-host seremonisinde yaşandı).

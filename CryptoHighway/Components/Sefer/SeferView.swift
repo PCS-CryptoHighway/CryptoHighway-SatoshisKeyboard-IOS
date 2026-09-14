@@ -157,8 +157,7 @@ struct SeferView: View {
             HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                 Text(s.dondu ? SeferMetin.t("sefer.returned.title")
                              : SeferMetin.t("sefer.slot.away"))
-                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1.5)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(s.dondu ? Color.brandCyan : Color.colorTextMutedDark2)
 
                 // PROVEN — kanıt mührü. Sunucu kapısı (`seferEUygunMu`) yalnız
@@ -189,8 +188,7 @@ struct SeferView: View {
                     Text(vm.toplanan == s.id
                          ? SeferMetin.t("sefer.slot.away")
                          : SeferMetin.t("sefer.claim"))
-                        .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                         .foregroundStyle(Color.brandCyan)
                         .frame(minHeight: normalizeHeight(44))
                         .frame(maxWidth: .infinity, alignment: .leading)

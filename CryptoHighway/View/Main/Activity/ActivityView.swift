@@ -294,9 +294,8 @@ private struct IdentityHailStrip: View {
                     .scaleEffect(x: appear ? 1 : 0, anchor: .leading)
 
                 Text(returnedAfterBreak ? AppLocale.t("identity.hail.held") : line.title)
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(line.accent)
-                    .tracking(3)
+                    .rdlYazi(.bolum)
 
                 // Dinlenme hairline — banner hissi; kalan genişliği doldurur.
                 Rectangle()
@@ -347,9 +346,8 @@ private struct ActivitySectionLabel: View {
                 .fill(accent.opacity(0.75))
                 .frame(width: normalize(3), height: normalize(12))
             Text(title)
-                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.85))
-                .tracking(2)
+                .rdlYazi(.bolum)
             Rectangle()
                 .fill(
                     LinearGradient(

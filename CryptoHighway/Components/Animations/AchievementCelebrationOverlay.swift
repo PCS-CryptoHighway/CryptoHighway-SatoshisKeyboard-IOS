@@ -424,14 +424,12 @@ private struct AchievementCelebrationOverlay: View {
                         // Kilometre taşı damgası — 1000-chain 3-gün 'Spark' değil.
                         if payload.isMilestone {
                             Text(AppLocale.t("achievement.milestone.title"))
-                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                                 .foregroundStyle(Color(hex: payload.categoryColor).opacity(0.85))
-                                .tracking(3)
+                                .rdlYazi(.bolum)
                         }
                         Text(payload.headerLabel)
-                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .foregroundStyle(Color(hex: payload.categoryColor))
-                            .tracking(3)
+                            .rdlYazi(.bolum)
                         Text(payload.title)
                             .font(.inter(normalize(24), weight: .black))
                             .foregroundStyle(.white)

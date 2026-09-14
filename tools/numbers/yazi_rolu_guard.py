@@ -14,7 +14,17 @@ değildi:
       Kopukluk "çok imza" değil, imzaların role KARŞILIK GELMEMESİYDİ.
       Oyuncunun gözü "bu şekil şu anlama gelir" diye ÖĞRENEMİYOR.
 
-Süpürge: **75 saha · 15 dosya · 22 imza → 5 rol** (`.rdlYazi(_:)`).
+Süpürge: **440 saha · 135 dosya → 5 rol** (`.rdlYazi(_:)`).
+
+🔴 İLK ÖLÇÜMÜM %20'SİNİ GÖRÜYORDU (kendi nöbetimde bulundu, 2026-09-14):
+   iki daraltma 290 sahayı gizlemişti —
+     · yalnız `monoOlcekli` arandı → ham `.system(design:.monospaced)`
+       yazılışındaki 363 saha görünmedi (o yazılış DAHA YAYGINDI)
+     · `.font` ile `.tracking` BİTİŞİK olmalı denildi → arasına
+       `.foregroundStyle` giren 263 saha görünmedi
+   "elle kurulan 6" bir ölçüm değil ARACIN KAPSAMININ yansımasıydı.
+   ⇒ Bu nöbet artık İKİ yazılışı da ve aralarında ≤3 modifier olan
+     sahaları da tarar.
 
 ═══ YASALAR ════════════════════════════════════════════════════════════════
   R1  ROL SİLİNMEZ. `RDLYaziRolu` beş rolü de taşır (bolum · satir · eylem
@@ -26,12 +36,24 @@ Süpürge: **75 saha · 15 dosya · 22 imza → 5 rol** (`.rdlYazi(_:)`).
   R3  KASA YERELE DUYARLI YAPILIR. Bileşende `.uppercased()` GEÇMEZ —
       Türkçe'de `i → I` (noktasız) üretirdi. (hüküm 21.179)
   R4  ELLE KURULAN MONO EYEBROW ARTMAZ. Bileşen dışında kalan mono
-      `Text + ağır punto(8-11) + tracking` bitişik ikilisi `MONO_TABAN`ı
-      aşamaz.
+      `Text + ağır punto(8-11) + tracking` sahası `MONO_TABAN`ı aşamaz.
+      İKİ yazılış da sayılır (`monoOlcekli` ve `.system(design:.monospaced)`)
+      ve aralarında ≤3 modifier olabilir.
       ⚠ INTER ailesi bu sayıya GİRMEZ ve bu KASITLIDIR: metinleri ölçüldü
         (`barter.sheet.title` · `clash.lobby.title` · `friends.gift.cta` ·
         `lfa.drop.locked.banner`) — bunlar BAŞLIK ve CTA'dır, eyebrow
         DEĞİL. Mono'ya çevirmek gerçek rolleri yok ederdi.
+  R5  GÖSTERİLEN METİN SWIFT'TE BÜYÜTÜLMEZ. `Text(x.uppercased())` sayısı
+      `UPPERCASED_TABAN`ı aşamaz. `String.uppercased()` YERELE DUYARSIZDIR:
+      Türkçe'de `i → I` (noktasız). "Bildirimler" → "BILDIRIMLER", doğrusu
+      "BİLDİRİMLER". Doğru yol `.textCase(.uppercase)`.
+      ⚠ MUAF OLANLAR ÖLÇÜLDÜ ve sayıya DAHİLDİR (mandal onları da tutar):
+        sembol/para kodu (`symbol` · `side` · `set.rawValue`) ASCII'dir,
+        sunucudan gelen ürün adları (`pack.name` · `tier.name`) İngilizce
+        veridir — ikisi de Türkçe kuralından etkilenmez. Bir de ANAHTAR
+        üreten bir çağrı var (`SideMenuView`: uppercase hâli sözlük
+        anahtarıdır) ve o KASITLIDIR, yerele duyarlı yapmak satırı
+        çevrilemez kılar.
 
 ═══ VAKUM ══════════════════════════════════════════════════════════════════
   V1  `RDLYazi.swift` yoksa ölçülecek bir dil yoktur → kırmızı.
@@ -65,13 +87,24 @@ CIPA = Path(__file__).resolve().parent / "fikstur/YaziRoluFiksturu.swift.ornek"
 ROLLER = ("bolum", "satir", "eylem", "ad", "mantra")
 BUYUK_ROLLER = ("bolum", "satir", "eylem")
 DOKUNULMAZ_ROLLER = ("ad", "mantra")
-MONO_TABAN = 6          # ÖLÇÜLDÜ 2026-09-14, süpürgeden SONRA (81 idi)
+MONO_TABAN = 0          # ÖLÇÜLDÜ 2026-09-14, GENİŞ süpürgeden SONRA
+                        # (dar taramada 6 görünüyordu; gerçek kapsam 365'ti)
+UPPERCASED_TABAN = 14   # ÖLÇÜLDÜ 2026-09-14, düzeltmeden SONRA (başta 29):
+                        # 15'i eyebrow sahasından söküldü, 3'ü elle düzeltildi
+                        # (HeaderView · TopNavigatorBar · DisclaimerModal).
+                        # Kalan 14'ün 13'ü ASCII kod ya da sunucudan gelen
+                        # İngilizce ürün adı; 1'i (SideMenuView) sözlük
+                        # ANAHTARI üretir ve KASITLIDIR.
 
-BITISIK = re.compile(
-    r"\.font\(\s*\.monoOlcekli\(\s*normalize\((?P<punto>\d+)\)"
-    r"[^\n]*?weight:\s*\.(?P<agirlik>black|bold|semibold|heavy)\s*\)\s*\)[ \t]*\n"
-    r"[ \t]*\.tracking\((?P<tr>-?\d+(?:\.\d+)?)\)",
-)
+# İKİ YAZILIŞ + aralarında ≤3 modifier (ilk desen ikisini de kaçırıyordu)
+ELLE_MONO = re.compile(
+    r"\.font\(\s*\.(?:monoOlcekli\(\s*normalize\((?P<p1>\d+)\)"
+    r"[^\n]*?weight:\s*\.(?P<w1>\w+)\s*\)"
+    r"|system\(size:\s*normalize\((?P<p2>\d+)\)\s*,[^\n]*?weight:\s*\.(?P<w2>\w+)"
+    r"[^\n]*?design:\s*\.monospaced\s*\))\s*\)[ \t]*\n"
+    r"(?:[ \t]*\.(?!tracking\()[^\n]*\n){0,3}?"
+    r"[ \t]*\.tracking\((?P<tr>-?\d+(?:\.\d+)?)\)")
+BUYUTME = re.compile(r"Text\([^\n]*?\.uppercased\(\)")
 
 
 def suz(t: str) -> str:
@@ -80,9 +113,10 @@ def suz(t: str) -> str:
     return re.sub(r"/\*.*?\*/", "", t, flags=re.S)
 
 
-def elle_kurulan(kokler: list[Path]) -> tuple[Counter, list[str]]:
+def elle_kurulan(kokler: list[Path]) -> tuple[Counter, list[str], list[str]]:
     imza: Counter = Counter()
     yer: list[str] = []
+    buyutme: list[str] = []
     for kk in kokler:
         dosyalar = sorted(kk.rglob("*.swift")) if kk.is_dir() else [kk]
         for p in dosyalar:
@@ -92,18 +126,28 @@ def elle_kurulan(kokler: list[Path]) -> tuple[Counter, list[str]]:
                 t = suz(p.read_text(encoding="utf-8"))
             except (OSError, UnicodeDecodeError):
                 continue
-            for m in BITISIK.finditer(t):
-                punto = int(m.group("punto"))
+            for m in ELLE_MONO.finditer(t):
+                punto = int(m.group("p1") or m.group("p2"))
+                agirlik = m.group("w1") or m.group("w2")
                 if not (8 <= punto <= 11):
                     continue
-                imza[(punto, m.group("agirlik"), float(m.group("tr")))] += 1
+                if agirlik not in ("black", "bold", "semibold", "heavy"):
+                    continue
+                imza[(punto, agirlik, float(m.group("tr")))] += 1
                 satir = t[:m.start()].count("\n") + 1
                 try:
                     ad = p.relative_to(KOK)
                 except ValueError:
                     ad = p.name
                 yer.append(f"{ad}:{satir}")
-    return imza, yer
+            for m in BUYUTME.finditer(t):
+                satir = t[:m.start()].count("\n") + 1
+                try:
+                    ad = p.relative_to(KOK)
+                except ValueError:
+                    ad = p.name
+                buyutme.append(f"{ad}:{satir}")
+    return imza, yer, buyutme
 
 
 def main() -> int:
@@ -137,20 +181,21 @@ def main() -> int:
     if not CIPA.exists():
         print(f"🔴 VAKUM V3 — çıpa yok: {CIPA}")
         return 1
-    c_imza, _ = elle_kurulan([CIPA])
+    c_imza, _, _ = elle_kurulan([CIPA])
     if not c_imza:
         print("🔴 VAKUM V3 — ÇIPADA elle kurulmuş mono eyebrow GÖRÜLMEDİ. R4 taraması kör.")
         return 1
 
-    imza, yer = elle_kurulan([KAYNAK])
+    imza, yer, buyutme = elle_kurulan([KAYNAK])
     elle = sum(imza.values())
 
     print(f"ⓘ YAZI ROLÜ: `.rdlYazi(` **{kullanim} çağrı · {kullanan_dosya} dosya**")
     print(f"   elle kurulan MONO eyebrow: {elle} (taban {MONO_TABAN}) · "
           f"{len(imza)} imza")
     print(f"   çıpa görüldü: {sorted(c_imza)} ✓")
-    print("   ⚠ INTER ailesi bu sayıya GİRMEZ (başlık/CTA, eyebrow değil) · "
-          "bitişik olmayan sahalar taranmaz")
+    print(f"   Swift'te büyütülen metin `Text(x.uppercased())`: {len(buyutme)} "
+          f"(taban {UPPERCASED_TABAN})")
+    print("   ⚠ INTER ailesi bu sayıya GİRMEZ (başlık/CTA, eyebrow değil)")
     if rapor and imza:
         print("\n   ── elle kalanlar ──")
         for y in yer:
@@ -208,6 +253,18 @@ def main() -> int:
         print("   Türkçe'de `i → I` (noktasız) üretir: `İSTATİSTİK` değil `ISTATISTIK`.")
         print("   Doğrusu `.textCase(.uppercase)` (hüküm 21.179).")
         kirmizi = True
+
+    # ── R5 ───────────────────────────────────────────────────────────────
+    if len(buyutme) > UPPERCASED_TABAN:
+        print(f"🔴 R5 SWIFT'TE BÜYÜTME MANDALI KIRILDI: "
+              f"{len(buyutme)} > {UPPERCASED_TABAN}")
+        print("   `String.uppercased()` yerele duyarsızdır: Türkçe'de i → I")
+        print("   (noktasız). Doğrusu `.textCase(.uppercase)`.")
+        for y in buyutme[:12]:
+            print(f"   · {y}")
+        kirmizi = True
+    elif len(buyutme) < UPPERCASED_TABAN:
+        print(f"🟢 R5 MANDAL SIKILABİLİR: {len(buyutme)} < {UPPERCASED_TABAN}")
 
     # ── R4 ───────────────────────────────────────────────────────────────
     if elle > MONO_TABAN:

@@ -30,9 +30,8 @@ struct UserStats: View {
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(Color.brandGold)
                         Text("STATISTICS")
-                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
-                            .tracking(2)
+                            .rdlYazi(.bolum)
                     }
                     .padding(.top, normalizeHeight(12))
 
@@ -140,9 +139,8 @@ struct UserStats: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("ALL-TIME")
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandGold)
-                        .tracking(2)
+                        .rdlYazi(.satir)
                     Text(AppLocale.t("stats.careerBest"))
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
@@ -153,9 +151,8 @@ struct UserStats: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("RANK")
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.45))
-                        .tracking(1.5)
+                        .rdlYazi(.satir)
                     // ZERO LAW (Doktrin 2. Kural) — sıralanmamış kariyerde 28pt
                     // bir "—" duruyordu. Yokluk işareti yerine mühür dili:
                     // UNSEALED. Kelimede punto düşer, satır yüksekliği sabit
@@ -176,9 +173,8 @@ struct UserStats: View {
 
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("SCORE")
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.45))
-                        .tracking(1.5)
+                        .rdlYazi(.satir)
                     // ZERO LAW — kariyer skoru hiç işaretlenmediyse ("-" / "0")
                     // rekor dili: UNMARKED. Sahte skor uydurulmaz.
                     let scoreText = ZeroLaw.count(formatted: info.formattedScore, empty: ZeroLaw.unmarked)
@@ -210,9 +206,8 @@ struct UserStats: View {
                     .font(.system(size: normalize(13), weight: .bold))
                     .foregroundStyle(Color.brandBlue)
                 Text(AppLocale.t("stats.sealed.title"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandBlue)
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                 Spacer()
             }
 
@@ -229,9 +224,8 @@ struct UserStats: View {
                         Text(m.isSealed
                              ? String(format: AppLocale.t("stats.sealed.at"), m.formattedSealedAt ?? "")
                              : AppLocale.t("stats.sealed.pending"))
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(m.isSealed ? Color.brandCyan.opacity(0.9) : .colorTextDark.opacity(0.35))
-                            .tracking(1)
+                            .rdlYazi(.satir)
                     }
                     Spacer()
                     // ZERO LAW — geçmiş dönem satırı "0" basmaz.
@@ -253,10 +247,9 @@ struct UserStats: View {
                 Image(systemName: periodIcon(title))
                     .font(.system(size: normalize(13), weight: .bold))
                     .foregroundStyle(Color.brandBlue)
-                Text(title.uppercased())
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                Text(title)
                     .foregroundStyle(Color.brandBlue)
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                 Spacer()
             }
 

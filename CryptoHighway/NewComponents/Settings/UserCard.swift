@@ -28,8 +28,7 @@ struct UserCard: View {
                 // Kuşanılan doktrinin unvanı (STILL HAND / STORMBORN / UNBROKEN).
                 if let worn {
                     Text(worn.title)
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                        .tracking(2)
+                        .rdlYazi(.satir)
                         .foregroundStyle(worn.accent)
                         // Giriş reveal — unvan yumuşakça yerine oturur (tek-atış).
                         .opacity(identityRevealed ? 1 : 0)

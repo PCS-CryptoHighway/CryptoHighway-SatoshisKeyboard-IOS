@@ -163,16 +163,14 @@ struct DojoReturnCardHost: View {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(14), weight: .black))
                 Text(AppLocale.t("dojo.return.waits"))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.bolum)
             }
             .foregroundStyle(accent)
 
             // Z-12 — aradan geçen gün, davetin üstünde soluk mono (2+ gün).
             if daysAway >= 2 {
                 Text(AppLocale.t("dojo.return.daysAway", daysAway))
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                     .foregroundStyle(.white.opacity(0.4))
             }
 
@@ -187,8 +185,7 @@ struct DojoReturnCardHost: View {
             // Worn unvan mührü (kuşanılıysa — "eli bile" o kimliğin sesiyle).
             if let worn {
                 Text(worn.title)
-                    .font(.system(size: normalize(10), weight: .heavy, design: .monospaced))
-                    .tracking(3)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(accent.opacity(0.7))
             }
 

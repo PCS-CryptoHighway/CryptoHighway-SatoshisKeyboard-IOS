@@ -79,9 +79,8 @@ struct Wallet: View {
                 walletAccent.opacity(mFlash).ignoresSafeArea().blendMode(.softLight)
                 VStack(spacing: normalizeHeight(4)) {
                     Text(AppLocale.t("wallet.milestone.new"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(walletAccent.opacity(0.75))
-                        .tracking(3)
+                        .rdlYazi(.bolum)
                     // GEREK-0084 · bakiye eşiği bir FACT'tir; "1M" değil "1,000,000".
                     Text("\(TrueScale.exact(Int(v))) P1X")
                         .font(.system(size: normalize(32), weight: .black, design: .monospaced))
@@ -216,9 +215,8 @@ struct Wallet: View {
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(walletAccent)
                         Text(AppLocale.t("wallet.eyebrow"))
-                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(walletAccent)
-                            .tracking(2)
+                            .rdlYazi(.bolum)
                         Spacer()
                     }
                     .padding(.horizontal, normalizeWidth(16))
@@ -392,9 +390,8 @@ struct Wallet: View {
                 // E-13 — Aşama-5 konum cümlesi: oyunun tezini bu ekrana
                 // mühürler (kaynak: ana plan karşı-konumlama kararı).
                 Text(AppLocale.t("wallet.barbell.positioning"))
-                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1)
+                    .rdlYazi(.mantra)
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(6))
 
@@ -982,8 +979,7 @@ struct Wallet: View {
             if positionsVM.closeAllPositionsError != nil {
                 VStack(spacing: normalizeHeight(4)) {
                     Text(AppLocale.t("pro.closeAll.heldTitle"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                        .tracking(2)
+                        .rdlYazi(.satir)
                         .foregroundStyle(Color.colorError.opacity(0.85))
                     Text(AppLocale.t("pro.closeAll.heldBody"))
                         .font(.inter(normalize(11), weight: .regular))

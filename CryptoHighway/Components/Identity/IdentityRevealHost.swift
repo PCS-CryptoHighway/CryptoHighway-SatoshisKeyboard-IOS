@@ -205,9 +205,8 @@ struct IdentityRevealHost: View {
 
             VStack(spacing: normalizeHeight(16)) {
                 Text(AppLocale.t("identity.reveal.title"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(line.accent)
-                    .tracking(3)
+                    .rdlYazi(.bolum)
                     .padding(.top, normalizeHeight(20))
 
                 // Hattın amiral relic'i — kimliğin yüzü.
@@ -232,9 +231,8 @@ struct IdentityRevealHost: View {
                     .padding(.horizontal, normalizeWidth(24))
 
                 Text(String(format: AppLocale.t("identity.relicsTitle"), line.codes.count, line.title))
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.brandMuted)
-                    .tracking(1)
+                    .rdlYazi(.mantra)
 
                 Button {
                     explore(line)
@@ -253,9 +251,8 @@ struct IdentityRevealHost: View {
                     dismiss(method: "later")
                 } label: {
                     Text(AppLocale.t("identity.reveal.notNow"))
-                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.brandMuted)
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                         .padding(.vertical, normalizeHeight(4))
                 }
                 .buttonStyle(ScaleButtonStyle())

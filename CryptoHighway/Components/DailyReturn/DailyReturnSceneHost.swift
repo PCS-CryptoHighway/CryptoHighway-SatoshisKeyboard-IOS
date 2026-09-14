@@ -331,9 +331,8 @@ struct DailyReturnSceneView: View {
             .padding(.top, normalizeHeight(8))
 
             Text(wornSet != nil ? AppLocale.t("daily.header.order") : AppLocale.t("daily.header.plain"))
-                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(wornSet?.accent ?? Color.brandGold)
-                .tracking(3)
+                .rdlYazi(.bolum)
 
             Text(headerTitle)
                 .font(.inter(normalize(20), weight: .bold))
@@ -376,9 +375,8 @@ struct DailyReturnSceneView: View {
                     .accessibilityLabel(ZeroLaw.daysVoice(cur, noun: AppLocale.t("a11y.noun.dayReturnStreak")))
 
                 Text(best > 0 ? "BEST \(best)" : "BEST \(ZeroLaw.unmarked)")
-                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.brandGold.opacity(0.8))
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.recordVoice(best, label: AppLocale.t("a11y.noun.bestReturnStreak")))
@@ -638,9 +636,8 @@ private struct HighwayPassProximityNudge: View {
                             .frame(width: normalize(18))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(model.sub)
-                                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                                 .foregroundStyle(model.accent.opacity(0.85))
-                                .tracking(1.5)
+                                .rdlYazi(.satir)
                             Text(model.line)
                                 .font(.inter(normalize(11), weight: .semibold))
                                 .foregroundStyle(.white.opacity(0.9))

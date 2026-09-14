@@ -137,16 +137,14 @@ struct IdentityShowcaseCard: View {
                     VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                         HStack(spacing: normalizeWidth(6)) {
                             Text(AppLocale.t("profile.identity.dojoTitle"))
-                                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                                 .foregroundStyle(.white.opacity(0.85))
-                                .tracking(1.5)
+                                .rdlYazi(.bolum)
 
                             // Kazanılmış unvanlar (set 5/5) — brandGold kanon.
                             ForEach(IdentitySet.allCases, id: \.rawValue) { set in
                                 if set.isComplete(in: userVM.userItems) {
                                     Text(set.title)
-                                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                                        .tracking(1)
+                                        .rdlYazi(.satir)
                                         .foregroundStyle(Color.inkOnAccent)
                                         .padding(.horizontal, normalizeWidth(4))
                                         .padding(.vertical, 2)
@@ -197,9 +195,8 @@ struct IdentityShowcaseCard: View {
                         // yerine hedefe bakan biçim; kazanım sayacı sıfır
                         // basmaz, hedef görünür kalır.
                         Text("MANTRAS EARNED \(earnedMantraCount > 0 ? "\(earnedMantraCount)/\(MantraVault.earnable.count)" : ZeroLaw.toTarget(MantraVault.earnable.count))")
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
-                            .tracking(1)
+                            .rdlYazi(.mantra)
 
                         // Ryu Etkisi — kuşanılan doktrinin kalıcı felsefe sesi
                         // (Ryu'nun monk felsefesi damarı). Kuşanma yoksa satır yok.

@@ -83,9 +83,8 @@ struct LinkAccountSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(AppLocale.t("auth.link.title"))
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .padding(.top, normalizeHeight(24))
 
             Text(LocalizedStringKey("guest.link.title"))

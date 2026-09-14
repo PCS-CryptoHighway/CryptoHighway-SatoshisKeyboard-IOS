@@ -115,9 +115,8 @@ struct ResetPassword: View {
                     // karar, YARIM inmiş. Reçete ikizden BİREBİR alındı —
                     // 10pt/.black/monospaced · brandCyan 0.85 · tracking 2.5.
                     Text(AppLocale.t("auth.reset.tips.title"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan.opacity(0.85))
-                        .tracking(2)
+                        .rdlYazi(.bolum)
 
                     // İKİZLE PAYLAŞILAN ANAHTARLAR (2026-08-17). Bu iki cümle
                     // `CreatePassword`de de yaşıyordu — ama AYRI bir anahtar

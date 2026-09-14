@@ -104,9 +104,8 @@ struct LiveEventCalendarView: View {
                         .font(.system(size: normalize(12), weight: .bold))
                         .foregroundStyle(Color.brandPurple)
                     Text(AppLocale.t("event.calendar.title"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandPurple)
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                 }
                 Text(AppLocale.t("event.calendar.tagline"))
                     .font(.inter(normalize(16), weight: .bold))
@@ -130,9 +129,8 @@ struct LiveEventCalendarView: View {
     private func section(title: String, accent: Color, events: [EventSummaryDTO], emptyKey: String) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(title)
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(accent.opacity(0.8))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .padding(.horizontal, normalizeWidth(16))
 
             ForEach(events) { event in
@@ -200,8 +198,7 @@ struct LiveEventCalendarView: View {
                             // ZERO LAW (Doktrin 2. Kural) — "ENTERED · 0 pts"
                             // basılmaz; puan henüz yoksa çip sade kalır.
                             Text("ENTERED\(event.hasScore && event.score > 0 ? " · \(formatToShortNumber("\(event.score)")) pts" : "")")
-                                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                                .tracking(0.5)
+                                .rdlYazi(.satir)
                         }
                         .foregroundStyle(accent)
                     }
@@ -235,8 +232,7 @@ struct LiveEventCalendarView: View {
             }
         }()
         return Text(text)
-            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-            .tracking(1)
+            .rdlYazi(.satir)
             .foregroundStyle(color)
             .padding(.vertical, normalizeHeight(4))
             .padding(.horizontal, normalizeWidth(8))

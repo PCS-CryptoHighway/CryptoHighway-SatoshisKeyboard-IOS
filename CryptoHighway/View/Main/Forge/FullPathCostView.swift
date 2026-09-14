@@ -118,9 +118,8 @@ struct FullPathCostView: View {
     private var header: some View {
         VStack(spacing: normalizeHeight(8)) {
             Text(AppLocale.t("forge.fullPath.title"))
-                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan)
-                .tracking(3)
+                .rdlYazi(.bolum)
 
             Text(AppLocale.t("forge.fullPath.subtitle"))
                 .font(.inter(normalize(16), weight: .black))
@@ -194,9 +193,8 @@ struct FullPathCostView: View {
     private var totalCard: some View {
         VStack(spacing: normalizeHeight(8)) {
             Text(AppLocale.t("forge.fullPath.total"))
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan)
-                .tracking(3)
+                .rdlYazi(.bolum)
 
             HStack(spacing: 0) {
                 costColumn(label: "GOLD", value: exactNumber(totalGold), emphasized: true)
@@ -227,9 +225,8 @@ struct FullPathCostView: View {
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
             Text(AppLocale.t("forge.fullPath.primalLaw"))
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.textBright.opacity(0.7))
-                .tracking(1)
+                .rdlYazi(.mantra)
                 .multilineTextAlignment(.center)
         }
         .padding(.horizontal, normalizeWidth(16))

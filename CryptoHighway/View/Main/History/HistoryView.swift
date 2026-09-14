@@ -83,9 +83,8 @@ struct HistoryView: View {
                             radius: normalize(3)
                         )
                     Text(AppLocale.t("history.marketplace"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Spacer()
 
                     // 🔴 Apple 3.1.5(a) — EKRAN DÜZEYİ SİMÜLE ÇERÇEVESİ (2026-08-22).

@@ -59,8 +59,7 @@ struct MarketBottomControls: View {
                         Image(systemName: "keyboard")
                             .font(.system(size: normalize(11), weight: .bold))
                         Text(AppLocale.t("trade.keyboard.equip"))
-                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                            .tracking(1)
+                            .rdlYazi(.bolum)
                     }
                     .foregroundStyle(Color.brandCyan)
                 }

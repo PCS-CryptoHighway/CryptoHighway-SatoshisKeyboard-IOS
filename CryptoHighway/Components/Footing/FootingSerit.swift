@@ -394,8 +394,7 @@ struct FootingSerit: View {
         Text(yazilanlar.isEmpty
              ? FootingMetin.t("footing.mantra.neverStands")
              : FootingMetin.t("footing.mantra.remembers"))
-            .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
-            .tracking(1)
+            .rdlYazi(.mantra)
             .foregroundStyle(.colorTextMutedDark2)
     }
 

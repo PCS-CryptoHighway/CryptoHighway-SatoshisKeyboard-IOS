@@ -96,8 +96,7 @@ struct SubscriptionStatus: View {
                 // türeyen kazanım (satın-alınabilir değil) — kanona uygun.
                 VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                     Text(AppLocale.t("subs.foundingSupporter"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                        .tracking(2)
+                        .rdlYazi(.satir)
                         .foregroundStyle(Color.brandGold)
 
                     HStack(alignment: .top, spacing: normalizeWidth(8)) {
@@ -243,13 +242,11 @@ struct SubscriptionStatus: View {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 HStack(spacing: normalizeWidth(6)) {
                     Text("[\(order.title)]")
-                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .foregroundStyle(order.accent)
-                        .tracking(1.5)
+                        .rdlYazi(.bolum)
                     Text("PATRON")
-                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark)
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                 }
 
                 if let snap = snapshot {
@@ -424,9 +421,8 @@ struct SubscriptionStatus: View {
                 // Eyebrow — worn ise doktrin çerçevesi ([STORMBORN] gibi), değilse
                 // jenerik etiket. Renk accent (worn=nil → tierAncient, birebir nötr).
                 Text(worn.map { "[\($0.title)]" } ?? AppLocale.t("subs.upgrade.eyebrow"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
-                    .tracking(2)
+                    .rdlYazi(.bolum)
 
                 Text(AppLocale.t("subs.upgrade.title"))
                     .font(.inter(normalize(16), weight: .bold))

@@ -264,9 +264,8 @@ struct LFAModeSelectSheet: View {
                     // skill hükmü 2 küme (OYNA/YÖNET) — daha geç ve onaylı
                     // karar kazanır.
                     Text(AppLocale.t(groupKey))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark)
-                        .tracking(2)
+                        .rdlYazi(.satir)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, normalizeHeight(4))
                 ForEach(groupModes) { mode in

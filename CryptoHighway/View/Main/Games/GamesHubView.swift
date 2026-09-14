@@ -29,9 +29,8 @@ struct GamesHubView: View {
                         // Vitrin girişi — modüllerin tek cümlelik felsefesi.
                         VStack(spacing: normalizeHeight(4)) {
                             Text(AppLocale.t("games.hub.title"))
-                                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                                 .foregroundStyle(.colorTextDark.opacity(0.55))
-                                .tracking(2)
+                                .rdlYazi(.bolum)
                             Text(AppLocale.t("games.hub.subtitle"))
                                 .font(.inter(normalize(12), weight: .medium))
                                 .foregroundStyle(.colorTextMutedDark2)
@@ -94,9 +93,8 @@ struct GamesHubView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack {
                     Text(AppLocale.t("games.hub.rift"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan.opacity(0.7))
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Spacer()
                     BrandChip("LIVE", accent: Color.brandCyan)
                 }
@@ -111,8 +109,7 @@ struct GamesHubView: View {
                 HStack(spacing: 4) {
                     Spacer()
                     Text("ENTER")
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                         .foregroundStyle(Color.brandCyan)
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(9), weight: .bold))
@@ -141,9 +138,8 @@ struct GamesHubView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack {
                     Text(AppLocale.t("games.hub.clash"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan.opacity(0.7))
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Spacer()
                     BrandChip("LIVE", accent: Color.brandCyan)
                 }
@@ -158,8 +154,7 @@ struct GamesHubView: View {
                 HStack(spacing: 4) {
                     Spacer()
                     Text("ENTER")
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                         .foregroundStyle(Color.brandCyan)
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(9), weight: .bold))
@@ -188,9 +183,8 @@ struct GamesHubView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack {
                     Text(AppLocale.t("games.hub.fightArena"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan.opacity(0.7))
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Spacer()
                     BrandChip("LIVE", accent: Color.brandCyan)
                 }
@@ -214,17 +208,15 @@ struct GamesHubView: View {
                         Text(used > 0
                              ? String(format: AppLocale.t("games.bouts.used"), "\(used)", "\(daily.fullSlots)")
                              : String(format: AppLocale.t("games.bouts.allOpen"), "\(daily.fullSlots)"))
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.45))
-                            .tracking(1)
+                            .rdlYazi(.satir)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                     }
                     Spacer()
                     HStack(spacing: 4) {
                         Text("ENTER")
-                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                            .tracking(1)
+                            .rdlYazi(.bolum)
                         Image(systemName: "chevron.right")
                             .font(.system(size: normalize(9), weight: .black))
                     }
@@ -266,9 +258,8 @@ struct GamesHubView: View {
             Spacer()
 
             Text(AppLocale.t("games.hub.inForging"))
-                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.3))
-                .tracking(1)
+                .rdlYazi(.satir)
         }
         .padding(normalize(12))
         .background(

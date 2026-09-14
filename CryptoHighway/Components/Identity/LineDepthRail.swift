@@ -180,9 +180,8 @@ struct LineDepthRail: View {
                 Spacer(minLength: 0)
                 // Düğüm sayacı — ton çekirdekten: tamamı kazanılmışsa altın.
                 Text(AppLocale.plural("identity.depth.nodes", sonuc.dugum))
-                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                     .monospacedDigit()
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(renk(sonuc.ton))
             }
 

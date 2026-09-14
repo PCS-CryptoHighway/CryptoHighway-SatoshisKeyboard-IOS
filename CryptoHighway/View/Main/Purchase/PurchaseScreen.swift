@@ -171,9 +171,8 @@ struct PurchaseScreen: View {
                             radius: normalize(2 + 6 * entryReveal)
                         )
                     Text("PREMIUM")
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Spacer()
 
                     // ══ K7 HÜKMÜ (2026-08-12) — MAĞAZA REHBERİ AÇILDI ═══════
@@ -252,8 +251,7 @@ struct PurchaseScreen: View {
                 // ⚠ ALTIN DEĞİL: kazanılmışın rengi brandGold'dur; bu bir
                 // beyan satırı, bir kazanım işareti değil.
                 Text(AppLocale.t("purchase.economy.contract"))
-                    .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
-                    .tracking(0.5)
+                    .rdlYazi(.mantra)
                     .foregroundStyle(Color.colorTextMutedDark)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -830,9 +828,8 @@ private struct SubscriptionsContent: View {
         Group {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 Text(String(format: AppLocale.t("purchase.path.title"), title))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                 // MONEY IN — jenerik ANT satırı yerine GERÇEK-VERİ aynası: oyuncu
                 // bağlanmadan KENDİ yürüdüğü yolu görür (kalıcı seri + tüm-zaman
                 // zirve combo + Order rank). Hiç sinyal yoksa (yeni oyuncu) mevcut
@@ -872,9 +869,8 @@ private struct SubscriptionsContent: View {
             // fayda cümlesi yoktu; grubun en iyi cümlesi kart içinde gömülüydü.
             // Eyebrow olarak terfi — 4 kartın ortak sözleşmesi tek satırda.
             Text(AppLocale.t("purchase.subs.wiifm"))
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextMutedDark2)
-                .tracking(1.5)
+                .rdlYazi(.mantra)
                 .frame(maxWidth: .infinity, alignment: .center)
 
             // Ryu — kuşanılan doktrinde paywall "yolunu sahiplen" andıyla açılır.
@@ -1272,9 +1268,8 @@ private struct SubscriptionTierCard: View {
             // (upsell merdiveni). Yalnız isNextAscension kartında görünür.
             if isNextAscension {
                 Text(AppLocale.t("purchase.card.nextAscension"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(tierColor)
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
             }
 
             // Title & description
@@ -1379,8 +1374,7 @@ private struct SubscriptionTierCard: View {
         .overlay(alignment: .top) {
             if let ribbon {
                 Text(ribbon)
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.satir)
                     .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(2))
@@ -1474,14 +1468,12 @@ private struct GrantCollectionStrip: View {
                 Text(newCount == 1
                      ? AppLocale.t("purchase.grant.fillsOne")
                      : String(format: AppLocale.t("purchase.grant.fillsMany"), newCount))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(accent.opacity(0.9))
-                    .tracking(1)
+                    .rdlYazi(.mantra)
             } else {
                 Text(AppLocale.t("purchase.subs.ownedRenews"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.45))
-                    .tracking(1)
+                    .rdlYazi(.mantra)
             }
         }
     }
@@ -1634,9 +1626,8 @@ private struct OrderStandingStrand: View {
                 let leader = ordersVM.standings?.vanguard?.first
                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                     Text(AppLocale.t("purchase.orders.notAlone"))
-                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         .foregroundStyle(accent.opacity(0.85))
-                        .tracking(1.5)
+                        .rdlYazi(.satir)
 
                     if let members, members > 0 {
                         Text(String(format: AppLocale.t("purchase.orders.stand"), formatToShortNumber(members), peopleUpper(me.order)))
@@ -1647,9 +1638,8 @@ private struct OrderStandingStrand: View {
 
                     if let leader {
                         Text(vanguardLine(leader: leader, order: me.order))
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(accent.opacity(0.9))
-                            .tracking(0.5)
+                            .rdlYazi(.satir)
                             .lineLimit(1)
                             .truncationMode(.tail)
                     }
@@ -1790,9 +1780,8 @@ private struct GoldContent: View {
             // (animasyon yok — 120Hz bütçe dostu). Mono HUD dili + tek mesaj.
             VStack(spacing: normalizeHeight(6)) {
                 Text(AppLocale.t("purchase.goldRail.title"))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandGold)
-                    .tracking(3)
+                    .rdlYazi(.bolum)
 
                 Text(AppLocale.t("purchase.goldRail.subtitle"))
                     .font(.inter(normalize(12), weight: .medium))
@@ -1967,8 +1956,7 @@ private struct GoldContent: View {
                         caravanTopupsVM.load(forceRefresh: true)
                     } label: {
                         Text(AppLocale.t("purchase.reread"))
-                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                            .tracking(1)
+                            .rdlYazi(.bolum)
                             .foregroundStyle(Color.brand)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(20))
@@ -2138,8 +2126,7 @@ private struct GoldTierRow: View {
         .overlay(alignment: .topTrailing) {
             if isBestRate {
                 Text(AppLocale.t("purchase.gold.bestRate"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.satir)
                     .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(2))

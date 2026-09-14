@@ -356,9 +356,8 @@ struct PackRevealHost: View {
             // aynı karede cevap VERMEZ). Bu tören ödeme sonrası ilk kelimedir;
             // ödeyen oyuncuya kendi dilinde konuşmak pazarlık konusu değil.
             Text(LocalizedStringKey("packreveal.header.delivered"))
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(accent)
-                .tracking(3)
+                .rdlYazi(.bolum)
                 .opacity(headerOpacity)
 
             // Gold count-up chip — amber (satın-alınan miktar; brandGold DEĞİL).

@@ -92,8 +92,7 @@ struct OpenMerchant: View {
             // Kâtip masası eyebrow'u — kanonik isim ("Open Merchant") korunur,
             // defter sesi eklenir (CaravanLedgerLine anlatısıyla aynı dünya).
             Text(AppLocale.t("merchant.ledger.listing"))
-                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                .tracking(1.5)
+                .rdlYazi(.satir)
                 .foregroundStyle(.colorTextMutedDark2)
             Text("Open Merchant")
                 .font(.inter(normalize(16), weight: .semibold))

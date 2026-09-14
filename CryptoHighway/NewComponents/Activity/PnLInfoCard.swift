@@ -35,10 +35,9 @@ struct PnlInfoCard: View {
         VStack(alignment: .leading) {
             // Mikro-künye eyebrow (Vitrin-1 stageTag grameri) — kahraman
             // datum ledger kaydı ağırlığı kazanır.
-            Text(title.uppercased())
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+            Text(title)
                 .foregroundStyle(.colorTextDark.opacity(0.55))
-                .tracking(1.5)
+                .rdlYazi(.satir)
 
             // Kahraman datum — etiketten net biçimde baskın (14→22pt bold) +
             // mono readout (PnLCelebration altın standardı ile hizalı; rakam

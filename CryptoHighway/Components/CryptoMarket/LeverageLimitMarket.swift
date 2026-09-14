@@ -149,18 +149,16 @@ struct LeverageLimitMarket: View {
                     .frame(width: normalize(5), height: normalize(5))
 
                 Text(lfaVM.isKeyboardEquipped ? "KEYBOARD" : "NO KEYBOARD")
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(keyboardAccent)
-                    .tracking(2)
+                    .rdlYazi(.bolum)
 
                 Spacer()
 
                 if lfaVM.isKeyboardEquipped, let level = lfaVM.cryptoKeyboardLevel {
                     HStack(spacing: normalizeWidth(8)) {
                         Text("+\(level)")
-                            .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
                             .foregroundStyle(keyboardAccent.opacity(0.85))
-                            .tracking(1)
+                            .rdlYazi(.bolum)
 
                         Rectangle()
                             .fill(keyboardAccent.opacity(0.30))
@@ -174,9 +172,8 @@ struct LeverageLimitMarket: View {
                     }
                 } else {
                     Text(AppLocale.t("trade.leverage.equipToTrade"))
-                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(keyboardAccent.opacity(0.6))
-                        .tracking(2)
+                        .rdlYazi(.satir)
                 }
             }
         }

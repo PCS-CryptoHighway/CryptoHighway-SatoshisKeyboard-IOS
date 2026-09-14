@@ -174,9 +174,8 @@ struct VerifyEmail: View {
                                 // olan şey dürüstçe isimlendirilir.
                                 VStack(spacing: normalizeHeight(6)) {
                                     Text(AppLocale.t("auth.verify.codeOnWay"))
-                                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                                         .foregroundStyle(Color.brandCyan.opacity(0.85))
-                                        .tracking(2)
+                                        .rdlYazi(.bolum)
 
                                     HStack(spacing: normalizeWidth(8)) {
                                         Text(AppLocale.t("auth.verify.sendAgain"))

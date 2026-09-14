@@ -154,8 +154,7 @@ struct DojoHomeView: View {
     private var baslik: some View {
         VStack(spacing: normalizeHeight(6)) {
             Text(AppLocale.t("dojo.home.eyebrow"))
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .tracking(3)
+                .rdlYazi(.satir)
                 .foregroundStyle(.colorTextMutedDark2)
 
             // Kazanılmış unvan — 5/5'te brandGold, değilse hat aksanı.
@@ -218,8 +217,7 @@ struct DojoHomeView: View {
             HStack(spacing: normalizeWidth(4)) {
                 Text(AppLocale.t(tam ? "dojo.home.bridge.complete"
                                      : "dojo.home.bridge.partial"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                 Image(systemName: "chevron.right")
                     .font(.system(size: normalize(8), weight: .black))
             }
@@ -265,8 +263,7 @@ struct DojoHomeView: View {
                 router.pushInventory()
             } label: {
                 Text(AppLocale.t("dojo.home.unsworn.cta"))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(2)
+                    .rdlYazi(.eylem)
                     .foregroundStyle(.colorTabBar)
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.vertical, normalizeHeight(8))
@@ -287,8 +284,7 @@ struct DojoHomeView: View {
     private var hatlarSeridi: some View {
         VStack(spacing: normalizeHeight(8)) {
             Text(AppLocale.t("dojo.home.lines"))
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .tracking(3)
+                .rdlYazi(.satir)
                 .foregroundStyle(.colorTextMutedDark2)
 
             ForEach(IdentitySet.allCases, id: \.self) { set in

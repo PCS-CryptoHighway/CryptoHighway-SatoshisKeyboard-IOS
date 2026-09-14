@@ -41,9 +41,8 @@ struct Trade: View {
                         .font(.system(size: normalize(13), weight: .bold))
                         .foregroundStyle(Color.brandCyan)
                     Text("TRADE")
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Spacer()
                 }
                 .padding(.horizontal, normalizeWidth(16))

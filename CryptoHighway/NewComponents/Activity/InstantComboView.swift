@@ -90,9 +90,8 @@ struct InstantComboView: View {
                 // pazarlama susar. Statik, hit-test dışı, gesture yok.
                 if lfaStore.comboPhase == .idle {
                     Text(AppLocale.t("lfa.card.wiifm"))
-                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(LFACorePalette.textBright.opacity(0.4))
-                        .tracking(1)
+                        .rdlYazi(.mantra)
                         .allowsHitTesting(false)
                 }
 
@@ -218,8 +217,7 @@ struct InstantComboView: View {
         if let line = identityLine {
             VStack(alignment: .trailing, spacing: 2) {
                 Text("◆ \(lineDisplayName(line))")
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                     .foregroundStyle(line.accent.opacity(0.85))
 
                 if wornTitleEarned {

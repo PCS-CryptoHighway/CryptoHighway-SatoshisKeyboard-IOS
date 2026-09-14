@@ -752,8 +752,7 @@ struct CoachmarkOverlayGovde: View {
                 // uyumlu, ek geçit gerekmiyor). Salt stil: mono/tracked,
                 // doktrin accent'inde.
                 Text("\(coachmark.stepIndex + 1)/\(coachmark.steps.count)")
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(2)
+                    .rdlYazi(.satir)
                     .monospacedDigit()
                     .foregroundStyle(coachAccent.opacity(0.7))
             }

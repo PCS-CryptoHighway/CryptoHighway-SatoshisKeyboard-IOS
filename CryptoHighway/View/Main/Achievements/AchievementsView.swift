@@ -155,9 +155,8 @@ struct AchievementsView: View {
             }
 
             Text(AppLocale.t("ach.ui.eyebrow"))
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandPurple)
-                .tracking(2)
+                .rdlYazi(.bolum)
 
             // Kuşanılmış doktrin varsa kazanılmış ustalık unvanı sergiyi taçlandırır:
             // sergi = oyuncunun kimlik duvarı, sadece rozet ızgarası değil. Statik,
@@ -335,9 +334,8 @@ struct AchievementsView: View {
             // Progress sub-line
             if ach.unlocked {
                 Text(AppLocale.t("ach.ui.unlockedMark"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(color)
-                    .tracking(1)
+                    .rdlYazi(.satir)
             } else {
                 // ZERO LAW — kilitli rozet ızgarası bir "0/N" duvarıydı.
                 // Dokunulmamış rozet hedefini gösterir: "TO 10".

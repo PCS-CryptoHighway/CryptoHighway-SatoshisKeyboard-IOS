@@ -85,17 +85,15 @@ struct DojoGateView: View {
                         }
                     }
                     Text(stance.styleSignature)
-                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
-                        .tracking(1)
+                        .rdlYazi(.satir)
                 }
 
                 Spacer()
 
                 HStack(spacing: 4) {
                     Text(AppLocale.t("fight.gate.stanceChamber"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                        .tracking(1)
+                        .rdlYazi(.satir)
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(8), weight: .black))
                 }
@@ -122,9 +120,8 @@ struct DojoGateView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack {
                     Text(AppLocale.t("fight.gate.rewardSlots"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.5))
-                        .tracking(1.5)
+                        .rdlYazi(.satir)
                     Spacer()
                     Text(slotStateLine(daily))
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
@@ -171,9 +168,8 @@ struct DojoGateView: View {
     private var kataLadder: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("fight.gate.kataLadder"))
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
-                .tracking(1.5)
+                .rdlYazi(.satir)
                 .padding(.horizontal, normalizeWidth(2))
 
             if let katas = vm.home?.katas {
@@ -254,8 +250,7 @@ struct DojoGateView: View {
                             // kazanılmadıysa "—" yokluk işareti değil, mühür
                             // dili: rekor işaretlenmedi.
                             Text(ZeroLaw.unmarked)
-                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                                .tracking(1)
+                                .rdlYazi(.satir)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
                                 .foregroundStyle(.colorTextDark.opacity(0.25))
@@ -321,9 +316,8 @@ struct DojoGateView: View {
         if !kusaklar.isEmpty {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("fight.gate.rewardTable"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
 
                 HStack(spacing: normalizeWidth(8)) {
                     ForEach(kusaklar, id: \.ad) { kusak in

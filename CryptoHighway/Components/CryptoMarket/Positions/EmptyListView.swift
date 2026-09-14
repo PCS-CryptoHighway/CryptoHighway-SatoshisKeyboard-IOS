@@ -64,8 +64,7 @@ struct EmptyListView: View {
                     retry()
                 } label: {
                     Text("RE-READ")
-                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                         .foregroundStyle(Color.brand)
                         .padding(.vertical, normalizeHeight(8))
                         .padding(.horizontal, normalizeWidth(16))
@@ -101,8 +100,7 @@ struct EmptyListView: View {
             if let worn {
                 VStack(spacing: normalizeHeight(2)) {
                     Text(worn.title)
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                        .tracking(2)
+                        .rdlYazi(.satir)
                         .foregroundStyle(worn.accent.opacity(0.85))
                     Text(worn.doctrineLine)
                         .font(.inter(normalize(11), weight: .regular))

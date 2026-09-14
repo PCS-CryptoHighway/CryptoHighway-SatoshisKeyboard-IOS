@@ -61,9 +61,8 @@ struct QuestStripView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(AppLocale.t("activity.quest.dailyOps"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Spacer()
                     if quests.allSatisfy(\.claimed) {
                         // Board temiz — günün geri kalanında sessiz gurur mührü
@@ -73,8 +72,7 @@ struct QuestStripView: View {
                         // döngüsünü teslim eden copy tahmin değil takvimdir.
                         VStack(alignment: .trailing, spacing: 0) {
                             Text(AppLocale.t("activity.quest.cleared"))
-                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                                .tracking(1)
+                                .rdlYazi(.satir)
                                 .foregroundStyle((IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandGold).opacity(0.9))
                             kadansSatiri
                         }
@@ -109,9 +107,8 @@ struct QuestStripView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(AppLocale.t("activity.quest.dailyOps"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Spacer()
                     Text(ZeroLaw.notYet)
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
@@ -174,9 +171,8 @@ struct QuestStripView: View {
             .transition(.scale(scale: 0.7).combined(with: .opacity))
         } else if quest.claimed {
             Text("DONE")
-                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.3))
-                .tracking(1)
+                .rdlYazi(.satir)
         } else if quest.completed {
             Button {
                 hapticFeedback()
@@ -189,8 +185,7 @@ struct QuestStripView: View {
                             .scaleEffect(0.7)
                     } else {
                         Text(String(format: AppLocale.t("quest.claimGold"), quest.rewardGold))
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                            .tracking(1)
+                            .rdlYazi(.satir)
                     }
                 }
                 .foregroundStyle(Color.inkOnAccent)
@@ -222,8 +217,7 @@ struct QuestStripView: View {
                     } label: {
                         HStack(spacing: normalizeWidth(2)) {
                             Text(AppLocale.t("quest.go"))
-                                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                                .tracking(1)
+                                .rdlYazi(.eylem)
                             Image(systemName: "chevron.right")
                                 .font(.system(size: normalize(7), weight: .black))
                         }
@@ -289,9 +283,8 @@ struct QuestStripView: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 Text(quest.title)
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(quest.claimed ? .colorTextDark.opacity(0.4) : .colorTextDark)
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                 if let line = quest.line {
                     Text(line)
                         .font(.inter(normalize(10), weight: .medium))

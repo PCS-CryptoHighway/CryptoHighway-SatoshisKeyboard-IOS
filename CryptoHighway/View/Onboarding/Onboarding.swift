@@ -132,9 +132,8 @@ struct Onboarding: View {
 
             VStack(spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("onboarding.s1.eyebrow"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
 
                 Text("CryptoHighway")
                     .font(.inter(32, weight: .bold))
@@ -208,9 +207,8 @@ struct Onboarding: View {
 
             VStack(spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("onboarding.s2.eyebrow"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
 
                 Text("Laser Focus Again")
                     .font(.inter(24, weight: .bold))
@@ -252,9 +250,8 @@ struct Onboarding: View {
 
             VStack(spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("onboarding.s3.eyebrow"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.tierAncient.opacity(0.85))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
 
                 Text(AppLocale.t("onboarding.s3.title"))
                     .font(.inter(24, weight: .bold))
@@ -298,9 +295,8 @@ struct Onboarding: View {
 
             VStack(spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("onboarding.forge.eyebrow"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.tierAncient.opacity(0.85))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
 
                 Text("Quantum Reforge")
                     .font(.inter(24, weight: .bold))
@@ -336,9 +332,8 @@ struct Onboarding: View {
 
             VStack(spacing: normalizeHeight(6)) {
                 Text(AppLocale.t("onboarding.s4.eyebrow"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.55))
-                    .tracking(3)
+                    .rdlYazi(.bolum)
                 Text(AppLocale.t("onboarding.s4.title"))
                     .font(.inter(24, weight: .bold))
                     .foregroundStyle(.colorTextDark)

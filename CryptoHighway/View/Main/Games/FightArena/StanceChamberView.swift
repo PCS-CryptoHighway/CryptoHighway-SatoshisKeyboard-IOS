@@ -55,9 +55,8 @@ struct StanceChamberView: View {
                         }
 
                         Text(focused.styleSignature)
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.45))
-                            .tracking(2)
+                            .rdlYazi(.satir)
 
                         Text(focused.doctrine)
                             .font(.inter(normalize(12), weight: .medium))
@@ -116,8 +115,7 @@ struct StanceChamberView: View {
                 )
             } label: {
                 Text(AppLocale.t("fight.stance.take"))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(20))
                     .padding(.vertical, normalizeHeight(8))
@@ -128,10 +126,9 @@ struct StanceChamberView: View {
         } else if let line = focused.identityLine {
             // Kilit sahiplikten — satış dili YOK, yol tarifi VAR.
             VStack(spacing: 2) {
-                Text(String(format: AppLocale.t("identity.opensWith"), line.rawValue.uppercased()))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                Text(String(format: AppLocale.t("identity.opensWith"), line.rawValue))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .tracking(1)
+                    .rdlYazi(.satir)
                 Text(String(format: AppLocale.t("identity.piecesHeld"), focused.ownedCount(items: userVM.userItems), line.codes.count))
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)

@@ -184,9 +184,8 @@ struct ItemStageView: View {
     private var header: some View {
         HStack {
             Text(AppLocale.t("item.relic.record"))
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.55))
-                .tracking(3)
+                .rdlYazi(.satir)
             Spacer()
             Button {
                 hapticFeedback()
@@ -267,8 +266,7 @@ struct ItemStageView: View {
                         Image(systemName: "checkmark.seal.fill")
                             .font(.system(size: normalize(24), weight: .bold))
                         Text("WORN")
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                            .tracking(2)
+                            .rdlYazi(.satir)
                     }
                     .foregroundStyle(accent)
                     .padding(normalize(12))
@@ -288,10 +286,9 @@ struct ItemStageView: View {
                     .padding(.horizontal, normalizeWidth(24))
 
                 if let line {
-                    Text(line.rawValue.uppercased())
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    Text(line.rawValue)
                         .foregroundStyle(line.accent)
-                        .tracking(2)
+                        .rdlYazi(.satir)
                 }
 
                 // Kazınmış kimlik cümlesi — RelicLore (kimlik relic'inde
@@ -420,9 +417,8 @@ struct ItemStageView: View {
             if !item.description.isEmpty {
                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                     Text("INSCRIPTION")
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.white.opacity(0.45))
-                        .tracking(2)
+                        .rdlYazi(.satir)
                     Text(item.description)
                         .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.75))
@@ -441,9 +437,8 @@ struct ItemStageView: View {
             }
 
             Text(item.itemCode)
-                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.25))
-                .tracking(1.5)
+                .rdlYazi(.satir)
                 .frame(maxWidth: .infinity, alignment: .center)
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -453,9 +448,8 @@ struct ItemStageView: View {
     private func statCell(_ label: String, _ value: String, accent: Color? = nil) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(label)
-                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle((accent ?? Color.white).opacity(accent == nil ? 0.4 : 0.8))
-                .tracking(1.5)
+                .rdlYazi(.satir)
             Text(value)
                 .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                 .foregroundStyle(accent ?? Color.colorTextDark)
@@ -555,8 +549,7 @@ struct ItemStageView: View {
     private func bandButton(_ title: String, prominent: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                .tracking(1.5)
+                .rdlYazi(.bolum)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(prominent ? Color.colorBackgroundDark : accent)
@@ -577,8 +570,7 @@ struct ItemStageView: View {
 
     private func bandStatus(_ text: String, color: Color = Color.white.opacity(0.4)) -> some View {
         Text(text)
-            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-            .tracking(1.5)
+            .rdlYazi(.satir)
             .lineLimit(2)
             .minimumScaleFactor(0.8)
             .foregroundStyle(color)

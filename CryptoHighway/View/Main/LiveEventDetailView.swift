@@ -174,9 +174,8 @@ struct LiveEventDetailView: View {
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
                 Text(headerTiming(detail))
-                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1)
+                    .rdlYazi(.bolum)
             }
             .padding(.horizontal, normalizeWidth(16))
             // Sahne girişi — tek-atış hero reveal (fade + hafif ölçek). repeatForever YOK.
@@ -209,9 +208,8 @@ struct LiveEventDetailView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("event.detail.yourRank"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1)
+                    .rdlYazi(.satir)
                 // ZERO LAW (Doktrin 2. Kural) — kayıt olmuş ama henüz skor
                 // üretmemiş oyuncu "—" rank + "0" skor görüyordu.
                 let rankText = ZeroLaw.rank(detail.rank)
@@ -225,9 +223,8 @@ struct LiveEventDetailView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(AppLocale.t("event.detail.yourScore"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1)
+                    .rdlYazi(.satir)
                 Text(detail.score > 0 ? formatToShortNumber("\(detail.score)") : ZeroLaw.notYet)
                     .font(.system(size: normalize(detail.score > 0 ? 20 : 13), weight: .black, design: .monospaced))
                     .lineLimit(1)
@@ -283,9 +280,8 @@ struct LiveEventDetailView: View {
             ? String(format: AppLocale.t("event.final.settled"), rank, TrueScale.exact(gold))
             : AppLocale.t("event.final", rank)
         return Text(text)
-            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
             .foregroundStyle(accent)
-            .tracking(1)
+            .rdlYazi(.bolum)
             .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(8))
             .frame(maxWidth: .infinity)
@@ -303,9 +299,8 @@ struct LiveEventDetailView: View {
     private func rewardTable(_ detail: EventDetailData, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text("REWARDS")
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(accent.opacity(0.8))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .padding(.horizontal, normalizeWidth(16))
 
             VStack(spacing: normalizeHeight(6)) {
@@ -341,9 +336,8 @@ struct LiveEventDetailView: View {
     private func eventPacksSection(_ packs: [EventPackDTO], accent: Color) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(AppLocale.t("event.detail.packTitle"))
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(accent.opacity(0.8))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .padding(.horizontal, normalizeWidth(16))
 
             VStack(spacing: normalizeHeight(8)) {
@@ -397,9 +391,8 @@ struct LiveEventDetailView: View {
                         .foregroundStyle(.colorTextDark)
                         .lineLimit(1)
                     Text(AppLocale.t("event.detail.packLimited"))
-                        .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark2)
-                        .tracking(0.5)
+                        .rdlYazi(.satir)
                 }
                 Spacer()
                 if busy {
@@ -562,9 +555,8 @@ struct LiveEventDetailView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack {
                 Text("LEADERBOARD")
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent.opacity(0.8))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                 Spacer()
                 Button {
                     hapticFeedback()
@@ -587,9 +579,8 @@ struct LiveEventDetailView: View {
                     // uydurma rakip asla eklenmez.
                     if lb.entries.count == 1, lb.entries[0].isMe {
                         Text(AppLocale.t("event.detail.boardFirstStands"))
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextMutedDark2)
-                            .tracking(1)
+                            .rdlYazi(.mantra)
                             .padding(.top, normalizeHeight(4))
                     }
                 }

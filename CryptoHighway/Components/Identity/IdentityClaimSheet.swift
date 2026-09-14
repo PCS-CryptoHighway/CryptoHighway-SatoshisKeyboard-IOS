@@ -42,9 +42,8 @@ struct IdentityClaimSheet: View {
             // olarak aranıyor ve tabloda karşılığı olmadığı için TR cihazda
             // İngilizce basılıyordu (F3.2 — cümle-anahtar yasağının canlı hâli).
             Text(LocalizedStringKey(isFirstNaming ? "identity.claim.eyebrow" : "identity.rename.eyebrow"))
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
-                .tracking(2)
+                .rdlYazi(.eylem)
                 .padding(.top, normalizeHeight(24))
 
             Text(LocalizedStringKey(isFirstNaming ? "identity.claim.title" : "identity.rename.title"))
@@ -71,9 +70,8 @@ struct IdentityClaimSheet: View {
                     Text(LocalizedStringKey("identity.rename.costLabel"))
                         + Text(verbatim: " · \(renameCostText)")
                 )
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandAmber.opacity(0.9))
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                     .padding(.top, normalizeHeight(8))
             }
 

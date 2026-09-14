@@ -138,9 +138,8 @@ struct DojoHandoffHost: View {
                     // olabilirdi (buff aktivasyonu tier'a bağlı); "PROVISIONS LANDED"
                     // her buff-grant'te %100 server-truth (teslim backend-onaylı).
                     Text(LocalizedStringKey("handoff.provisions.title"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(a)
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Text(LocalizedStringKey("handoff.provisions.body"))
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.white)

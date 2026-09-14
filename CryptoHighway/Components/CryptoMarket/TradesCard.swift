@@ -293,8 +293,7 @@ struct TradesCard: View {
                 // ceza estetiği değil). Statik — animasyon yok, ses yok.
                 if closeReason == "LIQUIDATION" {
                     Text(AppLocale.t("trade.ledger.remembers"))
-                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                        .tracking(2)
+                        .rdlYazi(.satir)
                         .foregroundStyle(.colorTextDark.opacity(0.35))
                 }
 

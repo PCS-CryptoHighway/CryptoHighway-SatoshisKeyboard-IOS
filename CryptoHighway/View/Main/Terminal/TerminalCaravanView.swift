@@ -528,9 +528,8 @@ private struct CaravanThresholdHeader: View {
                 // vendor 63 canlı ilan): dōjō drop'u ile pazar fiyatı
                 // arasındaki zincir tek satırda.
                 Text(AppLocale.t("caravan.zone.originLine"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1)
+                    .rdlYazi(.mantra)
                     .foregroundStyle(.colorTextDark)
                 Spacer(minLength: 0)
             }

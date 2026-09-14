@@ -77,7 +77,11 @@ def denetle(govde: str, taban=None):
     kusur = []
     sayim = {
         # 1 · MONO FONT — sayı basan her Text'in fontu sabit genişlikte.
-        "mono": len(re.findall(r"design:\s*\.monospaced", kod)),
+        # ⚠ `.rdlYazi(...)` DE MONO'DUR (2026-09-14): RDL yazı rolü
+        #   `monoOlcekli` üzerinden `design: .monospaced` uygular. Rol dili
+        #   gelince bu sayım 7 → 3 düştü ve mandal kırmızı yandı — kusur
+        #   üst barda değil, NÖBETİN ESKİ YAZILIŞA ÇAPALI OLMASINDAYDI.
+        "mono": len(re.findall(r"design:\s*\.monospaced|\.rdlYazi\(", kod)),
         # 2 · SABİT ASGARİ GENİŞLİK — sütun kısalınca komşu SIÇRAMAZ.
         "minWidth": len(re.findall(r"\.frame\(minWidth:", kod)),
         # 3 · SAYI GEÇİŞİ — sayı ZIPLAYARAK değil AKARAK değişir.

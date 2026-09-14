@@ -82,9 +82,8 @@ struct SubscriptionCompareStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("purchase.subs.compare"))
-                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.55))
-                .tracking(2)
+                .rdlYazi(.bolum)
 
             VStack(spacing: 0) {
                 // Başlık satırı — tier renkleri
@@ -93,9 +92,8 @@ struct SubscriptionCompareStrip: View {
                         .frame(width: normalizeWidth(86), alignment: .leading)
                     ForEach(Array(Self.tiers.enumerated()), id: \.offset) { i, name in
                         Text(name)
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Self.tierColors[i])
-                            .tracking(0.5)
+                            .rdlYazi(.satir)
                             .frame(maxWidth: .infinity)
                     }
                 }

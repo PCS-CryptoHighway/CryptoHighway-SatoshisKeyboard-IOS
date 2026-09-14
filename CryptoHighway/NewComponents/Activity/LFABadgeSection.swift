@@ -59,9 +59,8 @@ struct LFABadgeSection: View {
             }
             VStack(alignment: .leading, spacing: 0) {
                 Text(AppLocale.t("activity.badge.setBonus"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                 Text(AppLocale.t("activity.badge.equip3"))
                     .font(.inter(normalize(9), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
@@ -91,9 +90,8 @@ struct LFABadgeSection: View {
             HStack {
                 // Tek tipografi — coldFoldedRow ile AYNI mono eyebrow grameri.
                 Text(AppLocale.t("activity.badge.setBonus"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
 
                 Spacer()
 
@@ -264,9 +262,8 @@ struct LFABadgeSection: View {
                     .italic()
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                 Text(AppLocale.t("activity.badge.unlocks"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.3))
-                    .tracking(1)
+                    .rdlYazi(.satir)
             }
         }
         .padding(.top, normalizeHeight(4))

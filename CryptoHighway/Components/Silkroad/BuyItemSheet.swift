@@ -81,8 +81,7 @@ struct BuyItemModal: View {
 
     private var purseLine: some View {
         Text(String(format: AppLocale.t("merchant.purse.line"), purseText))
-            .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
-            .tracking(0.5)
+            .rdlYazi(.bolum)
             .foregroundStyle(purseSufficient ? Color.colorTextMutedDark2 : Color.colorError.opacity(0.85))
     }
 
@@ -215,8 +214,7 @@ struct BuyItemModal: View {
                         // ifşa satırı; brandGold kazanılmışa ayrılmıştır.
                         if let code = itemCode, IdentitySet.kozmetikParcaMi(code) {
                             Text(AppLocale.t("merchant.buy.cosmeticOnly"))
-                                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                                .tracking(1)
+                                .rdlYazi(.bolum)
                                 .foregroundStyle(.colorTextMutedDark2)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, normalizeWidth(40))

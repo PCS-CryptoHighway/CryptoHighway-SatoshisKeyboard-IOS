@@ -148,9 +148,8 @@ struct DailyChallengeView: View {
 
             // HUD-style header
             Text(AppLocale.t("daily.op.title"))
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandAmber)
-                .tracking(3)
+                .rdlYazi(.bolum)
 
             Text(AppLocale.t("daily.ch.todayModifier"))
                 .font(.inter(normalize(20), weight: .bold))
@@ -181,9 +180,8 @@ struct DailyChallengeView: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("MODIFIER")
-                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandAmber.opacity(0.7))
-                        .tracking(2)
+                        .rdlYazi(.satir)
                     Text(modifier.title)
                         .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(.colorTextDark)
@@ -243,9 +241,8 @@ struct DailyChallengeView: View {
                         .font(.system(size: normalize(11), weight: .bold))
                         .foregroundStyle(Color.brandCyan)
                     Text(AppLocale.t("daily.ch.targetChain"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.5))
-                        .tracking(1.5)
+                        .rdlYazi(.satir)
                     Text("\(modifier.targetScore)")
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark)
@@ -283,9 +280,8 @@ struct DailyChallengeView: View {
                     .font(.system(size: normalize(14), weight: .bold))
                     .foregroundStyle(Color.brandCyan)
                 Text(AppLocale.t("daily.op.progress"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan)
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                 Spacer()
                 if let s = vm.status {
                     // ZERO LAW (Doktrin 2. Kural) — günün başında "0 / 12"
@@ -438,9 +434,8 @@ struct DailyChallengeView: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("daily.op.nextRotation"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandBlue.opacity(0.8))
-                    .tracking(2)
+                    .rdlYazi(.satir)
                 // Leaf — yalnız bu Text tiklar (kanonik TimeWindow deseni).
                 // KADANS (PK-teknik-21): reset saatler ötedeyken saniyelik
                 // uyanmanın karşılığı yoktu; kadans kalan süreden türer,
@@ -458,9 +453,8 @@ struct DailyChallengeView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text("UTC")
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandBlue)
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                 Text("00:00")
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
@@ -500,10 +494,9 @@ struct DailyChallengeView: View {
         let accent: Color = isToday ? Color.brandAmber : Color.brandCyan
         return VStack(spacing: normalizeHeight(6)) {
             if let gun = WeekRailFormat.gunAdi(date) {
-                Text(gun.uppercased())
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                Text(gun)
                     .foregroundStyle(isToday ? accent : Color.colorTextDark.opacity(0.5))
-                    .tracking(1)
+                    .rdlYazi(.satir)
             }
             ZStack {
                 Circle()
@@ -534,9 +527,8 @@ struct DailyChallengeView: View {
     private var rulesCard: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(AppLocale.t("daily.ch.protocol"))
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan)
-                .tracking(2)
+                .rdlYazi(.bolum)
             ruleRow(icon: "globe", text: AppLocale.t("daily.ch.rule1"))
             ruleRow(icon: "scope", text: AppLocale.t("daily.ch.rule2"))
             ruleRow(icon: "trophy.fill", text: AppLocale.t("daily.ch.rule3"))

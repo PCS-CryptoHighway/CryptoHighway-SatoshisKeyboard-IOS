@@ -78,8 +78,7 @@ struct LeaderBoardListView: View {
                 .foregroundStyle(Color.brandCyan.opacity(0.7))
             VStack(alignment: .leading, spacing: 0) {
                 Text(baslik)
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(.colorTextDark.opacity(0.75))
                 if let govde {
                     Text(govde)
@@ -137,19 +136,16 @@ struct LeaderBoardListView: View {
                 // Text("RANK")/("SCORE") LocalizedStringKey'e düşüp TR cihazda
                 // "SIRA · USERNAME · PUAN" karışımı basıyordu → verbatim EN.
                 Text(verbatim: "RANK")
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                     .foregroundStyle(.colorTextDark.opacity(0.4))
 
                 Text(verbatim: "USERNAME")
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     .padding(.leading, normalizeWidth(40))
                 Spacer()
                 Text(verbatim: "SCORE")
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                     .foregroundStyle(.colorTextDark.opacity(0.4))
             }
             .padding(.top, normalizeHeight(20))

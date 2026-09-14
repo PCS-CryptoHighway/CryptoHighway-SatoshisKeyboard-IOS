@@ -115,9 +115,8 @@ struct LeaderBoard: View {
                     if context == .lfa {
                         VStack(spacing: normalizeHeight(2)) {
                             Text(LocalizedStringKey("lfa.rank.axis.headline"))
-                                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                                 .foregroundStyle(Color.brandCyan.opacity(0.95))
-                                .tracking(1)
+                                .rdlYazi(.mantra)
                             Text(LocalizedStringKey("lfa.rank.axis.body"))
                                 .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
                                 .foregroundStyle(.colorTextDark.opacity(0.45))
@@ -177,9 +176,8 @@ struct LeaderBoard: View {
                     // iptal olur (onDisappear yasası).
                     if context == .lfa, let g = leaderBoardVM.gecilme {
                         Text(String(format: AppLocale.t("lfa.rank.passed.line"), g.ad, g.eskiSira, g.yeniSira))
-                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandRed)
-                            .tracking(1)
+                            .rdlYazi(.ad)
                             .padding(.top, normalizeHeight(4))
                             .transition(.opacity)
                             .task(id: g.id) {
@@ -283,16 +281,14 @@ extension LeaderBoard {
         VStack(spacing: normalizeHeight(2)) {
             if module == .lfa, let ust = me.above {
                 Text(String(format: AppLocale.t("lfa.rank.above.line"), ust.gorunenAd, ust.gap))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.95))
-                    .tracking(1)
+                    .rdlYazi(.mantra)
             } else if me.above == nil, me.rank == 1 {
                 // Altın yasası: brandGold bu dosyada kutsanmış iki tintle sınırlı
                 // (taç şeridi); zirve satırı eksen şeridiyle aynı cyan grameri.
                 Text(AppLocale.t("lfa.rank.above.top"))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.95))
-                    .tracking(1)
+                    .rdlYazi(.mantra)
             }
             if module == .lfa {
                 Text(String(format: AppLocale.t("lfa.rank.above.you"), me.rank, me.score))
@@ -310,9 +306,8 @@ extension LeaderBoard {
             // Yeni sosyal kanal doğmaz: ad zaten tahtada görünen ad.
             if module == .lfa, let ust = me.above, let n = ust.rivalDays, n >= 2 {
                 Text(String(format: AppLocale.t("lfa.rank.rival.line"), ust.gorunenAd, n))
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.75))
-                    .tracking(1)
+                    .rdlYazi(.mantra)
             }
         }
         .multilineTextAlignment(.center)
@@ -325,8 +320,7 @@ extension LeaderBoard {
     func odulSeridi(_ odul: LeaderboardRewardPreview) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(verbatim: AppLocale.t("leaderboard.rewards.title"))
-                .font(.system(size: normalize(8), weight: .semibold, design: .monospaced))
-                .tracking(1.5)
+                .rdlYazi(.bolum)
                 .foregroundStyle(.colorTextDark.opacity(0.45))
 
             ForEach(odul.tiers) { kademe in

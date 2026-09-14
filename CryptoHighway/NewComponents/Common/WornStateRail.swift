@@ -170,8 +170,7 @@ struct WornStateRail: View {
     private var baslik: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(AppLocale.t("dojo.worn.eyebrow"))
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .tracking(3)
+                .rdlYazi(.satir)
                 .foregroundStyle(.colorTextMutedDark2)
 
             // SLOTUN YASASI — tek cümlede: görünüm gücün yan ürünü değil.
@@ -187,8 +186,7 @@ struct WornStateRail: View {
     /// sıralama dilimi. Geri sayım YOK, "son şans" YOK — kural, aciliyet değil.
     private var kanalSatiri: some View {
         Text(AppLocale.t("dojo.worn.channel"))
-            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-            .tracking(1.5)
+            .rdlYazi(.satir)
             .foregroundStyle(.colorTextMutedDark2.opacity(0.9))
     }
 
@@ -230,8 +228,7 @@ struct WornStateRail: View {
         } label: {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 Text(verbatim: set.dunyaAdi)
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(d.acikMi ? set.accent : .colorTextMutedDark2)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -310,8 +307,7 @@ struct WornStateRail: View {
                 //   · nötr       → `Color.colorTextMutedDark2` (.acik — köken sorulmadı)
                 // Hat rengi kartın BAŞLIĞINDA kalır: o KİMLİKTİR, kanıt değil.
                 Text(AppLocale.t(rutbeAnahtari(d.rutbe)))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.satir)
                     .foregroundStyle(kanit ? Color.inkOnAccent : Color.colorTextMutedDark2)
                     .padding(.horizontal, normalizeWidth(4))
                     .padding(.vertical, 2)
@@ -323,8 +319,7 @@ struct WornStateRail: View {
 
                 if kusanili {
                     Text(AppLocale.t("dojo.worn.chip.worn"))
-                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                        .tracking(1)
+                        .rdlYazi(.satir)
                         .foregroundStyle(.colorTextDark.opacity(0.85))
                 }
             }
@@ -396,8 +391,7 @@ struct WornStateRail: View {
         } label: {
             HStack(spacing: normalizeWidth(6)) {
                 Text(AppLocale.t("dojo.worn.release"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                 Text(AppLocale.t("dojo.worn.release.note"))
                     .font(.inter(normalize(9), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)

@@ -478,9 +478,8 @@ struct CaravanSection: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(accent)
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                     Text(line)
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
@@ -489,9 +488,8 @@ struct CaravanSection: View {
                     // içerik değeri; Omnibus-uyumlu, istemci sahte değer üretmez).
                     if let anchorLine {
                         Text(anchorLine)
-                            .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                             .foregroundStyle(accent.opacity(0.6))
-                            .tracking(0.5)
+                            .rdlYazi(.satir)
                             .lineLimit(1)
                     }
                 }
@@ -705,9 +703,8 @@ struct CaravanSection: View {
 
                 // HUD wordmark
                 Text(AppLocale.t("caravan.premium.active"))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(primary)
-                    .tracking(3)
+                    .rdlYazi(.bolum)
 
                 // Tier name — büyük HUD title
                 Text(tierName.uppercased())
@@ -752,8 +749,7 @@ struct CaravanSection: View {
                     Image(systemName: "slider.horizontal.3")
                         .font(.system(size: normalize(11), weight: .bold))
                     Text(AppLocale.t("caravan.premium.manage"))
-                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                        .tracking(1.5)
+                        .rdlYazi(.bolum)
                     Image(systemName: "arrow.right")
                         .font(.system(size: normalize(10), weight: .bold))
                 }
@@ -824,8 +820,7 @@ struct CaravanSection: View {
                 Image(systemName: icon)
                     .font(.system(size: normalize(9), weight: .bold))
                 Text(text)
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.bolum)
             }
             .foregroundStyle(tint)
         }
@@ -977,17 +972,15 @@ private struct DoctrineOffersEyebrow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text("OFFERS")
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.45))
-                .tracking(2)
+                .rdlYazi(.satir)
 
             if let worn, let ledgerLine {
                 // Unvan (accent) + GERÇEK-VERİ tanınma satırı (muted accent) —
                 // tek satır. Fiyat/oran/pencere iddiası İÇERMEZ.
                 (Text(worn.title).foregroundColor(worn.accent)
                     + Text("  ·  \(ledgerLine)").foregroundColor(worn.accent.opacity(0.5)))
-                    .font(.system(size: normalize(8), weight: .heavy, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.satir)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
             }

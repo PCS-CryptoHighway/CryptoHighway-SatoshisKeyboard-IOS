@@ -70,9 +70,8 @@ struct InventoryPageItem: View {
                 // (Standard sessiz; tek kaynak: TierDisplayInfo.stageTag).
                 if let info = tierInfo, !info.stageTag.isEmpty {
                     Text(info.stageTag)
-                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         .foregroundStyle(info.tier.nameColor.opacity(0.85))
-                        .tracking(1.5)
+                        .rdlYazi(.satir)
                 }
 
                 HStack(spacing: normalizeWidth(6)) {
@@ -151,8 +150,7 @@ struct InventoryPageItem: View {
                             ? String(format: "REFINED %d× IN THE FORGE", info.displayLevel ?? 0)
                             : "UNFORGED · BASE"
                     )
-                    .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.satir)
                     .foregroundStyle(.colorTextDark.opacity(0.32))
                 }
             }

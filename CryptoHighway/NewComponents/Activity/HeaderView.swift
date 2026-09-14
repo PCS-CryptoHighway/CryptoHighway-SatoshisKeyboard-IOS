@@ -69,6 +69,9 @@ struct HeaderView: View {
             // Başlık hiçbir basamakta düşmez: zincirdeki yerin başka hiçbir
             // yüzeyde yazmaz (21.144 — iddia bu satırın kendisidir).
             Text(live == nil && streak == nil && !nokta ? headline : "\(headline) · ")
+                // Büyük harf BURADA verilir — `.textCase` yerele duyarlıdır,
+                // `.uppercased()` değildi (hüküm 21.179 · Türkçe i → İ).
+                .textCase(.uppercase)
             if let live, !nokta {
                 Text(live)
                     .frame(minWidth: normalizeWidth(92))
@@ -109,13 +112,25 @@ struct HeaderView: View {
         let streak = DurustSeri.gosterilecek(
             sayac: p?.currentStreak ?? 0, sonAktifISO: p?.lastActiveDate)
         let online = realTimeVM.onlineCount
-        let title = router.pageTitle.isEmpty ? "TERMINAL" : router.pageTitle.uppercased()
+        // 🔴 EŞLEŞME ANAHTARI ≠ GÖSTERİLEN METİN (2026-09-14)
+        // `ChainNesting.surface` ASCII bir tabloya vurur (`case "TERMINAL"`),
+        // o yüzden anahtar YERELDEN BAĞIMSIZ üretilmelidir. `.uppercased()`
+        // burada DOĞRUDUR ve dokunulmaz: yerele duyarlı bir büyütme
+        // Türkçe'de "Terminal" → "TERMİNAL" yapar ve dal DÜŞER.
+        let anahtar = router.pageTitle.isEmpty ? "TERMINAL" : router.pageTitle.uppercased()
         // KAPSAMA OKUMASI (L3) — zincir yüzeylerinde başlık, doktrinin kendi
         // notasyonunu basar: LFA( ItemTerminal( CryptoMarket ) ). Zincir DIŞI
         // ekranlarda (Settings, Profile, Leaderboard, Update Password…) mevcut
         // tek başlık AYNEN korunur — kapsama beyanı banner'a dönüşmez.
-        let chain = ChainNesting.surface(for: title)
-        let headline = ChainNesting.headline(for: title)
+        let chain = ChainNesting.surface(for: anahtar)
+        // GÖSTERİLEN metin: zincir yüzeyinde ASCII notasyon (LFA(T(FORGE))),
+        // zincir DIŞINDA başlığın KENDİSİ — büyük harfi `.textCase(.uppercase)`
+        // verir ve o YERELE DUYARLIDIR. Eskiden burada `.uppercased()`in
+        // çıktısı basılıyordu: Türkçe'de "Bildirimler" → "BILDIRIMLER"
+        // (noktasız I), doğrusu "BİLDİRİMLER".
+        let headline = chain == nil
+            ? (router.pageTitle.isEmpty ? "TERMINAL" : router.pageTitle)
+            : ChainNesting.headline(for: anahtar)
         // ZERO LAW (Doktrin 2. Kural) — oyunun HER ekranının tepesinde duran
         // satır yeni oyuncuya "STREAK 0d" diyordu; vazgeçmenin glifi chrome'a
         // kazınmıştı. Sayaç henüz başlamadıysa rakam değil KELİME basılır.
@@ -272,7 +287,7 @@ struct HeaderView: View {
         // demişti. Ses, `liveSegment` ile AYNI üç dalı okur. Nöbet:
         // tools/numbers/baslik_a11y_uyumu_guard.py (dal sayısı göz == kulak).
         .accessibilityLabel(
-            "\(title), \(realTimeVM.isSocketConnected ? (online > 0 ? AppLocale.t("a11y.header.online", "\(online)") : AppLocale.t("a11y.header.linking")) : AppLocale.t("a11y.header.reconnecting")), \(ZeroLaw.daysVoice(streak))"
+            "\(headline), \(realTimeVM.isSocketConnected ? (online > 0 ? AppLocale.t("a11y.header.online", "\(online)") : AppLocale.t("a11y.header.linking")) : AppLocale.t("a11y.header.reconnecting")), \(ZeroLaw.daysVoice(streak))"
         )
 
         // ══ PARA HÜCRELERİ (GOLD + P1X) — CANLANDIRMA, İCAT DEĞİL ═══════════

@@ -207,9 +207,8 @@ struct MarketProvenanceLine: View {
 
     private func whisper(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
             .foregroundStyle(.colorTextDark.opacity(0.35))
-            .tracking(2)
+            .rdlYazi(.satir)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .frame(maxWidth: .infinity)

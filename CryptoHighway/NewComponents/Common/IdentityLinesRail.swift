@@ -51,9 +51,8 @@ struct IdentityLinesRail: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(6)) {
                 Text(AppLocale.t("identity.rail.title"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(wornAccent.opacity(0.6))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                 Spacer()
             }
             .padding(.horizontal, normalizeWidth(16))
@@ -114,8 +113,7 @@ struct IdentityLinesRail: View {
                     if complete {
                         // Kazanılan unvan — brandGold kanon.
                         Text(set.title)
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                            .tracking(1)
+                            .rdlYazi(.satir)
                             .foregroundStyle(Color.inkOnAccent)
                             .padding(.horizontal, normalizeWidth(4))
                             .padding(.vertical, 2)
@@ -123,9 +121,8 @@ struct IdentityLinesRail: View {
                     } else if owned > 0 {
                         HStack(spacing: normalizeWidth(4)) {
                             Text(String(format: AppLocale.t("identity.collected"), owned, set.codes.count))
-                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                                 .foregroundStyle(.white.opacity(0.65))
-                                .tracking(0.5)
+                                .rdlYazi(.satir)
                             // P11 — eksik relic'in gölgesi (grayscale silüet).
                             if let missing = nextMissingCode(set) {
                                 ItemIcon(itemCode: missing, imageUrl: nil, size: normalize(14))
@@ -135,9 +132,8 @@ struct IdentityLinesRail: View {
                         }
                     } else {
                         Text(AppLocale.t("identity.rail.explore"))
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(set.accent.opacity(0.85))
-                            .tracking(1)
+                            .rdlYazi(.satir)
                     }
                 }
             }

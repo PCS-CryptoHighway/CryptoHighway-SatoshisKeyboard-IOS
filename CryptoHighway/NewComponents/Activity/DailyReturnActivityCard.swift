@@ -83,9 +83,8 @@ struct DailyReturnActivityCard: View {
                         .foregroundStyle(.colorTextMutedDark2)
                         if !today.claimable {
                             Text(AppLocale.t("activity.dailyReturn.dayYours", today.cycleDay))
-                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                                 .foregroundStyle(Color.brandGold.opacity(0.7))
-                                .tracking(1)
+                                .rdlYazi(.mantra)
                         }
                     }
 
@@ -93,8 +92,7 @@ struct DailyReturnActivityCard: View {
 
                     if today.claimable {
                         Text("READY")
-                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                            .tracking(1)
+                            .rdlYazi(.bolum)
                             .foregroundStyle(Color.inkOnAccent)
                             .padding(.horizontal, normalizeWidth(8))
                             .padding(.vertical, normalizeHeight(4))

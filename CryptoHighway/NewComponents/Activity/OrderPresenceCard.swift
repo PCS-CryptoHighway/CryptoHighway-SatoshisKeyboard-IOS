@@ -57,10 +57,9 @@ struct OrderPresenceCard: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: normalizeWidth(4)) {
-                        Text(String(format: AppLocale.t("orders.youAre"), people(me.order).uppercased()))
-                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                        Text(String(format: AppLocale.t("orders.youAre"), people(me.order)))
                             .foregroundStyle(acc)
-                            .tracking(0.5)
+                            .rdlYazi(.bolum)
                             .lineLimit(1)
                     }
                     // Dürüstlük fix (denetim, MEDIUM): `rank` ORDER'ın Convergence

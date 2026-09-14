@@ -40,9 +40,8 @@ struct SettingsSectionTitle: View {
             //   tr.lproj'da karşılığını taşıyor. "Ham İngilizce" şüphem
             //   ölçümle çürüdü; kusur dilde değil STİLDEYDİ.
             Text(LocalizedStringKey(title))
-                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
                 .textCase(.uppercase)
-                .tracking(1)
+                .rdlYazi(.bolum)
                 .foregroundStyle(.colorTextDark.opacity(0.55))
             Spacer()
         }

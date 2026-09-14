@@ -135,9 +135,8 @@ struct UpdatePasswordView: View {
                             // Aynı üç metin artık İKİZLERLE PAYLAŞILAN
                             // `auth.password.tip.*` ailesinden geliyor.
                             Text(LocalizedStringKey("settings.password.tips.title"))
-                                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                                 .foregroundStyle(Color.brandCyan.opacity(0.85))
-                                .tracking(2)
+                                .rdlYazi(.bolum)
 
                             // Kayıt ekranıyla BİREBİR aynı sözleşme: doğru
                             // predikat (`meetsServerPolicy` = kurtarmanın

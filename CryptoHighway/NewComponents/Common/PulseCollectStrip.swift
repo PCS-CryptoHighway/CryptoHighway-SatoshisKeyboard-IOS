@@ -41,8 +41,7 @@ struct PulseCollectStrip: View {
                 HStack(spacing: normalizeWidth(8)) {
                     PulseMark(count: 1, kind: kind)
                     Text(stripLabel)
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                         .foregroundStyle(accent(for: kind))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)

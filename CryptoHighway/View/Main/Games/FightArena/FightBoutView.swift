@@ -208,9 +208,8 @@ struct FightBoutView: View {
             // Kombo eskalasyonu — MLBB kill-banner damarı (görsel, sessiz).
             if combo >= 5 {
                 Text(comboBanner)
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(stance.accent)
-                    .tracking(3)
+                    .rdlYazi(.bolum)
                     .offset(y: normalizeHeight(70))
             }
         }
@@ -405,8 +404,7 @@ struct FightBoutView: View {
                         vm.submitTape(runId: bout.runId, tape: tape)
                     } label: {
                         Text(AppLocale.t("fight.bout.resendTape"))
-                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                            .tracking(1.5)
+                            .rdlYazi(.bolum)
                             .foregroundStyle(Color.inkOnAccent)
                             .padding(.horizontal, normalizeWidth(20))
                             .padding(.vertical, normalizeHeight(8))
@@ -417,9 +415,8 @@ struct FightBoutView: View {
                     ProgressView()
                         .tint(stance.accent)
                     Text(AppLocale.t("fight.bout.judging"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.5))
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                 }
             }
         }
@@ -488,17 +485,15 @@ struct FightBoutView: View {
                         .tracking(1.5)
                     if result.rewardPercent < 100, let slot = result.rewardSlot {
                         Text(String(format: AppLocale.t("fight.bout.slotYield"), slot, result.rewardPercent))
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.45))
-                            .tracking(1)
+                            .rdlYazi(.satir)
                     }
                 }
                 .padding(.top, normalizeHeight(8))
             } else {
                 Text(AppLocale.t("fight.bout.trainingYield"))
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
-                    .tracking(1)
+                    .rdlYazi(.mantra)
                     .padding(.top, normalizeHeight(8))
             }
         }
@@ -519,9 +514,8 @@ struct FightBoutView: View {
 
             if bestCombo >= 5 {
                 Text(String(format: AppLocale.t("fight.bout.bestChain"), bestCombo))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(stance.accent.opacity(0.8))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
             }
         }
     }
@@ -532,9 +526,8 @@ struct FightBoutView: View {
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(color)
             Text(label)
-                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
-                .tracking(1)
+                .rdlYazi(.satir)
         }
     }
 
@@ -571,8 +564,7 @@ struct FightBoutView: View {
                     // ⚠ `[K]` değil `[K-BLOK]`: C8/C9 yalnız blok mührünü okur
                     // (`c8_full` döngüsü `bloklu_K`ya bakar, `kasitli_K`ya değil).
                     Text("ONE MORE BOUT")
-                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                        .tracking(1.5)
+                        .rdlYazi(.bolum)
                         .foregroundStyle(stance.accent)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(12))
@@ -608,8 +600,7 @@ struct FightBoutView: View {
                 vm.clearBout()
             } label: {
                 Text(AppLocale.t("fight.bout.returnGate"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(.colorTextDark.opacity(0.5))
                     .padding(.vertical, normalizeHeight(8))
             }

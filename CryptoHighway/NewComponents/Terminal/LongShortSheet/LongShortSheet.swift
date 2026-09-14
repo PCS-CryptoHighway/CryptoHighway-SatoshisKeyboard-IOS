@@ -416,8 +416,7 @@ struct LongShortSheet: View {
             // flag'ten tamamen bağımsız.
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 Text(AppLocale.t("trade.keyboard.roadTitle"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                     .foregroundStyle(.colorTextDark.opacity(0.4))
 
                 HStack(spacing: normalizeWidth(6)) {
@@ -507,8 +506,7 @@ struct LongShortSheet: View {
                     // dürüst satır + tek atış warning haptic; buton retry kalır.
                     if trialVM.startFailed {
                         Text(AppLocale.t("trade.trial.failed"))
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                            .tracking(1)
+                            .rdlYazi(.mantra)
                             .foregroundStyle(Color.colorError.opacity(0.8))
                             .frame(maxWidth: .infinity, alignment: .center)
                             .onAppear { HapticManager.fire(.warning) }
@@ -534,8 +532,7 @@ struct LongShortSheet: View {
                                      "\(lev)",
                                      s.tierLabel.map { " · \($0.uppercased())" } ?? "",
                                      "\(left)", "\(total)"))
-                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                        .tracking(1)
+                        .rdlYazi(.mantra)
                         .foregroundStyle(Color.brandAmber)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -767,8 +764,7 @@ struct LongShortSheet: View {
                     HStack(spacing: normalizeWidth(6)) {
                         if !info.stageTag.isEmpty {
                             Text(info.stageTag)
-                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                                .tracking(1)
+                                .rdlYazi(.satir)
                                 .foregroundStyle(info.tier.nameColor)
                         }
                         Text("\(lev)x")

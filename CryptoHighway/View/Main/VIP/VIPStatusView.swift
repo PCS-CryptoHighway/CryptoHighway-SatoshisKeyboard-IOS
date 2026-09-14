@@ -158,9 +158,8 @@ struct VIPStatusView: View {
                 .padding(.top, normalize(2))
 
                 Text(AppLocale.t("vip.card.membership"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
-                    .tracking(2)
+                    .rdlYazi(.satir)
                     .padding(.top, normalize(8))
 
                 // Kazınmış rank — taşa oyulmuş çift-metin (inset derinlik).
@@ -173,9 +172,8 @@ struct VIPStatusView: View {
                 if let d = wornDoctrine {
                     VStack(spacing: normalizeHeight(2)) {
                         Text(AppLocale.t("vip.throne", d.title))
-                            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                             .foregroundStyle(d.accent)
-                            .tracking(2)
+                            .rdlYazi(.satir)
                             .shadow(color: d.accent.opacity(0.5), radius: normalize(5))
                         // Reign Ledger — statik doktrin satırını GERÇEK-VERİ
                         // birikimine yükseltir: lifetimePoints (all-time) snapshot
@@ -247,9 +245,8 @@ struct VIPStatusView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("vip.card.carvedLifetime"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1)
+                    .rdlYazi(.satir)
                 // ZERO LAW (Doktrin 2. Kural) — tahtın "CARVED · LIFETIME"
                 // anıtı yeni oyuncuda kocaman bir "0" oyuyordu. Sayaç
                 // kımıldamadıysa kelime kazınır; sahte puan uydurulmaz.
@@ -304,9 +301,8 @@ struct VIPStatusView: View {
             let current = s.tier ?? 0
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("vip.ladder.title"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1)
+                    .rdlYazi(.bolum)
 
                 ForEach(tiers, id: \.tier) { t in
                     tierRung(t, current: current, accent: accent)
@@ -348,9 +344,8 @@ struct VIPStatusView: View {
                     .foregroundStyle(lit ? rungColor : Color.colorTextMutedDark2)
             }
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: t.name.uppercased())
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .tracking(1)
+                Text(verbatim: t.name)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(here ? accent : (lit ? Color.colorTextDark : Color.colorTextMutedDark2))
                 // ZERO LAW — giriş kademesinin eşiği 0'dır; "0 puan" basılmaz.
                 Text(t.minPoints > 0
@@ -389,8 +384,7 @@ struct VIPStatusView: View {
                     .foregroundStyle(Color.brandGreen)
             } else if here {
                 Text(AppLocale.t("vip.ladder.here"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                     .foregroundStyle(accent)
             } else {
                 Image(systemName: "lock.fill")
@@ -440,9 +434,8 @@ struct VIPStatusView: View {
 
     private func maxTierBanner(accent: Color) -> some View {
         Text(AppLocale.t("vip.card.maxTier"))
-            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
             .foregroundStyle(accent)
-            .tracking(2)
+            .rdlYazi(.bolum)
             .padding(.vertical, normalizeHeight(8))
             .frame(maxWidth: .infinity)
             .background(
@@ -462,9 +455,8 @@ struct VIPStatusView: View {
                     .font(.system(size: normalize(11), weight: .bold))
                     .foregroundStyle(active ? Color.brandGreen : .colorTextMutedDark2)
                 Text(active ? AppLocale.t("vip.perksActive") : AppLocale.t("vip.perksInactive"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(active ? Color.brandGreen : .colorTextMutedDark2)
-                    .tracking(1.5)
+                    .rdlYazi(.bolum)
             }
 
             if let stipend = s.monthlyStipendGold, stipend > 0 {
@@ -631,9 +623,8 @@ private struct ThroneCourtStanding: View {
         VStack(spacing: normalizeHeight(2)) {
             // Kolektif içindeki yerin — GERÇEK server rank'ı (me.rank / members).
             Text(String(format: AppLocale.t("vip.court.rank"), rank, formatToShortNumber("\(members)"), peopleTitle))
-                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle(accent.opacity(0.85))
-                .tracking(1.5)
+                .rdlYazi(.satir)
             if inVanguard {
                 // Kazanılmış tanınma — bu hafta o puanı gerçekten sen kazandın.
                 HStack(spacing: normalizeWidth(4)) {

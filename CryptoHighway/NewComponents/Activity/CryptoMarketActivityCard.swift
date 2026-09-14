@@ -49,9 +49,8 @@ struct CryptoMarketActivityCard: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 Text(AppLocale.t("activity.market.eyebrow"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(cyan)
-                    .tracking(2)
+                    .rdlYazi(.satir)
 
                 Text(AppLocale.t("activity.market.subtitle"))
                     .font(.inter(normalize(16), weight: .bold))
@@ -138,9 +137,8 @@ struct CryptoMarketActivityCard: View {
                 .font(.system(size: normalize(8), weight: .black))
                 .foregroundStyle(amber)
             Text(AppLocale.t("activity.market.gameplayOnly"))
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(amber)
-                .tracking(1)
+                .rdlYazi(.satir)
         }
         .padding(.horizontal, normalizeWidth(6))
         .padding(.vertical, normalizeHeight(4))
@@ -171,9 +169,8 @@ struct CryptoMarketActivityCard: View {
                 .minimumScaleFactor(0.7)
                 .contentTransition(.numericText())
             Text("OPEN")
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
-                .tracking(1)
+                .rdlYazi(.satir)
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(6))
@@ -189,9 +186,8 @@ struct CryptoMarketActivityCard: View {
     private var openMarketCTA: some View {
         HStack(spacing: normalizeWidth(6)) {
             Text(AppLocale.t("activity.market.open"))
-                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(dark)
-                .tracking(1)
+                .rdlYazi(.eylem)
             Image(systemName: "arrow.right")
                 .font(.system(size: normalize(11), weight: .black))
                 .foregroundStyle(dark)

@@ -128,9 +128,8 @@ struct HighwayPassView: View {
                         .font(.system(size: normalize(12), weight: .bold))
                         .foregroundStyle(Color.brandGold)
                     Text(AppLocale.t("pass.title"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandGold)
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                 }
 
                 Text(seasonDisplayTitle(season.title))
@@ -155,9 +154,8 @@ struct HighwayPassView: View {
                 } else {
                     // >48h — mevcut nötr gri metin AYNEN (sıfır regresyon).
                     Text(remainingText(season.endsAt))
-                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark2)
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                 }
 
                 xpBar(season: season, progress: progress)
@@ -317,9 +315,8 @@ struct HighwayPassView: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(LocalizedStringKey("season.guest.notice.title"))
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandAmber.opacity(0.9))
-                            .tracking(2)
+                            .rdlYazi(.bolum)
                         Text(LocalizedStringKey("season.guest.notice.body"))
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(.colorTextDark.opacity(0.85))
@@ -330,9 +327,8 @@ struct HighwayPassView: View {
                     Spacer(minLength: 0)
 
                     Text(LocalizedStringKey("season.guest.notice.cta"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandAmber)
-                        .tracking(1)
+                        .rdlYazi(.eylem)
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(10), weight: .bold))
                         .foregroundStyle(Color.brandAmber.opacity(0.7))
@@ -359,9 +355,8 @@ struct HighwayPassView: View {
         if !archives.isEmpty {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 Text(LocalizedStringKey("highway.archive.title"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandAmber.opacity(0.9))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
 
                 ForEach(archives) { a in
                     HStack(spacing: normalizeWidth(8)) {
@@ -391,9 +386,8 @@ struct HighwayPassView: View {
                         Spacer()
                         // Şerit kapanmaz sözleşmesinin görünür hâli.
                         Text(LocalizedStringKey("highway.archive.open"))
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandAmber)
-                            .tracking(1.5)
+                            .rdlYazi(.eylem)
                     }
                     .padding(normalizeWidth(12))
                     .background(
@@ -768,9 +762,8 @@ struct HighwayPassView: View {
                     // basıp eyebrow dilini bölüyordu → verbatim EN. Satır İÇERİKLERİ
                     // (Günlük giriş vb.) lokalize kalır.
                     Text(AppLocale.t("pass.earnHxp"))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandGold)
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Spacer()
                     // 2× ROZETİ — sunucu bayrağı. `xp` değerleri zaten 2×
                     // İÇERİYOR; rozet onları AÇIKLAR, çarpmaz.
@@ -858,9 +851,8 @@ struct HighwayPassView: View {
                 // Görsel tur 2026-08 (tur 3) — eyebrow EN-kanonik (verbatim);
                 // altındaki durum satırları lokalize kalır.
                 Text(AppLocale.t("pass.nextMilestone"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
-                    .tracking(2)
+                    .rdlYazi(.bolum)
 
                 HStack(spacing: normalizeWidth(8)) {
                     if let first = next.items.first {
@@ -887,20 +879,17 @@ struct HighwayPassView: View {
                 }
 
                 Text(String(format: AppLocale.t("highway.milestone.tier", value: "TIER %d"), next.tier))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
 
                 if next.claimable {
                     Text(AppLocale.t("highway.milestone.ready", value: "READY TO CLAIM"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(accent)
-                        .tracking(1.5)
+                        .rdlYazi(.satir)
                 } else if needed > 0 {
                     Text(String(format: AppLocale.t("highway.milestone.away", value: "%@ HXP TO GO"), hxpNumber(needed)))
-                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark2)
-                        .tracking(1)
+                        .rdlYazi(.satir)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -919,10 +908,9 @@ struct HighwayPassView: View {
     private func seasonEndsRow(_ endsAt: String) -> some View {
         if let secs = remainingSeconds(endsAt), secs > 0 {
             // Görsel tur 2026-08 (tur 3) — mono eyebrow satırı EN-kanonik (verbatim).
-            Text(String(format: AppLocale.t("pass.seasonEndsIn"), TimeWindow.ledger(secs).uppercased()))
-                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+            Text(String(format: AppLocale.t("pass.seasonEndsIn"), TimeWindow.ledger(secs)))
                 .foregroundStyle(.colorTextMutedDark2)
-                .tracking(1.5)
+                .rdlYazi(.satir)
         }
     }
 
@@ -1013,9 +1001,8 @@ private struct RoadLedgerLine: View {
         Group {
             if !line.isEmpty {
                 Text(line)
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(worn.accent)
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(24))
             }
@@ -1099,9 +1086,8 @@ private struct SeasonClosingLabel: View {
                 fontSize: 10
             )
             Text(AppLocale.t("pass.closing.note"))   // "Season 1" sabiti kaldırıldı — bkz. yukarıdaki not
-                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                .rdlYazi(.mantra)
                 .foregroundStyle(Color.colorTextMutedDark2)
-                .tracking(0.5)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(20))
         }

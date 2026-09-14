@@ -123,15 +123,13 @@ struct TopNavigatorBar: View {
                         // C-04 — "LIVE" düştü: solundaki SyncPulseDot aynı iddiayı zaten
                         // taşıyor; 9pt monoda üç iddia okunmuyordu (tekrar = gürültü).
                         Text(String(format: AppLocale.t("nav.onlineSynced"), online, syncedAgo()))
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.65))
-                            .tracking(1)
+                            .rdlYazi(.satir)
                             .contentTransition(.numericText())
                     } else {
                         Text(AppLocale.t("nav.offline.reconnecting"))
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.brandAmber.opacity(0.85))
-                            .tracking(1)
+                            .rdlYazi(.satir)
                     }
 
                     Spacer()
@@ -200,10 +198,9 @@ struct TopNavigatorBar: View {
 
     private func metricCol(label: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(label.uppercased())
-                .font(.system(size: normalize(8), weight: .semibold, design: .monospaced))
+            Text(label)
                 .foregroundStyle(.colorTextDark.opacity(0.45))
-                .tracking(1)
+                .rdlYazi(.satir)
             Text(value)
                 .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark)
@@ -226,9 +223,8 @@ struct TopNavigatorBar: View {
         var body: some View {
             VStack(alignment: .leading, spacing: 0) {
                 Text("STREAK")
-                    .font(.system(size: normalize(8), weight: .semibold, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
-                    .tracking(1)
+                    .rdlYazi(.satir)
                 HStack(spacing: normalizeWidth(4)) {
                     if streak > 0 {
                         StreakBadgeView(streak: streak, size: normalize(16), showHalo: false)
@@ -374,7 +370,10 @@ private struct PageTitleView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-            Text(title.uppercased())
+            // `.uppercased()` YERELE DUYARSIZDI: Türkçe'de "Bildirimler" →
+            // "BILDIRIMLER" (noktasız I). `.textCase(.uppercase)` duyarlıdır.
+            Text(title)
+                .textCase(.uppercase)
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark)
                 .tracking(2)

@@ -36,9 +36,8 @@ struct RewardedAdsRail: View {
             if !manager.readyShopPlacements.isEmpty {
                 VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                     Text(AppLocale.t("ads.rail.freeGold"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.45))
-                        .tracking(2)
+                        .rdlYazi(.satir)
                         .padding(.horizontal, normalizeWidth(16))
 
                     ScrollView(.horizontal, showsIndicators: false) {
@@ -76,9 +75,8 @@ struct RewardedAdsRail: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(placement.title)
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(placement.accent)
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                     Text(placement.line)
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)

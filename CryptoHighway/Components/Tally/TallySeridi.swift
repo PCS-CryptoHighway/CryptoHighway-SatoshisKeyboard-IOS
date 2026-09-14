@@ -241,8 +241,7 @@ struct TallySeridi: View {
                 Text(bekleyenler.count == 1
                      ? TallyMetin.t("tally.pending.one")
                      : TallyMetin.tf("tally.pending.many", bekleyenler.count))
-                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                     .foregroundStyle(Color.brandGold)
 
                 ForEach(bekleyenler) { dugum in

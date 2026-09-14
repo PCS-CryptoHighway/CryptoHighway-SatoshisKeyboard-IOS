@@ -71,9 +71,8 @@ struct StartView: View {
                
                 // Mono eyebrow hiyerarşisi — RDL karşılama dili (düz Inter yerine).
                 Text(AppLocale.t("auth.start.welcome"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                     .padding(.top, normalizeHeight(20))
 
                 Text(welcomeText)

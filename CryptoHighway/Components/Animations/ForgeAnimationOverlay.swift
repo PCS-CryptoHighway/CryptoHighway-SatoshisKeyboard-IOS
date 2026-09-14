@@ -160,9 +160,8 @@ struct ForgeAnimationOverlay: View {
                             Image(systemName: "chevron.right")
                                 .font(.system(size: normalize(7), weight: .bold))
                         }
-                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .rdlYazi(.eylem)
                         .foregroundStyle(.colorTextDark.opacity(0.45))
-                        .tracking(2)
                         .padding(.top, normalizeHeight(6))
                         .contentShape(Rectangle())
                         .onTapGesture {
@@ -283,9 +282,8 @@ struct ForgeAnimationOverlay: View {
                 Text(LocalizedStringKey("forge.fail.chance.label"))
                     + Text(verbatim: " · \(Int(result.effectiveChance.rounded()))%")
             )
-            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
             .foregroundStyle(.colorTextDark.opacity(0.4))
-            .tracking(1)
+            .rdlYazi(.satir)
         }
     }
 
@@ -344,9 +342,8 @@ struct ForgeAnimationOverlay: View {
                         // olan çıkış artık kendini söylüyor ve nereye
                         // döndüğünü adlandırıyor: örs hâlâ orada.
                         Text(LocalizedStringKey("forge.fail.cta.anvil"))
-                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.55))
-                            .tracking(2)
+                            .rdlYazi(.eylem)
                             .padding(.top, normalizeHeight(12))
                     }
                     .transition(.opacity)

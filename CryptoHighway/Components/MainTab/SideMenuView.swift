@@ -661,9 +661,8 @@ struct SideMenuView: View {
                     BrandChip(status.text, accent: Color.brandGold)
                 } else {
                     Text(status.text)
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(accent.opacity(activeLine == nil ? 0.5 : 0.85))
-                        .tracking(1.5)
+                        .rdlYazi(.satir)
 
                     // C-14 — hat yokken davet: iki kazanım yolu OLDUĞUNU
                     // isimlendirir (öğretmez, vaat etmez); hat kazanılınca düşer.
@@ -839,9 +838,12 @@ struct CollapsibleMenuSection<Content: View>: View {
                     // net (Inter gri karışıklığı yerine uppercase tracking mono).
                     // W8 — başlık da satırlar gibi sözlükten geçer (K3): dönüşmüş
                     // uppercase hâli anahtardır; [K] adlar EN tabloda kendine eşit.
+                    // ⚠ BURADAKİ `.uppercased()` BİR ANAHTAR ÜRETİR, bir görüntü
+                    //   DEĞİL (yukarıdaki W8/K3 notu): dönüşmüş uppercase hâli
+                    //   sözlük anahtarıdır. Yerele duyarlı yapmak anahtarı
+                    //   bozar ve satır çevrilmez. DOKUNULMAZ.
                     Text(LocalizedStringKey(title.replacingOccurrences(of: "-", with: " ").uppercased()))
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .tracking(1.5)
+                        .rdlYazi(.bolum)
                         .foregroundStyle(isExpanded ? accent : mutedTitle)
                     Spacer()
                     // Rollup — mevcut PulseMark aynen (yeni görsel dil YOK);
@@ -967,8 +969,7 @@ struct MenuRowButton: View {
                     // "SOON" korunur ama artık doktrin aksanında ayrılmış-koltuk
                     // çipi (brandTunes değil): kilitli slot senin renginde bekliyor.
                     Text("SEALED") // 'SOON' zımni vaatti — mühür bugünün gerçeği (hüküm 5)
-                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                        .tracking(1)
+                        .rdlYazi(.satir)
                         .foregroundStyle(accent.opacity(0.9))
                         .padding(.vertical, normalizeHeight(2))
                         .padding(.horizontal, normalizeWidth(6))

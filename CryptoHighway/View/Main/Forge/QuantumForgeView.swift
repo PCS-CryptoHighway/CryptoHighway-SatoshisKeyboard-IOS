@@ -104,8 +104,7 @@ struct QuantumForgeView: View {
                                         Image(systemName: "info.circle")
                                             .font(.system(size: normalize(12), weight: .semibold))
                                         Text(LocalizedStringKey("forge.link.howItWorks"))
-                                            .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
-                                            .tracking(1.5)
+                                            .rdlYazi(.bolum)
                                     }
                                     .foregroundStyle(Self.accent.opacity(0.85))
                                 }
@@ -128,8 +127,7 @@ struct QuantumForgeView: View {
                                         // iki dil). Anahtara bağlandı; TR karşılığı
                                         // "Tüm yol maliyeti" Localizable.strings'e eklenecek.
                                         Text(LocalizedStringKey("forge.fullPathCost"))
-                                            .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
-                                            .tracking(1.5)
+                                            .rdlYazi(.bolum)
                                     }
                                     .foregroundStyle(Self.textMuted)
                                 }
@@ -385,9 +383,8 @@ struct QuantumForgeView: View {
 
             VStack(spacing: normalizeHeight(8)) {
                 Text(AppLocale.t("forge.quantum.title"))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(entryAccent)
-                    .tracking(3)
+                    .rdlYazi(.bolum)
 
                 // Görsel tur 3 (2026-08-10) — hero başlık + paragraf sabit EN'di;
                 // ekranın alt yarısı TR lokalize (Eşya Seç / Rehberi oku) olunca
@@ -561,9 +558,8 @@ struct QuantumForgeView: View {
                     HStack(spacing: normalizeWidth(6)) {
                         // i18n:[K] 2026-09-10 — KANONİK STAT ETİKETİ — mekaniğin adı (faz/yığın); çevrilirse Reforge sözlüğü ikiye böler.
                         Text(taslak.statLabel)
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.45))
-                            .tracking(1)
+                            .rdlYazi(.satir)
                         Text(delta)
                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                             .foregroundStyle(Self.accent)
@@ -615,9 +611,8 @@ struct QuantumForgeView: View {
             // ama OYUN bitmiyor: sıradaki eylem adıyla söylenir (ölü butonun
             // yerine geçen dürüst satır).
             Text(LocalizedStringKey("forge.primal.max.next"))
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandRed.opacity(0.55))
-                .tracking(2)
+                .rdlYazi(.satir)
                 .padding(.top, normalizeHeight(2))
         }
         .frame(maxWidth: .infinity)
@@ -639,18 +634,16 @@ struct QuantumForgeView: View {
             // Cost card
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 Text(LocalizedStringKey("forge.label.cost"))
-                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .tracking(1)
+                    .rdlYazi(.satir)
 
                 // 2026-07-19 görsel denetim — "$" simgesi P1X için yanlış dil:
                 // görsel tutarsızlık + gerçek-para çağrışımı (compliance-hassas
                 // yüzey). App genelindeki mono "P1X" etiket diline çekildi.
                 HStack(spacing: 6) {
                     Text("P1X")
-                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                     Text(preview.formattedP1xCost.replacingOccurrences(of: P1XSymbol.symbol, with: ""))
                         .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextDark)
@@ -684,9 +677,8 @@ struct QuantumForgeView: View {
                 // Row 1 — SUCCESS RATE label (left) + bonus chips (right)
                 HStack(spacing: normalizeWidth(6)) {
                     Text(LocalizedStringKey("forge.label.successRate"))
-                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
-                        .tracking(1)
+                        .rdlYazi(.satir)
 
                     Spacer()
 
@@ -837,9 +829,8 @@ struct QuantumForgeView: View {
     private func sacrificeSection(preview: RefinementPreviewResponse) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(LocalizedStringKey("forge.label.material"))
-                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
-                .tracking(1)
+                .rdlYazi(.satir)
 
             if !vm.useCopyScroll {
                 // Sacrifice item slot
@@ -961,9 +952,8 @@ struct QuantumForgeView: View {
     private var boostScrollSection: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(LocalizedStringKey("forge.label.boostScrolls"))
-                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
-                .tracking(1)
+                .rdlYazi(.satir)
 
             HStack {
                 // P4 — her değerli aksiyon hissedilir (WR buton grameri):
@@ -1021,9 +1011,8 @@ struct QuantumForgeView: View {
             // i18n:[K] — MEKANİK ADI. `RefineMaster` kanonik item, "REFINE FIRE"
                 // onun eylemi; ikisi de F3.1 [K] listesinde.
                 Text("REFINE FIRE (RefineMaster)")
-                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
-                .tracking(1)
+                .rdlYazi(.bolum)
 
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: vm.isRefineMasterExempt ? "checkmark.circle.fill" : (vm.refineMasterSufficient ? "checkmark.circle.fill" : "xmark.circle.fill"))
@@ -1296,8 +1285,7 @@ struct QuantumForgeView: View {
                                 router.pushPurchase(tab: .subscriptions)
                             } label: {
                                 Text(AppLocale.t("forge.scroll.openPlans"))
-                                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                                    .tracking(1)
+                                    .rdlYazi(.bolum)
                                     .foregroundStyle(Color.brandCyan)
                                     .padding(.horizontal, normalizeWidth(12))
                                     .padding(.vertical, normalizeHeight(6))

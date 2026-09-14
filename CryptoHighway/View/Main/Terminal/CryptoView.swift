@@ -752,8 +752,7 @@ struct CryptoView: View {
             if positionsVM.closeAllPositionsError != nil {
                 VStack(spacing: normalizeHeight(4)) {
                     Text(AppLocale.t("pro.closeAll.heldTitle"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                        .tracking(2)
+                        .rdlYazi(.satir)
                         .foregroundStyle(Color.colorError.opacity(0.85))
                     Text(AppLocale.t("pro.closeAll.heldBody"))
                         .font(.inter(normalize(11), weight: .regular))

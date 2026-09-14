@@ -541,9 +541,8 @@ struct LFAPlayView: View {
                 let ritualAccent: Color = wornSet?.accent ?? Color.brandCyan
                 VStack(spacing: normalizeHeight(6)) {
                     Text(AppLocale.t("lfa.dojo.ritualTitle"))
-                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .foregroundStyle(ritualAccent.opacity(0.9))
-                        .tracking(3)
+                        .rdlYazi(.bolum)
                     // TANINMA ANI — kuşandığın kazanılmış unvan (STILL HAND /
                     // STORMBORN / UNBROKEN); dünya seni adınla selamlar.
                     if let wornSet {
@@ -1060,9 +1059,8 @@ struct LFAPlayView: View {
                 .foregroundStyle(apsAccent)
                 .contentTransition(.numericText())
             Text("APS")
-                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                 .foregroundStyle(Color.brandMuted)
-                .tracking(2)
+                .rdlYazi(.satir)
         }
         .opacity(liveAPS == 0 ? 0.25 : 1.0)
         .animation(.easeInOut(duration: 0.3), value: liveAPS == 0)
@@ -1121,9 +1119,8 @@ struct LFAPlayView: View {
         if lfaStore.rawScore != "0" {
             HStack(spacing: normalizeWidth(8)) {
                 Text("SCORE")
-                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.brandMuted)
-                    .tracking(2)
+                    .rdlYazi(.satir)
                 Text(lfaStore.displayScore)
                     .font(.system(size: normalize(14), weight: .heavy, design: .monospaced))
                     // V13 (2026-08-17) — SKOR KAZANILMIŞ KİMLİĞİN DİLİNDE konuşur:
@@ -1421,9 +1418,8 @@ struct LFAPlayView: View {
                     .frame(width: normalizeWidth(26), height: normalizeWidth(26))
                     .foregroundStyle(isActive ? .white : .white.opacity(0.55))
                 Text("TAP")
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(isActive ? .white.opacity(0.95) : .white.opacity(0.45))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                 actionSubLabel("lfa.action.tap.sub", active: isActive, tint: .white)
             }
             .frame(width: normalizeWidth(80), height: normalizeWidth(56))
@@ -1641,8 +1637,7 @@ struct LFAPlayView: View {
     /// black mono, tracking 1.5) mikro ölçekte. Daima hit-test kapalı.
     private func namingCapsule(_ text: String) -> some View {
         Text(text)
-            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-            .tracking(1.5)
+            .rdlYazi(.satir)
             .foregroundStyle(wornAccent.opacity(0.9))
             .padding(.horizontal, normalizeWidth(8))
             .padding(.vertical, normalizeHeight(2))

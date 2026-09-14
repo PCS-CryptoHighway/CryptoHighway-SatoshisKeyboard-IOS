@@ -189,9 +189,8 @@ struct Inventory: View {
                         .foregroundStyle(Color.brandCyan)
                         .shadow(color: Color.brandCyan.glowShadow(), radius: normalize(3))
                     Text("INVENTORY")
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Spacer()
                 }
                 .padding(.horizontal, normalizeWidth(16))
@@ -384,9 +383,8 @@ struct Inventory: View {
                                 .fill(section.tier.frameBorderColor.opacity(0.6))
                                 .frame(width: normalizeWidth(3), height: normalize(10))
                             Text(tierHeading(section.tier))
-                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                                 .foregroundStyle(section.tier.nameColor.opacity(0.85))
-                                .tracking(2)
+                                .rdlYazi(.satir)
                             Text("· \(section.items.count)")
                                 .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                                 .foregroundStyle(.white.opacity(0.35))
@@ -457,9 +455,8 @@ struct Inventory: View {
     private var codexSection: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             Text("CODEX")
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.55))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .padding(.top, normalizeHeight(20))
 
             ForEach(IdentitySet.allCases, id: \.rawValue) { set in
@@ -481,15 +478,13 @@ struct Inventory: View {
 
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack(spacing: normalizeWidth(6)) {
-                Text(set.rawValue.uppercased())
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                Text(set.rawValue)
                     .foregroundStyle(set.accent)
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                 if complete {
                     // Kazanılan unvan — brandGold kanon.
                     Text(set.title)
-                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                        .tracking(1)
+                        .rdlYazi(.satir)
                         .foregroundStyle(Color.inkOnAccent)
                         .padding(.horizontal, normalizeWidth(4))
                         .padding(.vertical, 2)
@@ -605,9 +600,8 @@ struct Inventory: View {
                         Text(nearing
                              ? "◇  \(remaining) RELIC\(remaining == 1 ? "" : "S") FROM \(set.title)  ◇"
                              : AppLocale.t("inventory.origin.line"))
-                            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                             .foregroundStyle(set.accent.opacity(nearing ? 0.9 : 0.55))
-                            .tracking(1)
+                            .rdlYazi(.satir)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right")
                             .font(.system(size: normalize(7), weight: .bold))
@@ -677,9 +671,8 @@ struct Inventory: View {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(6)) {
                     Text("CATALOG")
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(.white.opacity(0.55))
-                        .tracking(2)
+                        .rdlYazi(.bolum)
                     Spacer()
                     // ZeroLaw ile aynı sözleşme: yalnız kilitli SAYISI —
                     // hiçbir tier/olasılık iddiası taşımaz.
@@ -695,9 +688,8 @@ struct Inventory: View {
                 // etmek gürültü olurdu; her kart zaten kendi Menu'sünde
                 // aynı iki seçeneği taşıyor).
                 Text(AppLocale.t("inventory.origin.line"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.55))
-                    .tracking(1)
+                    .rdlYazi(.mantra)
 
                 LazyVGrid(
                     columns: Array(repeating: GridItem(.flexible(), spacing: normalizeWidth(8)), count: 5),

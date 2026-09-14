@@ -270,9 +270,8 @@ extension SignIn {
             VStack(spacing: normalizeHeight(8)) {
                 ProgressView().tint(.brandCyan)
                 Text(AppLocale.t("auth.signin.gateOpening"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.7))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
             }
             .frame(width: normalizeWidth(350), height: normalizeHeight(60))
             .padding(.top, normalizeHeight(40))

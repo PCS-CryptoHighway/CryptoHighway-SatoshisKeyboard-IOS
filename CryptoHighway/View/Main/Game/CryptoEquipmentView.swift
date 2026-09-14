@@ -61,9 +61,8 @@ struct CryptoEquipmentView: View {
                             cardWrap {
                                 VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                                     Text(AppLocale.t("equip.slots.title"))
-                                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                                         .foregroundStyle(Self.accent)
-                                        .tracking(2)
+                                        .rdlYazi(.bolum)
 
                                     HStack(spacing: normalizeWidth(12)) {
                                         ForEach(1...3, id: \.self) { slot in
@@ -135,9 +134,8 @@ struct CryptoEquipmentView: View {
 
             VStack(spacing: normalizeHeight(8)) {
                 Text("CRYPTO EQUIPMENT")
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.accent)
-                    .tracking(3)
+                    .rdlYazi(.bolum)
 
                 Text("Loadout")
                     .font(.system(size: normalize(24), weight: .black, design: .monospaced))
@@ -270,9 +268,8 @@ struct CryptoEquipmentView: View {
             if let mevcut = mevcutEsya {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(AppLocale.t("equip.current.label"))
-                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
-                        .tracking(1.5)
+                        .rdlYazi(.satir)
                     // i18n:[K] 2026-09-10 — EŞYA ADI — [K] mühürlü kanonik ad.
                     Text(mevcut.displayName)
                         .font(.inter(normalize(12), weight: .semibold))

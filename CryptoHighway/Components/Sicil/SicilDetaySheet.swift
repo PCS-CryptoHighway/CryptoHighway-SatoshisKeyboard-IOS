@@ -94,8 +94,7 @@ struct SicilDetaySheet: View {
             kapiBlogu
 
             Text(SicilMetin.t("sicil.mantra"))
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .tracking(1.5)
+                .rdlYazi(.mantra)
                 .foregroundStyle(.colorTextMutedDark2)
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -138,8 +137,7 @@ struct SicilDetaySheet: View {
     private func alan(etiket: String, deger: String, kanit: Bool) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(etiket)
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .tracking(1.5)
+                .rdlYazi(.satir)
                 .foregroundStyle(.colorTextMutedDark2)
 
             Text(deger)
@@ -163,8 +161,7 @@ struct SicilDetaySheet: View {
                     Image(systemName: satir.hat.glif)
                         .font(.glifOlcekli(normalize(11), relativeTo: .caption, weight: .bold))
                     Text(SicilMetin.t(satir.hat.kapiKey))
-                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                 }
                 .foregroundStyle(Color.brand)
                 .padding(.horizontal, normalizeWidth(12))
@@ -190,8 +187,7 @@ struct SicilDetaySheet: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(6)) {
                 Text(SicilMetin.t("sicil.gild.title"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(Color.brandGold)
 
                 Text(SicilMetin.tf("sicil.gild.count", satir.zincirSayaci))

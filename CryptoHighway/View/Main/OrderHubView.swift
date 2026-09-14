@@ -150,17 +150,15 @@ struct OrderHubView: View {
         return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack {
                 Text(AppLocale.t("orders.convergence.title"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandGold.opacity(0.85))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                 Spacer()
                 if let closes = convergenceCloseText(weekKey: weekKey) {
                     HStack(spacing: normalizeWidth(2)) {
                         Image(systemName: "hourglass")
                             .font(.system(size: normalize(7), weight: .bold))
                         Text(closes)
-                            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                            .tracking(0.5)
+                            .rdlYazi(.satir)
                             .lineLimit(1)
                     }
                     .foregroundStyle(Color.brandAmber)
@@ -198,10 +196,9 @@ struct OrderHubView: View {
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(rank == 1 ? Color.brandGold : .colorTextMutedDark2)
                     .frame(width: normalizeWidth(16))
-                Text(people(o.order).uppercased())
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                Text(people(o.order))
                     .foregroundStyle(isMine ? acc : .colorTextDark)
-                    .tracking(0.5)
+                    .rdlYazi(.bolum)
                 if isMine {
                     Text("YOU")
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
@@ -379,9 +376,8 @@ struct OrderHubView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(AppLocale.t("orders.yourContribution"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1)
+                    .rdlYazi(.satir)
                 // ZERO LAW (Doktrin 2. Kural) — haftalık Convergence reset'inden
                 // sonra katkı "0" basıyordu; sıralanmamış üye "—" görüyordu.
                 Text(me.points > 0 ? formatToShortNumber("\(me.points)") : ZeroLaw.notYet)
@@ -394,9 +390,8 @@ struct OrderHubView: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
                 Text(AppLocale.t("orders.yourRank"))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1)
+                    .rdlYazi(.satir)
                 let rankText = ZeroLaw.rank(me.rank)
                 Text(rankText)
                     .font(.system(size: normalize(ZeroLaw.isWord(rankText) ? 13 : 20), weight: .black, design: .monospaced))
@@ -459,9 +454,8 @@ struct OrderHubView: View {
         let solo = vanguard.count == 1 && vanguard.first?.isMe == true
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(solo ? "YOUR WATCH · THIS WEEK" : "VANGUARD · THIS WEEK")
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(accent.opacity(0.85))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .padding(.horizontal, normalizeWidth(16))
 
             VStack(spacing: normalizeHeight(4)) {
@@ -576,10 +570,9 @@ struct OrderHubView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack(spacing: 4) {
                 Circle().fill(Color.brandGreen).frame(width: normalize(6), height: normalize(6))
-                Text(String(format: AppLocale.t("orders.hub.live"), people(order).uppercased()))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                Text(String(format: AppLocale.t("orders.hub.live"), people(order)))
                     .foregroundStyle(accent.opacity(0.85))
-                    .tracking(1.5)
+                    .rdlYazi(.bolum)
                 Spacer(minLength: 0)
                 witnessBadge(accent: accent)
             }
@@ -656,8 +649,7 @@ struct OrderHubView: View {
                 Text(salutes.remaining > 0
                      ? "\(salutes.remaining) SALUTE\(salutes.remaining == 1 ? "" : "S") LEFT"
                      : "EARNED IN LFA")
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                    .tracking(0.5)
+                    .rdlYazi(.satir)
             }
             .foregroundStyle(salutes.remaining > 0 ? accent.opacity(0.9) : Color.colorTextMutedDark2)
             .padding(.horizontal, normalizeWidth(6))
@@ -844,10 +836,9 @@ private struct OrderHomecomingBanner: View {
                     .foregroundStyle(accent)
                     .shadow(color: accent.glowShadow(), radius: normalize(5))
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(String(format: AppLocale.t("orders.hub.return"), peopleName.uppercased()))
-                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    Text(String(format: AppLocale.t("orders.hub.return"), peopleName))
                         .foregroundStyle(accent)
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                     Text(daysAway == 1
                         ? AppLocale.t("orderhub.away.one")
                         : AppLocale.t("orderhub.away.many", daysAway))
@@ -1046,9 +1037,8 @@ private struct CrestHall: View {
                 .foregroundStyle(accent)
             VStack(alignment: .leading, spacing: 0) {
                 Text(AppLocale.t("orders.crestHall"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent.opacity(0.9))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                 Text(crests > 0
                      ? "\(crests) Convergence\(crests == 1 ? "" : "s") won \u{2014} yours to keep"
                      : "The permanent record of your Order's victories")
@@ -1182,16 +1172,14 @@ private struct OrderConvergenceUrgencyCard: View {
                     .foregroundStyle(accent)
                     .shadow(color: accent.glowShadow(), radius: normalize(5))
                 Text(headline)
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: normalizeWidth(6))
                 Text(String(format: AppLocale.t("orders.hub.closesIn"), closesIn))
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1)
+                    .rdlYazi(.satir)
                     .fixedSize()
             }
             Text(detail)
@@ -1267,9 +1255,8 @@ private struct OrderHeroBanner: View {
                     .shadow(color: accent.glowShadow(), radius: normalize(10))
                 if let peopleName {
                     Text(AppLocale.t("orders.youAreOneOf"))
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark2)
-                        .tracking(2)
+                        .rdlYazi(.satir)
                     Text(peopleName.uppercased())
                         .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(accent)
@@ -1286,15 +1273,13 @@ private struct OrderHeroBanner: View {
                     // sayaç yerine onurlu tekil copy; sayı asla uydurulmaz.
                     if let members, members >= 3 {
                         Text("\(formatToShortNumber("\(members)")) STAND THIS WEEK")
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(accent.opacity(0.9))
-                            .tracking(1.5)
+                            .rdlYazi(.satir)
                             .padding(.top, normalizeHeight(0))
                     } else if let members, members > 0 {
                         Text(AppLocale.t("orders.firstToStand"))
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(accent.opacity(0.9))
-                            .tracking(1.5)
+                            .rdlYazi(.mantra)
                             .padding(.top, normalizeHeight(0))
                     }
                     // Crest count elevated to THE CREST HALL (scroll section, member path).

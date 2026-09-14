@@ -88,8 +88,7 @@ struct NotificationsSettingsView: View {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: normalize(12)))
                         Text(AppLocale.t("settings.notif.saved"))
-                            .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
-                            .tracking(0.5)
+                            .rdlYazi(.bolum)
                     }
                     .foregroundStyle(Color.brandCyan)
                     .padding(.horizontal, normalizeWidth(12))

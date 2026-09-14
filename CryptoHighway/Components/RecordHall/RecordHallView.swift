@@ -189,8 +189,7 @@ struct RecordHallView: View {
                     // Kendi çizgisini koymuş mu — dosyanın en ağır tek bilgisi.
                     Text(RecordHallMetin.t(dosya.stopLine == nil
                                            ? "recordhall.file.none" : "recordhall.file.yourLine"))
-                        .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                        .tracking(1)
+                        .rdlYazi(.satir)
                         .foregroundStyle(Color.colorTextMutedDark2)
 
                     // AÇILIR OLDUĞUNU SÖYLEYEN İŞARET. Kart dört alan söz
@@ -336,8 +335,7 @@ struct RecordHallView: View {
             Text(positionsSince > 0
                  ? RecordHallMetin.tf("recordhall.lesson.open.since", positionsSince)
                  : RecordHallMetin.t("recordhall.lesson.open"))
-                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(1)
+                .rdlYazi(.eylem)
                 .foregroundStyle(Color.colorTextMutedDark2)
                 .accessibilityLabel(RecordHallMetin.t("recordhall.a11y.lesson.open"))
         case let .taken(_, onAttempt):

@@ -395,9 +395,8 @@ struct ItemDropPopup: View {
                                     .frame(width: normalize(4), height: normalize(4))
                             }
                             Text("\(sahip.sahipOlunan)/\(sahip.toplam)")
-                                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                                 .foregroundStyle(sahip.accent.opacity(0.55))
-                                .tracking(1.5)
+                                .rdlYazi(.satir)
                                 .padding(.leading, normalizeWidth(2))
                         }
                         .opacity(textOpacity)
@@ -433,9 +432,8 @@ struct ItemDropPopup: View {
                             Text(AppLocale.t("drop.owned.bridge"))
                         }
                     }
-                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .rdlYazi(.eylem)
                         .foregroundStyle(.colorTextDark.opacity(0.35))
-                        .tracking(2)
                         .opacity(textOpacity)
 
                 }

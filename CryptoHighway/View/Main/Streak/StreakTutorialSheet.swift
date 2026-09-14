@@ -164,9 +164,8 @@ struct StreakTutorialSheet: View {
                     .fill(Color.brandCyan)
                     .frame(width: normalize(6), height: normalize(6))
                 Text(AppLocale.t("streak.tut.eyebrow"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan)
-                    .tracking(2)
+                    .rdlYazi(.bolum)
             }
 
             Text(AppLocale.t("streak.tut.title"))
@@ -208,10 +207,13 @@ struct StreakTutorialSheet: View {
 
     private func section(title: String, bullets: [(Marker, String)]) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            Text(title)   // .uppercased() YOK: Swift "i"yi "I" yapar, "İ" yapmaz
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+            // ⚠ Bu satırda `.uppercased()` YOKTU ve sebebi buraya YAZILMIŞTI:
+            //   *"Swift 'i'yi 'I' yapar, 'İ' yapmaz"*. Kusur BİLİNİYORDU ama
+            //   tek yerde çözülmüştü — 15 başka saha aynı hatayı yapıyordu.
+            //   Artık kural rolde: `.bolum` yerele duyarlı büyütür.
+            Text(title)
+                .rdlYazi(.bolum)
                 .foregroundStyle(.colorTextDark.opacity(0.5))
-                .tracking(2)
 
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 ForEach(bullets.indices, id: \.self) { idx in

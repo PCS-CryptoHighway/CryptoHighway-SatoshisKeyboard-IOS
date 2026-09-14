@@ -74,8 +74,14 @@ KISALTANLAR = [
 
 # Üç parçalı gramer — her parçanın ölçülebilir imzası.
 GRAMER = [
-    ("eyebrow (mono · black · tracking)",
-     [r"design:\s*\.monospaced", r"weight:\s*\.black", r"\.tracking\("]),
+    # ⚠ EYEBROW GRAMERİ ARTIK TEK BİR ROLDE (2026-09-14): `.rdlYazi(.bolum)`
+    #   mono + black + tracking + yerele duyarlı BÜYÜK HARF'i birlikte verir.
+    #   Üç ayrı imzayı aramak, grameri ELLE kuran kartı ödüllendirip
+    #   ROLÜ kullananı cezalandırırdı — sözleşmenin tersi.
+    ("eyebrow (mono · black · tracking — ya da `.rdlYazi` rolü)",
+     [r"design:\s*\.monospaced|\.rdlYazi\(",
+      r"weight:\s*\.black|\.rdlYazi\(",
+      r"\.tracking\(|\.rdlYazi\("]),
     ("kahraman datum (mono · bold)",
      [r"design:\s*\.monospaced", r"weight:\s*\.bold"]),
     ("açıklama (Inter · light)",

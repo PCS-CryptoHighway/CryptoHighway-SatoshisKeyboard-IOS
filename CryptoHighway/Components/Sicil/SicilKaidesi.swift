@@ -72,8 +72,7 @@ struct SicilKaidesi: View {
                 .foregroundStyle(.colorTextMutedDark2)
 
             Text(SicilMetin.t(hat.adKey))
-                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .foregroundStyle(.colorTextDark)
 
             Spacer(minLength: 0)
@@ -130,8 +129,7 @@ struct SicilKaidesi: View {
                     .foregroundStyle(Color.brandGold.opacity(0.75))
 
                 Text(SicilMetin.t(hat.bosBaslikKey))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1.5)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(.colorTextDark)
             }
 
@@ -152,8 +150,7 @@ struct SicilKaidesi: View {
                 kapiyaGit()
             } label: {
                 Text(SicilMetin.t(hat.kapiKey))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(Color.brand)
                     .padding(.horizontal, normalizeWidth(12))
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -224,8 +221,7 @@ struct SicilKaidesi: View {
 
             if satir.yaldizli {
                 Text(SicilMetin.t("sicil.gild.title"))
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(Color.brandGold)
                     .padding(.horizontal, normalizeWidth(6))
                     .padding(.vertical, normalizeHeight(2))

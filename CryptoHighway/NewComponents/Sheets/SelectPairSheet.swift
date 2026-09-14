@@ -256,9 +256,8 @@ struct ShowcaseHeroCard: View {
     var body: some View {
         VStack(spacing: normalizeHeight(8)) {
             Text(AppLocale.t("pair.showcase.today"))
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(accent.opacity(0.85))
-                .tracking(2)
+                .rdlYazi(.satir)
 
             ItemIcon(
                 itemCode: pair.baseItemCode,

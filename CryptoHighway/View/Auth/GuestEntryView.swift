@@ -37,9 +37,8 @@ struct GuestEntryView: View {
                 BrandGateMark(size: normalizeWidth(96))
 
                 Text(AppLocale.t("auth.guest.passage"))
-                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                     .padding(.top, normalizeHeight(24))
 
                 Text(LocalizedStringKey("guest.entry.title"))

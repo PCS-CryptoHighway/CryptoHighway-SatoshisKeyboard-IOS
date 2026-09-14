@@ -93,7 +93,18 @@ BLOK_YORUM = re.compile(r"/\*[\s\S]*?\*/")
 SATIR_YORUM = re.compile(r"(^|[^:])//[^\n]*")
 
 # 🔴 MANDAL — ölçüldü 2026-09-15, 715 dosya. Yedisi de başlıkta sınıflı.
-TABAN = 6
+#
+# ⚠ 6 → 8 (2026-09-14) — VE BU BİR GEVŞETME DEĞİL, BİR KÖRLÜK KAPANIŞI:
+#   İki saha `Text(set.rawValue.uppercased())` ve
+#   `Text(line.rawValue.uppercased())` biçimindeydi; bu nöbet
+#   `Text(<ifade>.rawValue)` ararken sondaki `.uppercased()` zincirini
+#   EŞLEŞTİREMİYORDU, yani iki ham kimlik ekranda BAŞTAN BERİ vardı ve
+#   sayıma GİRMİYORDU. Rol dili turunda `.uppercased()` söküldü (yerele
+#   duyarsızdı) ve ikisi görünür oldu.
+#   ⇒ Nüfus ARTMADI, GÖRÜNÜRLÜK arttı. Mandalı 6'da tutmak, var olan bir
+#     borcu "yok" saymak olurdu. İkisi de mevcut kabul sınıfıyla aynı:
+#     bir kimlik hattı/set adı (BUSHIDO · TEMPEST) zaten oyuncu metnidir.
+TABAN = 8
 
 MAKINE = (r"(?:itemCode|code|key|id|uuid|slug|type|kind|status|state"
           r"|enumName|rawValue|identifier)")

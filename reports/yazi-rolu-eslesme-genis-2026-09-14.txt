@@ -1,0 +1,394 @@
+═══ ROL SÜPÜRGESİ · GENİŞ ═══  385 saha · 127 dosya
+   rol   : satir 171 · bolum 170 · mantra 31 · eylem 12 · ad 1
+   sebep : metin:ALLCAPS 126 · punto 107 · ad 69 · literal:ALLCAPS 40 · metin:cümle 26 · punto+büyükharf-söküldü 10 · metin:ALLCAPS+büyükharf-söküldü 5 · literal:cümle 2
+   🔴 `.uppercased()` sökülen saha: 15 (Türkçe'de i→I üretiyordu)
+   EN sözlüğü: 3607 anahtar okundu
+
+ad                     ad      ← mono(11, black) tr1    View/Main/LeaderBoard/LeaderBoard.swift  String(format: AppLocale.t("lfa.rank.passed.
+ad                     bolum   ← mono(10, black) tr1.5  Components/Sefer/SeferView.swift         sefer.returned.title
+ad                     bolum   ← mono(10, black) tr1.5  Components/Sicil/SicilDetaySheet.swift   sicil.gild.title
+ad                     bolum   ← mono(10, black) tr2    /Auth/ForgotPassword/ResetPassword.swift auth.reset.tips.title
+ad                     bolum   ← mono(10, black) tr2    /Profile/ProfileSubViews/UserStats.swift stats.sealed.title
+ad                     bolum   ← mono(10, black) tr2    View/Auth/LinkAccountSheet.swift         auth.link.title
+ad                     bolum   ← mono(10, black) tr2    View/Main/Game/CryptoEquipmentView.swift equip.slots.title
+ad                     bolum   ← mono(10, black) tr2    View/Main/HighwayPassView.swift          pass.title
+ad                     bolum   ← mono(10, black) tr2    View/Main/LiveEventCalendarView.swift    event.calendar.title
+ad                     bolum   ← mono(10, black) tr2    View/Main/OrderHubView.swift             orders.convergence.title
+ad                     bolum   ← mono(10, black) tr2    View/Main/Streak/StreakHubView.swift     road.break.title
+ad                     bolum   ← mono(10, black) tr2    View/Main/Streak/StreakHubView.swift     streak.drop.title
+ad                     bolum   ← mono(10, black) tr2    ile/ProfileSubViews/NameColorSheet.swift namecolor.title
+ad                     bolum   ← mono(10, black) tr2    nts/Settings/MarketingConsentSheet.swift consent.marketing.title
+ad                     bolum   ← mono(10, black) tr2    omponents/Common/IdentityLinesRail.swift identity.rail.title
+ad                     bolum   ← mono(10, black) tr2    onents/Settings/UpdatePasswordView.swift settings.password.tips.title
+ad                     bolum   ← mono(10, black) tr3    /DailyChallenge/DailyChallengeView.swift daily.op.title
+ad                     bolum   ← mono(10, black) tr3    mponents/Animations/PackRevealHost.swift packreveal.header.delivered
+ad                     bolum   ← mono(10, black) tr3    onents/Identity/IdentityRevealHost.swift identity.reveal.title
+ad                     bolum   ← mono(10, black) tr3    s/Identity/DoctrineInvestitureHost.swift identity.investiture.title
+ad                     bolum   ← mono(11, black) tr2    View/Main/Games/GamesHubView.swift       games.hub.title
+ad                     bolum   ← mono(11, black) tr2    View/Main/Streak/StreakHubView.swift     streak.how.title
+ad                     bolum   ← mono(11, black) tr3    View/Main/Forge/FullPathCostView.swift   forge.fullPath.title
+ad                     bolum   ← mono(11, black) tr3    View/Main/Forge/QuantumForgeView.swift   forge.quantum.title
+ad                     bolum   ← mono(11, black) tr3    View/Main/Game/LFAGame.swift             lfa.equipment.title
+ad                     bolum   ← mono(11, black) tr3    View/Main/Purchase/PurchaseScreen.swift  purchase.goldRail.title
+ad                     bolum   ← mono(11, black) tr3    s/DailyReturn/DailyReturnSceneHost.swift daily.header.order
+ad                     bolum   ← mono(8, black) tr1    View/Main/VIP/VIPStatusView.swift        vip.ladder.title
+ad                     bolum   ← mono(8, black) tr2    onents/Identity/IdentityLadderRail.swift identity.ladder.header
+ad                     bolum   ← mono(8, semibold) tr1.5  View/Main/LeaderBoard/LeaderBoard.swift  leaderboard.rewards.title
+ad                     bolum   ← mono(9, black) tr1    Components/Sicil/SicilKaidesi.swift      sicil.gild.title
+ad                     bolum   ← mono(9, black) tr2    ProfileSubViews/ShowcaseManagement.swift cosmetic.receipt.title
+ad                     bolum   ← mono(9, black) tr2    ProfileSubViews/ShowcaseManagement.swift showcase.slot.buy.title
+ad                     bolum   ← mono(9, black) tr2    View/Main/HighwayPassView.swift          highway.archive.title
+ad                     bolum   ← mono(9, black) tr2    View/Main/HighwayPassView.swift          season.guest.notice.title
+ad                     bolum   ← mono(9, black) tr2    View/Main/Purchase/PurchaseScreen.swift  purchase.path.title
+ad                     bolum   ← mono(9, black) tr2    ctivity/DailyChallengeActivityCard.swift daily.op.title
+ad                     bolum   ← mono(9, black) tr2    ponents/Animations/DojoHandoffHost.swift handoff.provisions.title
+ad                     bolum   ← mono(9, black) tr3    ions/AchievementCelebrationOverlay.swift achievement.milestone.title
+ad                     eylem   ← mono(10, black) tr2    onents/Identity/IdentityClaimSheet.swift identity.claim.eyebrow
+ad                     eylem   ← mono(10, black) tr2    s/Animations/ForgeAnimationOverlay.swift forge.fail.cta.anvil
+ad                     eylem   ← mono(11, black) tr1    /Activity/CryptoMarketActivityCard.swift activity.market.open
+ad                     eylem   ← mono(11, black) tr1    omponents/Activity/LFAActivityCard.swift activity.lfa.enter
+ad                     eylem   ← mono(11, black) tr1    onents/CryptoMarket/ChartErrorView.swift chart.error.retry
+ad                     eylem   ← mono(11, black) tr1    ts/FounderPeak/FounderPeakCardHost.swift genesis.window.open
+ad                     eylem   ← mono(11, black) tr2    View/Main/Activity/PnlAnalysisView.swift pnl.analysis.cta.terminal
+ad                     eylem   ← mono(11, black) tr2    View/Main/Identity/DojoHomeView.swift    dojo.home.unsworn.cta
+ad                     eylem   ← mono(8, black) tr1    Components/Activity/QuestStripView.swift quest.go
+ad                     eylem   ← mono(9, black) tr1    View/Main/HighwayPassView.swift          season.guest.notice.cta
+ad                     eylem   ← mono(9, black) tr1    mponents/RecordHall/RecordHallView.swift recordhall.lesson.open.since
+ad                     eylem   ← mono(9, black) tr1.5  View/Main/HighwayPassView.swift          highway.archive.open
+ad                     mantra  ← mono(8, bold) tr1    Components/Footing/FootingSerit.swift    footing.mantra.neverStands
+ad                     mantra  ← mono(9, black) tr1.5  /ProfileSubViews/KazanimSiciliView.swift sicil.mantra
+ad                     mantra  ← mono(9, black) tr1.5  Components/Sicil/SicilDetaySheet.swift   sicil.mantra
+ad                     satir   ← mono(10, black) tr3    file/ProfileSubViews/ItemStageView.swift item.relic.record
+ad                     satir   ← mono(10, bold) tr1    View/Main/Forge/QuantumForgeView.swift   forge.label.boostScrolls
+ad                     satir   ← mono(10, bold) tr1    View/Main/Forge/QuantumForgeView.swift   forge.label.cost
+ad                     satir   ← mono(10, bold) tr1    View/Main/Forge/QuantumForgeView.swift   forge.label.material
+ad                     satir   ← mono(10, bold) tr1    View/Main/Forge/QuantumForgeView.swift   forge.label.successRate
+ad                     satir   ← mono(8, black) tr1    NewComponents/Common/WornStateRail.swift dojo.worn.chip.worn
+ad                     satir   ← mono(8, black) tr1    omponents/Activity/LFABadgeSection.swift activity.badge.unlocks
+ad                     satir   ← mono(8, black) tr1.5  NewComponents/Common/WornStateRail.swift dojo.worn.channel
+ad                     satir   ← mono(8, black) tr1.5  View/Main/Game/CryptoEquipmentView.swift equip.current.label
+ad                     satir   ← mono(8, black) tr1.5  onents/LFAGame/LFAItemEquipSection.swift equip.current.label
+ad                     satir   ← mono(8, black) tr1.5  s/LFAGame/CryptoMarketEquipSection.swift equip.current.label
+ad                     satir   ← mono(9, black) tr1    rofile/ProfileSubViews/AccountInfo.swift account.email.unverified.badge
+ad                     satir   ← mono(9, black) tr1.5  View/Main/Streak/StreakHubView.swift     streak.drop.badge.perTap
+ad                     satir   ← mono(9, black) tr1.5  omponents/Activity/LFABadgeSection.swift activity.badge.setBonus
+ad                     satir   ← mono(9, black) tr1.5  omponents/Activity/LFABadgeSection.swift activity.badge.setBonus
+literal:ALLCAPS        bolum   ← mono(10, black) tr1    View/Main/Games/GamesHubView.swift       ENTER
+literal:ALLCAPS        bolum   ← mono(10, black) tr1    View/Main/Games/GamesHubView.swift       ENTER
+literal:ALLCAPS        bolum   ← mono(10, black) tr1    View/Main/Games/GamesHubView.swift       ENTER
+literal:ALLCAPS        bolum   ← mono(10, black) tr1    omponents/Activity/LFAActivityCard.swift ENTER
+literal:ALLCAPS        bolum   ← mono(10, black) tr1    s/Activity/DailyReturnActivityCard.swift READY
+literal:ALLCAPS        bolum   ← mono(10, black) tr2    /Auth/CreateAccount/CreatePassword.swift REFORGE YOUR KEY
+literal:ALLCAPS        bolum   ← mono(10, black) tr2    /Profile/ProfileSubViews/Inventory.swift CATALOG
+literal:ALLCAPS        bolum   ← mono(10, black) tr2    /Profile/ProfileSubViews/Inventory.swift CODEX
+literal:ALLCAPS        bolum   ← mono(10, black) tr2    /Profile/ProfileSubViews/UserStats.swift STATISTICS
+literal:ALLCAPS        bolum   ← mono(10, black) tr2    Main/Profile/ProfileSubViews/Trade.swift TRADE
+literal:ALLCAPS        bolum   ← mono(10, black) tr2    ProfileSubViews/ShowcaseManagement.swift SHOWCASE
+literal:ALLCAPS        bolum   ← mono(10, black) tr2    View/Main/LiveEventDetailView.swift      LEADERBOARD
+literal:ALLCAPS        bolum   ← mono(10, black) tr2    View/Main/LiveEventDetailView.swift      REWARDS
+literal:ALLCAPS        bolum   ← mono(10, black) tr2    View/Main/OrderHubView.swift             YOUR WATCH · THIS WEEK
+literal:ALLCAPS        bolum   ← mono(10, black) tr2    View/Main/Purchase/PurchaseScreen.swift  PREMIUM
+literal:ALLCAPS        bolum   ← mono(10, black) tr2    file/ProfileSubViews/Notifications.swift NOTIFICATIONS
+literal:ALLCAPS        bolum   ← mono(10, black) tr2    rofile/ProfileSubViews/RewardsView.swift REWARDS
+literal:ALLCAPS        bolum   ← mono(10, bold) tr1    View/Main/Forge/QuantumForgeView.swift   P1X
+literal:ALLCAPS        bolum   ← mono(11, black) tr1    yptoMarket/Positions/EmptyListView.swift RE-READ
+literal:ALLCAPS        bolum   ← mono(11, black) tr1.5  ain/Games/FightArena/FightBoutView.swift ONE MORE BOUT
+literal:ALLCAPS        bolum   ← mono(11, black) tr2    ProfileSubViews/SubscriptionStatus.swift PATRON
+literal:ALLCAPS        bolum   ← mono(11, black) tr2    s/CryptoMarket/LeverageLimitMarket.swift KEYBOARD
+literal:ALLCAPS        bolum   ← mono(11, black) tr3    View/Main/Game/CryptoEquipmentView.swift CRYPTO EQUIPMENT
+literal:ALLCAPS        bolum   ← mono(11, bold) tr1    Components/CryptoMarket/OrdersCard.swift RESTING
+literal:ALLCAPS        bolum   ← mono(11, bold) tr2    View/Main/Game/LFALaserView.swift        MANAGE EQUIPMENT
+literal:ALLCAPS        satir   ← mono(8, black) tr1    Components/Activity/QuestStripView.swift DONE
+literal:ALLCAPS        satir   ← mono(8, bold) tr2    View/Main/Game/LFAPlayView.swift         APS
+literal:ALLCAPS        satir   ← mono(8, semibold) tr1    wComponents/Common/TopNavigatorBar.swift STREAK
+literal:ALLCAPS        satir   ← mono(9, black) tr1    /Activity/CryptoMarketActivityCard.swift OPEN
+literal:ALLCAPS        satir   ← mono(9, black) tr1    omponents/Activity/LFAActivityCard.swift READY
+literal:ALLCAPS        satir   ← mono(9, black) tr1.5  View/Main/Game/LFAPlayView.swift         TAP
+literal:ALLCAPS        satir   ← mono(9, black) tr1.5  View/Main/OrderHubView.swift             )) STAND THIS WEEK
+literal:ALLCAPS        satir   ← mono(9, black) tr1.5  ts/LeaderBoard/LeaderBoardListView.swift USERNAME
+literal:ALLCAPS        satir   ← mono(9, black) tr2    /Profile/ProfileSubViews/UserStats.swift ALL-TIME
+literal:ALLCAPS        satir   ← mono(9, black) tr2    Components/Terminal/CaravanSection.swift OFFERS
+literal:ALLCAPS        satir   ← mono(9, black) tr2    file/ProfileSubViews/ItemStageView.swift INSCRIPTION
+literal:ALLCAPS        satir   ← mono(9, black) tr2    file/ProfileSubViews/ItemStageView.swift WORN
+literal:ALLCAPS        satir   ← mono(9, bold) tr2    View/Main/Game/LFALaserView.swift        OFFLINE HOURS
+literal:ALLCAPS        satir   ← mono(9, bold) tr2    View/Main/Game/LFALaserView.swift        P1X EARNED
+literal:ALLCAPS        satir   ← mono(9, bold) tr3    ents/LFAGame/LFAOmegatsuResultHost.swift LASER FOCUS AGAIN
+literal:cümle          mantra  ← mono(10, black) tr1.5  Components/MainTab/SideMenuView.swift    , with:  = , with: 
+literal:cümle          mantra  ← mono(9, black) tr1    nents/Profile/IdentityShowcaseCard.swift  : ZeroLaw.toTarget(MantraVaul =  : ZeroLaw.
+metin:ALLCAPS          bolum   ← mono(10, black) tr1    Components/Sefer/SeferView.swift         sefer.slot.away
+metin:ALLCAPS          bolum   ← mono(10, black) tr1    View/Main/Forge/QuantumForgeView.swift   forge.scroll.openPlans
+metin:ALLCAPS          bolum   ← mono(10, black) tr1    ctivity/DailyChallengeActivityCard.swift daily.ch.rewardScale
+metin:ALLCAPS          bolum   ← mono(10, black) tr1.5  View/Main/VIP/VIPStatusView.swift        vip.perksActive
+metin:ALLCAPS          bolum   ← mono(10, black) tr1.5  ain/Games/FightArena/FightBoutView.swift fight.bout.returnGate
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    /DailyChallenge/DailyChallengeView.swift daily.ch.protocol
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    /DailyChallenge/DailyChallengeView.swift daily.op.progress
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    /Profile/ProfileSubViews/Inventory.swift INVENTORY
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    Components/Activity/QuestStripView.swift activity.quest.dailyOps
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    Components/Activity/QuestStripView.swift activity.quest.dailyOps
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    Main/Achievements/AchievementsView.swift ach.ui.eyebrow
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    ProfileSubViews/SubscriptionStatus.swift subs.upgrade.eyebrow
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Auth/CreateAccount/StartView.swift  auth.start.welcome
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Auth/GuestEntryView.swift           auth.guest.passage
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Auth/SignIn/SignIn.swift            auth.signin.gateOpening
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Auth/VerifyEmail.swift              auth.verify.codeOnWay
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Disclaimer/DisclaimerModal.swift    CRYPTOHIGHWAY
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Main/Activity/PnlAnalysisView.swift pnl.window.allTime
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Main/Games/GamesHubView.swift       games.hub.clash
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Main/Games/GamesHubView.swift       games.hub.fightArena
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Main/Games/GamesHubView.swift       games.hub.rift
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Main/HighwayPassView.swift          pass.earnHxp
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Main/HighwayPassView.swift          pass.nextMilestone
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Main/History/HistoryView.swift      history.marketplace
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Main/LiveEventDetailView.swift      event.detail.packTitle
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Main/OrderHubView.swift             orders.crestHall
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Main/Streak/StreakHubView.swift     streak.hub.protocol
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Main/VIP/VIPStatusView.swift        vip.card.maxTier
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Onboarding/Onboarding.swift         onboarding.forge.eyebrow
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Onboarding/Onboarding.swift         onboarding.s1.eyebrow
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Onboarding/Onboarding.swift         onboarding.s2.eyebrow
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    View/Onboarding/Onboarding.swift         onboarding.s3.eyebrow
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    ain/Games/FightArena/FightBoutView.swift fight.bout.judging
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    ain/Profile/ProfileSubViews/Wallet.swift wallet.eyebrow
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    ew/Main/Streak/StreakTutorialSheet.swift streak.tut.eyebrow
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    iew/Main/History/HistoryDetailView.swift history.tradeDetail
+metin:ALLCAPS          bolum   ← mono(10, black) tr2    w/Auth/CreateAccount/CreateAccount.swift auth.create.join
+metin:ALLCAPS          bolum   ← mono(10, black) tr3    View/Main/Forge/FullPathCostView.swift   forge.fullPath.total
+metin:ALLCAPS          bolum   ← mono(10, black) tr3    View/Onboarding/Onboarding.swift         onboarding.s4.eyebrow
+metin:ALLCAPS          bolum   ← mono(10, black) tr3    ain/Profile/ProfileSubViews/Wallet.swift wallet.milestone.new
+metin:ALLCAPS          bolum   ← mono(10, black) tr3    ents/LFAGame/LFAOmegatsuResultHost.swift lfa.omegatsu.eyebrow
+metin:ALLCAPS          bolum   ← mono(10, bold) tr1    Components/Silkroad/BuyItemSheet.swift   merchant.buy.cosmeticOnly
+metin:ALLCAPS          bolum   ← mono(10, bold) tr2    onents/Identity/IdentityRevealHost.swift identity.reveal.notNow
+metin:ALLCAPS          bolum   ← mono(11, black) tr1    /DailyChallenge/DailyChallengeView.swift UTC
+metin:ALLCAPS          bolum   ← mono(11, black) tr1    View/Main/Purchase/PurchaseScreen.swift  purchase.reread
+metin:ALLCAPS          bolum   ← mono(11, black) tr1.5  Components/Terminal/CaravanSection.swift caravan.premium.manage
+metin:ALLCAPS          bolum   ← mono(11, black) tr1.5  Games/FightArena/StanceChamberView.swift fight.stance.take
+metin:ALLCAPS          bolum   ← mono(11, black) tr1.5  View/Main/Terminal/NewTerminalView.swift trade.success.toCaravan
+metin:ALLCAPS          bolum   ← mono(11, black) tr1.5  ain/Games/FightArena/FightBoutView.swift fight.bout.resendTape
+metin:ALLCAPS          bolum   ← mono(11, black) tr1.5  ents/DojoReturn/DojoReturnCardHost.swift dojo.return.waits
+metin:ALLCAPS          bolum   ← mono(11, black) tr1.5  nents/Profile/IdentityShowcaseCard.swift profile.identity.dojoTitle
+metin:ALLCAPS          bolum   ← mono(11, black) tr2    /Purchase/SubscriptionCompareStrip.swift purchase.subs.compare
+metin:ALLCAPS          bolum   ← mono(11, black) tr2    View/Main/Game/LFATutorialView.swift     lfa.tutorial.universe
+metin:ALLCAPS          bolum   ← mono(11, black) tr3    Components/Terminal/CaravanSection.swift caravan.premium.active
+metin:ALLCAPS          bolum   ← mono(11, black) tr3    View/Main/Activity/ActivityView.swift    identity.hail.held
+metin:ALLCAPS          bolum   ← mono(11, black) tr3    View/Main/Game/LFAPlayView.swift         lfa.dojo.ritualTitle
+metin:ALLCAPS          bolum   ← mono(11, semibold) tr0.5  Components/Silkroad/BuyItemSheet.swift   merchant.purse.line
+metin:ALLCAPS          bolum   ← mono(11, semibold) tr0.5  Settings/NotificationsSettingsView.swift settings.notif.saved
+metin:ALLCAPS          satir   ← mono(8, black) tr1    Components/MainTab/SideMenuView.swift    SEALED
+metin:ALLCAPS          satir   ← mono(8, black) tr1    View/Main/Game/LFATutorialView.swift     lfa.ladder.yourPeak
+metin:ALLCAPS          satir   ← mono(8, black) tr1    View/Main/Games/GamesHubView.swift       games.hub.inForging
+metin:ALLCAPS          satir   ← mono(8, black) tr1    View/Main/LiveEventDetailView.swift      event.detail.yourRank
+metin:ALLCAPS          satir   ← mono(8, black) tr1    View/Main/LiveEventDetailView.swift      event.detail.yourScore
+metin:ALLCAPS          satir   ← mono(8, black) tr1    View/Main/OrderHubView.swift             orders.hub.closesIn
+metin:ALLCAPS          satir   ← mono(8, black) tr1    View/Main/OrderHubView.swift             orders.yourContribution
+metin:ALLCAPS          satir   ← mono(8, black) tr1    View/Main/OrderHubView.swift             orders.yourRank
+metin:ALLCAPS          satir   ← mono(8, black) tr1    View/Main/Purchase/PurchaseScreen.swift  purchase.gold.bestRate
+metin:ALLCAPS          satir   ← mono(8, black) tr1    View/Main/VIP/VIPStatusView.swift        vip.card.carvedLifetime
+metin:ALLCAPS          satir   ← mono(8, black) tr1    ents/Terminal/TerminalCashCardInfo.swift terminal.price.lastKnown
+metin:ALLCAPS          satir   ← mono(8, black) tr1.5  Components/Silkroad/OpenMerchant.swift   merchant.ledger.listing
+metin:ALLCAPS          satir   ← mono(8, black) tr1.5  View/Main/Purchase/PurchaseScreen.swift  purchase.card.nextAscension
+metin:ALLCAPS          satir   ← mono(8, black) tr1.5  View/Main/Purchase/PurchaseScreen.swift  purchase.orders.notAlone
+metin:ALLCAPS          satir   ← mono(8, black) tr1.5  View/Main/VIP/VIPStatusView.swift        vip.ladder.here
+metin:ALLCAPS          satir   ← mono(8, black) tr2    /DailyChallenge/DailyChallengeView.swift MODIFIER
+metin:ALLCAPS          satir   ← mono(8, black) tr2    Components/CryptoMarket/TradesCard.swift trade.ledger.remembers
+metin:ALLCAPS          satir   ← mono(8, black) tr2    View/Main/VIP/VIPStatusView.swift        vip.throne
+metin:ALLCAPS          satir   ← mono(8, black) tr2    omponents/Activity/LFAActivityCard.swift activity.lfa.protocol
+metin:ALLCAPS          satir   ← mono(8, black) tr3    ponents/Activity/CharacterHeroCard.swift activity.hero.chronicle
+metin:ALLCAPS          satir   ← mono(9, black) tr1    /Activity/CryptoMarketActivityCard.swift activity.market.gameplayOnly
+metin:ALLCAPS          satir   ← mono(9, black) tr1    Components/Activity/QuestStripView.swift activity.quest.cleared
+metin:ALLCAPS          satir   ← mono(9, black) tr1    Main/Games/FightArena/DojoGateView.swift fight.gate.stanceChamber
+metin:ALLCAPS          satir   ← mono(9, black) tr1    ctivity/DailyChallengeActivityCard.swift UTC
+metin:ALLCAPS          satir   ← mono(9, black) tr1    mponents/RecordHall/RecordHallView.swift recordhall.file.none
+metin:ALLCAPS          satir   ← mono(9, black) tr1    omponents/Activity/LFAActivityCard.swift activity.lfa.focusLoop
+metin:ALLCAPS          satir   ← mono(9, black) tr1    omponents/Common/IdentityLinesRail.swift identity.rail.explore
+metin:ALLCAPS          satir   ← mono(9, black) tr1    ts/FounderPeak/FounderPeakCardHost.swift founder.peak.roadWalked
+metin:ALLCAPS          satir   ← mono(9, black) tr1.5  /DailyChallenge/DailyChallengeView.swift daily.ch.targetChain
+metin:ALLCAPS          satir   ← mono(9, black) tr1.5  /Profile/ProfileSubViews/UserStats.swift RANK
+metin:ALLCAPS          satir   ← mono(9, black) tr1.5  /Profile/ProfileSubViews/UserStats.swift SCORE
+metin:ALLCAPS          satir   ← mono(9, black) tr1.5  Components/Tally/TallySeridi.swift       tally.pending.one
+metin:ALLCAPS          satir   ← mono(9, black) tr1.5  Main/Games/FightArena/DojoGateView.swift fight.gate.kataLadder
+metin:ALLCAPS          satir   ← mono(9, black) tr1.5  Main/Games/FightArena/DojoGateView.swift fight.gate.rewardSlots
+metin:ALLCAPS          satir   ← mono(9, black) tr1.5  Main/Games/FightArena/DojoGateView.swift fight.gate.rewardTable
+metin:ALLCAPS          satir   ← mono(9, black) tr1.5  NewComponents/Common/WornStateRail.swift dojo.worn.release
+metin:ALLCAPS          satir   ← mono(9, black) tr1.5  View/Main/HighwayPassView.swift          highway.milestone.ready
+metin:ALLCAPS          satir   ← mono(9, black) tr1.5  View/Main/Identity/DojoHomeView.swift    dojo.home.bridge.complete
+metin:ALLCAPS          satir   ← mono(9, black) tr1.5  inal/LongShortSheet/LongShortSheet.swift trade.keyboard.roadTitle
+metin:ALLCAPS          satir   ← mono(9, black) tr1.5  ts/LeaderBoard/LeaderBoardListView.swift RANK
+metin:ALLCAPS          satir   ← mono(9, black) tr1.5  ts/LeaderBoard/LeaderBoardListView.swift SCORE
+metin:ALLCAPS          satir   ← mono(9, black) tr2    /Activity/CryptoMarketActivityCard.swift activity.market.eyebrow
+metin:ALLCAPS          satir   ← mono(9, black) tr2    /DailyChallenge/DailyChallengeView.swift daily.op.nextRotation
+metin:ALLCAPS          satir   ← mono(9, black) tr2    Auth/CreateAccount/AvatarSelection.swift auth.avatar.summoning
+metin:ALLCAPS          satir   ← mono(9, black) tr2    ProfileSubViews/SubscriptionStatus.swift subs.foundingSupporter
+metin:ALLCAPS          satir   ← mono(9, black) tr2    Service/Ads/RewardedAdsRail.swift        ads.rail.freeGold
+metin:ALLCAPS          satir   ← mono(9, black) tr2    View/Main/Forge/QuantumForgeView.swift   forge.primal.max.next
+metin:ALLCAPS          satir   ← mono(9, black) tr2    View/Main/OrderHubView.swift             orders.youAreOneOf
+metin:ALLCAPS          satir   ← mono(9, black) tr2    View/Main/Terminal/CryptoView.swift      pro.closeAll.heldTitle
+metin:ALLCAPS          satir   ← mono(9, black) tr2    View/Main/VIP/VIPStatusView.swift        vip.card.membership
+metin:ALLCAPS          satir   ← mono(9, black) tr2    ain/Profile/ProfileSubViews/Wallet.swift pro.closeAll.heldTitle
+metin:ALLCAPS          satir   ← mono(9, black) tr2    omponents/Activity/LFAActivityCard.swift activity.lfa.protocol
+metin:ALLCAPS          satir   ← mono(9, black) tr2    onents/CryptoMarket/ChartErrorView.swift chart.error.signalLost
+metin:ALLCAPS          satir   ← mono(9, black) tr2    ponents/Activity/CharacterHeroCard.swift activity.hero.loadout
+metin:ALLCAPS          satir   ← mono(9, black) tr2    wComponents/Sheets/SelectPairSheet.swift pair.showcase.today
+metin:ALLCAPS          satir   ← mono(9, black) tr3    NewComponents/Common/WornStateRail.swift dojo.worn.eyebrow
+metin:ALLCAPS          satir   ← mono(9, black) tr3    View/Main/Identity/DojoHomeView.swift    dojo.home.eyebrow
+metin:ALLCAPS          satir   ← mono(9, black) tr3    View/Main/Identity/DojoHomeView.swift    dojo.home.lines
+metin:ALLCAPS          satir   ← mono(9, bold) tr0.5  ProfileSubViews/ShowcaseManagement.swift cosmetic.balance
+metin:ALLCAPS          satir   ← mono(9, bold) tr0.5  ProfileSubViews/ShowcaseManagement.swift cosmetic.short
+metin:ALLCAPS          satir   ← mono(9, bold) tr0.5  ile/ProfileSubViews/NameColorSheet.swift cosmetic.balance
+metin:ALLCAPS          satir   ← mono(9, bold) tr0.5  ile/ProfileSubViews/NameColorSheet.swift cosmetic.short
+metin:ALLCAPS          satir   ← mono(9, bold) tr1    /Profile/ProfileSubViews/UserStats.swift stats.sealed.at
+metin:ALLCAPS          satir   ← mono(9, bold) tr1    View/Main/Games/GamesHubView.swift       games.bouts.used
+metin:ALLCAPS          satir   ← mono(9, bold) tr1    View/Main/HighwayPassView.swift          highway.milestone.away
+metin:ALLCAPS          satir   ← mono(9, bold) tr1    wComponents/Common/TopNavigatorBar.swift nav.offline.reconnecting
+metin:ALLCAPS          satir   ← mono(9, bold) tr2    View/Main/Game/LFAPlayView.swift         SCORE
+metin:ALLCAPS          satir   ← mono(9, bold) tr2    s/CryptoMarket/LeverageLimitMarket.swift trade.leverage.equipToTrade
+metin:ALLCAPS+büyükharf-söküldü bolum   ← mono(10, black) tr1.5  View/Main/OrderHubView.swift             orders.hub.live
+metin:ALLCAPS+büyükharf-söküldü bolum   ← mono(11, black) tr0.5  ponents/Activity/OrderPresenceCard.swift orders.youAre
+metin:ALLCAPS+büyükharf-söküldü bolum   ← mono(11, black) tr1    View/Main/OrderHubView.swift             orders.hub.return
+metin:ALLCAPS+büyükharf-söküldü satir   ← mono(9, black) tr1    Games/FightArena/StanceChamberView.swift identity.opensWith
+metin:ALLCAPS+büyükharf-söküldü satir   ← mono(9, bold) tr1.5  View/Main/HighwayPassView.swift          pass.seasonEndsIn
+metin:cümle            mantra  ← mono(10, black) tr1.5  View/Main/Purchase/PurchaseScreen.swift  purchase.subs.wiifm = You get the items, not
+metin:cümle            mantra  ← mono(10, bold) tr0.5  View/Main/Streak/StreakHubView.swift     streak.drop.none = Nothing drops from 98.9% 
+metin:cümle            mantra  ← mono(10, bold) tr1    View/Main/Streak/StreakHubView.swift     road.break.dayOne = Today is day one. Again.
+metin:cümle            mantra  ← mono(10, bold) tr1    ain/Profile/ProfileSubViews/Wallet.swift wallet.barbell.positioning = Real prices. Fa
+metin:cümle            mantra  ← mono(10, bold) tr1    inal/LongShortSheet/LongShortSheet.swift terminal.trial.active = TRIAL ACTIVE · %1$@x
+metin:cümle            mantra  ← mono(10, bold) tr1    mponents/Activity/InstantComboView.swift lfa.card.wiifm = Tap chains. Earn drops.
+metin:cümle            mantra  ← mono(10, semibold) tr0.5  View/Main/Purchase/PurchaseScreen.swift  purchase.economy.contract = P1X is earned in
+metin:cümle            mantra  ← mono(11, black) tr1    View/Main/LeaderBoard/LeaderBoard.swift  lfa.rank.above.line = ABOVE YOU · %1$@ · %2$
+metin:cümle            mantra  ← mono(11, black) tr1    View/Main/LeaderBoard/LeaderBoard.swift  lfa.rank.above.top = YOU HOLD THE TOP · NO O
+metin:cümle            mantra  ← mono(11, black) tr1    View/Main/LeaderBoard/LeaderBoard.swift  lfa.rank.axis.headline = This board cannot b
+metin:cümle            mantra  ← mono(8, black) tr1    /Main/Terminal/TerminalCaravanView.swift caravan.zone.originLine = WHAT THE DŌJŌ DROP
+metin:cümle            mantra  ← mono(8, black) tr1    /Profile/ProfileSubViews/Inventory.swift inventory.origin.line = WON IN LFA · OR TRAD
+metin:cümle            mantra  ← mono(8, black) tr1    View/Main/Purchase/PurchaseScreen.swift  purchase.grant.fillsOne = FILLS 1 NEW SLOT I
+metin:cümle            mantra  ← mono(8, black) tr1    View/Main/Purchase/PurchaseScreen.swift  purchase.subs.ownedRenews = YOU OWN THESE — 
+metin:cümle            mantra  ← mono(9, black) tr1    View/Main/Forge/FullPathCostView.swift   forge.fullPath.primalLaw = PRIMAL CANNOT BE 
+metin:cümle            mantra  ← mono(9, black) tr1.5  View/Main/OrderHubView.swift             orders.firstToStand = You hold the watch — t
+metin:cümle            mantra  ← mono(9, bold) tr0.5  ProfileSubViews/ShowcaseManagement.swift cosmetic.receipt.slots = Your showcase now h
+metin:cümle            mantra  ← mono(9, bold) tr0.5  ile/ProfileSubViews/NameColorSheet.swift cosmetic.confirm.color.effect = Your name ca
+metin:cümle            mantra  ← mono(9, bold) tr1    View/Main/LeaderBoard/LeaderBoard.swift  lfa.rank.rival.line = RIVAL · %1$@ · AHEAD O
+metin:cümle            mantra  ← mono(9, bold) tr1    View/Main/LiveEventDetailView.swift      event.detail.boardFirstStands = The board is
+metin:cümle            mantra  ← mono(9, bold) tr1    ain/Games/FightArena/FightBoutView.swift fight.bout.trainingYield = TRAINING YIELD — 
+metin:cümle            mantra  ← mono(9, bold) tr1    inal/LongShortSheet/LongShortSheet.swift trade.trial.failed = THE REFORGE DID NOT ANS
+metin:cümle            mantra  ← mono(9, bold) tr1    onents/Identity/IdentityRevealHost.swift identity.relicsTitle = %d RELICS · TITLE TO 
+metin:cümle            mantra  ← mono(9, bold) tr1    s/Activity/DailyReturnActivityCard.swift activity.dailyReturn.dayYours = Day %d is st
+metin:cümle            mantra  ← mono(9, bold) tr1.5  ents/LFAGame/LFAOmegatsuResultHost.swift lfa.run.notRanked = THIS RUN DID NOT COUNT F
+metin:cümle            mantra  ← mono(9, bold) tr2    onents/Terminal/ReforgeTrialBridge.swift trial.complete.forgePath = TRIAL COMPLETE · 
+punto                  bolum   ← mono(10, black) tr1    Components/Activity/QuestStripView.swift quest.title
+punto                  bolum   ← mono(10, black) tr1    Components/Identity/LineDepthRail.swift  identity.depth.nodes
+punto                  bolum   ← mono(10, black) tr1    Components/Terminal/CaravanSection.swift text
+punto                  bolum   ← mono(10, black) tr1    Components/Terminal/CaravanSection.swift title
+punto                  bolum   ← mono(10, black) tr1    Service/Ads/RewardedAdsRail.swift        placement.title
+punto                  bolum   ← mono(10, black) tr1    View/Main/Game/LFATutorialView.swift     tier.label
+punto                  bolum   ← mono(10, black) tr1    ents/Settings/SettingsSectionTitle.swift LocalizedStringKey(title)
+punto                  bolum   ← mono(10, black) tr1    nents/Activity/LFAEquipmentSection.swift name
+punto                  bolum   ← mono(10, black) tr1    omponents/Common/PulseCollectStrip.swift stripLabel
+punto                  bolum   ← mono(10, black) tr1    onents/Identity/IdentityClaimSheet.swift verbatim: " · \(renameCostText)")
+punto                  bolum   ← mono(10, black) tr1    onents/Identity/IdentityLadderRail.swift AppLocale.t(basamak.basligiAnahtari)
+punto                  bolum   ← mono(10, black) tr1    ts/LeaderBoard/LeaderBoardListView.swift baslik
+punto                  bolum   ← mono(10, black) tr2    View/Auth/ThresholdBackdrop.swift        gate.rawValue
+punto                  bolum   ← mono(10, black) tr2    View/Main/LiveEventCalendarView.swift    title
+punto                  bolum   ← mono(10, bold) tr1    View/Main/Forge/QuantumForgeView.swift   "REFINE FIRE (RefineMaster)"
+punto                  bolum   ← mono(10, bold) tr1    View/Main/HighwayPassView.swift          season.endsAt)
+punto                  bolum   ← mono(10, bold) tr1    View/Main/LiveEventDetailView.swift      headerTiming(detail)
+punto                  bolum   ← mono(10, bold) tr1    ents/LFAGame/LFAOmegatsuResultHost.swift lfa.chainNumber
+punto                  bolum   ← mono(10, bold) tr1    s/DailyReturn/DailyReturnSceneHost.swift best > 0 ? "BEST \(best)" : "BEST \(ZeroLaw.
+punto                  bolum   ← mono(10, heavy) tr0.5  s/Identity/DoctrineInvestitureHost.swift journey
+punto                  bolum   ← mono(10, heavy) tr3    ents/DojoReturn/DojoReturnCardHost.swift worn.title
+punto                  bolum   ← mono(11, black) tr1    Components/Sicil/SicilDetaySheet.swift   SicilMetin.t(satir.hat.kapiKey)
+punto                  bolum   ← mono(11, black) tr1    Components/Sicil/SicilKaidesi.swift      SicilMetin.t(hat.kapiKey)
+punto                  bolum   ← mono(11, black) tr1    NewComponents/Common/WornStateRail.swift verbatim: set.dunyaAdi
+punto                  bolum   ← mono(11, black) tr1    View/Main/LiveEventDetailView.swift      text
+punto                  bolum   ← mono(11, black) tr1    View/Main/OrderHubView.swift             headline
+punto                  bolum   ← mono(11, black) tr1    mations/OrderContributionToastHost.swift "ORDER +\(pending)"
+punto                  bolum   ← mono(11, black) tr1    nts/Profile/AchievementsTeaserCard.swift vm.totalUnlocked > 0
+                       
+punto                  bolum   ← mono(11, black) tr1    onents/Market/MarketBottomControls.swift trade.keyboard.equip
+punto                  bolum   ← mono(11, black) tr1.5  Components/Sicil/SicilKaidesi.swift      SicilMetin.t(hat.bosBaslikKey)
+punto                  bolum   ← mono(11, black) tr1.5  ProfileSubViews/SubscriptionStatus.swift "[\(order.title)]"
+punto                  bolum   ← mono(11, black) tr1.5  file/ProfileSubViews/ItemStageView.swift title
+punto                  bolum   ← mono(11, black) tr2    Components/Sicil/SicilKaidesi.swift      SicilMetin.t(hat.adKey)
+punto                  bolum   ← mono(11, black) tr2    View/Main/Activity/ActivityView.swift    title
+punto                  bolum   ← mono(11, black) tr3    ain/Games/FightArena/FightBoutView.swift comboBanner
+punto                  bolum   ← mono(11, black) tr3    ents/LFAGame/LFAOmegatsuResultHost.swift chainTitle
+punto                  bolum   ← mono(11, black) tr3    ions/AchievementCelebrationOverlay.swift payload.headerLabel
+punto                  bolum   ← mono(11, black) tr3    onents/Welcome/WelcomeCarouselHost.swift eyebrow
+punto                  bolum   ← mono(11, bold) tr1    s/CryptoMarket/LeverageLimitMarket.swift "+\(level)"
+punto                  bolum   ← mono(11, bold) tr1.5  View/Main/Forge/QuantumForgeView.swift   forge.fullPathCost
+punto                  bolum   ← mono(11, bold) tr1.5  View/Main/Forge/QuantumForgeView.swift   forge.link.howItWorks
+punto                  bolum   ← mono(11, semibold) tr1    ents/LFAGame/LFAOmegatsuResultHost.swift verbatim: TrueMind.standArc(
+               
+punto                  satir   ← mono(8, black) tr0.5  View/Main/LiveEventCalendarView.swift    "ENTERED\(event.hasScore && event.score > 0 
+punto                  satir   ← mono(8, black) tr0.5  View/Main/OrderHubView.swift             S
+punto                  satir   ← mono(8, black) tr0.5  View/Main/OrderHubView.swift             closes
+punto                  satir   ← mono(8, black) tr0.5  nts/Terminal/FounderCountdownLabel.swift remaining))
+punto                  satir   ← mono(8, black) tr1    /Profile/ProfileSubViews/Inventory.swift S
+punto                  satir   ← mono(8, black) tr1    /Profile/ProfileSubViews/Inventory.swift set.title
+punto                  satir   ← mono(8, black) tr1    Main/Achievements/AchievementsView.swift ach.ui.unlockedMark
+punto                  satir   ← mono(8, black) tr1    NewComponents/Common/WornStateRail.swift AppLocale.t(rutbeAnahtari(d.rutbe))
+punto                  satir   ← mono(8, black) tr1    View/Main/LiveEventCalendarView.swift    text
+punto                  satir   ← mono(8, black) tr1    ain/Games/FightArena/FightBoutView.swift label
+punto                  satir   ← mono(8, black) tr1    ewComponents/Crypto/ProActionPanel.swift LocalizedStringKey(sub)
+punto                  satir   ← mono(8, black) tr1    nents/Profile/IdentityShowcaseCard.swift set.title
+punto                  satir   ← mono(8, black) tr1    ponents/Activity/CharacterHeroCard.swift unit
+punto                  satir   ← mono(8, black) tr1.5  View/Main/Game/LFAPlayView.swift         text
+punto                  satir   ← mono(8, black) tr1.5  View/Main/VIP/VIPStatusView.swift        vip.court.rank
+punto                  satir   ← mono(8, black) tr1.5  file/ProfileSubViews/ItemStageView.swift label
+punto                  satir   ← mono(8, black) tr1.5  mponents/Activity/InstantComboView.swift "◆ \(lineDisplayName(line))"
+punto                  satir   ← mono(8, black) tr1.5  onents/Inventory/InventoryPageItem.swift info.stageTag
+punto                  satir   ← mono(8, black) tr1.5  rofile/ProfileSubViews/RewardsView.swift label
+punto                  satir   ← mono(8, black) tr1.5  s/DailyReturn/DailyReturnSceneHost.swift model.sub
+punto                  satir   ← mono(8, black) tr2    ponents/Activity/CharacterHeroCard.swift masteryRecord
+punto                  satir   ← mono(8, bold) tr0.5  Components/Inventory/KokenKapisi.swift   satir
+punto                  satir   ← mono(8, bold) tr0.5  Components/Terminal/CaravanSection.swift anchorLine
+punto                  satir   ← mono(8, bold) tr0.5  View/Main/LiveEventDetailView.swift      event.detail.packLimited
+punto                  satir   ← mono(8, bold) tr1    onents/Inventory/InventoryPageItem.swift (info.displayLevel ?? 0) > 0
+               
+punto                  satir   ← mono(8, bold) tr1    ponents/Activity/CharacterHeroCard.swift deed.label
+punto                  satir   ← mono(8, bold) tr1.5  file/ProfileSubViews/ItemStageView.swift item.itemCode
+punto                  satir   ← mono(8, bold) tr1.5  omponents/Animations/ItemDropPopup.swift "\(sahip.sahipOlunan)/\(sahip.toplam)"
+punto                  satir   ← mono(8, bold) tr2    View/Main/Streak/StreakHubView.swift     label
+punto                  satir   ← mono(8, heavy) tr1    Components/Terminal/CaravanSection.swift "  ·  \(ledgerLine)").foregroundColor(worn.a
+punto                  satir   ← mono(9, black) tr0.5  /Purchase/SubscriptionCompareStrip.swift name
+punto                  satir   ← mono(9, black) tr1    Components/Activity/QuestStripView.swift quest.claimGold
+punto                  satir   ← mono(9, black) tr1    View/Main/Forge/QuantumForgeView.swift   taslak.statLabel
+punto                  satir   ← mono(9, black) tr1    View/Main/Purchase/PurchaseScreen.swift  ribbon
+punto                  satir   ← mono(9, black) tr1    inal/LongShortSheet/LongShortSheet.swift info.stageTag
+punto                  satir   ← mono(9, black) tr1    omponents/Common/IdentityLinesRail.swift set.title
+punto                  satir   ← mono(9, black) tr1    s/Identity/DoctrineInvestitureHost.swift line.title
+punto                  satir   ← mono(9, black) tr1.5  Components/MainTab/SideMenuView.swift    status.text
+punto                  satir   ← mono(9, black) tr1.5  Components/Sicil/SicilDetaySheet.swift   etiket
+punto                  satir   ← mono(9, black) tr1.5  View/Main/HighwayPassView.swift          highway.milestone.tier
+punto                  satir   ← mono(9, black) tr1.5  ain/Games/FightArena/FightBoutView.swift fight.bout.bestChain
+punto                  satir   ← mono(9, black) tr1.5  file/ProfileSubViews/ItemStageView.swift text
+punto                  satir   ← mono(9, black) tr1.5  s/Animations/PurchaseAscensionHost.swift witness.text
+punto                  satir   ← mono(9, black) tr2    /Profile/ProfileSubViews/Inventory.swift tierHeading(section.tier)
+punto                  satir   ← mono(9, black) tr2    Games/FightArena/StanceChamberView.swift focused.styleSignature
+punto                  satir   ← mono(9, black) tr2    NewComponents/Settings/UserCard.swift    worn.title
+punto                  satir   ← mono(9, black) tr2    ents/LFAGame/LFAOmegatsuResultHost.swift heatBand
+punto                  satir   ← mono(9, black) tr2    ewComponents/Settings/UpgradeBadge.swift worn.title
+punto                  satir   ← mono(9, black) tr2    mponents/LFAGame/LFAPairSelectCard.swift AppLocale.t(groupKey)
+punto                  satir   ← mono(9, black) tr2    omponents/Tutorial/CoachmarkEngine.swift "\(coachmark.stepIndex + 1)/\(coachmark.step
+punto                  satir   ← mono(9, black) tr2    yptoMarket/Positions/EmptyListView.swift worn.title
+punto                  satir   ← mono(9, black) tr3    ponents/Activity/CharacterHeroCard.swift rankEyebrow
+punto                  satir   ← mono(9, bold) tr0.5  View/Main/Purchase/PurchaseScreen.swift  vanguardLine(leader: leader, order: me.order
+punto                  satir   ← mono(9, bold) tr0.5  omponents/Common/IdentityLinesRail.swift identity.collected
+punto                  satir   ← mono(9, bold) tr1    Main/Games/FightArena/DojoGateView.swift ZeroLaw.unmarked
+punto                  satir   ← mono(9, bold) tr1    Main/Games/FightArena/DojoGateView.swift stance.styleSignature
+punto                  satir   ← mono(9, bold) tr1    ain/Games/FightArena/FightBoutView.swift fight.bout.slotYield
+punto                  satir   ← mono(9, bold) tr1    s/Animations/ForgeAnimationOverlay.swift verbatim: " · \(Int(result.effectiveChance.r
+punto                  satir   ← mono(9, bold) tr1    wComponents/Common/TopNavigatorBar.swift nav.onlineSynced
+punto                  satir   ← mono(9, bold) tr1.5  View/Main/HighwayPassView.swift          line
+punto                  satir   ← mono(9, bold) tr1.5  ents/DojoReturn/DojoReturnCardHost.swift dojo.return.daysAway
+punto                  satir   ← mono(9, bold) tr2    View/Main/Streak/StreakHubView.swift     label
+punto                  satir   ← mono(9, bold) tr2    ents/Terminal/MarketProvenanceLine.swift text
+punto                  satir   ← mono(9, heavy) tr0.5  ts/FounderPeak/FounderPeakCardHost.swift "  ·  \(record)").foregroundColor(worn.accen
+punto                  satir   ← mono(9, heavy) tr3    omponents/Common/ReaderLoadingView.swift note
+punto+büyükharf-söküldü bolum   ← mono(10, black) tr1    View/Main/VIP/VIPStatusView.swift        verbatim: t.name.uppercased()
+punto+büyükharf-söküldü bolum   ← mono(10, black) tr2    /Profile/ProfileSubViews/UserStats.swift title.uppercased()
+punto+büyükharf-söküldü bolum   ← mono(10, bold) tr1    View/Main/Streak/StreakHubView.swift     tier.name.uppercased()
+punto+büyükharf-söküldü bolum   ← mono(11, black) tr0.5  View/Main/OrderHubView.swift             people(o.order).uppercased()
+punto+büyükharf-söküldü satir   ← mono(8, black) tr1    ile/ProfileSubViews/NameColorSheet.swift verbatim: anahtar.uppercased()
+punto+büyükharf-söküldü satir   ← mono(8, semibold) tr1    wComponents/Common/TopNavigatorBar.swift label.uppercased()
+punto+büyükharf-söküldü satir   ← mono(9, black) tr1    /DailyChallenge/DailyChallengeView.swift gun.uppercased()
+punto+büyükharf-söküldü satir   ← mono(9, black) tr1.5  /Profile/ProfileSubViews/Inventory.swift set.rawValue.uppercased()
+punto+büyükharf-söküldü satir   ← mono(9, black) tr1.5  NewComponents/Activity/PnLInfoCard.swift title.uppercased()
+punto+büyükharf-söküldü satir   ← mono(9, black) tr2    file/ProfileSubViews/ItemStageView.swift line.rawValue.uppercased()

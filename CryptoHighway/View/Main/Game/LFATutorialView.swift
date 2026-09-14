@@ -268,9 +268,8 @@ struct LFATutorialView: View {
         return VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             HStack(spacing: normalizeWidth(8)) {
                 Text(AppLocale.t("lfa.tutorial.universe"))
-                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                 Spacer()
             }
 
@@ -383,14 +382,12 @@ struct LFATutorialView: View {
                             .foregroundStyle(.colorTextDark.opacity(0.45))
                             .frame(width: normalizeWidth(34), alignment: .leading)
                         Text(tier.label)
-                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(tier.glow.opacity(0.9))
-                            .tracking(1)
+                            .rdlYazi(.bolum)
                         if tier == reached {
                             // Zirve çipi: yalnız ulaşılan EN ÜST basamakta.
                             Text(AppLocale.t("lfa.ladder.yourPeak"))
-                                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                                .tracking(1)
+                                .rdlYazi(.satir)
                                 .foregroundStyle(Color.deepNavy)
                                 .padding(.horizontal, normalizeWidth(6))
                                 .padding(.vertical, normalizeHeight(2))
