@@ -141,15 +141,37 @@ struct UpgradeBadge: View {
                 hapticFeedback()
                 onClose()
             } label: {
-                Image("X")
-                    .resizable()
-                    .renderingMode(.template)
-                    .frame(width: normalizeWidth(12), height: normalizeWidth(12))
+                // 🔴 İKİ KUSUR BİR ARADA (2026-09-14):
+                //
+                // ① HAM VARLIK — `Image("X")` bir PNG'ydi. Oyun kapatma,
+                //    geri, ok gibi her chrome glifini SF Symbol ile basıyor;
+                //    tek bir yerde bitmap kullanmak o glifi ölçekten,
+                //    ağırlıktan ve dinamik tipten KOPARIR.
+                //
+                // ② KANON DIŞI RENK — `Color(hex: "35464E")`. Ne Color.swift'te
+                //    ne KimlikRenkleri'nde var; uydurulmuş bir slate.
+                //    ⚠ VE HİÇBİR NÖBET GÖRMÜYORDU: `kanon_hex_guard` yalnız
+                //      "kanon rengini ham yazmak"ı arıyor, "kanonda OLMAYAN
+                //      renk uydurmak"ı DEĞİL. Ölçüldü: 72 ayrı kanon dışı
+                //      hex · 101 kullanım. (Bu, ikisinin de mandallanması
+                //      gereken AYRI iki kusur olduğunu gösterdi.)
+                //
+                // ⚠ Dokunma hedefi de büyüdü: 12pt glif + 4pt pay = 20pt idi.
+                //   Artık 28pt çember + 8pt dokunma payı.
+                Image(systemName: "xmark")
+                    .font(.glifOlcekli(normalize(11), relativeTo: .caption, weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                    .padding(normalize(4))
-                    .background(Color(hex: "35464E"))
+                    .frame(width: normalizeWidth(28), height: normalizeWidth(28))
+                    .background(Color.colorSurfaceDark)
                     .clipShape(Circle())
                     .overlay(Circle().stroke(Color.colorTabBar, lineWidth: 2))
+                    // ⚠ GÖRSEL ÇEMBER 28pt KALIR, DOKUNULABİLİR ALAN 44pt OLUR.
+                    //   Emsal `hedef_alani_taban.txt`te yazılı: `PriceInfoSheet`
+                    //   kapatma tuşu aynı reçeteyle düzeltildi — *"görsel ölçü
+                    //   DEĞİŞMEDİ, yalnız dokunulabilir alan büyüdü. Kapatma
+                    //   tuşu parmağın en çok ıskaladığı yerdir."*
+                    .frame(width: 44, height: 44)
+                    .contentShape(Circle())
             }
             .offset(x: normalize(16), y: -normalize(12))
 

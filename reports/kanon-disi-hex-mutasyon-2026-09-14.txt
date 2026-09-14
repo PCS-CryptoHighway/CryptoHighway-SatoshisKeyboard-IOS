@@ -1,0 +1,8 @@
+M0 (mutasyonsuz)             → exit 0  🟢
+kaynak-uydurma-hex-eklendi   → exit 1  🔴 GÖRDÜ  [KAYNAK] [K1 — kanona üye OLMAYAN yeni bir hex doğarsa GÖRÜLMELİ]
+taban-dosyasi-sifirlandi     → exit 1  🔴 GÖRDÜ  [NÖBET] [K1 — mandal taban DOSYASINDAN okunuyor mu]
+vakum-kanon-okunamadi        → exit 1  🔴 GÖRDÜ  [NÖBET] [V1 — palet okunamazsa körlüğü SÖYLEMELİ]
+vakum-tarama-daraldi         → exit 1  🔴 GÖRDÜ  [NÖBET] [V2 — taranan `hex:` satırı azalırsa daralmayı SÖYLEMELİ]
+kontrol-yeniden-adlandirma   → exit 0  🟢 YEŞİL (doğru)   [davranış değişmemeli — yalnız yerel ad değişti]
+
+KARNE: 4/4 mutasyon görüldü · kontrol yeşil

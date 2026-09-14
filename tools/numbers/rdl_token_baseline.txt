@@ -40,7 +40,7 @@
 # kayar ve kalemi yanlışlıkla "açık" gösterirdi.
 
 [LITERAL_TOPLAM]
-101
+100
 
 [LITERAL_TABAN]
 CryptoHighway/Components/AccountInfo/OAuthReauthSheet.swift · 2
@@ -65,7 +65,6 @@ CryptoHighway/NewComponents/Common/ReaderLoadingView.swift · 1
 CryptoHighway/NewComponents/Common/StarfieldBackdrop.swift · 2
 CryptoHighway/NewComponents/Crypto/Coins.swift · 1
 CryptoHighway/NewComponents/Settings/ChooseLanguageView.swift · 1
-CryptoHighway/NewComponents/Settings/UpgradeBadge.swift · 1
 CryptoHighway/NewComponents/Sheets/PriceSheet.swift · 1
 CryptoHighway/NewComponents/Terminal/TerminalCashCard.swift · 1
 CryptoHighway/View/Disclaimer/DisclaimerModal.swift · 4

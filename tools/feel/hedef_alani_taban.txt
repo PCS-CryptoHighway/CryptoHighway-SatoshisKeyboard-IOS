@@ -1,4 +1,12 @@
-21
+20
+# 20 = 2026-09-14 — MANDAL SIKILDI (21 → 20), gerekçesiyle:
+#   `UpgradeBadge` kapatma tuşu. Üç kusuru birden taşıyordu:
+#     · ham `Image("X")` PNG (oyun her chrome glifini SF Symbol basıyor)
+#     · kanon DIŞI renk `Color(hex: "35464E")` — hiçbir nöbet görmüyordu
+#     · dokunma hedefi 20pt (12pt glif + 4pt pay)
+#   Üçü de kapandı; hedef `PriceInfoSheet` EMSALİYLE 44pt'ye çıktı:
+#   GÖRSEL çember 28pt KALDI, yalnız dokunulabilir alan büyüdü.
+#
 # 21 = 2026-09-09 (indeks:12.4) — TABAN DOĞDU, ÜÇ KEZ SINIFLANDIRILARAK.
 #   ham 40 (44'ten küçük frame + yakınında bir tetik)
 #    −6  SÜS ŞEKLİ: `ScoreHeading:89` 1×30 bir AYRAÇ ÇİZGİSİ. Pencerede bir
