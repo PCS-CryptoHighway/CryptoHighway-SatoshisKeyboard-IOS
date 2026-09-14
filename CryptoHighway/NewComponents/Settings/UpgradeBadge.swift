@@ -19,23 +19,35 @@ struct UpgradeBadge: View {
     // Fiyat/dürüst-değer copy'sine dokunulmaz.
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+    /// Kart aksanı — kuşanılan doktrin varsa onunki, yoksa marka camgöbeği.
+    private var aksan: Color { worn?.accent ?? .brandCyan }
 
     var body: some View {
         HStack{
-            Image("gift-box")
-                .resizable()
-                .frame(width: normalizeWidth(80), height: normalizeWidth(80))
-                // Kuşanıldığında hediye kutusu doktrin-tint bir glyph'e döner
-                // (statik template silüet); nötr halde base görsele dokunulmaz.
-                .overlay {
-                    if let worn {
-                        Image("gift-box")
-                            .resizable()
-                            .renderingMode(.template)
-                            .foregroundStyle(worn.accent)
-                            .frame(width: normalizeWidth(80), height: normalizeWidth(80))
-                    }
-                }
+            // 🔴 YABANCI CİSİM SÖKÜLDÜ (2026-09-14 · G-serisi):
+            // Burada `Image("gift-box")` duruyordu — parlak, 3B render
+            // edilmiş, mor+altın, yumuşak gölgeli bir stok emoji görseli.
+            // Oyun ise DÜZ, koyu, mono/piksel bir dünya: `karne/probe/`
+            // karelerinde o kutu tek başına BAŞKA BİR UYGULAMADAN gelmiş
+            // gibi duruyordu. Ve mor+altın bu yüzeyin kimlik rengi DEĞİL —
+            // kart aksanı `worn?.accent ?? .brandCyan`.
+            //
+            // ⚠ Görsel SİLİNMEDİ, ağaçta duruyor (21.137: silmek yasak).
+            //   Yerine oyunun KENDİ kabı + KENDİ glifi kondu:
+            //     · yarıçap 16 — K1 alfabesinde (2·4·6·8·12·16·24·32)
+            //     · `glifOlcekli` — metin boyu ayarıyla ölçeklenir
+            //     · aksan doktrinden gelir; eski "template silüet üstüne
+            //       bindir" numarası artık GEREKMİYOR, renk doğal.
+            ZStack {
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .fill(aksan.opacity(0.10))
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .strokeBorder(aksan.opacity(0.35), lineWidth: 1)
+                Image(systemName: "gift.fill")
+                    .font(.glifOlcekli(normalize(32), relativeTo: .title2, weight: .semibold))
+                    .foregroundStyle(aksan)
+            }
+            .frame(width: normalizeWidth(80), height: normalizeWidth(80))
             
             // 2026-07-18 — eski deneme vaadi söküldü (o gün StoreKit'te intro
             // offer yoktu). 2026-09-04 (F11.14): deneme ifşası artık abonelik
