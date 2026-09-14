@@ -40,9 +40,11 @@ struct TradingDisclaimerFooter: View {
             Text(disclaimerVM.tradingFooterText)
                 .rdlYazi(.mantra)
                 .foregroundStyle(.colorTextDark.opacity(0.28))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .truncationMode(.tail)
+                // ⚠ TEK SATIRA ZORLAMA KALDIRILDI: kare (`karne/probe/pro.png`)
+                //   metni "Price dat…" diye KIRPILMIŞ gösterdi. Yarısı görünmeyen
+                //   bir compliance cümlesi, olmayan bir cümledir — Reader'ın
+                //   itirazı KUTUYA'ydı, metnin tamlığına değil. Artık sayfanın
+                //   sonunda, ince mono dilde, TAM hâliyle sarıyor.
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(2))

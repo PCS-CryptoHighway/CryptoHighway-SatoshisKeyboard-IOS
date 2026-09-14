@@ -106,13 +106,20 @@ def footer_yerlesimi() -> list[str]:
     #   dayanağı aynen duruyor ve `sim_cercevesi_guard --strict` onu ayrıca
     #   çiviliyor (para basan gövde beyanı KENDİ içinde taşımalı).
     # ⚠ Muafiyet SESSİZ DEĞİL: her koşuda adıyla basılır.
+    SOZ_SONUNA = ("kaldıramam dediğin şeyi SAYFANIN SONUNA yaz. neden fixed ekranın "
+                  "üstünde var ki. çerçeve gibi kımıldamıyor bile, kocaman kalın bir "
+                  "çerçeve gibi.")
+    SOZ_KUTUK = ("pro sayfasında hâlâ olmamış; beyan ve beyanın yazıldığı kutu "
+                 "KÜTÜK GİBİ duruyor. activity sayfasında olmuş.")
     READER_KARARI = {
-        "CryptoHighway/View/Main/Activity/ActivityView.swift": (
-            "2026-09-15",
-            "kaldıramam dediğin şeyi SAYFANIN SONUNA yaz. neden fixed ekranın "
-            "üstünde var ki. çerçeve gibi kımıldamıyor bile, kocaman kalın bir "
-            "çerçeve gibi.",
-        ),
+        "CryptoHighway/View/Main/Activity/ActivityView.swift": ("2026-09-15", SOZ_SONUNA),
+        # Reader ikinci turda SINIFI genişletti: Activity'de onayladığı yerleşimi
+        # Pro ve kardeşleri için de istedi ("kütük gibi duruyor"). Karar aynı
+        # karardır, kapsamı Reader'ın kendi cümlesiyle büyüdü.
+        "CryptoHighway/View/Main/Pro/ProView.swift": ("2026-09-15", SOZ_KUTUK),
+        "CryptoHighway/View/Main/Pro/CoinDetailView.swift": ("2026-09-15", SOZ_KUTUK),
+        "CryptoHighway/View/Main/Activity/PnlAnalysisView.swift": ("2026-09-15", SOZ_KUTUK),
+        "CryptoHighway/View/Main/Terminal/CryptoView.swift": ("2026-09-15", SOZ_KUTUK),
     }
 
     r = subprocess.run(

@@ -151,6 +151,16 @@ struct PnlAnalysisView: View {
             .onAppear {
                 pnlStatsVM.getPnlAnalysis()
             }
+
+                    // 🔴 BEYAN SAYFANIN SONUNDA — READER KARARI (2026-09-15):
+                    //    *"kaldıramam dediğin şeyi SAYFANIN SONUNA yaz. neden
+                    //    fixed ekranın üstünde var ki. çerçeve gibi kımıldamıyor
+                    //    bile, kocaman kalın bir çerçeve gibi."* Pro için ayrıca:
+                    //    *"beyan ve beyanın yazıldığı kutu KÜTÜK GİBİ duruyor."*
+                    //    Metin silinmedi/zayıflamadı; yalnız YERİ değişti.
+                    TradingDisclaimerFooter()
+                        .padding(.top, normalizeHeight(8))
+                        .padding(.bottom, normalizeHeight(16))
             }
 
         }
@@ -159,7 +169,6 @@ struct PnlAnalysisView: View {
         // en dibe kadar kaydıran oyuncuya görünüyordu. `safeAreaInset(.bottom)`
         // onu ekranda sabitler; içerik altına doğru payı kendisi alır.
         .safeAreaInset(edge: .bottom) {
-            TradingDisclaimerFooter()
         }
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
         .pageTitle(AppLocale.t("page.pnlAnalysis"))
