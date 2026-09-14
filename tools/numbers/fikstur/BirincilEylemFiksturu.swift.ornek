@@ -1,0 +1,40 @@
+//
+//  BirincilEylemFiksturu.swift.ornek — VAKUM ÇIPASI (2026-09-14)
+//
+//  🔴 BİLEREK BOZUK, DERLENMEZ.
+//  `birincil_eylem_guard`ın B1 taramasının GERÇEKTEN okuduğunu kanıtlar:
+//  aynı `VStack` gövdesinde İKİ tam genişlikte DOLU tuş var. Bu, ekranın
+//  oyuncuya "ikisinden birini seç" dediği hâldir ve seçim bir maliyettir.
+//
+//  ⚠ İkisi de KOŞULSUZDUR (if/else DEĞİL): koşullu dallar aynı slotun iki
+//    hâlidir ve nöbet onları TEK sayar. Çıpa o ayrımı da sınar.
+//
+//  ⚠ `.ornek` uzantısı KASITLI: Xcode hedefine girmez ama ağacın İÇİNDE
+//    durur — temizlik onu silmez (hüküm 21.140).
+//
+
+import SwiftUI
+
+struct BirincilEylemFiksturu: View {
+    var body: some View {
+        VStack(spacing: 8) {
+            Button {
+                birinciEylem()
+            } label: {
+                Text("cipa-birincil-1")
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.brandGold))
+            }
+
+            Button {
+                ikinciEylem()
+            } label: {
+                Text("cipa-birincil-2")
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.brandCyan))
+            }
+        }
+    }
+}

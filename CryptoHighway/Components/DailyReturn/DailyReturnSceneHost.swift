@@ -523,17 +523,34 @@ struct DailyReturnSceneView: View {
                 // dön"se varış mat'tır (söz-varış kopukluğu yasağı, C-18 dersi).
                 if !passNudgeVisible { router.pushLFAPlay() }
             } label: {
+                // 🔴 G5 — BİR EKRANIN BİR TANE "ŞİMDİ BUNU YAP"I OLUR
+                //    (2026-09-14). Gün tahsil edilebilirken bu ekran İKİ tam
+                //    genişlikte DOLU tuş basıyordu: altın "CLAIM DAY N" ve
+                //    camgöbeği "CONTINUE". İkisi de aynı ağırlıkta bağırıyor,
+                //    oyuncu seçmek zorunda kalıyordu — ve seçim bir maliyettir.
+                //    Oysa sıra bellidir: ÖNCE kazandığını al, SONRA devam et.
+                //
+                //    ⚠ Tuş KALDIRILMADI — ikincilleştirildi. Kaldırmak bir
+                //      çıkışı yok ederdi (ESC kuralı); ikincilleştirmek
+                //      SIRAYI söyler. Tahsil bitince (ya da tahsil edilecek
+                //      bir şey yokken) bu tuş TEK birincil olur ve dolar.
+                let ikincil = vm.home?.today?.claimable == true
                 Text(passNudgeVisible
                     ? AppLocale.t("daily.return.cta.continue")
                     : AppLocale.t("daily.return.cta.backToMat"))
                     .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                     .tracking(1.5)
-                    .foregroundStyle(Color.inkOnAccent)
+                    .foregroundStyle(ikincil ? Color.brandCyan : Color.inkOnAccent)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
-                            .fill(Color.brandCyan)
+                            .fill(ikincil ? Color.clear : Color.brandCyan)
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .strokeBorder(Color.brandCyan.opacity(ikincil ? 0.55 : 0),
+                                          lineWidth: 1)
                     )
             }
             .buttonStyle(LFAPressStyle())

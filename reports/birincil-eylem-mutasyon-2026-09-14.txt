@@ -1,0 +1,8 @@
+M0 (mutasyonsuz)           → exit 0  🟢
+vakum-cipa-yok               → exit 1  🔴 GÖRDÜ  [NOBET] [V2 — çıpa kaybolursa B1 taramasının körlüğünü SÖYLEMELİ]
+parantez-dengesi-bozuk       → exit 1  🔴 GÖRDÜ  [NOBET] [V1 — argüman atlama bozulursa tarama daralır ve SESSİZ kalamaz]
+yigin-tavani-sifir           → exit 1  🔴 GÖRDÜ  [NOBET] [B1 — tavan sıfırlanınca var olan tek-birincil yığınlar aşmalı]
+ekran-sartli-dolgu-sokuldu   → exit 1  🔴 GÖRDÜ  [EKRAN] [B2 — şartlı dolgu sökülürse iki birincil sessizce geri gelir]
+kontrol-yeniden-adlandirma   → exit 0  🟢 YEŞİL (doğru)   [davranış değişmemeli — yalnız yerel ad değişti]
+
+KARNE: 4/4 mutasyon görüldü · kontrol yeşil
