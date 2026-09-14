@@ -137,6 +137,11 @@ final class MainFlowRouter: ObservableObject {
         case updatePassword
         case privacyPolicy
         case termsOfUse
+        // 🔴 TERMINAL ARTIK BİR EKRAN (2026-09-15). Orta sekme Reader
+        //    talimatıyla Streak oldu; Terminal sekmeden çıktı ama KAPISI
+        //    kapanmadı — `muhur_envanter_guard` ve `yuzey_an_guard`
+        //    yüzeyin karanlıkta kaldığını AYNI turda yakaladı.
+        case newTerminal
         case terminalCaravan
         case lfaPlay
         case quantumForge
@@ -731,11 +736,16 @@ final class MainFlowRouter: ObservableObject {
     }
 
     func navigateToTerminal(_ tab: TerminalTab) {
-        mainPath.removeAll()
-        DispatchQueue.main.async {
-            self.selectedBottomTab = .main
-            self.activeTab = .main
-            self.terminalDeeplink = tab
+        // Terminal sekme DEĞİL: mevcut yığına PUSH edilir. Eskiden
+        // `.main`e geçiyordu ve orta sekme Streak olunca bu satır sessizce
+        // YANLIŞ EKRANI açardı (yan menü "Item-Terminal" → Streak).
+        terminalDeeplink = tab
+        triggerNavLoading()
+        // Aktif yığına push — Signal (iniş) ya da Streak, hangisi öndeyse.
+        if selectedBottomTab == .main {
+            if mainPath.last != .newTerminal { mainPath.append(.newTerminal) }
+        } else {
+            if streakPath.last != .newTerminal { streakPath.append(.newTerminal) }
         }
     }
 
@@ -817,6 +827,7 @@ final class MainFlowRouter: ObservableObject {
             case .updatePassword: UpdatePasswordView()
             case .privacyPolicy: PrivacyPolicySheet()
             case .termsOfUse: TermsOfUseSheet()
+            case .newTerminal: NewTerminalView()
             case .terminalCaravan: TerminalCaravanView()
             case .quantumForge: QuantumForgeView()
             case .dayLedger: DayLedgerView()
