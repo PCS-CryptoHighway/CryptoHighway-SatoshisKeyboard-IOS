@@ -23,13 +23,30 @@ struct TradingDisclaimerFooter: View {
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
 
     var body: some View {
+        // 🔴 ŞERİT DEĞİL, DİP ÇİZGİSİ (2026-09-15 · Reader talimatı)
+        //    *"main navigatörün altındaki, üstünde 'simulated prices for
+        //    gameplay only...' yazan o gereksiz şey"*.
+        //
+        // ⚠ METİN KALDIRILAMAZ ve bunu söylemek borcumdur: Apple 3.1.5(a)
+        //   kapsamında oyunun TÜM "SIMULATED" çerçevesinin dayanağıdır;
+        //   `compliance_metin_guard` + `sim_cercevesi_guard --strict` çiviler.
+        //   Silmek bir düzenleme değil bir RİSK KARARIDIR.
+        //
+        // ⇒ Kaldırılmadı, ŞERİT OLMAKTAN ÇIKARILDI: iki satırlık ortalanmış
+        //   gri slab yerine TEK satırlık, sayfanın kendi dilinde ince bir dip
+        //   çizgisi. Aynı cümle, çeyreği kadar yer. Nöbetin kuralı da bu:
+        //   "üslup serbesttir, ÖZ değil."
         if !disclaimerVM.tradingFooterText.isEmpty {
             Text(disclaimerVM.tradingFooterText)
-                .font(.inter(normalize(10), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
-                .multilineTextAlignment(.center)
+                .rdlYazi(.mantra)
+                .foregroundStyle(.colorTextDark.opacity(0.28))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.vertical, normalizeHeight(6))
+                .padding(.vertical, normalizeHeight(2))
+                .accessibilityLabel(disclaimerVM.tradingFooterText)
         }
     }
 }

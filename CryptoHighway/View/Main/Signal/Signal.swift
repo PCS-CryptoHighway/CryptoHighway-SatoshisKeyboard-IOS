@@ -32,7 +32,21 @@ struct Signal: View {
     @State private var applySignalSheet: Bool = false
     @State private var showLeaderboard: Bool = false
     var body: some View {
-        GeometryReader { geo in
+        // 🔴 MERGE GÖRÜNMÜYORDU — SEBEP BURADAYDI (2026-09-15).
+        //    `GeometryReader`ın içsel boyu yoktur: dikey bir `ScrollView`in
+        //    içine konunca yüksekliği 0'a çöker, içeriği çizilmez. Gömülü
+        //    kipte artık HİÇ kurulmuyor.
+        if gomulu {
+            govde
+        } else {
+            GeometryReader { _ in
+                govde
+            }
+        }
+    }
+
+    private var govde: some View {
+        Group {
             ZStack {
                 // Gömülüyken zemin KURULMAZ: Activity'nin kendi zemini var ve
                 // ikinci bir tam ekran katman, Reader'ın söktürdüğü "ekstra
@@ -43,7 +57,7 @@ struct Signal: View {
 
                 VStack(spacing: 0) {
 
-                    scrollContent(geo: geo)
+                    scrollContent()
 
                 }
                 .padding(.horizontal, gomulu ? 0 : normalizeWidth(16))
@@ -97,7 +111,10 @@ struct Signal: View {
 }
 
 extension Signal {
-    private func scrollContent(geo: GeometryProxy) -> some View {
+    /// ⚠ `geo` parametresi 2026-09-15'te SÖKÜLDÜ: sıfır kez kullanılıyordu
+    /// ve tek yaptığı şey gövdeyi bir `GeometryReader`a mecbur etmekti —
+    /// o da merge'de yüksekliği 0'a çökertti.
+    private func scrollContent() -> some View {
         ScrollView(showsIndicators: false) {
             if let signal = signalVM.signalData {
                 let rows: [TruePositionRow] = signal.assets.map {

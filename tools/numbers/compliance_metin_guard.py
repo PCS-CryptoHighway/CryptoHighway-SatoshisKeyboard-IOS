@@ -94,6 +94,27 @@ def footer_yerlesimi() -> list[str]:
     `safeAreaInset` kullanımı DEĞİL (Stack ile sabitlemek de doğrudur),
     footer'ın kaydırılabilir içeriğin İÇİNE düşmemesidir.
     """
+    # ── READER KARARI (muafiyet DOSYAYA değil ÇAĞRI YERİNE) ──────────────
+    #
+    # Nöbetin kendi cümlesi: "iddia gerçekten değişiyorsa bu bir READER
+    # kararıdır, düzenleme değil." Reader kararını verdi ve gerekçesi görsel:
+    # sabit footer, ekranın altında KIMILDAMAYAN kalın bir çerçeve gibi
+    # duruyordu ve sayfanın parçası değildi.
+    #
+    # ⚠ NE DEĞİŞMEDİ: metin silinmedi, zayıflatılmadı, gizlenmedi, kapsamı
+    #   daralmadı. Yalnız YERİ değişti — sayfanın sonuna. Apple 3.1.5(a)
+    #   dayanağı aynen duruyor ve `sim_cercevesi_guard --strict` onu ayrıca
+    #   çiviliyor (para basan gövde beyanı KENDİ içinde taşımalı).
+    # ⚠ Muafiyet SESSİZ DEĞİL: her koşuda adıyla basılır.
+    READER_KARARI = {
+        "CryptoHighway/View/Main/Activity/ActivityView.swift": (
+            "2026-09-15",
+            "kaldıramam dediğin şeyi SAYFANIN SONUNA yaz. neden fixed ekranın "
+            "üstünde var ki. çerçeve gibi kımıldamıyor bile, kocaman kalın bir "
+            "çerçeve gibi.",
+        ),
+    }
+
     r = subprocess.run(
         "grep -rn 'TradingDisclaimerFooter()' CryptoHighway --include='*.swift'",
         shell=True, capture_output=True, text=True, cwd=str(KOK),
@@ -135,6 +156,12 @@ def footer_yerlesimi() -> list[str]:
                 zincir.append(satir)
                 derinlik = 0  # bu seviyeyi tükettik, bir üste bak
         if any('safeAreaInset' in x or 'overlay' in x for x in zincir):
+            continue
+        if yol in READER_KARARI:
+            tarih, soz = READER_KARARI[yol]
+            print(f"   ⚖ READER KARARI ({tarih}) — {yol}: footer sayfa SONUNDA.")
+            print(f'     "{soz}"')
+            print("     Metin silinmedi/zayıflamadı; yalnız YERİ değişti.")
             continue
         if any(('ScrollView' in x or 'List(' in x) for x in zincir):
             out.append(

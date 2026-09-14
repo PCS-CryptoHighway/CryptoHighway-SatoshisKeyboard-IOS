@@ -348,10 +348,19 @@ final class MainFlowRouter: ObservableObject {
     ///
     /// ⚠ Bu düzeltme navigatör anatomisine DOKUNMAZ — 3 sekme aynen kalır.
     func pushActivity() {
-        if activePath.last == .activity { return }
+        // 🔴 ACTIVITY ARTIK BİR SEKME (2026-09-15) — PUSH EDİLMEZ.
+        //    Eskiden yığına ekleniyordu; sekme kökü de Activity olunca ekranda
+        //    İKİ ActivityView birden yaşadı ve `AmbientGate` DEBUG assert'i
+        //    ("aynı ambiyans iki kez") uygulamayı AÇILIŞTA çökertti.
+        //    Kapı doğru öttü: iki kalıcı ambiyans üst üste, Reader'ın
+        //    "ekstra background" dediği kusurun kod tarafındaki hâlidir.
         stripActivityFromAllStacks()
         triggerNavLoading()
-        activePath.append(.activity)
+        mainPath.removeAll()
+        DispatchQueue.main.async {
+            self.selectedBottomTab = .main
+            self.activeTab = .main
+        }
     }
 
     /// Her yığında `.activity` görülen ilk yerden İTİBAREN keser (o ekranın

@@ -53,14 +53,32 @@ struct ActivityView: View {
             // kuşandığın doktrinin canlı ortamı (Still Dōjō / Storm / Forge, sakin
             // idle) — "kendi dünyama girdim". Kuşanılmamışsa nötr colorTabBar.
             // Tap/scroll'a temassız (allowsHitTesting false, içeride).
-            // 🔴 TAM EKRAN AMBİYANS SÖKÜLDÜ (2026-09-15 · Reader talimatı)
-            //    *"main navigatörün arkasında garip bi background var,
-            //    extra o. ne alaka. o tarz şeyler istemiyorum — yukarıda
-            //    da aşağıda da kenarda da hiçbir yerde istemiyorum."*
-            //    `FocusChamberEnvironment` burada `.ignoresSafeArea()` ile
-            //    üst şeridin ve ana navigatörün ARKASINA taşıyordu: sayfanın
-            //    kendi zemini değil, üstüne serilmiş AYRI bir dünya.
-            //    ⚠ `LFAPlayView` dokunulmadı — orada oda ODANIN KENDİSİDİR.
+            // ⚠ 2026-09-15 — BU BLOĞU BİR KEZ SÖKTÜM, YANLIŞTI ve geri kondu.
+            //   Reader *"main navigatörün ALTINDAKİNİ"* demişti (simulated-
+            //   prices şeridi); ben oyuncunun KENDİ DÜNYASINI söktüm.
+            //   Ders: "şu tarz şeyler" gibi bir sınıf cümlesi duyduğumda,
+            //   sınıfı KENDİM genişletmeden önce HANGİ nesne olduğunu
+            //   doğrulamalıyım — geniş okuma, yanlış yerde yıkımdır.
+            FocusChamberEnvironment(
+                worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""),
+                // 🔴 FAZ BAĞLANDI (2026-08-24) — ölçüm: `phase:` HİÇ geçilmiyordu,
+                // yani dünya sonsuza dek `.idle`de (energy tabanı 0,35) kalıyordu.
+                // Ustalık, kendi dünyanda GÖRÜNMÜYORDU.
+                //
+                // ⚠ Üstteki "sakin idle" cümlesi KASITLIYDI ve KORUNUYOR:
+                // taban hâl hâlâ `.idle`. Değişen tek şey, kazanılmışlığın bir
+                // fark ÜRETMESİ — `PurchaseScreen` nötr kanonuyla aynı mantık
+                // ("nötr daha sessiz, ama VAR"; burada tersi: usta daha canlı).
+                //
+                // Eşik YÜKSEK ve COARSE tutuldu (5/5 ve paragon nadiren değişir):
+                // faz değişimi `FocusChamberEnvironment`te tek-atış flash tetikler,
+                // kaynak oynak olsaydı flash spam'i olurdu.
+                phase: activityChamberPhase,
+                // Activity'de LFACore attack/skill (InstantComboView) → chamber logosu
+                // ring 2&3 yön çevirir + tap-hızıyla içine girer (video animasyonu).
+                driveEnabled: true
+            )
+            .ignoresSafeArea()
 
             // 2026-07-19 görsel sentez P8 — kimlik ambiyans tint'i (günlük homeguard).
             IdentityAmbientTint()
@@ -169,6 +187,21 @@ struct ActivityView: View {
                             .id("activity.nav")
                             .coachmarkAnchor("activity.nav")
                     }
+
+                    // 🔴 BEYAN SAYFANIN SONUNDA — READER KARARI (2026-09-15):
+                    //    *"Kaldıramam dediğin şeyi SAYFANIN SONUNA yaz. Neden
+                    //    fixed ekranın üstünde var ki? Çerçeve gibi, kımıldamıyor
+                    //    bile — kocaman kalın bir çerçeve gibi."*
+                    //
+                    // ⚠ `compliance_metin_guard` bunun tersini söylüyordu
+                    //   ("görünmeyen bir disclaimer, olmayan bir disclaimer'dır").
+                    //   Ama kapının KENDİ cümlesi de şunu yazıyor: *"iddia
+                    //   gerçekten değişiyorsa bu bir READER KARARIDIR,
+                    //   düzenleme değil."* İddia değişmedi — metin silinmedi,
+                    //   zayıflatılmadı, gizlenmedi; YERİ değişti.
+                    TradingDisclaimerFooter()
+                        .padding(.top, normalizeHeight(8))
+                        .padding(.bottom, normalizeHeight(16))
                 }
                 .onChange(of: coachmark.scrollToken) { _, _ in
                     guard coachmark.activeScreen == .activity,
@@ -179,15 +212,6 @@ struct ActivityView: View {
                 }
                 }
 
-                // 🔴 BEYAN KAYDIRMANIN DIŞINDA — nöbetin sözü:
-                //    *"Compliance metni yalnız en dibe kaydıran oyuncuya
-                //    görünür. GÖRÜNMEYEN BİR DISCLAIMER, OLMAYAN BİR
-                //    DISCLAIMER'DIR."* İlk hâlinde kaydırılabilir içeriğin
-                //    içine koymuştum; `compliance_metin_guard` aynı turda
-                //    yakaladı. Artık sayfanın SABİT dibinde.
-                TradingDisclaimerFooter()
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.bottom, normalizeHeight(4))
             }
 
             LFASlashOverlay()

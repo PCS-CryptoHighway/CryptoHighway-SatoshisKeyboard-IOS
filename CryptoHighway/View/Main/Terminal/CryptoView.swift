@@ -122,14 +122,8 @@ struct CryptoView: View {
             // kitabın kâra geçtikçe motif/glow surge eder, drawdown'da soğur;
             // kâra dönüşte flash patlar. Kanıtlı FocusChamberEnvironment motoru
             // (coarse phase, per-tick re-render yok). Worn yoksa nötr colorTabBar.
-            // 🔴 TAM EKRAN AMBİYANS SÖKÜLDÜ (2026-09-15 · Reader talimatı)
-            //    *"main navigatörün arkasında garip bi background var,
-            //    extra o. ne alaka. o tarz şeyler istemiyorum — yukarıda
-            //    da aşağıda da kenarda da hiçbir yerde istemiyorum."*
-            //    `FocusChamberEnvironment` burada `.ignoresSafeArea()` ile
-            //    üst şeridin ve ana navigatörün ARKASINA taşıyordu: sayfanın
-            //    kendi zemini değil, üstüne serilmiş AYRI bir dünya.
-            //    ⚠ `LFAPlayView` dokunulmadı — orada oda ODANIN KENDİSİDİR.
+            FocusChamberEnvironment(phase: heaterPhase)
+                .ignoresSafeArea()
 
         VStack(spacing: 0) {
 
