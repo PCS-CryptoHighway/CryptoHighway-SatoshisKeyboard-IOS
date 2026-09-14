@@ -1,0 +1,79 @@
+═══ ROL SÜPÜRGESİ ═══  75 saha · 15 dosya
+   bolum 32 · satir 21 · eylem 11 · mantra 6 · ad 5
+   adından okunan: 50 · [punto] tahmini: 25
+
+        ad      ← mono(10, black) tr1    Components/Identity/LineDepthRail.swift    verbatim: k.ad
+        ad      ← mono(10, black) tr1    ponents/WhatRemains/WhatRemainsSerit.swift verbatim: k.adEn
+        ad      ← mono(10, black) tr1.5  Components/Hunt/HuntLedgerView.swift       HuntMetin.t(slotAdi(s.sira))
+        ad      ← mono(10, black) tr1.5  Components/Tally/TallySeridi.swift         TallyMetin.sigilAdi(dugum.sigilId)
+        ad      ← mono(8, black) tr1    Components/Tally/TallySeridi.swift         TallyMetin.sigilAdi(kayit.sigilId)
+        bolum   ← mono(10, black) tr1    Components/Hunt/HuntLedgerView.swift       hunt.empty.title
+        bolum   ← mono(10, black) tr1.5  Components/Locker/KazanimDolabiView.swift  locker.empty.title
+        bolum   ← mono(10, black) tr1.5  Components/RecordHall/RecordHallView.swift recordhall.lesson.header
+        bolum   ← mono(10, black) tr2    Components/Footing/FootingSerit.swift      footing.title
+        bolum   ← mono(10, black) tr2    Components/Hunt/HuntLedgerView.swift       hunt.lean.header
+        bolum   ← mono(10, black) tr2    Components/Hunt/HuntLedgerView.swift       hunt.right.header
+        bolum   ← mono(10, black) tr2    Components/Sefer/SeferView.swift           sefer.calibration.title
+        bolum   ← mono(10, black) tr2    Components/Sefer/SeferView.swift           sefer.cost.header
+        bolum   ← mono(10, black) tr2    ponents/WhatRemains/WhatRemainsSerit.swift whatRemains.title
+        bolum   ← mono(11, black) tr2    Components/Tally/TallySeridi.swift         tally.title
+        bolum   ← mono(11, black) tr2    mponents/ParallelLanes/HighWaterHall.swift highwater.title
+        bolum   ← mono(8, black) tr1.5  Components/Tally/TallySeridi.swift         tally.cabinet.title
+        bolum   ← mono(8, black) tr1.5  Components/Tally/TallySeridi.swift         tally.source.header
+        bolum   ← mono(8, black) tr2    Components/Identity/LineDepthRail.swift    identity.depth.title
+        bolum   ← mono(9, black) tr1    Components/Footing/FootingSerit.swift      footing.empty.title
+        bolum   ← mono(9, black) tr1    Components/Hunt/HuntLedgerView.swift       hunt.card.header
+        bolum   ← mono(9, black) tr1    Components/Tally/TallySeridi.swift         tally.cabinet.empty.title
+        bolum   ← mono(9, black) tr1.5  ponents/WhatRemains/WhatRemainsSerit.swift whatRemains.section.counters
+        bolum   ← mono(9, black) tr1.5  ponents/WhatRemains/WhatRemainsSerit.swift whatRemains.section.rungs
+        eylem   ← mono(10, black) tr1    Components/Hunt/HuntLedgerView.swift       hunt.action.unmark
+        eylem   ← mono(10, black) tr1.5  Components/Hunt/HuntLedgerView.swift       hunt.empty.cta
+        eylem   ← mono(10, black) tr1.5  Components/Hunt/HuntLedgerView.swift       hunt.right.cta
+        eylem   ← mono(10, black) tr1.5  Components/Sefer/SeferView.swift           sefer.empty.cta
+        eylem   ← mono(10, black) tr1.5  ponents/WhatRemains/WhatRemainsSerit.swift whatRemains.claim.cta
+        eylem   ← mono(11, black) tr1    Components/Sicil/SicilDetaySheet.swift     sicil.detail.close
+        eylem   ← mono(8, bold) tr1    Components/Footing/FootingSerit.swift      footing.carry
+        eylem   ← mono(9, black) tr1    Components/Footing/FootingSerit.swift      footing.write
+        eylem   ← mono(9, black) tr1    Components/Footing/FootingSerit.swift      footing.write
+        eylem   ← mono(9, black) tr1.5  Components/Tally/TallySeridi.swift         tally.draw
+        eylem   ← mono(9, bold) tr1    Components/Footing/FootingSerit.swift      common.cancel
+        mantra  ← mono(10, black) tr1    Components/Hunt/HuntLedgerView.swift       hunt.mantra.mark
+        mantra  ← mono(10, black) tr1    Components/Proving/ProvingLedgerView.swift proving.mantra.rate
+        mantra  ← mono(11, black) tr2    Components/DayLedger/DayLedgerView.swift   dayLedger.mantra
+        mantra  ← mono(11, black) tr2    ts/LFAGame/BareChain/BareChainSatiri.swift barechain.note.mantra
+        mantra  ← mono(8, bold) tr1    mponents/ParallelLanes/HighWaterHall.swift highwater.mantra.earnedby
+        mantra  ← mono(9, black) tr1.5  Components/Tally/TallySeridi.swift         tally.mantra
+        satir   ← mono(10, black) tr1    ponents/WhatRemains/WhatRemainsSerit.swift whatRemains.state.taking
+        satir   ← mono(11, black) tr2    Components/Locker/KazanimDolabiView.swift  locker.counter
+        satir   ← mono(8, black) tr1.5  Components/Identity/LineDepthRail.swift    identity.depth.carried
+        satir   ← mono(8, bold) tr1    Components/Tally/TallySeridi.swift         tally.channel
+        satir   ← mono(9, black) tr1    Components/Hunt/HuntLedgerView.swift       hunt.rule.noSale
+        satir   ← mono(9, black) tr1    Components/RecordHall/RecordHallView.swift recordhall.pattern.session
+        satir   ← mono(9, black) tr1    ponents/WhatRemains/WhatRemainsSerit.swift whatRemains.state.taken
+        satir   ← mono(9, bold) tr1    Components/Tally/TallySeridi.swift         tally.knot
+        satir   ← mono(9, bold) tr1.5  Components/Tally/TallySeridi.swift         tally.record.reading
+[punto] bolum   ← mono(10, black) tr1    Components/Footing/FootingSerit.swift      verbatim: footing.name
+[punto] bolum   ← mono(10, black) tr1    Components/Sefer/SeferView.swift           SeferMetin.t(anahtar + ".name")
+[punto] bolum   ← mono(10, black) tr1    Components/Sefer/SeferView.swift           SeferMetin.t(anahtar + ".name")
+[punto] bolum   ← mono(10, black) tr1    Components/Sefer/SeferView.swift           SeferMetin.t(yolAnahtari(p.saatSayisi) + ".n
+[punto] bolum   ← mono(10, black) tr1    mponents/ParallelLanes/HighWaterHall.swift basligi(olcu, okuma)
+[punto] bolum   ← mono(10, black) tr1    mponents/ParallelLanes/HighWaterHall.swift highwater.rung.notmeasured
+[punto] bolum   ← mono(10, black) tr1    ts/LFAGame/BareChain/BareChainSatiri.swift BareChainMetin.t(sicil.anahtar)
+[punto] bolum   ← mono(10, black) tr1.5  Components/RecordHall/RecordHallView.swift RecordHallMetin.t(baslik)
+[punto] bolum   ← mono(10, black) tr1.5  omponents/KeyNetwork/KeyNetworkSerit.swift KeyNetworkMetin.t(kimlik.kok + ".title")
+[punto] bolum   ← mono(10, black) tr2    Components/DayLedger/DayLedgerView.swift   DayLedgerMetin.t(ritim.baslikAnahtari)
+[punto] bolum   ← mono(10, black) tr2    Components/RecordHall/RecordHallView.swift RecordHallMetin.t(baslik)
+[punto] bolum   ← mono(10, bold) tr2    View/Main/Identity/DojoHomeView.swift      verbatim: set.title
+[punto] bolum   ← mono(11, black) tr1.5  Components/RecordHall/RecordHallView.swift RecordHallMetin.t(kok + ".title")
+[punto] satir   ← mono(8, bold) tr1    Components/Tally/TallySeridi.swift         ad
+[punto] satir   ← mono(9, black) tr1    Components/Hunt/HuntLedgerView.swift       HuntMetin.t(etiket)
+[punto] satir   ← mono(9, black) tr1    Components/Locker/KazanimDolabiView.swift  LockerMetin.t(KazanimDolabi.halAnahtari(karo
+[punto] satir   ← mono(9, black) tr1    Components/RecordHall/RecordHallView.swift RecordHallMetin.t(anahtar)
+[punto] satir   ← mono(9, black) tr1    Components/RecordHall/RecordHallView.swift sayac
+[punto] satir   ← mono(9, black) tr1    Components/Sefer/SeferView.swift           SeferMetin.t(etiket)
+[punto] satir   ← mono(9, black) tr1    Components/Sefer/SeferView.swift           sefer.calibration.goldReject
+[punto] satir   ← mono(9, black) tr1    Components/Sefer/SeferView.swift           sefer.calibration.invest
+[punto] satir   ← mono(9, black) tr1    omponents/KeyNetwork/KeyNetworkSerit.swift KeyNetworkMetin.t(etiket)
+[punto] satir   ← mono(9, black) tr1    omponents/KeyNetwork/KeyNetworkSerit.swift KeyNetworkMetin.t(kapi.durumAnahtari)
+[punto] satir   ← mono(9, black) tr1.5  Components/Footing/FootingSerit.swift      footing.set
+[punto] satir   ← mono(9, bold) tr1    Components/Tally/TallySeridi.swift         sonrakiMetni

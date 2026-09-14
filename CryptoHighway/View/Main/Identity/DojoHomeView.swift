@@ -245,8 +245,7 @@ struct DojoHomeView: View {
                 .foregroundStyle(n == set.codes.count ? Color.brandGold : set.accent)
             // Unvan da [K]: STILL HAND / STORMBORN / UNBROKEN çevrilmez.
             Text(verbatim: set.title)
-                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .bold))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .foregroundStyle(.colorTextMutedDark2)
         }
     }

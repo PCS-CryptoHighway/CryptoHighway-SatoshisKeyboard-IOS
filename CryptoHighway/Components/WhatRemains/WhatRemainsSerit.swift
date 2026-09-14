@@ -55,8 +55,7 @@ struct WhatRemainsSerit: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(WhatRemainsMetin.t("whatRemains.title"))
-                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .foregroundStyle(Color.brandGold)
 
             if durum == nil {
@@ -89,8 +88,7 @@ struct WhatRemainsSerit: View {
     private var sayaclarBolumu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(WhatRemainsMetin.t("whatRemains.section.counters"))
-                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(1.5)
+                .rdlYazi(.bolum)
                 .foregroundStyle(Color.colorTextDark.opacity(0.45))
 
             ForEach(Array((durum?.sayaclar ?? []).enumerated()), id: \.element.id) { indeks, s in
@@ -120,8 +118,7 @@ struct WhatRemainsSerit: View {
     private var basamaklarBolumu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text(WhatRemainsMetin.t("whatRemains.section.rungs"))
-                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(1.5)
+                .rdlYazi(.bolum)
                 .foregroundStyle(Color.colorTextDark.opacity(0.45))
                 .padding(.top, normalizeHeight(4))
 
@@ -144,8 +141,7 @@ struct WhatRemainsSerit: View {
             HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                 // Ad SUNUCUNUN — istemci tablosunda kopyası YOK.
                 Text(verbatim: k.adEn)
-                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1)
+                    .rdlYazi(.ad)
                     .foregroundStyle(ulasildi ? Color.brandGold : Color.colorTextDark.opacity(0.55))
                 Spacer(minLength: normalizeWidth(6))
                 Text(verbatim: "\(k.esik)")
@@ -164,8 +160,7 @@ struct WhatRemainsSerit: View {
 
             if toplandi {
                 Text(WhatRemainsMetin.t("whatRemains.state.taken"))
-                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                    .tracking(1)
+                    .rdlYazi(.satir)
                     .foregroundStyle(Color.brandGold.opacity(0.7))
             } else if !ulasildi {
                 Text(WhatRemainsMetin.t("whatRemains.state.locked"))
@@ -184,8 +179,7 @@ struct WhatRemainsSerit: View {
                 // kendi HÂLİNİ söyler. Kapalı ama sebepsiz bir düğme, ölü
                 // dokunuşla aynı şeydir (`olu_tap_guard` bunu yakaladı).
                 Text(WhatRemainsMetin.t("whatRemains.state.taking"))
-                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1)
+                    .rdlYazi(.satir)
                     .foregroundStyle(Color.colorTextMutedDark2)
                     .frame(minHeight: normalizeHeight(44), alignment: .leading)
             } else {
@@ -194,8 +188,7 @@ struct WhatRemainsSerit: View {
                     vm.topla(k.kod)
                 } label: {
                     Text(WhatRemainsMetin.t("whatRemains.claim.cta"))
-                        .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                        .tracking(1.5)
+                        .rdlYazi(.eylem)
                         .foregroundStyle(Color.colorTextDark)
                         .frame(minHeight: normalizeHeight(44))
                         .frame(maxWidth: .infinity, alignment: .leading)

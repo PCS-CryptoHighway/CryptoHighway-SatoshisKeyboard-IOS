@@ -110,8 +110,7 @@ struct ProvingLedgerView: View {
 
             // [K] DOKTRİN DAMGASI — iki dilde de EN kalır.
             Text(ProvingMetin.t("proving.mantra.rate"))
-                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(1)
+                .rdlYazi(.mantra)
                 .foregroundStyle(Color.colorTextDark.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, normalizeHeight(4))

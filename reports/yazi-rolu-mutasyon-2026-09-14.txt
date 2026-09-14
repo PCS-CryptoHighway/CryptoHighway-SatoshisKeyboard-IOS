@@ -1,0 +1,11 @@
+M0 (mutasyonsuz)           → exit 0  🟢
+vakum-bilesen-yok          → exit 1  🔴 GÖRDÜ  [NOBET] [V1 — bileşen kaybolursa ölçülecek dil yoktur]
+vakum-cagri-gormedi        → exit 1  🔴 GÖRDÜ  [NOBET] [V2 — hiç çağrı görülmezse süpürge yapılmamıştır; 0 iyi haber DEĞİL]
+vakum-cipa-yok             → exit 1  🔴 GÖRDÜ  [NOBET] [V3 — çıpa kaybolursa R4 taramasının körlüğünü SÖYLEMELİ]
+mono-taban-sifir           → exit 1  🔴 GÖRDÜ  [NOBET] [R4 — elle kalan 6 mono eyebrow taban 0'ı aşmalı]
+bilesen-rol-silindi        → exit 1  🔴 GÖRDÜ  [BİLEŞEN] [R1 — bir rol sessizce silinirse nöbet ADIYLA söylemeli]
+bilesen-ad-buyutuldu       → exit 1  🔴 GÖRDÜ  [BİLEŞEN] [R2 — `.ad` büyük harfe kayarsa kasa-rol bağı kırılmıştır]
+bilesen-yerel-duyarsiz     → exit 1  🔴 GÖRDÜ  [BİLEŞEN] [R3 — `.uppercased()` yerele duyarlı değildir]
+kontrol-yeniden-adlandirma → exit 0  🟢 YEŞİL (doğru)   [davranış değişmemeli — yalnız yerel ad değişti]
+
+KARNE: 7/7 mutasyon görüldü · kontrol yeşil

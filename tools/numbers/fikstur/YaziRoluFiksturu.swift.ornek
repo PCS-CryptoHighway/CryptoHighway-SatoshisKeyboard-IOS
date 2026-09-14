@@ -1,0 +1,23 @@
+//
+//  YaziRoluFiksturu.swift.ornek — VAKUM ÇIPASI (2026-09-14)
+//
+//  🔴 BİLEREK BOZUK, DERLENMEZ.
+//  `yazi_rolu_guard`ın R4 taramasının GERÇEKTEN okuduğunu kanıtlar:
+//  burada `.rdlYazi(...)` yerine ELLE kurulmuş bir mono eyebrow var.
+//  Sayımda görünmezse "elle kurulan 6" bir ölçüm değil bir dilektir.
+//
+//  ⚠ `.ornek` uzantısı KASITLI: Xcode hedefine girmez ama ağacın İÇİNDE
+//    durur — temizlik onu silmez (hüküm 21.140).
+//
+
+import SwiftUI
+
+struct YaziRoluFiksturu: View {
+    var body: some View {
+        VStack {
+            Text("cipa-elle-kurulan-eyebrow")
+                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
+                .tracking(1)
+        }
+    }
+}

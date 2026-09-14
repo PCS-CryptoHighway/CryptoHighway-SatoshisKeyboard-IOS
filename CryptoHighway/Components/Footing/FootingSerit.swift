@@ -176,8 +176,7 @@ struct FootingSerit: View {
     private var baslikBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             Text(FootingMetin.t("footing.title"))
-                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .foregroundStyle(.colorTextDark)
 
             Text(FootingMetin.t("footing.subtitle"))
@@ -243,8 +242,7 @@ struct FootingSerit: View {
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 // Oyuncunun kendi yazdığı ad — çevrilmez, olduğu gibi basılır.
                 Text(verbatim: footing.name)
-                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(Color.brandGold)
                     .lineLimit(1)
                 if plan.missingCount > 0 {
@@ -264,8 +262,7 @@ struct FootingSerit: View {
                 }
             } label: {
                 Text(FootingMetin.t("footing.set"))
-                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                    .tracking(1.5)
+                    .rdlYazi(.satir)
                     .foregroundStyle(.colorBackgroundDark)
                     .padding(.horizontal, normalizeWidth(12))
                     .frame(minHeight: 44)
@@ -282,8 +279,7 @@ struct FootingSerit: View {
                     tasiOnayi = (ordinal, plan)
                 } label: {
                     Text(FootingMetin.t("footing.carry"))
-                        .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
-                        .tracking(1)
+                        .rdlYazi(.eylem)
                         .foregroundStyle(Color.brandGold)
                         .padding(.horizontal, normalizeWidth(8))
                         .frame(minHeight: 44)
@@ -304,8 +300,7 @@ struct FootingSerit: View {
                 .foregroundStyle(Color.brandMuted.opacity(0.6))
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(FootingMetin.t("footing.empty.title"))
-                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(Color.brandMuted)
                 Text(FootingMetin.t("footing.empty.body"))
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
@@ -318,8 +313,7 @@ struct FootingSerit: View {
                     adYaziliyor = true
                 } label: {
                     Text(FootingMetin.t("footing.write"))
-                        .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                        .tracking(1)
+                        .rdlYazi(.eylem)
                         .foregroundStyle(.colorBackgroundDark)
                         .padding(.horizontal, normalizeWidth(12))
                         .frame(minHeight: 44)
@@ -360,8 +354,7 @@ struct FootingSerit: View {
                     yazmayiBitir()
                 } label: {
                     Text(FootingMetin.t("footing.write"))
-                        .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                        .tracking(1)
+                        .rdlYazi(.eylem)
                         .foregroundStyle(.colorBackgroundDark)
                         .padding(.horizontal, normalizeWidth(12))
                         .frame(minHeight: 44)
@@ -377,8 +370,7 @@ struct FootingSerit: View {
                     adYaziliyor = false
                 } label: {
                     Text(AppLocale.t("common.cancel"))
-                        .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
-                        .tracking(1)
+                        .rdlYazi(.eylem)
                         .foregroundStyle(.colorTextMutedDark2)
                         .padding(.horizontal, normalizeWidth(8))
                         .frame(minHeight: 44)

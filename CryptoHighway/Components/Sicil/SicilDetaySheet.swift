@@ -104,8 +104,7 @@ struct SicilDetaySheet: View {
                 kapat()
             } label: {
                 Text(SicilMetin.t("sicil.detail.close"))
-                    .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
-                    .tracking(1)
+                    .rdlYazi(.eylem)
                     .foregroundStyle(Color.brand)
                     .frame(maxWidth: .infinity, minHeight: 44)
             }

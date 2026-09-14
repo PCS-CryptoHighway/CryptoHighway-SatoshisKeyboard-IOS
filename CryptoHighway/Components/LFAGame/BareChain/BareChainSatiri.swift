@@ -117,8 +117,7 @@ private struct BareChainNotu: View {
 
                 // [K] DOKTRİN DAMGASI — iki dilde de EN kalır.
                 Text(BareChainMetin.t("barechain.note.mantra"))
-                    .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
-                    .tracking(2)
+                    .rdlYazi(.mantra)
                     .foregroundStyle(Color.colorTextDark.opacity(0.72))
 
                 paragraf("barechain.note.lore")
@@ -134,8 +133,7 @@ private struct BareChainNotu: View {
                             .foregroundStyle(UnvanMuhruDili.kazanilmisDolgu)
                     }
                     Text(BareChainMetin.t(sicil.anahtar))
-                        .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                        .tracking(1)
+                        .rdlYazi(.bolum)
                         .foregroundStyle(sicil.altin
                                          ? Color.colorTextDark
                                          : Color.colorTextDark.opacity(0.55))

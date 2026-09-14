@@ -85,8 +85,7 @@ struct HuntLedgerView: View {
 
             // [K] DOKTRİN DAMGASI — iki dilde de EN kalır.
             Text(HuntMetin.t("hunt.mantra.mark"))
-                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(1)
+                .rdlYazi(.mantra)
                 .foregroundStyle(Color.colorTextDark.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, normalizeHeight(4))
@@ -118,8 +117,7 @@ struct HuntLedgerView: View {
 
         return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(HuntMetin.t("hunt.right.header"))
-                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .foregroundStyle(Color.colorTextDark.opacity(0.72))
 
             Text(HuntMetin.t(anahtar))
@@ -133,8 +131,7 @@ struct HuntLedgerView: View {
                     router.pushLFAPlay()
                 } label: {
                     Text(HuntMetin.t("hunt.right.cta"))
-                        .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                        .tracking(1.5)
+                        .rdlYazi(.eylem)
                         .foregroundStyle(Color.brandCyan)
                         .frame(minHeight: normalizeHeight(44))
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -190,8 +187,7 @@ struct HuntLedgerView: View {
             //     aynı kuralı taşıyor (`seritAnahtari`: EARNED yalnız `acik`).
             HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
                 Text(HuntMetin.t(slotAdi(s.sira)))
-                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1.5)
+                    .rdlYazi(.ad)
                     .foregroundStyle(s.acik ? Color.brandCyan : Color.brandMuted)
                 Spacer(minLength: normalizeWidth(6))
                 if s.acik {
@@ -225,8 +221,7 @@ struct HuntLedgerView: View {
     private func doluSlot(_ hedef: HuntSatiri) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(HuntMetin.t("hunt.card.header"))
-                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(1)
+                .rdlYazi(.bolum)
                 .foregroundStyle(Color.colorTextDark.opacity(0.42))
 
             Text(verbatim: hedef.hedefKodu ?? "")
@@ -244,8 +239,7 @@ struct HuntLedgerView: View {
                 vm.birak(slot: hedef.slot)
             } label: {
                 Text(HuntMetin.t("hunt.action.unmark"))
-                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1)
+                    .rdlYazi(.eylem)
                     .foregroundStyle(Color.brandMuted)
                     .frame(minHeight: normalizeHeight(44))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -275,8 +269,7 @@ struct HuntLedgerView: View {
     private func bosSlot(ilkBosMu: Bool) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(HuntMetin.t("hunt.empty.title"))
-                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(1)
+                .rdlYazi(.bolum)
                 .foregroundStyle(Color.colorTextDark.opacity(0.62))
 
             if ilkBosMu {
@@ -292,8 +285,7 @@ struct HuntLedgerView: View {
                 router.pushInventory()
             } label: {
                 Text(HuntMetin.t("hunt.empty.cta"))
-                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1.5)
+                    .rdlYazi(.eylem)
                     .foregroundStyle(Color.brandCyan)
                     .frame(minHeight: normalizeHeight(44))
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -312,8 +304,7 @@ struct HuntLedgerView: View {
     private var yaslanmaBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(HuntMetin.t("hunt.lean.header"))
-                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .foregroundStyle(Color.colorTextDark.opacity(0.72))
 
             Text(HuntMetin.t("hunt.lean.rule"))
@@ -323,8 +314,7 @@ struct HuntLedgerView: View {
 
             // SATILMAZ — bir süs değil bir SINIR.
             Text(HuntMetin.t("hunt.rule.noSale"))
-                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(1)
+                .rdlYazi(.satir)
                 .foregroundStyle(Color.colorTextDark.opacity(0.5))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -344,8 +334,7 @@ struct HuntLedgerView: View {
     private func satir(_ etiket: String, _ deger: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(HuntMetin.t(etiket))
-                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(1)
+                .rdlYazi(.satir)
                 .foregroundStyle(Color.colorTextDark.opacity(0.42))
             Spacer(minLength: normalizeWidth(6))
             Text(verbatim: deger)

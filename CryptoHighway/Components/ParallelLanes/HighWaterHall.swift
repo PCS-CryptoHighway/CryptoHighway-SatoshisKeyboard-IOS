@@ -100,8 +100,7 @@ struct HighWaterHall: View {
     private var baslikBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(ParallelLanesMetin.t("highwater.title"))
-                .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .foregroundStyle(.colorTextDark)
 
             Text(ParallelLanesMetin.t("highwater.subtitle"))
@@ -125,8 +124,7 @@ struct HighWaterHall: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(basligi(olcu, okuma))
-                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(renk(okuma))
 
                 Text(okumaCumlesi(okuma))
@@ -205,8 +203,7 @@ struct HighWaterHall: View {
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(ParallelLanesMetin.t("highwater.mantra.earnedby"))
-                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
-                .tracking(1)
+                .rdlYazi(.mantra)
                 .foregroundStyle(.colorTextMutedDark2)
         }
         .padding(.top, normalizeHeight(2))
@@ -223,8 +220,7 @@ struct HighWaterHall: View {
                 .foregroundStyle(Color.brandMuted.opacity(0.6))
 
             Text(ParallelLanesMetin.t("highwater.rung.notmeasured"))
-                .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                .tracking(1)
+                .rdlYazi(.bolum)
                 .foregroundStyle(Color.brandMuted)
 
             // SEBEP — ilk basamağın nasıl kazanıldığı ve burada satılık bir

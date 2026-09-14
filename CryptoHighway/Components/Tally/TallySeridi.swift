@@ -97,8 +97,7 @@ struct TallySeridi: View {
     private var baslikBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(TallyMetin.t("tally.title"))
-                .font(.monoOlcekli(normalize(11), relativeTo: .caption, weight: .black))
-                .tracking(2)
+                .rdlYazi(.bolum)
                 .foregroundStyle(.colorTextDark)
 
             Text(TallyMetin.t("tally.subtitle"))
@@ -113,8 +112,7 @@ struct TallySeridi: View {
     /// Sunucu okunamadıysa sayı UYDURULMAZ: "okunuyor" ya da "cevap vermedi".
     private var kayitDurumu: some View {
         Text(TallyMetin.t(okunuyor ? "tally.record.reading" : "tally.record.silent"))
-            .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
-            .tracking(1.5)
+            .rdlYazi(.satir)
             .foregroundStyle(.colorTextMutedDark2)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -138,8 +136,7 @@ struct TallySeridi: View {
                     .foregroundStyle(.colorTextDark)
                 Spacer(minLength: 0)
                 Text(sonrakiMetni)
-                    .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
-                    .tracking(1)
+                    .rdlYazi(.satir)
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.trailing)
             }
@@ -152,8 +149,7 @@ struct TallySeridi: View {
             }
 
             Text(TallyMetin.tf("tally.knot", TallyHatti.ulasilan(vurus: vurus), TallyHatti.sayi))
-                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .bold))
-                .tracking(1)
+                .rdlYazi(.satir)
                 .foregroundStyle(.colorTextMutedDark2)
         }
         .accessibilityElement(children: .ignore)
@@ -265,8 +261,7 @@ struct TallySeridi: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 Text(TallyMetin.sigilAdi(dugum.sigilId))
-                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1.5)
+                    .rdlYazi(.ad)
                     .foregroundStyle(Color.brandGold)
                 Text(TallyMetin.sigilLore(dugum.sigilId))
                     .font(.interOlcekli(normalize(11), relativeTo: .caption, weight: .regular))
@@ -294,8 +289,7 @@ struct TallySeridi: View {
             cekmeIstegi(dugum)
         } label: {
             Text(TallyMetin.t("tally.draw"))
-                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(1.5)
+                .rdlYazi(.eylem)
                 .foregroundStyle(.colorTextDark)
                 .padding(.horizontal, normalizeWidth(8))
                 .frame(minHeight: 44)
@@ -314,8 +308,7 @@ struct TallySeridi: View {
     private var kaynakBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(TallyMetin.t("tally.source.header"))
-                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
-                .tracking(1.5)
+                .rdlYazi(.bolum)
                 .foregroundStyle(.colorTextMutedDark2)
 
             kaynakSatiri(TallyMetin.t("tally.source.chain"), zincirBasamakMetni)
@@ -327,8 +320,7 @@ struct TallySeridi: View {
                          TallyMetin.tf("tally.source.each", TallyTablosu.hatVurusu))
 
             Text(TallyMetin.t("tally.channel"))
-                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
-                .tracking(1)
+                .rdlYazi(.satir)
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)
 
@@ -349,8 +341,7 @@ struct TallySeridi: View {
     private func kaynakSatiri(_ ad: String, _ deger: String) -> some View {
         HStack(alignment: .top, spacing: normalizeWidth(8)) {
             Text(ad)
-                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .bold))
-                .tracking(1)
+                .rdlYazi(.satir)
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
             Spacer(minLength: 0)
             Text(deger)
@@ -377,8 +368,7 @@ struct TallySeridi: View {
                 .foregroundStyle(.colorTextDark.opacity(0.35))
 
             Text(TallyMetin.t("tally.cabinet.empty.title"))
-                .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-                .tracking(1)
+                .rdlYazi(.bolum)
                 .foregroundStyle(.colorTextDark.opacity(0.7))
 
             // SEBEP — mekaniğin kendisi: ilk düğüm kaç vuruş uzakta.
@@ -401,8 +391,7 @@ struct TallySeridi: View {
     private var dolapBlogu: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(TallyMetin.t("tally.cabinet.title"))
-                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
-                .tracking(1.5)
+                .rdlYazi(.bolum)
                 .foregroundStyle(.colorTextMutedDark2)
 
             let kayitlar = (defter?.drawn ?? []).sorted { $0.knot < $1.knot }
@@ -427,8 +416,7 @@ struct TallySeridi: View {
                 .font(.glifOlcekli(normalize(11), relativeTo: .caption, weight: .bold))
                 .foregroundStyle(Color.brandGold)
             Text(TallyMetin.sigilAdi(kayit.sigilId))
-                .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
-                .tracking(1)
+                .rdlYazi(.ad)
                 .foregroundStyle(Color.brandGold)
         }
         .padding(.horizontal, normalizeWidth(8))
@@ -442,8 +430,7 @@ struct TallySeridi: View {
 
     private var mantraSatiri: some View {
         Text(TallyMetin.t("tally.mantra"))
-            .font(.monoOlcekli(normalize(9), relativeTo: .caption2, weight: .black))
-            .tracking(1.5)
+            .rdlYazi(.mantra)
             .foregroundStyle(.colorTextMutedDark2)
             .fixedSize(horizontal: false, vertical: true)
     }

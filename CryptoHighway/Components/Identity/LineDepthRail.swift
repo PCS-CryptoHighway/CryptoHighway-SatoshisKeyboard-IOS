@@ -141,8 +141,7 @@ struct LineDepthRail: View {
             } label: {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(AppLocale.t("identity.depth.carried"))
-                        .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
-                        .tracking(1.5)
+                        .rdlYazi(.satir)
                         .foregroundStyle(Color.brandMuted)
                     Spacer(minLength: 0)
                     Image(systemName: katkiAcik ? "chevron.up" : "chevron.down")
@@ -176,8 +175,7 @@ struct LineDepthRail: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(6)) {
                 Text(AppLocale.t("identity.depth.title"))
-                    .font(.monoOlcekli(normalize(8), relativeTo: .caption2, weight: .black))
-                    .tracking(2)
+                    .rdlYazi(.bolum)
                     .foregroundStyle(Color.brandMuted)
                 Spacer(minLength: 0)
                 // Düğüm sayacı — ton çekirdekten: tamamı kazanılmışsa altın.
@@ -259,8 +257,7 @@ struct LineDepthRail: View {
                 // KADEME — unvan derinliği. [K], çevrilmez. Set unvanının
                 // YERİNE değil ALTINA.
                 Text(verbatim: k.ad)
-                    .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .black))
-                    .tracking(1)
+                    .rdlYazi(.ad)
                     .foregroundStyle(renk(sonuc.ton))
                 Text(verbatim: k.cumle)
                     .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .medium))
