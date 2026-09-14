@@ -147,3 +147,4 @@
 389 2026-09-14T18:22:18Z baslatildi 2d28c3d7
 389 2026-09-14T18:53:15Z baslatildi 2586c02d
 389 2026-09-14T19:49:51Z baslatildi bfa62fc3
+389 2026-09-14T20:32:48Z kurulamadi-kayboldu 39e5284b

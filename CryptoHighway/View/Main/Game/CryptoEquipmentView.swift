@@ -191,9 +191,14 @@ struct CryptoEquipmentView: View {
                         ItemIcon(itemCode: item.itemCode, imageUrl: item.imageUrl, tier: item.tierInfo.tier)
                     }
 
+                    // 🔴 İKİZ KUSUR (2026-09-14 · indeks:21.199). Hemen ÜSTTE
+                    //    bir `TierFrameView` var — kademe ÇERÇEVEDE söyleniyor.
+                    //    Adın da kademe rengini taşıması, kartı o renge boyar
+                    //    ve kazanılan parça bir hata yüzeyi gibi okunur
+                    //    (LFA ekipman ekranında piksel ölçüldü: %19 kırmızı).
                     Text(item.displayName)
                         .font(.inter(normalize(10), weight: .semibold))
-                        .foregroundStyle(item.tierInfo.tier.nameColor)
+                        .foregroundStyle(.colorTextDark)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 } else {
@@ -322,9 +327,11 @@ struct CryptoEquipmentView: View {
                                     }
 
                                     VStack(alignment: .leading, spacing: 2) {
+                                        // 🔴 İKİZ KUSUR (indeks:21.199) — satırın
+                                        //    SOLUNDA `TierFrameView(.medium)` var.
                                         Text(item.displayName)
                                             .font(.inter(normalize(14), weight: .semibold))
-                                            .foregroundStyle(item.tierInfo.tier.nameColor)
+                                            .foregroundStyle(.colorTextDark)
 
                                         Text("Qty: \(item.availableQuantity)")
                                             .font(.inter(normalize(11), weight: .medium))

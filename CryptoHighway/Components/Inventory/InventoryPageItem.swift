@@ -69,15 +69,19 @@ struct InventoryPageItem: View {
                 // RDL monospaced mikro-künye — tier'ı satırda karakter yapar
                 // (Standard sessiz; tek kaynak: TierDisplayInfo.stageTag).
                 if let info = tierInfo, !info.stageTag.isEmpty {
+                    // 🔴 İKİZ KUSUR (indeks:21.199) — solda `TierFrameView` var
+                    //    ve bu künye kademeyi ZATEN KELİMEYLE söylüyor
+                    //    ("PARAGON +3"). Rengi de taşıması saf tekrardır ve
+                    //    satırı kademenin rengine boyar.
                     Text(info.stageTag)
-                        .foregroundStyle(info.tier.nameColor.opacity(0.85))
+                        .foregroundStyle(.colorTextDark.opacity(0.55))
                         .rdlYazi(.satir)
                 }
 
                 HStack(spacing: normalizeWidth(6)) {
                     Text(title)
                         .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(tierInfo?.tier.nameColor ?? .colorTextDark)
+                        .foregroundStyle(.colorTextDark)
                         .lineLimit(1)
                     Text("×\(quantity)")
                         .font(.system(size: normalize(10), weight: .bold, design: .monospaced))

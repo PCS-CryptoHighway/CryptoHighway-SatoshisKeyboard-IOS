@@ -44,6 +44,15 @@ parçaların bir HATA EKRANI gibi okunmasıydı.
   B5  KADEME RENGİ YÜZEYİ ARTMAZ.             (mandal)
       Kademe renginin yazı/ikon yüzeylerine basıldığı yer sayısı büyüyemez.
 
+      ⚠ SINIR — KURAL DİNLENEN YÜZEYLER İÇİNDİR. Bir kart, liste satırı ya
+        da yuva DİNLENİYORDUR: orada kademe rengi kaptan taşarsa yüzey bir
+        duruma (alarm) dönüşür. TÖREN yüzeyinde (dövme yükseltme perdesi,
+        drop açılışı) kademe rengi ekranı basabilir — orada kademe bir süs
+        değil OLAYIN KENDİSİDİR. Aynı şekilde "sonraki kademe" önizlemesinde
+        renk KONUdur. 2026-09-14 mandalı 21 → 12'ye indi; kalan 12 bu iki
+        sınıftan ibarettir (tören 9 · çerçevesiz tek kanal 3) ve mandal
+        yalnız düşer.
+
 ═══ VAKUM ══════════════════════════════════════════════════════════════════
   V1  Taranan dosya `DOSYA_TABANI`nın altına düşerse tarama DARALMIŞTIR.
   V2  `ItemTier.swift` okunamıyor/küçülmüşse B1 vakumdur — bulunmayan

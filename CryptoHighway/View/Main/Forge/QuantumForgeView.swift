@@ -498,9 +498,15 @@ struct QuantumForgeView: View {
                         ItemIcon(itemCode: item.itemCode, imageUrl: item.imageUrl)
                     }
 
+                    // 🔴 İKİZ KUSUR (indeks:21.199) — üstte `TierFrameView` var.
+                    //    ⚠ SINIR: bu kural DİNLENEN yüzeyler içindir (kart, liste,
+                    //    yuva). TÖREN yüzeylerinde (ForgeAnimationOverlay, drop
+                    //    açılışı) kademe rengi ekranı basabilir — orada kademe
+                    //    süs değil OLAYIN KENDİSİDİR. Aşağıdaki "sonraki kademe"
+                    //    önizlemesi de dokunulmadan kaldı: orada kademe KONUdur.
                     Text(item.displayName)
                         .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(item.tierInfo.tier.nameColor)
+                        .foregroundStyle(.colorTextDark)
                 }
             }
 
@@ -851,7 +857,7 @@ struct QuantumForgeView: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(sacrifice.displayName)
                                     .font(.inter(normalize(13), weight: .semibold))
-                                    .foregroundStyle(sacrifice.tierInfo.tier.nameColor)
+                                    .foregroundStyle(.colorTextDark)
 
                                 if vm.hasEqualLevelBonus {
                                     Text(AppLocale.t("forge.equalLevelBonus"))
@@ -1396,7 +1402,7 @@ struct QuantumForgeView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.displayName)
                     .font(.inter(normalize(14), weight: .semibold))
-                    .foregroundStyle(item.tierInfo.tier.nameColor)
+                    .foregroundStyle(.colorTextDark)
                 (Text(LocalizedStringKey("forge.qty")) + Text(verbatim: " \(item.availableQuantity)"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
