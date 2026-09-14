@@ -1,0 +1,9 @@
+M0 (mutasyonsuz)           → exit 0  🟢
+kaynak-sabit-plaka-geri    → exit 1  🔴 GÖRDÜ  [KAYNAK] [P1 — sabit genişlikli bakiye plakası geri gelirse GÖRÜLMELİ]
+kaynak-olcekleme-sokuldu   → exit 1  🔴 GÖRDÜ  [KAYNAK] [P2 — bakiye ölçeklemesi sökülürse GÖRÜLMELİ (FACT kısaltılmaz)]
+kaynak-sag-kenar-sokuldu   → exit 1  🔴 GÖRDÜ  [KAYNAK] [P3 — şeridin sağ kenarı sökülürse GÖRÜLMELİ]
+vakum-bilesen-yok          → exit 1  🔴 GÖRDÜ  [NÖBET] [V1 — izlenen bileşen kaybolursa körlüğü SÖYLEMELİ]
+vakum-yanlis-govde         → exit 1  🔴 GÖRDÜ  [NÖBET] [V1 — gövde bulunamazsa tarama KÖRDÜR, sessiz geçemez]
+kontrol-yeniden-adlandirma → exit 0  🟢 YEŞİL (doğru)   [davranış değişmemeli — yalnız yerel ad değişti]
+
+KARNE: 5/5 mutasyon görüldü · kontrol yeşil

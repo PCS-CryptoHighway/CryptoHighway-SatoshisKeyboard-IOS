@@ -105,6 +105,11 @@ struct ScoreHeading: View, Equatable {
                 }
                 .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                 .disabled(walletButton)
+                // 🔴 SAĞ KENAR PAYI YOKTU (2026-09-14, `karne/probe/primer.png`):
+                // solda `.padding(.leading, 16)` vardı, sağda HİÇBİR ŞEY.
+                // P1X bakiyesi ekranın sağ kenarına dayanıp TAŞIYORDU.
+                // Simetri bir süs değil: bir kenarı olan satırın iki kenarı olur.
+                .padding(.trailing, normalizeWidth(16))
             }
 
             // Kural satırı — 7pt mono, sessiz; tık = primer (2× PnlInfoCard).
