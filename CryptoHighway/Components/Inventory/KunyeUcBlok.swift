@@ -161,6 +161,53 @@ enum KunyeEtkiDali: String, CaseIterable {
         }
     }
 
+    /// KISA İŞARET — cümlenin bir yuvaya sığan hâli.
+    ///
+    /// 🔴 NEDEN DOĞDU (2026-09-14 · `karne/probe/equip-alt.png`):
+    /// Ekipman slotu gücü `ItemBlueprint.statMetni`den okuyordu. O tablo
+    /// **BEŞ** kod tanıyor; bu tablo (`KunyeEtkiDali`) sunucu aynası ve
+    /// **SEKİZ** kod taşıyor. Sonuç: aynı eşya iki ekranda İKİ FARKLI
+    /// cevap veriyordu —
+    ///   · eşya sayfası  : "Omegatsu phase multiplier 10 + 15 = ×25."
+    ///   · ekipman slotu : (sessiz)
+    /// `PRISM_REFRACTOR` · `KEYBOARD` · `REFINE_MASTER` slotta HİÇ
+    /// konuşmuyordu, üstelik `ULTIMATE_MASTER` eski tabloda "motora bağlı
+    /// değil" diye işaretli olduğu için o da susuyordu.
+    ///
+    /// ⚠ Sessizliğin İKİ sebebi vardı ve ekranda AYNI görünüyorlardı:
+    ///   ① "bu parçanın gücü yok"     (dürüst)
+    ///   ② "bu parçayı tanımıyorum"   (kör)
+    /// Oyuncu ikisini ayırt edemez.
+    ///
+    /// ⇒ TEK KAYNAK, İKİ SUNUM: sayı buradan (`sayi`), uzun cümle
+    ///   `cumle`den, yuvaya sığan kısa işaret BURADAN. Yeni bir sayı
+    ///   TÜRETİLMEZ — LFA mekaniği DONUK, bu yalnız bir okuma.
+    ///
+    /// ⚠ Nötr seviyede `nil`: ZeroLaw — sıfırı bir stat gibi basmak, olan
+    ///   bir yokluğu yanlış dilde söylemektir. Slot susar, uzun cümle
+    ///   eşya sayfasında "NOTHING YET AT THIS LEVEL" der.
+    func kisaIsaret(level: Int) -> String? {
+        guard let n = sayi(level: level), !notr(level: level) else { return nil }
+        switch self {
+        case .atackMaster:
+            return "+" + TrueScale.exact(n)                       // +N combo
+        case .apsMaster:
+            return TrueScale.exact(n) + " APS"                    // N APS a second
+        case .omegatsuMaster:
+            return "×" + TrueScale.exact(n)                       // ×N
+        case .fireMaster:
+            return TrueScale.exact(n)                             // cap at N
+        case .prismRefractor:
+            return "×" + TrueScale.exact(KunyeSunucuCapasi.fazTabani + n)
+        case .ultimateMaster:
+            return "+" + TrueScale.exact(n) + "%"                 // +N% P1X
+        case .keyboard:
+            return "×" + TrueScale.exact(n)                       // ×N leverage
+        case .refineMaster:
+            return KunyeMerdiven.etiket(level)                    // basamak adı
+        }
+    }
+
     /// Cümle — anahtar `kunye.effect.<KOD>`, sayı motorun sayısı; nötr
     /// seviyede tek dürüst cümle (`kunye.effect.zero`), sayı basılmaz.
     func cumle(level: Int) -> String? {

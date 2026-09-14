@@ -206,8 +206,12 @@ MUTASYONLAR = [
     ("K3", "KONTROL · TR çevirisi serbesttir (yalnız anahtar/[K]/yer tutucu aynalanır)",
      lambda: degistir("tr", '"kunye.block.play" = "OYUNDA";', '"kunye.block.play" = "OYUN İÇİNDE";'), 0),
     ("K4", "KONTROL · sahnede alakasız aralık değişikliği",
-     lambda: degistir("sahne", "        VStack(alignment: .leading, spacing: normalizeHeight(10)) {\n            HStack(spacing: normalizeWidth(8)) {\n                // ZERO LAW",
-                      "        VStack(alignment: .leading, spacing: normalizeHeight(11)) {\n            HStack(spacing: normalizeWidth(8)) {\n                // ZERO LAW"), 0),
+     # ⚠ ÇAPA TAZELENDİ (2026-09-14): eskiden `normalizeHeight(10)` arıyordu.
+     # Boşluk ölçeği süpürgesi (64 → 13 harf) bu satırı 10 → 8 yaptı ve
+     # çapa ÇÜRÜDÜ. Kusur nöbette değil BAŞKA BİR TURUN süpürgesindeydi;
+     # gözlenebilirlik kapısı ("mutasyon uygulandı mı?") onu yakaladı.
+     lambda: degistir("sahne", "        VStack(alignment: .leading, spacing: normalizeHeight(8)) {\n            HStack(spacing: normalizeWidth(8)) {\n                // ZERO LAW",
+                      "        VStack(alignment: .leading, spacing: normalizeHeight(12)) {\n            HStack(spacing: normalizeWidth(8)) {\n                // ZERO LAW"), 0),
 ]
 
 

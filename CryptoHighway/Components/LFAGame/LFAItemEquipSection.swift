@@ -83,11 +83,81 @@ struct LFAItemEquipSection: View {
                         ItemIcon(itemCode: item.itemCode, imageUrl: item.imageUrl, tier: item.tierInfo.tier)
                     }
 
-                    Text(item.displayName)
-                        .font(.inter(normalize(10), weight: .semibold))
-                        .foregroundStyle(item.tierInfo.tier.nameColor)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+                    // 🔴 SLOT, ÇERÇEVENİN SÖYLEDİĞİNİ TEKRAR EDİYORDU
+                    //    (2026-09-14 · `karne/probe/equip-alt.png`)
+                    //
+                    // Burada `item.displayName` basılıyordu ve o ad
+                    // `formatItemName` ile şöyle kuruluyor:
+                    //      "Primal Ancient" + " " + name
+                    //           ↑ TIER                ↑ EŞYANIN KENDİ ADI
+                    //
+                    // Ama TIER ZATEN ÇERÇEVEDİR: hemen üstteki
+                    // `TierFrameView(tier:)` rengi, motifi ve kenarı
+                    // kademeden alır. Yani slot, ~118pt'lik genişliğinin
+                    // YARISINI çerçevenin söylediğini TEKRAR ETMEYE
+                    // harcıyor, geriye kalan yarıda 30 karakterlik adı
+                    // 7pt'ye indirip (0.7 ölçek) YİNE kırpıyordu.
+                    //
+                    // Karede üç slot da böyle görünüyordu:
+                    //   "Primal Ancient Ultimate Master"
+                    //   "Primal Ancient APS Master"
+                    //   "Primal Ancient Prism Refractor"
+                    // Üçü de kırmızı, üçü de kırpık, üçü de OKUNAMIYOR —
+                    // oyuncu NE TAŞIDIĞINI göremiyordu.
+                    //
+                    // ⇒ İKİ KANAL, İKİ OLGU, TEKRAR YOK:
+                    //     çerçeve → KADEME     ·     yazı → EŞYANIN ADI
+                    //   Kademenin SEVİYESİ (`+N`) çerçevede YOKTUR; o yüzden
+                    //   ayrı ve küçük bir çentik olarak kalır.
+                    VStack(spacing: normalizeHeight(2)) {
+                        Text(item.name)
+                            .font(.inter(normalize(11), weight: .semibold))
+                            .foregroundStyle(item.tierInfo.tier.nameColor)
+                            .lineLimit(2)
+                            .multilineTextAlignment(.center)
+                            .minimumScaleFactor(0.85)
+                        // 🔴 EKRAN KENDİ SÖZÜNÜ TUTMUYORDU (2026-09-14).
+                        //
+                        // Sayfanın başlığı aynen şunu vaat ediyor:
+                        //      "Earned gear. SHARPER CHAINS."
+                        // Ama slot yalnız ADI basıyordu; kuşanılan parçanın
+                        // zinciri NASIL keskinleştirdiği HİÇBİR YERDE yazmıyordu.
+                        //
+                        // ⚠ VE VERİ ZATEN VARDI, sadece YANLIŞ YERDEYDİ:
+                        //   `statSatiri` seçici sayfasında (picker) basılıyor —
+                        //   yani oyuncu SEÇERKEN gücü görüyor, KUŞANDIKTAN
+                        //   sonra o bilgi kayboluyordu. Kararın bilgisi karardan
+                        //   sonra silinmiş oluyordu.
+                        //
+                        // ⇒ Slota `statMetni` (yalnız DEĞER) kondu: adın kendisi
+                        //   statın TÜRÜNÜ zaten söylüyor ("APS Master" → APS),
+                        //   eksik olan tek olgu DEĞERDİ.
+                        //   Tam etiket ("Omegatsu Multiplier ×6") seçicide ve
+                        //   dokunuşla açılan sayfada kalır — 118pt'lik bir
+                        //   yuvaya sığmaz ve sığdırmaya çalışmak yine kırpardı.
+                        //
+                        // ⚠ `statMetni` MOTORA BAĞLI OLMAYAN taslakta `nil` döner
+                        //   ve o zaman HİÇBİR ŞEY çizilmez — dosyanın kendi
+                        //   kuralı: *"olmayan güç yazılmaz"*. Uydurulmuş bir
+                        //   sayı, boş bir slottan daha kötüdür.
+                        // ⚠ KAYNAK `KunyeEtkiDali` — `ItemBlueprint` DEĞİL.
+                        //   Eskisi 5 kod tanıyordu, bu 8 tanıyor ve SUNUCU
+                        //   AYNASIDIR (nöbet Y1 birebir eşliyor). Eşya
+                        //   sayfası da aynı tablodan okur: bir eşya artık
+                        //   iki ekranda AYNI şeyi söylüyor.
+                        if let dal = KunyeEtkiDali.coz(item.itemCode),
+                           let guc = dal.kisaIsaret(level: item.level ?? 0) {
+                            Text(guc)
+                                .rdlYazi(.satir)
+                                .foregroundStyle(item.tierInfo.tier.nameColor.opacity(0.75))
+                        } else if let dl = item.tierInfo.displayLevel {
+                            // Gücü olmayan parçada seviye çentiği kalır —
+                            // çerçevenin taşımadığı tek olgu odur.
+                            Text("+\(dl)")
+                                .rdlYazi(.satir)
+                                .foregroundStyle(.colorTextDark.opacity(0.45))
+                        }
+                    }
                 } else {
                     RoundedRectangle(cornerRadius: normalize(8))
                         .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6]))
