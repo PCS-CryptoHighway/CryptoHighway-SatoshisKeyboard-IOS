@@ -39,7 +39,28 @@ struct MaintenanceView: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                Image("equipment")
+                // 🔴 İKİNCİ YABANCI CİSİM (2026-09-14 · piksel taraması):
+                // Burada `Image("equipment")` duruyordu — gradyanlı, parlak,
+                // gölgeli bir stok alet-kutusu ikonu (1272 ayrı ton · %19,5
+                // yarı-saydam kenar · %78 doygunluk). Oyun düz ve koyu.
+                // Bakım ekranı oyuncunun GÖRDÜĞÜ bir yüzeydir: kapı kapalıyken
+                // bile oyunun kendi sesiyle konuşmalıdır.
+                //
+                // ⚠ Görsel SİLİNMEDİ (21.137), yalnız ekrandan çıktı.
+                //   Yerine `gift-box` turunda kurulan AYNI reçete: oyunun
+                //   kabı (yarıçap 24 — K1 alfabesinde) + tek glif + marka
+                //   aksanı; `glifOlcekli` metin boyuna duyarlı.
+                ZStack {
+                    RoundedRectangle(cornerRadius: normalize(24))
+                        .fill(Color.brandCyan.opacity(0.10))
+                    RoundedRectangle(cornerRadius: normalize(24))
+                        .strokeBorder(Color.brandCyan.opacity(0.35), lineWidth: 1)
+                    Image(systemName: "wrench.and.screwdriver.fill")
+                        .font(.glifOlcekli(normalize(40), relativeTo: .largeTitle,
+                                           weight: .semibold))
+                        .foregroundStyle(Color.brandCyan)
+                }
+                .frame(width: normalizeWidth(104), height: normalizeWidth(104))
 
                 Text(LocalizedStringKey(title))
                     .font(.inter(normalize(24), weight: .bold))

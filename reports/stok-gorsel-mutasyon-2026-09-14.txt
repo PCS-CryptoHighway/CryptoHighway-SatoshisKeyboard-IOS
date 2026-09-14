@@ -1,0 +1,9 @@
+M0 (mutasyonsuz)             → exit 0  🟢
+ekran-tabani-sifir           → exit 1  🔴 GÖRDÜ   [S1 — ekranda kalan tek aday taban 0'ı aşmalı]
+palet-destegi-sokuldu        → exit 1  🔴 GÖRDÜ   [V1 — paletli PNG okunamazsa tarama daralır ve SESSİZ kalamaz]
+referans-taramasi-daraldi    → exit 1  🔴 GÖRDÜ   [V3 — referans taraması darsa 'ekranda değil' hükmü dayanaksız]
+cipa-esigi-kacti             → exit 1  🔴 GÖRDÜ   [V2 — çıpa bulunamazsa ölçümün körlüğünü SÖYLEMELİ]
+tarama-tabani-yuksek         → exit 1  🔴 GÖRDÜ   [V1 — taban gerçekten okunan sayıyla karşılaştırılıyor mu]
+kontrol-yeniden-adlandirma   → exit 0  🟢 YEŞİL (doğru)   [davranış değişmemeli — yalnız yerel ad değişti]
+
+KARNE: 5/5 mutasyon görüldü · kontrol yeşil
