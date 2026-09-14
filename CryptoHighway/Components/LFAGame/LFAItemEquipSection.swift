@@ -60,6 +60,29 @@ struct LFAItemEquipSection: View {
                     )
                 }
             }
+
+            // 🔴 SAYFA KENDİ BAŞLIĞINDAKİ SÖZÜ TUTMUYORDU (2026-09-15 · 21.206)
+            //    "Loadout & Stats. Earned gear. SHARPER CHAINS." diyor ama
+            //    zincire ne olduğunu hiçbir yerde söylemiyordu. Yan yana üç
+            //    yalıtık sayı bir ENVANTERDİR; LOADOUT ise SONUCU OLAN bir
+            //    yapılandırmadır.
+            //
+            // ⚠ Yeni sayı türetilmedi. Buradaki üç değer, PLAY'e basıldığında
+            //   motorun yüklediği üç girdinin TA KENDİSİ (zincir ölçüldü:
+            //   LFAViewModel → LFAButton:182-185 → configureEquipmentStats).
+            //   Yuva "bu parça ne", bu şerit "koşu ne alıyor" der.
+            TasinanYuk(
+                tapTavani: lfaVM.cpsMaxLimit,
+                omegatsuCarpani: lfaVM.mugetsuMultiplier,
+                atesYigini: lfaVM.cpsPerTrigger
+            )
+            .padding(.top, normalizeHeight(8))
+            .opacity(vardi ? 1 : 0)
+            .animation(
+                RDLMotion.honest(RDLMotion.reveal, travel: false)?
+                    .delay(RDLMotion.staggerDelay(3)),
+                value: vardi
+            )
         }
         .onAppear {
             lfaVM.fetchEquippedItems()

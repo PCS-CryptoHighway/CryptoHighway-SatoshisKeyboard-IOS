@@ -1,0 +1,9 @@
+/* TAŞINAN YÜK — ekipman kartının kendi sözünü tuttuğu şerit (2026-09-15) */
+"loadout.a11y.bare" = "%@, bare.";
+"loadout.a11y.carried" = "%1$@, carrying %2$@.";
+"loadout.bare" = "BARE";
+"loadout.dial.fire" = "FIRE STACK";
+"loadout.dial.omegatsu" = "OMEGATSU";
+"loadout.dial.tap" = "TAP CEILING";
+"loadout.note" = "Three dials your run starts with. Strip the slots and they fall back here.";
+"loadout.title" = "WHAT PLAY LOADS";
