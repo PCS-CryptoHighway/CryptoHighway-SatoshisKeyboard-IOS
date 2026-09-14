@@ -53,26 +53,14 @@ struct ActivityView: View {
             // kuşandığın doktrinin canlı ortamı (Still Dōjō / Storm / Forge, sakin
             // idle) — "kendi dünyama girdim". Kuşanılmamışsa nötr colorTabBar.
             // Tap/scroll'a temassız (allowsHitTesting false, içeride).
-            FocusChamberEnvironment(
-                worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""),
-                // 🔴 FAZ BAĞLANDI (2026-08-24) — ölçüm: `phase:` HİÇ geçilmiyordu,
-                // yani dünya sonsuza dek `.idle`de (energy tabanı 0,35) kalıyordu.
-                // Ustalık, kendi dünyanda GÖRÜNMÜYORDU.
-                //
-                // ⚠ Üstteki "sakin idle" cümlesi KASITLIYDI ve KORUNUYOR:
-                // taban hâl hâlâ `.idle`. Değişen tek şey, kazanılmışlığın bir
-                // fark ÜRETMESİ — `PurchaseScreen` nötr kanonuyla aynı mantık
-                // ("nötr daha sessiz, ama VAR"; burada tersi: usta daha canlı).
-                //
-                // Eşik YÜKSEK ve COARSE tutuldu (5/5 ve paragon nadiren değişir):
-                // faz değişimi `FocusChamberEnvironment`te tek-atış flash tetikler,
-                // kaynak oynak olsaydı flash spam'i olurdu.
-                phase: activityChamberPhase,
-                // Activity'de LFACore attack/skill (InstantComboView) → chamber logosu
-                // ring 2&3 yön çevirir + tap-hızıyla içine girer (video animasyonu).
-                driveEnabled: true
-            )
-            .ignoresSafeArea()
+            // 🔴 TAM EKRAN AMBİYANS SÖKÜLDÜ (2026-09-15 · Reader talimatı)
+            //    *"main navigatörün arkasında garip bi background var,
+            //    extra o. ne alaka. o tarz şeyler istemiyorum — yukarıda
+            //    da aşağıda da kenarda da hiçbir yerde istemiyorum."*
+            //    `FocusChamberEnvironment` burada `.ignoresSafeArea()` ile
+            //    üst şeridin ve ana navigatörün ARKASINA taşıyordu: sayfanın
+            //    kendi zemini değil, üstüne serilmiş AYRI bir dünya.
+            //    ⚠ `LFAPlayView` dokunulmadı — orada oda ODANIN KENDİSİDİR.
 
             // 2026-07-19 görsel sentez P8 — kimlik ambiyans tint'i (günlük homeguard).
             IdentityAmbientTint()
@@ -108,6 +96,16 @@ struct ActivityView: View {
                     }
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(8))
+
+                    // 🔴 SIGNAL BURAYA MERGE EDİLDİ (2026-09-15 · Reader
+                    //    talimatı): *"Signal sayfasını Activity sayfasının
+                    //    içine merge et ve main navigatörün ortasına Activity
+                    //    koy."* True Position kartı artık oyunun İNİŞ
+                    //    sayfasının ilk bloğudur — ayrı bir sayfa değil.
+                    //    Gömülü kip: zemin/yenileme/kenar boşluğu KAP sayfanın.
+                    Signal(pageName: "Activity", gomulu: true)
+                        .padding(.horizontal, normalizeWidth(16))
+
 
                     // Lobby Hail (WR rank-crest karşılaması) — seans-başına
                     // ilk girişte takılı doktrin unvanı tek-atış gleam'le
@@ -180,6 +178,16 @@ struct ActivityView: View {
                     }
                 }
                 }
+
+                // 🔴 BEYAN KAYDIRMANIN DIŞINDA — nöbetin sözü:
+                //    *"Compliance metni yalnız en dibe kaydıran oyuncuya
+                //    görünür. GÖRÜNMEYEN BİR DISCLAIMER, OLMAYAN BİR
+                //    DISCLAIMER'DIR."* İlk hâlinde kaydırılabilir içeriğin
+                //    içine koymuştum; `compliance_metin_guard` aynı turda
+                //    yakaladı. Artık sayfanın SABİT dibinde.
+                TradingDisclaimerFooter()
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.bottom, normalizeHeight(4))
             }
 
             LFASlashOverlay()

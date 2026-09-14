@@ -112,8 +112,14 @@ struct NewTerminalView: View {
             // ⚠ Ve kuşanmamış oyuncu için NO-OP: `FocusChamberEnvironment`
             // worn yoksa nötr zemin çiziyor, yani %92'lik kohort için görüntü
             // bugünküyle aynı kalır — merdiven yasası (B0 fakirleşmez).
-            FocusChamberEnvironment(phase: ChamberPhase(rawValue: heaterFaz) ?? .idle)
-                .ignoresSafeArea()
+            // 🔴 TAM EKRAN AMBİYANS SÖKÜLDÜ (2026-09-15 · Reader talimatı)
+            //    *"main navigatörün arkasında garip bi background var,
+            //    extra o. ne alaka. o tarz şeyler istemiyorum — yukarıda
+            //    da aşağıda da kenarda da hiçbir yerde istemiyorum."*
+            //    `FocusChamberEnvironment` burada `.ignoresSafeArea()` ile
+            //    üst şeridin ve ana navigatörün ARKASINA taşıyordu: sayfanın
+            //    kendi zemini değil, üstüne serilmiş AYRI bir dünya.
+            //    ⚠ `LFAPlayView` dokunulmadı — orada oda ODANIN KENDİSİDİR.
 
             VStack(spacing: 0) {
                 // Yeni Top-Navigator — minimalist tek satır (HeaderView

@@ -17,7 +17,14 @@ struct Signal: View {
     var pageName: String = "Signal"
     let onOpenMarket: () -> Void
 
-    init(pageName: String = "Signal", onOpenMarket: @escaping () -> Void = {}) {
+    /// 🔴 GÖMÜLÜ KİP — Reader talimatı (2026-09-15): *"Signal sayfasını
+    /// Activity sayfasının İÇİNE merge et."* Gömülüyken sayfa kendi
+    /// zeminini, kendi yenilemesini ve kendi kenar boşluğunu KURMAZ —
+    /// onları kap sayfa (Activity) verir. Veri ve sheet'ler aynen kalır.
+    var gomulu: Bool = false
+
+    init(pageName: String = "Signal", gomulu: Bool = false, onOpenMarket: @escaping () -> Void = {}) {
+        self.gomulu = gomulu
         self.pageName = pageName
         self.onOpenMarket = onOpenMarket
     }
@@ -27,19 +34,24 @@ struct Signal: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
+                // Gömülüyken zemin KURULMAZ: Activity'nin kendi zemini var ve
+                // ikinci bir tam ekran katman, Reader'ın söktürdüğü "ekstra
+                // background" kusurunun aynısı olurdu.
+                if !gomulu {
+                    DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
+                }
 
                 VStack(spacing: 0) {
 
                     scrollContent(geo: geo)
 
                 }
-                .padding(.horizontal, normalizeWidth(16))
+                .padding(.horizontal, gomulu ? 0 : normalizeWidth(16))
             }
             .listenToLiveEquity(using: userVM)
-            .refreshable {
-                refreshView()
-            }
+            // Gömülüyken yenileme KAP sayfanındır; iki `refreshable` üst üste
+            // binerse hangisinin koştuğu belirsizleşir.
+            .modifier(SignalYenileme(acik: !gomulu, eylem: refreshView))
             .onAppear(perform: setupView)
             .sheet(isPresented: $applySignalSheet) {
                 ApplySignalSheet(
@@ -296,5 +308,21 @@ extension Signal {
         if signalVM.signalData?.executeAllowed == false { return true }
         if signalVM.canExecuteData?.canExecute == false { return true }
         return false
+    }
+}
+
+
+/// Yenilemeyi KOŞULLU takan minik sarmalayıcı — `if` ile modifier zinciri
+/// dallandırmak görünüm kimliğini bozar (SwiftUI yeni bir görünüm sayar).
+private struct SignalYenileme: ViewModifier {
+    let acik: Bool
+    let eylem: () -> Void
+
+    func body(content: Content) -> some View {
+        if acik {
+            content.refreshable { eylem() }
+        } else {
+            content
+        }
     }
 }

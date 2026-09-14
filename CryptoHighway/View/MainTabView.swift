@@ -200,8 +200,9 @@ struct MainTabView: View {
     /// çevirir (firstSessionLanded exactly-once). 2. oturumdan itibaren `.main`
     /// korunur; tab bar ile çıkış her an serbest — zorlama huni yok.
     // 🔴 İNİŞ SAYFASI — Reader talimatı (2026-09-15): oyun artık
-    //    True Position kartının olduğu sayfada açılır.
-    @State private var selectedTab: BottomTab = .streak
+    //    True Position kartının olduğu sayfada açılır. O kart Signal'dı,
+    //    Signal ise ACTIVITY'nin içine merge edildi → orta sekme.
+    @State private var selectedTab: BottomTab = .main
     @State private var lastTabTapTime: Date = .distantPast
     @State private var lastTappedTab: BottomTab? = nil
 
@@ -409,20 +410,19 @@ struct MainTabView: View {
                 // LFA = oyun (Laser Focus Again). Tab tap → LFAPlayView.
                 // LFAGame (Equipment) Sidebar > Try-Train > "LFA Equipment"
                 // link'inden erişilir. StreakHubView (Hub) Sidebar > "LFA Hub".
-                // 🔴 READER TALİMATI (2026-09-15): *"Oyunun landing page'ini
-                //    True Position kartının olduğu sayfa yap."*
-                //    `Signal` bugüne kadar YALNIZ push edilen bir sayfaydı;
-                //    artık sekmenin KÖKÜ ve oyunun iniş sayfası.
+                // 🔴 SEKME DÜZENİ — Reader talimatı (2026-09-15):
+                //    *"Soldan sağa: LFA — Activity(Signal ile merge) — Pro"*
+                //    SOL = LFA (oyunun kendisi).
                 if showStreakTab {
                     NavigationStack(path: $router.streakPath) {
-                        Signal()
+                        LFAPlayView()
                             .withRouterDestinations(router: router)
                             .enableFullSwipeBack()
                     }
                     .toolbar(.visible, for: .tabBar)
                     .tabItem {
                         Image(uiImage: Self.tabSymbolImage("scope"))
-                        Text("Signal")
+                        Text("LFA")
                     }
                     // PULSE — görünür tüketici. Öncelik activityPulseText'in
                     // İÇİNDE ve TERSİNE ÇEVRİLMİŞ durumda: claim sayısı varsa
@@ -451,24 +451,26 @@ struct MainTabView: View {
                     .tag(BottomTab.lfa)
                 }
 
-                // MARK: - STREAK (CENTER) — READER TALİMATI (2026-09-15):
-                // *"Main navigatörün ortasındaki tuşu Streak yap, streak
-                //   olsun o sayfanın ismi."*
+                // MARK: - ACTIVITY (ORTA) — Reader talimatı (2026-09-15):
+                // *"Signal sayfasını Activity sayfasının İÇİNE merge et ve
+                //   main navigatörün ORTASINA Activity koy."*
                 //
-                // ⚠ Terminal bar'dan çıktı ama ERİŞİM KAPANMADI: anatomi
-                //   omurgası zaten *"TERMINAL (sağ üst ▸)"* diyor ve
-                //   `router.mainPath` + `.main` etiketi AYNEN duruyor —
-                //   derin bağlantılar, `pushTerminal` ve "terminal" probe
-                //   rotası kırılmaz.
+                // Signal artık ayrı bir sayfa değil: `ActivityView`in İLK
+                // bloğu (True Position orada doğar). Oyunun iniş sayfası da
+                // burasıdır — `selectedTab` başlangıcı `.main`.
+                //
+                // ⚠ Terminal bar'dan çıktı ama ERİŞİM KAPANMADI: `Screen
+                //   .newTerminal` olarak push edilir; anatomi omurgası zaten
+                //   *"TERMINAL (sağ üst ▸)"* diyordu.
                 NavigationStack(path: $router.mainPath) {
-                    StreakHubView()
+                    ActivityView()
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
                 .toolbar(.visible, for: .tabBar)
                 .tabItem {
-                    Image(uiImage: Self.tabSymbolImage("flame.fill"))
-                    Text("Streak")
+                    Image(uiImage: Self.tabSymbolImage("bolt.fill"))
+                    Text("Activity")
                 }
                 .tag(BottomTab.main)
 
