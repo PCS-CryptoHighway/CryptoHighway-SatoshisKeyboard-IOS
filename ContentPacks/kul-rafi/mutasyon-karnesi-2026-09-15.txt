@@ -1,0 +1,42 @@
+KÜL RAFI iOS nöbeti — mutasyon sınavı · 2026-09-15
+yedek: /Users/ustareader/Documents/CryptoHighwayIOS/karne/kul-rafi/yedek
+kaynak (okunur, YAZILMAZ): /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/content/kul-rafi/kul-rafi.icerik.ts
+==========================================================================
+M0   taban                                        → exit 0  🟢
+      | ══════════════════════════════════════════════════════════════════════════
+      | KÜL RAFI — THE ASH SHELF · iOS içerik nöbeti
+      |   kaynak kalem: 14 · ayna anahtar: 36 · yasak kelime: 47 · swift: 0 · kasa mantra: 5
+      |   kaynak: /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/content/kul-rafi/kul-rafi.icerik.ts
+      |   kanal kanıtı kökü: /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0
+      | ══════════════════════════════════════════════════════════════════════════
+      | ✅ TEMİZ — sekiz yasa tutuyor · 36 anahtar · ayna ≡ kaynak
+MA1  kaynak kopyası: `tanim` kanalsız             bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y0 · TEK YASA
+      | 🔴 Y0 · kaynak/kanal kapısı: KANALSIZ KALEM: `tanim` — kanal=None; kanalı olmayan içerik ÜRETİLMEZ
+MA2  yalnız ayna: EN alt başlık yeniden yazılır   bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y1 · TEK YASA
+      | 🔴 Y1 · EN: ayna kaynaktan SAPMIŞ — ash.subtitle
+MA3  sunucu kökü yok edilir                       bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y2 · TEK YASA
+      | 🔴 Y2 · sunucu deposu BULUNAMADI — kanal kanıtı OKUNAMADI; bakılmayan yer yeşil sayılmaz
+MA4  TR'den bir anahtar silinir                   bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y1,Y3
+      | 🔴 Y3 · TR'de EKSİK anahtar: ash.threshold.marked.body
+MA5  kaynak+ayna: EN'e 'random' sızar             bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y4 · TEK YASA
+      | 🔴 Y4 · EN/ash.subtitle: zar dili — 'random'
+MA6  canlı tabloya yabancı `ash.foreign`          bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y5 · TEK YASA
+      | 🔴 Y5 · canlı tabloda YABANCI `ash.` anahtarı: ash.foreign
+MA7  AshShelfProbe.swift withAnimation( taşır     bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y6 · TEK YASA
+      | 🔴 Y6 · AshShelfProbe.swift: doğrudan `withAnimation(` — RDLMotion.honest/akici kapısını atlar
+MA8  kaynak+ayna: SPLIT PARK'a döner, sebep YOK   bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y7 · TEK YASA
+      | 🔴 Y7 · SPLIT PARK ama oyuncuya SEBEP yok — `ash.gate.split.parked` eksik/kısa
+MA9  dize deseni körleştirilir (VAKUM)            bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y1 · TEK YASA
+      | 🔴 Y1 · EN: kaynakta var, aynada YOK — ash.empty.body
+MA10  kasaya kül mantrası girer, kilit yolu YOK    bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y8 · TEK YASA
+      | 🔴 Y8 · `ash` mantrası kasada ama kilidi açan `unlock("ash")` yolu YOK — profil kartının MANTRAS EARNED paydası kazanılamayan bir mantrayla b
+MA11  kasa dosyası yok (vakum)                     bekle=KIRMIZI  gerçek=KIRMIZI  ✅  kırılan=Y8 · TEK YASA
+      | 🔴 Y8 · MantraVault.swift YOK: /Users/ustareader/Documents/CryptoHighwayIOS/karne/kul-rafi/yedek/mut-ma11/yok-MantraVault.swift — kasa okunam
+MK1  EN aynasına yorum + sıra değişimi            bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+MK2  Swift YORUMUNDA withAnimation(               bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+MK3  kül mantrası + unlock("ash") yolu birlikte   bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+MK4  kül mantrası kasada yalnız YORUMDA           bekle=YESIL    gerçek=YESIL    ✅  kırılan=—
+==========================================================================
+GERİ YÜKLEME sonrası taban → exit 0  🟢
+ağaç: TEMİZ (yedekle birebir)
+SONUÇ: 15/15 adım beklendiği gibi.

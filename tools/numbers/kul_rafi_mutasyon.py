@@ -15,6 +15,13 @@ Her mutasyon KENDİ yasasını kırar; iki KONTROL örneği yeşil KALMAK zorund
 ⚠ SONUÇ ARTIMLI YAZILIR: rapor her adımdan sonra diske eklenir, sonda değil.
 ⚠ `karne/*` git'te değil; karnenin kalıcı kopyası pakete de yazılır:
   ContentPacks/kul-rafi/mutasyon-karnesi-<tarih>.txt
+⚠ 2026-09-15 (21.268): Y8 MANTRA KAPISI için MA10 · MA11 · MK3 · MK4 eklendi.
+  Kasa kopyaları da `karne/kul-rafi/yedek/mut-*/` altına yazılır — canlı
+  `MantraVault.swift`e ASLA yazılmaz.
+⚠ 2026-09-15: MA2 · MA5 · MA8 kaynak değişikliğinden (b24ee52, 2026-09-11 · SPLIT
+  parkı kalktı) beri UYGULANAMIYORDU — çıpaları CÜMLEYE bağlıydı, cümle değişti ve
+  koşucu o günden sonra hiç koşulmadı (karne yalnız 2026-09-10 tarihli, 11/11).
+  Çıpalar artık ANAHTARA / KİMLİĞE bağlı.
 """
 import importlib.util
 import os
@@ -30,6 +37,7 @@ NOBET = KOK / "tools/numbers/kul_rafi_icerik_guard.py"
 PAKET = KOK / "ContentPacks/kul-rafi"
 URETEC_YOLU = PAKET / "gen_kul_rafi_strings.py"
 CANLI_EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
+KASA = KOK / "CryptoHighway/Utils/MantraVault.swift"
 
 KARNE = KOK / "karne/kul-rafi"
 YEDEK = KARNE / "yedek"
@@ -134,12 +142,18 @@ def ma1():
 
 
 def ma2():
-    """Y1 — yalnız ayna: EN alt başlık yeniden yazılır (kaynak aynı kalır)."""
+    """Y1 — yalnız ayna: EN alt başlık yeniden yazılır (kaynak aynı kalır).
+
+    ⚠ Çıpa CÜMLE değil ANAHTAR: ilk yazım alt başlığın cümlesine bağlıydı; kaynak
+    cümlesi 2026-09-11'de değişince (b24ee52) mutasyon sessizce no-op oldu.
+    """
     return {"KUL_RAFI_BEKLEYEN_DIZIN": str(ayna_kopyasi(
         "ma2",
-        en_degistir=lambda t: t.replace(
-            '"ash.subtitle" = "Every duplicate you own, counted. Nothing here is dead.";',
-            '"ash.subtitle" = "All your spare copies, tallied. Nothing here is wasted.";',
+        en_degistir=lambda t: re.sub(
+            r'("ash\.subtitle" = ")(?:[^"\\]|\\.)*(";)',
+            r'\1All your spare copies, tallied. Nothing here is wasted.\2',
+            t,
+            count=1,
         ),
     ))}
 
@@ -158,11 +172,16 @@ def ma4():
 
 
 def ma5():
-    """Y4 — kaynak+ayna BİRLİKTE: EN'e 'random' sızar ⇒ ayna kaynağa sadık, yalnız sözlük kırılır."""
-    k = kaynak_kopyasi("ma5", lambda t: t.replace(
-        "'Every duplicate you own, counted. Nothing here is dead.'",
-        "'Every random duplicate you own, counted. Nothing here is dead.'",
-    ))
+    """Y4 — kaynak+ayna BİRLİKTE: EN'e 'random' sızar ⇒ ayna kaynağa sadık, yalnız sözlük kırılır.
+
+    ⚠ Çıpa `tanim` kaleminin KİMLİĞİ: ilk yazım cümlenin kendisine bağlıydı (b24ee52'de değişti).
+    """
+    def d(t):
+        i = t.index("kimlik: 'tanim',")
+        j = t.index("enMetin:", i)
+        q = t.index("'", j)
+        return t[:q + 1] + "random " + t[q + 1:]
+    k = kaynak_kopyasi("ma5", d)
     return {"KUL_RAFI_KAYNAK": str(k), "KUL_RAFI_BEKLEYEN_DIZIN": str(ayna_kopyasi("ma5", kaynak=k))}
 
 
@@ -188,8 +207,17 @@ def ma7():
 
 
 def ma8():
-    """Y7 — kaynak+ayna BİRLİKTE: SPLIT park cümlesi kaynaktan silinir; kapı PARK ama sebep yok."""
-    k = kaynak_kopyasi("ma8", lambda t: re.sub(r"\{\s*kimlik: 'split-park-cumlesi',[\s\S]*?\},\n", "", t, count=1))
+    """Y7 — kaynak+ayna BİRLİKTE: SPLIT kapısı PARK'a döner ama sebep cümlesi YOK.
+
+    ⚠ İlk yazım park CÜMLESİNİ siliyordu; b24ee52 (2026-09-11) SPLIT'i açıp o
+    cümleyi kaldırınca mutasyon no-op oldu. Aynı yasa ters yönden sınanır:
+    çıpa kapının KİMLİĞİ, cümlesi değil.
+    """
+    def d(t):
+        i = t.index("kimlik: 'SPLIT',")
+        j = t.index("durum: 'CANLI',", i)
+        return t[:j] + "durum: 'PARK'," + t[j + len("durum: 'CANLI',"):]
+    k = kaynak_kopyasi("ma8", d)
     return {"KUL_RAFI_KAYNAK": str(k), "KUL_RAFI_BEKLEYEN_DIZIN": str(ayna_kopyasi("ma8", kaynak=k))}
 
 
@@ -229,6 +257,67 @@ def mk2():
     )))}
 
 
+# ── Y8 · kasa kopyaları (canlı MantraVault.swift'e yazılmaz) ─────────────────
+
+KASA_CAPA = "    ]\n\n    private static let omegatsuCountKey"
+
+
+def kasa_kopyasi(ad, degistir):
+    orijinal = KASA.read_text(encoding="utf-8")
+    yeni = degistir(orijinal)
+    if yeni == orijinal:
+        raise RuntimeError(f"{ad}: kasa mutasyonu DEĞİŞTİRMEDİ — no-op mutasyon kanıt değildir")
+    yol = YEDEK / f"mut-{ad}" / "MantraVault.swift"
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    yol.write_text(yeni, encoding="utf-8")
+    return yol
+
+
+def kul_mantrasi_ekle(t, yorumda=False):
+    """Bekleyen dosyadaki `EarnableMantra(...)` kalemini `earnable` dizisinin SONUNA ekler."""
+    if t.count(KASA_CAPA) != 1:
+        raise RuntimeError(f"kasa çapası {t.count(KASA_CAPA)} kez — dizi sonu bulunamadı")
+    bekleyen = MANTRA.read_text(encoding="utf-8")
+    kalem = bekleyen[bekleyen.index("EarnableMantra("):].rstrip() + "\n"
+    if yorumda:
+        satirlar = ["        // " + s.strip() for s in kalem.splitlines() if s.strip()]
+    else:
+        satirlar = [("        " + s if s.strip() else s) for s in kalem.splitlines()]
+    return t.replace(KASA_CAPA, "\n".join(satirlar) + "\n" + KASA_CAPA, 1)
+
+
+def ma10():
+    """Y8 — bekleyen dosya TEK BAŞINA uygulanır: kasada kül mantrası var, kilidi açan yol YOK."""
+    return {"KUL_RAFI_MANTRA_KASASI": str(kasa_kopyasi("ma10", kul_mantrasi_ekle))}
+
+
+def ma11():
+    """Y8 vakum — kasa dosyası yok: okunamayan kasa yeşil sayılmaz."""
+    return {"KUL_RAFI_MANTRA_KASASI": str(YEDEK / "mut-ma11" / "yok-MantraVault.swift")}
+
+
+def mk3():
+    """KONTROL — kül mantrası kilit yoluyla BİRLİKTE girer. Yeşil KALMALI (yasa varlığı değil YOLU ölçer)."""
+    def d(t):
+        t = kul_mantrasi_ekle(t)
+        capa = "    /// Kilidi açar; YENİ açıldıysa mantra döner"
+        if t.count(capa) != 1:
+            raise RuntimeError("mk3: unlock çapası bulunamadı")
+        yol = (
+            "    @discardableResult\n"
+            "    static func registerAshKept() -> EarnableMantra? {\n"
+            "        unlock(\"ash\")\n"
+            "    }\n\n"
+        )
+        return t.replace(capa, yol + capa, 1)
+    return {"KUL_RAFI_MANTRA_KASASI": str(kasa_kopyasi("mk3", d))}
+
+
+def mk4():
+    """KONTROL — kül mantrası kasada yalnız YORUM satırlarında. Yeşil KALMALI."""
+    return {"KUL_RAFI_MANTRA_KASASI": str(kasa_kopyasi("mk4", lambda t: kul_mantrasi_ekle(t, yorumda=True)))}
+
+
 ADIMLAR = [
     ("MA1", "kaynak kopyası: `tanim` kanalsız", "Y0", ma1, "KIRMIZI"),
     ("MA2", "yalnız ayna: EN alt başlık yeniden yazılır", "Y1", ma2, "KIRMIZI"),
@@ -237,10 +326,14 @@ ADIMLAR = [
     ("MA5", "kaynak+ayna: EN'e 'random' sızar", "Y4", ma5, "KIRMIZI"),
     ("MA6", "canlı tabloya yabancı `ash.foreign`", "Y5", ma6, "KIRMIZI"),
     ("MA7", "AshShelfProbe.swift withAnimation( taşır", "Y6", ma7, "KIRMIZI"),
-    ("MA8", "kaynak+ayna: SPLIT park cümlesi silinir", "Y7", ma8, "KIRMIZI"),
+    ("MA8", "kaynak+ayna: SPLIT PARK'a döner, sebep YOK", "Y7", ma8, "KIRMIZI"),
     ("MA9", "dize deseni körleştirilir (VAKUM)", "vakum", ma9, "KIRMIZI"),
+    ("MA10", "kasaya kül mantrası girer, kilit yolu YOK", "Y8", ma10, "KIRMIZI"),
+    ("MA11", "kasa dosyası yok (vakum)", "Y8", ma11, "KIRMIZI"),
     ("MK1", "EN aynasına yorum + sıra değişimi", "—", mk1, "YESIL"),
     ("MK2", "Swift YORUMUNDA withAnimation(", "—", mk2, "YESIL"),
+    ("MK3", "kül mantrası + unlock(\"ash\") yolu birlikte", "—", mk3, "YESIL"),
+    ("MK4", "kül mantrası kasada yalnız YORUMDA", "—", mk4, "YESIL"),
 ]
 
 

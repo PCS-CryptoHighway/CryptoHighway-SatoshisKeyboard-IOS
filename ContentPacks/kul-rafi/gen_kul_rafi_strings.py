@@ -383,9 +383,10 @@ def _baslik(dil: str, t: dict) -> str:
    Kaynak (tek gerçek): {t["kaynak"]}
    Nöbet : tools/numbers/kul_rafi_icerik_guard.py  (ayna ≡ kaynak)
 
-   ⚠ NİYE .pending: yüzey HENÜZ YOK. SPLIT kapısı şema şartında PARK
-   (UserItem @@unique([userId,itemId,level]) kopya başına köken vermiyor);
-   "①②③ kapanmadan tek satır kod yazılmaz" hükmü yürürlükte. Canlı tabloya
+   ⚠ NİYE .pending: yüzey HENÜZ YOK. SPLIT kapısı 2026-09-11'de KAPSAMLI açıldı
+   (yalnız hiçbir ödeme rayının ulaşamadığı parça — `kul-kaynagi.ts#splitKapisi`),
+   ama SPLIT eylemi ve kül sayacı henüz YOK (2026-09-15 ölçümü: şema · uç · iOS
+   0 isabet); "①②③ kapanmadan tek satır kod yazılmaz" hükmü yürürlükte. Canlı tabloya
    şimdi anahtar eklemek, hiçbir ekranın okumadığı ÖLÜ DİZE olurdu. İkinci sebep
    ölçüldü: 23:05'te en/tr Localizable.strings temizdi, 23:25'te ikisi de BAŞKA
    HATLARCA değiştirilmiş bulundu (git status ` M`) — çakışan dosyaya yazılmaz;
@@ -443,7 +444,13 @@ def _govde(dil: str, t: dict) -> str:
 def _mantra_govde(t: dict) -> str:
     m = t["mantra"]
     kept = t["kul_sayilari"].get("kept")
-    return f"""// ═══ KÜL RAFI ({TARIH}) — bekleyen kalem · `MantraVault.earnable` dizisinin SONUNA eklenir ═══
+    return f"""// ═══ KÜL RAFI ({TARIH}) — bekleyen kalem · `MantraVault.earnable` için ═══
+// ⚠ TEK BAŞINA UYGULANMAZ (2026-09-15 · 21.268 · nöbet Y8): kasaya ancak kilidi açan
+//   `unlock("{m["id"]}")` yoluyla BİRLİKTE girer — profil kartı "MANTRAS EARNED x/N"
+//   paydasını `earnable.count`tan okur; yolsuz satır kazanılamayan bir mantra vaat eder.
+//   Kilit SUNUCUNUN kül sayacından okunur (kül yalnız SPLIT'le, yalnız hiçbir ödeme
+//   rayının ulaşamadığı parçada doğar — `kul-kaynagi.ts#splitKapisi`). 2026-09-15:
+//   SPLIT eylemi ve kül sayacı henüz YOK; bu satır zincirin son halkasıdır.
 // ⚠ ELLE YAZILMAZ — ContentPacks/kul-rafi/gen_kul_rafi_strings.py türetir.
 // Kaynak (tek gerçek): {t["kaynak"]}
 // DİL [K-BLOK] — BİLEREK ÇEVRİLMEZ: "— The Reader" imzalı KAZANILMIŞ mantra,

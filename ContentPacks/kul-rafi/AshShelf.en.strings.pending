@@ -4,9 +4,10 @@
    Kaynak (tek gerçek): /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/content/kul-rafi/kul-rafi.icerik.ts
    Nöbet : tools/numbers/kul_rafi_icerik_guard.py  (ayna ≡ kaynak)
 
-   ⚠ NİYE .pending: yüzey HENÜZ YOK. SPLIT kapısı şema şartında PARK
-   (UserItem @@unique([userId,itemId,level]) kopya başına köken vermiyor);
-   "①②③ kapanmadan tek satır kod yazılmaz" hükmü yürürlükte. Canlı tabloya
+   ⚠ NİYE .pending: yüzey HENÜZ YOK. SPLIT kapısı 2026-09-11'de KAPSAMLI açıldı
+   (yalnız hiçbir ödeme rayının ulaşamadığı parça — `kul-kaynagi.ts#splitKapisi`),
+   ama SPLIT eylemi ve kül sayacı henüz YOK (2026-09-15 ölçümü: şema · uç · iOS
+   0 isabet); "①②③ kapanmadan tek satır kod yazılmaz" hükmü yürürlükte. Canlı tabloya
    şimdi anahtar eklemek, hiçbir ekranın okumadığı ÖLÜ DİZE olurdu. İkinci sebep
    ölçüldü: 23:05'te en/tr Localizable.strings temizdi, 23:25'te ikisi de BAŞKA
    HATLARCA değiştirilmiş bulundu (git status ` M`) — çakışan dosyaya yazılmaz;
@@ -51,6 +52,4 @@
 /* kanal: LFA_DROP */ "ash.gate.split.body" = "One duplicate becomes ash of this piece. Never the last copy. Open only on pieces no payment rail can reach.";
 /* kanal: LFA_DROP */ "ash.gate.sacrifice" = "SACRIFICE";
 /* kanal: LFA_DROP */ "ash.gate.sacrifice.body" = "Feed the duplicate to the same piece at the altar. Same type only.";
-
-/* ── PARK — kapalı kapı SEBEBİNİ söyler (gizlemek yasak, yazmak dürüst hâl) ── */
 /* kanal: LFA_DROP */ "ash.gate.split.scope" = "SPLIT is open only where the piece cannot be bought at all. In a stack a purchased copy and an earned one look the same, and we will not burn a copy we cannot name — so ash comes only from pieces no rail sells.";

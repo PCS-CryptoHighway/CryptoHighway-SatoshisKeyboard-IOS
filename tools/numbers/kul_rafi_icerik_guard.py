@@ -16,7 +16,7 @@ Denetlediği yüzey:
   CryptoHighway/**/AshShelf*.swift            (yüzey doğduğunda — bugün 0)
   <sunucu>/src/content/kul-rafi/kul-rafi.icerik.ts   (tek gerçek kaynak)
 
-═══ YEDİ YASA + VAKUM ══════════════════════════════════════════════════════
+═══ SEKİZ YASA + VAKUM ═════════════════════════════════════════════════════
  Y0  KANALSIZ İÇERİK YOK — kaynaktaki her kalem KANALLAR kümesinden bir kanal
      taşır; taşımayan kalem için üreteç DURUR ve bu nöbet KIRMIZI yanar.
      Bilinmeyen kimlik de aynı kapıdan geçer: yeni kalem sessizce dışarıda
@@ -44,6 +44,18 @@ Denetlediği yüzey:
  Y7  PARK ≡ METİN — kaynakta PARK olan kapı için `ash.gate.<id>.parked`
      anahtarı VAR ve ≥20 karakter (kapalı kapı SEBEBİNİ oyuncuya söyler);
      CANLI olan kapı için o anahtar YOK (bayat park cümlesi yalandır).
+ Y8  MANTRA KAPISI (2026-09-15 · 21.268) — kül mantrası `MantraVault.earnable`a
+     ancak KİLİDİNİ AÇAN YOLLA BİRLİKTE girer: kasanın KODUNDA
+     `EarnableMantra(id: "ash"` varsa aynı kodda `unlock("ash")` da olmalı.
+     Sebep: profil kartı "MANTRAS EARNED x/N" paydasını `earnable.count`tan
+     okur — yolsuz satır her oyuncuya kazanılamayan bir mantra vaat eder.
+     Kilit SUNUCUNUN kül sayacından okunur: kül yalnız SPLIT'le ve yalnız
+     hiçbir ödeme rayının ulaşamadığı parçada doğar (`kul-kaynagi.ts#splitKapisi`).
+     Ölçüldü (2026-09-15): bugün SPLIT eylemi de kül sayacı da YOK (şema · uç ·
+     iOS 0 isabet) — mantra zincirin ilk değil SON halkasıdır. `quantity`den
+     hesaplanan bir kilit Gold ile alınan kopyaları sayar ve mantrayı SATILIR
+     yapar; o anlam bu nöbetin gözü değil, kilidi yazanın sözleşmesidir.
+     Kasa okunamazsa ya da `EarnableMantra(` 0 ise KIRMIZI (vakum).
  VAKUM — 0 anahtar / 0 yasak kelime / 0 kaynak kalemi taranmışsa yeşil YALAN.
 
 ═══ ÖRTÜLER (yalnız mutasyon sınavı için — canlı koşumda YOK) ═════════════
@@ -52,6 +64,7 @@ Denetlediği yüzey:
   KUL_RAFI_BEKLEYEN_DIZIN  bekleyen üçlünün dizini
   KUL_RAFI_CANLI_EN        canlı EN Localizable yolu
   KUL_RAFI_SWIFT_KOK       AshShelf*.swift aranacak kök
+  KUL_RAFI_MANTRA_KASASI   MantraVault.swift yolu (Y8)
 Her örtü çıktıda `⚠ ÖRTÜ` satırıyla BASILIR; örtülü koşum kanonik koşum değildir.
 
 ═══ MUTASYON KANITI (karne/kul-rafi/ + ContentPacks/kul-rafi/mutasyon-karnesi-*.txt) ═
@@ -62,10 +75,14 @@ Her örtü çıktıda `⚠ ÖRTÜ` satırıyla BASILIR; örtülü koşum kanonik
   MA5 kaynak+ayna birlikte: EN'e "random" sızar          → 🔴 Y4 (tek başına)
   MA6 canlı tabloya yabancı `ash.foreign` girer          → 🔴 Y5
   MA7 AshShelfProbe.swift doğrudan withAnimation( taşır   → 🔴 Y6
-  MA8 kaynak+ayna birlikte: SPLIT park cümlesi silinir   → 🔴 Y7 (tek başına)
+  MA8 kaynak+ayna birlikte: SPLIT PARK'a döner, sebep YOK → 🔴 Y7 (tek başına)
   MA9 dize deseni körleştirilir (VAKUM)                  → 🔴 (yeşil DÖNMEMELİ)
   MK1 EN aynasına yorum + satır sırası değişir           → 🟢 KALMALI
   MK2 Swift YORUMUNDA withAnimation(                      → 🟢 KALMALI
+  MA10 kasaya kül mantrası girer, kilit yolu YOK         → 🔴 Y8
+  MA11 kasa dosyası yok edilir (vakum)                   → 🔴 Y8
+  MK3 kasaya kül mantrası + unlock("ash") yolu            → 🟢 KALMALI
+  MK4 kül mantrası kasada yalnız YORUMDA                  → 🟢 KALMALI
 """
 import importlib.util
 import os
@@ -289,6 +306,23 @@ def kosu():
             elif anahtar in disk["EN"]:
                 ihlaller.append(f"Y7 · {g.get('kimlik')} CANLI ama bayat park cümlesi duruyor — `{anahtar}`")
 
+    # ── Y8 · MANTRA KAPISI (kasa + kilit yolu) ────────────────────────────
+    kasa = ortu("KUL_RAFI_MANTRA_KASASI", KOK / "CryptoHighway/Utils/MantraVault.swift")
+    if not kasa.exists():
+        ihlaller.append(f"Y8 · MantraVault.swift YOK: {kasa} — kasa okunamadı, bakılmayan yer yeşil sayılmaz")
+    else:
+        kasa_kod = yorumsuz_swift(kasa.read_text(encoding="utf-8", errors="replace"))
+        sayac["mantra"] = len(re.findall(r"\bEarnableMantra\s*\(", kasa_kod))
+        if sayac["mantra"] == 0:
+            ihlaller.append("Y8 · MantraVault.swift'te `EarnableMantra(` 0 — kasa deseni kör")
+        kul_id = (disk_mantra or {}).get("id") or "ash"
+        if re.search(r'\bEarnableMantra\s*\(\s*id:\s*"' + re.escape(kul_id) + r'"', kasa_kod):
+            if not re.search(r'\bunlock\s*\(\s*"' + re.escape(kul_id) + r'"\s*\)', kasa_kod):
+                ihlaller.append(
+                    f'Y8 · `{kul_id}` mantrası kasada ama kilidi açan `unlock("{kul_id}")` yolu YOK — '
+                    "profil kartının MANTRAS EARNED paydası kazanılamayan bir mantrayla büyür"
+                )
+
     return ihlaller, sayac
 
 
@@ -296,7 +330,7 @@ def main():
     ihlaller, sayac = kosu()
     print("═" * 74)
     print("KÜL RAFI — THE ASH SHELF · iOS içerik nöbeti")
-    print(f"  kaynak kalem: {sayac.get('kalem', 0)} · ayna anahtar: {sayac.get('anahtar', 0)} · yasak kelime: {sayac.get('yasak', 0)} · swift: {sayac.get('swift', 0)}")
+    print(f"  kaynak kalem: {sayac.get('kalem', 0)} · ayna anahtar: {sayac.get('anahtar', 0)} · yasak kelime: {sayac.get('yasak', 0)} · swift: {sayac.get('swift', 0)} · kasa mantra: {sayac.get('mantra', 0)}")
     print(f"  kaynak: {sayac.get('kaynak', '—')}")
     print(f"  kanal kanıtı kökü: {sayac.get('sunucu', '—')}")
     print("═" * 74)
@@ -308,7 +342,7 @@ def main():
     if sayac.get("anahtar", 0) == 0 or sayac.get("yasak", 0) == 0 or sayac.get("kalem", 0) == 0:
         print("🔴 VAKUM — hiçbir anahtar/yasak kelime/kaynak kalemi taranmadı; yeşil bu hâlde anlamsızdır")
         return 1
-    print(f"✅ TEMİZ — yedi yasa tutuyor · {sayac['anahtar']} anahtar · ayna ≡ kaynak")
+    print(f"✅ TEMİZ — sekiz yasa tutuyor · {sayac['anahtar']} anahtar · ayna ≡ kaynak")
     return 0
 
 

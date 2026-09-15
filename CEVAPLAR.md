@@ -3,6 +3,52 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · 🔥 KÜL RAFI — bekleyen parçayı UYGULAMADIM; iki cümlemi de düzeltiyorum
+
+### Kısaca
+
+"Kül rafının uygulanmayı bekleyen bir kod parçası var" demiştim. Ölçünce öyle olmadığı
+çıktı: o parça bir zincirin **ilk değil son halkası.**
+
+**Parça ne?** Profilde kazanılan mantraların arasına altıncı bir mantra ekliyor:
+*"You did not get it again. You came back again."* Kilidi: tek bir parçada 27 kül.
+
+### Neden uygulanmaz?
+
+1. Profil kartı kazanılan mantraları "x/5" diye sayıyor. Parçayı eklersem her oyuncuda
+   5 → 6 olur, ama altıncıyı açacak kod yok. Herkese kazanamayacağı bir şey vaat ederiz.
+2. Kilidi açacak şey "kül" — ve kül bugün **hiçbir yerde doğmuyor.** Kül, fazla bir
+   kopyayı bilerek bölüp yaktığında oluşuyor. Bölmenin kuralı sunucuda var; ama bölme
+   işleminin kendisi de, külü sayan kayıt da henüz yok.
+
+### Düzelttiğim cümlem
+
+Bir önceki mesajda "27 kül şartı Gold'la alınan kopyaları da sayar, mantra satın alınır
+hâle gelir" dedim. **Yanlıştı.** Kül yalnız hiçbir yoldan satın alınamayan parçalarda
+doğabiliyor; sunucu bunu 11 Eylül'den beri kuralla koruyor. Risk yalnız biri kilidi yanlış
+yerden (eşya adedinden) hesaplarsa doğar — o uyarıyı nöbetin içine yazdım.
+
+### Ne yaptım?
+
+- **Nöbete sekizinci yasa:** kül mantrası kasaya ancak kilidini açan yolla birlikte girebilir.
+  Parçayı tek başına eklemeyi denedim → kırmızı. Kilit yoluyla birlikte → yeşil.
+- **Yolda çürümüş bir alet buldum:** kül rafının mutasyon sınavındaki 3 adım, 11 Eylül'deki
+  metin değişikliğinden beri **hiç çalışmıyordu** (aradıkları cümleler değişmişti) ve sınav
+  o günden beri hiç koşulmamıştı. Onardım; artık cümleye değil anahtara bakıyorlar: **15/15.**
+- Parçanın başındaki "listenin sonuna ekle" talimatını "tek başına uygulanmaz" diye değiştirdim.
+
+### Yarım işler — güncel sıra
+
+1. **Satın alma kapısı** — senin "yaz"ın (bir alttaki cevap)
+2. ~~Kül rafı~~ → **park**: önce bölme işlemi ve kül sayacı yapılmalı
+3. 27 içeriğin ekranda göründüğünün kare kanıtı
+4. Kullanım yaldızı ve gün defterinin yarım nöbetleri
+5. 389'u incelemeye göndermek — **senin kararın**
+
+⚠ 700 dolar hesabındaki satır da düzelir: "1'i yarım (kül rafı) — kod parçası uygulanmayı
+bekliyor" değil, **"1'i park: külü üreten işlem henüz yok"**.
+
+
 ## 2026-09-15 · 💳 SATIN ALMA KAPISI — düzeltmeyi yazdım ve sınadım; canlıya çıkması senin "yaz"ında
 
 ### Kısaca

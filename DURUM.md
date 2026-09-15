@@ -21,6 +21,13 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🔥 KÜL RAFI — bekleyen mantra parçası TEK BAŞINA UYGULANMAZ** (21.268). Profil kartı
+  `MANTRAS EARNED x/N` paydası `earnable.count` — yolsuz satır kazanılamayan 6. mantra vaat eder;
+  kül yalnız SPLIT'le doğar, SPLIT eylemi + kül sayacı YOK (şema · uç · iOS 0). Nöbet Y8 +
+  MA10/MA11/MK3/MK4; eski MA2/MA5/MA8 b24ee52'den (09-11) beri no-op'tu → çıpa anahtara/kimliğe,
+  karne 15/15. Üreteç başlıkları bayat "SPLIT PARK" cümlesinden arındı. Düzeltilen iddialar: 21.265
+  "kül rafı kod yaması bekliyor" · ekrandaki "Gold kopyaları sayılır".
+
 - **💳 İKİ ORTAMLI SATIN ALMA DOĞRULAMASI — kod dalda, canlıda değil** (21.267 · sunucu
   `asc-gonderim-kapisi` 6b5eba5). Önce ayardaki ortam; imzası doğrulanmış yük ortam/kimlik
   gerekçesiyle reddedilirse öteki ortam; yalnız 404 öteki StoreKit ucuna. Bulgu: production
