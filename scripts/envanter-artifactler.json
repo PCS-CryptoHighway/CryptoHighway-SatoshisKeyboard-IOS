@@ -1,0 +1,69 @@
+{
+ "okundu": "2026-09-15",
+ "not": "claude.ai artifact listesi (sahibi sen, 9 sayfa). Artifact'ler diskte değil claude.ai'de durur; bu dosya elle tazelenir. İçerik satırları sayfaların kendisi okunarak yazıldı.",
+ "artifactler": [
+  {
+   "baslik": "Satoshi's Keyboard",
+   "favicon": "⌨️",
+   "guncelleme": "2026-09-15",
+   "url": "https://claude.ai/artifact/MZb27p25ipJP7P392b1Sk7",
+   "icerik": "AYRI BİR OYUNUN tasarım belgesi (CryptoHighway değil): Solana / Web / PWA trading oyunu — sanal parayla canlı piyasa, ödül zincirde gerçek token (KEYS · H2O), klavye kademeleri ve forge, tasarım konseyi, batarya ekonomisi. Belge 12–14 Eylül tarihli ve kendi yazdığı gibi 'henüz kod yazılmadı'."
+  },
+  {
+   "baslik": "784 Binin Karnesi",
+   "favicon": "📒",
+   "guncelleme": "2026-09-04",
+   "url": "https://claude.ai/artifact/2LXiU9nsEnZHY22AZQKtmV",
+   "icerik": "Dürüst karne — '784 bin kelimelik mesajlarının ne kadarı oyunda?': anayasanın 468/3.691 kuralı denetlendi · envanterde 427 gerçek açık · 75 talebin 21'i kapandı · derinlik 83 ↔ 3.538 nesne · gerçek gelir $0 (4 Eylül ölçümü)."
+  },
+  {
+   "baslik": "Külliyat ve Kapı",
+   "favicon": "📚",
+   "guncelleme": "2026-08-25",
+   "url": "https://claude.ai/artifact/2krB5NbXAzXRSDMp3sWmWo",
+   "icerik": "230 dosya / 783 bin kelimelik plan külliyatı ile tek kapı ('ilk ödeyen müşteri') arasındaki mesafe: bayat kapı kayıtları (41 kuralın 25'i yanlışlıkla 'YOK'), bu turda kapanan canlı ihlaller, dokunuş cırcırı 243 → 65."
+  },
+  {
+   "baslik": "Anayasa ve Kapı",
+   "favicon": "⚖️",
+   "guncelleme": "2026-08-25",
+   "url": "https://claude.ai/artifact/K1Sdbd6H9fpAnbMPsYUdgN",
+   "icerik": "Oyunun 3.691 yazılı kuralının kaçı gerçekten korunuyor: kanıt merdiveni (yazılı 3.691 → sembolle eşleşen 504 → kapının adıyla andığı 48, kapsam %1,3), sınıf sınıf boşluklar, kritik-kapısız 46 → 32 ve artık artamaz."
+  },
+  {
+   "baslik": "The Ryu Effect",
+   "favicon": "🥋",
+   "guncelleme": "2026-08-25",
+   "url": "https://claude.ai/artifact/7ZHXfEtXLpbjv3qKCC9WdP",
+   "icerik": "Görsel vizyonun 22 maddelik karnesi: 18'i indi, 4'ü gerekçeli kararla kapandı; her maddenin kodda kanıtı, kalanı ve ölçümün kendi yanılgıları (on kez, aynı aile)."
+  },
+  {
+   "baslik": "Talep Karnesi",
+   "favicon": "📋",
+   "guncelleme": "2026-08-25",
+   "url": "https://claude.ai/artifact/CFZWLUr33CCKapHiGvguF4",
+   "icerik": "'Piksel piksel senden ne istemişim' — 13 ayın 75 talebi birebir metin, tarih ve bugünkü durumla: 21 kapandı · 41 daimî · 7 askıda · 3 yürüyor · 3 açık; durum filtresiyle gezilebilir."
+  },
+  {
+   "baslik": "Bayrak Açıldıktan Sonra",
+   "favicon": "⛏️",
+   "guncelleme": "2026-08-27",
+   "url": "https://claude.ai/artifact/UMAPE9QkyWDJuvKpCr9PbW",
+   "icerik": "Üç oyun modu karanlıktan çıkınca ortaya çıkan altı kusur, gerçek cihaz kareleriyle yan yana: solda oyuncunun gördüğü, sağda bulunan (TestFlight 272 dönemi)."
+  },
+  {
+   "baslik": "LFA Sayfa Haritası",
+   "favicon": "🎯",
+   "guncelleme": "2026-08-31",
+   "url": "https://claude.ai/artifact/Rvpqqz2L9p6jLhvADXyBoS",
+   "icerik": "LFA ekranlarının sayfa sayfa gezilebilir haritası: her ekran görüntüsünün üstünde işaretli kutular ve bölge adları (ileri/geri ve sayfa numarasıyla)."
+  },
+  {
+   "baslik": "CryptoHighway Anatomi",
+   "favicon": "🥷",
+   "guncelleme": "2026-08-29",
+   "url": "https://claude.ai/artifact/BHar3Dhn7TzhNyC63qMTZ6",
+   "icerik": "Tasarım tuvali: oyunun anatomisini (ekranlar, halkalar, yerleşim) artboard'lar üzerinde gösteren, düzenlenip kaydedilebilen sayfa."
+  }
+ ]
+}

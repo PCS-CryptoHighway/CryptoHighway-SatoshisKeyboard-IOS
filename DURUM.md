@@ -21,6 +21,24 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🔴 PARA KAPISI YARI AÇIK — sunucu satın almayı hâlâ sandbox'ta doğruluyor** (21.266).
+  Canlı `/health`: `apple.env=sandbox` (not: "App Store yayınında production olmalı").
+  Oyun 16:48'den beri mağazada · `kapi:asc` 13/13 temiz · iOS `finish()` yalnız sunucu
+  onayından sonra (para kalıcı kaybolmaz, teslim gecikir). Çare 1 (PARK-PROD, Reader
+  "yaz"): `yayin-gunu.sh` adım 4 — `.env` yedeği + `APPLE_IAP=production` + pm2 restart.
+  Çare 2 (solo, SIRADAKİ İŞ): iki ortamlı doğrulama (`INVALID_ENVIRONMENT`/404'te öteki
+  ortam) — runbook'un "tek adım"ı TestFlight + App Review sandbox satın almalarını kırardı;
+  aynı webhook iki ortamı birden alıyor. ÖLÇÜLEMEDİ: canlı günlük (vitrin ihlali 1 ·
+  bugünkü düşen denemeler) — izin bekçisi "Production Reads" gerekçesiyle kesti.
+
+- **700 dolarlık üretim hattının hesabı + tam envanter** (21.265). 237 ajan: bitti %71,5 ·
+  düştü %9,7 (102'si 0 token) · yarıda %18,8 (yazdıkları 135 dosyanın 125'i duruyor).
+  30 üretimin 22'si ekranda · 5'i eski ekranın içinde · 1 kod yaması bekliyor · 2 yalnız
+  sunucu; hiçbiri mağaza sürümü 272'de değil. Envanter: `ENVANTER.md` +
+  `scripts/envanter-uret.py` + https://claude.ai/artifact/3Q5vxDDfyKq8h5iumHFVcC. Ölçüm hatalarım (aynı gün
+  düzeltildi): matris v1 şişkin 24 · v2 5 sahte "girişsiz" · envanter v1 nöbet 361 / aday
+  51 / alt-faz 617. Ham raporlar + betikler: `~/.claude/plans/fazlar/kanit/f21-hesap-2026-09-15/`.
+
 - **🟢 OYUN APP STORE'DA — "henüz görünmüyor" cümlem en yavaş kapıdan okunmuştu**
   (21.263). Reader: *"onaylanmış bir şeyi ben appstore'a neden koyamıyorum?"*
   Koymasına gerek yoktu — 16:48'de koymuştu. Dört kapı ayrı ölçüldü (18:11–18:17):

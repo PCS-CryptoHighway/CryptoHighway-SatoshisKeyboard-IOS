@@ -3,6 +3,102 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · 🔴 PARA KAPISINDA TEK ADIM KALDI — bir kelime yazman yeterli: **yaz**
+
+### Önce en acili
+
+Oyun App Store'da ve 13 satın alma ürünü Apple'ın rafında satılabilir durumda
+(bugün ölçtüm: 13/13 temiz). **Ama sunucumuz satın almaları hâlâ "deneme"
+modunda kontrol ediyor.** O mod TestFlight içindi. Gerçek bir oyuncu mağazadan
+bir şey alırsa sunucu o ödemeyi tanımaz ve ürünü vermez.
+
+**Oyuncunun parası kaybolmaz:** telefon, sunucu onaylamadan satın almayı
+"tamamlandı" saymıyor; sunucu düzelince oyuncu uygulamayı açtığında ürünü alır.
+Ama o ana kadar ödeyen oyuncu elinde hiçbir şey olmadan bekler.
+
+Bu adım runbook'ta "yayın günü tek adım" diye yazılıydı; bugün yayına çıktık ve
+atılmadı. **Benim hatam:** sana "para kapısı açık" dedim, bu halkayı ölçmeden.
+
+**Yapmam için bana tek kelime yaz: yaz.** Sunucunun ayar dosyasının yedeğini
+alırım, modu gerçeğe çeviririm, sunucuyu yeniden başlatırım ve sağlık kaydından
+doğrularım. (Canlı sunucuya yazmak senin onayını ister — kuralımız bu.)
+
+İzin bekçisi beni yine keserse aynı işi kendin tek satırla yaparsın — sohbete
+olduğu gibi yapıştır:
+
+```
+! ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app 'cd /home/ubuntu/CryptoHighwayServer && cp .env ".env.yedek-$(date +%Y%m%d-%H%M)" && sed -i "s/^APPLE_IAP=.*/APPLE_IAP=production/" .env && grep -m1 "^APPLE_IAP=" .env && pm2 restart cryptohighway --update-env'
+```
+
+⚠ **Bir yan etkisi var, onu da çözüyorum:** gerçek moda geçince TestFlight'ın ve
+Apple inceleme ekibinin *deneme* satın almaları reddedilir. Bir sonraki sürümü
+incelemeye göndermeden önce sunucuya iki modu birden tanıtan düzeltmeyi
+yazıyorum — kalıcı çare o.
+
+**Göremediğim iki şey:** bugün mağazadan satın alma denendi mi ve sunucunun vitrin
+kontrolündeki 1 uyarı ne. İkisi de canlı sunucunun günlüğünde; okumaya çalıştım,
+izin bekçisi okumayı da kesti. Merak edersen:
+
+```
+! ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app 'tail -n 40000 ~/.pm2/logs/cryptohighway-*.log | grep -h "storefrontGuard\.\|doğrulaması başarısız" | tail -5'
+```
+
+### 700 dolar boşa mı gitti?
+
+Hayır — ama hepsi de işe yaramadı. Üretim hattının 237 ajanını tek tek saydım:
+
+| | ajan | paranın payı |
+|---|---|---|
+| İşini bitirdi | 93 | **%71,5** |
+| Limit duvarında düştü ("Error") | 116 | %9,7 — bunların **102'si hiç token harcamadı** |
+| Yarıda durduruldu | 28 | %18,8 — ölmeden önce yazdıkları 135 dosyanın **125'i bugün duruyor** |
+
+*(Pay dolar değil: token türleri farklı fiyatlandığı için fiyat oranlarıyla tarttım.)*
+
+**Üretilenler telefona ulaştı mı?** 36 fikirden 6'sı "kazanılma yolu yok" diye hiç
+üretilmedi. Üretilen 30'un:
+
+- **22'si ekranda** — yeni ekranı oyunun bir sayfası çağırıyor (7'si Profil'deki satırlardan açılıyor)
+- **5'i eski bir ekranın içinde** çalışıyor
+- **1'i yarım** (kül rafı) — kod parçası uygulanmayı bekliyor
+- **2'si yalnız sunucuda**, telefonda yüzü yok
+
+⚠ **En önemlisi: bunların hiçbiri App Store'daki sürümde yok.** Mağazadaki sürüm
+(272) 27 Ağustos'ta yüklendi; bu içerik 9 Eylül'den sonra yazıldı. Senin
+telefonundaki 389'da var. Oyunculara ulaşması için 389'un incelemeye gitmesi
+gerekiyor — o karar senin.
+
+Ölçerken üç kez kendimi düzelttim (ilk sayım "24 ekranda" diyordu, şişkindi;
+sonra 5 sayfayı yanlışlıkla "kapısız" saydım). Yukarıdakiler düzeltilmiş hâli.
+
+### Her şeyin tam listesi
+
+Tek sayfada, aranabilir: **https://claude.ai/artifact/3Q5vxDDfyKq8h5iumHFVcC** (özel — yalnız sen görürsün).
+Depoda da `ENVANTER.md`; `python3 scripts/envanter-uret.py` yeniden sayar.
+
+| ne | kaç |
+|---|---|
+| Plan belgesi | 27 (klasörde 136 dosya) |
+| Yayınlanmış sayfa | 9 |
+| Hafıza notu | 140 |
+| Motor belgesi · çalışan alet | 42 · 19 |
+| Cevaplanmış mesaj · kayıtlı talep | 314 · 75 |
+| Talimat · hüküm | 38 · 951 |
+| Yasak · dokunulmaz · güvenlik çiti | 24 · 19 · 7 |
+| Bana verdiğin düzeltme notu | 66 |
+| Oyun nöbeti · sunucu nöbet aleti | 332 · 33 |
+| İçerik adayı · içerik paketi | 36 · 26 |
+| Plan iş kalemi · açık olan | 375 · 298 |
+
+### Yarım işler — sıra
+
+1. **Para kapısı** — senin "yaz"ını bekliyor; bu arada iki modu tanıyan düzeltmeyi yazıyorum
+2. Kül rafının bekleyen kod parçası
+3. 27 içeriğin ekranda gerçekten göründüğünün kare kanıtı (koddan bağlı ≠ gözle görüldü)
+4. Kullanım yaldızı ve gün defterinin yarım kalan nöbetleri
+5. 389'u incelemeye göndermek — **senin kararın**
+
+
 ## 2026-09-15 · 🟢 OYUN ŞU AN APP STORE'DA — koymana gerek yok, 16:48'de sen koydun
 
 **Kısa cevap: koyamıyor değilsin — zaten koydun.** Oyun şu an App Store'da:
