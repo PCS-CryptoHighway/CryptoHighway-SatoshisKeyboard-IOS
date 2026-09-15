@@ -161,7 +161,6 @@ echo "== 2/4 build ($CONFIG) =="
 #       build'in BAŞLANGICINDAN yeni olmalı.
 # ─────────────────────────────────────────────────────────────────────────────
 BUILD_LOG="$(mktemp -t chw-build)"
-BUILD_BASI="$(mktemp -t chw-build-basi)"   # tazelik çıpası: bu andan yeni olmalı
 set +e
 xcodebuild -scheme CryptoHighway -configuration "$CONFIG" \
   -destination 'generic/platform=iOS' -derivedDataPath "$DD" \
@@ -174,25 +173,50 @@ if [ "$BUILD_KOD" -ne 0 ]; then
   echo "🔴 BUILD DÜŞTÜ (xcodebuild çıkış $BUILD_KOD) — kurulum DENENMEDİ."
   echo "   Tam günlük: $BUILD_LOG"
   echo "   ⚠ Eski .app diskte durabilir; onu kurmak bayat kodu telefona basmak olur."
-  rm -f "$BUILD_BASI"
   exit 1
 fi
 
 APP="$DD/Build/Products/$CONFIG-iphoneos/CryptoHighway.app"
 if [ ! -d "$APP" ]; then
   echo "🔴 .app üretilmedi: $APP"
-  rm -f "$BUILD_BASI"
   exit 1
 fi
-# TAZELİK: .app'in içindeki ikili bu build başladıktan SONRA yazılmış olmalı.
-if [ ! "$APP/CryptoHighway" -nt "$BUILD_BASI" ]; then
-  echo "🔴 .app BAYAT — bu build'den önce yazılmış: $APP"
-  echo "   Build 'başarılı' dedi ama ikiliyi tazelemedi. Kurulum DENENMEDİ."
-  rm -f "$BUILD_BASI"
+# ─────────────────────────────────────────────────────────────────────────────
+# 🔴 TAZELİK KAPISININ İLK HÂLİ YANLIŞ ALARM VERDİ (2026-09-15 · hüküm 21.260)
+#
+# İlk hâl "ikili BU build başladıktan SONRA mı yazıldı" diye soruyordu. Kayıt
+# yapılıp yeniden kurulunca build GEÇTİ ama kapı "BAYAT" deyip kurmadı. ÖLÇÜLDÜ:
+#   ikili 16:54:17 · önceki başarılı build 16:54:22'de bitti ·
+#   MainTabView.swift 16:51:47 · bu build'in tam günlüğü: 0 derleme, 0 bağlama.
+# ⇒ Derleyici "her şey güncel" dedi ve ikiliyi yeniden BAĞLAMADI — kayıt dosya
+#   İÇERİĞİNİ değiştirmez. İkili güncel kaynağı ZATEN taşıyordu.
+#
+# Kapı iki ayrı durumu karıştırıyordu:
+#   (a) build DÜŞTÜ, eski .app duruyor → bayat   (bunu artık çıkış kodu yakalıyor)
+#   (b) build GEÇTİ, yapacak iş yoktu  → GÜNCEL  (ilk kapı bunu da reddediyordu)
+#
+# İlk kapının mutasyonu 2/2 geçmişti ama yalnız HAYAL ETTİĞİM durumu sınıyordu
+# (bayat ↔ yeni derlenmiş). Gerçeğin ürettiği üçüncüyü — "geçti ama iş yoktu" —
+# hiç sınamamıştı. Kapı doğduğu arızaya karşı değil, BAŞARI yollarına karşı da
+# sınanır.
+#
+# DOĞRU SORU derleme aracının kendi sorusu: İKİLİDEN YENİ BİR GİRDİ VAR MI?
+# Varsa ikili o değişikliği taşımıyor → bayat. Yoksa, ne zaman yazılmış olursa
+# olsun, güncel kaynağın ürünüdür.
+#
+# ⚠ KAPSAM (bir SINIR, gizlenmez): yalnız Swift kaynağı → ana ikili. Metal,
+#   görsel, metin ve plist AYRI ürün dosyalarına gider ve ana ikiliyi yeniden
+#   bağlamaz; bu kapı onları ÖLÇMEZ. Build'in düşmesini zaten çıkış kodu yakalar.
+# ─────────────────────────────────────────────────────────────────────────────
+TAZELIK_KOK="$(cd "$(dirname "$0")/.." && pwd)"
+BAYAT_GIRDI="$(find "$TAZELIK_KOK/CryptoHighway" -type f -name '*.swift' -newer "$APP/CryptoHighway" 2>/dev/null | head -1)"
+if [ -n "$BAYAT_GIRDI" ]; then
+  echo "🔴 .app BAYAT — ikiliden YENİ bir Swift girdisi var, ikili onu taşımıyor:"
+  echo "   $BAYAT_GIRDI"
+  echo "   Build 'başarılı' dedi ama bu değişikliği ikiliye yansıtmadı. Kurulum DENENMEDİ."
   exit 1
 fi
-rm -f "$BUILD_BASI"
-echo "   ✓ .app taze (ikili bu build'de yazıldı)"
+echo "   ✓ .app güncel (ikiliden yeni Swift girdisi yok)"
 
 echo "== 3/4 kurulum =="
 # BAŞARIYI VARSAYMA, ÖLÇ (2026-08-12): ilk sürüm kurulum DÜŞSE BİLE
