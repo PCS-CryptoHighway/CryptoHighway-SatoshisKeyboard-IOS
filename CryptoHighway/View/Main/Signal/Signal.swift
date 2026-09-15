@@ -111,11 +111,37 @@ struct Signal: View {
 }
 
 extension Signal {
+    /// Kaydırma kabı — GÖMÜLÜYKEN KURULMAZ.
+    ///
+    /// ⚠ Kabı kaldırmak yetmez, DİZİLİMİ korumak gerekir: `ScrollView`
+    ///   çoklu çocuğa örtük bir dikey dizilim verir (bu içerikte 8 üst-düzey
+    ///   çocuk var). Kabı düşürüp yerine hiçbir şey koymamak, kusuru
+    ///   düzeltirken YERLEŞİMİ bozardı. Bu yüzden gömülü dal, aynı örtük
+    ///   dizilimi VARSAYILAN boşluklu bir `VStack` ile birebir kurar.
+    @ViewBuilder
+    private func kaydirmaKabi<İcerik: View>(
+        @ViewBuilder _ icerik: () -> İcerik
+    ) -> some View {
+        if gomulu {
+            VStack { icerik() }          // kaydırma KAPSAYICININ
+        } else {
+            ScrollView(showsIndicators: false) { icerik() }
+        }
+    }
+
     /// ⚠ `geo` parametresi 2026-09-15'te SÖKÜLDÜ: sıfır kez kullanılıyordu
     /// ve tek yaptığı şey gövdeyi bir `GeometryReader`a mecbur etmekti —
     /// o da merge'de yüksekliği 0'a çökertti.
     private func scrollContent() -> some View {
-        ScrollView(showsIndicators: false) {
+        // 🔴 İÇ İÇE KAYDIRMA — READER BULDU (2026-09-15 · hüküm 21.241)
+        //    *"merge ettiğin sinyal sayfası bazen tüm activity sayfasından
+        //      bağımsızmış gibi tek başına kayabiliyor."*
+        //    Sebep tam buradaydı: `gomulu` bayrağı ÜÇ şeyi koruyordu
+        //    (GeometryReader · zemin · yenileme) ama KAYDIRMA KABINI
+        //    korumuyordu. Gömülü kipte ekranda İKİ dikey kaydırma vardı:
+        //    Activity'nin kabı (ActivityView:100) + bu kap. Parmak hangisine
+        //    düşerse o yakalıyordu — "bazen" demesinin sebebi bu.
+        kaydirmaKabi {
             if let signal = signalVM.signalData {
                 let rows: [TruePositionRow] = signal.assets.map {
                     asset in

@@ -3,6 +3,41 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · Sinyal sayfasının tek başına kayması — buldum, düzelttim
+
+Tarifin sebebi birebir çıktı: **ekranda iki ayrı kaydırma vardı.**
+
+Sinyal'i Activity'nin içine gömerken bir "gömülü" anahtarı var ve o anahtar
+üç şeyi doğru kapatıyordu — arka planı, yenilemeyi, bir ölçüm sarmalayıcısını.
+Ama **kaydırma kabını kapatmıyordu.** Yani Sinyal, Activity'nin içindeyken
+bile kendi kaydırma kabını kuruyordu.
+
+    Activity'nin kabı  +  Sinyal'in kendi kabı  =  parmağı hangisi yakalarsa o kayar
+
+**"Bazen" demenin sebebi de tam bu:** kusur her dokunuşta değil, parmağın
+nereye düştüğüne göre ortaya çıkıyor.
+
+### Düzeltme
+
+Gömülü hâlde artık kap **hiç kurulmuyor** — kaydırma kapsayıcınındır.
+
+⚠ Ama kabı kaldırmak tek başına yetmezdi: o kap, içindeki 8 bloğu alt alta
+dizen görünmez bir düzeni de veriyordu. Onu da kurmasaydım kusuru
+düzeltirken **yerleşimi bozardım**. İkisini birlikte yaptım — kareyi aldım,
+Sinyal bölümü (True Position, dağılım satırları, rozetler, Barbell, boş
+durum) bozulmadan yerinde.
+
+### Ve bir daha dönmesin diye kurala bağladım
+
+Yeni nöbet: *gömülü çağrılan bir yüzey, kendi kaydırma kabını kuramaz.*
+
+Sınavın en önemli adımı şu: **senin bulduğun kusurun ta kendisini geri
+koydum** ve nöbet kırmızı yandı. Yani bu nöbet o kusuru gerçekten görüyor,
+sadece "bir şeye bakıyor" değil. **5/5.**
+
+**331 nöbet, kırmızı yok.**
+
+
 ## 2026-09-15 · Oyunun %59'u "Hareketi Azalt" ayarını yok sayıyormuş
 
 Az önce 22 tane bulmuştum. Sonra doğru soruyu sordum: **gerçek sayı kaç?**

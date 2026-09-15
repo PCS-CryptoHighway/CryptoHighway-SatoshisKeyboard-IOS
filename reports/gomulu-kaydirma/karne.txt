@@ -1,0 +1,26 @@
+GÖMÜLÜ KAYDIRMA NÖBETİ — MUTASYON KARNESİ
+nöbet: tools/numbers/gomulu_kaydirma_guard.py
+
+M0 (dokunulmamış ağaç)  kod=0  YEŞİL
+   ✅ GÖMÜLÜ KAYDIRMA TEMİZ  (1 gömülü tip · 1 tanım dosyası · 1 kap `gomulu` ile koşullu · koşulsuz 0)
+
+✅ M1 KUSURUN KENDİSİ geri kondu (koşulsuz ScrollView)  [G1]
+   beklenen=KIRMIZI  gerçek=KIRMIZI
+   🔴 G1 GÖMÜLÜ YÜZEY KENDİ KAYDIRMA KABINI KURUYOR (1)
+✅ M2 gömülü çağrı SÖKÜLDÜ (yasa konusuz kalır)  [G0]
+   beklenen=KIRMIZI  gerçek=KIRMIZI
+   🔴 G0 VAKUM: hiçbir `gomulu: true` çağrısı bulunamadı.
+✅ KONTROL-1 zararsız yorum  [—]
+   beklenen=YEŞİL  gerçek=YEŞİL
+   ✅ GÖMÜLÜ KAYDIRMA TEMİZ  (1 gömülü tip · 1 tanım dosyası · 1 kap `gomulu` ile koşullu · koşulsuz 0)
+✅ KONTROL-2 gömülü dal KORUNUYOR (VStack yolu)  [—]
+   beklenen=YEŞİL  gerçek=YEŞİL
+   ✅ GÖMÜLÜ KAYDIRMA TEMİZ  (1 gömülü tip · 1 tanım dosyası · 1 kap `gomulu` ile koşullu · koşulsuz 0)
+✅ M3 KONUSUZ AĞAÇ  [G0]
+   beklenen=KIRMIZI  gerçek=KIRMIZI
+   🔴 G0 VAKUM: hiçbir `gomulu: true` çağrısı bulunamadı.
+
+GERİ YÜKLEME kod=0  YEŞİL
+   ✅ GÖMÜLÜ KAYDIRMA TEMİZ  (1 gömülü tip · 1 tanım dosyası · 1 kap `gomulu` ile koşullu · koşulsuz 0)
+
+SONUÇ  5/5 geçti

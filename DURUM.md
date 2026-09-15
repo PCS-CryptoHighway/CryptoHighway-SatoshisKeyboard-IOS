@@ -323,6 +323,20 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   ALINTILIYORDU → biri NÖBET sanıldı. Yorum kodu taklit eder. Dördü düzeltildi.
   **330 nöbet kırmızı yok.**
 
+- **🔴 READER BULDU: İÇ İÇE KAYDIRMA — Sinyal tek başına kayıyordu** (21.241).
+  *"merge ettiğin sinyal sayfası bazen tüm activity sayfasından bağımsızmış
+  gibi tek başına kayabiliyor."* SEBEP: `gomulu` bayrağı ÜÇ şeyi koruyordu
+  (GeometryReader · zemin · refreshable) ama KAYDIRMA KABINI korumuyordu.
+  `scrollContent()` KOŞULSUZ `ScrollView` kuruyordu (Signal:118) ve
+  ActivityView:100'de ikincisi vardı → parmak hangisine düşerse o yakalıyordu.
+  ("BAZEN" demesinin sebebi bu.)
+  DÜZELTME: `kaydirmaKabi` — gömülüyken kap KURULMAZ; ⚠ kabı kaldırmak yetmez,
+  `ScrollView`in 8 üst-düzey çocuğa verdiği ÖRTÜK DİZİLİM de varsayılan
+  boşluklu `VStack` ile korunur (yoksa kusur düzelirken yerleşim bozulurdu).
+  NÖBET: `gomulu_kaydirma_guard` (G0 vakum · G1 yasa) · mutasyon **5/5**.
+  🔴 M1 sınavın kalbi: KUSURUN KENDİSİ geri kondu → nöbet KIRMIZI yandı.
+  **BUILD SUCCEEDED · 331 nöbet kırmızı yok · Activity karesi temiz.**
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;
