@@ -3,6 +3,38 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · 🔴 SENDE TEK SATIRLIK BİR İŞ VAR (push kapalı)
+
+Perf cevabını yazdım ama **gönderemedim** — kapı durdurdu ve **haklı**.
+
+Sebep kodda değil, **makinede**: Xcode'un lisans onayı düşmüş (27.0
+güncellemesinden sonra olağan). Nöbetlerin bir kısmı küçük Swift parçaları
+derleyerek kanıt üretiyor; derleyici lisans sorunca "derlenmedi" diyorlar.
+
+Kanıtı şöyle ayırdım:
+
+    xcodebuild            → Xcode 27.0   ✅ çalışıyor
+    xcrun swiftc          → "lisansı kabul etmediniz"  🔴
+    doğrudan swiftc       → Swift 6.3.3  ✅ çalışıyor
+
+⇒ Kod sağlam; **ölçüm aleti kilitli.**
+
+### Yapman gereken (tek satır)
+
+    ! sudo xcodebuild -license accept
+
+Parolayı ben giremem. Sen bunu koştuktan sonra kapı açılır ve biriken
+commit'leri gönderirim.
+
+⚠ `--no-verify` ile geçmedim ve geçmeyeceğim: kapı gerçek bir ölçüm
+eksikliğini gösteriyor, susturulacak bir gürültü değil.
+
+### Bir de telefon
+
+`build_borcu` kırmızısı ayrı ve gerçek: **telefon 60 dakikadır bağlı değil**,
+o yüzden Profil düzeltmesi cihaza inemedi. Bağladığında kendiliğinden kurulur.
+
+
 ## 2026-09-15 · "Neden kasıyor, eskiden kasmıyordu?" — ölçtüm
 
 Haklısın, gerçek. Ve tarihini çıkardım.
