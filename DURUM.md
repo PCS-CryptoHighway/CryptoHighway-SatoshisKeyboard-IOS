@@ -88,6 +88,17 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   ⚠ DAĞILIM ÖLÇÜLDÜ: 163 dolgunun %83'ü TEK SEFERLİK → mesele birleştirme değil
   BENİMSEME; ekran ekran numuneyle yürür.
 
+- **🔴 PLANIN PERF BÖLÜMÜ BAYATTI — DÜZELTİLDİ** (indeks 21.223). Plan "taban yok,
+  Reader 2 dakika gezsin" diyordu; taban 2026-09-10'da ALINMIŞ (build 360, 69
+  örnek, telemetriden — Reader'a görev verilmemiş). Gerçek engel başka:
+  **kapı iki yarısıyla kırmızı** (min fps 107 < 110 · takılma 14,5 > 5 ms/s).
+  Tabanın işaret ettiği sıradaki iş (PK-teknik-02) de 2026-08-22'de kapanmış,
+  `kok_gozlem_guard` çiviliyor. ⇒ Kalan sebep HENÜZ ADLANDIRILMADI ve tahminle
+  adlandırılmayacak: HUD'un `hitchNerede` kanalı kodda, sonraki oyun oturumunun
+  örnekleri adresi verecek. ⚠ KURAL: kapı kırmızıyken kare başına iş EKLENMEZ —
+  altı park efekti + `scrollTransition`/`visualEffect` kapalı kalır; maliyetsiz
+  standartlar (`contentMargins` · `privacySensitive` · `textSelection`) ayrı.
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

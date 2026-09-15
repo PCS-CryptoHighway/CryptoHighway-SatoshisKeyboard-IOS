@@ -3,6 +3,65 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · "Başka hangi standartları açmayı unuttuk?" — cevabı hoşuna gitmeyecek
+
+Bu soruyu sormuştun. Standartları saydım (`scrollTransition` 0 ·
+`visualEffect` 0 · `contentMargins` 0 · `toolbarBackground` 0 ·
+`privacySensitive` 0 · `textSelection` 0) ve açmaya giderken **bir kapıya
+çarptım — ve o kapının planda yazan sebebi YANLIŞTI.**
+
+### Planın üç iddiası, üçü de bayat
+
+Canlı planda şöyle yazıyordu: *"Taban FPS ölçümü yok — dokuz okuma, dokuzu
+ölçülemedi. Bunu ben yapamam, HUD telefonda. Reader 2 dakika gezsin."*
+
+Üçü de artık doğru değil:
+
+1. **Taban ALINDI** — 2026-09-10, build 360, 69 örnek.
+2. **Sana görev verilmemiş.** Sayılar senin elle okuduğun bir şey değil; HUD
+   açıkken 30 saniyede bir kendiliğinden düşen örnekler. Yani iş zaten
+   "ölçümü kendim koşarım" yoluyla yapılmış.
+3. **Parkı açan şey bir Reader hareketi DEĞİL.** Park artık ölçüm
+   *yokluğundan* değil, **ölçümün kendi kapısını geçememesinden** sürüyor.
+
+### Ve işte asıl mesele
+
+    min fps    107      (kapı ≥ 110)    ✗
+    takılma    14,5 ms/s (kapı ≤ 5)     ✗
+
+Senin hissin "iyi" — ve haklısın, medyan 111 fps. Ama sayaç **saniyede ~15
+milisaniyelik sürekli küçük takılma** görüyor. Apple'ın kendi ölçeğinde 5
+"iyi", 10+ "kritik". **Göz fark etmez, sayaç fark eder; ikisi de doğru.**
+
+Yani: "görsel deneyim bozuk" dediğin şeyin bir kısmı renk ya da geometri
+değil, **oyunun sürekli tökezlemesi** olabilir.
+
+### Tabanın gösterdiği sonraki iş de bitmiş
+
+Ölçüm dosyası *"sıra önce piksel değiştirmeyen performans işine gelir"*
+diyor ve adını veriyordu: ana ekranın kökü dört veri kaynağını gözlüyor. **O
+kalem 2026-08-22'de kapanmış** — üç abonelik sökülmüş (hiçbiri aslında veri
+okumuyormuş, sadece her yayında 1690 satırlık kökü yeniden çizdiriyormuş) ve
+bir nöbet kuralı çiviliyor. Bugün yeşil.
+
+⇒ **Durum:** taban var · kapı kırmızı · adlandırılmış sebep kapandı ·
+**kalan sebep henüz adlandırılmadı.** Ve onu tahminle adlandırmayacağım.
+Alet zaten kodda: HUD, takılmanın olduğu **andaki ekranı** kaydediyor (en
+ağır 3 yüzey, ms/adet). Bir sonraki gerçek oyun oturumunda örnekler
+kendiliğinden düşecek ve adresi verecek. **Senden ölçüm istemiyorum —
+sadece oyna.**
+
+### Bu yüzden efektleri AÇMADIM
+
+Kapı kırmızıyken kare başına iş eklemek, ölçülmüş bir açığın üstüne harcama
+yapmaktır. Park edilen altı efekt ve hareket getiren standartlar
+(`scrollTransition`, `visualEffect`) **kapalı kalıyor**. Maliyeti olmayanlar
+(kenar boşluğu, metin seçilebilirliği, ekran görüntüsü gizliliği) bu kuralın
+dışında ve ayrı ele alınacak.
+
+Planın bayat bölümü düzeltildi — bir sonraki oturum eski sebebi tekrarlamasın.
+
+
 ## 2026-09-15 · Ekipman sayfası — kanonu KOPYALIYOR ama ÇAĞIRMIYORMUŞ
 
 Ekipman sayfasını iki kez adıyla işaret etmiştin: *"lfa equipment sayfasını
