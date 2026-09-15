@@ -786,7 +786,11 @@ final class MainFlowRouter: ObservableObject {
                 Market(onOpenSilkroad: { [weak self] in
                     guard let self else { return }
                     self.popToRoot()
-                    self.activeTab = .main
+                    // 🔴 `.main` bir zamanlar TERMINAL'di; sekme dizilişi
+                    //    değişince ACTIVITY oldu ve bu satır okunmadı —
+                    //    "Terminal sekmesine dön" diyen yorum ile yapılan iş
+                    //    ayrışmıştı (hüküm 21.226'nın kardeşi).
+                    self.navigateToTerminal(.item)
                 })
             case let .clashMatch(id): ClashMatchView(clashId: id)
             case .settings: Settings()

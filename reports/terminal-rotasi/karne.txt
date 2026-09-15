@@ -1,0 +1,5 @@
+M0 (dokunulmamış ağaç)                    çıkış 0   ✓ YESIL
+M1 · T1 — deep-link yeniden sekmeye yazarsa  [T1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M2 · T2 — kapının GÖVDESİ boşalırsa (T1 süse döner) [T2] beklenen KIRMIZI gerçek KIRMIZI ✓
+KONTROL-1 · başka sekmeye yazmak serbest (Pro) [—] beklenen YESIL   gerçek YESIL   ✓
+GERİ ALINDI                               çıkış 0   ✓ YESIL

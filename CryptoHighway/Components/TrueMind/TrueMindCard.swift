@@ -361,9 +361,15 @@ struct TrueMindCard: View {
                     router.streakPath.removeAll()
                     router.selectedBottomTab = .streak
                     router.activeTab = .streak
+                // 🔴 SEKME YENİDEN DİZİLİNCE BU SATIR SESSİZCE YANLIŞ EKRANA GİTTİ
+                //    (2026-09-15 · hüküm 21.226'nın kardeşi). `.main` bir zamanlar
+                //    TERMINAL'di; LFA · Activity · Pro dizilişinden sonra ACTIVITY.
+                //    Bu satır o turda okunmadı ve KULLANICI YOLUNDAYDI: Terminal
+                //    isteyen oyuncu Activity'de kalıyordu. Terminal artık bir SEKME
+                //    değil İTİLEN bir ekran.
                 case "terminal":
-                    router.activeTab = .main
                     router.popToRoot()
+                    router.navigateToTerminal(.item)
                 default:
                     break
                 }

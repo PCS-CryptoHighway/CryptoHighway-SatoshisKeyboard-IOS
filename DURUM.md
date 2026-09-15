@@ -134,6 +134,16 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   sessizce ACTIVITY karesi üretiyordu. Rota `router.navigateToTerminal(.item)`
   oldu, kare doğrulandı; tablonun tamamı okundu, başka bayat rota yok.
 
+- **🔴 ALTI YOL SESSİZCE YANLIŞ EKRANA GİDİYORDU** (indeks 21.227). Sekme
+  dizilişi değişince `.main` Terminal olmaktan çıktı; Terminal'e giden altı yol
+  o turda okunmadı ve HİÇBİRİ HATA VERMEDİ — "başarıyla" Activity açıyorlardı:
+  doktrin hattı tap'i · kimlik töreni Merchant kapısı · TrueMind ctaRoute ·
+  **push bildirimi `/terminal`** · Market→Silkroad dönüşü · ölçüm probu.
+  Kusuru BEN açtım, o turda fark etmedim; kendi kanıtımı doğrularken yakalandı.
+  Altısı da `navigateToTerminal(.item)`e bağlandı + `terminal_rotasi_guard`
+  doğdu (T1/T2 + vakum + mutasyon). ⚠ Mutasyon nöbetin KENDİ kusurunu yakaladı:
+  T2'nin "var mı" sınavı sınırsızdı — alt dize tuzağının DÖRDÜNCÜ yüzü.
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

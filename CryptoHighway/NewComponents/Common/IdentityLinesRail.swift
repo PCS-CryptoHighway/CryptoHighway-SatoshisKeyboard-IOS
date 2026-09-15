@@ -91,11 +91,23 @@ struct IdentityLinesRail: View {
             // Hedef: hattın vitrin item'ı (sahip olunan en yüksek, yoksa amiral).
             router.pendingPairItemCode = heroCode(set)
             if switchesToTerminal {
-                // İŞLEV #1 — kanonik iki-alan deseni: selectedBottomTab tek başına
-                // activeTab'ı güncellemez (tabBinding.set programatik değişimde
-                // koşmaz) → Terminal push'ları görünmez stack'e giderdi.
-                router.selectedBottomTab = .main
-                router.activeTab = .main
+                // 🔴 BU SATIR SESSİZCE YANLIŞ EKRANA GİDİYORDU (2026-09-15)
+                //    Parametrenin adı `switchesToTerminal` ve 2026-07-19
+                //    kullanıcı direktifi "rail tap'i TERMINAL'de o item'ın
+                //    pair'ini SEÇER" diyor. Ama sekmeler LFA · Activity ·
+                //    Pro olarak yeniden dizilince `.main` artık TERMINAL
+                //    DEĞİL ACTIVITY oldu — ve bu satır güncellenmedi.
+                //    Sonuç: oyuncu doktrin hattına basıyor ve ZATEN
+                //    BULUNDUĞU sayfada kalıyordu; `pendingPairItemCode`
+                //    hiçbir yerde tüketilmiyordu.
+                //
+                //    Aynı bayatlamanın prob rota tablosundaki kardeşi
+                //    hüküm 21.226'da kayıtlı. Bir sekme yeniden dizildiğinde
+                //    `.main`e YAZAN her satır okunmak zorundadır; bu satır
+                //    o turda gözden kaçtı ve KULLANICI YOLUNDAYDI.
+                //
+                //    ⇒ Terminal artık bir SEKME değil İTİLEN bir ekran.
+                router.navigateToTerminal(.item)
             }
         } label: {
             HStack(spacing: normalizeWidth(8)) {

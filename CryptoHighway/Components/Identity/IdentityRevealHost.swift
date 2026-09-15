@@ -180,11 +180,13 @@ struct IdentityRevealHost: View {
         // Merchant'a giden kapı — Terminal tab'ı + amiral relic'in pair'i
         // seçili gelir (2026-07-19 deep-link direktifi).
         router.pendingPairItemCode = line.codes[line.codes.count - 1]
-        // İŞLEV #1 paritesi — kanonik iki-alan deseni: selectedBottomTab tek
-        // başına activeTab'ı güncellemez (tabBinding.set programatik değişimde
-        // koşmaz) → Terminal push'ları görünmez stack'e giderdi.
-        router.selectedBottomTab = .main
-        router.activeTab = .main
+        // 🔴 SEKME YENİDEN DİZİLİNCE BU SATIR SESSİZCE YANLIŞ EKRANA GİTTİ
+        //    (2026-09-15 · hüküm 21.226'nın kardeşi). `.main` bir zamanlar
+        //    TERMINAL'di; LFA · Activity · Pro dizilişinden sonra ACTIVITY.
+        //    Bu satır o turda okunmadı ve KULLANICI YOLUNDAYDI: Terminal
+        //    isteyen oyuncu Activity'de kalıyordu. Terminal artık bir SEKME
+        //    değil İTİLEN bir ekran.
+        router.navigateToTerminal(.item)
     }
 
     // MARK: - Kart (statik — geri sayım yok, baskı yok)

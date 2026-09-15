@@ -32,8 +32,17 @@ struct PushDeepLinkHost: View {
 
     private func route(_ path: String) {
         switch path {
+        // 🔴 SEKME YENİDEN DİZİLİNCE BU SATIR SESSİZCE YANLIŞ EKRANA GİTTİ
+        //    (2026-09-15 · hüküm 21.226'nın kardeşi). `.main` bir zamanlar
+        //    TERMINAL'di; LFA · Activity · Pro dizilişinden sonra ACTIVITY.
+        //    Bu satır o turda okunmadı ve KULLANICI YOLUNDAYDI: Terminal
+        //    isteyen oyuncu Activity'de kalıyordu. Terminal artık bir SEKME
+        //    değil İTİLEN bir ekran.
+        //    ⚠ BU DAL BİR PUSH BİLDİRİMİ DEEP-LINK'İYDİ: sunucu
+        //      `/terminal` yolluyordu, uygulama açılıyor ve oyuncu
+        //      Activity'de kalıyordu. Sessiz kayıp, tam da bu.
         case "/terminal":
-            router.selectedBottomTab = .main
+            router.navigateToTerminal(.item)
         case "/pro":
             router.selectedBottomTab = .pro
         case "/lfa":

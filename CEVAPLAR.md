@@ -3,6 +3,40 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · 🔴 ALTI YOL SESSİZCE YANLIŞ EKRANA GİDİYORDU — sebebi bendim
+
+Bir önceki turda ölçüm aletimin bayat bir rota yüzünden yanlış kare ürettiğini
+bulmuştum. "Aynı sınıftan başka var mı?" diye baktım. **Vardı — ve beşi
+ölçüm aleti değil, GERÇEK OYUNCU YOLUYDU.**
+
+Sekmeleri **LFA · Activity · Pro** olarak yeniden dizdiğimde ortadaki sekme
+artık Terminal değil Activity oldu. Ama Terminal'e giden satırlar eski adrese
+yazmaya devam etti. **Hiçbiri hata vermedi** — hepsi "başarıyla" yanlış ekranı
+açtı:
+
+| yol | ne olmalıydı | ne oluyordu |
+|---|---|---|
+| Doktrin hattına tap | Terminal'de o item'ın pair'i seçili gelir (senin 2026-07-19 direktifin) | **aynı sayfada kalıyordu** |
+| Kimlik töreni sonrası "Merchant'a giden kapı" | aynı | **aynı sayfada kalıyordu** |
+| TrueMind kartının "terminal" tuşu | Terminal | **Activity** |
+| **Push bildirimi `/terminal`** | Terminal | **Activity** |
+| Market'ten "Silkroad'a dön" | Terminal | **Activity** |
+| Ölçüm probu | Terminal karesi | **Activity karesi (kanıt sanılırdı)** |
+
+**Bu kusuru ben açtım** ve o turda fark etmedim. Bugün kendi kanıtımı
+doğrularken yakalandı.
+
+Altısı da tek kapıya bağlandı. **Ve düzeltmekle bırakmadım:** diziliş bir gün
+yine değişecek, o gün bu satırlar yine okunmayacak. Bir nöbet yazdım —
+"Terminal bir sekme değildir" artık bir kural, bir hatırlama değil.
+
+⚠ Nöbetin kendi sınavı da nöbetin kendi kusurunu yakaladı: kapının "var mı"
+kontrolü sınırsızdı, sökülmüş bir adı hâlâ "var" sayıyordu. Aynı tuzağın bu
+oturumdaki dördüncü yüzü.
+
+**Durum:** 325 nöbet, kırmızı yok.
+
+
 ## 2026-09-15 · Borcu ödedim — 16 kap daha kanona · ve kendi kanıtım yalan söylüyormuş
 
 Bir önceki turda "21 dolgu sınıflandırılamadı" diye **borç yazmıştım**. Onu
