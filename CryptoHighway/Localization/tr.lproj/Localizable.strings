@@ -1034,6 +1034,7 @@
 "item.swap" = "Eşyayı değiştir";
 "item.unequip" = "Çıkar";
 "item.unequip.upper" = "ÇIKAR";
+"item.unforged" = "DÖVÜLMEMİŞ";
 "item.equip.dojo" = "DŌJŌ'YA KUŞAN";
 "item.equip.market" = "MARKET'E KUŞAN";
 "account.signOut" = "Çıkış yap";

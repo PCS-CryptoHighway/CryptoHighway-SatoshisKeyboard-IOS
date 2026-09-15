@@ -967,7 +967,7 @@
 "createstore.empty.body" = "Items come from Omegatsu drops in LFA —\nor from other players in the market.";
 "inventory.tiers.a11y" = "What do tiers mean?";
 // "item.refined.n" = "REFINED %d× IN THE FORGE";
-// "item.unforged" = "UNFORGED · BASE";
+"item.unforged" = "UNFORGED";
 
 // As-built hüküm düzeltmeleri (build 232.1) — kanon + a11y + orders + carousel.
 "coachmark.replay.a11y" = "Replay tutorial";

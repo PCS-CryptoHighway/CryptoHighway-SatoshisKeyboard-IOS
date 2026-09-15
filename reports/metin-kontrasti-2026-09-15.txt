@@ -11,8 +11,8 @@
    alıcısı BİLİNMEYEN: 7 yer  ('metin değil' SAYILMADI)
    çözülemeyen  : 5 yer (3 farklı jeton — palet dışı ya da değişken)
 
-   KENDİ EŞİĞİNİ GEÇEMEYEN            :  312 / 485
-   bunlardan punto < 11               :  114  ← EN AĞIRI
+   KENDİ EŞİĞİNİ GEÇEMEYEN            :  310 / 485
+   bunlardan punto < 11               :  112  ← EN AĞIRI
    puntosu OKUNAMAYAN                 :  152  (normal varsayıldı — kendi lehine yuvarlamamak için)
 
    ── EN DÜŞÜK 20 (kontrast · eşik · punto · jeton · α · yer)
@@ -27,8 +27,6 @@
        2.18  eşik 4.5  7pt    colorTextDark        α=0.25  CryptoHighway/View/Main/Games/FightArena/StanceChamberView.swift:167
        2.18  eşik 4.5  16pt   colorTextDark        α=0.25  CryptoHighway/View/Main/Games/GamesHubView.swift:252
        2.18  eşik 4.5  11pt   colorTextDark        α=0.25  CryptoHighway/View/Main/Games/GamesHubView.swift:262
-       2.18  eşik 4.5  6pt    white                α=0.25  CryptoHighway/Components/Inventory/LockedRelicTile.swift:82
-       2.18  eşik 4.5  6pt    white                α=0.25  CryptoHighway/View/Main/Profile/ProfileSubViews/Inventory.swift:560
        2.18  eşik 4.5    ?    white                α=0.25  CryptoHighway/View/Main/Profile/ProfileSubViews/ItemStageView.swift:440
        2.23  eşik 4.5    ?    brandRed             α=0.55  CryptoHighway/View/Main/Forge/QuantumForgeView.swift:634
        2.31  eşik 4.5  12pt   colorTextMutedDark2  α=0.5   CryptoHighway/NewComponents/Activity/ActivityPnl.swift:99
@@ -36,8 +34,10 @@
        2.31  eşik 3.0  32pt   colorTextMutedDark2  α=0.5   CryptoHighway/View/Main/LiveEventCalendarView.swift:283
        2.31  eşik 3.0  32pt   colorTextMutedDark2  α=0.5   CryptoHighway/View/Main/VIP/VIPStatusView.swift:525
        2.43  eşik 4.5  8pt    white                α=0.28  CryptoHighway/Components/TrueMind/TrueMindCard.swift:265
+       2.62  eşik 4.5  16pt   colorTextDark        α=0.3   CryptoHighway/Components/LFAGame/CryptoMarketEquipSection.swift:98
+       2.62  eşik 4.5  12pt   colorTextDark        α=0.3   CryptoHighway/Components/LFAGame/CryptoMarketEquipSection.swift:225
 
-   ── İHLALİN EN YOĞUN 10 DOSYASI (116 dosya)
+   ── İHLALİN EN YOĞUN 10 DOSYASI (115 dosya)
        20  CryptoHighway/View/Main/Forge/QuantumForgeView.swift
        11  CryptoHighway/View/Main/Purchase/PurchaseScreen.swift
        10  CryptoHighway/Components/CryptoMarket/TradesCard.swift

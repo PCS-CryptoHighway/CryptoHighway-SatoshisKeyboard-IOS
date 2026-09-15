@@ -555,9 +555,15 @@ struct Inventory: View {
                                                 style: StrokeStyle(lineWidth: 1, dash: [3, 3])
                                             )
                                     )
-                                Text("UNFORGED")
-                                    .font(.system(size: normalize(6), weight: .bold, design: .monospaced))
-                                    .foregroundStyle(.white.opacity(0.25))
+                                // 🔴 OKUNMAYAN ETİKET HİÇBİR DURUMU ADLANDIRMAZ (21.253)
+                                //    Ölçüm: 6pt · beyaz α=0.25 → kontrast 2.18 (WCAG 4.5 ister)
+                                //    ve gömülü İngilizce. 6 punto alfabede AYKIRI (2092 içinde 4).
+                                //    Kilitlilik sinyalini ÜSTTEKİ İKON taşıyor (opacity 0.12 +
+                                //    kesikli çerçeve); etiketin işi durumu ADLANDIRMAK.
+                                //    ⇒ nesne hayalet KALIR, adı OKUNUR. α=0.5 → 5.30.
+                                Text(AppLocale.t("item.unforged"))
+                                    .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
+                                    .foregroundStyle(.white.opacity(0.5))
                                     .tracking(0.5)
                             }
                         }
