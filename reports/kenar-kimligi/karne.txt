@@ -1,0 +1,24 @@
+KENAR KİMLİĞİ NÖBETİ — MUTASYON KARNESİ
+nöbet: tools/numbers/kenar_kimligi_guard.py
+hedef: CryptoHighway/View/Main/Terminal/CryptoView.swift
+
+M0 (dokunulmamış ağaç)   kod=0  YEŞİL
+   ✅ KENAR KİMLİĞİ TEMİZ  (69 kap · 13 kendi aksanını veriyor · 56 nötr · borçlu 0)
+
+✅ M1 kimliği elden alıp kenarı markaya bırak  [K1]
+   beklenen=KIRMIZI  gerçek=KIRMIZI
+   🔴 KENAR KİMLİĞİ — K1 İHLALİ (1)
+✅ M2 deseni aşan iç parantez (körlük)  [K0]
+   beklenen=KIRMIZI  gerçek=KIRMIZI
+   🔴 KENAR KİMLİĞİ — K0b VAKUM: ham 69 · desen 68
+✅ KONTROL-1 nötr kap eklendi (kimlik yok)  [—]
+   beklenen=YEŞİL  gerçek=YEŞİL
+   ✅ KENAR KİMLİĞİ TEMİZ  (69 kap · 13 kendi aksanını veriyor · 56 nötr · borçlu 0)
+✅ KONTROL-2 kimlikli kap aksanını VERİYOR  [—]
+   beklenen=YEŞİL  gerçek=YEŞİL
+   ✅ KENAR KİMLİĞİ TEMİZ  (69 kap · 13 kendi aksanını veriyor · 56 nötr · borçlu 0)
+
+GERİ YÜKLEME kod=0  YEŞİL
+   ✅ KENAR KİMLİĞİ TEMİZ  (69 kap · 13 kendi aksanını veriyor · 56 nötr · borçlu 0)
+
+SONUÇ  4/4 geçti

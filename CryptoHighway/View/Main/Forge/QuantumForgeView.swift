@@ -1423,10 +1423,12 @@ struct QuantumForgeView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.3))
         }
         .padding(normalizeWidth(12))
-        // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · hüküm 21.222 · sınıf turu)
-        //    Dolgu ZATEN `Color.kartZemini` idi, elle yazılmış hâli. Kanonu
-        //    KOPYALAYAN kod kanonu ÇAĞIRMIYORSA kanondan yararlanamaz:
-        //    dövülmüş bizote bu yüzeye HİÇ ulaşmıyordu.
-        .cardStyle(cornerRadius: normalize(12))
+        // 🔴 KENAR ARTIK KARTIN — VIP'İN DİLİ (2026-09-15 · hüküm 21.230)
+        //    Satır bir EŞYAYI gösteriyor; ikonu zaten `TierFrameView(tier:)`
+        //    ile kademesinin rengini taşıyor, kabı taşımıyordu.
+        .cardStyle(
+            cornerRadius: normalize(12),
+            accent: item.tierInfo.tier.frameBorderColor
+        )
     }
 }

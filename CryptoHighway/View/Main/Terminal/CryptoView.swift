@@ -698,7 +698,15 @@ struct CryptoView: View {
         //    hüküm 21.222). Kopyalamak benimsemek değildir.
         .padding(.vertical, normalizeHeight(8))
         .padding(.horizontal, normalizeWidth(12))
-        .cardStyle(cornerRadius: normalize(8))
+        // 🔴 KENAR DURUMU SÖYLÜYOR — VIP'İN DİLİ (2026-09-15 · hüküm 21.230)
+        //    VIP'in kaplarının 2/5'i kenarıyla DURUM taşıyor
+        //    (`active ? 0.55 : 0.25`). Bu şerit zaten bir durum rengi
+        //    HESAPLIYOR (`pnlColor`: kârda kuşanılan doktrinin aksanı,
+        //    zararda kayıp rengi, sıfırda nötr) ama kabı onu TAŞIMIYORDU:
+        //    sayı bir şey söylüyor, çerçevesi başka bir şey.
+        //    ⚠ Yeni renk İCAT EDİLMEDİ — ekranda zaten olan renk kaba da
+        //      verildi; kap artık içindekiyle aynı şeyi söylüyor.
+        .cardStyle(cornerRadius: normalize(8), accent: pnlColor)
     }
 
     // MARK: - Realize Sheet

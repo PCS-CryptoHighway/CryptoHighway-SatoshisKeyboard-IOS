@@ -375,10 +375,18 @@ struct CryptoEquipmentView: View {
                                         .foregroundStyle(.colorTextDark.opacity(0.3))
                                 }
                                 .padding(normalizeWidth(12))
-                                // Dolgu ZATEN `Color.kartZemini` idi, yalnız
-                                // elle yazılmıştı (`.colorBlack.opacity(0.2)`).
-                                // Kanonun varsayılanı bu — çağrı onu getirir.
-                                .cardStyle(cornerRadius: normalize(8))
+                                // 🔴 KENAR ARTIK KARTIN — VIP'İN DİLİ (2026-09-15 · hüküm 21.230)
+                                //    VIP ölçüldü: kaplarının kenarının 5/5'i KARTIN KENDİ AKSANI,
+                                //    sabit bir marka rengi DEĞİL. Reader'ın "anatomik nizam" dediği
+                                //    şeyin bir parçası bu: her kap kim olduğunu KENARIYLA söylüyor.
+                                //    Bu satır bir EŞYAYI gösteriyor ve eşyanın kimliği kademesidir —
+                                //    ikonu zaten `TierFrameView(tier:)` ile o rengi taşıyor, kabı
+                                //    taşımıyordu. Yetenek kanonda ZATEN VARDI (`accent:`); 69
+                                //    çağrının yalnız 7'si kullanıyordu.
+                                .cardStyle(
+                                    cornerRadius: normalize(8),
+                                    accent: item.tierInfo.tier.frameBorderColor
+                                )
                             }
                             .buttonStyle(LFAPressStyle())
                             .disabled(lfaVM.isEquipActionLoading)

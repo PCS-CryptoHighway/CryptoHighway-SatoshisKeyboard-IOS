@@ -3,6 +3,55 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · VIP'in dili artık BİR KURAL — beş kap kendi rengini aldı
+
+Geçen tur VIP'i ölçtüm ve *"kabın kenarı KARTIN, kanonda MARKANIN"* dedim ama
+**kod değiştirmedim** — çünkü elimdeki aday listesi çürüktü. Bu tur o borcu
+kapattım.
+
+### Doğru okuma
+
+Aletimi, kabı çizen **kendi gövdesine** bakacak şekilde yeniden yazdım
+(*"bu dosyada bir kimlik geçiyor mu"* değil, *"bu kart çizilirken elde kimlik
+var mı"*). Gerçek tablo:
+
+    69 kap ·  8 kendi rengini veriyor ·  5 GERÇEK ADAY ·  56 nötr (doğru hâli bu)
+
+Beş adayın **dördü aynı şeydi**: eşya seçme satırları. Her biri eşyanın
+kademesini elinde tutuyor, ikonunda o rengi zaten gösteriyor — ama **kabının
+kenarı marka rengindeydi.** Beşincisi kâr/zarar şeridi: kâr varsa kuşandığın
+doktrinin rengini, zarar varsa kayıp rengini **zaten hesaplıyordu**, ama
+çerçevesi bunu söylemiyordu. Sayı bir şey diyor, kutusu başka bir şey.
+
+**Beşini de VIP'in diline çektim.** Artık 13 kap kendi rengini taşıyor,
+**geride tek aday yok.**
+
+⚠ "Hepsi renk alsın" YANLIŞ olurdu ve yapmadım: bir ayar satırının, bir boş
+durumun kimliği **yoktur**; zorla renk takmak rengin kendisini anlamsız
+kılar. 56 kap nötr kalmalı ve kaldı.
+
+### Ve bunu bir KURALA çevirdim
+
+Tek seferlik düzeltme geri kayar. Yeni bir nöbet yazdım: *kimliği elinde olan
+bir kap onu vermek zorunda.* Sınavı 4/4 geçti — bugün **327 nöbet, kırmızı yok.**
+
+### İki kez kendi aletim beni yanılttı — ikisi de yazıldı
+
+**Birincisi:** düzelttiğim kapları çok satırlı yazdım, aletim tek satır
+okuyordu ve **onları görmez oldu.** Toplam 68'den 64'e düştü, alet "0 aday"
+dedi. Cevabın bir kısmı düzeltme, bir kısmı **körlüktü** — ve çok satırlı
+yazılmış, rengi eksik bir kap o alete **hiç görünmeyecekti.** Artık her koşuda
+kendi kapsamını basıyor: *"ham 69 · desen 69"*. Tutmazsa yeşil demiyor.
+
+Aynı körlük geçen turun sayısını da bir eksik göstermiş: "7 kap kendi rengini
+veriyor" demiştim, **8'miş.**
+
+**İkincisi:** yeni nöbetin ilk hâli **boş bir ağaçta "temiz"** dedi — bakacak
+bir şey bulamayınca da yeşil yanıyordu. Nöbetlerin kendi sınavı bunu yakaladı
+ve **mandalı kırdı.** Tabanı yükseltmedim; **nöbeti düzelttim.** Konu yoksa
+hüküm de yoktur.
+
+
 ## 2026-09-15 · 🔴 VIP'i ölçtüm — ve kanonu HİÇ kullanmıyormuş
 
 Kap işini ekran ekran yürütürken sıralamayı çıkardım ve bir satır beni

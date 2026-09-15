@@ -170,6 +170,21 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   nokta kontrolü yanlış çıktı. Kapsam-duyarlı okuma ayrı tur ister; olmayan
   kimliği karta takmak kimliği anlamsızlaştırırdı.
 
+- **KENAR KİMLİĞİ MANDALA ÇEVRİLDİ** (indeks 21.231 · 21.230'un borcu kapandı).
+  Kapsam-duyarlı okuma (çağrıyı çevreleyen ÜYE gövdesi) çürüyen "19 aday"ın
+  yerine gerçeği koydu: **8 veren · 5 gerçek aday · 56 nötr**. Beş adayın dördü
+  aynı desendi (eşya seçim satırı, elinde `tier`), beşincisi zaten DURUM rengi
+  hesaplıyordu (`pnlColor`). Beşi de VIP'in diline çekildi → **13/69 veren,
+  GERÇEK ADAY 0**. Sonra `kenar_kimligi_guard` yazıldı (mutasyon 4/4) — mandal
+  geri kaymasın diye. **327 nöbet, kırmızı yok.**
+  ⚠ VAKUMUN ONUNCU YÜZÜ, kendi aracımda: düzelttiğim çağrıları çok satırlı
+  yazdım, desen tek satır okuyordu, toplam 68→64 düştü ve araç "0 aday" dedi.
+  Cevabın bir kısmı düzeltme, bir kısmı KÖRLÜK. DOTALL + ham/desen karşılaştırma
+  kapısı (K0b) eklendi; aynı körlük önceki turun "7 veren" sayısını da bir eksik
+  göstermiş (gerçek 8).
+  ⚠ İKİNCİ KÖRLÜK: yeni nöbet BOŞ AĞAÇTA yeşil yandı; `nobet_vakum_kapisi
+  --strict` mandalı kırdı. Taban YÜKSELTİLMEDİ, nöbet düzeltildi (K0a).
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;
