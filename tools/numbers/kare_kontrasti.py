@@ -98,7 +98,83 @@ def parlaklik(r, g, b):
     return 0.2126 * kanal(r) + 0.7152 * kanal(g) + 0.0722 * kanal(b)
 
 
+def tara(en, boy, kanal, pix, kutu_en=26, kutu_boy=13, esik=3.0):
+    """KARE TARAMASI — koordinat SORMADAN düşük kontrastlı METİN adayları.
+
+    Tek bölge sormak, nereye bakacağımı BİLDİĞİMİ varsayar. Bilmiyorum:
+    Pro sayfasındaki kusuru gözle buldum, ötekileri bulamam. Bu yüzden kare
+    küçük kutulara bölünür ve her kutu için sorulur:
+        · DOKUSU var mı?  (düz zemin ve düz kart ELENİR)
+        · mürekkep ORANI metin gibi mi? (%4–%45; kalın blok/ikon elenir)
+        · kontrast eşiğin ALTINDA mı?
+    ⚠ Bu bir KUSUR LİSTESİ DEĞİL bir BAKMA LİSTESİDİR: grafik çizgileri,
+      degrade kenarları ve süs desenleri de dokuludur ve metin değildir.
+      Liste GÖZLE ayıklanır — araç yeri söyler, hükmü ben veririm.
+    """
+    bulunan = []
+    for y in range(0, boy - kutu_boy, kutu_boy):
+        for x in range(0, en - kutu_en, kutu_en):
+            L = []
+            for yy in range(y, y + kutu_boy):
+                taban = yy * en * kanal
+                for xx in range(x, x + kutu_en):
+                    o = taban + xx * kanal
+                    L.append(parlaklik(pix[o], pix[o + 1], pix[o + 2]))
+            duz = sorted(L)
+            n = len(duz)
+            p02, p50, p98 = duz[int(n * 0.02)], duz[n // 2], duz[int(n * 0.98)]
+            if (p98 - p02) < 0.01:
+                continue                      # düz — zemin ya da dolu kart
+            murekkep = sum(1 for v in duz if v > p50 + (p98 - p50) * 0.4)
+            oran_murekkep = murekkep / n
+            if not (0.04 <= oran_murekkep <= 0.45):
+                continue                      # metin dokusu değil
+            # 🔴 İLK TARAMA 292 KUTU BASTI — GÜRÜLTÜ. Doku tek başına metni
+            #    AYIRT ETMEZ: grafik çizgisi, zemin deseni ve degrade de
+            #    dokuludur. Yanlış alarm üreten bir alet, insanı kırmızıya
+            #    BAKMAMAYA alıştırır ([[feedback_nobet_sadakati]]).
+            #    Metnin ayırt edici işareti DOKU değil FREKANSTIR: bir metin
+            #    satırında harfler orta seviyeyi satır boyunca DEFALARCA
+            #    keser; bir degrade ya da tek çizgi kesmez.
+            esik_orta = p50 + (p98 - p50) * 0.4
+            gecisler = []
+            for yy in range(kutu_boy):
+                sat = L[yy * kutu_en:(yy + 1) * kutu_en]
+                g = sum(1 for k in range(1, len(sat))
+                        if (sat[k] > esik_orta) != (sat[k - 1] > esik_orta))
+                gecisler.append(g)
+            gecisler.sort()
+            if gecisler[len(gecisler) // 2] < 4:
+                continue                      # metin frekansı yok
+            kontrast = (p98 + 0.05) / (p50 + 0.05)
+            if kontrast < esik:
+                bulunan.append((x, y, kontrast, oran_murekkep))
+    return bulunan
+
+
 def main() -> int:
+    if len(sys.argv) == 3 and sys.argv[2] == "--tara":
+        yol = Path(sys.argv[1])
+        en, boy, kanal, pix = png_oku(yol)
+        bulunan = tara(en, boy, kanal, pix)
+        print(f"ⓘ KARE TARAMASI — {yol.name} ({en}×{boy})")
+        print(f"   eşik 3.0 (WCAG İRİ metin) altında {len(bulunan)} kutu\n")
+        # komşu kutuları ŞERİT hâlinde topla — satır satır okunsun
+        bulunan.sort(key=lambda b: (b[1], b[0]))
+        satirlar = {}
+        for x, y, k, m in bulunan:
+            satirlar.setdefault(y, []).append((x, k))
+        for y in sorted(satirlar):
+            kutular = satirlar[y]
+            en_kotu = min(k for _, k in kutular)
+            print(f"   y={y:>4}  ({y / boy:.3f})  {len(kutular):>2} kutu  "
+                  f"en kötü {en_kotu:.2f}:1   x {min(x for x, _ in kutular)}–"
+                  f"{max(x for x, _ in kutular)}")
+        if not bulunan:
+            print("   ✅ eşiğin altında dokulu kutu YOK.")
+        print("\n   ⚠ BAKMA LİSTESİDİR, kusur listesi DEĞİL: grafik çizgisi,")
+        print("     degrade kenarı ve süs deseni de dokuludur. Göz ayıklar.")
+        return 0
     if len(sys.argv) != 6:
         print(__doc__)
         return 2

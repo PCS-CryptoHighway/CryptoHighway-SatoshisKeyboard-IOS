@@ -242,6 +242,16 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   bir OKUMA LİSTESİ** — kontrast zemine bağlı, zemin ancak KAREDE görünür.
   **328 nöbet kırmızı yok · BUILD SUCCEEDED.**
 
+- **🟡 AÇIK ÖLÇÜM BORCU — "SIMULATED" damgası** (indeks 21.236). `--tara` modu
+  Pro'da eşik altı 11 kutuyu grafiğin içinde topladı (Apple 3.1.5(a) filigranı).
+  Nokta ölçümü 2.68:1 dedi AMA **o sayı kirli**: bant turuncu fiyat çizgisiyle
+  çakışıyor, "mürekkep" filigranın değil ÇİZGİNİN olabilir.
+  **KOD DEĞİŞTİRİLMEDİ.** Kapanış yolu (ikisi de SOLO): (a) fiyat çizgisi
+  olmayan hâlde kare, (b) filigranı tek başına çizen önizleme karesi.
+  ⚠ Uyum BOŞLUĞU değil OKUNABİLİRLİK sorusu: simülasyon iddiasının iki açık
+  taşıyıcısı daha var (kart tepesindeki rozet + dipteki tam metin), ikisi de
+  karede okunuyor.
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;
