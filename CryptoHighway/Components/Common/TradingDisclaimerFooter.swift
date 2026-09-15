@@ -39,7 +39,12 @@ struct TradingDisclaimerFooter: View {
         if !disclaimerVM.tradingFooterText.isEmpty {
             Text(disclaimerVM.tradingFooterText)
                 .rdlYazi(.mantra)
-                .foregroundStyle(.colorTextDark.opacity(0.28))
+                // 🔴 UYARI OKUNMUYORSA UYARI DEĞİLDİR (2026-09-15 · 21.237)
+                //    Türetildi: α=0.28 → 2.47:1, WCAG'ın İRİ metin eşiği olan
+                //    3.0'ın bile altında. Bu satır "işlemler gerçek değildir"
+                //    diyen hukuki metin; sönük olması onu süse çevirir.
+                //    α=0.46 → 4.5 eşiği (kendi zemininde türetildi).
+                .foregroundStyle(.colorTextDark.opacity(0.46))
                 // ⚠ TEK SATIRA ZORLAMA KALDIRILDI: kare (`karne/probe/pro.png`)
                 //   metni "Price dat…" diye KIRPILMIŞ gösterdi. Yarısı görünmeyen
                 //   bir compliance cümlesi, olmayan bir cümledir — Reader'ın

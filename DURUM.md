@@ -252,6 +252,20 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   taşıyıcısı daha var (kart tepesindeki rozet + dipteki tam metin), ikisi de
   karede okunuyor.
 
+- **🔴 SİMÜLASYON BİLDİRİMİ EŞİĞİN ALTINDAYDI — ÜÇÜ DE** (indeks 21.237).
+  🔴 **21.236'daki bir cümlem YANLIŞTI ve düzeltildi**: "rozet ve dip uyarı açıkça
+  okunuyor" demiştim — GÖZLE iddia, ölçüm DEĞİL.
+  Ölçüm: filigran **1.23** · rozet **2.53** · dip uyarı **1.86** (eşik: normal
+  4.5 / iri 3.0). Üçü de altında.
+  UYGULANDI: rozet 0.45 → 0.58 (türetme: kapsül dolgusu zemini açıyor, rozetin
+  KABI kontrastını düşürüyormuş; yeni ~5.15:1) · dip uyarı 0.28 → 0.46 (4.62:1).
+  UYGULANMADI + gerekçesi KODUN YANINDA: filigran. 3.0 için α 4 KATINA çıkmalı;
+  o da grafiği okunmaz yapardı. ⇒ Filigran artık kayıtta TAŞIYICI değil DOKU.
+  ⚠ ARACIN SINIR NOTU DÜZELTİLDİ: "üst sınır" YANLIŞ — küçük metinde (8-10pt)
+  kare ölçümü kontrastı OLDUĞUNDAN DÜŞÜK gösterir (ALT sınır). Kanıt: rozet
+  karede 2.53, jetonlardan 3.42. ⇒ iri metinde KARE, küçük metinde TÜRETME.
+  **BUILD SUCCEEDED.**
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

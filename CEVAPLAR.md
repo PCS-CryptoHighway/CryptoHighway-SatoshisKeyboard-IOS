@@ -3,6 +3,50 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · "Bu oyun simülasyondur" yazısı görünmüyormuş
+
+Bir önceki notumda *"grafikteki damga sönük ama kartın tepesindeki rozet ve
+dipteki uyarı açıkça okunuyor"* demiştim. **Bunu gözle söyledim, ölçmedim.
+Yanlışmış.** Ölçtüm:
+
+| simülasyon bildirimini taşıyan şey | okunabilirlik |
+|---|---|
+| grafiğin üstündeki damga | **1.23** |
+| kartın tepesindeki rozet | **2.53** |
+| sayfanın dibindeki uyarı | **1.86** |
+
+Standart: normal yazı **4.5**, iri yazı **3.0**. **Üçü de altında.**
+
+Yani "şu yazı biraz sönük" meselesi değil: **oyunun simülasyon olduğunu
+söyleyen yazıların hiçbiri düzgün görünmüyordu.** Bu hem Apple incelemesi hem
+dürüstlük açısından ciddi.
+
+### İkisini düzelttim
+
+    kartın tepesindeki rozet    →  okunur (eşiğin üstünde)
+    dipteki uyarı               →  okunur (eşiğin üstünde)
+
+Rozetin kendi kapsülü ilginç bir tuzakmış: arkasındaki hafif dolgu zemini
+açtığı için **rozetin kabı, rozetin kendisini zorlaştırıyordu.**
+
+### Üçüncüsünü BİLEREK değiştirmedim — ve nedenini kodun yanına yazdım
+
+Grafiğin üstündeki büyük damgayı okunur yapmak için opaklığı **dört katına**
+çıkarmak gerekiyordu. O da şu demek: damga okunur olurken **altındaki fiyat
+grafiği okunmaz** olur. Sayfanın bilgi çekirdeği grafiktir.
+
+Onun yerine bildirimin **gerçek taşıyıcılarını** güçlendirdim. Ve kayda şunu
+yazdım: o damga artık bir **kanıt değil doku** sayılıyor — 1.23'lük bir şeyi
+kanıt diye göstermek sahte güvence olurdu.
+
+### Aletimin kendi notu da yanlışmış
+
+"Bu ölçüm bir üst sınırdır" diye yazmıştım. Değilmiş: **küçük yazıda tam
+tersi.** 8 puntoda hiçbir piksel tam güce ulaşmadığı için kare ölçümü
+kontrastı olduğundan **düşük** gösteriyor. Doğrusunu yazdım: iri yazıda
+kareye bak, küçük yazıda hesaba.
+
+
 ## 2026-09-15 · Pro sayfasına BAKTIM — ve bir satır okunmuyormuş
 
 Sen Pro sayfası için **"olmamış"** demiştin. O turdan beri sayfaya çok

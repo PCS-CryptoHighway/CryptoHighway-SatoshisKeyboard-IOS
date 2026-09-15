@@ -54,10 +54,18 @@ struct CoinValue: View {
                         .shadow(color: tickColor.opacity(0.38 * tickFlash), radius: normalize(6))
 
                     // Apple 3.1.5(a) — her simüle fiyat yüzeyi açıkça işaretli.
+                    // 🔴 AÇIKÇA İŞARETLİ OLMAK OKUNABİLİR OLMAKTIR (2026-09-15 · 21.237)
+                    //    Türetildi (zemin kareden + `colorTextDark`=#FFFFFF):
+                    //    kapsül dolgusu (%10 beyaz) zemini AÇIYOR, yani rozetin
+                    //    kendi kabı kontrastını DÜŞÜRÜYOR → α=0.45'te 3.42:1,
+                    //    8pt metin için gereken 4.5'in altında.
+                    //    ⚠ Karede 2.53:1 ölçülmüştü; 8pt'de hiçbir piksel tam
+                    //      güce ulaşmadığı için KARE ÖLÇÜMÜ küçük metinde
+                    //      gerçeğinden sönük çıkar. Karar TÜRETMEYE göre verildi.
                     Text("SIMULATED")
                         .font(.system(size: normalize(8), weight: .bold, design: .rounded))
                         .tracking(1)
-                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .foregroundStyle(.colorTextDark.opacity(0.58))
                         .padding(.horizontal, normalizeWidth(4))
                         .padding(.vertical, normalizeHeight(2))
                         .background(

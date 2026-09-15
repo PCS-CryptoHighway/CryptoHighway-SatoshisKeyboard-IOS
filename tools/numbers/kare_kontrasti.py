@@ -17,10 +17,18 @@ MÜREKKEP/KÂĞIT AYRIMI — iddia değil ÖLÇÜM:
   mürekkep= metin zeminden AÇIKSA 95. yüzdelik, KOYUYSA 5. yüzdelik
   Hangisi olduğu, medyanın iki uca uzaklığıyla belirlenir.
 
-⚠ SINIR, YAZILI: kenar yumuşatma (antialias) yüzünden ince bir metnin
-  "en açık pikseli" tam renk olmayabilir; bu ölçüm gerçek kontrastın bir
-  ÜST SINIRIDIR. Yani "4.5'in altında" demek GÜVENLİDİR; "üstünde" demek
-  dikkat ister.
+⚠ SINIR, YAZILI — VE İLK HÂLİ EKSİKTİ (2026-09-15 düzeltmesi):
+  Kenar yumuşatma iki yöne birden çalışır ve METNİN BOYUTUNA bağlıdır:
+    · İRİ metinde çoğu piksel TAM kaplıdır → ölçüm gerçeğe yakındır.
+    · KÜÇÜK metinde (8-10pt) neredeyse hiçbir piksel tam güce ulaşmaz →
+      ölçülen "mürekkep" gerçeğinden SÖNÜK çıkar ve kontrast OLDUĞUNDAN
+      DÜŞÜK görünür.
+  İlk sürüm yalnız birinci yönü yazıp "bu bir ÜST SINIRDIR" dedi; 8pt
+  'SIMULATED' rozeti karede 2.53:1 ölçüldü, jeton değerlerinden TÜRETİLİNCE
+  3.42:1 çıktı. Yani küçük metinde kare ölçümü bir ALT SINIRDIR.
+  ⇒ DOĞRU KULLANIM: iri metinde KAREYE, küçük metinde TÜRETMEYE bak
+    (zemin kareden ölçülür, tam güç renk varlık kataloğundan okunur);
+    ikisi ayrışıyorsa ayrışmanın kendisi bilgidir.
 
 Kullanım:
     python3 tools/numbers/kare_kontrasti.py <png> <x0> <y0> <x1> <y1>
