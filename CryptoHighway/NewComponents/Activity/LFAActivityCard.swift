@@ -74,7 +74,7 @@ struct LFAActivityCard: View {
                     .font(.system(size: normalize(16), weight: .semibold))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [lavender, purple],
+                            colors: [lavender, Color.brandPurple],
                             startPoint: .top,
                             endPoint: .bottom
                         )
@@ -170,7 +170,7 @@ struct LFAActivityCard: View {
             Circle()
                 .fill(
                     RadialGradient(
-                        colors: [purple.opacity(0.30), .clear],
+                        colors: [Color.brandPurple.opacity(0.30), .clear],
                         center: .center,
                         startRadius: 0,
                         endRadius: normalize(24)
@@ -182,7 +182,7 @@ struct LFAActivityCard: View {
                 .font(.system(size: normalize(20), weight: .semibold))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [lavender, purple],
+                        colors: [lavender, Color.brandPurple],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -245,7 +245,7 @@ struct LFAActivityCard: View {
             Capsule()
                 .fill(
                     LinearGradient(
-                        colors: [lavender, purple],
+                        colors: [lavender, Color.brandPurple],
                         startPoint: .leading,
                         endPoint: .trailing
                     )

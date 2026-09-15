@@ -98,9 +98,7 @@ struct ProView: View {
                 }
 
                     // 🔴 BEYAN SAYFANIN SONUNDA — READER KARARI (2026-09-15):
-                    //    *"kaldıramam dediğin şeyi SAYFANIN SONUNA yaz. neden
-                    //    fixed ekranın üstünde var ki. çerçeve gibi kımıldamıyor
-                    //    bile, kocaman kalın bir çerçeve gibi."* Pro için ayrıca:
+                    //    *"kaldıramam dediğin şeyi SAYFANIN SONUNA yaz."* +
                     //    *"beyan ve beyanın yazıldığı kutu KÜTÜK GİBİ duruyor."*
                     //    Metin silinmedi/zayıflamadı; yalnız YERİ değişti.
                     TradingDisclaimerFooter()

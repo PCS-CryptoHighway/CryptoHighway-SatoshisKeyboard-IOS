@@ -79,8 +79,6 @@ struct LFAEquipmentSection: View {
         let frameColor = badgeSlot?.frameColor ?? "808080"
         let isDisabled = onTap == nil
         let accent = Color.brandCyan   // authentic app rengi (Terminal/Pro tutarlı)
-        let bgStart = Color.deepNavy  // deep navy
-        let bgEnd = Color.bgDeepEnd    // lighter navy
 
         Button {
             if let onTap {
@@ -106,8 +104,8 @@ struct LFAEquipmentSection: View {
                         .fill(
                             LinearGradient(
                                 colors: [
-                                    accent.opacity(0.22),
-                                    accent.opacity(0.08),
+                                    Color.brandCyan.opacity(0.22),
+                                    Color.brandCyan.opacity(0.08),
                                 ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
@@ -175,7 +173,7 @@ struct LFAEquipmentSection: View {
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(
                         LinearGradient(
-                            colors: [bgStart.opacity(0.45), bgEnd.opacity(0.45)],
+                            colors: [Color.deepNavy.opacity(0.45), Color.bgDeepEnd.opacity(0.45)],
                             startPoint: .bottomLeading,
                             endPoint: .topTrailing
                         )
@@ -188,8 +186,8 @@ struct LFAEquipmentSection: View {
                     .stroke(
                         LinearGradient(
                             colors: [
-                                accent.opacity(0.4),
-                                accent.opacity(0.15),
+                                Color.brandCyan.opacity(0.4),
+                                Color.brandCyan.opacity(0.15),
                             ],
                             startPoint: .top,
                             endPoint: .bottom

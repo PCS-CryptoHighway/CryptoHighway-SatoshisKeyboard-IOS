@@ -189,16 +189,9 @@ struct ActivityView: View {
                     }
 
                     // 🔴 BEYAN SAYFANIN SONUNDA — READER KARARI (2026-09-15):
-                    //    *"Kaldıramam dediğin şeyi SAYFANIN SONUNA yaz. Neden
-                    //    fixed ekranın üstünde var ki? Çerçeve gibi, kımıldamıyor
-                    //    bile — kocaman kalın bir çerçeve gibi."*
-                    //
-                    // ⚠ `compliance_metin_guard` bunun tersini söylüyordu
-                    //   ("görünmeyen bir disclaimer, olmayan bir disclaimer'dır").
-                    //   Ama kapının KENDİ cümlesi de şunu yazıyor: *"iddia
-                    //   gerçekten değişiyorsa bu bir READER KARARIDIR,
-                    //   düzenleme değil."* İddia değişmedi — metin silinmedi,
-                    //   zayıflatılmadı, gizlenmedi; YERİ değişti.
+                    //    *"kaldıramam dediğin şeyi SAYFANIN SONUNA yaz."* +
+                    //    *"beyan ve beyanın yazıldığı kutu KÜTÜK GİBİ duruyor."*
+                    //    Metin silinmedi/zayıflamadı; yalnız YERİ değişti.
                     TradingDisclaimerFooter()
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(16))

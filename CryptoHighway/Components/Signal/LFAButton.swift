@@ -272,8 +272,8 @@ struct LFAButton: View {
                                     .fill(
                                         RadialGradient(
                                             colors: [
-                                                amber.opacity(0.55),
-                                                amber.opacity(0.15),
+                                                Color.brandAmber.opacity(0.55),
+                                                Color.brandAmber.opacity(0.15),
                                                 .clear
                                             ],
                                             center: .center,
@@ -364,8 +364,8 @@ struct LFAButton: View {
                                     .fill(
                                         RadialGradient(
                                             colors: [
-                                                purple.opacity(0.60),
-                                                purple.opacity(0.18),
+                                                Color.brandPurple.opacity(0.60),
+                                                Color.brandPurple.opacity(0.18),
                                                 .clear
                                             ],
                                             center: .center,

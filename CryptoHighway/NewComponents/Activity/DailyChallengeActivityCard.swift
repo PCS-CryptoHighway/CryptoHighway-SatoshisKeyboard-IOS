@@ -131,7 +131,7 @@ struct DailyChallengeActivityCard: View {
             Circle()
                 .fill(
                     RadialGradient(
-                        colors: [amber.opacity(0.30), .clear],
+                        colors: [Color.brandAmber.opacity(0.30), .clear],
                         center: .center,
                         startRadius: 0,
                         endRadius: normalize(24)
@@ -143,7 +143,7 @@ struct DailyChallengeActivityCard: View {
                 .font(.system(size: normalize(20), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [gold, Color.tierAncient],
+                        colors: [Color.brandGold, Color.tierAncient],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -221,7 +221,7 @@ struct DailyChallengeActivityCard: View {
             Capsule()
                 .fill(
                     LinearGradient(
-                        colors: [amber, gold],
+                        colors: [Color.brandAmber, Color.brandGold],
                         startPoint: .leading,
                         endPoint: .trailing
                     )

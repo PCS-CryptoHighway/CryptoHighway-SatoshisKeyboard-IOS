@@ -386,6 +386,14 @@ struct CryptoView: View {
                         // açmanın çekirdek yönergesi — tam görünmeli.
                         Color.clear.frame(height: normalizeHeight(44))
                     }
+
+                    // 🔴 BEYAN SAYFANIN SONUNDA — READER KARARI (2026-09-15):
+                    //    *"kaldıramam dediğin şeyi SAYFANIN SONUNA yaz."* +
+                    //    *"beyan ve beyanın yazıldığı kutu KÜTÜK GİBİ duruyor."*
+                    //    Metin silinmedi/zayıflamadı; yalnız YERİ değişti.
+                    TradingDisclaimerFooter()
+                        .padding(.top, normalizeHeight(8))
+                        .padding(.bottom, normalizeHeight(16))
                 }
                 // 2026-05-02 — Eski safeAreaInset(.bottom) LONG/SHORT bloğu
                 // kaldırıldı. Buton'lar ScrollView içinde TradingChart
@@ -563,16 +571,6 @@ struct CryptoView: View {
                         .presentationDragIndicator(.visible)
                         .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
                 }
-
-                    // 🔴 BEYAN SAYFANIN SONUNDA — READER KARARI (2026-09-15):
-                    //    *"kaldıramam dediğin şeyi SAYFANIN SONUNA yaz. neden
-                    //    fixed ekranın üstünde var ki. çerçeve gibi kımıldamıyor
-                    //    bile, kocaman kalın bir çerçeve gibi."* Pro için ayrıca:
-                    //    *"beyan ve beyanın yazıldığı kutu KÜTÜK GİBİ duruyor."*
-                    //    Metin silinmedi/zayıflamadı; yalnız YERİ değişti.
-                    TradingDisclaimerFooter()
-                        .padding(.top, normalizeHeight(8))
-                        .padding(.bottom, normalizeHeight(16))
             }  // ScrollViewReader
             .frame(maxHeight: .infinity)
 

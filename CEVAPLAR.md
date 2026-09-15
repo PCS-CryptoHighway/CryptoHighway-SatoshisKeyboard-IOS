@@ -3,6 +3,83 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · "olmamış" — Pro sayfası: kütük gitti, GÖKKUŞAĞI da gitti
+
+### ① Beyan artık sayfanın sonunda (Pro dahil, beş sayfanın beşinde)
+
+Activity'de düzelttiğim şey TEK ÇAĞRI YERİYDİ; aynı kusur beş sayfada
+yaşıyordu ve ilk betiğim Pro'da beyanı **kaydırılan içeriğin DIŞINA** koydu —
+bu yüzden hâlâ çerçeve gibi duruyordu. Sebep: `ScrollView { … } .sheet { … }`
+zincirinde süslü parantez sayarak "içeriğin sonu"nu bulmaya çalışmıştım ve o
+sayım modifier kapanışlarını da yutuyordu. Sınır artık desenle bulunuyor:
+*ScrollView'in kendi girintisinde bir `}` ve hemen ardından aynı girintide bir
+`.modifier`*. Beşi de kaydırılan içeriğin son çocuğu oldu.
+
+Metin silinmedi, zayıflatılmadı, gizlenmedi — yalnız YERİ değişti; kapıya
+Reader kararı olarak, tarihinle ve senin cümlenle kaydedildi (susturma değil,
+KAYIT: nöbet her koşuda adıyla basıyor).
+
+### ② Ve Pro'nun asıl bozuk yeri ölçümle adres verdi: AKSİYON ŞERİDİ
+
+Kare nöbeti (`kare_uyumu_guard`) Pro karesini bayrakladı ve şeridi adres olarak
+verdi: **y 586–627 · x 17–100 · 404 piksel** — ekranın en doygun nesnesi.
+
+Şüphem ikiye bölündü, ikisi de gerçek çıktı:
+
+**① Nöbet orada "HATA rengi" görüyordu ve öyle bir renk yoktu.** Gradyan yerel
+takma adlarla kuruluyordu (`[attackRed, actionCyan, reinforceGreen]`); nöbet
+takma adı okuyamaz, ara renkleri en yakın BAŞKA renge yazar. Yani araç
+"okuyamıyorum" demedi, "hata rengi var" dedi — ben de olmayan bir hatayı
+aramaya gittim. **Aracın körlüğü yanlış bir ADRES üretiyorsa artık şüphecilik
+değil yanlış tanıklıktır.** 16 gradyan · 6 dosya, hepsi rengini artık çizildiği
+yerde adıyla çağırıyor; bir daha doğmasın diye nöbeti yazıldı (`cizim_adi`,
+2 mutasyon kırmızı + 2 kontrol yeşil).
+
+**② Asıl kusur renk değil ANLAMDI.** Şeridin yorumu "kırmızı → cyan → yeşil"
+diyordu. Ölçtüm:
+
+    brandCyan  #2DD4A8   hue 162°
+    brandGreen #10B981   hue 160°
+
+**İki derece.** Yani gözde şerit "kırmızı → yeşil → yeşil"di: ortadaki
+**REALIZE** (pozisyonu KAPATMA) zone'u, sağdaki **LONG**'un rengini giyiyordu
+ve iki zone'un sınırı gözle bulunamıyordu. Bir ticaret kumandasında bu bir cila
+kusuru değil bir **yön yanlışı**: nötr eylem "al" gibi görünüyordu.
+
+Cevabı icat etmedim — oyunun kendisinde zaten vardı: Terminal yönü **tek seferde
+bir** gösterir (alırken yeşil, satarken kırmızı; ikisi aynı anda asla). Yön rengi
+şeridin değil EYLEMİN malı. Şerit şimdi:
+
+    zemin  →  oyunun kendi kart malzemesi + dövülmüş kenar (VIP'teki bizote)
+    yön    →  yalnız iki UÇTA, orta üçte bir tamamen nötr
+    sınır  →  saç teli çizgi: zone'ları artık RENK değil GEOMETRİ ayırıyor
+    yazı   →  SHORT kendi kırmızısını, LONG kendi yeşilini alt satırda taşıyor
+
+Dokunulmayanlar: üç zone'un genişliği, dokunma alanları, 44pt yüksekliği,
+puntolar, basış hissi, öğretici çapaları, erişilebilirlik etiketleri. Yeni
+animasyon/gesture/state YOK. 2026-05-04'te verilmiş "keskin renk kesişimi
+olmasın" kararı da duruyor — uçlar hâlâ yumuşak iniyor.
+
+**Mandal YÜKSELTİLMEDİ.** Kare nöbeti 5 ihlale çıkmıştı, tavanı 4'e geri çektim
+— bileşeni kanona çekerek, ölçüyü gevşeterek değil.
+
+### ③ Aynı turda kendi betiğim bir MÜHRÜ kırdı, nöbet yakaladı
+
+Takma adları temizleyen betiğim `CryptoMarketActivityCard`taki kullanılmayan bir
+altın bağını "ölü" diye sildi. O bağ 2026-08-22'de **mühürlüydü**: *"silinmez;
+kullanılırsa ratchet kırmızı yanar."* Altın yasası aynı turda "KAYIP ÇAPA" dedi.
+Geri kondu, mühür gerekçesiyle dosyaya yazıldı. Ders deftere geçti:
+**temizlik betiği mührü bilmez, mührü nöbet bilir.**
+
+Aynı dönüşüm bir şeyi daha yaptı: Günlük Görev kartındaki iki altın kullanımı
+(ikon gradyanı + ENTER tuşu) sayaçta GÖRÜNÜR oldu (0 → 2). Sınıflandırmaya
+dokunmadım — çünkü o iki kullanım, izin listesindeki kendi gerekçesinde zaten
+adıyla yazılıydı: hükmü veren göz onları görmüş, sayaç görememişti. Kör olan
+sayıyı düzelttim, hükmü değil.
+
+**Durum:** 322 nöbet, kırmızı yok. Derleme temiz, kare kanıtı alındı.
+
+
 ## 2026-09-11 · "anatomiyi geri al" + "hiçbir şey yok oyunda" — İKİSİ DE YAPILDI
 
 ### ① ANATOMİ GERİ ALINDI — oyunun ana ekranı eski canlı hâline döndü

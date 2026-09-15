@@ -1,0 +1,6 @@
+M0 (dokunulmamış ağaç)            çıkış 0   ✓ YESIL
+M1 · takma ad gradyana geri sokulur [C1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M2 · takma ad `colors:` listesinin içinde [C1] beklenen KIRMIZI gerçek KIRMIZI ✓
+KONTROL-1 · kanon adı açıkça yazılır (dürüst gradyan) [C1] beklenen YESIL   gerçek YESIL   ✓
+KONTROL-2 · takma ad bildirilir ama gradyanda KULLANILMAZ [C1] beklenen YESIL   gerçek YESIL   ✓
+GERİ ALINDI                       çıkış 0   ✓ YESIL

@@ -6,9 +6,55 @@
 //  ile aynı geometrik ebat (14pt vertical padding, 12pt corner radius), tek
 //  fark: 3 zone'a bölünmüş tap area (LFAButton multi-zone pattern).
 //
-//  Sol  — A   (Attack / Short) → red bg
-//  Mid  — Action (Harvest)     → cyan bg
-//  Sağ  — R   (Reinforce / Long) → green bg
+//  Sol  — A      (Attack / Short)
+//  Orta — Action (Realize)
+//  Sağ  — R      (Reinforce / Long)
+//
+// ═══════════════════════════════════════════════════════════════════════════
+// 🔴 ŞERİT BİR GÖKKUŞAĞIYDI VE ORTA ZONE'UN RENGİ KENDİSİNİN DEĞİLDİ
+//    (2026-09-15 · `kare_uyumu_guard` `pro` karesini bayrakladı)
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// Reader, Pro sayfası için: *"renkler uymuyor, geometri uymuyor, butonlar
+// görsel deneyim hâlâ bozuk."* Kare ölçümü bu şeridi ADRES olarak verdi:
+// y 586–627 · x 17–100 · 404 piksel — ekranın en doygun nesnesi, ve nöbet
+// onu `statusAlarm` (HATA rengi) diye okudu.
+//
+// ⚠ ÖLÇÜM ŞÜPHEMİ İKİYE BÖLDÜ — ikisi de gerçek çıktı:
+//
+//   ① `statusAlarm` bir SIZINTI DEĞİLDİ. Gradyan YEREL TAKMA ADLARLA
+//      kuruluyordu (`[attackRed, actionCyan, reinforceGreen]`); nöbetin çift
+//      çözücüsü takma adı göremez, ara renkler en yakın BAŞKA token'a
+//      yazılır. Kod, çizdiği rengin adını çizdiği yerde söylemiyordu.
+//      ⇒ Takma adlar kaldırıldı; token'lar çizim yerinde, adlarıyla duruyor.
+//
+//   ② ASIL KUSUR RENK DEĞİL ANLAMDI. Hex'ler ölçüldü:
+//            brandCyan  #2DD4A8   hue 162°
+//            brandGreen #10B981   hue 160°
+//      **İki derece.** Yani "kırmızı → cyan → yeşil" diye YAZILAN şerit
+//      gözde "kırmızı → yeşil → yeşil"di: ORTA ZONE (REALIZE — pozisyonu
+//      KAPATMA) sağdaki LONG'un rengini giyiyordu. Bir ticaret kumandasında
+//      bu bir cila kusuru değil bir YÖN YANLIŞIDIR: nötr eylem "al" gibi
+//      görünüyor, ve iki zone'un sınırı gözle bulunamıyordu.
+//
+// ⇒ OYUNUN KENDİ CEVABI ZATEN VARDI, ÖLÇÜLDÜ VE ALINDI — icat yok:
+//   `TerminalActionPanel` yönü **TEK SEFERDE BİR** gösterir
+//   (`vm.isBuyMode ? .brandGreen : .brandRed`). Yön rengi ŞERİDİN değil
+//   EYLEMİN malıdır. Burada da öyle oldu:
+//     · zemin = `kartZemini` + dövülmüş bizote (`cardStyle` kanonik kabuk)
+//     · yön   = yalnız İKİ UÇTA yıkama; orta üçte bir NÖTR
+//     · sınır = `accentBorder()` saç teli — zone'ları RENK değil GEOMETRİ
+//               ayırır (Reader: *"geometrik inşa edilmiş anatomik nizam"*)
+//     · yazı  = alt satır kendi yönünün token'ını taşır (Terminal grameri)
+//
+// ⚠ 2026-05-04 KARARI DURUYOR: *"3 solid block yan yana keskin renk kesişimi
+//   yaratıyordu"* — bu yüzden uçlar hâlâ YUMUŞAK iner, bloklara dönülmedi.
+//
+// ⚠ GEOMETRİ SÖZLEŞMESİNE DOKUNULMADI: HStack spacing 0 · zone genişlikleri
+//   `maxWidth: .infinity` · dikey padding 8 · yarıçap 12 · 44pt · punto ·
+//   `LFAPressStyle` · `hapticFeedback()` · coachmark çapaları · a11y
+//   etiketleri — hepsi aynı. Yeni state/gesture/animasyon YOK. Saç telleri
+//   ARKA PLANDA çizilir, HStack'e üye GİRMEZ: tap bölgeleri değişmez.
 //
 
 import SwiftUI
@@ -18,35 +64,66 @@ struct ProActionPanel: View {
     var onAction: () -> Void
     var onReinforce: () -> Void
 
-    // Maximinimalist semantic tokens (Color.swift):
-    //   .brandRed   = Short / Sell / loss
-    //   .brandCyan  = Brand accent / Harvest
-    //   .brandGreen = Long / Buy / profit
-    private let attackRed = Color.brandRed
-    private let actionCyan = Color.brandCyan
-    private let reinforceGreen = Color.brandGreen
-
     var body: some View {
-        // 2026-05-04 — 3 solid block (red / cyan / green) yan yana keskin
-        // renk kesişimi yaratıyordu. Tek LinearGradient (red → cyan → green)
-        // arka plana koyulup butonlar transparent yapıldı → renkler akıcı
-        // geçer, 3 zone tap area aynen çalışır.
         HStack(spacing: 0) {
-            zoneButton(label: "A", sub: "pro.zone.short", a11y: "pro.zone.short.a11y", action: onAttack)
+            zoneButton(label: "A", sub: "pro.zone.short", a11y: "pro.zone.short.a11y",
+                       yon: .brandRed, action: onAttack)
                 .coachmarkAnchor("pro.attack")
-            zoneButton(label: "Action", sub: "pro.zone.realize", a11y: "pro.zone.realize.a11y", action: onAction)
+            zoneButton(label: "Action", sub: "pro.zone.realize", a11y: "pro.zone.realize.a11y",
+                       yon: nil, action: onAction)
                 .coachmarkAnchor("pro.action")
-            zoneButton(label: "R", sub: "pro.zone.long", a11y: "pro.zone.long.a11y", action: onReinforce)
+            zoneButton(label: "R", sub: "pro.zone.long", a11y: "pro.zone.long.a11y",
+                       yon: .brandGreen, action: onReinforce)
                 .coachmarkAnchor("pro.reinforce")
         }
-        .background(
-            LinearGradient(
-                colors: [attackRed, actionCyan, reinforceGreen],
-                startPoint: .leading,
-                endPoint: .trailing
+        .background(yonYikamasi)
+        // `cardStyle()` varsayılan yarıçapı zaten 12 — açıkça yazmak kap
+        // dilinin alfabesine ÖLÇEKLENMEMİŞ bir harf daha eklerdi
+        // (`kap_dili_guard` K3 bunu aynı turda yakaladı). Varsayılan
+        // kullanılınca yarıçap TEK yerde yaşar: kanonda.
+        .cardStyle()
+    }
+
+    /// İKİ UÇ YÖNÜ SÖYLER, ORTA SUSAR. Orta üçte bir tamamen `.clear` —
+    /// yani REALIZE zemininde hiçbir yön rengi YOK. Uçlar `.clear`e
+    /// yumuşayarak iner (2026-05-04: keskin kesişim yasak).
+    private var yonYikamasi: some View {
+        RoundedRectangle(cornerRadius: 12)
+            .fill(
+                LinearGradient(
+                    stops: [
+                        .init(color: Color.brandRed.opacity(0.26), location: 0.00),
+                        .init(color: Color.brandRed.opacity(0.09), location: 0.19),
+                        .init(color: .clear, location: 0.33),
+                        .init(color: .clear, location: 0.67),
+                        .init(color: Color.brandGreen.opacity(0.09), location: 0.81),
+                        .init(color: Color.brandGreen.opacity(0.26), location: 1.00),
+                    ],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
             )
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+            .overlay(zoneSaclari)
+    }
+
+    /// Zone sınırı artık bir RENK SIÇRAMASI değil bir ÇİZGİ. Oyunun kendi
+    /// saç teli malzemesi (`accentBorder()` = 0.18) — `hairlineDivider` ile
+    /// aynı dil, yalnız yönü dikey.
+    private var zoneSaclari: some View {
+        HStack(spacing: 0) {
+            Spacer(minLength: 0)
+            sacTeli
+            Spacer(minLength: 0)
+            sacTeli
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, normalizeHeight(8))
+    }
+
+    private var sacTeli: some View {
+        Rectangle()
+            .fill(Color.colorTextDark.accentBorder())
+            .frame(width: 0.5)
     }
 
     /// K3 (Adım 3) — KALICI MİKRO-ETİKET: "A" artık yalnız bir harf değil,
@@ -56,11 +133,16 @@ struct ProActionPanel: View {
     /// paritesi): eski 16pt + 2×14pt padding = 44pt; yeni 14pt + 1 + 9pt alt
     /// satır + 2×10pt = 44pt. Tamamen statik — yeni state/gesture/animasyon
     /// YOK; hit bölgeleri ve coachmark anchor'ları aynen.
+    ///
+    /// `yon`: bu zone bir YÖN mü taşıyor? SHORT → `brandRed`, LONG →
+    /// `brandGreen`, REALIZE → `nil` (nötr). Yön rengi yalnız ALT SATIRDA
+    /// yaşar — dolguda değil; Terminal'in grameri bu.
     @ViewBuilder
     private func zoneButton(
         label: String,
         sub: String,
         a11y: String,
+        yon: Color?,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: {
@@ -70,10 +152,10 @@ struct ProActionPanel: View {
             VStack(spacing: normalizeHeight(0)) {
                 Text(label)
                     .font(.inter(14, weight: .semibold))
-                    .foregroundStyle(Color.inkOnAccent)
+                    .foregroundStyle(Color.colorTextDark)
                 Text(LocalizedStringKey(sub))
                     .rdlYazi(.satir)
-                    .foregroundStyle(Color.inkOnAccent.opacity(0.62))
+                    .foregroundStyle(yon ?? Color.colorTextMutedDark)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(8))

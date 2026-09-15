@@ -1,4 +1,4 @@
-# DURUM.md — save point (canlı iOS · son güncelleme: 2026-09-03)
+# DURUM.md — save point (canlı iOS · son güncelleme: 2026-09-15)
 
 > **Yeni oturum buradan devam eder.** Bu dosyayı oku, `AKTİF GÖREV`in altındaki
 > `SONRAKİ ADIM`ı al ve yürüt — soru sorma, plan yapma, başla. Adım bitince bu
@@ -12,7 +12,52 @@
 
 ---
 
-## AKTİF GÖREV — İLK DALGA ① F25 · GERÇEK REKABET (iOS yarısı)
+## AKTİF GÖREV — GÖRSEL AUTHENTICITY (Reader'ın duran talimatı)
+
+Reader'ın cümlesi: *"renkler uymuyor geometri uymuyor butonlar görsel deneyim
+hâlâ bozuk"* · *"ben GÖRSELDEN bahsediyorum, yazılardan ya da işlevden değil"* ·
+*"VIP'te her hangi ne içerikse İNŞAAT OLARAK GEOMETRİK İNŞA EDİLMİŞ ANATOMİK
+NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
+
+### BU TURDA İNEN (2026-09-15)
+
+- **Beyan sayfa sonunda — beş çağrı yerinin beşi.** Activity'de düzeltilen tek
+  yer SINIFA yayıldı; Pro'da beyan `ScrollView`in DIŞINA düşmüştü (parantez
+  sayımı modifier kapanışlarını yutuyordu), sınır artık desenle bulunuyor.
+  Reader kararı `compliance_metin_guard`a tarihi+cümlesiyle KAYDEDİLDİ (susturma
+  değil: her koşuda adıyla basılıyor).
+- **Pro aksiyon şeridi kanona çekildi** (indeks 21.213). Ölçüm: `brandCyan` 162°
+  ↔ `brandGreen` 160° — iki derece; "kırmızı→cyan→yeşil" gözde
+  "kırmızı→yeşil→yeşil"di ve REALIZE zone'u LONG'un rengini giyiyordu. Yön artık
+  EYLEMİN malı (Terminal grameri), sınırı GEOMETRİ çiziyor. `kare_uyumu_guard`
+  5 → 4: **mandal yükseltilmedi, bileşen kanona çekildi.**
+- **`cizim_adi_guard` doğdu** (indeks 21.212). `kare_uyumu_guard`ın yazılı kör
+  noktası ölçüldü: takma adla kurulmuş gradyanı okuyamayınca "okuyamıyorum"
+  demiyor, EN YAKIN BAŞKA token'ı basıyordu (`pro` karesinde olmayan bir HATA
+  rengi). 16 gradyan · 6 dosya çizim yerinde adlandırıldı; yasa + vakum + 2
+  mutasyon (kırmızı) + 2 kontrol (yeşil).
+- **Mühür dersi** (indeks 21.214). Temizlik betiğim MÜHÜRLÜ bir ölü bağı sildi,
+  `altin_yasasi_guard` "KAYIP ÇAPA" diye yakaladı; geri kondu. Aynı dönüşüm
+  Günlük Görev kartındaki iki altın kullanımını sayaçta GÖRÜNÜR yaptı
+  (0,0,1 → 0,2,1) — sınıflandırma değişmedi, çünkü çapanın kendi gerekçesi o iki
+  kullanımı zaten adıyla yazıyordu.
+
+Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme temiz ·
+`karne/probe/pro.png` + `pro-alt.png` yeniden alındı.
+
+### SONRAKİ ADIM
+
+1. **Üst navigatör VIP gibi kaysın** — Reader'ın üçüncü talimatının kalan yarısı
+   (`toolbarTitleDisplayMode` · `toolbarBackground` · `contentMargins`).
+2. **Hiç açılmamış 20 platform standardı** — `scrollTransition` · `visualEffect` ·
+   `navigationTransition(.zoom)` + `matchedTransitionSource` (anatomi spec'i
+   "EV → ODA kart büyüyerek" diyor, ikisi de birer kez kullanılmış).
+3. Mandallı borçlar: 383 ham animasyon · 41 süre · 22 çıplak metin tuşu ·
+   140 kart malzemesi · 12 kademe-rengi metin yüzeyi.
+
+---
+
+## PARK — İLK DALGA ① F25 · GERÇEK REKABET (iOS yarısı)
 
 Reader'ın cümlesi: *"leaderboards çalışmıyor, insanlar gerçek rekabet haline giremiyor,
 saliselik güncellenmesi ve gerçekten çalışması gerekiyor, üstelik ödülleri de gelmiyor,

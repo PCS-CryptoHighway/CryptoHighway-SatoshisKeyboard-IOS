@@ -25,10 +25,19 @@ struct CryptoMarketActivityCard: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
 
     private let cyan  = Color.brandCyan
-    private let blue  = Color.brandBlue
     private let amber = Color.brandAmber
-    private let gold  = Color.brandGold
     private let dark  = Color.inkOnAccent
+
+    // 🔴 MÜHÜRLÜ ÖLÜ BAĞ — SİLİNMEZ (altin_yasasi_allow.txt: OLU-YUZEY,
+    //    2026-08-22). Bildirilmiş ama dosyada HİÇ referans edilmiyor;
+    //    mühür şunu der: *"silinmez; kullanılırsa ratchet kırmızı yanar ve
+    //    sınıflandırma istenir."*
+    //
+    // ⚠ 2026-09-15: takma adları çizim yerinde adlandırırken betiğim bu
+    //   satırı "kullanılmayan bildirim" diye SÖKTÜ ve `altin_yasasi_guard`
+    //   aynı turda "KAYIP ÇAPA" diye yakaladı. Bir temizlik betiği MÜHRÜ
+    //   bilmez; mührü nöbet bilir. Geri kondu.
+    private let gold  = Color.brandGold
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
@@ -107,7 +116,7 @@ struct CryptoMarketActivityCard: View {
             Circle()
                 .fill(
                     RadialGradient(
-                        colors: [cyan.opacity(0.30), .clear],
+                        colors: [Color.brandCyan.opacity(0.30), .clear],
                         center: .center,
                         startRadius: 0,
                         endRadius: normalize(24)
@@ -119,7 +128,7 @@ struct CryptoMarketActivityCard: View {
                 .font(.system(size: normalize(20), weight: .semibold))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [cyan, blue],
+                        colors: [Color.brandCyan, Color.brandBlue],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -198,7 +207,7 @@ struct CryptoMarketActivityCard: View {
             Capsule()
                 .fill(
                     LinearGradient(
-                        colors: [cyan, blue],
+                        colors: [Color.brandCyan, Color.brandBlue],
                         startPoint: .leading,
                         endPoint: .trailing
                     )

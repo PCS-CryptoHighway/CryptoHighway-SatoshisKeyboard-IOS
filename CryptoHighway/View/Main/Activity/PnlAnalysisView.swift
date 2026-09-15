@@ -143,6 +143,14 @@ struct PnlAnalysisView: View {
                 }
 
                 Spacer()
+
+                    // 🔴 BEYAN SAYFANIN SONUNDA — READER KARARI (2026-09-15):
+                    //    *"kaldıramam dediğin şeyi SAYFANIN SONUNA yaz."* +
+                    //    *"beyan ve beyanın yazıldığı kutu KÜTÜK GİBİ duruyor."*
+                    //    Metin silinmedi/zayıflamadı; yalnız YERİ değişti.
+                    TradingDisclaimerFooter()
+                        .padding(.top, normalizeHeight(8))
+                        .padding(.bottom, normalizeHeight(16))
             }
             // Authenticity D1 (yasa 3,4) — ölü 'Share' CTA'sı tamamen kaldırıldı:
             // action'ı boştu, ekranın en belirgin butonu ölü pikseldi
@@ -151,16 +159,6 @@ struct PnlAnalysisView: View {
             .onAppear {
                 pnlStatsVM.getPnlAnalysis()
             }
-
-                    // 🔴 BEYAN SAYFANIN SONUNDA — READER KARARI (2026-09-15):
-                    //    *"kaldıramam dediğin şeyi SAYFANIN SONUNA yaz. neden
-                    //    fixed ekranın üstünde var ki. çerçeve gibi kımıldamıyor
-                    //    bile, kocaman kalın bir çerçeve gibi."* Pro için ayrıca:
-                    //    *"beyan ve beyanın yazıldığı kutu KÜTÜK GİBİ duruyor."*
-                    //    Metin silinmedi/zayıflamadı; yalnız YERİ değişti.
-                    TradingDisclaimerFooter()
-                        .padding(.top, normalizeHeight(8))
-                        .padding(.bottom, normalizeHeight(16))
             }
 
         }
