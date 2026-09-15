@@ -3,6 +3,44 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · 🔴 SENDE TEK SATIRLIK BİR İŞ VAR — GitHub'a gönderemiyorum
+
+**Kapılar açık, kod sağlam, engel AĞDA.**
+
+Bugün dört ayrı arıza çıktı ve hepsi ayrı konuya benziyordu. Tek tek
+teşhis yazmak yerine ortak kök aradım ve buldum: **dördü de aynı arıza.**
+Bu makinenin isim çözümleme katmanı benim süreçlerime kapalı.
+
+Kanıtı böyle ayırdım:
+
+    grup adı çözülüyor      gid=20(staff)        ✅
+    kullanıcı adı ÇÖZÜLMÜYOR uid=501 (adsız)     🔴
+    ham DNS çalışıyor       nslookup github.com  ✅
+    sistem çözümleyicisi    git → "host bulunamadı" 🔴
+
+SSH bağlanabilmek için kullanıcı adına ihtiyaç duyar; bulamayınca
+"No user exists for uid 501" der. Metal'in Apple sunucusuna ulaşamaması da
+**aynı sebep** — ayrı bir sorun değilmiş. O yüzden 8 denemelik bekleme
+döngüsünü durdurdum: boşuna koşacaktı ve "denedim" demek ölçüm değildir.
+
+### Nöbetler ne diyor
+
+    331 nöbet · KIRMIZI YOK
+    telefon borcu YOK — telefonda build 389
+    build_borcu_guard ✅
+
+Yani kapı beni durdurmuyor, ağ durduruyor. `--no-verify` konu dışı.
+
+### Yapman gereken (tek satır)
+
+    ! git -C ~/Documents/CryptoHighwayIOS push origin HEAD
+
+**6 commit** gitmeyi bekliyor — hepsi yerelde güvende:
+harita · iki ayna (934 hüküm + 134 hafıza notu) · yetim defterler arşivi ·
+cihaz tespiti düzeltmesi · defter güncellemeleri.
+
+Alternatif: Mac'i yeniden başlatmak da düzeltir; o zaman ben gönderirim.
+
 ## 2026-09-15 · TAM LİSTE + "hepsini aynı yere koysam çöker mi?"
 
 Tam liste **`HARITA.md`**e yazıldı (depo kökünde, tek sayfa, her satır sayılmış).
