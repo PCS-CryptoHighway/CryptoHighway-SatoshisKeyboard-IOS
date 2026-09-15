@@ -21,6 +21,34 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🗺 BİLGİ HARİTASI ÇIKARILDI + iki yedeksizlik kapatıldı** (hüküm 21.246).
+  Reader: *"hepsi aynı klasörde mi? ilk günden bu güne dağınık mı?"*
+  Ölçüm: bilgi **beş adreste** ve **yapı tutarlı** (her adreste aynı dört motor
+  dosyası) — dağınıklık YOK. Ama koruma delikliydi:
+  · `~/.claude/plans` bir depoydu ama **19 gündür kayıt sessizce düşüyordu**
+    (yazar kimliği tanımsız) — `defter-hukumleri.jsonl` **931 hüküm** dahil
+    27 dosya hiç girmemişti. Kimlik yazıldı, 140 dosya sürümde (`fb271ca`).
+  · `CryptoHighwayIOS-gorsel/` ve `CryptoHighwayRaporlari/` **hiç depo değildi**;
+    içlerinde canlı defterde OLMAYAN **43 kurucu hüküm başlığı** (Tur K1…K37 ·
+    YASAKLAR · DOKUNULMAZLAR) + altı kanıt karesi vardı. 52 bilgi dosyası
+    `Arsiv/2026-08-yetim-defterler/` altına alındı; kod kopyalanmadı; kaynak
+    klasörler **silinmedi** (21.137).
+  🔴 **AÇIK:** `~/.claude/plans`in **uzak sunucusu yok** — bugünkü kayıt
+  yanlışlıkla silmeye karşı korur, **disk arızasına karşı korumaz**. Bunu
+  kapatan tek şey Reader'ın açacağı özel bir depo (~44 MB).
+  🟡 **KARAR SENDE:** 43 kurucu hüküm canlı deftere birleştirilsin mi
+  (A) yoksa arşivde mi kalsın (B — bugün uygulanan)? `Arsiv/…/OKU-BENI.md`.
+
+- **Cihaz tespiti düzeldi** (hüküm 21.245). `device-deploy.sh` telefonun
+  **identifier**'ını `devicectl`in metin tablosunda arıyordu; o tablo
+  **udid** basar. ⇒ Telefon BAĞLIYKEN "Cihaz LİSTEDE YOK" dendi ve teslim hiç
+  koşmadı. Tespit artık JSON alanından (`identifier` VEYA `udid`), durum
+  `tunnelState`ten. Doğrulandı: `connected`.
+  🔴 **YENİ ENGEL:** Xcode 27 güncellemesi **Metal araç zincirini** kaldırmış;
+  oyunun gölgelendiricisi (`LivingGlass.metal`) onsuz derlenmiyor →
+  `xcodebuild -downloadComponent MetalToolchain` koşuyor. Bitince teslim
+  yeniden denenir ve `build_borcu_guard` açılır.
+
 - **Beyan sayfa sonunda — beş çağrı yerinin beşi.** Activity'de düzeltilen tek
   yer SINIFA yayıldı; Pro'da beyan `ScrollView`in DIŞINA düşmüştü (parantez
   sayımı modifier kapanışlarını yutuyordu), sınır artık desenle bulunuyor.
