@@ -354,6 +354,29 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   (benzersizlik kapısı çalıştı), çapa bölüme özgü hâle getirildi.
   **BUILD SUCCEEDED · 331 nöbet kırmızı yok.**
 
+- **🔴 KASMA ÖLÇÜLDÜ — BACKEND AKLANDI, ADRES TERMINAL** (21.243 · READER SORDU).
+  YENİ ALET `scripts/perf-tarihce.ts|.sh` (salt okur): tabanı yargılayan ve yeri
+  söyleyen aletler vardı, **ZAMANI söyleyen yoktu**.
+  TARİHÇE: son YEŞİL gün **1 Eylül** (118 fps · 0,9 ms); 31 Ağu da yeşil
+  (116 · 3,4 · 549 örnek). 10 Eyl 110·14,0 · 11 Eyl 101·5,3 · 13 Eyl 95·5,7.
+  ADRES: hitch'in **%78'i `tab.main_diger`** (Terminal · İSİMSİZ), **%2,2'si
+  `tab.main_fiyat`** ⇒ **CANLI FİYAT AKLANDI, backend sebep DEĞİL.**
+  KARE YÜKÜ: Terminal ağacı 59 `@EnvironmentObject` · 7 `repeatForever` ·
+  2 `TimelineView(.animation)` · 1 `Canvas`. En ağır kalem
+  `FocusChamberEnvironment` — **BEŞ ekranda** monte (Terminal ×2 · Activity ·
+  Dōjō · LFAPlay), Terminal'e 25 Ağu'da indi; 11 Eyl'de iki kare katmanı daha.
+  ⚠ TEK COMMIT SUÇLANAMAZ: aynı build 272, 29 Ağu'da 96 fps / 31 Ağu'da 116 fps
+  ⇒ varyansın büyüğü OTURUM (süre · ısı · ekran).
+  ⚠ KOD ÖZENSİZ DEĞİL: katman ambientOn+ReduceMotion+LowPower+maxFPS kapılı,
+  cam 30 fps sınırlı, iş GPU'da. Kusur ihmal değil **BİRİKİM**.
+  🔴 KENDİ ÖLÇÜMÜM ÜÇ YERDEN YANLIŞTI (ilk tablo 4-10 kat şişikti): `dbg`
+  okunmadı (Debug karıştı) · `faz` okunmadı (açılış ısınması karıştı) ·
+  `hitchMsPerSec` eşik sanıldı (o EN KÖTÜ 0,5 sn penceresi; eşik `hitchOrt`a
+  uygulanır — FPSCounterHUD:395-397). Üçü de düzeltildi.
+  **AÇIK BORÇ:** hitch'in %78'i hâlâ İSİMSİZ. `YayinIzi` damgası 13 Eyl'de
+  eklendi ama sonrasında Release örneği DÜŞMEDİ. Kapanış: HUD açık tek oturum
+  (Reader'a ölçüm görevi YOK — yalnız oynaması yeter).
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

@@ -3,6 +3,77 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · "Neden kasıyor, eskiden kasmıyordu?" — ölçtüm
+
+Haklısın, gerçek. Ve tarihini çıkardım.
+
+### Son iyi gün: 1 Eylül
+
+    31 Ağustos   116 fps · 3,4 ms    ✅   (549 ölçüm — sağlam)
+     1 Eylül     118 fps · 0,9 ms    ✅
+    10 Eylül     110 fps · 14,0      ✗
+    11 Eylül     101 fps ·  5,3      ✗
+    13 Eylül      95 fps ·  5,7      ✗
+
+Hedef: 110 fps üstü **ve** takılma 5'in altı. **1 Eylül'den beri hiçbir gün
+ikisini birden geçmedi.**
+
+### Backend DEĞİL — bunu tahmin etmedim, ölçtüm
+
+Takılmanın nerede olduğunu telefon zaten gönderiyormuş, kimse okumuyormuş:
+
+    Terminal (isimsiz)   %78
+    Terminal (genel)     %20
+    CANLI FİYAT          %2      ← senin şüphelendiğin yer
+
+**Canlı fiyat akışı takılmanın yalnız %2'si.** Sunucu tarafı aklandı.
+
+### O hâlde ne?
+
+SwiftUI tarafı, ve adres **Terminal**. Terminal ağacında:
+
+    59  ortak nesneye abonelik   ← her yayında ağacın büyük kısmı yeniden kurulur
+     7  süresiz animasyon
+     2  her kare çizen katman
+     1  CPU çizimi
+
+En ağır tek kalem: **"yaşayan dünya" katmanı** (nefes + parçacık + şimşek +
+cam). Ve o katman **beş ekranda birden** duruyor: Terminal'de iki kez,
+Activity, Dōjō ve LFA'da.
+
+Terminal'e **25 Ağustos**'ta inmiş. **11 Eylül**'de iki kare katmanı daha
+inmiş — fps'in 101'e düştüğü gün.
+
+### Ama "şu commit bozdu" DEMİYORUM
+
+Çünkü ölçüm bunu desteklemiyor: **aynı build** 29 Ağustos'ta 96 fps, 31
+Ağustos'ta 116 fps ölçmüş. Yani değişkenliğin büyük kısmı koddan değil
+**oturumdan** geliyor (ne kadar oynandı, telefon ne kadar ısındı, hangi
+ekran). Eğilim gerçek; tek bir suçlu yok.
+
+### Ve kod özensiz değil
+
+O ağır katman efekt ayarına, "hareketi azalt"a, düşük güç moduna ve kare
+sınırına **hepsine birden** uyuyor. Cam katmanı 30 kareye sınırlı, iş ekran
+kartında. **Kusur bir ihmal değil BİRİKİM:** her parçası düzgün olan bir
+yaşayan dünya, beş ekranda aynı anda duruyor.
+
+### Kendi ölçümüm üç yerden yanlıştı — düzelttim
+
+İlk tablom 4-10 kat şişikti: test derlemelerini elemedim, açılış ısınmasını
+elemedim, ve **yanlış sütunu** okudum (telefon iki ayrı takılma sayısı
+gönderiyor; eşik olanı değil, en kötü yarım saniyeyi okumuşum). Üçünü de
+düzelttim; yukarıdaki sayılar düzeltilmiş hâli.
+
+### Açık kalan tek şey
+
+Takılmanın **%78'i hâlâ isimsiz** bir kovada — telefon "Terminal'de oldu"
+diyor ama "neyin yüzünden" diyemiyor. O ismi verecek damga 13 Eylül'de
+eklendi ama ondan sonra **hiç örnek düşmemiş**. Kapanması için tek gereken:
+HUD açık bir oyun oturumu. Sana ölçüm görevi vermiyorum — sen sadece
+oynayacaksın, örnekler kendiliğinden düşüyor.
+
+
 ## 2026-09-15 · Aynı kusurdan DÖRT tane daha vardı — Profil sayfasında
 
 Sinyal'i düzelttikten sonra tek nüshayla yetinmedim: **sınıfı taradım.**
