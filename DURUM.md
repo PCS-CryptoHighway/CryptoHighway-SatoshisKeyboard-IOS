@@ -21,6 +21,17 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🟢 OYUN APP STORE'DA — "henüz görünmüyor" cümlem en yavaş kapıdan okunmuştu**
+  (21.263). Reader: *"onaylanmış bir şeyi ben appstore'a neden koyamıyorum?"*
+  Koymasına gerek yoktu — 16:48'de koymuştu. Dört kapı ayrı ölçüldü (18:11–18:17):
+  sayfa TR+ABD HTTP 200 · paket adıyla sorgu TR 1 · ABD 1 (Free, 1.2) · adla
+  arama TR bulur / ABD henüz bulmaz · numarayla sorgu ikisinde de hâlâ 0. ASC tam
+  döküm (yalnız GET, çıkış 0): 1.2 `READY_FOR_SALE` · `downloadable` · aşamalı
+  yayın yok · 175 ülkede yayın tarihi bugün · ileri tarih 0 · "removed from sale"
+  şeridini destekleyen kayıt 0. DERS: tek kapının sıfırı mağazanın değil o kapının
+  hâli; `asc-reach-report.ts`e canlı mağaza satırı eklenecekse soru paket adıyla
+  sorgu + sayfa olur, numarayla sorgu değil.
+
 - **Kendi tazelik kapım bir kez yanlış alarm verdi** (21.260). 21.258'in kapısı
   "ikili BU build başladıktan sonra mı yazıldı" diye soruyordu; temiz ağaçtan
   yeniden kurulumda build GEÇTİ ama kapı "BAYAT" deyip kurmadı. Ölçüldü: ikili

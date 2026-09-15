@@ -112,6 +112,7 @@
 - [Xcode Yeni Swift Dosyası](feedback_xcode_new_files.md) — auto-sync target; "Cannot find in scope" = index lag.
 - [Launch Öncesi Env Vars](project_launch_env_vars.md) — Apple+Firebase+SMTP+DB env listesi source-of-truth.
 - [Apple Developer Keys](project_apple_keys_2026_06_11.md) — üç ayrı anahtar: APN HFCU9L2KA7 · ASC API · **SIWA BB3X2K5LMS** (bağ koparma…
+- [Mağaza Canlılık Ölçümü](reference_magaza_canlilik_olcumu.md) — "oyun App Store'da mı" DÖRT kapıdan: sayfa + paket adı canlıyken numarayla sorgu saatlerce 0 döner; ASC "removed from sale" şeridi bayat kalabilir (21.263)
 - [Launch Decisions 2026-04-23](project_launch_decisions_2026_04_23.md) — global target, gerçek coin adları OK, analytics SDK yok, P2P yok.
 - [Live Price Scope](project_live_price_scope.md) — BTC/ETH/SOL sabit; Apple/Binance kuralı ihlali yok.
 

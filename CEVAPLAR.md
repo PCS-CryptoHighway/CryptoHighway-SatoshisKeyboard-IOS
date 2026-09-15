@@ -3,6 +3,66 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · 🟢 OYUN ŞU AN APP STORE'DA — koymana gerek yok, 16:48'de sen koydun
+
+**Kısa cevap: koyamıyor değilsin — zaten koydun.** Oyun şu an App Store'da:
+**ücretsiz**, sürüm **1.2**. Sen 16:48'de yayına çıkardığın an kondu. Hiçbir
+düğmeye basman gerekmiyor.
+
+Kendin gör (telefondan dokun):
+
+- 🇹🇷 https://apps.apple.com/tr/app/cryptohighway-trade-sim-game/id6758083635
+- 🇺🇸 https://apps.apple.com/us/app/cryptohighway-trade-sim-game/id6758083635
+
+### Apple'a dört ayrı kapıdan sordum (18:11–18:17)
+
+| kapı | Türkiye | ABD |
+|---|---|---|
+| Mağaza sayfası | ✅ açılıyor · fiyat 0 ₺ | ✅ açılıyor |
+| Oyunun paket adıyla sorgu (`com.pcs.cryptohighway`) | ✅ bulundu · 1.2 · ücretsiz | ✅ bulundu · 1.2 · ücretsiz |
+| İsimle arama ("cryptohighway") | ✅ çıkıyor | ⏳ henüz çıkmıyor |
+| Oyunun numarasıyla sorgu (`6758083635`) | ⏳ henüz boş | ⏳ henüz boş |
+
+Mağaza tek parça değil: vitrin, arama ve katalog **farklı hızda** tazeleniyor.
+Vitrin iki ülkede de açık, arama Türkiye'de açık; geri kalanı yetişiyor.
+
+### Apple'ın kendi kayıtları (App Store Connect — yalnız okudum, hiçbir şey değiştirmedim)
+
+| | durum |
+|---|---|
+| Sürüm 1.2 | ✅ yayında · indirilebilir |
+| Aşamalı yayın | yok — herkese aynı anda açıldı |
+| Yayın tarihi | ✅ 175 ülke kaydının hepsinde bugün · ileri tarihli 0 · ön sipariş 0 |
+| ABD · Türkiye · Almanya · İngiltere | ✅ açık |
+| Çin | 🟡 işleniyor — ama oyun onay numarası eksik (Çin bunu oyunlar için şart koşar) |
+| Kore | ❌ satılamıyor — Kore'nin oyun derecelendirme kurulu onayı yok |
+
+### O mavi "This app was removed from sale" şeridi?
+
+Apple'ın hiçbir kaydı onu desteklemiyor: kayıtların hepsi "yayında" diyor ve
+mağaza sayfası açık. Şerit eski kalmış. **Hiçbir şey yapma** — özellikle
+"Remove from sale" gibi bir düğmeye basma; o, oyunu gerçekten mağazadan indirir.
+
+### Telefonunda görebileceğin (emin değilim — olabilir)
+
+Telefonunda benim kurduğum **389** var; mağazadakiyle aynı oyun kimliğini
+taşıyor. Bu yüzden mağaza sayfasında "Al" yerine "Aç" görebilirsin. Mağazadan
+indirirsen 389'un yerine yayındaki **272** gelebilir; olursa 389'u geri kurarım,
+dert değil.
+
+### Benim hatam
+
+Bir önceki cevapta "henüz görünmüyor" yazdım. Apple'a **tek kapıdan** —
+numarayla sorgudan — sormuştum ve o kapı en yavaşı çıktı: oyun mağazadayken
+hâlâ boş diyor. Bundan sonra "mağazada mı" sorusu dört kapıdan birden sorulur,
+her birinin cevabı adıyla yazılır.
+
+### Açık kalan tek şey
+
+ABD'de isimle arama ve numarayla sorgu. Yarın tekrar bakacağım. Oyunun
+mağazada olup olmadığı artık soru değil — **mağazada.**
+
+
 ## 2026-09-15 · ✅ İNCELEMEDEN GEÇTİK — ve oyunu BUGÜN yayına sen çıkardın
 
 **İnceleme: GEÇTİ. Para kapısı: AÇIK.**
@@ -27,6 +87,8 @@ Gönderdiğin iki ekran her şeyi çözdü. Tarihçe:
 ### Mağazada ne zaman görünür?
 
 Az önce Apple'ın halka açık kataloğuna sordum: ABD 0, Türkiye 0 sonuç. **Henüz görünmüyor — ve bu normal:** 16:48'de yayına çıktı, Apple mağazaya yayılmasının **24 saate kadar** sürebileceğini söylüyor. Yarın sabah tekrar bakacağım.
+
+> ⚠ **DÜZELTME (18:17):** bu cümle yanlıştı — tek ve en yavaş kapıdan (numarayla sorgu) okunmuştu. 5 dakika sonra mağaza sayfası ve paket adıyla sorgu oyunu Türkiye'de ve ABD'de canlı gösterdi. Bkz. üstteki cevap.
 
 ### "Removed from sale" uyarısı neydi?
 
