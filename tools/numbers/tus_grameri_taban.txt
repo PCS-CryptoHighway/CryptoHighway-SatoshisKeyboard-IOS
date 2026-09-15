@@ -1,3 +1,35 @@
 # TUŞ GRAMERİ MANDALI — üslupsuz ÇIPLAK METİN butonu
-# MANDAL: 22 → 19
-19
+#
+# 🔴 19 → 7 AMA BU SAYI TEK PARÇA DEĞİL — İKİSİ AYRI ŞEY (2026-09-15 · 21.234):
+#
+#   19 → 13   ÖLÇÜM DÜZELTMESİ (hiçbir buton değişmedi)
+#             Nöbetin ÜÇ körlüğü kapatıldı:
+#               ① `govde()` kuyruk taşması — buton bittikten sonra körlemesine
+#                  200 karakter daha alınıyordu; o kuyruk yalnız modifier
+#                  ZİNCİRİ YOKKEN devreye giriyor, yani hep KARDEŞ içerikti.
+#               ② ATA ÜSLUBU — `.buttonStyle` KAPSAYICIYA verilince SwiftUI onu
+#                  içerideki tüm butonlara MİRAS bırakır; nöbet görmüyordu.
+#               ③ ALT-DİZE TUZAĞI — `Label\(` deseni `.accessibilityLabel(`
+#                  içinde de eşleşiyordu; her glif tuşu "metinli" sayıldı.
+#             ⚠ VE BU DÜZELTME SAF KAZANÇ DEĞİLDİ: kuyruk taşması yalnız yanlış
+#               alarm üretmiyordu, DÖRT GERÇEK KUSURU DA GİZLİYORDU (kardeşin
+#               `.background(`i gövdeye sızınca buton "kendi kabı var" sayıldı).
+#               Ortaya çıkanlar: StreakGuardPrePrompt · SignalHistorySection ·
+#               TerminalCashCardInfo · ShowcaseManagement.
+#
+#   13 → 7    GERÇEK ONARIM (altı canlı tuş)
+#             ucuncul: StreakGuardPrePrompt "Sonra" (dokunma alanı 32pt idi,
+#                      44pt eşiğinin ALTINDA, canlı izin diyaloğunda) ·
+#                      FightBoutView "kapıya dön"
+#             ikincil: SignalHistorySection "tekrar dene" — aynı kusurun
+#                      ÜÇÜNCÜ nüshası (ikizleri iki yerde kapatılmıştı)
+#             basış:   QuantumForge hedef kartı · Wallet açacı ·
+#                      TerminalCashCardInfo "Set" — görünüşleri DOĞRU, eksik
+#                      olan yalnız parmağın altında kımıldamaktı
+#
+# KALAN 7 — HEPSİ SINIFLANDIRILMIŞ, HİÇBİRİ AÇIK KUSUR DEĞİL:
+#   MineRift ×4      rotası olmayan ölü ekran (21.137 · ölü tuşa üslup MAKYAJdır)
+#   CustomTextButton çağrısız ölü tip
+#   PurchaseScreen ×2 şartlar/gizlilik METİN BAĞI — kapsül yapmak onu CTA'ya
+#                    çevirirdi; düz metin durması YERLEŞİK kuraldır
+7

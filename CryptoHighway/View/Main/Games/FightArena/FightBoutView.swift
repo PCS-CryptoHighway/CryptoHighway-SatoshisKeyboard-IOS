@@ -599,10 +599,12 @@ struct FightBoutView: View {
                 SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                 vm.clearBout()
             } label: {
+                // 🔴 MERDİVENİN ÜÇÜNCÜ BASAMAĞI (2026-09-15 · hüküm 21.234)
+                //    Üstteki CTA `PrimaryCTAStyle` taşıyor, bu köprü hiçbir
+                //    basamağa ait değildi. `.bolum` bir BAŞLIK tipografisidir;
+                //    bu bir EYLEM. `ucuncul` ayrıca 44pt getiriyor.
                 Text(AppLocale.t("fight.bout.returnGate"))
-                    .rdlYazi(.bolum)
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
-                    .padding(.vertical, normalizeHeight(8))
+                    .rdlTus(.ucuncul)
             }
         }
     }

@@ -223,6 +223,9 @@ struct TerminalCashCardInfo: View {
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                 }
             }
+            // 🔴 BASIŞ EKSİKTİ (2026-09-15 · hüküm 21.234) — limit fiyat
+            //    satırının 'Set' kapısı para yolunda ve sessizdi.
+            .buttonStyle(ScaleButtonStyle())
         }
     }
 

@@ -63,12 +63,16 @@ struct SignalHistorySection: View {
                 .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorError)
                 .multilineTextAlignment(.center)
+            // 🔴 ÜÇÜNCÜ NÜSHA (2026-09-15 · hüküm 21.234 · ikiz ekran kuralı)
+            //    Aynı kusur Notifications ve Signal'da kapatılmıştı; bu
+            //    ÜÇÜNCÜSÜ. Oyuncu bir HATAYA çarpmış ve tek çıkışı düz metin
+            //    gibi duruyordu — çıkış, çıkış gibi görünmeli.
             Button(AppLocale.t("common.retry")) {
                 signalVM.cardsError = nil
                 signalVM.fetchSignalCards()
             }
-            .font(.inter(normalize(13), weight: .semibold))
-            .foregroundStyle(.colorPrimary1)
+            .rdlTus(.ikincil)
+            .buttonStyle(ScaleButtonStyle())
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, normalizeHeight(24))

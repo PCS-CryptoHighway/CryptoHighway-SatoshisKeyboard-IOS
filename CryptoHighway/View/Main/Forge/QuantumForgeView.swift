@@ -519,6 +519,10 @@ struct QuantumForgeView: View {
                         .foregroundStyle(.colorTextDark)
                 }
             }
+            // 🔴 BASIŞ EKSİKTİ (2026-09-15 · hüküm 21.234) — kart dokunulabilir
+            //    ama parmağın altında kımıldamıyordu. Basamak TAKILMADI:
+            //    `ucuncul` bu hero kartı sönük bir metne çevirirdi.
+            .buttonStyle(ScaleButtonStyle())
 
             // Arrow down — dekoratif ok ekran accent'ine hizalı.
             Image(systemName: "arrow.down")

@@ -62,40 +62,34 @@ Bu nöbetin ilk üç sürümü YANLIŞ ölçtü ve yanlışlığı SESSİZDİ:
   V2  Üsluplu buton `USLUP_TABANI`nın altına düşerse merdiven SÖKÜLÜYORDUR;
       T1'in düşmesi o zaman iyi haber DEĞİLDİR.
 
-═══ KALAN 19 — SINIFLANDIRILDI (2026-09-15) ════════════════════════════════
-"22 çıplak tuş" bir liste değil bir SAYIYDI; sayı önce sınıflandırıldı
-([[feedback_ham_sayi_yaniltir]]) ve hepsi kusur ÇIKMADI. 22 → 19 inen üçü
-gerçek kusurdu; kalan 19 burada ADIYLA duruyor ki bir daha kimse "19 kusur
-var" sanmasın:
+═══ KALAN 7 — SINIFLANDIRILDI (2026-09-15, hüküm 21.234) ═══════════════════
+🔴 ÖNCEKİ BAŞLIK BAYATTI ve iki yerde YANLIŞTI: "19" sayısı aracın ÜÇ
+körlüğüyle şişmişti, "CANLI, SIRADA (4)" diyip ALTI kalem sıralıyordu.
 
-  🔴 GERÇEK KUSURDU — KAPANDI (3)
-     Notifications · Signal   `common.retry` → `ikincil`
-         Oyuncu bir HATAYA çarpmış ve tek çıkışı düz metin gibi duruyordu.
-     PurchaseScreen           `common.done`  → `ucuncul`
-         Görünüş neredeyse aynı; kazanç 44pt dokunma alanı + kanon puntosu.
+  19 → 13   ÖLÇÜM DÜZELTMESİ — hiçbir buton değişmedi:
+            ① `govde()` kuyruk taşması (körlemesine +200 karakter)
+            ② ATA ÜSLUBU (kapsayıcının `.buttonStyle`ı miras kalır)
+            ③ alt-dize tuzağı (`Label\(` ↔ `.accessibilityLabel(`)
+            ⚠ SAF KAZANÇ DEĞİLDİ: kuyruk taşması DÖRT GERÇEK KUSURU DA
+              gizliyordu (kardeşin `.background(`i gövdeye sızınca buton
+              "kendi kabı var" sayılıyordu).
 
-  ⚖ DOĞRU HÂLİ BU — DOKUNULMADI (7)
-     PurchaseScreen ×2   şartlar/gizlilik METİN BAĞI. Hukuki bağın düz
-                         metin durması bir eksiklik değil YERLEŞİK kural;
-                         kapsül yapmak onu bir CTA'ya çevirirdi.
-     MarketingConsentSheet · NameColorSheet   kapanış `xmark.circle.fill` —
-                         glif tuşu; görünüş merdiveni glife takılmaz.
-     ArrowHeader · ArrowUserHeader            geri oku — aynı sınıf.
-     OrdersCard/PositionsCard kopyala         satır içi yardımcı; kendi
-                         satırının parçası, ayrı bir eylem kabı değil.
+  13 → 7    GERÇEK ONARIM — altı canlı tuş:
+            ucuncul  StreakGuardPrePrompt "Sonra" (32pt → 44pt; canlı izin
+                     diyaloğu · his EKLENMEDİ, dosyanın kendi hükmü) ·
+                     FightBoutView "kapıya dön"
+            ikincil  SignalHistorySection "tekrar dene" — ÜÇÜNCÜ nüsha
+            basış    QuantumForge hedef kartı · Wallet açacı ·
+                     TerminalCashCardInfo "Set"  (görünüş DOĞRUydu, eksik
+                     olan yalnız parmağın altında kımıldamaktı)
 
-  🔒 MÜHÜRLÜ / ÖLÜ — ELLENMEZ (5)
-     MineRift ×4   `Button { }` — GÖVDESİ BOŞ, rotası yok. Hüküm 21.137:
-                   *"Ölü ekranları dirilt. Silmek şuan yasak."* Ölü bir
-                   tuşa üslup takmak diriltme değil MAKYAJdır.
-     CustomTextButton   dosyanın kendi başlığı ölçümle yazıyor: tipe
-                   deponun tamamında TEK atıf var, o da kendi tanımı —
-                   ÇAĞRISIZ. *"Ölü tipi tamir etmek kazanç değildir."*
-
-  ⏳ CANLI, SIRADA (4)
-     ActionButton ×2 (Short/Action · tek çağıran `MarketBottomControls`)
-     QuantumForgeView ×2 · FightBoutView · Wallet — ekran ekran okunacak;
-     her biri kendi bağlamında hangi basamağa ait, kareyle kararlaştırılır.
+  KALAN 7 — HİÇBİRİ AÇIK KUSUR DEĞİL:
+     🔒 MineRift ×4      rotası olmayan ölü ekran (21.137). Ölü bir tuşa
+                         üslup takmak diriltme değil MAKYAJdır.
+     🔒 CustomTextButton çağrısız ölü tip — "ölü tipi tamir etmek kazanç
+                         değildir."
+     ⚖ PurchaseScreen ×2 şartlar/gizlilik METİN BAĞI. Kapsül yapmak onu bir
+                         CTA'ya çevirirdi; düz metin durması YERLEŞİK kural.
 """
 import re
 import sys
@@ -145,7 +139,16 @@ def govde(t, i, tavan=6000):
                     basladi = False
                     j = k
                     continue
-                return t[i:j + 1] + t[j + 1:k + 200]
+                # 🔴 KUYRUK TAŞMASI KALDIRILDI (2026-09-15 · hüküm 21.234)
+                #   Eski hâl `+ t[j + 1:k + 200]` ile körlemesine 200 karakter
+                #   daha alıyordu. Buraya ancak `t[k]` NE `.` NE `{` NE
+                #   `label:` ikenm ulaşılır — yani arkada zincir YOKTUR ve o
+                #   200 karakter her zaman KARDEŞ İÇERİKTİR.
+                #   `MarketingConsentSheet`in `xmark.circle.fill` glif tuşu
+                #   tam bu yüzden "çıplak METİN tuşu" sayıldı: 200 karakter
+                #   ötedeki `Text(LocalizedStringKey("consent.marketing.body"))`
+                #   gövdeye girip tuşu metinli gösterdi.
+                return t[i:j + 1]
         j += 1
     return t[i:son]
 
@@ -161,6 +164,74 @@ SISTEM_KABI = re.compile(
     r"\bMenu\s*\{|\.contextMenu\s*\{|\.toolbar\s*\{|\bPicker\s*\("
     r"|\.alert\s*\(|\.confirmationDialog\s*\(|\.sheet\s*\(item:"
 )
+
+
+UYE_DESENI = re.compile(
+    r'^(\s*)(?:@\w+\s+)*(?:private\s+|fileprivate\s+|internal\s+)?'
+    r'(?:static\s+)?(?:var|func)\s+\w+')
+
+
+def _uye_sonu(satirlar, i):
+    """`i` satırını içeren ÜYENİN kapanış satırı (parantez sayarak).
+
+    🔴 SINIRIN KENDİSİ BİR ÖLÇÜMDÜR: ilk denemede üye sonu "başlangıç +
+       400 satır" diye TAHMİN edilmişti ve komşu üyeye taştı —
+       `PurchaseScreen:320`ın atası diye `vipStatusCard`ın modifier'ı,
+       `QuantumForge:977`in atası diye `forgeButton`unki gösterildi.
+       Bir modifier BAŞKA BİR ÜYENİN ifadesine ata olamaz.
+    """
+    bas = 0
+    for j in range(i, -1, -1):
+        if UYE_DESENI.match(satirlar[j]):
+            bas = j
+            break
+    d, basladi = 0, False
+    for j in range(bas, len(satirlar)):
+        d += satirlar[j].count("{") - satirlar[j].count("}")
+        if "{" in satirlar[j]:
+            basladi = True
+        if basladi and d <= 0:
+            return j
+    return len(satirlar) - 1
+
+
+def ata_uslubu(t, i):
+    """Butonu ÇEVRELEYEN bir kaba `.buttonStyle`/`.rdlTus` verilmiş mi?
+
+    SwiftUI'de kapsayıcıya verilen `.buttonStyle` environment üzerinden
+    İÇERİDEKİ TÜM butonlara miras kalır — `ActionButton` bunu bilerek
+    yapıyor ve kendi yorumunda yazıyor:
+        "üç ayrı satır yerine tek doğru yer."
+    Doğru olan bu; kusurlu olan ÖLÇÜMDÜ.
+
+    Kural: bir `.modifier` satırı HEMEN ÖNCE KAPANAN ifadeye uygulanır.
+    Tuştan ileri yürürken BAĞIL derinlik tutulur; derinlik ilk kez −1'e
+    düşünce tuşu çevreleyen kap kapanmıştır ve ardından gelen `.` satırları
+    O KABIN modifier'larıdır. Araya KARDEŞ bir eleman girerse o seviyedeki
+    modifier ata DEĞİLDİR. Yürüyüş ÜYE SINIRINDA durur.
+    """
+    satirlar = t.split("\n")
+    bas_satir = t[:i].count("\n")
+    tavan = max(1, _uye_sonu(satirlar, bas_satir) - bas_satir + 1)
+    d = 0
+    bekleniyor = False
+    for j in range(bas_satir, min(bas_satir + tavan, len(satirlar))):
+        s = satirlar[j]
+        soyulmus = s.strip()
+        if j > bas_satir and bekleniyor:
+            if soyulmus.startswith("."):
+                if ".buttonStyle(" in s or ".rdlTus(" in s:
+                    return True
+                continue
+            if soyulmus:
+                bekleniyor = False        # kardeş eleman — ata değil
+        onceki = d
+        d += s.count("{") - s.count("}")
+        if d < onceki and d < 0:
+            bekleniyor = True
+        if d <= -8:
+            break
+    return False
 
 
 def sistem_bolgeleri(t):
@@ -202,6 +273,37 @@ def taban_yaz(n, not_=""):
         encoding="utf-8")
 
 
+def sinifla(t, poz):
+    """Bir `Button`ın sınıfı — TEK KAYNAK.
+
+    Döner: "sistem" · "usluplu" · "atlanan" · "ciplak" · "kor"
+    ⚠ Bu fonksiyon nöbetin DE onu okuyan araçların DA tek dayanağıdır;
+      kuralı kopyalayan ikinci bir tespit yazılmaz.
+    """
+    g = govde(t, poz)
+    if ".buttonStyle(" in g or ".rdlTus(" in g:
+        return "usluplu", g
+    # ATA ÜSLUBU — kapsayıcıya verilen basış İÇERİDEKİNE miras kalır
+    if ata_uslubu(t, poz):
+        return "usluplu", g
+    if re.search(r"role:\s*\.(cancel|destructive)", g):
+        return "atlanan", g              # sistemin çizdiği diyalog düğmesi
+    ikon = bool(re.search(r"Image\(systemName:|Image\(\"", g))
+    baslik_once = bool(re.match(r"Button\s*\(\s*(?!\s*\{)", g))
+    # 🔴 ALT-DİZE TUZAĞI, YENİ YÜZ (2026-09-15 · hüküm 21.234):
+    #   `Label\(` deseni `.accessibilityLabel(` İÇİNDE de eşleşiyordu;
+    #   her glif tuşu "metinli" sayıldı. `\b` sınırı bunu keser —
+    #   `accessibilityLabel(`ta `L`den önce `y` var, sınır YOK.
+    metin = baslik_once or bool(
+        re.search(r"\bText\(|\bLabel\(|\bLocalizedStringKey", g))
+    kap = bool(re.search(r"\.background\(|\.background\s*\{|Capsule\(|RoundedRectangle\(|\.fill\(", g))
+    if ikon and not metin:
+        return "atlanan", g              # glif butonu — merdiven gerekmez
+    if kap:
+        return "atlanan", g              # kendi kabı var; eksik olan yalnız basış
+    return ("ciplak" if metin else "kor"), g
+
+
 def main() -> int:
     toplam = usluplu = ciplak = kor = 0
     yer = {}
@@ -217,24 +319,13 @@ def main() -> int:
             toplam += 1
             if sistemin_mi(sistem, m.start()):
                 continue          # Menu/toolbar/Picker — sistem çizer
-            g = govde(t, m.start())
-            if ".buttonStyle(" in g or ".rdlTus(" in g:
+            sinif, _ = sinifla(t, m.start())
+            if sinif == "usluplu":
                 usluplu += 1
-                continue
-            if re.search(r"role:\s*\.(cancel|destructive)", g):
-                continue          # sistemin çizdiği diyalog düğmesi
-            ikon = bool(re.search(r"Image\(systemName:|Image\(\"", g))
-            baslik_once = bool(re.match(r"Button\s*\(\s*(?!\s*\{)", g))
-            metin = baslik_once or bool(re.search(r"\bText\(|Label\(|LocalizedStringKey", g))
-            kap = bool(re.search(r"\.background\(|\.background\s*\{|Capsule\(|RoundedRectangle\(|\.fill\(", g))
-            if ikon and not metin:
-                continue          # glif butonu — görünüş merdiveni gerekmez
-            if kap:
-                continue          # kendi kabı var; eksik olan yalnız basış
-            if metin:
+            elif sinif == "ciplak":
                 ciplak += 1
                 yer[ad] = yer.get(ad, 0) + 1
-            else:
+            elif sinif == "kor":
                 kor += 1
 
     print(f"ⓘ {toplam} Button · {usluplu} üsluplu · {ciplak} çıplak metin · {kor} sınıflanamadı")

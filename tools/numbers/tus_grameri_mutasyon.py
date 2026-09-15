@@ -40,9 +40,19 @@ MUTASYONLAR = [
     # ⚠ İLK HÂLİ ZAYIFTI: `replace(..., 1)` yalnız BİR çağrı yerini
     #   değiştiriyordu, ikincisi ayakta kaldığı için merdiven "ölü" olmuyordu.
     #   Nöbet doğru davrandı; MUTASYON eksik soruyordu.
-    ("M3 merdiven ölü bıraktırıldı", "T2", FOOT,
-     "                        .rdlTus(.ikincil)",
-     "                        .rdlYazi(.eylem)"),
+    #
+    # 🔴 VE İKİNCİ KEZ ZAYIF DÜŞTÜ (2026-09-15 · hüküm 21.234) — SEBEBİ İYİ
+    #   HABER: merdivenin benimseyen sayısı büyüdü (bu turda üç yeni çağrı
+    #   yeri eklendi). "Merdiven ÇAĞRISIZ kaldı" senaryosu artık TEK DOSYALIK
+    #   bir düzenlemeyle KURULAMIYOR — dosya tarafında ne söksen geriye
+    #   yüzlerce çağrı kalıyor ve nöbet haklı olarak yeşil yanıyor.
+    #   Bu yüzden M3 artık M5'in yaptığını yapar: yasanın TEPKİ YOLUNU nöbet
+    #   tarafından sınar (sayaç hiçbir şey bulamazsa "ÇAĞRILMIYOR" demeli).
+    #   ⚠ Sınırı yazılı: bu, kodun merdiveni terk etmesini DEĞİL, nöbetin
+    #     terk edilmeyi GÖREBİLDİĞİNİ sınar.
+    ("M3 merdiven ÇAĞRISIZ sayıldı (nöbet tarafı)", "T2", NOBET,
+     'cagri += len(re.findall(r"\\.rdlTus\\(", suz(p.read_text(encoding="utf-8"))))',
+     'cagri += len(re.findall(r"\\.rdlTusYOKOLDU\\(", suz(p.read_text(encoding="utf-8"))))'),
 
     ("M4 tarama daraltıldı", "V1", NOBET,
      'KAYNAK = KOK / "CryptoHighway"',

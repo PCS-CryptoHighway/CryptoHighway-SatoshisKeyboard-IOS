@@ -698,6 +698,9 @@ struct Wallet: View {
                         .foregroundStyle(Color.brandCyan)
                 }
             }
+            // 🔴 BASIŞ EKSİKTİ (2026-09-15 · hüküm 21.234) — açaç satırı
+            //    dokunulabilir ama basıldığını söylemiyordu.
+            .buttonStyle(ScaleButtonStyle())
 
             if showItems {
                 VStack(spacing: normalizeHeight(12)) {

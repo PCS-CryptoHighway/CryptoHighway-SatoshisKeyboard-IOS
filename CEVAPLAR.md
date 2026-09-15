@@ -3,6 +3,53 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · "Butonlar" — altı tuş onarıldı, ama asıl bulgu başkaydı
+
+Senin listendeki üçüncü kelime **"butonlar"**. Elimde "19 üslupsuz tuş var"
+diyen bir sayaç vardı. Sayıya güvenmeden önce **sayacı** ölçtüm.
+
+### Sayaç üç yerden kördü
+
+1. Bir tuşun bittiği yerden sonra **körlemesine 200 karakter daha** okuyordu —
+   ve o kuyruk, sadece tuşun arkasında bir üslup zinciri **yokken** devreye
+   giriyor. Yani her seferinde **komşunun içeriğini** yutuyordu.
+2. SwiftUI'de üslubu **kapsayıcıya** verirsen içerideki bütün tuşlara geçer.
+   Market'in Short/Action/Long üçlüsü bunu **bilerek** yapıyor. Sayaç her
+   tuşun kendi içine bakıyordu, kapsayıcısına değil.
+3. Bir tuşun "metinli mi" testi, **sesli okuma etiketi** olan tuşları da
+   metinli sayıyordu (aranan kelime, etiket adının içinde geçiyordu).
+
+Üçünü de kapattım: **19 → 13.** Ama burada durmadım, çünkü:
+
+### Yanlış alarm masum değilmiş — aynı körlük DÖRT gerçek kusuru saklıyormuş
+
+O 200 karakterlik kuyruk, komşunun zeminini tuşun kendi zemini sanıp
+**"bunun kabı var, sorun yok"** diyordu. Kapanınca dört tuş ortaya çıktı:
+
+    bildirim izni "Sonra"  ·  sinyal geçmişi "tekrar dene"
+    terminal "Set"         ·  vitrin kapatma
+
+### Sonra altı canlı tuşu onardım
+
+| tuş | ne yaptım |
+|---|---|
+| bildirim izni **"Sonra"** | dokunma alanı **32pt**'ti — Apple'ın 44pt eşiğinin altında, hem de canlı bir izin ekranında. Basamağa çekildi, 44pt oldu. **His eklemedim:** bu dosyanın kendi kuralı, reddi hisle işaretlemenin onu bir *kayıp* gibi göstereceğini söylüyor. |
+| sinyal geçmişi **"tekrar dene"** | oyuncu hataya çarpmış, tek çıkışı düz yazı gibi duruyordu. Aynı kusuru iki yerde daha önce kapatmışım — bu **üçüncü nüshaydı.** |
+| dövüş **"kapıya dön"** | üstündeki ana tuşun basışı vardı, bunun hiçbir basamağı yoktu. |
+| forge hedef kartı · cüzdan açacı · terminal "Set" | görünüşleri **doğruydu**; eksik olan tek şey parmağın altında kımıldamalarıydı. Basamak takmadım — bir kartı sönük metne çevirirdi. |
+
+**19 → 7.** Kalan yedi açık kusur değil: dördü rotası olmayan ölü ekranda
+(ölü tuşa üslup takmak diriltme değil makyaj), biri çağrısız ölü bir tip,
+ikisi de **şartlar/gizlilik metin bağı** — onları kapsül yapmak bir satın
+alma çağrısına çevirirdi.
+
+⚠ Ve mandal notunu dürüstleştirdim: **19→7 tek parça değil.** 19→13 ölçüm
+düzeltmesiydi (hiçbir tuş değişmedi), 13→7 gerçek onarım. Bir sayının
+düşmesi, düzeldi demek değildir.
+
+**328 nöbet, kırmızı yok. Mutasyon 6/6.**
+
+
 ## 2026-09-15 · "Geometri uymuyor" — buldum: sayfa kenarları hizada değilmiş
 
 Senin kelimen: **"geometri uymuyor."** Önce yanlış yerde aradım.

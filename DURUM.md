@@ -208,6 +208,25 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   (`matchedGeometryEffect`). KOD DEĞİŞTİRİLMEDİ, NÖBETE ÇEVRİLMEDİ (ihlal 0 +
   sezgisel sınıflandırma = yanlış kırmızı riski).
 
+- **TUŞLAR — NÖBETİN ÜÇ KÖRLÜĞÜ · 19 → 7** (indeks 21.234). Reader'ın listesindeki
+  üçüncü kalem. Sayaç ölçüldü, üç körlük bulundu: ① `govde()` kuyruk taşması
+  (körlemesine +200 karakter, hep KARDEŞ içerik) ② ATA ÜSLUBU (kapsayıcının
+  `.buttonStyle`ı mirastır; `ActionButton` bunu BİLEREK yapıyor) ③ alt-dize
+  tuzağı (`Label\(` ↔ `.accessibilityLabel(`). **19 → 13 ölçüm düzeltmesi.**
+  ⚠ SAF KAZANÇ DEĞİLDİ: aynı kuyruk DÖRT GERÇEK KUSURU DA gizliyormuş.
+  Sonra altı canlı tuş onarıldı → **13 → 7**: ucuncul (StreakGuardPrePrompt
+  "Sonra" — 32pt, 44pt eşiğinin ALTINDA, canlı izin diyaloğu · his EKLENMEDİ) ·
+  FightBout "kapıya dön" · ikincil (SignalHistorySection "tekrar dene", ÜÇÜNCÜ
+  nüsha) · basış (QuantumForge kartı · Wallet açacı · Terminal "Set").
+  Kalan 7 açık kusur DEĞİL: MineRift ×4 ölü rota · CustomTextButton ölü tip ·
+  PurchaseScreen ×2 hukuki METİN BAĞI.
+  **BUILD SUCCEEDED · 328 nöbet kırmızı yok · mutasyon 6/6.**
+  ⚠ İki araç iki gerçek üretti (nöbet 13, kopya 14) → sınıflandırma nöbette
+  TEK fonksiyona (`sinifla`) toplandı.
+  ⚠ M3 yeşil kaldı, sebebi İYİ HABER: merdivenin benimseyeni büyüdüğü için
+  "çağrısız merdiven" tek dosyalık düzenlemeyle kurulamıyor; sınav yenilendi.
+  ⚠ Mandal notu DÜRÜSTLEŞTİRİLDİ: 19→13 ÖLÇÜM, 13→7 ONARIM — ayrı yazıldı.
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

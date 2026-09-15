@@ -135,10 +135,15 @@ struct StreakGuardBridge: ViewModifier {
                 Button {
                     decline()
                 } label: {
+                    // 🔴 MERDİVENİN ÜÇÜNCÜ BASAMAĞI (2026-09-15 · hüküm 21.234)
+                    //    Üstteki "izin ver" tuşunun basışı vardı, bunun HİÇ
+                    //    üslubu yoktu: dokunma alanı 32pt — 44pt eşiğinin
+                    //    ALTINDA, hem de CANLI bir izin diyaloğunda.
+                    //    ⚠ HİS EKLENMEDİ ve eklenmeyecek: bu dosyanın kendi
+                    //      hükmü, reddi hisle işaretlemenin onu bir KAYIP gibi
+                    //      göstereceğini söylüyor. `rdlTus` yalnız GÖRÜNÜŞtür.
                     Text(AppLocale.t("notif.preprompt.later"))
-                        .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
-                        .frame(height: normalizeHeight(32))
+                        .rdlTus(.ucuncul)
                 }
             }
             .padding(.horizontal, normalizeWidth(20))
