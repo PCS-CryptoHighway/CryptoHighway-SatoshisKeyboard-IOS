@@ -1,0 +1,7 @@
+M0 (dokunulmamış ağaç)                     çıkış 0   ✓ YESIL
+M1 · P1 — sunucu KARŞILIKSIZ bir yol yollarsa        [P1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M2 · P1 — iOS'tan bir KAPI sökülürse                 [P1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M3 · P2 — `default` dalı sökülürse (eski build kırılır) [P2] beklenen KIRMIZI gerçek KIRMIZI ✓
+KONTROL-1 · sunucuda BAŞLIK değişir, yol aynı        [—] beklenen YESIL   gerçek YESIL   ✓
+KONTROL-2 · iOS'a sunucuda OLMAYAN bir kapı eklenir (ihlal DEĞİL) [—] beklenen YESIL   gerçek YESIL   ✓
+GERİ ALINDI (iki depo da)                  çıkış 0   ✓ YESIL

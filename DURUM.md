@@ -151,6 +151,14 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   yazılıyordu → sonraki push'lar GÖRÜNMEZ yığına düşüyordu. İkisi de düzeltildi;
   sınıf sayıldı: 18 atamanın hepsi eşli, TEK ALAN 0.
 
+- **Push varış aynası nöbete dönüştü** (indeks 21.229). Yönlendiricinin kendi
+  yorumları AYNI kusurun ÜÇ olayını kaydediyor (`/friends` · `/inventory` ·
+  `/lfa`), üçü de KAZARA bulunmuş; mekanizma her seferinde `default: break`.
+  Bugün ayna TAM (sunucu 8 yol · iOS 10 kapı) ama bu rastlantı, güvence değil.
+  `push_varisi_guard` doğdu (P1/P2/P3 + V1/V2/V3, AYNA desenini gun_defteri'nden
+  alarak sunucu şablon dosyasını okur); mutasyon 3 kırmızı + 2 kontrol, sınav
+  İKİ depoya yazıp geri alıyor — koşum sonrası ikisi de temiz.
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

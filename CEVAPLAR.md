@@ -3,6 +3,37 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · Bildirimlerin varış kapısı — aynı kusur üç kez olmuş, üçü de kazara bulunmuş
+
+Rota damarını kazmaya devam ettim ve bildirim yönlendiricisinin **kendi
+yorumları** bana üç olay anlattı — üçü de aynı kusur:
+
+- **Arkadaşlık bildirimleri** (Ağustos): oyuncu basıyor, **hiçbir yere
+  açılmıyordu.**
+- **Ödül bildirimi** (Eylül): *"{item} envanterine geçti"* diyor ama envantere
+  götürmüyordu — **oyuncu ödülünü aramak zorunda kalıyordu.**
+- **LFA bildirimi**: ölü rota; uygulama açılıyor, hiçbir şey olmuyordu.
+
+Mekanizma her seferinde aynı: yönlendirici tablosunun sonundaki *"bilinmeyen
+yol → sessizce hiçbir şey yapma"*. **O kural doğru ve kalmalı** (sunucu
+güncellemesi telefona güncellemeden önce ulaşır; eski sürüm kırılmamalı). Ama
+onun gölgesinde karşılıksız kalan bir şablon **sessiz kayıptır**: hata yok, log
+yok, iz yok.
+
+**Bugünü ölçtüm: sunucu 8 ayrı yol yolluyor, telefon 10 kapı taşıyor — ayna
+tam.** Ama bu bir güvence değil, bir rastlantı: üç kez bozuldu, üç kez elle
+onarıldı, hiçbir kapı bakmadı.
+
+**Artık bakıyor.** Yeni nöbet sunucu deposundaki şablon dosyasını okuyor ve
+her yolun telefonda bir karşılığı olduğunu doğruluyor. Sınavı iki depoya da
+yazıp geri alıyor; koşum sonrası ikisinin de temiz kaldığı doğrulandı.
+
+⚠ Ve nöbet kendi sınırını söylüyor: *"bu yeşil, kapının DOĞRU EKRANA gittiğini
+söylemez"* — o ölçü bir önceki turda yazılan nöbette.
+
+**Durum:** 326 nöbet, kırmızı yok.
+
+
 ## 2026-09-15 · Aynı taramayı öteki sekmelere de yaptım — iki şey daha çıktı
 
 Terminal sınıfını kapattıktan sonra durmadım; aynı soruyu Activity, LFA ve Pro
