@@ -184,3 +184,4 @@
 389 2026-09-15T09:38:26Z baslatildi 0eb5cc6b
 389 2026-09-15T13:38:05Z kurulamadi-siniflandirilamadi b05131a1
 389 2026-09-15T13:54:22Z baslatildi b05131a1
+389 2026-09-15T14:08:10Z baslatildi f6a9faaa

@@ -21,6 +21,20 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **Kendi tazelik kapım bir kez yanlış alarm verdi** (21.260). 21.258'in kapısı
+  "ikili BU build başladıktan sonra mı yazıldı" diye soruyordu; temiz ağaçtan
+  yeniden kurulumda build GEÇTİ ama kapı "BAYAT" deyip kurmadı. Ölçüldü: ikili
+  16:54:17 · kaynak 16:51:47 · build günlüğü 0 derleme, 0 bağlama → derleyici
+  "güncel" dedi, ikiliyi yeniden bağlamadı; ikili güncel kaynağı zaten taşıyordu.
+  Kapı "build düştü, eski .app duruyor" ile "build geçti, iş yoktu"yu karıştırıyordu.
+  Soru derleme aracının kendi sorusuna çevrildi: **ikiliden yeni Swift girdisi var
+  mı?** Kapsam sınırı yazıldı (Metal/görsel/metin ölçülmez). Sınav
+  `scripts/tazelik-kapisi-sinavi.sh` **6/6 + K0** — bizi yakalayan durumu birebir
+  yeniden üretiyor (eski kapı reddeder, yeni geçirir). Sınavın kendi K0'ı da ilk
+  koşuda yanıldı (`grep` tireyle başlayan metni seçenek sandı); `grep -e` ile
+  düzeldi ve K0'ın gerçekten kırmızı olabildiği ayrıca kanıtlandı.
+  DERS: mutasyonum hayal ettiğim durumu sınamıştı, gerçeğin ürettiğini değil.
+
 - **🟢 ZİNCİR AÇILDI — Mac yeniden başlatıldı** (21.257). 21.248'in teşhisi bir
   TAHMİNDİ; tek çare dördünü birden çözünce HÜKÜM oldu: `whoami` → `ustareader` ·
   sunucu deposu gönderildi (`rev-list` 0) · Metal indi ve GERÇEK gölgelendiriciyi

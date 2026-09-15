@@ -3,6 +3,24 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · 🟢 TELEFONDA — kaydedilmiş koddan kuruldu
+
+Yeni sürüm telefonunda, ve bu sefer **kaydedilmiş** koddan kuruldu: telefona
+ne gittiyse, kayıt defterinde yazan tam olarak o. (Bir önceki kurulumda kod
+henüz kaydedilmemişti; defter eski bir kaydı yazmıştı ama uygulamada ondan
+fazlası vardı. Düzeltmek için önce kaydettim, sonra temiz koddan yeniden kurdum.)
+
+Arada **kendi yazdığım bir kontrol bir kez yanlış alarm verdi.** Kod
+değişmediği için derleyici uygulamayı yeniden paketlememişti; kontrol bunu
+"eski uygulama" sanıp kurmayı reddetti. Güvenli taraftaydı — telefonu bozmadı,
+sadece bir tur geciktirdi. Asıl ders şuydu: o kontrolü sınarken yalnız aklıma
+gelen durumları denemiştim, gerçeğin ürettiği "hiçbir şey değişmedi" durumunu
+değil. Kontrolü düzelttim ve bizi yakalayan durumu **birebir** yeniden kurup
+sınadım — eski hâli reddediyor, yeni hâli geçiriyor.
+
+Sende bir iş yok. Son adım bende: birikmiş her şeyi GitHub'a gönderiyorum.
+
+
 ## 2026-09-15 · 🟢 YENİDEN BAŞLATMA İŞE YARADI — ve iki gerçek sorun daha çözüldü
 
 **Senden istediğim tek şeyi yaptın, ve tuttu.** Mac açılınca kilitli olan dört
