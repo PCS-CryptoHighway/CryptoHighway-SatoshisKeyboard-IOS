@@ -337,6 +337,23 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   🔴 M1 sınavın kalbi: KUSURUN KENDİSİ geri kondu → nöbet KIRMIZI yandı.
   **BUILD SUCCEEDED · 331 nöbet kırmızı yok · Activity karesi temiz.**
 
+- **KAPSAM TARAMASI — Sinyal kusurunun DÖRT nüshası daha** (21.242).
+  21.241'den hemen sonra sınıf tarandı (101 kap · 439 View tipi): 7 aday,
+  3'ü dikey-içinde-dikey. ① Signal ✓ düzeltilmişti ② LFAItemEquipSection —
+  kabı `.sheet` içinde + `.presentationContentInteraction(.scrolls)`, DOĞRU ✓
+  ③ **ProfileItem — DÖRT bölüm** (tradeAsk·inventory·friends·notifications)
+  `Profile`ın dikey kabının İÇİNDE kendi dikey kabını kuruyordu; içerik
+  `.prefix(3)` ile SINIRLI, yükseklik sınırı YOK ⇒ hiç kaydırmıyor ama jesti
+  kuruyor. Dördü de söküldü (`LazyVStack` kaldı, görüntü DEĞİŞMEZ).
+  NÖBET GENİŞLEDİ: G2 = bayraktan BAĞIMSIZ genel sınıf (140 kap-içinde-tip).
+  Muafiyetler yazılı: yatay kap · perde içeriği · gömme bayrağıyla koşullu.
+  Mutasyon **6/6** (M4 tam bu sınıfı sınar).
+  ⚠ İki kendi hatam: (a) G2 üye adını satırın SON kelimesi sanıyordu →
+  LFAItemEquipSection haksız kırmızı; ad artık yakalama grubundan alınıyor.
+  (b) M4 çapası dört bölümde geçiyordu → sınav KENDİ GEÇERSİZLİĞİNİ bildirdi
+  (benzersizlik kapısı çalıştı), çapa bölüme özgü hâle getirildi.
+  **BUILD SUCCEEDED · 331 nöbet kırmızı yok.**
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

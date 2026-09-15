@@ -21,6 +21,7 @@ YEDEK = KOK / "reports/gomulu-kaydirma"
 
 SIGNAL = KOK / "CryptoHighway/View/Main/Signal/Signal.swift"
 ACTIVITY = KOK / "CryptoHighway/View/Main/Activity/ActivityView.swift"
+PROFIL = KOK / "CryptoHighway/Components/Profile/ProfileItem.swift"
 
 
 def kos(nobet=None):
@@ -46,6 +47,19 @@ SINAVLAR = [
     ("M2 gömülü çağrı SÖKÜLDÜ (yasa konusuz kalır)", "G0", ACTIVITY,
      'Signal(pageName: "Activity", gomulu: true)',
      'Signal(pageName: "Activity")', True),
+    # 🔴 G2'nin KENDİ KANITI: kapsam taramasında bulunan DÖRT nüshadan
+    #    birini geri koyar. Bu kap `.sheet` içinde DEĞİL, `gomulu` ile
+    #    koşullu DEĞİL ve DİKEY — yani tam G2'nin konusu.
+    # ⚠ ÇAPA BÖLÜME ÖZGÜ OLMALI: ilk hâli dört bölümde de geçiyordu
+    #    (dördü aynı desende) ve sınav KENDİ GEÇERSİZLİĞİNİ bildirdi.
+    #    `storeItemsVM.userStoreItems` yalnız `tradeAskSection`da geçer.
+    ("M4 Profil satırına iç DİKEY kap geri kondu", "G2", PROFIL,
+     "                LazyVStack(spacing: normalizeHeight(8)) {\n"
+     "                    ForEach(storeItemsVM.userStoreItems.prefix(3)) { item in",
+     "                ScrollView(.vertical, showsIndicators: false) { EmptyView() }\n"
+     "                LazyVStack(spacing: normalizeHeight(8)) {\n"
+     "                    ForEach(storeItemsVM.userStoreItems.prefix(3)) { item in",
+     True),
     ("KONTROL-1 zararsız yorum", "—", SIGNAL,
      "    private var govde: some View {",
      "    // zararsız\n    private var govde: some View {", False),
@@ -58,7 +72,7 @@ SINAVLAR = [
 
 def main() -> int:
     YEDEK.mkdir(parents=True, exist_ok=True)
-    asil = {p: p.read_text(encoding="utf-8") for p in (SIGNAL, ACTIVITY)}
+    asil = {p: p.read_text(encoding="utf-8") for p in (SIGNAL, ACTIVITY, PROFIL)}
     for p, t in asil.items():
         (YEDEK / (p.name + ".orijinal")).write_text(t, encoding="utf-8")
 

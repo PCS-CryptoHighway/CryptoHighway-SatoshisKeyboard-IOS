@@ -2,7 +2,7 @@ GÖMÜLÜ KAYDIRMA NÖBETİ — MUTASYON KARNESİ
 nöbet: tools/numbers/gomulu_kaydirma_guard.py
 
 M0 (dokunulmamış ağaç)  kod=0  YEŞİL
-   ✅ GÖMÜLÜ KAYDIRMA TEMİZ  (1 gömülü tip · 1 tanım dosyası · 1 kap `gomulu` ile koşullu · koşulsuz 0)
+   ✅ GÖMÜLÜ KAYDIRMA TEMİZ  (1 gömülü tip · 1 tanım dosyası · 1 kap `gomulu` ile koşullu · koşulsuz 0 · G2: 140 kap-içinde-tip incelendi · dikey-içinde-dikey 0)
 
 ✅ M1 KUSURUN KENDİSİ geri kondu (koşulsuz ScrollView)  [G1]
    beklenen=KIRMIZI  gerçek=KIRMIZI
@@ -10,17 +10,20 @@ M0 (dokunulmamış ağaç)  kod=0  YEŞİL
 ✅ M2 gömülü çağrı SÖKÜLDÜ (yasa konusuz kalır)  [G0]
    beklenen=KIRMIZI  gerçek=KIRMIZI
    🔴 G0 VAKUM: hiçbir `gomulu: true` çağrısı bulunamadı.
+✅ M4 Profil satırına iç DİKEY kap geri kondu  [G2]
+   beklenen=KIRMIZI  gerçek=KIRMIZI
+   🔴 G2 DİKEY KAP İÇİNDE DİKEY KAP (1)
 ✅ KONTROL-1 zararsız yorum  [—]
    beklenen=YEŞİL  gerçek=YEŞİL
-   ✅ GÖMÜLÜ KAYDIRMA TEMİZ  (1 gömülü tip · 1 tanım dosyası · 1 kap `gomulu` ile koşullu · koşulsuz 0)
+   ✅ GÖMÜLÜ KAYDIRMA TEMİZ  (1 gömülü tip · 1 tanım dosyası · 1 kap `gomulu` ile koşullu · koşulsuz 0 · G2: 140 kap-içinde-tip incelendi · dikey-içinde-dikey 0)
 ✅ KONTROL-2 gömülü dal KORUNUYOR (VStack yolu)  [—]
    beklenen=YEŞİL  gerçek=YEŞİL
-   ✅ GÖMÜLÜ KAYDIRMA TEMİZ  (1 gömülü tip · 1 tanım dosyası · 1 kap `gomulu` ile koşullu · koşulsuz 0)
+   ✅ GÖMÜLÜ KAYDIRMA TEMİZ  (1 gömülü tip · 1 tanım dosyası · 1 kap `gomulu` ile koşullu · koşulsuz 0 · G2: 140 kap-içinde-tip incelendi · dikey-içinde-dikey 0)
 ✅ M3 KONUSUZ AĞAÇ  [G0]
    beklenen=KIRMIZI  gerçek=KIRMIZI
    🔴 G0 VAKUM: hiçbir `gomulu: true` çağrısı bulunamadı.
 
 GERİ YÜKLEME kod=0  YEŞİL
-   ✅ GÖMÜLÜ KAYDIRMA TEMİZ  (1 gömülü tip · 1 tanım dosyası · 1 kap `gomulu` ile koşullu · koşulsuz 0)
+   ✅ GÖMÜLÜ KAYDIRMA TEMİZ  (1 gömülü tip · 1 tanım dosyası · 1 kap `gomulu` ile koşullu · koşulsuz 0 · G2: 140 kap-içinde-tip incelendi · dikey-içinde-dikey 0)
 
-SONUÇ  5/5 geçti
+SONUÇ  6/6 geçti

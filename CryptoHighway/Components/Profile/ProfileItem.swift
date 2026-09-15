@@ -225,18 +225,22 @@ struct ProfileItem: View {
                     action: { router.pushTrade() }
                 )
             } else {
-                ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(spacing: normalizeHeight(8)) {
-                        ForEach(storeItemsVM.userStoreItems.prefix(3)) { item in
-                            TradeItem(
-                                tradeText:
-                                    "\(item.name)",
-                                quantity: item.quantity,
-                                closeTrade: {
-                                    router.pushTrade()
-                                }
-                            )
-                        }
+                // 🔴 İÇ KAP SÖKÜLDÜ (2026-09-15 · hüküm 21.241 · kapsam taraması)
+                //    `Profile`ın kendi dikey kabının İÇİNDE ikinci bir dikey kap
+                //    vardı. İçerik `.prefix(3)` ile SINIRLI olduğu için o kap hiç
+                //    kaydırmıyordu — ama jesti kuruyor ve parmağı ÇALIYORDU.
+                //    Sinyal'de Reader'ın hissettiği kusurun aynısı (dördüncü nüsha).
+                //    ⚠ Görüntü DEĞİŞMEZ: içerik zaten sığıyordu.
+                LazyVStack(spacing: normalizeHeight(8)) {
+                    ForEach(storeItemsVM.userStoreItems.prefix(3)) { item in
+                        TradeItem(
+                            tradeText:
+                                "\(item.name)",
+                            quantity: item.quantity,
+                            closeTrade: {
+                                router.pushTrade()
+                            }
+                        )
                     }
                 }
             }
@@ -275,17 +279,21 @@ struct ProfileItem: View {
                 }
                 .padding(.top, normalizeHeight(12))
             } else {
-                ScrollView(.vertical, showsIndicators: false) {
-                    LazyVStack(spacing: normalizeHeight(8)) {
-                        ForEach(Array(userVM.userItems.prefix(3))) {
-                            item in
-                            InventoryItem(
-                                imageName: item.imageUrl,
-                                itemCode: item.itemCode,
-                                title: item.name,
-                                description: item.description
-                            )
-                        }
+                // 🔴 İÇ KAP SÖKÜLDÜ (2026-09-15 · hüküm 21.241 · kapsam taraması)
+                //    `Profile`ın kendi dikey kabının İÇİNDE ikinci bir dikey kap
+                //    vardı. İçerik `.prefix(3)` ile SINIRLI olduğu için o kap hiç
+                //    kaydırmıyordu — ama jesti kuruyor ve parmağı ÇALIYORDU.
+                //    Sinyal'de Reader'ın hissettiği kusurun aynısı (dördüncü nüsha).
+                //    ⚠ Görüntü DEĞİŞMEZ: içerik zaten sığıyordu.
+                LazyVStack(spacing: normalizeHeight(8)) {
+                    ForEach(Array(userVM.userItems.prefix(3))) {
+                        item in
+                        InventoryItem(
+                            imageName: item.imageUrl,
+                            itemCode: item.itemCode,
+                            title: item.name,
+                            description: item.description
+                        )
                     }
                 }
             }
@@ -337,12 +345,16 @@ struct ProfileItem: View {
                         .padding(.top, normalizeHeight(4))
                 }
             } else {
-                ScrollView(showsIndicators: false) {
-                    LazyVStack(spacing: normalizeHeight(8)) {
-                        ForEach(Array(friendsVM.friends.prefix(3))) {
-                            item in
-                            FriendsItem(username: item.username, avatarUrl: item.avatarUrl)
-                        }
+                // 🔴 İÇ KAP SÖKÜLDÜ (2026-09-15 · hüküm 21.241 · kapsam taraması)
+                //    `Profile`ın kendi dikey kabının İÇİNDE ikinci bir dikey kap
+                //    vardı. İçerik `.prefix(3)` ile SINIRLI olduğu için o kap hiç
+                //    kaydırmıyordu — ama jesti kuruyor ve parmağı ÇALIYORDU.
+                //    Sinyal'de Reader'ın hissettiği kusurun aynısı (dördüncü nüsha).
+                //    ⚠ Görüntü DEĞİŞMEZ: içerik zaten sığıyordu.
+                LazyVStack(spacing: normalizeHeight(8)) {
+                    ForEach(Array(friendsVM.friends.prefix(3))) {
+                        item in
+                        FriendsItem(username: item.username, avatarUrl: item.avatarUrl)
                     }
                 }
             }
@@ -385,20 +397,24 @@ struct ProfileItem: View {
                         .padding(.top, normalizeHeight(4))
                 }
             } else {
-                ScrollView(showsIndicators: false) {
-                    LazyVStack(spacing: normalizeHeight(8)) {
-                        ForEach(Array(userVM.notificationsItems.prefix(3))) {
-                            item in
-                            let notificationType = NotificationType(rawValue: item.topic.uppercased()) ?? .system
-                            NotificationsItem(
-                                imageName: notificationType.iconName,
-                                notificationName: item.topic,
-                                sentAt: item.sentAt,
-                                title: item.title,
-                                description: item.body
-                            )
-                            .padding(.leading, normalizeWidth(24))
-                        }
+                // 🔴 İÇ KAP SÖKÜLDÜ (2026-09-15 · hüküm 21.241 · kapsam taraması)
+                //    `Profile`ın kendi dikey kabının İÇİNDE ikinci bir dikey kap
+                //    vardı. İçerik `.prefix(3)` ile SINIRLI olduğu için o kap hiç
+                //    kaydırmıyordu — ama jesti kuruyor ve parmağı ÇALIYORDU.
+                //    Sinyal'de Reader'ın hissettiği kusurun aynısı (dördüncü nüsha).
+                //    ⚠ Görüntü DEĞİŞMEZ: içerik zaten sığıyordu.
+                LazyVStack(spacing: normalizeHeight(8)) {
+                    ForEach(Array(userVM.notificationsItems.prefix(3))) {
+                        item in
+                        let notificationType = NotificationType(rawValue: item.topic.uppercased()) ?? .system
+                        NotificationsItem(
+                            imageName: notificationType.iconName,
+                            notificationName: item.topic,
+                            sentAt: item.sentAt,
+                            title: item.title,
+                            description: item.body
+                        )
+                        .padding(.leading, normalizeWidth(24))
                     }
                 }
             }

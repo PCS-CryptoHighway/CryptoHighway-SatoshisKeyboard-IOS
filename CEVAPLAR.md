@@ -3,6 +3,51 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · Aynı kusurdan DÖRT tane daha vardı — Profil sayfasında
+
+Sinyal'i düzelttikten sonra tek nüshayla yetinmedim: **sınıfı taradım.**
+101 kaydırma kabı, 439 görünüm tipi. Üç gerçek aday çıktı:
+
+| nerede | karar |
+|---|---|
+| **Sinyal** | senin bulduğun — düzeltildi ✓ |
+| LFA eşya seçici | kabı bir **perdenin** içinde; perde kendi kabını kurar — **doğru** ✓ |
+| **Profil satırları** | 🔴 **dört tane daha, aynı kusur** |
+
+### Profil'de ne vardı
+
+Profil'in dört açılır bölümü (satışlar · envanter · arkadaşlar · bildirimler)
+Profil'in kendi kaydırmasının **içinde kendi kaydırmasını** kuruyordu. Hepsi
+birebir aynı ve şu yüzden çok belirgin:
+
+    içerik en fazla 3 satır  →  o kap ZATEN hiç kaydırmıyor
+    yükseklik sınırı yok     →  ama parmağı yakalayan jesti kuruyor
+
+Yani o dört kap **hiçbir iş yapmıyordu**, sadece kusur üretiyordu. Söktüm.
+**Görüntü değişmiyor** — içerik zaten sığıyordu.
+
+### Nöbeti de genişlettim
+
+Önce "gömülü bayrağı olan yüzeyler" için yazmıştım. Ama kusur bayrağa bağlı
+değil: **bir kaydırmanın içine konan her yüzey** için geçerli. Artık öyle
+bakıyor, ve muafiyetleri de yazılı: yatay kap sorun değil, perdenin kendi
+kabı doğru.
+
+Sınav **6/6** — ve testlerden biri tam olarak Profil kusurunu geri koyup
+nöbetin onu gördüğünü kanıtlıyor.
+
+### İki kez kendi aletim yanılttı, ikisi de yazıldı
+
+**Birincisi:** nöbet üye adını yanlış okuyordu (satırın son kelimesini
+alıyordu) ve bu yüzden LFA eşya seçicisini **haksız yere** suçladı. Düzeltildi.
+
+**İkincisi:** testin aradığı metin dört bölümde birden geçiyordu; test
+**kendi geçersizliğini bildirdi** ve durdu. Bu iyi haber — bugün eklediğim
+"tek eşleşme" kapısı çalıştı.
+
+**331 nöbet, kırmızı yok.**
+
+
 ## 2026-09-15 · Sinyal sayfasının tek başına kayması — buldum, düzelttim
 
 Tarifin sebebi birebir çıktı: **ekranda iki ayrı kaydırma vardı.**
