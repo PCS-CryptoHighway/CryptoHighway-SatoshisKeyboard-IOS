@@ -1,0 +1,62 @@
+ⓘ METİN OPAKLIĞI — 729 Swift dosyası tarandı
+
+   ham `.opacity(0.x)` çağrısı         2224
+   ├─ METİN RENGİNE (glif)             1146  🔴 okunurluk konusu
+   ├─ METİN GÖRÜNÜMÜNE (çok satır dâhil)   3  🔴 okunurluk konusu
+   ├─ metin DIŞI (zemin/gölge/çizgi)    675  ✓ okunurluk konusu değil
+   └─ SINIFLANDIRILAMADI                400  ⚠ elle bakılacak
+
+   ✓ sınıf toplamı = ham toplam (2224) — sessiz kayıp yok
+
+   METİN opaklığı toplam              1149
+   bunlardan α < 0.58                  638  ← ÖLÇÜLMEMİŞ BORÇ
+   (0.58 eşiği hüküm 21.237'de ölçüldü: rozet o değerde 4.80:1 verdi)
+
+   α dağılımı (düşükten yükseğe):
+      0.05     17 yer
+      0.06      1 yer
+      0.08      7 yer
+      0.1      24 yer
+      0.14      1 yer
+      0.2      37 yer
+      0.25     10 yer
+      0.28      1 yer
+      0.3      48 yer
+      0.32      3 yer
+      0.35     52 yer
+      0.38      1 yer
+      0.4     159 yer
+      0.42      6 yer
+      0.45     75 yer
+      0.46      1 yer
+      0.48      1 yer
+      0.5     112 yer
+      0.55     82 yer
+
+   en yoğun 12 dosya (173 dosyaya yayılmış):
+       32  CryptoHighway/View/Main/Forge/QuantumForgeView.swift
+       19  CryptoHighway/View/Main/Purchase/PurchaseScreen.swift
+       17  CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift
+       13  CryptoHighway/Components/Settings/GraphicsSettingsView.swift
+       13  CryptoHighway/View/Main/Profile/ProfileSubViews/Inventory.swift
+       12  CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift
+       12  CryptoHighway/Components/CryptoMarket/TradesCard.swift
+       12  CryptoHighway/Components/Inventory/HaritaKarti.swift
+       11  CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift
+       11  CryptoHighway/View/Main/Profile/ProfileSubViews/AccountInfo.swift
+       10  CryptoHighway/Components/CryptoMarket/OrdersCard.swift
+       10  CryptoHighway/Components/LFAGame/CryptoMarketEquipSection.swift
+
+   ⚠ SINIFLANDIRILAMAYAN 400 çağrıdan ilk 8:
+      0.45   CryptoHighway/Components/Animations/AchievementCelebrationOverlay.swift:279
+      0.35   CryptoHighway/Components/Animations/AchievementCelebrationOverlay.swift:279
+      0.55   CryptoHighway/Components/Animations/AchievementCelebrationOverlay.swift:302
+      0.7    CryptoHighway/Components/Animations/AchievementCelebrationOverlay.swift:380
+      0.2    CryptoHighway/Components/Animations/AchievementCelebrationOverlay.swift:381
+      0.85   CryptoHighway/Components/Animations/AchievementCelebrationOverlay.swift:427
+      0.55   CryptoHighway/Components/Animations/AchievementCelebrationOverlay.swift:480
+      0.08   CryptoHighway/Components/Animations/AchievementCelebrationOverlay.swift:481
+      (bunlar 'metin değil' SAYILMADI — bilinmiyor diye ayrı duruyor)
+
+⚠ Bu liste bir SUÇLAMA DEĞİLDİR. Düşük opaklık kusur değil;
+  ÖLÇÜLMEMİŞ olması borçtur. Her biri kendi zemininde ölçülmeli.
