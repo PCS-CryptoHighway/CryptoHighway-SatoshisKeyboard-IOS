@@ -266,6 +266,17 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   karede 2.53, jetonlardan 3.42. ⇒ iri metinde KARE, küçük metinde TÜRETME.
   **BUILD SUCCEEDED.**
 
+- **OKUNABİLİRLİK TARAMASI ÜÇ ANA EKRANDA — SİSTEMİK DEĞİLMİŞ** (21.237 turu).
+  `kare_kontrasti.py --tara` üç ekranda koşuldu:
+    Pro       → kusur GERÇEK ve uyum metinlerinde toplanmış (düzeltildi)
+    LFA       → 6 kutu, hepsi TEK ve komşusuz; ikisi (y≈741/754) devre dışı
+                düğmeler (ULTI · ONE kilitli, TAP ATTACK aktif) — WCAG devre
+                dışı denetimleri kontrast kuralından MUAF tutar ⇒ doğru hâli bu
+    Activity  → 2 kutu, ikisi de tek/komşusuz (doku gürültüsü)
+  ⇒ Bir metin satırı yan yana BİRKAÇ kutuya yayılır; TEK kutu metin değildir.
+  ⇒ SONUÇ: okunabilirlik sorunu oyun geneline yayılmış DEĞİL — bilerek
+    sönükleştirilmiş uyum metinlerinde toplanmıştı ve orası kapandı.
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;
