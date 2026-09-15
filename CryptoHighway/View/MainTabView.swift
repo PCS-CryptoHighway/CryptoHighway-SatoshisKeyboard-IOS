@@ -384,7 +384,24 @@ struct MainTabView: View {
     }
 
     var body: some View {
-        ZStack {
+        // ─────────────────────────────────────────────────────────────────────
+        // 🔴 XCODE 27 BU ZİNCİRDE VAZGEÇTİ (2026-09-15 · hüküm 21.259)
+        //
+        // Gövde TEK bir ifadeydi: `ZStack {…}` + ~50 halkalı modifier zinciri.
+        // Xcode 27'nin tip denetleyicisi bütçesini zincirin TAMAMINDA tüketti
+        // ("unable to type-check this expression in reasonable time"). Hata
+        // önce 834'te çıktı; iki kapanış metoda taşınınca 906'ya KAYDI — yani
+        // tek bir ağır nokta değil, zincirin TOPLAM yüküydü. Bu dosya build 389
+        // ile bayt bayt aynıydı ve eski derleyici onu geçirmişti.
+        //
+        // ÇARE: yerel `let` durakları. Her `let` ayrı bir ifade olarak denetlenir.
+        // ⚠ KOD `var body`DEN ÇIKMADI — kasıtlı. Kökü izleyen nöbetlerin bir
+        //   kısmı struct'ı, `sayfa_kenari` ise özellikle `var body`yi okuyor;
+        //   modifierları başka özelliklere taşımak onları KÖR ederdi (vakum).
+        // ⚠ SIRA BİREBİR KORUNDU — overlay sırası z-sırasıdır. `let` yalnız
+        //   ara sonuca AD verir; ortaya çıkan görünüm değeri ve türü aynıdır.
+        // ─────────────────────────────────────────────────────────────────────
+        let kok = ZStack {
             // Main-Navigator 3 tab order: Streak (left) → LFA (center) → Terminal (right).
             // Activity Side-Navigator'ın en üstünde (push destination); Pro post-launch açılır.
             // Tab bar oyunun her yerinde aktif kalır (`.toolbar(.visible, for: .tabBar)`).
@@ -557,6 +574,7 @@ struct MainTabView: View {
             // MARK: - Side Menu
             SideMenuView(isShowing: $showSidebar)
         }
+        let katman1 = kok
         .environment(\.zoomNamespace, zoomNS)   // 26.6 — üç numune yer bunu okur
         .ignoresSafeArea(.keyboard, edges: .bottom)
         // Main-Navigator oyunun her yerinde aktif — TabBarHiddenKey artık ignore edilir.
@@ -680,6 +698,7 @@ struct MainTabView: View {
             // MainTabView'e observation EKLENMEZ. FounderPeak DNA'sı + üç çıkış.
             DojoReturnCardHost()
         }
+        let katman2 = katman1
         .overlay {
             // MİSAFİR S8 — isim töreni sunum kararı. Leaf host (Color.clear +
             // sheet); MainTabView'e observation EKLENMEZ (tap re-render
@@ -725,6 +744,7 @@ struct MainTabView: View {
             // yolundan gelir; lfaStore/tap frekansı OBSERVE EDİLMEZ.
             DoctrineInvestitureHost()
         }
+        let katman3 = katman2
         // RDL §priority focus (2026-05-10) — Omegatsu chain complete aktifken
         // alttaki TabView içeriği + tab bar + diğer celebration host'lar
         // opacity 0.30'a fade. Modal kendisi BU MODIFIER'IN ALTINDA olduğu
@@ -801,73 +821,14 @@ struct MainTabView: View {
         .onReceive(
             NotificationCenter.default.publisher(for: .showInAppToast)
         ) { notification in
-            if let userInfo = notification.userInfo,
-               let title = userInfo["title"] as? String,
-               let message = userInfo["message"] as? String
-            {
-                let icon = (userInfo["icon"] as? String) ?? "info.circle"
-                let color: Color
-                if let colorHex = userInfo["color"] as? String {
-                    color = Color(hex: colorHex)
-                } else {
-                    color = .brand
-                }
-                // RDL §FIFO — Barbell aktifse toast'ı pending'e yaz, dismiss
-                // sonra present. Tek sinyal, tek seferde.
-                if showBarbellFeedback {
-                    pendingToast = PendingToast(title: title, message: message, icon: icon, color: color)
-                    return
-                }
-                self.toastTitle = title
-                self.toastMessage = message
-                self.toastIcon = icon
-                self.toastColor = color
-                // C-16 — toast'un varış rotası (boş = rotasız bilgi toast'ı).
-                self.toastDeepLink = (userInfo["deepLink"] as? String) ?? ""
-                // Subtle SFX + selection haptic — bayağı değil
-                SFXManager.shared.play(.combo, haptic: .selectionChange)
-                withAnimation(RDLMotion.honest(.spring(response: 0.45, dampingFraction: 0.78))) { self.showToast = true }
-                // PK-teknik-02 — abonesiz çağrı. `shared` açılışta dolar
-                // (AppCoordinator'ın örneği), bu yüzden burada nil olamaz;
-                // yine de opsiyonel zincir, testte/preview'da sessiz çakmayı
-                // önler.
-                UserViewModel.shared?.getUnreadNotificationCount()
-            }
+            handleInAppToast(notification)
         }
         .onReceive(
             NotificationCenter.default.publisher(for: .barbellToggled)
         ) { notification in
-            if let activated = notification.userInfo?["activated"] as? Bool {
-                let text = activated
-                    ? "Barbell Activated"
-                    : "Barbell Deactivated\nAll Positions Closed"
-                let icon = activated
-                    ? "bolt.shield.fill"
-                    : "xmark.shield.fill"
-                let color: Color = activated ? Color.brandCyan : .colorError
-                // RDL §FIFO — Toast aktifse barbell'i pending'e yaz.
-                if showToast {
-                    pendingBarbell = PendingBarbell(text: text, icon: icon, color: color)
-                    return
-                }
-                hapticFeedback()
-                barbellFeedbackText = text
-                barbellFeedbackIcon = icon
-                barbellFeedbackColor = color
-                withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.7))) {
-                    showBarbellFeedback = true
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                    withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) {
-                        showBarbellFeedback = false
-                    }
-                    // RDL §FIFO — barbell dismiss sonrası bekleyen toast varsa present
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        drainPendingNotificationsAfterBarbell()
-                    }
-                }
-            }
+            handleBarbellToggled(notification)
         }
+        katman3
         .onAppear { handleRootAppear() }
         .onChange(of: router.activeTab) { _, newTab in
             // Saliesine fiyat polling — Pro tab visible iken çalışır,
@@ -1214,6 +1175,90 @@ struct MainTabView: View {
         UserViewModel.shared?.getUnreadNotificationCount()
     }
 
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // 🔴 XCODE 27 TİP DENETLEYİCİSİ BU İFADEDE VAZGEÇTİ (2026-09-15 · 21.259)
+    //
+    // `MainTabView.swift:834` — "the compiler is unable to type-check this
+    // expression in reasonable time". Dosya build 389 ile BAYT BAYT AYNIYDI
+    // (`git diff 0eb5cc6b HEAD` boş) ve build 389 onu derlemişti. Yani kusur
+    // kodda değil, yeni derleyicideydi: iki `.onReceive` kapanışı, 600. satırdan
+    // önce başlayan TEK dev modifier zincirinin içindeydi ve her `as?`, `??`,
+    // üçlü ifade ve `withAnimation` o tek ifadenin tür çıkarımına ekleniyordu.
+    //
+    // ÇARE: gövdeler isimli metodlara taşındı — her birinin kendi tür sınırı
+    // olur, zincir yalnız bir çağrı görür. DAVRANIŞ DEĞİŞMEDİ: gövde metni
+    // dosyadan satır satır alındı (yeniden yazılmadı), `return` kapanıştan
+    // değil metoddan döner — aynı erken çıkış. `@State` yazımı metodda da
+    // geçerli: sarmalayıcının `wrappedValue` ayarlayıcısı `nonmutating`dir.
+    // ─────────────────────────────────────────────────────────────────────────
+    private func handleInAppToast(_ notification: Notification) {
+        if let userInfo = notification.userInfo,
+           let title = userInfo["title"] as? String,
+           let message = userInfo["message"] as? String
+        {
+            let icon = (userInfo["icon"] as? String) ?? "info.circle"
+            let color: Color
+            if let colorHex = userInfo["color"] as? String {
+                color = Color(hex: colorHex)
+            } else {
+                color = .brand
+            }
+            // RDL §FIFO — Barbell aktifse toast'ı pending'e yaz, dismiss
+            // sonra present. Tek sinyal, tek seferde.
+            if showBarbellFeedback {
+                pendingToast = PendingToast(title: title, message: message, icon: icon, color: color)
+                return
+            }
+            self.toastTitle = title
+            self.toastMessage = message
+            self.toastIcon = icon
+            self.toastColor = color
+            // C-16 — toast'un varış rotası (boş = rotasız bilgi toast'ı).
+            self.toastDeepLink = (userInfo["deepLink"] as? String) ?? ""
+            // Subtle SFX + selection haptic — bayağı değil
+            SFXManager.shared.play(.combo, haptic: .selectionChange)
+            withAnimation(RDLMotion.honest(.spring(response: 0.45, dampingFraction: 0.78))) { self.showToast = true }
+            // PK-teknik-02 — abonesiz çağrı. `shared` açılışta dolar
+            // (AppCoordinator'ın örneği), bu yüzden burada nil olamaz;
+            // yine de opsiyonel zincir, testte/preview'da sessiz çakmayı
+            // önler.
+            UserViewModel.shared?.getUnreadNotificationCount()
+        }
+    }
+
+    private func handleBarbellToggled(_ notification: Notification) {
+        if let activated = notification.userInfo?["activated"] as? Bool {
+            let text = activated
+                ? "Barbell Activated"
+                : "Barbell Deactivated\nAll Positions Closed"
+            let icon = activated
+                ? "bolt.shield.fill"
+                : "xmark.shield.fill"
+            let color: Color = activated ? Color.brandCyan : .colorError
+            // RDL §FIFO — Toast aktifse barbell'i pending'e yaz.
+            if showToast {
+                pendingBarbell = PendingBarbell(text: text, icon: icon, color: color)
+                return
+            }
+            hapticFeedback()
+            barbellFeedbackText = text
+            barbellFeedbackIcon = icon
+            barbellFeedbackColor = color
+            withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.7))) {
+                showBarbellFeedback = true
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) {
+                    showBarbellFeedback = false
+                }
+                // RDL §FIFO — barbell dismiss sonrası bekleyen toast varsa present
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    drainPendingNotificationsAfterBarbell()
+                }
+            }
+        }
+    }
 
     /// N-22 turu (2026-08-11): kök `onAppear` gövdesi buraya taşındı.
     /// Sebep teknik ve serttir — tek bir koşul eklemek SwiftUI tip

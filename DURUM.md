@@ -21,6 +21,34 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🟢 ZİNCİR AÇILDI — Mac yeniden başlatıldı** (21.257). 21.248'in teşhisi bir
+  TAHMİNDİ; tek çare dördünü birden çözünce HÜKÜM oldu: `whoami` → `ustareader` ·
+  sunucu deposu gönderildi (`rev-list` 0) · Metal indi ve GERÇEK gölgelendiriciyi
+  derledi (9504 baytlık `.air` — indirmenin çıkış kodu değil çıktı ölçüldü).
+  Sunucu: `perf-tarihce` + `perf-alanlar` kaydedildi ve gönderildi (`8f6e89d`,
+  salt okur, sır basmaz — ikisi de grep ile sınandı).
+
+- **Kurulum betiği BAYAT uygulamayı kuruyordu** (21.258). Build adımı
+  `xcodebuild | grep` idi — boru çıkış kodunu yuttu; sonra kapı yalnız ".app VAR
+  mı" diye sordu, VARDI ama önceki build'den kalmaydı. Cihaz "imza doğrulanamadı"
+  dedi; ASIL sebep (derleme düştü) gömülüydü. Çare: çıkış kodu doğrudan +
+  TAZELİK kapısı (`-nt` çıpası). Mutasyon 2/2; ve gerçek hayatta İKİ yönde de
+  doğrulandı: düşüşte "kurulum DENENMEDİ", başarıda "ikili bu build'de yazıldı".
+
+- **Xcode 27 ana ekranı derleyemiyordu** (21.259). Kod değişmemişti — dosya build
+  389 ile bayt bayt aynıydı. Hata önce 834'te çıktı, iki kapanış metoda
+  taşınınca **906'ya kaydı**: tek bir ağır nokta değil, `var body`nin ~50
+  halkalı TEK ifadesinin toplam yükü. Zincir yerel `let` duraklarıyla **beş
+  ifadeye** bölündü; kod `var body`den ÇIKARILMADI (kökü izleyen nöbetlerden
+  `sayfa_kenari` özellikle `var body`yi okuyor — taşımak onu kör ederdi).
+  Doğrulama: modifier 44 = 44 · kökü izleyen 5 nöbet önce/sonra birebir AYNI ·
+  **BUILD SUCCEEDED** · telefonda.
+
+  🟡 AÇIK ALET BORCU: `device-deploy.sh` KİRLİ ağacı kaydetmiyor. Bu kurulum
+  kaydedilmemiş değişikliklerle derlendi ama defter kaynağı `b05131a1` yazdı —
+  ikilide o kayıttan fazlası vardı. Bu yüzden sıra: KAYDET → kayıtlı ağaçtan
+  YENİDEN KUR → gönder.
+
 - **🔴 TEK NOKTADAN KİLİT — makinenin ad çözümü kapalı.** Dört ayrı arıza gibi
   görünen şey tek kök nedendi (hüküm 21.248): grup adı çözülüyor, KULLANICI adı
   çözülmüyor (`id -un` → `501`); ham DNS çalışıyor, sistem çözümleyicisi

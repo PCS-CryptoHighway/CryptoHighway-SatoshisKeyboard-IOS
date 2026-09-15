@@ -143,16 +143,56 @@ case "$STATE" in
 esac
 
 echo "== 2/4 build ($CONFIG) =="
+# ─────────────────────────────────────────────────────────────────────────────
+# 🔴 BAYAT .app KURULDU (2026-09-15 · hüküm 21.258) — İKİ KUSUR ÜST ÜSTE
+#
+# ① BORU ÇIKIŞ KODUNU YUTUYORDU. Eski hâl `xcodebuild ... | grep ...` idi.
+#    Bir boru hattının çıkış kodu SON komuttan gelir; build DÜŞSE de adım
+#    geçti. Bu dosyanın 50. satırı "NEDEN BORU YOK" diye bu dersi YAZIYOR —
+#    ama ders 3/4'e uygulanmış, 2/4'e uygulanmamıştı. (İkiz kural tek dosyada.)
+#
+# ② VARLIK TAZELİK DEĞİLDİR. Kapı yalnız ".app klasörü VAR mı?" diye
+#    soruyordu. VARDI — ÖNCEKİ başarılı build'den kalmaydı. Betik o bayat
+#    .app'i kurmaya çalıştı ve cihaz "imza doğrulanamadı" dedi.
+#    ⇒ Ekrana düşen SON hata imza hatasıydı; ASIL sebep (derleme düştü) üç
+#      satır yukarıda gömülüydü. Sona bakan teşhis YANLIŞ sınıfı bulurdu.
+#
+# ÇARE: çıkış kodu doğrudan okunur (boru yok, çıktı dosyaya) VE .app bu
+#       build'in BAŞLANGICINDAN yeni olmalı.
+# ─────────────────────────────────────────────────────────────────────────────
+BUILD_LOG="$(mktemp -t chw-build)"
+BUILD_BASI="$(mktemp -t chw-build-basi)"   # tazelik çıpası: bu andan yeni olmalı
+set +e
 xcodebuild -scheme CryptoHighway -configuration "$CONFIG" \
   -destination 'generic/platform=iOS' -derivedDataPath "$DD" \
-  -allowProvisioningUpdates build 2>&1 \
-  | grep -E "error:|BUILD (SUCCEEDED|FAILED)" | grep -v AssetCatalog
+  -allowProvisioningUpdates build > "$BUILD_LOG" 2>&1
+BUILD_KOD=$?
+set -e
+grep -E "error:|BUILD (SUCCEEDED|FAILED)" "$BUILD_LOG" | grep -v AssetCatalog || true
+
+if [ "$BUILD_KOD" -ne 0 ]; then
+  echo "🔴 BUILD DÜŞTÜ (xcodebuild çıkış $BUILD_KOD) — kurulum DENENMEDİ."
+  echo "   Tam günlük: $BUILD_LOG"
+  echo "   ⚠ Eski .app diskte durabilir; onu kurmak bayat kodu telefona basmak olur."
+  rm -f "$BUILD_BASI"
+  exit 1
+fi
 
 APP="$DD/Build/Products/$CONFIG-iphoneos/CryptoHighway.app"
 if [ ! -d "$APP" ]; then
   echo "🔴 .app üretilmedi: $APP"
+  rm -f "$BUILD_BASI"
   exit 1
 fi
+# TAZELİK: .app'in içindeki ikili bu build başladıktan SONRA yazılmış olmalı.
+if [ ! "$APP/CryptoHighway" -nt "$BUILD_BASI" ]; then
+  echo "🔴 .app BAYAT — bu build'den önce yazılmış: $APP"
+  echo "   Build 'başarılı' dedi ama ikiliyi tazelemedi. Kurulum DENENMEDİ."
+  rm -f "$BUILD_BASI"
+  exit 1
+fi
+rm -f "$BUILD_BASI"
+echo "   ✓ .app taze (ikili bu build'de yazıldı)"
 
 echo "== 3/4 kurulum =="
 # BAŞARIYI VARSAYMA, ÖLÇ (2026-08-12): ilk sürüm kurulum DÜŞSE BİLE

@@ -3,6 +3,37 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · 🟢 YENİDEN BAŞLATMA İŞE YARADI — ve iki gerçek sorun daha çözüldü
+
+**Senden istediğim tek şeyi yaptın, ve tuttu.** Mac açılınca kilitli olan dört
+şeyin dördü de geri geldi: bilgisayar adını tanıyor, GitHub'a bağlanıyor, Apple'ın
+aleti indi ve gerçekten çalışıyor.
+
+Ama yol açılınca iki gerçek sorun daha çıktı. İkisini de çözdüm:
+
+**① Telefona kurma aleti ESKİ sürümü kurmaya çalışıyordu.**
+Yeni sürüm derlenemeyince, alet bir önceki denemeden kalan eski uygulamayı
+"işte burada" diye bulup telefona basmaya çalıştı. Telefon da "bu uygulamanın
+imzası tutmuyor" dedi. Yani ekrana düşen hata imza hatasıydı — ama asıl sebep
+derlemenin düşmesiydi ve o, üç satır yukarıda gömülüydü.
+Artık alet uygulamanın **bu seferki** derlemeden çıktığını kontrol ediyor.
+Bugün iki yönde de gördüm: derleme düşünce "kurmayı denemedim" dedi, derleme
+geçince "uygulama taze" dedi.
+
+**② Xcode'un yeni sürümü ana ekran dosyasını derleyemiyordu.**
+Kodda hata yoktu — aynı dosya bir önceki sürümde sorunsuz derlenmişti. Yeni
+derleyici, oyunun ana ekranındaki çok uzun tek bir yapıda "bu kadar uzun şeyi
+çözemem" diyip vazgeçiyordu. Önce bir parçasını ayırdım; hata başka bir satıra
+kaydı. Bu bana şunu gösterdi: sorun tek bir yerde değil, yapının **toplam
+uzunluğundaydı**. Yapıyı beş parçaya böldüm — kodu yerinden oynatmadan, sırasını
+bozmadan. O dosyayı izleyen beş kontrolün sonucu önce ve sonra birebir aynı.
+
+**Sonuç: yeni sürüm derlendi ve şu an telefonunda.**
+
+Sende bir iş yok. Son adımlar bende: değişiklikleri kaydedip telefona temiz
+kayıttan bir kez daha kuracağım, sonra birikmiş her şeyi GitHub'a göndereceğim.
+
+
 ## 2026-09-15 · 🔴 SENDE TEK SATIRLIK BİR İŞ VAR — GitHub'a gönderemiyorum
 
 **Kapılar açık, kod sağlam, engel AĞDA.**
