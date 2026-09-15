@@ -190,6 +190,49 @@ def golge_mi(satirlar, i0, jeton, geri=1, ileri=1):
     return False
 
 
+# -----------------------------------------------------------------------------
+# IHLAL != KUSUR (2026-09-15 · hukum 21.254)
+#
+# Esigi gecemeyen her yer bir kusur DEGILDIR. Uc ayri sey ayni sayida toplaniyor
+# ve ayrilmadan hicbiri duzeltilemez:
+#
+#   (a) TASIYICI     gercek metin, okunmasi gerekiyor -> KUSUR
+#   (b) SONUK DURUM  kasten solgun kilitli/devre-disi -> WCAG devre disi
+#                    denetimleri MUAF tutar; kararin KAYDI gerekir
+#   (c) IKON         glif degil sembol -> WCAG'de metin DEGIL (esik 3.0,
+#                    "metin disi kontrast")
+#
+# Ayrim olmadan "312 ihlal" demek, kasten solduruumus bir kilit rozetini
+# okunmayan bir fiyat etiketiyle ayni haneye koymaktir.
+# -----------------------------------------------------------------------------
+IKON = re.compile(r'\bImage\s*\(\s*systemName')
+# camelCase TUZAGI: `\b(?:forging)\b` -> `forgingCard` ile ESLESMEZ, cunku
+# "g" ile "C" arasinda sozcuk siniri yoktur. Ilk halim bu yuzden yalniz 8 sonuk
+# durum buldu; `GamesHubView.forgingCard` gibi APACIK olanlar kaciyordu.
+# Cozum: bitis sinirini kaldir (on sinir kalsin), boylece camelCase yakalanir.
+SONUK_ISARET = re.compile(
+    r'(?:locked|isLocked|kilitli|disabled|isDisabled|unavailable|'
+    r'comingSoon|yakinda|forging|coming|inactive|pasif|placeholder|'
+    r'notOwned|unowned|sahipDegil|unforged|dovulmemis)', re.IGNORECASE
+)
+
+
+def ihlal_sinifi(satirlar, i0, geri=8, ileri=2):
+    """Bu ihlal TASIYICI mi, SONUK DURUM mu, IKON mu?"""
+    # (c) ikon: alici dogrudan bir sembol mu
+    for j in range(max(0, i0 - 2), min(len(satirlar), i0 + 1)):
+        if IKON.search(satirlar[j]):
+            return "ikon"
+    # (b) sonuk durum: yakin cevrede kilit/devre-disi isareti
+    for j in range(max(0, i0 - geri), min(len(satirlar), i0 + ileri + 1)):
+        s = satirlar[j]
+        if s.strip().startswith(YORUM):
+            continue
+        if SONUK_ISARET.search(s):
+            return "sonuk"
+    return "tasiyici"
+
+
 def alici(satirlar, i0, geri=6):
     """`.foregroundStyle` satirinin ALICISI metin mi sekil mi?
 
@@ -268,7 +311,7 @@ def main() -> int:
                 pt, kl = punto_ve_kalinlik(satirlar, i0)
                 es, sinif = esik(pt, kl)
                 olculen.append((kontrast(bilesik, zemin_kart), jeton, a, yol, i,
-                                pt, es, sinif))
+                                pt, es, sinif, ihlal_sinifi(satirlar, i0)))
 
     if not olculen:
         print("🔴 VAKUM: hiç yer ölçülemedi — desen bozuk.")
@@ -290,14 +333,40 @@ def main() -> int:
     print(f"   puntosu OKUNAMAYAN                 : {len(puntosuz):>4}  "
           f"(normal varsayıldı — kendi lehine yuvarlamamak için)")
 
-    print("\n   ── EN DÜŞÜK 20 (kontrast · eşik · punto · jeton · α · yer)")
-    for k, j, a, f, i, pt, es, sn in sorted(olculen)[:20]:
+    # ÜÇLÜ AYRIM — ihlal ≠ kusur
+    tasiyici = [x for x in ihlal if x[8] == "tasiyici"]
+    sonuk = [x for x in ihlal if x[8] == "sonuk"]
+    ikon = [x for x in ihlal if x[8] == "ikon"]
+    print(f"\n   ── İHLALİN ÜÇ SINIFI (toplam {len(ihlal)})")
+    print(f"      🔴 TAŞIYICI   {len(tasiyici):>4}  gerçek metin, okunmalı → KUSUR")
+    print(f"      ⚪ SÖNÜK DURUM {len(sonuk):>3}  kasten solgun kilitli/devre dışı")
+    print(f"                          (WCAG devre dışı denetimi MUAF tutar)")
+    print(f"      ◆ İKON        {len(ikon):>4}  glif değil sembol (WCAG'de metin DEĞİL)")
+    tk = [x for x in tasiyici if x[5] is not None and x[5] < 11]
+    print(f"\n      taşıyıcılardan punto < 11 : {len(tk)}  ← EN AĞIRI")
+
+    # DESEN: 250 ihlal 250 KARAR mi, yoksa birkac PALET karari mi?
+    # ("hatirlamak mekanizma degildir" — kapsami elle yazmak yerine SAY)
+    a_dag = Counter(round(x[2], 2) for x in tasiyici)
+    j_dag = Counter(x[1] for x in tasiyici)
+    print("\n   ── TAŞIYICI İHLAL α'YA GÖRE (desen var mı?)")
+    toplam = 0
+    for a, n in a_dag.most_common(6):
+        toplam += n
+        print(f"      α={a:<6} {n:>4} yer   (birikimli %{100*toplam//len(tasiyici)})")
+    print(f"      → ilk 6 α değeri ihlalin %{100*toplam//len(tasiyici)}'ini açıklıyor")
+    print("\n   ── TAŞIYICI İHLAL JETONA GÖRE")
+    for j, n in j_dag.most_common(6):
+        print(f"      .{j:<22} {n:>4} yer")
+
+    print("\n   ── EN DÜŞÜK 20 TAŞIYICI (kontrast · eşik · punto · jeton · α · yer)")
+    for k, j, a, f, i, pt, es, sn, kls in sorted(tasiyici)[:20]:
         ptm = f"{pt:g}pt" if pt is not None else "  ?  "
         print(f"      {k:>5.2f}  eşik {es:<4} {ptm:<6} {j:<20} α={a:<5} {f}:{i}")
 
-    yogun = Counter(x[3] for x in ihlal)
+    yogun = Counter(x[3] for x in tasiyici)
     if yogun:
-        print(f"\n   ── İHLALİN EN YOĞUN 10 DOSYASI ({len(yogun)} dosya)")
+        print(f"\n   ── TAŞIYICI İHLALİN EN YOĞUN 10 DOSYASI ({len(yogun)} dosya)")
         for d, n in yogun.most_common(10):
             print(f"      {n:>3}  {d}")
 

@@ -15,39 +15,64 @@
    bunlardan punto < 11               :  112  ← EN AĞIRI
    puntosu OKUNAMAYAN                 :  152  (normal varsayıldı — kendi lehine yuvarlamamak için)
 
-   ── EN DÜŞÜK 20 (kontrast · eşik · punto · jeton · α · yer)
-       1.05  eşik 4.5    ?    colorBlack           α=0.5   CryptoHighway/Components/Signal/TruePositionCard.swift:49
+   ── İHLALİN ÜÇ SINIFI (toplam 310)
+      🔴 TAŞIYICI    250  gerçek metin, okunmalı → KUSUR
+      ⚪ SÖNÜK DURUM  11  kasten solgun kilitli/devre dışı
+                          (WCAG devre dışı denetimi MUAF tutar)
+      ◆ İKON          49  glif değil sembol (WCAG'de metin DEĞİL)
+
+      taşıyıcılardan punto < 11 : 104  ← EN AĞIRI
+
+   ── TAŞIYICI İHLAL α'YA GÖRE (desen var mı?)
+      α=0.4     120 yer   (birikimli %48)
+      α=0.45     68 yer   (birikimli %75)
+      α=0.35     31 yer   (birikimli %87)
+      α=0.3      15 yer   (birikimli %93)
+      α=0.42      5 yer   (birikimli %95)
+      α=0.5       3 yer   (birikimli %96)
+      → ilk 6 α değeri ihlalin %96'ini açıklıyor
+
+   ── TAŞIYICI İHLAL JETONA GÖRE
+      .colorTextDark           214 yer
+      .white                    31 yer
+      .brandGold                 2 yer
+      .gray                      1 yer
+      .colorTextMutedDark2       1 yer
+      .brandRed                  1 yer
+
+   ── EN DÜŞÜK 20 TAŞIYICI (kontrast · eşik · punto · jeton · α · yer)
        1.20  eşik 4.5  10pt   colorTextDark        α=0.08  CryptoHighway/NewComponents/Crypto/SimulatedChartWatermark.swift:67
        1.55  eşik 4.5    ?    gray                 α=0.3   CryptoHighway/Components/Common/CustomAsyncImage.swift:31
-       1.80  eşik 4.5  16pt   colorTextDark        α=0.2   CryptoHighway/View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift:416
-       1.89  eşik 4.5  12pt   colorTextMutedDark2  α=0.4   CryptoHighway/NewComponents/Activity/CharacterHeroCard.swift:499
-       2.18  eşik 4.5  16pt   colorTextDark        α=0.25  CryptoHighway/NewComponents/Activity/LFABadgeSection.swift:256
-       2.18  eşik 4.5  11pt   colorTextDark        α=0.25  CryptoHighway/View/Main/Games/FightArena/DojoGateView.swift:244
        2.18  eşik 4.5    ?    colorTextDark        α=0.25  CryptoHighway/View/Main/Games/FightArena/DojoGateView.swift:263
-       2.18  eşik 4.5  7pt    colorTextDark        α=0.25  CryptoHighway/View/Main/Games/FightArena/StanceChamberView.swift:167
-       2.18  eşik 4.5  16pt   colorTextDark        α=0.25  CryptoHighway/View/Main/Games/GamesHubView.swift:252
        2.18  eşik 4.5  11pt   colorTextDark        α=0.25  CryptoHighway/View/Main/Games/GamesHubView.swift:262
        2.18  eşik 4.5    ?    white                α=0.25  CryptoHighway/View/Main/Profile/ProfileSubViews/ItemStageView.swift:440
        2.23  eşik 4.5    ?    brandRed             α=0.55  CryptoHighway/View/Main/Forge/QuantumForgeView.swift:634
        2.31  eşik 4.5  12pt   colorTextMutedDark2  α=0.5   CryptoHighway/NewComponents/Activity/ActivityPnl.swift:99
-       2.31  eşik 3.0  32pt   colorTextMutedDark2  α=0.5   CryptoHighway/View/Main/LiveEventCalendarView.swift:249
-       2.31  eşik 3.0  32pt   colorTextMutedDark2  α=0.5   CryptoHighway/View/Main/LiveEventCalendarView.swift:283
-       2.31  eşik 3.0  32pt   colorTextMutedDark2  α=0.5   CryptoHighway/View/Main/VIP/VIPStatusView.swift:525
        2.43  eşik 4.5  8pt    white                α=0.28  CryptoHighway/Components/TrueMind/TrueMindCard.swift:265
-       2.62  eşik 4.5  16pt   colorTextDark        α=0.3   CryptoHighway/Components/LFAGame/CryptoMarketEquipSection.swift:98
-       2.62  eşik 4.5  12pt   colorTextDark        α=0.3   CryptoHighway/Components/LFAGame/CryptoMarketEquipSection.swift:225
+       2.62  eşik 4.5  7pt    colorTextDark        α=0.3   CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift:250
+       2.62  eşik 4.5  11pt   colorTextDark        α=0.3   CryptoHighway/NewComponents/Activity/LFABadgeSection.swift:265
+       2.62  eşik 4.5    ?    colorTextDark        α=0.3   CryptoHighway/NewComponents/Activity/QuestStripView.swift:174
+       2.62  eşik 4.5  10pt   colorTextDark        α=0.3   CryptoHighway/NewComponents/Sheets/ApplySignalSheet.swift:238
+       2.62  eşik 4.5  9pt    colorTextDark        α=0.3   CryptoHighway/NewComponents/Terminal/CaravanSection.swift:95
+       2.62  eşik 4.5  12pt   colorTextDark        α=0.3   CryptoHighway/NewComponents/Terminal/TerminalCashCardInfo.swift:105
+       2.62  eşik 4.5  11pt   colorTextDark        α=0.3   CryptoHighway/NewComponents/Terminal/TerminalCashCardInfo.swift:112
+       2.62  eşik 4.5  10pt   colorTextDark        α=0.3   CryptoHighway/View/Main/Forge/QuantumForgeView.swift:1004
+       2.62  eşik 4.5  11pt   colorTextDark        α=0.3   CryptoHighway/View/Main/Game/LFAGame.swift:468
+       2.62  eşik 4.5  10pt   colorTextDark        α=0.3   CryptoHighway/View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift:421
+       2.62  eşik 4.5  8pt    white                α=0.3   CryptoHighway/Components/TrueMind/TrueMindCard.swift:323
+       2.62  eşik 4.5  12pt   white                α=0.3   CryptoHighway/NewComponents/Terminal/TerminalCashCardInfo.swift:156
 
-   ── İHLALİN EN YOĞUN 10 DOSYASI (115 dosya)
-       20  CryptoHighway/View/Main/Forge/QuantumForgeView.swift
-       11  CryptoHighway/View/Main/Purchase/PurchaseScreen.swift
+   ── TAŞIYICI İHLALİN EN YOĞUN 10 DOSYASI (99 dosya)
+       15  CryptoHighway/View/Main/Forge/QuantumForgeView.swift
        10  CryptoHighway/Components/CryptoMarket/TradesCard.swift
-       10  CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift
-        9  CryptoHighway/Components/Inventory/HaritaKarti.swift
-        9  CryptoHighway/Components/LFAGame/CryptoMarketEquipSection.swift
+        9  CryptoHighway/View/Main/Purchase/PurchaseScreen.swift
         8  CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift
-        7  CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift
+        8  CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift
+        7  CryptoHighway/Components/Inventory/HaritaKarti.swift
+        7  CryptoHighway/Components/LFAGame/CryptoMarketEquipSection.swift
         6  CryptoHighway/Components/CryptoMarket/OrdersCard.swift
-        6  CryptoHighway/Components/Showcase/Witness/WitnessSheet.swift
+        6  CryptoHighway/NewComponents/Activity/QuestStripView.swift
+        6  CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift
 
    ⚠ ÇÖZÜLEMEYEN jetonlar (ilk 10) — 'sorun yok' DEĞİL, 'bakılamadı':
         2  .accent
