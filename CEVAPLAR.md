@@ -3,6 +3,52 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · ✅ İNCELEMEDEN GEÇTİK — ve oyunu BUGÜN yayına sen çıkardın
+
+**İnceleme: GEÇTİ. Para kapısı: AÇIK.**
+
+Gönderdiğin iki ekran her şeyi çözdü. Tarihçe:
+
+| ne zaman | ne oldu | kim |
+|---|---|---|
+| 31 Ağustos 07:35 | İncelemeye alındı | Apple |
+| **15 Eylül 07:45** | **Onaylandı** — "yayınlanmayı bekliyor" | Apple |
+| **15 Eylül 16:48** | **Yayına çıkarıldı** | **sen** |
+
+### Fiyat, ülkeler, ürünler — Apple'dan ölçüldü
+
+| | durum |
+|---|---|
+| İndirme | ✅ **ÜCRETSİZ** (Apple'daki fiyat 0 · taban ülke Türkiye) |
+| Ülkeler | ✅ **173 ülkede açık** · Çin işleniyor · Kore satamıyor (yaş sınıflandırması) |
+| Satın alma ürünleri (3 altın · 6 paket · 4 abonelik) | ✅ **13'ü de onaylı** — para buradan gelecek |
+| Ücretli uygulama sözleşmesi (banka/vergi) | 🟡 30 Haziran'da ACTIVE kaydedilmiş — bugün ölçemedim |
+
+### Mağazada ne zaman görünür?
+
+Az önce Apple'ın halka açık kataloğuna sordum: ABD 0, Türkiye 0 sonuç. **Henüz görünmüyor — ve bu normal:** 16:48'de yayına çıktı, Apple mağazaya yayılmasının **24 saate kadar** sürebileceğini söylüyor. Yarın sabah tekrar bakacağım.
+
+### "Removed from sale" uyarısı neydi?
+
+Senin açtığın *Pricing and Availability* sayfası uygulamayı 173 ülkede **açık**
+gösteriyor — kaldırılmış değil. O mavi uyarı büyük ihtimalle yayın öncesi
+durumdan kalma ve sayfa henüz tazelenmedi.
+
+Ve **"sale" kelimesi ücretli demek değil.** Apple'ın dilinde ücretsiz uygulama da
+"satıştadır" — fiyatı sadece 0'dır. Oyunun ücretsiz; para oyunun içindeki
+isteğe bağlı satın almalardan gelir. İstediğin model tam olarak bu.
+
+### Bilmen gereken tek şey
+
+Yayındaki sürüm **build 272** — 18 gün önceki. Telefonundaki 389 değil; son
+18 günün düzeltmeleri 272'de yok. 389'u güncelleme olarak incelemeye
+göndermemi istersen söyle.
+
+*(Ekranda önce "uygulama daha önce yayındaydı, kaldırılmış" demiştim — yanlıştı:
+sürümün oluşturulma tarihini yayın tarihi sandım. Tarihçe gösterdi: ilk kez
+bugün 16:48'de yayına çıktı.)*
+
+
 ## 2026-09-15 · 🟢 TELEFONDA — kaydedilmiş koddan kuruldu
 
 Yeni sürüm telefonunda, ve bu sefer **kaydedilmiş** koddan kuruldu: telefona
