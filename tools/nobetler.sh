@@ -23,6 +23,38 @@ KIRMIZI=0
 KOSAN=0
 declare -a BASARISIZ=()
 
+# ═══ ÖN KONTROL — "kod düştü" mü "ALET YOK" mu ═══════════════════════════════
+# 2026-09-15 (hüküm 21.244): süit bir tur önce 331 YEŞİLDİ, kod DEĞİŞMEDİ,
+# sonra 6 kırmızı. Sebep kodda değildi: Xcode 27 güncellemesinden sonra
+# lisans onayı düşmüştü ve fikstür derleyen 4 nöbet "DERLENMEDİ" diyordu.
+# O cümle DOĞRU ama SINIFI yanlış çağrıştırıyor.
+#
+# Bu kontrol süitin BAŞINDA derleyiciyi GERÇEK bir kaynakla sınar
+# (varlığına değil ÇIKTISINA bakar — hüküm 21.247) ve araç yoksa bunu
+# EN ÜSTTE söyler. Böylece 20 kırmızı, 20 kod kusuru sanılmaz.
+#
+# ⚠ Süiti DURDURMAZ ve hiçbir kırmızıyı yeşile çevirmez — yalnız
+#   kırmızıların SINIFINI adlandırır.
+ARAC_NOTU=""
+if ! DERLEYICI=$(python3 - <<'PY' 2>/dev/null
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path.cwd()))
+from tools.ortak.derleyici import derleyici_hazir_mi
+hazir, sebep = derleyici_hazir_mi()
+print(sebep)
+sys.exit(0 if hazir else 1)
+PY
+); then
+  ARAC_NOTU="$DERLEYICI"
+  echo ""
+  echo "🔴 ÖN KONTROL — DERLEYİCİ ÇALIŞMIYOR: ${ARAC_NOTU:-sebep okunamadı}"
+  echo "   ⚠ Fikstür derleyen nöbetler kırmızı olacak. Bu bir KOD kusuru DEĞİL,"
+  echo "     bir ÖLÇEMEYİŞTİR — o nöbetler kod hakkında hiçbir şey söylemiyor."
+  echo "   ⚠ Kırmızı KALIR: ölçülmemiş bir şey geçmiş sayılamaz."
+  echo ""
+fi
+
 kos() {
   local ad="$1"; shift
   KOSAN=$((KOSAN + 1))
@@ -276,4 +308,11 @@ if [ "$KIRMIZI" -eq 0 ]; then
   exit 0
 fi
 echo "🔴 $KOSAN nöbetten $KIRMIZI KIRMIZI: ${BASARISIZ[*]}"
+# Hüküm 21.244: kırmızı SAYISI, kırmızının SINIFINI söylemez. Araç yoksa
+# bu satır tek başına okunduğunda "$KIRMIZI kod kusuru" diye yanlış anlaşılır.
+if [ -n "$ARAC_NOTU" ]; then
+  echo "   ⚠ DERLEYİCİ ÇALIŞMIYORDU ($ARAC_NOTU) — yukarıdaki kırmızıların"
+  echo "     bir kısmı KOD kusuru değil ÖLÇEMEYİŞ olabilir. Önce aleti onar,"
+  echo "     sonra süiti yeniden koş; kod hakkında hüküm o zaman verilir."
+fi
 exit 1
