@@ -20,6 +20,21 @@
 #   kod kusuru değil, bir ÖLÇEMEYİŞTİR ve öyle basılır.
 # ═══════════════════════════════════════════════════════════════════════════
 set -u
+# -----------------------------------------------------------------------------
+# BU BETIGI `| tail` ILE CAGIRMA (2026-09-15 · hukum 21.256)
+#
+# `bash teslim-bekle.sh 40 180 | tail -40` seklinde cagrildi. Betik 40 denemede
+# basarisiz oldu, KIRMIZI basti ve `exit 1` dedi — ama cagiran taraf **exit 0**
+# gordu: bir boru hattinin cikis kodu SON komutundan (`tail`) gelir.
+# ⇒ Aracin BASARISIZLIGI yine basarisinin seklini aldi (vakum yasasi).
+#
+# Dogru cagri:  bash scripts/teslim-bekle.sh 40 180
+# Cikti lazimsa: bash scripts/teslim-bekle.sh 40 180 > kayit.txt 2>&1
+# Boru sartsa:  set -o pipefail  (cagiran kabukta)
+#
+# Betik ayrica son satirinda HUKMU acikca basar; cikis koduna ek olarak
+# o satir okunur.
+# -----------------------------------------------------------------------------
 KOK="$(cd "$(dirname "$0")/.." && pwd)"
 DAL="$(git -C "$KOK" rev-parse --abbrev-ref HEAD)"
 TUR="${1:-40}"        # kaç deneme
@@ -76,6 +91,7 @@ for i in $(seq 1 "$TUR"); do
       # böyle sessizce yerelde kalmıştı). Kanıt çıkış kodu değil SAYIDIR.
       if [ "$KALAN" = "0" ]; then
         echo "✅ GÖNDERİLDİ — bekleyen kayıt 0 (deneme $i)"
+        echo "HUKUM: GONDERILDI"
         [ "$KURULDU" = "1" ] && echo "✅ Telefona da kuruldu." || echo "⚠ Telefona kurulmadı (yukarıdaki sebep)."
         exit 0
       fi
@@ -93,4 +109,6 @@ echo "🔴 $TUR denemede olmadı. Bu bir 'gönderilecek bir şey yoktu' DEĞİLD
 echo "   Bekleyen kayıt: $(git -C "$KOK" rev-list --count "origin/$DAL..HEAD" 2>/dev/null)"
 echo "   Reader'ın terminalinden tek satır çalışır:"
 echo "     git -C $KOK push origin HEAD"
+# HUKUM SATIRI — cikis kodu boru hattinda yutulabilir, bu satir yutulmaz.
+echo "HUKUM: GONDERILEMEDI"
 exit 1
