@@ -61,6 +61,41 @@ Bu nöbetin ilk üç sürümü YANLIŞ ölçtü ve yanlışlığı SESSİZDİ:
   V1  Toplam buton `BUTON_TABANI`nın altına düşerse tarama DARALMIŞTIR.
   V2  Üsluplu buton `USLUP_TABANI`nın altına düşerse merdiven SÖKÜLÜYORDUR;
       T1'in düşmesi o zaman iyi haber DEĞİLDİR.
+
+═══ KALAN 19 — SINIFLANDIRILDI (2026-09-15) ════════════════════════════════
+"22 çıplak tuş" bir liste değil bir SAYIYDI; sayı önce sınıflandırıldı
+([[feedback_ham_sayi_yaniltir]]) ve hepsi kusur ÇIKMADI. 22 → 19 inen üçü
+gerçek kusurdu; kalan 19 burada ADIYLA duruyor ki bir daha kimse "19 kusur
+var" sanmasın:
+
+  🔴 GERÇEK KUSURDU — KAPANDI (3)
+     Notifications · Signal   `common.retry` → `ikincil`
+         Oyuncu bir HATAYA çarpmış ve tek çıkışı düz metin gibi duruyordu.
+     PurchaseScreen           `common.done`  → `ucuncul`
+         Görünüş neredeyse aynı; kazanç 44pt dokunma alanı + kanon puntosu.
+
+  ⚖ DOĞRU HÂLİ BU — DOKUNULMADI (7)
+     PurchaseScreen ×2   şartlar/gizlilik METİN BAĞI. Hukuki bağın düz
+                         metin durması bir eksiklik değil YERLEŞİK kural;
+                         kapsül yapmak onu bir CTA'ya çevirirdi.
+     MarketingConsentSheet · NameColorSheet   kapanış `xmark.circle.fill` —
+                         glif tuşu; görünüş merdiveni glife takılmaz.
+     ArrowHeader · ArrowUserHeader            geri oku — aynı sınıf.
+     OrdersCard/PositionsCard kopyala         satır içi yardımcı; kendi
+                         satırının parçası, ayrı bir eylem kabı değil.
+
+  🔒 MÜHÜRLÜ / ÖLÜ — ELLENMEZ (5)
+     MineRift ×4   `Button { }` — GÖVDESİ BOŞ, rotası yok. Hüküm 21.137:
+                   *"Ölü ekranları dirilt. Silmek şuan yasak."* Ölü bir
+                   tuşa üslup takmak diriltme değil MAKYAJdır.
+     CustomTextButton   dosyanın kendi başlığı ölçümle yazıyor: tipe
+                   deponun tamamında TEK atıf var, o da kendi tanımı —
+                   ÇAĞRISIZ. *"Ölü tipi tamir etmek kazanç değildir."*
+
+  ⏳ CANLI, SIRADA (4)
+     ActionButton ×2 (Short/Action · tek çağıran `MarketBottomControls`)
+     QuantumForgeView ×2 · FightBoutView · Wallet — ekran ekran okunacak;
+     her biri kendi bağlamında hangi basamağa ait, kareyle kararlaştırılır.
 """
 import re
 import sys

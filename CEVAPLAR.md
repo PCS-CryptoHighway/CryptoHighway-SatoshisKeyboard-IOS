@@ -3,6 +3,37 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · "butonlar" — 22 çıplak tuşun yalnız 3'ü kusurmuş
+
+Üçüncü kelimen buydu: *"renkler uymuyor geometri uymuyor **butonlar** görsel
+deneyim hâlâ bozuk."*
+
+Mandalda "22 çıplak metin tuşu" yazıyordu. Hepsini kapsüle sokabilirdim —
+yapmadım, önce tek tek baktım. Çıkan tablo:
+
+**🔴 3'ü gerçek kusurdu, kapandı.** İkisi **hata ekranlarındaki "Yeniden dene"
+tuşu**: oyuncu bir hataya çarpmış ve tek çıkışı düz yazı gibi duruyordu. Biri
+satın alma rehberinin "Bitti" tuşu — görünüş neredeyse aynı kaldı ama artık
+parmak için 44pt'lik gerçek bir alan var.
+
+**⚖ 7'sinin doğru hâli zaten buydu.** Şartlar/gizlilik **metin bağı** olmalı;
+onları kapsüle sokmak hukuki bir bağı satış tuşuna çevirirdi. Kapatma ×'leri
+ve geri okları glif tuşu — onlara görünüş merdiveni takılmaz.
+
+**🔒 5'i mühürlü ya da ölü.** MineRift'in dört tuşunun **gövdesi boş**, rotası
+yok; senin hükmün *"ölü ekranları dirilt, silmek yasak"* diyor — ölü bir tuşa
+üslup takmak diriltme değil **makyaj** olurdu. Bir de ölçülmüş çağrısız bir tip.
+
+**⏳ 4'ü canlı ve sırada** — her biri kendi ekranında, kareyle karar verilecek.
+
+Yani 22 rakamının bugünkü işi 3'tü. Kalanın hepsi nöbetin içine **adıyla ve
+gerekçesiyle** yazıldı; bir daha kimse "19 kusur var" sanmayacak.
+
+**Durum:** 323 nöbetten tek kırmızı `build_borcu_guard` — o da kod değil
+**telefon borcu**: cihaz saatlerdir `unavailable`, beklemeye devam ediyorum.
+Derleme temiz.
+
+
 ## 2026-09-15 · "animasyonlar efektler" — oyun 38 ayrı hızda hareket ediyormuş
 
 Senin cümlelerinden biri buydu ve ölçülebilir hâli şu çıktı:

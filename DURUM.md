@@ -72,8 +72,17 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   taşıyordu (`ceremony` bir KUTLAMA ölçüsü; menü açılışı VARIŞ → `arrive`).
   Mandallar: 383→265 · 41→38 süre · kanon 158→294 · RDL 480→343 · hex 176→164.
 
+- **Butonlar sınıflandırıldı** (indeks 21.221). 22 çıplak tuşun 3'ü gerçek kusurdu
+  (hata ekranlarında KURTARMA tuşu düz metin gibi duruyordu) ve kanonun basamağına
+  bağlandı; mandal 22 → 19. Kalan 19 nöbetin başlığına ADIYLA yazıldı: 7'si zaten
+  doğru hâli (hukuki metin bağı · glif tuşları), 5'i mühürlü/ölü (MineRift ×4 ·
+  çağrısız tip), 4'ü canlı ve sırada.
+
 ### SONRAKİ ADIM
 
+0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;
+   push `build_borcu_guard` ile bilerek kilitli. Bekleyen taraf BEN'im (Reader'a
+   telefon görevi yasak). Cihaz görününce kurulum + push kendiliğinden tamamlanır.
 1. **🔴 READER KARARI BEKLİYOR — iniş sayfasının PALETİ.** İnşa tekleşti, palet
    tekleşmedi: `activity-alt` hâlâ 6 renk ailesi (LFA moru · Market turkuazı ·
    Günlük altını · Dōjō yeşili · marka turkuazı · nötr). Soru CEVAPLAR.md'de

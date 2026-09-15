@@ -236,12 +236,20 @@ extension Signal {
                         .font(.inter(normalize(14), weight: .semibold))
                         .foregroundStyle(.colorError)
                         .multilineTextAlignment(.center)
+                    // 🔴 HATA EKRANINDA KURTARMA TUŞU ÇIPLAKTI (2026-09-15)
+                    //    Reader: *"butonlar görsel deneyim hâlâ bozuk."*
+                    //    `tus_grameri_guard` 22 çıplak metin tuşu saydı;
+                    //    sınıflandırınca en ağırı bunlar çıktı: oyuncu bir
+                    //    HATAYA çarpmış ve tek çıkışı düz metin gibi duruyor.
+                    //    Kanonun ikinci basamağı (`ikincil` — çerçeveli
+                    //    kapsül) takıldı: yeni görsel dil YOK, 44pt dokunma
+                    //    alanı da kanondan geliyor.
                     Button(AppLocale.t("common.retry")) {
                         signalVM.positionsError = nil
                         signalVM.fetchSignalPositions()
                     }
-                    .font(.inter(normalize(13), weight: .semibold))
-                    .foregroundStyle(.colorPrimary1)
+                    .rdlTus(.ikincil)
+                    .buttonStyle(LFAPressStyle())
                 }
                 .padding(.vertical, normalizeHeight(16))
             } else if !signalVM.isPositionsLoading {

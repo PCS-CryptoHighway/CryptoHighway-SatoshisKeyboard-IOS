@@ -3101,11 +3101,16 @@ private struct StoreGuideModal: View {
 
             VStack(spacing: 0) {
                 HStack {
+                    // 🔴 KAPANIŞ TUŞU KANONUN ÜÇÜNCÜ BASAMAĞINA (2026-09-15)
+                    //    `ucuncul` = çıplak metin AMA kanon puntosu + kanon
+                    //    sessiz rengi + 44pt dokunma alanı. Görünüş neredeyse
+                    //    aynı; değişen şey, artık merdivenin BİR BASAMAĞI
+                    //    olması — ve elin 44pt'yi bulması.
                     Button(AppLocale.t("common.done")) {
                         dismiss()
                     }
-                    .font(.inter(normalize(14), weight: .semibold))
-                    .foregroundStyle(.brand)
+                    .rdlTus(.ucuncul)
+                    .buttonStyle(LFAPressStyle())
                     Spacer()
                     Text(AppLocale.t("guide.title"))
                         .font(.inter(normalize(16), weight: .bold))
