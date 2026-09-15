@@ -245,20 +245,20 @@ private struct PurchaseAscensionOverlay: View {
 
         // Dim + pillar erupts.
         withAnimation(.easeOut(duration: 0.28)) { dim = 1 }
-        withAnimation(.easeOut(duration: 0.55)) { pillar = 1 }
+        withAnimation(RDLMotion.honest(.easeOut(duration: 0.55))) { pillar = 1 }
 
         // Burst açılır (tek atış).
-        withAnimation(.easeOut(duration: 0.7)) { burst = 1 }
+        withAnimation(RDLMotion.honest(.easeOut(duration: 0.7))) { burst = 1 }
 
         // Taç kurulur — spring overshoot.
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.6).delay(0.1)) {
+        withAnimation(RDLMotion.honest(.spring(response: 0.42, dampingFraction: 0.6).delay(0.1))) {
             crownScale = 1.0
             crownOpacity = 1
             textOpacity = 1
         }
 
         // Pillar + bloom sönümlenir (tören oturur).
-        withAnimation(.easeIn(duration: 0.9).delay(0.7)) { pillar = 0.22 }
+        withAnimation(RDLMotion.honest(.easeIn(duration: 0.9).delay(0.7))) { pillar = 0.22 }
 
         // Order-tanıklık beati — taç oturduktan SONRA (T+0.85) tek-atış fade-in:
         // önce taç (bireysel zirve), sonra tanıklık (kolektif kabul). Ek ses YOK

@@ -343,9 +343,9 @@ private struct SyncPulseDot: View {
     }
 
     private func firePulse() {
-        withAnimation(.easeOut(duration: 0.18)) { syncPulse = true }
+        withAnimation(RDLMotion.honest(.easeOut(duration: 0.18))) { syncPulse = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            withAnimation(.easeIn(duration: 0.4)) { syncPulse = false }
+            withAnimation(RDLMotion.honest(.easeIn(duration: 0.4))) { syncPulse = false }
         }
     }
 }

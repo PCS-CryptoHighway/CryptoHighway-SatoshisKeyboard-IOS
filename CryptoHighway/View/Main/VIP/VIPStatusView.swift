@@ -94,7 +94,7 @@ struct VIPStatusView: View {
             guard (old ?? false) == false, (on ?? false) == true else { return }
             guard !CelebrationExclusion.purchaseAscensionActive else { return }
             igniteFlash = 1
-            withAnimation(.easeOut(duration: 1.1)) { igniteFlash = 0 }
+            withAnimation(RDLMotion.honest(.easeOut(duration: 1.1))) { igniteFlash = 0 }
         }
     }
 
@@ -198,7 +198,7 @@ struct VIPStatusView: View {
             }
         }
         .onAppear {
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.6)) { frameIn = 1 }
+            withAnimation(RDLMotion.honest(.spring(response: 0.55, dampingFraction: 0.6))) { frameIn = 1 }
         }
     }
 

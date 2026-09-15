@@ -60,7 +60,7 @@ struct MerchantSearchFilter: View {
             // B · SEÇİM — arama alanını açar/kapatır.
             Button {
                 SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
-                withAnimation(.easeInOut(duration: 0.25)) {
+                withAnimation(RDLMotion.honest(.easeInOut(duration: 0.25))) {
                     showSearch.toggle()
                 }
             } label: {

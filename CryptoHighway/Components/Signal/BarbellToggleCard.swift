@@ -126,11 +126,11 @@ struct BarbellToggleCard: View {
         feedbackText = text
         feedbackIcon = icon
         feedbackColor = color
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+        withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.7))) {
             showFeedback = true
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-            withAnimation(.easeOut(duration: 0.3)) {
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) {
                 showFeedback = false
             }
         }

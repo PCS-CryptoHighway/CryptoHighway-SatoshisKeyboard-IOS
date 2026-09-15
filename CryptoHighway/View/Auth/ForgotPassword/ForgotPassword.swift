@@ -117,7 +117,7 @@ struct ForgotPassword: View {
             .padding(.horizontal, normalizeWidth(16))
         }
         .onReceive(vm.$errorMessage.compactMap { $0 }) { msg in
-            withAnimation(.easeIn(duration: 0.2)) { faultText = msg }
+            withAnimation(RDLMotion.honest(.easeIn(duration: 0.2))) { faultText = msg }
             HapticManager.fire(.warning)
         }
     }

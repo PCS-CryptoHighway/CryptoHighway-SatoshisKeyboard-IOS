@@ -712,6 +712,6 @@ private struct DeedsMonument: View {
         guard let risen, EffectsSettings.glowOn else { return }
         carveKey = risen
         carveGlow = 1
-        withAnimation(.easeOut(duration: 1.1)) { carveGlow = 0 }
+        withAnimation(RDLMotion.honest(.easeOut(duration: 1.1))) { carveGlow = 0 }
     }
 }

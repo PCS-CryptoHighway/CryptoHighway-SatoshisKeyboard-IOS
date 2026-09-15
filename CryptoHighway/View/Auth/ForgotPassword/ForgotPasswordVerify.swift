@@ -74,7 +74,7 @@ struct ForgotPasswordVerify: View {
             }
         }
         .onReceive(vm.$errorMessage.compactMap { $0 }) { msg in
-            withAnimation(.easeIn(duration: 0.2)) {
+            withAnimation(RDLMotion.honest(.easeIn(duration: 0.2))) {
                 otpStatus = .error
                 faultText = msg
             }

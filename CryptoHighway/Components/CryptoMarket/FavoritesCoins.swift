@@ -47,7 +47,7 @@ struct FavoritesRow<PriceContent: View>: View {
                 )
                 .onTapGesture {
                     hapticFeedback()
-                    withAnimation(.spring(response: 0.25, dampingFraction: 0.6)) {
+                    withAnimation(RDLMotion.honest(.spring(response: 0.25, dampingFraction: 0.6))) {
                         onToggleFavorite()
                     }
                 }

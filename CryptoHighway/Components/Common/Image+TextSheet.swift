@@ -91,12 +91,12 @@ struct Image_TextSheet: View {
             // medExit / slowReveal ile aynı sayılar) — entrance sırasında tek
             // yerde okunabilsin diye.
             // Entrance — popSpring scale + opacity fade-in
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.70)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.70))) {
                 contentScale = 1.0
                 contentOpacity = 1.0
             }
             // Glow burst — popSpring (peak), sonra medExit (fade)
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.70)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.70), travel: false)) {
                 glowOpacity = 0.55
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {

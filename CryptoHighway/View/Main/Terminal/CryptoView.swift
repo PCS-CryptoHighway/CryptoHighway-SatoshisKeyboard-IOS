@@ -472,14 +472,14 @@ struct CryptoView: View {
                     let coins = ["BTC", "ETH", "SOL"]
                     let idx = coins.firstIndex(of: selectedCoin) ?? 0
                     let next = coins[(idx + 1) % coins.count]
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+                    withAnimation(RDLMotion.honest(.spring(response: 0.32, dampingFraction: 0.78))) {
                         selectedCoin = next
                     }
                 }
                 .onChange(of: router.proScrollToTopCounter) { _, _ in
                     // 2026-05-04 — Pro tab tap'inde sayfa yukarıda değilse
                     // "top" anchor'a scroll. Zaten en üstteyse SwiftUI no-op.
-                    withAnimation(.easeInOut(duration: 0.28)) {
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: 0.28))) {
                         proxy.scrollTo("top", anchor: .top)
                     }
                 }

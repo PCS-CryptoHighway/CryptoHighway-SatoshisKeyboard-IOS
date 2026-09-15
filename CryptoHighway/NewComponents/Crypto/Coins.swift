@@ -16,7 +16,7 @@ struct Coins: View {
             ForEach(coins, id: \.self) { coin in
                 Button {
                     hapticFeedback()
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                    withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                         selectedCoin = coin
                     }
                 } label: {

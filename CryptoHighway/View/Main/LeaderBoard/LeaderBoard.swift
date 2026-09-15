@@ -212,7 +212,7 @@ struct LeaderBoard: View {
             .onAppear {
                 setupInitialState()
                 // Tek-atış giriş — trophy glow + başlık tracking draw-in.
-                withAnimation(.easeOut(duration: 0.55).delay(0.05)) { hallIn = true }
+                withAnimation(RDLMotion.honest(.easeOut(duration: 0.55).delay(0.05))) { hallIn = true }
 
                 // 🥇 Bu tahtada NE KAZANILIR — ve tahta CANLI görünsün.
                 //

@@ -308,7 +308,7 @@ struct TradesCard: View {
                         // KOTASYONU (dolar), PNL ise P1X (pano için sade ad).
                         "\(coinName) · \(leverage)x \(side.uppercased()) · ENTRY $\(formattedPrice(entryPrice))\(closePrice.isEmpty ? "" : " · CLOSE $\(formattedPrice(closePrice))") · PNL \(pnlValuePlain) (\(pnlPercentText)) · SIMULATED — CryptoHighway"
                     HapticManager.fire(.success)
-                    withAnimation(.easeInOut(duration: 0.18)) { etched = true }
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: 0.18))) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                         var t = Transaction()
                         t.disablesAnimations = true

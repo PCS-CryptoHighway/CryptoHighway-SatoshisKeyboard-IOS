@@ -144,7 +144,7 @@ struct SelectPairSheet: View {
                                             .foregroundStyle(.colorTextDark)
                                         Button {
                                             HapticManager.fire(.tap)
-                                            withAnimation(.easeInOut(duration: 0.2)) {
+                                            withAnimation(RDLMotion.honest(.easeInOut(duration: 0.2))) {
                                                 selectedTab = 1
                                             }
                                         } label: {
@@ -291,7 +291,7 @@ struct ShowcaseHeroCard: View {
         )
         .opacity(appearOpacity)
         .onAppear {
-            withAnimation(.easeOut(duration: 0.3)) { appearOpacity = 1 }
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) { appearOpacity = 1 }
         }
     }
 }

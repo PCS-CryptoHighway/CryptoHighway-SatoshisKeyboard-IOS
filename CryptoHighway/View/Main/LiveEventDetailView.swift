@@ -183,7 +183,7 @@ struct LiveEventDetailView: View {
             .scaleEffect(heroRevealed ? 1 : 0.96, anchor: .center)
             .onAppear {
                 guard !heroRevealed else { return }
-                withAnimation(.easeOut(duration: 0.55)) { heroRevealed = true }
+                withAnimation(RDLMotion.honest(.easeOut(duration: 0.55))) { heroRevealed = true }
             }
         }
     }

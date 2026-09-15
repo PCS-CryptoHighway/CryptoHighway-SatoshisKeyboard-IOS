@@ -625,7 +625,7 @@ extension NotificationsSettingsView {
             saveSettingsToBackend()
             withAnimation(RDLMotion.honest(RDLMotion.reveal)) { saveConfirmVisible = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                withAnimation(.easeIn(duration: 0.3)) { saveConfirmVisible = false }
+                withAnimation(RDLMotion.honest(.easeIn(duration: 0.3))) { saveConfirmVisible = false }
             }
         }
         saveDebounce = work

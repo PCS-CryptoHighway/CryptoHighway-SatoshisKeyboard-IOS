@@ -287,7 +287,7 @@ struct AuthOptions: View {
                     }
                     .onEnded { value in
                         let threshold = geo.size.width * 0.3
-                        withAnimation(.easeInOut(duration: 0.3)) {
+                        withAnimation(RDLMotion.honest(.easeInOut(duration: 0.3))) {
                             // Sabit `2` idi. Sayfa sayısının TEK kaynağı
                             // artık `gateLines`: satır eklenirse/çıkarsa
                             // kaydırma sınırı sessizce yanlış kalamaz.
@@ -315,7 +315,7 @@ struct AuthOptions: View {
         .onAppear { restartRotation() }
         .onReceive(rotationTimer) { _ in
             // Sarma `gateLines.count` üzerinden — sabit sayı YOK.
-            withAnimation(.easeInOut(duration: 0.25)) {
+            withAnimation(RDLMotion.honest(.easeInOut(duration: 0.25))) {
                 currentPage = (currentPage + 1) % Self.gateLines.count
             }
         }

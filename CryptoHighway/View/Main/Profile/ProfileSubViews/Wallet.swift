@@ -56,7 +56,7 @@ struct Wallet: View {
         withAnimation(RDLMotion.honest(RDLMotion.tapIn)) { mFlash = 0.12 }
         withAnimation(RDLMotion.honest(RDLMotion.settle.delay(0.08))) { mFlash = 0 }
         withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) { mScale = 1.0; mOpacity = 1 }
-        withAnimation(.easeIn(duration: 0.4).delay(0.9)) { mOpacity = 0 }
+        withAnimation(RDLMotion.honest(.easeIn(duration: 0.4).delay(0.9))) { mOpacity = 0 }
         SFXManager.shared.playEnhanced(.win, haptic: .light)
         let work = DispatchWorkItem { dismissMilestone() }
         mDismissWork = work
@@ -588,7 +588,7 @@ struct Wallet: View {
             // Hazine presence — girişte tek-atış: bloom yüksel → dinlen.
             treasureBloom = 0
             withAnimation(.easeOut(duration: 0.55)) { treasureBloom = 1 }
-            withAnimation(.easeInOut(duration: 0.9).delay(0.55)) { treasureBloom = 0.4 }
+            withAnimation(RDLMotion.honest(.easeInOut(duration: 0.9).delay(0.55))) { treasureBloom = 0.4 }
         }
     }
 
@@ -678,7 +678,7 @@ struct Wallet: View {
             // Expandable Items Section
             Button {
                 hapticFeedback()
-                withAnimation(.easeInOut(duration: 0.2)) {
+                withAnimation(RDLMotion.honest(.easeInOut(duration: 0.2))) {
                     showItems.toggle()
                 }
             } label: {

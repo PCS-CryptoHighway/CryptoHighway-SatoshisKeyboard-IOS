@@ -138,7 +138,7 @@ struct LFASlashOverlay: View {
 
         // Impact flash — tek atış, doktrin renginde.
         withAnimation(.easeOut(duration: 0.05)) { flashOpacity = 1 }
-        withAnimation(.easeIn(duration: 0.22).delay(0.05)) { flashOpacity = 0 }
+        withAnimation(RDLMotion.honest(.easeIn(duration: 0.22).delay(0.05))) { flashOpacity = 0 }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             if let idx = strikes.firstIndex(where: { $0.id == particle.id }) {
@@ -188,7 +188,7 @@ private struct StrikeView: View {
         .onAppear {
             withAnimation(RDLMotion.honest(RDLMotion.tapIn)) { draw = 1 }
             withAnimation(.spring(response: 0.22, dampingFraction: 0.5)) { impact = 1 }
-            withAnimation(.easeIn(duration: 0.26).delay(0.18)) { fade = 0 }
+            withAnimation(RDLMotion.honest(.easeIn(duration: 0.26).delay(0.18))) { fade = 0 }
         }
     }
 

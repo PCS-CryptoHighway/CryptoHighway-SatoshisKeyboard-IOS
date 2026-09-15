@@ -141,12 +141,12 @@ struct OnegetsuOverlay: View {
         }
 
         // t=0.5: White background begins fade
-        withAnimation(.linear(duration: 3.2).delay(0.5)) {
+        withAnimation(RDLMotion.honest(.linear(duration: 3.2).delay(0.5), travel: false)) {
             bgOpacity = 0.0
         }
 
         // t=2.5: Laser and dust fade out
-        withAnimation(.easeIn(duration: 1.2).delay(2.5)) {
+        withAnimation(RDLMotion.honest(.easeIn(duration: 1.2).delay(2.5), travel: false)) {
             laserOpacity = 0.0
             dustOpacity = 0.0
         }
@@ -159,10 +159,10 @@ struct OnegetsuOverlay: View {
         SFXManager.shared.playAttackThrottled(.lfaHit)
         if SFXManager.shared.hapticEnabled { lightFeedback.impactOccurred() }
         // Brief intensity pulse
-        withAnimation(.easeOut(duration: 0.05)) {
+        withAnimation(RDLMotion.honest(.easeOut(duration: 0.05))) {
             pulseIntensity = 1.0
         }
-        withAnimation(.easeIn(duration: 0.2).delay(0.05)) {
+        withAnimation(RDLMotion.honest(.easeIn(duration: 0.2).delay(0.05))) {
             pulseIntensity = 0.0
         }
 
@@ -177,10 +177,10 @@ struct OnegetsuOverlay: View {
         SFXManager.shared.playAttackThrottled(.lfaDash)
         if SFXManager.shared.hapticEnabled { heavyFeedback.impactOccurred() }
         // Heavier intensity pulse for Dash
-        withAnimation(.easeOut(duration: 0.05)) {
+        withAnimation(RDLMotion.honest(.easeOut(duration: 0.05))) {
             pulseIntensity = 1.0
         }
-        withAnimation(.easeIn(duration: 0.25).delay(0.05)) {
+        withAnimation(RDLMotion.honest(.easeIn(duration: 0.25).delay(0.05))) {
             pulseIntensity = 0.0
         }
 
@@ -202,7 +202,7 @@ struct OnegetsuOverlay: View {
         }
 
         // Drift outward from laser line
-        withAnimation(.easeOut(duration: 1.2).delay(0.1)) {
+        withAnimation(RDLMotion.honest(.easeOut(duration: 1.2).delay(0.1))) {
             particles = particles.map { p in
                 var np = p
                 np.y = CGFloat.random(in: -30...30)
@@ -212,7 +212,7 @@ struct OnegetsuOverlay: View {
         }
 
         // Fade out
-        withAnimation(.easeIn(duration: 1.5).delay(2.0)) {
+        withAnimation(RDLMotion.honest(.easeIn(duration: 1.5).delay(2.0))) {
             particles = particles.map { p in
                 var np = p
                 np.opacity = 0
@@ -246,7 +246,7 @@ struct OnegetsuOverlay: View {
 
         // Fade tap particles
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-            withAnimation(.easeIn(duration: 0.3)) {
+            withAnimation(RDLMotion.honest(.easeIn(duration: 0.3))) {
                 for i in particles.indices where tapIDs.contains(particles[i].id) {
                     particles[i].opacity = 0
                 }

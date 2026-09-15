@@ -78,7 +78,7 @@ struct SplashVideoView: View {
     private func finish() {
         guard !finished else { return }
         finished = true
-        withAnimation(.easeInOut) { onFinished() }
+        withAnimation(RDLMotion.honest(.easeInOut)) { onFinished() }
     }
 }
 

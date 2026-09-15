@@ -56,7 +56,7 @@ struct UnderlineSegmentedImagePicker: View {
             ForEach(items.indices, id: \.self) { i in
                 Button {
                     hapticFeedback()
-                    withAnimation(.none) { selection = i }
+                    withAnimation(RDLMotion.honest(.none)) { selection = i }
                 } label: {
                     Image(items[i])
                         .resizable()
@@ -96,7 +96,7 @@ struct UnderlineSegmentedPickerWithoutFrame: View {
             ForEach(items.indices, id: \.self) { i in
                 Button {
                     hapticFeedback()
-                    withAnimation(.none) { selection = i }
+                    withAnimation(RDLMotion.honest(.none)) { selection = i }
                 } label: {
                     Text(LocalizedStringKey(items[i]))
                         .font(

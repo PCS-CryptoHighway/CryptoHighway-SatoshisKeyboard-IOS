@@ -124,19 +124,19 @@ struct LFAButton: View {
                     // Player POV: settle bounce (1.05 → 1.0 spring overshoot).
                     // Apple iOS 26 bouncing tab pattern. One-shot.
                     ultimatePulse = 1.05
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.55)) {
+                    withAnimation(RDLMotion.honest(.spring(response: 0.32, dampingFraction: 0.55))) {
                         ultimatePulse = 1.0
                     }
                     // iPhone glass sheen sweep — sol dışından sağ dışına bir
                     // kez geçer. Window "wakes up" hissi.
                     ultimateSheen = -1.0
-                    withAnimation(.easeInOut(duration: 1.0).delay(0.1)) {
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: 1.0).delay(0.1))) {
                         ultimateSheen = 1.0
                     }
                     // Player POV: radyal glow halo expand+fade (Discord
                     // notification dili). One-shot, 0.30s.
                     ultimateGlow = 1.0
-                    withAnimation(.easeOut(duration: 0.3).delay(0.05)) {
+                    withAnimation(RDLMotion.honest(.easeOut(duration: 0.3).delay(0.05), travel: false)) {
                         ultimateGlow = 0
                     }
                 } else {
@@ -151,16 +151,16 @@ struct LFAButton: View {
                 if newValue {
                     // Settle bounce.
                     omegatsuPulse = 1.05
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.55)) {
+                    withAnimation(RDLMotion.honest(.spring(response: 0.32, dampingFraction: 0.55))) {
                         omegatsuPulse = 1.0
                     }
                     omegatsuSheen = -1.0
-                    withAnimation(.easeInOut(duration: 1.0).delay(0.1)) {
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: 1.0).delay(0.1))) {
                         omegatsuSheen = 1.0
                     }
                     // Player POV: glow halo (purple).
                     omegatsuGlow = 1.0
-                    withAnimation(.easeOut(duration: 0.3).delay(0.05)) {
+                    withAnimation(RDLMotion.honest(.easeOut(duration: 0.3).delay(0.05), travel: false)) {
                         omegatsuGlow = 0
                     }
                 } else {

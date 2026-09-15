@@ -839,7 +839,7 @@ struct RealizePopView: View {
         // .massive kâr FİNISHER'ı — doktrin çapraz süpürme (tek atış, sonra snap).
         if spec.showFinisher && (spec.bypassGates || EffectsSettings.flashesOn) {
             finisherSweep = -1.0
-            withAnimation(.easeOut(duration: 0.7)) { finisherSweep = 1.0 }
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.7))) { finisherSweep = 1.0 }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
                 var t = Transaction(); t.disablesAnimations = true
                 withTransaction(t) { finisherSweep = -1.0 }
@@ -849,7 +849,7 @@ struct RealizePopView: View {
         withAnimation(RDLMotion.honest(RDLMotion.tapIn)) { flashOpacity = flashPeak }
         withAnimation(RDLMotion.honest(RDLMotion.settle.delay(0.08))) { flashOpacity = 0 }
 
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+        withAnimation(RDLMotion.honest(.spring(response: 0.3, dampingFraction: 0.6))) {
             textScale = spec.magnitude.textMaxScale
             textOpacity = 1
         }
@@ -862,7 +862,7 @@ struct RealizePopView: View {
         // kapsül bugünkü gibi tamamen statik. repeatForever YOK — iki tek-atış.
         if heatTier >= 1 && EffectsSettings.flashesOn {
             let peak = 1.0 + 0.04 * CGFloat(heatTier)   // ×3:1.04  ×5:1.08  ×8:1.12
-            withAnimation(.spring(response: 0.28, dampingFraction: 0.55).delay(0.22)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.28, dampingFraction: 0.55).delay(0.22))) {
                 bandPulse = peak
             }
             withAnimation(RDLMotion.honest(RDLMotion.settle.delay(0.58), travel: false)) {
@@ -872,7 +872,7 @@ struct RealizePopView: View {
         // Denetim fix (HIGH, build 206) — fade delay'i spec.duration'a bağlı:
         // THE FIRST EDGE'in 2.6s dwell'i hardcoded 0.8 yüzünden ölüydü (metin
         // 0.8'de sönüyordu). Formül default 1.4s'te BİREBİR eski davranış (0.8).
-        withAnimation(.easeIn(duration: 0.4).delay(max(0.8, spec.duration - 0.6))) {
+        withAnimation(RDLMotion.honest(.easeIn(duration: 0.4).delay(max(0.8, spec.duration - 0.6)), travel: false)) {
             textOpacity = 0
             textOffsetY = -30
         }
@@ -904,13 +904,13 @@ struct RealizePopView: View {
         ]
         for (i, offset) in shakes.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.04) {
-                withAnimation(.linear(duration: 0.04)) { shakeOffset = offset }
+                withAnimation(RDLMotion.honest(.linear(duration: 0.04))) { shakeOffset = offset }
             }
         }
 
         // Denetim fix — THE FIRST FALL'un 2.6s dwell'i de aynı sınıftaydı; formül
         // default'larda birebir eski (loss 0.7 / dramatic 1.3), firstHurt'ta 2.0.
-        withAnimation(.easeIn(duration: 0.3).delay(max(spec.dramatic ? 1.3 : 0.7, spec.duration - 0.6))) {
+        withAnimation(RDLMotion.honest(.easeIn(duration: 0.3).delay(max(spec.dramatic ? 1.3 : 0.7, spec.duration - 0.6)), travel: false)) {
             textOpacity = 0
         }
     }

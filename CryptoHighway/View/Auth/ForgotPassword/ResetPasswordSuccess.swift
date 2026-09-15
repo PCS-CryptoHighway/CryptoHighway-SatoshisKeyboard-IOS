@@ -46,7 +46,7 @@ struct ResetPasswordSuccess: View {
             .onAppear {
                 // Başarı ekranı ölü açılmasın — tek-atış imza + hafif pop.
                 SFXManager.shared.play(.success, haptic: .light)
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.75)) { appeared = true }
+                withAnimation(RDLMotion.honest(.spring(response: 0.5, dampingFraction: 0.75))) { appeared = true }
             }
             .safeAreaInset(edge: .bottom, content: {
                 CustomButton(title: AppLocale.t("auth.resetDone.cta"), bgColor: .brandTunes500, textColor: .brandTunes950) {

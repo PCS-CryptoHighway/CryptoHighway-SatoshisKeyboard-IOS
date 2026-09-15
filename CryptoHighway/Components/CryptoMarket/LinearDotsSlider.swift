@@ -165,7 +165,7 @@ struct LinearDotsSlider: View {
                 onEditingChanged(true)
                 
                 let x = max(0, min(W, loc.x))
-                withAnimation(.easeOut(duration: 0.15)) {
+                withAnimation(RDLMotion.honest(.easeOut(duration: 0.15))) {
                     value = valueFromPosition(x / W)
                 }
                 if SFXManager.shared.hapticEnabled { UIImpactFeedbackGenerator(style: .light).impactOccurred() }

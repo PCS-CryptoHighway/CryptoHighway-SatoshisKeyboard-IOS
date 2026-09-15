@@ -76,7 +76,7 @@ private struct ReactionButton: View {
     var body: some View {
         Button {
             SFXManager.shared.playEnhanced(.select, haptic: .light)
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.3, dampingFraction: 0.5))) {
                 isBouncing = true
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {

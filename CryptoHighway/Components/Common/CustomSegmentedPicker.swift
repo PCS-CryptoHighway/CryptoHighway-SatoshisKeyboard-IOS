@@ -88,7 +88,7 @@ struct RoundedSegmentedPicker: View {
                 // dosyanın kendi deseni: `.select` + `.selectionChange`.
                 Button {
                     SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.75))
+                    withAnimation(RDLMotion.honest(.spring(response: 0.3, dampingFraction: 0.75)))
                     {
                         selection = i
                     }

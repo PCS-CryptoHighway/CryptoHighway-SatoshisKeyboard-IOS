@@ -274,12 +274,12 @@ struct PackRevealHost: View {
         payload = p
 
         // Kart alttan yumuşak girer.
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) {
+        withAnimation(RDLMotion.honest(.spring(response: 0.42, dampingFraction: 0.82), travel: false)) {
             cardOpacity = 1
             cardOffset = 0
         }
         AmbienceManager.shared.duck(to: 0.10, restoreAfter: 3.0)
-        withAnimation(.easeOut(duration: 0.3).delay(0.05)) { headerOpacity = 1 }
+        withAnimation(RDLMotion.honest(.easeOut(duration: 0.3).delay(0.05))) { headerOpacity = 1 }
 
         var t: TimeInterval = 0.25
 
@@ -299,7 +299,7 @@ struct PackRevealHost: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + t) {
                 guard payload == p else { return }
                 SFXManager.shared.haptic(.light)
-                withAnimation(.spring(response: 0.40, dampingFraction: 0.72)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.40, dampingFraction: 0.72))) {
                     shownItemCount = i + 1
                 }
             }
@@ -316,7 +316,7 @@ struct PackRevealHost: View {
         guard payload == p else { return }
         dismissWork?.cancel()
         dismissWork = nil
-        withAnimation(.easeIn(duration: 0.3)) {
+        withAnimation(RDLMotion.honest(.easeIn(duration: 0.3), travel: false)) {
             cardOpacity = 0
             cardOffset = 20
         }

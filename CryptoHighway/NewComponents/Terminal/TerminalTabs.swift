@@ -69,19 +69,19 @@ struct TerminalTabs: View {
     private var tabItems: [TabItem<TerminalTab>] {
         var items: [TabItem<TerminalTab>] = [
             TabItem(tab: .store, title: "Store") {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .store
                 }
             },
             TabItem(tab: .item, title: "Item") {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .item
                 }
             }
         ]
         if showSignalTab {
             items.append(TabItem(tab: .signal, title: "Streak") {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .signal
                 }
             })
@@ -136,17 +136,17 @@ struct CaravanTabs: View {
     private var tabItems: [TabItem<CaravanTab>] {
         [
             TabItem(tab: .premium, title: "Premium") {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .premium
                 }
             },
             TabItem(tab: .gold, title: "Gold") {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .gold
                 }
             },
             TabItem(tab: .usd, title: "P1X") {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .usd
                 }
             }
@@ -205,12 +205,12 @@ struct ProTabs: View {
     private var tabItems: [TabItem<TerminalTab>] {
         [
             TabItem(tab: .item, title: "Item") {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .item
                 }
             },
             TabItem(tab: .signal, title: "Crypto") {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                     selectedTab = .signal
                 }
             }

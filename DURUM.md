@@ -293,6 +293,22 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   varsayılan `true` (şüphede oyuncuya AZ hareket gider).
   **kanon 565 → 633 · ham 264 → 242 · 329 nöbet kırmızı yok · BUILD SUCCEEDED.**
 
+- **🔴 NÖBETİN YEŞİLİ KAPSAMI KADARDIR — animasyonların %59'u RM'yi yok sayıyordu**
+  (21.239). 21.238'deki 22 gizli ihlalden sonra GERÇEK sayı soruldu:
+  **404 çağrının 239'u (%59) `honest`/`akici` kapısından geçmiyordu.**
+  Nöbet yalan söylemiyordu — kapsamını cümlesinde yazıyor; ama o cümle bir
+  dipnot değil HÜKMÜN KENDİSİ.
+  UYGULANDI: 179 çağrı bağlandı (159 `travel: true` · 20 `false`) → **%41 → %87**.
+  ⚠ BEDELİ SIFIR ve bu KODDAN: `honest()` hareket açık + RM kapalıyken
+  animasyonu AYNEN döndürür. Varsayılan oyuncu için değişiklik YOK.
+  KANIT: Activity karesi önce/sonra birebir aynı tarama (2 kutu, aynı oran).
+  🔒 ELLENMEYEN 44: `Components/LFAGame/**` + `LFAPlayView.swift` — tap zone
+  geçmişinde İKİ revert var, mekanik tur oraya girmez. AÇIK KALEM.
+  ⚠ 9 çağrı desen çözülemediği için atlandı — sayı gizlenmedi.
+  ⚠ KENDİ HATAM: yamalayıcı KAPININ KENDİSİNİ sardı (`akici()` gövdesi),
+  derleme düştü, geri alındı. **Bir kapı kendini geçemez.**
+  **BUILD SUCCEEDED · 329 nöbet kırmızı yok.**
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

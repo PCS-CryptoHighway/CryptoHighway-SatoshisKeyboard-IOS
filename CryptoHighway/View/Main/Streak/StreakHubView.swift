@@ -151,7 +151,7 @@ struct StreakHubView: View {
             // doktrin kuşanılmışsa). Guard !chromeRevealed → tab yeniden
             // göründüğünde tekrar tetiklenmez. Mekaniğe/sayıya temas yok.
             if worn != nil && !chromeRevealed {
-                withAnimation(.easeOut(duration: 0.7)) {
+                withAnimation(RDLMotion.honest(.easeOut(duration: 0.7))) {
                     chromeRevealed = true
                 }
             }
@@ -174,12 +174,12 @@ struct StreakHubView: View {
             // → `SignalViewModel.handleRoad` → AchievementCelebrationHost);
             // ses/haptik AUTHORITY seremonidedir, burada ÇİFTLENMEZ. Bu dosya
             // merdiveni BİLMEZ: `StreakTier.milestones` ne okunur ne kutlanır.
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.25, dampingFraction: 0.5))) {
                 streakPulse = true
             }
             SFXManager.shared.haptic(.medium)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.7))) {
                     streakPulse = false
                 }
             }

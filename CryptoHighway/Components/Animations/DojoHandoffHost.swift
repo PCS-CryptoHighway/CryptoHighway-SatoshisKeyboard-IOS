@@ -94,7 +94,7 @@ struct DojoHandoffHost: View {
         // Denetim fix — exclusion artık ÇİFT yönlü: pill kendini de İLAN eder
         // (dojoHandoffActive → quietForAutoPresent) → başka auto-present üstüne binmez.
         CelebrationExclusion.dojoHandoffActive = true
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.85)) { visible = true }
+        withAnimation(RDLMotion.honest(.spring(response: 0.42, dampingFraction: 0.85))) { visible = true }
         SFXManager.shared.haptic(.light)
         // Kolay-yok-say: otomatik kapanır (dark-pattern yok).
         let work = DispatchWorkItem { dismiss() }
@@ -106,7 +106,7 @@ struct DojoHandoffHost: View {
         dismissWork?.cancel()
         dismissWork = nil
         CelebrationExclusion.dojoHandoffActive = false
-        withAnimation(.easeIn(duration: 0.28)) { visible = false }
+        withAnimation(RDLMotion.honest(.easeIn(duration: 0.28))) { visible = false }
     }
 
     // MARK: - Navigasyon (saf routing — mevcut selectedBottomTab kanalı)

@@ -217,7 +217,7 @@ struct AchievementsView: View {
     private var allChip: some View {
         Button {
             hapticFeedback()
-            withAnimation(.easeOut(duration: 0.18)) { selectedCategory = nil }
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.18))) { selectedCategory = nil }
         } label: {
             let isActive = selectedCategory == nil
             // ZERO LAW — çip sayacı sıfırken ileri bakan sıkı biçim ("TO 42").
@@ -237,7 +237,7 @@ struct AchievementsView: View {
     private func categoryChip(_ cat: AchievementCategory) -> some View {
         Button {
             hapticFeedback()
-            withAnimation(.easeOut(duration: 0.18)) { selectedCategory = cat }
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.18))) { selectedCategory = cat }
         } label: {
             let isActive = selectedCategory == cat
             HStack(spacing: 6) {

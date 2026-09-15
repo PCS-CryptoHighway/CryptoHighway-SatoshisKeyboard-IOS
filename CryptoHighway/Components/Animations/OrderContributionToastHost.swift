@@ -74,7 +74,7 @@ struct OrderContributionToastHost: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { sunumuDene() }
             return
         }
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) { visible = true }
+        withAnimation(RDLMotion.honest(.spring(response: 0.3, dampingFraction: 0.7))) { visible = true }
 
         dismissTask?.cancel()
         let task = DispatchWorkItem {

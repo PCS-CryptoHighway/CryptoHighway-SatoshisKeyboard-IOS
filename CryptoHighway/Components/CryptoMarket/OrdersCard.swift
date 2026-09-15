@@ -66,7 +66,7 @@ struct OrdersCard: View {
                         // birleştirici karakter taşımaz: birimin adı yazılır.
                         "\(prettySymbol(coinName)) · \(leverage)x \(side.uppercased()) · LIMIT $\(formattedPrice(limitPrice)) · SIZE \(P1XSymbol.plain(formattedPrice(sizeUsd))) · RESTING · SIMULATED — CryptoHighway"
                     HapticManager.fire(.success)
-                    withAnimation(.easeInOut(duration: 0.18)) { etched = true }
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: 0.18))) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                         var t = Transaction()
                         t.disablesAnimations = true

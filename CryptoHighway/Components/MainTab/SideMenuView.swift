@@ -452,7 +452,7 @@ struct SideMenuView: View {
                                     isShowing = false
                                     dragOffset = 0
                                 } else {
-                                    withAnimation(.spring) {
+                                    withAnimation(RDLMotion.honest(.spring)) {
                                         dragOffset = 0
                                     }
                                 }
@@ -1034,7 +1034,7 @@ struct MenuRowButton: View {
         .onAppear {
             guard isLocked else { return }
             revealSweep = -1
-            withAnimation(.easeInOut(duration: 0.9).delay(0.1)) { revealSweep = 1 }
+            withAnimation(RDLMotion.honest(.easeInOut(duration: 0.9).delay(0.1))) { revealSweep = 1 }
         }
     }
 }

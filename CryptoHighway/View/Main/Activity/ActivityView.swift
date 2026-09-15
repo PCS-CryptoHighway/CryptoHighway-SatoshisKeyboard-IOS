@@ -289,7 +289,7 @@ private struct IdentityAmbientTint: View {
                 homeguardDate = todayKey
                 withAnimation(RDLMotion.honest(RDLMotion.arrive)) { greetOpacity = 0.09 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                    withAnimation(.easeOut(duration: 0.7)) { greetOpacity = 0.04 }
+                    withAnimation(RDLMotion.honest(.easeOut(duration: 0.7))) { greetOpacity = 0.04 }
                 }
             }
         }
@@ -350,7 +350,7 @@ private struct IdentityHailStrip: View {
                     appear = true                       // dinlenme hali, animasyon yok
                 } else if CelebrationExclusion.quietForAutoPresent {
                     Self.hailedThisSession = true
-                    withAnimation(.easeOut(duration: 0.6).delay(0.15)) { appear = true }
+                    withAnimation(RDLMotion.honest(.easeOut(duration: 0.6).delay(0.15))) { appear = true }
                     // SAHNE GİRİŞ TÖRENİ (homecoming) — Activity dünyası da hail ile
                     // senkron IGNITE olur; FocusChamberEnvironment dinler.
                     NotificationCenter.default.post(name: .doctrineArenaIgnite, object: nil)

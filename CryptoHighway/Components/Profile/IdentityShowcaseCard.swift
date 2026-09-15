@@ -294,7 +294,7 @@ struct IdentityShowcaseCard: View {
                 }
                 if anySetComplete {
                     specularX = -0.5
-                    withAnimation(.easeInOut(duration: 0.8).delay(0.4)) {
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: 0.8).delay(0.4))) {
                         specularX = 1.5
                     }
                 }
@@ -316,7 +316,7 @@ struct IdentityShowcaseCard: View {
         withAnimation(RDLMotion.honest(RDLMotion.reveal)) { revealActive = true }
         // Duruşa oturma — MLBB preview'ın "otur" vuruşu (+ dokunsal karşılık;
         // ikinci SES eklenmez — sting T+0.25'te zaten konuşuyor).
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.7).delay(0.15)) {
+        withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.7).delay(0.15))) {
             revealScale = 1.0
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {

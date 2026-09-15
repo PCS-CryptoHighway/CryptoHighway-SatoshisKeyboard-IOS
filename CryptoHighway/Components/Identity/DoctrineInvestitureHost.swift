@@ -97,7 +97,7 @@ struct DoctrineInvestitureHost: View {
         withAnimation(RDLMotion.honest(RDLMotion.arrive)) { floodIn = true }
         // Sinematik dönüşüm (tek atış): flash → relic ateşlenme+ışın → metin.
         flash = 1
-        withAnimation(.easeOut(duration: 0.7)) { flash = 0 }
+        withAnimation(RDLMotion.honest(.easeOut(duration: 0.7))) { flash = 0 }
         withAnimation(.spring(response: 0.5, dampingFraction: 0.55)) { ignite = 1 }
         withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.22)) { textIn = true }
 
@@ -122,7 +122,7 @@ struct DoctrineInvestitureHost: View {
         dismissWorkItem = nil
         // Kapanış tutarlılığı — IdentityRevealHost dismiss deseniyle aynı.
         SFXManager.shared.playEnhanced(.dismiss, haptic: .light)
-        withAnimation(.easeOut(duration: 0.28)) {
+        withAnimation(RDLMotion.honest(.easeOut(duration: 0.28))) {
             isPresented = false
             floodIn = false
         }

@@ -59,7 +59,7 @@ struct LeverageWarningSheet: View {
                 Spacer().frame(height: normalizeHeight(10))
 
                 Button(action: {
-                    withAnimation(.easeInOut(duration: 0.2)) {
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: 0.2))) {
                         dontShowFor30Days.toggle()
                     }
                 }) {

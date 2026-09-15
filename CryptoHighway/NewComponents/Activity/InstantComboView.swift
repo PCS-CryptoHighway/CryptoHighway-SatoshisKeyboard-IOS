@@ -274,7 +274,7 @@ struct InstantComboView: View {
         guard firstTapHintEligible, lfaStore.comboPhase == .idle else { return }
         firstTapHintWorkItem?.cancel()
         let work = DispatchWorkItem {
-            withAnimation(.easeIn(duration: 0.4)) {
+            withAnimation(RDLMotion.honest(.easeIn(duration: 0.4))) {
                 showFirstTapHint = true
             }
         }

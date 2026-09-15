@@ -801,7 +801,7 @@ private struct TradeSuccessSheetView: View {
                 .allowsHitTesting(false)
         )
         .onAppear {
-            withAnimation(.easeOut(duration: 0.3)) { appearOpacity = 1 }
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) { appearOpacity = 1 }
             // spring pop (0.5 -> overshoot -> settle) — kanonik $+5 reveal.
             withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { iconPop = 1.06 }
             withAnimation(RDLMotion.honest(RDLMotion.tapOut)?.delay(0.15)) { iconPop = 1.0 }
@@ -810,7 +810,7 @@ private struct TradeSuccessSheetView: View {
                 withAnimation(RDLMotion.honest(RDLMotion.tapIn)) { flashOpacity = 0.15 * EffectsSettings.intensity }
                 withAnimation(RDLMotion.honest(RDLMotion.settle.delay(0.08))) { flashOpacity = 0 }
             }
-            withAnimation(.easeOut(duration: 0.6).delay(0.15)) {
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.6).delay(0.15))) {
                 qtyDisplay = Double(quantity)
             }
         }

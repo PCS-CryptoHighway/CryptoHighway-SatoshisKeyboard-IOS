@@ -308,7 +308,7 @@ struct Inventory: View {
                 ForEach(TierFilter.allCases) { filter in
                     Button {
                         SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
-                        withAnimation(.easeOut(duration: 0.18)) {
+                        withAnimation(RDLMotion.honest(.easeOut(duration: 0.18))) {
                             selectedFilter = filter
                         }
                     } label: {

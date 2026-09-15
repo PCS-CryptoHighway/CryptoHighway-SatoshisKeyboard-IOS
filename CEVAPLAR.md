@@ -3,6 +3,46 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · Oyunun %59'u "Hareketi Azalt" ayarını yok sayıyormuş
+
+Az önce 22 tane bulmuştum. Sonra doğru soruyu sordum: **gerçek sayı kaç?**
+
+    404 animasyon  ·  165'i kapıdan geçiyor (%41)  ·  239'u GEÇMİYOR (%59)
+
+Nöbet "TAM" diyordu — ve **yalan söylemiyordu**: kendi cümlesinde ne
+ölçtüğünü yazıyor. Ama o cümleyi okuyan (ben dahil) "oyun bu ayara saygı
+duyuyor" diye anlıyordu. **İkisi aynı şey değil.** Bir nöbetin yeşili,
+baktığı yer kadar geçerlidir.
+
+### 179'unu bağladım — ve bunun bedeli SIFIR
+
+En önemlisi şu: bu düzeltme hiçbir sürenin değişmesini gerektirmiyor.
+Kapının kodu şöyle çalışıyor: **hareket açıksa ve "Hareketi Azalt" kapalıysa
+animasyonu aynen geri veriyor.**
+
+⇒ Yani **normal oyuncu için hiçbir şey değişmedi.** Değişen tek şey, *daha az
+hareket isteyen* oyuncunun isteğinin artık dinleniyor olması.
+
+    kapılı:  %41  →  %87
+
+**Kanıtı da var:** Activity ekranının karesini değişiklikten önce ve sonra
+taradım — birebir aynı sonuç.
+
+### LFA'nın kalbine dokunmadım
+
+Kalan 44 çağrının hepsi LFA'nın oyun ekranında. Orada tap zone yüzünden daha
+önce **iki kez geri dönüş** yaşanmış; mekanik bir tur oraya girmez. Ayrı bir
+kalem olarak duruyor, gizlenmedi.
+
+### Bir de kendi hatam
+
+Yamalayıcım **kapının kendisini de sardı** — kapı kendi kendini geçmeye
+çalıştı ve derleme düştü. Geri aldım. Ders basit: **bir kapı kendini
+geçemez**; tasarım dilinin kendi dosyası mekanik turların dışındadır.
+
+**329 nöbet, kırmızı yok.**
+
+
 ## 2026-09-15 · "Animasyonlar" — 24 isim verdim, 22 gizli hata ortaya çıktı
 
 Listendeki son kelime **"animasyonlar"**. Oyunda 264 animasyon süresi elle

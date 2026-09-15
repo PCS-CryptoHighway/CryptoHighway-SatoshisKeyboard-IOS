@@ -74,7 +74,7 @@ struct SignalLeaderboardSheet: View {
             ForEach(LeaderboardTab.allCases, id: \.self) { tab in
                 Button {
                     SFXManager.shared.playEnhanced(.tab, haptic: .selectionChange)
-                    withAnimation(.easeInOut(duration: 0.2)) {
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: 0.2))) {
                         selectedTab = tab
                     }
                 } label: {

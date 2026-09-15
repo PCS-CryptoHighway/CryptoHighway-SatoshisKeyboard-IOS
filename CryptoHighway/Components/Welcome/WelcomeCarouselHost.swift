@@ -175,7 +175,7 @@ private struct WelcomeCarouselView: View {
                     ) {
                         hapticFeedback()
                         if currentPage < totalPages - 1 {
-                            withAnimation(.easeInOut(duration: 0.25)) { currentPage += 1 }
+                            withAnimation(RDLMotion.honest(.easeInOut(duration: 0.25))) { currentPage += 1 }
                         } else {
                             onFinish("cta", currentPage)
                         }

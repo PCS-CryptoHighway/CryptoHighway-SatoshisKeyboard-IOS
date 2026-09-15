@@ -1123,7 +1123,7 @@ private struct CrestHall: View {
         let d = UserDefaults.standard
         guard d.string(forKey: kEmberSeen) != latestWeekKey else { return }
         d.set(latestWeekKey, forKey: kEmberSeen)
-        withAnimation(.easeOut(duration: 1.1).delay(0.35)) { emberBloom = 1 }
+        withAnimation(RDLMotion.honest(.easeOut(duration: 1.1).delay(0.35))) { emberBloom = 1 }
     }
 }
 

@@ -363,7 +363,7 @@ struct ForgeAnimationOverlay: View {
 
     private func startAnimation() {
         // t=0.0 overlay fade in
-        withAnimation(.easeIn(duration: 0.3)) {
+        withAnimation(RDLMotion.honest(.easeIn(duration: 0.3), travel: false)) {
             overlayOpacity = result.success ? (isTierUpgrade ? 0.8 : 0.5) : 0.3
         }
 
@@ -382,7 +382,7 @@ struct ForgeAnimationOverlay: View {
 
         // t=0.5 particle burst
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.5))) {
                 showParticles = true
                 itemScale = 1.3
             }
@@ -403,7 +403,7 @@ struct ForgeAnimationOverlay: View {
             // 2.2×'e açılıp söner (Diablo tek-halka disiplini).
             ringScale = 0.6
             ringOpacity = 0.7
-            withAnimation(.easeOut(duration: 0.55)) {
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.55))) {
                 ringScale = 2.2
                 ringOpacity = 0
             }
@@ -421,14 +421,14 @@ struct ForgeAnimationOverlay: View {
 
         // t=1.0 item settles
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.3, dampingFraction: 0.7))) {
                 itemScale = 1.0
             }
         }
 
         // t=1.2 show text
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.6))) {
                 showText = true
                 phase = .result
             }
@@ -470,7 +470,7 @@ struct ForgeAnimationOverlay: View {
 
         // t=0.8 show text
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
-            withAnimation(.easeOut(duration: 0.3)) {
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) {
                 showText = true
                 phase = .result
             }
@@ -481,7 +481,7 @@ struct ForgeAnimationOverlay: View {
         let shakes = [CGFloat(8), -8, 6, -6, 4, -4, 2, 0]
         for (i, offset) in shakes.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.04) {
-                withAnimation(.linear(duration: 0.04)) {
+                withAnimation(RDLMotion.honest(.linear(duration: 0.04))) {
                     shakeOffset = offset
                 }
             }
@@ -520,7 +520,7 @@ struct ForgeParticles: View {
                     opacity: 1.0
                 )
             }
-            withAnimation(.easeOut(duration: 1.5)) {
+            withAnimation(RDLMotion.honest(.easeOut(duration: 1.5))) {
                 particles = particles.map { p in
                     var p = p
                     let angle = Double.random(in: 0...(2 * .pi))

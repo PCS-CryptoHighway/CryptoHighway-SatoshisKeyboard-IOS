@@ -507,7 +507,7 @@ struct ItemDropPopup: View {
         case .basic:
             // Toast pop, short stay, slide out
             SFXManager.shared.play(.combo, haptic: .selectionChange)
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.78))) {
                 showContent = true
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
@@ -568,7 +568,7 @@ struct ItemDropPopup: View {
         seamSplit = 0
         silhouetteActive = false
 
-        withAnimation(.easeIn(duration: 0.28)) {
+        withAnimation(RDLMotion.honest(.easeIn(duration: 0.28), travel: false)) {
             overlayOpacity = overlay
         }
         // T+0.05: top hairline scan-sweep
@@ -581,12 +581,12 @@ struct ItemDropPopup: View {
         }
         // P1 REVEAL SIRASI (CR/Diablo): önce NADİRLİK konuşur —
         // T+0.12 tier label + beam, T+0.15 glow; içerik bekletilir.
-        withAnimation(.easeOut(duration: 0.3).delay(0.12)) {
+        withAnimation(RDLMotion.honest(.easeOut(duration: 0.3).delay(0.12), travel: false)) {
             tierLabelOpacity = 1.0
         }
         if dropType == .ancient || dropType == .primalAncient {
             beamOpacity = 0.35
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.75).delay(0.12)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.45, dampingFraction: 0.75).delay(0.12))) {
                 beamScale = 1.0
             }
             // T+0.9: şaft sakin zemin parlamasına iner, kart yaşadıkça statik.
@@ -596,7 +596,7 @@ struct ItemDropPopup: View {
                 }
             }
         }
-        withAnimation(.easeOut(duration: 0.6).delay(0.15)) {
+        withAnimation(RDLMotion.honest(.easeOut(duration: 0.6).delay(0.15), travel: false)) {
             glowOpacity = 1.0
         }
         // CHAOS SPLIT-REVEAL (Brawl Stars 2025) — beklenti anı. İkon önce
@@ -609,17 +609,17 @@ struct ItemDropPopup: View {
         let fxI = min(EffectsSettings.intensity, 1.0)
 
         silhouetteActive = anticipation > 0
-        withAnimation(.spring(response: 0.55, dampingFraction: 0.72).delay(0.55)) {
+        withAnimation(RDLMotion.honest(.spring(response: 0.55, dampingFraction: 0.72).delay(0.55))) {
             itemScale = 1.0
         }
-        withAnimation(.easeOut(duration: 0.3).delay(0.55)) {
+        withAnimation(RDLMotion.honest(.easeOut(duration: 0.3).delay(0.55), travel: false)) {
             iconOpacity = 1.0
         }
 
         if anticipation > 0 {
             // Ses merdiveni + dikiş kademeleri (tier'a göre 1-3 basamak).
             for (i, step) in seamSteps(anticipation: anticipation).enumerated() {
-                withAnimation(.easeOut(duration: 0.16).delay(step.at)) {
+                withAnimation(RDLMotion.honest(.easeOut(duration: 0.16).delay(step.at), travel: false)) {
                     seamOpacity = step.opacity * fxI
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + step.at) {
@@ -634,7 +634,7 @@ struct ItemDropPopup: View {
             // Primal — vuruştan önceki nefes: reveal'den hemen önce glow kısılır
             // (reveal nefesi flashesOn'la aynı gate'te geri getirir).
             if dropType == .primalAncient && EffectsSettings.flashesOn {
-                withAnimation(.easeIn(duration: 0.1).delay(revealAt - 0.12)) {
+                withAnimation(RDLMotion.honest(.easeIn(duration: 0.1).delay(revealAt - 0.12), travel: false)) {
                     glowOpacity = 0.7
                 }
             }
@@ -643,14 +643,14 @@ struct ItemDropPopup: View {
             // startAnimation) bu anlarla birebir çakışır — reveal vuruşu onlar.
             DispatchQueue.main.asyncAfter(deadline: .now() + revealAt) {
                 guard !didDismiss else { return }
-                withAnimation(.easeOut(duration: 0.26)) {
+                withAnimation(RDLMotion.honest(.easeOut(duration: 0.26), travel: false)) {
                     seamSplit = 1.0
                     seamOpacity = 0
                 }
                 withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                     silhouetteActive = false
                 }
-                withAnimation(.spring(response: 0.38, dampingFraction: 0.68)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.38, dampingFraction: 0.68))) {
                     itemScale = 1.04
                     showParticles = true
                 }
@@ -659,7 +659,7 @@ struct ItemDropPopup: View {
                 }
                 if EffectsSettings.flashesOn {
                     // Tek-atış glow nefesi — sonra baseline'a döner.
-                    withAnimation(.easeIn(duration: 0.1)) {
+                    withAnimation(RDLMotion.honest(.easeIn(duration: 0.1), travel: false)) {
                         glowOpacity = 1.0 + 0.3 * fxI
                     }
                     withAnimation(RDLMotion.honest(RDLMotion.settle.delay(0.12), travel: false)) {
@@ -669,7 +669,7 @@ struct ItemDropPopup: View {
             }
         } else {
             // Eski davranış — partiküller ikonla birlikte (sıfır-değişim yolu).
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.72).delay(0.55)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.55, dampingFraction: 0.72).delay(0.55))) {
                 showParticles = true
             }
         }

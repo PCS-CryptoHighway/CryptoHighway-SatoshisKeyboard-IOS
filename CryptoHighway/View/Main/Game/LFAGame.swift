@@ -231,7 +231,7 @@ struct LFAGame: View {
             if signalVM.signalProgress == nil {
                 signalVM.fetchSignalProgress()
             }
-            withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) {
+            withAnimation(RDLMotion.honest(.easeInOut(duration: 2).repeatForever(autoreverses: true))) {
                 mrPulse = true
             }
         }

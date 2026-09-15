@@ -101,7 +101,7 @@ struct ProfileItem: View {
             if isExpandable {
                 Button {
                     hapticFeedback()
-                    withAnimation(.bouncy) {
+                    withAnimation(RDLMotion.honest(.bouncy)) {
                         isExpanded.toggle()
                     }
                 } label: {

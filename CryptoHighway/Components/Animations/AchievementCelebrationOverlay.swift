@@ -563,7 +563,7 @@ private struct AchievementCelebrationOverlay: View {
             let flashPeak: Double = EffectsSettings.flashesOn ? (payload.isMilestone ? 0.35 : 0.22) * EffectsSettings.intensity : 0
             withAnimation(RDLMotion.honest(RDLMotion.tapIn)) { flashOpacity = flashPeak }
             withAnimation(RDLMotion.honest(RDLMotion.settle.delay(0.08))) { flashOpacity = 0 }
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.65)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.45, dampingFraction: 0.65), travel: false)) {
                 glowScale = payload.isMilestone ? 1.35 : 1.2
             }
             if payload.isMilestone {
@@ -571,12 +571,12 @@ private struct AchievementCelebrationOverlay: View {
                 // "eylemi kazandın" ağırlığı. Ekran darbesi host'ta (.screenShake,
                 // screenShakeOn gate); şok halkası flashesOn ile. beklenti→bırakma.
                 withAnimation(.spring(response: 0.26, dampingFraction: 0.5)) { badgeScale = 1.28 }
-                withAnimation(.spring(response: 0.34, dampingFraction: 0.7).delay(0.13)) { badgeScale = 1.08 }
+                withAnimation(RDLMotion.honest(.spring(response: 0.34, dampingFraction: 0.7).delay(0.13))) { badgeScale = 1.08 }
                 if EffectsSettings.flashesOn {
-                    withAnimation(.easeOut(duration: 0.6).delay(0.04)) { shockwave = 1 }
+                    withAnimation(RDLMotion.honest(.easeOut(duration: 0.6).delay(0.04))) { shockwave = 1 }
                 }
             } else {
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.65)) { badgeScale = 1.0 }
+                withAnimation(RDLMotion.honest(.spring(response: 0.45, dampingFraction: 0.65))) { badgeScale = 1.0 }
             }
             // T+0.10: outer ring saat yönünde çizilir + tick'ler fade-in.
             // One-shot, 0.85s easeOut. Sustained rotation YOK.
@@ -586,11 +586,11 @@ private struct AchievementCelebrationOverlay: View {
             // Milestone: doktrin renginde tek-atış ışın patlaması (worn.sting
             // davulu ile eşzamanlı → ses+ışık aynı vuruş). Sadece kilometre taşı.
             if payload.isMilestone {
-                withAnimation(.easeOut(duration: 0.7).delay(0.05)) {
+                withAnimation(RDLMotion.honest(.easeOut(duration: 0.7).delay(0.05))) {
                     burstProgress = 1
                 }
             }
-            withAnimation(.easeOut(duration: 0.3).delay(0.35)) {
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.3).delay(0.35))) {
                 showText = true
             }
         }

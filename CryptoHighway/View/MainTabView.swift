@@ -604,7 +604,7 @@ struct MainTabView: View {
             // Denetim fix — Side-Navigator açıksa route menünün ARKASINA gömülürdü;
             // önce menüyü kapat (SideMenuView.handleAction zamanlaması), sonra yürü.
             if showSidebar {
-                withAnimation(.easeInOut(duration: 0.3)) { showSidebar = false }
+                withAnimation(RDLMotion.honest(.easeInOut(duration: 0.3))) { showSidebar = false }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
                     switch route {
                     case .orderHub: router.pushOrderHub()
@@ -766,7 +766,7 @@ struct MainTabView: View {
                     .onAppear {
                         // Compact toast = daha kısa süre (3.0s yerine 3.0s, eski 4.0s'den kısa)
                         DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
-                            withAnimation(.easeInOut(duration: 0.25)) { showToast = false }
+                            withAnimation(RDLMotion.honest(.easeInOut(duration: 0.25))) { showToast = false }
                             // RDL §FIFO — toast dismiss sonrası bekleyen barbell varsa present
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
                                 drainPendingNotificationsAfterToast()
@@ -775,7 +775,7 @@ struct MainTabView: View {
                     }
                     .onTapGesture {
                         SFXManager.shared.haptic(.light)
-                        withAnimation(.easeInOut(duration: 0.2)) { showToast = false }
+                        withAnimation(RDLMotion.honest(.easeInOut(duration: 0.2))) { showToast = false }
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                             drainPendingNotificationsAfterToast()
                         }
@@ -789,7 +789,7 @@ struct MainTabView: View {
                             .onEnded { value in
                                 if value.translation.height < -10 {
                                     SFXManager.shared.haptic(.light)
-                                    withAnimation(.easeInOut(duration: 0.2)) { showToast = false }
+                                    withAnimation(RDLMotion.honest(.easeInOut(duration: 0.2))) { showToast = false }
                                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                                         drainPendingNotificationsAfterToast()
                                     }
@@ -826,7 +826,7 @@ struct MainTabView: View {
                 self.toastDeepLink = (userInfo["deepLink"] as? String) ?? ""
                 // Subtle SFX + selection haptic — bayağı değil
                 SFXManager.shared.play(.combo, haptic: .selectionChange)
-                withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) { self.showToast = true }
+                withAnimation(RDLMotion.honest(.spring(response: 0.45, dampingFraction: 0.78))) { self.showToast = true }
                 // PK-teknik-02 — abonesiz çağrı. `shared` açılışta dolar
                 // (AppCoordinator'ın örneği), bu yüzden burada nil olamaz;
                 // yine de opsiyonel zincir, testte/preview'da sessiz çakmayı
@@ -854,11 +854,11 @@ struct MainTabView: View {
                 barbellFeedbackText = text
                 barbellFeedbackIcon = icon
                 barbellFeedbackColor = color
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.7))) {
                     showBarbellFeedback = true
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                    withAnimation(.easeOut(duration: 0.3)) {
+                    withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) {
                         showBarbellFeedback = false
                     }
                     // RDL §FIFO — barbell dismiss sonrası bekleyen toast varsa present
@@ -1191,11 +1191,11 @@ struct MainTabView: View {
         barbellFeedbackText = pending.text
         barbellFeedbackIcon = pending.icon
         barbellFeedbackColor = pending.color
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+        withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.7))) {
             showBarbellFeedback = true
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-            withAnimation(.easeOut(duration: 0.3)) {
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) {
                 showBarbellFeedback = false
             }
         }
@@ -1209,7 +1209,7 @@ struct MainTabView: View {
         toastIcon = pending.icon
         toastColor = pending.color
         SFXManager.shared.play(.combo, haptic: .selectionChange)
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) { showToast = true }
+        withAnimation(RDLMotion.honest(.spring(response: 0.45, dampingFraction: 0.78))) { showToast = true }
         // PK-teknik-02 — abonesiz çağrı (bkz. :34 başlığı).
         UserViewModel.shared?.getUnreadNotificationCount()
     }
@@ -1939,7 +1939,7 @@ private struct DropInventoryBridge: ViewModifier {
                 // mount oluyor — yani popup görünürken menü tıklanamaz ama
                 // faz sırasında açılmış olabilir; guard o kenar için.
                 if showSidebar {
-                    withAnimation(.easeInOut(duration: 0.3)) { showSidebar = false }
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: 0.3))) { showSidebar = false }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
                         openInventory()
                     }

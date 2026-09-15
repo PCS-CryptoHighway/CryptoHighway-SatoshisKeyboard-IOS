@@ -112,7 +112,7 @@ struct ItemStageView: View {
                   let message = notif.userInfo?["message"] as? String else { return }
             withAnimation(RDLMotion.honest(RDLMotion.reveal)) { inlineError = message }
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
-                withAnimation(.easeOut(duration: 0.3)) { inlineError = nil }
+                withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) { inlineError = nil }
             }
         }
         // Tüm slotlar doluysa hangi slot değişecek — dojo confirmationDialog dili.
@@ -165,7 +165,7 @@ struct ItemStageView: View {
                         // Terminal listeleme akışıyla birebir aynı kasa sesi.
                         SFXManager.shared.playEnhanced(.sell)
                         HapticManager.fire(.success)
-                        withAnimation(.easeOut(duration: 0.3)) { listed = true }
+                        withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) { listed = true }
                     } onFailure: { message in
                         // Sheet açık kalır (alanlar durur, retry doğal), hata
                         // sheet'in içinde söylenir — toast cover altında kalırdı.
@@ -608,7 +608,7 @@ struct ItemStageView: View {
 
     /// Tek-atış mühür — servis DÖNÜŞÜNDE; kendi kapanışını planlar.
     private func fireSeal() {
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { sealPulse = true }
+        withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.7))) { sealPulse = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
             withAnimation(RDLMotion.honest(RDLMotion.arrive)) { sealPulse = false }
         }

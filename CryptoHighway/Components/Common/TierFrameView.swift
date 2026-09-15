@@ -308,10 +308,10 @@ private struct PrimalBorderOverlay: View {
             }
         }
         .onAppear {
-            withAnimation(.linear(duration: 3).repeatForever(autoreverses: false)) {
+            withAnimation(RDLMotion.honest(.linear(duration: 3).repeatForever(autoreverses: false))) {
                 rotation = 360
             }
-            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
+            withAnimation(RDLMotion.honest(.easeInOut(duration: 1.5).repeatForever(autoreverses: true))) {
                 pulse = true
             }
         }

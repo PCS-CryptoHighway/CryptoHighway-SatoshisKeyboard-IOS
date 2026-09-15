@@ -251,7 +251,7 @@ struct TerminalCaravanView: View {
 
             Button {
                 HapticManager.fire(.tap)
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.7))) {
                     showSearch = false
                 }
             } label: {

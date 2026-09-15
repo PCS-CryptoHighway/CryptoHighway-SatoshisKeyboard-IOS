@@ -244,7 +244,7 @@ struct IdentityClaimSheet: View {
                 authVM.getAuthUser(forceRefresh: true)
                 isWorking = false
                 // Mühür GÖRÜNÜR, sonra sheet iner (eskiden sessiz dismiss).
-                withAnimation(.easeOut(duration: 0.28)) { sealedName = username }
+                withAnimation(RDLMotion.honest(.easeOut(duration: 0.28))) { sealedName = username }
                 try? await Task.sleep(nanoseconds: 1_800_000_000)
                 dismiss()
             } catch {

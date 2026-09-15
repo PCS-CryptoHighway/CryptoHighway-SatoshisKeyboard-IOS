@@ -122,14 +122,14 @@ struct MarketAttackOverlay: View {
         
         // 1. Flash & Shake
         withAnimation(.easeOut(duration: 0.1)) { flashOpacity = 1.0 }
-        withAnimation(.linear(duration: 0.3).delay(0.1)) { flashOpacity = 0.0 }
+        withAnimation(RDLMotion.honest(.linear(duration: 0.3).delay(0.1))) { flashOpacity = 0.0 }
         
         // 2. Text Pop
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+        withAnimation(RDLMotion.honest(.spring(response: 0.3, dampingFraction: 0.6))) {
             textScale = 1.8
             textOpacity = 1
         }
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.5).delay(0.15)) {
+        withAnimation(RDLMotion.honest(.spring(response: 0.3, dampingFraction: 0.5).delay(0.15))) {
             textScale = 1.3
         }
         
@@ -137,7 +137,7 @@ struct MarketAttackOverlay: View {
         withAnimation(RDLMotion.honest(RDLMotion.arrive)) { slashProgress = 1.0 }
         
         // 4. Shake Logic
-        withAnimation(.linear(duration: 0.05)) { shakeAmount = 1 }
+        withAnimation(RDLMotion.honest(.linear(duration: 0.05))) { shakeAmount = 1 }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { shakeAmount = -1 }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.10) { shakeAmount = 0.8 }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { shakeAmount = -0.6 }
@@ -145,7 +145,7 @@ struct MarketAttackOverlay: View {
         
         // 5. Exit
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-            withAnimation(.easeIn(duration: 0.15)) {
+            withAnimation(RDLMotion.honest(.easeIn(duration: 0.15), travel: false)) {
                 textOpacity = 0
                 textScale = 2.0
             }

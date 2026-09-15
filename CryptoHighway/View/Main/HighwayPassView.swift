@@ -1155,12 +1155,12 @@ private struct HeroXPBar: View {
 
     private func animateFill(to target: Double, sweep: Bool = false) {
         let clamped = CGFloat(min(1, max(0, target)))
-        withAnimation(.easeOut(duration: 0.7)) { fill = clamped }
+        withAnimation(RDLMotion.honest(.easeOut(duration: 0.7))) { fill = clamped }
         // İlk açılış giriş juice'u + sonraki her artışta sweep.
         guard sweep || !didInitialFill else { return }
         didInitialFill = true
         shimmer = -0.45
-        withAnimation(.easeInOut(duration: 0.85).delay(0.18)) { shimmer = 1.45 }
+        withAnimation(RDLMotion.honest(.easeInOut(duration: 0.85).delay(0.18))) { shimmer = 1.45 }
     }
 }
 

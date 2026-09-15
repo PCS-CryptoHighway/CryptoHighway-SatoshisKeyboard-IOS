@@ -216,7 +216,7 @@ struct PurchaseScreen: View {
                     )
                     // Oturum-girişi tek-atış glow: 1'e snap → 0'a easeOut decay.
                     entryReveal = 1
-                    withAnimation(.easeOut(duration: 0.6)) { entryReveal = 0 }
+                    withAnimation(RDLMotion.honest(.easeOut(duration: 0.6))) { entryReveal = 0 }
                 }
 
                 // FAZ-5 — VIP status card (yalnız VIP aktifken; tap → VIP Hub).
@@ -227,7 +227,7 @@ struct PurchaseScreen: View {
                         .scaleEffect(vipCardAppeared ? 1 : 0.96)
                         .opacity(vipCardAppeared ? 1 : 0)
                         .onAppear {
-                            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                            withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.8))) {
                                 vipCardAppeared = true
                             }
                         }
@@ -471,7 +471,7 @@ struct PurchaseScreen: View {
             ForEach(PurchaseTab.allCases, id: \.self) { tab in
                 Button {
                     hapticFeedback()
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                    withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.65))) {
                         selectedTab = tab
                     }
                 } label: {
@@ -759,12 +759,12 @@ private struct SubscriptionsContent: View {
                 case .unreported:
                     NotificationCenter.default.post(name: .packReveal, object: representative)
                 }
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.75))) {
                     purchasedTier = productID
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
                     if purchasedTier == productID {
-                        withAnimation(.easeOut(duration: 0.3)) { purchasedTier = nil }
+                        withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) { purchasedTier = nil }
                     }
                 }
                 isPurchasing = false
@@ -1398,7 +1398,7 @@ private struct SubscriptionTierCard: View {
         .opacity(revealed ? 1 : 0)
         .scaleEffect(revealed ? 1 : 0.985)
         .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.5, dampingFraction: 0.85))) {
                 revealed = true
             }
         }
@@ -1859,7 +1859,7 @@ private struct GoldContent: View {
                 withAnimation(.easeOut(duration: 0.6)) { vaultExpand = true }
                 withAnimation(RDLMotion.honest(RDLMotion.arrive)) { vaultFlash = true }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
-                    withAnimation(.easeInOut(duration: 1.0)) { vaultFlash = false }
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: 1.0))) { vaultFlash = false }
                 }
             }
             .sheet(isPresented: $showCurrencyPrimer) {
@@ -1925,7 +1925,7 @@ private struct GoldContent: View {
                         )
                         NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                         // P2 — satır-içi onay morph'u (1.6s).
-                        withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
+                        withAnimation(RDLMotion.honest(.spring(response: 0.35, dampingFraction: 0.7))) {
                             purchasedGoldID = pack.id
                         }
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
@@ -2153,7 +2153,7 @@ private struct GoldTierRow: View {
         .opacity(revealed ? 1 : 0)
         .scaleEffect(revealed ? 1 : 0.99)
         .onAppear {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
+            withAnimation(RDLMotion.honest(.spring(response: 0.5, dampingFraction: 0.85))) {
                 revealed = true
             }
         }
@@ -2326,11 +2326,11 @@ private struct PacksContent: View {
                                 currency: product.priceFormatStyle.currencyCode
                             )
                             NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
-                            withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
+                            withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.75))) {
                                 starterPurchased = true
                             }
                             DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
-                                withAnimation(.easeOut(duration: 0.3)) { starterPurchased = false }
+                                withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) { starterPurchased = false }
                             }
                             isPurchasing = false
                         } catch {
@@ -2877,11 +2877,11 @@ private struct PacksContent: View {
                     name: .packReveal,
                     object: PackRevealPayload.forPack(pack, accentHex: ascHex)
                 )
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
+                withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.75))) {
                     packPurchasedKey = pack.key
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
-                    withAnimation(.easeOut(duration: 0.3)) {
+                    withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) {
                         if packPurchasedKey == pack.key { packPurchasedKey = nil }
                     }
                 }
@@ -2953,7 +2953,7 @@ private struct PackItem: View {
         .onTapGesture {
             guard lore != nil else { return }
             hapticFeedback()   // 12.0
-            withAnimation(.easeOut(duration: 0.18)) { loreOpen.toggle() }
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.18))) { loreOpen.toggle() }
         }
         .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
         .opacity(shown ? 1 : 0)

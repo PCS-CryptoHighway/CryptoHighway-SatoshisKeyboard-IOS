@@ -798,7 +798,7 @@ struct CoachmarkOverlayGovde: View {
 
     private func startPulse() {
         guard !reduceMotion else { return }
-        withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
+        withAnimation(RDLMotion.honest(.easeInOut(duration: 1.2).repeatForever(autoreverses: true))) {
             pulse = 1.06
         }
     }

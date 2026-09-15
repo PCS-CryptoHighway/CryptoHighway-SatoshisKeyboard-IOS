@@ -91,7 +91,7 @@ struct IdentityRevealHost: View {
         line = candidate
         CelebrationExclusion.identityRevealActive = true
 
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
+        withAnimation(RDLMotion.honest(.spring(response: 0.4, dampingFraction: 0.78))) {
             isPresented = true
         }
         // Hattın leitmotif sting'i — Ryu anı: kimlik önce KULAKLA tanışır.
