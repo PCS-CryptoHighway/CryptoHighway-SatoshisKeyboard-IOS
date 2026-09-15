@@ -169,13 +169,22 @@ struct CryptoEquipmentView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.vertical, normalizeHeight(20))
             .padding(.horizontal, normalizeWidth(16))
-            .background(
-                RoundedRectangle(cornerRadius: normalize(16), style: .continuous)
-                    .fill(Self.bgEnd.opacity(0.5))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: normalize(16), style: .continuous)
-                            .strokeBorder(Self.accent.opacity(0.18), lineWidth: 0.5)
-                    )
+            // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · kap_zemini numune)
+            //    Reader ekipman sayfasını İKİ KEZ adıyla işaret etti:
+            //    *"lfa equipment sayfasını geçiştirdin, hâlâ authenticity yok."*
+            //    Ölçüm sebebi gösterdi: bu ekranda 8 kap var ve KANONİK KABUK
+            //    ÇAĞRISI SIFIRDI — her kap kendi yarıçapını (16/12/8), kendi
+            //    dolgusunu ve kendi kenarını icat ediyordu.
+            //
+            //    ⚠ VE BU ELLE YAZILAN ŞEY ZATEN KANONUN KENDİSİYDİ: kenar
+            //      `accent.opacity(0.18)` — `cardStyle`ın `accentBorder()`i
+            //      birebir aynı sayı. Yani kod, kanonu KOPYALIYOR ama
+            //      ÇAĞIRMIYORDU; kanona gelen her iyileştirme (dövülmüş
+            //      bizote) bu yüzeye HİÇ ULAŞMIYORDU.
+            .cardStyle(
+                cornerRadius: normalize(16),
+                accent: Self.accent,
+                fill: Self.bgEnd.opacity(0.5)
             )
     }
 
@@ -232,6 +241,12 @@ struct CryptoEquipmentView: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(8))
+            // ⚖ KANONA ÇEKİLMEDİ — SEBEBİ BU: bu kabın KENARI bir DURUM
+            //   sinyali taşıyor (kuşanılmış → aksan 0.35 · boş → sessiz 0.15).
+            //   `cardStyle`ın kenarı tek ve sabittir (`accentBorder()` 0.18);
+            //   kabuğa geçmek "dolu mu boş mu" ayrımını SİLERDİ. Kanon bir
+            //   ANLAMI yutuyorsa kanon değil KAYIP olur. Kabuğa durum-kenarı
+            //   eklemek ayrı bir karardır, bu turda yapılmadı.
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(Color.black.opacity(0.25))
@@ -360,10 +375,10 @@ struct CryptoEquipmentView: View {
                                         .foregroundStyle(.colorTextDark.opacity(0.3))
                                 }
                                 .padding(normalizeWidth(12))
-                                .background(
-                                    RoundedRectangle(cornerRadius: normalize(8))
-                                        .fill(.colorBlack.opacity(0.2))
-                                )
+                                // Dolgu ZATEN `Color.kartZemini` idi, yalnız
+                                // elle yazılmıştı (`.colorBlack.opacity(0.2)`).
+                                // Kanonun varsayılanı bu — çağrı onu getirir.
+                                .cardStyle(cornerRadius: normalize(8))
                             }
                             .buttonStyle(LFAPressStyle())
                             .disabled(lfaVM.isEquipActionLoading)

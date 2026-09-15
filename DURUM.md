@@ -78,6 +78,16 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   doğru hâli (hukuki metin bağı · glif tuşları), 5'i mühürlü/ölü (MineRift ×4 ·
   çağrısız tip), 4'ü canlı ve sırada.
 
+- **Kap dili — numune ekipman sayfası** (indeks 21.222). O ekranda 8 kap vardı,
+  kanonik kabuk çağrısı SIFIR; üç kap kanonun DEĞERLERİNİ elle kopyalıyordu
+  (`.colorBlack.opacity(0.2)` = `kartZemini` · kenar 0.18 = `accentBorder()`).
+  Kopyalamak benimsemek değil: kanona eklenen dövülmüş bizote o sayfaya HİÇ
+  ulaşmamıştı. 2 kap kanona çekildi, mandal 140/46 → 139/48.
+  ⚖ Üçüncüsü bilerek bırakıldı: kenarı bir DURUM sinyali (dolu/boş) ve kanonun
+  tek-kenarı onu silerdi.
+  ⚠ DAĞILIM ÖLÇÜLDÜ: 163 dolgunun %83'ü TEK SEFERLİK → mesele birleştirme değil
+  BENİMSEME; ekran ekran numuneyle yürür.
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

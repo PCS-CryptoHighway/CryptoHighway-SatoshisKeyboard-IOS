@@ -3,6 +3,42 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · Ekipman sayfası — kanonu KOPYALIYOR ama ÇAĞIRMIYORMUŞ
+
+Ekipman sayfasını iki kez adıyla işaret etmiştin: *"lfa equipment sayfasını
+geçiştirdin, hâlâ authenticity yok."* Bu sefer sebebi ölçtüm.
+
+**O ekranda 8 kap var ve kanonik kabuk çağrısı SIFIRDI.** Üç kap üç ayrı
+yarıçap (16/12/8), üç ayrı dolgu kullanıyordu. Ama asıl bulgu şu:
+
+- Biri dolgusunu `.colorBlack.opacity(0.2)` diye yazıyordu — **bu zaten
+  oyunun kart malzemesinin ta kendisi**, sadece elle yazılmış.
+- Bir diğeri kenarını `accent.opacity(0.18)` ile çiziyordu — **kanonun kendi
+  kenar sayısıyla birebir aynı.**
+
+Yani kod kanonu **kopyalıyor ama çağırmıyordu**. Sonucu şu: bu oturumda
+kanona eklediğim **dövülmüş kenar** (VIP'ten çıkardığım bizote) o sayfaya
+**hiç ulaşmamıştı**. Kopyalamak benimsemek değil.
+
+İki kap kanona çekildi — artık kanona gelen her iyileştirme oraya da geliyor.
+
+**⚖ Üçüncüsüne dokunmadım ve sebebini yazdım:** yuva kartının kenarı bir
+**durum** taşıyor (kuşanılmışsa parlak, boşsa sessiz). Kanonun kenarı tek ve
+sabit; kabuğa geçirseydim o ayrım **silinirdi**. Kanon bir anlamı yutuyorsa
+kanon değil kayıp olur.
+
+### Ve büyük resmi de ölçtüm
+
+Oyunda **677 kap çizimi, 139 ayrı malzeme** var ve dolguların **%83'ü tek
+seferlik**. Yani mesele "birkaç standart birbiriyle yarışıyor" değil — **her
+yüzey kendi kabını sıfırdan kuruyor.** Çözüm birleştirme değil **benimseme**;
+ekran ekran, numuneyle yürür. Bugün numune ekipman sayfasıydı.
+
+Mandal 140/46 → **139/48** sıkıldı.
+
+**Durum:** 323 nöbet, kırmızı yok. Derleme temiz. Kare: equip.
+
+
 ## 2026-09-15 · "butonlar" — 22 çıplak tuşun yalnız 3'ü kusurmuş
 
 Üçüncü kelimen buydu: *"renkler uymuyor geometri uymuyor **butonlar** görsel
