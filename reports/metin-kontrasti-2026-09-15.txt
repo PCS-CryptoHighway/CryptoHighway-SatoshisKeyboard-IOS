@@ -1,0 +1,60 @@
+ⓘ METİN KONTRASTI — jetondan türetme (kare DEĞİL)
+
+   palet         : 55 jeton (Color.swift + asset kataloğu)
+   sayfa zemini  : #0A1128  (deepNavy)
+   KART zemini   : #080E20  (siyah %20 → sayfa)
+   ⚠ ZEMİN BİR VARSAYIMDIR — vurgu kartları/gradyanlar farklıdır.
+
+   ÖLÇÜLEN (METİN)  : 485 yer
+   ŞEKİL diye elenen: 88 yer  (RoundedRectangle vb. — zemin/dolgu)
+   GÖLGE diye elenen: 3 yer  (oyma tekniği — taşıyıcı öndeki kopya)
+   alıcısı BİLİNMEYEN: 7 yer  ('metin değil' SAYILMADI)
+   çözülemeyen  : 5 yer (3 farklı jeton — palet dışı ya da değişken)
+
+   KENDİ EŞİĞİNİ GEÇEMEYEN            :  312 / 485
+   bunlardan punto < 11               :  114  ← EN AĞIRI
+   puntosu OKUNAMAYAN                 :  152  (normal varsayıldı — kendi lehine yuvarlamamak için)
+
+   ── EN DÜŞÜK 20 (kontrast · eşik · punto · jeton · α · yer)
+       1.05  eşik 4.5    ?    colorBlack           α=0.5   CryptoHighway/Components/Signal/TruePositionCard.swift:49
+       1.20  eşik 4.5  10pt   colorTextDark        α=0.08  CryptoHighway/NewComponents/Crypto/SimulatedChartWatermark.swift:67
+       1.55  eşik 4.5    ?    gray                 α=0.3   CryptoHighway/Components/Common/CustomAsyncImage.swift:31
+       1.80  eşik 4.5  16pt   colorTextDark        α=0.2   CryptoHighway/View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift:416
+       1.89  eşik 4.5  12pt   colorTextMutedDark2  α=0.4   CryptoHighway/NewComponents/Activity/CharacterHeroCard.swift:499
+       2.18  eşik 4.5  16pt   colorTextDark        α=0.25  CryptoHighway/NewComponents/Activity/LFABadgeSection.swift:256
+       2.18  eşik 4.5  11pt   colorTextDark        α=0.25  CryptoHighway/View/Main/Games/FightArena/DojoGateView.swift:244
+       2.18  eşik 4.5    ?    colorTextDark        α=0.25  CryptoHighway/View/Main/Games/FightArena/DojoGateView.swift:263
+       2.18  eşik 4.5  7pt    colorTextDark        α=0.25  CryptoHighway/View/Main/Games/FightArena/StanceChamberView.swift:167
+       2.18  eşik 4.5  16pt   colorTextDark        α=0.25  CryptoHighway/View/Main/Games/GamesHubView.swift:252
+       2.18  eşik 4.5  11pt   colorTextDark        α=0.25  CryptoHighway/View/Main/Games/GamesHubView.swift:262
+       2.18  eşik 4.5  6pt    white                α=0.25  CryptoHighway/Components/Inventory/LockedRelicTile.swift:82
+       2.18  eşik 4.5  6pt    white                α=0.25  CryptoHighway/View/Main/Profile/ProfileSubViews/Inventory.swift:560
+       2.18  eşik 4.5    ?    white                α=0.25  CryptoHighway/View/Main/Profile/ProfileSubViews/ItemStageView.swift:440
+       2.23  eşik 4.5    ?    brandRed             α=0.55  CryptoHighway/View/Main/Forge/QuantumForgeView.swift:634
+       2.31  eşik 4.5  12pt   colorTextMutedDark2  α=0.5   CryptoHighway/NewComponents/Activity/ActivityPnl.swift:99
+       2.31  eşik 3.0  32pt   colorTextMutedDark2  α=0.5   CryptoHighway/View/Main/LiveEventCalendarView.swift:249
+       2.31  eşik 3.0  32pt   colorTextMutedDark2  α=0.5   CryptoHighway/View/Main/LiveEventCalendarView.swift:283
+       2.31  eşik 3.0  32pt   colorTextMutedDark2  α=0.5   CryptoHighway/View/Main/VIP/VIPStatusView.swift:525
+       2.43  eşik 4.5  8pt    white                α=0.28  CryptoHighway/Components/TrueMind/TrueMindCard.swift:265
+
+   ── İHLALİN EN YOĞUN 10 DOSYASI (116 dosya)
+       20  CryptoHighway/View/Main/Forge/QuantumForgeView.swift
+       11  CryptoHighway/View/Main/Purchase/PurchaseScreen.swift
+       10  CryptoHighway/Components/CryptoMarket/TradesCard.swift
+       10  CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift
+        9  CryptoHighway/Components/Inventory/HaritaKarti.swift
+        9  CryptoHighway/Components/LFAGame/CryptoMarketEquipSection.swift
+        8  CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift
+        7  CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift
+        6  CryptoHighway/Components/CryptoMarket/OrdersCard.swift
+        6  CryptoHighway/Components/Showcase/Witness/WitnessSheet.swift
+
+   ⚠ ÇÖZÜLEMEYEN jetonlar (ilk 10) — 'sorun yok' DEĞİL, 'bakılamadı':
+        2  .accent
+        2  .brandCyan
+        1  .wornAccent
+
+⚠ SINIR: zemin VARSAYILDI. Vurgu renkli kart, gradyan başlık ya da
+  görsel üstü metin bu zemine oturmaz; oralarda sayı YANLIŞTIR.
+  Düşük kontrast her zaman kusur da değildir — dekoratif metin,
+  kasten sönük ikincil bilgi olabilir. Bu bir ADRES LİSTESİDİR.
