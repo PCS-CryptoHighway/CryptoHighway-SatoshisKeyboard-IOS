@@ -54,12 +54,22 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   İLK KEZ ölçüldü. Gerileme değil KAPSAM genişlemesi — ve kare AKLANMADI, borç
   olarak yazıldı.
 
+- **Hub anatomisi nöbete dönüştü** (indeks 21.217 · 21.218). Bölümün 2026-05-03
+  sözleşmesi bir YORUMDA yaşıyordu; o tarihten sonra giren ÜÇ kart köşe ayracını
+  taşımıyordu. `hub_anatomisi_guard` doğdu — kart listesini KAYNAKTAN okuyor,
+  hub sessizce büyüyemiyor. Üç karta oyunun kendi `holoFrame`i takıldı (6/6).
+  ⚠ ÖLÇÜM BENİ ÇÜRÜTTÜ: "dört kart dört ayrı dil" hipotezim yanlıştı; iki fark
+  da tarihli KARARDI. Çürütme hükme yazıldı.
+  ⚠ Aynı gün yazdığım iki hüküm çelişti (gradyan CTA ↔ 21.213); yasa daraltıldı,
+  gerekçesi nöbetin içinde.
+
 ### SONRAKİ ADIM
 
-1. **`activity-alt` borcu — İNİŞ SAYFASININ DİBİ.** 6 renk ailesi: her hub kartı
-   kendi hedefinin kimlik rengini takıyor (LFA moru · Market turkuazı · Günlük
-   altını · Dōjō yeşili). Reader'ın *"renkler uymuyor"* cümlesinin en olası
-   adresi. Okunacak: bu "işi gereği çok kademeli" mi, yoksa kopukluk mu.
+1. **🔴 READER KARARI BEKLİYOR — iniş sayfasının PALETİ.** İnşa tekleşti, palet
+   tekleşmedi: `activity-alt` hâlâ 6 renk ailesi (LFA moru · Market turkuazı ·
+   Günlük altını · Dōjō yeşili · marka turkuazı · nötr). Soru CEVAPLAR.md'de
+   soruldu: iniş sayfası altı hedef kimliği taşımalı mı, yoksa hepsi tek renkte
+   durup yalnız GİRİLEN yer mi renklensin? Ürün kararı — ÖLÇÜM değil.
 2. **Kalan 13 donmuş şerit** — tek tek okunacak (betikle değil).
 3. **Hiç açılmamış platform standartları** (ölçüldü): `scrollTransition` 0 ·
    `visualEffect` 0 · `contentMargins` 0 · `toolbarTitleDisplayMode` 0 ·

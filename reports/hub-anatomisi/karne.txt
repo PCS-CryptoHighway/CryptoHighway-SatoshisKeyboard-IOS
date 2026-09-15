@@ -1,0 +1,8 @@
+M0 (dokunulmamış ağaç)              çıkış 0   ✓ YESIL
+M1 · H1 — bir karttan HoloFrame sökülür              [H1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M2 · H1 — bir karttan hero glyph sökülür             [H1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M3 · H2 — ADLANDIRILMIŞ sapmanın kaydı kalkarsa kırmızı yanmalı [H2] beklenen KIRMIZI gerçek KIRMIZI ✓
+M4 · H3 — hub'a ölçülmemiş yeni bir kart girerse görülmeli [H3] beklenen KIRMIZI gerçek KIRMIZI ✓
+KONTROL-1 · karttaki metin değişir, anatomi durur    [—] beklenen YESIL   gerçek YESIL   ✓
+KONTROL-2 · bölüme YORUM eklenir (yorum kodu taklit eder) [—] beklenen YESIL   gerçek YESIL   ✓
+GERİ ALINDI                         çıkış 0   ✓ YESIL

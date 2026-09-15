@@ -62,6 +62,16 @@ struct GameModulesCard: View {
                 )
             }
             .buttonStyle(LFAPressStyle())
+            // 🔴 HUB ANATOMİSİNE KATILDI (2026-09-15 · hub_anatomisi_guard)
+            //    Bölümün KENDİ sözleşmesi 2026-05-03'te yazılmıştı:
+            //    *"Üçü de aynı HUD anatomisinde (HoloFrame + hero glyph +
+            //    monospace tracker + gradient CTA), accent'ler farklı."*
+            //    Bu kart o tarihten SONRA hub'a girdi ve hiçbir kapı
+            //    aynı dili konuşup konuşmadığını sormadı — yorum kural
+            //    değildir. Yeni görsel dil İCAT EDİLMEDİ: oyunun kendi
+            //    `holoFrame`i (köşe ayracı + aksan) yüzeye taşındı.
+            //    Kimlik rengi kartın KENDİ aksanı; geometri değişmedi.
+            .holoFrame(accent: .cyan)
             .padding(.horizontal, normalizeWidth(16))
             .onAppear { arenaVM.fetchIfStale() }
         } else {

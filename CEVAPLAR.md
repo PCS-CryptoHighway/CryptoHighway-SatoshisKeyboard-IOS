@@ -3,6 +3,67 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · İniş sayfasının dibi — ve ölçümün beni düzelttiği yer
+
+Borcu açtım: iniş sayfasının (Activity) dibindeki hedef kartları.
+
+### Önce yanıldığımı söyleyeyim
+
+Kareye baktım ve *"dört kart aynı işi dört ayrı görsel dilde yapıyor"* dedim.
+Hub'ı yeniden tasarlamaya gidiyordum. **Ölçüm tersini söyledi:** köşe ayracı
+4/4, hero ikonu 4/4 — ve kalan iki farkın ikisi de senin oyununda tarihli,
+gerekçeli KARARLARDI:
+- LFA kartı bilerek kompakt: *"LFA zaten ekranın üstünde yaşıyor; üçüz kart
+  tekrarı kırıldı."*
+- Oyun Modülleri bilerek sessiz: *"LFA kalp statüsü korunur ... LFA'dan daha
+  sessiz bir dilde."*
+
+Yani farklı renk ve farklı vurgu tek başına "kopukluk" kanıtı değilmiş. Bunu
+hükme yazdım, çünkü kareye bakıp "hepsi bozuk" demek bir gözlem değil bir
+varsayım.
+
+### Gerçek kusur başka yerdeydi ve ancak doğru soruyla göründü
+
+Oyunun kendisi bu bölümün tasarım sözleşmesini **2026-05-03'te yazmış**:
+*"Üçü de aynı HUD anatomisinde (köşe ayracı + hero ikonu + monospace sayaç +
+gradyan giriş tuşu), sadece renkler farklı."*
+
+Ama o sözleşme bir **yorumda** yaşıyordu ve hiçbir kapı onu ölçmüyordu. O
+tarihten sonra hub'a **üç kart daha girmiş** — Günlük Dönüş, Order Presence,
+Oyun Modülleri — ve **üçü de köşe ayracını taşımıyordu.** Kimse sormamış.
+
+Ben de elle dört kart saymıştım ve o iki kartı görmemiştim. Nöbeti kart
+listesini **kaynaktan okuyacak** şekilde yazınca ortaya çıktılar. Kural artık
+şu: hub sessizce büyüyemez — yeni bir kart girerse nöbet onu kendiliğinden
+ölçer.
+
+**Üç karta oyunun kendi köşe ayracı takıldı** — yeni görsel dil icat etmedim,
+var olan dil yüzeylere taşındı. Köşe ayracı artık 6/6. İki bilinçli sapma
+susturulmadı: her koşuda tarihi ve gerekçesiyle ekrana basılıyor.
+
+### Bir yasamı da daralttım, sebebini yazarak
+
+Nöbeti ilk yazdığımda her karta "gradyan giriş tuşu" şart koşmuştum — sözleşme
+öyle diyordu. Ama **aynı gün** verdiğim öteki hüküm (Pro şeridi) şunu söylüyor:
+*anlam taşımayan ikinci renk kutbu süslemedir.* Her karta gradyan zorunlu
+kılmak tam da o süslemeyi kural yapardı. İki hüküm çelişemez: ölçü artık
+"görünür bir giriş çağrısı var mı" — kaç renk taşıdığı değil. Daraltma yeşil
+almak için değil, gerekçesi nöbetin içinde ve dişi duruyor.
+
+### Sana açık bir soru bırakıyorum
+
+**İnşa tekleşti, PALET tekleşmedi.** İniş sayfasının dibi hâlâ altı renk
+ailesi taşıyor, çünkü her kart kendi hedefinin kimliğini giyiyor: LFA moru,
+Market turkuazı, Günlük altını, Dōjō yeşili. Bu oyunun bilinçli tasarımı —
+ama senin *"renkler uymuyor"* cümlen tam buraya da düşebilir.
+
+Soru şu: **iniş sayfası altı ayrı hedef kimliği taşımalı mı, yoksa hepsi tek
+renkte durup yalnız girdiğin yer mi renklensin?** Bu bir ürün kararı, benim
+değil. Söyle, uygularım.
+
+**Durum:** 323 nöbet, kırmızı yok. Derleme temiz. Kare: activity-alt.
+
+
 ## 2026-09-15 · Üst navigatör artık kayıyor — 14 sayfada, VIP'teki gibi
 
 Talimatın kalan yarısını yaptım: *"top navigatörünü de ... VIP sayfasındaki
