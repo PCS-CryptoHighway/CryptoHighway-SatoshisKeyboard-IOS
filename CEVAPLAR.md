@@ -3,6 +3,43 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · Takılmanın peşine düştüm — ve hipotezim çürüdü (iyi ki)
+
+Kapı kırmızıydı (saniyede ~15 ms takılma) ve "sürekli" kelimesi bir imza:
+durmayan bir şey var demek. En doğal şüpheli, oyunda **her kare yeniden
+çizilen** 21 tane canlı katman.
+
+**Ölçüm hipotezimi çürüttü.** 21'in hepsi zaten kapılı:
+- 8'i saniye kadansında çalışıyor (geri sayımlar) — kare hızıyla ilgisi yok
+- 13'ü kare kadansında ama **hepsinde ya bir hız tavanı ya bir duraklatma
+  kapısı var**; beşi doğrudan oyunun kendi yardımcısını çağırıyor
+- Aynısı 10 sonsuz döngü için de doğru — hepsi ekran kapanınca duruyor
+
+Yani bu cephede avlanacak bir şey yok. **Bunu yazdım ki bir dahaki sefere
+kimse aynı yerde avlanmasın.**
+
+### Ama tur boşa gitmedi
+
+Disiplin **%100 tutuyordu — ve hiçbir şey onu ölçmüyordu.** Yarın eklenecek
+tek bir kapısız katman sessizce girerdi ve kimse sormazdı. Çiviledim:
+`surekli_kare_guard` (2 yasa + vakum + mutasyon).
+
+Ve nöbet kendi yeşilinde şunu **ekrana basıyor**: *"Bu yeşil takılmanın
+çözüldüğü anlamına GELMEZ; kapı hâlâ kırmızı, kalan sebep henüz
+adlandırılmadı."* Bir nöbetin kendi sınırını söylemesi, yanlış güven
+vermemesinin tek yolu.
+
+### Mutasyon nöbetin KENDİ kusurunu yakaladı
+
+Sınavda "kapıyı sök, kırmızı yanmalı" dedim — yanmadı. İki sebep vardı ve
+ikisi de bendeydi: mutasyonum kapıyı gerçekten sökmüyordu, **ve** nöbetin
+araması sınırsızdı — bozulmuş bir kelimeyi hâlâ "kapı var" sayıyordu. Yani
+kapı sökülse bile nöbet görmeye devam edecekti. Bu, aynı tuzağın bu
+oturumdaki **üçüncü** yüzü; sınırlar çivilendi.
+
+**Durum:** 324 nöbet, kırmızı yok.
+
+
 ## 2026-09-15 · "Başka hangi standartları açmayı unuttuk?" — cevabı hoşuna gitmeyecek
 
 Bu soruyu sormuştun. Standartları saydım (`scrollTransition` 0 ·

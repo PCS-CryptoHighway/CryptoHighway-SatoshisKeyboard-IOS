@@ -99,6 +99,15 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   altı park efekti + `scrollTransition`/`visualEffect` kapalı kalır; maliyetsiz
   standartlar (`contentMargins` · `privacySensitive` · `textSelection`) ayrı.
 
+- **Sürekli kare avı — hipotez ÇÜRÜDÜ, disiplin ÇİVİLENDİ** (indeks 21.224).
+  Takılmanın şüphelisi 21 kare-kadanslı katmandı; ölçüm hepsinin zaten kapılı
+  olduğunu gösterdi (8 `.countdown` · 13 `.animation`, hepsi tavanlı/duraklatmalı;
+  10 `repeatForever`, hepsi yaşam döngüsü kapılı). Bu cephede av yok — YAZILDI.
+  `surekli_kare_guard` doğdu (S1/S2 + vakum + mutasyon 3 kırmızı / 3 kontrol),
+  nöbet kendi sınırını her yeşilde basıyor: "takılma ÇÖZÜLMEDİ".
+  ⚠ Mutasyon nöbetin KENDİ kusurunu yakaladı: kapı araması sınırsızdı
+  (`zZonDisappear` = `onDisappear`) — alt dize tuzağının ÜÇÜNCÜ yüzü, `\b` ile çivilendi.
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

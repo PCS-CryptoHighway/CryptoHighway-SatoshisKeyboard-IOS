@@ -1,0 +1,8 @@
+M0 (dokunulmamış ağaç)                       çıkış 0   ✓ YESIL
+M1 · S1 — tavan sökülür, çıplak `.animation` kalır [S1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M2 · S1 — tavan yerine anlamsız bir argüman konur [S1] beklenen KIRMIZI gerçek KIRMIZI ✓
+M3 · S2 — döngü DURUYOR ama kapı sökülmemiş (kontrol) [—] beklenen YESIL   gerçek YESIL   ✓
+KONTROL-1 · `.countdown` bu yasanın konusu değil [—] beklenen YESIL   gerçek YESIL   ✓
+KONTROL-2 · tavan DEĞERİ değişir, kapı yine var [—] beklenen YESIL   gerçek YESIL   ✓
+M4 · S2 — kapılar GERÇEKTEN sökülür            [S2] beklenen KIRMIZI gerçek KIRMIZI ✓
+GERİ ALINDI                                  çıkış 0   ✓ YESIL
