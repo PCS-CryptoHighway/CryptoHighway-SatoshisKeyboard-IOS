@@ -3,6 +3,62 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · 💳 SATIN ALMA KAPISI — düzeltmeyi yazdım ve sınadım; canlıya çıkması senin "yaz"ında
+
+### Kısaca
+
+Oyun mağazada ama sunucu ödemeleri hâlâ **deneme modunda** kontrol ediyor (bir alttaki
+cevap). İki adım var; ikisi de canlı sunucuya dokunduğu için senin onayını bekliyor:
+
+1. **Hemen — modu gerçeğe çevirmek.** Tek ayar satırı değişir, sunucu yeniden başlar.
+   O andan itibaren mağazadan gelen gerçek satın almalar geçer. **Bedeli:** 2. adım
+   inene kadar TestFlight'taki deneme alımları çalışmaz. Bugün Apple'da incelemede
+   bekleyen sürüm yok; inceleme ekibi etkilenmez.
+2. **Sonra — yeni düzeltmeyi canlıya çıkarmak.** Sunucu artık iki modu birden tanıyor:
+   bu inince ayar hangi modda olursa olsun hem gerçek hem deneme alımları geçer.
+   Bir sonraki sürümü incelemeye göndermeden önce şart.
+
+**1. adım için bana tek kelime yaz: `yaz`.** 2. adım için "deploy" demen yeterli.
+
+### Düzeltme ne kadar sağlam?
+
+- Kodu bilerek **11 farklı yerden bozdum**; her bozmada doğru nöbet kırmızı yandı.
+- Yalnız yazıyı değiştiren 3 zararsız değişiklikte nöbet yeşil kaldı — yani metne
+  değil davranışa bakıyor.
+- Satın alma ve abonelikle ilgili 12 eski test takımının 121 testi de yeşil; sunucu
+  kodunun tamamı hatasız derleniyor.
+
+### Yolda bulduğum tuzak
+
+Planım "yanlış mod hatası gelirse öteki modu dene" idi. Apple'ın kodunu satır satır
+okuyunca gördüm: gerçek moddaki kontrol, TestFlight'tan gelen **abonelik bildirimlerini**
+"yanlış mod" diye değil **"yanlış uygulama"** diye reddediyor. Plan birebir uygulansaydı
+TestFlight abonelerinin yenileme ve iade haberleri sessizce kaybolurdu. İkisini de
+kapsadım; bu tuzağın kendi nöbeti var.
+
+### 2. adımın yanında giden şeyler
+
+Sunucu dalı canlının **80 kayıt önünde**. Çoğu defter, not ve nöbet; oyunu değiştiren
+kod az:
+- sıralama tablosundaki sahte rakip koruması,
+- gün defteri içeriği,
+- iki eşyanın adına boşluk (APSMaster → APS Master · OmegatsuMaster → Omegatsu Master).
+  Bu değişiklik yalnız ilk kurulum dosyalarında; canlıya çıkarken o dosyalar çalışmaz,
+- ve bu düzeltme.
+
+Veritabanı yapısı değişmiyor. **Bu düzeltmeyi tek başına çıkarmanın yolu kurallarımızı
+çiğnemeden yok:** canlı dal ile çalışma dalı birbirinden ayrılır ve yeniden birleştirmek
+yasak olan bir işlem ister.
+
+### İzin bekçisi beni keserse
+
+1. adımı kendin yapabilirsin — sohbete olduğu gibi yapıştır:
+
+```
+! ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app 'cd /home/ubuntu/CryptoHighwayServer && cp .env ".env.yedek-$(date +%Y%m%d-%H%M)" && sed -i "s/^APPLE_IAP=.*/APPLE_IAP=production/" .env && grep -m1 "^APPLE_IAP=" .env && pm2 restart cryptohighway --update-env'
+```
+
+
 ## 2026-09-15 · 🔴 PARA KAPISINDA TEK ADIM KALDI — bir kelime yazman yeterli: **yaz**
 
 ### Önce en acili

@@ -21,6 +21,14 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **💳 İKİ ORTAMLI SATIN ALMA DOĞRULAMASI — kod dalda, canlıda değil** (21.267 · sunucu
+  `asc-gonderim-kapisi` 6b5eba5). Önce ayardaki ortam; imzası doğrulanmış yük ortam/kimlik
+  gerekçesiyle reddedilirse öteki ortam; yalnız 404 öteki StoreKit ucuna. Bulgu: production
+  doğrulayıcı sandbox bildirimini KİMLİK hatasıyla reddeder (kütüphane `appAppleId`yi ortamdan
+  önce sorar). Kanıt: nöbet 29/29 · komşu 121/121 · tsc temiz · mutasyon 11/11 + 3 kontrol.
+  PARK-PROD: ① `APPLE_IAP=production` ("yaz") ② deploy (80 commit + bu; migration yok; kısmi
+  deploy çitin dışında).
+
 - **🔴 PARA KAPISI YARI AÇIK — sunucu satın almayı hâlâ sandbox'ta doğruluyor** (21.266).
   Canlı `/health`: `apple.env=sandbox` (not: "App Store yayınında production olmalı").
   Oyun 16:48'den beri mağazada · `kapi:asc` 13/13 temiz · iOS `finish()` yalnız sunucu
