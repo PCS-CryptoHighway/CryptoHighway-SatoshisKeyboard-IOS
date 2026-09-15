@@ -21,6 +21,42 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🔴 TEK NOKTADAN KİLİT — makinenin ad çözümü kapalı.** Dört ayrı arıza gibi
+  görünen şey tek kök nedendi (hüküm 21.248): grup adı çözülüyor, KULLANICI adı
+  çözülmüyor (`id -un` → `501`); ham DNS çalışıyor, sistem çözümleyicisi
+  çalışmıyor. Zincir: **ad çözümü kapalı → Metal araç zinciri inemiyor →
+  build alınamıyor → telefon eski kodu taşıyor → `build_borcu` KIRMIZI →
+  push da yapılamıyor.** Hepsi ONE şeyden. Kod sağlam.
+  `scripts/teslim-bekle.sh` arkada bekliyor: ağ açıldığı an kurar ve gönderir.
+  Reader'ın terminalinden tek satır da çalışır:
+  `! git -C ~/Documents/CryptoHighwayIOS push origin HEAD`
+
+- **METİN KADEMESİ ADLANDIRILDI + MANDALLANDI** (21.251→21.255). Reader'ın
+  duran görsel talebine ölçümle dönüldü. `uyum_okunurlugu_guard` yeşildi ama
+  kapsamı ÜÇ noktaydı; alan ölçüldü ve **altı düzeltme** aldı:
+  1548 (elle grep yanlış) → 2224 ham → 1149 metin → 638 eşik altı →
+  550 (şekil elendi: "en düşük 20"nin yirmisi kart zemininin KENDİSİYDİ) →
+  485 (gölge elendi: VIP'in oyma DNA'sı) → **312 → 310** (punto okunup her yer
+  KENDİ eşiğiyle yargılandı).
+  Sonra ÜÇE ayrıldı: **250 taşıyıcı** · 11 kasten sönük kilitli durum ·
+  49 ikon. Ve asıl bulgu: 250'nin %94'ü **dört α değerinde**, %98'i beyaz
+  ailesinden — yani adı olmayan tek bir kademe 250 kez elle yazılmış.
+  Ölçüm kilit soruyu çözdü: **okunurluk ile hiyerarşi çelişmiyor** (α=0.62 →
+  7.62 kontrast, birincilin 2.52× altında).
+  ⇒ `metinBirincil` / `metinIkincil` / `metinUcuncul` adlandırıldı +
+  `metin_kademesi_guard` mandalı (taban 254, yalnız düşer) + mutasyon **5/5**.
+  Geniş göç YAPILMADI: 250 yeri tek hamlede çevirmek ölçülmemiş zeminlerde
+  yanlış sonuç verir. 🟡 Bu bir TON kararı — yetkisi bende, **vetosu sende**.
+
+- **Kilitli eşya etiketi düzeltildi** (21.253, İKİZ iki dosya). `"UNFORGED"`
+  6 punto · kontrast 2.18 · ve gömülü İngilizce (anahtar vardı ama YORUMDAYDI —
+  Türk oyuncu çeviremiyordu). 7 punto · α 0.5 (**5.30**) · `item.unforged`
+  (TR: DÖVÜLMEMİŞ). Kilitlilik hissi bozulmadı: o sinyali İKON taşıyor.
+
+- **Alet borcu kapandı** (21.244 → 21.250). Nöbetler artık "kod düştü" ile
+  "ALET YOK" arasını ayırıyor; süit derleyiciyi GERÇEK kaynakla sınayıp
+  sonucu EN ÜSTTE söylüyor. Bugün aynı ders üç kez çıkmıştı.
+
 - **🗺 BİLGİ HARİTASI ÇIKARILDI + iki yedeksizlik kapatıldı** (hüküm 21.246).
   Reader: *"hepsi aynı klasörde mi? ilk günden bu güne dağınık mı?"*
   Ölçüm: bilgi **beş adreste** ve **yapı tutarlı** (her adreste aynı dört motor
