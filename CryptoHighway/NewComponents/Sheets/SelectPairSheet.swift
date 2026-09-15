@@ -336,9 +336,10 @@ struct PairRowItem: View {
             }
         }
         .padding(normalize(12))
-        .background(
-            RoundedRectangle(cornerRadius: normalize(12))
-                .fill(.colorBlack.opacity(0.2))
-        )
+        // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · hüküm 21.222 · sınıf turu)
+        //    Dolgu ZATEN `Color.kartZemini` idi, elle yazılmış hâli. Kanonu
+        //    KOPYALAYAN kod kanonu ÇAĞIRMIYORSA kanondan yararlanamaz:
+        //    dövülmüş bizote bu yüzeye HİÇ ulaşmıyordu.
+        .cardStyle(cornerRadius: normalize(12))
     }
 }

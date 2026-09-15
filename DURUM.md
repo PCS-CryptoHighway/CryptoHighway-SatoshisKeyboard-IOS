@@ -124,6 +124,16 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   🔴 BORÇ: 21 `.fill(` sınıflandırılmadı — bitişiklik varsayımı taşımayan
   ayrıştırıcı ister.
 
+- **Kap borcu ÖDENDİ + prob rotası düzeltildi** (indeks 21.226). Ayrıştırıcı
+  bitişiklik varsayımı olmadan yeniden yazıldı (iç parantez tuzağı — sekizinci
+  yüz; alet "şekil bulunamadı 20" diye İTİRAF bastı, sessizce düşürmedi).
+  20 çıplak kaptan 16'sı kanona çekildi (13 dosya); kanonik kabuk 53 → 69.
+  4'ü katman biçimi + 1'i durum-kenarlı → sebepleriyle bırakıldı.
+  🔴 VE KENDİ KANITIM YALAN SÖYLÜYORDU: sekme yeniden dizilince `.main`
+  Activity oldu ama prob rota tablosu güncellenmedi — `sim-probe terminal`
+  sessizce ACTIVITY karesi üretiyordu. Rota `router.navigateToTerminal(.item)`
+  oldu, kare doğrulandı; tablonun tamamı okundu, başka bayat rota yok.
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

@@ -154,10 +154,11 @@ struct ClashLobbyView: View {
                     }
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(8))
-                    .background(
-                        RoundedRectangle(cornerRadius: normalizeWidth(8))
-                            .fill(Color.colorBlack.opacity(0.2))
-                    )
+                    // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · hüküm 21.222 · sınıf turu)
+                    //    Dolgu ZATEN `Color.kartZemini` idi, elle yazılmış hâli. Kanonu
+                    //    KOPYALAYAN kod kanonu ÇAĞIRMIYORSA kanondan yararlanamaz:
+                    //    dövülmüş bizote bu yüzeye HİÇ ulaşmıyordu.
+                    .cardStyle(cornerRadius: normalizeWidth(8))
                 }
                 .buttonStyle(LFAPressStyle())
             }

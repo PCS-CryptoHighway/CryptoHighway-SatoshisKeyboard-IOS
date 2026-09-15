@@ -116,10 +116,11 @@ struct TerminalTabs: View {
         .padding(.vertical, normalizeHeight(4))
         .padding(.horizontal, normalizeWidth(4))
         .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: normalize(16))
-                .fill(.colorBlack.opacity(0.2))
-        )
+        // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · hüküm 21.222 · sınıf turu)
+        //    Dolgu ZATEN `Color.kartZemini` idi, elle yazılmış hâli. Kanonu
+        //    KOPYALAYAN kod kanonu ÇAĞIRMIYORSA kanondan yararlanamaz:
+        //    dövülmüş bizote bu yüzeye HİÇ ulaşmıyordu.
+        .cardStyle(cornerRadius: normalize(16))
     }
 
     private func textGradient(isSelected: Bool) -> Color {
@@ -184,10 +185,11 @@ struct CaravanTabs: View {
         .padding(.vertical, normalizeHeight(4))
         .padding(.horizontal, normalizeWidth(4))
         .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: normalize(16))
-                .fill(.colorBlack.opacity(0.2))
-        )
+        // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · hüküm 21.222 · sınıf turu)
+        //    Dolgu ZATEN `Color.kartZemini` idi, elle yazılmış hâli. Kanonu
+        //    KOPYALAYAN kod kanonu ÇAĞIRMIYORSA kanondan yararlanamaz:
+        //    dövülmüş bizote bu yüzeye HİÇ ulaşmıyordu.
+        .cardStyle(cornerRadius: normalize(16))
     }
 
     private func textGradient(isSelected: Bool) -> Color {
@@ -242,10 +244,11 @@ struct ProTabs: View {
         .padding(.vertical, normalizeHeight(4))
         .padding(.horizontal, normalizeWidth(4))
         .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: normalize(16))
-                .fill(.colorBlack.opacity(0.2))
-        )
+        // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · hüküm 21.222 · sınıf turu)
+        //    Dolgu ZATEN `Color.kartZemini` idi, elle yazılmış hâli. Kanonu
+        //    KOPYALAYAN kod kanonu ÇAĞIRMIYORSA kanondan yararlanamaz:
+        //    dövülmüş bizote bu yüzeye HİÇ ulaşmıyordu.
+        .cardStyle(cornerRadius: normalize(16))
     }
 
     private func textGradient(isSelected: Bool) -> Color {

@@ -1376,7 +1376,18 @@ struct MainTabView: View {
                     case "streak":    router.pushStreakHub()
                     case "sidemenu":  withAnimation { showSidebar = true }
                     case "pro":       selectedTab = .pro; router.activeTab = .pro
-                    case "terminal":  selectedTab = .main; router.activeTab = .main
+                    // 🔴 PROB ROTASI BAYATLAMIŞTI — VE SESSİZCE YANLIŞ
+                    //    YÜZEYİ DÖNDÜRÜYORDU (2026-09-15).
+                    //    Sekme yeniden yapılandırılmadan önce `.main`
+                    //    TERMINAL'di; şimdi ACTIVITY. Bu satır o gün
+                    //    güncellenmedi ve `sim-probe.sh terminal` aylarca
+                    //    "başarıyla" Activity karesi üretebilirdi. Bir ölçüm
+                    //    aletinin YANLIŞ yüzeyi BAŞARIYLA döndürmesi,
+                    //    hiç çalışmamasından kötüdür — çünkü kanıt sanılır
+                    //    ([[feedback_vakum_basari]] · [[feedback_nobet_sadakati]]).
+                    //    Terminal artık bir SEKME değil, itilen bir ekran:
+                    //    rota da onu itiyor.
+                    case "terminal":  router.navigateToTerminal(.item)
                     // Akış-avı doğrulama rotaları (para yüzeyleri):
                     case "store":     router.pushPurchase()
                     case "packs":     router.pushPurchase(tab: .packs)

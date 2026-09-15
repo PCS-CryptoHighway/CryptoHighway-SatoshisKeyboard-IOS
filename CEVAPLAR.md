@@ -3,6 +3,42 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · Borcu ödedim — 16 kap daha kanona · ve kendi kanıtım yalan söylüyormuş
+
+Bir önceki turda "21 dolgu sınıflandırılamadı" diye **borç yazmıştım**. Onu
+erteleyip başka işe geçmedim; ayrıştırıcıyı bitişiklik varsayımı olmadan
+yeniden yazdım.
+
+**Önce alet yine kendi itirafını bastı:** "şekil bulunamadı — 20". Sebebi
+`cornerRadius: normalize(8)` içindeki iç parantezdi; desenim orada duruyordu.
+(Parantez tuzağının bu oturumdaki sekizinci yüzü.) Ama alet bunu **sessizce
+düşürmedi, adıyla bastı** — disiplin işledi.
+
+Düzeltince tablo netleşti: **20 çıplak kap** (kanonun varsayılanını elle
+yazan), bunların **17'si modifier biçiminde** (dönüşür), **4'ü katman
+biçiminde** (dönüşmez — sıra ve hizalama başka türlü kurulmuş), 1'i kendi
+kenarını taşıyor (durum sinyali olabilir).
+
+**16'sı kanona çekildi** — 13 dosya: LFA ekipman bölümleri, coin kartları,
+Terminal sekmeleri ve tüccar kartı, sohbet listesi, Clash lobisi, Quantum
+Reforge, cüzdan. Kanonik kabuk **53 → 69**.
+
+### Ve sonra kendi kanıtım yalan söyledi
+
+Dönüşümü doğrulamak için Terminal karesini çektim — **kare Activity
+gösteriyordu.** Sebep bende: sekmeleri yeniden dizdiğimde `.main` artık
+Terminal değil Activity oldu, ama ölçüm aletinin rota tablosunda o satır aynen
+duruyordu. Yani `sim-probe terminal` aylarca **"başarıyla" yanlış ekranı**
+üretebilirdi ve o kare kanıt sanılırdı.
+
+**Bir aletin yanlış cevabı, hiç cevap vermemesinden kötüdür.** Rota
+düzeltildi; prob artık gerçekten Item-Terminal'e varıyor ve dönüştürdüğüm
+kartlar orada görünüyor. Tablonun tamamını da okudum — aynı sınıftan başka
+bayat rota yok.
+
+**Durum:** 324 nöbet, kırmızı yok.
+
+
 ## 2026-09-15 · Kap numunesi ③ — ve kendi aletimin "diğer" kovasını açtım
 
 Ekipman ve Pro'da bulduğum kusuru (kanonu kopyalayıp çağırmamak) bütün oyunda
