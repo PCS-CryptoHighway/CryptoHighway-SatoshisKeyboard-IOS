@@ -543,7 +543,7 @@ struct PurchaseScreen: View {
     /// ödememiş oyuncunun mağazasını sessizleştiriyordu.
     private func triggerTabBloom() {
         tabBloom = 1
-        withAnimation(.easeOut(duration: 0.45)) { tabBloom = 0 }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)) { tabBloom = 0 }
     }
 }
 
@@ -1857,7 +1857,7 @@ private struct GoldContent: View {
             .onAppear {
                 // Tek-atış: bloom (easeOut) → settle/söner (easeInOut). repeatForever YOK, ses YOK.
                 withAnimation(.easeOut(duration: 0.6)) { vaultExpand = true }
-                withAnimation(.easeOut(duration: 0.45)) { vaultFlash = true }
+                withAnimation(RDLMotion.honest(RDLMotion.arrive)) { vaultFlash = true }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
                     withAnimation(.easeInOut(duration: 1.0)) { vaultFlash = false }
                 }
@@ -1930,7 +1930,7 @@ private struct GoldContent: View {
                         }
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
                             if purchasedGoldID == pack.id {
-                                withAnimation(.easeOut(duration: 0.25)) {
+                                withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                                     purchasedGoldID = nil
                                 }
                             }
@@ -2518,7 +2518,7 @@ private struct PacksContent: View {
                         }
 
                         FounderCountdownLabel(founderVM: founderVM, compact: false) {
-                            withAnimation(.easeOut(duration: 0.25)) {
+                            withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                                 founderWindowExpired = true
                             }
                         }

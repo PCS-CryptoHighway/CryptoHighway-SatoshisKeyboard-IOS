@@ -515,7 +515,7 @@ struct ItemDropPopup: View {
                 // fantom dismiss sesi yok.
                 guard !didDismiss else { return }
                 didDismiss = true
-                withAnimation(.easeOut(duration: 0.25)) { showContent = false }
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) { showContent = false }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { onDismiss() }
             }
 
@@ -572,11 +572,11 @@ struct ItemDropPopup: View {
             overlayOpacity = overlay
         }
         // T+0.05: top hairline scan-sweep
-        withAnimation(.easeOut(duration: 0.45).delay(0.05)) {
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.05)) {
             topStripScaleX = 1
         }
         // T+0.10: outer stroke draws clockwise
-        withAnimation(.easeOut(duration: 0.85).delay(0.10)) {
+        withAnimation(RDLMotion.honest(RDLMotion.ceremony)?.delay(0.10)) {
             strokeTrim = 1
         }
         // P1 REVEAL SIRASI (CR/Diablo): önce NADİRLİK konuşur —
@@ -591,7 +591,7 @@ struct ItemDropPopup: View {
             }
             // T+0.9: şaft sakin zemin parlamasına iner, kart yaşadıkça statik.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
-                withAnimation(.easeOut(duration: 0.4)) {
+                withAnimation(RDLMotion.honest(RDLMotion.arrive)) {
                     beamOpacity = 0.12
                 }
             }
@@ -647,14 +647,14 @@ struct ItemDropPopup: View {
                     seamSplit = 1.0
                     seamOpacity = 0
                 }
-                withAnimation(.easeOut(duration: 0.22)) {
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                     silhouetteActive = false
                 }
                 withAnimation(.spring(response: 0.38, dampingFraction: 0.68)) {
                     itemScale = 1.04
                     showParticles = true
                 }
-                withAnimation(.spring(response: 0.32, dampingFraction: 0.80).delay(0.16)) {
+                withAnimation(RDLMotion.honest(RDLMotion.panel)?.delay(0.16)) {
                     itemScale = 1.0
                 }
                 if EffectsSettings.flashesOn {
@@ -747,7 +747,7 @@ struct ItemDropPopup: View {
         guard !didDismiss else { return }
         didDismiss = true
         SFXManager.shared.haptic(.light)
-        withAnimation(.easeOut(duration: 0.25)) {
+        withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
             overlayOpacity = 0
             itemScale = 0.96
             textOpacity = 0

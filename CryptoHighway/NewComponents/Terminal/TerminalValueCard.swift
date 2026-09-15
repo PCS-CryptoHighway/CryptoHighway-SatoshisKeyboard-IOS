@@ -76,7 +76,7 @@ struct TerminalValueCard: View {
                     // Ölü fitil ateşlendi — contentTransition animasyonsuz
                     // değişimde ÇALIŞMAZ (MerchantsCard'daki kanıt); numpad'e
                     // her dokunuş artık yuvarlanarak cevap verir.
-                    .animation(.easeOut(duration: 0.25), value: valueText)
+                    .animation(RDLMotion.honest(RDLMotion.reveal), value: valueText)
                     // K21 — gerçek genişlik ölçümü (aim düzeltmesinin gözü).
                     .background(GeometryReader { g in
                         Color.clear
@@ -104,7 +104,7 @@ struct TerminalValueCard: View {
                         .monospacedDigit()
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                         .contentTransition(.numericText())
-                        .animation(.easeOut(duration: 0.25), value: text)
+                        .animation(RDLMotion.honest(RDLMotion.reveal), value: text)
                         .redacted(reason: showSkeleton ? .placeholder : [])
                         .shimmering(active: showSkeleton)
                 }

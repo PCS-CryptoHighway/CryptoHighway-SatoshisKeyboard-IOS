@@ -20,7 +20,7 @@ final class KeyboardObserver: ObservableObject {
             // HATA ÇÖZÜMÜ BURADA:
             // Güncellemeyi asenkron yaparak mevcut view update döngüsünden çıkarıyoruz.
             DispatchQueue.main.async {
-                withAnimation(.easeOut(duration: 0.25)) {
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                     if let frame = notif.userInfo?[
                         UIResponder.keyboardFrameEndUserInfoKey
                     ] as? CGRect {

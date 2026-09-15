@@ -36,8 +36,8 @@ struct LFAPressStyle: ButtonStyle {
             .opacity(configuration.isPressed ? 0.82 : 1.0)
             .animation(
                 configuration.isPressed
-                    ? .easeOut(duration: 0.08)
-                    : .spring(response: 0.22, dampingFraction: 0.7),
+                    ? RDLMotion.tapIn
+                    : RDLMotion.tapOut,
                 value: configuration.isPressed,
             )
     }

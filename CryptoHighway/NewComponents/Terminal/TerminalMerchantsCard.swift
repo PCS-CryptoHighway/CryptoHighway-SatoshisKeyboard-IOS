@@ -189,7 +189,7 @@ struct TerminalMerchantsCard: View {
                       oldV > 0, newV != oldV else { return }
                 tickUp = newV >= oldV
                 tickFlash = 1
-                withAnimation(.easeOut(duration: 0.5)) { tickFlash = 0 }
+                withAnimation(RDLMotion.honest(RDLMotion.arrive)) { tickFlash = 0 }
             }
             // 2026-05-04 — Pro/LFA pair-card pattern parite.
             // 12pt all-side padding, full 12pt corner, semi-transparent

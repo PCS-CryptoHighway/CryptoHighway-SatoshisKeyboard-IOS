@@ -296,7 +296,7 @@ struct BuyItemModal: View {
             .onReceive(itemsVM.$getItemsByIdError.dropFirst()) { error in
                 guard let error else { return }
                 HapticManager.fire(.error)
-                withAnimation(.easeOut(duration: 0.25)) { infoError = error }
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) { infoError = error }
                 itemsVM.getItemsByIdError = nil
             }
             .presentationDetents([.height(normalizeHeight(454))])

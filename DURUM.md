@@ -63,6 +63,15 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   ⚠ Aynı gün yazdığım iki hüküm çelişti (gradyan CTA ↔ 21.213); yasa daraltıldı,
   gerekçesi nöbetin içinde.
 
+- **Hareket tekleşti — 136 çağrı** (indeks 21.219 · 21.220). Ölçüm: kanonda 6
+  hız, oyunda 38. Yalnız AYNI EĞRİ + oransal ≤%15 yakın süreler token'a bağlandı
+  (en büyük kayma ±%14 = 30–50 ms). Kalan 351 çağrı (74 ayrı eğri-süre çifti)
+  DOKUNULMADI — tasarım kararı, yeniden adlandırma değil.
+  🔴 İKİ ESKİ KUSUR GÖRÜNÜR OLDU VE KAPANDI: Reduce Motion 134 yerde yok
+  sayılıyordu (ham süre hem kapıdan hem nöbetten kaçıyordu) · yan menü "tören"
+  taşıyordu (`ceremony` bir KUTLAMA ölçüsü; menü açılışı VARIŞ → `arrive`).
+  Mandallar: 383→265 · 41→38 süre · kanon 158→294 · RDL 480→343 · hex 176→164.
+
 ### SONRAKİ ADIM
 
 1. **🔴 READER KARARI BEKLİYOR — iniş sayfasının PALETİ.** İnşa tekleşti, palet

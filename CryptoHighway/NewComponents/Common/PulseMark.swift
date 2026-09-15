@@ -54,7 +54,7 @@ struct PulseMark: View {
         .scaleEffect(arrived ? 1.0 : 0.6)
         .opacity(arrived ? 1.0 : 0.0)
         .onAppear {
-            withAnimation(.easeOut(duration: 0.25)) { arrived = true }
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { arrived = true }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

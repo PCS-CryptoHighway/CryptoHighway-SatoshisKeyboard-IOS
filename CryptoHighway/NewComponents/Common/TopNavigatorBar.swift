@@ -431,6 +431,6 @@ private struct PageTitleView: View {
     /// Tek-atış (repeatForever YOK). Başlık oturur, sonra sigil sweep-in.
     private func fireDrawIn() {
         guard !drawn else { return }
-        withAnimation(.easeOut(duration: 0.45).delay(0.08)) { drawn = true }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.08)) { drawn = true }
     }
 }

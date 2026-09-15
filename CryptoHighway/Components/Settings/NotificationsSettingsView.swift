@@ -623,7 +623,7 @@ extension NotificationsSettingsView {
         saveDebounce?.cancel()
         let work = DispatchWorkItem {
             saveSettingsToBackend()
-            withAnimation(.easeOut(duration: 0.2)) { saveConfirmVisible = true }
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { saveConfirmVisible = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                 withAnimation(.easeIn(duration: 0.3)) { saveConfirmVisible = false }
             }

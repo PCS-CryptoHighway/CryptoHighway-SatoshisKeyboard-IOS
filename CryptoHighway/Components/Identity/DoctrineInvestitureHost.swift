@@ -94,12 +94,12 @@ struct DoctrineInvestitureHost: View {
         CelebrationExclusion.doctrineInvestitureActive = true
         isPresented = true
         ignite = 0; textIn = false; flash = 0
-        withAnimation(.easeOut(duration: 0.5)) { floodIn = true }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)) { floodIn = true }
         // Sinematik dönüşüm (tek atış): flash → relic ateşlenme+ışın → metin.
         flash = 1
         withAnimation(.easeOut(duration: 0.7)) { flash = 0 }
         withAnimation(.spring(response: 0.5, dampingFraction: 0.55)) { ignite = 1 }
-        withAnimation(.easeOut(duration: 0.4).delay(0.22)) { textIn = true }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.22)) { textIn = true }
 
         // Doktrinin sesi — Ryu anı: kimlik zirvede KONUŞUR (heavy haptic).
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {

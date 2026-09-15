@@ -548,9 +548,9 @@ struct CharacterHeroCard: View {
     private func startEntry() {
         avatarIn = 0.7; titleIn = false; loadoutIn = false; bloom = 0
         withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { avatarIn = 1 }
-        withAnimation(.easeOut(duration: 0.9)) { bloom = 1 }
-        withAnimation(.easeOut(duration: 0.4).delay(0.12)) { titleIn = true }
-        withAnimation(.easeOut(duration: 0.4).delay(0.3)) { loadoutIn = true }
+        withAnimation(RDLMotion.honest(RDLMotion.ceremony)) { bloom = 1 }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.12)) { titleIn = true }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.3)) { loadoutIn = true }
     }
 }
 

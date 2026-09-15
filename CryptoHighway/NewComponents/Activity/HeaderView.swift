@@ -984,7 +984,7 @@ private struct CompactTitleSigil: View {
         .scaleEffect(x: drawn ? 1 : 0)      // .center anchor (default) → simetrik
         .opacity(drawn ? 1 : 0)
         .onAppear {
-            withAnimation(.easeOut(duration: 0.4).delay(0.06)) { drawn = true }
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.06)) { drawn = true }
         }
     }
 }

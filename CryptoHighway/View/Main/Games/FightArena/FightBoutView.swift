@@ -190,7 +190,7 @@ struct FightBoutView: View {
                     .scaleEffect(x: -1) // aynalı — rakip sola bakar
                     .scaleEffect(breath, anchor: .bottom)
                     .offset(x: incoming ? -normalizeWidth(10) : 0)
-                    .animation(.easeOut(duration: 0.25), value: incoming)
+                    .animation(RDLMotion.honest(RDLMotion.reveal), value: incoming)
             }
             .padding(.horizontal, normalizeWidth(40))
 

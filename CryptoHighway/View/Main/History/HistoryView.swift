@@ -128,7 +128,7 @@ struct HistoryView: View {
                 // soldan kayarak açılır (tek-atış; final durum BİREBİR mevcut).
                 .opacity(didReveal ? 1 : 0)
                 .offset(x: didReveal ? 0 : normalizeWidth(-10))
-                .animation(.easeOut(duration: 0.4), value: didReveal)
+                .animation(RDLMotion.honest(RDLMotion.arrive), value: didReveal)
 
                 if tradeVM.trades.isEmpty {
                     emptyState
@@ -220,7 +220,7 @@ struct HistoryView: View {
                 // yukarı süzülür (tek-atış; sayfalama/scroll'a dokunmaz).
                 .opacity(didReveal ? 1 : 0)
                 .offset(y: didReveal ? 0 : normalizeHeight(14))
-                .animation(.easeOut(duration: 0.5).delay(0.10), value: didReveal)
+                .animation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.10), value: didReveal)
                 }
 
                 Spacer()
@@ -290,7 +290,7 @@ struct HistoryView: View {
         // (tek-atış; final durum BİREBİR mevcut layout).
         .opacity(didReveal ? 1 : 0)
         .scaleEffect(didReveal ? 1 : 0.96, anchor: .center)
-        .animation(.easeOut(duration: 0.5), value: didReveal)
+        .animation(RDLMotion.honest(RDLMotion.arrive), value: didReveal)
     }
 
     func formatTime(_ dateString: String) -> String {

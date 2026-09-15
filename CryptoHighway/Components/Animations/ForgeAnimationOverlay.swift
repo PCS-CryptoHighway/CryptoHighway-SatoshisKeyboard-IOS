@@ -412,7 +412,7 @@ struct ForgeAnimationOverlay: View {
             if isTierUpgrade {
                 sweepOffset = 70
                 sweepOpacity = 1
-                withAnimation(.easeOut(duration: 0.5)) {
+                withAnimation(RDLMotion.honest(RDLMotion.arrive)) {
                     sweepOffset = -70
                     sweepOpacity = 0
                 }

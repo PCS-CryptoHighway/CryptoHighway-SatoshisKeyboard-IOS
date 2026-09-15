@@ -600,7 +600,7 @@ private struct ThroneReignLedger: View {
 
         let throne = (tierName?.isEmpty == false) ? AppLocale.t("vip.reign.throneNamed", tierName!) : AppLocale.t("vip.reign.throne")
         reignLine = AppLocale.t("vip.reign.line", throne, formatToShortNumber("\(delta)"))
-        withAnimation(.easeOut(duration: 0.5).delay(0.1)) { reveal = true }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.1)) { reveal = true }
     }
 }
 

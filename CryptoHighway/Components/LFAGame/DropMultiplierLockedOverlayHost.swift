@@ -80,7 +80,7 @@ struct DropMultiplierLockedOverlayHost: View {
                 snapshot = snap
             }
             // T+0.05: top hairline merkez-dışa açılır
-            withAnimation(.easeOut(duration: 0.45).delay(0.05)) {
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.05)) {
                 topStripScaleX = 1
             }
             // T+0.10: outer stroke saat yönünde çizilir
@@ -136,7 +136,7 @@ struct DropMultiplierLockedOverlayHost: View {
     private func dismissBanner() {
         guard snapshot != nil else { return }
         SFXManager.shared.play(.dismiss, haptic: .light)
-        withAnimation(.easeOut(duration: 0.25)) {
+        withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
             bannerOpacity = 0.0
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {

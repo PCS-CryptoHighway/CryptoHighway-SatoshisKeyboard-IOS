@@ -94,7 +94,7 @@ struct QuantumForgeView: View {
                                 .offset(y: didRevealEntry ? 0 : normalizeHeight(8))
                                 .onAppear {
                                     guard !didRevealEntry else { return }
-                                    withAnimation(.easeOut(duration: 0.5)) {
+                                    withAnimation(RDLMotion.honest(RDLMotion.arrive)) {
                                         didRevealEntry = true
                                     }
                                 }

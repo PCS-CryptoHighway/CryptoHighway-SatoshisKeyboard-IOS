@@ -174,7 +174,7 @@ struct FocusChamberEnvironment: View {
             // per-tap DEĞİL. repeatForever yok.
             if new.rawValue > old.rawValue {
                 flash = 1
-                withAnimation(.easeOut(duration: 0.9)) { flash = 0 }
+                withAnimation(RDLMotion.honest(RDLMotion.ceremony)) { flash = 0 }
             }
         }
         .onChange(of: bossActive) { _, active in

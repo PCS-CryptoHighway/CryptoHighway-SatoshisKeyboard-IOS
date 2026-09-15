@@ -67,7 +67,7 @@ struct UserCard: View {
         // WR hesap paneli — kimlik girişte tek-atış kendini duyurur; kuşanma yoksa sessiz.
         .onAppear {
             guard worn != nil else { return }
-            withAnimation(.easeOut(duration: 0.5)) { identityRevealed = true }
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)) { identityRevealed = true }
         }
     }
 }

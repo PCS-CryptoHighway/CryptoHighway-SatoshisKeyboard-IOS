@@ -117,7 +117,7 @@ struct Notifications: View {
                 .offset(y: (worn == nil || headerRevealed) ? 0 : normalizeHeight(-6))
                 .onAppear {
                     guard worn != nil, !headerRevealed else { return }
-                    withAnimation(.easeOut(duration: 0.4).delay(0.05)) {
+                    withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.05)) {
                         headerRevealed = true
                     }
                 }

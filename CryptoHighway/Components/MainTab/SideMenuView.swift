@@ -552,8 +552,20 @@ struct SideMenuView: View {
         // (menuReveal value-based animation; tek state, tek jest).
         sectionsIn = false
         DispatchQueue.main.async { sectionsIn = true }
-        withAnimation(.easeOut(duration: 0.9)) { headerAura = 1 }
-        withAnimation(.easeInOut(duration: 0.8).delay(0.08)) { edgeSweep = 1 }
+        // 🔴 ŞERİT KATMANI TÖREN TAŞIMAZ (2026-09-15 · rdl_benimseme_guard)
+        //    Süreler token adlarını alınca bu iki çağrı 0.85/0.80 ile
+        //    `ceremony`ye (0.90) düştü ve nöbet kırmızı yandı. Yasası:
+        //    *"Şerit %100 ekranda kalır; oradaki bir döngü KALICI bir pil
+        //    vergisidir ve hiçbir ANa ait değildir."*
+        //
+        //    ⚠ VE NÖBET HAKLIYDI — SAYIDAN ÖTE: `ceremony` bir KUTLAMA
+        //      ölçüsüdür (drop · set tamamlama · omegatsu). Bir menünün
+        //      açılması kutlama değil VARIŞTIR. Token yalnız süre değil
+        //      ANLAM taşır; 0.85'i "ceremony" diye adlandırmak sözlüğü
+        //      yalancı yapardı. Doğru token `arrive` (0.45) ve yan etkisi
+        //      de doğru yönde: kroma daha çabuk yerine oturuyor.
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)) { headerAura = 1 }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.08)) { edgeSweep = 1 }
         if let sting = activeLine?.sting, !Self.greetedThisSession {
             Self.greetedThisSession = true
             SFXManager.shared.playEnhanced(sting, haptic: .light)

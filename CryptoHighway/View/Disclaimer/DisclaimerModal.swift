@@ -125,7 +125,7 @@ struct DisclaimerModal: View {
             Button {
                 SFXManager.shared.play(.success, haptic: .successPop)
                 FunnelTelemetry.shared.emit(.disclaimerAccept, dedupe: "disclaimer_accept")
-                withAnimation(.easeOut(duration: 0.22)) { contentVisible = false }
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) { contentVisible = false }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
                     disclaimerVM.dismissFirstLaunch()
                 }

@@ -161,7 +161,7 @@ struct CaravanSection: View {
 
                                 // Dalga 8 — 1Hz yalnız bu leaf'te (P7 perf).
                                 FounderCountdownLabel(founderVM: founderVM) {
-                                    withAnimation(.easeOut(duration: 0.25)) {
+                                    withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                                         founderWindowExpired = true
                                     }
                                 }
@@ -504,7 +504,7 @@ struct CaravanSection: View {
                         RailOfferCountdownLabel(offersVM: offersVM, endsAt: endsAt) {
                             // Pencere dolunca teklifi raydan gizle (available:false
                             // disiplini). Server cards'ta analyticsKey == offer.code.
-                            withAnimation(.easeOut(duration: 0.25)) {
+                            withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                                 offersVM.expire(code: analyticsKey)
                             }
                         }

@@ -86,7 +86,7 @@ struct ProCoinCard: View {
                             .contentTransition(.numericText())
                             // Roll — contentTransition animasyonsuz değişimde
                             // ÇALIŞMAZ; 500ms tick'te rakamlar artık yuvarlanır.
-                            .animation(.easeOut(duration: 0.25), value: price)
+                            .animation(RDLMotion.honest(RDLMotion.reveal), value: price)
                             // Tek-atış tick glow — yön renginde ışır, söner.
                             .shadow(color: tickColor.opacity(0.45 * tickFlash), radius: normalize(4))
 
@@ -94,7 +94,7 @@ struct ProCoinCard: View {
                             .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
                             .foregroundStyle(changeColor)
                             .contentTransition(.numericText())
-                            .animation(.easeOut(duration: 0.25), value: dayChangePct)
+                            .animation(RDLMotion.honest(RDLMotion.reveal), value: dayChangePct)
                     }
                 }
 
@@ -107,7 +107,7 @@ struct ProCoinCard: View {
                 tickUp = new >= lastTickPrice
                 lastTickPrice = new
                 tickFlash = 1
-                withAnimation(.easeOut(duration: 0.45)) { tickFlash = 0 }
+                withAnimation(RDLMotion.honest(RDLMotion.arrive)) { tickFlash = 0 }
             }
             .onAppear { lastTickPrice = price }
             .padding(normalizeWidth(12))

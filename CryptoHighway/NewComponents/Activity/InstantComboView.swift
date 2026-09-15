@@ -184,7 +184,7 @@ struct InstantComboView: View {
         // combo content'in leading anchor pump'ından bağımsız — kart bütünü
         // dokunuşa subtle nefesle cevap verir. One-shot 0.13s, sustained YOK.
         .scaleEffect(cardPumpScale)
-        .animation(.spring(response: 0.25, dampingFraction: 0.65), value: cardPumpScale)
+        .animation(RDLMotion.honest(RDLMotion.tapOut), value: cardPumpScale)
     }
 
     // MARK: - Kimlik hattı katmanı (Ryu Etkisi — Paquito×Ryu dersi)
@@ -287,7 +287,7 @@ struct InstantComboView: View {
         if showFirstTapHint {
             // gösterim harcandı — sayaç yalnız gerçekten görünen davet için artar
             firstTapHintCount += 1
-            withAnimation(.easeOut(duration: 0.25)) {
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                 showFirstTapHint = false
             }
         }

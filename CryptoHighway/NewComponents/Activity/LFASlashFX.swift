@@ -186,7 +186,7 @@ private struct StrikeView: View {
         .position(x: x, y: y)
         .opacity(Double(fade))
         .onAppear {
-            withAnimation(.easeOut(duration: 0.09)) { draw = 1 }
+            withAnimation(RDLMotion.honest(RDLMotion.tapIn)) { draw = 1 }
             withAnimation(.spring(response: 0.22, dampingFraction: 0.5)) { impact = 1 }
             withAnimation(.easeIn(duration: 0.26).delay(0.18)) { fade = 0 }
         }

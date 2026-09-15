@@ -340,7 +340,7 @@ struct Onboarding: View {
                     .multilineTextAlignment(.center)
             }
             .opacity(oathRevealed ? 1 : 0)
-            .animation(.easeOut(duration: 0.5), value: oathRevealed)
+            .animation(RDLMotion.honest(RDLMotion.arrive), value: oathRevealed)
 
             VStack(spacing: normalizeHeight(12)) {
                 doctrineBand(.bushido, index: 0)
@@ -357,7 +357,7 @@ struct Onboarding: View {
                 .padding(.horizontal, normalizeWidth(32))
                 .padding(.top, normalizeHeight(4))
                 .opacity(oathRevealed ? 1 : 0)
-                .animation(.easeOut(duration: 0.5).delay(0.6), value: oathRevealed)
+                .animation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.6), value: oathRevealed)
 
             Spacer(minLength: normalizeHeight(8))
         }

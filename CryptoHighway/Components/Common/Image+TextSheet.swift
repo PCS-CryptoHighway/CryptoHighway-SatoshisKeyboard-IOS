@@ -100,12 +100,12 @@ struct Image_TextSheet: View {
                 glowOpacity = 0.55
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                withAnimation(.easeOut(duration: 0.25)) {
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                     glowOpacity = 0
                 }
             }
             // Hairline accent — soldan sağa açılır (slowReveal 0.45s easeOut)
-            withAnimation(.easeOut(duration: 0.45).delay(0.12)) {
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.12)) {
                 hairlineWidth = normalizeWidth(56)
             }
             // Tone'a göre haptic + SFX

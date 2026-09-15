@@ -171,7 +171,7 @@ struct TabBarItem: View {
     private func triggerBloom() {
         guard wornAccent != nil else { return }
         bloom = 1
-        withAnimation(.easeOut(duration: 0.5)) {
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)) {
             bloom = 0
         }
     }

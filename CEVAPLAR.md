@@ -3,6 +3,65 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · "animasyonlar efektler" — oyun 38 ayrı hızda hareket ediyormuş
+
+Senin cümlelerinden biri buydu ve ölçülebilir hâli şu çıktı:
+
+**Kanonda 6 hız var. Oyunda 38.** 402 çağrı, 32 ayrı süre icat ediyordu.
+Bir oyuncu 38 hızda ritim hissedemez — bir sayfadan ötekine geçerken
+"aynı oyun" duygusunu veren şey tam olarak budur.
+
+### Ne yaptım — ve neyi bilerek YAPMADIM
+
+Hepsini tek elden değiştirmek yanlış olurdu: süre yakın olsa bile **eğri**
+farklıysa hareket değişir. Sadece şunu yaptım:
+
+> aynı eğri **+** token süresine oransal olarak ≤%15 yakın süre
+
+Orada değişen tek şey **sayının adı** olur. **136 çağrı · 66 dosya.** En büyük
+kayma ±%14 — yani 30–50 milisaniye; göz onu ayırt etmez, ama artık hepsi tek
+kaynaktan hız alıyor.
+
+Bandı önce mutlak (±0.03) yapmıştım ve `0.05 → 0.08` eşleşti: bir tuş
+yanıtında bu %60 fark, **parmağında hissedilir**. Oransal banda geçtim.
+
+**Kalan 351 çağrıya (74 ayrı eğri-süre çifti) DOKUNMADIM.** Onlar gerçekten
+farklı hareketler; tekilleştirilmeleri bir tasarım kararı, bir yeniden
+adlandırma değil. Sayıldı, yazıldı, kuyrukta.
+
+### Ve adlandırma iki ESKİ kusuru görünür yaptı
+
+Bu turun en önemli kısmı bu. Bir sayıya adını verince, o sayıyı denetleyen
+bütün kapılar onu **ilk kez** gördü:
+
+**① Reduce Motion ayarı 134 yerde yok sayılıyormuş.** Oyunun bir erişilebilirlik
+kapısı var (`honest`) ama nöbet yalnız token kullanan çağrıları denetliyordu;
+ham yazılmış bir süre hem kapıdan hem nöbetten kaçıyordu. Yani "Reduce Motion
+açan oyuncu tam animasyon görüyor" kusuru **dün de vardı**, bugün sayılabilir
+oldu. 134'ü kapıya alındı. Bu bir tercih değil bir talep.
+
+**② Yan menü "tören" taşıyordu.** 0.85 saniyelik menü aurası, en yakın token
+olan `ceremony`ye (0.90) düştü ve nöbet kırmızı yandı. Nöbet **sayıdan öte**
+haklıydı: `ceremony` bir *kutlama* ölçüsü (drop, set tamamlama, omegatsu). Bir
+menünün açılması kutlama değil **varış**. Token yalnız süre değil anlam taşır
+— yakın sayı, doğru ad demek değil. `arrive`a bağlandı ve krom daha çabuk
+yerine oturuyor.
+
+### Mandallar
+
+| ölçü | önce | sonra |
+|---|---|---|
+| ham animasyon (hareket dili) | 383 | **265** |
+| ayrı süre | 41 | **38** |
+| kanon token kullanımı | 158 | **294** |
+| ham animasyon (RDL benimseme) | 480 | **343** |
+| palet dışı hex | 176 | **164** |
+
+Hepsi sebebiyle aynı commit'te kilitlendi — mandalın kendi kuralı bu.
+
+**Durum:** 323 nöbet, kırmızı yok. Derleme temiz. Kare: activity.
+
+
 ## 2026-09-15 · İniş sayfasının dibi — ve ölçümün beni düzelttiği yer
 
 Borcu açtım: iniş sayfasının (Activity) dibindeki hedef kartları.

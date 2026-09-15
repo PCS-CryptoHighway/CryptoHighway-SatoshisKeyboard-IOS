@@ -1213,8 +1213,8 @@ private struct SeasonPromiseState: View {
         }
         .onAppear {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.65)) { iconScale = 1 }
-            withAnimation(.easeOut(duration: 0.9)) { bloom = 1 }
-            withAnimation(.easeOut(duration: 0.4).delay(0.1)) { textIn = true }
+            withAnimation(RDLMotion.honest(RDLMotion.ceremony)) { bloom = 1 }
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.1)) { textIn = true }
         }
     }
 }

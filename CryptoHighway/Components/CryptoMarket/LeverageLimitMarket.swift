@@ -115,7 +115,7 @@ struct LeverageLimitMarket: View {
             .padding(.horizontal, normalizeWidth(16))
         }
         .onAppear {
-            withAnimation(.easeOut(duration: 0.45).delay(0.05)) {
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.05)) {
                 topStripScaleX = 1
             }
         }

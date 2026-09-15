@@ -87,7 +87,7 @@ struct TerminalActionPanel: View {
             }
             .scaleEffect(1 + 0.035 * commitRatio)
             .shadow(color: commitColor.opacity(0.55 * commitRatio), radius: normalize(4 + 14 * commitRatio))
-            .animation(.easeOut(duration: 0.25), value: commitRatio)
+            .animation(RDLMotion.honest(RDLMotion.reveal), value: commitRatio)
             .padding(.horizontal, normalizeWidth(16))
             .padding(.bottom, normalizeHeight(8))
 

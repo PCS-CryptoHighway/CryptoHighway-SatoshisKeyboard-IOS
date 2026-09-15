@@ -420,7 +420,7 @@ struct LFAPlayView: View {
             showDojoRitual = true
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
-            withAnimation(.easeOut(duration: 0.5)) {
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)) {
                 showDojoRitual = false
             }
         }
@@ -706,7 +706,7 @@ struct LFAPlayView: View {
             )
         }
         .onReceive(NotificationCenter.default.publisher(for: .achievementCelebrationBegan)) { _ in
-            withAnimation(.easeOut(duration: 0.2)) { celebrationDimsAmbient = true }
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { celebrationDimsAmbient = true }
         }
         .onReceive(NotificationCenter.default.publisher(for: .achievementCelebrationEnded)) { _ in
             withAnimation(.easeOut(duration: 0.35)) { celebrationDimsAmbient = false }
@@ -732,7 +732,7 @@ struct LFAPlayView: View {
             // olur. Üçü de TEK ATIŞ (repeatForever YOK).
             withAnimation(.easeOut(duration: 0.35)) { floorLit = true }
             withAnimation(.spring(response: 0.45, dampingFraction: 0.85).delay(0.12)) { heroSettled = true }
-            withAnimation(.easeOut(duration: 0.4).delay(0.28)) { railIn = true }
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.28)) { railIn = true }
             // K2 — kalıcı isimlendirme bayrakları @State'e bir kez tohumlanır
             // (tap yolunda AppStorage okuması yasak).
             apsNamed = apsNamedStored
@@ -890,7 +890,7 @@ struct LFAPlayView: View {
                     showReaderMantra = true
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
-                    withAnimation(.easeOut(duration: 0.4)) {
+                    withAnimation(RDLMotion.honest(RDLMotion.arrive)) {
                         showReaderMantra = false
                     }
                 }
@@ -921,7 +921,7 @@ struct LFAPlayView: View {
                 apsNamedStored = true
                 withAnimation(.easeIn(duration: 0.2)) { showApsNaming = true }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                    withAnimation(.easeOut(duration: 0.25)) { showApsNaming = false }
+                    withAnimation(RDLMotion.honest(RDLMotion.reveal)) { showApsNaming = false }
                 }
             }
             // Ritüel — bir önceki oturumun rekorunu İLK KEZ geçince tek-atış
@@ -936,7 +936,7 @@ struct LFAPlayView: View {
             // 2026-05-07 — Sustained `repeatForever` pulse Plan §58 + Liquid
             // Glass dilinde kaldırıldı. Yerine iPhone glass sheen sweep —
             // sol dışından sağ dışına bir kez geçen ışık şeridi (one-shot).
-            withAnimation(.easeOut(duration: 0.22)) {
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                 ultimatePulse = 1.0
             }
             if can {
@@ -960,12 +960,12 @@ struct LFAPlayView: View {
             withAnimation(.easeIn(duration: 0.2)) { showUltimateHint = true }
             ultimateHintCount += 1
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                withAnimation(.easeOut(duration: 0.25)) { showUltimateHint = false }
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) { showUltimateHint = false }
             }
         }
         .onChange(of: lfaStore.canOmegatsu) { old, can in
             // 2026-05-07 — Sustained pulse kaldırıldı; yerine sheen sweep.
-            withAnimation(.easeOut(duration: 0.22)) {
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                 omegatsuPulse = 1.0
             }
             if can {
@@ -990,7 +990,7 @@ struct LFAPlayView: View {
             withAnimation(.easeIn(duration: 0.2)) { showOmegatsuHint = true }
             omegatsuHintCount += 1
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                withAnimation(.easeOut(duration: 0.25)) { showOmegatsuHint = false }
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) { showOmegatsuHint = false }
             }
         }
         // Ultimate consumed → consumed_combo backend'de lock'lanır.
@@ -1693,7 +1693,7 @@ struct LFAPlayView: View {
             chamberFlash = 1.0
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-            withAnimation(.easeOut(duration: 0.4)) {
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)) {
                 chamberFlash = 0.0
             }
         }
@@ -1933,7 +1933,7 @@ struct LFAPlayView: View {
             coachVisible = true
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + holdSec) {
-            withAnimation(.easeOut(duration: 0.45)) {
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)) {
                 coachVisible = false
             }
             // Kuyruktaki eşik cümlesi, kaybolma animasyonu bitince konuşur.
@@ -2065,7 +2065,7 @@ struct LFAPlayView: View {
             tierNamedStored = true
             withAnimation(.easeIn(duration: 0.2)) { showTierNaming = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                withAnimation(.easeOut(duration: 0.25)) { showTierNaming = false }
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) { showTierNaming = false }
             }
         }
         // Rapid spring pop — milestone celebration

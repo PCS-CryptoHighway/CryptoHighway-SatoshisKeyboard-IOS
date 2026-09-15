@@ -53,7 +53,7 @@ struct Wallet: View {
         CelebrationExclusion.walletMilestoneActive = true
         milestoneValue = value
         mScale = 0.5; mOpacity = 0; mFlash = 0
-        withAnimation(.easeOut(duration: 0.08)) { mFlash = 0.12 }
+        withAnimation(RDLMotion.honest(RDLMotion.tapIn)) { mFlash = 0.12 }
         withAnimation(.easeOut(duration: 0.35).delay(0.08)) { mFlash = 0 }
         withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) { mScale = 1.0; mOpacity = 1 }
         withAnimation(.easeIn(duration: 0.4).delay(0.9)) { mOpacity = 0 }

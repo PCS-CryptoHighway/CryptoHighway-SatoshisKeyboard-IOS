@@ -59,7 +59,7 @@ private struct DayCell: View {
         .scaleEffect(justClaimed ? 1.0 : (appeared ? 1.0 : 0.94))
         .onAppear {
             // Tek geçişli görünüm spring'i — repeatForever değil.
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+            withAnimation(RDLMotion.honest(RDLMotion.panel)) {
                 appeared = true
             }
         }

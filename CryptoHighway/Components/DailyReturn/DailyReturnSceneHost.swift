@@ -38,7 +38,7 @@ struct DailyReturnSceneHost: View {
                     .zIndex(1)
             }
         }
-        .animation(.easeOut(duration: 0.25), value: vm.isScenePresented)
+        .animation(RDLMotion.honest(RDLMotion.reveal), value: vm.isScenePresented)
         .onAppear {
             vm.fetchIfStale()
             // Sezon-home cache'ini ISIT — claimed-state Highway Pass proximity

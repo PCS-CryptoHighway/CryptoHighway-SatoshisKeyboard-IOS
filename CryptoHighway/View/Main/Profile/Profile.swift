@@ -84,7 +84,7 @@ struct Profile: View {
             // WR kimlik presence — kusanma varsa girisde tek-atis belirir
             // (repeatForever yok; scale/shadow GPU-only).
             if worn != nil {
-                withAnimation(.easeOut(duration: 0.5)) { identityRevealed = true }
+                withAnimation(RDLMotion.honest(RDLMotion.arrive)) { identityRevealed = true }
             }
         }
         .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in

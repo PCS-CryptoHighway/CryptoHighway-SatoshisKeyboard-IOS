@@ -30,7 +30,7 @@ struct StanceChamberView: View {
             )
             .ignoresSafeArea()
             .allowsHitTesting(false)
-            .animation(.easeOut(duration: 0.5), value: focused)
+            .animation(RDLMotion.honest(RDLMotion.arrive), value: focused)
 
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")

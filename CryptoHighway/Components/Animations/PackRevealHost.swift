@@ -288,8 +288,8 @@ struct PackRevealHost: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + t) {
                 guard payload == p else { return }
                 SFXManager.shared.play(.success, haptic: .successPop)
-                withAnimation(.easeOut(duration: 0.25)) { goldOpacity = 1 }
-                withAnimation(.easeOut(duration: 0.8)) { goldValue = Double(p.gold) }
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) { goldOpacity = 1 }
+                withAnimation(RDLMotion.honest(RDLMotion.ceremony)) { goldValue = Double(p.gold) }
             }
             t += 0.45
         }

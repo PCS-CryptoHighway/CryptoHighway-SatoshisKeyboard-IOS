@@ -846,14 +846,14 @@ struct RealizePopView: View {
             }
         }
 
-        withAnimation(.easeOut(duration: 0.08)) { flashOpacity = flashPeak }
+        withAnimation(RDLMotion.honest(RDLMotion.tapIn)) { flashOpacity = flashPeak }
         withAnimation(.easeOut(duration: 0.35).delay(0.08)) { flashOpacity = 0 }
 
         withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
             textScale = spec.magnitude.textMaxScale
             textOpacity = 1
         }
-        withAnimation(.spring(response: 0.25, dampingFraction: 0.7).delay(0.15)) {
+        withAnimation(RDLMotion.honest(RDLMotion.tapOut)?.delay(0.15)) {
             textScale = 1.0
         }
         // HEAT BREATH — kapsülün tek-atış nabzı: hero yerine oturduktan hemen sonra
@@ -890,10 +890,10 @@ struct RealizePopView: View {
             NotificationCenter.default.post(name: .screenShake, object: spec.hurtShake)
         }
 
-        withAnimation(.easeOut(duration: 0.08)) { flashOpacity = flashPeak }
-        withAnimation(.easeOut(duration: 0.4).delay(0.08)) { flashOpacity = 0 }
+        withAnimation(RDLMotion.honest(RDLMotion.tapIn)) { flashOpacity = flashPeak }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.08)) { flashOpacity = 0 }
 
-        withAnimation(.spring(response: 0.25, dampingFraction: 0.65)) {
+        withAnimation(RDLMotion.honest(RDLMotion.tapOut)) {
             textScale = 1.0
             textOpacity = 1
         }

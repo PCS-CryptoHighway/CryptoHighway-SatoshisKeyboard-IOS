@@ -755,7 +755,7 @@ struct MainTabView: View {
                         if !toastDeepLink.isEmpty {
                             PushDeepLinkRouter.shared.handle(toastDeepLink)
                         }
-                        withAnimation(.easeOut(duration: 0.2)) { showToast = false }
+                        withAnimation(RDLMotion.honest(RDLMotion.reveal)) { showToast = false }
                     }
                     .accessibilityAddTraits(.isButton)   // 12.2 · VoiceOver bunu DÜĞME duyursun
                     // Top'tan ince offset slide + opacity — Apple notification banner hissi

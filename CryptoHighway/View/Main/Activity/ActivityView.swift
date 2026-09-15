@@ -287,7 +287,7 @@ private struct IdentityAmbientTint: View {
                 guard homeguardDate != todayKey,
                       CelebrationExclusion.quietForAutoPresent else { return }
                 homeguardDate = todayKey
-                withAnimation(.easeOut(duration: 0.5)) { greetOpacity = 0.09 }
+                withAnimation(RDLMotion.honest(RDLMotion.arrive)) { greetOpacity = 0.09 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     withAnimation(.easeOut(duration: 0.7)) { greetOpacity = 0.04 }
                 }
@@ -394,7 +394,7 @@ private struct ActivitySectionLabel: View {
         .opacity(appear ? 1 : 0)
         .offset(x: appear ? 0 : normalizeWidth(-6))
         .onAppear {
-            withAnimation(.easeOut(duration: 0.5).delay(0.1)) { appear = true }
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.1)) { appear = true }
         }
     }
 }

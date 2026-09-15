@@ -239,7 +239,7 @@ struct Inventory: View {
             // F21.6 — harita da aynı ritimle okunur (5 dk TTL; düşüş dürüst).
             harita.oku()
             if !entered {
-                withAnimation(.easeOut(duration: 0.5)) { entered = true }
+                withAnimation(RDLMotion.honest(RDLMotion.arrive)) { entered = true }
             }
             // ADIM 7 — envanter turu: yalnız DOLU envanterde (boş durumda
             // anchor'lar render olmaz; tur boşluğa spotlight açamaz). Motorun

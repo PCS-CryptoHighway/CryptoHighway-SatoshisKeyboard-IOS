@@ -444,13 +444,13 @@ private struct SetCompletionCeremonyView: View {
             revealed = true
             // P6 devre yakma: relic yayı otururken çizgi çizilir (0.5s
             // gecikme + 0.8s easeOut), bitince tek ortak nabız.
-            withAnimation(.easeOut(duration: 0.8).delay(0.5)) {
+            withAnimation(RDLMotion.honest(RDLMotion.ceremony)?.delay(0.5)) {
                 circuitTrim = 1
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) {
-                withAnimation(.easeOut(duration: 0.2)) { relicPulse = 0.85 }
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) { relicPulse = 0.85 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                    withAnimation(.easeOut(duration: 0.2)) { relicPulse = 1.0 }
+                    withAnimation(RDLMotion.honest(RDLMotion.reveal)) { relicPulse = 1.0 }
                 }
             }
         }

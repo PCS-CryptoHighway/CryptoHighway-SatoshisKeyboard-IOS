@@ -313,7 +313,7 @@ struct IdentityShowcaseCard: View {
         revealGeneration += 1
         let gen = revealGeneration
         revealScale = 1.12
-        withAnimation(.easeOut(duration: 0.2)) { revealActive = true }
+        withAnimation(RDLMotion.honest(RDLMotion.reveal)) { revealActive = true }
         // Duruşa oturma — MLBB preview'ın "otur" vuruşu (+ dokunsal karşılık;
         // ikinci SES eklenmez — sting T+0.25'te zaten konuşuyor).
         withAnimation(.spring(response: 0.4, dampingFraction: 0.7).delay(0.15)) {
@@ -336,7 +336,7 @@ struct IdentityShowcaseCard: View {
 
     private func endReveal() {
         guard revealActive else { return }
-        withAnimation(.easeOut(duration: 0.25)) { revealActive = false }
+        withAnimation(RDLMotion.honest(RDLMotion.reveal)) { revealActive = false }
     }
 }
 

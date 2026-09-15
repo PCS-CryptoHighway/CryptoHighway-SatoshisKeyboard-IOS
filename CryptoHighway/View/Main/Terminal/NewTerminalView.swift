@@ -804,10 +804,10 @@ private struct TradeSuccessSheetView: View {
             withAnimation(.easeOut(duration: 0.3)) { appearOpacity = 1 }
             // spring pop (0.5 -> overshoot -> settle) — kanonik $+5 reveal.
             withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { iconPop = 1.06 }
-            withAnimation(.spring(response: 0.25, dampingFraction: 0.7).delay(0.15)) { iconPop = 1.0 }
+            withAnimation(RDLMotion.honest(RDLMotion.tapOut)?.delay(0.15)) { iconPop = 1.0 }
             // accent flash — ayarlardan "Full-screen Flash" kapalıysa atlanır.
             if EffectsSettings.flashesOn {
-                withAnimation(.easeOut(duration: 0.08)) { flashOpacity = 0.15 * EffectsSettings.intensity }
+                withAnimation(RDLMotion.honest(RDLMotion.tapIn)) { flashOpacity = 0.15 * EffectsSettings.intensity }
                 withAnimation(.easeOut(duration: 0.35).delay(0.08)) { flashOpacity = 0 }
             }
             withAnimation(.easeOut(duration: 0.6).delay(0.15)) {

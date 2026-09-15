@@ -82,7 +82,7 @@ struct TraumaShakeModifier: ViewModifier {
                 // Anında sıfırla (snap), sonra tek-atış decay sür.
                 var t = Transaction(); t.disablesAnimations = true
                 withTransaction(t) { phase = 0 }
-                withAnimation(.easeOut(duration: 0.42)) { phase = 1 }
+                withAnimation(RDLMotion.honest(RDLMotion.arrive)) { phase = 1 }
             }
     }
 }

@@ -883,7 +883,7 @@ private struct OrderHomecomingBanner: View {
         .opacity(reveal ? 1 : 0)
         .offset(y: reveal ? 0 : normalizeHeight(10))
         .onAppear {
-            withAnimation(.easeOut(duration: 0.5).delay(0.1)) { reveal = true }
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.1)) { reveal = true }
         }
     }
 
@@ -1117,7 +1117,7 @@ private struct CrestHall: View {
     private func computeOnce() {
         guard !appeared else { return }
         appeared = true
-        withAnimation(.easeOut(duration: 0.5).delay(0.05)) { reveal = true }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.05)) { reveal = true }
 
         guard crests > 0, let latestWeekKey, !latestWeekKey.isEmpty else { return }
         let d = UserDefaults.standard
@@ -1203,7 +1203,7 @@ private struct OrderConvergenceUrgencyCard: View {
         .opacity(reveal ? 1 : 0)
         .offset(y: reveal ? 0 : normalizeHeight(10))
         .onAppear {
-            withAnimation(.easeOut(duration: 0.5).delay(0.1)) { reveal = true }
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.1)) { reveal = true }
         }
     }
 }
@@ -1309,8 +1309,8 @@ private struct OrderHeroBanner: View {
 
     private func entrance() {
         withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { iconScale = 1 }
-        withAnimation(.easeOut(duration: 0.9)) { bloom = 1 }
-        withAnimation(.easeOut(duration: 0.4).delay(0.12)) { textIn = true }
+        withAnimation(RDLMotion.honest(RDLMotion.ceremony)) { bloom = 1 }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.12)) { textIn = true }
         // Karakter selamı — oturumda bir kez (spam yok); worn doktrin leitmotif'i.
         if let myOrder, let sting = IdentitySet(rawValue: myOrder.lowercased())?.sting,
            !Self.greetedThisSession {
@@ -1411,9 +1411,9 @@ private struct OrderJoinPromise: View {
         }
         .padding(.vertical, normalizeHeight(16))
         .onAppear {
-            withAnimation(.easeOut(duration: 0.9)) { bloom = 1 }
-            withAnimation(.easeOut(duration: 0.4).delay(0.08)) { orbsIn = true }
-            withAnimation(.easeOut(duration: 0.4).delay(0.2)) { textIn = true }
+            withAnimation(RDLMotion.honest(RDLMotion.ceremony)) { bloom = 1 }
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.08)) { orbsIn = true }
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.2)) { textIn = true }
         }
     }
 }
@@ -1459,8 +1459,8 @@ private struct OrderDarkPromise: View {
             .offset(y: textIn ? 0 : normalizeHeight(6))
         }
         .onAppear {
-            withAnimation(.easeOut(duration: 0.9)) { bloom = 1 }
-            withAnimation(.easeOut(duration: 0.4).delay(0.1)) { textIn = true }
+            withAnimation(RDLMotion.honest(RDLMotion.ceremony)) { bloom = 1 }
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.1)) { textIn = true }
         }
     }
 }

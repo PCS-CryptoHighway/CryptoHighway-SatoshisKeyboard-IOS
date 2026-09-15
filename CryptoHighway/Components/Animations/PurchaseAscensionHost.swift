@@ -92,7 +92,7 @@ struct PurchaseAscensionHost: View {
         // KAPI: `tools/numbers/toren_yaz_oku_guard.py` bu gerekçenin silinmesini
         // VE bize yol veren okuyucuların yok olmasını kırmızıya çevirir.
         CelebrationExclusion.purchaseAscensionActive = true
-        withAnimation(.easeOut(duration: 0.22)) { current = p }
+        withAnimation(RDLMotion.honest(RDLMotion.reveal)) { current = p }
         let dwell: UInt64 = p.rank >= 2 ? 3_200_000_000 : 2_500_000_000
         dismissTask = Task { [dwell] in
             try? await Task.sleep(nanoseconds: dwell)
@@ -263,6 +263,6 @@ private struct PurchaseAscensionOverlay: View {
         // Order-tanıklık beati — taç oturduktan SONRA (T+0.85) tek-atış fade-in:
         // önce taç (bireysel zirve), sonra tanıklık (kolektif kabul). Ek ses YOK
         // (sting zaten çaldı — çift-sting yasağı); yalnız görsel katman.
-        withAnimation(.easeOut(duration: 0.45).delay(0.85)) { witnessOpacity = 1 }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.85)) { witnessOpacity = 1 }
     }
 }

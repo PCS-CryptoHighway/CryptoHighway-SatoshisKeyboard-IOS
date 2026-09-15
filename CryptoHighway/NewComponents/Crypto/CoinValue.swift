@@ -69,7 +69,7 @@ struct CoinValue: View {
                     tickUp = new >= lastTickPrice
                     lastTickPrice = new
                     tickFlash = 1
-                    withAnimation(.easeOut(duration: 0.45)) { tickFlash = 0 }
+                    withAnimation(RDLMotion.honest(RDLMotion.arrive)) { tickFlash = 0 }
                 }
                 .onAppear { lastTickPrice = price }
 

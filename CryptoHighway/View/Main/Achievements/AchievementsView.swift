@@ -97,7 +97,7 @@ struct AchievementsView: View {
             //    kilitli göstermektir.
             if signalVM.signalProgress == nil { signalVM.fetchSignalProgress() }
             guard !entered else { return }
-            withAnimation(.easeOut(duration: 0.5)) { entered = true }
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)) { entered = true }
         }
         // 🔴 İKİZ EKRAN (2026-09-13, karne/probe/achievements.png).
         //

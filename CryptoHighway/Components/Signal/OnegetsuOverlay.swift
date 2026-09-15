@@ -130,13 +130,13 @@ struct OnegetsuOverlay: View {
         spawnDust()
 
         // t=0: Laser shoots across — instant
-        withAnimation(.easeOut(duration: 0.08)) {
+        withAnimation(RDLMotion.honest(RDLMotion.tapIn)) {
             laserScaleX = 1.0
             laserOpacity = 1.0
         }
 
         // t=0.06: Dust cloud appears
-        withAnimation(.easeOut(duration: 0.4).delay(0.06)) {
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.06)) {
             dustOpacity = 1.0
         }
 
@@ -237,7 +237,7 @@ struct OnegetsuOverlay: View {
 
         // Animate outward
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) {
-            withAnimation(.easeOut(duration: 0.4)) {
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)) {
                 for i in particles.indices where tapIDs.contains(particles[i].id) {
                     particles[i].y = CGFloat.random(in: -25...25)
                 }

@@ -110,7 +110,7 @@ struct ItemStageView: View {
             guard let title = notif.userInfo?["title"] as? String,
                   title.hasSuffix("Failed"),
                   let message = notif.userInfo?["message"] as? String else { return }
-            withAnimation(.easeOut(duration: 0.25)) { inlineError = message }
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { inlineError = message }
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
                 withAnimation(.easeOut(duration: 0.3)) { inlineError = nil }
             }
@@ -171,7 +171,7 @@ struct ItemStageView: View {
                         // sheet'in içinde söylenir — toast cover altında kalırdı.
                         SFXManager.shared.playEnhanced(ActionSound.error)
                         HapticManager.fire(.error)
-                        withAnimation(.easeOut(duration: 0.25)) { listError = message }
+                        withAnimation(RDLMotion.honest(RDLMotion.reveal)) { listError = message }
                     }
                 }
             )
@@ -610,7 +610,7 @@ struct ItemStageView: View {
     private func fireSeal() {
         withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { sealPulse = true }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
-            withAnimation(.easeOut(duration: 0.4)) { sealPulse = false }
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)) { sealPulse = false }
         }
     }
 
@@ -637,8 +637,8 @@ struct ItemStageView: View {
         }
         withAnimation(.easeOut(duration: 0.35)) { lit = true }
         withAnimation(.spring(response: 0.45, dampingFraction: 0.8).delay(0.15)) { heroIn = true }
-        withAnimation(.easeOut(duration: 0.4).delay(0.35)) { bandIn = true }
-        withAnimation(.easeOut(duration: 0.4).delay(0.5)) { actionsIn = true }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.35)) { bandIn = true }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.5)) { actionsIn = true }
     }
 }
 

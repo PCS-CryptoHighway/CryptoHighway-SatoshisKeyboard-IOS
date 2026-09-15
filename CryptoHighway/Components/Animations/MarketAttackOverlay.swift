@@ -134,7 +134,7 @@ struct MarketAttackOverlay: View {
         }
         
         // 3. Slash
-        withAnimation(.easeOut(duration: 0.4)) { slashProgress = 1.0 }
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)) { slashProgress = 1.0 }
         
         // 4. Shake Logic
         withAnimation(.linear(duration: 0.05)) { shakeAmount = 1 }

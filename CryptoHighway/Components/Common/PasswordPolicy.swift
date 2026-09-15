@@ -119,6 +119,6 @@ struct PasswordRuleLine: View {
             .foregroundStyle(
                 isMet ? weight.metColor : Color.colorTextDark.opacity(0.6)
             )
-            .animation(.easeOut(duration: 0.2), value: isMet)
+            .animation(RDLMotion.honest(RDLMotion.reveal), value: isMet)
     }
 }

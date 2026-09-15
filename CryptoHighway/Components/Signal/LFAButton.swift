@@ -140,7 +140,7 @@ struct LFAButton: View {
                         ultimateGlow = 0
                     }
                 } else {
-                    withAnimation(.easeOut(duration: 0.22)) {
+                    withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                         ultimatePulse = 1.0
                     }
                     ultimateSheen = -1.0
@@ -164,7 +164,7 @@ struct LFAButton: View {
                         omegatsuGlow = 0
                     }
                 } else {
-                    withAnimation(.easeOut(duration: 0.22)) {
+                    withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                         omegatsuPulse = 1.0
                     }
                     omegatsuSheen = -1.0
@@ -503,7 +503,7 @@ struct LFAButton: View {
     /// Tek-shot ripple: 0.45s expand+fade, sonra state false → conditional
     /// render view tree'den çıkar. iPhone Air 120fps korumalı.
     private func triggerCenterRipple() {
-        withAnimation(.easeOut(duration: 0.45)) {
+        withAnimation(RDLMotion.honest(RDLMotion.arrive)) {
             centerRipple = true
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.46) {

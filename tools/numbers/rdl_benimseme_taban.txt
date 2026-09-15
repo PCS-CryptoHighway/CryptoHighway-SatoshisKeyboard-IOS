@@ -1,4 +1,4 @@
-480 176
+343 164
 # ═══════════════════════════════════════════════════════════════════════════
 # RDL BENİMSEME TABANI — ham animasyon · palet dışı hex
 #
@@ -28,3 +28,33 @@
 #   Yani kazanç bir temizlik değil bir SÖKÜMÜN artığı; öyle de yazılıyor.
 #   Mandal yine de İNİYOR: bir sayı düştüyse tavan onu izler, sebebi ne olursa
 #   olsun — yoksa tavan bir gün gerçeği değil hatırayı korur.
+
+
+# ── 2026-09-15 · 480 → 343 (ham animasyon) · 176 → 164 (palet dışı hex) ───
+# SEBEP: SAYIYA ADINI VERME TURU. Ölçüm önce sınıflandırdı
+# ([[feedback_ham_sayi_yaniltir]]): 402 ham çağrı 32 AYRI süre icat ediyordu,
+# kanonda ise 6 süre var — yani oyun 38 ayrı hızda hareket ediyordu. Bir
+# oyuncu 38 hızda ritim hissedemez; Reader'ın "animasyonlar efektler"
+# cümlesinin ölçülebilir hâli budur.
+#
+# ⚠ HEPSİ ÇEVRİLMEDİ, SADECE ADI DEĞİŞENLER: yalnız AYNI EĞRİ + token
+#   süresine ORANSAL ≤%15 yakın (spring ise dampingFraction ±0.06) çağrılar
+#   token'a bağlandı — 136 çağrı · 66 dosya. Her katlama yüzdesiyle commit
+#   mesajında yazılı (en büyüğü ±%14 = 30–50 ms). Kalan 351 çağrı (74 ayrı
+#   eğri-süre çifti) ÇEVRİLMEDİ: onlar gerçekten farklı hareketler ve
+#   tekilleştirilmeleri bir TASARIM kararıdır, bir yeniden adlandırma değil.
+#
+# ⚠ BAND NEDEN ORANSAL: ilk denemede mutlak ±0.03 kullandım ve `0.05 → tapIn
+#   (0.08)` eşleşti — bir TAP yanıtında %60 fark, oyuncunun elinde hissedilir.
+#   Mutlak band kısa süreleri ezer.
+#
+# 🔴 VE ADLANDIRMA İKİ ESKİ KUSURU GÖRÜNÜR YAPTI (ikisi de bugün kapandı):
+#   ① `reduce_motion_kapisi_guard` yalnız `RDLMotion.` geçen çağrıları
+#      denetliyor; ham `.easeOut(duration:)` yazan bir çağrı hem KAPIDAN hem
+#      NÖBETTEN kaçıyordu. Token adları takılınca 134 çağrı birden göründü —
+#      yani "Reduce Motion açan oyuncu tam animasyon görüyor" kusuru DÜN DE
+#      vardı, bugün SAYILABİLİR oldu. 134'ü `honest()` kapısına alındı.
+#   ② `rdl_benimseme` ŞERİT yasası: `SideMenuView`in 0.85'i `ceremony`ye
+#      düştü ve kırmızı yandı. Nöbet haklıydı ve sayıdan öte haklıydı —
+#      `ceremony` bir KUTLAMA ölçüsüdür; menü açılışı kutlama değil VARIŞtır.
+#      Token yalnız süre değil ANLAM taşır. `arrive`a bağlandı.

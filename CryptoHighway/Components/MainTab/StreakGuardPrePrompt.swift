@@ -63,7 +63,7 @@ struct StreakGuardBridge: ViewModifier {
             // Tek-atış bayrağı yalnız GERÇEK sunumda yanar (dürüst tek-atış).
             UserDefaults.standard.set(true, forKey: Self.shownKey)
             CelebrationExclusion.streakGuardActive = true
-            withAnimation(.spring(response: 0.34, dampingFraction: 0.86)) {
+            withAnimation(RDLMotion.honest(RDLMotion.panel)) {
                 visible = true
             }
             AnalyticsManager.shared.track("push_preprompt_shown")
@@ -78,7 +78,7 @@ struct StreakGuardBridge: ViewModifier {
     }
 
     private func accept() {
-        withAnimation(.easeOut(duration: 0.22)) { visible = false }
+        withAnimation(RDLMotion.honest(RDLMotion.reveal)) { visible = false }
         CelebrationExclusion.streakGuardActive = false
         AnalyticsManager.shared.track("push_preprompt_accept")
         // .notDetermined → sistem diyaloğu ŞİMDİ, oyuncunun niyeti üstüne.
@@ -86,7 +86,7 @@ struct StreakGuardBridge: ViewModifier {
     }
 
     private func decline() {
-        withAnimation(.easeOut(duration: 0.22)) { visible = false }
+        withAnimation(RDLMotion.honest(RDLMotion.reveal)) { visible = false }
         CelebrationExclusion.streakGuardActive = false
         AnalyticsManager.shared.track("push_preprompt_decline")
         // Sistem diyaloğu el değmemiş kaldı — Ayarlar yolu açık.

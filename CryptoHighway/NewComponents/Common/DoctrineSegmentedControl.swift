@@ -41,7 +41,7 @@ struct DoctrineSegmentedControl: View {
                 let isSelected = selection == item.title
                 Button {
                     hapticFeedback()
-                    withAnimation(.spring(response: 0.34, dampingFraction: 0.82)) {
+                    withAnimation(RDLMotion.honest(RDLMotion.panel)) {
                         selection = item.title
                     }
                     onSelect(item.title)

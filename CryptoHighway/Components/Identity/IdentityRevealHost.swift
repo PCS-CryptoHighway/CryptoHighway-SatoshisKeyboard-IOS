@@ -153,7 +153,7 @@ struct IdentityRevealHost: View {
         guard isPresented else { return }
         // Dalga 7 — yeni yüzey ses sözleşmesi: playEnhanced.
         SFXManager.shared.playEnhanced(.dismiss, haptic: .light)
-        withAnimation(.easeOut(duration: 0.22)) {
+        withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
             isPresented = false
         }
         CelebrationExclusion.identityRevealActive = false
@@ -172,7 +172,7 @@ struct IdentityRevealHost: View {
             props: ["line": line.rawValue]
         )
         hapticFeedback()
-        withAnimation(.easeOut(duration: 0.22)) {
+        withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
             isPresented = false
         }
         CelebrationExclusion.identityRevealActive = false

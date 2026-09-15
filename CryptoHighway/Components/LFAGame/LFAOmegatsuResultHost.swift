@@ -272,7 +272,7 @@ struct LFAOmegatsuResultHost: View {
                     ownedCodes: Set(userVM.userItems.filter { $0.quantity > 0 }.map(\.itemCode)),
                     onDismiss: {
                         SFXManager.shared.play(.dismiss, haptic: .light)
-                        withAnimation(.easeOut(duration: 0.22)) {
+                        withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                             showItemDrop = false
                         }
                         dropItem = nil
@@ -573,7 +573,7 @@ struct LFAOmegatsuResultHost: View {
         dismissLinger = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { dismissLinger = false }
         SFXManager.shared.play(.dismiss, haptic: .light)
-        withAnimation(.easeOut(duration: 0.22)) {
+        withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
             showOmegatsuResult = false
         }
         haloOpacity = 0
@@ -1467,7 +1467,7 @@ struct LFAOmegatsuResultHost: View {
             // zincirler band'i yükseltir (×3 ASCENDING → ×5 UNCHAINED → ×8 UNSTOPPABLE).
             _ = SessionHeatTracker.shared.registerWin()
             heatBand = SessionHeatTracker.shared.bandLabel
-            withAnimation(.easeOut(duration: 0.25)) { settleScaleX = 1 }
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { settleScaleX = 1 }
             withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                 titleStampVisible = true
                 isNewPeak = beatBest  // gerçek rekor kırıldıysa "NEW PEAK · MVP" taçlanır.
@@ -1514,7 +1514,7 @@ struct LFAOmegatsuResultHost: View {
                 // Doctrine Signature Strike (peak) — tam-ekran çapraz imza
                 // darbesi. Rengi `chainTitleAccent`ten gelir (zaten nötr-güvenli).
                 mugetsuSweep = -1.0
-                withAnimation(.easeOut(duration: 0.8)) { mugetsuSweep = 1.0 }
+                withAnimation(RDLMotion.honest(RDLMotion.ceremony)) { mugetsuSweep = 1.0 }
                 // Foundations of Feel — MUGETSU zirvesi ekranı SARSAR (skill peak).
                 NotificationCenter.default.post(name: .screenShake, object: TraumaScale.mugetsuPeak)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {

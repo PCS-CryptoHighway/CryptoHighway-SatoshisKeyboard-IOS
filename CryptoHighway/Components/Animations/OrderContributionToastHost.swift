@@ -78,7 +78,7 @@ struct OrderContributionToastHost: View {
 
         dismissTask?.cancel()
         let task = DispatchWorkItem {
-            withAnimation(.easeOut(duration: 0.4)) { visible = false }
+            withAnimation(RDLMotion.honest(RDLMotion.arrive)) { visible = false }
             // fade sonrası biriktirmeyi sıfırla (görsel snap yok)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { pending = 0 }
         }
