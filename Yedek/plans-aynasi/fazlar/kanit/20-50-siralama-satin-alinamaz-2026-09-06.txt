@@ -1,0 +1,88 @@
+20.50 — SIRALAMA ANAHTARININ TAMAMI SATIN ALINAMAZ · KANIT
+==========================================================
+Tarih: 2026-09-06 · HAT ㊵ (Reader: "ilerle")
+Ağırlık: 1 adayı (sessiz kayıp) · PARA ETİĞİ
+Kalem doğuşu: 20.11 (㊴) taramasının yan bulgusu.
+
+--- §A · ÖNCE BİR DÜZELTME (kendi ölçümüm yanlıştı) ------------------------
+
+㊴'de "pay-to-win yasasının nöbeti KISMİ; `clash/motor` hiti bir YORUM" demiştim.
+**YANLIŞTI.** `tests/clash/motor.test.ts:55` gerçek bir iddiadır:
+    it('🔴 SIRALAMA SATIN ALINAMAZ — güç sahiplikten/ödemeden ETKİLENMEZ', …)
+Dosyanın başlığı da bunu üç çivisinden biri olarak yazıyor. Hitin dosya
+BAŞLIĞINDA geçmesine bakıp "yorum" demişim; gövdeye bakmamışım —
+[[feedback_yorum_kodu_taklit_eder]]'in tersi bir hata: **yorum sanıp kodu
+kaçırmak.** İndeks 20.11 satırı ve CEVAPLAR bu düzeltmeyle güncellendi.
+
+⇒ Düzeltilmiş tablo: pay-to-win yasası İKİ yerde çivili (VIP guardrail +
+Clash motoru). Kalem yine de haklıydı, ama sebebi farklı (aşağıda).
+
+--- §B · GERÇEK AÇIK: SIRALAMA ANAHTARININ İKİNCİ BİLEŞENİ ----------------
+
+㊴ skoru çiviledi. Ama sıralamadaki YER yalnız skorla belirlenmiyor —
+`LFALeaderboardService.updateRank` anahtarı şu biçimde:
+
+    {50 hane skor} : {10 hane peakAps} : {16 hane ters zaman} : {userId}
+
+Yani **skorlar eşitken sırayı `peak_aps` belirliyor.** "Skor satın alınamaz"
+demek, eşitlik bozucusu satın alınabiliyorsa YARIM bir güvencedir: para yine
+sıralamayı değiştirir. ㊴'de bu bileşen ÇİVİLENMEMİŞTİ.
+
+ÖLÇÜM (`lfa.redis.ts`): `peak_aps`, `aps_history` dizisinden türüyor —
+her çağrıda BİR zaman damgası eklenir (`apsHistory.push(nowMs)`), son 1000 ms
+sayılır, faz içinde maksimumu tutulur. Item/pasif/streak değeri (`addedAps`)
+bu diziye DEĞİL, FIRE yığın biriktiricisine gidiyor.
+⇒ Eşitlik bozucusu da fiziksel bir PARMAK ÖLÇÜMÜ. Yasa yapısal olarak DURUYOR
+— ama yine hiçbir şey onu çivilemiyordu.
+
+--- §C · İNEN NÖBET (kaynak kodu DEĞİŞMEDİ) -------------------------------
+
+`tests/lfa/skor-satin-alinamaz.test.ts` genişledi (+3 iddia):
+
+ 1. **`peak_aps` atılan vuruş sayısını AŞAMAZ** — en zengin oyuncuda bile.
+    Matematiksel sınır: bir satın alma hayalet damga eklerse kırılır.
+    ⚠ Zamanlamaya bağlı bir EŞİTLİK iddiası KULLANILMADI — kararsız test
+    güvence değil sinyal üretir ([[feedback_flaky_test_is_signal]]).
+    Vakum: sayaç ölü olmasın diye `> 0` da çivilendi.
+ 2. **APS penceresine damga satın alınamaz**: `apsHistory.push(...)` TEK
+    isabet, eklenen şey ZAMAN; `addedAps` bu diziye HİÇ girmiyor (regex).
+ 3. **Sıralama anahtarı ÜÇ bileşenden oluşur** ve üçü de satın alınamaz
+    (skor · peakAps · ters zaman). Dördüncü bir bileşen (ör. harcama/tier)
+    eklenirse çivi kırılır.
+
+--- §D · KAPI -------------------------------------------------------------
+
+M0: 9/9 yeşil (㊴'nin 6 iddiası + bu turun 3'ü) · tsc 0.
+
+MUTASYON — 3/3 KIRMIZI:
+  MP1 ITEM sahibine HAYALET vuruş damgası (eşitlik bozucu satın alınır) → 2/9 🔴
+  MP2 item DEĞERİ APS penceresine girer                                 → 1/9 🔴
+  MP3 sıralama anahtarına DÖRDÜNCÜ bileşen eklenir                      → 1/9 🔴
+  MP1'in 2 testi birden kırması, davranışsal sınırın SÜS olmadığını gösterir.
+  Her mutasyondan önce `tsc`; sonra dosyalar YEDEKLE birebir doğrulandı.
+
+DEPLOY YAPILMADI — bilinçli: kaynak kodu değişmedi, yalnız nöbet eklendi.
+
+--- §E · REKABET YÜZEYLERİNİN TAM TABLOSU (ölçüldü) ----------------------
+
+  · LFA sıralaması — skor ✅ (㊴) + eşitlik bozucu ✅ (bu tur) ⇒ anahtar KAPALI
+  · Clash          — ✅ `tests/clash/motor.test.ts:55` (güç sahiplikten/ödemeden
+                        etkilenmez; ayrıca sunucu-otoriter + determinist)
+                        PROD'DA CANLI: `CLASH_ENABLED` true, 1 maç oynanmış —
+                        yani teorik değil, gerçek bir yüzey ve çivili.
+  · VIP            — ✅ `tests/faz5/vip.test.ts` "pay-to-win yok" guardrail
+  · TME tavanları  — ✅ "balina ile yeni oyuncunun tavanı AYNI"
+
+--- §F · AÇIK KALAN (dürüstçe daraltıldı) ---------------------------------
+
+Kalem "katalog GENELİNDE hiçbir SKU güç satmaz nöbeti" istiyordu. Ölçüm bunu
+DARALTTI: her iki canlı rekabet yüzeyi de GİRDİ TARAFINDAN kapalı — yani bir
+SKU ne verirse versin, sıralama onu OKUMUYOR. SKU tarafında ayrıca bir tarama
+**derinlemesine savunma** olurdu, açık bir delik değil; ve SKU listesi büyüdükçe
+çürüyen bir liste üretirdi. Girdi-kapalılığını çivilemek daha dayanıklıdır.
+
+ÖLÇÜLMEYEN (yazılıyor, uydurulmuyor):
+· `isOmegatsuActive`/`actionType` istemciden geliyor — ANTİ-HİLE sorusu bu
+  turda da sorulmadı (kapsam: satın alınabilirlik, kimlik doğrulama değil).
+· Faz sıklığı: item'lar faza girişi hızlandırıyorsa "daha çok DENEME" avantajı
+  doğar mı — ölçülmedi, iddia edilmedi. Ayrı kalem olur.

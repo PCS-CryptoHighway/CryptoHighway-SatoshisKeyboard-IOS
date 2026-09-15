@@ -1,0 +1,56 @@
+DIŞ OYUNCU KOHORTU — 20.26 (+ ilk-oturum donmaları) — KANIT (2026-09-05, HAT ⑮)
+KAYNAK: 00-INDEKS 20.26 · fazlar/kanit/20-17-20-18-… §F (doğuş)
+YÖNTEM: 3 lens (prod huni dizileri salt-okur · iOS giriş+donma kodu · sunucu huni raporu + pm2 istek logu + ASC) + çürütme
+        (6 çürütme oturum limitine takıldı, 3'ü tamamlandı) → kod + test + mutasyon.
+
+═══ §A HÜKÜM — "81 DIŞ KURULUM" APPLE'IN KENDİ MAKİNELERİ ══════════════════════════════
+L3 (EMİNİM): prod pm2 istek logu (`POST /users/guest 201 … ip:`) → 77/81 kurulum **139.178.128.0/17 = Apple Inc.**
+  (RIPE ORG-AI216-RIPE). Tetikleyici: her yeni TestFlight build'inin **beta inceleme otomasyonu** (dış TestFlight grubuna
+  dağıtım → `betaAppReviewSubmission`): build yüklendikten 2–8 dk sonra Apple'ın cihazı uygulamayı açıyor, onboarding →
+  Apple/Google giriş tuşları (iCloud'suz/Google'sız cihazda **<2 sn'de** apple.1000 / gid.-1 / firebase 17004 ile düşer) →
+  misafir → LFA 1 dokunuş → coachmark → ~2-4 dk → bir daha gelmez. TestFlight testçisi DEĞİL.
+L1 (prod, 131 install: ⑭'ün 81'i bayraksız 51'i dışlamıştı): üç kohort — **en_US ×55** (daima en yeni build, tek açılış,
+  ~4 dk, 12'si parola ile ilk denemede giriş = Reader'a ait hesap bilgisi; EMİN DEĞİLİM: Apple otomasyonu ASC "Sign-In
+  Information"ı da kullanır) · **en_CN ×59** (iOS 26.6.1, ESKİ build medyan 4,7 gün, ~2 dk, 0 parola) · **TR ×17**
+  (≤6 gerçek insan + bayrak-öncesi dev telefonu 10). ASC demo hesabı 08-13'ten beri hiç giriş yapmadı.
+  ⇒ 30 günde GERÇEK YABANCI İNSAN ≤6 (hepsi TR); tek misafir→hesap bağlama 43C220D6 (4.475 tap). App Store yayını yok →
+  huni MONEY-IN için henüz ölçüm üretmiyor ("Tekrar" 0 değil, ÖLÇÜLEMEZ).
+"oauth enter→ok %0,5" manşeti SAHTE: 211 enter'ın 88 install'ı apple.1000/gid.-1 ile <2 sn'de düşüyor (test cihazı imzası);
+  gerçek insan kohortunda SIWA 1/1. "Donmuş ekrana tekrar basma" hipotezi ÇÜRÜDÜ: 211 enter'ın 2'sine ±3 sn hang; tekrarlar
+  hata sonrası 5–20 sn'de yeniden deneme. 21 hang'in `t`si MetricKit TESLİM anı (sahne ±30 sn: 9 giriş duvarı · 9
+  coachmark/tören · 3 LFA/disclaimer), bellek değil; statik okumada ≥1 sn senkron ana-thread bloğu YOK (adaylar A-D ölçülmedi).
+
+═══ §B YOLDA BULUNAN GERÇEK KUSURLAR (EMİNİM) ve İNENLER ═══════════════════════════════
+1. **Sunucu 403 kodu `INVALID_CREDENTİAL` — Türkçe noktalı İ** (`src/core/types/error.ts`); iOS `AppError.invalidCredential
+   = "INVALID_CREDENTIAL"` (ASCII) ile HİÇ eşleşmiyordu → oyuncu ayırt edici mesaj yerine genel hata görüyordu (prod satırıyla
+   kanıtlı). İNDİ: ASCII + `tests/core/hata-kodlari-ascii.test.ts` (tüm ErrorCode değerleri `^[A-Z0-9_]+$`); MS1 kırmızı.
+2. **Misafir doğuşu telemetrisiz ölüyordu** (`GuestSession.bootstrap`: yalnız 403 GUEST_DISABLED `.blocked`; diğer her hata
+   görünmez — 09-03'te 4 install `enter`da kaldı, sunucuda anonim kullanıcı doğmadı, neden okunamadı). İNDİ: 403 dışı her hata
+   `AuthTelemetry.report(.guestBootstrap, error:, provider: "guest")` (sabit sözlük kodu).
+3. **auth_fail zarfında `sid`/`t` yok** (296/296 satır oturuma bağlanamıyor) → İNDİ: `FunnelTelemetry.oturumEki()` (sid+t)
+   `AuthTelemetry.report` zarfına birleşir. **oauth `auth_step` sağlayıcı taşımıyor** → İNDİ: `authStep(_:_:provider:)`,
+   4 çağrı ("google"/"apple").
+4. **Huni/karne paydası Apple'la kirli** (aktivasyon paydasının ~%59'u + %38 bayraksız). İNDİ (K1''): ingest
+   `createUiLog(data, uid, req.ip)` → `kaynakEtiketle`: huni satırı (meta.event) Apple bloklarından (17.0.0.0/8 ·
+   139.178.128.0/17) geliyorsa `meta.src='apple'` (IP saklanmaz, yalnız kaynak sınıfı); `funnel.service` `appleIds` her
+   adımdan düşülür + `excludedApple` raporda; `crash-karnesi` `'apple'` ortamı (K1' install düzeyinde). Testler:
+   `kaynak-etiketi` 3 · `kaynak-etiketle` 3 · karne K1'' 1; MS2/MS3/MS4 kırmızı. Geçmiş satırlar damgasız (IP tutulmadı);
+   bundan sonraki her Apple oturumu ayrı kovada.
+5. **Donmanın yeri yoktu** → İNDİ: hang tanısına da `CrashFrames` (yalnız kendi binary ofsetleri ≤5 + UUID).
+6. `dev` bayrağı bugün doğdu (289) — son 30 günün satırları `dev` ile sınıflanamaz (bilinen).
+iOS nöbet: `tools/numbers/giris_telemetri_guard.py` (provider · oturumEki · misafir raporu · hang çerçevesi); MG1-MG4 mutasyon.
+
+═══ §C KAPILAR / CANLI ══════════════════════════════════════════════════════════════
+KAPILAR: sunucu tsc ×3 (src · tests · scripts) 0 hata · jest: hata-kodlari-ascii 2 · kaynak-etiketi 3 · kaynak-etiketle 3 ·
+  funnel-apple 1 (DB) · crash-karnesi k1-k7 (T2b apple) → 25 test yeşil · `check:types:tests` temiz.
+MUTASYON (yedek → sed → "uygulandı" → hedef test → geri; `git diff --stat` boş):
+  MS1 error.ts ASCII → Türkçe İ geri: hata-kodlari-ascii KIRMIZI · MS2 kaynak-etiketi 139.178 bloğu silindi: kaynak-etiketi KIRMIZI ·
+  MS3 kaynakEtiketle `src` yazmıyor: kaynak-etiketle KIRMIZI · MS4 funnel `appleIds` düşme döngüsü silindi: funnel-apple KIRMIZI (base 2) ·
+  MS5 karne `ortamOf` apple → gercek: k1-k7 T2b KIRMIZI.
+iOS: BUILD_EXIT=0 (Debug sim) · strings_doctor --strict 0 · nöbet 143/143 · `giris_telemetri_guard` M0 ✅ · MG1 provider silindi ❌ ·
+  MG2 oturumEki birleşmesi silindi ❌ · MG3 misafir 403-dışı raporu silindi ❌ · MG4 hang çerçevesi silindi ❌ (hepsi geri alındı).
+CANLI: sunucu commit d0d82ec push (rev-list 0) · deploy 13:54Z `/health ok` (kapı 3151/11 tabanda, heap tepe 6188 MB, hüküm nöbetleri temiz)
+PROD HUNİ (salt-okur, DAYS=30, deploy sonrası): taban 130 kurulum · 🍎 dışlanan Apple 0 (geçmiş satırlar damgasız; ilk gerçek ölçüm 290'ın inceleme oturumu) · sınıflanamayan 60 · aktivasyon 56/130 (oran okunmaz) · canlı ödeyen 0
+TESTFLIGHT: 290 TestFlight'ta (VALID, yüklendi 16:59; pbxproj `4f5454b6`; 272 IN_REVIEW dokunulmadı)
+NOT: geçmiş 30 günün satırları damgasız (IP tutulmadı) → `excludedApple` bugün 0; bundan sonraki her Apple beta-inceleme oturumu ayrı kovada.
+  İlk gerçek ölçüm: bir sonraki TestFlight build'inin inceleme oturumu (2–8 dk sonra) `src=apple` ile düşer mi → 20.28 ile birlikte okunur.

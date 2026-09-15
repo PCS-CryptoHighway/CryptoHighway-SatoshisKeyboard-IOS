@@ -1,0 +1,82 @@
+20.14 — TELEMETRİ/LOG SUNUCU KAPILARI · KANIT
+==============================================
+Tarih: 2026-09-07 · HAT ㊸ (Reader: "ilerle" · T17 uyku yetkisi)
+Ağırlık: 5 (alet) ama GİZLİLİK YÜZEYİ · KAYNAK PK-guvenlik-05/06/07/08
+
+--- §A · DÖRT ALT-İDDİA DA NÖBETLİ (altıncı bayat manşet) -----------------
+
+  · `props` sınırı   → `tests/analytics/props-limits.test.ts` (12 anahtar ·
+      120 karakter · 2048 bayt · 64 karakter anahtar · iç içe nesne reddi ·
+      tam-tavan 202 · ve GERÇEK çağrı şekilleriyle regresyon testleri)
+  · PII reddi        → `tests/analytics/pii-reddi.test.ts`
+  · `/logs` limitleyici → `tests/app/logs-limiter.test.ts`
+  · redaksiyon       → `tests/core/logger-redaction.test.ts`
+      (purchaseToken/receipt silinir · iç içe gövdede de · masum alanlar DURUR)
+  + `tests/analytics/olay-adi-beyaz-liste.test.ts`
+
+⇒ Kalemin yazdığı dört iş de inmiş.
+
+--- §B · RİSK EKSENİ SORULDU: nöbetler DESEN sınıyor, ya AKAN alanlar? ----
+
+PROD ÖLÇÜMÜ (salt-okur; **yalnız ANAHTAR ADLARI okundu, hiçbir değer basılmadı**):
+  · son 6.000 `UiErrorLog` satırında **73 ayrı anahtar yolu**
+  · en sık: platform · os · build · event · online · install_id · dbg · sim ·
+    t · sid · mem_free/used · step · ekran · minFps · hitch* · stage · taps …
+  · **PII YOK** — e-posta/ad/telefon/token adı taşıyan hiçbir yol yok
+  · `[ApiClient]` satırlarında loglanan URL'lerin **0'ında sorgu dizesi var**
+
+⇒ Bugün bir sızıntı OLMAMIŞ. Denetim TEMİZ çıktı ve öyle yazılıyor.
+
+--- §C · AMA KANAL AÇIKTI (asıl bulgu) ------------------------------------
+
+`ui-log.service.createUiLog` `meta`yı **redaksiyondan geçirmeden** DB'ye
+yazıyordu:
+        meta: kaynakEtiketle(meta, ip)
+Şemanın kendi yorumu da bunu söylüyor: *"`meta: z.record(z.any())` — anahtar
+deseni yok, değer denetimi yok."*
+
+Winston'ın `redactSensitive`i yalnız **LOG SATIRINA** uygulanıyor
+(`logger.ts` formatter); `UiErrorLog` SATIRI o yoldan geçmiyor. Yani istemci
+ne gönderirse KALICI olarak saklanıyordu.
+
+Ve ikinci bir kanal: `[ApiClient] Request failed` gövdesi **TAM URL** logluyor.
+Bu depoda `?token=…` taşıyan uçlar VAR (Pub/Sub webhook'ları) ⇒ bir gün o
+URL loglansa sır DB'ye yazılırdı.
+
+--- §D · İNEN -------------------------------------------------------------
+
+`metaTemizle` (ui-log sınırı):
+ 1. ANAHTAR redaksiyonu — **kanonik kümeden** (`logger.redactSensitive`).
+    ⚠ ÜÇÜNCÜ bir kopya YAZILMADI: depoda zaten İKİ uygulama var (logger +
+    error middleware). Üçüncüsü kesin ayrışırdı.
+ 2. URL SORGU DİZESİ düşer; **YOL ve durum kodu KALIR** — sırrı temizlerken
+    teşhisi öldürmek takas değil ikinci bir kusurdur (logger.ts'in kendi dersi).
+
+--- §E · KAPI -------------------------------------------------------------
+
+M0: `tests/analytics/ui-log-sinir-redaksiyonu.test.ts` **8 test** · tsc 0.
+    Vakum: masum alanlar AYNEN durur (temizlik teşhisi körleştirmez).
+
+MUTASYON — 4/4 KIRMIZI (+1 açıklanmış yeşil):
+  MU1  sınır temizliği sökülür (ham meta yine yazılır)      → 1/32 🔴
+  MU2  anahtar redaksiyonu düşer                            → 3/32 🔴
+  MU3  URL sorgusu kalır (sır saklanır)                     → 1/32 🔴
+  MU4′ SIRA ters çevrilir (kopya geç üretilir)              → 1/32 🔴
+
+⚠ **BİR MUTASYON YEŞİL KALDI VE BİR ÇİVİ DOĞURDU.** "Girdi mutasyona uğramaz"
+iddiasını kırmak için URL katmanını YERİNDE yazar hâle getirdim → YEŞİL geçti.
+Sebep: o aşamaya gelen nesne ZATEN `redactSensitive`in ürettiği TAZE kopyadır.
+Yani mutasyonsuzluk, URL katmanının kendi erdemi DEĞİL, **SIRANIN sonucu**.
+Sıra bir gün ters çevrilse iddia sessizce yalan olurdu ⇒ **SIRA çivilendi**
+ve ters-sıra mutasyonu (MU4′) KIRMIZI. Eski mutasyon (MU4eski) hâlâ yeşil ve
+bu artık bir BOŞLUK değil, AÇIKLANMIŞ bir gerçek: o değişiklik public
+yüzeyde gözlenebilir bir kusur üretmiyor.
+
+DEPLOY: kapı **3252 geçen / 11 kırmızı (taban 11)** · DEPLOY OK · sunucu `5bcb3d7`.
+
+--- §F · AÇIK KALAN -------------------------------------------------------
+· Depoda `redactSensitive`in İKİ uygulaması var (`logger.ts` export +
+  `error.ts` yerel kopya). Bu tur ÜÇÜNCÜSÜNÜ yazmadı ama mevcut ikisini de
+  BİRLEŞTİRMEDİ — ayrı kalem (ayrışma riski ölçülmedi, iddia edilmiyor).
+· Geçmiş satırlar geriye dönük TEMİZLENMEDİ: ölçüm PII bulmadı, dolayısıyla
+  temizlenecek bir şey de yok; veri geçmişi yeniden yazılmaz.

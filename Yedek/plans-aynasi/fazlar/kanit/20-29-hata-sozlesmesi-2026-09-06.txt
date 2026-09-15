@@ -1,0 +1,53 @@
+HATA KODU SÖZLEŞMESİ — 20.29 — KANIT (2026-09-06, HAT ㉚)
+KAYNAK: `fazlar/kanit/20-26-dis-kohort-2026-09-05.txt` §B (⑮): sunucu 403 gövdesinde
+        `INVALID_CREDENTİAL` (Türkçe **İ**) dönüyordu → ASCII nöbeti SUNUCUYA indi;
+        **iOS tarafında `AppError` ↔ sunucu `ErrorCode` karşılaştırması YOKTU.**
+YÖNTEM: iki depo ölçümü → 9 boşluk → kod + copy (EN/TR) + çapraz-depo nöbeti + 5 mutasyon
+        + derleme + TestFlight.
+
+⚠ HAT SEÇİMİ: imleç üç aday veriyordu; ikisi KENDİ kararlarıyla park hâlde — 20.41 *"önce gerçek
+oyuncu yükü"* (bugün dış oyuncu yükü ≈ 0), 20.28 *"30 gün sonra kohort yeniden okunur"* (09-05'ten).
+20.45 üretim hattı Reader'da. Karar kayıtları okundu, park edilenler açılmadı.
+
+═══ §A ÖLÇÜM — 17 KODUN 8'İ İOS'TA HİÇ GEÇMİYOR ══════════════════════════════════════
+Sunucu `src/core/types/error.ts` → `enum ErrorCode` = **17 kod**. iOS `AppErrorCode` = 45 ham değer.
+iOS kaynaklarının TAMAMINDA (dize literali olarak) HİÇ geçmeyen sunucu kodu: **8**
+  CONFLICT · UNAUTHORIZED_REQUEST · FORBIDDEN_REQUEST · **AGE_REQUIREMENT_NOT_MET** ·
+  RATE_LIMITED · RATE_LIMITED_NETWORK · RATE_LIMITED_USER · RATE_LIMITED_SIGNUP
+ASCII dışı kod: iki tarafta da YOK (⑮'in İ vakası sunucuda kapanmış).
+
+EN PAHALISI YAŞ KAPISI: sunucu `AGE_REQUIREMENT_NOT_MET`i TAM DA istemci doğru cümleyi kurabilsin
+diye eklemişti — kendi yorumu: *"403'ün varsayılan kodu INVALID_CREDENTIAL'dı; istemci 'yetkiniz yok'
+diyordu. Ayrı kod olmadan doğru cümle kurulamıyor."* İstemci o kodu HİÇ öğrenmemiş ⇒ 17 yaş altı
+reddi hâlâ yanlış cümleyle dönüyordu, **kayıt hunisinin tam ortasında** (MONEY IN: aktivasyon).
+Ve iOS'un kendi dosyası aynı kusuru üç kez yazmış: *"İstemci tarafında karşılığı YOKTU → oyuncu
+'An error occurred' görüyordu"* (PRODUCT_NOT_DELIVERABLE · ACCOUNT_LINK_REQUIRED · EMAIL_TAKEN).
+
+🔴 NÖBET DOKUZUNCUSUNU YAKALADI — ELLE SAYDIĞIMDA KAÇIRMIŞTIM:
+`INVALID_CREDENTIAL` `AppErrorCode` enum'unda VARDI (o yüzden "8 eksik" ölçümüm onu atladı) ama
+`ErrorMapper.backendErrorMap`ta YOKTU ⇒ kod "tanınıyor" görünüyor, oyuncuya yine genel cümle
+düşüyordu. Kural "enum'da var mı" değil **"CÜMLEYE çevriliyor mu"** diye sorunca çıktı.
+⇒ [[feedback_var_olmak_anlamli_degil]]: bir kümede BULUNMAK, işe yaramak değildir.
+
+═══ §B İNEN ══════════════════════════════════════════════════════════════════════════
+- `AppErrorCode`e 8 sunucu kodu · `ErrorMapper.backendErrorMap`a 9 girdi (8 + INVALID_CREDENTIAL).
+- Copy (SKILL; Reader veto): 7 yeni dize EN+TR + yaş kapısı ZATEN yazılı `auth.fault.ageGate`e
+  bağlandı (cümle vardı, koda ULAŞILAMIYORDU).
+  · Dört hız-sınırı kodu AYRI cümle alır (ağ ↔ hesap ↔ e-posta): sebepleri farklı; tek cümleye
+    indirmek oyuncuya YANLIŞ sebebi söylemek olurdu.
+  · `INVALID_CREDENTIAL`e `errors.auth.invalidCredential` KULLANILMADI — o cümle "e-posta veya
+    şifren yanlış" diyor, oysa sunucunun bu kodu 403'ün VARSAYILANI (oturum/sahiplik doğrulanamadı).
+    Yanlış sebebi söylemek yalan olurdu ⇒ yeni dürüst cümle.
+- NÖBET `tools/numbers/hata_sozlesmesi_guard.py` + `tools/numbers/sunucu-hata-kodlari.txt` (anlık görüntü).
+  ⚠ ÇAPRAZ-DEPO TUZAĞI bilerek kapatıldı (DURUM'da yazılı: *"iOS deposu yoksa hâlâ sessizce yeşil"*):
+  kural 1-3 (kod tanınıyor · cümleye çevriliyor · saf ASCII) HER makinede anlık görüntüye karşı koşar;
+  sunucu deposu VARSA kural 4 anlık görüntünün BAYAT olup olmadığını ölçer; başarı satırı hangisinin
+  koştuğunu SÖYLER ("tazelik ÖLÇÜLEMEDİ" yazar, sessiz yeşil olmaz). Kural 5 vakum (≥10 kod).
+MUTASYON 5/5 🔴: MS1 kod enum'dan düşer · MS2 mapper girdisi silinir · MS3 anlık görüntüye Türkçe
+  İ'li kod (⑮ vakası) · MS4 anlık görüntü bayatlar · MS5 anlık görüntü boşalır (vakum).
+KAPILAR: Debug sim BUILD SUCCEEDED · `strings_doctor --strict` 0 · nöbet **155/155**.
+CANLI: iOS `78ce4cef` push (rev-list 0) · pbxproj `d0d200c2` · **306 TestFlight'ta (VALID, kapi:durum 18:0x; upload %100 OK 17:56)**; 272 IN_REVIEW dokunulmadı. Sunucu tarafı DEĞİŞMEDİ (deploy gerekmedi).
+DENEYİM KANITI SINIRI: dokuz kodun oyuncuya nasıl göründüğü CİHAZDA görülmedi (her biri gerçek bir
+  sunucu reddi ister; yaş kapısı için 17 altı bir kayıt denemesi gerekir). Kanıt: iki depo ölçümü +
+  nöbet + 5 mutasyon + derleme. İLERİYE DÖNÜK: 306'da 17 altı bir doğum tarihiyle kayıt denenirse
+  ekranda yaş cümlesi görünmeli ("yetkiniz yok" değil).

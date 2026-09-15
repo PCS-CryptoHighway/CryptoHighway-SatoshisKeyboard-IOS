@@ -1,0 +1,58 @@
+ÇEVRİMİÇİ KÜMESİ — 20.37 — KANIT (2026-09-06, HAT ㉛)
+KAYNAK: 00-INDEKS 20.37 (⑲ lens 3 yan bulgusu) — satır **EMİN DEĞİLİM** damgasıyla doğmuştu
+        (etki büyüklüğü ölçülmemişti).
+YÖNTEM: aday tartımı → kod ölçümü → prod salt-okur → dar düzeltme + 4 test (gerçek Redis)
+        + 4 mutasyon + deploy + **canlıda doğrulama**.
+
+⚠ HAT SEÇİMİ: 20.36 zaten KOD İNMİŞ (yalnız cihaz/deneyim kanıtı bekliyor) · 1.3'ün sunucu yarısı
+kendi kararıyla **272 inceleme sonrasına** park · 20.41/20.28 park (㉚'da okundu) · 20.45 Reader'da.
+
+═══ §A KOD — KUSUR ZATEN BİLİNİYORDU, YALNIZ YARISI UYGULANMIŞTI ═════════════════════
+`src/sockets/wssOnline.ts` kapanış işleyicisi:
+    const current = clients.get(userId);
+    if (current && current.ws === ws) { clients.delete(userId); … }   ← KİMLİK KAPISI VAR
+    else { logger.info(`WS old connection closed: ${userId} (replaced)`); }
+    try { await publisher.sRem(REDIS_ONLINE_SET, userId); } catch {}  ← **KOŞULSUZ**
+    try { await publisher.del(`ws:watch:${userId}`); } catch {}       ← **KOŞULSUZ**
+    try { await publisher.sRem('ws:subs:pcs', userId); } catch {}     ← **KOŞULSUZ**
+Yani kod durumu BİLİYOR ("(replaced)" diye logluyor) ama Redis tarafı kimliği sormuyordu.
+Sıra: ① YENİ soket `sAdd(online, uid)` → ② ESKİ soket close(4000) → `sRem(online, uid)`.
+⇒ CANLI oturum çevrimiçi kümesinden DÜŞER. Bu, ⑲'un iOS'ta kapattığı yarışın SUNUCU İKİZİ.
+
+OKUYUCU GERÇEKTEN VAR: `workers/lfa-decay.worker.ts` her 500 ms'de `sMembers('ws:online_users')`
+tarıyor (combo decay + ateş yükü ömrü). Kümede olmayan oyuncu TARANMAZ ⇒ o oturum boyunca boşta
+decay ve ateş ömrü HİÇ işlemez. `ws:watch:` ve `ws:subs:pcs`in `wssOnline.ts` DIŞINDA okuyucusu YOK
+(indeksin iddiası doğrulandı) — onların silinmesi bugün zararsız ama latent.
+
+═══ §B PROD ÖLÇÜMÜ (salt-okur) — İKİ YÖNDE DE YANLIŞ ════════════════════════════════
+· Değiştirme yolu İŞLİYOR: `cryptohighway-out__2026-09-05_22-24-41.log` → **replaced 61 ·
+  connected 153 · disconnected 93**. (Dürüst kayıt: o pencere ⑲/⑳ ölçüm trafiğimi de içeriyor;
+  yine de yol canlıda kanıtlı.) Diğer pencerelerde replaced 0 — bugün dış oyuncu yükü ≈ 0.
+· TERS YÖN: ölçüm anında `ws:online_users` = **1 üye**, `ws:subs:pcs` = 1, `/health`
+  `wsConnections` = **0** ⇒ küme HAYALET taşıyor (süreç `close` işleyicileri koşmadan ölmüş).
+⇒ Küme "kim çevrimiçi" sorusuna iki yönde de yanlış cevap veriyordu.
+
+═══ §C İNEN (dar) ════════════════════════════════════════════════════════════════════
+- `kapanistaTemizle(userId, kendiSoketiydi, istemci?)` — KİMLİK KAPISI: değiştirilmiş eski soket
+  HİÇBİR paylaşılan defteri silmez, `false` döner (sessiz dal yok, ölçülebilir).
+- `cevrimiciKumesiniSifirla(istemci?)` — açılışta hayalet temizliği; `initWebSocketServer` içinde.
+  ⚠ TEK WS SÜRECİ varsayımı AÇIK yazıldı (`wsSunucusuKurulduMu()` tek kurulumu çiviliyor);
+  ikinci bir WS süreci eklenirse bu satır yeniden tartılmalı.
+- ⚠ LFA MEKANİĞİ DONUK: decay formülü/eşiği/combo/tap yolu DEĞİŞMEDİ. Düzeltilen şey DEFTERDİR.
+TESTLER `tests/sockets/cevrimici-kume.test.ts` **4** (GERÇEK Redis): T1 kendi soketi temizler ·
+  T2 değiştirilmiş soket DOKUNMAZ · T3 açılış hayaletleri siler · T4 YAPISAL (kapanış yolu
+  yardımcıyı çağırır; ham `sRem(REDIS_ONLINE_SET` kapanış gövdesinde YOK) — yapısal olduğu SÖYLENİYOR.
+MUTASYON 4/4 🔴: MW1 kimlik kapısı sökülür · MW2 kümeden silme sökülür · MW3 açılış sıfırlaması
+  sökülür · MW4 kapanış yolu yardımcıyı çağırmaz.
+  ⚠ MW4 önce YEŞİL kaldı (soket yolu bu süitte koşturulamıyor) ⇒ T4 doğdu.
+  ⚠ Test ilk koşuda 3/3 kırmızıydı ve SEBEBİ kod değildi: `sIsMember`/`exists` bu sürümde **1/0**
+    döndürüyor, `toBe(true)` gerçeği ölçmeden kırmızı yakmıştı. "Kırmızı = bozdum" değildir.
+KAPILAR: `tsc` 0 · deploy test kapısı **geçen 3179 / kırmızı 11 (taban 11)** · **DEPLOY OK** ·
+  `/health` `status ok · db ok · redis true · workers alive`.
+CANLI: sunucu `0577b77` push + deploy.
+🔴 **CANLIDA DOĞRULANDI (kod canlıda ≠ canlıda çalıştı):** deploy ÖNCESİ `ws:online_users` = 1 üye /
+  `wsConnections` = 0 (hayalet). Deploy SONRASI aynı salt-okur sorgu: **online kümesi 0 · subs:pcs 0**
+  ⇒ açılış temizliği prod'da GERÇEKTEN koştu.
+DENEYİM KANITI SINIRI: "canlı oturum kümede kalıyor" dalı PROD'da henüz görülmedi — gerçek bir
+  ikinci-cihaz bağlanması ister (bugün dış oyuncu yükü ≈ 0). Kanıt: kod + 4 test (gerçek Redis) +
+  4 mutasyon. İLERİYE DÖNÜK ÖLÇÜM: bir "replaced" satırından sonra kümede o kullanıcı KALMALI.

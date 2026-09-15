@@ -1,0 +1,53 @@
+DÜŞEN KUYRUK VURUŞU — 20.40 — KANIT (2026-09-06, HAT ㉜)
+KAYNAK: 00-INDEKS 20.40 (⑳ · `fazlar/kanit/20-35-…txt`) — kalemin KENDİ kararı:
+        *"önce `qd` dağılımı prod'da (v3 zarfı); 0'sa kalem kapanır"*.
+YÖNTEM: 29 açık kalem tarandı → ağırlık 1 olan tek park-dışı kalem seçildi → prod salt-okur ölçüm
+        → **karar verilemedi** → ölçümün kendisi MEKANİKLEŞTİRİLDİ (K9) + 4 test + 4 mutasyon
+        + deploy + canlı karne koşusu.
+
+⚠ HAT SEÇİMİ (ölçümle): indeksin 29 açık/kısmen kalemi tarandı. Park edilmiş olanlar (kendi
+kararlarıyla: "önce gerçek oyuncu yükü" · "30 gün sonra" · "272 sonrası" · READER-EL · üretim hattı)
+AÇILMADI. Kalanlar arasında **ağırlık 1 (sessiz kayıp)** olan tek kalem 20.40'tı.
+
+═══ §A ÖLÇÜM — KARAR VERDİREMEDİ VE BU SAKLANMADI ════════════════════════════════════
+Prod salt-okur (`funnel lfa_session_end`, tüm zaman):
+  · toplam oturum sonu satırı : **2.703**
+  · **v3 zarfı taşıyan       : 2**  (build 301 ×1 · 305 ×1; ilk 11:28Z, son 15:01Z bugün)
+  · qf toplam 0 · qd toplam 0 · qd>0 oturum 0
+Sayaçlar (`qf`/`qd`) build **297**'de indi; 297+ ile daha kimse LFA oynamamış (dış oyuncu yükü ≈ 0).
+⇒ **"qd = 0" burada TEMİZ demek DEĞİLDİR; TABAN YETERSİZDİR.** Kalemin kendi ölçütü ("0'sa kapanır")
+örtük olarak anlamlı bir taban varsayıyordu; n=2 ile kapatmak [[feedback_vakum_basari]]'nin ta
+kendisi olurdu ("aracın başarısızlığı başarısıyla aynı şekle sahip").
+
+MEKANİZMA (koddan, kesin): bağlantı koptuğunda vuruşlar telefonda kuyruğa girer; kuyrukta **25 sn**'den
+fazla bekleyen vuruş GÖNDERİLMEDEN düşürülür (`RealTimeService`, sayaç `qd`), sunucu da 30 sn'den eski
+`timestamp`i bayat sayar. Oyuncuya HİÇBİR ŞEY söylenmez. Sıklık bilinmiyor; mekanizma biliniyor.
+
+═══ §B İNEN — SÖZ DEĞİL MEKANİZMA (K9) ══════════════════════════════════════════════
+Kalemi kapatmak yerine ÖLÇÜMÜ operatör karnesine çiviledim (geçmiş ölçülemez, gelecek ölçülür —
+25.12 · 20.34 emsali):
+- `KARNE_OLAYLARI`na `lfa_session_end`; `CrashKarnesi.dusenVurus { v3Oturum, qfToplam, qdToplam,
+  qdVarOturum, hukum }`.
+- **HÜKÜM ÜÇ DEĞERLİ:** `SESSİZ KAYIP` (qd>0) · `TABAN YETERSİZ` (v3 < `K9_TABAN`=50) · `TEMİZ`.
+  Karne bir daha "0 gördüm, temiz" DİYEMEZ; kararın tabanını da basar.
+- `uyarilar`a iki AYRI satır (sessiz dal yok) + script çıktısında tek satır.
+- `K9_TABAN` bir TAHMİNDİR (50 = "bir avuç oturum" ile "ölçüm" arasındaki en küçük dürüst sınır) ve
+  TESTTE yaşar ⇒ bayatlayamaz.
+TESTLER `tests/analytics/crash-karnesi-k8.test.ts` **+4**: taban yetersiz · tek düşen vuruş hükmü
+  çevirir + uyarı basar · taban dolunca TEMİZ · **v3 olmayan satır tabana SAYILMAZ** (eski zarf
+  tabanı şişirirse "TEMİZ" yalanı basılırdı).
+MUTASYON 4/4 🔴: MK1' taban kapısı etkisiz · MK2 v3 süzgeci sökülür · MK3 düşen vuruş sayılmaz ·
+  MK4 uyarı basılmaz.
+  ⚠ MK1'in ilk hâli `Tests: 0 total` verdi (TS hatası) — **DERLENMEYEN MUTASYON KANIT DEĞİLDİR**;
+    derlenen biçimiyle (`v3Oturum < 0 * K9_TABAN`, tsc exit 0) tekrarlandı ve kırmızı yandı.
+KAPILAR: `tsc` 0 · deploy test kapısı **geçen 3183 / kırmızı 11 (taban 11)** · **DEPLOY OK**.
+CANLI: sunucu `3ab3ed7` push + deploy.
+🔴 **CANLI KARNE KOŞTU (kod canlıda ≠ canlıda çalıştı):**
+    DÜŞEN KUYRUK VURUŞU (v3 zarfı): ⚠ TABAN YETERSİZ — düşen 0 · giden 0 · etkilenen oturum 0/2 (karar tabanı 50)
+      ⚠ K9 TABAN YETERSİZ: yalnız 2 v3 oturumu var (eşik 50); "qd=0" burada TEMİZ demek DEĞİLDİR.
+
+═══ §C KALEMİN DURUMU ════════════════════════════════════════════════════════════════
+20.40 **AÇIK KALIR** — ölçüt SERTLEŞTİRİLDİ: kalem ancak karne `TEMİZ` (v3 ≥ 50 ve qd = 0) derse
+kapanır; `SESSİZ KAYIP` derse ağırlık 1 olarak açılır ve oyuncuya söyleme yolu (SKILL copy) tartışılır.
+Karar artık BİR İNSANIN HATIRLAMASINA bağlı değil: karne her koşuda hükmü basıyor.
+iOS'ta değişiklik YOK (bu tur sunucu/alet tarafı).

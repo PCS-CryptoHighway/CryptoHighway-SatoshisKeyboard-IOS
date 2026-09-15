@@ -1,0 +1,80 @@
+20.9 — BILLING GRACE PENCERESİ OYUNCUYA SÖYLENİR · KANIT
+========================================================
+Tarih: 2026-09-07 · HAT ㊷ (Reader: "ilerle")
+Ağırlık: 1 (SESSİZ KAYIP) · PARA · KAYNAK `piksel-plani` PK-ekonomi-05
+
+--- §A · ÖLÇÜM: DAVRANIŞ DOĞRU, HABER YOK ---------------------------------
+
+Apple kartı çekemediğinde 16 güne kadar yeniden dener; bu sürede abonenin
+ERİŞİMİ AÇIK KALIR (`DID_FAIL_TO_RENEW` + subtype `GRACE_PERIOD`).
+
+Sunucu bu dalı DOĞRU işliyor (ve gerekçesi dosyada yazılı): durum yazılmaz,
+`expiresAt`e dokunulmaz — Apple bu aşamada yeni bitiş tarihi VAAT ETMEZ.
+
+AMA:
+  · `subscription.service` içinde `sendNotificationEvent` → **0 isabet**
+  · `notification-templates.data` içinde grace/billing → **şablon YOK**
+⇒ Oyuncu, DÜZELTEBİLECEĞİ bir pencerede hiçbir şey duymuyor; 16. günde
+erişimi sessizce kayboluyor. Sessiz kayıp + önlenebilir (gönülsüz) churn.
+
+--- §B · İNEN -------------------------------------------------------------
+
+1 · İki şablon (EN+TR), deepLink `/store`:
+      `subscription_billing_grace`        → "Ödeme alınamadı … erişimin şimdilik açık"
+      `subscription_billing_grace_ended`  → "Aboneliğin sona erdi … yeniden başlatabilirsin"
+2 · Webhook iki dalda haber verir. **SONUÇ da söylenir** — başlangıcı söyleyip
+    sonucu söylememek hikâyeyi yarım bırakırdı ([[feedback_ikiz_ekran]]).
+3 · **NORMAL süre sonu (`EXPIRED`) bildirim ÜRETMEZ.** O bir ödeme sorunu
+    DEĞİLDİR; "ödeme alınamadı" demek YANLIŞ BİLGİ olurdu. Kapsam sınırı
+    teste ayrıca çivilendi.
+4 · Bildirim hatası webhook'u DÜŞÜRMEZ (Apple ASSN v2'de **2xx = ONAY**;
+    fırlatmak, durumu doğru yazmış bir webhook'u başarısız göstermek olurdu)
+    ama YUTULMAZ: `subscription.billing.notify_failed` ile `logger.error`.
+
+COPY SINIRI (SKILL): **TARİH VAAT EDİLMEZ.** Apple yeni bitiş tarihi
+bildirmiyor; "3 gün kaldı" demek uydurma bir aciliyet ve "sahte kıtlık yok"
+yasasının ihlali olurdu. Nöbet bunu DESENLE çiviliyor.
+
+--- §C · KAPI -------------------------------------------------------------
+
+M0: `tests/subscription/billing-grace-period.test.ts` **11 test** (5 eski + 6 yeni) · tsc 0.
+MUTASYON — 5/5 KIRMIZI:
+  MG1 grace bildirimi sökülür (pencere yine sessiz)              → 1/11 🔴
+  MG2 normal süre sonuna da "ödeme alınamadı" denir (yanlış bilgi)→ 1/11 🔴
+  MG3 bildirim hatası webhook'u düşürür (2xx sözleşmesi kırılır)  → 1/11 🔴
+  MG4 şablon silinir (bildirim sessiz ölür)                       → 1/11 🔴
+  MG5 copy'ye geri sayım girer (uydurma aciliyet)                 → 1/11 🔴
+
+⚠ İKİ KENDİ KUSURU — ikisi de kayda geçer:
+ 1. **MG5 İLK KOŞUDA YEŞİL KALDI** — nöbetim SÜSTÜ. Seed metni ASCII yazıyor
+    ("3 gun daha"), desenim yalnız "gün" arıyordu. Yani "uydurma aciliyet
+    yasak" kuralı, uydurma aciliyeti yakalamıyordu. Desen gerçek metne göre
+    genişletildi (g[uü]n|saat|hafta|day|hour|week) ve ANCAK ONDAN SONRA
+    kırmızı yandı ([[feedback_mutasyon_yesil_kalirsa]]: assertion yanlış
+    deseni eşleştiriyordu).
+ 2. **Mevcut bir test VEKİL kullanıyordu.** "expiresAt'e dokunulmadı" demek
+    için `findUnique` çağrılmadı diyordu. Bildirim için eklenen SALT-OKUR
+    `userId` sorgusu onu kırmızı yaktı — ama ihlal edilen bir yasa YOKTU:
+    okuma `expiresAt`e dokunmaz. Vekil ANLAMINA çekildi; yasa ne genişledi ne
+    daraldı: yazma yollarının HEPSİ (`update` + `create`) hâlâ yasak.
+
+DEPLOY: kapı **3244 geçen / 11 kırmızı (taban 11)** · DEPLOY OK · sunucu `ed9ace7`.
+
+--- §D · 🔴 AÇIK: KOD CANLIDA, ŞABLON DEĞİL -------------------------------
+
+ÖLÇÜLDÜ (deploy'dan ÖNCE ve SONRA, salt-okur):
+    NotificationTemplate toplam = 35 · `subscription_billing*` = **[]**
+⇒ `deploy.sh` seed KOŞMUYOR; şablonlar prod DB'sine kendiliğinden gitmiyor.
+
+Sonuç: bildirim GÖNDERİLİR ama şablon bulunamaz ⇒ mesaj oyuncuya ULAŞMAZ.
+⚠ Ama SESSİZ DEĞİL: `notification.service` `[Notification] Template not found`
+ile `logger.error` basıyor — yani kusur olursa görünür.
+
+Bu son adım (`seed -- notification-templates`) bir **PROD YAZIMIDIR** ve
+güvenlik çiti gereği **açık onay ister**; kendi başıma yazmadım.
+⇒ Kalem `KOD İNMİŞ` (kod + test + mutasyon), `KANITLI` DEĞİL. Şablonlar
+seed'lenip ilk gerçek grace bildirimi teslim edildiğinde KANITLI olur.
+
+--- §E · READER'A GİDEN TEK CÜMLE -----------------------------------------
+"Şablonları canlıya yazayım mı?" — evet dersen `npm run seed -- notification-templates`
+(upsert; var olan 35 şablona dokunmaz, iki yenisini ekler) ve ölçümü ben yaparım.

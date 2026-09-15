@@ -1,0 +1,51 @@
+LFA OTURUM ÖZETİ `peak` DONMUŞ — 20.30 — KANIT (2026-09-05, HAT ⑱)
+KAYNAK: 00-INDEKS 20.30 (⑰ lens 1 yan bulgusu) · fazlar/kanit/20-24-forge-sigsegv-2026-09-05.txt §B
+YÖNTEM: 2 lens (prod dağılım salt-okur · kod yazıcı/okuyucu tablosu + mühür sınırı) + çürütme → zarf + oturum sayacı + nöbet.
+
+═══ §A ÖLÇÜM — ALAN DOLU, ANLAMI YANLIŞ (EMİNİM) ═══════════════════════════════════════
+- Prod (salt-okur, 2669 satır / 77 install; 99999999: 2388 satır / 12 install): 12'nin HİÇBİRİ gerçek oyuncu değil — 6 simülatör ·
+  3 cihaz-debug · 1 geliştirme telefonu (F439BC0A: 1977/1977, ilk satırdan donuk) · 2 bayraksız. **Gerçek (sim0/dbg0) 51 install:
+  0 donuk**; gerçek maks peak 20.220 (AB40D35A 19.925 · 43C220D6 2.194 · 3E9C4BA5 2.111). 100k–99.9M kovası BOŞ → donma SIÇRAMA
+  (292→99999999 tek oturumda; 112→ ve 236→99999999 0 normal tap ile), tırmanma değil.
+- **77 install'ın 77'sinde `peak` zaman içinde HİÇ düşmüyor**; 0 tap / 3 sn oturum 2194 gönderiyor (43C220D6) → alan OTURUM
+  zirvesi değil, cihazın TÜM-ZAMAN rekoru.
+- Kod zinciri: `LFAPlayView.onAppear` `runningPeak = max(Int(rawCombo), UserDefaults "lfaPeakCombo")` (rekorla TOHUMLANIR;
+  `fa166a40` 07-24 Sensei Memory) → `onChange(rawCombo)` yalnız yükselir → `onDisappear` rekoru geri yazar, SONRA
+  `lfaSessionEnd(peakCombo: runningPeak)` → `FunnelTelemetry` `"peak": min(peak, 99_999_999)` (kırpma sabiti = GODLIKE
+  kademesinin son değeri; transcendent/absolute hepsi aynı sayıya çöker). Gönderilen değer ≡ diskteki rekor.
+- **99.999.999'un kaynağı: sunucu Redis `lfa:state:<uid>.combo`** (BigInt, tavan YOK, TTL yok; faz çarpanı additive, fire worker
+  tap'siz birikim): 117 state anahtarının 3'ünde combo ≥1e8 — Reader'ın ADMIN hesabı 51.376.207.599 · iki parola hesabı 181B / 644B.
+  Bu hesaplardan birine giren CİHAZ rekoru bir kez görüp `lfaPeakCombo`ya yazıyor; anahtar cihaz-global, çıkışta silinmiyor,
+  sıfırlama yolu yok → o cihazın sonraki her oturumu (misafir hesabı dahil) donuk. A53891BC: Google girişi + founder töreni →
+  sonraki oturumda 292→99999999 (Lens 1 zaman çizelgesi). Sentinel/probe seed/parse/sunucu-rekor adayları ÇÜRÜDÜ (yazar tam 2:
+  LFAPlayView + LFAOmegatsuResultHost chain-complete flush; `Int(String)` şişiremez; sunucuda peak alanı yok).
+- **Bugün MONEY-IN'e etki 0:** sunucuda `peak`i okuyan karne/rapor YOK (funnel.service · crash-karnesi · first-60s · karne.py: 0);
+  yanılttığı tek şey plan cümlesi. Risk: gerçek bir oyuncu 1e8'e ulaşınca aynı donma; ve iOS okuyucuları (PathLedger · Chronicle ·
+  Investiture · ZİRVEN çipi · RecordsLedger · surpass ritüeli ≥1e8'de ÖLÜ) o 12 cihazda 51B gösteriyor.
+- Yan: `taps` yalnız Normal tap sayar (dash/ulti/pasif sayılmaz) → "0 tap" = "0 normal tap". B0AC51BA'da birebir aynı iki satır
+  (tekrar-gönderim: kuyruk 429/5xx'te 30 s backoff yeniden dener, `lfaSessionEnd` dedupe anahtarı kullanmıyor — EMİN DEĞİLİM).
+
+═══ §B MÜHÜR HÜKMÜ ═══════════════════════════════════════════════════════════════════
+- "Oda gövdeleri bit-for-bit (`LFAPlayView`…)" = ANATOMİ dalının DOKUNULMAZ 12'si (`CryptoHighwayIOS-anatomi/HUKUM-DEFTERI.md:93`;
+  kapsam `:11` "yalnız bu dalda"). Ana iOS dalında LFAPlayView gövde mührü YOK; DOKUNULMAZ 1 = LFA MEKANİĞİ (combo/drop/tier/
+  sıralama/quantum/pasif, `scoreBN += 1n`), YASAK 1 = tap-zone gesture/animasyon. Emsal `79027b56` (08-06) aynı `onDisappear`a
+  `lfaSessionEnd` satırını "LFA-FREEZE korunur: olay yayınlamak mekaniği değiştirmez" gerekçesiyle koydu.
+- SKILL kararı: oturum zirvesi gövdeye dokunmadan elde EDİLEMEZ (runningPeak rekorla tohumlanır) → K2: 4 satır telemetri sayacı
+  (`sessionPeak`; `rawCombo/localCombo/ComboTier/drop/scoreBN`e yazmaz; `lfaPeakCombo` yazıcısı eklenmez, 2 kalır; Sensei
+  ritüeli/geri yazım bit-for-bit). Sıcak yol: `onChange(rawCombo)`ye mevcut satırla aynı sınıf TEK Int karşılaştırması eklenir
+  (ilan). Anatomi dalı miras alır (emsal: `79027b56` anatomi HEAD'inin atası).
+
+═══ §C İNEN ═══════════════════════════════════════════════════════════════════════════
+- `LFAPlayView`: `@State sessionPeak` · onAppear `sessionPeak = lastComboValue` (rekorla tohumlanmaz) · onChange(rawCombo)
+  `if v > sessionPeak { sessionPeak = v }` (mevcut `runningPeak` satırıyla aynı sınıf tek Int karşılaştırması; sıcak yol ilan) ·
+  onDisappear `lfaSessionEnd(sessionPeak: sessionPeak, record: runningPeak)`. `runningPeak` tohumlama/geri yazım/ritüel bit-for-bit;
+  `lfaPeakCombo` yazıcısı 2 kaldı; mekanik/tap-zone/oda dokunulmadı.
+- `FunnelTelemetry.lfaSessionEnd(sessionPeak:record:)`: `peak`=oturum · `rec`=rekor (kırpma YOK) · `tier`=ComboTier.forCombo(rec)
+  (0 idle … 10 absolute — kırpma yerine sınıflama, tavansız) · `v="2"`. Sunucu ui-log şeması `meta: z.record(z.any())` → ek alan geçer.
+- Nöbet `tools/numbers/lfa_oturum_zirvesi_guard.py`: tohumlama kaynağı · onChange · çağrı · kırpma yok · 4 zarf alanı · yazıcı == 2 ·
+  Sensei satırları yerinde. M0 ✅. MUTASYON: MP1 rekorla tohumlama 🔴 · MP2 kırpma geri 🔴 · MP3 çağrı rekoru gönderiyor 🔴 ·
+  MP4 üçüncü yazıcı 🔴 · MP5 onChange sayacı silindi 🔴 — 5/5.
+KAPILAR: Debug sim BUILD SUCCEEDED · strings_doctor bloklayıcı 0 · nöbet 146/146.
+CANLI: iOS `0491225d` push (rev-list 0) · 295 TestFlight'ta (VALID, yüklendi 21:22; pbxproj `87a2eb75`; 272 IN_REVIEW dokunulmadı) · 272 IN_REVIEW dokunulmadı.
+Deneyim kanıtı: 295+ ile ilk gerçek satırlar `v=2` taşır; `peak` oturum içinde 0'dan başlar, `rec` rekor; donuk 12 cihazda `rec`
+  51B+ görünür, `peak` gerçek olur. Sunucu tarafında okuyucu yok (karne yazılmadı — ölçüm ihtiyacı doğunca `v=2` süzgeciyle).

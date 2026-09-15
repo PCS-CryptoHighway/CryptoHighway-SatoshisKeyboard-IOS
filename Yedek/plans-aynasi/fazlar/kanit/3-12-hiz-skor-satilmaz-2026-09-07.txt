@@ -1,0 +1,96 @@
+3.12 — ABONELİK / PAKET COPY: HIZ VE SKOR SATILMAZ · KANIT
+===========================================================
+Tarih: 2026-09-07 · HAT (51) (T17 uyku yetkisi)
+KAYNAK `piksel-plani-2026-08-19.json` PK-doktrin-01 PK-doktrin-07 PK-dil-13 PK-dil-15
+İstek satırı: *"dürüstlük cümlesi hızlanma satmaz · vault dili çıkar ·
+ücretli pakete CLAIM fiili yazılmaz · MASTER↔Forge çift sözlük tekilleşir"*
+
+--- §A · ÖLÇÜM ÜÇ AŞAMADA DEĞİŞTİ (üçü de kayda geçer) --------------------
+
+**1 · Elle tarama.** Sözlükte üç vaat: `"Speed up your progression"`,
+`"Boost your score"`, `"Speed up your progress with a subscription…"`.
+Üçü de **ÖLÜ** (0 Swift atıfı) ⇒ oyuncu bunları HİÇ görmedi, yaşanmış ihlal
+DEĞİL. Yine de silindi: sözlükte duran bir vaat, birinin `AppLocale.t(...)`
+yazmasını bekleyen bir tuzaktır ve o an oyun yapısal olarak yapamadığı şeyi
+SATMIŞ olur.
+
+**2 · 🔴 NÖBET, ELLE TARAMAMIN KAÇIRDIĞINI İLK KOŞUDA BULDU.** Aynı vaatler
+SEMANTİK anahtarlar altında CANLIYDI:
+    `"subs.upgrade.title"` = "Speed up your progression" / "İlerlemeni hızlandır"
+    `"lfa.tut.moves.sub"`  = "Boost your score" / "Skorunu yükselt"
+Ben KENDİ-ANAHTARLI kopyaları (`"X" = "X";`) aramıştım — gerçek kullanımları
+kaçırmıştım. Bir taramanın bulguları tarayıcının SORDUĞU SORU kadar geniştir
+([[feedback_varlik_sorgusu_kordur]]).
+
+**3 · İki bulgunun YALNIZ BİRİ ihlaldi** (kullanım yerleri ölçüldü):
+  · `subs.upgrade.title` → Profil'deki abonelik yükseltme kartının **MANŞETİ**
+    = PARA yüzeyi. Manşet hızı satıyor, dürüstlük küçük puntoda altta kalıyor.
+    **GERÇEK BULGU.**
+  · `lfa.tut.moves.sub` → LFA **ÖĞRETİCİSİ**; oyun İÇİNDE kazanılan skoru
+    anlatır, satın alma vaadi DEĞİL ⇒ **nöbetimin YANLIŞ ALARMI.**
+
+--- §B · DOKUNULMAYAN (ve niye) -------------------------------------------
+
+`subs.upgrade.body` — dosyanın kendi notu onu **"oyunun DÜRÜSTLÜK cümlesi"**
+diye adlandırıyor: *"Every upgrade is reachable via gameplay alone — subs only
+accelerate the climb."* / *"Her yükseltmeye YALNIZCA oynayarak da ulaşılır."*
+Bu BELGELİ bir karardır ve ince bir gerekçeyle ezilmez
+([[feedback_karar_kaydi_once]]: plan bir HİPOTEZ, karar kaydı bir HÜKÜM).
+
+⚠ VE `Vault` DİLİNE DOKUNULMADI — gerekçesi ölçüldü ve yazılıyor: 2026-08-13'te
+(E-05) aynı cümle `InsufficientBalanceSheet`ten KALDIRILMIŞTI (*"bilgi değil
+BASKI aracı… Vault'un stoğu unvanla değişmiyor"*), ama o hükmün gerekçesi
+BAĞLAMA ÖZGÜYDÜ: *"ödeme butonunun ~40pt üstünde, oyuncunun parası YETMEDİĞİ
+anda"*. `PurchaseScreen`deki ikizi farklı bir bağlamda (oyuncu kendi isteğiyle
+mağazaya bakıyor) ve kendi gerekçesi yazılı (F2.1: tanınma dokunuşu, güç/değer/
+indirim iddiası yok). Ne Doctrine'de ne HUKUM-DEFTERI'nde genel bir yasak var.
+⇒ **İKİ BELGELİ KARAR ARASINDA GERÇEK BİR GERİLİM VAR ve bu bir SKILL kalemi
+olarak açık bırakıldı (3.13 doğdu).** Sabahın beşinde tek taraflı okumayla
+mühürlü bir karara dokunmak, bu defterin yasakladığı şeydir.
+
+--- §C · İNEN --------------------------------------------------------------
+
+· Üç ölü vaat dizesi SİLİNDİ (EN+TR, parite korundu).
+· `subs.upgrade.title` manşeti dürüstlük cümlesiyle UYUMLU hâle getirildi:
+    EN "What a tier grants" · TR "Kademe ne verir"
+  (Ne verildiğini SÖYLER, hız VAAT ETMEZ; gövde zaten tam gerçeği taşıyor.)
+  Yetki testi: copy ⇒ SKILL karar verir, **Reader'ın VETO hakkı saklıdır.**
+· `tools/numbers/hiz_skor_satilmaz_guard.py` — 5 kalıp · PARA yüzeyi kapsamı
+  (`subs.` `purchase.` `store.` `pass.` `vip.` `offer.` …) · İKİ vakum kapısı
+  (bilinen-kötü örnek yakalanıyor mu + okunan satır sayısı).
+  Başlığında DÜRÜST SINIR yazılı: *bu bir SÖZLÜKTÜR, anlam çözücü değil* —
+  yeni bir dille yazılmış aynı vaat buradan geçer; kalıp görülünce eklenir.
+
+--- §D · MUTASYON — 6/6 KIRMIZI -------------------------------------------
+
+  MP1 EN hız vaadi para yüzeyine geri konur      🔴
+  MP2 TR hız vaadi geri konur                    🔴
+  MP3 EN skor vaadi para yüzeyine sızar          🔴
+  MP4 TR skor vaadi para yüzeyine sızar          🔴
+  MP5' dedektör körleştirilir (kalıp listesi boş) 🔴 (vakum kapısı yanar)
+  MP6 kapsam körleştirilir (önek listesi boş)     🔴 (ikinci vakum kapısı)
+  ağaç yedekle birebir: True
+
+⚠ MP5 İLK TURDA YEŞİL KALDI VE SEBEP NÖBET DEĞİL **MUTASYONDU**:
+`YASAK_KALIPLAR = [] or [ … ]` yazmıştım; Python'da bu ifade listeyi
+BOŞALTMAZ, ikinci listeyi döndürür. Yani mutasyon uygulanmış GÖRÜNÜYOR ama
+İHLAL ÜRETMİYORDU ve nöbet haklı olarak sustu. Sıfırıncı soru soruldu
+(*mutasyon gerçekten bir ihlal yaratıyor mu?*), liste GERÇEKTEN boşaltıldı,
+çapa doğrulandı ve kırmızı yandı ([[feedback_mutasyon_yesil_kalirsa]]).
+
+--- §E · KAPILAR VE TESLİM ------------------------------------------------
+
+`strings_doctor --strict` 0 bloklayıcı (C1/C2/C6/C7 = 0) ·
+**157 nöbet yeşil** (diskte 157 = koşan 157) · `** ARCHIVE SUCCEEDED **` ·
+`Upload succeeded` · **build 308 App Store Connect'e yüklendi** ·
+iOS `c9b4dc01` + pbxproj `712e58d6` itildi · 272 IN_REVIEW dokunulmadı.
+
+--- §F · KALEMİN AÇIK KALAN YARISI ----------------------------------------
+
+İstek satırının dört maddesinden İKİSİ bu turda kapandı (hız vaadi · ölü
+dizeler). Kalan ikisi ölçüldü ve AYRI kalemlere ayrıldı, çünkü ikisi de
+belgeli kararlara dokunuyor:
+  · **vault dili** → 3.13 (iki belgeli karar arasında gerilim; SKILL)
+  · **ücretli pakete CLAIM fiili** ve **MASTER↔Forge çift sözlük** → 3.14
+    (ölçülmedi; `pass.claim.*` ailesi ÜCRETSİZ ray ödülü de olabilir —
+    "CLAIM ücretli pakete yazılmaz" iddiası önce ÖLÇÜLMELİ)

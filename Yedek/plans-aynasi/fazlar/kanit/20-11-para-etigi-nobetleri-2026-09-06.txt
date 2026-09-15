@@ -1,0 +1,102 @@
+20.11 — PARA ETİĞİ FORMÜL NÖBETLERİ · KANIT
+============================================
+Tarih: 2026-09-06 · HAT ㊴ (Reader: "ilerle")
+Ağırlık: 1 adayı (sessiz kayıp) · PARA ETİĞİ (ihlal edilemez maddeler)
+KAYNAK `piksel-plani` PK-ekonomi-20
+
+--- §A · KALEMİN ÜÇ ALT-İDDİASI DA BAYAT ÇIKTI -----------------------------
+
+Satır: *"para etiği formül nöbetleri — Forge %100 · P1X/Gold maliyet · Paragon
+taban erimesi"*, durum ÖLÇÜLMEDİ.
+
+ÖLÇÜM: üçü de `tests/refinement/forge-maliyet-ve-taban.test.ts` içinde ÇİVİLİ:
+  · Forge %100 → *"Standard (0-9) her zaman %100"*
+  · P1X/Gold maliyet → ölçek testleri (üç farklı n; lineerlik → sabit formül elenir)
+  · Paragon erimesi → uçurum (100→99), eğim TAM 0.0748, taban 25, PARAGON_MAX
+  · Ayrıca VAKUM bloğu: sentetik bozuk formülleri YAKALIYOR, boş tabloyu
+    "temiz" saymıyor.
+⇒ Kalemin yazdığı üç iş DE inmiş. (Bu, ㊲/㊳ ile birlikte üst üste dördüncü
+bayat satır — defterin kodun gerisinde kalabildiği ölçülmüş bir olgudur.)
+
+--- §B · O HÂLDE ASIL SORU: YEDİ YASADAN KAÇININ NÖBETİ VAR? --------------
+
+`CLAUDE.md` "para etiği ihlal edilemez" listesi tarandı ve her isabet
+SINIFLANDIRILDI (kelime taraması kanıt değildir):
+
+  1. P1X satılmaz            ✅ `tests/subscription/p1x-never-sold.test.ts`
+  2. loot box/gacha yok      ✅ `tests/purchase/loot-box-yasagi.test.ts`
+  3. Forge %100 garantili    ✅ `tests/refinement/forge-maliyet-ve-taban.test.ts`
+  4. sahte kıtlık yok        ✅ `tests/statistics/erken-kus-kitligi.test.ts` (㉟'te indi)
+  5. whale-avı yok           ⚠ KISMİ — `tme/the-standing.test.ts` *"TAVANLAR: balina
+                                ile yeni oyuncunun tavanı AYNI"* GERÇEK bir iddia;
+                                `faz1/offer-rail.test.ts` hitleri ise SEGMENT testi,
+                                yasa nöbeti DEĞİL (yanıltıcı eşleşme).
+  6. pay-to-win imkânsız     ⚠ KISMİ — `faz5/vip.test.ts` `describe('vip —
+                                guardrail: pay-to-win yok')` GERÇEK; `clash/motor.ts`
+                                hiti bir YORUM (kod değil).
+  7. skor satın alınamaz     🔴 **NÖBET YOK** — hiçbir test bu yasayı sınamıyordu.
+
+⇒ 7 yasanın 4'ü tam, 2'si kısmi (kapsamı dar), 1'i ÇIPLAKTI.
+
+--- §C · ÇIPLAK YASA: skor satın alınamaz ----------------------------------
+
+MEKANİZMA (kodun kendi yorumu, `lfa.redis.ts`):
+  *"Leaderboard skoru = Omegatsu fazında (3.7s) kullanıcının parmakla yaptığı
+   RAW tap sayısı. Combo/damage çarpanı YOK: Dash bir tap (combo +3 ama skor
+   +1). Excluded: Ultimate, Omegatsu, Passive."*
+Yani yasa BUGÜN yapısal olarak duruyor: `scoreBN += 1n` — tek artış, çarpansız.
+
+AMA HİÇBİR ŞEY ONU ÇİVİLEMİYORDU. `scoreBN += 1n` bir gün
+`scoreBN += modifiedComboBN` olsaydı sıralama SATIN ALINABİLİR hâle gelir ve
+**tek bir test bile kırılmazdı**. Bir yasanın kod tarafından tesadüfen
+sağlanması, o yasanın KORUNDUĞU anlamına gelmez.
+
+⚠ TESTİM İLK YAZIMDA BENİ YAKALADI — kayda geçer:
+"skor her tapta +1" varsaymıştım; avantajsız oyuncunun skoru **0** çıktı.
+Kod haklıydı, VARSAYIM yanlıştı: skor FAZA bağlı. Test gerçek kurala göre
+yeniden yazıldı ve kapsam da çivilendi (faz dışı vuruş skor üretmez).
+
+--- §D · İNEN NÖBET (kaynak kodu DEĞİŞMEDİ) -------------------------------
+
+`tests/lfa/skor-satin-alinamaz.test.ts` — GERÇEK Redis, davranışsal + yapısal.
+İki oyuncu, aynı sayıda vuruş:
+  · SADE   : fazda, hiçbir satın alınabilir avantaj yok
+  · ZENGİN : fazda, oyunun verebileceği HER avantaj açık (yüksek combo girdisi,
+             FIRE item + stack cap, Omegatsu pasifi, 730 gün streak,
+             PRISM_REFRACTOR L11010 faz çarpanı, OMEGATSU_MASTER ×50)
+
+İDDİALAR (6):
+  1. VAKUM — avantajlar GERÇEKTEN çalışıyor (ZENGİN'in combo'su büyük).
+     Bu olmadan "skor aynı" iddiası, avantajların hiç uygulanmadığı bir
+     dünyada da yeşil kalırdı.
+  2. Aynı vuruş sayısı → AYNI SKOR (avantajlar skoru kıpırdatmaz).
+  3. Skor = fazdaki vuruş sayısı (çiğ, çarpansız).
+  4. Faz DIŞI vuruş skor ÜRETMEZ — en zengin oyuncu bile.
+  5. Sıralamaya giden değer AYNI alandır (`updateRank(userId, finalState.score, …)`)
+     ⇒ ara katman çarpan sokamaz.
+  6. Kaynak metni: `scoreBN += …` TEK isabet ve o da `1n`.
+
+⚠ LFA MEKANİĞİ DEĞİŞMEDİ: hiçbir formül/eşik/tap yolu dokunulmadı (DONUK
+kuralı korundu). Bu tur YALNIZ nöbet ekledi.
+
+--- §E · KAPI -------------------------------------------------------------
+
+M0: 6/6 yeşil · `tests/lfa` tamamı **14 süit / 91 test** yeşil · tsc 0.
+
+MUTASYON — 4/4 KIRMIZI, yarıçapları farklı (izolasyon):
+  ME1 `scoreBN += modifiedComboBN` (skor SATIN ALINABİLİR olur) → 3/6 🔴
+  ME2 `scoreBN += hasFireItem ? 2n : 1n` (item avantajı skora girer) → 3/6 🔴
+  ME3 faz kapısı düşer (faz dışında da sayılır)                    → 1/6 🔴
+  ME4 soket sıralamaya ÇARPILMIŞ değer yollar                      → 1/6 🔴
+  Her mutasyondan önce `tsc`; sonra dosyalar YEDEKLE birebir doğrulandı.
+
+DEPLOY YAPILMADI — ve bu bilinçli: bu tur **kaynak kodunu değiştirmedi**,
+yalnız nöbet ekledi. Prod'a aynı `dist`i yeniden yollamak gereksiz bir
+yeniden başlatmadır. Nöbet bir sonraki gerçek deploy'un kapısında koşar.
+
+--- §F · AÇIK KALAN (dürüst sınır) ----------------------------------------
+· Yasa 5 (whale-avı) ve 6 (pay-to-win) nöbetleri KISMİ: biri TME tavanlarını,
+  diğeri VIP'i kapsıyor. Katalog GENELİNDE "hiçbir SKU güç satmaz" diyen bir
+  nöbet YOK. Ölçüldü, uydurulmadı — ayrı kalem olarak doğar.
+· `isOmegatsuActive` istemciden geliyor; bu turda ANTİ-HİLE sorusu SORULMADI
+  (kapsam: satın alınabilirlik, kimlik doğrulama değil). Ayrı kalem.

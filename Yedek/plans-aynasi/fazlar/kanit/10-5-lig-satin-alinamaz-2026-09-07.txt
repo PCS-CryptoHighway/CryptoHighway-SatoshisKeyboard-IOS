@@ -1,0 +1,80 @@
+10.5 — LİG KADEMESİ: KAZANILIR, SATIN ALINAMAZ · KANIT
+=======================================================
+Tarih: 2026-09-07 · HAT (53) (T17 uyku yetkisi)
+KAYNAK indeks 10.5 `lig kademesi (kazanılmış, satın alınamaz)` · ÖLÇÜLMEDİ
+
+--- §A · KALEM BAYAT (on üçüncü kez) — SİSTEM ZATEN VAR -------------------
+
+İndeks satırı bir YAPILACAK gibi duruyordu. Ölçüm:
+  `TmeState.league Int @default(1)` · `peakLeague` · `leagueSlipping`
+  `@@index([league, mindScore])` · `mindleague` sıralama tahtası (iOS
+  `LeaderBoardFilterModel.mindLeague` → sunucu `case 'mindleague'`)
+  `MIND_LEAGUES` merdiveni + `resolveLeague(score)` + `leagueByIndex`
+⇒ Lig sistemi CANLI. *"lig kademesi"* bir eksik değil, inmiş bir hat.
+
+--- §B · ETİK İDDİA BUGÜN DOĞRU — VE ÖLÇÜLDÜ -----------------------------
+
+*"kazanılmış, satın alınamaz"* iddiası **bugün geçerli**:
+
+ 1. `league` YAZIMI TEK YERDE: `tme.service.ts`. Tüm `src/`te "league" jetonu
+    yalnız DÖRT dosyada geçiyor ve üçü OKUR (`feature-flag.service` ·
+    `leaderboard.types` · `leaderboard.service`).
+ 2. Kalıcı yazım: `"league" = GREATEST("league", ${lg}::int)` ve `lg` şuradan
+    gelir: `const lg = resolveLeague(score);` ⇒ **KAZANILAN puandan TÜRER**,
+    dışarıdan verilemez.
+ 3. Monotonik: `GREATEST` ile kazanılan lig geri ALINMAZ (`leagueSlipping`
+    ayrı bir GÖSTERGE, kademeyi düşürmez).
+ 4. Satın alma · abonelik · mağaza · VIP · sezon · ödül · pazar yollarının
+    HİÇBİRİ `league`e yazmıyor.
+ 5. `mindleague` tahtasının ÖDÜLÜ YOK (iOS'un kendi notu: *"`streak` ·
+    `mindleague` tahtalarının ödülü YOK"*) ⇒ lig bir para kanalı değil.
+
+--- §C · GERÇEK AÇIK: İDDİA DOĞRUYDU AMA KORUNMUYORDU --------------------
+
+Hiçbir kapı bunu garanti etmiyordu. Yarın bir "VIP kademe hediyesi" ya da bir
+paket `league`e yazsa hiçbir şey kırmızı yanmaz ve oyunun en sert vaadi —
+*zorluk satılamaz, kazanılan kazanılmıştır* ([[user_zorluk_gece_bekcisi]]) —
+sessizce çürürdü. Bu ㊼'nin (coin kapsamı) aynı sınıfı: **kod bugün temiz,
+kural yarın için yok.**
+
+İNEN: `tests/tme/lig-satin-alinamaz.test.ts` — 4 iddia
+  · VAKUM (merdiven gerçekten var ve puandan türeyebiliyor)
+  · lig YALNIZCA puandan türer (her basamak + monotonluk)
+  · PARA YOLLARI `league`e YAZAMAZ (7 dizin özyinelemeli taranır; vakum:
+    en az 20 dosya okunmalı)
+  · yazım TEK yerde ve MONOTONİK (`GREATEST` ×2 + `lg` bağı)
+⚠ NE YASAK DEĞİL yazılı: ligi OKUMAK serbesttir (tahta/rozet/vitrin); yasak
+olan PARA yollarının YAZMASIDIR.
+
+--- §D · MUTASYON — 5/5 KIRMIZI (iki tur) --------------------------------
+
+İlk batarya 3/5 ve İKİ sorun da kayda geçer:
+
+  MLG1 🔴 **ÇAPA BULUNAMADI** — mutasyonum `export const grantMonthlyStipend`
+       arıyordu, gerçek imza `export async function …`. Uygulanmamış bir
+       mutasyon bir kanıt DEĞİLDİR; çapa düzeltildi.
+  MLG4 🟢 **YEŞİL KALDI** — `const lg = resolveLeague(score)` yerine
+       `const lg = 3;` koyan mutasyon nöbeti kırmadı. Sebep yine
+       *bir jeton, üç geçiş*: kuralım *"dosyada `resolveLeague(score)` geçiyor
+       mu"* diye soruyordu ve o çağrı dosyada **ÜÇ** yerde var. Kural BAĞA
+       çekildi: UPDATE'e giren değişkenin TANIMI türetmeli
+       (`const\s+lg\s*=\s*resolveLeague\(score\)\s*;`).
+
+SON BATARYA:
+  MLG1 para yolu (VIP) lige yazar            🔴
+  MLG2 lig monotonikliği kalkar              🔴
+  MLG3 peakLeague monotonikliği kalkar       🔴
+  MLG4 lig puandan türemez (sabit verilir)   🔴
+  MLG5 merdiven tek basamağa düşer           🔴 (vakum kapısı)
+  ağaç yedekle birebir: True
+
+--- §E · KAPILAR ----------------------------------------------------------
+
+`tsc --noEmit` 0 · `tests/tme` **13 süit / 157 test** yeşil.
+KOD DEĞİŞMEDİ — yalnız nöbet eklendi ⇒ **DEPLOY YOK**.
+
+--- §F · AÇIK KALAN -------------------------------------------------------
+
+Nöbet YEDİ para dizinini tarıyor; sekizinci bir dizin doğarsa listeye
+eklenmelidir (liste dosyada yazılı ve gerekçesi belirtildi). Bu, sözlük
+tabanlı her nöbetin bilinen sınırıdır ve gizlenmedi.

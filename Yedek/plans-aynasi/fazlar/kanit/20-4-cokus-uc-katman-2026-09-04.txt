@@ -1,0 +1,150 @@
+F20.4 — P0-3 ÇÖKÜŞ ÜÇ KATMAN ("crash-free altyapısı sıfır") · KANIT · 2026-09-04 (14:4x–15:3x)
+Reader: "ilerle" (HAT ⑦). Kaynak: Doctrine/ILK_OTURUM_CITA.md (iOS, 79027b56 08-06) P0-3 + çıta satır 4/5.
+Prod'a YAZILMADI (yalnız salt-okur sorgular + deploy sonrası salt-okur script koşusu).
+
+════════════════════════════════════════════════════════════════════
+A · İDDİA → GERÇEK
+════════════════════════════════════════════════════════════════════
+İddia (doktrin 08-06 / indeks)                    | Bugün (kodda okundu)                                                          | Hüküm
+--------------------------------------------------|--------------------------------------------------------------------------------|------
+"crash-free altyapısı SIFIR / grep 0 eşleşme"     | (a) temiz-kapanış bayrağı: FunnelTelemetry.swift beginSession :350-381         | BAYAT
+                                                  |     (`chw.funnel.sessionOpen`; didBecomeActive true / didEnterBackground +     | (08-06'da
+                                                  |     willTerminate false; sonraki açılışta duruyorsa `unclean_shutdown`         | doğruydu,
+                                                  |     {stage, prev_build}) — doktrinle AYNI commit 79027b56                      | aynı gün
+                                                  | (b) NSSetUncaughtExceptionHandler: installCrashHandlers :400-406 →             | indi)
+                                                  |     `uncaught_exception` (ad kapalı sözlükten, sinyal handler'ı BİLEREK yok)   |
+                                                  | (c) MetricKit: CrashDiagnostics.swift (55606576 08-16) MXMetricManager         |
+                                                  |     abonesi → `crash_diagnostic{kind:crash|hang, sig, exc, code, why, ms}`;    |
+                                                  |     stack/serbest metin gönderilmez; AppDelegate:47-55 kabloluyor              |
+"Oran hesaplanamaz"                               | 09-04'e kadar DOĞRU: sayı elle SQL'le çıktı; okuma aleti yoktu →               | KAPANDI
+                                                  |   crash-karnesi.service.ts + scripts/crash-karnesi.ts (bu tur)                |
+Sunucu kabulü                                     | /logs/error token istemez; ui-log.schema `meta: z.record(z.any())` — olay adı  | DOĞRU
+                                                  |   sözlüğü YOK ⇒ hiçbir olay reddedilmiyor; uiLogBodyGuard (PK-güvenlik-07);    |
+                                                  |   UiErrorLog(message='funnel <olay>', meta=zarf+props), indeks [message,createdAt] |
+
+════════════════════════════════════════════════════════════════════
+B · PROD — SALT-OKUR (08-16 → 09-04; 20-4-prod-olcum/kirilim/gercek.json)
+════════════════════════════════════════════════════════════════════
+UiErrorLog toplam 20.350 satır. Karne olayları (08-16'dan beri):
+  app_launch 1237 · unclean_shutdown 910 · crash_diagnostic 34 (ilk 08-18) · reached_game 1092
+  memory_warning 0 (TÜM ZAMAN) · uncaught_exception 0 (TÜM ZAMAN)
+Son 7 gün: app_launch 791 · unclean 613 · crash_diagnostic 16.
+
+HAM OKUMA YANILTIR (K1): 910/1237 = "%74 ölüm". Kırılım (meta.dbg / meta.sim):
+  sim=1 dbg=1 (simülatör; XCUITest/sim-probe koşuları — her açılış öldürülür): build 272 → 547 açılış / 537 kirli; 263 → 45/44; 257 → 46/46; 248 → 74/72 …
+  dbg=1 sim=0 (geliştirme telefonu; device-deploy.sh zorla kapatır): 248 → 21/10, 272 → 23/0, 253 → 11/3 …
+  dbg alanı YOK (246 ve öncesi build'ler): 111 satır → "bilinmiyor"
+  ▶ GERÇEK CİHAZ (dbg=0 sim=0): ≈264 açılış · 43 kirli ⇒ temiz-kapanış ≈ %84 (çıta %99.5 — ALTINDA ama %26 değil)
+    build 272: 117 açılış / 36 kirli · 281: 15/0 · 279: 7/0 · 280: 4/0 · 254: 21/4 · 253: 12/2 · 252: 3/1 · diğerleri 0 kirli
+Gerçek cihaz yoğunluğu (install_id 8 kr):
+  A53891BC  96 açılış / 36 kirli (%37) · build 272 · iOS 26.6.1 · son sahne perf_sample ×24, app_launch ×9 (HUD açık bir cihaz)
+  F439BC0A  90 / 6 (%7) · build 281 · iOS 26.6.1
+  ~70 cihaz 1-2 açılış, 0 kirli (C240CEC6 1/1)
+Kirli kapanışın son sahnesi (gerçek): perf_sample 27 · app_launch 9 · lfa_session_end 2 · lfa_session_start 1 · reached_game 1 · auth_step 1 · ceremony_shown 1 · unknown 1
+MetricKit tanıları (34): 13 crash — HEPSİ sig 5 / exc 6 / code 1 / why none (= EXC_BREAKPOINT/SIGTRAP: Swift runtime trap — force-unwrap / index / precondition) ve HEPSİ F439BC0A'dan (08-18, 20, 21×2, 22, 23, 25×2, 27×3, 31, 09-03; `t` 0-4 sn = sonraki açılışta teslim) · 21 hang (259 ×5, 253 ×4, 281 ×4, 255 ×2, 280/282/251/270/271/279 ×1; 1.0-3.1 sn).
+  ⚠ 13 crash satırının `build`'i "1.2" — KUSUR (aşağıda C). Hang satırları zarfın build'ini taşıyor.
+OOM: gerçek cihazda 43 kirli kapanışa karşı memory_warning 0 (tüm zaman, tüm ortam) → hipotez bu veriyle doğrulanamaz;
+  delegate yolunun çalıştığı da kanıtlanmadı (sim'de "Simulate Memory Warning" ile ölçülmeli) → 20.18.
+
+════════════════════════════════════════════════════════════════════
+C · KUSUR + DÜZELTME (iOS, canlı dal feat/simulated-framing-compliance)
+════════════════════════════════════════════════════════════════════
+CrashDiagnostics.emit :99-102 `props["build"] = crash.applicationVersion` (= pazarlama sürümü "1.2"); FunnelTelemetry.emit :507-512
+props'u zarfın üstüne yazar (`meta[safeKey] = safeValue`) ⇒ zarfın gerçek build'i ("281") EZİLDİ; "hangi build çöktü" (satırın
+kendi gerekçesi) cevaplanamadı. Düzeltme 3d881a47: `props["build"] = metaData.applicationBuildVersion` (CFBundleVersion),
+`props["ver"] = applicationVersion` (bilgi kaybolmaz; acceptToken kapısından geçer: ≤32, [A-Za-z0-9._:-]).
+Nöbet tools/numbers/cokus_build_guard.py (nobetler.sh mekanik keşfi `sys.exit(main())`): M0 ✅ "1 atama, applicationBuildVersion".
+Mutasyon MI1 (satır eski hâline `applicationVersion`): ❌ 2 ihlal, GUARD_EXIT=1; geri alındı — dosya yedekle aynı.
+Derleme: xcodebuild Debug sim (chw-canli) ** BUILD SUCCEEDED ** (ios-build-204.log). TestFlight'a SONRAKİ düz build'le gider (283 taşımaz).
+
+════════════════════════════════════════════════════════════════════
+D · ALET (sunucu, asc-gonderim-kapisi)
+════════════════════════════════════════════════════════════════════
+src/features/analytics/crash-karnesi.service.ts — saf `karneyiHesapla(satirlar, since)` + yükleyici `crashKarnesi(days)`; kurallar
+  K1 ortam (sim=1→simülatör · dbg=1→geliştirme · 0/0→gerçek · yok→bilinmiyor; manşet YALNIZ gerçek) · K2 payda 0 ⇒ null "PAYDA YOK"
+  · K3 crash build'i '.' içeriyorsa `verKirliCokus` (build tablosuna girmez) · K4 sahne/cihaz yalnız gerçek, kimlik 8 kr, ilk 5
+  · K5 boş = ARIZA. Kirli kapanış `prev_build`e yazılır (önceki oturumun build'i).
+scripts/crash-karnesi.ts — salt-okur; `DAYS=7 npx tsx scripts/crash-karnesi.ts`; toplamSatir 0 ⇒ exit 1.
+tests/analytics/crash-karnesi.test.ts — 12 test (10 saf + 2 DB): M0 `Tests: 12 passed, 12 total` (jest-204-m0.txt); tsc --noEmit 0.
+Boş lokal DB'de script: "ARIZA: … (bu bir '0 çöküş' değildir)" SCRIPT_EXIT=1 (K5 kanıtı).
+Mutasyonlar (mut-204.sh; checkpoint 86b4fea sonrası; her biri geri alındı, `git diff --stat` boş):
+  M1 ortamOf dbg=1→gerçek: ✕ 2 (K1 iki test) · 10 yeşil
+  M2 temizOran payda 0→1:  ✕ 3 (K2 iki test + K5 boş tablo) · 9 yeşil
+  M3 buildBilinmiyor→false: ✕ 2 (K3 iki test) · 10 yeşil
+
+════════════════════════════════════════════════════════════════════
+E · PROD KARNE KOŞUSU (deploy sonrası, salt-okur)
+════════════════════════════════════════════════════════════════════
+deploy.sh 15:5x: Mac build + rsync + sunucu pull 3cca568..86b4fea (scripts/crash-karnesi.ts indi) · /health ok (db ok · redis · 2 worker alive · storefront clean) · DEPLOY_EXIT=0
+Sunucuda salt-okur: `set -a; . ./.env; set +a; DAYS=20 npx tsx scripts/crash-karnesi.ts` → KARNE_EXIT=0. SQL (B) ile birebir: gerçek 264/43=%83.7 · çöküş 12 gerçek + 1 geliştirme = 13 · donma 21 · verKirliCokus 13 · A53891BC 36/43 · perf_sample 27.
+--- çıktı (20-4-prod-karne.txt) ---
+karne
+ÇÖKÜŞ KARNESİ — son 20 gün (2026-08-15T11:59:11.619Z → şimdi) · okunan satır 2207
+
+ORTAM        açılış  kirli   temiz-kapanış  çöküş  donma  bellek-uyarısı  istisna
+gercek          264     43           %83.7     12     21               0        0
+gelistirme       67     14           %79.1      1      0               0        0
+simulator       834    814            %2.4      0      0               0        0
+bilinmiyor       91     46           %49.5      0      0               0        0
+
+MANŞET (yalnız gerçek cihaz): temiz-kapanış %83.7 · çöküş 12 · donma 21 · cihaz 76
+
+BUILD (gerçek)   açılış  kirli  temiz-kapanış  çöküş  donma
+248                   4      0         %100.0      0      0
+249                  16      0         %100.0      0      0
+250                   8      0         %100.0      0      0
+251                   5      0         %100.0      0      1
+252                   3      1          %66.7      0      0
+253                  12      2          %83.3      0      4
+254                  21      4          %81.0      0      0
+255                   4      0         %100.0      0      2
+257                   5      0         %100.0      0      0
+259                   6      0         %100.0      0      5
+263                   3      0         %100.0      0      0
+264                   5      0         %100.0      0      0
+265                   2      0         %100.0      0      0
+266                   8      0         %100.0      0      0
+269                   4      0         %100.0      0      0
+270                   3      0         %100.0      0      1
+271                   5      0         %100.0      0      1
+272                 117     36          %69.2      0      0
+273                   3      0         %100.0      0      0
+275                   3      0         %100.0      0      0
+279                   7      0         %100.0      0      1
+280                   4      0         %100.0      0      1
+281                  15      0         %100.0      0      4
+282                   1      0         %100.0      0      1
+
+KİRLİ KAPANIŞIN SON SAHNESİ (gerçek):
+  perf_sample              27
+  app_launch               9
+  lfa_session_end          2
+  lfa_session_start        1
+  unknown                  1
+  reached_game             1
+  auth_step                1
+  ceremony_shown           1
+
+CİHAZ YOĞUNLUĞU (gerçek, ilk 5, kimlik 8 karakter):
+  A53891BC  açılış 96  kirli 36
+  F439BC0A  açılış 90  kirli 6
+  C240CEC6  açılış 1  kirli 1
+  84EC8F46  açılış 2  kirli 0
+  43C220D6  açılış 2  kirli 0
+
+build'i bilinmeyen çöküş (pazarlama sürümü): 13
+UYARILAR:
+  ⚠ 13 çöküş satırının build'i pazarlama sürümü ("1.2" gibi) — hangi build çöktü bilinmiyor; iOS CrashDiagnostics düzeltmesi canlıya inene dek sürer
+  ⚠ gerçek cihazda kirli kapanış var ama bellek uyarısı 0 — OOM hipotezi bu veriyle doğrulanamaz (delegate yolu ayrıca kanıtlanmalı)
+  ⚠ kirli kapanışların yarıdan fazlası tek cihazda (A53891BC: 36/43) — kohort değil, cihaz teşhisi
+KARNE_EXIT=0
+--- /çıktı ---
+
+════════════════════════════════════════════════════════════════════
+F · DOĞAN ALT-FAZLAR
+════════════════════════════════════════════════════════════════════
+20.17 F439BC0A'daki 13 Swift-trap çöküşünün YERİ bilinmiyor (stack bilerek gönderilmiyor). Seçenekler: (a) MetricKit üst-çerçeve
+  özeti — yalnız KENDİ binary'mizin adı + offset, en fazla 3 kare (PII değil; OtherDiagnosticData beyanı kapsar) — ÖLÇÜM kararı, kod;
+  (b) ASC → TestFlight Crashes (READER-EL: hesap). Önce (a) ölçülür.
+20.18 A53891BC'de %37 kirli kapanış (perf_sample sahnesinde, HUD açık, build 272): teşhis — son perf_sample'ın mem_free'si, memory_warning
+  delegate yolu sim kanıtı (Simulate Memory Warning → satır düşüyor mu), watchdog/hang eşleşmesi (o cihazdan 0 tanı: MetricKit izni?).

@@ -1,0 +1,101 @@
+20.16 — BİLDİRİM OYUNCUYA YÖNÜN TERSİNİ SÖYLÜYORDU · KANIT
+==========================================================
+Tarih: 2026-09-06 · HAT ㊱ (Reader: "ilerle")
+Ağırlık: 2 (iddia doğruluğu) · 4 (bağ — oyuncunun okuduğu tek metin)
+Kalem doğuşu: F20.1 keşfi (2026-09-04) — "Emir doldu bildirimi donuk kelime basıyor".
+
+--- §A · KODDA MÜHÜRLÜ BİR GEREKÇE VARDI, ÖNCE O OKUNDU --------------------
+
+`sanitize-side.ts` `legacyWireSideTitle`in başlığı şunu diyordu:
+  "Bildirim/copy için Title-case kelime. LEGACY tabloya bağlıdır (ATTACK →
+   'Long') — çünkü bildirim metni, sahadaki uygulamanın pozisyon kartında
+   gösterdiği kelimeyle tutarlı olmak zorunda. … tek başına değiştirilirse
+   bildirim ile kart birbirini yalanlar."
+
+Kalem 20.16 ise TAM TERSİNİ iddia ediyordu. İkisi aynı anda doğru olamaz ⇒
+mühre dokunmadan ÖNCE sahadaki kart ölçüldü ([[feedback_karar_kaydi_once]]).
+
+--- §B · ÖLÇÜM: MÜHRÜN ÖN KOŞULU 2026-04-28'DE DEĞİŞMİŞ -------------------
+
+iOS `CryptoHighway/Components/Common/SideFormatter.swift`
+(git: eklenme `055ce1d2`, **2026-04-28**) — dosyanın kendi kuralı:
+   1. `direction` alanı VARSA yön odur.
+   2. YOKSA donuk `side`tan türetilir — ve o çözümde:
+        `legacySideIsShort`: "ATTACK" **ve "LONG"** → SHORT
+⇒ Sahadaki uygulama, `side: "LONG"` gelen bir satırın kartına **"Short"** yazar.
+
+Sunucu ise aynı emir için bildirimde **"Long"** yazıyordu.
+⇒ **Kart "Short", bildirim "Long" — aynı emir, ZIT kelime.**
+Mührün korumak istediği tutarlılığı, mührün kendisi bozuyordu. Mühür kendi
+koşuluyla açıldı (㉙ ile aynı desen); yazılan gerekçe kaldırılmadı, DAMGALANDI.
+
+Sahadaki her yapı bu tarihten SONRA: TestFlight 272+ (2026-08-28'den itibaren),
+App Store yayını yok ⇒ SideFormatter'sız bir istemcinin sahada olma ihtimali yok.
+
+--- §C · İKİZ: KALEM BİR YER SÖYLÜYORDU, İKİ YER VARDI ---------------------
+
+Bütün `{{side}}` yuvalı şablonlar ve gerçek göndericileri tarandı:
+
+  · `trade_order_filled`    (deployment.worker)  → `legacyWireSideTitle(ord.side)`
+                                                   ⇒ ATTACK için "Long"
+  · `trade_position_opened` (deployment.service) → `remapSideForClient(...).side`
+                                                   ⇒ **HAM TEL kelimesi "LONG"**
+       ⚠ Bu İKİNCİSİ kalemde HİÇ GEÇMİYORDU ([[feedback_ikiz_ekran]]).
+
+DOKUNULMAYANLAR (ölçülerek dışlandı):
+  · `trade_tp_hit` · `trade_sl_hit` · `trade_position_closed` → `{{side}}` YOK.
+  · `marketplace_*` → `MarketDeploymentSide` = **BUY/SELL**, bambaşka bir
+    sözlük ve DOĞRU basıyor. "Aynı ada sahip alan" diye düzeltilmedi.
+
+--- §D · CANLI BÜYÜKLÜK (prod `NotificationDelivery`, salt-okur) -----------
+
+    trade_position_opened teslim = **35**   (26 en-US "Position opened" + 9 tr-TR)
+    trade_order_filled    teslim =  **1**
+    ⇒ ters kelime **36 kez** gerçekten oyuncuya gitti.
+
+Örnek (bugün 17:32 ve 17:33): *"Your BTCUSD **SHORT** position is open."*
+— o pozisyon REINFORCE (gerçek yön LONG) ve uygulamanın kartı "Long" diyordu.
+
+⇒ Bu bir "ileride olabilir" kalemi DEĞİL; **olmuş, sayılmış** bir bağ kusuru.
+Para hep doğruydu (matematik `side` alanından değil DB enum'undan okunur);
+yanlış olan, oyuncunun tek okuduğu şeydi.
+
+--- §E · İNEN -------------------------------------------------------------
+
+1 · `directionTitle(side)` — Title-case DOĞRU kelime. `directionOf` üzerinden,
+    yani `DB_TO_DIRECTION`ın (matematiğin türevi) doğrudan sonucu.
+    **İKİNCİ BİR EŞLEME TABLOSU YAZILMADI** ve bu nöbetle çivilendi.
+2 · Her iki gönderici de onu kullanır.
+3 · Çözülemeyen yönde UYDURMA kelime basılmaz; `logger.error
+    ('notification.unresolved_direction', …)` ile SESSİZ de düşmez.
+4 · `legacyWireSideTitle` SÖKÜLDÜ — kalsaydı adı "legacy…Title" olan, dolu bir
+    silah olarak dururdu.
+
+⚠ SINIR: **TEL ALANI (`side`) DONUK KALIR.** Açılan mühür yalnız COPY'dir.
+`wireSide` ve `side.no-broken-window`daki 5 sınır çivisi yerinde; onları
+değiştirmek sahadaki her kurulumda uPNL işaretini ters çevirirdi.
+
+--- §F · KAPI -------------------------------------------------------------
+
+Yeni `tests/side/side.bildirim-kelimesi.test.ts` — davranış + yapısal.
+En keskin iddia: **"kelime TEL ALANIYLA ÇELİŞİR ve bu DOĞRUDUR"** (ikisi
+aynı olursa kusur geri gelmiş demektir).
+İki eski çivi (`side.dictionary`, `side.no-broken-window`) GEREKÇESİYLE
+güncellendi — "kırık pencere" yasası tel alanını korur, copy'yi değil.
+
+M0: `tests/side` **8 süit / 164 test** yeşil · tsc 0.
+MUTASYON — 5/5 KIRMIZI, yarıçapları farklı (izolasyon):
+    MW1 kelime yine legacy tablodan gelir (kusurun kendisi)  → 4/164 🔴
+    MW2 worker kendi eşlemesini yazar (tek kaynak delinir)   → 1/164 🔴
+    MW3 İKİZ geri gelir: ham TEL kelimesi basılır            → 1/164 🔴
+    MW4 çözülemeyen yön sessiz düşer (log sökülür)           → 1/164 🔴
+    MW5 ikinci eşleme tablosu doğar (davranış doğru, kural delik) → 1/164 🔴
+    Her mutasyondan önce `tsc`; sonra dosyalar YEDEKLE birebir doğrulandı.
+
+DEPLOY: kapı **3215 geçen / 11 kırmızı (taban 11)** · DEPLOY OK · sunucu `9f77880`.
+iOS'ta değişiklik YOK (metin sunucuda üretiliyor) ⇒ TestFlight build gerekmedi.
+
+--- §G · DOĞRULAMA SİNYALİ (ileriye) ---------------------------------------
+Bir sonraki gerçek pozisyon açılışında bildirim gövdesi kartla AYNI kelimeyi
+taşımalı. Geçmiş 36 teslim DÜZELTİLMEDİ — gönderilmiş bildirim geri alınmaz ve
+tarih yeniden yazılmaz; kanıt olarak burada duruyor.

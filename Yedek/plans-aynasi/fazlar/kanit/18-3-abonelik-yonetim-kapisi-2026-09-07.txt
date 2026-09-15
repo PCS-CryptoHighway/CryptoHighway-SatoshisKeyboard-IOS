@@ -1,0 +1,84 @@
+18.3 — ABONELİK İPTAL/YÖNETİM AKIŞI · KANIT
+============================================
+Tarih: 2026-09-07 · HAT ㊿ (T17 uyku yetkisi)
+KAYNAK indeks 18.3 `abonelik iptal akışı` · ÖLÇÜLMEDİ
+Seçim gerekçesi: Apple 3.1.2 yüzeyi, inceleme AÇIKKEN (ağırlık 3).
+
+--- §A · KAPI VAR — AMA HİÇBİR ŞEY ONU KORUMUYORDU ------------------------
+
+Yüzey: Profil → abonelik kartı → **"Aboneliği Yönet"** düğmesi →
+`https://apps.apple.com/account/subscriptions` (iptal · plan değişimi ·
+geri yükleme). Dize anahtarı `subs.manage` EN+TR mevcut.
+
+⇒ *"iptal akışı yok"* iddiası BAYAT (on ikinci kez).
+
+⚠ AMA NÖBET YOKTU: düğme silinse, dize anahtarı değişse ya da URL bozulsa
+hiçbir kapı kırmızı yanmazdı — kusur ancak App Store incelemesinde görülürdü.
+(`iptal_olcum_guard.py` mevcut ama kapsamı BAŞKA: satın alma sırasında
+`.userCancelled` telemetrisi. Adı benziyor, koruduğu şey ayrı.)
+
+--- §B · İKİ SESSİZLİK (ölçülüp kapatıldı) --------------------------------
+
+1 · **AÇILIŞ SONUCU OKUNMUYORDU.** `UIApplication.shared.open(url)` çıplak
+    çağrılıyordu. Açılış düşerse oyuncu dokunur ve **hiçbir şey olmaz** —
+    üstelik tam da İPTAL yolunda. "Sessizce hiçbir şey olmadı" bir davranış
+    değil bir ARIZADIR ve her düşüş dalı AYRI sayılmalıdır
+    ([[feedback_nonfatal_sayilmali]]).
+
+2 · **DOKUNUŞ HİÇBİR YERE YAZILMIYORDU.** `manage_subscription_tap` diye bir
+    olay yoktu ⇒ *"kimse iptale kalkmadı"* ile *"herkes kalktı ve gitti"*
+    AYNI ŞEKLE sahipti. Bu bir CHURN sinyalidir ve MONEY IN denkleminin
+    "Tekrar" terimine doğrudan bakar.
+
+⚠ KARANLIK DESEN YASAĞI (yazılı): ölçüm iptali ZORLAŞTIRMAK için değil
+SEBEBİNİ sorabilmek içindir. Onay penceresi / "emin misin" adımı /
+geciktirme EKLENMEDİ; ölçüm dokunuşun ARDINDAN gelir.
+
+--- §C · İNEN --------------------------------------------------------------
+
+· `FunnelTelemetry.manageSubscriptionTap` (`manage_subscription_tap`),
+  props `opened` — "tıkladı ama açılmadı" AYRI bir arıza olarak sayılır.
+· `openSubscriptionManagement()` artık `open`in completion'ını okur; URL
+  kurulamazsa da sessiz kalmaz (iki ayrı dal, iki ayrı kayıt).
+· `tools/numbers/abonelik_yonetim_kapisi_guard.py` — 5 kural:
+  düğme ÇAĞRISI · Apple adresi birebir · açılış sonucu okunur ·
+  iki dallı telemetri + `opened` ayrımı · EN/TR dizeler.
+
+--- §D · MUTASYON — VE İKİ KURALIM AYNI SINIFTAN SÜSTÜ --------------------
+
+İlk batarya **4/6**. İkisi de ㊺'de adı konan sınıftan: *bir jeton, iki geçiş.*
+
+  MA1 (düğme ÇAĞRISI silinir) 🟢 kaldı — çünkü kuralım *"dosyada
+      `openSubscriptionManagement()` geçiyor mu"* diye soruyordu ve aynı metin
+      **FONKSİYON TANIMINDA** hâlâ duruyordu. ⇒ Kural ROLE çekildi: `func`
+      içermeyen bir satırda ÇAĞRI olmalı.
+  MA4 (telemetri sökülür) 🟢 kaldı — olay **İKİ dalda** yazılıyor (URL
+      kurulamadı · açılış sonucu); birini söken mutasyon öteki jetonu ayakta
+      buldu. ⇒ Kural SAYIYA çekildi: iki dal da şart (`< 2` → kırmızı), çünkü
+      iki dal iki AYRI arızayı sayar.
+
+SON BATARYA — **6/6 KIRMIZI**:
+  MA1 düğme çağrısı silinir            🔴
+  MA2 Apple adresi bozulur             🔴
+  MA3 açılış sonucu yine yok sayılır   🔴
+  MA4 telemetri bir daldan sökülür     🔴
+  MA5 dize anahtarı bir dilden düşer   🔴
+  MA6 olay tanımı kalkar               🔴
+  ağaç yedekle birebir: True
+
+--- §E · KAPILAR VE TESLİM ------------------------------------------------
+
+`strings_doctor --strict` 0 bloklayıcı ·
+**156 nöbet yeşil** (diskte keşfedilen 156 = koşan 156 — vakum yok; yeni
+nöbet keşfedildi ve koştu) · `** ARCHIVE SUCCEEDED **` ·
+`Upload succeeded` · **build 307 App Store Connect'e yüklendi** (T16).
+iOS `3904301a` + pbxproj `26dbd15c` push (rev-list 0).
+272 IN_REVIEW'a DOKUNULMADI.
+
+--- §F · SINIR (dürüstçe) -------------------------------------------------
+
+Bu tur ölçümü İNDİRDİ, ölçüm SONUCUNU değil: `manage_subscription_tap` ilk
+gerçek dokunuşta doğacak. Bugün prod'da 0 satır var ve olmalı da — kalem
+"oyuncular iptale gidiyor mu" sorusunu CEVAPLAMAZ, cevaplanabilir HÂLE getirir.
+Android tarafında karşılığı (Play abonelik sayfası) YOK; RN yayına çıkarken
+aynı kapı oraya da gerekir → **18.16** olarak doğdu.

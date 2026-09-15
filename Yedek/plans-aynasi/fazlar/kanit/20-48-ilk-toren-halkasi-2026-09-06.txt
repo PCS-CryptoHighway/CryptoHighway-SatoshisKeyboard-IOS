@@ -1,0 +1,65 @@
+"İLK" TÖRENİ HALKASI KURULDU — 20.48 (`ilk_iddia_capasi` A ŞIKKI) — KANIT (2026-09-06, HAT ㉙)
+KAYNAK: `tools/numbers/ilk_iddia_capasi_guard.py` başlığı (2026-08-22 mühürlü) + `prisma/schema.prisma`
+        sonundaki "MÜHÜR — HALKA (RING) KURULMADI, BİLEREK" + `tests/user/ring-state.test.ts`
+YÖNTEM: mühür okundu → ön koşulun değiştiği ölçüldü → sunucu + iOS + mühür damgası + 2 nöbet
+        güncellemesi + 5 mutasyon + deploy + TestFlight.
+
+═══ §A MÜHÜR NİYE YENİDEN AÇILDI ═════════════════════════════════════════════════════
+08-22 kararı halkayı KURMADI ve gerekçesi ÖLÇÜLMÜŞTÜ: *"sunucuda kullanıcı-başına monotonik bir
+karşılık YOK"* (`UserRingState|deepestIndex|crossedNow` → 0 isabet; vakum: 129 model). Mühür üç
+kaldırma koşulu sayıyordu. **20.46'da (㉖) o karşılık indi**: `UserRecord` — kullanıcı-başına,
+kapalı anahtar kümeli, `ON CONFLICT … GREATEST` ile YALNIZ YÜKSELEN defter.
+⇒ Kalem "yeniden açıldı" değil, mührün KENDİ KOŞULU sağlandı. (Karar kaydı plandan önce okundu.)
+
+CANLI KUSUR (mührün kendi metninden): iOS'ta iki tören oyuncuya açık bir "İLK" beyanı yapıyor
+(`pnl.first.fall` = "THE FIRST FALL", `pnl.first.edge` = "THE FIRST EDGE") ve çapaları CİHAZ YERELİ:
+  A · sil/yeniden kur ya da ikinci cihaz, AYNI hesap → "İLK" İKİNCİ KEZ denir.  ← BU TUR
+  B · aynı cihazda ikinci hesap → tören HİÇ oynamaz.                            ← 20.33'te kapandı
+
+═══ §B KARAR — AYRI TABLO YOK, GENEL DEFTER (SKILL) ══════════════════════════════════
+08-22 metni halkayı `model UserRingState` + `deepestIndex` diye ADLANDIRDI; o, o günün hayal ettiği
+BİÇİMDİ. Bugün aynı garantiyi (kullanıcı-başına teklik · monotonik yazım · sunucu-üretimi geçiş anı)
+genel defter veriyor. İkinci bir monotonik tablo açmak **"aynı gerçeğin iki kopyası"** olurdu — bu
+deponun üç ayrı yerde ödediği kusur (Gold tier-2 · cüzdanın iki defteri · tasarım-belgesi ↔ kod;
+`0_baseline` M-2 notu da aynı şeyi söylüyor).
+⇒ Halka = `UserRecord` üzerinde KAPALI iki anahtar: `ceremony.firstFall` · `ceremony.firstEdge`
+  (değer 0→1, `GREATEST` ile geri dönmez).
+
+ÜÇ KOŞULUN BUGÜNKÜ HÂLİ:
+  1. ALAN + KULLANICI-BAŞINA TEKLİK ✅ `@@unique([userId, key])`
+  2. MONOTONİK YAZIM ✅ tek SQL ifadesinde `GREATEST(EXCLUDED, mevcut)`
+  3. GEÇİŞ ANI:
+     · `firstFall` ✅ SUNUCUDA — `activeMission.service.ts` gerçek `LIQUIDATION` kapanışında yazar
+       (eşik yok, olay tartışmasız; non-fatal, kapanış etkilenmez).
+     · `firstEdge` ⚠ İSTEMCİDE — eşiği (kâr ve |pnl%| >= 50) bir GÖRÜNTÜ ölçeğidir
+       (`RealizeMagnitude`) ve iOS'ta TEK yerde yaşar; sunucuya kopyalamak yine iki kopya olurdu.
+       Defter onu TAŞIR (cihazlar arası tekrar biter) ama "ilk kez şimdi" kararını istemci verir.
+       **AÇIK YAZILDI, gizlenmedi** — mühürde ve testte.
+
+═══ §C İNEN ══════════════════════════════════════════════════════════════════════════
+SUNUCU: kapalı kümeye iki anahtar · `LIQUIDATION` dalında `ceremony.firstFall` yazımı ·
+  şema mührü SİLİNMEDİ, **DAMGALANDI** ("KURULMADI" → "KURULDU: GENEL DEFTERLE", gerekçe + açık kalan).
+iOS: `RekorDefteri.esleme` iki çapayı taşır (girişte `max(yerel, sunucu)`) · `RekorDefteri.bildir(...)`
+  tören oynadığı AN sunucuya taşır (yalnız girişe güvenmek, aynı gün ikinci cihazda töreni YİNE
+  oynatırdı) · **yerel bayraklar YERİNDE KALIR** ve tören onları okur — mührün kendi uyarısı:
+  töreni ağa bağlama, çevrimdışı ilk likidasyonda SUSMASIN · kutlamanın DNA'sı DEĞİŞMEDİ ·
+  `PnLCelebrationOverlay` mührü damgalandı.
+NÖBETLER: `ring-state.test.ts` yeni sözleşmeyi ölçer (7 test) · `rekor_defteri_guard` **kural 8**
+  (tören çapası yazıldığı AN bildirilir) · `ilk_iddia_capasi_guard` kapsamı **daraltılarak** genişledi:
+  çapa iki KAYIT yüzeyinde geçebilir ve **HER İKİSİNDE de geçmek ZORUNDADIR** (`HesapKapsami` = B şıkkı,
+  `RekorDefteri` = A şıkkı); biri düşerse ilgili şık sessizce geri alınmış olur.
+MUTASYON 5/5 🔴: MC1 çapa `RekorDefteri` kaydından düşer · MC2 `HesapKapsami` kaydından düşer ·
+  MC3 tören oynadığı an bildirmiyor · MC4 sunucu anahtarı kapalı kümeden düşer ·
+  MC5 `firstFall` yazımı `LIQUIDATION` dalının DIŞINA taşınır.
+⚠ İKİSİ ÖNCE YEŞİL KALDI ve ikisi de kuralı DÜZELTTİ:
+  · MC3 — hiçbir kural "yazıldığı an bildir"i çivilemiyordu ⇒ kural 8 doğdu.
+  · MC5 — kural MESAFE ölçüyordu (`j - i < 1500`); bitişik bir `if (false)` bloğuna taşıyan mutasyon
+    kapıyı GEÇTİ ⇒ kural PARANTEZ DENGESİYLE dal gövdesi çıkarmaya çevrildi.
+KAPILAR: sunucu `tsc` 0 · deploy test kapısı **geçen 3175 / kırmızı 11 (taban 11)** · **DEPLOY OK** ·
+  iOS Debug BUILD SUCCEEDED · nöbetler yeşil.
+CANLI: sunucu `ced3c79` push + deploy · iOS `54463070` push (rev-list 0) · pbxproj `63117f7a` ·
+  **305 TestFlight'ta (VALID, kapi:durum 17:3x; upload %100 OK 17:21)**; 272 IN_REVIEW dokunulmadı.
+DENEYİM KANITI SINIRI: iki cihazla el testi YAPILMADI (ikinci cihaz Reader'da) ve prod'da HİÇ gerçek
+  likidasyon töreni ölçülmedi (prod: 102 LIQUIDATION kapanışı var ama çapa bugüne dek cihazdaydı).
+  İLERİYE DÖNÜK ÖLÇÜM: bir sonraki gerçek likidasyondan sonra `UserRecord`da `ceremony.firstFall`
+  satırı `source='server'` ile doğmalı (salt-okur sorgu).

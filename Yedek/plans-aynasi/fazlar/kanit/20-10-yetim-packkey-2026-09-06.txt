@@ -1,0 +1,94 @@
+20.10 — SEZON PREMİUM YETİM packKey · KANIT
+===========================================
+Tarih: 2026-09-06 · HAT ㊳ (Reader: "ilerle")
+Ağırlık: 1 adayı (sessiz kayıp) · PARA · KAYNAK `piksel-plani` PK-guvenlik-10
+
+--- §A · KALEM BAYAT ÇIKTI (ölçülerek yazıldı) -----------------------------
+
+İndeks satırı: *"sezon premium yetim packKey → `PurchaseIncident` doğar, sessiz
+düşmez"*, durum ÖLÇÜLMEDİ.
+
+ÖLÇÜM: yol **2026-08-22'de İNMİŞ**.
+  · `season.service.ts` → `defterleYetimSezonPaketi(...)` `PurchaseIncident`
+    yazıyor (stage `season_orphan_packkey`), mesajı telafi yolunu da söylüyor.
+  · Satın alma İPTAL EDİLMİYOR (`return` korunuyor) — verilmiş Gold/item geri
+    alınmıyor.
+  · Defter yazımı asıl akışı düşüremiyor (`catch` + dürüstlük notu).
+  · Nöbet: `tests/purchase/season-orphan-incident.test.ts` MEVCUT.
+⇒ Kalemin manşeti kapanmış, satır eskimiş.
+
+--- §B · KALAN GERÇEK DELİK: dedektör bir SÖZLEŞMEYE yaslanıyordu ---------
+
+`grantSeasonPremiumByPackKey` bir anahtarın "sezon paketi mi, normal paket mi"
+olduğunu **YALNIZ** `'__premium_pass'` sonekinden anlıyordu:
+
+    eşleşen sezon YOK + sonek VAR  → yetim ⇒ PurchaseIncident (borç deftere)
+    eşleşen sezon YOK + sonek YOK  → "normal paket" ⇒ SESSİZ `return`
+
+Ve o soneki **hiçbir şey zorlamıyordu**. `storefront-guard` onu yalnız bir
+DÜZELTME MESAJINDA öneriyordu (`… .premiumPackKey = '<code>__premium_pass'`),
+DENETLEMİYORDU.
+
+⇒ Soneksiz bir `premiumPackKey` seed edilirse, o sezonun paketi alındığında ve
+sezon satırı kaybolduğunda (seed/ASC uyuşmazlığı — 20.10'un doğuş sebebi):
+**oyuncu öder · premium şerit açılmaz · HİÇBİR KAYIT OLUŞMAZ.**
+Yani 20.10'un kapattığı sessiz kayıp, bir adlandırma alışkanlığına yaslanıyordu.
+
+--- §C · BÜYÜKLÜK (dürüstçe: delik bugün AÇIK DEĞİL) ----------------------
+
+Prod salt-okur:
+    SeasonDefinition = 3
+      season_3        | premiumPackKey=season_3__premium_pass        | sonek ✔
+      season_2        | premiumPackKey=season_2__premium_pass        | sonek ✔
+      season_launch_1 | premiumPackKey=season_launch_1__premium_pass | sonek ✔
+    PurchaseIncident = 0 satır  (yetim yolu HİÇ ateşlenmemiş)
+
+⇒ Bugün üç sezon da sözleşmeye uyuyor ve yetim yolu hiç çalışmamış.
+Kapatılan bir kaza DEĞİL, **bir ön koşulun kırılganlığı**. Bu ayrım yazılıyor
+çünkü olmayan bir kaybı iddia etmek, olanı kaçırmak kadar zararlıdır.
+
+--- §D · İNEN -------------------------------------------------------------
+
+1 · `SEZON_PREMIUM_PACK_SONEKI` sabiti (`season.service.ts`) — dedektördeki
+    ÇIPLAK literal kalktı. İki yerde iki literal olsaydı biri değişince
+    diğeri sessizce ayrışırdı.
+
+2 · `storefront-guard`a yeni invaryant (tüm sezonlar üzerinde):
+    DOLU ama soneksiz `premiumPackKey` ⇒ `SEED_SAPMASI`, gerekçesi
+    *"yetim-paket dedektörü bu sezona KÖRDÜR: … PurchaseIncident DOĞMAZ"*.
+    ⚠ `premiumPackKey` **NULL** BİLİNÇLİ hâldir (premium henüz kurulmamış) ve
+    İHLAL SAYILMAZ — bu dosyanın kendi dersi: *"kalkanın yanlış alarmı kalkanı
+    öldürür"*. Kural yalnız KAYBI yakalar, özellik yokluğunu değil.
+
+--- §E · KAPI -------------------------------------------------------------
+
+M0: `tests/purchase/storefront-guard.test.ts` **37 test** (33 eski + 4 yeni).
+    Yeni dördü: vakum (uyan sezon ihlal ÜRETMEZ) · NULL ihlal DEĞİL ·
+    soneksiz YAKALANIR (+ sebep okunabilir) · sonek SABİTTEN okunur.
+
+MUTASYON — 4/4 KIRMIZI, yarıçapları farklı (izolasyon):
+    MS1  sözleşme kalkanı sökülür (soneksiz sezon sessizce geçer) →  1/37 🔴
+    MS2  dedektör çıplak literale döner (tek kaynak delinir)      →  1/37 🔴
+    MS3' kalkan NULL anahtarı da suçlar (YANLIŞ ALARM)            → 10/37 🔴
+    MS4  sonek SABİTİ değişir (dedektör ile kalkan ayrışır)       →  4/37 🔴
+    MS3'ün 10'luk yarıçapı, "yanlış alarm kalkanı öldürür" doktrininin bu
+    süitte gerçekten TAŞIYICI olduğunu gösteriyor.
+
+⚠ İKİ KEZ KENDİ ARACIMLA YAKALANDIM, ikisi de kayda geçer:
+  1. Yeni süit ilk koşuda **`Tests: 0 total`** verdi — yani KÖRLÜK. Sebep
+     basıldı: süit derlenmemişti (`SeasonDefinition` alanı `name` değil
+     `title`). "0 test" bir başarı değil bir körlüktür; sebebe bakılmadan
+     geçilseydi dört yeni iddia hiç koşmamış olacaktı.
+  2. **MS3'ün ilk biçimi DERLENMEDİ** (TS18047) ⇒ kanıt DEĞİLDİ. Derlenen
+     biçimiyle tekrarlandı ve ancak o zaman kırmızı sayıldı.
+
+DEPLOY: kapı **3226 geçen / 11 kırmızı (taban 11)** · DEPLOY OK · sunucu `8095f72`.
+🔴 CANLI DOĞRULAMA: `/health` → `"storefront":{"status":"clean"}` — yeni
+invaryant PROD kataloğuna karşı koştu ve üç sezonu da geçirdi (yanlış alarm YOK).
+
+--- §F · AÇIK KALAN -------------------------------------------------------
+· Yetim yolu hâlâ hiç ateşlenmedi (PurchaseIncident 0). İlk gerçek sezon-paketi
+  satışında bu satırın DOĞMAMASI beklenir; doğarsa `/admin/kpi` açık-borç
+  panosunda görünür.
+· Sözleşme artık kalkanla zorunlu ama `PackDefinition.key` tarafı ayrı bir
+  denetimde (mevcut ardıl-paket kuralı); bu tur oraya dokunulmadı.

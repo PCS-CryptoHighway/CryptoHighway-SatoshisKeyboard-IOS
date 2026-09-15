@@ -1,0 +1,23 @@
+PROD TAP-BAŞI İŞLEM SÜRESİ (W) + SERİ KUYRUK KARARI — 20.39 — KANIT (2026-09-06, HAT ㉑)
+KAYNAK: 00-INDEKS 20.39 (⑳ hakem) · fazlar/kanit/20-35-flush-bayrak-2026-09-06.txt §A
+YÖNTEM: operatör loguna ölçüm alanları (deploy) → prod salt-okur doğal trafik + sim'in kendi hesabıyla kontrollü küçük yük
+        (R×K eşzamanlı tap) → attempts/txMs/procMs/lagMs dağılımı → ÖLÇÜM kararı.
+
+═══ §A ALET ═══════════════════════════════════════════════════════════════════════════
+- `lfa.socket.ts` `lfa.tap.out` → `procMs` (sunucu işleme süresi, W) + `lagMs` (cihazda atılış → varış; >1000 = kopuklukta
+  birikip replay'le gelen vuruş — iOS 297 replay'inin ilk canlı kanıtı buradan). `lfa.redis.ts` `lfa.tap.tx` → `attempts`
+  (WATCH yeniden-deneme sayısı, başarılı EXEC'te) + `txMs`. Operatör logu; oyuncu telemetrisi değil, istemciye gitmez.
+- Test `tests/lfa/tap-olcum-alanlari.test.ts` (kaynak-metin) T1/T2; MT1 procMs silindi 🔴 · MT2 lfa.tap.tx silindi 🔴.
+- Lokal (eszamanli-tap-kaybi testi çıktısı): 25 eşzamanlı tap'te bir tap'e kadar 16 deneme, txMs 0 (yerel W ≈ 0,8 ms).
+- Prod S1 (⑳) deploy 22:31Z sonrası DOĞAL trafik: 0 tap (son tap 18:53Z; test hesabı gece oynamadı) → S1'in prod kanıtı
+  doğal trafikten alınamadı → kontrollü yük.
+
+═══ §B ÖLÇÜM ═══════════════════════════════════════════════════════════════════════
+- Deploy ``0b7f879`` 23:5xZ `/health ok` (kapı 3155/11). Kontrollü yük: sim'in kendi oturumu (= Reader'ın ADMIN hesabı
+  UgNBrIcU…, combo 51.376.200.446) ile Mac'ten node WS istemcisi, 3 tur × 10 eşzamanlı Normal tap (1,5 s arayla).
+- **Ölçüm (prod, 30 tap, 3×10 eşzamanlı):** Redis işlemi `txMs` p50 1 · p95 3 · max 3 ms (hakem tahmini 5–12 ms'nin 4–10 katı şişkindi); tam sunucu yolu `procMs` min 9 · p50 34 · p95 71 · max 71 ms (her tap kendi Redis bağlantısını açıp kapatıyor → taban 9 ms; eşzamanlılıkta yeniden-denemeler birikiyor); yeniden-deneme `attempts` 1→10 düz dağılım (k'ıncı eşzamanlı tap ≈ k deneme; 10 eşzamanlıda maks 10, tavan 50); cihaz→sunucu `lagMs` 141–213 ms (Mac→sunucu RTT; replay vuruşu >1000 henüz 0 — ilk gerçek kopuklukla).
+- Tarafsızlık notu: yük senin ADMIN hesabına yazıldı (combo +30, 51B üzerinde ihmal; tahta etkisi yok — hesap zaten
+  haftalık tahtada). Doğal trafik S1 deploy'undan (22:31Z) beri 0 tap (test hesabı gece oynamadı).
+
+═══ §C KARAR (ÖLÇÜM) ══════════════════════════════════════════════════════════════════
+S2 (per-user seri kuyruk) GEREKMİYOR — KAPANDI-KARARLA: canlı eşzamanlılık ≤4–5 parmak → attempts ≤5, procMs ≤~40 ms; iOS replay (297) ≥12 ms aralıkla gönderdiği için 240'lık patlama artık oluşmuyor; kuyruk yalnız gecikme ekler. Yeniden açma ölçütü: prod'da `attempts>40` ya da `procMs p95>150 ms` görülürse. Asıl perf kalemi bağlantı kurma tabanı (20.41).

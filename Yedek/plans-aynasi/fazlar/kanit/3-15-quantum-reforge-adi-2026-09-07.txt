@@ -1,0 +1,94 @@
+3.15 — MEKANİĞİN ADI: QUANTUM REFORGE · KANIT
+==============================================
+Tarih: 2026-09-07 · HAT (57) · **HÜKÜM T18**
+KAYNAK: 3.14 §B ölçümü + Reader'ın hükmü
+
+--- §A · HÜKÜM ------------------------------------------------------------
+
+> **"Onun ismi Quantum Reforge"** — The Reader, 2026-09-07
+
+Ölçüm ona GETİRİLMİŞTİ (3.14, bir tur önce) ve karar VERİLMEMİŞTİ:
+  · sunucu   : `src/features/refinement/` · `POST /refine`
+  · oyuncu   : "Forge" (`forge.*` **133** anahtar) · "Quantum Forge" (**10**)
+               · "Refine/refineable" (**49**)
+  · `glossary_naming` (hafıza) **Quantum** ↔ proje anayasası **Forge**
+Kalemi 3.15 olarak açmış ve yazmıştım: *"iki mühür çelişiyorsa hakem ben
+değilim — ölçümü getiren benim."* Reader üçünü de reddetti ve **dördüncüsünü**
+koydu. Hüküm `HUKUM-DEFTERI.md` T18'e **birebir** işlendi.
+
+--- §B · KAPSAM: ÜÇ ŞEY AYRILDI, İKİSİNE DOKUNULMADI ---------------------
+
+Aynı köke sahip üç ayrı şey vardı ve sınıflandırmadan dokunmadım:
+
+ 1. **MEKANİĞİN ADI** (oyuncunun OKUDUĞU cümle) → **Quantum Reforge**,
+    fiil hâli **reforge**. Değişen: **153 DEĞER satırı** (EN 87 + TR 66).
+ 2. **EŞYA ADLARI** (`RefineMaster` ×17 her dilde, `REFINE FIRE`) → [K]
+    mühürlü, **DEĞİŞMEDİ**: bunlar EŞYADIR, mekanik değil.
+ 3. **ANAHTAR ADLARI** (`forge.*` 133, `errors.refinement.*`) ve
+    **cümle-anahtarlar** → **İÇ KİMLİK**, DEĞİŞMEDİ. (T18/4: oyuncu görmez;
+    toplu yeniden adlandırma oynanan bir şey değiştirmez, yalnız risk üretir.)
+
+⚠ SWIFT'E DOKUNULMADI VE SEBEBİ ÖLÇÜLDÜ: `Onboarding.swift` `Text("Quantum
+Forge")` ve `AccountInfo.swift` *"deterministic Forge path"* — ikisi de
+**CÜMLE-ANAHTAR**tır ve tablo onları yeni ada çeviriyor
+(`"Quantum Forge" = "Quantum Reforge";`). Yani oyuncu ZATEN yeni adı görüyor.
+Swift literalini değiştirmek anahtarı bozar, çeviriyi düşürürdü.
+
+--- §C · DÖNÜŞTÜRÜCÜNÜN KENDİ TUZAĞI -------------------------------------
+
+Cümle-anahtarlar `=` İÇEREBİLİYOR:
+    `"Forge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed."`
+İlk `=`de bölmek ANAHTARI bozardı. Ölçtüm: bugün riskli satır **0**. Yine de
+kural **bugünkü VERİYE değil YAPIYA** yaslandı — bölme son `" = "`
+ayırıcısında yapılıyor. *Bir dönüştürücünün bugün güvenli olması, yarın
+güvenli olacağı anlamına gelmez.*
+
+--- §D · NÖBET ------------------------------------------------------------
+
+`tools/numbers/quantum_reforge_adi_guard.py`
+ · YALNIZ DEĞER tarafı denetlenir (anahtarın "Forge" demesi SERBEST;
+   oyuncuya "Forge" DEMEK yasak)
+ · EŞYA adları maskelenir (biçimleriyle birlikte)
+ · ÜÇ vakum kapısı: bilinen-kötü örnek yakalanıyor mu · eşya koruması yanlış
+   alarm veriyor mu · yeni ad gerçekten kurulmuş mu (≥2 kez geçmeli)
+ · Başlıkta hüküm, kapsam ve **sözlük sınırı** yazılı
+
+🔴 NÖBET İLK KOŞUDA İKİ ŞEY BULDU — biri benim kusurum, biri kendisinin:
+ (a) **GERÇEK KAÇIRMA:** `"IT CAN ONLY BE FORGED."` — büyük harfli çekimi
+     dönüşüm listemde yoktu. Düzeltildi (`BE REFORGED`).
+ (b) **KENDİ YANLIŞ ALARMI:** `"THE REFORGE PATH: REFINE MASTER → KEYBOARD"`
+     ihlal sayıldı — oysa "REFINE MASTER" o EŞYANIN adının büyük harflisi.
+     Koruma listesi BİÇİMLERİ de kapsayacak şekilde genişletildi.
+     *Yanlış alarm veren nöbet bir hafta içinde kapatılır; o zaman geriye
+     sıfır koruma kalır.*
+
+--- §E · MUTASYON — 5/5 KIRMIZI ------------------------------------------
+
+  MQ1 değere eski ad "Forge" geri konur            🔴
+  MQ2 TR değerine eski ad sızar                    🔴
+  MQ3 sunucunun iç fiili "refine" metne sızar      🔴
+  MQ4 dedektör körleştirilir (liste boşalır)       🔴 (vakum)
+  MQ5 EŞYA ADI koruması sökülür → yanlış alarm     🔴 (koruma da çivili)
+  ağaç yedekle birebir: True
+
+--- §F · DEFTERLER --------------------------------------------------------
+
+· `HUKUM-DEFTERI.md` **T18** — hüküm birebir, kapsam ayrımıyla birlikte
+· proje **anayasası** damgalandı: *"**Quantum Reforge** %100 garantili"*
+  — ⚠ **KURAL DEĞİŞMEDİ**, yalnız mekaniğin ADI tekilleşti; eski varyantlar
+  ve nöbet yolu yorumda yazılı
+· hafıza `glossary_naming` T18'e göre güncellendi (kapsam ayrımıyla)
+
+--- §G · KAPILAR VE TESLİM ------------------------------------------------
+
+`strings_doctor --strict` 0 bloklayıcı · **160 nöbet yeşil** (diskte 160 =
+koşan 160) · ARCHIVE SUCCEEDED · **build 312 yüklendi** ·
+iOS `e88f3925` + pbxproj `b43b61af` itildi · 272 IN_REVIEW dokunulmadı.
+Sunucu kodu değişmedi (yalnız CLAUDE.md damgası) ⇒ deploy gerekmez.
+
+--- §H · AÇIK KALAN -------------------------------------------------------
+
+Sunucunun İÇ adları (`refinement/`, `POST /refine`, `errors.refinement.*`)
+ve iOS anahtar uzayı (`forge.*`) T18/4 gereği DEĞİŞMEDİ. Bu bilinçli bir
+sınırdır ve burada yazılıdır — bir gün iç kimlikler de hizalanacaksa bu
+AYRI bir kalemdir ve oyuncuya hiçbir şey kazandırmaz.

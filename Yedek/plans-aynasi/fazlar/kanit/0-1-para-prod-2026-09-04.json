@@ -1,0 +1,142 @@
+{
+ "planlar": [
+  {
+   "id": "subscription-basic-monthly",
+   "storeProductId": "store-product-basic",
+   "name": "Basic Monthly",
+   "duration": "MONTHLY",
+   "roleToAssignId": "role-user",
+   "tierLevel": 1
+  },
+  {
+   "id": "subscription-premium",
+   "storeProductId": "store-product-004",
+   "name": "Premium Monthly",
+   "duration": "MONTHLY",
+   "roleToAssignId": "role-user",
+   "tierLevel": 2
+  },
+  {
+   "id": "subscription-pro",
+   "storeProductId": "store-product-005",
+   "name": "Pro Monthly",
+   "duration": "MONTHLY",
+   "roleToAssignId": "role-user",
+   "tierLevel": 3
+  },
+  {
+   "id": "subscription-ultimate",
+   "storeProductId": "store-product-ultimate",
+   "name": "Ultimate Monthly",
+   "duration": "MONTHLY",
+   "roleToAssignId": "role-user",
+   "tierLevel": 4
+  },
+  {
+   "id": "subscription-vip-lifetime",
+   "storeProductId": null,
+   "name": "VIP Lifetime",
+   "duration": "LIFETIME",
+   "roleToAssignId": "role-user",
+   "tierLevel": 99
+  }
+ ],
+ "abone": [
+  {
+   "_count": {
+    "_all": 15
+   },
+   "status": "ACTIVE",
+   "subscriptionPlanId": "subscription-basic-monthly"
+  },
+  {
+   "_count": {
+    "_all": 2
+   },
+   "status": "EXPIRED",
+   "subscriptionPlanId": "subscription-ultimate"
+  }
+ ],
+ "hediye": [
+  {
+   "_count": {
+    "_all": 15
+   },
+   "status": "ACTIVE"
+  },
+  {
+   "_count": {
+    "_all": 1
+   },
+   "status": "EXPIRED"
+  }
+ ],
+ "odemeli": [
+  {
+   "_count": {
+    "_all": 1
+   },
+   "status": "EXPIRED",
+   "subscriptionPlanId": "subscription-ultimate"
+  }
+ ],
+ "odemeliSatir": [
+  {
+   "status": "EXPIRED",
+   "subscriptionPlanId": "subscription-ultimate",
+   "storeProductId": "store-product-ultimate",
+   "platform": "APPLE",
+   "isAutoRenewing": true,
+   "expiresAt": "2026-08-24T09:05:55.000Z",
+   "startsAt": "2026-08-06T19:46:37.456Z"
+  }
+ ],
+ "satin": [
+  {
+   "_count": {
+    "_all": 4
+   },
+   "_sum": {
+    "priceUsd": "20.96"
+   },
+   "isTest": true,
+   "status": "COMPLETED"
+  },
+  {
+   "_count": {
+    "_all": 9
+   },
+   "_sum": {
+    "priceUsd": null
+   },
+   "isTest": null,
+   "status": "COMPLETED"
+  }
+ ],
+ "odeyenCanli": 0,
+ "odeyenTum": 2,
+ "eur": [
+  {
+   "_count": {
+    "_all": 1
+   },
+   "segment": "PREREG"
+  },
+  {
+   "_count": {
+    "_all": 17
+   },
+   "segment": "GENERAL"
+  }
+ ],
+ "incidentAcik": 0,
+ "incidentToplam": 0,
+ "kullanici": 93,
+ "misafir": 62,
+ "kayitli": 31,
+ "_olcum": {
+  "zaman": "2026-09-04T13:4xZ (16:4x TRT)",
+  "yontem": "ssh salt-okur node -e Prisma count/groupBy/findMany; yazma yok",
+  "kaynak": "prod DB"
+ }
+}

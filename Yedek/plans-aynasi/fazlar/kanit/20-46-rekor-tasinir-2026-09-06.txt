@@ -1,0 +1,69 @@
+TÜM-ZAMANLAR REKORU TAŞINIR — 20.46 — KANIT (2026-09-06, HAT ㉖)
+KAYNAK: 00-INDEKS 20.46 (㉕ §C · fazlar/kanit/20-33-hesap-siniri-2026-09-06.txt)
+YÖNTEM: kod ölçümü → tasarım (SKILL) → sunucu (şema + servis + kablolama + 11 test + 10 mutasyon + deploy)
+        → iOS (tohumlama + nöbet + 6 mutasyon + derleme + TestFlight).
+
+═══ §A ÖLÇÜM — REKORUN SUNUCUDA KARŞILIĞI YOKTU ══════════════════════════════════════
+· `prisma/schema.prisma`: combo rekoru alanı **0 isabet** (peakCombo/bestCombo/allTimeBest).
+· `LfaLeaderboard` DÖNEM başına (`@@unique([userId, periodType, periodStart])`) ve `bestScore` **Int4**
+  — 51 MİLYARlık bir combo oraya sığmaz (kodun kendi yorumu: *"Int4 overflow guard (audit HIGH)"*,
+  değer 2.147.483.647'ye KIRPILIYOR).
+· Redis `lfa:state:{uid}`: yalnız ANLIK `combo` + anti-hile `peak_aps`. Koşunun combo ZİRVESİ hiç
+  ölçülmüyordu (combo koşu sonunda düşer ⇒ "son değer" zirve değildir).
+· Genel amaçlı kullanıcı KV tablosu YOK (144 model tarandı) ⇒ DDL'siz dürüst bir ev yok.
+  `LeaderboardPeriodType.ALL_TIME` VAR ama `bestScore` Int4 olduğu için combo'yu taşıyamaz;
+  `mr` (peak APS) alanını combo için kullanmak anlam yalanı olurdu ⇒ RED.
+
+═══ §B TASARIM (SKILL) — ÜÇ KURAL ════════════════════════════════════════════════════
+1. ANAHTAR KÜMESİ KAPALI: `REKOR_ANAHTARLARI` = `lfa.peakCombo` · `lfa.bestScore`. Defter genel
+   amaçlı çöplük değildir; yeni anahtar bilinçli karar + test ister.
+2. YALNIZ YÜKSELİR: yazım TEK SQL ifadesinde `ON CONFLICT … GREATEST(EXCLUDED, mevcut)` — atomik,
+   monotonik, yarışsız. Oku-değiştir-yaz olsaydı iki eşzamanlı koşu birbirinin rekorunu EZERDİ
+   (20.38 WATCH yarışının aynı sınıfı; test bunu 5 paralel yazımla sınıyor).
+3. EKONOMİYE DOKUNMAZ: ödül/fiyat/sıralama üretmez; sıralama sunucunun çiğ APS'sidir ve DEĞİŞMEDİ.
+   Rekor satılmaz, rekorla ödül verilmez (para etiği).
+`source` ayrımı: `server` = koşunun kendi ölçümü · `client` = 20.46 ÖNCESİ kazanılmış rekorun BİR KEZ
+   taşınması. Ayrı tutulur ki "kaçı gerçekten ölçüldü" SAYILABİLSİN. İstemciye bu tek noktada
+   güvenilir, çünkü alternatif mevcut HER oyuncunun geçmişini silmekti ve defter ekonomi üretmiyor.
+
+═══ §C İNEN — SUNUCU ═════════════════════════════════════════════════════════════════
+- `UserRecord` (yeni tablo): `(userId,key)` benzersiz · `value` **Decimal(40,0)** · `source` · FK Cascade.
+- `user-record.service.ts`: `yuksekSuIsaretiYaz` (kapalı küme + tamsayı doğrulaması + GREATEST) ·
+  `rekorlariOku`. `0` bir rekor değildir (satır açmaz).
+- `lfa.redis.ts`: koşu içi `peak_combo` — `peak_aps` ile BİREBİR aynı desen, GÖZLEM alanı.
+  ⚠ MEKANİĞE SIFIR TEMAS: combo formülü/eşikler/drop/tier/sıralama/anti-hile bu alanı OKUMAZ.
+  Ultimate combo'yu yakar (mekanik aynen çalışır) ama ZİRVE düşmez — test T2 tam bunu çiviler.
+- Koşu sonu: `lfa.socket.ts` işe `peakCombo` ekler — **bayraklı koşu bu dala HİÇ girmez**, yani
+  hileli koşu rekor yazamaz; `leaderboard.handler.ts` deftere yazar (non-fatal ama SAYILIR: `lfa.rekor.yazilamadi`).
+- Uçlar: `GET /users/me/records` · `POST /users/me/records/seed` (hız sınırlı, kapalı küme süzülür).
+TESTLER: `tests/user/rekor-defteri.test.ts` **9** (vakum · monotonik · 51 MİLYAR · kapalı küme +
+  geçersiz değer · kaynak ayrımı · 5 paralel yazım · uçlar + 401 · handler kablolaması · yapısal
+  soket nöbeti) + `tests/lfa/kosu-combo-zirvesi.test.ts` **2** (GERÇEK Redis).
+MUTASYON 10/10 🔴: MR1 GREATEST sökülür (5 test) · MR2 kapalı küme · MR3 değer doğrulaması ·
+  MR4 source CASE · MR5 seed `client`→`server` · MR6 handler yazımı · MR7 soket zirveyi göndermez ·
+  MR8 zirve yükseltilmez · MR9 zirve Redis'e yazılmaz · MR10 zirve her koşuda sıfırlanır.
+
+⚠ DEPLOY KAPISI BİR SÖZLEŞMEYİ HATIRLATTI (ilk deneme kırmızı 13 > taban 11):
+  `tests/ops/kurulum-tabani.test.ts` (M-2) şemaya giren HER modelin `0_baseline`da bir CREATE TABLE'ı
+  olmasını şart koşuyor. `UserRecord` bu depoda tabandan SONRA doğan İLK tablo ⇒ sözleşme ilk kez
+  sınandı. Çözüm iki yönlü: taban CREATE TABLE alır (taze zincir şemanın tamamını kurar) VE artımlı
+  göç İDEMPOTENT olur (`IF NOT EXISTS` + `pg_constraint` kapısı) — yoksa sıfırdan kurulum ikinci
+  CREATE'te patlardı. Lokal test DB'si de baseline'landı (`_prisma_migrations` YOKTU → şema kapısı
+  P3005 ile sessizce ölüyordu; bu kapı ⑫'de kurulmuştu ve bugüne dek hiç yeşil koşmamış olabilir).
+
+═══ §D İNEN — iOS ════════════════════════════════════════════════════════════════════
+- `Service/RekorDefteri.swift`: girişten sonra BİR KEZ `GET /users/me/records` → `max(yerel, sunucu)`;
+  yerel daha büyükse `POST /users/me/records/seed` ile taşınır. **Yerele yazım YALNIZ `sunucu > yerel`
+  dalında** — sunucu boş dönerse (yeni hesap/ağ yok) yerel değer OLDUĞU GİBİ kalır.
+- Sıra: `SessionManager.evaluate` → 20.33 hesap sınırı ÖNCE, tohumlama SONRA; hesap değiştiyse
+  tek-atış bayrağı sıfırlanır. Ağ hatasında bayrak geri alınır (kalıcı sessiz ölüm yok).
+- LFA MEKANİĞİ DONUK: `lfaPeakCombo` literal yazıcı sayısı hâlâ **2** (nöbet sayıyor).
+- Nöbet `tools/numbers/rekor_defteri_guard.py` (7 kural) · MUTASYON MI1-MI6 6/6 🔴.
+KAPILAR: sunucu `tsc` 0 · deploy test kapısı **geçen 3169 / kırmızı 11 (taban 11)** · `migrate deploy`
+  prod'da **"All migrations have been successfully applied"** → `UserRecord` canlıda · `/health`
+  `status ok · db ok · redis true · workers alive` · iOS Debug BUILD SUCCEEDED · strings 0 · nöbet 152/152.
+CANLI: sunucu `edc75d5` + `f35df04` push · **DEPLOY OK 11:41Z** · iOS `2bd9a301` push (rev-list 0) ·
+  pbxproj `ac61fe44` · **302 TestFlight'ta (VALID, kapi:durum 14:5x; upload %100 OK 14:50)**; 272 IN_REVIEW dokunulmadı.
+DENEYİM KANITI SINIRI: iki cihazla el testi YAPILMADI (ikinci cihaz Reader'ın elinde). Kanıt kod +
+  11 sunucu testi (2'si GERÇEK Redis) + 16 mutasyon + derleme. Cihaz doğrulaması: 302'de bir koşu
+  yap → uygulamayı sil → yeniden kur → gir; tüm-zamanlar zincirin GELMELİ.

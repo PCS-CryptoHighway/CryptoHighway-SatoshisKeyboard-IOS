@@ -1,0 +1,159 @@
+18.11 — POSTGRES ↔ FIREBASE AYRIŞMASI: KİM BU SATIRLAR? · KANIT
+================================================================
+Tarih: 2026-09-06 · HAT ㉝ (Reader: "ilerle")
+Kalem doğuşu: 2026-09-05, 18.9 lens 3 yan bulgusu — "Postgres User 99 ↔ Firebase 94;
+DB'de duran, Firebase'de olmayan 5 satır … sessiz kayıp mı hijyen mi ÖLÇÜLMEDEN
+YAZILMAZ". Bu tur o "ölçülmeden yazılmaz" borcunu kapatır.
+
+--- §A · ÖLÇÜM (salt-okur, iki taraf birden) ---------------------------------
+
+Firebase (admin SDK listUsers; PII ALINMADI — e-posta/ad/telefon hiç okunmadı,
+yalnız uid + sağlayıcı kimlikleri + zaman damgaları):
+    TOPLAM 105 · anon 82 · google.com 10 · password 7 · apple.com 6 · disabled 0
+
+Postgres prod (findMany/count/groupBy, salt-okur; e-posta DEĞERİ basılmadı):
+    TOPLAM 108 · platform: **IOS 107 · SERVER 1** · Android 0
+
+⚠ VAKUM KORUMASI: iki taraf da >50 satır döndü ve toplamlar ayrıca count() ile
+basıldı — "0 satır" ile "sorgu kırık" ayrıldı.
+
+Fark (comm, iki yön):
+
+  A · PG'DE VAR, FIREBASE'DE YOK → **12 satır**
+      · 11 x 2026-04-13, provider=password, e-posta dolu, status ACTIVE
+        (DB'nin EN ESKİ günü; aynı günün 12. password satırı Firebase'de HÂLÂ var
+        ⇒ toplu bir seed değil, zamanla silinmiş erken hesaplar)
+      · 1 x system_caravan_trader (isBot=true, platform SERVER) — TASARIM GEREĞİ
+        Firebase hesabı yok; tüccar NPC.
+
+  B · FIREBASE'DE VAR, PG'DE YOK → **9 satır**
+      uid...   | saglayici  | olusturma            | son giris
+      4P2IeGPO | password   | 2026-09-06 09:22:17Z | = olusturma
+      i1evrWRk | google.com | 2026-09-06 09:20:29Z | = olusturma
+      GPwnsnV1 | anon       | 2026-09-03 09:34:19Z | = olusturma
+      U307sHcR | anon       | 2026-09-03 10:58:47Z | = olusturma
+      j3YKD5ze | anon       | 2026-09-03 12:40:54Z | = olusturma
+      RH6NhOLN | anon       | 2026-09-03 15:01:55Z | = olusturma
+      uDCEKWVK | google.com | 2026-04-20 14:51:02Z | = olusturma
+      x2AF9yvi | apple.com  | 2026-06-25 06:00:24Z | = olusturma
+      ymIhlaYA | google.com | 2026-04-10 15:39:50Z | = olusturma
+
+  🔴 DOKUZUNUN DA **son girişi = ilk girişi**. Yani bu insanlar Firebase'e bir kez
+     kimlik doğrulatıp bir daha DÖNMEDİLER ve oyunda hiç var olmadılar.
+
+--- §B · SINIF: bu bir SİLME KALINTISI DEĞİL, YARIM DOĞUM -------------------
+
+Kodun kendi adı var: auth.controller.ts "T0-8d YETİM HESAP ONARIMI" —
+  "E-posta 'orphan' ise (Firebase hesabı var, DB satırı yok — YARIM DOĞUM),
+   o Firebase hesabı SAHİBİNİN önünde duran bir ENKAZDIR."
+Onarım GERÇEK ve çalışıyor (auth.signup.orphan_recovered) ama YALNIZ e-posta
+ön-doğrulama yolunda koşuyor ⇒ **9 yetimin 8'i (google/apple/anon) o onarımın
+kapsamı DIŞINDA.**
+
+Silme yolu bu satırları üretemez: deleteUser Postgres'i tx'te siler, SONRA
+admin.auth().deleteUser çağırır — yarım kalırsa yine "PG yok / FB var" verir,
+AMA o kullanıcı oynamış olurdu ⇒ son giriş > oluşturma beklenirdi. 9/9'da EŞİT.
+
+--- §C · MEKANİZMA — CANLI KANIT (bugünkü iki yetim) ------------------------
+
+Prod UiErrorLog, 2026-09-06 09:10-09:40Z penceresi (85 satır):
+    32 x "[ApiClient] Request failed (server)"
+    gövde: url .../users · method POST · status 400
+           payload.code    = "UNKNOWN_ERROR"
+           payload.message = "body.birthDate: Birth date is required and must be
+                              a valid date (birthDate, e.g. 1990-01-01)"
+    platform: os=android version=33
+
+Zaman örtüşmesi kesin: google yetimi 09:20:29Z doğdu, ilk 400 09:20:46Z.
+
+Tüm zamanlarda ApiClient hata satırı 35 (32'si bugün android POST /users -> 400;
+3'ü 2026-07-21 android POST /logs/error -> 504). **iOS'tan SIFIR.**
+
+⇒ Zincir: Android istemcisi Firebase'de hesabı AÇIYOR → POST /users yaş kapısına
+takılıyor (birthDate göndermiyor) → oyun hesabı HİÇ doğmuyor → Firebase hesabı
+enkaz olarak kalıyor.
+
+Bunu 18.1 zaten öngörmüştü (2026-08-27 ölçümü): "RN/Android: birthDate 0 eşleşme".
+Bugün o öngörünün canlı bedeli ölçüldü.
+
+--- §D · iOS KİLİTLENMİYOR (ve bu ölçüldü, varsayılmadı) --------------------
+
+AuthViewModel.getAuthUser hata sınıflaması: ".notFound → backend'de user kaydı
+yok, signup akışına geç (yeni user)"; createAuthUser(birthDate: Date) alanı
+ZORUNLU taşıyor. ⇒ iOS'ta bir yetim, oyuncu tekrar giriş yapınca KENDİ KENDİNİ
+ONARIR (404 → kayıt akışı → birthDate → hesap doğar). Kilitlenme iddiası
+ÜRETİLEMEDİ; yazılmadı.
+
+Anonim 4 yetimin (09-03) mekanizması **ÖLÇÜLMEDİ**: o penceredeki tek hata
+imzaları auth_fail step=oauth code=gid.-1 x5 / apple.1000 x3 ve
+firebase_signin code=firebase.17004 x6 — bunlar iptal sınıfı, misafir doğuşunu
+açıklamıyor. Uydurma teşhis yazılmadı; 18.13'e taşındı.
+
+--- §E · HÜKÜM (üç ayrı sınıf, üçü de adlandırıldı) -------------------------
+
+1. **A yönü (12 satır) = HİJYEN + SAYAÇ ŞİŞMESİ (ağırlık 2).** 11 satır bir daha
+   asla giriş yapamaz (Firebase karşılığı yok) ama "kullanıcı 108" sayacında
+   duruyor. Karne/huni okumaları bu 12'yi oyuncu sanıyor. Silme ÖNERİLMEZ —
+   mali/oyun geçmişleri var; **sayaçtan DIŞLAMA** doğru yol (18.14).
+
+2. **B yönü (9 satır) = YARIM DOĞUM.** iOS'ta kendi kendini onarır (kilitlenme YOK);
+   e-posta yolunda onarım var; google/apple/anon yolunda enkaz KALICI ama zararsız.
+   Asıl bulgu bunun ARKASINDAKİ sebep:
+
+3. 🔴 **ANDROID KAYIT YOLU %100 KIRIK (18.12).** 108 prod satırının 107'si IOS,
+   1'i SERVER botu — **Android'den BUGÜNE KADAR TEK BİR HESAP DOĞMAMIŞ**, üstelik
+   istemci bugün 32 kez denedi. Sunucu HAKLI (17+ yaş kapısı Apple/uyum gereği,
+   zayıflatılmaz); eksik olan RN istemcisinde yaş alanı.
+   T9 gereği Android **Kuşak 3** — kendi kararıyla PARK. Kalem AÇILMADI, ADLANDIRILDI
+   ve büyüklüğü ölçüldü: Kuşak 3 açılınca ilk kalem budur. Bugün oyuncu kaybı YOK
+   (Android dağıtımı yok); ama Android build'i biri eline alırsa SESSİZCE KAYBOLUR.
+
+--- §F · İNEN DÜZELTME (bu hattın kendi bulgusu, ağırlık 2) ------------------
+
+Ölçüm sırasında canlı gövdede görülen asıl kusur: code "UNKNOWN_ERROR".
+
+src/core/middlewares/error.ts → getCodeFromHttpStatus 401/403/404/429/500 için
+ad veriyor, **400 için hiçbir dal taşımıyordu** → default → UNKNOWN_ERROR.
+Dosyanın kendi yorumu aynı kusuru 429 için bir kez düzeltmiş, 400'ü atlamış.
+
+Bedeli İSTEMCİDE ödeniyordu (ölçüldü, varsayılmadı): iOS ErrorMapper.fromAPIError
+önce sunucunun code alanına bakar (backendErrorMap), ancak kod haritada YOKSA
+HTTP durumuna düşer. UNKNOWN_ERROR haritada **VAR** (errors.backend.unknown =
+"bir şeyler ters gitti") ⇒ 400 için ZATEN YAZILI olan doğru cümle
+(errors.backend.validation: EN "Please check your input and try again" /
+TR "Lütfen girdiğiniz bilgileri kontrol edip tekrar deneyin") HİÇ kullanılamıyordu.
+**Sunucu, istemcinin doğru davranışını EZİYORDU.**
+
+Düzeltme TEK DAL: case 400 → ErrorCode.VALIDATION_ERROR.
+O kod enum'da zaten duruyordu, iOS haritasında karşılığı yazılıydı, EN+TR dizeleri
+mevcuttu ⇒ **iOS'ta değişiklik YOK, TestFlight build YOK.**
+
+KAPI: tests/core/hata-kodu-400.test.ts **5 test** (biri UYDURMA PROBE DEĞİL, gerçek
+public uç: ön-kayıt ucuna bozuk e-posta) — M0 5/5 yeşil.
+  MV1 400 dalı sökülür           → 2/5 🔴
+  MV2 400 açıkça UNKNOWN döner   → 2/5 🔴
+  MV3 404 de VALIDATION olur     → 1/5 🔴 (İZOLASYON: 400 testleri yeşil kaldı)
+  MV4 açık kodun önceliği kalkar → 1/5 🔴
+  4/4 kırmızı · tsc 0 · ağaç yedekle birebir.
+  Vakum: 6. iddia "418 HÂLÂ UNKNOWN_ERROR" — yeşil; "her şey VALIDATION oldu"yu dışlar.
+
+⚠ Kendi mutasyon koşucumda İKİ kusur yakalandı ve düzeltildi:
+  (a) geri-alma kontrolü git diff ile HEAD'e bakıyordu — düzeltmenin kendisi
+      commit'siz olduğu için her koşuda "kirli" dedi ve batarya durdu. Doğrusu
+      YEDEKLE kıyaslamak.
+  (b) jest özet satırı ANSI kaçışıyla BAŞLIYOR → startswith("Tests:") hep boş
+      döndü; yani "Tests: 0 = körlük" korumam da KÖRDÜ. ANSI ayıklandı, sayılar
+      ancak ondan sonra gerçek oldu (2/5 · 2/5 · 1/5 · 1/5).
+
+DEPLOY: kapı **3188 geçen / 11 kırmızı (taban 11)** · /health ok · sunucu 7a689ac.
+
+🔴 **CANLIDA DOĞRULANDI** (yazma yok — 400 doğrulama reddi, hiçbir kayıt oluşmaz):
+    ön-kayıt ucuna bozuk e-posta gönderildi, dönen gövde:
+    {"status":"error","message":"body.email: Invalid email","code":"VALIDATION_ERROR"}
+    Deploy ÖNCESİ bu satır UNKNOWN_ERROR diyordu.
+
+--- §G · DOĞAN KALEMLER ----------------------------------------------------
+· 18.12 Android/RN yaş alanı → kayıt %100 kırık (PARK: T9 Kuşak 3; büyüklük ölçüldü)
+· 18.13 anonim yarım doğum (4 vaka, 09-03) mekanizması ölçülmedi
+· 18.14 kullanıcı sayacı 12 giriş-yapamaz satırı oyuncu sayıyor (karne/huni doğruluğu)
+· 20.49 400 → VALIDATION_ERROR (bu turda İNDİ ve canlıda doğrulandı)

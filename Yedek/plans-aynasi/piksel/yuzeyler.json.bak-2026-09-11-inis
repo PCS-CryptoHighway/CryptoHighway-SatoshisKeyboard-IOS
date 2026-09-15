@@ -1,0 +1,975 @@
+{
+ "belge": "YÜZEY HARİTASI — koddan ölçüldü, plandan devralınmadı",
+ "uretildi": "2026-08-19",
+ "kaynak": "CryptoHighwayIOS/CryptoHighway (572 .swift)",
+ "not": "Plan §4.10.C 147 yüzey diyordu; sayım KAYMIŞ (47 rota vs 46, 15 alert vs 18, 572 dosya vs 542). Bu dosya taze ölçümdür.",
+ "sayimlar": {
+  "rota": 47,
+  "modal": 5,
+  "sheet": 29,
+  "overlay": 9,
+  "host": 20,
+  "alert": 11,
+  "dialog": 6,
+  "cover": 5
+ },
+ "toplam": 141,
+ "yuzeyler": [
+  {
+   "ad": "OAuthReauthSheet",
+   "sinif": "sheet",
+   "dosya": "Components/AccountInfo/OAuthReauthSheet.swift",
+   "an": "Kimliğini yeniden doğrularken, başarısızlık hâlinde 'kaydına dokunulmadı, hiçbir şey silinmedi' güvencesini alır."
+  },
+  {
+   "ad": "SwitchAccountSheet",
+   "sinif": "sheet",
+   "dosya": "Components/AccountInfo/SwitchAccountSheet.swift",
+   "an": "Başka bir hesaba geçmenin oturumunu kapatacağını görür; TR metni en dar cihazda taşmaz."
+  },
+  {
+   "ad": "SwitchAccountSheet#dialog",
+   "sinif": "dialog",
+   "dosya": "Components/AccountInfo/SwitchAccountSheet.swift",
+   "adet": 2,
+   "an": "Hesap değiştirmenin oturumunu kapatacağını onaylar; onay İKİ AYRI dialog'la çıkar — misafir dalı ($showGuestSignOutConfirm) önce 'önce bağla' seçeneğini sunar, kayıtlı dalı ($showMemberSignOutConfirm) yalnız onaylar/vazgeçer. adet 1'den 2'ye 2026-08-22'de çıktı (PK-guvenlik-11 kayıtlı dalın onaysız çıkışını kapattı); harita bir tur bayat kaldı, karar_yuku_guard.py artık bu sayıyı kodla eşit tutuyor."
+  },
+  {
+   "ad": "AchievementCelebrationHost",
+   "sinif": "host",
+   "dosya": "Components/Animations/AchievementCelebrationOverlay.swift",
+   "an": "Bir milestone'u aldığı an ekranın onu kutladığını görür — tek atış, sonu belli, kendi kendine biter."
+  },
+  {
+   "ad": "AchievementCelebrationOverlay",
+   "sinif": "overlay",
+   "dosya": "Components/Animations/AchievementCelebrationOverlay.swift",
+   "an": "Kutlamanın ışığını görür; patlama tek atıştır, arkasında sonsuza dek dönen bir animasyon kalmaz."
+  },
+  {
+   "ad": "DojoHandoffHost",
+   "sinif": "host",
+   "dosya": "Components/Animations/DojoHandoffHost.swift",
+   "an": "Dōjō'ya geçişin kendine ait bir kapısı olduğunu görür; satın-alma töreniyle aynı kapıyı paylaşmaz."
+  },
+  {
+   "ad": "ForgeAnimationOverlay",
+   "sinif": "overlay",
+   "dosya": "Components/Animations/ForgeAnimationOverlay.swift",
+   "an": "Forge'un tuttuğunu ya da tutmadığını izler; tutmadığında gerçek effectiveChance ve ödenen maliyet rakamla yazılır."
+  },
+  {
+   "ad": "ItemDropPopup",
+   "sinif": "modal",
+   "dosya": "Components/Animations/ItemDropPopup.swift",
+   "an": "Düşen parçayı düştüğü anda görür; halka copy'si GEÇMİŞ ZAMANLA onun yaptığı şeyi anlatır ve ikinci bir davet eklenmez."
+  },
+  {
+   "ad": "MarketAttackOverlay",
+   "sinif": "overlay",
+   "dosya": "Components/Animations/MarketAttackOverlay.swift",
+   "an": "Emri geçtiği anı yönüyle (Long/Short) ve kaldıracıyla bir SALDIRI olarak görür — işlem soğuk bir onay satırına indirgenmez."
+  },
+  {
+   "ad": "OrderContributionToastHost",
+   "sinif": "host",
+   "dosya": "Components/Animations/OrderContributionToastHost.swift",
+   "an": "Emeğinin kendi hanesinden çıkıp Order'ı beslediğini 'ORDER +N' birikimiyle görür — her vuruşta değil, momentum toplandığında."
+  },
+  {
+   "ad": "PackRevealHost",
+   "sinif": "host",
+   "dosya": "Components/Animations/PackRevealHost.swift",
+   "an": "Aldığı paketin içinden gerçekte ne çıktığını tek tek görür; tier ve adet sunucu tablosundan gelir, uydurulmaz."
+  },
+  {
+   "ad": "RealizePopHost",
+   "sinif": "host",
+   "dosya": "Components/Animations/PnLCelebrationOverlay.swift",
+   "an": "Kâr ya da zararın gerçekleştiği anı bedeninde hisseder; kazanç dili ile THE HURT dili birbirine sızmaz."
+  },
+  {
+   "ad": "PurchaseAscensionHost",
+   "sinif": "host",
+   "dosya": "Components/Animations/PurchaseAscensionHost.swift",
+   "an": "Ödediği paranın güce döndüğü anı fiziksel olarak yaşar: ışık sütunu taahhüdünün boyutuyla ölçeklenir, eline makbuz değil taç verilir."
+  },
+  {
+   "ad": "PurchaseAscensionOverlay",
+   "sinif": "overlay",
+   "dosya": "Components/Animations/PurchaseAscensionHost.swift",
+   "an": "Taç giyme töreninin ışık sütunu, ışın burst'ü ve tacı bu katmanda çizilir; dokunamaz, yalnız yaşar ve tören kendini sonlandırır."
+  },
+  {
+   "ad": "GlobalLoadingOverlayHost",
+   "sinif": "host",
+   "dosya": "Components/Common/GlobalLoadingOverlayHost.swift",
+   "an": "Yalnız gerçekten beklediğinde bekletildiğini anlar: hedef hazırsa perde hiç görünmez, 120 ms altı bekleme süse dönüşmez."
+  },
+  {
+   "ad": "Image_TextSheet",
+   "sinif": "sheet",
+   "dosya": "Components/Common/Image+TextSheet.swift",
+   "an": "Yaptığı işin tuttuğunu ya da tutmadığını tek görsel + tek cümleyle anlar; başarı ile hata aynı dilden konuşur."
+  },
+  {
+   "ad": "InfoCloseSheet",
+   "sinif": "sheet",
+   "dosya": "Components/Common/InfoCloseSheet.swift",
+   "an": "Toplanacak bir şey olmadığını sakin bir bilgi kartıyla öğrenir; boş sonuç sessizlikle geçiştirilmez."
+  },
+  {
+   "ad": "PurchaseSuccessOverlay",
+   "sinif": "overlay",
+   "dosya": "Components/Common/PurchaseSuccessBadge.swift",
+   "an": "Satın almanın gerçekten tamamlandığını görür; boş içerik dolu gibi duyurulmaz."
+  },
+  {
+   "ad": "PrimalBorderOverlay",
+   "sinif": "overlay",
+   "dosya": "Components/Common/TierFrameView.swift",
+   "an": "Kuşandığı parçanın tier'ini çerçevenin kendisinden okur; vitrindeki çerçeve statiktir, dikkatini çalmaz."
+  },
+  {
+   "ad": "IntervalsSheet",
+   "sinif": "sheet",
+   "dosya": "Components/CryptoMarket/IntervalsSheet.swift",
+   "an": "Grafiği hangi zaman aralıklarında göreceğini kendisi seçer; seçim çokludur ve geri alınabilir."
+  },
+  {
+   "ad": "SearchAndFavoritesSheet",
+   "sinif": "sheet",
+   "dosya": "Components/CryptoMarket/SearchAndFavoritesSheet/SearchAndFavoritesSheet.swift",
+   "an": "Aradığı sembolü bulur ve favorilerini kendisi kurar; favorisi yokken boşluk ona ne yapacağını söyler."
+  },
+  {
+   "ad": "TpSlSheet",
+   "sinif": "sheet",
+   "dosya": "Components/CryptoMarket/TpSlSheet.swift",
+   "an": "Bekleyen emri için TP/SL formunu açar ama alanların KAPALI olduğunu görür — backend gövdeyi okumadığı sürece ekran 'kaydettim' yalanını söylemez."
+  },
+  {
+   "ad": "DailyReturnSceneHost",
+   "sinif": "host",
+   "dosya": "Components/DailyReturn/DailyReturnSceneHost.swift",
+   "an": "Güne döndüğünde onu karşılayan sahnedir: yokluğunda ne biriktiğini görür, satış değil DÖNÜŞ kutlanır."
+  },
+  {
+   "ad": "DojoReturnCardHost",
+   "sinif": "host",
+   "dosya": "Components/DojoReturn/DojoReturnCardHost.swift",
+   "an": "Dōjō'dan döndüğünde ne yaptığının kaydını görür; fiyat, geri sayım ya da 'neredeyse başarıyordun' dili yoktur."
+  },
+  {
+   "ad": "FounderPeakCardHost",
+   "sinif": "host",
+   "dosya": "Components/FounderPeak/FounderPeakCardHost.swift",
+   "an": "Kurucu zirvesinin kendisine ait olduğunu görür; buradaki 'claim' ödül toplamaktır, ödeme yapmak değil."
+  },
+  {
+   "ad": "DoctrineInvestitureHost",
+   "sinif": "host",
+   "dosya": "Components/Identity/DoctrineInvestitureHost.swift",
+   "an": "Bir doktrin hattını kuşandığı saniyede duruş, renk, ses ve felsefenin tek anda giyildiğini HİSSEDER; eskiden dünya sessizce recolor oluyordu, artık tören var."
+  },
+  {
+   "ad": "IdentityAppearanceSlot",
+   "sinif": "host",
+   "halka": "DOJO",
+   "dosya": "Components/Identity/IdentityAppearanceSlot.swift",
+   "adet": 1,
+   "an": "Kazandığı görünümü slota takar; slotu satın alma akışı NÖTR, içindeki kazanım altın."
+  },
+  {
+   "ad": "IdentityClaimCeremonyHost",
+   "sinif": "host",
+   "dosya": "Components/Identity/IdentityClaimCeremonyHost.swift",
+   "an": "Omegatsu tanığını verdikten sonra isim hakkını KAZANDIĞINI törenle öğrenir; hak sunucuda durduğu için cihaz değişince kaybolmaz, iki kez de doğmaz."
+  },
+  {
+   "ad": "IdentityClaimSheet",
+   "sinif": "sheet",
+   "dosya": "Components/Identity/IdentityClaimSheet.swift",
+   "an": "İsmini Gold ödeyerek talep ettiği anı yaşar; para dokunan bu yüzeyde tek bir çeviri sızıntısı görmez."
+  },
+  {
+   "ad": "IdentityClaimSheet#alert",
+   "sinif": "alert",
+   "dosya": "Components/Identity/IdentityClaimSheet.swift",
+   "adet": 1,
+   "an": "İsim hakkının neden şu an verilmediğini okur ve her hata dalında kendisini ilerleten bir butonla karşılaşır — çıkmaz sokak yoktur."
+  },
+  {
+   "ad": "IdentityLadderRail",
+   "sinif": "host",
+   "halka": "DOJO",
+   "dosya": "Components/Identity/IdentityLadderRail.swift",
+   "adet": 1,
+   "an": "Kimlik hattının set merdivenini görür: hangi basamak doldu, hangisi bir sonraki düşüşü bekliyor. Dolan basamak altındır, boş basamak nötr."
+  },
+  {
+   "ad": "IdentityRevealHost",
+   "sinif": "host",
+   "dosya": "Components/Identity/IdentityRevealHost.swift",
+   "an": "Zirvenin hemen ardından sahip olmadığı bir doktrin hattıyla baskısız tanışır — geri sayım yok, kıtlık dili yok, fiyat yok, hat başına ömürde bir kez."
+  },
+  {
+   "ad": "SetCompletionHost",
+   "sinif": "host",
+   "dosya": "Components/Identity/SetCompletionHost.swift",
+   "an": "5/5 seti tamamladığı an töreni SAHİPLİKTEN alır — kuşanmayı beklemesi gerekmez."
+  },
+  {
+   "ad": "KokenKapisi",
+   "sinif": "host",
+   "halka": "TERMINAL",
+   "dosya": "Components/Inventory/KokenKapisi.swift",
+   "adet": 1,
+   "an": "Envanterde bir kopyanın nereden geldiğini görür; kazanılan kopya altın, satın alınan nötr. Kapı onu kaynağına götürür."
+  },
+  {
+   "ad": "AnteroomGate",
+   "sinif": "host",
+   "halka": "ULASILAMAZ",
+   "dosya": "Components/LFAGame/Anteroom/AnteroomGate.swift",
+   "adet": 1,
+   "an": "ULAŞILAMAZ — dosya kendi klasörü dışında hiçbir yerden çağrılmıyor (2026-09-10 ölçümü). ODA'nın önüne oda koyma niyeti omurgaya işlenmedi; oyuncu bu kapıya hiçbir sunum zincirinden gelemez."
+  },
+  {
+   "ad": "CryptoMarketEquipSection#dialog",
+   "sinif": "dialog",
+   "dosya": "Components/LFAGame/CryptoMarketEquipSection.swift",
+   "adet": 1,
+   "an": "ULAŞILAMAZ — 187 satırlık `struct CryptoMarketEquipSection` yalnız kendi dosyasında bildiriliyor; koddaki her başka geçiş YORUM içinde (2026-05-02'de bağımsız `CryptoEquipmentView` sayfasına taşındı). Oyuncu bu dialog'a hiçbir sunum zincirinden gelemez."
+  },
+  {
+   "ad": "DropMultiplierLockedOverlayHost",
+   "sinif": "host",
+   "dosya": "Components/LFAGame/DropMultiplierLockedOverlayHost.swift",
+   "an": "Bir çarpanın neden kilitli olduğunu dürüstçe okur; zincir SIRASINDA tier yüzdeleri hiç gösterilmez, o sayılar StreakHub'da yaşar."
+  },
+  {
+   "ad": "LFAItemEquipSection#dialog",
+   "sinif": "dialog",
+   "dosya": "Components/LFAGame/LFAItemEquipSection.swift",
+   "adet": 1,
+   "an": "Dokunduğu slot için ne yapacağı (değiştir / çıkar) sorulur; slot numarası başlıkta durduğu için yanlış slota basma korkusu kalmaz."
+  },
+  {
+   "ad": "LFAOmegatsuResultHost",
+   "sinif": "host",
+   "dosya": "Components/LFAGame/LFAOmegatsuResultHost.swift",
+   "an": "Zincir bittiğinde performansının tam dökümünü alır; sayı yoğunluğu burada DOĞRU yerdedir çünkü iş bitmiştir, analiz zamanıdır."
+  },
+  {
+   "ad": "LFAOnegetsuOverlayHost",
+   "sinif": "host",
+   "dosya": "Components/LFAGame/LFAOnegetsuOverlayHost.swift",
+   "an": "Onegetsu penceresinin açıldığını ve kapanmakta olduğunu tek bakışta görür; faz göstergesi başka bir katmanın altında yıkanmaz."
+  },
+  {
+   "ad": "LFAModeSelectSheet",
+   "sinif": "sheet",
+   "dosya": "Components/LFAGame/LFAPairSelectCard.swift",
+   "an": "Hangi odaya gireceğini kapıdaki tabeladan doğru okur; PLAY / PREPARE / MEASURE rotalarının hiçbiri kaybolmaz."
+  },
+  {
+   "ad": "PushDeepLinkHost",
+   "sinif": "host",
+   "dosya": "Components/MainTab/PushDeepLinkHost.swift",
+   "an": "Bildirimden gelen oyuncu vaat edilen ekranda açılır; tanınmayan bir rota onu boşluğa düşürmez."
+  },
+  {
+   "ad": "LeverageWarningSheet",
+   "sinif": "sheet",
+   "dosya": "Components/Market/LeverageWarningSheet.swift",
+   "an": "Kaldıracın ne demek olduğunu coachmark dışında da, kendi dilinde okur."
+  },
+  {
+   "ad": "AppVersionSheet",
+   "sinif": "sheet",
+   "dosya": "Components/Settings/AppVersionSheet.swift",
+   "an": "Hangi sürümü çalıştırdığını görür; ham session/device ID'si ona gösterilmez."
+  },
+  {
+   "ad": "FPSCounterWindow",
+   "sinif": "overlay",
+   "dosya": "Components/Settings/FPSCounterHUD.swift",
+   "an": "Sayacı açtığında oyunun gerçekte kaç kare çizdiğini — anlık değil, min fps ve hitch olarak — kendi gözüyle görür; ölçen alet ölçtüğü şeyi bozmasın diye ayrı pencerede yaşar.",
+   "not": "2026-08-22 (PK-surec-16): `an` nöbetinin ilk avı. Kalem `FpsCounterOverlay` / `Components/Common/FpsCounterOverlay.swift` diyordu; o dosya AYNI oturumda SİLİNDİ (git: `D`) ve alet `Components/Settings/FPSCounterHUD.swift`e taşındı — hitch aritmetiği aynen, min fps eklendi, ölçen aletin ölçtüğü şeyi bozmaması için ayrı pencere mimarisine geçildi. Dışarıdan çağrılan sembol artık `FPSCounterWindow` (GraphicsSettingsView + MainTabView); eski ad kodda yalnız bir YORUMDA geçiyor ve yorum bir yüzey doğurmaz. Kalem SİLİNMEDİ, CANLI sembole nişan alacak biçimde dönüştürüldü; `sinif` ve `toplam` 2026-08-19 ölçümünün kaydı olduğu için değişmedi."
+  },
+  {
+   "ad": "NotificationsSettingsView#alert",
+   "sinif": "alert",
+   "dosya": "Components/Settings/NotificationsSettingsView.swift",
+   "adet": 1,
+   "an": "Bildirim ayarını değiştirmenin sonucunu, gerçekten işleyen gönderim merdiveniyle (48h/7d) aynı cümlede okur."
+  },
+  {
+   "ad": "UpdatePasswordView#alert",
+   "sinif": "alert",
+   "dosya": "Components/Settings/UpdatePasswordView.swift",
+   "adet": 3,
+   "an": "Şifre kuralının gerçekte ne olduğunu görür; hata sonrası ekranda kalır, yalnız hatalı alan temizlenip odaklanılır."
+  },
+  {
+   "ad": "SicilDetaySheet",
+   "sinif": "sheet",
+   "halka": "CEKMECE",
+   "dosya": "Components/Sicil/SicilDetaySheet.swift",
+   "adet": 1,
+   "an": "Tek bir sicil satırının kanıtını, kanalını ve yazıldığı anı görür."
+  },
+  {
+   "ad": "BarbellToggleCard#alert",
+   "sinif": "alert",
+   "dosya": "Components/Signal/BarbellToggleCard.swift",
+   "adet": 1,
+   "an": "Barbell'i kapatmanın bedava olmadığını tam o anda öğrenir: açık pozisyonlarının kapanacağı yazılıdır ve iptal hâlâ elindedir."
+  },
+  {
+   "ad": "OnegetsuOverlay",
+   "sinif": "overlay",
+   "dosya": "Components/Signal/OnegetsuOverlay.swift",
+   "an": "Omegatsu'nun 3,7 saniyesinde Onegetsu'nun kapalı olduğunu ekranın kendisinden anlar; ondan yeni bir gesture öğrenmesi istenmez."
+  },
+  {
+   "ad": "SignalLeaderboardSheet",
+   "sinif": "sheet",
+   "dosya": "Components/Signal/SignalLeaderboardSheet.swift",
+   "an": "Streak tahtasında YALNIZ kendi satırının kuşandığı doktrinin renginde yandığını görür — 'bu benim' hissi buradan doğar."
+  },
+  {
+   "ad": "BuyItemModal",
+   "sinif": "modal",
+   "dosya": "Components/Silkroad/BuyItemSheet.swift",
+   "an": "Bir ilanı almadan önce kimden aldığını görür; vendor (bot) rozetiyle ayrılır ve oyuncu gibi konuşturulmaz."
+  },
+  {
+   "ad": "DeleteItemSheet",
+   "sinif": "sheet",
+   "dosya": "Components/Silkroad/DeleteItemSheet.swift",
+   "an": "Bir parçayı silmenin geri dönüşü olmadığını onaylar; TR metni en dar cihazda (375pt) bile taşmaz."
+  },
+  {
+   "ad": "InsufficientBalanceSheet",
+   "sinif": "sheet",
+   "dosya": "Components/Silkroad/InsufficientBalanceSheet.swift",
+   "an": "Bakiyesinin yetmediğini öğrenir; ödeme butonunun yakınında hiçbir aidiyet ya da kıtlık baskısı kurulmaz."
+  },
+  {
+   "ad": "AcceptOrRejectSheet",
+   "sinif": "sheet",
+   "dosya": "Components/Trade/AcceptOrRejectSheet.swift",
+   "an": "Gelen isteği kabul mü ret mi edeceğini iki net butonla karara bağlar; gizli bir üçüncü sonuç yoktur."
+  },
+  {
+   "ad": "WelcomeCarouselHost",
+   "sinif": "host",
+   "dosya": "Components/Welcome/WelcomeCarouselHost.swift",
+   "an": "İlk 60 saniyede oyunun ne olduğunu deterministik sırayla öğrenir: önce disclaimer, sonra carousel, sonra coachmark."
+  },
+  {
+   "ad": "LFASlashOverlay",
+   "sinif": "overlay",
+   "dosya": "NewComponents/Activity/LFASlashFX.swift",
+   "an": "Vuruşunun izini ekranda bırakır; aynı girdide aynı şekil çizilir, efekt kareden kareye savrulmaz."
+  },
+  {
+   "ad": "CurrencyPrimerSheet",
+   "sinif": "sheet",
+   "dosya": "NewComponents/Common/CurrencyPrimerSheet.swift",
+   "an": "P1X'in ne olduğunu ve ASLA SATILMADIĞINI ilk elden öğrenir; sheet'in xmark dışında bir birincil çıkışı da vardır."
+  },
+  {
+   "ad": "WornStateRail",
+   "sinif": "host",
+   "halka": "EV",
+   "dosya": "NewComponents/Common/WornStateRail.swift",
+   "adet": 1,
+   "an": "Kimlik şeridinde giydiği hâli görür — kazanılmış olan işaretli, ötekiler sessiz."
+  },
+  {
+   "ad": "ApplySignalSheet",
+   "sinif": "sheet",
+   "dosya": "NewComponents/Sheets/ApplySignalSheet.swift",
+   "an": "Bir Signal'i kendi pozisyonuna uygularken bunun simüle bir işlem olduğunu aynı yüzeyde okur."
+  },
+  {
+   "ad": "PriceInfoSheet",
+   "sinif": "sheet",
+   "dosya": "NewComponents/Sheets/PriceInfoSheet.swift",
+   "an": "Takasın gerçek maliyetini görür: kur, fiyat etkisi ve en az alacağı miktar ayrı ayrı yazılıdır."
+  },
+  {
+   "ad": "PriceSheet",
+   "sinif": "sheet",
+   "dosya": "NewComponents/Sheets/PriceSheet.swift",
+   "an": "Emrini hangi fiyattan ve hangi vadeyle kuracağını görür; 'Use Market' ile piyasaya teslim olmayı da seçebilir."
+  },
+  {
+   "ad": "PrivacyPolicySheet",
+   "sinif": "sheet",
+   "dosya": "NewComponents/Sheets/PrivacyPolicySheet.swift",
+   "an": "Verisinin ne olduğunu okur; hesabını silmenin yolu belgede gerçek adımlarla yazılıdır."
+  },
+  {
+   "ad": "SelectPairSheet",
+   "sinif": "sheet",
+   "dosya": "NewComponents/Sheets/SelectPairSheet.swift",
+   "an": "Hangi çiftte işlem yapacağını görseli ve 24s değişimiyle birlikte seçer; hata hâlinde 'Try Again' elinin altındadır."
+  },
+  {
+   "ad": "StoreItemMarketBuyModal",
+   "sinif": "modal",
+   "dosya": "NewComponents/Sheets/StoreItemMarketBuyModal.swift",
+   "durum": "MUHURLU",
+   "not": "2026-08-22 ölçüldü: dış referans 0, bildirim dışı iç kullanım 0 — yüzey KODDAN DOĞMUYOR. Silinmedi (Xcode proje referansı); dosyaya kanonik `MÜHÜR 2026-08-22` damgası yazıldı. Kalem sayımdan DÜŞÜRÜLMEDİ, bilerek: toplam 131 ve `sayimlar` 2026-08-19 ölçümünün kaydıdır, geriye dönük düzeltilirse ölçüm tarihi yalan söyler. Bu alan envanterin 'sayılıyor ama doğmuyor' gerçeğini kaydeder; makine denetimi `tools/numbers/muhur_envanter_guard.py` (kaynak: Swift dosyasındaki damga, BU alan DEĞİL — nöbet kendi kurulumunu ölçmesin).",
+   "an": "ULAŞILAMAZ — gövdesi `EmptyView()`, dış referansı 0 ve bildirim dışı iç kullanımı 0; Apple anti-fraud gerekçesiyle boşaltılıp `MÜHÜR 2026-08-22` damgası yazıldı. Yalnız Xcode proje referansı için duruyor, oyuncu bu modal'ı hiç görmez."
+  },
+  {
+   "ad": "TermsOfUseSheet",
+   "sinif": "sheet",
+   "dosya": "NewComponents/Sheets/TermsOfUseSheet.swift",
+   "an": "Kabul ettiği sözleşmeyi okur; aynı dizide iki dil karışmaz, metin baştan sona tek dildedir."
+  },
+  {
+   "ad": "LongShortSheet",
+   "sinif": "sheet",
+   "dosya": "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift",
+   "an": "Long mu Short mu gideceğine karar verirken 'Simulated trade — virtual currency' satırı gözünün önündedir."
+  },
+  {
+   "ad": "LongShortSheet#alert",
+   "sinif": "alert",
+   "dosya": "NewComponents/Terminal/LongShortSheet/LongShortSheet.swift",
+   "adet": 1,
+   "an": "Emri göndermeden önce eksik koşulu (Keyboard) görür; aynı ekranda ticaretin simüle olduğu beyanı da durur."
+  },
+  {
+   "ad": "pushAccountInfo",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Hesabının gerçek bilgilerine ve silme yoluna Profile → Account Info üzerinden ulaşabildiğini görür."
+  },
+  {
+   "ad": "pushAchievements",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Şimdiye dek neyi başardığını tek duvarda görür; ekranın çalışan bir çıkışı vardır."
+  },
+  {
+   "ad": "pushActivity",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Activity hub'ına gelir ve LFACard toplam-pop'uyla birikiminin nereye gittiğini tek bakışta görür."
+  },
+  {
+   "ad": "pushChooseLanguage",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Oyunun dilini kendisinin seçtiğini görür; seçim anında karşılığını verir."
+  },
+  {
+   "ad": "pushCoinDetail",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Tek bir sembolün derinliğine iner; buradaki her sayı canlı veriden gelir, hiçbiri çapa olsun diye uydurulmaz."
+  },
+  {
+   "ad": "pushCryptoEquipment",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Crypto slotunu kuşanmak için ayrı bir odaya girdiğini anlar — bu artık bir sheet değil, kendi sayfasıdır."
+  },
+  {
+   "ad": "pushDailyChallenge",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Bugünün meydan okumasının ne olduğunu görür; onu ham DB kelimeleri değil oyuncunun dili karşılar."
+  },
+  {
+   "ad": "pushFightArenaGate",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "DŌJŌ'nun kapısında kata merdivenini ve SABİT ödül tablosunu bout'a girmeden ÖNCE görür."
+  },
+  {
+   "ad": "pushFriends",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Kimlerle birlikte yürüdüğünü görür; tutulmayacak hiçbir vaat bu ekranda yazmaz."
+  },
+  {
+   "ad": "pushGamesHub",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Üç oyun modülünün vitrinini görür ve hangisine gireceğine kendisi karar verir."
+  },
+  {
+   "ad": "pushGraphicsSettings",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Efektleri kısabildiğini öğrenir; Reduce Motion açıkken ışık susar ama sayılar aynen okunur."
+  },
+  {
+   "ad": "pushHighwayPass",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Sezonun ödül merdivenini tam görür; tablo ve geri sayım sunucu verisine dayanır."
+  },
+  {
+   "ad": "pushHistoryDetailView",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Tek bir işlemde ne olduğunu satır satır görür — 'ne oldu' sorusu cevapsız kalmaz."
+  },
+  {
+   "ad": "pushHistoryView",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Geçmişinin kaydını görür; yaptığı her şeyin sayıldığını anlar."
+  },
+  {
+   "ad": "pushInventory",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Sahip olduğu her şeyi tek yerde görür; envanter boşken bile ekran ona ne yapacağını söyler."
+  },
+  {
+   "ad": "pushLFA",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Oyunun kalbine iner: önce odağını ve sabrını eğitir, eşya ticareti ile kripto simülasyonu o eğitimin sınandığı alanlardır — amaç değil araç."
+  },
+  {
+   "ad": "pushLFACoreSettings",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "LFA Core'un üç tuşunu ve ayarlarını görür; mekanik DONUK kalır, değişen yalnız onun tercihidir."
+  },
+  {
+   "ad": "pushLFALaser",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Pasif hattın o çalışmazken ne biriktirdiğini görür; mekanik donuktur, konuşan yalnız chrome'dur."
+  },
+  {
+   "ad": "pushLFAPlay",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Doğrudan oyuna başlar ve onboarding'in vaat ettiği ödemeyi İLK KAREDEN alır; Streak etiketi bu ekrana bağlı kalır."
+  },
+  {
+   "ad": "pushLeaderBoard",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Nerede durduğunu görür ve sıralamanın SATILAMADIĞI cümlesini aynı ekranda okur."
+  },
+  {
+   "ad": "pushLiveEventDetail",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Etkinliğin kurallarını ve tablosunu görür; fiyat yalnız StoreKit'ten geldiğinde basılır, sabit kodlu para birimi görmez."
+  },
+  {
+   "ad": "pushLiveEvents",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Hangi etkinliğin ne zaman olduğunu takvimden görür; geçmiş ile gelecek birbirine karışmaz."
+  },
+  {
+   "ad": "pushMaintenance",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "ULAŞILAMAZ — `func pushMaintenance` bildiriliyor ve `.maintenance` rotasını üretiyor ama bu fonksiyonu ÇAĞIRAN yok; oyuncu rotayı router üzerinden açamaz. Hedef ekran ölü DEĞİL: `MaintenanceView` internet kesintisinde `AppCoordinator`dan çiziliyor — ölü olan yalnız bu push kapısıdır.",
+   "durum": "SİLİNDİ",
+   "silindi": "2026-08-22",
+   "silinmeGerekcesi": "Bu kaydın kendi teşhisi (`an` alanı) DOĞRUYDU ve iş üretti: rota ulaşılamazdı. Çözüm `func pushMaintenance` SİLİNMESİ oldu — `MainFlowRouter.swift`te yerinde tarihli bir SİLİNDİ notu duruyor ve bakım perdesi artık `AppCoordinator` üzerinden sunuluyor (kayıt orada, `:130`). Kayıt SİLİNMEDİ, damgalandı: neden var olduğu ve neden kalktığı bir sonraki denetimin yeniden keşfetmesi gereken bir şey olmasın ([[feedback-transform-dont-delete]])."
+  },
+  {
+   "ad": "pushMyOrders",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Hangi varlığının açık emirlerde KİLİTLİ olduğunu görür; parasını 'nerede' diye aramaz."
+  },
+  {
+   "ad": "pushNotificationsScreen",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Kendisine ne söylendiğini toplu görür; okunmuş ile okunmamış ayrımı kaybolmaz."
+  },
+  {
+   "ad": "pushNotificationsSettings",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Hangi bildirimi alacağını seçer; ekranda vaat edilen her bildirim gerçekten gönderilir."
+  },
+  {
+   "ad": "pushOrderHub",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Ait olduğu Order'ın salonuna girer ve kolektifin emeğinin nereye gittiğini görür."
+  },
+  {
+   "ad": "pushPnlAnalysisView",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Kâr-zarar davranışını bütün olarak görür; simülasyon beyanı ekranın altında sabit durur."
+  },
+  {
+   "ad": "pushPrivacyPolicy",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Verisiyle ne yapıldığını okur ve hesabını silmenin GERÇEK in-app yolunu belgede adım adım bulur."
+  },
+  {
+   "ad": "pushProfile",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Kim olduğunu ve neye sahip olduğunu tek ekranda görür; ayarlara ve hesabına giden yol buradan açılır."
+  },
+  {
+   "ad": "pushPurchase",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Gerçek parayla neyi satın aldığını görür; teklif rayının vaat ettiği ürünle burada satılan ürün birebir aynıdır."
+  },
+  {
+   "ad": "pushQuantumForge",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Yükseltmenin garantili OLMADIĞINI dürüstlük cümlesiyle okur ve riski bilerek alır."
+  },
+  {
+   "ad": "pushRewards",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Hak ettiği ödülleri toplar; buradaki 'claim' gerçekten toplamaktır."
+  },
+  {
+   "ad": "pushSettings",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Oyunu kendi bedenine göre ayarlayabildiğini görür; abonelik maddesi, 24 saat kuralı ve iptal yolu da buradadır."
+  },
+  {
+   "ad": "pushShowcaseManagement",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Vitrinini kendisinin kurduğunu görür; ne göstereceğine o karar verir."
+  },
+  {
+   "ad": "pushSignal",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Günün Signal tablosunu görür; içerideki ATTACK/REINFORCE kelimeleri ona hiçbir zaman ulaşmaz."
+  },
+  {
+   "ad": "pushStanceChamber",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Duruşunu seçer ve bunun salt kozmetik olduğunu, sahiplikten açıldığını anlar — satış dili duymaz."
+  },
+  {
+   "ad": "pushStreakHub",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Zincirinin kaç gün olduğunu ve neyi koruduğunu görür; karşılanmayacak hiçbir vaat bu ekranda yazılmaz."
+  },
+  {
+   "ad": "pushSubscriptionStatus",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Aboneliğinin ne zaman YENİLENECEĞİNİ ve iptalinde neyin elinde kalacağını tek cümlede okur."
+  },
+  {
+   "ad": "pushTerminalCaravan",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Kervanın bugün neyi alıp neyi sattığını görür; burada takas edilen şey oyun eşyasıdır."
+  },
+  {
+   "ad": "pushTermsOfUse",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Hangi kuralları kabul ettiğini okur; şirket adı üç kanonik formdan biriyle, tek biçimde yazılıdır."
+  },
+  {
+   "ad": "pushTrade",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Eşya takasının ana ekranına gelir; neyi neyle değiştirdiği ve karşısında kimin durduğu belirsiz kalmaz."
+  },
+  {
+   "ad": "pushTutorials",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Oyunun nasıl çalıştığını tek merkezden öğrenir; simulated-gambling ifşası da bu yüzey tarafından taşınır."
+  },
+  {
+   "ad": "pushUpdatePassword",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Şifresini değiştirirken kuralı önceden bilir; hata onu ekrandan atmaz."
+  },
+  {
+   "ad": "pushUserStats",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Kendi rakamlarını görür ve hiçbirinin uydurulmadığını bilir."
+  },
+  {
+   "ad": "pushVipStatus",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "VIP durumunun bugün ona ne verdiğini görür; ayrıcalık listesi yarım bırakılmaz."
+  },
+  {
+   "ad": "pushWallet",
+   "sinif": "rota",
+   "dosya": "Routing/MainFlowRouter.swift",
+   "an": "Cüzdanındaki her kalemi görür — hiçbiri sessizce sıfıra düşmez — ve SIMULATED çerçevesinin burada da durduğunu fark eder."
+  },
+  {
+   "ad": "CreateAccount#alert",
+   "sinif": "alert",
+   "dosya": "View/Auth/CreateAccount/CreateAccount.swift",
+   "adet": 1,
+   "an": "Kaydın neden ilerlemediğini tek cümleyle öğrenir; buton in-flight kilitli olduğu için iki kez basıp iki hesap doğurmaz."
+  },
+  {
+   "ad": "StartView#alert",
+   "sinif": "alert",
+   "dosya": "View/Auth/CreateAccount/StartView.swift",
+   "adet": 1,
+   "an": "Yaş kapısında ya da eksik alanda durdurulduğunu anlar — ilerleme kapanır, ama ekran onu dışarı atmaz."
+  },
+  {
+   "ad": "StartView#cover",
+   "sinif": "cover",
+   "dosya": "View/Auth/CreateAccount/StartView.swift",
+   "adet": 2,
+   "an": "Hesap kurma zincirinin tam ekran adımına geçer; bu zincirde en az bir kez 'gerçek para yok' beyanı karşısına çıkar."
+  },
+  {
+   "ad": "GuestEntryView#alert",
+   "sinif": "alert",
+   "dosya": "View/Auth/GuestEntryView.swift",
+   "adet": 1,
+   "an": "Misafir olarak girmenin neyi hemen verdiğini ve neyi ertelediğini kapıyı geçmeden önce anlar."
+  },
+  {
+   "ad": "LinkAccountSheet",
+   "sinif": "sheet",
+   "dosya": "View/Auth/LinkAccountSheet.swift",
+   "an": "Misafir ilerlemesini kalıcı hesaba bağlarken sıranın GÜVENLİ olduğunu görür: önce doğrulama, sonra bağlama."
+  },
+  {
+   "ad": "LinkAccountSheet#alert",
+   "sinif": "alert",
+   "dosya": "View/Auth/LinkAccountSheet.swift",
+   "adet": 1,
+   "an": "Misafir ilerlemesini kalıcı hesaba bağlarken adımın nerede takıldığını görür; ilerlemesinin durduğu yerde durduğunu bilir."
+  },
+  {
+   "ad": "SignIn#alert",
+   "sinif": "alert",
+   "dosya": "View/Auth/SignIn/SignIn.swift",
+   "adet": 1,
+   "an": "Girişinin neden reddedildiğini net biçimde okur; 'kodu yolladık' deniyorsa kod gerçekten yollanmıştır."
+  },
+  {
+   "ad": "DisclaimerModal",
+   "sinif": "modal",
+   "dosya": "View/Disclaimer/DisclaimerModal.swift",
+   "an": "İlk açılışta oyunun ne OLMADIĞINI okumadan geçemez; kapatma yalnız butonladır ve bu kasıtlıdır."
+  },
+  {
+   "ad": "QuantumForgeView#cover",
+   "sinif": "cover",
+   "dosya": "View/Main/Forge/QuantumForgeView.swift",
+   "adet": 1,
+   "an": "Forge'un tam ekran töreninde, başarı oranının %100 OLMADIĞINI yazan dürüstlük cümlesiyle riski bilerek alır."
+  },
+  {
+   "ad": "CryptoEquipmentView#dialog",
+   "sinif": "dialog",
+   "dosya": "View/Main/Game/CryptoEquipmentView.swift",
+   "adet": 1,
+   "an": "Crypto trade'in Keyboard istediğini sessiz bir 403 yerine açık bir kartla öğrenir ve equip odasına giden CTA'yı görür."
+  },
+  {
+   "ad": "LFAGame#dialog",
+   "sinif": "dialog",
+   "dosya": "View/Main/Game/LFAGame.swift",
+   "adet": 1,
+   "an": "LFA hub'ında bir kararı onaylar; ekrandaki canlı ölçüm RAKAM, alınmamış rekor KELİME kalır (ZeroLaw).",
+   "rota": "MainFlowRouter · pushLFACoreSettings() → case .lfaCoreSettings: LFAGame()",
+   "kontrolEnvanteriNeden": "Bu yüzeyin ROTA ADI (`lfaCoreSettings`/`pushLFACoreSettings`) doktrin gereklerinin HİÇBİRİNDE geçmiyor (2026-08-22 ölçümü: gerek-ham.json 3742 gerek, isabet 0). Ekran denetimsiz DEĞİL — `LFAGame` adıyla 5 gerekte anılıyor — ama anıldığı yerlerin hepsi ZeroLaw ve APS/CPS dil kalemleri; LFA-DONUK kapsamında ADI HİÇ GEÇMİYOR (`selectPassive` 0 · `availablePassives` 0 isabet). Oysa aşağıdaki kontrollerden biri doğrudan LFA PASİFİNİ değiştiriyor ve `pasif` DONUK listesinde adıyla yazılı. Envanter bu boşluğu ADIYLA kayda geçirir; `lfa_kontrol_envanteri_guard.py` listeyi kodla EŞİT tutar.",
+   "kontroller": [
+    {
+     "ad": "EQUIPMENT kartı — LFAItemEquipSection",
+     "capa": "LFAItemEquipSection()",
+     "eylem": "3 item slotunu kuşandırır/söker; kendi sheet + confirmationDialog'unu taşır.",
+     "lfaKilidi": true,
+     "kilitTuru": "DOLAYLI",
+     "donukCagri": [],
+     "gerekce": "Kuşam değişimi sunucuda `syncBadgeOnEquipChange` → `paragon` → `calculateItemStats(selectedPassive, paragon)` zincirini sürer; yani kuşam PASİFİN SAYISINI oynatır. Kuşamın KENDİSİ meşru oynanıştır — kilitli olan, o sayısal boru hattının yeniden ayarlanmasıdır."
+    },
+    {
+     "ad": "BADGE PASSIVE açıcı — badgePassiveSection(_:) içindeki Button",
+     "capa": "showPassiveSheet = true",
+     "eylem": "Yalnız @State bayrağı kaldırır; pasif seçim dialog'unu açar. `.disabled(!slot.setComplete)` ile kapılı.",
+     "lfaKilidi": false,
+     "kilitTuru": "SUNUM",
+     "donukCagri": [],
+     "gerekce": "Hiçbir mekanik yazmaz, hiçbir ağ çağrısı yapmaz — sunum katmanı."
+    },
+    {
+     "ad": "PLAY — LFA Core'a giriş",
+     "capa": "router.pushLFAPlay()",
+     "eylem": "`lfaStore.configureEquipmentStats(cpsMaxLimit:mugetsuMultiplier:cpsPerTrigger:hasCPSMaster:)` ile motorun girdisini kurar, sonra oyun ekranına iter.",
+     "lfaKilidi": true,
+     "kilitTuru": "GİRDİ SINIRI",
+     "donukCagri": [
+      "configureEquipmentStats"
+     ],
+     "gerekce": "Değeri HESAPLAMAZ, İLETİR — ama donmuş motorun girdi sınırı burasıdır: iletilen dörtlü (cpsMaxLimit · mugetsuMultiplier · cpsPerTrigger · hasCPSMaster) kayarsa oyun sessizce başka bir oyun olur."
+    },
+    {
+     "ad": "info — LFATutorialView açıcı",
+     "capa": "showInfoSheet = true",
+     "eylem": "statsHeader'ın sağ ucunda; el kitabını sheet olarak açar.",
+     "lfaKilidi": false,
+     "kilitTuru": "SUNUM",
+     "donukCagri": [],
+     "gerekce": "Yalnız @State bayrağı. Açtığı `LFATutorialView` AYRI bir yüzeydir — bu ekranın kontrolü değil."
+    },
+    {
+     "ad": "PASİF SEÇİMİ — confirmationDialog(\"Select Badge Passive\") içindeki Button(passive)",
+     "capa": "lfaVM.selectPassive(slot: 1, itemCode: passive)",
+     "eylem": "`badgeSlot.availablePassives` üzerinde ForEach; seçilen kodu sunucuya yazar (`selectBadgePassive`), dönen slot ile `badgeSlots` tazelenir.",
+     "lfaKilidi": true,
+     "kilitTuru": "DOĞRUDAN",
+     "donukCagri": [
+      "selectPassive"
+     ],
+     "gerekce": "🔴 BU KALEMİN ASIL BULGUSU. `pasif` LFA-DONUK listesinde ADIYLA yazılı ve bu kontrol onu doğrudan değiştiriyor; buna karşın ne bir doktrin gereği (`selectPassive` isabet 0) ne de bir freeze tablosu onu çiviliyordu. YASA: seçim yalnız HANGİ pasifin aktif olduğunu değiştirir — pasifin SAYISAL değerini ASLA. Sayı `calculateItemStats(itemCode, paragon)`tan gelir ve `selectBadgePassive` o formüle dokunmaz."
+    }
+   ],
+   "kontrolDisi": [
+    {
+     "ad": "iptal — Button(AppLocale.t(\"common.cancel\"), role: .cancel)",
+     "neden": "KAPANIŞ, eylem değil. `role: .cancel` taşıyan buton dialog'u kapatır ve hiçbir şey yazmaz; sayıma girseydi her dialog'lu ekranın kontrol sayısı sunum biçimine göre şişerdi. Sayımın tekrar üretilebilir olması için dışarıda bırakılışı BURAYA yazılır — nöbet de aynı kuralı uygular."
+    },
+    {
+     "ad": ".sheet içindeki LFATutorialView()",
+     "neden": "AYRI YÜZEY. `.sheet` başka bir `View` struct'ını sunar ve onun kendi envanter kaydı vardır; `.confirmationDialog` ise BU ekranın kendi eylem listesidir (butonları burada bildirilir, burada iş görür). Ayrım nöbette de mekanik olarak uygulanır."
+    }
+   ]
+  },
+  {
+   "ad": "PassiveHarvestSheet",
+   "sinif": "sheet",
+   "dosya": "View/Main/Game/PassiveHarvestSheet.swift",
+   "an": "ULAŞILAMAZ — dosya başında `⚠️ MÜHÜRLÜ — ÇAĞRISIZ YÜZEY (2026-08-17, V26)` damgası var; sunum çağrısı LFAPlayView'dan sökülmüş, dış referans 0 ve bildirim dışı iç kullanım 0. Oyuncu bu sheet'i hiçbir yoldan açamaz."
+  },
+  {
+   "ad": "DojoGateView#cover",
+   "sinif": "cover",
+   "dosya": "View/Main/Games/FightArena/DojoGateView.swift",
+   "adet": 1,
+   "an": "Kata merdivenindeki bir bout tam ekran açılır; ödül tablosunu ZATEN görmüştür, sürpriz ve zamanlayıcı baskısı yoktur."
+  },
+  {
+   "ad": "DojoHomeView#ladder",
+   "sinif": "host",
+   "halka": "DOJO",
+   "dosya": "View/Main/Identity/DojoHomeView.swift",
+   "adet": 1,
+   "an": "Dōjō'da merdiven rayını okur; yükseldiğini görür, satın alamayacağını bilir."
+  },
+  {
+   "ad": "CoinSelectSheet",
+   "sinif": "sheet",
+   "dosya": "View/Main/Pro/ProView.swift",
+   "an": "Pro ekranında hangi coin'i izleyeceğini seçer; karar tek dokunuşluktur ve liste onu yormaz."
+  },
+  {
+   "ad": "AccountInfo#alert",
+   "sinif": "alert",
+   "dosya": "View/Main/Profile/ProfileSubViews/AccountInfo.swift",
+   "adet": 3,
+   "an": "Hesabına dair geri dönüşü olmayan bir adımın (silme/çıkış) eşiğinde durduğunu anlar — onay istenir, tek dokunuşla olup bitmez."
+  },
+  {
+   "ad": "Inventory#cover",
+   "sinif": "cover",
+   "dosya": "View/Main/Profile/ProfileSubViews/Inventory.swift",
+   "adet": 1,
+   "an": "Sahip olduğu parçayı tam ekranda inceler; envanter boşsa boşluk sessiz bırakılmaz, ne yapacağı söylenir."
+  },
+  {
+   "ad": "ItemStageView#dialog",
+   "sinif": "dialog",
+   "dosya": "View/Main/Profile/ProfileSubViews/ItemStageView.swift",
+   "adet": 1,
+   "an": "Bir parçayı sahneye koyma kararını onaylar; stat vermeyen ürün bunu kalıcı etiketiyle kendi söyler."
+  },
+  {
+   "ad": "pushKazanimSicili",
+   "sinif": "rota",
+   "halka": "CEKMECE",
+   "dosya": "View/Main/Profile/ProfileSubViews/KazanimSiciliView.swift",
+   "adet": 1,
+   "an": "Kendi kazanım sicilini okur: hangi hat, hangi kanıt, ne zaman. Boş kaide hedefi gizlemez."
+  },
+  {
+   "ad": "NameColorSheet#dialog",
+   "sinif": "dialog",
+   "dosya": "View/Main/Profile/ProfileSubViews/NameColorSheet.swift",
+   "adet": 1,
+   "an": "İsim rengini 500 Gold'a almadan ÖNCE ne aldığını görür: renk kendi adında gösterilir, bedel ve geri gelmezlik yazılır, sonra onaylar. Öncesinde tek dokunuşta gidiyordu — oyuncu adını o renkte görmeden ödüyordu."
+  },
+  {
+   "ad": "ShowcaseManagement#dialog",
+   "sinif": "dialog",
+   "dosya": "View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift",
+   "adet": 1,
+   "an": "Vitrin slotunu 1.000 Gold'a açmadan önce ne açtığını ve bedelin geri gelmediğini okur. Kazanılan slotla satın alınan slot aynı dili konuşmaz; onay adımı bu ayrımı ödemeden ÖNCE söyler."
+  },
+  {
+   "ad": "StoreGuideModal",
+   "sinif": "modal",
+   "dosya": "View/Main/Purchase/PurchaseScreen.swift",
+   "an": "Store'da neyin ne olduğunu okur; gerçek para fiyatı ile P1X aynı yüzeyde birbirine karışmaz."
+  },
+  {
+   "ad": "StreakTutorialSheet",
+   "sinif": "sheet",
+   "dosya": "View/Main/Streak/StreakTutorialSheet.swift",
+   "an": "Streak'in nasıl arttığını GERÇEK kuralıyla öğrenir: günde bir Chain (Omegatsu) → +1, ve günün ilk zinciri P1X bonusu verir."
+  },
+  {
+   "ad": "CryptoCoinSelectSheet",
+   "sinif": "sheet",
+   "dosya": "View/Main/Terminal/CryptoView.swift",
+   "an": "Terminal'de çifti değiştirirken SIMULATED watermark'ın kaybolmadığını görür."
+  },
+  {
+   "ad": "SimulationNoticeSheet",
+   "sinif": "sheet",
+   "dosya": "View/Main/Terminal/CryptoView.swift",
+   "an": "Pazarın gerçek olmadığını açık bir cümleyle okur; hiçbir copy pazarın ona ödeme yaptığını ima etmez."
+  },
+  {
+   "ad": "NewTerminalView#cover",
+   "sinif": "cover",
+   "dosya": "View/Main/Terminal/NewTerminalView.swift",
+   "adet": 1,
+   "an": "Eşya takasının tam ekran hâline geçer ve burada kripto değil oyun-item ticareti yaptığını dilin kendisinden anlar."
+  }
+ ],
+ "anAlani": "`an` = oyuncu bu yüzeye geldiğinde NE hisseder/anlar (tek cümle, PK-surec-16, 2026-08-22). 131 yüzeyin 23'ü 3691 kurallık külliyatın HİÇBİR satırında anılmıyordu — AN'sız, sahipsiz, sürüme girebilir durumdaydı. Sahipsizler koddan (dosya başlıkları + gerçek dizeler) okunarak yazıldı, kalanlar sahip kuralın kapsam cümlesinden türetildi. `ULAŞILAMAZ` ile başlayan AN bir İDDİADIR: o yüzeye hiçbir sunum zincirinden gelinemez; iddia `tools/numbers/yuzey_an_guard.py` tarafından KODA karşı çift yönlü denetlenir (canlıya ULAŞILAMAZ yazmak da, ölüye oyuncu cümlesi yazmak da kırmızı yakar)."
+}

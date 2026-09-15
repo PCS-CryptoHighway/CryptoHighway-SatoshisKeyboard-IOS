@@ -1,0 +1,209 @@
+{
+ "name": "Activity Vitrin-3 — HİS+İŞLEV Birleşik SPEC (16 dokunuş / 28 edit)",
+ "edits": [
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Common/IdentityLinesRail.swift",
+   "anchor": "            if switchesToTerminal {\n                router.selectedBottomTab = .main\n            }",
+   "change": "İŞLEV #1 (EN KRİTİK) — rail tap sonrası activeTab bayat kalıyordu; Terminal'den yapılan her push görünmez stack'e gidiyordu. Kanonik iki-alan deseni (SideMenu/CryptoMarketActivityCard paritesi).",
+   "code": "            if switchesToTerminal {\n                // İŞLEV #1 — kanonik iki-alan deseni: selectedBottomTab tek başına\n                // activeTab'ı güncellemez (tabBinding.set programatik değişimde\n                // koşmaz) → Terminal push'ları görünmez stack'e giderdi.\n                router.selectedBottomTab = .main\n                router.activeTab = .main\n            }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/LFABadgeSection.swift",
+   "anchor": "    @EnvironmentObject var lfaVM: LFAViewModel",
+   "change": "İŞLEV #7 hazırlık — coldFoldedRow Button'ı için router enjeksiyonu (Activity ağacında zaten mevcut).",
+   "code": "    @EnvironmentObject var lfaVM: LFAViewModel\n    @EnvironmentObject var router: MainFlowRouter"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/LFABadgeSection.swift",
+   "anchor": "    private var coldFoldedRow: some View {\n        HStack(spacing: normalizeWidth(10)) {",
+   "change": "İŞLEV #7 — chevron'lu ama tıklanamaz satır (yanıltıcı affordance) gerçek kapı olur: tap → LFACore Settings (equip yüzeyi). Görsel sıfır değişiklik; mevcut HStack gövdesi coldFoldedLabel olarak aynen kalır.",
+   "code": "    private var coldFoldedRow: some View {\n        Button {\n            hapticFeedback()\n            SFXManager.shared.playEnhanced(ActionSound.select)\n            router.pushLFACoreSettings()   // chevron'un sözü tutulur: equip ekranı\n        } label: {\n            coldFoldedLabel\n        }\n        .buttonStyle(ScaleButtonStyle())\n    }\n\n    private var coldFoldedLabel: some View {\n        HStack(spacing: normalizeWidth(10)) {"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/ViewModel/QuestHomeViewModel.swift",
+   "anchor": "            .sink { [weak self] result in\n                if case .failure = result {\n                    self?.claimingCode = nil\n                }",
+   "change": "İŞLEV #3 — quest CLAIM hata yolu tamamen sessizdi (offline'da spinner döner, açıklamasız geri alınır). Terminal guard-toast grameri + error sesi; imza değişikliği yok.",
+   "code": "            .sink { [weak self] result in\n                if case .failure = result {\n                    self?.claimingCode = nil\n                    // İŞLEV #3 — sessiz yutma yerine dürüst degraded sinyal\n                    // (guard-toast grameri; azar yok, kayıp iması yok).\n                    SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)\n                    NotificationCenter.default.post(\n                        name: .showInAppToast,\n                        object: nil,\n                        userInfo: [\n                            \"title\": \"The ledger didn't answer\",\n                            \"message\": \"Your reward stands untouched — the claim holds. Try again in a moment.\",\n                            \"icon\": \"seal\",\n                            \"color\": \"FFB86C\",\n                        ]\n                    )\n                }",
+   "comment": ""
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Activity/ActivityView.swift",
+   "anchor": "        .refreshable {\n            DispatchQueue.main.async {\n                userVM.getUserItems()\n                userVM.getUserWallet()\n                lfaVM.fetchEquippedItems()\n            }\n        }",
+   "change": "İŞLEV #4 — kozmetik pull-to-refresh gerçek avlu süpürmesi olur: force'lu cüzdan/item + quest + daily return + badge + PULSE tazeleme; spinner'a minimum gerçek-iş vuruşu (yalancı anında-bitiş biter). MainActor.run — refreshable @Sendable closure'dan @MainActor VM çağrıları güvenli.",
+   "code": "        .refreshable {\n            // İŞLEV #4 — dürüst çek-yenile: ekranın gerçek içerikleri tazelenir\n            // (quest/daily/badge/pulse dahil), force'lu cüzdan+item. Combine\n            // VM'leri await edilemediğinden spinner'a minimum gerçek-iş vuruşu.\n            await MainActor.run {\n                userVM.getUserItems(forceRefresh: true)\n                userVM.getUserWallet(forceRefresh: true)\n                lfaVM.fetchEquippedItems()\n                lfaVM.fetchBadgeStatus()\n                lfaVM.fetchAllBadgeSlots()\n                QuestHomeViewModel.shared.fetch()\n                DailyReturnViewModel.shared.fetch()\n                PulseLedger.shared.refresh()\n            }\n            try? await Task.sleep(nanoseconds: 600_000_000)\n        }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/DailyReturnActivityCard.swift",
+   "anchor": "            .buttonStyle(ScaleButtonStyle())\n            .padding(.horizontal, normalizeWidth(16))\n        }\n    }\n}",
+   "change": "İŞLEV #8 — kartın kendi fetch nabzı yoktu; sessiz fetch düşüşünde kart kaybolup Activity'ye giriş yeniden denemiyordu. QuestStripView self-gating deseni birebir taşınır (fetchIfStale 60s throttle'lı — spam yok).",
+   "code": "            .buttonStyle(ScaleButtonStyle())\n            .padding(.horizontal, normalizeWidth(16))\n            // İŞLEV #8 — kartın kendi fetch nabzı (QuestStripView paritesi):\n            // tek sessiz fetch düşüşü giriş yüzeyini kalıcı yok edemez.\n            .onAppear { vm.fetchIfStale() }\n        } else {\n            // Karanlık/boş — yalnız fetch dener, iz bırakmaz (self-gating korunur).\n            Color.clear\n                .frame(height: 0)\n                .onAppear { vm.fetchIfStale() }\n        }\n    }\n}"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/CharacterHeroCard.swift",
+   "anchor": "                statPill(icon: \"flame.fill\", value: \"\\(streak)\", unit: \"DAYS\")\n                statPill(icon: \"seal.fill\", value: p1x, unit: \"P1X\")",
+   "change": "İŞLEV #6a — ölü stat pilleri kapı olur: streak → StreakHub (router'da var, Activity'den hiç çağrılmıyordu), P1X → Wallet. DNA'ya dokunulmaz — yalnız Button sarmalama (loadoutRow emsali).",
+   "code": "                // İŞLEV #6 — kimlik kartının kapıları: her stat kendi salonuna\n                // götürür (DNA'ya dokunulmaz — yalnız gesture katmanı).\n                Button {\n                    hapticFeedback()\n                    SFXManager.shared.playEnhanced(.tab, haptic: .light)\n                    router.pushStreakHub()\n                } label: {\n                    statPill(icon: \"flame.fill\", value: \"\\(streak)\", unit: \"DAYS\")\n                }\n                .buttonStyle(ScaleButtonStyle())\n\n                Button {\n                    hapticFeedback()\n                    SFXManager.shared.playEnhanced(.tab, haptic: .light)\n                    router.pushWallet()\n                } label: {\n                    statPill(icon: \"seal.fill\", value: p1x, unit: \"P1X\")\n                }\n                .buttonStyle(ScaleButtonStyle())"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/CharacterHeroCard.swift",
+   "anchor": "            // Avatar — doktrin halkasında, aura ile (karakter present).\n            avatar",
+   "change": "İŞLEV #6b — avatar ölü yüzeydi; tap → Profile (mevcut pushProfile(context:) — SideMenu/MainTabView emsalleriyle aynı .terminal context'i). Kuşanmamış oyuncuda hero kartın İLK tıklanabilir alanı doğar.",
+   "code": "            // Avatar — doktrin halkasında, aura ile (karakter present).\n            // İŞLEV #6 — portre ölü yüzey değil: tap → Profile.\n            Button {\n                hapticFeedback()\n                SFXManager.shared.playEnhanced(.tab, haptic: .light)\n                router.pushProfile(context: .terminal)\n            } label: {\n                avatar\n            }\n            .buttonStyle(ScaleButtonStyle())"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/CharacterHeroCard.swift",
+   "anchor": "            if chronicle.count >= 2 {\n                DeedsMonument(deeds: chronicle, accent: accent, isEarned: isEarned)\n                    .opacity(titleIn ? 1 : 0)\n            }",
+   "change": "İŞLEV #6c — THE CHRONICLE anıtı detaya açılır: tap → UserStats (kayıt salonu). Button DIŞ sarmalayıcı; iç bantların allowsHitTesting(false) yapısı ve kazıma/carve DNA'sı birebir korunur.",
+   "code": "            if chronicle.count >= 2 {\n                // İŞLEV #6 — Chronicle anıtı kayıt salonuna açılır. Button dış\n                // sarmalayıcıdır; kazıma DNA'sına ve iç hit-testing'e dokunulmaz.\n                Button {\n                    hapticFeedback()\n                    SFXManager.shared.playEnhanced(.tab, haptic: .light)\n                    router.pushUserStats()\n                } label: {\n                    DeedsMonument(deeds: chronicle, accent: accent, isEarned: isEarned)\n                }\n                .buttonStyle(ScaleButtonStyle())\n                .opacity(titleIn ? 1 : 0)\n            }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/MainTabView.swift",
+   "anchor": "                    .badge(streakAtRisk ? \"!\" : nil)",
+   "change": "İŞLEV #2 — PULSE fold rozeti ölü tüketiciden (render edilmeyen Activity tab) GÖRÜNÜR LFA tab'ına taşınır. PULSE disiplini birebir: activityPulseText zaten streakAtRisk'te kendini bastırıyor ('!' önceliği → sonra claim sayısı). Köke YENİ reaktif kaynak girmez — her iki @AppStorage dosyada zaten var.",
+   "code": "                    // PULSE — görünür tüketici: '!' (bugünün zinciri) öncelikli;\n                    // zincir bitince Activity claim fold sayısı belirir\n                    // (activityPulseText streakAtRisk'te kendini zaten bastırır).\n                    .badge(streakAtRisk ? \"!\" : activityPulseText)"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/LiveEventDetailView.swift",
+   "anchor": "            vm.enroll(code: code) { userVM.refreshAfterAction() }",
+   "change": "İŞLEV #5 — enroll sonrası liveEventJoin PULSE'u 30s fetchIfStale throttle'ına takılıp bayat kalıyordu; throttle'sız fetch takvimi tazeler → SideMenu notice rozeti doğru anda söner.",
+   "code": "            vm.enroll(code: code) {\n                userVM.refreshAfterAction()\n                // İŞLEV #5 — 30s throttle tuzağını atla: takvim throttle'sız\n                // tazelenir → PulseLedger.liveEventJoin recompute → notice söner.\n                LiveEventsViewModel.shared.fetch()\n            }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/ViewModel/HighwayPassViewModel.swift",
+   "anchor": "    private func colorHex(_ set: IdentitySet) -> String {",
+   "change": "İŞLEV #9 hazırlık — guard-toast helper'ı (Terminal postTradeGuardToast DNA'sı; static → sink [weak self] güvenli). Global .showInAppToast host'u reuse, yeni host yok.",
+   "code": "    /// İŞLEV #9 — sessiz claim düşüşleri konuşur (guard-toast grameri):\n    /// azar yok, kayıp iması yok; global .showInAppToast host'u reuse edilir.\n    private static func postClaimGuardToast(title: String, message: String) {\n        HapticManager.fire(.warning)\n        NotificationCenter.default.post(\n            name: .showInAppToast,\n            object: nil,\n            userInfo: [\n                \"title\": title,\n                \"message\": message,\n                \"icon\": \"seal\",\n                \"color\": \"FFB86C\",\n            ]\n        )\n    }\n\n    private func colorHex(_ set: IdentitySet) -> String {"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/ViewModel/HighwayPassViewModel.swift",
+   "anchor": "            .sink { [weak self] _ in\n                self?.claimingKey = nil\n            } receiveValue: { [weak self] response in\n                guard let self else { return }\n                self.claimingKey = nil\n                let gold = response.data.reward?.deltaGold ?? 0",
+   "change": "İŞLEV #9 — tek tier claim failure'ı sessizdi (yalnız claimingKey=nil); dürüst 'hiçbir şey harcanmadı' toast'ı.",
+   "code": "            .sink { [weak self] completion in\n                self?.claimingKey = nil\n                if case .failure = completion {\n                    Self.postClaimGuardToast(\n                        title: \"The vault didn't answer\",\n                        message: \"Your tier is safe — nothing was spent. Try again in a moment.\"\n                    )\n                }\n            } receiveValue: { [weak self] response in\n                guard let self else { return }\n                self.claimingKey = nil\n                let gold = response.data.reward?.deltaGold ?? 0"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/ViewModel/HighwayPassViewModel.swift",
+   "anchor": "            .sink { [weak self] _ in\n                self?.claimingKey = nil\n            } receiveValue: { [weak self] response in\n                guard let self else { return }\n                self.claimingKey = nil\n                let granted = response.data.granted.filter { $0.claimed }",
+   "change": "İŞLEV #9 — claimAll failure'ı da aynı guard-toast'a bağlanır.",
+   "code": "            .sink { [weak self] completion in\n                self?.claimingKey = nil\n                if case .failure = completion {\n                    Self.postClaimGuardToast(\n                        title: \"The vault didn't answer\",\n                        message: \"Your tiers are safe — nothing was spent. Try again in a moment.\"\n                    )\n                }\n            } receiveValue: { [weak self] response in\n                guard let self else { return }\n                self.claimingKey = nil\n                let granted = response.data.granted.filter { $0.claimed }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/ViewModel/LiveEventsViewModel.swift",
+   "anchor": "            .sink { [weak self] _ in\n                self?.isEnrolling = false\n            } receiveValue: { [weak self] response in\n                self?.isEnrolling = false",
+   "change": "İŞLEV #9 — enroll failure'ı sessizdi (yalnız isEnrolling=false); 'kapı duruyor, tekrar dene' toast'ı (kayıp OLMADIĞI söylenir — integrity).",
+   "code": "            .sink { [weak self] completion in\n                self?.isEnrolling = false\n                if case .failure = completion {\n                    // İŞLEV #9 — enroll sessiz düşmez: kapı duruyor, tekrar dene.\n                    HapticManager.fire(.warning)\n                    NotificationCenter.default.post(\n                        name: .showInAppToast,\n                        object: nil,\n                        userInfo: [\n                            \"title\": \"The arena gate didn't open\",\n                            \"message\": \"Enrollment didn't reach the arena. The gate stands — try again.\",\n                            \"icon\": \"seal\",\n                            \"color\": \"FFB86C\",\n                        ]\n                    )\n                }\n            } receiveValue: { [weak self] response in\n                self?.isEnrolling = false"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/ViewModel/DailyReturnViewModel.swift",
+   "anchor": "        let isManual = source == \"activity_card\" || source == \"notif\"\n        if isManual {\n            guard !CelebrationExclusion.omegatsuActive,\n                  !CelebrationExclusion.coachmarkActive else { return }",
+   "change": "İŞLEV mikro — manuel tap'in gerçek-engelleyici guard'ı korunur (by-design), ama sessizlik tek duyulur nabza döner: HapticManager.fire(.warning). Toast YOK — Omegatsu/spotlight o an ekranın sahibi (Overlay Exclusion kuralı).",
+   "code": "        let isManual = source == \"activity_card\" || source == \"notif\"\n        if isManual {\n            // Guard korunur (by-design) — yalnız sessizlik tek duyulur nabza\n            // döner: \"duyuldu, şu an değil\" (toast YOK; Omegatsu/spotlight\n            // ekranın sahibi — görsel yarış Overlay Exclusion'ı ihlal ederdi).\n            guard !CelebrationExclusion.omegatsuActive,\n                  !CelebrationExclusion.coachmarkActive else {\n                HapticManager.fire(.warning)\n                return\n            }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/ActivityPnl.swift",
+   "anchor": "    // Animasyon için state (Skeleton efekti için)\n    @State private var isLoadingAnimation: Bool = false",
+   "change": "GÖRSEL — skeleton repeatForever state'i sökülür (bölgedeki idle-animasyon kalıntısı; 120Hz bütçesi).",
+   "code": "    // Skeleton animasyon state'i söküldü — loading artık statik placeholder\n    // (repeatForever yasağı; veri gelince contentTransition zaten canlandırır)."
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/ActivityPnl.swift",
+   "anchor": "            .background(\n                TransparentBlurView(removeAllFilters: true)\n                    .blur(radius: 4, opaque: true)\n                    .background(.white.opacity(0.05))\n            )\n            .clipShape(.rect(cornerRadius: normalize(16)))\n            .onAppear {\n                // Skeleton animasyonunu başlat\n                withAnimation(\n                    .easeInOut(duration: 1.0).repeatForever(autoreverses: true)\n                ) {\n                    isLoadingAnimation = true\n                }\n            }\n            .onDisappear {\n                isLoadingAnimation = false\n            }\n            .onChange(of: isLoading) { _, loading in\n                if !loading {\n                    withAnimation(.default) {\n                        isLoadingAnimation = false\n                    }\n                }\n            }",
+   "change": "GÖRSEL — bölgedeki SON TransparentBlurView zemini RDL kart reçetesine çekilir (DailyReturn/QuestRow kabıyla tek dil); skeleton animasyon lifecycle üçlüsü komple silinir. Blur + idle repeatForever birlikte düşer — 120Hz net pozitif.",
+   "code": "            .background(\n                // RDL kart reçetesi — bölgedeki son blur zemin söküldü\n                // (120Hz scroll bütçesi + kardeş kartlarla tek kap dili).\n                RoundedRectangle(cornerRadius: normalize(16))\n                    .fill(Color.deepNavy.opacity(0.44))\n                    .overlay(\n                        RoundedRectangle(cornerRadius: normalize(16))\n                            .strokeBorder(Color.brandCyan.opacity(0.15), lineWidth: 1)\n                    )\n            )"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/ActivityPnl.swift",
+   "anchor": "        if isLoading {\n            // Loading State (Skeleton)\n            RoundedRectangle(cornerRadius: 4)\n                .fill(Color.gray.opacity(0.3))\n                .frame(width: normalizeWidth(40), height: normalizeHeight(12))\n                .opacity(isLoadingAnimation ? 0.3 : 0.7)\n        } else {",
+   "change": "GÖRSEL — gri yanıp-sönen skeleton yerine tasarlanmış sessiz mono placeholder ('--.--'); veri gelince mevcut contentTransition(.numericText) sayıyı zaten canlandırıyor.",
+   "code": "        if isLoading {\n            // Tasarlanmış sessiz placeholder — repeatForever yok; veri gelince\n            // contentTransition(.numericText) geçişi zaten canlandırır.\n            Text(\"--.--\")\n                .foregroundStyle(.colorTextMutedDark2.opacity(0.5))\n                .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))\n        } else {"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/PnLInfoCard.swift",
+   "anchor": "            Text(title)\n                .font(.inter(normalize(14), weight: .medium))\n                .foregroundStyle(.colorTextDark.opacity(0.6))",
+   "change": "GÖRSEL — başlık Inter'den mono mikro-künyeye (InventoryPageItem stageTag grameri): kahraman datum 'kazınmış kayıt' gibi okunur.",
+   "code": "            // Mikro-künye eyebrow (Vitrin-1 stageTag grameri) — kahraman\n            // datum ledger kaydı ağırlığı kazanır.\n            Text(title.uppercased())\n                .font(.system(size: normalize(9), weight: .black, design: .monospaced))\n                .foregroundStyle(.colorTextDark.opacity(0.55))\n                .tracking(1.5)"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/PnLInfoCard.swift",
+   "anchor": "                .foregroundStyle(.colorTextDark.opacity(0.05))",
+   "change": "GÖRSEL — düz gri kutu RDL kart reçetesine: deepNavy dolgu + hairline strokeBorder (bölge kap dili).",
+   "code": "                .fill(Color.deepNavy.opacity(0.44))\n                .overlay(\n                    RoundedRectangle(cornerRadius: normalize(12))\n                        .strokeBorder(Color.brandCyan.opacity(0.12), lineWidth: 1)\n                )"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/LFABadgeSection.swift",
+   "anchor": "                Text(\"Set Bonus\")\n                    .font(.inter(normalize(14), weight: .bold))\n                    .foregroundStyle(.colorTextDark)\n\n                Spacer()\n\n                Text(\"\\(badge.equippedCount)/3\")\n                    .font(.inter(normalize(13), weight: .bold))\n                    .foregroundStyle(badge.setComplete ? Color.brandGold : .colorTextDark.opacity(0.5))",
+   "change": "GÖRSEL — badgeCard başlığı coldFoldedRow'un mono eyebrow grameriyle BİREBİR hizalanır (0/3 ve dolu durum tek sesle konuşur); sayaç mono.",
+   "code": "                // Tek tipografi — coldFoldedRow ile AYNI mono eyebrow grameri.\n                Text(\"SET BONUS\")\n                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))\n                    .foregroundStyle(Color.brandCyan.opacity(0.85))\n                    .tracking(1.5)\n\n                Spacer()\n\n                Text(\"\\(badge.equippedCount)/3\")\n                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))\n                    .foregroundStyle(badge.setComplete ? Color.brandGold : .colorTextDark.opacity(0.5))"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/LFABadgeSection.swift",
+   "anchor": "    @State private var glowPhase: Bool = false",
+   "change": "GÖRSEL — repeatForever glow state'i sökülür (bölgenin son idle-repeatForever kalıntılarından biri).",
+   "code": "    // glowPhase söküldü — setComplete glow artık statik (repeatForever yasağı)."
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/LFABadgeSection.swift",
+   "anchor": "                // Set-complete altın glow AYRI üst katman (mekanik korunur).\n                .overlay(\n                    badge.setComplete\n                        ? RoundedRectangle(cornerRadius: normalize(14))\n                            .stroke(\n                                Color.brandGold.opacity(glowPhase ? 0.5 : 0.15),\n                                lineWidth: 1.5\n                            )\n                            .animation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true), value: glowPhase)\n                        : nil\n                )\n        )\n        .onAppear {\n            if badge.setComplete { glowPhase = true }\n        }\n        // R1 — set-complete altın glow'u ekran dışında dönmeye devam etmesin.\n        .onDisappear {\n            var t = Transaction()\n            t.disablesAnimations = true\n            withTransaction(t) { glowPhase = false }\n        }",
+   "change": "GÖRSEL — setComplete yanıp-sönen altın glow → bölgenin STATİK kazanılmış claim-glow deseni (QuestStrip/DailyReturn birebir DNA: stroke + EffectsSettings-gate'li shadow). glowPhase lifecycle bloğu komple kalkar; 'kazanılmış' altın durur, reklam gibi yanıp sönmez.",
+   "code": "                // Set-complete altın katman — STATİK kazanılmış glow (QuestStrip/\n                // DailyReturn claim-glow paritesi; repeatForever söküldü,\n                // EffectsSettings gate — Low Power'da gerçek 0 radius).\n                .overlay(\n                    badge.setComplete\n                        ? RoundedRectangle(cornerRadius: normalize(14))\n                            .stroke(Color.brandGold.opacity(0.4), lineWidth: 1.5)\n                        : nil\n                )\n                .shadow(\n                    color: badge.setComplete ? Color.brandGold.glowShadow() : .clear,\n                    radius: (badge.setComplete && EffectsSettings.glowOn)\n                        ? normalize(7) * CGFloat(EffectsSettings.intensity) : 0\n                )\n        )"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/LFABadgeSection.swift",
+   "anchor": "            Image(systemName: item.equipped ? \"checkmark.circle.fill\" : \"xmark.circle\")\n                .font(.system(size: normalize(12)))\n                .foregroundStyle(item.equipped ? Color.brandCyan : .colorTextDark.opacity(0.3))",
+   "change": "GÖRSEL — xmark 'hata' ikonu → coldFoldedRow'un kesikli-yuva dili: eksik parça 'henüz dövülmedi' okunur; 0/3'ten 3/3'e aynı yuvaların dolduğu görsel süreklilik (Diablo yuva grameri).",
+   "code": "            // coldFoldedRow yuva dili — eksik parça 'hata' (xmark) değil,\n            // 'henüz dövülmedi' (kesikli boş yuva): 0/3→3/3 aynı yuvalar dolar.\n            if item.equipped {\n                Image(systemName: \"checkmark.circle.fill\")\n                    .font(.system(size: normalize(12)))\n                    .foregroundStyle(Color.brandCyan)\n            } else {\n                RoundedRectangle(cornerRadius: normalize(3))\n                    .strokeBorder(Color.brandCyan.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))\n                    .frame(width: normalize(11), height: normalize(11))\n            }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/LFABadgeSection.swift",
+   "anchor": "            Text(\"Complete set to unlock: Ultimate Master Badge\")\n                .font(.inter(normalize(12), weight: .medium))\n                .foregroundStyle(.colorTextDark.opacity(0.35))",
+   "change": "GÖRSEL/copy — kilit satırı RelicLore tonuna: dürüst, baskısız rite dili + ödül şeffaf mono alt satır.",
+   "code": "            VStack(alignment: .leading, spacing: 2) {\n                // RelicLore tonu — dürüst, baskısız; ödül şeffaf kalır.\n                Text(\"Three relics, one rite — the set stands incomplete.\")\n                    .font(.inter(normalize(11), weight: .medium))\n                    .italic()\n                    .foregroundStyle(.colorTextDark.opacity(0.4))\n                Text(\"UNLOCKS: ULTIMATE MASTER BADGE\")\n                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))\n                    .foregroundStyle(.colorTextDark.opacity(0.3))\n                    .tracking(1.2)\n            }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/DailyReturnActivityCard.swift",
+   "anchor": "                                : \"Claimed — resets 00:00 UTC\"",
+   "change": "Copy — sistem-log tonu → mühür/kapı dili; UTC gerçeği ve şeffaflık aynen (baskı/aciliyet eklenmez). Claim edilmiş gün kayıp değil KAZANIM çerçevesi.",
+   "code": "                                : \"Sealed for today — the gate reopens 00:00 UTC\""
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/QuestStripView.swift",
+   "anchor": "                    Text(\"\\(quests.filter(\\.claimed).count)/\\(quests.count)\")\n                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))\n                        .foregroundStyle(.colorTextDark.opacity(0.4))",
+   "change": "GÖRSEL — board temizken sayaç kalıcı '✓ CLEARED' mührüne döner (worn doktrin accent'i; kuşanma yoksa brandGold — board temizlendi = kazanıldı, guardrail uyumlu). Statik, tek-atış; mevcut board-clear şölenine (achievement host) dokunulmaz.",
+   "code": "                    if quests.allSatisfy(\\.claimed) {\n                        // Board temiz — günün geri kalanında sessiz gurur mührü\n                        // (kazanılmış → worn accent / brandGold kanon; statik).\n                        Text(\"✓ CLEARED\")\n                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))\n                            .tracking(1)\n                            .foregroundStyle((IdentitySet(rawValue: UserDefaults.standard.string(forKey: \"identityAmbienceLine\") ?? \"\")?.accent ?? Color.brandGold).opacity(0.9))\n                    } else {\n                        Text(\"\\(quests.filter(\\.claimed).count)/\\(quests.count)\")\n                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))\n                            .foregroundStyle(.colorTextDark.opacity(0.4))\n                    }"
+  }
+ ],
+ "risks": [
+  "ActivityView .refreshable: VM'ler @MainActor olduğundan çağrılar await MainActor.run içine alındı — refreshable @Sendable closure'dan izolasyon güvenli; yine de tsc değil Swift derleyici doğrulaması ŞART (build koşulmadan merge edilmez).",
+  "CharacterHeroCard Button sarmalamaları: ScaleButtonStyle basılı-tutmada hafif scale verir — avatar aura/bloom animasyonlarıyla görsel çakışma beklenmiyor (animasyonlar label içinde) ama cihazda giriş animasyonu sırasında tap edilirse ölçek üst üste binebilir; simülatörde gözle doğrula. DeedsMonument'in snapshot-diff tek-atış carve glow'u Button remount'unda tekrar tetiklenmemeli (UserDefaults guard'lı — beklenen davranış korunur).",
+  "pushProfile(context: .terminal): mevcut TÜM call-site'lar .terminal geçiyor; PageContext'te .activity case'i varsa ve back-başlık davranışını etkiliyorsa uygulayıcı tek satırda değiştirebilir.",
+  "LFABadgeSection artık MainFlowRouter EnvironmentObject istiyor: dosya sonundaki #Preview router enjekte etmiyor — Preview açılırsa crash; uygulayıcı Preview'a .environmentObject(MainFlowRouter()) eklemeli (prod davranışı etkilenmez, Activity ağacında router zaten enjekte).",
+  "MainTabView LFA tab badge: pulseActivityClaims köprüsü artık GÖRÜNÜR — PulseLedger sayıyı yanlış türetiyorsa (server-authoritative fold) rozet yanlış sayı gösterir; claim → sönme akışı simülatörde doğrulanmalı. Kök hiyerarşiye yeni reaktif kaynak GİRMEDİ (iki @AppStorage zaten dosyadaydı).",
+  "HighwayPass/enroll/quest failure toast'ları: sink completion .finished'de de çağrılır — if case .failure guard'ı doğru; ancak token-refresh kaynaklı geçici failure'larda kullanıcı toast görür (dürüst davranış, tasarım gereği kabul).",
+  "Delik #9'un kalan kuyruğu bilinçli açık bırakıldı: LFAViewModel.fetchBadgeStatus/fetchAllBadgeSlots sessiz hata yolu (L3-T9 badge retry satırı elendi — yeni @Published alan + üçüncü dal karmaşıklığı bu turda değmez; self-gating dark-launch semantiği korunuyor).",
+  "Elenen öneriler kayıt: L2-T6 RealizePop quest claim (payload API'si doğrulanamadı — F2 seremonik yüzey dalgasında ele alınmalı), L2-T8/T9 streak-at-risk amber (statPill imza değişikliği + türetme kopyası), L1-D12/D13/D14 (zayıf görsel, bütçe), L1-D7 kart-üstü PulseMark (L2-T1 tab rozeti kanonik tüketici — çift sinyal clutter olurdu).",
+  "Quest '✓ CLEARED' mührü: quests boş listede allSatisfy true döner ama dış if zaten !quests.isEmpty guard'lı — güvenli.",
+  "ActivityPnl clipShape kaldırıldı (rounded background yeterli) — basılı-tutma highlight'ı köşe taşması yaparsa .clipShape geri eklenebilir (kozmetik)."
+ ],
+ "verification": [
+  "Derleme: cd /Users/ustareader/Documents/CryptoHighwayIOS && xcodebuild -scheme CryptoHighway -destination 'generic/platform=iOS Simulator' build — exit 0 (özellikle refreshable async izolasyonu, LFABadgeSection router env, HighwayPassViewModel static helper).",
+  "grep -c 'repeatForever' CryptoHighway/NewComponents/Activity/ActivityPnl.swift CryptoHighway/NewComponents/Activity/LFABadgeSection.swift → her ikisi 0 (iki idle kalıntı söküldü, yenisi eklenmedi).",
+  "grep -c 'TransparentBlurView' CryptoHighway/NewComponents/Activity/ActivityPnl.swift → 0 (bölgedeki son blur zemin gitti).",
+  "grep -n 'router.activeTab = .main' CryptoHighway/NewComponents/Common/IdentityLinesRail.swift → 1 satır (selectedBottomTab'ın hemen altında).",
+  "grep -n 'activityPulseText' CryptoHighway/View/MainTabView.swift → hem tanım hem LFA tab .badge tüketicisi görünmeli (ölü Activity-tab tüketicisi showActivityTab=false bloğunda zararsız durabilir).",
+  "grep -c 'glowPhase' CryptoHighway/NewComponents/Activity/LFABadgeSection.swift → 0 (state + lifecycle tamamen söküldü).",
+  "Servis imzaları değişmedi doğrulaması: git diff'te func satırlarında imza değişikliği OLMAMALI (yalnız sink gövdeleri + view katmanı); InstantComboView.swift/LFAPlayView.swift/CryptoMarketActivityCard.swift diff'te HİÇ görünmemeli.",
+  "LFA mekanik dosyalarına sıfır temas: git diff --stat çıktısında Model/LFAStore.swift, Components/LFAGame/* yok."
+ ],
+ "simTestSteps": [
+  "IdentityLinesRail (delik #1): Activity → DŌJŌ rail'de bir hat kartına tap → Terminal açılır ve pair seçilir → Terminal'den Caravan/Select Pair push'u YAP → ekran GÖRÜNÜR şekilde push olmalı (eskiden sessiz düşüyordu); geri dönüp eski taba geçince hayalet ekran OLMAMALI.",
+  "coldFoldedRow (delik #7): 0/3 equipped hesapla Activity aç → 'Equip 3 to awaken your mastery' satırına tap → LFACore Settings push olmalı (tap sesi + scale feedback).",
+  "Quest claim hatası (delik #3): Ağı kes (simülatör Network Link Conditioner/airplane) → tamamlanmış quest'te CLAIM'e bas → spinner sonrası amber 'The ledger didn't answer' toast + warning haptic + error sesi; buton CLAIM'e dönmeli, ödül kaybı iması olmamalı. Ağ açıkken claim → normal akış (ses+satır-içi kutlama+fetch) regresyonsuz.",
+  "Pull-to-refresh (delik #4): Activity'de aşağı çek → spinner ~0.6s+ GERÇEK dönmeli; quest şeridi/DailyReturn kartı/badge section'ın server verisi tazelendiğini (ör. başka cihazdan claim sonrası) doğrula.",
+  "DailyReturn nabzı (delik #8): Uygulamayı ağsız başlat → Activity'de kart yok → ağı aç → Activity'den çık-gir → kart 60s throttle sonrası kendiliğinden gelmeli (eskiden kalıcı kayıptı).",
+  "Hero kart kapıları (delik #6): streak piline tap → StreakHub; P1X piline tap → Wallet; avatara tap → Profile; CHRONICLE anıtına tap → UserStats. Kuşanmamış (worn=nil) hesapta da avatar+piller tıklanabilir olmalı. Loadout satırı tap'i regresyonsuz (LFACore Settings).",
+  "PULSE tab rozeti (delik #2): Claimable daily+quest varken bugünün zinciri BİTMEMİŞSE LFA tab'ında '!' ; zinciri bitir → '!' söner, claim sayısı (ör. '2') belirir; Activity'de claim'leri al → rozet sıfırlanıp kaybolmalı.",
+  "liveEventJoin PULSE (delik #5): SideMenu'da Live-Events notice rozeti yanıkken bir event'e enroll ol → SideMenu'ya dön → rozet 30s BEKLEMEDEN sönmeli.",
+  "Sessiz düşüşler (delik #9): Ağsızken Highway Pass tier claim → 'The vault didn't answer' toast (tier durumu değişmemeli); ağsızken event enroll → 'The arena gate didn't open' toast; DailyReturn kartına Omegatsu modalı açıkken tap → yalnız warning haptic (toast/sahne YOK).",
+  "Görsel doğrulama (screenshot ile): ActivityPnl kartı DailyReturn/Quest kartlarıyla aynı kapta (blur yok, loading'de '--.--' statik); Set Bonus kartı mono 'SET BONUS' başlık + eksik parçalar kesikli yuva + 3/3'te SABIT altın stroke+glow (yanıp sönme YOK); PnlAnalysisView kartları mono künye + deepNavy kap; DailyReturn claimed'da 'Sealed for today — the gate reopens 00:00 UTC'; tüm quest'ler claimed'ken başlıkta '✓ CLEARED' (worn accent/altın).",
+  "120Hz nöbeti: Activity scroll'da Instruments/FPS overlay ile idle animasyon kalıntısı olmadığını doğrula (ActivityPnl + BadgeSection artık statik); Low Power Mode'da setComplete glow radius 0 olmalı (EffectsSettings gate)."
+ ]
+}

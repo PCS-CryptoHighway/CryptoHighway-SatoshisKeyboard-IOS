@@ -1,0 +1,76 @@
+0.13 — TESLİM HATTI HİJYENİ · KANIT
+====================================
+Tarih: 2026-09-07 · HAT ㊺ (T17 uyku yetkisi)
+KAYNAK `piksel-plani` PK-teknik-08 · PK-teknik-09 · PK-guvenlik-09
+
+--- §A · ÜÇ ALT-İDDİA DA BAYAT (yedinci kez) ------------------------------
+
+1 · *"`deploy-prod.sh` sökülür"* → MÜHÜR **KODLA** zorlanıyor: dosya mührü
+    basıp `exit 1` veriyor; özgün gövde git'te (`git show 6e6b4cd`).
+    ⇒ İstek ÖZÜNDE karşılanmış, hatta daha iyisi: dosya bir MEZAR TAŞI ve
+    geliştiriciyi doğru komuta yönlendiriyor. **Silmek, üç prod kesintisinin
+    (07-20 · 07-25 · 08-09 OOM sarmalı) dersini silmek olurdu** ⇒ kalem
+    daraltıldı: "sökülür" yerine "kodla kapalı ve öyle KALIR".
+
+2 · *"BUILD_OK kapısı gerçek giriş noktalarına bakar"* → İNMİŞ. `deploy.sh`
+    `deploy_artefakt_dogrula` ile artefaktları `package.json`ın `start:*`
+    satırlarından TÜRETEREK doğruluyor; gerekçesi yazılı: *"buraya elle
+    yazılsaydı kapı kendi kurulumunu ölçerdi"*.
+
+3 · *"prod'a yazan doğrulama betikleri dry-run"* → DÖRDÜ DE KAPILI:
+    `--apply` · `--execute` · `ALLOW_SANDBOX=1` · `DATABASE_URL` host kontrolü.
+
+--- §B · KENDİ TARAYICIM YANLIŞ ALARM VERDİ (kayda geçer) ----------------
+
+104 betik tarandı; tarayıcım "adı doğrulama + yazıyor + kapısız" diye DÖRT
+betik bildirdi. **Dördü de yanlıştı**: yalnız `dry-run` sözcüğünü arıyordum,
+gerçek kapılar dört ayrı sözlükle yazılmıştı. Dosyaları OKUYUNCA ihlal
+olmadığı görüldü ([[feedback_ham_sayi_yaniltir]]).
+
+Ve manşetim de yanlıştı: `audit-storefront-integrity.ts`i "gerçek tuzak" diye
+yazacaktım — oysa `--apply` kapısı ZATEN vardı.
+
+--- §C · GERÇEK AÇIK VE İNEN NÖBET ----------------------------------------
+
+Dört betiğin dördü de kapısını AYRI icat etmiş; **beşincisinin kapı taşımasını
+garanti eden hiçbir şey yok.** Yarın `audit-…ts` adında, yazan, kapısız bir
+betik eklense hiçbir şey kırılmaz — ta ki biri onu prod'a çevirene kadar.
+
+İNEN: `tests/ops/betik-yazma-kapisi.test.ts` (5 iddia)
+  · adı doğrulama + yazan HER betik bir KAPI taşır **ve kapı KOŞULDA OKUNUR**
+  · mühürlü deploy yolu KODLA kapalı (yorumla değil) ve tehlikeli gövde geri gelmez
+  · deploy'un İKİ artefakt kapısı da yerinde (`dist` ve `dist.new`)
+  · iki VAKUM iddiası (küme genişliği + bilinen betiklerin kümede olması)
+Kapı ÇEŞİDİNİ dayatmaz (var olan dördünü bozmaz), yalnız KAPI OLMASINI şart koşar.
+
+--- §D · NÖBET ÜÇ KEZ SÜS ÇIKTI — mutasyon her turda bir zayıflık gösterdi -
+
+Bu hattın asıl kaydı budur. İlk batarya **0/3 kırmızı** verdi; üç ayrı sebep:
+
+  1. **VARLIK ≠ KULLANIM.** Kural "dosyada `--apply` geçiyor mu" diye
+     bakıyordu. `if (!APPLY)` bloğunu `if (false)` yapan mutasyon YEŞİL geçti,
+     çünkü bayrak SABİT TANIMINDA hâlâ duruyordu. Kural KOŞULDA OKUNMA şartına
+     çekildi.
+     · Ve bir kez daha gevşedi: `${APPLY ? … : …}` gibi bir LOG ternary'si de
+       "kullanım" sayılıyordu ⇒ yalnız `if (…)` kabul edilir hâle getirildi.
+  2. **YORUM KÖRLÜĞÜ.** Mühür mutasyonum dosyadaki İLK `exit 1`i değiştirdi —
+     o bir YORUM satırındaydı. Kabuk yorumları + heredoc gövdesi ayıklandı.
+     · Heredoc dedektörünün ilk hâli sonlandırıcıyı VARSAYIYORDU ("büyük harfli
+       satır") ve `deploy.sh`in tamamını yuttu; jeton `<<TOKEN`den OKUNUR oldu.
+  3. **BİR JETON, İKİ ÇAĞRI.** `deploy_artefakt_dogrula` iki yerde çağrılıyor
+     (`dist` ve `dist.new`); birini söken mutasyon yeşil geçti çünkü öteki
+     jetonu ayakta tutuyordu. Kural İKİ KAPIYI DA şart koşar hâle geldi —
+     biri build'in eksik artefaktını, öteki eksik bir `dist.new`in CANLIYA
+     takas edilmesini engelliyor.
+
+⚠ VE BİR İDDİAM KODA HAKSIZLIK EDİYORDU: `dist/server.js` / `start:api`
+literallerini arıyordum; oysa `deploy.sh` bunları BİLEREK türetiyor. Nöbetim,
+kodun kaçındığı KÖTÜ tasarımı dayatıyordu ⇒ iddia MEKANİZMAYA çekildi.
+
+SON DURUM: M0 **5/5 yeşil** · **MB1/MB2/MB3 3/3 KIRMIZI** · ağaç yedekle birebir.
+DEPLOY YAPILMADI — kaynak kodu değişmedi, yalnız nöbet eklendi.
+
+--- §E · AÇIK KALAN -------------------------------------------------------
+· Kapı sözlüğü hâlâ DÖRT çeşit; birleştirilmedi (var olanı bozmamak için).
+  Nöbet çeşide karışmıyor, yalnız varlığını ve KULLANIMINI şart koşuyor.
+· `deploy-prod.sh` silinmedi ve silinmemeli — gerekçe §A/1.

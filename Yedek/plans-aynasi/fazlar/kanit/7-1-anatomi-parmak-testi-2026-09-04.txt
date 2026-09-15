@@ -1,0 +1,56 @@
+F7.1 — KABUK KATMANININ DOKUNUŞ SAĞIRLIĞI — KANIT (2026-09-04, 09:0x–11:3x)
+Depo: /Users/ustareader/Documents/CryptoHighwayIOS-anatomi · dal feat/ev-ekrani
+Sim: iPhone Air 76B6FCCD-38BC-422A-8EBC-C228F0AF0F93 · derivedData chw-anatomi
+Alet: CryptoHighwayUITests/AnatomiUITests (7 gerçek parmak testi) + PozitifKontrol (alet kör mü)
+Tüm koşu logları/xcresult'lar: ~/.claude/jobs/a2aea522/tmp/anatomi-test-*.log · anatomi-*.xcresult
+
+DEVRALMA
+- WIP 08-31 11:13 (4 gün commit'lenmemiş) olduğu gibi mühürlendi: 89a9b3bd. STRATEGIC_BRIEF.md silinmesi alınmadı, geri getirildi.
+- 08-31 11:13 xcresult (iPhone 17 Pro, kalıcı oturum): 5/7 — ④ market.kapisi hiç doğmadı · ⑤ Terminal'den geri ODA'ya dönmedi. PozitifKontrol hiç koşmamıştı.
+- Harness: `-uiProbe kabuk` 297fce8a'da gerekçesiz silinmişti → geri (bb5260df).
+
+ÖLÇÜM TURLARI (her biri tek değişkenli; sonuç satırları xcodebuild'den)
+m0  kabuk, seed'siz ............ 5/8 (①②③⑦ + Pozitif 16→24) · ⑤④ "TERMİNAL bulunamadı" · ⑥ coachmark perdesi
+E2  11 NSLog izi .............. tuş basılıyor → yuzeyeGec guard geçiyor → router .main → KÖK yeniden değerlendiriliyor (H1 ÇÜRÜDÜ) → [serit] gövdesi yalnız açılışta; [set] 0 (H2 çürüdü)
+E3  E3a @EnvironmentObject + E3b $router Binding + seed ... 4/8: (B) ÇÖZÜLDÜ (④⑤ Terminal'e varıyor) · ⑥ yeşil · ② "STREAK'İ KORU" kartı · Pozitif kararsız
+E4  F1 .id(yüzey) + harness2 + sondaj ..... ④ ⑥ ② Pozitif yeşil; sondaj: halka.geri Terminal'de/ODA'da/koordinatla ÇALIŞIYOR (doğrudan iniş)
+E5  pencere sondajı: 0.3 s KAYIP · 1 s tamam · 2 s tamam · 4 s tamam; ⑦ kırmızı: .id yeniden kurunca madalyon çubuğun altına düştü (SB=main AT=streak)
+E6  F3 Equatable+.equatable() ..... güncellenmedi (== hiç çağrılmadı — E7 izi)
+E7  init/== izleri ....... kök her koşuda AltSerit'i doğru yüzeyle YENİDEN KURUYOR (init yuzey=main) ama == çağrılmıyor, gövde koşmuyor
+E8  F4 environment anahtarı ..... güncellenmedi
+E9  F2 yaprak (YuzeyKabi) içi ..... güncellenmedi
+E10 F5 @Binding ..... güncellenmedi
+E11 3 sonda (closure'suz/closure'lu/generic) kökte ..... HEPSİ güncelleniyor → kusur AltSerit'e özgü
+E12 iz VStack dışı + madalyon gövdesi ..... gövde gerçekten koşmuyor
+E13 3 klon (madalyon/kapı/ikisi) ..... hepsi güncelleniyor VE AltSerit de güncellenmeye başladı (ağaç şekli etkisi)
+E14 sabit .id ..... güncellenmedi (yalnız değişken .id = yeniden kurma)
+E15 locked/dimmed sabit ..... güncellenmedi
+E16 SeritDurumu tek yapı ..... güncellenmedi
+E17 çocuklar sade Button ..... ④⑥⑦ GEÇTİ (TEST_EXIT 0) → suçlu çocukların içinde
+E18 gerçek EscMedallion + sade kapı ..... üçü kırmızı → madalyon tek başına kilitliyor
+E19 onHold boş + 2 sonda ..... sondalar (gerçek/boş onHold) güncelleniyor; ④ kırmızı → onHold değil
+E20 madalyon PADDING'SİZ ..... ④ ⑥ GEÇTİ → .padding(.bottom, normalizeHeight(6))
+E21 sabit .padding(.bottom, 6) ..... ④ ⑥ GEÇTİ → suçlu normalizeHeight (gövde içinde UIKit window.safeAreaInsets okuması), .padding değil
+FINAL-1/2 ..... 6/8: ⑤ (pencere) ⑦ (ODA'da madalyon dokunuşu sekme çubuğuna gidiyor: [secim] SB=main AT=streak)
+E22 içerik boyutlu şerit ..... 6/8 (aynı)
+E23 izler ..... ⑦'de madalyon tuşu HİÇ tetiklenmiyor; ⑤ bu kez geçti (1 s sınırda)
+E24 sekme çubuğu .hidden ×4 (A.2) ..... 6/8; ⑦'de dokunuş artık hiçbir yere gitmiyor
+E25 dokunuş öncesi a11y dökümü ..... ODA'da LFA TAP/SALDIR tuşu {167,780}-{253,840}; madalyon merkezi (210,837) İÇİNDE
+E26 şerit safeAreaInset(edge:.bottom) ..... 7/8: ⑤ geçti (2 s pencere); ⑦ aynı — o günkü teşhis "LFA alanı ignoresSafeArea, LFAMultiTouchSurface UIKit" YANLIŞTI; keşif (09-04 12:2x): yüzey MultiTouchTapView, TAP tuşu SwiftUI Button, tuş satırı safe-area'ya saygılı; gerçek neden kabuğun alt payının TabView sayfasına ULAŞMAMASI (TAP altı 840+42=882≈912−34)
+FINAL-3 (temiz kaynak) ..... ** TEST EXECUTE SUCCEEDED ** TEST_EXIT=0 — 6/7 yeşil + ⑦ XCTExpectFailure (belgeli kırmızı) + PozitifKontrol 12→19
+TUR TANIMI: tur = derle + koş. m0 (1) + E2-E26 (25) + FINAL-1/2/3 (3) = 29 tur; mutasyon M1/M2 ayrı (2). Commit gövdelerindeki "27 tur" ve "PozitifKontrol 16→23" (E5/E26 dönemi) bu tanımdan önce yazıldı — doğrusu burada.
+
+KÖK NEDENLER (üç katman; hepsi kodda adıyla)
+1. Kökte `@State selectedTab` gölge kopyası — eylem router'a yazıyor, gövde kopyayı okuyordu (WIP 08-31, devralındı: 89a9b3bd).
+2. `TabView(selection: Binding(get:set:))` programatik geçişi bazen uygulamıyordu → `TabView(selection: $router.selectedBottomTab)`; activeTab senkronu kökteki mevcut onChange (08-12) ile.
+3. Şerit gövdesinde `.padding(.bottom, normalizeHeight(6))` → `Normalize.computeUsableSize` gövde değerlendirmesi ortasında UIKit `window.safeAreaInsets` okuyor → SwiftUI şeridi bir daha güncellemiyor (madalyon etiketi EV'de kalıyor, Market kapısı doğmuyor). Sabit padding ile uyandı. SwiftUI'ın güncellemeyi NEDEN düşürdüğü ölçülemedi.
+BAYAT iddialar: "`.accessibilityElement(children:.contain)` sağırlaştırır" (tek değişkenli değildi, a11y ≠ hit-test) · "kabuğa takılan her katman sağır" (gözlem; üç kusurun toplamı) · "kök yayını duymuyor" (kök her yayında yeniden değerlendiriliyor — E2 izi).
+
+AÇIK KALANLAR (ölçülmüş, adıyla)
+- 7.20 ⑦: ODA'da madalyon × LFA tuş satırı — kabuğun alt payı sayfaya ulaşmıyor (Reader 12:1x: "Sen yapabilirsin." → karar Claude'da; aday A altSeritPayi ölçülüyor) — XCTExpectFailure.
+- 7.21 oda giriş penceresi: varıştan 0.3 s sonra dokunuş kayıp, 1 s sınırda (6 koşunun 2'si geçti, 4'ü kayıp), 2 s tamam — mekanizma ölçülmedi (oda gövdesi dokunulmaz); test 2 s bekler (belgeli).
+- 7.23 kural adayı: kök-seviyesi kabuk gövdesinde normalize* çağrısı yasak → nöbet.
+
+MUTASYONLAR (testin fix'i GÖRDÜĞÜ; yedekten geri, dosya yedekle aynı)
+M1 `onIleri: { yuzeyeGec(birAlt(yuzey)) }` → `{}` : ③ testOdadanTerminaleDelinir FAILED (36.9 s) · ② testEVdenOdayaGirilir passed (izolasyon) · geri alındı, DOSYA YEDEKLE AYNI
+M2 `onEsc: { escTapped() }` → `{}` : ⑥ testMadalyonVitrineCevirir FAILED (35.9 s) · ③ passed (izolasyon) · ⑦ beklenen-kırmızı olarak geçti · geri alındı, DOSYA YEDEKLE AYNI

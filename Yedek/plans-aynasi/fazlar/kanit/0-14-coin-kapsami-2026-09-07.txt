@@ -1,0 +1,117 @@
+0.14 — 3-COIN KAPSAM NÖBETİ · KANIT
+====================================
+Tarih: 2026-09-07 · HAT ㊼ (T17 uyku yetkisi)
+KAYNAK `piksel/talepler.json` TALEP-10 — *"BTC/ETH/SOL sabit; 4. coin kapıda KIRMIZI"*
+
+--- §A · İDDİA: KAPSAM SAYIYLA İLAN EDİLİYOR ------------------------------
+
+Uyum metinleri kapsamı SAYIYLA söylüyor — bu bir pazarlama cümlesi değil,
+inceleme açıkken geçerli bir UYUM İDDİASI:
+  `disclaimer.config.ts` (EN+TR) *"…(such as BTC, ETH, SOL) are sourced from
+     the Binance public WebSocket API…"*
+  `landing.route.ts` (EN+TR) *"Live BTC, ETH and SOL prices…"*
+  `site.route.ts` (EN+TR) *"…tested on live BTC/ETH/SOL prices…"*
+  + App Store açıklaması (aynı cümle ailesi)
+
+--- §B · ÖLÇÜM: KAPSAM DÖRT YERDE ELLE YAZILI, KİMSE KARŞILAŞTIRMIYOR -----
+
+ 1. `binance.service.ts` WS adresi — DÜZ STRING
+    `wss://…/ws/btcusdt@trade/ethusdt@trade/solusdt@trade`
+ 2. `binance.service.ts` `SYMBOL_MAP` (3 giriş)
+ 3. `grid-feed.service.ts` `SYMBOL_MAP` (3 coin × 3 sonek: USD · USDT · P1X)
+ 4. `grid-feed.service.ts` `FALLBACK_PRICES` (3 giriş)
+
+Bunların birbiriyle ya da §A'daki İDDİA ile uyumunu ölçen HİÇBİR ŞEY yoktu.
+Elle yazılan liste sessizce genişler ya da daralır
+([[feedback_hatirlamak_mekanizma_degil]] — `FKLESS_USER_TABLES` emsali).
+
+🔴 VE ASIL BULGU — BİR VERİ YOLU TAMAMEN KAPISIZDI:
+`DailyMarketOffer.coin`. Şemanın KENDİ YORUMU itiraf ediyordu:
+  *"coin String // \"BTC\" | \"ETH\" | \"SOL\" (admin picks; backend doesn't
+    validate enum)"*
+Yönetim ucu (`daily-challenge.controller.ts`) yalnız şunu soruyordu:
+  `if (!coin || typeof coin !== 'string')`
+⇒ "DOGE" kabul edilir, saklanır ve `/daily-challenge/today` yanıtında
+`marketOffer` olarak HER OYUNCUYA gider. Yani **kapsam bir KOD değişikliği
+olmadan, tek bir satırla genişleyebilirdi** — ve o an §A'daki metinlerin
+hepsi yalan olurdu.
+
+İKİZ: `side` de aynı deliği taşıyordu (şema `"ATTACK" | "REINFORCE"` diyor,
+kod yalnız `"string"` diyordu) — tek yerde kapatılan kusur ikizinde yaşar
+([[feedback_ikiz_ekran]]).
+
+TİCARET YOLU ZATEN KAPILIYDI: `getQuotedPrice`/`getMidPrice` bilinmeyen
+sembolde `throw` eder ⇒ oyuncu 4. coinde pozisyon AÇAMAZ. Para yolu yapısal
+olarak korunuyordu; delik İLAN yolundaydı.
+
+PROD (salt-okur): `DailyMarketOffer` **2 satır** — BTC/REINFORCE ve ETH/ATTACK.
+⇒ **İhlal HENÜZ OLMADI.** Bu kapı ÖNLEYİCİDİR, ölçülmüş bir kayıp değildir;
+manşet öyle yazılmaz ([[feedback_ham_sayi_yaniltir]]).
+
+--- §C · İNEN --------------------------------------------------------------
+
+`src/features/market/coin-kapsami.ts` — kapsamın TEK kaynağı
+  · `ILAN_EDILEN_COINLER = ['BTC','ETH','SOL']` (sıra anlamlı — metinlerdeki sıra)
+  · `GECERLI_TEKLIF_YONLERI = ['ATTACK','REINFORCE']`
+  · `coinKapsamda` / `teklifYonuGecerli` — dış girdiyi `as` ile SUSTURMAZ,
+    gerçekten DENETLER ([[feedback_cast_iddiadir]]); kırpar + büyük harfe çevirir
+  · Başlıkta yazılı: listeyi büyütmek bir KOD değil bir UYUM kararıdır;
+    4. coin eklenirse §A'daki dört metin AYNI turda güncellenmelidir.
+
+`daily-challenge.controller.ts` — kapsam kapısı:
+  kapsam dışı `coin` → 400 `coin must be one of: BTC, ETH, SOL`
+  kapsam dışı `side` → 400 (İKİZ)
+  geçen değerler KANONİK BÜYÜK HARF saklanır (okuma tarafı 'sol' ile 'SOL'u
+  iki ayrı şey sanmasın)
+
+⚠ Dört elle-yazılmış liste REFAKTÖR EDİLMEDİ (canlı fiyat akışına dokunmak
+risk; kazanç yok). Onlar yerinde kaldı, nöbet UYUMLARINI ölçüyor.
+
+--- §D · NÖBETLER ----------------------------------------------------------
+
+`tests/market/coin-kapsami.test.ts` (6 iddia — KAYNAK):
+  vakum · kapsam sorusu davranışı · yönetim kapısı kaynakta · canlı akış
+  (adres + SYMBOL_MAP, "kaç tane" dahil) · grid-feed (9 sembol + yedek) ·
+  uyum metinleri
+`tests/market/coin-kapsami-yonetim.test.ts` (4 iddia — DAVRANIŞSAL):
+  vakum (geçerli teklif 201) · 4. coin 400 + satır YAZILMAZ · İKİZ side 400 ·
+  kanonik büyük harf saklanır
+
+--- §E · MUTASYON — VE NÖBETİM YİNE BİR KEZ SÜS ÇIKTI ---------------------
+
+İlk batarya **7/8**. MC8 YEŞİL KALDI:
+  MC8 = uyum metninden bir coini SİL (`such as BTC, ETH, SOL` → `BTC, ETH`)
+Sebep: kuralım *"dosyada SOL geçiyor mu"* diye soruyordu ve **"SOL" aynı
+dosyanın TR cümlesinde hâlâ duruyordu**. ㊺'nin üçüncü dersiyle BİREBİR aynı
+sınıf: *bir jeton, iki geçiş* — "var mı" sorusu KAÇ KEZ ve NEREDE geçtiğine
+kördür ([[feedback_mutasyon_yesil_kalirsa]]).
+
+Kural CÜMLEYE çekildi: **kapsamı SAYAN bir satır** (iki ya da daha fazla
+ilan edilmiş coin geçen satır) **kapsamın TAMAMINI saymak zorundadır**;
+ayrıca "sayan satır" sayısı için vakum kapısı kondu (0 satır → kural kör).
+
+SON BATARYA — **8/8 KIRMIZI** (her biri yalnız kendi iddiasını kırdı):
+  MC1 4. coin CANLI AKIŞA sızar (WS adresi)              🔴
+  MC2 4. coin binance SYMBOL_MAP'e sızar                 🔴
+  MC3 4. coin grid-feed SYMBOL_MAP'e sızar               🔴
+  MC4 4. coin FALLBACK_PRICES'a sızar                    🔴
+  MC5 yönetim kapısı eski gevşek hâline döner (kaynak)   🔴
+  MC6 aynısı — DAVRANIŞ (uç gerçekten kabul ediyor)      🔴
+  MC7 İKİZ kapı (side) sökülür — DAVRANIŞ                🔴
+  MC8 uyum metni bir coini düşürür                       🔴
+  ağaç yedekle birebir: True
+
+M0: kaynak 6/6 · davranışsal 4/4 · `tests/market` + `tests/daily-challenge`
+birlikte 15 süit / 116 test yeşil · `tsc --noEmit` 0 · `check:types:tests` 0.
+
+--- §F · CANLI -------------------------------------------------------------
+
+DEPLOY: test kapısı **geçen 3273 · kırmızı 11 (taban 11)** · dist takası
+artefakt doğrulaması ✓ · pm2 online · `/health` ok · **DEPLOY OK**.
+Canlı uç yetkisiz istekte **HTTP 401** (yetki kapısı yerinde).
+
+⚠ DÜRÜSTLÜK SINIRI: kapsam kapısının CANLI sınavı (400 dönüyor mu) yönetim
+sırrını gerektirir; sırra dokunulmadı ve prod'a yazma denenmedi. Kapsam
+kapısının kanıtı DAVRANIŞSAL testtir (aynı kod canlıda koşuyor); canlıda
+doğrulanan yalnız yetki kapısıdır. Bu ayrım burada yazılıdır ki yarın
+"canlıda kanıtlandı" diye okunmasın ([[feedback_canlida_kurulu_calisti_degil]]).

@@ -1,0 +1,41 @@
+7.20 — TEK TUŞ (MADALYON) × LFA TUŞ SATIRI — KANIT (2026-09-04, 12:1x–13:xx)
+Hüküm: Reader 12:1x "Sen yapabilirsin." → karar Claude'da (SKILL + ölçüm), veto saklı.
+Depo: CryptoHighwayIOS-anatomi · feat/ev-ekrani · sim iPhone Air 76B6FCCD · 420×912 pt
+Alet: AnatomiUITests ⑦ testTekTusHerEkrandanEVeDoner (EV → ODA → madalyon → EV), yanında ④ ⑥ ② ⑤
+
+ÖLÇÜLEN DURUM (E25/E26, 09-04 sabah): ODA'da madalyon {187,815}-{232,860}; TAP/SALDIR {167,780}-{253,840} → merkez (210,837) TAP'ın içinde (3 pt). ⑦: madalyon tuşu HİÇ tetiklenmiyor.
+KEŞİF (12:2x, salt-okur): önceki teşhis "UIKit yüzey LFAMultiTouchSurface + LFA alanı ignoresSafeArea" YANLIŞTI —
+  · ODA'nın dokunuş yüzeyi MultiTouchTapView (LFAPlayView:490, tam ekran, ignoresSafeArea :508, hitTest override'ı yok)
+  · TAP/ULTI/ONE SwiftUI Button (:1356/:1405/:1473), yüzeyin ÜSTÜNDE; tuş satırının VStack :576'sı safe-area'ya saygılı
+  · Aritmetik: TAP altı 840 + normalizeHeight(40)≈42 = 882 ≈ 912−34 (yalnız home indicator) ⇒ kabuğun safeAreaInset payı (~65) TabView içindeki sayfaya ULAŞMIYOR
+
+DENEMELER (tek değişkenli; ⑦ okuması)
+E30 A: pay sayfanın içine (`altSeritPayi` = sayfa ağacında safeAreaInset; PreferenceKey ile şerit yüksekliği) ..... TAP {167,717}-{253,778}, madalyon 815-860 → ÖRTÜŞME 0; ② ④ ⑤ ⑥ yeşil; ⑦ KIRMIZI (madalyon tuşu yine tetiklenmedi)
+     ⇒ altta kalan tek şey tam-ekran UIKit MultiTouchTapView; kabuk şeridi güncellendikten sonra SwiftUI-çizimi madalyon gerçek UIView'a karşı dokunuşu alamıyor
+E31 A + UIKit dokunuş kalkanı (EscMedallion'a 46×46 UIViewRepresentable; UITap + UILongPress) ..... ⑦ yine KIRMIZI; ② ④ ⑤ ⑥ yeşil
+     ⇒ kalkan da yenilemedi: TabView'ın görünümü (sonradan kurulduğu için) UIKit sırasında şeridin ÜSTÜNDE; sayfanın tam-ekran yüzeyi noktayı önce alıyor. VİTRİN'de (⑥) çalışması: o noktada UIKit içerik yok, hosting hitTest nil dönüp altta kalan şeride düşüyor.
+E32 ŞERİT DİKEY KARDEŞ: `yuzeyVeSerit` = VStack(spacing:0){ YuzeyKabi{EV | tabGovdesi}.environment(openSidebar); AltSerit }
+     (safeAreaInset yok, kalkan yok, pay yok) ..... ** TEST_EXIT=0 ** ⑦ ② ④ ⑤ ⑥ YEŞİL; TAP {167,717}-{253,778}, madalyon {187,815}-{232,860} (AYNI koordinat)
+     ⇒ TabView'ın ÇERÇEVESİ şeridin üstünde biter; ignoresSafeArea çerçeveyi aşamaz; UIKit hit-test o noktaya inmez.
+
+SKILL KARNESİ (strategic-marketing + RDL; yerleşim kararı)
+- §2.1 Konum KORUNDU: madalyon her ekranda {187,815}-{232,860} (E26 = E32, aynı sayı). Kas hafızası bozulmadı.
+- Tap-zone DONUK, oda gövdesi bit-for-bit: LFAPlayView/MultiTouchTapView'a dokunulmadı; TAP satırı kendi safe-area kuralıyla yukarı çıktı (717-778).
+- Üç duyu: madalyonun Button'ı, ScaleButtonStyle, SFX/haptik değişmedi (kalkan reddedildi: üç duyuyu yeniden kurmak gerekiyordu, E31'de zaten çözmedi).
+- Tuval: şerit "yüzeyin gerçek alt kenarı" (08-29 notu) — VStack bunun en dürüst hâli; sayfa şeridin üstünde biter, "altta yaşayan her şey yine üstünde durur".
+- Bedel: sayfa 65 pt kısa (Terminal'de kapı varken ~117 pt). Sekme çubuğu döneminde de 83 pt kısaydı; tuvalin kendi varsayımı bu.
+- Reddedilen: madalyonu ODA'da taşımak (Konum) · gizlemek ("her ekranda") · oda satırını kaydırmak (gövde) · ayrı UIWindow (çekmece/tören z-sırası) · .id (YASAK 14).
+
+FINAL-4 (temiz kaynak, 8 test) ..... ** TEST EXECUTE SUCCEEDED ** TEST_EXIT=0 — 7/7 + PozitifKontrol (⑦'den XCTExpectFailure kaldırıldı)
+
+MUTASYONLAR (yedekten geri, dosya yedekle aynı)
+M3 `yuzeyVeSerit` VStack(spacing:0) → ZStack(alignment:.bottom) (sayfa yine tam ekran) : ⑦ testTekTusHerEkrandanEVeDoner FAILED (38.4 s) · ⑥ passed (izolasyon)
+M4 VStack(spacing: 0) → VStack(spacing: -70) (şerit sayfanın üstüne biner)               : ⑦ FAILED (38.4 s) · ⑥ passed (izolasyon)
+
+E33 şerit zemini deepNavy (dikey kardeş olunca altındaki kök zemini gri görünüyordu) ..... TEST_EXIT=0 — ⑦ ② ④ ⑤ ⑥ yeşil
+KARELER (sim iPhone Air, -uiProbe kabuk -seedProbeDefaults -noPushPrompt -noAutoDailyReturn; bundle com.pcs.cryptohighway.anatomi):
+  7-20-oda-2026-09-04.png      — ODA: TAP/ULTI/ONE satırı şeridin ÜSTÜNDE, madalyon "EV" altta (aynı yer), zemin deepNavy
+  7-20-terminal-2026-09-04.png — TERMİNAL: CRYPTOMARKET kapısı + madalyon "EV"
+  7-20-ev-2026-09-04.png       — EV: kart + madalyon "VİTRİN"
+  ⚠ ilk çekim (3× ~738 KB, birbirinin aynı) CANLI uygulamaydı: kare.sh `com.pcs.cryptohighway`ı başlatıyordu — vakum kuralı yakaladı, düzeltildi.
+COMMIT'LER: 73ea1859 (dikey kardeş + test) · 28f78f22 (defter) · d084cd25 (deepNavy zemin) — feat/ev-ekrani, push.

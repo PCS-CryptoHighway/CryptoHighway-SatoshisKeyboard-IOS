@@ -1,0 +1,1014 @@
+{
+ "regions": [
+  {
+   "items": [
+    {
+     "surface": "DailyChallengeActivityCard — bos/hata state yok",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/DailyChallengeActivityCard.swift:60",
+     "laws": "1,5",
+     "current": "Kardes kartlarin (DailyReturn/Quest/Order/GameModules) self-gating deseninin aksine kart vm.challenge nil iken de tam render olur: fetch basarisiz/yavas oldugunda 'Today's Mission' + jenerik aciklama + '—' countdown sahte bir gorev varmis gibi gorunur (DailyChallengeViewModel.fetchToday hatada yalniz errorMessage set eder, kart bunu hic okumaz).",
+     "touch": "vm.challenge nil iken karti self-gate et (sifir iz) ya da isLoading'de RDL skeleton + hata durumunda sessiz katlama; fallback copy'yi gercek veri gelmeden gosterme.",
+     "severity": "P1"
+    },
+    {
+     "surface": "PnlAnalysisView — periyot secici dekoratif",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Activity/PnlAnalysisView.swift:27",
+     "laws": "1,4",
+     "current": "All Time/24H/7D/1M picker'i selectedPeriod'u hicbir yere gecirmez (getPnlAnalysis parametre almiyor, ViewModel/PnlStatsViewModel.swift:69) — kullanici 24H secince ayni all-time sayilari '24 saatlik' sanir; sayac gercek pencere degil.",
+     "touch": "Backend period parametresi baglanana kadar picker'i kaldir (tek 'ALL TIME' mikro-etiketi birak) ya da secimi gercekten API'ye gecir.",
+     "severity": "P1"
+    },
+    {
+     "surface": "PnlAnalysisView — olu Share CTA",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Activity/PnlAnalysisView.swift:104",
+     "laws": "3,4",
+     "current": "Alt safe-area'daki birincil 'Share' butonunun action'i bos (//Share Action) — basili-hal var ama dokununca hicbir sey olmaz, ekranin en belirgin CTA'si olu piksel.",
+     "touch": "ShareLink/snapshot paylasimi baglanana kadar butonu tamamen kaldir; olu birincil CTA yarim istir (erteleme-yok disiplini: ya calisir ya yoktur).",
+     "severity": "P1"
+    },
+    {
+     "surface": "Activity nav kartlari — uc-duyu eksik (basili-hal/ses)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Activity/ActivityView.swift:368",
+     "laws": "2,3",
+     "current": "Alt bolgenin uc buyuk dokunulabiliri Button degil onTapGesture: DailyChallenge (ses+haptik var, basili-hal YOK), CryptoMarket (:382, yalniz haptik — ses ve basili-hal yok), LFAActivityCard compact (LFAActivityCard.swift:116, yalniz haptik) — ayni ekranda OrderPresenceCard/IdentityLinesRail tam kapsarken bu ucu jenerik 'olu dokunus' hissi verir.",
+     "touch": "Ucunu de ScaleButtonStyle/LFAPressStyle'li Button'a cevir + SFXManager.playEnhanced(.tab) ekle (kart govdesi ayni kalir, yalniz sarmalayici degisir).",
+     "severity": "P1"
+    },
+    {
+     "surface": "ActivityPnl — kosulsuz repeatForever + stilsiz Button",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/ActivityPnl.swift:83",
+     "laws": "3,5",
+     "current": "Skeleton repeatForever animasyonu isLoading'e bakmadan her onAppear'da baslar (yuklu durumda da calisan gereksiz surekli animasyon; onDisappear snap'i Transaction'siz) ve buton RDL basili-hal stili/ses tasimaz.",
+     "touch": "Animasyonu yalniz isLoading true iken baslat + onDisappear'da Transaction(disablesAnimations) snap; Button'a ScaleButtonStyle + .tab sesi ekle.",
+     "severity": "P2"
+    },
+    {
+     "surface": "TopNavigatorBar (Activity header) — sessiz dokunus",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Common/TopNavigatorBar.swift:163",
+     "laws": "3",
+     "current": "Header tap'inde LFAPressStyle + haptic var ama ses yok (SFXManager.haptic yalniz titresim) — uygulamanin gezinme ses sozlesmesi (playEnhanced .tab/.select fisiltisi) burada kopuyor.",
+     "touch": "handleTap'e SFXManager.shared.playEnhanced(ActionSound.select) (gezinme katmani fisilti seviyesi) ekle.",
+     "severity": "P2"
+    },
+    {
+     "surface": "LFABadgeSection — jenerik yukleme spinner'i",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/LFABadgeSection.swift:25",
+     "laws": "2,5",
+     "current": "badgeStatus yuklenirken ciplak ProgressView gosterilir (RDL kimliksiz, layout ziplar); fetch hata verirse bolum sessizce hic render olmaz ama loading aninda jenerik his birakir.",
+     "touch": "coldFoldedRow'un hairline iskeletini (ayni yukseklik, dusuk opacity) loading state olarak kullan — spinner yerine yerini koruyan RDL skeleton.",
+     "severity": "P2"
+    },
+    {
+     "surface": "PnlAnalysisView — yukleme/hata state tasarimi yok",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Activity/PnlAnalysisView.swift:59",
+     "laws": "2,5",
+     "current": "Loading'de ciplak ProgressView, fetch hatasinda ise grid alani tamamen bos ekran kalir (hata/bos state hic tasarlanmamis).",
+     "touch": "4'lu PnlInfoCard iskeleti (dusuk-opacity placeholder) + hata durumunda monospaced mikro-etiketli sakin 'SYNC FAILED — PULL TO RETRY' satiri ekle.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Olu Activity dosyalari — hardcoded sahte veri iceriyor",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/PositionInfoCard.swift:20",
+     "laws": "1",
+     "current": "PositionInfoCard ('SOL', '$23,09', '%0' tamamen hardcoded — yalniz yorumda referansli), ActivityCard, ActivityItemsView/Button, ActivityBackgroundImage ve StreakHeroCard hicbir yerden render edilmeyen olu dosyalar; PnlAnalysisView'daki yorumlu blok acilirsa sahte pozisyon listesi canliya sizar.",
+     "touch": "Bu latent sahte-veri bilesenlerini kaldir ya da acikca Legacy/ altina tasi (gated feature degil olu kod — transform kurali kapsaminda degil); yorumlu PositionInfoCard blogunu sil.",
+     "severity": "P2"
+    },
+    {
+     "surface": "DailyReturnActivityCard — tap sesi yok + ham hex",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/DailyReturnActivityCard.swift:35",
+     "laws": "2,3",
+     "current": "Kart tap'inde yalniz hapticFeedback var (ses yok — sahne acilisina kadar sessiz), ve :30'da claim-glow fallback'i token yerine ham Color(hex: \"F59E0B\") kullaniyor (brandAmber mevcutken).",
+     "touch": "Button action'a playEnhanced(.tab) ekle ve F59E0B'yi Color.brandAmber token'ina cevir.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Ham '020E14' murekkep rengi — tokensiz tekrar",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/DailyChallengeActivityCard.swift:33",
+     "laws": "2",
+     "current": "Altin/amber kapsul ustundeki koyu murekkep rengi Color(hex: \"020E14\") olarak bolgede en az 6 dosyada (DailyChallenge, LFAActivityCard, CryptoMarket, QuestStrip, InstantComboView, IdentityLinesRail) ayri ayri elle yaziliyor — RDL token degil kopyalanan sihirli sabit.",
+     "touch": "Color.inkOnGold (veya benzeri) tek token tanimla ve tum '020E14' literallerini ona bagla (salt renk-token isi, LFA mekanigine temassiz).",
+     "severity": "P2"
+    },
+    {
+     "surface": "Yeni Activity yuzeyleri — TR lokalizasyon keyleri yok",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Activity/DailyReturnActivityCard.swift:53",
+     "laws": "5",
+     "current": "tr.lproj/Localizable.strings (843 satir) mevcutken bolgenin cumle-copy'leri ('Day X is ready for you.', 'Equip 3 to awaken your mastery', 'The Dōjō is open...', hero'nun 'Earn a doctrine...' daveti) key'siz literal — TR cihazda karma dil gorunur (monospaced HUD mikro-etiketleri marka dili olarak EN kalabilir).",
+     "touch": "Yalniz cumle-formundaki copy'leri (mikro-etiketler haric) Localizable key'lerine tasiyip tr karsiliklarini ekle.",
+     "severity": "P2"
+    }
+   ],
+   "region": "ACTIVITY",
+   "strengths": "CharacterHeroCard + DeedsMonument bolgenin nirvanasi: her sayi gercek backend/ledger verisi (signalProgress rekorlari, ilk-ziyaret tohumlama ile sahte 'yeni rekor' yok, gold yalniz 5/5 kazanima), yeni kullanicida Chronicle utandirmadan kendini gizler ve RONIN/UNSWORN durusu davetkar. TopNavigatorBar durust degrade ornegi (socket kopunca 'LIVE' yalani yerine OFFLINE • RECONNECTING) + gercek online sayaci + tap-frekansi perf izolasyonu; DailyReturn/Quest/Order/GameModules self-gating dark-launch deseni ve OrderPresenceCard'in duzeltilmis durust rank copy'si ornek seviyede. LFASlashFX (MAX cap + FIFO + tek-atis) ve FocusChamberEnvironment (EffectsSettings gate'li butceli ambient + onDisappear snap) 120Hz butcesine ornek uyum — bunlara dokunma."
+  },
+  {
+   "items": [
+    {
+     "surface": "LFA Equipment — STATS kartı (Best Score / Last Score kutuları)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Game/LFAGame.swift:60-74",
+     "laws": "1,4",
+     "current": "\"Best Score\" etiketi (LFAScoreView default başlığı) altında CANLI lfaStore.displayScore, \"Last Score\" etiketi altında CANLI displayCombo akıyor — LFAStore.swift:23/47 ikisi de anlık değer, etiketler gösterilen veriyle uyuşmuyor (etiket yalan söylüyor).",
+     "touch": "Etiketleri gerçeğe hizala (\"SCORE\" / \"COMBO\") ya da gerçekten best/last değerlerini bağla (signalVM.signalProgress kaynaklı).",
+     "severity": "P1"
+    },
+    {
+     "surface": "LFA Equipment — item picker boş-state (item'siz oyuncu)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift:137-142",
+     "laws": "2,5",
+     "current": "İtem'siz oyuncu sheet'te yalnız jenerik tek satır \"No items available\" görür — nereden item kazanılacağı anlatılmıyor; kardeş ekran CryptoEquipmentView.swift:243-255 aynı durumda rehber satır (\"Earn a Keyboard from LFA drops…\") taşıyor.",
+     "touch": "Kardeş ekrandaki deseni taşı: \"Earn items from LFA chain drops, then equip here\" yönlendirme satırı + monospaced mikro-etiketle RDL diline getir.",
+     "severity": "P1"
+    },
+    {
+     "surface": "Streak Hub — \"Tomorrow's chain\" ödül önizlemesi",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Streak/StreakHubView.swift:332-347",
+     "laws": "1,4",
+     "current": "Streak kırıkken (computeActivityPhase \"Streak broken — restart today\" derken backend currentStreak henüz resetlenmemiş olabilir) önizleme hâlâ (currentStreak+1)×1K P1X vaat ediyor; gerçek yarınki ödül resetle 1K'dır — gerçek olmayan ödül sayısı.",
+     "touch": "computeActivityPhase broken fazındaysa nextStreak=1 ile hesapla (copy: \"Restart chain: +1K P1X\").",
+     "severity": "P1"
+    },
+    {
+     "surface": "Chain Complete modalı — \"chain #0\" fallback kapsülü",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/LFAGame/LFAOmegatsuResultHost.swift:757 (kaynak: 974-980)",
+     "laws": "1",
+     "current": "currentChainCount nil (anti-cheat flagged / ilk chain yarışı) + signalProgress cache boşken kapsül \"chain #0\" basar — az önce chain tamamlamış oyuncuya gerçek dışı sıfır sayaç gösterilir.",
+     "touch": "resolvedChainCount()==0 iken kapsülü gizle (veri gelince zaten contentTransition ile dolar).",
+     "severity": "P2"
+    },
+    {
+     "surface": "Streak Hub — drop tier renk token'ları (DROP RATE × STREAK kartı)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Streak/StreakHubView.swift:465-471",
+     "laws": "2,4",
+     "current": "Paragon dot'u Color.brandGold (\"altın yalnız kazanılana\" kanonuna aykırı — LFAOmegatsuResultHost.swift:845 aynı gerekçeyle tierParagon'a geçmişti) ve Primal/Ancient/Normal/Basic ham hex (FF0000/FF4500/C0C0C0/808080) token dışı.",
+     "touch": "Beş tier'ı diğer yüzeylerle aynı token setine hizala: brandRed / tierAncient / tierParagon / brandMuted / slate token.",
+     "severity": "P2"
+    },
+    {
+     "surface": "LFA Play — gövde zincirinde kurulan Timer.publish'ler (coach tick + APS refresh)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Game/LFAPlayView.swift:520,538",
+     "laws": "5",
+     "current": "İki Timer.publish(...).autoconnect() doğrudan body modifier zincirinde — per-tap body re-eval'lerinde (pumpScale/rawCombo) publisher yeniden kurulup resubscribe olur; yüksek APS'te tick starvation (APS HUD/coach gecikmesi) + 120Hz bütçesine gereksiz churn riski (yasanın 'ana gövdede timer' maddesi).",
+     "touch": "Publisher'ları stored property'ye hoist et ya da APS/coach tick'ini kendi leaf view'ına taşı (TierAnnouncerWatcher emsali).",
+     "severity": "P2"
+    },
+    {
+     "surface": "LFA Equipment — Badge Passive satırı + seçim akışı",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Game/LFAGame.swift:148-163,252-257",
+     "laws": "2",
+     "current": "Seçili passive detayı ham dict dökümü (\"key: value\" joined — backend anahtar adları kullanıcıya sızar) ve seçim jenerik sistem confirmationDialog'unda düz string listesiyle yapılıyor (stil almamış default UI).",
+     "touch": "Değerleri insan-okur mikro-etiket formatına çevir (monospaced \"CPS +2\" gibi) ve seçimi DoctrineAtmosphere'li RDL sheet'e taşı.",
+     "severity": "P2"
+    },
+    {
+     "surface": "LFAScoreView — eski-dil adası (STATS kutuları)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/LFAGame/LFAScoreView.swift:10-70",
+     "laws": "2",
+     "current": "dmSans + mavi lfaBlue gradyanı + ham Color.yellow \"sun\" ışıması, sayfanın geri kalanındaki monospaced-cyan HUD dilinden kopuk 2025-dönemi yüzeyi olarak sırıtıyor.",
+     "touch": "Monospaced HUD tipografiye ve marka token'larına (brandCyan, tier accent) geçir; yellow'u token'a bağla.",
+     "severity": "P2"
+    },
+    {
+     "surface": "LFA Equipment — MR (Match Rating) kutusu",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Game/LFAGame.swift:342-379",
+     "laws": "2,5",
+     "current": "normalize(6)-normalize(7) puntoluk caption'lar (\"MR\", \"Laser Focus Again\") okunabilirlik sınırının altında ve f97316/fb923c/fbbf24 ham hex'leri token sistemi dışında.",
+     "touch": "Caption'ları ≥8-9pt'a çıkar, gradyanı brandAmber/tierAncient token'larından kur.",
+     "severity": "P2"
+    }
+   ],
+   "region": "LFA DOJO — LFAPlayView + Components/LFAGame (FocusChamberEnvironment, LFAOmegatsuResultHost, LFAOnegetsuOverlayHost, ItemDropPopup, TierAnnouncerWatcher) + LFACore ekranları (LFAGame equipment, LFAItemEquipSection, LFAScoreView, StreakHubView; karşılaştırma: CryptoEquipmentView)",
+   "strengths": "Bölgenin çekirdeği zaten nirvana seviyesinde: FocusChamberEnvironment item'siz oyuncuya bile nötr YAŞAYAN oda veriyor (neutralWorld), \\\"Ambient World\\\" ayarı dürüstçe tüm katmanları kapatıyor ve her repeatForever onDisappear Transaction-snap ile temizleniyor; TierAnnouncerWatcher'ın sessiz-seed + çift-post yasağı + suppressUntil disiplini sahte-ilan sınıfını kökten kapatmış. Law 3-4 açısından örnek yüzeyler: her dokunulabilir öğe LFAPressStyle+SFX+haptik taşıyor, ItemDropPopup'ın \\\"OWNED · TRADE AT TERMINAL\\\" köprüsü baskısız/dürüst, first-time zinciri (§29.2 tek-atış hint'ler, ilk-streak kutlaması, coachmark turu, MVP sessiz-seed) ve Sensei Memory'nin yalnız GERÇEK persisted rekora atıf yapması Law 1'in altın örneği — bunlar dokunma listesine alınmadı."
+  },
+  {
+   "items": [
+    {
+     "surface": "History sekmesi · TradesCard 'Liq. Price' satırı",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/CryptoMarket/TradesList.swift:18-33 + Components/CryptoMarket/TradesCard.swift:19,189-197",
+     "laws": "1",
+     "current": "TradesList liquidationPrice parametresini hiç geçirmediği için her kapanmış trade'de default placeholder '1234' → ekranda '$1,234' gerçek veri gibi basılıyor.",
+     "touch": "Position modelindeki gerçek liquidationPrice'ı karta geçir; yoksa satırı zaten elde olan closePrice ile ('Close Price') değiştir.",
+     "severity": "P0"
+    },
+    {
+     "surface": "Açık pozisyon kartı · yön (Long/Short) göstergesi",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift:25-30,84-94",
+     "laws": "1,4",
+     "current": "keyboardLevel snapshot'lı pozisyonlarda pill yalnız 'Ancient +3 Keyboard' yazar — pozisyonun Long mu Short mu olduğu kartın HİÇBİR yerinde görünmez ve sideColor parametresi body'de hiç kullanılmadığından Short da yeşil pill'de durur.",
+     "touch": "Pill'e '· LONG/SHORT' soneki ekle ve pill rengini sideColor'dan türet (TradesCard'daki '\\(leverage)x \\(side)' dürüstlüğü buraya da gelsin).",
+     "severity": "P1"
+    },
+    {
+     "surface": "Pozisyon/Order/Trade kartları · export butonu",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift:109-118 (aynısı TradesCard.swift:215-221, OrdersCard.swift:54-63)",
+     "laws": "3,4",
+     "current": "Export ikonu haptic verip HİÇBİR şey yapmıyor — üç kartta da aynı no-op; dokunulabilir görünen ama işlevsiz sahte affordance (ölü piksel).",
+     "touch": "Ya paylaşım/pozisyon-detay aksiyonu bağla ya da ikonu üç karttan da kaldır; ara durum yasak.",
+     "severity": "P1"
+    },
+    {
+     "surface": "Pro chart · yükleme/hata hali",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/CryptoView.swift:130-155 + NewComponents/Crypto/TradingChart.swift:174-176",
+     "laws": "5",
+     "current": "Coin/interval değişiminde candles boşken 260pt alan çıplak grid olarak kalıyor (spinner/skeleton yok) ve TradingChart'ın didFailLoadWithError'ı boş yorum — hata sessizce yutuluyor; marketVM.isLoading/lastError var ama Pro bunları hiç okumuyor (ChartErrorView yalnız ölü Market ekranında).",
+     "touch": "isLoading → chart alanında hafif skeleton/ProgressView, lastError+candles.isEmpty → retry'lı kompakt hata satırı (ChartErrorView'un RDL'e çekilmiş hali).",
+     "severity": "P1"
+    },
+    {
+     "surface": "LongShortSheet · Reinforce/Attack side toggle",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift:121-159",
+     "laws": "3",
+     "current": "Para yüzeyinin ana karar anahtarı üç-duyusuz: basılı-hal stili yok, haptik yok, ses yok (aynı sheet'teki numpad ve CTA'nın tam tersi).",
+     "touch": "LFAPressStyle + HapticManager.fire(.selectionChanged) + ActionSound.tab — ProActionPanel'in duyu diliyle hizala.",
+     "severity": "P1"
+    },
+    {
+     "surface": "CryptoView · uPNL barı (tap → Realize sheet)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/CryptoView.swift:121-124,508-545",
+     "laws": "3",
+     "current": "uPnlBar chevron'la 'dokunulabilirim' diyor ama onTapGesture ile açılıyor: basılı-hal yok, haptik yok, ses yok.",
+     "touch": "Button + LFAPressStyle sarmalı ve hapticFeedback() ekle (ProCoinCard deseni birebir).",
+     "severity": "P2"
+    },
+    {
+     "surface": "Realize All sheet · pozisyonsuz açılış",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/CryptoView.swift:191-195,549-636",
+     "laws": "4,5",
+     "current": "Action (Harvest) tuşu 0 açık pozisyonda da sheet'i açıyor: 'Closes all 0 positions at current prices' + aktif 'Yes, Realize All' butonu — tasarlanmamış boş durum, sayaç dürüst ama cümle saçmalıyor.",
+     "touch": "openPositions boşken butonu disable edip sheet yerine kısa 'no open positions to realize' hali göster (EmptyListView dili).",
+     "severity": "P2"
+    },
+    {
+     "surface": "History kartı · 'Entry / Mark Price' etiketi + kullanılmayan closePrice",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/CryptoMarket/TradesCard.swift:141-149 (PositionsCard.swift:132-139 aynı etiket)",
+     "laws": "1,4",
+     "current": "Etiket iki değer vaat edip ('Entry / Mark') yalnız entry basıyor; TradesCard closePrice parametresini alıyor ama HİÇ render etmiyor — kapanış fiyatı üründe görünmez veri.",
+     "touch": "TradesCard'da satırı 'Entry / Close' yapıp iki gerçek değeri göster; PositionsCard'da ya mark price ekle ya etiketi 'Entry Price' olarak düzelt.",
+     "severity": "P2"
+    },
+    {
+     "surface": "CryptoView · 'Order Placed!' sheet'i (ölü)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/CryptoView.swift:29,374-386",
+     "laws": "3",
+     "current": "orderPlacedSheet hiçbir yerde true yapılmıyor — sheet ve state ölü kod; limit order başarısı bugün yalnız sheet dismiss'iyle geçiştiriliyor.",
+     "touch": "Ya kaldır ya da LongShortSheet limit-order başarısına bağla (tercihen .realizePop 'ORDER CREATED' kanonik diliyle, ayrı sheet yerine).",
+     "severity": "P2"
+    },
+    {
+     "surface": "CoinValue · sayı biçimi",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Crypto/CoinValue.swift:77-94,129-153",
+     "laws": "2,1",
+     "current": "Yüzde alanı sıfırken '$-' basıyor (yüzdeye dolar işareti) ve formatPrice ondalıkta virgül üretirken ('90,18') aynı ekrandaki ProCoinCard/LongShortSheet nokta kullanıyor — tek kartta iki ayrı sayı lehçesi.",
+     "touch": "Sıfır halini '—' / '—%' yap ve fiyat formatlamayı ortak formattedPrice/locale'e bağla (virgül replace hack'ini sil).",
+     "severity": "P2"
+    },
+    {
+     "surface": "TimeButtons · interval chip'leri",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/CryptoMarket/TimeButtons.swift:44-57 (+ TimeSelect.swift onAnyTap boş)",
+     "laws": "3",
+     "current": "Interval seçimi tamamen sessiz: press style yok, haptik yok — Pro'daki en sık dokunulan ikinci kontrol ölü hissettiriyor.",
+     "touch": "Butona LFAPressStyle + hapticFeedback() ekle (DoctrineSegmentedControl ile aynı duyu seviyesi).",
+     "severity": "P2"
+    },
+    {
+     "surface": "TpSlPosition sheet (pozisyon TP/SL)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/CryptoMarket/TpSlPosition.swift:19-150",
+     "laws": "2,4",
+     "current": "Sheet Market-devri dilinde kalmış: dmSans font + düz colorSurfaceDark zemin (DoctrineAtmosphere yok) ve TpSlSheet'te olan 'Simulated — no real trading or money.' satırı burada YOK — sim çerçevesi bu yüzeyde utangaç.",
+     "touch": "TpSlSheet'teki sim satırını + doktrin zeminini kopyala, fontları Inter/RDL'e çevir.",
+     "severity": "P2"
+    },
+    {
+     "surface": "LongShortSheet · hata yüzeyi",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift:307-333",
+     "laws": "2",
+     "current": "Order hataları jenerik SwiftUI .alert ile geliyor — bölgedeki tek default-Apple dialog (Market.swift bile DeleteItemSheet kullanıyordu).",
+     "touch": "Image_TextSheet/DeleteItemSheet paternine taşı; keyboardRequired CTA'sı ('Equip Keyboard') aynen korunur.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Kart craft · raw hex + boş Text dolgusu",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift:187,190-197,242 (TradesCard.swift:196,199-207 aynı)",
+     "laws": "2",
+     "current": "Liq. Price rengi Color(hex:\"FF8900\") ve kart zemini Color(hex:\"020E14\") token dışı raw hex; sağ kolonda hizalama için iki boş Text(\"\") satırı duruyor.",
+     "touch": "Hex'leri Color token'ına (brandAmber/colorSurface ailesi) çevir, boş Text'leri Spacer/frame ile değiştir.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Ölü legacy zincir · Market.swift + EmptyPositionsView + PriceLineChart/ChartErrorView",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Market/Market.swift (Market() yalnız kendi preview'unda; router'da yok) + Components/CryptoMarket/Positions/EmptyPositionsView.swift:23 + Components/CryptoMarket/CandleStickGraph.swift:52-58",
+     "laws": "2,5",
+     "current": "Market ekranı hiçbir yerden route edilmiyor ve PriceLineChart/ChartErrorView/EmptyPositionsView yalnız bu ölü zincirden yaşıyor; EmptyPositionsView'da 'No postitions found.' typo'su, PriceLineChart boş halinde mesajsız çıplak dikdörtgen var.",
+     "touch": "Zinciri sil ya da açıkça arşivle — canlı koda tek dokunuş yok; silinirse typo ve tasarlanmamış boş-hal riski de kökten kalkar.",
+     "severity": "P2"
+    }
+   ],
+   "region": "CRYPTOMARKET (Pro tab — odak testi, THE HURT)",
+   "strengths": "SIMULATED çerçevesi bölgede nirvana seviyesinde: chart watermark ('SIMULATED / FROM LIVE MARKET DATA') + CoinValue kapsülü + kart SIM chip'leri + 'uPNL · sim' + tek-sefer SimulationNoticeSheet + TradingDisclaimerFooter — utangaç değil, dürüst ve katmanlı. RealizePop/THE HURT hattı (PnLCelebrationOverlay) altın standart: gerçek PnL verisi, çift-pop dedup, risk-ölçekli hurtShake, THE FIRST FALL/EDGE tek-sefer render-time flag'leri, repeatForever'sız tek-atış animasyonlar. Heater (coarse-phase FocusChamberEnvironment), ProCoinCard/CoinValue tick-driven canlı nabız ve PositionsCard/TradesCard heat-derived living-edge hepsi gerçek veriden türetilmiş ve 120Hz bütçeli; EmptyListView'un worn-doktrin boş hali ile ReforgeTrialBridgeLine'ın baskısız sahiplik satırı da dokunulmaması gereken örnekler."
+  },
+  {
+   "items": [
+    {
+     "surface": "Merchant Zone — BOŞ PAZAR görünümü (MerchantItems empty/error state)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/MerchantItems.swift:44",
+     "laws": "2,3,5",
+     "current": "Vendor listesi boşken pazar tek satır soluk 'No Items Found' metnine düşüyor (ikon yok, dünya anlatısı yok, CTA yok) ve hata durumundaki 'Retry' de stilsiz default text-button — cold-start/filtre/arama sonrası Merchant Zone ölü dünyaya dönüyor.",
+     "touch": "QuantumForgeView emptyState kalıbını taşı: ikon + başlık + neden-açıklaması + LFAPressStyle'lı aksiyon (filtre sıfırla / Store sekmesine yönlendir) + kuşanılan doktrin sesiyle tek satır copy; error state'e de aynı iskelet.",
+     "severity": "P0"
+    },
+    {
+     "surface": "Open Merchant — item listeleme sheet'i",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/OpenMerchant.swift:35",
+     "laws": "2,3",
+     "current": "Para akışının satıcı kapısı tamamen eski dilde: dmSans + colorPrimary1/colorSurfaceDark token'ları, stilsiz default TextField'lar, buttonStyle'sız Cancel/List for Sale ve hiç set edilmeyen ölü isFailed state'i (satır 20, 'bodies-circle' yolu asla render olmaz).",
+     "touch": "RDL token + monospaced mikro-etiket (PRICE/QTY/TOTAL) + PrimaryCTAStyle/LFAPressStyle'a taşı, List for Sale'e press+SFX ekle, isFailed ölü kodunu sök.",
+     "severity": "P1"
+    },
+    {
+     "surface": "Inventory (CreateStoreItem) — listelenecek item seçimi",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/CreateStoreItem.swift:66",
+     "laws": "2,3",
+     "current": "Envanter satırları .onTapGesture ile seçiliyor — basılı-hal/haptik/ses üçlüsünün üçü de yok; sheet dmSans+eski surface token'larında ve boş-envanter copy'si ('Explore the market to start trading') satış-listeleme bağlamına yabancı.",
+     "touch": "Satırları Button + LFAPressStyle + HapticManager + SFX select'e çevir; copy'yi 'listeleyecek item'ını önce drop/Store'dan kazan' bağlamına oturt ve RDL'ye çek.",
+     "severity": "P1"
+    },
+    {
+     "surface": "Merchant Zone — 8sn force-refresh timer'ı",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/TerminalCaravanView.swift:37",
+     "laws": "5",
+     "current": "refreshTimer her 8 sn'de loadFirstPage(forceRefresh:true) çağırıyor; kullanıcı sayfalamayla listede aşağıdayken liste ilk sayfaya sıfırlanıp scroll konumu/pagination churn ve gereksiz ağ yükü üretiyor.",
+     "touch": "Tick'i kullanıcı liste bölgesindeyken/scroll halindeyken atla (NewTerminalView scrollOffset sinyali zaten var) ya da yenilemeyi mevcut satırlara diff/merge işleyen sessiz güncellemeye çevir.",
+     "severity": "P1"
+    },
+    {
+     "surface": "OFFERS mini-ray — STARTER PACK fiyat fallback'i",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/CaravanSection.swift:231",
+     "laws": "1,4",
+     "current": "StoreKit ürünü henüz yüklenmemişse starterDisplayPrice hardcoded '$4.99' döndürüyor — para yüzeyinde gerçek/yerelleştirilmiş olmayan bir fiyat render edilebiliyor (TR/EU storefront'ta yanlış rakam).",
+     "touch": "Ürün gelmeden fiyat chip'ini redacted/'—' göster ya da founder kartındaki displayPrice.isEmpty → 'GET' desenine hizala; sabit dolar string'ini kaldır.",
+     "severity": "P1"
+    },
+    {
+     "surface": "TerminalNumpad — tuş takımı üç-duyu + ölü tuş",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalNumpad.swift:154",
+     "laws": "3",
+     "current": "Tuşlar yalnız hafif haptik veriyor (SFXManager sesi yok) ve ',' tuşu kalıcı-disabled 0.35 opacity ile grid'de ölü piksel olarak duruyor.",
+     "touch": "handleTap'e SFXManager tık sesi ekle; ',' hücresini kaldırıp işlevli bir tuşa (örn. '00') çevir ya da grid'i 15 tuşa indir.",
+     "severity": "P2"
+    },
+    {
+     "surface": "MerchantSearchFilter — arama toggle + sıralama butonu",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/MerchantSearchFilter.swift:60",
+     "laws": "3",
+     "current": "Search toggle ve sort butonları haptik/ses/press-style olmadan default Button — aynı satırdaki oyun filtre çipleri ise hapticFeedback + LFAPressStyle ile tam duyulu (tutarsız dokunuş).",
+     "touch": "İki butona da hapticFeedback + LFAPressStyle + select SFX ekleyerek satırı filtre çipleriyle eşitle.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Merchant listesi satır tap'i — ses eksik",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/MerchantItems.swift:52",
+     "laws": "3",
+     "current": "Listing satırında HapticManager.fire(.soft) + LFAPressStyle var ama üçüncü duyu (SFX) yok — pazarın en sık dokunulan ögesi sessiz.",
+     "touch": "Satır tap'ine SFXManager.playEnhanced(.select) ekle (TerminalMerchantsCard'ın .tab desenine paralel).",
+     "severity": "P2"
+    },
+    {
+     "surface": "TerminalCashCard — kart gövdesi Select Pair tap'i",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalCashCard.swift:132",
+     "laws": "3",
+     "current": "Kart gövdesi .onTapGesture ile pair sheet açıyor — basılı-hal ve ses yok (haptik parent closure'da), oysa üstteki sticky TerminalMerchantsCard aynı aksiyonu .tab sesi + LFAPressStyle ile veriyor.",
+     "touch": "Gövdeyi Button + LFAPressStyle'a çevir ve aynı .tab SFX'ini çal (swap toggle overlay'i önceliğini zaten koruyor).",
+     "severity": "P2"
+    },
+    {
+     "surface": "Quantum Forge — dokunuş boşlukları (Choose Item / hedef kart / Copy Scroll)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Forge/QuantumForgeView.swift:266",
+     "laws": "3",
+     "current": "Boş-state 'Choose Item' CTA'sı haptiksiz, hedef-item kartı (satır 314) buttonStyle'sız+haptiksiz, Copy Scroll toggle'ı (satır 645) sessiz — oysa boost stepper ve GUARANTEED anı tam duyulu.",
+     "touch": "Üç noktaya hapticFeedback + uygun press style (karta LFAPressStyle, toggle'a selectionChange haptiği) ekleyip ekranın geri kalanıyla eşitle.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Caravan Gold sekmesi CTA copy'si",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/CaravanSection.swift:486",
+     "laws": "4,2",
+     "current": "Gold satın alma kartının açıklaması 'Forge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.' — Gold'un ne olduğunu anlatmak yerine bağlamsız Forge jargonu taşıyor.",
+     "touch": "Copy'yi Gold'un rolünü dürüst tek cümleyle anlatan hale getir (örn. 'Gold, forge ve pazar işlemlerinin yakıtı — paketler gerçek StoreKit fiyatıyla'); forge garanti cümlesi Forge ekranında kalsın.",
+     "severity": "P2"
+    }
+   ],
+   "region": "TERMINAL (item/gold pazarı + Quantum Forge)",
+   "strengths": "TerminalActionPanel'in commit-ağırlığı (şişme/glow/taahhüt çizgisi gerçek entered/max oranının fonksiyonu) ve trade akışının ses+haptik+doctrineStrike üçlüsü nirvana seviyesinde; founder/offers raylarının server-authoritative sayaçları ile evergreen'de hiç sayaç çizmeme disiplini, TerminalValueCard 'SIMULATED' + pazar disclaimer'ları 4. yasanın örnek uygulaması. TimerProgressView'un 30fps bütçeli ve süre dolunca duran halkası, TerminalMerchantsCard'ın veri-tetikli tek-atış tick nabzı ve Forge'un disabled-reason ipuçları + 'neden boş' anlatan picker boş-state'leri dokunma listesine alınmadı — koru."
+  },
+  {
+   "items": [
+    {
+     "surface": "Highway Pass — Unlock Premium Pass CTA + kilitli premium node",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/HighwayPassView.swift:152,241",
+     "laws": "4,5",
+     "current": "Her iki satın alma girişi de router.pushPurchase(tab: .packs) yapıyor ama PacksContent'te (PurchaseScreen.swift:1601-1737) yalnız Starter + Founder var — 'Unlock Premium Pass' vaadi satın alınabilir bir premium pass ürününe hiç ulaşmıyor (grep ile doğrulandı: iOS'ta season-premium product referansı yok).",
+     "touch": "Packs sekmesine server-driven Highway Pass Premium kartı ekle (founder kart deseni + appleProductId) ya da CTA'yı doğrudan o StoreKit ürününün satın alma akışına bağla; SEASON flag açılmadan önce kapatılmalı.",
+     "severity": "P1"
+    },
+    {
+     "surface": "Caravan offer rail — Starter Pack fallback fiyatı",
+     "file": "/Users/ustareader/Documents/CryptoH1/../CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/CaravanSection.swift:231",
+     "laws": "1,4",
+     "current": "starterDisplayPrice, StoreKit ürünü yüklenmemişse hardcoded \"$4.99\" basıyor — TR/EU storefront'ta gördüğün ≠ ödediğin (aynı dosyadaki gold kartı getLocalizedPrice ile doğru yapıyor).",
+     "touch": "Fallback'i kaldırıp fiyat yokken \"VIEW\" chip'i (serverOfferCard deseni, satır 284) ya da backend default fiyat+currency göster.",
+     "severity": "P1"
+    },
+    {
+     "surface": "Highway Pass — claim/claimAll hata yolu",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/ViewModel/HighwayPassViewModel.swift:184,224",
+     "laws": "5,3",
+     "current": "sink completion hatayı yutuyor (yalnız claimingKey=nil): premium şeritte claim başarısız olursa spinner durur, kullanıcı sıfır geri bildirimle claimable node'a bakar — ödenmiş şeritte sessiz kayıp hissi.",
+     "touch": "VM'e @Published errorMessage ekle ve HighwayPassView'da Gold tab'ın inline error banner desenini (PurchaseScreen.swift:1366) yeniden kullan.",
+     "severity": "P1"
+    },
+    {
+     "surface": "Packs — Starter Pack satın alma başarısı",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Purchase/PurchaseScreen.swift:1678-1727",
+     "laws": "2,3",
+     "current": "Subscription/founder/topup/premium-pass hepsi TAÇ TÖRENİ (.purchaseAscension) alırken Starter Pack eski makbuz-badge'iyle (purchaseSuccessOverlay + .win) kalmış — coronation kalite tutarlılığı kırık, en ucuz paket 'ikinci sınıf' hissettiriyor.",
+     "touch": "Başarıda subscription yolundaki sıra disipliniyle .purchaseAscension (+ .packReveal, gold:0 items:3) post et; yerel overlay'i kaldır ya da tut ama çift-ses kuralını koru.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Subscriptions/Packs — ürün yüklenmeden CTA placeholder",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Purchase/PurchaseScreen.swift:514,783,1697",
+     "laws": "5,4",
+     "current": "displayPrice ?? \"—\" sonucu actionLabel \"Subscribe — —/mo\" ve Starter buton salt \"—\" olarak render oluyor (price.isEmpty guard'ı \"—\"yi yakalamıyor) — conversion noktasında tasarlanmamış yükleme hali.",
+     "touch": "price == \"—\" iken etiketi \"Subscribe\"e düşür + butonu loading/disabled skeleton'a al; Starter'da fiyat yerine ProgressView.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Subscriptions + Packs — Purchase Error alert",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Purchase/PurchaseScreen.swift:695,1732",
+     "laws": "2",
+     "current": "İki sekme de jenerik default SwiftUI .alert(\"Purchase Error\") kullanıyor; aynı dosyada Gold tab zaten markalı inline error banner desenine sahip (satır 1366-1386) — kimlik kırılması tam para anında.",
+     "touch": "Alert'leri Gold tab'ın RDL error banner'ına (mono etiket + integrity tonu + yeniden-dene) çevir.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Subscriptions — Restore Purchases sonucu",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Purchase/PurchaseScreen.swift:657-687",
+     "laws": "3,5",
+     "current": "Restore spinner'ı bitince hiçbir sonuç sözü yok — 'geri yüklendi' / 'geri yüklenecek satın alma yok' / 'başarısız' ayrımı görünmüyor ve IAPManager.restorePurchases (Service/IAPManager.swift:134) AppStore.sync hatasını yalnız log'a yutuyor.",
+     "touch": "Restore dönüşünde butonun altına tek-atış mono mikro-satır bas (\"RESTORED · PREMIUM\" / \"NO PURCHASES FOUND\" / hata banner'ı); IAPManager'dan sonuç değeri döndür.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Purchase — StoreGuideModal (ölü) + çelişen drop-rate copy",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Purchase/PurchaseScreen.swift:68,2036-2043",
+     "laws": "1,4",
+     "current": "showStoreGuide hiçbir yerden true yapılmıyor (modal erişilemez ölü kod) ve içeriği canlı LFADropRatesSection'la çelişiyor: guide '0.009% = Paragon 1000 legendary' derken paywall'daki tablo 'Epic 0.009% = +3 base' diyor; ayrıca kanonik olmayan 'Mugetsu session' adı ve 'skip the grind entirely' abartısı içeriyor.",
+     "touch": "Modalı ya kaldır ya kanonik değerler/isimlerle (Omegatsu) senkronlayıp gerçek bir giriş noktası ver; drop oranlarını tek kaynaktan türet.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Gold tab error banner — Türkçe string sızıntısı",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/ViewModel/CaravanTopupsViewModel.swift:136,201",
+     "laws": "5,4",
+     "current": "\"Ürün App Store'da bulunamadı.\" ve \"Hata: …\" stringleri tamamı İngilizce olan Gold tab hata banner'ında (PurchaseScreen.swift:1366) karışık dilde basılıyor.",
+     "touch": "İki mesajı İngilizce integrity tonuna çevir (\"Product unavailable on the App Store — try again shortly.\"); ileride lokalizasyon tablosuna taşı.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Gold tier satırı — '$' jenerik coin görseli",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Purchase/PurchaseScreen.swift:1476-1489",
+     "laws": "2",
+     "current": "Gold paketleri sarı daire + düz '$' glifiyle çiziliyor; oysa pixel-art GOLD ItemIcon'u mevcut ve PackRevealHost:246 aynı para için onu kullanıyor — Gold'un kimliği iki yüzeyde farklı.",
+     "touch": "Coin yığınını ItemIcon(itemCode: \"GOLD\") ile çiz (tier'a göre 1/2/3 adet, statik offset korunur).",
+     "severity": "P2"
+    },
+    {
+     "surface": "Founder Peak kartı — fiyatsız CTA",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/FounderPeak/FounderPeakCardHost.swift:252",
+     "laws": "5",
+     "current": "displayPrice boşken CTA \"CLAIM FOUNDER — \" olarak sarkık tire ile basılıyor; PurchaseScreen founder kartı aynı durumda \"GET\" guard'ına sahip (PurchaseScreen.swift:1810), burada guard yok.",
+     "touch": "Aynı isEmpty guard'ını uygula: boşken \"CLAIM FOUNDER\" (ya da fiyat gelene dek disabled).",
+     "severity": "P2"
+    }
+   ],
+   "region": "MONEY IN yüzeyleri — PurchaseScreen (Subscriptions/Gold/Packs), FounderPeak, PurchaseAscensionHost/PackRevealHost, CaravanSection offer rail, HighwayPassView premium şeridi, VIPStatusView",
+   "strengths": "PurchaseAscensionHost + PackRevealHost ikilisi bölgenin nirvanası: makbuz yerine taahhüt-boyutuyla ölçeklenen taç töreni + 'mystery-box değil teslim töreni' dürüstlük çerçevesi, tek-atış/çift-ses-yasağı/exclusion disipliniyle kusursuz kurulmuş. GoldContent değer sunumu örnek seviyede — fiyatlar backend katalog + StoreKit displayPrice'tan (hardcoded fiyat asla basılmaz), BEST RATE gerçek orandan, forge-level çıpası deterministik, hata banner'ı yerinde. FounderPeakCardHost (üçlü kolay-çıkış, server-authoritative sayaç, gerçek sicil satırları) ve VIPStatusView guardrail copy'si + snapshot-diff'li gerçek-veri ledger'ları yasa 1 ve 4'ün altın örnekleri; sayaç disiplini (endsAt yalnız gerçek pencerede, evergreen'de sıfır sahte kıtlık) bölge genelinde tutarlı."
+  },
+  {
+   "items": [
+    {
+     "surface": "OrderHubView — hero 'N STAND THIS WEEK' sayacı (az-nüfus hali)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/OrderHubView.swift:1048",
+     "laws": "1,2",
+     "current": "members>0 guard'ı tek üyeyi de geçirir; launch evreninde 'YOU ARE ONE OF THE STORMBORN' başlığının altında '1 STAND THIS WEEK' yazar ve tek-kullanıcılı dünyayı ifşa eder.",
+     "touch": "members < küçük bir eşik (örn. 3) iken sayacı gizleyip yerine onurlu tekil kopya göster ('You hold the watch — the first to stand'); sayı gerçek kalır, uydurma kalabalık asla eklenmez.",
+     "severity": "P1"
+    },
+    {
+     "surface": "OrderHubView — myStanding alt satırı 'You are not alone'",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/OrderHubView.swift:369",
+     "laws": "4",
+     "current": "Order'ın tek üyesi oyuncunun kendisiyken kopya kelimenin tam anlamıyla yanlış bir vaat verir ('yalnız değilsin') — erken evrende her kullanıcı bu hali görür.",
+     "touch": "Satırı myMembers>1 koşuluna bağla; tekil halde 'Every chain you land builds what the Stormborn will inherit' gibi kurucu-onuru varyantına düş.",
+     "severity": "P1"
+    },
+    {
+     "surface": "LiveEventDetailView — ENDED sonrası sonuç/ödül teyidi yok (claim netliği)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/LiveEventDetailView.swift:59",
+     "laws": "1,4",
+     "current": "Event bitip settle olduktan sonra ekran final rank'ini ve kazanılan Gold'u hiçbir yerde söylemez — rank-based settlement server'da olur ama oyuncu ödülün geldiğini bu ekrandan asla öğrenemez.",
+     "touch": "status==ENDED && enrolled iken detail.rank + rewardConfig eşleşmesinden türetilen tek mono satır ekle ('FINAL — RANK #2 · +500 GOLD SETTLED'); tamamen server-truth türetme, yeni endpoint gerekmez.",
+     "severity": "P1"
+    },
+    {
+     "surface": "LiveEventDetailView — enroll sonrası 'skor nereden akar' açıklaması yok",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/LiveEventDetailView.swift:114",
+     "laws": "4,5",
+     "current": "'Enter Event' butonu ve YOUR RANK/SCORE kartı skorun hangi oyun eyleminden (LFA/trade/bout) aktığını hiç söylemez; ilk-kez enroll eden oyuncu score 0 ile baş başa kalır.",
+     "touch": "detail.type'tan türetilen tek mono alt-satır ('Score flows from your LFA chains' / '…from your closed trades') enroll butonunun ve standing kartının altına eklenir — mevcut EventVisual eşlemesi gibi tek kaynaklı switch.",
+     "severity": "P1"
+    },
+    {
+     "surface": "OrderHubView — Vanguard tek-girişli hali (taç yalnız bana)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/OrderHubView.swift:392",
+     "laws": "1,2",
+     "current": "Vanguard listesinde tek kişi (ben) varken rank-1 crown'u ve 'VANGUARD · THIS WEEK' başlığı boş yarışta kendine taç takma utancı üretir.",
+     "touch": "vanguard.count==1 && isMe iken başlığı 'YOUR WATCH · THIS WEEK' tekil diline çevir ve crown yerine shield glifi kullan; taç yalnız gerçek çok-kişili yarışta görünsün.",
+     "severity": "P2"
+    },
+    {
+     "surface": "OrderHubView — Feed 'LIVE' rozeti bayat item'larla",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/OrderHubView.swift:487",
+     "laws": "4",
+     "current": "Yeşil nokta + 'THE STORMBORN · LIVE' başlığı, feed'deki en yeni girdi günler önce ('3d') olsa bile canlılık iddia eder — sayaç/etiket gerçek pencereyi aşar.",
+     "touch": "En yeni feed item'ının yaşından türet: <1h ise 'LIVE' + yeşil nokta, değilse noktasız 'RECENT' — mevcut relativeShort verisiyle sıfır yeni istek.",
+     "severity": "P2"
+    },
+    {
+     "surface": "LiveEventDetailView — leaderboard tek-satır (yalnız ben) hali",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/LiveEventDetailView.swift:321",
+     "laws": "1,2",
+     "current": "Erken evrende leaderboard yalnız oyuncunun kendi satırından ibaret; yarış bağlamı olmayan tek-satır tablo boş dünyayı ifşa eder.",
+     "touch": "entries.count==1 && entries[0].isMe iken satırın altına onurlu tekil mono satır ekle ('The board is open — your score stands first'); uydurma rakip asla eklenmez.",
+     "severity": "P2"
+    },
+    {
+     "surface": "LiveEventsViewModel — enroll hatası sessiz düşer",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/ViewModel/LiveEventsViewModel.swift:138",
+     "laws": "3,5",
+     "current": "Enroll isteği başarısız olursa sink completion yalnız isEnrolling'i sıfırlar — buton sessizce 'Enter Event'e döner, ses/haptik/açıklama yok.",
+     "touch": "failure dalında ActionSound.error + warning haptik ve view'da tek satır integrity-tonlu durum ('Could not enter — try again') göster.",
+     "severity": "P2"
+    },
+    {
+     "surface": "LiveEventDetailView — 'Event unavailable' çıplak hata durumu",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/LiveEventDetailView.swift:39",
+     "laws": "2,5",
+     "current": "Detay yüklenemeyince ekran ikonsuz/aksansız tek Text'ten ibaret — bölgenin diğer boş halleri (OrderDarkPromise) tasarımlıyken burası jenerik kalmış.",
+     "touch": "Calendar'ın unavailableState desenini paylaş: ikon + başlık + alt satır + worn-doktrin aksanı, tek-atış reveal.",
+     "severity": "P2"
+    },
+    {
+     "surface": "LiveEventCalendarView — available-ama-boş takvim tek satır metin",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/LiveEventCalendarView.swift:68",
+     "laws": "2,5",
+     "current": "Üç bölüm de boşken 'No events right now. Check back soon.' çıplak Text olarak durur; aynı dosyadaki unavailableState ikonlu/tasarımlıyken bu hal jenerik.",
+     "touch": "unavailableState bloğunu (ikon+başlık+alt satır) bu boş hale de paylaştır; kopya 'The calendar is quiet — the next gate will be announced here' tonunda kalsın.",
+     "severity": "P2"
+    },
+    {
+     "surface": "AchievementsView — raw Color.gray + stilsiz default ProgressView",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Achievements/AchievementsView.swift:227",
+     "laws": "2",
+     "current": "Kilitli rozet rengi token'sız Color.gray ve hero'daki ilerleme çubuğu stil almamış SwiftUI ProgressView (satır 135) — bölgenin RDL dokusunda iki jenerik leke.",
+     "touch": "Gri yerine colorTextMutedDark2 token'ı, bar yerine bölgede zaten kullanılan capsule/trim RDL bar deseni (worn accent'e duyarlı).",
+     "severity": "P2"
+    },
+    {
+     "surface": "AchievementsView — rozet gereksinimleri görünmez, kartlar dokunulmaz",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Achievements/AchievementsView.swift:218",
+     "laws": "3,5",
+     "current": "AchievementsViewModel her rozet için description taşır ama duvar yalnız başlık+sayı basar ve kartlara dokunmak hiçbir şey yapmaz — ilk-kez oyuncu '3/10'un neyin 10'u olduğunu ekrandan öğrenemez.",
+     "touch": "badgeCard'ı LFAPressStyle'lı butona çevirip tap'te description+progress gösteren mini RDL detay kartı aç (ses+haptik dahil); ölü piksel dokunulur olur.",
+     "severity": "P2"
+    },
+    {
+     "surface": "GamesHubView — arena karanlıkken vitrin tamamen ölü",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Games/GamesHubView.swift:40",
+     "laws": "3,5",
+     "current": "arenaVM.isAvailable false iken ekran iki soluk IN FORGING kartından ibaret kalır — dokunulabilir hiçbir öge, aksan ve umut yok (tam-ölü sayfa).",
+     "touch": "Karanlık halde OrderDarkPromise desenli tek kart ekle ('The first gate is being raised') — worn accent + tek-atış bloom, vaat tarihi yok.",
+     "severity": "P2"
+    },
+    {
+     "surface": "DojoGateView — home fetch hatasında sonsuz iskelet",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Games/FightArena/DojoGateView.swift:186",
+     "laws": "5",
+     "current": "vm.home yüklenemezse KATA LADDER tek-satır iskeleti süresiz kalır; hata durumu ve yeniden-deneme yolu tasarlanmamış.",
+     "touch": "ViewModel'in hata bayrağına bağlı 'SIGNAL LOST → RESEND' satırı ekle (FightBoutView submitVeil dili birebir emsal).",
+     "severity": "P2"
+    },
+    {
+     "surface": "FightBoutView — chrome butonları (kapat X + RETURN TO THE GATE)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Games/FightArena/FightBoutView.swift:117",
+     "laws": "3",
+     "current": "Header'daki X (117) ve tören altındaki RETURN TO THE GATE (549) default Button — basılı-hal stili, haptik ve ses yok; bölgenin diğer tüm dokunuşları LFAPressStyle+SFX taşır.",
+     "touch": "İkisine LFAPressStyle + hapticFeedback + .dismiss sesi ekle (DoctrineInvestitureHost dismiss deseniyle aynı).",
+     "severity": "P2"
+    },
+    {
+     "surface": "FightBoutView — FightPad dokunuşları sessiz",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Games/FightArena/FightBoutView.swift:564",
+     "laws": "3",
+     "current": "Pad'ler basılı-hal + judgment-haptik verir ama ritim oyununun kalbi olan dokunuşta hiç ses yok — perfect/hit/whiff ayrımı yalnız gözle okunur.",
+     "touch": "Judgment'a bağlı ultra-kısa tick sample'ları (perfect/hit/whiff ayrık, SFXManager üzerinden, ses toggle'ına saygılı) ekle — 120Hz bütçesine dokunmayan preloaded oynatım.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Mantra koleksiyonu — kazanılanların sergisi ve kilitlilerin yolu görünmez",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Profile/IdentityShowcaseCard.swift:175",
+     "laws": "2,5",
+     "current": "Profilde 'MANTRAS EARNED 2/4' sayacı var ama kazanılan mantra metinleri hiçbir ekranda listelenmez ve kilitli mantraların earnedBy kazanım yolları yalnız unlock-sonrası toast'ta bir kez görünür — birikim görünmez, aspirasyon kör.",
+     "touch": "Showcase kartına tap ile mini vault listesi aç: kazanılanlar tam metniyle, kilitliler yalnız earnedBy ipucuyla (satış dili yok, MantraVault.earnable zaten tek kaynak).",
+     "severity": "P2"
+    }
+   ],
+   "region": "KIMLIK/AIDIYET ekranlari — OrderHub, Live Events (takvim+detay), Achievements, Identity hosts (Investiture/SetCompletion/MantraVault), FightArena (DojoGate/StanceChamber/FightBout), GamesHub",
+   "strengths": "OrderHub'un server-truth disiplini bölgenin nirvanası: Homecoming banner yalnız gerçek deltalarla çizilir, obligation/urgency satırları margin yoksa hiç render olmaz, CrestHall uydurma per-hafta history basmak yerine boş plinth ile aspirasyon kurar ve brandGold yalnız kazanılana dokunur. DoctrineInvestiture + SetCompletion törenleri one-shot/exclusion-gate/imza-haptik hijyeninde kusursuz; FightBout'un stateless Canvas + server re-sim skoru + 'IT HURTS MORE' onurlu yenilgi çerçevesi ve DojoGate'in 'FIXED, NO CHANCE' önden-yayınlı ödül tablosu yasa 1+4'ün ders kitabı örnekleri. GamesHub'ın tarihsiz 'IN FORGING' placeholder'ları ve StanceChamber'ın satış-dilsiz sahiplik kilidi de dokunulmaması gereken doğru kararlar."
+  },
+  {
+   "items": [
+    {
+     "surface": "Register (CreateAccount) ekranı",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Auth/CreateAccount/CreateAccount.swift:26-121",
+     "laws": "2,3",
+     "current": "Düz colorTabBar zemin üzerinde RDL mono-eyebrow/atmosfer/starfield olmadan jenerik form duruyor, hata default SwiftUI Alert() ile veriliyor ve iki OAuth butonunun onError'u `{ _ in }` ile sessizce yutuluyor (satır 63/78) — buton hata anında ölü piksel gibi davranıyor.",
+     "touch": "SignIn'deki audit fix'i buraya da taşı (onError → errorMessage → alert), zemine StartView/Settings'teki DoctrineAtmosphere+mono eyebrow dilini giydir ve Alert'i ToastMessageView/RDL hata bandı ile değiştir.",
+     "severity": "P0"
+    },
+    {
+     "surface": "SignIn ekranı",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Auth/SignIn/SignIn.swift:47-54,151-155",
+     "laws": "2",
+     "current": "\"Login Failed\" default sistem alerti ve çıplak ProgressView() spinner'ı, oyunun geri kalanındaki RDL hata/loading dilinden tamamen kopuk ilk-60-saniye yüzeyi oluşturuyor.",
+     "touch": "Alert yerine colorError aksanlı ToastMessageView/inline hata bandı, spinner yerine buton-içi Reader-dili mini loading (LFAPressStyle'lı disabled buton + mono \"SIGNING IN…\" etiketi) kullan.",
+     "severity": "P1"
+    },
+    {
+     "surface": "StartView (hesap doğum ekranı)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Auth/CreateAccount/StartView.swift:78-101,173-182",
+     "laws": "2",
+     "current": "Doğum tarihi stil almamış default .compact DatePicker, disabled durum rastgele `.gray`, hata yine default Alert() — oysa aynı ekran mono eyebrow + startBG ile RDL'ye yaklaşmış durumda.",
+     "touch": "DatePicker'ı RDL kart içine alıp aksan tint'i ver, disabled rengi brand.opacity token'ına çek, Alert'i toast/inline banda dönüştür.",
+     "severity": "P1"
+    },
+    {
+     "surface": "Onboarding + Welcome Carousel TR lokalizasyonu",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Onboarding/Onboarding.swift:375-387 + /Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Welcome/WelcomeCarouselHost.swift:201-274",
+     "laws": "5",
+     "current": "onboardingPoint(text:) ve panel(body:) String parametreyle Text(String)'e gidiyor (lookup hiç yapılmıyor) ve \"Tap & swipe…\", \"P1X is never sold.\" gibi cümlelerin TR anahtarı da yok — TR oyuncunun ilk 60 saniyesi karışık dilde.",
+     "touch": "Bu iki helper'ı LocalizedStringKey alacak şekilde çevir ve onboarding bullet + carousel panel copy'lerini en/tr Localizable.strings'e ekle (mono eyebrow'lar brand-EN kalabilir).",
+     "severity": "P1"
+    },
+    {
+     "surface": "Auth ortak bileşenleri dokunuş dili (CustomButton/FooterButton/Arrow_Header/Onboarding Skip)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Common/CustomButton.swift:16-32",
+     "laws": "3",
+     "current": "Giriş akışının tüm ana butonları yalnız hapticFeedback() çağırıyor — basılı-hal (LFAPressStyle) ve SFX yok; oyun içinde her dokunuşun standardı olan üçlü (press+ses+haptik) ilk temasta eksik.",
+     "touch": "CustomButton/FooterButton/Arrow_Header'a .buttonStyle(LFAPressStyle()) + SFXManager tap sesi ekle — tek component edit'i tüm auth akışını yükseltir.",
+     "severity": "P1"
+    },
+    {
+     "surface": "Loading dili tekliği (auth+settings spinner'ları)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Settings/NotificationsSettingsView.swift:295-301",
+     "laws": "2",
+     "current": "ReaderLoadingView kanonik perde varken SignIn:152, StartView:36, AvatarSelection:57/109, NotificationsSettings:297, UpdatePassword:118 çıplak sistem ProgressView gösteriyor — loading dili iki ayrı ağızdan konuşuyor.",
+     "touch": "Küçük bağlamlar için mini Reader-dilinde tek paylaşılan inline loader (mono etiket + brand tint) tanımlayıp bu callsite'ları ona geçir.",
+     "severity": "P2"
+    },
+    {
+     "surface": "MainTabView içi hardcoded EN feedback metinleri",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/MainTabView.swift:631-638,830-840",
+     "laws": "5",
+     "current": "\"Barbell Activated / Barbell Deactivated\\nAll Positions Closed\" ve \"Welcome — Early Supporter\" toast'ı kod içinde İngilizce sabit; TR karşılıkları .strings'te yok.",
+     "touch": "Bu üç stringi NSLocalizedString'e alıp tr.lproj'a çevirilerini ekle.",
+     "severity": "P2"
+    },
+    {
+     "surface": "AuthOptions karşılama ekranı token disiplini",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Auth/AuthOptions.swift:66,71-81",
+     "laws": "2",
+     "current": "welcome_message gradient'i rastgele hex (00F5A0/00D9F5) ve sayfa göstergeleri düz white/white-opacity — RDL token'ı (brandCyan/brandTunes) yerine serbest renk.",
+     "touch": "Gradient'i brandTunes/brandCyan token çiftine, dot'ları Onboarding'deki brandCyan/colorTextDark desenine hizala.",
+     "severity": "P2"
+    },
+    {
+     "surface": "CustomTextInput (username alanında email contentType + hex)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Common/CustomTextInput.swift:38-44,55",
+     "laws": "2,5",
+     "current": "Bileşen her kullanımda sabit .textContentType(.emailAddress) taşıyor — CreateUsername'de kullanıcı adı yazarken iOS email önerisi açılıyor — ve hata zemini token yerine \"#FB2C36\" hex; ayrıca sabit .id(\"singleStableTextField\") aynı ekranda iki input'ta çakışma riski.",
+     "touch": "contentType'ı parametreye çevir (username için .username), hex'i Color.colorError.opacity(0.1) yap, id'yi kaldır ya da parametrize et.",
+     "severity": "P2"
+    },
+    {
+     "surface": "StartView kapanış copy'si (\"winning\" vaadi)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Localization/en.lproj/Localizable.strings:86",
+     "laws": "4",
+     "current": "\"Now it's time to start having fun and winning!\" (TR: \"kazanmaya başlama zamanı\") hesap açılış anında kazanç vaadi tonu taşıyor; onboarding'in \"Nothing here is real money\" integrity çerçevesiyle çelişiyor.",
+     "touch": "Copy'yi antrenman diline çek: \"time to start training your focus\" / \"odak antrenmanına başlama zamanı\".",
+     "severity": "P2"
+    },
+    {
+     "surface": "SplashVideoView asset-yok yolunda sonsuz siyah",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/SplashVideoView/SplashVideoView.swift:9-19,28-38",
+     "laws": "5",
+     "current": "v3.mp4 bulunamazsa boş AVPlayer dönülüyor ama AVPlayerItemDidPlayToEndTime hiç ateşlenmediği için onFinished çağrılmıyor — 'sessizce geçer' denen defansif yol aslında returning-user'ı siyah ekranda süresiz asıyor; skip affordance'ı da yok.",
+     "touch": "Guard dalında DispatchQueue.main.async { onFinished() } çağır ve videoya dokunuşla atlama (tap-to-skip) ekle.",
+     "severity": "P2"
+    },
+    {
+     "surface": "NotificationsSettingsView (default alert + girişte otomatik izin)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Settings/NotificationsSettingsView.swift:66-69,87-98",
+     "laws": "2,5",
+     "current": "\"Notifications Disabled\" default sistem alerti + TR anahtarı yok, ve sayfaya girer girmez (0.1s sonra) sistem izin dialogu tetikleniyor — kullanıcı daha toggle'a dokunmadan iOS prompt'u yiyor.",
+     "touch": "İzin istemini master-toggle'ın ON edilme anına taşı, alert copy'sini RDL banda + tr.lproj'a taşı.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Settings alt bilgi satırı",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Settings/Settings.swift:55-65",
+     "laws": "5",
+     "current": "\"Version X\" ile \"All Right Reserved\" (yazım hatası: Rights) HStack'te bitişik iki Text olarak akıyor ve lokalize değil.",
+     "touch": "\"All Rights Reserved\" düzelt, iki metni mono mikro-etiket düzeninde ayır (© PCS YAZILIM · v1.x) ve .strings'e ekle.",
+     "severity": "P2"
+    },
+    {
+     "surface": "TopNavigatorBar 15s polling",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Common/TopNavigatorBar.swift:28,42-44",
+     "laws": "5",
+     "current": "refreshTimer her 15 saniyede fetchSignalProgress() ağ isteği atıyor — WS zaten combo/online güncellemesi verirken chrome'da sürekli polling enerji bütçesine yazıyor.",
+     "touch": "Aralığı 60s'e çek veya yalnız isSocketConnected=false iken poll'a düş (WS varken event-driven kal).",
+     "severity": "P2"
+    },
+    {
+     "surface": "CreateAccount placeholder'ı (\"Email or phone\")",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Auth/CreateAccount/CreateAccount.swift:21,40-45",
+     "laws": "4",
+     "current": "Placeholder \"Email or phone\" diyor ama akış yalnız email doğrulama koduna gidiyor (sendVerificationCode(email:)) — telefonla kayıt diye bir yol yok, yanıltıcı affordance.",
+     "touch": "Placeholder'ı \"Email\" yap ve .keyboardType(.emailAddress) netliğini koru.",
+     "severity": "P2"
+    }
+   ],
+   "region": "ORTAK CHROME + GİRİŞ (tab bar/toast/barbell, side menu, top nav, loading, onboarding/auth, settings)",
+   "strengths": "MainTabView'in leaf-host/observation izolasyon disiplini ve toast↔barbell FIFO \"tek seferde tek sinyal\" kuralı nirvana seviyesinde; SideMenuView (doktrin aksanı sızması, her satırda LFAPressStyle, PULSE gerçek sayıları, tek-atış edge-sweep) ve TopNavigatorBar (dürüst OFFLINE•RECONNECTING sinyali, gerçek online/streak, SyncPulseDot leaf izolasyonu) bölgenin altın örnekleri. ReaderLoadingView bütçeli tek-Canvas + worn-doktrin unvanıyla kanonik loading dili, GraphicsSettingsView ise \"dürüstlük sözleşmesi\" (gerçek panel spec'i, sahte ayar yok) ile Yasa 1'in vitrin örneği — bunlara dokunma."
+  },
+  {
+   "items": [
+    {
+     "surface": "TÜM dokunma yüzeyleri — global hapticFeedback() (152 çağrı: PurchaseScreen×10, InstantComboView×4, MainTabView×4, DojoReturnCardHost.enterDojo, DojoHandoffHost.route...)",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Utils/ScaleButtonStyle.swift:33",
+     "laws": "3,4",
+     "current": "Serbest fonksiyon her çağrıda yeni UIImpactFeedbackGenerator yaratıyor ve SFXManager.haptic/HapticManager.fire'daki hapticEnabled guard'ını taşımadığından kullanıcı Settings→Haptic'i kapatsa bile 152 noktada titreşim devam ediyor (aynı dosyalarda iki haptik sistemi karışık: DojoReturnCardHost 208 guard'lı SFXManager, 226 guard'sız global).",
+     "touch": "Gövdesini SFXManager.shared.haptic(...)'e delege et (toggle guard + pre-warmed generator kazanılır) — imza aynı kaldığından 152 call-site'a dokunmadan tek satırla kapanır.",
+     "severity": "P1"
+    },
+    {
+     "surface": "Likidasyon (THE HURT) ses profili — RealizePopView.playSound .pnlLoss dramatic",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift:789",
+     "laws": "2,4",
+     "current": "Oyunun en önemli öğretme anı olan likidasyon play(.rare)=payment_success POZİTİF çanıyla açılıyor — massive KÂR (satır 782), Ancient/Primal drop (ItemDropPopup:408) ve Omegatsu Primal (LFAOmegatsuResultHost:902) ile birebir aynı kutlama çanı; disiplinli kayıpta kullanılan ActionSound.loss (ahşap gümbürtü, satır 797) burada yok, yani kazanç sözlüğü kayıp anına sızıyor.",
+     "touch": "Dramatic dalı playEnhanced(.loss, haptic:.heavy) ailesine geçir (mevcut heavy+warning haptik kaskadı aynen korunur) — kayıp dili görseldeki brandRed/hurtShake ile aynı dürüstlüğe kavuşur.",
+     "severity": "P1"
+    },
+    {
+     "surface": "Highway Pass tier claim — celebrate() üçlü ses/haptik istifi",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/ViewModel/HighwayPassViewModel.swift:252",
+     "laws": "2,3",
+     "current": "Tek claim'de üç katman üst üste biniyor: (1) lokal .win+successPop, (2) hemen ardından post edilen achievement seremonisi worn.sting/.rare+successPop (milestone'da +heavy+shake+0.35s'te ikinci .win), (3) ~1s içinde BalanceDeltaWatcher'ın +N GOLD .reward çanı (satır 170 yorumu bu toast'un geleceğini zaten biliyor) — oysa StreakHubView:166 ve VIPViewModel:62 aynı akışta 'ses otoritesi seremonidedir, çiftlenmez' kuralını açıkça uyguluyor.",
+     "touch": "Satır 252'deki lokal playEnhanced(.win) çağrısını sil ve ses otoritesini achievement host'a bırak (StreakHub/VIP deseniyle hizala) — 'çift sting yok' guardrail'i geri gelir.",
+     "severity": "P1"
+    },
+    {
+     "surface": "GOLD claim yüzeyleri geneli — aksiyon-çanı + BalanceDeltaWatcher .reward çift seslendirme",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Animations/BalanceDeltaWatcher.swift:141",
+     "laws": "2,3",
+     "current": "QuestHomeViewModel:70 (.success+successPop) ve StoreItemsViewModel:654 (.win+successPop) gibi claim yüzeyleri kendi ödül çanını çalarken, GOLD envantere düşünce watcher'ın '+N GOLD' pop'u sound:.reward (= yine .success+successPop) ile AYNI olayı ~1s içinde ikinci kez çan+haptikle seslendiriyor (P1X yolu .confirm ile bunu doğru çözmüş, GOLD yolu çözmemiş).",
+     "touch": "fireGold'a 'son 2s içinde herhangi bir SFX çalındıysa .confirm'e düş' tarzı tek-merkez susturma ekle (ShowcaseManagement:83'ün sound:.silent deseninin otomatiği) — görsel pop kalır, çift çan gider.",
+     "severity": "P2"
+    },
+    {
+     "surface": "RealizePopHost exclusion körlüğü — yalnız omegatsu'yu biliyor",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift:383",
+     "laws": "2,3",
+     "current": "present() sadece lfaStore.omegatsuResult'ı gate'liyor; MainTabView'de RealizePopHost (462) AchievementCelebrationHost'un (421) ÜSTÜNDE render olduğundan 3.5-5s'lik seremoni/coronation/pack-reveal sırasında gelen '+N GOLD' pop'u flash+çanıyla törenin üstüne basıyor (CelebrationExclusion.achievementActive/packRevealActive/purchaseAscensionActive okunmuyor).",
+     "touch": "present()'e CelebrationExclusion imperatif okuması ekle ve meşgulken mevcut pendingSpec kuyruğuna at — replay ekseni (onChange/asyncAfter) zaten hazır.",
+     "severity": "P2"
+    },
+    {
+     "surface": "PnL kâr ses merdiveni — subtle/medium basamakları ters",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift:776",
+     "laws": "2",
+     "current": "En küçük kâr (.subtle, <%5) 0.72 miksli + progression-scale'li coin-yağmuru ActionSound.win çalarken bir üst basamak .medium yalnız 1306 soft tick alıyor — şiddet merdiveninin en alt basamağı ortasından daha görkemli, 'sayıyı görmeden hisset' sözleşmesi bozuluyor.",
+     "touch": "Basamakları monotonlaştır: subtle'a fısıltı katmanı (.combo tick), medium'a .win — strong/massive aynen kalır.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Ambience duck kapsamı — likidasyon ve achievement seremonisi yatağı kısmıyor",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift:773",
+     "laws": "2,3",
+     "current": "duck(to:0.08) yalnız .pnlGain + PackReveal:163 + ItemDropPopup:131 + PurchaseAscension:201'de çağrılıyor; oyunun en ağır duygusal vuruşu likidasyon (.pnlLoss dramatic, satır 787) ve 5s'lik milestone seremonisi (AchievementCelebrationOverlay) LFA/terminal ambiyansı tam seste çalarken oynuyor.",
+     "touch": ".pnlLoss dramatic dalına ve AchievementCelebrationHost.present milestone yoluna aynı duck çağrısını ekle — dört yüzeyin kuralı altıya tamamlanır.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Graphics 'Realize Pops' toggle'ı — görsel ayar ödül SESİNİ ve haptiğini de öldürüyor",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift:380",
+     "laws": "3,4",
+     "current": "popsOn kapalıyken bypass'sız spec'ler present()'te tamamen düşüyor → playSound() hiç çalışmadığından GOLD kazanımı gibi olayların .reward çan+haptiği de yok oluyor; ses/haptik için ayrı toggle'lar varken bir GRAFİK ayarının duyma/dokunma kanallarını kapatması kullanıcı beklentisini kırıyor.",
+     "touch": "Gate'i yalnız görsel katmana uygula: spec gösterilmese bile ses/haptik profilini (kendi sfxEnabled/hapticEnabled guard'larıyla) çalıştır.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Massive genel realizePop — dünya sarsılıyor ama ses fısıltıda",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Animations/PnLCelebrationOverlay.swift:681",
+     "laws": "2,3",
+     "current": "gainAnimation .massive'de koşulsuz screenShake(0.6) postluyor; BalanceDeltaWatcher'dan gelen +1M üstü P1X pop'u sound:.confirm (sessiz + yalnız hafif haptik) olduğundan ekran fiziksel sarsılırken kulak/parmak karşılığı fısıltıda kalıyor — ses-görsel şiddet uyumu kırık.",
+     "touch": "Shake'i sound profiline bağla (silent/confirm'de atla) ya da .massive amount-tabanlı pop'ları otomatik .reward'a terfi ettir.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Limit emir FILLED anı — kapsama boşluğu, sıfır feedback",
+     "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Service/Repository/OrdersRepository.swift:17",
+     "laws": "3",
+     "current": "PENDING→FILLED geçişinin hiçbir ses/haptik/pop karşılığı yok: BUY fill'de GOLD azalması bilinçli sessiz, item artışı da BalanceDeltaWatcher kapsamı dışında (yalnız GOLD+P1X izleniyor) — oyuncunun 'emrim gerçekleşti' para-anı ölü geçiyor; buna karşın emir OLUŞTURMA kanonik pop alıyor (NewTerminalViewModel:257 'ORDER CREATED').",
+     "touch": "Fill tespitinde (repository invalidate/refresh noktası) kanonik .realizePop('ORDER FILLED', .confirm) post et — CREATED ile simetrik, yeni ses varlığı gerekmez.",
+     "severity": "P2"
+    }
+   ],
+   "region": "FEEDBACK/KUTLAMA sistemleri (RealizePop motoru + kutlama host'ları + SFX/Ambience/Haptik katmanı)",
+   "strengths": "RealizePopView tek-kaynak feedback dili (ton×şiddet×ses matrisinin ayrışması, bypassGates referans-efekt muafiyeti, render-anında first-flag/heat yazımı), ClosePopDedup + DamageBurstEmitter coalesce (KORUNAN) + 15-kapılı CelebrationExclusion.quietForAutoPresent zinciri zaten nirvana seviyesinde. SFXManager'ın 5-katmanlı authentic miks hiyerarşisi + AVAudioPlayer havuzu + kesinti-sonrası oturum onarımı ve AmbienceManager'ın timer'sız crossfade + isOtherAudioPlaying saygısı örnek mühendislik. Achievement host'un erteleme/replay eksenleri (omegatsu/ascension/dailyScene) ve TraumaShake'in leaf GeometryEffect + reduceMotion mimarisi de dokunulmaması gereken güçlü örnekler."
+  },
+  {
+   "items": [
+    {
+     "surface": "WS auth süresi dolumu — setAuthExpiryTimer / refreshAuth",
+     "file": "src/sockets/wssOnline.ts:41-49, 279-300",
+     "laws": "5",
+     "current": "Eski expiry timer'ı hiç iptal edilmiyor: refreshAuth yeni timer kursa da eski timer eski exp anında 'reauthRequired' gönderip 15sn sonra soketi KOŞULSUZ kapatıyor (iç setTimeout'un iptali yok), yani her token yenilemesinde (~1 saat) kullanıcı zorla kopuyor ve LFA state/pozisyon akışı kırpışıyor.",
+     "touch": "Timer handle'larını ws üzerinde sakla; refreshAuth ve close'da clearTimeout, kapatma setTimeout'unu da yalnız token hâlâ süresi dolmuşsa çalıştır.",
+     "severity": "P1"
+    },
+    {
+     "surface": "LFA Fire worker — 100ms tick başına yeni Redis TCP bağlantısı",
+     "file": "src/workers/lfa-fire.worker.ts:17-30, 88-94",
+     "laws": "5",
+     "current": "Her 100ms'de fire-aktif HER kullanıcı için redisClient.duplicate()+connect()+disconnect() yapılıyor (N kullanıcıda saniyede ~10×N TCP açılışı) ve setInterval overlap-korumasız olduğundan yavaşlayan tick'ler üst üste biner — hero özellik LFA'nın hissini ilk bozacak ölçek noktası.",
+     "touch": "Worker başında BİR kalıcı isolated client aç ve yeniden kullan (veya WATCH/MULTI yerine tek Lua script'e geç), setInterval'i 'önceki tur bitmeden yenisini başlatma' guard'lı döngüye çevir.",
+     "severity": "P1"
+    },
+    {
+     "surface": "LFA Decay worker — online kullanıcı başına seri Redis round-trip",
+     "file": "src/workers/lfa-decay.worker.ts:18-44, 62-68",
+     "laws": "5",
+     "current": "500ms'lik süpürücü tüm ws:online_users setini sıralı dolaşıp kullanıcı başına en az 2 ayrı Redis çağrısı (eval + hmGet) yapıyor ve her decay olayında yine duplicate() ile yeni TCP bağlantısı açıyor — maliyet online N ile lineer, 500ms bütçe N büyüyünce taşar ve combo kesintileri gecikir.",
+     "touch": "Kullanıcı listesini tek pipeline/multi-key Lua taramasına indir (fire-expiry kontrolünü aynı Lua'ya göm) ve decay için kalıcı tek isolated client kullan.",
+     "severity": "P1"
+    },
+    {
+     "surface": "tickQuest — her oyun olayında cache'siz 4-5 DB sorgusu",
+     "file": "src/features/quest/quest.service.ts:60-86, 131-164",
+     "laws": "5",
+     "current": "Her LFA_DROP/OMEGATSU_COMPLETE/TRADE_COMPLETE olayında todaysDefinitions questDefinition.findMany (günlük deterministik, herkese aynı, tamamen cache'lenebilir) + createMany + updateMany + raw UPDATE koşuyor; aktif tapper sayısı × olay hızı ile DB yükü lineer büyüyor.",
+     "touch": "Günün def setini dayNumber anahtarlı in-memory cache'e al (gün değişince tazele) ve atama garanti adımını kullanıcı-gün başına bir kez işaretle (Redis SETNX), tick'i tek updateMany'ye indir.",
+     "severity": "P1"
+    },
+    {
+     "surface": "tickSeasonXp — aktif sezon sorgusu + upsert her olayda",
+     "file": "src/features/season/season.service.ts:85-94, 212-249",
+     "laws": "5",
+     "current": "DOUBLE_YIELD için 30sn wall-clock cache kurulmuşken getActiveSeason findFirst'ü her tick'te cache'siz gidiyor, ensureProgress upsert'ü de her olayda bir yazma; olay başına ~5 sorgu aktif kullanıcıyla lineer büyüyor.",
+     "touch": "Aktif sezonu aynı 30sn doubleYieldCache desenine al ve progress satırı garanti edildikten sonra kullanıcı başına süreç-içi işaretle upsert'i atla.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Offer Rail GET — template döngüsünde N+1 + her açılışta yazma",
+     "file": "src/features/offer-engine/offer-engine.service.ts:141-191",
+     "laws": "5",
+     "current": "Her PACK template'i için döngü İÇİNDE packDefinition.findUnique + purchase.findFirst (N+1) atılıyor ve state'i olan her template için her rail GET'inde impressions increment UPDATE'i yazılıyor — vitrin polling'iyle yazma hacmi kullanıcı×template×açılış olarak büyür.",
+     "touch": "Pack tanımlarını ve satın alınmış packId setini döngü öncesi tek sorguda topla; impression'ı tek toplu updateMany veya günlük ilk-görüşte yaz.",
+     "severity": "P2"
+    },
+    {
+     "surface": "GET /orders/standings — istek başına ~10 cache'siz sorgu",
+     "file": "src/features/orders/orders.service.ts:230-299",
+     "laws": "5",
+     "current": "Her açılışta groupBy + rank count + feed findMany + vanguard + user batch + convergence + crest count zinciri koşuyor; standings/feed büyük oranda Order-genelinde ortak olduğu halde kullanıcı başına sıfırdan hesaplanıyor.",
+     "touch": "computeOrderTotals + feed + vanguard blokunu order+weekKey anahtarlı 30-60sn Redis cache'ine al, yalnız 'me' bloğunu kişiye özel sorgula.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Merchant Zone listesi — tüm açık SELL defterinin RAM'e çekilmesi",
+     "file": "src/features/store/item/store.item.service.ts:287-324",
+     "laws": "5",
+     "current": "listStoreItem tüm OPEN/PARTIAL SELL deployment'ları take'siz, iki seviye include ile çekip gameId/search/aggregate işlemlerini JS'te yapıyor; listing sayısı büyüdükçe her vitrin açılışı tam-defter taraması + sıralama (side+status+price kompozit index'i de yok) olur.",
+     "touch": "DB tarafında where'e gameId'yi (techNetwork.baseItem.gameId) taşı, DISTINCT ON (baseItemId) fiyat-sıralı tek SQL'e indir veya sonucu 30sn Redis cache'le; [side,status,price] index ekle.",
+     "severity": "P1"
+    },
+    {
+     "surface": "ActiveMissionWorker — fiyat tick'i başına kullanıcı DB sorgusu + büyüyen map'ler",
+     "file": "src/workers/activeMission.worker.ts:316-330, 34-36",
+     "laws": "5",
+     "current": "Her 5sn fiyat turunda PnL'i değişen HER kullanıcı için memoryCore.findUnique(+poolBalances) DB sorgusu atılıyor (aktif trader N ile lineer, fiyat oynak günde sürekli) ve lastPnlByMission/lastProjectedByUser map'leri pozisyon kapanınca temizlenmiyor (yavaş bellek sızıntısı).",
+     "touch": "Bakiyeyi equity-değişim event'lerinden in-memory cache'le (mutation'da invalidate) ve CLOSED event'inde iki map'ten girdileri sil.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Saatlik MemoryCore snapshot + günlük segment rollup — tüm-kullanıcı taramaları",
+     "file": "src/jobs/memoryCore.job.ts:9-36, src/features/analytics/segment.service.ts:28-55",
+     "laws": "5",
+     "current": "Snapshot cron'u her saat TÜM memoryCore'ları sıralı dolaşıp kullanıcı başına 3-4 sorgu koşuyor, segment rollup'ı da TÜM completed purchase + sub grant satırlarını JS'e yüklüyor — ikisi de N-kullanıcı ile lineer büyüyen tek-parça işler (kodda 'ölçek gelince SQL view' notu var).",
+     "touch": "Snapshot'ı son 24 saatte aktif kullanıcılara daralt + batch'le; rollup'ı tarih-filtreli artımlı sorguya veya tek SQL aggregate'e çevir.",
+     "severity": "P2"
+    },
+    {
+     "surface": "Rate-limit envanteri — WS mesaj yolu tamamen ölçüsüz",
+     "file": "src/app.ts:133, src/features/analytics/analytics.route.ts:41-43, src/sockets/wssOnline.ts:152-322",
+     "laws": "5",
+     "current": "Envanter: global HTTP 300/dk-IP (in-memory) + analytics ingest 30/dk + auth kod brute-force sayacı; buna karşılık WS mesajları (subscribe/updateWatch her seferinde Redis DEL+SADD, manualCloseRequest DB'ye iner) hiçbir per-connection limitten geçmiyor — tek istemci soket üzerinden sınırsız Redis/DB işi ürettirebilir.",
+     "touch": "handleClientMessage'a hafif token-bucket (örn. 20 msg/sn, lfa:action hariç ayrı bütçe) ekle ve aşan soketi 4008 ile kapat.",
+     "severity": "P1"
+    },
+    {
+     "surface": "Market fiyat fanout'u — abonelik filtresiz tüm istemcilere 2 frame/sn",
+     "file": "src/sockets/wssOnline.ts:511-529",
+     "laws": "5",
+     "current": "market:price_update her ~500ms'de topic filtresi olmadan TÜM bağlı soketlere gönderiliyor (kodda 'Per-client filter yok' notu); LFA ekranında oturan kullanıcı da sürekli fiyat frame'i alıyor, N istemciyle send maliyeti ve iOS pil/bant maliyeti lineer.",
+     "touch": "'market' topic'ini subscribe setine ekle ve fanout'u yalnız abone soketlere yap (iOS Terminal/Pro ekranları subscribe/unsubscribe etsin).",
+     "severity": "P2"
+    },
+    {
+     "surface": "onlineCount broadcast — O(N) yayın × her bağlantı olayı",
+     "file": "src/sockets/wssOnline.ts:111, 143, 614-625",
+     "laws": "1,5",
+     "current": "Her connect/disconnect'te tüm istemcilere onlineCount yayılıyor (reconnect fırtınasında O(N²) mesaj) ve sayı Redis online set'i yerine süreç-yerel clients.size'dan geliyor — bugün tek instance'ta gerçek, ikinci instance geldiği gün sayaç sessizce eksik (sahte-gerçek) gösterir.",
+     "touch": "Yayını 2-5sn debounce'la ve kaynağı SCARD ws:online_users'a bağla ki sayı topolojiden bağımsız gerçek kalsın.",
+     "severity": "P2"
+    },
+    {
+     "surface": "BOŞ DÜNYA: Merchant Zone vendor likiditesi — restock cron'u yok",
+     "file": "scripts/seed-vendor-liquidity.ts:1-40, src/jobs/scheduler.ts:21-289",
+     "laws": "3,5",
+     "current": "Vendor (caravan_trader) defteri yalnız elle çalıştırılan script ile kurulur ('tükendiğinde script yeniden çalıştırılır' — kod yorumu) ve scheduler'da hiçbir restock job'ı yok; 1-10 kullanıcı vendor stoğunu bitirdiği an listStoreItem boş döner, Terminal buy-tarafı ölü dünyaya döner (eski StoreItem tablosu artık yazılmadığından ACTIVE=0 orada normaldir — gerçek gösterge MarketDeployment OPEN SELL sayısıdır).",
+     "touch": "seed-vendor-liquidity mantığını idempotent bir scheduler job'ına taşı (örn. saatlik: vendor'un pair başına açık SELL adedi eşiğin altındaysa kademeleri tazele, GOLD/P1X koruması aynen).",
+     "severity": "P1"
+    },
+    {
+     "surface": "BOŞ DÜNYA: Orders feed/vanguard + event leaderboard boş dönüşleri",
+     "file": "src/features/orders/orders.service.ts:252-266, src/features/events/events.service.ts:248-254",
+     "laws": "1,3",
+     "current": "1-10 kullanıcıda Order feed'i (yalnız son 3 gün + 100-chain/nadir-drop eşiği) çoğu gün feed:[] döner, standings 0/0/0 üye gösterir ve event leaderboard'u enroll yoksa entries:[] verir — backend dürüstçe boş dönüyor ama bu sosyal yüzeyler day-one'da ölü piksel olur.",
+     "touch": "Sahte kalabalık YOK; bunun yerine feed eşiklerini nüfusa duyarlı yap (düşük nüfusta JOIN/ilk-drop gibi gerçek küçük anları da yaz) ve response'a iOS'un tasarlanmış boş-durum copy'sini seçebileceği populationHint alanı ekle.",
+     "severity": "P2"
+    },
+    {
+     "surface": "BOŞ DÜNYA: kalıcı stub leaderboard'lar (streak/dailychallenge/achievements/wallet)",
+     "file": "src/features/leaderboard/leaderboard.service.ts:81-85, 553-560",
+     "laws": "1,3",
+     "current": "Dört leaderboard başlığı 2026-05-04'ten beri backend'siz stub olarak her zaman boş liste döndürüyor; iOS dropdown'da görünür olduklarından kullanıcı hangi nüfusta olursa olsun sonsuza dek 'No rankings yet' görüyor (boş dünyadan bağımsız, veri hiç dolmayacak).",
+     "touch": "Ya gerçek skor pipeline'ını bağla (streak verisi zaten mevcut — en yakın kazanım) ya da dolana kadar başlıkları listeleme ucundan kaldırıp iOS dropdown'unu server-driven yap.",
+     "severity": "P2"
+    },
+    {
+     "surface": "tickEventScore — aktif event sorgusu her olayda cache'siz",
+     "file": "src/features/events/events.service.ts:209-234",
+     "laws": "5",
+     "current": "Her oyun olayında liveEvent.findMany({status ACTIVE, scoreMetric}) global sorgusu cache'siz koşuyor; aktif event listesi dakikalarca sabitken olay hızı × kullanıcı ile DB'ye gereksiz lineer yük biner.",
+     "touch": "Aktif event listesini doubleYieldCache deseniyle 30sn süreç-içi cache'e al (reconciler 5dk'da bir çevirdiği için güvenli).",
+     "severity": "P2"
+    }
+   ],
+   "region": "OLCEK/BACKEND",
+   "strengths": "Idempotency disiplini bölge genelinde nirvana seviyesinde: her ödül/settlement yolu unique-key + EconomyMutation idempotencyKey ile korunuyor (quest/season/event/order/VIP), fire-and-forget tick deseni oyun yoluna sıfır hata taşırıyor ve feature flag'ler Redis-cache'li + DB-fallback'li. Event leaderboard fanout'unun SET NX EX 2sn leading-edge throttle'ı, positionsDirty 100ms debounce'u ve schema index kapağı ([eventId,score], [order,weekKey], keyset-cursor yardımcıları) zaten doğru kurulmuş; vendor'un yalnız-satar (para basmaz) ekonomi tasarımı da örnek alınacak düzeyde."
+  }
+ ],
+ "totals": {
+  "P0": 3,
+  "P1": 36,
+  "P2": 78
+ },
+ "olcum_2026_08_23": {
+  "ne": "Bu harita 2026-07-31 tarihlidir ve ilk kez koda karşı ölçüldü.",
+  "yontem": "9 dosya-ayrık ajan grubu + hasım doğrulama; her kalem ÖNCE koda karşı ölçüldü, sonra dokunuldu.",
+  "sonuc": {
+   "P1_islenen": 26,
+   "BAYAT": 14,
+   "KAPANDI": 12,
+   "ENGEL": 0
+  },
+  "P0": "3/3 KAPALI — 'Liq. Price' sahte $1,234 → 10 isabetin 10'u YORUM, kod 0; 'No Items Found' ve OAuth boş-closure isabetleri de düzeltmeyi ANLATAN yorumlar.",
+  "capa_sagligi": "117 çapanın 116'sı canlı · 1 gerçek kayıp (PositionInfoCard — kalemin kendisi 'ölü Activity dosyaları' diyordu, silinmiş ⇒ kalem KAPANMIŞ).",
+  "sayac_govde": "117 sayaç = 117 gövde. TUTUYOR — envanterin (2.748 sayaç / 966 gövde) aksine.",
+  "ders": "26 kalemin 14'ü BAYAT. Ölçmeden dokunulsaydı 14 kalem BİTMİŞ İŞE gönderirdi — bu deponun kayıtlı en pahalı kusuru.",
+  "kalan": "78 P2 kalemi HENÜZ ÖLÇÜLMEDİ."
+ }
+}

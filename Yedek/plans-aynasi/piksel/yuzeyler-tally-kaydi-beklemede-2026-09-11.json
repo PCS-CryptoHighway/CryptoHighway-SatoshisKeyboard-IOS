@@ -1,0 +1,8 @@
+{
+ "ad": "TallySeridi",
+ "sinif": "host",
+ "halka": "ULASILAMAZ",
+ "dosya": "Components/Tally/TallySeridi.swift",
+ "adet": 1,
+ "an": "ULAŞILAMAZ — çetele şeridi (THE TALLY, toplama-hatti 21.6) kendi klasörü dışında hiçbir yerden çağrılmıyor (2026-09-10 ölçümü: dış=0) ve çağrılMAMALI: kasa (src/features/tally · GET /tally · POST /tally/draw) sunucuda henüz yok; defter inmeden monte edilen şerit oyuncuyu ulaştığı düğümde hiçliğe vardırır. Mühür kasa inip AchievementsView bağlayınca kalkar (tally_icerik_guard Y4 üç tarafı birden ölçer)."
+}

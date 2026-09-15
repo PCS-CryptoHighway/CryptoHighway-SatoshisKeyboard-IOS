@@ -1,0 +1,73 @@
+F18.1 YAŞ KAPISI 17+ · F18.2 HESAP SİLME ASİMETRİSİ · KANIT · 2026-09-04 (15:2x–16:xx)
+Reader: "ilerle" (HAT ⑧) + "Testflighta build atmiyorsun neden?" (→ T16, build 284 VALID 15:2x).
+Kaynak: 09-backend-fark D.10/D.11 · 00-KULLIYAT :380/:424/:458-459/:489 (2026-08-27) · PK-guvenlik-01 (08-19).
+Prod'a YAZILMADI. Keşif: 3 lens (415k token, 143 araç) → $CLAUDE_JOB_DIR/tmp/f18-lens.txt.
+
+════════════════════════════════════════════════════════════════════
+A · İDDİA → GERÇEK
+════════════════════════════════════════════════════════════════════
+İddia (08-19 / 08-27)                                        | Bugün (kodda okundu)                                                     | Hüküm
+-------------------------------------------------------------|---------------------------------------------------------------------------|------
+"Delete Account yalnız Firebase auth kaydını siler; User    | iOS 2025-12-08'den beri BACKEND-ÖNCE: UserViewModel.deleteAuthUser →       | BAYAT
+ satırı, cüzdan, pozisyonlar sunucuda yetim kalır" (00:380)  |   UserService.deleteAuthUser DELETE /users/{uid} → 204 → (SIWA revoke      |
+                                                             |   best-effort) → Firebase delete (userNotFound = başarı; requiresRecentLogin|
+                                                             |   → reauth; diğer → mahsur bayrağı). 08-10 KARAR: sıra backend-önce.       |
+"deleteUser tek tx; admin.auth().deleteUser YOK; zRem YOK —  | db56224 (08-22): tx (mali arşiv + incident kimliksizleştirme + 22 FK'sız    | BAYAT
+ silinen oyuncunun adı sıralamada yaşıyor" (PK-guvenlik-01)  |   tablo + user.delete) → tx DIŞI admin.auth().deleteUser (:373) →           | (08-19'da
+                                                             |   purgeLeaderboardTrace (:380; 3 ZSET zRem + 3 hash hDel). Testler 6+5+3.  | doğruydu)
+                                                             |   ⚠ 08-19 ölçüm yöntemi `grep zRem user.service.ts` bugün de 0 döner —       |
+                                                             |   sembol purgeLeaderboardTrace (satır değil sembol ara).                   |
+"kendi-hesabını-silme akışı AYRICA YOK; GDPR m.20 export    | DELETE /users/me (user.route.ts:281, 08-29) + GET /users/me/export (:278)  | BAYAT
+ ucu yok" (00:459, :471)                                     |   var. ⚠ /me ucunu hiçbir istemci ÇAĞIRMIYOR (iOS+RN /users/{uid}; self  |
+                                                             |   kontrolü serviste, işlevsel kırık yok).                                   |
+"Sunucu 17 zorunlu; iOS gönderiyor; RN birthDate 0" (00:424) | Sunucu: MIN_SIGNUP_AGE=17 assertAdult (user.mapper.ts) — POST /users (Apple/| DOĞRU
+                                                             |   Google ilk kayıt dahil) + POST /users/guest; 17 altı 403                 | (iOS+BE
+                                                             |   AGE_REQUIREMENT_NOT_MET; profil güncelleme birthDate almaz; UTC takvim   | tamam;
+                                                             |   yaşı, 29 Şubat testli; 4 test dosyası ~15 it. iOS AgeGateField.minimumAge| RN aynen)
+                                                             |   = 17, StartView + GuestEntryView paylaşır, tuş 17 altında kilitli. RN:   |
+                                                             |   birthDate 0 eşleşme — T9 (Android SONRA, Kuşak 3).                       |
+
+════════════════════════════════════════════════════════════════════
+B · AÇIK KALANLAR (ölçüldü) → BU TURDA NE OLDU
+════════════════════════════════════════════════════════════════════
+(a) lfa:state:{uid} HASH (TTL yok) + lfa:flagged_users SET üyesi silmede temizlenmiyordu (lfa.redis.ts:6,15-35; sRem yalnız oyun akışı)
+    → KAPANDI: purgeLfaState (lfa.redis.ts: DEL lfa:state + SREM flagged_users (sebep anahtarı TTL'li, dokunulmaz — flag-sebebi nöbeti)) · purgeLfaTrace (lfa.leaderboard.ts:
+    sıralama + durum, TEK çekirdek) · deleteUser + pruneGuestUser yalnız purgeLfaTrace çağırır. Test account-delete-cleanup 6→7 it
+    (vakum: durum izi kuruldu · silmede gitti · kardeş yol · statik: iki yol çekirdeği çağırır, parçayı değil).
+(b) DELETE /users/me sırası yalnız yorumla korunuyordu → KAPANDI: tests/user/delete-users-me.test.ts (supertest 204 + satır/Firebase gider
+    + statik sıra; 3 it).
+(c) iOS: sunucu 204 döndü ama yanıt kaybolduysa/satır zaten yoksa (404) "hesap sağlam, yeniden dene" yalanı → KAPANDI: UserViewModel
+    .failure dalında APIError.server(404) = zaten silinmiş → deleteFirebaseAccount'a devam (aae40bc4).
+(d) SIWA grant iptali yalnız istemcide, GİRİŞTE saklanan tek kullanımlık authCode'a bağlı (Apple kodları dakikalar içinde ölür) →
+    geç silmelerde sessizce atlanır; sunucuda appleid.apple.com/auth/revoke YOK → AÇIK, yeni alt-faz 18.9 (Apple 2022-06-30 şartı).
+(e) check-user-cascade.ts başlığı "relies entirely on Cascade" bayat → KAPANDI (başlık damgası; sandbox modunun deleteUser'ı
+    sınamadığı yazıldı).
+(f) P2P FK'sız iki kolon (P2POffer.ownerId, P2PTrade.buyerId) — P2P mount değil (LFA_ONLY_LAUNCH), 0 etki → not (18.2 satırında).
+(g) iOS yaş kapısı "ÖN-AÇIK": varsayılan tarih 18 yıl geri + isOldEnough=true (StartView:19, AuthFlowRouter:24, GuestEntryView:19-24) —
+    BİLİNÇLİ tasarım (Doctrine MISAFIR_GIRIS_TASARIM §1 Adım 2: "kapı yalnız 17 altına kapanır; sunucu bağımsız zorlar") →
+    SKILL KARARI: KORUNUR (nötr kapı 17+ için Apple şartı değil; sunucu zorlar; kayıt sürtünmesi = aktivasyon kaybı). İndekse not.
+(h) AgeGateField hata metni İngilizce sabit; auth.fault.ageGate EN+TR vardı, kullanılmıyordu → KAPANDI (AppLocale.t).
+(i) iOS yaş kapısı nöbeti yoktu → KAPANDI: tools/numbers/yas_kapisi_guard.py (tek eşik 17 · 2 ekran AgeGateField · ikinci eşik yok ·
+    metin yerelden EN+TR · vakum).
+(j) sunucu eşiği ≤1 gün müsamahalı (iOS saatli ISO, mapper 'YYYY-MM-DD' varsayımı; yanlış-kabul yönü) → not (18.1 satırı).
+
+════════════════════════════════════════════════════════════════════
+C · KAPILAR
+════════════════════════════════════════════════════════════════════
+Sunucu: tsc --noEmit 0 · jest account-delete-cleanup (7) + delete-users-me (3) + guest-prune (3) + hesap-silme-fksiz (5) = 4 süit / 18 test
+  yeşil (jest-18-m0.txt; ilk koşuda sIsMember 1/0 döndüğü için 3 kırmızı → test sayıya normalize edildi, kod değişmedi).
+  Checkpoint 04735eb. Mutasyonlar (mut-18.sh; her biri geri alındı, dosya yedekle aynı):
+  M1 purgeLfaState DEL/SREM sök → ✕ 2 ("LFA durum izi gider" + kardeş yol) · 5 yeşil
+  M2 guest-prune purgeLeaderboardTrace'ı purgeLfaTrace diye çağırır (parça) → ✕ 1 (kardeş yol) · 6 yeşil
+  M3 router.delete('/me') '/:id' altına → ✕ 2 (204→403 · statik sıra) · 1 yeşil
+iOS: yas_kapisi_guard M0 ✅ · MI2 (minimumAge 16) ❌ "16 — sunucu eşiği 17", GUARD_EXIT=1, geri alındı · xcodebuild Debug sim
+  ** BUILD SUCCEEDED ** (ios-build-18.log) · checkpoint aae40bc4 · push: 133 nöbet yeşil, rev-list 0 · TestFlight 285: 285 VALID (yüklendi 15:32, kapi:durum 15:4x)
+Sunucu deploy: deploy 15:4x `/health ok`, test kapısı 11/11 tabanda, sunucu 86b4fea..aa25973 (ilk deneme flag-sebebi nöbetine takıldı: purgeLfaState sebep anahtarına dokunuyordu → kaldırıldı, TTL'li)
+
+════════════════════════════════════════════════════════════════════
+D · DOĞAN ALT-FAZLAR
+════════════════════════════════════════════════════════════════════
+18.9 SIWA revoke — silme anında Apple ile yeniden yetkilendirme (ASAuthorization) → taze authCode → Auth.revokeToken (iOS; cihaz kanıtı
+  Apple hesabı ister → READER-EL) ya da sunucu appleid.apple.com/auth/revoke (SIWA .p8 anahtarı + client_secret JWT → READER-EL anahtar).
+  Apple 5.1.1(v) + 2022-06-30 şartı; inceleme açıkken.
+18.1 Android yarısı (RN birthDate 0) → T9 gereği Kuşak 3; indeks satırında yazılı.

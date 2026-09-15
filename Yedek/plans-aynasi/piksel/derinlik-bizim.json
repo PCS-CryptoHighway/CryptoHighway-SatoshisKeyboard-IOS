@@ -1,0 +1,75 @@
+{
+  "belge": "CRYPTOHIGHWAY — BUGÜNKÜ İÇERİK DERİNLİĞİ (prod ölçümü)",
+  "uretildi": "2026-08-19",
+  "amac": "İÇERİK ÜRETİMİ iş kolunun İ1 fazının YARISI. Referans oyunun derinliği ölçüldüğünde AÇIK bu tablodan çıkacak.",
+  "kaynak": "prod DB, salt-okur sorgu (api.cryptohighway.app)",
+  "olcut": "Reader'ın tanımı: 'oyuncu PARA HARCAMADAN oyunun içinde ne kadar derin bir alanda gezinebiliyor'",
+
+  "cekirdekIcerik": {
+    "not": "Ücretsiz oyuncunun fiilen dokunabildiği, ADLANDIRILMIŞ nesneler",
+    "item": {
+      "toplam": 41,
+      "aktif": 41,
+      "tuketilmeyen": 39,
+      "kokDagilimi": {
+        "ITM": 13,
+        "BUSHIDO": 5, "TEMPEST": 5, "TETSU": 5,
+        "APS": 1, "ATACK": 1, "CRITICAL": 1, "FIRE": 1, "GOLD": 1,
+        "KEYBOARD": 1, "MOMENTUM": 1, "OMEGATSU": 1, "PRISM": 1,
+        "REFINEMENT": 2, "REFINE": 1, "ULTIMATE": 1
+      },
+      "ornekAdlar": ["APSMaster","Attack Master","Ensō Brush","Fudō Ember","Ikken Taiko","Mushin Keys","Zanshin Blade","Critical Overdrive","FireMaster","Chaos Blade","Simian Blade"],
+      "okuma": "Koleksiyonun TAMAMI 41 nesne. 15'i doktrin parçası (3 doktrin × 5), 13'ü jenerik ITM_*, 13'ü adlandırılmış master."
+    },
+    "questDefinition": 6,
+    "mission": 1,
+    "liveEvent": { "toplam": 3, "aktif": 0, "not": "üçü de ENDED — bugün aktif etkinlik YOK" },
+    "dailyReturnSlot": 28,
+    "rewardDailyTask": 3,
+    "dailyMarketOffer": 2,
+    "caravanItem": 2
+  },
+
+  "ilerlemeMerdivenleri": {
+    "seasonDefinition": 2,
+    "seasonRewardTier": 200,
+    "leaderboardRewardTier": 15,
+    "vipTierConfig": 5,
+    "streakMilestone": { "kademe": 6, "degerler": [7,30,90,365,730,1280], "kaynak": "StreakBadge.swift" },
+    "itemTier": { "kademe": 4, "adlar": ["Standard","Paragon","Ancient","Primal"] }
+  },
+
+  "paraYuzeyi": {
+    "not": "Bunlar DERİNLİK sayımına GİRMEZ — ölçüt ücretsiz oynanabilirlik",
+    "packDefinition": { "toplam": 5, "aktif": 4 },
+    "storeProduct": 12,
+    "topUp": 3,
+    "subscriptionPlan": 5,
+    "offerTemplate": 4
+  },
+
+  "altyapi": {
+    "game": 5,
+    "category": 3,
+    "techNetwork": 42,
+    "notificationTemplate": 35
+  },
+
+  "kabaToplam": {
+    "cekirdekAdlandirilmisNesne": 83,
+    "hesap": "41 item + 6 quest + 1 mission + 3 event + 28 dönüş slotu + 3 günlük görev + 2 market teklifi + 2 caravan = 86; aktif olmayan 3 event düşülünce 83",
+    "ilerlemeKademesi": 232,
+    "hesapIlerleme": "200 sezon + 15 sıralama + 5 VIP + 6 streak milestone + 4 item tier + 2 sezon"
+  },
+
+  "acikSorular": [
+    "Referans oyunun aynı ölçütle sayımı BEKLENİYOR (3 ajan, 228 görüntü, koşuyor)",
+    "Bir ücretsiz oyuncunun ilk 30 gününde bizde kaç FARKLI içerik nesnesine dokunduğu — henüz sayılmadı",
+    "Uzun-vadeli hedef sayısı: 232 kademe var ama kaçı GÖRÜNÜR/ulaşılabilir?"
+  ],
+
+  "onIzlenim": {
+    "not": "İddia DEĞİL, karşılaştırma gelene kadar askıda",
+    "gozlem": "Tek bir referans ekranında (Guild Shop) 8 adlandırılmış item görüldü — ve o, ALTI dükkândan birinin BİR sekmesiydi. Bizim TÜM koleksiyonumuz 41 nesne."
+  }
+}

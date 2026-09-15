@@ -1,0 +1,65 @@
+BUILD 285 SIGSEGV — 20.24 — KANIT (2026-09-05, HAT ⑰)
+KAYNAK: 00-INDEKS 20.24 (⑭ lens 2: F439BC0A 09-04 sig 11/exc 1/code 1, `unclean_shutdown stage=lfa_session_end prev_build=285`)
+YÖNTEM: 3 lens (prod olay dizisi salt-okur · telefondan .ips + 285 dSYM sembolizasyon · LFA oturum-sonu kodu adayları)
+        + çürütme (bağımsız atos) → düzeltme + nöbet (gerçek mekanizma sınavı) + mutasyon + derleme + TestFlight.
+
+═══ §A YER — KANITLI (telefondan çekilen kayıt + dSYM UUID eşleşmesi) ═══════════════════════
+- Telefon uyanıktı: `devicectl … systemCrashLogs` → `Retired/CryptoHighway-2026-09-04-155518.ips` (tek 09-04 kaydı) →
+  `$CLAUDE_JOB_DIR/tmp/ips-285/`. Başlık: build 285 · TestFlight · iOS 26.6.1 · procRole=Foreground · procLaunch 12:43:26Z ·
+  **captureTime 12:55:17Z** · `EXC_BAD_ACCESS / SIGSEGV / KERN_INVALID_ADDRESS at 0x2` · faultingThread 0 (main) · x0=far=0x2.
+- dSYM `chw-tf/CryptoHighway-285.xcarchive` UUID B5CC3C0F-12A5-3388-9EF4-9BC188EDC1BD = kayıttaki slice_uuid (EŞLEŞTİ); atos
+  (iki bağımsız çözüm — Lens 2 + çürütme) ana thread:
+    10 QuantumForgeView.sacrificeNeedCopy(for:)                    QuantumForgeView.swift:1361-1362
+    11-12 closure in QuantumForgeView.sacrificePickerSheet.getter   :1218 Text(sacrificeNeedCopy(for: target)) · :1196 if vm.sacrificeCandidates.isEmpty
+    13 closure #6 in QuantumForgeView.body.getter                   :312 .sheet(isPresented: $showSacrificePicker)
+    üstü Foundation/CF: String.init(format:) → __CFStringAppendFormatCore → _NSDescriptionWithStringProxyFunc →
+    objc_opt_respondsToSelector+12 (far=0x2). Başka thread'de CryptoHighway çerçevesi YOK.
+- **KÖK NEDEN (EMİNİM):** `String(format: AppLocale.t("forge.need.twoOptions"), tierName, tierName, displayLvl, baseName)`
+  argümanlar (String, String, **Int**, String); EN kalıbı `"Need another %@ at %@ +0 (Tier Floor) or %@ +%d …"` = (%@, %@,
+  **%@**, %d) → üçüncü `%@` Int'i nesne işaretçisi sanıp isa okur → `displayLvl=2` ⇔ `far=0x2` BİREBİR. TR kalıbı (%@, %@,
+  %d, %@) argüman sırasıyla uyumlu → TR'de çökmez. `AppLocale.code` varsayılanı "en"; .lproj yalnız en+tr → TR-dışı HER
+  dil bu kalıba düşer.
+- **Tetik (çürütme genişletti):** dil TR-dışı + tier-tabanı üstü hedef (+1 ve üstü; `displayLvl==0` ayrı kalıba gider) +
+  kurban seçici açıldığında liste boş — "hiç aday yok" YA DA "aday hâlâ yükleniyor" (`RefinementViewModel.selectItem`
+  `sacrificeCandidates`i sıfırlamaz, ağ dönüşünde yazar; sheet ilk render'da `isEmpty` sorar → hızlı parmak yeter).
+  Bu koşulda %100 çöker.
+- **Doğuş:** `f8980d29` 2026-08-16 ("dil borcu ikinci dalga") — çalışan interpolasyon `String(format:)`e çevrildi; EN kalıbı
+  İngilizce cümle sırasını korudu (ad, tier, tier, seviye), argümanlar TR sırasında (tier, tier, seviye, ad). 08-16'dan
+  293'e kadar CANLI (`git diff 7a0d81f9..HEAD -- QuantumForgeView.swift` boş; Localization forge.need farkı 0).
+- Yan (çökmez, metin yanlış): `forge.need.standard` / `forge.need.tierFloor` EN sırası ters ("Need another Standard +3 at
+  Sword") — aynı düzeltmede kapandı.
+
+═══ §B "LFA OTURUM SONU" MANŞETİ — ÇÜRÜDÜ ═══════════════════════════════════════════════
+- `unclean_shutdown.stage` = ölmeden önce yazılan SON HUNİ OLAYI (`FunnelTelemetry.swift:536`), ölüm yeri değil. Huni
+  enum'unda Forge olayı yok; `View/Main/Forge` + `RefinementViewModel`de FunnelTelemetry referansı 0 → LFA'dan çıkıp
+  Forge'da geçen süre boyunca `lastStage` `lfa_session_end` kalır.
+- Zaman: son huni olayı `lfa_session_end #15` 12:54:59.540Z (1 sn, 0 tap — "geçiş için uğradı"), captureTime 12:55:17.50Z →
+  **17,96 s sonra** (cihaz `t` ile 18,7 s; iki ölçek uyuşuyor). LFA→Forge 18 s'de 3-4 dokunuş (SideMenu / Inventory /
+  LFATutorialView `pushQuantumForge`).
+- Prod dizisi (Lens 1, salt-okur): 285 bu telefonda TEK süreç (sid 53E93512, 12:43:27Z); 11,5 dk'da 15 LFA aç-kapa (12'si ≤1 sn,
+  toplam 3 tap) + 24 dojo_return; mem_free 3184 MB (bellek DEĞİL); ön planda ölüm iki mekanizmayla EMİN (bayrak + b290
+  `app_exit fg_badaccess=1`). sig 11 tüm zamanlarda TEK (13 diğer çöküş sig 5, build="1.2" zarf hatasıyla).
+- LFA kodu (Lens 3): oturum-sonu yolunda SIGSEGV üretecek yapı BULUNAMADI (unowned 0 · unsafe 1 standart idiom · timer/observer
+  temiz); üç ADAY (RealTimeService `task/pingTask` çok-bağlam yazımı · FullSwipeBack özel selector · kök-host törenleri) bu
+  çöküş için ÇÜRÜDÜ (yığında yok) — RealTimeService yarışı LATENT bulgu olarak indekse (20.31).
+- Lens 3'ün "String(format:) 0/202 uyumsuz" hükmü YANLIŞTI: tarayıcı tipi DEĞİŞKEN ADINDAN tahmin ediyordu (`displayLvl`
+  hiçbir desene uymadı → sessiz geçti) — vakum başarı; doğru nöbet tipten/mekanizmadan gider (§C).
+
+═══ §C İNEN ═══════════════════════════════════════════════════════════════════════════
+- EN kalıpları KONUMLU yer tutucuya çevrildi (Swift argüman sırası = TR sırası; EN cümle sırası farklı):
+    forge.need.standard   "Need another %2$@ at %1$@ to burn as material."
+    forge.need.tierFloor  "Need another %2$@ at %1$@ +0 to burn as material."
+    forge.need.twoOptions "Need another %4$@ at %1$@ +0 (Tier Floor) or %2$@ +%3$d (+50%% bonus) to burn as material."
+  TR ve Swift çağrısı DEĞİŞMEDİ (LFA'ya, Forge mekaniğine sıfır temas).
+- Nöbet `tools/numbers/format_yer_tutucu_guard.py`: (1) `String(format: AppLocale.t("k"))` ile kullanılan 139 anahtarda EN/TR
+  yer tutucu (konum, tür) kümesi eşit + konumlu/sırasız karışık yasak; (2) **GERÇEK MEKANİZMA SINAVI** — forge.need.* üçlüsü
+  çağrı yerindeki tiplerle (String,String,Int,String) `swiftc` ile derlenip KOŞULUR; kalıp Int'i `%@` okursa süreç SIGSEGV
+  ile ölür (isim tahmini yok); (3) Swift çağrı imzaları kaynaktan doğrulanır (tip tablosu bayatlamasın).
+  **Düzeltme ÖNCESİ koşu: 🔴 2 ihlal — dizilim ayrışması + "gerçek argüman tipleriyle ÇÖKTÜ (exit -11)"** = nöbet 285'in
+  çöküşünü Mac'te yeniden üretti. Düzeltme sonrası M0 ✅.
+MUTASYON (yedek→mutasyon→nöbet→geri): MF1 EN twoOptions eski hâli 🔴 (dizilim) · MF2 EN=TR AYNI yanlış 🔴 (yalnız mekanizma
+  sınavı yakaladı — dizilim kuralı tek başına yetmezdi) · MF3 Swift argüman sırası değişti 🔴 (imza) · MF4 TR standard %@→%d 🔴 — 4/4.
+KAPILAR: Debug sim BUILD SUCCEEDED · strings_doctor --strict bloklayıcı 0 · nöbet 145/145 (yeni nöbet dahil).
+CANLI: iOS `907c6341` push (rev-list 0) · 294 TestFlight'ta (VALID, yüklendi 20:38; pbxproj `9744fa4d`; 272 IN_REVIEW dokunulmadı) · 272 IN_REVIEW dokunulmadı.
+Deneyim kanıtı: aynı senaryo (EN + tier-üstü hedef + boş kurban listesi) 294'te çökmez — mekanizma sınavı Mac'te kanıtladı;
+  cihazda doğal tekrar 288+ CrashFrames ile görünür olurdu, artık olmamalı. 13 sig5 trap'in kayıtları hâlâ telefonda (20.25).

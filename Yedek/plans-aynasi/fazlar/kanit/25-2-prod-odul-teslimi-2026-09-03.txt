@@ -1,0 +1,21 @@
+F25.2 — ÖDÜLLER FİİLEN DAĞITILIYOR MU?  (prod, SALT-OKUR, 2026-09-03 02:5x +03:00; script koşup silindi)
+
+(0) VAKUM: LeaderboardRewardDistribution TOPLAM=179 · ilk=2026-04-15 · son=2026-09-03T00:00 lfa/DAILY/COMPLETED
+(1) SON 30 GÜN: koşu=61 · distributedCount=42 · totalUsers=54 · failedCount=0
+    market  DAILY 28 COMPLETED · WEEKLY 4 · MONTHLY 1   (28 gün/30 — 08-07, 08-08 yok)
+    lfa     DAILY 10 COMPLETED · WEEKLY 2 · MONTHLY 1   (günler: 08-19 20 21 24 25 28 29 31 09-01 09-02;
+            eksik günler = boş tahta; 08-31 08:11 44b4ef3 öncesi worker boş tahtada satır YAZMIYORDU — kod-kanıtlı)
+    minerift/fightarena/mergefall: SKIPPED_NO_DATA (tahta boş — ölü hatlar) + her birinde DAILY 08-30 ve WEEKLY 08-24
+            IN_PROGRESS ASILI (claimedAt 2026-08-31T00:05Z = 03:05 TR; 04:02 8c6eee9 düzeltmesinden ÖNCE — sahiplenme açıldı,
+            süreç bitirmedi, cron yalnız "dünü" hedeflediği için bir daha denenmedi). Para kaybı YOK (tahta boş); defter yalan.
+    lfa 08-28/29: COMPLETED rewarded:0 failedUserIds:[] — sıralanan var, ödül yok? AÇIK SORU (25.2b)
+(2) KONFİG: 15 aktif (5 tahta × 3 periyot) × 3 kademe; ödül tipleri yalnız ITEM (15) + GOLD (30) → grantReward ikisini de işler ✓
+(3) OYUNCUNUN ELİ: P1X REWARD_GRANT 0 (konfigde P1X yok — tutarlı) · bildirim: 373 teslim (hepsi SENT), 133'ü ödül/reward
+    · 🏆 "Liderlik Tablosu Ödülü!" 20 adet/30g — GÖVDE: "Tebrikler!   listesinde 1. oldun ve ödül kazandın!"  ← tahta adı BOŞ, ödül ADSIZ
+
+HÜKÜM: kopuk halka DAĞITIM DEĞİL (koşuyor, 42 ödül, 0 hata). Kopuk halka BİLDİRİM (25.4):
+    prod NotificationTemplate `leaderboard_reward` updatedAt 2026-08-14 — body `{{leaderboardId}} {{periodType}}` ister,
+    worker artık `period · rank · itemName · tierName` gönderiyor → yer tutucular BOŞ render.
+    Repo şablonu (title "🏆 {{period}} · {{rank}}. SIRA", body "{{tierName}} · {{itemName}} envanterine geçti.", deepLink /inventory)
+    prod dist/seed/notification-templates.data.js içinde VAR (grep 1) ama DB'ye SEED EDİLMEDİ. prod checkout e73f744.
+    Onarım = tek prod yazımı (şablon upsert) — Reader onayı ister.

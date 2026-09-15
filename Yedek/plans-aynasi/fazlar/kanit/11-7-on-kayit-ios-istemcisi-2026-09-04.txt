@@ -1,0 +1,64 @@
+F11.7 — ÖN KAYIT iOS İSTEMCİSİ · KANIT · 2026-09-04 (16:1x–16:5x)
+Reader: "ilerle" (HAT ⑨). Kaynak: continue-nifty-pnueli.md:690 ("ön kayıt formu — backend'in %90'ı yazılı, eksik olan bir form"),
+:1427 ("iOS'ta 0 çağrı"), :2591 (F8.1 ÖN KOŞULSUZ), :5543 (web formu VAR). Prod'a YAZILMADI.
+
+════════════════════════════════════════════════════════════════════
+A · ÖLÇÜM
+════════════════════════════════════════════════════════════════════
+Sunucu (src/features/pre-registration, 870 satır / 6 dosya): POST /pre-registrations/request {email, source} (public; 08-backend-bug:262
+  "hız sınırı YOK" — DOĞRUYDU) → sendPreRegistrationEmail (MAIL_FROM, SMTP) → GET /verify?token → PreRegistration{email, source} → 302 web
+  /?verified=1. Kanal HAM saklanır, okumada kanonikKanal (social/search/referral/direct + unknown; app/ios → direct; bilinmeyen dolu → referral).
+  Kayıtta bağ: reward.service checkAndGrantFirstNUsersReward → early-user-reward.service isPreRegisteredEmail(email) ⇒ segment PREREG
+  (ayrılmış = min(preRegTotal, 10.000)); misafirde bağlama anında. Testler tests/pre-registration/ 3 dosya.
+Prod (salt-okur): PreRegistrationRequest 3 (COMPLETED; 08-14, 08-18 ×2 — test), PreRegistration 3 (source null/unknown/gmail-testi),
+  EarlyUserReward 18 (PREREG 1 · GENERAL 17 / 10.000). Gerçek trafik SIFIR (lansman yok).
+Mail borusu (sunucuda scripts/mail-deliverability-check.ts, env source'lu): MX var · SPF hizalı (secureserver) · DKIM YOK · DMARC p=quarantine
+  → "✅ MAİL HATTI HİZALI — teslim bugün çalışıyor; DKIM dayanıklılık ekler". Ölü form tuzağı YOK.
+Web: landing '/' formu canlı (?ref= → source; referrer host), /founders sayfası (10.000 kontenjan), EN+TR.
+iOS: ön kayıt çağrısı 0 (iddia doğru). Misafir duvarı LinkAccountSheet (OTP→link; huni guest_wall_shown→account_link_start→done).
+  Founder rail = ÜCRETLİ Genesis paketi (ayrı). ShareLink emsali yok. Deployment target 17.6.
+
+════════════════════════════════════════════════════════════════════
+B · KARAR (SKILL strategic-marketing + ölçüm; Reader'a sorulmadı, veto saklı)
+════════════════════════════════════════════════════════════════════
+1. Uygulama içi e-posta FORMU (misafirden "koltuğunu say") = HARCAMA → KAPANDI-KARARLA:
+   (a) PREREG rezervi yalnız GENEL kontenjan dolunca değer taşır — bugün 17/10.000;
+   (b) duvarda e-posta-yalnız seçenek bağlama (OTP) dönüşümünü yer (guest_wall → account_link hunisi mühürlü ölçüm);
+   (c) e-posta sonrası hiçbir devam hattı yok (yalnız doğrulama/başarı maili). Yeniden açma ölçütü: GENERAL > 8.000.
+   Kategori hatası da not: "denklemin SIFIR terimi" KURULUMDUR; uygulamanın içindeki kişi zaten kurmuştur.
+2. Kurulum getiren iOS istemcisi = PAYLAŞIM: https://cryptohighway.app/?ref=share-ios → web formu → doğrulama maili → arkadaş kurup aynı
+   e-postayla kayıt/bağlama → PREREG koltuk. Ham source 'share-ios' (raporda referral; ham groupBy ile ayrı ölçülür).
+   Yer: Profil (AccountInfo) tek satır "Arkadaşını çağır — koltuğunu saydır" (ShareLink; EN+TR); telemetri seat_share_tap{source}.
+   Misafir duvarı ve Founder ücretli rayına dokunulmadı.
+3. Sunucu sertleştirme (paylaşım trafik getirmeden ÖNCE): POST /request IP başına saatte 5 (trust proxy 1; test 10000, PREREG_REQUEST_MAX
+   ile daraltılır), limiter validator'dan önce.
+
+════════════════════════════════════════════════════════════════════
+C · KAPILAR
+════════════════════════════════════════════════════════════════════
+Sunucu: tsc 0 · tests/pre-registration/request-limiter.test.ts (3×202, 4.→429, mailer TAM 3) + prereg-source = 2 süit / 6 test yeşil
+  (jest-117-m0.txt) · checkpoint dd22494 · M1 (limiter sök) → ✕ 1 "4. istek 429 …", geri alındı, dosya yedekle aynı · push · deploy: deploy 16:3x `/health ok`, kapı 11/11 tabanda (3094 geçen), sunucu aa25973..8b8ba0b
+iOS: FunnelTelemetry.seatShareTap · AccountInfo ShareLink satırı · Localizable EN/TR account.seatShare.{title,body,message} ·
+  strings_doctor --strict: 0 bloklayıcı (C1/C2/C6/C7 0, C5 0) · BUILD: ** BUILD SUCCEEDED ** (ios-build-117.log); commit 91610bf5, push 134 nöbet yeşil, rev-list 0 · TestFlight: 286 VALID (yüklendi 16:11, kapi:durum 16:2x)
+
+════════════════════════════════════════════════════════════════════
+D · NOTLAR / DOĞANLAR
+════════════════════════════════════════════════════════════════════
+- DKIM yok (dayanıklılık; teslim çalışıyor) — D1 kaleminin (READER-EL GoDaddy) parçası; yeni satır açılmadı.
+- Paylaşımın ölçüsü: PreRegistration.source='share-ios' sayısı (ham) + seat_share_tap olayı; lansman sonrası okunur.
+
+════════════════════════════════════════════════════════════════════
+E · DEPLOY KAPISINDA YAKALANAN İKİ YAN BULGU (F11.7 dışı, aynı tur)
+════════════════════════════════════════════════════════════════════
+20.19 TME İLK TİCK YARIŞI (ağırlık 1 — sessiz kayıp):
+  Kapı 1. koşu: tests/tme/tme.service.test.ts T7 "10 PARALEL tick → movements 10" → Received 7 (tam süit yükü); tek başına 58/58.
+  Kök: ensureTmeState `prisma.tmeState.upsert` — eşzamanlı İLK oluşturmada P2002; tickTme catch → logger.warn('tme.tick_failed') → tick
+  yutulur. Kardeş ensureTmeDay `createMany skipDuplicates` + findUnique (yarışsız). Düzeltme aynı desen (73b430c). tsc 0.
+  Test tests/tme/ilk-tick-yarisi.test.ts: taze kullanıcı, 40 paralel OMEGATSU_COMPLETE tick → TmeState 1, movements 40 (59/59 tme ile).
+  (İlk iki yazım vakumdu: bayrak rolloutPercent/Redis önbelleği ve metrik adı — tick hiç başlamıyordu, TmeState 0; düzeltildi.)
+  MUTASYON MT1 (upsert'e dönüş) ×3: 37/40 · 38/40 · 37/40 — 3/3 KIRMIZI; geri alındı, dosya yedekle aynı.
+20.20 TEST KAPISI KARARSIZ (ağırlık 2):
+  Kapı 2. koşu: 18 kırmızı / 3 süit — store ikilisi (taban) + tests/lfa/lfa-leaderboard-reward.test.ts: "Command failed: npm run test:prepare"
+  (resetDatabase → prisma migrate reset) — tek başına 7/7 yeşil. Kod değil altyapı; DURUM 2026-08-29 (max_connections sızıntısı) sınıfı.
+  Kapı 3. koşu (limiter + tme düzeltmesiyle): deploy 16:3x `/health ok`, kapı 11/11 tabanda (3094 geçen), sunucu aa25973..8b8ba0b
+

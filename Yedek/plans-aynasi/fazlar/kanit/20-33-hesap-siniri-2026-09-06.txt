@@ -1,0 +1,78 @@
+CİHAZDAKİ HESAP SINIRI — 20.33 — KANIT (2026-09-06, HAT ㉕)
+KAYNAK: 00-INDEKS 20.33 (⑱ §A · fazlar/kanit/20-30-peak-donmus-2026-09-05.txt)
+YÖNTEM: kod ölçümü → prod salt-okur (ÖLÇÜLEMEDİ, sebebiyle) → SKILL kararı → kod + iki nöbet + 9 mutasyon + derleme + TestFlight.
+
+═══ §A KOD ÖLÇÜMÜ — KALEM TEK ANAHTAR SANIYORDU, KAPSAM 68+11 ═══════════════════════
+`SessionManager.signOut()` (Service/SessionManager.swift) hatırlatıcıları iptal eder, cihaz push
+kaydını kapatır, Firebase oturumunu kapatır — **hiçbir UserDefaults ilerleme anahtarına DOKUNMAZ**
+(`removePersistentDomain` deposunda hiç yok). Uygulamada `Components/AccountInfo/SwitchAccountSheet.swift`
+VAR: çoklu hesap TASARLANMIŞ bir yol, varsayımsal değil.
+
+İndeks satırı kalemi `lfaPeakCombo` diye adlandırıyordu. Elle taradım → 61 anahtar sınıflandırdım.
+Sonra nöbeti yazdım ve nöbet KAYNAĞI taradı: **32 anahtar daha** çıktı (achievement.unlocked.* ·
+ordersHomecoming* · patronTenure* · vipReign* · caravanLedgerSeenPeak · crestHallEmberWeekKey ·
+fx.* · reviewPrompt.* · deeplink.unhandled.*). Son kapsam: **68 anahtar + 11 önek** HESAP ·
+29 CİHAZ · 4 KORUNAN. ⇒ ELLE YAZILAN KAPSAM %32 EKSİKTİ; mekanizma (kaynaktan türetme) yakaladı.
+
+Bugün sızan şeyler (hepsi ölçüldü, hepsi ikinci hesapta görünür): tüm-zamanlar zincir rekoru ·
+en iyi skor · streak kilometre taşları · kuşanılan doktrin (`identityAmbienceLine`) + set törenleri ·
+TME defteri (`tme.ceremony.standLifetime` dahil) · rekor kütüğü yüksek-su işaretleri (`records.hw.*`) ·
+başarım kilidi (`achievement.unlocked.*`) · VIP/sezon zirveleri · Orders kolektif ilerlemesi ·
+coachmark turlarının "görüldü" bayrakları (ikinci oyuncu HİÇBİR öğreticiyi görmüyordu).
+
+═══ §B PROD — SIKLIK ÖLÇÜLEMEDİ (aracın kapsamı, uydurma yok) ════════════════════════
+Soru: gerçekte kaç cihazda birden fazla hesap oturum açtı? Salt-okur ölçüm (`f25-prod.sh`):
+  UiErrorLog toplam satır 21.947 · `userId` DOLU olan 64 · o 64'ün **install_id taşıyanı 0**
+  ⇒ cihaz↔hesap eşlemesi bu tabloda KURULAMIYOR (funnel olayları token'sız `/logs/error`den
+  geliyor, `userId` null; kimlikli 64 satırda da install_id yok). Cihaz→hesap eşlemesinin
+  ikinci adayı `DeviceToken` de işe yaramıyor: `token @unique` ⇒ hesap değişince satır ÜSTÜNE
+  yazılır, tarihçe kalmaz.
+⇒ **ÖLÇÜLEMEDİ.** Uydurma sıklık yazılmadı. Bunun yerine ölçüm İNDİ: `account_switch{wiped}`
+  olayı (uid GÖNDERİLMEZ, yalnız silinen anahtar sayısı) — "geçmiş ölçülemez, gelecek ölçülür"
+  (25.12 emsali). Bilinen tek somut vaka: Reader'ın kendi cihazında iki hesap (⑳ §A, prod Redis).
+
+═══ §C KARAR (SKILL · yetki testi 3 → SKILL karar verir, Reader veto) ═════════════════
+Rekor bir KAZANIMDIR: zorluk hem sinyal hem duvardır, mülkiyet kanıtıdır (TME öğretisi) ⇒ kazanana
+aittir, cihaza değil. Üç kapsam:
+  HESAP   — kazanım/ilerleme/kimlik → hesap DEĞİŞİNCE silinir.
+  CİHAZ   — dil/ses/haptik/tema/perde/compliance/telemetri kimliği → kalır (telefona aittir).
+            `reviewPrompt.*` bilinçli CİHAZ: App Store puanlama isteminin yıllık üst sınırı CİHAZ
+            başınadır; hesap değişiminde sıfırlansaydı gerçek bir insana üst üste istem giderdi.
+  KORUNAN — kapsamı ne olursa olsun ASLA silinmez: `iap.grantRoutes.v1` (silinirse "oyuncu ödedi,
+            ürünü almadı") + üç telemetri kuyruğu (silinirse ölçüm kaybolur).
+SİLME ANI = uid DEĞİŞİMİ, ÇIKIŞ DEĞİL:
+  · çıkıp aynı hesaba dönen oyuncu rekorunu KAYBETMEZ,
+  · misafir→hesap bağlama `linkWithCredential` uid'i KORUR (FirebaseAuth.swift:351) ⇒ bağlanan
+    misafirin ilerlemesi silinmez (ve `evaluate` zaten `isLinking` kapısının altında),
+  · ilk görülen cihazda (bu sürüme yükseltmede) silme YOK — yalnız imza yazılır.
+YAPILMAYAN (dürüst sınır): rekorun SUNUCUYA taşınması. Sunucuda combo rekoru alanı YOK
+  (`schema.prisma`da peakCombo/bestCombo/allTimeBest = 0 isabet; Redis `lfa:state:{uid}` yalnız
+  ANLIK combo + anti-hile `peak_aps`). ⇒ cihaz değiştiren oyuncu rekorunu HÂLÂ taşıyamaz —
+  yeni alt-faz 20.46 (sunucu alanı + tohumlama).
+
+═══ §D İNEN ══════════════════════════════════════════════════════════════════════════
+- `Service/HesapKapsami.swift` (yeni): üç liste + `hesapKapsamli(_:)` (KORUNAN ÖNCE bakılır) +
+  `hesapDegistiyseTemizle(uid:)` + `temizle()` (`dictionaryRepresentation()` üzerinden döner —
+  elle anahtar sayma yok). `chw.lastAccountUid` imzası CİHAZ kapsamlı.
+- `SessionManager.evaluate` tek satır çağrı (auth durumunun TEK hunisi).
+- `FunnelTelemetry.FunnelEvent.accountSwitch = "account_switch"` (props `wiped`; uid yok).
+- Nöbet `tools/numbers/hesap_kapsam_guard.py`: kaynaktan HER UserDefaults/@AppStorage anahtarını
+  çıkarır (KVC/Dictionary `forKey:` çağrıları elenir) ve üç listeden birinde OLMAYANDA kırmızı yanar
+  ⇒ YENİ ANAHTAR EKLEYEN, onu SINIFLANDIRMAK ZORUNDA. Ayrıca çivilenenler: `lfaPeakCombo` HESAP ·
+  `iap.grantRoutes.v1` + 3 kuyruk KORUNAN · KORUNAN önce · uid kapısı + ilk-cihaz istisnası ·
+  `account_switch` sayımı · çağrı `isLinking` altında · iki "İLK" çapası HESAP'ta.
+- MÜHÜR DARALTMASI (`ilk_iddia_capasi_guard`, 2026-08-22 mühürlü): o nöbetin başlığı bu kusuru
+  **B ŞIKKI** olarak zaten yazmıştı — *"aynı cihazda ikinci hesap … çıkışta bu iki anahtarı silen
+  tek satır yok → GERÇEKTEN ilk düşüşünü yaşayan oyuncu töreni HİÇ görmez"*. B KAPANDI ve
+  başlığa tarihli damga düşüldü; **A ŞIKKI AÇIK** (sil/yeniden kur · ikinci cihaz — sunucuda
+  monotonik halka yok). Muafiyet bir AF DEĞİL bir ÇİVİ: çapalar kayıt dosyasında yalnız
+  sınıflandırma listesinde geçebilir VE HESAP kapsamında olmak zorundadır (iki nöbet birbirini tutar).
+MUTASYON 9/9 🔴: MH1 `lfaPeakCombo` CİHAZ'a · MH2 çağrı sökülür · MH3 `iap.grantRoutes.v1` KORUNAN'dan
+  çıkar · MH4 sınıflandırılmamış YENİ anahtar · MH5 uid karşılaştırması sökülür · MH6 KORUNAN kontrolü
+  sona alınır · MH7 `account_switch` sayımı sökülür · MH8 "İLK" çapası HESAP'tan düşürülür ·
+  MH9 çapa kayıt dosyasında sınıflandırma dışında geçer.
+KAPILAR: Debug sim BUILD SUCCEEDED · `strings_doctor --strict` exit 0 · nöbet 151/151 kırmızı yok.
+CANLI: iOS `f094e83d` push (rev-list 0) · **301 TestFlight'ta (VALID, kapi:durum 13:5x; ARCHIVE SUCCEEDED, upload %100 OK 13:43);** pbxproj `c1993c97`, rev-list 0; 272 IN_REVIEW dokunulmadı).
+DENEYİM KANITI SINIRI: iki hesapla cihaz üstünde el testi YAPILMADI (ikinci gerçek hesap Reader'ın
+  elinde). Kanıt kod + iki nöbet + 9 mutasyon + derleme. Cihaz doğrulaması: 301'de hesap değiştir →
+  rekor/doktrin/streak sıfırdan başlamalı, geri dön → kendi rekorun yerinde olmalı.

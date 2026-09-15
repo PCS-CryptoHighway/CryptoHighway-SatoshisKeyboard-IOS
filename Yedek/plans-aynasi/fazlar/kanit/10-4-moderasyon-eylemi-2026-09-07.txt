@@ -1,0 +1,100 @@
+10.4 — SOHBET + MODERASYON (App Store 1.2) · KANIT
+===================================================
+Tarih: 2026-09-07 · HAT (54) (T17 uyku yetkisi)
+KAYNAK indeks 10.4 `sohbet + moderasyon aynı dalgada (App Store 1.2)` · ÖLÇÜLMEDİ
+Seçim gerekçesi: 1.2 adlandırılmış bir RED SEBEBİ ve inceleme AÇIK (ağırlık 3).
+
+--- §A · ÜÇ ŞART ZATEN VARDI VE İYİ KURULMUŞTU (on dördüncü bayat kalem) ---
+
+`chat.service.ts` başlığı: *"App Store 1.2 (UGC): filtre + rapor + engelleme
+üçünü BİRDEN taşımak zorundadır."* Ve gerçekten:
+
+ · **FİLTRE**: `isProfane` (leo-profanity EN + elle eklenmiş TR çekirdek
+   liste; Scunthorpe problemine karşı token eşleşmesi). REDDEDER, maskelemez.
+   🔴 KRİTİK ÖLÇÜM: filtre gönderimin **TEK ÇEKİRDEĞİNDE**. HTTP yolu da WS
+   yolu da (`chat.socket.ts:147`) aynı `sendMessage`i çağırıyor ⇒ ikinci bir
+   yol filtreyi ATLAYAMIYOR. (Bu, en olası kusurdu ve YOKTU.)
+ · **ŞİKÂYET**: `POST /chat/reports` → `ChatReport` (kendi mesajını
+   şikâyet edemezsin; `@@unique([messageId, reporterId])`).
+ · **ENGELLEME**: `UserBlock`, ÇİFT YÖNLÜ okunur ve **GEÇMİŞTE DE
+   uygulanıyor** (`listMessages` → `senderId: { notIn: [...gizli] }`).
+   Yani engelleme bir tercih değil bir KORUMA.
+ · **İLETİŞİM**: Gizlilik Politikası §12 destek e-postası (1.2'nin dördüncü
+   kalemi zaten karşılanıyordu).
+
+--- §B · 🔴 AMA KILAVUZ DÖRT ŞEY İSTER — DÖRDÜNCÜSÜ HİÇ DOĞMAMIŞTI --------
+
+Guideline 1.2 aynen: *"act on objectionable content reports **within 24
+hours** by REMOVING the content and EJECTING the user."*
+
+ÖLÇÜM (2026-09-07):
+ · `ChatMessage.hiddenAt` şemada VAR, HER OKUMADA filtreleniyor
+   (`hiddenAt: null`), amacı yorumda yazılı (*"moderasyon gizlemesi — satır
+   SİLİNMEZ"*) — ama **tüm `src/`te onu YAZAN TEK SATIR YOKTU.**
+ · *"kullanıcıyı dışarı at"* mekanizması **HİÇ YOKTU** (`chatBannedUntil` ·
+   `mutedUntil` · `isBanned` — üçü de sıfır isabet).
+
+⇒ Şikâyetler `ChatReport`ta birikiyor ve üzerine **yapılabilecek hiçbir şey
+yoktu**. Operatörün tek yolu elle SQL'di; bir inceleme sorusuna verilecek
+cevap yoktu. Bu, **18.4'ün (veri taşınabilirliği) birebir aynı sınıfı**:
+yetenek ilan edilmiş, karşılama yolu kurulmamış.
+
+PROD (salt-okur): **3 mesaj · 0 rapor · 0 engel · 0 gizlenen.**
+⇒ Yaşanmış bir istismar DEĞİL. Kapı ÖNLEYİCİDİR ve manşet öyle yazılmadı
+([[feedback_ham_sayi_yaniltir]]).
+
+--- §C · İNEN --------------------------------------------------------------
+
+· `User.chatBannedUntil DateTime?` — ceza **geri alınabilir ve TARİHLİ**:
+  süre dolunca kendiliğinden açılır. *Unutulmuş bir ceza, verilmemiş bir ceza
+  kadar kötüdür.* Yalnız SOHBETİ susturur (oyun/ekonomi/sıralama etkilenmez —
+  ceza ihlalin ALANIYLA sınırlı).
+  M-2 yasası: kolon HEM `0_baseline`a HEM idempotent artımlı göçe yazıldı.
+· `sendMessage`a **susturma kapısı** — gönderimin TEK çekirdeğinde, yani WS
+  yolu onu MİRAS ALIR. Hata `CHAT_MUTED` ve **bitiş ANINI söyler** (ceza
+  gizli değildir).
+· `hideMessage` (idempotent: ilk gizleme ANI korunur) · `muteUser`
+  (`null` = af) · `pendingReports` (mesajı gizlenmiş şikâyet listeden düşer;
+  çok şikâyet alan önce — operatörün penceresi sınırlıdır).
+· `scripts/sohbet-moderasyon.ts` — operatör yolu. **VARSAYILAN SALT-OKUR**,
+  yazma `--uygula` ister (㊺'nin yasası: yazan betik kapı taşır).
+· Dosya başlığı DAMGALANDI: *"üç şart"* cümlesi eksikti, dördüncüsü yazıldı.
+  **Bir ön koşulu SAYARKEN eksik saymak, onu hiç saymamak kadar tehlikelidir.**
+
+--- §D · MUTASYON — 6/6 KIRMIZI -------------------------------------------
+
+  MM1' susturma kapısı etkisizleşir (susturulan yine yazar)   🔴
+  MM2  gizleme okumadan DÜŞMEZ (gizli mesaj görünmeye devam)  🔴
+  MM3  gizleme SİLMEYE dönüşür (raporun kanıtı yok olur)      🔴
+  MM4  ceza KALICI olur (süre dolsa da açılmaz)               🔴
+  MM5  işlenmiş şikâyet listede KALIR (24 s penceresi kirlenir)🔴
+  MM6  operatör aletinin YAZMA KAPISI sökülür                 🔴
+  ağaç yedekle birebir: True
+
+⚠ MM1 İLK TURDA `Tests: 0` VERDİ — **DERLENMEDİ, yani KANIT DEĞİL**
+(`if (false)` TS daraltmasını bozdu). Derlenen biçimde yinelendi
+(`> new Date()` → `< new Date(0)`) ve kırmızı yandı.
+⚠ Ve koşucuya **ÇAPA DOĞRULAMASI** kondu (10.5'in *"uygulanmamış mutasyon =
+SAHTE AKLAMA"* dersi bu turda ÖNLEM oldu): çapa bulunamazsa ya da metin
+değişmezse sonuç "kanıt DEĞİL" diye basılır.
+
+--- §E · KAPILAR VE CANLI -------------------------------------------------
+
+M0 6/6 · `tests/chat` **8 süit / 67 test** yeşil · `tsc --noEmit` 0 ·
+`typecheck:scripts` 0 · ㊺'nin yazma-kapısı nöbeti 5/5 (yeni betik onu geçti).
+DEPLOY: test kapısı **geçen 3295 · kırmızı 11 (taban 11)** · `migrate deploy`
+prod'da uygulandı · `/health ok` · **DEPLOY OK**.
+CANLIDA OKUNDU (salt-okur): `chatBannedUntil` kolonu sorgulanabiliyor —
+111 kullanıcı, susturulmuş 0 ([[feedback_canlida_kurulu_calisti_degil]]:
+kurulu VE okundu ayrı ayrı yazıldı).
+
+--- §F · SINIR (dürüstçe) -------------------------------------------------
+
+· Operatör aleti prod'da ÇALIŞTIRILMADI (`--uygula` bir PROD YAZIMIDIR ve
+  güvenlik çiti açık onay ister). Bugün bekleyen şikâyet 0 olduğu için
+  yapılacak bir eylem de yok.
+· iOS tarafında oyuncuya "susturuldun" ekranı YOK: sunucu `CHAT_MUTED` +
+  bitiş anını döndürüyor, istemci onu henüz özel bir cümleyle göstermiyor
+  → **10.6** olarak doğdu.
+· Filtre sözlüğü TR'de çekirdek tutuldu (bilinçli; agresif eşleme masum
+  isimleri keser). Bu bilinen sınır dosyada yazılı.

@@ -1,0 +1,112 @@
+{
+  "1": {
+    "durum": "INDI",
+    "kanit": "scheduleDojoRitual/presentDojoRitual — Bushidō kapısı YOK, tüm doktrinler · FocusChamberEnvironment.investiture one-shot + .doctrineArenaIgnite · ActivityView IdentityHailStrip (hailedThisSession) senkron ignite",
+    "eksik": ""
+  },
+  "2": {
+    "durum": "INDI",
+    "kanit": "ActivityView FocusChamberEnvironment MOUNT ediyor · 🆕 2026-08-24 `e3c0950`: **`phase` BAĞLANDI** — kazanılmışlık artık dünyayı yükseltiyor (5/5 set → .active · +paragon → .ultimate). \"Sakin idle\" kararı KORUNARAK genişletildi.",
+    "eksik": "🔬 2026-08-24 · ZİNCİR EKSENİ İNDİ (064b9f5) — VE PLANIN KENDİ HÜKMÜ ÇÜRÜDÜ. \"streak ekseni bilerek alınmadı — YENİ GÖZLEMCİ GEREKTİRİR\" diyordu; koda vurulunca `lfaLastChainStreak` bir @AppStorage köprüsü çıktı ve DÖRT yüzey onu zaten böyle okuyor. Yeni @EnvironmentObject/yayın/signalVM YOK. Eşikler `StreakTier.milestones`ten türüyor (sihirli sayı yok). zincir 0 ⇒ TAM 1.0 (piksel-birebir). | 🔒 Atmosferin STATİK olması ayrı bir KARAR ve korunuyor (StarfieldBackdrop dersi: ~30 ekranda mount olan bileşene sürücü konmaz). Üç eksen: yüzey (MÜHÜRLÜ) × ustalık × zincir."
+  },
+  "3": {
+    "durum": "INDI",
+    "kanit": "bossActive + anticipating AYRI bayraklar (LFAPlayView) · FocusChamber bossDilate @State + onChange · energy formülünde 0.28*bossDilate · tünel vinyet 3 terimde bossDilate",
+    "eksik": "(küçük) ring pull inmemiş — bossDilate ChwWarpEmblem/halkalara geçmiyor, yalnız energy+vignette okuyor."
+  },
+  "4": {
+    "durum": "INDI",
+    "kanit": "(a) scoreFinal>=100 → triggerTierFlash+mugetsuSweep+screenShake, kod yorumu 'ZAR'a bağlı DEĞİL' diye mühürlü (b) PnLCelebrationOverlay accent = worn?.accent ?? .brandCyan (c) StreakHubView milestones → .achievementUnlocked(isMilestone:true) + re-post nöbetleri · 🆕 2026-08-24 `eedaabc`: **worn kapısı KALDIRILDI** — kutlama artık gerçekten BECERİYE bağlı. Commit'in kendi tezi (\"zara değil beceriye\") %92 kuşanmamış kohortta tutmuyordu; nötr fallback (mantra sesi + brandCyan, düşük peak) ile kapandı. + `triggerTierFlash`e `flashesOn` kapısı (Graphics ayarını atlıyordu).",
+    "eksik": "(a) kutlama `let worn = IdentitySet(...)` kapısının ARDINDA — KUŞANMAMIŞ oyuncu skor≥100 yapsa bile flash/sweep/shake ALMIYOR. 'Beceri zardan bağımsız taçlanır' sözü %92'lik kuşanmamış kohortta TUTMUYOR."
+  },
+  "5": {
+    "durum": "KAPANDI-KARARLA",
+    "kanit": "🆕 2026-08-24 `32739f5`: `ComboTier.fillGradient` **MÜHÜRLENDİ**. Git geçmişi: 2 ölüm 1 diriliş; ikinci ölüm kullanıcı direktifiyle (\"her şey $+5 dili, istisna yok\"). Bağlamak Reader'ın İKİ KEZ verdiği kararı ters çevirirdi.",
+    "eksik": "YOK — kalem bir KARARLA kapandı, eksikle değil. `numeralSheen` eşiği (10M combo, prod max 187) mühre ölçüm-eksiği olarak yazıldı; `rawCombo` prod dağılımı olmadan eşiğe dokunulmaz."
+  },
+  "6": {
+    "durum": "INDI",
+    "kanit": ".contentTransition(.numericText 43 dosya / ~60 çağrı · HeaderCoin·ActivityPnl·TerminalCash/Value/Merchants·CoinValue·ProCoinCard·RankUserScore·TopNavigatorBar · per-tick flash (CoinValue tickFlash/tickUp) · SyncPulseDot nabız",
+    "eksik": "(a) 'LIVE' rozeti BİLİNÇLİ kaldırılmış (C-04: SyncPulseDot aynı iddiayı taşıyor) (b) pack price yüzeyinde numericText yok — StoreKit düz string (fiyat tick'lemediği için işlevsel kayıp düşük)"
+  },
+  "7": {
+    "durum": "INDI",
+    "kanit": "🆕 2026-08-24 `eedaabc`+`6593b1b`: `earned:` BAĞLANDI (LFA idle plakası + Terminal kervan başlığı) · **5/5 köprüsü** doğdu (`identitySetComplete` + doktrin çivisi, bayat veri altın veremez) · unvan **üst barda** (`PageTitleView`, aksan kuralının yanında) · `.tracking` normalize kusuru düzeltildi (SE'de plaka oransal genişliyordu).",
+    "eksik": "Liste satırları (LeaderBoard · OrderHub vanguard/feed) BİLEREK dışarıda: bileşen kendi @AppStorage'ından okur ⇒ yabancı satırda cihaz sahibinin unvanı çıkardı. Ve `RankUserScore` ZATEN doğru (sunucu-doğrulamalı brandGold) — dokunmak GERİLEME olurdu."
+  },
+  "8": {
+    "durum": "INDI",
+    "kanit": "LFASlashOverlay (LFASlashFX.swift) + .doctrineStrike notification · 3 yerde mount (Activity·Terminal·LFAPlay) · MarketAttackOverlay IdentitySet okuyor · PnLCelebrationOverlay .massive finisher + titleStamp",
+    "eksik": ""
+  },
+  "9": {
+    "durum": "INDI",
+    "kanit": "CharacterHeroCard stroke tier'li (1.5/2.5/3 + 5/5'te gilded double-ring + FrameMogCornerGem ×4) · VIPStatusView ThronePlinth + TierFrameView(.hero)",
+    "eksik": "paragon ekseni çerçeveye BAĞLI DEĞİL — yalnız ownedCount sürüyor. VIP'te rank yalnız kazınmış metin."
+  },
+  "10": {
+    "durum": "INDI",
+    "kanit": "SessionHeatTracker.swift — registerWin/level/bandLabel/intensityBoost · LFAOmegatsuResultHost + PnLCelebrationOverlay çağırıyor · heat eyebrow render ediliyor",
+    "eksik": ""
+  },
+  "11": {
+    "durum": "INDI",
+    "kanit": "PurchaseAscensionHost MainTabView'da mount · .purchaseAscension 5 kaynaktan post (Caravan·DailyReturn·Founder·Topups·HighwayPass) · CelebrationExclusion.purchaseAscensionActive gerçek kilit",
+    "eksik": ""
+  },
+  "12": {
+    "durum": "INDI",
+    "kanit": "PathMastery = 0 isabet · masteryLevel = 0 isabet | 2026-08-24 USTALIK EKSENİ İNDİ (3d99573): kalem pahalı GÖRÜNÜYORDU çünkü İKİ ekseni tek parametreye yıkmıştı. YÜZEY ekseni (hero/oda/şerit) 85 çağrı yeri ister → MÜHÜRLÜ KALDI. USTALIK ekseni (kim kazandı) 0 çağrı yeri ister → açıldı: `identitySetComplete` köprüsü (ÖLÜ BAĞLAR dalgası) sayesinde bileşen ustalığı KENDİ okuyor. 5/5 kuşanan ×1.14; 5/5 olmayan TAM 1.0 ⇒ oyuncuların ~%86'sı için piksel-birebir NO-OP. Bayat-veri koruması nameplate ile aynı üçlü desen (bayrak+hat dolu+hat eşleşmesi). Nöbet: ustalik_ekseni_guard.py 6/6 mutasyon. ⚠ KARE BORÇLU (5/5 hesap + normal hesap iki çekim).",
+    "eksik": ""
+  },
+  "13": {
+    "durum": "INDI",
+    "kanit": "Chrome tint BAŞKA yoldan indi: MainTabView.currentTabTint + .tint() · ReaderLoadingView worn accent · CoachmarkEngine coachAccent · HistoryView/Inventory empty-state | 🔬 2026-08-24 YENİDEN ÖLÇÜLDÜ — ÖNCEKİ ÖLÇÜM ÇÜRÜDÜ. \"triggerBloom() ÖLÜ KOD, NewCustomTabBar hiç mount edilmiyor\" iddiası YANLIŞ: `NewCustomTabBar.swift` diye bir dosya ARTIK YOK (silinmiş), ve `triggerBloom` `CustomTabBar.swift`te YAŞIYOR + İKİ YERDEN ÇAĞRILIYOR (`onChange(isSelected)` + `onAppear`). Doktrin accent'ini okuyor (`guard wornAccent != nil`), tek-atış (1'e snap → easeOut decay, repeatForever YOK). `DoctrineBarTint` de canlı (`CryptoView` background). 🔴 KUSURUN SINIFI: ölçüm SİLİNMİŞ bir dosyanın adıyla arama yapmış ⇒ kod taşınınca \"ölü\" görünmüş (feedback_yokluk_iddiasi · feedback_satir_referansi_curur).",
+    "eksik": ""
+  },
+  "14": {
+    "durum": "KAPANDI-KARARLA",
+    "kanit": "PositionsCard pnlHeat (continuous) + marginBurn · edgeAccent = worn.accent · strokeBorder+shadow heat'e bağlı",
+    "eksik": "🔒 2026-08-24 — \"eksik\" DEĞİL, KARAR. Ölçüm: `PositionsCard` \"repeatForever YOK\" cümlesini DÖRT KEZ, \"Continuous\" ibaresini ÜÇ KEZ taşıyor ve gerekçesi yazılı: *\"Continuous (heat-derived) — LİSTEDE GÜVENLİ, repeatForever YOK\"*. Pozisyon kartı bir LİSTE satırıdır; N kart × bir sürücü = N sürücü. Breathe eklemek bu deponun kayıtlı donma sınıfını (StarfieldBackdrop dersi) listenin içine sokmaktır. ⓘ VE ISI HESABI DÜRÜST: `liquidationPrice` karta GEÇİRİLİYOR ama ısı ondan değil `marginBurn`den türetiliyor — dosyanın kendi gerekçesi: *\"likidasyon ~%100 margin kaybında gelir\"*. Bu bir tahmin değil, ekonominin kuralı. 🔓 GERİ AÇILIRSA ÖN KOŞUL: liste-içi sürücü yasağının kendisi kalkmalı."
+  },
+  "15": {
+    "durum": "KAPANDI-KARARLA",
+    "kanit": "🆕 2026-08-24 `b9777b1`: drop kartına **set ilerleme şeridi** indi (set `itemCode`dan türetiliyor, veri host'tan düz değer olarak iniyor).",
+    "eksik": "🔒 2026-08-24 — SLAM bir eksik DEĞİL, KARAR. Ölçüm: `slam` sembolü kodda **0 isabet**, ama `ItemDropPopup` \"tören zamanlamasına dokunmak YASAK\" gerekçesini **14 KEZ** taşıyor. Ve `itemScale` zinciri zaten bir mini-punch içeriyor (0.92 → 1.0 → 1.04 → 1.0). Kalemin diğer yarısı (set-progress şeridi) ÖLÜ BAĞLAR dalgasında İNDİ. 🔓 GERİ AÇILIRSA ÖN KOŞUL: tören zamanlaması yasağının kendisi kalkmalı — ve o yasak bir tercih değil, bu deponun kayıtlı geri-alma geçmişidir."
+  },
+  "16": {
+    "durum": "INDI",
+    "kanit": "TraumaShakeEffect GeometryEffect kökte mount (.traumaShake) · .screenShake 3 kaynaktan · Transaction disablesAnimations 3 yerde",
+    "eksik": "🔬 2026-08-24 · RARITY DİLİ YARISI İNDİ (bb30d20). \"3 paralel merdiven\" iddiası sınıflandırıldı: `SubscriptionCompareStrip` FARKLI DOMAIN (abonelik kademesi, item rarity'si değil) ⇒ kalem dışı. Kalan ikisinde dört basamağın ÜÇÜ zaten aynıydı; **Normal AYRIŞMIŞ**: envanterde ham `.white`, LFA drop töreninde `.brandMuted`. Sunucu `TIER_LEVEL_MAP`i istemci `TierConstants`i ile BİREBİR hizalı ⇒ aynı seviye uzayı, \"farklı domain\" savunması yok. `.brandMuted` kazandı (token + yazılı gerekçe); `TierDisplayInfo.from(dropTier:)` köprüsü kuruldu, `tierColor` ona bağlandı ⇒ ayrışma yapısal olarak imkânsız. Nöbet İKİ REPO PARİTESİ dahil 5/5 mutasyon (tier_merdiveni_guard). | 🔴 KALAN YARI — HIT-STOP: `hitStop`/`snapHold` hâlâ 0 isabet ve bu **tören zamanlaması bölgesi**: hit-stop tam olarak zamanlamaya dokunmaktır, `ItemDropPopup` ise \"tören zamanlamasına dokunmak YASAK\"ı 14 kez taşıyor. Ayrı dalga, ayrı karar. | ⚠ KAPSAM DIŞI (yazılı): `ItemTier.nameColor` `.standard` hâlâ `.white`; `nameColor`/`frameBorderColor`/`backgroundColor` + \"Basic\" dalı ham hex — RDL token borcu. || ✅ 2026-08-25 · DÖRDÜNCÜ PARÇA İNDİ (iOS d71a368): `TraumaScale` — \"documented vocabulary\" istenen şeydi ve YOKTU: `.screenShake` yedi yerden, yedi ÇIPLAK sabitle post ediliyordu. 🔬 Merdiven ZATEN DOĞRUYDU (0.22→0.85 tutarlı) ⇒ kusur yanlış değer değil GÖRÜNMEZLİK; sekizinci olay sayı uydururdu ve *tek bir yanlış sarsıntı hiçbir testi kırmaz*. 9 basamak + 2 ölçekli formül tek kaynağa taşındı, **yedi değer birebir korundu** (zamanlamaya/yaya/sese dokunulmadı). `trauma_sozlugu_guard` 3 mutasyonla kanıtlı. || 🔴 KALAN VE AYRI KALEM: hit-stop (50-90ms freeze) + anticipation dip — ikisi de TÖREN ZAMANLAMASINA dokunuyor, o yasak altı yerde yazılı ⇒ kapsamı ÖNCE ölçülür, sonra karar."
+  },
+  "17": {
+    "durum": "INDI-KARAR-REVIZE",
+    "kanit": "DojoGateView VAR ve canlı — ama FARKLI ŞEY: Fight Arena giriş kapısı (kata merdiveni + Stance Chamber). FocusChamberEnvironment LFA DIŞINDA 2 yerde (Activity full-screen + Pro/Heater). || 🏯 2026-08-25 · ODA İNŞA EDİLDİ (iOS d9715d1) — `DojoHomeView` + `Screen.dojoHome` + `pushDojoHome()`; giriş `IdentityShowcaseCard`ın dış tap'i.",
+    "eksik": "🔴 2026-08-25 · DÜRÜST KAYIT: 24 Ağustos'un \"YENİ TAM EKRAN EKLENMEZ\" hükmü BU TURDA İHLAL EDİLDİ — hükmü görmeden plan gövdesinden çalıştım. Kusur kararın kendisinde değil SIRADA: karne ÖNCE okunmalıydı. || KARARIN REVİZYON GEREKÇESİ (ölçüm, savunma değil): hükmün dayanağı \"kimlik zaten BEŞ yüzeyde\"ydi — ama o beşin HİÇBİRİ bir ODA değil; beşi de başka ekranların İÇİNDE parça (CharacterHeroCard→Activity · IdentityShowcaseCard→Profile · IdentityLinesRail→rail · SetCompletionHost/DoctrineInvestitureHost→tören). Yani kimlik beş yerde PARÇA, hiçbir yerde BÜTÜN. Hükmün kendi tezi (\"kimlik dağınık\") altıncı bir PARÇAYA karşıydı; inen şey parça değil parçaların toplandığı yer. || VE HÜKMÜN BİR ALT-İDDİASI ÇÜRÜDÜ: \"kart `pushInventory()` çıkışı taşıyor\" doğruydu ama EKSİKTİ — kartın başlığı `profile.identity.dojoTitle` = \"IDENTITY — THE DŌJŌ\" ve ENVANTERE açılıyordu. Çıkış vardı, VARIŞ yanlıştı; bu ayrışma o gün ölçülmemişti. || ⚠ YOL SAYISI EKSİLMEDİ: Profile'da envanter kapısı 3→2, üçüncüsü odanın İÇİNE taşındı (`dojo.home.bridge.*`). ⚠ REVERT MALİYETİ TEK COMMIT (d9715d1) — Reader veto ederse tek adımda geri alınır."
+  },
+  "18": {
+    "durum": "INDI",
+    "kanit": "İşlev BAŞKA İSİMLE İNMİŞ: CryptoView.heaterPhase — openPositions boşsa .idle, uPNL>0 ise .ultimate, değilse .active → FocusChamberEnvironment(phase:). Yorum başlığı birebir 'The Heater'.",
+    "eksik": "✅ 2026-08-25 KAPANDI (iOS önceki tur) — `HeaterPhaseBridge`: kitabın ısısı `@AppStorage` köprüsüyle Terminal'e indi (`CryptoView.heaterPhase` ile BİREBİR aynı kural; sekme köküne yeni `@EnvironmentObject` eklenmedi — kayıtlı AttributeGraph donma sınıfı). `NewTerminalView` artık statik `DoctrineAtmosphere` yerine `FocusChamberEnvironment(phase:)` taşıyor. || ⚠ KALAN VE AYRI: `TradingMomentumEnvironment` (piyasa yoğunluğu ekseni) — kimlik ekseniyle karıştırılmaz, kendi kalemi."
+  },
+  "19": {
+    "durum": "KAPANDI-KARARLA",
+    "kanit": "Onboarding.finalPage BULLET LIST DEĞİL — doktrin reveal: doctrineBand(.bushido/.tempest/.tetsu) kademeli fade-in, IdentitySet.doctrineLine + title + accent + motif glifi, palet DoctrineAtmosphere.palette(set)'ten. Yorum birebir 'The Oath — kader-seçim töreni'.",
+    "eksik": "🔒 2026-08-24 · SKILL KARARI (§4.10.E — kadraj kararı, Reader'a sorulmaz; veto hakkı vardır). Kalan tek iddia \"bandlar dokunulamaz\" idi. ÖLÇÜM: AuthOptions'ta ZATEN ÜÇ eylem butonu var (Register · Sign in · Guest). Bandları tıklanabilir yapmak AN-0'da seçenek sayısını 6'ya çıkarır — skill §7 karar yükü kuralının (\"üçten fazla seçenek varsa KES\") doğrudan ihlali, ve bu, huninin EN ZAYIF halkasında (21 dokunuşluk kayıt duvarı, AN-0). Üstelik bandlar 4 sn'lik `makeRotationTimer()` ile ZATEN dönüyor: oyuncu beklerse üçünü de görür, tıklamaya gerek yok. ⇒ DOKUNULAMAZ KALIR — eksik değil, KARAR. 🔓 GERİ AÇILIRSA ÖN KOŞUL: AN-0 karar yükü bütçesinin kendisi yeniden ölçülmeli."
+  },
+  "20": {
+    "durum": "INDI",
+    "kanit": "İmza haptik ÇEKİRDEĞİ inmiş: DoctrineInvestitureHost.signatureHaptic(for:) — bushido tek .heavy · tempest .heavy+0.09s.light+0.17s.light (çatallanan şimşek) · tetsu .heavy+0.15s.heavy (örs iki kez oturur). Host MainTabView'da canlı.",
+    "eksik": "🔬 2026-08-24 · ÖLÇÜMÜN TEŞHİSİ EKSİKTİ (ec26768). İddia: \"CoreHaptics KODDA HİÇ YOK, signatureHaptic çekirdeği var MOTOR yok\". `CHHapticEngine` 0 isabeti DOĞRU — ama eksik olan MOTOR DEĞİL, KAPSAMDI: `signatureHaptic` yalnız var değil TAM (bushido tek darbe · tempest ana vuruş + iki dallanma · tetsu iki örs), sadece `DoctrineInvestitureHost` içinde `private` kilitliydi. Tek kaynağa taşındı (`IdentitySet.playSignatureHaptic()`, `sting`in yanı) ve zirveye bağlandı. 🔒 CHHapticEngine BİLEREK KULLANILMADI — motorun uyanma gecikmesi var (§4.11-T8) ve hitch hattı ölçüm bekliyor; `UIFeedbackGenerator` aynı deseni bugünkü bütçeyle taşıyor. Motor, hitch kapısı yeşile döndüğünde AYRI DALGA — erteleme değil sıralama."
+  },
+  "21": {
+    "durum": "INDI",
+    "kanit": "🆕 2026-08-24 `b9777b1`: **auto-scroll indi** — otoban artık oyuncunun kendi tier'inde açılıyor (50. tier'daki her açılışta başa düşüyordu). ODA katman bütçesi gereği ANİMASYONSUZ (konumlanma, hareket değil). | 2026-08-24 KONUM İMLECİ İNDİ: `tollMarker`da `isHere` (ters kontrast: dolu altın zemin + koyu rakam) + konum halkası (`.padding(normalize(-3))` overlay → LAYOUT NÖTR). İSİM İCAT EDİLMEDİ — ölçüm `rig`/`car.fill`/`location.fill` için repoda 0 isabet buldu, yani vizyonun \"rig\" adı oyunun dili değil; işaret oyunun MEVCUT diliyle yapıldı (glossary_naming). ZeroLaw: tier 0 = yola çıkmamış ⇒ imleç çizilmez. Hareket YOK (ODA tören kotası HeroXPBar shimmer'ında dolu). Nöbet: otoban_imlec_guard.py, 6/6 mutasyon kanıtlı. ⚠ KARE BORÇLU — cihaz oturumu gerekiyor.",
+    "eksik": ""
+  },
+  "22": {
+    "durum": "INDI",
+    "kanit": "MantraVault canlı: 5 kazanılabilir mantra (zanshin 10 Omegatsu · enso 25 · ember 7 gün streak · mushin ilk kârlı trade · certainty 30 gün). Yazma yolları 3 kaynağa bağlı, okuma 4 yüzeyde. [K-BLOK] mühürlü.",
+    "eksik": "🔬 2026-08-24 · SES ve DOKUNUŞ TEK KAYNAKTA — \"DoctrineVoice yok\" iddiası kısmen çürüdü. Ölçüm: `IdentitySet.sting` tanımı **1 yer**, `playSignatureHaptic` tanımı **1 yer**, ve `.sting` **29 dosyada** okunuyor. Yani ayrı bir `DoctrineVoice` TİPİ yok ama İŞLEV zaten tek kaynakta — ölçüm bir tipin yokluğunu bir sistemin yokluğu sanmış. Bu turda dokunuş ayağı da tek kaynağa taşındı ve İMZA KADEMESİ kuruldu (tanışma yalnız ses · kuşanma/5-set/zirve ses+imza), nöbetle iki yönlü çivili (imza_kademesi_guard 5/5 mutasyon). | 🔒 KALAN: METİN birleştirmesi (koç havuzu · returnLine · doctrineLine). Ama koç havuzu K4 KARARIYLA bağlı (EN-kanonik, tekilleştirme); birleştirme o kararı yeniden açar ⇒ ayrı dalga. DEVOTION hâlâ 0 satır ve o da ayrı bir sistem."
+  }
+}

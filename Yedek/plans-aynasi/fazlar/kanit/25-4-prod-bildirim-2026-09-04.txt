@@ -1,0 +1,29 @@
+F25.4 — İLK GERÇEK "🏆" BİLDİRİMİ YENİ ŞABLONLA ÇIKTI (prod, SALT-OKUR, ölçüm 2026-09-04T01:29:08Z; `node -e` ile, prod'a dosya yazılmadı, satır güncellenmedi)
+
+Zamanlama: şablon yazımı 2026-09-03T21:48:41Z (bkz. 25-4-prod-sablon-2026-09-04.txt) → ödül cron'u 00:05Z (scheduler.ts '5 0 * * *') → teslim 00:05:00.219Z. "Ertesi gece" geçti, kanıt okundu.
+Vakum: NotificationDelivery toplam 444 · LeaderboardRewardDistribution toplam 188 (25-2 ölçümünde 179) — sorgu sağlam.
+
+--- TESLİM (createdAt ≥ şablon yazımı, title ∋ 🏆) — 1 satır ---
+  2026-09-04T00:05:00.219Z · en-US · SENT · userId IaQOll…
+  title : "🏆 DAILY · RANK 1"
+  body  : "#1-1 · APS_MASTER is in your inventory."
+  deepLink: null
+
+--- BU GECENİN DAĞITIMI (processedAt ≥ 2026-09-03T23:00Z) ---
+  lfa        DAILY 09-03 → SKIPPED_NO_DATA (leaderboard_empty, rewarded 0)      [00:00:00.165Z, LFA worker]
+  minerift   DAILY 09-03 → SKIPPED_NO_DATA (leaderboard_empty)                  [00:05:00.133Z]
+  fightarena DAILY 09-03 → SKIPPED_NO_DATA (leaderboard_empty)                  [00:05:00.158Z]
+  mergefall  DAILY 09-03 → SKIPPED_NO_DATA (leaderboard_empty)                  [00:05:00.175Z]
+  market     DAILY 09-03 → COMPLETED (totalUsers 1 · distributedCount 1 · failed 0)  [00:05:00.190Z]  ← bildirimin kaynağı
+
+HÜKÜM (25.4): mekanizma CANLI — kademe (#1-1) ve ödül gövdede, oyuncu artık "bir ödül" değil neyi kazandığını okuyor. Ama İNMİŞ değil, iki kusur görünür:
+  (a) ödül HAM KOD "APS_MASTER" — 25.14'ün kapsamı önizleme DEĞİL, bildirim yolunu da içeriyor (aynı `odulOzeti`).
+  (b) deepLink null — şablon satırına /inventory yazıldı, teslim VARYANT satırının deepLink'ini okuyor (template.service.ts `deepLink: variant.deepLink`); varyant sütunu boş ⇒ şablon-seviyesi değer hiç ulaşmıyor. → yeni alt-faz 25.15 (kod: varyant boşsa şablon varsayılanına düş; prod yazımı yok).
+  25.4 İNMİŞ olur: 25.14 + 25.15 canlıya inince bir sonraki gerçek bildirim ad + /inventory taşıyınca.
+
+--- 25.12 (lfa DAILY 08-28 / 08-29, COMPLETED) ---
+  meta yalnız {"rewarded":0,"failedUserIds":[]} — kim sıralandı, kaç kişi elendi YOK. Redis günlük anahtarı üzerine yazıldı.
+  ⇒ GEÇMİŞ ÖLÇÜLEMEZ (hipotez bot/misafir/dışlanan; kanıt yok, hüküm yazılmaz). İleriye dönük: LFA worker meta'sına totalUsers/excluded eklenir (market yolunda var).
+
+Yan gözlem: lfa DAILY 09-03 boş = o UTC gününde sıralanan LFA koşusu yok (anti-cheat temizliği 08-31; bayrak değil, koşu yok). 6 asılı IN_PROGRESS (08-31 00:05) hâlâ duruyor → 25.11.
+Ham çıktı: $CLAUDE_JOB_DIR/tmp/25-4-olcum.json (oturum geçici alanı).

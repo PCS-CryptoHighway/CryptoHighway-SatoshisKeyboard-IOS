@@ -1,0 +1,231 @@
+[
+ {
+  "tier": "now",
+  "impact": "transformative",
+  "baslik": "Doctrine Investiture — the arena bows when you walk in",
+  "ne": "On entering LFA Play (and, scaled softer, the Activity home) wearing a doctrine, the world performs a one-shot investiture instead of a plain fade-up: the accent blooms from center outward, the signature motif (ensō / storm bolts / forge heat) sweeps into place, worn.sting fires once, and your earned title (STILL HAND / STORMBORN / UNBROKEN) flashes across the arena then settles into a quiet engraved stamp. A rookie enters a neutral room; a master's dojo ignites to greet him — every visit.",
+  "nasil": "Generalize the Bushidō-only dojoRitual block at LFAPlayView.swift:361-375 into an all-doctrine world-ignition using IdentitySet.sting/.title/.accent; add an investiture one-shot @State to FocusChamberEnvironment mirroring the existing flash pattern (lines 49,75-76) triggered from onAppear. Reuse the plusLighter bloom in world() (flash>0.01 branch). For Activity, fire the same beat via ActivityView's IdentityHailStrip session gate (hailedThisSession) + a RadialGradient bloom at the ZStack top. Respect onDisappear Transaction snap and the omegatsuResult exclusion gate that already wraps the ritual.",
+  "bolge": [
+   "LFA Core",
+   "Activity / Home"
+  ]
+ },
+ {
+  "tier": "now",
+  "impact": "transformative",
+  "baslik": "Unquarantine the Living World — one breathing engine, driven by earned stature",
+  "ne": "Break FocusChamberEnvironment out of LFA. (a) Give DoctrineAtmosphere ONE affordable life-signal — a slow TimelineView-derived accent breath, gated by a `living: Bool` param (ON for hero screens, OFF for data-dense terminals). (b) Mount FocusChamberEnvironment as the Activity home backdrop with a `homePhase` computed from earned stature (streak tier + 5/5 loadout + paragon) so a paragon walks into a world already breathing at ultimate energy while a novice gets a calm one. Mastery makes your own world louder, on-screen, every visit.",
+  "nasil": "DoctrineAtmosphere.swift's top RadialGradient accent layer gets an optional TimelineView breath deriving opacity from timeline.date (sin of elapsed) — NOT @State→repeatForever — structurally sidestepping both the onDisappear-cleanup trap and the root AttributeGraph freeze the codebase already hit; allowsHitTesting(false) already set. ActivityView.swift:31 already mounts FocusChamberEnvironment(worn:); add a computed ChamberPhase from signalVM.signalProgress.currentStreak, CharacterHeroCard ownedCount==5, and lfaVM.badgeSlot(forSlot:1).paragon. Its intensity→energy scaling and onDisappear cleanup already exist — pure input wiring, zero new rendering. LFA-Play combo path untouched.",
+  "bolge": [
+   "Identity / Doctrine system",
+   "Activity / Home",
+   "Chrome / Navigation",
+   "Terminal + Pro"
+  ]
+ },
+ {
+  "tier": "now",
+  "impact": "transformative",
+  "baslik": "Boss-Phase Time Dilation — Omegatsu becomes a world event, not a strip",
+  "ne": "During the real 3.7s boss window (isOmegatsuActive), the world visibly DILATES: vignette closes in hard, convergence rings pull to center with urgency, accent saturates to peak, ambient motes streak inward, and the numeral takes a danger pulse. Today isOmegatsuActive and canOmegatsu both resolve to the identical ChamberPhase.omegatsu, so the do-or-die fight looks exactly like standing at the trigger — the single most dramatic window in the game is under-staged.",
+  "nasil": "Split the phase in LFAPlayView.swift:1073: drive a distinct bossActive bool from lfaStore.isOmegatsuActive above ChamberPhase.omegatsu.level, boosting vignette darkness, convergence ring opacity/pull, and accent saturation in FocusChamberEnvironment.world() steps 5-6. Purely reactive to existing @Published state — no new gesture, tap-zone untouched. The omegatsuPhaseStrip TimelineView (already paused unless isOmegatsuActive, line 623) and omegatsuStartedAt are the timing source. Keep it coarse (phase-driven), not per-tap.",
+  "bolge": [
+   "LFA Core"
+  ]
+ },
+ {
+  "tier": "now",
+  "impact": "transformative",
+  "baslik": "Fix the Celebration Hierarchy — deed over dice, wins equal to losses",
+  "ne": "Repair the inverted celebration ladder in three moves. (a) A MUGETSU-tier performance chain (score≥100) fires a doctrine-colored beam + accent flash EARNED BY SKILL, independent of whether the dice gave a rare drop. (b) A big profitable close carries the doctrine accent and blooms the world once — liquidation is already cinematic (1.8s, triple haptic), wins must weigh the same. (c) Crossing a streak milestone (7/30/100/316/640/1000) and beating an all-time-high net-worth route through the full AchievementCelebrationHost (isMilestone burst rays, worn.sting, longer dwell) instead of a 0.25s pulse.",
+  "nasil": "In LFAOmegatsuResultHost add a score-tier branch alongside playTierCelebration: when chainTitleBand(scoreFinal) returns MUGETSU, call triggerTierFlash (already built) in worn IdentitySet.accent + a vertical beam behind the halo Circle. In PnLCelebrationOverlay set the profit accent to IdentitySet(worn)?.accent ?? .brandCyan and bloom DoctrineAtmosphere once via a shared one-shot atmospherePulse (FocusChamber.flash pattern). StreakHubView already computes crossed in .onChange(of:currentStreak) — post .achievementUnlocked(isMilestone:true, categoryColor: worn?.accent). All gated through CelebrationExclusion / omegatsuResult.",
+  "bolge": [
+   "Celebrations / reward moments",
+   "LFA Core",
+   "Onboarding + progression"
+  ]
+ },
+ {
+  "tier": "now",
+  "impact": "high",
+  "baslik": "The Living Numeral — wire the dead metallic ladder and forge it at the top",
+  "ne": "The combo number is the screen's hero but only changes flat color. Wire its own authored metallic gradient ladder (ComboTier.fillGradient — cyan→amber→fury→red→magenta→violet→gold→white-hot) into the glyph so at MASSIVE+ it becomes a forged metal object; add a one-shot metallic sheen sweep on tier-crossing at GODLIKE+, and a pooled ambient spark or two at ABSOLUTE. The number stops being a readout and becomes an artifact you forged.",
+  "nasil": "In LFAPlayView.comboDisplay swap the flat .foregroundStyle(tier.glow) at line 708 for tier.fillGradient (AnyShapeStyle already returns a LinearGradient). Port the ultimateSheen/omegatsuSheen LinearGradient+plusLighter sweep (~lines 842-851) onto the glyph, fired from the existing handleComboTierChange crossing hook. Optional ABSOLUTE sparks via DamageBurstEmitter.spawn pool discipline. All GPU-compositor one-shot, no repeatForever, 120Hz safe.",
+  "bolge": [
+   "LFA Core"
+  ]
+ },
+ {
+  "tier": "now",
+  "impact": "high",
+  "baslik": "Rolling Money + Live Pulse — every value moves, the market breathes",
+  "ne": "No money value ever hard-cuts: Gold, rPNL, Core, position value, pack price each digit-roll on change — down+green on a gain, up+red on a loss, so direction is felt before it's read. A small 'LIVE' dot pulses next to the BTC/ETH/SOL feed and each incoming tick does a 120ms green/red micro-flash, so the screen breathes with the market even when idle.",
+  "nasil": "iOS 17 gives the roll nearly free: apply .contentTransition(.numericText(value:)) to every money Text (Activity balance, rPNL, Merchant Zone prices in TerminalMerchantsCard which already uses it, LFA drops) wrapped in withAnimation, direction auto-aligned to delta, flash bound to RDL green/red tokens. The live ticker already receives ticks via WebSocketProvider — add a pulsing LIVE indicator to the price header and a per-tick flash off the last-value diff. Single opacity/color animation, no layout, onDisappear cleanup — ProMotion-safe.",
+  "bolge": [
+   "Activity / Home",
+   "Terminal + Pro"
+  ]
+ },
+ {
+  "tier": "now",
+  "impact": "high",
+  "baslik": "The Earned Nameplate — your title rides every screen, and greets you at idle",
+  "ne": "Take STILL HAND / STORMBORN / UNBROKEN out of the buried 8pt chip and make it a doctrine-accented NAMEPLATE beside your name everywhere it appears: the compact header, the Order Vanguard/Feed rows, leaderboard, profile, and the persistent top chrome ('ACTIVITY · STILL HAND · P.12'). At combo 0 the LFA Play screen shows a standing plate — worn title, chain count, streak — so a returning master sees his own name engraved in his dojo before he taps, instead of a bare 'TAP TO START.'",
+  "nasil": "New IdentityTitleNameplate view reading IdentitySet.isComplete(in:)+.title+.accent (data path proven in IdentityShowcaseCard + IdentityLinesRail; InstantComboView.wornTitleEarned already does exactly this on the Activity card). Inject into HeaderView.compactBody, TopNavigatorBar.PageTitleView:233-278 (append descriptor, keep the cyan capsule per structural-chrome rule), OrderHubView vanguard/feed rows, and LeaderBoard rows. For LFA, add an idle-only plate gated on lfaStore.rawCombo==&quot;0&quot; reading signalVM chain/streak. brandGold ONLY for the earned title chip. Fully static, leaf-isolated, no tap-zone contact.",
+  "bolge": [
+   "Identity / Doctrine system",
+   "Chrome / Navigation",
+   "Activity / Home",
+   "LFA Core"
+  ]
+ },
+ {
+  "tier": "next",
+  "impact": "transformative",
+  "baslik": "Doctrine Signature Strike & Finisher — the same weapon across fill, cash-out, and peak",
+  "ne": "Extract the doctrine motif shapes into ONE shared DoctrineStrike/DoctrineFinisherFX view and fire it at every commit and peak. The trade FILL wears your doctrine on BOTH surfaces — a Tempest fill cracks like lightning, a Tetsu fill lands like an anvil, sealed with worn.sting (Terminal gets its first real screen-level payoff, which it completely lacks today). At the .massive cash-out it escalates into a full finisher: drum + doctrine slash sweep + accent count-up + your earned title. On a MUGETSU chain it draws your doctrine's signature stroke across the whole screen.",
+  "nasil": "Extract vesicaBlade/boltBlade/impactStar + LightningBolt/SlashBlade from LFASlashFX.swift into a shared DoctrineStrike view. Refactor MarketAttackOverlay to read IdentitySet(identityAmbienceLine) and swap the leverage-RGB calculateRGB tint for worn.accent + worn.sting (keep NX text Pro-only); Terminal posts a .tradeExecuted notification from TerminalActionPanel.onTradeSuccess and mounts the overlay in NewTerminalView.rootLayout. In PnLCelebrationOverlay add a .massive branch rendering the sweep + set.title when IdentitySet.isComplete(userVM.userItems) (both already in SetCompletionHost). Fire the MUGETSU sweep from LFAOmegatsuResultHost.startTryAgainAnimations (already gated on scoreFinal>=100). One-shot, onDisappear snap.",
+  "bolge": [
+   "Terminal + Pro",
+   "Celebrations / reward moments"
+  ]
+ },
+ {
+  "tier": "next",
+  "impact": "transformative",
+  "baslik": "Prestige Frame — a portrait border and VIP dais that climb with rank",
+  "ne": "Replace the one fixed 2.5px avatar stroke with a tiered frame that visibly ascends: a hairline for unsworn, the doctrine ring for sworn, an ornate double-ring + four corner gems that draw in on entry at 5/5, and a paragon crest numeral seated on the ring when paragon>0. The same material-tier language upgrades the VIP hub (avatar on a living convergence-ring dais, lifetime points counting up, lifetime rank 'carved in stone' while active perks glow live) and rides the top chrome as a small gilded status frame. The portrait stops being a picture and becomes a throne.",
+  "nasil": "CharacterHeroCard.swift avatar (128-155) + startEntry(): layer frame tiers keyed off ownedCount, worn.accent, and lfaVM.badgeSlot(forSlot:1).paragon/setComplete/frameColor (LFAEquipmentSection already fetches these). Reuse FrameMogCornerGem for gems and the avatarIn spring for the one-shot draw-in. VIP: elevate VIPStatusView.hero()'s existing TierFrameView(size:.hero)+StarfieldBackdrop+heroBloom with a static convergence() dais and .contentTransition(.numericText()) on lifetimePoints; post .achievementUnlocked(isMilestone:true) on threshold crossings. brandGold used only as the paragon/Grandmaster crest color.",
+  "bolge": [
+   "Activity / Home",
+   "Monetization surfaces"
+  ]
+ },
+ {
+  "tier": "next",
+  "impact": "transformative",
+  "baslik": "Session Ascension Heat — every win escalates the next celebration",
+  "ne": "A session-scoped 'ascension heat' counts consecutive wins (chains, profitable closes, drops) in a rolling window and visibly ESCALATES each subsequent celebration: a '×3 ASCENDING → ×5 UNCHAINED → ×8 UNSTOPPABLE' eyebrow above the header, a hotter tier-flash peak, per-tap SFX/haptic/ambience climbing a crescendo toward the resolve, and the living world held one notch brighter while heat is live. It cools silently after inactivity. Your 1st chain of the session and your 12th-in-a-row become unmistakably different screens.",
+  "nasil": "New SessionHeatTracker singleton mirroring the MantraVault/CelebrationExclusion imperative-read pattern (main-actor, zero observation). Register chain wins in LFAOmegatsuResultHost.onChange, profitable closes in PnLCelebrationHost, drops in completeDismiss. LFAOmegatsuResultHost reads heat to render a heat eyebrow (reuse the '◇ MILESTONE ◇' styling) and scale triggerTierFlash; FocusChamberEnvironment adds a small constant to intensity/flash while heat>threshold. Drive SFXManager.PlayerPool's existing scale param off the streak/combo state. No tap-zone gesture, no LFA mechanic change — purely visual/audio scaling of existing hosts.",
+  "bolge": [
+   "Celebrations / reward moments"
+  ]
+ },
+ {
+  "tier": "next",
+  "impact": "transformative",
+  "baslik": "Purchase Ascension — a full-screen coronation on every real purchase",
+  "ne": "Replace the flat 2.2s checkmark with a window-level, intensity-scaled cinematic: the screen dims, a pillar of the tier color erupts from center, a 16-ray burst blooms behind an assembling tier crown, the worn doctrine drum lands on the beat, and the granted items streak in as ItemIcon comets that settle into a loadout row. Basic = a bright spark; Ultimate/Founder = a supernova with heavier haptic and longer dwell. The receipt becomes a coronation, and the violence scales with the size of the commitment.",
+  "nasil": "New PurchaseAscensionHost mounted in MainTabView beside PnLCelebrationHost / AchievementCelebrationHost, listening on a new .purchaseAscension notification fired from the existing success paths (PurchaseScreen.SubscriptionsContent.purchase(), PacksContent, GoldContent buyItem, FounderOfferViewModel.buy() — they already post .gameActionPerformed). Reuse AchievementCelebrationOverlay's burstProgress 16-ray one-shot + FocusChamber.flash RadialGradient(.plusLighter) pillar + TierFrameView crown + ItemIcon comets + IdentitySet.sting drum. One-shot only, no repeatForever.",
+  "bolge": [
+   "Monetization surfaces"
+  ]
+ },
+ {
+  "tier": "next",
+  "impact": "transformative",
+  "baslik": "Path Mastery — a visible earned rank that levels up the whole world",
+  "ne": "Give each doctrine a Path Mastery rank (Novice → Adept → Master → Grandmaster of the Still Hand) derived deterministically from signals that already exist (relics owned + Omegatsu chains logged while worn + set completion + Order crests) — zero new gameplay, a pure read. Shown as a roman-numeral seal on the dōjō, profile, and investiture, AND it drives the INTENSITY floor of the doctrine world app-wide, so the world you walk through visibly RICHENS as you master the path.",
+  "nasil": "New PathMastery util mirroring MantraVault's exact pattern (UserDefaults counters, imperative read, @MainActor, zero LFA tap-frequency touch — reuse registerOmegatsuCompletion's increment hook). Feed masteryLevel into DoctrineAtmosphere.intensity and FocusChamberEnvironment's energy floor (both take a 0–1 scalar). Surface the seal in IdentityShowcaseCard, DoctrineInvestitureHost.investitureCard, and OrderHubView's OrderHeroBanner. brandGold reserved for the Grandmaster seal.",
+  "bolge": [
+   "Identity / Doctrine system"
+  ]
+ },
+ {
+  "tier": "next",
+  "impact": "transformative",
+  "baslik": "Doctrine threads the chrome — tab rail, header, loading, empty states, coachmark",
+  "ne": "Kill the anonymous chrome that the player lives on every second. Revive the already-built NewCustomTabBar so the selected tab sits on a doctrine-colored 'seat' with a one-shot accent bloom under each switch; tint the tab-bar and header strip backgrounds with the existing DoctrineBarTint so the frame fuses into the doctrine world instead of banding; recolor ReaderLoadingView, EmptyListView, and CoachmarkOverlayView by worn accent so the loading pause, the empty list, and even the help spotlight all speak in your doctrine's voice.",
+  "nasil": "CustomTabBar.swift already has TabBarItem.triggerBloom(), wornAccent reading identityAmbienceLine, and a repeatForever-free bloom capsule — wire it as a bottom ZStack overlay over the native TabView in MainTabView (keep native underneath for badges/swipe/double-tap). DoctrineBarTint already exists in DoctrineAtmosphere.swift (reactive @AppStorage, built to fuse bars without banding) — mount behind the tab-bar area and HeaderView.compactBody strip. ReaderLoadingView.ReaderCanvas.drawReader/drawKeyboard already take colors as locals; pass IdentitySet(...).accent (Canvas-stateless: derive per-frame). EmptyListView (37 lines) + CoachmarkOverlayView swap brandCyan for worn?.accent. Falls back to neutral when unsworn — zero regression.",
+  "bolge": [
+   "Chrome / Navigation",
+   "Onboarding + progression"
+  ]
+ },
+ {
+  "tier": "next",
+  "impact": "high",
+  "baslik": "Living Position Cards — your open book becomes a battlefield you command",
+  "ne": "Give each PositionsCard a doctrine-accent edge-aura whose intensity tracks that position's live PnL%, a subtle heartbeat on the PnL figure, a border that IGNITES toward the accent as it crosses +50/+100/+200%, and a red pulse as mark price nears liquidation. A glowing +240% position reads as a trophy, not a table cell — the list becomes soldiers you lead, not bookkeeping.",
+  "nasil": "PositionsCard already computes pnlUsd, pnlPercent, isLoss, entryPrice, liquidationPrice. Derive a coarse heat bucket from pnlPercent driving a doctrine-accent .shadow + strokeBorder on the existing RoundedRectangle(hex 020E14) background; derive mark→liq proximity for a red breathe (single repeatForever gated on the near-liq bucket, onDisappear snap — coarse, not per-tick). Reuse the .contentTransition(.numericText()) already on the PnL text; milestone ignite reuses AchievementCelebrationOverlay's burst grammar. Accent from IdentitySet(identityAmbienceLine).",
+  "bolge": [
+   "Terminal + Pro"
+  ]
+ },
+ {
+  "tier": "next",
+  "impact": "high",
+  "baslik": "Trophy Slam + Set-Progress Bridge — make the drop feel OWNED and pull toward the set",
+  "ne": "When an Ancient/Primal drop dismisses, the ItemIcon SLAMS with weight, then a compact 'your arsenal grows' row shows the doctrine set progress it belongs to (●●●○○ 3/5 BUSHIDŌ, missing pips dimmed). If the drop completed a line, hand straight off to the existing SetCompletion / Investiture ceremony instead of a quiet fade — connecting the drop→set→title→investiture ladder that already exists but never chains in the player's gut.",
+  "nasil": "In ItemDropPopup.dismissNow add a one-shot slam keyframe on itemScale, then reuse IdentitySet.codes + userVM.userItems to compute owned pips and render a small progress row (reuse ItemIcon + tier dots). LFAOmegatsuResultHost.completeDismiss already posts .identityRevealCandidate on Primal/Ancient — extend it to detect a now-complete set so SetCompletionHost (already exclusion-gated) takes the peak. Respects brandGold canon (earned title only).",
+  "bolge": [
+   "Celebrations / reward moments"
+  ]
+ },
+ {
+  "tier": "next",
+  "impact": "high",
+  "baslik": "Foundations of Feel — hit-stop, trauma shake, anticipation, and one rarity language",
+  "ne": "Codify the ~400ms of weight once in the RDL feedback spec and reuse everywhere: a 50-90ms hit-stop freeze on the reward numeral at impact (particles keep flowing around the frozen glyph); a normalized trauma→shake² value with a documented vocabulary (small trade 0.15, Primal drop 0.9) so only huge wins rock the screen; an anticipation dip + spring-overshoot settle on every value reveal; and a canonical Rarity Triad token (tier → color + glow + sting pitch) applied to every ItemIcon, drop, and reveal so a legendary looks and sounds identical on a shelf or erupting from a drop.",
+  "nasil": "Wrap reward-numeral reveals in PnLCelebrationOverlay / LFAOmegatsuResultHost in a Transaction(disablesAnimations:true) snap-hold, freeze ~70ms scaled by magnitude. Add a ScreenTrauma ObservableObject applied to a single root container via GeometryEffect (NOT root overlayPreferenceValue/Anchor — that caused the device-freeze bug). Replace linear reveals in PurchaseSuccessBadge/DailyReturnGoldBurst/AchievementCelebrationOverlay with .spring(response:0.32,dampingFraction:0.62) + a 1-frame 0.96 pre-scale. Add a RarityToken set to the RDL color system and refactor ItemIcon's tier variants to read from it. All one-shot, 8.33ms budget, one transform.",
+  "bolge": []
+ },
+ {
+  "tier": "ambitious",
+  "impact": "transformative",
+  "baslik": "THE DŌJŌ — a full-screen identity throne room",
+  "ne": "Promote identity from a profile list-row into a dedicated character room. Your worn doctrine's flagship relic stands center-stage on an altar inside a LIVING backdrop, flanked by the three-relic collection arc (owned in tier-frame, missing as grayscale silhouettes), your earned title as a carved stone nameplate, your mastery seal, and earned mantras inscribed on the walls. Entering does a camera-style push-in: dim, settle into pose, doctrine sting stamps. The screen you WANT to return to — the 'this is ME' room.",
+  "nasil": "New DojoHomeView routed from IdentityShowcaseCard's hero-tap (currently router.pushInventory — repurpose). Reuse FocusChamberEnvironment OUTSIDE LFA as the living backdrop (phase .idle→.active, onDisappear cleanup handles repeatForever safely). Center relic via TierFrameView(size:.hero) + ItemIcon(gilded:) using heroItem/heroSet already computed in IdentityShowcaseCard. Title from IdentitySet.title, wall-inscriptions from MantraVault.earnedTexts(), arc from IdentitySet.codes + nextMissingCode() silhouettes (IdentityLinesRail pattern). Reuse IdentityShowcaseCard.startReveal() ritual grammar.",
+  "bolge": [
+   "Identity / Doctrine system"
+  ]
+ },
+ {
+  "tier": "ambitious",
+  "impact": "transformative",
+  "baslik": "The Heater — a living trading world that surges with your book",
+  "ne": "Kill the dead static background behind Terminal + Pro. The doctrine world BREATHES, and on Pro it SURGES the moment your open book crosses into profit: motes rise faster, the signature glow swells, a one-shot light-burst pops when you flip from red to green, and it cools on drawdown. You physically feel a run before you read the number. Terminal gets the breathing version plus a surge-burst on every fill — a massive upgrade from the current corpse.",
+  "nasil": "New TradingMomentumEnvironment cloned from the PROVEN FocusChamberEnvironment pattern (index-hash seeded Mote.seed, breath/drift repeatForever + onDisappear Transaction snap, coarse intensity + one-shot flash — NOT a per-frame Canvas that froze). Drive its phase from a COARSE bucket of realTimeVM.unrealizedPnl / positionsVM.openPositions.count (dormant→engaged→surging→euphoric) so it never re-renders per tick. Mount where DoctrineAtmosphere() sits in CryptoView.body and NewTerminalView.rootLayout; Terminal's surge fires off TerminalActionPanel's win closure. Reuses IdentitySet.accent + DoctrineAtmosphere.palette.",
+  "bolge": [
+   "Terminal + Pro"
+  ]
+ },
+ {
+  "tier": "ambitious",
+  "impact": "transformative",
+  "baslik": "The Oath — first-run and welcome end on a destiny reveal, not a bullet list",
+  "ne": "Rebuild Onboarding's finalPage into a slow three-world destiny reveal: the screen dims and the three doctrine worlds breathe past one at a time — BUSHIDO still-gold, TEMPEST storm-cyan, TETSU forge-orange — each flooding the frame with its accent and one-line creed, shown LOCKED with an 'Earn one' seal (no grant). On 'Get Started' the last world's accent sweeps edge-to-edge with its sting, and only THEN does the app open. Carry the same living-world taste into the post-auth WelcomeCarousel heart panel. The first thing the player feels is 'I am about to become someone.'",
+  "nasil": "Onboarding.swift finalPage → a reveal view driving DoctrineAtmosphere.palette(_:) per IdentitySet plus the real motif shapes from FocusChamberEnvironment (Bolt, trimmed ensō Circle, forge bottom-radial). Creed from IdentitySet.doctrineLine, tint from .accent, seal sting via SFXManager.playEnhanced(set.sting). WelcomeCarouselHost.heartPanel swaps the static Image(systemName:'scope') for a bounded FocusChamber-style motif (neutral accent, no worn yet). All one-shot with onDisappear Transaction snap, no grant, brandGold untouched.",
+  "bolge": [
+   "Onboarding + progression"
+  ]
+ },
+ {
+  "tier": "ambitious",
+  "impact": "transformative",
+  "baslik": "Signature Haptic Language — Core Haptics patterns as the app's physical voice",
+  "ne": "Move beyond fixed UIImpact thuds to authored CHHapticEngine patterns: a soft 'money landed' tick on Gold gain, a building ramp under the press-hold commit, a crisp double-thunk on a filled trade, a rising rumble + sharp transient synced to the Omegatsu audio peak, and a distinct tactile leitmotif per doctrine sting. A designed tactile phrase, not a single buzz — used with restraint so it never sprays on every tap.",
+  "nasil": "SFXManager today only wraps UIImpactFeedbackGenerator/UINotification. Add a CHHapticEngine layer and a HapticEvent.pattern(name) case; author curves for equipPrimal, the Omegatsu payoff, the commit ramp, and each identity sting, played time-synced with the existing .caf via playEnhanced(sound, haptic:). Centralize in SFXManager (already the single haptic source), pre-warm the engine like the generators, and honor the hapticEnabled toggle. Enforce restraint centrally, mirroring the celebration-clutter lesson.",
+  "bolge": []
+ },
+ {
+  "tier": "ambitious",
+  "impact": "high",
+  "baslik": "Highway Pass gets a real drive — your rig travels the otoban",
+  "ne": "The static two-lane claim grid becomes a journey: a persistent doctrine-accent 'rig' marker with a short motion-trail parks at your current tier. On tier-up it DRIVES forward to the next toll with a one-shot streak-blur, the toll marker flares open, and the worn sting hits; maxTier is a checkered-flag arrival. On appear the rail auto-scrolls to center the rig so you always see where you are on the road.",
+  "nasil": "HighwayPassView.otoban (LazyHStack of tier columns) — wrap in a ScrollViewReader and scrollTo(progress.tier) on appear; overlay a RigMarker at the current column whose .offset animates one-shot on progress.tier change. Reuse HeroXPBar's shimmer for the trail and tollMarker's existing reached/interchange styling for the flare. Accent = worn ?? brandGold; HighwayPassViewModel already posts tier-up celebrations so timing is available. One-shot only, onDisappear snap.",
+  "bolge": [
+   "Onboarding + progression"
+  ]
+ },
+ {
+  "tier": "ambitious",
+  "impact": "high",
+  "baslik": "The Sensei Speaks + Devotion — a living voice that acknowledges the loyal",
+  "ne": "Turn each doctrine from silent decor into a PRESENCE that speaks in its own character at the right moments — a curated, deterministic per-doctrine line-pool (NOT a chatbot): 'The still hand returns.' on entry, 'Well struck, Stormborn.' on a milestone, an acknowledgment on Order convergence and first daily trade. Pair it with Devotion — consecutive days a doctrine stays worn (switching never punished, per the free-swap canon) — which unlocks the deepest atmosphere tier, a devotion flame on the dōjō altar, and at a high threshold a rare gilded relic variant (earned, never sold). A main and a hopper feel visibly different.",
+  "nasil": "Extend MantraVault into a DoctrineVoice line-pool keyed by (IdentitySet, context: greet/milestone/victory/return), reusing MantraVault.unlock's delivery (showInAppToast + worn.sting + successPop) so it inherits the earned-language grammar. Deterministic index-hash-by-day pick — no cheap randomness. Wire triggers that already fire: OrderHeroBanner.entrance(), AchievementCelebrationOverlay isMilestone branch, PnLCelebrationOverlay first-win, LFAPlayView dojo-ritual gate. Devotion counter in the MantraVault/PathMastery UserDefaults family, read on first worn-doctrine resolve in LFAViewModel.syncWornDoctrine/equipItem; gilded variant via ItemIcon's existing gilded flag.",
+  "bolge": [
+   "Identity / Doctrine system"
+  ]
+ }
+]

@@ -1,0 +1,201 @@
+═══════════════════════════════════════════════════════════════════════════
+23.1 · ANDROID PARK KAYDI — HAM ÖLÇÜM · 2026-09-09
+Faz F23 (ANDROID · 🔒 KUŞAK 3) · tek kalem · hüküm: PARK-READER
+═══════════════════════════════════════════════════════════════════════════
+
+§0 · DÜRÜST CEVAP ÖNCE
+  F23'te bugün yapılabilecek KOD kalemi YOKTUR. Fazın tamamı HUKUM T9 ile
+  mühürlü, kapı karşılığı YASAK-13 (sıra gelmeden Android işine girmek) +
+  YASAK-14 (Android uğruna sunucu/iOS davranışını değiştirmek). Bu fazda kod
+  yazmak yasağın KENDİSİDİR. Yapılabilecek TEK gerçek iş HÜKMÜN kendisiydi
+  (emsal: indeks:18.6, aynı motor, aynı hafta) — ve bir park kaydı bir
+  İDDİA olduğu için yanına NÖBET yazıldı.
+
+───────────────────────────────────────────────────────────────────────────
+§A · FAZ KARNESİ — ÖNCE / SONRA (aynı komut)
+  $ python3 tools/plan/sirada.py --karne
+  ÖNCE : 27 faz · 608 kalem · 480 kapalı (%79) · %100 olan: 12
+         ⬜ SIFIRDA: F09 F14 F23
+  SONRA: 27 faz · 608 kalem · 481 kapalı (%79) · %100 olan: 13
+         ⬜ SIFIRDA: F09 F14
+  ⇒ F23 = 1/1 (%100). Sahte "YAPILDI"ya GEREK KALMADAN sıfırdan çıktı:
+    `faz_karnesi` ACIK olmayan her kaydı kapalı sayar, `PARK-*` seçilmez
+    (T20 — motor DURMAZ, GEÇER).
+  Park kuyruğu (aynı çıktı): PARK-ARAC 199 · PARK-PROD 4 · PARK-READER 201.
+
+───────────────────────────────────────────────────────────────────────────
+§B · KALEM VE MÜHÜR (değişiklikten ÖNCEKİ hâl)
+  DEFTER  is-defteri.jsonl → {"id":"indeks:23.1", "durum":"ACIK",
+          "gerekce":null, "metin":"park kaydı (76 bulgu · 719 dosya · T9
+          mührü)"}  ⇒ faz "yapılmadı" diye değil "hükmü yazılmadı" diye
+          sıfırda görünüyordu.
+  İNDEKS  fazlar/00-INDEKS.md#23.1 → durum sütunu "ÖLÇÜLMEDİ", kanıt boş.
+  MÜHÜR   HUKUM-DEFTERI.md T9 · YASAK-13 · YASAK-14 · T20.
+
+───────────────────────────────────────────────────────────────────────────
+§C · KAYDIN GÖVDESİ DİSKTE (Y3) — belge = kaydın kendisi
+  15090 B  ~/.claude/plans/play-listeleme-uyum-paketi.md          (2026-08-29)
+  72855 B  ~/Documents/CryptoHighwayRaporlari/2026-08-27/
+           02-android-bug-ux-analizi.md
+  ⇒ Kalem BAYAT: iş (belgeleme) yapılmış, hüküm yazılmamıştı.
+
+§C2 · KAYNAK DONUK MU (Y1/Y2) — park kaydının kendi sayıları
+  $ git -C ~/Documents/CryptoH1/CryptoHighwayRN log -1
+      7314db02be88665ad8b10156ec7fb3a8360ae646   2026-04-03T19:57:51+03:00
+  $ find CryptoHighwayRN/src -name '*.ts' -o -name '*.tsx' | wc -l
+      719          ⇒ raporun "719 dosya" iddiası BUGÜN de tutuyor.
+
+  🔴 AMA "DEPO DONMUŞ" YARI DOĞRU — commit'e bakınca doğru, DİSKE bakınca değil:
+  $ git -C …/CryptoHighwayRN status --porcelain -- src | wc -l
+      37   (32 izlenen M/D + 5 izlenmeyen)
+      · 7 × src/components/LFA/*.tsx          · src/store/LFA/* (2 silinmiş)
+      · src/providers/WebSocketProvider/*     · src/hook/LFA/*
+      · src/screens/{LFAScreen,LFAMiniScreen,LFALaserScreen,Terminal…}
+      · ?? SignalApplyScreen/ · ?? StoreSection/ · ?? OmegatsuResultModal.tsx
+  Bu MİRAS kirdir (bu oturumun işi değil) ve AFFEDİLMEDİ, DONDURULDU:
+  taban dosyasına küme olarak yazıldı; küme BÜYÜRSE nöbet kırmızı yanar.
+  ⇒ İş ya commit'e ya diske düşer; iki kapı da kapalı olmadan "donmuş" denemez.
+
+───────────────────────────────────────────────────────────────────────────
+§D · RAPORUN İTİRAF ETTİĞİ KAPSAM BOŞLUĞU — SAYIYA ÇEVRİLDİ
+  Rapor "bu alanlar incelenmedi, ek bulgu BEKLENMELİDİR" diyor; sayısı yoktu.
+  $ find src/screens/TerminalProScreen        → 15
+  $ find src/screens/Admin/RewardCampaigns    →  2
+  $ find src/services/favorite                →  2
+                                       TOPLAM  19 / 719 = %2,64 hiç incelenmemiş
+
+  ⚠ DÜZELTME (ham sayı yanılttı): devraldığım ölçüm `services/favorite`
+    için 3 diyordu ⇒ "20/719 = %2,8". Kendim saydım: dizinde tam 2 dosya var
+    (`favorite.service.ts` 1382 B · `favorite.types.ts` 101 B). İddiayı
+    TEKRARLAMADAN önce saymak farkı yakaladı; hüküm ve indeks satırı
+    düzeltildi.
+
+───────────────────────────────────────────────────────────────────────────
+§E · F23 CANLI KUSUR TAŞIMIYOR — hepsi ADLANDIRILMIŞ ve DEVREDİLMİŞ (Y5)
+  indeks:18.12  PARK-ARAC  ANDROID KAYIT YOLU %100 KIRIK — RN `POST /users`e
+                `birthDate` göndermiyor ⇒ 400. Prod: 108 hesabın 107'si iOS
+                + 1 SERVER botu ⇒ Android'den bugüne TEK hesap doğmamış;
+                istemci 2026-09-06'da 32 kez denedi. Bugün oyuncu kaybı SIFIR
+                (Android dağıtımı yok). 🔴 Sunucu HAKLI, zayıflatılmaz:
+                birthDate 17+ yaş kapısıdır (Apple/uyum), bir bug değil.
+                Eksik olan RN'de yaş alanı ⇒ Kuşak 3'ün İLK kalemi.
+  indeks:18.6   PARK-READER  Play Data Safety — Play Console FORMU, kod değil
+                ⇒ READER-EL (yetki testi 1. soru EVET).
+  indeks:18.16  YAPILDI (BAYAT çıkmıştı) — RN `useSubscriptionController.ts`
+                Play abonelik yönetimini AÇIYOR ve çağrılıyor.
+  Play listelemesindeki CANLI uyum ihlalleri ("Experience leveraged trading" ·
+  "Learn crypto trading with a real-time, risk-free simulator" · derecelendirme
+  "Everyone" ↔ ürün 17+) Kuşak-0 [0.5] konsol kalemidir ve Play Data Safety
+  formunun ARKASINDA kilitli (form olmadan commit 400 ile reddediliyor)
+  ⇒ KOD TARAFINDAN KAPATILAMAZ.
+
+───────────────────────────────────────────────────────────────────────────
+§F · NÖBET — bir park bir İDDİADIR, iddialar sessizce çürür
+  tools/plan/android_park_kapisi.py  +  tools/plan/android_park_tabani.json
+  (CryptoHighwayServer deposu · plan katmanı · DEPO KODUNA DOKUNULMADI)
+
+  Y1 MÜHÜR (T9·YASAK-13)   RN HEAD tabandaki commit + `src` kirli küme tabanı
+                           AŞMAZ (iş ya commit'e ya diske düşer)
+  Y2 GÖVDE (İDDİA DOĞR.)   `src` altındaki .ts/.tsx = 719
+  Y3 BELGE                 iki belge diskte ve tabandaki boyutun altında değil
+  Y4 HÜKÜM DÜRÜSTLÜĞÜ      23.1 `PARK-*` + gerekçesi dolu; `YAPILDI`/`KAPANDI`
+                           YASAK (sahte kapanış defteri de karneyi de kirletir)
+  Y5 DEVİR ADRESİ          18.12 + 18.6 ayakta, `PARK-*`, gerekçeli
+  Y6 VAKUM                 RN kökü/defter/indeks okunamadıysa YEŞİL YANMAZ
+
+  KAPI ÖNCE (hüküm yazılmadan) — DOĞRU BOŞLUĞU ISIRDI:
+    🔴 ANDROID PARK MÜHRÜ KIRIK — 2 ihlal
+      ✕ Y4 HÜKÜM YAZILMAMIŞ: `indeks:23.1` durumu `ACIK` — `PARK-*` bekleniyor
+      ✕ Y4 GEREKÇESİZ HÜKÜM: gerekçe ne defterde ne indeks satırında yazılı
+    çıkış 1
+  KAPI SONRA:
+    ✅ ANDROID PARK MÜHRÜ SAĞLAM — F23 `indeks:23.1` dürüst park (T9·YASAK-13/14)
+       · RN kirli küme: 37 (taban 37)
+       · RN src dosya: 719 = taban
+       · belge play-listeleme-uyum-paketi.md: 15090 B ≥ 15090
+       · belge 02-android-bug-ux-analizi.md: 72855 B ≥ 72855
+       · 23.1 hükmü: PARK-READER (gerekçe defter)
+       · devir indeks:18.12: PARK-ARAC (gerekçe indeks)
+       · devir indeks:18.6: PARK-READER (gerekçe defter)
+    çıkış 0 · süre 0,6 sn (HIZLI listesine uygun)
+
+  KOŞUCU — kapı sessizce dışarıda kalamaz:
+    $ bash tools/plan/kapilar.sh --kapsam-sinavi
+      🔴 KAPSAM: tools/plan/android_park_kapisi.py hiçbir listede YOK
+      (kayıttan ÖNCE — mekanizma kanıtlandı, sonra HIZLI listesine eklendi)
+    ÖNCE : == SUNUCU PLAN KAPILARI (16 kapı) → ✅ 16 KAPI, KIRMIZI YOK
+    SONRA: == SUNUCU PLAN KAPILARI (17 kapı) → ✅ 17 KAPI, KIRMIZI YOK
+
+───────────────────────────────────────────────────────────────────────────
+§G · MUTASYON KARNESİ — 9 mutasyon + KONTROL (hepsi KENDİ yasasını kırdı)
+  Koşucu: tools/plan/android_park_mutasyon.py · mutasyonlar YALNIZ KOPYA üstünde
+  (`PLANS_DIR`/`RN_KOK`/`ANDROID_PARK_TABANI`); geri alınacak bir şey
+  BIRAKILMAZ — `finally` öldürülen süreçte koşmaz. Orijinallerin sha256'sı
+  ÖNCE ve SONRA basılır ve AYNI çıktı.
+
+  ✅ KONTROL mutasyonsuz .................................. çıkış 0 (bek. 0) YEŞİL
+  ✅ MB1 23.1 PARK-READER → YAPILDI ....... Y4 SAHTE KAPANIŞ  çıkış 1 (bek. 1)
+  ✅ MB2 indeks:18.12 defterden silindi ... Y5 DEVİR DÜŞTÜ    çıkış 1 (bek. 1)
+  ✅ MB3 taban rn_src_dosya 719 → 720 ..... Y2 GÖVDE SAPTI    çıkış 1 (bek. 1)
+  ✅ MB4 taban rn_head başka commit ....... Y1 MÜHÜR KIRIK    çıkış 1 (bek. 1)
+  ✅ MB5 tabandan 1 kirli kayıt çıkarıldı . Y1 ÇALIŞMA AĞACI  çıkış 1 (bek. 1)
+  ✅ MB6 belge silinmiş gibi .............. Y3 BELGE YOK      çıkış 1 (bek. 1)
+  ✅ MB7 belge tabandan küçük ............. Y3 BELGE BOŞALDI  çıkış 1 (bek. 1)
+  ✅ MB8 gerekçe HER İKİ kaynaktan silindi  Y4 GEREKÇESİZ     çıkış 1 (bek. 1)
+  ✅ MB9 RN kökü YOK ...................... Y6 VAKUM          çıkış 2 (bek. 2)
+
+  🔴 MB8 İLK HÂLİNDE YEŞİL KALDI — ve sebebi yazıldı:
+     Yalnız defterdeki `gerekce` boşaltılmıştı; kapı YİNE yeşil yandı çünkü
+     Y4'ün gerekçe yasası bir AYRIKTIR (defter YA DA indeks satırının
+     parantezi) ve gerekçe indekste yaşıyordu. Yani KURAL İKİ YERDEYDİ
+     ([[feedback_mutasyon_yesil_kalirsa]]). Düzeltilen KURAL değil MUTASYON
+     oldu: mutasyon iki kaynağı da susturunca kapı ısırdı. Yasayı mutasyona
+     uydurmak, kapıyı süse çevirirdi.
+
+  ORİJİNAL DOSYALAR (sha256/16) ÖNCE = SONRA:
+     bc3c64460159d308 is-defteri.jsonl · 281ae27dcfd13919 defter-hukumleri.jsonl
+     e6f489b9c4d26ff6 00-INDEKS.md · 929e6f5bb521592d android_park_tabani.json
+     1271acb966939c03 android_park_kapisi.py
+  (Bu değerler mutasyon turunun anındaki hâldir; sonraki §D düzeltmesi
+   defteri/indeksi bilerek değiştirdi ve kapı yeniden yeşil ölçüldü.)
+
+───────────────────────────────────────────────────────────────────────────
+§H · DOKUNULMAYANLAR (açıkça)
+  · CryptoHighwayRN/**        — YASAK-13 · tek satır bile değiştirilmedi
+                                (git status ÖNCE 37, SONRA 37 · aynı küme)
+  · sunucu src/** ve iOS      — YASAK-14 · 17+ `birthDate` kapısı ELLENMEDİ
+  · Google Play Console       — READER-EL
+  · Başka ajanların işi       — M src/features/marketplace/deployment/
+                                market.deployment.service.ts ·
+                                M src/features/purchase/storefront-guard.ts ·
+                                ?? tests/marketplace/nakit-rayi.test.ts
+                                (hiçbirine dokunulmadı, F23 kapsamı dışı)
+
+§J · MİRAS KIRMIZI — kendi işim SANMADIM, PAYIMI ÖLÇTÜM
+  `atif_kapisi.py` (yavaş liste, koşucu dışında) bu turda KIRMIZI:
+    🔴 kırık atıf taban 99 → 104 (+5) · yetim taban 9 → 11 (+2)
+  Bu tur 00-INDEKS.md'de YALNIZ 23.1 satırına dokunuldu. Payı ölçüldü —
+  kapının kendi mantığıyla (aynı iki regex, aynı 6 kök; çözünürlük tabanı
+  653 ad, kapının bastığı sayıyla BİREBİR):
+    · 23.1 satırının .md atıfları  = ['HUKUM-DEFTERI.md'] → ÇÖZÜLÜYOR
+      (CryptoHighwayIOS/HUKUM-DEFTERI.md · kusak-0/HUKUM-DEFTERI.md)
+    · bu satırın KIRIK ATIF PAYI   = 0
+    · bu turda PLANLAR altına .md EKLENMEDİ (kanıt dosyası .txt ve kapı
+      `/fazlar/kanit/` külliyatını zaten dışlıyor) ⇒ YETİM PAYI = 0
+  ⇒ +5/+2 MİRASTIR (aynı anda çalışan başka oturumların plan düzenlemeleri);
+    bu kalemin işi değildir ve bu kalemle kapatılmaz. Kayda geçirildi ki
+    bir sonraki tur onu "yeni kusur" sanmasın.
+  ⓘ Not: `atif_kapisi.py` ekrana kırmızı basarken `| tail` ardından okunan
+    `$?` TAIL'in çıkışıdır (0) — gerçek çıkış 1. Çıkış kodu boru hattının
+    SONUNDAN okunmaz.
+
+§I · BAYAT BULGU (kod YAZILMADI, kanıtı yazıldı)
+  Yaş kapısının SUNUCU tarafı zaten çivili — YASAK-14 tuzağı için ikinci bir
+  nöbet yazmak kuralı İKİ YERE koyardı:
+    tests/user/age-gate.test.ts           `birthDate` şemada ZORUNLU (eksikse
+      safeParse başarısız, path ['body','birthDate']) · null/true/{}/[] tarihe
+      çevrilip kapıyı GEÇEMEZ (1970 kaçağı) · mapper katmanında da 400
+    tests/user/yas-esigi-tek-kapi.test.ts MIN_SIGNUP_AGE === 17 · 16 yaş →
+      403 AGE_REQUIREMENT_NOT_MET · TEK KAPI (kayıt hunisi + misafir ucu aynı
+      `assertAdult`) · İKİNCİ EŞİK src genelinde 0 · hukuki metin ile aynı sayı
+═══════════════════════════════════════════════════════════════════════════

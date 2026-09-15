@@ -1,0 +1,95 @@
+20.13 — GÖZETİMSİZ PARA İŞLERİ · KANIT
+=======================================
+Tarih: 2026-09-07 · HAT ㊶ (Reader: "ilerle")
+Ağırlık: 1 (SESSİZ KAYIP — kanıtlandı) · PARA
+KAYNAK `piksel-plani` PK-guvenlik-04
+
+--- §A · MANŞET BAYAT, AMA KAPSAM AYRIŞIYORDU ------------------------------
+
+Satır: *"gözetimsiz para işleri test kapsamı — `settleConvergence` ·
+`grantMonthlyStipend` · `scanExpiredGrace`"*, durum ÖLÇÜLMEDİ.
+
+ÖLÇÜM: ÜÇÜNÜN DE testi var (üst üste BEŞİNCİ bayat manşet). Ama "testi var"
+ile "gözetimsiz koşmanın riskleri kapalı" AYNI ŞEY DEĞİL. Üç risk sorularak
+bakıldı — ikinci kez koşma · yarıda ölme · sessiz sıfır:
+
+  · `settleConvergence`  → TAM: *"3 üyeden sonra patlarsa kalan 47 İKİNCİ turda
+      ödenir; ilk 3 İKİNCİ KEZ ÖDENMEZ"* · *"ORTADAKİ hafta patlarsa diğerleri
+      settle EDİLİR ve düşen hafta ADIYLA raporlanır"* · vakum koruması.
+  · `scanExpiredGrace`   → TAM: açlık taraması · ters kayıt · kurtulma;
+      ve `{ scanned, suspended, recovered }` döndürüyor (PAYDA görünür).
+  · `grantMonthlyStipend`→ **TEK iddia**: "aktif sub Gold alır; idempotent".
+      Yarıda ölme, düşüş sayımı, sessiz sıfır: ÇIPLAK.
+
+--- §B · BULUNAN SESSİZ KAYIP (para, canlı yolda) -------------------------
+
+1 · `grantMonthlyStipend` yalnız BAŞARI sayısını (`granted`) döndürüyordu ve
+    grant düşüşünü `logger.warn` ile YUTUYORDU:
+        catch (err) { logger.warn('vip.stipend_failed', …); }
+    ⇒ 50 hak sahibinin 50'sinin grant'ı düşse fonksiyon **0** döner.
+    "Hiç VIP yok" ile "hepsi düştü" AYNI GÖRÜNÜR.
+
+2 · Ve zamanlayıcı bunu BÜYÜTÜYORDU:
+        const granted = await grantMonthlyStipend();
+        if (granted > 0) logger.info('cron:vip.stipend.granted', { granted });
+    ⇒ `granted === 0` olan gece **hiçbir satır basılmaz**. Gece sessiz ve
+    başarılı görünür. Tek iz, dönerli bir dosyadaki `warn` satırlarıdır.
+
+⇒ Abonelik parası ALINMIŞ oyuncuya aylık Gold gitmiyor ve bunu SÖYLEYEN
+hiçbir şey yok. Bu deponun "sessiz kayıp" tanımının kendisi
+([[feedback_nonfatal_sayilmali]]: "düşerse devam" denen adım her düşüş dalını
+AYRI sayar, yoksa "bazen düşer" ile "hiç çalışmaz" aynı görünür).
+
+⚠ İşin KENDİSİ sağlamdı: `VipPerkGrantLog @@unique(userId, perkType, periodKey)`
++ `applyMutation` idempotencyKey ⇒ yeniden koşmak çift ödeme YAPMAZ ve
+kalanları öder. Kusur teslimde değil, GÖRÜNÜRLÜKTEydi.
+
+--- §C · İNEN (şekil KARDEŞ İŞTEN kopyalandı, uydurulmadı) ----------------
+
+`scanExpiredGracePeriods` zaten `{ scanned, suspended, recovered }` döndürüyor
+— payda görünmeden sıfır okunamaz. Aynı aile:
+
+    interface StipendSonucu {
+      eligible;        // PAYDA — kaç hak sahibi tarandı
+      granted;         // bu koşuda ödenen
+      alreadyGranted;  // bu ay zaten almış (hata DEĞİL)
+      noSubscription;  // aktif abonelik yok (kural, hata DEĞİL)
+      failed;          // 🔴 denendi ve DÜŞTÜ — para hakkı teslim edilmedi
+    }
+
+· `catch` artık SAYIYOR (warn korunuyor, ama sayaç karara girer).
+· Zamanlayıcı koşuyu DAİMA raporlar; `failed > 0` ise `logger.error`.
+
+--- §D · KAPI -------------------------------------------------------------
+
+M0: `tests/faz5/vip.test.ts` **12 test** (9 eski + 3 yeni) · tsc 0.
+Yeni üçü: düşüş SAYILIR · zamanlayıcı daima raporlar (desenle) · sonuç şekli
+kardeş işle aynı aileden (payda taşır).
+
+MUTASYON — 4/4 KIRMIZI:
+  MV1 düşüş yine yutulur (sayaç kalkar)                  → 1/12 🔴
+  MV2 zamanlayıcı yine sıfır geceyi sessiz geçer         → 1/12 🔴
+  MV3 payda yalan söyler (`eligible: 0`)                 → 1/12 🔴
+  MV4 "zaten almış" sayılmaz (sıfır yorumlanamaz olur)   → 1/12 🔴
+  Her mutasyondan önce `tsc`; sonra dosyalar YEDEKLE birebir doğrulandı.
+
+DEPLOY: kapı **3238 geçen / 11 kırmızı (taban 11)** · DEPLOY OK · sunucu `399ce4e`.
+
+--- §E · ÜÇ KEZ KENDİ ARACIMLA YAKALANDIM (hepsi kayda geçer) ------------
+
+1. Süit İKİ kez **`Tests: 0 total`** verdi — yani KÖRLÜK, başarı değil.
+   Sebepler basıldı: (a) `warn'a` içindeki kaçırılmamış KESME İŞARETİ dizeyi
+   kırmıştı; (b) `UserVipStatus` alanı `points` değil `lifetimePoints`.
+2. İlk düşüş enjeksiyonum **TUTMADI**: `applyMutation`, MemoryCore'u olmayan
+   kullanıcıda bile başarıyla yazıyor (ölçüldü, varsayılmadı). Test bunu
+   bana söyledi (`failed` 0 geldi). Düşüş jest spy ile ENJEKTE edildi ve
+   sebebi teste yazıldı: sınanan şey düşüşün SEBEBİ değil, SAYILMASI.
+3. Yapısal kuralım LAFZİYDİ: `not.toContain('if (granted > 0)')` —
+   `if (s.granted > 0)` varyantını kaçırırdı. Desene çevrildi
+   (`/granted\s*>\s*0/`) ve MV2 ancak ondan sonra anlamlı oldu.
+
+--- §F · AÇIK KALAN -------------------------------------------------------
+· Stipend hâlâ prod'da hiç koşmadı (VIP aboneliği olan ödemeli kullanıcı yok);
+  ilk gerçek koşuda `cron:vip.stipend.done` satırı payda ile birlikte görünecek.
+· `settleConvergence`/`scanExpiredGrace` bu turda DEĞİŞTİRİLMEDİ — kapsamları
+  ölçüldü ve TAM bulundu; dokunmak gereksiz risk olurdu.

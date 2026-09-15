@@ -1,0 +1,114 @@
+[
+ {
+  "id": "GEREK-0168",
+  "hukum": "KAPISIZ",
+  "kanit": "KURAL BUGÜN TUTULUYOR, DENETLEYEN YOK. Belgenin adlandırdığı anahtar (`forge.cost.short.gold`) iki `.strings` tablosunda da MEVCUT DEĞİL (`grep -rn \"forge.cost\" CryptoHighway/` → yalnız `BalanceDeltaWatcher.swift` yorumu); plan satırı `docs/skill-adim4-8-yuzey-2026-08-12.md:218`'de ÖNERİ olarak duruyor, inmemiş. Canlı eşdeğer satır kuralı zaten sağlıyor: `en.lproj:2483 \"forge.err.gold\" = \"Not enough Gold — buy a Gold pack or earn more from drops.\"` · `tr.lproj:2431` aynısı — fiyat YOK, yalnız yolun varlığı. `forge.tut.cost.gold.desc` de \"Gold packs are also sold in the store\" diyor, rakam vermiyor. Kapı arandı ve bulunamadı: `tests/` içinde forge dize metnine bakan test yok, `storefront-guard.ts` yalnız SKU/paket/ürün bütünlüğüne bakar (dize görmez), `strings_doctor.py` fiyat literali sınıfı taşımaz.",
+  "onerilenKapi": "`strings_doctor.py`'a bloklayıcı bir sınıf: `forge.*gold*` / `*.short.*` anahtarlarının değerinde para birimi işareti + rakam kalıbı (`$\\d`, `€\\d`, `\\d+[.,]\\d{2}`) geçerse exit 1.",
+  "agirlik": "orta"
+ },
+ {
+  "id": "GEREK-0213",
+  "hukum": "KAPISIZ",
+  "kanit": "Kapı yok çünkü YÜZEY DE YOK. Kaynak plan /Users/ustareader/.claude/plans/authenticity-true-power-chain.md §4'te kalem hâlâ işaretsiz kutu: `- [ ] **Çıkış-anı kancası**: kapanış öncesi son ekranda bir sonraki dönüş sebebinin görünürlüğü (yarının chest'i değil — GERÇEK pencere…)`. iOS'ta `ExitMoment`/`exitHook`/`returnReason`/`ComeBack` sembolleri hiç yok (tek `TimeWindow` eşleşmesi OrderHubView.swift ve o kapanış ekranı değil); sunucuda çıkış-anı ucu yok. Yani bugün ihlal edecek kod da, onu yakalayacak kapı da yok.",
+  "onerilenKapi": "Kanca inşa edildiğinde, gösterilen dönüş sebebinin sunucudan gelen gerçek bir pencere kaydına (quest reset / event endsAt / streak nöbeti) bağlı olduğunu ve sebep yokken ekranın sebep UYDURMADIĞINI sınayan jest kapısı.",
+  "agirlik": "dusuk"
+ },
+ {
+  "id": "GEREK-0283",
+  "hukum": "KAPISIZ",
+  "kanit": "KURAL BUGÜN İHLAL HÂLİNDE VE KAPI YOK. `crossedNow` iki depoda da = 0 isabet (server src/ + tests/, iOS *.swift) — server-truth alanı hiç doğmamış. Buna karşılık cihaz-yerel 'ilk' iddiası CANLI: `LFAOmegatsuResultHost.swift` → `@AppStorage(\"firstStreakEverShown\")`, tetikleyici `if let streak = result.currentStreak, streak == 1, !firstStreakEverShown` ve kendi yorumu \"we haven't celebrated before on this device\" diyor; ayrıca `@AppStorage(\"setCeremonyShown.bushido|tempest|tetsu\")` (SetCompletionHost + InstantComboView). Uygulamayı silip kuran oyuncu töreni tekrar görür. Bunu yakalayan test/script yok (iOS test target yok; sunucuda tören/crossedNow testi yok).",
+  "onerilenKapi": "iOS'ta grep-sınıfı script kapısı: `@AppStorage` anahtarı `first|Ever|Ceremony` kalıbına uyup bir tören/kutlama tetikliyorsa exit 1 (muafiyet ancak koda yazılı mühürle).",
+  "agirlik": "yuksek"
+ },
+ {
+  "id": "GEREK-0941",
+  "hukum": "KAPISIZ",
+  "kanit": "Yön 1'i sınayan hiçbir kapı yok — iki taraf ayrı depoda ve hiçbir mekanizma ikisini yan yana koymuyor. Sunucu deposundaki iki kapsam nöbeti YALNIZ repo-içi: tests/store-product/catalog-prices-coverage.test.ts (storeproduct.seed.json ↔ catalog-prices.config) ve packdefinition-seed-coverage.test.ts (packdefinition.seed.json ↔ storeproduct.seed.json). scripts/asc-catalog-reconcile.ts exit 1 veriyor ama ASC ↔ repo tohumu karşılaştırıyor, iOS listesini görmüyor (dosyanın kendi 'İKİ SINIR' notu bunu yazıyor). iOS tarafındaki kaynak — PurchaseScreen.swift `allPurchaseProductIDs = SubscriptionProductID.allCases + starterPackProductID` ve CryptoHighway.storekit / CryptoHighwaySynced.storekit — sunucu deposunda hiç geçmiyor (grep storekit|allPurchaseProductIDs tests/ → 0). Ölçtüm: bugün ihlal YOK (5 iOS kimliğinin 5'i de storeproduct.seed.json'da var) — ama bunu koruyan hiçbir şey yok.",
+  "onerilenKapi": "Sunucu deposuna jest testi: iOS'un ürün kimlik listesini (checked-in .storekit ya da üretilen bir JSON manifest) okuyup her kimliğin storeproduct.seed.json + packdefinition.seed.json'da bulunmasını şart koşan iki-yönlü küme karşılaştırması (Yön 1 exit-1, Yön 2 KNOWN_UNTESTABLE izin listesiyle uyarı).",
+  "agirlik": "kritik"
+ },
+ {
+  "id": "GEREK-0995",
+  "hukum": "KAPISIZ",
+  "kanit": "Adı geçen tek vaka onarılmış (LFAStore.swift#formatCombo artık tam sayı bölmesiyle aşağı kesiyor; SymbolFormatting.swift#shortDecimalFormatter ve TrueScale.swift'in tüm formatter'ları roundingMode=.floor). AMA yasak yalnız YORUMDA yaşıyor: TrueScale.swift başlığı 'yerel String(format: \"%.1fK\") kopyaları HALF-UP oldukları için yasaktır' diyor ve bugün CANLI İHLALLER duruyor — StatisticsService.swift RankInfo.formattedScore + AllTimeRankInfo.formattedScore (liderlik skoru, %.1fM/%.1fK half-up), LFADamageBurst.swift (×3), DropMultiplierLockedOverlayHost.swift (×3), CoinStatsCard.swift (%.1fM/%.2fK), ForgeAnimationOverlay.swift. Kapı arandığı yerler: iOS'ta XCTest hedefi YOK (project.pbxproj tek application target), three_senses.py sadece ses/haptik, strings_doctor.py sadece dil tabloları (C1-C9 sınıflarının hiçbiri sayı biçimi değil), sunucu tarafında formatlama testi yok.",
+  "onerilenKapi": "strings_doctor sınıfı python lint: SymbolFormatting.swift ve TrueScale.swift DIŞINDA `String(format: \"%.<n>f<K|M|B|T>\"` kalıbını yasakla, gerekçeli izin dosyası tut, yeni isabet varsa exit 1.",
+  "agirlik": "yuksek"
+ },
+ {
+  "id": "GEREK-1133",
+  "hukum": "KISMEN",
+  "kanit": "'ÖLÜ SKU VİTRİNDE TUTULAMAZ' tarafı güçlü kapılı: `src/features/purchase/storefront-guard.ts` → `runStorefrontAudit` (ÖLÜ_BUTON/YANLIŞ_SATIŞ/TESLİM_EDİLEMEZ) + `isPackBlocked`/`isProductBlocked` D1 ödeme-öncesi kapısı + `/health` degraded (`src/features/health/health.controller.ts` → `storefrontViolations`), `tests/purchase/storefront-guard.test.ts` (C0/C1.2/C1.5/C1.6b/C1.7/C1.8 dahil ~30 it) ve `tests/faz1/offer-rail.test.ts` → `describe('🔴 KALKAN → RAY KABLOSU — kalkanın bloklandığı SKU raya girmez')`. MONOTONLUK tarafı KAPISIZ: `grep -i monoton` tüm `src/ tests/ scripts/ prisma/` içinde yalnız `scripts/apply-gold-ladder-k6.ts` başlığında; o da tek-seferlik düzeltici (varsayılan DRY RUN, ihlalde exit 1 YOK — `process.exit(1)` sadece catch dalında). `src/seed/topup.seed.json` bugün 1000/7500/25000 (kur 1010→1503→2503, monoton) ama hiçbir test kuru ölçmüyor; `tests/caravan/topup/caravan.topup.test.ts` salt CRUD.",
+  "onerilenKapi": "`tests/store-product/` altına jest testi: `topup.seed.json` × `USD_BY_APPLE_PRODUCT_ID` ile Gold/$ kuru hesaplansın, fiyat artarken kur düşerse kırılsın.",
+  "agirlik": "orta"
+ },
+ {
+  "id": "GEREK-1151",
+  "hukum": "KAPISIZ",
+  "kanit": "Kural bir GELECEK ürüne dair ve ne ürün ne kapı var. Aranan yerler: (1) iOS CryptoHighwaySynced.storekit — dört abonelikte de (`sub.basic` 0.99 · `sub.premium` 1.99 · `sub.pro` 8.99 · `sub.ultimate` 44.99) `introductoryOffer: null`. (2) `grep -rni 'introOffer|introductory|introPrice|freeTrial'` tüm sunucu deposu → TEK isabet scripts/asc-verify-free-trial.ts; İÇİ okundu: ASC'ye `/v1/subscriptions/{id}/introductoryOffers` GET atıp teklifin FREE_TRIAL olup olmadığını RAPOR ediyor — fiyatı okumuyor, band ilişkisine bakmıyor, ihlalde exit 1 vermiyor (salt-okur rapor). (3) Sunucu tarafında intro fiyatını temsil eden alan yok: `USD_BY_APPLE_PRODUCT_ID` SKU başına TEK fiyat tutuyor, `SubscriptionPlan`/`StoreProduct` şemasında intro kolonu yok. Yani K2 açıldığı gün $2.99'luk intro'yu $1.99'luk `sub.premium`'a bağlayan bir konfigürasyonu hiçbir mekanizma yakalamaz.",
+  "onerilenKapi": "Intro açıldığında intro fiyatı da catalog-prices.config.ts'e girsin ve jest kapısı iki şeyi birden sınasın: intro < taban fiyat, ve intro fiyatının bandında başka satılabilir SKU yok.",
+  "agirlik": "orta"
+ },
+ {
+  "id": "GEREK-1166",
+  "hukum": "KAPISIZ",
+  "kanit": "Arandı: tests/subscription/* (8 dosya), tests/store-product/catalog-prices-coverage.test.ts, storefront-guard.ts (C0-C2 yüzeyleri: ölü buton/yanlış tip/teslim edilemez/aynı ad/fiyat 0 — DEĞER karşılaştırması YOK), src genelinde Gold/$ hesabı yok. VE KURAL BUGÜN İHLALDE: tier-grant.config.ts `TIER_GRANTS[4].monthly.gold = 225_000` ÷ catalog-prices.config.ts `sub.ultimate = 44.99` = 5.001 Gold/$, en iyi paket (topup.seed.json 25.000 @ gold_tier3 9.99) = 2.503 Gold/$ → 2,0 kat. 89 kat kapandı, kural kapanmadı; kimse ölçmüyor.",
+  "onerilenKapi": "Jest: her tier için `TIER_GRANTS[t].monthly.gold / USD_BY_APPLE_PRODUCT_ID[sub SKU]` değerinin `max(topup.amount / storeProduct fiyatı)` oranını AŞMADIĞINI çivileyen repo-tabanlı ekonomi nöbeti.",
+  "agirlik": "kritik"
+ },
+ {
+  "id": "GEREK-1197",
+  "hukum": "KAPISIZ",
+  "kanit": "Kural hâlâ geçerli ve iddia CANLI: `\"empty.market.title\" = \"The Caravan Is Restocking\"` (en+tr tablolarında), `MerchantItems.swift` içinde `AppLocale.t(\"empty.market.title\")` ile basılıyor. Mekanizma yok: `caravan.job.ts` yalnız `resolveCaravanItemStatus` çağırıyor, `scheduler.ts` cron listesinde yeniden-stok işi YOK (`update-item-supply.job.ts` dolaşımdaki arzı TOPLAR, stok EKLEMEZ). Arandı: tests/caravan/* (ad-reward · head-of-line · item · topup), storefront-guard yüzeyleri (C0-C2), /health probları, strings_doctor sınıfları C1-C13 — hiçbiri bir mekanizma İDDİASINI sorgulamıyor.",
+  "onerilenKapi": "Çapraz-depo jest aynası: `empty.market.title` dizesi \"restock\" iddiası taşıyorsa `scheduler.ts` içinde bir restock cron sembolü ARANSIN, yoksa süit kırılsın.",
+  "agirlik": "orta"
+ },
+ {
+  "id": "GEREK-1218",
+  "hukum": "KAPISIZ",
+  "kanit": "İhlal CANLI: `CaravanSection.goldRate(_:)` hâlâ `Double(pack.defaultPrice)` kullanıyor (CryptoHighway/NewComponents/Terminal/CaravanSection.swift), ve seçtiği `bestGoldPack` 'gold_best_rate' kartını besliyor. Doğru emsal aynı depoda: `PurchaseScreen.bestRateID` → `rate(of:)` StoreKit `product.price` okuyor ve ürünü yoksa rozeti HİÇ basmıyor. Aradığım kapılar: iOS'ta XCTest hedefi YOK (project.pbxproj'de test bundle yok, hiç *Tests* dosyası yok), shellScript build phase YOK, CI yml YOK; tools/feel + tools/i18n doktorları bu yüzeye bakmıyor. En yakın komşu kapı `tests/store-product/catalog-prices-coverage.test.ts` yalnız `defaultPrice`ın USD doğruluğunu çiviliyor — kur iddiasının hangi fiyattan hesaplandığına dokunmuyor.",
+  "onerilenKapi": "Swift tarafında derleyici kapısı: `goldRate` StoreKit `Product` almadan çağrılamasın (opsiyonel dönüş + ürün yoksa kart çizilmesin), böylece defaultPrice yolu tip düzeyinde ölsün.",
+  "agirlik": "orta"
+ },
+ {
+  "id": "GEREK-1237",
+  "hukum": "KAPISIZ",
+  "kanit": "Arandı: tests/subscription/store-promise-parity.test.ts (yalnız subs.*.fp1/em1/ok1/em2 anahtarlarını okur), tests/lfa/onegetsu-cost-mirror.test.ts (yalnız LFACost Onegetsu P1X + OMEGATSU_PHASE_MS), tools/i18n/strings_doctor.py (C1–C13'ün HİÇBİRİ sayısal literal sınıfı değil), tests/app/site-pages.test.ts 'UYDURMA SAYI YOK' (yalnız web sayfalarında 'N koltuk kaldı' regex'i). CANLI İHLAL: en.lproj/Localizable.strings anahtarı \"daily.transparency\" = \"All 28 rewards are shown up front.\" — sunucu gerçeği src/features/daily-return/daily-return.config.ts::CYCLE_LENGTH (=28) ve DAILY_RETURN_CALENDAR; ikisini karşılaştıran hiçbir kapı yok. Sunucu 28'i değiştirirse ekrandaki cümle sessizce yalan olur.",
+  "onerilenKapi": "store-promise-parity.test.ts kalıbında jest testi: Localizable.strings'ten daily.transparency (ve sezon/parkur sayı taşıyan anahtarlar) ayrıştırılıp CYCLE_LENGTH / DAILY_RETURN_CALENDAR.length ile eşitliği doğrulanır.",
+  "agirlik": "yuksek"
+ },
+ {
+  "id": "GEREK-1242",
+  "hukum": "KAPISIZ",
+  "kanit": "En yakın mekanizma src/features/purchase/storefront-guard.ts C0 hijyeni ('AYNI AD, N AKTİF SKU' + 'AKTİF ürün fiyatı 0'), tests/purchase/storefront-guard.test.ts 'N-27: AYNI AD taşıyan iki AKTİF SKU yakalanır' — ama bu AD çakışmasını sorar, FİYAT BANDINI değil; ürün SINIF ROLÜ (RİTİM/PARKUR/ACELE) kodda hiçbir yerde modellenmemiş (grep: sınıf/rol alanı yok, yalnız productType CONSUMABLE/NON_CONSUMABLE/SUBSCRIPTION). CANLI İHLAL: src/seed/storeproduct.seed.json + .storekit'e göre $4,99 bandında BEŞ ürün (gold_tier2 · pack.starter · pack.hpremium.s1 · pack.hpremium.s2 · pack.founder), $0,99 bandında ÜÇ ürün (gold_tier_1 · pack.starter099 · sub.basic) — hiçbir kapı yanmıyor.",
+  "onerilenKapi": "catalog-prices-coverage.test.ts'e band nöbeti: USD_BY_APPLE_PRODUCT_ID fiyata göre gruplanır, aynı bantta birden fazla AKTİF ürün varsa (izin listesi dışında) test kırılır.",
+  "agirlik": "yuksek"
+ },
+ {
+  "id": "GEREK-1247",
+  "hukum": "KISMEN",
+  "kanit": "KAPI VAR (azalan koli — Gold ekseni): tests/subscription/store-promise-parity.test.ts 'YAZILI KURAL: 2. ay 1. aydan KÖTÜ olamaz (Gold)' — dört kademeyi TIER_GRANTS üzerinden gezer ve iOS deposu OLMADAN da koşar; ayrıca 'İLK AY'/'YENİLEME em1'/'ÖZET ok1 = em1' parite testleri mağaza-sunucu ayrışmasını yakalar. KAPI YOK (kuralın ikinci yarısı): 'Bu, Gold almanın ucuz yolu değildir' cümlesi en.lproj/Localizable.strings'te HİÇ YOK ('cheap way', 'not the cheap', 'ucuz' aramaları 0 isabet); Gold satırı hâlâ kartın İLK satırı (subs.basic.fp1='1,500 Gold' … subs.ultimate.fp1='225,000 Gold', em1 aynı) ve başlık pozisyonunu denetleyen hiçbir şey yok. Ayrıca yasak yalnız GOLD ekseninde kapılı: subs.pro.desc açıkça 'Month two returns to Standard' diyor (item ekseninde azalan koli) ve bunu ölçen kapı yok.",
+  "onerilenKapi": "store-promise-parity.test.ts'e iki iddia: her subs.<tier> kartında bir 'Gold ucuz yolu değildir' anahtarının VAR olması ve fp1/em1'in kart başlığı anahtarı OLMADIĞI (başlık = badge/desc) — eksikse test kırılır.",
+  "agirlik": "orta"
+ },
+ {
+  "id": "GEREK-1249",
+  "hukum": "KAPISIZ",
+  "kanit": "BİRİNCİ KLOZ CANLI İHLAL VE KAPISIZ: 'dürüst tavan copy'si' View/Main/HighwayPassView.swift::hxpSources içinde ELLE yazılı (HxpSource xp 100/20/30/40/25, dailyCap 1/50/30/25/10) ve src/features/season/season.service.ts::XP_CONFIG'in birebir kopyası; dahası XP_CONFIG API'den HİÇ dönmüyor (season home yanıtında earnRates/dailyCap alanı yok — grep) yani türetme bugün YAPISAL OLARAK MÜMKÜN DEĞİL. İKİNCİ KLOZ ('intro teklifi ≥30 satın alma birikmeden 2. ay oranı okunamaz') için kodda hiçbir sayaç/kapı yok — süreç kuralı. ÜÇÜNCÜ KLOZ: scripts/seed-season-2.ts yalnız Gold yazıyor (FREE ve PREMIUM şeritlerin ikisi de deltaGold; scroll hiç yok) — kural bugün ihlal EDİLMİYOR ama bunu sınayan test yok: tests/faz3/season.test.ts'te 'scroll' geçen tek satır yok.",
+  "onerilenKapi": "XP_CONFIG'i season home yanıtına ekleyip iOS'un elle tablosunu sunucudan besleyen bir uç + store-promise-parity kalıbında jest testi (HighwayPassView'daki her sayının XP_CONFIG'te olduğu) ve Season 2 tier'larında FREE şeridin dokunulmadığını çiviyen bir seed testi.",
+  "agirlik": "yuksek"
+ },
+ {
+  "id": "GEREK-1262",
+  "hukum": "KAPISIZ",
+  "kanit": "Kapı aranan yerler ve sonuç: /Users/ustareader/Documents/CryptoHighwayIOS/tools/ altında yalnız iki araç var — i18n/strings_doctor.py (Localizable.strings denetimi) ve feel/three_senses.py (ses↔haptik eşleşmesi, --strict exit 1); ikisi de `print` bakmıyor. scripts/ altındaki üç kabuk betiği (testflight.sh, device-deploy.sh, sim-probe.sh) build/deploy; .swiftlint.yml YOK; .github YOK. AYRICA KURAL ŞU AN İHLALDE: `#if DEBUG` dışında 25 çıplak print ölçüldü — RealTimeService.swift'te 20 (WS token/olay akışı), APIClient.swift'te 3 (`print(\"🚨 PAYLOAD: \\(msg ?? ...)\")` — backend hata GÖVDESİNİ konsola basıyor), UserViewModel.swift 1, GuestSession.swift 1. Gerekçedeki OrderViewModel.createOrder artık düzgün sarılı (satır 57-96 `#if DEBUG`), yani düzeltme yapıldı ama nöbet kurulmadığı için kusur başka dosyalara taşındı.",
+  "onerilenKapi": "tools/ altına strings_doctor.py sınıfında bir `print_doctor.py`: .swift dosyalarında `#if DEBUG` bloğu DIŞINDA kalan `print(` satırlarını (dosya-içi bağlamla, naif grep değil) sayıp allow-list dışında bulursa exit 1.",
+  "agirlik": "orta"
+ },
+ {
+  "id": "GEREK-1330",
+  "hukum": "KAPISIZ",
+  "kanit": "Kuralin dogdugu yer duzelmis (CryptoHighway/ViewModel/OrderViewModel.swift — bes print'in besi de #if DEBUG icinde, dosyada 5 adet #if DEBUG), ama denetleyen bir sey olmadigi icin kural BUGUN ihlalde: taramada 35 print cagrisinin 25'i #if DEBUG DISINDA — Service/Core/APIClient.swift (backend hata govdesini '🚨 PAYLOAD: \\(msg)' ile basiyor), Service/RealTime/RealTimeService.swift (WS ham metnini text.prefix(300) ile basiyor, ~20 cagri), Service/GuestSession.swift, ViewModel/UserViewModel.swift. iOS deposundaki kapi sinifi araclar yalniz tools/i18n/strings_doctor.py ve tools/feel/three_senses.py (ikisi de ses/haptik ve string kapsami bakiyor, print/DEBUG'a bakmiyor); .swiftlint.yml yok, build phase script kapisi yok.",
+  "onerilenKapi": "three_senses.py kalibinda --strict bir 'release print doctor': #if DEBUG disindaki print'leri sayar, allow-list disi YENI isabette exit 1 verir.",
+  "agirlik": "yuksek"
+ }
+]

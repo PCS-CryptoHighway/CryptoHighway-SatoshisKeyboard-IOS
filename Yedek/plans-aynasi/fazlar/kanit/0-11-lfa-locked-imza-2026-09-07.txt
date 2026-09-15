@@ -1,0 +1,94 @@
+0.11 — LFA-LOCKED İMZA NÖBETİ · KANIT
+======================================
+Tarih: 2026-09-07 · HAT ㊽ (T17 uyku yetkisi)
+KAYNAK `piksel-plani-2026-08-19.json` PK-doktrin-04
+İstek: *"`lfa.redis`/`lfa.waterfall`/`lfa.config` imza nöbeti, mutasyon-kanıtlı"*
+
+--- §A · ÖLÇÜM: ÜÇ DOSYANIN İKİSİ ZATEN ÇİVİLİ, BİRİ HİÇ KOŞMUYORDU ------
+
+`lfa.config` → ÇİVİLİ. `tests/lfa/lfa-freeze.test.ts` (08-22) yedi sabit
+grubunu ADIYLA ve DEĞERİYLE donduruyor (DECAY_WINDOW_MS · OMEGATSU_PHASE_MS ·
+ACTIONS · BASE_DROP_RATES · DROP_BONUS_SCALAR · TIER_LEVEL_MAP · scoreBN).
+
+`lfa.redis` → BÜYÜK ÖLÇÜDE ÇİVİLİ. `anti-cheat-adaleti` · `ranked-flag` ·
+`flag-sebebi` kapıların ŞEKLİNİ ve iki değeri tutuyor:
+  `BIYOLOJIK_TAVAN_TEK_PARMAK = 35` ✅ · `DESTEKLENEN_PARMAK = 4` ✅
+  ⚠ AMA: `JITTER_ESIGI_MS = 8` → **0 test dosyasında DEĞERİYLE geçiyor.**
+  Yani 8 sessizce 80 olabilirdi ve "insan-dışı düzenlilik" kapısı pratikte
+  kapanırdı; mevcut testler yalnız `JITTER_ESIGI_MS` ADINI eşleştiriyordu —
+  bu deponun kendi dersi: *AD SINAMAK DEĞER SINAMAK DEĞİLDİR.*
+
+🔴 `lfa.waterfall` → ALGORİTMA HİÇ KOŞMUYORDU.
+  `LFAWaterfallService.calculateDrop` tüm depoda TEK bir testte geçiyor:
+      tests/tme/tme.wiring.test.ts:89
+      `LFAWaterfallService: { calculateDrop: jest.fn().mockReturnValue('Common') }`
+  yani **MOCK**. Gerçek gövde hiç çalıştırılmamış.
+
+⇒ Sabitler donuktu, ALGORİTMA değildi. Sessizce değişebilecekler:
+   · formül (`base × combo × 0.0001 + base` — çarpan mı, additive mi)
+   · bonus katsayısı (0.0001)
+   · %100 tavanı
+   · 10^12 combo tavanı
+   · KÜMÜLATİF ŞELALE SIRASI (Primal → Ancient → Paragon → Normal → Basic)
+Bunlar yalnız "mekanik" değil bir **PARA ETİĞİ** yüzeyidir: drop oranları
+sahte kıtlık / loot-box yasağının dayandığı sayılardır.
+
+--- §B · İNEN --------------------------------------------------------------
+
+`tests/lfa/serelti-davranisi.test.ts` — 7 iddia. Mekaniğe DOKUNMAZ; bugünkü
+davranışı ölçüp çiviler. `Math.random` tek noktadan sabitlenerek şelalenin
+eşikleri DETERMİNİSTİK okunur.
+  · VAKUM (oranlar dolu, sıra beş tier)
+  · combo 0 → kümülatif eşikler tam taban oranlarda (altı geçiş noktası)
+  · FORMÜL çarpan (additive olsaydı pencere ~100 kat geniş olurdu — yazılı)
+  · combo tavanı 10^12 (üstü oranı artırmaz)
+  · %100 tavanı TIER BAŞINA + ulaşılabilir uzayı doldurması
+  · "Primal engellenemez" spec cümlesi
+  · `JITTER_ESIGI_MS = 8` ve `flatlineStreak > 100` DEĞERLERİ
+
+--- §C · MUTASYON — 8/9, VE DOKUZUNCUNUN SEBEBİ ÖLÇÜLDÜ -------------------
+
+  ML1 formül additive olur                                   🔴
+  ML2 bonus katsayısı 0.0001 → 0.001 (10 kat cömert)         🔴
+  ML3 şelale sırası bozulur (Basic öne, Primal engellenir)   🔴 (5/7 düştü)
+  ML4 combo tavanı 10^12 → 10^6                              🔴
+  ML5 %100 tavanı kalkar                                     🔴
+  ML6 kümülatif toplama kalkar (bağımsız eşikler)            🔴
+  ML7 taban oran kayar (Primal 0.00009 → 0.0009)             🟢 ← aşağıda
+  ML8 jitter eşiği 8 → 80                                    🔴
+  ML9 CADENCE penceresi 100 → 100000                         🔴
+  ağaç yedekle birebir: True
+
+ML7 YEŞİL KALDI. Sıfırıncı soru soruldu — kural HİÇ yok mu, BAŞKA YERDE mi?
+ÖLÇÜLDÜ: aynı mutasyon `lfa-freeze` + bu dosya BİRLİKTE koşturulunca
+**KIRMIZI** (`Tests: 1 failed, 16 passed`). Yani taban oranlar çivili;
+yalnız BU dosyada değil, olması gereken yerde.
+
+⇒ İŞ BÖLÜMÜ BİLİNÇLİDİR ve dosyaya yazıldı: **sabitleri `lfa-freeze`
+dondurur, ALGORİTMAYI bu dosya dondurur.** Sayıları buraya kopyalamak kuralı
+İKİ YERE yazmak olurdu; bu deponun kayıtlı dersine göre ikizlerden biri er
+geç sessizce kayar. Not dosyanın başına kondu ki yarın biri "eksik" sanıp
+kopya yazmasın ([[feedback_mutasyon_yesil_kalirsa]]).
+
+--- §D · KENDİ İDDİAM BİR KEZ YANLIŞTI (kod haklıydı) --------------------
+
+"%100 tavanı" testinin ilk hâli devasa comboda `roll = 100.0001` çekip
+"None" bekliyordu; kod "Ancient" döndü. Sebep bendeydi:
+  · `Math.random() * 100` **hiçbir zaman 100e ulaşmaz** ⇒ imkânsız bir girdi
+  · tavan TIER BAŞINA uygulanıyor, kümülatif toplama değil
+İddia gerçek davranışa çekildi: devasa comboda Primal penceresi ulaşılabilir
+TÜM çekiliş uzayını kaplar. Nöbet, gerçek oyuncunun karşılaşmadığı bir hâli
+ölçüyorsa kanıt değildir ([[feedback_nobet_sadakati]]).
+
+--- §E · KAPSAM VE SINIR ---------------------------------------------------
+
+M0: 7/7 · `tests/lfa` tamamı **15 süit / 101 test** yeşil.
+KOD DEĞİŞMEDİ — yalnız nöbet eklendi ⇒ **DEPLOY YOK** (LFA mekaniği DONUK;
+bu tur mekaniğe tek satır dokunmadı).
+
+AÇIK KALAN (dürüstçe): `lfa.redis.ts` 24 KB ve bu nöbet onun yalnız iki
+eşiğini tutuyor. Dosyanın tamamı için bir "imza" (hash) BİLEREK yazılmadı:
+dosya meşru sebeplerle değişiyor (gözlem alanları, temizlik) ve tam-dosya
+hash'i her ilgisiz düzenlemede kırmızı yanıp bir hafta içinde kapatılırdı.
+Doğru birim DOSYA değil MEKANİK DEĞERDİR; kapsam genişletilecekse aynı
+desenle (değer değer) genişletilir.

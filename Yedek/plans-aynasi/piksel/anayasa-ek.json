@@ -1,0 +1,517 @@
+{
+  "belge": "ANAYASA — EK (2026-09-10) · F21 içerik hattının doğurduğu yüzeylerin kuralları",
+  "uretildi": "2026-09-10",
+  "neden": "anayasa.json 2026-08-20 tarihli bir ÇIKARIMDIR (3.442 kaynaktan 3.691 kural) ve o tarihten sonra doğan yüzeyi anamaz. `sahipsiz_yuzey_kapisi` haklı yere kırmızı yandı: F21 hattı 8 yüzey + 2 dialog doğurdu, hiçbir kural anmıyordu (23 → 33). Kaynak JSON'a YAZILMAZ (kaynak TARİHTİR); yeni kurallar ayrı, tarihli bir EK'te durur ve kapı iki dosyayı birlikte okur. Her kural bir NÖBETİN zaten uyguladığı yasadır — `mevcutKapi` boş değildir; kural burada yüzeyi külliyata BAĞLAR, yeni yasa icat etmez. · 2026-09-10 (2): eski 23 sahipsiz yüzeye de kural — her biri kapsamı ÖLÇÜLMÜŞ bir nöbete bağlı (ölçümler bu betiğin başlığında: ek_23_kural.py).",
+  "hamKalem": 33,
+  "tekil": 33,
+  "kurallar": [
+    {
+      "id": "GEREK-EK-0001",
+      "sinif": "doktrin",
+      "kural": "IdentityLadderRail (set merdiveni) basamağı yalnız KAZANIMLA dolar; dolu basamak kanıt rengi (`brandGold`) taşır, boş basamak taşımaz; hiçbir basamak satın alınamaz. Basamak dolum efekti (7pt işaretin tek oturuşu) cihaz taban ölçümü alınana kadar PARK — `RDLMotion.honest(.reveal)` dışında hareket yok, `repeatForever` yok.",
+      "gerekce": "Zorluk = Gece Bekçisi: merdiven bir MÜLKİYET KANITIDIR, satılamaz. Efekt: 'ölçülmeden maliyet eklenmez' (karne/perf-taban-2026-08-22 9/9 OLCULEMEDI).",
+      "kapsam": "CryptoHighway/Components/Identity/IdentityLadderRail.swift · DOJO halkası",
+      "ihlalNasilGorunur": "Oyuncu bir basamağı parayla dolu görür ya da dolu basamak nötr renkte kalır; kazanılan ≠ satın alınan dili bozulur.",
+      "denetlenebilir": true,
+      "mevcutKapi": "set_merdiveni_guard · altin_yasasi_guard · anatomi_omurga_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "selam-vast-kay.md §3 (F21 inşa edilen altı)",
+        "CryptoHighwayIOS 37205a26 feat(F21)",
+        "user_zorluk_gece_bekcisi.md"
+      ],
+      "kaynakSayisi": 3
+    },
+    {
+      "id": "GEREK-EK-0002",
+      "sinif": "gorsel",
+      "kural": "DojoHomeView#ladder (Dōjō ana ekranındaki merdiven bölümü) DŌJŌ halkasında durur; merdivene giden yol yan-yüzey bütçesine uyar (EV'den ≤1 dokunuş), tek tuş ESC kuralına dokunmaz, yeni jest açmaz.",
+      "gerekce": "anatomi-tuvali/SPEC.md §1 yan yüzeyler: DŌJŌ KİLİDİ; gizli jest bütçesi 1 ve DOLU.",
+      "kapsam": "CryptoHighway/View/Main/Identity/DojoHomeView.swift · DOJO halkası",
+      "ihlalNasilGorunur": "Merdivene ulaşmak iki dokunuş ister ya da merdiven yeni bir kaydırma jesti öğretir.",
+      "denetlenebilir": true,
+      "mevcutKapi": "anatomi_omurga_guard · dojo_merdiven_kapisi_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "anatomi-tuvali/SPEC.md §1",
+        "piksel/yuzeyler.json (halka: DOJO)"
+      ],
+      "kaynakSayisi": 2
+    },
+    {
+      "id": "GEREK-EK-0003",
+      "sinif": "doktrin",
+      "kural": "IdentityAppearanceSlot (görünüm slotu) güçten AYRIKTIR: takılan görünüm hiçbir sayıyı (APS, combo, drop, sıralama) değiştirmez. Kazanılan görünüm kanıt rengi taşır, satın alınan görünüm nötr renkte kalır; slot boşken ZERO LAW ile boş durum söylenir.",
+      "gerekce": "pay-to-win yapısal imkânsız; kazanılan ≠ satın alınan görsel dili; 'gücten-ayrik-gorunum-eksenleri' adayı bu yüzden KANALSIZ diye reddedildi — slot o eksenin izinli yarısıdır.",
+      "kapsam": "CryptoHighway/Components/Identity/IdentityAppearanceSlot.swift",
+      "ihlalNasilGorunur": "Bir görünüm bir sayı vaat eder; ya da satın alınan görünüm altın kanıt rengiyle basılır.",
+      "denetlenebilir": true,
+      "mevcutKapi": "gorunum_slotu_guard · altin_yasasi_guard · bos_durum_altin_standart_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "selam-vast-kay.md §2 Hat 3 (6 KANALSIZ aday)",
+        "CryptoHighwayIOS 37205a26"
+      ],
+      "kaynakSayisi": 2
+    },
+    {
+      "id": "GEREK-EK-0004",
+      "sinif": "gorsel",
+      "kural": "WornStateRail (kuşanma şeridi) bir DURUM göstergesidir, tören değildir: kendisi sessizdir. Ses ve dokunuş yalnız kuşanma OLAYINDA ve aynı koşuldan verilir (üç duyu kuralı olaya bağlıdır, duruma değil).",
+      "gerekce": "Üç duyu kuralı — göz + kulak + dokunuş aynı koşuldan; 'mühür durumdur, olay duyuları taşır' teşhisi (2026-09-10).",
+      "kapsam": "CryptoHighway/NewComponents/Common/WornStateRail.swift · EV halkası (kimlik şeridi)",
+      "ihlalNasilGorunur": "Şerit her çizimde ses çıkarır (gürültü) ya da kuşanma anı sessiz kalır.",
+      "denetlenebilir": true,
+      "mevcutKapi": "uc_duyu_guard · anatomi_omurga_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "tools/numbers/uc_duyu_guard.py başlığı",
+        "selam-vast-kay.md §3 D"
+      ],
+      "kaynakSayisi": 2
+    },
+    {
+      "id": "GEREK-EK-0005",
+      "sinif": "gorsel",
+      "kural": "pushKazanimSicili (kazanım sicili rotası) ÇEKMECE halkasından tek dokunuşla açılır; her satır yalnız ÖLÇÜLEN bir kazanımı basar, FACT sayılar kısaltılmaz; boş sicil ZERO LAW ile (glif → başlık → sebep → yönlendiren buton) söylenir.",
+      "gerekce": "İçerik KAZANIMLA gelir; T9 BOŞ DURUM (GEREK-2493); sicil bir CV'dir, vitrin değil.",
+      "kapsam": "CryptoHighway/View/Main/Profile/ProfileSubViews/KazanimSiciliView.swift (rota adı: pushKazanimSicili) · CEKMECE halkası",
+      "ihlalNasilGorunur": "Oyuncu kazanmadığı bir satırı görür ya da boş sicilde sebepsiz beyaz ekranla karşılaşır.",
+      "denetlenebilir": true,
+      "mevcutKapi": "kazanim_sicili_guard · bos_durum_altin_standart_guard · sim_cercevesi_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "GEREK-2493 (T9 boş durum)",
+        "CryptoHighwayIOS 37205a26"
+      ],
+      "kaynakSayisi": 2
+    },
+    {
+      "id": "GEREK-EK-0006",
+      "sinif": "dil",
+      "kural": "SicilDetaySheet (sicil detayı) bir sheet'tir: tek tuş ESC ile kapanır; butonları `ScaleButtonStyle` ile dokunuş verir; metni `Sicil.strings` tablosundan gelir ve EN yedeği (`enYedek`) aynayla tutar — ham nesir yazılmaz.",
+      "gerekce": "i18n mühür disiplini (C8/C9 yalnız `i18n:[K-BLOK]` tanır); Sicil aynası nöbeti (2026-09-10 dersi: koken anahtarları yanlış tabloya yazılınca ayna kırıldı).",
+      "kapsam": "CryptoHighway/Components/Sicil/SicilDetaySheet.swift · SicilKaidesi.swift · CEKMECE halkası",
+      "ihlalNasilGorunur": "TR cihazda İngilizce satır; ya da bir buton dokunuşsuz basılır.",
+      "denetlenebilir": true,
+      "mevcutKapi": "strings_doctor --strict · nobet_strings_capasi_guard · rdl_benimseme_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "CryptoHighwayIOS ce4923db fix(i18n)",
+        "motor:f21-yerellestirme-borcu"
+      ],
+      "kaynakSayisi": 2
+    },
+    {
+      "id": "GEREK-EK-0007",
+      "sinif": "doktrin",
+      "kural": "KokenKapisi (köken kapısı) bir eşyanın KAZANILDI / SATIN ALINDI kökenini ayrı görsel dille gösterir: kazanılan kanıt rengi, satın alınan nötr. İpuçları ana sözlükten (`koken.gate.hint.drop|rank|none`) gelir; satın alınan eşya emek pazarına çıkamaz (sunucu `PURCHASED_ITEM_NOT_TRADABLE`).",
+      "gerekce": "Nakit rayı anayasa ihlali (2026-09-10): gerçek parayla alınan mal emek parasına çevrilebiliyordu — kapı iki uçta: sunucu SELL dalı + iOS köken dili.",
+      "kapsam": "CryptoHighway/Components/Inventory/KokenKapisi.swift · TERMINAL halkası",
+      "ihlalNasilGorunur": "Satın alınan eşya kazanılmış gibi altınla basılır ya da pazara listelenebilir.",
+      "denetlenebilir": true,
+      "mevcutKapi": "koken_kapisi_guard · altin_yasasi_guard · sunucu tests/marketplace/nakit-rayi.test.ts",
+      "tekrar": 1,
+      "kaynaklar": [
+        "motor:nakit-rayi-dorduncu-yol",
+        "CryptoHighwayIOS ce4923db"
+      ],
+      "kaynakSayisi": 2
+    },
+    {
+      "id": "GEREK-EK-0008",
+      "sinif": "surec",
+      "kural": "AnteroomGate (hazırlık odası) ULAŞILAMAZDIR: hiçbir yerden çağrılmaz, mühürlüdür (2026-09-10). ODA'nın önüne oda koyan bir omurga değişikliği `anatomi-tuvali/SPEC.md` §1 doğuş tablosuna yazılmadan CANLANAMAZ; canlanırsa `halka` alanı ULASILAMAZ'dan çıkar ve mühür kalkar — ikisi aynı commit'te.",
+      "gerekce": "SPEC §1: 'ODA ← EV, kart büyüyerek'. Araya giren oda omurga değişikliğidir; kapı yoktu, bugün var.",
+      "kapsam": "CryptoHighway/Components/LFAGame/Anteroom/AnteroomGate.swift",
+      "ihlalNasilGorunur": "Oyuncu ODA'ya girerken spec'te olmayan bir ara ekran görür.",
+      "denetlenebilir": true,
+      "mevcutKapi": "anatomi_omurga_guard (Y3 ULASILAMAZ↔an) · muhur_envanter_guard · anteroom_icerik_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "anatomi-tuvali/SPEC.md §1 doğuş tablosu",
+        "CryptoHighwayIOS 8c895ec8"
+      ],
+      "kaynakSayisi": 2
+    },
+    {
+      "id": "GEREK-EK-0009",
+      "sinif": "gorsel",
+      "kural": "NameColorSheet#dialog (isim rengi onay dialogu) dialog sözleşmesine uyar: sebep + ilerleten aksiyon + tek dokunuş çıkış; seçilen renk kozmetiktir, hiçbir sayıya dokunmaz; kazanılan renk kanıt dili, satın alınan renk nötr.",
+      "gerekce": "12.6 alert/dialog sözleşmesi (17 alert + 6 dialog); kazanılan ≠ satın alınan.",
+      "kapsam": "CryptoHighway/View/Main/Profile/ProfileSubViews/NameColorSheet.swift",
+      "ihlalNasilGorunur": "Dialog sebepsiz 'Emin misin?' der; ya da renk bir avantaj vaat eder.",
+      "denetlenebilir": true,
+      "mevcutKapi": "karar_yuku_guard · rdl_alert_guard · altin_yasasi_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "00-INDEKS.md 12.6",
+        "CryptoHighwayIOS d13d1862 (NameColorSheet userVM)"
+      ],
+      "kaynakSayisi": 2
+    },
+    {
+      "id": "GEREK-EK-0010",
+      "sinif": "gorsel",
+      "kural": "ShowcaseManagement#dialog (vitrin yönetimi dialogu) envanterden seçim yaptırır; boş vitrin ZERO LAW ile söylenir; metin sözlükten (`showcase.pickFromInventory` · `showcase.save`); tek dokunuş çıkış; vitrine yalnız SAHİP OLUNAN eşya girer.",
+      "gerekce": "12.6 dialog sözleşmesi; T9 boş durum; i18n mühür disiplini.",
+      "kapsam": "CryptoHighway/View/Main/Profile/ProfileSubViews/ShowcaseManagement.swift · VİTRİN halkası",
+      "ihlalNasilGorunur": "Vitrin sahip olunmayan eşya gösterir; boş vitrin sebepsiz boş; TR cihazda İngilizce buton.",
+      "denetlenebilir": true,
+      "mevcutKapi": "karar_yuku_guard · bos_durum_altin_standart_guard · strings_doctor --strict",
+      "tekrar": 1,
+      "kaynaklar": [
+        "CryptoHighwayIOS ce4923db (showcase.* anahtarları)",
+        "00-INDEKS.md 12.6"
+      ],
+      "kaynakSayisi": 2
+    },
+    {
+      "id": "GEREK-EK-0011",
+      "sinif": "gorsel",
+      "kural": "AcceptOrRejectSheet: gelen isteği KABUL ve RET diye iki net butonla karara bağlar; gizli üçüncü sonuç yoktur. Ses ve dokunuş aynı koşuldan verilir; metin sözlükten; süre/renk icat edilmez.",
+      "gerekce": "Karar yüzeyi belirsizlik taşımaz. SES siteleri ölçüldü: 2.",
+      "kapsam": "CryptoHighway/Components/Trade/AcceptOrRejectSheet.swift",
+      "ihlalNasilGorunur": "Oyuncu 'ne olacak' bilmeden dokunur; ya da ses var dokunuş yok.",
+      "denetlenebilir": true,
+      "mevcutKapi": "tools/feel/three_senses.py · tools/i18n/strings_doctor.py --strict · rdl_benimseme_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0012",
+      "sinif": "gorsel",
+      "kural": "BarbellToggleCard#alert: Barbell'i kapatmanın bedeli (açık pozisyonlar kapanır) tam o anda yazılıdır ve iptal mümkündür. Bu sistem `.alert` mandaldaki sayıya dâhildir: yeni bir sistem alert'i doğamaz; RDL'e dönüştüğü gün taban düşer.",
+      "gerekce": "PK-gorsel-05 alert mandalı; bedel gizlenemez.",
+      "kapsam": "CryptoHighway/Components/Signal/BarbellToggleCard.swift",
+      "ihlalNasilGorunur": "Oyuncu pozisyonlarının kapanacağını sonradan öğrenir; ya da markasız bir iOS kutusu daha doğar.",
+      "denetlenebilir": true,
+      "mevcutKapi": "rdl_alert_guard · tools/i18n/strings_doctor.py --strict",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0013",
+      "sinif": "gorsel",
+      "kural": "CoinSelectSheet: PRO halkasında izlenecek coin tek dokunuşla seçilir; liste yormaz (3 coin kapsamı sabit: BTC/ETH/SOL). Metin sözlükten; süre/renk icat edilmez.",
+      "gerekce": "Live Price Scope: BTC/ETH/SOL sabit; 3-coin kapsam nöbeti (0.14).",
+      "kapsam": "CryptoHighway/View/Main/Pro/ProView.swift",
+      "ihlalNasilGorunur": "Listeye dördüncü coin ya da ham İngilizce satır girer.",
+      "denetlenebilir": true,
+      "mevcutKapi": "tools/i18n/strings_doctor.py --strict · rdl_benimseme_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0014",
+      "sinif": "surec",
+      "kural": "CryptoMarketEquipSection#dialog: ULAŞILAMAZDIR (187 satırlık struct yalnız kendi dosyasında bildiriliyor) ve mühürlüdür. Canlanırsa dialog sözleşmesi (sebep + ilerleten aksiyon + tek dokunuş çıkış) ve karar yükü nöbeti aynı commit'te uygulanır.",
+      "gerekce": "Mühür envanteri: her yüzey ya çağrılır ya mühürlenir; karar yükü dialog adedini sayar.",
+      "kapsam": "CryptoHighway/Components/LFAGame/CryptoMarketEquipSection.swift",
+      "ihlalNasilGorunur": "Ölü ekran sessizce canlanır ve kimse kural aramaz.",
+      "denetlenebilir": true,
+      "mevcutKapi": "muhur_envanter_guard · karar_yuku_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0015",
+      "sinif": "doktrin",
+      "kural": "DoctrineInvestitureHost: doktrin hattı KUŞANILDIĞI saniyede duruş, renk, ses ve felsefe tek anda giyilir; kuşanma KAZANILIR (etkinlik/rank), kanıt rengi yalnız bu yüzden vardır; göz + kulak + dokunuş aynı koşuldan.",
+      "gerekce": "altin_yasasi_allow KAZANILDI satırı (0,1,0); uc_duyu kapsamında (kanıt rengi çizen host).",
+      "kapsam": "CryptoHighway/Components/Identity/DoctrineInvestitureHost.swift",
+      "ihlalNasilGorunur": "Kuşanma sessiz ya da dokunuşsuz olur; ya da satın alınan bir hat kanıt rengiyle basılır.",
+      "denetlenebilir": true,
+      "mevcutKapi": "uc_duyu_guard · altin_yasasi_guard · tools/feel/three_senses.py",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)",
+        "tools/numbers/altin_yasasi_allow.txt:59"
+      ],
+      "kaynakSayisi": 2
+    },
+    {
+      "id": "GEREK-EK-0016",
+      "sinif": "gorsel",
+      "kural": "DojoGateView#cover: kata merdivenindeki bout tam ekran açılır; ödül tablosu ÖNCEDEN görülmüştür, sürpriz ve zamanlayıcı baskısı yoktur; 'S' bandı dövüşle KAZANILIR; tam ekran kapak görünür çıkış taşır; ses + dokunuş aynı koşuldan.",
+      "gerekce": "altin_yasasi_allow KAZANILDI (2,1,3); cover çıkış nöbeti; SES siteleri 2. Sahte kıtlık yok.",
+      "kapsam": "CryptoHighway/View/Main/Games/FightArena/DojoGateView.swift",
+      "ihlalNasilGorunur": "Bout'a geri sayım ya da 'son şans' dili girer; kapaktan çıkış yolu yok.",
+      "denetlenebilir": true,
+      "mevcutKapi": "cover_cikis_guard · altin_yasasi_guard · tools/feel/three_senses.py",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)",
+        "tools/numbers/altin_yasasi_allow.txt:85"
+      ],
+      "kaynakSayisi": 2
+    },
+    {
+      "id": "GEREK-EK-0017",
+      "sinif": "doktrin",
+      "kural": "IdentityClaimCeremonyHost: Omegatsu tanığından sonra isim hakkının KAZANILDIĞI törenle bildirilir; hak SUNUCUDA durur, cihaz karar vermez; tören kanıt rengi çizmez (ölçüldü: 0), metin sözlükten; yüzey çağrılır ya da mühürlenir.",
+      "gerekce": "Hak sunucuda; uc_duyu kapsam dışı (altın çizmiyor) — ölçüm 2026-09-10.",
+      "kapsam": "CryptoHighway/Components/Identity/IdentityClaimCeremonyHost.swift",
+      "ihlalNasilGorunur": "Cihaz kendi başına hak verir; ya da tören ham İngilizce konuşur.",
+      "denetlenebilir": true,
+      "mevcutKapi": "tools/i18n/strings_doctor.py --strict · rdl_benimseme_guard · muhur_envanter_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0018",
+      "sinif": "doktrin",
+      "kural": "IdentityRevealHost: zirvenin ardından sahip olunmayan doktrin hattıyla BASKISIZ tanışma: geri sayım yok, kıtlık dili yok, satın alma düğmesi yok; ses + dokunuş aynı koşuldan.",
+      "gerekce": "Sahte kıtlık yok · whale-avı yok. SES siteleri 3.",
+      "kapsam": "CryptoHighway/Components/Identity/IdentityRevealHost.swift",
+      "ihlalNasilGorunur": "Tanışma ekranına 'sınırlı süre' ya da fiyat girer.",
+      "denetlenebilir": true,
+      "mevcutKapi": "tools/feel/three_senses.py · tools/i18n/strings_doctor.py --strict · rdl_benimseme_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0019",
+      "sinif": "dil",
+      "kural": "Image_TextSheet: sonuç tek görsel + tek cümleyle söylenir; başarı ile hata AYNI dilden konuşur (ton değişmez, suçlamaz); metin sözlükten.",
+      "gerekce": "Dil tonu — integrity; sonuç yüzeyi ikinci bir dil açmaz.",
+      "kapsam": "CryptoHighway/Components/Common/Image+TextSheet.swift",
+      "ihlalNasilGorunur": "Hata cümlesi başarı cümlesinden farklı bir sesle (suçlayıcı/İngilizce) gelir.",
+      "denetlenebilir": true,
+      "mevcutKapi": "tools/i18n/strings_doctor.py --strict · rdl_benimseme_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0020",
+      "sinif": "dil",
+      "kural": "InfoCloseSheet: toplanacak bir şey olmadığı sakin bir bilgi kartıyla söylenir; boş sonuç sessizlikle geçiştirilmez; metin sözlükten.",
+      "gerekce": "ZERO LAW: boş durum konuşur. (EmptyListView primitifi kullanmıyor — bos_durum nöbeti bu dosyayı GÖRMEZ, iddia edilmedi.)",
+      "kapsam": "CryptoHighway/Components/Common/InfoCloseSheet.swift",
+      "ihlalNasilGorunur": "Oyuncu boş bir kartla baş başa kalır.",
+      "denetlenebilir": true,
+      "mevcutKapi": "tools/i18n/strings_doctor.py --strict · rdl_benimseme_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0021",
+      "sinif": "gorsel",
+      "kural": "IntervalsSheet: grafik zaman aralıkları oyuncu tarafından seçilir; seçim ÇOKLU ve geri alınabilirdir; metin sözlükten; süre/renk icat edilmez.",
+      "gerekce": "Kontrol oyuncuda; geri alınamayan ayar yoktur.",
+      "kapsam": "CryptoHighway/Components/CryptoMarket/IntervalsSheet.swift",
+      "ihlalNasilGorunur": "Bir aralık seçildikten sonra çıkarılamaz.",
+      "denetlenebilir": true,
+      "mevcutKapi": "tools/i18n/strings_doctor.py --strict · rdl_benimseme_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0022",
+      "sinif": "gorsel",
+      "kural": "LFAItemEquipSection#dialog: dokunulan slot için 'değiştir / çıkar' sorulur, slot numarası BAŞLIKTA durur; dialog bir onaydır, menü değil; LFA mekaniğine (combo/drop/tier) dokunmaz.",
+      "gerekce": "karar_yuku dialog sözleşmesi; LFA DONUK.",
+      "kapsam": "CryptoHighway/Components/LFAGame/LFAItemEquipSection.swift",
+      "ihlalNasilGorunur": "Yanlış slota basılır; ya da dialog üçüncü bir seçenek büyütür.",
+      "denetlenebilir": true,
+      "mevcutKapi": "karar_yuku_guard · tools/i18n/strings_doctor.py --strict",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0023",
+      "sinif": "gorsel",
+      "kural": "MarketAttackOverlay: emrin geçtiği an yön (Long/Short) ve kaldıraçla bir SALDIRI olarak çizilir; overlay dokunuş almaz, karar vermez; hareket RDL token'ından gelir, `repeatForever` yok; ses/dokunuş bu dosyada DEĞİL çağıranda (ölçüldü: 0 SES sitesi).",
+      "gerekce": "Overlay bilgi katmanıdır; süre icat edilmez (rdl_benimseme cırcırı).",
+      "kapsam": "CryptoHighway/Components/Animations/MarketAttackOverlay.swift",
+      "ihlalNasilGorunur": "Overlay ham `.easeInOut(duration:)` ile kendi süresini yazar; ya da dokunuş yakalar.",
+      "denetlenebilir": true,
+      "mevcutKapi": "rdl_benimseme_guard · muhur_envanter_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0024",
+      "sinif": "gorsel",
+      "kural": "OrderContributionToastHost: emeğin Order'ı beslediği 'ORDER +N' birikimi momentumla gösterilir, her vuruşta değil; kanıt rengi çizmez (ölçüldü 0); metin sözlükten; çağrılır ya da mühürlenir.",
+      "gerekce": "Ryu etkisi/Order aidiyeti; toast gürültü değildir.",
+      "kapsam": "CryptoHighway/Components/Animations/OrderContributionToastHost.swift",
+      "ihlalNasilGorunur": "Her vuruşta toast; ya da toast altın kanıt rengine bürünür.",
+      "denetlenebilir": true,
+      "mevcutKapi": "tools/i18n/strings_doctor.py --strict · rdl_benimseme_guard · muhur_envanter_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0025",
+      "sinif": "compliance",
+      "kural": "PriceInfoSheet: takasın gerçek maliyeti üç ayrı satırla yazılır: kur · fiyat etkisi · en az alınacak miktar; iki etiketi kodun hesabını doğru tarif eder (3.9 dersi); para dili kanon (PK-dil-11); metin sözlükten.",
+      "gerekce": "3.9: etiketler kodun hesabını YANLIŞ tarif ediyordu. SIMULATED çerçevesi bu sheet'te NÖBETSİZ (sim_cercevesi yalnız rota gövdesi) — açık borç, iddia edilmedi.",
+      "kapsam": "CryptoHighway/NewComponents/Sheets/PriceInfoSheet.swift",
+      "ihlalNasilGorunur": "Etiket hesabı yalan söyler; ya da ham İngilizce girer.",
+      "denetlenebilir": true,
+      "mevcutKapi": "tools/i18n/strings_doctor.py --strict · rdl_benimseme_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0026",
+      "sinif": "compliance",
+      "kural": "PriceSheet: emrin fiyatı ve vadesi görünür; 'Use Market' ile piyasaya teslim olmak açık bir seçenektir; metin sözlükten; süre/renk icat edilmez. SIMULATED çerçevesi PK-compliance-31'de AÇIK borçtur (nöbeti yok).",
+      "gerekce": "Emir yüzeyi gizli varsayılan taşımaz.",
+      "kapsam": "CryptoHighway/NewComponents/Sheets/PriceSheet.swift",
+      "ihlalNasilGorunur": "Vade varsayılanı sessizce değişir; ya da 'Use Market' gizlenir.",
+      "denetlenebilir": true,
+      "mevcutKapi": "tools/i18n/strings_doctor.py --strict · rdl_benimseme_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0027",
+      "sinif": "doktrin",
+      "kural": "PurchaseAscensionHost: ödenen paranın güce döndüğü an fiziksel olarak yaşatılır (ışık sütunu taahhüt boyutuyla ölçeklenir) ama SATIN ALINAN ≠ KAZANILAN: kanıt rengi (brandGold/tier) ÇİZİLMEZ (ölçüldü: gerçek kullanım 0, allow satırı yok — eklenirse nöbet kırmızı); ses + dokunuş aynı koşuldan.",
+      "gerekce": "Kazanılan ≠ satın alınan görsel dili; SES sitesi 1.",
+      "kapsam": "CryptoHighway/Components/Animations/PurchaseAscensionHost.swift",
+      "ihlalNasilGorunur": "Satın alma törenine altın kanıt rengi girer.",
+      "denetlenebilir": true,
+      "mevcutKapi": "altin_yasasi_guard · tools/feel/three_senses.py",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0028",
+      "sinif": "gorsel",
+      "kural": "PurchaseAscensionOverlay: taç giyme töreninin ışık sütunu, ışın burst'ü ve tacı bu katmanda çizilir; dokunuş almaz; kanıt rengi çizmez; tören keserse katman kalmaz (yaşam döngüsü); süre RDL token'ından.",
+      "gerekce": "Overlay yaşam döngüsü (repeatForever'a onDisappear); satın alınan altın alamaz.",
+      "kapsam": "CryptoHighway/Components/Animations/PurchaseAscensionHost.swift",
+      "ihlalNasilGorunur": "Katman ekranda asılı kalır; ya da altın ışık.",
+      "denetlenebilir": true,
+      "mevcutKapi": "altin_yasasi_guard · rdl_benimseme_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0029",
+      "sinif": "gorsel",
+      "kural": "SearchAndFavoritesSheet: sembol aranır ve favoriler oyuncu tarafından kurulur; favori yokken boşluk ne yapılacağını söyler; metin sözlükten. (Boş durum primitifi `EmptyListView` kullanılmıyor — bos_durum nöbeti görmez; açık.)",
+      "gerekce": "ZERO LAW; kontrol oyuncuda.",
+      "kapsam": "CryptoHighway/Components/CryptoMarket/SearchAndFavoritesSheet/SearchAndFavoritesSheet.swift",
+      "ihlalNasilGorunur": "Favori yokken sessiz beyaz alan.",
+      "denetlenebilir": true,
+      "mevcutKapi": "tools/i18n/strings_doctor.py --strict · rdl_benimseme_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0030",
+      "sinif": "gorsel",
+      "kural": "SelectPairSheet: işlem çifti görseli ve 24s değişimiyle seçilir; hata hâlinde 'Try Again' elinin altındadır; metin sözlükten; 3-coin kapsamı dışına çift girmez.",
+      "gerekce": "Hata yolu görünür; kapsam sabit.",
+      "kapsam": "CryptoHighway/NewComponents/Sheets/SelectPairSheet.swift",
+      "ihlalNasilGorunur": "Hata hâlinde boş liste; ya da kapsam dışı çift.",
+      "denetlenebilir": true,
+      "mevcutKapi": "tools/i18n/strings_doctor.py --strict · rdl_benimseme_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0031",
+      "sinif": "doktrin",
+      "kural": "SignalLeaderboardSheet: streak tahtasında YALNIZ oyuncunun kendi satırı kuşandığı doktrinin renginde yanar ('bu benim'); başka satır o rengi almaz; kanıt rengi (brandGold) çizilmez (ölçüldü 0); ses + dokunuş aynı koşuldan; FACT sayılar kısaltılmaz.",
+      "gerekce": "Kendi satırın sabit (1.4); SES sitesi 1.",
+      "kapsam": "CryptoHighway/Components/Signal/SignalLeaderboardSheet.swift",
+      "ihlalNasilGorunur": "Başkasının satırı senin renginde; ya da sıra numarası kısaltılır.",
+      "denetlenebilir": true,
+      "mevcutKapi": "tools/feel/three_senses.py · tools/i18n/strings_doctor.py --strict · rdl_benimseme_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0032",
+      "sinif": "surec",
+      "kural": "StoreItemMarketBuyModal: ULAŞILAMAZDIR (gövde `EmptyView()`, dış referans 0) ve mühürlüdür (Apple anti-fraud gerekçesi); canlanırsa önce mühür kalkar, sonra para yüzeyi kuralları (SIMULATED çerçevesi · para dili kanonu) aynı commit'te.",
+      "gerekce": "Mühür envanteri; ölü para yüzeyi sessiz canlanamaz.",
+      "kapsam": "CryptoHighway/NewComponents/Sheets/StoreItemMarketBuyModal.swift",
+      "ihlalNasilGorunur": "Modal bir gün sessizce içerik kazanır ve kimse uyum kuralı aramaz.",
+      "denetlenebilir": true,
+      "mevcutKapi": "muhur_envanter_guard",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    },
+    {
+      "id": "GEREK-EK-0033",
+      "sinif": "compliance",
+      "kural": "TpSlSheet: bekleyen emir için TP/SL formu SIMULATED beyanı taşır (`trade.tpsl.simNote` — sim_cercevesi nöbetinin EMSALİ; bu anahtar sökülürse dedektör körlük ilan eder); alanların KAPALI olması backend gövdeyi okumadığı sürece sürer (18.7 / PK-compliance-10 açık) ve oyuncuya SÖYLENİR; metin sözlükten.",
+      "gerekce": "sim_cercevesi EMSAL_ANAHTARLI = TpSlSheet.swift; Kod Canlıda ≠ Canlıda Çalıştı (TP/SL 0/673).",
+      "kapsam": "CryptoHighway/Components/CryptoMarket/TpSlSheet.swift",
+      "ihlalNasilGorunur": "Beyan sökülür; ya da kapalı alan çalışıyormuş gibi durur.",
+      "denetlenebilir": true,
+      "mevcutKapi": "sim_cercevesi_guard · tools/i18n/strings_doctor.py --strict",
+      "tekrar": 1,
+      "kaynaklar": [
+        "piksel/yuzeyler.json `an` alanı (yüzey turu 2026-09-07)"
+      ],
+      "kaynakSayisi": 1
+    }
+  ]
+}

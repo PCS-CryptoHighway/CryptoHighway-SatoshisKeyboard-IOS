@@ -1,0 +1,127 @@
+18.4 — GDPR m.20 / KVKK m.11 VERİ TAŞINABİLİRLİĞİ · KANIT
+==========================================================
+Tarih: 2026-09-07 · HAT ㊻ (T17 uyku yetkisi)
+KAYNAK indeks 18.4: *"veri dışa aktarma (üç platformda da YOK)"* · ÖLÇÜLMEDİ
+
+--- §A · İDDİA YARISIYLA BAYAT (arka arkaya onuncu kalem) -----------------
+
+SUNUCU YARISI 08-29'DA İNMİŞ ve iyi inmiş:
+  `src/features/user/data-export.service.ts` (179 satır)
+   · KAPSAM ELLE YAZILMIYOR — her çağrıda Prisma DMMF'den TÜRETİLİYOR:
+     adı `userId` olan VEYA `User` ilişkisinin dayanak sütunu olan her model.
+     (Gerekçe dosyada yazılı: elle yazılan liste sessizce küçülür —
+     `FKLESS_USER_TABLES` 23 modelden 22'sini listelemişti.)
+   · SIR MASKELENİR (desen: password|secret|token|apiKey|salt|hash|credential)
+   · BAŞKASININ VERİSİ AKTARILMAZ (yalnız kullanıcının kendi kimlik sütunu)
+   · KESME GÖRÜNÜR (`kesilen[]`; tavan 50.000, tavan+1 çekilip ayırt edilir)
+  `GET /users/me/export` + `exportLimiter` (hız sınırı) · `user.route.ts:280`
+  `tests/user/veri-tasinabilirligi.test.ts` — 10 iddia, içinde İKİ BAĞIMSIZ
+  TÜRETİMİ (DMMF ↔ şema metni) karşılaştıran bir vakum kapısı.
+
+⇒ *"üç platformda da YOK"* cümlesi SUNUCU için BAYAT.
+
+İSTEMCİLER: iOS'ta `me/export` **0 eşleşme** · RN/Android **0** · web **0**.
+Yani istemci yarısı için iddia bugün de DOĞRU.
+
+--- §B · GERÇEK AÇIK — HAKKIN İLAN EDİLEN KANALI ALETSİZDİ ----------------
+
+Gizlilik Politikası §10 (`legal.route.ts:223`) şunu VAAT EDİYOR:
+  *"Request portability of the data you provided to us"*
+ve hemen ardından kanalı da SÖYLÜYOR:
+  *"To exercise any of these rights, contact us at <destek e-postası>."*
+
+⚠ Yani ilan edilen kanal UYGULAMA İÇİ BİR TUŞ DEĞİL, E-POSTADIR.
+Bu compliance açısından yeterlidir (GDPR bir buton istemez, TALEBİN
+KARŞILANMASINI ister). AMA:
+
+  `exportUserData`ın TEK çağıranı `GET /users/me/export`, yani
+  **oyuncunun kendi jetonu**.
+
+⇒ Talep e-postayla geldiğinde onu karşılayacak HİÇBİR ALET YOKTU. Operatör
+ya elle SQL yazacaktı ya da kullanıcı adına jeton üretecekti — servisin kendi
+başlığının *"olmasın"* diye var olduğu şey. Hak İLAN EDİLMİŞ, karşılanma
+yolu KURULMAMIŞTI. (Ağırlık 2: iddia doğruluğu — politika doğru, karşılığı
+yarım. Ağırlık 3: inceleme AÇIKKEN compliance.)
+
+--- §C · İNEN --------------------------------------------------------------
+
+`scripts/veri-disa-aktar.ts` — OPERATÖR YOLU, SALT-OKUR:
+  --uid <id> | --email <adres>   (kimlik e-postadan çözülür)
+  --cikti <dosya.json>           ZORUNLU
+
+Üç kural, üçü de çivilendi:
+ 1. KURAL TEK YERDE — kapsam/maskeleme/tavan YENİDEN YAZILMAZ; `exportUserData`
+    çağrılır. İkinci bir uygulama ilkinin sessizce daralmasına izin verirdi.
+ 2. SALT-OKUR — bir hak talebini karşılamak veri değiştirmez.
+ 3. SESSİZ VARSAYILAN YOK — çıktı yolu zorunlu (kişisel veri kimsenin
+    beklemediği yere düşmez), içerik stdout'a BASILMAZ (terminal geçmişi =
+    ikinci kopya), kullanıcı yoksa `exit 1` ve DOSYA YAZILMAZ, tavana
+    değilmişse çıktı "TAM DEĞİL" diye bağırır.
+ + AUDIT satırı (`user.export.operator`) hesap kimliğini yazar, E-POSTAYI YAZMAZ.
+
+NÖBET `tests/user/veri-tasinabilirligi-operator.test.ts` — 6 iddia
+(biri VAKUM, biri DAVRANIŞSAL: betik argümansız koşturulup `exit 2` ölçülür;
+metin kuralı "if (!cikti)" yazısını görüp yeşil kalabilirdi).
+
+--- §D · KANITLAR ----------------------------------------------------------
+
+M0: 6/6 yeşil · üç süit birlikte (mevcut + yeni + ㊺'nin ops nöbeti): 21/21.
+
+MUTASYON 5/5 KIRMIZI, her biri YALNIZ kendi kuralını kırdı (1 failed / 5 passed):
+  MD1 kapsam yeniden türetilir (tek çekirdek sökülür)     🔴
+  MD2 SALT-OKUR kalkar (bir `update` eklenir)             🔴
+  MD3 çıktı yolu zorunluluğu sökülür (davranışsal)        🔴
+  MD4 kesme sessizleşir ("tam kopya" yalanı mümkün olur)  🔴
+  MD5 e-posta AUDIT'e sızar                               🔴
+  dosya yedekle birebir: True
+
+TİP KAPISI — ⚠ tuzak yakalandı: kök `tsc --noEmit` `include:["src"]` taşıyor,
+yani yeni betiği HİÇ görmüyordu. Ayrı kapı koşuldu: `npm run typecheck:scripts`
+(`tsconfig.scripts.json`, include `["scripts","src"]`) → temiz.
+([[feedback_arac_kapsami]]: aracın VARLIĞI kapsamı değildir.)
+
+UÇTAN UCA (LOKAL test DB'si — `chw-test-tmp`; prod'a DOKUNULMADI):
+  · tek kullanıcı tohumlandı, betik koşturuldu →
+    "DIŞA AKTARILDI · kapsanan model **87** · kesme yok — kopya TAM"
+    JSON: sema 1 · userId doğru · hesap 24 alan · uretildi ISO
+  · `--email` yolu aynı hesabı çözdü
+  · olmayan e-posta → `exit 1` ve **dosya YAZILMADI**
+    ⚠ ilk ölçümüm `EXIT=0` bastı — o `tail`in kodudur, betiğin değil
+    ([[feedback_vakum_basari]]); yönlendirmeyle yeniden ölçüldü: GERÇEK_EXIT=1.
+  · tohum betiği ve üretilen JSON'lar SİLİNDİ (betiğin kendi kuralı).
+
+--- §E · YAPILMAYAN VE NEDENİ ----------------------------------------------
+
+UYGULAMA İÇİ "verimi indir" TUŞU (iOS) YAPILMADI → **18.15** olarak doğdu.
+Gerekçe: (a) politikanın ilan ettiği kanal e-postadır ve o kanal artık
+karşılanabilir; (b) Apple 5.1.1(v) uygulama içi SİLME ister, dışa aktarma
+istemez (silme zaten var); (c) MONEY IN sıralamasında gelir yolunda değil.
+Kalem uydurulmuş bir aciliyetle açılmadı — ölçülmüş hâliyle kuyruğa yazıldı.
+
+ANDROID/RN yarısı T9 gereği Kuşak 3'te (yaş kapısı emsali).
+
+--- §F · CANLIDA KURULU **VE** CANLIDA KOŞTU ------------------------------
+
+Bu deponun en pahalı kayıtlı dersi ayrımıdır ([[feedback_canlida_kurulu_calisti_degil]]):
+"kod canlıda" ≠ "canlıda çalıştı". Betikler sunucuya `dist` ile DEĞİL,
+deploy'un sunucu adımındaki `git pull` ile gider ⇒ alet için deploy şart.
+
+DEPLOY (2026-09-07 ~01:04Z): test kapısı **geçen 3263 · kırmızı 11 (taban 11)**
+· heap tepe 6278/8192 MB · `migrate deploy` bekleyen göç yok · dist takası
+artefakt doğrulaması ✓ · pm2 online · `/health` **ok** (db/firebase/redis ok,
+iki worker alive) · DEPLOY OK.
+
+KURULU: `ls -la scripts/veri-disa-aktar.ts` → 4815 bayt, Sep 7 01:04.
+KOŞTU (prod, SALT-OKUR, hiçbir dosya yazılmadı):
+  · argümansız        → "KULLANIM: --cikti ... ZORUNLU"      EXIT=2
+  · --uid <olmayan>   → "BULUNAMADI ... dosya YAZILMADI"     EXIT=1
+    (bu yol `exportUserData`ı GERÇEKTEN çağırır: DB bağlanır, kapsam türetilir,
+     hesap satırı yok diye vakum kapısı yanar) · /tmp/olmamali.json YOK.
+
+⇒ Alet prod'da MEVCUT ve ÇALIŞIR durumda. Gerçek bir talep geldiğinde
+operatörün elle SQL yazması gerekmez.
+
+⚠ Gerçek bir kullanıcıyla prod çekimi YAPILMADI ve yapılmamalı: kişisel veri
+dışa aktarmak yalnız gerçek bir talep üzerine yapılır. Kanıt zinciri bu
+yüzden "boş sonuç kapısı" üzerinden kuruldu — mekanizmanın tamamı koşar,
+kimsenin verisi diske yazılmaz.

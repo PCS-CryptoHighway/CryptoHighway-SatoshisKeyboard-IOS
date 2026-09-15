@@ -1,0 +1,27 @@
+---
+name: project-ios-device-build
+description: "iOS cihaza build/kur/çalıştır reçetesi + ZORLA YENİDEN BAŞLAT şart (yoksa kullanıcı eski build'i görür) + syncWornDoctrine regresyon dersi"
+metadata: 
+  node_type: memory
+  type: project
+  originSessionId: a2aea522-2e62-4948-9cc7-76012cc628c0
+  modified: 2026-07-22T10:16:13.477Z
+---
+
+**iOS cihaz build reçetesi (iPhone Air, id A94F063D-2320-510B-99EB-8BA6FC6898E2, com.pcs.cryptohighway):**
+```
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -project CryptoHighway.xcodeproj -scheme CryptoHighway -configuration Debug -destination 'platform=iOS,id=A94F...' -allowProvisioningUpdates -derivedDataPath build/DeviceDD build
+xcrun devicectl device install app --device A94F... build/DeviceDD/.../CryptoHighway.app
+xcrun devicectl device process launch --terminate-existing --device A94F... com.pcs.cryptohighway   # ← ŞART
+```
+İmza: Apple Development: Yusuf Islam Aydin. Xcode CLT değil, `DEVELOPER_DIR=/Applications/Xcode.app/...` şart (xcodebuild). Sim build ile önce derleme doğrula, sonra cihaz.
+
+**KRİTİK — ZORLA YENİDEN BAŞLAT (2026-07-21, saatlerce yanlış gitti):** `devicectl install` yeni build'i diske kurar AMA uygulama AÇIKKEN üstüne kurunca iOS **eski çalışan örneği** çalıştırmaya devam eder → kullanıcı değişiklikleri GÖRMEZ ("hiçbir şey gelişmemiş gibi hala aynı"). **Her install'dan sonra `process launch --terminate-existing` ile eski örneği kapat + taze başlat.** Cihazdaki kurulu build'i doğrula: `devicectl device info apps | grep com.pcs.cryptohighway`. Bump = CURRENT_PROJECT_VERSION (project.pbxproj, iki config).
+
+**REGRESYON DERSİ — kimlik item'ı LFA equippedItems'te DEĞİL (2026-07-21):** `identityAmbienceLine` (kuşanılan doktrin, tüm atmosfer/hero/lazer/tab'ın kaynağı) equip'te yazılır, sticky. Bir "syncWornDoctrine" yazıp LFAViewModel.equippedItems'ten türetmeye çalıştım → kimlik item'ları **crypto/pro slotlarında** (LFA slotlarında değil) → hiç bulunamayıp sürekli TEMİZLENDİ → tüm doktrin görseli standarda düşüp gizlendi + doktrin değişmiyor sanıldı. **Ders: worn doktrini LFA equippedItems'ten TÜRETME.** Unequip→standart isteği için kimlik item'larının gerçek equip yerini (equipCryptoItem + equipItem her ikisi identity prefix'te doktrin set eder) anlayıp iki slot sistemini birlikte kontrol et. [[project-identity-lines]], [[feedback-agent-dna-ryu]].
+
+**UNEQUIP→STANDART BUG'I KÖK-NEDEN + ÇÖZÜM (build 104, 2026-07-21):** Kod-seviyesi izleme (screenshot değil — kullanıcı: "kodlardan görebilirsin") ile İKİ kök-neden bulundu. (1) **Kimlik item'ı İKİ slot sistemine girebilir:** CryptoMarketEquipSection/CryptoEquipmentView → `equipCryptoItem` → `cryptoEquippedItems`; **LFAItemEquipSection (LFA hub 'EKİPMAN' slotları)** → `equipItem` → `equippedItems`. LFA slotundan equip edilince unequip `unequipItem` → `refreshAfterEquipChange()` çağırır AMA bu fonksiyon `fetchCryptoEquippedItems`/syncWornDoctrine ÇAĞIRMIYORDU → doktrin asla temizlenmiyordu (takılı). FIX: `refreshAfterEquipChange`'e `fetchCryptoEquippedItems()` eklendi + `syncWornDoctrine` artık ÜÇ fetch'ten de çağrılıyor (crypto/LFA/badge) + union kaynağı badge slotlarını da tarıyor. (2) **`FocusChamberEnvironment`** (LFA Play + Activity yaşayan dünya zemini) `worn`'ı **imperatif param** olarak alıyordu → doktrin temizlenince parent re-render'a kadar takılı. FIX: DoctrineAtmosphere gibi `@AppStorage("identityAmbienceLine")` ile REAKTİF yapıldı. Ayrıca AchievementsView/LiveEventDetailView accent'leri reaktife çevrildi. **Ders: `identityAmbienceLine` okuyan KALICI görsel yüzey @AppStorage olmalı; imperatif `UserDefaults.standard.string(...)` sadece TEK-SEFERLİK event (ses/animasyon tetiği) VE self-reaktif DoctrineAtmosphere'e beslendiğinde kabul.** 87 imperatif okumanın 64'ü DoctrineAtmosphere'e gidiyor (self-healing, OK).
+
+**DOKTRIN TÜRETME KANONİK KURALI + TEMA REACH (build 106-108, 2026-07-22):** Debug overlay (DoctrineDebugOverlay.swift, MainTabView'da #if DEBUG — DOĞRULAMA SONRASI SİLİNECEK) runtime gerçeği gösterdi: backend `getEquippedGameItems` bu oyun-slug'ının **SAHİP OLUNAN TÜM HAVUZUNU** döndürür (`availableQuantity>0 OR equipped`), `equippedSlot` = gerçekten kuşanılmışsa slot no, değilse **null**. `cryptoEquippedItems`/`equippedItems` = HAVUZ (40+ item, üç doktrin birden). **KANONİK: syncWornDoctrine SADECE `equippedSlot != nil` olan kimlik item'larını + badge pasiflerini sayar; ham havuzu ASLA tarama** (tararsan hep bir doktrin bulur, unequip'te temizlenmez). syncWornDoctrine üç fetch'ten de (crypto/LFA/badge) + selectPassive'den çağrılır. **Tema reach:** `DoctrineAtmosphere` (Components/LFAGame/) full-screen sayfa/sheet zeminlerine + sticky sekme/panel şeritlerine (positions/orders/history, Terminal alt panel, numpad sheet'leri, merchant/tüccar bölgesi=TerminalCaravanView:79) uygulanır — kullanıcı düz `Color.colorTabBar` şeridini atmosfere karşı "kırık" görüyor. Kural: düz `colorTabBar` full-screen bg VEYA temalı içeriğe bitişik sticky şerit → DoctrineAtmosphere; küçük bileşen fill (buton/input/CustomTabBar yapısal chrome/#Preview) → BIRAK. `FocusChamberEnvironment` + `StarfieldBackdrop` da @AppStorage ile reaktif (imperatif `worn` param takılı kalıyordu). 87 imperatif okumanın 64'ü self-reaktif DoctrineAtmosphere'e gider (OK).
+
+**Ekran görme döngüsü:** Kör çalışıyorum (render'ı görmüyorum) → kullanıcı screenshot atar, Read ile görürüm, nokta atışı düzeltirim. `.presentationBackground(Color.colorTabBar)` sheet'lerde atmosferi örtüyordu → DoctrineAtmosphere'e çevrildi. Bkz [[project-everywhere-feeling-sweep]].

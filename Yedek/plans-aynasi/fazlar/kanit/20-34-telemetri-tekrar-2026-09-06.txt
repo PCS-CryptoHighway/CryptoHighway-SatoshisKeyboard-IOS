@@ -1,0 +1,60 @@
+TELEMETRİ TEKRAR GÖNDERİMİ — 20.34 — KANIT (2026-09-06, HAT ㉗)
+KAYNAK: 00-INDEKS 20.34 (⑱ §A · fazlar/kanit/20-30-peak-donmus-2026-09-05.txt) — satır **EMİN DEĞİLİM**
+        damgasıyla doğmuştu: *"B0AC51BA'da birebir aynı iki satır; kuyruk 429/5xx'te 30 sn backoff
+        yeniden dener, `lfaSessionEnd` `emit(dedupe:)` kullanmıyor"*.
+YÖNTEM: prod salt-okur ölçüm (iki tur) → kod → yapısal düzeltme + 4 test + 6 mutasyon + deploy + TestFlight.
+
+═══ §A ÖLÇÜM — VE İLK SAYIM YANILTTI ═════════════════════════════════════════════════
+1. tur (zarf anahtarı = install_id + sid + event + t):  21.660 funnel satırı · 20.062 benzersiz
+   anahtar · **1.598 "fazladan" satır (%7,4)**. `auth_step` 1.394 ile başı çekiyordu.
+   ⚠ Bu sayı YANLIŞ okunurdu: anahtar **props'u içermiyordu** ve `t` saniye çözünürlüğünde.
+2. tur (TAM props özdeşliği, sha1): **84 fazladan satır (%0,39)**.
+     auth_step 42 · **lfa_session_end 21** (2.701'de 21 = **%0,78**) · lfa_session_start 8 ·
+     perf_sample 9 · ceremony_shown 2 · unclean_shutdown 1 · dojo_return 1
+   Zarfı aynı ama props'u FARKLI olanlar: **1.514** ⇒ bunlar aynı saniyedeki AYRI olaylar, tekrar DEĞİL.
+   ⇒ [[feedback_ham_sayi_yaniltir]]: "N tane" denen şey önce SINIFLANDIRILIR (1.598 → 84).
+3. Tekrar aralıkları (n=84): **0 sn: 48** · ≤35 sn: 30 · >35 sn: 6 (maks 112.312 sn ≈ 31 saat —
+   indeksin adını verdiği 09-01/09-02 çifti bunlardan biri).
+4. **MEKANİZMA (kanıtlı çıkarım):** tekrarlanan satırların `mem_free`/`mem_used` alanları BİLE aynı.
+   O alanlar her emit'te yeniden okunur ⇒ iki AYRI emit olsaydı farklı olurlardı.
+   ⇒ Bu iki emit DEĞİL, **AYNI GÖVDENİN İKİ KEZ GÖNDERİLMESİ**.
+   Kök: `FunnelTelemetry.send()` `error != nil` (zaman aşımı/iptal) ve 5xx'te `false` döner; satır
+   kuyrukta KALIR — ama sunucu onu ZATEN yazmış olabilir (klasik at-least-once).
+   İndeks satırının "30 sn backoff" hipotezi KISMEN doğru: 84'ün 30'u o pencerede, 48'i 0 sn
+   (aynı saniyede iki gönderim), 6'sı çok sonra (kuyruk ertesi gün boşaldı).
+   ⇒ `emit(dedupe:)` (süreç-ömrü sözlüğü) bu kusuru ÇÖZMEZDİ: sorun emit'te değil GÖNDERİMDE.
+
+KARAR (ağırlık 2 · iddia doğruluğu): etki küçük (%0,39; huni yüzdeleri <%1 kayar) ⇒ karar
+değiştirmiyor, ama sayaç kirliliği ölçümün kendisini aşındırır. Orantılı düzeltme: SAYMA değil YAPI.
+
+═══ §B İNEN ══════════════════════════════════════════════════════════════════════════
+- iOS `FunnelTelemetry.emit`: zarfa **`eid`** (UUID) — ZARFTA bir kez üretilir. Kuyruk gövdeyi bir kez
+  serileştirdiği için yeniden gönderim AYNI kimliği taşır. (Gönderim yolunda üretilseydi her deneme
+  yeni kimlik alır ve düzeltme SESSİZCE hiçbir şey yapmazdı — nöbet kuralı 2 tam bunu çiviler.)
+- Sunucu `UiErrorLog_eid_tekil`: **KISMİ UNIQUE index** `((meta->>'eid')) WHERE meta->>'eid' IS NOT NULL`.
+  İkinci yazım VERİTABANI seviyesinde imkânsız; okuyucuların "tekille" diye HATIRLAMASI gerekmez.
+  ⚠ KISMİ olması şart: `eid` taşımayan eski satırlar ve eski istemciler etkilenmez (T3 çiviliyor).
+- `createUiLog`: P2002'yi yakalar ve **200** döner ⇒ istemci satırı kuyruktan DÜŞÜRÜR. Sessiz 5xx
+  bırakılsaydı aynı satır sonsuza dek yeniden denenirdi.
+- M-2 sözleşmesi: kısmi/fonksiyonel index şemada İFADE EDİLEMEZ ⇒ `0_baseline`a da yazıldı
+  (`tests/ops/kurulum-tabani.test.ts` kuralı; ㉖'da öğrenildi).
+TESTLER: `tests/ui-log/telemetri-tekrar.test.ts` 4 (vakum+yazım · aynı eid ikinci kez → satır yok +
+  <500 · eid'siz eski istemci aynen · farklı eid iki satır).
+MUTASYON 6/6 🔴: MT1 index düşürülür · MT2 P2002 yakalaması sökülür (500 → sonsuz deneme) ·
+  MT3 index KISMİ değil (eski istemci susturulur) · MT4 `eid` zarftan çıkar · MT5 `eid` gönderim
+  yolunda üretilir · MT6 429 yeniden-deneme sözleşmesi bozulur.
+
+⚠ ÖLÇÜM HİJYENİ (kendi aletimde): mutasyon koşucusu index'i DROP edip geri kurarken `CREATE UNIQUE
+  INDEX`in çıkış kodunu OKUMUYORDU. Index yokken yazılan iki özdeş satır yüzünden geri kurma
+  BAŞARISIZ oldu ve M0 sessizce kırmızıya döndü — düzeltmenin kendisi kaybolmuş gibi göründü.
+  Aynı sınıf: [[feedback_vakum_basari]]. Satırlar temizlenip index geri kuruldu, M0 yeşil.
+
+KAPILAR: sunucu `tsc` 0 · deploy test kapısı **geçen 3173 / kırmızı 11 (taban 11)** · `migrate deploy`
+  prod'da "All migrations have been successfully applied" → index canlıda · **DEPLOY OK** ·
+  iOS Debug BUILD SUCCEEDED · `strings_doctor --strict` 0 · nöbet **153/153**.
+CANLI: sunucu `be8461f` push + deploy · iOS `a7e1f19e` push (rev-list 0) · pbxproj `320fcbae` ·
+  **303 TestFlight'ta (VALID, kapi:durum 15:5x)**; 272 IN_REVIEW dokunulmadı.
+DENEYİM KANITI SINIRI: gerçek bir yeniden-gönderim cihazda ÜRETİLMEDİ (zaman aşımı senaryosu).
+  Kanıt: prod ölçümü (84 özdeş satır) + 4 test (biri gerçek ikinci POST) + 6 mutasyon.
+  İLERİYE DÖNÜK ÖLÇÜM: 303 sonrası aynı sorgu tekrar koşturulur — `eid` taşıyan satırlarda
+  TAM ÖZDEŞ tekrar **0** olmalı; eid'siz eski satırlarda sayı donar (yeni tekrar eklenmez).

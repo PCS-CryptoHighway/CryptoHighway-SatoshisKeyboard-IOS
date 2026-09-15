@@ -1,0 +1,72 @@
+REALTIMESERVICE ÇOK-BAĞLAM YARIŞI — 20.31 — KANIT (2026-09-05, HAT ⑲)
+KAYNAK: 00-INDEKS 20.31 (⑰ lens 3 ADAY 1) · fazlar/kanit/20-24-forge-sigsegv-2026-09-05.txt §B
+YÖNTEM: 3 lens (kod bağlam haritası · simülatörde Thread Sanitizer GERÇEK ölçüm · sunucu WS kapanış sınıfları/sıklığı)
+        + çürütme → hop düzeltmesi (D1-D9) + yapısal nöbet + mutasyon + TSan yeniden ölçüm + derleme + TestFlight.
+
+═══ §A ÖLÇÜM — YARIŞ GERÇEK (TSan, EMİNİM) ═══════════════════════════════════════════════
+- TSan derlemesi (`-sanitize=thread`, derivedData `chw-tsan`, `libclang_rt.tsan_iossim` yüklü) sim 76B6'ya kuruldu; tetik:
+  her turda taze açılış → bağlan (8 s) → aynı hesapla ikinci istemci (Mac'te node ws, sim'in ID token'ı DEBUG print'ten hasat,
+  değer basılmadı) → sunucu sim'e `sessionReplaced` + close(4000) → eşzamanlı teardown → terminate; **30/30 bağlandı, 30/30
+  ezildi (31 teardown)**. Ek tetik: arka plan/ön plan ×20 (soket düşmedi, 0 uyarı). Wi-Fi'a dokunulmadı.
+- **1 TSan raporu (tur 26/30), hipotezin tam kendisi:** Write 8 B — T14 URLSession delegate kuyruğu:
+  `RealTimeService.urlSession(_:webSocketTask:didCloseWith:reason:)` `task = nil` (:1521) × Previous read 8 B — T13 workQueue:
+  `sendPing()` `guard let self, let t = self.task` (:1386). Konum: `RealTimeService` heap bloğu ofset 0xf0 = `task` alanı.
+- Çürütme hükmü: yakalanan örnek nil-üstüne-nil (o an `closeInternal` WQ'da `task`ı zaten nil'lemişti; iptal-sonrası fazladan bir
+  `sendPing` — `try? await Task.sleep` iptalde döner, `isCancelled` yeniden bakılmadan bir kez daha koşar) → bu örnek ÇÖKEMEZ.
+  Kanıtladığı şey: delegate kuyruğu ile workQueue arasında happens-before YOK; aynı teardown'da `closeInternal :921` (WQ) ×
+  `didCloseWith :1521` (DQ) yazım-yazım çifti de senkronsuz = çift release sınıfı. TSan bir hücre için ilk çakışmayı raporlar;
+  `:921` raporunun yokluğu sıralama kanıtı değil.
+- Kod haritası (lens 1, satır satır): `task` 25 erişimden 6'sı WQ dışı (handleFailure CP/DQ · didCloseWith DQ · connectInternal
+  guard CP · sendJSON/sendSubscribe DQ (didOpen yolu) · receive loop CP her karede); `pingTask/receiveTask/reconnectTask/
+  reconnectAttempt/isConnecting` benzer; `lfaOutbox` %100 WQ (doğru model — `:957-960` yorumu ilkeyi yazmış).
+  Gerçek eşzamanlı çiftler: S1 sunucu close frame → didCloseWith (DQ) ∥ receive() hatası → handleFailure (CP): task/pingTask/
+  receiveTask/reconnectTask; F sınıfı (deploy restart, close frame YOK → yalnız receive hatası CP) ∥ o anda WQ'da tap/ping.
+- Sunucu (lens 3): kapanış sınıfları 1008 auth · 4000 replace · 4001 auth expiry · 4003 uid · 4008 rate limit · F = pm2 restart
+  (close frame yok; graceful shutdown yok; idle/ping timeout YOK — sunucu ping atmaz, `ws` autoPong). Prod 25,5 s out-log
+  penceresi: A-E sınıfları 0; restart 246/30 gün (pm2.log tam kapsam, ≈8,2/gün; 241 SIGINT = deploy/elle, 1 SIGABRT); restart
+  anında bağlı istemci 0-2, neredeyse hep kurucu/dev hesabı; 7 misafirin hiçbiri restart penceresinde değil. 30 günlük WS
+  kapanış sayımı ÖLÇÜLEMEZ (log rotasyonu ~25 saat). Aynı-hesap tetiği prod'a yalnız kendi hesabının Redis/DB satırlarını
+  yazar (ws:online_users · lfa:state · günde 1 userMissionProgress) → test hesabıyla GÜVENLİ.
+- **Etki/ağırlık hükmü (çürütme): 5 ALET + 2 iddia doğruluğu** — yabancı oyuncuda gözlenen fırsat 0/25,5 s; fırsat başına çökme
+  ≤1e-3 (mekanizmadan, EMİN DEĞİLİM); sessiz kayıp DEĞİL. İnceleme riski ≈ 0. Oyuncu × deploy büyüdükçe sınıf büyür → şimdi
+  kapatılır, gelir kapısı diye sunulmaz.
+
+═══ §B İNEN (iOS, RealTimeService.swift; tap yolu DEĞİŞMEDİ) ══════════════════════════════════
+D1 `handleFailure(_:from:)` sarmalayıcı = hop; `handleFailureLocked` `kuyrukOnKosulu()` + kimlik kapısı (`failed !== task` → çık:
+   aynı kapanışın ikinci kanalı ikinci `scheduleReconnect`/backoff artışı üretmez); 5 çağıran aynı (send/sendPing/receive `from: t`).
+D2 `connectInternal` catch → hop (`isConnecting = false` + kilitli gövde); badURL dalındaki CP yazımı kalktı.
+D3 `startReceiveLoop(task t:)` soketi BİR KEZ alır; döngü `self.task` okumaz (cooperative pool'dan alan okuması yok).
+D4 `reconnectTask` → `workQueue.async { connectInternal() }`.
+D5 `didOpenWithProtocol` → hop + kimlik kapısı (`webSocketTask === self.task`; bayat open düşer).
+D6 `didCloseWith` → hop + kimlik kapısı (task zaten nil / değiştirilmiş eski soketin geç kapanışı → çık; bayraklar sonraki
+   connect'te zaten sıfırlanıyor).
+D7 `deinit` satır içi temizlik (singleton; pratikte koşmaz). D8 `kuyrukOnKosulu()` (`#if DEBUG dispatchPrecondition(.onQueue)`)
+   12 kilitli fonksiyonun başında — Debug/TestFlight-Debug'da yanlış kuyruk o satırda durur; Release sıfır maliyet.
+D9 `connect()` ana thread'den `isConnecting` okumaz (`.connecting` durumu).
+`sendLFAAction` (timestamp hop'tan önce) · `flushLFAOutboxLocked` · `subscribeDesired` flush hop'u DOKUNULMADI; seri kuyruk FIFO
+→ tap varış sırası aynı. actor REDDEDİLDİ (Task{} posta kutusu FIFO değil → tap sırası; NSObject/delegate; 150-250 satır).
+Nöbet `tools/numbers/realtime_kuyruk_guard.py` (yapısal tarayıcı: bağlam yığını FN/WQ/TASK/DEINIT; dize literalleri + yorumlar
+   ayıklanır — "yorum kodu taklit eder"): A 25 alan ataması yalnız WQ · B delegate hop+kimlik · C Task içinden connectInternal
+   yok · D handleFailure sarmalayıcı/kilitli + receive soketi bir kez · E workQueue.sync yok. İlk sürüm 8 sahte kırmızı verdi
+   (çok satırlı imza · atama satırının açtığı Task{} · `.receive(on: workQueue).sink` · yorumdaki `self.task`) → düzeltildi.
+   M0 ✅. MUTASYON: MR1 didClose hop söküldü 🔴(A) · MR2 handleFailureLocked ön-koşulu 🔴(A) · MR3 reconnectTask doğrudan 🔴(C) ·
+   MR4 kimlik kapısı 🔴(B) · MR5 receive self.task 🔴(D) · MR6 connectInternal catch CP yazımı 🔴(A) — 6/6, her biri kendi kuralıyla.
+TSan YENİDEN ÖLÇÜM (düzeltme sonrası, aynı tetik, aynı hesap): 30/30 kapanış, 0 uyarı (öncesi 1/31).
+KAPILAR: Debug sim BUILD SUCCEEDED · strings_doctor bloklayıcı 0 · nöbet 147/147 (realtime_kuyruk_guard dahil).
+CANLI: iOS `7b9933f5` push (rev-list 0) · 296 TestFlight'ta (VALID, yüklendi 23:17; pbxproj `0c80305d`; 272 IN_REVIEW dokunulmadı) · 272 IN_REVIEW dokunulmadı.
+Deneyim kanıtı: yarış sınıfı TSan ile kanıtlandı ve düzeltme sonrası aynı tetikte görülmedi; canlıda çökme sıklığı ölçülmemişti
+(0/31 TSan koşusunda da çökme yoktu) → "çökme düzeldi" DENMEZ, "yarış kapandı" denir.
+
+═══ §C YAN BULGULAR (dokunulmadı; indekse) ═══════════════════════════════════════════════
+- §61 yorumu (`:586-596` "server biyolojik sırayı görür, APS bozulmaz") YANLIŞ: sunucu APS/PACE/CADENCE'ı VARIŞ zamanıyla sayar
+  (`lfa.redis.ts:160-163/261/279`); kopukluk sonrası outbox flush'ı N tap'i tek saniyede varmış gösterir → PACE (>140) /
+  CADENCE (jitter<8 ms ×100) bayrağı → koşu sıralamaya girmez. Deploy ≈7 s + 1 s backoff ile 35 APS'de tapleyen oyuncu eşiğe
+  ulaşabilir. Yarışın DIŞINDA, hop değiştirmez. Sıklık ÖLÇÜLMEDİ (restart penceresinde yabancı oyuncu 0). → 20.35 (sessiz kayıp ADAYI).
+- `.connected` durumu soket açılmadan gönderiliyor (`startReceiveLoop` başı, resume'dan hemen sonra): el sıkışma penceresindeki
+  tap'ler outbox'a değil doğrudan `t.send`e gider; el sıkışma düşerse sessiz kaybolur (yeniden kuyruklanmaz). → 20.36.
+- Sunucu 4000 yolunda eski soketin close'u KOŞULSUZ `sRem ws:online_users` → yeni canlı oturum çevrimiçi kümesinden düşer →
+  `lfa-decay.worker` o kullanıcıyı sonraki bağlanmaya kadar taramaz (boşta decay uygulanmaz). LFA donuk → rapor. → 20.37.
+- `isSessionReplaced` reconnect'i bastırır → ezilen istemci kendi kendine hiç yeniden bağlanmaz (tasarım; iki cihazlı oyuncuda
+  ping-pong önlenir). Not.
+- Ölçüm hijyeni: `.sim-token` süresi dolmuş custom token (f1-kare2 deseni bayat); sim'de TSan build kurulu kaldı; simülatör
+  ekranında "Open in CH Anatomi?" diyaloğu (openurl denemesi; `cryptohighway://` iki uygulamada kayıtlı) — bir Cancel ister.

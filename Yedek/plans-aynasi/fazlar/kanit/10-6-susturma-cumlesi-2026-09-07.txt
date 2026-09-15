@@ -1,0 +1,97 @@
+10.6 — SUSTURULAN OYUNCUYA NE SÖYLENİYOR · KANIT
+=================================================
+Tarih: 2026-09-07 · HAT (55) (T17 uyku yetkisi)
+KAYNAK indeks 10.6 (kendi doğurduğum kalem, 10.4 §F)
+
+--- §A · NİYE BU KALEM ----------------------------------------------------
+
+10.4'te ceza indi (`chatBannedUntil` + susturma kapısı) ama **söylenmemiş
+kaldı**: susturulan oyuncu jenerik bir *"gönderilemedi"* görüyordu. Bu
+deponun kendi yasası (§3.45): **doğru davranış + söylenmemiş gerçek = yine
+sessiz kayıp.** Kendi açtığım boşluğu bir sonraki hatta kapatmak, "erteleme
+yok" kuralının uygulaması.
+
+--- §B · ÖLÇÜM DAHA BÜYÜK BİR ŞEY GÖSTERDİ -------------------------------
+
+İlk kontrol: yeni `CHAT_MUTED` kodu, ㊵'de indirdiğim **hata sözleşmesi
+nöbetini** kırdı mı? Nöbet **YEŞİL** dedi ve *"anlık görüntü GÜNCEL"* diye
+ekledi. Şüphelendim ve kapsamı ölçtüm:
+
+  · Nöbet yalnız sunucunun **`ErrorCode` ENUM'una** bakıyor (17 kod).
+  · Ama sunucu kodların çoğunu enum'a koymadan `HttpError`a **HAM DİZE**
+    olarak geçiriyor: ölçüldü, enum DIŞINDA **~168 kod**.
+  ⇒ Nöbet ~185 kodun 17'sini kapsıyordu ve çıktısı *"17 kod tanınıyor ve
+    cümleye çevriliyor"* diyordu. Bir okuyucu bundan **"tüm hata kodları
+    oyuncuya cümle olarak ulaşıyor"** sonucunu çıkarırdı.
+  ⇒ [[feedback_arac_kapsami]]: **aracın VARLIĞI kapsamı değildir** — ve bu
+    sefer araç BENİM kendi indirdiğim nöbetti.
+
+⚠ VE SAYIYI BASMADAN ÖNCE SINIFLANDIRDIM: ilk tarayıcım **273** "kod" saydı;
+içinde `ACTIVE`, `ANDROID`, `APS_MASTER` gibi DURUM ve EŞYA sabitleri vardı.
+Tarayıcı iki gerçek konuma daraltıldı (`HttpError(...)` çağrısının son büyük-
+harf dizesi + soket `kod: 'X'`) ve sayı **`~` işaretiyle** basılıyor; nöbetin
+çıktısında *"sınıflandırılmamış sayı hüküm sayılmaz"* yazılı
+([[feedback_ham_sayi_yaniltir]]).
+
+--- §C · İKİNCİ ÖLÇÜM: SÜRE SOKETTE DÜŞÜYORDU ----------------------------
+
+`sendMessage` susturmada `details.until` gönderiyor. Ama `chat.socket.ts`in
+catch'i yalnız `code` ve `message` taşıyordu ⇒ **bitiş anı sokette
+düşüyordu** ve oyuncu *"ne zaman bitecek"* sorusunun cevabını göremiyordu.
+Ceza gizli olamaz: susturmanın kendisi kadar SÜRESİ de söylenir.
+
+--- §D · İNEN --------------------------------------------------------------
+
+SUNUCU: soket hata zarfına `bitis` (yalnız süreli cezada dolar).
+iOS:
+ · `ChatSendResult` + envelope `bitis`
+ · `CHAT_MUTED` cümlesi **SÜREYİ söyler**; bitiş bilinmiyorsa **uydurulmaz**
+   (süresiz cümleye düşer — "yakında biter" demek bilmediğimizi söylemektir)
+ · 7 sohbet kodu (`CHAT_BLOCKED` · `CHAT_SELF_DM` · `CHAT_FORBIDDEN` ·
+   `CHAT_NOT_MEMBER` · kanal ailesi) + 6 moderasyon kodu (`REPORT_*` ·
+   `BLOCK_*` · `CHAT_MSG_NOT_FOUND`) → `AppError` + `ErrorMapper` + EN/TR
+ · ⚠ `CHAT_BLOCKED` cümlesi **KİMİN engellediğini SÖYLEMEZ**: sunucu iki
+   yönde de aynı hatayı döndürür ve bu kasıtlıdır; cümle o sınırı korur.
+NÖBET: kapsam **CANLI YÜZEYE** göre genişledi (`CHAT_`/`BLOCK_`/`REPORT_`
+zorunlu), kapsam dışı sayı BASILIR — **yazılmamış sınır, olmayan sınırdır**.
+
+--- §E · MUTASYON — VE NÖBETİM ÜÇ YERDEN ZAYIFTI -------------------------
+
+İlk batarya **2/6**. Üç ayrı zayıflık:
+
+ (a) **MC3/MC4 yeşil** — `ErrorMapper` girdisini silen mutasyon ısırmadı,
+     çünkü kuralım kodu **TÜM kaynakta** arıyordu ve aynı dize
+     `AppError.swift`teki enum ham değerinde (`case reportSelf =
+     "REPORT_SELF"`) hâlâ duruyordu. *Bir jeton, iki geçiş* — **beşinci kez**
+     ([[feedback_varlik_sorgusu_kordur]]). Ve buradaki anlam keskin:
+     **enum'a eklemek oyuncuya HİÇBİR ŞEY söylemez; cümleye çeviren
+     EŞLEMEDİR.** Kural eşleme dosyalarına çekildi.
+ (b) **MC5/MC6 yeşil** — nöbet **KENDİ devre dışı kalmasını görmüyordu**:
+     zorunlu listeyi boşaltan ya da tarayıcıyı körleştiren mutasyonlar yeşil
+     geçti, çünkü **boş kümede "eksik yok" her zaman doğrudur**
+     ([[feedback_vakum_basari]]). İki VAKUM KAPISI kondu: tarayıcı ölçemezse
+     kırmızı; zorunlu küme 8'in altına düşerse kırmızı.
+
+SON BATARYA — **6/6 KIRMIZI** (çapa doğrulaması her mutasyonda koştu):
+  MC1 CHAT_MUTED cümlesi sökülür      🔴
+  MC2 CHAT_BLOCKED cümlesi sökülür    🔴
+  MC3 REPORT_SELF eşlemesi sökülür    🔴
+  MC4 BLOCK_SELF eşlemesi sökülür     🔴
+  MC5 canlı yüzey kuralı sökülür      🔴 (vakum kapısı yanar)
+  MC6 tarayıcı körleştirilir          🔴 (ÖLÇEMEDİ kırmızısı)
+  ağaç yedekle birebir: True
+
+--- §F · KAPILAR VE TESLİM ------------------------------------------------
+
+`strings_doctor --strict` 0 bloklayıcı · **158 nöbet yeşil** (diskte 158 =
+koşan 158) · `tsc --noEmit` 0 · ARCHIVE SUCCEEDED · **build 310 yüklendi** ·
+iOS `33d232cd` + pbxproj `cd0988ee` itildi · 272 IN_REVIEW dokunulmadı.
+SUNUCU deploy: kapı **3295**/11 tabanda · `/health ok` · DEPLOY OK
+(sunucu `d3a557d`).
+
+--- §G · AÇIK KALAN (dürüstçe) --------------------------------------------
+
+**10.7 doğdu**: kapsam dışı ~168 kod (barter · clash · gift · invite
+aileleri). Bunların iOS yüzeyi henüz YOK, o yüzden bugün oyuncuya
+ulaşmıyorlar — ama yüzey açıldığı gün her biri jenerik cümleye düşecek.
+Nöbet sayıyı BASIYOR ki bu sınır görünmez olmasın.

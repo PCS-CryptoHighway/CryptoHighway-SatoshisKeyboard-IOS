@@ -1,0 +1,57 @@
+ÇÖKME KAYITLARI ÇEKİLDİ — 20.25 KAPANDI · 20.47 DOĞDU VE İNDİ (2026-09-06, HAT ㉘)
+KAYNAK: 00-INDEKS 20.25 (READER-EL: *"telefon ekranı açık kalsın ki kalan 13 sig5 çökme logu çekilebilsin"*)
+        + 20.17 (13 SIGTRAP'in YERİ bilinmiyordu) · Reader: *"bende bekleyenleri sen yapabilir misin?"*
+YÖNTEM: cihaz erişimi ölçüldü → 26 `.ips` çekildi → sınıflandırma → sembolize yığın → tip düzeyinde düzeltme
+        + nöbet + 5 mutasyon + derleme + TestFlight.
+
+═══ §A READER-EL SANILAN KALEM BENİM ELİMDEYMİŞ ══════════════════════════════════════
+`devicectl list devices` → iPhone Air **available (paired)**; `info lockState` → `passcodeRequired: false`,
+`unlockedSinceBoot: true`. Yani telefonun ekranının açık TUTULMASINA gerek yoktu: tünel kuruldu ve
+`devicectl device copy from --domain-type systemCrashLogs` ile **26 CryptoHighway kaydı** indi
+(`$CLAUDE_JOB_DIR/tmp/ips-2025/`). ⇒ **20.25 READER-EL DEĞİLMİŞ.** Kalem 09-05'te "Reader'ın elinde"
+diye kapatılmıştı; ölçüm yapılsaydı o gün de çekilebilirdi. Ders: *"READER-EL" bir sınıflandırmadır ve
+sınıflandırma ÖLÇÜLMEDEN yazılırsa iş orada durur.*
+
+═══ §B 21 SIGTRAP — ÜÇ YER, İKİSİ AYNI KUSUR ════════════════════════════════════════
+Kayıtlar sembolize GELDİ (debug dylib) — `atos`a gerek kalmadı.
+  ① **13 × `static AmbientGate.register(_:)`** — build 238/239, **hepsi DEBUG kurulumu**.
+     `Utils/AmbientBreath.swift`teki blok BAŞTAN SONA `#if DEBUG` içinde ⇒ TestFlight/Release'de
+     DERLENMİYOR, dolayısıyla oyuncuda OLAMAZ. Nöbetin kendi başlığı zaten yazmış:
+     *"Bu nöbet gerçek bir yapısal çifti yakaladı ve doğru yaptı … uygulama telefonda kapandı (signal 5)"*.
+     ⇒ **İndeksin "13 sig5" kalemi bir GELİŞTİRİCİ NÖBETİDİR, oyuncu çökmesi değil.** (Ve 08-14'te
+     yumuşatıldı: `register` artık 0,5 sn sonra ölçüyor — kayıtların yoğunluğu 08-13/08-14'te.)
+  ② **8 × `CheckedContinuation.resume` ← `RealTimeService.sendPing()`** — thread
+     `com.apple.NSURLSession-delegate`; build 231/236/240/243/245/249; **2'si RELEASE** (build 236).
+     Yığın (birebir):
+        0 libswiftCore          _assertionFailure(_:_:file:line:flags:)
+        1 libswift_Concurrency  CheckedContinuation.resume(returning:)
+        2 CryptoHighway         closure #1 in closure #1 in closure #1 in RealTimeService.sendPing()
+        3 CryptoHighway         thunk for @escaping @Sendable (@guaranteed Error?) -> ()
+     ⇒ `URLSessionWebSocketTask.sendPing`in tamamlayıcısı **birden fazla kez** çağrıldı; ikinci
+     `cont.resume()` FATAL. "Checked" continuation bu kontrolü **RELEASE'de de** yapar ⇒ bu bir
+     DEBUG uyarısı değil, oyuncunun oturumunu bitiren GERÇEK çökme.
+  ③ (① ve ② dışında üçüncü bir yer YOK; 26 dosyanın 5'i `cpu_resource`/kaynak raporu, çökme değil.)
+⚠ ①'in 13'ü ile ②'nin 8'i toplam 21 — ⑭'ün "13 SIGTRAP" sayısı YALNIZ ①'i sayıyormuş; ② o zaman
+  görülmemişti çünkü MetricKit özetinde çerçeve yoktu (çerçeve alanı 288'de eklendi).
+
+═══ §C İNEN — 20.47 (tip düzeyinde) ══════════════════════════════════════════════════
+Kod BUGÜN de aynıydı: ⑲/20.31 `RealTimeService` yarışını kapattı ama BU ŞEKLİ kapatmadı.
+- `Utils/TekAtisDevami.swift` (yeni): `NSLock`lu, tek-atış continuation sarmalayıcısı; ikinci
+  `resume` NO-OP (alternatifi `fatalError`dır). `dondur/firlat/bitir`.
+- Depodaki **DÖRT** continuation'ın hepsi sarmalandı — kusur `sendPing`e değil ŞEKLE özgü
+  (ikiz ekran kuralı): `sendPing` · Firebase `getIDTokenForcingRefresh` · Apple oturum delegesi ×2.
+- Sarmalayıcı continuation'ın **DOĞDUĞU yerde** kurulur (delege artık sarmalıyı alır) ki nöbet
+  çıplak kalanı görebilsin — ilk yazımda delege içinde kuruluyordu ve nöbet iki çağrı yerini
+  "sarmalanmamış" diye KIRMIZI yaktı; kural haklıydı, kod ona uyduruldu.
+- DEĞİŞMEYEN: ping'in işi, WS sözleşmesi (429/5xx yeniden deneme), LFA mekaniği, tap-zone.
+NÖBET `tools/numbers/tek_atis_devam_guard.py` (4 kural; **yeni bir `withChecked*Continuation`
+  sarmalayıcısız doğarsa KIRMIZI** — kapsam elle hatırlanmaz).
+MUTASYON 5/5 🔴: MU1 `sendPing` çıplak resume'a döner · MU2 delege çıplak continuation tutar ·
+  MU3 sarmalayıcı devamı sıfırlamaz · MU4 sarmalayıcı kilitsiz · MU5 yeni sarmalanmamış continuation.
+KAPILAR: Debug sim BUILD SUCCEEDED (ilk deneme kırmızı: `TekAtisDevami(cont)` tip çıkarımı —
+  `<Void, Never>` açıkça verildi) · `strings_doctor --strict` 0 · nöbet **154/154**.
+CANLI: iOS `7e586fd2` push (rev-list 0) · pbxproj `07ac61cf` · **304 TestFlight'ta (VALID, kapi:durum 17:0x; upload %98 OK 16:53)**; 272 IN_REVIEW dokunulmadı.
+DENEYİM KANITI SINIRI: çift resume CİHAZDA yeniden ÜRETİLMEDİ (yarış, istemli tetiklenemedi).
+  Kanıt: 8 çökme kaydı (2'si Release) + sembolize yığın + nöbet + 5 mutasyon.
+  İLERİYE DÖNÜK ÖLÇÜM: 304 sonrası aynı `.ips` çekimi tekrarlanır — `sendPing` kaynaklı yeni
+  SIGTRAP **0** olmalı. `AmbientGate` kayıtları DEBUG kurulumlarda devam edebilir (beklenen).

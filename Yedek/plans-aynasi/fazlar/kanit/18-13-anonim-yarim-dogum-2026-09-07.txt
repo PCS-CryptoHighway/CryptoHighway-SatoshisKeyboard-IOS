@@ -1,0 +1,79 @@
+18.13 — ANONİM (MİSAFİR) YARIM DOĞUM · KANIT
+=============================================
+Tarih: 2026-09-07 · HAT ㊹ (T17 uyku yetkisi)
+Kalem doğuşu: 18.11 (㉝) — *"4 vaka 09-03'te Firebase'de anon hesap açıldı,
+oyun satırı doğmadı; mekanizma ÖLÇÜLEMEDİ, uydurma teşhis yazılmadı."*
+
+--- §A · SIRA SÖZLEŞMESİ (koddan, tahminle değil) --------------------------
+
+iOS `Service/GuestSession.swift` başlığı sırayı açıkça yazıyor:
+  1. `Auth.auth().signInAnonymously()` → anonim Firebase oturumu (uid DOĞAR)
+  2. `POST /users/guest { platform, birthDate }` → sunucu satırı açar
+  3. `SessionManager.refresh()` → oyuncu içeri girer
+
+⇒ Anonim Firebase kullanıcısı, oyun satırından ÖNCE doğar. Bir "yetim anon"
+demek: **1. adım oldu, 2. adım tamamlanmadı.**
+
+⇒ Ve bu KİLİTLENME DEĞİL: bir sonraki açılışta `SessionManager.evaluate`
+backend satırı bulamaz, `.signingUp`a düşer ve oyuncu kapıya geri gelir
+(18.11 §D'deki iOS kendi-kendini-onarma bulgusunun misafir ikizi).
+
+--- §B · MEKANİZMA ZATEN ⑮'DE KAPATILMIŞ (kodun kendi notu) ---------------
+
+`GuestSession.bootstrap` içindeki yorum:
+  *"2026-09-05 (HAT ⑮): 403 dışındaki HER misafir doğuşu hatası TELEMETRİSİZDİ
+   — 4 install `enter`da kaldı, sunucuda anonim kullanıcı doğmadı ve neden
+   olduğu okunamadı."*
+⇒ 18.13'ün tarif ettiği vakalar, ⑮'in ölçtüğü vakaların TA KENDİSİ; ve ⑮
+telemetriyi (`AuthTelemetry.report(.guestBootstrap, …)`) 290 ile indirmiş.
+403 `GUEST_DISABLED` ayrı kovada duruyor (politika, hata değil).
+
+--- §C · ÖLÇÜM: AÇIK TEK BİR GÜNDE, VE TEKRARLAMAMIŞ --------------------
+
+Prod `auth_step` olayları, `step = guest_bootstrap`, güne göre (salt-okur):
+
+    2026-08-21  enter=1  ok=1
+    2026-08-22  enter=1  ok=1
+    2026-08-23  enter=1  ok=1
+    2026-08-24  enter=2  ok=2
+    2026-08-25  enter=2  ok=2
+    2026-08-26  enter=2  ok=2
+    2026-08-27  enter=10 ok=10
+    2026-08-28  enter=5  ok=5
+    2026-08-29  enter=4  ok=4
+    2026-08-30  enter=5  ok=5
+    2026-08-31  enter=8  ok=8
+    2026-09-02  enter=2  ok=2
+    2026-09-03  enter=7  ok=2   ← AÇIK = 5
+    2026-09-04  enter=4  ok=4
+    2026-09-05  enter=7  ok=7
+    2026-09-06  enter=9  ok=9
+    ─────────────────────────────
+    TOPLAM      enter=70 ok=65  (tamamlanma %92,9)
+
+⇒ **Bütün açık TEK GÜNDE (2026-09-03) ve 5 tane** — 18.11'in "4" tahmini bir
+eksikti. Diğer 15 günün HEPSİ tam (enter == ok).
+
+Ve 09-03, ⑮'in ölçtüğü Apple beta-inceleme penceresidir (81 dış install'ın
+77'si Apple otomasyonu; o pencerede `auth_fail oauth gid.-1 ×5 / apple.1000 ×3`
+ve `firebase_signin 17004 ×6` var — hepsi iptal sınıfı).
+
+DÜZELTME SONRASI (⑮, 2026-09-05): `guest_bootstrap` HATA satırı = **0**;
+09-05 ve 09-06'da 16 giriş, 16 tamamlanma.
+
+--- §D · HÜKÜM: KAPANDI-ÖLÇÜMLE -------------------------------------------
+
+· Mekanizma sınıfı BELLİ: 1. adım (Firebase anon) ile 2. adım (sunucu satırı)
+  arasında akış kesiliyor. Oyuncu KİLİTLENMİYOR (bir sonraki açılış kapıya
+  döndürür).
+· Vakalar TEK GÜNE ait ve o gün Apple otomasyonunun penceresi; TEKRARLAMAMIŞ.
+· O günün SEBEBİ geriye dönük ÖLÇÜLEMEZ — telemetri o tarihte yoktu.
+  **Uydurma teşhis yazılmadı** (25.12 emsali: "geçmiş ölçülemez, gelecek
+  ölçülür"). ⑮ tam olarak o "gelecek"i açtı ve bugüne dek 0 hata bildirdi.
+· Bu tur KOD DEĞİŞMEDİ — değiştirilecek bir şey ölçülmedi. Var olmayan bir
+  kusura düzeltme yazmak, bu defterin en pahalı sınıfı olurdu.
+
+YENİDEN AÇMA ÖLÇÜTÜ (kalem bununla dirilir):
+  · `guest_bootstrap` HATA satırı >0 görülürse (artık sınıflı kodla gelir), ya da
+  · herhangi bir günde `enter − ok > 0` olursa.
+Bu iki sayı da `auth_step` olaylarından okunur; ek alet gerekmez.

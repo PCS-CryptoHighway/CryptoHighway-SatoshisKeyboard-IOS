@@ -1,0 +1,117 @@
+18.14 — HALKA AÇIK KITLIK SAYACI GERÇEĞİ SÖYLEMİYORDU · KANIT
+=============================================================
+Tarih: 2026-09-06 · HAT ㉟ (Reader: "ilerle")
+Ağırlık: 2 (iddia doğruluğu) + PARA ETİĞİ ("sahte kıtlık yok" — ihlal edilemez madde)
+Kalem doğuşu: 18.11 ölçümü (2026-09-06) — "108'in 12'si bir daha giriş yapamaz ama sayaçta duruyor".
+
+--- §A · KALEM BÜYÜDÜ: iç sayaç sanıyordum, HALKA AÇIK BİR İDDİA çıktı ------
+
+18.14 "yönetici karnesindeki sayı 12 fazla" diye doğmuştu. Okuyucuları ararken
+`GET /stats/user-count` çıktı: **public, auth istemeyen** bir uç ve tek işi
+*"ilk 10.000 kişilik kontenjandan kaç yer kaldı"* demek:
+    { count, limit: 10000, remaining, isEarlyBirdActive }
+
+Tüketicisi ölçüldü: RN istemcisi `services/stats/stats.service.ts` →
+`hook/useUserCount` → **`components/Auth/EarlyBirdBanner.tsx`** → `SignInScreen`.
+Yani bu sayı GİRİŞ EKRANINDA oyuncuya gösterilen bir ACİLİYET bandı.
+(iOS bu ucu ÇAĞIRMIYOR — ölçüldü, 0 isabet.)
+
+--- §B · KUSUR: iki farklı büyüklük tek cümlede birleşiyordu ---------------
+
+Uç `prisma.user.count()` döndürüyor, `remaining`i ondan çıkarıyordu.
+Ama kontenjanı TÜKETEN şey bir `User` satırı DEĞİL, bir `EarlyUserReward`
+satırıdır — kapının kendisi (`early-user-reward.service`) tam olarak onu sayar:
+    tx.earlyUserReward.count({ where: { segment: 'PREREG' } })
+    tx.earlyUserReward.count({ where: { segment: 'GENERAL' } })
+
+PROD ÖLÇÜMÜ (salt-okur, 2026-09-06):
+    User               = 108   (bot 1 · misafir 77)
+    EarlyUserReward    =  18   (PREREG 1 · GENERAL 17)
+    PreRegistration    =   3
+⇒ Uç: "108 alındı · 9.892 yer kaldı"   ·   GERÇEK: 18 alındı · 9.982 kaldı.
+   **Tüketim 6 KAT fazla gösteriliyordu.**
+
+Şişme bir veri kazası DEĞİL, YAPISAL:
+  · Ödül `if (!user?.email) return` ile korunuyor ⇒ **misafir kontenjan
+    TÜKETEMEZ**; prod'da 77 misafir sayıyı şişiriyordu.
+  · 1 sistem botu (kervan tüccarı) oyuncu değil.
+  · Firebase karşılığı ölmüş 11 eski satır (18.11) bir daha giriş yapamaz.
+
+İKİNCİ KUSUR (aynı yerde): kontenjan sabiti İKİ YERDE yazılıydı —
+`early-user-reward.service` `EARLY_USER_TOTAL_SLOTS = 10_000` ve uçta
+`EARLY_BIRD_LIMIT = 10000`. İki kopya sessizce ayrışabilirdi.
+
+--- §C · NEDEN "CİLA" DEĞİL --------------------------------------------------
+
+Bu sayı bir KITLIK İDDİASIDIR. Tüketimi olduğundan fazla göstermek, aciliyeti
+OLMAYAN yerden üretmektir. Proje yasasında bu madde tartışmaya kapalı:
+**"sahte kıtlık yok."** Kusur kasıtlı değildi (iki büyüklüğün karışması), ama
+sonucu tam olarak yasanın yasakladığı şeydi. Bu yüzden düzeltme bir tercih
+değil, bir gerekliliktir.
+
+⚠ Büyüklük dürüstçe: bugün Android dağıtımı yok ve prod log'unda bu uca istek
+görünmüyor ⇒ bugün gerçek bir oyuncuya yanlış sayı GÖSTERİLDİĞİNE dair kanıt
+YOK. Kapatılan şey, gösterildiği an yalan olacak bir mekanizmadır.
+
+--- §D · İNEN --------------------------------------------------------------
+
+1 · `EARLY_USER_TOTAL_SLOTS` export edildi; uçtaki yerel kopya SÖKÜLDÜ
+    ⇒ yasa TEK yerde.
+2 · `getEarlyUserSlotsUsed()` — kapının saydığı şeyin tek okuma noktası
+    (PREREG + GENERAL; üçüncü segment yok).
+3 · Uç `count/limit/remaining/isEarlyBirdActive`i ondan türetir.
+    **İstemci sözleşmesi KORUNDU** (alan adları aynı, RN kırılmadı);
+    `totalUsers` EK alan olarak eklendi ⇒ eski sayı GİZLENMEDİ, yalnız
+    kıtlık iddiasından ÇIKARILDI.
+4 · `/admin/kpi` `users.total` DARALTILMADI (anlamını sessizce değiştirmek
+    okuyanın tarihsel karşılaştırmasını bozar) ama YORUMLANABİLİR oldu:
+    `bots` + `guests` kırılımı eklendi. Firebase'siz 11 satır DB'den ayırt
+    EDİLEMEZ — uydurma sayı yazılmadı, 18.13'e bırakıldı.
+
+--- §E · KAPI --------------------------------------------------------------
+
+M0: `tests/statistics/erken-kus-kitligi.test.ts` **8 test** (6 davranış + 2 yapısal)
+    Kurulum: 1 misafir · 1 bot · 1 ödüllü · 1 ödülsüz kullanıcı + 1 ödül satırı.
+    Vakum iddiası: kurulum gerçekten dolu (4 kullanıcı / 1 ödül) — yoksa "0 = 0" yeşili.
+    En keskin iddia: **"MİSAFİR EKLEMEK kıtlığı ARTIRMAZ"** — sahte aciliyet
+    üretilebiliyor mu diye DOĞRUDAN sorar; ve "ÖDÜL VERİLİNCE kıtlık AZALIR"
+    sayacın ölü olmadığını kanıtlar (tek yönlü nöbet olmaz).
+
+MUTASYON — 5/5 KIRMIZI, yarıçapları FARKLI (izolasyon):
+    MK1 count yine kullanıcı sayısından gelir (kusurun kendisi) → 6/8 🔴
+    MK2 yasanın ikinci kopyası geri gelir (yerel 10000)          → 1/8 🔴
+    MK3 remaining yanlış paydadan türer (totalUsers)             → 3/8 🔴
+    MK4 PREREG kovası düşer (kontenjanın yarısı sayılmaz)        → 1/8 🔴
+    MK5 eski sayı gizlenir (totalUsers = count)                  → 2/8 🔴
+    Her mutasyondan önce `tsc`; sonra dosyalar YEDEKLE birebir doğrulandı.
+
+DEPLOY: kapı **3204 geçen / 11 kırmızı (taban 11)** · **DEPLOY OK** · sunucu `746df90`.
+
+🔴 CANLIDA DOĞRULANDI (salt-okur GET):
+    {"count":18,"limit":10000,"remaining":9982,"isEarlyBirdActive":true,"totalUsers":108}
+    Deploy ÖNCESİ aynı uç: count 108 · remaining 9892.
+
+--- §F · YAN KUSUR: KENDİ NÖBETİMİZ OLMAYAN BİR İHLAL BİLDİRDİ -------------
+
+`tests/reward/kontenjan-yarisi.test.ts` "kilit `count()`lardan ÖNCE alınır"
+kuralını **DOSYA GENELİNDE** arıyordu (`kod.indexOf(...)`). Kilit
+GEREKTİRMEYEN salt-okur `getEarlyUserSlotsUsed()` aynı dosyaya eklenince ilk
+`earlyUserReward.count(` kilitten öne geçti ⇒ nöbet KIRMIZI yandı, oysa grant
+yolunda hiçbir şey değişmemişti. ㉙'daki dersin aynısı: **metinsel yakınlık bir
+kapsam ölçüsü değildir.**
+
+Onarım: kural `tryGrantEarlyUserReward` gövdesine çekildi (süslü parantez
+dengeli dilim) + gövdenin boş/yanlış olmadığına dair vakum iddiası.
+
+⚠ ZAYIFLATMADIĞIM ÖLÇÜLDÜ — ve ilk denemem KUSURLUYDU:
+  MK6  kilidi sayımların HEMEN ÖNÜNE taşıdım → nöbet YEŞİL kaldı. Bir an
+       "kuralı bozdum" sandım; bakınca gördüm ki o konum hâlâ *kilit önce*
+       demek — yani **mutasyon ihlali hiç üretmemişti** (bkz. mutasyon
+       yeşil kalırsa sorulacak SIFIRINCI soru: gerçekten uygulandı mı).
+  MK6' kilidi sayım BLOĞUNDAN SONRAYA taşıdım → **KIRMIZI**. Kural sağlam.
+
+--- §G · DOĞAN / AÇIK KALAN ------------------------------------------------
+· 18.13 (anonim yarım doğum) ve Firebase'siz 11 satırın DB'den ayırt edilmesi
+  hâlâ AÇIK — mutabakat ölçümü ister; bu turda uydurulmadı.
+· RN tarafında `EarlyBirdBanner` metni SKILL kararıdır ve bu turda dokunulmadı
+  (Android = Kuşak 3 park, 18.12).

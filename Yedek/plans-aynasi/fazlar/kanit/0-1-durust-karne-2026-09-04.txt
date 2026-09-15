@@ -1,0 +1,68 @@
+F0.1 — DÜRÜST KARNE (5 tablo) · KANIT · 2026-09-04 (16:3x–17:0x)
+Reader: "ilerle" (HAT ⑩). Kaynak: continue-nifty-pnueli.md:744 (Reader 08-31 "784 bin kelimelik mesajlardan … eksik yok mu, geçiştiriyor musun"),
+:2549, :2693-2703 (beş tablo; "övünme belgesi değil AÇIK defteri"; ölçülemeyen [ÖLÇÜLEMEDİ]). Prod'a YAZILMADI (yalnız salt-okur ölçüm dosyası).
+
+════════════════════════════════════════════════════════════════════
+A · ALET (bir kez koşan ölçüm ölçüm değildir)
+════════════════════════════════════════════════════════════════════
+tools/plan/karne.py — 5 tabloyu KAYNAKTAN türetir, elle sayı yok:
+  T1 piksel/anayasa.json (bant · denetlenebilir · mevcutKapi) + piksel/kapi-dogrulama.json › sonuclar[].hukum/agirlik (dagilim ALANI OKUNMAZ — bayat)
+  T2 autenticity-envanter-2026-08-16.json › ACIK/READER/BLOKLU/kapaliKalemler — gerçek açık = verdict öneki (K1), READER-EL = route
+  T3 piksel/talepler.json › talepler[].durum öneki (✅ · YÜRÜYOR · ▸ · ⏸ · 🔴 → 75'e toplanır, K4) + 00-INDEKS TABLO 4 damgası (oku_indeks) + ✅↔KAPANDI çaprazı
+  T4 piksel/derinlik-ham.json (228; nesneSayisi, mod) · derinlik-bizim.json (kabaToplam 83, tarihli) · piksel/yuzeyler.json (131; SİLİNDİ düşülür) ·
+     icerik-uretimi-2026-08-19.json (16 kalem; kaynakImg IMG aralıkları açılır → referans ekranı kapsaması)
+  T5 fazlar/kanit/0-1-para-prod-<tarih>.json (en yenisi) — bu alet prod'a DOKUNMAZ; dosya yoksa [ÖLÇÜLEMEDİ] + çıkış 1 (K3); MRR = ACTIVE + süresi
+     geçmemiş + ödemeli × katalog USD (KATALOG_USD, kaynak catalog-prices.config.ts:34-37; DB'de fiyat yok)
+Bayraklar: (yok) stdout · --yaz → ~/.claude/plans/KARNE.md · --kontrol (sayı satırları bugünkü türetimle aynı mı; farklıysa çıkış 1) ·
+  --mutasyon (gömülü 5'li batarya) · PLANS_DIR kopya. Sözlük çakışması yok: indeks ayrıştırıcısı indeks_kapisi.oku_indeks'ten IMPORT edilir (ikinci kopya yazılmadı).
+Yan düzeltme: indeks_kapisi.py `\|` hücre kaçışı — 00-INDEKS 20.15 satırındaki `TAKE_PROFIT\|STOP_LOSS` sütunları kaydırıp sahte "STOP_LOSS`" durum
+  kovası üretiyordu (PLAN.md BEŞ KAPI bloğuna da kopyalanmıştı); artık `\|` hücre içi metindir → READER-EL/ONAY kovası doğru sayılıyor.
+
+════════════════════════════════════════════════════════════════════
+B · KAPILAR
+════════════════════════════════════════════════════════════════════
+Gömülü batarya (--mutasyon): 5/5 ✅ — M1 K1 gövde (CLOSED verdict'li 2 kalem açığa sayılmaz, readerEl=1) · M2 K3 (para dosyası yok → None) ·
+  M3 K2 (KAPI-VAR hüküm listesinden; dagilim 99 dese de 1) · M4 K4 (5 kova = 5, kırmızı 1, uyumsuz boş) · M5 (süresi dolmuş ACTIVE ödemeli MRR'ye girmez: 0.99).
+Dış mutasyonlar (mut-karne.sh; checkpoint 8c5f9c6 sonrası; her biri geri alındı, dosya yedekle aynı):
+  MA gercekAcik = len(acik)                      → 🔴 "M1 K1 gövde sayımı: gercekAcik=5 (3 beklenir)"   EXIT=1
+  MB kapiVar = kapi.dagilim["KAPI-VAR"]          → 🔴 "M3 K2: kapiVar=99 (1)"                            EXIT=1
+  MC t5_para(None) sayı üretir                   → 🔴 "M2 K3: para dosyası yokken sayı üretildi"        EXIT=1
+--yaz: KARNE.md 5.828 B · --kontrol: ✅ "KARNE.md güncel" EXIT=0 · KARNE_EXIT=0 (eksik kaynak yok).
+
+════════════════════════════════════════════════════════════════════
+C · BUGÜNKÜ SAYILAR (KARNE.md 2026-09-04T16:45:33+03:00) — plan (08-31) ↔ bugün
+════════════════════════════════════════════════════════════════════
+T1 anayasa: 3.691 kural (9 bant; plan "6 bant" diyordu — ekonomi/compliance/guvenlik de bant) · denetlenebilir 2.508 · denetlenen 468 (%12) ·
+   hüküm KAPISIZ 272 · KISMEN 130 · KAPI-VAR 54 · DENETLENEMEZ 9 · KURAL-BAYAT 3 · KAPISIZ∧kritik 19 · anayasa mevcutKapi≠YOK 754 (iki tanım ayrışıyor;
+   planın :770 "54" ↔ :4104 "28" — kapi-dogrulama.dagilim bayat, alet onu okumaz). Plan "3.691 / 468 / 54" ✓ aynen türedi.
+T2 envanter: gövde 966 (471 · 206 · 154 · 135; sayaç=liste, 08-28'de hizalanmış — memory'deki "OPEN 435 ↔ 471" bayat) · GERÇEK AÇIK 427 (ACIK listesinde
+   CLOSED 44 · KISMEN 1 · AÇIK 1) · READER 206'nın yalnız 19'u READER-EL (BLOCKED-TME 92 · STALE-AKIS 20 · CLOSED-OLCUM 19 · SKILL-KARAR 17 …).
+   Plan "471 açık" → bugün 427 gerçek açık (44 şişkin).
+T3 talepler: ✅ 21 · YÜRÜYOR 41 · ▸ 3 · ⏸ 7 · 🔴 3 (TALEP-05 · 27 · 47) = 75 (plan "21 · 41 · 10 = 72" 3 somut-yürüyeni düşürüyordu) · DAIMI 44 / SOMUT 31 ·
+   indeks TABLO 4: DAİMÎ 43 · KAPANDI 19 · alt-faz 9 · PARK 2 · BAĞLAMSIZ 1 · KİLİT 1 · json✅ ama indekste KAPANDI değil: TALEP-10, TALEP-32.
+T4 derinlik: referans 228 ekran · 3.538 nesne (15,52/ekran) · mod ücretsiz 112 · kısmen-kilitli 91 · ödeme-arkası 23 · bilinmiyor 2 · bizim 83 tekil nesne
+   (prod 2026-08-19; bugün prod'dan [ÖLÇÜLEMEDİ]) · yüzey 130 canlı / 131 haritada (2026-08-19) · nesne/yüzey 27,2 ↔ 0,64 (farklı tanım — yön) ·
+   kanal: 16 üretim kalemi, 32/228 referans ekranı kanallı · 21.0 çaprazı 0 hücre. Plan "4,5× → ∞" ≈370/83 ELLE tekilleştirme — json'dan üretilemez; alet
+   üretilebilen oranları basar, 4,5×'i tarihli alıntı olarak bırakır.
+T5 para (prod salt-okur 16:4x, 0-1-para-prod-2026-09-04.json): hesap 93 (misafir 62 · kayıtlı 31) · abonelik hediye ACTIVE 15 · EXPIRED 1; ödemeli
+   EXPIRED 1 (Ultimate, Apple, 08-06→08-24), aktif 0 · MRR $0,00 · satın alma canlı 0 ($0) · sandbox 4 ($20,96) · canlılığı bilinmeyen 9 · canlı ödeyen 0
+   (tüm canlılık 2) · erken ödül PREREG 1 · GENERAL 17 / 10.000 · incident 0/0. Plan "15 hediye / 1 ödemeli / MRR ≈ $0" ✓; 🔴 abonelikte sandbox/canlı
+   ayrımı YOK (UserSubscription.isTest kolonu yok; apple.adapter.ts:191 hesaplıyor, yazmıyor) — "ödemeli" satır gerçek para diye kanıtlanamaz.
+SAYISAL CEVAP: Anayasa 468/3.691 denetlendi, 54 kapılı · Envanter 427 gerçek açık / 966 · Talep 21/75 kapandı, 3 kırmızı · Para: gelir $0, MRR $0.
+
+════════════════════════════════════════════════════════════════════
+D · YAYIN
+════════════════════════════════════════════════════════════════════
+KARNE.md: ~/.claude/plans/KARNE.md (alet üretir; --kontrol ile bayatlık ölçülür). Sayfa (özel, paylaşılabilir): https://claude.ai/code/artifact/0ad332f5-b07f-4d96-bd6d-734beab51940 — yalnız KARNE.md'nin görüntüsü,
+  tasarım RDL (deepNavy · brandAmber · brandCyan; DM Sans + IBM Plex Mono).
+
+════════════════════════════════════════════════════════════════════
+E · DOĞAN ALT-FAZLAR (ölçümden)
+════════════════════════════════════════════════════════════════════
+0.15 damga bayatlığı KENDİ KENDİNİ kızartıyor: damgala.py ÖLÇÜM saatini yazar, sonra DURUM commit'i gelir → KAPI-5 "ölçümden SONRA commit" der (PLAN.md
+   🟢 5/5 yazarken sonraki koşu 🔴 4/5). Bayatlık KOD commit'ine (src/ tools/ prisma/) çapalanmalı; defter-yalnız commit bayatlatmaz.
+0.16 KAPI-4 yalnız "İNMİŞ" ile BAŞLAYAN satırı denetliyor — "KANITLI·KOD İNMİŞ" (7 satır) ve "KOD İNMİŞ" (2) kanıt-dosyası kapısından geçmiyor;
+   durum sözlüğü (00-INDEKS:8-12) bu etiketleri tanımlamıyor. Kapı `İNMİŞ` içeren her satırı denetlemeli + sözlük genişlemeli.
+0.17 envanter kova hijyeni: ACIK listesinde 44 CLOSED verdict · READER kovasının 187'si BLOCKED/STALE/ÖLÇÜM/SKILL (yalnız 19 READER-EL) — kalemler
+   verdict/route'a göre doğru listeye taşınır (script, sayaçlar yeniden hesaplanır); karne.sh sayaç↔len kontrolü bunu göremez.
+0.18 abonelikte canlılık: UserSubscription'a `isTest` (apple.adapter environment) — MRR/ödemeli sayımı sandbox'ı gelir sanmasın (Purchase 08-23 emsali).

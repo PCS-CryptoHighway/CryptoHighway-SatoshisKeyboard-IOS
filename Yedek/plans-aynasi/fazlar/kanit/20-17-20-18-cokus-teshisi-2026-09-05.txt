@@ -1,0 +1,133 @@
+ÇÖKÜŞ TEŞHİSİ — 20.17 (13 Swift-trap çöküşün YERİ) · 20.18 (A53891BC %37 kirli kapanış) — KANIT (2026-09-05, HAT ⑭)
+KAYNAK: 00-INDEKS 20.17/20.18 · fazlar/kanit/20-4-cokus-uc-katman-2026-09-04.txt (doğuş) · Doctrine/ILK_OTURUM_CITA.md P0-3
+YÖNTEM: 3 lens (iOS yaşam döngüsü · prod olay dizileri salt-okur · Mac'teki çökme logları+dSYM) + çürütme paneli; kod + test + mutasyon + kare/log.
+
+═══ §A ÖLÇÜM (kendi okumam; lensler §F'de) ═══════════════════════════════════════════
+- Temiz-kapanış bayrağı (`FunnelTelemetry`): `beginSession`/`didBecomeActive` → true; `didEnterBackground`/`willTerminate` → false.
+  ⇒ Arka planda öldürülme (jetsam) KİRLİ SAYILMAZ (kod kanıtlı) — "yanlış-pozitif" hipotezinin bu şekli daha 08-16'da kapatılmış.
+  Kalan boşluk: `willResignActive` (uygulama değiştirici, Denetim Merkezi, gelen arama) ele alınmıyor → değiştiriciden
+  "yukarı kaydırıp öldürme"de iOS önce `didEnterBackground` verir mi? (EMİN DEĞİLİM — L1/L2 §F).
+- `memory_warning`: `@main class AppDelegate: UIApplicationDelegate` (UIKit yaşam döngüsü) → `applicationDidReceiveMemoryWarning`
+  UIKit tarafından çağrılır; yol YAPISAL OLARAK CANLI. "0" = gerçek cihazlarda pencerede uyarı alınmadı (jetsam uyarısız
+  öldürebilir; ön planda OOM genelde uyarı verir). Her olayın zarfı zaten `mem_free`/`mem_used` taşıyor → ölümden önceki
+  olayın `mem_free`i OOM hipotezini karar altına alır (L2 §F).
+- `CrashDiagnostics`: `callStackTree`e bilerek dokunulmuyordu (AuthTelemetry "serbest metin/kullanıcı verisi geçmez" — tasarım
+  kararı, HUKUM'da Reader hükmü YOK). 13 çöküş = sig 5 / exc 6 / code 1 (Swift trap); yer için tek kaynak `callStackTree`.
+- Bu Mac'te cihaz çökme logu YOK (`~/Library/Logs/CrashReporter/MobileDevice/` boş); dSYM arşivleri VAR:
+  `~/Library/Developer/Xcode/DerivedData/chw-tf/CryptoHighway-{239…287}.xcarchive/dSYMs/CryptoHighway.app.dSYM`
+  ⇒ ofset gelirse bugün sembolize edilebilir (`atos -o … -arch arm64 -l 0x100000000 0x100000000+ofset`).
+- 13 çöküş GEÇMİŞTE: yer bulunamaz (o satırlar çerçeve taşımıyor) — "gelecek ölçülür": 288'den itibaren her çöküş yerini taşır.
+
+═══ §B İNEN — iOS (commit `0fd5e596`, 141 nöbet) ═══════════════════════════════════
+`CryptoHighway/Service/CrashFrames.swift`: `MXCallStackTree.jsonRepresentation()` yerelde ayrıştırılır — çöken iş parçacığı
+  (`threadAttributed`), kökten yaprağa in, ters çevir, YALNIZ `binaryName == "CryptoHighway"` çerçeveleri, ≤5, hex ofset +
+  binaryUUID (tiresiz ≤32: `FunnelTelemetry.acceptToken` 32 kr kapısı — 36'lık UUID SESSİZCE düşerdi, ölçülüp düzeltildi).
+  Props kapalı küme: `f0…f4` · `fuuid` · `ftop` (tepe uygulama mı) · `fn`. Sistem kütüphanesi adı/ofseti, sembol, dosya adı GİTMEZ.
+`CrashDiagnostics.emit`: `CrashFrames.ozetle(json: crash.callStackTree.jsonRepresentation())` → props; başlık kuralı daraltıldı.
+`tools/numbers/cokus_cerceve_probe.swift`: swiftc fikstür sınavı 6/6 (çöken iş parçacığı seçimi · tepeden aşağı sıra · uuid ·
+  kapalı küme + ≤32 · ≤5 · bozuk JSON → nil).
+`tools/numbers/cokus_cerceve_guard.py`: yapısal (emit bağı · appBinary · maxFrames · süzgeç · anahtar kümesi) + sızıntı + fikstür.
+  MUTASYON 3/3 KIRMIZI (`mut-cerceve.sh`): MI1 süzgeç kalkar → sistem ofseti sızar (fikstür ✕ + yapısal ✕) · MI2 maxFrames 50 → ✕ ·
+  MI3 emit bağı silinir → ✕. Geri alındı, 141/141.
+`tools/numbers/gizlilik_ugc_guard.py` (GEREK-0069 "ham tanı gönderilemez; istemcide özetlenmeli"): ilk koşuda KIRMIZI yaktı —
+  metinsel kural `jsonRepresentation()` çağrısını ham gönderim sayıyordu. Daraltıldı: yalnız `CrashFrames.ozetle(json: …)`
+  argümanı olarak meşru (kuralın kendi cümlesi = istemcide özetleme); ham `Data` değişkene alınırsa kırmızı (mutasyon ✕ kanıtlı).
+Derleme: BUILD SUCCEEDED (Debug sim) · strings_doctor 0.
+
+═══ §C İNEN — SUNUCU (K6) ═══════════════════════════════════════════════════════════
+`crash-karnesi.service.ts` K6: gerçek ortam + çerçeve taşıyan çöküş → (build, uuid, f0) sayımı, ilk 5; `cerceveliCokus`;
+  uyarı "N gerçek çöküşün hiçbiri çerçeve taşımıyor — 288 öncesi build ya da yol ölü". `scripts/crash-karnesi.ts` ÇÖKÜŞÜN YERİ
+  tablosu + atos reçetesi. `tests/analytics/crash-karnesi-k6.test.ts` 3 test (+ mevcut 12 = 15/15).
+  MUTASYON 3/3 KIRMIZI: MK1' set silinir → T1 ✕ (ilk MK1 "Tests: 0 total" = derlenmedi → kanıt sayılmadı, yenilendi) ·
+  MK2 regex gevşer → T2 ✕ · MK3 uyarı silinir → T3 ✕.
+
+═══ §D GİZLİLİK SAYFASI (compliance — SKILL kararı, Reader veto) ═══════════════════════
+Sayfa "hata metnini ve yığın izini asla göndermez" diyordu. Ofsetler yığın izinin bir parçası sayılabilir ⇒ cümle KORUNDU,
+  yeni veri sınıfı EKLENDİ (EN+TR): "iOS'un kendi MetricKit'i bir çöküş bildirdiğinde … kendi uygulama ikilimiz içindeki en fazla
+  beş sayısal kod ofseti (yalnızca sayılar — sembol yok, dosya adı yok, sistemden ya da başka uygulamalardan çerçeve yok);
+  bu ofsetler kodu tanımlar, sizi değil". Yeni tanı verisi sınıfı = MATERYAL değişiklik ⇒ `POLICY_VERSION` 2→3,
+  `LAST_UPDATED` 2026-09-05, `POLICY_CONTENT_HASH` 119a7b0b7826008f (politika-surumu nöbeti hash farkını yakaladı) ⇒
+  istemci yeniden-onay perdesini gösterir (09-04 [94] mekanizması). Testler 43/43.
+
+═══ §E CANLI / TESTFLIGHT ═══════════════════════════════════════════════════════════
+Sunucu commit `5f19ee3` (K6 + legal v3) push → deploy: kapı `reports/test-gate/2026-09-05T09-36-07Z-5f19ee3/` geçen 3138 ·
+  kırmızı 11 · koşamayan 0 · heap tepe 6193 MB · ✓ KAPI AÇIK · hüküm nöbetleri ✅ · S6 `/health ok` (09:39Z) · DEPLOY OK.
+  Canlı doğrulama: `GET /privacy` yeni cümleyi taşıyor ("up to five numeric code offsets within our own app binary …").
+iOS: `0fd5e596` (CrashFrames) + `6a2b5e4d` (pbxproj 288) push (rev-list 0) · `scripts/testflight.sh` 141 nöbet ·
+  ARCHIVE SUCCEEDED · "Upload succeeded" · **build 288 App Store Connect'e yüklendi** 12:44 (T16) · 272 IN_REVIEW dokunulmadı.
+
+═══ §E' CANLI 2. DALGA — K1' + K7 deploy `d7abfa7` + PROD KARNE (salt-okur, 30 gün) ═══════════
+Kapı `reports/test-gate/2026-09-05T09-52-59Z-d7abfa7/` geçen 3141 · kırmızı 11 · heap 6177 · ✓ · nöbetler ✅ · `/health ok` 09:56Z.
+Sunucuda `DAYS=30 npx tsx scripts/crash-karnesi.ts` (K1' ile, okunan 2849 satır):
+  ORTAM        açılış  kirli  temiz   çöküş  donma
+  gercek           90      1  %98,9       0     21   ← DIŞ OYUNCU (80 cihaz); tek kirli C240CEC6 (stage unknown, build 252)
+  gelistirme      420    110  %73,8      14      0   ← iki dev telefon (A53891BC görsel + F439BC0A) — 14 çöküşün 14'ü burada
+  simulator       978    954   %2,5       0      0
+  bilinmiyor      156    105  %32,7       0      0   ← 246 öncesi build'ler (bayraksız)
+  MANŞET (yalnız gerçek): temiz-kapanış %98,9 · çöküş 0 · donma 21 · cihaz 80. Dünkü "%84 / 13 çöküş" manşeti DÜŞTÜ: sayı aynı
+  veriden, ORTAM doğru okununca. 21 donma dış oyuncuda (ilk oturum 67–230. sn; onboarding/oauth/tören) — F20 sonraki kalem.
+  ÇIKIŞ SAYAÇLARI (K7): payload 0 (288/289 öncesi) · ÇÖKÜŞÜN YERİ: çerçeve 0/0 (gerçek çöküş yok).
+  UYARILAR: "K1': 7 install (F439BC0A, 130DEAD6, B0AC51BA, 5BAFB0A3, 33821405 …) pencerede dbg=1/sim=1/dev=1 satırı taşıdığı
+  için TÜM satırları geliştirme/simülatör sayıldı" · "13 çöküş satırının build'i pazarlama sürümü" (eski satırlar; 09-04
+  düzeltmesi sonrası yeni satırlar doğru) · "kirli kapanışların yarıdan fazlası tek cihazda (C240CEC6: 1/1)".
+
+TestFlight 289 (T16, hattın sonu; 2. iOS değişikliği): `testflight.sh` 142 nöbet · ARCHIVE SUCCEEDED · Upload succeeded 13:02 ·
+  pbxproj `5f1a31af` push (rev-list 0) · `kapi:durum`: **289 VALID · 288 VALID** · 272 IN_REVIEW dokunulmadı.
+
+═══ §F LENSLER + ÇÜRÜTME (3 lens, 12+ sonuç; prod salt-okur findMany) — 20.18 HÜKMÜ ═══════════
+L2 (prod, EMİNİM, çürütülmedi): "gerçek cihaz 264/43 = %84" manşeti İKİ GELİŞTİRME TELEFONUNUN toplamı.
+  Son 30 gün gercek(sim=0&dbg=0): app_launch 274 = A53891BC 96 + F439BC0A 93 + 85 dış (81 install, 78'i n=1);
+  unclean 44 = A53891BC 36 + F439BC0A 7 + C240CEC6 1 ⇒ **dış oyuncu 85 açılış / 1 kirli (%98,8; payda küçük — K2)**.
+  Mekanizma: `dbg` derleme zamanı sabit; `device-deploy.sh --release` Release kurar → dbg=0 → K1 "gerçek"; script
+  `devicectl process terminate` + `launch --terminate-existing` → ön planda SIGKILL → `didEnterBackground` yok → bayrak açık →
+  sonraki açılış `unclean_shutdown`. Kanıt: aynı gün aynı build'de dbg=1→dbg=0 satırları (A53891BC 08-29 09:26→10:49, build 272);
+  9 kirli "stage=app_launch" satırında aynı saniyede çift açılış (n 75/76 … 98/99, farklı sid) = araç imzası; HUD `perf_sample`
+  yalnız bu iki install'da (1.565/704), hiçbir dış install'da yok; A53891BC'nin 36 kirlisinin 25'i 08-31 00:21–08:11 = iOS commit
+  penceresi. A53891BC = **görsel stüdyo yan-uygulaması** (`com.pcs.cryptohighway.gorsel`, gorsel worktree 272'ye çivili — L3).
+  **OOM ÇÜRÜDÜ:** ölümden önceki son olayda mem_free 3.205–3.370 MB, mem_used 91–170 MB, memory_warning 0; 36/36 kısa boşluk
+  (≤30 dk) sonrası, son olaydan 7–84 sn içinde yeniden açılış; 12–24 saatlik boşlukların HEPSİ temiz (arka plan jetsam olsaydı
+  tersi olurdu). MetricKit bu install'a 0 crash/0 hang teslim etti.
+L2/L1 (F439BC0A): 14 crash_diagnostic (13 değil): 13 SIGTRAP (sig 5/exc 6/code 1, why none, build "1.2" — F20.4 kusuru) +
+  **09-04 17:56Z build 285 sig 11/exc 1/code 1 = SIGSEGV/EXC_BAD_ACCESS (yeni sınıf; unclean(lfa_session_end/285) ile eşleşti
+  = ön planda GERÇEK çöküş → 20.24)**. 13 SIGTRAP'in teslim build'i (userAgent) 249×4·250×2·254·257·266×3·279·281 → 18 Ağu–3 Eyl
+  arasına ve ~10 build'e yayılı = KALICI YOL, 281 regresyonu değil. 13/13'ünü teslim eden açılışta unclean YOK ve o dönemde
+  bu install'dan kirli gelmedi ⇒ çöküşler bayrak KAPALIYKEN (arka plan ya da `beginSession` öncesi) oldu — temiz-kapanış
+  bayrağı bu sınıfı yapısal olarak göremez; iki alet AYRIK kümeleri ölçüyor. 21 donma: 11 başka gercek install, ilk oturumun
+  67–230. sn'sinde (onboarding/oauth/guest_bootstrap/tören/coachmark), 1.011–3.067 ms (medyan 1.227).
+L1 (iOS, EMİNİM): bayrak arka planda kapanıyor (jetsam kirli sayılmaz ✓); `memory_warning` yolu yapısal canlı ama 45 günde
+  HİÇBİR ortamda 0 (sim dahil) → OOM'un dürüst sayacı `MXAppExitMetric` — `CrashDiagnostics` metrik overload'ını hiç
+  uygulamıyordu (bu turda eklendi, §B'). MetricKit tanıları HEMEN teslim ediliyor (0–4 sn; "24 saat" başlık cümlesi yalnız
+  metrik yükü için); `uncaught_exception` 0 beklenen (ObjC istisnası yok). `fuuid` 36 kr > acceptToken 32 → düzeltildi.
+L3 (Mac, EMİNİM): cihaz çökme logu YOK; dSYM'ler chw-tf'te 239–287 TAM (281 UUID BFF7EF23-…); Xcode Organizer önbelleği yalnız
+  Mart 2026 (build 16/17, kod imzası — konu dışı); **Reader'ın iPhone Air'ı Wi-Fi tüneliyle eşli (09:21Z) ama uykuda
+  (CoreDeviceError 1011)** — telefon uyanınca `devicectl … --domain-type systemCrashLogs` ile çökme .ips'leri ÇEKİLEBİLİR
+  (→ 20.25 READER-EL: "ekranı aç"); sim'de tek trap 08-29 anatomi dalı (EnvironmentObject.error, LFAButton:114) — canlı yol değil.
+L1 ek (EMİN DEĞİLİM, belge doğrulanamadı): MetricKit teslimi kullanıcının "Share With App Developers" iznine bağlı olabilir
+  ⇒ 0 tanı ≠ 0 çöküş; izinsiz tek sayaç temiz-kapanış bayrağıdır — bu yüzden K1' hijyeni öncelikli. Öneri (alternatif kanal
+  bayrağı): `Bundle.main.appStoreReceiptURL` — yok=dev · `sandboxReceipt`=TestFlight · `receipt`=App Store; bugünkü `dev`
+  (devTouched ‖ mobileprovision) aynı sınıfı kapatıyor, `dist` ayrımı ileride TestFlight/App Store kohortu için (20.26).
+Keşif dalgası: 18 ajan · 2,39M token · 485 araç · 36 dk.
+ÇÜRÜTME PANELİ (9 hüküm): 4 iddia düştü — bayrak/`stage` ayrıntısı (kod tersini yapıyor) · "kablo şart" mekanizması (uyandırılınca
+  tekrar dene çekirdeği kalır) · "0–4 sn hemen teslim + dedup boş" (veriyle desteklenmedi, daraltıldı) · bir ifade fazlalığı.
+  Manşet/geliştirme-telefonu/OOM-çürüdü/SIGSEGV-285/dSYM bulguları ÇÜRÜTÜLEMEDİ.
+
+═══ §B' İNEN — iOS 2. dalga (commit `c44e7ea4`, 142 nöbet) ═══════════════════════════════
+`AuthTelemetry.ortamBayraklari` `dev` = `chw.devTouched` (Debug bir kez koştu, kalıcı) || `embedded.mobileprovision` (geliştirme/
+  ad-hoc imza) — derleme yapılandırmasından bağımsız. `CrashDiagnostics.didReceive([MXMetricPayload])` → `app_exit` (fg/bg
+  bellek·watchdog·anormal·badaccess·illegal·normal·baskı; yalnız sayılar). `FunnelEvent.appExit`. `tools/numbers/ortam_dev_guard.py`
+  (MD1 dev anahtarı silinir · MD2 mobileprovision kaynağı silinir · MD3 metrik overload silinir → 3/3 kırmızı). BUILD SUCCEEDED · 142/142.
+
+═══ §C' İNEN — SUNUCU K1' + K7 ══════════════════════════════════════════════════════
+K1' ortam INSTALL düzeyinde: pencerede bir kez bile sim=1/dbg=1/dev=1 yazan install'ın TÜM satırları o ortama (sim > gelistirme);
+  uyarı "K1': N install … geliştirme sayıldı". K7 `app_exit` sayaçları ortam başına; kirli var + bellek çıkışı 0 → "OOM değil"
+  veriyle. `tests/analytics/crash-karnesi-k1-k7.test.ts` 3 test (toplam karne 18/18); MUTASYON MN1 (install ezmesi) · MN2 (dev
+  kuralı) · MN3 (K7 toplama) → 3/3 kırmızı. Script: ÇIKIŞ SAYAÇLARI satırı.
+
+═══ §G HÜKÜM ═══════════════════════════════════════════════════════════════════════
+20.18 A53891BC %37 kirli kapanış = geliştirme aracının ön-plan öldürmesi (görsel yan-uygulaması, HUD açık); OOM DEĞİL (mem_free
+  3,2 GB; MetricKit 0 tanı). Gerçek dış oyuncu manşeti: 85 açılış / 1 kirli. Karne artık bunu KENDİSİ söyler (K1').
+20.17 13 SIGTRAP'in yeri geçmişte bulunamaz (çerçeve yok); 288'den itibaren her çöküş kendi binary ofsetlerini taşır (K6) ve
+  bu Mac'teki dSYM ile sembolize edilir; telefon uyanınca .ips çekilirse yer BUGÜN bulunabilir (20.25 READER-EL).
+Doğan: 20.24 build 285 SIGSEGV (ön plan, lfa_session_end sonrası) · 20.25 READER-EL telefon çökme logları · 20.26 dış install
+  kohortu 78/81 tek açılış, ~4 dk aynı tur, her yeni build'in dev-telefon açılışından 2–8 dk sonra taze konteyner (kim? duman
+  testi mi TestFlight testçisi mi — EMİN DEĞİLİM; "Tekrar" ≈ 0).

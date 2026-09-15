@@ -1,0 +1,122 @@
+0.18 — ABONELİKTE CANLILIK KOLONU · KANIT
+=========================================
+Tarih: 2026-09-06 · HAT ㉞ (Reader: "ilerle")
+Ağırlık: 2 (iddia doğruluğu) · PARA — MONEY IN'in tek tekrarlayan geliri buradan okunuyor.
+Kalem doğuşu: 0.1 dürüst karne ölçümü (2026-09-04 §E).
+
+--- §A · İDDİA DOĞRU ÇIKTI (koda karşı ölçüldü) -----------------------------
+
+İndeks satırı: *"`UserSubscription.isTest` yok (adaptör environment'ı hesaplıyor,
+yazmıyor) → MRR/ödemeli sayımı sandbox'ı gelir sanabilir"*. Doğrulandı:
+
+  · `store-provider/apple.adapter.ts` → `isTest: transactionInfo.environment ===
+    Environment.SANDBOX` — değer ZATEN hesaplanıyor.
+  · `store-provider.interfaces.ts` → `isTest?: boolean` doğrulama sonucunda TAŞINIYOR.
+  · `purchase.service.ts` → `Purchase.isTest`e YAZIYOR.
+  · `subscription-purchase.service.ts` → AYNI `validationResult`ı elinde tutuyor,
+    `userSubscription.create/update` çağrılarında alanı DÜŞÜRÜYOR.
+  · `schema.prisma` `model UserSubscription` → `isTest` YOK (0 isabet).
+
+⇒ `computeSubscriptionRevenue` "ödemeli mi" (originalTransactionId) sorusunu
+sorabiliyor, "GERÇEK PARA MI" sorusunu SORAMIYORDU.
+
+İRONİ (ölçümde çıktı): silinen kullanıcının ARŞİV satırı canlılığı taşıyor
+(`isTest`, 2026-08-28'de eklenmiş, gerekçesi şemada yazılı) — yani ölü hesabın
+arşivi biliyor, CANLI abonelik bilmiyordu.
+
+--- §B · BÜYÜKLÜK: KUSUR LATENT, BUGÜN YANLIŞ SAYI ÜRETMİYOR ---------------
+
+Prod salt-okur (17 abonelik):
+    16 HEDİYE (originalTransactionId null) · 1 ÖDEMELİ
+    tek ödemeli satır: EXPIRED (2026-08-06 → 2026-08-24, bilinen Apple sandbox testi)
+
+`hesaplaAbonelikGeliri` zombi/expired elemesini canlılıktan ÖNCE koştuğu için
+o satır zaten MRR'ye girmiyordu ⇒ bugünkü `paidActive` ve `mrrUsd` = 0 ve bu
+DOĞRU. Yani kusur bugün yanlış bir sayı basmıyor; **ilk ACTIVE sandbox
+aboneliğinde konuşacaktı** — ve TestFlight'ta abonelik testi tam olarak onu üretir.
+
+⚠ Bu dürüstçe yazılıyor: "0'ı 0 olarak doğruladım" bir zafer değildir.
+Kapatılan şey SAYI değil, MEKANİZMADIR.
+
+EMSAL (aynı hatanın yaşanmış hâli): `Purchase` tarafında 2026-08-28'de ölçüldü —
+fiyat taşıyan 4 satırın DÖRDÜ de sandbox'tı ve `/admin/kpi` `revenueUsd: 20.96`
+basıyordu. Bu onun İKİZİ ([[feedback_ikiz_ekran]]) ve aynı bedel ödenmeden kapandı.
+
+--- §C · İNEN --------------------------------------------------------------
+
+1 · ŞEMA: `UserSubscription.isTest Boolean?`
+    `null` = kolondan ÖNCE doğmuş satır; **geriye dönük TAHMİNLE DOLDURULMAZ**
+    ("bilinmiyor"u "canlı" saymak, kolonun engellemek için var olduğu hatanın
+    ta kendisi olurdu).
+    ⚠ M-2 SÖZLEŞMESİ: kolon hem `0_baseline/migration.sql` içine YAZILDI hem de
+    artımlı göç `ADD COLUMN IF NOT EXISTS` ile IDEMPOTENT yapıldı.
+
+2 · YAZMA: `subscription-purchase` (create + update) ve `subscription-restore`
+    (create + update) artık `validationResult.isTest` taşıyor.
+    Restore UPDATE'inde bilerek koşullu: adaptör `null` derse ALAN YAZILMAZ —
+    bilinen bir değeri bilinmeyene çevirmek bir kayıptır.
+
+3 · OKUMA: `hesaplaAbonelikGeliri` üç kovaya ayırır (canli / sandbox / bilinmiyor).
+    ⚠ İkinci bir sınıflandırma kuralı YAZILMADI: ORTAK yardımcı
+    `funnel.service.canliligaGoreAyir` kullanıldı; ona yalnız isteğe bağlı bir
+    `kolonDogumu` parametresi eklendi (abonelik kolonu 09-06'da, Purchase'ınki
+    08-23'te doğdu — aynı sabit kullanılsaydı her abonelik `null`'ı "adaptör
+    susmuş" diye KIRMIZI bayrak yakardı).
+
+4 · `paidActive` ANLAMI DARALDI — bilinçli ve BELGELİ. Eskiden "ödemeli mi",
+    şimdi "ödemeli VE canlılığı kanıtlı". Daralma gizlenmiyor:
+    `sandboxActive` · `unknownLivenessActive` · `unknownLivenessAfterColumn`
+    ayrı basılır, hiçbir satır DÜŞMEZ, eski sayı toplamdan geri elde edilir.
+    (Purchase'ta `revenueUsd` aynı daralmayı 08-28'de yaşadı — ikizle tutarlı.)
+
+5 · `mrrNote` üç değerli:
+    · canlı yokken → "🔴 CANLI ABONELİK GELİRİ YOK … mrrUsd=0 bir kusur değil, GERÇEK."
+    · kolon SONRASI canlılıksız yazım varsa → "🔴 … tarih artığı DEĞİL, yazma yolu susmuş."
+    · fiyat çözülemiyorsa → mevcut not (sıra: canlılık ÖNCE, fiyat SONRA).
+
+--- §D · KAPI --------------------------------------------------------------
+
+M0: **26 test** (18 eski + 6 canlılık + 2 yapısal) — hepsi yeşil.
+    Eski 18 iddia AYNEN korundu; yardımcılar canlılığı AÇIKÇA `false` yazacak
+    şekilde güncellendi (o testlerin zaten kastettiği şey buydu).
+
+MUTASYON — 5/5 KIRMIZI, yarıçapları FARKLI (izolasyon kanıtı):
+    MC1 canlılık ayrımı sökülür (sandbox yine gelir)     → 4/26 🔴
+    MC2 bilinmeyen canlı sayılır (simetri bozulur)        → 3/26 🔴
+    MC3 yazma yolu canlılığı düşürür (kusurun kendisi)    → 1/26 🔴
+    MC4 kolon doğum tarihi Purchase'ınkine kayar          → 1/26 🔴
+    MC5 canlılık notu susturulur (mrrUsd=0 sebepsiz)      → 1/26 🔴
+    Her mutasyon öncesi `tsc` koştu (derlenmeyen mutasyon kanıt değildir);
+    her mutasyon sonrası dosyalar YEDEKLE birebir doğrulandı.
+
+⚠ YAPISAL KURAL ÖNCE SAYIYLA YAZILACAKTI VE YANLIŞ OLACAKTI:
+"create/update sayısı = isTest sayısı" diyecektim; ölçünce satın alma
+servisinde ÜÇ yazma noktası çıktı (219 update · 368 update · 431 create) ve
+ÜÇÜNCÜSÜ yalnız `grantAnchorAt` güncelliyor — canlılık İSTEMEZ. Ham sayı
+uydurma bir ihlal üretecekti ([[feedback_ham_sayi_yaniltir]]).
+Kural ANLAMLA çivilendi: **doğrulanmış işlem kimliğini (`latestTransactionId:
+validationResult.transactionId`) yazan her satır, aynı sonucun canlılığını da
+yazar.** Nöbet ayrıca `isTest: true|false` SABİTİNİ yasaklar (canlılık uydurulamaz).
+
+DEPLOY: kapı **3196 geçen / 11 kırmızı (taban 11)** · `prisma migrate deploy`
+prod'da koştu · `/health ok` · **DEPLOY OK** · sunucu `63d7d6e`.
+Yerel: `analytics` + `subscription` **40 süit / 340 test** yeşil · tsc 0.
+
+--- §E · CANLIDA DOĞRULAMA (salt-okur) -------------------------------------
+
+    KOLON CANLI — dağılım: isTest=null · ACTIVE 15 · EXPIRED 2  (17/17 "kolondan önce")
+    KARNE: paidActive=0 · sandboxActive=0 · unknownLivenessActive=0
+           unknownLivenessAfterColumn=0 · mrrUsd=0 · NOT: (yok)
+
+Okunuşu: kolon prod'da var ve karne dört alanı da basıyor. Tüm satırlar
+kolon öncesi doğduğu için `null`; tek ödemeli satır zombi elemesine takıldığı
+için hiçbir kovaya girmiyor ⇒ tüm sayılar 0 ve NOT yok. Beklenen budur.
+**Değişen sayı değil, bir daha yanlış olamayacak olan MEKANİZMADIR.**
+
+--- §F · YENİDEN AÇMA / SONRAKİ SİNYAL --------------------------------------
+· `unknownLivenessAfterColumn > 0` görülürse: tarih artığı DEĞİL — abonelik
+  yazma yolu canlılığı düşürüyor demektir; karne bunu KENDİ basar.
+· `sandboxActive > 0`: TestFlight'ta abonelik testi yapılıyor demektir; MRR'yi
+  kıpırdatmaz, doğru davranış budur.
+· İlk GERÇEK abonelikte `paidActive`/`mrrUsd` ilk kez sıfırdan farklı olur —
+  o sayı artık "gerçek para" iddiasını taşıyabilir.

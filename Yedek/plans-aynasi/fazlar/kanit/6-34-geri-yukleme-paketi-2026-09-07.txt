@@ -1,0 +1,95 @@
+6.34 — RESTORE PURCHASES · KANIT
+=================================
+Tarih: 2026-09-07 · HAT ㊾ (T17 uyku yetkisi)
+KAYNAK indeks 6.34 `Restore Purchases` · ÖLÇÜLMEDİ
+Seçim gerekçesi: açık kalemler arasında ağırlık 1 (ödeyen oyuncu satın
+aldığını kaybeder) + Apple 3.1.1 (inceleme AÇIKKEN) taşıyan tek kalem.
+
+--- §A · KALEMİN KENDİSİ BAYAT (on birinci kez) ----------------------------
+
+iOS: `IAPManager.restorePurchases()` (08-17) ve dürüst bir sonuç tipi
+(`RestoreOutcome`: restored / nothingToRestore / syncFailed /
+ownedByAnotherAccount — *"tarayamadım" ile "taradım, yok" AYNI CÜMLE OLAMAZ*).
+İKİ akışı da tarıyor: önce `Transaction.unfinished` (PARA — teslim düşmüş
+tüketilebilirler), sonra `currentEntitlements` (hak). Restore düğmesi
+`PurchaseScreen`de.
+
+Sunucu: iOS restore `/subscriptions/restore`i DEĞİL, satın alma yolunun
+AYNI kanonik isteğini gönderiyor (`notifyBackend` → provider+transactionId
+üzerinden idempotent). O yol `grantTierRewards`ı üç yerde çağırıyor.
+⇒ Apple tarafında geri yükleme paketi TESLİM EDİYOR; 6.34 iOS için İNMİŞ.
+
+--- §B · GERÇEK AÇIK: BİR YORUM, BİR GARANTİ SANILMIŞ ---------------------
+
+`subscription-restore.service.ts` (Google yolu) başlığında 2026-08-21 tarihli
+bir not vardı ve kusuru TAM olarak tarif ediyordu:
+  *"Bu yol aboneliği ve ROLÜ geri veriyor, ama `grantTierRewards`ı HİÇ
+    çağırmıyor. Yani ilk satın alma sunucuya hiç düşmemişse … oyuncu restore
+    eder, aboneliği ve rolü olur, ama HOŞ GELDİN PAKETİNİ ASLA ALMAZ."*
+Erteleme gerekçesi de yazılıydı:
+  *"bu uç YALNIZ Google … ve iOS istemcisi `/subscriptions/restore` ADRESİNİ
+    HİÇ ÇAĞIRMIYOR (ölçüm: 0 isabet). Android yapılmıyor → bugün hiçbir
+    oyuncu bu yoldan geçemez."*
+
+🔴 O GEREKÇE ÇÜRÜMÜŞ (2026-09-07 ölçümü). Ölçüm yalnız **iOS**a bakmıştı:
+  `CryptoHighwayRN/src/services/subscription/subscription.service.ts:117`
+  → `'/subscriptions/restore'`
+RN (Android) istemcisi bu ucu ÇAĞIRIYOR. Yani "ulaşılamaz" bir GARANTİ değil
+bir KABLOLAMA KAZASIYDI; RN yayına çıktığı gün ödeyen oyuncu paketini
+sessizce kaybedecekti — ve bunu bir yıl önce yazmıştık.
+
+Not kendi yeniden-açma koşulunu da yazmıştı: *"Apple restore hattı yazıldığı
+gün bu paragraf ilk okunacak yerdir."* O hat 08-17'de yazıldı; paragraf
+okunmadı. **Hatırlamak mekanizma değildir** ([[feedback_hatirlamak_mekanizma_degil]]).
+
+--- §C · İNEN (notun KENDİ reçetesi, birebir) ------------------------------
+
+`geriYuklemedePaketiVer(userId, tierLevel, subscriptionId, tx)`
+  · İKİ dalda da çağrılır (yeni abonelik + mevcut abonelik) — kural TEK yerde
+  · anahtar **FIRST_PURCHASE#0**: satın alma yolunun anahtarıyla AYNI ⇒ çifte
+    teslim YAPISAL OLARAK imkânsız. Ayrı bir `RESTORE` sebebi ikinci bir
+    anahtar üretir ve aynı paketi İKİ KEZ verirdi ([[feedback_idempotency_kapsami]]).
+    Bu, 08-21 notunun yazdığı reçetenin ta kendisidir.
+  · MEVCUT dal KENDİNİ ONARIR: satır var ama paket yoksa teslim eder; paket
+    zaten verildiyse aynı anahtar onu no-op yapar.
+  · tier kapısı 1..4 (satın alma yoluyla aynı)
+  · TUTAR UYDURULMAZ: Google `validate()` fiyat döndürmüyor ⇒ alan NULL kalır
+    ve okuyucular onu "tutarı bilinmeyen" diye SAYAR. Katalog fiyatıyla
+    doldurmak tahmini ölçüm gibi sunmak olurdu
+    ([[feedback_dolu_alan_dogru_deger_degil]]).
+  · 08-21 notu SİLİNMEDİ, TARİHÇE olarak damgalandı + gerekçesinin neden
+    çürüdüğü yazıldı (kodu yalanlayan yorum bırakılmaz).
+
+--- §D · KANITLAR ----------------------------------------------------------
+
+M0: `tests/subscription/geri-yukleme-paketi.test.ts` **5/5** ·
+`tests/subscription` tamamı **24 süit / 192 test** yeşil · `tsc --noEmit` 0.
+
+MUTASYON — son batarya **5/5 KIRMIZI**:
+  MG1 yeni-abonelik dalında teslim sökülür (08-21 kusuru geri gelir)  🔴
+  MG2 mevcut-abonelik dalında kendini-onaran teslim sökülür           🔴
+  MG3 anahtar ayrışır (RESTORE sebebi → aynı paket İKİ KEZ)           🔴
+  MG4 tier kapısı ters çevrilir                                       🔴
+  MG5 tutar uydurulur (katalog fiyatı deftere yazılır)                🔴
+  dosya yedekle birebir: True
+
+⚠ İLK BATARYA 4/5 İDİ — MG2 YEŞİL KALDI. Sebep üçüncü sınıftandı: kural iki
+yerde değil, **test o yola ULAŞMIYORDU**. Testlerim mevcut-abonelik dalını
+ziyaret ediyordu ama paket ZATEN verilmişti; eksik hâl *"satır VAR, paket
+YOK"* idi ve hiç kurulmamıştı. Vaka eklendi (satır elle kurulur, grant yok).
+
+⚠ VE KENDİ KURULUMUM İKİNCİ KEZ YANILTTI: mock sabit bir
+`originalTransactionId` dönüyordu. Sadıklaştırınca (kimlik jetondan türetilir)
+ortaya çıktı ki *"ikinci geri yükleme"* ancak AYNI jetonla anlamlıdır — farklı
+jeton farklı satın almadır ve onun kendi paketi HAKKIDIR. İlk yazımdaki test
+doğru sonucu YANLIŞ sebeple veriyordu ([[feedback_nobet_sadakati]]).
+
+--- §E · CANLI -------------------------------------------------------------
+
+DEPLOY: test kapısı **geçen 3285 · kırmızı 11 (taban 11)** · dist takası
+artefakt doğrulaması ✓ · pm2 online · `/health` ok · **DEPLOY OK**.
+
+⚠ SINIR: bu yol bugün YALNIZ Google/RN içindir ve RN yayında değil ⇒ canlıda
+bir oyuncunun bu düzeltmeden GEÇTİĞİ ölçülemez. Kanıt testtir; canlı kanıt
+RN yayına çıktığında ilk gerçek geri yüklemede okunur. Kalem bu yüzden
+"canlıda çalıştı" diye YAZILMAZ ([[feedback_canlida_kurulu_calisti_degil]]).

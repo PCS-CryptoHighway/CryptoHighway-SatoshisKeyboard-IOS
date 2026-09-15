@@ -1,0 +1,313 @@
+{
+ "name": "TERMINAL VİTRİN-2 — Katedral Nabzı (18 dokunuş: 8 işlev deliği kapanışı + zanaat katmanı)",
+ "edits": [
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/NewTerminalViewModel.swift",
+   "anchor": "    private func executeInstantTrade(",
+   "change": "[T1/İŞLEV #1] Guard-toast helper'ı eklenir: hafif .warning haptik + .showInAppToast (mevcut global toast host; error seremonisi değil, yol gösterme). executeInstantTrade imzasının hemen üstüne insert.",
+   "code": "    /// İŞLEV #1 — guard düşüşleri konuşur: hafif haptik + toast (üç-duyu\n    /// error seremonisi DEĞİL; azar değil, yol gösterme — integrity dili).\n    /// Toast global host'ta render edilir (MainTabView .showInAppToast).\n    private func postTradeGuardToast(title: String, message: String) {\n        HapticManager.fire(.warning)\n        NotificationCenter.default.post(\n            name: .showInAppToast,\n            object: nil,\n            userInfo: [\n                \"title\": title,\n                \"message\": message,\n                \"icon\": \"scalemass.fill\",\n                \"color\": \"FFB86C\",\n            ]\n        )\n    }\n\n    private func executeInstantTrade("
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/NewTerminalViewModel.swift",
+   "anchor": "            snapshot.tradePairId == pair.id\n        else {\n            isTrading = false\n            return\n        }",
+   "change": "[T1/İŞLEV #1] executeInstantTrade'in sessiz guard düşüşü konuşur: qty=0 → miktar toast'ı; snapshot yok/bayat → sync toast + getPairSnapshot self-heal (buton bir daha 'ölü' hissetmez).",
+   "code": "            snapshot.tradePairId == pair.id\n        else {\n            // İŞLEV #1 — sessiz no-op yasak: buy sesi çalıp hiçlik dönmesi\n            // güven kırar. Kullanıcı-hatası ağır error-sheet değil, dürüst\n            // toast + self-heal (gerçek server hataları handleError'da kalır).\n            if (Int(numpadValue) ?? 0) <= 0 {\n                postTradeGuardToast(\n                    title: \"Set an amount first\",\n                    message: \"The ledger records nothing at zero — name a quantity.\"\n                )\n            } else {\n                postTradeGuardToast(\n                    title: \"Price signal is syncing\",\n                    message: \"Market data is being re-read. One breath, then try again.\"\n                )\n                if let pair = selectedPair {\n                    marketplaceVM.getPairSnapshot(pairId: pair.id)\n                }\n            }\n            isTrading = false\n            return\n        }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/NewTerminalViewModel.swift",
+   "anchor": "        guard let pair = selectedPair else {\n            isTrading = false\n            return\n        }",
+   "change": "[T1/İŞLEV #1] createLimitOrder pair guard'ı konuşur.",
+   "code": "        guard let pair = selectedPair else {\n            // İŞLEV #1 — pair yokken sessiz dönüş yerine yol gösterme.\n            postTradeGuardToast(\n                title: \"Select a pair first\",\n                message: \"The caravan needs a route before an order can stand.\"\n            )\n            isTrading = false\n            return\n        }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/NewTerminalViewModel.swift",
+   "anchor": "        guard let price, !price.isEmpty, let qty = Int(numpadValue), qty > 0\n        else {\n            isTrading = false\n            return\n        }",
+   "change": "[T1/İŞLEV #1] createLimitOrder fiyat/miktar guard'ı konuşur (qty=0 ile fiyat-boş ayrıştırılır).",
+   "code": "        guard let price, !price.isEmpty, let qty = Int(numpadValue), qty > 0\n        else {\n            // İŞLEV #1 — limit guard'ları da konuşur (qty=0 / fiyat boş ayrımı).\n            if (Int(numpadValue) ?? 0) <= 0 {\n                postTradeGuardToast(\n                    title: \"Set an amount first\",\n                    message: \"The ledger records nothing at zero — name a quantity.\"\n                )\n            } else {\n                postTradeGuardToast(\n                    title: \"Set the price first\",\n                    message: \"The caravan does not guess — set a limit price.\"\n                )\n            }\n            isTrading = false\n            return\n        }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/NewTerminalViewModel.swift",
+   "anchor": "    @Published var showSuccessSheet: Bool = false\n    @Published var showOrderSuccessSheet: Bool = false",
+   "change": "[T9/İŞLEV #7] Ölü yayın silinir: showOrderSuccessSheet hiçbir yerde true olmuyor (limit başarısı RealizePop'ta — grep doğrulandı).",
+   "code": "    @Published var showSuccessSheet: Bool = false"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/NewTerminalView.swift",
+   "anchor": "            .onChange(of: marketplaceVM.isCreateOrderError) { _, val in\n                handleError(val)\n            }",
+   "change": "[T2/İŞLEV #2] Snapshot/quote hata listener'ları eklenir (kardeş-listener deseni). Retry EKLENMEZ — 5sn timer zaten retry motoru; yalnız throttled dürüst toast.",
+   "code": "            .onChange(of: marketplaceVM.isCreateOrderError) { _, val in\n                handleError(val)\n            }\n            // İŞLEV #2 — snapshot/quote hatası sessiz kalmaz: 5sn timer zaten\n            // kendini onarır (retry motoru); burada yalnız kullanıcıya dürüstçe\n            // söylenir (\"kopukum, bağlanıyorum\"). 30sn throttle — spam yok.\n            .onChange(of: marketplaceVM.isGetPairSnapshotError) { _, msg in\n                notifySignalLoss(msg)\n            }\n            .onChange(of: marketplaceVM.isGetMarketQuoteError) { _, msg in\n                notifySignalLoss(msg)\n            }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/NewTerminalView.swift",
+   "anchor": "    private func handleError(_ msg: String?) {",
+   "change": "[T2/İŞLEV #2] Throttle state'i + notifySignalLoss helper'ı handleError'ın üstüne insert (getPairs hata-toast'ının birebir grameri).",
+   "code": "    /// İŞLEV #2 — sinyal kaybı dürüstlüğü. Toast global host'ta render edilir\n    /// (MainTabView); 30sn throttle 5sn refresh timer'ının hata döngüsünde\n    /// toast yağmurunu engeller. Retry eklenmez — 5sn timer zaten dener.\n    @State private var lastSignalToastAt: Date = .distantPast\n\n    private func notifySignalLoss(_ msg: String?) {\n        guard msg != nil, vm.selectedPair != nil else { return }\n        guard Date().timeIntervalSince(lastSignalToastAt) > 30 else { return }\n        lastSignalToastAt = Date()\n        NotificationCenter.default.post(\n            name: .showInAppToast,\n            object: nil,\n            userInfo: [\n                \"title\": \"Live pricing stalled\",\n                \"message\": \"Signal re-syncing — showing the last known price.\",\n                \"icon\": \"antenna.radiowaves.left.and.right\",\n                \"color\": \"FFB86C\",\n            ]\n        )\n    }\n\n    private func handleError(_ msg: String?) {"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/NewTerminalView.swift",
+   "anchor": "        case selectPair, tradeSuccess, orderSuccess, tradeError, priceInfo",
+   "change": "[T9/İŞLEV #7] Ölü sheet case'i enum'dan düşürülür.",
+   "code": "        case selectPair, tradeSuccess, tradeError, priceInfo"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/NewTerminalView.swift",
+   "anchor": "                if vm.showSuccessSheet { return .tradeSuccess }\n                if vm.showOrderSuccessSheet { return .orderSuccess }",
+   "change": "[T9/İŞLEV #7] Binding getter'ından ölü dal silinir.",
+   "code": "                if vm.showSuccessSheet { return .tradeSuccess }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/NewTerminalView.swift",
+   "anchor": "                    vm.showSuccessSheet = false\n                    vm.showOrderSuccessSheet = false",
+   "change": "[T9/İŞLEV #7] Binding setter'ından ölü reset silinir.",
+   "code": "                    vm.showSuccessSheet = false"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/NewTerminalView.swift",
+   "anchor": "                case .orderSuccess:\n                    statusSheet(\n                        image: \"success-2\",\n                        text: \"Order created successfully!\"\n                    )\n                case .tradeError:",
+   "change": "[T9/İŞLEV #7] Ulaşılamaz switch case'i silinir.",
+   "code": "                case .tradeError:"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/TerminalCaravanView.swift",
+   "anchor": "                // Buy/bid hatası → InsufficientBalance sheet (ProSearchView\n                // kanonik deseni; error=nil reset'lerinde guard sessiz geçer).\n                .onReceive(storeItemsVM.$buyStoreError) { error in\n                    if error != nil, let item = selectedItem {\n                        activeSheet = .insufficientBalance(item: item)\n                    }\n                }\n                .onReceive(storeItemsVM.$bidStoreError) { error in\n                    if error != nil, let item = selectedItem {\n                        activeSheet = .insufficientBalance(item: item)\n                    }\n                }",
+   "change": "[T4+T7/İŞLEV #3+#6] Buy/bid hataları dürüst yönlendirilir (yalnız gerçek bakiye hatası → InsufficientBalance; gerisi gerçek mesajlı toast) + createStoreItemError/deleteStoreItemError listener'ları eklenir (sheet açık kalır, retry doğal).",
+   "code": "                // İŞLEV #6 — hata dürüstlüğü: yalnız GERÇEK bakiye hatası\n                // InsufficientBalance sheet'i açar; diğer her hata (network\n                // dahil) gerçek mesajıyla toast olur — kullanıcı asla yanlış\n                // \"paran yetmedi\" duymaz (error=nil reset'lerinde guard sessiz).\n                .onReceive(storeItemsVM.$buyStoreError) { error in\n                    routePurchaseError(error)\n                }\n                .onReceive(storeItemsVM.$bidStoreError) { error in\n                    routePurchaseError(error)\n                }\n                // İŞLEV #3 — listeleme/silme başarısızlığı sessiz kalmaz:\n                // sheet açık kalır (alanlar durur, retry doğal), hata söylenir.\n                .onReceive(storeItemsVM.$createStoreItemError) { error in\n                    notifyLedgerRefusal(error, title: \"Listing didn't settle\")\n                }\n                .onReceive(storeItemsVM.$deleteStoreItemError) { error in\n                    notifyLedgerRefusal(error, title: \"Delisting didn't settle\")\n                }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/TerminalCaravanView.swift",
+   "anchor": "    private func setupView() {",
+   "change": "[T4+T7/İŞLEV #3+#6] routePurchaseError + notifyLedgerRefusal helper'ları setupView'un üstüne insert.",
+   "code": "    /// İŞLEV #6 — buy/bid hata yönlendirme: metin gerçekten bakiye hatasıysa\n    /// InsufficientBalance sheet'i; değilse dürüst toast (Add Funds CTA'sı\n    /// yalnız gerçek bakiye kıtlığında görünür — integrity).\n    private func routePurchaseError(_ error: String?) {\n        guard let error, let item = selectedItem else { return }\n        if error.localizedCaseInsensitiveContains(\"balance\")\n            || error.localizedCaseInsensitiveContains(\"insufficient\") {\n            activeSheet = .insufficientBalance(item: item)\n        } else {\n            notifyLedgerRefusal(error, title: \"The trade didn't settle\")\n        }\n    }\n\n    /// İŞLEV #3 — sessiz başarısızlık yasak: hata SFX + haptik + toast\n    /// (NewTerminalView handleError'ın üç-duyu grameri). Sheet kapatılmaz —\n    /// kullanıcı alanları düzeltip yeniden dener.\n    private func notifyLedgerRefusal(_ error: String?, title: String) {\n        guard let error else { return }\n        SFXManager.shared.playEnhanced(ActionSound.error)\n        HapticManager.fire(.error)\n        NotificationCenter.default.post(\n            name: .showInAppToast,\n            object: nil,\n            userInfo: [\n                \"title\": title,\n                \"message\": error,\n                \"icon\": \"exclamationmark.triangle.fill\",\n                \"color\": \"FF6467\",\n            ]\n        )\n    }\n\n    private func setupView() {"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighwayIOS/../CryptoHighway/View/Main/Terminal/TerminalCaravanView.swift",
+   "anchor": "            .sheet(item: $activeSheet, onDismiss: { selectedItem = nil }) { sheetType in",
+   "change": "[T5/İŞLEV #4] onDismiss tam temizlik: bidAskText/note/price/quantity/total resetlenir — bayat bid'in yanlış iteme gitme senaryosu yapısal olarak ölür. (DİKKAT: dosya yolu /Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/TerminalCaravanView.swift)",
+   "code": "            .sheet(item: $activeSheet, onDismiss: {\n                // İŞLEV #4 — temiz tezgah: bayat bid/fiyat state'i bir sonraki\n                // sheet'e sızmaz (A'ya bid yaz→vazgeç→B'ye tek tap senaryosu ölür).\n                selectedItem = nil\n                bidAskText = \"\"\n                note = \"\"\n                price = \"\"\n                quantity = \"1\"\n                total = \"\"\n            }) { sheetType in"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/TerminalCaravanView.swift",
+   "anchor": "    func gameIdForCurrentIndex() -> String? {\n        switch selectedSearchIndex {\n        case 1: return \"game-1\"\n        case 2: return \"game-2\"\n        case 3: return \"game-3\"\n        default: return nil\n        }\n    }",
+   "change": "[T6/İŞLEV #5] Hardcoded game-id çatalı kapanır: gerçek id GamesViewModel'den türer (MerchantItems.updateFilterAndLoad ile TEK source-of-truth); 8sn timer artık filtreyi ezemez, 3+ oyun doğru çalışır.",
+   "code": "    /// İŞLEV #5 — tek source-of-truth: gerçek oyun id'si GamesViewModel'den\n    /// türetilir (MerchantItems.updateFilterAndLoad ile aynı mantık). 8sn\n    /// timer artık filtreyi hardcoded id'ye/All'a EZEMEZ; 3+ oyunda da doğru.\n    func gameIdForCurrentIndex() -> String? {\n        guard selectedSearchIndex >= 1,\n              gamesVM.games.indices.contains(selectedSearchIndex - 1)\n        else { return nil }\n        return gamesVM.games[selectedSearchIndex - 1].id\n    }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/TerminalCaravanView.swift",
+   "anchor": "            .onChange(of: selectedSearchIndex, handleSearchChange)\n            .onChange(of: selectedItem, handleItemSelection)",
+   "change": "[T6/İŞLEV #5] Çift-ateş kaldırılır: filtre değişiminde yüklemeyi child MerchantItems (gerçek id ile) tek başına yapar; parent onChange silinir.",
+   "code": "            // İŞLEV #5 — çift-ateş kaldırıldı: filtre değişiminde yüklemeyi\n            // MerchantItems (child, gerçek game id ile) tek başına yapar.\n            .onChange(of: selectedItem, handleItemSelection)"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/TerminalCaravanView.swift",
+   "anchor": "    private func handleSearchChange(_ old: Int, _ new: Int) {\n        storeItemsVM.gameId = gameIdForCurrentIndex()\n        storeItemsVM.refresh()\n    }\n\n    private func handleItemSelection(_ old: StoreItem?, _ new: StoreItem?) {",
+   "change": "[T6/İŞLEV #5] Artık çağrılmayan handleSearchChange fonksiyonu silinir (ölü kod bırakılmaz).",
+   "code": "    private func handleItemSelection(_ old: StoreItem?, _ new: StoreItem?) {"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/TerminalCaravanView.swift",
+   "anchor": "        case .insufficientBalance(let item):\n            InsufficientBalanceSheet(\n                itemPrice: item.price,\n                yourBalance: userVM.wallet?.usdBalance ?? \"0\",",
+   "change": "[T7/İŞLEV #6] Currency-aware künye: fiyat kendi para birimiyle; bakiye USD ilanında cüzdan USD'si, item-currency (GOLD vb.) ilanında o item'ın gerçek adedi (userVM.userItems'tan — koddan doğrulanmış alan).",
+   "code": "        case .insufficientBalance(let item):\n            // İŞLEV #6 — currency-aware künye: fiyat kendi para birimiyle;\n            // bakiye USD ilanında cüzdan USD'si, item-currency (GOLD vb.)\n            // ilanında o item'ın gerçek adedi (yanlış bakiye gösterimi biter).\n            let purseText: String = item.currency == \"USD\"\n                ? \"\\(formattedPrice(userVM.wallet?.usdBalance ?? \"0\")) USD\"\n                : \"\\(userVM.userItems.first(where: { $0.itemCode == item.currency })?.availableQuantity ?? 0) \\(item.currency)\"\n            InsufficientBalanceSheet(\n                itemPrice: \"\\(formatToShortNumber(item.price)) \\(item.currency)\",\n                yourBalance: purseText,"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/TerminalCaravanView.swift",
+   "anchor": "                        } else {\n                            storeItemsVM.buyStoreItem(id: item.id) {\n                                activeSheet = nil\n                                userVM.getUserWallet(forceRefresh: true)\n                                userVM.getUserItems(forceRefresh: true)\n                            }\n                        }",
+   "change": "[T8] Merchant dolum anı: sessiz dismiss yerine kanonik RealizePop (limit-order emsalinin birebir grameri; RealizeSound'da .buy yok — .reward koddan doğrulandı) + success haptik. Yeni pop sistemi icat edilmez.",
+   "code": "                        } else {\n                            storeItemsVM.buyStoreItem(id: item.id) {\n                                activeSheet = nil\n                                userVM.getUserWallet(forceRefresh: true)\n                                userVM.getUserItems(forceRefresh: true)\n                                // Merchant dolum anı — kanonik RealizePop\n                                // (ORDER CREATED emsalinin birebir grameri).\n                                HapticManager.fire(.success)\n                                NotificationCenter.default.post(\n                                    name: .realizePop,\n                                    object: RealizePayload(\n                                        heroText: item.name.uppercased(),\n                                        subtitle: \"JOINED YOUR CARAVAN\",\n                                        magnitude: .medium,\n                                        tone: .gain,\n                                        sound: .reward\n                                    )\n                                )\n                            }\n                        }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/MerchantItems.swift",
+   "anchor": "        .onChange(of: searchText) { _, newValue in\n            storeItemsVM.searchText = newValue.isEmpty ? nil : newValue\n            storeItemsVM.refresh()\n        }",
+   "change": "[T10/İŞLEV #8] Arama debounce: her tuş = network biter. .task(id:) yeni vuruşta öncekini otomatik iptal eder; boş metin (temizleme) beklemeden akar; eşitlik guard'ı onAppear'daki gereksiz ilk refresh'i de engeller. VM imzaları aynen.",
+   "code": "        // İŞLEV #8 — arama debounce: her tuş vuruşu network isteği atmaz;\n        // .task(id:) yeni vuruşta öncekini otomatik iptal eder. Boş metin\n        // (temizleme) beklemeden akar; VM imzaları aynen.\n        .task(id: searchText) {\n            let newValue = searchText\n            if !newValue.isEmpty {\n                try? await Task.sleep(nanoseconds: 350_000_000)\n                if Task.isCancelled { return }\n            }\n            let normalized = newValue.isEmpty ? nil : newValue\n            guard storeItemsVM.searchText != normalized else { return }\n            storeItemsVM.searchText = normalized\n            storeItemsVM.refresh()\n        }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalCashCardInfo.swift",
+   "anchor": "    var onMarketTap: () -> Void = {}\n    var onMarketModeSelected: (() -> Void)? = nil\n    var onSetTap: (() -> Void)",
+   "change": "[T9/İŞLEV #7] Hiç çağrılmayan onMarketModeSelected prop'u silinir (gövdede sıfır call-site — grep doğrulandı).",
+   "code": "    var onMarketTap: () -> Void = {}\n    var onSetTap: (() -> Void)"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalCashCardInfo.swift",
+   "anchor": "    private var baseName: String {",
+   "change": "[T3/İŞLEV #2 görünür yüz] isStalePrice türetilmiş bayatlık durumu (prop plumbing yok) baseName'in üstüne insert.",
+   "code": "    /// İŞLEV #2 (görünür yüz) — bayatlık türetilir (prop plumbing YOK):\n    /// taze snapshot seçili pair'e ait değilse fiyat \"son bilinen\"dir.\n    /// override (limit fiyatı) bayat sayılmaz; pair yoksa rozet yok.\n    private var isStalePrice: Bool {\n        guard overridePriceText == nil, let pair else { return false }\n        return snapshot == nil || snapshot?.tradePairId != pair.id\n    }\n\n    private var baseName: String {"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalCashCardInfo.swift",
+   "anchor": "                        Text(\n                            \"1 \\(baseName) = \\(formattedPrice(lastPriceText)) \\(quoteAsset) · sim\"\n                        )\n                        .font(.inter(12, weight: .regular))\n                        .foregroundStyle(.colorTextDark.opacity(0.6))",
+   "change": "[T3/İŞLEV #2 görünür yüz] LAST KNOWN mikro-rozeti: taze snapshot yokken fiyat soluklaşır + amber mono rozet çıkar; taze veri gelince kaybolur. Statik, animasyonsuz; isLoading dalında zaten gizli.",
+   "code": "                        Text(\n                            \"1 \\(baseName) = \\(formattedPrice(lastPriceText)) \\(quoteAsset) · sim\"\n                        )\n                        .font(.inter(12, weight: .regular))\n                        .foregroundStyle(\n                            .colorTextDark.opacity(isStalePrice ? 0.45 : 0.6)\n                        )\n\n                        // İŞLEV #2 (görünür yüz) — bayat fiyat BAYAT diye\n                        // künyelenir (\"LAST KNOWN\"): dürüst mikro-rozet.\n                        if isStalePrice {\n                            Text(\"LAST KNOWN\")\n                                .font(.system(size: normalize(8), weight: .black, design: .monospaced))\n                                .tracking(1.2)\n                                .foregroundStyle(Color.brandAmber.opacity(0.7))\n                                .padding(.horizontal, normalizeWidth(5))\n                                .padding(.vertical, 1)\n                                .overlay(\n                                    Capsule()\n                                        .strokeBorder(Color.brandAmber.opacity(0.35), lineWidth: 0.5)\n                                )\n                                .padding(.leading, normalizeWidth(4))\n                        }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/TerminalItemView.swift",
+   "anchor": "                onMarketModeSelected: {\n                    HapticManager.fire(.selectionChanged)\n                    vm.isLimitMode = false\n                },\n                onSetTap: {",
+   "change": "[T9/İŞLEV #7] Ölü closure call-site'ı silinir.",
+   "code": "                onSetTap: {"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalValueCard.swift",
+   "anchor": "                Text(valueText)\n                    .font(.inter(28, weight: .bold))\n                    .foregroundStyle(.colorTextDark)\n                    .contentTransition(.numericText())",
+   "change": "[T11] Ölü bırakılmış fitil ateşlenir: contentTransition animasyonsuz değişimde ÇALIŞMAZ (TerminalMerchantsCard'daki kanıtlı tuzak) — .animation(value:) + tabular rakam eklenir; numpad'e her dokunuş yuvarlanarak cevap verir.",
+   "code": "                Text(valueText)\n                    .font(.inter(28, weight: .bold))\n                    .monospacedDigit()\n                    .foregroundStyle(.colorTextDark)\n                    .contentTransition(.numericText())\n                    // Ölü fitil ateşlendi — contentTransition animasyonsuz\n                    // değişimde ÇALIŞMAZ (MerchantsCard'daki kanıt); numpad'e\n                    // her dokunuş artık yuvarlanarak cevap verir.\n                    .animation(.easeOut(duration: 0.25), value: valueText)"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalValueCard.swift",
+   "anchor": "                    Text(text)\n                        .font(.inter(12, weight: .medium))\n                        .foregroundStyle(.colorTextDark.opacity(0.6))\n                        .redacted(reason: isLoading ? .placeholder : [])\n                        .shimmering(active: isLoading)",
+   "change": "[T11] Estimated-total satırı da yuvarlanır (5sn quote tazelemesinde nefes) + tabular rakam.",
+   "code": "                    Text(text)\n                        .font(.inter(12, weight: .medium))\n                        .monospacedDigit()\n                        .foregroundStyle(.colorTextDark.opacity(0.6))\n                        .contentTransition(.numericText())\n                        .animation(.easeOut(duration: 0.25), value: text)\n                        .redacted(reason: isLoading ? .placeholder : [])\n                        .shimmering(active: isLoading)"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalValueCard.swift",
+   "anchor": "                Text(\"SIMULATED\")\n                    .font(.inter(8, weight: .bold))\n                    .foregroundStyle(.colorTextDark.opacity(0.35))\n                    .padding(.top, normalizeHeight(2))",
+   "change": "[T11] SIMULATED etiketi → dövülmüş integrity mührü: metin BİREBİR korunur (Apple 3.1.5(a)), duruşu mono tracked + hairline kapsül künyeye çekilir. Statik.",
+   "code": "                // Apple 3.1.5(a) etiketi — metin BİREBİR korunur; duruşu\n                // dövülmüş künye mührüne çekildi (hairline kapsül + tracking).\n                Text(\"SIMULATED\")\n                    .font(.system(size: normalize(7), weight: .black, design: .monospaced))\n                    .tracking(2)\n                    .foregroundStyle(.colorTextDark.opacity(0.35))\n                    .padding(.horizontal, normalizeWidth(6))\n                    .padding(.vertical, normalizeHeight(2))\n                    .overlay(\n                        Capsule()\n                            .strokeBorder(.colorTextDark.opacity(0.18), lineWidth: 0.5)\n                    )\n                    .padding(.top, normalizeHeight(4))"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalMerchantsCard.swift",
+   "anchor": "                                Text(\n                                    formattedPrice(\n                                        userVM.wallet?.usdBalance ?? \"-\"\n                                    )\n                                )\n                                .font(.inter(normalize(11), weight: .regular))\n                                .foregroundStyle(.colorTextDark)",
+   "change": "[T12] Dolumun ele düşüşü: fiyat nabız atarken donuk kalan cüzdan bakiyesi trade sonrası yuvarlanır (veri-tetikli tek-atış; değişim yoksa sıfır iş) + tabular.",
+   "code": "                                Text(\n                                    formattedPrice(\n                                        userVM.wallet?.usdBalance ?? \"-\"\n                                    )\n                                )\n                                .font(.inter(normalize(11), weight: .regular))\n                                .monospacedDigit()\n                                .foregroundStyle(.colorTextDark)\n                                // Dolumun ele düşüşü — trade sonrası bakiye\n                                // ışınlanmaz, yuvarlanır (veri-tetikli tek-atış).\n                                .contentTransition(.numericText())\n                                .animation(\n                                    .easeOut(duration: 0.35),\n                                    value: userVM.wallet?.usdBalance\n                                )"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalMerchantsCard.swift",
+   "anchor": "                                Text(\"\\(userItem?.availableQuantity ?? 0)\")\n                                    .font(\n                                        .inter(11, weight: .regular)\n                                    )\n                                    .foregroundStyle(.colorTextDark)",
+   "change": "[T12] Item adedi de aynı roll dilini alır.",
+   "code": "                                Text(\"\\(userItem?.availableQuantity ?? 0)\")\n                                    .font(\n                                        .inter(11, weight: .regular)\n                                    )\n                                    .monospacedDigit()\n                                    .foregroundStyle(.colorTextDark)\n                                    .contentTransition(.numericText())\n                                    .animation(\n                                        .easeOut(duration: 0.35),\n                                        value: userItem?.availableQuantity\n                                    )"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalMerchantsCard.swift",
+   "anchor": "                        Text(\"\\(pair.priceChange24h)%\")\n                            .font(.inter(normalize(10), weight: .bold))",
+   "change": "[T12] 24h çipi tabular rakam disiplinine girer (ana fiyatta zaten var, kardeşinde yoktu).",
+   "code": "                        Text(\"\\(pair.priceChange24h)%\")\n                            .font(.inter(normalize(10), weight: .bold))\n                            .monospacedDigit()"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalNumpad.swift",
+   "anchor": "    private func isActionBtn(_ str: String) -> Bool {",
+   "change": "[T13] hasHairline helper'ı isActionBtn'in üstüne insert (aksiyon tuşları + delete).",
+   "code": "    /// Hairline kenar alan yüzeyler — aksiyon tuşları + delete.\n    private func hasHairline(_ item: KeypadItem) -> Bool {\n        switch item {\n        case .text(let str): return isActionBtn(str)\n        case .icon: return true\n        }\n    }\n\n    private func isActionBtn(_ str: String) -> Bool {"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalNumpad.swift",
+   "anchor": "                    ZStack {\n                        RoundedRectangle(\n                            cornerRadius: normalize(getItemRadius(item))\n                        )\n                        .fill(getBackgroundColor(for: item))",
+   "change": "[T13] Dökme-tuş kenarı: aksiyon tuşlarında 0.5pt brand hairline strokeBorder (statik, state'siz; getBackgroundColor imzası aynen).",
+   "code": "                    ZStack {\n                        RoundedRectangle(\n                            cornerRadius: normalize(getItemRadius(item))\n                        )\n                        .fill(getBackgroundColor(for: item))\n                        // \"Dökme tuş\" kenarı — aksiyon tuşlarında 0.5pt hairline\n                        // (düz boya değil, kesilmiş kenar; statik, state'siz).\n                        .overlay(\n                            RoundedRectangle(\n                                cornerRadius: normalize(getItemRadius(item))\n                            )\n                            .strokeBorder(\n                                Color.brand.opacity(hasHairline(item) ? 0.12 : 0),\n                                lineWidth: 0.5\n                            )\n                        )"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/NewComponents/Terminal/TerminalNumpad.swift",
+   "anchor": "                        case .text(let str):\n                            Text(str)\n                                .font(\n                                    .inter(\n                                        isActionBtn(str) ? 14 : 32,\n                                        weight: isActionBtn(str) ? .semibold : .medium\n                                    )\n                                )\n                                .foregroundStyle(textColor(for: str))",
+   "change": "[T13] Machined-key tipografisi: rakamlar tabular (optik merkez sabit), aksiyonlar 13pt bold + tracking 1.2 mikro-caps. Tap/haptik/clamp mantığına sıfır dokunuş.",
+   "code": "                        case .text(let str):\n                            // Machined-key tipografisi — rakamlar tabular\n                            // (optik merkez sabit), aksiyonlar mikro-caps.\n                            Text(str)\n                                .font(\n                                    .inter(\n                                        isActionBtn(str) ? 13 : 32,\n                                        weight: isActionBtn(str) ? .bold : .medium\n                                    )\n                                )\n                                .monospacedDigit()\n                                .tracking(isActionBtn(str) ? 1.2 : 0)\n                                .foregroundStyle(textColor(for: str))"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/BuyItemSheet.swift",
+   "anchor": "    @State private var isFailed: Bool = false\n    @State private var showDetail: Bool = false",
+   "change": "[T14] stageAccent property eklenir (TradeSuccessSheetView wornAccent grameriyle aynı; nötr → brandCyan).",
+   "code": "    @State private var isFailed: Bool = false\n    @State private var showDetail: Bool = false\n\n    /// Kuşanılan doktrin accent'i — sahne ışığı + lore rengi (nötr → brandCyan;\n    /// TradeSuccessSheetView wornAccent grameriyle aynı).\n    private var stageAccent: Color {\n        IdentitySet(rawValue: UserDefaults.standard.string(forKey: \"identityAmbienceLine\") ?? \"\")?.accent ?? .brandCyan\n    }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/BuyItemSheet.swift",
+   "anchor": "                Color.colorSurfaceDark\n                    .ignoresSafeArea()",
+   "change": "[T14] En zayıf sheet'in zemini: düz colorSurfaceDark → DoctrineAtmosphere (bölge dili; kuşanma yoksa nötr parite).",
+   "code": "                // Katedral zemin — Silkroad'un düz eski zemini bölge diliyle\n                // (DoctrineAtmosphere) değişti; kuşanma yoksa nötr parite.\n                DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: \"identityAmbienceLine\") ?? \"\"))\n                    .ignoresSafeArea()"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/BuyItemSheet.swift",
+   "anchor": "                            ItemIcon(\n                                itemCode: itemCode,\n                                imageUrl: imageUrl,\n                                size: normalizeWidth(108)\n                            )\n                            .padding(.top, normalizeHeight(12))",
+   "change": "[T14] Oturma ışığı: 108pt çıplak ikon zemine oturur (ItemStageView zemin-ışığı motifinin tek hafif katmanı; statik, animasyonsuz — full TierFrame stage sheet'e taşınmaz).",
+   "code": "                            ItemIcon(\n                                itemCode: itemCode,\n                                imageUrl: imageUrl,\n                                size: normalizeWidth(108)\n                            )\n                            // Oturma ışığı — relic zemine oturur (ItemStageView\n                            // zemin-ışığı motifinin tek hafif katmanı; statik).\n                            .background(\n                                Ellipse()\n                                    .fill(stageAccent.opacity(0.10))\n                                    .frame(\n                                        width: normalizeWidth(150),\n                                        height: normalizeWidth(60)\n                                    )\n                                    .blur(radius: 8)\n                                    .offset(y: normalizeHeight(38))\n                            )\n                            .padding(.top, normalizeHeight(12))"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/BuyItemSheet.swift",
+   "anchor": "                            Text(itemText)\n                                .font(.dmSans(normalize(14), weight: .bold))\n                                .foregroundStyle(.colorTextDark)\n\n                            Text(\n                                \"\\(formatToShortNumber(itemPrice))\"\n                                    + \" \\(itemCurrency)\"\n                            )\n                            .font(.dmSans(normalize(14), weight: .regular))\n                            .foregroundStyle(.colorTextDark)",
+   "change": "[T14] dmSans → Inter + mono fiyat plakası (iki-nesil-UI kokusu ölür; terminal rakam ailesi).",
+   "code": "                            Text(itemText)\n                                .font(.inter(normalize(15), weight: .semibold))\n                                .foregroundStyle(.colorTextDark)\n\n                            // Fiyat plakası — mono tabular (terminal rakam ailesi).\n                            Text(\n                                \"\\(formatToShortNumber(itemPrice))\"\n                                    + \" \\(itemCurrency)\"\n                            )\n                            .font(.system(size: normalize(13), weight: .bold, design: .monospaced))\n                            .tracking(0.5)\n                            .foregroundStyle(.colorTextDark)"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/BuyItemSheet.swift",
+   "anchor": "                        Text(description)\n                            .font(.dmSans(normalize(12), weight: .regular))\n                            .foregroundStyle(.colorTextDark)\n                            .multilineTextAlignment(.center)\n                            .padding(.horizontal, normalizeWidth(50))\n                            .padding(.top, normalizeHeight(16))",
+   "change": "[T14] RelicLore satırı (bilinen kodda tek cümle kazınmış kimlik; nil = dürüst sessizlik) + açıklama Inter'e geçer. RelicLore.line(for:) imzası koddan doğrulandı.",
+   "code": "                        // RelicLore — bilinen item'a tek satır kazınmış kimlik;\n                        // bilinmeyen kodda nil = dürüst sessizlik (satır çizilmez).\n                        if let code = itemCode, let lore = RelicLore.line(for: code) {\n                            Text(lore)\n                                .font(.inter(normalize(11), weight: .medium))\n                                .italic()\n                                .foregroundStyle(stageAccent.opacity(0.8))\n                                .multilineTextAlignment(.center)\n                                .padding(.horizontal, normalizeWidth(40))\n                                .padding(.top, normalizeHeight(10))\n                        }\n\n                        Text(description)\n                            .font(.inter(normalize(12), weight: .regular))\n                            .foregroundStyle(.colorTextDark.opacity(0.85))\n                            .multilineTextAlignment(.center)\n                            .padding(.horizontal, normalizeWidth(50))\n                            .padding(.top, normalizeHeight(16))"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/BuyItemSheet.swift",
+   "anchor": "                            Text(LocalizedStringKey(actionTitle))\n                                .font(.dmSans(normalize(14), weight: .bold))\n                                .foregroundStyle(.colorTextDark)\n                        }\n                    }",
+   "change": "[T14] BUY/BID butonu Inter + LFAPressStyle (bölge buton dili); colorPrimary1 dolgusu ve action wiring aynen.",
+   "code": "                            Text(LocalizedStringKey(actionTitle))\n                                .font(.inter(normalize(14), weight: .bold))\n                                .foregroundStyle(.colorTextDark)\n                        }\n                    }\n                    .buttonStyle(LFAPressStyle())"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/OpenMerchant.swift",
+   "anchor": "    private var header: some View {\n        Text(\"Open Merchant\")\n            .font(.dmSans(normalize(16), weight: .semibold))\n            .foregroundStyle(.colorTextDark)\n            .padding(.top, normalizeHeight(30))\n            .padding(.bottom, normalizeHeight(10))\n            .overlay(alignment: .bottom) {\n                RoundedRectangle(cornerRadius: 100)\n                    .frame(\n                        width: normalizeWidth(170),\n                        height: normalizeHeight(1)\n                    )\n                    .foregroundStyle(.colorPrimary1)\n            }\n    }",
+   "change": "[T15] Kâtip masası başlığı: mono eyebrow 'CARAVAN LEDGER · LISTING' (kanonik 'Open Merchant' adı korunur) + Inter + worn-accent hairline (kuşanma yoksa colorPrimary1 parite). Binding/recalc mantığına sıfır dokunuş.",
+   "code": "    private var header: some View {\n        VStack(spacing: normalizeHeight(4)) {\n            // Kâtip masası eyebrow'u — kanonik isim (\"Open Merchant\") korunur,\n            // defter sesi eklenir (CaravanLedgerLine anlatısıyla aynı dünya).\n            Text(\"CARAVAN LEDGER · LISTING\")\n                .font(.system(size: normalize(8), weight: .black, design: .monospaced))\n                .tracking(1.5)\n                .foregroundStyle(.colorTextMutedDark2)\n            Text(\"Open Merchant\")\n                .font(.inter(normalize(16), weight: .semibold))\n                .foregroundStyle(.colorTextDark)\n        }\n        .padding(.top, normalizeHeight(30))\n        .padding(.bottom, normalizeHeight(10))\n        .overlay(alignment: .bottom) {\n            RoundedRectangle(cornerRadius: 100)\n                .frame(\n                    width: normalizeWidth(170),\n                    height: normalizeHeight(1)\n                )\n                .foregroundStyle(headerAccent)\n        }\n    }\n\n    /// Kuşanılan doktrin hairline'ı — kuşanma yoksa mevcut colorPrimary1 (parite).\n    private var headerAccent: Color {\n        IdentitySet(rawValue: UserDefaults.standard.string(forKey: \"identityAmbienceLine\") ?? \"\")?.accent ?? .colorPrimary1\n    }"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/CreateStoreItem.swift",
+   "anchor": "                if userVM.isLoading{\n                    ProgressView()\n                        .padding(.top, normalizeHeight(20))\n                        .controlSize(.large)\n                }else if userVM.userItems.isEmpty{",
+   "change": "[T16] Çıplak spinner → satır-şekilli skeleton (SelectPairSheet iskelet grameri; .shimmering mevcut util, yalnız loading ömrü kadar yaşar).",
+   "code": "                if userVM.isLoading{\n                    // Tasarlanmış loading — çıplak spinner yerine satır-şekilli\n                    // skeleton (SelectPairSheet iskelet grameri; yalnız loading\n                    // ömrü kadar yaşar, repeatForever eklenmez).\n                    VStack(spacing: normalizeHeight(8)) {\n                        ForEach(0..<4, id: \\.self) { _ in\n                            RoundedRectangle(cornerRadius: normalize(10))\n                                .fill(Color.colorSurfaceDark3.opacity(0.6))\n                                .frame(height: normalizeHeight(56))\n                                .shimmering(active: true)\n                        }\n                    }\n                    .padding(.horizontal, normalizeWidth(16))\n                    .padding(.top, normalizeHeight(32))\n                }else if userVM.userItems.isEmpty{"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/ItemView.swift",
+   "anchor": "            .background(Color(hex: \"031D2B\"))",
+   "change": "[T17] Token fix: hardcoded hex zemin → bölge standardı colorBlack %20 (altta DoctrineAtmosphere nefes alır; tutarlılık notu F kapanır).",
+   "code": "            // Token fix — hardcoded hex zemin bölge standardına çekildi\n            // (altta DoctrineAtmosphere nefes alır).\n            .background(Color.colorBlack.opacity(0.2))"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/ItemView.swift",
+   "anchor": "                    Text(\"\\(formatToShortNumber(item.price)) \" + \"\\(item.currency)\")\n                        .font(.inter(normalize(14), weight: .semibold))\n                        .foregroundStyle(.colorTextDark)",
+   "change": "[T17] Liste fiyatı mono plakaya döner — alt alta satırlarda fiyat sütunu terazi gibi hizalanır.",
+   "code": "                    Text(\"\\(formatToShortNumber(item.price)) \" + \"\\(item.currency)\")\n                        .font(.system(size: normalize(13), weight: .semibold, design: .monospaced))\n                        .tracking(0.3)\n                        .foregroundStyle(.colorTextDark)"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/InsufficientBalanceSheet.swift",
+   "anchor": "                Text(\"Item Price: \\(itemPrice)\")\n                    .font(.dmSans(normalize(12), weight: .regular))\n                    .foregroundStyle(.colorTextMutedDark2)\n                    .padding(.top, normalizeHeight(24))",
+   "change": "[T18] Ledger satırı 1: dmSans → mono tracked ASKING künyesi (call-site artık currency'li değer geçiyor).",
+   "code": "                // Mono ledger satırı — ASKING künyesi (kervan defter dili).\n                Text(\"ASKING  \\(itemPrice)\")\n                    .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))\n                    .tracking(0.5)\n                    .foregroundStyle(.colorTextMutedDark2)\n                    .padding(.top, normalizeHeight(24))"
+  },
+  {
+   "file": "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/Components/Silkroad/InsufficientBalanceSheet.swift",
+   "anchor": "                Text(\"Your Balance: \\(yourBalance)\")\n                    .font(.dmSans(normalize(12), weight: .regular))\n                    .foregroundStyle(.colorTextMutedDark2)",
+   "change": "[T18] Ledger satırı 2: YOUR PURSE künyesi (currency-aware değer İŞLEV #6 call-site'ından gelir).",
+   "code": "                Text(\"YOUR PURSE  \\(yourBalance)\")\n                    .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))\n                    .tracking(0.5)\n                    .foregroundStyle(.colorTextMutedDark2)\n                    .padding(.top, normalizeHeight(4))"
+  }
+ ],
+ "risks": [
+  "Bir edit'in file alanında yol yazım hatası var: '.sheet(item: $activeSheet, onDismiss...' anchor'lu İŞLEV #4 edit'inin gerçek yolu /Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/View/Main/Terminal/TerminalCaravanView.swift (change alanında not düşüldü) — uygulayıcı bu yolu kullanmalı.",
+  "Toast rengi 'FFB86C' (amber) yeni bir hex — host MainTabView'da 6-haneli hex parse eden mevcut desenle aynı format; farklı render olursa mevcut '2DD4A8'/'FF6467' örneklerinden birine düşülebilir.",
+  "ItemView zemini opak hex'ten yarı-saydam colorBlack %20'ye geçiyor — DoctrineAtmosphere üstünde kontrast simülatörde GÖZLE doğrulanmalı (bilinçli değişim, Lens 1 Dokunuş 6).",
+  ".sheet(item:) itemDetail→insufficientBalance item-swap geçişinde onDismiss'in ateşlenmediği mevcut davranışa dayanılıyor (bugünkü akış selectedItem'ı bu geçişte zaten koruyor); iOS sürüm regresyonu olursa bid-retry akışı simülatörde kontrol edilmeli.",
+  "gameIdForCurrentIndex artık gamesVM.games'e bağlı: games henüz yüklenmemişken (ilk ~1sn) index>0 seçilirse nil (All) döner — child updateFilterAndLoad ile aynı davranış; hardcoded yanlış-id ezmesinden her durumda iyidir.",
+  "İŞLEV #1 stale-snapshot dalındaki getPairSnapshot self-heal, snapshot hatası sürerken kullanıcı üst üste Buy'a basarsa ekstra istek üretir (5sn timer'la aynı endpoint; sunucu yükü ihmal edilebilir).",
+  "executeInstantTrade guard'ının stale-snapshot toast'ı 'kullanıcı hatası olmayan' durumda da (fetch gecikmesi) görünür — bilinçli: sessizlikten her koşulda iyi; kopya nötr ('syncing') tutuldu.",
+  "BuyItemModal'daki Ellipse blur(radius:8) tek statik katman — sheet başına bir kez render edilir; yine de 120Hz bütçesi için cihazda Instruments'a bakılabilir.",
+  "MerchantItems .task(id:) view appear'ında da koşar; eşitlik guard'ı gereksiz ilk refresh'i engeller ama VM.searchText dışarıdan pre-set edildiği (bilinen sıfır) bir kullanım varsa davranış farkı doğar.",
+  "RealizePop merchant-buy kutlaması CelebrationExclusion/achievement-host routing'ine tabi mevcut motor üzerinden akar; sheet dismiss ile pop zamanlaması simülatörde gözlenmeli."
+ ],
+ "verification": [
+  "Her edit uygulanmadan önce anchor'ın dosyada TEK geçtiği Edit tool hatasıyla otomatik doğrulanır (tümü bu oturumda Read ile birebir teyit edildi).",
+  "Ölü kod temizliği sonrası grep: 'showOrderSuccessSheet', 'onMarketModeSelected', 'handleSearchChange', 'case .orderSuccess' repo'da SIFIR sonuç dönmeli.",
+  "grep 'game-1' CryptoHighway/ — TerminalCaravanView'da hardcoded id kalmamalı.",
+  "xcodebuild -scheme CryptoHighway -destination 'generic/platform=iOS Simulator' build → exit 0 (özellikle: RealizeSound.reward, RelicLore.line(for:), HapticManager .warning, gamesVM erişimi, ViewBuilder içi let purseText).",
+  "grep 'Color(hex: \"031D2B\")' → yalnız ItemView dışı (varsa) kalmalı; ItemView'da token'a geçmiş olmalı.",
+  "MerchantItems'ta '.onChange(of: searchText' kalmadığı, '.task(id: searchText)' geldiği grep ile doğrulanır (sort onChange'i bilinçli olarak DURUYOR).",
+  "LFA dosyalarına (LFAStore/LFAPlayView/InstantComboView) sıfır diff olduğu git status ile teyit edilir — LFA-freeze korunur.",
+  "MainTabView'a sıfır diff (kök/overlay hiyerarşisi kuralı) git status ile teyit edilir."
+ ],
+ "simTestSteps": [
+  "Terminal aç, pair seçiliyken numpad 0'da Buy'a bas → 'Set an amount first' toast'ı + warning haptik gelir; hiçbir sessiz no-op yok (İŞLEV #1).",
+  "Uçak modunu aç, 5sn bekle → 'Live pricing stalled' toast'ı EN FAZLA 30sn'de bir görünür; TerminalCashCardInfo fiyat satırında amber 'LAST KNOWN' rozeti belirir; uçak modu kapanınca rozet kaybolur (İŞLEV #2).",
+  "Numpad'de rakam gir → büyük miktar ve estimated-total yuvarlanarak değişir (ışınlanma yok); SIMULATED etiketi hairline kapsül mühür olarak görünür (T11).",
+  "Market BUY tamamla → TradeSuccess sheet sonrası sticky karttaki cüzdan bakiyesi/adet yuvarlanarak güncellenir (T12).",
+  "Merchant Zone'da bir item'a bid tutarı yaz, sheet'i kapat, BAŞKA item aç → buton 'BUY' döner, bayat bid tutarı taşınmaz (İŞLEV #4).",
+  "Oyun filtre çipi seç, 10+ sn bekle (8sn timer geçsin) → liste seçili oyunun item'larında KALIR, All'a/yanlış oyuna dönmez (İŞLEV #5).",
+  "Arama aç, hızlı yaz → liste her tuşta titremez; yazmayı bırakınca ~350ms'de tek istekle güncellenir; X ile temizleyince anında tam liste (İŞLEV #8).",
+  "Uçak modunda merchant item satın almayı dene → 'Insufficient Balance' DEĞİL, 'The trade didn't settle' toast'ı gelir; normal modda GOLD-currency ilanında sheet 'YOUR PURSE'te GOLD adedini gösterir (İŞLEV #6).",
+  "Başarılı merchant satın alma → sheet kapanır + merkez RealizePop 'ITEM ADI / JOINED YOUR CARAVAN' + success haptik (T8).",
+  "Uçak modunda '+' → envanter → OpenMerchant'ta 'List for Sale' → sheet AÇIK kalır + 'Listing didn't settle' toast + error SFX/haptik; alanlar durur, retry mümkün (İŞLEV #3).",
+  "BuyItemModal aç → DoctrineAtmosphere zemin, ikon altında accent oturma ışığı, Inter/mono tipografi; bilinen itemCode'da (ör. BUSHIDO_*) italik lore satırı, bilinmeyende satır YOK (T14).",
+  "Doktrin kuşanılıyken OpenMerchant başlık hairline'ı accent renginde, kuşanmasızken eski yeşil (parite); '+' → envanter loading'inde skeleton satırlar görünür (T15/T16).",
+  "Limit order (SELL) başarısı hâlâ RealizePop 'ORDER CREATED' gösterir; hiçbir akışta eski 'Order created successfully!' modalı görünmez (İŞLEV #7 regresyon kontrolü).",
+  "Coachmark turu, BUY/SELL toggle, PriceSheet ve SelectPairSheet akışlarında davranış regresyonu olmadığı hızlıca gezilerek doğrulanır."
+ ]
+}

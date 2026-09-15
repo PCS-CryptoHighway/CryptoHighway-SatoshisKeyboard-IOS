@@ -1,0 +1,113 @@
+F20.1 — TP/SL + LONG/SHORT mühürlerinin BAYAT damgası · KANIT · 2026-09-04 (13:0x–14:3x)
+Reader: "ilerle" (HAT ⑥). Kod DEĞİL, mühür güncellemesi. Prod'a YAZILMADI (yalnız salt-okur sorgu).
+Kaynak: continue-nifty-pnueli.md:1060-1076 (T14, yalnız okundu) · STRATEGIC_BRIEF.md (canlı iOS) §3.3/§5/§6/§11.6/§12/§14-D.
+
+════════════════════════════════════════════════════════════════════
+A · İDDİA → GERÇEK TABLOSU
+════════════════════════════════════════════════════════════════════
+İddia (brief 2026-08-03)                                   | Bugün (2026-09-04, kodda okundu)                                              | Hüküm
+-----------------------------------------------------------|--------------------------------------------------------------------------------|--------
+"controller :78 gövdeyi atıyor (addOrder(…, {}))"          | :78 = yanıt temizleme döngüsü; :112-142 addOrderHandler → X-TpSl-Semantics    | BAYAT
+                                                           |   başlığı yoksa 400 TP_SL_CLIENT_OUTDATED; parseUpdateTpSlBody(req.body) →    |
+                                                           |   addOrder(positionId, userId, body) (activeMission.controller.ts:127-137)    |
+"şemada takeProfit/stopLoss alanı hiç yok (grep 0)"        | schema.prisma:1079 takeProfit · :1084 stopLoss (ActiveMission) · :1091 closePrice| BAYAT
+                                                           |   · :1092 closeReason · enum :2078-2084 TAKE_PROFIT/STOP_LOSS/…               |
+                                                           |   (08-03'te DOĞRUYDU: 2025-10-21 migration yalnız enum ekliyordu; kolonlar    |
+                                                           |   20260803140000_position_tp_sl ile geldi, bugün 0_baseline içinde)          |
+"girilen değer hiçbir yere yazılmıyor, hiç tetiklenmiyor"  | Yazım: activeMission.service.ts:558-687 addOrder — sahiplik/OPEN/missionLocked | BAYAT
+                                                           |   kapıları, bant kuralı (tp-sl.band.ts:88-162 TEK modül; SL likidasyonun     |
+                                                           |   içinde, TP entry'nin doğru tarafında), updateManyAndReturn yalnız 2 kolona  |
+                                                           | Tetik: tp-sl.decision.ts:60-111 decideTpSl (tek karar noktası); iki döngü:   |
+                                                           |   YOL 1 liquidation.watcher.ts (API süreci, Redis market:price_update tick)   |
+                                                           |   YOL 2 workers/activeMission.worker.ts (ayrı süreç, 5 sn poll, FALLBACK      |
+                                                           |   fiyatta atlar); sıra: decideLiquidation ÖNCE → HEALTHY'de decideTpSl →      |
+                                                           |   closeActiveMission (service:356; koşullu updateMany status OPEN → CLOSED,   |
+                                                           |   closePrice = TICK, closeReason = TAKE_PROFIT|STOP_LOSS; yarış kaybeden 409; |
+                                                           |   trade_tp_hit / trade_sl_hit bildirimi :511-527)                              |
+"Long etiketli pozisyon fiyat düşerken kazanıyor;          | Matematik DEĞİŞMEDİ (p1xelScore.ts:8-13, blame a30a24c 04-11): ATTACK =       | BAYAT
+ p1xelScore.ts:5-16 ile LongShortSheet.swift:5-10          |   düşüşte kazanır = SHORT, REINFORCE = yükselişte kazanır = LONG; calculatePnL |
+ birbirini yalanlıyor"                                     |   paranın TEK kaynağı (11 çağıran). SÖZLÜK düzeltildi (Doctrine PLAN B):       |
+                                                           |   sunucu sanitize-side.ts (308c3ba 08-03): tel `side` DONUK (ATTACK→'LONG',   |
+                                                           |   eski kurulumlarda uPNL işareti dönmesin diye), doğru yön ADDITIVE           |
+                                                           |   `direction` (ATTACK→'SHORT'); 18 dosya tek sözlük; fde0965 (08-21) sinyal   |
+                                                           |   emirleri etiketten. iOS SideFormatter.swift (1c9aa7e9 08-03; 4fe571a5 08-24 |
+                                                           |   nöbet yon_sozlugu_guard.py GEREK-0078): resolveDirection = direction        |
+                                                           |   öncelikli, side fallback; LongShortSheet.swift:251 Long → REINFORCE;        |
+                                                           |   LongShortSheet.swift:3-15 artık p1xelScore'u kaynak gösteriyor (aynı şey).  |
+"emir (limit) TP/SL"                                       | Bilinçli KAPALI: FeatureGate.swift:117 orderTpSlEnabled = false; Deployment   | DOĞRU
+                                                           |   modelinde kolon yok — bu satır bayat değil, damga ayrımı yapar.             | (bayat değil)
+
+════════════════════════════════════════════════════════════════════
+B · PROD — SALT-OKUR (14:0xZ; $CLAUDE_JOB_DIR/tmp/20-1-prod-olcum.json)
+════════════════════════════════════════════════════════════════════
+Kalıp: ssh … ubuntu@56.228.79.197 'cd /home/ubuntu/CryptoHighwayServer && node -e "…"' (yalnız count/findMany/groupBy)
+- Kolonlar prod DB'de VAR — doğrudan: Prisma `activeMission.count({where:{takeProfit:{not:null}}})` ve `stopLoss` sorguları
+  hatasız döndü (kolon olmasa P2022 atardı). Deploy'daki dist: dist/features/leverage/activeMission/tp-sl.band.js ·
+  tp-sl.decision.js · dist/features/leverage/sanitize-side.js (mtime 2026-09-04 04:08 = bugünkü deploy 6ef444f);
+  grep TAKE_PROFIT: activeMission.service.js + tp-sl.decision.js. /health: db ok · redis true ·
+  workers activeMission alive · liquidationWatcher alive · storefront clean (ranAt 2026-09-04T11:00Z).
+- KULLANIM: toplam ActiveMission 673 · takeProfit dolu 0 · stopLoss dolu 0 · OPEN+TP/SL 0 · TP/SL girmiş kullanıcı 0.
+  closeReason dağılımı: MANUAL 521 · LIQUIDATION 102 · SIGNAL_CLOSE 39 · null 11 · TAKE_PROFIT 0 · STOP_LOSS 0.
+  İlk TP/SL kapanışı: yok. İlk TP/SL girişi: yok.
+  ⇒ Mekanizma canlıda KURULU ve kolonlu; ama hiç ÇALIŞTIRILMAMIŞ. Bu "çalışmıyor" kanıtı DEĞİL, "kullanılmadı" kanıtı.
+  Vakum koruması: toplam 673 + 4 sınıflı dağılım geldi → sorgu sağlam; "0" gerçek sıfır.
+- Neden 0? Ölçülemedi (hipotez, kanıtsız yazılmaz: TestFlight'ta tek aktif oyuncu Reader; TP/SL sheet Pro ekranın
+  derininde; F25/F7 turlarında Pro'ya kimse girmedi).
+
+════════════════════════════════════════════════════════════════════
+C · LOKAL DB — JEST (Docker kapalıydı, başlatıldı; test:prepare:light OK)
+════════════════════════════════════════════════════════════════════
+Komut: dotenv -e .env.test -- jest --runInBand tests/tpsl tests/side tests/mission/sinyal-yonu.test.ts tests/leverage/liquidation.watcher.test.ts
+Sonuç: Test Suites: 14 passed, 14 total · Tests: 265 passed, 265 total · Time 12.73 s · JEST_EXIT=0 ($CLAUDE_JOB_DIR/tmp/jest-20-1.txt)
+Süitler: tests/tpsl/{band,decision,economy,put,trigger}.test.ts (75 vaka) · tests/side/{dictionary,limit-fill,liquidation-safety,
+  liquidation-two-paths,no-broken-window,pubsub-hydrate,underwater-audit}.test.ts (150 it) · tests/mission/sinyal-yonu.test.ts ·
+  tests/leverage/liquidation.watcher.test.ts (3 TP/SL vakası). Regresyon kilidi: side.dictionary.test.ts:44-58 calculatePnL
+  (ATTACK 100→90 = +100 · REINFORCE 100→110 = +100). Mutasyon bu turda YOK (kod yazılmadı; mutasyon kanıtı 642bcc2/88080c9/4a23866
+  commit gövdelerinde — 4a23866'da T23 bir regresyon yakaladı).
+
+════════════════════════════════════════════════════════════════════
+D · GİT / DEPLOY ZİNCİRİ
+════════════════════════════════════════════════════════════════════
+Sunucu: 642bcc2 2026-08-04 00:07 "feat(be): TP/SL gerçekten çalışıyor + harvest çift-ödeme deliği kapandı (DEPLOY EDİLMEDİ)" ·
+  32f8901 08-04 (`if (false)` kalıntısı) · 308c3ba 08-03 side sözlüğü · fde0965 08-21 sinyal yönü — hepsi origin/main'de ve bugünkü
+  deploy 6ef444f'in atası. İlk prod inişi: belgeli en geç 2026-08-16 (25cb2af); "DEPLOY EDİLMEDİ" o günün notuydu.
+iOS: 336cde2d 2026-08-04 00:41 "TP/SL istemci yarısı" · 683f59d4 08-25 X-TpSl-Semantics başlığı + updateTpSl · 1c9aa7e9 08-03 SideFormatter ·
+  4fe571a5 08-24 nöbet. Build 272 bump 93f4f785 (08-28) ⊇ hepsi; 282 f88aa548 ⊇; 283 TestFlight'ta (PLAN.md).
+Brief: eea79080 08-03 doğum · f2d1d3bc 08-05 · 0731ad56 08-10 — TP/SL/Long-Short satırlarına hiç dokunulmamış (bu tura kadar).
+Kopyalar md5 20b58ed0… özdeş: canlı · -anatomi · -gorsel · ~/Documents/STRATEGIC_BRIEF.md (git dışı, 08-29).
+
+════════════════════════════════════════════════════════════════════
+E · KARAR (yetki testi) — DAMGA
+════════════════════════════════════════════════════════════════════
+1 Apple/Play/GitHub? HAYIR · 2 Prod verisi? Ölçüldü (yukarıda), yazım yok · 3 Copy/compliance? EVET → SKILL (strategic-marketing)
+karar verir, Reader veto. Brief'in "ajan kendi başına kaldıramaz" cümlesi brief'i TÜKETEN pazarlama ajanı içindir; brief'in yazarı
+(bu oturum, 08-03) kanıtla günceller. Koşul "düzeltme canlıya çıkana kadar": SAĞLANDI (kod + kolon + worker canlıda).
+"Prod'da doğrulanana dek": kurulum doğrulandı; GERÇEK TETİKLEME henüz yaşanmadı (0/673) — dürüstçe ayrı yazıldı.
+DAMGA: iki olgu iddiası BAYAT (tarihli, gerekçeli); yasak → ŞARTLI SERBEST: pozisyon TP/SL gösterilebilir/anlatılabilir (§11.1
+çerçevesi: simüle pozisyonun aracı; "koruma/sermayeni koru/gerçek para" imalı cümle yok; emir TP/SL gösterilmez); ilk gerçek
+tetikleme ölçülene dek TP/SL ANA MESAJ değil, ikincil özellik. Long/Short anlatımı serbest (§11.1 "simüle piyasa mekaniği").
+Yasağı eski hâline döndürmek = Reader'ın tek kelimesi (veto).
+
+════════════════════════════════════════════════════════════════════
+F · YENİ ALT-FAZLAR (ölçümden doğdu)
+════════════════════════════════════════════════════════════════════
+20.15 prod'da İLK GERÇEK TP/SL tetiklemesi ölçülür — bir pozisyona hedef/stop konması gerekir: (a) Reader telefonda (283) koyar,
+  ben salt-okur ölçerim; (b) açık onayla test hesabıyla ben (prod yazımı). Ölçülünce brief §3.3 "kalan boşluk" notu düşer.
+20.16 "Emir doldu" bildirimi ESKİ kelimeyi basıyor: sanitize-side.ts:129-130 legacyWireSideTitle (ATTACK→'Long') →
+  deployment.worker.ts:327 → şablon trade_order_filled `{{side}}`; yeni iOS kartı `direction`dan 'Short' yazar ⇒ dolan her
+  LIMIT emrinde bildirim ile kart ZIT kelime (Short emri → "Long emrin doldu"). Para/matematik doğru, kelime yanlış; :122-128
+  gerekçesi (kartla tutarlılık) yeni istemcide tersine döndü. tests/side/side.no-broken-window.test.ts:65 bu davranışı KİLİTLİYOR
+  (test de güncellenir). Kod işi: ayrı hat, test + 2 mutasyon.
+Bu turda düzeltilen (yorum, davranış değil): deployment.worker.ts:209-210 "sideSemantics kolonu henüz yok (pending migration)" ↔
+  sanitize-side.ts:343-346 olmayan migration klasörü — kolon 0_baseline/migration.sql:766 + schema.prisma:1045'te; :157 seçiyor.
+
+════════════════════════════════════════════════════════════════════
+G · DAMGA VURULAN YERLER
+════════════════════════════════════════════════════════════════════
+- CryptoHighwayIOS/STRATEGIC_BRIEF.md (canlı dal): :3 sürüm · :7 altı DOĞRULUK NOTU ek · §3.3 :199-210 · §5 :297/:299 · §6 :379 ·
+  §11.6 :666/:669 · §12 :751 · §14 :819/:827. ~/Documents/STRATEGIC_BRIEF.md yeni haliyle yenilendi (md5 özdeşti).
+  -anatomi / -gorsel kopyaları dal birleşince alır (başka oturumun ağacına yazılmaz).
+- CryptoHighwayIOS/Doctrine/LONG_SHORT_INVERSION.md :354 altı DURUM bloğu (+ :614 not).
+- CryptoHighwayRaporlari/2026-08-27: 00-KULLIYAT:58 · 04-ios:251,343,536,564,700,884 · 10-pazarlama:76,400,475,1000 (etiket, cümle silinmedi).
+- memory project_session_2026_08_03.md:22 · yeni memory feedback_canlida_kurulu_calisti_degil.md.
+- 00-INDEKS 20.1 → KANITLI · 20.15 · 20.16 doğdu (317 → 319).

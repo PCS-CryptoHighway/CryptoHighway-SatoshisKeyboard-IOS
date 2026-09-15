@@ -1,0 +1,139 @@
+F1.1 → F1.10 GÖRÜNÜRLÜK DALGASI — KANIT (2026-09-04)
+KAYNAK: icerik-uretimi-2026-08-19.md §4.1 DALGA A (İÇ-A1…A10) · 00-INDEKS 1.1–1.10
+TEZ: "asıl açık yetersiz içerik değil, GÖRÜNMEYEN içerik" — dolaptaki içerik vitrine, SIFIR yeni varlık.
+YÖNTEM: 4 keşif lensi (585k token) → 7 paralel inşa ajanı ayrık dosyalarda (1.17M token) → ana oturumda
+        derleme · nöbet · mutasyon · kare · commit/push · deploy · TestFlight.
+
+═══ §A KALEM → BUGÜNKÜ HÂL (keşif, 08-19 iddiası ↔ 09-04 kod) → İNEN ═══════════════════
+
+A1 CODEX 15→41 silüet + kapı
+  08-19: "CODEX 15 item, 26'sı oyuncu kazanana kadar görünmüyor". 09-04 ölçüm: `codexSection`
+  ZATEN 41 kataloğu çiziyordu ama `Inventory.swift` body'sinde `else if userItems.isEmpty` dalı
+  yalnız boş-durum kartını gösteriyordu ⇒ SIFIR item'lı oyuncu (her yeni oyuncu) CODEX'i HİÇ görmüyordu.
+  İNEN: boş dal `ScrollView{ inventoryEmptyState; codexSection; remainingCatalogSection }`; itemList
+  kuyruğu dalların dışına (filtre-boş dalda da kuyruk); sahiplik sayımı yalnız `status == "ACTIVE"`.
+  Nöbet: `kilitli_vitrin_guard.py` genişledi (boş dalda iki bölüm · ACTIVE süzgeci · kuyruk · sayaç sahipliği).
+A2 CODEX ustalık toplamı (yaldız sayacı)
+  09-04: `masteryCount/gildedAt` iOS modelinde `isGilded` olarak VAR, CODEX satırında BASILMIYORDU.
+  İNEN: `codexRow` — `setGilded = sahip ∧ isGilded` sayacı "★ n/N" (brandGold tinti, InventoryPageItem
+  köşe yıldızıyla aynı kanon; > 0 iken basılır, literal 0 yok). Altın izin tablosu: Inventory TINT 0→1 gerekçeli.
+A3 üç ölü sıralama hattı kapatılır
+  09-04: iOS `LBModule` 7 seçenek (lfa · market · streak · mindleague · dailyChallenge · achievements · wallet);
+  sunucu `dailychallenge/achievements/wallet` → `getEmptyLeaderboard` STUB (oyuncu ne yaparsa yapsın dolmaz).
+  İNEN (iOS yarısı): `LBModule` 7→4; `LeaderBoardFilterBar/ListView` uyarlandı; 3 ölü `rank.empty.reason.*`
+  anahtarı silindi. Nöbet: `muhurlu_tahta_guard.py` — iOS slug kümesi ⊆ sunucu switch'i ∧ stub'a bağlı slug yok.
+  ERTELENEN (sunucu yarısı): `case 'dailychallenge'/'achievements'/'wallet'` + `getEmptyLeaderboard` kaldırma
+  → 272 inceleme kuyruğundaki istemci o slug'ları çağırabilir (400 = Guideline 2.1 riski); 272 sonrası ayrı kalem.
+A4 kendi satırın sabit
+  09-04: `me` zarfı yalnız LFA tahtasında; iOS `LeaderBoard.swift` `context == .lfa` kapısıyla şeridi gizliyordu.
+  İNEN (sunucu): `marketSiram · streakSiram · mindLeagueSiram` (sıralama anahtarları `*_LEADERBOARD_SORT_CFG`
+  ile birebir; streak dışlama = liste dışlaması bot ∪ misafir; `above: null`; `SiraDurumu.scoreText?`
+  yalnız market — yuvarlamasız). Test `tests/leaderboard/kendi-satirin-uc-tahta.test.ts`.
+  İNEN (iOS): kapı kalktı; `above == nil ∧ rank == 1` → zirve satırı; `LeaderBoardMe.scoreText`. Nöbet `kendi_satirin_guard.py`.
+A5 quest ışınlanma tuşu (`QuestDefinition.route`)
+  09-04: ışınlanma ZATEN VAR — iOS `QuestStripView.swift:155-161` metrik→rota (OMEGATSU_COMPLETE/LFA_DROP → LFA,
+  TRADE_COMPLETE → Trade). Eksik olan alan değil SÖZLEŞMEYDİ: seed'e iOS'ta varışı olmayan metrik girerse
+  davet ölü doğar. KAPANDI-FARKLI-YOLLA: `route` alanı/migration YOK; `tests/faz2/quest-rota-kapsami.test.ts`
+  seed metrikleri ⊆ iOS sabiti (kaynak metin + yorum ayıklama; vakum testi). Şema/seed prod'a DOKUNULMADI.
+A6 günlük meydan okumanın 7 günlük rayı
+  09-04: `getModifierForDate` deterministik (`dayKey % 7`, Pazartesi → TIMED_FRENZY sabit), yanıt yalnız bugünü taşıyordu.
+  İNEN (sunucu): `TodayChallengeResponse.upcoming?` 6 gün (tarih + modifier; hedef/ödül YOK — vaat değil takvim).
+  Test `tests/daily-challenge/haftalik-ray.test.ts`. İNEN (iOS): `DailyChallengeService` opsiyonel decode
+  (eski sunucu yanıtı düşmez), `DailyChallengeView.weekRailCard` (ikon tek kaynak `iconForModifier`). Nöbet `haftalik_ray_guard.py`.
+B4 günlük metin dürüstlüğü (keşifte doğdu): `daily.ch.subtitle/rule3/rule4/reachTarget` "drop çarpanı / transforms LFA"
+  diyordu — mekanizma hedef + kese. Düzeltildi EN+TR; `DailyChallengeActivityCard` başlık fallback'i yerelden.
+  Nöbet `daily_metin_durustlugu_guard.py` (40 değer + kart taranır).
+A7 Live Events rafı raf gibi
+  09-04: `LiveEventCalendarView.section` `if !events.isEmpty` sarmalı — boş raf BAŞLIKSIZ kayboluyordu (raf yok sanılır).
+  İNEN: başlık her zaman; boş rafta `rafBosSatiri` (`events.cal.now/soon/recent.empty` EN+TR — tarih/ödül vaadi YOK).
+  Nöbet `raf_basligi_guard.py` (boş metinde vaat kelimesi yasak).
+A8 combo merdiveni sicili
+  09-04: `LFATutorialView.comboLadderSection` 10 basamağı çiziyor, oyuncunun ulaştığı basamak İŞARETSİZDİ.
+  İNEN: `lfaPeakCombo` yalnız OKUNUR → `reached = ComboTier.forCombo(peak)`; `tier <= reached` dolgu + ✓;
+  `tier == reached` "senin zirven" çipi (`lfa.ladder.yourPeak`); peak 0 → hiçbir satır (ZeroLaw). LFA mekaniği DOKUNULMADI.
+  Nöbet `combo_merdiveni_sicili_guard.py` (lfaPeakCombo'ya üçüncü yazar açılmadı).
+A9 streak rozet merdiveni 7/7
+  09-04: `StreakHubView` SAHTE `StreakFrame` (Bronze/Silver/Gold 365/Diamond) çiziyordu — gerçek `StreakTier.milestones`
+  `[7,30,90,365,730,1280]` ile ilgisiz. İNEN: sahte çerçeveler SİLİNDİ; 7 rozet gerçek `StreakTier`den, giriş günü
+  `milestones.first{forStreak==tier}` (eşik elle yazılmaz). Nöbet `streak_rozet_merdiveni_guard.py`. Altın tablosu TANIM 2→1.
+A10 VIP kademe vitrini 5/5 + "puan nasıl birikir"
+  09-04: iOS yalnız mevcut kademeyi gösteriyordu; eşikler sunucuda `VipTierConfig`. DÜRÜSTLÜK (kod: purchase.service.ts:820-834):
+  VIP puanı YALNIZ PACK alımı (Gold değeri) + GOLD top-up'tan; item/abonelik/oyun içi kazanç puan VERMEZ; puan harcanamaz.
+  İNEN (sunucu): `VipStatus.tiers?` (`active:true`, `tier asc`); test `tests/faz5/vip-kademe-listesi.test.ts`.
+  İNEN (iOS): `VIPStatusView.tierLadder` 5/5 + `vip.howPoints` dürüst cümle EN+TR; eşik literali iOS'a sızmaz;
+  merdivende satın-alma tuşu yok. Nöbet `vip_vitrin_guard.py`.
+
+═══ §B KAPILAR (ana oturum) ═════════════════════════════════════════════════════════════
+SUNUCU: `tsc --noEmit` 0 · `check:types:tests` 0 · jest 9 süit / 82 test yeşil (vip-kademe-listesi · kendi-satirin-uc-tahta ·
+        haftalik-ray · quest-rota-kapsami + emsal nöbetler). Checkpoint `83054ad`.
+iOS:    `strings_doctor --strict` exit 0 (C3 ÖLÜ 18 bilgi) · `nobetler.sh` 140/140 (7 yeni nöbet dahil) ·
+        `altin_yasasi_guard --strict` 53 çapa/173 isabet temiz (iki satır gerekçeli güncellendi) ·
+        xcodebuild Debug sim BUILD SUCCEEDED (iki kez: kod · sözlük düzeltmesi sonrası) · commit `c418cc20` push (rev-list 0).
+SÖZLÜK: 13 eklendi · 4 güncellendi · 3 silindi. KUSUR YAKALANDI: defter scriptim `\n` kaçışını çiftledi (`\\n`) —
+        oyuncu alt başlıkta "\n" görürdü; düzeltildi, derleme tazelendi (ders: TNR).
+
+═══ §C MUTASYONLAR (her biri kendi kapısını kırdı; dosyalar yedekle aynı) ══════════════════
+SUNUCU 13/13 KIRMIZI:
+  VIP  M1 active süzgeci kalkar · M2 sıra desc · M3 merdiven yanıttan düşer → vip-kademe-listesi ✕
+  RAY  M1 döngü 7→6 · M2 adım 2 gün · M3 boş zarf → haftalik-ray ✕ (vakum koruması dahil)
+  QUEST M4 seed'e FIGHTARENA_BOUT · M5 iOS sabitinden LFA_DROP → quest-rota-kapsami ✕
+  TAHTA M1 mindleague me bloğu silinir · M2 streak dışlama kalkar · M3/M4/M5 ikincil anahtar düşer → kendi-satirin-uc-tahta ✕
+iOS 26/26 KIRMIZI:
+  A8-a/b combo_merdiveni_sicili ✕ · A9-a/b streak_rozet_merdiveni ✕ · Inventory M1-M6 + V1 vakum kilitli_vitrin ✕ ·
+  A10-1/2 vip_vitrin ✕ · A3-1/2 muhurlu_tahta ✕ · A4-1/2 kendi_satirin ✕ · B4-1/2/3 daily_metin_durustlugu ✕ ·
+  A6-1/2/3 haftalik_ray ✕ · A7-1/2/3 raf_basligi ✕
+(İlk koşuda 9 sunucu + 7 iOS mutasyonu "KAPI BULUNAMADI"/"DOSYA YOK" dedi — koşucunun eşlemesi eksikti, mutasyon değil;
+ dosya→kapı tablosu eklenip yeniden koşuldu.)
+
+═══ §D KARELER (sim iPhone Air 76B6, oturumlu probe; `karne/f1/` git-dışı) ═══════════════
+ALET: `simctl` yalnız üst ekranı görür ⇒ `Utils/ProbeGestures.swift` (DEBUG) `-probeScroll <pt>` (negatif = alttan) /
+  `-probeTap <ad>`; reçete `$CLAUDE_JOB_DIR/tmp/f1-kare2.sh <ad> <rota> <en|tr> [jest]`; NSLog `[probe] … OK` log'dan okundu.
+  Bulgu: `-probeScroll -1` LazyVStack'te BOŞLUĞA düştü (tahmini contentSize > gerçek) → alttan -900 gerçek raf.
+  Bulgu: `-probeTap` a11y etiketiyle BULUNAMADI — SwiftUI a11y düğümlerini yalnız a11y istemcisi bağlıyken kuruyor;
+  dokunuş arkası yüzeyler için `-probeSheet <ad>` (UIHostingController ile doğrudan sunum) eklendi (aşağıda).
+İLK TUR (deploy ÖNCESİ, 17:48-17:51): inventory/streak/vip/leaderboard/daily/activity/events/lfa + TR daily/events —
+  VIP merdiveni ve haftalık ray YOK (sim canlı sunucuya bakar; `tiers`/`upcoming` henüz inmemişti) → kanıt DEĞİL;
+  daily alt başlıkta "\n" LİTERALİ göründü (defter scripti çift kaçış) → düzeltildi. A7 events ✅ bu turda da doğru.
+İKİNCİ TUR (deploy + yeni build SONRASI, 01:51-01:55 yerel):
+  1-1-codex-alt900.png   ✅ A1: CODEX rafı — BUSHIDO 5/5 · TEMPEST 5/5 · TETSU 5/5 · CATALOG "9 LOCKED — WON IN LFA OR TRADED AT TERMINAL"
+                          ✅ A2: TETSU satırında "★ 2/5" yaldız sayacı (brandGold). (probe hesabı 16.991 item — sıfır-item hâli nöbetle kanıtlı)
+  1-9-streak-rozet.png   ✅ A9: "Streak Rozetleri" 7/7 — Gün 1+ (aktif) · 7+ · 30+ · 90+ · 365+ · 730+ · 1280+ (sahte çerçeve yok)
+  1-10-vip-ust/alt.png   ✅ A10: VIP LADDER 5/5 — STANDARD "YOU ARE HERE" · BRONZE 5K · SILVER 20K · GOLD 60K · PRIMAL VIP 150K
+                          + "VIP points are the Gold value of the packs and Gold top-ups you buy. Play earns none; none can be spent."
+                          merdivende satın-alma tuşu yok (CTA ayrı kartta, mevcut).
+  1-6-daily-en-ust.png   ✅ A6/B4: alt başlık iki satır (kaçış düzeldi) · "THIS WEEK" rayı FRI Steady Hand (bugün) · SAT Even Ground ·
+                          SUN Above the Line · MON Deep Water · TUE The Long Road … (hedef/ödül yok — takvim)
+  1-6-daily-en-alt.png   ✅ ray + RULES: "Hit the target chain — the purse pays in P1X" · "The week runs a fixed rotation" (drop çarpanı vaadi yok)
+  1-6-daily-tr-alt.png   ✅ "BU HAFTA" CUM/CMT/PAZ/PZT/SAL + TR kurallar. (Gözlem: modifier ADLARI TR'de İngilizce — op adı, mevcut; ayrı copy kalemi)
+  b4-activity-1400.png   ✅ B4: Activity "DAILY OP" kartı — "DAILY OPERATION · Steady Hand · A short target, a modest purse." (fallback yerelden)
+  1-4-leaderboard.png    ✅ A4: LFA tahtası kendi satırı (The Reader · 34) — market/streak/mindleague `me` sunucu testi + nöbetle (menü dokunuşu)
+  1-7-events-en.png      ✅ A7: "STARTING SOON — Nothing scheduled yet." (başlık boşken de var; vaat yok) · TR: "YAKINDA BAŞLIYOR — Henüz planlanmış bir şey yok."
+  1-8-elkitabi-ust.png   ✅ A8: `-probeSheet lfaTutorial` → "Nasıl Oynanır" → "Combo Merdiveni — On basamak. Odadaki çip seninkini gösterir."
+                          10 basamak (SPARK 1-9 … ABSOLUTE 1B+), probe hesabının zirvesi ABSOLUTE ⇒ 10/10 ✓ + "ZİRVEN" çipi 10. basamakta.
+                          (peak 0 hesabı: hiçbir satır işaretli — ZeroLaw; nöbet mutasyonu A8-a/b ile kanıtlı.) 700/1400 kareleri: kalan bölümler, dokunulmadı.
+  1-12-streak-tut.png    ⓘ `-probeSheet streakTutorial` üst yarı (STREAK · ZİNCİRLER · DROP ÇARPANI · GÜNLÜK ÖDÜL); eski çerçeve adları
+                          kaydırmanın altında — 1.12 nöbet uyarısıyla AÇIK kalır. Gözlem (bu hat değil): tutorial sayısal iddialar taşıyor
+                          ("ödül = streakGünü × 1.000 P1X", "Streak 10 → günde +10K P1X") — kod karşılığı bu turda ÖLÇÜLMEDİ → 1.12 notuna.
+  Log kanıtı (`f1-kareler2.log`/`f1-kareler3.log`): her jest satırı `[probe] … → OK`; `-probeTap` iki denemede `BULUNAMADI` (a11y sınırı yazıldı).
+KAPILAR (ProbeGestures + Streak Badges sonrası): `strings_doctor --strict` 0 · 140/140 nöbet · BUILD SUCCEEDED (MainActor düzeltmesiyle 2. derleme).
+
+═══ §E CANLI ═══════════════════════════════════════════════════════════════════════════
+SUNUCU deploy (`scripts/deploy.sh`, Mac build + rsync + ff-pull) — ÜÇ DENEME:
+  1) node v8 çöküşü test kapısında (eş zamanlı xcodebuild + sim probe yükü) → DEPLOY_EXIT=1, canlı eski kaldı.
+  2) kırmızı 16 > taban 11: TABANDA OLMAYAN süit `tests/reward/dagitim-sahiplenmesi.test.ts` 5/5 kırmızı
+     (saf metin testi dahil ⇒ süit başında çökme). Tek başına 3× koşu: 5/5 · 5/5 · 5/5 YEŞİL (`f1-dagitim-3x.txt`)
+     ⇒ 20.20 sınıfı (yük altında reset arızası), HAT ⑪ regresyonu DEĞİL (o servis dokunulmadı). 20.20 satırına işlendi.
+  3) makine boşken: geçen 3126 · kırmızı 11 (taban 11) ✓ KAPI AÇIK → rsync (`daily-challenge.service.ts` +14 …) →
+     S1 pull ff → S6 `/health` {"status":"ok","db":"ok","firebase":"ok","redis":true,"workers":{activeMission,liquidationWatcher alive}}
+     DEPLOY_EXIT=0 · sunucu 8b8ba0b → 83054ad (22:49Z).
+iOS: `c418cc20` (F1 dalgası, 27 dosya) + `ad54ddbc` (ProbeGestures · Streak Badges · \n düzeltmesi) push, 140 nöbet ×3.
+TestFlight 287 (T16): `scripts/testflight.sh` 02:0x — 140 NÖBET KIRMIZI YOK · ARCHIVE SUCCEEDED · "Upload succeeded" ·
+  "✅ build 287 App Store Connect'e yüklendi" · TESTFLIGHT_EXIT=0 · pbxproj `4a0b7a12` (286→287). `kapi:durum`: 283-286 VALID,
+  **287 VALID** (`kapi:durum` 02:1x, "yüklendi 0.0 saat önce") · 1.2 IN_REVIEW (272) dokunulmadı.
+DEFTER: indeks 1.1-1.13 + 20.20 · DURUM 18 · CEVAPLAR ⑪ · TNR §3.15 · PLAN imleci → ⑫ · damga 🟢 5/5 (333/333, KANIT 6/6) ·
+  sunucu `4b1ad0d` · iOS `4a0b7a12` (rev-list 0 ikisi de).
+
+═══ §F DOĞAN / ERTELENEN ══════════════════════════════════════════════════════════════
+- A3 sunucu yarısı (stub + 3 case kaldırma) → 272 inceleme kapanınca (yeni alt-faz).
+- A1 boş-durum karesi: probe hesabı item sahibi → sıfır-item CODEX hâli yalnız nöbetle kanıtlı (kare = dolu hesap).
+- Filtre-boş dal `Inventory.itemList` içinde kaldı (sembole taşıma `tek_bos_durum_taban.txt` nöbetini bayatlatırdı) — ayrı kalem.

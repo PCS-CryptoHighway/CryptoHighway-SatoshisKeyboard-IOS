@@ -1,0 +1,44 @@
+AMBİYANS SES YÜKÜ + ÖLÜ ASSET — 20.42 · 20.44 — KANIT (2026-09-06, HAT ㉓)
+KAYNAK: 00-INDEKS 20.42 · 20.44 (㉒ §B/§C doğumu) · fazlar/kanit/20-27-ilk-oturum-donmalari-2026-09-06.txt
+YÖNTEM: ölçüm (afinfo/afconvert + referans taraması) → kod (önbellek) + varlık silme + nöbet + mutasyon + derleme + TestFlight.
+
+═══ §A ÖLÇÜM ═════════════════════════════════════════════════════════════════════════
+Ambiyans (7 CAF, `CryptoHighway/Audio/`; toplam ses klasörü 9,6 MB / 43 dosya):
+  amb_pro       2.347.561 B · **6 ch 5.1 (C L R Ls Rs LFE)** · 92,04 s · 198.971 bps
+  amb_terminal  1.072.743 B · 2 ch · 64,09 s
+  amb_forge     1.033.116 B · 2 ch · 62,23 s
+  amb_storm       999.121 B · 2 ch · 61,81 s
+  amb_dojo        549.625 B · 2 ch · 32,14 s
+  amb_menu        528.539 B · **6 ch 5.1** · 21,67 s
+  amb_lfa         413.881 B · **6 ch 5.1** · 15,43 s
+Ölü asset (20.44): `Assets.xcassets/Images/signal/applySignalBG.imageset` **1,9 MB** (1572×3016);
+  `.swift` / `.strings` / `.plist` referansı **0** (yalnız kendi `Contents.json`u) — yokluk kapsamı: bu üç uzantı + tüm depo.
+
+═══ §B 5.1 → STEREO: BU TURDA YAPILMADI (ölçüm engeli, dürüst) ════════════════════════
+- `afconvert` 6 ch AAC → 2 ch AAC dönüşümünü YAPAMADI: `ExtAudioFileSetProperty ('cclo') failed (-66564)`
+  (kanal düzeni). İki aşamalı yol da (AAC 6ch → LPCM 6ch → `--mix` AAC 2ch) aynı hatayla düştü.
+- Kalan yol: kanal matrisini ELLE yazıp (C L R Ls Rs LFE → L/R) stereo'yu yeniden üretmek. Bu, ses varlığını benim
+  hesabımla yeniden üretmek demek ve **kalite kaybını dinleyerek doğrulayamam**; clipping/seviye riski ölçülemez.
+  ⇒ SKILL kararı: YAPILMADI. Fayda ~2,2 MB indirme boyutu; performans faydasının çoğunu önbellek (§C) zaten alıyor.
+  Yeniden açma ölçütü indekse yazıldı (20.42b): `afconvert`in kanal düzeniyle dönüştürebildiği bir yol bulunursa
+  ya da ses kaynağından (master) stereo yeniden üretilebilirse — ikincisi Reader'ın elindeki üretim hattı.
+⚠ ÖLÇÜM HİJYENİ: ilk dönüşüm betiği hata varken "kazanç 2292 KB" bastı — `stat` boş dönünce aritmetik 0 saydı
+  (vakum başarı). Sayı basan her satır, ürettiği dosyanın VARLIĞINI önce doğrulamalı.
+
+═══ §C İNEN ══════════════════════════════════════════════════════════════════════════
+- `AmbienceManager.onbellek: [AmbienceTrack: AVAudioPlayer]` — track başına TEK kurulum. ㉒'de kurulum arka plana
+  alınmıştı; iş artık TEKRARLANMIYOR da (her sekme geçişinde dosya açma + `prepareToPlay` + 5.1 downmix zinciri
+  kuruluyordu). Önbellek YALNIZ `hazirlikKuyrugu`ndan okunur/yazılır (⑲ dersi: alanın tek sahibi olur).
+  Davranış aynı: `stop()` sonrası `play()` başa sarar — eski hâlde de her geçişte taze player baştan başlıyordu.
+- `onbellegiBosalt()` — bellek uyarısında AKTİF olmayan player'lar bırakılır (`EsikGorseli.birak()` ile aynı ilke);
+  aktif track ANA THREAD'de okunup kuyruğa değer olarak geçer (yarış yok). `AppDelegate.applicationDidReceiveMemoryWarning`
+  artık üç şey yapıyor: eşik bitmapini bırak+ısıt, ambiyans önbelleğini boşalt.
+- 20.44: `applySignalBG.imageset` SİLİNDİ (1,9 MB; referans 0).
+- Nöbet `ilk_oturum_yuku_guard` kural 4: önbellek alanı · `transition` önbelleği okur · kurulan player yazılır ·
+  `onbellegiBosalt()` var · bellek uyarısında çağrılır. MUTASYON: MC1 önbellek okuması 🔴 · MC2 önbelleğe yazım 🔴 ·
+  MC3 `onbellegiBosalt` 🔴 · MC4 bellek uyarısı çağrısı 🔴 — 4/4.
+KAPILAR: Debug sim BUILD SUCCEEDED (ilk deneme kırmızı: `[weak self]` kapsamında `self` optional kaldı — derleme
+  yakaladı, `guard let self` eklendi) · strings_doctor bloklayıcı 0 · nöbet 149/149.
+CANLI: iOS `6f127a15` push (rev-list 0) · 299 TestFlight'ta (VALID, yüklendi 11:29; pbxproj `ca2397e0`; 272 IN_REVIEW dokunulmadı) · 272 IN_REVIEW dokunulmadı.
+Deneyim kanıtı: sekme geçişinde ikinci kez aynı ambiyansa dönüldüğünde dosya açılmaz (önbellek); ölçüm yolu — DEBUG'da
+  `hazirlikKuyrugu` kurulum sayısı ya da cihazda Instruments. Bu turda ölçülmedi (kod kanıtı + nöbet + mutasyon).

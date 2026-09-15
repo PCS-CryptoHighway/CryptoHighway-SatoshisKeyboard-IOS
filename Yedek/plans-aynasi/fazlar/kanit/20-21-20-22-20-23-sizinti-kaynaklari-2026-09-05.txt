@@ -1,0 +1,52 @@
+SIZINTI KAYNAKLARI — 20.21 · 20.22 · 20.23 — KANIT (2026-09-05, HAT ⑬)
+KAYNAK: 00-INDEKS 20.21/20.22/20.23 · fazlar/kanit/20-20-… §A/§G (lens 1 bulguları)
+YÖNTEM: ÖNCE ÖLÇÜM (tek değişkenli): tam süit boyunca 1 s'lik `pg_stat_activity` örnekleyicisi (toplam · idle · idle-in-tx ·
+        aktif · kilit bekleyen; `datname=current_database()`), jest `--json` süit zamanlarıyla hizalı → merdiven mi testere dişi mi.
+        Reçete `$CLAUDE_JOB_DIR/tmp/sizinti-olcum.sh` (psql; URL parametreleri kırpılır; DATABASE_URL basılmaz);
+        ham veri `reports/sizinti/olcum-*.csv/json/log` (sürüm kontrolü dışı).
+
+═══ §A ÖLÇÜM 1 — BOŞTA (08:29Z, 162 örnek, 351 süit, 3 dk) ══════════════════════════════
+toplam bağlantı: min 0 · ort 1,5 · maks 12 · ilk 0 · son 1 · idle-in-tx maks 1 · kilit bekleyen maks 1
+10 s pencere tabanları: 0 0 0 0 1 1 1 0 1 1 1 1 1 1 1 1 1   → TESTERE DİŞİ (süit sonunda ~0'a dönüyor), MERDİVEN YOK
+basamak (süit içinde taban ≥2 arttı): 1 — health/posta-probu-donmaz 0→3 (süit sonunda kapanıyor)
+kırmızı 13 = taban 11 (store ikilisi) + 2 (o an diskte duran, sonra SİLİNEN `arka-plan-zinciri.test.ts` — dönüşüm öncesi bilerek kırmızı)
+
+═══ §B ÖLÇÜM 2 — YÜK ALTINDA (08:33Z, 12×`yes` + 2×`dd`, loadavg 12,7-13,1 / 16 çekirdek; 1225 örnek, 20 dk) ═══
+toplam bağlantı: min 0 · ort 1,8 · maks 10 · ilk 0 · son 1 · idle-in-tx maks 1 · kilit bekleyen maks 3
+10 s pencere tabanları: 0…2 arası (60+ pencere; hiçbiri >2) → yine MERDİVEN YOK
+basamak: 2 — auth/auth 0→8 · purchase/item-purchase 0→4 (ikisi de süit sonunda düşüyor)
+`[reset]` damgası: 0 (hiçbir süitte TRUNCATE düşmedi) · kırmızı 13 (aynı) · koşu 20 dk (boşta 3 dk).
+
+═══ §C HÜKÜM ═══════════════════════════════════════════════════════════════════════════
+20.21 "arka plan `void` zincirleri teardown sonrası Prisma'yı yeniden bağlıyor → süit başına +1 bağlantı MERDİVENİ → tavan (100)"
+  ⇒ **ÇÜRÜDÜ (iki koşulda ölçüldü):** bağlantı sayısı hiçbir zaman 12'yi aşmadı, tabanlar 0-2, tavana (100) uzaklık ~90.
+  Mekanizma (zincirin `$disconnect` sonrası engine'i yeniden başlatması) kod olarak doğru olabilir ama ÖLÇÜLEN ETKİ sıfıra
+  yakın: yeniden açılan havuz bağlantıları süit sonunda kapanıyor (testere dişi). `izle(f)`/`drain()` kaydı YAZILDI, sınandı
+  (T1a-T1d yeşil) ve **UYGULANMADI** — ölçülmemiş fayda için 42 çağrı noktasını değiştirmek cila olurdu (ağırlık 6); dosyalar
+  silindi (`src/core/background.ts`, `tests/setup/arka-plan-zinciri.test.ts`). Yeniden açma ölçütü: kapının `[reset]` damgası
+  bir gün BAĞLANTI (53300/P1001) sınıfı basarsa.
+09-04 2. düşüşü ("dagitim-sahiplenmesi" 5/5, beforeAll) — NEDEN HÂLÂ BİLİNMİYOR (EMİN DEĞİLİM). Sınanan iki hipotez:
+  (h1) "benim eşzamanlı mutasyon jest'im aynı DB'yi sıfırladı" → zaman çizelgesi DESTEKLEMİYOR: son sunucu mutasyon
+  koşusu 17:48:04'te bitti, 2. deploy'un kapısı ~17:54'te başladı (§D). (h2) "bağlantı merdiveni/tavan" → iki ölçümle
+  ÇÜRÜDÜ (§A/§B). O anda koşan: iOS Debug xcodebuild + simülatör probe (BELLEK baskısı; sentetik CPU+disk yükü bunu
+  çoğaltmadı, bellek baskısı DENENMEDİ). Bugünkü kapı bir daha düşerse sınıfını ve kilidi tutanı ADIYLA basacak —
+  "kararsız" hükmü artık ölçülebilir. Burada uydurma bir kök neden YAZILMAZ.
+20.22 `withBackoff` P2003 (FK yok) terminal → İNDİ (iki tüketici; `isTerminalErr`); 4 test; mutasyon aşağıda.
+20.23 "test daima lokal docker DB" → YANLIŞ: `.env.test` `localhost:5432/chw-test-tmp` = Homebrew Postgres 16; docker
+  konteyneri `cryptohighwayserver-postgres-1` host portu YAYINLAMIYOR (`docker ps`: `5432/tcp`, eşleme yok). CLAUDE.md
+  güvenlik çiti cümlesi düzeltildi (lokal DB = `.env.test`; prod'a asla).
+
+═══ §D ZAMAN ÇİZELGESİ (09-04, yerel saat; dosya mtime = koşunun bitişi) ═══════════════
+17:40:47 mut-f1-srv.txt (sunucu mutasyon 1) · 17:45:24 mut-f1-srv2.txt · 17:47:42 mut-f1-ios2.txt (iOS nöbet mutasyonları, jest yok) ·
+17:48:04 mut-f1-srv3.txt (son sunucu jest'i) · 17:53:13 f1-srv-deploy.log (1. deploy: v8 OOM raporda) ·
+17:58:43 f1-srv-deploy2.log (2. deploy bitiş; kapı ≈17:54-17:58, jest yok) · 01:44 dagitim 3× yeşil · 01:49 3. deploy ✓.
+Aynı pencerede: iOS Debug xcodebuild (sözlük düzeltmesi sonrası) + sim kareleri (simctl) koşuyordu.
+
+═══ §E KAPILAR / MUTASYON / CANLI ═════════════════════════════════════════════════════
+tsc 0 · check:types:tests 0 · `tests/store/with-backoff-terminal.test.ts` 4/4 (T1 sale P2003 1 deneme · T2 bid · P2002 idempotent · diğer hata denenir).
+MUTASYON 2/2 KIRMIZI (`mut-backoff.sh`): MB1 sale `isTerminalErr → false` → T1 ✕ (15 s uyku) · MB2 bid → T2 ✕ (15 s). Geri alındı 4/4.
+`izle/drain`: `background.ts` + `arka-plan-zinciri.test.ts` (T1a-T1d yeşil, T2/T3 dönüşüm öncesi bilerek kırmızı) — ölçüm sonrası SİLİNDİ.
+Commit `16b93d0` (4 dosya: iki tüketici · test · CLAUDE.md) push (rev-list 0) → deploy: kapı kendi koşusu
+  `reports/test-gate/2026-09-05T09-04-15Z-16b93d0/` geçen 3135 · kırmızı 11 · koşamayan 0 · heap tepe 6127/8192 · ✓ KAPI AÇIK ·
+  hüküm nöbetleri ✅ (14 vaka) · S6 `/health` ok (09:07Z) · DEPLOY OK.
+Ham ölçüm: `reports/sizinti/olcum-1-2026-09-05T08-29-29Z.*` (boşta) · `olcum-yuk-2026-09-05T08-33-12Z.*` (yük) — sürüm kontrolü dışı.

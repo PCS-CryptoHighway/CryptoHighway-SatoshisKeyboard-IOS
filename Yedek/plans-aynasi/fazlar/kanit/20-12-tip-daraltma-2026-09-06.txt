@@ -1,0 +1,100 @@
+20.12 — DIŞ GİRDİ TİP DARALTMA TURU · KANIT
+============================================
+Tarih: 2026-09-06 · HAT ㊲ (Reader: "ilerle")
+Ağırlık: 2 (iddia doğruluğu) · KAYNAK `piksel-plani` PK-teknik-07
+
+--- §A · KALEM BAYAT ÇIKTI (ve bu ölçülerek yazıldı) -----------------------
+
+İndeks satırı: *"dış girdi tip daraltma turu — `as string` iddiaları ·
+`/market/chart` 500"*, durum ÖLÇÜLMEDİ.
+
+ÖLÇÜM: `/market/chart` 500'ü ve public sınır nöbeti **2026-08-22'de İNMİŞ**
+(`tests/core/public-boundary-query-cast.test.ts`, PK-teknik-07). Nöbet bu tur
+koşuldu: **5/5 yeşil**. Yani kalemin manşeti kapanmış, satır bayat kalmış.
+
+Açık kalan, o nöbetin **BİLEREK** dışarıda bıraktığı kısımdı ve gerekçesi kendi
+başlığında yazılıydı:
+  *"Depoda bu desenin başka isabetleri de var — ama `authenticator`ın ARKASINDA
+   … Onlar da temizlenmeli; ancak hepsini BU kapıya yıkmak kapıyı gürültüye
+   boğar ve gürültülü kapı söndürülür."*
+Bu tur o vaadi kapatır.
+
+--- §B · HAM SAYI YANILTTI: 7 → 2 -----------------------------------------
+
+Ham tarama (`req.query|params|body … as string`) **7 isabet** verdi.
+Sınıflandırma ([[feedback_ham_sayi_yaniltir]]):
+
+  3 × YORUM — kusuru ANLATAN doküman metni:
+      `core/http/query.ts` (daraltıcının kendi başlığı) ·
+      `app/site.shell.ts` (örnek) · `market/market.controller.ts` (düzeltmenin notu)
+      ⇒ [[feedback_yorum_kodu_taklit_eder]]; nöbetin `yorumlariSok`u bunları
+        zaten eliyor, ham grep elemiyordu.
+
+  2 × TABAN BORCU — `subscription.controller` + `refund.controller`:
+      Pub/Sub webhook token EŞİTLİK sınaması. Dizi gizli anahtara eşit
+      olamayacağı için çökme değil REDDETME üretir; nöbetin `BILINEN_BORC`
+      listesinde zaten kayıtlı.
+
+  2 × GERÇEK KOD — ikisi de `marketplace/trade/market.trade.controller.ts`.
+
+--- §C · İKİ GERÇEK İSABET AYRI SINIFTA (iddia abartılmadı) ---------------
+
+1 · `techNetworkId = req.query.techNetworkId as string | undefined`
+    → `listMarketTrades(query, techNetworkId)`
+    → `where = techNetworkId ? { techNetworkId } : {}`
+    `?techNetworkId=a&techNetworkId=b` ⇒ Express DİZİ verir ⇒ dizi truthy ⇒
+    Prisma skaler eşitlik filtresine dizi ⇒ **PrismaClientValidationError** ⇒
+    `errorMiddleware` HttpError olmayan her hatayı 500'e yükseltir.
+    **GERÇEK çökme yolu** — `/market/chart` ile AYNI SINIF; tek farkı
+    `authenticator` ARKASINDA olması (yani 500 üretmek için kimlik gerekiyor).
+
+2 · `interval = (req.query.interval as string) ?? '1h'`
+    → `getOHLCData(..., interval, ...)` → `intervalMs[interval] ?? intervalMs['1h']`
+    Dizi gelirse anahtar araması IŞKALIYOR ve servis KENDİ yedeğine düşüyor.
+    ⇒ **BUGÜN ÇÖKMÜYOR.** Kapatılan bir 500 değil, SINIFIN KENDİSİ.
+    ⚠ Bu ayrım bilerek yazıldı: olmayan bir kazayı iddia etmek, olanı
+    kaçırmak kadar zararlıdır.
+
+--- §D · İNEN -------------------------------------------------------------
+
+1 · İkisi de `firstQuery` (çalışma zamanı daraltması) ile kapatıldı.
+    `??` DEĞİL `||`: `firstQuery` boş dizeyi YUTMAZ ve `??` de yakalamaz ⇒
+    `?interval=` sessizce boş dizeyle devam ederdi. (Aynı karar `/market/chart`
+    için 08-22'de verilmiş ve gerekçesi `core/http/query.ts`te yazılı.)
+
+2 · NÖBET KAPSAMI GENİŞLEDİ: aynı dedektör + **AYNI taban** ile artık TÜM
+    `src/` taranıyor. İkinci bir taban listesi YAZILMADI (iki liste sessizce
+    ayrışırdı). Vakum korumaları:
+      · taranan dosya > 200 (0 dosya → 0 ihlal → sahte yeşil kapandı)
+      · geniş kapsam, DAR kapsamı KAPSAMALI (aksi hâlde "geniş" iddiası yalan)
+      · auth ARKASINDAKİ bilinen dosya kümede OLMALI (dar kapsamda YOKTU)
+      · dedektör taban dosyalarında ihlal ÜRETMELİ (ölü regex de "0 ihlal" der)
+
+3 · `firstQuery` DOĞRUDAN çivilendi. Davranışı bugüne dek YALNIZ
+    `/market/chart` uçtan uca testleriyle DOLAYLI pinliydi; yeni çağıranlar o
+    rotadan geçmiyor ⇒ "yeni çağıranlar güvende" iddiası başka bir testin yan
+    etkisine yaslanıyordu. Artık dizi/boş-dize/nesne/sayı hâlleri tek tek pinli.
+
+--- §E · KAPI -------------------------------------------------------------
+
+M0: `public-boundary-query-cast.test.ts` **12 test** (5 eski + 4 tüm-src +
+    3 helper) + `market/chart-query-array.test.ts` 5 test = 17 · hepsi yeşil.
+
+MUTASYON — 4/4 KIRMIZI, yarıçapları farklı (izolasyon):
+    MQ1 techNetworkId yine `as string` (GERÇEK 500 yolu geri gelir) → 2/17 🔴
+    MQ2 interval yine cast + `??` (boş dize sızar)                  → 2/17 🔴
+    MQ3 daraltıcı DİZİ dalını kaybeder (cast'a döner)               → 4/17 🔴
+    MQ4 daraltıcı BOŞ DİZEYİ yutar (`||` kararı bozulur)            → 1/17 🔴
+    Her mutasyondan önce `tsc`; sonra dosyalar YEDEKLE birebir doğrulandı.
+
+DEPLOY: kapı **3222 geçen / 11 kırmızı (taban 11)** · DEPLOY OK · sunucu `f1eeb91`.
+iOS'ta değişiklik YOK ⇒ TestFlight build gerekmedi.
+
+--- §F · AÇIK KALAN (dürüst sınır) ----------------------------------------
+· Taban 2 kalem (Pub/Sub token) YERİNDE ve azalması gereken bir BORÇ olarak
+  kayıtlı; nöbetin "TABAN SADECE KÜÇÜLÜR" kuralı onları koruyor.
+· Bu tur YALNIZ `as string` sınıfını kapattı. `as number`/`as unknown as X`
+  gibi kardeş iddialar TARANMADI — ölçülmeden "yok" denmez
+  ([[feedback_yokluk_iddiasi]]). Gerekirse ayrı kalem doğar.
+· Yeni çağıranlar auth ARKASINDA olduğu için uçtan uca supertest yazılmadı
+  (jeton gerekirdi); kapsamı yapısal çivi + helper'ın doğrudan pinleri taşıyor.

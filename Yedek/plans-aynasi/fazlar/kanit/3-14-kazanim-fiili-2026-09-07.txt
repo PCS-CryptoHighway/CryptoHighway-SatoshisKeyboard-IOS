@@ -1,0 +1,91 @@
+3.14 — `CLAIM` FİİLİ + MASTER↔FORGE SÖZLÜĞÜ · KANIT
+====================================================
+Tarih: 2026-09-07 · HAT (56) (T17 uyku yetkisi)
+KAYNAK `piksel-plani-2026-08-19.json` PK-dil-13 PK-dil-15 (3.12'den ayrılan kalem)
+Kalemin kendi notu: **"ÖNCE ÖLÇÜM"** — iddia kullanım yerleri ölçülmeden hüküm
+sayılmaz. Bu tur o ölçümü yaptı ve iki madde AYRI sonuçlandı.
+
+--- §A · MADDE 1: 🔴 GERÇEK İHLAL VE İKİ DİL AYRIŞMASI --------------------
+
+`founder.claimCta` (EN) = **"CLAIM GENESIS — %@"**
+`%@` = `founderVM.displayPrice` ⇒ **FİYAT**. Yani bir **SATIN ALMA butonu**
+"claim" (hak et / topla) diyordu. Canlı: `FounderPeakCardHost.swift:265`.
+
+⚠ VE İKİ DİL AYNI BUTONDA FARKLI ŞEY SÖYLÜYORDU:
+    TR: `"GENESIS'İ AL — %@"`   ← zaten DÜRÜST (al = satın al)
+    EN: `"CLAIM GENESIS — %@"`  ← blurluyor
+Bir dilde doğru, ötekinde yanlış olan bir cümle, çeviri hatası değil bir
+**iddia ayrışmasıdır** ([[feedback_ikiz_ekran]] sınıfı).
+
+NİYE DOKTRİN MESELESİ (üslup değil): oyun "claim" fiilini **tutarlı biçimde
+KAZANILMIŞ** şeyler için kullanıyor —
+  `quest.claim.*` (görev ödülü) · `pass.claim.*` (oynayarak ulaşılan kademe) ·
+  `highway.milestone.ready` = "READY TO CLAIM" · ve en açık kanıt:
+  `identity.claim.freeNote` = *"Your first name is **EARNED** — it costs nothing."*
+Aynı fiili bir satın almaya vermek, oyunun merkezî ayrımını (KAZANILAN ↔
+SATIN ALINAN) bulanıklaştırır ([[user_zorluk_gece_bekcisi]]: kazanım bir
+MÜLKİYET KANITIDIR).
+
+DÜZELTME: EN → **"GET GENESIS — %@"**. TR'ye dokunulmadı (zaten doğruydu).
+
+⚠ NE İHLAL DEĞİL — VE BU AYRIMI ÖLÇEREK YAPTIM (over-reach yok):
+`pass.claim.*` ücretli rayda bile **KAZANILAN** ödülü toplamaktır; oyuncu o
+kademeye OYNAYARAK ulaştı. Yasak olan **satın almanın KENDİSİNE** "claim"
+demektir. Nöbet bu ayrımı taşıyor.
+
+--- §B · MADDE 2: "ÇİFT SÖZLÜK" — İDDİA YANLIŞ YÖNDEYDİ ------------------
+
+Kalem *"MASTER↔Forge çift sözlük tekilleşir"* diyordu. Ölçüm:
+  · **"Master"** bir EŞYA TİPİDİR (`APS_MASTER`, `RefineMaster`, *"Only
+    Master items forge"*), **"Forge"** bir MEKANİKTİR. İkisi AYRI kavram —
+    çift sözlük DEĞİL. Kalemin bu yarısı yanlış eşleştirme.
+
+🔴 AMA GERÇEK BİR ÇİFT SÖZLÜK VAR, BAŞKA YERDE: **aynı mekanik ÜÇ adla**
+anılıyor:
+    sunucu   : `src/features/refinement/` + `POST /refine` + `refinable-items`
+    oyuncu EN: **"Forge"** — `forge.*` anahtar uzayı **133 anahtar**
+               "Quantum Forge" **10 satır** · "Refine/refineable" **49 satır**
+
+VE İKİ MÜHÜRLÜ KAYNAK ÇELİŞİYOR:
+    `glossary_naming` (hafıza) : **Quantum** = item yükseltme sistemi
+    proje anayasası (CLAUDE.md): *"**Forge** %100 garantili"*
+    gerçek                     : Forge 133 : Quantum 10
+
+⇒ **DEĞİŞTİRİLMEDİ.** Gerekçe: toplu ad değişimi yüzlerce dizeye ve oyuncunun
+GÖRDÜĞÜ her ekrana dokunur; iki mühürlü kaynak çelişirken tek taraflı karar
+verilmez ([[feedback_karar_kaydi_once]] · 3.12'deki `Vault` emsali).
+Kalem **3.15** olarak SKILL/Reader'a açıldı, sayılarla.
+
+--- §C · İNEN NÖBET -------------------------------------------------------
+
+`tools/numbers/kazanim_fiili_guard.py`
+ · Kural anahtarın FİYAT taşıyıp taşımadığına DEĞİL, anahtarın **SATIN ALMA
+   EYLEMİNİ** adlandırıp adlandırmadığına bakar (`*.cta` `*.buy` `*.purchase`
+   `*.checkout` …). Böylece "ücretli rayda kazanılan ödül" serbest kalır.
+ · Yalnız **DEĞER** tarafı denetlenir: anahtar adı (`claimCta`) bir vaat
+   DEĞİL; oyuncunun **OKUDUĞU cümle** vaattir.
+ · 5 kazanım fiili (EN+TR), İKİ vakum kapısı (bilinen-kötü örnek + eylem
+   anahtarı sayısı), başlıkta **"ne yasak DEĞİL"** ve sözlük sınırı yazılı.
+
+--- §D · MUTASYON — 5/5 KIRMIZI ------------------------------------------
+
+  MK1 "CLAIM GENESIS" geri konur                🔴
+  MK2 başka bir ücretli CTA'ya "claim" sızar    🔴
+  MK3 TR ücretli CTA'ya "hak et" sızar          🔴
+  MK4 fiil listesi boşaltılır                   🔴 (vakum)
+  MK5 eylem anahtarı deseni bozulur             🔴 (vakum)
+  ağaç yedekle birebir: True
+(çapa doğrulaması her mutasyonda koştu — 10.5 dersi önlem hâlinde)
+
+--- §E · KAPILAR VE TESLİM ------------------------------------------------
+
+`strings_doctor --strict` 0 bloklayıcı · **159 nöbet yeşil** (diskte 159 =
+koşan 159) · ARCHIVE SUCCEEDED · **build 311 yüklendi** ·
+iOS `223f43ff` + pbxproj `423d1bec` itildi · 272 IN_REVIEW dokunulmadı.
+Sunucu değişmedi ⇒ deploy yok.
+
+--- §F · SINIR ------------------------------------------------------------
+
+Nöbet bir SÖZLÜKTÜR: başka bir kazanım fiili satın almaya verilirse (ör.
+"unlock" bir gün kazanım dili hâline gelirse) listeye eklenmelidir. Bu sınır
+dosyanın başlığında yazılı — yazılmamış sınır, olmayan sınırdır.

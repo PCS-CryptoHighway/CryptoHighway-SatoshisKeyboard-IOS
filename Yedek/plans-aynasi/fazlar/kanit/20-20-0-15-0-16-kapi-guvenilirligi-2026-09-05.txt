@@ -1,0 +1,107 @@
+KAPI GÜVENİLİRLİĞİ — 20.20 (deploy test kapısı kararsızlığı) · 0.15 · 0.16 (damga aleti) — KANIT (2026-09-05)
+KAYNAK: 00-INDEKS 20.20 / 0.15 / 0.16 · fazlar/kanit/11-7-… §D (20.20 doğuşu) · fazlar/kanit/0-1-… §E (0.15/0.16 doğuşu)
+YÖNTEM: salt-okur ölçüm → 3 lens (sızıntı avı · sıfırlama/kilit · kapı+bellek) + çürütme paneli (14 sonuç) → kod + test + mutasyon.
+
+═══ §A ÖLÇÜM — KAPI NEDEN KARARSIZDI (üç ayrı yüz, hepsi KOD KANITLI) ═════════════════════
+A1 Kapı kanıt İMHA ediyordu: `test-gate.sh` jest logunu `/tmp/test-gate.log`a `>` ile yazıyor (her koşu ezer), JSON'u
+   `mktemp`+`trap rm` ile siliyor; hüküm yalnız sayı + süit ADI basıyordu. 09-04'teki iki kırmızının sebebi diskte YOK.
+A2 Sıfırlama sebep söylemiyordu: `databaseReset.ts` `try { TRUNCATE } catch { execSync('npm run test:prepare') }` —
+   hata NESNESİ bile bağlanmıyordu; her sınıf (40P01 deadlock · 42P01 tablo yok · 53300 too many clients · P2024 havuz)
+   "Command failed" kılığına giriyordu. `execSync` olay döngüsünü kilitler → jest hook zaman aşımı ATEŞLENEMEZ (kod kanıtlı;
+   08-31 yetim jest kaydına bağ KANITSIZ — çürütme paneli). Test DB'de lock_timeout=0 → TRUNCATE (143 tabloda ACCESS
+   EXCLUSIVE) süresiz bekler; jest zaman aşımı sorguyu iptal etmez → kilit açılınca SONRAKİ süitin ortasında koşabilir.
+   Light modda göç hiç uygulanmıyordu (`migrate deploy` hiçbir test yolunda yok); boş şema (0 tablo) sessiz "başarı".
+A3 v8 çöküşü = HEAP OOM (4096 MB), RAPOR AŞAMASINDA: `~/Library/Logs/DiagnosticReports/node-2026-09-04-175314.ips`
+   `abort ← OOMErrorHandler ← FatalProcessOutOfMemory ← … ← ReadFileUtf8` = jest-html-reporters (`reports/…/result.js`
+   57,7 MB; iki-baytlık düzleştirme ≥115 MB). 3137 testin HEPSİ koşmuştu; kapı "hiç koşmamış olabilir" dedi (`tail -25`
+   başlığı kesti). Aynı imza 08-31'de 3 kez — hiçbiri deftere girmemişti.
+A4 Hükümde VAKUM: tabandaki kırmızı süit derlenemezse iddiaları kaybolur, `numFailedTests` düşer → eski hüküm
+   "KIRMIZI DÜŞTÜ — iyi haber" basıp GEÇİYORDU. Taban `enAzGecen` 2634 ↔ bugün 3126: 492 testlik pay.
+A5 09-04 2. koşusu: `dagitim-sahiplenmesi` 5/5 kırmızı (saf metin testi dahil) = beforeAll imzası (jest-circus
+   `hook_failure → addErrorToEachTestUnderDescribe`); tek başına 3× 5/5 yeşil; 3. koşu tabanda. Kurban rastgele: 179 süit
+   aynı reset yolunu beforeAll'da çağırıyor (08-29 lfa-leaderboard-reward · 09-04 dagitim-sahiplenmesi).
+A6 Yaşayan sızıntı adayları (lens 1, çürütülmedi — bu hatta DÜZELTİLMEDİ, ölçüm aletiyle görünür kılındı → 20.21/20.22):
+   · `auth.ts` her yetkili istekte `void ensureDailySync` + `void tickSeasonXp` (ve trade/lfa sonrası `void tick*`):
+     teardown `$disconnect` ettikten sonra zincirin sonraki sorgusu Prisma engine'i tembel `start()` ile yeniden bağlar,
+     yeni havuz açılır, kimse kapatmaz → süit başına +1 bağlantı merdiveni (08-29 sınıfının yeni yüzü).
+   · `app.ts` import'unda `initEventConsumers()`: satın alma sonrası `void withBackoff` ×2 (7 deneme, ~2 dk) sonraki
+     süitlerin TRUNCATE'inden sonra P2003 ile yeniden deneyip `$transaction` açıyor (P2002 dışı hata 'terminal' değil).
+   · `recordSiteView` fire-and-forget analytics (10+ tests/app süiti) — aynı yeniden-bağlanma sınıfı.
+   ÇÜRÜTÜLENLER: `isolateModules` ile doğan 2 PrismaClient (sorgu koşmuyor, bağlanmıyor) · "test DB = docker" çapası
+   (testler Homebrew Postgres 16.13 `chw-test-tmp`e gidiyor — CLAUDE.md "test daima lokal docker DB" cümlesi ÖLÇÜLMELİ → 20.23).
+
+═══ §B İNEN — S1 KAPI KANIT İMHA ETMEZ ══════════════════════════════════════════════════
+`scripts/test-gate-judge.js` (hüküm ayrı dosyada, sınanabilir): sebep basar (süit `message` + ilk düşen iddianın
+  `failureMessages` başı, ANSI'siz); şekil ayırır — KOŞAMADI (assertionResults boş) · KURULUM (tüm iddialar aynı hata =
+  beforeAll, ORTAM şüphesi) · İDDİA (regresyon şüphesi); `numRuntimeErrorTestSuites`/koşamayan süit tabanda olsa da
+  KAPALI; `wasInterrupted` KAPALI; TABAN SÜİTİ KAYBOLDU (iddiaları yok olan taban süiti) KAPALI.
+`scripts/test-gate.sh`: kanıt `reports/test-gate/<zaman>-<HEAD>/` (jest.json · jest.log · hukum.txt · ortam.txt;
+  `latest` bağı; son 10; sürüm kontrolü dışı); jest doğrudan `--reporters=default` (html raporlayıcı kapı koşusunda
+  KAPALI) + heap 8192 + `--logHeapUsage` (süit başı heap eğrisi kanıta; tepe ortam.txt'ye); sinyal ölümü (≥128 /
+  "Abort trap|FATAL ERROR|Reached heap limit") ayrı hüküm: başlık basılır, jest özet satırı varsa "testler koşmuş, süreç
+  TEST SONRASI öldü" + en yeni `node-*.ips` kanıt dizinine kopyalanır; YÜK kontrolü (`pgrep -x xcodebuild` + `simctl
+  launch`; boşta 290 CoreSimulator süreci SAYILMAZ) → `ALLOW_LOAD=1` ile geçilir; hüküm çıktısı `hukum.txt`.
+`scripts/test-gate-selftest.sh` (11 vaka; deploy.sh 1.6b/6'ya bağlı): açık · yeni kırmızı + sebep + etiket · kurulum
+  (Command failed) · taban süiti KOŞAMADI → kapalı + KAYBOLDU + TS2322 sebebi · kesildi · vakum.
+`tools/test-baseline.json`: enAzGecen 2634 → 3100 (492 vakum payı kapandı; geçen tabanı da cırcır).
+
+═══ §C İNEN — S2 SIFIRLAMA SEBEP SÖYLER, KİLİDİ ÖLÇER, ASILMAZ ═══════════════════════════
+`tests/utils/databaseReset.ts`: TRUNCATE tek interaktif `$transaction`da `SET LOCAL lock_timeout` (5 s,
+  `TEST_RESET_LOCK_TIMEOUT`) + `SET LOCAL statement_timeout` (60 s) → asılma yok, yetim TRUNCATE yok. Hata SINIFLANIR:
+  YARIŞ (55P03·40P01·57014) → `[reset] sınıf=YARIŞ …` damgası + `pg_stat_activity` anlık görüntüsü (KİM tutuyor: pid ·
+  state · wait · app · xact yaşı · sorgu 120 kr) + ≤3 yeniden deneme (0.5/1/2 s + jitter) · ŞEMA (42P01·3F000·P2021·P2022·
+  boş şema) → `prisma migrate reset` · BAĞLANTI (53300·P1001·P1002·P1017·P2024) → anlık görüntü + GÜRÜLTÜLÜ hata,
+  sıfırlama YOK (kötüleştirir) · diğer → fırlat. Alt süreç `spawnSync` 180 s tavan + SIGKILL, stderr hataya eklenir
+  (`execSync` yok). Şema kapısı: `_prisma_migrations` ↔ `prisma/migrations` (eksik/yarım → `migrate deploy`, veri
+  silmez); boş şema ŞEMA hatası. `hybrid` modu kaldırıldı (= light).
+`tests/utils/databaseReset.test.ts` (5 test): T1 GERÇEK KİLİT — ikinci PrismaClient `LOCK TABLE "User" IN ACCESS
+  EXCLUSIVE MODE` tutarken reset 1 s'de 55P03 ile düşer (asılmaz, 2,5 s toplam), YARIŞ damgası + kilidi tutan pid
+  basılır, kilit kalkınca yeniden deneme YEŞİL · T2a BAĞLANTI: sıfırlama DENENMEZ · T2b ŞEMA: reset'e düşer ·
+  T3 boş şema → hata · sınıflandırıcı.
+MUTASYON 4/4 KIRMIZI (`mut-reset.txt`): M1 anlık görüntü basılmaz → T1 ✕ · M2 yeniden deneme yok → T1 ✕ ·
+  M3 BAĞLANTI da reset'e düşer → T2a ✕ · M4 `SET LOCAL lock_timeout` silinir → T1 ✕ (asılma/zaman aşımı). Geri alındı 5/5.
+
+═══ §D İNEN — S4/S5 DAMGA ALETİ ═════════════════════════════════════════════════════════
+`tools/plan/indeks_kapisi.py`: KAPI-4 `kanit_ister()` — durum başlığı İNMİŞ ya da KANITLI taşıyan HER satır kanıt
+  dosyası ister (6 → 24 satır denetleniyor); KAPI-5 `git_son_commit(path, KOD_YOLLARI[hat])` — bayatlık yalnız KOD
+  commit'ine çapalı (sunucu: src tools prisma scripts tests package.json tsconfig · iOS/gorsel/anatomi: CryptoHighway
+  xcodeproj tools scripts · RN: src android ios); yalnız-defter commit'i bayatlatmaz; `KAPI_HATLAR`/`KAPI_KOD_YOLLARI`
+  env ile sınanabilir; 27 FAZ tablosu İNMİŞ sütunu KANITLI·KOD İNMİŞ'i sayar. Durum sözlüğüne 3 etiket (00-INDEKS başlığı).
+`tools/plan/kapi_test.py` (4 sınav, kopya + geçici git deposu): T0 zemin 5/5 · T1 KANITLI·KOD İNMİŞ kanıtı bozulunca
+  🔴 (24→23) · T2a ölçümden sonra yalnız-defter commit'i → yeşil · T2b ölçümden sonra kod commit'i → 🔴.
+MUTASYON 2/2 KIRMIZI (`mut-kapi.sh`): MA `kanit_ister → startswith("İNMİŞ")` → T1 ✕ (6/6 sayıyor) ·
+  MB `git_son_commit(p)` (süzgeçsiz) → T2a ✕ (BAYAT ≠ 0). Geri alındı 4/4. Damga bugün 🟢 5/5 · KANIT 24/24.
+(`kapi_test` 48 saat kuralına takıldı — sahne "şimdi"ye göre kuruldu; kapının kendi kuralı sınavı da kapsıyor.)
+
+═══ §E HÜKÜM NÖBETİ MUTASYONLARI (`mut-judge.sh`) ═══════════════════════════════════════
+MJ1 failureMessages başı basılmaz → "SEBEP basılır" ✕ · MJ2 süit başında çökme bloğu silinir → "kapalı" ✕. Geri alındı 11/11.
+
+═══ §F GERÇEK KAPI KOŞUSU (yeni hâl, makine boş, 23:38-23:42Z) — KAPI KENDİ KENDİNİ DE YAKALADI ═══
+Kanıt `reports/test-gate/2026-09-04T23-38-36Z-4b1ad0d/`: geçen 3130 · kırmızı 12 (taban 11) · koşamayan 0 · 353 süit ·
+  **heap tepe 5527 MB / 8192** (353 süit başı ölçüm; son süit 4520 MB — eski tavan 4096'nın ÜSTÜ ⇒ A3 çöküş yüzü
+  ölçümle doğrulandı, yalnız çökme raporuyla değil) · ortam.txt: yük 1.58/16, xcodebuild 0, jest 0.
+SEBEP BASILDI (ilk gerçek kullanım): `tests/setup/prisma-baglanti-sizintisi.test.ts — İDDİA DÜŞTÜ` →
+  "tests/utils/databaseReset.test.ts — kendi istemcisini açıyor (singleton'ı import et)" = 08-29 sızıntı cırcırı, BENİM
+  yeni testimin ikinci `PrismaClient`ini yakaladı. Düzeltme: kilit tutan oturum aynı singleton'ın interaktif
+  `$transaction`ı (havuzdan ayrı bağlantı) — ikinci istemci yok; iki süit 8/8 yeşil.
+SARMALAYICI KUSURU (selftest yakaladı, iki katman): hüküm "KAPI KAPALI" derken `test-gate.sh` **exit 0** döndü —
+  (1) `HEAP_MAX=$(grep … | awk)`: sahte logda grep eşleşmeyince `set -e` scripti HÜKÜMDEN ÖNCE öldürüyordu (kosamadi
+  vakası "doğru" exit 1 verdi ama yanlış sebeple = vakum; temiz vakası yakaladı) → `{ grep || true; }`;
+  (2) `node judge | tee || true; DURUM=${PIPESTATUS[0]}`: `|| true` koşunca PIPESTATUS `true`nun oluyor → kırmızı
+  hükümde exit 0 (HEAP düzeltilince iki vaka ✕ ile KANITLANDI) → `if node …; then … else DURUM=$?; fi`.
+  Selftest'e `TEST_GATE_FAKE_JSON`/`TEST_GATE_TABAN` kancasıyla 3 uçtan uca vaka eklendi (14 vaka).
+
+═══ §H CANLI ═══════════════════════════════════════════════════════════════════════════
+Commit `3b08db1` (10 dosya) push (pre-push tsc 558 dosya, rev-list 0) → `scripts/deploy.sh`: 1.5/6 YENİ KAPI kendi koşusu —
+  kanıt `reports/test-gate/2026-09-04T23-47-41Z-3b08db1/` · geçen 3131 (taban 3100) · kırmızı 11 (taban 11) · koşamayan 0 ·
+  **heap tepe 6122 MB / 8192** (eski tavan 4096'nın %50 üstü — çöküş yüzü ölçümle kapandı) · ✓ KAPI AÇIK ·
+  1.6/6 deploy hüküm nöbeti ✅ · 1.6b/6 test kapısı hüküm nöbeti ✅ 14 vaka · rsync · S6 `/health`
+  {"status":"ok","db":"ok","firebase":"ok","redis":true,"workers":{activeMission,liquidationWatcher alive}} · DEPLOY_EXIT=0 (23:51Z).
+Sızıntı kaynakları (20.21/20.22) DÜZELTİLMEDİ — kapı artık ilk düşüşte suçluyu ADIYLA basar (pg_stat_activity anlık görüntüsü).
+Keşif dalgası: 21 ajan · 2,56M token · 548 araç · 31 dk; çürütme paneli 4 iddiayı düşürdü (§A).
+
+═══ §G DOĞAN ═══════════════════════════════════════════════════════════════════════════
+20.21 arka plan DB zincirleri (auth `void ensureDailySync/tickSeasonXp`, `void tick*`, `recordSiteView`) — `track/drain`
+      kaydı; teardown `$disconnect`ten önce `drain()`; deney: 1 s'lik `pg_stat_activity` örnekleyicisi (testere dişi ↔ merdiven).
+20.22 event tüketicileri `withBackoff`: P2003 terminal sayılsın, teardown `bus.removeAllListeners()`.
+20.23 "test daima lokal docker DB" iddiası ↔ `.env.test` Homebrew `chw-test-tmp` (ölçüm: lens 1; anayasa/CLAUDE.md düzeltmesi).

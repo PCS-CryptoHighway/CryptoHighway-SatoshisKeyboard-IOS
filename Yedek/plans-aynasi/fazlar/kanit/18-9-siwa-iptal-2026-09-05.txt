@@ -1,0 +1,97 @@
+SIWA GRANT İPTALİ HESAP SİLMEDE — 18.9 — KANIT (2026-09-05, HAT ⑯)
+KAYNAK: 00-INDEKS 18.9 · fazlar/kanit/18-1-18-2-yas-kapisi-hesap-silme-2026-09-04.txt §D (d) · Apple 5.1.1(v) + 2022-06-30 şartı
+YÖNTEM: kod okuma (iOS silme yolu + Firebase SDK kaynağı bu Mac'te) → 3 lens (iOS yol · Firebase revoke semantiği ·
+        prod Firebase Apple sağlayıcı yapılandırması salt-okur) + çürütme → kod + nöbet + mutasyon + derleme + TestFlight.
+
+═══ §A ÖLÇÜM — GRANT PRATİKTE HİÇ İPTAL EDİLMİYORDU (EMİNİM, kod sırasıyla) ═══════════════════
+Eski yol (`UserViewModel.deleteAuthUser` → `deleteFirebaseAccount` → `performFirebaseDelete`):
+  ① sunucu `DELETE /users/{uid}` — sunucu `deleteUser` 08-22'den beri Firebase hesabını da KENDİSİ siliyor;
+  ② istemci `apple.com` sağlayıcı + `UserDefaults["siwa.lastAuthCode"]` (GİRİŞTE saklanan tek kullanımlık kod) varsa
+     `Auth.auth().revokeToken(withAuthorizationCode:)` — hata NON-FATAL, yalnız `#if DEBUG print`;
+  ③ Firebase delete → `userNotFound` = başarı.
+İki kırık halka:
+  (a) Apple authorization code tek kullanımlık ve ~5 dk ömürlü → girişten dakikalar sonra yapılan her silmede bayat
+      (`invalid_grant`), sessiz.
+  (b) Firebase SDK `RevokeTokenRequest` (FirebaseAuth/Sources/Swift/Backend/RPC/RevokeTokenRequest.swift) isteği
+      OTURUMDAKİ kullanıcının `idToken`ı ile gönderir (`providerID=apple.com`, `tokenType=authorizationCode`);
+      sunucu ①'de Firebase hesabını sildiği için ②'de kullanıcı yok → taze kod olsa bile düşer.
+  `requiresRecentLogin` reauth yolu (taze kod üretebilecek tek yer) fiilen ÖLÜ: Firebase hesabı zaten silinmiş
+  olduğundan 17014 değil 17011 döner; `getAppleCredential` içindeki stash hiç çalışmıyor.
+Sunucuda `appleid.apple.com/auth/revoke` YOK; `APPLE_KEY_ID/ISSUER_ID` StoreKit/ASC anahtarı (SIWA .p8 değil) —
+  sunucu yolu için Apple'dan "Sign in with Apple" anahtarı gerekir (READER-EL) → bu hatta seçilmedi.
+Firebase SDK: `Auth.revokeToken(withAuthorizationCode:) async throws` var (Auth.swift; chw-canli SourcePackages).
+
+═══ §B İNEN (iOS) ═══════════════════════════════════════════════════════════════════
+Yeni sıra (Apple-bağlı hesapta): TAZE kod (Apple ile yeniden yetkilendirme sayfası) → `revokeToken` (Firebase
+kullanıcısı hâlâ oturumdayken) → sunucu DELETE → Firebase delete. Silme sırası KARAR 08-10 (backend-önce Firebase)
+KORUNDU — iptal üçüncü bir adım, Firebase silme değil.
+- `Service/SiwaIptal.swift` `calistir(kodAl:)`: `.tamam` / `.vazgecti` (Apple sayfası kapatıldı → SİLME YAPILMAZ,
+  hiçbir şey silinmedi) / `.atlandi("yetki"|"revoke")` (silme revoke'suz sürer — oyuncunun silme hakkı Apple'ın
+  ucuna rehin değil; `auth_fail step=siwa_revoke asama=…` + huni `siwa_revoke enter/ok`: sessiz düşme yok).
+- `AuthViewModel.tazeAppleYetkiKodu()` + `appleKimligi(rawNonce:)` (reauth ile aynı yol); `siwa.lastAuthCode`
+  stash'i + `stashAppleAuthorizationCode` SÖKÜLDÜ (kod saklanmaz; bellekte alınır, hemen harcanır).
+- `UserViewModel.deleteAuthUser(appleKodu:)`: `apple.com` kapısı → `SiwaIptal` → `sunucuSil` → Firebase;
+  `deleteFirebaseAccount` yalnız `performFirebaseDelete` (revoke tek yerde).
+- `AccountInfo` silme tuşu `appleKodu: { try await authVM.tazeAppleYetkiKodu() }` geçirir.
+- `AuthTelemetry.AuthStep.siwaRevoke = "siwa_revoke"`.
+- Google / e-posta / misafir dalları DEĞİŞMEDİ (`appleKodu` yalnız apple.com sağlayıcısında çalışır).
+Nöbet `tools/numbers/siwa_iptal_guard.py`: revoke tek yer (SiwaIptal) · deleteAuthUser'da SiwaIptal `sunucuSil`den ÖNCE ·
+  sunucuSil/deleteFirebaseAccount/performFirebaseDelete içinde SiwaIptal YOK · `.vazgecti` sunucuya gitmez · stash yok ·
+  AccountInfo bağı · AuthStep. M0 ✅. MUTASYON (yedek→sed→nöbet→geri; `git diff --stat` yalnız hedef değişiklik):
+  MG1 SIWA adımı silindi 🔴 · MG2 sunucu SiwaIptal'den önce 🔴 · MG3 vazgeçen de silinir 🔴 · MG4 iptal sunucudan sonra
+  (deleteFirebaseAccount içinde) 🔴 · MG5 kod stash geri 🔴 · MG6 telemetri silindi 🔴 (ilk koşuda YEŞİL KALDI: üçüncü
+  `report` çağrısı gevşek kuralı doyurdu → nöbet her düşüş dalını (yetki·revoke·oturum) ayrı arar → 🔴) · MG7 currentUser
+  kapısı silindi 🔴 · MG8 account_delete ok silindi 🔴 · MG9 vazgeçme huniye yazılmıyor 🔴 · MG10 vazgeçmede mesaj yok 🔴 — 10/10.
+KAPILAR: Debug sim `** BUILD SUCCEEDED **` ×3 (BUILD_EXIT=0) · `strings_doctor --strict` bloklayıcı 0 (2 yeni anahtar EN+TR:
+  `account.delete.confirm.appleStep` · `account.delete.appleNotVerified`) · nöbet 144/144 (siwa_iptal_guard dahil).
+
+═══ §C LENSLER (3 lens + çürütme) ═══════════════════════════════════════════════════
+L2 (Firebase SDK 12.18 kaynağı + Apple/Google belgeleri):
+  - `Auth.revokeToken` ilk satırı `_currentUser?.internalGetToken` → oturumdaki kullanıcının idToken'ı ŞART; `currentUser`
+    nil ise completion HİÇ ÇAĞRILMAZ (async sarmalayıcı sonsuza dek bekler) → SiwaIptal'e `currentUser != nil` kapısı
+    eklendi (`asama=oturum` raporlu; MG7 kırmızı).
+  - İstek `POST identitytoolkit/v2/accounts:revokeToken` {providerId apple.com · tokenType 3 · token · idToken}; Google
+    REST: "If an authorization_code is passed in, the API will first exchange the code for access token and then revoke".
+  - Apple belgesi birebir: "The code is single-use only and valid for five minutes." → girişte saklanan kod silmede ölü.
+  - Firebase belgesi birebir: "you must ask the user to sign in again before revoking their token and deleting the account"
+    + "Make sure you filled out the Services ID and OAuth code flow configuration" — inen tasarım belgenin kendi sırası.
+  - Apple metni: 5.1.1(v) "must offer account deletion … mechanism to revoke social network credentials"; destek sayfası
+    "Apps that support Sign in with Apple SHOULD use the … REST API to revoke user tokens" (should, must değil) → revoke
+    düşerse silmeyi durdurmak gerekmiyor; non-fatal + telemetri metinle uyumlu (SKILL kararı böyle kaldı).
+  - Silinmiş kullanıcının idToken'ıyla revoke: USER_NOT_FOUND (17011) ya da token yenilemede zorla çıkış — eski sıra iki
+    yoldan da düşüyordu (mekanizma EMİN, canlı hata dizesi ÖLÇÜLMEDİ).
+L3 (prod salt-okur, değer basılmadı):
+  - Firebase kullanıcıları 94: apple.com 6 (6'sı yalnız-Apple) · google.com 9 · password 6 · anonim 73. Postgres `User`
+    99 → Firebase'den 5 FAZLA (DB'de duran, Firebase'de olmayan satır) — ayrı ölçüm kalemi (18.11).
+  - **Firebase Apple sağlayıcısı: enabled=true ama `appleSignInConfig` = {} (teamId 0 · keyId 0 · privateKey 0 ·
+    bundleIds 0) → OAuth kod akışı HİÇ YAPILANDIRILMAMIŞ.** Firebase `client_secret` üretemez → taze kodla bile
+    revoke 17004 ("Code flow is not enabled for Apple", topluluk raporu; resmî dize yok) ile `asama=revoke`'a düşer.
+    ⇒ 18.9'un iOS yarısı İNDİ; Apple'da grant'ın gerçekten düşmesi READER-EL 18.10'a bağlı (Firebase konsolu
+    Authentication > Sign-in method > Apple > "OAuth code flow configuration": Apple Team ID CB27R6K37R + Apple
+    Developer > Keys'te "Sign in with Apple" yetenekli YENİ anahtar (.p8) + Key ID; reçete READER_RUNBOOK'ta).
+    Telemetri bunu kendisi söyleyecek: `auth_fail step=siwa_revoke asama=revoke` yığılması = yapılandırma eksik.
+  - Sunucu `deleteUser`: tx → `admin.auth().deleteUser` (tx dışı, non-fatal) → `purgeLfaTrace`; Apple revoke izi 0.
+    `secrets/AuthKey_*.p8` + `APPLE_ISSUER_ID` = App Store Connect API anahtarı (SIWA yeteneği EMİN DEĞİLİM).
+  - Silinen hesap sayısı 30 gün/tüm zaman: ÖLÇÜLEMEZ (huni 20 olay adı, hiçbiri silme) → `account_delete enter/ok`
+    huniye eklendi (MG8 kırmızı); ilk gerçek sayı 292+ ile.
+L1 (iOS yol haritası): tasarım DOĞRULANDI; reauth yolu (`requiresRecentLogin`) sunucu Firebase'i sildiği için ÖLÜ idi
+  (taze kod hiç üretilmiyordu); Google/email/misafir dalları `apple.com` kapısıyla dışarıda (misafir providerData boş).
+  L1'in "iki fazlı reauth sheet" önerisi yerine daha sade yol seçildi: `revokeToken` yalnız idToken + kod ister,
+  `reauthenticate` gerekmez; Apple sayfası DeleteItemSheet kapandıktan sonra açılır (yuva tek, `.sheet` sayısı değişmedi).
+Çürütme paneli (4. ajan): (1) revoke önce, sunucu DELETE düşerse → AYAKTA: veri/giriş zararı yok (tx düşerse DB + Firebase
+  yerinde; revoke Firebase oturumuna dokunmaz; aynı `sub` → aynı uid); UX pürüzü "Retry → ikinci Apple istemi" → `siwaIptalTamam`
+  bayrağıyla KAPANDI. (2) Apple sayfası ↔ silme onayı çakışması → ÇÜRÜDÜ (onay sheet kapandıktan sonra sistem sayfası; olası
+  düşüş `apple.1000` çapa → `asama=yetki` raporlu, kilit yok). (3) misafir→Apple link yolu YOK (tek link e-posta); Apple'lı hesap
+  daima `["apple.com"]`, prod 6/6 tek sağlayıcı → kapı doğru. (4) konsol boşken hattın değeri → KISMEN ÇÜRÜDÜ: bugün uyum değeri
+  0 (grant kalır), ölçüm değeri var (düşüş görünür; eski sıra konsol dolsa da çalışmazdı) → 18.10 READER-EL. (5) lens
+  çelişkileri: rota `DELETE /:id` (Lens 1 doğru; servis içi `id !== userId → 403`); SDK 12.18.0. **YAN BULGU (uygulandı):**
+  Apple 1001 her zaman kullanıcı iptali değil (App ID kayıt arızası da 1001) ve `.vazgecti` dalı sessizdi → huni `siwa_revoke
+  blocked` + oyuncuya "Apple doğrulaması tamamlanmadı. Hesabın silinmedi." (`account.delete.appleNotVerified` EN+TR) + onay metni
+  Apple adımını önceden söyler (`account.delete.confirm.appleStep`); MG9/MG10 kırmızı. EMİN DEĞİLİM (panel): cihaz Apple ID ≠ hesap
+  Apple ID'si (inceleyici cihazı) hâlinde Firebase `sub` eşlemesi belgesiz — en kötü hâl yabancı taze grant iptal edilir, veri zararı yok.
+  Not: 292 arşivi çalışma ağacı düzenlenirken alındı (uncommitted parçalar içerebilir) → 293 temiz commit'ten, 292'yi geçersiz kılar.
+
+═══ §D CANLI ═══════════════════════════════════════════════════════════════════════
+iOS commit'ler `ae916995` · `2058f7d7` · `2abfa466` (push, rev-list 0) · 293 TestFlight'ta (VALID, yüklendi 17:56; 291/292 de VALID; pbxproj `5b19f4ea`; 272 IN_REVIEW dokunulmadı) · 272 IN_REVIEW dokunulmadı.
+Deneyim kanıtı (Ayarlar > Apple Hesabı listesinden düşme) Apple hesabı + 18.10 yapılandırması ister → KANITLI DEĞİL, KOD İNMİŞ.
+İlk gerçek ölçüm: 18.10 dolduktan sonra bir Apple-bağlı hesabın silinmesi → huni `siwa_revoke ok` + `account_delete ok`.

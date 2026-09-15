@@ -1,0 +1,73 @@
+COACHMARK YAYIN KALINTISI — 20.43 — KANIT (2026-09-06, HAT ㉔)
+KAYNAK: 00-INDEKS 20.43 (㉒ keşif ajanı · fazlar/kanit/20-27-ilk-oturum-donmalari-2026-09-06.txt §B)
+YÖNTEM: kod ölçümü → SİM A/B ÖLÇÜMÜ (tek değişken) → kod + nöbet + 5 mutasyon + derleme + TestFlight.
+
+═══ §A KOD ÖLÇÜMÜ ════════════════════════════════════════════════════════════════════
+`TutorialCoordinator.updateAnchorFrames(_:)`  (CoachmarkEngine.swift)
+    anchorFrames = frames
+    if isActive { objectWillChange.send() }        ← tur AÇIKKEN her anchor değişiminde
+Koordinatöre ABONE: **14 bildirim / 13 dosya** (`@EnvironmentObject var coachmark`):
+  HeaderView · CoachmarkOverlayView · CoachmarkReplayButton · CoachmarkBridge(MainTabView) ·
+  ActivityView · StreakHubView · NewTerminalView · CryptoView · CryptoEquipmentView · Profile ·
+  LFAPlayView · Inventory · QuantumForgeView · Wallet
+`anchorFrames` OKUYAN: **1** — `CoachmarkOverlayView` (spotlight dikdörtgeni). Kalan 13 abone
+adım durumunu (`isActive` · `currentStep` · `stepIndex` · `scrollToken`) okuyor: ADIM başına değişir,
+KARE başına değil. 11 abone aynı zamanda `.coachmarkAnchor(...)` ÜRETİCİSİ → yayın → gövde → yeni
+preference → yayın (yankı). Zincirin ilk yarısı (kökte `overlayPreferenceValue`+`Anchor`) 2026-07-15'te
+kapanmıştı (`root_purity_guard` yeşil); duran yarı buydu.
+
+═══ §B SİM A/B ÖLÇÜMÜ — MANŞET KISMEN DOĞRULANDI, KISMEN ÜRETİLEMEDİ ════════════════════
+Düzenek (geçici izler, commit'ten ÖNCE söküldü; hepsi `f24-iz.py` ile yedekten geri):
+  `NewTerminalView.body` · `CryptoView.body` · `CoachmarkOverlayGovde.body` gövde başına NSLog ·
+  `updateAnchorFrames` çağrı izi · `-coachOn` (tur bayraklarını siler) · `-coachAuto` (turu zorla başlatır) ·
+  `-probeStorm` (ProbeGestures kaydırmasından sonra 5 s / 60 Hz salınım = gerçek parmak kaydırmasının taklidi).
+  Sim iPhone Air 76B6FCCD…, Debug, oturumlu (`-fbCustomToken`, değer basılmadı), 40 s koşu, TEK DEĞİŞKEN:
+  ESKİ hâl = yeni koda `if isActive { objectWillChange.send() }` satırının GERİ konması.
+
+① TUR AÇIK + KAYDIRMA FIRTINASI (asıl senaryo)
+                        ESKİ      YENİ     fark
+   anchor güncellemesi   322       321      —      (aktif=322 / aktif=321 → "HER KAREDE" iddiası
+                                                    kaydırmada DOĞRU: 5 s'de ~321 ≈ 64/s)
+   NewTerminalView.body  656       336     −320    ← güncelleme başına TAM BİR fazladan gövde
+   overlay.body          396       393       —     ← spotlight aynı tazelikte (REGRESYON YOK)
+   CryptoView.body         0         0       —     ← o sayfa bu senaryoda HİÇ KURULMUYOR
+
+② TUR KAPALI + AYNI FIRTINA (kapı kanıtı): anchor 322/323 · aktif=0 · terminal 336/334 · overlay 64/72
+   ⇒ tur yokken iki hâl AYNI; `isActive` kapısı iki sürümde de tutuyor.
+
+③ TUR AÇIK, FIRTINASIZ (durağan tur — gerçek turun büyük kısmı):
+   ESKİ anchor 20 (aktif 14) · terminal 46      YENİ anchor 27 (aktif 15) · terminal 50
+   ⇒ Fark GÜRÜLTÜ İÇİNDE. Anchor frame'leri kendiliğinden değişmez; hareket eden şey KAYDIRMADIR.
+
+MANŞET DAMGASI (ağırlık 2 · iddia doğruluğu):
+  ✔ "kare başına yayın" — kaydırma sırasında DOĞRU (321/5 s), durağan turda YANLIŞ (14/30 s).
+  ✔ "büyük ekran her karede yeniden değerlendiriliyor" — ON EKRANDAKİ ekran için DOĞRU ve ölçüldü (656→336).
+  ✘ "NewTerminalView+CryptoView+LFAPlayView ~4.200 satır" — ÜRETİLEMEDİ: TabView sayfaları TEMBEL kurulur;
+    Terminal turunda CryptoView gövdesi 0 kez koştu (yani o sayfa ziyaret edilmemişse bedeli YOKTUR).
+    Ziyaret edilmiş sayfalar için bedel geçerlidir ama bu turda ölçülmedi (dürüst sınır).
+  ✘ "1–3 s tek blok" — bu turda da KANIT YOK; bulgu bir HITCH kalemi olarak kalır (ağırlık 5).
+
+═══ §C İNEN ══════════════════════════════════════════════════════════════════════════
+- `CoachmarkAnchorBox` (yeni, dar `ObservableObject`): `frames` BİLİNÇLİ olarak `@Published` DEĞİL —
+  scroll tur KAPALIYKEN de her karede frame üretir; `@Published` olsaydı overlay tur yokken de her
+  karede uyanırdı (②'nin koruduğu özellik). Yayın elle: `guncelle(_:yayinla:)`, kapı `isActive`.
+- `TutorialCoordinator.anchorKutusu` = `let` (referans sabit, `@Published` DEĞİL) → kutunun yayını
+  koordinatöre SIÇRAMAZ. Koordinatör yayını ADIM başına kalır (start/next/complete).
+- `CoachmarkOverlayView` ince sarmalayıcı oldu (kutuyu elden geçirir); gövde `CoachmarkOverlayGovde`
+  kutuya `@ObservedObject` ile abone — kare-başı yayının TEK alıcısı, ve anchor ÜRETMEDİĞİ için yankı yok.
+- DEĞİŞMEYEN: adım sözlüğü/copy · tur akışı (`startIfNeeded`/`next`/`skip`/`complete`) · spotlight çizimi ·
+  dim/kart/halka · `root_purity_guard` kuralı · 13 abonenin `@EnvironmentObject` aboneliği (kapsam küçük tutuldu).
+- Nöbet `tools/numbers/coachmark_yayin_guard.py` (8 kural: kutu var · frames @Published değil · guncelle
+  yayını `yayinla` kapılı · koordinatörde depolanmış `anchorFrames` YOK · koordinatörde `objectWillChange.send()`
+  YOK · `anchorKutusu` `let` · gövde `@ObservedObject` + `anchorlar.frames` okur · depoda `coachmark.anchorFrames` 0).
+  MUTASYON: MB1 yayın koordinatöre geri 🔴 · MB2 kutu `@Published` 🔴 · MB3 `@ObservedObject` sökülür 🔴 ·
+  MB4 `guncelle` yayın yollamaz (sessiz ölüm) 🔴 · MB5 kapı `yayinla: true` 🔴 — 5/5.
+KAPILAR: Debug sim BUILD SUCCEEDED · `strings_doctor --strict` exit 0 · nöbet 150/150 kırmızı yok.
+CANLI: iOS `243ecd5e` push (rev-list 0) · **300 TestFlight'ta (VALID, kapi:durum 12:2x; ARCHIVE SUCCEEDED, upload %98 OK 12:19);**
+  pbxproj `6a01975e`, rev-list 0; 272 IN_REVIEW dokunulmadı).
+DENEYİM KANITI SINIRI: hitch/FPS cihazda ölçülmedi. Ölçülen şey GÖVDE SAYISI (656 → 336) — takılmanın SEBEBİ olan iş,
+  takılmanın kendisi değil. Cihaz ölçüm yolu: FPS HUD `hitchMax`, tur açıkken aynı kaydırma, 300 ile 299 karşılaştırması.
+ÖLÇÜM DÜZENEĞİ (yeniden koşturulabilir): `$CLAUDE_JOB_DIR/tmp/f24-iz.py` (geçici izler + `-coachOn`/`-coachAuto`/`-probeStorm`)
+  ve `f24-olc.sh` (token → kur → tohum koşusu → 40 sn ölçüm koşusu → `log show` sayımı). İzler commit'e GİRMEDİ
+  (`git status`: yalnız CoachmarkEngine.swift + yeni nöbet); ProbeGestures/ProbeDefaultsSeed/NewTerminalView/CryptoView
+  yedekten geri alındı ve `grep E24-` depoda 0.

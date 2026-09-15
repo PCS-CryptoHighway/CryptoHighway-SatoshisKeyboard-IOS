@@ -1,0 +1,95 @@
+3.9 — PARA/FİYAT YÜZEYLERİ COPY · KANIT
+========================================
+Tarih: 2026-09-07 · HAT (52) (T17 uyku yetkisi)
+KAYNAK `piksel-plani-2026-08-19.json` PK-ekonomi-08 PK-compliance-06/31/34
+İstek satırı: *"PriceSheet · PriceInfoSheet (DEX jargonu çıkar) · BuyItemModal ·
+StoreItemMarketBuyModal · AcceptOrRejectSheet — copy EN+TR"*
+
+--- §A · BEŞ YÜZEYİN ÖLÇÜMÜ ----------------------------------------------
+
+  PriceSheet               → 4 ham etiket · anlamları DOĞRU (emir defteri)
+  PriceInfoSheet           → 4 ham etiket · İKİSİ DEX sözlüğünden 🔴
+  StoreItemMarketBuyModal  → 0 metin (konusuz)
+  AcceptOrRejectSheet      → 2 ham etiket (Accept/Cancel)
+  BuyItemModal             → **DOSYA YOK** (kalem satırı bayat)
+
+--- §B · ASIL BULGU: JARGON DEĞİL, YANLIŞ AD VE TUTULMAYAN SÖZ -----------
+
+`PriceInfoSheet` üç değeri `NewTerminalViewModel.calculatePriceInfo`ten alıyor.
+Hesaplar OKUNDU ve **dürüst**; kusur ADLARDA:
+
+1 · **"Price Impact" KODUN HESABINI YANLIŞ TARİF EDİYORDU.**
+    DEX/AMM'de "price impact", SENİN işleminin havuzda yarattığı kaymadır.
+    Kodun yaptığı: `(effectivePrice − lastPrice) / lastPrice × 100` — yani
+    gerçekleşme fiyatı ile SON fiyat arasındaki fark (emir defteri mantığı).
+    Oyunda havuz YOK. Ad, var olmayan bir mekanizmayı ima ediyordu.
+
+2 · 🔴 **"Minimum Received" KODUN TUTMADIĞI BİR SÖZ VERİYORDU.**
+    DEX'te bu, kayma toleransının **GARANTİ ALT SINIRIDIR**. Ekranda
+    gösterilen ise `marketQuote.estimatedTotal` — bir **TAHMİN**. Bir tahmini
+    "minimum" diye sunmak, oyuncuya OLMAYAN bir taban vaat etmektir: oyuncu
+    "en az bu kadar alacağım" diye okur, oysa böyle bir garanti yok.
+    (Ağırlık 1'e komşu: para yüzeyinde tutulmayan söz.)
+
+3 · Dördü de ham İngilizce (EN+TR yok).
+
+--- §C · İNEN --------------------------------------------------------------
+
+Adlar KODUN YAPTIĞI ŞEYE çekildi; **hesaplar DEĞİŞMEDİ**:
+    "Price Info"        → Order Details    / Emir Detayı
+    "Rate"              → Unit Price       / Birim Fiyat
+    "Price Impact"      → Diff. from Last  / Son Fiyata Fark
+    "Minimum Received"  → Estimated Total  / Tahmini Toplam
+Yerelleştirildi (anlamları doğruydu, borç dildeydi):
+    PriceSheet: Trigger Price · Use Market · Expiry ×2 · Order Summary
+    AcceptOrRejectSheet: Accept · Cancel
+İki ölü DEX cümle-anahtarı SİLİNDİ (`"Price Impact"` · `"Minimum Received"`).
+
+NÖBET `tools/numbers/para_yuzeyi_dili_guard.py` — 6 yasak kalıp + para
+yüzeylerinde ham etiket yasağı + İKİ vakum kapısı. Başlığında **NE YASAK
+DEĞİL** de yazılı: emir defteri terimleri (Trigger Price · Expiry · Unit
+Price) oyunun GERÇEKTEN yaptığı şeydir ve serbesttir; yasak olan oyunun
+YAPMADIĞI mekanizmanın (AMM havuzu · kayma garantisi) dilidir.
+
+--- §D · NÖBET İKİ ŞEY ÖĞRETTİ (ikisi de kayda geçer) --------------------
+
+1 · **KENDİ AÇIKLAMA BLOĞUMU İHLAL SAYDI.** Yasak terimleri, NİYE yasak
+    olduklarını anlatmak için `.strings` yorumunda ALINTILIYORDUM ve nöbet
+    onları ihlal olarak bildirdi. `.strings` yorumları da ayıklandı.
+    *Bir kuralın GEREKÇESİ, kuralın ihlali değildir.*
+    ([[feedback_yorum_kodu_taklit_eder]]'in tersi: yorum kusuru değil YASAĞI
+    taklit etti.)
+
+2 · 🔴 **BENİM KAÇIRDIĞIMI BULDU.** `PriceSheet`te `Text("Expiry")` İKİ kez
+    geçiyordu; düzeltme scriptim `replace(..., 1)` ile yalnız ilkini almıştı
+    ve ben "yerelleştirdim" diyecektim. Nöbet ikincisini bildirdi.
+    ⇒ *"Bir jeton, iki geçiş"* dersinin (`feedback_varlik_sorgusu_kordur`)
+    **YAZMA tarafındaki hâli**: kural okurken kör edebildiği gibi,
+    düzeltirken de eksik bıraktırır.
+
+--- §E · MUTASYON — 7/7 KIRMIZI -------------------------------------------
+
+  MD1 "Price Impact" ham etiket geri konur          🔴
+  MD2 "Minimum Received" ham etiket geri konur      🔴
+  MD3 sözlüğe DEX terimi geri sızar                 🔴
+  MD4 TR sözlüğüne "Fiyat Etkisi" sızar             🔴
+  MD5 etiket yerelden çıkar (ham İngilizce döner)   🔴
+  MD6 kayma toleransı dili sızar                    🔴
+  MD7 dedektör GERÇEKTEN körleştirilir (liste boş)  🔴 (vakum kapısı; çapa
+      doğrulandı — 3.12'de bir mutasyonum listeyi boşaltmamıştı, o ders burada
+      önlem olarak uygulandı)
+  ağaç yedekle birebir: True
+
+--- §F · KAPILAR VE TESLİM ------------------------------------------------
+
+`strings_doctor --strict` 0 bloklayıcı (C1/C2/C6/C7 = 0) ·
+**158 nöbet yeşil** (diskte 158 = koşan 158) · `** ARCHIVE SUCCEEDED **` ·
+`Upload succeeded` · **build 309 App Store Connect'e yüklendi** ·
+iOS `7644e5a5` + pbxproj `c826c50a` itildi · 272 IN_REVIEW dokunulmadı.
+
+--- §G · SINIR -------------------------------------------------------------
+
+Bu tur ADLARI düzeltti, HESABI değil — hesaplar zaten dürüsttü ve tek satırına
+dokunulmadı. `BuyItemModal` kalemde yazılı ama DOSYA YOK (bayat satır).
+Cihaz karesi alınmadı: değişiklik metin katmanında ve nöbet+derleme kanıtı
+yeterli; ilk gerçek terminal turunda görülür.

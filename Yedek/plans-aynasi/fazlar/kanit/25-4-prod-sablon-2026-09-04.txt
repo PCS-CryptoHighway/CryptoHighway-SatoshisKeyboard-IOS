@@ -1,0 +1,15 @@
+F25.4 — ödül bildirimi metni canlı sunucuda YENİLENDİ (Reader onayı 2026-09-04: "Evet, o bildirimi yenile")
+Kapsam: TEK anahtar `leaderboard_reward` (tr-TR + en-US + deepLink). Script DRY-RUN → ALLOW=1 → bağımsız yeniden okuma → silindi.
+
+--- ESKİ (canlı sunucu, updatedAt 2026-08-14T19:25:06Z, deepLink=null) ---
+  [tr-TR] "🏆 Liderlik Tablosu Ödülü!" — "Tebrikler! {{leaderboardId}} {{periodType}} listesinde {{rank}}. oldun ve ödül kazandın!"
+  [en-US] "🏆 Leaderboard Reward!" — "Congratulations! You placed rank {{rank}} on the {{leaderboardId}} {{periodType}} leaderboard and received a reward!"
+  (worker artık leaderboardId/periodType GÖNDERMİYOR → oyuncuya "Tebrikler!   listesinde 1. oldun ve ödül kazandın!" gidiyordu — 20 kez/30 gün)
+
+--- YENİ (yazıldı 2026-09-03T21:48:41Z UTC = 2026-09-04 00:48 +03:00, deepLink=/inventory) ---
+  [tr-TR] "🏆 {{period}} · {{rank}}. SIRA" — "{{tierName}} · {{itemName}} envanterine geçti."
+  [en-US] "🏆 {{period}} · RANK {{rank}}" — "{{tierName}} · {{itemName}} is in your inventory."
+
+Şablon gönderim anında DB'den okunur (template.service.ts findUnique; önbellek yok) ⇒ bir sonraki dağıtımdan itibaren geçerli.
+KANIT BEKLİYOR: bir sonraki gerçek "🏆" bildiriminin NotificationDelivery gövdesi (ödül adı + kademe okunur) → o zaman İNMİŞ.
+Yan bulgu (25.13): `{{period}}` değeri worker'dan 'Daily/Weekly/Monthly' (EN) geliyor — TR başlıkta İngilizce kelime; yerelleştirilmeli (copy, F3).

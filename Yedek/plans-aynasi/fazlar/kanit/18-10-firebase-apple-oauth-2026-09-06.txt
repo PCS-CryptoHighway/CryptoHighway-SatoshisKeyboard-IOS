@@ -1,0 +1,101 @@
+18.10 — FIREBASE APPLE "OAuth code flow" YAPILANDIRMASI · KANIT
+================================================================
+Tarih: 2026-09-06 · Hat: ㉘/㉚ kuyruğu (READER-EL kalemi, Reader'ın eliyle kapandı)
+Kalem: 18.9'un ön koşulu. Bu üçlü boşken uygulamanın her "Apple bağını kopar"
+       isteği Firebase'de düşüyordu (17004) ⇒ Apple 5.1.1(v) fiilen karşılanmıyordu.
+
+--- §A · REÇETEMDEKİ KUSUR (benim hatam, ölçümle yakalandı) --------------------
+
+READER_RUNBOOK §5 adım 4'te şunu yazmıştım:
+    "Services ID boş kalabilir (yalnız web için)"
+
+YANLIŞ. Reader ekranın karesini gönderdi; Firebase formu kırmızı basıyordu:
+    "A services ID is required when OAuth code flow is set"
+
+Yani: OAuth code flow bölümü doldurulunca Services ID kutusu ZORUNLU oluyor.
+Bu bir arıza değil, form kuralı. Reçete düzeltildi (commit a2b12f3) ve
+DÜZELTME bloğu + B yolu (Apple portalında ayrı Services ID) yazıldı.
+
+Verilen tavsiye (SKILL, gerekçeli): kutuya uygulamanın KENDİ adı yazılır —
+`com.pcs.cryptohighway`. Gerekçe: telefon Apple'a kendini bu adla tanıtıyor
+(native ASAuthorization audience = bundle id); "Services ID" bir WEB istemcisinin
+adıdır ve bu projede Apple ile giriş yapan bir web yüzeyi yok. Emin olmadığım
+kısım açıkça yazıldı: "Firebase bu kutuyu web adı olarak da kullanıyor olabilir;
+kabul etmezse B yolu."  ⇒ Ölçüm tavsiyeyi DOĞRULADI (§C).
+
+--- §B · YAN ÖLÇÜM: callback adresi yazım hatası DEĞİL ------------------------
+
+Ekrandaki adres `https://cyriptohighway.firebaseapp.com/__/auth/handler`
+"cryptohighway" değil "cyriptohighway" okunuyor ve yazım hatası gibi duruyor.
+Ölçüm (CryptoHighwayIOS/CryptoHighway/GoogleService-Info.plist):
+    PROJECT_ID     = cyriptohighway
+    STORAGE_BUCKET = cyriptohighway.firebasestorage.app
+    BUNDLE_ID      = com.pcs.cryptohighway
+⇒ Projenin gerçek kimliği bu. Adres DOĞRU, dokunulmaz. (Yanlış alarm önlendi.)
+
+--- §C · DOĞRULAMA (salt-okur; 2026-09-06, Reader "apple updated" dedikten sonra)
+
+Yol: Google Identity Toolkit Admin API v2 (SALT-OKUR GET), servis hesabı
+     erişim jetonuyla:
+     GET admin/v2/projects/cyriptohighway/defaultSupportedIdpConfigs/apple.com
+Betik: $CLAUDE_JOB_DIR/tmp/siwa-config-read.js
+KURAL: gizli DEĞER basılmaz — privateKey yalnız VAR/YOK + uzunluk olarak raporlanır.
+       (teamId/keyId gizli değil; kimlik, zaten defterlerde geçiyor.)
+
+ÇIKTI:
+    name        : projects/970656611576/defaultSupportedIdpConfigs/apple.com
+    enabled     : true
+    clientId    : com.pcs.cryptohighway
+    -- OAuth code flow --
+    cf anahtarlar : ["teamId","keyId","privateKey"]
+      teamId    : CB27R6K37R
+      keyId     : BB3X2K5LMS
+      privateKey: VAR (257 karakter)
+    HÜKÜM: ÜÇLÜ KURULU + clientId DOLU
+
+⚠ VAKUM YAKALANDI (kendi aletimde): ilk koşuda betiğim `appleSignInConfig`in
+İÇİNDEKİ `codeFlowConfig` katmanını atlamış ve "teamId YOK · keyId YOK · EKSİK"
+basmıştı. Yanlış hüküm SADECE alan ADLARINI da bastığım için yakalandı
+(`ust anahtarlar` / `cf anahtarlar` satırları). Ders: "YOK" hükmü basan alet,
+BAKTIĞI YOLU da basmalı — yoksa aletin körlüğü kalemin yokluğu gibi görünür.
+(Bkz. hafıza `feedback_vakum_basari`, `feedback_yokluk_iddiasi`.)
+
+--- §D · NE KANITLANDI, NE KANITLANMADI (dürüst sınır) ------------------------
+
+KANITLANDI:
+  · Firebase Apple sağlayıcısı AÇIK.
+  · Bağ koparma için gereken üçlü (Team ID · Key ID · özel anahtar) KURULU.
+  · Services ID kutusu bundle id ile kabul edildi ⇒ tavsiye tuttu, B yolu gerekmedi.
+  · 18.9'un ÖN KOŞULU artık SAĞLANDI: revoke isteği Firebase'de 17004 ile
+    düşmez, Apple'a gidebilir.
+
+KANITLANMADI (ve bunu "kapandı" diye yazmıyorum):
+  · Apple'ın revoke'u gerçekten KABUL ettiği. Bunun için gerçek bir Apple
+    hesabıyla gerçek bir HESAP SİLME gerekir (deneyim kanıtı, READER-EL sınıfı).
+    Bağımsız test yolu YOK: Apple'ın /auth/revoke ucu .p8 ile imzalı client
+    secret ister; o anahtar Firebase'de, bende değil — ve ISTENMEZ (bkz. §E).
+  · Canlı Apple ile giriş yolunun etkilenmediği. clientId kutusu boşken de
+    çalışıyordu; şimdi native audience'ın ta kendisi yazılı ⇒ mekanizma olarak
+    en güvenli değer, ama ÖLÇÜLMEDİ. Reader'a tek cümlelik kontrol verildi
+    (çık → Apple ile tekrar gir).
+  ⇒ İlk gerçek silmede telemetri konuşacak: `AuthStep.siwaRevoke` sonuç kodu
+    (⑯'da indi, non-fatal ama SESSİZ DEĞİL). 18.9 ancak o satır `ok` yazınca
+    KANITLI olur.
+
+--- §E · GİZLİLİK OLAYI: özel anahtar ekran görüntüsünde --------------------
+
+Reader'ın gönderdiği karede "Private key" kutusunun içeriği okunur hâldeydi.
+Değer HİÇBİR yere yazılmadı (defter · kanıt · commit · ekran) — kural gereği
+yalnız ADLAR yazılır (Key ID BB3X2K5LMS, Team ID CB27R6K37R).
+Etki sınırı (abartısız): bu anahtarla ekip adına Apple'a client secret imzalanabilir;
+bir OYUNCU hesabına girilemez (o, oyuncunun kendi authorization code'unu ister).
+Karar: anahtar TAZELENECEK — kurulum kanıtlandığı için sıra geldi.
+  Reçete: READER_RUNBOOK §5 "🔁 ANAHTAR TAZELEME" (yeni SIWA anahtarı → Firebase'de
+  Key ID + private key değiştir → eskisini (BB3X2K5LMS) Revoke et). Ücretsiz.
+  Tazelemeden sonra bu kanıt dosyasındaki keyId BAYAT olur; §C yeniden koşulur.
+NOT: Reader'dan .p8 içeriği HİÇBİR KOŞULDA istenmez.
+
+--- §F · DEFTER ---------------------------------------------------------------
+· 00-INDEKS 18.10 → İNMİŞ(kanıt bu dosya) · 18.9 ön koşul notu güncellendi
+· READER_RUNBOOK §5 düzeltme + tazeleme reçetesi (commit a2b12f3)
+· CEVAPLAR (oyuncu diliyle) · DURUM · damga

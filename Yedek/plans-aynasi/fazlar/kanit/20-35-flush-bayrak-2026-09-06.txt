@@ -1,0 +1,62 @@
+KOPUKLUK SONRASI VURUŞ PATLAMASI → PACE/CADENCE — 20.35 (+20.36 · 20.38) — KANIT (2026-09-06, HAT ⑳)
+KAYNAK: 00-INDEKS 20.35 (⑲ çürütme yan bulgusu) · fazlar/kanit/20-31-realtime-yaris-2026-09-05.txt §C
+YÖNTEM: 3 lens (sunucu bayrak mekanizması · prod bayraklı kullanıcılar salt-okur · iOS outbox + seçenekler) + hakem
+        (lokal Redis probu ×7) → sunucu S1 + iOS replay/.connected/requeue/sayaç + nöbetler + mutasyon + deploy + TestFlight.
+
+═══ §A ÖLÇÜM — 20.35 BUGÜN OLAMIYOR; ASIL SESSİZ KAYIP BAŞKA YERDE (EMİNİM) ════════════════
+- Sunucu APS/PACE/CADENCE'ı VARIŞ zamanıyla sayar (`lfa.redis.ts` `nowMs = Date.now()` → `apsHistory`; istemci `timestamp`
+  yalnız ±30 s kapısında, sonra hiç okunmaz). PACE = 1 sn'de >140 işlenmiş tap; CADENCE = ardışık aralık MAD < 8 ms ×
+  flatlineStreak >100 (≥4 örnek gerek; <4 tap/sn'de sayaç DEĞİŞMEZ). Bayrak yalnız Redis (`lfa:flagged_users` TTL yok +
+  sebep 7 gün); DB izi YOK. Dışlama koşu sonunda (`lfa.socket.ts` Omegatsu geri çağrısı): flagli VE `flatline_streak > 0`
+  ise skor 3 zset + Postgres tahtası + streak/chain/günlük P1X + TME ATLANIR; `flatline === 0` ise `sRem` + koşu SAYILIR.
+- **Prod (salt-okur, 26 saat log + Redis anlık):** `lfa:flagged_users` 0 üye · sebep anahtarı 0 · `lfa.flag.kondu` 0 ·
+  `nonBiological`/`temiz_kosuyla_dustu`/`timestamp rejected`/`rate_limited` 0 · 86 state'te flatline maks 24, peak_aps maks 27
+  (eşikler 100/140) · gerçek yabancı oyuncu LFA'da 0 · tap/sn maks 25. 26 saatten eskisi ÖLÇÜLEMEZ (log döner, DB izi yok).
+- **20.35 ÇÜRÜDÜ (bugün için):** 240'lık flush PACE/CADENCE üretemez çünkü PATLAMANIN KENDİSİ DÜŞÜYOR — lokal probe: 240
+  eşzamanlı tap → 4 sağ, 236 `WatchError`. Mekanizma: `processBiologicalInput` `multi.exec()`in `null` dönmesini bekliyor;
+  @redis/client 5.9 `_executeMulti` çakışmada `throw new WatchError()` → catch onu "RETRY" saymıyor → `LFA Race Condition Tx
+  Error` + `LFA Action Dropped / Invalid payload` (istemciye hiçbir şey). `results === null` dalı `a30a24c` (2026-04-11)
+  ile geldi, redis o gün de ^5.6 → yeniden-deneme sayacı DOĞUŞTAN ÖLÜ; `maxRetries` 20→50 (§60 PASS 31) ölü düğmeyi çevirdi.
+  Per-user kuyruk `a052160` (2026-05-05, "WATCH/MULTI atomic" gerekçesiyle — gerekçe o gün de yanlıştı; HUKUM'da kaydı yok →
+  Reader hükmü DEĞİL) kaldırılınca aynı kullanıcının eşzamanlı tap'leri ilk çarpışmada düşer oldu.
+- **ASIL CANLI SESSİZ KAYIP (20.38, kademe 1):** prod 26 saat: 33 `Race Condition` + 33 `Action Dropped`, tamamı iki
+  patlamada (08:43:58–44:01: 8/68 tap · 18:52:58–53:01: 25/83 ≈ %30) — dört-parmak canlı oyun. Oyuncu vuruyor, sunucu
+  saymıyor, iOS iyimser `localCombo+1` gösterip 2 s sonra `isStale` ile geri sarıyor. Lokal probe: 10 eşzamanlı → 4 sağ (%60).
+- Hakem hükmü: retry canlanınca (S1) 240 burst → 129 sağ, MAD 1,6 ms, flatline 126 → **CADENCE** (B2); seri kuyrukla (S2)
+  240/240, flatline 237 → CADENCE+PACE (B3); jitter'lı retry (B4) 156/84 → PACE+CADENCE. Yani **kayıp ve bayrak birbirine
+  bağlı: S1 tek başına 20.35'i gerçek yapar** → iOS tarafı aynı hatta inmek zorunda. İnsan aralıklı replay (probe F, 5 APS
+  100–300 ms): MAD 72 ms, flatline 0, bayrak yok.
+- Seçenek hakemliği: S1 (WatchError→RETRY, 2 satır) ÖLÇÜM yetkisi · S3a iOS insan-temposuyla replay TAVSİYE (SKILL; Reader
+  veto cümlesi: "biriken vuruşlar sunucuya seninle aynı tempoda, arka planda gönderilsin; o sırada attıkların beklemesin") ·
+  S2 per-user promise zinciri (sonraki hat; prod W ölçümü ister) · a2 sıkıştırılmış 8–25 ms RED (MAD 4,25 < 8 → CADENCE) ·
+  b kopuklukta göndermeme RED (HUKUM 08-31 + TME) · c yeniden-bağlanma muafiyeti RED (kopar-bağlan farm'ı) · d APS'de istemci
+  ts RED (anti-hile kör) · S3b hibrit RED (bayraksız şerit açar).
+
+═══ §B İNEN ══════════════════════════════════════════════════════════════════════════
+SUNUCU (S1, `lfa.redis.ts`): `import { WatchError } from "redis"`; catch `e.message === "RETRY" || e instanceof WatchError` →
+  continue; bayat "per-userId queue serialize ediyor" yorumu düzeltildi. LFA formülü/eşikleri DEĞİŞMEDİ (dosyanın kendi
+  niyeti "retry immediately to prevent discarded inputs" geri geldi).
+  Test `tests/lfa/eszamanli-tap-kaybi.test.ts` (GERÇEK lokal Redis, davranışsal — PACE/CADENCE'ı çalıştıran ilk test):
+  T1 10 eşzamanlı → combo 10 · T2 25 eşzamanlı → combo 25, düşen 0. MUTASYON: MS1 WatchError geri hata → 2/2 🔴 ·
+  MS2 maxRetries=1 → 2/2 🔴 (koşucu ilk sürümde "Tests:" özet satırını okuyordu — bu jest yapılandırması basmıyor → sahte
+  "yeşil kaldı"; çıkış kodu + ✕ sayısıyla düzeltildi).
+iOS (`RealTimeService.swift` · `FunnelTelemetry.swift`):
+  - S3a: `flushLFAOutboxLocked` artık patlatmaz → `replayLocked`: orijinal tap aralıkları [12, 400] ms'ye kırpılıp
+    `workQueue.asyncAfter` ile akıtılır; canlı tap'ler beklemez; bağlantı düşerse kalanlar kuyruğun başına döner.
+  - 20.36: `startReceiveLoop` içindeki erken `.connected` KALKTI (yalnız `didOpenWithProtocol` hop'unda) → el sıkışma
+    penceresindeki tap'ler kuyrukta bekler.
+  - `sendLFAJSONLocked`: LFA gönderim hatasında mesaj kuyruğun başına döner (sessiz kayıp yok); canlı tap da bu yoldan.
+  - Ölçüm: `lfa_session_end` v3 `qf` (kuyruktan giden) · `qd` (25 s+ eski diye düşen) — prod'da kopukluk sonrası patlama ilk
+    kez ölçülür olur (Release'de iz yoktu).
+  Nöbet `tools/numbers/lfa_outbox_replay_guard.py` (patlama yok · asyncAfter + kırpma · taban ≥8/tavan ≤1000 · kuyruğa dönüş ·
+  .connected yalnız didOpen · canlı tap LFA yolundan · qf/qd v3); `lfa_oturum_zirvesi_guard` v3'e güncellendi;
+  `realtime_kuyruk_guard` yeşil (replay yazımları workQueue.asyncAfter kapamasında).
+  MUTASYON (iOS): MO1 replay yerine patlama 🔴 · MO2 taban 12→2 ms 🔴 · MO3 .connected erken geri 🔴 · MO4 hata dalında
+  kuyruğa dönüş silindi 🔴 (nöbet ilk sürümde iki dönüş yolunu ayıramıyordu → `self.` ayrımıyla düzeltildi) · MO5 zarftan qf
+  silindi 🔴 · MO6 canlı tap düz sendJSON 🔴 — 6/6.
+KAPILAR: sunucu tsc 0 · deploy test kapısı (yeni Redis testi dahil) · iOS Debug sim BUILD SUCCEEDED · strings bloklayıcı 0 · nöbet 148/148.
+CANLI: sunucu `b60b711` · deploy 22:31Z `/health ok` (kapı 3153/11, yeni Redis testi kapıda geçti, heap 6114) · iOS `ab9b613e` push (rev-list 0) · 297 TestFlight'ta (VALID, yüklendi 01:41; pbxproj `880463e9`; 272 IN_REVIEW dokunulmadı) · 272 IN_REVIEW dokunulmadı.
+Deneyim kanıtı: sunucu tarafı GERÇEK Redis ile davranışsal (10/25 eşzamanlı → 0 kayıp); iOS replay'in prod'da CADENCE
+üretmediği `qf` dağılımı + `lfa.flag.kondu` 0 kalmasıyla okunur (v3 zarfı 297+); canlı 4-parmak kaybının bittiği prod
+`LFA Race Condition Tx Error` sayacının 0'a inmesiyle (deploy sonrası log) — ilk ölçüm bir sonraki hatta.
+

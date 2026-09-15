@@ -1,0 +1,257 @@
+{
+ "belge": "İÇERİK ÜRETİMİ — 228 referans ekranından CryptoHighway derinliği",
+ "uretildi": "2026-08-22",
+ "yasa": {
+  "ad": "KAZANIM YASASI",
+  "tarih": "2026-08-22",
+  "reader": "biz parayla değil, LFA laser modülü gibi authentic bize uyarlıcaktık, parayla satacağımız da olacak ama genellikle, lfa combo, ödül, zincir, streak, sıralama, quest, highwaypass, vip, etkinlik, vb şekilde oyuncular elde edecekti.",
+  "kanallar": [
+   "LFA combo",
+   "ödül",
+   "zincir",
+   "streak",
+   "sıralama",
+   "quest",
+   "Highway Pass",
+   "VIP",
+   "etkinlik"
+  ],
+  "kural": "Kanalı olmayan içerik ÜRETİLMEZ. Satılan kalemler işaretlenir ve AZINLIKTA kalır.",
+  "emsal": "LFA Laser modülü — kopyalama değil authentic uyarlama"
+ },
+ "olcum": {
+  "katalog": 41,
+  "hicKimsedeOlmayan": 0,
+  "medyanGoruyor": 10,
+  "ortalama": 13.9,
+  "gorunmezlik": "%76",
+  "sebep": "Inventory.swift → userItems.filter { quantity > 0 }",
+  "not": "groupBy._count.itemId SATIR sayar; Set ile yeniden sayıldı"
+ },
+ "sayimlar": {
+  "kalem": 16,
+  "satilan": 1,
+  "karma": 1,
+  "ucretsiz": 14,
+  "bosKanal": []
+ },
+ "kanalDagilimi": {
+  "ödül": 3,
+  "zincir": 4,
+  "sıralama": 2,
+  "quest": 1,
+  "etkinlik": 1,
+  "LFA combo": 1,
+  "streak": 1,
+  "VIP": 1,
+  "Highway Pass": 2
+ },
+ "kalemler": [
+  {
+   "id": "İÇ-A1",
+   "ne": "CODEX tam katalog: 15 → **41 silüet**; sahip olunmayan mevcut UNFORGED biçimiyle. **Ve kapı açılır** — `codexSection` bugün `itemList`'in `else` dalının içinde ⇒ sıfır item'lı oyuncu CODEX'i hiç görmez",
+   "kanalHam": "**② ödül** — nesne LFA kademeli drop'undan ya da Terminal pazarından gelir",
+   "nereye": "seed: yok (kaynak `ItemIcon#localAsset` 41 case + `RelicLore#lines` 41 anahtar) · yüzey: `Inventory.swift#codexSection`/`#codexRow` · AN: **ilk envanter açılışı, sıfır item'la bile** · F1",
+   "kaynakImg": "IMG_3256 · IMG_3258 · IMG_3260 (kozmetik koleksiyon: sahip olunmayan da tam görselle sergilenir)",
+   "ilke": "§9-3 kilidi göster",
+   "efor": "**1 dosya · 0 yeni varlık**",
+   "kanal": "ödül",
+   "satilan": false,
+   "karma": false
+  },
+  {
+   "id": "İÇ-A2",
+   "ne": "CODEX satırında **ustalık toplamı**: sahiplik `3/5` yanına yaldız sayacı",
+   "kanalHam": "**③ zincir** — yaldız takılıyken **25 zincir** ile kazanılır (`GILD_THRESHOLD`)",
+   "nereye": "veri: `UserItem.masteryCount`/`gildedAt` (DTO'da mevcut) · yüzey: `Inventory.swift#codexRow#setOwned` · AN: aynı an; 25. zincirde sayaç kımıldar · F1",
+   "kaynakImg": "IMG_3258/3260 (aynı varlık ikinci eksende)",
+   "ilke": "§9-12 (daraltılmış)",
+   "efor": "**1 dosya · 0 yeni alan**",
+   "kanal": "zincir",
+   "satilan": false,
+   "karma": false
+  },
+  {
+   "id": "İÇ-A3",
+   "ne": "3 kalıcı boş sıralama hattını **kapat** (bağlanamaz oldukları için)",
+   "kanalHam": "**⑤ sıralama** — kalan 3 hat gerçek ölçümle kazanılır (lfa · market · streak)",
+   "nereye": "sunucu: `leaderboard.service.ts` üç `case` silinir · yüzey: `LeaderBoardFilterModel.swift#LBModule` · AN: tahta ilk açılışında — 6 seçenek 3'e iner · F1",
+   "kaynakImg": "IMG_3392 (7 hattın 7'si gerçek; boş hat yok)",
+   "ilke": "§9-11 + karanlık vaat yasağı",
+   "efor": "**2 dosya · 3 anahtar SİLİNİR**",
+   "kanal": "sıralama",
+   "satilan": false,
+   "karma": false
+  },
+  {
+   "id": "İÇ-A4",
+   "ne": "**Kendi satırın sabit** — listede yoksa bile, zirveyle farkı sayıyla",
+   "kanalHam": "**⑤ sıralama**",
+   "nereye": "PORT: `SignalLeaderboardSheet.swift#userRankFooter` → `LeaderBoard.swift` · uçlar hazır: `statistics.route.ts GET /:userId/:title` + `mission.route.ts GET /leaderboard/streak` · AN: tahta her açılışında · F2",
+   "kaynakImg": "IMG_3393–3399 (yedi tablonun yedisinde kendi satır sabit)",
+   "ilke": "§9-11",
+   "efor": "**1 dosya · 0 yeni uç**",
+   "kanal": "sıralama",
+   "satilan": false,
+   "karma": false
+  },
+  {
+   "id": "İÇ-A5",
+   "ne": "Quest satırı **ışınlanma tuşu**: `QuestDefinition`'a `route` alanı + satır-içi Go",
+   "kanalHam": "**⑥ quest**",
+   "nereye": "sunucu: `schema.prisma#QuestDefinition.route` + `scripts/seed-quests.ts#QUESTS` · yüzey: `QuestStripView.swift#questRow` → `MainFlowRouter` (`pushLFAPlay`·`pushTrade`·`pushTerminalCaravan` hazır) · AN: Activity'ye her girişte, 6 satırın 6'sında · F2",
+   "kaynakImg": "IMG_3265 (`Go`\\",
+   "ilke": "`Claim` ikilisi, 5 görev ekranının 5'inde)",
+   "efor": "§9-5 | **3 dosya · 1 migration · 6 eşleme**",
+   "kanal": "quest",
+   "satilan": false,
+   "karma": false
+  },
+  {
+   "id": "İÇ-A6",
+   "ne": "Günlük meydan okumanın **7 günlük rayı** — bugünün modifier'ı değil haftanın tamamı",
+   "kanalHam": "**③ zincir** — her modifier'ın hedefi `targetScore` = **zincir sayısı** (50·60·80·70·90·100·50)",
+   "nereye": "sunucu: `daily-challenge.config.ts#DAILY_CHALLENGE_MODIFIERS` → `upcoming` alanı `TodayChallengeResponse`'a · yüzey: `DailyChallengeView.swift` · AN: meydan okuma ekranı açıldığında — *\"her Pazartesi Deep Water\"* · F2 · **⚠ ÖN KOŞUL İÇ-B4**",
+   "kaynakImg": "IMG_3268 (Check-In Plan haftalık ray) · IMG_3464 (Path of Trials 3 kademe önden görünür)",
+   "ilke": "§9-3 + §9-1",
+   "efor": "**2 dosya · 0 yeni modifier**",
+   "kanal": "zincir",
+   "satilan": false,
+   "karma": false
+  },
+  {
+   "id": "İÇ-A7",
+   "ne": "Live Events **rafı raf gibi**: STARTING SOON / RECENT başlıkları boşken de bassın; **tarih ve ödül vaat edilmeden**",
+   "kanalHam": "**⑨ etkinlik** — sıra `rewardConfigJson`'daki tam görünür rank tablosuyla kazanılır",
+   "nereye": "yüzey: `LiveEventCalendarView.swift#content(_:)#section(...)` · sunucu değişikliği yok · AN: Live Events her açılışında · F2",
+   "kaynakImg": "IMG_3385 (Glory Prize BOŞ DURUM: spot ışıklı kaide + *\"has not obtained any yet\"*) · IMG_3324/3327",
+   "ilke": "İ1 kapanış notu",
+   "efor": "**1 dosya · 0 sunucu**",
+   "kanal": "etkinlik",
+   "satilan": false,
+   "karma": false
+  },
+  {
+   "id": "İÇ-A8",
+   "ne": "**Combo Merdiveni sicili**: 10 basamağın hangisine ulaşıldığı işaretlensin (`lfaPeakCombo` → `ComboTier.forCombo(peak)`); merdiven kişisel tarihe dönüşsün",
+   "kanalHam": "**① LFA combo** — basamak yalnız dokunuşla tırmanılır; hiçbir item/abonelik oynatmaz",
+   "nereye": "yüzey: `LFATutorialView.swift#comboLadderSection` (10 satır zaten enum'dan türüyor) · veri: `lfaPeakCombo` (tek yazar `LFAOmegatsuResultHost`, chain-complete flush) · AN: LFA el kitabı her açılışında · F1 · **⚠ MEKANİK DOKUNUŞ YOK — salt gösterim**",
+   "kaynakImg": "IMG_3456 (Master Trial: solda 1→6 kademe merdiveni, ulaşılan işaretli) · IMG_3441 (rütbe kartı)",
+   "ilke": "§9-3 kilidi göster",
+   "efor": "**1 dosya · 0 yeni varlık · 0 mekanik**",
+   "kanal": "LFA combo",
+   "satilan": false,
+   "karma": false
+  },
+  {
+   "id": "İÇ-A9",
+   "ne": "**Streak rozet merdiveni**: 7 rozetin **7'si**, her birinin gün eşiği ve kanonik kilometre taşları `[7, 30, 90, 365, 730, 1280]` yazılı",
+   "kanalHam": "**④ streak** — kesintisiz gün sayısıyla kazanılır; satın alınamaz",
+   "nereye": "yüzey: `StreakHubView.swift` (yeni bölüm; `chainsAndBonusRow` komşusu) · kaynak: `StreakBadge.swift#StreakTier` + `milestones` + diskteki 7 imageset · AN: Streak sayfası her açılışında · F1",
+   "kaynakImg": "IMG_3366 (Comeback Grant Level cetveli: tüm kademeler görünür) · IMG_3268",
+   "ilke": "§9-3 + §9-4 (basamak boş kalmaz)",
+   "efor": "**1 dosya · 0 yeni asset · 12 anahtar (6×2 dil)**",
+   "kanal": "streak",
+   "satilan": false,
+   "karma": false
+  },
+  {
+   "id": "İÇ-A10",
+   "ne": "**VIP kademe vitrini**: 5 kademenin **5'i** çerçevesiyle + eşiğiyle; bugün yalnız *current* + *next* görünüyor. **Ve dürüst cümle**: puanın nasıl biriktiği yazılır",
+   "kanalHam": "**⑧ VIP** — 💰 **SATILAN** (ölçüldü: `accrueVipPoints` tek çağıranı `purchase.service.ts`)",
+   "nereye": "yüzey: `VIPStatusView.swift#ladderBar` → tam merdiven · kaynak: `VipTierConfig` 5 satır + `TierFrameView` motifleri · AN: VIP sayfası her açılışında · F1",
+   "kaynakImg": "IMG_3280–3285 (Fighting VIP: Lv.1→12 kademe kartları, hepsi önden gezilebilir)",
+   "ilke": "§9-3 + §9-7 (öncesi→sonrası)",
+   "efor": "**1 dosya · 0 yeni asset · 10 anahtar (5×2 dil)**",
+   "kanal": "VIP",
+   "satilan": true,
+   "karma": false
+  },
+  {
+   "id": "İÇ-B1",
+   "ne": "**41 relic lore cümlesinin TR ikizi** + cümlelerin lokalizasyon sistemine alınması",
+   "kanalHam": "**② ödül** — nesnenin kimliği iki dilde",
+   "nereye": "kaynak: `RelicLore.swift#lines` (bugün 41 satır **sabit kodlanmış İngilizce**; `AppLocale`/`LocalizedStringKey` 0 isabet) → `Localization/{en,tr}.lproj` · yüzey: `BuyItemSheet` · `ItemStageView` · `PurchaseScreen` (+ İÇ-A1 sonrası codex) · AN: bir relic'e ilk dokunuşta · **F1 — İÇ-A1 ile aynı sevkiyat**",
+   "kaynakImg": "IMG_3318 (Fighting Soul: nesnenin kendi detay/stat kartı)",
+   "ilke": "EN+TR lock-step yasası",
+   "efor": "**82 anahtar (41×2) · 1 dosya boşalır**",
+   "kanal": "ödül",
+   "satilan": false,
+   "karma": false
+  },
+  {
+   "id": "İÇ-B2",
+   "ne": "**26 görünmez item için EDİNME CÜMLESİ** (EN+TR) — ve cümle **kanalı adlandırır**: *\"LFA kademeli drop\"* / *\"Terminal Caravan\"*",
+   "kanalHam": "**② ödül** (yasanın metin taşıyıcısı)",
+   "nereye": "yüzey: `Inventory.swift#codexRow` silüet satırı · AN: sahip olunmayan bir nesneye bakıldığında · F1 · ⚠ **oran YAZILMAZ** — drop düzgün rastgele ve havuz büyüklüğü değişken; uydurma oran yasağı",
+   "kaynakImg": "IMG_3267 (kilit koşulu ölçülebilir yazılı) · IMG_3381",
+   "ilke": "§9-3 *koşulu yaz*",
+   "efor": "**52 anahtar (26×2)**",
+   "kanal": "ödül",
+   "satilan": false,
+   "karma": false
+  },
+  {
+   "id": "İÇ-B3",
+   "ne": "**Sezon 2 ödül rayı içerik planı** — hangi kod, hangi kademe, hangi şerit",
+   "kanalHam": "**⑦ Highway Pass** — HXP ile kazanılır · 💰 **KARMA** (FREE sütun ücretsiz; PREMIUM şerit `season_2__premium_pass` $4.99)",
+   "nereye": "seed: **yeni** `scripts/enrich-season2-milestones.ts` (emsal `enrich-season1-milestones.ts`) → `SeasonRewardTier.itemsJson` · yüzey: `HighwayPassView#tollMarker`/`#nodeState` · AN: sezon rayı her açılışında, **t1–t17 aralığında** · F2",
+   "kaynakImg": "IMG_3269 (Royal Grant: 3 sütunun 1'i her kademede açık) · IMG_3278",
+   "ilke": "§9-4 (adres düzeltildi)",
+   "efor": "**1 yeni script · ≤17 kademe · 0 yeni item kodu**",
+   "kanal": "Highway Pass",
+   "satilan": false,
+   "karma": true
+  },
+  {
+   "id": "İÇ-B4",
+   "ne": "**Daily Challenge metninin gerçeğe çekilmesi** (EN+TR)",
+   "kanalHam": "**③ zincir**",
+   "nereye": "anahtarlar: `daily.ch.subtitle` (*\"a different rule transforms LFA\"* — config'in kendi ölçümü hiçbir kuralın LFA'yı dönüştürmediğini söylüyor) · `daily.ch.rule3` (*\"bonus drop multiplier\"* — ödül `depositFunds(pool:'ACTIVITY')` ile P1X yatırma, drop çarpanı değil) · `daily.ch.rule4` (*\"rolls in\"* şans imâsı, oysa `dayKey % 7` sabit döngü) + `DailyChallengeActivityCard` hardcoded EN fallback · **F0 — İÇ-A6'nın ön koşulu**",
+   "kaynakImg": "IMG_3456 (modifier'ın gerçek etkisi ekranda yazılı)",
+   "ilke": "Authenticity yasa-4: yerine getirilmeyen söz",
+   "efor": "**8 anahtar (4×2) · 1 fallback**",
+   "kanal": "zincir",
+   "satilan": false,
+   "karma": false
+  },
+  {
+   "id": "İÇ-B5",
+   "ne": "**HXP kazanım tablosu sunucudan gelsin** — bugün `HighwayPassView#hxpSources` 5 satırı **sabit kodlu** (100/1 · 20/50 · 30/30 · 40/25 · 25/10) ve sunucudaki `XP_CONFIG` ile **birebir aynı**; kaynak İKİ",
+   "kanalHam": "**⑦ Highway Pass**",
+   "nereye": "sunucu: `season.service.ts#XP_CONFIG` sezon yanıtına eklenir · yüzey: `HighwayPassView.swift#hxpSources` sabit dizi silinir · AN: Highway Pass her açılışında · F2 · ⚠ **bugün yalan DEĞİL** — bu bir **drift kapısıdır**, uydurma sayı doğmadan kapatılır",
+   "kaynakImg": "IMG_3249 (dakika-başı oran ekranda basılı, tek kaynak)",
+   "ilke": "§9-6'dan hayatta kalan: **oran gösterilir, ölçülen oran**",
+   "efor": "**2 dosya · 5 satır tek kaynağa iner**",
+   "kanal": "Highway Pass",
+   "satilan": false,
+   "karma": false
+  },
+  {
+   "id": "İÇ-B6",
+   "ne": "**\"Chain\" çift-yazım kapısı + oyun-içi tanım.** Ölçüldü: kelime **üç ayrı anlamda** yaşıyor — mekanik (Omegatsu zinciri), **item kodu `TETSU_CHAIN`**, ve pazarlama dili (*\"tap-chain dōjō\"*, `site.route.ts` + `landing.route.ts`). `glossary_lfa.md`'ye zincir maddesi + oyunda tek cümlelik tanım",
+   "kanalHam": "**③ zincir**",
+   "nereye": "sözlük: `glossary_lfa.md` · yüzey: `StreakHubView#chainsAndBonusRow` metric tile ipucu · AN: Streak sayfasında ilk zincir sayıldığında · F1",
+   "kaynakImg": "IMG_3392 (yedi hattın her birinin adı tek anlamlı)",
+   "ilke": "Mühür/ad disiplini — emsal: `seed-vip-tiers.ts` *\"'Quantum' LFA özelliğinin adı — çift-yazım yasak\"*",
+   "efor": "**1 sözlük maddesi · 2 anahtar · 1 kapı kuralı**",
+   "kanal": "zincir",
+   "satilan": false,
+   "karma": false
+  }
+ ],
+ "satisTablosu": [
+  {
+   "id": "**İÇ-A10**",
+   "kanal": "⑧ VIP",
+   "tema": "**TAM SATILAN** — VIP puanı yalnız `purchase.service.ts` üzerinden birikir",
+   "ucretsizKarsiligi": "EVET — İÇ-A9 (streak rozeti) aynı \"kademe vitrini\" hissini ücretsiz kanalda verir"
+  },
+  {
+   "id": "**İÇ-B3**",
+   "kanal": "⑦ Highway Pass",
+   "tema": "**KARMA** — FREE sütun ücretsiz, PREMIUM şerit $4.99",
+   "ucretsizKarsiligi": "EVET — planın kendi korkuluğu: nesneler **oyuncunun fiilen ulaştığı t1–t17 aralığına** konur, FREE sütunda boş basamak bırakılmaz"
+  }
+ ]
+}

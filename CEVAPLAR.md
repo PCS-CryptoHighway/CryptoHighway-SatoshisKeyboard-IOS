@@ -3,6 +3,98 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · TAM LİSTE + "hepsini aynı yere koysam çöker mi?"
+
+Tam liste **`HARITA.md`**e yazıldı (depo kökünde, tek sayfa, her satır sayılmış).
+Özeti:
+
+### Toplam — beş adres
+
+| # | yer | dosya | boy | ne taşıyor |
+|---|---|---|---|---|
+| ① | `~/.claude/` | 371 731 | 32 GB | anayasa · planlar · **934 hüküm** · 134 hafıza notu · 3917 konuşma kaydı · 40 yetenek |
+| ② | `CryptoHighwayIOS/` | 6 282 | 1,0 GB | **oyun** · 331 nöbet · 447 karne · 112 içerik paketi |
+| ③ | `…/kusak-0/` | 11 484 | 17 GB | **sunucu** · 14 733 satırlık DURUM · 549 test |
+| ④ | `CryptoHighwayIOS-gorsel/` | 1 577 | 74 MB | 🔴 ÖLÜ — 31 Ağustos'tan beri |
+| ⑤ | `CryptoHighwayRaporlari/` | 46 | 24 MB | 🔴 ÖLÜ — bilgisi arşivlendi |
+
+①'in 28 GB'ı `jobs/` yani **geçici iş dosyası** — bilgi taşımaz, atılabilir.
+Gerçek bilgi ①'de 26 MB plan + 1 MB hafıza.
+
+### En kalabalık iki grup — içindekiler
+
+**Hafıza (134 not):** 63'ü senin bana verdiğin **kurallar/düzeltmeler** ·
+57'si yürüyen iş ve inmiş sistemler · 7'si sen kimsin/ne istiyorsun ·
+6'sı kanonik isimler.
+
+**Planlar (140 dosya):** 934 hüküm · 10 324 satırlık onaylı ana plan ·
+3 732 satırlık canlı günlük · 10 801 satırlık iş günlüğü · 68 faz belgesi ·
+30 görsel referans.
+
+---
+
+### "Hepsini aynı klasöre koyabilir miyim? Proje çöker mi?"
+
+**Tamamını taşımak: HAYIR, çöker.** Tahmin değil, saydım:
+
+    ~/.claude/plans taşınırsa   →  35 araç + 24 hafıza notu KIRILIR
+    ~/.claude/projects taşınırsa →  hafızam ve tüm kayıt GİDER
+                                    (klasör adı yoldan türetiliyor)
+    iki depo birleştirilirse     →  47 + 147 + 76 yazılı yol kırılır
+                                    (1803 ↔ 1671 kayıt, iki ayrı uzak sunucu)
+
+**Ama senin istediğin şey aslında "tek bakılacak yer" — ve o yapılabildi.
+Bugün yaptım, dördü de bitti:**
+
+1. **`HARITA.md`** — her şey tek sayfada, hangi klasörde ne var.
+2. **`Yedek/plans-aynasi/`** — 140 dosya, **934 hüküm** artık depoda ve
+   GitHub'a gidiyor.
+3. **`Yedek/hafiza-aynasi/`** — 134 hafıza notu da depoda.
+4. **`Arsiv/2026-08-yetim-defterler/`** — ölü klasörlerin bilgisi içeride.
+
+Tazeleme tek komut: `bash scripts/plan-aynala.sh`
+
+⚠ **Ayna KAYNAK DEĞİLDİR.** Kaynak hâlâ `~/.claude/`; aynadaki dosyalar elle
+düzenlenirse bir sonraki tazeleme onları ezer. Senin kendi kuralın: *"kopya
+bir gün ayrışır"* — o yüzden ayna **tek yönlü** ve her koşuda tamamen
+yenileniyor. Betiğin içinde vakum kapısı var: boş kopyalama ya da eksik
+hüküm sayısı kırmızı döner, çünkü *"yedek aldım"* demek yedeğin gerçekten
+dolu olduğu anlamına gelmez.
+
+**Sonuç:** diskin başına bir şey gelse GitHub'da duracak olan — oyunun kodu,
+sunucunun kodu, 934 hüküm, 134 hafıza notu, tüm planlar, 43 kurucu hüküm ve
+kanıt kareleri. Kaybolacak tek şey konuşma kayıtları; onların özeti zaten
+hafızada ve defterlerde.
+
+## 2026-09-15 · TELEFONA KURULUM — engel kodda değil, Apple'ın sunucusunda
+
+Telefon tespiti **düzeldi** (senin sorun bunu buldurdu: telefon baştan beri
+bağlıydı, benim betiğim yanlış adı arıyordu). Ama yeni bir engel çıktı ve bu
+tamamen Xcode 27 güncellemesinden:
+
+**Xcode 27, oyunun bir görsel efektini derleyen aleti (Metal) artık kutudan
+çıkarmıyor — ayrıca indirtiyor.** O efekt canlı: odak odasının nefes alan cam
+zemini. Silmek görüntüyü değiştirir, o yüzden silmiyorum.
+
+İndirmeyi dört kez denedim:
+
+    1. denemede  838 MB indi ✅  ama KURULUM düştü
+    2. ve 3.te   Apple'ın kataloğu cevap vermedi
+    4. (şu an)   geri çekilmeli 8 deneme koşuyor, arkada
+
+**Burada kendime bir tuzak kuruldu ve fark ettim:** indirme "başarılı" (çıkış
+kodu 0) dedi, alet dosyası da yerinde göründü. Üç yeşil işaret. Ama o dosya
+gerçek gölgelendiriciyle çağrıldığında *"ben yokum"* dedi — 107 KB'lık boş bir
+kabukmuş. Gerçek hata 838 MB'lık ilerleme yazısının en sonuna gömülmüştü.
+Eğer "dosya var" deyip geçseydim, build'in neden düştüğünü **bir kez daha**
+yanlış teşhis edecektim. Bu, aynı dersin 18. kez karşıma çıkışı: **bir aletin
+VAR OLMASI çalıştığı anlamına gelmez.** Artık ölçüm "dosya var mı" değil
+"gerçek gölgelendiriciyi derledi mi".
+
+**Sende bir iş yok.** Apple'ın sunucusu açıldığı an kurulur, telefona iner ve
+biriken 5 commit gider. Olmazsa tek alternatif Xcode'u açıp
+Settings → Components'ten indirmek — o da gerekirse söylerim.
+
 ## 2026-09-15 · HER ŞEY NEREDE? — saydım, haritasını çıkardım
 
 **Sorun:** *"tüm planlarım, artifactlerim, memoryler, motorlar, talepler,
