@@ -5,6 +5,15 @@
 > **DOKUNULMAZLAR**. Yeni tura girmeden önce okunur. Sunucu hattının defteri
 > `CryptoH1/CryptoHighwayServer/HUKUM-DEFTERI.md` (T1-T11) — oradaki hükümler burada da
 > geçerlidir; kopyalanmaz, atıf yapılır (kopya bir gün ayrışır).
+>
+> 🔴 **KURULUŞ TURLARI BURADA DEĞİL** (2026-09-15 ölçümü · hüküm 21.246).
+> Tur **K1…K37**, **YASAKLAR** ve **DOKUNULMAZLAR** listelerinin ilk hâli —
+> 43 başlık — bu dosyada YOK. Yeri:
+> `Arsiv/2026-08-yetim-defterler/gorsel/HUKUM-DEFTERI.md` (480 satır).
+> O dosya 2026-08-31'den 2026-09-15'e kadar **hiçbir deponun içinde değildi**;
+> tek diskte tek kopyaydı. Şimdi sürümde. **Birleştirilmedi** — birleştirme
+> Reader'ın cümlelerinin SIRASINI değiştirebilir; karar onundur
+> (bkz. arşivdeki `OKU-BENI.md`, A/B seçeneği).
 
 ## Hükümler (yeni üstte)
 

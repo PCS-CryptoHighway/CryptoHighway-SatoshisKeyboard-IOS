@@ -3,6 +3,105 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · HER ŞEY NEREDE? — saydım, haritasını çıkardım
+
+**Sorun:** *"tüm planlarım, artifactlerim, memoryler, motorlar, talepler,
+istekler, talimatlar, kurallar … hepsi aynı klasörde mi? ilk günden bu güne
+dağınık mı?"*
+
+**Kısa cevap: DAĞINIK DEĞİL — beş adreste ama yapısı tutarlı.
+Asıl sorun düzen değildi, KORUMASIZLIKTI. Üç delik buldum, ikisini kapattım.**
+
+---
+
+### Harita — beş adres, her birinin işi belli
+
+    ① ~/.claude/                    SEN + BEN (proje üstü)
+         CLAUDE.md                  anayasa — her oturumda otomatik açılır
+         plans/       313 dosya     PLAN.md · 931 HÜKÜM · fazlar · karneler
+         projects/   8512 dosya     hafıza + bütün konuşma kayıtları
+         skills/       40 dosya     yetenekler
+
+    ② ~/Documents/CryptoHighwayIOS/            OYUN (iOS)
+         DURUM.md 489 · CEVAPLAR.md 1300 · HUKUM-DEFTERI.md · THE_NEW_READER.md
+         ContentPacks 112 · Doctrine 25 · karne 447 · tools/numbers 3303
+
+    ③ …/CryptoHighwayServer/…/kusak-0/         SUNUCU
+         DURUM.md 14733 · CEVAPLAR.md 11555 · HUKUM-DEFTERI.md 711 · Reader 1943
+
+    ④ ~/Documents/CryptoHighwayIOS-gorsel/     🔴 ÖLÜ (31 Ağustos'tan beri)
+    ⑤ ~/Documents/CryptoHighwayRaporlari/      🔴 ÖLÜ (30 Ağustos'tan beri)
+
+②③④⑤'in hepsinde **aynı dört dosya** var: DURUM · CEVAPLAR · HÜKÜM DEFTERİ ·
+READER. Yani bir şablon var ve tutarlı işliyor. Dağınıklık yok.
+
+---
+
+### 🔴 Delik 1 — 931 hükmün tek kopyası vardı, hiçbir yere kaydedilmiyordu
+
+`~/.claude/plans` aslında kayıt tutan bir klasör. Ama **son kaydı 27
+Ağustos**'tu ve 27 dosya hiç içeri girmemişti. Aralarında:
+
+    defter-hukumleri.jsonl   931 HÜKÜM   ← her turda yazdığım defter
+    PLAN.md                  canlı plan
+    is-defteri.jsonl         iş günlüğü
+    fazlar/                  68 dosya
+
+**Sebebi aptalca ve tam da bu yüzden tehlikeli:** o klasörde "bu kaydı kim
+yazıyor" bilgisi tanımlı değildi, kayıt sessizce düşüyordu. Hata vermiyordu —
+sadece olmuyordu. 19 gün boyunca.
+
+**Kapattım.** Kimliği yazdım, 27 dosyayı içeri aldım. Artık 140 dosya kayıtlı.
+
+### 🔴 Delik 2 — 43 KURUCU HÜKMÜN tek kopyası ölü bir klasördeydi
+
+`CryptoHighwayIOS-gorsel/` klasörü bir kayıt sistemi bile değildi. İçindeki
+hüküm defteri **480 satır**; canlı olan **112 satır**. Aradaki fark:
+
+    Tur K1 … K37          ilk 37 hüküm turun tamamı
+    YASAKLAR              bir daha yapılmayacaklar listesi
+    DOKUNULMAZLAR         beğenilen, bozulamayacaklar listesi
+    Yedi hüküm turu       "VAY BE" turu · "STARING AT YOU" vizyonu · idrak testi
+
+Yanında **kanıt kareleri**: K18c buz kırılması · K19 şok çizgileri ·
+K22 vuruş anatomisi · K28 faz2/faz3 · K32 ritüel sigil · K38 yuvadan çıkan göz.
+Hükümlerin dayandığı görüntüler.
+
+Bunların hepsi **tek diskte, tek kopya, hiçbir yedeği olmadan** duruyordu.
+Disk giderse senin ilk 37 hükmün de giderdi.
+
+**Kapattım.** `CryptoHighwayIOS/Arsiv/2026-08-yetim-defterler/` altına aldım
+(52 dosya — sadece bilgi ve kanıt; kod kopyalanmadı, o zaten canlıda ve daha
+yeni). Canlı hüküm defterinin tepesine de "kurucu turlar şurada" işareti koydum.
+**Kaynak klasörleri silmedim** — kendi hükmün: *"Ölü ekranları dirilt. Silmek
+şuan yasak."*
+
+### 🔴 Delik 3 — HÂLÂ AÇIK: plans klasörünün dış yedeği yok
+
+Oyunun iki deposu GitHub'a gidiyor, yani başka bir makinede de duruyor.
+**`~/.claude/plans` gitmiyor.** Bugün yaptığım kayıt seni yanlışlıkla silmeye
+karşı korur; **disk arızasına karşı korumaz.** 931 hüküm hâlâ tek makinede.
+
+Bunu ben tek başıma kapatamam — bir yer açman lazım (GitHub'da özel bir depo
+yeter, 44 MB). Onu açtığın an bağlar ve oraya yollarım.
+
+---
+
+### Bir düzeltme de bende
+
+Hafızamda *"plans klasörü kayıt tutmuyor"* yazıyordu. **Yanlıştı** — tutuyordu,
+ama 19 gündür düşüyordu. Yanlış olan not düzeltildi.
+
+### Karar sende (acelesi yok)
+
+43 kurucu hüküm arşivde duruyor, **canlı deftere birleştirmedim.** Çünkü
+birleştirmek senin cümlelerinin SIRASINI değiştirir ve "parafraz yasak"
+kuralının yanında "sıra da bozulmaz" diye bir şey yazmamıştık.
+
+- **A)** Canlı defterin başına "KURULUŞ TURLARI" diye aynen eklensin
+- **B)** Arşivde kalsın, canlıda sadece işaret dursun *(bugün bu yapıldı)*
+
+
 ## 2026-09-15 · 🔴 SENDE TEK SATIRLIK BİR İŞ VAR (push kapalı)
 
 Perf cevabını yazdım ama **gönderemedim** — kapı durdurdu ve **haklı**.

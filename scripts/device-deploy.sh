@@ -93,14 +93,39 @@ echo "== 1/4 cihaz erişilebilir mi =="
 #     onu yakalıyor ve logluyor). Bilinmeyen kelimede durmak, ölçemediğim bir
 #     şey için tüm işi bloklamaktır.
 # ─────────────────────────────────────────────────────────────────────────────
-DEV_LINE=$(xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | head -1)
-if [ -z "$DEV_LINE" ]; then
-  echo "🔴 Cihaz LİSTEDE YOK (UDID $DEVICE)."
-  echo "   Telefonu uyandır, kilidini aç, kabloyu tak ya da Mac ile aynı ağda olduğunu doğrula."
+# ─────────────────────────────────────────────────────────────────────────────
+# 🔴 METİN TABLOSU YALNIZ BİR ADI BASIYOR (2026-09-15 · hüküm 21.245)
+#    Eski hâl `$DEVICE`i `devicectl list devices`ın METİN tablosunda arıyordu.
+#    O tablo `identifier`ı DEĞİL `udid`i basar ve bu cihazın ikisi FARKLI:
+#        identifier A94F063D-2320-510B-99EB-8BA6FC6898E2   ← betiğin tuttuğu
+#        udid       00008150-00180C8C34F8401C              ← tablonun bastığı
+#    ⇒ Telefon BAĞLIYKEN "Cihaz LİSTEDE YOK" dedi ve deploy hiç koşmadı.
+#    Tespit artık ALANDAN okunur; `identifier` VEYA `udid` eşleşmesi kabul
+#    edilir ve durum `tunnelState`ten gelir (awk ile kolon saymak, tablonun
+#    düzenine bağımlı İKİNCİ BİR SÖZLÜKTÜR).
+# ─────────────────────────────────────────────────────────────────────────────
+DEV_JSON="$(mktemp -t chw-dev)"
+xcrun devicectl list devices --json-output "$DEV_JSON" >/dev/null 2>&1
+STATE=$(DEV_JSON="$DEV_JSON" DEVICE="$DEVICE" python3 -c '
+import json, os, sys
+try:
+    d = json.load(open(os.environ["DEV_JSON"]))
+except Exception:
+    sys.exit(0)
+hedef = os.environ["DEVICE"]
+for c in d.get("result", {}).get("devices", []):
+    h = c.get("hardwareProperties", {})
+    if hedef in (c.get("identifier"), h.get("udid")):
+        print(c.get("connectionProperties", {}).get("tunnelState", "bilinmiyor"))
+        break
+')
+rm -f "$DEV_JSON"
+if [ -z "$STATE" ]; then
+  echo "🔴 Cihaz LİSTEDE YOK (identifier/udid: $DEVICE)."
+  echo "   Telefonu uyandır, kilidini aç ya da Mac ile aynı ağda olduğunu doğrula."
+  echo "   ⚠ Kurulum KABLOSUZ çalışır; kablo şart değildir."
   exit 1
 fi
-# State alanı: satırın sonundaki "iPhone Air (iPhone18,4)" modelinden ÖNCEKİ alan.
-STATE=$(echo "$DEV_LINE" | awk '{print $4}')
 case "$STATE" in
   unavailable)
     echo "🔴 Cihaz erişilebilir DEĞİL (state: unavailable)."
