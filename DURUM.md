@@ -159,6 +159,17 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   alarak sunucu şablon dosyasını okur); mutasyon 3 kırmızı + 2 kontrol, sınav
   İKİ depoya yazıp geri alıyor — koşum sonrası ikisi de temiz.
 
+- **🔴 YÖN DÜZELTMESİ — VIP KANONU HİÇ ÇAĞIRMIYOR** (indeks 21.230). Kabuk
+  benimseme sıralamasında `VIPStatusView`: 12 kap, kanonik kabuk SIFIR. Reader'ın
+  referans sayfası, çektiğim kanonu kullanmıyor. VIP'in kendi dili ölçüldü:
+  kenarın 5/5'i KARTIN KENDİ AKSANI, 2/5'i DURUM taşıyor; dolgunun 3/6'sı yine
+  kartın aksanı. Kanon ise herkese aynı nötr dolgu + SABİT turkuaz kenar veriyor.
+  ⇒ VIP'te kenar KARTIN, kanonda MARKANIN. Yetenek kanonda VAR (`accent:`) ama
+  69 çağrının 7'si kullanıyor.
+  ⚠ KOD DEĞİŞTİRİLMEDİ ve "19 çağrı" listem ÇÜRÜTÜLDÜ: araç dosya-kapsamlı, iki
+  nokta kontrolü yanlış çıktı. Kapsam-duyarlı okuma ayrı tur ister; olmayan
+  kimliği karta takmak kimliği anlamsızlaştırırdı.
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

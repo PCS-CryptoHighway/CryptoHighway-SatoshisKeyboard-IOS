@@ -3,6 +3,50 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · 🔴 VIP'i ölçtüm — ve kanonu HİÇ kullanmıyormuş
+
+Kap işini ekran ekran yürütürken sıralamayı çıkardım ve bir satır beni
+durdurdu:
+
+**`VIPStatusView` — 12 kap, kanonik kabuk çağrısı SIFIR.**
+
+Senin *"tek görsel authenticity'si olan sayfa"* dediğin VIP, oyunun kart
+kanonunu **hiç çağırmıyor.** Yani iyi görünmesinin sebebi kanon değil. Ve ben
+bütün oyunu o kanona çekiyordum.
+
+### VIP'in kendi dilini ölçtüm
+
+    kenar:  5/5'i KARTIN KENDİ AKSANI          (marka rengi değil)
+            2/5'i DURUM taşıyor                 (kuşanılmışsa parlak, boşsa sönük)
+    dolgu:  3/6'sı yine kartın kendi aksanı     (hafif tint)
+
+Kanon ise herkese **aynı nötr dolgu + sabit turkuaz kenar** veriyor — ne
+kimlik ne durum.
+
+⇒ **VIP'te kabın kenarı KARTIN; kanonda MARKANIN.** "Anatomik nizam" dediğin
+şeyin bir parçası tam olarak bu: orada her kap kendisinin kim olduğunu ve
+şu an aktif olup olmadığını **kenarıyla söylüyor**.
+
+Yetenek kanonda **zaten var** (kabuk bir aksan parametresi alıyor) — ama 69
+çağrının yalnız **7'si** kullanıyor. Yine aynı desen: yetenek var, benimseme
+yok.
+
+### Ve kendi sayımı çürüttüm
+
+"Kimliği elinde olup kullanmayan 19 çağrı" diye bir liste çıkardım. **Sonra
+iki tanesini elle kontrol ettim ve liste çürüdü:** aletim *"bu dosyada bir
+kimlik geçiyor mu"* diye soruyor, *"bu çağrı anında kimlik elde mi"* diye
+değil. Biri bir alt sayfanın arka planındaki kelime yüzünden listeye girmiş,
+ötekinde kimlik hiç yok.
+
+**Bu yüzden hiçbir karta kimlik takmadım.** Olmayan bir kimliği karta takmak,
+kimliğin kendisini anlamsızlaştırırdı. Doğru okuma kapsam-duyarlı olmalı ve
+ayrı bir tur ister.
+
+Bu tur **kod değiştirmedi** — yönü düzeltti. Üç turdur ölçüm beni düzeltiyor
+ve her seferinde asıl kazanç o oluyor.
+
+
 ## 2026-09-15 · Bildirimlerin varış kapısı — aynı kusur üç kez olmuş, üçü de kazara bulunmuş
 
 Rota damarını kazmaya devam ettim ve bildirim yönlendiricisinin **kendi
