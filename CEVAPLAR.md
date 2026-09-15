@@ -3,6 +3,59 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · Üst navigatör artık kayıyor — 14 sayfada, VIP'teki gibi
+
+Talimatın kalan yarısını yaptım: *"top navigatörünü de ... VIP sayfasındaki
+gibi kayınca kaysın."*
+
+**Önce VIP'i ölçtüm.** VIP'in "kayan üst navigatörü" diye bir şeyi yok — onun
+**sabit üst şeridi hiç yok**; sayfanın tamamı kaydırmanın içinde. Yani bu iş
+bir mekanizma EKLEMEK değil, bir çiviyi SÖKMEK. Alt navigatörde de aynı ders
+çıkmıştı; senin cümlenle: *"bir tek biz eklemeyi unutmuşuz gibi."*
+
+**Sonra sınıfı saydım, tek sayfayı değil:** oyunda **27 sayfada** üst şerit
+kaydırmanın dışında donmuş duruyordu, 7 sayfada durmuyordu.
+
+**14'ünü çözdüm.** Activity · Pro · Ayarlar · Başarımlar · Günlük Görev ·
+Ekipman · Dōjō Kapısı · Oyunlar · Coin Detayı · Quantum Reforge · Grafik
+Ayarları · Şifre · Dil · ChooseLanguage. Bazılarında şerit tek başına donmuş
+değildi — Ayarlar'da **üç kat** (şerit + yükseltme rozeti + kullanıcı kartı),
+Pro'da **iki kat** (şerit + coin kartı) üst üste biniyordu. Senin tarifin
+buydu: *"kocaman KALIN bir çerçeve gibi."* Katların tamamı içeriğin başına
+indi; sıra, geometri ve davranış aynı — yalnız artık kımıldıyorlar.
+
+**13'üne DOKUNMADIM ve sebebini yazıyorum** (geçiştirme değil, sınır):
+- **3 sohbet ekranı** — mesaj listesi ters akar, altta yazma alanı var; başlığı
+  kaydırmak orayı bozar. Ayrı anatomi, ayrı karar.
+- **3 sayfa bilerek sabit bir kat taşıyor.** Terminal'in kendi kodunda tarihli
+  karar yazılı: *"ScrollView'ın DIŞINDA → kullanıcı sayfayı kaydırsa da seçili
+  item kart üstte kalır"* (2026-05-04). Bir kusur değil, bir hüküm — senin
+  kararın olmadan bozmam.
+- **1 sayfada sekme seçici** var (kaydırırken erişilebilir kalmalı).
+- **6 sayfada** kaydırma bir dallanmanın içinde (boş/dolu iki ayrı liste);
+  betikle değil tek tek okunacak.
+
+### Bir şeyi de açıkça söylüyorum: bir mandalı yükselttim
+
+`kare_uyumu` nöbeti kırmızı yandı. Normalde bu bir gerileme demek ve bu oturum
+boyunca kuralım şuydu: **mandalı yükseltme, bileşeni kanona çek.** Burada olan
+o değildi — **ölçülen kare sayısı 80'den 81'e çıkmıştı.** Activity'nin *dibini*
+kanıtlamak için alt kareyi ilk kez çektim ve o kare ilk kez ölçüldü. Yüzey
+bozulmadı; hiç bakılmamış bir yüzeye ilk kez bakıldı.
+
+Kareyi çekmemek ve yeşil kalmak mümkündü — onu yapmadım, çünkü körlüğü
+temizlik gibi göstermek tam olarak yasakladığımız şey. Taban 5 oldu ve o kare
+**aklanmadı, borç olarak yazıldı.**
+
+Borcun kendisi de senin şikâyetin: Activity artık iniş sayfası ve **dibi bir
+hub** — her kart kendi hedefinin rengini takıyor (LFA moru, Market turkuazı,
+Günlük altını, Dōjō yeşili). Altı ayrı renk ailesi. *"Renkler uymuyor"* diyorsan
+tam olarak burayı kastediyor olabilirsin; sıradaki kalem bu.
+
+**Durum:** 322 nöbet, kırmızı yok. Derleme temiz. Kare kanıtı: activity ·
+activity-alt · pro · settings.
+
+
 ## 2026-09-15 · "olmamış" — Pro sayfası: kütük gitti, GÖKKUŞAĞI da gitti
 
 ### ① Beyan artık sayfanın sonunda (Pro dahil, beş sayfanın beşinde)

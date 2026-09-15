@@ -95,20 +95,26 @@ extension Settings {
     private func settingsContent() -> some View {
         VStack(spacing: 0) {
 
-            HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
-            
-            if !upgradeBadgeDismissed {
-                UpgradeBadge(
-                    onUpgrade: { router.pushPurchase(tab: .subscriptions) },
-                    onClose: { withAnimation { upgradeBadgeDismissedVersion = appVersion } }
-                )
-                .padding(.top, normalizeHeight(20))
-            }
-            
-            UserCard(imageName: authVM.user?.avatarUrl ?? "human_1", name: authVM.user?.name ?? "—", username: authVM.user?.username ?? "—")
-            .padding(.top, normalizeHeight(16))
-
             ScrollView(showsIndicators: false) {
+                // 🔴 ÇOK KATLI ÇERÇEVE ÇÖZÜLDÜ — READER TALİMATI (2026-09-15):
+                //    *"top navigatörünü de ... VIP sayfasındaki gibi kayınca kaysın."*
+                //    Bu sayfada şerit TEK BAŞINA donmuş değildi: üstünde birkaç kat
+                //    daha vardı ve hepsi birlikte *"kocaman kalın bir çerçeve"*
+                //    yapıyordu. Katların TAMAMI içeriğin başına indi — sıra, geometri
+                //    ve davranış aynı; yalnız artık kımıldıyorlar (VIP'te olduğu gibi).
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+            
+                if !upgradeBadgeDismissed {
+                    UpgradeBadge(
+                        onUpgrade: { router.pushPurchase(tab: .subscriptions) },
+                        onClose: { withAnimation { upgradeBadgeDismissedVersion = appVersion } }
+                    )
+                    .padding(.top, normalizeHeight(20))
+                }
+            
+                UserCard(imageName: authVM.user?.avatarUrl ?? "human_1", name: authVM.user?.name ?? "—", username: authVM.user?.username ?? "—")
+                .padding(.top, normalizeHeight(16))
+
                 SettingsSectionTitle(title: "General", accent: worn != nil ? Color.brandCyan : nil)
 
                 SettingsSectionCard {

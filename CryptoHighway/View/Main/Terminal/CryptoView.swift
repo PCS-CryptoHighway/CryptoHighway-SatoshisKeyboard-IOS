@@ -127,30 +127,36 @@ struct CryptoView: View {
 
         VStack(spacing: 0) {
 
-            HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
-                .overlay(alignment: .trailing) {
-                    CoachmarkReplayButton(screen: .pro)
-                        .padding(.trailing, normalizeWidth(12))
-                }
-
-            /// Selected coin card — Terminal sayfasının `TerminalMerchantsCard`
-            /// ile birebir aynı geometri: `.padding(.top, 12)` +
-            /// `.padding(.horizontal, 16)`. Sonraki elemanla 1pt gap.
-            ProCoinCard(
-                symbol: selectedCoin,
-                price: marketVM.lastPrice,
-                dayChangePct: marketVM.dayChangePct,
-                action: {
-                    hapticFeedback()
-                    showCoinSelectSheet = true
-                }
-            )
-            .padding(.horizontal, normalizeWidth(16))
-            .padding(.top, normalizeHeight(12))
-            .coachmarkAnchor("pro.coin")
-
             ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
+                    // 🔴 ÇOK KATLI ÇERÇEVE ÇÖZÜLDÜ — READER TALİMATI (2026-09-15):
+                    //    *"top navigatörünü de ... VIP sayfasındaki gibi kayınca kaysın."*
+                    //    Bu sayfada şerit TEK BAŞINA donmuş değildi: üstünde birkaç kat
+                    //    daha vardı ve hepsi birlikte *"kocaman kalın bir çerçeve"*
+                    //    yapıyordu. Katların TAMAMI içeriğin başına indi — sıra, geometri
+                    //    ve davranış aynı; yalnız artık kımıldıyorlar (VIP'te olduğu gibi).
+                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+                        .overlay(alignment: .trailing) {
+                            CoachmarkReplayButton(screen: .pro)
+                                .padding(.trailing, normalizeWidth(12))
+                        }
+
+                    /// Selected coin card — Terminal sayfasının `TerminalMerchantsCard`
+                    /// ile birebir aynı geometri: `.padding(.top, 12)` +
+                    /// `.padding(.horizontal, 16)`. Sonraki elemanla 1pt gap.
+                    ProCoinCard(
+                        symbol: selectedCoin,
+                        price: marketVM.lastPrice,
+                        dayChangePct: marketVM.dayChangePct,
+                        action: {
+                            hapticFeedback()
+                            showCoinSelectSheet = true
+                        }
+                    )
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(12))
+                    .coachmarkAnchor("pro.coin")
+
                     LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
 
                         Color.clear.frame(height: 1).id("top")

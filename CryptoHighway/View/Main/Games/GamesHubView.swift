@@ -22,9 +22,16 @@ struct GamesHubView: View {
             DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             VStack(spacing: 0) {
-                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 ScrollView(showsIndicators: false) {
+                    // 🔴 ÜST ŞERİT ARTIK KAYIYOR — READER TALİMATI (2026-09-15):
+                    //    *"top navigatörünü de ... VIP sayfasındaki gibi kayınca kaysın."*
+                    //    VIP ölçüldü: onun SABİT üst şeridi YOK, gövdesinin tamamı
+                    //    `ScrollView`in içinde. Yani bu bir mekanizma EKLEMEK değil,
+                    //    sabit `VStack` çivisini KALDIRMAKTIR — alt navigatörde de aynı
+                    //    ders çıkmıştı: *"bir tek biz eklemeyi unutmuşuz gibi."*
+                    //    Şerit içeriğin İLK ÇOCUĞU: aynı görünür, artık kımıldıyor.
+                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
                     VStack(spacing: normalizeHeight(12)) {
                         // Vitrin girişi — modüllerin tek cümlelik felsefesi.
                         VStack(spacing: normalizeHeight(4)) {

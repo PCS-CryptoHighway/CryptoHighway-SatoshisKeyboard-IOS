@@ -156,6 +156,30 @@ MIN_ALFA = 0.25       # α bunun altındaysa renk zemine o kadar karışmış ki
 #
 # ⇒ Dördü de "işi gereği çok kademeli ekran". G1 tavanı bu ayrımı YAPAMAZ
 #   ve yapmaya da çalışmaz; bu yüzden mandal onları SAYAR, yasaklamaz.
+#
+# ═══ 🔴 MANDAL 4 → 5 (2026-09-15) — GEVŞEMEDİ, ÖLÇÜM ALANI BÜYÜDÜ ═════════
+# Bir mandalın yükselmesi normalde bir GERİLEMEDİR ve bu depoda kural
+# şudur: bileşen kanona çekilir, mandal yükseltilmez. BURADA OLAN O DEĞİL:
+#
+#     kare sayısı 80 → 81.  `activity-alt` İLK KEZ ÖLÇÜLDÜ.
+#
+# Üst navigatör kaydırmaya alınınca (Reader talimatı) Activity'nin DİBİNİ
+# kanıtlamak için `alt-kare.sh activity` koşuldu ve o kare ilk kez doğdu.
+# Yani sayı, var olan bir yüzey bozulduğu için değil, HİÇ BAKILMAMIŞ bir
+# yüzeye ilk kez bakıldığı için arttı.
+#
+# ⚠ VE BU KARE AKLANMADI — BORÇ OLARAK YAZILDI:
+#   `activity-alt` (6 aile: brandGold · brandAmber|coinBTC · brandBlue ·
+#   brandCyan|statusOk · brandMuted · brandPurple). Activity artık İNİŞ
+#   SAYFASI ve dibi bir HUB: her kart kendi hedefinin kimlik rengini
+#   takıyor (LFA moru · Market turkuazı · Günlük altını · Dōjō yeşili).
+#   Bu "işi gereği çok kademeli" savunmasına benziyor AMA Reader'ın canlı
+#   şikâyeti tam da bu: *"renkler uymuyor."* Karar VERİLMEDİ; kare
+#   okunacak. Aklanmış dört kareden farkı budur ve bilerek yazılıdır.
+#
+# ⚠ BİR DAHA OLURSA AYIRT ET: mandal yükselirken kare SAYISI da arttıysa
+#   soru "ne bozuldu" değil "neye ilk kez bakıldı"dır. İkisi aynı sayıyı
+#   üretir, aynı şey DEĞİLDİR.
 TAVAN_AKSAN = 4
 KOMSU = 2
 

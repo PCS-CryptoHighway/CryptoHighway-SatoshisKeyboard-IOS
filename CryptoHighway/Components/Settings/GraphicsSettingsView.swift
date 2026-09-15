@@ -60,12 +60,19 @@ struct GraphicsSettingsView: View {
             DoctrineAtmosphere(worn: worn)
 
             VStack(spacing: 0) {
-            // Denetim fix (MEDIUM) — kardeş push ekranları gibi HeaderView:
-            // .pageTitle(AppLocale.t("page.graphics")) artık görünür + geri affordance'ı var
-            // (önceden başlıksız/gerisiz ekranda kullanıcı sıkışabiliyordu).
-            HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
             ScrollView(showsIndicators: false) {
+                // 🔴 ÜST ŞERİT ARTIK KAYIYOR — READER TALİMATI (2026-09-15):
+                //    *"top navigatörünü de ... VIP sayfasındaki gibi kayınca kaysın."*
+                //    VIP ölçüldü: onun SABİT üst şeridi YOK, gövdesinin tamamı
+                //    `ScrollView`in içinde. Yani bu bir mekanizma EKLEMEK değil,
+                //    sabit `VStack` çivisini KALDIRMAKTIR — alt navigatörde de aynı
+                //    ders çıkmıştı: *"bir tek biz eklemeyi unutmuşuz gibi."*
+                //    Şerit içeriğin İLK ÇOCUĞU: aynı görünür, artık kımıldıyor.
+                // Denetim fix (MEDIUM) — kardeş push ekranları gibi HeaderView:
+                // .pageTitle(AppLocale.t("page.graphics")) artık görünür + geri affordance'ı var
+                // (önceden başlıksız/gerisiz ekranda kullanıcı sıkışabiliyordu).
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
                 VStack(spacing: 0) {
                     displaySection
                     presetSection

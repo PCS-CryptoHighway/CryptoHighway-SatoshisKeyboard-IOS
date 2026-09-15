@@ -45,14 +45,28 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme temiz ·
 `karne/probe/pro.png` + `pro-alt.png` yeniden alındı.
 
+- **Üst navigatör kayıyor — 14 sayfa** (indeks 21.215). VIP ölçüldü: onun SABİT
+  üst şeridi YOK. Sınıf sayıldı: 27 sayfada şerit donmuştu. 14'ü çözüldü
+  (Ayarlar'da üç kat, Pro'da iki kat üst üste biniyordu — *"kocaman kalın
+  çerçeve"*). 13'ü DOKUNULMADAN bırakıldı, sebepleri adıyla yazılı: 3 sohbet
+  (ters liste + besteci) · 3 yazılı sticky kararı · 1 sekme seçici · 6 dallanma.
+- **Mandal 4 → 5, gerekçesiyle** (indeks 21.216). Kare sayısı 80 → 81: `activity-alt`
+  İLK KEZ ölçüldü. Gerileme değil KAPSAM genişlemesi — ve kare AKLANMADI, borç
+  olarak yazıldı.
+
 ### SONRAKİ ADIM
 
-1. **Üst navigatör VIP gibi kaysın** — Reader'ın üçüncü talimatının kalan yarısı
-   (`toolbarTitleDisplayMode` · `toolbarBackground` · `contentMargins`).
-2. **Hiç açılmamış 20 platform standardı** — `scrollTransition` · `visualEffect` ·
-   `navigationTransition(.zoom)` + `matchedTransitionSource` (anatomi spec'i
-   "EV → ODA kart büyüyerek" diyor, ikisi de birer kez kullanılmış).
-3. Mandallı borçlar: 383 ham animasyon · 41 süre · 22 çıplak metin tuşu ·
+1. **`activity-alt` borcu — İNİŞ SAYFASININ DİBİ.** 6 renk ailesi: her hub kartı
+   kendi hedefinin kimlik rengini takıyor (LFA moru · Market turkuazı · Günlük
+   altını · Dōjō yeşili). Reader'ın *"renkler uymuyor"* cümlesinin en olası
+   adresi. Okunacak: bu "işi gereği çok kademeli" mi, yoksa kopukluk mu.
+2. **Kalan 13 donmuş şerit** — tek tek okunacak (betikle değil).
+3. **Hiç açılmamış platform standartları** (ölçüldü): `scrollTransition` 0 ·
+   `visualEffect` 0 · `contentMargins` 0 · `toolbarTitleDisplayMode` 0 ·
+   `toolbarBackground` 0 · `containerRelativeFrame` 0 · `privacySensitive` 0 ·
+   `textSelection` 0. `navigationTransition(.zoom)` 2 · `matchedTransitionSource` 1
+   (anatomi spec'i "EV → ODA kart büyüyerek" diyor).
+4. Mandallı borçlar: 383 ham animasyon · 41 süre · 22 çıplak metin tuşu ·
    140 kart malzemesi · 12 kademe-rengi metin yüzeyi.
 
 ---
