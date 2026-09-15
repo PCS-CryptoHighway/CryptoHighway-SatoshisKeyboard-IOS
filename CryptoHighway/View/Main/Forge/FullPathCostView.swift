@@ -108,7 +108,10 @@ struct FullPathCostView: View {
 
                     Spacer().frame(height: normalizeHeight(32))
                 }
-                .padding(.horizontal, normalizeWidth(20))
+                // 🔴 SAYFA KENARI HİZAYA ÇEKİLDİ (20pt → 16pt · 2026-09-15 · hüküm 21.233)
+                //    39 sayfanın 32'si 16pt; bu sayfaya girince bütün
+                //    içerik 4pt içeri kayıyordu.
+                .padding(.horizontal, normalizeWidth(16))
             }
         }
     }

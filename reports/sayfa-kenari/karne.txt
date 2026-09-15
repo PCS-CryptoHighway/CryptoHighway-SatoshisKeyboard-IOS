@@ -1,0 +1,26 @@
+SAYFA KENARI NÖBETİ — MUTASYON KARNESİ
+nöbet: tools/numbers/sayfa_kenari_guard.py
+
+M0 (dokunulmamış ağaç)  kod=0  YEŞİL
+   ✅ SAYFA KENARI HİZADA  (38 sayfa 16pt · 14 kenardan kenara · 53 sayfa tarandı)
+
+✅ M1 sayfa kenarı 16 → 20 (DojoHome)  [S1]
+   beklenen=KIRMIZI  gerçek=KIRMIZI
+   🔴 SAYFA KENARI — S1 İHLALİ (1)
+✅ M2 sayfa kenarı 16 → 12 (Equipment)  [S1]
+   beklenen=KIRMIZI  gerçek=KIRMIZI
+   🔴 SAYFA KENARI — S1 İHLALİ (1)
+✅ KONTROL-1 arkasında KUTU olan pay sayılmaz  [(c)]
+   beklenen=YEŞİL  gerçek=YEŞİL
+   ✅ SAYFA KENARI HİZADA  (37 sayfa 16pt · 15 kenardan kenara · 53 sayfa tarandı)
+✅ KONTROL-2 NEGATİF pay kenar değildir  [(b)]
+   beklenen=YEŞİL  gerçek=YEŞİL
+   ✅ SAYFA KENARI HİZADA  (38 sayfa 16pt · 14 kenardan kenara · 53 sayfa tarandı)
+✅ M3 BOŞ AĞAÇ (konusu yok)  [S0]
+   beklenen=KIRMIZI  gerçek=KIRMIZI
+   🔴 SAYFA KENARI — S0 VAKUM: sayfa 0 · gövde 0. Bu 'temiz' değil KÖRLÜKTÜR.
+
+GERİ YÜKLEME kod=0  YEŞİL
+   ✅ SAYFA KENARI HİZADA  (38 sayfa 16pt · 14 kenardan kenara · 53 sayfa tarandı)
+
+SONUÇ  5/5 geçti

@@ -49,7 +49,10 @@ struct LFALaserView: View {
 
                         Spacer().frame(height: normalizeHeight(40))
                     }
-                    .padding(.horizontal, normalizeWidth(24))
+                    // 🔴 SAYFA KENARI HİZAYA ÇEKİLDİ (24pt → 16pt · 2026-09-15 · hüküm 21.233)
+                    //    39 sayfanın 32'si 16pt; bu sayfaya girince bütün
+                    //    içerik 8pt içeri kayıyordu.
+                    .padding(.horizontal, normalizeWidth(16))
                 }
             } // VStack
         }

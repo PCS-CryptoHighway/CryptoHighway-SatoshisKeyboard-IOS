@@ -3,6 +3,56 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · "Geometri uymuyor" — buldum: sayfa kenarları hizada değilmiş
+
+Senin kelimen: **"geometri uymuyor."** Önce yanlış yerde aradım.
+
+### Önce yanıldım
+
+Oyundaki bütün köşe yuvarlaklıklarını ve boşlukları saydım; **nizamsız
+çıkmadı.** Oyun 9 farklı köşe değeri kullanıyor ve kullanımın %88'i sadece
+üç değerde toplanıyor. Kuyrukta kalan "tek kullanımlık" sayılar da gürültü
+değilmiş — hizalama düzeltmesi ve koşullu çapa.
+
+### Sonra doğru yerde buldum
+
+Oyuncunun hissettiği geometri, *kaç farklı değer var* değil — **kenarların
+tutup tutmadığı.**
+
+    39 sayfanın 32'si:  içerik kenardan 16 içeride
+                    5'i:  20 içeride
+                    1'i:  24 içeride
+
+Yani 16'lık bir sayfadan 20'lik bir sayfaya geçtiğinde **bütün metinler,
+bütün kartlar 4 puan içeri kayıyor.** Göz bunu "sayfa yerinden oynadı" diye
+okur. VIP'in baskın payı da 16 — referans sayfa zaten hizadaymış.
+
+### Ve sapan sayfalar tam senin işaret ettiklerin
+
+    EKİPMAN · FORGE (iki sayfa) · KİMLİK (dōjō) · giriş · lazer
+
+*"lfa equipment sayfasını geçiştirdin"* dediğin sayfa, oyunun geri kalanıyla
+**aynı kenarda değilmiş.** Altısını da 16'ya çektim → **38/39 hizada.**
+(Kalan bir tanesi sayfa kenarı değil, bir kutunun iç payı.)
+
+Bunu da bir **kurala** bağladım: bundan sonra bir sayfa hizadan çıkarsa
+nöbet kırmızı yanıyor. Sınavı 5/5 geçti. **328 nöbet, kırmızı yok.**
+
+⚠ Kenardan kenara tasarlanmış 14 sayfa bu kuralın dışında — o bir kusur
+değil, karar.
+
+### İki kez kendi aletim yanılttı, ikisi de yazıldı
+
+**Birincisi:** ilk ölçümüm dosya bazlıydı ve "8 farklı kenar" dedi. O sayının
+içinde az önce dokunduğum bir şerit vardı — sayfa kenarı bile değil. Kapsamı
+sayfanın kendi gövdesine indirince gerçek **3** çıktı.
+
+**İkincisi:** kuralı sınarken bir mutasyon yeşil kaldı. Sebep nöbet değil
+**sınavdı**: aradığım satır o dosyada 5 kez geçiyordu, ben yanlışını
+değiştirdim, sınav boşa döndü. Artık sınav, dokunduğu satırın **tek** olduğunu
+doğrulamadan koşmuyor.
+
+
 ## 2026-09-15 · VIP'in dili artık BİR KURAL — beş kap kendi rengini aldı
 
 Geçen tur VIP'i ölçtüm ve *"kabın kenarı KARTIN, kanonda MARKANIN"* dedim ama

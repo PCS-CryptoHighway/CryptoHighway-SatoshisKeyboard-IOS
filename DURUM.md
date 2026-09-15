@@ -185,6 +185,29 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   ⚠ İKİNCİ KÖRLÜK: yeni nöbet BOŞ AĞAÇTA yeşil yandı; `nobet_vakum_kapisi
   --strict` mandalı kırdı. Taban YÜKSELTİLMEDİ, nöbet düzeltildi (K0a).
 
+- **GEOMETRİ = HİZA · SAYFA KENARI MANDALI** (indeks 21.233). Alfabe hipotezi
+  ÇÜRÜDÜ (9 köşe değeri, %88'i ilk üçte — nizamsızlık YOK). Gerçek kusur HİZA:
+  39 sayfanın 32'si 16pt, 5'i 20pt, 1'i 24pt. Altısı 16'ya çekildi → **38/39**.
+  Sapanların dördü Reader'ın adını verdiği aile: EKİPMAN · FORGE ×2 · KİMLİK.
+  Nöbet `sayfa_kenari_guard` (S0 vakum · S1 kanon 16pt) · mutasyon **5/5** ·
+  **328 nöbet kırmızı yok** · BUILD SUCCEEDED.
+  ⚠ Kapsam dışı ve YAZILI: kenardan kenara 14 sayfa (karar) · negatif pay ·
+  arkasında `.background(` olan pay (kutu iç payı — TİP kuralı, dosya muafiyeti
+  değil).
+  ⚠ Kapsam dersi ÜÇÜNCÜ kez: dosya-kapsamlı ilk okuma 8 değer gösterdi, içinde
+  uPnL şeridi vardı; sayfanın KENDİ gövdesine inince gerçek 3 çıktı.
+  ⚠ Mutasyon yeşil kaldı — sebebi NÖBET değil SINAV: çapa 5 kez geçiyordu,
+  `replace(…,1)` içerideki satırı değiştirdi, no-op oldu. Çapa artık girintisini
+  taşıyor + benzersizliği doğrulanıyor.
+
+- **DOLGU YARISI ÖLÇÜLDÜ, EKSİK ÇIKMADI** (indeks 21.232). VIP'in dolgusu
+  AİDİYET söylüyor (`tierRung`: `here ? accent.opacity(0.12) : .clear`), kenarı
+  KİMLİK. Oyunda "içinde olduğun hâli söylemeyen yüzey" arandı: ham 38 →
+  sınıflandırmayla 13 → okumayla 6 → ELLE DOĞRULAMAYLA **0**. Altısı da yanlış
+  adaydı; aidiyet dili zaten her yerde konuşuyor, yer yer VIP'ten ZENGİN
+  (`matchedGeometryEffect`). KOD DEĞİŞTİRİLMEDİ, NÖBETE ÇEVRİLMEDİ (ihlal 0 +
+  sezgisel sınıflandırma = yanlış kırmızı riski).
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;
