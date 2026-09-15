@@ -128,10 +128,12 @@ struct TerminalValueCard: View {
         }
         .frame(maxWidth: .infinity)
         // 2026-05-04 — Pro/LFA pair-card pattern parite (4 kart standalone).
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(.colorBlack.opacity(0.2))
-        )
+        // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · kap numunesi ③ · hüküm 21.222)
+        //    Dolgu ZATEN `Color.kartZemini` idi — `.colorBlack.opacity(0.2)`
+        //    diye ELLE yazılmış hâli. Yorumun kendi sözü zaten "4 kart
+        //    standalone parite" diyor: parite ELLE TAŞINIYORDU, kanonla
+        //    değil. Şimdi tek kaynaktan geliyor — dövülmüş bizote dahil.
+        .cardStyle()
         // K28 — kart genişliği ölçümü (spawn birim-x'i için) + kıvılcım
         // tuvali: uçan rakamlar, kopma flaşı ve şok çizgileri bu katmanda.
         .background(GeometryReader { g in

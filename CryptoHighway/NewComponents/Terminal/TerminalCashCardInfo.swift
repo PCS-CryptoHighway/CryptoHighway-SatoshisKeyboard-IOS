@@ -226,6 +226,12 @@ struct TerminalCashCardInfo: View {
         }
     }
 
+    // ⚖ KANONA ÇEKİLMEDİ — SEBEBİ BU: `cardStyle` bir MODIFIER'dır, bir
+    //   ŞEKİL değil. Burada zemin ayrı bir `some View` değişkeni olarak
+    //   üretilip başka yerde `.background(backgroundView)` ile takılıyor;
+    //   kabuk bu biçime doğrudan oturmaz. Dönüşüm, çağrı yerinin yeniden
+    //   yazılmasını ister — ayrı bir karar, bu turda yapılmadı.
+    //   ⚠ Ama dolgu ZATEN `Color.kartZemini`: elle yazılmış hâli duruyor.
     private var backgroundView: some View {
         // 2026-05-04 — Pro/LFA pair-card pattern parite (4 kart standalone).
         RoundedRectangle(cornerRadius: 12)

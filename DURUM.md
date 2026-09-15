@@ -114,6 +114,16 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   kanona çekildi; dördüncüsü boş-durum yer tutucusunda, farklı yapı, bırakıldı.
   Mandal 139/48 → 139/51.
 
+- **Kap numunesi ③ + sınıflandırıcı dersi** (indeks 21.225). `.colorBlack.opacity(0.2)`
+  (= elle yazılmış `kartZemini`) araması: ilk desen 2 buldu, HAM sayım 71 —
+  dördüncü vakum. v2 hesabı kapattı (59 = 3+1+55) ama 55'lik kovayı ADLANDIRMADAN.
+  Açınca: 26 metin tinti (kap değil) + 21 dolgu AMA ŞEKLİ ÖNCEKİ SATIRDA —
+  deponun KAYITLI bitişiklik tuzağı (`kap_malzemesi.py` 679'un 23'ünü görmüştü).
+  2 kart kanona çekildi (mandal 139/51 → 139/53); 1'i bırakıldı (zemin ayrı
+  `some View` değişkeni — kabuk oturmaz, sebebi dosyada).
+  🔴 BORÇ: 21 `.fill(` sınıflandırılmadı — bitişiklik varsayımı taşımayan
+  ayrıştırıcı ister.
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

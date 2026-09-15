@@ -3,6 +3,34 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · Kap numunesi ③ — ve kendi aletimin "diğer" kovasını açtım
+
+Ekipman ve Pro'da bulduğum kusuru (kanonu kopyalayıp çağırmamak) bütün oyunda
+aradım. Önce alet yanılttı, sonra düzeltildi, sonra bir şey daha öğrendim.
+
+**Arama 2 sonuç verdi. Ham sayım 71'di.** Desenim fazla dardı — "2 bulundu"
+temizlik gibi göründü ama körlüktü. (Bu oturumun dördüncü aynı hatası.)
+
+Düzelttim, hesap kapandı: 59 geçiş = 3 gerçek kart + 1 kapsül + **55 "diğer"**.
+
+**Ve işte asıl ders:** hesabın kapanması doğruluğun kanıtı değil. 55'lik kovayı
+açtım:
+- **26'sı metin/ikon tinti** — kap bile değil, tamamen başka bir tür
+- **21'i gerçek dolgu ama şekli önceki satırda** — aletimin göremediği biçim
+
+Sonuncusu bu deponun **kayıtlı tuzağı**: daha önce bir alet aynı varsayımla
+679 kabın sadece 23'ünü görmüştü. Aynı tuzağa ben de düştüm.
+
+⇒ Doğrulanmış 2 kart kanona çekildi (Terminal nakit kartı · değer kartı).
+Üçüncüsüne dokunmadım: zemini ayrı bir değişken olarak üretiliyor, kabuk o
+biçime doğrudan oturmuyor — sebebi dosyaya yazıldı.
+
+**Ve 21 sınıflandırılmamış dolgu ADIYLA borç yazıldı.** "Sınıflandıramadım"
+ile "sorun yok" aynı şekle sahip olamaz.
+
+Mandal **139/51 → 139/53**.
+
+
 ## 2026-09-15 · Pro sayfası — aynı kusur, dört kat
 
 Ekipman sayfasında bulduğum şeyi Pro'da aradım. Aynısı çıktı, daha da fazlası:

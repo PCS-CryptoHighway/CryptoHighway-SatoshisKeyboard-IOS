@@ -146,11 +146,13 @@ struct TerminalCashCard: View {
             }
         }
         .padding(.vertical, normalizeHeight(12))
+        // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · kap numunesi ③ · hüküm 21.222)
+        //    Dolgu ZATEN `Color.kartZemini` idi — `.colorBlack.opacity(0.2)`
+        //    diye ELLE yazılmış hâli. Yorumun kendi sözü zaten "4 kart
+        //    standalone parite" diyor: parite ELLE TAŞINIYORDU, kanonla
+        //    değil. Şimdi tek kaynaktan geliyor — dövülmüş bizote dahil.
         .padding(.horizontal, normalizeWidth(16))
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(.colorBlack.opacity(0.2))
-        )
+        .cardStyle()
         .contentShape(Rectangle())
         // 12.0 · İKİZ: hemen aşağıdaki BUY/SELL tuşu `hapticFeedback()`
         // çağırıyor, bu değildi — aynı kartta bir kumanda dokunuşu
