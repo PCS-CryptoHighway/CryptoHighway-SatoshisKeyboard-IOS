@@ -282,6 +282,42 @@ extension Color {
 extension Color {
     /// Oyunun kart zemini. Koyu zeminin üstünde YÜZER, onu boyamaz.
     static let kartZemini = Color.colorBlack.opacity(0.2)
+
+    // ═════════════════════════════════════════════════════════════════════════
+    // METİN KADEMESİ — adı olmayan bir karar 250 kez elle yazılmıştı (21.255)
+    //
+    // ÖLÇÜM (2026-09-15): 485 metin yüzeyinin 310'u kendi WCAG eşiğini
+    // geçemiyordu. Üçe ayrıldı: 250 TAŞIYICI · 11 kasten sönük kilitli durum ·
+    // 49 ikon. Sonra DESEN soruldu ve asıl bulgu oradaydı:
+    //     250'nin 245'i (%98) BEYAZ ailesinden
+    //     234'ü (%94) yalnız DÖRT α değerinde: 0.4 (120) · 0.45 (68) ·
+    //     0.35 (31) · 0.3 (15)
+    // ⇒ Oyunda ADI OLMAYAN bir "ikincil metin" kademesi vardı, değeri ≈0.4.
+    //   Kimse onu SEÇMEDİ; 250 kez elle yazıldığı için VARDI. Adı olmayan
+    //   karar denetlenemez, tartışılamaz, tek yerden değiştirilemez.
+    //
+    // 🔴 OKUNURLUK İLE HİYERARŞİ ÇELİŞMİYOR — ölçüldü:
+    //   kart zemini #080E20 üstünde beyaz metin
+    //     α=1.00 → 19.20      α=0.62 →  7.62      α=0.50 →  5.30
+    //     α=0.45 →  4.48 ✗    α=0.40 →  3.78 ✗    (WCAG normal metin 4.5 ister)
+    //   Birincil ↔ ikincil oranı 19.20/7.62 = **2.52×** — kademe GÖZLE okunur.
+    //   Yani 0.4, hiyerarşi için gerekli değildi; yalnızca tabanın altındaydı.
+    //
+    // ⚠ 0.5'İN ALTI BİR METİN KADEMESİ DEĞİLDİR. Orası doku/süstür ve
+    //   taşıyıcı olarak kullanılırsa kararı AYRICA yazılır (filigranın
+    //   α=0.08 kararı gibi — 21.237).
+    // ═════════════════════════════════════════════════════════════════════════
+
+    /// ① Olgunun kendisi. Sayı, ad, karar. Kırpılmaz, soldurulmaz.
+    static let metinBirincil = Color.colorTextDark
+
+    /// ② Olguyu taşıyan bağlam: birim, etiket, alt satır.
+    /// Birincilin 2.52× altında — kademe görünür; 7.62:1 — okunur.
+    static let metinIkincil = Color.colorTextDark.opacity(0.62)
+
+    /// ③ En sessiz OKUNUR kademe: dipnot, zaman damgası, yasal fısıltı.
+    /// 5.30:1 — WCAG normal metin eşiğini hâlâ geçer.
+    static let metinUcuncul = Color.colorTextDark.opacity(0.5)
 }
 
 // MARK: - Maximinimalist card / surface modifiers
