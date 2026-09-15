@@ -43,17 +43,31 @@ struct PushDeepLinkHost: View {
         //      Activity'de kalıyordu. Sessiz kayıp, tam da bu.
         case "/terminal":
             router.navigateToTerminal(.item)
+        // 🔴 İKİ ALAN KURALI BU İKİ DALDA TUTULMUYORDU (2026-09-15).
+        //    Depo bu kuralı DÖRT ayrı dosyada yazmış: *"kanonik iki-alan
+        //    deseni: `selectedBottomTab` tek başına `activeTab`ı güncellemez
+        //    (tabBinding.set programatik değişimde koşmaz) → push'lar
+        //    GÖRÜNMEZ YIĞINA giderdi."* Ama bu iki PUSH DEEP-LINK'i tek alan
+        //    yazıyordu: sekme görünürde değişiyor, sonraki her push yanlış
+        //    yığına düşüyordu. Kural dört yerde yazılıp beşincide
+        //    uygulanmamış ([[feedback_hatirlamak_mekanizma_degil]]).
         case "/pro":
             router.selectedBottomTab = .pro
+            router.activeTab = .pro
         case "/lfa":
             // N-05 (2026-08-11): `.lfa` sekmesi kayıtlı DEĞİL (`showLfaTab=false`);
             // bu dal bir ÖLÜ ROTAYDI — sunucu `/lfa` deep-link'i gönderiyor,
             // uygulama açılıyor, hiçbir yere gitmiyordu. LFAPlayView `.streak`
             // tag'inde yaşıyor (`MainTabView:298-314`).
             router.selectedBottomTab = .streak
+            router.activeTab = .streak
         case "/activity":
-            // Activity bir sekme değil; LFA sekmesine çift-tık ya da yan menü
-            // ile açılıyor. Deep-link'in bir varış noktası olmalı.
+            // ⚠ YORUM TERS YÖNDE BAYATTI (2026-09-15): *"Activity bir sekme
+            //   değil"* artık YANLIŞ — Activity ORTA SEKME ve oyunun iniş
+            //   sayfası. Davranış doğru (`pushActivity` bugün push ETMİYOR,
+            //   sekmeye geçiyor; iki ActivityView açılışta çökertmişti), ama
+            //   ANLATIM yanlıştı. Bir yorumun bayatlaması da kayıttır:
+            //   bir sonraki okuyan onu gerçek sanar.
             router.pushActivity()
         case "/friends":
             // 🔴 ARKADAŞLIK BİLDİRİMLERİ BUGÜNE DEK HİÇBİR YERE AÇIYORDU

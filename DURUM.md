@@ -144,6 +144,13 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   doğdu (T1/T2 + vakum + mutasyon). ⚠ Mutasyon nöbetin KENDİ kusurunu yakaladı:
   T2'nin "var mı" sınavı sınırsızdı — alt dize tuzağının DÖRDÜNCÜ yüzü.
 
+- **Aynı tarama öteki sekmelere** (indeks 21.228). İki bulgu: (a) bir yorum TERS
+  yönde bayatlamış — *"Activity bir sekme değil"* diyordu, Activity artık ORTA
+  SEKME; davranış doğru, ANLATIM yanlıştı. (b) "kanonik iki-alan deseni" kuralı
+  DÖRT dosyada yazılı ama İKİ push deep-link'inde (`/pro` · `/lfa`) tek alan
+  yazılıyordu → sonraki push'lar GÖRÜNMEZ yığına düşüyordu. İkisi de düzeltildi;
+  sınıf sayıldı: 18 atamanın hepsi eşli, TEK ALAN 0.
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

@@ -3,6 +3,33 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · Aynı taramayı öteki sekmelere de yaptım — iki şey daha çıktı
+
+Terminal sınıfını kapattıktan sonra durmadım; aynı soruyu Activity, LFA ve Pro
+için de sordum. İki bulgu:
+
+**① Bir yorum TERS yönde bayatlamış.** Push bildirimi yönlendiricisinde şöyle
+yazıyordu: *"Activity bir sekme değil; LFA sekmesine çift-tık ya da yan menü
+ile açılıyor."* Activity artık **orta sekme ve oyunun iniş sayfası**. Davranış
+doğruydu — ama anlatım yanlıştı, ve bir sonraki okuyan onu gerçek sanardı.
+Bayat yorum yalnız "artık yapmıyoruz" yönünde olmaz.
+
+**② Dört yerde yazılı bir kural, iki yerde uygulanmamış.** Oyun kendi kodunda
+şunu **dört ayrı dosyada** yazmış: *"sekmeyi tek alanla değiştirmek yetmez;
+ikinci alan yazılmazsa sonraki her ekran GÖRÜNMEZ bir yığına düşer."* Ama iki
+**push bildirimi** dalı (`/pro` ve `/lfa`) tek alan yazıyordu: oyuncu
+bildirime basıyor, sekme değişiyor, ama ondan sonra açılan her ekran yanlış
+yere gidiyordu.
+
+İkisi de düzeltildi. Sonra sınıfın tamamını saydım: **18 atamanın hepsi eşiyle
+yazılmış, tek alan 0** — yani ihlal eden yalnız o iki daldı.
+
+⇒ Bir kural **kaç yerde yazıldığıyla** değil **kaç yerde uygulandığıyla**
+ölçülür. Yazının kendisi uygulama kanıtı değil.
+
+**Durum:** 325 nöbet, kırmızı yok.
+
+
 ## 2026-09-15 · 🔴 ALTI YOL SESSİZCE YANLIŞ EKRANA GİDİYORDU — sebebi bendim
 
 Bir önceki turda ölçüm aletimin bayat bir rota yüzünden yanlış kare ürettiğini
