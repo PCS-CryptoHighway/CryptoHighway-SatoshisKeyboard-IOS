@@ -2959,7 +2959,7 @@ private struct PackItem: View {
         .opacity(shown ? 1 : 0)
         .offset(x: shown ? 0 : -normalizeWidth(6))
         .onAppear {
-            withAnimation(.easeOut(duration: 0.35)) { shown = true }
+            withAnimation(RDLMotion.honest(RDLMotion.settle)) { shown = true }
         }
     }
 }

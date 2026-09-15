@@ -192,7 +192,7 @@ struct FocusChamberEnvironment: View {
             // ile bırak (strik anında tutulan nefes kırılır, bossDilate DURING devralır).
             // COARSE state-driven, per-tap DEĞİL.
             if active {
-                withAnimation(.easeOut(duration: 0.35)) { heldBreath = 1 }
+                withAnimation(RDLMotion.honest(RDLMotion.settle)) { heldBreath = 1 }
             } else {
                 var t = Transaction(); t.disablesAnimations = true
                 withTransaction(t) { heldBreath = 0 }

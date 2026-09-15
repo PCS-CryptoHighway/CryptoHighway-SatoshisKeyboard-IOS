@@ -37,6 +37,17 @@ enum RDLMotion {
     static let revealSuresi: Double = 0.22
     static let arriveSuresi: Double = 0.45
     static let ceremonySuresi: Double = 0.90
+    /// 🔴 KANONUN EKSİK SESİ (2026-09-15 · hüküm 21.238)
+    ///
+    /// Ölçüm: oyunun EN ÇOK kullandığı iki ham süre 0.3 (46 kez) ve 0.35
+    /// (29 kez) — ikisi de kanonda YOKTU. Sebep yazılınca ortaya çıktı:
+    /// bu tempo kanonda ZATEN VAR (`panel` = spring 0.34) ama YALNIZ YAY
+    /// olarak. Yumuşama eğrisi isteyen bir yüzey onu kullanamıyor ve ham
+    /// sayı yazıyordu. Kanon eksik olduğu için ihlal ediliyordu.
+    ///
+    /// ⚠ YENİ TEMPO İCAT EDİLMEDİ: `panel`in süresi (0.34) aynen alındı;
+    ///   eklenen şey bir SES, bir SÜRE değil.
+    static let settleSuresi: Double = 0.34
 
     // ── Basılı-bırak ──────────────────────────────────────────────────────
     /// Parmak İNERKEN. Kaynak: LFAPressStyle.swift (AYNEN — oyunun en çok
@@ -57,6 +68,11 @@ enum RDLMotion {
     /// Çekmece / panel giriş-çıkışı. Mevcut 0.4/0.8 spring'in aşımsız hâli —
     /// tam boy panelde aşım 120 Hz'de "gecikme" gibi okunur.
     static let panel: Animation = .spring(response: 0.34, dampingFraction: 0.86)
+
+    /// `panel` temposunun YUMUŞAMA sesi — bir değerin/perdenin yerine
+    /// oturması (fiyat değişimi · sayfa belirmesi · sütun varışı · tören
+    /// geçişi). Yay değil eğri isteyen yüzeyler buraya bağlanır.
+    static let settle: Animation = .easeOut(duration: settleSuresi)
 
     /// Sigil çizimi, başlık oturması. Kaynak: PageTitleView 0.45 (AYNEN).
     static let arrive: Animation = .easeOut(duration: arriveSuresi)

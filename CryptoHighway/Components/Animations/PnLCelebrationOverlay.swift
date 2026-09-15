@@ -847,7 +847,7 @@ struct RealizePopView: View {
         }
 
         withAnimation(RDLMotion.honest(RDLMotion.tapIn)) { flashOpacity = flashPeak }
-        withAnimation(.easeOut(duration: 0.35).delay(0.08)) { flashOpacity = 0 }
+        withAnimation(RDLMotion.honest(RDLMotion.settle.delay(0.08))) { flashOpacity = 0 }
 
         withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
             textScale = spec.magnitude.textMaxScale
@@ -865,7 +865,7 @@ struct RealizePopView: View {
             withAnimation(.spring(response: 0.28, dampingFraction: 0.55).delay(0.22)) {
                 bandPulse = peak
             }
-            withAnimation(.easeOut(duration: 0.35).delay(0.58)) {
+            withAnimation(RDLMotion.honest(RDLMotion.settle.delay(0.58), travel: false)) {
                 bandPulse = 1.0
             }
         }

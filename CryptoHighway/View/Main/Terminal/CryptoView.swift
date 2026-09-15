@@ -487,7 +487,7 @@ struct CryptoView: View {
                 .onChange(of: coachmark.scrollToken) { _, _ in
                     guard coachmark.activeScreen == .pro,
                           let sid = coachmark.currentStep?.scrollID else { return }
-                    withAnimation(.easeInOut(duration: 0.35)) {
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: RDLMotion.settleSuresi))) {
                         proxy.scrollTo(sid, anchor: .center)
                     }
                 }

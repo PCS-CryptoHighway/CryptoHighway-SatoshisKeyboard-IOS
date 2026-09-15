@@ -635,7 +635,7 @@ struct ItemStageView: View {
         } else {
             SFXManager.shared.playEnhanced(.select, haptic: .light)
         }
-        withAnimation(.easeOut(duration: 0.35)) { lit = true }
+        withAnimation(RDLMotion.honest(RDLMotion.settle)) { lit = true }
         withAnimation(.spring(response: 0.45, dampingFraction: 0.8).delay(0.15)) { heroIn = true }
         withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.35)) { bandIn = true }
         withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.5)) { actionsIn = true }

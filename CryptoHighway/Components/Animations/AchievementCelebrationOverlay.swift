@@ -562,7 +562,7 @@ private struct AchievementCelebrationOverlay: View {
             // Ayarlardan "Full-screen Flash" kapalıysa 0 + kalite intensity çarpanı.
             let flashPeak: Double = EffectsSettings.flashesOn ? (payload.isMilestone ? 0.35 : 0.22) * EffectsSettings.intensity : 0
             withAnimation(RDLMotion.honest(RDLMotion.tapIn)) { flashOpacity = flashPeak }
-            withAnimation(.easeOut(duration: 0.35).delay(0.08)) { flashOpacity = 0 }
+            withAnimation(RDLMotion.honest(RDLMotion.settle.delay(0.08))) { flashOpacity = 0 }
             withAnimation(.spring(response: 0.45, dampingFraction: 0.65)) {
                 glowScale = payload.isMilestone ? 1.35 : 1.2
             }

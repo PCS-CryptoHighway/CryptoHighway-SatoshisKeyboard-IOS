@@ -116,7 +116,7 @@ struct DropMultiplierLockedOverlayHost: View {
             // "Chain Completed" pop-up'ı geldi → Drop Locked banner'ını
             // hızlıca kapat. Kullanıcı odak'ı yeni overlay'e kayar.
             guard result != nil, snapshot != nil else { return }
-            withAnimation(.easeOut(duration: 0.35)) {
+            withAnimation(RDLMotion.honest(RDLMotion.settle, travel: false)) {
                 bannerOpacity = 0.0
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {

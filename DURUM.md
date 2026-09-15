@@ -277,6 +277,22 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   ⇒ SONUÇ: okunabilirlik sorunu oyun geneline yayılmış DEĞİL — bilerek
     sönükleştirilmiş uyum metinlerinde toplanmıştı ve orası kapandı.
 
+- **🔴 ADLANDIRILMAMIŞ OLAN DENETLENEMEZ — 24 isim, 22 gizli RM ihlali** (21.238).
+  Ölçüm: ham sürelerin en çoğu 0.3 (46) ve 0.35 (29), İKİSİ DE kanonda YOK.
+  Sebep: tempo kanonda VAR (`panel` spring 0.34) ama YALNIZ YAY olarak —
+  eğri isteyen ham sayı yazıyordu. **Kanon eksik olduğu için ihlal ediliyordu**
+  (VIP bulgusunun aynı şekli).
+  EKLENDİ: `settleSuresi = 0.34` (panelin KENDİ temposu, yeni tempo İCAT YOK)
+  + `settle = .easeOut(...)`. ÇEVRİLDİ: yalnız 0.35 grubu (24 yer · %3, algılanamaz).
+  ÇEVRİLMEDİ: 0.3 grubu (45 yer · %13 = FEEL değişikliği; hisseden Reader'dır).
+  🔴 ASIL BULGU: isim verilir verilmez `reduce_motion_kapisi_guard` kırmızı yandı —
+  kırılma DEĞİL AÇIĞA ÇIKARMA. 22 çağrı "Hareketi Azalt"ı ZATEN yok sayıyordu;
+  nöbet yalnız `RDLMotion.` taşıyanları denetlediği için ham olanları GÖREMİYORDU.
+  Bugün İKİNCİ kez aynı şekil (tuş nöbetinin kuyruk taşması — 21.234).
+  KAPI: 17 `travel: true` · 5 `travel: false`, bayrak GÖVDEDEN okundu; güvenli
+  varsayılan `true` (şüphede oyuncuya AZ hareket gider).
+  **kanon 565 → 633 · ham 264 → 242 · 329 nöbet kırmızı yok · BUILD SUCCEEDED.**
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

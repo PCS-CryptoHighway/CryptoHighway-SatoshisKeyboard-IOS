@@ -206,7 +206,7 @@ struct ActivityView: View {
                 .onChange(of: coachmark.scrollToken) { _, _ in
                     guard coachmark.activeScreen == .activity,
                           let sid = coachmark.currentStep?.scrollID else { return }
-                    withAnimation(.easeInOut(duration: 0.35)) {
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: RDLMotion.settleSuresi))) {
                         proxy.scrollTo(sid, anchor: .center)
                     }
                 }

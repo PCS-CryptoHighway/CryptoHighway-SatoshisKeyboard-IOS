@@ -99,7 +99,7 @@ struct PrimaryCTAStyle: ButtonStyle {
                         t.disablesAnimations = true
                         withTransaction(t) { sheenX = -0.5 }
                         sheenVisible = true
-                        withAnimation(.easeInOut(duration: 0.35)) { sheenX = 1.5 }
+                        withAnimation(RDLMotion.honest(.easeInOut(duration: RDLMotion.settleSuresi))) { sheenX = 1.5 }
                         let work = DispatchWorkItem { sheenVisible = false }
                         hideWorkItem = work
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: work)

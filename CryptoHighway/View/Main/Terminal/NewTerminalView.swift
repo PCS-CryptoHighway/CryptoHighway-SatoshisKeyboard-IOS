@@ -244,14 +244,14 @@ struct NewTerminalView: View {
                     .onChange(of: pendingCaravanScroll) { _, go in
                         guard go else { return }
                         pendingCaravanScroll = false
-                        withAnimation(.easeInOut(duration: 0.35)) {
+                        withAnimation(RDLMotion.honest(.easeInOut(duration: RDLMotion.settleSuresi))) {
                             proxy.scrollTo("storeSection", anchor: .top)
                         }
                     }
                     .onChange(of: coachmark.scrollToken) { _, _ in
                         guard coachmark.activeScreen == .terminal,
                               let sid = coachmark.currentStep?.scrollID else { return }
-                        withAnimation(.easeInOut(duration: 0.35)) {
+                        withAnimation(RDLMotion.honest(.easeInOut(duration: RDLMotion.settleSuresi))) {
                             proxy.scrollTo(sid, anchor: .center)
                         }
                     }
@@ -808,7 +808,7 @@ private struct TradeSuccessSheetView: View {
             // accent flash — ayarlardan "Full-screen Flash" kapalıysa atlanır.
             if EffectsSettings.flashesOn {
                 withAnimation(RDLMotion.honest(RDLMotion.tapIn)) { flashOpacity = 0.15 * EffectsSettings.intensity }
-                withAnimation(.easeOut(duration: 0.35).delay(0.08)) { flashOpacity = 0 }
+                withAnimation(RDLMotion.honest(RDLMotion.settle.delay(0.08))) { flashOpacity = 0 }
             }
             withAnimation(.easeOut(duration: 0.6).delay(0.15)) {
                 qtyDisplay = Double(quantity)

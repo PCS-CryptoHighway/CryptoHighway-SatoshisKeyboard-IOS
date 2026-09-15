@@ -3,6 +3,53 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · "Animasyonlar" — 24 isim verdim, 22 gizli hata ortaya çıktı
+
+Listendeki son kelime **"animasyonlar"**. Oyunda 264 animasyon süresi elle
+yazılmış, 38 farklı değer. Ama sayıya dalmadan önce şunu sordum: **bu değerler
+neden elle yazılmış?**
+
+### Kanon eksikmiş — o yüzden ihlal ediliyormuş
+
+Oyunun en çok kullandığı iki tempo **0.3 (46 kez)** ve **0.35 (29 kez)** — ve
+ikisi de tasarım dilinde **yoktu.** Sebebi şuymuş: o tempo dilde **zaten var**
+ama sadece **yaylı** hâliyle. Yumuşak geçiş isteyen bir ekran onu
+kullanamıyor, mecburen elle sayı yazıyormuş.
+
+⇒ **Kanon eksik olduğu için ihlal ediliyordu.** (VIP'te de aynısı çıkmıştı:
+referans sayfa kanonu kullanmıyordu çünkü kanon onu anlatmıyordu.)
+
+Eksik sesi ekledim — **yeni tempo icat etmeden**, var olanın süresini aynen
+alarak.
+
+### Sonra sadece FARK EDİLMEYECEK olanı çevirdim
+
+    0.35 → 0.34   %3 fark — göz görmez        ✓ 24 yer çevrildi
+    0.3  → 0.34   %13 fark — bu HİSSEDİLİR    ✗ 45 yer DURUYOR
+
+İkincisini yapmadım. Hareket **his** demek ve hissi sen ölçüyorsun; ölçmeden
+45 yerin temposunu değiştirmem doğru olmaz. Sayıyı deftere yazdım.
+
+### Ve asıl bulgu buydu
+
+24 yere isim verir vermez **bir nöbet kırmızı yandı.** İlk anda "bozdum"
+sandım. Bozmamışım — **açığa çıkarmışım:**
+
+> Oyunda **22 animasyon**, "Hareketi Azalt" ayarını açan oyuncuyu **yok
+> sayıyordu.** Nöbet onları göremiyordu çünkü elle yazılmış sayılar nöbetin
+> bakmadığı yerde duruyordu.
+
+**Elle yazılmış sayı, hatayı nöbetten saklıyormuş.** Bu bugün ikinci kez oldu
+(tuş sayacında da aynısı çıktı). Artık bunu bir kural olarak yazdım:
+**adlandırılmamış olan denetlenemez.**
+
+22'sini de kapıya bağladım. Hangisinin "hareket", hangisinin "sadece parlaklık"
+olduğuna tahminle değil **koda bakarak** karar verdim — ve şüphede kaldığımda
+oyuncuya **daha az** hareket gidecek tarafı seçtim.
+
+**329 nöbet, kırmızı yok.**
+
+
 ## 2026-09-15 · "Bu oyun simülasyondur" yazısı görünmüyormuş
 
 Bir önceki notumda *"grafikteki damga sönük ama kartın tepesindeki rozet ve

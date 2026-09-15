@@ -131,7 +131,7 @@ struct TerminalMerchantsCard: View {
                                 // ışınlanmaz, yuvarlanır (veri-tetikli tek-atış).
                                 .contentTransition(.numericText())
                                 .animation(
-                                    .easeOut(duration: 0.35),
+                                    RDLMotion.settle,
                                     value: userVM.wallet?.usdBalance
                                 )
                             } else {
@@ -146,7 +146,7 @@ struct TerminalMerchantsCard: View {
                                     .foregroundStyle(.colorTextDark)
                                     .contentTransition(.numericText())
                                     .animation(
-                                        .easeOut(duration: 0.35),
+                                        RDLMotion.settle,
                                         value: userItem?.availableQuantity
                                     )
                             }

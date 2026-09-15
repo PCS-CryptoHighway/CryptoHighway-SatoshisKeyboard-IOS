@@ -108,7 +108,7 @@ struct PurchaseAscensionHost: View {
         CelebrationExclusion.purchaseAscensionActive = false
         // Tören bitti — ertelenmiş achievement sahnesi varsa replay edilsin.
         NotificationCenter.default.post(name: .purchaseAscensionEnded, object: nil)
-        withAnimation(.easeIn(duration: 0.35)) { current = nil }
+        withAnimation(RDLMotion.honest(.easeIn(duration: RDLMotion.settleSuresi))) { current = nil }
     }
 }
 

@@ -662,7 +662,7 @@ struct ItemDropPopup: View {
                     withAnimation(.easeIn(duration: 0.1)) {
                         glowOpacity = 1.0 + 0.3 * fxI
                     }
-                    withAnimation(.easeOut(duration: 0.35).delay(0.12)) {
+                    withAnimation(RDLMotion.honest(RDLMotion.settle.delay(0.12), travel: false)) {
                         glowOpacity = 1.0
                     }
                 }
@@ -676,12 +676,12 @@ struct ItemDropPopup: View {
 
         // İsim reveal'DAN SONRA — karaltı fazında isim spoiler olmasın
         // (anticipation = 0 iken 0.75 = eski zamanlama).
-        withAnimation(.easeOut(duration: 0.35).delay(revealAt + 0.20)) {
+        withAnimation(RDLMotion.honest(RDLMotion.settle.delay(revealAt + 0.20), travel: false)) {
             textOpacity = 1.0
         }
         // Corner gems — reveal'a göreli (anticipation = 0 iken 1.10 = eski).
         if gemTargetOpacity > 0 {
-            withAnimation(.easeOut(duration: 0.35).delay(revealAt + 0.55)) {
+            withAnimation(RDLMotion.honest(RDLMotion.settle.delay(revealAt + 0.55), travel: false)) {
                 cornerGemOpacity = gemTargetOpacity
             }
         }

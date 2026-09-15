@@ -709,7 +709,7 @@ struct LFAPlayView: View {
             withAnimation(RDLMotion.honest(RDLMotion.reveal)) { celebrationDimsAmbient = true }
         }
         .onReceive(NotificationCenter.default.publisher(for: .achievementCelebrationEnded)) { _ in
-            withAnimation(.easeOut(duration: 0.35)) { celebrationDimsAmbient = false }
+            withAnimation(RDLMotion.honest(RDLMotion.settle)) { celebrationDimsAmbient = false }
         }
         // Custom HeaderView üstte kendi chrome'unu çiziyor — system nav bar gizlenir.
         // Bu olmazsa push'lanan LFAPlayView'ın üstünde NavigationStack'in default back chevron'u
@@ -730,7 +730,7 @@ struct LFAPlayView: View {
             // SAHNE VARIŞI — "bir yere geldim" bir SIRALAMADIR: önce ışık,
             // sonra sen, sonra araçların. Aynı anda gelirse hiçbiri gelmemiş
             // olur. Üçü de TEK ATIŞ (repeatForever YOK).
-            withAnimation(.easeOut(duration: 0.35)) { floorLit = true }
+            withAnimation(RDLMotion.honest(RDLMotion.settle)) { floorLit = true }
             withAnimation(.spring(response: 0.45, dampingFraction: 0.85).delay(0.12)) { heroSettled = true }
             withAnimation(RDLMotion.honest(RDLMotion.arrive)?.delay(0.28)) { railIn = true }
             // K2 — kalıcı isimlendirme bayrakları @State'e bir kez tohumlanır
