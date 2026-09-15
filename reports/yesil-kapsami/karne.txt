@@ -1,0 +1,24 @@
+YEŞİLİN KAPSAMI NÖBETİ — MUTASYON KARNESİ
+nöbet: tools/yesil_kapsami_guard.py
+
+M0 (dokunulmamış ağaç)  kod=0  YEŞİL
+   ✅ YEŞİLİN KAPSAMI TUTUYOR  (363 nöbet · 148 sayı basıyor · 157 basmıyor (taban 157) · 58 farklı biçim — mandal dışı)
+
+✅ M1 sayılı bir yeşil SAYISIZLAŞTIRILDI  [Y1]
+   beklenen=KIRMIZI  gerçek=KIRMIZI
+   🔴 Y1 SAYISIZ YEŞİL ARTTI: 158 > taban 157
+✅ KONTROL-1 zararsız yorum  [—]
+   beklenen=YEŞİL  gerçek=YEŞİL
+   ✅ YEŞİLİN KAPSAMI TUTUYOR  (363 nöbet · 148 sayı basıyor · 157 basmıyor (taban 157) · 58 farklı biçim — mandal dışı)
+✅ KONTROL-2 sayısız bir yeşil SAYI kazandı (mandal sıkılır)  [—]
+   beklenen=YEŞİL  gerçek=YEŞİL
+   🟢 MANDAL SIKILDI: 157 → 156
+✅ M2 NÖBETSİZ AĞAÇ  [Y0]
+   beklenen=KIRMIZI  gerçek=KIRMIZI
+   🔴 Y0 VAKUM: yalnız 1 nöbet bulundu (< 200).
+
+GERİ YÜKLEME kod=0  YEŞİL
+   ✅ YEŞİLİN KAPSAMI TUTUYOR  (363 nöbet · 148 sayı basıyor · 157 basmıyor (taban 157) · 58 farklı biçim — mandal dışı)
+   taban dosyası geri kondu: 157
+
+SONUÇ  4/4 geçti

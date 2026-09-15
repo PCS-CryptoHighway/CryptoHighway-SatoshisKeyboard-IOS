@@ -1,4 +1,4 @@
-5
+6
 # ═══════════════════════════════════════════════════════════════════════════
 # NÖBET VAKUM TABANI — boş ağaçta "temiz" diyen nöbet sayısı (indeks:16.4)
 #
@@ -25,6 +25,17 @@
 #   kritik_kapisiz_circiri     konu: ~/.claude/plans/piksel/
 #   nobet_strings_capasi_guard konu: KOK/tools (nöbetlerin KENDİSİNİ tarar)
 #   talep_karnesi_guard        konu: ~/.claude/plans/piksel/talepler.json
+#
+# ── 2026-09-15 · 5 → 6 (hüküm 21.240) ─────────────────────────────────────
+#   yesil_kapsami_guard        konu: KOK/tools (nöbetlerin KENDİ yeşilini tarar)
+#
+#   GEREKÇE: bu nöbet 'bir nöbet NE ÖLÇTÜĞÜNÜ söylemeden temiz diyemez'
+#   yasasını kurar ve konusu nöbetlerin KAYNAĞIDIR. Vakum sınavı yalnız
+#   `CryptoHighway/`i boşaltır, `tools/`u birebir KOPYALAR — yani bu
+#   nöbetin konusu boş ağaçta da YERİNDEDİR ve yeşil kalması KÖRLÜK
+#   DEĞİL doğru ölçümdür. Emsali hemen üstte: `nobet_strings_capasi_guard`.
+#   ⚠ Kendi Y0 vakum kapısı VAR: 200'den az nöbet bulursa KIRMIZI yanar
+#     (mutasyon sınavı M2 bunu kanıtlıyor: nöbetsiz ağaçta kırmızı).
 #
 # ── AYNI TURDA KAPATILAN 2 ────────────────────────────────────────────────
 #   build_borcu_guard   🔴 GERÇEKTİ: "git yok — ÖLÇÜLEMEDİ (bu bir 'temiz'

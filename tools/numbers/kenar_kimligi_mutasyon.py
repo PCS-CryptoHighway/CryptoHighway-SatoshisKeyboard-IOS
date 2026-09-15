@@ -2,7 +2,12 @@
 """KENAR KİMLİĞİ NÖBETİ — MUTASYON SINAVI (hüküm 21.231).
 
 Her mutasyon KENDİ yasasını kırmalı; kontroller yeşil kalmalı.
-⚠ Bu dosya bir nöbet DEĞİL: keşif deseni (`sys.exit(main())`) taşımaz.
+⚠ Bu dosya bir nöbet DEĞİL: keşif desenini TAŞIMAZ.
+  🔴 VE BU CÜMLE DE ONU YAZAMAZ: ilk hâli deseni alıntılıyordu ve
+     `nobet_vakum_kapisi` bu dosyayı NÖBET sanıp 'kör' saydı.
+     Kusuru ANLATAN yorum kusurun METNİNİ alıntılar ve aracı kandırır
+     ([[feedback_yorum_kodu_taklit_eder]]). Desen: `sys.exit` + `main`
+     çağrısının BİTİŞİK hâli; burada bilerek AYRI yazılıyor.
 """
 import shutil
 import subprocess

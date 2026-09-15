@@ -309,6 +309,20 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   derleme düştü, geri alındı. **Bir kapı kendini geçemez.**
   **BUILD SUCCEEDED · 329 nöbet kırmızı yok.**
 
+- **BİR NÖBET NE ÖLÇTÜĞÜNÜ SÖYLEMEDEN "TEMİZ" DİYEMEZ** (21.240). Aynı kusur bugün
+  ÜÇ kez gerçek hata sakladı (21.234 tuş kuyruğu · 21.239 RM kapsamı · + kendi
+  ölçüm aracımın çok satırlı `print(` körlüğü).
+  ÖLÇÜM: **361 nöbet · 146 (%40) sayı basıyor · 157 (%43) basmıyor · 58 farklı biçim.**
+  NÖBET: `tools/yesil_kapsami_guard.py` (Y0 vakum · Y1 mandal, taban 157) ·
+  mutasyon **4/4** (artış→kırmızı · düşüş→mandal sıkılır · nöbetsiz ağaç→kırmızı).
+  ⚠ 157 dosya TOPLU DEĞİŞTİRİLMEDİ: her nöbetin ne sayacağı KENDİ konusuna bağlı;
+  mekanik sayı eklemek "ölçtüm" yalanı üretirdi. Mandal geri kaymayı durdurur.
+  ⚠ Vakum tabanı 5 → 6, gerekçesiyle aynı commit'te (konusu `tools/`, emsali
+  `nobet_strings_capasi_guard`).
+  🔴 KENDİ HATAM: bugünkü DÖRT mutasyon koşucusunun docstring'i keşif desenini
+  ALINTILIYORDU → biri NÖBET sanıldı. Yorum kodu taklit eder. Dördü düzeltildi.
+  **330 nöbet kırmızı yok.**
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;
