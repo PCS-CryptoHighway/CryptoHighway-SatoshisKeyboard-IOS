@@ -227,6 +227,21 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   "çağrısız merdiven" tek dosyalık düzenlemeyle kurulamıyor; sınav yenilendi.
   ⚠ Mandal notu DÜRÜSTLEŞTİRİLDİ: 19→13 ÖLÇÜM, 13→7 ONARIM — ayrı yazıldı.
 
+- **SESSİZ ≠ GÖRÜNMEZ · KARE KONTRASTI ALETİ** (indeks 21.235). Reader'ın "olmamış"
+  dediği Pro sayfasına nihayet BAKILDI (sim-probe + alt-kare).
+  ⚠ İlk okuma YANLIŞ: "alt bar kesiyor" sandım, ALT kare dibin TEMİZ olduğunu
+  gösterdi (yüzen bar içeriğin üstünden geçer — normal).
+  GERÇEK kusur: `MarketProvenanceLine` fısıltı şeridi **2.58 : 1** — WCAG'ın
+  İRİ metin eşiği 3.0'ın bile ALTINDA, para yolundaki kartta.
+  Niyet ("baskı yok") DOĞRU ve korundu; kusur DEĞERDEYDİ.
+  Ölç–değiştir–ölç: **2.58 → 4.42 (0.55) → 4.80 (0.58)** ✅
+  ALET: `tools/numbers/kare_kontrasti.py` — saf Python PNG çözücü + WCAG.
+  Keşif deseni BİLEREK kırıldı (nöbet değil, argüman isteyen okuma aleti).
+  ⚠ SINIF ÖLÇÜLDÜ, TOPLU DEĞİŞTİRİLMEDİ: 1147 renk çağrısının 368'i opaklık
+  < 0.45, 203'ü bir METNİN zincirini başlatıyor. **203 bir kusur sayısı DEĞİL
+  bir OKUMA LİSTESİ** — kontrast zemine bağlı, zemin ancak KAREDE görünür.
+  **328 nöbet kırmızı yok · BUILD SUCCEEDED.**
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;

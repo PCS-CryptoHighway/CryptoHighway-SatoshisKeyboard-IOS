@@ -3,6 +3,56 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · Pro sayfasına BAKTIM — ve bir satır okunmuyormuş
+
+Sen Pro sayfası için **"olmamış"** demiştin. O turdan beri sayfaya çok
+dokundum ama **bakmadım.** Bu sefer baktım: simülatörde iki kare aldım, üst
+ve dip.
+
+### Önce yanıldım
+
+Üst karede "alt bar içeriği kesiyor" sandım. Dip karesi bunu **çürüttü** —
+dip tertemiz. Gördüğüm şey sayfanın kaydırma hâliydi; yüzen bar içeriğin
+üstünden geçer, bu normal. **Kendi gözümü de ölçüm düzeltti.**
+
+### Gerçek kusur başkaydı
+
+Terminal kapısı kartının alt iki satırı — *"YOUR EDGE · KEYBOARD…"* ve
+*"DŌJŌ → TERMINAL…"* — zeminden neredeyse ayırt edilemiyordu.
+
+Bunun için bir **alet yazdım**: kareden piksel okuyup okunabilirlik oranını
+hesaplıyor. Sonuç:
+
+    2.58 : 1     (standart: normal metin 4.5, iri metin 3.0)
+
+**İri metin eşiğini bile geçmiyordu** — üstelik para yolundaki bir kartta.
+
+### Niyet doğruydu, değer yanlıştı
+
+O satırın sönük olması **bilerek**: dosyanın kendi başlığı *"buton yok, baskı
+yok, geri sayım yok"* diyor — yani oyuncuya baskı kurmayan sessiz bir damga.
+O niyet **doğru** ve korudum. Kusur niyette değil **değerdeydi:** *sessiz* ile
+*görünmez* aynı şey değil.
+
+Ölç–değiştir–ölç döngüsüyle çözdüm:
+
+    2.58  →  4.42  →  **4.80**   ✅
+
+Şerit hâlâ karttaki **en sessiz şey** — hiyerarşi bozulmadı.
+
+### Ve bu tek yer mi diye baktım
+
+Oyunda **203 metin** düşük opaklıkla çiziliyor. Ama bunu bir kusur listesi
+gibi sunmayacağım ve **hiçbirini ölçmeden değiştirmedim**: bir yazının okunup
+okunmadığı, altındaki zemine bağlı — ve zemin ancak **karede** görünür.
+Artık aletim var; her biri kendi karesinde tek tek ölçülecek.
+
+⚠ Bu turda altı kez hipotezim ölçümle çürüdü. Ölçmeden 203 yeri değiştirmek
+tam da o hatanın büyük hâli olurdu.
+
+**328 nöbet, kırmızı yok.**
+
+
 ## 2026-09-15 · "Butonlar" — altı tuş onarıldı, ama asıl bulgu başkaydı
 
 Senin listendeki üçüncü kelime **"butonlar"**. Elimde "19 üslupsuz tuş var"

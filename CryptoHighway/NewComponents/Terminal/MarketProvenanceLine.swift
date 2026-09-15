@@ -207,7 +207,19 @@ struct MarketProvenanceLine: View {
 
     private func whisper(_ text: String) -> some View {
         Text(text)
-            .foregroundStyle(.colorTextDark.opacity(0.35))
+            // 🔴 SESSİZ ≠ GÖRÜNMEZ (2026-09-15 · hüküm 21.235)
+            //    Gerçek kareden ÖLÇÜLDÜ (`tools/numbers/kare_kontrasti.py`,
+            //    `karne/probe/pro-alt.png`): bu şerit **2.58 : 1** kontrastla
+            //    çiziliyordu — WCAG'ın İRİ metin eşiği olan 3.0'ın bile
+            //    ALTINDA. Dosyanın başlığındaki niyet ("baskı yok, geri sayım
+            //    yok") DOĞRU ve korunuyor; kusur niyette değil DEĞERDEYDİ.
+            //    Zemin ≈23, mürekkep ≈90, tam güç ≈214 ölçüldü ⇒ 4.5:1 için
+            //    gereken opaklık ≈0.55; ölçüm 0.55te 4.42 dedi (metin gri değil
+            //    TURKUAZ tonlu — analitik tahmin biraz eksik kalıyor), 0.58te
+            //    kapı geçildi. Şerit hâlâ karttaki EN SESSİZ şey.
+            //    ⚠ Bir sayı yorumda değil ÖLÇÜMDE doğrulanır: değişiklik
+            //      sonrası kare yeniden ölçüldü.
+            .foregroundStyle(.colorTextDark.opacity(0.58))
             .rdlYazi(.satir)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
