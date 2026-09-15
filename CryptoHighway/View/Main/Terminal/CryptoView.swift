@@ -216,11 +216,14 @@ struct CryptoView: View {
                             // mesajı taşıyor; üçüncü katman bilgi gürültüsüydü.
                             // Compliance mesajı korunuyor (watermark + footer).
                         }
+                        // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · kap_zemini numune ②)
+                        //    Dolgu ZATEN `Color.kartZemini` idi — `.colorBlack.opacity(0.2)`
+                        //    diye ELLE yazılmış hâli. Pro kökünde bu dört kez tekrarlanıyordu
+                        //    ve kanonik kabuk çağrısı SIFIRDI: yani kanona eklenen dövülmüş
+                        //    bizote bu sayfaya HİÇ ulaşmıyordu (ekipman sayfasıyla aynı kusur,
+                        //    hüküm 21.222). Kopyalamak benimsemek değildir.
                         .padding(normalizeWidth(12))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(12))
-                                .fill(.colorBlack.opacity(0.2))
-                        )
+                        .cardStyle(cornerRadius: normalize(12))
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(4))
                         .id("proChart")
@@ -687,12 +690,15 @@ struct CryptoView: View {
                 .font(.system(size: normalize(10), weight: .semibold))
                 .foregroundStyle(.colorTextDark.opacity(0.3))
         }
+        // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · kap_zemini numune ②)
+        //    Dolgu ZATEN `Color.kartZemini` idi — `.colorBlack.opacity(0.2)`
+        //    diye ELLE yazılmış hâli. Pro kökünde bu dört kez tekrarlanıyordu
+        //    ve kanonik kabuk çağrısı SIFIRDI: yani kanona eklenen dövülmüş
+        //    bizote bu sayfaya HİÇ ulaşmıyordu (ekipman sayfasıyla aynı kusur,
+        //    hüküm 21.222). Kopyalamak benimsemek değildir.
         .padding(.vertical, normalizeHeight(8))
         .padding(.horizontal, normalizeWidth(12))
-        .background(
-            RoundedRectangle(cornerRadius: normalize(8))
-                .fill(.colorBlack.opacity(0.2))
-        )
+        .cardStyle(cornerRadius: normalize(8))
     }
 
     // MARK: - Realize Sheet
@@ -745,11 +751,14 @@ struct CryptoView: View {
                         .p1xVoice(pnlString)
                 }
             }
+            // 🔴 KANONİK KABUĞA ÇEKİLDİ (2026-09-15 · kap_zemini numune ②)
+            //    Dolgu ZATEN `Color.kartZemini` idi — `.colorBlack.opacity(0.2)`
+            //    diye ELLE yazılmış hâli. Pro kökünde bu dört kez tekrarlanıyordu
+            //    ve kanonik kabuk çağrısı SIFIRDI: yani kanona eklenen dövülmüş
+            //    bizote bu sayfaya HİÇ ulaşmıyordu (ekipman sayfasıyla aynı kusur,
+            //    hüküm 21.222). Kopyalamak benimsemek değildir.
             .padding(normalizeWidth(16))
-            .background(
-                RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(.colorBlack.opacity(0.2))
-            )
+            .cardStyle(cornerRadius: normalize(12))
             .padding(.horizontal, normalizeWidth(24))
 
             Text(String(format: AppLocale.t("positions.closeAll.body"), "\(count)"))

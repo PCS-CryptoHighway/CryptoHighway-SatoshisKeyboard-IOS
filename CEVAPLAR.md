@@ -3,6 +3,27 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-15 · Pro sayfası — aynı kusur, dört kat
+
+Ekipman sayfasında bulduğum şeyi Pro'da aradım. Aynısı çıktı, daha da fazlası:
+
+**Pro kökünde 8 kap var, kanonik kabuk çağrısı SIFIRDI** — ve beş dolgunun
+**dördü** `.colorBlack.opacity(0.2)`, yani oyunun kart malzemesinin ta
+kendisi, **dört ayrı yerde elle yazılmış.**
+
+Üçü düz karttı (kenarında durum taşımıyor) ve kanona çekildi: grafik kartı,
+pozisyon satırı, "hepsini kapat" kartı. Artık üçü de kanona gelen her
+iyileştirmeyi alıyor — bu turda eklenen **dövülmüş kenar** dahil. Karede
+grafik kartının üst kenarındaki ince ışık çizgisi o.
+
+Dördüncüsü boş-durum yer tutucusunun içinde, farklı yapıda — dokunulmadı.
+
+Mandal **139/48 → 139/51**.
+
+⇒ Yöntem işliyor: ekran ekran, her seferinde ölçüp, dokunulmayanın sebebini
+yazarak. İki ekran bitti (ekipman · Pro), sıra öbürlerinde.
+
+
 ## 2026-09-15 · Takılmanın peşine düştüm — ve hipotezim çürüdü (iyi ki)
 
 Kapı kırmızıydı (saniyede ~15 ms takılma) ve "sürekli" kelimesi bir imza:

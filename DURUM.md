@@ -108,6 +108,12 @@ Kanıt: `bash tools/nobetler.sh` → **322 nöbet, kırmızı yok** · derleme t
   ⚠ Mutasyon nöbetin KENDİ kusurunu yakaladı: kapı araması sınırsızdı
   (`zZonDisappear` = `onDisappear`) — alt dize tuzağının ÜÇÜNCÜ yüzü, `\b` ile çivilendi.
 
+- **Kap numunesi ② — Pro kökü** (hüküm 21.222'nin uygulaması). 8 kap, kanonik
+  kabuk SIFIR; beş dolgunun DÖRDÜ `.colorBlack.opacity(0.2)` = `kartZemini`,
+  elle yazılmış. Üçü (grafik kartı · pozisyon satırı · hepsini-kapat kartı)
+  kanona çekildi; dördüncüsü boş-durum yer tutucusunda, farklı yapı, bırakıldı.
+  Mandal 139/48 → 139/51.
+
 ### SONRAKİ ADIM
 
 0. **🔴 TELEFON BORCU — cihaz `unavailable`.** `d22bef56` ve sonrası yerelde;
