@@ -288,11 +288,19 @@ extension Settings {
 
                     SettingsDivider()
                     SettingsSectionRow(title: "Check for Updates") {
-                        // Open the app's App Store page so users can update.
-                        // Pre-launch the bundle resolves to nothing; post-launch
-                        // it deep-links into the live listing automatically.
-                        let bundleId = Bundle.main.bundleIdentifier ?? "com.pcs.cryptohighway"
-                        if let url = URL(string: "itms-apps://itunes.apple.com/app/\(bundleId)") {
+                        // 🔴 2026-09-17 — BAĞLANTI PAKET ADIYLA KURULUYORDU VE AÇMIYORDU.
+                        // Eski hâl `…/app/\(bundleId)` idi ve yorumu "post-launch it
+                        // deep-links into the live listing automatically" diyordu. Bu bir
+                        // VARSAYIMDI: `itms-apps://` şeması SAYISAL app id ister, paket
+                        // adıyla mağaza sayfası AÇILMAZ. Düğme sessizce hiçbir şey
+                        // yapmıyordu — kusurun şekli "hata" değil SESSİZLİK.
+                        //
+                        // Kimlik UYDURULMADI, App Store Connect'ten okundu
+                        // (`npm run kapi:durum` → `id=6758083635`, 2026-09-17).
+                        // Tek kullanım yeri burası; ikinci bir kopya doğarsa ikisi
+                        // ayrışabilir, bu yüzden sabit ADIYLA ve gerekçesiyle duruyor.
+                        let appStoreId = "6758083635"
+                        if let url = URL(string: "itms-apps://itunes.apple.com/app/id\(appStoreId)") {
                             UIApplication.shared.open(url)
                         }
                     }

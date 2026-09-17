@@ -7,6 +7,8 @@ KARANLIK DESEN SÖZLÜĞÜ — mutasyon koşusu (2026-09-10) · tools/numbers/ka
   MK3 · TR'ye "TÜKENDİ" değeri girer                       → Y2
   MK4 · EN'e "Rate locked while subscribed" girer          → Y3
   MK5 · bir View'a `"https://shop.example.com/checkout"`    → Y4
+  MK6 · TR'ye "İlk 10.000 dolmadan koltuğunu say" girer     → Y2 (sayı+dolmak)
+  MK7 · EN'e "before the first 10,000 fill up" girer         → Y2 (sayı+dolmak)
   KONTROL · yorumda "SOLD OUT" yazılır                      → YEŞİL
 Yedek DİSKTE (`.orijinal`); SHA karşılaştırması. Kaynağı DEĞİŞTİRİR — nobetler.sh ile eşzamanlı koşulmaz.
 """
@@ -77,6 +79,14 @@ def main():
     adim("MK3 · TR 'TÜKENDİ'", "Y2", lambda: ekle(TR, '"mut.soldout" = "TÜKENDİ";\n'))
     adim("MK4 · EN 'Rate locked while subscribed'", "Y3", lambda: ekle(EN, '"mut.lock" = "Rate locked while subscribed";\n'))
     adim("MK5 · View'a dış satış URL'si", "Y4", lambda: degis(VIEW, CAPA, CAPA + '    private let mutUrl = "https://shop.example.com/checkout"\n'))
+    # 🔴 MK6/MK7 (2026-09-17 · hüküm 21.287) — SAYI+DOLMAK kalıbı.
+    #   Gerçek örnek: paylaşım metni "İlk 10.000 dolmadan koltuğunu say" diyordu
+    #   ve Y2'den GEÇİYORDU (liste yalnız SOLD OUT/TÜKENDİ/son N koltuk/last
+    #   chance taşıyordu). Kıtlık gerçekti ama cümle DOLUYOR imasıyla aciliyet
+    #   üretiyordu; kontenjanın ~%0,2'si doluydu. Metin düzeltildi, kalıp
+    #   listeye eklendi — ve bu iki mutasyon kalıbın ISIRDIĞINI kanıtlar.
+    adim("MK6 · TR 'İlk 10.000 dolmadan koltuğunu say'", "Y2", lambda: ekle(TR, '"mut.dolmadan" = "İlk 10.000 dolmadan koltuğunu say.";\n'))
+    adim("MK7 · EN 'before the first 10,000 fill up'", "Y2", lambda: ekle(EN, '"mut.fillup" = "Count your seat before the first 10,000 fill up.";\n'))
     adim("KONTROL · yorumda SOLD OUT", None, lambda: degis(VIEW, CAPA, CAPA + "    // kontrol: SOLD OUT yorumda — sayılmaz\n"))
 
     geri()

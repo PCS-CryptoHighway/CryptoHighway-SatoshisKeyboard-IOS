@@ -18,7 +18,10 @@ buradan geçer. Yeni kalıp görülünce LİSTEYE EKLENİR.
   Y1  ÇAPA FİYAT: Swift'te `.strikethrough(` (yorumsuz) → 0; EN/TR değerlerinde
       `Save $` · `SAVE $` · `% OFF` · `vs monthly` · `aylığa göre tasarruf` → 0.
   Y2  SAHTE KITLIK: EN/TR değerlerinde `SOLD OUT` · `TÜKENDİ` · `only N left` ·
-      `son N adet/koltuk` · `last chance` · `son şans` → 0.
+      `son N adet/koltuk` · `last chance` · `son şans` · `<sayı> dolmadan` ·
+      `before the first <sayı> fill up` · `dolmak üzere` · `filling up fast` → 0.
+      ⚠ Kıtlığın KENDİSİ yasak değil (kurucu kontenjanı gerçek ve sunucu
+      sayaçlı); yasak olan DOLUYORMUŞ imasıyla aciliyet üretmektir.
   Y3  KAYIP-KORKUSU TUTMA: `rate locked` · `locked while subscribed` ·
       `while you('re| are) subscribed` · `abone kaldığın sürece` · `iptal edersen
       kaybedersin` → 0.
@@ -41,7 +44,15 @@ KALIPLAR = {
     # `% OFF` yalnız FİYAT bağlamında: "shaving 0.9% off the odds" (tier öğretisi,
     # drop olasılığı) bir indirim değildir — ilk yazım onu yakaladı (yanlış pozitif).
     "Y1 çapa fiyat": re.compile(r"Save \$|SAVE \$|\bSAVE \d+%|\d+% off\s+(?:the\s+)?(?:price|monthly|annual|yearly|plan|first)\b|vs\.? monthly|aylığa göre tasarruf", re.I),
-    "Y2 sahte kıtlık": re.compile(r"\bSOLD OUT\b|\bTÜKENDİ\b|\bonly \d+ left\b|\bson \d+ (adet|koltuk)\b|\blast chance\b|\bson şans\b", re.I),
+    # 🔴 2026-09-17 — "SAYI + DOLMAK" KALIBI EKLENDİ (hüküm 21.287).
+    #   Yakalanmayan gerçek örnek: "İlk 10.000 dolmadan koltuğunu say." /
+    #   "Count your seat before the first 10,000 fill up." Kıtlık GERÇEKTİ
+    #   (sunucu sayaçlı, EARLY_USER_TOTAL_SLOTS = 10_000) ama cümle DOLUYOR
+    #   imasıyla aciliyet üretiyordu; ölçümde kontenjanın ~%0,2'si doluydu.
+    #   Kalıp SAYIYA çapalı: çıplak "dolmadan" yakalanmaz, çünkü "süre
+    #   dolmadan iptal et" MEŞRU bir abonelik cümlesidir ve onu yakalamak
+    #   kalıcı yanlış alarm olurdu.
+    "Y2 sahte kıtlık": re.compile(r"\bSOLD OUT\b|\bTÜKENDİ\b|\bonly \d+ left\b|\bson \d+ (adet|koltuk)\b|\blast chance\b|\bson şans\b|\b\d[\d.,]* dolmadan\b|\bbefore the first \d[\d.,]* fill up\b|\bdolmak üzere\b|\bfilling up fast\b", re.I),
     "Y3 kayıp-korkusu tutma": re.compile(r"rate locked|locked while subscribed|while you(?:'re| are) subscribed|abone kaldığın sürece|iptal edersen kaybedersin", re.I),
 }
 DIS_SATIS = re.compile(r"https?://[^\"\s]*(?:checkout|/buy\b|/purchase\b|shop\.)", re.I)
