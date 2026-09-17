@@ -21,6 +21,25 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🚀 TESTFLIGHT 390 YÜKLENDİ · SÜRÜM 1.2 → 1.3 · ASC'DEN DOĞRULANDI** (21.286): build 389→390 arşivi
+  geçti ama Apple reddetti — `CFBundleShortVersionString [1.2] must contain a higher version than the
+  previously approved version [1.2]` + `Invalid Pre-Release Train. The train version '1.2' is closed`.
+  YAYINLANAN SÜRÜMÜN TRENİ KAPANIR; build numarası yetmez. 1.2.1 DEĞİL 1.3 seçildi: 1.2.1 Reader'ın
+  düzeltme sürümü kararıdır ve `surum/1.2.1` dalındadır (ölçüldü: 272 · 1.2), bu dal ise 544 kayıt
+  önde/yeni içerik. Apple karşılaştırmayı ONAYLANAN sürümle yapıyor ⇒ 1.3 sonrası 1.2.1 hattı açılabilir.
+  İkiz atlanmadı (Debug+Release iki yerde 1.3, kalan "1.2;" = 0). Betiğin "✅ yüklendi" sözüne
+  GÜVENİLMEDİ (o satır bir kez yalan söylemişti): `npm run kapi:durum` → **`build 390 VALID geçerli
+  yüklendi 0.1 saat önce`**; aynı liste 389'u HİÇ göstermiyor ⇒ 12 Eylül'deki 90382 kota reddi de
+  doğrulandı. ÖLÇÜLMEDİ: TestFlight gruplarına dağıtım. YAPILMADI: App Store'a sürüm gönderilmedi —
+  Reader kararı (mağazada 1.2 READY_FOR_SALE, incelemedeki build 272).
+- **🧮 KEŞİF SÜZGECİ TEK KAYNAĞA** (21.285): teslim kapısı "diskte 344, koşan 332, 12 atlandı" deyip
+  arşivi durdurdu. Fark GERÇEK DEĞİLDİ: koşucu deseni `$KOD_SUZ` ile (docstring elenerek) arıyor,
+  kapı ham `grep` yapıyordu; 344 − 12 `*_mutasyon.py` = 332. Sınıfın ALTINCI ısırığı — desen iki kez
+  inceltilmiş (2026-09-11 `#`, 2026-09-12 docstring), ikisi de yalnız koşucuya işlenmişti. Süzgeç
+  `tools/ortak/kod-suz.awk`a çıkarıldı; iki araç aynı dosyayı okuyor, bağımsız sayım KORUNDU.
+  KANIT: kapı "332 koştu · diskte 332 keşfedildi (iki bağımsız sayım EŞİT)"; elle koşumda 332 nöbet,
+  tek kırmızı `build_borcu_guard` (muafiyetli). ÖLÇÜLMEDİ: süzgecin kendi mutasyon sınavı yok.
+
 - **🧪 MUTASYON KOŞUCUSU ONARILDI + GÖREV TAHTASI ÖLÇÜLDÜ** (21.284): tahta beş kalemde bayatmış —
   #60 kodda zaten yapılmış (`ertele()` + ERROR seviyeli `tick_lost/deferred/recovered`), #61 ve #78
   bugün koşuldu ve yeşil (72/72), #63 diskte, #79 karnesi 13/13. Açık olan tek kalem #62'ydi, üç

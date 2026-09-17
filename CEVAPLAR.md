@@ -3,6 +3,47 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · 🚀 BUILD 390 YÜKLENDİ — ve "versiyon niye değişsin" sorunun cevabı geldi
+
+Build'i attım, **App Store Connect'te duruyor ve geçerli.** Yolda iki engel çıktı; ikisini de
+anlatıyorum çünkü ikincisi senin bana sorduğun bir sorunun cevabı.
+
+**1) Teslim kapısı haklı görünüp haksız çıktı.** Betik "diskte 344 sınav var ama 332'si koştu,
+12'si atlandı" deyip build'i durdurdu. İki ihtimal vardı ve zıt sonuçlar doğuruyorlardı: ya gerçekten
+12 sınav atlanıyordu, ya iki sayaç farklı soru soruyordu. Ölçtüm: **ikincisi.** Sayaçlardan biri dosya
+künyelerini eleyip sayıyor, öteki elemeden sayıyordu; aradaki 12 dosya o deseni yalnız kendi künyesinde
+anıyordu. Kapıyı gevşetmedim — **eleme kuralını tek bir dosyaya çıkarıp ikisini de ona bağladım.**
+Artık ikisi aynı soruyu soruyor: `332 = 332`.
+
+**2) Apple 1.2'yi kapatmış.** Build numarasını 390'a çıkardım, paket hazırlandı, Apple reddetti:
+
+> *"1.2 sürümü, daha önce onaylanan 1.2'den yüksek olmalı. 1.2 treni yeni build'lere KAPALI."*
+
+İşte bunu sormuştun: *"build build ilerlenmiyor mu, versiyon niye değiştirelim ki."* Cevap artık
+tahmin değil, Apple'ın kendi yazısı: **bir sürüm yayınlandığı an o hat kapanır.** Ondan sonraki ilk
+build bile daha yüksek bir sürüm numarası ister.
+
+**Ne yaptım:** sürümü **1.3** yaptım ve build 390 yüklendi. **1.2.1'i sana sakladım** — senin 1.2.1
+kararın "düzeltme sürümü" içindi ve o ayrı bir dalda duruyor (orada hâlâ 272 · 1.2). Bu dal ise 544
+kayıt önde ve yeni içerik taşıyor; onu 1.2.1 diye adlandırmak, senin "1.2.1 hazırlığına geçme"
+dediğin şeyi bozardı. Apple'ın karşılaştırması **yayınlanmış** sürümle yapıldığı için 1.3'ten sonra
+1.2.1 hattı hâlâ açılabilir.
+
+**Ve "yükledim" demekle yetinmedim.** Betiğin kendi uyarısı var: bu satır bir kez yalan söylemiş.
+Apple'a sordum, cevabı şu:
+
+> **build 390 · VALID · geçerli · yüklendi 0.1 saat önce**
+
+Aynı liste **389'u hiç göstermiyor** — yani 12 Eylül'de o build'in yüklenmemesi bir arıza değil,
+Apple'ın günlük yükleme sınırıymış; bu da böylece doğrulandı.
+
+**Ölçmediğim:** build'in TestFlight'ta test gruplarına dağıtıldığı (geçerli olması işlemenin bittiği
+demek, dağıtım ayrı bir adım).
+
+**Yapmadığım (bilerek):** App Store'a sürüm **göndermedim**. Bu sadece TestFlight. Mağazadaki 1.2
+satışta duruyor, incelemedeki build hâlâ 272; gönderim senin kararın.
+
+
 ## 2026-09-17 · 🧪 SINAVIN KANITI GEÇİCİ KLASÖRDE DURUYORMUŞ
 
 Senin kararını beklediğim kalemlerden birine geçemeyince, iş listesindeki eski maddelere döndüm —
