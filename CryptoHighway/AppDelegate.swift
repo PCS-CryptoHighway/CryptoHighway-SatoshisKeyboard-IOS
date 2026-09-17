@@ -69,6 +69,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
             CrashDiagnostics.shared.start()
         }
 
+        // 🔴 PUAN İSTEMİ GÖZLEMCİLERİ — TEK SATIR, AMA OLMAYINCA DOSYA ÖLÜ
+        //    (2026-09-17 · hüküm 21.290). `ReviewPrompt` yazılmıştı, beş kapısı
+        //    ve kendi bağlantıları hazırdı, ama `begin()` hiçbir yerden
+        //    çağrılmıyordu: 12 kazanım sayacı hiç dolmuyor, istem hiç
+        //    sorulmuyordu. Dosyanın kendi uyarısı birebir gerçekleşmiş.
+        //    Ölçüldü: dinlediği İKİ bildirim de gerçekten post ediliyor
+        //    (`.positionClosed` beş yerden `PnLClosePayload` ile,
+        //     `.achievementCelebrationEnded` tören bitiminde) — yani gözlemci
+        //    dolu kapıda bekliyordu, eksik olan yalnız kurulumdu.
+        //    BURADA: ölçüm/altyapı kümesinin sonunda. Ağ yok, disk yok, yalnız
+        //    iki NotificationCenter aboneliği — açılış bütçesine dokunmaz.
+        //    Idempotent (ikinci çağrı no-op), bu yüzden yeniden kurulumda da
+        //    güvenli. NÖBET: tools/numbers/puan_istemi_kurulumu_guard.py
+        ReviewPrompt.begin()
+
         UIRefreshControl.appearance().tintColor = .white
         // Override point for customization after application launch.
         FirebaseApp.configure()
