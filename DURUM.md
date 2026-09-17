@@ -21,6 +21,12 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **⏸ S1 ETKİNLİK DEVRİ → PARK-READER** (21.272). Ölçüm tekrar edilmedi (09-10 kanıtı): canlı `.env`de
+  `EVENT_ROTATION_ENABLED` YOK · 3 tanım (hepsi ENDED, 08-28/08-30) · devir işi karanlık ve karanlığını
+  loga yazıyor. Açılış = prod yazımı + bayrak ⇒ READER-EL; tek `!` komutu CEVAPLAR'da. Sıra durmadı →
+  **S2 (1.2.1)** başladı; taban `93f4f785` (build 272) ve düzeltme kayıtları (`1a9e76cd`, `7e586fd2`)
+  doğrulandı. Canlı sürüm 1.2 · geliştirme dalı 389.
+
 - **✅ YAYIN İNDİ — iki ortamlı doğrulama + tazelenen site metni canlıda** (21.271, 2026-09-17).
   Test kapısı: kırmızı 6 = taban (geçen 5011); deploy hüküm nöbetleri 10+14 vaka temiz; S1–S6 tamam,
   DEPLOY OK. Canlı `/health` 13:31Z: `apple {ok, production}` · db/firebase/redis/worker'lar ayakta.

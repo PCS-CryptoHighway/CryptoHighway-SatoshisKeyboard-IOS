@@ -3,6 +3,33 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · 🎪 HAFTALIK ETKİNLİKLER — açma düğmesi sende
+
+Sıradaki iş haftalık etkinlik devrini açmaktı. Zemini ölçtüm, hazır:
+
+- Oyunda **üç etkinlik tanımı** duruyor (LFA Grand Prix · Trading Cup · 2X Highway Pass XP).
+  Üçü de bitmiş durumda; sonuncusu 28–30 Ağustos'ta koşmuş.
+- Devir işi her saat başı çalışıyor ama **kapalı** — ve kapalı olduğunu kendi kaydına yazıyor,
+  yani sessizce hiçbir şey yapmıyor numarası çekmiyor.
+- Açıldığında ne olur: ilk saat :50'de bu üç etkinliğin **yeni kopyası** sıradaki hafta sonu için
+  açılır. Yeni içerik uydurulmaz, var olan birebir kopyalanır. Aynı aileden ikinci bir tur
+  açılmasını, ödülü hâlâ dağıtılan bir turun üstüne binmesini engelleyen kapılar zaten içinde.
+
+**Neden bende değil:** bu canlı sunucuya kalıcı bir satır yazıyor ve bir düğmeyi açıyor —
+ikisi de senin kararın. Kendim açmadım. İstersen sohbete olduğu gibi yapıştır:
+
+```
+! ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app 'cd /home/ubuntu/CryptoHighwayServer && cp .env .env.yedek-$(date +%Y%m%d-%H%M) && sed -i "/^EVENT_ROTATION_ENABLED=/d" .env && echo "EVENT_ROTATION_ENABLED=true" >> .env && pm2 restart all --update-env && echo "ACILDI - ilk devir bir sonraki saat :50te"'
+```
+
+Komut önce ayar dosyanın yedeğini alır, sonra tek satırı yazar. Açıldıktan sonra ilk devri ben
+ölçerim (takvimde görünüyor mu, kayıt "kapalı" demeyi bıraktı mı).
+
+**Sıra durmadı:** bunu beklerken **1.2.1 düzeltme sürümüne** başladım — mağazadaki 1.2'nin
+üstüne yalnız düzeltmeler. Tabanı doğruladım: mağazadaki sürümün kaydı elimde ve planın saydığı
+düzeltmelerin hepsi yerinde duruyor.
+
+
 ## 2026-09-17 · ✅ YAYIN İNDİ — para kapısı uçtan uca kurulu
 
 **Oldu.** Sunucunun yeni hâli canlıda. Artık hem mağazadan gelen gerçek satın almalar hem de
