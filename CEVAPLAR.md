@@ -3,6 +3,30 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-18 · 📦 BUILD 391 ATILDI — 1.3'ün dört düzeltmesi de içinde
+
+Build çıktı ve **Apple'ın kendi kaydıyla doğrulandı**: `391 · geçerli`.
+
+**İçindekiler:**
+- Deneme şartı satırı — ölçtüm, zaten varmış
+- **"Check for Updates" düğmesi** — artık gerçekten mağazayı açıyor (eskiden hiçbir şey yapmıyordu)
+- **Sahte aciliyet kalktı** — "İlk 10.000 dolmadan" yerine kıtlık sayılabilir biçimde söyleniyor
+- **Puan isteme** — yazılmış ama hiç çağrılmayan alet bağlandı
+
+**Küçük ama önemli bir an yaşandı:** yükleme "başarılı" dedi, ama Apple'a sorduğumda build listede
+**yoktu**. Bu iki şey olabilirdi — ya Apple henüz işlememişti, ya da yükleme gerçekte olmamıştı
+(bu araç daha önce tam böyle yanlış söylemiş). İkisini ayırmadan "attım" demedim; dört dakika bekleyip
+tekrar sordum ve bu sefer göründü. **Aracın raporu ile Apple'ın kaydı aynı an değil** — erken bakıp
+"olmadı" demek de, rapora güvenip "oldu" demek de yanlış olurdu.
+
+**Yapmadığım (bilerek):** App Store'a sürüm **göndermedim**. Mağazada 1.2 satışta duruyor.
+Gönderim senin kararın.
+
+**Sırada bende olan iş:** eski listede gerçekten açık kalan tek seri (kullanım yaldızı ekranının
+oyun tarafı). **Sende bekleyen:** kervan rafı için App Store'da tekil eşya ürünü açılsın mı —
+raf ancak öyle dolar.
+
+
 ## 2026-09-17 · ⭐ PUAN İSTEME ÖZELLİĞİ YAZILMIŞ AMA HİÇ ÇAĞRILMIYORMUŞ — 1.3'ün dördü de tamam
 
 Oyuncudan App Store puanı isteyen alet baştan sona yazılmış: ne zaman sorulacağını belirleyen

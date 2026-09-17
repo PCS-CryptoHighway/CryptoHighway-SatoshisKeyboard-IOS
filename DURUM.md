@@ -21,6 +21,16 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **📦 TESTFLIGHT 391 ATILDI + ASC DOĞRULAMASI** (21.291): build 390 → 391, sürüm 1.3. Kapılar:
+  333 nöbet · entitlements altın · dil temiz · iki bağımsız sayım EŞİT · `build_borcu_guard` muafiyeti
+  basıldı. ARCHIVE/Upload/EXPORT SUCCEEDED. 🔴 Betiğin sözüne GÜVENİLMEDİ: ilk `kapi:durum` sorgusunda
+  391 listede YOKTU (390/388/387/386 vardı) — "Apple işlememiş" ile "yükleme olmamış" ayırt edilmeden
+  hüküm verilmedi; 4 dk sonra yeniden soruldu → **`build 391 VALID geçerli`**. Build'in taşıdığı dört
+  düzeltme: deneme ifşası (zaten vardı) · ölü Güncelle düğmesi → `id6758083635` · sahte aciliyet →
+  sayılabilir kıtlık + Y2 nöbeti · puan istemi → bağlandı + nöbet + 3 mutasyon. TELEFON BORCU KAPANDI.
+  ÖLÇÜLMEDİ: TestFlight gruplarına dağıtım · düzeltmelerin cihazdaki davranışı. YAPILMADI: App Store'a
+  sürüm gönderilmedi (mağazada 1.2 READY_FOR_SALE, incelemedeki build 272) — Reader kararı.
+
 - **⭐ PUAN İSTEMİ ÖLÜ KODDU → BAĞLANDI + NÖBET** (21.290): `ReviewPrompt` beş şartıyla ve kendi
   NotificationCenter bağlantılarıyla hazırdı ama `begin()` hiçbir yerden çağrılmıyordu — 12 kazanım
   sayacı 0, istem hiç sorulmamış. AppDelegate'e tek satır kondu. İLK TASARIM ÇÜRÜDÜ: `PnLCelebration
