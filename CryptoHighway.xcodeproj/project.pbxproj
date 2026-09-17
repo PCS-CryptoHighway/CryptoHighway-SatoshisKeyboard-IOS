@@ -19,6 +19,16 @@
 		04FD305A2EEBEE270041F98D /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 04FD30592EEBEE270041F98D /* Lottie */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		AAAA00060000000000000000 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 04D2A6122E5F1B1D005DC4EF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 04D2A6192E5F1B1D005DC4EF;
+			remoteInfo = CryptoHighway;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXCopyFilesBuildPhase section */
 		045AD2762F275CE100FA6E55 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
@@ -31,16 +41,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
-
-/* Begin PBXContainerItemProxy section */
-		AAAA00060000000000000000 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = 04D2A6122E5F1B1D005DC4EF /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = 04D2A6192E5F1B1D005DC4EF;
-			remoteInfo = CryptoHighway;
-		};
-/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		041E1E822F18C0A70000ADA6 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
