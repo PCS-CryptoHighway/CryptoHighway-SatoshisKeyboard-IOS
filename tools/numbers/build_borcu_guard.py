@@ -88,15 +88,37 @@ def son_build_commiti():
     # ⚠ PENCERE GENİŞLEDİ, YASA GEVŞEMEDİ: 200 commit hâlâ gerçek bir
     #   disiplin kopuşunu (haftalarca yükleme yok) yakalar; yalnız tek
     #   günlük yoğunluğu ihlal saymaz. Vakum sınavının KENDİSİ korundu.
-    ham = git("log", "-200", "--format=%cI\t%h\t%s")
+    # 🔴 PENCERE KALKTI (2026-09-17, ÜÇÜNCÜ TAŞMA — ÖLÇÜMLE).
+    #
+    # 60 → 200 genişletmesi 2026-09-14'te ölçümle yapılmıştı ve gerekçesi
+    # doğruydu: "yoğun bir oturum çıpayı kaydırıyor". Ama bugün AYNI ŞEY
+    # ÜÇÜNCÜ KEZ oldu — ölçüldü: `chore(build): TestFlight 388` 201 commit
+    # geride, pencere 200. Tek kayıt farkıyla nöbet KÖR kaldı ve "desen yok /
+    # disiplin durdu" dedi; ikisi de YANLIŞTI.
+    #
+    # ⚠ VE KÖRLÜK, REDDİN KENDİSİNİ BOZUYORDU: T21 (Reader, 2026-09-08)
+    #   "TestFlight borcu RAPORLANIR ama BLOKLAMAZ" der. Vakum dalı erken
+    #   dönünce nöbet o mantığa HİÇ VARAMIYOR ve yalnız belge commit'lerini
+    #   bile push'tan çeviriyordu — yani kapı, sahibinin YASAKLADIĞI
+    #   davranışa zorluyordu. (Aynı cümle bu dosyada zaten yazılı.)
+    #
+    # ÇÖZÜM: pencereyi dördüncü kez büyütmek değil — ÇAPAYI SAYIDAN İÇERİĞE
+    # taşımak. Çıpa artık tarihte NEREDE olursa olsun bulunur; MESAFE ise
+    # bilgi olarak basılır. Vakum sınavı KORUNDU: desen tarihte hiç yoksa
+    # nöbet yine kırmızı yanar ([[feedback_satir_referansi_curur]]'un sayı
+    # hâli: konum çürür, anlam kalır).
+    ham = git("log", "--format=%cI\t%h\t%s")
     if ham is None:
         return None
-    for l in ham.split("\n"):
+    for uzaklik, l in enumerate(ham.split("\n")):
         if not l.strip():
             continue
         tarih, sha, konu = l.split("\t", 2)
         m = re.search(BUILD_DESENI, konu)
         if m:
+            if uzaklik >= 200:
+                print("   ⓘ çıpa %d commit geride (eski 200'lük pencere onu "
+                      "GÖREMEZDİ) — pencere kalktı, ölçüm sürüyor." % uzaklik)
             return tarih, sha, konu, int(m.group(1))
     return None
 
@@ -175,8 +197,9 @@ def main() -> int:
         print("🔴 VAKUM: hiç kod commit'i bulunamadı — yol listesi yanlış olabilir")
         return 1
     if build is None:
-        print("🔴 VAKUM: son 200 commit'te hiç `chore(build): TestFlight N` yok — "
-              "ya desen değişti ya build disiplini durdu; ikisi de ölçüm ister")
+        print("🔴 VAKUM: TARİHİN TAMAMINDA hiç `chore(build): TestFlight N` yok — "
+              "desen değişmiş olmalı (pencere 2026-09-17'de kalktı, artık "
+              "çıpa sayıyla değil içerikle aranıyor); ölçüm ister")
         return 1
 
     k_tarih, k_sha, k_konu = kod

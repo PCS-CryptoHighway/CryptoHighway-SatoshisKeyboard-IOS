@@ -1,0 +1,11 @@
+BUILD BORCU NÖBETİ — MUTASYON KARNESİ (2026-09-17 · hüküm 21.280)
+Hedef: tools/numbers/build_borcu_guard.py (koşucu: nöbetin KENDİSİ)
+MB3 200'lük pencereyi geri koyar — çıpa 201 commit geride olduğu için
+nöbet körleşir. O mutasyon kırmızı yanmıyorsa onarım bir süstür.
+
+TABAN (mutasyonsuz) → YEŞİL · çıkış 0 · ⓘ çıpa 200 commit geride (eski 200'lük pencere onu GÖREMEZDİ) — pencere kalktı, ölçüm sürüyor.
+✅ MB1 · kod yolları listesi boşaltılır (dedektör kör) [VAKUM · kural kümesi] → KIRMIZI · çıkış 1 · 🔴 VAKUM: kural kümeleri bozulmuş (kod yolu 1/2 · desen 'chore\\(build\\): Test') — bu nöbet ÖLÇMÜYOR
+✅ MB2 · build deseni bozulur (TestFlight sözcüğü kaybolur) [VAKUM · desen] → KIRMIZI · çıkış 1 · 🔴 VAKUM: kural kümeleri bozulmuş (kod yolu 2/2 · desen 'chore\\(build\\): Yukl') — bu nöbet ÖLÇMÜYOR
+✅ MB3 · 200'LÜK PENCERE GERİ KONUR (çıpa 201 geride — nöbet körleşir) [ÇAPA · sayı değil içerik] → KIRMIZI · çıkış 1 · 🔴 VAKUM: TARİHİN TAMAMINDA hiç `chore(build): TestFlight N` yok — desen değişmiş olmalı (pencere 2026-09-17'de
+✅ KONTROL · yalnız yorum değişir → YEŞİL (taban YEŞİL) · çıkış 0 · ⓘ çıpa 200 commit geride (eski 200'lük pencere onu GÖREMEZDİ) — pencere kalktı, ölçüm sürüyor.
+KARNE: 3/3 mutasyon kendi yasasını kırdı · kontrol ✅
