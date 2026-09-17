@@ -3,6 +3,44 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · 🏪 KERVAN RAFI: SORU YANLIŞMIŞ — VE DOĞRU CEVAP DAHA ÖNEMLİ
+
+Sana "rafa hangi kalemleri koyalım?" diye soracaktım. Ölçtüm, soru yanlış çıktı.
+
+**Önce karıştırdığım şeyi ayırdım.** Oyunda iki ayrı vitrin var:
+
+- **Kervan tüccarı** (Gold'la alınan) — **saat başı kendi kendine doluyor**, sağlam, sorun yok.
+- **Kervan rafı** (gerçek parayla alınan) — boş olan bu.
+
+**Asıl bulgu:** o rafa yalnız "eşya başına açılmış bir App Store ürünü" konabiliyor — ve
+**öyle bir ürün hiç yok**. Mağazada yalnız Gold paketleri, paketler ve abonelikler var. Yani raf
+bir veri düzeltmesiyle **dolmuyor**; App Store'da yeni ürün açılmasını (ve Apple incelemesini)
+istiyor. Depodaki hazır betik bunu 10 Eylül'de görmüş ve kendine "şimdilik park" notu düşmüş.
+
+**Ve bu yüzden sunucu süresiz "kusurlu" diyordu.** Tehlike tam burada: sunucunun kendi kalkanı
+aynı tuzağı başka bir kural için yıllar önce yazmış — *"kalıcı kırmızı, sinyali gürültüye çevirir
+ve bir sonraki GERÇEK arıza onun içinde kaybolur."* Para yolundaki bir sonraki gerçek arıza bu
+gürültünün içinde kaybolacaktı.
+
+**Yaptığım:** kuralı gizlemedim, **önceliklendirdim.** Raf *doldurulabilirken* boşsa kırmızı
+(ve uyarı ne yapılacağını söylüyor); *doldurulamazken* boşsa görünür uyarı ama kırmızı değil.
+Muafiyeti bir tarihe değil ölçülen bir olguya bağladım: **o türden ilk ürün açıldığı gün kural
+kod değişmeden kendiliğinden kırmızıya döner.**
+
+**Kanıt:** 42/42 nöbet · 5/5 mutasyon · bu kalkanı kullanan 21 komşu süit 187/187 · var olan eski
+mutasyon sınavı da bozulmadan geçti.
+
+**İki kusurum oldu, ikisini de yazıyorum:** (1) "bu kalkanın mutasyon sınavı yok" dedim — yanlış
+klasöre bakmışım, sınav vardı. (2) İlk turda mutasyonlardan biri yeşil kaldı: bir yasa yazılıydı
+ama hiç sınanmıyordu; onu da kapattım.
+
+**Ölçmediğim:** bu değişiklik **henüz canlıda değil** — yayına kadar sunucu yine "kusurlu" diyecek.
+Oyundaki raf ekranının boşken görüntüsünü de ekrandan doğrulamadım.
+
+**Sana kalan karar (artık netleşmiş hâliyle):** "rafa ne koyalım" değil —
+**parayla satılan tekil eşya ürünleri App Store'da açılsın mı, yoksa bu raf kapalı mı kalsın?**
+
+
 ## 2026-09-17 · 🎪 ETKİNLİKLER GERÇEKTEN KUYRUĞA GİRDİ — üç tane, bu hafta sonu
 
 Devri açmıştım ama "açtım" demekle yetinmedim: işin bir sonraki turunu bekleyip takvimi okudum.

@@ -21,6 +21,19 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🏪 BOŞ_VİTRİN ÖNCELİKLENDİRİLDİ** (21.283): kervan rafının boşluğu bir içerik kararı DEĞİL —
+  rafa yalnız `com.cryptohighway.item.<itemCode>` önekli ürün girebiliyor ve bu önek tüm depoda TEK
+  dosyada (onu arayan betikte) geçiyor; canlı katalog yalnız `gold_tier_*` · `pack.*` · `sub.*`. Yani
+  raf hiçbir veri yazımıyla dolmuyor → ASC'de item başına ürün açılması gerek (READER-EL). Bu yapısal
+  ihlal `health.controller.ts:233` (`violations > 0 ⇒ degraded`) yüzünden `/health`i SÜRESİZ kırmızıda
+  tutuyor ve kalkanın kendi yazdığı derse göre *"bir sonraki GERÇEK ihlali yutacaktı"*. Kural kalkanın
+  `AYRICALIK_YÜKSELTME` emsaliyle ikiye ayrıldı: doldurulabilir raf boşsa İHLAL, doldurulamazsa WARN
+  (`storefront.caravanShelf.unfillable`). Muafiyet tarihe değil OLGUYA bağlı — ürün açıldığı gün kural
+  kod değişmeden geri döner. KANIT: M0 42/42 · mutasyon 5/5 · komşu 21 süit 187/187 · var olan
+  `mutasyon_bos_vitrin_mission_tr.py` 4/4 + SHA bire bir. AYRICA iki öz-kusur kaydedildi: yokluk iddiası
+  kapsamsızdı (koşucu `tools/plan/kanit/` altındaydı) ve M4 ilk turda yeşil kaldı (yasa sınanmıyordu →
+  C1.1f). ÖLÇÜLMEDİ: değişiklik canlıda değil (yayın gerek) · iOS raf ekranının boş görüntüsü.
+
 - **🎪 ETKİNLİK DEVRİ KANITLANDI** (21.282): yazımdan (18:31Z) sonra ilk `:50` tiki beklendi ve takvim
   okundu (18:53Z) — TOPLAM 6 satır: 3 bitmiş, **3 GELECEK**. Doğanlar: `lfa_tournament_launch--2026-09-18`
   · `trading_cup_launch--2026-09-18` · `double_yield_weekend--2026-09-18`, üçü de `SCHEDULED`, pencere
