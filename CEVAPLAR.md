@@ -3,6 +3,33 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · 🎪 ETKİNLİKLER GERÇEKTEN KUYRUĞA GİRDİ — üç tane, bu hafta sonu
+
+Devri açmıştım ama "açtım" demekle yetinmedim: işin bir sonraki turunu bekleyip takvimi okudum.
+Çünkü bir düğmeyi açmak, onun çalıştığını kanıtlamaz — kanıt, **doğan satırdır**.
+
+**Doğdu.** Saat tikinde üç etkinlik kuyruğa girdi:
+
+- **LFA Turnuvası**
+- **Trading Cup**
+- **2X Hafta Sonu**
+
+Üçü de **18 Eylül 18:00 – 20 Eylül 22:00 (UTC)** penceresinde, "planlandı" durumunda. Okuma ayrıca
+ayarın yalnız dosyada değil **çalışan sunucunun içinde** olduğunu da doğruladı.
+
+**Önemli iki not:**
+- Bunlar **yeni içerik değil** — elimizdeki üç tanımın yeni turu. Sistem bilerek böyle: uydurma
+  etkinlik üretmiyor, var olanı tekrarlıyor.
+- Etkinlik ekranı zaten açık olduğu için bu üçü **yarın akşamdan itibaren** oyuncunun takviminde
+  görünecek. Şu anda değil.
+
+**Ölçmediğim:** oyunun kendi takvim ekranının bunları gerçekten çizdiği (istemci tarafı ayrı iş) ve
+hafta sonu bitince ödüllerin doğru dağıldığı (20 Eylül sonrası bakacağım).
+
+**Değişmeyen:** sunucu hâlâ "kusurlu" diyor ve tek sebebi kervan rafının boş olması. Etkinlikler
+onu kapatmıyor.
+
+
 ## 2026-09-17 · ✅ DÖRT KOMUT DA KOŞTU — ve biri gizli bir boşluğu açığa çıkardı
 
 İzin verdin, dördünü de ben yaptım. Önce okudum, sonra yazdım — durumu görmeden yazmam.

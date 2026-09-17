@@ -21,6 +21,14 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🎪 ETKİNLİK DEVRİ KANITLANDI** (21.282): yazımdan (18:31Z) sonra ilk `:50` tiki beklendi ve takvim
+  okundu (18:53Z) — TOPLAM 6 satır: 3 bitmiş, **3 GELECEK**. Doğanlar: `lfa_tournament_launch--2026-09-18`
+  · `trading_cup_launch--2026-09-18` · `double_yield_weekend--2026-09-18`, üçü de `SCHEDULED`, pencere
+  **2026-09-18T18:00Z → 2026-09-20T22:00Z**. Okuyucu `devirAnahtari: "bu süreçte açık"` dedi ⇒ değişken
+  yalnız dosyada değil KOŞAN süreçte. Satırlar YENİ İÇERİK DEĞİL, üç mevcut tanımın yeni turu (tasarım
+  gereği). `EVENTS_ENABLED` açık olduğundan yarın 18:00Z'den itibaren oyuncu takviminde görünür.
+  ÖLÇÜLMEDİ: iOS takvim yüzeyinin çizimi · pencere kapanınca ödül dağıtımı (20 Eylül sonrası).
+
 - **✅ DÖRT KOMUT KOŞULDU (Reader izniyle)** (21.281). Sıra: okumalar → yazımlar.
   ① **Bayraklar ilk kez canlıda**: kutu PROD (telemetri 31.399 · kullanıcı 125) · seed 18 / DB 17 ·
   AÇIK 14 · KAPALI 3 (ADS·BOTS·PHOTON) · **DOĞMAMIŞ 1 (TME_STAND_ENABLED)** · sözlüksüz 0.
