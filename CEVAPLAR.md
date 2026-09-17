@@ -3,6 +3,40 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · ✅ SUNUCU YAYINI GEÇTİ — "kusurlu" yazısı bitti + iki 1.3 düzeltmesi
+
+"Dalda bişi durmasın" dedin. Durmuyor artık.
+
+**① Yayın çıktı ve sunucu ilk kez "sağlam" diyor.** Dalda bekleyen üç iş canlıya taşındı ve
+sunucunun kendi sağlık cevabı şunu yazdı:
+
+- **durum: sağlam** (eskiden "kusurlu")
+- **vitrin: temiz**
+- ödeme doğrulaması: gerçek ortamda · veritabanı, bildirim, önbellek: sağlam · iki arka plan işçisi ayakta
+
+"Yayın başarılı" demekle yetinmedim; **sunucuya sordum, cevabını okudum.**
+
+**Yolda bir engel çıktı ve önemliydi:** yayın ilk denemede düştü — ama **testler kırmızı değildi**.
+272 sınavın hepsi geçmiş, test süreci bellek tavanına çarpıp **çökmüştü**. Kapı bunu doğru ayırdı:
+"bu bir test sonucu değil, sürecin ölümü." Makineyi ölçtüm (128 GB, %94 boş), tavanı yükselttim.
+**Dürüst olayım: bu bir erteleme.** Sınav sayısı artınca yeni tavan da dolar; kalıcı çözüm sınavları
+parçalara bölmek ve onu ayrı bir iş olarak yazdım.
+
+**② Ayarlar'daki "Check for Updates" düğmesi ölüymüş.** Bağlantı **paket adıyla** kurulmuş; Apple
+sayısal kimlik ister. Yani oyuncu dokunuyor, **hiçbir şey olmuyor** ve hiçbir yere hata düşmüyor.
+Kimliği uydurmadım, App Store Connect'ten okudum ve bağladım.
+
+**③ Paylaşım metnindeki sahte aciliyet kalktı.** Cümle "İlk 10.000 **dolmadan** koltuğunu say"
+diyordu. Kontenjan gerçek ve sunucuda sayılıyor — ama bugün **binde ikisi** dolu; "dolmadan acele et"
+demek yanıltmaktır. Metin artık kıtlığı **sayılabilir** söylüyor, acele ettirmiyor.
+Ve nöbeti de kördü: o kalıp listede yoktu. Ekledim **ve ısırdığını mutasyonla kanıtladım** — cümle
+yarın geri gelirse nöbet bağırır.
+
+**Kalan bir kalem var:** oyuncudan puan isteyen alet (`ReviewPrompt`) yazılmış ama **hiçbir yerden
+çağrılmıyor** — yani hiç sorulmuyor. Bağlamak için "kârlı kapanış" anının kodda nereden geçtiğini
+ölçmem gerekiyor; sıradaki iş bu. Ondan sonra 1.3 düzeltmeleriyle yeni bir build atarım.
+
+
 ## 2026-09-17 · ❓ "neden 1.3 attın, 1.2 390 atacaktın"
 
 **Soru senin, cevabı iki parçalı — biri kesin, öteki benim seçimim ve tartışılır.**

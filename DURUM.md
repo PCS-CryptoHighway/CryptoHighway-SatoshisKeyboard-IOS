@@ -21,6 +21,26 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **✅ YAYIN GEÇTİ · /health `degraded` → `ok`** (21.289): 21.281 + 21.283 + 21.284 canlıya taşındı.
+  Sağlık çıktısı: `status: ok` · `storefront: clean` · `apple: ok/production` · db/firebase/redis ok ·
+  iki worker alive · pm2 restart_time 12. 21.283'ün ulaşılabilirlik ayrımı canlıda İŞLEDİ.
+  ÖLÇÜLMEDİ: `metrics.cron` taze boot'ta `unknown` (işler henüz koşmadı) · `metrics.request` hâlâ
+  `unmeasured` (eski borç). DEĞİŞMEDİ: MONEY IN kanıtsız; kervan rafı boş (ASC ürünü Reader kararı).
+- **🧯 TEST KAPISI SEGFAULT'U** (21.287): yayın ilk denemede düştü ama testler kırmızı DEĞİLDİ —
+  272 süitin hepsi PASS, heap 5815→6026 MB tırmandı, süreç 8192 tavanında SEGFAULT (exit 139).
+  Makine ölçüldü (128 GB, %94 boş); tavan `HEAP_TAVAN` değişkenine bağlandı ve 12288'e çıktı. Tavan
+  ESKİDEN İKİ YERDEYDİ (jest bayrağı + rapor metni) — sabitin iki yerde yaşaması bugün ÜÇÜNCÜ kez
+  görüldü. ⚠ ERTELEME: kök çözüm sızıntıyı bulmak ya da süiti shard'lamak (ölçüm borcu).
+- **🔗 1.3 DÜZELTMELERİ — ÖLÜ DÜĞME + SAHTE ACİLİYET** (21.288): `Settings.swift` "Check for Updates"
+  bağlantıyı PAKET ADIYLA kuruyordu (`app/<bundleId>`) → sessizce hiçbir şey yapmıyordu; kimlik
+  ASC'den okundu (`id=6758083635`) ve bağlandı, yanlış yorum düzeltildi. Paylaşım metni "İlk 10.000
+  dolmadan" diyordu; kıtlık gerçek ve sunucu-sayaçlı ama ~%0,2 doluyken aciliyet YANILTICI → metin
+  sayılabilir hâle getirildi (`body` zaten dürüsttü, dokunulmadı). Y2 nöbeti kördü: kalıp eklendi
+  (`<sayı> dolmadan` · `before the first <sayı> fill up`, SAYIYA çapalı — "süre dolmadan" meşru).
+  KANIT: M0 yeşil (729 dosya · 3027+3027 anahtar) · MK6/MK7 exit=1 ile ısırdı · KONTROL yeşil ·
+  geri yükleme bire bir. AÇIK: `ReviewPrompt` ölü kod (hiç çağrılmıyor); `closePosition` geri
+  çağrısı kârlılık bilgisi taşımıyor, bağlama için ayrı ölçüm gerek.
+
 - **🚀 TESTFLIGHT 390 YÜKLENDİ · SÜRÜM 1.2 → 1.3 · ASC'DEN DOĞRULANDI** (21.286): build 389→390 arşivi
   geçti ama Apple reddetti — `CFBundleShortVersionString [1.2] must contain a higher version than the
   previously approved version [1.2]` + `Invalid Pre-Release Train. The train version '1.2' is closed`.
