@@ -3,6 +3,31 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-18 · 🔍 DÜN VERDİĞİM TEŞHİS YANLIŞMIŞ — düzeltiyorum
+
+Yayın bir kez düşmüştü ve sebebini "test süreci bellek tavanına çarptı" diye açıklamıştım. Tavanı
+yükselttim, yayın geçti. **Ama teşhis yanlıştı ve bunu bugün ölçtüm.**
+
+- Çökme **tavanın %73'ünde** oldu — yani tavan dolmamıştı.
+- Geçmiş koşumlarda bellek daha da yükseğe çıkmış (6105, 6465) ve **hiç çökmemiş**.
+- Sistemin kendi çökme raporunu okudum: çökme **Node'un kendi içinde**, üçüncü parti bir bileşende
+  değil. Yani "bellek sızıntısı" tahminim de dayanaksız.
+
+**Yani tavanı yükseltmek sorunu çözmedi, üstünü örttü.** Tavanı geri almıyorum (makinede 128 GB var,
+zararsız ve bugün geçen yayını yeniden riske atmak istemem) — ama artık ona "çözüm" demiyorum.
+
+**Bir kanıt da kaybediliyormuş:** sistem çökme raporunu birkaç saniye sonra yazıyor, bizim kapı ise
+hemen bakıp "yok" diyordu. Daha kötüsü, beklemeden bakınca **başka bir günün raporunu** bu çökmenin
+kanıtı sanabilirdi. Onardım: artık bekliyor ve raporun **bu koşuma ait** olduğunu sınıyor.
+
+**Bir şeyi de düzelteyim:** "yayın geçti" demek "testler temiz" demek değilmiş. Son koşumda 6 test
+kırmızı — ama bunlar **kayıtlı, belgeli bir borç** (tek süit: mağaza satın alma testi) ve kapı
+"borç artmasın" kuralıyla geçiriyor. Doğru cümle: *bilinen borç korundu*, *her şey yeşil* değil.
+
+**Açık kalan:** çökmenin gerçek sebebi. Tek bir örnekle hüküm vermiyorum; tekrarlarsa rapor artık
+otomatik saklanacak ve karşılaştırabileceğim.
+
+
 ## 2026-09-18 · 📦 BUILD 391 ATILDI — 1.3'ün dört düzeltmesi de içinde
 
 Build çıktı ve **Apple'ın kendi kaydıyla doğrulandı**: `391 · geçerli`.
