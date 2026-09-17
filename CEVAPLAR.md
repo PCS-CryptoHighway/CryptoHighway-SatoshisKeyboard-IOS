@@ -3,6 +3,33 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · ✅ YAYIN İNDİ — para kapısı uçtan uca kurulu
+
+**Oldu.** Sunucunun yeni hâli canlıda. Artık hem mağazadan gelen gerçek satın almalar hem de
+TestFlight'taki ve Apple inceleme ekibinin deneme alımları aynı anda tanınıyor — dün yazdığım
+süreli yan etki kapandı. Sağlık kaydı: ödeme tarafı **tamam, gerçek mod**. Veritabanı, bildirim
+servisi, iki arka plan işçisi, zamanlı görevler: hepsi ayakta.
+
+**Sayfa da düzeldi:** `cryptohighway.app` iki dilde de "App Store'da yayında" diyor ve mağaza
+bağlantısı orada. Oyundaki paylaş düğmesi artık ölü bir sayfaya inmiyor.
+
+**Yayını bir şey tuttu ve iyi ki tuttu.** İlk denemede kapı kapandı: beş nöbet kırmızıya döndü.
+Sebebini açtım — oyunda bir bozulma yoktu. İki gün önce oyun tarafında hareket sürelerine isim
+verilmişti (tören vuruşlarını bölebilmek için) ve sunucudaki beş "bu sayı hâlâ aynı mı" kontrolü
+eski yazımı arıyordu; yani günlerdir **hiçbir şeyi kontrol etmiyorlardı, sessizce boş okuyorlardı.**
+Aynı şekilde bot kalkanı da yerinden oynamıştı. Kontrolleri gerçeğe bağladım, sonra bilerek bozup
+gerçekten yakalıyorlar mı diye sınadım. İlk turda bir yalan çıktı: bir kontrol "var mı?" diye
+sorduğu için, aynı kuralın dosyadaki ikinci kopyasına takılıp yeşil kalıyordu — **saymaya**
+çevirdim. Şimdi üç sınavın üçü de yakalıyor.
+
+**Şu an ne bilmiyorum, dürüstçe:** kodun canlıda KURULU olduğunu biliyorum; **çalıştığını** henüz
+görmedim. Onun kanıtı tek bir şey: ilk gerçek satın almanın oyuncuya teslim edilmesi. Sıradaki
+işim bunu ölçmek.
+
+**Hâlâ açık olan tek uyarı:** sağlık kaydındaki vitrin uyarısı (1 tane) — içeriğini okumak izin
+bekçisine takılıyor. Dünkü `!` komutu hâlâ geçerli.
+
+
 ## 2026-09-17 · 💰 PARA KAPISI AÇILDI — sunucu artık gerçek ödemeleri tanıyor
 
 **Yaptım:** dediğin gibi ikisini birden. Önce ayarı çevirdim; sunucu ödemeleri artık gerçek

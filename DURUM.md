@@ -21,6 +21,18 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **✅ YAYIN İNDİ — iki ortamlı doğrulama + tazelenen site metni canlıda** (21.271, 2026-09-17).
+  Test kapısı: kırmızı 6 = taban (geçen 5011); deploy hüküm nöbetleri 10+14 vaka temiz; S1–S6 tamam,
+  DEPLOY OK. Canlı `/health` 13:31Z: `apple {ok, production}` · db/firebase/redis/worker'lar ayakta.
+  `degraded` sebebi Apple değil vitrin ihlali (1). Sayfa EN "Live on the App Store" + TR "App Store'da
+  yayında" + mağaza bağlantısı. ÖLÇÜLMEDİ: kodun canlıda ÇALIŞTIĞI — ilk `isTest=false` alımın TESLİMİ
+  bekleniyor (D0.3).
+- **🔧 Yayını tutan beş çürük nöbet onarıldı** (21.270). 21.238'de hareket süreleri isimlenince
+  (`0.14` → `stateSuresi`) sunucudaki dört ayna iddiası sessizce boş okumaya başlamıştı; bot kalkanı da
+  fonksiyonun içinden argümana taşınmıştı. Çapa metinden KİMLİĞE taşındı. Mutasyon ilk turda bir yalan
+  yakaladı: kalkan dosyada iki kez okunuyor, "var mı" sorusu ikincisine takılıyordu → iddia SAYIMA
+  çevrildi. Karne 3/3 + kontrol yeşil (`tools/nobet/rdl-ayna-mutasyon-karnesi.txt`).
+
 - **💰 PARA KAPISI AÇIK — canlı `apple.env=production`** (21.269, 2026-09-17 13:00Z `/health`).
   Ayar koşullu tek komutla çevrildi (APPLE_APP_ID kapısı komutun içinde), `.env` yedeklendi, pm2
   yeniden başlatıldı. Yan etki: iki ortamlı doğrulama yayına inene dek sandbox alımları düşer →
