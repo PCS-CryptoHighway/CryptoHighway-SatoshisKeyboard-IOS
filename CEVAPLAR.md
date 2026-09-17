@@ -3,6 +3,34 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · ❓ "neden 1.3 attın, 1.2 390 atacaktın"
+
+**Soru senin, cevabı iki parçalı — biri kesin, öteki benim seçimim ve tartışılır.**
+
+**① 1.2 · 390 denendi ve OLMADI.** Bu bir tercih değildi. Önce tam olarak istediğin şeyi yaptım:
+build numarasını 390'a çıkardım, sürüme dokunmadım, paketi hazırladım. Apple reddetti:
+
+> *"1.2 sürümü, daha önce **onaylanan** 1.2'den yüksek olmalı."*
+> *"Geçersiz ön-sürüm treni. **1.2 treni yeni build'lere KAPALI.**"*
+
+Sebep: 1.2 mağazada yayınlandığı an o hat kapandı. Apple build numarasına değil **sürüm numarasına**
+bakıyor ve onu yayınlanmış sürümle karşılaştırıyor; eşitse kabul etmiyor. Yani "build build ilerleriz"
+yayından **önce** doğru, yayından **sonra** değil.
+
+**② Hangi numaraya çıkılacağı BENİM seçimimdi — ve onu sana sormadım.** 1.3 seçtim çünkü 1.2.1'i
+senin "düzeltme sürümü" kararına saklamak istedim: o hat ayrı bir dalda duruyor (orada hâlâ 272 · 1.2),
+bu dal ise 544 kayıt önde ve yeni içerik taşıyor. Onu 1.2.1 diye adlandırmak, senin "1.2.1 hazırlığına
+geçme" dediğin şeyle çelişirdi. Gerekçem buydu ama **karar senindi, ben aldım.**
+
+**Geri alma durumu, dürüstçe:**
+- Build **390 · 1.3** App Store Connect'te ve **geri alınamaz** (Apple'dan silinmiyor).
+- Ama **sıradaki build 1.2.1 yapılabilir** — Apple karşılaştırmayı yayınlanmış 1.2 ile yaptığı için
+  1.2.1 hâlâ geçerli bir adım. Tek satır değişir, build 391 olarak gider.
+- Tek maliyeti: TestFlight listesinde hem 1.3 hem 1.2.1 görünür.
+
+**Bekliyorum:** 1.3'te kalsın mı, yoksa sıradaki build'i 1.2.1'e mi çekeyim?
+
+
 ## 2026-09-17 · 🚀 BUILD 390 YÜKLENDİ — ve "versiyon niye değişsin" sorunun cevabı geldi
 
 Build'i attım, **App Store Connect'te duruyor ve geçerli.** Yolda iki engel çıktı; ikisini de
