@@ -21,6 +21,14 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🇹🇷 ABONELİK TR METNİ HAZIR — yazım PARK-READER** (21.277): `scripts/asc-abonelik-tr-metni.ts`
+  (salt-okur varsayılan; `ALLOW_WRITE=1` olmadan tek PATCH/POST çıkmaz) + `npm run kapi:abonelik-tr`.
+  Metin kurallardan geçmeden ağa çıkmaz: açıklama ≤55 (ölçülmüş Apple sınırı) · ad ≤30 · SAYI YASAK
+  (merdiven değişince yalanlaşmasın) · ad çevrilmez. Ön kontrol: 4 abonelik, 4'ünde de TR YOK; metinler
+  48/37/42/40 karakter. Kanıt: süit **20/20** · mutasyon **5/5** + kontrol · tsc(scripts) temiz.
+  🔴 Mutasyon ilk turda GERÇEK boşluk buldu: sınır iddiaları sabitin KENDİSİNE dayanıyordu (55→500'de
+  yeşil kaldı) → ölçülmüş sayı literal çivilendi. Aynı gün ikinci kez "kendi kendine bakan iddia".
+
 - **🔍 CANLI ÜRÜN METNİNİ OKUYAN GÖZ KURULDU** (21.276): `scripts/asc-urun-metni-oku.ts` +
   `npm run kapi:urun-metni` (salt-okur; ÖLÇÜLEMEDİ ≠ SAPMA YOK, çıkış 0/1/2). Mevcut kapıların hiçbiri
   metnin İÇERİĞİNİ okumuyordu. **İlk canlı ölçüm: 10 yerel · uyumlu 4 · atıf 2 · sayısız 4 · SAPMA 0** —

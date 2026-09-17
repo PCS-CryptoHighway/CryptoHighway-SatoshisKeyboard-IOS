@@ -3,6 +3,42 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · 🇹🇷 ABONELİKLERİN TÜRKÇESİ HAZIR — yazma düğmesi sende
+
+Dün bulduğum eksiği kapattım: dört aboneliğin de App Store'da **yalnız İngilizce** metni vardı.
+Gold paketlerinin Türkçesi vardı, aboneliklerin yoktu.
+
+**Nerede görünüyor, dürüstçe:** bu metin oyunun içinde görünmüyor (oradaki kademe kartları
+kendi metnimizden geliyor). Göründüğü iki yer: **App Store ürün sayfası** ve **iOS Ayarlar →
+Abonelikler** — yani oyuncunun iptal/yönetim ekranı. Küçük bir yer değil: insan parasını orada
+yönetiyor.
+
+**Yazdığım metinler** (Apple'ın sınırı 55 karakter, dördü de altında):
+
+- **Basic** — "Aylık Gold, döküm parşömeni ve başlangıç eşyası."
+- **Premium** — "Aylık Gold ve tüm temel ekipman seti."
+- **Pro** — "Aylık Gold, Paragon ekipman ve iki master."
+- **Ultimate** — "Final: aylık Gold, her eşya, her master."
+
+Kademe adları (Basic/Premium/Pro/Ultimate) **çevrilmedi** — onlar ad, sıfat değil. Ve metinlere
+**sayı yazmadım**: mağaza metni oyun içi merdivenden ayrı güncelleniyor; sayı yazan her satır,
+merdiven değiştiği gün yalana dönüşüyor. Dün tam bu yoldan 44 katlık bir vaat çıkmıştı.
+
+**Bir de kendi kendimi yakaladım:** metin sınırını denetleyen testim, sınırın kendisine
+bakıyordu — sınırı 500'e çeksem bile "geçti" diyordu. Ölçülmüş sayı artık testte **çivili**;
+değiştirmek yeni bir ölçüm ister.
+
+**Sende olan tek şey:** bunu App Store hesabına yazmak. Hazır, tek komut (öncesinde hiçbir şey
+yazılmadı, yalnız ne yazılacağını gösterdi):
+
+```
+! cd /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0 && ALLOW_WRITE=1 npm run kapi:abonelik-tr
+```
+
+Yazıldıktan sonra ben doğrularım: canlı metni okuyup Türkçesinin göründüğünü ve hiçbir sayının
+sapmadığını raporlarım.
+
+
 ## 2026-09-17 · 🔍 MAĞAZADA GERÇEKTEN NE YAZIYOR — ilk kez baktık
 
 Dünkü 44 katlık tuzaktan sonra açık bir soru kalmıştı: **App Store'da şu an ne yazıyor?**
