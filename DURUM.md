@@ -21,6 +21,16 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🔍 CANLI ÜRÜN METNİNİ OKUYAN GÖZ KURULDU** (21.276): `scripts/asc-urun-metni-oku.ts` +
+  `npm run kapi:urun-metni` (salt-okur; ÖLÇÜLEMEDİ ≠ SAPMA YOK, çıkış 0/1/2). Mevcut kapıların hiçbiri
+  metnin İÇERİĞİNİ okumuyordu. **İlk canlı ölçüm: 10 yerel · uyumlu 4 · atıf 2 · sayısız 4 · SAPMA 0** —
+  44× yanlış beyan mağazaya HİÇ çıkmamış (artık kanıtlı). Yasa ilk koşumdaki YALANCI KIRMIZI ile dörde
+  çıktı (SAYISIZ·UYUMLU·ATIF·SAPMA). Nöbet aracın iki çelişkisini de yakaladı: tepede `token()` ve import'ta
+  `main()` → tembel token + `require.main === module`. Kanıt: 10/10 süit · **5/5 mutasyon** + kontrol ·
+  `tsc -p tsconfig.scripts.json` temiz.
+  🔴 **YENİ BULGU (kapatılmadı):** dört aboneliğin de yalnız `en-US` yerelleştirmesi var — TR oyuncu
+  İngilizce görüyor. ASC yazımı ⇒ Reader kararı.
+
 - **💣 VAADİN ÜÇÜNCÜ YÜZEYİ NÖBETSİZDİ — ASC ürün metin belgesi 44× yanlış beyan ediyordu** (21.275).
   `docs/asc-product-metadata.md` 2026-08-12'de donmuş (merdiven değişimi 08-17): dört kademenin sekiz
   Gold vaadi de yanlıştı, iki dilde 16 satır (Ultimate 10.000.000 ↔ sunucu 225.000). Canlıya çıkmamıştı

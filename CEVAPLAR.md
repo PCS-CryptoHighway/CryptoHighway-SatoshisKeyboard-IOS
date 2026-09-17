@@ -3,6 +3,31 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · 🔍 MAĞAZADA GERÇEKTEN NE YAZIYOR — ilk kez baktık
+
+Dünkü 44 katlık tuzaktan sonra açık bir soru kalmıştı: **App Store'da şu an ne yazıyor?**
+Cevabı aramaya gidince asıl mesele çıktı — **bakan hiç kimse yokmuş.** Elimizdeki kapılar
+"ürün duruyor mu", "fiyatı girilmiş mi", "görseli var mı" diye soruyordu; **metnin içine kimse
+bakmıyordu.** Yani mağaza yanlış bir sayı söylese fark etmezdik.
+
+O gözü kurdum ve çalıştırdım. **İlk ölçüm:**
+
+- **Gold paketleri doğru:** 1.000 · 7.500 · 25.000 — sunucunun verdiğiyle birebir, iki dilde de.
+- **Abonelik açıklamalarında hiç sayı yok** ("Aylık Gold, döküm parşömenleri ve başlangıç eşyası"
+  gibi). Yani **o 44 katlık vaat mağazaya hiç çıkmamış** — bunu artık tahmin etmiyorum, ölçtüm.
+- **Sapma: 0.**
+
+**Alet ilk koşuşta kendi hatasını da gösterdi:** 7.500'lük paketin metni "1.000'liğe göre 1,5×
+kur" diyor. Kapı bunu yalan sandı — oysa doğru bir karşılaştırma. Doğru cümleyi kırmızı yakan
+kapı, bir süre sonra kimsenin bakmadığı kapıdır; yasayı düzelttim: **bir sayı ya bu ürünün
+değeridir, ya başka bir paketin gerçek değerine atıftır, ya da uydurmadır.** Uydurma hâlâ kırmızı.
+
+**Bir de yeni bir eksik buldum, bunu düzeltmek sende:** dört aboneliğin de **yalnız İngilizce**
+metni var. Oyun Türkiye'de de yayında; Türk oyuncu abonelik ekranında İngilizce açıklama
+görüyor. Gold paketlerinin Türkçesi var, aboneliklerin yok. Metni ben yazarım, App Store'a
+girmesi senin elinde — istersen sıradaki işim o olsun.
+
+
 ## 2026-09-17 · 💣 44 KATLIK BİR YALAN — mağazaya çıkmadan yakalandı
 
 Sıradaki işte bir tuzak buldum. Anlatayım, çünkü para yüzeyinde.
