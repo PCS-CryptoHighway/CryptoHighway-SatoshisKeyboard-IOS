@@ -3,6 +3,34 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · ⏸ 1.2.1 DURDU — ve durmadan önce bulduklarım
+
+Dediğin gibi durdum; kapsamı Fable 5.1 ile planlayacağınız oturuma bırakıyorum. Yaptığım tek şey
+tabanı hazırlamak oldu, o da dalda duruyor — kaybolmadı.
+
+**Durmadan önce ölçtüklerim, çünkü kapsam kararını doğrudan ilgilendiriyor:**
+
+1. **Mağazadaki oyun 28 Ağustos tarihli.** Yani oyuncuların telefonundaki sürüm, üç haftadır
+   yaptığımız hiçbir şeyi taşımıyor. O tarihten bu yana **547 değişiklik** birikmiş.
+2. **Canlı çökme düzeltmesi mağazadaki sürümde YOK.** Çökme düzeltmesi 304 numaralı yapıyla geldi,
+   mağazadaki 272. Yani kayıtlı o çökme hâlâ oyuncuların telefonunda.
+3. **Abonelikte deneme süresi ifşası hiç yok** — ne metin ne de ekranda kullanımı. Apple'ın deneme
+   kuralı bunu ister; bu, incelemede takılabilecek bir eksik.
+4. **"Güncelleme var mı" düğmesi çalışmıyor** — bağlantı paket adıyla kurulmuş, sayısal mağaza
+   kimliğiyle değil. Basınca boşa gidiyor.
+5. **Değerlendirme isteği hiç çağrılmıyor.** Dosya duruyor, kuralları da doğru (12 kazanım anı,
+   yılda en fazla 3, kayıptan sonra sormaz) — ama hiçbir yerden tetiklenmiyor. Ölü kod.
+6. **Paylaş satırı mağazadaki sürümde yok** — o da 272'den sonra indi.
+
+**Yaptığım tek iş:** 1.2.1 için dal açtım ve çökme düzeltmesini taşıdım. Tek çakışma çıktı ve
+çakışan şey düzeltmenin kendisi değil, arada eklenmiş bir isim değişikliğiydi; mağazadaki hâli
+koruyup düzeltmeyi aldım — bu sürüme yeni davranış sokmadım. **Derleme yapmadım, hiçbir yere
+göndermedim.**
+
+**Sıradaki işime geçiyorum:** günlük skor karnesi — kaç kurulum, kaç oyuncu oyuna varıyor, kaç
+kişi mağazayı görüyor, kaçı ödüyor; her sayı kaynağıyla.
+
+
 ## 2026-09-17 · 🎪 HAFTALIK ETKİNLİKLER — açma düğmesi sende
 
 Sıradaki iş haftalık etkinlik devrini açmaktı. Zemini ölçtüm, hazır:

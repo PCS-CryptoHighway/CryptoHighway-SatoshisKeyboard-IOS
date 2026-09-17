@@ -21,6 +21,13 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **⏸ S2 (1.2.1) PARK-READER — Reader durdurdu** (21.273): *"1.2.1 hazırlığına geçme fable 5.1 ile plan
+  yapıcaz, yeni içerikler var çünkü."* Duran iş korunuyor: dal `surum/1.2.1` (taban `93f4f785` = build 272,
+  2026-08-28) + kayıt `c0a88402` (çökme düzeltmesi 7e586fd2 aktarıldı; tek çakışma düzeltmeden değil arada
+  eklenen `handleFailure(_:from:)` imzasındandı — 272'nin imzası korundu). Geçici ağaç kaldırıldı.
+  **Derleme yok, gönderim yok.** 272 ölçümü: 547 kayıt geride · deneme ifşası 0 · güncelleme bağlantısı
+  paket adıyla (bozuk) · ReviewPrompt çağrısı 0 (ölü kod) · paylaşım satırı yok. Sıradaki: D2/S3 skor karnesi.
+
 - **⏸ S1 ETKİNLİK DEVRİ → PARK-READER** (21.272). Ölçüm tekrar edilmedi (09-10 kanıtı): canlı `.env`de
   `EVENT_ROTATION_ENABLED` YOK · 3 tanım (hepsi ENDED, 08-28/08-30) · devir işi karanlık ve karanlığını
   loga yazıyor. Açılış = prod yazımı + bayrak ⇒ READER-EL; tek `!` komutu CEVAPLAR'da. Sıra durmadı →
