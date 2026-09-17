@@ -21,6 +21,14 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **💰 PARA KAPISI AÇIK — canlı `apple.env=production`** (21.269, 2026-09-17 13:00Z `/health`).
+  Ayar koşullu tek komutla çevrildi (APPLE_APP_ID kapısı komutun içinde), `.env` yedeklendi, pm2
+  yeniden başlatıldı. Yan etki: iki ortamlı doğrulama yayına inene dek sandbox alımları düşer →
+  yayın aynı turda koşuyor. Site metni tazelendi (landing + kurucu sayfası iki dilde; mağaza
+  bağlantısı) — `tests/app` 8 süit/87 test, tsc temiz, commit `c54798f`. ÖLÇÜLEMEDİ: vitrin
+  ihlali (1) içeriği — canlı okuma izin bekçisinde; Reader'a `!` komutu verildi. T27: saldırı
+  sırası SIRA-PLANI'nın kalanının önünde.
+
 - **🔥 KÜL RAFI — bekleyen mantra parçası TEK BAŞINA UYGULANMAZ** (21.268). Profil kartı
   `MANTRAS EARNED x/N` paydası `earnable.count` — yolsuz satır kazanılamayan 6. mantra vaat eder;
   kül yalnız SPLIT'le doğar, SPLIT eylemi + kül sayacı YOK (şema · uç · iOS 0). Nöbet Y8 +

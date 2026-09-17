@@ -8,6 +8,8 @@ metadata:
   modified: 2026-09-10T21:41:25.425Z
 ---
 
+🔴 2026-09-17 · T27 — SIRA DEĞİŞTİ: yürüyen hat **sahicilik saldırısı** (`~/.claude/plans/selam-vast-kay.md`): D0 para kapısı (canlı `apple.env=production` ✅) → D1 giriş duvarı → D2 skor karnesi → D3 raf/kırıklar → D4 kurulum → D5 tekrar. SIRA-PLANI'nın kalan kalemleri bunun arkasında; yöntem yine T24 tek tek.
+
 **SIRA-PLANI.md** (sunucu deposu kökü, `.claude/worktrees/kusak-0/SIRA-PLANI.md`, main'de de var) —
 2026-09-11'de Reader'ın isteğiyle yazıldı: *"context dolunca napacagini bilmesi icin plan ver her
 context doldugunda plani islesin"*. Her yeni bağlamda: §0 durum sorgusu → hangi kalem bitmiş

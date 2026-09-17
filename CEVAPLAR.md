@@ -3,6 +3,37 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · 💰 PARA KAPISI AÇILDI — sunucu artık gerçek ödemeleri tanıyor
+
+**Yaptım:** dediğin gibi ikisini birden. Önce ayarı çevirdim; sunucu ödemeleri artık gerçek
+modda doğruluyor. Sağlık kaydı bunu onaylıyor: `apple: ok · env: production`. Ayar dosyasının
+yedeği alındı ve komutun içine bir koşul koydum — uygulama kimliği sunucuda sayısal olarak
+duruyor olmasaydı hiçbir şeye dokunmadan duracaktı.
+
+**Şu an olan:** mağazadan gelen gerçek satın almalar teslim edilebilir durumda.
+
+⚠ **Süreli bir yan etki var:** iki modu birden tanıyan düzeltme henüz canlıya inmediği için,
+bu aralıkta TestFlight'taki ve Apple inceleme ekibinin deneme alımları çalışmaz. Yayın bu
+yüzden bekletilemez; şu anda koşuyor.
+
+**Aynı turda düzelttiğim bir yalan:** açılış sayfası ve kurucu sayfası hâlâ "App Store
+incelemesinde", "kapılar açıldığında e-postayla duyacaksın" diyordu. Oyundaki tek paylaşım
+bağlantısı da tam o sayfaya iniyordu — yani oyuncu paylaştığında karşısındaki ölü bir sayfa
+görüyordu. İki dilde de yayın cümlesine çevrildi ve mağaza bağlantısı kondu. Sayfa testleri
+87/87 yeşil.
+
+**Göremediğim şey:** sağlık kaydı hâlâ bir vitrin uyarısı sayıyor (1 tane). İçeriğini okumak
+izin bekçisine takıldı. Merak edersen sohbete olduğu gibi yapıştır:
+
+```
+! ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app 'cd /home/ubuntu/CryptoHighwayServer && node - < tools/prod-yaz/vitrin-oku.js 2>&1 | tail -30'
+```
+
+**Sırada:** yayın bittiğinde ilk gerçek satın almanın teslimini ölçeceğim. Sonra giriş duvarı
+(Google/Apple girişi) için senin Apple ve Firebase panellerindeki adımlar gelecek — onları tek
+ziyarette toplayacağım.
+
+
 ## 2026-09-15 · 🔥 KÜL RAFI — bekleyen parçayı UYGULAMADIM; iki cümlemi de düzeltiyorum
 
 ### Kısaca

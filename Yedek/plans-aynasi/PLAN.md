@@ -20,7 +20,7 @@ DAMGA: 🟢 DENETLENEBİLİR — kapı 5/5 · KAYNAK 375/375 · PK 165/165 · TA
 
 ---
 
-## ⟶ İLERLE = **⏸ (57) HÜKÜM T18 — MEKANİĞİN ADI QUANTUM REFORGE (3.15) · 312** — Reader: **"Onun ismi Quantum Reforge"**. Ölçüm bir tur önce GETİRİLMİŞ, karar VERİLMEMİŞTİ (*"iki mühür çelişiyorsa hakem ben değilim — ölçümü getiren benim"*); Reader üç adı da reddedip **dördüncüsünü** koydu. **KAPSAM SINIFLANDIRILDI:** ① mekaniğin ADI (oyuncunun okuduğu cümle) → **153 DEĞER satırı** (EN 87 + TR 66), fiil *reforge* ② **EŞYA adları** (`RefineMaster` ×17/dil) [K] mühürlü ⇒ DEĞİŞMEDİ ③ **anahtar adları** (`forge.*` 133) + sunucu klasörü İÇ KİMLİK ⇒ DEĞİŞMEDİ (T18/4). ⚠ **Swift'e dokunulmadı ve sebebi ÖLÇÜLDÜ:** iki ham metin CÜMLE-ANAHTARDIR, tablo yeni adı veriyor ⇒ oyuncu zaten yeni adı görüyor; literali "düzeltmek" çeviriyi DÜŞÜRÜRDÜ. ⚠ **Dönüştürücünün kendi tuzağı:** cümle-anahtarlar `=` içerebiliyor; bugün risk 0 ölçüldü ama kural **VERİYE değil YAPIYA** bağlandı (son `" = "`). İNEN nöbet `quantum_reforge_adi_guard` (yalnız DEĞER tarafı; eşya adları biçimleriyle maskeli; ÜÇ vakum kapısı). 🔴 **Nöbet ilk koşuda İKİ ŞEY buldu:** benim kaçırdığım büyük harfli `BE FORGED` **ve KENDİ yanlış alarmı** (`REFINE MASTER` = eşya) — ikisi de düzeltildi; *yanlış alarm veren nöbet bir hafta içinde kapatılır*. **MQ1-MQ5 5/5 🔴** (MQ5 korumanın kendisini çiviliyor). **DEFTERLER:** HUKUM **T18 birebir** · anayasa damgalandı (*"Quantum Reforge %100 garantili"* — **KURAL AYNI, ad tekil**) · `glossary_naming` güncellendi. `strings_doctor` 0 · **160 nöbet** · **312 TestFlight'ta** · iOS `e88f3925`+`b43b61af` itildi · 272 dokunulmadı · sunucu kodu değişmedi ⇒ deploy gerekmez. Kanıt `fazlar/kanit/3-15-quantum-reforge-adi-2026-09-07.txt`.
+## ⟶ İLERLE = **D0 · PARA KAPISI (SAHİCİLİK SALDIRISI, T27)** — canlı `apple.env=production` ✅ (2026-09-17 13:00Z, `/health`); sıradaki adım iki ortamlı doğrulamanın + tazelenen site metninin yayına inmesi, sonra ilk gerçek satın almanın TESLİMİ. Plan `selam-vast-kay.md`; hüküm 21.269. *(önceki imleç: T18 Quantum Reforge — İNDİ, 3.15 kanıtıyla kapandı.)*
 
 **READER'DA (BEŞ kalem — Forge/Quantum sorusu KAPANDI):** 🔴 *"grace metinlerini canlıya yazayım mı?"* (20.9) · 🔴 **abonelik manşeti "Kademe ne verir" — veto?** (3.12) · 18.9'un son kanıtı (gerçek silmede `siwaRevoke ok`) · 🔁 SIWA anahtar tazeleme · 20.15 (araç kapısı). **Sonraki HAT = açık kalemlerden ağırlık sırasıyla ölçümle seçilir (10.1 arkadaş yüzeyi *uçlar canlı iOS yok* · 10.2 hediye · 10.3 takas · 13.1 PnL üç renk · 10.7 kapsam dışı kodlar) — ya da yeni bir iş kolu. T17 gereği durulmaz.**
 
@@ -67,6 +67,14 @@ DAMGA: 🟢 DENETLENEBİLİR — kapı 5/5 · KAYNAK 375/375 · PK 165/165 · TA
 *(askıda: 25.1/25.3/25.5 **cihaz** karesi — alet yok (`devicectl` ekran görüntüsü almaz), sim kareleri var · 25.16 iOS dönem seçicisi "Daily" (yeni, copy) · "APSMaster" item adı boşluksuz — içerik kalitesi (F9/F21) · F11.14 cihaz kanıtı)*
 
 ---
+
+## AKTİF DALGA — SAHİCİLİK SALDIRISI → MONEY IN (2026-09-17, T27)
+
+Sıra paraya uzaklıkla: **D0** para kapısı (ayar ✅ · yayın koşuyor · site metni tazelendi) →
+**D1** giriş duvarı (Google/Apple 129'da 0 — Reader'ın portal ziyareti + 1.2.1) → **D2** günlük
+skor karnesi → **D3** raf + para-yakın kırıklar (metin=verilen · F20.8 · Genesis pencere testi) →
+**D4** bedava kurulum (değerlendirme isteği · TR görseller · In-App Events · izinli e-posta) →
+**D5** tekrar. Kayıtlar: hüküm 21.269+ · plan `selam-vast-kay.md` · indeks F11.
 
 ## TEK AKTİF DALGA — G · GÜVEN ONARIMI (2026-09-03) → ardından İLK DALGA
 

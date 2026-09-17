@@ -1,332 +1,190 @@
-# TAMAMLAMA PLANI — dört hattın hesabı · bitirme sırası · UI/UX katmanı
+# SAHİCİLİK SALDIRISI → MONEY IN · The Reader için (2026-09-15)
 
-## Context — iki soru, tek plan
+> Reader: *"Allah'ın rahmeti ve bereketiyle get organized, systemized, optimized with all
+> of these and build an authenticty ATTAACK! to money IN for The Reader."*
+> Önceki içerik ("TAMAMLAMA PLANI") git'te: plans deposu `fb271ca`. Bu plan bir çürütücü
+> incelemeden geçti; bulguların her biri koda karşı doğrulandı (biri çürütüldü, §6 notu).
 
-1. *"Adam gibi tamamla, ne üretecektin içerik olarak da ne yarım kaldı? 4 hat
-   açmıştın."*
-2. *"UIX tarafında neler yapacaksın, görseller animasyonlar efektler duruş
-   nizam anatomi?"*
+## Context — neden şimdi, ne değişecek
 
-İkisi aynı işin iki yüzü: F21 içerik hattı ne üretti, ne yarım kaldı, ve o
-içeriğin EKRANA nasıl gireceği. Bu dosya ikisini birden taşır; hiçbir kalem
-bir öncekinden düşmedi.
+Oyun 2026-09-15 16:48'den beri App Store'da (TR+US, sürüm 1.2 = build 272). Para motoru kurulu
+(13 ürün · teklif rayı · sezon bileti · VIP · günlük dönüş) ama **kasaya para girmiyor**:
 
-Dört hat koştu. Son ikisi **aylık harcama sınırına** çarptı (yenileme: yarın
-05:00 İstanbul). Sınır yalnız ajan koşularını durdurdu; **solo iş (bash,
-python, nöbet, commit, push) serbest.** Plan ikisini ayırır.
+1. **Para kapısı yarı açık** — canlı sunucu ödemeyi deneme (sandbox) modunda doğruluyor. İki ortamlı
+   düzeltme dalda (`6b5eba5`), canlıda değil (21.266–21.267).
+2. **Giriş duvarı** — Google/Apple girişi gerçek telefonda **129 denemede 0**; yeni oyuncunun **%31,5'i
+   oyuna varamıyor**; misafir ödeyemez, önce hesap bağlar (yalnız e-posta yolu çalışıyor) — runbook §0p.
+3. **Kör huni** — son ölçüm 08-16: 40 kurulum → 23 oyuna varan → **3 mağaza gören** → 1 alım. App Store
+   indirme sayısını okuyan alet yok. **İlk 10.000 hesaba Temel abonelik ömür boyu hediye** → giriş
+   aboneliği fiilen Premium $1.99 (`early-user-reward.service.ts`).
+4. **272'deki sahicilik açıkları** — deneme ifşa satırı yok (`subs.trial.line`) · "Güncelle" bağlantısı
+   paket adıyla kurulmuş, çalışmaz · değerlendirme isteği hiç çağrılmıyor · paylaşım metni "ilk 10.000
+   dolmadan" diyor (kullanılan ~18) · site hâlâ "App Store incelemesinde" diyor · ürün metin belgesi
+   sunucunun verdiğiyle çelişiyor (Ultimate 10.000.000 ↔ 225.000 Gold).
+5. **Dağınık sistem** — 147 plan dosyası; `PLAN.md` imleci 09-08'de donmuş; sıralama motorunda gelir
+   işi yok (F11'in 14 kaleminin 13'ü ÖLÇÜLMEDİ); SIRA-PLANI lansmandan önce yazıldı.
 
-Hesabı çıkarırken **iki anayasa ihlali** ve UI/UX'i çıkarırken **iki kural
-boşluğu** bulundu; dördü de bu planın içinde.
+**Saldırı:** vitrinden kasaya kadar oyunun gerçeğini tek kesintisiz çizgi yapmak — her sayı ölçülmüş,
+her vaat tutulmuş, kazanılan satın alınandan ayrı, kıtlık sayılabilir. Yeni plan kurulmaz; iş mevcut
+sisteme bağlanır ve **ilk gerçek gelire uzaklığa göre** dizilir.
 
----
-
-## 🔴 0 · ÖNCE BU — iki anayasa ihlali, ikisi de SOLO kapanır
-
-### 0a · SIR KOPYALARI DİSKTE (rank 1) — ✅ SİLİNDİ, nöbeti bekliyor
-Ajanlar izole test DB'si kurmak için `.env.test`'i /tmp'ye **birebir
-kopyaladı** — içinde GERÇEK `FIREBASE_API_KEY` (41 karakter, `.gitignore:19`
-ile kasten sürüm dışı, `.env.example`'da boş). **Yedi kopya**, beşi herkese
-okunur (644); biri BENİMDİ (`~/.claude/jobs/…/.env.zar`).
-Pratik risk düşük (Firebase Web anahtarı istemci sınıfı, /tmp yerel). Kırmızı
-olmasının sebebi: madde *"Secret DEĞERİ hiçbir yere yazılmaz"* diyor ve bir
-ajanın kapanış cümlesi *"hiçbir yere yazılmadı"* diye YANLIŞ sertifika verdi.
-
-**Durum:** yedisi silindi, `find` sıfır kopya. `tools/numbers/sir_kopyasi_guard.py`
-yazıldı — /tmp ve `~/.claude/jobs/*/tmp` altında `.env` şekilli dosyalarda
-**anahtar ADI** arar (sözlük `.env.example`'daki boş anahtarlardan türer),
-değer basmaz. **Kalan:** mutasyon kanıtı (sahte kopya bırak → kırmızı; sil →
-yeşil) + `nobetler.sh`e otomatik giriş (`sys.exit(main())` deseni var).
-
-### 0b · PAYLAŞILAN TEST DB — 40 kırmızının 29'unun VE 7 sır kopyasının KÖKÜ
-`olu-buton-7` (7/7) ve `offer-rail-22` (22/22) ürün kusuru DEĞİLDİ: izole
-DB'de 7/7 ve 22/22 yeşil, üç koşum. Tek sebep bütün ajanların
-`chw-test-tmp`'yi paylaşıp birbirinin `beforeAll` tohumunu imha etmesi.
-Ajanlar bunu **her biri kendi başına** /tmp'ye env kopyalayarak çözdü — sır
-kopyaları oradan doğdu. 0a, 0b'nin belirtisidir.
-
-**Yapılacak (solo):** `package.json`'a `test:izole` — `DATABASE_URL`'i
-`chw-test-<pid>` ile yeniden yazıp `prisma migrate reset --force --skip-seed`
-koşan, bitince DB'yi DÜŞÜREN tek betik. Env kopyası DİSKE YAZILMAZ: değişken
-`env DATABASE_URL=… npx jest` ile süreç ortamına verilir. `migrate reset`
-yıkıcı sayılıyor — betik yalnız `chw-test-` öneki taşıyan ada izin verir,
-başka ada `exit 1` (prod'a giden yol yapısal olarak KAPALI).
+**MONEY IN'in tanımı:** teslim edilmiş bir `isTest=false` satın alma **ve** aynı alımın App Store
+satış raporunda görünmesi. (Banka ödemesi Apple'dan haftalar sonra gelir — bu Reader'a söylenir.)
 
 ---
 
-## 1 · PUSH'U AÇ — solo, hemen
+## 0 · Açılış karnesi (protokol — `piksel/karne.sh`, bugün koşuldu)
 
-Build 346 Apple'da (**"Upload succeeded"**, `teslim-log/export-346-…txt`).
-Telefonda 345 (`ce4923db` içeriyor). 235 nöbetten tek kırmızı
-`build_borcu_guard`; bu commit onu kapatır.
-
-```bash
-cd ~/Documents/CryptoHighwayIOS
-git add CryptoHighway.xcodeproj/project.pbxproj tools/numbers/cihaz-kurulum.txt \
-        tools/numbers/teslim-log tools/numbers/sir_kopyasi_guard.py DURUM.md \
-        reports/*/karne.txt reports/*/*.swift
-# ⚠ reports/**/*.orijinal commit'e GİRMEZ (mutasyon artığı)
-git commit -m "chore(build): TestFlight 346 — nakit rayı · İ1 çaprazı · F21 içeriği · i18n borcu"
-git push origin HEAD                      # --no-verify ASLA
-python3 tools/numbers/build_borcu_guard.py                         # → 0
-git rev-list --count origin/feat/simulated-framing-compliance..HEAD  # → 0
 ```
-`rev-list` şart — bu depoda bir push NO-OP + exit 0 döndü ve 22 commit
-sessizce yerel kaldı.
+① SKİLLER   strategic-marketing 1114 · ai-automation-core 403 (Read ile okundu)
+② İMLEÇ     PLAN.md ⟶ İLERLE = T18 Quantum Reforge (09-08) — BAYAT
+③ YASA      1 sessiz kayıp > 2 iddia doğruluğu > 3 para > 4 bağ > 5 alet > 6 cila
+④ KAYNAK    talep 75 (açık 3) · yüzey 143 · envanter ✅ · runbook 🔴 1 (GitHub org erişimi)
+⑤ NÖBET     441 dosya
+⑥ SORGU     ✅ soruldu (2026-09-15) — Reader: "Çektim" (sayı verilmedi) · uygulamada `.gunluk-sorgu` damgalanır
+```
 
 ---
 
-## 2 · DÖRT HATTIN HESABI
+## 1 · DÜZENLE — tek hat, tek imleç (yeni plan YOK)
 
-### Hat 1 · İ1'in beş boşluğu + iki dürüstlük borcu — **TAMAM** ✅
-7 hedef · 5 kapandı · 1 park (pasif birikim: sunucu yarısı kapalı, iOS
-görünür yarısı açık) · 1 çürüdü (ödül perdesini oyuncu açsın — LFA donuk).
-Çürütme **5/5 koştu ve beşinde de gerçek kusur buldu**; beşi de kapatıldı ve
-push'ta (nöbette ölü kural · para yolunda çökme · birim yalanı · kendi
-yasağını sızdıran nöbet · ölçülmeyen garanti icrası). Bu hattın borcu yok.
+Kurallar: `continue-nifty-pnueli.md` dokunulmaz (T14/T19) · `PLAN.md` ≤300 · tek gerçek kaynak
+`fazlar/00-INDEKS.md` · yeni `motor:` kimliği yok (K4) · damga yalnız `damgala.py`.
 
-### Hat 2 · 40 kırmızı test + sıfır fazlar — **ürün tarafı tamam, anlatı borcu var**
-| hedef | gerçek | kalan |
-|---|---|---|
-| store-buy-6 | **MÜHÜRLÜ** — testler 2026-08'de terk edilen senkron sözleşmeyi sınıyor (DOKUNULMAZLAR #9) | yok; dokunulmadı, doğru |
-| store-bid-5 | ürün kusuru: rezerve P1X'ken liste "GOLD" diyordu — **kapandı** 5→0, 6→8 test | çürütücü: kapanışın KAPSAM iddiası fazla; `cancelAllOpenBidsForItem` ölü tabloyu okuyor → ayrı kalem |
-| olu-buton-7 | ortam: paylaşık DB | **0b ile kapanır** |
-| offer-rail-22 | ortam: paylaşık DB; ürün 22/22 yeşil | **0b ile kapanır** + anlatı düzeltmesi: yanlış dosyadan sayı ("görünürlük 0→44" SONRA-1.txt'de 0) · "22→7 benim payıma" atfı n=1 · 171/172 sayımı |
-| F09 | LiveEvent satırı üreten çağrı yok; kod hazır | 9.2/9.3 **PARK-PROD** (prod'a satır yazımı) |
-| F14 | 0/3 → 3/3, ama çürütücü haklı: en kolay yarı | cihazda his doğrulaması **READER-EL** |
-| F23 | tek kalem park kaydıydı, hükmü yazıldı | Android/RN — YASAK-13 + T9 |
+- **Başta (kayıt, ucuz):** hüküm **T27** — Reader'ın cümlesi ve üç cevabı birebir; saldırı T24'ün kalan kalemlerinin
+  (görsel kademe · F24 · F21 kalanı · motor) önüne geçer, "tek tek" yöntemi sürer (`HUKUM-DEFTERI.md` ·
+  `SIRA-PLANI.md` · `defter-hukumleri.jsonl`) · `PLAN.md` imleci + "AKTİF DALGA — SAHİCİLİK SALDIRISI" ·
+  hafıza işaretçisi (`project_sira_plani.md`).
+- **Kalem kalem (RİTİM):** her dokunulan iş F11'in mevcut satırına işlenir — 11.5 sandbox · 11.2 dönüşüm
+  delikleri · 11.13 KPI · 11.12 raf · 11.14 deneme ifşası · 11.11 kampanya/kelime · 11.4/11.6 kapanış.
+- **D0'dan sonra (alet, ağırlık 5):** bayat atıflar (PLAN.md "310 alt-faz"→375 · diskte olmayan üç plan
+  dosyası atfı) · karne ② imleci `PLAN.md`den okur.
 
-### Hat 3 · F21 içerik üretimi — **hasat ve kanal TAM, üretim yarım, kanıt SIFIR**
-36 aday · kanal kapısı **36/36 koştu** · 6 aday KANALSIZ diye reddedildi
-(`dogustan-derece` · `dolap-sahiplik-defteri` · `odul-rotasi` ·
-`tek-hedef-ilani` · `gucten-ayrik-gorunum-eksenleri` · `omurluk-mertebe`).
+## 2 · OPTİMİZE — kredi, zaman, dikkat
 
-**ÜRETİLDİ — 20 kalem, kod ağaçta, çürütme 0/60:**
-```
-URETILDI (11) envanter-haritasi · kanit-kozmetikleri · kunye-uc-blok ·
-              kazanim-muhru · gorunum-slotu · kazanim-sicili · sefer-hatti ·
-              kayit-salonu · hat-ocagi · av-defteri · koken-sicili
-KISMEN (3)    kul-rafi · hazirlik-odasi · durus-yemini
-PARK-OLCUM(6) set-merdiveni · vitrine-seyirci · toplama-hatti ·
-              kavsak-haritasi · kullanim-yaldizi · sabit-tabela-tezgahi
-```
-⚠ Hattın kendi `ayakta: true` alanı **vakumdur** — `every([])` boş kümede
-doğru döner. Yirmisinin HİÇBİRİ doğrulanmadı. "Kapandı" yazılmadı.
-⚠ **20'nin 14'ünde iOS dosyası YOK** — sunucu içeriği + kâğıt UX (bkz. §3).
-
-**ÜRETİLEMEDİ — 10 kalem, kanal kapısını geçmiş, üretim ajanı bütçede düştü:**
-`durus-hafizasi` · `paralel-kulvar` · `beyan-edilen-ceza` ·
-`sifirlanmayan-defter` · `deneme-ve-dusus-defteri` · `kavsak-sinavi` ·
-`gun-defteri` · `kilit-anahtar-agi` · `kazanim-dolabi` · `koken-muhru`
-
-**YAZILMADI:** `F21-URETIM-DEFTERI.md` (sentez ajanı düştü).
-
-### Hat 4 · Defter denetimi + KISMEN hasadı — **denetim TAM, hasat yarım**
-Denetim **8/8 koştu**: 465 hüküm açıldı, 74 kusurlu (BAYAT 60 ·
-KANIT_TUTMUYOR 12 · FAZLA_IDDIA 2). En ağırı — GDPR/e-posta rıza borcu var
-olmayan `indeks:11.15`e park edilmişti — gerçek adrese taşındı. **TAMAM.**
-Hasat 6 küme:
-| küme | durum | kalan |
-|---|---|---|
-| cuzdan-havuz | KISMEN, alt kusur kapalı | çürütücü kalan yarıyı adlandırdı |
-| sezon-otobani | KISMEN | çürütme 0/3 koşmadı |
-| envanter-sicil | BAYAT (zaten yapılmış) | hüküm yazılacak |
-| siralama-tahtasi | KAPANDI (12 tahtanın 10'u OLMAYAN ödül vaat ediyordu) | çürütücü: nöbetin en kritik yarısı YAPISAL kör |
-| dojo-kata-clash | üretim düştü | — |
-| sosyal-tarikat | üretim düştü | — |
-**YAZILMADI:** `DEFTER-DURUSTLUK-KARNESI.md` (karne ajanı düştü).
+- Ajan fan-out'u yok (T24); solo betik, tek arka plan işi. Var olan okuyucular: `scripts/funnel-report.ts`
+  · `revenue-report.ts` · `d1d7-report.ts` · `first-60s-report.ts` · `read-phase-flags.ts` ·
+  `tools/prod-yaz/{acilis-olcumu,giris-ham-sayim,vitrin-oku,etkinlik-oku,telemetri-nabiz-oku}.js` —
+  hepsi `prod-kapisi.js` ile "gerçekten canlı mı" sorar.
+- Yeni aletler yalnız üç: App Store satış/analitik okuyucusu · uygulama içi ürün metni okuyucusu
+  (`kapi:sapma` yalnız uygulama/sürüm metnini okuyor) · günlük skor karnesi.
+- Canlı okuma bekçiye takılırsa dolanılmaz → Reader'a tek `!` komutu (T25).
 
 ---
 
-## 🔴 0b · DÜZELTME (2026-09-15) — BU PLANIN PERF BÖLÜMÜ BAYAT
+## 3 · SALDIRI — sıra (paraya uzaklık)
 
-Aşağıdaki §3/A ("KAPI-1: TABANI AL — Reader, 2 dakika") ve ona bağlı §4
-sıralaması ARTIK GEÇERLİ DEĞİL. Ölçüldü:
+**Reader kararları (2026-09-15, plan sorusu):** para kapısı → *"İkisini de yap"* · mağaza → *"Düzeltme sürümü 1.2.1"*.
+**Uygulama sırası:** D0 (önce `yaz`, sonra site metni düzeltmesiyle `deploy`) → S1 etkinlik devri → S2 1.2.1
+hazırlığı → S3 asgari skor karnesi → S4 raf ölçümü → S5 kurulum. D1.1 portal ziyareti Reader'da; gelince öne alınır.
 
-| planın iddiası | bugünkü gerçek |
-|---|---|
-| "taban yok, dokuz okuma OLCULEMEDI" | **TABAN VAR** — 2026-09-10, build 360, 69 örnek |
-| "bunu ben yapamam, HUD telefonda" | Reader'a görev verilmedi: sayılar HUD açıkken 30 sn'de bir düşen otomatik `perf_sample`'lar |
-| "parkı açan şey tek bir Reader hareketi" | **HAYIR** — park, ölçüm YOKLUĞUNDAN değil ölçümün KENDİ KAPISINI GEÇEMEMESİNDEN sürüyor |
+### D0 · PARA KAPISI — ağırlık 1 · F11.5
+- **✅ İkisi de onaylı — önce `yaz`, sonra `deploy`** (ikisi de kapıyı tek başına açar; birlikte en sağlamı). `yaz` → `.env` yedeği +
+  `APPLE_IAP=production` + `pm2 restart` (eski kodla da çalışır). `deploy` → `scripts/deploy.sh` (dal 81
+  kayıt önde; migration yok; iki ortamlı doğrulama sandbox ayarında bile gerçek alımı geçirir).
+- **Ön kontrol:** `/health` `APPLE_APP_ID` eksik demiyor (production doğrulayıcısı onsuz kurulamaz) ·
+  `deploy.sh` başlığındaki iki salt-okur denetim · izole testler + tip denetimi. Canlı adımı bekçi keserse Reader'a tek `!` komutu.
+- **Yayına eklenecek:** site + açılış sayfasının bayat "App Store incelemesinde / e-postayla duyacaksın"
+  metni (`landing.route.ts`, `site.route.ts`) → canlı mağaza bağlantısı.
+- **Kural:** yayın canlıya çıkmadan App Store'a sürüm GÖNDERİLMEZ (Apple incelemesi sandbox'ta satın alır).
+- **Ölçüm:** doğrulama çağrısı · mağaza görüntüleme · `isTest=false` alım · ilk teslim · vitrin uyarısı (1).
+  Bildirim adresi iki ortamda ayarlı (bugünkü ASC dökümü: `/v3/apple/webhook` V2) — ilk bildirimin
+  sunucuya ulaştığı ayrıca ölçülür.
+- **Çıkış:** MONEY IN tanımı sağlandı (Context).
 
-**Kapı iki yarısıyla KIRMIZI:**
+### D1 · GİRİŞ DUVARI — ağırlık 1 · F11.2
+- **D1.1 (Reader, tek portal ziyareti):** Apple Developer'da Sign in with Apple + dağıtım profilini yeniden
+  üret · Firebase'de Google/Apple sağlayıcıları · plist dosyası (yalnız `REVERSED_CLIENT_ID`/özet
+  karşılaştırılır, dosya basılmaz).
+- **D1.2:** konsol düzeltmesinden sonra 24 saat 272 izlenir. Hata kodları SDK'nın "bilinmeyen" kodları
+  (`gid.-1`, `apple.1000`) — büyük olasılıkla yeni yapı gerekir → **1.2.1** (S2).
+- **D1.3:** başarı Reader'ın telefonuyla DEĞİL, gerçek App Store oyuncularıyla ölçülür: yalnız 1.2.1 ·
+  ≥50 ilk açılış · iptaller hariç Google/Apple başarı oranı · "oyuna varamayan" eşiği yayından önce
+  yazılır (taban %31,5). İptal/arıza ayrımı 1a9e76cd ister — 272'de yok, 1.2.1'e girer.
+- **D1.4:** misafirin ödeme duvarı kararı ölçümle: bağlama sebebini GERÇEK ödülle söyle (ilk 10.000'e Temel
+  abonelik — `LinkAccountSheet.swift` bundan hiç bahsetmiyor) · Apple 5.1.1(v) "satın almak için kayıt
+  zorunlu" riski ↔ anonim hesapta alınan Gold'un cihaz kaybında yok olma riski tartılır; hesap bağlama
+  duvarı olayı kaynağıyla kaydediliyor mu [ÖLÇÜLECEK — hızlı taramada bulunamadı].
 
-    min fps  107   (kapı ≥ 110)   ✗
-    hitch    14,5 ms/s (kapı ≤ 5) ✗
+### D2 · SKOR KARNESİ — ağırlık 2 (iddia doğruluğu) · F11.13
+- Günlük tek salt-okur karne: kurulum · aktivasyon · D1 · D7 · ödeyen % · oyuncu başı gelir · iade oranı ·
+  Gold enflasyonu · giriş duvarı kaybı · mağaza gören oranı — her sayı kaynağıyla, `CEVAPLAR.md`ye.
+- **Ödeyen % paydası tanımlanır** (mağaza gören + aktif oyuncu, iki ayrı oran); **Temel hediye
+  aboneleri gelirden ve ödeyen sayısından çıkarılır**; sandbox alımları `isTest` ile ayrılır (ölçülür).
+- 150 kurulum kilidine süre sınırı: 14. günde eşik altıysa sayılar "eşik altı" etiketiyle basılır.
+- **1. gün:** App Store analitik rapor isteği açılır (rapor istek tarihinden itibaren birikir).
+- Kıyas (selam-snug-tower KAPI 4): D1 %25/35/45 · ödeyen %1/2-3/5. Tur başına tek değişken.
 
-Reader'ın hissi "iyi" (medyan 111 fps); sayacın gördüğü, saniyede ~15 ms
-sürekli küçük takılma. Apple'ın ölçeğinde 5 ms/s "iyi", 10+ "kritik". Göz
-fark etmez, sayaç fark eder — ikisi de doğru, ikisi de yazılır.
+### D3 · RAF + KIRIKLAR — ağırlık 2-3 · F11.12 · F11.14 · F20.8
+- **D3.1 Raf ölçümü** (salt-okur): bayraklar · `starter099` / `founder` / `hpremium.s3` aktif mi · etkinlikler.
+  Açma kararı ölçümle ve tek değişkenle. **Genesis** ancak satın alma anında 72 saat penceresini uygulayan
+  sunucu testi yazıldıktan sonra (bugün yalnız gösterimde uygulanıyor) ve "ilk 10.000" gerçek sayaçla.
+- **D3.2 Metin = verilen:** uygulama içi ürün metni okuyucusu → canlı ASC metni ile sunucu grantları
+  (Basic 1.500 · Premium 4.000 · Pro 22.500 · Ultimate 225.000 Gold · Starter 0) hizalanır; 1.2.1
+  incelemeye gitmeden önce. Deneme ifşası (3.1.2) 1.2.1'e girer.
+- **D3.3 F20.8** aylık çift grant (gerçek delik webhook yolunda): test + ≥2 mutasyon.
+- **D3.4** `gold_tier2` 7.500 ↔ inceleme notu 5.000 hizası (`kapi:notlar`).
+- **D3.5 Sahte aciliyet:** paylaşım metni "ilk 10.000 dolmadan" → canlı sayı ya da cümle kalkar;
+  tanıtım metninde (incelemesiz alan) kıtlık kelimeleri nöbetle yasak.
 
-**Ve tabanın işaret ettiği sıradaki iş de BİTMİŞ.** `OLCUM.md` şöyle
-diyordu: *"sıra önce piksel değiştirmeyen performans işine (BLOK A ·
-PK-teknik-02: MainTabView kökü dört ViewModel'i gözlüyor) gelir."* O kalem
-2026-08-22'de kapandı — üç abonelik söküldü (`userVM` 17 · `notificationsVM`
-3 · `coachmark` 3 @Published, hiçbiri property OKUMUYORDU) ve
-`kok_gozlem_guard` kuralı çiviliyor. Bugün yeşil: kökte yalnız `router` ve
-`disclaimerVM`, ikisi de gerçek property okuyor.
+### S2 · DÜZELTME SÜRÜMÜ 1.2.1 — 14 gün kuralına uyar (yalnız düzeltme)
+272'nin kaydından (`93f4f785`) dal; geliştirme dalından (544 kayıt önde) DEĞİL. Seçilerek alınır:
+giriş düzeltmesi · 1a9e76cd (giriş sonucu kaydı) · 7e586fd2 (giriş çökmesi) · deneme ifşa satırı ·
+güncelleme bağlantısı (`id<APPLE_APP_ID>`) · `ReviewPrompt.begin()` çağrısı · paylaşım metni. TR ekran
+görüntüleri + anahtar kelimeler bu sürümle gider (canlı sürümde kilitli). Gönderim kararı Reader'ın (§5).
 
-⇒ **DOĞRU DURUM:** taban var · kapı kırmızı · adlandırılmış sebep kapandı ·
-**kalan sebep henüz ADLANDIRILMADI.** Sonraki adım bir tahmin değil bir
-ÖLÇÜM ister ve aleti zaten kodda: HUD'un `hitchNerede` kanalı (takılmanın
-olduğu ANDAKİ yüzey, en ağır 3 yüzey ms/adet). Sonraki gerçek oyun
-oturumunun otomatik örnekleri adresi verecek. **Reader'a ölçüm görevi YOK**
-— yalnız oynuyor, örnekler kendiliğinden düşüyor ([[feedback_reader_telefon_gorevi_yasak]]).
+### D4 · KURULUM — bedava, sahici · F11.11 (D1 ve metin düzeltmelerinden sonra)
+Önce teşhis (strategic-marketing §1 DAL A): kıtlık erişimde mi dönüşümde mi — gösterim → sayfa → indirme.
+- **Vitrin:** lansman sonrası ilk `kapi:sapma` · TR görsel ve kelimeler 1.2.1 ile · tanıtım metni lansman diline.
+- **Değerlendirme isteği:** Apple 5.6.1'e zaten uygun (sistem istemi · 12 kazanım anı · yılda ≤3 · likidasyon
+  sonrası yok) — değişmeden bağlanır; ön-istem ya da ödül eklenmesini yasaklayan nöbet.
+- **Tutulmayan söz:** site ön kayıtlılara "e-postayla duyacaksın" dedi, gönderici yok → onaylı ön
+  kayıtlılara tek, tanıtım içermeyen lansman e-postası (metin SKILL, gönderim `yaz`).
+- **In-App Events:** yalnız devrin gerçekten planladığı tarihler için, fiyat yok, gönderim Reader onayıyla.
+- **Bildirim:** geri kazanma bildirimi ticaridir → yalnız `MarketingConsent` olanlara. Ticari = fiyat,
+  paket, indirim ya da mağaza anan her metin (KVKK/İYS).
+- **Reader'ın kendi kanalları:** taslak benden, paylaşan Reader; bağlantılar `?ref=` etiketli.
+- **Sonra:** evrensel bağlantı yetkisi · 2-3 Custom Product Page · kazanılmış an paylaşım kartı (SIMULATED)
+  · kurucu davet kodu. **Kapanır:** ücretli reklam (gelirden önce) · TestFlight açık link / ön sipariş.
+- **Çıkış:** gösterim → indirme oranı · TR/US ayrımı · `?ref` kaynaklı kurulumlar, her kanal eşiğiyle.
 
-⚠ BUNUN SONUCU: §3/B'deki altı park efekti ve hiç açılmamış platform
-standartlarının hareket getirenleri (`scrollTransition` · `visualEffect`)
-AÇILMAZ — kapı kırmızıyken kare başına iş eklemek, ölçülmüş bir açığın
-üstüne harcama yapmaktır. Maliyetsiz standartlar (`contentMargins` ·
-`containerRelativeFrame` · `privacySensitive` · `textSelection`) bu kuralın
-dışındadır ve ayrı ele alınır.
-
----
-
-## 3 · UI/UX KATMANI — görsel · animasyon · efekt · duruş/nizam/anatomi
-
-### Tek gerçek
-F21'in **20 üretiminin 20'si aynı cümleyi kuruyor**: *"cihaz taban ölçümü
-yok, yeni efekt eklenmez."* `karne/perf-taban-2026-08-22/OLCUM.md`: **dokuz
-okuma, dokuzu OLCULEMEDI.** Kural doğru (*ölçülmeden maliyet eklenmez*) ama
-sonucu şu: bugün oyunda **sıfır yeni efekt**, hepsi park.
-Parkı açan şey **tek bir Reader hareketi**; ölçüm hattı 2026-08-24'ten beri
-canlı (HUD açıkken 30 sn'de bir `perf_sample` → `npm run perf:taban`).
-Denetim `PK-teknik-15`in bunu *"programatik yapılamaz"* diye YANLIŞ park
-ettiğini buldu. Yapılabilir. Yapılmadı.
-
-### Elimizdeki tasarım sistemi
-**RDLMotion — altı token, iki kapı** (yeni sayı icat edilmez):
-```
-tapIn easeOut 0.08 · tapOut spring 0.22/0.7 · state easeInOut 0.14
-reveal easeOut 0.22 · panel spring 0.34/0.86 · arrive easeOut 0.45
-staggerDelay(i) = 0.035×i, tavan 6 → ≤210 ms (panelin 340 ms'i İÇİNDE biter)
-honest(token, travel:) → Reduce Motion kapısı · akici(token){} → 120 Hz pump (pahalı, tek atış)
-```
-Doğrudan `withAnimation(.easeInOut(duration: N))` **yasak**; nöbet dosyada arıyor.
-
-**Anatomi omurgası** (`anatomi-tuvali/SPEC.md`):
-```
-EV → ODA (kart büyüyerek) → TERMINAL (sağ üst ▸) → MARKET (TEK KAPI: alt bar) → PRO
-yan: VİTRİN · ÇEKMECE (avatar) · BİLDİRİM (zil) · TME SAHNE · DŌJŌ KİLİDİ · STREAK HUB
-tören: CHAIN COMPLETE · DROP ANI (akışta doğar, navigasyon değil)
-```
-**Dokunulmazlar:** tek tuş ESC kuralı · gizli jest bütçesi **1 ve DOLU** ·
-reddedilen jestler yeniden denenmez · **üç duyu kuralı** (göz + kulak +
-dokunuş aynı koşuldan) · ZERO LAW · FACT sayılar kısaltılmaz.
-
-### F21 ne tasarladı, ne inşa etti
-| | sayı |
-|---|---|
-| Tasarlandı (hareket + Reduce Motion + yaşam döngüsü + UX speci) | **20** |
-| **İnşa edildi** (iOS dosyası var) | **6** |
-| **Kâğıtta kaldı** (sunucu içeriği var, EKRAN YOK) | **14**: kul-rafi · envanter-haritasi · kanit-kozmetikleri · kunye-uc-blok · vitrine-seyirci · toplama-hatti · sefer-hatti · kayit-salonu · hat-ocagi · kavsak-haritasi · av-defteri · kullanim-yaldizi · durus-yemini · sabit-tabela-tezgahi |
-
-**İnşa edilen altı — omurgada nereye düşüyor:**
-| üretim | yüzey | halka | ses+dokunuş |
-|---|---|---|---|
-| set-merdiveni | `IdentityLadderRail` → `DojoHomeView` | DŌJŌ (yan) | var |
-| gorunum-slotu | `IdentityAppearanceSlot` + `WornStateRail` | DŌJŌ / kimlik şeridi | var |
-| kazanim-sicili | `Sicil/*` → `KazanimSiciliView` | PROFİL (çekmece) | var |
-| hazirlik-odasi | `LFAGame/Anteroom/AnteroomGate` | **ODA'nın ÖNÜ** | var |
-| koken-sicili | `Inventory/KokenKapisi` + `KokenMuhru` | ENVANTER | var |
-| kazanim-muhru | `Inventory/KokenMuhru` | ENVANTER | **YOK** |
-
-**İki kural boşluğu (UI/UX'i çıkarırken bulundu):**
-- `hazirlik-odasi` ODA'nın önüne bir oda koydu. Doğuş tablosu *"ODA ← EV,
-  kart büyüyerek"* diyor; araya giren oda **omurga değişikliğidir**, spec'e
-  işlenmeden var olamaz. Hiçbir kapı yanmadı — **anatomi uyum nöbeti YOK.**
-- `kazanim-muhru` kazanım mührünü sessiz ve dokunuşsuz basıyor — **üç duyu
-  ihlali**, nöbeti yok.
-
-### Beş katman
-**A · KAPI-1: TABANI AL — Reader, 2 dakika.** Release 345/346 telefonda.
-Ayarlar → Grafik & Performans → **FPS sayacı AÇ** → LFA'da bir zincir,
-Terminal'de bir gezinti, Profil'de bir kaydırma. Sayı yazmak, ekran
-görüntüsü, rapor YOK. Kapatınca söyle. Ben `npm run perf:taban` → dokuz satır
-dolar (kapı: `min ≥ 110` VE `hitch ≤ 5 ms/s`). **Bunu ben yapamam — HUD
-telefonda.**
-
-**B · PARK'I AÇ — altı efekt, önce/sonra HUD kanıtıyla** (solo, A sonrası):
-```
-set-merdiveni    basamak dolunca 7pt işaretin tek oturuşu   akici(.reveal)
-vitrine-seyirci  seyirci satırlarının kademeli varışı        reveal + stagger
-toplama-hatti    basamak varışı                              honest(.reveal, travel:false)
-kavsak-haritasi  haritanın kavşağa kayması                   akici
-kullanim-yaldizi yaldız yazıtının belirişi                   honest(.reveal, travel:false)
-sabit-tabela     kota sayacı 0/3 → 1/3 geçişi                state
-```
-Tek atış · `repeatForever` yok · `akici` ekran başına bir · önce/sonra HUD
-aynı sahnede; `min` düşer ya da `H` > 5 ms ise geri parka.
-
-**C · 14 KÂĞIT ÜRETİMİ EKRANA** (ajan, yarın 05:00+). Her biri için önce
-duruş kararı: (1) hangi halka — doğuş tablosunda satır yoksa önce spec'e
-yazılır · (2) hangi jest — var olanlardan, **yeni jest YOK** · (3) kaç
-dokunuş — yan ≤ 1 · (4) üç duyu: ses (`SFXManager`, 43 `.caf`) + dokunuş
-(`hapticFeedback()`/`LFAPressStyle`) aynı koşuldan · (5) kazanılan ≠ satın
-alınan (`brandGold` yalnız kanıt-rozetine, sayılar ÖLÇÜLEN'den) · (6) boş
-durum ZERO LAW · (7) efekt B kuralıyla.
-`resumeFromRunId: wf_95213b5b-0c5` — Hasat/Kanal önbellekte, düşen 10
-üretim + 60 çürütme + sentez koşar. ⚠ Önce 0b inmiş olmalı.
-
-**D · ÜÇ DUYU DÜZELTMESİ** (solo, hemen): `kazanim-muhru` mühür varışına
-`sfx_select` + `hapticFeedback()`, aynı koşuldan. Nöbet `uc_duyu_guard`:
-kanıt yüzeyi `brandGold` çiziyorsa aynı blokta ses+haptik olmalı (mutasyon:
-sesi sök → kırmızı).
-
-**E · ANATOMİ UYUM NÖBETİ** (solo, hemen): `anatomi_omurga_guard.py` —
-`yuzeyler.json`daki her `ekran|sheet|dialog` yüzeyi doğuş tablosundaki bir
-satıra ya da yan-yüzey listesine `halka` ile bağlanır; bağlanmayan → kırmızı
-(*"omurgada yeri yok"*). Ayrı yasa: ESC'nin konumunu değiştiren satır →
-kırmızı. `hazirlik-odasi`nin halkası spec'e yazılır ya da kapı önden kalkar.
+### D5 · TEKRAR — ilk gelir sinyalinden sonra
+Haftalık etkinlik devri · günlük dönüş · sezon bileti. Geri dönüş teklifi, davet, ödüllü reklam (AdMob)
+gelirle kilitli. **389'daki F21 içeriği 09-29'dan sonra ve ancak skor tabanı alındıktan sonra.**
 
 ---
 
-## 4 · BİTİRME SIRASI — kim, ne zaman
+## 4 · ÇİTLER — sahicilik yasası
 
-### Şimdi, solo (bütçe gerekmez)
-1. **0a** `sir_kopyasi_guard` mutasyon kanıtı (yazıldı, sınanacak)
-2. **0b** `test:izole` — env kopyası diske yazmayan izole DB betiği
-3. **1** push açılır, `rev-list` ile ölçülür
-4. **D** üç duyu düzeltmesi + `uc_duyu_guard`
-5. **E** `anatomi_omurga_guard` + `hazirlik-odasi` halka kararı
-6. **Hat 4 / siralama-tahtasi** — çürütücünün adlandırdığı yapısal körlük
-7. **Hat 2 / offer-rail anlatısı** — üç yanlış cümle DURUM/defterden düzeltilir
-8. **Dürüstlük karnesi** solo — 74 bulgu iş çıktısında; desen + en tehlikeli
-   beş + kapsam sınırı. Ajan gerekmez.
-9. Her kalem deftere; `defter_kur.py --yaz && defter_kapisi.py`
+- Para etiği: P1X satılmaz · loot box yok · Quantum Reforge %100 · sahte kıtlık yok · pay-to-win imkânsız.
+- Oyuncuya giden her sayı ölçülmüş; kıtlık sayılabilir ve kodda uygulanıyor; deneme şartları açık.
+- 272 kullanımdayken **minimum sürüm yükseltilmez** (zorunlu güncelleme ekranında düğme yok, bağlantı bozuk).
+- Yayın canlıya çıkmadan mağazaya sürüm gönderilmez. Temel hediye aboneleri gelir sayılmaz.
+- KVKK/İYS: izinsiz ticari mesaj yok. Sırlar ve plist içeriği basılmaz. Reader'a telefon görevi verilmez.
+- "İlk 14 gün yeni özellik yok" asistanın yazdığı plan kuralıdır (hüküm değil) — Reader değiştirebilir.
+- Canlı yazım `yaz` ile · bekçi dolanılmaz · LFA donuk · tap zone'a jest yok · TestFlight kararla (T21).
 
-### Reader — tek hareket
-**A** FPS sayacı aç, 1-2 dakika gez, söyle. B bunu bekliyor.
+## 5 · READER'IN ELİ — tek blok (T20)
 
-### A geldikten sonra, solo
-**B** altı park efekti, önce/sonra HUD kanıtıyla.
+1. ✅ **`yaz` + `deploy` ONAYLANDI** (2026-09-15: *"İkisini de yap"*) — D0
+2. **Tek portal ziyareti:** Apple Developer (Sign in with Apple · dağıtım profili · ileride Associated
+   Domains) + Firebase (Google/Apple sağlayıcıları, plist) — D1.1, runbook §0p
+3. ✅ **Mağaza: 1.2.1 düzeltme sürümü** (2026-09-15) — S2; gönderimden önce kısa haber · 389 09-29 sonrası, taban alınınca · In-App Event gönderimi — D4
+4. **Canlı yazımlar (ölçümden sonra, tek tek):** paket aktivasyonu D3.1 · ASC ürün metni hizası D3.2 ·
+   ön kayıt e-postası D4
+5. Kendi kanallarında paylaşım (taslak benden) · gerekirse satış raporu yetkili ASC anahtarı ·
+   GitHub org erişim denetimi (runbook 15) · ileride AdMob
 
-### Yarın 05:00 sonrası, ajanla — `resumeFromRunId`
-- **F21** `wf_95213b5b-0c5`: 10 üretim + 60 çürütme + sentez → **C**
-  (~70 ajan). Çürütme koşmadan hiçbir kalem "KAPANDI" olmaz.
-- **Denetim** `wf_30d73781-aad`: 2 üretim + 3 çürütme + karne.
-⚠ Yeniden koşmadan ÖNCE 0b inmiş olmalı — yoksa aynı DB çakışması ve aynı
-sır kopyaları yeniden doğar.
+## 6 · Doğrulama — uçtan uca
 
-### Devralınan, ayrı kalemler
-K2 PARK jetonu (`build_borcu_guard`a `chore(build): PARK-ARAC N — sebep`) ·
-K3 arşiv öncesi kota okuması (`testflight.sh`) · zar mutasyon karnesi
-(`mutasyon_zar.py`, 0b sonrası) · store-bid `cancelAllOpenBidsForItem` ölü
-tablo · F09 PARK-PROD · F14 READER-EL · GDPR/e-posta rıza borcu
-(`motor:eposta-riza-ve-gdpr-borcu`, önce ÖLÇÜM, karar READER-EL).
-
-## Doğrulama
-- 0a: `sir_kopyasi_guard` M0 yeşil, sahte kopya → kırmızı, sil → yeşil.
-- 0b: `test:izole` koşar, `.env*` diske yazmaz (`find` sıfır), `chw-test-`
-  dışı ada `exit 1`.
-- 1: `build_borcu_guard` → 0 · `rev-list --count` → 0.
-- A: `OLCUM.md` dokuz satırda `min` VE `H` dolu, `CIHAZ:` `OKUYAN:` yazılı.
-- B: her efekt için `OLCUM.md`de önce/sonra çifti; `withAnimation(.easeInOut(duration` 0.
-- C: her yeni yüzey `yuzeyler.json`da `halka` ile; `karar_yuku` · `altin_yasasi` ·
-  `uc_duyu` · `anatomi_omurga` yeşil; çürütme 60/60 koşmuş.
-- Hepsi: `bash tools/nobetler.sh` kırmızı 0 · `kapilar.sh` 17/17 · defter kapısı temiz.
-
-## Kapsam DIŞI
-`--no-verify` · mandal yükseltme · `main`'e push · Apple kotasını dolanma ·
-F21 çıktılarını kanıtsız "KAPANDI" yazmak · prod'a satır yazımı · yeni jest ·
-ESC'ye dokunmak · omurgaya spec'siz halka · ölçülmemiş efekt ·
-`repeatForever` · LFA tap zone · satın alınana `brandGold`.
+- **D0:** `/health` apple.env doğru · yayın hükmü ✅ · MONEY IN tanımı: teslim edilmiş `isTest=false` alım +
+  App Store satış raporunda aynı alım.
+- **D1:** 1.2.1'de ≥50 ilk açılış · iptaller hariç Google/Apple başarı oranı · varamayan oranı yazılı eşiğin altında.
+- **D2:** günlük karne dosyası; her sayı kaynağıyla; paydalar tanımlı; Temel hediyeler hariç.
+- **D3:** raf tablosu + gerçek hesapla uçtan uca kare · metin ↔ grant paritesi · Genesis pencere testi ·
+  F20.8 test + mutasyon.
+- **D4:** gösterim → indirme · TR/US · `?ref` kurulumları · nöbet: kıtlık kelimesi tanıtım/paylaşım/bildirimde 0.
+- **Düzen:** T27 üç defterde · `indeks_kapisi.py` 5/5 + taze damga · karne ② yeşil · hafıza işaretçisi.
+- **Her kalem:** `npm run test:izole` · `bash tools/nobetler.sh` kırmızı 0 · commit + push (`rev-list --count` 0).
+- *Çürütücü incelemenin çürütülen iddiası:* "bildirim adresi doğrulanmamış" — bugünkü ASC dökümünde
+  iki ortam için de ayarlı.
