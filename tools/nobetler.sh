@@ -90,21 +90,15 @@ echo "══ NÖBETLER ══"
 # ── KOD SÜZGECİ: üç-tırnaklı blokları (docstring) atar ───────────────────
 # Satırdaki üç-tırnak sayısı TEK ise blok durumu değişir; ÇİFT ise (tek
 # satırlık docstring) değişmez ve o satır da atılır.
-KOD_SUZ_BETIK="$(mktemp)"
-trap 'rm -f "$KOD_SUZ_BETIK"' EXIT
-cat > "$KOD_SUZ_BETIK" <<'AWKEOF'
-BEGIN { icerde = 0 }
-{
-  satir = $0
-  n = gsub(/"""/, "x", satir)
-  m = gsub(/\x27\x27\x27/, "x", satir)
-  toplam = n + m
-  if (icerde) { if (toplam % 2 == 1) icerde = 0; next }
-  if (toplam % 2 == 1) { icerde = 1; next }
-  if (toplam >= 2) next
-  print
-}
-AWKEOF
+# 🔴 SÜZGEÇ ARTIK GÖMÜLÜ DEĞİL, TEK KAYNAK (2026-09-17 · hüküm 21.285).
+#   Gömülüyken yalnız BU koşucu onu kullanıyordu; `scripts/testflight.sh`in
+#   BAĞIMSIZ nöbet sayımı ham `grep` yapıyor ve docstring'i süzmüyordu.
+#   Ölçüldü: koşucu 332, kapı 344 — arşiv "12 nöbet atlandı" diye DURDU.
+#   Fark tam olarak deseni KÜNYESİNDE anan 12 `*_mutasyon.py` idi (344-12=332).
+#   İki araç aynı soruyu sorduğunu SANIYORDU; artık aynı dosyayı okuyorlar.
+#   (Betik yukarıda `cd "$(dirname "$0")/.."` ile depo köküne geçti; yol göreli.)
+KOD_SUZ_BETIK="tools/ortak/kod-suz.awk"
+[ -f "$KOD_SUZ_BETIK" ] || { echo "🔴 $KOD_SUZ_BETIK YOK — keşif süzgeci koşulamaz"; exit 1; }
 KOD_SUZ="awk -f $KOD_SUZ_BETIK"
 
 shopt -s nullglob

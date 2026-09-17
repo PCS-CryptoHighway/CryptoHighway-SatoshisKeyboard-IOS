@@ -258,7 +258,18 @@ NOBETLER=tools/nobetler.sh
 #   sorduğunda birbirini denetler; farklı soru soran iki sayı çapraz ölçüm
 #   değil kalıcı yanlış alarmdır. Bağımsızlık korunur: disk yine KENDİ
 #   taranır, koşucunun raporuna güvenilmez.
-DISK_NOBET=$(find tools -name '*.py' -not -path '*/__pycache__/*' -exec grep -l '^[^#]*sys\.exit(main())' {} + 2>/dev/null | grep -c . || true)
+# 🔴 ALTINCI ISIRIK (2026-09-17 · hüküm 21.285): bu sayım ham `grep`ti ve
+#   koşucunun İKİ inceltmesini taşımıyordu — `#` yorumları (2026-09-11) ve
+#   DOCSTRING'ler (2026-09-12). Koşucu 332, bu satır 344 saydı; arşiv
+#   "atlanan 12 nöbet" diye DURDU. Fark GERÇEK DEĞİLDİ: o 12 dosya deseni
+#   yalnız künyesinde anan `*_mutasyon.py`lerdi (ölçüm: 344 - 12 = 332).
+#   Bağımsızlık KORUNUR (disk yine KENDİ taranır, koşucunun raporuna
+#   güvenilmez) ama SORU AYNI: süzgeç tek kaynaktan okunur.
+KOD_SUZ_AWK=tools/ortak/kod-suz.awk
+[ -f "$KOD_SUZ_AWK" ] || { echo "🔴 $KOD_SUZ_AWK YOK — nöbet sayımı koşulamaz; arşiv BAŞLATILMADI"; exit 1; }
+DISK_NOBET=$(find tools -name '*.py' -not -path '*/__pycache__/*' -not -path '*/.*/*' -print0 2>/dev/null \
+  | xargs -0 -I{} sh -c 'awk -f "$0" "$1" | grep -q "^[^#]*sys\.exit(main())" && echo "$1"' "$KOD_SUZ_AWK" {} \
+  | grep -c . || true)
 [ "${DISK_NOBET:-0}" -gt 0 ] || {
   echo "🔴 VAKUM: diskte HİÇ nöbet bulunamadı (tools/**/*.py) — yol yanlış ya da dosyalar silinmiş."
   echo "   'Sıfır kırmızı' burada iyi haber DEĞİLDİR — arşiv BAŞLATILMADI"; exit 1; }
