@@ -3,6 +3,33 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · 🧪 SINAVIN KANITI GEÇİCİ KLASÖRDE DURUYORMUŞ
+
+Senin kararını beklediğim kalemlerden birine geçemeyince, iş listesindeki eski maddelere döndüm —
+ama önce **listeyi ölçtüm**. İyi haber: beş madde aslında çoktan bitmiş, liste bayatmış.
+
+Gerçekten açık olan tek madde bir **sınav aleti**ydi ve üç kusuru vardı:
+
+- **Karnesi geçici klasöre yazılıyordu.** O klasör silinince "sınav geçti" cümlesi geriye kanıtsız
+  kalıyor. Yedek de oradaydı: iş yarıda kesilse dosya bozuk kalır, kurtarma kaynağı da gitmiş olurdu.
+- **Testi paylaşılan kutuda koşuyordu.** Kural: her sınav kendi geçici kutusunda koşar, yoksa yan
+  yana çalışan iki iş birbirinin verisini bozar ve "geçti/kaldı" anlamını yitirir.
+- **Sınav parçasının nereye düştüğünü denetlemiyordu.** Aynı metin dosyada iki yerde geçiyorsa,
+  parça yanlış yere düşer, hiçbir şeyi sınamaz — ve karne yine "uygulandı" yazar.
+
+Üçünü de düzelttim. **Ve düzeltme ilk koşuşta benim kendi hatamı yakaladı:** sadeleştirdiğim bir
+çıpa dosyada iki yere uyuyordu; alet durdu, "belirsiz" dedi ve **eksik kanıtla "geçti" demeyi
+reddetti**. Düzelttim, tekrar koştum.
+
+**Sonuç:** 8 sınav parçasının 8'i kendi kuralını kırdı, kontrol yeşil kaldı, dosya bire bir geri geldi.
+
+**Dürüst çerçeve:** bu oyuncunun gördüğü hiçbir şeyi değiştirmez — alet katmanı. Değeri şu: artık
+"sınav geçti" dediğimde arkasında silinmeyen bir kâğıt var.
+
+**Hâlâ açık:** aynı ailenin **oyun tarafındaki** üç maddesi (nöbet, mutasyon, içerik paketi) gerçekten
+eksik; onlara girmedim.
+
+
 ## 2026-09-17 · 🏪 KERVAN RAFI: SORU YANLIŞMIŞ — VE DOĞRU CEVAP DAHA ÖNEMLİ
 
 Sana "rafa hangi kalemleri koyalım?" diye soracaktım. Ölçtüm, soru yanlış çıktı.

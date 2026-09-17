@@ -21,6 +21,16 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🧪 MUTASYON KOŞUCUSU ONARILDI + GÖREV TAHTASI ÖLÇÜLDÜ** (21.284): tahta beş kalemde bayatmış —
+  #60 kodda zaten yapılmış (`ertele()` + ERROR seviyeli `tick_lost/deferred/recovered`), #61 ve #78
+  bugün koşuldu ve yeşil (72/72), #63 diskte, #79 karnesi 13/13. Açık olan tek kalem #62'ydi, üç
+  kusurla: karne+yedek `/tmp`de (kanıt kalıcı değil · süreç ölse depo bozuk kalır), koşum düz
+  `npx jest` (izole kutu zorunlu), yamalarda ÇIPA TEKLİĞİ denetlenmiyor (`ortak-kos.sh` vardı,
+  çağrılmıyordu). Üçü onarıldı. Onarım İLK koşuşta kendi kusurumu yakaladı: M6 çıpası 2 yere uyuyordu
+  → `CIPA BELIRSIZ`, exit 1 (eksik kanıtla "geçti" demedi). Çıpa uzatıldı. KANIT: M0 31/31 · TUTTU 8 ·
+  KACIRDI 0 · ESLESMEDI 0 · geri `cmp` ile bire bir. AÇIK KALDI: #64/#65/#66 (iOS nöbeti · iOS
+  mutasyonu · içerik paketi) gerçekten eksik.
+
 - **🏪 BOŞ_VİTRİN ÖNCELİKLENDİRİLDİ** (21.283): kervan rafının boşluğu bir içerik kararı DEĞİL —
   rafa yalnız `com.cryptohighway.item.<itemCode>` önekli ürün girebiliyor ve bu önek tüm depoda TEK
   dosyada (onu arayan betikte) geçiyor; canlı katalog yalnız `gold_tier_*` · `pack.*` · `sub.*`. Yani
