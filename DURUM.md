@@ -21,6 +21,15 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **💣 VAADİN ÜÇÜNCÜ YÜZEYİ NÖBETSİZDİ — ASC ürün metin belgesi 44× yanlış beyan ediyordu** (21.275).
+  `docs/asc-product-metadata.md` 2026-08-12'de donmuş (merdiven değişimi 08-17): dört kademenin sekiz
+  Gold vaadi de yanlıştı, iki dilde 16 satır (Ultimate 10.000.000 ↔ sunucu 225.000). Canlıya çıkmamıştı
+  (08-17'de açıklamalar sayısız metinlerle değişmiş) ama belge ASC'ye ELLE kopyalanıyor ⇒ tuzaktı.
+  16 satır düzeltildi + tek-kaynak notu + `store-promise-parity`e **ASC BELGESİ** bloğu (ürün kimliği ve
+  başlık metniyle çapalı, EN/TR lock-step, belge yoksa KIRILIR). Kanıt: 58/58 süit · **4/4 mutasyon** +
+  kontrol yeşil · `tsc` temiz · `kapi:asc` mutabakatı temiz (11/11 APPROVED).
+  ÖLÇÜLEMEDİ: canlı ASC açıklama metni — ön kontrol bekçiye takıldı, Reader'a `!` komutu verildi.
+
 - **📊 GÜNLÜK SKOR KARNESİ (salt-okur) KURULDU** (21.274): `tools/prod-yaz/gunluk-karne.js` — saf çekirdek
   (`karneMetni`/`oran`/`arizaMi`) + IO kabuğu; kanonik huniyi derlenmiş `dist`ten çağırır (sunucuda tsc/tsx
   yasak), üstüne yalnız iade + hediye ayrımı + kutu kimliği ekler. Yasalar: ölçülemeyen ADIYLA söylenir

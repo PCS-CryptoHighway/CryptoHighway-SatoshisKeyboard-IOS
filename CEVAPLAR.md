@@ -3,6 +3,42 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · 💣 44 KATLIK BİR YALAN — mağazaya çıkmadan yakalandı
+
+Sıradaki işte bir tuzak buldum. Anlatayım, çünkü para yüzeyinde.
+
+Abonelik kademelerinin verdiği Gold 17 Ağustos'ta düzleştirildi: **Basic 1.500 · Premium 4.000 ·
+Pro 22.500 · Ultimate 225.000** — ve ilk ay ile sonraki aylar artık aynı. O gün oyunun içindeki
+metinler ve sunucu birlikte düzeltilmiş, aralarında da bir nöbet var.
+
+**Ama vaadin bir üçüncü yüzeyi varmış:** App Store ürün açıklamalarını yazarken kopyaladığımız
+belge. O belge **12 Ağustos'ta donmuş**, yani değişimden beş gün önce. İçinde hâlâ eski merdiven
+duruyordu:
+
+- Ultimate: belge **10.000.000 Gold** diyor, sunucu **225.000** veriyor → **44 kat**
+- Pro: 100.000 ↔ 22.500 · Premium: 10.000 ↔ 4.000 · Basic: 1.000 ↔ 1.500
+- Ve hepsi iki dilde yazılı olduğu için toplam **16 satır** yanlıştı.
+
+**İyi haber:** bu yalan canlı mağazaya çıkmamış — 17 Ağustos'ta abonelik açıklamaları sayı
+içermeyen kısa metinlerle değiştirilmiş. Ama bu şanstı, mekanizma değildi: o belgeden kopyalayan
+ilk kişi yanlış vaadi mağazaya taşırdı.
+
+**Yaptığım:** 16 satırı sunucunun gerçekten verdiğine çevirdim, belgeye "bu sayılar tek kaynaktan
+gelir, elle yazılmaz" notunu koydum ve **nöbeti üçüncü yüzeye genişlettim** — artık belge de
+sunucuyla karşılaştırılıyor. Sonra bozup denedim: dördünde de yakaladı (en önemlisi, aylardır
+belgede duran o 44 katlık hatayı geri koyduğumda kapı kırmızı yandı). Sayı iddiası taşımayan bir
+metin değişikliğinde ise sustu.
+
+**Göremediğim:** App Store'da şu an duran abonelik açıklamalarının tam metni. Ölçmenin komutu
+var ama sır dosyasını okuduğu için bende kesildi; dolanmadım. İstersen sen koştur, ben okurum:
+
+```
+! cd /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0 && set -a && . ./secrets/asc-auth.env && set +a && npx tsx scripts/asc-fix-subscription-copy.ts
+```
+
+(Bu komut hiçbir şey yazmaz, yalnız canlı metinle olması gerekeni yan yana koyar.)
+
+
 ## 2026-09-17 · 📊 GÜNLÜK SKOR KARNESİ HAZIR — ama daha hiç koşmadı
 
 Sıradaki işi bitirdim: her gün tek sayfada "ne oldu" diyen bir okuyucu. Kaç kurulum, kaçı oyuna
