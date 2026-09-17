@@ -21,6 +21,15 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🗂 RAF TABLOSU + PROD BAYRAK OKUYUCUSU** (21.279): `docs/raf-tablosu-2026-09-17.md` — Apple 11/11
+  APPROVED (`kapi:asc`) · ürün metni sapma 0 (`kapi:urun-metni`) · paket rafı TOHUMDAN (`starter_499` tek
+  açık; `genesis_founder` kapalı, pencere 72s). 🔴 Bayrakların canlı durumu bugüne dek ÖLÇÜLEMİYORDU:
+  `read-phase-flags.ts` prod kullanımında `tsx` istiyor, bu depoda sunucuda tsc/tsx YASAK ⇒ aracın VARLIĞI
+  ölçümün yapılabilirliği değildir. Düz-JS `tools/prod-yaz/bayrak-oku.js` kuruldu: prod kapısı + listeyi
+  `dist`ten alır + vakum kapısı + üç sınıf AYRI (DOĞMAMIŞ ≠ KAPALI · KISMİ ≠ AÇIK · SÖZLÜKSÜZ görünür).
+  Kanıt: **13/13** nöbet · **5/5** mutasyon + kontrol · `tsc` temiz.
+  ÖLÇÜLEMEDİ: canlı bayraklar + prod DB paket aktiflikleri — alet bir sonraki yayınla iner, komut CEVAPLAR'da.
+
 - **⏳ FOUNDER 72s PENCERESİ ÖDEME KAPISINA KONDU** (21.278): pencere YALNIZ teklif rayında uygulanıyordu
   (`store-offer.service.ts` `now >= windowEndsAt`); `purchase.service.ts` PACK dalı yalnız `pack.active`
   bakıyordu ⇒ paket açılsa, penceresi dolmuş oyuncu satın alabilirdi = **sahte kıtlık**. Risk latentti

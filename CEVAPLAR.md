@@ -3,6 +3,43 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · 🗂 RAF TABLOSU — bugün ne açık, ne kapalı
+
+"Mağazada ne satılıyor, ne duruyor?" sorusunu tek sayfada topladım. Her satırın
+yanında **nereden bildiğim** yazıyor; bilmediğim hiçbir hücreye tahmin yazmadım.
+
+**Ölçülenler:**
+- **Apple tarafı temiz:** 11 ürünün hepsi onaylı ve satılabilir durumda.
+- **Ürün metinleri doğru:** sapma yok; Gold paketlerinin sayıları sunucunun
+  verdiğiyle birebir.
+- **Paket rafı (depo tarafı):** açık olan tek paket `starter_499` ($4.99).
+  Genesis Founder kapalı, Sezon geçişleri kapalı, 0.99'luk başlangıç kapalı.
+
+**Ölçemediğim iki sütun — ve biri bir alet eksikliğiydi:**
+
+Faz bayraklarının (etkinlikler, günlük dönüş, VIP, sezon…) canlı durumunu
+okuyan araç **vardı ama prod'da çalıştırılamıyordu**: kullanımı sunucuda
+TypeScript derleyicisi istiyor, o da bu depoda yasak (sunucu küçük, geçmişte
+bellek yüzünden düşmüş). Yani "bayraklar ne durumda" sorusu bugüne kadar
+cevapsızdı — araç olduğu hâlde.
+
+Yasağa uyan düz bir okuyucu yazdım. Üç şeyi **ayırıyor**, çünkü karıştırmak
+yanlış işe yol açar:
+- **kapalı** = bilerek verilmiş bir karar,
+- **doğmamış** = kayıt hiç oluşmamış, yani bir **unutma** (bu oyunda bir kez
+  tam bir özellik sırf bu yüzden herkese karanlık kalmıştı),
+- **kısmi** = açık ama yalnız oyuncuların bir kısmına.
+
+Beş bozma denemesinin beşini de yakalıyor.
+
+**Sende olan:** alet bir sonraki yayınla sunucuya inecek; sonra şu tek komutla
+bayrakların gerçek durumunu okuyup buraya yazacağım:
+
+```
+! ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app 'cd /home/ubuntu/CryptoHighwayServer && set -a && . ./.env && set +a && node tools/prod-yaz/bayrak-oku.js'
+```
+
+
 ## 2026-09-17 · ⏳ "İLK 72 SAAT" SÖZÜ YALNIZ VİTRİNDEYMİŞ — kapı kondu
 
 Raf ölçümüne başlarken para yüzeyinde bir şey buldum.
