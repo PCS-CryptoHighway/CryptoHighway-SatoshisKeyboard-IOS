@@ -21,6 +21,16 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **⏳ FOUNDER 72s PENCERESİ ÖDEME KAPISINA KONDU** (21.278): pencere YALNIZ teklif rayında uygulanıyordu
+  (`store-offer.service.ts` `now >= windowEndsAt`); `purchase.service.ts` PACK dalı yalnız `pack.active`
+  bakıyordu ⇒ paket açılsa, penceresi dolmuş oyuncu satın alabilirdi = **sahte kıtlık**. Risk latentti
+  (`genesis_founder active=false`). Saf çekirdek `src/features/purchase/founder-window.ts`; red `packInactive`
+  reddinin ardına, yani **restore dönüşünün ALTINA** kondu (2026-08-10 dersi). Sınır anı teklif rayıyla
+  birebir (`>=`); 0/negatif saat "pencere yok" sayılır. Yeni hata kodu icat edilmedi (410 ·
+  PRODUCT_NOT_DELIVERABLE + `purchase.founderWindow.closed` logu). Kanıt: **11/11** nöbet · **5/5** mutasyon
+  + kontrol (M5 kapıyı söker → kırmızı) · komşu süitler 7/7 · `tsc` temiz.
+  AÇIK: katalog ucu hâlâ pencereyi süzmüyor (bugün zararsız — kartı çizen yüzey teklif rayı).
+
 - **🇹🇷 ABONELİK TR METNİ HAZIR — yazım PARK-READER** (21.277): `scripts/asc-abonelik-tr-metni.ts`
   (salt-okur varsayılan; `ALLOW_WRITE=1` olmadan tek PATCH/POST çıkmaz) + `npm run kapi:abonelik-tr`.
   Metin kurallardan geçmeden ağa çıkmaz: açıklama ≤55 (ölçülmüş Apple sınırı) · ad ≤30 · SAYI YASAK

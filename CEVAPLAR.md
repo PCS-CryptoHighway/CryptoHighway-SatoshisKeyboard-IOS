@@ -3,6 +3,36 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · ⏳ "İLK 72 SAAT" SÖZÜ YALNIZ VİTRİNDEYMİŞ — kapı kondu
+
+Raf ölçümüne başlarken para yüzeyinde bir şey buldum.
+
+Genesis Founder paketinin **"ilk 72 saat"** kıtlığı, yalnız **kartın gösterildiği yerde**
+uygulanıyordu. Yani süresi dolmuş bir oyuncuya kart gösterilmiyordu — ama **ödeme kapısı yine de
+kabul ederdi.** Satışı durduran tek şart paketin açık olmasıydı; pencereye hiç bakılmıyordu.
+Testlerde de yalnız "72 saat kaç eder" hesabı vardı, reddi yoktu.
+
+**Bugün zarar yok:** o paket şu an kapalı (`active=false`), yani kusur gizliydi. Ama paket
+açıldığı gün, "ilk 72 saat" cümlesi **sahte kıtlık** olacaktı — ve bu, kendi koyduğumuz para
+etiği çitinin ilk maddesi.
+
+**Yaptığım:** pencereyi ödeme kapısına da koydum. Üç şeye dikkat ettim:
+
+1. **Parasını ödemiş oyuncunun hakkı kırılmıyor.** Yeni kapı, "bu alımı zaten yapmış" kontrolünün
+   *altında* duruyor — yani eski bir alımın geri yüklenmesi her koşulda geçiyor. (Bu depoda bir kez
+   ters sırayla yazılmış ve ödemiş oyuncunun hakkı buharlaşmıştı; o ders yazılı.)
+2. **Sınır anı iki yüzeyde de aynı.** Vitrinle ödeme kapısı farklı saniyelerde kapansaydı, oyuncu
+   kartı görmeden satın alabilirdi.
+3. **Bozuk bir ayar satışı sessizce kapatmıyor.** Pencere 0 ya da negatif yazılmışsa "pencere yok"
+   sayılıyor; bir veri hatası para kaybına dönüşmüyor.
+
+Sonra kapıyı **söktüm** ve testin kırmızı yandığını gördüm — beş bozma denemesinin beşi de
+yakalandı. Komşu testler de yeşil kaldı.
+
+**Bunun sana faydası:** Genesis paketini açma kararı artık ölçümle verilebilir; "açarsak yalan
+söyler miyiz?" sorusunun cevabı hayır.
+
+
 ## 2026-09-17 · 🇹🇷 ABONELİKLERİN TÜRKÇESİ HAZIR — yazma düğmesi sende
 
 Dün bulduğum eksiği kapattım: dört aboneliğin de App Store'da **yalnız İngilizce** metni vardı.
