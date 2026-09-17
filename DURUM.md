@@ -21,6 +21,18 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **✅ DÖRT KOMUT KOŞULDU (Reader izniyle)** (21.281). Sıra: okumalar → yazımlar.
+  ① **Bayraklar ilk kez canlıda**: kutu PROD (telemetri 31.399 · kullanıcı 125) · seed 18 / DB 17 ·
+  AÇIK 14 · KAPALI 3 (ADS·BOTS·PHOTON) · **DOĞMAMIŞ 1 (TME_STAND_ENABLED)** · sözlüksüz 0.
+  ⚠ `EVENT_ROTATION_ENABLED` bayrak değil ORTAM DEĞİŞKENİ — okuyucunun kapsamı dışında (başlıkta yazılı).
+  ② **Vitrin uyarısı çözüldü**: `BOŞ_VİTRİN` — kervan rafı **0 kalem, 0 planlı**, 2 kayıt hepsi bitmiş.
+  `/health degraded`ın tek sebebi bu; kapatmak içerik/LiveOps kararı.
+  ③ **Abonelik TR metni ASC'de**: 4/4 yazıldı, `kapi:urun-metni` ile doğrulandı (sapma 0).
+  ④ **Etkinlik devri AÇILDI**: `.env` yedeği + `EVENT_ROTATION_ENABLED=true` + pm2 --update-env.
+  İLK TUR ÖLÇÜLMEDİ (iş :50'de koşar; yazım 18:31 UTC).
+  🔴 **Aracımın çift sayımı yakalandı**: "18 yerel" derken tekil çift 14'tü (dört aboneliğin en-US satırı
+  iki kez). Sebep ÖLÇÜLMEDİ, uydurulmadı. `tekille()` + YASA-6 nöbeti (15/15) + M6 mutasyonu (6/6).
+
 - **🧱 KÖR NÖBET PUSH'U KESİYORDU — ÇAPA SAYIDAN İÇERİĞE** (21.280): `build_borcu_guard` son build
   çıpasını `git log -200` penceresinde arıyordu; `chore(build): TestFlight 388` TAM 201 kayıt geride
   kalmıştı (üçüncü taşma; 2026-09-14'te 60→200 yapılmıştı). Körlük masum değildi: vakum dalı erken

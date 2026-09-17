@@ -3,6 +3,38 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · ✅ DÖRT KOMUT DA KOŞTU — ve biri gizli bir boşluğu açığa çıkardı
+
+İzin verdin, dördünü de ben yaptım. Önce okudum, sonra yazdım — durumu görmeden yazmam.
+
+**① Bayraklar (oyunun açık/kapalı düğmeleri) ilk kez canlıda okundu.**
+14 tanesi **açık**: teklifler, günlük dönüş, sezon, etkinlikler, VIP, tarikatlar, Reforge denemesi,
+TME, misafir girişi, isim töreni, DŌJŌ, Clash, görevler, THE ROAD.
+3 tanesi **kapalı** ve bu bilinçli: reklamlar, botlar, Photon mini-oyunları.
+1 tanesi **doğmamış** (kayıt hiç oluşmamış, yani unutulmuş): TME "duruş defteri".
+
+**② Vitrindeki o uyarı çözüldü — ve sebebi düşündürücü.**
+Gün boyu sunucunun "kusurlu" demesinin **tek sebebi** şuymuş:
+> **Kervan rafında şu an 0 kalem var, geleceğe planlanmış da 0.** Toplam 2 kayıt var, ikisi de
+> bitmiş/iptal. Yani oyuncu vitrine bakıyor, **hiçbir şey görmüyor** ve bir daha dolacağına dair
+> kayıt da yok.
+
+Bu bir arıza değil, bir **içerik boşluğu**. Kapatmak senin kararın: hangi kalemler, hangi pencere.
+Kapanana kadar sunucu "kusurlu" demeye devam edecek — ve haklı.
+
+**③ Aboneliklerin Türkçesi App Store'a yazıldı** — dördü de. Sonra canlıdan okuyup doğruladım:
+dört abonelikte de Türkçe satır var, hiçbir sayı sapması yok.
+
+**④ Haftalık etkinlik devri açıldı.** Ayar dosyasının yedeği alındı, tek satır yazıldı, sunucu
+yeniden başlatıldı. İlk devir her saat :50'de koşuyor; onu ayrıca doğrulayıp yazacağım.
+
+**Bir de kendi kusurumu buldum:** yazımdan sonra alet "18 yerel ölçtüm" dedi, oysa ben 4 satır
+yazmıştım. Baktım: gerçek sayı **14**; alet dört aboneliğin İngilizce satırını iki kez sayıyormuş.
+Sebebini henüz bilmiyorum ve uydurmuyorum — ama sayının doğruluğu sebebi beklemez: artık aynı
+ürün+dil çifti bir kez sayılıyor, tekrar edenler adıyla bildiriliyor. Bozup denedim, altı bozma
+denemesinin altısı da yakalandı.
+
+
 ## 2026-09-17 · 🧱 BİR KAPI KÖRLEŞİNCE SUSMUYOR, YANLIŞ KONUŞUYOR
 
 Bugünkü sunucu işleri canlıya indi (Founder penceresi kapısı + bayrak okuyucusu). Ama oyun
