@@ -21,6 +21,18 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **🧱 KÖR NÖBET PUSH'U KESİYORDU — ÇAPA SAYIDAN İÇERİĞE** (21.280): `build_borcu_guard` son build
+  çıpasını `git log -200` penceresinde arıyordu; `chore(build): TestFlight 388` TAM 201 kayıt geride
+  kalmıştı (üçüncü taşma; 2026-09-14'te 60→200 yapılmıştı). Körlük masum değildi: vakum dalı erken
+  döndüğü için nöbet **T21**'e ("TestFlight borcu RAPORLANIR ama BLOKLAMAZ") hiç varamıyor, belge
+  commit'lerini bile çeviriyordu. Pencere büyütülmedi; çapa İÇERİĞE taşındı, mesafe bilgi satırı oldu,
+  vakum sınavı korundu. Onarım sonrası hüküm: **✅ TELEFON BORCU YOK** (son kod `563a8803` telefonda,
+  build 389 içeriyor); TestFlight 388 — 389 yüklenmedi, T21'e göre DURUM. Nöbetin MB1/MB2/MB3 kaydı
+  vardı ama KOŞUCUSU yoktu → `build_borcu_mutasyon.py` yazıldı: **3/3** + kontrol + taban yeşil.
+  🔴 Kendi sözüm düzeltildi: ara raporda "101 kayıt borç" demiştim — o kör nöbetin imasıydı.
+- **🚀 YAYIN İNDİ** (21.278 + 21.279 canlıya): Founder pencere kapısı ve prod bayrak okuyucusu sunucuda;
+  DEPLOY OK · `/health` 15:12Z `apple {ok, production}` · degraded'ın tek sebebi vitrin uyarısı (1).
+
 - **🗂 RAF TABLOSU + PROD BAYRAK OKUYUCUSU** (21.279): `docs/raf-tablosu-2026-09-17.md` — Apple 11/11
   APPROVED (`kapi:asc`) · ürün metni sapma 0 (`kapi:urun-metni`) · paket rafı TOHUMDAN (`starter_499` tek
   açık; `genesis_founder` kapalı, pencere 72s). 🔴 Bayrakların canlı durumu bugüne dek ÖLÇÜLEMİYORDU:

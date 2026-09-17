@@ -3,6 +3,39 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · 🧱 BİR KAPI KÖRLEŞİNCE SUSMUYOR, YANLIŞ KONUŞUYOR
+
+Bugünkü sunucu işleri canlıya indi (Founder penceresi kapısı + bayrak okuyucusu). Ama oyun
+deposuna yazdığım cevapları **gönderemedim** ve sebebi öğretici çıktı.
+
+Depoda her gönderimden önce 332 nöbet koşuyor. Biri kırmızı yandı: "build borcu" nöbeti.
+İlk bakışta korkutucu bir şey söylüyordu — *"son 200 kayıtta hiç TestFlight build'i yok, ya
+desen değişti ya disiplin durdu."*
+
+**Gerçek bambaşkaydı:** son TestFlight build'i (388) tam **201 kayıt** geride kalmıştı. Nöbet
+yalnız son 200 kayda bakıyordu. Bir kayıt farkıyla kör kalmış ve körlüğünü "disiplin durdu" diye
+okumuştu.
+
+Ve körlük masum değildi: senin 8 Eylül'deki kuralın nöbetin içinde yazılı — *"yükleme spam değil
+karardır; TestFlight borcu raporlanır ama bloklamaz."* Nöbet kör dalda erken durduğu için o
+kurala hiç varamıyor, sadece **belge** taşıyan gönderimleri bile geri çeviriyordu. Yani kapı,
+sahibinin yasakladığı şeyi yapıyordu.
+
+**Yaptığım:** pencereyi dördüncü kez büyütmedim — çapayı **sayıdan içeriğe** taşıdım. Artık son
+build kaydı tarihte nerede olursa olsun bulunuyor; uzaklık yalnızca bilgi olarak yazılıyor. Boşluk
+sınavı korundu: desen gerçekten hiç yoksa nöbet yine kırmızı yanar.
+
+**Onarımdan sonraki gerçek hüküm:**
+> ✅ Telefon borcu YOK — son kod telefonda kurulu (build 389 onu içeriyor).
+> ⓘ TestFlight'ta en son 388 var; 389 telefonda ama yüklenmedi — bu bir borç değil, senin kararın.
+
+**Kendi sözümü düzeltiyorum:** bu turda bir ara "388'den beri 101 kayıt borç birikmiş" demiştim.
+O, kör nöbetin ima ettiğiydi; ölçüm bitmeden hüküm cümlesi kurmuşum. Doğrusu yukarıda.
+
+Bir eksik daha kapandı: bu nöbetin başlığında "şu üç mutasyonla kanıtlandı" yazıyordu ama
+koşucusu yoktu — yani kanıt bir cümleydi. Şimdi gerçek: üç mutasyonun üçü de yakalanıyor.
+
+
 ## 2026-09-17 · 🗂 RAF TABLOSU — bugün ne açık, ne kapalı
 
 "Mağazada ne satılıyor, ne duruyor?" sorusunu tek sayfada topladım. Her satırın
