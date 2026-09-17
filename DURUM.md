@@ -21,6 +21,14 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **📊 GÜNLÜK SKOR KARNESİ (salt-okur) KURULDU** (21.274): `tools/prod-yaz/gunluk-karne.js` — saf çekirdek
+  (`karneMetni`/`oran`/`arizaMi`) + IO kabuğu; kanonik huniyi derlenmiş `dist`ten çağırır (sunucuda tsc/tsx
+  yasak), üstüne yalnız iade + hediye ayrımı + kutu kimliği ekler. Yasalar: ölçülemeyen ADIYLA söylenir
+  (PAYDA YOK / EŞİK ALTI; '—' ve '%0' yasak) · her sayaç sıfırsa ARIZA (çıkış 1) · hediye gelir değil ·
+  her sayı kaynağıyla. Kanıt: `tests/ops/gunluk-karne.test.ts` 19/19 · mutasyon **8/8** + kontrol yeşil
+  (`tools/nobet/gunluk-karne-mutasyon-karnesi.txt`) · `tsc --noEmit` temiz.
+  **ÖLÇÜLMEDİ: canlıda hiç koşmadı** — alet bir sonraki yayınla sunucuya iner; koşum Reader'ın `!` komutu.
+
 - **⏸ S2 (1.2.1) PARK-READER — Reader durdurdu** (21.273): *"1.2.1 hazırlığına geçme fable 5.1 ile plan
   yapıcaz, yeni içerikler var çünkü."* Duran iş korunuyor: dal `surum/1.2.1` (taban `93f4f785` = build 272,
   2026-08-28) + kayıt `c0a88402` (çökme düzeltmesi 7e586fd2 aktarıldı; tek çakışma düzeltmeden değil arada

@@ -3,6 +3,35 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · 📊 GÜNLÜK SKOR KARNESİ HAZIR — ama daha hiç koşmadı
+
+Sıradaki işi bitirdim: her gün tek sayfada "ne oldu" diyen bir okuyucu. Kaç kurulum, kaçı oyuna
+vardı, kaçı mağazayı gördü, kaçı ödedi, ne kadar geldi, kaç iade — **her sayının yanında nereden
+geldiği yazıyor.**
+
+**Üç kuralı var ve üçü de kilitli:**
+
+1. **Bilmediğini sayı gibi göstermiyor.** Payda yoksa "PAYDA YOK" yazıyor, "%0" değil. Örnek 3
+   kişiyse "bundan oran çıkmaz, eşik 150" diyor. Çünkü "%0" okuyan "kötü gidiyor" sanır;
+   "payda yok" okuyan ölçümün kırık olduğunu bilir — ikisi bambaşka iş gerektirir.
+2. **Her şey sıfırsa bunu haber saymıyor, arıza sayıyor** ve duruyor. Boş bir kutuya bakıp
+   "kimse ödemedi" demek, bu depoda daha önce yaşanmış en pahalı yanılgı.
+3. **Hediye gelir değil.** İlk 10.000'e ömür boyu verdiğimiz Temel abonelik ödeyen sayısına
+   girmiyor; ayrı satırda, "düşüldü" diyerek görünüyor.
+
+Sonra bunları bilerek bozdum — sekiz ayrı şekilde — ve sekizinde de karne yakaladı. Hiçbir şeyi
+bozmayan bir değişiklikte ise sessiz kaldı (yani şekle değil anlama bakıyor).
+
+**Dürüst sınır:** bu karne **canlıda hiç koşmadı**, elimde tek bir gerçek sayı yok. Koşması için
+iki şey gerekiyor: aletin sunucuya inmesi (bir sonraki yayınla olur) ve senin tek komutun:
+
+```
+! ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app 'cd /home/ubuntu/CryptoHighwayServer && set -a && . ./.env && set +a && GUN=7 node tools/prod-yaz/gunluk-karne.js'
+```
+
+Ondan sonrası bende: sayıları okur, buraya yazarım.
+
+
 ## 2026-09-17 · ⏸ 1.2.1 DURDU — ve durmadan önce bulduklarım
 
 Dediğin gibi durdum; kapsamı Fable 5.1 ile planlayacağınız oturuma bırakıyorum. Yaptığım tek şey
