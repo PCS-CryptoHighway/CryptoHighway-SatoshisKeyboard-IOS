@@ -21,6 +21,18 @@ NİZAM VAR"*. Okuma yasası: verilen her örnek bir AÇIDIR, kalem değil.
 
 ### BU TURDA İNEN (2026-09-15)
 
+- **⭐ PUAN İSTEMİ ÖLÜ KODDU → BAĞLANDI + NÖBET** (21.290): `ReviewPrompt` beş şartıyla ve kendi
+  NotificationCenter bağlantılarıyla hazırdı ama `begin()` hiçbir yerden çağrılmıyordu — 12 kazanım
+  sayacı 0, istem hiç sorulmamış. AppDelegate'e tek satır kondu. İLK TASARIM ÇÜRÜDÜ: `PnLCelebration
+  Overlay`e elle çağrı eklemek `ClosePopDedup`ı tüketip kutlamanın $+5 pop'unu yutardı; ayrıca
+  `fromPnL` saf fabrikadır. ÖNCE ÖLÇÜLDÜ: `.positionClosed` 5 yerden, `.achievementCelebrationEnded`
+  1 yerden post ediliyor. YENİ NÖBET `puan_istemi_kurulumu_guard.py` (Y1 kurulum kod olarak ·
+  Y2 dinlenen her ad gerçekten post ediliyor, ad listesi kaynaktan çıkarılır, arama ÇOK SATIRLI
+  çağrıyı görür · Y3 idempotent · VAKUM). KANIT: M0 yeşil · MK1/MK2/MK3 exit=1 ile ısırdı ·
+  KONTROL yeşil · geri bire bir. ÖZ-KUSURLAR: kök yolu `parents[1]` (vakum dalı yakaladı) ve
+  `.positionClosed` için dar aramayla yanlış "post yok" iddiası (bu oturumda 4. kez).
+  ⇒ 1.3'ÜN DÖRT KALEMİ DE KAPANDI. SIRADA: TestFlight 391 (`build_borcu_guard` push'u bloke ediyor).
+
 - **✅ YAYIN GEÇTİ · /health `degraded` → `ok`** (21.289): 21.281 + 21.283 + 21.284 canlıya taşındı.
   Sağlık çıktısı: `status: ok` · `storefront: clean` · `apple: ok/production` · db/firebase/redis ok ·
   iki worker alive · pm2 restart_time 12. 21.283'ün ulaşılabilirlik ayrımı canlıda İŞLEDİ.

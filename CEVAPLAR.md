@@ -3,6 +3,31 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-17 · ⭐ PUAN İSTEME ÖZELLİĞİ YAZILMIŞ AMA HİÇ ÇAĞRILMIYORMUŞ — 1.3'ün dördü de tamam
+
+Oyuncudan App Store puanı isteyen alet baştan sona yazılmış: ne zaman sorulacağını belirleyen
+**beş şart** var (en az 12 kazanım anı · likidasyondan sonra 20 dakika sessizlik · yılda en fazla
+3 kez · iki soru arasında 45 gün · kutlama üstüne inmez · uygulama önde olmalı). Hepsi hazır.
+
+**Ama tek bir satır eksikti: açılışta hiç başlatılmıyordu.** Yani sayaç ömür boyu sıfır kalıyor,
+istem hiç sorulmuyordu. Dosyanın kendi notu bunu önceden yazmış: *"çağrılmazsa bu dosya sessizce
+ölüdür."* Aynen öyle olmuş.
+
+**Kendi planımı çürüttüm ve iyi ki okudum.** Önce kutlama ekranına elle çağrı ekleyecektim.
+Dosyanın notu onu reddediyor: o yol, kutlamanın kendi "+5" gösterimini **yutardı** — yani puan
+istemi eklemek kutlamayı söndürürdü. Tasarımı yeniden icat etmek yerine eksik kurulumu tamamladım.
+
+**Ve satırı çıplak bırakmadım.** Yarın biri silerse aynı sessizlik geri gelir; o yüzden üç yasalı
+bir nöbet yazdım: satır duruyor mu · dinlenen olaylar gerçekten yayınlanıyor mu · kurulum iki kez
+çalışırsa sayaç çift artmıyor mu. Üçünü de **kırarak** sınadım, üçü de yakaladı.
+
+**1.3'ün dört kalemi de bitti:** deneme şartı satırı (zaten varmış) · ölü "Güncelle" düğmesi ·
+sahte aciliyet metni · puan istemi.
+
+**Sırada:** yeni build (391). Şu an bir nöbet push'u durduruyor — "oyuncuya inmemiş kod var" diyor
+ve haklı; onu susturmanın yolu kuralı atlamak değil, **build atmak.**
+
+
 ## 2026-09-17 · ✅ SUNUCU YAYINI GEÇTİ — "kusurlu" yazısı bitti + iki 1.3 düzeltmesi
 
 "Dalda bişi durmasın" dedin. Durmuyor artık.
