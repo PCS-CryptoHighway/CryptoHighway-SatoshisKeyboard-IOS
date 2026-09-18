@@ -2119,6 +2119,16 @@ private struct GoldTierRow: View {
             // starter paketinin disiplini birebir: kapalı buton + sönük opaklık.
             .disabled(justBought || isPriceUnready)
             .opacity(isPriceUnready ? 0.5 : 1)
+            // ÖLÇÜM KAYDI (DEBUG-only, 21.297) — bu düğme kof avına açılır.
+            //   `-uiProbe store -probeAction purchase.gold.<name>`
+            // Eylem KOPYALANMAZ, üretimin gövdesi referansla verilir; kopya
+            // zamanla ayrışır ve sonda gerçekte olmayanı ölçer.
+            // `etkin:` kapısı düğmenin KENDİ disabled koşuluyla birebir aynı:
+            // oyuncu basamıyorsa kayıt da yoktur.
+            .probeEylem("purchase.gold." + name, etkin: !(justBought || isPriceUnready)) {
+                hapticFeedback()
+                action()
+            }
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.7), value: justBought)
         // P3 — dürüst BEST RATE rozeti (gerçek Gold/USD oranından; sahte

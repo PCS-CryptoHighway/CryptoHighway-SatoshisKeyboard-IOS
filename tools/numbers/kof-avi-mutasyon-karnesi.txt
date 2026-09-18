@@ -72,3 +72,51 @@ tekrarlanmış gibi yazmak sahte kesinlik olurdu.
 DOĞRU SONRAKİ ADIM: `-probeSheet` emsaliyle DEBUG-only bir EYLEM KAYDI
 (`-probeAction <ad>`) — para yolundaki butonların eylemini a11y'den bağımsız
 tetikler; kof avı o zaman gerçek eylemler üzerinde koşabilir.
+
+════════════════════════════════════════════════════════════════════════════
+EK — EYLEM KAYDI KURULDU VE ÖLÇÜLDÜ (2026-09-18 · 21.297)
+════════════════════════════════════════════════════════════════════════════
+`ProbeActions.swift` + `.probeEylem(...)` + `-probeAction` / `-probeActionList`
+indi; `GoldTierRow`un satın alma düğmesi kayda bağlandı (eylem KOPYALANMADI,
+üretimin `action()`u referansla verildi).
+
+İLK ÖLÇÜM — AYNI İKİLİ, İKİ ROTA, FARKLI SONUÇ (doğal kontrol):
+  `-uiProbe store` → [probe] actions(0): KAYIT YOK
+  `-uiProbe gold`  → [probe] actions(3): purchase.gold.Gold Chest ·
+                     purchase.gold.Gold Pouch · purchase.gold.Gold Vault
+⇒ Kayıt hattı çalışıyor. `store` rotası satın alma ekranını VARSAYILAN sekmeyle
+  açıyor; `GoldTierRow` Gold sekmesinde yaşıyor, yani hiç `onAppear` olmamış —
+  arıza değil, doğru davranış.
+⇒ Kayıt VAR olduğuna göre `etkin:` kapısı geçmiş demektir, yani
+  `isPriceUnready == false`: fiyatlar simülatörde GERÇEKTEN gelmiş.
+
+VAKUM KAPISI ÇALIŞTI: `actions(0): KAYIT YOK` + `action … → TANIMSIZ` —
+"ad yanlış" ile "kayıt hiç yok" birbirine karışmadı.
+
+NÖBET: tools/numbers/probe_eylem_kaydi_guard.py — 5/5 temiz
+  (Y1 Release'de yok · Y2 kopya değil referans · Y3 etkin/disabled paritesi ·
+   Y4 iki hâl ayrı · Y5 listeleme). ⚠ Nöbet İLK koşumunda KIRMIZI verdi ama
+  YANLIŞ SEBEPLE: çapaları dosyanın başka bir bileşenine (`isRestoring`)
+  bakıyordu. Doğru soruyu yanlış yere soran bir nöbet, hiç sormayandan
+  beterdir — kırmızısı BULGU sanılır. Çapalar `GoldTierRow` bloğuna hapsedildi.
+  tools/nobetler.sh: 333 → 334 nöbet, kırmızı yok.
+
+MUTASYON — KAYIT HATTI (2026-09-18):
+  M0 · kayıt yerinde   → `-uiProbe gold` ⇒ actions(3): Gold Chest · Gold Pouch
+                          · Gold Vault                      ✓ beklenen
+  M1 · kaydı SÖK       → `.onAppear { if false { kaydet } … }`
+                          ⇒ actions(0): KAYIT YOK           ✓ MUTASYON ISIRDI
+  Aynı rota, aynı sonda, tek fark kaydın sökülmesi ⇒ `actions(3)` tesadüf değil,
+  kaydın kendi eseri. Kaynak M0 yedeğiyle geri alındı, temiz ikili kuruldu.
+
+  ⚠ MUTASYONUN SINIRI (bilerek yazılı): yalnız `onAppear` dalı söküldü;
+    `onChange(of: etkin)` dalı açık kaldı. Bu koşumda fiyat açılışta HAZIRDI,
+    yani `etkin` hiç DEĞİŞMEDİ ve ikinci dal tetiklenmedi — sonuç bu yüzden
+    temiz. Fiyatın sonradan geldiği bir koşumda M1 YEŞİL KALABİLİR; o hâlde
+    kusur mutasyonda değil, mutasyonun KAPSAMINDA olur ve iki dal ayrı ayrı
+    sökülmelidir.
+
+🔴 GERÇEK AV YAPILMADI — PARK-READER: kayıtlı üç eylemin üçü de SATIN ALMA
+  akışıdır. Tetiklemek Apple ödeme sayfasını açar ve sunucuya kayıt düşürebilir;
+  Reader'ın açık onayı olmadan basılmadı. Alet hazır, hedef hazır, düğmeye
+  basma kararı Reader'ın.

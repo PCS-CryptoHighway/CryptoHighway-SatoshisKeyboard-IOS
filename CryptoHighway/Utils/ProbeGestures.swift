@@ -67,14 +67,31 @@ enum ProbeGestures {
         }
         let tap = deger("-probeTap")
         let sheet = deger("-probeSheet")
+        // 2026-09-18 (21.297) — EYLEM KAYDI: a11y ağacına HİÇ bakmadan, butonun
+        // eyleminin KENDİSİNİ adıyla çağırır (bkz. ProbeActions.swift). `-probeTap`
+        // SwiftUI'da tutmuyor ve oyunda tetiklenebilir a11y kimliği YOKTU.
+        let eylem = deger("-probeAction")
+        // Vakum kapısı: "bulunamadı" derken kayıtta ne VARDI görünsün.
+        let listele = args.contains("-probeActionList")
         let scroll = deger("-probeScroll").flatMap(Double.init)
-        guard tap != nil || sheet != nil || scroll != nil else { return }
+        guard tap != nil || sheet != nil || scroll != nil || eylem != nil || listele else { return }
         let gecikme = deger("-probeDelay").flatMap(Double.init) ?? 8
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(gecikme * 1_000_000_000))
             if let sheet {
                 let ok = sun(sheet)
                 NSLog("[probe] sheet %@ → %@", sheet, ok ? "OK" : "TANIMSIZ")
+            }
+            if listele {
+                let adlar = ProbeActions.adlar
+                NSLog("[probe] actions(%d): %@", adlar.count,
+                      adlar.isEmpty ? "KAYIT YOK" : adlar.joined(separator: " · "))
+            }
+            if let eylem {
+                // ⚠ `TANIMSIZ` = "böyle bir ad kayıtlı değil"; "eylem hiçbir şey
+                //   yapmadı" DEMEZ. Kof avı bu iki hâli ayrı tutar.
+                let ok = ProbeActions.calistir(eylem)
+                NSLog("[probe] action %@ → %@", eylem, ok ? "OK" : "TANIMSIZ")
             }
             if let tap {
                 let ok = etkinlestir(ad: tap)

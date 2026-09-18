@@ -70,7 +70,11 @@ ROTA="$1"; TAP="$2"; shift 2
 MOD=tap
 HEDEF="$TAP"
 case "$TAP" in
-  sheet:*) MOD=sheet; HEDEF="${TAP#sheet:}" ;;
+  sheet:*)  MOD=sheet;  HEDEF="${TAP#sheet:}" ;;
+  # action:  → ProbeActions kaydındaki eylemi ADIYLA çağırır (2026-09-18).
+  #   a11y ağacına HİÇ bakmaz; `-probeTap`in SwiftUI'da tutmadığı yerde tek
+  #   sağlam yol budur ve para yolundaki düğmeler buradan ölçülür.
+  action:*) MOD=action; HEDEF="${TAP#action:}" ;;
 esac
 
 # ── sim ────────────────────────────────────────────────────────────────────
@@ -167,9 +171,16 @@ fi
 
 # ── 4) SİNYAL — aynı rota, bu kez tap'li ───────────────────────────────────
 # ⚠ `${MOD^}` KULLANILMAZ: macOS'un bash'i 3.2 ve büyük-harf genişletmesi yok.
-if [ "$MOD" = sheet ]; then BAYRAK=-probeSheet; else BAYRAK=-probeTap; fi
+case "$MOD" in
+  sheet)  BAYRAK=-probeSheet ;;
+  action) BAYRAK=-probeAction ;;
+  *)      BAYRAK=-probeTap ;;
+esac
 echo "== 2/3 eylem karesi ($BAYRAK \"$HEDEF\") =="
-kare_cek "$OUT/b.png" "$BAYRAK" "$HEDEF" || { echo "🔴 ÖLÇÜLEMEDİ: b karesi alınamadı"; exit 2; }
+# `-probeActionList` HER koşumda gönderilir: "bulunamadı" denirken kayıtta NE
+# OLDUĞU log'a düşsün. Yokluğun sebebi (ad yanlış mı, kayıt hiç yok mu) ancak
+# böyle ayrılır — yoksa iki ayrı kusur tek satıra sıkışır.
+kare_cek "$OUT/b.png" "$BAYRAK" "$HEDEF" -probeActionList || { echo "🔴 ÖLÇÜLEMEDİ: b karesi alınamadı"; exit 2; }
 
 # ── 5) VAKUM KAPISI — tap GERÇEKTEN tetiklendi mi ──────────────────────────
 LOG=$(xcrun simctl spawn "$SIM" log show --style compact --last 120s \

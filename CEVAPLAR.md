@@ -3,6 +3,47 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-18 · 🔓 ALETİN DOKUNACAĞI YER AÇILDI — para düğmeleri artık ölçülebilir
+
+Geçen turda alet hazırdı ama **basacak yeri yoktu**: oyunun içindeki düğmeler makineyle
+tetiklenemiyordu. Onu açtım.
+
+**Ne yaptım:** her düğmeye görünmez bir "tutamak" takılabiliyor artık. Tutamak düğmenin
+**kendi işini** çağırıyor — kopyasını değil. Kopya olsaydı zamanla oyundan ayrışır ve ben
+gerçekte olmayan bir şeyi ölçerdim.
+
+**İki kural koydum:**
+1. Bu tutamaklar **yayına hiç girmiyor** (sadece test yapımında var).
+2. **Oyuncunun basamadığı düğme kayda girmiyor.** Fiyat gelmemişse düğme kapalıdır; onu
+   tetikleyip "hiçbir şey olmadı" demek, senin hiç görmediğin bir hâlden bulgu uydurmak olurdu.
+
+**İlk ölçüm — ve kendi kendini doğruladı:**
+
+```
+mağaza ekranı (varsayılan sekme) → kayıt YOK
+Gold sekmesi                     → 3 düğme kayıtlı: Gold Chest · Gold Pouch · Gold Vault
+```
+
+Aynı oyun, iki farklı yer, iki farklı sonuç. Ayrıca kayıt olabilmiş olması şunu da söylüyor:
+**fiyatlar gerçekten gelmiş** (gelmeseydi düğme kapalı olurdu ve kayıt silinirdi).
+
+**Sonra bozup sınadım:** kaydı söktüm → "3 düğme" **"kayıt yok"a** düştü. Geri koydum → yine 3.
+Yani o üç düğme tesadüfen değil, kaydın kendi eseri olarak görünüyor.
+
+### 🔴 Ve burada DURDUM — senin kararın
+
+Kayıtlı üç düğmenin üçü de **satın alma**. Basmak Apple'ın ödeme sayfasını açar ve sunucuya
+kayıt düşürebilir. **Senin açık onayın olmadan para yolundaki bir düğmeye basmam.**
+
+Onay verirsen tek komutla ölçerim: *bas, ödeme sayfası gerçekten açılıyor mu, yoksa düğme
+sessiz mi?* Bu, para yolunun ilk gerçek ekran ölçümü olur.
+
+**Ayrıca açık:** tutamak şu an sadece Gold satırlarında. Abonelik, paket ve başlangıç
+düğmeleri henüz kayıtsız — her biri tek satırlık iş.
+
+---
+
+
 ## 2026-09-18 · ✅ HAKLIYDIN — "hissetme aleti" bende VARMIŞ, aramamışım
 
 Sana *"kofluğu ölçen alet yoktur, çünkü o bir HİStir; sen yerini işaretle, ben mekanizmayı
