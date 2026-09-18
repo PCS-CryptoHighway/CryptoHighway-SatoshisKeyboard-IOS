@@ -3,6 +3,23 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-18 · ✅ Sezon 2 / Sezon 3 sorusunun cevabı: kusur YOK — iki alarmım da yanlıştı
+
+Canlı veriyi okudum (yalnız okudum, hiçbir şey yazmadım): **Sezon 2 bu gece 21:13'te (UTC) bitiyor,
+Sezon 3 aynı saniyede başlıyor.** Rafta ikisinin de bileti var çünkü Sezon 3 **ön satışta** — bu
+bilerek yapılmış.
+
+İki kez yanlış alarm verdim: önce "bilet numaraları kaymış" dedim (eski bir yorum satırını bugün
+sandım), sonra "bitmiş sezonun bileti rafta kalır, bekçi görmez" dedim. İkisi de yanlış: sezon
+bitince bileti raftan **otomatik iniyor**, ayrıca bekçi satışı zaten engelliyor. Bu kural, Ağustos'ta
+tam bu kusur canlıda yaşandıktan sonra yazılmış.
+
+**Tek yapılacak:** "kod var" demek "çalıştı" demek değil — bu gece devirden sonra Sezon 2 biletinin
+gerçekten raftan indiğini aynı okumayla doğrulayacağım.
+
+---
+
+
 ## 2026-09-18 · 🧾 Mağazanın üç rafı artık ölçülebilir — ve bir soru çıktı
 
 Tutamak 1 düğmeden **10 düğmeye** çıktı: abonelikler (Basic · Premium · Pro · Ultimate), Gold
