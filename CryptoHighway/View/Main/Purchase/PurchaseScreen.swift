@@ -1718,6 +1718,10 @@ private struct GoldContent: View {
     // satın alınan satırın buy butonu 1.6s checkmark'a morph olur + '+N'
     // mono onay satırı belirir. One-shot, transient @State (id-keyed).
     @State private var purchasedGoldID: String?
+    /// Hangi Gold satırına basıldı — bekleme çarkı YALNIZ o satırda döner.
+    /// Temizlenmesi gerekmez: çark `caravanTopupsVM.isPurchasing` ile de
+    /// koşullu, alım bitince (başarı · iptal · hata) kendiliğinden söner.
+    @State private var purchasingGoldID: String?
     // K4 tekrar kapısı — Gold sekmesi maksimum karışıklık anı ("Gold
     // alıyorum, P1X de alabilir miyim?"): kural satırı tık = primer.
     @State private var showCurrencyPrimer = false
@@ -1908,8 +1912,19 @@ private struct GoldContent: View {
                     coinTier: index,
                     isBestRate: pack.id == bestRateID && goldPacks.count > 1,
                     coversLine: String(format: AppLocale.t("purchase.gold.forgeLevels"), "\(forgeLevels(pack.amount))"),
-                    justBought: purchasedGoldID == pack.id
+                    justBought: purchasedGoldID == pack.id,
+                    // 🔴 KOF ANI — Reader, TestFlight 393 (2026-09-18): *"çok lag
+                    //   var şifreyi giriyorum … 10 saniye sonra purchase butonu
+                    //   çıkıyor."* Şifreden sonraki bekleme Apple'ın; ama o
+                    //   sürede bu satır HİÇBİR ŞEY göstermiyordu (bekleme
+                    //   göstergesi sayımı: 0 — paket/starter/founder ikizlerinde
+                    //   VAR). Ve bir alım sürerken öbür Gold satırları basılabilir
+                    //   görünüp `buyItem`in `guard !isPurchasing` kapısında
+                    //   SESSİZCE yutuluyordu: basıyorsun, hiçbir şey olmuyor.
+                    purchasing: caravanTopupsVM.isPurchasing && purchasingGoldID == pack.id,
+                    busy: caravanTopupsVM.isPurchasing
                 ) {
+                    purchasingGoldID = pack.id
                     // PAYDA — Gold rayı da `purchase_success` basıyor (aşağı
                     // bak), dolayısıyla `purchase_start` basmak ZORUNDA:
                     // yalnız başarıyı sayan bir ray `success > start` gibi
@@ -2009,6 +2024,10 @@ private struct GoldTierRow: View {
     var isBestRate: Bool = false
     var coversLine: String? = nil
     var justBought: Bool = false
+    /// Bu satırın alımı Apple'da bekliyor → fiyat yerine çark.
+    var purchasing: Bool = false
+    /// HERHANGİ bir Gold alımı sürüyor → bu satır da kapalı (sessiz yutma yok).
+    var busy: Bool = false
     let action: () -> Void
     // DI mağaza-reveal: kuşanılan doktrin accent (yoksa nötr) + satırın
     // tek-atış sahne girişi. Best-rate satırda accent halo tek kez.
@@ -2107,6 +2126,10 @@ private struct GoldTierRow: View {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: normalize(16), weight: .black))
                             .transition(.scale(scale: 0.6).combined(with: .opacity))
+                    } else if purchasing {
+                        // Paket/starter ikizleriyle AYNI dil: amber zemin üstünde çark.
+                        ProgressView()
+                            .tint(.colorTabBar)
                     } else {
                         Text(price)
                             .font(.inter(normalize(14), weight: .bold))
@@ -2125,7 +2148,7 @@ private struct GoldTierRow: View {
             }
             .buttonStyle(PrimaryCTAStyle())
             // starter paketinin disiplini birebir: kapalı buton + sönük opaklık.
-            .disabled(justBought || isPriceUnready)
+            .disabled(justBought || isPriceUnready || busy)
             .opacity(isPriceUnready ? 0.5 : 1)
             // ÖLÇÜM KAYDI (DEBUG-only, 21.297) — bu düğme kof avına açılır.
             //   `-uiProbe store -probeAction purchase.gold.<name>`
@@ -2133,7 +2156,7 @@ private struct GoldTierRow: View {
             // zamanla ayrışır ve sonda gerçekte olmayanı ölçer.
             // `etkin:` kapısı düğmenin KENDİ disabled koşuluyla birebir aynı:
             // oyuncu basamıyorsa kayıt da yoktur.
-            .probeEylem("purchase.gold." + name, etkin: !(justBought || isPriceUnready)) {
+            .probeEylem("purchase.gold." + name, etkin: !(justBought || isPriceUnready || busy)) {
                 hapticFeedback()
                 action()
             }
