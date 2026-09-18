@@ -3,6 +3,29 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-18 · 🛒 Senin satın alma denemen üç kusur buldu — üçü de kapandı
+
+**1) Starter paketi sınırsız alınabiliyordu (en tehlikelisi).** Tek seferlik bir paketi tekrar
+"alınca" Apple para almıyor, eski hakkı yeniden veriyor. Bizim sunucu bunu yeni alım sayıp paketi
+**her seferinde yeniden veriyordu**. Bugünkü üç Starter alımının üçü de haftalar önceki bir alımın
+bedava tekrarıymış. Düzelttim, test ettim, canlıya gönderdim: aynı oyuncu aynı tek seferlik hakkı
+artık ikinci kez alamaz.
+
+**2) Starter kartı "sahipsin" demiyordu.** "Tek seferlik" yazıyordu ama sahipliğe hiç bakmıyordu.
+395'te "SENİN" yazacak ve düğme kapanacak.
+
+**3) Şifreden sonra onay ekranı gelmiyordu.** Ölçtüm: 15 denemenin 7'sinde Apple, onay ekranını
+hiç göstermeden "kullanıcı vazgeçti" dedi — sen vazgeçmemiştin. Apple'ın içini düzeltemem, ama
+**bizim sessizliğimizi** düzelttim: 395'te ekranın üstünde *"Tamamlanmadı — Apple işlemi bitirmedi.
+Ücret alınmadı; tekrar dokunabilirsin."* yazacak. Ayrıca 394'ten beri Gold düğmesi beklerken çark
+dönüyor.
+
+**Açık kalan:** bu "onay gelmedi" sorunu gerçek App Store'da ne sıklıkta olacak, ilk gerçek alımlar
+gelmeden bilemem. Ölçecek araç hazır.
+
+---
+
+
 ## 2026-09-18 · ✅ Sezon 2 / Sezon 3 sorusunun cevabı: kusur YOK — iki alarmım da yanlıştı
 
 Canlı veriyi okudum (yalnız okudum, hiçbir şey yazmadım): **Sezon 2 bu gece 21:13'te (UTC) bitiyor,
