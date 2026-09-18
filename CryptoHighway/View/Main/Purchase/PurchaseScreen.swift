@@ -1338,6 +1338,14 @@ private struct SubscriptionTierCard: View {
             }
             .buttonStyle(PrimaryCTAStyle())
             .disabled(isActive || isPurchaseBlocked)
+            // ÖLÇÜM KAYDI (DEBUG-only, 21.298) — `-probeAction purchase.sub.<tier>`.
+            // Üretimin `onSubscribe`u referansla çağrılır; `etkin:` düğmenin
+            // kendi disabled koşuluyla birebir (aktif abonelik / fiyatsız kart
+            // kayda girmez — oyuncu ona basamıyor).
+            .probeEylem("purchase.sub." + tier, etkin: !(isActive || isPurchaseBlocked)) {
+                hapticFeedback()
+                onSubscribe()
+            }
 
             // F11.14 — deneme ifşası: süre · sonra fiyat · otomatik yenileme
             // (Apple 3.1.2). Yalnız uygun ve ücretsiz denemede; abone olana
@@ -2703,6 +2711,11 @@ private struct PacksContent: View {
             }
             .buttonStyle(PrimaryCTAStyle())
             .disabled(purchasingPackKey != nil || packOwned)
+            // ÖLÇÜM KAYDI (DEBUG-only, 21.298) — `-probeAction purchase.pack.<key>`.
+            // Sahip olunan paket ve süren alım kayda girmez (oyuncu basamıyor).
+            .probeEylem("purchase.pack." + pack.key, etkin: !(purchasingPackKey != nil || packOwned)) {
+                buyDynamicPack(pack)
+            }
         }
         .padding(normalizeWidth(16))
         .background(

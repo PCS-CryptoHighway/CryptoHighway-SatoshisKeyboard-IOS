@@ -1,0 +1,13 @@
+EYLEM KAYDI NÖBETİ · MUTASYON KARNESİ (2026-09-18 · 21.298)
+hedef: CryptoHighway/View/Main/Purchase/PurchaseScreen.swift
+nöbet: tools/numbers/probe_eylem_kaydi_guard.py
+
+M0 · dokunulmamış ağaç → çıkış 0  (✅ EYLEM KAYDI NÖBETİ TEMİZ — 5/5 yasa sınandı, ihlal yok)
+M1 · PARİTE AYRIŞIR: paket kaydı `packOwned`ı unutsun
+    ✓ çıkış 1 (beklenen [1]) — 🔴 EYLEM KAYDI NÖBETİ — 1 ihlal (5 yasa sınandı)
+M2 · KOPYA: abonelik kaydına asenkron akış yazılsın
+    ✓ çıkış 1 (beklenen [1]) — 🔴 EYLEM KAYDI NÖBETİ — 1 ihlal (5 yasa sınandı)
+M3 · KAYIT KAYBI: paket kaydı silinsin
+    ✓ çıkış 2 (beklenen [2]) — 🔴 VAKUM: PurchaseScreen'de 2 kayıt (taban 3) — kayıt kaybı
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ çıkış 0 (beklenen [0]) — ✅ EYLEM KAYDI NÖBETİ TEMİZ — 5/5 yasa sınandı, ihlal yok

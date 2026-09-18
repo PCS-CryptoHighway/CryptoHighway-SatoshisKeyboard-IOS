@@ -3,6 +3,25 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-18 · 🧾 Mağazanın üç rafı artık ölçülebilir — ve bir soru çıktı
+
+Tutamak 1 düğmeden **10 düğmeye** çıktı: abonelikler (Basic · Premium · Pro · Ultimate), Gold
+paketleri (Pouch · Chest · Vault) ve paket rafı. Bekçi de artık her düğmeyi ayrı ayrı sınıyor;
+biri sessizce kaybolursa alarm veriyor. Bilerek bozup denedim — üç bozmanın üçünü de yakaladı.
+
+**Bir düzeltme:** "başlangıç paketi bağlanamaz" demiştim; yanlış. Aynı ürün paket rafında zaten
+kayıtlı. Bağlanamayan yalnız ayrı başlangıç kartı ve Kurucu teklifi (ikisinin de ödeme kodu düğmenin
+içine gömülü; onu yalnız ölçüm için yerinden oynatmıyorum).
+
+**Bir soru — cevabı henüz bende yok:** paket rafında **Sezon 2 ve Sezon 3 bileti aynı anda
+satışta.** Geçmiş sezonun bileti hâlâ satılıyor olabilir (o zaman bu bir kusur), ya da bilerek
+bırakılmış olabilir. Hangi sezonun canlı olduğunu ölçmeden "kusur" demiyorum.
+
+**Hâlâ senin kararın:** 10 düğmenin 10'u da satın alma. Onay vermeden hiçbirine basmıyorum.
+
+---
+
+
 ## 2026-09-18 · 🔓 ALETİN DOKUNACAĞI YER AÇILDI — para düğmeleri artık ölçülebilir
 
 Geçen turda alet hazırdı ama **basacak yeri yoktu**: oyunun içindeki düğmeler makineyle

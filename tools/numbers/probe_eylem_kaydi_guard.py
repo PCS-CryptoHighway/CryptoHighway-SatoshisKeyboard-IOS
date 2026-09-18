@@ -63,32 +63,59 @@ def main() -> int:
     #   bileşenin `isRestoring`i) alıp benimkiyle karşılaştırıyordu. İkisi de
     #   KIRMIZI verdi ama YANLIŞ SEBEPLE — bir nöbetin doğru soruyu yanlış
     #   yere sorması, hiç sormamasından beterdir: bulgu sanılır.
-    blok_m = re.search(r"private struct GoldTierRow: View \{(.*?)\n\}\n", ekran, re.S)
-    if not blok_m:
-        print("🔴 VAKUM: `GoldTierRow` bloğu bulunamadı — yasalar sınanamaz")
+    #   ⇒ Her kaydın KENDİ komşuluğu sınanır: kaydın hemen ÖNCESİNDEKİ en yakın
+    #     `.disabled(...)` (≤ 14 satır) o kaydın düğmesinindir. (2026-09-18 ·
+    #     21.298: kayıt tek düğmeden üçe genişleyince nöbet de TÜM kayıtlara
+    #     genişledi — yalnız ilkini sınayan nöbet, sonrakiler için süstür.)
+    satirlar = ekran.splitlines()
+    kayitlar = []
+    for i, s in enumerate(satirlar):
+        if ".probeEylem(" not in s or s.strip().startswith("//"):
+            continue
+        m = re.search(r"\.probeEylem\((.+?),\s*etkin:\s*!\((.+?)\)\)\s*\{", s)
+        # gövde: kapanan `}` satırına kadar
+        govde = []
+        for t in satirlar[i + 1:i + 8]:
+            if t.strip() == "}":
+                break
+            govde.append(t.strip())
+        kapali = None
+        for t in reversed(satirlar[max(0, i - 14):i]):
+            k = re.search(r"\.disabled\((.+?)\)\s*$", t.strip())
+            if k:
+                kapali = k.group(1)
+                break
+        kayitlar.append((i + 1, m, govde, kapali))
+
+    # ── Y6 · KAYIT VAKUMU ─────────────────────────────────────────────────
+    #   Kayıt sayısı sessizce düşerse (biri silinir/yeniden adlandırılır) kof
+    #   avı o düğmeyi "TANIMSIZ" der ve kimse fark etmez. Taban cırcırdır.
+    KAYIT_TABANI = 3
+    if len(kayitlar) < KAYIT_TABANI:
+        print(f"🔴 VAKUM: PurchaseScreen'de {len(kayitlar)} kayıt (taban {KAYIT_TABANI}) — kayıt kaybı")
         return 2
-    blok = blok_m.group(1)
 
-    # ── Y2 · kopya değil referans ──────────────────────────────────────────
+    # ── Y2 · kopya değil referans (HER kayıt) ──────────────────────────────
     sinanan += 1
-    kayit_m = re.search(
-        r"\.probeEylem\((.+?),\s*etkin:\s*!\((.+?)\)\)\s*\{(.*?)\n\s+\}", blok, re.S
-    )
-    if not kayit_m:
-        kirmizi.append("Y2 · GoldTierRow'da `.probeEylem(..., etkin:) { }` kaydı BULUNAMADI")
-    elif "action()" not in kayit_m.group(3):
-        kirmizi.append("Y2 · kayıt gövdesi üretimin `action()`unu ÇAĞIRMIYOR (kopya yazılmış)")
+    for satir, m, govde, _ in kayitlar:
+        metin = " ".join(govde)
+        if m is None:
+            kirmizi.append(f"Y2 · satır {satir}: `.probeEylem(ad, etkin: !(…)) {{` biçimi okunamadı")
+        elif not govde or len(govde) > 3 or "Task" in metin or "await" in metin:
+            # Gövde ≤3 satır ve ASENKRON AKIŞ İÇERMEZ: üretimin eylemi ÇAĞRILIR,
+            # ödeme akışı kayda KOPYALANMAZ.
+            kirmizi.append(f"Y2 · satır {satir}: kayıt gövdesi kopya kokuyor ({len(govde)} satır) — {metin[:60]}")
 
-    # ── Y3 · etkin paritesi (AYNI blok içinde) ─────────────────────────────
+    # ── Y3 · etkin paritesi (HER kayıt, kendi komşuluğunda) ────────────────
     sinanan += 1
-    kapali = re.search(r"\.disabled\((.+?)\)\n", blok)
-    if not kapali or not kayit_m:
-        kirmizi.append("Y3 · GoldTierRow'da `disabled` ya da `etkin:` ifadesi okunamadı")
-    else:
-        a = kapali.group(1).replace(" ", "")
-        b = kayit_m.group(2).replace(" ", "")
+    for satir, m, _, kapali in kayitlar:
+        if m is None or kapali is None:
+            kirmizi.append(f"Y3 · satır {satir}: `disabled` ya da `etkin:` okunamadı")
+            continue
+        a = kapali.replace(" ", "")
+        b = m.group(2).replace(" ", "")
         if a != b:
-            kirmizi.append(f"Y3 · PARİTE KIRIK — disabled({a}) ≠ etkin(!({b}))")
+            kirmizi.append(f"Y3 · satır {satir}: PARİTE KIRIK — disabled({a}) ≠ etkin(!({b}))")
 
     # ── Y4 · iki hâl ayrı ──────────────────────────────────────────────────
     sinanan += 1
