@@ -17,6 +17,17 @@
 
 ## Hükümler (yeni üstte)
 
+### T28 · "bendeki alet sende var" (2026-09-18)
+
+> *"Alakası bile yok yıl olmuş 2026 Opus 5 açık tüm kodları kontrol edebilmelisin
+> üstelik simülatör de var."* · *"bendeki alet sende var."*
+
+Kofluğu (içi boşluğu) "ölçülemez" ilan edip Reader'a işaretleme görevi verdim — iki
+yasak birden. Kofluğun mekanik karşılığı var: **kare farkı yok · ses/haptik yok · ağ
+isteği yok · ödül yazılmıyor**. Simülatör kurulu, kare yakalama aleti depoda, ve
+`DEVELOPER_DIR` ayarlanınca `simctl` çalışıyor. "Ölçülemez" demeden önce ARANIR.
+
+
 ### 2026-09-03 · motor sahipliği
 > **Reader:** *"tabiki burasi (kim ki o oturum sohbetin adi ne?)"*
 **Teşhis:** canlı iOS'ta iki oturum vardı — `kusak-0` (sunucu worktree, bu) ve `86a3c33f`

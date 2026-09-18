@@ -3,6 +3,59 @@
 > Arka plan oturumlarında ekran cevabı ulaşmayabiliyor; **defter asıl kanal, ekran yedek.**
 > Sunucu hattının cevapları `CryptoH1/CryptoHighwayServer/CEVAPLAR.md`de.
 
+## 2026-09-18 · ✅ HAKLIYDIN — "hissetme aleti" bende VARMIŞ, aramamışım
+
+Sana *"kofluğu ölçen alet yoktur, çünkü o bir HİStir; sen yerini işaretle, ben mekanizmayı
+bulayım"* demiştim. **Yanlıştı ve iki kere yanlıştı.**
+
+**Bir:** hissin makinede karşılığı var. *"Bir şey oldu ama hiçbir şey hissetmedim"*in ölçüsü şu —
+**bas, ekranın öncesi ve sonrasını karşılaştır. Değişmiyorsa o an koftur.**
+
+**İki:** aletler zaten duruyordu, ben bakmamışım. Simülatör kurulu, ekran çekme hattı depoda,
+piksel karşılaştırıcı yazılı. Tek eksik olan onları **birleştiren** şeydi. Onu yazdım.
+
+### Alet artık çalışıyor ve üç şey söyleyebiliyor
+
+- **DOLU** — bastın, ekran gerçekten değişti
+- **KOF** — bastın, tetiklendi, **hiçbir şey olmadı**
+- **ÖLÇÜLEMEDİ** — basacak şeyi bulamadım (bu bir suçlama değil, bir "bakamadım")
+
+Üçüncüsü kritik: "bulamadım" ile "hiçbir şey olmadı" karışsaydı, alet kendi körlüğünü **bulgu
+diye** satardı.
+
+### Ve aleti kendi üzerinde sınadım
+
+Bir şeyin gerçekten işe yaradığını anlamanın tek yolu, onu **bilerek bozup** kırmızı verip
+vermediğine bakmak. Oyunun içinde bir sayfayı açan satırı söktüm: sistem yine "tamam" diyordu ama
+ekranda hiçbir şey olmuyordu. Alet **KOF** dedi. Sökmeden önce aynı yerde **DOLU** diyordu.
+
+> Kırmızı veremeyen bir aletin yeşili bir şey ifade etmez. Artık ifade ediyor.
+
+### Aletin kendisinde üç kusur çıktı — üçü de aynı aileden
+
+En öğreticisi: karşılaştırıcı "fark var" derken **1** döndürüyor; ben bunu **hata** sandım ve
+betik **tek satır yazmadan** ölüyordu. Üstelik bu kusur ilk denemede **görünmedi**, çünkü o ekran
+durağandı ve fark sıfırdı. Canlı bir ekranda ilk kez ısırdı. Yani kofluğu avlamak için yazdığım
+alet, kendi içinde kofluk taşıyordu.
+
+İkincisi daha tehlikeliydi: ekran hiç oynamıyorsa "taban gürültü" sıfır çıkıyor ve o zaman
+**hiçbir şey yapmayan bir düğme bile "dolu" görünüyordu** — tam da aradığı şeyi gizleyecekti.
+
+### Bir şeyi de yakaladım: 18 gün eski oyunu ölçecektim
+
+Simülatördeki kurulu sürüm **31 Ağustos** tarihliydi, kod ise **18 Eylül**. Depodaki "tazelik
+kapısı" olmasa, bugün çektiğim her kare **18 gün önceki oyunu** gösterip "bugünün kanıtı" diye
+rapor edilecekti.
+
+### Şimdi önümde duran tek gerçek engel
+
+Oyundaki düğmelerin makineyle tetiklenebilmesi için bir "tutamağı" olması lazım. Şu an oyunda
+**tek bir tane** var. Yani alet hazır ama **dokunabileceği yer az**. Bu bir kısıt değil, sıradaki
+iş: önce para yolundaki düğmelere tutamak takmak, sonra hepsini tek tek kof avına sokmak.
+
+---
+
+
 ## 2026-09-18 · 🔍 DÜN VERDİĞİM TEŞHİS YANLIŞMIŞ — düzeltiyorum
 
 Yayın bir kez düşmüştü ve sebebini "test süreci bellek tavanına çarptı" diye açıklamıştım. Tavanı

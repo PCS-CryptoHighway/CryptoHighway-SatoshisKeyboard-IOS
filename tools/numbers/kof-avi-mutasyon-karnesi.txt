@@ -1,0 +1,50 @@
+KOF AVI — MUTASYON KARNESİ (2026-09-18 · hüküm 21.295)
+alet : scripts/kof-avi.sh
+hedef: CryptoHighway/Utils/ProbeGestures.swift  (sun(_:) — sayfa sunumu)
+rota : lfa · tetikleme: sheet:lfaTutorial
+sim  : iPhone Air (76B6FCCD-38BC-422A-8EBC-C228F0AF0F93)
+
+⚠ NEDEN BU SINAV ŞART: alet yazıldığında HİÇ "KOF" çıktısı üretmemişti.
+  Kırmızı veremeyen bir aletin yeşili KANIT DEĞİLDİR — yalnız sessizliktir.
+  Bu sınav, aletin kırmızı verebildiğini GERÇEK KOŞUMDA gösterir.
+
+────────────────────────────────────────────────────────────────────────────
+M0 · dokunulmamış ağaç (sayfa sunumu YERİNDE)
+     taban gürültü : %1.6307        ← canlı LFA ekranı
+     sinyal        : %99.1981   (en büyük Δ 252/255)
+     sınır         : %4.8921    (taban × 3)
+     ✅ DOLU  (beklenen DOLU)
+
+M1 · SUNUMU SÖK: `ust.present(vc, animated: false)` → `_ = vc`
+     (log yine "OK" der; ekran değişmez — kofluğun birebir taklidi)
+     taban gürültü : %0.9297
+     sinyal        : %1.4901    (en büyük Δ 110/255)
+     sınır         : %2.7891
+     🔴 KOF   (beklenen KOF)  ✓ MUTASYON ISIRDI
+
+VAKUM KONTROLÜ · olmayan hedef (`settings` + "OLMAYAN_DUGME_KONTROL")
+     [probe] tap … → BULUNAMADI
+     ⚠ ÖLÇÜLEMEDİ (beklenen ÖLÇÜLEMEDİ)  ✓ KOF DEMEDİ
+     "Dokunacak şeyi bulamadım" ile "dokundum, hiçbir şey olmadı" ayrı
+     hâllerdir; alet ikisini karıştırsaydı kendi körlüğünü bulgu diye satardı.
+────────────────────────────────────────────────────────────────────────────
+SONUÇ: 3/3 — DOLU · KOF · ÖLÇÜLEMEDİ üç hâl de gerçek koşumda görüldü.
+
+🔴 ALETİN KENDİ ÜZERİNDE BULUNAN ÜÇ KUSUR (hepsi bu turda düzeltildi):
+  1. `piksel-diff.py`nin çıkış kodu bir HÜKÜMdür (1 = "fark gerçek"), hata
+     değil. `set -euo pipefail` altında betik TEK SATIR BASMADAN öldü.
+     ⚠ Durağan `settings` ekranında fark %0 olduğu için kapı 0 dönüyordu ve
+     kusur GÖRÜNMÜYORDU; canlı `lfa` ekranında ilk kez ısırdı.
+  2. Taban gürültü %0 çıkınca `sinyal ≥ taban × kat` kuralı `0 ≥ 0` olur ⇒
+     HİÇ DEĞİŞMEYEN eylem bile "DOLU" raporlanırdı. Taban altına taban (%0,1).
+  3. Hata mesajındaki ters tırnak bash'te komut çalıştırdı; mesajın kendisi
+     bozuldu. Aracın HATA YOLU da bir yoldur ve o da sınanır.
+
+ÖLÇÜNÜN SINIRI (bilerek yazılı): bu alet EKRANI ölçer. Ses · titreşim ·
+sunucuya giden istek KAPSAM DIŞIDIR. "KOF" demek "bozuk" demek değildir;
+hüküm kare + kod okumayla birlikte kurulur.
+
+AÇIK KALAN EKSİK (sınıf ⑦ YOK): oyunda `accessibilityIdentifier` sayısı 1.
+Butonlar `AppLocale.t("...")` ile çalışma anında çevrilen metinlerle kuruluyor
+(3.027 anahtar), yani tetikleme dile bağlı ve kırılgan. Kofluk avının önündeki
+asıl engel budur ve bir KISIT değil KAPATILACAK İŞtir.
