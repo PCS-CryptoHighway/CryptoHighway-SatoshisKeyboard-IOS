@@ -38,6 +38,17 @@ private let iapLog = Logger(subsystem: Bundle.main.bundleIdentifier ?? "CryptoHi
 
 @MainActor
 class IAPManager: ObservableObject {
+    /// Apple bir alımı TAMAMLAMADAN döndüğü son an (`.userCancelled`).
+    ///
+    /// 🔴 NEDEN (2026-09-18 · Reader, TestFlight 393): *"şifreden sonra purchase
+    ///   butonu gelmedi … insanları satın almaya ikna ettikten sonra bir de böyle
+    ///   çalışmazsa tekrar nasıl ikna edicez."* Ölçüldü (alim-akisi-oku.js):
+    ///   15 denemenin 7'sinde Apple, onay sayfasını hiç göstermeden 9–17 sn
+    ///   sonra "userCancelled" döndürdü — oyuncu iptal ETMEMİŞTİ. Uygulama bu
+    ///   dalda SESSİZDİ: oyuncu şifre girip bekliyor, hiçbir şey olmuyordu.
+    ///   Apple "vazgeçti" ile "tamamlayamadım"ı aynı cevapla söylüyor; ayırt
+    ///   EDEMEYİZ, ama sessiz de kalmayız: ekran dürüst bir cümle basar.
+    @Published var tamamlanmayanAlimAni: Date? = nil
     static let shared = IAPManager()
 
     @Published private(set) var purchasedProductsID = Set<String>()
@@ -317,6 +328,7 @@ class IAPManager: ObservableObject {
                 price: "\(product.price)",
                 currency: product.priceFormatStyle.currencyCode
             )
+            tamamlanmayanAlimAni = Date()
             return nil
 
         case .pending:

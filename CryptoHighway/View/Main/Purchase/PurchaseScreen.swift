@@ -83,6 +83,8 @@ struct PurchaseScreen: View {
 
     @State var selectedTab: PurchaseTab
     @State private var vipCardAppeared = false
+    /// Apple alımı tamamlamadan döndüğünde üstte beliren dürüst not.
+    @State private var tamamlanmadiNotu = false
 
     // MARK: - TEK SUNUM YUVASI (PK-teknik-03)
     //
@@ -380,6 +382,47 @@ struct PurchaseScreen: View {
         // payda dört yüzeyden toplanır ama yüzeye göre dilimlenebilir kalır.
         // Kök zincire bağlı: bu ekranın TAMAMI vitrindir, bir alt bloğu değil.
         .paywallView(.store)
+        // 🔴 TAMAMLANMAYAN ALIM SESSİZ GEÇMEZ (2026-09-18 · Reader TestFlight 393).
+        //   Apple onay sayfasını göstermeden "userCancelled" döndürdüğünde oyuncu
+        //   şifre girip hiçbir şey görmüyordu. Cümle SUÇLAMAZ ("vazgeçtin" demez —
+        //   çoğu kez vazgeçmedi) ve BASKI kurmaz; yalnız gerçeği söyler: ücret
+        //   alınmadı, tekrar dokunabilirsin.
+        .overlay(alignment: .top) {
+            if tamamlanmadiNotu {
+                Text(AppLocale.t("purchase.notCompleted"))
+                    // Anlamsal rol: oyuncu yazıyı büyüttüyse not da büyür
+                    // (dinamik_tip_guard — sabit punto mandalı).
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.colorTextDark.opacity(0.85))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.vertical, normalizeHeight(8))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .fill(Color.colorTabBar)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: normalize(12))
+                                    .stroke(Color.statusAlarm.opacity(0.3), lineWidth: 1)
+                            )
+                    )
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(24))
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .accessibilityAddTraits(.updatesFrequently)
+            }
+        }
+        // `.task(id:)` — yeni bir tamamlanmayan alım gelince önceki bekleme İPTAL
+        // olur ve not yeniden sayar; ekran kapanırsa bekleme de biter.
+        // `asyncAfter` BİLEREK kullanılmadı: zamanlayıcıyla kurulan ikinci vuruşu
+        // Reduce Motion kapısı görmez (hareket_dili_guard H3).
+        .task(id: iapManager.tamamlanmayanAlimAni) {
+            guard iapManager.tamamlanmayanAlimAni != nil else { return }
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.25))) { tamamlanmadiNotu = true }
+            try? await Task.sleep(nanoseconds: 4_500_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation(RDLMotion.honest(.easeOut(duration: 0.3))) { tamamlanmadiNotu = false }
+        }
     }
 
     // MARK: - Tab Bar
@@ -2301,6 +2344,14 @@ private struct PacksContent: View {
                 // tıklanabilir buton yerine: kapalı buton + durum satırı
                 // (abonelik kartlarının isPurchaseBlocked kalıbının kardeşi).
                 let starterReady = iapManager.products.contains { $0.id == starterPackProductID }
+                // 🔴 TEK SEFERLİK PAKET "SAHİPSİN" DER (2026-09-18 · Reader TestFlight 393):
+                //   *"starter pack aldım … owned olmadı … sürekli alabiliyorum."* Kart
+                //   "one time" yazıyordu ama sahipliğe HİÇ bakmıyordu — `starterPurchased`
+                //   2,2 sn sonra sönen bir tören bayrağıydı, sahiplik değil. İkizi (paket
+                //   rafındaki First Step) `purchasedProductsID`e bakıyor ve doğru
+                //   "Owned" diyordu ([[feedback_ikiz_ekran]]). Ürün Apple'da
+                //   NON_CONSUMABLE; hak Apple'ın kendi yetki listesinden okunur.
+                let starterOwned = iapManager.purchasedProductsID.contains(starterPackProductID)
                 Button {
                     hapticFeedback()
                     guard !isPurchasing else { return }
@@ -2392,8 +2443,18 @@ private struct PacksContent: View {
                         }
                     }
                 } label: {
-                    Text(iapManager.products.first(where: { $0.id == starterPackProductID })?.displayPrice
-                         ?? AppLocale.t("purchase.cta.connecting"))
+                    Group {
+                        if starterOwned {
+                            // Paket rafının "Owned" diliyle birebir.
+                            HStack(spacing: normalizeWidth(6)) {
+                                Image(systemName: "checkmark.seal.fill")
+                                Text(AppLocale.t("purchase.cta.owned"))
+                            }
+                        } else {
+                            Text(iapManager.products.first(where: { $0.id == starterPackProductID })?.displayPrice
+                                 ?? AppLocale.t("purchase.cta.connecting"))
+                        }
+                    }
                         .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTabBar)
                         .frame(maxWidth: .infinity)
@@ -2406,7 +2467,7 @@ private struct PacksContent: View {
                 // Plan §50.2 — Starter Pack price button LFAPressStyle.
                 // IAP conversion noktası, tactile cevap milyarder grade.
                 .buttonStyle(PrimaryCTAStyle())
-                .disabled(isPurchasing || !starterReady)
+                .disabled(isPurchasing || !starterReady || starterOwned)
                 .opacity(starterReady ? 1 : 0.5)
 
                 if !starterReady {

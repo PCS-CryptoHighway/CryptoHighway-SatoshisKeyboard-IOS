@@ -3760,3 +3760,5 @@
 "auth.verify.title" = "E-postanı doğrula";
 "auth.verify.prompt" = "Doğrulama kodunu gir";
 "auth.verify.checkInbox" = "Gelen kutunu kontrol et ve aşağıya gir.";
+
+"purchase.notCompleted" = "Tamamlanmadı — Apple işlemi bitirmedi. Ücret alınmadı; tekrar dokunabilirsin.";
