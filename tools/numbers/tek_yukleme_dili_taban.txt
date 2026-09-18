@@ -17,8 +17,17 @@
 #    Benimseme bugün 3/80 ≈ %4'tür. Ratchet bunun KÖTÜLEŞMEMESİNİ çiviler;
 #    iyi olduğunu iddia etmez. Borç açıktır ve ölçülüdür.
 
-spinner=79
+spinner=80
 kanon=3
+
+# 🔬 79 → 80 (2026-09-18, Reader TestFlight 393 raporu) — BİLEREK yükseltildi.
+# `PurchaseScreen · GoldTierRow` — Apple ödeme sayfasını beklerken fiyat
+# düğmesinin İÇİNDE döner. Reader: *"çok lag var … 10 saniye sonra purchase
+# butonu çıkıyor"* — o sürede satır HİÇBİR ŞEY göstermiyordu (kof an). İkizleri
+# (paket · starter · founder düğmeleri) aynı satır-içi çarkı ZATEN taşıyor ve bu
+# tabanda sayılı; merkezî perde bir fiyat düğmesinin içine sığmaz, ekran hazır,
+# bekleyen yalnız tek bir işlem. 77→79 emsalinin birebir aynısı.
+# ⚠ Borç yine gizlenmiyor: benimseme ~6/80.
 
 # 🔬 77 → 79 (2026-08-23, [52] kozmetik yüzeyleri) — BİLEREK yükseltildi.
 # İki yeni spinner da GERÇEKTEN satır-içi bekleme:
