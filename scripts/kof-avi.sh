@@ -182,8 +182,15 @@ if ! echo "$LOG" | grep -q "$MOD .* → OK"; then
   echo '🔴 ÖLÇÜLEMEDİ — "[probe] … → OK" satırı YOK.'
   echo "   Görülen: $(echo "$LOG" | grep 'tap' | tail -1)"
   echo "   Bu bir KOF hükmü DEĞİLDİR: dokunulacak öğe bulunamadıysa ekranın"
-  echo "   kıpırdamaması beklenen şeydir. Oyunda accessibilityIdentifier"
-  echo "   sayısı 1 — çoğu eylem makineyle tetiklenemiyor (kapatılacak eksik)."
+  echo "   kıpırdamaması BEKLENEN şeydir."
+  echo "   ÖNCE HEDEFİ SORGULA: aradığın ad gerçekten TETİKLENEBİLİR bir şey mi?"
+  echo "   (2026-09-18'de tam bu tuzağa düştüm: tek a11y kimliği olan"
+  echo "    'purchase.economy.contract' bir Text'tir — düğme değil. Sonucu"
+  echo "    mekanizma hakkında kanıt sanmak YANLIŞ hüküm üretir.)"
+  echo "   İKİNCİ İHTİMAL (depoda 2026-09-04 ölçümü): SwiftUI'da a11y düğümleri"
+  echo "   yalnız bir a11y istemcisi bağlıyken kurulur; UITest hedefi de yok."
+  echo "   ⇒ Sağlam yol: -probeSheet emsali DEBUG-only EYLEM KAYDI"
+  echo "     (-probeAction <ad>) — eylemi a11y'den bağımsız tetikler."
   exit 2
 fi
 echo "   ✓ tap tetiklendi (log doğruladı)"

@@ -44,7 +44,31 @@ SONUÇ: 3/3 — DOLU · KOF · ÖLÇÜLEMEDİ üç hâl de gerçek koşumda gör
 sunucuya giden istek KAPSAM DIŞIDIR. "KOF" demek "bozuk" demek değildir;
 hüküm kare + kod okumayla birlikte kurulur.
 
-AÇIK KALAN EKSİK (sınıf ⑦ YOK): oyunda `accessibilityIdentifier` sayısı 1.
-Butonlar `AppLocale.t("...")` ile çalışma anında çevrilen metinlerle kuruluyor
-(3.027 anahtar), yani tetikleme dile bağlı ve kırılgan. Kofluk avının önündeki
-asıl engel budur ve bir KISIT değil KAPATILACAK İŞtir.
+🔴 İLK YAZDIĞIM "AÇIK KALAN EKSİK" CÜMLESİ YANLIŞTI — AYNI GÜN ÇÜRÜTÜLDÜ.
+Şöyle yazmıştım: *"oyunda accessibilityIdentifier sayısı 1; asıl engel bu."*
+Ölçüm bunu çürüttü: `store` rotasında `purchase.economy.contract` kimliği
+KAYNAKTA VAR ve `-probeTap` yine `BULUNAMADI` dedi.
+
+🔴 VE DÜZELTMEMİN İLK HÂLİ DE FAZLA KESİNDİ — AYNI SAATTE ÇÜRÜTÜLDÜ.
+"Kimlik var ama bulunamadı ⇒ sebep a11y ağacıdır, bugün doğrulandı" diye
+yazmıştım. Kodu okuyunca üçüncü açıklama çıktı ve ikisini de çürüttü:
+`purchase.economy.contract` bir **`Text`** (PurchaseScreen.swift:253) — düğme
+DEĞİL, tetiklenebilir bir eylem HİÇ değil. `accessibilityActivate()` bir metin
+üzerinde zaten hiçbir şey yapmaz. ⇒ Bu koşum `-probeTap`i SINAMADI; ben
+YANLIŞ HEDEF seçtim ve sonucu mekanizma hakkında kanıt sandım.
+
+BUGÜN KESİN OLAN (ölçüldü): oyunda `accessibilityIdentifier` sayısı 1 ve o da
+bir METİN ⇒ makineyle tetiklenebilir TEK BİR EYLEM YOK.
+BUGÜN KESİN OLMAYAN: `-probeTap`in SwiftUI'da çalışıp çalışmadığı. Depoda
+2026-09-04 tarihli bir ölçüm VAR (ProbeGestures.swift başlığı: a11y düğümleri
+yalnız a11y istemcisi bağlıyken kurulur; UITest hedefi de yok — bugün
+kontrol edildi, gerçekten yok). O ölçüm DURUYOR ama BUGÜN TEKRARLANMADI;
+tekrarlanmış gibi yazmak sahte kesinlik olurdu.
+
+⚠ VE BU KUSUR ALETİN HATA MESAJINA GİRMİŞTİ: alet, ÖLÇÜLEMEDİ derken
+  yanlış sebebi öğretiyordu. Bir aracın YANLIŞ ÖĞÜDÜ, sessizliğinden kötüdür
+  — çünkü bir sonraki okuyan onu ölçüm sanar. Mesaj düzeltildi.
+
+DOĞRU SONRAKİ ADIM: `-probeSheet` emsaliyle DEBUG-only bir EYLEM KAYDI
+(`-probeAction <ad>`) — para yolundaki butonların eylemini a11y'den bağımsız
+tetikler; kof avı o zaman gerçek eylemler üzerinde koşabilir.
