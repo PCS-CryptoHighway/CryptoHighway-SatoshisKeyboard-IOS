@@ -290,7 +290,15 @@ class IAPManager: ObservableObject {
         if Auth.auth().currentUser?.isAnonymous == true {
             throw StoreError.accountLinkRequired
         }
-        let result = try await product.purchase()
+        // 21.301 — ÖDEYEN HESABIN İMZALI KANITI. Apple aboneliği Apple
+        // kimliğine bağlar; aynı kimlikle başka bir oyun hesabında abone
+        // olunmuşsa sunucu yalnız bu jetonla ödemeyi yapan hesabı tanır ve
+        // aboneliği ona devreder. Jetonsuz alım oradan geri döner (409).
+        var secenekler: Set<Product.PurchaseOption> = []
+        if let uid = Auth.auth().currentUser?.uid {
+            secenekler.insert(.appAccountToken(HesapJetonu.uret(uid)))
+        }
+        let result = try await product.purchase(options: secenekler)
 
         switch result {
         case .success(let verification):

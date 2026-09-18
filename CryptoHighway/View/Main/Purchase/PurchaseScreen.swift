@@ -813,7 +813,7 @@ private struct SubscriptionsContent: View {
                 isPurchasing = false
             } catch {
                 purchaseError = paymentTaken
-                    ? AppLocale.t("purchase.fault.paidQueued")
+                    ? PurchaseOwnershipConflict.odemeSonrasiGovde(error)
                     : error.localizedDescription
                 purchaseErrorPaymentTaken = paymentTaken
                 purchaseErrorGuestWall = !paymentTaken && (error as? StoreError) == .accountLinkRequired
@@ -2427,7 +2427,7 @@ private struct PacksContent: View {
                             isPurchasing = false
                         } catch {
                             purchaseError = paymentTaken
-                                ? AppLocale.t("purchase.fault.paidQueued")
+                                ? PurchaseOwnershipConflict.odemeSonrasiGovde(error)
                                 : error.localizedDescription
                             purchaseErrorPaymentTaken = paymentTaken
                             purchaseErrorGuestWall = !paymentTaken && (error as? StoreError) == .accountLinkRequired
@@ -2995,7 +2995,7 @@ private struct PacksContent: View {
                 purchasingPackKey = nil
             } catch {
                 purchaseError = paymentTaken
-                    ? AppLocale.t("purchase.fault.paidQueued")
+                    ? PurchaseOwnershipConflict.odemeSonrasiGovde(error)
                     : error.localizedDescription
                 purchaseErrorPaymentTaken = paymentTaken
                 purchaseErrorGuestWall = !paymentTaken && (error as? StoreError) == .accountLinkRequired

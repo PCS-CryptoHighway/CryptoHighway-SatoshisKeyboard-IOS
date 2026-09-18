@@ -83,6 +83,18 @@ enum PurchaseOwnershipConflict {
         guard let apiError = error as? APIError, let code = apiError.backendCode else { return false }
         return codes.contains(code)
     }
+
+    /// 21.301 — ödeme ALINDIKTAN sonra düşen teslimin oyuncuya söylenen gövdesi.
+    ///
+    /// "Kuyruğa alındı, bir sonraki açılışta kendiliğinden tamamlanır" yalnız
+    /// GEÇİCİ arızada doğrudur. Sahiplik çakışmasında işlem her açılışta AYNI
+    /// 409'u alır — o cümle bir yalana döner. TestFlight 395'te (2026-09-18)
+    /// Premium ve Ultimate tam böyle "yüklenecek" dedi ve hiç yüklenmedi.
+    static func odemeSonrasiGovde(_ error: Error) -> String {
+        matches(error)
+            ? AppLocale.t("purchase.fault.ownedElsewhere")
+            : AppLocale.t("purchase.fault.paidQueued")
+    }
 }
 
 struct APIConfig {

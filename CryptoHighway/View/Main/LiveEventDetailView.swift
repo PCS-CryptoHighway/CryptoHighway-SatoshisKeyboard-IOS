@@ -543,7 +543,7 @@ struct LiveEventDetailView: View {
                 purchaseErrorPaymentTaken = paymentTaken
                 purchaseErrorGuestWall = !paymentTaken && (error as? StoreError) == .accountLinkRequired
                 purchaseError = paymentTaken
-                    ? AppLocale.t("purchase.fault.paidQueued")
+                    ? PurchaseOwnershipConflict.odemeSonrasiGovde(error)
                     : error.localizedDescription
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
             }

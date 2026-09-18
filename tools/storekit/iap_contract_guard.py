@@ -156,7 +156,7 @@ def main() -> int:
     g_foreign = govde(iap, r"func\s+deliverForeignTransaction\s*\(")
 
     capalar = [
-        ("purchase(_:)", g_purchase, "product.purchase()"),
+        ("purchase(_:)", g_purchase, "product.purchase("),  # 21.301: `options:` alabilir
         ("loadProducts(ids:)", g_load, "Product.products(for:"),
         ("finishTransaction(_:)", g_finish, "purchasedProductsID"),
         ("handleIncoming(_:)", g_incoming, "checkVerified"),
@@ -176,7 +176,7 @@ def main() -> int:
     # çoktan almıştır; kapı artık kapı değil, teslim engelidir.
     i_anon = g_purchase.find("isAnonymous")
     i_throw = g_purchase.find("StoreError.accountLinkRequired")
-    i_store = g_purchase.find("product.purchase()")
+    i_store = g_purchase.find("product.purchase(")
     if i_anon < 0 or i_throw < 0:
         ihlaller.append(
             "🔴 MİSAFİR KAPISI YOK: `purchase(_:)` gövdesinde `isAnonymous` + "

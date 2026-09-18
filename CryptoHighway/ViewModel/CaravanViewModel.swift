@@ -193,7 +193,7 @@ final class CaravanViewModel: ObservableObject {
                             // her açılışta yeniden teslim eder, hiçbir şey
                             // kaybolmaz. Ham hata log'a, oyuncuya gerçek söz.
                             _ = error
-                            self?.errorMessage = AppLocale.t("purchase.fault.paidQueued")
+                            self?.errorMessage = PurchaseOwnershipConflict.odemeSonrasiGovde(error)
                         }
                     } receiveValue: { [weak self] response in
                         self?.refresh()
