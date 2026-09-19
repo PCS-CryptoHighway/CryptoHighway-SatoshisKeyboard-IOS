@@ -1163,7 +1163,7 @@
 /* KALKAN §6-3/4/7 — ödeme anı dürüstlüğü */
 "store.error.purchasePending" = "Waiting for approval (Ask to Buy). Once approved, delivery completes automatically — nothing else to do.";
 "purchase.fault.paidQueued" = "Payment received. Delivery is queued and completes automatically on next launch — nothing is lost.";
-"purchase.fault.ownedElsewhere" = "This Apple ID's subscription is registered to another game account. Your access is there — sign in with that account to see it. Retrying here won't move it to this account.";
+"purchase.fault.ownedElsewhere" = "This Apple ID's subscription is registered to another game account. To move it here, tap “Restore purchases” below — you won't be charged.";
 "purchase.restore.doneTitle" = "Restore complete";
 "purchase.restore.doneBody" = "Your purchases were scanned. Active subscriptions and any pending deliveries have been re-queued.";
 /* RESTORE DÖRT AYRI ŞEY SÖYLER (2026-08-17). Eskiden dördü de yukarıdaki

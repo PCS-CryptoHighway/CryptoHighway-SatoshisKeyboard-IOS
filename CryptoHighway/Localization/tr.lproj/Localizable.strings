@@ -1175,7 +1175,7 @@
 /* KALKAN §6-3/4/7 — ödeme anı dürüstlüğü */
 "store.error.purchasePending" = "Onay bekleniyor (Ask to Buy). Onaylandığında teslimat kendiliğinden tamamlanır — yapman gereken bir şey yok.";
 "purchase.fault.paidQueued" = "Ödemen alındı. Teslimat kuyruğa alındı ve bir sonraki açılışta kendiliğinden tamamlanır — hiçbir şey kaybolmaz.";
-"purchase.fault.ownedElsewhere" = "Bu Apple kimliğinin aboneliği başka bir oyun hesabına kayıtlı. Hakkın orada duruyor — o hesapla girince görünür. Burada tekrar denemek onu bu hesaba taşımaz.";
+"purchase.fault.ownedElsewhere" = "Bu Apple kimliğinin aboneliği başka bir oyun hesabına kayıtlı. Bu hesaba almak için aşağıdaki «Satın alımları geri yükle»ye dokun — ücret alınmaz.";
 "purchase.restore.doneTitle" = "Restore tamamlandı";
 "purchase.restore.doneBody" = "Satın alımların tarandı. Aktif abonelikler ve teslim bekleyenler yeniden işleme alındı.";
 /* RESTORE DÖRT AYRI ŞEY SÖYLER (2026-08-17) — bkz. en.lproj aynı blok. */

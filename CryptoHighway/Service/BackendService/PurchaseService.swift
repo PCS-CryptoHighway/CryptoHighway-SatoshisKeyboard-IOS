@@ -14,6 +14,8 @@ struct SubscriptionPurchaseRequest: Encodable {
     let provider: String
     let receipt: String
     let storeProductId: String
+    /// 21.302 — Apple imzalı işlem belgesi (yalnız bilinçli eylemlerde; nil ise alan gönderilmez).
+    var signedTransaction: String? = nil
 }
 
 struct SubscriptionPurchaseResponse: Decodable {
@@ -127,11 +129,15 @@ final class PurchaseService {
         transactionId: String
     ) async throws -> SubscriptionGrantOutcome {
         let token = try await Self.firstValue(FirebaseAuthService.shared.getTokenAsync())
+        // 21.302 — işlem bilinçli bir eylemden geldiyse (satın al · geri yükle)
+        // Apple'ın imzalı belgesi de gider; arka plan yolunda nil kalır.
+        let belge = await IAPManager.shared.sahiplikBelgesi(UInt64(transactionId) ?? 0)
         let response: SubscriptionPurchaseResponse = try await Self.firstValue(
             purchaseSubscription(
                 storeProductId: storeProductId,
                 transactionId: transactionId,
-                bearerToken: token
+                bearerToken: token,
+                signedTransaction: belge
             )
         )
         guard let data = response.data, data.grantReported else { return .unreported }
@@ -215,12 +221,14 @@ final class PurchaseService {
     func purchaseSubscription(
         storeProductId: String,
         transactionId: String,
-        bearerToken: String
+        bearerToken: String,
+        signedTransaction: String? = nil
     ) -> AnyPublisher<SubscriptionPurchaseResponse, APIError> {
         let body = SubscriptionPurchaseRequest(
             provider: "APPLE",
             receipt: transactionId,
-            storeProductId: storeProductId
+            storeProductId: storeProductId,
+            signedTransaction: signedTransaction
         )
 
         let endpoint = Endpoint(

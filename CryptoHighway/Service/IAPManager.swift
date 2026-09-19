@@ -303,6 +303,10 @@ class IAPManager: ObservableObject {
         switch result {
         case .success(let verification):
             let transaction = try checkVerified(verification)
+            // 21.302 — BİLİNÇLİ eylem: Apple'ın imzalı belgesi saklanır; abonelik
+            // aynı Apple kimliğiyle başka oyun hesabında kayıtlıysa sunucu bunu
+            // devrin kanıtı olarak doğrular.
+            sahiplikBelgeleri[transaction.id] = verification.jwsRepresentation
             iapLog.info("Purchase succeeded (unfinished), transaction ID: \(transaction.id)")
             // finish YOK — caller backend doğrulaması sonrası finishTransaction çağırır.
             return transaction
@@ -500,6 +504,11 @@ class IAPManager: ObservableObject {
                 if case .verified(let t) = verification {
                     if gorulen.contains(t.id) { continue }
                     gorulen.insert(t.id)
+                    // 21.302 — geri yükleme BİLİNÇLİ bir eylemdir: Apple
+                    // kimliğindeki abonelik bu hesaba devredilebilsin diye
+                    // imzalı belge sunucuya gider. (Arka plan dinleyicisi
+                    // belge GÖNDERMEZ — hesaplar arası gidip gelme olmasın.)
+                    sahiplikBelgeleri[t.id] = verification.jwsRepresentation
                 }
                 switch await handleIncoming(verification) {
                 case .delivered: teslimEdilen += 1
@@ -520,6 +529,16 @@ class IAPManager: ObservableObject {
         if sahiplikCakismasi { return .ownedByAnotherAccount }
         if teslimEdilen > 0 { return .restored(teslimEdilen) }
         return syncOK ? .nothingToRestore : .syncFailed
+    }
+
+    /// 21.302 — oyuncunun BİLİNÇLİ eylemiyle (satın al · geri yükle) gelen
+    /// işlemlerin Apple imzalı belgeleri. Abonelik aynı Apple kimliğiyle başka
+    /// bir oyun hesabında kayıtlıysa sunucu devri YALNIZ bu belgeyle yapar.
+    /// Önceki çözüm oyuncuya "Ayarlar'dan iptal et" diyordu — çözüm değildi.
+    private var sahiplikBelgeleri: [UInt64: String] = [:]
+
+    func sahiplikBelgesi(_ transactionID: UInt64) -> String? {
+        sahiplikBelgeleri[transactionID]
     }
 
     /// Tek işlemin akıbeti — `restorePurchases()` bunları toplayıp oyuncuya
