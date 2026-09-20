@@ -64,6 +64,18 @@ bagla "$HOME/Documents/CryptoH1/CryptoHighwayServer" "$SUNUCU" || HATA=1
 # Sunucunun nöbetleri de iOS deposunu ESKİ ADIYLA arıyor (aynı hastalık, ters yön).
 bagla "$KOK/CryptoHighwayIOS"              "IOS"        || HATA=1
 bagla "$HOME/Documents/CryptoHighwayIOS"   "$IOS_KOK"   || HATA=1
+# Server'ın android park kapısı RN kökünü arıyor. DİKKAT: bizim 2.0 çatalımıza
+# DEĞİL, kilitli referansa bağlanır — park kaydı "Android'e dokunulmadı" der ve
+# onu kanıtlayan ağaç 1.3'ün ağacıdır (HEAD 7314db02be88, park tabanıyla birebir).
+# Çatalımız gösterilseydi kendi defter commit'imiz mührü kırardı: kapı doğru
+# söylemiş olurdu ama yanlış ağaca bakarak.
+RN_REF="$HOME/Desktop/ch-repos/CryptoHighwayRN"
+if [ -d "$RN_REF/.git" ]; then
+  bagla "$HOME/Documents/CryptoH1/CryptoHighwayRN" "$RN_REF" || HATA=1
+else
+  echo "🔴 DURDU: kilitli RN referansı yok ($RN_REF) — park kapısı ölçemez."
+  HATA=1
+fi
 
 [ "$HATA" -eq 0 ] && echo "   Nöbetler sunucuyu üç adın hepsinden bulur."
 exit "$HATA"
