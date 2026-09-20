@@ -1,4 +1,4 @@
-6
+5
 # ═══════════════════════════════════════════════════════════════════════════
 # NÖBET VAKUM TABANI — boş ağaçta "temiz" diyen nöbet sayısı (indeks:16.4)
 #
@@ -52,3 +52,11 @@
 #   Sessizce yeşil kalmadığı için mandala girmez; yine de ham bir hâldir ve
 #   bir gün ölçülmüş bir VAKUM hükmüne çevrilmelidir. BACKLOG.
 # ═══════════════════════════════════════════════════════════════════════════
+
+# ── 2026-09-21 · MANDAL 6 → 5 (M1-A, 2.0 hattı) ──────────────────────────
+#   Ölçüm: kör 5 (kapı kendi söyledi: 'TABAN DÜŞÜRÜLEBİLİR: kör 5 < taban 6').
+#   Sebep bir düzeltme değil bir TAŞINMA: 2.0 klonunda kul_rafi_icerik ve
+#   kul_rafi_yuzey nöbetleri artık ÇÖKMÜYOR (ContentPacks üreteçlerindeki
+#   mutlak ev yolu portatif yapıldı, ba313a21). Çöken nöbet 'kör' sayılmaz;
+#   ölçmeye başlayınca sayı düştü. Mandal yalnız düşer — buradan geri
+#   çıkmak için aynı commit'te gerekçe yazılması gerekir.
