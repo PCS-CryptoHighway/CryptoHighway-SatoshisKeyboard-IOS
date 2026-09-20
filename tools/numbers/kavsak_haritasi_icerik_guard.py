@@ -95,8 +95,8 @@ CORE_TIPLERI = re.compile(
 # Sunucu deposu — iki aday (ana çalışma kopyası + worktree). En az ihlal
 # vereni seçilir ve HANGİSİ olduğu basılır (anteroom nöbetiyle aynı gerekçe).
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 
 # Kalem taşıyan bölümler — hepsi `kanal` ZORUNLU.

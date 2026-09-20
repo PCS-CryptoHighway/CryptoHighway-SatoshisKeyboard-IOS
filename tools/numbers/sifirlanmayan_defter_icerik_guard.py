@@ -102,8 +102,8 @@ KOMSU_YOLU = KOK / "CryptoHighway" / "Model" / "RecordsLedger.swift"
 RENK_YOLU = KOK / "CryptoHighway" / "Extensions&Enums" / "Color.swift"
 
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 KATALOG_YOLU = "src/features/defter/defter.katalogu.ts"
 

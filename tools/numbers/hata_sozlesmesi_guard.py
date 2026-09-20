@@ -37,7 +37,7 @@ ANLIK = Path(__file__).resolve().parent / "sunucu-hata-kodlari.txt"
 APPERR = APP / "Model/AppError.swift"
 MAPPER = APP / "Utils/ErrorMapper.swift"
 # Sunucu deposu (varsa) — bu makinedeki kanonik yol.
-SUNUCU = Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/core/types/error.ts")
+SUNUCU = Path.home() / "Documents/CryptoH1/CryptoHighwayServer/src/core/types/error.ts"
 
 ASCII_KOD = re.compile(r"^[A-Z0-9_]+$")
 

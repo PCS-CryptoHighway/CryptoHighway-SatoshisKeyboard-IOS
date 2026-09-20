@@ -31,6 +31,11 @@
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>
 		<false/>
+		<!-- 2.0 · M1-A4: yerel sunucuya (http://localhost:3000, M1-A5) düz metin
+		     bağlantı. Yalnız niteliksiz ana adlar ve link-local adresler açılır;
+		     internete düz metin YİNE kapalı (NSAllowsArbitraryLoads false). -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
 	</dict>
 	<key>UIAppFonts</key>
 	<array>
@@ -72,6 +77,8 @@
 			</array>
 		</dict>
 	</dict>
+	<key>SKAPIBase</key>
+	<string>$(SK_API_BASE)</string>
 	<key>UIDesignRequiresCompatibility</key>
 	<false/>
 </dict>

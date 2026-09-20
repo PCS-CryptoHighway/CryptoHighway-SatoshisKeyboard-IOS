@@ -102,8 +102,8 @@ TABAN = KOK / "karne/perf-taban-2026-08-22/OLCUM.md"
 # dalında durabilir ve seyirci modülünü TAŞIMAYABİLİR; her aday ayrı denenir,
 # EN AZ İHLAL vereni seçilir ve HANGİSİ olduğu basılır (anteroom dersi).
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 SUNUCU_ICERIK = "src/features/showcase/seyirci/seyirci.icerik.ts"
 SUNUCU_CEVAP = "src/features/showcase/seyirci/seyirci.cevap.ts"

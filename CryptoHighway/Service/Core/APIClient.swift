@@ -98,7 +98,33 @@ enum PurchaseOwnershipConflict {
 }
 
 struct APIConfig {
-    static let baseURL = URL(string: "https://api.cryptohighway.app")!
+    /// 2.0 · M1-A4 — API tabanı DERLEME YAPILANDIRMASINDAN gelir.
+    ///
+    /// ═══ NEDEN ═════════════════════════════════════════════════════════════
+    /// Koruma kuralı 4: inşaat boyunca üretim sunucusuna YAZILMAZ. Sabit
+    /// yazılmış üretim adresi bu kuralı bir kaza mesafesine indiriyordu:
+    /// simülatörde koşan her Debug derlemesi canlı veritabanına bakıyordu.
+    ///
+    /// Debug derlemesinde üretim adresi DERLENMEZ (`#if DEBUG` dalının dışında
+    /// kalır, ikilide dizge olarak bulunmaz) — "yanlışlıkla üretime bağlandım"
+    /// ile "yerele bağlandım" artık AYNI ŞEKLE sahip değil.
+    ///
+    /// Adres `SK_API_BASE` derleme ayarından Info.plist üzerinden okunur:
+    ///   Debug   → http://localhost:3000 (yerel sunucu; M1-A5)
+    ///   staging → aynı ayar staging adresiyle ezilir (VPS gelince)
+    ///   Release → üretim
+    static let baseURL: URL = {
+        #if DEBUG
+        let ham = (Bundle.main.object(forInfoDictionaryKey: "SKAPIBase") as? String) ?? ""
+        if !ham.isEmpty, let u = URL(string: ham) { return u }
+        return URL(string: "http://localhost:3000")!
+        #else
+        let ham = (Bundle.main.object(forInfoDictionaryKey: "SKAPIBase") as? String) ?? ""
+        if !ham.isEmpty, let u = URL(string: ham) { return u }
+        return URL(string: "https://api.cryptohighway.app")!
+        #endif
+    }()
+
     static let timeout: TimeInterval = 15
 }
 

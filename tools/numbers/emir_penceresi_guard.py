@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 
 IOS_KOK = Path(__file__).resolve().parents[2]
-SUNUCU = Path.home() / "Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+SUNUCU = Path.home() / "Documents/CryptoH1/CryptoHighwayServer"
 KANON = SUNUCU / "src/features/marketplace/deployment/emir-penceresi.ts"
 SHEET = IOS_KOK / "CryptoHighway/NewComponents/Sheets/PriceSheet.swift"
 

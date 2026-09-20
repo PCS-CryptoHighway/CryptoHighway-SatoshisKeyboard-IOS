@@ -133,8 +133,8 @@ KANON_GORELI = "src/content/kayit-salonu/kayit-salonu.icerik.ts"
 # Sunucu deposu — iki aday (worktree + ana kopya). Ayrı dallarda durabilirler;
 # kanonu TAŞIYAN aday seçilir ve hangisi olduğu BASILIR.
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 
 # ── Y1: kanal → [(dosya, ROL deseni, rol adı)] — varlık değil ROL aranır.

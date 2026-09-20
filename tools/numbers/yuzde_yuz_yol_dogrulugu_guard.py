@@ -53,8 +53,8 @@ from pathlib import Path
 
 IOS = Path(__file__).resolve().parent.parent.parent
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 SUNUCU_DOSYA = "src/features/refinement/refinement.service.ts"
 TABLOLAR = {

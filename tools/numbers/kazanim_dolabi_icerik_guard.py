@@ -133,8 +133,8 @@ CANLI_EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
 KARDES_EN = KOK / "ContentPacks/kavsak-haritasi/Interchange.en.strings.pending"
 
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 
 ihlaller: list[str] = []

@@ -34,8 +34,8 @@ EN = PAKET / "RecordHall.en.strings.pending"
 TR = PAKET / "RecordHall.tr.strings.pending"
 KANON_GORELI = "src/content/kayit-salonu/kayit-salonu.icerik.ts"
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 
 KARNE = KOK / "karne/kayit-salonu"

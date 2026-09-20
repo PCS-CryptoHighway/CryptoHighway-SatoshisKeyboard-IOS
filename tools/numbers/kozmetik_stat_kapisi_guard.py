@@ -54,8 +54,8 @@ import sys
 from pathlib import Path
 
 IOS_KOK = Path(__file__).resolve().parents[2]
-SRV_KOK = Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"
-               "/.claude/worktrees/kusak-0")
+SRV_KOK = (Path.home()
+           / "Documents/CryptoH1/CryptoHighwayServer")
 
 KIMLIK = "CryptoHighway/Components/Identity/SetCompletionHost.swift"
 SOZLESME = "CryptoHighway/Service/BackendService/CosmeticService.swift"

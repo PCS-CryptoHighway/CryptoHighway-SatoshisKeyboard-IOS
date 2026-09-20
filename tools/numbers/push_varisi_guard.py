@@ -64,8 +64,8 @@ KOK = Path(__file__).resolve().parents[2]
 HOST = KOK / "CryptoHighway/Components/MainTab/PushDeepLinkHost.swift"
 
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 SABLON_YOLU = "src/seed/notification-templates.data.ts"
 

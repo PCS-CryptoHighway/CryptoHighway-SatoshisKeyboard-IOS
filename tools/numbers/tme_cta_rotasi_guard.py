@@ -36,8 +36,8 @@ KART = "CryptoHighway/Components/TrueMind/TrueMindCard.swift"
 TAB = "CryptoHighway/View/MainTabView.swift"
 
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 SUNUCU_DOSYA = "src/features/tme/tme.service.ts"
 

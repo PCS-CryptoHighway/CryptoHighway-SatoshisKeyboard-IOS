@@ -54,8 +54,8 @@ ZEROLAW = KOK / "CryptoHighway/Extensions&Enums/ZeroLaw.swift"
 IOS_BADGE_MODEL = KOK / "CryptoHighway/Model/LFABadge.swift"
 
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 
 # ── sözlükler ───────────────────────────────────────────────────────────────

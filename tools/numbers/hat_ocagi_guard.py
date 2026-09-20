@@ -74,8 +74,8 @@ KOK = Path(__file__).resolve().parents[2]
 # (commit 48b44e5); ana kopyada olmayabilir. Hiçbirinde yoksa nöbet KIRMIZI —
 # bakılmayan yer yeşil sayılmaz.
 KAYNAK_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 KAYNAK_GORELI = "src/content/hat-ocagi/hat-ocagi.icerik.ts"
 ESIK_GORELI = "src/features/user/item/identity-mastery.service.ts"

@@ -29,7 +29,7 @@ IOS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 KAYNAK = os.path.join(IOS, "CryptoHighway")
 FG = os.path.join(KAYNAK, "Utils", "FeatureGate.swift")
 KAPILAR = ("clashSurfaceEnabled", "riftSurfaceEnabled")
-SUNUCU = [os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
+SUNUCU = [os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer"),
           os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer")]
 
 

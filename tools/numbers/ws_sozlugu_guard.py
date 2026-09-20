@@ -22,7 +22,7 @@ import sys
 
 IOS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RT = os.path.join(IOS, "CryptoHighway", "Service", "RealTime", "RealTimeService.swift")
-SUNUCU = [os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
+SUNUCU = [os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer"),
           os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer")]
 
 

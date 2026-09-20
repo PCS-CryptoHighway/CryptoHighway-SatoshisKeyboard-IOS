@@ -55,8 +55,8 @@ from pathlib import Path
 IOS_KOK = Path(os.environ.get("CHW_IOS_KOK", Path(__file__).resolve().parents[2]))
 
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 
 JSON_YOLU = IOS_KOK / "ContentPacks/paralel-kulvar/paralel-kulvar-icerik.json"

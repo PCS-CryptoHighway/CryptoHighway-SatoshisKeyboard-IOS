@@ -287,7 +287,8 @@
 				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 397;
+				CURRENT_PROJECT_VERSION = 2001;
+				SK_API_BASE = "http://localhost:3000";
 				DEVELOPMENT_TEAM = CB27R6K37R;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -309,7 +310,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 2.0;
 				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -328,7 +329,8 @@
 				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 397;
+				CURRENT_PROJECT_VERSION = 2001;
+				SK_API_BASE = "";
 				DEVELOPMENT_TEAM = CB27R6K37R;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(inherited)",
@@ -350,7 +352,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 2.0;
 				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway;
 				PRODUCT_NAME = "$(TARGET_NAME)";

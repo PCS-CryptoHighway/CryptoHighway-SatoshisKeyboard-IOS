@@ -31,7 +31,7 @@ KAYNAK = os.path.join(IOS, "CryptoHighway")
 MAPPER = os.path.join(KAYNAK, "Utils", "ErrorMapper.swift")
 EN = os.path.join(KAYNAK, "Localization", "en.lproj", "Localizable.strings")
 TR = os.path.join(KAYNAK, "Localization", "tr.lproj", "Localizable.strings")
-SUNUCU = [os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
+SUNUCU = [os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer"),
           os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer")]
 # (önek, sunucu dizini) — invite ailesi photon/room içinde yaşar (oda daveti).
 AILELER = [("friend", "friend"), ("gift", "gift"), ("barter", "barter"), ("clash", "clash"), ("invite", "photon/room")]

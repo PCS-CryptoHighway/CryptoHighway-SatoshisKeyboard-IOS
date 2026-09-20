@@ -98,8 +98,8 @@ TABAN = KOK / "karne/perf-taban-2026-08-22/OLCUM.md"
 CANLI_EN = KOK / "CryptoHighway/Localization/en.lproj/Localizable.strings"
 
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 
 MUHUR_ISARETI = "MÜHÜRLÜ — ULAŞILAMAZ"

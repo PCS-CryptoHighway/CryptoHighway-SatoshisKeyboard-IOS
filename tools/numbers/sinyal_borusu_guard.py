@@ -39,7 +39,7 @@ SERVIS = os.path.join(KAYNAK, "Service/BackendService/SignalService.swift")
 YUZEY = os.path.join(KAYNAK, "View/Main/Signal/Signal.swift")
 
 SUNUCU_ADAYLARI = [
-    os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
+    os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer"),
     os.path.expanduser("~/Documents/CryptoH1/CryptoHighwayServer"),
 ]
 

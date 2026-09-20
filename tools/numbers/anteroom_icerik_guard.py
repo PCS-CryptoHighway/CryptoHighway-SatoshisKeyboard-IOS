@@ -114,8 +114,8 @@ UYDURMA_UYUM = [
 
 # Sunucu deposu — iki aday (ana çalışma kopyası + worktree'ler).
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 
 # Kalem taşıyan bölümler — hepsi `kanal` ZORUNLU.

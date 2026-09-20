@@ -92,9 +92,7 @@ from kaynak import strings_kayitlari, yorumsuz  # noqa: E402
 
 _VARSAYILAN_KOK = pathlib.Path(__file__).resolve().parents[2]
 IOS_KOK = pathlib.Path(os.environ.get("SET_MERDIVENI_KOK") or _VARSAYILAN_KOK)
-SRV_KOK = pathlib.Path(
-    "/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
-)
+SRV_KOK = pathlib.Path.home() / "Documents/CryptoH1/CryptoHighwayServer"
 
 SERIT = IOS_KOK / "CryptoHighway/Components/Identity/IdentityLadderRail.swift"
 ODA = IOS_KOK / "CryptoHighway/View/Main/Identity/DojoHomeView.swift"

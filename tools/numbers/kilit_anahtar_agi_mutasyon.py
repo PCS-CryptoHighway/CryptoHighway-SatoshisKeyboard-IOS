@@ -27,8 +27,8 @@ TR = KOK / "ContentPacks/kilit-anahtar-agi/KeyNetwork.tr.strings.pending"
 CEKIRDEK = KOK / "CryptoHighway/Components/KeyNetwork/KilitAgiCekirdegi.swift"
 
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 SUNUCU = next((a for a in SUNUCU_ADAYLARI if (a / "src/features/lfa").is_dir()), None)
 SRV_BADGE = (SUNUCU / "src/features/lfa/badge/badge.service.ts") if SUNUCU else None

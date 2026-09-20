@@ -24,8 +24,8 @@ KARNE = KOK / "reports/push-varisi/karne.txt"
 HOST = KOK / "CryptoHighway/Components/MainTab/PushDeepLinkHost.swift"
 
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 SABLON = next((a / "src/seed/notification-templates.data.ts"
                for a in SUNUCU_ADAYLARI

@@ -53,7 +53,7 @@ IOS = KOK / "CryptoHighway/Extensions&Enums/MarketIntervals.swift"
 
 # İki depo yan yana durur; sunucu bir worktree'de olabilir.
 SUNUCU_ADAYLARI = [
-    KOK.parent / "CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/features/market/market.service.ts",
+    KOK.parent / "CryptoH1/CryptoHighwayServer/src/features/market/market.service.ts",
     KOK.parent / "CryptoH1/CryptoHighwayServer/src/features/market/market.service.ts",
 ]
 

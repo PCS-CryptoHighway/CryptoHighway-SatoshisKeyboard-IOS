@@ -104,9 +104,9 @@ YUZEY = [
 ]
 
 SUNUCU_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
-SUNUCU_WT = Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees")
+SUNUCU_WT = Path.home() / "Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees"
 
 BAYRAK = re.compile(r"process\.env\.|FeatureFlag|isFeatureEnabled|featureFlag")
 ALTIN_AILESI = ("brandGold", "brandAmber", "brandAmberBright", "FFD700", "FBBF24")
