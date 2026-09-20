@@ -48,7 +48,9 @@ Mutasyonla kanıtlandı.
 from __future__ import annotations
 
 import json
+import io
 import re
+import tokenize
 import sys
 from pathlib import Path
 
@@ -66,6 +68,72 @@ KAPI_DESENLERI = [
 UYGULAMA_DESENLERI = [(SRV, ['src/**/*.ts']), (IOS, ['CryptoHighway/**/*.swift'])]
 
 KAPISIZ_ONEK = 'YOK'
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# KAYIT ESASTIR — anmanın NESİR olduğu, kaydın BİLEREK "YOK" dediği id'ler.
+#
+# Reader hükmü (2026-09-21): "anayasa kaydı esastır, eski ajanın 2026-09-08
+# düzeltmesi geçerlidir. Nöbeti kayda hizala."
+#
+# GEREK-0697 (LFA mekanikleri DONUK'tur: combo, drop oranları, tier eşikleri,
+# quantum, faz süresi, cap, şelale) `kapi_iddiasi_kapisi.py`de geçiyor — ama
+# KODDA değil, o dosyanın DOCSTRING'inde ve üstelik 2026-09-08 düzeltmesinin
+# ÖRNEĞİ olarak: "kendi kendini çürüten kayıt YASAK: GEREK-0697 bugün
+# 'VAR — feedback_lfa_locked doktrini (otomatik kapı YOK)' diyor. Bir 'VAR'ın
+# içinde 'kapı YOK' yazamaz; o kayıt YOK kovasına aittir."
+#
+# Yani anayasadaki "YOK" bu nöbetin avladığı BAYAT alan değil: tarihi olan,
+# bilerek verilmiş bir hüküm. Bu dosyanın kendi sınırı da aynını söyler:
+# "anmak çivilemek değildir". LFA koduna dokunulmadı ve dokunulmayacak.
+#
+# 🔴 KALICI DEĞİL — KENDİ KOŞULUYLA ÖLÜR. Muafiyet yalnız anma NESİRDE kaldığı
+# sürece yaşar. Biri GEREK-0697'yi gerçek bir kapının KODUNA yazdığı gün
+# (yorum/docstring dışında) muafiyet düşer ve nöbet yine kırmızı yanar.
+# Ölçüsü `_kodda_mi()`: Python'da tokenize ile yorum ve docstring atılır,
+# TS/JS/Swift'te // ve /* */ silinir. Mutasyonla kanıtlandı (2026-09-21).
+KAYIT_ESAS = {
+    'GEREK-0697': "LFA donukluğu · anma kapi_iddiasi_kapisi.py DOCSTRING'inde "
+                  "(2026-09-08 düzeltmesinin örneği) · Reader hükmü 2026-09-21",
+}
+
+
+def _kod_metni(p: Path, m: str) -> str:
+    """Dosyanın yorum ve docstring'i ATILMIŞ hâli — 'kodda geçiyor mu' için."""
+    if p.suffix == '.py':
+        try:
+            parcalar = []
+            for tk in tokenize.generate_tokens(io.StringIO(m).readline):
+                if tk.type == tokenize.COMMENT:
+                    continue
+                if tk.type == tokenize.STRING and tk.string[:3] in ('"""', "'''"):
+                    continue
+                parcalar.append(tk.string)
+            return '\n'.join(parcalar)
+        except Exception:
+            return re.sub(r'#.*', '', m)
+    if p.suffix in ('.ts', '.tsx', '.js', '.swift'):
+        m = re.sub(r'/\*.*?\*/', '', m, flags=re.S)
+        return re.sub(r'//.*', '', m)
+    return m
+
+
+def _kodda_mi(gid: str, dosyalar: set) -> bool:
+    """`gid` bu dosyaların KODUNDA (nesir dışında) geçiyor mu."""
+    for kok, globs in KAPI_DESENLERI:
+        if not kok.is_dir():
+            continue
+        for g in globs:
+            for p in kok.glob(g):
+                if p.name not in dosyalar or not p.is_file():
+                    continue
+                try:
+                    m = p.read_text(encoding='utf-8', errors='ignore')
+                except OSError:
+                    continue
+                if gid in _kod_metni(p, m):
+                    return True
+    return False
 
 
 def tara(desenler: list) -> dict:
@@ -121,6 +189,7 @@ def main() -> int:
         return 1
 
     bayat = []
+    esas_gecenler: list = []
     for gid, dosyalar in sorted(kapida.items()):
         k = idx.get(gid)
         if k is None:
@@ -130,6 +199,11 @@ def main() -> int:
             )
             continue
         if str(k.get('mevcutKapi', '')).strip().upper().startswith(KAPISIZ_ONEK):
+            # KAYIT ESASTIR (Reader 2026-09-21) — ama yalnız anma NESİRDE kaldığı
+            # sürece. Kodda geçtiği an muafiyet DÜŞER: kendi koşuluyla ölür.
+            if gid in KAYIT_ESAS and not _kodda_mi(gid, dosyalar):
+                esas_gecenler.append(f'{gid} — {KAYIT_ESAS[gid]}')
+                continue
             bayat.append(
                 f'{gid} KAYIT BAYAT: anayasa `mevcutKapi: "YOK"` diyor ama kapı VAR — '
                 f'{", ".join(sorted(dosyalar)[:3])}\n'
@@ -138,6 +212,12 @@ def main() -> int:
                 '         ZATEN YAPILMIŞ işe gönderir — denetimsizlikten pahalıdır.'
             )
 
+    if esas_gecenler:
+        # 🔴 SESSİZ MUAFİYET YOKTUR: geçen her id, gerekçesiyle HER KOŞUDA basılır.
+        # Görünmeyen bir istisna, bir süre sonra kuralın kendisi sanılır.
+        print(f'ⓘ KAYIT ESAS ({len(esas_gecenler)}) — kayıt bilerek "YOK" diyor, anma nesirde:')
+        for x in esas_gecenler:
+            print(f'   · {x}')
     if bayat:
         print(f'🔴 ANAYASA KAPI KAYDI BAYAT: {len(bayat)}')
         for x in bayat:

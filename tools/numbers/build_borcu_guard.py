@@ -172,6 +172,43 @@ def teslim_edildi(build_no: int) -> bool:
     return False
 
 
+def _iki_sifir_treni_daha_ucmadi(b_no: int) -> str:
+    """2.0 treni HENÜZ ilk build'ini atmadıysa gerekçe döndürür, yoksa ''.
+
+    ═══ NEDEN VAR (Reader hükmü 2026-09-21) ════════════════════════════════
+    Bu kapı 1.3 trenine yazıldı ve kendi metni onu söylüyor: TALEP-52/T16 —
+    "kod inince build ATILIR, BEKLETİLMEZ". 2.0'da iki yerden çelişir:
+      · Çözüm olarak "CURRENT_PROJECT_VERSION'ı 398 yap" der; 2.0 treninin
+        numaraları KORUMA KURALI 3 gereği 2001'den başlar, 39x'lerle
+        çakışmaz. Kapının tarifi kuralı çiğnetir.
+      · 2.0'ın ilk telefon karnesi M1-B5'tir; her commit'i TestFlight'a
+        atmak bugün yanlış iştir.
+
+    🔴 KALICI DEĞİL — KENDİ KOŞULUYLA ÖLÜR. Muafiyet YALNIZ iki şart birden
+    doğruyken yaşar: (a) projenin MARKETING_VERSION'ı 2.0+, (b) ağaçta
+    numarası 2000'den büyük bir `chore(build): TestFlight N` commit'i YOK.
+    İlk 2.0 build'i atıldığı an (b) bozulur ve kapı kendiliğinden geri gelir;
+    o günden sonra borç normal ölçülür.
+    """
+    pbx = KOK / "CryptoHighway.xcodeproj/project.pbxproj"
+    try:
+        surum = re.search(r"MARKETING_VERSION = ([0-9.]+);", pbx.read_text(encoding="utf-8"))
+    except OSError:
+        return ""
+    if not surum:
+        return ""
+    try:
+        buyuk = int(str(surum.group(1)).split(".")[0])
+    except ValueError:
+        return ""
+    if buyuk < 2:
+        return ""
+    if b_no >= 2000:          # 2.0 treni uçmuş: muafiyet ÖLDÜ
+        return ""
+    return (f"2.0 treni (MARKETING_VERSION {surum.group(1)}) henüz ilk build'ini atmadı "
+            f"(son build {b_no} < 2000). İlk 2.0 yüklemesinde bu muafiyet kendiliğinden düşer.")
+
+
 def main() -> int:
     # 🔴 VAKUM — nöbet önce KENDİNİ sınar (MB1/MB2). Kod yolları boşalırsa
     # `git log -- <hiçbir şey>` TÜM ağacı döndürür ya da hiç; iki durumda da
@@ -220,6 +257,16 @@ def main() -> int:
     #   `cihaz-kurulum.txt`. TestFlight borcu RAPORLANIR ama BLOKLAMAZ;
     #   yükleme ayrı bir karardır. Bir kapı, sahibinin YASAKLADIĞI davranışa
     #   zorluyorsa kapı yanlıştır.
+    _muaf = _iki_sifir_treni_daha_ucmadi(b_no)
+    if _muaf and k_tarih > b_tarih:
+        # SESSİZ MUAFİYET YOK — gerekçe her koşuda basılır.
+        print("ⓘ 2.0 TRENİ — telefon borcu HENÜZ doğmadı (Reader hükmü 2026-09-21)")
+        print(f"   {_muaf}")
+        print(f"   · son kod   {k_sha[:8]} {k_tarih[:16]}")
+        print(f"   · son build {b_sha[:8]} {b_tarih[:16]}  (TestFlight {b_no}, 1.3 treni)")
+        print("   2.0'ın ilk telefon karnesi M1-B5. O build atıldığı an kapı geri gelir.")
+        return 0
+
     if k_tarih > b_tarih:
         # 🔴 NUMARA SIRASI KANIT DEĞİLDİR (2026-09-08, ikinci ders).
         #
