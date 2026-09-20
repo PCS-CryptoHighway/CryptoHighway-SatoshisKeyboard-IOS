@@ -26,11 +26,26 @@ merged ağaç bir yasayı çiğniyor ve üç mandalı kırıyor (ayrıntı o com
 mesajında ve `reports/M1-A7-birlestirme-provasi.md`de). `feat/ev-ekrani`
 alınmadı (Reader hükmü).
 
-## ⏸ Push'u bekleten 4 kırmızı (üçü Reader kararı)
-1. `anayasa_kapi_kaydi_guard` — GEREK-0697 **LFA donukluğu** kaydı. Çevirmedim.
-2. `kapi_damgasi_kanitli_guard` — GEREK-1295 güvenlik ayarı (`.claude/settings.json`).
-3. `build_borcu_guard` — 1.3 treninin kuralı; "398 yap" koruma kuralı 3'le çelişir.
-4. `kare_uyumu_guard` — `karne/probe` kareleri M1-B5'te doğar.
+## AÇIK İSTİSNALAR (Reader hükmü 2026-09-21 · kalıcı istisna yok)
 
-`--no-verify` kullanılmadı (Reader kararı 2026-09-20). Kararlar gelince
-nöbet yeşile döner ve push normal yoldan gider.
+Her biri kendi koşuluyla ölür ve gerekçesi HER KOŞUDA ekrana basılır.
+
+| # | Nöbet | Neden | Kendiliğinden kapanma koşulu |
+|---|---|---|---|
+| 1 | `anayasa_kapi_kaydi_guard` · GEREK-0697 | Anayasa kaydı esastır; anma `kapi_iddiasi_kapisi.py`nin DOCSTRING'inde, 2026-09-08 düzeltmesinin örneği olarak | GEREK-0697 bir kapının **KODUNA** yazıldığı an düşer (`_kodda_mi()`; yorum/docstring sayılmaz). Mutasyonla kanıtlı. |
+| 2 | `build_borcu_guard` | 1.3 treninin kuralı; "398 yap" koruma kuralı 3'ü çiğnetir. 2.0'ın ilk telefon karnesi M1-B5 | Ağaçta `TestFlight N` (N ≥ 2000) commit'i doğduğu an düşer — ilk 2.0 yüklemesi kapıyı geri getirir |
+| 3 | `kare_uyumu_guard` | `karne/` versiyonlanmaz; kareler `-uiProbe` koşusuyla doğar, taze klon tanımı gereği kırmızı | Kareler doğarsa dal hiç çalışmaz; doğmazsa **2026-10-05**'te kırmızı yanar (14 gün, koda yazılı) |
+| 4 | `lfa_only_launch_kapisi` (Server) · yalnız Y2 | Üretim operasyon kapısı; canlı sunucu okuması koruma kuralı 1'e aykırı. Y1 (kod) her koşuda koşar | `--prod`/`--kanit` ile çağrılınca ya da `SK_YAYIN_HAZIRLIGI=1` ortamında düşer. Mutasyonla kanıtlı. |
+
+**Mandal hareketleri (gerekçeleri commit'lerde):** vakum tabanı 6 → 5 (`bef8b268`) → 6 (`b91bedf3`); android park `rn_src_dosya` 719 → 716 (`d6d970d9`).
+
+## ⏸ Push'u bekleten tek kırmızı
+
+`kapi_damgasi_kanitli_guard` — GEREK-1295'in kanıtı `.claude/settings.json`;
+dosya henüz yok. İçeriği önerildi (yalnız kısıtlayan 20 kural, sıfır yeni
+izin: `--no-verify`, force push, `eski`ye push, `secrets/` ve `.env` okuma,
+`tools/prod-yaz` çalıştırma, ssh/scp/pm2, üretim adresine curl/psql).
+**Reader onayı bekleniyor; onaylanınca dosya kurulur, nöbet yeşile döner ve
+push normal yoldan gider.** `--no-verify` kullanılmadı.
+
+## Nöbet: 334 nöbet · 1 kırmızı (73 → 22 → 7 → 4 → 1)
