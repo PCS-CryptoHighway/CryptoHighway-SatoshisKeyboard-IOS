@@ -4,7 +4,7 @@ import io
 import os
 import re
 
-IOS = "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway"
+IOS = str(Path.home() / "Documents/CryptoHighwayIOS/CryptoHighway")
 def camel(ad):
     p = re.split(r"[-_ ]", ad)
     return p[0] + "".join(x[:1].upper() + x[1:] for x in p[1:])

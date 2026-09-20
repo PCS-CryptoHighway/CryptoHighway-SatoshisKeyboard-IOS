@@ -6,7 +6,7 @@ import os
 import re
 from collections import defaultdict
 
-IOS = "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway"
+IOS = str(Path.home() / "Documents/CryptoHighwayIOS/CryptoHighway")
 COLOR = IOS + "/Extensions&Enums/Color.swift"
 HEX = re.compile(r'Color\(hex:\s*"#?([0-9A-Fa-f]{6})"\)')
 SIS = re.compile(r'(?<![A-Za-z0-9_.])\.(green|red)\b(?!\w)')  # SwiftUI sistem rengi

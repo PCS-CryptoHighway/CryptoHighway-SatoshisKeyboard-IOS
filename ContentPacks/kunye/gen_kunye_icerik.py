@@ -23,7 +23,7 @@ import re
 import sys
 
 IOS = pathlib.Path(__file__).resolve().parents[2]
-SRV = pathlib.Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0")
+SRV = pathlib.Path.home() / "Documents/CryptoH1/CryptoHighwayServer"
 CIKTI = pathlib.Path(__file__).resolve().parent / "kunye-icerik.json"
 
 

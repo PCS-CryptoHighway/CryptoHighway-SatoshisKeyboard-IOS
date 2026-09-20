@@ -46,8 +46,8 @@ TARIH = "2026-09-10"
 # worktree'sinde VAR (commit 48b44e5); ana kopyada `src/content/` yok. Sıra
 # bu yüzden worktree önce. Hiçbirinde yoksa üreteç DURUR, uydurmaz.
 KAYNAK_ADAYLARI = [
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"),
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
 ]
 GORELI = "src/content/kul-rafi/kul-rafi.icerik.ts"
 

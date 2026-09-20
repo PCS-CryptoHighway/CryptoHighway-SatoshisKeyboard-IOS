@@ -19,8 +19,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-IOS = Path("/Users/ustareader/Documents/CryptoHighwayIOS")
-KOPYA = Path("/Users/ustareader/Documents/koken-mutasyon-kopya")
+IOS = Path.home() / "Documents/CryptoHighwayIOS"
+KOPYA = Path.home() / "Documents/koken-mutasyon-kopya"
 LOG = IOS / "reports/koken-kapisi-mutasyon-2026-09-10.txt"
 
 DOSYALAR = [

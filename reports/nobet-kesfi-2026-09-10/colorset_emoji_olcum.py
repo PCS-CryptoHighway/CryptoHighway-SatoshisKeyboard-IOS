@@ -4,7 +4,7 @@ import io
 import os
 import re
 
-IOS = "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway"
+IOS = str(Path.home() / "Documents/CryptoHighwayIOS/CryptoHighway")
 # colorset'ler
 colorsets = []
 for kok, ds, fs in os.walk(IOS):

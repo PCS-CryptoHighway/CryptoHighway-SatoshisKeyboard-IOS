@@ -3,7 +3,7 @@ import io
 import os
 import re
 
-IOS = "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway"
+IOS = str(Path.home() / "Documents/CryptoHighwayIOS/CryptoHighway")
 EMOJI = re.compile("[\U0001F300-\U0001FAFF☀-➿⭐⬆↔-↪⏩-⏺]")
 UI = ["View/Main/Game/LFAPlayView.swift", "Components/Tutorial/CoachmarkEngine.swift",
       "Components/Settings/GraphicsSettingsView.swift", "View/Main/Profile/ProfileSubViews/ItemStageView.swift",

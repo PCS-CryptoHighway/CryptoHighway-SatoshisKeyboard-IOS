@@ -4,7 +4,7 @@ import io
 import os
 import re
 
-IOS = "/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/"
+IOS = str(Path.home() / "Documents/CryptoHighwayIOS/CryptoHighway/")
 COLOR = IOS + "Extensions&Enums/Color.swift"
 cs = io.open(COLOR, encoding="utf-8").read()
 tokenlar = re.findall(r'static let (\w+)\s*=\s*Color\(hex: "([0-9A-Fa-f]{6})"\)', cs)
