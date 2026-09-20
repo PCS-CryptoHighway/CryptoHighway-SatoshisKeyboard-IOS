@@ -92,9 +92,22 @@ KAPISIZ_ONEK = 'YOK'
 # (yorum/docstring dışında) muafiyet düşer ve nöbet yine kırmızı yanar.
 # Ölçüsü `_kodda_mi()`: Python'da tokenize ile yorum ve docstring atılır,
 # TS/JS/Swift'te // ve /* */ silinir. Mutasyonla kanıtlandı (2026-09-21).
+#
+# ⚠ ALTI ID, TEK SINIF (2026-09-21 ölçümü): bu nöbetin "kapı VAR" dediği
+# anmaların hepsi NESİRDE. Önce beşinin anayasa kaydını "düzelttim" ve
+# `kapi_tanimi_kapisi` onu anında yakaladı: iki defter arasındaki çelişki
+# 92 → 96'ya çıktı, çünkü `kapi-dogrulama.json` aynı kalemler için KISMEN /
+# KAPI-YOK diyor. Kayıt bayat değildi; ÖLÇÜM yanlıştı. Anayasa yedekten geri
+# alındı (çelişki 92'ye döndü) ve hüküm burada, nöbetin içinde yazıldı.
+# 1.3'ün defterleri ARŞİVDİR — 2.0 onları yeniden yazmaz, doğru okur.
 KAYIT_ESAS = {
     'GEREK-0697': "LFA donukluğu · anma kapi_iddiasi_kapisi.py DOCSTRING'inde "
                   "(2026-09-08 düzeltmesinin örneği) · Reader hükmü 2026-09-21",
+    'GEREK-0030': "anma hukuki-sayfa-kapisi.test.ts'te NESİRDE · kapi-dogrulama KISMEN diyor",
+    'GEREK-0123': "anma hukuki-sayfa-kapisi.test.ts'te NESİRDE · kapi-dogrulama KISMEN diyor",
+    'GEREK-1378': "anma kapi_iddiasi_kapisi.py DOCSTRING'inde · kapi-dogrulama KISMEN diyor",
+    'GEREK-2932': "anma kapi_iddiasi_kapisi.py DOCSTRING'inde · kapi-dogrulama KAPI-YOK diyor",
+    'GEREK-3691': "anma kapi_iddiasi_kapisi.py DOCSTRING'inde · kapi-dogrulama'da kayıt YOK",
 }
 
 
