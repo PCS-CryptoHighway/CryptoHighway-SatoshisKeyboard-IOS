@@ -1,39 +1,36 @@
 # DURUM — IOS (2.0 hattı)
 
-> Bu dosya **imleçtir**, tarihçe değildir. Her alt adım burayı günceller.
-> 1.3'ün tarihçesi `Arsiv/DURUM-1.3.md`de duruyor.
+> İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
-## 2026-09-20 · M1-A4
+## 2026-09-21 · M1-A kapanışı
 
-**Yapıldı**
-- `sk` dalı `inis/gorsel-1`den doğdu (f839d1f1). Commit `8912dc6e`.
-- Sürüm 1.3/397 → **2.0/2001**. Bundle ID değişmedi.
-- API tabanı derleme ayarından. **Ölçüm:** derlenmiş Debug bundle'ında
-  `api.cryptohighway.app` **0 isabet**, `localhost:3000` `CryptoHighway.debug.dylib`
-  içinde. ATS'e `NSAllowsLocalNetworking` (yerel sunucu; internete düz metin kapalı).
-- Planın istediği cherry-pick `c0a88402` **yapılmadı, gerekmedi**: içeriği tabanda
-  zaten var (7e586fd2). Kanıt: `tek_atis_devam_guard` → 4 continuation, hepsi
-  sarmalı, çıplak resume 0.
-- Derleme: `** BUILD SUCCEEDED **` (Xcode 27, generic iOS Simulator, Debug).
-- Kancalar kuruldu. `pre-push` çalışıyor ve kırmızıda push'u **reddediyor**
-  (sınandı).
+**Dal:** `sk` @ `0a196425` — **uzakta değil** (aşağıya bak).
+**Derleme:** `** BUILD SUCCEEDED **` (Xcode 27, generic iOS Simulator, Debug).
+**Nöbet:** 334 nöbet · **4 kırmızı** (73 → 22 → 7 → 4).
+Sınıflama ve gerekçeler: `reports/M1-A-nobet-siniflamasi.md`.
 
-**Nöbet durumu:** 334 nöbet · kırmızı **73 → 22**.
-Düşüş içerik düzeltmesinden değil, **körlüğün kaldırılmasından** geldi: 26 nöbet
-sunucu deposuna eski ajanın ev diziniyle mutlak yolla bakıyordu (PermissionError),
-7'si yalnız `kusak-0` worktree'sini aday sayıyordu. Yollar `Path.home()` ile
-portatif yapıldı, adlar `tools/ortak/sunucu_koprusu.sh` ile symlink olarak kuruldu.
+**Yapılanlar (M1-A4):** sürüm 2.0/2001, bundle ID değişmedi; API tabanı
+`SK_API_BASE`ten (üretim adresi Debug ikilisinde yok — ölçüldü); ATS'e
+`NSAllowsLocalNetworking`; kancalar kurulu; cherry-pick `c0a88402` gereksiz
+çıktı (içerik tabanda, `tek_atis_devam_guard` yeşil).
 
-**Kalan 22 kırmızının hepsi "ÖLÇÜLEMEDİ"** — içerik ihlali değil. Eksik defterler:
-`~/.claude/plans/piksel/{yuzeyler,talepler,kapi-dogrulama,anayasa,anayasa-ek,gerek-ham}.json`,
-`autenticity-envanter-2026-08-16.json`, `(ARSIV-)continue-nifty-pnueli.md`,
-`karne/probe` kareleri (repo içi, M1-B'de üretilecek),
-`tools/numbers/teslim-log` telefona kurulum defteri.
-Kopyalama betiği: `M0/defter-kopyala.sh` (Reader `sudo` ile koşar).
+**Körlük temizliği:** nöbet filosu eski ajanın ev dizinine mutlak yolla
+bakıyordu. 27 + 11 dosyada yollar `Path.home()` ile portatif yapıldı,
+worktree-tek adaylar depo köküne genelleştirildi, beklenen adlar
+`tools/ortak/sunucu_koprusu.sh` ile symlink olarak kuruluyor (Server, IOS ve
+RN; RN **kilitli referansa** bağlanır, 2.0 çatalına değil).
 
-## ⏸ Sırada
-- Defterler inince `bash tools/nobetler.sh` yeniden; **yeşille normal push**
-  (`--no-verify` yok — Reader kararı 2026-09-20).
-- Kalan kırmızılar "gerçek ihlal" / "2.0'da geçersiz" diye ayrılır; geçersizler
-  nöbetin kendi istisna mekanizmasıyla, **gerekçesi yazılarak** kapatılır.
-- `sk` dalı **uzakta yok**: push nöbet yeşilini bekliyor.
+**M1-A7 birleştirmesi:** `feat/gorsel-deneyim` çözüldü, derleniyor ve
+**`birlesme/gorsel-deneyim`** dalında duruyor — `sk`ye alınmadı, çünkü
+merged ağaç bir yasayı çiğniyor ve üç mandalı kırıyor (ayrıntı o commit'in
+mesajında ve `reports/M1-A7-birlestirme-provasi.md`de). `feat/ev-ekrani`
+alınmadı (Reader hükmü).
+
+## ⏸ Push'u bekleten 4 kırmızı (üçü Reader kararı)
+1. `anayasa_kapi_kaydi_guard` — GEREK-0697 **LFA donukluğu** kaydı. Çevirmedim.
+2. `kapi_damgasi_kanitli_guard` — GEREK-1295 güvenlik ayarı (`.claude/settings.json`).
+3. `build_borcu_guard` — 1.3 treninin kuralı; "398 yap" koruma kuralı 3'le çelişir.
+4. `kare_uyumu_guard` — `karne/probe` kareleri M1-B5'te doğar.
+
+`--no-verify` kullanılmadı (Reader kararı 2026-09-20). Kararlar gelince
+nöbet yeşile döner ve push normal yoldan gider.
