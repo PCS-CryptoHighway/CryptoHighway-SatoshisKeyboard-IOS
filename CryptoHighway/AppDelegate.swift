@@ -98,6 +98,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
 
         application.registerForRemoteNotifications()
 
+        // K47 — ISLAND NİŞANI: ustanın gözü Dynamic Island'a dikilir
+        // (durum-nişanı; canlı takip değil — K40 sınırı). MainActor'a
+        // sıçrama: delegate main thread'de ama izolasyonsuz bağlamda.
+        Task { @MainActor in
+            ReaderNisanYonetici.shared.basla()
+        }
+
         return true
     }
 

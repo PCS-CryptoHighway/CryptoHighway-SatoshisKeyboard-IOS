@@ -250,19 +250,26 @@ def main() -> int:
                     f"optimizasyonsuz çıkar. Kabul edilen: {sorted(OPTIMIZE_SEVIYELER)}."
                 )
 
-    # ── 3. KÖPRÜ: okuduğumuz plist gerçekten uygulamaya giren plist mi?
+    # ── 3. KÖPRÜ: okuduğumuz plist gerçekten UYGULAMAYA giren plist mi?
+    # K47'den beri projede ikinci hedef var (ReaderNisani widget
+    # extension'ı — kendi Info.plist'i meşru). Bu nöbet 120fps kilidini
+    # ANA OYUNUN plist'inde ölçer; ölçülen dosyaya işaret eden EN AZ BİR
+    # INFOPLIST_FILE satırı aranır, extension satırları ihlal değildir.
     plist_yollari = sorted(set(re.findall(r"(?m)^[ \t]*INFOPLIST_FILE = ([^;\n]+);", pbx)))
     if not plist_yollari:
         ihlaller.append(
             "pbxproj'de `INFOPLIST_FILE` YOK — okunan Info.plist uygulamaya "
             "girmiyor olabilir; anahtarın VAR OLMASI anlamlı olması demek değildir."
         )
-    for y in plist_yollari:
-        coz = (IOS_KOK / y.strip().strip('"')).resolve()
-        if coz != PLIST.resolve():
+    else:
+        cozulenler = [
+            (IOS_KOK / y.strip().strip('"')).resolve() for y in plist_yollari
+        ]
+        if PLIST.resolve() not in cozulenler:
             ihlaller.append(
-                f"`INFOPLIST_FILE = {y}` ölçtüğümüz {PLIST.name} dosyasına DEĞİL "
-                f"{coz} dosyasına işaret ediyor — bu nöbet ölü bir dosyayı ölçüyor."
+                f"Hiçbir `INFOPLIST_FILE` ölçtüğümüz {PLIST.name} dosyasına "
+                f"işaret etmiyor (bulunanlar: {plist_yollari}) — bu nöbet "
+                "ölü bir dosyayı ölçüyor."
             )
 
     # ── HÜKÜM

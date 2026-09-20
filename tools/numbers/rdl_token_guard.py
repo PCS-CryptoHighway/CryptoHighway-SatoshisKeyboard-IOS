@@ -124,6 +124,12 @@ IKINCI_DERECE = (
     "CryptoHighway/Model/ItemTier.swift",
     "CryptoHighway/Components/LFAGame/DoctrineAtmosphere.swift",
     "CryptoHighway/NewComponents/Common/StarfieldBackdrop.swift",
+    # K66 tescili: WorldConfig (doktrin → oda paleti tablosu) + mühürlü-ölü
+    # fillGradient bloğu (LFAPlayView; kullanıcı-direktifli mühür, çağrısız).
+    # Oda paletleri DoctrineAtmosphere'in İKİZİ DEĞİL — LFA odası bilerek
+    # daha zengin; tekleştirme görseli bozardı, tescil doğru ev.
+    "CryptoHighway/Components/LFAGame/FocusChamberEnvironment.swift",
+    "CryptoHighway/View/Main/Game/LFAPlayView.swift",
 )
 
 # Tek biçim ölçüldü: `Color(hex :` · `Color.init(hex:` · `Color( hex:` → 0 isabet.

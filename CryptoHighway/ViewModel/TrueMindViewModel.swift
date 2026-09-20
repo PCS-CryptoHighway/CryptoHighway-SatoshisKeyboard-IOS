@@ -109,6 +109,29 @@ final class TrueMindViewModel: ObservableObject {
                 // hata mesajı basmak, olmayan bir sistemi varmış gibi gösterir.
                 if case .failure = completion { self?.home = nil }
             } receiveValue: { [weak self] response in
+                // K32 · RITUAL — zincir UZADIYSA usta nadir onayını verir
+                // (tek-atış .readerNod; ReaderPresence dinler). Kıyas eski
+                // home ile: günde bir kez doğal olarak ateşler, spam yok.
+                if let eski = self?.home?.state.streakDays,
+                   response.data.state.streakDays > eski {
+                    NotificationCenter.default.post(
+                        name: .readerNod, object: nil)
+                }
+                // K36 · THE GATE — "bedel" sinyali: günün planı karşılanmadıysa
+                // dünya SOLUK kalır; karşılandığı an RENKLENİR. MainTabView
+                // VM observe EDEMEZ (build 214 mührü) → event köprüsü: durum
+                // yalnız DEĞİŞTİĞİNDE post edilir (kök re-render'ı fetch
+                // frekansına değil, gerçek geçişe bağlı).
+                let yeniAcik = !(response.data.available)
+                    || response.data.today.planMet
+                let eskiAcik = self.map {
+                    $0.home == nil || !($0.home!.available)
+                        || $0.home!.today.planMet
+                } ?? true
+                if yeniAcik != eskiAcik {
+                    NotificationCenter.default.post(
+                        name: .gateChanged, object: yeniAcik)
+                }
                 self?.home = response.data
                 // 🥇 Tören köprüsü — TME oturuş sonunda konuşabilsin diye.
                 // Düz değer yazımı; hiçbir yeni gözlem doğurmaz.
