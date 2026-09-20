@@ -1,4 +1,4 @@
-5
+6
 # ═══════════════════════════════════════════════════════════════════════════
 # NÖBET VAKUM TABANI — boş ağaçta "temiz" diyen nöbet sayısı (indeks:16.4)
 #
@@ -60,3 +60,16 @@
 #   mutlak ev yolu portatif yapıldı, ba313a21). Çöken nöbet 'kör' sayılmaz;
 #   ölçmeye başlayınca sayı düştü. Mandal yalnız düşer — buradan geri
 #   çıkmak için aynı commit'te gerekçe yazılması gerekir.
+# ── 2026-09-21 · MANDAL 5 → 6 · YÜKSELİŞ, GEREKÇESİYLE ────────────────────
+#   Mandal yalnız düşer; yükselmesi aynı commit'te gerekçe ister. Gerekçe:
+#   `anayasa_kapi_kaydi_guard` boş ağaçta artık 'temiz' diyor. Sebep bir
+#   gevşetme değil, bir MASKENİN KALKMASI: o nöbet bugüne kadar boş ağaçta da
+#   kırmızı yanıyordu, çünkü GEREK-0697 kaydı bayat sayılıyordu — yani
+#   kırmızılığı ağacı ÖLÇMEKTEN değil, dışarıdaki bir kayıttan geliyordu.
+#   Reader hükmüyle (2026-09-21) o kayıt esas sayılınca artefakt kalktı ve
+#   nöbetin YAPISAL körlüğü göründü: konusu ağacın dışında yaşıyor
+#   (~/.claude/plans/piksel/anayasa.json + sunucu deposu).
+#   Aynı commit'te kısmi onarım yapıldı: ölçülen ağaçta (iOS) hiç kapı
+#   dosyası yoksa nöbet artık 'VAKUM' deyip 1 döner. Vakum sınavının kendi
+#   kurduğu ağaç tools/'u kopyaladığı için bu onarım o sınavda görünmez;
+#   tam onarım, nöbetin hükmünü iOS ağacına bağlamakla olur (M1-B).

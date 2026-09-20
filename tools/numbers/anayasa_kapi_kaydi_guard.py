@@ -179,6 +179,17 @@ def main() -> int:
     if len(idx) < 3000:
         print(f'🔴 VAKUM: anayasada yalnız {len(idx)} kural okundu (≥3000 beklenir).')
         return 1
+    # 🔴 VAKUM — ÖLÇÜLEN AĞAÇ BOŞSA BU NÖBET ÖLÇMÜYOR (2026-09-21).
+    # Kapı dosyaları İKİ depodan toplanıyor (IOS + SUNUCU). Boş bir iOS
+    # ağacında sunucu tarafı tek başına eşiği doldurduğu için nöbet "temiz"
+    # diyebiliyordu: vakum sınavında KÖR göründü. Bir nöbet, hakkında hüküm
+    # verdiği ağaç yokken yeşil yanamaz ([[feedback-vakum-basari]]).
+    _ios_kapi = tara([(IOS, KAPI_DESENLERI[0][1])])
+    if not _ios_kapi:
+        print('🔴 VAKUM: ölçülen ağaçta (iOS) tek bir kapı dosyası bile GEREK anmıyor — '
+              'bu nöbet ÖLÇMÜYOR. Sunucu tarafı tek başına hüküm veremez.')
+        return 1
+
     kapida = tara(KAPI_DESENLERI)
     if len(kapida) < 20:
         print(f'🔴 VAKUM: kapı dosyalarında yalnız {len(kapida)} GEREK anıldı '
