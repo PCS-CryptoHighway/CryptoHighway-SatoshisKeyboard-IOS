@@ -1,77 +1,58 @@
-# CLAUDE.md — CryptoHighwayIOS proje katmanı (CANLI iOS hattı)
+# CryptoHighway - Satoshi's Keyboard · **IOS** (2.0 hattı)
 
-> ## 🔴 OTURUMA BAŞLARKEN — SIRAYLA, İŞE BAŞLAMADAN ÖNCE
-> 1. **`DURUM.md`** — nerede kaldık, sıradaki adım ne (imleç `~/.claude/plans/PLAN.md`nin aynasıdır)
-> 2. **`THE_NEW_READER.md`** — bu ustayla nasıl çalışılır, kararların içyüzü
-> 3. **`HUKUM-DEFTERI.md`** — YASAKLAR ve DOKUNULMAZLAR; yeni tura girmeden okunur
->
-> Üçü okunmadan iş başlamaz. Sohbet RAM'dir ve silinir; bu dosyalar diskte kalır.
-> Motor 2026-09-03'te kuruldu (Reader hükmü: *"tabiki burası"* — canlı iOS'un
-> motorunu `kusak-0` sunucu oturumu kurar ve taşır).
+Bu repo `PCS-CryptoHighway/CryptoHighwayIOS`un tam kopyasıdır (geçmişiyle).
+1.3'ü çıkaran eski repo `eski` remote'unda durur ve **yazılmaz**.
 
----
-
-## Bu proje ne
-
-CryptoHighway'in **oyunun kendisi** — iOS istemcisi (SwiftUI, 560 dosya, ~299 view).
-Kripto-ticaret TEMALI arcade: canlı BTC/ETH/SOL fiyatı akar, her işlem **%100 simülasyon**,
-para **sanal**. Kalbi **LFA** (Laser Focus Again): odak ve sabır oyunu. Tez:
-**LFA(ItemTerminal(CryptoMarket))** — odak kazanılır, ekonomide test edilir, bedeli
-hissedilir. *"It is going to hurt more."* Bu depo oyuncunun gördüğü, dokunduğu her pikseli
-taşır; sunucu (`CryptoH1/CryptoHighwayServer`) ekonomiyi ve kimliği.
-
-## Üç worktree, tek depo
-
-| Klasör | Dal | Kim | Motor |
-|---|---|---|---|
-| **`CryptoHighwayIOS`** (burası) | `feat/simulated-framing-compliance` | canlı hat — `kusak-0` sunucu oturumu | bu dosyalar |
-| `CryptoHighwayIOS-gorsel` | `feat/gorsel-deneyim` | görsel stüdyo (Yönetmen: Reader) | kendi motoru VAR |
-| `CryptoHighwayIOS-anatomi` | `feat/ev-ekrani` | anatomi ajanı | motor YOK (F0.8'in ikinci yarısı) |
-
-Üçü `e35f1711` (build 272) tabanından çatallandı; ayrışma **dal** başına ölçülür.
-Başka worktree'nin dosyasına yazılmaz; canlıya iniş F7.18 / F24.11 kararıdır.
-
-## Kuzey yıldızı — MONEY IN (sıralama ölçütü, hedef değil)
-
-`Gelir = Kurulum × Aktivasyon% × Ödeyen% × ARPPU × Tekrar` — ilk terim ≈ 0; onu açan
-tek kapı App Store incelemesi (**build 272 IN_REVIEW'da KALIR** — Reader mührü).
-Asıl amaç **Gerçek Zihin Eğitimi**: önce odak/sabır/mücadele, sonra ticaret.
-Ağırlık merdiveni: 1 sessiz kayıp > 2 iddia doğruluğu > 3 paraya yakınlık > 4 bağ > 5 alet > 6 cila.
-
-## Güvenlik çiti — bu depoda dokunulmayanlar
-
-- **LFA mekaniği DONUK** (combo/drop/tier/sıralama/quantum/pasif). Tap zone'a **yeni gesture ASLA** — iki revert geçmişi.
-- **`LFACard` toplam-pop KORUNUR** (Reader kararı; denetim "bug" derse REJECTED-by-design).
-- **`MainTabView` köküne senkron reaktif kaynak YOK**; `overlayPreferenceValue`+`Anchor` kökte YASAK (cihaz donması kök nedeni).
-- **Tören üç yasası:** `omegatsuResult` gating · `repeatForever` ⇒ `onDisappear` · ekran başına tek `.ceremony`.
-- **Para etiği:** P1X satılmaz · loot box yok · Forge %100 · sahte kıtlık yok · skor satın alınamaz.
-- **Her metin EN+TR lock-step**, `nokta.anahtar`; [K] adlar çevrilmez (`Streak · LFA · Gold · P1X · Forge …`).
-- **`main`e push YOK · force-push YOK.** Dal: `feat/simulated-framing-compliance`.
-- **Submission YOK:** `scripts/testflight.sh` **düz build**; inceleme kuyruğuna dokunulmaz.
-- Build **daima Mac'te**; cihaza `bash scripts/device-deploy.sh` (iPhone Air, uyanık + kilit açık).
-
-## Bitiş tanımı (her kalem)
-
-kod + nöbet (`bash tools/nobetler.sh` kırmızı yok · `strings_doctor --strict` 0) +
-`BUILD SUCCEEDED` + **cihaz karesi** (`karne/…png`) + *"telefona attım, bak"* ⏸ →
-Reader **"ilerle"** → TestFlight düz build → `00-INDEKS.md` satırı (durum + kanıt) →
-`DURUM.md` imleç aynı turda → commit + push (`rev-list --count` ile ÖLÇ — bu depo
-feature dalında; `push origin main` sessiz no-op'tur).
-
-## Roller
-
-| Kim | Ne yapar |
+| | |
 |---|---|
-| **The Reader** | Ürün kararları · Apple hesabı · "ilerle" kapısı · veto |
-| **Claude** | Ölçüm · kod · nöbet · mutasyon · kare · SKILL/ÖLÇÜM yetkisindeki kararlar |
+| Çalışma dalı | `sk` (tabanı `inis/gorsel-1`) |
+| Sürüm | MARKETING_VERSION **2.0** · CURRENT_PROJECT_VERSION **2001** |
+| Bundle ID | `com.pcs.cryptohighway` (değişmez) |
+| API tabanı | `SK_API_BASE` derleme ayarı → Info.plist `SKAPIBase` → `APIConfig.baseURL`. Debug'da üretim adresi **derlenmez**. |
+| Xcode | Her `xcodebuild`/`xcrun` **`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`** ile koşar; `xcode-select` sistem genelinde değiştirilmez. |
+| Kancalar | `bash tools/hooks/install.sh` — `pre-push` nöbetleri koşar. |
+| Nöbetler | `bash tools/nobetler.sh` (334 nöbet). Sunucu deposunu bulmak için önce `bash tools/ortak/sunucu_koprusu.sh`. |
 
-Yetki testi (Reader'a giden 4. yol yok): Apple eli mi → READER-EL · ekonomi/prod → ÖLÇÜM ·
-copy/ton/eşik/kadraj → SKILL (veto Reader'ın).
+**Eski 1.3 defterleri** `Arsiv/` altındadır (`CLAUDE-1.3.md`, `DURUM-1.3.md`);
+hiçbiri silinmedi.
 
-## ÖNCE DEFTER, SONRA EKRAN
+## Protokol — her oturum buradan başlar
 
-Her önemli anlayış/karar/cevap **önce dosyaya tam** (anlayış → THE_NEW_READER · hüküm →
-HUKUM-DEFTERI · durum → DURUM · cevap → CEVAPLAR), ekrana özet.
+1. **İlk iş:** bu dosyayı ve yanındaki `DURUM.md`yi oku. Ana koşu defteri
+   `~/.claude/plans/humming-yawning-moon.md` §0'dadır (0.5 yürütme listesi,
+   0.6 DURUM imleci); ilk `[ ]` madde alınır, öncesi yeniden yapılmaz.
+2. **Arşiv bütünüyle açılmaz.** `humming-yawning-moon-arsiv.md` yalnız o
+   maddenin gerektirdiği başlık kadar okunur (grep).
+3. **Kesinti kuralı:** her alt adım commit + DURUM satırıyla kapanır. İmleç
+   güncel değilse adım bitmiş sayılmaz. Yeni oturum `git status` + DURUM ile
+   kaldığı yerden devam eder.
+4. **(Reader) maddeleri** kullanıcınındır: iste, beklerken bağımsız maddeye geç.
+5. **Kilitli klasörlere yazılmaz:** `~/Desktop/sk-prototype`, `~/Desktop/ch-repos/*`.
+   Salt okunur referanstır.
+6. **Kimlik girilmez.** PAT, şifre, anahtar değeri istenmez ve yazılmaz.
+   Commit kimliği nötr: `sk-proto <sk-proto@users.noreply.github.com>`,
+   mesajlar İngilizce, sonunda `Co-Authored-By: Claude …`. Commit öncesi
+   **kişisel ad taraması** yapılır (kullanıcının ad ve soyad sözcükleri,
+   büyük/küçük harf duyarsız); isabet varsa commit atılmaz. Adlar buraya
+   yazılmaz — kuralın kendisi taramayı kırmızıya düşürmesin.
+7. **Öneri ≠ KARAR.** Reader "ilerle" demeden o parçanın ürün kodu yazılmaz.
 
-*Kullanıcı kimliği, iletişim sözleşmesi ve MONEY-IN protokolü `~/.claude/CLAUDE.md`'de
-(global) — otomatik yüklenir. Bu dosya yalnız PROJE katmanıdır.*
+## Değişmez kurallar
+
+- **Eksiltme yasak.** Resmi CH'de ve local SK'da olan her şey 2.0'da vardır;
+  rayda olmayan çekmecededir. Hiçbir ekran, kart, tören silinmez.
+- **Her şey gerçek.** Sahte oyuncu, uydurma sayı, kayıt oynatma yok. Fiyat
+  yalnız canlı; bağlantı yoksa **OFFLINE** dürüstçe gösterilir.
+- **Koruma kuralı.** App Store'daki 1.3'ün çıktığı **eski repolar ve üretim
+  sunucusu/veritabanı inşaat boyunca yazılmaz.** Bu repo onların kopyasıdır;
+  `eski` remote'unun push URL'si `no_push`tur ve öyle kalır. Telefonda test =
+  TestFlight, aynı kanal, 2.0 treni, build numaraları **2001'den** başlar.
+  Üretime yalnız M9'da, kapalı doğan `SK_*` bayraklarıyla.
+- **Ölçülemeyen şey "ölçülemedi" yazılır.** "İhlal yok" ile "bakamadım" aynı
+  şekle sahip olamaz. Yeşil geçmeyen nöbet, veri eksikse de yeşil sayılmaz.
+- **"Ucuz durmayacak."** 120 Hz kapısı (min fps ≥ 110, hitch ≤ 5 ms/s).
+
+## Dil ve rapor
+
+Türkçe, teknik terimler İngilizce. Rapor kısa: ne yapıldı, kanıt, sıradaki
+madde. Geçiştirme yok.

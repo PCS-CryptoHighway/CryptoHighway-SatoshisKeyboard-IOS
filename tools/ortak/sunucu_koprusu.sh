@@ -29,6 +29,11 @@ IOS_KOK="$(cd "$(dirname "$0")/../.." && pwd -P)"
 KOK="$(dirname "$IOS_KOK")"
 SUNUCU="$KOK/Server"
 
+if [ ! -d "$IOS_KOK/.git" ]; then
+  echo "🔴 DURDU: $IOS_KOK bir git deposu değil."
+  exit 1
+fi
+
 if [ ! -d "$SUNUCU/.git" ]; then
   echo "🔴 DURDU: $SUNUCU bir git deposu değil — köprü kurulacak bir sunucu yok."
   exit 1
@@ -56,6 +61,9 @@ HATA=0
 bagla "$KOK/CryptoHighwayServer"                 "Server"     || HATA=1
 bagla "$KOK/CryptoH1/CryptoHighwayServer"        "../Server"  || HATA=1
 bagla "$HOME/Documents/CryptoH1/CryptoHighwayServer" "$SUNUCU" || HATA=1
+# Sunucunun nöbetleri de iOS deposunu ESKİ ADIYLA arıyor (aynı hastalık, ters yön).
+bagla "$KOK/CryptoHighwayIOS"              "IOS"        || HATA=1
+bagla "$HOME/Documents/CryptoHighwayIOS"   "$IOS_KOK"   || HATA=1
 
 [ "$HATA" -eq 0 ] && echo "   Nöbetler sunucuyu üç adın hepsinden bulur."
 exit "$HATA"
