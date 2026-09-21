@@ -49,8 +49,22 @@ Kırmızıların **hepsi bizimdi**: değişiklik `git stash`lenip ölçüldü, 1
 rengi; (3) sekiz tema fontu pakette yok (boyut + telif kararı); (4) canlı
 tema değişimi Ayarlar anahtarıyla tamamlanır (M1-B4).
 
-**Sıradaki:** ham renk süpürmesi (rdl_token_guard LITERAL 98 → hedef aşağı),
-sonra Server hazırlığı (`/sk/bootstrap`, `/sk/time`, `SK_*` seed, `tests/sk`).
+**Ham renk süpürmesi YAPILMADI — sebebi ölçüldü, rapor:
+`reports/M1-B1-ham-renk-sinifla.md`.** Planın "149 ham nokta"sı
+2026-05-10'un donmuş fotoğrafı; bugünün tablosu **98 literal / 36 dosya**.
+Ve süpürme mekanik değil: **98'in 97'sinin kanonda aynı değerde karşılığı
+YOK** (tek isabet `LFAPlayView:2214` FFFFFF, o da combo merdiveninin
+basamağı). Yani ortada kopya değil **adı olmayan 97 renk** var; token'a
+taşımak isim koymaktır — kit sözlüğü, yani M1-B2/B3 ve Perşembe'nin işi.
+Zorlanınsa iki kötü sonuçtan biri çıkardı: renkleri mevcut rollere
+yaklaştırmak (Pro'da piksel oynar, bu turun kabulü çiğnenir) ya da 97 hex'i
+kanona olduğu gibi dökmek (kanon tasarım dili olmaktan çıkar). Mandal
+**98 = taban 98**, artmadı. Sınıflama Perşembe'nin girdisi olarak yazıldı
+(kademe merdiveni 28 · sahne atmosferi 28 · para/piyasa 12 · tek tük 18 ·
+dövüş 6 · **çekmece 6 — dokunulmadı**, Reader'ın "dokunma" listesinde).
+
+**Sıradaki:** Server hazırlığı (`GET /sk/bootstrap`, `GET /sk/time`,
+`SK_*` bayrak seed'i, `tests/sk` iskeleti — hepsi kapalı bayrakla).
 
 ## 2026-09-21 · M1-A kapanışı
 
