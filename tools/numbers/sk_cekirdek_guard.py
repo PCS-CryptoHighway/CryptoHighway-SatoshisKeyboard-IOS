@@ -52,8 +52,8 @@ HARNESS = ARAC / "main.swift"
 
 # Y3 — karşılaştırılan yaprak alan sayısının tabanı. Yalnız YUKARI çekilir
 # (her yeni bölüm taşındığında, ölçülen sayıyla); düşerse kapsam daralmış
-# demektir. Ölçüm tarihçesi: 810 (klavye düzeni, 2026-09-21).
-VAKUM_TABANI = 810
+# demektir. Ölçüm tarihçesi: 810 (klavye düzeni) → 2897 (+ses), 2026-09-21.
+VAKUM_TABANI = 2897
 
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
@@ -199,7 +199,16 @@ def main() -> int:
         if bolum not in kayitli:
             farklar.append(f"{bolum}: referansta böyle bir bölüm YOK")
             continue
-        karsilastir(kayitli[bolum], swift[bolum], bolum, farklar, sayac)
+        # ⚠ SES BÖLÜMÜ İÇİN TOLERANS AYRI (1e-6, mutlak).
+        #   Örnekler iki tarafta da `float32`e yuvarlanıyor. Alttaki
+        #   `double` hesap son basamakta ayrışırsa (V8'in ve libm'in `sin`i
+        #   aynı ULP'yi vermek zorunda değil) float32 yuvarlaması bir ULP
+        #   kayabilir: 0,9 civarında ≈6e-8. 1e-9 istemek, ölçüyü matematiğe
+        #   değil kütüphane sürümüne bağlardı. 1e-6 hâlâ yedi anlamlı
+        #   basamak eşlik demektir; bir port hatası oraya sığmaz.
+        mutlak = 1e-6 if bolum == "ses" else 1e-9
+        bagil = 1e-6 if bolum == "ses" else 1e-9
+        karsilastir(kayitli[bolum], swift[bolum], bolum, farklar, sayac, mutlak, bagil)
 
     eksik = [b for b in ("duzen", "vuruslar", "kurallar") if b in kayitli and b not in swift]
 

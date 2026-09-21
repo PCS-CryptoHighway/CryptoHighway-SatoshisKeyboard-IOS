@@ -47,4 +47,28 @@ cikti["duzen"] = [
     "cracks": SKKlavyeDuzeni.catlaklar,
 ]
 
+// ── (b) ses sentezi ──────────────────────────────────────────────────────
+// Referans üreticiyle AYNI ölçüm koşulları: 48 kHz, tohum 1, TEK akış.
+let kit = SKSesSentezi.kitiUret(sampleRate: 48_000, tohum: 1)
+var sesler: [String: Any] = [:]
+for ses in SKSesSentezi.sentezSirasi {
+    let d = kit[ses]!
+    var tepe: Double = 0
+    var toplam: Double = 0
+    for x in d { let m = abs(Double(x)); if m > tepe { tepe = m }; toplam += m }
+    var her512: [Double] = []
+    var i = 0
+    while i < d.count { her512.append(Double(d[i])); i += 512 }
+    sesler[ses.rawValue] = [
+        "sampleRate": 48_000,
+        "length": d.count,
+        "peak": tepe,
+        "ortalamaMutlak": toplam / Double(d.count),
+        "ilk32": d.prefix(32).map { Double($0) },
+        "son32": d.suffix(32).map { Double($0) },
+        "her512": her512,
+    ] as [String: Any]
+}
+cikti["ses"] = ["sampleRate": 48_000, "seed": 1, "sesler": sesler]
+
 print(j(cikti))

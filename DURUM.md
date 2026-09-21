@@ -31,8 +31,30 @@ bölgesini keser** ve değerlendirir; kesim yeri çıpalarla doğrulanır
 (`const ROWS` · `const PLACED` · `const U` · `ENGRAVED` · `CRACKS`), çıpa
 kayarsa üretici durur — sessizce yanlış sayı üretmez.
 
-**Sıradaki:** (b) `SKSesSentezi` · (c) `SKSaat` + `SKUyanisVuruslari` ·
-(d) kural vektörleri.
+**(b) `SKSesSentezi.swift` — on altı sesin saf üreticileri.** Dosya yok,
+sentez var: girdi sample rate + tohum, çıktı `[Float]`. `fx/audio.ts`in
+matematiği satır satır taşındı (rezonatör, zarflar, faz biriktiriciler,
+`render`ın tepe normalleştirmesi ve **float32 yuvarlaması**).
+
+**Kanıt:** **2.897 alan · prototip ≡ Swift** (16 sesin her birinin uzunluğu,
+tepesi, ortalama mutlağı, ilk 32 · son 32 · her 512'nci örneği). Ses
+bölümünde tolerans 1e-6 — iki taraf da float32'ye yuvarlıyor ve V8 ile
+libm'in `sin`i son ULP'de ayrışabilir; 1e-9 istemek ölçüyü matematiğe değil
+kütüphane sürümüne bağlardı. Yedi anlamlı basamak eşlik hâlâ bir port
+hatasının sığamayacağı kadar dar.
+
+⚠ **Gürültü determinist olmak zorundaydı:** 16 sesin 10'u `Math.random()`
+kullanıyor. Kaynak dışarıdan veriliyor — ölçümde `SKMulberry32` (üreticinin
+JS tarafında `Math.random`ın yerine geçen aynı üreteç), üründe sistem
+rastgeleliği.
+
+⚠ **Sentez SIRASI sözleşmenin parçası:** prototip 16 sesi TEK akıştan,
+sırayla üretir; `click`in tükettiği sayılar `thock`un göreceğini kaydırır.
+Bu yüzden eşlik `kitiUret()` ile ölçülür. **İki mutasyonla kanıtlı:**
+`fire`ın kura/gürültü sırası ters çevrilince 270 fark; sentez sırasında
+`click ↔ thock` yer değiştirince 132 fark.
+
+**Sıradaki:** (c) `SKSaat` + `SKUyanisVuruslari` · (d) kural vektörleri.
 
 ## 2026-09-21 · M1-B1 · tema token katmanı (adım 1/3)
 
