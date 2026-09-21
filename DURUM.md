@@ -2,6 +2,41 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-21 · M1-B2 başladı — tasarım notu (kod yok)
+
+Dal **`sk-b2`** (`sk` @ `1f6c6085`). **`sk`ye birleştirme yok**; hükmü Reader
+verir. Not: `reports/M1-B2-tasarim-notu.md` (commit `bd125088`).
+
+**İki karar ve gerekçeleri:**
+- **SK kabuğu `MainTabView`in içinde bir dal DEĞİL, ayrı bir kök**
+  (`SKKokKabuk`), seçici `AppCoordinator.startMainFlow`. Sebep ölçüldü: o
+  gövde Xcode 27 pes ettiği için zaten `let` duraklarına bölünmüş durumda ve
+  hata eklenen satırda değil zincirin toplamında çıkıyor. Ayrıca bu seçim
+  *"Pro temasında Classic kabuk değişmemiş"* kabulünü bir ümit olmaktan
+  çıkarıp `git diff --stat`e çeviriyor: **`MainTabView.swift` 0 satır.**
+- **Çekmece `ZStack` kardeşi + tek `@State Bool` + Environment kapanışı** —
+  `SideMenuView`in bugünkü bağlanma biçiminin birebir aynısı, kökte sıfır yeni
+  reaktif kaynak. `.sheet` reddedildi: `root_purity_guard` başlığındaki cihaz
+  donması tam olarak "TabView içindeki gövdeye reaktif modifier" desenidir.
+
+**Ölçülen sınırlar (yeşil yazılmayacak iki şey):**
+- **`perf_sample` bir CİHAZ kapısıdır** — `OLCUM.md`nin kendi hükmü
+  "Debug/simülatör örnekleri hükümden DÜŞÜLDÜ" diyor. Bu oturumun alabileceği
+  şey simülatörde aynı sahnede **önce/sonra farkı**; kapı değil. İki sayı ayrı
+  başlıkta yazılacak.
+- **Kabuk oturum arkasında:** `startMainFlow` yalnız `.signedIn`de koşuyor,
+  `sim-probe.sh`ın token yolu bu oturuma kapalı (`secrets/` yasağı). Kareler
+  için DEBUG-only `-kabukProbe` **önerildi, yazılmadı** (h.51). Onay gelmezse
+  kareler M1-B5'e kalır ve B2 "kabul yarım" diye kapanır.
+
+**Reader'a dört hüküm:** h.43 (pil seçenekleri, taslaktaki öneriyle inşa
+edilecek) · h.44 (ⓘ görünür, taslak gibi) · **h.49** Pro'nun kendi tuşu
+doğrudan coin döngüsü mü · **h.50** kendi tuşu ilk basışta tepeye mi gitsin
+(M0'ın iki kademesi) · **h.51** `-kabukProbe`.
+
+⚠ **Bilerek ertelendi:** ortak tören/overlay host'ları SK kökünde B2'de YOK.
+B2'nin teslimi kabuktur; iki kökün törenleri M1-E'nin ayrı kararı.
+
 ## 2026-09-21 · Kalan saf çekirdekler (B) — on modül, arayüzsüz
 
 `CryptoHighway/SK/Cekirdek/` altına on dosya daha: **`SKArcade`** (tur ·
