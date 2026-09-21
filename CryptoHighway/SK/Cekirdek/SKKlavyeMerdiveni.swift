@@ -90,8 +90,12 @@ public enum SKKlavyeMerdiveni {
         bantlar.filter { $0.id != .standard }.reduce(0) { $0 + $1.seviye } + (bantlar.count - 1)
 
     /// Kademe + artı → kaldıraç. Yuvarlama prototiple aynı: bir ondalık.
+    /// Yön açıkça yazılı (`asagi_yuvarlama_guard`): `Math.round` yarımı
+    /// yukarı atar ve kaldıraçlar pozitiftir — `toNearestOrAwayFromZero`
+    /// onunla aynıdır. Aşağı yuvarlamak 0,1x'lik basamakları kaydırırdı.
     public static func kaldirac(_ kademe: SKKademe, _ arti: Int) -> Double {
-        ((bantIndeksi[kademe]!.baslangic + 0.1 * Double(arti)) * 10).rounded() / 10
+        ((bantIndeksi[kademe]!.baslangic + 0.1 * Double(arti)) * 10)
+            .rounded(.toNearestOrAwayFromZero) / 10
     }
 
     public static func kademeAdi(_ kademe: SKKademe) -> String { bantIndeksi[kademe]!.ad }

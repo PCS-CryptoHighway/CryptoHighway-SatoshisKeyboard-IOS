@@ -168,7 +168,8 @@ public enum SKKlavyeDuzeni {
             let dx = t.merkezX - bas.merkezX
             let dy = t.merkezY - bas.merkezY
             let uzaklik = (dx * dx + dy * dy).squareRoot()
-            cikti[t.kod] = Int((uzaklik / birim * dalgaKatsayisi).rounded())
+            // Yön açık (`asagi_yuvarlama_guard`): prototipin `Math.round`u.
+            cikti[t.kod] = Int((uzaklik / birim * dalgaKatsayisi).rounded(.toNearestOrAwayFromZero))
         }
         return cikti
     }

@@ -171,10 +171,18 @@ public enum SKForge {
         let keys = indeks >= standardBasamaklari
             ? p.keysFirst * pow(p.keysRatio, Double(indeks - standardBasamaklari))
             : 0
+        // ⚠ YÖN AÇIKÇA VERİLİYOR (`asagi_yuvarlama_guard`): para/eşik
+        //   bağlamında yönsüz `.rounded()` yasak, çünkü varsayılan bir
+        //   KARAR değil bir kazadır. Buradaki yön aşağı DEĞİL, çünkü bu bir
+        //   fiyatlandırma tercihi değil bir PORT: prototipin `Math.round`u
+        //   yarımı yukarı atar ve bütün bedeller pozitiftir, dolayısıyla
+        //   `.toNearestOrAwayFromZero` onunla bire bir aynıdır. Aşağı
+        //   yuvarlamak oyuncunun lehine olurdu ama iki taraf AYRIŞIRDI;
+        //   ekonomiyi değiştirmek bir port turunun işi değildir.
         return SKForgeBedeli(
-            gold: Int((p.goldBase * pow(p.growth, Double(indeks))).rounded()),
-            usd: Int((p.usdBase * pow(p.growth, Double(indeks))).rounded()),
-            key: Int((keys * Double(keyPerKeys)).rounded()))
+            gold: Int((p.goldBase * pow(p.growth, Double(indeks))).rounded(.toNearestOrAwayFromZero)),
+            usd: Int((p.usdBase * pow(p.growth, Double(indeks))).rounded(.toNearestOrAwayFromZero)),
+            key: Int((keys * Double(keyPerKeys)).rounded(.toNearestOrAwayFromZero)))
     }
 
     /// Başarı ihtimali (baz puan). Boost Scroll kesinleştirir.
