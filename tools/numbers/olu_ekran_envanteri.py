@@ -105,12 +105,23 @@ def main() -> int:
     # ⇒ Kendi dosyası DAHİL sayılır; yalnız TANIM satırı ve `#Preview` düşer.
     cagrisiz: list[tuple[str, Path, int, bool]] = []
     TANIM_SATIRI = lambda a: re.compile(r"struct\s+" + re.escape(a) + r"\s*:")
+
+    # ⚡ SAYIM TEK GEÇİŞTE (2026-09-21) — HÜKÜM DEĞİŞMEDİ, MALİYET DEĞİŞTİ.
+    #   Eski gövde her TİP için her DOSYAYI yeniden tarıyordu: ~700 tip ×
+    #   ~750 dosya = yarım milyon regex taraması, ölçülen 24 sn. Filonun
+    #   bütçesi 30 sn ve en yavaş nöbet tek başına onu yiyordu.
+    #   Yeni gövde her dosyada `\b(\w+)\s*\(` desenini BİR KEZ arar ve
+    #   sayar; aranan desen aynıdır (tip adları `\w+`), bu yüzden sayılar
+    #   birebir aynı çıkar — çıktı dosyası önce/sonra karşılaştırıldı.
+    CAGRI = re.compile(r"\b(\w+)\s*\(")
+    sayac: dict[str, int] = {}
+    for g in temiz.values():
+        for m in CAGRI.findall(g):
+            sayac[m] = sayac.get(m, 0) + 1
+
     for ad, kaynak in sorted(tanim.items()):
-        desen = re.compile(r"\b" + re.escape(ad) + r"\s*\(")
-        kullanim = 0
-        for p, g in temiz.items():
-            # Tanım satırı `X(` içermez (`X:` ile devam eder) — güvenli.
-            kullanim += len(desen.findall(g))
+        # Tanım satırı `X(` içermez (`X:` ile devam eder) — güvenli.
+        kullanim = sayac.get(ad, 0)
         if kullanim == 0:
             # Yapının KENDİ satır sayısı (dosyanınki DEĞİL — ilk yazımda
             # dosya satırı basılıyordu ve 1103 satırlık bir dosyadaki

@@ -35,6 +35,7 @@ Bir tuşun EKRANDA nerede durduğu M1-C'nin karnesidir.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -98,20 +99,46 @@ def swift_olcumu() -> tuple[dict | None, str]:
     if not kaynaklar:
         return None, f"çekirdek dosyası yok: {CEKIRDEK}"
 
-    with tempfile.TemporaryDirectory() as td:
-        ikili = Path(td) / "sk-sinav"
-        d = subprocess.run([swiftc, "-O", *map(str, kaynaklar), str(HARNESS), "-o", str(ikili)],
-                           capture_output=True, text=True,
-                           env={**os.environ, "DEVELOPER_DIR": DEVELOPER_DIR})
-        if d.returncode != 0:
-            return None, "swiftc derlemedi: " + (d.stderr.strip().splitlines() or [""])[-1]
-        r = subprocess.run([str(ikili)], capture_output=True, text=True)
-        if r.returncode != 0:
-            return None, "harness çalışmadı: " + (r.stderr.strip().splitlines() or [""])[-1]
-        try:
-            return json.loads(r.stdout), ""
-        except json.JSONDecodeError as e:
-            return None, f"harness çıktısı JSON değil: {e}"
+    # ── DERLEME ÖNBELLEĞİ ────────────────────────────────────────────────
+    # Ölçüldü (2026-09-21): `swiftc` bu ağaçta 22-25 sn sürüyor ve nöbetin
+    # SÜRESİNİN TAMAMI o. Filonun bütçesi 30 sn; tek başına bu nöbet onu
+    # yiyordu. Önbellek DERLEMEYİ atlar, DENETİMİ atlamaz: ikili her koşuda
+    # ÇALIŞTIRILIR, prototip her koşuda KOŞTURULUR, karşılaştırma her koşuda
+    # yapılır. Anahtar bütün girdilerin özetidir (çekirdek dosyaları +
+    # harness + swiftc sürümü); biri kıpırdarsa yeniden derlenir.
+    # ⚠ "Atlamadım" bir iddia değil: anahtar değişmediyse ikili de aynıdır.
+    ozet = hashlib.sha256()
+    for k in kaynaklar + [HARNESS]:
+        ozet.update(k.read_bytes())
+    surum = subprocess.run([swiftc, "--version"], capture_output=True, text=True)
+    ozet.update(surum.stdout.encode())
+    anahtar = ozet.hexdigest()[:16]
+
+    onbellek = Path(tempfile.gettempdir()) / f"sk-sinav-{anahtar}"
+    if not onbellek.is_file():
+        with tempfile.TemporaryDirectory() as td:
+            gecici = Path(td) / "sk-sinav"
+            d = subprocess.run([swiftc, *map(str, kaynaklar), str(HARNESS), "-o", str(gecici)],
+                               capture_output=True, text=True,
+                               env={**os.environ, "DEVELOPER_DIR": DEVELOPER_DIR})
+            if d.returncode != 0:
+                return None, "swiftc derlemedi: " + (d.stderr.strip().splitlines() or [""])[-1]
+            # Eski önbellekleri temizle: /tmp şişmesin.
+            for eski in Path(tempfile.gettempdir()).glob("sk-sinav-*"):
+                try:
+                    eski.unlink()
+                except OSError:
+                    pass
+            shutil.copy2(gecici, onbellek)
+            onbellek.chmod(0o755)
+
+    r = subprocess.run([str(onbellek)], capture_output=True, text=True)
+    if r.returncode != 0:
+        return None, "harness çalışmadı: " + (r.stderr.strip().splitlines() or [""])[-1]
+    try:
+        return json.loads(r.stdout), ""
+    except json.JSONDecodeError as e:
+        return None, f"harness çıktısı JSON değil: {e}"
 
 
 def karsilastir(beklenen, olculen, yol: str, farklar: list[str], sayac: list[int],

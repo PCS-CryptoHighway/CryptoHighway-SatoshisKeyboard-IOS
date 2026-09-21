@@ -31,6 +31,27 @@ metinleri (oyuncu metni — dil katmanıyla M1-C/E'de), forge engel cümleleri
 (`arcadeBoard`, `duelOpponent`, `royaleBots` …). `SKArcade` havuzu
 DIŞARIDAN alır: 2.0'da havuz gerçek oyuncuların koyduğundan doğar.
 
+## 2026-09-21 · Nöbet koşucusu bütçenin altına indi (D · birinci yarı)
+
+**Filo 27 sn** (bütçe 30). Ölçümler ve ne yapıldığı:
+- **`sk_cekirdek_guard` 31 sn → 0,5 sn.** Süresinin tamamı `swiftc`'ti
+  (22-25 sn; `-O` ile `-Onone` arasında fark yok — maliyet tip denetimi).
+  **Derleme önbelleği** kondu: anahtar bütün girdilerin özeti (çekirdek
+  dosyaları + harness + swiftc sürümü). ⚠ **Atlanan şey DERLEME, denetim
+  değil:** ikili her koşuda çalışır, prototip her koşuda koşturulur,
+  karşılaştırma her koşuda yapılır. **Mutasyonla kanıtlı:** `SKSeriGold`
+  tavanı 60 → 61 yapılınca nöbet yeniden derledi ve kırmızı yandı.
+- **`olu_ekran_envanteri` 24 sn → 0,33 sn.** Her TİP için her DOSYAYI
+  yeniden tarıyordu (~700 × ~750 = yarım milyon regex). Tek geçişte sayıma
+  çevrildi; aranan desen aynı (`\b(\w+)\s*\(`). **Hüküm değişmedi:**
+  çıktı dosyası önce/sonra `diff` ile **birebir aynı**.
+- **Süre raporu eklendi:** filo kendi duvar saatini ve en pahalı üç nöbeti
+  basıyor (`⏱ filo 27s · en pahalı: stok_gorsel_guard 20s · …`). Bütçe
+  aşıldığında "nereye gitti" sorusunun adresi var artık.
+- ⚠ **Kalan taban `stok_gorsel_guard` (20 sn):** saf Python'da PNG piksel
+  çözüyor; hızlandırmak görüntü çözümünü yeniden yazmak demek. Bugün
+  dokunulmadı — filo zaten bütçenin altında.
+
 🔴 **FİLO YEŞİLİ YARIŞA BAĞLIYMIŞ — ve bir kırmızıyı gizliyormuş.**
 `tools/nobetler.sh` sonuç dosyalarını **basename** ile adlandırıyordu; iki
 nöbetin adı aynı olunca (`tools/feel/doktrin_sesi_guard.py` ve

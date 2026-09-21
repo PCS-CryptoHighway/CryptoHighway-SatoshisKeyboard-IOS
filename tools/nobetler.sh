@@ -239,16 +239,22 @@ printf '%s\n' "${SIRA[@]}" \
 # SÜRE ÖNBELLEĞİ — bir sonraki koşum bu sayılara göre sıralar.
 [ -s "$SURE_YENI" ] && sort -u "$SURE_YENI" > "$SURE_DOSYASI"
 
+# Çakışan adlar BİR KEZ hesaplanır.
+# 🔴 İLK YAZIMDA DÖNGÜNÜN İÇİNDEYDİ ve pre-push 30 sn bütçesinden 141 sn'ye
+#   çıktı: her nöbet için `printf | xargs basename | grep` = 336 × üç süreç.
+#   Ölçüm olmadan "küçük bir kontrol" diye eklenen şey, kapının kendi
+#   bütçesini dört kat aştı.
+CAKISAN="$(printf '%s\n' "${KESFEDILEN[@]}" | sed 's|.*/||' | sort | uniq -d)"
+
 i=0
 for g in "${KESFEDILEN[@]}"; do
   ad_dosya="$(echo "${g%.py}" | tr '/' '_')"
   ad="$(basename "$g" .py)"
   # Ad çakışıyorsa raporda YOL görünür; "hangi doktrin_sesi_guard" sorusu
   # cevapsız kalmasın.
-  if [ "$(printf '%s\n' "${KESFEDILEN[@]}" | xargs -n1 basename | grep -c "^$(basename "$g")$")" -gt 1 ]; then
-    ad="${g#tools/}"
-    ad="${ad%.py}"
-  fi
+  case "$CAKISAN" in
+    *"$(basename "$g")"*) ad="${g#tools/}"; ad="${ad%.py}" ;;
+  esac
   grep -q '\-\-strict' "$g" 2>/dev/null && ad="$ad --strict"
   KOSAN=$((KOSAN + 1))
   # 🔴 VAKUM: çıkış kodu dosyası YOKSA o nöbet koşmamıştır. Bunu "0" saymak
@@ -310,6 +316,20 @@ echo
 if [ "${#YARDIMCI[@]}" -gt 0 ]; then
   echo "  ⓘ nöbet DEĞİL (sys.exit(main()) yok), koşulmadı: ${#YARDIMCI[@]} → ${YARDIMCI[*]}"
 fi
+# ── SÜRE RAPORU (2026-09-21) ──────────────────────────────────────────────
+# Bütçe bir sayı olarak duruyor (pre-push: 30 sn) ama AŞILDIĞINDA NEREYE
+# gittiği görünmüyordu; "yavaşladı" demek bir ölçü değil. Filo artık kendi
+# duvar saatini ve en pahalı üç nöbeti basar: bir sonraki yavaşlamanın
+# adresi ilk bakışta okunur.
+FILO_SURE=$SECONDS
+if [ -s "$SURE_DOSYASI" ]; then
+  EN_PAHALI="$(sort -t"$(printf '\t')" -k2 -rn "$SURE_DOSYASI" | head -3 \
+    | awk -F'\t' '{printf "%s %ss · ", $1, $2}' | sed 's/ · $//')"
+  echo "  ⏱ filo ${FILO_SURE}s · en pahalı: ${EN_PAHALI}"
+else
+  echo "  ⏱ filo ${FILO_SURE}s"
+fi
+
 if [ "$KIRMIZI" -eq 0 ]; then
   echo "✅ $KOSAN NÖBET, KIRMIZI YOK  (diskte keşfedilen ${#KESFEDILEN[@]} = koşan $KOSAN)"
   exit 0
