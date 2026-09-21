@@ -2,6 +2,38 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-21 · Saf çekirdek portları (arayüzsüz)
+
+**(a) `SKKlavyeDuzeni.swift` — klavyenin saf düzeni.** 5 satır · **61 tuş** ·
+birim 56 · boşluk 6 · kenar 22 · sütun 15 · çene 44 → 884×368; dalga
+katsayısı 55 ms/birim, parlama 110 ms; genesis kazıması ve çatlak yolları.
+Yerleşimde elle yazılmış koordinat YOK: x satır içinde biriken birimden,
+y satır sırasından türer.
+
+**Kanıt — iki taraf da KOŞTURULDU:** `tools/numbers/sk_cekirdek_guard.py`
+prototipin kendi `.ts`/`.tsx` kaynağını node ile çalıştırıp referans üretir
+(`tools/sk-cekirdek/referans-uret.mjs`), çekirdeği `swiftc` ile derleyip
+harness'i koşturur ve **alan alan** karşılaştırır: **810 alan · prototip ≡
+Swift**. Üç yasa: Y1 tazelik (depodaki referans prototiple aynı mı),
+Y2 eşlik, Y3 vakum (karşılaştırılan alan sayısı tabanın altına düşemez).
+**Mutasyonla kanıtlı:** dalga katsayısı 55 → 56 yapılınca 165 fark, geri
+alınınca yeşil. `xcodebuild` `** BUILD SUCCEEDED **`.
+
+⚠ **Kaynak salt okunur.** Üretici üç yere bakar ve repo içindeki dondurulmuş
+klonu tercih eder (`SatoshisKeyboardApp/`, `src` ağacı kilitli klasörle
+**bire bir aynı** — `diff -r` ile doğrulandı); kilitli klasör yalnız son
+çare. Böylece nöbet başka bir makinede de koşar, eski ajanın mutlak-yol
+körlüğü tekrarlanmaz.
+
+⚠ **`KeyboardArt.tsx` bir React bileşeni** ve node onu olduğu gibi
+çalıştıramaz (CSS + parçacık ithalleri). Üretici dosyanın **JSX öncesi
+bölgesini keser** ve değerlendirir; kesim yeri çıpalarla doğrulanır
+(`const ROWS` · `const PLACED` · `const U` · `ENGRAVED` · `CRACKS`), çıpa
+kayarsa üretici durur — sessizce yanlış sayı üretmez.
+
+**Sıradaki:** (b) `SKSesSentezi` · (c) `SKSaat` + `SKUyanisVuruslari` ·
+(d) kural vektörleri.
+
 ## 2026-09-21 · M1-B1 · tema token katmanı (adım 1/3)
 
 **Dal:** `sk` · **Derleme:** `** BUILD SUCCEEDED **` (Xcode 27 · iPhone 17 ·

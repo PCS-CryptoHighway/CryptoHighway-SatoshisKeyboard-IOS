@@ -1,0 +1,373 @@
+/**
+ * SK ÇEKİRDEK REFERANS ÜRETİCİSİ — prototipin KENDİ kodundan sayı çıkarır
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ * Swift'e taşınan saf çekirdeğin (klavye düzeni · ses sentezi · uyanış
+ * vuruşları · kural vektörleri) doğru olup olmadığını söyleyebilmek için bir
+ * REFERANSA ihtiyaç var. Referans elle yazılamaz: elle yazılan sayı,
+ * kaynağın değiştiğini göremez ve sessizce çürür (bu deponun kayıtlı dersi —
+ * `Color.swift`in "149 çağrı" yorumu tam olarak böyle öldü).
+ *
+ * ⇒ Bu betik prototipin **kendi kaynağını çalıştırır** ve çıktısını JSON'a
+ *   döker. Node 24 `.ts` dosyalarını tip-soyarak doğrudan içe aktarır;
+ *   hiçbir derleme adımı, hiçbir kopyalanmış tablo yok.
+ *
+ * ⚠ KAYNAK SALT OKUNUR. Kilitli klasör (`~/Desktop/sk-prototype`) ve repo
+ *   içindeki dondurulmuş klon (`SatoshisKeyboardApp/`) YAZILMAZ. Bu betik
+ *   iki yerden birini okur (klonu tercih eder — repo içinde ve aynı
+ *   commit'te durur), ikisi de yoksa ÖLÇÜLEMEDİ der ve 2 döner.
+ *
+ * ⚠ `KeyboardArt.tsx` bir REACT bileşeni: içinde CSS ve parçacık katmanı
+ *   ithalleri var, node onu olduğu gibi çalıştıramaz. Düzen verisi dosyanın
+ *   JSX'ten ÖNCEKİ bölgesinde yaşıyor; bu betik o bölgeyi kaynaktan KESER ve
+ *   değerlendirir. Kopyalamaz — keser. Kesimin doğru yeri çıpalarla
+ *   doğrulanır (`const ROWS`, `const PLACED`, `const BY_CODE`); çıpa
+ *   kayarsa betik durur, sessizce yanlış sayı üretmez.
+ *
+ * Kullanım:
+ *   node tools/sk-cekirdek/referans-uret.mjs > tools/sk-cekirdek/referans.json
+ *   node tools/sk-cekirdek/referans-uret.mjs --bolum duzen
+ */
+import { register } from 'node:module';
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const BURASI = dirname(fileURLToPath(import.meta.url));
+// Prototip Vite'ın uzantısız ithal yazımını kullanıyor; node onu tek başına
+// çözmez. Kanca yalnız `.ts`/`.tsx`/`/index.ts` dener (bkz. ts-cozucu.mjs).
+register('./ts-cozucu.mjs', import.meta.url);
+const IOS_KOK = resolve(BURASI, '../..');
+
+/** Klon önce: repo içinde, dondurulmuş (`v1.0-prototype-frozen`) ve taşınabilir. */
+const ADAYLAR = [
+  resolve(IOS_KOK, '../SatoshisKeyboardApp'),
+  resolve(IOS_KOK, '../CryptoHighwayApp'),
+  join(homedir(), 'Desktop/sk-prototype'),
+];
+
+export function prototipKoku() {
+  for (const k of ADAYLAR) {
+    if (existsSync(join(k, 'src/sim/keyboard.ts'))) return k;
+  }
+  return null;
+}
+
+const KOK = prototipKoku();
+if (!KOK) {
+  console.error('🔴 ÖLÇÜLEMEDİ: prototip kaynağı bulunamadı. Bakılan yerler:\n  ' + ADAYLAR.join('\n  '));
+  process.exit(2);
+}
+
+const ice = async (yol) => import(pathToFileURL(join(KOK, yol)).href);
+
+// ── (a) KLAVYE DÜZENİ ─────────────────────────────────────────────────────
+// `KeyboardArt.tsx`in JSX ÖNCESİ bölgesi kesilir ve değerlendirilir.
+async function duzen() {
+  const yol = join(KOK, 'src/components/keyboard/KeyboardArt.tsx');
+  const ham = readFileSync(yol, 'utf8');
+
+  const bas = ham.indexOf('const letters = ');
+  const son = ham.indexOf('const BY_CODE = new Map');
+  if (bas < 0 || son < 0 || son <= bas) {
+    throw new Error('ÇIPA KAYDI: KeyboardArt.tsx düzen bölgesi bulunamadı (letters … BY_CODE)');
+  }
+  const bolge = ham.slice(bas, son);
+  for (const cipa of ['const ROWS', 'const PLACED', 'const U =', 'const ENGRAVED', 'const CRACKS']) {
+    if (!bolge.includes(cipa)) throw new Error(`ÇIPA KAYDI: "${cipa}" kesilen bölgede yok`);
+  }
+
+  // Tip söz dizimi (`: KeyDef[]`, `as const`…) node'un değerlendiricisine
+  // girmez; bölge önce tiplerden arındırılır. Yalnız bu bölge için, yalnız
+  // bilinen desenler.
+  const kod = bolge
+    .replace(/:\s*KeyDef\[\]\[\]/g, '')
+    .replace(/:\s*KeyDef\[\]/g, '')
+    .replace(/:\s*PlacedKey\[\]/g, '')
+    .replace(/\(chars:\s*string\)/g, '(chars)')
+    .replace(/type PlacedKey[^\n]*\n/g, '');
+
+  const fabrika = new Function(`${kod}\nreturn { ROWS, PLACED, U, GAP, PAD, COLS, CHIN, WIDTH, HEIGHT, KEYS_BOTTOM, ENGRAVED, CRACKS };`);
+  const d = fabrika();
+
+  // Dalga gecikmesi: `delays` useMemo'nun içinde yaşıyor (bileşen gövdesi).
+  // Formülü ORADAN okunur ve burada aynen uygulanır; kopyalanan şey bir sayı
+  // değil, kaynakta görünen tek satırlık ifadedir.
+  const formul = ham.match(/Math\.round\(\(Math\.hypot\(k\.cx - from\.cx, k\.cy - from\.cy\) \/ U\) \* (\d+)\)/);
+  if (!formul) throw new Error('ÇIPA KAYDI: dalga gecikmesi formülü bulunamadı');
+  const katsayi = Number(formul[1]);
+
+  const byCode = new Map(d.PLACED.map((k) => [k.code, k]));
+  const gecikme = (origin) => {
+    const from = byCode.get(origin) ?? byCode.get('Space');
+    return Object.fromEntries(
+      d.PLACED.map((k) => [k.code, Math.round((Math.hypot(k.cx - from.cx, k.cy - from.cy) / d.U) * katsayi)]),
+    );
+  };
+
+  const flash = ham.match(/el\.classList\.remove\('flash'\), (\d+)\)/);
+
+  return {
+    olcu: {
+      U: d.U, GAP: d.GAP, PAD: d.PAD, COLS: d.COLS, CHIN: d.CHIN,
+      WIDTH: d.WIDTH, HEIGHT: d.HEIGHT, KEYS_BOTTOM: d.KEYS_BOTTOM,
+      dalgaKatsayisi: katsayi,
+      flashMs: flash ? Number(flash[1]) : null,
+    },
+    satirSayisi: d.ROWS.length,
+    tusSayisi: d.PLACED.length,
+    satirlar: d.ROWS.map((r) => r.map((k) => ({ code: k.code, label: k.label, w: k.w }))),
+    yerlesim: d.PLACED.map((k) => ({
+      code: k.code, x: k.x, y: k.y, width: k.width, height: k.height, cx: k.cx, cy: k.cy,
+    })),
+    gecikmeler: { Space: gecikme('Space'), KeyQ: gecikme('KeyQ'), Escape: gecikme('Escape') },
+    engraved: d.ENGRAVED,
+    cracks: d.CRACKS,
+  };
+}
+
+// ── (c) UYANIŞ VURUŞLARI ──────────────────────────────────────────────────
+async function vuruslar() {
+  const m = await ice('src/config/onboarding-beats.ts');
+  return {
+    sayi: m.BEATS.length,
+    beats: m.BEATS.map((b) => ({ id: b.id, label: b.label })),
+  };
+}
+
+// ── (d) KURAL VEKTÖRLERİ ──────────────────────────────────────────────────
+async function kurallar() {
+  const kb = await ice('src/sim/keyboard.ts');
+  const fg = await ice('src/sim/forge.ts');
+  const rw = await ice('src/sim/rewards.ts');
+  const pp = await ice('src/sim/perps.ts');
+  const fmt = await ice('src/core/format.ts');
+  const demo = await ice('src/config/demo-params.ts');
+
+  const f = demo.DEMO.forge;
+  const params = {
+    keysFirst: fg.calibrateKeysFirst(f.targetDaysToPal, f.topTwoDailyKeys, f.keysRatio),
+    keysRatio: f.keysRatio,
+    goldBase: f.goldBase,
+    usdBase: f.usdBase,
+    growth: f.growth,
+    chanceBps: f.chanceBps,
+    transformChanceBps: f.transformChanceBps,
+  };
+
+  const BTC = {
+    id: 'BTC', symbol: 'BTCUSDT', name: 'Bitcoin',
+    openFeeBps: 6, closeFeeBps: 6, impactUsdPerBps: 2_500_000,
+    borrowPctPerHour: 0.0012, slippageBps: 1,
+  };
+
+  const adim = (tier, plus) => {
+    const s = fg.nextStep({ tier, plus });
+    const c = fg.stepCost(s, params);
+    return {
+      tier, plus, type: s.type,
+      index: s.index ?? null,
+      toTier: s.to?.tier ?? null,
+      toPlus: s.to?.plus ?? null,
+      gold: c.gold, usd: c.usd, key: c.key,
+      chanceBps: fg.chanceBps(s, params, false),
+      chanceBpsBoost: fg.chanceBps(s, params, true),
+    };
+  };
+
+  const q = (side, margin, leverage, mark) => {
+    const r = pp.quote(BTC, side, margin, leverage, mark);
+    return {
+      side, margin, leverage, mark,
+      size: r.size, qty: r.qty, entryPrice: r.entryPrice,
+      openFee: r.openFee, impactFee: r.impactFee, slippageUsd: r.slippageUsd,
+      closeFee: r.closeFee, borrowPerHour: r.borrowPerHour,
+      collateral: r.collateral, liqPrice: r.liqPrice, openCosts: r.openCosts,
+    };
+  };
+
+  return {
+    merdiven: {
+      TOTAL_LEVELS: kb.TOTAL_LEVELS,
+      KEYS_STEPS: kb.KEYS_STEPS,
+      tiers: kb.TIERS.map((t) => ({ id: t.id, name: t.name, from: t.from, to: t.to, levels: t.levels })),
+      kaldiraclar: [
+        ['standard', 0], ['standard', 3], ['standard', 10],
+        ['paragon', 0], ['paragon', 30], ['paragon', 80],
+        ['ancient', 1], ['ancient', 150],
+        ['legendary', 250], ['ancient-legendary', 750], ['primal', 1250], ['pal', 0],
+      ].map(([t, p]) => ({ tier: t, plus: p, leverage: kb.leverageOf(t, p), name: kb.keyboardName(t, p), fmt: kb.fmtLeverage(kb.leverageOf(t, p)) })),
+      bataryalar: [
+        ['play', 250], ['craft', 250], ['play', 1], ['craft', 10.5],
+      ].map(([m, l]) => ({ mode: m, leverage: l, ...kb.batteryCost(m, l) })),
+    },
+    forge: {
+      TOTAL_STEPS: fg.TOTAL_STEPS,
+      STANDARD_STEPS: fg.STANDARD_STEPS,
+      params,
+      KEY_PER_KEYS: fmt.KEY_PER_KEYS,
+      keysForFullCurve: fg.keysForFullCurve(params),
+      adimlar: [
+        ['standard', 0], ['standard', 9], ['standard', 10],
+        ['paragon', 0], ['paragon', 4], ['paragon', 80],
+        ['ancient', 0], ['primal', 1250], ['pal', 0],
+      ].map(([t, p]) => adim(t, p)),
+      globalLevel: [
+        ['standard', 0], ['standard', 10], ['paragon', 0], ['paragon', 1], ['primal', 1250],
+      ].map(([t, p]) => ({ tier: t, plus: p, level: fg.globalLevel({ tier: t, plus: p }), steps: fg.stepsTaken({ tier: t, plus: p }) })),
+    },
+    odul: {
+      LANE_POOL_KEYS: rw.LANE_POOL_KEYS,
+      PAID_RANKS: rw.PAID_RANKS,
+      TOKEN_ACCOUNT_RENT_SOL: rw.TOKEN_ACCOUNT_RENT_SOL,
+      harmonik: [1, 2, 10, 100].map((n) => ({ n, h: rw.harmonic(n) })),
+      seritOdulu: [0, 1, 2, 3, 50, 99, 100, 101].map((r) => ({ rank: r, reward: rw.laneReward(r) })),
+      toplam: Array.from({ length: rw.PAID_RANKS }, (_, i) => rw.laneReward(i + 1)).reduce((a, b) => a + b, 0),
+      takimPayi: [
+        [10, 5, 0, -3, 2],
+        [0, 0, 0, 0, 0],
+        [-1, -2],
+      ].map((v) => ({ girdi: v, pay: rw.teamSplit(v) })),
+      kira: [
+        [200, 0.05], [150, 0.02],
+      ].map(([sol, keys]) => ({ solUsd: sol, keysUsd: keys, keys: rw.rentInKeys(sol, keys) })),
+    },
+    perps: {
+      MAINTENANCE_RATE: pp.MAINTENANCE_RATE,
+      market: BTC,
+      kotasyonlar: [
+        q('long', 1_000, 10, 100),
+        q('short', 1_000, 10, 100),
+        q('long', 1_000, 5, 100),
+        q('long', 250, 250, 65_000),
+        q('short', 40, 3, 2_500.5),
+      ],
+    },
+  };
+}
+
+// ── (b) SES SENTEZİ ───────────────────────────────────────────────────────
+// `audio.ts` tarayıcıya bağlı: `window` + `AudioContext` ister ve gürültüyü
+// `Math.random()`tan alır. Üçü de burada DETERMİNİSTİK karşılıklarıyla
+// değiştirilir; değiştirilen şey ORTAM, kaynağın kendisi değil.
+//
+// ⚠ Tohumlu RNG'nin aynısı Swift tarafında da var (`SKSesSentezi.mulberry32`).
+//   İki dil aynı sayıları üretmezse eşlik testi anlamsız olurdu.
+export function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1) >>> 0;
+    t = (t ^ (t + Math.imul(t ^ (t >>> 7), t | 61))) >>> 0;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const SES_ADLARI = [
+  'click', 'thock', 'tick', 'heartbeat', 'chime', 'hiss', 'whoosh', 'clang',
+  'wake', 'hammer', 'stamp', 'rarity', 'crate', 'fire', 'zap', 'target',
+];
+
+export async function sesler({ sampleRate = 48_000, seed = 1 } = {}) {
+  const tamponlar = [];
+  class SahteTampon {
+    constructor(len, sr) { this.length = len; this.sampleRate = sr; this._d = new Float32Array(len); }
+    getChannelData() { return this._d; }
+  }
+  class SahteKaynak {
+    constructor() { this.buffer = null; this.playbackRate = { value: 1 }; }
+    connect() {} start() {}
+  }
+  class SahteKazanc {
+    constructor() { this.gain = { value: 0, setValueAtTime() {} }; }
+    connect() {}
+  }
+  class SahteContext {
+    constructor() { this.sampleRate = sampleRate; this.state = 'running'; this.destination = {}; this.currentTime = 0; }
+    createBuffer(_ch, len) { const b = new SahteTampon(len, sampleRate); tamponlar.push(b); return b; }
+    createGain() { return new SahteKazanc(); }
+    createBufferSource() { const s = new SahteKaynak(); this._son = s; return s; }
+    resume() {}
+  }
+
+  const rnd = mulberry32(seed);
+  const gercekRandom = Math.random;
+  const gercekWindow = globalThis.window;
+  Math.random = rnd;
+  const ctx = new SahteContext();
+  globalThis.window = { AudioContext: function () { return ctx; } };
+
+  try {
+    const a = await ice('src/fx/audio.ts');
+    if (!a.unlockAudio()) throw new Error('unlockAudio false döndü — sahte ortam yetmedi');
+    if (tamponlar.length !== SES_ADLARI.length) {
+      throw new Error(`ses sayısı ${tamponlar.length}, beklenen ${SES_ADLARI.length}`);
+    }
+    // Ad → tampon eşlemesi SIRAYA değil, `play(name)`in ATADIĞI tampona
+    // bakılarak kurulur: sıra bir gün değişirse eşleme yanlışlamaz.
+    const out = {};
+    for (const ad of SES_ADLARI) {
+      a.play(ad, { gain: 1, rate: 1 });
+      const buf = ctx._son?.buffer;
+      if (!buf) throw new Error(`play('${ad}') hiçbir tampon atamadı`);
+      out[ad] = { sampleRate: buf.sampleRate, length: buf.length, samples: Array.from(buf.getChannelData()) };
+    }
+    return { sampleRate, seed, sesler: out };
+  } finally {
+    Math.random = gercekRandom;
+    if (gercekWindow === undefined) delete globalThis.window;
+    else globalThis.window = gercekWindow;
+  }
+}
+
+/** Tam örnek dizisi yerine dosyaya konacak ÖZET (tam karşılaştırma nöbette). */
+function sesOzeti(s) {
+  const out = {};
+  for (const [ad, v] of Object.entries(s.sesler)) {
+    const d = v.samples;
+    let peak = 0, toplam = 0;
+    for (const x of d) { const m = Math.abs(x); if (m > peak) peak = m; toplam += m; }
+    const ornek = [];
+    for (let i = 0; i < d.length; i += 512) ornek.push(Number(d[i].toFixed(9)));
+    out[ad] = {
+      sampleRate: v.sampleRate,
+      length: v.length,
+      peak: Number(peak.toFixed(9)),
+      ortalamaMutlak: Number((toplam / d.length).toFixed(9)),
+      ilk32: d.slice(0, 32).map((x) => Number(x.toFixed(9))),
+      son32: d.slice(-32).map((x) => Number(x.toFixed(9))),
+      her512: ornek,
+    };
+  }
+  return { sampleRate: s.sampleRate, seed: s.seed, sesler: out };
+}
+
+async function main() {
+  const bolum = process.argv.includes('--bolum') ? process.argv[process.argv.indexOf('--bolum') + 1] : null;
+  const tam = process.argv.includes('--tam-ses');
+
+  if (bolum === 'ses-tam' || tam) {
+    process.stdout.write(JSON.stringify(await sesler()));
+    return;
+  }
+
+  const rapor = {
+    kaynak: KOK.replace(homedir(), '~'),
+    uretim: 'tools/sk-cekirdek/referans-uret.mjs',
+    duzen: await duzen(),
+    vuruslar: await vuruslar(),
+    kurallar: await kurallar(),
+    ses: sesOzeti(await sesler()),
+  };
+  const secili = bolum ? { kaynak: rapor.kaynak, [bolum]: rapor[bolum] } : rapor;
+  process.stdout.write(JSON.stringify(secili, null, 1));
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((e) => {
+    console.error('🔴 ÖLÇÜLEMEDİ:', e.message);
+    process.exit(2);
+  });
+}
