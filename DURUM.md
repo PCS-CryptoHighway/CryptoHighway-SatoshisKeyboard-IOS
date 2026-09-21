@@ -52,6 +52,19 @@ DIŞARIDAN alır: 2.0'da havuz gerçek oyuncuların koyduğundan doğar.
   çözüyor; hızlandırmak görüntü çözümünü yeniden yazmak demek. Bugün
   dokunulmadı — filo zaten bütçenin altında.
 
+**Drift betiği (koruma kuralı 5) — `scripts/drift.sh`, salt okunur.**
+Eski remote'u fetch edip `sk`de OLMAYAN commit'leri dal dal listeler.
+Üç katman koruma: yalnız `git fetch` (push/cherry-pick/çalışma ağacı yok),
+başlamadan **`eski`nin push URL'si `no_push` mu** diye ölçer (değilse
+çalışmayı reddeder — mutasyonla kanıtlı), `--no-tags`. Ağ yoksa ya da fetch
+düşerse **ÖLÇÜLEMEDİ (çıkış 2)** der; "drift yok" demez. **Cherry-pick
+ETMEZ:** hangi commit'in alınacağı hükümdür (emsal M1-A7).
+**Bugünkü ölçüm:** IOS 4 dal · 92 commit (`feat/gorsel-deneyim` 72,
+`feat/ev-ekrani` 18 — ikisi de M1-A7'de hükme bağlanmıştı; `k1-ultimate-1m`
+ve `surum/1.2.1` birer commit). Server 2 dal · 8 commit
+(`asc-gonderim-kapisi` 7 — ikisi M1-A7'de alınmıştı, kalanlar 1.3 defteri).
+**Tabanımız `inis/gorsel-1`de drift YOK.** Betik Server'a da kondu.
+
 🔴 **FİLO YEŞİLİ YARIŞA BAĞLIYMIŞ — ve bir kırmızıyı gizliyormuş.**
 `tools/nobetler.sh` sonuç dosyalarını **basename** ile adlandırıyordu; iki
 nöbetin adı aynı olunca (`tools/feel/doktrin_sesi_guard.py` ve
