@@ -81,6 +81,50 @@ def anahtar_mi(v: str) -> bool:
     return " " not in v and bool(ANAHTAR.match(v))
 
 
+# ── VERİ HAVUZLARI (nesir DEĞİL) · 2026-09-21 ────────────────────────────
+# Bir dizi literalinde üç "kelime" görünmesi onu oyuncu metni yapmaz. İki
+# gerçek karşı örnek SK çekirdeğinde doğdu ve bu kapıyı kırdı:
+#
+#   · `catlaklar` — SVG yol verisi ("M118 348 L150 300 …"). Sayaç M/L
+#     komutlarını kelime sanıyor. Çevrilecek bir şey YOK: bu bir geometri.
+#   · `kazima`    — Bitcoin GENESIS BLOĞUNUN alanları ("nVersion=1
+#     hashPrevBlock=00000000 …"). Ekranda görünür ama çevrilmez; bir hash'in
+#     Türkçesi olmaz. Anayasanın İngilizce alıntı sınıfıyla aynı yerde.
+#
+# ⚠ İSTİSNA KENDİLİĞİNDEN KAPANIR: havuz ADI yetmez. Muafiyet üç koşulu
+#   birden ister — ad + dosya + **içeriğin BİÇİMİ**. Havuza bir gün bir
+#   cümle girerse biçim koşulu düşer ve havuz yeniden NESİR sayılır; yani
+#   "bir kez muaf, hep muaf" olmaz. Muafiyet ada değil, adın ALTINDAKİ ŞEYE
+#   verilir ve her koşuda yeniden ölçülür.
+VERI_HAVUZLARI = {
+    # ad: (dosya parçası, gerekçe)
+    "catlaklar": ("SK/Cekirdek/SKKlavyeDuzeni.swift", "SVG yol geometrisi"),
+    "kazima": ("SK/Cekirdek/SKKlavyeDuzeni.swift", "Bitcoin genesis bloğu alanları"),
+}
+
+
+def veri_havuzu_mu(ad: str, dosya: str, dizeler: list[str]) -> bool:
+    kayit = VERI_HAVUZLARI.get(ad)
+    if not kayit:
+        return False
+    parca, _gerekce = kayit
+    if parca not in dosya:
+        return False
+    # Ekstra kapı: içeriğin kendisi de VERİ görünmeli — ya SVG yol komutuyla
+    # başlamalı ya da `ad=deger` çiftleri taşımalı. Muafiyet ada değil,
+    # ADIN ALTINDAKİ ŞEYE verilir.
+    for d in dizeler:
+        # SVG yolu: `M`/`m` ile başlar, sonrası komut harfleri ve sayılar.
+        svg = bool(re.fullmatch(r"[MmLlHhVvCcSsQqTtAaZz0-9\s.,-]+", d)) and bool(re.match(r"^[Mm]\s*-?\d", d))
+        # Alan listesi: BOŞLUKLA ayrılan her parça `ad=deger` olmalı. Tek bir
+        # serbest kelime bile muafiyeti düşürür — cümle sızamaz.
+        parcalar = [x for x in d.split() if x]
+        cift = bool(parcalar) and all(re.fullmatch(r"[A-Za-z_][\w.]*=[\w.:+-]+", x) for x in parcalar)
+        if not (svg or cift):
+            return False
+    return True
+
+
 def nesir_mi(v: str) -> bool:
     if anahtar_mi(v):
         return False
@@ -94,7 +138,10 @@ def bulgular():
         g = yorumsuz(p.read_text(encoding="utf-8", errors="replace"))
         for m in DIZI.finditer(g):
             ad, govde = m.group(1), m.group(2)
-            nesirler = [d.group(1) for d in DIZE.finditer(govde) if nesir_mi(d.group(1))]
+            dizeler = [d.group(1) for d in DIZE.finditer(govde)]
+            if veri_havuzu_mu(ad, str(p.relative_to(KOK)), dizeler):
+                continue
+            nesirler = [d for d in dizeler if nesir_mi(d)]
             if nesirler:
                 out.append((str(p.relative_to(KOK)), ad, nesirler))
     return out
