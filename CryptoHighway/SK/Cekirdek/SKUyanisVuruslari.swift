@@ -58,26 +58,16 @@ public enum SKVurus: String, CaseIterable, Sendable {
     /// Çizelgedeki sıra (0-tabanlı).
     public var sira: Int { SKVurus.allCases.firstIndex(of: self)! }
 
-    /// Sunum panelinin etiketi. `waking`in yoktur.
-    public var etiket: String? {
-        switch self {
-        case .intro: return "0.0 s · Typing on a black screen"
-        case .prompt: return "4 s · Press any key"
-        case .waking: return nil
-        case .awake: return "5 s · Keyboard wakes, live BTC"
-        case .strikeOffer: return "9 s · LONG or SHORT"
-        case .strikeLive: return "12 s · First Strike"
-        case .strikeResult: return "27 s · Result card"
-        case .leaderboard: return "28 s · Live leaderboard"
-        case .connect: return "33 s · Connect a wallet"
-        case .identity: return "40 s · Handle and trial bar"
-        case .arcadeCall: return "48 s · Arcade round call"
-        case .arcadeLocked: return "55 s · Round locked, Day 1"
-        case .arcadeResult: return "1:55 · Round result"
-        }
-    }
-
-    /// Etiketin söylediği sahne anı (saniye). `waking`in yoktur.
+    /// Sunum panelindeki sahne anı (saniye). `waking`in yoktur.
+    ///
+    /// ⚠ ETİKET METNİ BURADA YOK ve bu bir eksik değil bir YER kararı.
+    ///   Prototipin tablosu satır başına bir cümle taşıyor
+    ///   ("9 s · LONG or SHORT"); o cümle sunum panelinin METNİdir ve
+    ///   `strings_doctor` onu ulaşılamaz İngilizce literal sayar — haklı
+    ///   olarak: dil katmanından geçmemiş bir metin çeviriye de erişime de
+    ///   kapalıdır. Çekirdeğin ihtiyacı olan şey cümle değil ANdır; cümle
+    ///   sunum paneliyle birlikte, dil katmanının içinde M1-C'de doğar.
+    ///   (Ölçüldü 2026-09-21: 12 etiket taşınınca C12 mandalı 5 → 17.)
     public var tabloSaniyesi: Double? {
         switch self {
         case .intro: return 0
@@ -133,7 +123,7 @@ public enum SKUyanisVuruslari {
     public static let sira: [SKVurus] = SKVurus.allCases
 
     /// Sunum panelinin tablosu — `waking` HARİÇ (tabloda satırı yok).
-    public static let tablo: [SKVurus] = SKVurus.allCases.filter { $0.etiket != nil }
+    public static let tablo: [SKVurus] = SKVurus.allCases.filter { $0.tabloSaniyesi != nil }
 
     /// Zamanlayıcısız, tablo anlarına göre: verilen saniyede hangi vuruş?
     /// `waking` bir oyuncu eylemiyle doğduğu için bu aramaya GİRMEZ.

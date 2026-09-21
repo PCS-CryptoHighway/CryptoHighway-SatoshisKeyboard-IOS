@@ -164,7 +164,11 @@ async function vuruslar() {
     sayi: m.BEATS.length,
     siraSayisi: order.length,
     sira: order,
-    beats: m.BEATS.map((b) => ({ id: b.id, label: b.label, saniye: saniye(b.label) })),
+    // ⚠ ETİKET METNİ REFERANSA GİRMEZ. Cümlenin kendisi sunum panelinin
+    //   metnidir ve Swift'e taşınmadı (gerekçe `SKUyanisVuruslari.swift`te:
+    //   dil katmanından geçmemiş literal, `strings_doctor` C12 mandalını
+    //   5 → 17 yapıyordu). Ölçülen şey cümle değil, cümlenin söylediği AN.
+    beats: m.BEATS.map((b) => ({ id: b.id, saniye: saniye(b.label) })),
     zamanlar,
   };
 }

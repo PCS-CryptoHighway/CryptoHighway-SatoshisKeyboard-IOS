@@ -76,12 +76,20 @@ sınanamaz. Hizalanmadıysa `hizalandiMi` false ve bu SAKLANMAZ.
 ⚠ **Metinler taşınmadı** (`LINE1`, `LINE2`, `AI_LINE`): oyuncunun okuduğu
 metin dil katmanı kararıyla M1-C'de doğar. Çizelge metinsiz de ölçülebilir.
 
-**Kanıt:** `sk_cekirdek_guard` **2.957 alan · prototip ≡ Swift**; yeni
+⚠ **Etiket metinleri taşınmadı — ve bunu bir nöbet söyledi.** İlk yazımda
+sunum tablosunun 12 cümlesi ("9 s · LONG or SHORT") Swift'e girdi;
+`strings_doctor` C12 mandalı **5 → 17** oldu. Haklıydı: dil katmanından
+geçmemiş bir literal çeviriye de erişime de kapalıdır. Çekirdeğin ihtiyacı
+cümle değil AN — cümle sunum paneliyle birlikte M1-C'de doğar. Swift artık
+kimlik + saniye taşıyor, mandal 5'e döndü.
+
+**Kanıt:** `sk_cekirdek_guard` **2.945 alan · prototip ≡ Swift**; yeni
 `tools/numbers/sk_anatomi_guard.py` (M1-C iskeleti) A1 sıra · A2 tablo ·
 A3 zaman yasalarını tutuyor. **A4 kareler bugün ÖLÇÜLMÜYOR ve bunu söylüyor**
 — `-skBeat` kareleri M1-C'de doğar, son tarih 2026-12-31 (kendiliğinden
-açılır). **Mutasyonla kanıtlı:** `waking` silinince A1 kırmızı, `WAKE_MS`
-900 → 1000 olunca A3 kırmızı.
+açılır). **Üç mutasyonla kanıtlı:** `waking` silinince A1 kırmızı, `WAKE_MS`
+900 → 1000 olunca A3 kırmızı, `strikeResult` saniyesi 27 → 26 olunca A2
+kırmızı.
 
 **Sıradaki:** (d) kural vektörleri.
 

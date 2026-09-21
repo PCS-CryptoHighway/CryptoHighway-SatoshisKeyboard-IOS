@@ -77,7 +77,7 @@ cikti["vuruslar"] = [
     "siraSayisi": SKUyanisVuruslari.sira.count,
     "sira": SKUyanisVuruslari.sira.map { $0.rawValue },
     "beats": SKUyanisVuruslari.tablo.map {
-        ["id": $0.rawValue, "label": $0.etiket!, "saniye": $0.tabloSaniyesi!] as [String: Any]
+        ["id": $0.rawValue, "saniye": $0.tabloSaniyesi!] as [String: Any]
     },
     "zamanlar": [
         "T_LINE1": SKUyanisZamanlari.satir1BaslamaMs,

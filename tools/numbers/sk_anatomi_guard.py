@@ -16,7 +16,8 @@ yazılmadı. Ama çizelgenin kendisi BUGÜN var ve bugünden ölçülebilir. İs
   A1 SIRA — Swift'teki 13 vuruş, prototipin `Landing.tsx` `ORDER` dizisiyle
      AYNI ADLARDA ve AYNI SIRADA. (Kaynak okunur; kopya değil, ölçüm.)
   A2 TABLO — Sunum panelinin 12 satırı (`onboarding-beats.ts`) Swift'te
-     etiketiyle ve saniyesiyle duruyor; 13'ten 12'ye düşen fark TAM OLARAK
+     kimliğiyle ve saniyesiyle duruyor (ETİKET METNİ taşınmadı — o cümle
+     dil katmanıyla M1-C'de doğar); 13'ten 12'ye düşen fark TAM OLARAK
      `waking` — yani oyuncu-tetikli geçiş. Fark başka bir vuruş olursa
      kırmızı: bu ayrım uyanışın tek gerçek oyuncu anıdır.
   A3 ZAMAN — Adlandırılmış zamanlamalar (`T_PROMPT`, `WAKE_MS` …) Swift'te
@@ -79,6 +80,20 @@ def prototip_vuruslari() -> tuple[dict | None, str]:
         return None, f"üretici çıktısı okunamadı: {e}"
 
 
+def swift_tablo_saniyeleri() -> dict[str, float]:
+    """`tabloSaniyesi` switch'inden vuruş → saniye. Yorumlar sökülür."""
+    ham = VURUS_SWIFT.read_text(encoding="utf-8")
+    kod = re.sub(r"^\s*//.*$", "", ham, flags=re.M)
+    bolum = kod.split("var tabloSaniyesi", 1)
+    if len(bolum) < 2:
+        return {}
+    govde = bolum[1].split("\n    }", 1)[0]
+    out: dict[str, float] = {}
+    for m in re.finditer(r"case \.(\w+):\s*return\s+([\d.]+)", govde):
+        out[m.group(1)] = float(m.group(2))
+    return out
+
+
 def swift_vuruslari() -> tuple[list[str], dict[str, int], str]:
     """Swift kaynağından sıra ve zamanlamalar — yorumlar SÖKÜLEREK."""
     if not VURUS_SWIFT.is_file():
@@ -126,10 +141,28 @@ def main() -> int:
     fark = [v for v in ref["sira"] if v not in tablo_idler]
     if set(fark) != TABLO_DISI:
         kirmizi.append(f"A2 TABLO: sıradan tabloya düşen vuruş(lar) {fark}, beklenen {sorted(TABLO_DISI)}")
-    ham = VURUS_SWIFT.read_text(encoding="utf-8")
+    # ⚠ ETİKET METNİ DENETLENMEZ, ÇÜNKÜ TAŞINMADI: sunum panelinin cümlesi
+    #   dil katmanıyla M1-C'de doğar (gerekçe `SKUyanisVuruslari.swift`te).
+    #   Ölçülen şey cümle değil, cümlenin söylediği AN — ve o an Swift'te
+    #   `tabloSaniyesi` olarak duruyor.
     for b in ref["beats"]:
-        if f'"{b["label"]}"' not in ham:
-            kirmizi.append(f"A2 TABLO: `{b['id']}` etiketi Swift'te YOK: {b['label']!r}")
+        if b["id"] not in sira:
+            kirmizi.append(f"A2 TABLO: `{b['id']}` Swift sırasında YOK")
+
+    # Saniyeler: prototipin etiketinden çıkan sayı ↔ Swift'in `tabloSaniyesi`.
+    swift_sn = swift_tablo_saniyeleri()
+    if len(swift_sn) < len(ref["beats"]):
+        kirmizi.append(f"A2 TABLO: Swift'te {len(swift_sn)} saniye okundu, "
+                       f"prototipte {len(ref['beats'])} satır var")
+    for b in ref["beats"]:
+        # `strike-offer` → `strikeOffer`
+        parcalar = b["id"].split("-")
+        swift_adi = parcalar[0] + "".join(x.capitalize() for x in parcalar[1:])
+        if swift_adi not in swift_sn:
+            kirmizi.append(f"A2 TABLO: `{swift_adi}` için `tabloSaniyesi` yok")
+        elif abs(swift_sn[swift_adi] - b["saniye"]) > 1e-9:
+            kirmizi.append(f"A2 TABLO: `{swift_adi}` saniyesi Swift {swift_sn[swift_adi]} "
+                           f"≠ prototip {b['saniye']}")
 
     # ── A3 ZAMAN ──────────────────────────────────────────────────────────
     for ad, deger in ref["zamanlar"].items():
