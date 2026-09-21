@@ -71,4 +71,25 @@ for ses in SKSesSentezi.sentezSirasi {
 }
 cikti["ses"] = ["sampleRate": 48_000, "seed": 1, "sesler": sesler]
 
+// ── (c) uyanış vuruşları ─────────────────────────────────────────────────
+cikti["vuruslar"] = [
+    "sayi": SKUyanisVuruslari.tablo.count,
+    "siraSayisi": SKUyanisVuruslari.sira.count,
+    "sira": SKUyanisVuruslari.sira.map { $0.rawValue },
+    "beats": SKUyanisVuruslari.tablo.map {
+        ["id": $0.rawValue, "label": $0.etiket!, "saniye": $0.tabloSaniyesi!] as [String: Any]
+    },
+    "zamanlar": [
+        "T_LINE1": SKUyanisZamanlari.satir1BaslamaMs,
+        "T_LINE1_END": SKUyanisZamanlari.satir1BitisMs,
+        "T_LINE2_END": SKUyanisZamanlari.satir2BitisMs,
+        "T_PROMPT": SKUyanisZamanlari.istemMs,
+        "WAKE_MS": SKUyanisZamanlari.uyanmaMs,
+        "AI_DELAY_MS": SKUyanisZamanlari.aiGecikmesiMs,
+        "OFFER_AFTER_AI_MS": SKUyanisZamanlari.teklifAiSonrasiMs,
+        "RESULT_TO_BOARD_MS": SKUyanisZamanlari.sonuctanTabloyaMs,
+        "BOARD_TO_CONNECT_MS": SKUyanisZamanlari.tablodanBaglantiyaMs,
+    ],
+]
+
 print(j(cikti))

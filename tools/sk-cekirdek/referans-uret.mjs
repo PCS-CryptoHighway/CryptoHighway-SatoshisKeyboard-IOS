@@ -128,11 +128,44 @@ async function duzen() {
 }
 
 // ── (c) UYANIŞ VURUŞLARI ──────────────────────────────────────────────────
+// İki kaynak: vuruş TABLOSU `onboarding-beats.ts`te (sunum paneli oradan
+// okur), SIRA ve ADLANDIRILMIŞ ZAMANLAMALAR `Landing.tsx`te. `Landing.tsx`
+// bir React ekranı — node çalıştıramaz; sabitler çıpayla KESİLİR, çıpa
+// kayarsa üretici durur.
 async function vuruslar() {
   const m = await ice('src/config/onboarding-beats.ts');
+  const ham = readFileSync(join(KOK, 'src/screens/Landing.tsx'), 'utf8');
+
+  const sira = ham.match(/const ORDER: BeatId\[\] = \[([\s\S]*?)\]/);
+  if (!sira) throw new Error('ÇIPA KAYDI: Landing.tsx ORDER bulunamadı');
+  const order = [...sira[1].matchAll(/'([a-z-]+)'/g)].map((x) => x[1]);
+  if (order.length === 0) throw new Error('ÇIPA KAYDI: ORDER boş');
+
+  const sabit = (ad) => {
+    const m2 = ham.match(new RegExp(`const ${ad} = (\\d+)\\b`));
+    if (!m2) throw new Error(`ÇIPA KAYDI: Landing.tsx sabiti yok: ${ad}`);
+    return Number(m2[1]);
+  };
+  const zamanlar = Object.fromEntries(
+    ['T_LINE1', 'T_LINE1_END', 'T_LINE2_END', 'T_PROMPT', 'WAKE_MS', 'AI_DELAY_MS',
+     'OFFER_AFTER_AI_MS', 'RESULT_TO_BOARD_MS', 'BOARD_TO_CONNECT_MS'].map((a) => [a, sabit(a)]),
+  );
+
+  // Tablo etiketindeki saniye ("9 s …", "1:55 · …") sayıya çevrilir: Swift
+  // tarafı da aynı sayıyı taşır ve kayarsa nöbet görür.
+  const saniye = (label) => {
+    const dk = label.match(/^(\d+):(\d{2})/);
+    if (dk) return Number(dk[1]) * 60 + Number(dk[2]);
+    const sn = label.match(/^([\d.]+)\s*s/);
+    return sn ? Number(sn[1]) : null;
+  };
+
   return {
     sayi: m.BEATS.length,
-    beats: m.BEATS.map((b) => ({ id: b.id, label: b.label })),
+    siraSayisi: order.length,
+    sira: order,
+    beats: m.BEATS.map((b) => ({ id: b.id, label: b.label, saniye: saniye(b.label) })),
+    zamanlar,
   };
 }
 

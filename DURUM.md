@@ -54,7 +54,36 @@ Bu yüzden eşlik `kitiUret()` ile ölçülür. **İki mutasyonla kanıtlı:**
 `fire`ın kura/gürültü sırası ters çevrilince 270 fark; sentez sırasında
 `click ↔ thock` yer değiştirince 132 fark.
 
-**Sıradaki:** (c) `SKSaat` + `SKUyanisVuruslari` · (d) kural vektörleri.
+**(c) `SKUyanisVuruslari.swift` + `SKSaat.swift` — uyanışın çizelgesi.**
+**13 vuruş** (`Landing.tsx` `ORDER` sırası), **12 tablo satırı**
+(`onboarding-beats.ts`, sunum paneli) ve **9 adlandırılmış zamanlama**
+(`T_LINE1` 300 · `T_LINE1_END` 2500 · `T_LINE2_END` 3700 · `T_PROMPT` 4000 ·
+`WAKE_MS` 900 · `AI_DELAY_MS` 1000 · `OFFER_AFTER_AI_MS` 900 ·
+`RESULT_TO_BOARD_MS` 1800 · `BOARD_TO_CONNECT_MS` 5200).
+
+⚠ **12 mi 13 mü — ikisi de doğru, ayrı şeyler sayılıyor.** Tabloda 12 satır
+var; `BeatId` tipinde bir tane daha: **`waking`**. O bir satır değil bir
+GEÇİŞ — tuşa basıldığı an başlar, 900 ms sonra `awake`e düşer ve sunum
+panelinde atlanacak bir "an"ı yoktur. Bu ayrım uyanışın tek oyuncu-tetikli
+anıdır; nöbet farkın TAM OLARAK `waking` olmasını şart koşuyor.
+
+**`SKSaat`** iki zamanı ayrı tutar: **duvar saati** (sunucuyla hizalanır —
+`GET /sk/time` bu iş için doğdu; gidiş-dönüşün yarısı eklenir) ve **tek yönlü
+süre** (monoton; geri sayım ve vuruş ilerleyişi bunu okur). Saatin kendi
+kaynağı YOK: `Date()` çağırmaz, dışarıdan alır — kendi kaynağını okuyan saat
+sınanamaz. Hizalanmadıysa `hizalandiMi` false ve bu SAKLANMAZ.
+
+⚠ **Metinler taşınmadı** (`LINE1`, `LINE2`, `AI_LINE`): oyuncunun okuduğu
+metin dil katmanı kararıyla M1-C'de doğar. Çizelge metinsiz de ölçülebilir.
+
+**Kanıt:** `sk_cekirdek_guard` **2.957 alan · prototip ≡ Swift**; yeni
+`tools/numbers/sk_anatomi_guard.py` (M1-C iskeleti) A1 sıra · A2 tablo ·
+A3 zaman yasalarını tutuyor. **A4 kareler bugün ÖLÇÜLMÜYOR ve bunu söylüyor**
+— `-skBeat` kareleri M1-C'de doğar, son tarih 2026-12-31 (kendiliğinden
+açılır). **Mutasyonla kanıtlı:** `waking` silinince A1 kırmızı, `WAKE_MS`
+900 → 1000 olunca A3 kırmızı.
+
+**Sıradaki:** (d) kural vektörleri.
 
 ## 2026-09-21 · M1-B1 · tema token katmanı (adım 1/3)
 

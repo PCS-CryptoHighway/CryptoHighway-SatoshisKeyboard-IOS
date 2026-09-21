@@ -1087,56 +1087,95 @@
  },
  "vuruslar": {
   "sayi": 12,
+  "siraSayisi": 13,
+  "sira": [
+   "intro",
+   "prompt",
+   "waking",
+   "awake",
+   "strike-offer",
+   "strike-live",
+   "strike-result",
+   "leaderboard",
+   "connect",
+   "identity",
+   "arcade-call",
+   "arcade-locked",
+   "arcade-result"
+  ],
   "beats": [
    {
     "id": "intro",
-    "label": "0.0 s · Typing on a black screen"
+    "label": "0.0 s · Typing on a black screen",
+    "saniye": 0
    },
    {
     "id": "prompt",
-    "label": "4 s · Press any key"
+    "label": "4 s · Press any key",
+    "saniye": 4
    },
    {
     "id": "awake",
-    "label": "5 s · Keyboard wakes, live BTC"
+    "label": "5 s · Keyboard wakes, live BTC",
+    "saniye": 5
    },
    {
     "id": "strike-offer",
-    "label": "9 s · LONG or SHORT"
+    "label": "9 s · LONG or SHORT",
+    "saniye": 9
    },
    {
     "id": "strike-live",
-    "label": "12 s · First Strike"
+    "label": "12 s · First Strike",
+    "saniye": 12
    },
    {
     "id": "strike-result",
-    "label": "27 s · Result card"
+    "label": "27 s · Result card",
+    "saniye": 27
    },
    {
     "id": "leaderboard",
-    "label": "28 s · Live leaderboard"
+    "label": "28 s · Live leaderboard",
+    "saniye": 28
    },
    {
     "id": "connect",
-    "label": "33 s · Connect a wallet"
+    "label": "33 s · Connect a wallet",
+    "saniye": 33
    },
    {
     "id": "identity",
-    "label": "40 s · Handle and trial bar"
+    "label": "40 s · Handle and trial bar",
+    "saniye": 40
    },
    {
     "id": "arcade-call",
-    "label": "48 s · Arcade round call"
+    "label": "48 s · Arcade round call",
+    "saniye": 48
    },
    {
     "id": "arcade-locked",
-    "label": "55 s · Round locked, Day 1"
+    "label": "55 s · Round locked, Day 1",
+    "saniye": 55
    },
    {
     "id": "arcade-result",
-    "label": "1:55 · Round result"
+    "label": "1:55 · Round result",
+    "saniye": 115
    }
-  ]
+  ],
+  "zamanlar": {
+   "T_LINE1": 300,
+   "T_LINE1_END": 2500,
+   "T_LINE2_END": 3700,
+   "T_PROMPT": 4000,
+   "WAKE_MS": 900,
+   "AI_DELAY_MS": 1000,
+   "OFFER_AFTER_AI_MS": 900,
+   "RESULT_TO_BOARD_MS": 1800,
+   "BOARD_TO_CONNECT_MS": 5200
+  }
  },
  "kurallar": {
   "merdiven": {

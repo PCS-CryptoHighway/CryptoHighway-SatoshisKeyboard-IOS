@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""
+SK ANATOMİ NÖBETİ — uyanışın çizelgesi (İSKELET, M1-C'de tamamlanır)
+══════════════════════════════════════════════════════════════════════════════
+
+═══ NE OLACAK (M1-C) ════════════════════════════════════════════════════════
+Plan §0.5: *"SKUyanisRoot … 13 beat + zamanlamalar (sk_anatomi_guard) … Kabul:
+`-skBeat` 13 kare."* Yani bu nöbetin OLGUN hâli iki şeyi birden ölçecek:
+çizelgenin SÖZLEŞMESİNİ ve ekrandaki 13 KAREYİ.
+
+═══ NE BUGÜN (iskelet) ══════════════════════════════════════════════════════
+Kareler henüz doğmadı — uyanış ekranı M1-C'nin işi ve bu oturumda arayüz
+yazılmadı. Ama çizelgenin kendisi BUGÜN var ve bugünden ölçülebilir. İskelet
+üç yasayı şimdiden tutuyor:
+
+  A1 SIRA — Swift'teki 13 vuruş, prototipin `Landing.tsx` `ORDER` dizisiyle
+     AYNI ADLARDA ve AYNI SIRADA. (Kaynak okunur; kopya değil, ölçüm.)
+  A2 TABLO — Sunum panelinin 12 satırı (`onboarding-beats.ts`) Swift'te
+     etiketiyle ve saniyesiyle duruyor; 13'ten 12'ye düşen fark TAM OLARAK
+     `waking` — yani oyuncu-tetikli geçiş. Fark başka bir vuruş olursa
+     kırmızı: bu ayrım uyanışın tek gerçek oyuncu anıdır.
+  A3 ZAMAN — Adlandırılmış zamanlamalar (`T_PROMPT`, `WAKE_MS` …) Swift'te
+     aynı sayıyı taşıyor ve tablo saniyeleri ARTAN sırada.
+
+  ⏸ A4 KARELER — `-skBeat` ile 13 kare. **Bugün koşmuyor** ve bunu SÖYLÜYOR;
+     "ölçmedim" ile "temiz" aynı şekle sahip olmasın. Kendiliğinden açılır:
+     kareler doğduğu an ölçmeye başlar.
+
+═══ NEDEN AYRI NÖBET (sk_cekirdek_guard varken) ══════════════════════════════
+`sk_cekirdek_guard` sayı EŞLİĞİNİ ölçer: iki taraf aynı sayıyı mı veriyor.
+Bu nöbet ANATOMİYİ ölçer: çizelgenin kendi iç tutarlılığını (sıra artıyor mu,
+tablo ile sıra arasındaki fark doğru mu, kareler doğdu mu). Biri "port doğru
+mu", öteki "uyanış hâlâ uyanış mı" diye sorar. Sayı eşitken anatomi bozulabilir.
+
+⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: prototip kaynağı yoksa 2 döner.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+CEKIRDEK = KOK / "CryptoHighway/SK/Cekirdek"
+VURUS_SWIFT = CEKIRDEK / "SKUyanisVuruslari.swift"
+URETICI = KOK / "tools/sk-cekirdek/referans-uret.mjs"
+
+# A4'ün açılacağı yer: kareler buraya düşecek (M1-C).
+KARE_DIZINI = KOK / "karne/skbeat"
+# Kareler doğmazsa bu nöbet sonsuza kadar sessiz kalmasın.
+KARE_SON_TARIH = "2026-12-31"
+
+# `waking` — tabloda olmayan tek vuruş. Bu fark bir kusur değil, bir KARAR.
+TABLO_DISI = {"waking"}
+
+
+def olculemedi(m: str) -> int:
+    print(f"🔴 ÖLÇÜLEMEDİ: {m}")
+    return 2
+
+
+def prototip_vuruslari() -> tuple[dict | None, str]:
+    nd = shutil.which("node")
+    if not nd:
+        return None, "node yok"
+    if not URETICI.is_file():
+        return None, f"üretici yok: {URETICI}"
+    p = subprocess.run([nd, str(URETICI), "--bolum", "vuruslar"],
+                       capture_output=True, text=True, cwd=KOK)
+    if p.returncode != 0:
+        return None, (p.stderr.strip().splitlines() or ["üretici 0 dışı döndü"])[0]
+    try:
+        return json.loads(p.stdout)["vuruslar"], ""
+    except Exception as e:  # noqa: BLE001
+        return None, f"üretici çıktısı okunamadı: {e}"
+
+
+def swift_vuruslari() -> tuple[list[str], dict[str, int], str]:
+    """Swift kaynağından sıra ve zamanlamalar — yorumlar SÖKÜLEREK."""
+    if not VURUS_SWIFT.is_file():
+        return [], {}, f"kaynak yok: {VURUS_SWIFT}"
+    ham = VURUS_SWIFT.read_text(encoding="utf-8")
+    kod = re.sub(r"^\s*//.*$", "", ham, flags=re.M)
+
+    # `case intro` · `case strikeOffer = "strike-offer"`
+    sira: list[str] = []
+    govde = kod.split("public enum SKVurus", 1)
+    if len(govde) < 2:
+        return [], {}, "SKVurus enum'u bulunamadı"
+    gövde_metni = govde[1].split("\n}", 1)[0]
+    for m in re.finditer(r"^\s*case\s+(\w+)(?:\s*=\s*\"([^\"]+)\")?", gövde_metni, re.M):
+        sira.append(m.group(2) or m.group(1))
+
+    zaman: dict[str, int] = {}
+    for m in re.finditer(r"public static let (\w+): Int = ([\d_]+)\s*//\s*(\w+)", kod):
+        zaman[m.group(3)] = int(m.group(2).replace("_", ""))
+    return sira, zaman, ""
+
+
+def main() -> int:
+    ref, hata = prototip_vuruslari()
+    if ref is None:
+        return olculemedi(hata)
+    sira, zaman, hata = swift_vuruslari()
+    if hata:
+        return olculemedi(hata)
+
+    kirmizi: list[str] = []
+
+    # ── VAKUM: araç gerçekten okuyor mu ───────────────────────────────────
+    if len(sira) < 5 or len(zaman) < 5:
+        return olculemedi(
+            f"Swift kaynağından yalnız {len(sira)} vuruş / {len(zaman)} zaman okundu — "
+            "ayrıştırıcı bayat, 'temiz' demek anlamsız")
+
+    # ── A1 SIRA ───────────────────────────────────────────────────────────
+    if sira != ref["sira"]:
+        kirmizi.append(f"A1 SIRA: Swift {sira}\n        prototip {ref['sira']}")
+
+    # ── A2 TABLO ──────────────────────────────────────────────────────────
+    tablo_idler = [b["id"] for b in ref["beats"]]
+    fark = [v for v in ref["sira"] if v not in tablo_idler]
+    if set(fark) != TABLO_DISI:
+        kirmizi.append(f"A2 TABLO: sıradan tabloya düşen vuruş(lar) {fark}, beklenen {sorted(TABLO_DISI)}")
+    ham = VURUS_SWIFT.read_text(encoding="utf-8")
+    for b in ref["beats"]:
+        if f'"{b["label"]}"' not in ham:
+            kirmizi.append(f"A2 TABLO: `{b['id']}` etiketi Swift'te YOK: {b['label']!r}")
+
+    # ── A3 ZAMAN ──────────────────────────────────────────────────────────
+    for ad, deger in ref["zamanlar"].items():
+        if ad not in zaman:
+            kirmizi.append(f"A3 ZAMAN: `{ad}` Swift'te adlandırılmamış")
+        elif zaman[ad] != deger:
+            kirmizi.append(f"A3 ZAMAN: `{ad}` Swift {zaman[ad]} ≠ prototip {deger}")
+    saniyeler = [b["saniye"] for b in ref["beats"]]
+    if saniyeler != sorted(saniyeler):
+        kirmizi.append(f"A3 ZAMAN: tablo saniyeleri artan değil: {saniyeler}")
+
+    print(f"ⓘ SK ANATOMİ: {len(sira)} vuruş · {len(tablo_idler)} tablo satırı · "
+          f"{len(zaman)} adlandırılmış zamanlama")
+
+    # ── A4 KARELER (bugün kapalı, kendiliğinden açılır) ────────────────────
+    kareler = sorted(KARE_DIZINI.glob("*.png")) if KARE_DIZINI.is_dir() else []
+    if kareler:
+        eksik = [v for v in sira if not (KARE_DIZINI / f"{v}.png").is_file()]
+        if eksik:
+            kirmizi.append(f"A4 KARE: {len(eksik)} vuruşun karesi yok: {eksik[:5]}")
+        else:
+            print(f"   ✅ A4 KARE: {len(kareler)} kare, 13 vuruşun hepsi")
+    else:
+        from datetime import date
+        son = date.fromisoformat(KARE_SON_TARIH)
+        kalan = (son - date.today()).days
+        if kalan < 0:
+            kirmizi.append(
+                f"A4 KARE: `{KARE_DIZINI.relative_to(KOK)}` hâlâ boş ve son tarih "
+                f"({KARE_SON_TARIH}) geçti — uyanış karesiz kaldı")
+        else:
+            print(f"   ⏸ A4 KARE: kareler M1-C'de doğar (`-skBeat`). "
+                  f"Son tarih {KARE_SON_TARIH} · kalan {kalan} gün. ÖLÇÜLMEDİ, temiz DEĞİL.")
+
+    if kirmizi:
+        print(f"🔴 SK ANATOMİ: {len(kirmizi)} ihlal")
+        for k in kirmizi:
+            print(f"   ✕ {k}")
+        return 1
+
+    print("✅ SK ANATOMİ (iskelet): sıra · tablo · zamanlamalar tutuyor")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
