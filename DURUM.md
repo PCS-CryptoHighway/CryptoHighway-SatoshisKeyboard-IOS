@@ -91,7 +91,31 @@ açılır). **Üç mutasyonla kanıtlı:** `waking` silinince A1 kırmızı, `WA
 900 → 1000 olunca A3 kırmızı, `strikeResult` saniyesi 27 → 26 olunca A2
 kırmızı.
 
-**Sıradaki:** (d) kural vektörleri.
+**(d) Kural vektörleri — `SKKlavyeMerdiveni` · `SKForge` ·
+`SKPerpsKotasyon` · `SKOdul`.** Prototipin test vektörleriyle aynı
+girdi-çıktı: merdiven **2.490 seviye / 2.486 KEYS basamağı**, forge **2.496
+basamak** (10 Standard + 2.486) ve basamak bedelleri/ihtimalleri, perps
+kotasyonu (ücretler, kayma, teminat, **likidasyon fiyatı**), harmonik ödül
+(H₁₀₀ ≈ 5,1874; 100 sıranın toplamı **tam 625 KEYS**).
+
+⚠ **Fun/Ranked — play/craft değil.** Sayılar değişmedi, ad değişti (plan §0.3
+KARAR); eşleme kodda yazılı (`SKMod.prototipAdi`) ki "aynı girdi" derken
+hangi girdi olduğu görünsün.
+
+⚠ **Cümleler taşınmadı, KARARLAR taşındı.** Prototipin `capProblem`ı oyuncuya
+İngilizce cümle döndürüyor; çekirdek `SKForgeEngeli` enum'u döndürür (hangi
+engel, hangi sayıyla). Cümle dil katmanıyla M1-D'de doğar — (c)'de ölçülen
+aynı gerekçe.
+
+⚠ **Demo parametreleri ADIYLA demo:** `SKForgeParametreleri.prototipDemo`
+prototipin `DEMO.forge`udur, ürün eğrisi değil; 2.0'ınki sunucudan gelir (M2).
+`keysFirst` uydurulmaz, kalibre edilir (iki tam eğri 317 günde bitsin diye).
+
+**Kanıt:** `sk_cekirdek_guard` **3.336 alan · prototip ≡ Swift** (dört bölüm:
+düzen · ses · vuruşlar · kurallar). **Mutasyonla kanıtlı:** bakım oranı
+0,002 → 0,0021 yapılınca 6 fark (likidasyon fiyatları dâhil), Primal bandı
+1250 → 1249 seviye olunca 11 fark (2490 → 2489, 2486 → 2485).
+`xcodebuild` `** BUILD SUCCEEDED **`.
 
 ## 2026-09-21 · M1-B1 · tema token katmanı (adım 1/3)
 

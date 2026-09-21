@@ -52,8 +52,8 @@ HARNESS = ARAC / "main.swift"
 
 # Y3 — karşılaştırılan yaprak alan sayısının tabanı. Yalnız YUKARI çekilir
 # (her yeni bölüm taşındığında, ölçülen sayıyla); düşerse kapsam daralmış
-# demektir. Ölçüm tarihçesi: 810 (düzen) → 2897 (+ses) → 2945 (+vuruşlar), 2026-09-21.
-VAKUM_TABANI = 2945
+# demektir. Ölçüm tarihçesi: 810 (düzen) → 2897 (+ses) → 2945 (+vuruşlar) → 3336 (+kurallar), 2026-09-21.
+VAKUM_TABANI = 3336
 
 DEVELOPER_DIR = os.environ.get("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
 
