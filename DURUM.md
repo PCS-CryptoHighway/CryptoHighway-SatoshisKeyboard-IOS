@@ -115,6 +115,13 @@ prototipin `DEMO.forge`udur, ürün eğrisi değil; 2.0'ınki sunucudan gelir (M
 düzen · ses · vuruşlar · kurallar). **Mutasyonla kanıtlı:** bakım oranı
 0,002 → 0,0021 yapılınca 6 fark (likidasyon fiyatları dâhil), Primal bandı
 1250 → 1249 seviye olunca 11 fark (2490 → 2489, 2486 → 2485).
+⚠ **Bir nöbet portu düzeltti:** `asagi_yuvarlama_guard` para/eşik
+bağlamında YÖNSÜZ `.rounded()` yasaklıyor — varsayılan bir karar değil bir
+kazadır. Yön açıkça yazıldı ama **aşağı değil**: prototipin `Math.round`u
+yarımı yukarı atar, bedeller pozitiftir, `toNearestOrAwayFromZero` onunla
+bire bir aynı. Aşağı yuvarlamak oyuncunun lehine olurdu ama iki taraf
+ayrışırdı; ekonomiyi değiştirmek bir port turunun işi değil.
+
 `xcodebuild` `** BUILD SUCCEEDED **`.
 
 ## 2026-09-21 · M1-B1 · tema token katmanı (adım 1/3)
