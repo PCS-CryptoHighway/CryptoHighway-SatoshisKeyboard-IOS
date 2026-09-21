@@ -520,6 +520,15 @@ extension Color {
     static var rdlSoluk: Color { brandMuted }
     /// Vurgu: düğme, aktif çip, LIVE (= `brandCyan`).
     static var rdlVurgu: Color { brandCyan }
+    /// ⓘ dairesinin rengi — plan §0.3 rol tablosu: *"vurgu renginde 10 px ·
+    /// %40 opaklık"*. α BURADA ADLANDIRILIR, çağrı yerinde değil:
+    /// `metin_kademesi_guard` taşıyıcı metne uygulanan ADSIZ düşük α'yı
+    /// sayar ve haklıdır — çağrı yerine serpilmiş bir `.opacity(0.4)` bir
+    /// karar değil bir alışkanlıktır. Rolün alfası rolün parçasıdır.
+    /// ⚠ h.44 AÇIK (§0.4): ⓘ görünür mü, uzun basış mı. Görünür hâlin
+    ///   opaklığı budur; karar uzun basışa dönerse bu rol boşa düşer, ve
+    ///   o gün tek satır değişir.
+    static var rdlBilgi: Color { brandCyan.opacity(0.40) }
     /// Kazanç, yukarı mum (= `brandGreen`).
     static var rdlKazanc: Color { brandGreen }
     /// SK long/yukarı, veri değerleri. Pro'da `lfa-second-blue` (#53EAFD).

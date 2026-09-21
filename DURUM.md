@@ -2,6 +2,85 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-21 · M1-B2 KABUK AYAKTA (dal `sk-b2`, `sk`ye birleştirme YOK)
+
+Rapor: `reports/M1-B2-kabuk.md`. Kareler `karne/kabuk/` (versiyonlanmaz).
+
+**`MainTabView.swift` ve `SideMenuView.swift` diff'i SIFIR SATIR.** Kabuk
+`MainTabView`in içinde bir dal değil, AYRI bir kök (`SKKokKabuk`); seçici
+`AppCoordinator.startMainFlow` içinde tek satır (`SKKabukKapisi`). Varsayılan
+`.classic` — bugün uygulamayı açan hiç kimse için hiçbir şey değişmedi.
+
+**Yeni:** `CryptoHighway/SK/Kabuk/` 11 dosya · 1.956 satır. 61 çipin **31'i
+gerçek bir CH ekranına gidiyor**, 9'u dünya kökü, **21'i henüz yazılmadı** ve
+sönük + KAPALI çiziliyor (çalışmayan düğme satılmaz). Çekmece dokuz rayın
+tamamını + 41 satırı (6 bölüm + MORE·SK) taşıyor.
+
+**Ölçülen iki risk:** (1) **Tip denetleyicisi** — `-warn-long-expression-type-
+checking=300` önce/sonra: 2 ifade sınırın üstünde, ikisi de
+`AppleSignInDelegate`, `SK/Kabuk` altında SIFIR. (2) **120 Hz** — simülatörde
+45 sn HUD: Classic 60/0,0 ms ↔ SK 60/0,0 ms. 🔴 **Bu kapıyı AÇMAZ:** simülatör
+60 Hz'e kilitli ve `OLCUM.md`nin hükmü "Debug/simülatör örnekleri hükümden
+düşüldü". **Cihaz yarısı Reader'da.**
+
+**Dokuz nöbet kırmızıya döndü, dokuzu da DÜZELTİLDİ** (`yazi_rolu` eklediğim
+yeni yazı rolünü reddetti ve haklıydı — §0.3'te zaten bir rol vardı;
+`hedef_alani` 16pt ikonları yakaladı → glif 16, hedef 44; `hesap_kapsam`
+enterpolasyonla üretildiği için GÖREMEDİĞİ pil anahtarlarını yakaladı → altısı
+düz yazıldı). **İki mandal gerekçeyle hareket etti:** `tap_jesti` 85→86,
+`muafiyet` 66→67 — ikisi de çekmecenin arka planı, gerekçe taban dosyalarında.
+
+**Bilerek yapılmayan ve yeşil yazılmayanlar:** beş pil tarafının kökü henüz
+yok ve yerlerine yakın CH ekranı KONMADI · ray derinlik ekranında görünmüyor
+(kabuk dünyanın köküne takılı; taslakta her zaman duruyor) · Train/Dōjō ve
+Pro'da çift chrome · Pro karesinde `SIMULATED` çipi (canlı dil M1-E) ·
+törenler SK kökünde yok · Pro pili döngüyü gösterir, doğrudan seçmez
+(`CryptoView` dışarıdan coin okumuyor).
+
+⚠ **Sekme çubuğu açık gri ve sebebi ÖLÇÜLDÜ:** üç reçete denendi (onAppear ·
+init · Classic'in birebir aynısı), üçü de aynı kareyi verdi — iOS 26+ yüzen
+cam çubuğu `UITabBarAppearance.backgroundColor`u yok sayıyor. Classic'in koyu
+görünmesi arkasındaki İÇERİKTEN geliyor. Taban iOS 17.6'nın yüzen olmayan
+çubuğu için ayar doğru şeydir ama 17.x runtime olmadığı için DOĞRULANMADI.
+
+**Reader'a:** h.43 (pil seçenekleri) ve h.44 (ⓘ) hâlâ açık; yeni soru: ray
+derinlik ekranlarında da dursun mu?
+
+## 2026-09-21 · M1-B2 başladı — tasarım notu (kod yok)
+
+Dal **`sk-b2`** (`sk` @ `1f6c6085`). **`sk`ye birleştirme yok**; hükmü Reader
+verir. Not: `reports/M1-B2-tasarim-notu.md` (commit `bd125088`).
+
+**İki karar ve gerekçeleri:**
+- **SK kabuğu `MainTabView`in içinde bir dal DEĞİL, ayrı bir kök**
+  (`SKKokKabuk`), seçici `AppCoordinator.startMainFlow`. Sebep ölçüldü: o
+  gövde Xcode 27 pes ettiği için zaten `let` duraklarına bölünmüş durumda ve
+  hata eklenen satırda değil zincirin toplamında çıkıyor. Ayrıca bu seçim
+  *"Pro temasında Classic kabuk değişmemiş"* kabulünü bir ümit olmaktan
+  çıkarıp `git diff --stat`e çeviriyor: **`MainTabView.swift` 0 satır.**
+- **Çekmece `ZStack` kardeşi + tek `@State Bool` + Environment kapanışı** —
+  `SideMenuView`in bugünkü bağlanma biçiminin birebir aynısı, kökte sıfır yeni
+  reaktif kaynak. `.sheet` reddedildi: `root_purity_guard` başlığındaki cihaz
+  donması tam olarak "TabView içindeki gövdeye reaktif modifier" desenidir.
+
+**Ölçülen sınırlar (yeşil yazılmayacak iki şey):**
+- **`perf_sample` bir CİHAZ kapısıdır** — `OLCUM.md`nin kendi hükmü
+  "Debug/simülatör örnekleri hükümden DÜŞÜLDÜ" diyor. Bu oturumun alabileceği
+  şey simülatörde aynı sahnede **önce/sonra farkı**; kapı değil. İki sayı ayrı
+  başlıkta yazılacak.
+- **Kabuk oturum arkasında:** `startMainFlow` yalnız `.signedIn`de koşuyor,
+  `sim-probe.sh`ın token yolu bu oturuma kapalı (`secrets/` yasağı). Kareler
+  için DEBUG-only `-kabukProbe` **önerildi, yazılmadı** (h.51). Onay gelmezse
+  kareler M1-B5'e kalır ve B2 "kabul yarım" diye kapanır.
+
+**Reader'a dört hüküm:** h.43 (pil seçenekleri, taslaktaki öneriyle inşa
+edilecek) · h.44 (ⓘ görünür, taslak gibi) · **h.49** Pro'nun kendi tuşu
+doğrudan coin döngüsü mü · **h.50** kendi tuşu ilk basışta tepeye mi gitsin
+(M0'ın iki kademesi) · **h.51** `-kabukProbe`.
+
+⚠ **Bilerek ertelendi:** ortak tören/overlay host'ları SK kökünde B2'de YOK.
+B2'nin teslimi kabuktur; iki kökün törenleri M1-E'nin ayrı kararı.
+
 ## 2026-09-21 · Kalan saf çekirdekler (B) — on modül, arayüzsüz
 
 `CryptoHighway/SK/Cekirdek/` altına on dosya daha: **`SKArcade`** (tur ·

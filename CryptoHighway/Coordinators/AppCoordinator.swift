@@ -58,7 +58,37 @@ final class AppCoordinator: Coordinator {
         self.window = window
     }
 
+    /// 🔴 KABUK KARNE ROTASI — DEBUG-only (M1-B2 · h.51, Reader onayı
+    /// 2026-09-21). Kabuk oturumun ARKASINDA yaşıyor: `startMainFlow()`
+    /// yalnız `SessionManager.phase == .signedIn` olunca koşuyor ve bu
+    /// oturumun `secrets/` izni kapalı olduğu için `sim-probe.sh`ın token
+    /// yolu da kapalı. Yani kabuğun karesi başka türlü ALINAMIYORDU.
+    ///
+    /// ⚠ NE YAPMAZ: sahte oturum kurmaz, ağa yazmaz, sahte veri üretmez.
+    ///   ViewModel'ler boş doğar; bakiye `-`, seri `DAY ONE` gösterir —
+    ///   yani "her şey gerçek" kuralının dürüst boş hâli. Ölçülen şey
+    ///   KABUKTUR; gövde için raporda "ölçülemedi" yazar.
+    /// ⚠ Release'e derlenmez.
+    static let kabukProbu: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-kabukProbe")
+        #else
+        return false
+        #endif
+    }()
+
     func start() {
+        #if DEBUG
+        if Self.kabukProbu {
+            _ = LanguageManager.shared
+            window?.makeKeyAndVisible()
+            // Faz gözlemcisi KURULMAZ: kurulsaydı `.signedOut` gelir ve auth
+            // akışı kabuğun üstüne binerdi. Probe bir kısayol değil, bir
+            // YALITIMDIR.
+            startMainFlow()
+            return
+        }
+        #endif
         // Dil default'unu (cihaz dili/bölgesi → tr/en) ilk render'dan ÖNCE
         // hesaplat — LanguageManager.init app_language anahtarını set eder.
         _ = LanguageManager.shared
@@ -531,7 +561,13 @@ final class AppCoordinator: Coordinator {
         let currentLangCode = LanguageManager.shared.currentLanguage
 
         let router = MainFlowRouter()
-        let mainTabView = MainTabView()
+        // 🔴 KABUK SEÇİMİ BURADA, `MainTabView`İN İÇİNDE DEĞİL (M1-B2).
+        //   `SKKabukKapisi` tek bir `if`tir; `MainTabView.swift` bu adımda
+        //   TEK SATIR değişmedi ve *"Classic kabuk değişmemiş"* kabulü
+        //   böylece bir ümit değil bir `git diff --stat` oldu.
+        //   Aşağıdaki 25 `environmentObject` zinciri AYNEN korunur: iki kabuk
+        //   da aynı ViewModel'leri, aynı sırayla alır.
+        let mainTabView = SKKabukKapisi()
             .environmentObject(router)
             .environmentObject(userVM)
             .environmentObject(realTimeVM)

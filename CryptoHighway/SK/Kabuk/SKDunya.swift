@@ -1,0 +1,338 @@
+//
+//  SKDunya.swift
+//  CryptoHighway · Satoshi's Keyboard kabuğu (M1-B2)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Beş dünyanın SÖZLEŞMESİ: adı, pili, rayı, çipleri, kök ekranı. Görünüm
+//  YOK — bu dosya saf veridir ve `tools/numbers/sk_kabuk_sozlesme_guard.py`
+//  onu plan §0.3'ün tablosuyla satır satır karşılaştırır.
+//
+//  ═══ NEDEN SAF ════════════════════════════════════════════════════════════
+//  Ray listeleri bir KARARDIR (plan §0.3), bir çizim değil. Çizimin içine
+//  gömülürlerse nöbet onları okuyamaz; okunamayan karar, bir turda sessizce
+//  değişir. Bu yüzden liste burada, tek yerde ve düz metin olarak durur.
+//
+//  ⚠ `terminal` DÜNYASININ ADI TUŞUNDA YAZMAZ: plan §0.3 *"sol tuş = modun
+//    adı Fun/Ranked"* diyor. Dünyanın kendi adı `terminal`dir çünkü iki modun
+//    da rayı `TERMINAL` çipiyle başlar ve kökü CryptoTerminal'dir; tuşta
+//    görünen etiket pilden okunur (`SKDunya.etiket(mod:)`).
+//
+
+import Foundation
+
+// MARK: - Dünya
+
+/// Alt navigatörün beş dünyası (plan §0.3 · "alt navigatör").
+enum SKDunya: String, CaseIterable, Identifiable, Hashable {
+    case terminal
+    case train
+    case keyboard
+    case signal
+    case pro
+
+    var id: String { rawValue }
+
+    /// M0 taslağındaki konum adı (`build/parts/chrome.js` SEMBOL `POSES`).
+    /// Kare karşılaştırması bu eşlemeyle MEKANİK yapılır; göz kararı değil.
+    var m0Konum: String {
+        switch self {
+        case .terminal: return "left"
+        case .train:    return "mid"
+        case .keyboard: return "kb"
+        case .signal:   return "sig"
+        case .pro:      return "right"
+        }
+    }
+
+    /// Hangi gezinme yığınında yaşar.
+    ///
+    /// ⚠ BU BİR EŞLEMEDİR, YENİ BİR GERÇEKLİK DEĞİL. `MainFlowRouter` beş
+    ///   yığın taşıyor (`activityPath` · `lfaPath` · `mainPath` · `proPath` ·
+    ///   `streakPath`) ve `BottomTab`ın tam beş hâli var. SK'nin beş dünyası
+    ///   onlara eşlenince router'a TEK SATIR eklemeden beş ayrı gezinme
+    ///   yığını doğuyor. Alternatif — router'a altıncı bir yığın ailesi
+    ///   eklemek — Classic'in gözlediği nesneyi büyütürdü.
+    ///
+    /// Eşleme keyfi değil, BOŞLUĞA göre: `.lfa` ve `.activity` bugün Classic'te
+    /// KAPALI (`showLfaTab` / `showActivityTab` = false), yani o iki yığın
+    /// 1.3'te kullanılmıyor; SK'nin iki yeni dünyası (Keyboard · Signal)
+    /// oraya oturur. Kalan üçü kendi anlamına yakın düşer.
+    var yigin: BottomTab {
+        switch self {
+        case .terminal: return .main
+        case .train:    return .streak
+        case .keyboard: return .lfa
+        case .signal:   return .activity
+        case .pro:      return .pro
+        }
+    }
+
+    /// Alt navigatör ikonu (SF Symbol). M0 taslağının varlıkları:
+    /// `cryptogames.png`/`cup.png` · graduation-cap SVG · `item-keyboard.svg` ·
+    /// `flash.svg` · `proButton.png` — sistem sembolüyle karşılanır, pakete
+    /// yeni varlık eklenmez (Reader kararı 2026-09-21: yeni dosya yok).
+    func ikon(mod: SKMod) -> String {
+        switch self {
+        case .terminal: return mod == .ranked ? "trophy.fill" : "gamecontroller.fill"
+        case .train:    return "graduationcap.fill"
+        case .keyboard: return "keyboard.fill"
+        case .signal:   return "bolt.fill"
+        case .pro:      return "chart.line.uptrend.xyaxis"
+        }
+    }
+
+    /// Tuşta yazan ad. Yalnız `terminal` moddan okur (plan §0.3).
+    func etiket(mod: SKMod) -> String {
+        switch self {
+        case .terminal: return mod.tusAdi
+        case .train:    return "Train"
+        case .keyboard: return "Keyboard"
+        case .signal:   return "Signal"
+        case .pro:      return "Pro"
+        }
+    }
+
+    /// Kendi tuşuna basınca ne olur (plan §0.3 + Reader 2026-09-21 · h.49).
+    var kendiTusu: SKKendiTusu {
+        self == .pro ? .coinDongusu : .cekmece
+    }
+}
+
+/// Kendi tuşunun İKİNCİ kademesi. Birinci kademe her dünyada aynıdır ve
+/// burada yazmaz: **sayfa tepede değilse önce tepeye gidilir** (Reader
+/// 2026-09-21 · h.50; M0 taslağının `atTop`/`toTop` davranışı).
+enum SKKendiTusu {
+    case cekmece
+    case coinDongusu
+}
+
+// MARK: - Mod (sol pil)
+
+//
+// 🔴 `SKMod` BURADA YENİDEN TANIMLANMAZ — ZATEN VAR.
+//
+// İlk yazımda bu dosya kendi `SKMod`unu doğurdu ve derleyici onu yakaladı:
+// *"invalid redeclaration of 'SKMod'"*. Tip 2026-09-21'de saf çekirdeğe
+// girmişti (`SK/Cekirdek/SKKlavyeMerdiveni.swift`) ve prototiple eşliği
+// `sk_cekirdek_guard`ın 4.224 alanlık karşılaştırmasında ölçülüyor —
+// `fun` ↔ `play`, `ranked` ↔ `craft`.
+//
+// İkinci bir mod enum'u derlense bile YANLIŞ olurdu: modun ne olduğu bir
+// EKONOMİ kararıdır (Ranked'te KEYS şeritleri sayılır), bir kabuk kararı
+// değil. Kabuk yalnız ADINI sorar ve aşağıdaki uzantıyla sorar.
+//
+
+extension SKMod {
+    /// Tuşta ve pilde görünen ad. Büyük harfi ROL verir
+    /// (`RDLYaziRolu.rozet` · `.textCase(.uppercase)`), bu dize değil.
+    var tusAdi: String { self == .fun ? "Fun" : "Ranked" }
+}
+
+// MARK: - Pil
+
+struct SKPilSecenegi: Hashable {
+    /// Kalıcı anahtar — M0 taslağının `data-val` değeriyle BİREBİR
+    /// (`fun`/`ranked` · `lessons`/`dojo` · `workshop`/`legend` ·
+    /// `signals`/`ai` · `BTC`/`ETH`/`SOL`).
+    let anahtar: String
+    /// Ekranda görünen ad — **varsayılan**, çeviri yoksa basılan.
+    let etiket: String
+
+    /// Dil katmanının anahtarı. Etiket bugün İngilizce doğar ve TR tablosunda
+    /// karşılığı henüz YOKTUR; `AppLocale.t(_:value:)` o durumda varsayılanı
+    /// basar. Anahtarın BUGÜN var olması, M1-E'deki metin göçünü bir KOD işi
+    /// olmaktan çıkarıp bir VERİ işine çevirir.
+    var dilAnahtari: String { "sk.pil." + SKDilAnahtari.slug(anahtar) }
+}
+
+struct SKPil {
+    let secenekler: [SKPilSecenegi]
+    /// Pilin ⓘ'sinin kimliği (bilgi sayfası M1-B3'te doğar).
+    let bilgiKimligi: String
+    /// Varsayılan seçenek — kayıt yoksa bu doğar.
+    var varsayilan: String { secenekler[0].anahtar }
+}
+
+extension SKDunya {
+    /// Bu dünyanın pili.
+    ///
+    /// ⚠ DÖRDÜ HENÜZ **ÖNERİ**: plan §0.4 · **h.43** Train · Keyboard ·
+    ///   Signal · Pro pillerini AÇIK hüküm olarak tutuyor. Taslaktaki öneri
+    ///   inşa edildi (M0 `build/parts/rails.js` SEMBOL `PILL`); KARAR gelince
+    ///   değişecek tek yer burasıdır. Fun/Ranked KARARDIR (§0.3 · KARAR C).
+    var pil: SKPil {
+        switch self {
+        case .terminal:
+            return SKPil(secenekler: [.init(anahtar: "fun", etiket: "FUN"),
+                                      .init(anahtar: "ranked", etiket: "RANKED")],
+                         bilgiKimligi: "craft.mode")
+        case .train:
+            return SKPil(secenekler: [.init(anahtar: "lessons", etiket: "LESSONS"),
+                                      .init(anahtar: "dojo", etiket: "DŌJŌ")],
+                         bilgiKimligi: "pill.mid")
+        case .keyboard:
+            return SKPil(secenekler: [.init(anahtar: "workshop", etiket: "WORKSHOP"),
+                                      .init(anahtar: "legend", etiket: "LEGEND")],
+                         bilgiKimligi: "pill.kb")
+        case .signal:
+            return SKPil(secenekler: [.init(anahtar: "signals", etiket: "SIGNALS"),
+                                      .init(anahtar: "ai", etiket: "SK·AI")],
+                         bilgiKimligi: "pill.sig")
+        case .pro:
+            return SKPil(secenekler: [.init(anahtar: "BTC", etiket: "BTC"),
+                                      .init(anahtar: "ETH", etiket: "ETH"),
+                                      .init(anahtar: "SOL", etiket: "SOL")],
+                         bilgiKimligi: "pro.market")
+        }
+    }
+}
+
+// MARK: - Çip
+
+struct SKCip: Identifiable, Hashable {
+    /// Çipin KANONİK adı (plan §0.3'ün yazdığı hâl) — hem kimlik hem de
+    /// çeviri yokken basılan varsayılan.
+    let ad: String
+    let hedef: SKCipHedefi
+    var id: String { ad }
+
+    /// Dil katmanının anahtarı (bkz. `SKPilSecenegi.dilAnahtari`).
+    var dilAnahtari: String { "sk.cip." + SKDilAnahtari.slug(ad) }
+}
+
+/// Ada bakıp anahtar üreten TEK yer. İki ayrı yerde yazılırsa bir gün
+/// ayrışırlar ve çeviri sessizce düşer.
+enum SKDilAnahtari {
+    static func slug(_ ad: String) -> String {
+        ad.lowercased()
+            .replacingOccurrences(of: "·", with: " ")
+            .split(separator: " ")
+            .joined(separator: ".")
+    }
+}
+
+/// Bir çipin varış yeri.
+///
+/// ⚠ ÜÇÜNCÜ HÂL BİLEREK VAR. 2.0'ın rayı planın rayıdır ve o rayın çoğu ekranı
+///   HENÜZ YAZILMADI (M1-D · M2 · M3 · M4). Bir çipi sessizce hiçbir yere
+///   bağlamak, oyuncuya çalışmayan bir düğme satmaktır ve aracın başarısızlığı
+///   başarısıyla aynı şekle sahip olur. `henuzYok` çipi SÖNÜK çizer ve
+///   dokunuşu kapatır: eksik olan şey GÖRÜNÜR.
+enum SKCipHedefi: Hashable {
+    /// Dünyanın kendi kökü. Kökteysen tepeye gider (birinci kademe).
+    case kok
+    /// Bugün gerçekten var olan bir CH ekranı.
+    case yol(SKYol)
+    /// Henüz yazılmadı; hangi kilometre taşında doğacağı yazılır.
+    case henuzYok(String)
+}
+
+extension SKDunya {
+    /// Bu dünyanın, verilen pil değerindeki rayı (plan §0.3 · "Raylar").
+    func ray(_ pilDegeri: String) -> [SKCip] {
+        switch self {
+        case .terminal:
+            return pilDegeri == "ranked" ? Self.rayRanked : Self.rayFun
+        case .train:
+            return pilDegeri == "dojo" ? Self.rayDojo : Self.rayLessons
+        case .keyboard:
+            return pilDegeri == "legend" ? Self.rayLegend : Self.rayWorkshop
+        case .signal:
+            return pilDegeri == "ai" ? Self.raySkAi : Self.raySignals
+        case .pro:
+            return Self.rayPro
+        }
+    }
+
+    // ── Fun · Ranked ──────────────────────────────────────────────────────
+    static let rayFun: [SKCip] = [
+        .init(ad: "TERMINAL",     hedef: .kok),
+        .init(ad: "ARCADE",       hedef: .henuzYok("M3")),
+        .init(ad: "MANIPULATION", hedef: .henuzYok("M3")),
+        .init(ad: "EVENTS",       hedef: .henuzYok("M3")),
+    ]
+    static let rayRanked: [SKCip] = [
+        .init(ad: "TERMINAL", hedef: .kok),
+        .init(ad: "PVP",      hedef: .henuzYok("M3")),
+        .init(ad: "LSA",      hedef: .henuzYok("M4")),
+    ]
+
+    // ── Train ─────────────────────────────────────────────────────────────
+    static let rayLessons: [SKCip] = [
+        .init(ad: "TRAIN",       hedef: .kok),
+        .init(ad: "LESSONS",     hedef: .henuzYok("içerik hattı")),
+        .init(ad: "PATHS",       hedef: .henuzYok("içerik hattı")),
+        .init(ad: "MASTERCLASS", hedef: .henuzYok("içerik hattı")),
+        .init(ad: "TRUE MIND",   hedef: .henuzYok("M1-E")),
+        .init(ad: "TUTORIALS",   hedef: .yol(.tutorials)),
+        .init(ad: "PROGRESS",    hedef: .henuzYok("içerik hattı")),
+    ]
+    static let rayDojo: [SKCip] = [
+        .init(ad: "LFA",           hedef: .kok),
+        .init(ad: "LFA PLAY",      hedef: .yol(.lfaPlay)),
+        .init(ad: "LFA EQUIPMENT", hedef: .yol(.lfaEquipment)),
+        .init(ad: "LFA LASER",     hedef: .yol(.lfaLaser)),
+        .init(ad: "PRACTICE",      hedef: .yol(.dojoHome)),
+    ]
+
+    // ── Keyboard ──────────────────────────────────────────────────────────
+    static let rayWorkshop: [SKCip] = [
+        .init(ad: "KEYBOARD",        hedef: .kok),
+        .init(ad: "LASER",           hedef: .henuzYok("M4")),
+        .init(ad: "FORGE",           hedef: .henuzYok("M2")),
+        .init(ad: "QUANTUM REFORGE", hedef: .yol(.quantumForge)),
+        .init(ad: "PACKS",           hedef: .yol(.packs)),
+        .init(ad: "INVENTORY",       hedef: .yol(.inventory)),
+    ]
+    static let rayLegend: [SKCip] = [
+        .init(ad: "LEGEND",            hedef: .kok),
+        .init(ad: "COUNCIL",           hedef: .henuzYok("M3")),
+        .init(ad: "VOTE",              hedef: .henuzYok("M3")),
+        .init(ad: "HALL OF CHAMPIONS", hedef: .henuzYok("M3")),
+    ]
+
+    // ── Signal ────────────────────────────────────────────────────────────
+    static let raySignals: [SKCip] = [
+        .init(ad: "SIGNAL",       hedef: .kok),
+        .init(ad: "SIGNAL BOARD", hedef: .henuzYok("M3")),
+        .init(ad: "ALERTS",       hedef: .henuzYok("M3")),
+    ]
+    static let raySkAi: [SKCip] = [
+        .init(ad: "SK·AI",        hedef: .kok),
+        .init(ad: "LIVE FLOW",    hedef: .henuzYok("M1-D")),
+        .init(ad: "TOKEN REPORT", hedef: .henuzYok("M1-D")),
+    ]
+
+    // ── Pro ───────────────────────────────────────────────────────────────
+    //
+    // 26 çip; plan §0.3'ün sırası BİREBİR korunur. Sıra bir tercih değil,
+    // kararın kendisidir — nöbet sırayı da ölçer.
+    static let rayPro: [SKCip] = [
+        .init(ad: "PRO",             hedef: .kok),
+        .init(ad: "ACTIVITY",        hedef: .yol(.activity)),
+        .init(ad: "ITEM TERMINAL",   hedef: .yol(.itemTerminal)),
+        .init(ad: "QUANTUM REFORGE", hedef: .yol(.quantumForge)),
+        .init(ad: "INVENTORY",       hedef: .yol(.inventory)),
+        .init(ad: "LEADERBOARDS",    hedef: .yol(.leaderboards)),
+        .init(ad: "WALLET",          hedef: .yol(.wallet)),
+        .init(ad: "STREAK",          hedef: .yol(.streakHub)),
+        .init(ad: "DAILY CHALLENGE", hedef: .yol(.dailyChallenge)),
+        .init(ad: "ACHIEVEMENTS",    hedef: .yol(.achievements)),
+        .init(ad: "HIGHWAY PASS",    hedef: .yol(.highwayPass)),
+        .init(ad: "LIVE EVENTS",     hedef: .yol(.liveEvents)),
+        .init(ad: "VIP",             hedef: .yol(.vip)),
+        .init(ad: "ORDERS",          hedef: .yol(.orders)),
+        .init(ad: "CLASH",           hedef: .yol(.clash)),
+        .init(ad: "FIGHT ARENA",     hedef: .yol(.fightArena)),
+        .init(ad: "MINERIFT",        hedef: .yol(.rift)),
+        .init(ad: "BTC FALL",        hedef: .henuzYok("M4")),
+        .init(ad: "SEFER",           hedef: .yol(.sefer)),
+        .init(ad: "HUNT",            hedef: .yol(.hunt)),
+        .init(ad: "TME",             hedef: .henuzYok("M1-E")),
+        .init(ad: "HONEST PART",     hedef: .yol(.honestPart)),
+        .init(ad: "GAMES",           hedef: .yol(.games)),
+        .init(ad: "TUTORIALS",       hedef: .yol(.tutorials)),
+        .init(ad: "SETTINGS",        hedef: .yol(.settings)),
+        .init(ad: "NOTIFICATIONS",   hedef: .yol(.notifications)),
+    ]
+}

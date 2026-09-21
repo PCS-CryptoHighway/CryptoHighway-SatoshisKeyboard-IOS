@@ -127,6 +127,16 @@ enum HesapKapsami {
         // (Aynı anahtar `-sk_tema <ad>` başlatma argümanıyla da verilir;
         //  argüman alanı UÇUCUdur, kalıcı tercihi bozmaz.)
         "sk_tema",
+        // `sk_kabuk` ve `sk_pil_*` — 2.0 kabuğunun KONUMU (M1-B2): hangi kabuk
+        // (Classic ↔ SK) ve her dünyanın pili nerede duruyordu. `sk_tema` ile
+        // aynı sınıf: bunlar bir KAZANIM değil bir TERCİH/KONUMdur, telefona
+        // aittir ve hesap değişince sıfırlanması oyuncuyu şaşırtır.
+        // ⚠ `sk_pil_pro` bugün YAZILMIYOR (Pro'nun coin'i `proSelectedCoin`ta,
+        //   tek sahibi `CryptoView`); anahtar yine de sınıflandırıldı, çünkü
+        //   sonradan doğarsa sessizce sınıfsız kalmasın.
+        "sk_kabuk",
+        "sk_pil_terminal", "sk_pil_train", "sk_pil_keyboard",
+        "sk_pil_signal", "sk_pil_pro",
         "sfxEnabled", "hapticEnabled", "ambienceEnabled",
         "lfaStreakRemindersEnabled", "dailyReturnRemindersEnabled",
         "rememberMe", "lastEmail",

@@ -1,4 +1,4 @@
-85
+86
 # 🔴 93 → 85 (2026-09-09, AYNI GÜN) — İLERLEME DEĞİL, ÖLÇÜM DÜZELTMESİ.
 # Nöbet yorumları SOYMUYORDU: bir AÇIKLAMA satırındaki `.onTapGesture` sözü
 # jest sanılıyordu. Kardeş nöbet `tap_a11y_guard` soyuyor ve 60 kumanda
@@ -56,3 +56,15 @@
 # erişilemedi; doğrulayamadığım bir görsel değişikliği para yüzeyine
 # bırakmak, kazanmaya çalıştığı histen pahalıya patlar.
 # ⇒ ③ telefon açıldığında, site site ve cihazda BAKILARAK yapılır.
+
+# ═══ 2026-09-21 · 85 → 86 (M1-B2 · SK çekmecesi) ════════════════════════════
+# Yeni jest: `SK/Kabuk/SKCekmece.swift` — çekmecenin arka planına dokunup
+# kapatma. Bu nöbetin KENDİ sınıflamasındaki "ARKA PLAN / KLAVYE" kovasına
+# düşer ve o kova için hükmü bu dosyada yazılı: *"Bir `Button` tam-ekran zemin
+# OLAMAZ; olsaydı VoiceOver ekranın tamamını bir düğme sanardı."*
+# Emsal birebir: `SideMenuView:108` aynı yüzeyi aynı biçimde kapatıyor.
+# Üç yarının üçü de kapalı: ① HİS → gerekçeli `his:[YOK]` mührü (muafiyet
+# tabanı aynı commit'te 66 → 67), ② ERİŞİLEBİLİRLİK → zemin
+# `.accessibilityHidden(true)`, kaçış `.accessibilityAction(.escape)` panelde
+# (`voiceover_kumanda_guard` yeşil), ③ BASILI-DURUM → arka plan kovasında
+# uygulanmaz.

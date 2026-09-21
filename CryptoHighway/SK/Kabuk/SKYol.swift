@@ -1,0 +1,163 @@
+//
+//  SKYol.swift
+//  CryptoHighway · Satoshi's Keyboard kabuğu (M1-B2)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Ray çiplerinin GİDECEĞİ yer. `SKDunya` saf veri kalsın diye varış noktası
+//  bir enum'dur; router çağrısı tek bir `switch`te toplanır.
+//
+//  ═══ NEDEN AYRI DOSYA ═════════════════════════════════════════════════════
+//  `SKDunya` nöbet tarafından METİN olarak okunuyor. Router çağrıları oraya
+//  gömülseydi nöbet ya Swift ayrıştırmak zorunda kalır ya da körleşirdi.
+//  Burada tek sorumluluk var: adı bilinen bir yere gitmek.
+//
+
+import Foundation
+
+/// Bugün GERÇEKTEN var olan CH ekranları. Listeye bir şey eklemek, o ekranın
+/// yazılmış olması demektir — yazılmamış ekran `SKCipHedefi.henuzYok`tur.
+enum SKYol: String, CaseIterable, Hashable {
+    case activity
+    case itemTerminal
+    case quantumForge
+    case inventory
+    case leaderboards
+    case wallet
+    case streakHub
+    case dailyChallenge
+    case achievements
+    case highwayPass
+    case liveEvents
+    case vip
+    case orders
+    case clash
+    case fightArena
+    case rift
+    case sefer
+    case hunt
+    /// Plan §0.3 rayındaki `HONEST PART`. M0 taslağı bunu `ch-ledgers` diye
+    /// işaretliyor (defterlerin tamamı); bugünkü tek kapı `ProvingLedgerView`
+    /// — öteki defterler (Gün Defteri · Kayıt Salonu · Kazanım Sicili)
+    /// çekmecede listelenir, kaybolmaz.
+    case honestPart
+    case games
+    case tutorials
+    case settings
+    case notifications
+    case signal
+    case lfa
+    case lfaPlay
+    case lfaEquipment
+    case lfaLaser
+    case dojoHome
+    case packs
+
+    // ── RAYDA OLMAYAN, ÇEKMECEDE OLAN CH YÜZEYLERİ ───────────────────────
+    //
+    // Plan §0.3: *"Kural: eksiltme yasak. Resmi CH'de ve local SK'da olan her
+    // şey oyunda vardır ve side navigatörden tek tek erişilir; çekmece not
+    // defteridir. Rayda olmayan her şey çekmecede."*
+    //
+    // Aşağıdakilerin hepsi BUGÜN var olan ekranlardır ve hiçbir raya
+    // girmiyorlar. Argüman isteyen rotalar (`coinDetail(symbol:)`,
+    // `clashMatch(id:)`, `directMessage(peerId:)`, `liveEventDetail(code:)`,
+    // `historyDetail(params:)`) burada YOK ve bu bir eksiltme değil: bir
+    // çekmece satırı bir KAPIDIR, hangi coin'e/maça/kişiye gidileceğini
+    // taşıyamaz. Onların kapısı listeleridir (Pro · Clash · DM · Live
+    // Events · History) ve o listeler bu listede.
+    case profile
+    case accountInfo
+    case trade
+    case friends
+    case worldChat
+    case dmInbox
+    case market
+    case history
+    case pnlAnalysis
+    case dayLedger
+    case recordHall
+    case kazanimDolabi
+    case kazanimSicili
+    case kanitKozmetikleri
+    case rewards
+    case userStats
+    case showcaseManagement
+    case stanceChamber
+    case myOrders
+    case terminalCaravan
+    case subscriptionStatus
+    case purchaseSubscriptions
+    case purchaseGold
+    case notificationsSettings
+    case graphicsSettings
+    case chooseLanguage
+    case privacyPolicy
+    case termsOfUse
+    case updatePassword
+
+    @MainActor
+    func yurut(_ router: MainFlowRouter) {
+        switch self {
+        case .activity:       router.skPushActivity()
+        case .itemTerminal:   router.navigateToTerminal(.item)
+        case .quantumForge:   router.pushQuantumForge()
+        case .inventory:      router.pushInventory()
+        case .leaderboards:   router.pushLeaderBoard(context: .cryptoMarket)
+        case .wallet:         router.pushWallet()
+        case .streakHub:      router.pushStreakHub()
+        case .dailyChallenge: router.pushDailyChallenge()
+        case .achievements:   router.pushAchievements()
+        case .highwayPass:    router.pushHighwayPass()
+        case .liveEvents:     router.pushLiveEvents()
+        case .vip:            router.pushVipStatus()
+        case .orders:         router.pushOrderHub()
+        case .clash:          router.pushClashLobby()
+        case .fightArena:     router.pushFightArenaGate()
+        case .rift:           router.pushRift()
+        case .sefer:          router.pushSefer()
+        case .hunt:           router.pushHuntLedger()
+        case .honestPart:     router.pushProvingLedger()
+        case .games:          router.pushGamesHub()
+        case .tutorials:      router.pushTutorials()
+        case .settings:       router.pushSettings()
+        case .notifications:  router.pushNotificationsScreen()
+        case .signal:         router.pushSignal()
+        case .lfa:            router.pushLFA()
+        case .lfaPlay:        router.pushLFAPlay()
+        case .lfaEquipment:   router.pushLFACoreSettings()
+        case .lfaLaser:       router.pushLFALaser()
+        case .dojoHome:       router.pushDojoHome()
+        case .packs:          router.pushPurchase(tab: .packs)
+
+        case .profile:              router.pushProfile(context: .terminal)
+        case .accountInfo:          router.pushAccountInfo()
+        case .trade:                router.pushTrade()
+        case .friends:              router.pushFriends()
+        case .worldChat:            router.pushWorldChat()
+        case .dmInbox:              router.pushDmInbox()
+        case .market:               router.pushMarket()
+        case .history:              router.pushHistoryView()
+        case .pnlAnalysis:          router.pushPnlAnalysisView()
+        case .dayLedger:            router.pushDayLedger()
+        case .recordHall:           router.pushRecordHall()
+        case .kazanimDolabi:        router.pushKazanimDolabi()
+        case .kazanimSicili:        router.pushKazanimSicili()
+        case .kanitKozmetikleri:    router.pushKanitKozmetikleri()
+        case .rewards:              router.pushRewards()
+        case .userStats:            router.pushUserStats()
+        case .showcaseManagement:   router.pushShowcaseManagement()
+        case .stanceChamber:        router.pushStanceChamber()
+        case .myOrders:             router.pushMyOrders()
+        case .terminalCaravan:      router.pushTerminalCaravan()
+        case .subscriptionStatus:   router.pushSubscriptionStatus()
+        case .purchaseSubscriptions: router.pushPurchase()
+        case .purchaseGold:         router.pushPurchase(tab: .gold)
+        case .notificationsSettings: router.pushNotificationsSettings()
+        case .graphicsSettings:     router.pushGraphicsSettings()
+        case .chooseLanguage:       router.pushChooseLanguage()
+        case .privacyPolicy:        router.pushPrivacyPolicy()
+        case .termsOfUse:           router.pushTermsOfUse()
+        case .updatePassword:       router.pushUpdatePassword()
+        }
+    }
+}

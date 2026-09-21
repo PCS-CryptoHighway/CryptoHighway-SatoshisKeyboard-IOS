@@ -1,0 +1,332 @@
+//
+//  SKUstBar.swift
+//  CryptoHighway · Satoshi's Keyboard kabuğu (M1-B2)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Üst çubuk (plan §0.3 terminolojisi): çekmece · avatar · GUIDE · $ · gold ·
+//  H2O · streak · sohbet · zil. Ölçüler M0 taslağından okundu
+//  (`M0/build/parts/chrome.js` SEMBOL `topbar`): yükseklik 48 · yatay 10 ·
+//  aralık 8, sağ şerit 4 aralıkla ve YATAY KAYDIRILABİLİR.
+//
+//  ═══ ÜÇ PARÇA, ÜÇÜ DE BİR SEBEPLE AYRI ════════════════════════════════════
+//   1. `SKUstBarOzeti` — çubuğun gösterdiği HER ŞEY, `Equatable` bir değer.
+//   2. `SKUstBarDeposu` — o değeri tutan DAR yayıncı. Yalnız değer GERÇEKTEN
+//      değişince yayar.
+//   3. `SKUstBarKoprusu` — `authVM`/`userVM`/`signalVM`i okuyan ViewModifier.
+//
+//  NEDEN BU AYRIM: beş dünya aynı anda canlıdır (TabView bütün sekme
+//  yığınlarını ayakta tutar), yani üst çubuk BEŞ KEZ monteli olacak. Üç
+//  ViewModel'e beş abonelik açmak 120 Hz bütçesinde ödenecek bir bedeldir ve
+//  bu depoda o bedelin faturası zaten kesilmişti (build 214: kökteki dört
+//  gözlem, tap başına yeniden değerlendirme). Köprü TEK yerde okur, depo
+//  yalnız DEĞİŞİNCE yayar, beş çubuk ucuz bir değeri gözler.
+//
+//  Köprü emsali aynı depodan: `CoachmarkBridge` / `OmegatsuTransparencyModifier`
+//  — *"nesneyi MODIFIER tutar, kök tutmaz; yayın gelince yalnız modifier
+//  gövdesi yeniden değerlendirilir, `content` opak kalır"*.
+//
+//  ═══ SAHTE SAYI YOK ═══════════════════════════════════════════════════════
+//  Bakiye okunamıyorsa `-` yazar (`HeaderView`in bugünkü kuralı: `?? "-"`),
+//  seri kırıksa sayı değil `DAY ONE` (`ZeroLaw`). H2O'nun BUGÜN KAYNAĞI YOK —
+//  oyunun H2O'su M2'de IAP ile doğuyor — ve bu yüzden tire gösterir; sıfır
+//  göstermek "ölçtüm, sıfırdı" demek olurdu.
+//
+
+import SwiftUI
+
+// MARK: - Özet
+
+struct SKUstBarOzeti: Equatable {
+    var avatarUrl: String = ""
+    /// Sanal $ (P1X). Okunamıyorsa `-`.
+    var para: String = "-"
+    var gold: String = "-"
+    /// H2O — kaynağı M2'de doğar (plan §0.3 "H2O IAP").
+    var h2o: String = "-"
+    /// Gösterilecek seri; 0 ise `DAY ONE` basılır (kırık seri sayı göstermez).
+    var seri: Int = 0
+    var okunmamis: Int = 0
+}
+
+// MARK: - Dar yayıncı
+
+@MainActor
+final class SKUstBarDeposu: ObservableObject {
+    static let ortak = SKUstBarDeposu()
+    @Published private(set) var ozet = SKUstBarOzeti()
+    /// Kaç kez YAYIN yapıldı. Ölçüm alanı: "dar yayıncı gerçekten dar mı"
+    /// sorusunun cevabı bir iddia değil bir sayı olsun (perf raporu okur).
+    private(set) var yayinSayaci: UInt64 = 0
+
+    private init() {}
+
+    func yaz(_ yeni: SKUstBarOzeti) {
+        guard yeni != ozet else { return }
+        ozet = yeni
+        yayinSayaci &+= 1
+    }
+}
+
+// MARK: - Köprü
+
+struct SKUstBarKoprusu: ViewModifier {
+    @EnvironmentObject private var userVM: UserViewModel
+    @EnvironmentObject private var authVM: AuthViewModel
+    @EnvironmentObject private var signalVM: SignalViewModel
+
+    func body(content: Content) -> some View {
+        // Bu gövde üç yayıncının her yayınında yeniden DEĞERLENDİRİLİR; ama
+        // `content` opaktır, yani altındaki ağaç ellenmez. Maliyet birkaç
+        // dize biçimlemesidir.
+        let p = signalVM.signalProgress
+        let ozet = SKUstBarOzeti(
+            avatarUrl: authVM.user?.avatarUrl ?? "",
+            para: userVM.wallet.map { TrueScale.exactAmount($0.p1xBalance) } ?? "-",
+            gold: userVM.goldItem.map { TrueScale.exact($0.availableQuantity) } ?? "-",
+            h2o: "-",
+            seri: DurustSeri.gosterilecek(sayac: p?.currentStreak ?? 0,
+                                          sonAktifISO: p?.lastActiveDate),
+            okunmamis: userVM.unreadNotificationCount
+        )
+        return content
+            .onAppear { SKUstBarDeposu.ortak.yaz(ozet) }
+            .onChange(of: ozet) { _, yeni in SKUstBarDeposu.ortak.yaz(yeni) }
+    }
+}
+
+// MARK: - Çubuk
+
+struct SKUstBar: View {
+    /// Hangi dünyanın çubuğu — sohbet düğmesinin kapısı buradan okunur.
+    let dunya: SKDunya
+
+    @EnvironmentObject private var router: MainFlowRouter
+    @ObservedObject private var depo = SKUstBarDeposu.ortak
+    @ObservedObject private var durum = SKKabukDurumu.ortak
+    @Environment(\.skCekmeceAc) private var cekmeceAc
+
+    /// Ranked sessizdir (M0 taslağı: `chrome.js` SEMBOL `topbar` →
+    /// `const chat = S.screen!=='ranked-terminal'`). Sohbet yalnız Ranked
+    /// terminalinde susar; öteki dünyalarda durur.
+    private var sohbetVarMi: Bool {
+        !(dunya == .terminal && durum.mod == .ranked)
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            Button {
+                hapticFeedback()
+                cekmeceAc()
+            } label: {
+                Image(systemName: "line.3.horizontal")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: normalize(16), height: normalize(16))
+                    .foregroundStyle(Color.rdlSoluk)
+                    // 🔴 44pt — HIG'in en eski sayısı, `hedef_alani_guard`ın
+                    //   ölçtüğü şey. Glif 16 kalır, DOKUNULABİLİR alan 44
+                    //   olur: çubuk zaten 48 yüksekliğinde, yani bu büyüme
+                    //   hiçbir pikseli oynatmaz ama ıskalanan dokunuşu bitirir.
+                    .frame(width: normalize(44), height: normalize(44))
+                    .contentShape(Rectangle())
+            }
+            .accessibilityLabel(AppLocale.t("sk.bar.menu", value: "Menu"))
+
+            Button {
+                hapticFeedback()
+                router.pushProfile(context: .terminal)
+            } label: {
+                Avatar(imageName: depo.ozet.avatarUrl, frame: normalize(24))
+                    .frame(width: normalize(44), height: normalize(44))
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(AppLocale.t("sk.bar.me", value: "Me"))
+
+            Spacer(minLength: normalizeWidth(8))
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: normalizeWidth(4)) {
+                    rehberCipi
+                    deger(depo.ozet.para, etiket: nil, renk: .rdlVurgu)
+                    deger(depo.ozet.gold, etiket: "sk.birim.gold", renk: .rdlMetin)
+                    deger(depo.ozet.h2o, etiket: "sk.birim.h2o", renk: .rdlVeri)
+                    seriDugmesi
+                    if sohbetVarMi { simgeDugmesi("bubble.left", etiket: "sk.bar.chat",
+                                                  eylem: { router.pushWorldChat() }) }
+                    zilDugmesi
+                }
+                .padding(.vertical, normalize(4))
+            }
+            .defaultScrollAnchor(.trailing)
+            // ŞERİT TAŞAR VE KAYAR — taslak da öyle (`overflow-x-auto`).
+            // Ama düz bir kesik "kırıldı" gibi okunur; soldaki silinme
+            // "devamı var" der. Ölçüldü: 402pt genişlikte şerit boş
+            // bakiyelerle bile taşıyor, dolu bakiyelerle çok daha fazla.
+            .mask(
+                LinearGradient(
+                    stops: [.init(color: .clear, location: 0),
+                            .init(color: .black, location: 0.08),
+                            .init(color: .black, location: 1)],
+                    startPoint: .leading, endPoint: .trailing
+                )
+            )
+        }
+        .frame(height: normalize(48))
+        // 🔴 KENAR PAYI YOK, VE SEBEBİ ÖLÇÜLDÜ. Her uç düğme 44pt'lik bir
+        //   hedef taşıyor; 16pt'lik glif o çerçevenin ortasında, yani zaten
+        //   14pt içeride duruyor. Üstüne bir de 12pt kenar payı koymak payı
+        //   İKİ KEZ ödemek olurdu — ilk karede şeridi taşırdı ve GUIDE çipi
+        //   kırpıldı. Ray satırının 12pt'si duruyor; iki satır 2pt farkla
+        //   hizalı (ölçüldü, 402pt karede).
+        .modifier(SKUstBarKoprusu())
+    }
+
+    // ── Parçalar ─────────────────────────────────────────────────────────
+
+    private var rehberCipi: some View {
+        Button {
+            hapticFeedback()
+            router.pushTutorials()
+        } label: {
+            Text("GUIDE")
+                .rdlYazi(.rozet)
+                .foregroundStyle(Color.rdlSoluk)
+                .padding(.horizontal, normalizeWidth(4))
+                .padding(.vertical, normalize(2))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(4))
+                        .stroke(Color.rdlCizgi, lineWidth: 1)
+                )
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+    }
+
+    /// ⚠ DEĞER VE BİRİM AYRI `Text`LERDİR, BİR ENTERPOLASYON DEĞİL.
+    ///   `Text("\(gold) gold")` yazmak `strings_doctor` C11'e (enterpolasyonlu
+    ///   ham nesir) bir borç daha eklerdi ve o borç haklı: "gold" sözcüğü
+    ///   çevrilebilir, sayı değildir. Ayrık yazım hem borcu doğurmaz hem de
+    ///   dil katmanına bugünden bağlar.
+    private func deger(_ metin: String, etiket: String?, renk: Color) -> some View {
+        Button {
+            hapticFeedback()
+            router.pushWallet()
+        } label: {
+            HStack(spacing: normalizeWidth(2)) {
+                Text(verbatim: metin).monospacedDigit()
+                if let etiket {
+                    Text(AppLocale.t(etiket, value: etiket == "sk.birim.gold" ? "gold" : "H2O"))
+                }
+            }
+            .rdlYazi(.satirMetni)
+            .foregroundStyle(renk)
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+    }
+
+    private var seriDugmesi: some View {
+        Button {
+            hapticFeedback()
+            router.pushStreakHub()
+        } label: {
+            HStack(spacing: normalizeWidth(4)) {
+                // Alev bir HEDEF değil, satırın süsü: metnin içinde yaşar,
+                // metinle birlikte ölçeklenir. Kendi frame'i olsaydı hem
+                // sabit bir punto hem de 44pt'nin altında bir "tetik"
+                // doğardı — ikisi de ölçülen borç.
+                Text(Image(systemName: "flame.fill"))
+                    .foregroundStyle(Color.brandRed)
+                // ZERO LAW — kırık/başlamamış seri SAYI göstermez.
+                if depo.ozet.seri > 0 {
+                    Text(AppLocale.t("sk.bar.day", value: "Day"))
+                        .foregroundStyle(Color.rdlMetin)
+                    Text(verbatim: TrueScale.exact(depo.ozet.seri))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.rdlMetin)
+                } else {
+                    // DİL [K] · i18n:[K] — BİLEREK ÇEVRİLMEZ (2026-09-21):
+                    //   `ZeroLaw` sözlüğü oyunun KENDİ mührüdür ve iki dilde
+                    //   de aynı basılır (emsal: `HeaderView:138`,
+                    //   `TopNavigatorBar:233`). Sayı yerine bir SÖZ koymak
+                    //   Zero Law'ın kendisidir: "başlamamış bir seri 0 yazmaz".
+                    Text(ZeroLaw.dayOne).foregroundStyle(Color.rdlMetin)
+                }
+            }
+            .rdlYazi(.satirMetni)
+            .frame(height: normalize(44))
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .accessibilityLabel(ZeroLaw.daysVoice(depo.ozet.seri))
+    }
+
+    private var zilDugmesi: some View {
+        Button {
+            hapticFeedback()
+            router.pushNotificationsScreen()
+        } label: {
+            Image(systemName: "bell.fill")
+                .resizable()
+                .scaledToFit()
+                .frame(width: normalize(16), height: normalize(16))
+                .foregroundStyle(Color.rdlSoluk)
+                .frame(width: normalize(44), height: normalize(44))
+                .contentShape(Rectangle())
+                .overlay(alignment: .topTrailing) {
+                    if depo.ozet.okunmamis > 0 {
+                        Text("\(min(depo.ozet.okunmamis, 99))")
+                            .rdlYazi(.rozet)
+                            .monospacedDigit()
+                            .foregroundStyle(Color.inkOnAccent)
+                            .padding(.horizontal, normalizeWidth(4))
+                            .background(Capsule().fill(Color.brandRed))
+                            .offset(x: normalizeWidth(6), y: -normalize(5))
+                    }
+                }
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .accessibilityLabel(AppLocale.t("sk.bar.notifications", value: "Notifications"))
+    }
+
+    private func simgeDugmesi(_ sembol: String, etiket: String,
+                              eylem: @escaping () -> Void) -> some View {
+        Button {
+            hapticFeedback()
+            eylem()
+        } label: {
+            Image(systemName: sembol)
+                .resizable()
+                .scaledToFit()
+                .frame(width: normalize(16), height: normalize(16))
+                .foregroundStyle(Color.rdlSoluk)
+                .frame(width: normalize(44), height: normalize(44))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .fixedSize()
+        .accessibilityLabel(AppLocale.t(etiket, value: "Chat"))
+    }
+}
+
+
+// MARK: - Bakiye şeridi (çubuk ve çekmece aynı şeyi iki kez yazmasın)
+
+struct SKBakiyeSeridi: View {
+    let ozet: SKUstBarOzeti
+
+    var body: some View {
+        HStack(spacing: normalizeWidth(4)) {
+            Text(verbatim: ozet.para).monospacedDigit()
+            Text(verbatim: "·")
+            Text(verbatim: ozet.gold).monospacedDigit()
+            Text(AppLocale.t("sk.birim.gold", value: "gold"))
+            Text(verbatim: "·")
+            Text(verbatim: ozet.h2o).monospacedDigit()
+            Text(AppLocale.t("sk.birim.h2o", value: "H2O"))
+        }
+        .rdlYazi(.satirMetni)
+    }
+}
