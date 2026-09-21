@@ -121,6 +121,12 @@ enum HesapKapsami {
         "policy.seenVersion", "welcomeCarouselShown", "welcomeCarouselPending",
         // Tercih
         "app_language", "AppleLanguages", "userThemePreference", "sideMenu.lastSection",
+        // `sk_tema` — 2.0'ın dokuz temasından seçilen (M1-B1). CİHAZ'dır,
+        // `app_language` ve `userThemePreference` ile aynı gerekçeyle: bir
+        // görünüm tercihi TELEFONA aittir, hesap değişince sıfırlanmaz.
+        // (Aynı anahtar `-sk_tema <ad>` başlatma argümanıyla da verilir;
+        //  argüman alanı UÇUCUdur, kalıcı tercihi bozmaz.)
+        "sk_tema",
         "sfxEnabled", "hapticEnabled", "ambienceEnabled",
         "lfaStreakRemindersEnabled", "dailyReturnRemindersEnabled",
         "rememberMe", "lastEmail",

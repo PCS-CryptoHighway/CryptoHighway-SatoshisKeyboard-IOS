@@ -367,13 +367,18 @@ KIMLIK_DESENI = re.compile(r'static let\s+(\w+)\s*=\s*"([0-9A-Fa-f]{6})"')
 def kanon_oku() -> dict[str, tuple[int, int, int]]:
     if not KANON_DOSYASI.exists():
         raise ValueError(f"kanon dosyası yok: {KANON_DOSYASI}")
-    metin = KANON_DOSYASI.read_text(encoding="utf-8")
+    # M1-B1 (2026-09-21): token'ların bir kısmı artık TEMAYA BAĞLI
+    # (`static var X: Color { … TemaYonetici.palet.<rol> }`) ve yukarıdaki iki
+    # desen onları göremiyor. Kareler bugünkü derlemenin karesidir; bugünkü
+    # tema Pro'dur — ortak çözücü tam olarak o değeri verir.
+    # (Tek şekli tanıyan hâl bu nöbeti VAKUM V3b ile durdurmuştu.)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+    from rdl_tokenlari import token_tablosu   # noqa: E402
     kanon: dict[str, tuple[int, int, int]] = {}
-    for desen in (TOKEN_DESENI, HEX_SABIT_DESENI):
-        for ad, h in desen.findall(metin):
-            kanon[ad.removesuffix("Hex")] = (
-                int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
-            )
+    for ad, h in token_tablosu().items():
+        kanon[ad.removesuffix("Hex")] = (
+            int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+        )
     # Kimlik doktrini renkleri (ayrı, UI'dan bağımsız kaynak). `bushido` →
     # `setBushido`: `Color.swift`teki token adıyla BİREBİR aynı kalsın ki
     # G3'ün `set*` muafiyeti bu ailede de çalışsın.

@@ -80,7 +80,11 @@ KANON_DOSYASI = KAYNAK / "Extensions&Enums/Color.swift"
 # yakalamak, sayıyı dondurmak değil.
 TABAN_LISTE = 40
 
-KANON_TOKEN = re.compile(r'static let\s+(\w+)\s*=\s*Color\(')
+# M1-B1 (2026-09-21): token'lar tema-indeksli olunca `static let X = Color(`
+# şekli `static var X: Color { … }` ile ikiye çıktı; desen ikisini de tanır.
+# (Tek şekli tanıyan hâl bu nöbeti VAKUM V3a ile durdurmuştu — doğru
+#  davranış: kanonu göremeyen araç koşmaz.)
+KANON_TOKEN = re.compile(r'static (?:let|var)\s+(\w+)\s*(?::\s*Color\b|=\s*Color\()')
 # Kuyruk yorumu desenin PARÇASI: `let accent = Color.brandCyan  // ...`
 # satırını atlayan ilk sürüm, beş dosyanın beşincisini sessizce kaçırdı.
 TAKMA = re.compile(

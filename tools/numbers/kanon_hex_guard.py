@@ -24,6 +24,12 @@ import sys
 IOS = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KAYNAK = os.path.join(IOS, "CryptoHighway")
 COLOR = os.path.join(KAYNAK, "Extensions&Enums", "Color.swift")
+# M1-B1 (2026-09-21): KANON ARTIK İKİ DOSYA. `Color.swift` rol → renk der,
+# `SKTema.swift` tema → rol der ve dokuz temanın paletini DİZE olarak taşır.
+# O dizeler "ham kopya" değil paletin KENDİSİdir; tablo dışında aranırlar,
+# tablonun içinde değil. (Palet dosyası bilerek `Color(hex:` ÇAĞIRMAZ —
+# çağırsaydı `rdl_token_guard`ın literal mandalı ~130 artardı.)
+TEMA = os.path.join(KAYNAK, "Extensions&Enums", "SKTema.swift")
 TABAN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kanon_hex_taban.txt")
 
 
@@ -41,6 +47,21 @@ def main() -> int:
         hexler.setdefault(hx.upper(), ad)
     for ad, hx in re.findall(r'static let (\w+Hex)\s*=\s*"([0-9A-Fa-f]{6})"', cs):
         hexler.setdefault(hx.upper(), ad)
+    # Paletin kendi hex'leri: dokuz temanın rol değerleri de kanondur.
+    #
+    # ⚠ İKİ DEĞER DIŞARIDA: saf beyaz ve saf siyah. Açık temalar zemin olarak
+    #   #FFFFFF, Pro kart malzemesi olarak #000000 kullanıyor; bunları palet
+    #   kanonu saymak, depodaki HER beyazı "palet hex'inin ham kopyası" ilan
+    #   ederdi. Ölçüldü (2026-09-21): tek isabet `LFAPlayView.swift:2214`
+    #   ve orada beyaz bir palet rolü DEĞİL, bir çizim rengi. Bir kuralın
+    #   kapsamı, yakaladığı ilk yanlış şeyle ölçülür.
+    EVRENSEL = {"FFFFFF", "000000"}
+    if os.path.isfile(TEMA):
+        for rol, hx in re.findall(r'(\w+):\s*"([0-9A-Fa-f]{6})"',
+                                  open(TEMA, encoding="utf-8").read()):
+            if hx.upper() in EVRENSEL:
+                continue
+            hexler.setdefault(hx.upper(), "SKTema." + rol)
     if len(hexler) < 10:
         print("🔴 VAKUM: yalnız %d palet hex'i bulundu — ölçüm yok" % len(hexler)); return 1
     ham = []
@@ -49,7 +70,7 @@ def main() -> int:
             if not d.endswith(".swift"):
                 continue
             p = os.path.join(kok, d)
-            if os.path.abspath(p) == os.path.abspath(COLOR):
+            if os.path.abspath(p) in (os.path.abspath(COLOR), os.path.abspath(TEMA)):
                 continue
             for i, l in enumerate(yorumsuz(open(p, encoding="utf-8", errors="replace").read()).split("\n"), 1):
                 for hx, ad in hexler.items():

@@ -342,8 +342,13 @@ def main() -> int:
 
     katalog = KOK / "CryptoHighway/Assets.xcassets/Colors"
     varlik_tokenlari = {_kamel(p.name[: -len(".colorset")]) for p in katalog.glob("*.colorset")}
+    # M1-B1 (2026-09-21): token'lar tema-indeksli olunca şekil `static let`ten
+    # `static var …{ TemaYonetici.palet.<rol> }`e döndü ve bu satır körleşti.
+    # Şekil bilgisi artık `tools/ortak/rdl_tokenlari.py`de TEK yerde.
+    sys.path.insert(0, str(KOK / "tools" / "ortak"))
+    from rdl_tokenlari import tanimli_mi          # noqa: E402
     for t in kazanim_tokenlari | notr:
-        if f"static let {t}" not in renk_kod and t not in varlik_tokenlari:
+        if not tanimli_mi(t, renk_kod) and t not in varlik_tokenlari:
             kir("Y3 KAZANILAN≠SATIN ALINAN", f"token ne Color.swift'te ne varlık kataloğunda TANIMLI: {t}")
     if veri["ux"]["satinAlinabilirOgeSayisi"] != 0:
         kir("Y3 KAZANILAN≠SATIN ALINAN", "bu yüzeyde satın alınabilir öge doğmuş")

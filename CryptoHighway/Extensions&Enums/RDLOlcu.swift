@@ -32,6 +32,20 @@
 //    ölçülüp burası güncellenir. Sabitin adı olması, onu ölçümsüz
 //    değiştirilebilir yapmaz.
 //
+//  ═══ M1-B1 (2026-09-21) — HANGİ ÖLÇÜ TEMAYA BAĞLI, HANGİSİ DEĞİL ═══════
+//  İki cins sabit var ve karıştırılmaları pahalı olurdu:
+//
+//    · EKRANIN FİZİĞİ   `altBarPayi` — bir kareden ölçüldü. Tema değişince
+//                       alt bar 92pt'den 80pt'ye inmez. TEMASIZ kalır.
+//    · TASARIM ROLÜ     kart köşesi, iç boşluk, rozet yüksekliği, ⓘ çapı,
+//                       düğme/tuş köşesi — plan §0.3'ün rol kuralları.
+//                       Tema BUNLARI değiştirir (`SKTema.olcu`).
+//
+//  Pro teması bugünkü ölçülerdir: kart köşesi 12 (ölçüm: `cornerRadius: 12`
+//  17 çağrıyla dağılımın tepesi ve `cardStyle` varsayılanı), kart iç boşluğu
+//  12 (ölçüm: `.padding(normalize(12))` 86 + `.padding(normalizeWidth(12))`
+//  45 = 131 çağrı). Yani bugünkü ekranlarda hiçbir ölçü oynamaz.
+//
 
 import CoreGraphics
 
@@ -43,5 +57,26 @@ enum RDLOlcu {
     /// `.padding(.bottom, normalizeHeight(RDLOlcu.altBarPayi))`
     ///
     /// Ölçüm: pil üst kenarı y≈818 / 900 ⇒ 82pt + 10pt nefes = 92pt.
+    /// TEMASIZ: bu bir ekran ölçüsüdür (dosya başlığı).
     static let altBarPayi: CGFloat = 92
+
+    // ── Temaya bağlı roller (SKTema.olcu) ─────────────────────────────────
+
+    /// Yürürlükteki temanın ölçü seti.
+    static var aktif: SKOlcu { TemaYonetici.olcu }
+
+    /// Kart köşe yarıçapı. Pro 12 · ötekiler 8.
+    static var kartKosesi: CGFloat { aktif.kartKosesi }
+    /// Kart iç boşluğu (yoğun kartlar için `yogunKartIcBosluk`).
+    static var kartIcBosluk: CGFloat { aktif.kartIcBosluk }
+    /// Terminalin yoğun kartları.
+    static var yogunKartIcBosluk: CGFloat { aktif.yogunKartIcBosluk }
+    /// Birincil düğme köşesi.
+    static var dugmeKosesi: CGFloat { aktif.dugmeKosesi }
+    /// Aksiyon tuşu köşesi.
+    static var tusKosesi: CGFloat { aktif.tusKosesi }
+    /// Rozet yüksekliği.
+    static var rozetYuksekligi: CGFloat { aktif.rozetYuksekligi }
+    /// ⓘ dairesinin çapı.
+    static var bilgiCapi: CGFloat { aktif.bilgiCapi }
 }

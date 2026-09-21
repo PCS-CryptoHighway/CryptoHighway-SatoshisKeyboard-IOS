@@ -90,11 +90,15 @@ extension Color {
 
     // Brand
     /// 13.2 (2026-09-10): kanon hex TEK YERDE — 21 dosya `color: "2DD4A8"` dizesini elle taşıyordu.
-    static let brandCyanHex = "2DD4A8"
-    static let brandCyan   = Color(hex: brandCyanHex)
+    /// M1-B1 (2026-09-21): TEMA ROLÜ — `vurgu`. Değer artık yürürlükteki
+    /// temadan okunur; Pro teması bugünkü değerdir (#2DD4A8), yani bu
+    /// satırın bugünkü çıktısı DEĞİŞMEDİ. Tablo: `SKTema.palet`.
+    static var brandCyanHex: String { TemaYonetici.palet.vurgu }
+    static var brandCyan: Color { Color(hex: brandCyanHex) }
     static let brandBlue   = Color(hex: "60A5FA")
     static let brandBlueHex = "60A5FA"  // 13.2: veri güdümlü dizeler için kanon hex
-    static let brandPurple = Color(hex: "8B5CF6")
+    /// TEMA ROLÜ — `menekşe` (Pro: #8B5CF6).
+    static var brandPurple: Color { Color(hex: brandPurpleHex) }
 
     // KADEME 1 — AKIŞ SICAKLIĞI (Görsel Devrim inişi). Sayının kendi dili:
     // artış ısıtır, silme buz tutar. "brandRed ASLA (kayıp dili)" kanunu
@@ -135,22 +139,26 @@ extension Color {
     static let tierProParlak = Color(hex: "C084FC")
     /// Basic/geri-düşüş gümüşü — kademesiz olanın rengi.
     static let tierGumus = Color(hex: "CBD5E1")
-    static let brandPurpleHex = "8B5CF6"  // 13.2: veri güdümlü dizeler için kanon hex
-    static let brandAmber  = Color(hex: "F59E0B")
-    static let brandAmberHex = "F59E0B"  // 13.2: veri güdümlü dizeler için kanon hex
+    static var brandPurpleHex: String { TemaYonetici.palet.menekse }  // 13.2: veri güdümlü dizeler için kanon hex
+    /// TEMA ROLÜ — `amber` (Pro: #F59E0B).
+    static var brandAmber: Color { Color(hex: brandAmberHex) }
+    static var brandAmberHex: String { TemaYonetici.palet.amber }  // 13.2: veri güdümlü dizeler için kanon hex
     static let brandGold   = Color(hex: "FFD700")
     static let brandGoldHex = "FFD700"  // 13.2: veri güdümlü dizeler için kanon hex
-    static let brandMuted  = Color(hex: "94A3B8")
-    static let brandMutedHex = "94A3B8"  // 13.2: veri güdümlü dizeler için kanon hex
+    /// TEMA ROLÜ — `soluk` (Pro: #94A3B8).
+    static var brandMuted: Color { Color(hex: brandMutedHex) }
+    static var brandMutedHex: String { TemaYonetici.palet.soluk }  // 13.2: veri güdümlü dizeler için kanon hex
     static let deepNavy    = Color(hex: "0A1128")
     // 2026-07-19 görsel denetim — "1A2345" 12 dosyada token'sız geziyordu;
     // biri elle değişirse yüzeyler sessizce ayrışır. Tek RDL token'ı.
     static let bgDeepEnd   = Color(hex: "1A2345")
 
     // Semantic (trading)
-    static let brandGreen  = Color(hex: "10B981")  // buy / long / profit
-    static let brandRed    = Color(hex: "EF4444")  // sell / short / loss
-    static let brandRedHex = "EF4444"  // 13.2: veri güdümlü dizeler için kanon hex
+    /// TEMA ROLÜ — `kazanç` (Pro: #10B981). buy / long / profit
+    static var brandGreen: Color { Color(hex: TemaYonetici.palet.kazanc) }
+    /// TEMA ROLÜ — `zarar` (Pro: #EF4444). sell / short / loss
+    static var brandRed: Color { Color(hex: brandRedHex) }
+    static var brandRedHex: String { TemaYonetici.palet.zarar }  // 13.2: veri güdümlü dizeler için kanon hex
 
     // RDL PROGRAMI DALGA-1 (2026-08-16) — token'ı OLMAYAN ama tekrar eden
     // iki renk isimlendirildi. İsimler ölçümden çıktı, uydurulmadı:
@@ -159,7 +167,8 @@ extension Color {
     // ÜSTÜNDEKİ yazı/glif rengi (UpgradeBadge rozeti, ProActionPanel buton
     // etiketi, QuestStrip tint). Yani rolü "koyu renk" değil MÜREKKEP.
     // `deepNavy` DEĞİLDİR (0A1128) — ayrı değer, ayrı iş.
-    static let inkOnAccent = Color(hex: "020E14")
+    /// TEMA ROLÜ — `vurgu üstü` (Pro: #020E14).
+    static var inkOnAccent: Color { Color(hex: TemaYonetici.palet.vurguUstu) }
     //
     // `brandAmberBright` — 15 çağrı; brandAmber'ın gradyanlardaki PARLAK EŞİ
     // (CaravanSection gold gradyanı, StreakBadge t2 — kodun kendi yorumu
@@ -281,7 +290,29 @@ extension Color {
 //   duran coachmark perdesi) `fill:` AÇIKÇA verilir — istisna görünür kalır.
 extension Color {
     /// Oyunun kart zemini. Koyu zeminin üstünde YÜZER, onu boyamaz.
-    static let kartZemini = Color.colorBlack.opacity(0.2)
+    ///
+    /// M1-B1: TEMA ROLÜ — `kart`. Pro teması bugünkü değerdir (siyah α0,2),
+    /// yani bu satırın bugünkü çıktısı DEĞİŞMEDİ; açık temalarda opak panel
+    /// olur (Simple #F4F4F5), çünkü beyaz zemin üstünde "siyah α0,2" bir
+    /// kart değil bir leke olurdu.
+    static var kartZemini: Color {
+        // ⚠ PRO, BUGÜNKÜ DEĞERİ DEĞİL BUGÜNKÜ KAYNAĞI OKUR — asset
+        //   kataloğunun kendisini. Değer ikisinde de aynı (#000000 α0,2);
+        //   ayrı tutulmasının sebebi "Pro = bugünkü görünümün KENDİSİ"
+        //   kuralını yol düzeyinde de doğru kılmak.
+        //
+        //   ⚠ DÜRÜSTLÜK NOTU: bu dal önce bir HİPOTEZ için kondu (asset
+        //   rengi dinamik `UIColor`dur, bileşikte 1/255 yuvarlama üretebilir
+        //   diye) ve hipotez ÖLÇÜMLE ÇÜRÜDÜ: dal konmadan önce görülen 31
+        //   piksellik Δ=1 farkı dal konduktan sonra da aynen duruyordu, ve
+        //   AYNI BUILD iki kez koşturulduğunda da çıkıyordu (2026-09-21,
+        //   `reports/M1-B1-token-katmani.md` §4). Yani o 31 piksel koşum
+        //   gürültüsüydü, renk yolu değil. Dal yine de kaldı — çürüyen şey
+        //   gerekçenin biri, dalın kendisi değil.
+        TemaYonetici.ortak.tema == .pro
+            ? Color.colorBlack.opacity(0.2)
+            : Color(hex: TemaYonetici.palet.kart).opacity(TemaYonetici.palet.kartOpaklik)
+    }
 
     // ═════════════════════════════════════════════════════════════════════════
     // METİN KADEMESİ — adı olmayan bir karar 250 kez elle yazılmıştı (21.255)
@@ -309,15 +340,21 @@ extension Color {
     // ═════════════════════════════════════════════════════════════════════════
 
     /// ① Olgunun kendisi. Sayı, ad, karar. Kırpılmaz, soldurulmaz.
-    static let metinBirincil = Color.colorTextDark
+    /// M1-B1: TEMA ROLÜ — `metin` (Pro: #FFFFFF = `colorTextDark`).
+    static var metinBirincil: Color { rdlMetin }
 
     /// ② Olguyu taşıyan bağlam: birim, etiket, alt satır.
     /// Birincilin 2.52× altında — kademe görünür; 7.62:1 — okunur.
-    static let metinIkincil = Color.colorTextDark.opacity(0.62)
+    static var metinIkincil: Color { rdlMetin.opacity(0.62) }
 
     /// ③ En sessiz OKUNUR kademe: dipnot, zaman damgası, yasal fısıltı.
     /// 5.30:1 — WCAG normal metin eşiğini hâlâ geçer.
-    static let metinUcuncul = Color.colorTextDark.opacity(0.5)
+    ///
+    /// ⚠ Yukarıdaki kontrast oranları KOYU temalar için ölçüldü (#080E20
+    ///   kart zemini). Açık temalarda (Simple · Focus) yeniden ölçülmeleri
+    ///   gerekir; o ölçüm M1-E'de, ekranlar göçerken yapılır — bugün
+    ///   iddia edilmiyor.
+    static var metinUcuncul: Color { rdlMetin.opacity(0.5) }
 }
 
 // MARK: - Maximinimalist card / surface modifiers
@@ -337,7 +374,7 @@ extension View {
 /// zevkle değil: 28 kullanım vs 14). Opak zemin isteyen AÇIKÇA verir.
     /// Default cornerRadius: 12 (audit'te en sık kullanılan).
     func cardStyle(
-        cornerRadius: CGFloat = 12,
+        cornerRadius: CGFloat = RDLOlcu.kartKosesi,
         accent: Color = .brandCyan,
         fill: Color = .kartZemini
     ) -> some View {
@@ -426,13 +463,78 @@ extension Color {
     /// C-17 — toast payload'ı hex STRING taşıdığı için tek-kaynak sabit:
     /// AppDelegate bu değeri kullanır; renk ile string ayrışamaz. Aynı
     /// gerekçe dördüne de uygulandı: taç töreni payload'ı hex taşıyor.
-    static let tierBasicHex = brandCyanHex  // = brandCyan; tier "basic" rengi markanın kendisidir
+    static var tierBasicHex: String { brandCyanHex }  // = brandCyan; tier "basic" rengi markanın kendisidir
     static let tierPremiumHex = "00BFFF"
     static let tierProHex = "A78BFA"
     static let tierUltimateHex = "FF0033"
 
-    static let tierBasic = Color(hex: tierBasicHex)
+    static var tierBasic: Color { Color(hex: tierBasicHex) }
     static let tierPremium = Color(hex: tierPremiumHex)
     static let tierPro = Color(hex: tierProHex)
     static let tierUltimate = Color(hex: tierUltimateHex)
+}
+
+
+// MARK: - TEMA ROLLERİ (M1-B1, 2026-09-21)
+//
+// On dört rol; kaynakları ve ölçümleri `SKTema.swift` başlığında. Bu blok
+// paletin DİZE değerlerini `Color`a çeviren TEK yerdir — `rdl_token_guard`ın
+// kanonu bu dosya olduğu için çevirme başka yerde yapılamaz.
+//
+// ⚠ TEMA ROLÜ OLMAYAN RENKLER BİLEREK SABİT KALDI: coin renkleri (BTC/ETH/
+//   SOL — piyasanın kendi kimliği), eşya kademesi (`tier*`, `ItemTier`),
+//   kimlik aksanları (bushido/tempest/tetsu), `statusOk`/`statusAlarm`
+//   (bir SİSTEMİN durumu; tema değişince "hata" rengi kaybolmamalı) ve
+//   sıcaklık jetonları (`pulse*`). Bunlar tema değil KİMLİK taşır; temaya
+//   bağlanmaları rolleri yok ederdi.
+extension Color {
+    /// Ekranın zemini.
+    static var rdlZemin: Color {
+        TemaYonetici.ortak.tema == .pro ? .colorBackgroundDark
+                                        : Color(hex: TemaYonetici.palet.zemin)
+    }
+    /// Kart/panel malzemesi (bkz. `kartZemini` — aynı rol).
+    static var rdlKart: Color { kartZemini }
+    /// Girdi (input) zemini.
+    static var rdlGirdi: Color {
+        TemaYonetici.ortak.tema == .pro ? .colorSurfaceDark
+                                        : Color(hex: TemaYonetici.palet.girdi)
+    }
+    /// Saç teli çizgi. Pro'da vurgu α0,18 = bugünkü `accentBorder()`.
+    static var rdlCizgi: Color {
+        Color(hex: TemaYonetici.palet.cizgi).opacity(TemaYonetici.palet.cizgiOpaklik)
+    }
+
+    // ⚠ YUKARIDAKİ BEŞ ROLDE "PRO → ASSET" DALI NEDEN VAR (ve nerede yok):
+    //   Pro'nun bugünkü kaynağı bir ASSET olan roller o asset'i okur
+    //   (`kartZemini` · `rdlZemin` · `rdlGirdi` · `rdlMetin` · `rdlVeri`);
+    //   bugünkü kaynağı zaten bir `Color(hex:)` kanonu olan roller
+    //   (`brandCyan`, `brandRed`, `brandAmber`…) paletten okur, çünkü orada
+    //   yol da değer de aynıdır.
+    /// Birincil metin.
+    static var rdlMetin: Color {
+        TemaYonetici.ortak.tema == .pro ? .colorTextDark
+                                        : Color(hex: TemaYonetici.palet.metin)
+    }
+    /// Soluk metin (= `brandMuted`).
+    static var rdlSoluk: Color { brandMuted }
+    /// Vurgu: düğme, aktif çip, LIVE (= `brandCyan`).
+    static var rdlVurgu: Color { brandCyan }
+    /// Kazanç, yukarı mum (= `brandGreen`).
+    static var rdlKazanc: Color { brandGreen }
+    /// SK long/yukarı, veri değerleri. Pro'da `lfa-second-blue` (#53EAFD).
+    static var rdlVeri: Color {
+        TemaYonetici.ortak.tema == .pro ? .lfaSecondBlue
+                                        : Color(hex: TemaYonetici.palet.veri)
+    }
+    /// Zarar, aşağı mum, SHORT, SL (= `brandRed`).
+    static var rdlZarar: Color { brandRed }
+    /// Altın, uyarı, TP (= `brandAmber`).
+    static var rdlAmber: Color { brandAmber }
+    /// Forge, kor. Pro'da `tierAncient` (#F97316).
+    static var rdlKor: Color { Color(hex: TemaYonetici.palet.kor) }
+    /// Kimlik, lavanta (= `brandPurple`).
+    static var rdlMenekse: Color { brandPurple }
+    /// Vurgu zemininin ÜSTÜNDEKİ mürekkep (= `inkOnAccent`).
+    static var rdlVurguUstu: Color { inkOnAccent }
 }

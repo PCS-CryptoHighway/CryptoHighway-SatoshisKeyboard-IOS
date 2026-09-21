@@ -82,6 +82,52 @@ extension Font {
         }
     }
 
+
+    // MARK: - TEMA AİLELERİ (M1-B1, 2026-09-21)
+    //
+    // Bir rol bir AİLE ister ("etiket ailesi"), bir dosya adı değil. Hangi
+    // ailenin hangi fonta düştüğünü TEMA söyler (`SKTema.yazi`); bu helper
+    // o kararı fonta çevirir. Pro teması bugünkü karışımdır (Inter gövde ·
+    // mono etiket), yani bugünkü ekranlarda hiçbir punto/aile oynamaz.
+    //
+    // ⚠ PAKETTE İKİ AİLE VAR: Inter (18 kesim, `Info.plist`) + sistem mono.
+    //   Taslağın `forge`/`crt`/`tech`/`serif` presetleri sekiz ayrı font
+    //   daha istiyor ve YOKLAR (`SKTema.yazi.eksikAile` onları ADIYLA
+    //   taşır). Font eklemek bir boyut ve telif kararıdır; sessizce
+    //   yapılmaz. Bugün en yakın mevcut aileye düşülür ve eksik YAZILI kalır.
+    static func rdlAile(_ aile: SKYaziAilesi,
+                        _ size: CGFloat,
+                        relativeTo style: Font.TextStyle = .caption2,
+                        weight: Font.Weight = .regular) -> Font {
+        switch aile {
+        case .sfMono:
+            return .monoOlcekli(size, relativeTo: style, weight: weight)
+        case .inter:
+            return .interOlcekli(size, relativeTo: style, weight: weight)
+        }
+    }
+
+    /// Gövde ailesi — sayılar ve akıp giden metin (plan §0.3 aile üçlüsü).
+    static func rdlGovde(_ size: CGFloat,
+                         relativeTo style: Font.TextStyle = .body,
+                         weight: Font.Weight = .regular) -> Font {
+        rdlAile(TemaYonetici.yazi.govde, size, relativeTo: style, weight: weight)
+    }
+
+    /// Başlık ailesi — kart ve ekran başlıkları.
+    static func rdlBaslik(_ size: CGFloat,
+                          relativeTo style: Font.TextStyle = .headline,
+                          weight: Font.Weight = .bold) -> Font {
+        rdlAile(TemaYonetici.yazi.baslik, size, relativeTo: style, weight: weight)
+    }
+
+    /// Etiket ailesi — büyük harfli aralıklı yazı: etiket, rozet, düğme, tuş.
+    static func rdlEtiket(_ size: CGFloat,
+                          relativeTo style: Font.TextStyle = .caption2,
+                          weight: Font.Weight = .regular) -> Font {
+        rdlAile(TemaYonetici.yazi.etiket, size, relativeTo: style, weight: weight)
+    }
+
     static func inter(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
         switch weight {
         case .bold:

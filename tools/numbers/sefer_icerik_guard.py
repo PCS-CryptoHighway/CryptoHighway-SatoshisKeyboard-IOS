@@ -120,6 +120,8 @@ import time
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK / "tools" / "ortak"))
+from rdl_tokenlari import pro_hex as _pro_hex  # noqa: E402  (M1-B1 · tema-indeksli token çözücüsü)
 PAKET = KOK / "ContentPacks/sefer"
 SINAV = KOK / "tools/sefer/sefer_cekirdek_sinav.swift"
 
@@ -617,11 +619,13 @@ def kosu():
         rkod = oku(renk)
         for json_alan, token_alan in (("mekanik_hex", "mekanik_token"), ("kazanilan_hex", "kazanilan_token"), ("notr_hex", "notr_token")):
             token = str(gd.get(token_alan, ""))
-            m_k = re.search(r"static\s+let\s+" + re.escape(token) + r"Hex\s*=\s*\"([0-9A-Fa-f]{6})\"", rkod)
-            if not m_k:
+            # M1-B1 (2026-09-21): tema-indeksli token'ın şekli `static let`
+            # değil; hex'i ortak çözücü verir (Pro = bugünkü görünüm).
+            kanon = _pro_hex(token + "Hex") or _pro_hex(token)
+            if not kanon:
                 ihlaller.append(f"Y4 · Color.swift'te `{token}Hex` kanonu yok — gorsel_dil.{token_alan} token'ı palet dışı")
-            elif m_k.group(1).upper() != str(gd.get(json_alan, "")).upper():
-                ihlaller.append(f"Y4 · gorsel_dil.{json_alan}={gd.get(json_alan)} ≠ Color.swift {token}Hex={m_k.group(1)} — iki kaynak ayrışıyor")
+            elif kanon != str(gd.get(json_alan, "")).upper():
+                ihlaller.append(f"Y4 · gorsel_dil.{json_alan}={gd.get(json_alan)} ≠ Color.swift {token}Hex={kanon} — iki kaynak ayrışıyor")
         if "isMilestone: false" not in ckod:
             ihlaller.append("Y4 · dönüş kartı isMilestone:false değil — sefer kilometre taşı değildir")
     um = gercek_agac / "Components/LeaderBoard/UnvanMuhru.swift"

@@ -125,6 +125,8 @@ import unicodedata
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK / "tools" / "ortak"))
+from rdl_tokenlari import pro_hex as _pro_hex  # noqa: E402  (M1-B1 · tema-indeksli token çözücüsü)
 PAKET = KOK / "ContentPacks/kayit-salonu"
 EN_AD = "RecordHall.en.strings.pending"
 TR_AD = "RecordHall.tr.strings.pending"
@@ -633,11 +635,13 @@ def kosu(strict=False):
     if color.exists():
         cs = color.read_text(encoding="utf-8", errors="replace")
         for token, alan in (("brandGold", "kazanilan_hex"), ("brandMuted", "notr_hex")):
-            m = re.search(r"static\s+let\s+" + token + r"\s*=\s*Color\(hex:\s*\"([0-9A-Fa-f]{6})\"\)", cs)
-            if not m:
+            # M1-B1 (2026-09-21): tema-indeksli token'ın şekli `static let`
+            # değil; hex'i ortak çözücü verir (Pro = bugünkü görünüm).
+            kanon_hex = _pro_hex(token)   # ⚠ `kanon` adı bu gövdede DOLU (satır 826)
+            if not kanon_hex:
                 ihlaller.append(f"Y3 · Color.swift'te `{token}` tanımı okunamadı")
-            elif str(gd.get(alan, "")).upper() != m.group(1).upper():
-                ihlaller.append(f"Y3 · gorsel_dil.{alan}='{gd.get(alan)}' canlı `{token}` ({m.group(1)}) ile AYRIŞIYOR")
+            elif str(gd.get(alan, "")).upper() != kanon_hex:
+                ihlaller.append(f"Y3 · gorsel_dil.{alan}='{gd.get(alan)}' canlı `{token}` ({kanon_hex}) ile AYRIŞIYOR")
     else:
         ihlaller.append(f"Y3 · Color.swift YOK: {color} — token doğrulanamadı")
 

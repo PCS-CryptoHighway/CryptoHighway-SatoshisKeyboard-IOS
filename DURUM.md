@@ -2,6 +2,56 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-21 · M1-B1 · tema token katmanı (adım 1/3)
+
+**Dal:** `sk` · **Derleme:** `** BUILD SUCCEEDED **` (Xcode 27 · iPhone 17 ·
+iOS 27.0 · Debug) · **Nöbet:** `✅ 334 NÖBET, KIRMIZI YOK` ·
+`rdl_token_guard`: LITERAL 98 = taban 98, KARMA 0 = taban 0.
+**Rapor (tablolar + piksel farkı):** `reports/M1-B1-token-katmani.md`.
+
+**Ne yapıldı:** `Color.swift` · `Font.swift` · `RDLOlcu` · `RDLYazi`
+tema-indeksli oldu. Yeni: `SKTema.swift` (dokuz tema × 14 renk rolü + yazı
+üçlüsü + 7 ölçü rolü; `Color(hex:)` ÇAĞIRMAZ — çağırsaydı literal mandalı
+~130 artardı) ve `TemaYonetici.swift` (tek imleç; `-sk_tema <ad>` argümanı →
+`UserDefaults` → varsayılan `.pro`). Araçlar: `tools/ortak/rdl_tokenlari.py`,
+`scripts/tema-kare.sh`.
+
+**Kabul — Pro değişmedi (ölçüldü, iddia edilmedi):** beş auth ekranında
+(`start` `signIn` `createAccount` `createUsername` `forgotPassword`) repo
+kapısında (Δ>2/255) fark **%0,0000**. Δ>0'da üçü **bit düzeyinde aynı**;
+ikisinde 31 piksel Δ=1 — ve **aynı derlemenin iki koşusu da aynı iki ekranda
+aynı 31 pikseli** oynatıyor: sinyal = gürültü.
+
+**Default kareleri de çıkarıldı ve Pro'dan ayırt edilemiyor — sebebi
+ölçüldü:** auth zincirinde temaya bağlı token'lardan yalnız `brandCyan`
+geçiyor (18 çağrı; öteki sekizi 0) ve Default'un vurgusu da `#2DD4A8`.
+**Vakum kapısı:** aynı ekran Simple temasında %0,2618 oynuyor, tema DEBUG
+izinden de okundu (`[tema] yürürlükte=simple`). Yani araç kör değil.
+⚠ Kimlik arkasındaki yüzeyler (Activity/Terminal/Pro) **ölçülemedi**:
+kareleri Firebase custom token ister, token `secrets/`ten doğar ve o klasör
+bu oturumun kendi izin kapısıyla kapalı. M1-B5 karnesi Reader'ın yoluyla.
+
+**11 nöbet kırmızıya döndü, 11'i de DÜZELTİLDİ — istisna açılmadı.**
+Altısı aynı kusurdandı: `static let <ad> = Color(hex: "…")` deseni altı
+ayrı nöbetin içine KOPYALANMIŞTI; tek şekil değişikliği altısını birden
+kör etti. Şekil bilgisi artık `tools/ortak/rdl_tokenlari.py`de tek yerde.
+Ötekiler: `kanon_hex` (kanon artık iki dosya — palet de kanon; saf
+beyaz/siyah kapsam dışı), `kap_zemini` (`let|var`), `yazi_rolu` (yedi yeni
+rol kaydı), `tipografi_alfabesi` (serif dalı **kaldırıldı** — pakette serif
+yok, düz `.system` marka sesine üçüncü alfabe sokuyordu), `hesap_kapsam`
+(`sk_tema` → CİHAZ kapsamı), `anayasa_kapi_kaydi` (yeni betiğin başlığındaki
+GEREK numarası betiği "kapı" sandırmıştı — numara söküldü).
+Kırmızıların **hepsi bizimdi**: değişiklik `git stash`lenip ölçüldü, 11'i de
+önce yeşildi.
+
+**Açık hükümler Reader'a:** (1) açılış teması `.pro` mu Default mı (bugün
+`.pro`, çünkü katman bugünü bozmamalı); (2) **h.47** Default'ta kazanç
+rengi; (3) sekiz tema fontu pakette yok (boyut + telif kararı); (4) canlı
+tema değişimi Ayarlar anahtarıyla tamamlanır (M1-B4).
+
+**Sıradaki:** ham renk süpürmesi (rdl_token_guard LITERAL 98 → hedef aşağı),
+sonra Server hazırlığı (`/sk/bootstrap`, `/sk/time`, `SK_*` seed, `tests/sk`).
+
 ## 2026-09-21 · M1-A kapanışı
 
 **Dal:** `sk` @ `0a196425` — **uzakta değil** (aşağıya bak).

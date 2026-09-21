@@ -75,6 +75,38 @@
 
 import SwiftUI
 
+// ═══ M1-B1 (2026-09-21) — ROLLER TEMAYA BAĞLANDI, METRİKLER DEĞİL ══════
+//
+// İki şey ayrıldı çünkü iki ayrı karar:
+//   · AİLE  temaya bağlıdır. Pro ve Default mono konuşur; Simple/Focus
+//     tek aile (Inter); Dōjō başlıkta ayrı aile ister. `SKTema.yazi`.
+//   · PUNTO · AĞIRLIK · ARALIK · KASA  role bağlıdır ve TEMADAN BAĞIMSIZ.
+//     Bir rozet hangi temada olursa olsun rozet yüksekliğinde kalır; aksi
+//     hâlde "aynı rol = aynı görünüm" kuralı (plan §0.3) tema başına
+//     yeniden yazılırdı ve dokuz kez bozulurdu.
+//
+// ⚠ Pro teması etiket ailesinde mono okur — yani aşağıdaki beş 1.3 rolünün
+//   bugünkü çıktısı BİREBİR AYNIDIR (kabul ölçütü: Pro'da piksel oynamaz).
+//
+// ═══ YENİ ROLLER (plan §0.3 "Rol kuralları", Reader 2026-09-20) ════════
+//   .etiket       etiket ailesi 400 · 10 px · 0,22 em · BÜYÜK · soluk
+//   .rozet        etiket ailesi 700 · 10 px · 0,15 em · BÜYÜK · yükseklik 18
+//   .dugme        etiket ailesi 700 · 12 px · 0,15 em · BÜYÜK · köşe 6
+//   .tus          etiket ailesi 700 · 15 px · 0,20 em · BÜYÜK · köşe 8
+//   .kartBasligi  başlık ailesi 700 · 14 px · 0,04 em
+//   .buyukDeger   gövde ailesi  700 · 18 px (kart) — başlık ağırlığı sayıya
+//                 UYGULANMAZ; §0.3'ün açık hükmü
+//   .satirMetni   gövde ailesi  400 · 12 px (yerleşim B: gövde 12/etiket 10)
+//
+// ⚠ ARALIK BİRİMİ: §0.3 `em` yazar, SwiftUI `tracking` PUNTO ister.
+//   Çevrim `em × punto` — 0,22 em × 10 px = 2,2 pt. Elle hesaplanmış bir
+//   sayı yazılmadı; `araliki` bunu KENDİSİ çarpar (bir gün punto değişirse
+//   aralık kendiliğinden doğru kalsın).
+//
+// ⚠ Yeni rollerin BUGÜN ÇAĞRISI YOK: bunlar M1-B2/B3'ün ve M1-E'nin
+//   kullanacağı sözleşmedir. Çağrısız doğmaları kasıtlı — kural önce
+//   ölçülebilir hâle gelir, sonra yüzeyler ona göçer.
+
 /// Oyunun yazı ROLLERİ. Bir şekil değil, bir rol seçilir.
 enum RDLYaziRolu {
     /// Bölüm başlığı — `COLLECTION` · `LINE DEPTH`
@@ -87,28 +119,92 @@ enum RDLYaziRolu {
     case ad
     /// Vecize — *"A mark is not a wish."* Kasası dokunulmaz.
     case mantra
+    /// Etiket (eyebrow) — `MARKET OPS` · `LIVE DATA`.
+    case etiket
+    /// Rozet (pill/tag) — `LIVE` · `RANKED`.
+    case rozet
+    /// Birincil düğme etiketi.
+    case dugme
+    /// Aksiyon tuşu — `REINFORCE` · `LONG` · `UP`.
+    case tus
+    /// Kart başlığı.
+    case kartBasligi
+    /// Kart içindeki büyük sayı.
+    case buyukDeger
+    /// Satır ve liste metni.
+    case satirMetni
 
     /// Tasarım puntosu (ölçek T1 içinde).
     var punto: CGFloat {
         switch self {
         case .bolum, .eylem, .ad: return 10
         case .satir, .mantra: return 9
+        case .etiket, .rozet: return 10
+        case .dugme, .satirMetni: return 12
+        case .tus: return 15
+        case .kartBasligi: return 14
+        case .buyukDeger: return 18
         }
     }
 
-    /// Harf aralığı (ölçek T5 içinde: 0 · 0,5 · 1 · 1,5 · 2 · 3).
+    /// Harf aralığı — PUNTO cinsinden. 1.3 rolleri sabit pt taşır (ölçek
+    /// T5: 0 · 0,5 · 1 · 1,5 · 2 · 3); §0.3 rolleri `em × punto` ile çevrilir.
     var araliki: CGFloat {
         switch self {
         case .bolum, .satir, .ad: return 1
         case .eylem, .mantra: return 1.5
+        case .etiket: return 0.22 * punto
+        case .rozet, .dugme: return 0.15 * punto
+        case .tus: return 0.20 * punto
+        case .kartBasligi: return 0.04 * punto
+        case .buyukDeger, .satirMetni: return 0
         }
     }
 
-    /// Kasa rolün parçasıdır. `nil` = dokunma (ad ve vecize cümledir).
+    /// Kasa rolün parçasıdır. `nil` = dokunma (ad ve vecize cümledir;
+    /// sayı ve satır metni de cümledir — bir bakiyeyi büyütmek anlamsızdır).
     var kasa: Text.Case? {
         switch self {
         case .bolum, .satir, .eylem: return .uppercase
-        case .ad, .mantra: return nil
+        case .etiket, .rozet, .dugme, .tus: return .uppercase
+        case .ad, .mantra, .kartBasligi, .buyukDeger, .satirMetni: return nil
+        }
+    }
+
+    /// Ağırlık. 1.3 rolleri `.black` (bugünkü imza, dokunulmadı);
+    /// §0.3 rolleri tablosundaki 400/700.
+    var agirlik: Font.Weight {
+        switch self {
+        case .bolum, .satir, .eylem, .ad, .mantra: return .black
+        case .etiket, .satirMetni: return .regular
+        case .rozet, .dugme, .tus, .kartBasligi, .buyukDeger: return .bold
+        }
+    }
+
+    /// Rolün AİLESİ — gövde · başlık · etiket üçlüsünden hangisi (plan §0.3).
+    /// Hangi fonta düştüğünü TEMA söyler (`SKTema.yazi`).
+    var aile: SKYaziAilesi {
+        switch self {
+        // 1.3 rolleri etiket ailesidir (bugünkü mono imza).
+        case .bolum, .satir, .eylem, .ad, .mantra,
+             .etiket, .rozet, .dugme, .tus:
+            return TemaYonetici.yazi.etiket
+        case .kartBasligi:
+            return TemaYonetici.yazi.baslik
+        // ⚠ Sayılar GÖVDE ailesindedir: "başlık ağırlığı sayılara
+        //   uygulanmaz" (§0.3) — rakam hizası başlık ailesinde bozulur.
+        case .buyukDeger, .satirMetni:
+            return TemaYonetici.yazi.govde
+        }
+    }
+
+    /// Dynamic Type çapası — punto büyüdükçe hangi sistem stiliyle büyür.
+    var stil: Font.TextStyle {
+        switch self {
+        case .kartBasligi: return .headline
+        case .buyukDeger: return .title3
+        case .satirMetni, .dugme, .tus: return .footnote
+        default: return .caption2
         }
     }
 }
@@ -119,9 +215,10 @@ extension View {
     /// Renk KOYMAZ (bkz. dosya başlığı: aksan bilerek çağıranda bırakıldı).
     func rdlYazi(_ rol: RDLYaziRolu) -> some View {
         self
-            .font(.monoOlcekli(normalize(rol.punto),
-                               relativeTo: .caption2,
-                               weight: .black))
+            .font(.rdlAile(rol.aile,
+                           normalize(rol.punto),
+                           relativeTo: rol.stil,
+                           weight: rol.agirlik))
             .tracking(rol.araliki)
             .textCase(rol.kasa)
     }

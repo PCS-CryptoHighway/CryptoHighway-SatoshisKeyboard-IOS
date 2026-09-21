@@ -100,6 +100,8 @@ def _kok_sec() -> Path:
 
 
 KOK = _kok_sec()
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "ortak"))
+from rdl_tokenlari import pro_hex as _pro_hex  # noqa: E402  (M1-B1 · tema-indeksli token çözücüsü)
 
 # 🔴 `.strings` AYRIŞTIRICISI TEK KAYNAKTAN GELİR — kendi regex'imle değil.
 #
@@ -381,12 +383,13 @@ def main() -> int:
     # Token'lar GERÇEKTEN tanımlı mı ve çözülen hex'ler AYRI mı?
     cozulen: dict[str, str] = {}
     for kod, tok in tok_cek.items():
-        m = re.search(rf'static let {tok}Hex\s*=\s*"([0-9A-Fa-f]{{6}})"', renk_ham) \
-            or re.search(rf'static let {tok}\s*=\s*Color\(hex:\s*"([0-9A-Fa-f]{{6}})"\)', renk_ham)
-        if not m:
+        # M1-B1 (2026-09-21): tema-indeksli token'ın şekli `static let` değil;
+        # hex'i ortak çözücü verir (Pro = bugünkü görünüm).
+        kanon = _pro_hex(tok + "Hex") or _pro_hex(tok)
+        if not kanon:
             ihlal("D5", f"token Color.swift'te ÇÖZÜLEMEDİ: {tok}")
         else:
-            cozulen[kod] = m.group(1).upper()
+            cozulen[kod] = kanon
     if cozulen and len(set(cozulen.values())) != len(cozulen):
         ihlal("D5", f"iki token AYNI hex'e çözülüyor — görsel dil buluştu: {cozulen}")
 

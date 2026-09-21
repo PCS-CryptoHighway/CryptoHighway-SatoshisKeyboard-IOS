@@ -84,9 +84,21 @@ KAYNAK = KOK / "CryptoHighway"
 BILESEN = KAYNAK / "Extensions&Enums/RDLYazi.swift"
 CIPA = Path(__file__).resolve().parent / "fikstur/YaziRoluFiksturu.swift.ornek"
 
-ROLLER = ("bolum", "satir", "eylem", "ad", "mantra")
-BUYUK_ROLLER = ("bolum", "satir", "eylem")
-DOKUNULMAZ_ROLLER = ("ad", "mantra")
+# ── ROL KAYDI ─────────────────────────────────────────────────────────────
+# İlk beşi 1.3'ün grameri (2026-09-14). Yedi yenisi M1-B1'de (2026-09-21)
+# plan §0.3'ün "Rol kuralları" hükmünden doğdu (etiket · rozet · düğme · tuş ·
+# kart başlığı · büyük değer · satır metni). Nöbet yeni rolleri KENDİLİĞİNDEN
+# kabul etmez — kayıt elle büyür, çünkü R2'nin işi tam da "bir rol sessizce
+# kasa değiştirdi mi" sorusudur.
+#
+# ⚠ SAYI, AD VE VECİZE BÜYÜTÜLMEZ: `.buyukDeger` ve `.satirMetni` dokunulmaz
+#   tarafta durur — bir bakiyeyi ya da bir satır cümlesini büyük harfe
+#   çevirmek onu bağırtır ve Türkçe'de `i → I` kazası yapar (hüküm 21.179).
+ROLLER = ("bolum", "satir", "eylem", "ad", "mantra",
+          "etiket", "rozet", "dugme", "tus",
+          "kartBasligi", "buyukDeger", "satirMetni")
+BUYUK_ROLLER = ("bolum", "satir", "eylem", "etiket", "rozet", "dugme", "tus")
+DOKUNULMAZ_ROLLER = ("ad", "mantra", "kartBasligi", "buyukDeger", "satirMetni")
 MONO_TABAN = 0          # ÖLÇÜLDÜ 2026-09-14, GENİŞ süpürgeden SONRA
                         # (dar taramada 6 görünüyordu; gerçek kapsam 365'ti)
 UPPERCASED_TABAN = 14   # ÖLÇÜLDÜ 2026-09-14, düzeltmeden SONRA (başta 29):

@@ -112,7 +112,10 @@ def main() -> int:
 
     hata = 0
     renk = suz(RENK.read_text(encoding="utf-8"))
-    if not re.search(r"static let kartZemini\b", renk):
+    # M1-B1 (2026-09-21): malzeme temaya bağlandı (`static var kartZemini:
+    # Color { … }`) — Pro'da bugünkü değer (siyah α0,2), açık temalarda opak
+    # panel. Aranan şey ADIN VARLIĞI; şekli `let` ya da `var` olabilir.
+    if not re.search(r"static (?:let|var) kartZemini\b", renk):
         print("🔴 Z3 MALZEMENİN ADI YOK — `Color.kartZemini` sökülmüş.")
         hata = 1
     if not re.search(r"fill:\s*Color\s*=\s*\.kartZemini", renk):
