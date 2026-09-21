@@ -113,7 +113,7 @@ struct SKUstBar: View {
     }
 
     var body: some View {
-        HStack(spacing: normalizeWidth(8)) {
+        HStack(spacing: 0) {
             Button {
                 hapticFeedback()
                 cekmeceAc()
@@ -159,9 +159,26 @@ struct SKUstBar: View {
                 .padding(.vertical, normalize(4))
             }
             .defaultScrollAnchor(.trailing)
+            // ŞERİT TAŞAR VE KAYAR — taslak da öyle (`overflow-x-auto`).
+            // Ama düz bir kesik "kırıldı" gibi okunur; soldaki silinme
+            // "devamı var" der. Ölçüldü: 402pt genişlikte şerit boş
+            // bakiyelerle bile taşıyor, dolu bakiyelerle çok daha fazla.
+            .mask(
+                LinearGradient(
+                    stops: [.init(color: .clear, location: 0),
+                            .init(color: .black, location: 0.08),
+                            .init(color: .black, location: 1)],
+                    startPoint: .leading, endPoint: .trailing
+                )
+            )
         }
         .frame(height: normalize(48))
-        .padding(.horizontal, normalizeWidth(12))
+        // 🔴 KENAR PAYI YOK, VE SEBEBİ ÖLÇÜLDÜ. Her uç düğme 44pt'lik bir
+        //   hedef taşıyor; 16pt'lik glif o çerçevenin ortasında, yani zaten
+        //   14pt içeride duruyor. Üstüne bir de 12pt kenar payı koymak payı
+        //   İKİ KEZ ödemek olurdu — ilk karede şeridi taşırdı ve GUIDE çipi
+        //   kırpıldı. Ray satırının 12pt'si duruyor; iki satır 2pt farkla
+        //   hizalı (ölçüldü, 402pt karede).
         .modifier(SKUstBarKoprusu())
     }
 
@@ -271,7 +288,6 @@ struct SKUstBar: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
-        .padding(.horizontal, normalizeWidth(4))
         .accessibilityLabel(AppLocale.t("sk.bar.notifications", value: "Notifications"))
     }
 
@@ -291,7 +307,6 @@ struct SKUstBar: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
-        .padding(.horizontal, normalizeWidth(2))
         .accessibilityLabel(AppLocale.t(etiket, value: "Chat"))
     }
 }

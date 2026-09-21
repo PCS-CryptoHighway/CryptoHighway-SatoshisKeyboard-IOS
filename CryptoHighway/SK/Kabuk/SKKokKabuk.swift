@@ -42,6 +42,12 @@ struct SKKokKabuk: View {
     @State private var dunya: SKDunya = SKKokKabuk.acilisDunyasi
     @State private var cekmeceAcik = false
 
+    /// ⚠ GÖRÜNÜM `body`DEN ÖNCE KURULUR. İlk denemede çağrı `onAppear`daydı
+    ///   ve çubuk AÇIK GRİ kaldı: `UITabBar.appearance()` bir PROXY'dir,
+    ///   yalnız o noktadan SONRA doğan çubukları boyar — `onAppear` çubuk
+    ///   çoktan doğduktan sonra koşar. Ölçüldü (karne karesi), tahmin değil.
+    init() { Self.sekmeCubuguGorunumu() }
+
     var body: some View {
         ZStack {
             TabView(selection: secim) {
@@ -63,7 +69,51 @@ struct SKKokKabuk: View {
 
             SKCekmece(acik: $cekmeceAcik)
         }
-        .onAppear { router.activeTab = dunya.yigin; router.selectedBottomTab = dunya.yigin }
+        .onAppear {
+            router.activeTab = dunya.yigin
+            router.selectedBottomTab = dunya.yigin
+            // 🔴 ÖLÇÜM ALETİ İKİNCİ KABUKTA DA OLMAK ZORUNDA. HUD ayrı bir
+            //   `UIWindow`da yaşar ve `FPSCounterWindow.sync()` ile doğar;
+            //   çağrı Classic'te `MainTabView:1324`te. SK kökü çağırmasaydı
+            //   yeni kabuğun kare hızı ÖLÇÜLEMEZDİ — ve ölçülemeyen bir
+            //   kabuk "sorun yok" ile "bakamadım"ı aynı şekle sokardı.
+            //   Statik çağrı; reaktif bağ değil (build 214 kuralı korunur).
+            //   Sayaç varsayılan KAPALI: oyuncuya hiçbir şey görünmez.
+            FPSCounterWindow.sync()
+            FrameRatePump.senkronize()
+        }
+    }
+
+    /// 🔴 SEKME ÇUBUĞU GÖRÜNÜMÜ — VE ÖLÇÜLEN SINIRI.
+    ///
+    /// Classic çubuğunu `UITabBar.appearance()` üzerinden kuruyor
+    /// (`MainTabView` SEMBOL `configureTabBarAppearance`); o metot `private`,
+    /// yani çağırmanın tek yolu o dosyaya dokunmaktı. Burada aynı iş
+    /// TEMADAN okunarak yapılır (`rdlZemin` %78 — M0 taslağının `.tabbar`
+    /// kuralı: `color-mix(in srgb, var(--panel) 78%, transparent)`).
+    ///
+    /// ⚠ BU ÇAĞRININ iOS 27 SİMÜLATÖRÜNDE ÖLÇÜLEBİLİR BİR ETKİSİ YOK.
+    ///   Karne karesi üç kez alındı: (1) çağrı `onAppear`da, (2) çağrı
+    ///   `init`te, (3) Classic'in reçetesinin BİREBİR aynısıyla — üçü de
+    ///   AYNI açık gri kapsülü verdi. Yani iOS 26+ yüzen cam çubuğu
+    ///   `backgroundColor`u yok sayıyor; Classic'in karesinde çubuğun koyu
+    ///   görünmesi ARKASINDAKİ İÇERİKTEN geliyor (cam onu kırıyor), bu
+    ///   ayardan değil. SK kareleri bugün boş gövdelerle alındığı için
+    ///   kıracak bir şey yok.
+    /// ⚠ NE ÖLÇÜLEMEDİ: taban iOS 17.6 ve orada çubuk YÜZEN DEĞİL; bu ayar
+    ///   oradaki çubuğu boyar. Elimizde 17.x runtime olmadığı için
+    ///   doğrulanmadı ve "çalışıyor" DENMEDİ.
+    /// ⇒ Çağrı DURUYOR (eski sürümlerin çubuğu için doğru şey), ama karneye
+    ///   bakan kişi gri kapsülü bir kusur sanmasın diye sebebi burada yazılı.
+    ///   Gerçek gövdeler M1-D'de gelince cam onları kıracak.
+    private static func sekmeCubuguGorunumu() {
+        let g = UITabBarAppearance()
+        g.configureWithTransparentBackground()
+        g.backgroundColor = UIColor(Color.rdlZemin).withAlphaComponent(0.78)
+        g.shadowColor = UIColor(Color.rdlCizgi)
+        UITabBar.appearance().standardAppearance = g
+        UITabBar.appearance().scrollEdgeAppearance = g
+        UITabBar.appearance().unselectedItemTintColor = UIColor(Color.rdlSoluk)
     }
 
     // ── Açılış dünyası ───────────────────────────────────────────────────
