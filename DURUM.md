@@ -2,6 +2,29 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-22 · M1-B2 KAPANDI — `sk-b2` → `sk`, uzakta
+
+Reader hükmü: birleştir. **`sk` @ `813d5215`** (merge `--no-ff`, beş commit).
+`h.43` ve `h.44` taslaktaki hâliyle **KARARA döndü** (artık açık hüküm değil);
+**ray derinlik ekranlarında DURMAZ** — kabuk dünyanın köküne takılı kalır,
+M1-E'de ekranlar SK gramerine göçünce yeniden bakılır.
+
+**Kanıt:** `337 NÖBET, KIRMIZI YOK` (keşfedilen 337 = koşan 337) ·
+`** BUILD SUCCEEDED **` · push kancadan geçti (`PRE-PUSH GEÇTİ — 30s`),
+**`--no-verify` kullanılmadı** · `MainTabView.swift` ve `SideMenuView.swift`
+birleştirme sonrası da **0 satır diff**.
+
+⚠ **BİR ÖLÇÜM ALETİ ARIZASI GÖRÜLDÜ VE SINIFLANDIRILDI (2026-09-22).**
+Bu oturumun kum havuzu `mktemp -d`yi engelliyor (`/var/folders/...` yazılamaz;
+`TMPDIR` ayarlamak yetmiyor, `mktemp` sistem yolunu `confstr` ile çözüyor).
+`tools/nobetler.sh` geçici klasörünü ORADA açıyor; açamayınca **337 nöbetin
+337'si "ÇIKIŞ KODU YOK — koşmadı" diye kırmızı** yandı. Bu bir ihlal değil,
+tam olarak bu deponun adını koyduğu şey: *"bakamadım" ile "ihlal yok" aynı
+şekle sahip olamaz* — ve bu kez koşucu doğru cümleyi bastı. Nöbet ve push
+kum havuzu dışında koşuldu; yeşil oradan alındı.
+**Kalıcı düzeltme önerisi (yapılmadı, Reader kararı):** `GECICI="$(mktemp -d)"`
+→ `mktemp -d -p "${TMPDIR:-/tmp}"`. Emsal M1-A'daki yol portatifleştirmesi.
+
 ## 2026-09-21 · M1-B2 KABUK AYAKTA (dal `sk-b2`, `sk`ye birleştirme YOK)
 
 Rapor: `reports/M1-B2-kabuk.md`. Kareler `karne/kabuk/` (versiyonlanmaz).
