@@ -41,6 +41,10 @@ struct SKKokKabuk: View {
 
     @State private var dunya: SKDunya = SKKokKabuk.acilisDunyasi
     @State private var cekmeceAcik = false
+    /// ⓘ sayfasının tek durumu. Çekmecenin `Bool`uyla aynı cinsten: kökte
+    /// TEK bir `@State`, açılış bir `Environment` kapanışı, sayfanın kendisi
+    /// `ZStack`in kardeşi. Sebep `SKBilgiSayfasi`nin başlığında yazılı.
+    @State private var bilgiIstegi: SKBilgiIstegi?
 
     /// ⚠ GÖRÜNÜM `body`DEN ÖNCE KURULUR. İlk denemede çağrı `onAppear`daydı
     ///   ve çubuk AÇIK GRİ kaldı: `UITabBar.appearance()` bir PROXY'dir,
@@ -66,8 +70,10 @@ struct SKKokKabuk: View {
             .modifier(KuculenSekmeCubugu())
             .tint(tabRengi)
             .environment(\.skCekmeceAc, { cekmeceAcik = true })
+            .environment(\.skBilgiAc, { bilgiIstegi = $0 })
 
             SKCekmece(acik: $cekmeceAcik)
+            SKBilgiSayfasi(istek: $bilgiIstegi)
         }
         .onAppear {
             router.activeTab = dunya.yigin
@@ -81,7 +87,39 @@ struct SKKokKabuk: View {
             //   Sayaç varsayılan KAPALI: oyuncuya hiçbir şey görünmez.
             FPSCounterWindow.sync()
             FrameRatePump.senkronize()
+            Self.kareArgumaniyla(&bilgiIstegi, dunya: dunya,
+                                 pilDegeri: durum.pilDegeri(dunya, proCoin: router.proSelectedCoin))
         }
+    }
+
+    /// 🔴 KARE ARGÜMANI — DEBUG-ONLY, VE NİYE VAR.
+    ///
+    /// ⓘ sayfasının karesi bir DOKUNUŞ gerektirir; `xcrun simctl`in dokunma
+    /// yeteneği yok ve bu Mac'in `xcode-select`i CommandLineTools'u gösteriyor
+    /// (proje `CLAUDE.md` §9: **değiştirilmez**), yani yerel simülatör sürücüsü
+    /// de kapalı. Açılışta sayfayı kurmak, kareyi ölçülebilir kılan tek yol.
+    ///
+    /// Emsal `-kabukProbe` (h.51, Reader onayı 2026-09-21): DEBUG-only,
+    /// sahte veri yok, ağa yazma yok. Burada da öyle — argüman yalnız
+    /// KATALOGDA GERÇEKTEN VAR OLAN bir kimliği açabilir; olmayan bir kimlik
+    /// sessizce yutulur, uydurma sayfa doğmaz.
+    ///
+    /// ⚠ RELEASE'te bu kod DERLENMEZ. Kare aracı üründe bir kapı bırakmaz.
+    private static func kareArgumaniyla(_ istek: inout SKBilgiIstegi?,
+                                        dunya: SKDunya, pilDegeri: String) {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        guard let ix = a.firstIndex(of: "-sk_bilgi"), ix + 1 < a.count else { return }
+        let kimlik = a[ix + 1]
+        guard SKBilgiKatalog.sayfa(kimlik) != nil else { return }
+        // Canlı değerler kare için YENİDEN ÜRETİLMEZ: ray satırının çağırdığı
+        // üreticinin ta kendisi çağrılır. Karede görünen sayı, dokunuşla
+        // görünecek sayının taklidi değil aynısıdır.
+        let canli = kimlik == dunya.pil.bilgiKimligi
+            ? SKRayBilgisi.canli(dunya: dunya, pilDegeri: pilDegeri)
+            : []
+        istek = SKBilgiIstegi(kimlik: kimlik, canli: canli)
+        #endif
     }
 
     /// 🔴 SEKME ÇUBUĞU GÖRÜNÜMÜ — VE ÖLÇÜLEN SINIRI.

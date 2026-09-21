@@ -136,19 +136,16 @@ struct SKRaySatiri: View {
 
     // ── ⓘ ────────────────────────────────────────────────────────────────
 
+    /// ⓘ. Düğmenin kendisi `SKBilgiDugmesi`dir ve BURADA ÇİZİLMEZ: çizim,
+    /// görünürlük (h.44) ve "sayfası yoksa çıkma" kuralı tek yerde yaşar.
+    /// Bu satırın işi yalnız KİMLİĞİ ve CANLI DEĞERLERİ vermek.
     private var bilgiDugmesi: some View {
-        // Bilgi SAYFASI M1-B3'te doğuyor (`SKBilgiSayfasi`). Bugün düğme
-        // VARDIR ve kimliğini taşır ama açacağı sayfa yoktur; dokunuşu
-        // sessizce yutmak yerine kapalı duruyor — çalışmayan bir düğme
-        // çalışan bir düğmeyle aynı görünmemeli.
-        Text(verbatim: "i")
-            .rdlYazi(.etiket)
-            .foregroundStyle(Color.rdlBilgi)
-            .frame(width: RDLOlcu.bilgiCapi, height: RDLOlcu.bilgiCapi)
-            .overlay(Circle().stroke(Color.rdlBilgi, lineWidth: 1))
+        SKBilgiDugmesi(kimlik: dunya.pil.bilgiKimligi, canli: canliDegerler)
             .padding(.horizontal, normalizeWidth(4))
-            .accessibilityLabel(AppLocale.t("sk.rail.info", value: "What is this?"))
-            .accessibilityHint(dunya.pil.bilgiKimligi)
+    }
+
+    private var canliDegerler: [SKCanliDeger] {
+        SKRayBilgisi.canli(dunya: dunya, pilDegeri: pilDegeri)
     }
 
     private var ayrac: some View {
@@ -212,5 +209,41 @@ extension SKCipHedefi {
             return AppLocale.t("sk.rail.pending", value: "Not built yet") + " · " + tas
         }
         return ""
+    }
+}
+
+// MARK: - Ray ⓘ'sinin canlı değerleri
+
+/// Pil ⓘ'sinin "LIVE VALUES" bölümü. Görünümden AYRI durur ve sebebi şu:
+/// aynı sayıları kare argümanı da üretir (`SKKokKabuk.kareArgumaniyla`).
+/// İki yerde iki hesap olsaydı karede görünen değerler ekranda görünenlerin
+/// TAKLİDİ olurdu — ve bir karenin işi taklit değil, kanıt.
+///
+/// ⚠ ÜÇ SAYININ ÜÇÜ DE ÖLÇÜMDÜR. Hiçbiri metne yazılmadı: yazılsaydı
+///   bir sonraki çip eklendiğinde sayfa sessizce yalan söylerdi.
+enum SKRayBilgisi {
+    static func canli(dunya: SKDunya, pilDegeri: String) -> [SKCanliDeger] {
+        let cipler = dunya.ray(pilDegeri)
+        let acik = cipler.filter { $0.hedef.hazirMi }.count
+        let secenekler = dunya.pil.secenekler
+        let etiket = secenekler.first { $0.anahtar == pilDegeri }?.etiket ?? pilDegeri
+
+        var liste = [
+            SKCanliDeger(etiket: AppLocale.t("sk.bilgi.canli.secili", value: "SELECTED"),
+                         deger: etiket),
+            SKCanliDeger(etiket: AppLocale.t("sk.bilgi.canli.durak", value: "STOPS ON THIS RAIL"),
+                         deger: "\(cipler.count)"),
+            SKCanliDeger(etiket: AppLocale.t("sk.bilgi.canli.acik", value: "ALREADY BUILT"),
+                         deger: "\(acik)"),
+        ]
+
+        // Pro'nun pili döngüyü BİR ADIM ilerletir (sebebi `pilSec`te yazılı);
+        // sayfa da o yüzden "şimdi hangisi" değil "basarsan hangisi" der.
+        if dunya == .pro, let ix = secenekler.firstIndex(where: { $0.anahtar == pilDegeri }) {
+            liste.append(SKCanliDeger(
+                etiket: AppLocale.t("sk.bilgi.canli.sonraki", value: "NEXT ON PRESS"),
+                deger: secenekler[(ix + 1) % secenekler.count].etiket))
+        }
+        return liste
     }
 }

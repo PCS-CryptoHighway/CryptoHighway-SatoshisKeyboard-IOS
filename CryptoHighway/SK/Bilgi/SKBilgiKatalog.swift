@@ -1,0 +1,134 @@
+//
+//  SKBilgiKatalog.swift
+//  CryptoHighway · Satoshi's Keyboard · ⓘ sistemi (M1-B3)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  195 bilgi sayfasının uygulama içindeki okuyucusu. Sayfalar JSON'dur ve
+//  uygulamanın KAYNAĞINDA durur (`SK/Bilgi/icerik/`); ağ yoktur.
+//
+//  ═══ NİYE JSON, NİYE SWIFT DEĞİL (Reader kararı 2026-09-22, K1=A) ═════════
+//  Üç yol vardı ve ikisi ölçülerek elendi:
+//   · Swift'e çevirmek — 191 sayfa × sekiz alan tek bir literal ağacı demek;
+//     M1-B2'de `-warn-long-expression-type-checking=300` ile ÖLÇÜLEN tip
+//     denetleyicisi bütçesini ikinci kez zorlardı.
+//   · Sunucudan çekmek — ⓘ bir AÇIKLAMADIR, canlı veri değil. İnternetsiz
+//     bir telefonda "bu nedir?" sorusunun cevabı kaybolamaz.
+//  Kalan yol: kaynak Server'da, kopya burada, ikisini bir nöbet eşitler
+//  (`tools/sk-bilgi/ayna.py`). Kopya elle düzenlenirse de kırmızı yanar —
+//  "iki gerçek" bu deponun en pahalı kusur sınıfı.
+//
+//  ═══ İNŞAATÇI NOTLARI OYUNCUYA GÖSTERİLMEZ ════════════════════════════════
+//  Katalogda `urun`, `urunKarari` ve `kararRef` alanları var; üçü de bu
+//  yapının KENDİ hakkındaki notlarıdır — ürünün ne yapacağı, kararın hangi
+//  belgede olduğu. Plan §0.3'ün cümlesi açık: *"oyuncu ekranında inşaatçı
+//  notu bulunmaz."* M0 taslağı `kararRef`i basıyordu; bir TASLAK bunu
+//  yapabilir, ürün yapamaz.
+//
+//  Bu yüzden üçü de BURADA OKUNMAZ. Okunmayan bir alan ekrana yanlışlıkla
+//  düşemez — bir `if` unutulabilir, olmayan bir `let` unutulamaz.
+//
+//  ═══ SUSMAZ ═══════════════════════════════════════════════════════════════
+//  Bir sayfa bulunamazsa katalog `nil` döner ve çağıran yer ⓘ'yi ÇİZMEZ.
+//  Uydurma bir "bu değerin kendi sayfası var" cümlesi basılmaz: olmayan bir
+//  açıklamayı var gibi göstermek, hiç göstermemekten kötüdür.
+//
+
+import Foundation
+
+// MARK: - Sayfa
+
+/// Bir ⓘ sayfası. Alan adları katalogla BİREBİRDİR; `CodingKeys` yok, çünkü
+/// iki yazım iki gerçektir.
+struct SKBilgiSayfa: Decodable {
+    let baslik: String
+    let nedir: String
+    let nasil: [String]?
+    /// "IN THIS GAME" bölümü. Kataloğun alan adı tarihsel (`prototip`);
+    /// ekranda bölümün adı oyunun kendisidir.
+    let prototip: String?
+    let dengeler: [String]?
+
+    var nasilSatirlari: [String] { nasil ?? [] }
+    var dengeSatirlari: [String] { dengeler ?? [] }
+}
+
+// MARK: - Katalog
+
+enum SKBilgiKatalog {
+
+    /// Manifest: hangi dosya aynalı, hangisi yerli. Yükleyici dosya adlarını
+    /// BURADAN alır — `Bundle`da "json" arayıp ne bulursa okumaz, çünkü
+    /// o yol bir gün başka bir json eklendiğinde sessizce genişlerdi.
+    private struct Ayna: Decodable {
+        let aynali: [String: String]
+        let yerli: [String: String]
+        let sayfa: Int
+    }
+
+    private struct Dosya: Decodable {
+        let sayfalar: [String: SKBilgiSayfa]
+    }
+
+    /// Yükleme sonucu — sayı da taşınır, çünkü "195 sayfa var" bir İDDİA
+    /// değil ölçüm olmalı (`SKBilgiTanisi` bunu ekrana basabilir).
+    struct Tani {
+        let sayfa: [String: SKBilgiSayfa]
+        let beklenenSayfa: Int
+        let eksikDosya: [String]
+
+        var saglam: Bool { eksikDosya.isEmpty && sayfa.count == beklenenSayfa }
+    }
+
+    private static let tani: Tani = yukle()
+
+    static func sayfa(_ kimlik: String) -> SKBilgiSayfa? { tani.sayfa[kimlik] }
+
+    static var kimlikler: Set<String> { Set(tani.sayfa.keys) }
+
+    static var sayfaSayisi: Int { tani.sayfa.count }
+
+    static var saglikRaporu: String {
+        tani.saglam
+            ? "ⓘ katalog: \(tani.sayfa.count) sayfa"
+            : "ⓘ katalog EKSİK: \(tani.sayfa.count)/\(tani.beklenenSayfa) sayfa"
+              + (tani.eksikDosya.isEmpty ? "" : " · kayıp: \(tani.eksikDosya.joined(separator: ", "))")
+    }
+
+    // ── Yükleme ──────────────────────────────────────────────────────────
+
+    private static func yukle() -> Tani {
+        guard let manifestURL = kaynakURL("AYNA", "json"),
+              let ham = try? Data(contentsOf: manifestURL),
+              let ayna = try? JSONDecoder().decode(Ayna.self, from: ham)
+        else {
+            return Tani(sayfa: [:], beklenenSayfa: 0, eksikDosya: ["AYNA.json"])
+        }
+
+        var toplam: [String: SKBilgiSayfa] = [:]
+        var eksik: [String] = []
+
+        for ad in ayna.aynali.keys.sorted() + ayna.yerli.keys.sorted() {
+            let taban = (ad as NSString).deletingPathExtension
+            guard let url = kaynakURL(taban, "json"),
+                  let veri = try? Data(contentsOf: url),
+                  let dosya = try? JSONDecoder().decode(Dosya.self, from: veri)
+            else {
+                eksik.append(ad)
+                continue
+            }
+            toplam.merge(dosya.sayfalar) { eski, _ in eski }
+        }
+
+        return Tani(sayfa: toplam, beklenenSayfa: ayna.sayfa, eksikDosya: eksik)
+    }
+
+    /// ⚠ İKİ YERE BİRDEN BAKAR VE SEBEBİ ÖLÇÜLDÜ. Xcode'un senkron klasör
+    ///   grubu (`fileSystemSynchronizedGroups`) kaynakları paketin köküne
+    ///   düzleyebilir ya da klasör yapısını koruyabilir; hangisini yaptığı
+    ///   proje ayarının değil Xcode sürümünün kararıdır. Tek yere bakan bir
+    ///   yükleyici, o karar değiştiği gün SESSİZCE boş katalog döndürürdü.
+    private static func kaynakURL(_ ad: String, _ uzanti: String) -> URL? {
+        Bundle.main.url(forResource: ad, withExtension: uzanti, subdirectory: "icerik")
+            ?? Bundle.main.url(forResource: ad, withExtension: uzanti)
+    }
+}
