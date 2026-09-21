@@ -16,7 +16,7 @@ import Foundation
 
 /// Bugün GERÇEKTEN var olan CH ekranları. Listeye bir şey eklemek, o ekranın
 /// yazılmış olması demektir — yazılmamış ekran `SKCipHedefi.henuzYok`tur.
-enum SKYol: Hashable {
+enum SKYol: String, CaseIterable, Hashable {
     case activity
     case itemTerminal
     case quantumForge
@@ -52,6 +52,49 @@ enum SKYol: Hashable {
     case dojoHome
     case packs
 
+    // ── RAYDA OLMAYAN, ÇEKMECEDE OLAN CH YÜZEYLERİ ───────────────────────
+    //
+    // Plan §0.3: *"Kural: eksiltme yasak. Resmi CH'de ve local SK'da olan her
+    // şey oyunda vardır ve side navigatörden tek tek erişilir; çekmece not
+    // defteridir. Rayda olmayan her şey çekmecede."*
+    //
+    // Aşağıdakilerin hepsi BUGÜN var olan ekranlardır ve hiçbir raya
+    // girmiyorlar. Argüman isteyen rotalar (`coinDetail(symbol:)`,
+    // `clashMatch(id:)`, `directMessage(peerId:)`, `liveEventDetail(code:)`,
+    // `historyDetail(params:)`) burada YOK ve bu bir eksiltme değil: bir
+    // çekmece satırı bir KAPIDIR, hangi coin'e/maça/kişiye gidileceğini
+    // taşıyamaz. Onların kapısı listeleridir (Pro · Clash · DM · Live
+    // Events · History) ve o listeler bu listede.
+    case profile
+    case accountInfo
+    case trade
+    case friends
+    case worldChat
+    case dmInbox
+    case market
+    case history
+    case pnlAnalysis
+    case dayLedger
+    case recordHall
+    case kazanimDolabi
+    case kazanimSicili
+    case kanitKozmetikleri
+    case rewards
+    case userStats
+    case showcaseManagement
+    case stanceChamber
+    case myOrders
+    case terminalCaravan
+    case subscriptionStatus
+    case purchaseSubscriptions
+    case purchaseGold
+    case notificationsSettings
+    case graphicsSettings
+    case chooseLanguage
+    case privacyPolicy
+    case termsOfUse
+    case updatePassword
+
     @MainActor
     func yurut(_ router: MainFlowRouter) {
         switch self {
@@ -85,6 +128,36 @@ enum SKYol: Hashable {
         case .lfaLaser:       router.pushLFALaser()
         case .dojoHome:       router.pushDojoHome()
         case .packs:          router.pushPurchase(tab: .packs)
+
+        case .profile:              router.pushProfile(context: .terminal)
+        case .accountInfo:          router.pushAccountInfo()
+        case .trade:                router.pushTrade()
+        case .friends:              router.pushFriends()
+        case .worldChat:            router.pushWorldChat()
+        case .dmInbox:              router.pushDmInbox()
+        case .market:               router.pushMarket()
+        case .history:              router.pushHistoryView()
+        case .pnlAnalysis:          router.pushPnlAnalysisView()
+        case .dayLedger:            router.pushDayLedger()
+        case .recordHall:           router.pushRecordHall()
+        case .kazanimDolabi:        router.pushKazanimDolabi()
+        case .kazanimSicili:        router.pushKazanimSicili()
+        case .kanitKozmetikleri:    router.pushKanitKozmetikleri()
+        case .rewards:              router.pushRewards()
+        case .userStats:            router.pushUserStats()
+        case .showcaseManagement:   router.pushShowcaseManagement()
+        case .stanceChamber:        router.pushStanceChamber()
+        case .myOrders:             router.pushMyOrders()
+        case .terminalCaravan:      router.pushTerminalCaravan()
+        case .subscriptionStatus:   router.pushSubscriptionStatus()
+        case .purchaseSubscriptions: router.pushPurchase()
+        case .purchaseGold:         router.pushPurchase(tab: .gold)
+        case .notificationsSettings: router.pushNotificationsSettings()
+        case .graphicsSettings:     router.pushGraphicsSettings()
+        case .chooseLanguage:       router.pushChooseLanguage()
+        case .privacyPolicy:        router.pushPrivacyPolicy()
+        case .termsOfUse:           router.pushTermsOfUse()
+        case .updatePassword:       router.pushUpdatePassword()
         }
     }
 }

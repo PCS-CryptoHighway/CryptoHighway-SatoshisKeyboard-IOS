@@ -363,6 +363,20 @@ final class MainFlowRouter: ObservableObject {
         }
     }
 
+    /// Bir sekmenin yığını — SALT OKUR. `activePath` `private`tır ve öyle
+    /// kalmalı (yazma yolu tek kapıdan geçsin); ama SK kabuğunun "kendi
+    /// tuşu" davranışı *"itilmiş ekran var mı"* sorusunu sormak zorunda.
+    /// Bu metot o soruyu sorar ve BAŞKA hiçbir şey yapmaz.
+    func activePathFor(_ tab: BottomTab) -> [Screen] {
+        switch tab {
+        case .activity: return activityPath
+        case .lfa:      return lfaPath
+        case .main:     return mainPath
+        case .pro:      return proPath
+        case .streak:   return streakPath
+        }
+    }
+
     /// 🔴 SK KABUĞUNUN ACTIVITY'Sİ — `pushActivity()` BURADA KULLANILAMAZ.
     ///
     /// `pushActivity()` 2026-09-15'te Classic'in anatomisine göre yeniden

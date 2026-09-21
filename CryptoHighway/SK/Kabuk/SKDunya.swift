@@ -135,8 +135,14 @@ struct SKPilSecenegi: Hashable {
     /// (`fun`/`ranked` · `lessons`/`dojo` · `workshop`/`legend` ·
     /// `signals`/`ai` · `BTC`/`ETH`/`SOL`).
     let anahtar: String
-    /// Ekranda görünen ad.
+    /// Ekranda görünen ad — **varsayılan**, çeviri yoksa basılan.
     let etiket: String
+
+    /// Dil katmanının anahtarı. Etiket bugün İngilizce doğar ve TR tablosunda
+    /// karşılığı henüz YOKTUR; `AppLocale.t(_:value:)` o durumda varsayılanı
+    /// basar. Anahtarın BUGÜN var olması, M1-E'deki metin göçünü bir KOD işi
+    /// olmaktan çıkarıp bir VERİ işine çevirir.
+    var dilAnahtari: String { "sk.pil." + SKDilAnahtari.slug(anahtar) }
 }
 
 struct SKPil {
@@ -184,9 +190,25 @@ extension SKDunya {
 // MARK: - Çip
 
 struct SKCip: Identifiable, Hashable {
+    /// Çipin KANONİK adı (plan §0.3'ün yazdığı hâl) — hem kimlik hem de
+    /// çeviri yokken basılan varsayılan.
     let ad: String
     let hedef: SKCipHedefi
     var id: String { ad }
+
+    /// Dil katmanının anahtarı (bkz. `SKPilSecenegi.dilAnahtari`).
+    var dilAnahtari: String { "sk.cip." + SKDilAnahtari.slug(ad) }
+}
+
+/// Ada bakıp anahtar üreten TEK yer. İki ayrı yerde yazılırsa bir gün
+/// ayrışırlar ve çeviri sessizce düşer.
+enum SKDilAnahtari {
+    static func slug(_ ad: String) -> String {
+        ad.lowercased()
+            .replacingOccurrences(of: "·", with: " ")
+            .split(separator: " ")
+            .joined(separator: ".")
+    }
 }
 
 /// Bir çipin varış yeri.

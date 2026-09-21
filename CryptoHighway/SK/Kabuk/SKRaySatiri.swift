@@ -1,0 +1,216 @@
+//
+//  SKRaySatiri.swift
+//  CryptoHighway · Satoshi's Keyboard kabuğu (M1-B2)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Ray satırı (plan §0.3): *"solda pil (radiogroup), yanında pilin ⓘ'si, ince
+//  ayraç, sonra o pil tarafının çipleri. Pil rayı değiştirir."*
+//
+//  Ölçüler M0 taslağından (`M0/build/parts/rails.js` SEMBOL `modePill` ve
+//  `rail pill`): satır üstten çizgili, yatay 12 · dikey 4, öğe arası 2;
+//  pil çerçeveli, seçenek yatay 8 · dikey 2; ⓘ 16 çap; ayraç 1×16.
+//  Punto ve aralık §0.3'ün ROL tablosundan gelir (`RDLYaziRolu`), taslaktan
+//  değil — iki kaynak çeliştiğinde rol tablosu KARARDIR.
+//
+//  ═══ ÇEKMECE ANAHTARI ═════════════════════════════════════════════════════
+//  Çekmeceyi açan kapanış `Environment`tadır. Bu, `MainTabView`in bugünkü
+//  `\.openSidebar` deseninin aynısıdır: bir kapanış GÖZLEM DEĞİLDİR, yani
+//  kök hiçbir şeye abone olmaz.
+//
+
+import SwiftUI
+
+// MARK: - Çekmece anahtarı (Environment)
+
+private struct SKCekmeceAcKey: EnvironmentKey {
+    static let defaultValue: () -> Void = {}
+}
+
+extension EnvironmentValues {
+    var skCekmeceAc: () -> Void {
+        get { self[SKCekmeceAcKey.self] }
+        set { self[SKCekmeceAcKey.self] = newValue }
+    }
+}
+
+// MARK: - Ray satırı
+
+struct SKRaySatiri: View {
+    let dunya: SKDunya
+    /// Ekranda duran çipin adı — kök ekranındaysak rayın ilk çipi.
+    let etkinCip: String?
+
+    @EnvironmentObject private var router: MainFlowRouter
+    @ObservedObject private var durum = SKKabukDurumu.ortak
+
+    private var pilDegeri: String {
+        durum.pilDegeri(dunya, proCoin: router.proSelectedCoin)
+    }
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: normalizeWidth(2)) {
+                pil
+                bilgiDugmesi
+                ayrac
+                ForEach(dunya.ray(pilDegeri)) { cip in
+                    cipDugmesi(cip)
+                }
+            }
+            .padding(.horizontal, normalizeWidth(12))
+            .padding(.vertical, normalize(4))
+        }
+        .overlay(alignment: .top) {
+            Rectangle()
+                .fill(Color.rdlCizgi)
+                .frame(height: 1)
+        }
+    }
+
+    // ── Pil ──────────────────────────────────────────────────────────────
+
+    private var pil: some View {
+        HStack(spacing: 0) {
+            ForEach(dunya.pil.secenekler, id: \.anahtar) { secenek in
+                let secili = secenek.anahtar == pilDegeri
+                Button {
+                    hapticFeedback(style: .light)
+                    pilSec(secenek.anahtar)
+                } label: {
+                    Text(AppLocale.t(secenek.dilAnahtari, value: secenek.etiket))
+                        .rdlYazi(.rozet)
+                        .foregroundStyle(secili ? Color.inkOnAccent : Color.rdlSoluk)
+                        .padding(.horizontal, normalizeWidth(8))
+                        .padding(.vertical, normalize(2))
+                        // ⚠ MALZEME KANON ADIYLA YAZILIR. `Color.rdlVurgu`
+                        //   tanımı gereği `brandCyan`dır; rol adıyla yazılan
+                        //   bir DOLGU, `kap_zemini_guard`ın alfabesine aynı
+                        //   rengin İKİNCİ yazımını sokar — ve bir sinonim bir
+                        //   lehçedir. Ön plan rolle, dolgu kanonla konuşur.
+                        .background {
+                            if secili {
+                                RoundedRectangle(cornerRadius: normalize(4))
+                                    .fill(Color.brandCyan)
+                            }
+                        }
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(secili ? [.isButton, .isSelected] : .isButton)
+            }
+        }
+        .padding(normalize(2))
+        // §0.3 rol tablosu: birincil düğme köşesi. Literal yerine ROL —
+        // `kap_dili_guard`ın alfabesi yalnız elle yazılmış sayıları sayar,
+        // ve bir köşe yarıçapı bu depoda bir karardır, bir tercih değil.
+        .overlay(
+            RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi)
+                .stroke(Color.rdlCizgi, lineWidth: 1)
+        )
+        .fixedSize()
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(AppLocale.t("sk.rail.mode", value: "Mode"))
+    }
+
+    /// Pilin dokunuşu: rayı değiştirir ve o rayın KÖKÜNE gider (M0 taslağı,
+    /// `rails.js` SEMBOL `pill click`: `open(chipTarget(railList()[0]))`).
+    ///
+    /// ⚠ PRO'NUN PİLİ BİR İSTİSNADIR VE SEBEBİ ÖLÇÜLDÜ. Pro'nun coin'inin tek
+    ///   sahibi `CryptoView`dir (`selectedCoin` → `router.proSelectedCoin`);
+    ///   ekran dışarıdan gelen bir coin'i OKUMUYOR, yalnız yazıyor. Doğrudan
+    ///   seçim için `CryptoView`e bir girdi eklemek gerekirdi — o da Classic'in
+    ///   ekranını değiştirmek demek, ve bu adımın kabulü *"Classic kabuk
+    ///   değişmemiş"*. Bu yüzden Pro'nun pili bugün DÖNGÜYÜ GÖSTERİR ve bir
+    ///   adım ilerletir — §0.3'ün kendi cümlesi de "döngü görünür" diyor.
+    ///   Doğrudan seçim h.43 kararıyla birlikte M1-E'de.
+    private func pilSec(_ anahtar: String) {
+        if dunya == .pro {
+            guard anahtar != router.proSelectedCoin else { return }
+            router.proCoinCycleCounter += 1
+            return
+        }
+        durum.sec(dunya, anahtar)
+        if let ilk = dunya.ray(anahtar).first {
+            cipGit(ilk)
+        }
+    }
+
+    // ── ⓘ ────────────────────────────────────────────────────────────────
+
+    private var bilgiDugmesi: some View {
+        // Bilgi SAYFASI M1-B3'te doğuyor (`SKBilgiSayfasi`). Bugün düğme
+        // VARDIR ve kimliğini taşır ama açacağı sayfa yoktur; dokunuşu
+        // sessizce yutmak yerine kapalı duruyor — çalışmayan bir düğme
+        // çalışan bir düğmeyle aynı görünmemeli.
+        Text(verbatim: "i")
+            .rdlYazi(.etiket)
+            .foregroundStyle(Color.rdlBilgi)
+            .frame(width: RDLOlcu.bilgiCapi, height: RDLOlcu.bilgiCapi)
+            .overlay(Circle().stroke(Color.rdlBilgi, lineWidth: 1))
+            .padding(.horizontal, normalizeWidth(4))
+            .accessibilityLabel(AppLocale.t("sk.rail.info", value: "What is this?"))
+            .accessibilityHint(dunya.pil.bilgiKimligi)
+    }
+
+    private var ayrac: some View {
+        Rectangle()
+            .fill(Color.rdlCizgi)
+            .frame(width: 1, height: normalize(16))
+            .padding(.trailing, normalizeWidth(4))
+    }
+
+    // ── Çip ──────────────────────────────────────────────────────────────
+
+    @ViewBuilder
+    private func cipDugmesi(_ cip: SKCip) -> some View {
+        let etkin = cip.ad == etkinCip
+        let hazir = cip.hedef.hazirMi
+        Button {
+            hapticFeedback(style: .light)
+            cipGit(cip)
+        } label: {
+            Text(AppLocale.t(cip.dilAnahtari, value: cip.ad))
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(etkin ? Color.rdlVurgu : Color.rdlSoluk)
+                .padding(.horizontal, normalizeWidth(8))
+                .padding(.vertical, normalize(4))
+                .background {
+                    if etkin {
+                        RoundedRectangle(cornerRadius: normalize(4))
+                            .fill(Color.brandCyan.opacity(0.10))
+                    }
+                }
+        }
+        .buttonStyle(.plain)
+        .disabled(!hazir)
+        .fixedSize()
+        .accessibilityHint(hazir ? "" : cip.hedef.beklemeNotu)
+    }
+
+    private func cipGit(_ cip: SKCip) {
+        switch cip.hedef {
+        case .kok:
+            router.popToRoot()
+        case .yol(let yol):
+            yol.yurut(router)
+        case .henuzYok:
+            break   // düğme zaten kapalı; buraya düşülmez
+        }
+    }
+}
+
+// MARK: - Hedefin hâli
+
+extension SKCipHedefi {
+    var hazirMi: Bool {
+        if case .henuzYok = self { return false }
+        return true
+    }
+
+    /// Kapalı çipin erişilebilirlik ipucu — hangi kilometre taşında doğacak.
+    var beklemeNotu: String {
+        if case .henuzYok(let tas) = self {
+            return AppLocale.t("sk.rail.pending", value: "Not built yet") + " · " + tas
+        }
+        return ""
+    }
+}
