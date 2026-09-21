@@ -174,7 +174,24 @@ fi
 CEKIRDEK="$( (sysctl -n hw.ncpu 2>/dev/null || nproc 2>/dev/null || echo 4) )"
 
 [ "$CEKIRDEK" -lt 4 ] && CEKIRDEK=4
-GECICI="$(mktemp -d)"
+# 🔴 GEÇİCİ KLASÖR `TMPDIR`E AÇILIR — ÇIPLAK `mktemp -d` KOŞUCUYU KÖR EDER.
+#
+# ÖLÇÜLDÜ (2026-09-22): kısıtlı bir kum havuzunda `mktemp -d` sistemin kendi
+# yoluna (`/var/folders/.../T`) düşüyor ve `TMPDIR` ayarlamak BUNU DEĞİŞTİRMİYOR
+# — macOS'un `mktemp`i o yolu `confstr(_CS_DARWIN_USER_TEMP_DIR)` ile çözüyor.
+# Yazma izni yoksa `GECICI` BOŞ kalıyor, her nöbetin `.kod` dosyası `/` altına
+# yazılmaya çalışılıyor ve **337 nöbetin 337'si** "ÇIKIŞ KODU YOK — koşmadı"
+# diye kırmızı yanıyor.
+#
+# ⚠ O KIRMIZI BİR İHLAL DEĞİL, BİR ÖLÇEMEYİŞTİ — ve koşucu bunu doğru cümleyle
+#   söyledi, yani kapı yalan söylemedi. Ama bir aracın 337 kere "bakamadım"
+#   demesi, bakabilmesinden ucuz değildir: o hâl bir turda "nöbetler bozuk"
+#   diye okunur ve kapı gevşetilir. `-p` bunu kapatır.
+#
+# ⚠ DAVRANIŞ DEĞİŞMEZ: `TMPDIR` doluysa oraya, boşsa `/tmp`e açılır — ikisi de
+#   `mktemp`in zaten gideceği yerler. Emsal M1-A'daki yol portatifleştirmesi
+#   (`Path.home()`): araç makineye değil, ortama sorar.
+GECICI="$(mktemp -d -p "${TMPDIR:-/tmp}")"
 trap 'rm -rf "$GECICI"' EXIT
 
 # ── EN UZUN İŞ ÖNCE (LPT) ────────────────────────────────────────────────

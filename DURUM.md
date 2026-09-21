@@ -2,6 +2,32 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-22 · Koşucunun körlüğü kapandı (`nobetler.sh:177`)
+
+`GECICI="$(mktemp -d)"` → `GECICI="$(mktemp -d -p "${TMPDIR:-/tmp}")"`.
+
+**Kusur neydi:** çıplak `mktemp -d` macOS'ta geçici yolu
+`confstr(_CS_DARWIN_USER_TEMP_DIR)` ile çözüyor ve **`TMPDIR`ı yok sayıyor**.
+Kısıtlı bir kum havuzunda o yol yazılamayınca `GECICI` boş kalıyor, her
+nöbetin `.kod` dosyası `/` altına yazılmaya çalışılıyor ve **337 nöbetin
+337'si** *"ÇIKIŞ KODU YOK — koşmadı"* diye kırmızı yanıyordu.
+
+**Mekanizma ölçüldü, iddia edilmedi** (aynı `TMPDIR` ile iki biçim):
+- eski: `mktemp -d` → `/var/folders/.../T/tmp.XXXX` (TMPDIR izlenmedi)
+- yeni: `mktemp -d -p "${TMPDIR:-/tmp}"` → `$TMPDIR/tmp.XXXX` (izlendi)
+
+**Koşu sonucu:** `337 NÖBET, KIRMIZI YOK` — ve sayı iddia değil, satır sayımı:
+**337 yeşil satır · 0 kırmızı · 0 "ÇIKIŞ KODU YOK"**.
+
+⚠ **Bu koşu kum havuzunun İÇİNDE alınmadı ve bu yazılıyor:** kum havuzu bir
+önceki adımda oturum genelinde kapatılmıştı, yani arızanın doğduğu koşul bu
+oturumda yeniden üretilemedi. Kanıtlanan şey **mekanizma** (araç artık ortamın
+`TMPDIR`ını izliyor) ve **gerileme yokluğu** (337/337 koştu). Kum havuzunun
+içindeki yeşil bir sonraki oturumun ilk koşusunda görülecek.
+
+⚠ **Davranış değişmedi:** `TMPDIR` doluysa oraya, boşsa `/tmp`e açılır — ikisi
+de `mktemp`in zaten gideceği yerler. Emsal M1-A'daki yol portatifleştirmesi.
+
 ## 2026-09-22 · M1-B2 KAPANDI — `sk-b2` → `sk`, uzakta
 
 Reader hükmü: birleştir. **`sk` @ `813d5215`** (merge `--no-ff`, beş commit).
