@@ -1722,6 +1722,1407 @@
    ]
   }
  },
+ "cekirdekler": {
+  "arcade": {
+   "turlar": [
+    {
+     "market": "BTC",
+     "roundMs": 60000,
+     "now": 1700000123456,
+     "running": {
+      "id": "BTC-60s-1700000100000",
+      "openAt": 1700000040000,
+      "lockAt": 1700000100000,
+      "closeAt": 1700000160000
+     },
+     "next": {
+      "id": "BTC-60s-1700000160000",
+      "openAt": 1700000100000,
+      "lockAt": 1700000160000,
+      "closeAt": 1700000220000
+     }
+    },
+    {
+     "market": "SOL",
+     "roundMs": 900000,
+     "now": 1700000123456,
+     "running": {
+      "id": "SOL-900s-1700000100000",
+      "openAt": 1699999200000,
+      "lockAt": 1700000100000,
+      "closeAt": 1700001000000
+     },
+     "next": {
+      "id": "SOL-900s-1700001000000",
+      "openAt": 1700000100000,
+      "lockAt": 1700001000000,
+      "closeAt": 1700001900000
+     }
+    }
+   ],
+   "odemeKati": [
+    {
+     "u": 100,
+     "d": 300,
+     "side": "up",
+     "kat": 4
+    },
+    {
+     "u": 100,
+     "d": 300,
+     "side": "down",
+     "kat": 1.3333333333333333
+    },
+    {
+     "u": 0,
+     "d": 300,
+     "side": "up",
+     "kat": 0
+    }
+   ],
+   "katilim": [
+    {
+     "u": 100,
+     "d": 300,
+     "side": "up",
+     "stake": 50,
+     "up": 150,
+     "down": 300
+    },
+    {
+     "u": 100,
+     "d": 300,
+     "side": "down",
+     "stake": 50,
+     "up": 100,
+     "down": 350
+    }
+   ],
+   "uzlasmalar": [
+    {
+     "u": 1000,
+     "d": 3000,
+     "side": "up",
+     "stake": 100,
+     "lock": 100,
+     "close": 101,
+     "outcome": "win",
+     "winningSide": "up",
+     "payout": 400,
+     "profit": 300,
+     "jackpot": true
+    },
+    {
+     "u": 1000,
+     "d": 3000,
+     "side": "down",
+     "stake": 100,
+     "lock": 100,
+     "close": 101,
+     "outcome": "loss",
+     "winningSide": "up",
+     "payout": 0,
+     "profit": -100,
+     "jackpot": false
+    },
+    {
+     "u": 1000,
+     "d": 3000,
+     "side": "up",
+     "stake": 100,
+     "lock": 100,
+     "close": 100,
+     "outcome": "refund",
+     "winningSide": null,
+     "payout": 100,
+     "profit": 0,
+     "jackpot": false
+    },
+    {
+     "u": 300,
+     "d": 5700,
+     "side": "up",
+     "stake": 100,
+     "lock": 100,
+     "close": 101,
+     "outcome": "win",
+     "winningSide": "up",
+     "payout": 2000,
+     "profit": 1900,
+     "jackpot": true
+    }
+   ],
+   "ikramiye": [
+    {
+     "side": "up",
+     "up": 120,
+     "down": 880
+    },
+    {
+     "side": "down",
+     "up": 880,
+     "down": 120
+    }
+   ],
+   "seriler": [
+    {
+     "girdi": [
+      "up",
+      "up",
+      "down",
+      "down",
+      "down"
+     ],
+     "seri": {
+      "side": "down",
+      "count": 3
+     }
+    },
+    {
+     "girdi": [
+      "up"
+     ],
+     "seri": {
+      "side": "up",
+      "count": 1
+     }
+    },
+    {
+     "girdi": [
+      "down",
+      "up"
+     ],
+     "seri": {
+      "side": "up",
+      "count": 1
+     }
+    },
+    {
+     "girdi": [],
+     "seri": null
+    }
+   ]
+  },
+  "lig": {
+   "sabitler": {
+    "balance": 1000,
+    "eloStart": 1200,
+    "eloK": 32,
+    "drawBandPct": 0.01,
+    "royalePlayers": 20,
+    "royaleEveryMs": 600000,
+    "royaleLobbyMs": 300000,
+    "eliminationMs": 60000,
+    "fastEliminationMs": 10000
+   },
+   "basamaklar": [
+    {
+     "id": "copper",
+     "name": "Copper",
+     "from": 0
+    },
+    {
+     "id": "iron",
+     "name": "Iron",
+     "from": 1100
+    },
+    {
+     "id": "steel",
+     "name": "Steel",
+     "from": 1300
+    },
+    {
+     "id": "titanium",
+     "name": "Titanium",
+     "from": 1500
+    },
+    {
+     "id": "obsidian",
+     "name": "Obsidian",
+     "from": 1700
+    },
+    {
+     "id": "genesis",
+     "name": "Genesis",
+     "from": 1900
+    }
+   ],
+   "ligler": [
+    {
+     "elo": 0,
+     "lig": "copper"
+    },
+    {
+     "elo": 1099,
+     "lig": "copper"
+    },
+    {
+     "elo": 1100,
+     "lig": "iron"
+    },
+    {
+     "elo": 1299,
+     "lig": "iron"
+    },
+    {
+     "elo": 1500,
+     "lig": "titanium"
+    },
+    {
+     "elo": 1899,
+     "lig": "obsidian"
+    },
+    {
+     "elo": 1900,
+     "lig": "genesis"
+    },
+    {
+     "elo": 2400,
+     "lig": "genesis"
+    }
+   ],
+   "elolar": [
+    {
+     "elo": 1200,
+     "rakip": 1200,
+     "outcome": 1,
+     "expected": 0.5,
+     "delta": 16,
+     "points": 100
+    },
+    {
+     "elo": 1200,
+     "rakip": 1200,
+     "outcome": 0,
+     "expected": 0.5,
+     "delta": -16,
+     "points": 10
+    },
+    {
+     "elo": 1200,
+     "rakip": 1200,
+     "outcome": 0.5,
+     "expected": 0.5,
+     "delta": 0,
+     "points": 40
+    },
+    {
+     "elo": 1000,
+     "rakip": 1600,
+     "outcome": 1,
+     "expected": 0.030653430031715508,
+     "delta": 31,
+     "points": 160
+    },
+    {
+     "elo": 1600,
+     "rakip": 1000,
+     "outcome": 1,
+     "expected": 0.9693465699682844,
+     "delta": 1,
+     "points": 63
+    },
+    {
+     "elo": 1500,
+     "rakip": 1450,
+     "outcome": 0,
+     "expected": 0.5714631174083814,
+     "delta": -18,
+     "points": 10
+    }
+   ],
+   "duelloSonuclari": [
+    {
+     "sen": 5,
+     "onlar": 3,
+     "sonuc": 1
+    },
+    {
+     "sen": 3,
+     "onlar": 5,
+     "sonuc": 0
+    },
+    {
+     "sen": 5,
+     "onlar": 5.005,
+     "sonuc": 0.5
+    },
+    {
+     "sen": -2,
+     "onlar": -2.02,
+     "sonuc": 1
+    }
+   ],
+   "royalePuanlari": [
+    {
+     "sira": 1,
+     "puan": 600
+    },
+    {
+     "sira": 2,
+     "puan": 400
+    },
+    {
+     "sira": 3,
+     "puan": 300
+    },
+    {
+     "sira": 4,
+     "puan": 120
+    },
+    {
+     "sira": 10,
+     "puan": 120
+    },
+    {
+     "sira": 11,
+     "puan": 30
+    },
+    {
+     "sira": 20,
+     "puan": 30
+    }
+   ],
+   "royaleKozmetik": [
+    {
+     "sira": 1,
+     "rarity": "epic"
+    },
+    {
+     "sira": 2,
+     "rarity": "rare"
+    },
+    {
+     "sira": 3,
+     "rarity": "rare"
+    },
+    {
+     "sira": 4,
+     "rarity": null
+    }
+   ]
+  },
+  "mergefall": {
+   "sabitler": {
+    "cols": 6,
+    "rows": 9,
+    "spawnBps": [
+     4600,
+     3000,
+     1700,
+     700
+    ],
+    "softDropMs": 45,
+    "goldPerPoints": 400,
+    "goldCap": 25,
+    "palTier": 6
+   },
+   "dogus": [
+    {
+     "seed": 1,
+     "index": 0,
+     "tier": 1
+    },
+    {
+     "seed": 1,
+     "index": 1,
+     "tier": 2
+    },
+    {
+     "seed": 1,
+     "index": 2,
+     "tier": 3
+    },
+    {
+     "seed": 7,
+     "index": 3,
+     "tier": 0
+    },
+    {
+     "seed": 99,
+     "index": 17,
+     "tier": 0
+    }
+   ],
+   "kademePuani": [
+    {
+     "tier": 0,
+     "puan": 0
+    },
+    {
+     "tier": 1,
+     "puan": 20
+    },
+    {
+     "tier": 2,
+     "puan": 60
+    },
+    {
+     "tier": 3,
+     "puan": 180
+    },
+    {
+     "tier": 6,
+     "puan": 4860
+    }
+   ],
+   "zincir": [
+    {
+     "zincir": 0,
+     "carpan": 1
+    },
+    {
+     "zincir": 1,
+     "carpan": 1
+    },
+    {
+     "zincir": 2,
+     "carpan": 1.5
+    },
+    {
+     "zincir": 3,
+     "carpan": 2
+    },
+    {
+     "zincir": 5,
+     "carpan": 3
+    }
+   ],
+   "dusus": [
+    {
+     "vol": 0,
+     "ms": 760
+    },
+    {
+     "vol": 0.02,
+     "ms": 633
+    },
+    {
+     "vol": 0.1,
+     "ms": 380
+    },
+    {
+     "vol": 0.3,
+     "ms": 190
+    },
+    {
+     "vol": 5,
+     "ms": 160
+    }
+   ],
+   "aralik": {
+    "simdi": 1000000,
+    "yuzde": 9.523809523809524
+   },
+   "dusmeSansi": [
+    {
+     "tier": 0,
+     "sans": 0
+    },
+    {
+     "tier": 1,
+     "sans": 0
+    },
+    {
+     "tier": 2,
+     "sans": 0.02
+    },
+    {
+     "tier": 3,
+     "sans": 0.05
+    },
+    {
+     "tier": 4,
+     "sans": 0.12
+    },
+    {
+     "tier": 5,
+     "sans": 0.25
+    },
+    {
+     "tier": 6,
+     "sans": 0.6
+    }
+   ],
+   "gold": [
+    {
+     "skor": 0,
+     "gold": 0
+    },
+    {
+     "skor": 399,
+     "gold": 0
+    },
+    {
+     "skor": 400,
+     "gold": 1
+    },
+    {
+     "skor": 4000,
+     "gold": 10
+    },
+    {
+     "skor": 999999,
+     "gold": 25
+    }
+   ],
+   "senaryo": {
+    "yerlesti": true,
+    "olaylar": [
+     {
+      "col": 1,
+      "row": 7,
+      "fromTier": 1,
+      "toTier": 2,
+      "chain": 1,
+      "points": 60
+     }
+    ],
+    "dolu": 3
+   },
+   "senaryoKomsu": {
+    "yerlesti": true,
+    "olaylar": [
+     {
+      "col": 1,
+      "row": 7,
+      "fromTier": 0,
+      "toTier": 1,
+      "chain": 1,
+      "points": 20
+     }
+    ],
+    "tahta": [
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     0,
+     -1,
+     -1,
+     -1,
+     -1,
+     -1,
+     0,
+     1,
+     -1,
+     -1,
+     -1,
+     -1
+    ]
+   },
+   "hash": [
+    {
+     "seed": 1,
+     "index": 0,
+     "birim": 0.3175988623406738
+    },
+    {
+     "seed": 1,
+     "index": 1,
+     "birim": 0.6938463738188148
+    },
+    {
+     "seed": 2166136261,
+     "index": 5,
+     "birim": 0.03269862220622599
+    }
+   ],
+   "tohum": [
+    {
+     "metin": "a",
+     "tohum": 3826002220
+    },
+    {
+     "metin": "sk",
+     "tohum": 1045564875
+    },
+    {
+     "metin": "merge-fall",
+     "tohum": 3298340651
+    }
+   ]
+  },
+  "kesim": {
+   "gunMs": 86400000,
+   "anahtarlar": [
+    {
+     "ms": 0,
+     "gun": "1970-01-01",
+     "gunBasi": 0,
+     "hafta": "1969-12-29",
+     "ay": "1970-01",
+     "sonraki": 86400000
+    },
+    {
+     "ms": 1700000000000,
+     "gun": "2023-11-14",
+     "gunBasi": 1699920000000,
+     "hafta": "2023-11-13",
+     "ay": "2023-11",
+     "sonraki": 1700006400000
+    },
+    {
+     "ms": 1764547200000,
+     "gun": "2025-12-01",
+     "gunBasi": 1764547200000,
+     "hafta": "2025-12-01",
+     "ay": "2025-12",
+     "sonraki": 1764633600000
+    },
+    {
+     "ms": 1767225600000,
+     "gun": "2026-01-01",
+     "gunBasi": 1767225600000,
+     "hafta": "2025-12-29",
+     "ay": "2026-01",
+     "sonraki": 1767312000000
+    }
+   ],
+   "kapanis": [
+    {
+     "ms": 1767225600000,
+     "hafta": false,
+     "ay": true
+    },
+    {
+     "ms": 1767312000000,
+     "hafta": false,
+     "ay": false
+    },
+    {
+     "ms": 1766620800000,
+     "hafta": false,
+     "ay": false
+    },
+    {
+     "ms": 1700000000000,
+     "hafta": false,
+     "ay": false
+    }
+   ]
+  },
+  "seri": {
+   "gold": [
+    {
+     "gun": 0,
+     "gold": 0
+    },
+    {
+     "gun": 1,
+     "gold": 10
+    },
+    {
+     "gun": 2,
+     "gold": 12
+    },
+    {
+     "gun": 5,
+     "gold": 18
+    },
+    {
+     "gun": 26,
+     "gold": 60
+    },
+    {
+     "gun": 100,
+     "gold": 60
+    }
+   ],
+   "taslar": [
+    {
+     "gun": 7,
+     "kozmetik": "caps-pilot-light",
+     "rozet": "badge-streak-7"
+    },
+    {
+     "gun": 30,
+     "kozmetik": "anim-steady-flame",
+     "rozet": "badge-streak-30"
+    },
+    {
+     "gun": 100,
+     "kozmetik": "frame-eternal-flame",
+     "rozet": "badge-streak-100"
+    }
+   ],
+   "sonraki": [
+    {
+     "gun": 0,
+     "sonraki": 7
+    },
+    {
+     "gun": 7,
+     "sonraki": 30
+    },
+    {
+     "gun": 8,
+     "sonraki": 30
+    },
+    {
+     "gun": 30,
+     "sonraki": 100
+    },
+    {
+     "gun": 100,
+     "sonraki": null
+    },
+    {
+     "gun": 101,
+     "sonraki": null
+    }
+   ]
+  },
+  "zar": {
+   "taahhut": [
+    {
+     "tohum": "server-seed-1",
+     "hash": "a562d93d4bf3b40f7d2ed81c4c43334cc714f2d7d11691a1bec023153998f2e2"
+    },
+    {
+     "tohum": "abc",
+     "hash": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    }
+   ],
+   "atislar": [
+    {
+     "sunucu": "server-seed-1",
+     "oyuncu": "client-1",
+     "nonce": 0,
+     "bps": 7525
+    },
+    {
+     "sunucu": "server-seed-1",
+     "oyuncu": "client-1",
+     "nonce": 1,
+     "bps": 3946
+    },
+    {
+     "sunucu": "server-seed-1",
+     "oyuncu": "client-2",
+     "nonce": 0,
+     "bps": 2609
+    },
+    {
+     "sunucu": "abc",
+     "oyuncu": "x",
+     "nonce": 42,
+     "bps": 2965
+    }
+   ],
+   "dogrulama": [
+    {
+     "ad": "dogru",
+     "ok": true
+    },
+    {
+     "ad": "bozuk-bps",
+     "ok": false
+    },
+    {
+     "ad": "bozuk-hash",
+     "ok": false
+    }
+   ]
+  },
+  "islem": {
+   "kanonik": "id=t1|marketId=BTC|side=long|leverage=10.00000000|margin=1000.00000000|size=10000.00000000|entryPrice=100.01000000|exitPrice=101.50000000|openedAt=1.00000000|closedAt=2.00000000|reason=manual|payout=1148.50000000|pnlNet=148.50000000|mode=play|waived=false|pnlPct=14.85000000|costs=13.12400000",
+   "sir": "20ce39a48496aa696709b37bff1b2a192315f30aad2868a10607a1d0450830a4",
+   "anahtarId": "bd20cf6a5ae3fbd4",
+   "imza": "b71d528e712318bf91355572a531c808c1336dacf4839bbd4403f8b5117cd4cf",
+   "dogrulama": [
+    {
+     "ad": "dogru",
+     "ok": true
+    },
+    {
+     "ad": "baska-sir",
+     "ok": false
+    },
+    {
+     "ad": "degistirilmis",
+     "ok": false
+    }
+   ]
+  },
+  "ajan": {
+   "vektorler": [
+    {
+     "metin": "swap 2 sol to usdc",
+     "istek": {
+      "from": "SOL",
+      "to": "USDC",
+      "amount": 2,
+      "amountIn": "from"
+     }
+    },
+    {
+     "metin": "swap $1,250.5 usdc for keys",
+     "istek": {
+      "from": "USDC",
+      "to": "KEYS",
+      "amount": 1250.5,
+      "amountIn": "from"
+     }
+    },
+    {
+     "metin": "buy 3 sol",
+     "istek": {
+      "from": "USDC",
+      "to": "SOL",
+      "amount": 3,
+      "amountIn": "to"
+     }
+    },
+    {
+     "metin": "buy 10 h2o with usdc",
+     "istek": {
+      "from": "USDC",
+      "to": "H2O",
+      "amount": 10,
+      "amountIn": "to"
+     }
+    },
+    {
+     "metin": "sell 5 keys",
+     "istek": {
+      "from": "KEYS",
+      "to": "SOL",
+      "amount": 5,
+      "amountIn": "from"
+     }
+    },
+    {
+     "metin": "sell 2 sol for jup",
+     "istek": {
+      "from": "SOL",
+      "to": "JUP",
+      "amount": 2,
+      "amountIn": "from"
+     }
+    },
+    {
+     "metin": "swap 0 sol to usdc",
+     "istek": null
+    },
+    {
+     "metin": "swap 2 sol to sol",
+     "istek": null
+    },
+    {
+     "metin": "swap 2 xyz to usdc",
+     "istek": null
+    },
+    {
+     "metin": "merhaba",
+     "istek": null
+    }
+   ],
+   "maliyet": {
+    "slippageBps": 50,
+    "networkFeeSol": 1.5e-05,
+    "impact": {
+     "SOL": 4e-07,
+     "USDC": 0,
+     "H2O": 2e-05,
+     "KEYS": 3e-05,
+     "JUP": 2e-06
+    }
+   }
+  },
+  "deneme": {
+   "sureMs": 1800000,
+   "acilimlar": [
+    {
+     "tier": "paragon",
+     "plus": 30,
+     "atMs": 0
+    },
+    {
+     "tier": "ancient",
+     "plus": 150,
+     "atMs": 600000
+    },
+    {
+     "tier": "legendary",
+     "plus": 250,
+     "atMs": 1200000
+    }
+   ],
+   "id": [
+    {
+     "tier": "paragon",
+     "id": "trial-paragon"
+    },
+    {
+     "tier": "ancient",
+     "id": "trial-ancient"
+    }
+   ],
+   "evreler": [
+    {
+     "gecen": 0,
+     "elapsed": 0,
+     "remaining": 1800000,
+     "acilan": 1,
+     "sonraki": "ancient",
+     "ending": false,
+     "ended": false
+    },
+    {
+     "gecen": 1,
+     "elapsed": 1,
+     "remaining": 1799999,
+     "acilan": 1,
+     "sonraki": "ancient",
+     "ending": false,
+     "ended": false
+    },
+    {
+     "gecen": 600000,
+     "elapsed": 600000,
+     "remaining": 1200000,
+     "acilan": 2,
+     "sonraki": "legendary",
+     "ending": false,
+     "ended": false
+    },
+    {
+     "gecen": 1200000,
+     "elapsed": 1200000,
+     "remaining": 600000,
+     "acilan": 3,
+     "sonraki": null,
+     "ending": false,
+     "ended": false
+    },
+    {
+     "gecen": 1799000,
+     "elapsed": 1799000,
+     "remaining": 1000,
+     "acilan": 3,
+     "sonraki": null,
+     "ending": true,
+     "ended": false
+    },
+    {
+     "gecen": 1800000,
+     "elapsed": 1800000,
+     "remaining": 0,
+     "acilan": 3,
+     "sonraki": null,
+     "ending": false,
+     "ended": true
+    },
+    {
+     "gecen": 2400000,
+     "elapsed": 2400000,
+     "remaining": 0,
+     "acilan": 3,
+     "sonraki": null,
+     "ending": false,
+     "ended": true
+    }
+   ],
+   "yol": [
+    {
+     "id": "arcade",
+     "fromMin": 1,
+     "toMin": 2,
+     "route": "/arcade",
+     "module": "arcade",
+     "replay": null
+    },
+    {
+     "id": "forge",
+     "fromMin": 2,
+     "toMin": 4,
+     "route": "/forge",
+     "module": "forge",
+     "replay": null
+    },
+    {
+     "id": "pack",
+     "fromMin": 4,
+     "toMin": 6,
+     "route": "/packs",
+     "module": "packs",
+     "replay": null
+    },
+    {
+     "id": "terminal",
+     "fromMin": 6,
+     "toMin": 9,
+     "route": "/terminal",
+     "module": "terminal",
+     "replay": "paragon"
+    },
+    {
+     "id": "merge-fall",
+     "fromMin": 9,
+     "toMin": 10,
+     "route": "/merge-fall",
+     "module": "mergeFall",
+     "replay": null
+    },
+    {
+     "id": "ancient",
+     "fromMin": 10,
+     "toMin": 10,
+     "route": null,
+     "module": "terminal",
+     "replay": "ancient"
+    },
+    {
+     "id": "duel",
+     "fromMin": 10,
+     "toMin": 14,
+     "route": "/arena/duel",
+     "module": "duel",
+     "replay": null
+    },
+    {
+     "id": "lfa",
+     "fromMin": 14,
+     "toMin": 17,
+     "route": "/lfa",
+     "module": "lfa",
+     "replay": null
+    },
+    {
+     "id": "craft",
+     "fromMin": 17,
+     "toMin": 20,
+     "route": "/terminal",
+     "module": "craft",
+     "replay": null
+    },
+    {
+     "id": "legendary",
+     "fromMin": 20,
+     "toMin": 20,
+     "route": null,
+     "module": "terminal",
+     "replay": "legendary"
+    },
+    {
+     "id": "manipulation",
+     "fromMin": 20,
+     "toMin": 24,
+     "route": "/launch",
+     "module": "manipulation",
+     "replay": null
+    },
+    {
+     "id": "royale",
+     "fromMin": 24,
+     "toMin": 27,
+     "route": "/arena/royale",
+     "module": "royale",
+     "replay": null
+    },
+    {
+     "id": "boards",
+     "fromMin": 24,
+     "toMin": 27,
+     "route": "/leaderboards",
+     "module": "boards",
+     "replay": null
+    },
+    {
+     "id": "legend",
+     "fromMin": 27,
+     "toMin": 29.5,
+     "route": "/legend",
+     "module": "legend",
+     "replay": null
+    },
+    {
+     "id": "end",
+     "fromMin": 29.5,
+     "toMin": 30,
+     "route": null,
+     "module": "terminal",
+     "replay": null
+    }
+   ],
+   "gorunen": [
+    "arcade",
+    "forge",
+    "pack",
+    "terminal",
+    "merge-fall",
+    "ancient",
+    "duel",
+    "lfa",
+    "craft",
+    "legendary",
+    "manipulation",
+    "royale",
+    "boards",
+    "legend",
+    "end"
+   ]
+  }
+ },
+ "parcacik": {
+  "seed": 7,
+  "enFazla": 900,
+  "karakterler": [
+   "S",
+   "A",
+   "T",
+   "O",
+   "H",
+   "I",
+   "K",
+   "E",
+   "Y",
+   "1",
+   "0",
+   "#",
+   "$",
+   "₿"
+  ],
+  "fizik": {
+   "dtTavani": 0.05,
+   "kareCarpani": 60,
+   "yercekimi": 0.25,
+   "kozTitremesi": 0.05
+  },
+  "dogus": [
+   {
+    "kind": "ember",
+    "x": 100,
+    "y": 200,
+    "vx": -0.0850304807536304,
+    "vy": -1.2192838436574673,
+    "life": 1.5838802974671125,
+    "size": 2.2173163286875934,
+    "rot": 6.138091684750677,
+    "vr": 0.05970861171372235,
+    "char": "E"
+   },
+   {
+    "kind": "ember",
+    "x": 100,
+    "y": 200,
+    "vx": -0.272576465900056,
+    "vy": -1.0571316791349092,
+    "life": 1.6691957406699658,
+    "size": 2.1764269561506806,
+    "rot": 0.9798524690055124,
+    "vr": 0.07922696596942842,
+    "char": "E"
+   },
+   {
+    "kind": "ember",
+    "x": 100,
+    "y": 200,
+    "vx": -0.32070835253689434,
+    "vy": -0.7051626497413963,
+    "life": 1.66552194096148,
+    "size": 2.2053831494413316,
+    "rot": 1.5552994424760331,
+    "vr": 0.11333387866616249,
+    "char": "T"
+   },
+   {
+    "kind": "ember",
+    "x": 100,
+    "y": 200,
+    "vx": 0.16208181695546953,
+    "vy": -2.043883011233993,
+    "life": 2.1990090306848287,
+    "size": 3.0266506921965632,
+    "rot": 5.736175642762847,
+    "vr": 0.01611322439275682,
+    "char": "Y"
+   },
+   {
+    "kind": "ember",
+    "x": 100,
+    "y": 200,
+    "vx": -0.43184149714652453,
+    "vy": -0.5953752881730907,
+    "life": 2.428825369104743,
+    "size": 1.8117324714083225,
+    "rot": 1.0991901576135388,
+    "vr": -0.0429056957596913,
+    "char": "I"
+   },
+   {
+    "kind": "ember",
+    "x": 100,
+    "y": 200,
+    "vx": -0.15241686820518224,
+    "vy": -1.0379519634414462,
+    "life": 1.4220659278333188,
+    "size": 1.2932451722677798,
+    "rot": 5.945282957173258,
+    "vr": 0.06098432578146457,
+    "char": "1"
+   },
+   {
+    "kind": "spark",
+    "x": 10,
+    "y": 20,
+    "vx": 3.086176539097613,
+    "vy": -3.8769742350926792,
+    "life": 0.3696341003407724,
+    "size": 2.026380665716715,
+    "rot": 1.196164713473037,
+    "vr": 0.03966262426692992,
+    "char": "H"
+   },
+   {
+    "kind": "spark",
+    "x": 10,
+    "y": 20,
+    "vx": 4.172660310950105,
+    "vy": -4.247324990399916,
+    "life": 0.4026686274562962,
+    "size": 1.7948936340399086,
+    "rot": 5.193539756691531,
+    "vr": 0.04657331455964595,
+    "char": "$"
+   },
+   {
+    "kind": "spark",
+    "x": 10,
+    "y": 20,
+    "vx": -3.8216581339946574,
+    "vy": -7.202513247617504,
+    "life": 0.7837418570066802,
+    "size": 2.45125948661007,
+    "rot": 6.0349893878404535,
+    "vr": 0.10138724260032177,
+    "char": "Y"
+   },
+   {
+    "kind": "spark",
+    "x": 10,
+    "y": 20,
+    "vx": -5.811099279356904,
+    "vy": -3.8305128955916796,
+    "life": 0.6759222176508046,
+    "size": 1.8242426528595388,
+    "rot": 0.03581379112529641,
+    "vr": 0.004822047357447445,
+    "char": "H"
+   },
+   {
+    "kind": "keycap",
+    "x": 0,
+    "y": 0,
+    "vx": 0.5622084034494874,
+    "vy": -16.992919601500034,
+    "life": 2.4862644023261966,
+    "size": 17.5169670865871,
+    "rot": 3.503210852805006,
+    "vr": 0.09694784595631063,
+    "char": "K"
+   },
+   {
+    "kind": "keycap",
+    "x": 0,
+    "y": 0,
+    "vx": -2.919320922195597,
+    "vy": -19.667164779268205,
+    "life": 2.356721687037498,
+    "size": 12.1440121489577,
+    "rot": 0.05852672953034857,
+    "vr": -0.14277815802488475,
+    "char": "₿"
+   },
+   {
+    "kind": "keycap",
+    "x": 0,
+    "y": 0,
+    "vx": -8.759458507695875,
+    "vy": -21.8078538402915,
+    "life": 2.379965301323682,
+    "size": 20.049174409825355,
+    "rot": 4.50409983216847,
+    "vr": 0.14845819033216684,
+    "char": "O"
+   },
+   {
+    "kind": "steam",
+    "x": 5,
+    "y": 5,
+    "vx": 0.02675596568733454,
+    "vy": -0.49652934772893786,
+    "life": 1.8753995325416326,
+    "size": 11.3707046918571,
+    "rot": 0.8737658777303071,
+    "vr": 0.14825958602596073,
+    "char": "E"
+   },
+   {
+    "kind": "steam",
+    "x": 5,
+    "y": 5,
+    "vx": 0.04372398676350713,
+    "vy": -0.841873082285747,
+    "life": 2.546466344315559,
+    "size": 15.827516686171293,
+    "rot": 4.623917333036889,
+    "vr": 0.047536560357548295,
+    "char": "₿"
+   },
+   {
+    "kind": "steam",
+    "x": 5,
+    "y": 5,
+    "vx": 0.02195839183405042,
+    "vy": -0.6866229640785605,
+    "life": 2.0307748928666114,
+    "size": 10.883294213563204,
+    "rot": 4.999415229391485,
+    "vr": 0.10617581780534237,
+    "char": "T"
+   }
+  ]
+ },
  "ses": {
   "sampleRate": 48000,
   "seed": 1,

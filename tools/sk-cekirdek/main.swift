@@ -211,4 +211,301 @@ cikti["kurallar"] = [
     ],
 ]
 
+
+// ── (B) kalan saf çekirdekler ────────────────────────────────────────────
+func havuz(_ u: Double, _ d: Double) -> SKArcadeHavuzu { SKArcadeHavuzu(up: u, down: d) }
+
+func turSozlugu(_ m: String, _ ms: Int, _ now: Int) -> [String: Any] {
+    let a = SKArcade.yuruyenTur(piyasa: m, turMs: ms, simdi: now)
+    let b = SKArcade.sonrakiTur(piyasa: m, turMs: ms, simdi: now)
+    func d(_ t: SKArcadeTuru) -> [String: Any] {
+        ["id": t.id, "openAt": t.acilisAn, "lockAt": t.kilitAn, "closeAt": t.kapanisAn]
+    }
+    return ["market": m, "roundMs": ms, "now": now, "running": d(a), "next": d(b)]
+}
+
+func uzlasSozlugu(_ u: Double, _ d: Double, _ s: SKArcadeTaraf, _ stake: Double,
+                  _ lock: Double, _ close: Double) -> [String: Any] {
+    let r = SKArcade.uzlas(sonHavuz: havuz(u, d), taraf: s, miktar: stake,
+                           kilitFiyati: lock, kapanisFiyati: close)
+    return ["u": u, "d": d, "side": s.rawValue, "stake": stake, "lock": lock, "close": close,
+            "outcome": r.sonuc.rawValue,
+            "winningSide": r.kazananTaraf?.rawValue as Any? ?? NSNull(),
+            "payout": r.odeme, "profit": r.kar, "jackpot": r.ikramiye]
+}
+
+func eloSozlugu(_ e: Double, _ r: Double, _ o: SKDuelloSonucu) -> [String: Any] {
+    ["elo": e, "rakip": r, "outcome": o.rawValue,
+     "expected": SKLig.beklenenSkor(elo: e, rakipElo: r),
+     "delta": SKLig.eloFarki(elo: e, rakipElo: r, sonuc: o),
+     "points": SKLig.duelloPuani(sonuc: o, elo: e, rakipElo: r)]
+}
+
+// merge-fall senaryosu: referans üreticiyle AYNI hamleler
+var mfHucreler = SKMergeFall.bosHucreler()
+var mfId = 1
+func mfKoy(_ col: Int, _ tier: Int) {
+    let row = SKMergeFall.inisSatiri(mfHucreler, sutun: col)
+    if row >= 0 { mfHucreler[SKMergeFall.hucreIndeksi(sutun: col, satir: row)] = SKMfTas(id: mfId, kademe: tier); mfId += 1 }
+}
+mfKoy(0, 0); mfKoy(0, 0); mfKoy(1, 1)
+let mfDus = SKMergeFall.tusDusur(mfHucreler, sutun: 1, tas: SKMfTas(id: 99, kademe: 1))
+
+// Komşu sırasını ayırt eden senaryo (gerekçe referans üreticide).
+var mf2 = SKMergeFall.bosHucreler()
+var mf2Id = 1
+func mf2Koy(_ col: Int, _ tier: Int) {
+    let row = SKMergeFall.inisSatiri(mf2, sutun: col)
+    if row >= 0 { mf2[SKMergeFall.hucreIndeksi(sutun: col, satir: row)] = SKMfTas(id: mf2Id, kademe: tier); mf2Id += 1 }
+}
+mf2Koy(0, 0); mf2Koy(0, 0); mf2Koy(1, 0)
+let mfDus2 = SKMergeFall.tusDusur(mf2, sutun: 1, tas: SKMfTas(id: 98, kademe: 0))
+
+// işlem kaydı vektörü
+let islem = SKKapanmisIslem(
+    id: "t1", marketId: "BTC", side: "long", leverage: 10, margin: 1000, size: 10000,
+    entryPrice: 100.01, exitPrice: 101.5, openedAt: 1, closedAt: 2, reason: "manual",
+    payout: 1148.5, pnlNet: 148.5, mode: "play", waived: false, pnlPct: 14.85,
+    maliyetToplami: 13.124)
+let islemSir = SKIslemKaydi.oturumSirri(dunyaTohumu: "world-1", adres: "addr-1")
+let islemImza = SKIslemKaydi.imzala(islem, sir: islemSir)
+let islemKimlik = SKIslemKaydi.oturumAnahtariId(sir: islemSir)
+
+func ajanSozlugu(_ metin: String) -> [String: Any] {
+    guard let i = SKAjanKomut.takasAyristir(metin) else { return ["metin": metin, "istek": NSNull()] }
+    return ["metin": metin, "istek": ["from": i.from.rawValue, "to": i.to.rawValue,
+                                      "amount": i.miktar, "amountIn": i.miktarTarafi.rawValue]]
+}
+
+let denemeEvreleri = [0, 1, 10 * 60_000, 20 * 60_000, 30 * 60_000 - 1_000, 30 * 60_000, 40 * 60_000]
+
+cikti["cekirdekler"] = [
+    "arcade": [
+        "turlar": [turSozlugu("BTC", 60_000, 1_700_000_123_456), turSozlugu("SOL", 900_000, 1_700_000_123_456)],
+        "odemeKati": [(100.0, 300.0, SKArcadeTaraf.up), (100, 300, .down), (0, 300, .up)].map {
+            ["u": $0.0, "d": $0.1, "side": $0.2.rawValue,
+             "kat": SKArcade.odemeKati(havuz($0.0, $0.1), taraf: $0.2)] as [String: Any]
+        },
+        "katilim": [(100.0, 300.0, SKArcadeTaraf.up, 50.0), (100, 300, .down, 50)].map { v -> [String: Any] in
+            let r = SKArcade.katilimla(havuz(v.0, v.1), taraf: v.2, miktar: v.3)
+            return ["u": v.0, "d": v.1, "side": v.2.rawValue, "stake": v.3, "up": r.up, "down": r.down]
+        },
+        "uzlasmalar": [
+            uzlasSozlugu(1_000, 3_000, .up, 100, 100, 101),
+            uzlasSozlugu(1_000, 3_000, .down, 100, 100, 101),
+            uzlasSozlugu(1_000, 3_000, .up, 100, 100, 100),
+            uzlasSozlugu(300, 5_700, .up, 100, 100, 101),
+        ],
+        "ikramiye": [SKArcadeTaraf.up, .down].map { s -> [String: Any] in
+            let r = SKArcade.ikramiyeHavuzu(havuz(400, 600), taraf: s)
+            return ["side": s.rawValue, "up": r.up, "down": r.down]
+        },
+        "seriler": [
+            [SKArcadeTurSonucu.up, .up, .down, .down, .down], [.up], [.down, .up], [],
+        ].map { r -> [String: Any] in
+            let s = SKArcade.seri(r)
+            return ["girdi": r.map { $0.rawValue },
+                    "seri": s.map { ["side": $0.taraf.rawValue, "count": $0.sayi] as [String: Any] } as Any? ?? NSNull()]
+        },
+    ],
+    "lig": [
+        "sabitler": [
+            "balance": SKArenaSabitleri.bakiye, "eloStart": SKArenaSabitleri.eloBaslangic,
+            "eloK": SKArenaSabitleri.eloK, "drawBandPct": SKArenaSabitleri.beraberlikBandiYuzde,
+            "royalePlayers": SKArenaSabitleri.royaleOyuncu, "royaleEveryMs": SKArenaSabitleri.royaleHerMs,
+            "royaleLobbyMs": SKArenaSabitleri.royaleLobiMs, "eliminationMs": SKArenaSabitleri.elemeMs,
+            "fastEliminationMs": SKArenaSabitleri.hizliElemeMs,
+        ],
+        "basamaklar": SKLig.basamaklar.map { ["id": $0.id, "name": $0.ad, "from": $0.esik] as [String: Any] },
+        "ligler": [0, 1_099, 1_100, 1_299, 1_500, 1_899, 1_900, 2_400].map {
+            ["elo": $0, "lig": SKLig.lig(elo: $0).id] as [String: Any]
+        },
+        "elolar": [eloSozlugu(1_200, 1_200, .kazanc), eloSozlugu(1_200, 1_200, .kayip),
+                   eloSozlugu(1_200, 1_200, .beraberlik), eloSozlugu(1_000, 1_600, .kazanc),
+                   eloSozlugu(1_600, 1_000, .kazanc), eloSozlugu(1_500, 1_450, .kayip)],
+        "duelloSonuclari": [(5.0, 3.0), (3, 5), (5, 5.005), (-2, -2.02)].map {
+            ["sen": $0.0, "onlar": $0.1,
+             "sonuc": SKLig.duelloSonucu(senYuzde: $0.0, onlarYuzde: $0.1).rawValue] as [String: Any]
+        },
+        "royalePuanlari": [1, 2, 3, 4, 10, 11, 20].map {
+            ["sira": $0, "puan": SKLig.royalePuani(sira: $0)] as [String: Any]
+        },
+        "royaleKozmetik": [1, 2, 3, 4].map {
+            ["sira": $0, "rarity": SKLig.royaleKozmetigi(sira: $0) as Any? ?? NSNull()] as [String: Any]
+        },
+    ],
+    "mergefall": [
+        "sabitler": ["cols": SKMergeFall.sutun, "rows": SKMergeFall.satir,
+                     "spawnBps": SKMergeFall.dogusBps, "softDropMs": SKMergeFall.yumusakDususMs,
+                     "goldPerPoints": SKMergeFall.puanBasinaGold, "goldCap": SKMergeFall.goldTavani,
+                     "palTier": SKMergeFall.palKademesi],
+        "dogus": [(UInt32(1), 0), (1, 1), (1, 2), (7, 3), (99, 17)].map {
+            ["seed": Int($0.0), "index": $0.1,
+             "tier": SKMergeFall.dogusKademesi(tohum: $0.0, indeks: $0.1)] as [String: Any]
+        },
+        "kademePuani": [0, 1, 2, 3, 6].map { ["tier": $0, "puan": SKMergeFall.kademePuani($0)] as [String: Any] },
+        "zincir": [0, 1, 2, 3, 5].map { ["zincir": $0, "carpan": SKMergeFall.zincirCarpani($0)] as [String: Any] },
+        "dusus": [0, 0.02, 0.1, 0.3, 5].map {
+            ["vol": $0, "ms": SKMergeFall.dususMsSatirBasina(volatiliteYuzde: $0)] as [String: Any]
+        },
+        "aralik": [
+            "simdi": 1_000_000,
+            "yuzde": SKMergeFall.aralikYuzdesi(
+                [(t: 1_000_000 - 90_000, fiyat: 50), (t: 1_000_000 - 30_000, fiyat: 100),
+                 (t: 1_000_000 - 10_000, fiyat: 110), (t: 1_000_000, fiyat: 105)], simdi: 1_000_000),
+        ],
+        "dusmeSansi": [0, 1, 2, 3, 4, 5, 6].map {
+            ["tier": $0, "sans": SKMergeFall.dusmeSansi(kademe: $0)] as [String: Any]
+        },
+        "gold": [0, 399, 400, 4_000, 999_999].map { ["skor": $0, "gold": SKMergeFall.gold(skor: $0)] as [String: Any] },
+        "senaryo": [
+            "yerlesti": mfDus.yerlesti,
+            "olaylar": mfDus.olaylar.map {
+                ["col": $0.sutun, "row": $0.satir, "fromTier": $0.kademeden,
+                 "toTier": $0.kademeye, "chain": $0.zincir, "points": $0.puan] as [String: Any]
+            },
+            "dolu": mfDus.hucreler.compactMap { $0 }.count,
+        ],
+        "senaryoKomsu": [
+            "yerlesti": mfDus2.yerlesti,
+            "olaylar": mfDus2.olaylar.map {
+                ["col": $0.sutun, "row": $0.satir, "fromTier": $0.kademeden,
+                 "toTier": $0.kademeye, "chain": $0.zincir, "points": $0.puan] as [String: Any]
+            },
+            "tahta": mfDus2.hucreler.map { $0?.kademe ?? -1 },
+        ],
+        "hash": [(UInt32(1), 0), (1, 1), (2_166_136_261, 5)].map {
+            ["seed": Int($0.0), "index": $0.1, "birim": SKHash.birim($0.0, $0.1)] as [String: Any]
+        },
+        "tohum": ["a", "sk", "merge-fall"].map {
+            ["metin": $0, "tohum": Int(SKHash.tohum($0))] as [String: Any]
+        },
+    ],
+    "kesim": [
+        "gunMs": SKKesimTakvimi.gunMs,
+        "anahtarlar": [0, 1_700_000_000_000, 1_764_547_200_000, 1_767_225_600_000].map {
+            ["ms": $0, "gun": SKKesimTakvimi.gunAnahtari($0), "gunBasi": SKKesimTakvimi.utcGunBasi($0),
+             "hafta": SKKesimTakvimi.haftaAnahtari($0), "ay": SKKesimTakvimi.ayAnahtari($0),
+             "sonraki": SKKesimTakvimi.sonrakiKesim(pencereBasi: $0)] as [String: Any]
+        },
+        "kapanis": [1_767_225_600_000, 1_767_312_000_000, 1_766_620_800_000, 1_700_000_000_000].map {
+            ["ms": $0, "hafta": SKKesimTakvimi.haftaKapaniyorMu(kesimAn: $0),
+             "ay": SKKesimTakvimi.ayKapaniyorMu(kesimAn: $0)] as [String: Any]
+        },
+    ],
+    "seri": [
+        "gold": [0, 1, 2, 5, 26, 100].map { ["gun": $0, "gold": SKSeriGold.gold(gun: $0)] as [String: Any] },
+        "taslar": SKSeriGold.kilometreTaslari.map {
+            ["gun": $0.gun, "kozmetik": $0.kozmetikId, "rozet": $0.rozetId] as [String: Any]
+        },
+        "sonraki": [0, 7, 8, 30, 100, 101].map {
+            ["gun": $0, "sonraki": SKSeriGold.sonrakiTas(gun: $0)?.gun as Any? ?? NSNull()] as [String: Any]
+        },
+    ],
+    "zar": [
+        "taahhut": ["server-seed-1", "abc"].map {
+            ["tohum": $0, "hash": SKZar.taahhut(sunucuTohumu: $0).hash] as [String: Any]
+        },
+        "atislar": [("server-seed-1", "client-1", 0), ("server-seed-1", "client-1", 1),
+                    ("server-seed-1", "client-2", 0), ("abc", "x", 42)].map {
+            ["sunucu": $0.0, "oyuncu": $0.1, "nonce": $0.2,
+             "bps": SKZar.atisBps(sunucuTohumu: $0.0, oyuncuTohumu: $0.1, nonce: $0.2)] as [String: Any]
+        },
+        "dogrulama": {
+            let s = "server-seed-1", c = "client-1", n = 3
+            let bps = SKZar.atisBps(sunucuTohumu: s, oyuncuTohumu: c, nonce: n)
+            let h = SKZar.taahhut(sunucuTohumu: s).hash
+            return [
+                ["ad": "dogru", "ok": SKZar.atisDogru(sunucuTohumu: s, hash: h, oyuncuTohumu: c, nonce: n, bps: bps)],
+                ["ad": "bozuk-bps", "ok": SKZar.atisDogru(sunucuTohumu: s, hash: h, oyuncuTohumu: c, nonce: n, bps: bps + 1)],
+                ["ad": "bozuk-hash", "ok": SKZar.atisDogru(sunucuTohumu: s, hash: "deadbeef", oyuncuTohumu: c, nonce: n, bps: bps)],
+            ] as [[String: Any]]
+        }(),
+    ],
+    "islem": [
+        "kanonik": SKIslemKaydi.kanonik(islem),
+        "sir": islemSir, "anahtarId": islemKimlik, "imza": islemImza,
+        "dogrulama": [
+            ["ad": "dogru", "ok": SKIslemKaydi.dogrula(islem, oturumAnahtariId: islemKimlik, imza: islemImza, sir: islemSir)],
+            ["ad": "baska-sir", "ok": SKIslemKaydi.dogrula(
+                islem, oturumAnahtariId: islemKimlik, imza: islemImza,
+                sir: SKIslemKaydi.oturumSirri(dunyaTohumu: "world-2", adres: "addr-1"))],
+            ["ad": "degistirilmis", "ok": SKIslemKaydi.dogrula(
+                SKKapanmisIslem(id: islem.id, marketId: islem.marketId, side: islem.side,
+                                leverage: islem.leverage, margin: islem.margin, size: islem.size,
+                                entryPrice: islem.entryPrice, exitPrice: islem.exitPrice,
+                                openedAt: islem.openedAt, closedAt: islem.closedAt, reason: islem.reason,
+                                payout: islem.payout, pnlNet: 999, mode: islem.mode,
+                                waived: islem.waived, pnlPct: islem.pnlPct,
+                                maliyetToplami: islem.maliyetToplami),
+                oturumAnahtariId: islemKimlik, imza: islemImza, sir: islemSir)],
+        ] as [[String: Any]],
+    ],
+    "ajan": [
+        "vektorler": ["swap 2 sol to usdc", "swap $1,250.5 usdc for keys", "buy 3 sol",
+                      "buy 10 h2o with usdc", "sell 5 keys", "sell 2 sol for jup",
+                      "swap 0 sol to usdc", "swap 2 sol to sol", "swap 2 xyz to usdc",
+                      "merhaba"].map { ajanSozlugu($0) },
+        "maliyet": ["slippageBps": SKAjanKomut.Maliyet.kaymaBps,
+                    "networkFeeSol": SKAjanKomut.Maliyet.agUcretiSol,
+                    "impact": Dictionary(uniqueKeysWithValues:
+                        SKAjanKomut.Maliyet.etkiYuzdeUsdBasina.map { ($0.key.rawValue, $0.value) })],
+    ],
+    "deneme": [
+        "sureMs": SKDeneme.sureMs,
+        "acilimlar": SKDeneme.acilimlar.map {
+            ["tier": $0.kademe.rawValue, "plus": $0.arti, "atMs": $0.anMs] as [String: Any]
+        },
+        "id": [SKKademe.paragon, .ancient].map {
+            ["tier": $0.rawValue, "id": SKDeneme.denemeId($0)] as [String: Any]
+        },
+        "evreler": denemeEvreleri.map { ms -> [String: Any] in
+            let f = SKDeneme.evre(baslangicMs: 0, simdiMs: ms)!
+            return ["gecen": ms, "elapsed": f.gecenMs, "remaining": f.kalanMs,
+                    "acilan": f.acilanlar.count,
+                    "sonraki": f.sonraki?.kademe.rawValue as Any? ?? NSNull(),
+                    "ending": f.bitiyor, "ended": f.bitti]
+        },
+        "yol": SKDeneme.yol.map {
+            ["id": $0.id, "fromMin": $0.baslangicDk, "toMin": $0.bitisDk,
+             "route": $0.rota as Any? ?? NSNull(), "module": $0.modul,
+             "replay": $0.tekrar?.rawValue as Any? ?? NSNull()] as [String: Any]
+        },
+        "gorunen": SKDeneme.gorunenYol(kurulu: [
+            "arcade": true, "forge": true, "packs": true, "terminal": true, "craft": true,
+            "boards": true, "legend": true, "mergeFall": true, "duel": true, "lfa": true,
+            "manipulation": true, "royale": true,
+        ]).map { $0.id },
+    ],
+]
+
+// ── (B) parçacıklar ──────────────────────────────────────────────────────
+// Referans üreticiyle AYNI sıra ve AYNI tohum: köz 6 · kıvılcım 4 ·
+// tuş 3 · buhar 3. Akış tek üreteçten gider (ses kitindeki aynı sözleşme).
+var parcaRng = SKMulberry32(tohum: 7)
+var parcalar: [SKParcacik] = []
+for (tur, x, y, sayi, guc) in [(SKParcacikTuru.ember, 100.0, 200.0, 6, 1.5),
+                               (.spark, 10, 20, 4, 1),
+                               (.keycap, 0, 0, 3, 2),
+                               (.steam, 5, 5, 3, 1)] {
+    parcalar += SKParcacikFizigi.uret(tur: tur, x: x, y: y, sayi: sayi, guc: guc,
+                                      mevcut: parcalar.count, gurultu: &parcaRng)
+}
+cikti["parcacik"] = [
+    "seed": 7,
+    "enFazla": SKParcacikFizigi.enFazla,
+    "karakterler": SKParcacikFizigi.tusKarakterleri,
+    "fizik": [
+        "dtTavani": SKParcacikFizigi.dtTavani,
+        "kareCarpani": SKParcacikFizigi.kareCarpani,
+        "yercekimi": SKParcacikFizigi.yercekimi,
+        "kozTitremesi": SKParcacikFizigi.kozTitremesi,
+    ],
+    "dogus": parcalar.map {
+        ["kind": $0.tur.rawValue, "x": $0.x, "y": $0.y, "vx": $0.vx, "vy": $0.vy,
+         "life": $0.omur, "size": $0.boy, "rot": $0.aci, "vr": $0.aciHizi,
+         "char": $0.karakter] as [String: Any]
+    },
+]
+
 print(j(cikti))

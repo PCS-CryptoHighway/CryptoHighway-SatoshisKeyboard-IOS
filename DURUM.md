@@ -2,6 +2,41 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-21 · Kalan saf çekirdekler (B) — on modül, arayüzsüz
+
+`CryptoHighway/SK/Cekirdek/` altına on dosya daha: **`SKArcade`** (tur ·
+havuz · uzlaşma · seri · ikramiye), **`SKLig`** (ELO · lig basamakları ·
+düello/royale puanı), **`SKMergeFall`** (tahta, birleşme zinciri, düşüş
+hızı, gold), **`SKKesimTakvimi`** (gün/hafta/ay anahtarları, kapanış
+günleri), **`SKSeriGold`**, **`SKZar`** (commit-reveal), **`SKIslemKaydi`**
+(kanonik dize + HMAC imza doğrulama), **`SKAjanKomut`** (takas ayrıştırıcı),
+**`SKDeneme`** (30 dakikalık yol), **`SKParcacik`** (fizik; çizim yok) ve
+**`SKHash`**.
+
+**Kanıt: `sk_cekirdek_guard` 6 bölüm · 4.224 alan · prototip ≡ Swift.**
+Node prototipin kendi kaynağını koşturuyor, `swiftc` çekirdeği derliyor,
+karşılaştırma alan alan. `xcodebuild` `** BUILD SUCCEEDED **` ·
+**336 nöbet kırmızı yok**.
+
+⚠ **Bir mutasyon vektörün KÖR olduğunu gösterdi ve vektör düzeltildi.**
+Merge Fall'ın komşu sırası (önce ALT, sonra sol/sağ/üst) kuralın parçası;
+sırayı bozan mutasyon ilk senaryoda **hiçbir farka yol açmadı** — yani o
+kural ölçülmüyordu. Düşen tuşun hem altında hem solunda aynı kademeden
+komşu olan ikinci bir senaryo eklendi; şimdi sıra bozulunca tahta farklı
+çıkıyor (mutasyonla kanıtlı). Ölçmeyen bir vektör, olmayan bir vektördür.
+
+⚠ **Üç şey bilerek taşınmadı:** deneme yolunun 15 adımının başlık/gövde
+metinleri (oyuncu metni — dil katmanıyla M1-C/E'de), forge engel cümleleri
+(karar taşındı, cümle değil), ve bot/sahte oyuncu üreten hiçbir şey
+(`arcadeBoard`, `duelOpponent`, `royaleBots` …). `SKArcade` havuzu
+DIŞARIDAN alır: 2.0'da havuz gerçek oyuncuların koyduğundan doğar.
+
+⚠ **`dolar_isareti_guard` iki dosyayı yakaladı ve beyaz listeye gerekçeyle
+girdiler:** `SKParcacik`ın tuş konfetisi karakterlerinde `"$"` glifi var
+(klavye kapağına basılı, fiyat değil — emsal `MatrixRainView`), `SKAjanKomut`
+ise oyuncunun YAZDIĞI `$1,250` biçimini okuyan bir desen taşıyor. İkisi de
+ekrana para yazmıyor.
+
 ## 2026-09-21 · Saf çekirdek portları (arayüzsüz)
 
 **(a) `SKKlavyeDuzeni.swift` — klavyenin saf düzeni.** 5 satır · **61 tuş** ·

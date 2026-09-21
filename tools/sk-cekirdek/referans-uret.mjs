@@ -173,6 +173,284 @@ async function vuruslar() {
   };
 }
 
+
+
+// ── (B) PARÇACIKLAR — sabitler + doğuş; ÇİZİM YOK ─────────────────────────
+// `particles.tsx` bir React bileşeni: node çalıştıramaz. `emit` JSX'ten ÖNCE
+// yaşıyor ve kesilip değerlendirilebiliyor (KeyboardArt'takiyle aynı yöntem,
+// aynı çıpa disiplini). Kare döngüsünün FİZİK satırları bileşenin içinde;
+// oradan yalnız SABİTLER çıpayla okunur — hareketin kendisi Swift'te ölçülür.
+function parcaciklar({ seed = 7 } = {}) {
+  const yol = join(KOK, 'src/fx/particles.tsx');
+  const ham = readFileSync(yol, 'utf8');
+
+  const bas = ham.indexOf('const particles: Particle[] = []');
+  const son = ham.indexOf('export function emitAt');
+  if (bas < 0 || son < 0 || son <= bas) throw new Error('ÇIPA KAYDI: particles.tsx emit bölgesi yok');
+  const bolge = ham.slice(bas, son);
+  for (const cipa of ['MAX_PARTICLES', 'KEYCAP_CHARS', 'function emit']) {
+    if (!bolge.includes(cipa)) throw new Error(`ÇIPA KAYDI: "${cipa}" kesilen bölgede yok`);
+  }
+  // ⚠ `export` anahtar sözcüğü `new Function` gövdesinde geçersizdir —
+  //   kesilen bölge bir MODÜL parçası, biz onu bir FONKSİYON gövdesi gibi
+  //   çalıştırıyoruz. Sökülür; dışa açılma zaten `return` ile yapılıyor.
+  const kod = bolge
+    .replace(/^export /gm, '')
+    .replace(/const particles: Particle\[\] = \[\]/, 'const particles = []')
+    .replace(/let wakeLoop[^\n]*\n/, 'let wakeLoop = null\n')
+    .replace(/: ParticleKind/g, '').replace(/: Particle\b/g, '')
+    .replace(/kind: ParticleKind, x: number, y: number, count = 24, power = 1/,
+             'kind, x, y, count = 24, power = 1')
+    .replace(/const p: Particle = \{/, 'const p = {')
+    .replace(/function reducedMotion\(\): boolean \{[\s\S]*?\n\}/,
+             'function reducedMotion() { return false }');
+
+  // Kalan tip ekleri (`: number`, `: string` …) sökülür. Dar ve ölçülebilir:
+  // yalnız parametre listelerindeki ve `let x: T` bildirimlerindeki tipler.
+  const kodSade = kod
+    .replace(/\(([^)]*)\)/g, (t) => t.replace(/:\s*(number|string|boolean|Particle|ParticleKind)\b/g, ''))
+    .replace(/let (\w+):\s*[\w<>|[\]]+\s*=/g, 'let $1 =')
+    .replace(/const (\w+):\s*[\w<>|[\]]+\s*=/g, 'const $1 =');
+  let fabrika;
+  try {
+    fabrika = new Function(`${kodSade}\nreturn { emit, particles, MAX_PARTICLES, KEYCAP_CHARS };`);
+  } catch (e) {
+    throw new Error(`parçacık bölgesi değerlendirilemedi: ${e.message}`);
+  }
+  const m = fabrika();
+
+  // Fizik sabitleri: bileşenin kare döngüsünden ÇIPAYLA okunur.
+  const sabit = (desen, ad) => {
+    const x = ham.match(desen);
+    if (!x) throw new Error(`ÇIPA KAYDI: parçacık sabiti yok: ${ad}`);
+    return Number(x[1]);
+  };
+  const fizik = {
+    dtTavani: sabit(/Math\.min\(([\d.]+), \(now - last\) \/ 1000\)/, 'dt tavanı'),
+    kareCarpani: sabit(/const step = dt \* (\d+)/, 'kare çarpanı'),
+    yercekimi: sabit(/p\.vy \+= ([\d.]+) \* step/, 'yerçekimi'),
+    kozTitremesi: sabit(/p\.vx \+= \(Math\.random\(\) - 0\.5\) \* ([\d.]+) \* step/, 'köz titremesi'),
+  };
+
+  const rnd = mulberry32(seed);
+  const gercek = Math.random;
+  Math.random = rnd;
+  let dogus;
+  try {
+    m.particles.length = 0;
+    m.emit('ember', 100, 200, 6, 1.5);
+    m.emit('spark', 10, 20, 4, 1);
+    m.emit('keycap', 0, 0, 3, 2);
+    m.emit('steam', 5, 5, 3, 1);
+    dogus = m.particles.map((p) => ({
+      kind: p.kind, x: p.x, y: p.y, vx: p.vx, vy: p.vy,
+      life: p.life, size: p.size, rot: p.rot, vr: p.vr, char: p.char,
+    }));
+  } finally {
+    Math.random = gercek;
+  }
+
+  return { seed, enFazla: m.MAX_PARTICLES, karakterler: [...m.KEYCAP_CHARS], fizik, dogus };
+}
+
+// ── (B) iOS'un kalan saf çekirdekleri ─────────────────────────────────────
+async function cekirdekler() {
+  const arcade = await ice('src/sim/arcade.ts');
+  const arena = await ice('src/sim/arena.ts');
+  const mf = await ice('src/sim/merge-fall.ts');
+  const comp = await ice('src/sim/competition.ts');
+  const growth = await ice('src/sim/growth.ts');
+  const dice = await ice('src/sim/dice.ts');
+  const tlog = await ice('src/sim/trade-log.ts');
+  const agent = await ice('src/sim/agent.ts');
+  const trial = await ice('src/sim/trial.ts');
+  const hash = await ice('src/sim/hash.ts');
+
+  // arcade: tur · havuz · uzlaşma
+  const havuz = (up, down) => ({ up, down });
+  const uzlas = (u, d, side, stake, lock, close) => {
+    const r = arcade.settle(havuz(u, d), side, stake, lock, close);
+    return { u, d, side, stake, lock, close, outcome: r.outcome, winningSide: r.winningSide,
+             payout: r.payout, profit: r.profit, jackpot: r.jackpot };
+  };
+  const tur = (m, ms, now) => {
+    const a = arcade.runningRound(m, ms, now), b = arcade.nextRound(m, ms, now);
+    return { market: m, roundMs: ms, now,
+             running: { id: a.id, openAt: a.openAt, lockAt: a.lockAt, closeAt: a.closeAt },
+             next: { id: b.id, openAt: b.openAt, lockAt: b.lockAt, closeAt: b.closeAt } };
+  };
+
+  // ELO · lig
+  const elo = (e, r, o) => ({ elo: e, rakip: r, outcome: o,
+    expected: arena.expectedScore(e, r), delta: arena.eloDelta(e, r, o),
+    points: arena.duelPoints(o, e, r) });
+
+  // merge-fall: gerçek bir tahta senaryosu
+  const cells = mf.emptyCells();
+  let id = 1;
+  const koy = (col, tier) => {
+    const row = mf.landingRow(cells, col);
+    if (row >= 0) cells[mf.cellIndex(col, row)] = { id: id++, tier };
+  };
+  koy(0, 0); koy(0, 0); koy(1, 1);
+  const dus = mf.dropKeycap(cells, 1, { id: 99, tier: 1 });
+
+  // ⚠ İKİNCİ SENARYO KOMŞU SIRASINI AYIRT EDER. Birincisi etmiyordu:
+  //   sırayı bozan mutasyon (alt ↔ sol) hiçbir farka yol açmadı, yani vektör
+  //   o kuralı ÖLÇMÜYORDU. Burada düşen tuşun HEM altında HEM solunda aynı
+  //   kademeden komşu var; hangisiyle birleştiği sıraya bağlı.
+  const cells2 = mf.emptyCells();
+  let id2 = 1;
+  const koy2 = (col, tier) => {
+    const row = mf.landingRow(cells2, col);
+    if (row >= 0) cells2[mf.cellIndex(col, row)] = { id: id2++, tier };
+  };
+  koy2(0, 0); koy2(0, 0); koy2(1, 0);
+  const dus2 = mf.dropKeycap(cells2, 1, { id: 98, tier: 0 });
+
+  // işlem kaydı: kanonik dize + imza
+  const trade = {
+    id: 't1', marketId: 'BTC', side: 'long', leverage: 10, margin: 1000, size: 10000,
+    entryPrice: 100.01, exitPrice: 101.5, openedAt: 1, closedAt: 2, reason: 'manual',
+    keyboardId: 'kb', mode: 'play', waived: false, payout: 1148.5, pnlNet: 148.5, pnlPct: 14.85,
+    costs: { open: 6, impact: 0.004, slippage: 1, borrow: 0.12, close: 6, total: 13.124 },
+    giftedCosts: 0,
+  };
+  const sir = tlog.sessionSecret('world-1', 'addr-1');
+  const imzali = tlog.signTrade(trade, sir);
+
+  return {
+    arcade: {
+      turlar: [tur('BTC', 60_000, 1_700_000_123_456), tur('SOL', 900_000, 1_700_000_123_456)],
+      odemeKati: [[100, 300, 'up'], [100, 300, 'down'], [0, 300, 'up']].map(([u, d, s]) =>
+        ({ u, d, side: s, kat: arcade.payoutMultiple(havuz(u, d), s) })),
+      katilim: [[100, 300, 'up', 50], [100, 300, 'down', 50]].map(([u, d, s, k]) => {
+        const r = arcade.withStake(havuz(u, d), s, k); return { u, d, side: s, stake: k, up: r.up, down: r.down };
+      }),
+      uzlasmalar: [
+        uzlas(1_000, 3_000, 'up', 100, 100, 101),
+        uzlas(1_000, 3_000, 'down', 100, 100, 101),
+        uzlas(1_000, 3_000, 'up', 100, 100, 100),
+        uzlas(300, 5_700, 'up', 100, 100, 101),
+      ],
+      ikramiye: [['up'], ['down']].map(([s]) => {
+        const r = arcade.jackpotPools(havuz(400, 600), s); return { side: s, up: r.up, down: r.down };
+      }),
+      seriler: [
+        ['up', 'up', 'down', 'down', 'down'], ['up'], ['down', 'up'], [],
+      ].map((r) => ({ girdi: r, seri: arcade.streakOf(r) })),
+    },
+    lig: {
+      sabitler: { balance: arena.ARENA.balance, eloStart: arena.ARENA.eloStart, eloK: arena.ARENA.eloK,
+                  drawBandPct: arena.ARENA.drawBandPct, royalePlayers: arena.ARENA.royalePlayers,
+                  royaleEveryMs: arena.ARENA.royaleEveryMs, royaleLobbyMs: arena.ARENA.royaleLobbyMs,
+                  eliminationMs: arena.ARENA.eliminationMs, fastEliminationMs: arena.ARENA.fastEliminationMs },
+      basamaklar: arena.LEAGUES.map((l) => ({ id: l.id, name: l.name, from: l.from })),
+      ligler: [0, 1_099, 1_100, 1_299, 1_500, 1_899, 1_900, 2_400].map((e) =>
+        ({ elo: e, lig: arena.leagueOf(e).id })),
+      elolar: [elo(1_200, 1_200, 1), elo(1_200, 1_200, 0), elo(1_200, 1_200, 0.5),
+               elo(1_000, 1_600, 1), elo(1_600, 1_000, 1), elo(1_500, 1_450, 0)],
+      duelloSonuclari: [[5, 3], [3, 5], [5, 5.005], [-2, -2.02]].map(([a, b]) =>
+        ({ sen: a, onlar: b, sonuc: arena.duelOutcome(a, b) })),
+      royalePuanlari: [1, 2, 3, 4, 10, 11, 20].map((p) => ({ sira: p, puan: arena.royalePoints(p) })),
+      royaleKozmetik: [1, 2, 3, 4].map((p) => ({ sira: p, rarity: arena.royaleCosmetic(p) })),
+    },
+    mergefall: {
+      sabitler: { cols: mf.MF.cols, rows: mf.MF.rows, spawnBps: [...mf.MF.spawnBps],
+                  softDropMs: mf.MF.softDropMs, goldPerPoints: mf.MF.goldPerPoints,
+                  goldCap: mf.MF.goldCap, palTier: mf.PAL_TIER },
+      dogus: [[1, 0], [1, 1], [1, 2], [7, 3], [99, 17]].map(([s, i]) =>
+        ({ seed: s, index: i, tier: mf.spawnTier(s, i) })),
+      kademePuani: [0, 1, 2, 3, 6].map((t) => ({ tier: t, puan: mf.tierPoints(t) })),
+      zincir: [0, 1, 2, 3, 5].map((c) => ({ zincir: c, carpan: mf.chainMultiplier(c) })),
+      dusus: [0, 0.02, 0.1, 0.3, 5].map((v) => ({ vol: v, ms: mf.fallMsPerRow(v) })),
+      aralik: (() => {
+        const now = 1_000_000;
+        const s = [{ t: now - 90_000, price: 50 }, { t: now - 30_000, price: 100 },
+                   { t: now - 10_000, price: 110 }, { t: now, price: 105 }];
+        return { simdi: now, yuzde: mf.rangePct(s, now) };
+      })(),
+      dusmeSansi: [0, 1, 2, 3, 4, 5, 6].map((t) => ({ tier: t, sans: mf.mfDropChance(t) })),
+      gold: [0, 399, 400, 4_000, 999_999].map((s) => ({ skor: s, gold: mf.mfGold(s) })),
+      senaryo: {
+        yerlesti: dus.placed,
+        olaylar: dus.events.map((e) => ({ col: e.col, row: e.row, fromTier: e.fromTier,
+                                          toTier: e.toTier, chain: e.chain, points: e.points })),
+        dolu: dus.cells.filter(Boolean).length,
+      },
+      senaryoKomsu: {
+        yerlesti: dus2.placed,
+        olaylar: dus2.events.map((e) => ({ col: e.col, row: e.row, fromTier: e.fromTier,
+                                           toTier: e.toTier, chain: e.chain, points: e.points })),
+        // Tahtanın kendisi: hangi hücrede hangi kademe kaldı (sıra buradan okunur).
+        tahta: dus2.cells.map((c) => (c ? c.tier : -1)),
+      },
+      hash: [[1, 0], [1, 1], [2_166_136_261, 5]].map(([s, i]) =>
+        ({ seed: s, index: i, birim: hash.unitHash(s, i) })),
+      tohum: ['a', 'sk', 'merge-fall'].map((s) => ({ metin: s, tohum: hash.seedHash(s) })),
+    },
+    kesim: {
+      gunMs: comp.DAY_MS,
+      anahtarlar: [0, 1_700_000_000_000, 1_764_547_200_000, 1_767_225_600_000].map((ms) =>
+        ({ ms, gun: new Date(ms).toISOString().slice(0, 10), gunBasi: comp.utcMidnight(ms),
+           hafta: comp.weekKey(ms), ay: comp.monthKey(ms), sonraki: comp.nextCutoffAt(ms) })),
+      kapanis: [1_767_225_600_000, 1_767_312_000_000, 1_766_620_800_000, 1_700_000_000_000].map((ms) =>
+        ({ ms, hafta: comp.closesWeek(ms), ay: comp.closesMonth(ms) })),
+    },
+    seri: {
+      gold: [0, 1, 2, 5, 26, 100].map((g) => ({ gun: g, gold: growth.streakGold(g) })),
+      taslar: growth.STREAK_MILESTONES.map((m) => ({ gun: m.day, kozmetik: m.cosmeticId, rozet: m.badgeId })),
+      sonraki: [0, 7, 8, 30, 100, 101].map((g) => ({ gun: g, sonraki: growth.nextMilestone(g)?.day ?? null })),
+    },
+    zar: {
+      taahhut: ['server-seed-1', 'abc'].map((s) => ({ tohum: s, hash: dice.commitSeed(s).hash })),
+      atislar: [['server-seed-1', 'client-1', 0], ['server-seed-1', 'client-1', 1],
+                ['server-seed-1', 'client-2', 0], ['abc', 'x', 42]].map(([s, c, n]) =>
+        ({ sunucu: s, oyuncu: c, nonce: n, bps: dice.rollBps(s, c, n) })),
+      dogrulama: (() => {
+        const s = 'server-seed-1', c = 'client-1', n = 3;
+        const bps = dice.rollBps(s, c, n), h = dice.commitSeed(s).hash;
+        return [
+          { ad: 'dogru', ok: dice.verifyRoll({ serverSeed: s, hash: h, clientSeed: c, nonce: n, bps }) },
+          { ad: 'bozuk-bps', ok: dice.verifyRoll({ serverSeed: s, hash: h, clientSeed: c, nonce: n, bps: bps + 1 }) },
+          { ad: 'bozuk-hash', ok: dice.verifyRoll({ serverSeed: s, hash: 'deadbeef', clientSeed: c, nonce: n, bps }) },
+        ];
+      })(),
+    },
+    islem: {
+      kanonik: tlog.canonicalTrade(trade),
+      sir, anahtarId: tlog.sessionKeyId(sir), imza: imzali.signature,
+      dogrulama: [
+        { ad: 'dogru', ok: tlog.verifyTrade(imzali, sir) },
+        { ad: 'baska-sir', ok: tlog.verifyTrade(imzali, tlog.sessionSecret('world-2', 'addr-1')) },
+        { ad: 'degistirilmis', ok: tlog.verifyTrade({ ...imzali, pnlNet: 999 }, sir) },
+      ],
+    },
+    ajan: {
+      vektorler: [
+        'swap 2 sol to usdc', 'swap $1,250.5 usdc for keys', 'buy 3 sol',
+        'buy 10 h2o with usdc', 'sell 5 keys', 'sell 2 sol for jup',
+        'swap 0 sol to usdc', 'swap 2 sol to sol', 'swap 2 xyz to usdc', 'merhaba',
+      ].map((t) => ({ metin: t, istek: agent.parseRealTx(t) })),
+      maliyet: { slippageBps: agent.REAL_TX.slippageBps, networkFeeSol: agent.REAL_TX.networkFeeSol,
+                 impact: agent.REAL_TX.impactPctPerUsd },
+    },
+    deneme: {
+      sureMs: 30 * 60_000,
+      acilimlar: trial.TRIAL_UNLOCKS.map((u) => ({ tier: u.tier, plus: u.plus, atMs: u.atMs })),
+      id: ['paragon', 'ancient'].map((t) => ({ tier: t, id: trial.trialIdOf(t) })),
+      evreler: [0, 1, 10 * 60_000, 20 * 60_000, 30 * 60_000 - 1_000, 30 * 60_000, 40 * 60_000].map((ms) => {
+        const f = trial.trialPhase(0, ms);
+        return { gecen: ms, elapsed: f.elapsed, remaining: f.remaining, acilan: f.unlocked.length,
+                 sonraki: f.next?.tier ?? null, ending: f.ending, ended: f.ended };
+      }),
+      yol: trial.TRIAL_PATH.map((s) => ({ id: s.id, fromMin: s.fromMin, toMin: s.toMin,
+                                          route: s.route, module: s.module, replay: s.replay ?? null })),
+      gorunen: trial.visiblePath().map((s) => s.id),
+    },
+  };
+}
+
 // ── (d) KURAL VEKTÖRLERİ ──────────────────────────────────────────────────
 async function kurallar() {
   const kb = await ice('src/sim/keyboard.ts');
@@ -396,6 +674,8 @@ async function main() {
     duzen: await duzen(),
     vuruslar: await vuruslar(),
     kurallar: await kurallar(),
+    cekirdekler: await cekirdekler(),
+    parcacik: parcaciklar(),
     ses: sesOzeti(await sesler()),
   };
   const secili = bolum ? { kaynak: rapor.kaynak, [bolum]: rapor[bolum] } : rapor;

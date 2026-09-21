@@ -13,3 +13,5 @@ Extensions&Enums/SymbolFormatting.swift|karakter sınıfı tablosu — para iddi
 Extensions&Enums/P1XSymbol.swift|yasanın kendisi (tek geçit API; "$" yalnız açıklamada/karşılaştırmada)
 Components/Common/LivePriceText.swift|canlı fiyat metni (USD kotasyon) — `Text("$\(formattedPrice(price))")`
 Components/CryptoMarket/OrdersCard.swift|emir limit fiyatı (simüle USD)
+SK/Cekirdek/SKParcacik.swift|tuş konfetisinin karakterleri ("S","A","T","$","₿" …) — klavye kapağına basılı glif, fiyat değil (emsal: MatrixRainView)
+SK/Cekirdek/SKAjanKomut.swift|ayrıştırıcı deseni: oyuncunun YAZDIĞI "$1,250" biçimini OKUR, ekrana hiçbir şey yazmaz — para iddiası değil
