@@ -213,7 +213,14 @@ SURE_YENI="$GECICI/sureler.txt"
 cat > "$GECICI/kos.sh" <<'KOSEOF'
 #!/bin/bash
 g="$1"; GECICI="$2"; SURE_YENI="$3"
-ad_dosya="$(basename "$g" .py)"
+# 🔴 SONUÇ DOSYASI ADI YOLDAN TÜRER, BASENAME'DEN DEĞİL (2026-09-21).
+#   İki nöbetin adı aynıysa (`tools/feel/doktrin_sesi_guard.py` ve
+#   `tools/i18n/doktrin_sesi_guard.py`) basename ile adlandırılan `.kod`
+#   dosyaları BİRBİRİNİ EZİYORDU: son biten kazanıyor, öteki nöbetin sonucu
+#   sessizce kayboluyordu. Ölçüldü: filo "336 KIRMIZI YOK" derken
+#   `tools/i18n/doktrin_sesi_guard.py` tek başına 1 dönüyordu — yani YEŞİL
+#   RAPORU YARIŞA BAĞLIYDI. Kapının kendisi kapıyı gizliyordu.
+ad_dosya="$(echo "${g%.py}" | tr '/' '_')"
 t0=$(date +%s)
 if grep -q '\-\-strict' "$g" 2>/dev/null; then
   python3 "$g" --strict > "$GECICI/$ad_dosya.out" 2>&1
@@ -234,8 +241,14 @@ printf '%s\n' "${SIRA[@]}" \
 
 i=0
 for g in "${KESFEDILEN[@]}"; do
-  ad_dosya="$(basename "$g" .py)"
+  ad_dosya="$(echo "${g%.py}" | tr '/' '_')"
   ad="$(basename "$g" .py)"
+  # Ad çakışıyorsa raporda YOL görünür; "hangi doktrin_sesi_guard" sorusu
+  # cevapsız kalmasın.
+  if [ "$(printf '%s\n' "${KESFEDILEN[@]}" | xargs -n1 basename | grep -c "^$(basename "$g")$")" -gt 1 ]; then
+    ad="${g#tools/}"
+    ad="${ad%.py}"
+  fi
   grep -q '\-\-strict' "$g" 2>/dev/null && ad="$ad --strict"
   KOSAN=$((KOSAN + 1))
   # 🔴 VAKUM: çıkış kodu dosyası YOKSA o nöbet koşmamıştır. Bunu "0" saymak

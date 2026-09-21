@@ -31,6 +31,24 @@ metinleri (oyuncu metni — dil katmanıyla M1-C/E'de), forge engel cümleleri
 (`arcadeBoard`, `duelOpponent`, `royaleBots` …). `SKArcade` havuzu
 DIŞARIDAN alır: 2.0'da havuz gerçek oyuncuların koyduğundan doğar.
 
+🔴 **FİLO YEŞİLİ YARIŞA BAĞLIYMIŞ — ve bir kırmızıyı gizliyormuş.**
+`tools/nobetler.sh` sonuç dosyalarını **basename** ile adlandırıyordu; iki
+nöbetin adı aynı olunca (`tools/feel/doktrin_sesi_guard.py` ve
+`tools/i18n/doktrin_sesi_guard.py`) `.kod` dosyaları birbirini EZİYORDU: son
+biten kazanıyor, ötekinin sonucu sessizce kayboluyordu. Ölçüldü: filo
+"336 KIRMIZI YOK" derken `i18n/doktrin_sesi_guard` tek başına **1**
+dönüyordu; pre-push aynı ikiliyi bazen "2 KIRMIZI" diye basıyordu. Yani
+yeşil rapor, iki sürecin bitiş sırasına bağlıydı.
+**Düzeltildi:** sonuç dosyası adı YOLDAN türer (`tools_i18n_…`), ve ad
+çakışan nöbet raporda YOLUYLA görünür. Gizlenen kırmızı böyle göründü.
+
+**Gizlenen kırmızı 1.3'ten mirastı ve düzeltildi:**
+`purchase.fault.ownedElsewhere` EN/TR değerleri "Apple ID" / "Apple kimliği"
+diyordu; nöbet Apple'ın güncel adını ("Apple Account" / "Apple Hesabı") şart
+koşuyor. Dizeler 1.3 hattında 28ec37a9 ile değişmiş, kendi kapılarını
+kırmış ve filo bunu görmemişti. İki değerde yalnız ADLANDIRMA düzeltildi;
+cümlenin gerisine dokunulmadı. **Eski ajana bildirilecekler listesine eklendi.**
+
 ⚠ **`dolar_isareti_guard` iki dosyayı yakaladı ve beyaz listeye gerekçeyle
 girdiler:** `SKParcacik`ın tuş konfetisi karakterlerinde `"$"` glifi var
 (klavye kapağına basılı, fiyat değil — emsal `MatrixRainView`), `SKAjanKomut`
