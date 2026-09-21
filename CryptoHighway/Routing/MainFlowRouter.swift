@@ -363,6 +363,30 @@ final class MainFlowRouter: ObservableObject {
         }
     }
 
+    /// 🔴 SK KABUĞUNUN ACTIVITY'Sİ — `pushActivity()` BURADA KULLANILAMAZ.
+    ///
+    /// `pushActivity()` 2026-09-15'te Classic'in anatomisine göre yeniden
+    /// yazıldı: Activity bir SEKME olduğu için o metot artık PUSH ETMEZ,
+    /// `.main` sekmesine geçip yığını TEMİZLER. SK kabuğunda `.main`
+    /// sekmesinin kökü CryptoTerminal'dir; o metot SK'de çağrılsaydı oyuncu
+    /// Activity yerine terminale düşerdi ve düğme SESSİZCE yanlış yere
+    /// giderdi — bir ölçüm aletinin yanlış yüzeyi başarıyla döndürmesiyle
+    /// aynı sınıf kusur.
+    ///
+    /// Bu metot Activity'yi 2026-09-15 ÖNCESİNDEKİ gibi İTER; güvenlidir,
+    /// çünkü SK kabuğunda hiçbir dünyanın kökü Activity DEĞİLDİR, yani
+    /// `AmbientGate`in yakaladığı "aynı ambiyans iki kez" hâli doğamaz.
+    /// Yine de tedbir aynen korunur: önce bütün yığınlardan sökülür.
+    ///
+    /// ⚠ Classic bu metodu ÇAĞIRMAZ — `MainTabView` ve `SideMenuView` tek
+    ///   satırla bile değişmedi (M1-B2 kararı).
+    func skPushActivity() {
+        stripActivityFromAllStacks()
+        guard activePath.last != .activity else { return }
+        triggerNavLoading()
+        activePath.append(.activity)
+    }
+
     /// Her yığında `.activity` görülen ilk yerden İTİBAREN keser (o ekranın
     /// üstündeki sayfalara Activity üzerinden gidilmişti; onlar da gider).
     private func stripActivityFromAllStacks() {
