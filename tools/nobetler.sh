@@ -55,21 +55,11 @@ PY
   echo ""
 fi
 
-kos() {
-  local ad="$1"; shift
-  KOSAN=$((KOSAN + 1))
-  local cikti
-  cikti=$("$@" 2>&1)
-  local kod=$?
-  if [ $kod -eq 0 ]; then
-    printf '  ✅ %-34s %s\n' "$ad" "$(echo "$cikti" | grep -m1 '✅' | sed 's/✅ *//' | cut -c1-46)"
-  else
-    KIRMIZI=$((KIRMIZI + 1))
-    BASARISIZ+=("$ad")
-    printf '  🔴 %-34s çıkış %s\n' "$ad" "$kod"
-    echo "$cikti" | grep -E '✕|🔴' | head -4 | sed 's/^/        /'
-  fi
-}
+# 🔴 ÖLÜ `kos()` KALDIRILDI (2026-09-22 · orkestra denetimi #31).
+#   Seri koşucudan kalma bir fonksiyondu; paralel koşu (2026-08-23) geldiğinden
+#   beri HİÇBİR yerden çağrılmıyordu (ölçüldü: depoda tek anılışı tanımıydı).
+#   Ama içinde `KOSAN` artıran bir satır taşıyordu — okuyan "koşan sayısı
+#   burada, koşunca artıyor" sanıyordu. Sayımı anlatan ölü kod, sayımı gizler.
 
 echo "══ NÖBETLER ══"
 
@@ -144,6 +134,30 @@ if [ "${#KAYNAK_YAZAN[@]}" -gt 0 ]; then
   echo "   Bu betikler kaynak ağacını DEĞİŞTİRİR; paralel suitte öteki nöbetlerin"
   echo "   okuduğu dosyayı oyar. Keşif deseni tek parça yazılmaz"
   echo "   (emsal: tools/numbers/odul_seridi_mutasyon.py kuyruğu)."
+  exit 1
+fi
+
+# ── 🔴 BAĞIMSIZ İKİNCİ SAYIM (2026-09-22 · orkestra denetimi #31) ─────────
+#
+# Keşif kendi kendini doğrulayamaz: yukarıdaki döngü bozulursa (desen, `find`
+# süzgeci, dal) listesi küçülür ve aşağıdaki her sayım o KÜÇÜK listeyle
+# tutarlı kalır. Burada AYNI soru BAŞKA bir yoldan sorulur — `find -print0 |
+# xargs` + dosya başına süzgeç, yani `scripts/testflight.sh`in çapraz sayımıyla
+# aynı biçim — ve iki liste BİREBİR karşılaştırılır. Süzgeç ortaktır
+# (`$KOD_SUZ_BETIK`, hüküm 21.285: ikiz sözlük değil tek kaynak); ortak olmayan
+# şey YOLDUR. Fark varsa suit KOŞMADAN durur: bozuk keşifle koşulan suitin
+# yeşili ölçü değildir.
+# ⚠ Sayı değil LİSTE karşılaştırılır: bir nöbet düşüp bir yardımcı "nöbet"
+#   sanılırsa sayılar eşit kalır, listeler kalmaz.
+BAGIMSIZ_LISTE="$(find tools -name '*.py' -not -path '*/__pycache__/*' -not -path '*/.*/*' -print0 2>/dev/null \
+  | xargs -0 -I{} sh -c 'awk -f "$0" "$1" | grep -q "^[^#]*sys\.exit(main())" && echo "$1"' "$KOD_SUZ_BETIK" {} \
+  | sort)"
+BAGIMSIZ_N="$(printf '%s\n' "$BAGIMSIZ_LISTE" | grep -c . || true)"
+KESIF_LISTE="$(printf '%s\n' "${KESFEDILEN[@]}" | sort)"
+if [ "$BAGIMSIZ_LISTE" != "$KESIF_LISTE" ]; then
+  echo "🔴 KEŞİF ≠ BAĞIMSIZ SAYIM: keşif ${#KESFEDILEN[@]}, bağımsız sayım $BAGIMSIZ_N — suit KOŞULMADI."
+  diff <(printf '%s\n' "$KESIF_LISTE") <(printf '%s\n' "$BAGIMSIZ_LISTE") \
+    | grep '^[<>]' | head -8 | sed 's/^</   yalnız keşifte:/; s/^>/   yalnız bağımsız sayımda:/'
   exit 1
 fi
 
@@ -273,7 +287,12 @@ for g in "${KESFEDILEN[@]}"; do
     *"$(basename "$g")"*) ad="${g#tools/}"; ad="${ad%.py}" ;;
   esac
   grep -q '\-\-strict' "$g" 2>/dev/null && ad="$ad --strict"
-  KOSAN=$((KOSAN + 1))
+  # 🔴 KOSAN YALNIZ `.kod` DOSYASI BULUNAN NÖBETTE ARTAR (2026-09-22 · #31).
+  #   Eskiden burada, `.kod` kontrolünden ÖNCE, her keşfedilen nöbet için
+  #   artıyordu — yani KOSAN keşif listesinin kendi uzunluğuydu ve aşağıdaki
+  #   "keşfedilen = koşan" eşitliği HER ZAMAN tutuyordu. Kendini doğrulayan
+  #   bir karşılaştırma karşılaştırma değildir. Artış aşağıya, kanıtın
+  #   (`.kod`) bulunduğu dala taşındı.
   # 🔴 VAKUM: çıkış kodu dosyası YOKSA o nöbet koşmamıştır. Bunu "0" saymak
   # koşmayan bir kapıyı yeşil ilan etmek olurdu — bu betiğin var oluş sebebi
   # tam olarak bu şekildir ([[feedback-vakum-basari]]). Mutasyonla kanıtlandı:
@@ -283,6 +302,7 @@ for g in "${KESFEDILEN[@]}"; do
     printf '  🔴 %-34s ÇIKIŞ KODU YOK — koşmadı\n' "$ad"
     i=$((i + 1)); continue
   fi
+  KOSAN=$((KOSAN + 1))
   kod="$(cat "$GECICI/$ad_dosya.kod")"
   cikti="$(cat "$GECICI/$ad_dosya.out" 2>/dev/null)"
   if [ "$kod" -eq 0 ]; then
@@ -296,7 +316,10 @@ for g in "${KESFEDILEN[@]}"; do
 done
 
 # ── 🔴 VAKUM: hiç nöbet bulunamadıysa "hepsi yeşil" demek YALANDIR.
-if [ "$KOSAN" -eq 0 ]; then
+# ⚠ (2026-09-22) Soru KEŞFE sorulur, KOSAN'a değil: KOSAN artık kanıta bağlı
+#   ve "337 nöbetin hiçbiri `.kod` yazamadı" hâlinde de 0 olur — o hâl
+#   "nöbet bulunamadı" değil "koşmadı"dır ve aşağıdaki eşitlik onu adıyla söyler.
+if [ "${#KESFEDILEN[@]}" -eq 0 ]; then
   echo
   echo "🔴 VAKUM: HİÇ nöbet bulunamadı — yol yanlış ya da dosyalar silinmiş."
   echo "   'Sıfır kırmızı' burada iyi haber DEĞİLDİR."
@@ -307,9 +330,18 @@ fi
 # Eski kapı yalnız `KOSAN -lt 8` bakıyordu: 18 ≥ 8 olduğu için, atlanan iki
 # nöbet karşısında SUSUYORDU. Sayının bir eşiği geçmesi, listenin tam
 # olduğunu göstermez.
-if [ "$KOSAN" -ne "${#KESFEDILEN[@]}" ]; then
+# 🔴 (2026-09-22 · #31) Bu eşitlik KENDİNİ DOĞRULUYORDU: KOSAN keşif döngüsünde koşulsuz artıyordu, yani
+#   `KOSAN == ${#KESFEDILEN[@]}` tanım gereği doğruydu. Artık üç BAĞIMSIZ sayı
+#   karşılaştırılır:
+#     · keşif         — `KESFEDILEN` listesi
+#     · koşan         — `.kod` dosyası BULUNAN nöbet sayısı (döngüde)
+#     · `.kod` dosyası — geçici klasörde diskten AYRICA sayılır
+#   Üçü eşit değilse kırmızı. (Keşif ayrıca yukarıda bağımsız sayımla
+#   karşılaştırıldı.)
+KOD_DOSYASI="$(find "$GECICI" -maxdepth 1 -name '*.kod' | grep -c . || true)"
+if [ "$KOSAN" -ne "${#KESFEDILEN[@]}" ] || [ "$KOD_DOSYASI" -ne "${#KESFEDILEN[@]}" ]; then
   echo
-  echo "🔴 VAKUM: diskte ${#KESFEDILEN[@]} nöbet keşfedildi ama $KOSAN tanesi koştu."
+  echo "🔴 VAKUM: diskte ${#KESFEDILEN[@]} nöbet keşfedildi ama $KOSAN tanesi koştu (.kod dosyası: $KOD_DOSYASI)."
   exit 1
 fi
 # 🔴 NÖBET TABANI — MANDAL (2026-09-12).
@@ -318,11 +350,27 @@ fi
 # aracın BAŞARISIZLIĞI başarısıyla aynı şekle sahip olurdu. Taban bugünkü
 # gerçeğe çakılıdır; nöbet EKLEYEN turun bu sayıyı yükseltmesi beklenir,
 # nöbet SİLEN turun ise düşürmeyi GEREKÇELENDİRMESİ.
-NOBET_TABANI=307
+# 🔴 TABAN BAYATTI (2026-09-22 · orkestra denetimi #28): 307 yazıyordu, filo
+#   340 koşuyordu (ölçüldü: "✅ 340 NÖBET, KIRMIZI YOK"). Yani 33 nöbet
+#   sessizce düşse kapı SUSARDI — "nöbet ekleyen tur tabanı yükseltir" bir
+#   BEKLENTİYDİ, kural değil; ve 33 nöbet boyunca unutuldu
+#   ([[feedback_hatirlamak_mekanizma_degil]]).
+# ⚠ ARTIK EŞİTLİK MANDALI: KOSAN < taban → liste küçülmüş; KOSAN > taban →
+#   taban bayat. İkisi de KIRMIZI. Nöbet ekleyen commit tabanı AYNI commit'te
+#   yükseltir; unutursa suit onu O commit'te yakalar.
+# ⚠ TABAN YALNIZ SIKILIR. Aşağı çekmek (nöbet silmek) ayrı bir GEREKÇE ister
+#   ve o gerekçe bu satırın üstüne tarihli yazılır.
+NOBET_TABANI=340
 if [ "$KOSAN" -lt "$NOBET_TABANI" ]; then
   echo
   echo "🔴 VAKUM: $KOSAN nöbet koştu, taban $NOBET_TABANI — liste sessizce küçülmüş."
   echo "   Nöbet silindiyse tabanı GEREKÇESİYLE düşür; silinmediyse keşif bozuk."
+  exit 1
+fi
+if [ "$KOSAN" -gt "$NOBET_TABANI" ]; then
+  echo
+  echo "🔴 TABAN BAYAT: $KOSAN nöbet koştu, taban $NOBET_TABANI."
+  echo "   Nöbet ekleyen commit tabanı aynı commit'te yükseltir: NOBET_TABANI=$KOSAN (tools/nobetler.sh)."
   exit 1
 fi
 
@@ -348,7 +396,9 @@ else
 fi
 
 if [ "$KIRMIZI" -eq 0 ]; then
-  echo "✅ $KOSAN NÖBET, KIRMIZI YOK  (diskte keşfedilen ${#KESFEDILEN[@]} = koşan $KOSAN)"
+  # (2026-09-22 · #31) Parantez artık KENDİ KENDİNE EŞİT bir sayıyı iki kez
+  # basmıyor: keşif, bağımsız sayım, `.kod` dosyası ve koşan AYRI ölçülür.
+  echo "✅ $KOSAN NÖBET, KIRMIZI YOK  (diskte keşfedilen ${#KESFEDILEN[@]} · bağımsız sayım $BAGIMSIZ_N · .kod $KOD_DOSYASI = koşan $KOSAN)"
   exit 0
 fi
 echo "🔴 $KOSAN nöbetten $KIRMIZI KIRMIZI: ${BASARISIZ[*]}"

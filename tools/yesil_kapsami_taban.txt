@@ -1,3 +1,4 @@
 # YEŞİLİN KAPSAMI MANDALI — ölçülmüş nicelik BASMAYAN nöbet sayısı
 # İlk ölçüm 2026-09-15 · hüküm 21.240.
-157
+# MANDAL: 157 → 155 (2026-09-22 · #54: iki kök nöbeti artık kök başına ölçüm basıyor)
+155

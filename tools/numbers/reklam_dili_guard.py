@@ -285,8 +285,12 @@ def _swift_agaci():
 
     Kapsam ölçülür ve BASILIR: kapsamı ölçülmemiş bir araç "denetleniyor"
     sandırır ([[feedback_arac_kapsami]])."""
+    # 🔴 `/.claude/` (2026-09-22): ajan worktree'leri `.claude/worktrees/`
+    #   altında deponun TAM KOPYASINI taşır. rglob onları da sayıyordu:
+    #   beş worktree açıkken dış çağrı yeri sayısı şişti ve nöbet kodda hiçbir
+    #   şey değişmeden 6 kusurla kırmızı yandı. Kopya ağaç ürün değildir.
     disari = ("/build/", "/Pods/", "/node_modules/", "/.git/",
-              "/DerivedData/", "/.build/")
+              "/DerivedData/", "/.build/", "/.claude/")
     return [p for p in KOK.rglob("*.swift")
             if not any(d in str(p) for d in disari)]
 
