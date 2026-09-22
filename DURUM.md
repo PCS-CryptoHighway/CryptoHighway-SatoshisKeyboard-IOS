@@ -60,6 +60,7 @@ katman **yalnız SK kökünü** sarar. Bedeli ikiz liste ⇒ ikizliği bir nöbe
 | 22 | Pro'daki ITEM TERMINAL görünmeyen Train'e itiyor | `navigateToTerminal` "`.main` değilse `streakPath`" | SK'de görünen dünyanın yığını | probe `terminal`: `pro=1/newTerminal`, `streak=0` · **karede Item Terminal Pro sekmesinde** |
 | 45 · 46 | fiyat timer'ı ve ambiyans değişimden sonra yaşıyor | SK kökünde `setProTabVisible`/`AmbienceManager` **0 çağrı** | açılışta + dünya/pil değişiminde sürülür; kök sökülünce Pro sürücüsü `false` | nöbet K4e · Debug build |
 | 24 | Signal kökünde ölü kontrol | SK Signal `onOpenMarket: {}`; **aynı türden ikinci yer:** Classic Activity'nin gömülü Signal'i (varsayılan `{}`) | ikisi de `router.navigateToTerminal(.signal)` — router'ın `.signal` rotasıyla aynı varış | yeni `signal_olu_kontrol_guard`: `c95300e6`'da **2 ihlal**, bugün 3/3 kurulum yeşil · mutasyon kırmızı · Debug build ⚠ **Classic davranışı değişti** (Activity'deki pozisyon satırı artık Terminal'e gidiyor; görünüm aynı) |
+| 48 | çekmece sürüklemesinde gövde her karede yeniden kuruluyor | gövde (`pane`, ~100 satır) `kaydirma`yı yazan yapının içindeydi | gövde ayrı `SKCekmeceGovdesi: View, Equatable` + `.equatable()`; kareyi yalnız dış sarmalayıcının `offset`i okur | yeni `sk_cekmece_suruklenme_guard`: `c95300e6`'da **2 ihlal**, bugün yeşil · Debug build · ⚠ **kare maliyeti ÖLÇÜLEMEDİ** (aşağıda) |
 
 **Kanıt planı:** nöbet + mutasyon (#21, #44 yapısı) · DEBUG log ile iki yönde
 kabuk değişimi + push (#43) · `selectedBottomTab` yazan bir deep-link yolunun
@@ -81,6 +82,15 @@ logu (#42) · disclaimer + kart karesi (#44) · Debug + Release BUILD.
 
 ⚠ **#24 nöbetinin ilk hâli `#Preview` bloğunu ihlal saydı** (Signal.swift:104);
 önizlemeler oyuncuya ulaşmadığı için satır sayısı korunarak sökülüyor.
+
+⚠ **#48 ölçülemedi — sebebi ölçüldü:** (1) sürükleme dokunuşu bu oturumda
+sürülemedi (simülatör erişim izni Reader'dan onay bekliyor); (2) `-sk_cekmece`
+kare kapısı **iOS 27.0 simülatöründe çekmeceyi açmıyor** — `acik=true`
+değerlendiriliyor ama dal çizilmiyor. **`c95300e6` ikilisinde de aynı**
+(ayrı worktree'de derlenip aynı simülatörde koşuldu), yani bu turun kusuru
+değil; B4 karesi başka bir runtime'da alınmıştı. Sebebi ölçülmedi → açık
+bulgu. DEBUG sayaç `-sk_cekmece_sayac` (dış/gövde değerlendirme sayısı)
+cihaz ölçümü için kodda duruyor.
 
 ---
 

@@ -29,14 +29,14 @@ import SwiftUI
 struct SKCekmece: View {
     @Binding var acik: Bool
 
-    @EnvironmentObject private var router: MainFlowRouter
-    @ObservedObject private var durum = SKKabukDurumu.ortak
-    @ObservedObject private var depo = SKUstBarDeposu.ortak
     @State private var kaydirma: CGFloat = 0
 
     private var genislik: CGFloat { normalizeWidth(300) }
 
     var body: some View {
+        #if DEBUG
+        let _ = SKCekmeceSayaci.say("dis")
+        #endif
         ZStack(alignment: .leading) {
             if acik {
                 // ⚠ Bu tam-ekran zemin bir `Button` OLAMAZ: olsaydı VoiceOver
@@ -53,7 +53,14 @@ struct SKCekmece: View {
                     .accessibilityHidden(true)
                     .zIndex(1)
 
-                pane
+                // 🔴 GÖVDE AYRI BİR YAPI VE `.equatable()` (2026-09-22,
+                //   denetim #48). Sürükleme her karede `kaydirma`yı yazar;
+                //   gövde bu yapının içinde yaşasaydı her karede ~100 satırlık
+                //   liste YENİDEN kurulurdu. Artık kareyi yalnız bu dış
+                //   sarmalayıcının `offset`i okur; gövde kendi yayıncıları
+                //   (router · durum · üst bar deposu) değişince yenilenir.
+                SKCekmeceGovdesi(kapat: kapat)
+                    .equatable()
                     .frame(width: genislik)
                     .background(Color.rdlZemin.ignoresSafeArea())
                     .offset(x: kaydirma)
@@ -68,6 +75,54 @@ struct SKCekmece: View {
             }
         }
         .animation(RDLMotion.honest(RDLMotion.panel), value: acik)
+    }
+
+    // ── Davranış ─────────────────────────────────────────────────────────
+
+    private func kapat() {
+        withAnimation(RDLMotion.honest(RDLMotion.panel)) {
+            acik = false
+            kaydirma = 0
+        }
+    }
+
+    private var surukleme: some Gesture {
+        DragGesture()
+            .onChanged { v in
+                if v.translation.width < 0 { kaydirma = v.translation.width }
+            }
+            .onEnded { _ in
+                if -kaydirma > normalizeWidth(100) {
+                    acik = false
+                    kaydirma = 0
+                } else {
+                    withAnimation(RDLMotion.honest(.spring)) { kaydirma = 0 }
+                }
+            }
+    }
+}
+
+// MARK: - Çekmecenin gövdesi (#48)
+
+/// Çekmecenin İÇERİĞİ. `kaydirma`yı OKUMAZ — sürükleme karesi bu yapının
+/// gövdesini yeniden kurmaz. `==` her zaman `true`: tek girdisi `kapat`
+/// kapanışıdır ve o, ebeveynin `@State` deposuna bağlı olduğu için ilk
+/// örneği de doğru yere yazar. Gövdeyi yenileyen şey kendi gözlediği
+/// yayıncılardır (router · durum · üst bar deposu), ebeveynin karesi değil.
+private struct SKCekmeceGovdesi: View, Equatable {
+    let kapat: () -> Void
+
+    @EnvironmentObject private var router: MainFlowRouter
+    @ObservedObject private var durum = SKKabukDurumu.ortak
+    @ObservedObject private var depo = SKUstBarDeposu.ortak
+
+    static func == (a: Self, b: Self) -> Bool { true }
+
+    var body: some View {
+        #if DEBUG
+        let _ = SKCekmeceSayaci.say("govde")
+        #endif
+        pane
     }
 
     // ── Gövde ────────────────────────────────────────────────────────────
@@ -198,8 +253,6 @@ struct SKCekmece: View {
         }
     }
 
-    // ── Davranış ─────────────────────────────────────────────────────────
-
     private func git(_ hedef: SKCipHedefi) {
         guard case .yol(let yol) = hedef else { return }
         // Önce kapan, sonra yürü — `SideMenuView.handleAction`ın zamanlaması.
@@ -209,25 +262,19 @@ struct SKCekmece: View {
         }
     }
 
-    private func kapat() {
-        withAnimation(RDLMotion.honest(RDLMotion.panel)) {
-            acik = false
-            kaydirma = 0
-        }
-    }
+}
 
-    private var surukleme: some Gesture {
-        DragGesture()
-            .onChanged { v in
-                if v.translation.width < 0 { kaydirma = v.translation.width }
-            }
-            .onEnded { _ in
-                if -kaydirma > normalizeWidth(100) {
-                    acik = false
-                    kaydirma = 0
-                } else {
-                    withAnimation(RDLMotion.honest(.spring)) { kaydirma = 0 }
-                }
-            }
+#if DEBUG
+/// `-sk_cekmece_sayac` ölçüm kapısı (#48): sürükleme sırasında dış sarmalayıcı
+/// ile gövdenin kaç kez değerlendirildiğini konsola basar. RELEASE'te yok.
+enum SKCekmeceSayaci {
+    static let acik = ProcessInfo.processInfo.arguments.contains("-sk_cekmece_sayac")
+    nonisolated(unsafe) static var sayac: [String: Int] = [:]
+    static func say(_ ad: String) {
+        guard acik else { return }
+        sayac[ad, default: 0] += 1
+        print("[skCekmece] \(ad)=\(sayac[ad]!)")
     }
 }
+#endif
+
