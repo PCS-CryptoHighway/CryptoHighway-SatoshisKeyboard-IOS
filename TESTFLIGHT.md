@@ -1,111 +1,55 @@
-# TESTFLIGHT — yayına çıkarma sırası
+# TESTFLIGHT — 2.0 treni (CryptoHighway - Satoshi's Keyboard)
 
-Bu dosya, TestFlight'a build göndermenin kafada değil **elde** durması için var.
-Her adım gerçekten çalıştırılarak doğrulandı; doğrulanamayan yerler açıkça
-işaretli.
+> 1.3'ün yordamı (`1.2 (228)`, üretime deploy talimatıyla) **arşivde**:
+> `Arsiv/TESTFLIGHT-1.3.md`. Tarihçedir; 2.0 için **izlenmez**.
+> (2026-09-22, orkestra denetimi M1-B #2.)
 
----
+## Kural — koruma kuralı (plan §0.3)
 
-## ÖN KOŞUL DENETİMİ (2026-08-05, arşiv alınarak doğrulandı)
+- **Aynı kanal:** aynı uygulama kaydı, aynı bundle ID (`com.pcs.cryptohighway`),
+  sürüm **2.0**, build numaraları **2001'den** başlar. Halk 1.3'te kalır;
+  test cihazında 2.0 beta 1.3'ün yerine geçer, App Store'dan geri kurulur.
+- **Üretime bağlanmaz.** 2.0 betası yerel sunucuya (aynı Wi-Fi, Mac açık) ya
+  da staging'e bakar. Üretim sunucusu ve veritabanı **M9'a kadar yazılmaz**;
+  eski `CryptoHighwayServer` deposuna deploy **yok**.
 
-| Kontrol | Durum |
+## Tek komut
+
+```bash
+SK_API_BASE=http://<Mac'in yerel IP'si>:3000 CHW_BUILD=2001 bash scripts/testflight.sh
+```
+
+- `SK_API_BASE` **zorunlu.** Verilmezse Release'in kendi ayarı okunur (bugün
+  boş) ve boş adres `APIConfig`te üretime düşer ⇒ **KAPI 0/1 arşivi durdurur**.
+  Üretim adresi verilirse de durur. Kapı: `scripts/api-kapisi.sh`, sınavı:
+  `bash scripts/api-kapisi-sinavi.sh` (mutasyonlu, 18 satır).
+- Arşivden sonra ikilinin `Info.plist`'indeki `SKAPIBase` kapının onayladığı
+  adresle karşılaştırılır; ayrışırsa export yapılmaz.
+- `CHW_BUILD` verilmezse betik numarayı +1 yapar. İlk 2.0 yüklemesi 2001'dir.
+- Yalnız `.ipa`: `CHW_UPLOAD=0`.
+- **Xcode Organizer'dan elle arşiv bu kapılardan geçmez** — 2.0 yalnız betikle.
+
+## Betiğin kapıları (sırası)
+
+| kapı | ne durdurur |
 |---|---|
-| Release arşivi alınabiliyor | ✅ `build/CryptoHighway.xcarchive` üretildi |
-| Team ID tutarlı | ✅ `CB27R6K37R` (proje seviyesindeki ikinci ID hedefi etkilemiyor) |
-| Sürüm / build | ✅ `1.2 (228)` |
-| Minimum iOS | ✅ `17.6` |
-| `ITSAppUsesNonExemptEncryption` | ✅ `false` — her yüklemede şifreleme sorusu sorulmaz |
-| `PrivacyInfo.xcprivacy` pakette | ✅ (tanı verisi + DeviceID beyanı dahil) |
-| Uygulama ikonu | ✅ |
-| Gereksiz izin metni yok | ✅ (tracking/kamera/fotoğraf kullanılmıyor) |
-| **Apple Distribution sertifikası** | ❌ **YOK — TEK ENGEL** |
+| 0/1 API | adres boş ya da üretim (koruma kuralı 4) |
+| 0/3 kimlik | entitlements / bundle ID altın değerden sapmış |
+| 0/3 dil | `strings_doctor --strict` kırmızı |
+| 0/4 nöbet | nöbet filosunda kırmızı (tek adlı muafiyet `build_borcu_guard`) |
+| 3/3 export | Apple'ın hata kodu sınıflandırılır, tanı uydurulmaz |
 
-`security find-identity -v -p codesigning` çıktısında yalnız iki **Apple
-Development** kimliği var, sıfır dağıtım kimliği. Arşiv bu yüzden geliştirme
-sertifikasıyla imzalandı; TestFlight **dağıtım** imzası ister.
+Distribution anahtarının tek seferlik keychain izni ve ASC API anahtarı
+(`scripts/.asc-auth.env`) betiğin başlığında yazılı.
 
----
+## Yüklemeden sonra
 
-## 1. DAĞITIM SERTİFİKASI (yalnız bir kez — hesap sahibi yapar)
+- Sunucu: **yerel** (`Server` deposu, yerel `.env`, Postgres + Redis) ya da
+  staging. Üretime deploy **yok** (M9).
+- Yerele bakan beta yalnız aynı Wi-Fi'da ve Mac açıkken çalışır; dışarıda test
+  ve başka testçiler için staging gerekir (plan §0.3 koruma kuralı 4).
 
-Xcode → Settings → Accounts → `CB27R6K37R` takımına **Account Holder** ya da
-**Admin** rolüyle giriş yap → **Manage Certificates…** → sol alttaki **+** →
-**Apple Distribution**.
+## Yayın günü (M9)
 
-Bu adım Apple kimliğiyle oturum açmayı gerektirir; komut satırından
-yapılamaz. Sertifika oluştuğunda `security find-identity -v -p codesigning`
-çıktısında `Apple Distribution: ...` görünür — kontrol budur.
-
----
-
-## 2. ARŞİV
-
-```bash
-cd /Users/ustareader/Documents/CryptoHighwayIOS
-rm -rf build/CryptoHighway.xcarchive
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
-xcodebuild -project CryptoHighway.xcodeproj -scheme CryptoHighway \
-  -configuration Release -destination 'generic/platform=iOS' \
-  -archivePath build/CryptoHighway.xcarchive \
-  -allowProvisioningUpdates archive
-```
-
-Doğrulama — **geliştirme değil dağıtım** imzası olmalı:
-
-```bash
-codesign -dvv build/CryptoHighway.xcarchive/Products/Applications/CryptoHighway.app 2>&1 | grep Authority
-# beklenen: Authority=Apple Distribution: ...
-```
-
-> Derleme sırasında `AssetCatalogSimulatorAgent ... NSCocoaErrorDomain Code=256`
-> satırları görünür. Bunlar **zararsızdır ve önceden vardır**: 18 SVG varlığının
-> içine gömülü base64 PNG'lerden kaynaklanır, derlemeyi etkilemez.
-
----
-
-## 3. YÜKLEME
-
-**Yol A — Xcode Organizer (en az sürtünme).** Window → Organizer → arşivi seç →
-**Distribute App** → App Store Connect → Upload. İmzayı ve profili Xcode halleder.
-
-**Yol B — komut satırı.** App Store Connect API anahtarı gerekir
-(App Store Connect → Users and Access → Integrations → App Store Connect API →
-`.p8` indir, `~/.appstoreconnect/private_keys/` altına koy):
-
-```bash
-xcodebuild -exportArchive \
-  -archivePath build/CryptoHighway.xcarchive \
-  -exportPath build/export \
-  -exportOptionsPlist ExportOptions.plist \
-  -allowProvisioningUpdates
-
-xcrun altool --upload-app -f build/export/CryptoHighway.ipa -t ios \
-  --apiKey <KEY_ID> --apiIssuer <ISSUER_ID>
-```
-
-`ExportOptions.plist` depoda hazır (`method: app-store-connect`,
-`manageAppVersionAndBuildNumber: false` — build numarasını Apple'ın sessizce
-değiştirmesini istemiyoruz, numara bizim disiplinimiz).
-
----
-
-## 4. YÜKLEMEDEN SONRA
-
-- Build işlenmesi ~5-15 dakika sürer, sonra TestFlight'ta görünür.
-- **Backend'in deploy edilmiş olması gerekir** — TestFlight'taki uygulama
-  `api.cryptohighway.app`'e konuşur. Deploy: `CryptoHighwayServer` deposunda
-  `bash scripts/deploy-prod.sh`.
-- Test kullanıcıları oyuna girmeden önce kayıt zincirini doğrula:
-  `npm run verify:signup` (sunucuda) — 8 adımın tamamı geçmeli.
-
----
-
-## BUILD NUMARASI DİSİPLİNİ
-
-Her yükleme için `CURRENT_PROJECT_VERSION` **artmak zorunda** ve aynı sürüm
-altında tekrar edemez. İki yerde birden değişir:
-
-```bash
-sed -i '' 's/CURRENT_PROJECT_VERSION = 228;/CURRENT_PROJECT_VERSION = 229;/g' \
-  CryptoHighway.xcodeproj/project.pbxproj
-```
+`SK_YAYIN_HAZIRLIGI=1` kapı 0/1'i bilerek açar ve yüksek sesle basar. Bu
+bayrak yalnız M9'da, Reader'ın yayın kararıyla kullanılır.

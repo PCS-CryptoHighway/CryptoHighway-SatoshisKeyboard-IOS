@@ -2,6 +2,27 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-22 · M1-B DÜZELTME · KÖK (dal `sk-duzelt`, `sk`ye birleştirme Reader'da)
+
+> Kaynak: `~/Desktop/CryptoHighway-SatoshisKeyboard/DENETIM-M1B.md` (numaralar
+> rapordakidir). Bu başlık yalnız bu dalındır; `sk`de koşan nöbet hijyeni
+> oturumu kendi başlığına yazar. Worktree: `../IOS-duzelt` (öbür oturumun
+> çalışma ağacına dokunmamak için).
+
+| # | bulgu | önce | sonra | kanıt |
+|---|---|---|---|---|
+| 1 | TestFlight üretime bağlanıyor | `testflight.sh`de API kapısı **0 satır**; Release `SK_API_BASE=""` ⇒ üretim | KAPI 0/1 arşivden, nöbetten ve bump'tan ÖNCE; boş/üretim ⇒ kırmızı, `SK_YAYIN_HAZIRLIGI=1` açar; arşivden sonra ikilinin `SKAPIBase`i ikinci kez ölçülür | `bash scripts/api-kapisi-sinavi.sh` → **18/18** (13 mutasyon + testflight.sh'in kendisi 2 kez kırmızı + pbxproj değişmedi) |
+| 2 | TESTFLIGHT.md üretime deploy öğretiyor | 1.3 yordamı kökte | `Arsiv/TESTFLIGHT-1.3.md` (taşındı, silinmedi); kökte 2.0 yordamı | dosya |
+
+⚠ **Ölçülen tuzak:** `xcodebuild -showBuildSettings` değeri BOŞ olan ayarı
+HİÇ basmıyor; kapının ilk hâli "boş"u "okunamadı" sandı (sınavın U1 satırı
+yakaladı). Çıktının sağlamlığı artık bundle kimliği satırıyla ayrıca ölçülüyor.
+⚠ **Ölçülmedi:** kapının GEÇEN yolu uçtan uca (gerçek arşiv + imza) koşulmadı;
+`SK_API_BASE` override'ının ikiliye ulaştığı Release build'inde ölçülecek.
+⚠ **Kapsam dışı ve yazılı:** Xcode Organizer'dan elle arşiv kapıdan geçmez.
+
+---
+
 ## 2026-09-22 · M1-B5 · ACTIVITY KARNESİ (koşuyor)
 
 ### B5.1 · KARE KAPISI — `-sk_yol`, VE GECİKMESİ ÖLÇÜLDÜ
