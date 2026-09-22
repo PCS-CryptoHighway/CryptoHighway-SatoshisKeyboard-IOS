@@ -27,8 +27,8 @@
 #   bash scripts/testflight.sh            # build numarasını otomatik +1 yapar
 #   CHW_BUILD=241 bash scripts/testflight.sh
 #   CHW_UPLOAD=0 bash scripts/testflight.sh   # yalnız .ipa üret, yükleme yok
-#   SK_API_BASE=http://192.168.1.20:3000 bash scripts/testflight.sh
-#                                          # 2.0 beta YEREL sunucuya bakar (aynı Wi-Fi)
+#   SK_API_BASE=$(bash scripts/yerel-api-adresi.sh) bash scripts/testflight.sh
+#       # 2.0 beta bu Mac'teki YEREL sunucuya bakar (Reader 2026-09-23; TESTFLIGHT.md)
 #   ⚠ Adres verilmezse ya da üretimse KAPI 0/1 arşivi DURDURUR (koruma kuralı 4).
 
 set -e

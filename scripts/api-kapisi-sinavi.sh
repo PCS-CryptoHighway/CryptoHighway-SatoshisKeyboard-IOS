@@ -45,6 +45,8 @@ kos "https://staging.example.net";              sina "M8 · staging" GECER $?
 kos "https://api.cryptohighway.app" 1;          sina "M9 · üretim + SK_YAYIN_HAZIRLIGI=1 (M9 günü)" GECER $?
 kos "" 1;                                       sina "M10 · boş + SK_YAYIN_HAZIRLIGI=1" GECER $?
 kos "https://api.cryptohighway.app" 0;          sina "M11 · SK_YAYIN_HAZIRLIGI=0 kapıyı açmaz" REDDEDER $?
+kos "http://makine-adi.local:3000";             sina "M14 · Bonjour adı (.local — makine adı ikiliye girer)" REDDEDER $?
+kos "http://10.0.0.5:3000";                     sina "M15 · özel ağ IP'si + NSLocalNetworkUsageDescription var" GECER $?
 
 # M12/M13 · üretimin adı KODDAN okunuyor mu? Sahte kökte yedeği değiştir.
 S="$(mktemp -d -t chw-api)"; trap 'rm -rf "$S"' EXIT
@@ -52,6 +54,10 @@ mkdir -p "$S/CryptoHighway/Service/Core"
 sed 's#https://api.cryptohighway.app#https://yeni-uretim.example.org#' \
   "$KOK/CryptoHighway/Service/Core/APIClient.swift" > "$S/CryptoHighway/Service/Core/APIClient.swift"
 kos "https://yeni-uretim.example.org" "" "$S";  sina "M12 · yedek yeni üretime çevrilirse o da üretim" REDDEDER $?
+cp "$KOK/CryptoHighway/Info.plist" "$S/CryptoHighway/Info.plist"
+/usr/libexec/PlistBuddy -c 'Delete :NSLocalNetworkUsageDescription' "$S/CryptoHighway/Info.plist" >/dev/null
+sed -i '' 's#https://yeni-uretim.example.org#https://api.cryptohighway.app#' "$S/CryptoHighway/Service/Core/APIClient.swift"
+kos "http://192.168.1.20:3000" "" "$S";          sina "M16 · özel ağ IP'si ama NSLocalNetworkUsageDescription YOK" REDDEDER $?
 rm "$S/CryptoHighway/Service/Core/APIClient.swift"
 kos "http://localhost:3000" "" "$S";            sina "M13 · yedek okunamazsa (ölçemedim ≠ geçti)" REDDEDER $?
 
@@ -68,5 +74,5 @@ SONRA=$(shasum "$PBX" | cut -d' ' -f1)
 if [ "$ONCE" = "$SONRA" ]; then echo "   ✓ U3 · kırmızı kapı yan etki bırakmadı (pbxproj aynı, build numarası yakılmadı)"
 else echo "   🔴 U3 · pbxproj DEĞİŞTİ — kırmızı kapı yan etki bıraktı"; HATA=$((HATA+1)); fi
 
-[ "$HATA" -eq 0 ] && echo "── API KAPISI SINAVI YEŞİL (18/18)" || echo "── 🔴 API KAPISI SINAVI: $HATA hata"
+[ "$HATA" -eq 0 ] && echo "── API KAPISI SINAVI YEŞİL (21/21)" || echo "── 🔴 API KAPISI SINAVI: $HATA hata"
 exit "$HATA"

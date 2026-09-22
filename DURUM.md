@@ -104,6 +104,7 @@ cihaz ölçümü için kodda duruyor.
 | probe'lar | Release ikilisinde `-sk_kok_probe` · `-sk_disclaimer_goster` · `-sk_cekmece_sayac` · `-sk_cekmece` · `-sk_kabuk_degis` **0**; Debug'da var |
 | varsayılan `.classic` | `KabukModu` dosyası `c95300e6`'ya göre **0 satır**; `MainTabView.swift` **0 satır** |
 | Classic davranış farkı | tek: Activity'deki gömülü Signal'in pozisyon satırı artık Terminal'e gidiyor (#24, ölü kontrol kapandı); görünüm aynı |
+| 1 · 2 (ek, orkestra 2026-09-23) | Reader kararı: 2.0 TestFlight **bu Mac'teki yerel sunucuya** bakar | kapıda Bonjour adı yoktu; `NSLocalNetworkUsageDescription` **yoktu** (ölçüldü, derlenmiş ikilide de); sunucu `127.0.0.1`e bağlanıyor (`Server/src/server.ts:23`) | kapı `….local`i reddeder (anonimlik) ve özel ağ IP'sinde plist anahtarını arar; anahtar eklendi; `scripts/yerel-api-adresi.sh` LAN IP'sini basar; TESTFLIGHT.md yerel sunucu yordamıyla yeniden yazıldı | sınav **21/21** · ATS ölçümü: Release derlemesi `http://<LAN IP>:3000`e bağlandı (dinleyici `/app-info/IOS` + `/app-disclaimer` aldı, ATS hatası 0); kontrol `http://example.com` **-1022 ile engellendi** |
 
 **Açık kalanlar (yazılı):** #48 kare maliyeti ölçülmedi · törenlerin SK'de tek
 tek tetiklenişi kareyle koşulmadı · `-sk_cekmece` kare kapısı iOS 27
@@ -115,6 +116,18 @@ Classic sekme çubuğu) · h.46 açık: #65 tek seferlik kart yeni hesaplara da
 `root_purity_guard`ı SK köküne genişletiyor — bu daldaki `SKKokKabuk`
 `onChange`leri o genişlemede ölçülecek; `DURUM.md` iki başlık (çakışma yalnız
 dosyanın başında olur).
+
+**SUNUCUYU AÇMA YOLU (Reader, yüklemeden önce, Mac'te):**
+`cd ~/Desktop/CryptoHighway-SatoshisKeyboard/Server && HOST=0.0.0.0 npm run dev`
+- `HOST=0.0.0.0` şart — varsayılan `127.0.0.1` telefonu dışarıda bırakır;
+  `dotenv` komut satırı değerini ezmez. Postgres `:5433` + Redis `:6380`
+  2026-09-23 gecesi koşuyordu, `:3000` koşmuyordu.
+- ⚠ **Koşarak doğrulanmadı:** sunucu bu turda başlatılmadı (Reader açacak);
+  yol `package.json` `dev` betiğinden ve `server.ts`ten okundu. `.env`
+  okunmadı (izin verilmedi) — içinde `HOST` olsa bile komut satırı kazanır.
+- ⚠ **Ölçülemedi:** yerel ağ izninin telefondaki davranışı (simülatör
+  uygulamaz). İlk açılışta "yerel ağ" sorusu → İzin Ver.
+- IP ağa göre değişir; o gün yeniden derlenir.
 
 ---
 

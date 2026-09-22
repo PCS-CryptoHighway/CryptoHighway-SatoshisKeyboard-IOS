@@ -65,7 +65,7 @@ api_kapisi() {
     fi
     echo "🔴 API KAPISI: SK_API_BASE BOŞ ⇒ Release derlemesi ÜRETİME düşer (APIConfig yedeği)."
     echo "   Koruma kuralı 4: TestFlight yerel/staging'e bakar, üretime yalnız M9'da."
-    echo "   Yol: SK_API_BASE=http://<Mac'in yerel IP'si>:3000 bash scripts/testflight.sh"
+    echo "   Yol: SK_API_BASE=\$(bash scripts/yerel-api-adresi.sh) bash scripts/testflight.sh (TESTFLIGHT.md)"
     echo "        (staging gelince onun adresi). Yayın günü: SK_YAYIN_HAZIRLIGI=1 — arşiv BAŞLATILMADI"
     return 1
   fi
@@ -74,6 +74,23 @@ api_kapisi() {
     echo "🔴 API KAPISI: SK_API_BASE='$adres' http(s):// ile başlamıyor — adres değil. Arşiv BAŞLATILMADI"
     return 1
   fi
+  # ANONİMLİK (orkestra 2026-09-23): Bonjour adı (`….local`) makinenin adını
+  # taşır ve adres ikilinin Info.plist'ine GİRER. Yerel sunucu IP ile verilir.
+  case "$host" in *.local)
+    echo "🔴 API KAPISI: SK_API_BASE='$adres' bir Bonjour adı (.local) — makine adı ikiliye girer."
+    echo "   IP kullan: SK_API_BASE=\$(bash scripts/yerel-api-adresi.sh) — arşiv BAŞLATILMADI"
+    return 1 ;;
+  esac
+  # YEREL AĞ İZNİ: özel ağ adresine bağlanan derleme `NSLocalNetworkUsageDescription`
+  # taşımazsa iOS izni SORMAZ ve bağlantı sessizce düşer (ölçüldü: anahtar
+  # 2026-09-23'e kadar yoktu). Kaynak plist'te yoksa kırmızı.
+  case "$host" in 10.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*)
+    /usr/libexec/PlistBuddy -c 'Print :NSLocalNetworkUsageDescription' \
+      "$API_KAPISI_KOK/CryptoHighway/Info.plist" >/dev/null 2>&1 || {
+      echo "🔴 API KAPISI: yerel ağ adresi ($host) ama Info.plist'te NSLocalNetworkUsageDescription YOK —"
+      echo "   iOS yerel ağ iznini sormaz, bağlantı sessizce düşer. Arşiv BAŞLATILMADI"
+      return 1; } ;;
+  esac
   if printf '%s\n' "$uretim" | grep -qxF "$host"; then
     if [ "${SK_YAYIN_HAZIRLIGI:-0}" = 1 ]; then
       echo "   ⚠⚠ SK_YAYIN_HAZIRLIGI=1 — derleme ÜRETİME bağlanıyor: $adres (yayın günü, M9)."

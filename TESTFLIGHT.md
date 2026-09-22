@@ -13,21 +13,57 @@
   da staging'e bakar. Üretim sunucusu ve veritabanı **M9'a kadar yazılmaz**;
   eski `CryptoHighwayServer` deposuna deploy **yok**.
 
-## Tek komut
+## Karar (Reader, 2026-09-23)
+
+2.0 TestFlight derlemesi **bu Mac'teki yerel sunucuya** bakar. Üretime değil.
+Telefon ve Mac **aynı Wi-Fi'da**, Mac **açık** ve sunucu **koşuyor** olmalı.
+
+## 1 · Yerel sunucuyu aç (yüklemeden ÖNCE, Mac'te)
 
 ```bash
-SK_API_BASE=http://<Mac'in yerel IP'si>:3000 CHW_BUILD=2001 bash scripts/testflight.sh
+cd ~/Desktop/CryptoHighway-SatoshisKeyboard/Server && HOST=0.0.0.0 npm run dev
 ```
 
-- `SK_API_BASE` **zorunlu.** Verilmezse Release'in kendi ayarı okunur (bugün
-  boş) ve boş adres `APIConfig`te üretime düşer ⇒ **KAPI 0/1 arşivi durdurur**.
-  Üretim adresi verilirse de durur. Kapı: `scripts/api-kapisi.sh`, sınavı:
-  `bash scripts/api-kapisi-sinavi.sh` (mutasyonlu, 18 satır).
-- Arşivden sonra ikilinin `Info.plist`'indeki `SKAPIBase` kapının onayladığı
-  adresle karşılaştırılır; ayrışırsa export yapılmaz.
+- ⚠ `HOST=0.0.0.0` **şart**: sunucunun varsayılanı `127.0.0.1`
+  (`src/server.ts:23`) — o hâlde yalnız Mac'in kendisi bağlanır, telefon
+  bağlanamaz. `dotenv` komut satırındaki değeri ezmez.
+- Postgres `:5433` ve Redis `:6380` bu Mac'te koşuyor olmalı (2026-09-23'te
+  ikisi de koşuyordu; sunucu `:3000` koşmuyordu).
+- `0.0.0.0` sunucuyu aynı ağdaki herkese açar — ev Wi-Fi'ında test için;
+  ortak ağda açılmaz.
+
+## 2 · Derle ve yükle
+
+```bash
+SK_API_BASE=$(bash scripts/yerel-api-adresi.sh) CHW_BUILD=2001 bash scripts/testflight.sh
+```
+
+- `scripts/yerel-api-adresi.sh` Mac'in o anki LAN **IP**'sini okur
+  (`http://<IP>:3000`). Bonjour adı (`….local`) **kullanılmaz**: makine adı
+  ikilinin `Info.plist`ine girer (anonimlik) — kapı `.local` görürse durur.
+- ⚠ IP ağa göre değişir. Başka Wi-Fi'da ya da IP yenilenince beta eski adrese
+  bakar ⇒ yeniden derlenir. Kalıcı çözüm staging (plan §0.3 (4)).
+- `SK_API_BASE` verilmezse Release'in kendi ayarı okunur (boş) ve boş adres
+  `APIConfig`te üretime düşer ⇒ **KAPI 0/1 arşivi durdurur**. Üretim adresi de
+  durdurur. Kapı: `scripts/api-kapisi.sh`, sınavı:
+  `bash scripts/api-kapisi-sinavi.sh` (21 satır, mutasyonlu).
+- Arşivden sonra ikilinin `SKAPIBase`i kapının onayladığı adresle
+  karşılaştırılır; ayrışırsa export yapılmaz.
 - `CHW_BUILD` verilmezse betik numarayı +1 yapar. İlk 2.0 yüklemesi 2001'dir.
 - Yalnız `.ipa`: `CHW_UPLOAD=0`.
 - **Xcode Organizer'dan elle arşiv bu kapılardan geçmez** — 2.0 yalnız betikle.
+
+## Ağ izinleri (ölçüldü, 2026-09-23)
+
+- **ATS:** `NSAllowsLocalNetworking = true`. Release derlemesi
+  `http://<LAN IP>:3000`e düz HTTP ile **bağlandı** (dinleyici `/app-info/IOS`
+  · `/app-disclaimer` isteklerini aldı, ATS hatası 0). Kontrol: aynı derleme
+  `http://example.com`a **engellendi** (CFNetwork `-1022`) — yani ATS açık ve
+  IP istisnası gerçekten işliyor. (Simülatör, iOS 27.0.)
+- **Yerel ağ izni:** `NSLocalNetworkUsageDescription` **yoktu** (ölçüldü) —
+  eklendi. Olmasaydı iOS izni sormaz, bağlantı sessizce düşerdi. Kapı özel ağ
+  IP'sinde bu anahtarı arar. ⚠ **Ölçülemedi:** simülatör yerel ağ iznini
+  uygulamaz; ilk açılışta telefonda "yerel ağ" sorusu çıkmalı → **İzin Ver**.
 
 ## Betiğin kapıları (sırası)
 
@@ -44,10 +80,9 @@ Distribution anahtarının tek seferlik keychain izni ve ASC API anahtarı
 
 ## Yüklemeden sonra
 
-- Sunucu: **yerel** (`Server` deposu, yerel `.env`, Postgres + Redis) ya da
-  staging. Üretime deploy **yok** (M9).
-- Yerele bakan beta yalnız aynı Wi-Fi'da ve Mac açıkken çalışır; dışarıda test
-  ve başka testçiler için staging gerekir (plan §0.3 koruma kuralı 4).
+- Telefon aynı Wi-Fi'da; Mac açık, sunucu koşuyor (adım 1).
+- Üretime deploy **yok** (M9). Eski `CryptoHighwayServer` deposuna dokunulmaz.
+- Dışarıda test ve başka testçiler için staging gerekir (plan §0.3 (4)).
 
 ## Yayın günü (M9)
 

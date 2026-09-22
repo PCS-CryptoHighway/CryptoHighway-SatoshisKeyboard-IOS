@@ -77,6 +77,8 @@
 			</array>
 		</dict>
 	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>CryptoHighway connects to a test server on your local network during beta testing.</string>
 	<key>SKAPIBase</key>
 	<string>$(SK_API_BASE)</string>
 	<key>UIDesignRequiresCompatibility</key>
