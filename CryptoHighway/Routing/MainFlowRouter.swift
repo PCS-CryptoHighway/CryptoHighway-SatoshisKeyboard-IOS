@@ -808,9 +808,13 @@ final class MainFlowRouter: ObservableObject {
         activityPath.removeAll()
         proPath.removeAll()
         terminalDeeplink = nil
-        activeTab = .main
-        selectedBottomTab = .main
+        activeTab = Self.kabukAcilisSekmesi
+        selectedBottomTab = Self.kabukAcilisSekmesi
     }
+
+    /// İki kabuğun ORTAK açılış sekmesi. Bir hedef değil bir BAŞLANGIÇ:
+    /// kabuk değişiminde yığınlar boşalınca iki kök de buradan açılır.
+    static let kabukAcilisSekmesi: BottomTab = .main
 
     func navigateToTerminal(_ tab: TerminalTab) {
         // Terminal sekme DEĞİL: mevcut yığına PUSH edilir. Eskiden

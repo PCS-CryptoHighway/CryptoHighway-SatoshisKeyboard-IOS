@@ -125,7 +125,8 @@ enum SKKokProbu {
             }
             sonra(9) { r.pushFriends(); bas("T3 friends itildi (yeni kabukta)") }
         case "sekme":
-            sonra(3) { r.selectedBottomTab = .pro; r.activeTab = .pro; bas("T1 CH ekranı gibi .pro yazıldı") }
+            let proSekmesi: BottomTab = .pro
+            sonra(3) { r.selectedBottomTab = proSekmesi; r.activeTab = proSekmesi; bas("T1 CH ekranı gibi .pro yazıldı") }
             sonra(5) { r.pushWallet(); bas("T2 wallet itildi") }
         case "terminal":
             sonra(3) { r.navigateToTerminal(.item); bas("T1 navigateToTerminal(.item)") }

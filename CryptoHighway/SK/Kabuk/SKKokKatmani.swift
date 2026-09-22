@@ -208,13 +208,17 @@ private struct SKBildirimTostuHost: View {
     @ViewBuilder private var tost: some View {
         VStack {
             if tostVar {
-                ToastMessageView(title: baslik, message: mesaj, icon: ikon, accentColor: renk)
-                    .onTapGesture {
-                        hapticFeedback()
-                        if !derinLink.isEmpty { PushDeepLinkRouter.shared.handle(derinLink) }
-                        tostuKapat()
-                    }
-                    .accessibilityAddTraits(.isButton)
+                // `Button` (Classic'te `.onTapGesture` + düğme rolü): basılı
+                // durum ve VoiceOver düğme rolü kendiliğinden gelir
+                // (`tap_jesti_guard`).
+                Button {
+                    hapticFeedback()
+                    if !derinLink.isEmpty { PushDeepLinkRouter.shared.handle(derinLink) }
+                    tostuKapat()
+                } label: {
+                    ToastMessageView(title: baslik, message: mesaj, icon: ikon, accentColor: renk)
+                }
+                    .buttonStyle(.plain)
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .onAppear {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { tostuKapat() }
@@ -235,11 +239,14 @@ private struct SKBildirimTostuHost: View {
     @ViewBuilder private var barbell: some View {
         if barbellVar {
             VStack(spacing: normalizeHeight(6)) {
+                // Dinamik Tip (`dinamik_tip_guard`): Classic'in sabit 24/13
+                // puntosu yerine ölçeklenen yazı — varsayılan boyutta metin
+                // aynı (gövde ailesi 13 · kalın), ikon `.title2`.
                 Image(systemName: barbellIkonu)
-                    .font(.system(size: normalize(24), weight: .semibold))
+                    .font(.title2.weight(.semibold))
                     .foregroundStyle(barbellRengi)
                 Text(barbellMetni)
-                    .font(.inter(normalize(13), weight: .bold))
+                    .font(.rdlAile(TemaYonetici.yazi.govde, normalize(13), relativeTo: .footnote, weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
             }

@@ -29,6 +29,7 @@ def main() -> int:
         return 1
     kod = yorumsuz(DOSYA.read_text(encoding="utf-8"))
     hata = []
+    govde = ""
     m = re.search(r"struct SKCekmeceGovdesi\s*:\s*View\s*,\s*Equatable\s*\{", kod)
     if not m:
         hata.append("Y1 gövde ayrı bir `SKCekmeceGovdesi: View, Equatable` yapısı değil")
@@ -44,7 +45,8 @@ def main() -> int:
         for h in hata:
             print(f"   ✕ {h}")
         return 1
-    print("✅ SK ÇEKMECE SÜRÜKLENME: gövde ayrı + Equatable, `kaydirma`yı okumuyor, `.equatable()` ile takılı")
+    print(f"✅ SK ÇEKMECE SÜRÜKLENME: gövde {len(govde.splitlines())} satırlık ayrı yapıda (Equatable), "
+          "`kaydirma`yı okumuyor, `.equatable()` ile takılı")
     return 0
 
 

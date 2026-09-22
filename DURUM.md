@@ -62,6 +62,7 @@ katman **yalnız SK kökünü** sarar. Bedeli ikiz liste ⇒ ikizliği bir nöbe
 | 24 | Signal kökünde ölü kontrol | SK Signal `onOpenMarket: {}`; **aynı türden ikinci yer:** Classic Activity'nin gömülü Signal'i (varsayılan `{}`) | ikisi de `router.navigateToTerminal(.signal)` — router'ın `.signal` rotasıyla aynı varış | yeni `signal_olu_kontrol_guard`: `c95300e6`'da **2 ihlal**, bugün 3/3 kurulum yeşil · mutasyon kırmızı · Debug build ⚠ **Classic davranışı değişti** (Activity'deki pozisyon satırı artık Terminal'e gidiyor; görünüm aynı) |
 | 48 | çekmece sürüklemesinde gövde her karede yeniden kuruluyor | gövde (`pane`, ~100 satır) `kaydirma`yı yazan yapının içindeydi | gövde ayrı `SKCekmeceGovdesi: View, Equatable` + `.equatable()`; kareyi yalnız dış sarmalayıcının `offset`i okur | yeni `sk_cekmece_suruklenme_guard`: `c95300e6`'da **2 ihlal**, bugün yeşil · Debug build · ⚠ **kare maliyeti ÖLÇÜLEMEDİ** (aşağıda) |
 | 8 · 9 | ⓘ ve etiket rolü §0.3'ten sapıyor | ⓘ `.etiket` rolünde (büyük harf → TR'de **"İ"**, 2,2 pt aralık, mono), çerçeve vurgu; etiket 3 renkte (soluk · vurgu · vurgu α0,4) | yeni `.bilgi` rolü (gövde, 400, 10, aralık 0, kasasız); çerçeve `rdlBilgiCerceve` (soluk %40), glif vurgu %40; iki etiket soluğa döndü (ⓘ sayfası bölüm başlığı · "NEW IN 2.0") | yeni `sk_etiket_rengi_guard`: `c95300e6`'da **10 ihlal**, bugün 6/6 etiket soluk · `yazi_rolu_guard` rol tablosuna `bilgi` eklendi · **kare** `karne/duzelt/c-ray-once.png` ("İ", vurgu çember) ↔ `c-ray-sonra.png` ("i", soluk çember) |
+| filo | tam koşu 8 kırmızı yaktı, hepsi bu turun ikiz kodundan | — | 4'ü GERÇEKTEN düzeldi: tost `Button` oldu (tap jesti) · barbell yazısı ölçeklenen yazı (dinamik tip) · router sıfırlaması adlı açılış sabiti (terminal rotası) · çekmece nöbeti sayı basıyor (yeşil kapsamı). 1'i kuralın genişlemesi: huni `guestWallShown` **kök başına** tek (iki kök aynı anda yaşamaz; üçüncü dosya kırmızı — mutasyonla gösterildi). 2'si **mandal +1, gerekçeli**: hareket dili H3 48→49 · offscreen BUYUK 77→78 — ikisi de barbell ikizi, 1b gereği paylaşılamadı. 1'i geçici: vakum kör 5↔6 oynuyor (defterinde kayıtlı), dokunulmadı | **345 NÖBET, KIRMIZI YOK** (345 = 345) |
 
 **Kanıt planı:** nöbet + mutasyon (#21, #44 yapısı) · DEBUG log ile iki yönde
 kabuk değişimi + push (#43) · `selectedBottomTab` yazan bir deep-link yolunun
@@ -92,6 +93,28 @@ değerlendiriliyor ama dal çizilmiyor. **`c95300e6` ikilisinde de aynı**
 değil; B4 karesi başka bir runtime'da alınmıştı. Sebebi ölçülmedi → açık
 bulgu. DEBUG sayaç `-sk_cekmece_sayac` (dış/gövde değerlendirme sayısı)
 cihaz ölçümü için kodda duruyor.
+
+**KABUL (2026-09-23 gece, bu dalda ölçüldü)**
+
+| ölçüt | sonuç |
+|---|---|
+| nöbet | **345 nöbet, kırmızı yok** (diskte 345 = koşan 345) — 340'tan +5 yeni nöbet |
+| Debug | **BUILD SUCCEEDED** (iOS Simulator) |
+| Release | **BUILD SUCCEEDED**; `SK_API_BASE=http://192.168.1.20:3000` override'ı ikilinin `Info.plist`ine ULAŞTI (#1'in açık ölçümü kapandı) |
+| probe'lar | Release ikilisinde `-sk_kok_probe` · `-sk_disclaimer_goster` · `-sk_cekmece_sayac` · `-sk_cekmece` · `-sk_kabuk_degis` **0**; Debug'da var |
+| varsayılan `.classic` | `KabukModu` dosyası `c95300e6`'ya göre **0 satır**; `MainTabView.swift` **0 satır** |
+| Classic davranış farkı | tek: Activity'deki gömülü Signal'in pozisyon satırı artık Terminal'e gidiyor (#24, ölü kontrol kapandı); görünüm aynı |
+
+**Açık kalanlar (yazılı):** #48 kare maliyeti ölçülmedi · törenlerin SK'de tek
+tek tetiklenişi kareyle koşulmadı · `-sk_cekmece` kare kapısı iOS 27
+simülatöründe çekmeceyi açmıyor (önceden de) · `app_open` canlı değişimde
+çift sayılabilir · 4 yazılı istisna (Coachmark ×2, erken destekçi tostu,
+Classic sekme çubuğu) · h.46 açık: #65 tek seferlik kart yeni hesaplara da
+çıkıyor (M1-C uyanışı kapatır).
+**`sk`ye birleştirmede çakışma riski:** `sk`deki nöbet hijyeni oturumu #54'te
+`root_purity_guard`ı SK köküne genişletiyor — bu daldaki `SKKokKabuk`
+`onChange`leri o genişlemede ölçülecek; `DURUM.md` iki başlık (çakışma yalnız
+dosyanın başında olur).
 
 ---
 
