@@ -26,7 +26,9 @@
 //
 //  ⚠ KABUK DEĞİŞİMİ UCUZ DEĞİLDİR VE OLMAMALIDIR: eski kabuğun bütün `@State`i
 //    yıkılır. Doğrusu budur — iki kabuk İKİ AYRI KÖKTÜR, birinin yarıda kalmış
-//    yığını ötekine taşınmaz. Değişim oyuncunun kendi dokunuşuyla ve seyrek
+//    yığını ötekine taşınmaz. ⚠ Bu cümle 2026-09-22'ye kadar YALNIZ `@State`
+//    için doğruydu: router'ın beş yığını ve `activeTab`i ortak nesnede
+//    yaşıyor ve TAŞINIYORDU (denetim #43). Artık `sec(_:)` router'ı sıfırlar. Değişim oyuncunun kendi dokunuşuyla ve seyrek
 //    olur; her karede değil.
 //
 
@@ -45,9 +47,24 @@ final class SKKabukSecimi: ObservableObject {
 
     private init() { mod = KabukModu.baslangic }
 
+    /// İki kabuğun paylaştığı router (denetim #43). `AppCoordinator` her ana
+    /// akış kurulumunda bağlar; zayıf, çünkü router'ın sahibi o.
+    private weak var router: MainFlowRouter?
+
+    func bagla(_ router: MainFlowRouter) { self.router = router }
+
+    #if DEBUG
+    /// Yalnız `-sk_kok_probe` ölçüm kapısı okur (`SKKareProbu`). RELEASE'te yok.
+    var probeRouter: MainFlowRouter? { router }
+    #endif
+
     func sec(_ yeni: KabukModu) {
         guard yeni != mod else { return }
         UserDefaults.standard.set(yeni.rawValue, forKey: KabukModu.anahtar)
+        // ⚠ SIRA BİLEREK: router `mod`dan ÖNCE sıfırlanır — yeni kök kurulurken
+        //   eski kabuğun yığınları ve sekmesi artık yoktur (gerekçe:
+        //   `MainFlowRouter.kabukDegisimindeSifirla`).
+        router?.kabukDegisimindeSifirla()
         mod = yeni
     }
 }

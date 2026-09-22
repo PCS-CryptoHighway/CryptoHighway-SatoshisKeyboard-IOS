@@ -18,13 +18,16 @@
 //  `sayfa_kenari` · `kok_kabuk_normalize_guard`) dünkü şeyi ölçmeye
 //  devam eder.
 //
-//  ⚠ BEDELİ YAZILI: ortak tören/overlay host'ları (LFA Onegetsu · Achievement ·
-//    Drop · AccountLink · Coachmark köprüsü) bu kökte **YOK**. B2'nin teslimi
-//    KABUKTUR; iki kökün törenleri M1-E'nin ayrı kararı. Bu bir eksiltme
-//    değil bir SIRA — ve sırada olduğu için yazılı.
+//  ⚠ TÖRENLER (2026-09-22, denetim #21): B2'de bu kökte ortak tören/overlay
+//    host'ları YOKTU ("bir sıra" diye yazılmıştı). B4 anahtarı canlandırınca
+//    o sıra bir eksiltmeye dönüştü. Artık `SKKokKatmani` (ayrı dosya) Classic
+//    kökünün host'larını, disclaimer'ını ve kök yan etkilerini BU köke takar;
+//    ikizlik `sk_kok_katmani_guard`la kilitli.
 //
 //  ═══ KÖK NEYİ GÖZLER ══════════════════════════════════════════════════════
-//   · `router` — beş yığının binding'i ve Pro'nun coin'i (Classic de gözler).
+//   · `router` — beş yığının binding'i, Pro'nun coin'i ve (#42) dışarıdan
+//     yazılan `selectedBottomTab` — CH ekranları "Pro'ya geç" derken bunu
+//     yazar; kök onu dünyaya çevirir (Classic de gözler: `MainTabView:904`).
 //   · `durum`  — YALNIZ `mod`, çünkü SOL TUŞUN ADI modun adıdır (§0.3).
 //     Bu gözlem kasıtlı ve ölçülü: pil dokunuşu saniyede en fazla bir kez
 //     olan, oyuncunun BİLEREK yaptığı bir harekettir. Build 214'ün dersi
@@ -79,9 +82,24 @@ struct SKKokKabuk: View {
         // kapı, çünkü iki çekmecenin karesi aynı koşuda alınmalı; iki ayrı
         // alet iki ayrı kareyi kıyaslanamaz kılardı. Gerekçe `SKKareProbu`da.
         .skKareProbu(cekmece: $cekmeceAcik)
+        // #21 · #44 — Classic kökünün törenleri, disclaimer'ı, yan etkileri.
+        .skKokKatmani(cekmeceAcik: $cekmeceAcik)
+        // #42 — dışarıdan yazılan sekme (deep link, "Pro'ya geç" düğmeleri,
+        // ActivityView kartları) GÖRÜNEN dünyayı değiştirir; yoksa push'lar
+        // görünmeyen yığına giderdi. Kökün kendi yazdığı değer aynı dünyaya
+        // döner, yani döngü yok.
+        .onChange(of: router.selectedBottomTab) { _, yeni in disaridanSekme(yeni) }
+        // #45 · #46 — fiyat sürücüsü ve ambiyans görünen dünyayı izler.
+        .onChange(of: dunya) { _, _ in dunyaYanEtkileri() }
+        .onChange(of: durum.pilDegeri(.train, proCoin: "")) { _, _ in dunyaYanEtkileri() }
+        .onDisappear {
+            // Kök sökülürken (kabuk değişimi) Pro sürücüsü açık kalmasın.
+            PriceTickService.shared.setProTabVisible(false)
+        }
         .onAppear {
             router.activeTab = dunya.yigin
             router.selectedBottomTab = dunya.yigin
+            dunyaYanEtkileri()
             // 🔴 ÖLÇÜM ALETİ İKİNCİ KABUKTA DA OLMAK ZORUNDA. HUD ayrı bir
             //   `UIWindow`da yaşar ve `FPSCounterWindow.sync()` ile doğar;
             //   çağrı Classic'te `MainTabView:1324`te. SK kökü çağırmasaydı
@@ -196,6 +214,41 @@ struct SKKokKabuk: View {
         UITabBar.appearance().standardAppearance = g
         UITabBar.appearance().scrollEdgeAppearance = g
         UITabBar.appearance().unselectedItemTintColor = UIColor(Color.rdlSoluk)
+    }
+
+    // ── Dışarıdan sekme (#42) ────────────────────────────────────────────
+
+    /// `BottomTab` → dünya: `SKDunya.yigin`in tersi. Classic anlamı korunur:
+    /// `.streak` = "LFA dōjō'suna git" ⇒ Train dünyası VE pili DŌJŌ (Lessons
+    /// pilinde Train'in kökü LFAPlayView değildir; oyuncu dojo isteyip boş
+    /// bir dünyaya düşerdi).
+    private func disaridanSekme(_ tab: BottomTab) {
+        guard let hedef = SKDunya.allCases.first(where: { $0.yigin == tab }) else { return }
+        if hedef == .train, tab != dunya.yigin, durum.pilDegeri(.train, proCoin: "") != "dojo" {
+            durum.sec(.train, "dojo")
+        }
+        if hedef != dunya { dunya = hedef }
+        if router.activeTab != tab { router.activeTab = tab }
+    }
+
+    // ── Dünya yan etkileri (#45 · #46) ───────────────────────────────────
+
+    /// Classic `MainTabView:833-837` (fiyat sürücüsü) ve `:918-920`
+    /// (ambiyans) karşılığı. Ambiyans GÖRÜNEN CH ekranını izler: Pro kökü
+    /// `CryptoView` (.pro), Train·DŌJŌ kökü `LFAPlayView` (.lfa); öteki
+    /// dünyaların kökü bugün CH ekranı değil ⇒ `.menu`. SK'nin kendi ses
+    /// politikası M1-C'de (SKSesSentezi) gelir; o gün bu eşleme değişir.
+    private func dunyaYanEtkileri() {
+        PriceTickService.shared.setProTabVisible(dunya == .pro)
+        AmbienceManager.shared.transition(to: Self.ambiyans(dunya, trainPili: durum.pilDegeri(.train, proCoin: "")))
+    }
+
+    static func ambiyans(_ d: SKDunya, trainPili: String) -> AmbienceTrack {
+        switch d {
+        case .pro:                              return .pro
+        case .train where trainPili == "dojo":  return .lfa
+        default:                                return .menu
+        }
     }
 
     // ── Açılış dünyası ───────────────────────────────────────────────────

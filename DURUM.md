@@ -53,10 +53,30 @@ katman **yalnız SK kökünü** sarar. Bedeli ikiz liste ⇒ ikizliği bir nöbe
 | 44 | (a) Tek seferlik kart disclaimer açıkken doğmaz — iki kabukta da (kart kapının overlay'i, Classic'in disclaimer'ının da ÜSTÜNDEYDİ). Kapı disclaimer'ı gözlemez; küçük bir yaprak gözler. (b) `DisclaimerModal` SK katmanının en üstünde, aynı `.overlay { if }` yoluyla (kapatılamazlık korunur); kapanınca bağlamsal push izni (Classic'in aynısı). Ayarlar › Disclaimer SK'de de açar. | `SKKabukKapisi` · `SKKokKatmani` |
 | 45 | `PriceTickService.setProTabVisible(dunya == .pro)`: açılışta, dünya değişiminde; kök sökülürken `false`. | `SKKokKabuk` |
 | 46 | Ambiyans görünen CH ekranını izler: Pro→`.pro`, Train·DŌJŌ (LFAPlayView)→`.lfa`, ötekiler→`.menu`. SK'nin kendi ses politikası M1-C'de (SKSesSentezi); o gün bu eşleme değişir. | `SKKokKabuk` |
+| 21 | SK kökünde 24 tören/overlay host'u yok | `sk_kok_katmani_guard` `c95300e6`'da **49 ihlal** (29 host · 5 bildirim · 12 kök yan etkisi · 7 yapı) | `SKKokKatmani`: Classic'in 29 adı SK'de (22'si aynı adla, 4 `private` parça ikiziyle), 5 bildirim, 12 kök yan etkisi; **4 yazılı istisna** | nöbet yeşil · mutasyon **7/7** (M2: Classic'e yeni host eklenince kırmızı) · `MainTabView.swift` **0 satır** |
+| 42 | görünen dünya ↔ `router.activeTab` ayrışıyor | CH ekranı `.pro` yazınca SK dünyası değişmiyor, push görünmeyen yığına | kök `selectedBottomTab`i dünyaya çevirir; `pushActivity()` SK'de Activity'yi iter | probe `sekme`: `.pro` yazıldı → `activeTab=pro`, wallet `pro=1/wallet`, **karede Pro sekmesi seçili, Wallet görünür** · probe `activity`: `pro=1/activity` |
+| 43 | canlı kabuk değişimi yığınları taşıyor | yığın ve `activeTab` yeni kabuğa geçiyordu (nöbet K4c kırmızı) | `sec()` router'ı `mod`dan ÖNCE sıfırlar | probe `degis` iki yön: SK(pro, wallet itili) → Classic: `activeTab=main`, beş yığın 0, sonraki push `main=1/friends` **ve karede Friends görünür**; Classic → SK aynı |
+| 44 | zorunlu disclaimer SK'de yok, kart üstünde | disclaimer guard "**1 yer**"; kart her iki kökün üstündeydi | SK katmanında `.overlay { if … DisclaimerModal() }`; kart disclaimer kapanana dek doğmaz | disclaimer guard "**2 yer**", yeşil · kareler: SK ve Classic'te disclaimer tam ekran, kart YOK; kabul edilmiş hâlde kart geliyor |
+| 22 | Pro'daki ITEM TERMINAL görünmeyen Train'e itiyor | `navigateToTerminal` "`.main` değilse `streakPath`" | SK'de görünen dünyanın yığını | probe `terminal`: `pro=1/newTerminal`, `streak=0` · **karede Item Terminal Pro sekmesinde** |
+| 45 · 46 | fiyat timer'ı ve ambiyans değişimden sonra yaşıyor | SK kökünde `setProTabVisible`/`AmbienceManager` **0 çağrı** | açılışta + dünya/pil değişiminde sürülür; kök sökülünce Pro sürücüsü `false` | nöbet K4e · Debug build |
 
 **Kanıt planı:** nöbet + mutasyon (#21, #44 yapısı) · DEBUG log ile iki yönde
 kabuk değişimi + push (#43) · `selectedBottomTab` yazan bir deep-link yolunun
 logu (#42) · disclaimer + kart karesi (#44) · Debug + Release BUILD.
+
+**Kök adımı — yan notlar**
+- ⚠ **Ölçülen tuzak:** `-kabukProbe` yalıtımı `fetchDisclaimer()`ı atlar, yani
+  ilk disclaimer karesi BOŞ geldi (modal hiç açılmamıştı, kusur değil). DEBUG
+  kapısı `-sk_disclaimer_goster` üretimin kendi `checkFirstLaunch()`ını koşar.
+- DEBUG kapıları: `-sk_kok_probe degis|sekme|terminal|activity` (router hâlini
+  basar) · `-sk_disclaimer_goster`. İkisi de `#if DEBUG`.
+- Kareler ve loglar: `karne/duzelt/` (gitignore'lu, yerel kanıt).
+- ⚠ **Ölçüm notu (yazılı):** canlı kabuk değişimi aynı süreçte `app_open`ı
+  ikinci kez sayabilir — Classic'in bayrağı `private static`, 1b gereği okunamaz.
+- ⚠ **Ölçülmedi:** törenlerin SK'de TEK TEK tetiklenişi (paket töreni, misafir
+  duvarı, deep link) kareyle koşulmadı; kanıt nöbet (ad + yapı) + Debug build.
+- Bilinen Classic tuhaflığı (bizim değil): `-uiProbe pro` Classic'te
+  `selectedBottomTab`i yazmıyor (probe T0: `activeTab=pro selected=main`).
 
 ---
 
