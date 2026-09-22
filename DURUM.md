@@ -113,8 +113,11 @@ tutuyor (`aynali` 34 · `yerli` 1).
 ### ⚠ KİŞİSEL AD TARAMASI YANLIŞ POZİTİF ÜRETİYOR (yöntem notu)
 
 `CLAUDE.md` §6'nın taraması alt dize arıyor ve `SideMenuView.swift:382`de
-kırmızı yakıyor: *"içerik **uzay**ınca üstünden"* — Türkçe fiil, 1.3'ten
-kalma (`da8c527b`), benim satırım değil. `grep -w` de kurtarmıyor: `ı`
+kırmızı yakıyor: o satır, kökü kullanıcının adının ilk dört harfiyle
+çakışan bir **Türkçe fiili** (uza-mak, "-ınca" ekiyle) taşıyor. 1.3'ten
+kalma (`da8c527b`), benim satırım değil. **Sözcüğün kendisi buraya
+yazılmıyor**, yoksa bu dosya her taramayı kırmızıya düşürürdü — kuralı
+anlatan metin kuralı ihlal edemez. `grep -w` de kurtarmıyor: `ı`
 ASCII kelime karakteri sayılmadığı için sınır orada da eşleşiyor. Doğru
 tarama **Unicode kelime sınırlı**dır (`(?<!\w)…(?!\w)`, `re.U`) ve onunla
 isabet **0**. Bu oturumda B4.4a commit'i alt dize taramasının isabetiyle
