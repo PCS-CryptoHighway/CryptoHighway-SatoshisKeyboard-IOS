@@ -60,6 +60,25 @@ Hiçbir iddia, iddianın yazıldığı satırdan doğrulanmaz.
   · kök bölge `lfaStore`u ya da leaf'in `coachmark`ını YUTARSA → 1
     (dilimleyici bozulmuş demektir; sessizce doğru cevap veremez)
 
+═══ ÜÇ KÖK (bulgu #54, 2026-09-22) ═════════════════════════════════════════
+Nöbet doğduğunda tek kök `MainTabView`dı. M1-B2 iki kök daha doğurdu:
+`SKKabukKapisi` (hangi kabuk kurulacak — TabView'ın ÜSTÜNDE) ve `SKKokKabuk`
+(SK'nin beş dünyalı TabView'ı). Tek yola bakan nöbet SK kökünde
+`@EnvironmentObject var userVM: UserViewModel` doğsa YEŞİL kalırdı. Artık
+`KOKLER` listesindeki HER kökte A (okunmayan bağ) ve B (geri dönemez tip)
+koşar ve her kökün dilimlenen gövde boyu (satır · karakter) basılır.
+  · kök dosyası yoksa                        → 🔴 VAKUM
+  · `struct <Kök>: View {` dilimlenemezse      → 🔴 ÖLÇEMEDİM
+  · gövde kökün kendi satır eşiğinden kısaysa  → 🔴 ÖLÇEMEDİM
+  · kökte HİÇ gözlem bağı yoksa               → 🔴 ÖLÇEMEDİM
+Bağ sınıfı genişledi: `@EnvironmentObject` yanında `@ObservedObject` ve
+`@StateObject` da sınıflandırılır — SK kökleri gözlemi `@ObservedObject …
+= X.ortak` ile kurar ve yayın maliyeti ikisinde AYNIDIR. (Bugün MainTabView
+kökünde bu iki sarmalayıcı yok; Classic'in hükmü değişmedi.) C (taşındı
+kanıtı), D (CoachmarkBridge leaf'i) ve dilim kanıtı Classic'e özgü
+gerçeklerdir, yalnız `MainTabView`da koşar: SK kökünde o tesisat BUGÜN YOK
+(`SKKokKabuk.swift` başlığı, "BEDELİ YAZILI" — M1-E kararı).
+
 Kullanım:  python3 tools/numbers/kok_gozlem_guard.py
 Çıkış   :  ihlalde 1, ölçülemediğinde de 1.
 """
@@ -79,6 +98,18 @@ NOTIF_VM = (
 COACH_MOTOR = IOS_KOK / "CryptoHighway" / "Components" / "Tutorial" / "CoachmarkEngine.swift"
 
 KOK_STRUCT = "MainTabView"
+
+# ── KÖK LİSTESİ (bulgu #54) ──────────────────────────────────────────────
+# (struct adı, dosya, dilim için asgari satır, Classic'e özgü kanıtlar koşsun mu)
+# Ölçüm günü (2026-09-22): MainTabView 904 · SKKokKabuk 133 · SKKabukKapisi
+# 25 satır (tam-satır yorumlar sökülmüş). MainTabView eşiği nöbetin doğuş
+# eşiği; SK eşikleri bugünkü boyun ~yarısı — kalite çıtası değil, "dilim
+# boşa koştu" alarmı.
+KOKLER = (
+    (KOK_STRUCT, KOK_VIEW, 300, True),
+    ("SKKokKabuk", IOS_KOK / "CryptoHighway" / "SK" / "Kabuk" / "SKKokKabuk.swift", 60, False),
+    ("SKKabukKapisi", IOS_KOK / "CryptoHighway" / "SK" / "Kabuk" / "SKKabukKapisi.swift", 10, False),
+)
 
 # ── GERİ DÖNEMEZ: adı ve SEBEBİ birlikte yaşar ────────────────────────────
 # Sadece "property okumuyor" kuralına bırakılamaz: bir gün bu sınıflardan
@@ -148,7 +179,13 @@ ENV_BILDIRIM = re.compile(
     r"var\s+(\w+)\s*:\s*([\w.]+)"
 )
 
-ASGARI_KOK_SATIR = 300
+# Gözlem bağı kuran diğer iki sarmalayıcı. Tip ya açıkça yazılır (`: Tip`) ya da
+# başlatıcıdan okunur (`= Tip.ortak` · `= Tip(`).
+GOZLEM_BILDIRIM = re.compile(
+    r"@(?:ObservedObject|StateObject)\s+"
+    r"(?:private\s+|fileprivate\s+|internal\s+|public\s+)?"
+    r"var\s+(\w+)\s*(?::\s*([\w.]+)|=\s*([A-Za-z_]\w*))"
+)
 
 
 def satir_yorumlarini_sok(kaynak: str) -> str:
@@ -161,7 +198,8 @@ def satir_yorumlarini_sok(kaynak: str) -> str:
     return "\n".join(s for s in kaynak.split("\n") if not s.lstrip().startswith("//"))
 
 
-def kok_bolge(kod: str) -> tuple[str, str] | None:
+def kok_bolge(kod: str, ad: str = KOK_STRUCT,
+              dosya_sonu_serbest: bool = False) -> tuple[str, str] | None:
     """(kök struct gövdesi, dosya-seviyesi geri kalan) döndürür.
 
     Kök `struct MainTabView: View {` satırından başlar, DOSYA SEVİYESİNDE
@@ -170,7 +208,7 @@ def kok_bolge(kod: str) -> tuple[str, str] | None:
     parantezler sayacı sessizce kaydırır — ve sessiz kayma tam olarak bu
     nöbetin karşı durduğu şeydir.
     """
-    bas = re.search(rf"^struct\s+{KOK_STRUCT}\s*:\s*View\s*\{{", kod, re.MULTILINE)
+    bas = re.search(rf"^struct\s+{re.escape(ad)}\s*:\s*View\s*\{{", kod, re.MULTILINE)
     if not bas:
         return None
     govde_bas = bas.end()
@@ -182,8 +220,20 @@ def kok_bolge(kod: str) -> tuple[str, str] | None:
             son = m.start()
             break
     if son is None:
-        return None
+        # Classic kökünde dosya sonu bir DİLİM HATASIDIR (arkasında leaf'ler
+        # yaşar). Tek struct'lı SK kök dosyasında ise kök dosyanın sonuna dek sürer.
+        if not dosya_sonu_serbest:
+            return None
+        son = len(kalan)
     return kalan[:son], kalan[son:]
+
+
+def gozlem_baglari(kok: str) -> list[tuple[str, str, str]]:
+    """(sarmalayıcı, ad, tip) — kökteki TÜM gözlem bağları."""
+    baglar = [("@EnvironmentObject", ad, tip) for ad, tip in ENV_BILDIRIM.findall(kok)]
+    for ad, acik, bas in GOZLEM_BILDIRIM.findall(kok):
+        baglar.append(("@ObservedObject/@StateObject", ad, acik or bas))
+    return baglar
 
 
 def kullanim_sinifla(bolge: str, ad: str) -> tuple[list[str], list[str]]:
@@ -219,66 +269,77 @@ def main() -> int:
             print(f"🔴 ÖLÇÜLEMEDİ: {y.name} yok — 'bakamadım' ile 'temiz' aynı değildir.")
             return 1
 
-    ham = KOK_VIEW.read_text(encoding="utf-8")
-    kod = satir_yorumlarini_sok(ham)
-
-    dilim = kok_bolge(kod)
-    if dilim is None:
-        print(f"🔴 VAKUM: `struct {KOK_STRUCT}: View` bölgesi dilimlenemedi "
-              "(sembol yeniden adlandırılmış ya da dosya yapısı değişmiş).")
-        print("   Bölge okunamadan verilen 'ihlal yok' hükmü YALANDIR.")
-        return 1
-    kok, dosya_seviyesi = dilim
-
-    kok_satir = kok.count("\n")
-    if kok_satir < ASGARI_KOK_SATIR:
-        print(f"🔴 VAKUM: kök bölge yalnız {kok_satir} satır (beklenen {ASGARI_KOK_SATIR}+) — "
-              "dilimleyici erken kesmiş, denetim boşluğa bakıyor.")
-        return 1
-
-    bildirimler = ENV_BILDIRIM.findall(kok)
-    if not bildirimler:
-        print("🔴 VAKUM: kökte TEK BİR `@EnvironmentObject` bile bulunamadı. "
-              "Sembol yeniden adlandırılmışsa bu nöbet sessizce yeşil yanardı; "
-              "boş liste üzerinde 'ihlal yok' demek yalandır (`all([])`).")
-        return 1
-
-    kok_adlar = {ad for ad, _ in bildirimler}
-
-    # 🔴 DİLİM KANITI: dosya-seviyesi modifier'ların nesneleri kökte GÖRÜNMEMELİ.
-    sizinti = sorted(kok_adlar & set(DILIM_KANITI))
-    if sizinti:
-        print(f"🔴 VAKUM: kök dilimi dosya-seviyesi sembolleri yuttu: {sizinti}. "
-              "Bunlar leaf modifier'lara ait; kök kümesinde görünüyorlarsa dilimleyici "
-              "tüm dosyayı okuyor ve bu nöbetin HER hükmü geçersizdir.")
-        return 1
-
     ihlaller: list[str] = []
     rapor: list[str] = []
+    olcum: list[str] = []
+    dosya_seviyesi = ""
+    kok_satir = 0
+    bildirim_sayisi = 0
 
-    # ══ A · GÖZLENEN AMA OKUNMAYAN BAĞ ═════════════════════════════════════
-    for ad, tip in bildirimler:
-        ozellik, metot = kullanim_sinifla(kok, ad)
-        rapor.append(f"{ad}: {tip} → {len(ozellik)} property, {len(metot)} metot")
-        if ozellik:
-            continue
-        ihlaller.append(
-            f"GÖZLENEN AMA OKUNMAYAN: `@EnvironmentObject var {ad}: {tip}` kökte "
-            f"{len(metot)} METOT çağrısıyla kullanılıyor, PROPERTY okuması SIFIR "
-            f"({', '.join(sorted(set(metot))[:4]) or '—'}). Bir metodu çağırmak için "
-            "gözlemci olmak gerekmez: bu bağ, sınıfın HER yayınında 1690 satırlık "
-            "kökü ve ~20 overlay host'unu geçersiz kılar, ekranda hiçbir şey "
-            "değiştirmez. Nesneye abonesiz eriş (bkz. bu dosyanın başlığı)."
-        )
+    for kok_ad, kok_yol, asgari, classic in KOKLER:
+        if not kok_yol.exists():
+            print(f"🔴 VAKUM: kök `{kok_ad}` dosyası yok ({kok_yol.relative_to(IOS_KOK)}) — "
+                  "bakılamayan kök TEMİZ sayılmaz.")
+            return 1
+        kod = satir_yorumlarini_sok(kok_yol.read_text(encoding="utf-8"))
+        dilim = kok_bolge(kod, kok_ad, dosya_sonu_serbest=not classic)
+        if dilim is None:
+            print(f"🔴 ÖLÇEMEDİM (VAKUM): `struct {kok_ad}: View` bölgesi dilimlenemedi "
+                  "(sembol yeniden adlandırılmış ya da dosya yapısı değişmiş).")
+            print("   Bölge okunamadan verilen 'ihlal yok' hükmü YALANDIR.")
+            return 1
+        kok, geri = dilim
+        satir, karakter = kok.count("\n"), len(kok.strip())
+        if satir < asgari:
+            print(f"🔴 ÖLÇEMEDİM (VAKUM): `{kok_ad}` kök bölgesi yalnız {satir} satır · "
+                  f"{karakter} karakter (beklenen {asgari}+ satır) — dilimleyici erken "
+                  "kesmiş ya da gövde boş, denetim boşluğa bakıyor.")
+            return 1
+        olcum.append(f"{kok_ad}: gövde {satir} satır · {karakter} karakter (eşik {asgari} satır)")
 
-    # ══ B · GERİ DÖNEMEZ TİPLER ════════════════════════════════════════════
-    for ad, tip in bildirimler:
-        if tip in KOKTE_YASAK:
+        baglar = gozlem_baglari(kok)
+        env = [b for b in baglar if b[0] == "@EnvironmentObject"]
+        if not baglar or (classic and not env):
+            print(f"🔴 ÖLÇEMEDİM (VAKUM): `{kok_ad}` kökünde TEK BİR "
+                  f"{'`@EnvironmentObject`' if classic else 'gözlem bağı'} bile bulunamadı. "
+                  "Sembol yeniden adlandırılmışsa bu nöbet sessizce yeşil yanardı; "
+                  "boş liste üzerinde 'ihlal yok' demek yalandır (`all([])`).")
+            return 1
+
+        if classic:
+            kok_satir, bildirim_sayisi, dosya_seviyesi = satir, len(env), geri
+            # 🔴 DİLİM KANITI: dosya-seviyesi modifier'ların nesneleri kökte GÖRÜNMEMELİ.
+            sizinti = sorted({ad for _, ad, _ in env} & set(DILIM_KANITI))
+            if sizinti:
+                print(f"🔴 VAKUM: kök dilimi dosya-seviyesi sembolleri yuttu: {sizinti}. "
+                      "Bunlar leaf modifier'lara ait; kök kümesinde görünüyorlarsa "
+                      "dilimleyici tüm dosyayı okuyor ve bu nöbetin HER hükmü geçersizdir.")
+                return 1
+
+        # ══ A · GÖZLENEN AMA OKUNMAYAN BAĞ ═════════════════════════════════
+        for sarmal, ad, tip in baglar:
+            ozellik, metot = kullanim_sinifla(kok, ad)
+            rapor.append(f"{kok_ad}.{ad}: {tip} → {len(ozellik)} property, {len(metot)} metot")
+            if ozellik:
+                continue
             ihlaller.append(
-                f"KÖKE GERİ DÖNDÜ: `{ad}: {tip}`. {KOKTE_YASAK[tip]} "
-                "Bu tip kökte GÖZLENEMEZ — bir property okuması eklemek de bunu "
-                "meşrulaştırmaz, çünkü maliyet okumadan değil YAYIN SIKLIĞINDAN gelir."
+                f"GÖZLENEN AMA OKUNMAYAN [{kok_ad}]: `{sarmal} var {ad}: {tip}` kökte "
+                f"{len(metot)} METOT çağrısıyla kullanılıyor, PROPERTY okuması SIFIR "
+                f"({', '.join(sorted(set(metot))[:4]) or '—'}). Bir metodu çağırmak için "
+                "gözlemci olmak gerekmez: bu bağ, sınıfın HER yayınında kökü ve "
+                "altındaki host'ları geçersiz kılar, ekranda hiçbir şey "
+                "değiştirmez. Nesneye abonesiz eriş (bkz. bu dosyanın başlığı)."
             )
+
+        # ══ B · GERİ DÖNEMEZ TİPLER ════════════════════════════════════════
+        for sarmal, ad, tip in baglar:
+            if tip in KOKTE_YASAK:
+                ihlaller.append(
+                    f"KÖKE GERİ DÖNDÜ [{kok_ad}]: `{sarmal} var {ad}: {tip}`. "
+                    f"{KOKTE_YASAK[tip]} Bu tip kökte GÖZLENEMEZ — bir property "
+                    "okuması eklemek de bunu meşrulaştırmaz, çünkü maliyet okumadan "
+                    "değil YAYIN SIKLIĞINDAN gelir."
+                )
 
     # ══ C · TAŞINDI KANITI (silerek düzeltme yasağı) ═══════════════════════
     #
@@ -316,11 +377,14 @@ def main() -> int:
         for i in ihlaller:
             print(f"   ✕ {i}")
         print()
-        print(f"   ⓘ kök bölge {kok_satir} satır · sınıflandırma: {'; '.join(rapor)}")
+        print(f"   ⓘ ölçüm: {' | '.join(olcum)}")
+        print(f"   ⓘ sınıflandırma: {'; '.join(rapor)}")
         return 1
 
-    print("✅ KÖK GÖZLEM TEMİZ — okunmayan bağ yok")
-    print(f"   · kök bölge {kok_satir} satır, {len(bildirimler)} @EnvironmentObject")
+    print(f"✅ KÖK GÖZLEM TEMİZ — {len(KOKLER)} kök, okunmayan bağ yok")
+    for o in olcum:
+        print(f"   · {o}")
+    print(f"   · Classic kökü {kok_satir} satır, {bildirim_sayisi} @EnvironmentObject")
     for s in rapor:
         print(f"   · {s}")
     print(f"   · kökten sökülen yayın yüzeyi: UserViewModel {yayin_sayisi(USER_VM)} + "

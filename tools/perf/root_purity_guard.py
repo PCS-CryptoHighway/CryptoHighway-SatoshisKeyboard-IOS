@@ -57,7 +57,8 @@ bir Swift parçasında sınanır ve İKİ YÖNÜ birden ölçülür:
   · KÖRLÜK   — yorumdaki çağrıyı kod sayarsa (sahte kırmızı) → nöbet düşer
   · AŞIRI SÖKME — gerçek çağrıyı ya da dize içeriğini yutarsa (sahte yeşil,
     çok daha tehlikelisi) → nöbet düşer
-Ayrıca sökülmüş kök gövde 2000 karakterden kısaysa tarama boşa koşmuştur.
+Ayrıca sökülmüş kök gövde kökün eşiğinden kısaysa tarama boşa koşmuştur
+(eşikler `KOKLER` tablosunda, kök başına).
 
 ⚠ İKİZ DEĞİL: `tools/numbers/kok_gozlem_guard.py` (PK-teknik-02) AYNI dosyayı
 okur ama BAŞKA bir gerçeği ölçer — kökteki her `@EnvironmentObject`un en az
@@ -65,16 +66,45 @@ bir property OKUMASI olup olmadığını. O nöbet, "kökte en fazla N abonelik
 olsun" biçiminde HAM SAYI kapısının yanıltıcı olduğunu gerekçesinde açıkça
 yazar. Bu nöbet bu yüzden abonelik SAYMAZ; yalnız donma DESENİNİ yasaklar.
 
+═══ ÜÇ KÖK, TEK KURAL (bulgu #54, 2026-09-22) ═══════════════════════════════
+Bu nöbet doğduğunda uygulamanın TEK kökü vardı: `MainTabView`. M1-B2 ile iki
+kök daha doğdu — `SKKabukKapisi` (hangi kabuğun kurulacağına karar veren
+kapı, TabView'ın ÜSTÜNDE) ve `SKKokKabuk` (SK'nin beş dünyalı TabView'ı).
+Nöbet tek yola bakmaya devam etseydi SK kökü yasak desenin `Anchor<` yarısına
+ve kök-düzeyi hükme hiç girmezdi (depo ratchet'i yalnız iki jetonu tarar):
+yeni kökte donma deseni doğsa nöbet YEŞİL kalırdı. Artık `KOKLER` listesindeki
+HER kök aynı yasağı taşır ve her kökün sökülmüş GÖVDE boyu basılır.
+  · kök dosyası yoksa                     → 🔴 VAKUM
+  · `struct <Kök>: View {` bulunamazsa     → 🔴 ÖLÇEMEDİM
+  · gövde kökün kendi eşiğinden kısaysa    → 🔴 ÖLÇEMEDİM
+Eşikler bugünkü boyun yaklaşık yarısıdır: "küçüldü" değil "sökücü/dilim
+boşa koştu" demek içindir. Güvenli ikame (`CoachmarkAnchorKey` köprüsü)
+yalnız `MainTabView`da istenir: SK kökünde coachmark host'u BUGÜN YOK ve bu
+`SKKokKabuk.swift` başlığında "BEDELİ YAZILI" diye kayıtlı (M1-E kararı).
+
 Çıkış kodu: ihlal ya da ölçememe varsa 1.
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
 IOS_KOK = Path(__file__).resolve().parents[2]
-KOK_VIEW = IOS_KOK / "CryptoHighway" / "View" / "MainTabView.swift"
 SWIFT_KOK = IOS_KOK / "CryptoHighway"
+
+# ── KÖK LİSTESİ (bulgu #54) ──────────────────────────────────────────────
+# (struct adı, dosya, sökülmüş struct gövdesi için asgari karakter, ikame şart mı)
+# Ölçüm günü (2026-09-22) sökülmüş gövde: MainTabView 50.7k · SKKokKabuk 5.3k ·
+# SKKabukKapisi 0.6k karakter. MainTabView eşiği nöbetin doğuş eşiği (2000);
+# SK eşikleri bugünkü boyun ~%40-50'si. Eşik bir KALİTE çıtası değil, "dilim
+# boşa koştu" alarmıdır.
+KOKLER = (
+    ("MainTabView", SWIFT_KOK / "View" / "MainTabView.swift", 2000, True),
+    ("SKKokKabuk", SWIFT_KOK / "SK" / "Kabuk" / "SKKokKabuk.swift", 2000, False),
+    ("SKKabukKapisi", SWIFT_KOK / "SK" / "Kabuk" / "SKKabukKapisi.swift", 300, False),
+)
+KOK_YOLLARI = {yol for _, yol, _, _ in KOKLER}
 
 # 2026-07-15 cihaz donmasının İKİ yarısı. Biri bile kökte yeter.
 YASAK = (
@@ -99,8 +129,27 @@ YASAK = (
 # Yasağın güvenli ikamesi. Bu gitmişse yasak "silinerek" sağlanmış demektir.
 IKAME = ".onPreferenceChange(CoachmarkAnchorKey.self)"
 
-# Sökülmüş kök gövde bunun altına düşerse tarama boşa koşmuştur.
-ASGARI_GOVDE = 2000
+# Sökülmüş kök DOSYA bunun altına düşerse tarama boşa koşmuştur (her kökte).
+ASGARI_DOSYA = 300
+
+# Dosya seviyesinde (sütun 0) yeni bir bildirimin başlangıcı.
+UST_DUZEY = re.compile(
+    r"^(?:@\w+[^\n]*\n)?(?:public\s+|internal\s+|private\s+|fileprivate\s+)?"
+    r"(?:final\s+)?(?:struct|class|enum|extension|protocol|actor)\s",
+    re.MULTILINE,
+)
+
+
+def kok_govdesi(kod: str, ad: str) -> str | None:
+    """`struct <ad>: View {` satırından dosya seviyesindeki bir sonraki
+    bildirime (yoksa dosya sonuna) kadar olan bölge. Bulunamazsa None.
+    Süslü parantez sayılmaz: dize içindeki `{` sayacı sessizce kaydırır."""
+    bas = re.search(rf"^struct\s+{re.escape(ad)}\s*:\s*View\s*\{{", kod, re.MULTILINE)
+    if not bas:
+        return None
+    kalan = kod[bas.end():]
+    son = UST_DUZEY.search(kalan)
+    return kalan[: son.start()] if son else kalan
 
 
 def kodu_ayikla(src: str) -> str:
@@ -215,47 +264,60 @@ def main() -> int:
         print(f"🔴 NÖBET SAĞIR: {hata}")
         return 1
 
-    if not KOK_VIEW.exists():
-        print(f"🔴 ÖLÇÜLEMEDİ: {KOK_VIEW} yok — kök view taşınmış ya da yol yanlış.")
-        return 1
-
-    ham = KOK_VIEW.read_text(encoding="utf-8", errors="replace")
-    kod = kodu_ayikla(ham)
-    if len(kod.strip()) < ASGARI_GOVDE:
-        print(
-            f"🔴 VAKUM: sökülmüş kök gövde {len(kod.strip())} karakter "
-            f"(< {ASGARI_GOVDE}) — sökücü gövdeyi yutmuş olabilir. "
-            "'İhlal yok' burada iyi haber DEĞİLDİR."
-        )
-        return 1
-
     ihlaller: list[str] = []
+    olcum: list[str] = []
     yutulan = 0
 
-    # ── 1. KÖK: yasak desen sıfır olmak ZORUNDA
-    for jeton, cozum in YASAK:
-        yutulan += ham.count(jeton) - kod.count(jeton)
-        for sn in ihlal_satirlari(kod, jeton):
-            ihlaller.append(
-                f"MainTabView.swift:{sn} — kökte `{jeton}` ÇAĞRISI var. "
-                f"2026-07-15 cihaz donması (build 71-78) tam bu desenden doğdu; "
-                f"simülatör tolere eder, cihaz SONSUZA DEK donar. {cozum}"
-            )
+    # ── 1. HER KÖK: dosya var mı, gövde ölçülebildi mi, yasak desen sıfır mı
+    for ad, yol, asgari, ikame_sart in KOKLER:
+        if not yol.exists():
+            print(f"🔴 VAKUM: kök `{ad}` dosyası yok ({yol.relative_to(IOS_KOK)}) — "
+                  "kök taşınmış ya da yol yanlış. Bakılamayan kök TEMİZ sayılmaz.")
+            return 1
+        ham = yol.read_text(encoding="utf-8", errors="replace")
+        kod = kodu_ayikla(ham)
+        if len(kod.strip()) < ASGARI_DOSYA:
+            print(f"🔴 ÖLÇEMEDİM: `{ad}` sökülmüş dosya {len(kod.strip())} karakter "
+                  f"(< {ASGARI_DOSYA}) — sökücü dosyayı yutmuş olabilir.")
+            return 1
+        govde = kok_govdesi(kod, ad)
+        if govde is None:
+            print(f"🔴 ÖLÇEMEDİM: `struct {ad}: View {{` {yol.name} içinde bulunamadı — "
+                  "kök yeniden adlandırılmış ya da regex eşleşmedi. 'İhlal yok' burada "
+                  "iyi haber DEĞİLDİR.")
+            return 1
+        g_kar, g_sat = len(govde.strip()), govde.count("\n")
+        if g_kar < asgari:
+            print(f"🔴 ÖLÇEMEDİM: `{ad}` sökülmüş gövde {g_kar} karakter / {g_sat} satır "
+                  f"(< {asgari}) — gövde beklenmedik biçimde küçük ya da boş; dilim "
+                  "boşa koşmuş olabilir.")
+            return 1
+        olcum.append(f"{ad}: gövde {g_sat} satır · {g_kar} karakter "
+                     f"(eşik {asgari}) · dosya {len(kod.strip())} karakter")
 
-    # ── 2. DÖNÜŞTÜR-SİLME: güvenli ikame hâlâ ayakta mı
-    if IKAME not in kod:
-        ihlaller.append(
-            f"Güvenli ikame `{IKAME}` kökte YOK — yasak, deseni kaldırarak değil "
-            "coachmark tesisatını SÖKEREK sağlanmış olabilir. O zaman bu nöbet "
-            "yeşil yanar ve tutorial turu hiç açılmaz."
-        )
+        for jeton, cozum in YASAK:
+            yutulan += ham.count(jeton) - kod.count(jeton)
+            for sn in ihlal_satirlari(kod, jeton):
+                ihlaller.append(
+                    f"{yol.name}:{sn} — kök `{ad}` dosyasında `{jeton}` ÇAĞRISI var. "
+                    f"2026-07-15 cihaz donması (build 71-78) tam bu desenden doğdu; "
+                    f"simülatör tolere eder, cihaz SONSUZA DEK donar. {cozum}"
+                )
+
+        # ── 2. DÖNÜŞTÜR-SİLME: güvenli ikame hâlâ ayakta mı (Classic kökü)
+        if ikame_sart and IKAME not in kod:
+            ihlaller.append(
+                f"Güvenli ikame `{IKAME}` `{ad}` kökünde YOK — yasak, deseni "
+                "kaldırarak değil coachmark tesisatını SÖKEREK sağlanmış olabilir. "
+                "O zaman bu nöbet yeşil yanar ve tutorial turu hiç açılmaz."
+            )
 
     # ── 3. DEPO GENELİ RATCHET: bugün gerçek çağrı SIFIR — sıfır kalsın.
     #    Ucuz eleme: yalnız jetonu HAM olarak taşıyan dosya sökülür (bugün 3).
     disarida: list[str] = []
     taranan = 0
     for p in sorted(SWIFT_KOK.rglob("*.swift")):
-        if p == KOK_VIEW:
+        if p in KOK_YOLLARI:
             continue
         taranan += 1
         s = p.read_text(encoding="utf-8", errors="replace")
@@ -290,13 +352,15 @@ def main() -> int:
             print(f"   ✕ {i}")
         return 1
 
-    print("✅ KÖK SAFLIĞI TEMİZ")
+    print(f"✅ KÖK SAFLIĞI TEMİZ — {len(KOKLER)} kök")
+    for o in olcum:
+        print(f"   · {o}")
     print(
-        "   · MainTabView.swift'te `overlayPreferenceValue` · `anchorPreference` "
+        f"   · {len(KOKLER)} kökte `overlayPreferenceValue` · `anchorPreference` "
         "· `Anchor<` ÇAĞRISI: 0"
     )
     print(f"   · sökücü {yutulan} yorum-isabetini yuttu (ham sayı yanıltırdı)")
-    print(f"   · güvenli ikame ayakta: `{IKAME}`")
+    print(f"   · güvenli ikame ayakta (MainTabView): `{IKAME}`")
     print(f"   · depo geneli ({taranan} swift) gerçek çağrı: 0 — ratchet korunuyor")
     print(
         "   ⚠ KAPSAM: donma DESENİ. Kökteki abonelik/okuma dengesi ayrı nöbetin "
