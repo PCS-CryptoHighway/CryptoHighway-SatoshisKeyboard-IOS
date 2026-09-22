@@ -128,6 +128,39 @@ koşucu onu nöbet sanıp paralel suite sokardı (kendi kaydı: TestFlight 347).
 
 ---
 
+### B5.4 · ÜÇÜNCÜ KARE ÜRETİLEMEDİ — VE SEBEBİ ÖLÇÜLDÜ
+
+Reader üç kare istedi; bu Mac **ikisini** üretti (`karne/b5/`, yan yana
+sayfa `karne/b5/karsilastirma.html`). Üçüncüsü — App Store 1.3'ün Activity'si
+— üretilemedi ve bu bir geçiştirme değil, iki ölçümün sonucu:
+
+1. **App Store karelerinde Activity YOK.** `AppStoreSubmission/screenshots-6.9/`
+   altı kare taşıyor (LFA · Terminal · P1X · Forge · Board · Founder) ve
+   o karelerde alt navigatör **`LFA | Terminal | Pro`** — Activity ortaya
+   2026-09-15'te geldi (Signal merge kararı), kareler 2026-08-12'de çekildi.
+2. **1.3'ün ikilisi burada koşturulamaz.** Kare kapıları (`-kabukProbe`,
+   `-sk_yol`) 1.3'ün kaynağında YOK ve oturum yolu bu Mac'te kapalı
+   (`sim-probe.sh` token yolu, B2 notu).
+
+⇒ **Yerine ölçüm kondu ve o ölçüm üçüncü kareden daha güçlü:** Activity'nin
+21 dosyalık yüzeyi, 1.3'ün canlı hattından (`eski/inis/gorsel-1`) **9 satır**
+farklı ve dokuzu da B1'in renk ADLANDIRMASI (`Color(hex: "0C0800")` →
+`Color.doktrinBushidoUst`) — değerler birebir. Yani **2 numaralı kare 1.3'ün
+ekranıdır**, ve B5.2'den sonra da öyle kaldığı piksel sayımıyla gösterildi.
+
+⏸ **READER'A:** telefonundaki 1.3'ten bir Activity karesi — sayfadaki boş
+üçüncü kutu onu bekliyor.
+
+### ⚠ KARNEDE GÖRÜLEN, HENÜZ DÜZELTİLMEYEN
+
+Default ve Simple temalarında **üst streak şeridinin** zemini açık, metni
+soluk kalıyor (Pro'da koyu zemin üstünde duruyordu). Şerit `HeaderView`in
+içinde ve kendi zeminini rolden değil sabitten alıyor olabilir — **ölçülmedi**,
+bu yüzden "sebebi şu" denmiyor. M1-E'nin 64 ekran taramasına ait, ama karede
+göründüğü için adı buraya yazıldı ki kaybolmasın.
+
+---
+
 ## 2026-09-22 · M1-B4 · CLASSIC KABUK ANAHTARI — ÜÇ YERDE, CANLI
 
 Anahtar üç yerde duruyor ve **kök canlı yeniden kuruluyor**: Ayarlar › Mode ·
