@@ -32,6 +32,72 @@ taşır; `SKKabuk` yalnız dünya köklerine takılır (B2 tasarım notu §3.3).
 
 ---
 
+### B5.2 · SİTE RENKLERİ — 89 ÇAĞRI, VE CLASSIC BAYTI BAYTINA DURUYOR
+
+Activity yüzeyi ÖLÇÜLDÜ: **21 dosya** (ActivityView + doğrudan çağırdığı 20
+kart/bölüm). O yüzeyde tema rolü taşıdığı hâlde temaya SAĞIR **198 renk
+çağrısı** vardı. Ölçü elle sayılmadı: her adın kaynağı `Color.swift`ten
+türetildi (`TemaYonetici` okuyorsa temalı, okumuyorsa kör).
+
+⚠ **`brandCyan` KÖR SANILIYORDU, DEĞİLDİ.** 57 çağrısı vardı ve hepsi zaten
+`TemaYonetici.palet.vurgu`yu okuyor (aynısı `brandAmber` · `brandMuted` ·
+`brandRed` için). Ölçmeden süpürseydim 57 satırı boşuna değiştirirdim.
+
+| süpürülen | çağrı | Pro'daki karşılığı |
+|---|---|---|
+| `colorTextDark` → `Color.rdlMetin` | 67 | `.colorTextDark` (FFFFFF) — **aynı** |
+| `colorTextMutedDark2` → `Color.rdlSolukIkincil` | 28 *(yeni rol)* | `.colorTextMutedDark2` (8E8E8E) — **aynı** |
+| `colorBackgroundDark` → `Color.rdlZemin` | 2 | `.colorBackgroundDark` (121212) — **aynı** |
+| `colorSurfaceDark` → `Color.rdlGirdi` | 1 | `.colorSurfaceDark` (2E2E2E) — **aynı** |
+| `textBright` → `Color.rdlMetinYumusak` | 1 *(yeni rol)* | `textBright` (E5E7EB) — **aynı** |
+| **toplam** | **89** | 198 → **109** kör kaldı |
+
+**İki yeni rol doğdu ve ikisi de gerekliydi:** `colorTextMutedDark2` (8E8E8E)
+Pro paletinin `soluk`una (94A3B8) EŞİT DEĞİL; `textBright` (E5E7EB) de
+`metin`e (FFFFFF) eşit değil. Doğrudan bağlamak Classic'in bugünkü rengini
+kaydırırdı — §0.3 Classic kararı *"bugünkü renkler"* diyor, B1'in kuralı da
+*"yaklaşık eşleme yapılmaz"*. Beş mevcut rolün deseni uygulandı: Pro dalı
+bugünkü kaynağı okur, öteki sekiz tema paletten. **Yeni palet alanı açılmadı.**
+
+#### İDDİA PİKSELLE ÖLÇÜLDÜ (ve ham diff hüküm VEREMEDİ)
+
+Ham piksel-diff Classic için **%5,99** dedi — ama aynı build'in iki koşusu
+arasındaki TABAN gürültüsü **%0,29** ölçüldü ve zemin canlı
+(`FocusChamberEnvironment` nefes alıyor), yani bu sayı hüküm veremez.
+İmza renklerinin piksel sayımı verdi:
+
+| kare | FFFFFF (Pro metin) | 8E8E8E (Pro soluk²) |
+|---|---|---|
+| Classic · ÖNCE | 2589 | 59 |
+| Classic · SONRA | **2589** | **59** |
+| SK · Default · ÖNCE | 2589 | 59 |
+| SK · Default · SONRA | **2107** | **0** |
+
+⇒ Classic'te **tek piksel bile** yer değiştirmedi; SK'nin Default temasında
+soluk metnin tamamı ve beyazın 482 örneği **paletten** okumaya geçti. Aynı
+kod, iki görünüm — tam olarak istenen.
+
+#### BİR NÖBET KIRMIZI YANDI VE HAKLIYDI
+
+`uyum_okunurlugu_guard` U0 vakuma düştü: dip uyarının opaklık çapası
+`\.colorTextDark\.opacity\(…\)` desenini arıyordu ve ben o satırı
+`Color.rdlMetin.opacity(…)` yapmıştım. **Nöbet doğru bir değişimde çapasının
+koptuğunu söyledi** — sessizce yeşil kalmadı. Çapa iki biçimi de tanıyacak
+şekilde genişletildi; taban (0,46) DEĞİŞMEDİ.
+
+#### DIŞARIDA BIRAKILAN 109 ÇAĞRI — SINIFI VE SEBEBİ YAZILI
+
+| kalan | çağrı | niye durdu |
+|---|---|---|
+| `brandGold` | 43 | altın bir PARA BİRİMİ kimliği (IAP gold); tema değişince kaybolmamalı — `Color.swift`in kendi "bilerek sabit" kuralı |
+| `deepNavy` · `bgDeepEnd` · `zeminBosluk(Orta)` | 21 | **derinlik/vignette renginin palet karşılığı YOK.** `rdlZemin`e bağlamak vignette'i bazı temalarda görünmez kılardı; paletlere yeni `derinlik` alanı açmak dokuz yeni DEĞER uydurmak olurdu ⇒ **Reader'a hüküm** (aşağıda) |
+| `tier*` · `combo*` · `doktrin*`/`oda*` · `ensoKagit` · `dropBasicGriHex` | ~20 | eşya kademesi · LFA combo kademesi · kimlik aksanları — `Color.swift`in "tema değil KİMLİK" listesi |
+| `colorTabBar` | 5 | 031822 = Default paletinin ZEMİNİ; Pro'da farklı. Rolü belirsiz (çubuk mu kart mı) ⇒ M1-E |
+| `LFACorePalette.textBright` | 5 | **ikinci-derece token tablosu** — B1'in `DoctrineAtmosphere`/`ItemTier` için verdiği kararın aynısı: tablo tek yerden değişir, çağrı yerinden değil |
+| `brandBlue` · `colorPrimary1/2` · `colorError` · `colorBlack` | ~15 | adı var, rolü yok; M1-E'nin 64 ekran taramasına ait |
+
+---
+
 ## 2026-09-22 · M1-B4 · CLASSIC KABUK ANAHTARI — ÜÇ YERDE, CANLI
 
 Anahtar üç yerde duruyor ve **kök canlı yeniden kuruluyor**: Ayarlar › Mode ·

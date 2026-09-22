@@ -80,14 +80,14 @@ struct DailyChallengeActivityCard: View {
                 // tools/numbers/daily_metin_durustlugu_guard.py
                 Text(vm.challenge?.modifier.title ?? AppLocale.t("daily.card.title"))
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
                 Text(vm.challenge?.modifier.description
                      ?? AppLocale.t("daily.card.body"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.65))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.65))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -161,11 +161,11 @@ struct DailyChallengeActivityCard: View {
         let metin = carpan == carpan.rounded() ? String(Int(carpan)) : String(format: "%g", carpan)
         let bonusMu = carpan > 1.0
         return Text(String(format: AppLocale.t("daily.ch.rewardScale"), metin))
-            .foregroundStyle(bonusMu ? gold : Color.colorTextDark.opacity(0.65))
+            .foregroundStyle(bonusMu ? gold : Color.rdlMetin.opacity(0.65))
             .rdlYazi(.bolum)
             .padding(.horizontal, normalizeWidth(8))
             .padding(.vertical, normalizeHeight(4))
-            .brandChipBackground(accent: bonusMu ? gold : Color.colorTextDark.opacity(0.35))
+            .brandChipBackground(accent: bonusMu ? gold : Color.rdlMetin.opacity(0.35))
     }
 
     // MARK: - Countdown pill
@@ -191,11 +191,11 @@ struct DailyChallengeActivityCard: View {
                 // durumu söyle. (Bu bir efor sayacı değil, yükleme hâlidir.)
                 Text(vm.resetCountdown ?? "SYNCING")
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .contentTransition(.numericText())
             }
             Text("UTC")
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 .rdlYazi(.satir)
         }
         .padding(.horizontal, normalizeWidth(8))

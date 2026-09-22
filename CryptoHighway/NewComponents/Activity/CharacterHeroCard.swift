@@ -214,7 +214,7 @@ struct CharacterHeroCard: View {
                     .font(.inter(normalize(32), weight: .black))
                     // 5/5'te unvan brandGold'a KONFER olur (frame zaten gilded) —
                     // "dünyanın adını bildiği an"; aksi halde nötr + accent glow.
-                    .foregroundStyle(isEarned ? Color.brandGold : Color.colorTextDark)
+                    .foregroundStyle(isEarned ? Color.brandGold : Color.rdlMetin)
                     .shadow(color: (isEarned ? Color.brandGold : accent).opacity(0.5), radius: normalize(14))
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
@@ -246,7 +246,7 @@ struct CharacterHeroCard: View {
             // @username
             Text(username.isEmpty ? " " : "@\(username)")
                 .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .foregroundStyle(Color.rdlMetin.opacity(0.6))
                 .tracking(1)
                 .opacity(titleIn ? 1 : 0)
 
@@ -315,7 +315,7 @@ struct CharacterHeroCard: View {
                 Text(line)
                     .font(.inter(normalize(11), weight: .medium))
                     .italic()
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(20))
                     .opacity(loadoutIn ? 1 : 0)
@@ -324,7 +324,7 @@ struct CharacterHeroCard: View {
                 // taşıyıcı cümle anahtarlandı (F3.1 [K]/[Ç] yasası).
                 Text(AppLocale.t("identity.loadout.cta.earn"))
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(24))
                     .opacity(loadoutIn ? 1 : 0)
@@ -449,7 +449,7 @@ struct CharacterHeroCard: View {
                     // ZERO LAW — koleksiyon hiç başlamadıysa "0/5" değil kelime.
                     Text(ownedCount > 0 ? "\(ownedCount)/5" : ZeroLaw.notYet)
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                        .foregroundStyle(ownedCount == 5 ? Color.brandGold : .colorTextMutedDark2)
+                        .foregroundStyle(ownedCount == 5 ? Color.brandGold : Color.rdlSolukIkincil)
                         .accessibilityLabel(ownedCount > 0
                             ? "\(ownedCount) of 5 relics owned"
                             : "No relics yet, not started")
@@ -470,7 +470,7 @@ struct CharacterHeroCard: View {
                 // Yakınken investiture'a çeken anticipation; aksi halde discovery.
                 Text(loadoutFooter.text)
                     .font(.system(size: normalize(7), weight: loadoutFooter.isBridge ? .black : .bold, design: .monospaced))
-                    .foregroundStyle(loadoutFooter.isBridge ? accent.opacity(0.85) : .colorTextMutedDark2.opacity(0.7))
+                    .foregroundStyle(loadoutFooter.isBridge ? accent.opacity(0.85) : Color.rdlSolukIkincil.opacity(0.7))
                     .tracking(1.5)
                     .opacity(loadoutIn ? 1 : 0)
             }
@@ -483,10 +483,10 @@ struct CharacterHeroCard: View {
     private func slotView(_ slot: (code: String, imageUrl: String?, owned: Bool)) -> some View {
         ZStack {
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(slot.owned ? accent.opacity(0.12) : Color.colorSurfaceDark.opacity(0.42))
+                .fill(slot.owned ? accent.opacity(0.12) : Color.rdlGirdi.opacity(0.42))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .strokeBorder(slot.owned ? accent.opacity(0.6) : Color.colorTextMutedDark2.opacity(0.2), lineWidth: 1)
+                        .strokeBorder(slot.owned ? accent.opacity(0.6) : Color.rdlSolukIkincil.opacity(0.2), lineWidth: 1)
                 )
                 .frame(width: normalize(48), height: normalize(48))
                 .shadow(color: slot.owned ? accent.glowShadow() : .clear, radius: normalize(5))
@@ -496,7 +496,7 @@ struct CharacterHeroCard: View {
             } else {
                 Image(systemName: "lock.fill")
                     .font(.system(size: normalize(12), weight: .bold))
-                    .foregroundStyle(.colorTextMutedDark2.opacity(0.4))
+                    .foregroundStyle(Color.rdlSolukIkincil.opacity(0.4))
             }
         }
     }
@@ -508,13 +508,13 @@ struct CharacterHeroCard: View {
                 .foregroundStyle(accent)
             Text(value)
                 .font(.system(size: normalize(16), weight: .black, design: .monospaced))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .contentTransition(.numericText())
                 // GEREK-0084 — tam bakiye sığmazsa küçülür, kısalmaz.
                 .lineLimit(1)
                 .minimumScaleFactor(0.55)
             Text(unit)
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
                 .rdlYazi(.satir)
         }
     }
@@ -661,11 +661,11 @@ private struct DeedsMonument: View {
             // Taşa oyulmuş değer — alt-ofset gölge + üst katman (VIP engravedText DNA).
             ZStack {
                 Text(deed.value).foregroundStyle(Color.black.opacity(0.5)).offset(y: 1)
-                Text(deed.value).foregroundStyle(.colorTextDark.opacity(0.92))
+                Text(deed.value).foregroundStyle(Color.rdlMetin.opacity(0.92))
             }
             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
             Text(deed.label)
-                .foregroundStyle(.colorTextMutedDark2.opacity(0.85))
+                .foregroundStyle(Color.rdlSolukIkincil.opacity(0.85))
                 .rdlYazi(.satir)
             // FIRST MARKS izi — bu nişanın rekoru son 72 saatte kutlandıysa
             // "▲ NEW" mühürü (statik, animasyonsuz; kırılma ANI zaten tek-atış

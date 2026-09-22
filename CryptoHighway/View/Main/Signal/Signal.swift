@@ -281,12 +281,12 @@ extension Signal {
             } else if !signalVM.isPositionsLoading {
                 Text(LocalizedStringKey("signal.empty.title"))
                     .font(.inter(normalize(20), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(16))
 
                 Text(LocalizedStringKey("signal.empty.reason"))
                     .font(.inter(normalize(14), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .padding(.top, normalizeHeight(16))
                     .padding(.bottom, normalizeHeight(16))
             }
@@ -296,17 +296,17 @@ extension Signal {
             VStack(spacing: 0) {
                 Text(signalVM.signalData?.currentMarket ?? "Current Market")
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(8))
 
                 Text(signalVM.signalData?.marketTrend ?? "No Trend")
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .padding(.top, normalizeHeight(20))
 
                 Rectangle()
                     .frame(height: 1)
-                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.1))
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.vertical, normalizeHeight(12))
 

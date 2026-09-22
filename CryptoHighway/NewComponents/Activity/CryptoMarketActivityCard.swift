@@ -63,13 +63,13 @@ struct CryptoMarketActivityCard: View {
 
                 Text(AppLocale.t("activity.market.subtitle"))
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
                 Text("Simulated leverage. Virtual coins.\nNo real money, no real exchanges.")
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.65))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.65))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -99,7 +99,7 @@ struct CryptoMarketActivityCard: View {
                 .foregroundStyle(amber.opacity(0.7))
             Text(AppLocale.t("activity.market.simNote"))
                 .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                 .tracking(0.5)
             Spacer(minLength: 0)
         }
@@ -173,12 +173,12 @@ struct CryptoMarketActivityCard: View {
                  : ZeroLaw.notYet)
                 .font(.system(size: normalize(positionsVM.openPositions.count > 0 ? 13 : 10),
                               weight: .black, design: .monospaced))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(Color.rdlMetin)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .contentTransition(.numericText())
             Text("OPEN")
-                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .foregroundStyle(Color.rdlMetin.opacity(0.5))
                 .rdlYazi(.satir)
         }
         .padding(.horizontal, normalizeWidth(8))

@@ -546,6 +546,34 @@ extension Color {
     static var rdlMenekse: Color { brandPurple }
     /// Vurgu zemininin ÜSTÜNDEKİ mürekkep (= `inkOnAccent`).
     static var rdlVurguUstu: Color { inkOnAccent }
+
+    // ── M1-B5 · İKİ ROL DAHA, VE İKİSİNİN DE SEBEBİ BİR ÖLÇÜM ────────────
+    //
+    // Activity yüzeyi ölçüldüğünde (22 dosya) iki renk, TEMA ROLÜ TAŞIDIĞI
+    // HÂLDE temaya sağır çıktı: `colorTextMutedDark2` (25 çağrı) ve
+    // `textBright` (6). İkisi de "metin" ailesinden — biri soluğun ikinci
+    // kademesi, öteki beyazın bir tık altı.
+    //
+    // ⚠ DOĞRUDAN `rdlSoluk`/`rdlMetin`E BAĞLANAMAZLARDI, ÇÜNKÜ DEĞER TUTMUYOR:
+    //   `colorTextMutedDark2` = 8E8E8E · Pro paletinin `soluk`u = 94A3B8.
+    //   `textBright` = E5E7EB · Pro paletinin `metin`i = FFFFFF.
+    //   Bağlamak Classic'in bugünkü görünümünü kaydırırdı ve §0.3 Classic
+    //   kararı *"bugünkü renkler"* diyor. B1'in kuralı da aynı yerde duruyor:
+    //   **yaklaşık eşleme yapılmaz.**
+    //
+    // ⇒ Yukarıdaki beş rolün deseni uygulandı: Pro dalı BUGÜNKÜ kaynağı okur
+    //   (değer baytı baytına korunur), öteki sekiz tema paletten okur. Yeni
+    //   palet alanı doğmadı — mevcut `soluk`/`metin` alanları okunuyor.
+    /// Soluğun ikinci kademesi (alt satır, ikincil etiket). Pro'da 8E8E8E.
+    static var rdlSolukIkincil: Color {
+        TemaYonetici.ortak.tema == .pro ? .colorTextMutedDark2
+                                        : Color(hex: TemaYonetici.palet.soluk)
+    }
+    /// Metnin yumuşak kademesi (gövde, uzun satır). Pro'da E5E7EB.
+    static var rdlMetinYumusak: Color {
+        TemaYonetici.ortak.tema == .pro ? textBright
+                                        : Color(hex: TemaYonetici.palet.metin)
+    }
 }
 
 

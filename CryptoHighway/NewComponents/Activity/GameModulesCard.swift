@@ -42,7 +42,7 @@ struct GameModulesCard: View {
 
                         Text(AppLocale.t("activity.gameModules.sub"))
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark2)
+                            .foregroundStyle(Color.rdlSolukIkincil)
                             .lineLimit(1)
                     }
 

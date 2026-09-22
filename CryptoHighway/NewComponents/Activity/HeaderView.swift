@@ -96,7 +96,7 @@ struct HeaderView: View {
             }
         }
         .font(.system(size: 10, weight: .medium, design: .monospaced))
-        .foregroundStyle(.colorTextDark.opacity(0.65))
+        .foregroundStyle(Color.rdlMetin.opacity(0.65))
         .tracking(0.5)
         .lineLimit(1)
         // Son çare küçültme YALNIZ en dar basamakta (başlık tek başına).
@@ -235,7 +235,7 @@ struct HeaderView: View {
                 // birebir; icat yok). Pulse yokken de "buraya basılır" okunur.
                 Image(systemName: "chevron.right")
                     .font(.system(size: normalize(10), weight: .bold))
-                    .foregroundStyle(.colorTextDark.opacity(0.3))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.3))
             }
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.vertical, normalizeHeight(6))
@@ -270,7 +270,7 @@ struct HeaderView: View {
         .overlay(alignment: .trailing) {
             Image(systemName: "chevron.right")
                 .font(.system(size: normalize(10), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.3))
+                .foregroundStyle(Color.rdlMetin.opacity(0.3))
                 .padding(.trailing, normalizeWidth(8))
                 .allowsHitTesting(false)
         }
@@ -419,7 +419,7 @@ struct HeaderView: View {
             }
 
             // 6. History
-            CircularBlurButton(icon: "ClockClockwise", isTemplate: true, color: .colorTextMutedDark2) {
+            CircularBlurButton(icon: "ClockClockwise", isTemplate: true, color: Color.rdlSolukIkincil) {
                 hapticFeedback()
                 router.pushHistoryView()
             }
@@ -468,7 +468,7 @@ struct HeaderView: View {
 
     private var headerDivider: some View {
         Rectangle()
-            .fill(.colorTextMutedDark2.opacity(0.3))
+            .fill(Color.rdlSolukIkincil.opacity(0.3))
             .frame(width: 1, height: normalizeHeight(22))
     }
 }
@@ -629,7 +629,7 @@ struct HeaderP1XCoin: View {
         HeaderCoin(
             label: "P1X",
             value: userVM.wallet.map { TrueScale.exactAmount($0.p1xBalance) } ?? "-",
-            valueColor: .colorTextDark
+            valueColor: Color.rdlMetin
         )
         // Hücre 24×40pt'lik dar bir VStack; şeffaf boşluk da tıklanabilir
         // olmalı, yoksa "bastım açılmadı" yaşanır (rakamın kendisine isabet
@@ -675,7 +675,7 @@ struct HeaderOnlineCount: View {
             if showsCounts {
                 Text(formatOnlineCount(realTimeVM.onlineCount))
                     .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .contentTransition(.numericText())
             }
         }
@@ -707,7 +707,7 @@ struct HeaderUPNL: View {
     private var pnlColor: Color {
         if realTimeVM.unrealizedPnl < 0 { return Color.brandRed }
         if realTimeVM.unrealizedPnl > 0 { return .colorPrimary1 }
-        return .colorTextMutedDark2
+        return Color.rdlSolukIkincil
     }
 
     var body: some View {
@@ -730,13 +730,13 @@ struct HeaderUPNL: View {
 struct HeaderCoin: View {
     let label: String
     let value: String
-    var valueColor: Color = .colorTextDark
+    var valueColor: Color = Color.rdlMetin
 
     var body: some View {
         VStack(spacing: 0) {
             Text(label)
                 .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(Color.rdlSolukIkincil)
             Text(value)
                 .font(.inter(normalize(10), weight: .medium))
                 // 🔴 FACT-BALANCE SIĞDIRMASI (2026-08-21). Bakiye artık TAM

@@ -25,7 +25,7 @@ struct LFABadgeSection: View {
                 }
             } else if lfaVM.isBadgeLoading {
                 ProgressView()
-                    .tint(.colorTextDark)
+                    .tint(Color.rdlMetin)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(16))
             }
@@ -63,7 +63,7 @@ struct LFABadgeSection: View {
                     .rdlYazi(.satir)
                 Text(AppLocale.t("activity.badge.equip3"))
                     .font(.inter(normalize(9), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
             Spacer()
             Image(systemName: "chevron.right")
@@ -97,7 +97,7 @@ struct LFABadgeSection: View {
 
                 Text("\(badge.equippedCount)/3")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .foregroundStyle(badge.setComplete ? Color.brandGold : .colorTextDark.opacity(0.5))
+                    .foregroundStyle(badge.setComplete ? Color.brandGold : Color.rdlMetin.opacity(0.5))
             }
 
             // Progress bar
@@ -160,7 +160,7 @@ struct LFABadgeSection: View {
 
             ZStack(alignment: .leading) {
                 RoundedRectangle(cornerRadius: normalize(4))
-                    .fill(.colorTextDark.opacity(0.08))
+                    .fill(Color.rdlMetin.opacity(0.08))
 
                 RoundedRectangle(cornerRadius: normalize(4))
                     .fill(
@@ -191,7 +191,7 @@ struct LFABadgeSection: View {
 
             Text(item.displayName)
                 .font(.inter(normalize(10), weight: .semibold))
-                .foregroundStyle(item.equipped ? .colorTextDark : .colorTextDark.opacity(0.4))
+                .foregroundStyle(item.equipped ? Color.rdlMetin : Color.rdlMetin.opacity(0.4))
         }
     }
 
@@ -213,7 +213,7 @@ struct LFABadgeSection: View {
                     if let desc = active.description {
                         Text(desc)
                             .font(.inter(normalize(10), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.5))
                     }
                 }
             }
@@ -229,7 +229,7 @@ struct LFABadgeSection: View {
 
                             Text(passive.displayLabel)
                                 .font(.inter(normalize(11), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.6))
+                                .foregroundStyle(Color.rdlMetin.opacity(0.6))
 
                             Spacer()
 
@@ -253,16 +253,16 @@ struct LFABadgeSection: View {
         HStack(spacing: normalizeWidth(8)) {
             Image(systemName: "lock.fill")
                 .font(.system(size: normalize(16)))
-                .foregroundStyle(.colorTextDark.opacity(0.25))
+                .foregroundStyle(Color.rdlMetin.opacity(0.25))
 
             VStack(alignment: .leading, spacing: 2) {
                 // RelicLore tonu — dürüst, baskısız; ödül şeffaf kalır.
                 Text(AppLocale.t("activity.badge.incomplete"))
                     .font(.inter(normalize(11), weight: .medium))
                     .italic()
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 Text(AppLocale.t("activity.badge.unlocks"))
-                    .foregroundStyle(.colorTextDark.opacity(0.3))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.3))
                     .rdlYazi(.satir)
             }
         }

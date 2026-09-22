@@ -52,7 +52,7 @@ struct QuestStripView: View {
             // Son saatte amber vurgu — sahte aciliyet DEĞİL, takvimin kendisi
             // (baskı dili yok: pano herkese aynı saatte açılır).
             .foregroundStyle(sonSaat ? Color.brandAmber.opacity(0.8)
-                                     : .colorTextDark.opacity(0.35))
+                                     : Color.rdlMetin.opacity(0.35))
         }
     }
 
@@ -61,7 +61,7 @@ struct QuestStripView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(AppLocale.t("activity.quest.dailyOps"))
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
                         .rdlYazi(.bolum)
                     Spacer()
                     if quests.allSatisfy(\.claimed) {
@@ -82,7 +82,7 @@ struct QuestStripView: View {
                         let claimedCount = quests.filter(\.claimed).count
                         Text(claimedCount > 0 ? "\(claimedCount)/\(quests.count)" : ZeroLaw.notYet)
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .foregroundStyle(Color.rdlMetin.opacity(0.4))
                             .accessibilityLabel(claimedCount > 0
                                 ? "\(claimedCount) of \(quests.count) quests claimed"
                                 : "No quests claimed yet, not started")
@@ -107,16 +107,16 @@ struct QuestStripView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 HStack(spacing: normalizeWidth(6)) {
                     Text(AppLocale.t("activity.quest.dailyOps"))
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.55))
                         .rdlYazi(.bolum)
                     Spacer()
                     Text(ZeroLaw.notYet)
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.4))
                 }
                 Text(LocalizedStringKey("quest.strip.empty.body"))
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.45))
                 // Boş panoda da sayaç: "kural" ile "kalan süre" AYRI iki
                 // bilgidir. Gövde kuralı söyler (tahta 00:00 UTC'de açılır),
                 // sayaç ne kadar kaldığını. Referans ölçümünün ilke-1'i
@@ -171,7 +171,7 @@ struct QuestStripView: View {
             .transition(.scale(scale: 0.7).combined(with: .opacity))
         } else if quest.claimed {
             Text("DONE")
-                .foregroundStyle(.colorTextDark.opacity(0.3))
+                .foregroundStyle(Color.rdlMetin.opacity(0.3))
                 .rdlYazi(.satir)
         } else if quest.completed {
             Button {
@@ -271,7 +271,7 @@ struct QuestStripView: View {
                          ? "\(quest.progress)/\(quest.target)"
                          : ZeroLaw.toTarget(quest.target))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                        .foregroundStyle(.colorTextDark.opacity(0.7))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.7))
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .accessibilityLabel(quest.progress > 0
@@ -283,12 +283,12 @@ struct QuestStripView: View {
 
             VStack(alignment: .leading, spacing: 0) {
                 Text(quest.title)
-                    .foregroundStyle(quest.claimed ? .colorTextDark.opacity(0.4) : .colorTextDark)
+                    .foregroundStyle(quest.claimed ? Color.rdlMetin.opacity(0.4) : Color.rdlMetin)
                     .rdlYazi(.bolum)
                 if let line = quest.line {
                     Text(line)
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .foregroundStyle(Color.rdlMetin.opacity(0.45))
                         .lineLimit(1)
                 }
             }

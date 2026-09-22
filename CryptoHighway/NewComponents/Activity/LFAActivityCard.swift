@@ -86,7 +86,7 @@ struct LFAActivityCard: View {
                     .rdlYazi(.satir)
                 Text("Laser Focus Again")
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
             }
 
             Spacer(minLength: 0)
@@ -131,13 +131,13 @@ struct LFAActivityCard: View {
 
                 Text("Laser Focus Again")
                     .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
                 Text("Chain-link focus state.\nTrain sustained attention. Earn Gold drops.")
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.65))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.65))
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -219,7 +219,7 @@ struct LFAActivityCard: View {
                 .font(.system(size: normalize(11), weight: .bold))
                 .foregroundStyle(purple)
             Text(AppLocale.t("activity.lfa.focusLoop"))
-                .foregroundStyle(.colorTextDark.opacity(0.7))
+                .foregroundStyle(Color.rdlMetin.opacity(0.7))
                 .rdlYazi(.satir)
         }
         .padding(.horizontal, normalizeWidth(8))

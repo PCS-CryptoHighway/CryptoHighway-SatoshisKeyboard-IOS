@@ -85,7 +85,12 @@ def main() -> int:
         print(f"🔴 U0 VAKUM: {DIP.name} YOK.")
         return 1
     t2 = DIP.read_text(encoding="utf-8")
-    b = opaklik(t2, r'\.foregroundStyle\(\.colorTextDark\.opacity\((0?\.\d+)\)\)')
+    # M1-B5: metin rolü `.colorTextDark`tan `Color.rdlMetin`e geçti (tema
+    # katmanı; Pro'da DEĞER birebir aynı). Çapa İKİ biçimi de tanır, yoksa
+    # nöbet doğru bir değişimde vakuma düşerdi — ve bu nöbet tam da onu
+    # yakaladı: koştu, kırmızı yandı, çapanın koptuğunu SÖYLEDİ.
+    b = opaklik(t2, r'\.foregroundStyle\((?:\.colorTextDark|Color\.rdlMetin)'
+                    r'\.opacity\((0?\.\d+)\)\)')
     if b is None:
         print("🔴 U0 VAKUM: dip uyarının opaklık çapası BULUNAMADI.")
         return 1

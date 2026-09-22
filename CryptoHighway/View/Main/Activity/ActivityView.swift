@@ -378,7 +378,7 @@ private struct ActivitySectionLabel: View {
                 .fill(accent.opacity(0.75))
                 .frame(width: normalize(3), height: normalize(12))
             Text(title)
-                .foregroundStyle(.colorTextDark.opacity(0.85))
+                .foregroundStyle(Color.rdlMetin.opacity(0.85))
                 .rdlYazi(.bolum)
             Rectangle()
                 .fill(
@@ -483,7 +483,7 @@ private struct ActivityExtrasNavSection: View {
             if dailyChallengeVM.challenge != nil {
                 Rectangle()
                     .frame(height: 1)
-                    .foregroundStyle(.colorTextDark.opacity(0.05))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.05))
                     .padding(.top, normalizeHeight(12))
                     .padding(.horizontal, normalizeWidth(16))
             }
@@ -500,7 +500,7 @@ private struct ActivityExtrasNavSection: View {
 
             Rectangle()
                 .frame(height: 1)
-                .foregroundStyle(.colorTextDark.opacity(0.05))
+                .foregroundStyle(Color.rdlMetin.opacity(0.05))
                 .padding(.top, normalizeHeight(12))
                 .padding(.horizontal, normalizeWidth(16))
 

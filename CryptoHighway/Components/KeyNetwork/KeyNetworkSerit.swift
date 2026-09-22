@@ -96,7 +96,7 @@ struct KeyNetworkSerit: View {
             Text(KeyNetworkMetin.t(kimlik.kok + ".title"))
                 .rdlYazi(.bolum)
                 // Altın YALNIZ açık kapıda: açan şey kazanılmış bir anahtardır.
-                .foregroundStyle(kapi.acik ? Color.brandGold : Color.colorTextDark.opacity(0.72))
+                .foregroundStyle(kapi.acik ? Color.brandGold : Color.rdlMetin.opacity(0.72))
 
             Spacer(minLength: normalizeWidth(6))
 
@@ -104,12 +104,12 @@ struct KeyNetworkSerit: View {
             if let s = kapi.sayac {
                 Text(KeyNetworkMetin.tf("wayin.count", s.simdi, s.tavan))
                     .font(.monoOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(Color.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
             }
 
             Text(KeyNetworkMetin.t(kapi.durumAnahtari))
                 .rdlYazi(.satir)
-                .foregroundStyle(kapi.acik ? Color.brandGold.opacity(0.75) : Color.colorTextMutedDark2)
+                .foregroundStyle(kapi.acik ? Color.brandGold.opacity(0.75) : Color.rdlSolukIkincil)
         }
         .frame(minHeight: normalizeHeight(44))
     }
@@ -118,11 +118,11 @@ struct KeyNetworkSerit: View {
         HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(KeyNetworkMetin.t(etiket))
                 .rdlYazi(.satir)
-                .foregroundStyle(Color.colorTextDark.opacity(0.42))
+                .foregroundStyle(Color.rdlMetin.opacity(0.42))
                 .frame(width: normalizeWidth(52), alignment: .leading)
             Text(deger)
                 .font(.interOlcekli(normalize(11), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.72))
+                .foregroundStyle(Color.rdlMetin.opacity(0.72))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -142,7 +142,7 @@ struct KeyNetworkSerit: View {
         if kimlik == .ucuncuYuva {
             Text(KeyNetworkMetin.t(kimlik.kok + ".how"))
                 .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                .foregroundStyle(Color.colorTextDark.opacity(0.48))
+                .foregroundStyle(Color.rdlMetin.opacity(0.48))
                 .fixedSize(horizontal: false, vertical: true)
         }
     }

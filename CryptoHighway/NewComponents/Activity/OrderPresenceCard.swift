@@ -75,7 +75,7 @@ struct OrderPresenceCard: View {
                          ? "\(formatToShortNumber("\(members)")) strong · your order #\(rank) · \(mine)"
                          : "your order #\(rank) · The Convergence · \(mine)")
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                     if let teaser {
                         HStack(spacing: 4) {
                             Image(systemName: teaser.kind == "JOIN" ? "person.badge.plus" : (teaser.kind == "DROP" ? "sparkles" : "bolt.fill"))

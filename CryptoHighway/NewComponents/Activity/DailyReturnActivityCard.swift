@@ -80,7 +80,7 @@ struct DailyReturnActivityCard: View {
                                               Self.localReopenTime(today.nextClaimAt))
                         )
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .foregroundStyle(Color.rdlSolukIkincil)
                         if !today.claimable {
                             Text(AppLocale.t("activity.dailyReturn.dayYours", today.cycleDay))
                                 .foregroundStyle(Color.brandGold.opacity(0.7))
@@ -110,7 +110,7 @@ struct DailyReturnActivityCard: View {
                                     Text("TOMORROW")
                                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                                         .tracking(1)
-                                        .foregroundStyle(.colorTextMutedDark2)
+                                        .foregroundStyle(Color.rdlSolukIkincil)
                                     if let item = next.items.first {
                                         ItemIcon(itemCode: item.itemCode, imageUrl: nil, size: normalize(13))
                                             .opacity(0.45)

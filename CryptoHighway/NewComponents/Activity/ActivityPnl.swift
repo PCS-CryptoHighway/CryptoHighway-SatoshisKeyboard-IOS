@@ -41,7 +41,7 @@ struct ActivityPnl: View, Equatable {
 
                 // MARK: - 24h Section
                 Text("24h")
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .font(.inter(normalize(12), weight: .medium))
                     .padding(.leading, normalizeWidth(24))
 
@@ -50,11 +50,11 @@ struct ActivityPnl: View, Equatable {
 
                 Circle()
                     .frame(width: normalizeWidth(4), height: normalizeWidth(4))
-                    .foregroundStyle(.colorTextDark.opacity(0.2))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.2))
 
                 // MARK: - 7d Section
                 Text("7d")
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(Color.rdlSolukIkincil)
                     .font(.inter(normalize(12), weight: .medium))
 
                 // Yardımcı view kullanımı — 7d için ayrı değer (pnl7d).
@@ -69,7 +69,7 @@ struct ActivityPnl: View, Equatable {
                         width: normalizeWidth(16),
                         height: normalizeWidth(16)
                     )
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(Color.rdlMetin.opacity(0.4))
 
             }
             .padding(.vertical, normalizeHeight(12))
@@ -96,13 +96,13 @@ struct ActivityPnl: View, Equatable {
             // Tasarlanmış sessiz placeholder — repeatForever yok; veri gelince
             // contentTransition(.numericText) geçişi zaten canlandırır.
             Text("--.--")
-                .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
+                .foregroundStyle(Color.rdlSolukIkincil.opacity(0.5))
                 .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
         } else {
             let color: Color =
                 value < 0
                 ? Color.brandRed
-                : (value > 0 ? Color.brandGreen : .colorTextMutedDark2)
+                : (value > 0 ? Color.brandGreen : Color.rdlSolukIkincil)
             // 🔴 PnL ARTIK KISALTILMIYOR — FACT-BALANCE (2026-08-21).
             //
             // Buradaki çip 2026-05-02'de `formatToShortNumber`a bağlanmıştı

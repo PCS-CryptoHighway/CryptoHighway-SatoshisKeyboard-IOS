@@ -129,7 +129,7 @@ struct LFAEquipmentSection: View {
                     if isDisabled {
                         Text("SEALED")
                             .font(.inter(normalize(7), weight: .black))
-                            .foregroundStyle(.colorBackgroundDark)
+                            .foregroundStyle(Color.rdlZemin)
                             .padding(.horizontal, normalizeWidth(4))
                             .padding(.vertical, 0)
                             .background(
@@ -142,7 +142,7 @@ struct LFAEquipmentSection: View {
 
                 // Name — bright (no muted fade for premium slot).
                 Text(name)
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(Color.rdlMetin)
                     .rdlYazi(.bolum)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
