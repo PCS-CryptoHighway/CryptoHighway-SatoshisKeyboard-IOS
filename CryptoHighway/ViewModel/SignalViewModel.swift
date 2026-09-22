@@ -206,7 +206,7 @@ final class SignalViewModel: ObservableObject {
                             "title": AppLocale.t("signal.execute.failTitle"),
                             "message": appError.localizedMessage,
                             "icon": "exclamationmark.triangle.fill",
-                            "color": "FF6467",
+                            "color": Color.hataMercanHex,
                         ]
                     )
                     onFailure?(appError.localizedMessage)

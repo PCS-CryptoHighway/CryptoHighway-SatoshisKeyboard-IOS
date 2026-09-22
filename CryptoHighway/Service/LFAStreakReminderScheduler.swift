@@ -14,6 +14,7 @@
 
 import Foundation
 import UserNotifications
+import SwiftUI  // 13.2 hex göçü: `Color.<token>Hex` sabitleri için
 
 /// Server-truth override for the streak reminder's copy. Built ONLY when the
 /// Orders standings report a REAL, near settlement deadline AND a genuinely
@@ -44,7 +45,7 @@ enum NotificationDeniedBridge {
                 "title": AppLocale.t("notif.denied.title"),
                 "message": AppLocale.t("notif.denied.body"),
                 "icon": "bell.slash",
-                "color": "FFB86C",
+                "color": Color.statusRehberHex,
             ])
         }
     }

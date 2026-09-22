@@ -70,8 +70,8 @@ struct RankUserScore: View {
         guard hasScore else { return Color.brandMutedHex }
         switch rank {
         case 1:  return Color.brandGoldHex  // gold
-        case 2:  return "C0C0C0"  // silver
-        case 3:  return "CD7F32"  // bronze
+        case 2:  return Color.madalyaGumusHex  // silver
+        case 3:  return Color.madalyaBronzHex  // bronze
         case 4...10: return Color.brandBlueHex
         default: return Color.brandMutedHex
         }

@@ -174,7 +174,7 @@ final class HighwayPassViewModel: ObservableObject {
                 "title": title,
                 "message": message,
                 "icon": "seal",
-                "color": "FFB86C",
+                "color": Color.statusRehberHex,
             ]
         )
     }

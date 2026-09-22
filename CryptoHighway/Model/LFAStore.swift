@@ -170,7 +170,7 @@ class LFAStore: ObservableObject {
                                      LFACost.onegetsuP1XExact)   // GEREK-0084 · uyarı = tam rakam
                             : rejection.reason,
                         "icon": "xmark.circle.fill",
-                        "color": "FF6467"
+                        "color": Color.hataMercanHex
                     ]
                 )
             }

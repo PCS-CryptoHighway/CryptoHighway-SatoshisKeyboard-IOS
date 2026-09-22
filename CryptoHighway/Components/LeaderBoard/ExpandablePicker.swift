@@ -131,7 +131,7 @@ struct ExpandablePicker: View {
         .fixedSize()
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .foregroundStyle(Color(hex: "#072736"))
+                .foregroundStyle(Color.panelYuzeyi)
         )
     }
 }

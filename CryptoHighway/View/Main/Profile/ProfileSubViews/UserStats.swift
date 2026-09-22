@@ -307,8 +307,8 @@ struct UserStats: View {
     private func rankColor(_ rank: Int) -> Color {
         switch rank {
         case 1: return Color.brandGold
-        case 2: return Color(hex: "C0C0C0")
-        case 3: return Color(hex: "CD7F32")
+        case 2: return Color.madalyaGumus
+        case 3: return Color.madalyaBronz
         default: return .colorTextDark
         }
     }

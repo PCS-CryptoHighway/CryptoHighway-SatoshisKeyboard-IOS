@@ -439,9 +439,9 @@ struct Wallet: View {
                 .fill(
                     LinearGradient(
                         colors: [
-                            Color(hex: "020617").opacity(0.5),
+                            Color.zeminBosluk.opacity(0.5),
                             Color.deepNavy.opacity(0.5),
-                            Color(hex: "020617").opacity(0.5)
+                            Color.zeminBosluk.opacity(0.5)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing

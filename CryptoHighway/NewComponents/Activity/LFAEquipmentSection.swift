@@ -76,7 +76,7 @@ struct LFAEquipmentSection: View {
         let isComplete = badgeSlot?.setComplete ?? false
         let paragon = badgeSlot?.paragon ?? 0
         let equippedCount = badgeSlot?.equippedItems.count ?? 0
-        let frameColor = badgeSlot?.frameColor ?? "808080"
+        let frameColor = badgeSlot?.frameColor ?? Color.dropBasicGriHex
         let isDisabled = onTap == nil
         let accent = Color.brandCyan   // authentic app rengi (Terminal/Pro tutarlı)
 

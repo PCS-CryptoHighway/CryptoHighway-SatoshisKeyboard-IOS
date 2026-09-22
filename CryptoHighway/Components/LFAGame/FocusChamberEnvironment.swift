@@ -650,13 +650,13 @@ private struct WorldConfig {
         self.accent = set.accent
         switch set {
         case .bushido: // The Still Dōjō — sıcak altın
-            top = Color(hex: "0C0800"); mid = Color(hex: "241705"); bottom = Color(hex: "060400")
+            top = Color.doktrinBushidoUst; mid = Color.odaBushidoOrta; bottom = Color.doktrinBushidoAlt
             motif = .enso; glowCenter = UnitPoint(x: 0.5, y: 0.4); moteCount = 20
         case .tempest: // The Storm — yüklü cyan
-            top = Color(hex: "00080E"); mid = Color(hex: "06182A"); bottom = Color(hex: "00060E")
+            top = Color.odaTempestUst; mid = Color.odaTempestOrta; bottom = Color.odaTempestAlt
             motif = .storm; glowCenter = UnitPoint(x: 0.5, y: 0.42); moteCount = 24
         case .tetsu: // The Forge — molten turuncu
-            top = Color(hex: "0C0400"); mid = Color(hex: "26100A"); bottom = Color(hex: "1A0800")
+            top = Color.doktrinTetsuUst; mid = Color.odaTetsuOrta; bottom = Color.odaTetsuAlt
             motif = .forge; glowCenter = UnitPoint(x: 0.5, y: 0.82); moteCount = 26
         }
     }
@@ -671,7 +671,7 @@ private struct WorldConfig {
     }
 
     static let neutral = WorldConfig(
-        top: Color(hex: "020617"), mid: Color(hex: "0A1526"), bottom: Color(hex: "020617"),
+        top: Color.zeminBosluk, mid: Color.zeminBoslukOrta, bottom: Color.zeminBosluk,
         accent: Color.brandCyan, motif: .chamber,
         glowCenter: UnitPoint(x: 0.5, y: 0.4), moteCount: 12
     )

@@ -497,7 +497,7 @@ struct ItemStageView: View {
             if let msg = inlineError {
                 Text(msg)
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                    .foregroundStyle(Color(hex: "FF6467"))
+                    .foregroundStyle(Color.hataMercan)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }

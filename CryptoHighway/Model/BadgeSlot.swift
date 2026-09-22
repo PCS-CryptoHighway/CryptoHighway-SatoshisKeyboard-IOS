@@ -42,11 +42,11 @@ extension BadgeSlot {
     var frameColor: String {
         switch frameLevel {
         case 5: return "FF0000"
-        case 4: return "FF4500"
+        case 4: return Color.dropAncientKorHex
         case 3: return Color.brandGoldHex
         case 2: return Color.brandPurpleHex
         case 1: return Color.brandCyanHex
-        default: return "808080"
+        default: return Color.dropBasicGriHex
         }
     }
 }

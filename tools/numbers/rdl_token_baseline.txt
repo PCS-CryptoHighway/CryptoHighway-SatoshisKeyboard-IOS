@@ -40,45 +40,12 @@
 # kayar ve kalemi yanlışlıkla "açık" gösterirdi.
 
 [LITERAL_TOPLAM]
-98
+17
 
 [LITERAL_TABAN]
-CryptoHighway/Components/AccountInfo/OAuthReauthSheet.swift · 2
-CryptoHighway/Components/Common/AuthGuardLine.swift · 1
-CryptoHighway/Components/Common/TierFrameView.swift · 2
-CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift · 2
-CryptoHighway/Components/CryptoMarket/TradesCard.swift · 1
-CryptoHighway/Components/DailyReturn/DailyReturnGoldBurst.swift · 1
-CryptoHighway/Components/LFAGame/DoctrineAtmosphere.swift · 9
-CryptoHighway/Components/LFAGame/FocusChamberEnvironment.swift · 12
-CryptoHighway/Components/LFAGame/LFAOmegatsuResultHost.swift · 1
-CryptoHighway/Components/LeaderBoard/ExpandablePicker.swift · 1
+CryptoHighway/Components/LFAGame/DoctrineAtmosphere.swift · 6
 CryptoHighway/Components/MainTab/SideMenuView.swift · 6
-CryptoHighway/Components/Signal/SignalStreakBar.swift · 2
-CryptoHighway/Components/Silkroad/CaravanCardBase.swift · 3
-CryptoHighway/Model/ItemTier.swift · 6
-CryptoHighway/NewComponents/Activity/LFAActivityCard.swift · 1
-CryptoHighway/NewComponents/Activity/LFABadgeSection.swift · 1
-CryptoHighway/NewComponents/Common/CircularStrokeImageButton.swift · 1
-CryptoHighway/NewComponents/Common/NewActionButton.swift · 1
-CryptoHighway/NewComponents/Common/ReaderLoadingView.swift · 1
-CryptoHighway/NewComponents/Common/StarfieldBackdrop.swift · 2
-CryptoHighway/NewComponents/Crypto/Coins.swift · 1
-CryptoHighway/NewComponents/Settings/ChooseLanguageView.swift · 1
-CryptoHighway/NewComponents/Sheets/PriceSheet.swift · 1
-CryptoHighway/NewComponents/Terminal/TerminalCashCard.swift · 1
-CryptoHighway/View/Disclaimer/DisclaimerModal.swift · 4
-CryptoHighway/View/Main/Forge/QuantumForgeView.swift · 1
-CryptoHighway/View/Main/Game/LFAPlayView.swift · 16
-CryptoHighway/View/Main/Games/FightArena/DojoGateView.swift · 2
-CryptoHighway/View/Main/Games/FightArena/FightBoutView.swift · 3
-CryptoHighway/View/Main/Games/FightArena/FightStance.swift · 1
-CryptoHighway/View/Main/Pro/CryptoTickerRow.swift · 1
-CryptoHighway/View/Main/Profile/ProfileSubViews/ItemStageView.swift · 1
-CryptoHighway/View/Main/Profile/ProfileSubViews/UserStats.swift · 2
-CryptoHighway/View/Main/Profile/ProfileSubViews/Wallet.swift · 2
-CryptoHighway/View/Main/Purchase/PurchaseScreen.swift · 2
-CryptoHighway/View/Main/Streak/StreakHubView.swift · 3
+CryptoHighway/Model/ItemTier.swift · 5
 
 [KARMA_TOPLAM]
 0

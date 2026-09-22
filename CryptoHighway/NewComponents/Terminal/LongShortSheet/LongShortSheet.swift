@@ -212,7 +212,7 @@ struct LongShortSheet: View {
                         "title": AppLocale.t("trade.leverage.roadStarts"),
                         "message": AppLocale.t("trade.leverage.equipToOpen"),
                         "icon": "keyboard",
-                        "color": "FFB86C",
+                        "color": Color.statusRehberHex,
                     ])
                     return
                 }

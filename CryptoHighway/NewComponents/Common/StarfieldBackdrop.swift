@@ -27,9 +27,9 @@ struct StarfieldBackdrop: View {
     // "tema kırık"). Worn varsa DoctrineAtmosphere paleti; yoksa soğuk deep-space.
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
-    private var gradTop: Color { worn.map { DoctrineAtmosphere.palette($0).top } ?? Color(hex: "020617") }
+    private var gradTop: Color { worn.map { DoctrineAtmosphere.palette($0).top } ?? Color.zeminBosluk }
     private var gradMid: Color { worn.map { DoctrineAtmosphere.palette($0).mid } ?? Color.deepNavy }
-    private var gradBottom: Color { worn.map { DoctrineAtmosphere.palette($0).bottom } ?? Color(hex: "020617") }
+    private var gradBottom: Color { worn.map { DoctrineAtmosphere.palette($0).bottom } ?? Color.zeminBosluk }
     private var glowAccent: Color { worn?.accent ?? accent }
 
     /// Pre-computed star geometry — stable across renders, no per-frame

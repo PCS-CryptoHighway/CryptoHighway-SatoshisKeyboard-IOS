@@ -836,7 +836,7 @@ struct QuantumForgeView: View {
 
     private var chanceBarColors: [Color] {
         if vm.effectiveChance >= 90 {
-            return [Color(hex: "22C55E"), Color.brandCyan]
+            return [Color.yesilParlak, Color.brandCyan]
         } else if vm.effectiveChance >= 50 {
             return [Color.tierAncient, Color.brandGold]
         } else {

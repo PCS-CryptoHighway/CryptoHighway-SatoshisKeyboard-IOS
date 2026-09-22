@@ -2211,7 +2211,7 @@ enum ComboTier: Int, Equatable, CaseIterable {
         case .mythic:       return Color.tierPro      // violet (mythic)
         case .godlike:      return Color.brandPurple      // deep purple
         case .transcendent: return Color.comboTranscendent      // gold shimmer
-        case .absolute:     return Color(hex: "FFFFFF")      // pure white (transcend)
+        case .absolute:     return Color.white      // pure white (transcend)
         }
     }
 
@@ -2254,39 +2254,39 @@ enum ComboTier: Int, Equatable, CaseIterable {
     var fillGradient: AnyShapeStyle {
         switch self {
         case .idle, .spark:
-            return AnyShapeStyle(Color(hex: "E2E8F0"))
+            return AnyShapeStyle(Color.comboSparkSlate)
         case .combo:
             return AnyShapeStyle(LinearGradient(
-                colors: [Color(hex: "5EEAD4"), Color.brandCyan],
+                colors: [Color.comboComboUst, Color.brandCyan],
                 startPoint: .top, endPoint: .bottom))
         case .high:
             return AnyShapeStyle(LinearGradient(
-                colors: [Color(hex: "FDE68A"), Color.brandAmber],
+                colors: [Color.comboHighUst, Color.brandAmber],
                 startPoint: .top, endPoint: .bottom))
         case .massive:
             return AnyShapeStyle(LinearGradient(
-                colors: [Color(hex: "FED7AA"), Color(hex: "EA580C")],
+                colors: [Color.comboMassiveUst, Color.comboMassiveAlt],
                 startPoint: .top, endPoint: .bottom))
         case .legendary:
             return AnyShapeStyle(LinearGradient(
-                colors: [Color(hex: "FCA5A5"), Color(hex: "DC2626")],
+                colors: [Color.comboLegendaryUst, Color.comboLegendaryAlt],
                 startPoint: .top, endPoint: .bottom))
         case .primal:
             return AnyShapeStyle(LinearGradient(
-                colors: [Color(hex: "F9A8D4"), Color(hex: "BE185D")],
+                colors: [Color.comboPrimalUst, Color.comboPrimalAlt],
                 startPoint: .top, endPoint: .bottom))
         case .mythic:
             return AnyShapeStyle(LinearGradient(
-                colors: [Color(hex: "DDD6FE"), Color(hex: "7C3AED")],
+                colors: [Color.comboMythicUst, Color.comboMythicAlt],
                 startPoint: .top, endPoint: .bottom))
         case .godlike:
             return AnyShapeStyle(LinearGradient(
-                colors: [Color(hex: "C4B5FD"), Color(hex: "5B21B6")],
+                colors: [Color.comboGodlikeUst, Color.comboGodlikeAlt],
                 startPoint: .top, endPoint: .bottom))
         case .transcendent:
             // Gold shimmer — D3 set item kalitesi
             return AnyShapeStyle(LinearGradient(
-                colors: [Color(hex: "FEF3C7"), Color.brandAmberBright, Color(hex: "B45309")],
+                colors: [Color.comboTranscendentUst, Color.brandAmberBright, Color.comboTranscendentAlt],
                 startPoint: .top, endPoint: .bottom))
         case .absolute:
             // Beyazdan altın'a — uppermost tier

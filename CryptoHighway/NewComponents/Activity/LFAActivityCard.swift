@@ -27,7 +27,6 @@ import SwiftUI
 
 struct LFAActivityCard: View {
     private let purple = Color.brandPurple
-    private let lavender = Color(hex: "C4B5FD")
     private let dark = Color.inkOnAccent
 
     var onEnter: () -> Void
@@ -74,7 +73,7 @@ struct LFAActivityCard: View {
                     .font(.system(size: normalize(16), weight: .semibold))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [lavender, Color.brandPurple],
+                            colors: [Color.brandLavanta, Color.brandPurple],
                             startPoint: .top,
                             endPoint: .bottom
                         )
@@ -182,7 +181,7 @@ struct LFAActivityCard: View {
                 .font(.system(size: normalize(20), weight: .semibold))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [lavender, Color.brandPurple],
+                        colors: [Color.brandLavanta, Color.brandPurple],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -245,7 +244,7 @@ struct LFAActivityCard: View {
             Capsule()
                 .fill(
                     LinearGradient(
-                        colors: [lavender, Color.brandPurple],
+                        colors: [Color.brandLavanta, Color.brandPurple],
                         startPoint: .leading,
                         endPoint: .trailing
                     )

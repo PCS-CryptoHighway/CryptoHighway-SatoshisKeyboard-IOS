@@ -261,7 +261,7 @@ struct TradesCard: View {
 
                         Text("$\(formattedPrice(liquidationPrice))")
                             .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(Color(hex: "FF8900"))
+                            .foregroundStyle(Color.likidasyonTuruncu)
                             .contentTransition(.numericText())
                     }
                     

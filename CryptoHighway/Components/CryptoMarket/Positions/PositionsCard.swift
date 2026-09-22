@@ -251,7 +251,7 @@ struct PositionsCard: View {
 
                     Text("\(formattedPrice(liquidationPrice))")
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(Color(hex: "FF8900"))
+                        .foregroundStyle(Color.likidasyonTuruncu)
                         .contentTransition(.numericText())
 
                     // Margin Burn — ölü dolgu gerçek veriye döndü: zararda yanan
@@ -266,7 +266,7 @@ struct PositionsCard: View {
                         Text("\(marginBurn)%")
                             .font(.inter(normalize(11), weight: .semibold))
                             .monospacedDigit()
-                            .foregroundStyle(marginBurn >= 60 ? Color.colorError : Color(hex: "FF8900"))
+                            .foregroundStyle(marginBurn >= 60 ? Color.colorError : Color.likidasyonTuruncu)
                             .contentTransition(.numericText())
                     } else {
                         Text("")

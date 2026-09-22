@@ -1,0 +1,2 @@
+ⓘ 55 dosya · 112 değiştirilen literal/dize · 103 kanon token çözüldü
+✅ DEĞER KORUNDU: her değişimde eski hex == yeni token'ın kanondaki değeri.

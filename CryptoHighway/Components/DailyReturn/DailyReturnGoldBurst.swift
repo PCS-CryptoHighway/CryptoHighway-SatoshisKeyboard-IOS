@@ -24,7 +24,7 @@ struct DailyReturnGoldBurst: View {
         Color.brandGold,
         Color.brandAmberBright,
         Color.brandAmber,
-        Color(hex: "FFF3B0"),
+        Color.altinParilti,
     ]
 
     var body: some View {

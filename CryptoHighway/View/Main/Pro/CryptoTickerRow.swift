@@ -24,7 +24,7 @@ struct CryptoTickerRow: View {
                     .foregroundStyle(.white)
                 Text(String(format: AppLocale.t("market.vol"), formatToShortNumber(ticker.quoteVolume)))
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(Color(hex: "787D8F"))
+                    .foregroundStyle(Color.celikSoluk)
             }
 
             Spacer()

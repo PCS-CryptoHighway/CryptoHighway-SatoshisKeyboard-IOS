@@ -727,10 +727,10 @@ struct StreakHubView: View {
 
     private static let dropTiers: [DropTierInfo] = [
         DropTierInfo(name: "Primal",  baseRate: 0.00009, color: Color.tierPrimal, order: 0),
-        DropTierInfo(name: "Ancient", baseRate: 0.0009,  color: Color(hex: "FF4500"), order: 1),
+        DropTierInfo(name: "Ancient", baseRate: 0.0009,  color: Color.dropAncientKor, order: 1),
         DropTierInfo(name: "Paragon", baseRate: 0.0099,  color: Color.brandGold, order: 2),
-        DropTierInfo(name: "Normal",  baseRate: 0.0999,  color: Color(hex: "C0C0C0"), order: 3),
-        DropTierInfo(name: "Basic",   baseRate: 1.00,    color: Color(hex: "808080"), order: 4),
+        DropTierInfo(name: "Normal",  baseRate: 0.0999,  color: Color.dropNormal, order: 3),
+        DropTierInfo(name: "Basic",   baseRate: 1.00,    color: Color.dropBasicGri, order: 4),
     ]
 
     private var dropAnalysisCard: some View {

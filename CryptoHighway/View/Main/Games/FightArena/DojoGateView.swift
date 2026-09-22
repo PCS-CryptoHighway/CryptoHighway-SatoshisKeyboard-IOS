@@ -370,8 +370,8 @@ func bandColor(_ band: String) -> Color {
     switch band {
     case "S": return Color.brandGold
     case "A": return Color.brandCyan
-    case "B": return Color(hex: "6FBF8F")
-    case "C": return Color(hex: "8FA3AD")
+    case "B": return Color.bandYesili
+    case "C": return Color.celikNotr
     default: return IdentitySet.tetsu.accent
     }
 }

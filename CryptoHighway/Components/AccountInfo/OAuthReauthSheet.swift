@@ -51,7 +51,7 @@ struct OAuthReauthSheet: View {
                             .font(.inter(normalize(14), weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(12))
-                            .background(Color(hex: "1C1C1E"))
+                            .background(Color.oauthMurekkep)
                             .foregroundStyle(.white)
                             .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
                     }
@@ -71,7 +71,7 @@ struct OAuthReauthSheet: View {
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(12))
                             .background(.colorTextDark)
-                            .foregroundStyle(Color(hex: "1C1C1E"))
+                            .foregroundStyle(Color.oauthMurekkep)
                             .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
                     }
                     .buttonStyle(LFAPressStyle())   // 12.1 · BİRİNCİL — ikizi Apple dalıyla AYNI ağırlık

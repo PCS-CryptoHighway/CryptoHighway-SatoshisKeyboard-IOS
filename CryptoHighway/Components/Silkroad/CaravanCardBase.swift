@@ -21,7 +21,7 @@ struct CaravanCardBase<Content: View, BackgroundLayer: View>: View {
                 .frame(width: normalizeWidth(86), height: height)
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color(hex: "#464646"), Color(hex: "#343232")],
+                        colors: [Color.kervanYuzeyUst, Color.kervanYuzeyAlt],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -43,7 +43,7 @@ struct CaravanCardBase<Content: View, BackgroundLayer: View>: View {
                     .foregroundStyle(
                         LinearGradient(
                             colors: [
-                                Color(hex: "#1A7142"), .colorPrimary1,
+                                .kervanYesiliKoyu, .colorPrimary1,
                             ],
                             startPoint: .leading,
                             endPoint: .trailing

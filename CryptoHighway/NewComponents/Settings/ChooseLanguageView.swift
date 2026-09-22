@@ -75,7 +75,7 @@ struct ChooseLanguageItem: View {
 
                         Text(description)
                             .font(.inter(normalize(13), weight: .regular))
-                            .foregroundStyle(Color(hex: "#8C8C8C"))
+                            .foregroundStyle(Color.griNotr)
                     }
                     .padding(.leading, normalizeWidth(20))
 

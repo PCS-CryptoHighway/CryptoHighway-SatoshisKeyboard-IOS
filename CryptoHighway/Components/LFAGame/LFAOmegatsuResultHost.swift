@@ -1244,7 +1244,7 @@ struct LFAOmegatsuResultHost: View {
     private func tierColor(_ tier: String) -> Color {
         if let info = TierDisplayInfo.from(dropTier: tier) { return info.color }
         switch tier {
-        case "Basic": return Color(hex: "64748B")  // muted slate (token borcu)
+        case "Basic": return Color.celikArduvaz    // muted slate — token borcu ödendi (celikArduvaz = 64748B)
         default:      return Color.brandPurple     // "None" + bilinmeyen
         }
     }

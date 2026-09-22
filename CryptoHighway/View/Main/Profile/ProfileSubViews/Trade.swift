@@ -94,7 +94,7 @@ struct Trade: View {
                                 "title": AppLocale.t("trade.fault.acceptBid", value: "Sale didn't settle"),
                                 "message": message,
                                 "icon": "exclamationmark.triangle.fill",
-                                "color": "FF6467",
+                                "color": Color.hataMercanHex,
                             ]
                         )
                     }
@@ -129,7 +129,7 @@ struct Trade: View {
                                 "title": AppLocale.t("trade.fault.cancelBid"),
                                 "message": message,
                                 "icon": "exclamationmark.triangle.fill",
-                                "color": "FF6467",
+                                "color": Color.hataMercanHex,
                             ]
                         )
                     }
@@ -165,7 +165,7 @@ struct Trade: View {
                                 "title": AppLocale.t("trade.fault.rejectBid", value: "Rejection didn't settle"),
                                 "message": message,
                                 "icon": "exclamationmark.triangle.fill",
-                                "color": "FF6467",
+                                "color": Color.hataMercanHex,
                             ]
                         )
                     }

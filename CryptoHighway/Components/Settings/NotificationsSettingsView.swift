@@ -585,7 +585,7 @@ extension NotificationsSettingsView {
                     "title": AppLocale.t("notif.prefs.loadFailTitle"),
                     "message": message,
                     "icon": "exclamationmark.triangle.fill",
-                    "color": "FF6467",
+                    "color": Color.hataMercanHex,
                 ]
             )
         })
@@ -716,7 +716,7 @@ extension NotificationsSettingsView {
                     "title": AppLocale.t("notif.prefs.saveFailTitle"),
                     "message": message,
                     "icon": "exclamationmark.triangle.fill",
-                    "color": "FF6467",
+                    "color": Color.hataMercanHex,
                 ]
             )
         }

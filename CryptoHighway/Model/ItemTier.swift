@@ -151,7 +151,8 @@ extension ItemTier {
 
     var frameBorderColor: Color {
         switch self {
-        case .standard:      return Color(hex: "6B7280")
+        // Motif ikizi TierFrameView:163 ile aynı hex — kanon ham kopyayı yasaklar.
+        case .standard:      return Color.demirGri
         case .paragon:       return Color.tierParagon
         case .ancient:       return Color.tierAncient
         case .primalAncient: return Color.brandRed

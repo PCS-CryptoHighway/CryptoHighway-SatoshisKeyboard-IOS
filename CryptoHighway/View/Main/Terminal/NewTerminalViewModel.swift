@@ -213,7 +213,7 @@ class NewTerminalViewModel: ObservableObject {
                 "title": title,
                 "message": message,
                 "icon": "scalemass.fill",
-                "color": "FFB86C",
+                "color": Color.statusRehberHex,
             ]
         )
     }

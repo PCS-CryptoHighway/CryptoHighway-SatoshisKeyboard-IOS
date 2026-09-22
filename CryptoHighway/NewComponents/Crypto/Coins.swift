@@ -48,7 +48,7 @@ struct Coins: View {
 
     private func textGradient(isSelected: Bool) -> LinearGradient {
         isSelected
-            ? LinearGradient(colors: [.brand, Color(hex: "B5E3A3")], startPoint: .leading, endPoint: .trailing)
+            ? LinearGradient(colors: [.brand, .secimYesili], startPoint: .leading, endPoint: .trailing)
             : LinearGradient(colors: [.colorTextDark.opacity(0.6)], startPoint: .leading, endPoint: .trailing)
     }
 }

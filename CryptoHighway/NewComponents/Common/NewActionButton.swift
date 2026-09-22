@@ -9,7 +9,7 @@ import SwiftUI
 
 struct NewActionButton: View {
     var name: String
-    var backgroundColor: Color = Color(hex: "0E7471")
+    var backgroundColor: Color = Color.aksiyonZemini
     var isLoading: Bool = false
     /// Default `.medium` haptic'i kapatmak için. Çağıran tarafın kendi
     /// haptic mantığı varsa false geçer (örn. TerminalActionPanel heavy + success).

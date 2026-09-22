@@ -547,3 +547,209 @@ extension Color {
     /// Vurgu zemininin ÜSTÜNDEKİ mürekkep (= `inkOnAccent`).
     static var rdlVurguUstu: Color { inkOnAccent }
 }
+
+
+// MARK: - M1-B1 İKİNCİ YARI — ADI OLMAYAN 81 RENK (2026-09-22)
+//
+// ═══ NE ÖLÇÜLDÜ ══════════════════════════════════════════════════════════
+// `rdl_token_guard` 2026-09-22'de şunu bastı: 210 `Color(hex:` / 767 dosya —
+// 46 kanon · **98 kanon dışı ham literal** · 0 karma · 66 veri güdümlü.
+// 98'in 17'si ikinci-derece token tablolarında (DoctrineAtmosphere ·
+// ItemTier · StarfieldBackdrop), 6'sı `SideMenuView`da (M1-B4'e kadar
+// DOKUNULMAZ: B2'nin tek ölçülebilir garantisi o dosyanın sıfır satır
+// diff'i). Kalan 81, adı olmayan renklerdi.
+//
+// ═══ NİYE "AD VERMEK", "TOKEN'A BAĞLAMAK" DEĞİL ══════════════════════════
+// 81 literalin 65 ayrı değerinin HİÇBİRİ kanondaki bir token'ın değerine
+// eşit değildi. Yani bu bir "hex'i token adıyla değiştir" süpürmesi olamazdı:
+// `787D8F`yi `brandMuted`e (94A3B8) bağlamak rengi DEĞİŞTİRİRDİ. Süpürmenin
+// tek dürüst biçimi, değeri BİREBİR koruyup hex'in EVİNİ taşımaktı — emsal
+// bu dosyanın kendi tarihi: DALGA-1, DALGA-3 ve K60/K67 aynen böyle yapıldı
+// (*"Değerler birebir korundu; değişen tek şey artık TEK kaynaktan
+// konuşmaları"*).
+//
+// ⚠ BURADAKİ HİÇBİR TOKEN TEMAYA BAĞLI DEĞİLDİR. Bunlar kimlik, kademe,
+//   metal ve atmosfer renkleridir; bu dosyanın kendi hükmü (TEMA ROLLERİ
+//   bloğu) tam olarak bu aileleri sabit bırakmıştı. Temaya bağlanmaları
+//   ayrı bir KARAR'dır ve M1-E'de, ekranlar göçerken konuşulur.
+//
+// ⚠ AYNI DEĞER İKİ ROLDE GÖRÜNÜYORSA DEĞER BİR KEZ TANIMLANIR, ROL İKİNCİ
+//   ADI ALIR (`dropNormal = madalyaGumus`). Gerekçe bu dosyanın kendi
+//   K60/K67 cümlesi: *"Aynı rengi iki yerde farklı yazmak bir dil değil bir
+//   kazadır."* İkisi bir gün ayrışmalıysa o ayrışma BİLEREK yazılır.
+extension Color {
+
+    // ── METAL MERDİVENİ — podyum madalyası ───────────────────────────────
+    // Altın zaten kanonda (`brandGold`); gümüş ve bronz İKİ dosyada elle
+    // tutuluyordu (`SignalStreakBar.levelColor` · `UserStats.rankColor`),
+    // yani merdivenin üçte biri kanonda üçte ikisi dışındaydı.
+    // ⚠ `tierGumus` (CBD5E1) DEĞİLDİR — o eşya kademesinin gümüşü, bu
+    //   podyumun metali; değerler farklı, bağlamak rengi değiştirirdi.
+    static let madalyaGumusHex = "C0C0C0"
+    static let madalyaGumus = Color(hex: madalyaGumusHex)
+    static let madalyaBronzHex = "CD7F32"
+    static let madalyaBronz = Color(hex: madalyaBronzHex)
+
+    // ── DROP KADEME MERDİVENİ ────────────────────────────────────────────
+    // `StreakHubView.dropTiers` ile `PurchaseScreen`in DropRateRow listesi
+    // AYNI tabloyu iki kez yazıyor. Primal ve Paragon zaten kanondan geliyor.
+    // ⚠ ÖLÇÜLEN SÜRÜKLENME (düzeltilmedi, Reader'a): "Basic" satırı
+    //   StreakHubView'da `808080`, PurchaseScreen'de `.gray` — aynı satır,
+    //   iki ekranda İKİ AYRI gri. Birleştirmek bir RENK kararıdır.
+    // ⚠ "Ancient" burada FF4500, kanon `tierAncient` ise F97316 — aynı AD,
+    //   iki ayrı DEĞER. Değer korundu; birleştirme Reader'ın kararı.
+    static let dropAncientKorHex = "FF4500"
+    static let dropAncientKor = Color(hex: dropAncientKorHex)
+    static let dropBasicGriHex = "808080"
+    static let dropBasicGri   = Color(hex: dropBasicGriHex)
+    /// Aynı gümüş, ikinci rol: drop tablosunun "Normal" kademesi.
+    static let dropNormal = madalyaGumus
+
+    // ── ÇELİK AİLESİ — kazanılmamışın, nötrün, sönmüşün rengi ────────────
+    // Dört ayrı gri/çelik değeri depoda birbirinden habersiz yaşıyordu ve
+    // adlarını KODUN KENDİ YORUMLARI zaten koymuştu:
+    //   `FightStance`  → *"nötr çelik — kazanılmamış hiçbir hat rengini
+    //                     taşımaz"*
+    //   `LFAOmegatsuResultHost` → *"muted slate (token borcu)"* — borç
+    //                     yorumda İTİRAF EDİLMİŞTİ, kapısı yoktu.
+    /// Nötr çelik. Üç yüzeyde paylaşılıyor: `FightStance.ronin` aksanı,
+    /// dōjō "C" bandı, tören MISS istatistiği.
+    static let celikNotr = Color(hex: "8FA3AD")
+    /// Çeliğin koyu ucu — rakip glifi (kazanılmamışın gölgesi).
+    static let celikKoyu = Color(hex: "5A6B75")
+    /// Arduvaz — LFA tarafının sönük kademesi ("Basic").
+    static let celikArduvaz = Color(hex: "64748B")
+    /// Soluk glif çeliği. Üç yüzey: Pro ticker satırı, terminal nakit kartı,
+    /// dairesel ikon düğmesi. `brandMuted` (94A3B8) DEĞİLDİR.
+    static let celikSoluk = Color(hex: "787D8F")
+    /// Devralınan nötr gri — dil seçici satırı.
+    static let griNotr = Color(hex: "8C8C8C")
+    /// Demir grisi — kademe çerçevesinin ve `ItemTier.standard`ın ortak
+    /// metali. İki dosya aynı değeri elle taşıyordu.
+    static let demirGri = Color(hex: "6B7280")
+
+    // ── KOYU ZEMİNLER ────────────────────────────────────────────────────
+    /// Boşluk lacivertı. Depoda ALTI kez, ÜÇ dosyada elle yazılıydı
+    /// (`FocusChamberEnvironment` nötr oda · `StarfieldBackdrop` varsayılan
+    /// zemin · `Wallet` perdesi). `deepNavy` (0A1128) DEĞİLDİR.
+    static let zeminBosluk = Color(hex: "020617")
+    /// Boşluğun orta durağı — nötr odanın gradyan beli.
+    static let zeminBoslukOrta = Color(hex: "0A1526")
+    /// Derinlik — disclaimer perdesinin üst durağı (`deepNavy` ile çift).
+    static let zeminDerinlik = Color(hex: "020610")
+    /// Disclaimer panelinin kart laciverti — o dosyada ÜÇ kez tekrarlıydı.
+    static let kartLacivert = Color(hex: "0F1A2E")
+    /// Klavye silüetinin arka levhası (`ReaderLoadingView` Canvas).
+    /// `readerInk` (0F4D3E) DEĞİLDİR — o ustanın mürekkebi, bu levha.
+    static let zeminKlavye = Color(hex: "0F1D3A")
+    /// Panel yüzeyi — açılır seçici ve fiyat sayfası AYNI değeri iki dosyada
+    /// ve ikisi de `#` önekiyle yazıyordu.
+    static let panelYuzeyi = Color(hex: "072736")
+
+    // ── TEKİL KİMLİKLER ──────────────────────────────────────────────────
+    /// OAuth sağlayıcı mürekkebi — `OAuthReauthSheet` aynı değeri hem zemin
+    /// hem yazı rengi olarak kullanıyor (sağlayıcının kendi chrome'u).
+    static let oauthMurekkep = Color(hex: "1C1C1E")
+    /// Likidasyon turuncusu — pozisyon ve işlem kartlarının marj uyarısı.
+    /// Üç çağrı, iki dosya. `tierAncient` (F97316) DEĞİLDİR.
+    static let likidasyonTuruncu = Color(hex: "FF8900")
+    /// Aksiyon düğmesinin varsayılan zemini (`NewActionButton`).
+    static let aksiyonZemini = Color(hex: "0E7471")
+    /// DURUM ailesinin üçüncü üyesi: `statusOk` ve `statusAlarm` vardı,
+    /// "yönlendirme" hâlinin adı yoktu (`AuthGuardLine.guidance`).
+    static let statusRehberHex = "FFB86C"
+    static let statusRehber = Color(hex: statusRehberHex)
+    /// Hata mercanı — eşya sahne uyarısı. `brandRed` (EF4444) DEĞİLDİR.
+    static let hataMercanHex = "FF6467"
+    static let hataMercan = Color(hex: hataMercanHex)
+    /// Mühür kırmızısı — kademe çerçevesinin dövülmüş kızıl damgası.
+    static let muhurKirmizi = Color(hex: "A32C2C")
+    /// Lavanta. `LFAActivityCard` adını zaten koymuştu (`private let
+    /// lavender`); aynı değer combo merdiveninin godlike üst durağıdır.
+    static let brandLavanta = Color(hex: "C4B5FD")
+    /// Dōjō band merdiveninin "B" basamağı. Merdivenin öteki üç basamağı
+    /// ZATEN kanondaydı (S=`brandGold` · A=`brandCyan` · C=`celikNotr`);
+    /// adsız kalan tek basamak buydu.
+    static let bandYesili = Color(hex: "6FBF8F")
+    /// Dövüş fiili "art". Aynı biçimde: `strike` ve `parry` kanondaydı,
+    /// üçüncü fiil adsızdı.
+    static let fiilMenekse = Color(hex: "9D6CFF")
+
+    // ── ALTIN VE YEŞİL PARILTILARI ───────────────────────────────────────
+    /// Altın parıltısı — günlük getiri patlamasının en açık durağı.
+    static let altinParilti = Color(hex: "FFF3B0")
+    /// Sıcak altın — rozet gradyanında `brandGold` ile çift kullanılır.
+    /// `brandAmberBright` (FBBF24) DEĞİLDİR.
+    static let altinSicak = Color(hex: "FFA500")
+    /// Parlak başarı yeşili — forge sonucu gradyanı (`brandCyan` ile çift).
+    static let yesilParlak = Color(hex: "22C55E")
+    /// Seçim gradyanının açık ucu — seçili coin çipi.
+    static let secimYesili = Color(hex: "B5E3A3")
+
+    // ── KERVAN KARTI ─────────────────────────────────────────────────────
+    // Üçü de `#` önekliydi; `CaravanCardBase`in kendi malzemesi.
+    static let kervanYuzeyUst  = Color(hex: "464646")
+    static let kervanYuzeyAlt  = Color(hex: "343232")
+    static let kervanYesiliKoyu = Color(hex: "1A7142")
+
+    // ── DOKTRİN ATMOSFERİ ────────────────────────────────────────────────
+    // 🔴 ÖLÇÜLEN SÜRÜKLENME (düzeltilmedi — Reader kararı).
+    // `DoctrineAtmosphere.palette()` ile `FocusChamberEnvironment`in
+    // `WorldConfig`i AYNI doktrin→gradyan tablosunu İKİ KEZ yazıyor ve
+    // DoctrineAtmosphere'in kendi yorumu *"FocusChamberEnvironment
+    // WorldConfig ile aynı damar"* diyerek AYNILIK İDDİA EDİYOR.
+    // Ölçüldü: dokuz değerin YEDİSİ farklı. Üst duraklar ikisinde de birebir
+    // aynı (bushido 0C0800 · tetsu 0C0400), alt durak bushido'da aynı
+    // (060400) — kalanlar ayrışmış ve fark HER YERDE aynı yönde
+    // (FocusChamber daima bir tık daha açık).
+    // ⇒ Ortak olanlar `doktrin*` adını, ayrışanlar `oda*` adını aldı: adlandırma
+    //   sürüklenmeyi GİZLEMİYOR, GÖRÜNÜR kılıyor. Değerler DEĞİŞTİRİLMEDİ;
+    //   birleştirme ancak Reader kasıtsızlığı onaylarsa ve ayrı bir kalemde.
+    /// İki tabloda da birebir aynı.
+    static let doktrinBushidoUst = Color(hex: "0C0800")
+    /// İki tabloda da birebir aynı.
+    static let doktrinBushidoAlt = Color(hex: "060400")
+    /// İki tabloda da birebir aynı.
+    static let doktrinTetsuUst = Color(hex: "0C0400")
+    /// Yalnız odanın (FocusChamber) değeri — DoctrineAtmosphere'de 1E1305.
+    static let odaBushidoOrta = Color(hex: "241705")
+    /// Yalnız odanın değeri — DoctrineAtmosphere'de 00070C.
+    static let odaTempestUst = Color(hex: "00080E")
+    /// Yalnız odanın değeri — DoctrineAtmosphere'de 05141F.
+    static let odaTempestOrta = Color(hex: "06182A")
+    /// Yalnız odanın değeri — DoctrineAtmosphere'de 00050C.
+    static let odaTempestAlt = Color(hex: "00060E")
+    /// Yalnız odanın değeri — DoctrineAtmosphere'de 1E0C06.
+    static let odaTetsuOrta = Color(hex: "26100A")
+    /// Yalnız odanın değeri — DoctrineAtmosphere'de 160600.
+    static let odaTetsuAlt = Color(hex: "1A0800")
+
+    // ── COMBO MERDİVENİ (LFAPlayView `fillGradient`) ─────────────────────
+    // ⚠ BU TABLO BUGÜN HİÇBİR PİKSEL BOYAMIYOR. `LFAPlayView:2224`ün kendi
+    //   ölçümü: *"Sıfır okuyucu."* `fillGradient` mühürlü ve bilerek
+    //   bağlanmamış; geri açılması Reader'ın "$+5 tek dil" kararının
+    //   iptaline bağlı. Yani buradaki 15 token'ın görsel riski SIFIR —
+    //   ama ölü bir tabloya 15 kanon adı açmak da bir maliyettir ve
+    //   tablonun hükmü Reader'a soruldu.
+    // Merdivenin `glow` sütunu ZATEN kanona bağlıydı (brandMuted, brandCyan,
+    // brandAmberBright, tierAncient, brandRed, comboPrimal, tierPro,
+    // brandPurple, comboTranscendent); adsız kalan `fillGradient` sütunuydu.
+    // ⚠ comboPrimal (EC4899) / comboTranscendent (FCD34D) BU DURAKLAR DEĞİL:
+    //   aynı basamak, başka sütun. Yaklaşık eşleme yapılmadı.
+    static let comboSparkSlate       = Color(hex: "E2E8F0")
+    static let comboComboUst         = Color(hex: "5EEAD4")
+    static let comboHighUst          = Color(hex: "FDE68A")
+    static let comboMassiveUst       = Color(hex: "FED7AA")
+    static let comboMassiveAlt       = Color(hex: "EA580C")
+    static let comboLegendaryUst     = Color(hex: "FCA5A5")
+    static let comboLegendaryAlt     = Color(hex: "DC2626")
+    static let comboPrimalUst        = Color(hex: "F9A8D4")
+    static let comboPrimalAlt        = Color(hex: "BE185D")
+    static let comboMythicUst        = Color(hex: "DDD6FE")
+    static let comboMythicAlt        = Color(hex: "7C3AED")
+    static let comboGodlikeAlt       = Color(hex: "5B21B6")
+    static let comboTranscendentUst  = Color(hex: "FEF3C7")
+    static let comboTranscendentAlt  = Color(hex: "B45309")
+    /// Aynı lavanta, ikinci rol: merdivenin godlike üst durağı.
+    static let comboGodlikeUst = brandLavanta
+}

@@ -55,7 +55,7 @@ struct MyOrdersView: View {
                             "title": AppLocale.t("orders.mine.fault.cancel"),
                             "message": message,
                             "icon": "exclamationmark.triangle.fill",
-                            "color": "FF6467",
+                            "color": Color.hataMercanHex,
                         ]
                     )
                 }

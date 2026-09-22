@@ -61,7 +61,7 @@ enum FightStance: String, CaseIterable, Identifiable {
 
     var accent: Color {
         switch self {
-        case .ronin: return Color(hex: "8FA3AD") // nötr çelik — kazanılmamış hiçbir hat rengini taşımaz
+        case .ronin: return Color.celikNotr // nötr çelik — kazanılmamış hiçbir hat rengini taşımaz
         case .bushido: return IdentitySet.bushido.accent
         case .tempest: return IdentitySet.tempest.accent
         case .tetsu: return IdentitySet.tetsu.accent

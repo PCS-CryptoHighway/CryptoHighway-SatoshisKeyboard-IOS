@@ -394,7 +394,7 @@ struct NewTerminalView: View {
                         "title": AppLocale.t("terminal.err.pairsLoad"),
                         "message": msg,
                         "icon": "exclamationmark.triangle.fill",
-                        "color": "FF6467",
+                        "color": Color.hataMercanHex,
                     ]
                 )
             }
@@ -552,7 +552,7 @@ struct NewTerminalView: View {
                 "title": AppLocale.t("terminal.err.stalled.title"),
                 "message": AppLocale.t("terminal.err.stalled.body"),
                 "icon": "antenna.radiowaves.left.and.right",
-                "color": "FFB86C",
+                "color": Color.statusRehberHex,
             ]
         )
     }

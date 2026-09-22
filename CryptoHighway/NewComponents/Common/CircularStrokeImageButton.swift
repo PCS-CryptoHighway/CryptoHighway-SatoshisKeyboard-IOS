@@ -18,7 +18,7 @@ struct CircularStrokeImageButton: View {
             Image(imageName)
                 .resizable()
                 .renderingMode(.template)
-                .foregroundStyle(Color(hex: "787D8F"))
+                .foregroundStyle(Color.celikSoluk)
                 .frame(width: normalizeWidth(24), height: normalizeWidth(24))
                 .background(
                     Circle()

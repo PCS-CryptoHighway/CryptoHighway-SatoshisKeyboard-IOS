@@ -138,7 +138,7 @@ struct TerminalCashCard: View {
                             .inter(11, weight: .regular)
                         )
                         .foregroundStyle(
-                            Color(hex: "787D8F")
+                            Color.celikSoluk
                         )
                         .redacted(reason: showSkeleton ? .placeholder : [])
                         .shimmering(active: showSkeleton)

@@ -244,7 +244,7 @@ private struct ReaderCanvas: View {
             roundedRect: rect,
             cornerRadius: 6
         )
-        context.fill(backing, with: .color(Color(hex: "0F1D3A").opacity(0.8)))
+        context.fill(backing, with: .color(Color.zeminKlavye.opacity(0.8)))
         context.stroke(
             backing,
             with: .color(accent.opacity(0.3)),

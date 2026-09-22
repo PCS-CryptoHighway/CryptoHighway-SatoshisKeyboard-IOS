@@ -21,7 +21,7 @@ struct AuthGuardLine: View {
 
         var color: Color {
             switch self {
-            case .guidance: return Color(hex: "FFB86C")
+            case .guidance: return Color.statusRehber
             case .fault:    return Color.colorError
             }
         }

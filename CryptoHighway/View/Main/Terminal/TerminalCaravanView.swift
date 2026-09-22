@@ -305,7 +305,7 @@ struct TerminalCaravanView: View {
                 "title": title,
                 "message": error,
                 "icon": "exclamationmark.triangle.fill",
-                "color": "FF6467",
+                "color": Color.hataMercanHex,
             ]
         )
     }

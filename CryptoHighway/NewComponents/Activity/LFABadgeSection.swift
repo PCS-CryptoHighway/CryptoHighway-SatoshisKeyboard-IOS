@@ -165,7 +165,7 @@ struct LFABadgeSection: View {
                 RoundedRectangle(cornerRadius: normalize(4))
                     .fill(
                         count == 3
-                            ? LinearGradient(colors: [Color.brandGold, Color(hex: "FFA500")], startPoint: .leading, endPoint: .trailing)
+                            ? LinearGradient(colors: [Color.brandGold, Color.altinSicak], startPoint: .leading, endPoint: .trailing)
                             : LinearGradient(colors: [Color.brandCyan, Color.brandCyan.opacity(0.7)], startPoint: .leading, endPoint: .trailing)
                     )
                     .frame(width: fillWidth)

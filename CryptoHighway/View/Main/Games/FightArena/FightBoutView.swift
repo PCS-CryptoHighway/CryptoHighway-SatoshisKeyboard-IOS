@@ -185,7 +185,7 @@ struct FightBoutView: View {
 
                 Spacer()
 
-                FighterGlyph(accent: Color(hex: "5A6B75"))
+                FighterGlyph(accent: Color.celikKoyu)
                     .frame(width: normalize(56), height: normalize(96))
                     .scaleEffect(x: -1) // aynalı — rakip sola bakar
                     .scaleEffect(breath, anchor: .bottom)
@@ -314,7 +314,7 @@ struct FightBoutView: View {
         switch verb {
         case .strike: return Color.brandCyan
         case .parry: return Color.brandGold
-        case .art: return Color(hex: "9D6CFF")
+        case .art: return Color.fiilMenekse
         }
     }
 
@@ -471,7 +471,7 @@ struct FightBoutView: View {
             HStack(spacing: normalizeWidth(16)) {
                 ceremonyStat("PERFECT", "\(result.perfects)", Color.brandGold)
                 ceremonyStat("HIT", "\(result.hits)", Color.brandCyan)
-                ceremonyStat("MISS", "\(result.misses)", Color(hex: "8FA3AD"))
+                ceremonyStat("MISS", "\(result.misses)", Color.celikNotr)
             }
             .padding(.top, normalizeHeight(4))
 

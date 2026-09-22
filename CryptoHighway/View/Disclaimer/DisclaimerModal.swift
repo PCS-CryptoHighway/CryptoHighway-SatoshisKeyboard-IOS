@@ -23,7 +23,7 @@ struct DisclaimerModal: View {
         ZStack {
             // Backdrop — derin gradient, opaque (non-dismissible mood)
             LinearGradient(
-                colors: [Color(hex: "020610"), Color.deepNavy],
+                colors: [Color.zeminDerinlik, Color.deepNavy],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -108,7 +108,7 @@ struct DisclaimerModal: View {
             // var" ipucu. Animasyonsuz, dokunuşu yutmaz.
             .overlay(alignment: .bottom) {
                 LinearGradient(
-                    colors: [Color(hex: "0F1A2E").opacity(0), Color(hex: "0F1A2E")],
+                    colors: [Color.kartLacivert.opacity(0), Color.kartLacivert],
                     startPoint: .top, endPoint: .bottom
                 )
                 .frame(height: normalizeHeight(24))
@@ -161,7 +161,7 @@ struct DisclaimerModal: View {
         }
         .background(
             RoundedRectangle(cornerRadius: normalize(16), style: .continuous)
-                .fill(Color(hex: "0F1A2E"))
+                .fill(Color.kartLacivert)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16), style: .continuous)
                         .strokeBorder(Color.brandCyan.opacity(0.10), lineWidth: 0.5)

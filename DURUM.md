@@ -2,6 +2,103 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-22 · M1-B1 (ikinci yarı) · HAM RENK SÜPÜRMESİ — LITERAL 98 → 17
+
+Kanon dışı ham hex **98'den 17'ye** indi; kalan 17'nin tamamı **bilerek**
+kalandır. Ayrıntı ve Reader soruları: `reports/M1-B1-renk-supurmesi.md`.
+
+```
+ÖNCE  210 çağrı · TOKEN 46 · LITERAL 98 · KARMA 0 · DINAMIK 66 · ad-hoc 81
+SONRA 184 çağrı · TOKEN 101 · LITERAL 17 · KARMA 0 · DINAMIK 66 · ad-hoc  6
+```
+
+| kalan | adet | neden |
+|---|---|---|
+| `SideMenuView.swift` | 6 | ⛔ kapsam dışı (aşağıda borç) |
+| `DoctrineAtmosphere.swift` | 6 | ikinci-derece tablo, hükmü Reader'da |
+| `ItemTier.swift` | 5 | aynı |
+
+**Süpürme MEKANİK DEĞİLDİ ve öyle yapılmadı.** 81 literalin 65 ayrı değerinin
+hiçbiri kanondaki bir token'ın değerine eşit değildi; yani "hex'i adıyla
+değiştir" mümkün değildi. Tek dürüst biçim değeri birebir koruyup **ad koymak**
+oldu (emsal: bu dosyanın DALGA-1/3 ve K60/K67 turları). **Yaklaşık eşleme
+hiçbir yerde yapılmadı** — `787D8F` → `brandMuted` (94A3B8) rengi değiştirirdi.
+
+**Kanıt:** `** BUILD SUCCEEDED **` · **`339 NÖBET, KIRMIZI YOK`** (filo 29s) ·
+`kanon_hex_guard` ham kopya **0 = taban 0** · `kanon_disi_hex_guard` **71 → 15** ·
+push kancadan geçti, `--no-verify` YOK.
+
+⚠ **BORÇ — `SideMenuView.swift` (6 literal) + `MainTabView.swift` (0 literal).**
+İkisine de **dokunulmadı**; M1-B2'nin tek ölçülebilir garantisi bu iki dosyanın
+**sıfır satır diff'i** ve süpürme onu sessizce öldürebilirdi. Ölçüldü ve rahat:
+`SideMenuView`in dört değeri (`E6EEF0` `B9C7C7` `000304` `6D7E82`) depoda
+**başka hiçbir yerde geçmiyor**, yani kanon yasası onları zorlamıyor da.
+**Karar M1-B4'te**, Classic kabuğu konuşulurken.
+
+⚠ **DEĞER KORUNUMU ÖLÇÜLDÜ, İDDİA EDİLMEDİ.**
+`reports/renk-supurmesi/deger-korunumu.py` → *"55 dosya · 112 değiştirilen
+literal/dize · DEĞER KORUNDU"*. Token değerleri elle yazılmadı, `Color.swift`ten
+çözüldü (takma ad zinciri dahil). Ayrıca: değiştirilen hiçbir literal **temaya
+bağlı** token'a bağlanmadı ⇒ renk **dokuz temanın hepsinde** aynı.
+
+🔴 **GÖRSEL KANIT — HAM PİKSEL-DİFF BU ROTALARDA HÜKÜM VEREMEDİ.** 20 kare
+çekildi, üç koşu (önce · sonra · **aynı ikilinin ikinci koşusu**). Gürültü
+sinyalden BÜYÜK çıktı: `classic` sinyal %21,60 ↔ gürültü **%28,53**; `sk-pro`
+%7,94 ↔ **%11,84**. Sebep ölçüldü: kabuk ekranlarının yörünge halkaları ve
+ızgarası **animasyonlu**, ayrıca `createName`in %38'i iOS'un tek seferlik
+QuickType perdesi. Bu bir ÖLÇEMEYİŞtir, temiz sonuç değil.
+✅ **Yerine animasyondan etkilenmeyen ölçü alındı: süpürülen rengin ekrandaki
+PİKSEL SAYISI.** 32 değer × 20 kare: **hepsi birebir aynı.** En büyük ham farkı
+veren kare (`sk-train-dojo` %8,94) tam da süpürülen bir rengi **3883 pikselle**
+taşıyan karedir ve **3883 → 3883**. Tek istisna `sk-pro`da `0F1A2E` 3→2 px
+(o renk orada bir yüzey değil, kenar yumuşatma isabeti).
+⚠ Sınır: bu kareler oyunun İÇİNE bakmaz (`tema-kare.sh` sınırı); süpürülen 55
+token'ın çoğunun ekranı henüz karneye girmedi — onların kanıtı değer korunumu.
+
+⚠ **İKİ İŞ İSTEMEDEN KAPSAMA GİRDİ, ikisi de `kanon_hex_guard` Y1'in (taban 0)
+zorlaması.** (1) Beş değerin ikizi ikinci-derece tablolardaydı → 6 literal
+çevrildi; `DoctrineAtmosphere` ve `ItemTier` artık **karma** dosyalardır
+(paylaşılan değer token, ayrışan değer ham) ve bu **bilerek**dir: adlandırma
+sürüklenmeyi gizlemiyor, görünür kılıyor. (2) Ad verilen altı değerin
+`"color": "FF6467"` biçiminde **31 ham dize kopyası** vardı — renk mandalı
+bunları hiç saymıyordu (çağrı değil, veri). Nöbetin kendi reçetesiyle altı
+`<token>Hex` sabitine bağlandı.
+
+🔶 **AÇIK BORÇ — altı dosyaya `import SwiftUI` girdi** (`ViewModel/` ve
+`Service/`). `Color.swift`in kendi hükmü buna karşı uyarıyor: *"Tek bir dize
+uğruna oraya SwiftUI sokmak, kusuru düzeltirken mimariyi bozmak olurdu"*
+(`KimlikRenkleri` notu). Emsal var (`SignalViewModel`, 13.2) ama emsal hüküm
+değildir. **Doğru çözüm:** altı hex `Foundation`-only bir taşıyıcıya alınır,
+import'lar sökülür. Ayrı ve küçük bir parti; Reader'a soruldu.
+
+⚠ **YAPISAL KISIT ÖLÇÜLDÜ:** `rdl_token_guard`ın `KANON`u **tek dosyaya
+çivilidir** (`Color.swift`). Başka dosyaya konan bir token nöbetin gözünde hâlâ
+"kanon dışı LITERAL"dir. Yani önceki turun önerdiği "ayrı saf-veri paleti"
+bugün mandalla ÇELİŞİYOR; palet bölünecekse önce nöbetin `KANON` tanımı
+çoğullaşmalıdır.
+
+⚠ **BİR NÖBET KIRMIZI YANDI VE GERÇEKTİ:** `cizim_adi_guard` C1 —
+`LFAActivityCard`ın `private let lavender` takma adı gradyan listesinde
+**çıplak** duruyordu. Takma ad söküldü. Kusur bendeydi: ajanlara "yerel
+bildirimi silme" talimatını ben vermiştim.
+
+⚠ **ÖLÇÜLEN İKİ SÜRÜKLENME (düzeltilmedi, Reader'a):** (1)
+`DoctrineAtmosphere` yorumu *"FocusChamberEnvironment ile aynı damar"* diyor
+ama **dokuz değerin yedisi farklı** (üst duraklar aynı, ara tonlar ayrışmış,
+fark her yerde aynı yönde) — kasıt mı kaza mı **ölçülemedi**. (2) Drop
+tablosunun "Ancient"ı `FF4500`, kanon `tierAncient` `F97316` — aynı ad iki
+değer; "Basic" ise `StreakHubView`da `808080`, `PurchaseScreen`de `.gray`.
+İkisi de süpürmeden ÖNCE de böyleydi.
+
+⚠ **`LFAPlayView` combo merdiveni: 15 token ÖLÜ KODA açıldı.** Dosyanın kendi
+ölçümü (`:2224`) `fillGradient` için *"Sıfır okuyucu"* diyor — mühürlü ve
+çağrısız. Görsel risk sıfır, ama maliyet gerçek; hükmü Reader'a soruldu.
+
+**Yöntem:** üç turda 20 ajan, dosya grupları **ayrık**. Adlandırma ajanlara
+bırakılmadı — sınıflama toplandıktan sonra kanon bloğu tek elden yazıldı, çünkü
+ayrık dosya grupları çakışmayı önler ama **ad çakışmasını önlemez** (iki grup
+`787D8F` ve `8FA3AD` için aynı adı önermişti).
+
 ## 2026-09-22 · M1-B3 · ⓘ SİSTEMİ AYAKTA (`SKBilgiSayfasi`, 195 sayfa)
 
 Ray satırındaki ⓘ artık bir sayfa açıyor. **Beş bölüm:** WHAT IT IS · HOW IT
