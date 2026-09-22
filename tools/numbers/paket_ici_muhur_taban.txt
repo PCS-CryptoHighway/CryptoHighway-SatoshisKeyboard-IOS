@@ -1,0 +1,11 @@
+# PAKET-İÇİ MÜHÜR MANDALI — `ios_sozlesme_guard`ın "SÖZLEŞME: PAKET-İÇİ"
+# muafiyetini taşıyan tip sayısı (bulgu #36).
+# Mühür bir muafiyettir: taşıyan tipin alanları sunucu deposunda ARANMAZ.
+# Bu sayı yalnız GEREKÇE SATIRIYLA artar (tarih · tip · neden bu JSON bir ağ
+# yanıtı değil). Düşünce aynı commit'te buraya işlenir; nöbet "TABAN
+# SIKILABİLİR" der ama tabanı kendisi yazmaz.
+#
+# 2026-09-22 · TABAN DOĞDU — 3, ağaçta ölçüldü (hepsi SK/Bilgi/SKBilgiKatalog.swift):
+#   SKBilgiSayfa · Ayna · Dosya — ⓘ kataloğu ve manifesti uygulama paketinde
+#   durur (Reader kararı K1=A), sunucu bu JSON'u hiç göndermez.
+3

@@ -53,6 +53,16 @@ hepsi yanlış pozitifti ([[feedback_ham_sayi_yaniltir]], bugün yedinci kez):
      yere konursa gerçek bir tel tipini kör eder. Tel tipi ile paket tipini
      ayıran soru tektir: *bu JSON bir ağ yanıtı mı?*
 
+     🔴 MÜHÜR MANDALLIDIR (2026-09-22, bulgu #36). İlk yazımda mühür
+     SAYISIZ ve TABANSIZDI: herkes kendi tipine yorum yazıp kendine muafiyet
+     verebiliyordu ve nöbet bunu hiç söylemiyordu — yani "sunucuda yok"
+     kırmızısını susturmanın bedava yolu açıktı. Artık nöbet her koşuda
+     mühürlü tipleri SAYAR ve ADLARIYLA basar; sayı `paket_ici_muhur_taban.txt`
+     tabanını aşarsa KIRMIZI. Taban yalnız GEREKÇE SATIRIYLA artar; sayı
+     düşerse nöbet "TABAN SIKILABİLİR" der. Taban dosyası YOKSA nöbet onu
+     kendisi yazıp yeşil DÖNMEZ — "VAKUM: taban yok" KIRMIZISI verir
+     ([[feedback_vakum_basari]]).
+
 ⚠ KAPSAM SINIRI (yazılı): ad araması VARLIK ölçer, ANLAM değil. Sunucuda aynı
 adı taşıyan alakasız bir değişken de "geçiyor" sayılır ⇒ bu nöbet bir TAVAN
 verir. Gerçek kanıt, uçtan uca decode testidir (emsal:
@@ -73,6 +83,7 @@ from kaynak import yorumsuz  # noqa: E402
 
 IOS = KOK / 'CryptoHighway'
 SRV = Path.home() / 'Documents' / 'CryptoH1' / 'CryptoHighwayServer'
+MUHUR_TABAN = Path(__file__).with_name('paket_ici_muhur_taban.txt')
 
 TIP_BASI = re.compile(
     r'^\s*(?:public\s+|internal\s+|private\s+|fileprivate\s+)?(?:final\s+)?'
@@ -138,6 +149,25 @@ def _tarama_kokleri() -> list:
             if kok.is_dir():
                 kokler.append((kok, desen))
     return kokler
+
+
+def muhur_tabani():
+    """`paket_ici_muhur_taban.txt`in ilk yorumsuz satırındaki sayı.
+
+    Dosya yoksa ya da sayı okunamıyorsa None — çağıran bunu KIRMIZI sayar;
+    tabanı kendisi YAZMAZ (kendi kendine yazıp yeşil dönen nöbet vakumdur).
+    """
+    if not MUHUR_TABAN.is_file():
+        return None
+    for l in MUHUR_TABAN.read_text(encoding='utf-8').splitlines():
+        l = l.strip()
+        if not l or l.startswith('#'):
+            continue
+        try:
+            return int(l.split()[0])
+        except ValueError:
+            return None
+    return None
 
 
 def main() -> int:
@@ -208,6 +238,29 @@ def main() -> int:
                 muhurlu.add(mm.group(1))
         if muhurlu:
             paket_ici[q] = muhurlu
+
+    # ── MÜHÜR MANDALI (bulgu #36) — mühür sayılır, adıyla basılır ─────────
+    muhur_listesi = sorted(
+        f'{q.relative_to(IOS)} · {t}'
+        for q, tipler in paket_ici.items() for t in tipler
+    )
+    muhur_sayisi = len(muhur_listesi)
+    muhur_taban = muhur_tabani()
+    muhur_kirmizi: list = []
+    muhur_notu = ''
+    if muhur_taban is None:
+        muhur_kirmizi.append(
+            f'VAKUM: taban yok — {MUHUR_TABAN.name} bulunamadı ya da sayı '
+            'okunamadı. Nöbet tabanı kendisi YAZMAZ; mühür sayısı '
+            f'({muhur_sayisi}) gerekçesiyle elle işlenir.')
+    elif muhur_sayisi > muhur_taban:
+        muhur_kirmizi.append(
+            f'PAKET-İÇİ MÜHRÜ ARTTI: {muhur_sayisi} > taban {muhur_taban}. '
+            'Mühür bir muafiyettir; yeni tip gerçekten paket içiyse '
+            f'{MUHUR_TABAN.name}ye GEREKÇE SATIRIYLA işlenir.')
+    elif muhur_sayisi < muhur_taban:
+        muhur_notu = (f'🟢 PAKET-İÇİ TABAN SIKILABİLİR: {muhur_sayisi} < taban '
+                      f'{muhur_taban} — {MUHUR_TABAN.name}yi düşür')
 
     MUHUR = 'MÜHÜRLÜ — ULAŞILAMAZ YÜZEY'
     muhurlu_klasorler = {
@@ -295,15 +348,27 @@ def main() -> int:
                     '       ⇒ Yön kuralı: alan SUNUCUYA eklenir; iOS modeli kısılmaz.'
                 )
 
-    if kirmizi:
-        print(f'🔴 iOS SÖZLEŞMESİ KIRIK: {len(kirmizi)}')
+    def muhur_bas():
+        taban_yazi = '—' if muhur_taban is None else str(muhur_taban)
+        print(f'   · PAKET-İÇİ MÜHÜR: {muhur_sayisi} tip (taban {taban_yazi})')
+        for x in muhur_listesi:
+            print(f'       - {x}')
+        if muhur_notu:
+            print(f'   {muhur_notu}')
+
+    if kirmizi or muhur_kirmizi:
+        print(f'🔴 iOS SÖZLEŞMESİ KIRIK: {len(kirmizi) + len(muhur_kirmizi)}')
+        for x in muhur_kirmizi:
+            print(f'   ✕ {x}')
         for x in kirmizi:
             print(f'   ✕ {x}')
         for x in uyari:
             print(f'   ⚠ {x}')
+        muhur_bas()
         return 1
 
     print(f'✅ iOS SÖZLEŞMESİ TEMİZ — {bakilan} zorunlu alan sunucuya karşı ölçüldü')
+    muhur_bas()
     for x in uyari:
         print(f'   · ⚠ LATENT (ebeveyn opsiyonel, bugün ekran boşaltmıyor): {x}')
     print('   · ⚠ SINIR: ad araması VARLIK ölçer, ANLAM değil — gerçek kanıt '
