@@ -98,6 +98,36 @@ koptuğunu söyledi** — sessizce yeşil kalmadı. Çapa iki biçimi de tanıya
 
 ---
 
+### B5.3 · "EKSİLTME YASAK" ARTIK BİR NÖBET — 339 → 340
+
+*"1.3'te görünen her kart görünür"* iddiası **bir kareden okunamaz** ve bu
+ölçüldü: Activity'nin kartlarının yedisi self-gating (`TrueMindCard` ·
+`ActivityPnl` · `DailyReturnActivityCard` · `QuestStripView` ·
+`OrderPresenceCard` · `DailyChallengeActivityCard` · `GameModulesCard`),
+karne karesi ise verisiz probe'la alınıyor. Karede yok olan bir kartın
+"silinmiş" mi "bugün verisi yok" mu olduğu **aynı şekle sahip**. Bir kareyle
+ölçülemeyen şey koddan ölçülür.
+
+`activity_kart_envanteri_guard` 1.3'ün **canlı hattındaki**
+(`eski/inis/gorsel-1`) `ActivityView.swift`i git'ten okur, aynı süzgeçten
+geçirir ve kümeleri karşılaştırır:
+
+```
+✅ ACTIVITY ENVANTERİ TAM  (1.3: 50 yüzey · 2.0: 50 · eksilen 0 · eklenen 0)
+```
+
+⚠ **NÖBETİN KÖR OLMADIĞI KANITLANDI.** `activity_kart_envanteri_mutasyon.py`
+`CharacterHeroCard(` çağrısını geçici olarak siler: nöbet kırmızı yanıyor,
+dosya geri yazılıyor. Mutasyon betiği `sys.exit(main())` deseni taşımaz —
+koşucu onu nöbet sanıp paralel suite sokardı (kendi kaydı: TestFlight 347).
+
+⚠ **NE ÖLÇMEZ:** kartın İÇİNİN aynı kaldığını. Bu nöbet *"kart hâlâ ekranda
+çağrılıyor mu"* der, *"aynı mı görünüyor"* demez — onun hakemi karedir.
+
+**Nöbet sayısı 339 → 340.**
+
+---
+
 ## 2026-09-22 · M1-B4 · CLASSIC KABUK ANAHTARI — ÜÇ YERDE, CANLI
 
 Anahtar üç yerde duruyor ve **kök canlı yeniden kuruluyor**: Ayarlar › Mode ·
