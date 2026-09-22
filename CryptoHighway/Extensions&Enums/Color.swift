@@ -529,6 +529,11 @@ extension Color {
     ///   opaklığı budur; karar uzun basışa dönerse bu rol boşa düşer, ve
     ///   o gün tek satır değişir.
     static var rdlBilgi: Color { brandCyan.opacity(0.40) }
+    /// ⓘ dairesinin çerçevesi: §0.3 *"soluk çerçeve · %40 opaklık"*. Önceki
+    /// hâl çerçeveyi de vurgu renginde çiziyordu (denetim #8). %40 bütün
+    /// düğmenindir; iki parça ayrı renkte olduğu için alfa her birinin kendi
+    /// adlı rolünde (adsız `.opacity` taşıyıcıya serpilmez).
+    static var rdlBilgiCerceve: Color { rdlSoluk.opacity(0.40) }
     /// Kazanç, yukarı mum (= `brandGreen`).
     static var rdlKazanc: Color { brandGreen }
     /// SK long/yukarı, veri değerleri. Pro'da `lfa-second-blue` (#53EAFD).

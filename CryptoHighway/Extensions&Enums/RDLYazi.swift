@@ -133,13 +133,17 @@ enum RDLYaziRolu {
     case buyukDeger
     /// Satır ve liste metni.
     case satirMetni
+    /// ⓘ glifi (§0.3 rol tablosu): gövde ailesi · 400 · 10 · aralık 0 ·
+    /// kasasız. Etiket rolü DEĞİLDİR — 2026-09-22'ye kadar `.etiket`ti ve
+    /// büyük harf + 2,2 pt aralık glifi daireden kaydırıyordu (denetim #8).
+    case bilgi
 
     /// Tasarım puntosu (ölçek T1 içinde).
     var punto: CGFloat {
         switch self {
         case .bolum, .eylem, .ad: return 10
         case .satir, .mantra: return 9
-        case .etiket, .rozet: return 10
+        case .etiket, .rozet, .bilgi: return 10
         case .dugme, .satirMetni: return 12
         case .tus: return 15
         case .kartBasligi: return 14
@@ -157,7 +161,7 @@ enum RDLYaziRolu {
         case .rozet, .dugme: return 0.15 * punto
         case .tus: return 0.20 * punto
         case .kartBasligi: return 0.04 * punto
-        case .buyukDeger, .satirMetni: return 0
+        case .buyukDeger, .satirMetni, .bilgi: return 0
         }
     }
 
@@ -167,7 +171,7 @@ enum RDLYaziRolu {
         switch self {
         case .bolum, .satir, .eylem: return .uppercase
         case .etiket, .rozet, .dugme, .tus: return .uppercase
-        case .ad, .mantra, .kartBasligi, .buyukDeger, .satirMetni: return nil
+        case .ad, .mantra, .kartBasligi, .buyukDeger, .satirMetni, .bilgi: return nil
         }
     }
 
@@ -176,7 +180,7 @@ enum RDLYaziRolu {
     var agirlik: Font.Weight {
         switch self {
         case .bolum, .satir, .eylem, .ad, .mantra: return .black
-        case .etiket, .satirMetni: return .regular
+        case .etiket, .satirMetni, .bilgi: return .regular
         case .rozet, .dugme, .tus, .kartBasligi, .buyukDeger: return .bold
         }
     }
@@ -193,7 +197,7 @@ enum RDLYaziRolu {
             return TemaYonetici.yazi.baslik
         // ⚠ Sayılar GÖVDE ailesindedir: "başlık ağırlığı sayılara
         //   uygulanmaz" (§0.3) — rakam hizası başlık ailesinde bozulur.
-        case .buyukDeger, .satirMetni:
+        case .buyukDeger, .satirMetni, .bilgi:
             return TemaYonetici.yazi.govde
         }
     }
