@@ -40,4 +40,32 @@ extension View {
             #endif
         }
     }
+
+    /// 🔴 CANLI KABUK DEĞİŞİMİNİ ÖLÇEN KAPI — `-sk_kabuk_degis <mod>`.
+    ///
+    /// Reader hükmü 1c ("kök canlı yeniden kurulsun") bu adımın EN RİSKLİ
+    /// iddiasıdır: çalışan bir `MainTabView` sökülüp yerine `SKKokKabuk`
+    /// kuruluyor. Bu tam olarak `root_purity_guard`ın kapattığı kusur
+    /// sınıfının yaşadığı yerdir — *"derleme geçer, testler yeşildir,
+    /// simülatör açılır, CİHAZ DONAR."* Bir dokunuşla denemenin yolu bu
+    /// Mac'te kapalı olduğuna göre (`xcode-select`, `CLAUDE.md` §9), iddiayı
+    /// ölçüsüz bırakmak ile ölçülebilir bir kapı açmak arasında seçim vardı.
+    ///
+    /// Kapı GERÇEK yolu kullanır: `SKKabukSecimi.sec(_:)` — yani ölçülen şey
+    /// oyuncunun dokunuşunun çağıracağı kodun ta kendisidir, taklidi değil.
+    /// Gecikme, kökün ilk kurulumunun bitmesi içindir.
+    ///
+    /// ⚠ RELEASE'te derlenmez.
+    func skKareProbuKabukDegisimi() -> some View {
+        onAppear {
+            #if DEBUG
+            let a = ProcessInfo.processInfo.arguments
+            guard let ix = a.firstIndex(of: "-sk_kabuk_degis"), ix + 1 < a.count,
+                  let hedef = KabukModu(rawValue: a[ix + 1]) else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) {
+                SKKabukSecimi.ortak.sec(hedef)
+            }
+            #endif
+        }
+    }
 }

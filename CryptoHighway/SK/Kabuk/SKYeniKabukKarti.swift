@@ -88,10 +88,21 @@ struct SKYeniKabukKarti: View {
         //   İlk yazımda kartın zeminini `RoundedRectangle().fill(...)` +
         //   ayrı bir `stroke` ile kendim kurdum; `kap_zemini_guard` Z1
         //   kırmızı yandı ve haklıydı: depodaki 669 kabın kanonik kabuğu
-        //   `.cardStyle()`tır (69 çağrı) ve o kabuk yalnız dolgu değil,
-        //   kartın DÖVÜLMÜŞ KENARINI da taşır. Elle kurulan her kabuk o
-        //   kenarı sessizce düşürür — yeni bir lehçe doğar.
-        .cardStyle()
+        //   `.cardStyle()`tır ve o kabuk yalnız dolgu değil, kartın
+        //   DÖVÜLMÜŞ KENARINI da taşır. Elle kurulan her kabuk o kenarı
+        //   sessizce düşürür — yeni bir lehçe doğar.
+        //
+        // 🔴 DOLGU `rdlZemin`, VARSAYILAN `kartZemini` DEĞİL — VE SEBEBİ
+        //    KAREDE GÖRÜLDÜ. Varsayılan kart malzemesi Pro temasında siyah
+        //    α0,2'dir; bir KARTIN üstünde durduğu ekran zaten opaktır, o
+        //    yüzden orada doğrudur. Bu yüzey bir kart değil bir PERDEdir:
+        //    ilk karede altındaki Activity ekranı kartın İÇİNDEN okunuyordu
+        //    ("Barbell Modu" yazısı başlığın arkasından geçiyordu). Saydam
+        //    bir perde ucuz durur (hüküm 38) ve okunmaz. `rdlZemin` ekranın
+        //    kendi opak zeminidir; emsal `SKBilgiSayfasi:73`, aynı sınıf
+        //    yüzey, aynı çözüm. Malzeme alfabesine yeni bir ad GİRMEZ —
+        //    `cardStyle` zaten tek bir `fill(fill)` çağrısıdır.
+        .cardStyle(fill: .rdlZemin)
     }
 
     private func dugme(_ metin: String, birincil: Bool,

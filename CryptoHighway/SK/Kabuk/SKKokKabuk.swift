@@ -75,6 +75,10 @@ struct SKKokKabuk: View {
             SKCekmece(acik: $cekmeceAcik)
             SKBilgiSayfasi(istek: $bilgiIstegi)
         }
+        // M1-B4 · kare argümanı (DEBUG-only) — Classic çekmecesiyle AYNI
+        // kapı, çünkü iki çekmecenin karesi aynı koşuda alınmalı; iki ayrı
+        // alet iki ayrı kareyi kıyaslanamaz kılardı. Gerekçe `SKKareProbu`da.
+        .skKareProbu(cekmece: $cekmeceAcik)
         .onAppear {
             router.activeTab = dunya.yigin
             router.selectedBottomTab = dunya.yigin

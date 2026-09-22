@@ -122,6 +122,17 @@ struct SideMenuView: View {
                         // User Header Profile Section
                         headerSection
 
+                        // M1-B4 · ÇEKMECENİN TEPESİNDEKİ KABUK ANAHTARI
+                        // (plan §0.3 · h.46; Reader hükmü 1a, 2026-09-22).
+                        // Çizim burada DEĞİL, `SKKabukAnahtari`de: SK
+                        // çekmecesi de aynı bileşeni aynı yerde çağırır, yani
+                        // "aynı rol, iki gramer" bir söz değil tek koddur.
+                        // Bileşen yalnız rol token'ları okur — bu dosyaya
+                        // yedinci bir ham hex girmez.
+                        SKKabukAnahtari(kapanis: closeMenu)
+                            .padding(.horizontal, normalizeWidth(16))
+                            .padding(.top, normalizeHeight(12))
+
                         ScrollView(.vertical, showsIndicators: false) {
                             // 2026-05-02 — Kullanıcı direktifi: kategori
                             // tıklayınca alt itemler açılır (accordion).

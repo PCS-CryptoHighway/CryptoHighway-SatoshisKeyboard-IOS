@@ -44,6 +44,9 @@ struct SKKabukKapisi: View {
                     SKYeniKabukKarti { kartDuruyor = false }
                 }
             }
+            // DEBUG-only ölçüm kapısı: canlı kabuk değişimini kareyle ölçer.
+            // Gerekçesi `SKKareProbu`da; RELEASE'te derlenmez.
+            .skKareProbuKabukDegisimi()
     }
 
     // ⚠ `.id(...)` BİLEREK YOK. İki dal İKİ AYRI TİPTİR; SwiftUI'nin

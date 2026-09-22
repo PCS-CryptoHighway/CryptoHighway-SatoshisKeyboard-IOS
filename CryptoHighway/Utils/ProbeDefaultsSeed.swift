@@ -85,7 +85,13 @@ enum ProbeDefaultsSeed {
         //    Tohum bir CEVAP yazar (`classic`), çünkü kartın anahtarı üç hâlli
         //    değil iki hâllidir: boş = sorulmadı, dolu = cevaplandı. Kartın
         //    KENDİ karesi bu tohum olmadan çekilir.
-        d.set(KabukModu.classic.rawValue, forKey: SKKabukKarti.anahtar)
+        //    ⚠ `-sk_kart` verilirse bu satır ATLANIR: kartın KENDİ karesi
+        //      seedin geri kalanına (disclaimer, coachmark) ihtiyaç duyar
+        //      ama kartı kapatmamalıdır. Tek kare için ikinci bir tohum
+        //      yazmak iki gerçek üretirdi.
+        if !ProcessInfo.processInfo.arguments.contains("-sk_kart") {
+            d.set(KabukModu.classic.rawValue, forKey: SKKabukKarti.anahtar)
+        }
 
         // İDDİASINI DOĞRULAYAN KAPI: yazdım demek yeterli değil, GERİ OKU.
         // Sessizce başarısız bir tohum, karenin neden perde gösterdiğini
