@@ -1,30 +1,31 @@
 #!/bin/bash
 # ═══════════════════════════════════════════════════════════════════════════
 # API KAPISI — TestFlight derlemesi ÜRETİM sunucusuna bağlanmasın.
-# (2026-09-22, M1-B düzeltme · orkestra denetimi #1)
+# (2026-09-22, M1-B düzeltme · orkestra denetimi #1; izin listesi 2026-09-23)
 # ═══════════════════════════════════════════════════════════════════════════
 #
 # ═══ KUSUR NEYDİ ═══════════════════════════════════════════════════════════
-# `APIConfig.baseURL` (APIClient.swift) Release'te `SKAPIBase` boşsa ÜRETİM
-# adresine düşer, ve Release'in `SK_API_BASE`i BOŞTU. Yani `testflight.sh`
-# bugün koşsaydı 2.0 beta canlı veritabanına bağlanırdı — plan §0.3 KORUMA
-# KURALI (1) ve (4)'ün tam karşıtı: *"üretime yalnız M9'da"*. Arşivi durduran
-# tek bir satır yoktu; kusur bugün tetiklenmedi, çünkü 2.0 treninde henüz
-# hiçbir TestFlight atılmadı.
+# (1) `APIConfig.baseURL` Release'te adres boşsa ÜRETİME düşüyordu. Kapı bunu
+#     yalnız betikte tutuyordu; Xcode Organizer'dan alınan arşiv kapıdan
+#     geçmez. Çare KODDA: yedek kaldırıldı, adres yoksa uygulama OFFLINE açılır
+#     (`APIConfig.adres == nil`), üretim adresi kodda yok
+#     (`tools/numbers/api_uretim_adresi_guard.py`).
+# (2) Kapı KARA LİSTEYDİ (üretim host'ları): sondaki nokta
+#     (`api.cryptohighway.app.`), `?x=1`/`#x` ekleri, ham üretim IP'si, başka
+#     `*.cryptohighway.app` alt alanı ve `http://localhost:3000` (telefonda =
+#     hiçbir yer) GEÇİYORDU. Kara liste bilinmeyeni geçirir.
 #
-# ═══ KAPI NE DER ═══════════════════════════════════════════════════════════
-#   · Etkin adres = ortamdaki `SK_API_BASE` (verildiyse; arşive de AYNEN
-#     geçirilir) ya da Release yapılandırmasının `SK_API_BASE`i.
-#   · Adres BOŞSA → KIRMIZI. Boş, `APIConfig`in üretime düşmesi demektir;
-#     "adres yok" ile "üretim" AYNI ŞEKLE sahiptir.
-#   · Adresin host'u ÜRETİM ise → KIRMIZI.
-#   · `SK_YAYIN_HAZIRLIGI=1` iki kırmızıyı da düşürür — yalnız M9'un yayın
-#     günü içindir ve kullanıldığında YÜKSEK SESLE basılır.
-#
-# ═══ ÜRETİMİN LİSTESİ NEREDEN GELİR ════════════════════════════════════════
-# Elle yazılmış liste + `APIClient.swift`in Release yedeği KODDAN okunur.
-# Biri yedeği yeni bir üretim adresine çevirirse kapı onu da üretim sayar;
-# yedek okunamazsa kapı KIRMIZI yanar (ölçemediği şeye "geçti" demez).
+# ═══ KAPI NE DER (İZİN LİSTESİ) ════════════════════════════════════════════
+#   GEÇER yalnız şu biçim:  http://A.B.C.D[:PORT][/]
+#     · A.B.C.D özel ağ IP'si: 10/8 · 172.16/12 · 192.168/16 (RFC 1918)
+#     · sekizliler ondalık, baştaki sıfır YOK (`010` sekizlik okunabilir)
+#     · port 1–65535; yol, sorgu (`?`), parça (`#`), kullanıcı (`@`) YOK
+#     · şema küçük harf; Info.plist'te NSLocalNetworkUsageDescription VAR
+#   Geri kalan HER ŞEY KIRMIZI: boş (= OFFLINE derleme), ad (localhost,
+#   .local, her *.cryptohighway.app), genel IP (üretim 56.228.79.197 dahil),
+#   loopback, biçim dışı her yazım. Staging tanımlanınca listeye O girer.
+#   `SK_YAYIN_HAZIRLIGI=1` (yalnız M9 yayın günü) düz biçimli bir https
+#   adresini de geçirir ve YÜKSEK SESLE basar; boş adresi ASLA geçirmez.
 #
 # Kullanım:  source scripts/api-kapisi.sh ; api_kapisi "<etkin adres>"
 # Sınav   :  bash scripts/api-kapisi-sinavi.sh
@@ -32,74 +33,61 @@
 
 API_KAPISI_KOK="${API_KAPISI_KOK:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
-# Adresin küçük harfli host'u; şema yoksa boş döner.
-api_kapisi_host() {
-  local u="$1"
-  case "$u" in http://*|https://*) ;; *) echo ""; return ;; esac
-  u="${u#*://}"; u="${u%%/*}"; u="${u##*@}"; u="${u%%:*}"
-  printf '%s' "$u" | tr '[:upper:]' '[:lower:]'
+# Ondalık 0–255, baştaki sıfırsız.
+api_kapisi_sekizli() { [[ "$1" =~ ^(0|[1-9][0-9]{0,2})$ ]] && [ "$1" -le 255 ]; }
+
+# `http://A.B.C.D[:PORT][/]` ve A.B.C.D RFC 1918 ise 0.
+api_kapisi_ozel_ag() {
+  local re='^http://([0-9]+)\.([0-9]+)\.([0-9]+)\.([0-9]+)(:([0-9]+))?/?$'
+  [[ "$1" =~ $re ]] || return 1
+  local a=${BASH_REMATCH[1]} b=${BASH_REMATCH[2]} c=${BASH_REMATCH[3]} d=${BASH_REMATCH[4]} p=${BASH_REMATCH[6]}
+  for o in "$a" "$b" "$c" "$d"; do api_kapisi_sekizli "$o" || return 1; done
+  if [ -n "$p" ]; then [[ "$p" =~ ^[1-9][0-9]{0,4}$ ]] && [ "$p" -le 65535 ] || return 1; fi
+  [ "$a" -eq 10 ] && return 0
+  [ "$a" -eq 172 ] && [ "$b" -ge 16 ] && [ "$b" -le 31 ] && return 0
+  [ "$a" -eq 192 ] && [ "$b" -eq 168 ] && return 0
+  return 1
 }
 
-# Üretim host'ları: sabit üçlü + APIClient.swift'in Release yedeği.
-api_kapisi_uretim_hostlari() {
-  local f="$API_KAPISI_KOK/CryptoHighway/Service/Core/APIClient.swift"
-  [ -f "$f" ] || return 1
-  # `#else` dalındaki `return URL(string: "…")!` satırı — Release yedeği.
-  local yedek
-  yedek=$(awk '/#else/{e=1} /#endif/{e=0} e && /return URL\(string: "/{print; exit}' "$f" \
-    | sed -E 's/.*URL\(string: "([^"]*)".*/\1/')
-  [ -n "$yedek" ] || return 1
-  printf '%s\n' api.cryptohighway.app cryptohighway.app www.cryptohighway.app \
-    "$(api_kapisi_host "$yedek")" | sort -u
+# Teşhis için (karar DEĞİL): adres üretime benziyor mu?
+api_kapisi_uretime_benzer() {
+  local h
+  h=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
+  case "$h" in *cryptohighway.app*|*56.228.79.197*) return 0 ;; esac
+  return 1
 }
 
 api_kapisi() {
-  local adres="$1" host uretim
-  uretim=$(api_kapisi_uretim_hostlari) || {
-    echo "🔴 API KAPISI: APIClient.swift'in Release yedeği OKUNAMADI — üretimin adı bilinmiyor."
-    echo "   Ölçemediğim şeye 'geçti' demem — arşiv BAŞLATILMADI"; return 1; }
+  local adres="$1"
   if [ -z "$adres" ]; then
-    if [ "${SK_YAYIN_HAZIRLIGI:-0}" = 1 ]; then
-      echo "   ⚠⚠ SK_YAYIN_HAZIRLIGI=1 — SK_API_BASE BOŞ ⇒ derleme ÜRETİME bağlanır (yayın günü, M9)."
-      return 0
-    fi
-    echo "🔴 API KAPISI: SK_API_BASE BOŞ ⇒ Release derlemesi ÜRETİME düşer (APIConfig yedeği)."
-    echo "   Koruma kuralı 4: TestFlight yerel/staging'e bakar, üretime yalnız M9'da."
+    echo "🔴 API KAPISI: SK_API_BASE BOŞ ⇒ OFFLINE derleme (APIConfig.adres = nil) — sunucusuz TestFlight atılmaz."
     echo "   Yol: SK_API_BASE=\$(bash scripts/yerel-api-adresi.sh) bash scripts/testflight.sh (TESTFLIGHT.md)"
-    echo "        (staging gelince onun adresi). Yayın günü: SK_YAYIN_HAZIRLIGI=1 — arşiv BAŞLATILMADI"
+    echo "   — arşiv BAŞLATILMADI"
     return 1
   fi
-  host=$(api_kapisi_host "$adres")
-  if [ -z "$host" ]; then
-    echo "🔴 API KAPISI: SK_API_BASE='$adres' http(s):// ile başlamıyor — adres değil. Arşiv BAŞLATILMADI"
-    return 1
-  fi
-  # ANONİMLİK (orkestra 2026-09-23): Bonjour adı (`….local`) makinenin adını
-  # taşır ve adres ikilinin Info.plist'ine GİRER. Yerel sunucu IP ile verilir.
-  case "$host" in *.local)
-    echo "🔴 API KAPISI: SK_API_BASE='$adres' bir Bonjour adı (.local) — makine adı ikiliye girer."
-    echo "   IP kullan: SK_API_BASE=\$(bash scripts/yerel-api-adresi.sh) — arşiv BAŞLATILMADI"
-    return 1 ;;
-  esac
-  # YEREL AĞ İZNİ: özel ağ adresine bağlanan derleme `NSLocalNetworkUsageDescription`
-  # taşımazsa iOS izni SORMAZ ve bağlantı sessizce düşer (ölçüldü: anahtar
-  # 2026-09-23'e kadar yoktu). Kaynak plist'te yoksa kırmızı.
-  case "$host" in 10.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*)
-    /usr/libexec/PlistBuddy -c 'Print :NSLocalNetworkUsageDescription' \
-      "$API_KAPISI_KOK/CryptoHighway/Info.plist" >/dev/null 2>&1 || {
-      echo "🔴 API KAPISI: yerel ağ adresi ($host) ama Info.plist'te NSLocalNetworkUsageDescription YOK —"
-      echo "   iOS yerel ağ iznini sormaz, bağlantı sessizce düşer. Arşiv BAŞLATILMADI"
-      return 1; } ;;
-  esac
-  if printf '%s\n' "$uretim" | grep -qxF "$host"; then
-    if [ "${SK_YAYIN_HAZIRLIGI:-0}" = 1 ]; then
-      echo "   ⚠⚠ SK_YAYIN_HAZIRLIGI=1 — derleme ÜRETİME bağlanıyor: $adres (yayın günü, M9)."
+  if [ "${SK_YAYIN_HAZIRLIGI:-0}" = 1 ]; then
+    if [[ "$adres" =~ ^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[1-9][0-9]{0,4})?/?$ ]]; then
+      echo "   ⚠⚠ SK_YAYIN_HAZIRLIGI=1 — izin listesi DIŞI adres bilerek geçti: $adres (yayın günü, M9)."
       return 0
     fi
-    echo "🔴 API KAPISI: SK_API_BASE='$adres' ÜRETİM ($host). Koruma kuralı 4 — arşiv BAŞLATILMADI"
-    echo "   Yayın günü (M9) bilerek: SK_YAYIN_HAZIRLIGI=1"
+    echo "🔴 API KAPISI: SK_YAYIN_HAZIRLIGI=1 ama '$adres' düz biçimli bir https adresi değil — arşiv BAŞLATILMADI"
     return 1
   fi
-  echo "   🌐 API: $adres (üretim değil)"
+  if ! api_kapisi_ozel_ag "$adres"; then
+    echo "🔴 API KAPISI: SK_API_BASE='$adres' İZİN LİSTESİNDE DEĞİL."
+    api_kapisi_uretime_benzer "$adres" && echo "   (üretime benziyor — koruma kuralı 4: üretime yalnız M9'da)"
+    echo "   Geçen tek biçim: http://<özel ağ IP'si>[:port] — 10/8 · 172.16/12 · 192.168/16."
+    echo "   localhost/127.0.0.1 telefonda hiçbir yere bakmaz; ad (.local dahil) makine adını ikiliye yazar."
+    echo "   Yol: SK_API_BASE=\$(bash scripts/yerel-api-adresi.sh) — arşiv BAŞLATILMADI"
+    return 1
+  fi
+  # YEREL AĞ İZNİ: özel ağ adresine bağlanan derleme `NSLocalNetworkUsageDescription`
+  # taşımazsa iOS izni SORMAZ ve bağlantı sessizce düşer.
+  /usr/libexec/PlistBuddy -c 'Print :NSLocalNetworkUsageDescription' \
+    "$API_KAPISI_KOK/CryptoHighway/Info.plist" >/dev/null 2>&1 || {
+    echo "🔴 API KAPISI: yerel ağ adresi ($adres) ama Info.plist'te NSLocalNetworkUsageDescription YOK —"
+    echo "   iOS yerel ağ iznini sormaz, bağlantı sessizce düşer. Arşiv BAŞLATILMADI"
+    return 1; }
+  echo "   🌐 API: $adres (özel ağ, izin listesinde)"
   return 0
 }

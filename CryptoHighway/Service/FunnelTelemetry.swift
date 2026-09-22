@@ -794,8 +794,10 @@ final class FunnelTelemetry {
     /// header'ı taşımamalı ve ölçümün kendi hatası hiçbir yere akmamalı
     /// (özyineleme yasağı).
     private func send(_ body: Data, completion: @escaping (Bool) -> Void) {
+        // API adresi yok (OFFLINE derleme): gönderilmedi = kuyrukta kalır.
+        guard let taban = APIConfig.adres else { return completion(false) }
         var request = URLRequest(
-            url: APIConfig.baseURL.appendingPathComponent(Self.path),
+            url: taban.appendingPathComponent(Self.path),
             timeoutInterval: APIConfig.timeout
         )
         request.httpMethod = "POST"

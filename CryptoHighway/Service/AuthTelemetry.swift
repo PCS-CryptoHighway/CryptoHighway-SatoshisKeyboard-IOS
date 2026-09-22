@@ -284,8 +284,10 @@ final class AuthTelemetry {
     /// header'ı taşımamalı ve raporlamanın kendi hatası hiçbir yere akmamalı
     /// (özyineleme yasağı). `APIConfig` tek base-URL kaynağı olarak korunur.
     private func send(_ body: Data, completion: @escaping (Bool) -> Void) {
+        // API adresi yok (OFFLINE derleme): gönderilmedi = kuyrukta kalır.
+        guard let taban = APIConfig.adres else { return completion(false) }
         var request = URLRequest(
-            url: APIConfig.baseURL.appendingPathComponent(Self.path),
+            url: taban.appendingPathComponent(Self.path),
             timeoutInterval: APIConfig.timeout
         )
         request.httpMethod = "POST"

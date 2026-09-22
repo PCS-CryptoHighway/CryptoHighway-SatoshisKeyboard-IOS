@@ -43,15 +43,21 @@ SK_API_BASE=$(bash scripts/yerel-api-adresi.sh) CHW_BUILD=2001 bash scripts/test
   ikilinin `Info.plist`ine girer (anonimlik) — kapı `.local` görürse durur.
 - ⚠ IP ağa göre değişir. Başka Wi-Fi'da ya da IP yenilenince beta eski adrese
   bakar ⇒ yeniden derlenir. Kalıcı çözüm staging (plan §0.3 (4)).
-- `SK_API_BASE` verilmezse Release'in kendi ayarı okunur (boş) ve boş adres
-  `APIConfig`te üretime düşer ⇒ **KAPI 0/1 arşivi durdurur**. Üretim adresi de
-  durdurur. Kapı: `scripts/api-kapisi.sh`, sınavı:
-  `bash scripts/api-kapisi-sinavi.sh` (21 satır, mutasyonlu).
+- `SK_API_BASE` verilmezse Release'in kendi ayarı okunur (boş). Boş adres
+  artık **OFFLINE** derlemedir (`APIConfig.adres == nil`, kodda üretim adresi
+  YOK — `api_uretim_adresi_guard`); sunucusuz beta atılmaz ⇒ **KAPI 0/1
+  arşivi durdurur**. Kapı **izin listesi**dir (2026-09-23): yalnız
+  `http://<özel ağ IP'si>[:port]` (10/8 · 172.16/12 · 192.168/16) geçer;
+  localhost, ad, üretim ve biçim dışı her yazım durur. Kapı:
+  `scripts/api-kapisi.sh`, sınavı: `bash scripts/api-kapisi-sinavi.sh`
+  (51 satır, mutasyonlu).
 - Arşivden sonra ikilinin `SKAPIBase`i kapının onayladığı adresle
   karşılaştırılır; ayrışırsa export yapılmaz.
 - `CHW_BUILD` verilmezse betik numarayı +1 yapar. İlk 2.0 yüklemesi 2001'dir.
 - Yalnız `.ipa`: `CHW_UPLOAD=0`.
 - **Xcode Organizer'dan elle arşiv bu kapılardan geçmez** — 2.0 yalnız betikle.
+  Organizer arşivi artık üretime bağlanamaz (kodda adres yok); `SK_API_BASE`
+  boş kaldığı için **OFFLINE** açılır — işe yaramaz ama zararsızdır.
 
 ## Ağ izinleri (ölçüldü, 2026-09-23)
 

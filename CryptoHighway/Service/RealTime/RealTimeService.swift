@@ -1046,7 +1046,9 @@ public final class RealTimeService: NSObject {
     // MARK: URL helper
 
     private static func makeURL(with token: String) -> URL? {
-        var comps = URLComponents(url: APIConfig.baseURL, resolvingAgainstBaseURL: false)!
+        // API adresi yok (OFFLINE derleme): soket kurulmaz, durum OFFLINE kalır.
+        guard let taban = APIConfig.adres else { return nil }
+        var comps = URLComponents(url: taban, resolvingAgainstBaseURL: false)!
         // http → ws, https → wss
         comps.scheme = (comps.scheme == "https") ? "wss" : "ws"
         comps.queryItems = [URLQueryItem(name: "token", value: token)]

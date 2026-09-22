@@ -105,33 +105,28 @@ struct APIConfig {
     /// yazılmış üretim adresi bu kuralı bir kaza mesafesine indiriyordu:
     /// simülatörde koşan her Debug derlemesi canlı veritabanına bakıyordu.
     ///
-    /// Debug derlemesinde üretim adresi DERLENMEZ (`#if DEBUG` dalının dışında
-    /// kalır, ikilide dizge olarak bulunmaz) — "yanlışlıkla üretime bağlandım"
-    /// ile "yerele bağlandım" artık AYNI ŞEKLE sahip değil.
-    ///
     /// Adres `SK_API_BASE` derleme ayarından Info.plist üzerinden okunur:
     ///   Debug   → http://localhost:3000 (yerel sunucu; M1-A5)
+    ///   TestFlight → `scripts/testflight.sh` özel ağ IP'sini verir (bu Mac)
     ///   staging → aynı ayar staging adresiyle ezilir (VPS gelince)
-    ///   Release → ayar BOŞ; boşta aşağıdaki yedek = ÜRETİM.
+    ///   Release → ayar BOŞ ⇒ `adres == nil` ⇒ uygulama OFFLINE açılır.
     ///
-    /// ⚠ RELEASE YEDEĞİ ÜRETİMDİR, VE ONU TestFlight'TAN KAPI TUTAR
-    ///   (2026-09-22, denetim #1): `scripts/testflight.sh` KAPI 0/1 arşivden
-    ///   önce etkin adresi okur; boşsa ya da üretimse DURUR, yalnız
-    ///   `SK_YAYIN_HAZIRLIGI=1` (M9) açar. Kapı bu satırın adresini KODDAN
-    ///   okur (`scripts/api-kapisi.sh`): yedeği değiştiren kapıyı da değiştirir.
-    ///   Xcode Organizer'dan elle arşiv bu kapıdan GEÇMEZ — 2.0 TestFlight'ı
-    ///   yalnız betikle atılır (`TESTFLIGHT.md`).
-    static let baseURL: URL = {
-        #if DEBUG
-        let ham = (Bundle.main.object(forInfoDictionaryKey: "SKAPIBase") as? String) ?? ""
-        if !ham.isEmpty, let u = URL(string: ham) { return u }
-        return URL(string: "http://localhost:3000")!
-        #else
-        let ham = (Bundle.main.object(forInfoDictionaryKey: "SKAPIBase") as? String) ?? ""
-        if !ham.isEmpty, let u = URL(string: ham) { return u }
-        return URL(string: "https://api.cryptohighway.app")!
-        #endif
+    /// ═══ KODDA ÜRETİM ADRESİ YOK (2026-09-23, denetim #1 kalıntısı) ════════
+    /// Eski Release yedeği ÜRETİMDİ ve onu yalnız `testflight.sh`in kapısı
+    /// tutuyordu: Xcode Organizer'dan alınan arşiv kapıdan geçmez, üretime
+    /// bağlanırdı. Artık yedek YOK — adres verilmediyse hiçbir istek ağa
+    /// çıkmaz, gerçek çevrimdışının aynı hatasıyla düşer (`.notConnectedToInternet`)
+    /// ve ekranlar dürüst OFFLINE hâllerini gösterir. Üretim adresi M9'da
+    /// build-config'ten gelir. Nöbet: `api_uretim_adresi_guard`.
+    static let adres: URL? = {
+        let ham = ((Bundle.main.object(forInfoDictionaryKey: "SKAPIBase") as? String) ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !ham.isEmpty, let u = URL(string: ham), u.host != nil else { return nil }
+        return u
     }()
+
+    /// Adres yoksa istek kurulmaz; çağıran bu hatayı gerçek çevrimdışı gibi işler.
+    static let cevrimdisiHatasi = URLError(.notConnectedToInternet)
 
     static let timeout: TimeInterval = 15
 }
@@ -143,9 +138,11 @@ struct Endpoint {
     let method: HTTPMethod
     var queryItems: [URLQueryItem] = []
 
-    var url: URL {
+    /// `nil` = API adresi yok (OFFLINE derleme, bkz. `APIConfig.adres`).
+    var url: URL? {
+        guard let taban = APIConfig.adres else { return nil }
         var comps = URLComponents(
-            url: APIConfig.baseURL.appendingPathComponent(path),
+            url: taban.appendingPathComponent(path),
             resolvingAgainstBaseURL: false
         )!
         if !queryItems.isEmpty { comps.queryItems = queryItems }
@@ -201,8 +198,12 @@ final class APIClient {
         body: RequestBody? = nil,
         additionalHeaders: [String: String] = [:]
     ) -> AnyPublisher<ResponseBody, APIError> {
+        guard let url = endpoint.url else {
+            return Fail(error: APIError.network(APIConfig.cevrimdisiHatasi))
+                .eraseToAnyPublisher()
+        }
         var req = URLRequest(
-            url: endpoint.url,
+            url: url,
             timeoutInterval: APIConfig.timeout
         )
         req.httpMethod = endpoint.method.rawValue

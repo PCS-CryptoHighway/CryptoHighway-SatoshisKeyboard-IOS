@@ -45,6 +45,8 @@ mkdir -p "$WORK"
 #   veritabanına bağlanırdı — koruma kuralı (4) *"üretime yalnız M9'da"*.
 #   Kapının kendisi ve gerekçesi `scripts/api-kapisi.sh`de; sınavı
 #   `scripts/api-kapisi-sinavi.sh` (mutasyonla).
+# 2026-09-23: kodda yedek YOK (boş = OFFLINE, `api_uretim_adresi_guard`) ve
+#   kapı İZİN LİSTESİ: yalnız `http://<özel ağ IP'si>[:port]` geçer.
 #
 # NEDEN İLK KAPI: en ucuzu ve en ağırı. Kırmızıysa hiçbir yan etki yok —
 #   nöbet koşmaz, build numarası yakılmaz, pbxproj kirlenmez.

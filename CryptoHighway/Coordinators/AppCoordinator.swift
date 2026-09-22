@@ -355,8 +355,13 @@ final class AppCoordinator: Coordinator {
     /// gövde değil, cevabın kendisi aranıyor. Önbellek bilerek atlanır, yoksa
     /// çevrimdışıyken bile "başarılı" bir cevap dönebilirdi.
     private func probeConnectivity(completion: @escaping (Bool) -> Void) {
+        // API adresi yok (OFFLINE derleme): sunucu cevabı gelemez.
+        guard let taban = APIConfig.adres else {
+            DispatchQueue.main.async { completion(false) }
+            return
+        }
         var request = URLRequest(
-            url: APIConfig.baseURL,
+            url: taban,
             cachePolicy: .reloadIgnoringLocalAndRemoteCacheData,
             timeoutInterval: 8
         )
