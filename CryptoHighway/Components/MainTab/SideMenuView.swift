@@ -508,6 +508,9 @@ struct SideMenuView: View {
                 sectionsIn = false
             }
         }
+        // M1-B4 · kare argümanı (DEBUG-only). Gerekçe ve gövde `SKKareProbu`da:
+        // çekmece bir DOKUNUŞ ister, bu Mac'te simülatör sürücüsü kapalı.
+        .skKareProbu(cekmece: $isShowing)
     }
 
     /// SİNYAL AĞI adım 4 — çekmece açılışında EN FAZLA BİR kategori açık
