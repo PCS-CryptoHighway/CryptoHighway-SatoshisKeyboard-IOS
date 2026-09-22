@@ -21,16 +21,32 @@ pillerinin ⓘ'leri, M0'da doğdu, prototipte karşılığı yok). Ayna iki yön
 ölçülür (`tools/sk-bilgi/ayna.py`): kaynak değişip kopya kalırsa da, kopya elle
 düzenlenip kaynağa işlenmezse de kırmızı — üç mutasyonla kanıtlı.
 
-⚠ **YERLİ SAYFALAR SERVER'A KONMADI ve sebebi ölçüldü.** Önerim "Server
-kataloğuna eklenir" demişti; ölçüm onu çürüttü: `cikar.mjs` katalog klasörünü
-kendi çıktısıyla yeniden yazıyor (index.json dahil) ve `sk_tr_parite_guard` her
-EN dosyasına bir TR eşi arıyor. Prototipten gelmeyen bir dosya o iki aracı
-kırardı. Karar kendi kaynağının yanında durur; ayrım manifestte yazılı.
+🔶 **AÇIK BORÇ — YERLİ SAYFALAR K1=A'DAN SAPMADIR (Reader, 2026-09-22).**
+Dört kabuk sayfası (`kabuk.icerik.json`) Server'a DEĞİL, iOS'a yerli kondu.
+Gerekçe ölçüldü ve **Reader tarafından kabul edildi**: `cikar.mjs` katalog
+klasörünü kendi çıktısıyla yeniden yazıyor (index.json dahil) ve
+`sk_tr_parite_guard` her EN dosyasına bir TR eşi arıyor — prototipten gelmeyen
+bir dosya o iki aracı kırardı.
 
-⚠ **TR KATALOĞU HAZIR AMA BAĞLI DEĞİL — ve "pending" bilgisi BAYAT.**
-`Server/src/content/sk/info-tr` **191/191 dolu** (ölçüldü); `info/index.json`
-hâlâ `"tr": "pending"` diyor. Bu oturumun talimatı "EN ile çalış" olduğu için
-EN bağlandı. **M1-B3 borcu:** dil seçimini kataloğa bağlamak.
+⚠ **Ama bu, K1=A'nın *"tek kaynak Server"* kuralından bir SAPMADIR ve öyle
+yazılır.** Bugün iki ev var: aynalı 34 dosyanın evi Server, yerli 1 dosyanın
+evi iOS. **Karar M1-B4'te verilecek** — dil anahtarı iki kataloğu da elleyecek
+ve iki evin hükmü o gün birlikte konuşulacak.
+
+⚠ **AYNA NÖBETİ İKİ EVİ AYRI TUTAR** (`tools/sk-bilgi/ayna.py`): manifest
+`aynali` ve `yerli` diye İKİ liste taşır. Aynalı dosya kaynağıyla özet
+karşılaştırmasından geçer (iki yön: kaynak kaymışsa da, kopya elle
+düzenlenmişse de kırmızı); yerli dosya yalnız kendi özetiyle mandallanır ve
+manifeste yazılmamış bir yerli dosya da kırmızı yanar. Yani sapma sessiz
+değil: bir yerli dosya eklemek manifestte GÖRÜNÜR.
+
+⚠ **TR KATALOĞU ÇEVRİLİ AMA ONAYSIZ — `pending` BAYAT DEĞİL (Reader
+düzeltmesi 2026-09-22).** İlk yazımda "bayat bilgi" dedim ve YANILDIM. Ölçüm:
+`info-tr` **191/191 dolu** ve **34 dosyanın 34'ünde `durum: pending`** var;
+`Server/DURUM.md:146` bunu tek cümleyle söylüyor — *"kapsam doldu, onay
+değil."* Yani `pending` bir bakım borcu değil, **bekleyen bir Reader
+onayıdır**. Çeviri hazır olduğu için bağlanabilir DEĞİL; onaylandığı için
+bağlanır. **Borç:** dil seçimini kataloğa bağlamak, onay geldiğinde.
 
 ⚠ **TERS YÖN ÖLÇÜLMÜYOR — M1-E BORCU.** `sk_bilgi_kapsami_guard` yalnız
 *"ekranda duran her ⓘ'nin sayfası var"* der. *"Her sayfanın bir düğmesi var"*
