@@ -80,6 +80,13 @@ enum ProbeDefaultsSeed {
             d.set(true, forKey: "coach_\(ekran.rawValue)_done")
         }
 
+        // 4) 2.0'ın tek seferlik kabuk kartı (M1-B4). Kare koşusunda kart
+        //    Classic'in üstünü örterdi ve ölçülen şey kabuk değil kart olurdu.
+        //    Tohum bir CEVAP yazar (`classic`), çünkü kartın anahtarı üç hâlli
+        //    değil iki hâllidir: boş = sorulmadı, dolu = cevaplandı. Kartın
+        //    KENDİ karesi bu tohum olmadan çekilir.
+        d.set(KabukModu.classic.rawValue, forKey: SKKabukKarti.anahtar)
+
         // İDDİASINI DOĞRULAYAN KAPI: yazdım demek yeterli değil, GERİ OKU.
         // Sessizce başarısız bir tohum, karenin neden perde gösterdiğini
         // saatlerce aratır (bugün tam o yaşandı).
@@ -87,9 +94,10 @@ enum ProbeDefaultsSeed {
         let coachOK = CoachmarkScreen.allCases.allSatisfy {
             d.bool(forKey: "coach_\($0.rawValue)_done")
         }
+        let kabukKartiOK = !(d.string(forKey: SKKabukKarti.anahtar) ?? "").isEmpty
         print(
             "[ProbeDefaultsSeed] disclaimer=\(disclaimerOK) carousel=\(d.bool(forKey: "welcomeCarouselShown")) "
-            + "coachmark=\(coachOK) (\(CoachmarkScreen.allCases.count) tur)"
+            + "coachmark=\(coachOK) (\(CoachmarkScreen.allCases.count) tur) kabukKarti=\(kabukKartiOK)"
         )
         #endif
     }

@@ -28,10 +28,29 @@ struct SKKabukKapisi: View {
 
     @ObservedObject private var secim = SKKabukSecimi.ortak
 
+    /// 2.0'ın tek seferlik kartı duruyor mu. Açılışta BİR KEZ okunur —
+    /// `UserDefaults`a her karede sorulmaz.
+    @State private var kartDuruyor = !SKKabukKarti.yanitlandi
+
     var body: some View {
-        // ⚠ `.id(...)` BİLEREK YOK. İki dal İKİ AYRI TİPTİR; SwiftUI'nin
-        //   `_ConditionalContent`i zaten eski ağacı söküp yenisini kurar.
-        //   Üstüne bir kimlik yazmak aynı işi ikinci kez ısmarlamak olurdu.
+        // ⚠ KART BİR `.overlay`, BİR `ZStack` KARDEŞİ DEĞİL. Kabuğu bir
+        //   `ZStack`e sarmak Classic'in gövdesine bir yerleşim katmanı ekler
+        //   ve bu adımın kabulü *"bugün uygulamayı açan için hiçbir şey
+        //   değişmemeli"*. `.overlay` tabanın yerleşimine dokunmaz; emsal
+        //   `MainTabView`in kendi overlay host'ları.
+        kabuk
+            .overlay {
+                if kartDuruyor {
+                    SKYeniKabukKarti { kartDuruyor = false }
+                }
+            }
+    }
+
+    // ⚠ `.id(...)` BİLEREK YOK. İki dal İKİ AYRI TİPTİR; SwiftUI'nin
+    //   `_ConditionalContent`i zaten eski ağacı söküp yenisini kurar.
+    //   Üstüne bir kimlik yazmak aynı işi ikinci kez ısmarlamak olurdu.
+    @ViewBuilder
+    private var kabuk: some View {
         if secim.mod == .sk {
             SKKokKabuk()
         } else {
