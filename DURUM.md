@@ -13,6 +13,7 @@ Başlangıç ölçümü: `bash tools/nobetler.sh` → **340 nöbet, kırmızı y
 |---|---|---|---|
 | 1 | #39 bayat nöbet metni | `sk_kabuk_sozlesme_guard` "66 çip" → 61, "h.43 AÇIK" → KAPANDI (2026-09-21) | nöbet yeşil, `61 çip`; mevcut mutasyon betiği 5/5 kırmızı |
 | 2 | #33 vakum mandalı 5→6 vaadi tutulmadı | Yükseliş **adlı ve tarihli** oldu: `nobet_vakum_kapisi.py` `GECICI_YUKSELIS` — taban 6 yalnız `anayasa_kapi_kaydi_guard` KÖR iken ve **2026-10-05**'e kadar geçerli; sahibi körlükten çıkarsa (yerine başka kör nöbet girerse), tarih geçerse ya da taban 6'yı aşarsa KIRMIZI. Taban dosyasına düzeltme notu (eski "(M1-B)" satırı yerinde). Onarımın kendisi yapılmadı: #30 ile aynı nöbette, Reader kararını bekliyor | `tools/nobet_vakum_mutasyon.py` (canlı ağaca yazmaz, `tools/` kopyasında): 4/4 kırmızı — son gün geçmişte · sahip değişti · taban 7 · taban 5. Kapı canlıda yeşil: kör 6 = taban 6 |
+| 3 | kayıt #4 #37 #51 #58 #59 #60 #62 #63 #64 | Yanlış/bayat satırlar yerinde düzeltildi, eskisi üstü çizili ya da "düzeltme (denetim M1-B #N)" notuyla bırakıldı; hiçbir satır silinmedi. İstisna tablosuna satır 9 (#37). `activity_kart_envanteri_guard` çıktısı "yüzey" → "çağrı adı (bileşen+tip)" (#63, yalnız metin) | nöbet yeşil, mevcut mutasyon betiği kırmızıyı görüyor; #4'ün sayısı ölçüldü: statik `sk.*` anahtar 25, `.strings`te 0; #62 envanteri `git diff --stat` ile ölçüldü (18 dosya) |
 
 ## 2026-09-22 · M1-B5 · ACTIVITY KARNESİ (koşuyor)
 
@@ -57,12 +58,14 @@ türetildi (`TemaYonetici` okuyorsa temalı, okumuyorsa kör).
 
 | süpürülen | çağrı | Pro'daki karşılığı |
 |---|---|---|
-| `colorTextDark` → `Color.rdlMetin` | 67 | `.colorTextDark` (FFFFFF) — **aynı** |
-| `colorTextMutedDark2` → `Color.rdlSolukIkincil` | 28 *(yeni rol)* | `.colorTextMutedDark2` (8E8E8E) — **aynı** |
+| `colorTextDark` → `Color.rdlMetin` | ~~67~~ **60** *düzeltme (denetim M1-B #59, 2026-09-22)* | `.colorTextDark` (FFFFFF) — **aynı** |
+| `colorTextMutedDark2` → `Color.rdlSolukIkincil` | ~~28~~ **25** *(yeni rol)* *düzeltme (denetim M1-B #59, 2026-09-22)* | `.colorTextMutedDark2` (8E8E8E) — **aynı** |
 | `colorBackgroundDark` → `Color.rdlZemin` | 2 | `.colorBackgroundDark` (121212) — **aynı** |
 | `colorSurfaceDark` → `Color.rdlGirdi` | 1 | `.colorSurfaceDark` (2E2E2E) — **aynı** |
 | `textBright` → `Color.rdlMetinYumusak` | 1 *(yeni rol)* | `textBright` (E5E7EB) — **aynı** |
 | **toplam** | **89** | 198 → **109** kör kaldı |
+
+> *düzeltme (denetim M1-B #59, 2026-09-22)*: ilk yazımda satırlar 67 ve 28 idi; o hâlde tablo 99'a toplanıyordu ama toplam 89 diyordu. Toplam doğruydu, iki satır yanlıştı: 60 + 25 + 2 + 1 + 1 = 89.
 
 **İki yeni rol doğdu ve ikisi de gerekliydi:** `colorTextMutedDark2` (8E8E8E)
 Pro paletinin `soluk`una (94A3B8) EŞİT DEĞİL; `textBright` (E5E7EB) de
@@ -128,6 +131,8 @@ geçirir ve kümeleri karşılaştırır:
 ✅ ACTIVITY ENVANTERİ TAM  (1.3: 50 yüzey · 2.0: 50 · eksilen 0 · eklenen 0)
 ```
 
+> *düzeltme (denetim M1-B #63, 2026-09-22)*: "50 yüzey" yanlış addı. Sayılan şey **çağrı adıdır (bileşen + tip)**: 50'nin yaklaşık 22'si yüzey değil (`Text`, `VStack`, `Date`, `*ViewModel`…). Gerçek kart sayısı ≈ 26, **ölçülmedi**. Nöbetin çıktısı da düzeltildi: artık "50 çağrı adı (bileşen+tip)" basıyor. Nöbetin hükmü (eksilen 0) bundan etkilenmez: iki taraf aynı süzgeçten geçiyor.
+
 ⚠ **NÖBETİN KÖR OLMADIĞI KANITLANDI.** `activity_kart_envanteri_mutasyon.py`
 `CharacterHeroCard(` çağrısını geçici olarak siler: nöbet kırmızı yanıyor,
 dosya geri yazılıyor. Mutasyon betiği `sys.exit(main())` deseni taşımaz —
@@ -154,7 +159,9 @@ sayfa `karne/b5/karsilastirma.html`). Üçüncüsü — App Store 1.3'ün Activi
    `-sk_yol`) 1.3'ün kaynağında YOK ve oturum yolu bu Mac'te kapalı
    (`sim-probe.sh` token yolu, B2 notu).
 
-⇒ **Yerine ölçüm kondu ve o ölçüm üçüncü kareden daha güçlü:** Activity'nin
+> *düzeltme (denetim M1-B #58, 2026-09-22)*: aşağıdaki paragrafın "9 satır" ölçümü **B5.2'den ÖNCEKİ ağaca** (`fb2a732c~1`) aittir. c95300e6'daki gerçek fark 1.3'ün canlı hattına göre **21 dosya · 96+/97− satırdır**; bunun 89 çağrısı B5.2'nin rol değişimidir (`colorTextDark` → `rdlMetin` gibi) ve bu değişimlerin Classic'te **aynı kaynağı okuduğu** piksel sayımıyla doğrulandı (B5.2 tablosu: FFFFFF 2589 → 2589, 8E8E8E 59 → 59). "Ölçüm üçüncü kareden daha güçlü" iddiası geri alındı: ölçüm **kodun aynı değeri okuduğunu** söyler, kare ise **ekranın aynı göründüğünü**; biri öbürünün yerine geçmez, üçüncü kare hâlâ bekleniyor. Commit mesajı değiştirilemez: **c95300e6 mesajındaki "9 lines" B5.2 öncesi ölçüdür.** Eski paragraf olduğu gibi aşağıda:
+
+⇒ ~~**Yerine ölçüm kondu ve o ölçüm üçüncü kareden daha güçlü:**~~ Activity'nin
 21 dosyalık yüzeyi, 1.3'ün canlı hattından (`eski/inis/gorsel-1`) **9 satır**
 farklı ve dokuzu da B1'in renk ADLANDIRMASI (`Color(hex: "0C0800")` →
 `Color.doktrinBushidoUst`) — değerler birebir. Yani **2 numaralı kare 1.3'ün
@@ -241,6 +248,8 @@ değiştirilmez). Ölçülen şey, dokunuşun çağıracağı kodun kendisidir.
 (Classic `attribute 157496`, SK `88672`). B4'ten ÖNCE de vardı; B4 onu ne
 doğurdu ne büyüttü. Adı buraya yazıldı ki kaybolmasın.
 
+> *düzeltme (denetim M1-B #51, 2026-09-22)*: yukarıdaki iki söz ölçümsüzdü. **"B4'ten önce de vardı"** → *B4 öncesi ölçülemedi*: sayım yalnız B4 build'inde yapıldı. **"Bağımsız"** → *iki kabukta da birer kez görülüyor, canlı değişim de 1 sayıyor*; bu yüzden kaynak iki kabuğun **ortak katmanı** (`SKKabukKapisi` ya da üstü) ya da süreçte bir kez kurulan bir yapı olabilir. **`SKKabukKapisi` şüpheliler listesine eklendi.** Aynı cümle plan §0.6'da da duruyor ("Devralınan bulgu"); plan bu oturumun dosya kapsamı dışında, düzeltme metni rapordadır.
+
 ### 🔴 KAREDE BULUNAN GERÇEK KUSUR: KART SAYDAMDI
 
 Tek seferlik kart ilk karede **içinden okunuyordu** — altındaki Activity
@@ -266,7 +275,9 @@ kaydıdır.
 |---|---|
 | `Server/src/content/sk/info` (EN) | **35** dosya |
 | `Server/src/content/sk/info-tr` | **34** dosya |
-| eksik olan | **`kabuk.icerik.json`** — dört kabuk ⓘ sayfasının TÜRKÇESİ HİÇ YAZILMADI |
+| eksik olan | ~~**`kabuk.icerik.json`**~~ — dört kabuk ⓘ sayfasının TÜRKÇESİ HİÇ YAZILMADI |
+
+> *düzeltme (denetim M1-B #60, 2026-09-22)*: "eksik olan" satırının gerekçesi yanlıştı. **Server info 35 = 34 içerik + `index.json`; info-tr 34; ayna eşit.** Eksik TR başka yerde: `kabuk.icerik.json` (4 sayfa) **iOS'a yerli** bir dosyadır, Server'da EN eşi de yoktur; TR'si iOS'ta yazılacak (KABUK DİLİ PARTİSİ → M1-E). Plan §0.6'daki parantez orkestra tarafından aynı gerekçeyle zaten düzeltildi.
 | `durum: pending` taşıyan TR dosyası | **34 / 34** |
 
 ⚠ **"TR 191/191 çevrili" cümlesi bundan böyle AYNALI katalog için doğrudur.**
@@ -301,6 +312,9 @@ atıldı; isabet sınıflandırıldı ve zararsızdı.
 satır eklenmedi ve çeviri gelene kadar İngilizce görünürler (SK kabuğunun
 B2/B3'teki deseni). Anahtarlar: `sk.kabuk.classic` · `sk.kabuk.sk` ·
 `sk.kabuk.baslik` · `sk.kabuk.aciklama` · `sk.kabuk.kart.*` (beş)
+
+> *düzeltme (denetim M1-B #4, 2026-09-22)*: yukarıdaki borç yalnız B4'ü adlıyordu. **B3'ün ⓘ sayfası kabuk metinleri de `.strings`e hiç girmedi** (`sk.bilgi.*` 2 + `sk.bilgi.canli.*` 4; `SKBilgiSayfasi.swift`, `SKBilgiDugmesi.swift`). Ölçüm (2026-09-22): SK kabuğunun **statik** `AppLocale.t("sk.…")` anahtarı **25**, en `.strings`te karşılığı **0** — B2 (`sk.bar` 4 · `sk.birim` 2 · `sk.cekmece` 2 · `sk.pending` 2 · `sk.rail` 2) + B3 (6) + B4 (`sk.kabuk` 2 · `sk.kabuk.kart` 5). Dinamik üretilen anahtarlar bu sayıya **girmedi, ölçülmedi**. KABUK DİLİ PARTİSİ (M1-E) bu 25'in hepsini tek turda en+tr'ye alır; kapanış koşulu: en/tr `.strings`teki `sk.*` statik anahtar sayısı çağrı sayısına eşit.
+
 · SK çekmecesindeki `FUN · FUN` gibi tekrarlı bölüm başlıkları (B2'den gelir,
 B4 kapsamı değil) · Ayarlar'daki Mode bölümü `SettingsSectionTitle`ı
 kullanır, yeni bir başlık rolü doğmadı.
@@ -500,7 +514,9 @@ tablosunun `kartBasligi`ni kullanıyor (14pt); taslak 24px basıyor ve **rol
 tablosunda bir "ekran başlığı" rolü YOK** — bu bir bulgudur, M1-E'de karara
 bağlanmalı.
 
-## 2026-09-22 · Koşucunun körlüğü kapandı (`nobetler.sh:177`)
+## 2026-09-22 · Koşucunun körlüğü kapandı (~~`nobetler.sh:177`~~ → `nobetler.sh` `GECICI=` satırı)
+
+> *düzeltme (denetim M1-B #64, 2026-09-22)*: başlıktaki satır çapası bayattı (düzeltilen satır c95300e6'da 194'teydi, düzeltme öncesi 177). Çapa artık sembol: satır numarası her düzenlemede kayar.
 
 `GECICI="$(mktemp -d)"` → `GECICI="$(mktemp -d -p "${TMPDIR:-/tmp}")"`.
 
@@ -925,6 +941,20 @@ merged ağaç bir yasayı çiğniyor ve üç mandalı kırıyor (ayrıntı o com
 mesajında ve `reports/M1-A7-birlestirme-provasi.md`de). `feat/ev-ekrani`
 alınmadı (Reader hükmü).
 
+> *düzeltme (denetim M1-B #62, 2026-09-22)*: plan §0.5 M1-B satırı bu daldan **"sonraya bırakılan iki parça"** (VitrinView · ReaderNisani) diye söz ediyor; eksik sayıyor. Dalın `sk`de olmayan tam envanteri (ölçüm: `git diff --stat sk...birlesme/gorsel-deneyim`, 18 dosya, +1109/−6):
+>
+> | kalem | dosyalar | sahibi |
+> |---|---|---|
+> | VitrinView | `NewComponents/Pulse/VitrinView.swift` | M1-E (dosya bazında) |
+> | ReaderNisani Live Activity | appex (`ReaderNisani/*` 3 dosya) · `ReaderNisanAttributes` · `ReaderNisanYonetici` · kancalar `AppDelegate` +7 · `AppCoordinator` +17 · `Info.plist` +2 · kanıt karesi `K47-KANIT-island-nisani.png` | Reader (Apple App ID adımı) |
+> | `tipografi_guard` + `tipografi_taban.txt` | sk'ye girerse **19 ihlal** (denetim ölçümü); `tipografi_alfabesi_guard` ile çakışması **ölçülmedi** | M1-E |
+> | `pulse_cekirdegi_guard` | sk'deki `pulse_agaci_guard` ile karşılaştırılmadı | M1-E |
+> | `TrueMindViewModel` K32 `readerNod` · K36 `gateChanged` post'ları | sk'de dinleyici var, post yok | M1-E |
+> | `promotion_guard` iki hedef düzeltmesi · `rdl_token_guard` +6 | `tools/perf/promotion_guard.py` · `tools/numbers/rdl_token_guard.py` | M1-E |
+> | `VIZYON-GORSEL.md` · `.claude/plans/selam-bubbly-quiche.md` | belge | Reader |
+>
+> **Dal bu liste kapanmadan silinmez.** Plan §0.5 satırının aynı düzeltmesi rapordadır (plan bu oturumun dosya kapsamı dışında).
+
 ## AÇIK İSTİSNALAR (Reader hükmü 2026-09-21 · kalıcı istisna yok)
 
 Her biri kendi koşuluyla ölür ve gerekçesi HER KOŞUDA ekrana basılır.
@@ -939,6 +969,7 @@ Her biri kendi koşuluyla ölür ve gerekçesi HER KOŞUDA ekrana basılır.
 | 6 | `sahipsiz_yuzey_kapisi` (Server) · taban 0 → **2** | Taban **bayat kopyada** ölçülmüştü (`~/Documents/CryptoHighwayIOS` = main @ 36f8aff3); köprü 2.0 klonunu gösterince gerçek göründü. `TallySeridi` ve `FootingSerit` **1.3 bileşenleri** (2026-09-14, `inis/gorsel-1`), anayasa o gün sonrası güncellenmedi | 2.0 yüzey haritası bu ikisini **sahiplendiğinde taban 0'a iner** (M1-E iş listesinde). **Mandal çalışıyor:** üçüncü sahipsiz yüzey KIRMIZI (mutasyonla kanıtlı) |
 | 7 | `defter_kapisi` K7 (Server) · tek boş anahtar | `defter-hukumleri.jsonl`in 990 kaydından **249'u eski şemada** (`id` yerine `indeks`); K7 `id` okuduğu için hepsi tek boş anahtara çöküyor. 1.3 defteri arşivdir, düzeltilmez | Kimliği **olan** bir yetim ya da boş anahtarlı kayıt **249'u aşarsa** muafiyet düşer (mutasyonla kanıtlı). Eski ajana bildirilecekler listesinde |
 | 8 | `nobet_vakum_kapisi` · taban 5 → **6** | `anayasa_kapi_kaydi_guard` boş ağaçta 'temiz' diyor: konusu ağaç dışında (`~/.claude/plans/piksel/anayasa.json`). 2026-09-21'de "tam onarım M1-B'de" diye açıldı, tutulmadı (denetim #33) | Nöbetin hükmü iOS ağacına bağlanınca KÖR 5'e iner, taban aynı commit'te 5'e çekilir. **Koda yazılı:** `GECICI_YUKSELIS` — **2026-10-05**'te ya da sahibi körlükten çıkınca KIRMIZI. Mutasyonla kanıtlı (`tools/nobet_vakum_mutasyon.py`, 4/4). Onarım #30 kararına bağlı |
+| 9 | `dizi_nesri_sayimi` · `VERI_HAVUZLARI` (`catlaklar`, `kazima`) | *düzeltme (denetim M1-B #37, 2026-09-22)*: muafiyet yalnız commit mesajındaydı, bu tabloda yoktu. `catlaklar` SVG yol verisi, `kazima` Bitcoin genesis bloğunun alanları (`SKKlavyeDuzeni.swift`); ikisi de çevrilmez | Muafiyet ad + dosya + **içeriğin biçimi** üçünü birden ister ve her koşuda yeniden ölçülür: havuza bir cümle girer ya da havuz dosyası değişirse düşer. Kanıt: `7d6e28f8` mutasyonu (49 → 53 → 49). Reader isterse "istisna değil, düzeltme" satırına taşınabilir |
 
 **Çözülen (istisna değil, düzeltme):** `sirada_test` — kök sebep ortam bağımlıydı: `KOKLER`'deki sunucu kökü eski makinenin `.claude/worktrees/kusak-0` yoluna çiviliydi, 2.0 klonunda yok; kök çözülmeyince `tools/plan/...` bir üst basamaktan **iOS ailesine** yazılıyordu. Kök artık deponun kendisi (worktree varsa ayrıca eklenir, eski makinede davranış aynı). **14/14 sınav geçti.**
 

@@ -79,14 +79,14 @@ def main() -> int:
 
     kayip = sorted(a for a in eski - yeni if a not in TASINAN)
     if kayip:
-        print(f"🔴 ACTIVITY'DE EKSİLTME: 1.3'te çağrılan {len(kayip)} yüzey "
+        print(f"🔴 ACTIVITY'DE EKSİLTME: 1.3'te çağrılan {len(kayip)} çağrı adı "
               "bizde YOK.")
         for a in kayip:
             print(f"   · {a}")
         print("   Plan §0.3: eksiltme yasak. Taşındıysa `TASINAN`a gerekçesiyle yaz.")
         return 1
 
-    print(f"✅ ACTIVITY ENVANTERİ TAM  (1.3: {len(eski)} yüzey · 2.0: {len(yeni)} · "
+    print(f"✅ ACTIVITY ENVANTERİ TAM  (1.3: {len(eski)} çağrı adı (bileşen+tip) · 2.0: {len(yeni)} · "
           f"eksilen 0 · eklenen {len(yeni - eski)})")
     return 0
 
