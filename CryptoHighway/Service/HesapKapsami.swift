@@ -137,6 +137,13 @@ enum HesapKapsami {
         "sk_kabuk",
         "sk_pil_terminal", "sk_pil_train", "sk_pil_keyboard",
         "sk_pil_signal", "sk_pil_pro",
+        // `sk_kabuk_karti` — 2.0'ın ilk açılışında bir kez çıkan kartın
+        // CEVABI (M1-B4). CİHAZ'dır ve gerekçesi `sk_kabuk`unkinden biraz
+        // farklı, o yüzden ayrı yazılı: kart bir kazanım ya da tercih değil,
+        // bu TELEFONA bir kez söylenmiş bir HABERdir. Aynı telefonda ikinci
+        // hesap açan oyuncuya "Satoshi's Keyboard geldi" demek, ona zaten
+        // bildiği bir şeyi ikinci kez söylemek olurdu.
+        "sk_kabuk_karti",
         "sfxEnabled", "hapticEnabled", "ambienceEnabled",
         "lfaStreakRemindersEnabled", "dailyReturnRemindersEnabled",
         "rememberMe", "lastEmail",

@@ -26,21 +26,30 @@ import Combine
 
 /// Hangi kabuk çalışıyor (plan §0.3 · "Classic modu").
 ///
-/// ⚠ VARSAYILAN `.classic` — bu adım bittiğinde uygulamayı açan hiç kimse
-///   için hiçbir şey değişmez. Oyuncuya görünen üç anahtar (Ayarlar › Mode ·
-///   2.0 ilk açılış kartı · çekmecenin tepesi) **M1-B4'ün işidir**. Bugün
-///   SK kabuğu yalnız `-sk_kabuk sk` başlatma argümanıyla ya da
-///   `UserDefaults`a elle yazılan anahtarla açılır (B1'in `-sk_tema` emsali).
-enum KabukModu: String {
+/// ⚠ VARSAYILAN `.classic` VE ÖYLE KALDI. M1-B4 anahtarı koydu ama
+///   varsayılanı DEĞİŞTİRMEDİ: bugün uygulamayı açan biri yine Classic'te
+///   açar, yalnız artık bir kapı görür. Varsayılanın çevrileceği gün
+///   ekranların yeni token'lara göçmüş olması gerekir (plan §0.6'daki açık
+///   hüküm, `TemaYonetici.varsayilanTema`nın komşusu).
+///
+/// ⚠ AÇIK KABUĞU BURADAN OKUMA. Bu enum yalnız kabuğun ADIDIR; "şu an hangi
+///   kabuk açık" sorusunun tek cevabı `SKKabukSecimi.ortak.mod`tur.
+enum KabukModu: String, CaseIterable, Hashable {
     case classic
     case sk
 
     static let anahtar = "sk_kabuk"
 
-    /// Süreç ömrü boyunca sabit. Açılışta bir kez okunur: kabuk değişimi
-    /// kök ağacı yeniden kurar, yani bir `@Published` olarak yaşaması
-    /// anlamsız ve pahalı olurdu (M1-B4 anahtarı uygulamayı yeniden kurar).
-    static let aktif: KabukModu = {
+    /// AÇILIŞTAKİ kabuk — `SKKabukSecimi` bunu bir kez okur ve sonra canlı
+    /// hâli kendisi taşır. `static let` olması BİLEREK: açılış değeri süreç
+    /// boyunca değişmez bir OLGUdur; değişen şey oyuncunun seçimidir.
+    ///
+    /// ⚠ BAŞLATMA ARGÜMANI KALICI SEÇİMİ EZER (`-sk_kabuk sk`) ve bu doğrudur:
+    ///   argüman bir ÖLÇÜM aletidir (kare çekimi), oyuncunun tercihi değil.
+    ///   Argümanla açılan bir koşuda anahtara basmak `UserDefaults`a yazar —
+    ///   yani ölçüm koşusu oyuncunun tercihini bozmaz, çünkü o koşuda
+    ///   oyuncunun tercihi zaten okunmamıştır.
+    static let baslangic: KabukModu = {
         let a = ProcessInfo.processInfo.arguments
         if let ix = a.firstIndex(of: "-\(anahtar)"), ix + 1 < a.count,
            let m = KabukModu(rawValue: a[ix + 1]) {
@@ -52,6 +61,23 @@ enum KabukModu: String {
         }
         return .classic
     }()
+
+    /// Kabuğun oyuncuya görünen adı. §0.3: uygulamanın App Store adı
+    /// *CryptoHighway*, alt başlığı *Satoshi's Keyboard*; anahtarın iki yakası
+    /// bu ikisidir.
+    var etiket: String {
+        switch self {
+        case .classic: return "CLASSIC"
+        case .sk:      return "SATOSHI'S KEYBOARD"
+        }
+    }
+
+    var dilAnahtari: String {
+        switch self {
+        case .classic: return "sk.kabuk.classic"
+        case .sk:      return "sk.kabuk.sk"
+        }
+    }
 }
 
 // MARK: - Durum

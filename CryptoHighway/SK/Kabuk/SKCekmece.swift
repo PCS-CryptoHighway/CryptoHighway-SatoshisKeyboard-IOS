@@ -75,6 +75,7 @@ struct SKCekmece: View {
     private var pane: some View {
         VStack(alignment: .leading, spacing: 0) {
             baslik
+            kabukAnahtari
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(SKDunya.allCases) { dunya in
@@ -108,6 +109,23 @@ struct SKCekmece: View {
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.vertical, normalize(12))
+    }
+
+    /// Çekmecenin TEPESİNDEKİ kabuk anahtarı (plan §0.3 · h.46).
+    ///
+    /// ⚠ `ScrollView`IN İÇİNDE DEĞİL, ÜSTÜNDE. Çekmece bir NOT DEFTERİDİR
+    ///   (§0.3) ve defteri karıştırırken kapağın kaybolmaması gerekir: 41
+    ///   satır aşağı inen oyuncu anahtarı aramak için yukarı dönmez.
+    ///   Classic'in çekmecesinde de aynı yerde — aynı rol, iki gramer.
+    private var kabukAnahtari: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SKKabukAnahtari(kapanis: kapat)
+            Rectangle()
+                .fill(Color.rdlCizgi)
+                .frame(height: 1)
+                .padding(.top, normalize(12))
+        }
+        .padding(.horizontal, normalizeWidth(16))
     }
 
     /// Bir dünyanın bölümü: pil taraflarının HER BİRİ kendi başlığıyla.

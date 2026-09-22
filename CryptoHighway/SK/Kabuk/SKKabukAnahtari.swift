@@ -1,0 +1,104 @@
+//
+//  SKKabukAnahtari.swift
+//  CryptoHighway · Satoshi's Keyboard kabuğu (M1-B4)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  `Classic | Satoshi's Keyboard` anahtarı. Plan §0.3 (h.46) anahtarı ÜÇ yere
+//  koyar — Ayarlar › Mode · 2.0'ın ilk açılış kartı · iki çekmecenin tepesi —
+//  ve burada TEK BİR bileşen olmasının sebebi §0.3'ün rol kuralıdır:
+//  *"aynı rol = aynı görünüm, iki gramerde."* Üç yerde üç kopya, üç gün sonra
+//  üç ayrı görünümdür.
+//
+//  ═══ NİYE CLASSIC'TE DE ROL TOKEN'LARI (yeni ham renk YOK) ════════════════
+//  Bu anahtar Classic'in çekmecesinde de aynı rollerle çizilir ve bu bir
+//  tesadüf değil, ölçülmüş bir seçim: bugünkü varsayılan tema `.pro`dur ve
+//  `.pro`da `rdlMetin` → `colorTextDark`, `rdlZemin` → `colorBackgroundDark`,
+//  yani ROLLER Classic'in kendi paletini çözer (`Color.swift` · "PRO → ASSET"
+//  dalı). Böylece:
+//   · Classic'te yabancı durmaz — aynı değerleri okur,
+//   · dosyaya YEDİNCİ bir ham hex girmez (Reader'ın 1a hükmü: *"6 renk
+//     literaline el sürülmez"* — biz de yenisini eklemeyiz),
+//   · tema bir gün çevrildiğinde anahtar da onunla birlikte döner.
+//
+//  ═══ NİYE ÖNCE ÇEKMECE KAPANIR, SONRA KABUK DEĞİŞİR ═══════════════════════
+//  Kabuk değişimi kök ağacını yıkar. O yıkım bir çekmece açıkken olursa
+//  oyuncu kapanmayan bir panelin altından başka bir uygulamaya düşer. Bu
+//  yüzden `kapanis` çağrılır, sonra `SKCekmece.git`in kanıtlanmış 0,18 sn'si
+//  beklenir — aynı zamanlama, aynı sebep ("önce kapan, sonra yürü").
+//
+
+import SwiftUI
+
+struct SKKabukAnahtari: View {
+
+    /// Çağıran yerin kapanışı (çekmece kapatma). Ayarlar'da ve kartta YOK —
+    /// orada kapanacak bir panel de yoktur.
+    var kapanis: (() -> Void)?
+
+    @ObservedObject private var secim = SKKabukSecimi.ortak
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalize(4)) {
+            Text(AppLocale.t("sk.kabuk.baslik", value: "MODE"))
+                .rdlYazi(.etiket)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlSoluk)
+
+            HStack(spacing: 0) {
+                ForEach(KabukModu.allCases, id: \.self) { kabuk in
+                    yaka(kabuk)
+                }
+            }
+            .padding(normalize(2))
+            // §0.3 rol tablosu: birincil düğme köşesi (ray pilinin aynısı).
+            .overlay(
+                RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi)
+                    .stroke(Color.rdlCizgi, lineWidth: 1)
+            )
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(AppLocale.t("sk.kabuk.baslik", value: "MODE"))
+        }
+    }
+
+    private func yaka(_ kabuk: KabukModu) -> some View {
+        let secili = kabuk == secim.mod
+        return Button {
+            hapticFeedback(style: .light)
+            degistir(kabuk)
+        } label: {
+            Text(AppLocale.t(kabuk.dilAnahtari, value: kabuk.etiket))
+                .rdlYazi(.rozet)
+                .skTekSatir()
+                .foregroundStyle(secili ? Color.inkOnAccent : Color.rdlSoluk)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, normalize(6))
+                // ⚠ MALZEME KANON ADIYLA YAZILIR (ray pilinin kendi gerekçesi):
+                //   `Color.rdlVurgu` tanımı gereği `brandCyan`dır; rol adıyla
+                //   yazılan bir DOLGU aynı rengin ikinci yazımını
+                //   `kap_zemini_guard`ın alfabesine sokar. Ön plan rolle,
+                //   dolgu kanonla konuşur.
+                .background {
+                    if secili {
+                        RoundedRectangle(cornerRadius: normalize(4))
+                            .fill(Color.brandCyan)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(secili ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// Seçili yakaya basmak hiçbir şey yapmaz — kök ağacını boşuna yıkmayız.
+    private func degistir(_ kabuk: KabukModu) {
+        guard kabuk != secim.mod else { return }
+        guard let kapanis else {
+            secim.sec(kabuk)
+            return
+        }
+        kapanis()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+            secim.sec(kabuk)
+        }
+    }
+}

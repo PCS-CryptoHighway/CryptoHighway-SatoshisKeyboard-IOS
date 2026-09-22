@@ -1,26 +1,38 @@
 //
 //  SKKabukKapisi.swift
-//  CryptoHighway · Satoshi's Keyboard kabuğu (M1-B2)
+//  CryptoHighway · Satoshi's Keyboard kabuğu (M1-B2 · anahtar M1-B4)
 //
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
 //  Hangi kabuk açılacak: bugünkü CH (Classic) mı, Satoshi's Keyboard mı.
 //
 //  ═══ NEDEN BU KADAR KÜÇÜK ═════════════════════════════════════════════════
-//  Tek satırlık bir `if` olması bir tasarım kararıdır: `MainTabView`in
-//  gövdesine dokunmadan iki kök yan yana yaşasın. `KabukModu.aktif` süreç
-//  ömrü boyunca sabittir (açılışta bir kez okunur), yani bu `if` bir yayın
-//  dinlemez — kök ağacı bir kez kurulur.
+//  Tek bir `if` olması bir tasarım kararıdır: `MainTabView`in gövdesine
+//  dokunmadan iki kök yan yana yaşasın. M1-B4'te o `if`in kaynağı bir
+//  `static let`ten `SKKabukSecimi`ye geçti — kapı hâlâ tek `if`, ama artık
+//  CANLI (Reader hükmü 1c: *"kök canlı yeniden kurulsun; 'uygulamayı yeniden
+//  başlat' yazısı YOK"*).
 //
-//  ⚠ VARSAYILAN `.classic`: bu adım bittiğinde uygulamayı açan hiç kimse
-//    için hiçbir şey değişmez. Oyuncuya görünen anahtar M1-B4'ün işi
-//    (Ayarlar › Mode · 2.0 ilk açılış kartı · çekmecenin tepesi).
+//  ⚠ ABONELİK BURADA, TabView'IN İÇİNDE DEĞİL. `root_purity_guard`ın
+//    kapattığı kusur "TabView İÇİNDEKİ ekran gövdesine reaktif modifier"dir;
+//    bu kapı TabView'ın ÜSTÜNDEDİR (`AppCoordinator.startMainFlow`). Yayın
+//    geldiğinde yeniden değerlendirilen şey bir TabView'ın gövdesi değil,
+//    HANGİ TabView'ın kurulacağıdır. Gerekçenin tamamı `SKKabukSecimi`de.
+//
+//  ⚠ VARSAYILAN `.classic` DEĞİŞMEDİ: bugün uygulamayı açan biri yine
+//    Classic'te açar. B4'ün eklediği şey varsayılan değil, KAPIdır.
 //
 
 import SwiftUI
 
 struct SKKabukKapisi: View {
+
+    @ObservedObject private var secim = SKKabukSecimi.ortak
+
     var body: some View {
-        if KabukModu.aktif == .sk {
+        // ⚠ `.id(...)` BİLEREK YOK. İki dal İKİ AYRI TİPTİR; SwiftUI'nin
+        //   `_ConditionalContent`i zaten eski ağacı söküp yenisini kurar.
+        //   Üstüne bir kimlik yazmak aynı işi ikinci kez ısmarlamak olurdu.
+        if secim.mod == .sk {
             SKKokKabuk()
         } else {
             MainTabView()
