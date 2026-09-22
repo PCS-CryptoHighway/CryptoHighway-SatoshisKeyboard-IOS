@@ -35,13 +35,18 @@ import SwiftUI
 struct SKDunyaKoku: View {
     let dunya: SKDunya
     let pilDegeri: String
+    @EnvironmentObject private var router: MainFlowRouter
 
     var body: some View {
         switch (dunya, pilDegeri) {
         case (.train, "dojo"):
             LFAPlayView()
         case (.signal, "signals"):
-            Signal(onOpenMarket: {})
+            // 🔴 ÖLÜ KONTROL YOK (2026-09-22, denetim #24): `{}` idi — CH'nin
+            //   2026-08-11'de kapattığı kusurun ta kendisi (router
+            //   `destinationView` .signal). Pozisyona dokunan oyuncu evine,
+            //   Terminal'e gider; Classic'in davranışı birebir.
+            Signal(onOpenMarket: { router.navigateToTerminal(.signal) })
         case (.pro, _):
             CryptoView()
         default:

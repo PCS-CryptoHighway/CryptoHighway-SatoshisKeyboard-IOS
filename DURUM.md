@@ -59,6 +59,7 @@ katman **yalnız SK kökünü** sarar. Bedeli ikiz liste ⇒ ikizliği bir nöbe
 | 44 | zorunlu disclaimer SK'de yok, kart üstünde | disclaimer guard "**1 yer**"; kart her iki kökün üstündeydi | SK katmanında `.overlay { if … DisclaimerModal() }`; kart disclaimer kapanana dek doğmaz | disclaimer guard "**2 yer**", yeşil · kareler: SK ve Classic'te disclaimer tam ekran, kart YOK; kabul edilmiş hâlde kart geliyor |
 | 22 | Pro'daki ITEM TERMINAL görünmeyen Train'e itiyor | `navigateToTerminal` "`.main` değilse `streakPath`" | SK'de görünen dünyanın yığını | probe `terminal`: `pro=1/newTerminal`, `streak=0` · **karede Item Terminal Pro sekmesinde** |
 | 45 · 46 | fiyat timer'ı ve ambiyans değişimden sonra yaşıyor | SK kökünde `setProTabVisible`/`AmbienceManager` **0 çağrı** | açılışta + dünya/pil değişiminde sürülür; kök sökülünce Pro sürücüsü `false` | nöbet K4e · Debug build |
+| 24 | Signal kökünde ölü kontrol | SK Signal `onOpenMarket: {}`; **aynı türden ikinci yer:** Classic Activity'nin gömülü Signal'i (varsayılan `{}`) | ikisi de `router.navigateToTerminal(.signal)` — router'ın `.signal` rotasıyla aynı varış | yeni `signal_olu_kontrol_guard`: `c95300e6`'da **2 ihlal**, bugün 3/3 kurulum yeşil · mutasyon kırmızı · Debug build ⚠ **Classic davranışı değişti** (Activity'deki pozisyon satırı artık Terminal'e gidiyor; görünüm aynı) |
 
 **Kanıt planı:** nöbet + mutasyon (#21, #44 yapısı) · DEBUG log ile iki yönde
 kabuk değişimi + push (#43) · `selectedBottomTab` yazan bir deep-link yolunun
@@ -77,6 +78,9 @@ logu (#42) · disclaimer + kart karesi (#44) · Debug + Release BUILD.
   duvarı, deep link) kareyle koşulmadı; kanıt nöbet (ad + yapı) + Debug build.
 - Bilinen Classic tuhaflığı (bizim değil): `-uiProbe pro` Classic'te
   `selectedBottomTab`i yazmıyor (probe T0: `activeTab=pro selected=main`).
+
+⚠ **#24 nöbetinin ilk hâli `#Preview` bloğunu ihlal saydı** (Signal.swift:104);
+önizlemeler oyuncuya ulaşmadığı için satır sayısı korunarak sökülüyor.
 
 ---
 

@@ -128,7 +128,12 @@ struct ActivityView: View {
                     //    koy."* True Position kartı artık oyunun İNİŞ
                     //    sayfasının ilk bloğudur — ayrı bir sayfa değil.
                     //    Gömülü kip: zemin/yenileme/kenar boşluğu KAP sayfanın.
-                    Signal(pageName: "Activity", gomulu: true)
+                    //    🔴 ÖLÜ KONTROL KAPANDI (2026-09-22, denetim #24): gömülü
+                    //    Signal varsayılan `onOpenMarket: {}` alıyordu — pozisyon
+                    //    satırına dokunmak SUSUYORDU. Router'ın `.signal` rotası
+                    //    ile aynı varış: pozisyonun evi Terminal.
+                    Signal(pageName: "Activity", gomulu: true,
+                           onOpenMarket: { router.navigateToTerminal(.signal) })
                         .padding(.horizontal, normalizeWidth(16))
 
 
