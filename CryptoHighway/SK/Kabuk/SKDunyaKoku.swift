@@ -19,12 +19,15 @@
 //  ⚠ OLMAYAN BİR EKRANIN YERİNE YAKIN BİR EKRAN KONMADI. "Fun terminali"
 //    yerine CH'nin Item Terminal'ini göstermek kareyi doldururdu ve bir
 //    karneyi YALANLARDI: ölçen kişi o dünyanın yapıldığını sanırdı. Boş olan
-//    boş görünür ve hangi kilometre taşında doğacağını söyler.
+//    boş görünür: "NOT OPEN YET" + o dünyada yaşayacak çiplerin listesi.
 //
-//  ⚠ "Oyuncu ekranında inşaatçı notu bulunmaz" (§0.3) kuralıyla çelişmez:
-//    `KabukModu` varsayılanı `.classic`, yani bu yüzeyi bugün hiçbir oyuncu
-//    görmüyor. Ekran doğduğu gün bu bekleme kartı KENDİLİĞİNDEN düşer —
-//    `SKDunyaKoku` o dalı gerçek görünümle doldurur.
+//  🔴 KİLOMETRE TAŞI OYUNCUYA ÇİZİLMEZ (2026-09-22, denetim #20 · #7).
+//    Önceki hâl kartın altına "NOT BUILT YET · M1-D" basıyordu ve bu dosyanın
+//    kendi gerekçesi *"bu yüzeyi bugün hiçbir oyuncu görmüyor"* idi. B4'ten
+//    beri o cümle YANLIŞ: anahtar üç yerde canlı, oyuncu SK kökünde yaşayabilir.
+//    §0.3: *"oyuncu ekranında inşaatçı notu bulunmaz"*. Taş bilgisi artık
+//    yalnız KODDA (`SKCipHedefi.henuzYok`un yükü) yaşar, hiçbir `Text`e ya da
+//    VoiceOver ipucuna ulaşmaz — `sk_insaatci_notu_guard` bunu kilitler.
 //
 
 import SwiftUI
@@ -50,30 +53,16 @@ struct SKDunyaKoku: View {
 // MARK: - Bekleyen dünya
 
 /// Henüz yazılmamış bir dünyanın kökü. Sahte veri YOK, örnek kart YOK:
-/// yalnız dünyanın adı, hangi kilometre taşında doğacağı ve orada YAŞAYACAK
+/// yalnız dünyanın adı, dürüst "NOT OPEN YET" ve orada YAŞAYACAK
 /// çiplerin listesi — yani rayın kendisi, dürüstçe "henüz yok" diyerek.
 struct SKBekleyenDunya: View {
     let dunya: SKDunya
     let pilDegeri: String
 
-    private var tas: String {
-        // Rayın ilk çipi bu dünyanın köküdür ve `.kok` taşır; kilometre taşı
-        // bilgisi rayın İKİNCİ çipinden okunmaz — dünyanın kendi tablosundan
-        // gelir. Tek yer: aşağıdaki eşleme.
-        switch (dunya, pilDegeri) {
-        case (.terminal, _):    return "M1-D"
-        case (.train, _):       return AppLocale.t("sk.pending.content", value: "content line")
-        case (.keyboard, "workshop"): return "M2"
-        case (.keyboard, _):    return "M3"
-        case (.signal, _):      return "M1-D"
-        case (.pro, _):         return "M1-E"
-        }
-    }
-
     /// Rayın ilk çipi bu dünyanın köküdür (plan §0.3).
     private var kok: SKCip {
         dunya.ray(pilDegeri).first
-            ?? SKCip(ad: dunya.rawValue, hedef: .henuzYok(tas))
+            ?? SKCip(ad: dunya.rawValue, hedef: .henuzYok(dunya.rawValue))
     }
 
     var body: some View {
@@ -85,7 +74,7 @@ struct SKBekleyenDunya: View {
                 .skTekSatir()
                 .foregroundStyle(Color.rdlMetin)
 
-            Text(AppLocale.t("sk.pending.title", value: "NOT BUILT YET") + " · " + tas)
+            Text(AppLocale.t("sk.pending.title", value: "NOT OPEN YET"))
                 .rdlYazi(.etiket)
                 .skTekSatir()
                 .foregroundStyle(Color.rdlSoluk)

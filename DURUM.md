@@ -13,6 +13,7 @@
 |---|---|---|---|---|
 | 1 | TestFlight üretime bağlanıyor | `testflight.sh`de API kapısı **0 satır**; Release `SK_API_BASE=""` ⇒ üretim | KAPI 0/1 arşivden, nöbetten ve bump'tan ÖNCE; boş/üretim ⇒ kırmızı, `SK_YAYIN_HAZIRLIGI=1` açar; arşivden sonra ikilinin `SKAPIBase`i ikinci kez ölçülür | `bash scripts/api-kapisi-sinavi.sh` → **18/18** (13 mutasyon + testflight.sh'in kendisi 2 kez kırmızı + pbxproj değişmedi) |
 | 2 | TESTFLIGHT.md üretime deploy öğretiyor | 1.3 yordamı kökte | `Arsiv/TESTFLIGHT-1.3.md` (taşındı, silinmedi); kökte 2.0 yordamı | dosya |
+| 20 · 7 | oyuncuya inşaatçı notu | bekleyen dünya kartı "NOT BUILT YET · M1-D"; kapalı çip ipucu "Not built yet · içerik hattı" (EN ipucuna TR iç not) | "NOT OPEN YET" / "Not open yet"; taş yalnız `henuzYok` yükünde, yük hiçbir yerde okunmuyor; bayat "hiçbir oyuncu görmüyor" gerekçesi düzeltildi | yeni `sk_insaatci_notu_guard`: `c95300e6` kaynağında **9 ihlal kırmızı**, bugün yeşil · mutasyon 4/4 · Debug BUILD SUCCEEDED |
 
 ⚠ **Ölçülen tuzak:** `xcodebuild -showBuildSettings` değeri BOŞ olan ayarı
 HİÇ basmıyor; kapının ilk hâli "boş"u "okunamadı" sandı (sınavın U1 satırı
@@ -20,6 +21,10 @@ yakaladı). Çıktının sağlamlığı artık bundle kimliği satırıyla ayrı
 ⚠ **Ölçülmedi:** kapının GEÇEN yolu uçtan uca (gerçek arşiv + imza) koşulmadı;
 `SK_API_BASE` override'ının ikiliye ulaştığı Release build'inde ölçülecek.
 ⚠ **Kapsam dışı ve yazılı:** Xcode Organizer'dan elle arşiv kapıdan geçmez.
+
+⚠ **Nöbetin ilk hâli yanlış alarm verdi ve sebebi ölçüldü:** `M\d` deseni
+`SKKlavyeDuzeni:189-191`deki SVG yol verisini (`"M118 348 L150…"`) taş sandı.
+Desen artık dizenin TAMAMINI ya da `· M…` ekini arar.
 
 ---
 

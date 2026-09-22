@@ -260,12 +260,12 @@ extension SKDunya {
     // ── Train ─────────────────────────────────────────────────────────────
     static let rayLessons: [SKCip] = [
         .init(ad: "TRAIN",       hedef: .kok),
-        .init(ad: "LESSONS",     hedef: .henuzYok("içerik hattı")),
-        .init(ad: "PATHS",       hedef: .henuzYok("içerik hattı")),
-        .init(ad: "MASTERCLASS", hedef: .henuzYok("içerik hattı")),
+        .init(ad: "LESSONS",     hedef: .henuzYok("content line")),
+        .init(ad: "PATHS",       hedef: .henuzYok("content line")),
+        .init(ad: "MASTERCLASS", hedef: .henuzYok("content line")),
         .init(ad: "TRUE MIND",   hedef: .henuzYok("M1-E")),
         .init(ad: "TUTORIALS",   hedef: .yol(.tutorials)),
-        .init(ad: "PROGRESS",    hedef: .henuzYok("içerik hattı")),
+        .init(ad: "PROGRESS",    hedef: .henuzYok("content line")),
     ]
     static let rayDojo: [SKCip] = [
         .init(ad: "LFA",           hedef: .kok),
