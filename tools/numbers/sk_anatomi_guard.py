@@ -53,7 +53,15 @@ URETICI = KOK / "tools/sk-cekirdek/referans-uret.mjs"
 # A4'ün açılacağı yer: kareler buraya düşecek (M1-C).
 KARE_DIZINI = KOK / "karne/skbeat"
 # Kareler doğmazsa bu nöbet sonsuza kadar sessiz kalmasın.
-KARE_SON_TARIH = "2026-12-31"
+# 🔴 SIKILDI (2026-09-22, orkestra denetimi #32): pencere 2026-12-31'e
+#   kadar açıktı ve Reader'ın açık istisnalar tablosunda YOKTU — 100 gün
+#   boyunca 13 kare ölçülmeden yeşil dönüyordu. Muafiyet genişletilmez,
+#   yalnız sıkılır: son gün artık `kare_uyumu_guard`ın M1-B5 penceresiyle
+#   AYNI (2026-10-05, 14 gün). O gün dahil muaf, ERTESİ GÜN kırmızı ve
+#   hiçbir şey onu susturmaz. Uzatmak isteyen, uzatmayı BURAYA gerekçesiyle
+#   ve istisnalar tablosuna satırıyla yazmak zorunda.
+#   Tarihin geçtiği gün kırmızı yandığı `sk_anatomi_mutasyon.py` M4'te ölçülür.
+KARE_SON_TARIH = "2026-10-05"
 
 # `waking` — tabloda olmayan tek vuruş. Bu fark bir kusur değil, bir KARAR.
 TABLO_DISI = {"waking"}
@@ -178,6 +186,7 @@ def main() -> int:
           f"{len(zaman)} adlandırılmış zamanlama")
 
     # ── A4 KARELER (bugün kapalı, kendiliğinden açılır) ────────────────────
+    a4_muaf = False
     kareler = sorted(KARE_DIZINI.glob("*.png")) if KARE_DIZINI.is_dir() else []
     if kareler:
         eksik = [v for v in sira if not (KARE_DIZINI / f"{v}.png").is_file()]
@@ -186,6 +195,11 @@ def main() -> int:
         else:
             print(f"   ✅ A4 KARE: {len(kareler)} kare, 13 vuruşun hepsi")
     else:
+        # 🔴 MUAF GEÇİŞ HER KOŞUDA KENDİNİ SÖYLER (2026-09-22, #32): önceki
+        #   hâl tek bir ⏸ satırı basıp "✅ SK ANATOMİ" ile bitiyordu; koşucu
+        #   yalnız ✅ satırını gösterdiği için süit özeti "A4 ölçüldü" diye
+        #   okunuyordu. Artık gerekçe + kapanma koşulu + son gün her koşuda
+        #   basılır VE yeşil satırın kendisi "A4 ÖLÇÜLMEDİ" der.
         from datetime import date
         son = date.fromisoformat(KARE_SON_TARIH)
         kalan = (son - date.today()).days
@@ -194,8 +208,11 @@ def main() -> int:
                 f"A4 KARE: `{KARE_DIZINI.relative_to(KOK)}` hâlâ boş ve son tarih "
                 f"({KARE_SON_TARIH}) geçti — uyanış karesiz kaldı")
         else:
-            print(f"   ⏸ A4 KARE: kareler M1-C'de doğar (`-skBeat`). "
-                  f"Son tarih {KARE_SON_TARIH} · kalan {kalan} gün. ÖLÇÜLMEDİ, temiz DEĞİL.")
+            a4_muaf = True
+            print(f"   ⏸ A4 ÖLÇÜLMEDİ — istisna, {KARE_SON_TARIH}'ten sonra kırmızı; "
+                  f"kapanma: 13 kare doğunca (`-skBeat` → `{KARE_DIZINI.relative_to(KOK)}`)")
+            print(f"     Gerekçe: uyanış ekranı M1-C'nin işi, kareler henüz üretilmedi. "
+                  f"Kalan {kalan} gün. ÖLÇÜLMEDİ, temiz DEĞİL.")
 
     if kirmizi:
         print(f"🔴 SK ANATOMİ: {len(kirmizi)} ihlal")
@@ -203,7 +220,10 @@ def main() -> int:
             print(f"   ✕ {k}")
         return 1
 
-    print("✅ SK ANATOMİ (iskelet): sıra · tablo · zamanlamalar tutuyor")
+    if a4_muaf:
+        print(f"✅ SK ANATOMİ (iskelet): A1-A3 tutuyor · A4 ÖLÇÜLMEDİ (istisna, son {KARE_SON_TARIH})")
+    else:
+        print("✅ SK ANATOMİ: A1-A3 tutuyor · A4 13 kare ölçüldü")
     return 0
 
 
