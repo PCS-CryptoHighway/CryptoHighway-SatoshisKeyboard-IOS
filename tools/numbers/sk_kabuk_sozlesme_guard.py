@@ -4,8 +4,9 @@ SK KABUK SÖZLEŞMESİ NÖBETİ — beş dünyanın rayı plan §0.3'ün rayı m
 (M1-B2, 2026-09-21)
 
 ═══ NEDEN DOĞDU ══════════════════════════════════════════════════════════════
-Ray listeleri bir ÇİZİM değil, bir KARARDIR: plan §0.3 "Raylar" maddesi 66 çipi
-sırasıyla sayıyor. Böyle bir liste koda girdiğinde iki şey olur ve ikisi de
+Ray listeleri bir ÇİZİM değil, bir KARARDIR: plan §0.3 "Raylar" maddesi 61 çipi
+sırasıyla sayıyor (düzeltme 2026-09-22, denetim #39: eski metin "66" diyordu;
+plan ve nöbetin kendi sayımı 61). Böyle bir liste koda girdiğinde iki şey olur ve ikisi de
 sessizdir: (1) bir çip bir turda düşer ve kimse fark etmez — ekranda bir düğme
 eksiktir, "zaten öyleydi" sanılır; (2) sıra değişir — sıra da kararın parçası,
 çünkü rayın ilk çipi o dünyanın KÖKÜDÜR.
@@ -23,9 +24,9 @@ Bu yüzden tarama `kodu_ayikla()`dan geçer ve sökücü kendi sınavını taş�
 
 ═══ ÜÇ YASA ═════════════════════════════════════════════════════════════════
   Y1 · RAY — beş dünya × pil tarafı = dokuz ray, çip adları ve SIRASI birebir.
-  Y2 · PİL — her dünyanın pil seçenekleri ve anahtarları birebir (h.43 açık
-       olduğu için bugünkü tablo TASLAĞIN önerisidir; karar gelince ikisi
-       birlikte değişir).
+  Y2 · PİL — her dünyanın pil seçenekleri ve anahtarları birebir (h.43 KARAR
+       2026-09-21, taslaktaki gibi; tablo ile `SKDunya.pil` birlikte değişir.
+       Düzeltme 2026-09-22, denetim #39: eski metin "h.43 açık" diyordu).
   Y3 · TUŞ — kendi tuşunun ikinci kademesi: Pro'da coin döngüsü, ötekilerde
        çekmece (Reader 2026-09-21 · h.49).
 
@@ -67,7 +68,7 @@ RAYLAR = {
                     "NOTIFICATIONS"],
 }
 
-# ── PİL TABLOSU — §0.3 (Fun/Ranked KARAR) + §0.4 h.43 (dördü ÖNERİ) ───────
+# ── PİL TABLOSU — §0.3 (Fun/Ranked KARAR) + §0.4 h.43 (KARAR 2026-09-21, taslaktaki gibi) ──
 PILLER = {
     "terminal": [("fun", "FUN"), ("ranked", "RANKED")],
     "train":    [("lessons", "LESSONS"), ("dojo", "DŌJŌ")],
@@ -235,8 +236,7 @@ def main() -> int:
 
     print(f"✅ SK KABUK SÖZLEŞMESİ: 9 ray · {toplam_cip} çip · "
           f"{len(PILLER)} pil · kendi tuşu — hepsi plan §0.3 ile birebir")
-    print("   ⚠ h.43 AÇIK: Train · Keyboard · Signal · Pro pilleri KARAR değil,")
-    print("     M0 taslağının ÖNERİSİ. Karar gelince bu tablo ve `SKDunya.pil`")
+    print("   ⓘ h.43 KAPANDI (2026-09-21, taslaktaki gibi): tablo ile `SKDunya.pil`")
     print("     BİRLİKTE değişir; tek başına değişirse nöbet kırmızı yanar.")
     print("   ⚠ KAPSAM: bu nöbet LİSTE ölçer, DAVRANIŞ ölçmez. Bir çipin")
     print("     gerçekten gittiği yer `SKYol` ve karne karesinin işidir.")

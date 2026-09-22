@@ -2,6 +2,17 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-22 · M1-B DÜZELTME · NÖBET HİJYENİ + KAYIT DÜZELTMESİ (koşuyor)
+
+Kaynak: orkestra denetimi `~/Desktop/CryptoHighway-SatoshisKeyboard/DENETIM-M1B.md`.
+Kapsam: yalnız `tools/**` ve bu dosya; Swift ve `scripts/` öbür oturumda (`sk-duzelt`).
+Kural: hiçbir muafiyet genişlemez, taban yalnız sıkılır; #30 (KAYIT_ESAS) Reader'da, dokunulmadı.
+Başlangıç ölçümü: `bash tools/nobetler.sh` → **340 nöbet, kırmızı yok** (c95300e6).
+
+| adım | bulgu | ne yapıldı | kanıt |
+|---|---|---|---|
+| 1 | #39 bayat nöbet metni | `sk_kabuk_sozlesme_guard` "66 çip" → 61, "h.43 AÇIK" → KAPANDI (2026-09-21) | nöbet yeşil, `61 çip`; mevcut mutasyon betiği 5/5 kırmızı |
+
 ## 2026-09-22 · M1-B5 · ACTIVITY KARNESİ (koşuyor)
 
 ### B5.1 · KARE KAPISI — `-sk_yol`, VE GECİKMESİ ÖLÇÜLDÜ
