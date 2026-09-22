@@ -2,6 +2,136 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-22 · M1-B4 · CLASSIC KABUK ANAHTARI — ÜÇ YERDE, CANLI
+
+Anahtar üç yerde duruyor ve **kök canlı yeniden kuruluyor**: Ayarlar › Mode ·
+2.0'ın tek seferlik kartı · **iki kabuğun çekmecesinin tepesi**. Varsayılan
+`.classic` DEĞİŞMEDİ.
+
+**Reader'ın beş hükmü (2026-09-22, orkestra üzerinden):** 1a `SideMenuView`e
+dokunulsun (yalnız anahtar, 6 renk literaline el sürülmez) · 1b `MainTabView`e
+dokunulmasın · 1c kök canlı yeniden kurulsun, *"yeniden başlat"* yazısı YOK ·
+2 ⓘ kataloğu dile BAĞLANMASIN · 3 iki ev kalsın, kuralı yazılsın.
+
+### ⚠ B2'NİN "SIFIR SATIR DIFF" GARANTİSİ BİTTİ — YERİNE ÜÇ ÖLÇÜM
+
+`SideMenuView.swift` artık **+14 / −0** satır (3'ü kare kapısı, 11'i anahtar).
+`MainTabView.swift` **hâlâ 0 satır**. Garantinin yerine konanlar:
+
+**① Altı ham renk literali BAYTI BAYTINA aynı.** `E6EEF0` · `B9C7C7` ·
+`B9C7C7` · `000304` · `6D7E82` · `6D7E82` — aynı sıra, aynı değer, aynı ifade;
+yalnız satır numaraları kaydı (646/744/745/746/770/830 → 657/755/756/757/781/841).
+Satır numarası sökülmüş diff: **fark yok**.
+
+**② Çekmecenin önce/sonra karesi TEK SATIRLA ayrılıyor, ve bu ÖLÇÜLDÜ.**
+Ham piksel-diff hüküm veremedi (avatar halkası 20 fps nefes alıyor —
+`AmbientBreath`), bu yüzden kare BANT BANT okundu:
+
+| bant | kayma | farklı piksel |
+|---|---|---|
+| menü satırları | **154 px** | **0** / 704.200 |
+| Store/Settings düğmeleri | 0 | **0** / 190.400 |
+| boş alan + nişangâh | 0 | **0** / 595.000 |
+| avatar + kimlik satırı | 0 | **0** (halka kenarı 698 px = nefes) |
+| durum çubuğu | 0 | ada bandı dışında **0** |
+
+Anahtarın altındaki her şey **154 px = 51,3 pt** aşağı iniyor, başka hiçbir
+şey değişmiyor. Kaymasız aynı bant **%8,18** farklı — yani kayma bulgunun
+kendisi, gevşek karşılaştırmanın artığı değil. Ada bandındaki fark bir sistem
+artığıdır (Dynamic Island bir koşuda çiziliyor, ötekinde çizilmiyor).
+
+**③ Diff 14 satır, silinen 0.**
+
+### ⚠ CANLI KÖK YENİDEN KURULUMU ÖLÇÜLDÜ, İDDİA EDİLMEDİ
+
+1c bu adımın en riskli iddiasıydı: çalışan bir `MainTabView` sökülüp yerine
+`SKKokKabuk` kuruluyor — `root_purity_guard`ın kapattığı kusur sınıfının
+yaşadığı yer (*"derleme geçer, simülatör açılır, CİHAZ DONAR"*).
+
+`-sk_kabuk_degis` (DEBUG-only) **gerçek yolu** çağırır (`SKKabukSecimi.sec`),
+taklidini değil. Sonuç: uygulama Classic'te açıldı, 5 sn sonra SK kabuğuna
+geçti, **çizmeye devam etti**. AttributeGraph `cycle detected` sayımı üç
+koşuda: **yalnız Classic 1 · yalnız SK 1 · canlı değişim 1** ⇒ değişim
+**yeni bir döngü EKLEMİYOR**.
+
+⚠ **Sıfıra güvenmeden önce ALET SINANDI.** İlk sayım 9 çıkmıştı ve o sayı
+süreç süzgeci olmayan bir `log show` sorgusundan geliyordu — atıldı. İkinci
+turda sorgu süreçle daraltıldı ve **0** verdi; ama `print()` `os_log`a
+düşmediği için o 0 bir *"bakamadım"* olabilirdi. Üçüncü turda uygulamanın
+KENDİ konsolu yakalandı (`simctl launch --console-pty`) ve aynı yakalamada
+`ProbeDefaultsSeed` satırı görüldü ⇒ alet uygulamayı GÖRÜYOR, ve sayı 1'dir.
+
+⚠ **ÖLÇÜLEMEYEN:** anahtara **DOKUNARAK** değişim denenmedi. Bu Mac'te
+simülatör sürücüsü kapalı (`xcode-select` CommandLineTools, `CLAUDE.md` §9 —
+değiştirilmez). Ölçülen şey, dokunuşun çağıracağı kodun kendisidir.
+
+⚠ **DEVRALINAN BULGU (M1-E'ye):** her açılışta **bir** AttributeGraph
+`cycle detected` var ve **iki kabukta da bağımsız olarak** görülüyor
+(Classic `attribute 157496`, SK `88672`). B4'ten ÖNCE de vardı; B4 onu ne
+doğurdu ne büyüttü. Adı buraya yazıldı ki kaybolmasın.
+
+### 🔴 KAREDE BULUNAN GERÇEK KUSUR: KART SAYDAMDI
+
+Tek seferlik kart ilk karede **içinden okunuyordu** — altındaki Activity
+ekranının *"Barbell Modu"* yazısı kartın başlığının arkasından geçiyordu.
+Sebep ölçüldü: varsayılan kart malzemesi Pro temasında **siyah α0,2**'dir ve
+bu bir KART için doğrudur (opak bir ekranın üstünde durur); bu yüzey ise bir
+**perde**dir. Çözüm `.cardStyle(fill: .rdlZemin)` — ekranın kendi opak zemini,
+emsal `SKBilgiSayfasi:73`. Malzeme alfabesine yeni ad girmedi.
+**Kusur incelemede değil KAREDE bulundu** — bu, karenin niye hakem olduğunun
+kaydıdır.
+
+### Üç nöbet kırmızı yandı, üçü de gerçekti
+
+| nöbet | ne dedi | ne yapıldı |
+|---|---|---|
+| `dinamik_tip_guard` | sabit punto sitesi 2092 → **2093** | Ayarlar'daki açıklama satırı komşularını taklit ediyordu (`.inter(normalize(13))`); §0.3 rol tablosuna döndü (`.rdlYazi(.satirMetni)`). Mandal 2092. |
+| `metin_sigma_guard` Y3 | `.kartBasligi` tek satır sözleşmesinden geçmiyor | Kart başlığı sarmalı yazılmıştı; `skTekSatir()` eklendi. Bir rol "bu sefer" gevşemez. |
+| `kap_zemini_guard` Z1 | kart malzemesi 139 → **140** | Kartın kabuğu elle kurulmuştu; kanonik `.cardStyle()`a döndü — o kabuk dövülmüş kenarı da taşır. Mandal **SIKILDI**: 139/69 → **139/70**. |
+
+### ⓘ KATALOĞUNUN DİLİ — BAĞLANMADI (Reader hükmü 2), VE SEBEBİ SAYIYLA
+
+| ölçüm | değer |
+|---|---|
+| `Server/src/content/sk/info` (EN) | **35** dosya |
+| `Server/src/content/sk/info-tr` | **34** dosya |
+| eksik olan | **`kabuk.icerik.json`** — dört kabuk ⓘ sayfasının TÜRKÇESİ HİÇ YAZILMADI |
+| `durum: pending` taşıyan TR dosyası | **34 / 34** |
+
+⚠ **"TR 191/191 çevrili" cümlesi bundan böyle AYNALI katalog için doğrudur.**
+Yerli dosyanın TR'si yoktur; bu bir gecikme değil, hiç başlamamış bir
+kalemdir ve Reader'ın önüne **ayrı kalem** olarak gider. Dil bugün bağlansaydı
+iki şey birden olurdu: onaysız çeviri yayına girer **ve** Türkçe oyuncu dört
+kabuk ⓘ'sini İngilizce görürdü. Bağlama, `durum` `pending`ten çıkınca.
+
+### İKİ EV — SAPMA KALDI, KURALI YAZILDI (Reader hükmü 3)
+
+**KARAR (plan §0.3'e yazıldı):** *"oyunu anlatan sayfanın evi Server, kabuğu
+anlatan sayfanın evi iOS."* `AYNA.json` manifesti sapmayı zaten GÖRÜNÜR
+tutuyor (`aynali` 34 · `yerli` 1).
+
+### ⚠ KİŞİSEL AD TARAMASI YANLIŞ POZİTİF ÜRETİYOR (yöntem notu)
+
+`CLAUDE.md` §6'nın taraması alt dize arıyor ve `SideMenuView.swift:382`de
+kırmızı yakıyor: *"içerik **uzay**ınca üstünden"* — Türkçe fiil, 1.3'ten
+kalma (`da8c527b`), benim satırım değil. `grep -w` de kurtarmıyor: `ı`
+ASCII kelime karakteri sayılmadığı için sınır orada da eşleşiyor. Doğru
+tarama **Unicode kelime sınırlı**dır (`(?<!\w)…(?!\w)`, `re.U`) ve onunla
+isabet **0**. Bu oturumda B4.4a commit'i alt dize taramasının isabetiyle
+atıldı; isabet sınıflandırıldı ve zararsızdı.
+
+### Bilerek yapılmayan
+
+· Anahtara DOKUNARAK değişim (yukarıda) · B4'ün metinlerinin TR'si: dizeler
+`AppLocale.t(anahtar, value: "…")` biçiminde doğdu, yani `.strings`e HİÇBİR
+satır eklenmedi ve çeviri gelene kadar İngilizce görünürler (SK kabuğunun
+B2/B3'teki deseni). Anahtarlar: `sk.kabuk.classic` · `sk.kabuk.sk` ·
+`sk.kabuk.baslik` · `sk.kabuk.aciklama` · `sk.kabuk.kart.*` (beş)
+· SK çekmecesindeki `FUN · FUN` gibi tekrarlı bölüm başlıkları (B2'den gelir,
+B4 kapsamı değil) · Ayarlar'daki Mode bölümü `SettingsSectionTitle`ı
+kullanır, yeni bir başlık rolü doğmadı.
+
+
 ## 2026-09-22 · M1-B1 (ikinci yarı) · HAM RENK SÜPÜRMESİ — LITERAL 98 → 17
 
 Kanon dışı ham hex **98'den 17'ye** indi; kalan 17'nin tamamı **bilerek**
