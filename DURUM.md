@@ -26,6 +26,38 @@ yakaladı). Çıktının sağlamlığı artık bundle kimliği satırıyla ayrı
 `SKKlavyeDuzeni:189-191`deki SVG yol verisini (`"M118 348 L150…"`) taş sandı.
 Desen artık dizenin TAMAMINI ya da `· M…` ekini arar.
 
+### TASARIM NOTU · TEK KÖK (#21 · #42 · #43 · #44, yanında #45 · #46 · #22)
+
+> Effort: talimat "Max'e çık" diyordu; `set_session_effort` **kendi oturumunu
+> reddediyor** (araç kuralı: "refused for this session"). Not High'da, ama
+> kod yazılmadan önce yazıldı ve aşağıdaki her karar kaynağa bakılarak verildi.
+
+**Kök cümle:** *SK kökü, Classic kökünün oyuncu için yaptığı her şeyi yapar;
+yalnız kabuğu farklıdır.* Bugün yapmıyor: `SKKokKabuk`ta 24 tören/overlay
+host'unun **hiçbiri** yok, `handleRootAppear`in yan etkileri (push kaydı,
+RemoteConfig, PulseLedger, huni) yok, disclaimer yok. Kabuk kalıcı
+(`UserDefaults`), yani SK'yi seçen oyuncu bir daha `MainTabView` görmeyebilir.
+
+**Sınır — Reader hükmü 1b:** `MainTabView.swift` **0 satır** kalır. Sonuç:
+ortak katman iki kökü birden SARAMAZ (Classic'te her tören İKİ KEZ doğardı);
+katman **yalnız SK kökünü** sarar. Bedeli ikiz liste ⇒ ikizliği bir nöbet tutar.
+
+| # | karar | yer |
+|---|---|---|
+| 21 | `SKKokKatmani` (ViewModifier) SK kökünü sarar: Classic'in 22 bağımsız host/watcher'ı **aynı sırada ve hizada**; `private` olan dört parçanın SK ikizi (hesap bağlama köprüsü + StreakGuard + drop→envanter · Omegatsu saydamlığı · bildirim tostu + barbell FIFO · achievementCTA alıcısı); `traumaShake` + `LFAOmegatsuResultHost` en sonda; kök yan etkileri (RemoteConfig/Experiment tazeleme, `reached_game`, `app_open`, bağlamsal push izni, PulseLedger, `perf.ekran`). | yeni `SK/Kabuk/SKKokKatmani.swift` |
+| 21 | **Bilerek dışarıda, yazılı:** Coachmark köprüsü + overlay (çapaları Classic'in öğeleri; SK'nin turu M1-C arcade turu) · ilk oturumda LFA'ya iniş (Classic anatomisi; SK uyanışı Fun›Terminal'e iner, §0.3) · erken destekçi tostu (tek seferlik, `private` ağ zinciri; M1-E) · Classic sekme çubuğu görünümü ve sekme kaydırma kilidi (SK'nin kendi çubuğu var). | nöbetin istisna sözlüğü, gerekçeli |
+| 21 | Nöbet `sk_kok_katmani_guard`: `MainTabView` gövdesindeki her `*Host` / `*Watcher` / `*Bridge` / `DisclaimerModal` adı ya SK katmanında ya istisna sözlüğünde (gerekçeyle); Classic'e yeni host eklenip SK'ye eklenmezse **kırmızı**. | `tools/numbers/` |
+| 42 | SK kökü `router.selectedBottomTab`i dinler: `.main`→Terminal · `.streak`→Train (pil **DŌJŌ**'ya çekilir; Classic'te `.streak` = LFA dojo demektir) · `.pro`→Pro · `.lfa`→Keyboard · `.activity`→Signal; `activeTab` eşitlenir. Döngü yok: kökün kendi yazdığı değer aynı dünyaya döner. | `SKKokKabuk` |
+| 42 | Router'ın iki Classic-anlamlı yolu SK'de doğru yere gider (Classic dalı **değişmez**): `pushActivity()` → `skPushActivity()` ("/activity" deep link'i Activity'yi açsın, boş Terminal'i değil) · `navigateToTerminal` → GÖRÜNEN dünyanın yığını (bugün `.main` değilse `streakPath`e, yani görünmeyen Train'e itiyor = **#22**). | `MainFlowRouter` |
+| 43 | Kabuk değişimi, `mod` yazılmadan ÖNCE ve senkron, router'ı sıfırlar: beş yığın boş, `activeTab = selectedBottomTab = .main` (iki kabuğun açılış sekmesi de `.main`: Classic Activity, SK Terminal ⇒ onAppear sırası ne olursa olsun tutarlı). Bağ: kapı `onAppear`da router'ı zayıf referansla `SKKabukSecimi`ye verir. | `SKKabukSecimi` + `SKKabukKapisi` |
+| 44 | (a) Tek seferlik kart disclaimer açıkken doğmaz — iki kabukta da (kart kapının overlay'i, Classic'in disclaimer'ının da ÜSTÜNDEYDİ). Kapı disclaimer'ı gözlemez; küçük bir yaprak gözler. (b) `DisclaimerModal` SK katmanının en üstünde, aynı `.overlay { if }` yoluyla (kapatılamazlık korunur); kapanınca bağlamsal push izni (Classic'in aynısı). Ayarlar › Disclaimer SK'de de açar. | `SKKabukKapisi` · `SKKokKatmani` |
+| 45 | `PriceTickService.setProTabVisible(dunya == .pro)`: açılışta, dünya değişiminde; kök sökülürken `false`. | `SKKokKabuk` |
+| 46 | Ambiyans görünen CH ekranını izler: Pro→`.pro`, Train·DŌJŌ (LFAPlayView)→`.lfa`, ötekiler→`.menu`. SK'nin kendi ses politikası M1-C'de (SKSesSentezi); o gün bu eşleme değişir. | `SKKokKabuk` |
+
+**Kanıt planı:** nöbet + mutasyon (#21, #44 yapısı) · DEBUG log ile iki yönde
+kabuk değişimi + push (#43) · `selectedBottomTab` yazan bir deep-link yolunun
+logu (#42) · disclaimer + kart karesi (#44) · Debug + Release BUILD.
+
 ---
 
 ## 2026-09-22 · M1-B5 · ACTIVITY KARNESİ (koşuyor)
