@@ -2,6 +2,87 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-22 · M1-B3 · ⓘ SİSTEMİ AYAKTA (`SKBilgiSayfasi`, 195 sayfa)
+
+Ray satırındaki ⓘ artık bir sayfa açıyor. **Beş bölüm:** WHAT IT IS · HOW IT
+WORKS · IN THIS GAME · TRADE-OFFS · **LIVE VALUES**. İlk dördü M0 taslağının
+sırası; beşinci M1-B3'ün eklediği ve taslakta yok.
+
+**Kanıt:** `** BUILD SUCCEEDED **` · **`339 NÖBET, KIRMIZI YOK`** (keşfedilen
+339 = koşan 339; filo 32 sn) · iki yeni nöbet mutasyonla kanıtlı ·
+kareler `karne/bilgi/` (versiyonlanmaz), yan yana sayfa
+`karne/bilgi/karsilastirma.html`.
+
+**Reader kararları (2026-09-22):** K1=A · K2=tek yön · K3=a.
+
+**İÇERİK — 195 sayfa uygulamanın İÇİNDE, ağsız.** `SK/Bilgi/icerik/`: Server'dan
+aynalanan 34 grup (191 sayfa) + **yerli** `kabuk.icerik.json` (4 sayfa: ray
+pillerinin ⓘ'leri, M0'da doğdu, prototipte karşılığı yok). Ayna iki yönlü
+ölçülür (`tools/sk-bilgi/ayna.py`): kaynak değişip kopya kalırsa da, kopya elle
+düzenlenip kaynağa işlenmezse de kırmızı — üç mutasyonla kanıtlı.
+
+⚠ **YERLİ SAYFALAR SERVER'A KONMADI ve sebebi ölçüldü.** Önerim "Server
+kataloğuna eklenir" demişti; ölçüm onu çürüttü: `cikar.mjs` katalog klasörünü
+kendi çıktısıyla yeniden yazıyor (index.json dahil) ve `sk_tr_parite_guard` her
+EN dosyasına bir TR eşi arıyor. Prototipten gelmeyen bir dosya o iki aracı
+kırardı. Karar kendi kaynağının yanında durur; ayrım manifestte yazılı.
+
+⚠ **TR KATALOĞU HAZIR AMA BAĞLI DEĞİL — ve "pending" bilgisi BAYAT.**
+`Server/src/content/sk/info-tr` **191/191 dolu** (ölçüldü); `info/index.json`
+hâlâ `"tr": "pending"` diyor. Bu oturumun talimatı "EN ile çalış" olduğu için
+EN bağlandı. **M1-B3 borcu:** dil seçimini kataloğa bağlamak.
+
+⚠ **TERS YÖN ÖLÇÜLMÜYOR — M1-E BORCU.** `sk_bilgi_kapsami_guard` yalnız
+*"ekranda duran her ⓘ'nin sayfası var"* der. *"Her sayfanın bir düğmesi var"*
+bugün sağlanamaz: 195 sayfanın çoğu henüz doğmamış ekranlara ait. Bu satır o
+borcun adıdır; nöbetin yeşili onu kapatmaz.
+
+⚠ **`urun` · `urunKarari` · `kararRef` OKUNMUYOR.** Plan §0.3: *"oyuncu
+ekranında inşaatçı notu bulunmaz."* M0 taslağı `kararRef`i basıyordu; taslak
+basabilir, ürün basamaz. Model o alanları hiç tanımlamıyor — bir `if`
+unutulabilir, olmayan bir `let` unutulamaz. `sk_bilgi_kapsami_guard` Y3 çivili.
+
+⚠ **PANEL YÜKSEKLİĞİ ÖLÇÜLDÜ, TAHMİN EDİLMEDİ.** Çıplak `ScrollView` tavanın
+tamamını alıyordu; `ViewThatFits(in: .vertical)` da düzeltmedi (karede panel yine
+tam tavan boyundaydı — zemin y=640'tan ekran altına, piksel ölçümü). Sebep: sığma
+testi alt görünümlere yatay öneriyi iletmiyor. Çözüm: gövde kendi boyunu bir
+preference ile bildirir, panel `min(boy, tavan)` olur; okuma **asenkron**
+(`root_purity_guard`ın güvenli şekli). Bugünkü boylar: %44 · %54 · %57.
+
+⚠ **KARE ARGÜMANI DEBUG-ONLY (`-sk_bilgi <kimlik>`).** ⓘ karesi bir DOKUNUŞ
+ister; `xcrun simctl`in dokunma yeteneği yok ve bu Mac'in `xcode-select`i
+CommandLineTools'u gösterdiği için (proje `CLAUDE.md` §9, değiştirilmez) yerel
+simülatör sürücüsü de kapalı. Emsal `-kabukProbe` (h.51). Argüman yalnız
+katalogda GERÇEKTEN olan bir kimliği açar; RELEASE'te derlenmez.
+
+**Beş nöbet kırmızı yandı, beşi de GERÇEKTİ ve beşi de kapandı:** sessiz arka
+plan dokunuşu (`his:[YOK]`, muafiyet 67→68) · tap jesti mandalı (86→87) ·
+`strings_doctor` C14 (üç dize `verbatim:` oldu — o metinler `.strings`in değil
+kataloğun) · `ios_sozlesme_guard` (paket içi model, tel tipi değil) · üç ölü
+bileşen (ikisi bağlandı, biri mühürlendi).
+
+⚠ **`ios_sozlesme_guard`A DÖRDÜNCÜ KÖR NOKTA EKLENDİ.** Her `Decodable` bir TEL
+TİPİ değil: `SKBilgiKatalog`ın çözdüğü JSON pakette duruyor. Muafiyet dar —
+mühür tipin KENDİ künyesinde olmalı; dosyaya serpiştirilmiş bir mühür komşu
+tipleri kapatmıyor (mutasyonla kanıtlı, iki yön).
+
+⚠ **`a11y:[YOK]` MÜHRÜ YAZILDI SONRA KALDIRILDI.** `voiceover_kumanda_guard` o
+muafiyetin mandalını ölçüyor (taban 1) ve sayı gerekçesiz büyüyordu;
+`tap_a11y_guard`ın ARKA PLAN muafiyeti aynı yüzeyi zaten bedava tanıyor. Bedava
+kapı dururken mandal harcamak, mandalı boşa harcamaktı.
+
+✅ **KUM HAVUZU ARIZASI KAPANDI.** Önceki oturumun açık sorusu ("kum havuzunun
+içindeki yeşil bir sonraki oturumun ilk koşusunda görülecek") bu oturumda
+cevaplandı: `mktemp -d -p "${TMPDIR:-/tmp}"` düzeltmesiyle **339 nöbetin 339'u
+koştu**, tek bir *"ÇIKIŞ KODU YOK"* yok.
+
+**Bilerek yapılmayan:** ⓘ yalnız ray pillerinde (5 kimlik) — kart ve satır
+ⓘ'leri kendi ekranlarıyla M1-D/E'de doğar · `SKYuzeyDegeri` mühürlü bekliyor
+(büyük değer yüzeyleri M1-D) · TR bağlanmadı (yukarıda) · sayfa başlığı rol
+tablosunun `kartBasligi`ni kullanıyor (14pt); taslak 24px basıyor ve **rol
+tablosunda bir "ekran başlığı" rolü YOK** — bu bir bulgudur, M1-E'de karara
+bağlanmalı.
+
 ## 2026-09-22 · Koşucunun körlüğü kapandı (`nobetler.sh:177`)
 
 `GECICI="$(mktemp -d)"` → `GECICI="$(mktemp -d -p "${TMPDIR:-/tmp}")"`.
