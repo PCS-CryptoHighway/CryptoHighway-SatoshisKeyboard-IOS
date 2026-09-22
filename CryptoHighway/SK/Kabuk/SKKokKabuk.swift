@@ -93,6 +93,7 @@ struct SKKokKabuk: View {
             FrameRatePump.senkronize()
             Self.kareArgumaniyla(&bilgiIstegi, dunya: dunya,
                                  pilDegeri: durum.pilDegeri(dunya, proCoin: router.proSelectedCoin))
+            Self.yolArgumaniyla(router)
         }
     }
 
@@ -123,6 +124,45 @@ struct SKKokKabuk: View {
             ? SKRayBilgisi.canli(dunya: dunya, pilDegeri: pilDegeri)
             : []
         istek = SKBilgiIstegi(kimlik: kimlik, canli: canli)
+        #endif
+    }
+
+    /// 🔴 YOL ARGÜMANI — `-sk_yol <ad>`, M1-B5'in kare kapısı. DEBUG-ONLY.
+    ///
+    /// M1-B5'in karnesi *"Activity, YENİ kabuğun içinde"* der. Activity SK'de
+    /// bir dünya kökü DEĞİLDİR (§0.3: beş dünya Fun/Ranked · Train · Keyboard ·
+    /// Signal · Pro); çekmeceden itilen bir CH ekranıdır (`SKYol.activity`).
+    /// İtmek bir DOKUNUŞ ister ve bu Mac'te simülatör sürücüsü kapalı
+    /// (`xcode-select` CommandLineTools, proje `CLAUDE.md` §9 — değiştirilmez).
+    /// Aynı duvara `-sk_bilgi` (B3) ve `-sk_cekmece` (B4) da çarptı; aynı
+    /// çözüm alınıyor.
+    ///
+    /// ⚠ KAPI GERÇEK YOLU ÇAĞIRIR: `SKYol.yurut(_:)` — çekmece satırına
+    ///   dokunulduğunda koşan kodun ta kendisi, taklidi değil. Ölçülen şey
+    ///   dokunuşun çağıracağı koddur.
+    ///
+    /// ⚠ `SKYol(rawValue:)` bilinmeyen bir adı sessizce yutar: uydurma ekran
+    ///   doğmaz, kare boş kalır ve ölçen kişi eksiği görür.
+    ///
+    /// ⚠ GECİKME ÖLÇÜLDÜ, SEÇİLMEDİ. İlk hâl `DispatchQueue.main.async` idi ve
+    ///   İŞE YARAMADI: konsol *"itildi tab=main yol=[…activity]"* bastı, yani
+    ///   yığın DOĞRU, ama ekran dünyanın kökünde kaldı — `NavigationStack`
+    ///   kökün ilk kurulumunu bitirmeden gelen itişi yutuyor. Sayı bir tahmin
+    ///   değil, iki koşunun farkıdır (async → kök · 1,5 sn → Activity).
+    ///   Emsal: `-sk_kabuk_degis`in 5 sn'si (B4), aynı sınıf bekleyiş.
+    ///
+    /// ⚠ RELEASE'te bu kod DERLENMEZ.
+    /// Kök kurulumunun bitmesini bekleyen süre — ölçümü yukarıda.
+    private static let yolGecikmesi: TimeInterval = 1.5
+
+    private static func yolArgumaniyla(_ router: MainFlowRouter) {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        guard let ix = a.firstIndex(of: "-sk_yol"), ix + 1 < a.count,
+              let yol = SKYol(rawValue: a[ix + 1]) else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + SKKokKabuk.yolGecikmesi) {
+            yol.yurut(router)
+        }
         #endif
     }
 

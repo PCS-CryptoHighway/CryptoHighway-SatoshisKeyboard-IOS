@@ -2,6 +2,36 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-22 · M1-B5 · ACTIVITY KARNESİ (koşuyor)
+
+### B5.1 · KARE KAPISI — `-sk_yol`, VE GECİKMESİ ÖLÇÜLDÜ
+
+Activity SK'de bir dünya kökü DEĞİL (§0.3: beş dünya), çekmeceden itilen bir
+CH ekranı (`SKYol.activity`). Kare için DEBUG-only kapı: `-sk_yol activity`
+→ `SKYol.yurut(_:)`, yani çekmece satırının dokunuşunda koşan kodun **ta
+kendisi**. Emsal `-sk_bilgi` (B3) · `-sk_cekmece` (B4) · `-kabukProbe` (h.51).
+
+⚠ **İLK HÂL İŞE YARAMADI VE SEBEBİ ÖLÇÜLDÜ.** `DispatchQueue.main.async` ile
+itiş yığına GİRDİ — konsol `itildi tab=main yol=[…Screen.activity]` bastı —
+ama ekran dünyanın kökünde kaldı: `NavigationStack` kök kurulumunu bitirmeden
+gelen itişi yutuyor. Gecikme **1,5 sn** yapılınca Activity geldi. Sayı iki
+koşunun farkıdır, bir tahmin değil.
+
+| koşu | argüman | ekranda ne var |
+|---|---|---|
+| 1 | `-sk_dunya terminal -sk_yol activity`, async | Terminal'in "NOT BUILT YET" kökü |
+| 2 | `-sk_dunya pro -sk_yol activity`, async | Pro kökü ⇒ argüman GEÇİYOR, itiş yutuluyor |
+| 3 | aynı, 1,5 sn | **Activity, SK sekme çubuğunun üstünde** |
+
+Betik: `scripts/activity-kare.sh` (dört kare: SK·default · Classic·pro ·
+SK·pro · SK·simple).
+
+⚠ **SK KARESİNDE RAY YOK — KARAR, EKSİK DEĞİL.** h.44 (§0.4, KAPANDI):
+*"ray derinlik ekranlarında durmaz"*. Activity kendi başlığını (`HeaderView`)
+taşır; `SKKabuk` yalnız dünya köklerine takılır (B2 tasarım notu §3.3).
+
+---
+
 ## 2026-09-22 · M1-B4 · CLASSIC KABUK ANAHTARI — ÜÇ YERDE, CANLI
 
 Anahtar üç yerde duruyor ve **kök canlı yeniden kuruluyor**: Ayarlar › Mode ·
