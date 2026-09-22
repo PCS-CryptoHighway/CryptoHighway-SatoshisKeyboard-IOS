@@ -100,14 +100,26 @@ KAPISIZ_ONEK = 'YOK'
 # KAPI-YOK diyor. Kayıt bayat değildi; ÖLÇÜM yanlıştı. Anayasa yedekten geri
 # alındı (çelişki 92'ye döndü) ve hüküm burada, nöbetin içinde yazıldı.
 # 1.3'ün defterleri ARŞİVDİR — 2.0 onları yeniden yazmaz, doğru okur.
+# 🔴 SAYI MANDALI (2026-09-23 · denetim M1-B #30, Reader kararı).
+#   Denetim bulgusu: muafiyet Reader'ın onayladığı TEK kimlikten altıya
+#   sessizce genişlemişti — beşi Reader'a sorulmadan eklenmişti. Reader
+#   2026-09-23'te altısını da ONAYLADI (gerekçe: anmalar nesirde, anayasanın
+#   "YOK" demesi doğru; istisnayı kaldırmak anayasaya yalan bir "VAR"
+#   yazdırırdı). Eksik süreçteydi, o yüzden kapanış bir MANDALDIR:
+#   · KAYIT_ESAS en çok KAYIT_ESAS_TABAN kimlik taşır; yedinci KIRMIZI.
+#   · her kaydın gerekçesi "Reader" onayını ADIYLA taşır; taşımayan KIRMIZI.
+#   Taban yalnız düşer (bir kimlik kodda anılıp muafiyetten çıkınca); artması
+#   ancak Reader onayı ve aynı commit'te gerekçeyle olur.
+#   Mutasyonla kanıtlı: tools/numbers/anayasa_kapi_kaydi_mutasyon.py.
+KAYIT_ESAS_TABAN = 6
 KAYIT_ESAS = {
     'GEREK-0697': "LFA donukluğu · anma kapi_iddiasi_kapisi.py DOCSTRING'inde "
                   "(2026-09-08 düzeltmesinin örneği) · Reader hükmü 2026-09-21",
-    'GEREK-0030': "anma hukuki-sayfa-kapisi.test.ts'te NESİRDE · kapi-dogrulama KISMEN diyor",
-    'GEREK-0123': "anma hukuki-sayfa-kapisi.test.ts'te NESİRDE · kapi-dogrulama KISMEN diyor",
-    'GEREK-1378': "anma kapi_iddiasi_kapisi.py DOCSTRING'inde · kapi-dogrulama KISMEN diyor",
-    'GEREK-2932': "anma kapi_iddiasi_kapisi.py DOCSTRING'inde · kapi-dogrulama KAPI-YOK diyor",
-    'GEREK-3691': "anma kapi_iddiasi_kapisi.py DOCSTRING'inde · kapi-dogrulama'da kayıt YOK",
+    'GEREK-0030': "anma hukuki-sayfa-kapisi.test.ts'te NESİRDE · kapi-dogrulama KISMEN diyor · Reader onayı 2026-09-23",
+    'GEREK-0123': "anma hukuki-sayfa-kapisi.test.ts'te NESİRDE · kapi-dogrulama KISMEN diyor · Reader onayı 2026-09-23",
+    'GEREK-1378': "anma kapi_iddiasi_kapisi.py DOCSTRING'inde · kapi-dogrulama KISMEN diyor · Reader onayı 2026-09-23",
+    'GEREK-2932': "anma kapi_iddiasi_kapisi.py DOCSTRING'inde · kapi-dogrulama KAPI-YOK diyor · Reader onayı 2026-09-23",
+    'GEREK-3691': "anma kapi_iddiasi_kapisi.py DOCSTRING'inde · kapi-dogrulama'da kayıt YOK · Reader onayı 2026-09-23",
 }
 
 
@@ -177,6 +189,17 @@ def tara(desenler: list) -> dict:
 
 
 def main() -> int:
+    # Mandal, ağaca bakmadan ÖNCE: muafiyet listesinin kendisi denetlenir.
+    if len(KAYIT_ESAS) > KAYIT_ESAS_TABAN:
+        print(f'🔴 KAYIT_ESAS GENİŞLEDİ: {len(KAYIT_ESAS)} kimlik > taban '
+              f'{KAYIT_ESAS_TABAN} — onaysız muafiyet. Reader onayı olmadan '
+              'kimlik eklenmez (denetim M1-B #30).')
+        return 1
+    onaysiz = sorted(g for g, n in KAYIT_ESAS.items() if 'Reader' not in n)
+    if onaysiz:
+        print(f'🔴 KAYIT_ESAS ONAYSIZ KİMLİK: {", ".join(onaysiz)} — gerekçe '
+              'Reader onayını adıyla taşımıyor.')
+        return 1
     if not ANAYASA.is_file():
         print(f'🔴 ÖLÇÜLEMEDİ: {ANAYASA} yok — "bakamadım" ile "temiz" aynı değildir.')
         return 1
