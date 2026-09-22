@@ -35,14 +35,21 @@ struct SKKabukAnahtari: View {
     /// orada kapanacak bir panel de yoktur.
     var kapanis: (() -> Void)?
 
+    /// "MODE" etiketi çizilsin mi. Ayarlar'da `false`: o sayfanın kendi
+    /// bölüm başlığı zaten "Mode" diyor ve aynı kelimeyi iki kez basmak
+    /// oyuncuya bir şey söylemez, yalnız yer kaplar.
+    var baslikGoster: Bool = true
+
     @ObservedObject private var secim = SKKabukSecimi.ortak
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalize(4)) {
-            Text(AppLocale.t("sk.kabuk.baslik", value: "MODE"))
-                .rdlYazi(.etiket)
-                .skTekSatir()
-                .foregroundStyle(Color.rdlSoluk)
+            if baslikGoster {
+                Text(AppLocale.t("sk.kabuk.baslik", value: "MODE"))
+                    .rdlYazi(.etiket)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlSoluk)
+            }
 
             HStack(spacing: 0) {
                 ForEach(KabukModu.allCases, id: \.self) { kabuk in

@@ -115,7 +115,35 @@ extension Settings {
                 UserCard(imageName: authVM.user?.avatarUrl ?? "human_1", name: authVM.user?.name ?? "—", username: authVM.user?.username ?? "—")
                 .padding(.top, normalizeHeight(16))
 
+                // ═══ MODE — Classic ↔ Satoshi's Keyboard (M1-B4) ═════════
+                // Plan §0.3 (h.46): anahtar ÜÇ yerde durur ve biri burasıdır.
+                // "General"ın ÜSTÜNDE, çünkü bu bir ayar değil bir KABUK
+                // seçimidir: dil ya da ses gibi bir tercihin yanına koymak
+                // onu kendisinden küçük gösterirdi.
+                //
+                // ⚠ ANAHTAR BURADA ÇİZİLMEZ. Çizim `SKKabukAnahtari`dedir —
+                //   üç yerin üçü de aynı bileşeni çağırır (§0.3 rol kuralı:
+                //   aynı rol, aynı görünüm, iki gramerde).
+                SettingsSectionTitle(title: "Mode")
+
+                SettingsSectionCard {
+                    SKKabukAnahtari(baslikGoster: false)
+                    // ⚠ BU SATIR ROL TABLOSUYLA KONUŞUR, KOMŞULARIYLA DEĞİL.
+                    //   Çevresindeki Ayarlar satırları `.inter(normalize(13))`
+                    //   yazıyor ve ilk yazımda ben de öyle yazdım —
+                    //   `dinamik_tip_guard` mandalı 2092 → 2093'e çıkardı ve
+                    //   HAKLIYDI: sabit punto bir borçtur, yeni metin o borcu
+                    //   büyütemez. Üstündeki anahtar zaten §0.3'ün rol
+                    //   tablosunu okuyor; bu bölüm baştan sona tek gramerdir.
+                    Text(AppLocale.t("sk.kabuk.aciklama",
+                                     value: "Same account, same progress — a different shell."))
+                        .rdlYazi(.satirMetni)
+                        .foregroundStyle(Color.rdlSoluk)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
                 SettingsSectionTitle(title: "General", accent: worn != nil ? Color.brandCyan : nil)
+                    .padding(.top, normalizeHeight(16))
 
                 SettingsSectionCard {
                     SettingsSectionRow(title: AppLocale.t("chrome.notifications")) {
