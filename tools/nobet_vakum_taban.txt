@@ -73,3 +73,10 @@
 #   dosyası yoksa nöbet artık 'VAKUM' deyip 1 döner. Vakum sınavının kendi
 #   kurduğu ağaç tools/'u kopyaladığı için bu onarım o sınavda görünmez;
 #   tam onarım, nöbetin hükmünü iOS ağacına bağlamakla olur (M1-B).
+#   ⚠ DÜZELTME (2026-09-22 · denetim M1-B #33): "(M1-B)" vaadi TUTULMADI —
+#   M1-B kapandı, onarım yapılmadı ve hiçbir yer izlemiyordu. Yeni hedef:
+#   **2026-10-05** (kare_uyumu ile aynı gün). Bu artık bir cümle değil:
+#   `nobet_vakum_kapisi.py` GECICI_YUKSELIS bloğu tarih geçince ve yükselişin
+#   sahibi (`anayasa_kapi_kaydi_guard`) KÖR listesinden çıkınca KIRMIZI yakar.
+#   Onarım #30'un (KAYIT_ESAS, Reader kararı) aynı nöbetinde; o karar gelmeden
+#   nöbete dokunulmadı. DURUM.md AÇIK İSTİSNALAR satır 8.

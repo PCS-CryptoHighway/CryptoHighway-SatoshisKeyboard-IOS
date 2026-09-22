@@ -60,6 +60,24 @@ BOS_DIZINLER = (
 )
 ZAMAN_ASIMI = 60
 
+# 🔴 GEÇİCİ YÜKSELİŞİN SÜRESİ VAR (2026-09-22 · denetim M1-B #33).
+#   Taban 2026-09-21'de 5 → 6 çıktı; gerekçe `nobet_vakum_taban.txt`de ve
+#   "tam onarım M1-B'de" diye vaat edildi. M1-B kapandı, onarım yapılmadı ve
+#   hiçbir şey onu izlemiyordu: bir vaat, mekanizması yoksa bir hatırlamadır.
+#   Artık yükseliş (a) ADIYLA tek nöbete bağlı — taban 6 iken KÖR listesinde
+#   o nöbet YOKSA başka bir nöbet körleşip onun yerini sessizce almış demektir
+#   (6 = 6 yeşil görünürdü) ⇒ KIRMIZI; (b) TARİHLİ — son günden sonra taban
+#   hâlâ dönüş değerinin üstündeyse KIRMIZI. Tarih kare_uyumu ile aynı gün.
+#   ⚠ Bu bir GENİŞLETME değil, SIKILMA: dünkü muafiyet süresiz ve adsızdı.
+#   Kapanma: `anayasa_kapi_kaydi_guard` hükmü iOS ağacına bağlanınca KÖR 5'e
+#   iner ve taban aynı commit'te 5'e çekilir; o gün bu blok da silinir.
+GECICI_YUKSELIS = {
+    "taban": 6,
+    "donus": 5,
+    "son_gun": "2026-10-05",
+    "nobet": "tools/numbers/anayasa_kapi_kaydi_guard.py",
+}
+
 
 def nobetleri_kesfet(kok: Path):
     """`nobetler.sh` ile AYNI mekanik tanım: `sys.exit(main())` taşıyan .py.
@@ -191,6 +209,28 @@ def main() -> int:
         print("\n🔴 TABAN YOK — `%s` kurulmadan bu kapı bir MANDAL değildir."
               % TABAN.name)
         return 1
+
+    gy = GECICI_YUKSELIS
+    if taban > gy["donus"]:
+        import datetime
+        kor_adlar = {str(n) for n, _ in sinif["KÖR"]}
+        print("\n⚠ AÇIK İSTİSNA — taban %d (dönüş %d) yalnız `%s` için, son gün %s."
+              % (taban, gy["donus"], gy["nobet"], gy["son_gun"]))
+        print("   Kapanma: o nöbetin hükmü iOS ağacına bağlanınca taban %d'e iner."
+              % gy["donus"])
+        if taban > gy["taban"]:
+            print("🔴 TABAN %d > izinli geçici yükseliş %d — gerekçesiz genişleme."
+                  % (taban, gy["taban"]))
+            return 1
+        if gy["nobet"] not in kor_adlar:
+            print("🔴 YÜKSELİŞİN SAHİBİ KÖR DEĞİL — `%s` artık ölçüyor ama taban "
+                  "hâlâ %d: yerini başka bir kör nöbet aldı ya da taban %d'e "
+                  "çekilmeli. `--liste` ile bak." % (gy["nobet"], taban, gy["donus"]))
+            return 1
+        if datetime.date.today().isoformat() > gy["son_gun"]:
+            print("🔴 SÜRE DOLDU — geçici yükseliş %s'te bitti; onarım yapılmadı."
+                  % gy["son_gun"])
+            return 1
 
     if kor > taban:
         print("\n🔴 MANDAL KIRILDI — kör nöbet %d > taban %d." % (kor, taban))
