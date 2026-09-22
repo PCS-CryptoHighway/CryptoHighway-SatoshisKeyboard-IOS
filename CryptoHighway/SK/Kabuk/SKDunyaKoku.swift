@@ -82,10 +82,12 @@ struct SKBekleyenDunya: View {
 
             Text(AppLocale.t(kok.dilAnahtari, value: kok.ad))
                 .rdlYazi(.bolum)
+                .skTekSatir()
                 .foregroundStyle(Color.rdlMetin)
 
             Text(AppLocale.t("sk.pending.title", value: "NOT BUILT YET") + " · " + tas)
                 .rdlYazi(.etiket)
+                .skTekSatir()
                 .foregroundStyle(Color.rdlSoluk)
 
             VStack(spacing: normalize(4)) {

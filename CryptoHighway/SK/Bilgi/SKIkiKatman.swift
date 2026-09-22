@@ -68,6 +68,15 @@ struct SKYuzeyEtiketi: View {
 }
 
 /// Kart ya da ekran başındaki büyük değer. Sayı kırılmaz, küçülür.
+///
+/// MÜHÜR 2026-09-22 — `SKYuzeyDegeri`nin BUGÜN ÇAĞRISI YOK, ve bu bir
+/// eksik değil bir SIRA.
+/// Büyük değer yüzeyleri (kart değeri 18 / ekran başı 20) M1-D'nin
+/// CryptoTerminal'inde doğuyor; rol tablosu §0.3'te zaten KARAR. Emsal
+/// `RDLYazi.swift`in kendi başlığı: *"Yeni rollerin BUGÜN ÇAĞRISI YOK …
+/// kural önce ölçülebilir hâle gelir, sonra yüzeyler ona göçer."*
+/// Kardeşleri `SKYuzeyEtiketi` ve `SKYuzeyDurumu` `SKBilgiSayfasi`nin canlı
+/// satırında çağrılıyor; bu üçlünün sonuncusu M1-D'de bağlanır.
 struct SKYuzeyDegeri: View {
     let metin: String
     var renk: Color = .rdlMetin

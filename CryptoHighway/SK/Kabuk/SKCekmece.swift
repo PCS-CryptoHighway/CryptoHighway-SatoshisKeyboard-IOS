@@ -99,6 +99,7 @@ struct SKCekmece: View {
             VStack(alignment: .leading, spacing: normalize(2)) {
                 Text(AppLocale.t("sk.cekmece.baslik", value: "SATOSHI'S KEYBOARD"))
                     .rdlYazi(.bolum)
+                    .skTekSatir()
                     .foregroundStyle(Color.rdlMetin)
                 SKBakiyeSeridi(ozet: depo.ozet)
                     .foregroundStyle(Color.rdlSoluk)
@@ -139,6 +140,7 @@ struct SKCekmece: View {
                        satirlar: [SKCekmeceSatiri]) -> some View {
         Text(AppLocale.t(anahtar, value: baslik))
             .rdlYazi(.etiket)
+            .skTekSatir()
             .foregroundStyle(Color.rdlSoluk)
             .padding(.top, normalize(16))
             .padding(.bottom, normalize(4))
@@ -156,8 +158,7 @@ struct SKCekmece: View {
                 Text(AppLocale.t(satir.dilAnahtari, value: satir.ad))
                     .rdlYazi(.satirMetni)
                     .foregroundStyle(satir.hedef.hazirMi ? Color.rdlMetin : Color.rdlSoluk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.76)
+                    .skTekSatir()
                 Spacer(minLength: 0)
                 if satir.hedef.hazirMi {
                     Text(verbatim: "›").foregroundStyle(Color.rdlSoluk)
@@ -165,6 +166,7 @@ struct SKCekmece: View {
                     // "Henüz yok" bir ROZETTİR, bir sessizlik değil.
                     Text(AppLocale.t("sk.cekmece.bekliyor", value: "SOON"))
                         .rdlYazi(.rozet)
+                        .skTekSatir()
                         .foregroundStyle(Color.rdlSoluk)
                 }
             }

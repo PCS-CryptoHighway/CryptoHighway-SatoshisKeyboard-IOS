@@ -41,6 +41,18 @@ hepsi yanlış pozitifti ([[feedback_ham_sayi_yaniltir]], bugün yedinci kez):
      göndermezse decode DÜŞMEZ. Bunlar KIRMIZI değil UYARI: gizli değil, ama
      bugün ekran boşaltmıyor.
 
+  4. **PAKET İÇİ KAYNAK (2026-09-22, M1-B3).** Her `Decodable` bir TEL
+     TİPİ değildir. `SKBilgiKatalog`ın çözdüğü JSON sunucudan GELMEZ:
+     uygulamanın kendi paketinde durur (`SK/Bilgi/icerik`, Reader kararı
+     K1=A) ve ⓘ sayfaları ağsız açılsın diye oradadır. Böyle bir tipin
+     alanını sunucu deposunda aramak, yanlış soruyu sormaktır — ve
+     "sunucuya alan ekle" tavsiyesi o soruya verilmiş yanlış cevap olurdu.
+     Bu tipler tip bildiriminin ÜSTÜNDEKİ yorum bloğuna `SÖZLEŞME:
+     PAKET-İÇİ` mührü yazarak kapsam dışına çıkar. Mühür BEDAVA DEĞİLDİR:
+     bir yorumdur, `git diff`te görünür, gerekçesi yanındadır — ve yanlış
+     yere konursa gerçek bir tel tipini kör eder. Tel tipi ile paket tipini
+     ayıran soru tektir: *bu JSON bir ağ yanıtı mı?*
+
 ⚠ KAPSAM SINIRI (yazılı): ad araması VARLIK ölçer, ANLAM değil. Sunucuda aynı
 adı taşıyan alakasız bir değişken de "geçiyor" sayılır ⇒ bu nöbet bir TAVAN
 verir. Gerçek kanıt, uçtan uca decode testidir (emsal:
@@ -166,6 +178,37 @@ def main() -> int:
     # ⚠ MÜHÜR HAM METİNDEN OKUNUR. `kodlar` yorumları SÖKÜLMÜŞ hâlidir ve
     #   mühür bir YORUMDUR — sökülmüş metinde aranırsa hiçbir zaman bulunmaz
     #   ve muafiyet sessizce hiç çalışmaz (ilk yazımda tam bu oldu).
+    # ── PAKET İÇİ KAYNAK MÜHRÜ (kör nokta 4) ────────────────────────────
+    # ⚠ HAM METİNDEN OKUNUR. `kodlar` yorumları sökülmüş hâldir ve mühür bir
+    #   YORUMDUR — sökülmüş metinde aranırsa muafiyet sessizce hiç çalışmaz.
+    #   Bu dosyanın hemen aşağıdaki mühür okuyucusu aynı hatayı bir kez
+    #   yapmış ve başlığına yazmıştı; ikinci kez yapılmıyor.
+    PAKET_MUHRU = 'SÖZLEŞME: PAKET-İÇİ'
+    paket_ici: dict[Path, set] = {}
+    for q in kodlar:
+        ham_q = q.read_text(encoding='utf-8', errors='ignore')
+        if PAKET_MUHRU not in ham_q:
+            continue
+        ls_q = ham_q.split('\n')
+        muhurlu = set()
+        for i, l in enumerate(ls_q):
+            mm = re.match(
+                r'\s*(?:private\s+|fileprivate\s+|internal\s+|public\s+)?'
+                r'(?:struct|class)\s+(\w+)\b', l)
+            if not mm:
+                continue
+            # Bildirimin ÜSTÜNDEKİ ardışık yorum bloğu — mühür oraya yazılır,
+            # yani tipin kendi künyesine. Dosyanın herhangi bir yerindeki bir
+            # mühür komşu tipleri kapatamaz.
+            j, blok = i - 1, []
+            while j >= 0 and ls_q[j].strip().startswith('//'):
+                blok.append(ls_q[j])
+                j -= 1
+            if PAKET_MUHRU in '\n'.join(blok):
+                muhurlu.add(mm.group(1))
+        if muhurlu:
+            paket_ici[q] = muhurlu
+
     MUHUR = 'MÜHÜRLÜ — ULAŞILAMAZ YÜZEY'
     muhurlu_klasorler = {
         q.parent for q in kodlar
@@ -228,6 +271,9 @@ def main() -> int:
             if opt == '?' or '=' in l:
                 continue
             bakilan += 1
+            # Paket içi kaynak: bu JSON bir ağ yanıtı değil (kör nokta 4).
+            if cur in paket_ici.get(p, ()):
+                continue
             # Kendi sözleşmesini yazan tip bu nöbetin dışındadır.
             if OZEL_ANAHTAR.search('\n'.join(cur_gövde)):
                 continue

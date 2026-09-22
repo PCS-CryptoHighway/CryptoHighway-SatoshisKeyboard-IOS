@@ -86,6 +86,7 @@ struct SKBilgiDugmesi: View {
             } label: {
                 Text(verbatim: "i")
                     .rdlYazi(.etiket)
+                    .skTekSatir()
                     .foregroundStyle(Color.rdlBilgi)
                     .frame(width: RDLOlcu.bilgiCapi, height: RDLOlcu.bilgiCapi)
                     .overlay(Circle().stroke(Color.rdlBilgi, lineWidth: 1))

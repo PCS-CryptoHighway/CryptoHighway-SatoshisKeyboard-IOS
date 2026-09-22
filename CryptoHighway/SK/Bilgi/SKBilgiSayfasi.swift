@@ -45,10 +45,26 @@ struct SKBilgiSayfasi: View {
         ZStack(alignment: .bottom) {
             if let sayfa, let istek {
                 // Emsal `SKCekmece:56` — tam ekran zemin bir `Button` OLAMAZ,
-                // yoksa VoiceOver ekranın tamamını düğme sanar.
+                // yoksa VoiceOver ekranın tamamını düğme sanar. Arkaya dokunup
+                // kapatmanın kendi geri bildirimi kayma animasyonudur; oraya
+                // bir haptik koymak kapanışı iki kez söylemek olur.
+                //
+                // Erişilebilirlik tarafı: bu yüzey VoiceOver'dan GİZLİDİR
+                // (`accessibilityHidden`) ve kör oyuncunun kaçışı panelin
+                // `.escape` eylemidir — yani `a11y:[YOK]` MÜHRÜ GEREKMEZ.
+                //
+                // ⚠ VE MÜHÜR BİLEREK YAZILMADI. İlk yazımda yazılmıştı;
+                //   `voiceover_kumanda_guard` o muafiyetin MANDALINI ölçüyor
+                //   (taban 1) ve sayı gerekçesiz büyüyordu. `tap_a11y_guard`ın
+                //   ARKA PLAN muafiyeti bu yüzeyi zaten tanıyor — yeter ki
+                //   tetikle `Color.black` arasına altı satırdan fazlası
+                //   girmesin (o nöbetin kendi penceresi `KOD[i-6:i+4]`).
+                //   Bedava olmayan bir muafiyeti, bedava olanı dururken
+                //   almak mandalı boşa harcamaktı.
                 Color.black.opacity(0.4)
                     .ignoresSafeArea()
                     .transition(.opacity)
+                    // his:[YOK] — arka plan kapanışı sessizdir (yukarıdaki gerekçe).
                     .onTapGesture { kapat() }
                     .accessibilityHidden(true)
                     .zIndex(1)
@@ -120,35 +136,40 @@ struct SKBilgiSayfasi: View {
     private func govdeYigini(_ s: SKBilgiSayfa, _ canli: [SKCanliDeger]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             bolumBasligi("WHAT IT IS", "sk.bilgi.ne", ustBosluk: 0)
-            Text(s.baslik)
-                    .rdlYazi(.kartBasligi)
-                    .foregroundStyle(Color.rdlVurgu)
-                    .skTekSatir()
-                    .padding(.top, normalize(2))
+            // ⚠ `verbatim:` — bu dize `.strings` KANALINDAN GEÇMEZ ve beyanı
+            //   koda yazmak `strings_doctor` C14'ün istediği şeydir. Kaynağı
+            //   katalog (`SK/Bilgi/icerik`); çevirisi de orada yaşar
+            //   (`Server/src/content/sk/info-tr`, 191/191 hazır ama HENÜZ
+            //   BAĞLI DEĞİL — M1-B3'ün borcu, `DURUM.md`de yazılı).
+            Text(verbatim: s.baslik)
+                .rdlYazi(.kartBasligi)
+                .foregroundStyle(Color.rdlVurgu)
+                .skTekSatir()
+                .padding(.top, normalize(2))
             govde(s.nedir).padding(.top, normalize(4))
 
             if !s.nasilSatirlari.isEmpty {
-                    bolumBasligi("HOW IT WORKS", "sk.bilgi.nasil")
-                    ForEach(Array(s.nasilSatirlari.enumerated()), id: \.offset) { _, satir in
-                        madde(satir, renk: .rdlMetin)
-                    }
+                bolumBasligi("HOW IT WORKS", "sk.bilgi.nasil")
+                ForEach(Array(s.nasilSatirlari.enumerated()), id: \.offset) { _, satir in
+                    madde(satir, renk: .rdlMetin)
+                }
             }
 
             if let oyunda = s.prototip, !oyunda.isEmpty {
-                    bolumBasligi("IN THIS GAME", "sk.bilgi.oyunda")
-                    govde(oyunda).padding(.top, normalize(4))
+                bolumBasligi("IN THIS GAME", "sk.bilgi.oyunda")
+                govde(oyunda).padding(.top, normalize(4))
             }
 
             if !s.dengeSatirlari.isEmpty {
-                    bolumBasligi("TRADE-OFFS", "sk.bilgi.dengeler")
-                    ForEach(Array(s.dengeSatirlari.enumerated()), id: \.offset) { _, satir in
-                        madde(satir, renk: .rdlSoluk)
-                    }
+                bolumBasligi("TRADE-OFFS", "sk.bilgi.dengeler")
+                ForEach(Array(s.dengeSatirlari.enumerated()), id: \.offset) { _, satir in
+                    madde(satir, renk: .rdlSoluk)
+                }
             }
 
             if !canli.isEmpty {
-                    bolumBasligi("LIVE VALUES", "sk.bilgi.canli")
-                    ForEach(canli) { d in canliSatir(d) }
+                bolumBasligi("LIVE VALUES", "sk.bilgi.canli")
+                ForEach(canli) { d in canliSatir(d) }
             }
 
             kapatDugmesi
@@ -207,17 +228,18 @@ struct SKBilgiSayfasi: View {
         .padding(.top, normalize(4))
     }
 
+    /// ⚠ İKİ KATMAN BİLEŞENLERİNİ BU SATIR ÇAĞIRIR, ve bu kasıtlı: kendi
+    ///   dosyasında ölü duran bir sözleşme bileşeni kural sayılmaz
+    ///   (`olu_yuzey_muhur_guard`ın ölçtüğü tam bu). Etiket ve değer burada
+    ///   yüzey öğeleridir; tek satır sözleşmesini BİLEŞENDEN alırlar.
+    ///
+    /// ⚠ Etiket `AppLocale`den ÇEVRİLMİŞ gelir, değer bir sayı ya da koddur
+    ///   (`BTC`, `26`); ikisi de `.strings`in çevireceği nesir değildir.
     private func canliSatir(_ d: SKCanliDeger) -> some View {
         HStack(spacing: normalizeWidth(8)) {
-            Text(d.etiket)
-                .rdlYazi(.etiket)
-                .foregroundStyle(Color.rdlSoluk)
-                .skTekSatir()
+            SKYuzeyEtiketi(metin: d.etiket)
             Spacer(minLength: normalizeWidth(8))
-            Text(d.deger)
-                .rdlYazi(.satirMetni)
-                .foregroundStyle(Color.rdlMetin)
-                .skTekSatir()
+            SKYuzeyDurumu(metin: d.deger, renk: .rdlMetin)
         }
         .frame(height: normalize(28))
         .overlay(alignment: .bottom) {

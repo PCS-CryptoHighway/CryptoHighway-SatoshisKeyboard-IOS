@@ -1,4 +1,4 @@
-86
+87
 # 🔴 93 → 85 (2026-09-09, AYNI GÜN) — İLERLEME DEĞİL, ÖLÇÜM DÜZELTMESİ.
 # Nöbet yorumları SOYMUYORDU: bir AÇIKLAMA satırındaki `.onTapGesture` sözü
 # jest sanılıyordu. Kardeş nöbet `tap_a11y_guard` soyuyor ve 60 kumanda
@@ -68,3 +68,9 @@
 # `.accessibilityHidden(true)`, kaçış `.accessibilityAction(.escape)` panelde
 # (`voiceover_kumanda_guard` yeşil), ③ BASILI-DURUM → arka plan kovasında
 # uygulanmaz.
+# ── 2026-09-22 · 86 → 87 (M1-B3) ─────────────────────────────────────────
+#   `SKBilgiSayfasi` · ⓘ panelinin arka planı (`Color.black.opacity(0.4)`).
+#   Bir KUMANDA DEĞİL: `Button` olsaydı VoiceOver ekranın tamamını bir
+#   düğme sanardı — bu nöbetin kendi sınıflaması 'ARKA PLAN / KLAVYE'.
+#   Kör oyuncunun kaçış yolu ayrıca var: `.accessibilityAction(.escape)`.
+#   Emsal aynı desenle bir tur önce geçti: `SKCekmece` (85 → 86).

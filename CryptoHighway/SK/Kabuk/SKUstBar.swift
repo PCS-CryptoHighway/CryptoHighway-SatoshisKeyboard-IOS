@@ -191,6 +191,7 @@ struct SKUstBar: View {
         } label: {
             Text("GUIDE")
                 .rdlYazi(.rozet)
+                .skTekSatir()
                 .foregroundStyle(Color.rdlSoluk)
                 .padding(.horizontal, normalizeWidth(4))
                 .padding(.vertical, normalize(2))
@@ -278,6 +279,7 @@ struct SKUstBar: View {
                     if depo.ozet.okunmamis > 0 {
                         Text("\(min(depo.ozet.okunmamis, 99))")
                             .rdlYazi(.rozet)
+                            .skTekSatir()
                             .monospacedDigit()
                             .foregroundStyle(Color.inkOnAccent)
                             .padding(.horizontal, normalizeWidth(4))

@@ -37,6 +37,11 @@ import Foundation
 
 // MARK: - Sayfa
 
+// SÖZLEŞME: PAKET-İÇİ — bu JSON bir AĞ YANITI DEĞİLDİR. Kaynağı
+// uygulamanın kendi paketidir (`SK/Bilgi/icerik`, Reader kararı K1=A);
+// sunucu bu tipi hiç göndermez, göndermesi de gerekmez. `ios_sozlesme_guard`
+// bu mührü okur ve alanlarını sunucu deposunda ARAMAZ — aramak yanlış soruyu
+// sormak olurdu.
 /// Bir ⓘ sayfası. Alan adları katalogla BİREBİRDİR; `CodingKeys` yok, çünkü
 /// iki yazım iki gerçektir.
 struct SKBilgiSayfa: Decodable {
@@ -59,12 +64,16 @@ enum SKBilgiKatalog {
     /// Manifest: hangi dosya aynalı, hangisi yerli. Yükleyici dosya adlarını
     /// BURADAN alır — `Bundle`da "json" arayıp ne bulursa okumaz, çünkü
     /// o yol bir gün başka bir json eklendiğinde sessizce genişlerdi.
+    // SÖZLEŞME: PAKET-İÇİ — manifest, paketle birlikte gelir (yukarıdaki
+    // gerekçe). Sunucu bir `AYNA.json` üretmez; onu `tools/sk-bilgi/ayna.py`
+    // yazar ve aynı betik kaynakla eşitliğini ölçer.
     private struct Ayna: Decodable {
         let aynali: [String: String]
         let yerli: [String: String]
         let sayfa: Int
     }
 
+    // SÖZLEŞME: PAKET-İÇİ — katalog dosyasının kabuğu (yukarıdaki gerekçe).
     private struct Dosya: Decodable {
         let sayfalar: [String: SKBilgiSayfa]
     }

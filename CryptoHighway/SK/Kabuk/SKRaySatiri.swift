@@ -79,6 +79,7 @@ struct SKRaySatiri: View {
                 } label: {
                     Text(AppLocale.t(secenek.dilAnahtari, value: secenek.etiket))
                         .rdlYazi(.rozet)
+                        .skTekSatir()
                         .foregroundStyle(secili ? Color.inkOnAccent : Color.rdlSoluk)
                         .padding(.horizontal, normalizeWidth(8))
                         .padding(.vertical, normalize(2))
