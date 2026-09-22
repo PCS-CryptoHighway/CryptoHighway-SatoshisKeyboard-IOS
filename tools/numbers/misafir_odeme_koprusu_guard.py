@@ -296,26 +296,39 @@ def main() -> int:
                 "sözlükten gelir; sözlükte yoksa o adım hiç ölçülemez."
             )
 
-    # ── 7 · ÇİFT SAYIM KAPISI: guestWallShown TEK yerden, ve o yer köprü
+    # ── 7 · ÇİFT SAYIM KAPISI: guestWallShown KÖK BAŞINA TEK yerden, ve o
+    #    yer köprü. ⚠ 2026-09-22 (M1-B düzeltme · denetim #21): iki kök var —
+    #    Classic (`MainTabView.AccountLinkBridge`) ve SK (`SKKokKatmani.
+    #    SKHesapBagiKoprusu`, 1b gereği ikiz). İki kök AYNI ANDA YAŞAMAZ
+    #    (`SKKabukKapisi` tek `if`), yani bir duvar gösterimi yine TEK kez
+    #    sayılır. İzin DAR: yalnız bu iki dosya, her biri kendi köprüsüyle ve
+    #    dosya başına TEK basım. Üçüncü bir dosya ya da post noktası KIRMIZI.
+    KOK_KOPRULERI = {"MainTabView.swift": "AccountLinkBridge",
+                     "SKKokKatmani.swift": "SKHesapBagiKoprusu"}
     shown = [y for y, kod in kodlar.items() if ".guestWallShown" in kod]
     if len(shown) == 0:
         ihlaller.append(
             "`guestWallShown` HİÇBİR yerden basılmıyor — huninin PAYDASI yok; "
             "dönüşüm oranı hesaplanamaz (kusurun ta kendisi)."
         )
-    elif len(shown) > 1:
-        ihlaller.append(
-            "`guestWallShown` "
-            f"{len(shown)} AYRI dosyadan basılıyor ({', '.join(sorted(p.name for p in shown))}). "
-            "Sayım noktası TEK olmalı: dört post noktası tek duvar gösterimini "
-            "2-4 kez saydırır, PAYDA şişer ve ölçü düzeltmeyi BAŞARISIZ gösterir."
-        )
-    elif "AccountLinkBridge" not in kodlar[shown[0]]:
-        ihlaller.append(
-            f"`guestWallShown` {shown[0].name} içinden basılıyor ama o dosyada "
-            "`AccountLinkBridge` YOK. Sayım, sunumu fiilen doğuran dinleyicide "
-            "olmalı — post noktasında değil (post edilmek ≠ gösterilmek)."
-        )
+    for y in shown:
+        kopru = KOK_KOPRULERI.get(y.name)
+        if kopru is None:
+            ihlaller.append(
+                f"`guestWallShown` {y.name} içinden basılıyor — kök köprüsü değil. "
+                "Sayım noktası kök başına TEK olmalı: post noktası tek duvar "
+                "gösterimini 2-4 kez saydırır, PAYDA şişer."
+            )
+        elif kopru not in kodlar[y]:
+            ihlaller.append(
+                f"`guestWallShown` {y.name} içinden basılıyor ama o dosyada "
+                f"`{kopru}` YOK. Sayım, sunumu fiilen doğuran dinleyicide olmalı."
+            )
+        elif kodlar[y].count(".guestWallShown") != 1:
+            ihlaller.append(
+                f"{y.name}: `guestWallShown` {kodlar[y].count('.guestWallShown')} kez "
+                "basılıyor (beklenen: kök başına 1)."
+            )
 
     # ── 8 · accountLinkDone YALNIZ başarı dalında
     done = [y for y, kod in kodlar.items() if ".accountLinkDone" in kod]
@@ -359,7 +372,8 @@ def main() -> int:
     print("   ── ölçülebilirlik (PK-surec-09)")
     print(f"   · {post_sayisi} post noktasının {post_sayisi}'i KAYNAK etiketi taşıyor")
     print("   · `FunnelEvent` üç huni adını da tanımlıyor (shown → start → done)")
-    print(f"   · `guestWallShown` TEK yerden basılıyor: {shown[0].name} (çift sayım kapalı)")
+    print(f"   · `guestWallShown` kök başına TEK yerden: {', '.join(sorted(y.name for y in shown))} "
+          "(iki kök aynı anda yaşamaz — çift sayım kapalı)")
     print(f"   · `accountLinkDone` yalnız {done[0].name} başarı dalında (`catch`ten önce)")
     print("   ⚠ KAPSAM: `purchaseFaultAlert` + `iapManager.purchase(` çağıran her")
     print("     dosya. Satın alma BAŞKA bir sarmalayıcıdan geçerse görülmez.")

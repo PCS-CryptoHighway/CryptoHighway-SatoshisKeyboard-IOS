@@ -84,12 +84,15 @@ struct SKBilgiDugmesi: View {
                 hapticFeedback(style: .light)
                 ac(SKBilgiIstegi(kimlik: kimlik, canli: canli))
             } label: {
+                // Rol tablosu §0.3 birebir (denetim #8): glif `.bilgi` rolü
+                // (gövde ailesi, 400, 10, aralık 0, kasasız) + vurgu %40;
+                // çerçeve SOLUK %40.
                 Text(verbatim: "i")
-                    .rdlYazi(.etiket)
+                    .rdlYazi(.bilgi)
                     .skTekSatir()
                     .foregroundStyle(Color.rdlBilgi)
                     .frame(width: RDLOlcu.bilgiCapi, height: RDLOlcu.bilgiCapi)
-                    .overlay(Circle().stroke(Color.rdlBilgi, lineWidth: 1))
+                    .overlay(Circle().stroke(Color.rdlBilgiCerceve, lineWidth: 1))
                     // ⚠ HEDEF ALANI GLİFTEN BÜYÜKTÜR. Glif 16, dokunulabilir
                     //   alan 44 (`hedef_alani_guard`ın kendi eşiği). Daire
                     //   büyümez; çevresindeki boşluk dokunulur olur.

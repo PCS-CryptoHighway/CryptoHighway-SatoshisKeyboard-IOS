@@ -204,10 +204,12 @@ extension SKCipHedefi {
         return true
     }
 
-    /// Kapalı çipin erişilebilirlik ipucu — hangi kilometre taşında doğacak.
+    /// Kapalı çipin erişilebilirlik ipucu. Kilometre taşı BASILMAZ
+    /// (denetim #20 · #7): önceki hâl İngilizce ipucuna "· içerik hattı"
+    /// sızdırıyordu. Yük yalnız kodda yaşar; oyuncu dürüst cümleyi duyar.
     var beklemeNotu: String {
-        if case .henuzYok(let tas) = self {
-            return AppLocale.t("sk.rail.pending", value: "Not built yet") + " · " + tas
+        if case .henuzYok = self {
+            return AppLocale.t("sk.rail.pending", value: "Not open yet")
         }
         return ""
     }

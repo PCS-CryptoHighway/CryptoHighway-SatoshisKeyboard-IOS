@@ -561,6 +561,9 @@ final class AppCoordinator: Coordinator {
         let currentLangCode = LanguageManager.shared.currentLanguage
 
         let router = MainFlowRouter()
+        // Kabuk değişimi bu router'ı sıfırlar (denetim #43; gerekçe
+        // `MainFlowRouter.kabukDegisimindeSifirla`).
+        SKKabukSecimi.ortak.bagla(router)
         // 🔴 KABUK SEÇİMİ BURADA, `MainTabView`İN İÇİNDE DEĞİL (M1-B2).
         //   `SKKabukKapisi` tek bir `if`tir; `MainTabView.swift` bu adımda
         //   TEK SATIR değişmedi ve *"Classic kabuk değişmemiş"* kabulü

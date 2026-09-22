@@ -27,6 +27,9 @@
 #   bash scripts/testflight.sh            # build numarasını otomatik +1 yapar
 #   CHW_BUILD=241 bash scripts/testflight.sh
 #   CHW_UPLOAD=0 bash scripts/testflight.sh   # yalnız .ipa üret, yükleme yok
+#   SK_API_BASE=$(bash scripts/yerel-api-adresi.sh) bash scripts/testflight.sh
+#       # 2.0 beta bu Mac'teki YEREL sunucuya bakar (Reader 2026-09-23; TESTFLIGHT.md)
+#   ⚠ Adres verilmezse ya da üretimse KAPI 0/1 arşivi DURDURUR (koruma kuralı 4).
 
 set -e
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
@@ -34,6 +37,47 @@ cd "$(dirname "$0")/.."
 PBX=CryptoHighway.xcodeproj/project.pbxproj
 WORK=${CHW_WORK:-$HOME/Library/Developer/Xcode/DerivedData/chw-tf}
 mkdir -p "$WORK"
+
+# ── 🔴 KAPI 0/1 — API ADRESİ: TestFlight ÜRETİME BAĞLANMAZ (2026-09-22) ──────
+#
+# KUSUR NEYDİ (orkestra denetimi M1-B #1): Release'in `SK_API_BASE`i BOŞTU ve
+#   `APIConfig` boş adreste ÜRETİME düşer. Bu betik koşsaydı 2.0 beta canlı
+#   veritabanına bağlanırdı — koruma kuralı (4) *"üretime yalnız M9'da"*.
+#   Kapının kendisi ve gerekçesi `scripts/api-kapisi.sh`de; sınavı
+#   `scripts/api-kapisi-sinavi.sh` (mutasyonla).
+#
+# NEDEN İLK KAPI: en ucuzu ve en ağırı. Kırmızıysa hiçbir yan etki yok —
+#   nöbet koşmaz, build numarası yakılmaz, pbxproj kirlenmez.
+#
+# ETKİN ADRES: ortamda `SK_API_BASE` verildiyse O (arşive de aynen geçer);
+#   verilmediyse Release yapılandırmasının KENDİ değeri (xcodebuild'e sorulur,
+#   pbxproj'u elle ayrıştırmak xcconfig/override'ı kaçırırdı).
+. scripts/api-kapisi.sh
+# (0a) DOĞRU ŞEYİ Mİ ÖLÇÜYORUZ — Info.plist `SKAPIBase`i bu ayarı mı okuyor?
+PLIST_API=$(plutil -extract SKAPIBase raw CryptoHighway/Info.plist 2>/dev/null || true)
+[ "$PLIST_API" = '$(SK_API_BASE)' ] || {
+  echo "🔴 Info.plist SKAPIBase='${PLIST_API:-<yok>}' — \$(SK_API_BASE) bekleniyordu."
+  echo "   Kapı derlemenin TÜKETMEDİĞİ bir ayarı ölçerdi — arşiv BAŞLATILMADI"; exit 1; }
+API_ARGS=()
+if [ "${SK_API_BASE+x}" = x ]; then
+  API_ETKIN="$SK_API_BASE"; API_KAYNAK="ortam"
+  API_ARGS=(SK_API_BASE="$SK_API_BASE")
+else
+  # ⚠ ÖLÇÜLDÜ: `-showBuildSettings` DEĞERİ BOŞ olan ayarı HİÇ BASMAZ. Yani
+  #   "SK_API_BASE satırı yok" hem "boş" hem "xcodebuild okuyamadı" olabilir.
+  #   İkisini ayırmak için çıktının SAĞLAM olduğu ayrıca ölçülür (bundle
+  #   kimliği satırı): sağlamsa satırsızlık = BOŞ; değilse = OKUNAMADI.
+  API_AYARLAR=$(xcodebuild -project CryptoHighway.xcodeproj -scheme CryptoHighway -configuration Release \
+    -showBuildSettings 2>/dev/null || true)
+  printf '%s\n' "$API_AYARLAR" | grep -qE '^ *PRODUCT_BUNDLE_IDENTIFIER = com\.pcs\.cryptohighway$' || {
+    echo "🔴 Release yapılandırması OKUNAMADI (xcodebuild -showBuildSettings)."
+    echo "   'Okuyamadım' ile 'boş' aynı şekle sahip olmasın — arşiv BAŞLATILMADI"; exit 1; }
+  API_ETKIN=$(printf '%s\n' "$API_AYARLAR" | grep -m1 -E '^ *SK_API_BASE = ' | sed -E 's/^ *SK_API_BASE = //' || true)
+  API_KAYNAK="Release yapılandırması"
+fi
+echo "== 0/1 API kapısı (kaynak: $API_KAYNAK) =="
+api_kapisi "$API_ETKIN" || exit 1
+# ─────────────────────────────────────────────────────────────────────────────
 
 # ── 🔴 KAPI 0/3 — ENTITLEMENTS + KİMLİK (2026-08-22 eklendi) ─────────────────
 #
@@ -338,10 +382,18 @@ fi
 ARCHIVE="$WORK/CryptoHighway-$BUILD.xcarchive"
 echo "== 1/3 arşiv (Release) =="
 xcodebuild -scheme CryptoHighway -configuration Release -destination 'generic/platform=iOS' \
-  -archivePath "$ARCHIVE" -allowProvisioningUpdates archive 2>&1 \
+  -archivePath "$ARCHIVE" -allowProvisioningUpdates "${API_ARGS[@]}" archive 2>&1 \
   | grep -E "error:|ARCHIVE (SUCCEEDED|FAILED)" | grep -v AssetCatalog
 
 [ -d "$ARCHIVE" ] || { echo "🔴 arşiv üretilmedi"; exit 1; }
+
+# KAPI 0/1'in İKİNCİ YARISI — arşivin GERÇEKTEN taşıdığı adres. Kapı bir
+#   AYARI ölçtü; oyuncunun telefonuna giden şey ikilinin Info.plist'idir.
+#   İkisi ayrışırsa (override yutuldu, plist değişti) export'a gidilmez.
+ARSIV_API=$(plutil -extract SKAPIBase raw "$ARCHIVE"/Products/Applications/*.app/Info.plist 2>/dev/null || true)
+[ "$ARSIV_API" = "$API_ETKIN" ] || {
+  echo "🔴 arşivin SKAPIBase='${ARSIV_API:-<yok>}' ama kapı '$API_ETKIN' onayladı — export YOK"; exit 1; }
+echo "   🌐 arşiv doğrulandı: SKAPIBase=$ARSIV_API"
 
 DEST=upload
 [ "$CHW_UPLOAD" = "0" ] && DEST=export

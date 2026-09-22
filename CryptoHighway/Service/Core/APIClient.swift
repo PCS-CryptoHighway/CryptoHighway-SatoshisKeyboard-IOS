@@ -112,7 +112,15 @@ struct APIConfig {
     /// Adres `SK_API_BASE` derleme ayarından Info.plist üzerinden okunur:
     ///   Debug   → http://localhost:3000 (yerel sunucu; M1-A5)
     ///   staging → aynı ayar staging adresiyle ezilir (VPS gelince)
-    ///   Release → üretim
+    ///   Release → ayar BOŞ; boşta aşağıdaki yedek = ÜRETİM.
+    ///
+    /// ⚠ RELEASE YEDEĞİ ÜRETİMDİR, VE ONU TestFlight'TAN KAPI TUTAR
+    ///   (2026-09-22, denetim #1): `scripts/testflight.sh` KAPI 0/1 arşivden
+    ///   önce etkin adresi okur; boşsa ya da üretimse DURUR, yalnız
+    ///   `SK_YAYIN_HAZIRLIGI=1` (M9) açar. Kapı bu satırın adresini KODDAN
+    ///   okur (`scripts/api-kapisi.sh`): yedeği değiştiren kapıyı da değiştirir.
+    ///   Xcode Organizer'dan elle arşiv bu kapıdan GEÇMEZ — 2.0 TestFlight'ı
+    ///   yalnız betikle atılır (`TESTFLIGHT.md`).
     static let baseURL: URL = {
         #if DEBUG
         let ham = (Bundle.main.object(forInfoDictionaryKey: "SKAPIBase") as? String) ?? ""

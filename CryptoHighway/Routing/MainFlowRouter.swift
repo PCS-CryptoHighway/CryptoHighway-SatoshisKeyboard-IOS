@@ -348,6 +348,13 @@ final class MainFlowRouter: ObservableObject {
     ///
     /// ⚠ Bu düzeltme navigatör anatomisine DOKUNMAZ — 3 sekme aynen kalır.
     func pushActivity() {
+        // 🔴 SK KABUĞUNDA ACTIVITY BİR SEKME DEĞİL (2026-09-22, denetim #42).
+        //   Aşağıdaki Classic yolu `.main`e geçer; SK'de `.main` Fun/Ranked
+        //   Terminal dünyasıdır. "/activity" deep link'i ve "Activity'ye dön"
+        //   düğmeleri SK'de Activity yerine boş Terminal'e düşerdi. SK'de
+        //   Activity itilen ekrandır — tek evi `skPushActivity()`. Classic dalı
+        //   değişmedi.
+        if SKKabukSecimi.ortak.mod == .sk { skPushActivity(); return }
         // 🔴 ACTIVITY ARTIK BİR SEKME (2026-09-15) — PUSH EDİLMEZ.
         //    Eskiden yığına ekleniyordu; sekme kökü de Activity olunca ekranda
         //    İKİ ActivityView birden yaşadı ve `AmbientGate` DEBUG assert'i
@@ -782,12 +789,49 @@ final class MainFlowRouter: ObservableObject {
         activePath.removeAll()
     }
 
+    /// 🔴 KABUK DEĞİŞİMİ ROUTER'I SIFIRLAR (2026-09-22, denetim #43).
+    ///
+    /// İki kabuk AYNI router'ı paylaşır ama yığınların anlamı farklıdır
+    /// (`.main` Classic'te Activity, SK'de Terminal). Canlı değişimde eski
+    /// kabuğun yığınları ve `activeTab`i yeni kabuğa TAŞINIYORDU: SK'de Pro'da
+    /// açılmış bir ekranla Classic'e dönen oyuncunun `activeTab`i `.pro` kalıyor,
+    /// görünen sekme ise Activity oluyordu ⇒ sonraki her push GÖRÜNMEYEN yığına.
+    ///
+    /// Çağıran `SKKabukSecimi.sec(_:)`tir, `mod` yazılmadan ÖNCE ve senkron —
+    /// yeni kök kurulurken router zaten temizdir. İki kabuğun açılış sekmesi
+    /// de `.main`dir (Classic Activity, SK Terminal), yani yeni kökün
+    /// `onAppear`ı ile sıra yarışı yoktur.
+    func kabukDegisimindeSifirla() {
+        mainPath.removeAll()
+        streakPath.removeAll()
+        lfaPath.removeAll()
+        activityPath.removeAll()
+        proPath.removeAll()
+        terminalDeeplink = nil
+        activeTab = Self.kabukAcilisSekmesi
+        selectedBottomTab = Self.kabukAcilisSekmesi
+    }
+
+    /// İki kabuğun ORTAK açılış sekmesi. Bir hedef değil bir BAŞLANGIÇ:
+    /// kabuk değişiminde yığınlar boşalınca iki kök de buradan açılır.
+    static let kabukAcilisSekmesi: BottomTab = .main
+
     func navigateToTerminal(_ tab: TerminalTab) {
         // Terminal sekme DEĞİL: mevcut yığına PUSH edilir. Eskiden
         // `.main`e geçiyordu ve orta sekme Streak olunca bu satır sessizce
         // YANLIŞ EKRANI açardı (yan menü "Item-Terminal" → Streak).
         terminalDeeplink = tab
         triggerNavLoading()
+        // 🔴 SK: GÖRÜNEN DÜNYANIN YIĞINI (2026-09-22, denetim #22). Aşağıdaki
+        //   Classic kuralı "`.main` değilse `streakPath`" der — SK'de Pro
+        //   dünyasındaki ITEM TERMINAL çipi Item Terminal'i görünmeyen Train
+        //   yığınına itiyordu: ekran değişmiyor, Train'de beklenmedik bir
+        //   ekran birikiyordu. SK kökü `activeTab`i görünen dünyaya eşitler
+        //   (#42), yani `activePath` görünen yığındır. Classic dalı değişmedi.
+        if SKKabukSecimi.ortak.mod == .sk {
+            if activePath.last != .newTerminal { activePath.append(.newTerminal) }
+            return
+        }
         // Aktif yığına push — Signal (iniş) ya da Streak, hangisi öndeyse.
         if selectedBottomTab == .main {
             if mainPath.last != .newTerminal { mainPath.append(.newTerminal) }

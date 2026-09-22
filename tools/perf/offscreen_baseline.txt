@@ -22,7 +22,11 @@
 # değil — aynı turda 17 ajan bu dosyalara dokunuyor).
 
 [KOVA]
-BUYUK=77
+# 2026-09-22 · M1-B düzeltme #21: BUYUK 77 → 78. TEK yeni site =
+#   `SKKokKatmani` · barbell kartı (içeriğe sarılı küçük kart, ~220×90 pt),
+#   `MainTabView` barbell'inin İKİZİ — 1b gereği paylaşılamadı; iki kök aynı
+#   anda yaşamaz, yani çalışma anında offscreen pass sayısı ARTMAZ.
+BUYUK=78
 KUCUK=128
 BELIRSIZ=0
 

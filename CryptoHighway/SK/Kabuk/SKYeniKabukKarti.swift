@@ -55,7 +55,8 @@ struct SKYeniKabukKarti: View {
             Text(AppLocale.t("sk.kabuk.kart.etiket", value: "NEW IN 2.0"))
                 .rdlYazi(.etiket)
                 .skTekSatir()
-                .foregroundStyle(Color.rdlVurgu)
+                // Etiket = soluk (§0.3; denetim #9) — aynı rol, aynı görünüm.
+                .foregroundStyle(Color.rdlSoluk)
 
             // ⚠ TEK SATIR SÖZLEŞMESİ — `metin_sigma_guard` Y3. İlk yazımda
             //   başlığı sarmalı yazdım ve nöbet haklı olarak kırmızı yandı:

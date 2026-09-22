@@ -2,6 +2,14 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-23 · M1-B BİRLEŞİM + TESTFLIGHT KAPISI (dal `sk`)
+
+> Reader kararı 2026-09-23: `sk-duzelt` → `sk` birleşir. Aşağıdaki iki başlık (NÖBET HİJYENİ · KÖK) birleşimle aynı dosyaya girdi; ikisi de olduğu gibi, satır silinmedi.
+
+| adım | ne yapıldı | kanıt |
+|---|---|---|
+| 1 · BİRLEŞİM | `sk` @ `3dc8ea5d` ← `sk-duzelt` @ `245e368e`, `--no-ff`. Tek çakışma `DURUM.md`: önce sk "NÖBET HİJYENİ", sonra sk-duzelt "KÖK". Aynı commit'te `NOBET_TABANI` 340 → **345**. `sk-duzelt` dalı ve `../IOS-duzelt` worktree'si **silinmedi** (Reader'da) | satır sayımı: iki tarafın her satırı birleşimde; "eksik" görünen 6 satır base satırı, sk tarafı onları yerinde düzeltmişti (notlu) · `bash tools/nobetler.sh` → **✅ 345 NÖBET, KIRMIZI YOK (keşfedilen 345 · bağımsız sayım 345 · .kod 345 = koşan 345)** · Debug + Release (simülatör) `** BUILD SUCCEEDED **` |
+
 ## 2026-09-22 · M1-B DÜZELTME · NÖBET HİJYENİ + KAYIT DÜZELTMESİ (tools/ yarısı kapandı; #30 kapandı 2026-09-23)
 
 Kaynak: orkestra denetimi `~/Desktop/CryptoHighway-SatoshisKeyboard/DENETIM-M1B.md`.
@@ -22,6 +30,135 @@ Başlangıç ölçümü: `bash tools/nobetler.sh` → **340 nöbet, kırmızı y
 | 9 | #35 "mutasyonla kanıtlı" iddialarının betikleri yok (kalan dört nöbet) | Dört yeni betik: `sk_cekirdek_mutasyon.py` · `metin_sigma_mutasyon.py` · `sk-bilgi/ayna_mutasyon.py` · `sk_bilgi_kapsami_mutasyon.py`. Ayna ve kapsam betikleri depo düzeninin kopyasında koşar (Server'a yazmaz). **Birebir tekrar değil, yasa bazlı yeniden kuruluş** — DURUM şu iddiaların mutasyonunu tam yazmamıştı: B3 kanıtı "iki yeni nöbet mutasyonla kanıtlı" (hangi mutasyon yazılı değil) · ayna "üç mutasyonla kanıtlı" (üçüncüsü adsız; betik dört koşar) · Merge Fall komşu sırası (ALT ile sol takası seçildi) · fire "sıra ters" (önce gürültü, sonra kura). Betik yazılmayan: `scripts/drift.sh` no_push iddiası — **elle bir kez, betiksiz** (`scripts/` bu turun kapsamı dışında). `sk_anatomi` ve `ios_sozlesme` adım 4-5'te | 20/20 beklendiği gibi, ana checkout'ta yeniden koşuldu: sk_cekirdek 7/7 · metin_sigma 4/4 · ayna 4/4 · sk_bilgi_kapsami 5/5 (biri ters yön: yorumdaki satır yeşil kalmalı). Her betik sonunda kaynak baytça geri ve `git status` değişmedi |
 | 10 | kapanış koşusu | Ajan worktree'leri kaldırıldı (`.claude/worktrees/` boş), ajan dalları silindi (hiçbirinde tekil commit yoktu). **#30 (KAYIT_ESAS) UYGULANMADI:** Reader kararı (orkestra, 23:00) "tek onaylı kimliğe dön"; ölçüldü: beşi çıkınca nöbet "KAYIT BAYAT: 5" ile kırmızı, filo kırmızı, pre-push kilitlenir ve çaresi repo dışı 1.3 arşivi (`anayasa.json`). Orkestra sayı mandalını (taban 6 · `ONAYLI = {GEREK-0697}` · beşi her koşuda "onay bekliyor" · 7. kimlik kırmızı) Reader'a götürdü; cevap bekleniyor | `bash tools/nobetler.sh` → **✅ 340 NÖBET, KIRMIZI YOK (keşfedilen 340 · bağımsız sayım 340 · .kod 340 = koşan 340)** · filo 40 sn |
 | 11 | #30 KAYIT_ESAS · Reader kararı 2026-09-23 | *Önceki satırın (10) #30 notu tarihçedir:* ilk karar ("tek kimliğe dön") bu kararla **yerini kaybetti**. Reader altı kimliğin **altısını da ONAYLADI** — gerekçe: anmalar nesirde, gerçek denetim yok, anayasanın "YOK" demesi doğru; istisnayı kaldırmak anayasaya yalan bir "VAR" yazdırırdı. Eksik süreçteydi (beşi Reader'a sorulmadan eklenmişti), kapanış bir **mandal**: `KAYIT_ESAS_TABAN = 6`, yedinci kimlik KIRMIZI; her kaydın gerekçesi Reader onayını adıyla taşır, taşımayan KIRMIZI. Beş kaydın gerekçesine "Reader onayı 2026-09-23" eklendi | `tools/numbers/anayasa_kapi_kaydi_mutasyon.py` 3/3 kırmızı: onaysız 7. kimlik · bir kaydın onayı silindi · taban 6 → 5. Betik kimlik önekini parçalı yazar (nöbet `tools/` kodunda geçen kimliği kapı sayıyor; ilk yazımda betiğin kendisi "kapı" sayıldı ve nöbet kırmızı yandı) |
+
+## 2026-09-22 · M1-B DÜZELTME · KÖK (dal `sk-duzelt`, `sk`ye birleştirme Reader'da)
+
+> Kaynak: `~/Desktop/CryptoHighway-SatoshisKeyboard/DENETIM-M1B.md` (numaralar
+> rapordakidir). Bu başlık yalnız bu dalındır; `sk`de koşan nöbet hijyeni
+> oturumu kendi başlığına yazar. Worktree: `../IOS-duzelt` (öbür oturumun
+> çalışma ağacına dokunmamak için).
+
+| # | bulgu | önce | sonra | kanıt |
+|---|---|---|---|---|
+| 1 | TestFlight üretime bağlanıyor | `testflight.sh`de API kapısı **0 satır**; Release `SK_API_BASE=""` ⇒ üretim | KAPI 0/1 arşivden, nöbetten ve bump'tan ÖNCE; boş/üretim ⇒ kırmızı, `SK_YAYIN_HAZIRLIGI=1` açar; arşivden sonra ikilinin `SKAPIBase`i ikinci kez ölçülür | `bash scripts/api-kapisi-sinavi.sh` → **18/18** (13 mutasyon + testflight.sh'in kendisi 2 kez kırmızı + pbxproj değişmedi) |
+| 2 | TESTFLIGHT.md üretime deploy öğretiyor | 1.3 yordamı kökte | `Arsiv/TESTFLIGHT-1.3.md` (taşındı, silinmedi); kökte 2.0 yordamı | dosya |
+| 20 · 7 | oyuncuya inşaatçı notu | bekleyen dünya kartı "NOT BUILT YET · M1-D"; kapalı çip ipucu "Not built yet · içerik hattı" (EN ipucuna TR iç not) | "NOT OPEN YET" / "Not open yet"; taş yalnız `henuzYok` yükünde, yük hiçbir yerde okunmuyor; bayat "hiçbir oyuncu görmüyor" gerekçesi düzeltildi | yeni `sk_insaatci_notu_guard`: `c95300e6` kaynağında **9 ihlal kırmızı**, bugün yeşil · mutasyon 4/4 · Debug BUILD SUCCEEDED |
+
+⚠ **Ölçülen tuzak:** `xcodebuild -showBuildSettings` değeri BOŞ olan ayarı
+HİÇ basmıyor; kapının ilk hâli "boş"u "okunamadı" sandı (sınavın U1 satırı
+yakaladı). Çıktının sağlamlığı artık bundle kimliği satırıyla ayrıca ölçülüyor.
+⚠ **Ölçülmedi:** kapının GEÇEN yolu uçtan uca (gerçek arşiv + imza) koşulmadı;
+`SK_API_BASE` override'ının ikiliye ulaştığı Release build'inde ölçülecek.
+⚠ **Kapsam dışı ve yazılı:** Xcode Organizer'dan elle arşiv kapıdan geçmez.
+
+⚠ **Nöbetin ilk hâli yanlış alarm verdi ve sebebi ölçüldü:** `M\d` deseni
+`SKKlavyeDuzeni:189-191`deki SVG yol verisini (`"M118 348 L150…"`) taş sandı.
+Desen artık dizenin TAMAMINI ya da `· M…` ekini arar.
+
+### TASARIM NOTU · TEK KÖK (#21 · #42 · #43 · #44, yanında #45 · #46 · #22)
+
+> Effort: talimat "Max'e çık" diyordu; `set_session_effort` **kendi oturumunu
+> reddediyor** (araç kuralı: "refused for this session"). Not High'da, ama
+> kod yazılmadan önce yazıldı ve aşağıdaki her karar kaynağa bakılarak verildi.
+
+**Kök cümle:** *SK kökü, Classic kökünün oyuncu için yaptığı her şeyi yapar;
+yalnız kabuğu farklıdır.* Bugün yapmıyor: `SKKokKabuk`ta 24 tören/overlay
+host'unun **hiçbiri** yok, `handleRootAppear`in yan etkileri (push kaydı,
+RemoteConfig, PulseLedger, huni) yok, disclaimer yok. Kabuk kalıcı
+(`UserDefaults`), yani SK'yi seçen oyuncu bir daha `MainTabView` görmeyebilir.
+
+**Sınır — Reader hükmü 1b:** `MainTabView.swift` **0 satır** kalır. Sonuç:
+ortak katman iki kökü birden SARAMAZ (Classic'te her tören İKİ KEZ doğardı);
+katman **yalnız SK kökünü** sarar. Bedeli ikiz liste ⇒ ikizliği bir nöbet tutar.
+
+| # | karar | yer |
+|---|---|---|
+| 21 | `SKKokKatmani` (ViewModifier) SK kökünü sarar: Classic'in 22 bağımsız host/watcher'ı **aynı sırada ve hizada**; `private` olan dört parçanın SK ikizi (hesap bağlama köprüsü + StreakGuard + drop→envanter · Omegatsu saydamlığı · bildirim tostu + barbell FIFO · achievementCTA alıcısı); `traumaShake` + `LFAOmegatsuResultHost` en sonda; kök yan etkileri (RemoteConfig/Experiment tazeleme, `reached_game`, `app_open`, bağlamsal push izni, PulseLedger, `perf.ekran`). | yeni `SK/Kabuk/SKKokKatmani.swift` |
+| 21 | **Bilerek dışarıda, yazılı:** Coachmark köprüsü + overlay (çapaları Classic'in öğeleri; SK'nin turu M1-C arcade turu) · ilk oturumda LFA'ya iniş (Classic anatomisi; SK uyanışı Fun›Terminal'e iner, §0.3) · erken destekçi tostu (tek seferlik, `private` ağ zinciri; M1-E) · Classic sekme çubuğu görünümü ve sekme kaydırma kilidi (SK'nin kendi çubuğu var). | nöbetin istisna sözlüğü, gerekçeli |
+| 21 | Nöbet `sk_kok_katmani_guard`: `MainTabView` gövdesindeki her `*Host` / `*Watcher` / `*Bridge` / `DisclaimerModal` adı ya SK katmanında ya istisna sözlüğünde (gerekçeyle); Classic'e yeni host eklenip SK'ye eklenmezse **kırmızı**. | `tools/numbers/` |
+| 42 | SK kökü `router.selectedBottomTab`i dinler: `.main`→Terminal · `.streak`→Train (pil **DŌJŌ**'ya çekilir; Classic'te `.streak` = LFA dojo demektir) · `.pro`→Pro · `.lfa`→Keyboard · `.activity`→Signal; `activeTab` eşitlenir. Döngü yok: kökün kendi yazdığı değer aynı dünyaya döner. | `SKKokKabuk` |
+| 42 | Router'ın iki Classic-anlamlı yolu SK'de doğru yere gider (Classic dalı **değişmez**): `pushActivity()` → `skPushActivity()` ("/activity" deep link'i Activity'yi açsın, boş Terminal'i değil) · `navigateToTerminal` → GÖRÜNEN dünyanın yığını (bugün `.main` değilse `streakPath`e, yani görünmeyen Train'e itiyor = **#22**). | `MainFlowRouter` |
+| 43 | Kabuk değişimi, `mod` yazılmadan ÖNCE ve senkron, router'ı sıfırlar: beş yığın boş, `activeTab = selectedBottomTab = .main` (iki kabuğun açılış sekmesi de `.main`: Classic Activity, SK Terminal ⇒ onAppear sırası ne olursa olsun tutarlı). Bağ: kapı `onAppear`da router'ı zayıf referansla `SKKabukSecimi`ye verir. | `SKKabukSecimi` + `SKKabukKapisi` |
+| 44 | (a) Tek seferlik kart disclaimer açıkken doğmaz — iki kabukta da (kart kapının overlay'i, Classic'in disclaimer'ının da ÜSTÜNDEYDİ). Kapı disclaimer'ı gözlemez; küçük bir yaprak gözler. (b) `DisclaimerModal` SK katmanının en üstünde, aynı `.overlay { if }` yoluyla (kapatılamazlık korunur); kapanınca bağlamsal push izni (Classic'in aynısı). Ayarlar › Disclaimer SK'de de açar. | `SKKabukKapisi` · `SKKokKatmani` |
+| 45 | `PriceTickService.setProTabVisible(dunya == .pro)`: açılışta, dünya değişiminde; kök sökülürken `false`. | `SKKokKabuk` |
+| 46 | Ambiyans görünen CH ekranını izler: Pro→`.pro`, Train·DŌJŌ (LFAPlayView)→`.lfa`, ötekiler→`.menu`. SK'nin kendi ses politikası M1-C'de (SKSesSentezi); o gün bu eşleme değişir. | `SKKokKabuk` |
+| 21 | SK kökünde 24 tören/overlay host'u yok | `sk_kok_katmani_guard` `c95300e6`'da **49 ihlal** (29 host · 5 bildirim · 12 kök yan etkisi · 7 yapı) | `SKKokKatmani`: Classic'in 29 adı SK'de (22'si aynı adla, 4 `private` parça ikiziyle), 5 bildirim, 12 kök yan etkisi; **4 yazılı istisna** | nöbet yeşil · mutasyon **7/7** (M2: Classic'e yeni host eklenince kırmızı) · `MainTabView.swift` **0 satır** |
+| 42 | görünen dünya ↔ `router.activeTab` ayrışıyor | CH ekranı `.pro` yazınca SK dünyası değişmiyor, push görünmeyen yığına | kök `selectedBottomTab`i dünyaya çevirir; `pushActivity()` SK'de Activity'yi iter | probe `sekme`: `.pro` yazıldı → `activeTab=pro`, wallet `pro=1/wallet`, **karede Pro sekmesi seçili, Wallet görünür** · probe `activity`: `pro=1/activity` |
+| 43 | canlı kabuk değişimi yığınları taşıyor | yığın ve `activeTab` yeni kabuğa geçiyordu (nöbet K4c kırmızı) | `sec()` router'ı `mod`dan ÖNCE sıfırlar | probe `degis` iki yön: SK(pro, wallet itili) → Classic: `activeTab=main`, beş yığın 0, sonraki push `main=1/friends` **ve karede Friends görünür**; Classic → SK aynı |
+| 44 | zorunlu disclaimer SK'de yok, kart üstünde | disclaimer guard "**1 yer**"; kart her iki kökün üstündeydi | SK katmanında `.overlay { if … DisclaimerModal() }`; kart disclaimer kapanana dek doğmaz | disclaimer guard "**2 yer**", yeşil · kareler: SK ve Classic'te disclaimer tam ekran, kart YOK; kabul edilmiş hâlde kart geliyor |
+| 22 | Pro'daki ITEM TERMINAL görünmeyen Train'e itiyor | `navigateToTerminal` "`.main` değilse `streakPath`" | SK'de görünen dünyanın yığını | probe `terminal`: `pro=1/newTerminal`, `streak=0` · **karede Item Terminal Pro sekmesinde** |
+| 45 · 46 | fiyat timer'ı ve ambiyans değişimden sonra yaşıyor | SK kökünde `setProTabVisible`/`AmbienceManager` **0 çağrı** | açılışta + dünya/pil değişiminde sürülür; kök sökülünce Pro sürücüsü `false` | nöbet K4e · Debug build |
+| 24 | Signal kökünde ölü kontrol | SK Signal `onOpenMarket: {}`; **aynı türden ikinci yer:** Classic Activity'nin gömülü Signal'i (varsayılan `{}`) | ikisi de `router.navigateToTerminal(.signal)` — router'ın `.signal` rotasıyla aynı varış | yeni `signal_olu_kontrol_guard`: `c95300e6`'da **2 ihlal**, bugün 3/3 kurulum yeşil · mutasyon kırmızı · Debug build ⚠ **Classic davranışı değişti** (Activity'deki pozisyon satırı artık Terminal'e gidiyor; görünüm aynı) |
+| 48 | çekmece sürüklemesinde gövde her karede yeniden kuruluyor | gövde (`pane`, ~100 satır) `kaydirma`yı yazan yapının içindeydi | gövde ayrı `SKCekmeceGovdesi: View, Equatable` + `.equatable()`; kareyi yalnız dış sarmalayıcının `offset`i okur | yeni `sk_cekmece_suruklenme_guard`: `c95300e6`'da **2 ihlal**, bugün yeşil · Debug build · ⚠ **kare maliyeti ÖLÇÜLEMEDİ** (aşağıda) |
+| 8 · 9 | ⓘ ve etiket rolü §0.3'ten sapıyor | ⓘ `.etiket` rolünde (büyük harf → TR'de **"İ"**, 2,2 pt aralık, mono), çerçeve vurgu; etiket 3 renkte (soluk · vurgu · vurgu α0,4) | yeni `.bilgi` rolü (gövde, 400, 10, aralık 0, kasasız); çerçeve `rdlBilgiCerceve` (soluk %40), glif vurgu %40; iki etiket soluğa döndü (ⓘ sayfası bölüm başlığı · "NEW IN 2.0") | yeni `sk_etiket_rengi_guard`: `c95300e6`'da **10 ihlal**, bugün 6/6 etiket soluk · `yazi_rolu_guard` rol tablosuna `bilgi` eklendi · **kare** `karne/duzelt/c-ray-once.png` ("İ", vurgu çember) ↔ `c-ray-sonra.png` ("i", soluk çember) |
+| filo | tam koşu 8 kırmızı yaktı, hepsi bu turun ikiz kodundan | — | 4'ü GERÇEKTEN düzeldi: tost `Button` oldu (tap jesti) · barbell yazısı ölçeklenen yazı (dinamik tip) · router sıfırlaması adlı açılış sabiti (terminal rotası) · çekmece nöbeti sayı basıyor (yeşil kapsamı). 1'i kuralın genişlemesi: huni `guestWallShown` **kök başına** tek (iki kök aynı anda yaşamaz; üçüncü dosya kırmızı — mutasyonla gösterildi). 2'si **mandal +1, gerekçeli**: hareket dili H3 48→49 · offscreen BUYUK 77→78 — ikisi de barbell ikizi, 1b gereği paylaşılamadı. 1'i geçici: vakum kör 5↔6 oynuyor (defterinde kayıtlı), dokunulmadı | **345 NÖBET, KIRMIZI YOK** (345 = 345) |
+
+**Kanıt planı:** nöbet + mutasyon (#21, #44 yapısı) · DEBUG log ile iki yönde
+kabuk değişimi + push (#43) · `selectedBottomTab` yazan bir deep-link yolunun
+logu (#42) · disclaimer + kart karesi (#44) · Debug + Release BUILD.
+
+**Kök adımı — yan notlar**
+- ⚠ **Ölçülen tuzak:** `-kabukProbe` yalıtımı `fetchDisclaimer()`ı atlar, yani
+  ilk disclaimer karesi BOŞ geldi (modal hiç açılmamıştı, kusur değil). DEBUG
+  kapısı `-sk_disclaimer_goster` üretimin kendi `checkFirstLaunch()`ını koşar.
+- DEBUG kapıları: `-sk_kok_probe degis|sekme|terminal|activity` (router hâlini
+  basar) · `-sk_disclaimer_goster`. İkisi de `#if DEBUG`.
+- Kareler ve loglar: `karne/duzelt/` (gitignore'lu, yerel kanıt).
+- ⚠ **Ölçüm notu (yazılı):** canlı kabuk değişimi aynı süreçte `app_open`ı
+  ikinci kez sayabilir — Classic'in bayrağı `private static`, 1b gereği okunamaz.
+- ⚠ **Ölçülmedi:** törenlerin SK'de TEK TEK tetiklenişi (paket töreni, misafir
+  duvarı, deep link) kareyle koşulmadı; kanıt nöbet (ad + yapı) + Debug build.
+- Bilinen Classic tuhaflığı (bizim değil): `-uiProbe pro` Classic'te
+  `selectedBottomTab`i yazmıyor (probe T0: `activeTab=pro selected=main`).
+
+⚠ **#24 nöbetinin ilk hâli `#Preview` bloğunu ihlal saydı** (Signal.swift:104);
+önizlemeler oyuncuya ulaşmadığı için satır sayısı korunarak sökülüyor.
+
+⚠ **#48 ölçülemedi — sebebi ölçüldü:** (1) sürükleme dokunuşu bu oturumda
+sürülemedi (simülatör erişim izni Reader'dan onay bekliyor); (2) `-sk_cekmece`
+kare kapısı **iOS 27.0 simülatöründe çekmeceyi açmıyor** — `acik=true`
+değerlendiriliyor ama dal çizilmiyor. **`c95300e6` ikilisinde de aynı**
+(ayrı worktree'de derlenip aynı simülatörde koşuldu), yani bu turun kusuru
+değil; B4 karesi başka bir runtime'da alınmıştı. Sebebi ölçülmedi → açık
+bulgu. DEBUG sayaç `-sk_cekmece_sayac` (dış/gövde değerlendirme sayısı)
+cihaz ölçümü için kodda duruyor.
+
+**KABUL (2026-09-23 gece, bu dalda ölçüldü)**
+
+| ölçüt | sonuç |
+|---|---|
+| nöbet | **345 nöbet, kırmızı yok** (diskte 345 = koşan 345) — 340'tan +5 yeni nöbet |
+| Debug | **BUILD SUCCEEDED** (iOS Simulator) |
+| Release | **BUILD SUCCEEDED**; `SK_API_BASE=http://192.168.1.20:3000` override'ı ikilinin `Info.plist`ine ULAŞTI (#1'in açık ölçümü kapandı) |
+| probe'lar | Release ikilisinde `-sk_kok_probe` · `-sk_disclaimer_goster` · `-sk_cekmece_sayac` · `-sk_cekmece` · `-sk_kabuk_degis` **0**; Debug'da var |
+| varsayılan `.classic` | `KabukModu` dosyası `c95300e6`'ya göre **0 satır**; `MainTabView.swift` **0 satır** |
+| Classic davranış farkı | tek: Activity'deki gömülü Signal'in pozisyon satırı artık Terminal'e gidiyor (#24, ölü kontrol kapandı); görünüm aynı |
+| 1 · 2 (ek, orkestra 2026-09-23) | Reader kararı: 2.0 TestFlight **bu Mac'teki yerel sunucuya** bakar | kapıda Bonjour adı yoktu; `NSLocalNetworkUsageDescription` **yoktu** (ölçüldü, derlenmiş ikilide de); sunucu `127.0.0.1`e bağlanıyor (`Server/src/server.ts:23`) | kapı `….local`i reddeder (anonimlik) ve özel ağ IP'sinde plist anahtarını arar; anahtar eklendi; `scripts/yerel-api-adresi.sh` LAN IP'sini basar; TESTFLIGHT.md yerel sunucu yordamıyla yeniden yazıldı | sınav **21/21** · ATS ölçümü: Release derlemesi `http://<LAN IP>:3000`e bağlandı (dinleyici `/app-info/IOS` + `/app-disclaimer` aldı, ATS hatası 0); kontrol `http://example.com` **-1022 ile engellendi** |
+
+**Açık kalanlar (yazılı):** #48 kare maliyeti ölçülmedi · törenlerin SK'de tek
+tek tetiklenişi kareyle koşulmadı · `-sk_cekmece` kare kapısı iOS 27
+simülatöründe çekmeceyi açmıyor (önceden de) · `app_open` canlı değişimde
+çift sayılabilir · 4 yazılı istisna (Coachmark ×2, erken destekçi tostu,
+Classic sekme çubuğu) · h.46 açık: #65 tek seferlik kart yeni hesaplara da
+çıkıyor (M1-C uyanışı kapatır).
+**`sk`ye birleştirmede çakışma riski:** `sk`deki nöbet hijyeni oturumu #54'te
+`root_purity_guard`ı SK köküne genişletiyor — bu daldaki `SKKokKabuk`
+`onChange`leri o genişlemede ölçülecek; `DURUM.md` iki başlık (çakışma yalnız
+dosyanın başında olur).
+
+**SUNUCUYU AÇMA YOLU (Reader, yüklemeden önce, Mac'te):**
+`cd ~/Desktop/CryptoHighway-SatoshisKeyboard/Server && HOST=0.0.0.0 npm run dev`
+- `HOST=0.0.0.0` şart — varsayılan `127.0.0.1` telefonu dışarıda bırakır;
+  `dotenv` komut satırı değerini ezmez. Postgres `:5433` + Redis `:6380`
+  2026-09-23 gecesi koşuyordu, `:3000` koşmuyordu.
+- ⚠ **Koşarak doğrulanmadı:** sunucu bu turda başlatılmadı (Reader açacak);
+  yol `package.json` `dev` betiğinden ve `server.ts`ten okundu. `.env`
+  okunmadı (izin verilmedi) — içinde `HOST` olsa bile komut satırı kazanır.
+- ⚠ **Ölçülemedi:** yerel ağ izninin telefondaki davranışı (simülatör
+  uygulamaz). İlk açılışta "yerel ağ" sorusu → İzin Ver.
+- IP ağa göre değişir; o gün yeniden derlenir.
+
+---
 
 ## 2026-09-22 · M1-B5 · ACTIVITY KARNESİ (koşuyor)
 

@@ -197,9 +197,11 @@ struct SKBilgiSayfasi: View {
 
     private func bolumBasligi(_ metin: String, _ anahtar: String,
                               ustBosluk: CGFloat = 16) -> some View {
+        // Etiket = soluk (§0.3; denetim #9). Vurgu α0,4 ⓘ glifinin rengidir,
+        // etiketin değil.
         Text(AppLocale.t(anahtar, value: metin))
             .rdlYazi(.etiket)
-            .foregroundStyle(Color.rdlBilgi)
+            .foregroundStyle(Color.rdlSoluk)
             .skTekSatir()
             .padding(.top, normalize(ustBosluk))
     }

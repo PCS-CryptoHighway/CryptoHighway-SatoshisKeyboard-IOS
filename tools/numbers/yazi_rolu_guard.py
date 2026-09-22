@@ -94,11 +94,12 @@ CIPA = Path(__file__).resolve().parent / "fikstur/YaziRoluFiksturu.swift.ornek"
 # ⚠ SAYI, AD VE VECİZE BÜYÜTÜLMEZ: `.buyukDeger` ve `.satirMetni` dokunulmaz
 #   tarafta durur — bir bakiyeyi ya da bir satır cümlesini büyük harfe
 #   çevirmek onu bağırtır ve Türkçe'de `i → I` kazası yapar (hüküm 21.179).
+# `bilgi` (2026-09-22, denetim #8): ⓘ glifinin rolü — kasasız, aralıksız.
 ROLLER = ("bolum", "satir", "eylem", "ad", "mantra",
           "etiket", "rozet", "dugme", "tus",
-          "kartBasligi", "buyukDeger", "satirMetni")
+          "kartBasligi", "buyukDeger", "satirMetni", "bilgi")
 BUYUK_ROLLER = ("bolum", "satir", "eylem", "etiket", "rozet", "dugme", "tus")
-DOKUNULMAZ_ROLLER = ("ad", "mantra", "kartBasligi", "buyukDeger", "satirMetni")
+DOKUNULMAZ_ROLLER = ("ad", "mantra", "kartBasligi", "buyukDeger", "satirMetni", "bilgi")
 MONO_TABAN = 0          # ÖLÇÜLDÜ 2026-09-14, GENİŞ süpürgeden SONRA
                         # (dar taramada 6 görünüyordu; gerçek kapsam 365'ti)
 UPPERCASED_TABAN = 14   # ÖLÇÜLDÜ 2026-09-14, düzeltmeden SONRA (başta 29):
