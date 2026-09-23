@@ -58,6 +58,8 @@ struct SKKokKatmani: ViewModifier {
             .background(BalanceDeltaWatcher())
             .overlay { SKBildirimTostuHost() }
             .overlay { SKDisclaimerHost() }
+            .modifier(SKCoachmarkKoprusu())
+            .overlay { CoachmarkOverlayView() }
             .onAppear { SKKokYanEtkileri.kokGorundu(router: router) }
             // Classic'in `.traumaShake()` + en sondaki Omegatsu sonucu:
             // dünya sarsılırken tören SABİT kalır (MainTabView sonu, aynı sıra).
@@ -133,6 +135,33 @@ private struct SKTorenKatmani2: ViewModifier {
 
 /// `MainTabView.OmegatsuTransparencyModifier`in ikizi: Omegatsu sonucu
 /// açıkken alttaki kök %8'e söner, tören (katmanın en sonunda) 1.0'da kalır.
+/// Coachmark (bağlamsal tur) köprüsü — `MainTabView`in `private`
+/// `CoachmarkBridge`ının SK ikizi (2026-09-23, #21 kalıntısı).
+///
+/// ═══ NEDEN İSTİSNA OLMAKTAN ÇIKTI (ölçüldü) ═══════════════════════════════
+/// İstisnanın gerekçesi "çapalar Classic kabuğun öğeleri" idi; değil: çapalar
+/// iki kabuğun da barındırdığı CH ekranlarında (ActivityView, CryptoView,
+/// LFAPlayView, Wallet, Forge…), turu da o ekranlar `startIfNeeded` ile açar.
+/// SK'de overlay YOKKEN tur görünmeden başlıyor ve kimse kapatamıyordu:
+/// `CelebrationExclusion.coachmarkActive` oturum boyu `true` ⇒
+/// `quietForAutoPresent` `false` ⇒ ona bakan her tören SUSUYORDU
+/// (probe `-sk_kok_probe coachmark`: SK'de +12 sn sonra hâlâ `true`, karede tur yok).
+///
+/// Yalnız çapa akışını taşır (ASENKRON `.onPreferenceChange`, Classic'le aynı
+/// yol — 2026-07-15 cihaz donması dersi). Classic'in iki kök tetiği
+/// (sekmeye ikinci dokunuş → `.secondTap`, streak riski → `.chainBadge`)
+/// Classic kabuğun öğeleridir; SK'de o sekme çubuğu ve rozet yok.
+private struct SKCoachmarkKoprusu: ViewModifier {
+    @EnvironmentObject private var coachmark: TutorialCoordinator
+
+    func body(content: Content) -> some View {
+        content
+            .onPreferenceChange(CoachmarkAnchorKey.self) { frames in
+                coachmark.updateAnchorFrames(frames)
+            }
+    }
+}
+
 private struct SKOmegatsuSaydamligi: ViewModifier {
     @EnvironmentObject var lfaStore: LFAStore
 

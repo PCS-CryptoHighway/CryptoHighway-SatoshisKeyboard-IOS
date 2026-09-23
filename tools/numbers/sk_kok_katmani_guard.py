@@ -22,7 +22,8 @@ sürüklenir. Bu nöbet sürüklenmeyi kırmızıya çevirir.
        çizilir; (b) kapının kartı `!…showFirstLaunchModal` koşulu altında;
        (c) `SKKabukSecimi.sec` router'ı `mod`dan ÖNCE sıfırlar; (d) SK kökü
        `router.selectedBottomTab`i dinler; (e) SK kökü fiyat sürücüsünü ve
-       ambiyansı sürer; (f) SK kökü katmanı takar.
+       ambiyansı sürer; (f) SK kökü katmanı takar; (g) coachmark overlay'i
+       koşulsuz ve çapa akışı asenkron (2026-09-23).
   K5 · İstisna sözlüğü bayatlamaz: Classic'te artık geçmeyen bir istisna da
        kırmızıdır (ölü af).
 
@@ -50,6 +51,7 @@ IKIZ = {
     "AccountLinkBridge": "SKHesapBagiKoprusu",
     "DropInventoryBridge": "SKHesapBagiKoprusu",
     "OmegatsuTransparencyModifier": "SKOmegatsuSaydamligi",
+    "CoachmarkBridge": "SKCoachmarkKoprusu",
     "requestPushPermissionContextual": "pushIzniniBaglamlaIste",
     "handleInAppToast": "SKBildirimTostuHost",
     "handleBarbellToggled": "SKBildirimTostuHost",
@@ -57,8 +59,9 @@ IKIZ = {
 
 # Bilerek SK'de olmayanlar — her biri GEREKÇELİ (DURUM tasarım notu).
 ISTISNA = {
-    "CoachmarkBridge": "coachmark çapaları Classic kabuğun öğeleri; SK'nin turu M1-C arcade turu",
-    "CoachmarkOverlayView": "aynı sebep (CoachmarkBridge ile tek parça)",
+    # 2026-09-23 · #21 kalıntısı: CoachmarkBridge + CoachmarkOverlayView istisnadan
+    # ÇIKTI (çapalar CH ekranlarında; SK'de overlay yokken görünmez tur törenleri
+    # susturuyordu — ölçüldü). Bridge'in SK ikizi IKIZ'de.
     "configureTabBarAppearance": "Classic sekme çubuğu; SK kendi çubuğunu kurar (SKKokKabuk.sekmeCubuguGorunumu)",
     "checkEarlySupporterWelcome": "tek seferlik erken destekçi tostu, private ağ zinciri; M1-E ortak yaprağa",
 }
@@ -135,6 +138,13 @@ def main() -> int:
         hata.append("K4e SK kökü ambiyansı sürmüyor (#46)")
     if ".skKokKatmani(" not in sk:
         hata.append("K4f SK kökü `skKokKatmani`yi takmıyor")
+    # K4g · coachmark (2026-09-23, #21 kalıntısı): tur SK'de de GÖRÜNÜR ve çapaları
+    # beslenir; overlay'siz tur `coachmarkActive`i oturum boyu `true` bırakıp
+    # törenleri susturuyordu (ölçüldü). Overlay koşulsuz, akış asenkron.
+    if not re.search(r"\.overlay\s*\{\s*CoachmarkOverlayView\(\)\s*\}", sk):
+        hata.append("K4g SK'de `CoachmarkOverlayView` koşulsuz overlay değil — görünmez tur törenleri susturur")
+    if not re.search(r"onPreferenceChange\(\s*CoachmarkAnchorKey\.self\s*\)\s*\{\s*frames\s+in\s*coachmark\.updateAnchorFrames\(frames\)", sk):
+        hata.append("K4g SK'de coachmark çapa akışı (`onPreferenceChange(CoachmarkAnchorKey…)` → `updateAnchorFrames`) yok")
 
     # K5 · ölü af
     for ad in ISTISNA:

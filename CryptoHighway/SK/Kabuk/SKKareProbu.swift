@@ -132,6 +132,18 @@ enum SKKokProbu {
             sonra(3) { r.navigateToTerminal(.item); bas("T1 navigateToTerminal(.item)") }
         case "activity":
             sonra(3) { r.pushActivity(); bas("T1 pushActivity()") }
+        case "coachmark":
+            // #21 kalıntısı: CH ekranının coachmark turu SK kökünde törenleri susturuyor mu?
+            // Activity turunun "bitti" bayrağı silinir ki tur gerçekten başlamaya kalksın.
+            UserDefaults.standard.removeObject(forKey: "coach_\(CoachmarkScreen.activity.rawValue)_done")
+            func tur(_ an: String) {
+                print("[skKokProbe] \(an) coachmarkActive=\(CelebrationExclusion.coachmarkActive)"
+                      + " quietForAutoPresent=\(CelebrationExclusion.quietForAutoPresent)")
+            }
+            sonra(3) { tur("T1 önce") ; r.pushActivity(); bas("T1 pushActivity()") }
+            sonra(6) { tur("T2 +3 sn") }
+            sonra(15) { tur("T3 +12 sn") }
+            sonra(33) { tur("T4 +30 sn (tur kapatıldıysa false)") }
         default:
             print("[skKokProbe] bilinmeyen senaryo: \(senaryo)")
         }
