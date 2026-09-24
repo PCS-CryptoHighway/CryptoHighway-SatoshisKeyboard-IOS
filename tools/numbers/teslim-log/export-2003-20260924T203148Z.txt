@@ -1,0 +1,4 @@
+2026-09-24 23:31:49.720 xcodebuild[42475:27793807] [MT] IDEDistribution: -[IDEDistributionLogging _createLoggingBundleAtPath:]: Created bundle at path "/var/folders/c8/29ktcdbx5916x5_r5b0q95b00000gq/T/CryptoHighway_2026-09-24_23-31-49.719.xcdistributionlogs".
+Exported CryptoHighway to: /Users/uzayzihin/Library/Developer/Xcode/DerivedData/chw-tf/out-2003
+** EXPORT SUCCEEDED **
+
