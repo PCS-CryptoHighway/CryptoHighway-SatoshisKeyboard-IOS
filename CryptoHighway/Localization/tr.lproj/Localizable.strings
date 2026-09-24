@@ -3776,12 +3776,12 @@
 "sk.bar.chat" = "Sohbet";
 "sk.birim.gold" = "gold";
 "sk.birim.h2o" = "H2O";
-/* B2 · çekmece, ray, bekleyen dünya */
+/* B2 · çekmece, ray, bekleyen dünya
+   ⚠ sk.cekmece.bekliyor · sk.pending.title · sk.rail.pending BİLEREK YOK:
+   varsayılanları (SOON · NOT OPEN YET) doktrin_sesi D1 vaat dili; metin
+   kararı Reader'da (öneri: Sealed / Mühürlü). */
 "sk.cekmece.baslik" = "SATOSHI'S KEYBOARD";
-"sk.cekmece.bekliyor" = "YAKINDA";
-"sk.pending.title" = "HENÜZ AÇIK DEĞİL";
 "sk.rail.mode" = "Mod";
-"sk.rail.pending" = "Henüz açık değil";
 /* B2 · dünya adları (alt navigatör) — [K] çevrilmez */
 "sk.sekme.fun" = "Fun";
 "sk.sekme.ranked" = "Ranked";
