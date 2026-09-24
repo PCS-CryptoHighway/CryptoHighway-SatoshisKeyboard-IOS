@@ -189,7 +189,7 @@ struct SKUstBar: View {
             hapticFeedback()
             router.pushTutorials()
         } label: {
-            Text("GUIDE")
+            Text(AppLocale.t("sk.bar.guide", value: "GUIDE"))
                 .rdlYazi(.rozet)
                 .skTekSatir()
                 .foregroundStyle(Color.rdlSoluk)

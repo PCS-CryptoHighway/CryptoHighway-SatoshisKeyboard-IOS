@@ -3783,7 +3783,7 @@
 "sk.pending.title" = "MÜHÜRLÜ";
 "sk.rail.pending" = "Mühürlü";
 "sk.rail.mode" = "Mod";
-/* B2 · dünya adları (alt navigatör) — [K] çevrilmez */
+/* B2 · dünya adları (alt navigatör) — çevrilmez, Reader KARARI 2026-09-24 */
 "sk.sekme.fun" = "Fun";
 "sk.sekme.ranked" = "Ranked";
 "sk.sekme.train" = "Train";
@@ -3816,8 +3816,7 @@
 /* ── SK KABUĞU · DİNAMİK ANAHTARLAR (KABUK DİLİ PARTİSİ · taslak 2026-09-24) ──
    Koddaki kuruluşla birebir: sk.pil.<anahtar> · sk.cip.<çip adı> · sk.cekmece.<satır>
    · sk.bolum.<başlık> (SKDilAnahtari.slug). Ad değerleri (mod, dünya, oyun, ekran adı)
-   çevrilmedi: ÖNERİ, karar değil. Bilerek yok: sk.cekmece.streak.&.quests ·
-   sk.cekmece.invite.&.gift (slug `&`ı bırakıyor, geçerli anahtar değil) · sk.cip.forge ·
+   çevrilmez: Reader KARARI 2026-09-24. Slug `&`ı artık atıyor (streak.quests · invite.gift). Bilerek yok: sk.cip.forge ·
    sk.cekmece.forge (quantum_reforge_adi_guard 'Forge'u eski mekanik adı sayıyor; SK Forge
    ayrı mı, h.29 Reader'da). */
 /* pil */
@@ -3964,6 +3963,8 @@
 "sk.cekmece.sk.ai" = "SK·AI";
 "sk.cekmece.sk.inventory" = "SK ENVANTERİ";
 "sk.cekmece.sk.wallet" = "SK CÜZDANI";
+"sk.cekmece.streak.quests" = "STREAK & GÖREVLER";
+"sk.cekmece.invite.gift" = "DAVET & HEDİYE";
 "sk.cekmece.stance.chamber" = "DURUŞ ODASI";
 "sk.cekmece.stats" = "İSTATİSTİK";
 "sk.cekmece.streak" = "STREAK";

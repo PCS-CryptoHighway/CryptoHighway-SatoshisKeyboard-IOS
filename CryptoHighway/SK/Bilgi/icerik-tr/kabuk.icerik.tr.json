@@ -1,8 +1,8 @@
 {
  "grup": "kabuk",
  "dil": "tr",
- "durum": "pending",
- "kaynak": "yerli — kabuk.icerik.json'un Türkçesi (KABUK DİLİ PARTİSİ, taslak 2026-09-24). Reader onayı bekliyor; dil bağlanmadı.",
+ "durum": "onayli",
+ "kaynak": "yerli — kabuk.icerik.json'un Türkçesi (KABUK DİLİ PARTİSİ). Reader onayı 2026-09-25; SKBilgiKatalog.sayfa TR'de okur.",
  "sayfalar": {
   "pill.mid": {
    "baslik": "Train modları",

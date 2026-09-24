@@ -92,6 +92,14 @@ enum SKDunya: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// Tuş adının dil anahtarı (`sk.sekme.fun` … `sk.sekme.pro`). Değer iki
+    /// dilde de aynı ad: dünya ve mod adları çevrilmez (Reader KARARI
+    /// 2026-09-24). Anahtar yine de var, çünkü "çevrilmez" bir tablo
+    /// kararıdır, kodun değil.
+    func dilAnahtari(mod: SKMod) -> String {
+        "sk.sekme." + SKDilAnahtari.slug(etiket(mod: mod))
+    }
+
     /// Kendi tuşuna basınca ne olur (plan §0.3 + Reader 2026-09-21 · h.49).
     var kendiTusu: SKKendiTusu {
         self == .pro ? .coinDongusu : .cekmece
@@ -202,11 +210,19 @@ struct SKCip: Identifiable, Hashable {
 
 /// Ada bakıp anahtar üreten TEK yer. İki ayrı yerde yazılırsa bir gün
 /// ayrışırlar ve çeviri sessizce düşer.
+///
+/// ⚠ Parça başına yalnız ASCII harf, rakam ve `_` kalır. İlk hâli `&`ı
+///   bırakıyordu: `STREAK & QUESTS` → `sk.cekmece.streak.&.quests`, yani
+///   `strings_doctor`ın nokta-anahtar kalıbına uymayan bir anahtar — tabloya
+///   girse C4 cırcırını kırardı, girmese satır İngilizce kalırdı (kabuk dili
+///   partisi 2026-09-24). Boş kalan parça (`&`) düşer: `streak.quests`.
 enum SKDilAnahtari {
     static func slug(_ ad: String) -> String {
         ad.lowercased()
             .replacingOccurrences(of: "·", with: " ")
             .split(separator: " ")
+            .map { $0.filter { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "_") } }
+            .filter { !$0.isEmpty }
             .joined(separator: ".")
     }
 }
