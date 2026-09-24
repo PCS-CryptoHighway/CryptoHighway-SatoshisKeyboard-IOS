@@ -2,6 +2,19 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-24 · KABUK DİLİ PARTİSİ — TASLAK (dal `sk-dil`, worktree `../IOS-dil`; `sk`ye birleşme Reader'da)
+
+> Kaynak: plan §0.6 ⏸ kalem 2 · denetim M1-B #3 #4 #5 #6. Kapsam: yalnız `Localization/{en,tr}.lproj/Localizable.strings` + `SK/Bilgi/icerik/kabuk.icerik.tr.json`. Swift'e dokunulmadı.
+
+| adım | ne yapıldı | kanıt |
+|---|---|---|
+| 1 · `.strings` EN+TR | **36 `sk.*` satırı** iki tabloya: B2 üst çubuk (menu · me · guide · day · notifications · chat · gold · H2O) · çekmece başlığı · ray `Mode` · **dünya adları** `sk.sekme.{fun,ranked,train,keyboard,signal,pro}` · B3 ⓘ (`sk.bilgi.*` 11) · B4 (`sk.kabuk.*` 4 + `sk.kabuk.kart.*` 5). EN değer = koddaki varsayılanın aynısı. [K] çevrilmez: dünya adları · gold · H2O · SATOSHI'S KEYBOARD · CLASSIC. İyelik: *Classic'te · Mod'dan · 2.0'da*. **29 anahtar koddaki çağrıyla birebir; 7'sinin çağrısı YOK** (`sk.bar.guide` + 6 `sk.sekme.*`, denetim #5 #6 — Swift bağlaması sonraki tur; ad önerisi denetimden) | `strings_doctor --strict` çıkış 0: C1 C2 C6 C7 = 0 · C5 = 0 (EN 3065 = TR 3065) · **C3 36 → 43, fark tam bu 7 anahtar** (bilgilendirici sınıf) · çevirisiz_kopya 28 = taban · kanonik_ad · kısa_yuva · biçim paritesi yeşil · pre-push **✅ 346 NÖBET, KIRMIZI YOK** |
+| 1b · D1 vaat dili | İlk push kancada **kırmızı**: `doktrin_sesi_guard` D1 — `sk.pending.title` "NOT OPEN YET" · `sk.rail.pending` "Not open yet" · `sk.cekmece.bekliyor` TR "YAKINDA" tarihsiz açılış vaadi (kanon *Sealed / Mühürlü*). **Üçü partiden çıkarıldı**, tabloda gerekçeli not. ⚠ Aynı metin koddaki varsayılan olarak ekranda; nöbet Swift varsayılanını taramıyor (yan bulgu) | `doktrin_sesi_guard` D1 3 → 0 · push geçti (`sk-dil` origin'de) |
+| 2 · ⓘ Türkçesi | `kabuk.icerik.tr.json`: 4 sayfa (`pill.mid` · `pill.kb` · `pill.sig` · `pro.market`), `durum: pending`, TR kataloğun biçimi (5 alan, `kararRef` yok). **YER SORUNU:** `tools/sk-bilgi/ayna.py` `icerik/` altında manifestte olmayan her `kabuk.*.json`u reddediyor → dosya o yolda **commit'lenmedi**, Reader/orkestra kararı bekliyor | `sk_tr_parite_guard` (Server) yasaları kabuk çiftine uygulandı (scratchpad kopya, yalnız yol değişti): **4/4 sayfa · 29 dize · sığma aşan 0**; mutasyon 2/2 kırmızı (satır düşürüldü → P1 · `BTC` çevrildi → P2) · Server nöbeti kendi kataloğunda 191/191 yeşil · `ayna.py` dosya o yoldayken **🔴 "yerli dosya manifeste YAZILMAMIŞ"** |
+
+⚠ **Kritik ölçüm — "yalnız metin" değil:** 29 anahtarın Swift çağrısı ZATEN var (`AppLocale.t(key, value:)`), yani bu satırlar tabloya girdiği an **dil bağlanmış olur**: Türkçe cihazda SK kabuğu Türkçe basar. Bu dal `sk`ye birleşince bağlama gerçekleşir; Swift değişikliği gerekmez. Birleşme = Reader'ın dil onayı.
+⚠ **Ölçülmedi:** simülatörde TR karesi (bu tur yalnız metin); TR dizelerinin tek satır sözleşmesine sığması (`CLASSIC'TE KAL`, `BU RAYDAKİ DURAKLAR`, `HENÜZ…`) ekranda görülmedi.
+
 ## 2026-09-23 · M1-B BİRLEŞİM + TESTFLIGHT KAPISI (dal `sk`) — KAPANDI; ilk 2.0 TestFlight (2001) YÜKLENDİ (adım 5)
 
 > Reader kararı 2026-09-23: `sk-duzelt` → `sk` birleşir. Aşağıdaki iki başlık (NÖBET HİJYENİ · KÖK) birleşimle aynı dosyaya girdi; ikisi de olduğu gibi, satır silinmedi.
