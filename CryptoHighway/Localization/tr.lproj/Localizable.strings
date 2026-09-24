@@ -3769,18 +3769,19 @@
    İyelik eki adın okunuşuna göre: Classic'te · Mod'dan · 2.0'da. */
 /* B2 · üst çubuk */
 "sk.bar.menu" = "Menü";
-"sk.bar.me" = "Ben";
+"sk.bar.me" = "Profil";
 "sk.bar.guide" = "REHBER";
 "sk.bar.day" = "Gün";
 "sk.bar.notifications" = "Bildirimler";
 "sk.bar.chat" = "Sohbet";
 "sk.birim.gold" = "gold";
 "sk.birim.h2o" = "H2O";
-/* B2 · çekmece, ray, bekleyen dünya
-   ⚠ sk.cekmece.bekliyor · sk.pending.title · sk.rail.pending BİLEREK YOK:
-   varsayılanları (SOON · NOT OPEN YET) doktrin_sesi D1 vaat dili; metin
-   kararı Reader'da (öneri: Sealed / Mühürlü). */
+/* B2 · çekmece, ray, bekleyen dünya — bekleme hâli: Sealed / Mühürlü (Reader KARARI 2026-09-24;
+   SOON · NOT OPEN YET · YAKINDA tarihsiz vaat, doktrin_sesi D1) */
 "sk.cekmece.baslik" = "SATOSHI'S KEYBOARD";
+"sk.cekmece.bekliyor" = "MÜHÜRLÜ";
+"sk.pending.title" = "MÜHÜRLÜ";
+"sk.rail.pending" = "Mühürlü";
 "sk.rail.mode" = "Mod";
 /* B2 · dünya adları (alt navigatör) — [K] çevrilmez */
 "sk.sekme.fun" = "Fun";
@@ -3811,3 +3812,190 @@
 "sk.kabuk.kart.govde" = "Aynı hesap, aynı ilerleme — farklı bir kabuk. İstediğin an Ayarlar › Mod'dan geri dönebilirsin.";
 "sk.kabuk.kart.classic" = "CLASSIC'TE KAL";
 "sk.kabuk.kart.dene" = "DENE";
+
+/* ── SK KABUĞU · DİNAMİK ANAHTARLAR (KABUK DİLİ PARTİSİ · taslak 2026-09-24) ──
+   Koddaki kuruluşla birebir: sk.pil.<anahtar> · sk.cip.<çip adı> · sk.cekmece.<satır>
+   · sk.bolum.<başlık> (SKDilAnahtari.slug). Ad değerleri (mod, dünya, oyun, ekran adı)
+   çevrilmedi: ÖNERİ, karar değil. Bilerek yok: sk.cekmece.streak.&.quests ·
+   sk.cekmece.invite.&.gift (slug `&`ı bırakıyor, geçerli anahtar değil) · sk.cip.forge ·
+   sk.cekmece.forge (quantum_reforge_adi_guard 'Forge'u eski mekanik adı sayıyor; SK Forge
+   ayrı mı, h.29 Reader'da). */
+/* pil */
+"sk.pil.ai" = "SK·AI";
+"sk.pil.btc" = "BTC";
+"sk.pil.dojo" = "DŌJŌ";
+"sk.pil.eth" = "ETH";
+"sk.pil.fun" = "FUN";
+"sk.pil.legend" = "LEGEND";
+"sk.pil.lessons" = "LESSONS";
+"sk.pil.ranked" = "RANKED";
+"sk.pil.signals" = "SIGNALS";
+"sk.pil.sol" = "SOL";
+"sk.pil.workshop" = "WORKSHOP";
+/* çip */
+"sk.cip.achievements" = "BAŞARILAR";
+"sk.cip.activity" = "ACTIVITY";
+"sk.cip.alerts" = "UYARILAR";
+"sk.cip.arcade" = "ARCADE";
+"sk.cip.btc.fall" = "BTC FALL";
+"sk.cip.clash" = "CLASH";
+"sk.cip.council" = "KONSEY";
+"sk.cip.daily.challenge" = "GÜNLÜK MEYDAN";
+"sk.cip.events" = "ETKİNLİKLER";
+"sk.cip.fight.arena" = "FIGHT ARENA";
+"sk.cip.games" = "OYUNLAR";
+"sk.cip.hall.of.champions" = "ŞAMPİYONLAR SALONU";
+"sk.cip.highway.pass" = "HIGHWAY PASS";
+"sk.cip.honest.part" = "HONEST PART";
+"sk.cip.hunt" = "HUNT";
+"sk.cip.inventory" = "ENVANTER";
+"sk.cip.item.terminal" = "ITEM TERMINAL";
+"sk.cip.keyboard" = "KEYBOARD";
+"sk.cip.laser" = "LASER";
+"sk.cip.leaderboards" = "LEADERBOARDS";
+"sk.cip.legend" = "LEGEND";
+"sk.cip.lessons" = "LESSONS";
+"sk.cip.lfa" = "LFA";
+"sk.cip.lfa.equipment" = "LFA TEÇHİZATI";
+"sk.cip.lfa.laser" = "LFA LASER";
+"sk.cip.lfa.play" = "LFA OYNA";
+"sk.cip.live.events" = "CANLI ETKİNLİKLER";
+"sk.cip.live.flow" = "CANLI AKIŞ";
+"sk.cip.lsa" = "LSA";
+"sk.cip.manipulation" = "MANİPÜLASYON";
+"sk.cip.masterclass" = "USTALIK DERSİ";
+"sk.cip.minerift" = "MINERIFT";
+"sk.cip.notifications" = "BİLDİRİMLER";
+"sk.cip.orders" = "ORDERS";
+"sk.cip.packs" = "PAKETLER";
+"sk.cip.paths" = "YOLLAR";
+"sk.cip.practice" = "PRATİK";
+"sk.cip.pro" = "PRO";
+"sk.cip.progress" = "İLERLEME";
+"sk.cip.pvp" = "PVP";
+"sk.cip.quantum.reforge" = "QUANTUM REFORGE";
+"sk.cip.sefer" = "SEFER";
+"sk.cip.settings" = "AYARLAR";
+"sk.cip.signal" = "SIGNAL";
+"sk.cip.signal.board" = "SİNYAL PANOSU";
+"sk.cip.sk.ai" = "SK·AI";
+"sk.cip.streak" = "STREAK";
+"sk.cip.terminal" = "TERMINAL";
+"sk.cip.tme" = "TME";
+"sk.cip.token.report" = "TOKEN KARNESİ";
+"sk.cip.train" = "TRAIN";
+"sk.cip.true.mind" = "TRUE MIND";
+"sk.cip.tutorials" = "REHBERLER";
+"sk.cip.vip" = "VIP";
+"sk.cip.vote" = "OYLAMA";
+"sk.cip.wallet" = "CÜZDAN";
+/* çekmece */
+"sk.cekmece.account" = "HESAP";
+"sk.cekmece.achievements" = "BAŞARILAR";
+"sk.cekmece.activity" = "ACTIVITY";
+"sk.cekmece.alerts" = "UYARILAR";
+"sk.cekmece.arcade" = "ARCADE";
+"sk.cekmece.boards" = "PANOLAR";
+"sk.cekmece.btc.fall" = "BTC FALL";
+"sk.cekmece.caravan" = "KARAVAN";
+"sk.cekmece.clash" = "CLASH";
+"sk.cekmece.council" = "KONSEY";
+"sk.cekmece.daily.challenge" = "GÜNLÜK MEYDAN";
+"sk.cekmece.day.ledger" = "GÜN DEFTERİ";
+"sk.cekmece.events" = "ETKİNLİKLER";
+"sk.cekmece.fight.arena" = "FIGHT ARENA";
+"sk.cekmece.friends" = "ARKADAŞLAR";
+"sk.cekmece.games" = "OYUNLAR";
+"sk.cekmece.gold" = "GOLD";
+"sk.cekmece.graphics" = "GÖRÜNTÜ";
+"sk.cekmece.hall.of.champions" = "ŞAMPİYONLAR SALONU";
+"sk.cekmece.highway.pass" = "HIGHWAY PASS";
+"sk.cekmece.history" = "GEÇMİŞ";
+"sk.cekmece.honest.part" = "HONEST PART";
+"sk.cekmece.hunt" = "HUNT";
+"sk.cekmece.inventory" = "ENVANTER";
+"sk.cekmece.item.terminal" = "ITEM TERMINAL";
+"sk.cekmece.keyboard" = "KEYBOARD";
+"sk.cekmece.language" = "DİL";
+"sk.cekmece.laser" = "LASER";
+"sk.cekmece.leaderboards" = "LEADERBOARDS";
+"sk.cekmece.legend" = "LEGEND";
+"sk.cekmece.lessons" = "LESSONS";
+"sk.cekmece.lfa" = "LFA";
+"sk.cekmece.lfa.equipment" = "LFA TEÇHİZATI";
+"sk.cekmece.lfa.laser" = "LFA LASER";
+"sk.cekmece.lfa.play" = "LFA OYNA";
+"sk.cekmece.lfk" = "LFK";
+"sk.cekmece.live.events" = "CANLI ETKİNLİKLER";
+"sk.cekmece.live.flow" = "CANLI AKIŞ";
+"sk.cekmece.locker" = "LOCKER";
+"sk.cekmece.lsa" = "LSA";
+"sk.cekmece.manipulation" = "MANİPÜLASYON";
+"sk.cekmece.market" = "PİYASA";
+"sk.cekmece.masterclass" = "USTALIK DERSİ";
+"sk.cekmece.membership" = "ÜYELİK";
+"sk.cekmece.merge.fall" = "MERGE FALL";
+"sk.cekmece.messages" = "MESAJLAR";
+"sk.cekmece.minerift" = "MINERIFT";
+"sk.cekmece.my.orders" = "EMİRLERİM";
+"sk.cekmece.notifications" = "BİLDİRİMLER";
+"sk.cekmece.orders" = "ORDERS";
+"sk.cekmece.packs" = "PAKETLER";
+"sk.cekmece.password" = "ŞİFRE";
+"sk.cekmece.paths" = "YOLLAR";
+"sk.cekmece.pnl" = "PNL";
+"sk.cekmece.practice" = "PRATİK";
+"sk.cekmece.privacy" = "GİZLİLİK";
+"sk.cekmece.pro" = "PRO";
+"sk.cekmece.profile" = "PROFİL";
+"sk.cekmece.progress" = "İLERLEME";
+"sk.cekmece.proof.skins" = "KANIT KOZMETİKLERİ";
+"sk.cekmece.pvp" = "PVP";
+"sk.cekmece.pvp.royale" = "PVP ROYALE";
+"sk.cekmece.quantum.reforge" = "QUANTUM REFORGE";
+"sk.cekmece.record.hall" = "KAYIT SALONU";
+"sk.cekmece.rewards" = "ÖDÜLLER";
+"sk.cekmece.sefer" = "SEFER";
+"sk.cekmece.settings" = "AYARLAR";
+"sk.cekmece.showcase" = "VİTRİN";
+"sk.cekmece.sicil" = "SİCİL";
+"sk.cekmece.signal" = "SIGNAL";
+"sk.cekmece.signal.board" = "SİNYAL PANOSU";
+"sk.cekmece.sk.ai" = "SK·AI";
+"sk.cekmece.sk.inventory" = "SK ENVANTERİ";
+"sk.cekmece.sk.wallet" = "SK CÜZDANI";
+"sk.cekmece.stance.chamber" = "DURUŞ ODASI";
+"sk.cekmece.stats" = "İSTATİSTİK";
+"sk.cekmece.streak" = "STREAK";
+"sk.cekmece.subscriptions" = "ABONELİKLER";
+"sk.cekmece.terminal" = "TERMINAL";
+"sk.cekmece.terms" = "ŞARTLAR";
+"sk.cekmece.tme" = "TME";
+"sk.cekmece.token.launch" = "TOKEN LANSMANI";
+"sk.cekmece.token.report" = "TOKEN KARNESİ";
+"sk.cekmece.trade" = "TRADE";
+"sk.cekmece.train" = "TRAIN";
+"sk.cekmece.transparency" = "ŞEFFAFLIK";
+"sk.cekmece.true.mind" = "TRUE MIND";
+"sk.cekmece.tutorials" = "REHBERLER";
+"sk.cekmece.vip" = "VIP";
+"sk.cekmece.vote" = "OYLAMA";
+"sk.cekmece.wallet" = "CÜZDAN";
+"sk.cekmece.world.chat" = "DÜNYA SOHBETİ";
+/* bölüm */
+"sk.bolum.keyboard.legend" = "KEYBOARD · LEGEND";
+"sk.bolum.keyboard.workshop" = "KEYBOARD · WORKSHOP";
+"sk.bolum.ledgers" = "DEFTERLER";
+"sk.bolum.look.settings" = "GÖRÜNÜM · AYARLAR";
+"sk.bolum.market.trade" = "PİYASA · TRADE";
+"sk.bolum.me.account" = "PROFİL · HESAP";
+"sk.bolum.more.sk" = "DİĞER · SK";
+"sk.bolum.pro.btc" = "PRO · CRYPTOHIGHWAY";
+"sk.bolum.signal.ai" = "SIGNAL · SK·AI";
+"sk.bolum.signal.signals" = "SIGNAL · SIGNALS";
+"sk.bolum.social" = "SOSYAL";
+"sk.bolum.store" = "STORE";
+"sk.bolum.terminal.fun" = "FUN · FUN";
+"sk.bolum.terminal.ranked" = "FUN · RANKED";
+"sk.bolum.train.dojo" = "TRAIN · DŌJŌ";
+"sk.bolum.train.lessons" = "TRAIN · LESSONS";

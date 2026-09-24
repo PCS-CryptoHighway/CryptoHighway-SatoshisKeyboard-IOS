@@ -6,9 +6,9 @@
  "sayfalar": {
   "pill.mid": {
    "baslik": "Train modları",
-   "nedir": "Bu anahtarın yanındaki ray Train'in hangi yüzünü listeliyor: LESSONS ya da DŌJŌ.",
+   "nedir": "Bu pilin yanındaki ray Train'in hangi yüzünü listeliyor: LESSONS ya da DŌJŌ.",
    "nasil": [
-    "Bir yüze basınca anahtarın yanındaki ray değişir, sonra o rayın ilk durağı açılır.",
+    "Bir yüze basınca pilin yanındaki ray değişir, sonra o rayın ilk durağı açılır.",
     "LESSONS Train'in okuma yüzünü taşır; DŌJŌ pratik yüzünü.",
     "Sönük çizilen durağın henüz ekranı yok ve ona basılamaz."
    ],
@@ -19,9 +19,9 @@
   },
   "pill.kb": {
    "baslik": "Keyboard modları",
-   "nedir": "Bu anahtarın yanındaki ray Keyboard'un hangi yüzünü listeliyor: WORKSHOP ya da LEGEND.",
+   "nedir": "Bu pilin yanındaki ray Keyboard'un hangi yüzünü listeliyor: WORKSHOP ya da LEGEND.",
    "nasil": [
-    "Bir yüze basınca anahtarın yanındaki ray değişir, sonra o rayın ilk durağı açılır.",
+    "Bir yüze basınca pilin yanındaki ray değişir, sonra o rayın ilk durağı açılır.",
     "WORKSHOP üretim yüzünü taşır; LEGEND itibar yüzünü.",
     "Sönük çizilen durağın henüz ekranı yok ve ona basılamaz."
    ],
@@ -32,9 +32,9 @@
   },
   "pill.sig": {
    "baslik": "Signal modları",
-   "nedir": "Bu anahtarın yanındaki ray Signal'in hangi yüzünü listeliyor: SIGNALS ya da SK·AI.",
+   "nedir": "Bu pilin yanındaki ray Signal'in hangi yüzünü listeliyor: SIGNALS ya da SK·AI.",
    "nasil": [
-    "Bir yüze basınca anahtarın yanındaki ray değişir, sonra o rayın ilk durağı açılır.",
+    "Bir yüze basınca pilin yanındaki ray değişir, sonra o rayın ilk durağı açılır.",
     "SIGNALS pano yüzünü taşır; SK·AI ajan yüzünü.",
     "Sönük çizilen durağın henüz ekranı yok ve ona basılamaz."
    ],
@@ -44,17 +44,17 @@
    ]
   },
   "pro.market": {
-   "baslik": "Piyasa anahtarı",
+   "baslik": "Piyasa pili",
    "nedir": "Pro'nun şu an okuduğu piyasa: BTC, ETH ya da SOL.",
    "nasil": [
-    "Anahtara basınca Pro gösterilen sırayla bir sonraki piyasaya geçer.",
+    "Pile basınca Pro gösterilen sırayla bir sonraki piyasaya geçer.",
     "Yanındaki ray piyasayla değişmez: Pro'nun tek rayı var.",
     "Bulunduğun piyasa parlak çizilendir."
    ],
-   "prototip": "Anahtar bastığın piyasaya doğrudan atlamaz, her basışta bir piyasa ilerler; çünkü piyasayı Pro ekranı kendisi tutar ve dışarıdan henüz okunmaz.",
+   "prototip": "Pil bastığın piyasaya doğrudan atlamaz, her basışta bir piyasa ilerler; çünkü piyasayı Pro ekranı kendisi tutar ve dışarıdan henüz okunmaz.",
    "dengeler": [
     "Adım adım ilerlediği için üçüncü piyasaya varmak bir değil iki basış ister.",
-    "Sıra sabittir; anahtarla geriye atlanamaz."
+    "Sıra sabittir; pille geriye atlanamaz."
    ]
   }
  }
