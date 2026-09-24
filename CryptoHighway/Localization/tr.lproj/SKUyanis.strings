@@ -25,12 +25,14 @@
 "esik.tamam" = "Tamam";
 "esik.tema.default" = "cryptohighway.app — derin lacivert, mint LED, amber";
 "esik.tema.dojo" = "LFA takımı — çivit, camgöbeği, lavanta";
+"esik.tema.focus" = "Açık — siyah, beyaz ve gri";
 "esik.tema.highway" = "Gece yolu — daha derin lacivert, amber şerit çizgileri, mint farlar";
 "esik.tema.ledger" = "Mürekkep siyahı, yaldız altın, fildişi — kayıt salonu";
 "esik.tema.phosphor" = "Yeşil CRT — siyah camda P1 fosfor";
 "esik.tema.pro" = "Bugün App Store'daki CryptoHighway";
+"esik.tema.simple" = "Açık — mint kazanç, kırmızı zarar";
 "esik.tema.v" = "Satoshi's Keyboard — yerel sürüm";
 "esik.yazi" = "Yazı";
 "esik.yazi.mono" = "Her yerde SF Mono";
-"esik.yazi.sans" = "Inter gövde · mono etiketler";
+"esik.yazi.sans" = "Inter gövde · SF Mono etiketler";
 "esik.yazi.sansall" = "Her yerde Inter, etiketler de";

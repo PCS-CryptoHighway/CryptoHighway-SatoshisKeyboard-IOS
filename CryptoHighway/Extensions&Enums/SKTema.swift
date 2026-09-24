@@ -69,6 +69,14 @@ enum SKYaziAilesi {
     case sfMono
     /// Inter (pakette, 18 kesim) — gövde ve başlık.
     case inter
+
+    /// Ailenin gerçek adı (özel ad, çevrilmez).
+    var ad: String {
+        switch self {
+        case .sfMono: return "SF Mono"
+        case .inter:  return "Inter"
+        }
+    }
 }
 
 // ⚠ SİSTEM SERİFİ BİLEREK YOK. İlk yazımda `sistemSerif` vardı (V ve
@@ -85,17 +93,32 @@ struct SKYaziPreseti {
     let etiket: SKYaziAilesi
     /// Taslağın istediği ama pakette OLMAYAN aileler. `nil` = eksik yok.
     let eksikAile: String?
+
+    /// Ekranda GERÇEKTEN çizilen ailelerin adı (seçici bunu yazar). Takma ad
+    /// yok (Reader 2026-09-25: *"sans olmayan şeyin adını sans koyma, gerçek
+    /// isimlerini koy"*): M0'nun Mono/Sans/Forge/CRT/Serif/Tech adları değil,
+    /// üçlüden türetilen font adı — eksik fontla SF Mono'ya düşen V teması da
+    /// "SF Mono" yazar, "Forge" değil.
+    var ad: String {
+        let aileler = [govde, baslik, etiket]
+        if aileler.allSatisfy({ $0 == .sfMono }) { return SKYaziAilesi.sfMono.ad }
+        if aileler.allSatisfy({ $0 == .inter }) { return SKYaziAilesi.inter.ad }
+        return "\(govde.ad) + \(etiket.ad)"
+    }
 }
 
 /// Oyuncunun yazı seçimi (h.53 eşik seçicisi · M0 `PRESETS`). `nil` = "Auto":
-/// temanın kendi preseti. Listede YALNIZ pakette ailesi olan presetler var:
-/// Forge · CRT · Serif · Tech eksik fontlarla en yakın aileye düşerdi ve Mono'dan
-/// ayırt edilemezdi — seçicide aynı görünen iki satır yalan olurdu (font kararı
-/// Reader'da, `SKYaziPreseti.eksikAile`).
+/// temanın kendi preseti. Seçicide GERÇEK adlarıyla (Reader 2026-09-25):
+/// **Auto · SF Mono · Inter + SF Mono · Inter** — ad `preset.ad`dan türer.
+/// Listede YALNIZ pakette ailesi olan presetler var: Forge · CRT · Serif · Tech
+/// eksik fontlarla en yakın aileye düşerdi ve SF Mono'dan ayırt edilemezdi —
+/// seçicide aynı görünen iki satır yalan olurdu (font kararı Reader'da,
+/// `SKYaziPreseti.eksikAile`). Ham değerler (`mono`/`sans`/`sansall`) M0
+/// preset kimliğidir ve `sk_yazi`de saklanır; ekranda görünmez.
 enum SKYaziSecimi: String, CaseIterable, Identifiable {
-    case mono
-    case sans
-    case sansall
+    case mono       // SF Mono
+    case sans       // Inter + SF Mono (Inter gövde · SF Mono etiket)
+    case sansall    // Inter
 
     var id: String { rawValue }
 
@@ -293,17 +316,19 @@ enum SKTema: String, CaseIterable, Identifiable {
         return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.5
     }
 
-    /// Temanın kendi yazı presetinin M0 adı (seçicide "Auto · Mono").
-    var yaziPresetAdi: String {
-        switch self {
-        case .varsayilan, .highway: return "Mono"
-        case .simple, .focus:       return "Sans · all"
-        case .pro:                  return "Sans"
-        case .v:                    return "Forge"
-        case .phosphor:             return "CRT"
-        case .dojo:                 return "Tech"
-        case .ledger:               return "Serif"
-        }
+    /// SK lansman seçicisinin renk listesi — üç tema KARARI (Reader
+    /// 2026-09-25, plan §0.3 "Temalar"): Default · Simple · Focus, paletler
+    /// bugünkü gibi. Öteki altı tema kodda kalır, seçicide yok.
+    static let lansmanSecicisi: [SKTema] = [.varsayilan, .simple, .focus]
+
+    /// M1-E açık tema kontrast kapısı (her ekran ≥ 4,5:1). Kapı yeşil olana dek
+    /// açık temalar (Simple · Focus) seçicide GİZLİ; bugün listede yalnız
+    /// Default. Kapıyı M1-E'nin ölçümü açar, bu satır elle çevrilmez.
+    static let acikTemaKapisiYesil = false
+
+    /// Seçicide bugün görünen temalar: lansman listesi ∩ kontrast kapısı.
+    static var seciciyeAcik: [SKTema] {
+        lansmanSecicisi.filter { !$0.acik || acikTemaKapisiYesil }
     }
 
     /// Temanın yazı üçlüsü. Kaynak: M0 sayfasının `THEMES[...].type` alanı

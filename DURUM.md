@@ -511,6 +511,33 @@ kabuk yalnız `.skTerminal` dalında değişir. Mutasyon 14/14.
   `tail -4`e kesildi) ⇒ kararsız bir nöbet var, **hangisi ÖLÇÜLEMEDİ**.
   Sonraki oturum ilk push'ta çıktıyı tam saklasın.
 
+### 1c · SEÇİCİ: ÜÇ TEMA KARARI + GERÇEK FONT ADLARI — BİTTİ (2026-09-25)
+
+- **Reader:** renk listesi üç tema KARARIna uyar (Default · Simple · Focus;
+  Simple ve Focus M1-E kontrast kapısı yeşil olana kadar gizli ⇒ bugün yalnız
+  Default) · yazı seçenekleri gerçek adlarıyla: **Auto · SF Mono · Inter +
+  SF Mono · Inter** (*"sans olmayan şeyin adını sans koyma"*).
+- **Kod:** `SKTema.lansmanSecicisi` [Default, Simple, Focus] ·
+  `acikTemaKapisiYesil = false` (M1-E ölçümü açar) · `seciciyeAcik` = liste ∩
+  kapı (kural `acik` = zemin parlaklığı). Yazı adı artık üçlüden TÜRER
+  (`SKYaziAilesi.ad`, `SKYaziPreseti.ad`) — takma ad kaynağı
+  `yaziPresetAdi` (Mono/Sans/Forge/CRT/Tech/Serif) söküldü; eksik fontla SF
+  Mono'ya düşen tema da "SF Mono" yazar. Auto satırı: "Otomatik" + açıklamada
+  temanın bugün çizdiği font ("Tema karar verir · Inter + SF Mono"). Ham
+  değerler (`mono`/`sans`/`sansall`) `sk_yazi`de aynı ⇒ kayıt göçü yok.
+  Metin: "Inter body · SF Mono labels" (EN/TR/yedek); Simple ve Focus
+  açıklamaları şimdiden yazıldı (kapı açılınca ham anahtar basılmasın).
+- **KABUL:** Debug `** BUILD SUCCEEDED **` · `✅ 347 NÖBET, KIRMIZI YOK
+  (347 · 347 · 347)` · kareler `karne/m1c/` (yerel): `c-esik-0` ·
+  `c-esik-renkler` (tek satır Default) · `c-esik-yazi` (4 satır, gerçek adlar).
+- **⚠ Karede görülen, düzeltilmedi (Reader'a):** eşiğin RENKLER satırı
+  "Pro" yazıyor — bugünkü varsayılan tema kodda `.pro` (§0.6: çeviri
+  M1-E'de), ama Pro artık listede yok. Eşik bayrak kapalı (`yayinda=false`),
+  oyuncu görmez. `yayinda=true` şartlarına (5) eklendi: **açılış teması
+  Default'a çevrilmeden eşik açılmaz.**
+- **Açık (Reader):** Forge/CRT/Serif/Tech font kararı (sekiz font pakette
+  yok: boyut + telif).
+
 ### DEVİR — h.53 sonrası (2026-09-24 gece, bağlam ~%31'de durdu)
 Sıra: **denetim D** (`DENETIM-DORT-TESLIMAT-2026-09-24.md` › "Düzeltme
 listeleri · D") → **C4**. D'nin kapı nöbeti kalemi (ikinci kapı hesabı ·

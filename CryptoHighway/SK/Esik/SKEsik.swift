@@ -178,9 +178,9 @@ struct SKEsikGorunumu: View {
                 HStack(spacing: normalize(8)) {
                     Text(verbatim: "Aa")
                         .font(.rdlBaslik(normalize(15), relativeTo: .headline, weight: .bold))
-                    // M0 satırı yürürlükteki presetin adını yazar ("Mono");
-                    // "Auto" ayrımı sayfada.
-                    Text(yazi.map { SKEsikSeciciSayfasi.yaziAdi($0, tema: tema) } ?? tema.yaziPresetAdi)
+                    // Seçilen seçeneğin gerçek adı (Auto · SF Mono · Inter +
+                    // SF Mono · Inter); "Aa" o an çizilen fontla.
+                    Text(SKEsikSeciciSayfasi.yaziAdi(yazi))
                         .rdlYazi(.kartBasligi).skTekSatir()
                 }
             } eylem: { sayfa = .yazi }
@@ -285,16 +285,13 @@ struct SKEsikSeciciSayfasi: View {
     @Binding var yazi: SKYaziSecimi?
     @Environment(\.dismiss) private var kapat
 
-    /// Bugün yalnız koyu temalar (açıklar M1-E kontrast kapısında).
-    static var temalar: [SKTema] { SKTema.allCases.filter { !$0.acik } }
+    /// Üç tema KARARI (Default · Simple · Focus); Simple ve Focus M1-E
+    /// kontrast kapısı yeşil olana dek gizli ⇒ bugün yalnız Default.
+    static var temalar: [SKTema] { SKTema.seciciyeAcik }
 
-    static func yaziAdi(_ s: SKYaziSecimi?, tema: SKTema) -> String {
-        guard let s else { return SKEsikMetin.t("esik.otomatik") + " · " + tema.yaziPresetAdi }
-        switch s {
-        case .mono: return "Mono"
-        case .sans: return "Sans"
-        case .sansall: return "Sans · all"
-        }
+    /// Seçeneğin GERÇEK adı: "Auto" ya da çizilen fontun adı (`preset.ad`).
+    static func yaziAdi(_ s: SKYaziSecimi?) -> String {
+        s?.preset.ad ?? SKEsikMetin.t("esik.otomatik")
     }
 
     var body: some View {
@@ -328,13 +325,14 @@ struct SKEsikSeciciSayfasi: View {
                             } eylem: { tema = t }
                         }
                     } else {
+                        // Auto'nun açıklaması temanın bugün çizdiği fontu da söyler.
                         satir(secili: yazi == nil,
-                              baslik: Self.yaziAdi(nil, tema: tema),
-                              aciklama: SKEsikMetin.t("esik.otomatik.aciklama")) {
+                              baslik: Self.yaziAdi(nil),
+                              aciklama: SKEsikMetin.t("esik.otomatik.aciklama") + " · " + tema.yazi.ad) {
                             aa(tema.yazi)
                         } eylem: { yazi = nil }
                         ForEach(SKYaziSecimi.allCases) { s in
-                            satir(secili: yazi == s, baslik: Self.yaziAdi(s, tema: tema),
+                            satir(secili: yazi == s, baslik: Self.yaziAdi(s),
                                   aciklama: SKEsikMetin.t("esik.yazi.\(s.rawValue)")) {
                                 aa(s.preset)
                             } eylem: { yazi = s }
