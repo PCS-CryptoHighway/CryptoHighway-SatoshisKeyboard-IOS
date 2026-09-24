@@ -537,6 +537,19 @@ kabuk yalnız `.skTerminal` dalında değişir. Mutasyon 14/14.
   Default'a çevrilmeden eşik açılmaz.**
 - **Açık (Reader):** Forge/CRT/Serif/Tech font kararı (sekiz font pakette
   yok: boyut + telif).
+- **Kapanış (orkestra kabulü):** Release (simülatör) `** BUILD SUCCEEDED **`
+  · M0 eşi `karne/m1c/m0-esik-0.png` (M0 dokuz tema listeler; KARAR üç tema,
+  bugün biri açık — fark bilerek).
+- **ÖLÇÜM · "Auto" hangi fontu çiziyor:** SF Pro DEĞİL. Auto = seçili temanın
+  kendi üçlüsü (`TemaYonetici.yazi` → `rdlAile` yalnız Inter ya da SF Mono
+  döndürür). Bugünkü tema Pro ⇒ Auto = Inter gövde + SF Mono etiket
+  (kare `c-esik-yazi`). **SF Pro ekranda yalnız rolü atlayan kodda çıkar:**
+  `.font(.system/.body/.headline…)` ≈ 400 satır (bir kısmı SF Symbol ikonu,
+  metin/ikon ayrımı ÖLÇÜLMEDİ). **Önemli yan bulgu:** yazı seçimi bugün yalnız
+  rol çağrılarını (533) değiştirir; doğrudan `.inter`/`interOlcekli` 1.473 ve
+  doğrudan mono ≈ 487 satır seçimi DİNLEMEZ ⇒ seçici ekranın bir kısmını
+  değiştirir; tamamı M1-E göçüyle (ekranlar role geçtikçe). SF Pro'nun ayrı
+  seçenek olması Reader'da.
 
 ### DEVİR — h.53 sonrası (2026-09-24 gece, bağlam ~%31'de durdu)
 Sıra: **denetim D** (`DENETIM-DORT-TESLIMAT-2026-09-24.md` › "Düzeltme
