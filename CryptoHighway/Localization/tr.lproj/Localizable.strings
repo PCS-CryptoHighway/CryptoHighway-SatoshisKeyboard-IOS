@@ -3763,3 +3763,51 @@
 "auth.verify.checkInbox" = "Gelen kutunu kontrol et ve aşağıya gir.";
 
 "purchase.notCompleted" = "Tamamlanmadı — Apple işlemi bitirmedi. Ücret alınmadı; tekrar dokunabilirsin.";
+
+/* ── SK KABUĞU (KABUK DİLİ PARTİSİ · taslak 2026-09-24) ─────────────────
+   TASLAK: Reader onayı bekliyor. [K] = çevrilmez ad (ürün, dünya, birim).
+   İyelik eki adın okunuşuna göre: Classic'te · Mod'dan · 2.0'da. */
+/* B2 · üst çubuk */
+"sk.bar.menu" = "Menü";
+"sk.bar.me" = "Ben";
+"sk.bar.guide" = "REHBER";
+"sk.bar.day" = "Gün";
+"sk.bar.notifications" = "Bildirimler";
+"sk.bar.chat" = "Sohbet";
+"sk.birim.gold" = "gold";
+"sk.birim.h2o" = "H2O";
+/* B2 · çekmece, ray, bekleyen dünya */
+"sk.cekmece.baslik" = "SATOSHI'S KEYBOARD";
+"sk.cekmece.bekliyor" = "YAKINDA";
+"sk.pending.title" = "HENÜZ AÇIK DEĞİL";
+"sk.rail.mode" = "Mod";
+"sk.rail.pending" = "Henüz açık değil";
+/* B2 · dünya adları (alt navigatör) — [K] çevrilmez */
+"sk.sekme.fun" = "Fun";
+"sk.sekme.ranked" = "Ranked";
+"sk.sekme.train" = "Train";
+"sk.sekme.keyboard" = "Keyboard";
+"sk.sekme.signal" = "Signal";
+"sk.sekme.pro" = "Pro";
+/* B3 · ⓘ sayfası kabuk metinleri */
+"sk.bilgi.ac" = "Bu ne?";
+"sk.bilgi.kapat" = "TAMAM";
+"sk.bilgi.ne" = "NEDİR";
+"sk.bilgi.nasil" = "NASIL ÇALIŞIR";
+"sk.bilgi.oyunda" = "BU OYUNDA";
+"sk.bilgi.dengeler" = "DENGELER";
+"sk.bilgi.canli" = "CANLI DEĞERLER";
+"sk.bilgi.canli.secili" = "SEÇİLİ";
+"sk.bilgi.canli.durak" = "BU RAYDAKİ DURAKLAR";
+"sk.bilgi.canli.acik" = "AÇIK OLANLAR";
+"sk.bilgi.canli.sonraki" = "BASINCA SIRADAKİ";
+/* B4 · Mode, anahtarın iki yakası, tek seferlik kart */
+"sk.kabuk.baslik" = "MOD";
+"sk.kabuk.aciklama" = "Aynı hesap, aynı ilerleme — farklı bir kabuk.";
+"sk.kabuk.classic" = "CLASSIC";
+"sk.kabuk.sk" = "SATOSHI'S KEYBOARD";
+"sk.kabuk.kart.etiket" = "2.0'DA YENİ";
+"sk.kabuk.kart.baslik" = "Satoshi's Keyboard geldi";
+"sk.kabuk.kart.govde" = "Aynı hesap, aynı ilerleme — farklı bir kabuk. İstediğin an Ayarlar › Mod'dan geri dönebilirsin.";
+"sk.kabuk.kart.classic" = "CLASSIC'TE KAL";
+"sk.kabuk.kart.dene" = "DENE";

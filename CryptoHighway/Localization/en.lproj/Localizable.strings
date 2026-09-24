@@ -3938,3 +3938,52 @@
 "auth.verify.checkInbox" = "Please check your inbox and enter it below.";
 
 "purchase.notCompleted" = "Not completed — Apple didn’t finish the purchase. You were not charged; you can tap again.";
+
+/* ── SK KABUĞU (KABUK DİLİ PARTİSİ · taslak 2026-09-24) ─────────────────
+   Anahtarlar koddaki AppLocale.t(_:value:) çağrılarıyla birebir; EN değer
+   koddaki varsayılanın aynısı. sk.bar.guide ve sk.sekme.* henüz kodda
+   çağrılmıyor (denetim M1-B #5 · #6): Swift bağlaması ayrı turda. */
+/* B2 · üst çubuk */
+"sk.bar.menu" = "Menu";
+"sk.bar.me" = "Me";
+"sk.bar.guide" = "GUIDE";
+"sk.bar.day" = "Day";
+"sk.bar.notifications" = "Notifications";
+"sk.bar.chat" = "Chat";
+"sk.birim.gold" = "gold";
+"sk.birim.h2o" = "H2O";
+/* B2 · çekmece, ray, bekleyen dünya */
+"sk.cekmece.baslik" = "SATOSHI'S KEYBOARD";
+"sk.cekmece.bekliyor" = "SOON";
+"sk.pending.title" = "NOT OPEN YET";
+"sk.rail.mode" = "Mode";
+"sk.rail.pending" = "Not open yet";
+/* B2 · dünya adları (alt navigatör) — [K] çevrilmez */
+"sk.sekme.fun" = "Fun";
+"sk.sekme.ranked" = "Ranked";
+"sk.sekme.train" = "Train";
+"sk.sekme.keyboard" = "Keyboard";
+"sk.sekme.signal" = "Signal";
+"sk.sekme.pro" = "Pro";
+/* B3 · ⓘ sayfası kabuk metinleri */
+"sk.bilgi.ac" = "What is this?";
+"sk.bilgi.kapat" = "DONE";
+"sk.bilgi.ne" = "WHAT IT IS";
+"sk.bilgi.nasil" = "HOW IT WORKS";
+"sk.bilgi.oyunda" = "IN THIS GAME";
+"sk.bilgi.dengeler" = "TRADE-OFFS";
+"sk.bilgi.canli" = "LIVE VALUES";
+"sk.bilgi.canli.secili" = "SELECTED";
+"sk.bilgi.canli.durak" = "STOPS ON THIS RAIL";
+"sk.bilgi.canli.acik" = "ALREADY BUILT";
+"sk.bilgi.canli.sonraki" = "NEXT ON PRESS";
+/* B4 · Mode, anahtarın iki yakası, tek seferlik kart */
+"sk.kabuk.baslik" = "MODE";
+"sk.kabuk.aciklama" = "Same account, same progress — a different shell.";
+"sk.kabuk.classic" = "CLASSIC";
+"sk.kabuk.sk" = "SATOSHI'S KEYBOARD";
+"sk.kabuk.kart.etiket" = "NEW IN 2.0";
+"sk.kabuk.kart.baslik" = "Satoshi's Keyboard is here";
+"sk.kabuk.kart.govde" = "Same account, same progress — a different shell. You can switch back any time in Settings › Mode.";
+"sk.kabuk.kart.classic" = "STAY IN CLASSIC";
+"sk.kabuk.kart.dene" = "TRY IT";
