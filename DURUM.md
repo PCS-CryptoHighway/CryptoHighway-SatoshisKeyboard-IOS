@@ -290,13 +290,15 @@ waking/awake + dört kare (`karne/skbeat/`).
 - **KABUL:** `✅ 346 NÖBET, KIRMIZI YOK` · kök mutasyonu 9/9 · çekirdek
   mutasyonu 8/8 · anatomi mutasyonu 5/5 · Debug + Release `** BUILD
   SUCCEEDED **` · `SK/Kabuk`+`View` **0 satır**.
-- **⏸ Reader'a (h.50, yeni) · uyanık klavyenin ışığı:** (a) prototip gibi
+- **⏸ Reader'a (h.54, yeni) · uyanık klavyenin ışığı:** (a) prototip gibi
   her temada amber (#FFB000) — "Satoshi'nin ışığı" malzemedir, tema değil;
   (b) M0 gibi tema vurgusu. **Öneri (a)**: klavye bir karakter/malzeme,
   kademe paleti de temadan bağımsız; V temasında ikisi zaten aynı.
 - **Sıradaki (M1-C):** parçacık host'u + `SKSesSentezi` bağlantısı
   (wake/heartbeat/click/tick) · strike-offer → strike-live (S1
   `sk-onboarding` sunucu yarısına bağlı) · kalan 9 kare.
+
+> **Hüküm numaraları düzeltildi (orkestra, 2026-09-24):** h.49–h.51 eski defterde doluydu; bu dalın üç hükmü **h.52** kapı kuralı · **h.53** eşik sırası · **h.54** uyanık ışık rengi.
 
 ### ORKESTRA DENETİMİ SONRASI (2026-09-24) — kapı nöbeti + iki açık hüküm
 
@@ -305,12 +307,12 @@ waking/awake + dört kare (`karne/skbeat/`).
   Onboarding değişip yazım düşerse uyanış SESSİZCE kimseye çıkmazdı) · U2
   `SKUyanisKapisi.acik` tek yerden sorulur (`AppCoordinator`) · U3
   `"sk_uyanis"` yalnız kapı dosyasında + `HesapKapsami`. Mutasyon 3/3.
-- **⏸ Reader · h.51 kapı kuralı:** kapı CİHAZ işaretini okuyor, Server
+- **⏸ Reader · h.52 kapı kuralı:** kapı CİHAZ işaretini okuyor, Server
   (`@83345d36`) HESAP başına `SkOnboarding` kurdu. Denetçi önerisi: hesap
   başına karar, cihaz işareti yalnız OFFLINE/bayrak kapalıyken yedek.
   **Öneri: denetçiye katılıyorum** — iki cihazda aynı hesap aynı hikâyeyi
   görmesin. Kural bugün TEK noktada (`acik`), değişimi tek yerde olur.
-- **⏸ Reader · h.52 eşik sırası:** not §1 "Splash → AuthOptions/GuestEntry →
+- **⏸ Reader · h.53 eşik sırası:** not §1 "Splash → AuthOptions/GuestEntry →
   … → uyanış, disclaimer uyanış kökünde" diyor; §0.3 + Ek B (arşiv:263) + M0
   (`ch-sk-m0.html`:2225) **Logo + tema/yazı seçici → Disclaimer → Guest**.
   Bu dal eşik sırasını SABİTLEYEN kod yazmadı: eşik bugünkü CH akışı, 0
