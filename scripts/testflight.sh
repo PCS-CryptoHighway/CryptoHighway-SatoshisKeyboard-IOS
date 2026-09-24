@@ -457,6 +457,9 @@ xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportOptionsPlist "$PLIST" \
   > "$EXPORT_LOG" 2>&1
 EXPORT_RC=$?
 set -e
+# Günlük repoya girer: ev dizini yolu (kullanıcı adı) `~` olur
+# (2026-09-24 · export-2003 günlüğü `Exported … to: /Users/<ad>/…` taşıdı).
+sed -i '' "s|$HOME|~|g" "$EXPORT_LOG"
 tail -8 "$EXPORT_LOG"
 
 echo "== 3/3 sonuç =="
