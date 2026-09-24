@@ -1,0 +1,130 @@
+//
+//  SKKlavyeMalzemesi.swift
+//  CryptoHighway · SK çekirdeği (M1-C3)
+//
+//  KLAVYENİN MALZEMESİ — kademe başına dokuz renk + uyanış ve flaş renkleri
+//  ======================================================================
+//
+//  ═══ KAYNAK ═══════════════════════════════════════════════════════════════
+//    · `sk-prototype/src/components/keyboard/tierPalette.ts` — yedi kademe +
+//      efsane görünümü (`TIER_LOOK`, `LEGEND_LOOK`), her biri 8 renk + parlama.
+//    · `sk-prototype/src/styles/keyboard.css` — `.kb.awake` (uyanış) ve
+//      `.kb .key.flash` (aynı kare basış) kuralları + geçiş süreleri.
+//    · `KeyboardArt.tsx` — flaş katmanının dolgusu (`flashlayer`).
+//
+//  ═══ NEDEN DİZE, NEDEN ÇEKİRDEKTE ═════════════════════════════════════════
+//  Emsal `SKTema.swift`: hex'ler DİZE tablosunda durur, renk görünümde
+//  `Color(hex: malzeme.alan)` ile kurulur (DINAMIK sınıfı — `rdl_token_guard`
+//  literal mandalı artmaz). Tablo `kanon_hex_guard` ve `kanon_disi_hex_guard`
+//  için KANONDUR. Dosya SwiftUI'sız olduğu için `sk_cekirdek_guard`ın swiftc
+//  harness'ine girer ve prototiple ALAN ALAN eşlenir (bölüm `malzeme`).
+//
+//  ⚠ `describe` cümleleri TAŞINMADI: oyuncunun okuduğu metindir ve dil
+//    katmanına aittir (`SKUyanisVuruslari`nın etiket kararıyla aynı gerekçe).
+//
+
+import Foundation
+
+/// Bir kademenin görünümü — prototipin `TierLook`u (renkler `#`sız, büyük harf).
+public struct SKKlavyeGorunumu: Equatable, Sendable {
+    public let kasaUst: String      // caseTop
+    public let kasaAlt: String      // caseBottom
+    public let kasaKenar: String    // caseEdge
+    public let kapak: String        // cap
+    public let kapakKenar: String   // capEdge
+    public let canak: String        // dish
+    public let harf: String         // legend
+    public let parlama: String      // glow
+    public let parlamaTabani: Double // glowBase
+}
+
+/// Uyanık klavyenin renkleri (`.kb.awake` — standard ve paragon).
+public struct SKKlavyeUyanik: Equatable, Sendable {
+    public let kapakKenar: String       // .keycap stroke
+    public let canak: String            // .dish fill
+    public let harf: String             // .legend fill
+    public let paragonKasaKenar: String // .tier-paragon .case stroke
+    public let standardParlama: Double  // --glow-base (standard)
+    public let paragonParlama: Double   // --glow-base (paragon)
+}
+
+/// Aynı kare basış (`.kb .key.flash`) ve flaş katmanı (`.flashlayer`).
+public struct SKKlavyeFlas: Equatable, Sendable {
+    public let kapak: String
+    public let kapakKenar: String
+    public let canak: String
+    public let harf: String
+    public let katman: String
+    public let katmanOpaklik: Double    // kb-flash 0%
+}
+
+/// Prototipin `Tier`ı — sıra `TIER_LOOK` sırası.
+public enum SKKlavyeKademesi: String, CaseIterable, Sendable {
+    case standard
+    case paragon
+    case ancient
+    case legendary
+    case ancientLegendary = "ancient-legendary"
+    case primal
+    case pal
+}
+
+public enum SKKlavyeMalzemesi {
+
+    public static func gorunum(_ k: SKKlavyeKademesi) -> SKKlavyeGorunumu {
+        switch k {
+        case .standard:
+            return SKKlavyeGorunumu(kasaUst: "2C2822", kasaAlt: "1F1C18", kasaKenar: "3A352D",
+                                    kapak: "3B362E", kapakKenar: "2A2620", canak: "433D34",
+                                    harf: "6B6255", parlama: "FFB000", parlamaTabani: 0)
+        case .paragon:
+            return SKKlavyeGorunumu(kasaUst: "2F2A24", kasaAlt: "1C1915", kasaKenar: "B3A07A",
+                                    kapak: "342F29", kapakKenar: "6F624A", canak: "3C362F",
+                                    harf: "A08B62", parlama: "FFB000", parlamaTabani: 0.25)
+        case .ancient:
+            return SKKlavyeGorunumu(kasaUst: "24262A", kasaAlt: "121315", kasaKenar: "5B5E63",
+                                    kapak: "26282C", kapakKenar: "45484D", canak: "2E3034",
+                                    harf: "E8C27A", parlama: "FFC766", parlamaTabani: 0.42)
+        case .legendary:
+            return SKKlavyeGorunumu(kasaUst: "2C2924", kasaAlt: "17140F", kasaKenar: "8C7446",
+                                    kapak: "2A2620", kapakKenar: "6E5A36", canak: "332D24",
+                                    harf: "FFCF70", parlama: "FFB000", parlamaTabani: 0.34)
+        case .ancientLegendary:
+            return SKKlavyeGorunumu(kasaUst: "161615", kasaAlt: "0B0B0A", kasaKenar: "6B5A38",
+                                    kapak: "1B1A18", kapakKenar: "4D4130", canak: "22201C",
+                                    harf: "FFD98F", parlama: "FFBE3D", parlamaTabani: 0.58)
+        case .primal:
+            return SKKlavyeGorunumu(kasaUst: "1C130E", kasaAlt: "0E0907", kasaKenar: "7A3A1C",
+                                    kapak: "20160F", kapakKenar: "5C2F18", canak: "281B12",
+                                    harf: "FF9A4D", parlama: "FF7A1F", parlamaTabani: 0.36)
+        case .pal:
+            return SKKlavyeGorunumu(kasaUst: "140C08", kasaAlt: "070403", kasaKenar: "FF5A1F",
+                                    kapak: "1A0F09", kapakKenar: "A8431A", canak: "231208",
+                                    harf: "FFD27A", parlama: "FF5A1F", parlamaTabani: 0.72)
+        }
+    }
+
+    /// Tek Satoshi's Keyboard (`LEGEND_LOOK`).
+    public static let efsane = SKKlavyeGorunumu(kasaUst: "1B1406", kasaAlt: "0B0803", kasaKenar: "FFD27A",
+                                                kapak: "15100A", kapakKenar: "FFB000", canak: "1F170B",
+                                                harf: "FFF1C9", parlama: "FFC233", parlamaTabani: 0.85)
+
+    public static let uyanik = SKKlavyeUyanik(kapakKenar: "FFB000", canak: "2A2112", harf: "FFB000",
+                                              paragonKasaKenar: "D9C08A",
+                                              standardParlama: 0.5, paragonParlama: 0.4)
+
+    public static let flas = SKKlavyeFlas(kapak: "FFB000", kapakKenar: "FFD27A", canak: "FFC233",
+                                          harf: "0A0806", katman: "FFD27A", katmanOpaklik: 0.9)
+
+    // ── Geçiş süreleri (ms) — keyboard.css ───────────────────────────────
+    /// `.keycap` / `.dish` / `.legend` fill-stroke geçişi (gecikme = dalga).
+    public static let kapakGecisMs: Int = 420
+    /// `.case` stroke geçişi.
+    public static let kasaGecisMs: Int = 600
+    /// `.glowlayer` opaklık geçişi.
+    public static let parlamaGecisMs: Int = 500
+    /// `kb-flash` — flaş katmanının sönmesi.
+    public static let flasKatmaniMs: Int = 900
+    /// `.key.flash` basış çökmesi (px, `translate3d(0, 3px, 0)`).
+    public static let basisCokmesi: Double = 3
+}

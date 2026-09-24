@@ -48,11 +48,22 @@ final class SKUyanisAkisi {
     private(set) var introBaslangic: Date?
     /// `awake`e girilen an — AI satırının harf saati buradan akar.
     private(set) var uyanikBaslangic: Date?
+    /// Uyanma dalgasının başladığı an (oyuncunun tuşu). `-skBeat` ile doğrudan
+    /// `awake`e atlanırsa `nil` kalır ve klavye dalgasız, uyanık çizilir.
+    private(set) var uyanmaBaslangic: Date?
+    /// Klavye görünür mü — prototipin `keyboardVisible`i:
+    /// `introComplete || elapsed >= T_LINE1_END`.
+    private(set) var klavyeGorunur = false
 
     /// AI satırının harf aralığı (ms). Kaynak: `Landing.tsx`
     /// `setInterval(…, 42)` — adlandırılmış bir sabit değil, satır içi sayı;
     /// bu yüzden `SKUyanisZamanlari`nda (A3) değil burada.
     static let aiHarfMs = 42
+    /// Klavyenin belirmesi (ms). Kaynak: `Landing.tsx` klavye kabı
+    /// `transition-[opacity,max-width] duration-[1400ms]`. ⚠ Adlı sabit
+    /// olduğu için `hareket_dili_guard` H2 (literal süre alfabesi) onu
+    /// SAYMAZ — bu bilerek ve yazılı: süre uydurulmadı, prototipten geldi.
+    static let klavyeBelirmeMs = 1_400
 
     @ObservationIgnored private var bekleyenler: [Task<Void, Never>] = []
     @ObservationIgnored private let bitis: () -> Void
@@ -76,6 +87,7 @@ final class SKUyanisAkisi {
     func saatiBaslat() {
         guard introBaslangic == nil else { return }
         introBaslangic = Date()
+        if introTamam { klavyeGorunur = true }
         #if DEBUG
         print("[skUyanis] saat başladı vurus=\(vurus.rawValue)")
         #endif
@@ -115,8 +127,13 @@ final class SKUyanisAkisi {
         switch v {
         case .intro:
             let kalan = SKUyanisZamanlari.istemMs - gecenMs
+            sonra(ms: max(0, SKUyanisZamanlari.satir1BitisMs - gecenMs)) { $0.klavyeGorunur = true }
             sonra(ms: max(0, kalan)) { $0.ilerleEger(.intro, .prompt) }
+        case .prompt:
+            klavyeGorunur = true
         case .waking:
+            klavyeGorunur = true
+            uyanmaBaslangic = Date()
             sonra(ms: SKUyanisZamanlari.uyanmaMs) { $0.ilerleEger(.waking, .awake) }
         case .awake:
             uyanikBaslangic = Date()

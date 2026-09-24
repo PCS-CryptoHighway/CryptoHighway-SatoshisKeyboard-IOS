@@ -242,6 +242,62 @@ waking/awake + dört kare (`karne/skbeat/`).
   satırları sans, bizde tema `default`un mono preseti (§0.3 tema tablosu);
   M0'da klavye var, bizde C3'te; M0 LIVE, biz OFFLINE (probe oturumsuz).
 
+### C3 · KLAVYE SANATI + DOKUNUŞ → WAKING/AWAKE + DÖRT KARE — BİTTİ (2026-09-24)
+
+- **Malzeme çekirdekte, nöbetli:** `SK/Cekirdek/SKKlavyeMalzemesi.swift` —
+  yedi kademe + efsane (8 renk + parlama), uyanık ve flaş renkleri, geçiş
+  süreleri; `SKTema` emsali DİZE tablosu. `sk_cekirdek_guard`a **`malzeme`
+  bölümü**: üretici `tierPalette.ts` + `keyboard.css` + `KeyboardArt.tsx`i
+  çıpayla okur → **4320 alan prototip ≡ Swift** (taban 4224 → 4320);
+  mutasyon M8 (uyanık çanak 2A2112→2A2113) kırmızı, **8/8**. Tablo
+  `kanon_hex_guard` + `kanon_disi_hex_guard` kanonuna girdi (215 palet
+  hex'i, ham kopya 0); `rdl_token_guard` LITERAL 17 = taban.
+- **`SK/Klavye/SKKlavyeSanati.swift`:** tek `Canvas`, viewBox 884×368
+  (geometri `SKKlavyeDuzeni`nden). Standart kademe · uyanma dalgası (tuş
+  başına 420 ms `ease`, gecikme = basılan tuştan uzaklık × 55 ms, parlama
+  0→0,5 / 500 ms) · flaş (110 ms, 3 px çökme, dört renk). Çizelge yalnız
+  dalga/flaş sürerken akar, sonra `paused`. İsabet testi `tus(nokta:)`,
+  boşluğa düşen dokunuş `Space`. Klavye `T_LINE1_END`de 1,4 sn'de belirir;
+  fiyat satırı gizliyken de yer tutar (prototipteki gibi).
+- **Dokunuş kanıtı:** simülatör paneline erişim izni gelmedi (Reader
+  uzakta) ⇒ `SpatialTapGesture`in KENDİSİ ölçülemedi. DEBUG `-skTus <kod>`
+  aynı `bas()` yolunu çağırır (tuş merkezi → isabet → flaş → `tusaBasildi`).
+  Konsol damgası: `prompt` 2,07 → **`waking` 3,28 → `awake` 4,18 (0,90 sn =
+  WAKE_MS)**.
+- **Dört kare `karne/skbeat/`** (intro · prompt · waking · awake; depoda,
+  `.gitignore` istisnası). `sk_anatomi_guard` A4 artık **KISMİ** ölçer: her
+  kare vuruş adı + gerçek PNG olmalı (bozuk = 🔴), eksikler adıyla, son gün
+  aynı (2026-10-05). Bugün `⏸ A4 KISMİ — 4/13`. Mutasyon M5 (yabancı/bozuk
+  kare) kırmızı, M4 (tarih geçti) kırmızı → **5/5**.
+- **Karşılaştırma** (`karne/m1c/c3-karsilastirma.png`, yerel): üst sıra
+  simülatör, alt sıra M0 (aynı dört vuruş, `default` tema). Fark, kelimeyle:
+  1. **Uyanık ışığın rengi:** biz prototipin sabit amberini (#FFB000)
+     çiziyoruz; M0 `default` temada kapak kenarı/harf **tema vurgusu (mint)**,
+     parlama amber. → Reader'a hüküm (aşağıda).
+  2. M0'da `waking`te **kıvılcım/kor parçacıkları** var; parçacık host'u ve
+     sentez ses bu adımda YOK (M1-C'nin ayrı kalemleri).
+  3. M0 LIVE + fiyat, biz OFFLINE (probe oturumsuz — C1'deki sebep).
+  4. M0 masaüstü istemi "PRESS ANY KEY…", biz telefon istemi "TAP THE
+     KEYBOARD" (prototipin `coarse` dalı — doğru).
+  5. Satır kırılması: M0 393 pt'de "keyboard."ı alta atıyor, iPhone 18 Pro
+     (402 pt) tek satır.
+- **Nöbet düzeltmeleri (şeffaf):** `hareket_dili` H2 — 1,4 sn literal yeni
+  harfti → prototipten gelen ADLI sabit (`klavyeBelirmeMs`; H2 adlı sabiti
+  SAYMAZ, yazılı). `yazi_rolu` R5 — kapak harfleri `uppercased()` →
+  yerele sabitlenmiş (`en_US_POSIX`) ASCII glif tablosu (R5 sayacı onu
+  GÖRMEZ, yazılı). İstem ve AI satırı artık vuruşla aynı karede gelir/gider
+  (0,7 sn sönüş `waking` karesinde istemi gösteriyordu).
+- **KABUL:** `✅ 346 NÖBET, KIRMIZI YOK` · kök mutasyonu 9/9 · çekirdek
+  mutasyonu 8/8 · anatomi mutasyonu 5/5 · Debug + Release `** BUILD
+  SUCCEEDED **` · `SK/Kabuk`+`View` **0 satır**.
+- **⏸ Reader'a (h.50, yeni) · uyanık klavyenin ışığı:** (a) prototip gibi
+  her temada amber (#FFB000) — "Satoshi'nin ışığı" malzemedir, tema değil;
+  (b) M0 gibi tema vurgusu. **Öneri (a)**: klavye bir karakter/malzeme,
+  kademe paleti de temadan bağımsız; V temasında ikisi zaten aynı.
+- **Sıradaki (M1-C):** parçacık host'u + `SKSesSentezi` bağlantısı
+  (wake/heartbeat/click/tick) · strike-offer → strike-live (S1
+  `sk-onboarding` sunucu yarısına bağlı) · kalan 9 kare.
+
 ## 2026-09-23 · M1-B BİRLEŞİM + TESTFLIGHT KAPISI (dal `sk`) — KAPANDI; ilk 2.0 TestFlight (2001) YÜKLENDİ (adım 5)
 
 > Reader kararı 2026-09-23: `sk-duzelt` → `sk` birleşir. Aşağıdaki iki başlık (NÖBET HİJYENİ · KÖK) birleşimle aynı dosyaya girdi; ikisi de olduğu gibi, satır silinmedi.

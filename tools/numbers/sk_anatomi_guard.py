@@ -188,11 +188,39 @@ def main() -> int:
     # ── A4 KARELER (bugün kapalı, kendiliğinden açılır) ────────────────────
     a4_muaf = False
     kareler = sorted(KARE_DIZINI.glob("*.png")) if KARE_DIZINI.is_dir() else []
+    # ── A4 KISMİ (M1-C3, 2026-09-24) ─────────────────────────────────────
+    # Kareler vuruş vuruş doğuyor (C3: ilk dört). Önceki hâl "bir kare bile
+    # varsa 13'ü iste" diyordu; ilk dört kareyi eklemek nöbeti son günden
+    # ÖNCE kırmızıya düşürür ve kareleri eklememeye TEŞVİK ederdi. Artık:
+    #   · her kare ÖLÇÜLÜR — adı bir vuruş olmalı, gerçek PNG olmalı, boş
+    #     olmamalı (bozuk kare "var" sayılmaz, kırmızı);
+    #   · eksikler ADIYLA basılır; son güne kadar ⏸ KISMİ, ertesi gün 🔴.
+    # İstisna genişlemedi: son gün aynı (`KARE_SON_TARIH`).
     if kareler:
+        from datetime import date
+        gecerli_ad = set(sira)
+        bozuk = []
+        for k in kareler:
+            if k.stem not in gecerli_ad:
+                bozuk.append(f"{k.name} (vuruş adı değil)")
+                continue
+            bas = k.read_bytes()[:8]
+            if bas != b"\x89PNG\r\n\x1a\n" or k.stat().st_size < 20_000:
+                bozuk.append(f"{k.name} (PNG değil ya da {k.stat().st_size} bayt)")
+        if bozuk:
+            kirmizi.append(f"A4 KARE BOZUK: {bozuk[:5]}")
         eksik = [v for v in sira if not (KARE_DIZINI / f"{v}.png").is_file()]
         if eksik:
-            kirmizi.append(f"A4 KARE: {len(eksik)} vuruşun karesi yok: {eksik[:5]}")
-        else:
+            kalan = (date.fromisoformat(KARE_SON_TARIH) - date.today()).days
+            if kalan < 0:
+                kirmizi.append(f"A4 KARE: {len(eksik)} vuruşun karesi yok ve son tarih "
+                               f"({KARE_SON_TARIH}) geçti: {eksik}")
+            else:
+                a4_muaf = True
+                print(f"   ⏸ A4 KISMİ — {13 - len(eksik)}/13 kare ölçüldü; eksik: {eksik}")
+                print(f"     {KARE_SON_TARIH}'ten sonra kırmızı. Kalan {kalan} gün. "
+                      "Eksik kare ÖLÇÜLMEDİ, temiz DEĞİL.")
+        elif not bozuk:
             print(f"   ✅ A4 KARE: {len(kareler)} kare, 13 vuruşun hepsi")
     else:
         # 🔴 MUAF GEÇİŞ HER KOŞUDA KENDİNİ SÖYLER (2026-09-22, #32): önceki
@@ -221,7 +249,7 @@ def main() -> int:
         return 1
 
     if a4_muaf:
-        print(f"✅ SK ANATOMİ (iskelet): A1-A3 tutuyor · A4 ÖLÇÜLMEDİ (istisna, son {KARE_SON_TARIH})")
+        print(f"✅ SK ANATOMİ (iskelet): A1-A3 tutuyor · A4 EKSİK (istisna, son {KARE_SON_TARIH})")
     else:
         print("✅ SK ANATOMİ: A1-A3 tutuyor · A4 13 kare ölçüldü")
     return 0

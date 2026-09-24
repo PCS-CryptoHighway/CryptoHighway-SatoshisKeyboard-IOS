@@ -508,4 +508,29 @@ cikti["parcacik"] = [
     },
 ]
 
+// ── (M1-C3) klavye malzemesi ───────────────────────────────────────────────
+func gorunumJSON(_ g: SKKlavyeGorunumu) -> [String: Any] {
+    ["caseTop": g.kasaUst, "caseBottom": g.kasaAlt, "caseEdge": g.kasaKenar,
+     "cap": g.kapak, "capEdge": g.kapakKenar, "dish": g.canak, "legend": g.harf,
+     "glow": g.parlama, "glowBase": g.parlamaTabani]
+}
+let uy = SKKlavyeMalzemesi.uyanik
+let fl = SKKlavyeMalzemesi.flas
+cikti["malzeme"] = [
+    "tier": Dictionary(uniqueKeysWithValues: SKKlavyeKademesi.allCases.map {
+        ($0.rawValue, gorunumJSON(SKKlavyeMalzemesi.gorunum($0)))
+    }),
+    "tierOrder": SKKlavyeKademesi.allCases.map { $0.rawValue },
+    "legend": gorunumJSON(SKKlavyeMalzemesi.efsane),
+    "uyanik": ["capEdge": uy.kapakKenar, "dish": uy.canak, "legend": uy.harf,
+               "paragonCaseEdge": uy.paragonKasaKenar,
+               "standardGlow": uy.standardParlama, "paragonGlow": uy.paragonParlama],
+    "flas": ["cap": fl.kapak, "capEdge": fl.kapakKenar, "dish": fl.canak, "legend": fl.harf,
+             "layer": fl.katman, "layerOpacity": fl.katmanOpaklik],
+    "sureler": ["capMs": SKKlavyeMalzemesi.kapakGecisMs, "caseMs": SKKlavyeMalzemesi.kasaGecisMs,
+                "glowMs": SKKlavyeMalzemesi.parlamaGecisMs,
+                "flashLayerMs": SKKlavyeMalzemesi.flasKatmaniMs,
+                "pressPx": SKKlavyeMalzemesi.basisCokmesi],
+] as [String: Any]
+
 print(j(cikti))

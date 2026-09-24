@@ -68,10 +68,27 @@ private struct SKUyanisSahnesi: View {
                                            introda: akis.vurus == .intro)
                 }
                 VStack(spacing: normalize(12)) {
-                    if akis.vurus.sira >= SKVurus.awake.sira {
-                        SKUyanisFiyatSatiri()
-                            .transition(.opacity.combined(with: .move(edge: .top)))
-                    }
+                    // Prototipte fiyat satırı gizliyken de YER tutar
+                    // (`opacity-0 -translate-y-2`): klavye yerinden oynamaz.
+                    let fiyatVar = akis.vurus.sira >= SKVurus.awake.sira
+                    SKUyanisFiyatSatiri()
+                        .opacity(fiyatVar ? 1 : 0)
+                        .offset(y: fiyatVar ? 0 : -normalize(8))
+                        .allowsHitTesting(fiyatVar)
+                        .accessibilityHidden(!fiyatVar)
+                        .animation(.easeInOut(duration: 0.7), value: fiyatVar)
+                    SKKlavyeSanati(kademe: .standard,
+                                   uyanik: akis.uyandi,
+                                   uyanmaAni: akis.uyanmaBaslangic,
+                                   koken: akis.koken,
+                                   basildi: { akis.tusaBasildi($0) })
+                        .overlay(alignment: .bottomTrailing) {
+                            SKBilgiDugmesi(kimlik: "landing.keyboard")
+                                .frame(height: RDLOlcu.bilgiCapi)
+                        }
+                        .opacity(akis.klavyeGorunur ? 1 : 0)
+                        .animation(.easeInOut(duration: Double(SKUyanisAkisi.klavyeBelirmeMs) / 1000),
+                                   value: akis.klavyeGorunur)
                 }
                 VStack(spacing: normalize(12)) {
                     if akis.vurus == .prompt {
@@ -85,7 +102,9 @@ private struct SKUyanisSahnesi: View {
             }
             .padding(.horizontal, normalize(16))
             .padding(.top, normalize(32))
-            .animation(.easeOut(duration: 0.7), value: akis.vurus)
+            // Vuruşa bağlı toplu animasyon YOK: prototipte istem ve AI satırı
+            // vuruş değişince AYNI KAREDE gelir/gider (ölçüldü: 0,7 sn'lik
+            // sönüş `waking` karesinde istemi hâlâ gösteriyordu).
         }
         .background(Color.rdlZemin.ignoresSafeArea())
     }

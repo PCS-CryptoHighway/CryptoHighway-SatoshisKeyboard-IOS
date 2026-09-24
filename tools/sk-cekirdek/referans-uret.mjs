@@ -659,6 +659,88 @@ function sesOzeti(s) {
   return { sampleRate: s.sampleRate, seed: s.seed, sesler: out };
 }
 
+/**
+ * (M1-C3) Klavyenin MALZEMESİ: `tierPalette.ts` (yedi kademe + efsane) ve
+ * `keyboard.css`in uyanış/flaş kuralları + geçiş süreleri + `KeyboardArt.tsx`
+ * flaş katmanı. Renkler `#`sız büyük harfe normalize edilir (Swift tablosu
+ * `SKTema` emsalinde öyle yazılır); başka hiçbir dönüşüm yok.
+ */
+async function malzeme() {
+  const hx = (s) => s.replace('#', '').toUpperCase();
+  const paletYol = join(KOK, 'src/components/keyboard/tierPalette.ts');
+  const ham = readFileSync(paletYol, 'utf8');
+  const bas = ham.indexOf('export const LEGEND_LOOK');
+  if (bas < 0 || !ham.includes('export const TIER_LOOK')) {
+    throw new Error('ÇIPA KAYDI: tierPalette.ts LEGEND_LOOK/TIER_LOOK bulunamadı');
+  }
+  const kod = ham.slice(bas)
+    .replace(/export const (\w+):\s*[^=]+=/g, 'const $1 =');
+  const { LEGEND_LOOK, TIER_LOOK } = new Function(`${kod}\nreturn { LEGEND_LOOK, TIER_LOOK };`)();
+  const gorunum = (l) => ({
+    caseTop: hx(l.caseTop), caseBottom: hx(l.caseBottom), caseEdge: hx(l.caseEdge),
+    cap: hx(l.cap), capEdge: hx(l.capEdge), dish: hx(l.dish), legend: hx(l.legend),
+    glow: hx(l.glow), glowBase: l.glowBase,
+  });
+
+  const css = readFileSync(join(KOK, 'src/styles/keyboard.css'), 'utf8');
+  const kural = (secici) => {
+    const i = css.indexOf(secici + ' {');
+    if (i < 0) throw new Error(`ÇIPA KAYDI: keyboard.css "${secici}" kuralı yok`);
+    return css.slice(i, css.indexOf('}', i));
+  };
+  const deger = (govde, ozellik, secici) => {
+    const m = govde.match(new RegExp(`(?:^|[;{\\s])${ozellik}:\\s*([^;]+);`));
+    if (!m) throw new Error(`ÇIPA KAYDI: "${secici}" içinde ${ozellik} yok`);
+    return m[1].trim();
+  };
+  const u = (s, o) => deger(kural(s), o, s);
+  const ms = (s, o, ad) => {
+    const m = u(s, o).match(new RegExp(`${ad}\\s+(\\d+)ms`));
+    if (!m) throw new Error(`ÇIPA KAYDI: "${s}" ${o} içinde ${ad} süresi yok`);
+    return Number(m[1]);
+  };
+  const uyanik = {
+    capEdge: hx(u('.kb.awake:is(.tier-standard, .tier-paragon) .keycap', 'stroke')),
+    dish: hx(u('.kb.awake:is(.tier-standard, .tier-paragon) .dish', 'fill')),
+    legend: hx(u('.kb.awake:is(.tier-standard, .tier-paragon) .legend', 'fill')),
+    paragonCaseEdge: hx(u('.kb.awake.tier-paragon .case', 'stroke')),
+    standardGlow: Number(u('.kb.awake.tier-standard', '--glow-base')),
+    paragonGlow: Number(u('.kb.awake.tier-paragon', '--glow-base')),
+  };
+  const art = readFileSync(join(KOK, 'src/components/keyboard/KeyboardArt.tsx'), 'utf8');
+  const katman = art.match(/className="flashlayer"[^>]*fill="(#[0-9a-fA-F]{6})"/);
+  if (!katman) throw new Error('ÇIPA KAYDI: KeyboardArt.tsx flashlayer dolgusu yok');
+  const kf = css.match(/@keyframes kb-flash \{\s*0% \{\s*opacity: ([\d.]+);/);
+  if (!kf) throw new Error('ÇIPA KAYDI: keyboard.css kb-flash 0% opaklığı yok');
+  const cokme = u('.kb .key.flash', 'transform').match(/translate3d\(0, (\d+)px, 0\)/);
+  if (!cokme) throw new Error('ÇIPA KAYDI: .key.flash çökmesi yok');
+  const flas = {
+    cap: hx(u('.kb .key.flash .keycap', 'fill')),
+    capEdge: hx(u('.kb .key.flash .keycap', 'stroke')),
+    dish: hx(u('.kb .key.flash .dish', 'fill')),
+    legend: hx(u('.kb .key.flash .legend', 'fill')),
+    layer: hx(katman[1]),
+    layerOpacity: Number(kf[1]),
+  };
+  const flasSure = css.match(/\.kb\.pulse \.flashlayer \{\s*animation: kb-flash (\d+)ms/);
+  if (!flasSure) throw new Error('ÇIPA KAYDI: kb-flash süresi yok');
+  const sureler = {
+    capMs: ms('.kb .keycap', 'transition', 'fill'),
+    caseMs: ms('.kb .case', 'transition', 'stroke'),
+    glowMs: ms('.kb .glowlayer', 'transition', 'opacity'),
+    flashLayerMs: Number(flasSure[1]),
+    pressPx: Number(cokme[1]),
+  };
+  return {
+    tier: Object.fromEntries(Object.entries(TIER_LOOK).map(([k, v]) => [k, gorunum(v)])),
+    tierOrder: Object.keys(TIER_LOOK),
+    legend: gorunum(LEGEND_LOOK),
+    uyanik,
+    flas,
+    sureler,
+  };
+}
+
 async function main() {
   const bolum = process.argv.includes('--bolum') ? process.argv[process.argv.indexOf('--bolum') + 1] : null;
   const tam = process.argv.includes('--tam-ses');
@@ -677,6 +759,7 @@ async function main() {
     cekirdekler: await cekirdekler(),
     parcacik: parcaciklar(),
     ses: sesOzeti(await sesler()),
+    malzeme: await malzeme(),
   };
   const secili = bolum ? { kaynak: rapor.kaynak, [bolum]: rapor[bolum] } : rapor;
   process.stdout.write(JSON.stringify(secili, null, 1));

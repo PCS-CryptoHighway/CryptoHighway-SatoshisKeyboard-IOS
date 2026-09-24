@@ -1,0 +1,264 @@
+//
+//  SKKlavyeSanati.swift
+//  CryptoHighway · Satoshi's Keyboard (M1-C3)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Prototipin `KeyboardArt.tsx`inin Swift portu: tek silüet, kademeye göre
+//  malzeme ve IŞIK. Bu adımda: **standart kademe · uyanma dalgası · flaş**
+//  (aynı kare basış). Paragon ve üstü, kazıma, çatlak, efsane süpürmesi ve
+//  ısı katmanı sonraki adımlarda — geometri ve renkleri ZATEN çekirdekte ve
+//  nöbetli (`SKKlavyeDuzeni`, `SKKlavyeMalzemesi` → `sk_cekirdek_guard`).
+//
+//  ═══ ÇİZİM ════════════════════════════════════════════════════════════════
+//  Tek `Canvas`, viewBox 884 × 368 (prototipin `WIDTH × HEIGHT`i) genişliğe
+//  ölçeklenir. Katman sırası prototiple aynı: kasa (dikey gradyan + kenar) →
+//  parlama katmanı (bulanık dolgu) → tuşlar (kapak · çanak · harf) → çene
+//  yazısı. Flaş KATMANI (`pulse()`, tüm kasa) strike'la gelir; bu adımdaki
+//  flaş aynı kare TUŞ basışıdır (`.key.flash`: 3 px çökme + dört renk).
+//
+//  ═══ UYANMA DALGASI (keyboard.css `.kb.awake`) ════════════════════════════
+//  Her tuşun kapak kenarı, çanağı ve harfi 420 ms'lik `ease` geçişiyle uyanık
+//  renge döner; geçişin GECİKMESİ basılan tuştan uzaklıktır
+//  (`SKKlavyeDuzeni.dalgaGecikmeleriMs`, 55 ms/birim). Parlama katmanı 0 →
+//  0,5 (500 ms). Uyanma anı yoksa (ör. `-skBeat awake`) klavye doğrudan uyanık
+//  çizilir — prototipin `jumpToBeat`ında da geçiş yaşanmaz.
+//
+//  ═══ ZAMAN KAPISI (`surekli_kare_guard` S1) ═══════════════════════════════
+//  Çizelge yalnız bir şey hareket ederken akar: dalga (son tuşun gecikmesi +
+//  420 ms) ya da flaş (110 ms). Bitince `paused` — boşta kare çizilmez.
+//
+
+import SwiftUI
+
+struct SKKlavyeSanati: View {
+    let kademe: SKKlavyeKademesi
+    /// Prototipin `awake`i (vuruş ≥ waking).
+    let uyanik: Bool
+    /// Dalganın başladığı an; `nil` + `uyanik` ⇒ doğrudan uyanık.
+    let uyanmaAni: Date?
+    /// Dalganın kaynağı (prototipin `origin`i).
+    let koken: String?
+    let basildi: (String) -> Void
+
+    @State private var flas: (kod: String, an: Date)?
+    @State private var canliBitis: Date = .distantPast
+    @State private var yenile = 0
+
+    /// Kapak harfleri (prototipte CSS `text-transform: uppercase`).
+    /// ⚠ `yazi_rolu_guard` R5'in kaygısı YEREL: `uppercased()` Türkçede
+    ///   `i → I` yapar. Buradaki dizeler oyuncuya okunan METİN değil, ASCII
+    ///   tuş glifleridir (`esc`, `shift`…) ve dönüşüm yerele SABİTLENMİŞTİR
+    ///   (`en_US_POSIX`). Canvas `Text`i `.textCase` almadığı için tablo
+    ///   bir kez kurulur. R5'in `Text(x.uppercased())` sayacı bu satırı
+    ///   GÖRMEZ — bu bilerek ve yazılı.
+    static let kapakYazisi: [String: String] = Dictionary(uniqueKeysWithValues:
+        SKKlavyeDuzeni.tuslar.map { ($0.kod, $0.etiket.uppercased(with: Locale(identifier: "en_US_POSIX"))) })
+
+    private static let g = SKKlavyeDuzeni.genislik
+    private static let y = SKKlavyeDuzeni.yukseklik
+
+    var body: some View {
+        let gecikmeler = SKKlavyeDuzeni.dalgaGecikmeleriMs(kaynak: koken ?? "Space")
+        // `yenile` OKUNUR: `.task` onu artırınca gövde yeniden değerlendirilir ve
+        // `paused` o anki saate göre kapanır (okunmayan durum yenilemez).
+        let simdi = yenile >= 0 ? Date() : .distantPast
+        GeometryReader { geo in
+            let olcek = geo.size.width / Self.g
+            TimelineView(.animation(paused: simdi >= canliBitis)) { baglam in
+                Canvas { ctx, boyut in
+                    ciz(&ctx, boyut: boyut, an: baglam.date, gecikmeler: gecikmeler)
+                }
+            }
+            .contentShape(Rectangle())
+            .gesture(
+                SpatialTapGesture().onEnded { d in bas(d.location, olcek: olcek) }
+            )
+            .task { await Self.tusProbu { bas(CGPoint(x: $0.x * olcek, y: $0.y * olcek), olcek: olcek) } }
+        }
+        .aspectRatio(Self.g / Self.y, contentMode: .fit)
+        .onAppear { dalgayiKur(gecikmeler) }
+        .onChange(of: uyanmaAni) { _, _ in dalgayiKur(gecikmeler) }
+        .task(id: canliBitis) {
+            let kalan = canliBitis.timeIntervalSinceNow
+            if kalan > 0 { try? await Task.sleep(for: .seconds(kalan + 0.02)) }
+            yenile &+= 1   // gövde yeniden değerlendirilsin → `paused`
+        }
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: "Satoshi's Keyboard"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { basildi("Space") }
+    }
+
+    // MARK: - Etkileşim
+
+    /// Aynı kare: önce tuş yanar, sonra olay (prototipin `wake`i).
+    private func bas(_ nokta: CGPoint, olcek: CGFloat) {
+        let kod = olcek > 0 ? Self.tus(nokta: CGPoint(x: nokta.x / olcek, y: nokta.y / olcek)) : "Space"
+        let an = Date()
+        flas = (kod, an)
+        uzat(an.addingTimeInterval(Double(SKKlavyeDuzeni.parlamaSuresiMs) / 1000))
+        basildi(kod)
+    }
+
+    /// 🔴 `-skTus <kod>` — YALNIZ DEBUG karne kancası. Simülatöre dokunuş
+    /// verilemeyen oturumlarda (erişim izni yok) uyanışın TEK oyuncu anını
+    /// kareye almanın yolu. Hareketi (`SpatialTapGesture`) atlar, ama
+    /// dokunuşun çağırdığı KODUN KENDİSİNİ çağırır: tuşun merkezi → `bas` →
+    /// isabet testi → flaş → `basildi`. Sahte veri yok. Release'te derlenmez.
+    static func tusProbu(_ bas: (CGPoint) -> Void) async {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        guard let ix = a.firstIndex(of: "-skTus"), ix + 1 < a.count,
+              let t = SKKlavyeDuzeni.tusIndeksi[a[ix + 1]] else { return }
+        try? await Task.sleep(for: .milliseconds(1_200))
+        guard !Task.isCancelled else { return }
+        bas(CGPoint(x: t.merkezX, y: t.merkezY))
+        #endif
+    }
+
+    /// Dokunulan noktadaki tuş (viewBox koordinatı); boşluğa düşerse `Space`.
+    static func tus(nokta: CGPoint) -> String {
+        for t in SKKlavyeDuzeni.tuslar
+        where nokta.x >= t.x && nokta.x <= t.x + t.genislik && nokta.y >= t.y && nokta.y <= t.y + t.yukseklik {
+            return t.kod
+        }
+        return "Space"
+    }
+
+    private func dalgayiKur(_ gecikmeler: [String: Int]) {
+        guard let bas = uyanmaAni else { return }
+        let enGec = gecikmeler.values.max() ?? 0
+        let sure = Double(enGec + SKKlavyeMalzemesi.kapakGecisMs) / 1000
+        uzat(bas.addingTimeInterval(max(sure, Double(SKKlavyeMalzemesi.parlamaGecisMs) / 1000)))
+    }
+
+    private func uzat(_ bitis: Date) {
+        if bitis > canliBitis { canliBitis = bitis }
+    }
+
+    // MARK: - Çizim
+
+    private func ciz(_ ctx: inout GraphicsContext, boyut: CGSize, an: Date, gecikmeler: [String: Int]) {
+        let s = boyut.width / Self.g
+        let bak = SKKlavyeMalzemesi.gorunum(kademe)
+        let uy = SKKlavyeMalzemesi.uyanik
+        let fl = SKKlavyeMalzemesi.flas
+        let pad = SKKlavyeDuzeni.kenar
+        let satir = Double(SKKlavyeDuzeni.satirlar.count)
+        let u = SKKlavyeDuzeni.birim
+
+        // Uyanma ilerlemesi: `nil` ⇒ anında (0 ya da 1).
+        func ilerleme(gecikmeMs: Int, sureMs: Int) -> Double {
+            guard uyanik else { return 0 }
+            guard let bas = uyanmaAni else { return 1 }
+            let t = (an.timeIntervalSince(bas) * 1000 - Double(gecikmeMs)) / Double(sureMs)
+            return SKKlavyeRenk.ease(min(1, max(0, t)))
+        }
+
+        // ── Kasa ─────────────────────────────────────────────────────────
+        let kasa = Path(roundedRect: CGRect(x: 2 * s, y: 2 * s, width: (Self.g - 4) * s, height: (Self.y - 4) * s),
+                        cornerRadius: 22 * s)
+        ctx.fill(kasa, with: .linearGradient(
+            Gradient(colors: [SKKlavyeRenk.renk(bak.kasaUst), SKKlavyeRenk.renk(bak.kasaAlt)]),
+            startPoint: CGPoint(x: 0, y: 2 * s), endPoint: CGPoint(x: 0, y: (Self.y - 2) * s)))
+        ctx.stroke(kasa, with: .color(SKKlavyeRenk.renk(bak.kasaKenar)), lineWidth: 2 * s)
+
+        // ── Parlama katmanı (tuşların arasından sızan ışık) ─────────────────
+        let hedefParlama = kademe == .paragon ? uy.paragonParlama : uy.standardParlama
+        let parlama = bak.parlamaTabani
+            + (hedefParlama - bak.parlamaTabani) * ilerleme(gecikmeMs: 0, sureMs: SKKlavyeMalzemesi.parlamaGecisMs)
+        if parlama > 0.001 {
+            ctx.drawLayer { k in
+                k.opacity = parlama
+                k.addFilter(.blur(radius: 9 * s))
+                k.fill(Path(roundedRect: CGRect(x: pad * s, y: pad * s,
+                                                width: Double(SKKlavyeDuzeni.sutun) * u * s, height: satir * u * s),
+                            cornerRadius: 12 * s),
+                       with: .color(SKKlavyeRenk.renk(bak.parlama)))
+            }
+        }
+
+        // ── Tuşlar ─────────────────────────────────────────────────────────
+        let flasta: String? = flas.flatMap { an.timeIntervalSince($0.an) * 1000 < Double(SKKlavyeDuzeni.parlamaSuresiMs) ? $0.kod : nil }
+        for t in SKKlavyeDuzeni.tuslar {
+            let p = ilerleme(gecikmeMs: gecikmeler[t.kod] ?? 0, sureMs: SKKlavyeMalzemesi.kapakGecisMs)
+            let basik = flasta == t.kod
+            let dy = basik ? SKKlavyeMalzemesi.basisCokmesi : 0
+            let kapakRenk = basik ? fl.kapak : bak.kapak
+            let kenarRenk = basik ? SKKlavyeRenk.renk(fl.kapakKenar) : SKKlavyeRenk.karistir(bak.kapakKenar, uy.kapakKenar, p)
+            let canakRenk = basik ? SKKlavyeRenk.renk(fl.canak) : SKKlavyeRenk.karistir(bak.canak, uy.canak, p)
+            let harfRenk = basik ? SKKlavyeRenk.renk(fl.harf) : SKKlavyeRenk.karistir(bak.harf, uy.harf, p)
+
+            let kapak = Path(roundedRect: CGRect(x: t.x * s, y: (t.y + dy) * s, width: t.genislik * s, height: t.yukseklik * s),
+                             cornerRadius: 7 * s)
+            ctx.fill(kapak, with: .color(SKKlavyeRenk.renk(kapakRenk)))
+            ctx.stroke(kapak, with: .color(kenarRenk), lineWidth: 1.5 * s)
+            let canak = Path(roundedRect: CGRect(x: (t.x + 6) * s, y: (t.y + 5 + dy) * s,
+                                                 width: (t.genislik - 12) * s, height: (t.yukseklik - 14) * s),
+                             cornerRadius: 5 * s)
+            ctx.fill(canak, with: .color(canakRenk))
+            if !t.etiket.isEmpty {
+                let metin = ctx.resolve(Text(verbatim: Self.kapakYazisi[t.kod] ?? t.etiket)
+                    .font(SKKlavyeRenk.harfYazisi(15 * s))
+                    .tracking(0.02 * 15 * s)
+                    .foregroundStyle(harfRenk))
+                ctx.draw(metin, at: CGPoint(x: (t.x + t.genislik / 2) * s, y: (t.y + t.yukseklik / 2 + 1 + dy) * s))
+            }
+        }
+
+        // ── Çene yazısı ────────────────────────────────────────────────────
+        let cene = ctx.resolve(Text(verbatim: "SATOSHI'S KEYBOARD")
+            .font(SKKlavyeRenk.harfYazisi(12 * s, kalin: false))
+            .tracking(0.35 * 12 * s)
+            .foregroundStyle(SKKlavyeRenk.renk(bak.harf).opacity(0.35)))
+        ctx.draw(cene, at: CGPoint(x: Self.g / 2 * s, y: (SKKlavyeDuzeni.tuslarAlt + pad + 22) * s), anchor: .bottom)
+    }
+}
+
+// MARK: - Renk yardımcıları
+
+/// Malzeme tablosunun dizelerini renge çevirir ve iki renk arasında geçer.
+/// Hex'ler KANON tablodan gelir (`SKKlavyeMalzemesi`); burada literal yok.
+enum SKKlavyeRenk {
+    static func rgb(_ hex: String) -> SIMD3<Double> {
+        let n = UInt32(hex, radix: 16) ?? 0
+        return SIMD3(Double((n >> 16) & 0xFF), Double((n >> 8) & 0xFF), Double(n & 0xFF)) / 255
+    }
+
+    static func renk(_ hex: String) -> Color {
+        let v = rgb(hex)
+        return Color(.sRGB, red: v.x, green: v.y, blue: v.z)
+    }
+
+    /// CSS `transition … ease` renk geçişi (sRGB doğrusal karışım).
+    static func karistir(_ a: String, _ b: String, _ t: Double) -> Color {
+        if t <= 0 { return renk(a) }
+        if t >= 1 { return renk(b) }
+        let v = rgb(a) + (rgb(b) - rgb(a)) * t
+        return Color(.sRGB, red: v.x, green: v.y, blue: v.z)
+    }
+
+    /// CSS `ease` = cubic-bezier(0.25, 0.1, 0.25, 1).
+    static func ease(_ x: Double) -> Double {
+        if x <= 0 { return 0 }
+        if x >= 1 { return 1 }
+        // x(t) = 3(1-t)²t·0.25 + 3(1-t)t²·0.25 + t³ → t'yi Newton ile bul.
+        var t = x
+        for _ in 0..<6 {
+            let mt = 1 - t
+            let xt = 3 * mt * mt * t * 0.25 + 3 * mt * t * t * 0.25 + t * t * t
+            let dx = 3 * mt * mt * 0.25 + 6 * mt * t * (0.25 - 0.25) + 3 * t * t * (1 - 0.25)
+            if abs(dx) < 1e-6 { break }
+            t -= (xt - x) / dx
+            t = min(1, max(0, t))
+        }
+        let mt = 1 - t
+        return 3 * mt * mt * t * 0.1 + 3 * mt * t * t * 1 + t * t * t
+    }
+
+    /// Klavye harfi: mono, klavyeyle birlikte ölçeklenir (Dynamic Type ile
+    /// DEĞİL — harf kapağın içine sığmak zorunda; kapak çizimin parçası).
+    static func harfYazisi(_ punto: CGFloat, kalin: Bool = true) -> Font {
+        .system(size: punto, weight: kalin ? .bold : .regular, design: .monospaced)
+    }
+}

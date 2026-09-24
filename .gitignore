@@ -81,6 +81,11 @@ karne/*
 !karne/perf-taban-*/
 karne/perf-taban-*/*
 !karne/perf-taban-*/OLCUM.md
+# M1-C: uyanışın vuruş kareleri — `sk_anatomi_guard` A4 onlara bakar ve
+# `sk`deki nöbet de GÖRSÜN diye depoya girer (perf-taban emsali).
+!karne/skbeat/
+karne/skbeat/*
+!karne/skbeat/*.png
 scripts/.asc-auth.env
 
 # mutasyon koşusu artıkları — yedek kopyalar commit'e GİRMEZ (2026-09-10)

@@ -5341,5 +5341,129 @@
     ]
    }
   }
+ },
+ "malzeme": {
+  "tier": {
+   "standard": {
+    "caseTop": "2C2822",
+    "caseBottom": "1F1C18",
+    "caseEdge": "3A352D",
+    "cap": "3B362E",
+    "capEdge": "2A2620",
+    "dish": "433D34",
+    "legend": "6B6255",
+    "glow": "FFB000",
+    "glowBase": 0
+   },
+   "paragon": {
+    "caseTop": "2F2A24",
+    "caseBottom": "1C1915",
+    "caseEdge": "B3A07A",
+    "cap": "342F29",
+    "capEdge": "6F624A",
+    "dish": "3C362F",
+    "legend": "A08B62",
+    "glow": "FFB000",
+    "glowBase": 0.25
+   },
+   "ancient": {
+    "caseTop": "24262A",
+    "caseBottom": "121315",
+    "caseEdge": "5B5E63",
+    "cap": "26282C",
+    "capEdge": "45484D",
+    "dish": "2E3034",
+    "legend": "E8C27A",
+    "glow": "FFC766",
+    "glowBase": 0.42
+   },
+   "legendary": {
+    "caseTop": "2C2924",
+    "caseBottom": "17140F",
+    "caseEdge": "8C7446",
+    "cap": "2A2620",
+    "capEdge": "6E5A36",
+    "dish": "332D24",
+    "legend": "FFCF70",
+    "glow": "FFB000",
+    "glowBase": 0.34
+   },
+   "ancient-legendary": {
+    "caseTop": "161615",
+    "caseBottom": "0B0B0A",
+    "caseEdge": "6B5A38",
+    "cap": "1B1A18",
+    "capEdge": "4D4130",
+    "dish": "22201C",
+    "legend": "FFD98F",
+    "glow": "FFBE3D",
+    "glowBase": 0.58
+   },
+   "primal": {
+    "caseTop": "1C130E",
+    "caseBottom": "0E0907",
+    "caseEdge": "7A3A1C",
+    "cap": "20160F",
+    "capEdge": "5C2F18",
+    "dish": "281B12",
+    "legend": "FF9A4D",
+    "glow": "FF7A1F",
+    "glowBase": 0.36
+   },
+   "pal": {
+    "caseTop": "140C08",
+    "caseBottom": "070403",
+    "caseEdge": "FF5A1F",
+    "cap": "1A0F09",
+    "capEdge": "A8431A",
+    "dish": "231208",
+    "legend": "FFD27A",
+    "glow": "FF5A1F",
+    "glowBase": 0.72
+   }
+  },
+  "tierOrder": [
+   "standard",
+   "paragon",
+   "ancient",
+   "legendary",
+   "ancient-legendary",
+   "primal",
+   "pal"
+  ],
+  "legend": {
+   "caseTop": "1B1406",
+   "caseBottom": "0B0803",
+   "caseEdge": "FFD27A",
+   "cap": "15100A",
+   "capEdge": "FFB000",
+   "dish": "1F170B",
+   "legend": "FFF1C9",
+   "glow": "FFC233",
+   "glowBase": 0.85
+  },
+  "uyanik": {
+   "capEdge": "FFB000",
+   "dish": "2A2112",
+   "legend": "FFB000",
+   "paragonCaseEdge": "D9C08A",
+   "standardGlow": 0.5,
+   "paragonGlow": 0.4
+  },
+  "flas": {
+   "cap": "FFB000",
+   "capEdge": "FFD27A",
+   "dish": "FFC233",
+   "legend": "0A0806",
+   "layer": "FFD27A",
+   "layerOpacity": 0.9
+  },
+  "sureler": {
+   "capMs": 420,
+   "caseMs": 600,
+   "glowMs": 500,
+   "flashLayerMs": 900,
+   "pressPx": 3
+  }
  }
 }

@@ -30,6 +30,9 @@ COLOR = os.path.join(KAYNAK, "Extensions&Enums", "Color.swift")
 # tablonun içinde değil. (Palet dosyası bilerek `Color(hex:` ÇAĞIRMAZ —
 # çağırsaydı `rdl_token_guard`ın literal mandalı ~130 artardı.)
 TEMA = os.path.join(KAYNAK, "Extensions&Enums", "SKTema.swift")
+# M1-C3 (2026-09-24): klavye malzemesi aynı sınıftadır — prototipin kademe
+# paleti DİZE tablosu (`SKTema` emsali), prototiple `sk_cekirdek_guard`da eşli.
+MALZEME = os.path.join(KAYNAK, "SK", "Cekirdek", "SKKlavyeMalzemesi.swift")
 TABAN = os.path.join(os.path.dirname(os.path.abspath(__file__)), "kanon_hex_taban.txt")
 
 
@@ -62,6 +65,10 @@ def main() -> int:
             if hx.upper() in EVRENSEL:
                 continue
             hexler.setdefault(hx.upper(), "SKTema." + rol)
+    if os.path.isfile(MALZEME):
+        for rol, hx in re.findall(r'(\w+):\s*"([0-9A-Fa-f]{6})"',
+                                  open(MALZEME, encoding="utf-8").read()):
+            hexler.setdefault(hx.upper(), "SKKlavyeMalzemesi." + rol)
     if len(hexler) < 10:
         print("🔴 VAKUM: yalnız %d palet hex'i bulundu — ölçüm yok" % len(hexler)); return 1
     ham = []
@@ -70,7 +77,8 @@ def main() -> int:
             if not d.endswith(".swift"):
                 continue
             p = os.path.join(kok, d)
-            if os.path.abspath(p) in (os.path.abspath(COLOR), os.path.abspath(TEMA)):
+            if os.path.abspath(p) in (os.path.abspath(COLOR), os.path.abspath(TEMA),
+                                      os.path.abspath(MALZEME)):
                 continue
             for i, l in enumerate(yorumsuz(open(p, encoding="utf-8", errors="replace").read()).split("\n"), 1):
                 for hx, ad in hexler.items():

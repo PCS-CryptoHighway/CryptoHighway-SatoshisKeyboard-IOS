@@ -67,6 +67,10 @@ MUTASYONLAR = [
     ("M7 Primal bandı 1250 → 1249", C / "SKKlavyeMerdiveni.swift",
      'baslangic: 125, bitis: 250, seviye: 1_250)',
      'baslangic: 125, bitis: 250, seviye: 1_249)', 11),
+    # M1-C3: klavye malzemesi — uyanık çanağın rengi bir basamak kayarsa.
+    ("M8 uyanık çanak 2A2112 → 2A2113", C / "SKKlavyeMalzemesi.swift",
+     'canak: "2A2112", harf: "FFB000",',
+     'canak: "2A2113", harf: "FFB000",', 1),
 ]
 
 

@@ -68,8 +68,9 @@ def main() -> int:
             print("🔴 ÖN KOŞUL — nöbet mutasyondan ÖNCE zaten kırmızı; sınav anlamsız.")
             return 1
         for ad, yasa, hedef, eski, yeni in MUTASYONLAR:
-            # M4 yalnız A4 muafken anlamlı: kareler doğduysa tarih okunmaz.
-            if yasa == "A4" and KARE_DIZINI.is_dir() and any(KARE_DIZINI.glob("*.png")):
+            # M4 yalnız A4 muafken anlamlı: 13 kare tamsa tarih okunmaz.
+            # (M1-C3: kısmi kareler varken tarih HÂLÂ okunur — A4 KISMİ.)
+            if yasa == "A4" and KARE_DIZINI.is_dir() and len(list(KARE_DIZINI.glob("*.png"))) >= 13:
                 satirlar.append(f"ⓘ  {ad:44s} → UYGULANAMAZ: kareler var, A4 tarihe "
                                 "değil kareye bakıyor")
                 continue
@@ -101,6 +102,22 @@ def main() -> int:
                                 "yasa yüzünden değil")
             else:
                 satirlar.append(f"🔴 {ad:44s} → {yasa} KIRILMADI (nöbet kör)")
+        # M5 (M1-C3): bozuk kare "var" sayılmaz — adı vuruş olmayan, PNG
+        # olmayan bir dosya A4'ü kırmalı.
+        sayilan += 1
+        KARE_DIZINI.mkdir(parents=True, exist_ok=True)
+        sahte = KARE_DIZINI / "vurus-degil.png"
+        try:
+            sahte.write_bytes(b"not a png")
+            kod, çıktı = koş()
+        finally:
+            sahte.unlink(missing_ok=True)
+        ad5 = "M5 bozuk/yabancı kare dosyası"
+        if kod == 1 and "A4 KARE BOZUK" in çıktı:
+            geçen += 1
+            satirlar.append(f"🟢 {ad5:44s} → A4 kırıldı  (A4 KARE BOZUK)")
+        else:
+            satirlar.append(f"🔴 {ad5:44s} → A4 KIRILMADI (nöbet bozuk kareyi saydı)")
         for h, y in yedekler.items():
             shutil.copy2(y, h)
         kod, son = koş()

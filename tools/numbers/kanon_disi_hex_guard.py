@@ -60,6 +60,10 @@ KOK = Path(__file__).resolve().parents[2]
 KAYNAK = KOK / "CryptoHighway"
 COLOR = KAYNAK / "Extensions&Enums/Color.swift"
 KIMLIK = KAYNAK / "Extensions&Enums/KimlikRenkleri.swift"
+# M1-C3 (2026-09-24): klavye malzemesi — prototipin `tierPalette.ts` +
+# `keyboard.css` renkleri, `SKTema` emsalinde DİZE tablosu. Kanondur:
+# `sk_cekirdek_guard` onu prototiple alan alan eşler.
+MALZEME = KAYNAK / "SK/Cekirdek/SKKlavyeMalzemesi.swift"
 TABAN_DOSYASI = Path(__file__).resolve().parent / "kanon_disi_hex_taban.txt"
 
 KANON_TABANI = 20       # ÖLÇÜLDÜ: 36 kanon hex'i var
@@ -82,6 +86,9 @@ def kanon_oku() -> set[str]:
         for hx in re.findall(r'Color\(hex:\s*"#?([0-9A-Fa-f]{6})"\)', cs):
             k.add(hx.upper())
         for hx in re.findall(r'=\s*"#?([0-9A-Fa-f]{6})"', cs):
+            k.add(hx.upper())
+    if MALZEME.exists():
+        for hx in re.findall(r'\w+:\s*"([0-9A-Fa-f]{6})"', MALZEME.read_text(encoding="utf-8")):
             k.add(hx.upper())
     return k
 
