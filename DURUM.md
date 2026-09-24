@@ -505,7 +505,28 @@ kabuk yalnız `.skTerminal` dalında değişir. Mutasyon 14/14.
   token'lar, `TemaYonetici` başlığı) · (4) Classic'e bugünkü renkler
   sabitlenmeden eşik seçimi Classic'i de boyar (§0.3, M1-E).
 
-### DEVİR — sıradaki oturuma (bağlam %30 sınırında durdu)
+- **Push (38205b4e, push'lu):** ilk kancalı push 🔴 reddedildi (56 sn),
+  aynı commit'le ikinci push `✅ 347 NÖBET, KIRMIZI YOK` ile geçti; arada
+  elle koşu da yeşildi. İlk koşudaki kırmızının ADI yakalanmadı (çıktı
+  `tail -4`e kesildi) ⇒ kararsız bir nöbet var, **hangisi ÖLÇÜLEMEDİ**.
+  Sonraki oturum ilk push'ta çıktıyı tam saklasın.
+
+### DEVİR — h.53 sonrası (2026-09-24 gece, bağlam ~%31'de durdu)
+Sıra: **denetim D** (`DENETIM-DORT-TESLIMAT-2026-09-24.md` › "Düzeltme
+listeleri · D") → **C4**. D'nin kapı nöbeti kalemi (ikinci kapı hesabı ·
+`yayinda` değeri · probe `#if DEBUG`) U5/U6/U7 olarak ZATEN var (bu oturum
+U7'yi `-skEsik*`e genişletti). Kalan D kalemleri: dolar izni dosya → satır ·
+A4 md5 tekrarı kırmızı · `kok_gozlem` @Observable · tuş sönüşü 420 ms + geri
+kalkış 90 ms · istem rolü (M0 ölçüsü) · LIVE bayatlık zamanlayıcısı · uyanış
+ⓘ "prototype/browser/doğrudan Binance" dili · `aiHarfMs` @MainActor uyarısı
+(`SKUyanisSatirlari.swift:45`) · mimari notu tablosunun iki eski hatası ·
+A4 KISMİ + kanon genişlemesi açık istisnalar tablosuna · 5 Ekim notu.
+Araç notu: simülatör dokunuş izni yok ⇒ kareler `-skBeat`/`-skTus`/
+`-skEsik -skEsikAdim devam|renkler|yazi` ile; M0 kareleri scratchpad'deki
+puppeteer betiği (`M0/domtest/node_modules/puppeteer-core`, `#beats
+[data-beat=N]` tıkla, `.stage` ebeveynini kırp).
+
+### DEVİR — sıradaki oturuma (bağlam %30 sınırında durdu) · ESKİ
 Sıra (handoff): **2 · h.53 eşik** (M0 `ch-sk-m0.html` BEATS 0–2: Logo +
 "CHOOSE YOUR LOOK" [COLORS · TYPE satırları, CONTINUE, "Change it any time in
 Settings."] → Disclaimer "Live Data · Virtual $" + "I Understand" → GUEST "Set
