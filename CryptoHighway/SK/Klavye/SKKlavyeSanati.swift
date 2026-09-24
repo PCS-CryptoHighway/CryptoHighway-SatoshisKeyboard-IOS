@@ -18,7 +18,8 @@
 //
 //  ═══ UYANMA DALGASI (keyboard.css `.kb.awake`) ════════════════════════════
 //  Her tuşun kapak kenarı, çanağı ve harfi 420 ms'lik `ease` geçişiyle uyanık
-//  renge döner; geçişin GECİKMESİ basılan tuştan uzaklıktır
+//  renge döner (renkler KARAR h.54: her temada Focus görünümü —
+//  `SKKlavyeMalzemesi.uyanikKarar`); geçişin GECİKMESİ basılan tuştan uzaklıktır
 //  (`SKKlavyeDuzeni.dalgaGecikmeleriMs`, 55 ms/birim). Parlama katmanı 0 →
 //  0,5 (500 ms). Uyanma anı yoksa (ör. `-skBeat awake`) klavye doğrudan uyanık
 //  çizilir — prototipin `jumpToBeat`ında da geçiş yaşanmaz.
@@ -141,7 +142,7 @@ struct SKKlavyeSanati: View {
     private func ciz(_ ctx: inout GraphicsContext, boyut: CGSize, an: Date, gecikmeler: [String: Int]) {
         let s = boyut.width / Self.g
         let bak = SKKlavyeMalzemesi.gorunum(kademe)
-        let uy = SKKlavyeMalzemesi.uyanik
+        let uy = SKKlavyeMalzemesi.uyanikKarar   // KARAR h.54: her temada Focus görünümü
         let fl = SKKlavyeMalzemesi.flas
         let pad = SKKlavyeDuzeni.kenar
         let satir = Double(SKKlavyeDuzeni.satirlar.count)

@@ -113,6 +113,17 @@ public enum SKKlavyeMalzemesi {
                                               paragonKasaKenar: "D9C08A",
                                               standardParlama: 0.5, paragonParlama: 0.4)
 
+    /// 🔴 KARAR h.54 (Reader 2026-09-24: *"focus temasındaki gibi istiyorum
+    /// hepsini"*) — uyanık klavye HER TEMADA M0'nun Focus görünümüyle çizilir:
+    /// kapak kenarı ve harf koyu (#111111), çanak açık gri (#D4D4D4 — M0'da
+    /// `color-mix(vurgu %18, zemin)` Focus'ta), parlama amber 0,5. Değerler
+    /// M0 taslağından ÖLÇÜLDÜ (computed style, KeyG, `awake`).
+    /// ⚠ `uyanik` (üstte) PROTOTİPİN değeridir ve `sk_cekirdek_guard`
+    ///   eşliğinde kalır — port ölçüsü bozulmasın. Ekran BUNU okur.
+    public static let uyanikKarar = SKKlavyeUyanik(kapakKenar: "111111", canak: "D4D4D4", harf: "111111",
+                                                   paragonKasaKenar: "D9C08A",
+                                                   standardParlama: 0.5, paragonParlama: 0.4)
+
     public static let flas = SKKlavyeFlas(kapak: "FFB000", kapakKenar: "FFD27A", canak: "FFC233",
                                           harf: "0A0806", katman: "FFD27A", katmanOpaklik: 0.9)
 

@@ -298,6 +298,25 @@ waking/awake + dört kare (`karne/skbeat/`).
   (wake/heartbeat/click/tick) · strike-offer → strike-live (S1
   `sk-onboarding` sunucu yarısına bağlı) · kalan 9 kare.
 
+### READER KARARLARI (2026-09-24) — h.52 · h.53 · h.54 KAPANDI
+
+- **h.52 KARAR — uyanışı kim görür:** hesap başına karar (Server
+  `SkOnboarding`, `GET /sk/onboarding`); cihaz işareti yalnız bağlantı yokken
+  / bayrak kapalıyken yedek. **Uygulanmadı** (sıradaki alt adım): kural bugün
+  tek noktada (`SKUyanisKapisi.acik`), değişim orada olur; `yayinda = false`
+  olduğu için bugün kimse etkilenmiyor.
+- **h.53 KARAR — açılış sırası:** M0 sırası — Logo + tema/yazı seçici →
+  Disclaimer → Guest (17+ SET OUT) → uyanış. **Uygulanmadı** (ayrı alt adım,
+  eşik kodu bugün 0 satır değişti).
+- **h.54 KARAR — uyanık klavyenin ışığı:** Reader: *"focus temasındaki gibi
+  istiyorum hepsini"* ⇒ her temada M0'nun Focus görünümü. M0'dan ÖLÇÜLDÜ
+  (computed style, `KeyG`, awake): kapak kenarı + harf `#111111`, çanak
+  `#D4D4D4`, kapak/kasa değişmez, parlama amber 0,5. **UYGULANDI:**
+  `SKKlavyeMalzemesi.uyanikKarar` (ekran bunu okur); prototip değeri
+  `uyanik` eşlik için yerinde (`sk_cekirdek_guard` 4320 alan ≡). `waking` ve
+  `awake` kareleri yeniden çekildi; karşılaştırma `karne/m1c/h54-karsilastirma.png`
+  (yerel). Kanıt: 347 nöbet kırmızısız · Debug + Release BUILD SUCCEEDED.
+
 > **Hüküm numaraları düzeltildi (orkestra, 2026-09-24):** h.49–h.51 eski defterde doluydu; bu dalın üç hükmü **h.52** kapı kuralı · **h.53** eşik sırası · **h.54** uyanık ışık rengi.
 
 ### ORKESTRA DENETİMİ SONRASI (2026-09-24) — kapı nöbeti + iki açık hüküm
