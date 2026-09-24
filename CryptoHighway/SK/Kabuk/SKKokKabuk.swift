@@ -303,7 +303,8 @@ struct SKKokKabuk: View {
     ///     (`MainTabView` ikisini birlikte gönderir); coin değişimi grafiği
     ///     yeniden çeker, yani Pro'nun yenilemesi budur.
     ///   · Öteki dört dünya: o dünyanın sayacı artar (`skTekrarBasis`).
-    ///     Dinleyenler: üst çubuk ($ · gold · streak · zil zorla tazelenir)
+    ///     Dinleyenler: üst çubuk ($ zorla · zil · streak tazelenir; gold
+    ///     ZORLANMAZ — gerekçe `SKUstBarKoprusu`nda)
     ///     ve kaydırılabilir kök (bugün `Signal`: tepeye kayar + `refreshView`).
     ///     Kaydırması ve verisi olmayan kök (bekleyen dünya, LFA oyun
     ///     ekranı) için "tepe" zaten tepedir; o kökte yenilenen şey üst
@@ -324,9 +325,10 @@ struct SKKokKabuk: View {
         Self.tekrarBasisProbu(d, sayac: tekrarBasis[d, default: 0])
     }
 
-    /// DEBUG-ONLY ölçüm satırı: tekrar basışın simülatör kanıtı için. Çekmece
-    /// durumunu da basar — "tekrar basış çekmece açmadı" karede ve konsolda
-    /// aynı anda görülür. Release'te DERLENMEZ.
+    /// DEBUG-ONLY ölçüm satırı: tekrar basışın simülatör kanıtı için —
+    /// dünya, kademe ve o dünyanın sayacı. Çekmecenin açılmadığı konsolda
+    /// değil KAREDE görülür (bu satır çekmece durumunu basmaz). Birinci
+    /// kademede (popToRoot) basılmaz. Release'te DERLENMEZ.
     private static func tekrarBasisProbu(_ d: SKDunya, sayac: Int) {
         #if DEBUG
         print("[skTekrarBasis] dunya=\(d.rawValue) kademe=\(d.kendiTusu) sayac=\(sayac)")

@@ -32,13 +32,33 @@ Bu yüzden tarama `kodu_ayikla()`dan geçer ve sökücü kendi sınavını taş�
        2.0 (2001) denedikten sonra): *"alt navigatörün HİÇBİR tuşu çekmeceyi
        açmaz."* `SKKendiTusu` enum'unda `cekmece` vakası YOKTUR.
        *Eski (tarihçe):* Reader 2026-09-21 · h.49 — ötekilerde çekmece.
-  Y4 · TUŞ DAVRANIŞI — `SKKokKabuk.kendiTusu(_:)` gövdesinde `cekmeceAcik`
-       GEÇMEZ; `tepeYenile` dalı dünyanın `tekrarBasis` sayacını artırır ve
-       sayaç yığına `skTekrarBasis` ile iner. (Y3 tabloyu, Y4 davranışı okur:
-       enum doğru kalıp fonksiyon çekmeceyi yeniden açabilirdi.)
-  Y5 · ÇEKMECE ÜST ÇUBUKTAN AÇILIR (eksiltme yasak) — kök `skCekmeceAc`i
-       `cekmeceAcik = true` ile yayınlar ve `SKUstBar` bir düğmede onu çağırır.
-       Tuştan sökülen yol, çekmecenin kendisini söktürmez.
+  Y4 · TUŞ DAVRANIŞI — METİN ARAMAZ, YAPI KARŞILAŞTIRIR (denetim 2026-09-24:
+       ilk hâl 15 bozmanın 14'ünde yeşil kaldı; "gövdede `cekmece` geçmiyor"
+       demek, çekmeceyi başka adlı bir yardımcıyla açan kodu görmüyordu).
+       Y4a sekme bağlamasının tekrar-basış dalı BİREBİR `kendiTusu(yeni); return`
+           ve `kendiTusu(` kodda tek yerden çağrılır.
+       Y4b `kendiTusu(_:)` gövdesi (boşluk atılmış hâli) KİLİTLİ gövdeyle
+           birebir: birinci kademe popToRoot · Pro dalı iki Pro sayacı ·
+           tepeYenile dalı haptik + o dünyanın sayacı. Başka satır = KIRMIZI.
+       Y4c `SKDunya.kendiTusu` birebir `self == .pro ? .coinDongusu : .tepeYenile`.
+       Y4d Pro yönü ve sırası: `CryptoView`in döngü dinleyicisi
+           ["BTC","ETH","SOL"] ve `(idx + 1) % coins.count`; tepe dinleyicisi
+           `"top"` çapası.
+       Y4e sayaç doğru yığına: `SKDunyaSekmesi(dunya: d, tekrar: tekrarBasis[d, …])`
+           + `.environment(\\.skTekrarBasis, tekrar)`.
+  Y5 · ÇEKMECE YALNIZ ÜST ÇUBUKTAN AÇILIR (eksiltme yasak)
+       Y5a `SKKokKabuk`ta `cekmeceAcik` yalnız izinli beş yerde geçer (durum ·
+           açıcı yayını · `SKCekmece(acik:)` · kare probu · kök katmanı);
+           altıncı her geçiş (`= true`, `.toggle()`, yardımcı) KIRMIZI; beşinin
+           biri eksikse (ör. `SKCekmece` ağaçtan söküldü) KIRMIZI.
+       Y5b `skCekmeceAc` bütün Swift'te tam üç yerde: anahtar · kök yayını ·
+           `SKUstBar`ın tek okuyucusu. `SKUstBar`da `cekmeceAc` bir kez
+           okunur, bir kez ☰ düğmesinde çağrılır; düğme `.disabled` /
+           `.allowsHitTesting(false)` / `.hidden()` taşımaz.
+  Y6 · SAYAÇTAN DİNLEYİCİYE AKIŞ — `SKUstBarKoprusu` sayacı okur ve değişimde
+       cüzdan · zil · seri tazeler, köprü çubuğa takılı; `Signal` sayacı okur,
+       değişimde tepe çapasına kayar + `refreshView()`, çapa içerikte.
+       Bu dosyalarda `if false` / `false &&` YOK (ölü dal saklama).
 
 ═══ VAKUM ÇAPASI ════════════════════════════════════════════════════════════
 Sökücü main()'den ÖNCE elde yazılmış bir parçada iki yönden sınanır: yorumdaki
@@ -188,6 +208,185 @@ def pil_oku(kod: str) -> dict[str, list[tuple[str, str]]]:
     return bulunan
 
 
+# ── Y4 · Y5 · Y6 — davranış yasaları (yapısal) ─────────────────────────────
+SK_KABUK = KOK / "CryptoHighway" / "SK" / "Kabuk"
+DUNYA_SW = SK_KABUK / "SKDunya.swift"
+CRYPTO = KOK / "CryptoHighway" / "View" / "Main" / "Terminal" / "CryptoView.swift"
+SIGNAL = KOK / "CryptoHighway" / "View" / "Main" / "Signal" / "Signal.swift"
+SWIFT_KOK = KOK / "CryptoHighway"
+
+# Kilitli gövde — `kendiTusu(_:)`. Değişirse bu satır AYNI commit'te değişir.
+KENDI_TUSU_GOVDESI = (
+    "if!router.activePathFor(d.yigin).isEmpty{router.popToRoot()return}"
+    "switchd.kendiTusu{"
+    "case.coinDongusu:router.proScrollToTopCounter+=1router.proCoinCycleCounter+=1"
+    "case.tepeYenile:hapticFeedback()tekrarBasis[d,default:0]+=1}"
+    "Self.tekrarBasisProbu(d,sayac:tekrarBasis[d,default:0])"
+)
+# Y5a — `cekmeceAcik`in izinli beş yeri (boşluksuz).
+CEKMECE_IZINLI = (
+    "@StateprivatevarcekmeceAcik=false",
+    ".environment(\\.skCekmeceAc,{cekmeceAcik=true})",
+    "SKCekmece(acik:$cekmeceAcik)",
+    ".skKareProbu(cekmece:$cekmeceAcik)",
+    ".skKokKatmani(cekmeceAcik:$cekmeceAcik)",
+)
+# Y5b — `skCekmeceAc` adının izinli üç yeri (dosya, boşluksuz parça).
+ACICI_IZINLI = (
+    ("SKRaySatiri.swift", "varskCekmeceAc:()->Void{"),
+    ("SKKokKabuk.swift", ".environment(\\.skCekmeceAc,{cekmeceAcik=true})"),
+    ("SKUstBar.swift", "@Environment(\\.skCekmeceAc)privatevarcekmeceAc"),
+)
+OLU_DAL = ("iffalse", "false&&", "&&false")
+
+
+def bosluksuz(s: str) -> str:
+    return re.sub(r"\s+", "", s)
+
+
+def blok(metin: str, bas: str) -> str | None:
+    """`bas` ile başlayan ilk yerden sonraki `{`in dengeli İÇİ (boşluksuz metinde)."""
+    i = metin.find(bas)
+    if i < 0:
+        return None
+    j = metin.find("{", i + len(bas) - 1)
+    if j < 0:
+        return None
+    d = 0
+    for k in range(j, len(metin)):
+        if metin[k] == "{":
+            d += 1
+        elif metin[k] == "}":
+            d -= 1
+            if d == 0:
+                return metin[j + 1:k]
+    return None
+
+
+def oku(p: Path) -> str | None:
+    return bosluksuz(kodu_ayikla(p.read_text(encoding="utf-8"))) if p.exists() else None
+
+
+def davranis_yasalari() -> list[str]:
+    h: list[str] = []
+    kk, ub, dn, cr, sg = (oku(KOK_KABUK), oku(UST_BAR), oku(DUNYA_SW),
+                          oku(CRYPTO), oku(SIGNAL))
+    for ad, m in (("SKKokKabuk", kk), ("SKUstBar", ub), ("SKDunya", dn),
+                  ("CryptoView", cr), ("Signal", sg)):
+        if m is None:
+            h.append(f"Y4-Y6 · `{ad}.swift` YOK (vakum)")
+    if h:
+        return h
+
+    # ── Y4a · setter → kendiTusu, tek çağrı ─────────────────────────────
+    setter = blok(kk, "guardyeni!=dunyaelse{")
+    if setter != "kendiTusu(yeni);return":
+        h.append(f"Y4a · sekme bağlamasının tekrar-basış dalı `kendiTusu(yeni); return` "
+                 f"değil: `{setter}`")
+    kk_ham = kodu_ayikla(KOK_KABUK.read_text(encoding="utf-8"))
+    cagri = len(re.findall(r"(?<![\w.])kendiTusu\(", kk_ham)) \
+        - len(re.findall(r"\bfunc\s+kendiTusu\(", kk_ham))
+    if cagri != 1:
+        h.append(f"Y4a · `kendiTusu(` {cagri} yerden çağrılıyor — tek yer: sekme bağlaması")
+
+    # ── Y4b · kilitli gövde ─────────────────────────────────────────────
+    g = blok(kk, "privatefunckendiTusu(_d:SKDunya){")
+    if g is None:
+        h.append("Y4b · `SKKokKabuk.kendiTusu(_:)` kaynakta YOK (vakum)")
+    elif g != KENDI_TUSU_GOVDESI:
+        h.append("Y4b · `kendiTusu(_:)` gövdesi kilitli gövdeden farklı "
+                 "(tekrar basış çekmece açmaz · Pro iki sayaç · ötekiler sayaç):\n"
+                 f"        kilit: {KENDI_TUSU_GOVDESI}\n        kod  : {g}")
+
+    # ── Y4c · tablo birebir ─────────────────────────────────────────────
+    tb = blok(dn, "varkendiTusu:SKKendiTusu{")
+    if tb != "self==.pro?.coinDongusu:.tepeYenile":
+        h.append(f"Y4c · `SKDunya.kendiTusu` birebir `self == .pro ? .coinDongusu : "
+                 f".tepeYenile` değil: `{tb}`")
+
+    # ── Y4d · Pro yönü ve sırası ────────────────────────────────────────
+    dg = blok(cr, ".onChange(of:router.proCoinCycleCounter){")
+    if dg is None or 'letcoins=["BTC","ETH","SOL"]' not in dg \
+            or "letnext=coins[(idx+1)%coins.count]" not in dg or "selectedCoin=next" not in dg:
+        h.append("Y4d · Pro döngüsü BTC→ETH→SOL değil (sıra, yön ya da atama kayıp) — "
+                 "`CryptoView` `proCoinCycleCounter` dinleyicisi")
+    tp = blok(cr, ".onChange(of:router.proScrollToTopCounter){")
+    if tp is None or 'proxy.scrollTo("top",anchor:.top)' not in tp:
+        h.append("Y4d · Pro'nun tepe dinleyicisi `\"top\"` çapasına kaymıyor")
+
+    # ── Y4e · sayaç doğru yığına ────────────────────────────────────────
+    if "SKDunyaSekmesi(dunya:d,tekrar:tekrarBasis[d,default:0])" not in kk:
+        h.append("Y4e · sekme o dünyanın sayacını almıyor "
+                 "(`SKDunyaSekmesi(dunya: d, tekrar: tekrarBasis[d, default: 0])`)")
+    if "lettekrar:Int" not in kk or ".environment(\\.skTekrarBasis,tekrar)" not in kk:
+        h.append("Y4e · sayaç yığına inmiyor (`.environment(\\.skTekrarBasis, tekrar)`)")
+
+    # ── Y5a · cekmeceAcik yalnız izinli yerlerde ────────────────────────
+    kalan = kk
+    for parca in CEKMECE_IZINLI:
+        n = kalan.count(parca)
+        if n != 1:
+            h.append(f"Y5a · `{parca}` {n} kez (beklenen 1) — çekmece ağacı/açıcısı bozuldu")
+        kalan = kalan.replace(parca, "", 1)
+    fazla = len(re.findall(r"cekmeceAcik", kalan))
+    if fazla:
+        h.append(f"Y5a · `cekmeceAcik` izinli beş yerin DIŞINDA {fazla} kez geçiyor — "
+                 "çekmece yalnız üst çubuktan açılır (Reader 2026-09-23)")
+
+    # ── Y5b · skCekmeceAc yalnız üç yerde; ☰ düğmesi basılabilir ────────
+    sayim = 0
+    for f in SWIFT_KOK.rglob("*.swift"):
+        if "/.claude/" in str(f):
+            continue
+        m = f.read_text(encoding="utf-8", errors="ignore")
+        if "skCekmeceAc" not in m:
+            continue
+        b = bosluksuz(kodu_ayikla(m))
+        n = len(re.findall(r"skCekmeceAc(?!Key)", b))
+        izin = [pc for (ad, pc) in ACICI_IZINLI if ad == f.name]
+        tutan = sum(b.count(pc) for pc in izin)
+        if n != tutan:
+            h.append(f"Y5b · `skCekmeceAc` izinsiz yerde: {f.relative_to(KOK)} "
+                     f"({n} geçiş, {tutan} izinli)")
+        sayim += tutan
+    if sayim != 3:
+        h.append(f"Y5b · `skCekmeceAc` izinli üç yerin {sayim}'ünde — açıcı zinciri kırık")
+    ub_ham = kodu_ayikla(UST_BAR.read_text(encoding="utf-8"))
+    if len(re.findall(r"\bcekmeceAc\b", ub_ham)) != 2:
+        h.append("Y5b · `SKUstBar`da `cekmeceAc` bir okuma + bir çağrı değil")
+    dugme = re.search(r'Button\{hapticFeedback\(\)cekmeceAc\(\)\}label:\{Image\(systemName:"line\.3\.horizontal"\)', ub)
+    if not dugme:
+        h.append("Y5b · ☰ düğmesi `cekmeceAc()`ı çağırmıyor — çekmece üst çubuktan AÇILAMAZ")
+    else:
+        zincir = ub[dugme.end(): ub.find("Button{", dugme.end())]
+        for yasak in (".disabled(", ".allowsHitTesting(false)", ".hidden()"):
+            if yasak in zincir:
+                h.append(f"Y5b · ☰ düğmesi `{yasak}` taşıyor — çekmece üst çubuktan AÇILAMAZ")
+
+    # ── Y6 · sayaçtan dinleyiciye akış ──────────────────────────────────
+    if "@Environment(\\.skTekrarBasis)privatevartekrarBasis" not in ub \
+            or ".modifier(SKUstBarKoprusu())" not in ub:
+        h.append("Y6 · üst çubuk köprüsü sayacı okumuyor ya da çubuğa takılı değil")
+    uo = blok(ub, ".onChange(of:tekrarBasis){")
+    for c in ("userVM.getUserWallet(forceRefresh:true)", "userVM.getUnreadNotificationCount()",
+              "signalVM.fetchSignalProgress()"):
+        if uo is None or c not in uo:
+            h.append(f"Y6 · üst çubuk tekrar basışta `{c}` yapmıyor")
+    if "@Environment(\\.skTekrarBasis)privatevartekrarBasis" not in sg \
+            or ".id(Self.tepeCapasi)" not in sg or "ScrollViewReader{proxyin" not in sg:
+        h.append("Y6 · `Signal` sayacı okumuyor ya da tepe çapası/okuyucusu yok")
+    so = blok(sg, ".onChange(of:tekrarBasis){")
+    if so is None or "proxy.scrollTo(Self.tepeCapasi,anchor:.top)" not in so \
+            or "refreshView()" not in so:
+        h.append("Y6 · `Signal` tekrar basışta tepeye kaymıyor ya da `refreshView()` yapmıyor")
+
+    for ad, m in (("SKKokKabuk", kk), ("SKUstBar", ub), ("SKDunya", dn), ("Signal", sg)):
+        for o in OLU_DAL:
+            if o in m:
+                h.append(f"Y6 · `{ad}.swift` ölü dal taşıyor (`{o}`)")
+    return h
+
+
 def main() -> int:
     sinav = sokucu_sinavi()
     if sinav:
@@ -251,34 +450,7 @@ def main() -> int:
             hata.append(f"Y3 · `SKKendiTusu` vakaları {vakalar} — beklenen "
                         "yalnız [tepeYenile, coinDongusu]")
 
-    # ── Y4 · TUŞ DAVRANIŞI (SKKokKabuk) ──────────────────────────────────
-    # ── Y5 · ÇEKMECE ÜST ÇUBUKTAN ────────────────────────────────────────
-    if not KOK_KABUK.exists() or not UST_BAR.exists():
-        hata.append("Y4/Y5 · `SKKokKabuk.swift` ya da `SKUstBar.swift` YOK (vakum)")
-    else:
-        kk = kodu_ayikla(KOK_KABUK.read_text(encoding="utf-8"))
-        fk = re.search(r"private func kendiTusu\(_ d: SKDunya\)\s*\{(.*?)\n    \}", kk, re.S)
-        if not fk:
-            hata.append("Y4 · `SKKokKabuk.kendiTusu(_:)` kaynakta YOK (vakum)")
-        else:
-            fg = fk.group(1)
-            if "cekmece" in fg.lower():
-                hata.append("Y4 · `SKKokKabuk.kendiTusu` çekmeceye dokunuyor — "
-                            "tekrar basış çekmece AÇMAZ (Reader 2026-09-23)")
-            if not re.search(r"case \.tepeYenile:.*?tekrarBasis\[d, default: 0\] \+= 1", fg, re.S):
-                hata.append("Y4 · `tepeYenile` dalı dünyanın `tekrarBasis` sayacını artırmıyor")
-            if "popToRoot()" not in fg:
-                hata.append("Y4 · birinci kademe (itilmiş ekran → köke dönüş) kayıp")
-            if not re.search(r"case \.coinDongusu:.*?proScrollToTopCounter \+= 1.*?proCoinCycleCounter \+= 1", fg, re.S):
-                hata.append("Y4 · Pro'nun tepeye + coin döngüsü kayıp")
-        if not re.search(r"\.environment\(\\\.skTekrarBasis,\s*tekrar\)", kk):
-            hata.append("Y4 · sayaç yığına inmiyor (`.environment(\\.skTekrarBasis, tekrar)` YOK)")
-        if not re.search(r"\.environment\(\\\.skCekmeceAc,\s*\{\s*cekmeceAcik = true\s*\}\)", kk):
-            hata.append("Y5 · kök `skCekmeceAc`i yayınlamıyor — çekmece üst çubuktan AÇILAMAZ")
-        ub = kodu_ayikla(UST_BAR.read_text(encoding="utf-8"))
-        if "@Environment(\\.skCekmeceAc) private var cekmeceAc" not in ub \
-                or not re.search(r"Button\s*\{[^}]*?cekmeceAc\(\)", ub, re.S):
-            hata.append("Y5 · `SKUstBar` çekmece düğmesi YOK — çekmece üst çubuktan AÇILAMAZ")
+    hata.extend(davranis_yasalari())
 
     if hata:
         print("🔴 SK KABUK SÖZLEŞMESİ — kod plan §0.3 ile aynı şeyi söylemiyor:")
@@ -287,12 +459,13 @@ def main() -> int:
         return 1
 
     print(f"✅ SK KABUK SÖZLEŞMESİ: 9 ray · {toplam_cip} çip · "
-          f"{len(PILLER)} pil · kendi tuşu (tepeye+yenile · Pro coin) · "
-          f"çekmece üst çubuktan — hepsi plan §0.3 ile birebir")
+          f"{len(PILLER)} pil · kendi tuşu Y4 (yapı kilidi · Pro BTC→ETH→SOL) · "
+          f"çekmece yalnız ☰ Y5 · sayaç→dinleyici Y6 — hepsi plan §0.3 ile birebir")
     print("   ⓘ h.43 KAPANDI (2026-09-21, taslaktaki gibi): tablo ile `SKDunya.pil`")
     print("     BİRLİKTE değişir; tek başına değişirse nöbet kırmızı yanar.")
-    print("   ⚠ KAPSAM: bu nöbet LİSTE ölçer, DAVRANIŞ ölçmez. Bir çipin")
-    print("     gerçekten gittiği yer `SKYol` ve karne karesinin işidir.")
+    print("   ⚠ KAPSAM: bu nöbet LİSTE ve KAYNAK YAPISI ölçer (Y1–Y6), çalışan")
+    print("     uygulamayı ölçmez. Bir çipin gittiği yer `SKYol`un, tekrar basışın")
+    print("     ekrandaki sonucu karne karesinin işidir (`karne/tekrar-basis/`).")
     return 0
 
 

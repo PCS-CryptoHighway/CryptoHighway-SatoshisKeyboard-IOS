@@ -22,7 +22,10 @@ KABUK = KOK / "CryptoHighway" / "SK" / "Kabuk"
 KAYNAK = KABUK / "SKDunya.swift"
 KOK_KABUK = KABUK / "SKKokKabuk.swift"
 UST_BAR = KABUK / "SKUstBar.swift"
-DOSYALAR = (KAYNAK, KOK_KABUK, UST_BAR)
+CRYPTO = KOK / "CryptoHighway" / "View" / "Main" / "Terminal" / "CryptoView.swift"
+SIGNAL = KOK / "CryptoHighway" / "View" / "Main" / "Signal" / "Signal.swift"
+DOSYALAR = (KAYNAK, KOK_KABUK, UST_BAR, CRYPTO, SIGNAL)
+SETTER = "guard yeni != dunya else { kendiTusu(yeni); return }"
 NOBET = Path(__file__).with_name("sk_kabuk_sozlesme_guard.py")
 
 MUTASYONLAR = [
@@ -67,7 +70,87 @@ MUTASYONLAR = [
      "                hapticFeedback()\n                cekmeceAc()\n",
      "                hapticFeedback()\n", "bar"),
 ]
-HEDEF = {"dunya": KAYNAK, "kok": KOK_KABUK, "bar": UST_BAR}
+
+# ── DENETİM 2026-09-24 (orkestra, `DENETIM-DORT-TESLIMAT-2026-09-24.md` A):
+#    ilk nöbet bu 15 bozmanın 14'ünde YEŞİL kaldı. Adları denetçininki
+#    (B = bypass.py, X = denetci_mutasyon.py); hepsi kırmızı yakmalı.
+#    Çok parçalı bozma: `eski` yerine [(eski, yeni), …] listesi.
+MUTASYONLAR += [
+    ("B1 setter tekrar basışta çekmece açar", "Y4a",
+     SETTER, "guard yeni != dunya else { cekmeceAcik = true; return }", "kok"),
+    ("B2 setter kendiTusu ile BİRLİKTE çekmece açar", "Y4a",
+     SETTER, "guard yeni != dunya else { cekmeceAcik = true; kendiTusu(yeni); return }", "kok"),
+    ("B3 üst çubuk sayaç değişiminde çekmece açar", "Y5b",
+     [("    @Environment(\\.skTekrarBasis) private var tekrarBasis\n",
+       "    @Environment(\\.skTekrarBasis) private var tekrarBasis\n"
+       "    @Environment(\\.skCekmeceAc) private var cekmeceAcici\n"),
+      ("                userVM.getUnreadNotificationCount()\n",
+       "                userVM.getUnreadNotificationCount()\n                cekmeceAcici()\n")], "bar"),
+    ("B4 tekrar basış kendiTusu'na hiç gitmez", "Y4a",
+     SETTER, "guard yeni != dunya else { return }", "kok"),
+    ("X1 çekmeceyi FARKLI ADLI yardımcıyla açar", "Y4b",
+     [("            tekrarBasis[d, default: 0] += 1\n        }\n",
+       "            tekrarBasis[d, default: 0] += 1\n            menuyuGoster()\n        }\n"),
+      ("    /// DEBUG-ONLY ölçüm satırı",
+       "    private func menuyuGoster() { cekmeceAcik = true }\n\n    /// DEBUG-ONLY ölçüm satırı")], "kok"),
+    ("X2 setter kendiTusu'yu atlayıp çekmece açar", "Y4a",
+     SETTER, "guard yeni != dunya else { cekmeceAcik = true; return }", "kok"),
+    ("X3 ☰ çağrısı yoruma alındı", "Y5b",
+     "                hapticFeedback()\n                cekmeceAc()\n",
+     "                hapticFeedback()\n                // cekmeceAc()\n", "bar"),
+    ("X4 ☰ düğmesi .disabled(true)", "Y5b",
+     '            .accessibilityLabel(AppLocale.t("sk.bar.menu", value: "Menu"))\n',
+     '            .accessibilityLabel(AppLocale.t("sk.bar.menu", value: "Menu"))\n'
+     '            .disabled(true)\n', "bar"),
+    ("X5 SKCekmece ağaçtan söküldü", "Y5a",
+     "            SKCekmece(acik: $cekmeceAcik)\n", "", "kok"),
+    ("X6 Pro ternary ters", "Y4c",
+     "        self == .pro ? .coinDongusu : .tepeYenile",
+     "        self == .pro ? .tepeYenile : .coinDongusu"),
+    ("X7 Pro sayaçları tepeYenile dalına taşındı", "Y4b",
+     "        case .coinDongusu:\n            router.proScrollToTopCounter += 1\n"
+     "            router.proCoinCycleCounter += 1\n        case .tepeYenile:\n            hapticFeedback()\n",
+     "        case .coinDongusu:\n            break\n        case .tepeYenile:\n"
+     "            router.proScrollToTopCounter += 1\n            router.proCoinCycleCounter += 1\n"
+     "            hapticFeedback()\n", "kok"),
+    ("X8 Pro döngü sırası BTC→SOL→ETH", "Y4d",
+     'let coins = ["BTC", "ETH", "SOL"]', 'let coins = ["BTC", "SOL", "ETH"]', "cry"),
+    ("X9 üst çubuk yenileme dinleyicisi boşaltıldı", "Y6",
+     "                userVM.getUserWallet(forceRefresh: true)\n"
+     "                userVM.getUnreadNotificationCount()\n"
+     "                signalVM.fetchSignalProgress()\n", "", "bar"),
+    ("X10 sayaç artışı if false içinde", "Y4b",
+     "            tekrarBasis[d, default: 0] += 1\n        }\n",
+     "            if false { tekrarBasis[d, default: 0] += 1 }\n        }\n", "kok"),
+    ("X11 sekme sabit 0 sayaç alır", "Y4e",
+     "SKDunyaSekmesi(dunya: d, tekrar: tekrarBasis[d, default: 0])",
+     "SKDunyaSekmesi(dunya: d, tekrar: 0)", "kok"),
+    # ── bu turun ekleri: yön, toggle, akış ───────────────────────────────
+    ("E1 Pro döngüsü geri yöne (idx - 1)", "Y4d",
+     "let next = coins[(idx + 1) % coins.count]",
+     "let next = coins[(idx + coins.count - 1) % coins.count]", "cry"),
+    ("E2 tekrar basış çekmeceyi .toggle() ile açar", "Y4b",
+     "            tekrarBasis[d, default: 0] += 1\n        }\n",
+     "            tekrarBasis[d, default: 0] += 1\n            cekmeceAcik.toggle()\n        }\n", "kok"),
+    ("E3 ☰ düğmesi .allowsHitTesting(false)", "Y5b",
+     '            .accessibilityLabel(AppLocale.t("sk.bar.menu", value: "Menu"))\n',
+     '            .accessibilityLabel(AppLocale.t("sk.bar.menu", value: "Menu"))\n'
+     '            .allowsHitTesting(false)\n', "bar"),
+    ("E4 Signal tekrar basışta yenilemez", "Y6",
+     "                    refreshView()\n                    #if DEBUG\n",
+     "                    #if DEBUG\n", "sig"),
+    ("E5 Signal tekrar basışta tepeye kaymaz", "Y6",
+     "                        proxy.scrollTo(Self.tepeCapasi, anchor: .top)\n", "", "sig"),
+    ("E6 Signal sayacı okumaz", "Y6",
+     "    @Environment(\\.skTekrarBasis) private var tekrarBasis\n",
+     "    private var tekrarBasis = 0\n", "sig"),
+    ("E7 üst çubuk köprüsü çubuktan söküldü", "Y6",
+     "        .modifier(SKUstBarKoprusu())\n", "", "bar"),
+    ("E8 tekrar basış dünyanın değil hep Signal'in sayacını artırır", "Y4b",
+     "            tekrarBasis[d, default: 0] += 1\n        }\n",
+     "            tekrarBasis[.signal, default: 0] += 1\n        }\n", "kok"),
+]
+HEDEF = {"dunya": KAYNAK, "kok": KOK_KABUK, "bar": UST_BAR, "cry": CRYPTO, "sig": SIGNAL}
 
 
 def koş():
@@ -86,15 +169,26 @@ def main() -> int:
             print("🔴 ÖN KOŞUL — nöbet mutasyondan ÖNCE zaten kırmızı; sınav anlamsız.")
             return 1
         for m in MUTASYONLAR:
-            ad, yasa, eski, yeni = m[:4]
-            dosya = HEDEF[m[4]] if len(m) > 4 else KAYNAK
+            if isinstance(m[2], list):          # (ad, yasa, [(eski, yeni), …], hedef)
+                ad, yasa, eski, yeni = m[0], m[1], m[2], None
+                dosya = HEDEF[m[3]]
+            else:                               # (ad, yasa, eski, yeni[, hedef])
+                ad, yasa, eski, yeni = m[:4]
+                dosya = HEDEF[m[4]] if len(m) > 4 else KAYNAK
             yedek = yedekler[dosya]
             metin = yedek.read_text(encoding="utf-8")
-            if metin.count(eski) != 1:
-                satirlar.append(f"🔴 {ad:52s} → İDDİA TUTMADI "
-                                f"({metin.count(eski)} eşleşme)")
+            parcalar = eski if isinstance(eski, list) else [(eski, yeni)]
+            yeni_metin, tuttu = metin, True
+            for e, y in parcalar:
+                if yeni_metin.count(e) != 1:
+                    satirlar.append(f"🔴 {ad:52s} → İDDİA TUTMADI "
+                                    f"({yeni_metin.count(e)} eşleşme)")
+                    tuttu = False
+                    break
+                yeni_metin = yeni_metin.replace(e, y, 1)
+            if not tuttu:
                 continue
-            dosya.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
+            dosya.write_text(yeni_metin, encoding="utf-8")
             if dosya.read_text(encoding="utf-8") == metin:
                 satirlar.append(f"🔴 {ad:52s} → DOSYA DEĞİŞMEDİ (koşucu hatası)")
                 continue
