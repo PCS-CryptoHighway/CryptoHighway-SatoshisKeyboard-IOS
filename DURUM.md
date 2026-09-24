@@ -463,6 +463,19 @@ kabul edilmeden intro saati başlamaz. → **3 · denetim D** (`aiHarfMs`
 uyarısı hâlâ var: `SKUyanisSatirlari.swift:45`) → **4 · C4**. ⚠ 2026-10-05:
 A4 (4/13), `kare_uyumu`, `nobet_vakum_kapisi`.
 
+**Orkestra notu (2026-09-24 gece, `SIFIR-OYUNCU-ENVANTERI-2026-09-24.md`,
+plan §0.3) — bu dalla tutarlılık denetlendi:** (1) koruma kuralı gevşedi,
+yazma tek tek Reader onayıyla; bu dal yerel sunucuyla devam. (2) Tek
+seferlik kart KALIR: kapıda kart koşulu yok (doğru); "cevaplı/cevapsız" =
+`SKKabukKarti.yanitlandi` (kartın kendi anahtarı) ⇒ tutarlı; yeni oyuncu
+kartı görmez (`basla()` onu SK diye cevaplar). (3) Açılış kabuğu M1-E'ye
+kadar Classic: `KabukModu` varsayılanına dokunulmadı. (4) Classic 0 satır
+zorlaması kalktı (hata düzeltmesi + canlı dil serbest). **Sonraki adımlara:**
+h.34 paketi TEK bağlama olayına bağlanır (SK sheet ya da Classic Ayarlar,
+hangisi önce; yeniden girişte ikinci paket yok — sunucu yarısı Server
+turunda) · yeni SK kodu yalnız `direction` LONG/SHORT konuşur, `side`
+sözlüğü taşınmaz (strike vuruşu).
+
 ## 2026-09-23 · M1-B BİRLEŞİM + TESTFLIGHT KAPISI (dal `sk`) — KAPANDI; ilk 2.0 TestFlight (2001) YÜKLENDİ (adım 5)
 
 > Reader kararı 2026-09-23: `sk-duzelt` → `sk` birleşir. Aşağıdaki iki başlık (NÖBET HİJYENİ · KÖK) birleşimle aynı dosyaya girdi; ikisi de olduğu gibi, satır silinmedi.
