@@ -17,6 +17,7 @@
 # ── ÖLÇÜM (2026-09-09) ─────────────────────────────────────────────────────
 #   MainTabView     8   ← kök kabuk
 #   AppCoordinator  0
+#   SKUyanisRoot    0   ← M1-C (2026-09-24): uyanış kökü, listeye katıldı
 #
 #   Sekiz çağrı SINIFLANDIRILDI (ham sayı tek başına yanıltır):
 #     · 1 · `tabBarStaticHeight` hesaplanan özelliği (~satır 190). Gövde

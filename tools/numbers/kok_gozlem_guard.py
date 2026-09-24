@@ -109,7 +109,19 @@ KOKLER = (
     (KOK_STRUCT, KOK_VIEW, 300, True),
     ("SKKokKabuk", IOS_KOK / "CryptoHighway" / "SK" / "Kabuk" / "SKKokKabuk.swift", 60, False),
     ("SKKabukKapisi", IOS_KOK / "CryptoHighway" / "SK" / "Kabuk" / "SKKabukKapisi.swift", 10, False),
+    # Dördüncü kök (M1-C): uyanış. Ölçüm günü (2026-09-24) ~12 satır.
+    ("SKUyanisRoot", IOS_KOK / "CryptoHighway" / "SK" / "Uyanis" / "SKUyanisRoot.swift", 6, False),
 )
+
+# ── BAĞSIZ KÖKLER (M1-C, 2026-09-24) ──────────────────────────────────────
+# Uyanış kökü (not §5) gövdesinde HİÇ gözlem bağı taşımaz: akış nesnesi
+# coordinator'dan `let` gelir ve onu yalnız yapraklar gözler. Bu köklerde
+# "bağ yok" VAKUM değil KURALDIR — ama boş liste yine kanıt değildir: dilimin
+# doğru yere baktığını pozitif bir ÇAPA kanıtlar (kökün `let` bildirimi).
+# Çapa yoksa 🔴 ÖLÇEMEDİM; bağ belirirse 🔴 İNCE KÖK İHLALİ.
+BAGSIZ_KOKLER = {
+    "SKUyanisRoot": r"\blet\s+akis\s*:\s*SKUyanisAkisi\b",
+}
 
 # ── GERİ DÖNEMEZ: adı ve SEBEBİ birlikte yaşar ────────────────────────────
 # Sadece "property okumuyor" kuralına bırakılamaz: bir gün bu sınıflardan
@@ -299,6 +311,18 @@ def main() -> int:
 
         baglar = gozlem_baglari(kok)
         env = [b for b in baglar if b[0] == "@EnvironmentObject"]
+        if kok_ad in BAGSIZ_KOKLER:
+            if not re.search(BAGSIZ_KOKLER[kok_ad], kok):
+                print(f"🔴 ÖLÇEMEDİM (VAKUM): bağsız kök `{kok_ad}` çapasını taşımıyor "
+                      f"(`{BAGSIZ_KOKLER[kok_ad]}`) — dilim yanlış yere bakıyor olabilir; "
+                      "'bağ yok' hükmü çapasız verilemez.")
+                return 1
+            for sarmal, ad, tip in baglar:
+                ihlaller.append(
+                    f"İNCE KÖK İHLALİ [{kok_ad}]: `{sarmal} var {ad}: {tip}` — bu kök "
+                    "gövdesinde gözlem bağı TAŞIMAZ (M1-C not §5); gözlemi yaprağa taşı.")
+            olcum.append(f"{kok_ad}: bağsız kök · çapa var · bağ {len(baglar)}")
+            continue
         if not baglar or (classic and not env):
             print(f"🔴 ÖLÇEMEDİM (VAKUM): `{kok_ad}` kökünde TEK BİR "
                   f"{'`@EnvironmentObject`' if classic else 'gözlem bağı'} bile bulunamadı. "

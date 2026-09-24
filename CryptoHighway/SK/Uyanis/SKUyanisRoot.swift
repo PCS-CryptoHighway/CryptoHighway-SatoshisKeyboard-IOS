@@ -1,0 +1,265 @@
+//
+//  SKUyanisRoot.swift
+//  CryptoHighway · Satoshi's Keyboard uyanışı (M1-C1)
+//
+//  ═══ KÖK CÜMLE (DURUM.md › M1-C › MİMARİ NOTU) ════════════════════════════
+//  Uyanış bir ekran değil, `MainTabView`den ÖNCE kurulan ikinci bir köktür;
+//  biter bitmez kendini söker ve yerine SK kabuğunu Fun › Terminal'de
+//  bırakır. Classic'i açan kimse onu görmez.
+//
+//  ═══ KÖK DİSİPLİNİ (not §5) — DÖRDÜNCÜ KÖK ════════════════════════════════
+//  `SKUyanisRoot` gövdesi İNCE: `@EnvironmentObject` YOK, `@ObservedObject`
+//  YOK. Akış nesnesi coordinator'dan `let` gelir; onu yalnız yapraklar
+//  gözler (sahne, şerit, fiyat satırı, disclaimer katmanı). `PriceStore`
+//  (~1 yayın/sn) yalnız şerit ve fiyat satırında okunur.
+//  `overlayPreferenceValue` · `anchorPreference` · `normalize` kök gövdesinde
+//  YOK — `root_purity_guard` · `kok_gozlem_guard` · `kok_kabuk_normalize_guard`
+//  bu kökü de tutar.
+//
+//  ═══ CANLI / OFFLINE (not §7) ═════════════════════════════════════════════
+//  Fiyat `PriceStore.shared.tickers["BTC"]` (WS `market:price_update`).
+//  LIVE = soket bağlı + bu süreçte BTC tiki geldi · OFFLINE = adres yok ya da
+//  soket kopuk · CONNECTING = arada. SIM yok, replay yok. LIVE değilken fiyat
+//  yerine "—" yazar: fiyat yalnız canlıdır.
+//
+//  ═══ RENK KÖPRÜSÜ (M0 `build/css.js`) ═════════════════════════════════════
+//  prototip → rol: ink → `rdlZemin` · amber → `rdlVurgu` · amber-dim →
+//  `rdlSoluk` · data → `rdlVeri` · ember → `rdlZarar` · line → `rdlCizgi` ·
+//  panel → `rdlKart`. Uyanış da dokuz temayı okur; V teması prototipin kendisi.
+//
+
+import Combine
+import SwiftUI
+
+struct SKUyanisRoot: View {
+    let akis: SKUyanisAkisi
+
+    @State private var bilgiIstegi: SKBilgiIstegi?
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            SKUyanisSahnesi(akis: akis)
+                .environment(\.skBilgiAc, { bilgiIstegi = $0 })
+            SKBilgiSayfasi(istek: $bilgiIstegi)
+        }
+        .overlay { SKUyanisDisclaimerKatmani(akis: akis) }
+    }
+}
+
+// MARK: - Sahne (akışı gözleyen yaprak)
+
+private struct SKUyanisSahnesi: View {
+    @ObservedObject var akis: SKUyanisAkisi
+
+    var body: some View {
+        // Prototipte şerit `fixed` ve içerik `pt-14` (56 px) başlar; şerit
+        // ~24 px olduğu için aradaki boşluk ~32 px — ritim alfabesinin
+        // (`kap_dili_guard` K4) harfi. Şerit bu yüzden üstte, içerik altında.
+        VStack(spacing: 0) {
+            SKUyanisSeridi()
+            VStack(spacing: normalize(12)) {
+                if akis.vurus.sira >= SKVurus.awake.sira {
+                    SKUyanisFiyatSatiri()
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, normalize(16))
+            .padding(.top, normalize(32))
+            .animation(.easeOut(duration: 0.7), value: akis.vurus)
+        }
+        .background(Color.rdlZemin.ignoresSafeArea())
+    }
+}
+
+// MARK: - Besleme durumu
+
+/// Canlı fiyat beslemesinin üç hâli (M0 taslağının üçlüsü). Saf: girdiler
+/// dışarıdan verilir, yan etki yok.
+enum SKBeslemeDurumu: Equatable {
+    case canli
+    case cevrimdisi
+    case baglaniyor
+
+    static func hesapla(adresVar: Bool, soket: RealTimeService.State, btcGeldi: Bool) -> SKBeslemeDurumu {
+        guard adresVar else { return .cevrimdisi }
+        switch soket {
+        case .connected: return btcGeldi ? .canli : .baglaniyor
+        case .connecting: return .baglaniyor
+        case .disconnected, .closing, .failed: return .cevrimdisi
+        }
+    }
+}
+
+/// Beslemeyi gözleyen yaprakların ortak okuması.
+private struct SKBeslemeOkuyucu<Icerik: View>: View {
+    @ObservedObject private var fiyatlar = PriceStore.shared
+    @State private var soket: RealTimeService.State = RealTimeCenter.shared.service.statePublisher.value
+    let icerik: (SKBeslemeDurumu, TickerData?) -> Icerik
+
+    var body: some View {
+        let btc = fiyatlar.tickers["BTC"] ?? fiyatlar.tickers["BTCUSDT"]
+        let durum = SKBeslemeDurumu.hesapla(adresVar: APIConfig.adres != nil,
+                                            soket: soket, btcGeldi: btc != nil)
+        icerik(durum, btc)
+            .onReceive(RealTimeCenter.shared.service.statePublisher
+                .removeDuplicates()
+                .receive(on: DispatchQueue.main)) { soket = $0 }
+    }
+}
+
+// MARK: - Şerit ("● Live data · Virtual $")
+
+private struct SKUyanisSeridi: View {
+    var body: some View {
+        SKBeslemeOkuyucu { durum, _ in
+            HStack(spacing: normalize(8)) {
+                HStack(spacing: normalize(6)) {
+                    Circle()
+                        .fill(durum == .cevrimdisi ? Color.rdlSoluk : Color.rdlVeri)
+                        .opacity(durum == .baglaniyor ? 0.3 : (durum == .cevrimdisi ? 0.6 : 1))
+                        .frame(width: normalize(6), height: normalize(6))
+                    Text(SKUyanisMetin.t(durum.seritAnahtari))
+                }
+                Text(verbatim: "·")
+                Text(SKUyanisMetin.t("uyanis.serit.sanal"))
+                SKBilgiDugmesi(kimlik: "landing.prototype")
+                    .frame(height: RDLOlcu.bilgiCapi)   // 44'lük dokunma alanı taşar, satır ince kalır
+            }
+            .rdlYazi(.etiket)
+            .skTekSatir()
+            .foregroundStyle(Color.rdlSoluk)
+            .padding(.horizontal, normalize(12))
+            .padding(.vertical, normalize(6))
+            .frame(maxWidth: .infinity)
+            .background(Color.rdlZemin.opacity(0.85))
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(Color.rdlCizgi).frame(height: 1)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+// MARK: - Fiyat satırı (awake'ten itibaren)
+
+private struct SKUyanisFiyatSatiri: View {
+    var body: some View {
+        SKBeslemeOkuyucu { durum, btc in
+            HStack(spacing: normalize(12)) {
+                Text(SKUyanisMetin.t("uyanis.fiyat.parite"))
+                    .rdlYazi(.etiket)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlSoluk)
+                Spacer(minLength: 0)
+                Text(verbatim: durum == .canli ? SKUyanisFiyat.metin(btc?.price) : "—")
+                    .rdlYazi(.buyukDeger)
+                    .skTekSatir()
+                    .monospacedDigit()
+                    .foregroundStyle(btc?.direction == .down && durum == .canli ? Color.rdlZarar : Color.rdlVeri)
+                    .contentTransition(.numericText())
+                Spacer(minLength: 0)
+                HStack(spacing: normalize(8)) {
+                    SKUyanisRozeti(durum: durum)
+                    SKBilgiDugmesi(kimlik: "landing.price")
+                        .frame(height: RDLOlcu.bilgiCapi)   // 44'lük dokunma alanı taşar, satır ince kalır
+                }
+            }
+            .skTekSatir()
+            .padding(.horizontal, normalize(16))
+            .padding(.vertical, normalize(8))
+            .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: normalize(6)))
+            .overlay(RoundedRectangle(cornerRadius: normalize(6)).stroke(Color.rdlCizgi, lineWidth: 1))
+        }
+    }
+}
+
+private struct SKUyanisRozeti: View {
+    let durum: SKBeslemeDurumu
+
+    var body: some View {
+        switch durum {
+        case .canli:
+            HStack(spacing: normalize(6)) {
+                Circle().fill(Color.rdlVeri).frame(width: normalize(6), height: normalize(6))
+                Text(SKUyanisMetin.t("uyanis.rozet.canli"))
+            }
+            .rdlYazi(.rozet)
+            .skTekSatir()
+            .foregroundStyle(Color.rdlVeri)
+            .padding(.horizontal, normalize(6))
+            .frame(height: RDLOlcu.rozetYuksekligi)
+            .overlay(RoundedRectangle(cornerRadius: 2).stroke(Color.rdlVeri.opacity(0.6), lineWidth: 1))
+        case .cevrimdisi:
+            Text(SKUyanisMetin.t("uyanis.rozet.cevrimdisi"))
+                .rdlYazi(.rozet)
+                .skTekSatir()
+            .skTekSatir()
+                .foregroundStyle(Color.rdlSoluk)
+                .padding(.horizontal, normalize(6))
+                .frame(height: RDLOlcu.rozetYuksekligi)
+        case .baglaniyor:
+            Text(verbatim: "…")
+                .rdlYazi(.rozet)
+                .skTekSatir()
+            .skTekSatir()
+                .foregroundStyle(Color.rdlSoluk)
+                .padding(.horizontal, normalize(6))
+                .frame(height: RDLOlcu.rozetYuksekligi)
+        }
+    }
+}
+
+extension SKBeslemeDurumu {
+    fileprivate var seritAnahtari: String {
+        switch self {
+        case .canli: return "uyanis.serit.canli"
+        case .cevrimdisi: return "uyanis.serit.cevrimdisi"
+        case .baglaniyor: return "uyanis.serit.baglaniyor"
+        }
+    }
+}
+
+/// Prototipin `fmtPrice`i: `$` + binlik ayraç + iki ondalık (en_US, dilden
+/// bağımsız — fiyat bir sayıdır, cümle değil).
+enum SKUyanisFiyat {
+    private static let bicim: NumberFormatter = {
+        let f = NumberFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.numberStyle = .decimal
+        f.usesGroupingSeparator = true
+        f.groupingSeparator = ","
+        f.minimumFractionDigits = 2
+        f.maximumFractionDigits = 2
+        return f
+    }()
+
+    static func metin(_ fiyat: Double?) -> String {
+        guard let fiyat, let s = bicim.string(from: NSNumber(value: fiyat)) else { return "—" }
+        return "$" + s
+    }
+}
+
+// MARK: - Disclaimer katmanı
+
+/// Classic'in ve SK kökünün AYNI yolu: `.overlay { if }` (sheet/cover YOK —
+/// `disclaimer_kapanmaz_guard`). Kabul edilmeden intro saati BAŞLAMAZ.
+private struct SKUyanisDisclaimerKatmani: View {
+    @EnvironmentObject private var disclaimerVM: DisclaimerViewModel
+    let akis: SKUyanisAkisi
+
+    var body: some View {
+        ZStack {
+            if disclaimerVM.showFirstLaunchModal {
+                DisclaimerModal()
+                    .transition(.opacity)
+            }
+        }
+        .onAppear {
+            if !disclaimerVM.showFirstLaunchModal { akis.saatiBaslat() }
+        }
+        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, acik in
+            if !acik { akis.saatiBaslat() }
+        }
+    }
+}

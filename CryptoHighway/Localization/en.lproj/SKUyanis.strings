@@ -1,0 +1,8 @@
+/* UYANIŞ — Satoshi's Keyboard'un ilk dakikası (M1-C) */
+"uyanis.fiyat.parite" = "BTC / USDT";
+"uyanis.rozet.canli" = "LIVE";
+"uyanis.rozet.cevrimdisi" = "OFFLINE";
+"uyanis.serit.baglaniyor" = "Connecting";
+"uyanis.serit.canli" = "Live data";
+"uyanis.serit.cevrimdisi" = "Offline";
+"uyanis.serit.sanal" = "Virtual $";

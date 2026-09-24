@@ -47,6 +47,8 @@ TABAN_DOSYA = Path(__file__).resolve().parent / "kok_kabuk_normalize_taban.txt"
 KABUKLAR = {
     "MainTabView": KOK / "CryptoHighway/View/MainTabView.swift",
     "AppCoordinator": KOK / "CryptoHighway/Coordinators/AppCoordinator.swift",
+    # M1-C: uyanış kökü — `MainTabView`den ÖNCE kurulur, gövdesinde 0 çağrı.
+    "SKUyanisRoot": KOK / "CryptoHighway/SK/Uyanis/SKUyanisRoot.swift",
 }
 CAGRI = re.compile(r"\bnormalize(?:Width|Height)?\s*\(")
 

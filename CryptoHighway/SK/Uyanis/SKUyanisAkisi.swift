@@ -1,0 +1,123 @@
+//
+//  SKUyanisAkisi.swift
+//  CryptoHighway · Satoshi's Keyboard uyanışı (M1-C1)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Uyanışın vuruşunu yazan TEK yer. Çizelge (`SKVurus`, `SKUyanisZamanlari`)
+//  çekirdekte ve nöbetlidir (`sk_anatomi` A1–A3); bu nesne onu ZAMANA ve
+//  OYUNCUYA bağlar.
+//
+//  ═══ İKİ TÜR GEÇİŞ (not §4) ═══════════════════════════════════════════════
+//  · Zamanlayıcı geçişi prototipin `advanceIf(from, to)` anlamındadır:
+//    *"hâlâ o vuruştaysan ilerle"*. Oyuncu araya girdiyse (ör. intro'da tuşa
+//    bastı) geç kalan zamanlayıcı hiçbir şey yazmaz.
+//  · Oyuncu geçişi bir olay fonksiyonudur (`tusaBasildi`).
+//
+//  ═══ KÖK DİSİPLİNİ (not §5) ═══════════════════════════════════════════════
+//  Bu nesne kökte `let` durur; onu yalnız YAPRAKLAR gözler. Kök gövdesi
+//  vuruş değişince yeniden değerlendirilmez.
+//
+//  ═══ BU ADIMDA ════════════════════════════════════════════════════════════
+//  intro → prompt (T_PROMPT) · intro/prompt → waking (tuş) · waking → awake
+//  (WAKE_MS). awake → strike-offer AI satırıyla (C2) gelir; strike ve
+//  sonrası sonraki adımlarda.
+//
+
+import Foundation
+
+@MainActor
+final class SKUyanisAkisi: ObservableObject {
+
+    @Published private(set) var vurus: SKVurus
+    /// Klavyeyi uyandıran tuşun kodu (prototipin `origin`i) — uyanma dalgası
+    /// oradan yayılır.
+    @Published private(set) var koken: String?
+    /// intro saatinin başladığı an. `nil` = saat henüz başlamadı (disclaimer
+    /// kabul edilmeden intro başlamaz — not §1).
+    @Published private(set) var introBaslangic: Date?
+
+    private var bekleyenler: [Task<Void, Never>] = []
+    private let bitis: () -> Void
+
+    init(baslangic: SKVurus = .intro, bitis: @escaping () -> Void) {
+        self.vurus = baslangic
+        self.bitis = bitis
+    }
+
+    /// intro'yu geçmiş mi (prototipin `introComplete`i).
+    var introTamam: Bool { vurus.sira >= SKVurus.prompt.sira }
+    /// Klavye uyandı mı (prototipin `lit`i).
+    var uyandi: Bool { vurus.sira >= SKVurus.waking.sira }
+
+    // MARK: - Saat
+
+    /// Disclaimer kapalı: saat başlar. Bir kez; ikinci çağrı no-op.
+    /// Başlangıç vuruşunun zamanlayıcısı (varsa) burada kurulur — `-skBeat`
+    /// bir vuruşa atladığında prototipin `jumpToBeat`ı gibi o vuruşun kendi
+    /// zamanlayıcısı koşar.
+    func saatiBaslat() {
+        guard introBaslangic == nil else { return }
+        introBaslangic = Date()
+        vurusaGirildi(vurus)
+    }
+
+    // MARK: - Oyuncu olayları
+
+    /// Bir tuşa basıldı (ekran klavyesi ya da donanım klavyesi).
+    func tusaBasildi(_ kod: String) {
+        guard introBaslangic != nil else { return }
+        guard vurus == .intro || vurus == .prompt else { return }
+        koken = kod
+        gec(.waking)
+    }
+
+    /// "Open the terminal" — uyanışın tek çıkışı.
+    func terminaliAc() {
+        bekleyenler.forEach { $0.cancel() }
+        bekleyenler.removeAll()
+        SKUyanisKaydi.tamamla()
+        bitis()
+    }
+
+    // MARK: - Geçiş
+
+    private func gec(_ yeni: SKVurus) {
+        vurus = yeni
+        vurusaGirildi(yeni)
+    }
+
+    /// Her vuruşun giriş zamanlayıcısı (prototipte vuruşa bağlı `useEffect`ler).
+    private func vurusaGirildi(_ v: SKVurus) {
+        switch v {
+        case .intro:
+            let kalan = SKUyanisZamanlari.istemMs - gecenMs
+            sonra(ms: max(0, kalan)) { $0.ilerleEger(.intro, .prompt) }
+        case .waking:
+            sonra(ms: SKUyanisZamanlari.uyanmaMs) { $0.ilerleEger(.waking, .awake) }
+        default:
+            break
+        }
+    }
+
+    /// Prototipin `advanceIf`i: yalnız hâlâ `from`daysan `to`ya geç.
+    private func ilerleEger(_ from: SKVurus, _ to: SKVurus) {
+        guard vurus == from else { return }
+        gec(to)
+    }
+
+    /// intro saatinden bu yana geçen süre (ms); saat başlamadıysa 0.
+    var gecenMs: Int {
+        guard let b = introBaslangic else { return 0 }
+        return Int(Date().timeIntervalSince(b) * 1000)
+    }
+
+    private func sonra(ms: Int, _ is: @escaping @MainActor (SKUyanisAkisi) -> Void) {
+        let t = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(ms))
+            guard !Task.isCancelled, let self else { return }
+            `is`(self)
+        }
+        // Zamanlayıcı `self`i zayıf tutar: nesne giderse sessizce düşer.
+        bekleyenler.append(t)
+    }
+}

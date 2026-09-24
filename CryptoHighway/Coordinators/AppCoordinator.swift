@@ -79,7 +79,7 @@ final class AppCoordinator: Coordinator {
 
     func start() {
         #if DEBUG
-        if Self.kabukProbu {
+        if Self.kabukProbu || SKUyanisProbu.baslangic != nil {
             _ = LanguageManager.shared
             window?.makeKeyAndVisible()
             // Faz gözlemcisi KURULMAZ: kurulsaydı `.signedOut` gelir ve auth
@@ -573,40 +573,24 @@ final class AppCoordinator: Coordinator {
         //   `SKKabukKapisi` tek bir `if`tir; `MainTabView.swift` bu adımda
         //   TEK SATIR değişmedi ve *"Classic kabuk değişmemiş"* kabulü
         //   böylece bir ümit değil bir `git diff --stat` oldu.
-        //   Aşağıdaki 25 `environmentObject` zinciri AYNEN korunur: iki kabuk
-        //   da aynı ViewModel'leri, aynı sırayla alır.
-        let mainTabView = SKKabukKapisi()
-            .environmentObject(router)
-            .environmentObject(userVM)
-            .environmentObject(realTimeVM)
-            .environmentObject(storeItemsVM)
-            .environmentObject(friendsVM)
-            .environmentObject(marketVM)
-            .environmentObject(signalVM)
-            .environmentObject(positionsVM)
-            .environmentObject(favoritesVM)
-            .environmentObject(symbolSearchVM)
-            .environmentObject(authVM)
-            .environmentObject(caravanVM)
-            .environmentObject(caravanTopupsVM)
-            .environmentObject(leaderBoardVM)
-            .environmentObject(lfaVM)
-            .environmentObject(lfaStore)
-            .environmentObject(avatarVM)
-            .environmentObject(appInfoVM)
-            .environmentObject(itemsVM)
-            .environmentObject(gamesVM)
-            .environmentObject(notificationsVM)
-            .environmentObject(notificationsPreferencesVM)
-            .environmentObject(marketplaceVM)
-            .environmentObject(pnlStatsVM)
-            .environmentObject(tradeVM)
-            .environmentObject(disclaimerVM)
-            .environmentObject(tutorialCoordinator)
-            .environmentObject(IAPManager.shared)
-            .environment(\.locale, currentLocale)
-            .id(currentLangCode)
-        let hosting = UIHostingController(rootView: mainTabView)
+        //
+        // 🔴 UYANIŞ BURADA, KABUKTAN ÖNCE (M1-C · not §1). Kapı senkron bir
+        //   `UserDefaults` okumasıdır; açıksa ikinci kök `SKUyanisRoot`
+        //   kurulur, kapalıysa bugünkü yol AYNEN. Uyanış bitince bu fonksiyon
+        //   yeniden koşar (kapı artık kapalı) ve aynı cross-dissolve SK
+        //   kabuğunu Fun › Terminal'de açar. Sürüm duvarı ve çevrimdışı perde
+        //   guard'ları aşağıda olduğu için İKİ yolu da korur.
+        let hosting: UIViewController
+        if SKUyanisKapisi.acik {
+            let akis = SKUyanisAkisi(baslangic: SKUyanisProbu.baslangic ?? .intro) { [weak self] in
+                self?.startMainFlow()
+            }
+            hosting = UIHostingController(rootView: ortakOrtam(SKUyanisRoot(akis: akis), router: router,
+                                                               locale: currentLocale, dil: currentLangCode))
+        } else {
+            hosting = UIHostingController(rootView: ortakOrtam(SKKabukKapisi(), router: router,
+                                                               locale: currentLocale, dil: currentLangCode))
+        }
 
         // MainCoordinator'ı tamamen bypass ediyoruz
         // Çünkü SwiftUI NavigationStack kendi navigation'ını hallediyor
@@ -637,5 +621,45 @@ final class AppCoordinator: Coordinator {
             },
             completion: nil
         )
+    }
+
+    /// 🔴 İKİ KÖK, TEK ORTAM (M1-C · not §1). Aşağıdaki 28'lik
+    /// `environmentObject` zinciri M1-B2'den beri AYNEN korunur: kabuk ve
+    /// uyanış kökü aynı ViewModel'leri aynı sırayla alır. Zincir tek yerde
+    /// yaşadığı için "bir kökte eksik nesne = çalışma anı çöküşü" yapısal
+    /// olarak kapanır.
+    private func ortakOrtam<Kok: View>(_ kok: Kok, router: MainFlowRouter,
+                                       locale: Locale, dil: String) -> some View {
+        kok
+            .environmentObject(router)
+            .environmentObject(userVM)
+            .environmentObject(realTimeVM)
+            .environmentObject(storeItemsVM)
+            .environmentObject(friendsVM)
+            .environmentObject(marketVM)
+            .environmentObject(signalVM)
+            .environmentObject(positionsVM)
+            .environmentObject(favoritesVM)
+            .environmentObject(symbolSearchVM)
+            .environmentObject(authVM)
+            .environmentObject(caravanVM)
+            .environmentObject(caravanTopupsVM)
+            .environmentObject(leaderBoardVM)
+            .environmentObject(lfaVM)
+            .environmentObject(lfaStore)
+            .environmentObject(avatarVM)
+            .environmentObject(appInfoVM)
+            .environmentObject(itemsVM)
+            .environmentObject(gamesVM)
+            .environmentObject(notificationsVM)
+            .environmentObject(notificationsPreferencesVM)
+            .environmentObject(marketplaceVM)
+            .environmentObject(pnlStatsVM)
+            .environmentObject(tradeVM)
+            .environmentObject(disclaimerVM)
+            .environmentObject(tutorialCoordinator)
+            .environmentObject(IAPManager.shared)
+            .environment(\.locale, locale)
+            .id(dil)
     }
 }

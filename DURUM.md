@@ -168,6 +168,45 @@ kök nöbeti · C2 yazılan giriş + istem + AI satırı + `SKUyanis.strings` ·
 C3 `SKKlavyeSanati` (standart kademe + uyanma dalgası + flaş) + dokunuş →
 waking/awake + dört kare (`karne/skbeat/`).
 
+### C1 · KAPI + KAYIT + DÖRDÜNCÜ KÖK — BİTTİ (2026-09-24)
+
+- **Kod:** `SK/Uyanis/` — `SKUyanisKapisi` (kapı · `SKUyanisKaydi.tamamla()` ·
+  `-skBeat` probu) · `SKUyanisAkisi` (vuruşu yazan TEK yer; intro→prompt
+  `T_PROMPT`, tuş→waking, waking→awake `WAKE_MS`, `advanceIf` anlamı) ·
+  `SKUyanisRoot` (bağsız ince kök; yapraklar: sahne, şerit, fiyat satırı,
+  disclaimer katmanı, ⓘ sayfası) · `SKUyanisMetin` + `SKUyanis.strings`
+  (en+tr; şimdilik şerit/rozet/parite, C2 genişletir).
+  `AppCoordinator`: 28'lik zincir `ortakOrtam()`a taşındı, kapı
+  `startMainFlow()`da, bitiş `startMainFlow()`u yeniden koşar;
+  `-skBeat` `-kabukProbe` gibi YALITIM yolu (oturum kurmaz). `HesapKapsami`:
+  `sk_uyanis` (CİHAZ, bool).
+- **⚠ Kapı bayrakla KAPALI doğdu:** `SKUyanisKapisi.yayinda = false` —
+  "Open the terminal" yazılmadan kapı doğal yoldan açılsaydı yeni oyuncu
+  çıkışsız kalırdı (§0.1 m.5). Bugün uyanışı yalnız `-skBeat` (DEBUG) açar;
+  son vuruş gelince `true`. Kapının öteki koşulları yazılı ve koşuyor.
+- **Nöbetler (üç kök → dört kök):** `root_purity` · `kok_gozlem` ·
+  `kok_kabuk_normalize` listelerine `SKUyanisRoot`. `kok_gozlem`e **bağsız
+  kök** sınıfı: gözlem bağı YOK = kural (not §5), ama çapasız "bağ yok"
+  hükmü verilmez (`let akis: SKUyanisAkisi` çapası); bağ belirirse 🔴.
+  `kok_nobetleri_mutasyon` M6–M9 eklendi → **9/9 mutasyon kırmızı**, dosyalar
+  bayt bayt geri. Suite ilk koşuda 4 kırmızı verdi, dördü de haklıydı ve
+  düzeltildi: `"$` fiyat literali (beyaz listeye gerekçeyle), `"tamam"`
+  değer dizesi anahtar sanıldı (bool'a geçildi), üst boşluk 56 ritim
+  alfabesi dışı (32'ye, şerit artık içerikle aynı yığında), rol'lü dört
+  metinde `skTekSatir()` eksikti.
+- **KABUL:** `✅ 346 NÖBET, KIRMIZI YOK (keşfedilen 346 · bağımsız 346 ·
+  .kod 346 = koşan 346)` · Debug + Release (iOS Simulator) `** BUILD
+  SUCCEEDED **` · `git diff <merge-base> -- SK/Kabuk View` **0 satır**
+  (`MainTabView`, `SKKabukKapisi`, `KabukModu` dokunulmadı) · kare:
+  `-skBeat awake` ayrı simülatörde (`SK-m1c`, iPhone 18 Pro, iOS 27) — şerit
+  + fiyat satırı çiziliyor, durum **OFFLINE** ve bu DÜRÜST: probe oturum
+  kurmaz, WS `FirebaseAuthService` token'ı ister ⇒ soket açılmaz. **LIVE
+  karesi bu yoldan ÖLÇÜLEMEDİ** (oturumlu kare gerekir). M0'da aynı vuruş
+  (yerel sunucu, canlı Binance) LIVE çiziyor.
+- **Not:** `-skBeat` artık tek kullanımlık değil süreç başına bir kez açar
+  (`SKUyanisProbu.tuketildi`), yoksa bitişte kapı yeniden açılıp döngü
+  kurardı.
+
 ## 2026-09-23 · M1-B BİRLEŞİM + TESTFLIGHT KAPISI (dal `sk`) — KAPANDI; ilk 2.0 TestFlight (2001) YÜKLENDİ (adım 5)
 
 > Reader kararı 2026-09-23: `sk-duzelt` → `sk` birleşir. Aşağıdaki iki başlık (NÖBET HİJYENİ · KÖK) birleşimle aynı dosyaya girdi; ikisi de olduğu gibi, satır silinmedi.

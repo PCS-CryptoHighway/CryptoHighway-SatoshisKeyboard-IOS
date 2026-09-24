@@ -144,6 +144,11 @@ enum HesapKapsami {
         // hesap açan oyuncuya "Satoshi's Keyboard geldi" demek, ona zaten
         // bildiği bir şeyi ikinci kez söylemek olurdu.
         "sk_kabuk_karti",
+        // `sk_uyanis` — uyanış (M1-C) bu cihazda bitirildi mi. `sk_kabuk_karti`
+        // ile aynı sınıf ve aynı gerekçe: uyanış bu TELEFONA bir kez anlatılan
+        // bir hikâyedir; aynı telefonda ikinci hesap açan oyuncuya ilk dakikayı
+        // ikinci kez oynatmak ona bildiği bir şeyi yeniden söylemek olurdu.
+        "sk_uyanis",
         "sfxEnabled", "hapticEnabled", "ambienceEnabled",
         "lfaStreakRemindersEnabled", "dailyReturnRemindersEnabled",
         "rememberMe", "lastEmail",

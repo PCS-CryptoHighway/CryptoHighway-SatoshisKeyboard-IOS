@@ -15,6 +15,13 @@ BİREBİR geri yazar (try/finally) ve geri yazımı bayt bayt doğrular.
   M4  SKKabukKapisi dosyası geçici yok (ad bozuldu)         → ikisi de 🔴 VAKUM
   M5  `struct SKKabukKapisi: View {` adı bozuldu             → ikisi de 🔴 ÖLÇEMEDİM
 
+Dördüncü kök `SKUyanisRoot` (M1-C, 2026-09-24) — üç nöbetin de listesinde:
+  M6  SKUyanisRoot gövdesine `.overlayPreferenceValue(…)`  → root_purity 🔴
+  M7  SKUyanisRoot köküne `@EnvironmentObject … UserViewModel` → kok_gozlem 🔴
+      (bağsız kök: TEK bağ bile ince kök ihlalidir)
+  M8  SKUyanisRoot gövdesine `normalize(…)`                → kok_kabuk_normalize 🔴
+  M9  `let akis: SKUyanisAkisi` çapası bozuldu             → kok_gozlem 🔴 ÖLÇEMEDİM
+
 Her mutasyonda çıkış 1 VE çıktıda beklenen iz aranır: başka bir sebepten
 kırmızı yanmak "gördü" sayılmaz.
 
@@ -27,7 +34,9 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 SK_KOK = KOK / "CryptoHighway/SK/Kabuk/SKKokKabuk.swift"
 SK_KAPI = KOK / "CryptoHighway/SK/Kabuk/SKKabukKapisi.swift"
+SK_UYANIS = KOK / "CryptoHighway/SK/Uyanis/SKUyanisRoot.swift"
 SAFLIK = KOK / "tools/perf/root_purity_guard.py"
+NORMALIZE = KOK / "tools/perf/kok_kabuk_normalize_guard.py"
 GOZLEM = KOK / "tools/numbers/kok_gozlem_guard.py"
 
 # Çapalar: bugünkü dosyada TEK kez geçen satırlar.
@@ -35,6 +44,9 @@ CAPA_GOVDE = "        .skKareProbu(cekmece: $cekmeceAcik)\n"
 # (`router` bildirimi SKDunyaSekmesi'nde de geçer; kökün kendi `@State`i tektir.)
 CAPA_BAG = "    @State private var dunya: SKDunya = SKKokKabuk.acilisDunyasi\n"
 CAPA_STRUCT = "struct SKKabukKapisi: View {"
+CAPA_U_GOVDE = "        .overlay { SKUyanisDisclaimerKatmani(akis: akis) }\n"
+# (`let akis` yapraklarda da geçer; kökün kendi bildirimi struct satırıyla tektir.)
+CAPA_U_BAG = "struct SKUyanisRoot: View {\n    let akis: SKUyanisAkisi\n"
 
 
 def kos(nobet: Path) -> tuple[int, str]:
@@ -52,7 +64,8 @@ def degistir(hedef: Path, asil: str, capa: str, yeni: str) -> None:
 def main() -> int:
     asil_kok = SK_KOK.read_bytes()
     asil_kapi = SK_KAPI.read_bytes()
-    for n in (SAFLIK, GOZLEM):
+    asil_uyanis = SK_UYANIS.read_bytes()
+    for n in (SAFLIK, GOZLEM, NORMALIZE):
         kod, cikti = kos(n)
         if kod != 0:
             print(f"🔴 SINAV VAKUMU: {n.name} MUTASYONDAN ÖNCE zaten kırmızı.")
@@ -81,6 +94,23 @@ def main() -> int:
         degistir(SK_KAPI, asil_kapi.decode("utf-8"), CAPA_STRUCT,
                  "struct SKKabukKapisiBOZUK: View {")
 
+    u_metin = asil_uyanis.decode("utf-8")
+
+    def m6():
+        degistir(SK_UYANIS, u_metin, CAPA_U_GOVDE, CAPA_U_GOVDE +
+                 "        .overlayPreferenceValue(TabBarHiddenKey.self) { _ in EmptyView() }\n")
+
+    def m7():
+        degistir(SK_UYANIS, u_metin, CAPA_U_BAG, CAPA_U_BAG +
+                 "    @EnvironmentObject private var userVM: UserViewModel\n")
+
+    def m8():
+        degistir(SK_UYANIS, u_metin, CAPA_U_GOVDE, CAPA_U_GOVDE +
+                 "        .padding(normalize(4))\n")
+
+    def m9():
+        degistir(SK_UYANIS, u_metin, CAPA_U_BAG, "struct SKUyanisRoot: View {\n    let akisBOZUK: SKUyanisAkisi\n")
+
     # (ad, mutasyon, [(nöbet, çıktıda beklenen iz)])
     sinavlar = [
         ("M1 overlayPreferenceValue → SKKokKabuk", m1,
@@ -93,6 +123,14 @@ def main() -> int:
          [(SAFLIK, "VAKUM"), (GOZLEM, "VAKUM")]),
         ("M5 struct SKKabukKapisi adı bozuk", m5,
          [(SAFLIK, "ÖLÇEMEDİM"), (GOZLEM, "ÖLÇEMEDİM")]),
+        ("M6 overlayPreferenceValue → SKUyanisRoot", m6,
+         [(SAFLIK, "SKUyanisRoot.swift:")]),
+        ("M7 @EnvironmentObject UserViewModel → SKUyanisRoot", m7,
+         [(GOZLEM, "[SKUyanisRoot]")]),
+        ("M8 normalize( → SKUyanisRoot", m8,
+         [(NORMALIZE, "SKUyanisRoot")]),
+        ("M9 SKUyanisRoot çapası bozuk", m9,
+         [(GOZLEM, "ÖLÇEMEDİM")]),
     ]
 
     kor = 0
@@ -110,6 +148,7 @@ def main() -> int:
                 kapi_gecici.rename(SK_KAPI)
             SK_KOK.write_bytes(asil_kok)
             SK_KAPI.write_bytes(asil_kapi)
+            SK_UYANIS.write_bytes(asil_uyanis)
         for nobet, iz, kod, cikti in sonuc:
             ilk = next((s.strip() for s in cikti.splitlines()
                         if "🔴" in s or "✕" in s), "—")
@@ -120,7 +159,8 @@ def main() -> int:
                 print(f"  🔴 {ad} · {nobet.stem} KÖR: çıkış {kod}, iz `{iz}` "
                       f"{'var' if iz in cikti else 'YOK'}")
 
-    if SK_KOK.read_bytes() != asil_kok or SK_KAPI.read_bytes() != asil_kapi:
+    if (SK_KOK.read_bytes() != asil_kok or SK_KAPI.read_bytes() != asil_kapi
+            or SK_UYANIS.read_bytes() != asil_uyanis):
         print("🔴 GERİ YAZIM BOZUK: SK kök dosyaları asıl baytlarına dönmedi.")
         return 1
     if kor:

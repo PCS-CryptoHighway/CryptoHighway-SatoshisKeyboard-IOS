@@ -103,6 +103,9 @@ KOKLER = (
     ("MainTabView", SWIFT_KOK / "View" / "MainTabView.swift", 2000, True),
     ("SKKokKabuk", SWIFT_KOK / "SK" / "Kabuk" / "SKKokKabuk.swift", 2000, False),
     ("SKKabukKapisi", SWIFT_KOK / "SK" / "Kabuk" / "SKKabukKapisi.swift", 300, False),
+    # Dördüncü kök (M1-C): uyanış, `MainTabView`den ÖNCE kurulan ikinci kök.
+    # Ölçüm günü (2026-09-24) sökülmüş gövde ~0.3k karakter; eşik ~%50.
+    ("SKUyanisRoot", SWIFT_KOK / "SK" / "Uyanis" / "SKUyanisRoot.swift", 150, False),
 )
 KOK_YOLLARI = {yol for _, yol, _, _ in KOKLER}
 
