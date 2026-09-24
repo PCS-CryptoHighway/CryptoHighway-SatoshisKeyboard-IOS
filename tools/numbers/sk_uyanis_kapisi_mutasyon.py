@@ -2,9 +2,20 @@
 """
 MUTASYON SINAVI — sk_uyanis_kapisi_guard.py (M1-C, 2026-09-24)
 
-  M1  RootView'un `welcomeCarouselPending = true` yazımı silindi → U1 🔴
+  M1  prefetch hesap kaydını yüklemiyor                         → U1 🔴
   M2  İkinci bir yer `SKUyanisKapisi.acik` soruyor              → U2 🔴
   M3  `"sk_uyanis"` başka bir dosyada yazıldı                    → U3 🔴
+  M4  sunucu bilinmiyorken cihaz işareti yok sayılıyor           → U4 🔴
+  M5  "hesap bitti" kapıyı açıyor (h.52'nin kazancı gitti)       → U4 🔴
+  M6  sahne kapıyı kendi hesaplıyor (`SKUyanisKapisi.bitti`)     → U5 🔴
+  M7  hesap kaydı kapı kuralını kendisi soruyor                   → U5 🔴
+  M8  `startMainFlow` yeniden-giriş kilidi söküldü               → U6 🔴
+  M9  `yayinda = true`, çıkış bağlı değil                         → U6 🔴
+  M10 `yayinda` hesaplanan değer oldu                             → U6 🔴
+  M11 `-skBeat` okuması `#if DEBUG` dışına çıktı                 → U7 🔴
+  M12 tekrar izleyen Classic oyuncusu SK'ye düşüyor (h.46a)      → U8 🔴
+  M13 çıkış tablosu ters (yanıtlıya SK)                           → U4 🔴
+  M14 `basla()` seçimi koşulsuz SK yazıyor                         → U8 🔴
 
 Dosyalar geçici bozulur, nöbet koşar, bayt bayt geri yazılır.
 Koşum: python3 tools/numbers/sk_uyanis_kapisi_mutasyon.py
@@ -17,17 +28,52 @@ KOK = Path(__file__).resolve().parents[2]
 NOBET = Path(__file__).with_name("sk_uyanis_kapisi_guard.py")
 ROOT = KOK / "CryptoHighway/View/RootView.swift"
 SAHNE = KOK / "CryptoHighway/SK/Uyanis/SKUyanisRoot.swift"
+KURAL = KOK / "CryptoHighway/SK/Cekirdek/SKUyanisKapiKurali.swift"
+KAPI = KOK / "CryptoHighway/SK/Uyanis/SKUyanisKapisi.swift"
+KAYIT = KOK / "CryptoHighway/SK/Uyanis/SKUyanisHesapKaydi.swift"
+KOORD = KOK / "CryptoHighway/Coordinators/AppCoordinator.swift"
 
 MUTASYONLAR = [
-    ("M1 Onboarding yazımı silindi", "U1", ROOT,
-     'UserDefaults.standard.set(true, forKey: "welcomeCarouselPending")',
-     'UserDefaults.standard.set(false, forKey: "welcomeCarouselPending")'),
+    ("M1 prefetch kaydı yüklemiyor", "U1", KOORD,
+     "await SKUyanisHesapKaydi.yukle(sorguGerekli: SKUyanisKapisi.sorguGerekli)",
+     "_ = SKUyanisKapisi.sorguGerekli"),
     ("M2 ikinci kapı sorusu", "U2", SAHNE,
      "struct SKUyanisRoot: View {\n",
      "struct SKUyanisRoot: View {\n    let ikinci = SKUyanisKapisi.acik\n"),
     ("M3 anahtar ikinci dosyada", "U3", SAHNE,
      "struct SKUyanisRoot: View {\n",
      "struct SKUyanisRoot: View {\n    let k = \"sk_uyanis\"\n"),
+    ("M4 cihaz yedeği yok sayıldı", "U4", KURAL,
+     "case .bilinmiyor: return !cihazBitti", "case .bilinmiyor: return true"),
+    ("M5 hesap-bitti kapıyı açıyor", "U4", KURAL,
+     "case .bitti: return false", "case .bitti: return true"),
+    ("M6 sahne kapıyı kendi hesaplıyor", "U5", SAHNE,
+     "struct SKUyanisRoot: View {\n",
+     "struct SKUyanisRoot: View {\n    var kendiKapim: Bool { !SKUyanisKapisi.bitti }\n"),
+    ("M7 kayıt kapı kuralını soruyor", "U5", KAYIT,
+     "    static let tavanMs = 2_000\n",
+     "    static let tavanMs = 2_000\n    static var k: Bool { SKUyanisKapiKurali.acik(probe: false, yayinda: true, "
+     "hesap: .yok, cihazBitti: false) }\n"),
+    ("M8 yeniden-giriş kilidi söküldü", "U6", KOORD,
+     "        if let h = uyanisHost, window?.rootViewController === h || savedViewController === h {\n"
+     "            return\n        }\n",
+     ""),
+    ("M9 çıkışsız yayın", "U6", KAPI,
+     "    static let yayinda = false\n", "    static let yayinda = true\n"),
+    ("M10 yayinda hesaplanan", "U6", KAPI,
+     "    static let yayinda = false\n", "    static var yayinda: Bool { false }\n"),
+    ("M11 -skBeat DEBUG dışında", "U7", KAPI,
+     "        #if DEBUG\n        let a = ProcessInfo.processInfo.arguments\n        guard let ix = a.firstIndex(of: \"-skBeat\")",
+     "        #if !DEBUG\n        let a = ProcessInfo.processInfo.arguments\n        guard let ix = a.firstIndex(of: \"-skBeat\")"),
+    ("M12 Classic tekrar izleyen SK'ye", "U8", KAPI,
+     "        SKUyanisHesapKaydi.tamamlaYaz()\n",
+     "        SKUyanisHesapKaydi.tamamlaYaz()\n        SKKabukKarti.yanitla(.sk)\n"),
+    ("M13 çıkış tablosu ters", "U4", KURAL,
+     "basladigindaYanitliydi ? .secimiKoru : .skTerminal",
+     "basladigindaYanitliydi ? .skTerminal : .secimiKoru"),
+    ("M14 basla koşulsuz yazıyor", "U8", KAPI,
+     "if !yanitliydi && SKUyanisProbu.baslangic == nil {",
+     "if SKUyanisProbu.baslangic == nil {"),
 ]
 
 
@@ -37,7 +83,7 @@ def kos():
 
 
 def main() -> int:
-    asil = {p: p.read_bytes() for p in (ROOT, SAHNE)}
+    asil = {p: p.read_bytes() for p in (ROOT, SAHNE, KURAL, KAPI, KAYIT, KOORD)}
     if kos()[0] != 0:
         print("🔴 ÖN KOŞUL — nöbet mutasyondan ÖNCE kırmızı; sınav anlamsız.")
         return 1

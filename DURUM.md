@@ -354,19 +354,31 @@ waking/awake + dört kare (`karne/skbeat/`).
 senkron çıkar; değişen şey girdileri: hesabın sunucu kaydı ÖNCE, cihaz işareti
 yalnız sunucu bilinmiyorken.*
 
+> **REVİZYON (aynı gün, orkestra ← Reader):** §0.3 TASARIM İLKESİ ("App
+> Store'da 0 oyuncu ⇒ olması gerekene göre") ve **h.46a** geldi. İlk tablo
+> (7 satır: kabuk kartı + Classic'in `welcomeCarouselPending` işareti)
+> 1.3 oyuncusu için ayrı yol kuruyordu → söküldü. Aşağıdaki tablo günceldir.
+
 **1 · Kural saf bir tabloya iner** (`SK/Cekirdek/SKUyanisKapiKurali.swift`,
 Foundation'sız, nöbette `swiftc` ile koşan fikstür). Girdi: `probe · yayinda ·
-hesap · cihazBitti · kartYanitlandi · yeniOyuncu`. Sıra (ilk tutan kazanır):
+hesap · cihazBitti`. Sıra (ilk tutan kazanır):
 
-| # | koşul | kapı | neden |
-|---|---|---|---|
-| 1 | `-skBeat` (DEBUG, süreçte bir kez) | AÇIK | kare yolu |
-| 2 | `!yayinda` | KAPALI | çıkış yazılana kadar |
-| 3 | hesap = **bitti** | KAPALI | başka cihazda bitirdi — h.52'nin asıl kazancı |
-| 4 | cihaz `sk_uyanis` | KAPALI | bu telefonda anlatıldı; bitiş geri alınmaz |
-| 5 | kabuk kartı cevaplandı | KAPALI | oyuncu kabuğunu zaten seçti |
-| 6 | hesap = **başladı** (satır var, bitmedi) | AÇIK | SK kohortu; yeni cihazda da baştan |
-| 7 | hesap = **yok** / **bilinmiyor** | `yeniOyuncu` | cihaz yedeği = bugünkü kural |
+| # | koşul | kapı |
+|---|---|---|
+| 1 | `-skBeat` (DEBUG, süreçte bir kez) | AÇIK |
+| 2 | `!yayinda` | KAPALI |
+| 3 | hesap = **bitti** (herhangi bir cihazda) | KAPALI |
+| 4 | hesap = **yok** / **başladı** | AÇIK — bitirmemiş her hesap bir kez görür |
+| 5 | hesap = **bilinmiyor** | cihaz `sk_uyanis` yoksa AÇIK (yedek) |
+
+**1b · Çıkış (h.46a).** Seçim ezilmez: `SKUyanisKaydi.basla()` kök kurulurken
+"kabuk sorusu cevaplı mıydı"yı okur; cevapsızsa seçimi HEMEN SK yazar
+(yarıda kesilip bir yoldan kabuğa düşen yeni oyuncu varsayılan Classic'te
+açılmasın — denetçi uyarısı). Bitişte `cikis(basladigindaYanitliydi:)`:
+cevaplıydı → **seçim ve konum korunur** (Classic'teyse Classic) · cevapsızdı →
+SK › Fun › Terminal (+ karşılama turu söner). ⚠ Kabuk içinden "tekrar izle"
+girişi bugün YOK; yazıldığı gün kök değiştirmeden (cover) açılmalı ki
+"başladığı ekrana döner" gerçek olsun — kök değişimi router'ı sıfırlar.
 
 **2 · Önbellek (bootstrap'ta).** `SKUyanisHesapKaydi` — `@MainActor`, BELLEK
 içi, uid'ye bağlı; `UserDefaults`a yazmaz (yeni anahtar yok, `HesapKapsami`
@@ -377,8 +389,10 @@ yok · **404** (şemsiye `SK_BOOTSTRAP_ENABLED` ya da `SK_ONBOARDING_ENABLED` bu
 hesap için kapalı) · 401 · 409 `ACCOUNT_REQUIRED` · ağ yok · adres yok · tavan
 · çözümleme hatası → **bilinmiyor**. Soru anındaki uid önbelleğinkiyle
 aynı değilse → bilinmiyor (hesap değişimi eski cevabı taşımaz). Sorgu yalnız
-cevap kapıyı değiştirebilecekken atılır: `yayinda && !cihazBitti &&
-!kartYanitlandi` (bugün `yayinda=false` ⇒ ağ isteği 0).
+`yayinda` iken atılır (sunucu cevabı her zaman önceliklidir; bugün
+`yayinda=false` ⇒ ağ isteği 0). Düşüş dalları BİLEREK sessiz (`try?`;
+oyuncu eylem beklemiyor, sonuç yedek kuraldır) — `yutan_dusus_guard`
+`try?` biçimini saymaz, burada yazılı.
 
 **3 · Yazma (sunucu kaydı olmadan kapı hep "yok" görür).** Akış her vuruşa
 girişte `POST /sk/onboarding/beat` (ateşle-unut; sunucu monoton, geri beat
@@ -387,21 +401,67 @@ düşürmez), `tamamla()` → `POST /sk/onboarding/complete`. Yalnız önbellek
 verdi) — bayrak kapalıyken 404 üretilmez, probe (`-skBeat`, oturumsuz,
 prefetch'siz) hiç yazmaz ⇒ atlanmış vuruş sunucuda sahte ilerleme olmaz.
 
-**4 · Sınırlar (Reader'a, açık):** (a) **1.3 hesabı yeni kurulumda** hâlâ
-uyanışı görür: sunucuda satırı yok (= "yok") ve Classic Onboarding cihazda
-`welcomeCarouselPending` yazar. Sunucu "bu hesap SK kohortu mu / 2.0'dan
-önce mi açıldı" demiyor; istemci hesap yaşını tahmin ETMEZ. Öneri: Server
-`GET /sk/onboarding`e `eligible` (hesap 2.0 öncesiyse false) — Server
-oturumuna. (b) Çevrimdışı biten uyanış sunucuya sonradan yazılmaz (strike
-LIVE ister ⇒ pratikte oluşmaz); ölçülmedi.
+**4 · Sınırlar (açık):** (a) ~~1.3 hesabı yeni kurulumda~~ — tasarım ilkesiyle
+düştü: bitirmemiş her hesap bir kez görür, cevaplıysa kabuğuna döner.
+(b) **`complete` kaybolursa** (ağ, POST yeniden denenmez) sunucu "başladı"
+der ve aynı hesap uyanışı bir kez daha görür → bekleyen bitiş yeniden
+gönderilmeli; **`yayinda=true`dan önce kapanır**. (c) Cihaz işareti hesaba
+bağlı değil (bool): çevrimdışında aynı telefondaki ikinci hesap uyanışı
+görmez — sade kuralın bilinçli bedeli.
 
 **5 · Nöbet (`sk_uyanis_kapisi_guard`, denetim D'nin kapı kalemi de burada):**
-U4 kural fikstürü (7 satırın her biri + öncelik çakışmaları, `swiftc` ile
-koşar) · U5 ikinci kapı hesabı YOK (`SKUyanisKapiKurali.karar(`,
-`SKUyanisKapisi.bitti/yeniOyuncu`, `SKUyanisHesapKaydi.durum` yalnız kapı
-dosyasında) · U6 `yayinda` literal ve `true` ise çıkış (`terminaliAc` bir
-görünümden çağrılıyor) + `startMainFlow` yeniden-giriş kilidi şart · U7
-`-skBeat` yalnız `#if DEBUG` içinde.
+U1 sunucu köprüsü canlı (prefetch `yukle` · akış `vurusYaz` · `tamamlaYaz`) ·
+U4 kural fikstürü (adlı hikâyeler + 32 girdinin tamamı ikinci yazımla, h.46a
+çıkışı; `swiftc` ile koşar) · U5 ikinci kapı hesabı YOK · U6 `yayinda` düz
+literal, `true` ise çıkış bağlı + `startMainFlow` yeniden-giriş kilidi
+(`uyanisHost`) şart · U7 `-skBeat`/`-skTus` yalnız `#if DEBUG` · U8 h.46a:
+kabuk yalnız `.skTerminal` dalında değişir. Mutasyon 14/14.
+
+### h.52 + h.46a · KAPI HESAP BAŞINA, SEÇİM EZİLMEZ — BİTTİ (2026-09-24)
+
+- **Kod:** `SK/Cekirdek/SKUyanisKapiKurali.swift` (saf: kapı 5 satır · cevap
+  eşlemesi · h.46a çıkışı) · `SK/Uyanis/SKUyanisHesapKaydi.swift` (bellek
+  önbelleği uid'ye bağlı; `GET /sk/onboarding` tavan 2 sn; `POST /beat` ·
+  `/complete` ateşle-unut, yalnız sunucu cevap verdiyse) · `SKUyanisKapisi`
+  (`acik` kurala bağlandı; `yeniOyuncu`/kart girdisi söküldü; `basla()` +
+  `tamamla(basladigindaYanitliydi:)`) · `SKUyanisAkisi` (vuruş yazımı,
+  h.46a girdisi) · `AppCoordinator` (prefetch'e `yukle`, **yeniden-giriş
+  kilidi** `uyanisHost` — `yayinda=true` şartı kapandı) · `HesapKapsami`
+  (yalnız yorum: `sk_uyanis` artık yedek).
+- **Bugün kimse etkilenmiyor:** `yayinda=false` ⇒ kapı yalnız `-skBeat`le
+  açılır ve sunucuya istek atılmaz (kural + fikstür "yayinda=false → ağ 0").
+- **Nöbet:** `sk_uyanis_kapisi_guard` U1 (sunucu köprüsü) · U4 (22 iddia,
+  32 girdinin tamamı) · U5 · U6 · U7 · U8 (h.46a) → **mutasyon 14/14**,
+  dosyalar bayt bayt geri. `yutan_dusus` ilk koşuda 17→19 KIRMIZI verdi ve
+  haklıydı (iki yeni `catch`); dallar belgelenmiş `try?`ye döndü, mandal 17.
+- **KABUL:** `✅ 347 NÖBET, KIRMIZI YOK (keşfedilen 347 · bağımsız 347 ·
+  .kod 347 = koşan 347)` · Debug + Release (iOS Simulator) `** BUILD
+  SUCCEEDED **` (yeni dosyalarda uyarı 0) · `MainTabView` + `SK/Kabuk` **0
+  satır** · kare `karne/m1c/h52-intro.png` (`-skBeat intro`, SK-m1c): uyanış
+  aynen açılıyor, konsolda `hesap kaydı` satırı YOK (probe prefetch'siz ⇒ ağ
+  0). Arayüz değişmedi; M0 eşi `karne/m1c/m0-intro.png` (C2'den).
+- **ÖLÇÜLEMEDİ:** sunucuya giden gerçek `GET/POST /sk/onboarding` — oturumlu
+  koşu gerekir (probe oturumsuz; C1'deki sebep). Eşleme ve kural fikstürde,
+  ağ yolu değil.
+- **⚠ `yayinda=true`dan önce kapanacaklar:** (1) kaybolan `complete`in
+  yeniden gönderimi (not §4b) · (2) kabuk içinden "tekrar izle" girişi
+  yazılırsa cover olarak (not §1b).
+- **Reader/orkestra kararları işlendi:** §0.3 TASARIM İLKESİ (1.3'e ayrı yol
+  yok) · h.46a · h.34 düzeltmesi (10.000 $ bağlanınca, aktarım serbest) bu
+  adımı etkilemiyor — cüzdan vuruşunda (C4 sonrası) okunacak.
+
+### DEVİR — sıradaki oturuma (bağlam %30 sınırında durdu)
+Sıra (handoff): **2 · h.53 eşik** (M0 `ch-sk-m0.html` BEATS 0–2: Logo +
+"CHOOSE YOUR LOOK" [COLORS · TYPE satırları, CONTINUE, "Change it any time in
+Settings."] → Disclaimer "Live Data · Virtual $" + "I Understand" → GUEST "Set
+out" + doğum yılı 17+ + SET OUT + "I have an account"; seçicide bugün yalnız
+koyu temalar). Bugünkü CH eşiği: Splash → `RootView` (`Onboarding` →
+`AuthOptions`) → `GuestEntry`; disclaimer bugün kök overlay'i
+(`DisclaimerViewModel.checkFirstLaunch`, `SKKabukKapisi:95`). Eşik
+`yayinda`nın arkasında doğmalı (bugünkü eşik 0 satır). Ölç: disclaimer
+kabul edilmeden intro saati başlamaz. → **3 · denetim D** (`aiHarfMs`
+uyarısı hâlâ var: `SKUyanisSatirlari.swift:45`) → **4 · C4**. ⚠ 2026-10-05:
+A4 (4/13), `kare_uyumu`, `nobet_vakum_kapisi`.
 
 ## 2026-09-23 · M1-B BİRLEŞİM + TESTFLIGHT KAPISI (dal `sk`) — KAPANDI; ilk 2.0 TestFlight (2001) YÜKLENDİ (adım 5)
 

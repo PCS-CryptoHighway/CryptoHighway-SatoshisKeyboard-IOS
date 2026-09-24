@@ -67,9 +67,14 @@ final class SKUyanisAkisi {
 
     @ObservationIgnored private var bekleyenler: [Task<Void, Never>] = []
     @ObservationIgnored private let bitis: () -> Void
+    /// h.46a'nın girdisi: oyuncu kabuk sorusunu uyanış BAŞLAMADAN önce
+    /// cevaplamış mıydı (`SKUyanisKaydi.basla()`). Bitişte seçim buna göre
+    /// korunur ya da SK › Fun › Terminal'e inilir.
+    @ObservationIgnored private let basladigindaYanitliydi: Bool
 
-    init(baslangic: SKVurus = .intro, bitis: @escaping () -> Void) {
+    init(baslangic: SKVurus = .intro, basladigindaYanitliydi: Bool, bitis: @escaping () -> Void) {
         self.vurus = baslangic
+        self.basladigindaYanitliydi = basladigindaYanitliydi
         self.bitis = bitis
     }
 
@@ -108,7 +113,7 @@ final class SKUyanisAkisi {
     func terminaliAc() {
         bekleyenler.forEach { $0.cancel() }
         bekleyenler.removeAll()
-        SKUyanisKaydi.tamamla()
+        SKUyanisKaydi.tamamla(basladigindaYanitliydi: basladigindaYanitliydi)
         bitis()
     }
 
@@ -124,6 +129,7 @@ final class SKUyanisAkisi {
 
     /// Her vuruşun giriş zamanlayıcısı (prototipte vuruşa bağlı `useEffect`ler).
     private func vurusaGirildi(_ v: SKVurus) {
+        SKUyanisHesapKaydi.vurusYaz(v)
         switch v {
         case .intro:
             let kalan = SKUyanisZamanlari.istemMs - gecenMs

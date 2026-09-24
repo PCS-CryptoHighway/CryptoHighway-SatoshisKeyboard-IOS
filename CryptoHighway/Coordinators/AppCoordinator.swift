@@ -53,6 +53,10 @@ final class AppCoordinator: Coordinator {
     /// `isShowingNoInternet`den ayrı tutuluyor: o perde geçicidir ve
     /// `restorePreviousView()` onu kaldırır; bu perde kaldırılmaz.
     private var isShowingForceUpdate: Bool = false
+    /// Ekrandaki (ya da çevrimdışı perdenin arkasında bekleyen) uyanış kökü.
+    /// ZAYIF: auth akışı kökü değiştirirse kendiliğinden düşer ve kilit
+    /// açılır — ayrı bir sıfırlama yolu unutulamaz.
+    private weak var uyanisHost: UIViewController?
 
     init(window: UIWindow?) {
         self.window = window
@@ -387,6 +391,10 @@ final class AppCoordinator: Coordinator {
                 }
                 group.addTask { await self.caravanTopupsVM.load() }
                 group.addTask { await self.authVM.getAuthUser() }
+                // h.52 — uyanış kapısının hesap kaydı (tavan 2 sn; gerekmiyorsa ağa çıkmaz).
+                group.addTask { @MainActor in
+                    await SKUyanisHesapKaydi.yukle(sorguGerekli: SKUyanisKapisi.sorguGerekli)
+                }
 
                 if Self.isTradingFeaturesEnabled {
                     group.addTask {
@@ -558,6 +566,15 @@ final class AppCoordinator: Coordinator {
     }
 
     private func startMainFlow() {
+        // 🔴 YENİDEN-GİRİŞ KİLİDİ (M1-C, `yayinda=true`dan önce şart —
+        //   `sk_uyanis_kapisi_guard` U6). Uyanış sürerken faz yeniden
+        //   `.signedIn` olursa (token tazelemesi, Apple/Google bağlama)
+        //   prefetch → `checkAndNavigate` → buraya gelir; kapı hâlâ açık
+        //   olduğu için YENİ bir uyanış kökü kurulur ve oyuncunun dakikası
+        //   baştan başlardı. Uyanışı yalnız kendi bitişi söker.
+        if let h = uyanisHost, window?.rootViewController === h || savedViewController === h {
+            return
+        }
         isShowingAuthFlow = false
         // Real-time subscription'ları başlat (bir kere, app lifecycle boyunca)
         realTimeVM.startListening()
@@ -582,11 +599,17 @@ final class AppCoordinator: Coordinator {
         //   guard'ları aşağıda olduğu için İKİ yolu da korur.
         let hosting: UIViewController
         if SKUyanisKapisi.acik {
-            let akis = SKUyanisAkisi(baslangic: SKUyanisProbu.baslangic ?? .intro) { [weak self] in
+            // h.46a: cevapsız oyuncunun kabuk seçimi BAŞLARKEN SK yazılır
+            // (yarıda kesilirse Classic'te açılmasın); cevaplıysa korunur.
+            let yanitliydi = SKUyanisKaydi.basla()
+            let akis = SKUyanisAkisi(baslangic: SKUyanisProbu.baslangic ?? .intro,
+                                     basladigindaYanitliydi: yanitliydi) { [weak self] in
+                self?.uyanisHost = nil
                 self?.startMainFlow()
             }
             hosting = UIHostingController(rootView: ortakOrtam(SKUyanisRoot(akis: akis), router: router,
                                                                locale: currentLocale, dil: currentLangCode))
+            uyanisHost = hosting
         } else {
             hosting = UIHostingController(rootView: ortakOrtam(SKKabukKapisi(), router: router,
                                                                locale: currentLocale, dil: currentLangCode))

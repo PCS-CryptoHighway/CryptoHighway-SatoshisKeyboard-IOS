@@ -1,27 +1,27 @@
 //
 //  SKUyanisKapisi.swift
-//  CryptoHighway · Satoshi's Keyboard uyanışı (M1-C1)
+//  CryptoHighway · Satoshi's Keyboard uyanışı (M1-C1 · h.52 · h.46a)
 //
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
-//  Uyanışı KİM görür ve uyanış BİTİNCE ne yazılır. İki soru, tek dosya:
+//  Uyanışı KİM görür, uyanış BAŞLARKEN ve BİTİNCE ne yazılır. Tek dosya:
 //  kapıyı açan koşul ile kapıyı kapatan kayıt ayrı yerlerde yaşarsa bir gün
-//  ayrışırlar (`SKKabukKarti`nin "tek anahtar, üç hâl" gerekçesi).
+//  ayrışırlar (`SKKabukKarti`nin "tek anahtar, üç hâl" gerekçesi). Kuralların
+//  kendisi saf tabloda: `SKUyanisKapiKurali` (nöbet U4 koşturur). Tasarım:
+//  DURUM.md › "h.52 · KAPI ↔ SUNUCU TASARIM NOTU".
 //
-//  ═══ KAPI (DURUM.md › M1-C › MİMARİ NOTU §2) ══════════════════════════════
-//  `acik = yayinda && !bitti && !SKKabukKarti.yanitlandi && yeniOyuncu`
-//    · `yeniOyuncu` Classic'in KENDİ işaretidir (`RootView` Onboarding
-//      bitişinde `welcomeCarouselPending = true` yazar; mevcut kullanıcı o
-//      yoldan geçmez). Burada yalnız OKUNUR.
-//    · 1.3'ten gelen hesap → kapı kapalı → bugünkü tek seferlik kart.
-//    · ⚠ Sınır (Reader'a): yeni cihazda ESKİ hesabıyla giren de uyanışı
-//      görür — Classic karşılama turunun "cihaz-yeni" kuralının aynısı.
+//  ═══ KAPI (h.52 + tasarım ilkesi, Reader 2026-09-24) ══════════════════════
+//  Hesap başına: sunucunun `SkOnboarding` kaydı (önbellek `SKUyanisHesapKaydi`,
+//  prefetch'te dolar) karar verir; sunucu cevap vermezse cihaz işareti
+//  `sk_uyanis`. 1.3 hesabı / tek seferlik kart / Classic'in yeni-kullanıcı
+//  işareti için ayrı yol YOK (App Store'da 0 oyuncu): bitirmemiş her hesap
+//  uyanışı bir kez görür.
 //
-//  ⚠ AÇIK HÜKÜM (orkestra denetimi 2026-09-24, Reader'da): Server
-//    `@83345d36` HESAP başına `SkOnboarding` kaydı kurdu (`GET /sk/onboarding`);
-//    bu kapı CİHAZ işaretini okuyor. Denetçi önerisi: hesap başına karar,
-//    cihaz işareti yalnız OFFLINE/bayrak kapalıyken yedek. Karar gelene kadar
-//    kural YALNIZ `acik`ta yaşar — `sk_uyanis_kapisi_guard` U2/U3 bunu tutar,
-//    U1 cihaz kaynağının (`RootView` yazımı) canlı olduğunu.
+//  ═══ ÇIKIŞ (h.46a) ════════════════════════════════════════════════════════
+//  Seçim ezilmez. Kabuk sorusunu cevaplamış oyuncu (Classic'teyse Classic)
+//  seçtiği kabuğa döner; hiç cevaplamamış oyuncu SK'ye geçer, Fun › Terminal.
+//  Cevapsız oyuncunun seçimi uyanış BAŞLARKEN SK yazılır: uyanış yarıda
+//  kesilir ve oyuncu bir yoldan kabuğa düşerse varsayılan Classic'te
+//  açılmasın (denetçi uyarısı, 2026-09-24).
 //
 //  ═══ `yayinda` — BAYRAKLA KAPALI DOĞAR ════════════════════════════════════
 //  Plan §0.1 madde 5: *"kararsız kalan şey bayrakla kapalı doğar."* Uyanış
@@ -29,12 +29,11 @@
 //  yok, yani "Open the terminal" düğmesi de yok. Kapı doğal yoldan açılsaydı
 //  yeni oyuncu çıkışsız bir sahnede kalırdı. `yayinda` son vuruş ("Open the
 //  terminal") yazıldığı gün `true` olur; o güne kadar uyanışı yalnız
-//  `-skBeat` (DEBUG) açar. Kapının geri kalan koşulları BUGÜNDEN yazılı ve
-//  ölçülü — bayrak yalnız zamanı tutar, kuralı değil.
+//  `-skBeat` (DEBUG) açar ve sunucuya istek atılmaz.
 //
 //  ═══ KAYIT ════════════════════════════════════════════════════════════════
-//  `sk_uyanis` CİHAZ anahtarıdır (`HesapKapsami.cihazAnahtarlari`,
-//  `sk_kabuk_karti` komşusu). Yarıda kalan uyanış kayıt YAZMAZ: sonraki
+//  `sk_uyanis` CİHAZ anahtarıdır (`HesapKapsami.cihazAnahtarlari`); yalnız
+//  sunucu cevap vermezken okunur. Yarıda kalan uyanış bitiş YAZMAZ: sonraki
 //  açılış baştan başlar (prototip: *"a reload starts the minute again"*).
 //
 
@@ -48,39 +47,59 @@ enum SKUyanisKapisi {
     /// Son vuruş ("Open the terminal") yazılana kadar `false` (dosya başlığı).
     static let yayinda = false
 
-    /// Uyanış bu cihazda bitirildi mi.
+    /// Uyanış bu cihazda bitirildi mi — sunucu bilinmiyorken yedek.
     static var bitti: Bool {
         UserDefaults.standard.bool(forKey: anahtar)
     }
 
-    /// Classic'in yeni-kullanıcı işareti — YALNIZ OKUNUR.
-    static var yeniOyuncu: Bool {
-        let d = UserDefaults.standard
-        return d.bool(forKey: "welcomeCarouselPending") && !d.bool(forKey: "welcomeCarouselShown")
+    /// `startMainFlow()`in TEK sorusu. Senkron: kök kurulmadan cevaplanır;
+    /// sunucu cevabı prefetch'te önbelleğe alınmıştır.
+    static var acik: Bool {
+        SKUyanisKapiKurali.acik(
+            probe: SKUyanisProbu.baslangic != nil && !SKUyanisProbu.tuketildi,
+            yayinda: yayinda,
+            hesap: SKUyanisHesapKaydi.durum,
+            cihazBitti: bitti
+        )
     }
 
-    /// `startMainFlow()`in TEK sorusu. Senkron: kök kurulmadan cevaplanır.
-    static var acik: Bool {
-        if SKUyanisProbu.baslangic != nil && !SKUyanisProbu.tuketildi { return true }
-        return yayinda && !bitti && !SKKabukKarti.yanitlandi && yeniOyuncu
-    }
+    /// Prefetch'in sorusu: sunucuya sorulacak mı. Yayında değilken cevap
+    /// kapıyı değiştiremez ⇒ ağ isteği yok.
+    static var sorguGerekli: Bool { yayinda }
 }
 
-// MARK: - Çıkış
+// MARK: - Başlangıç ve çıkış
 
 @MainActor
 enum SKUyanisKaydi {
 
-    /// "Open the terminal" — uyanışın TEK çıkışı (not §3). Sıra önemlidir:
-    /// kayıt → kart cevabı (kabuk SK) → Fun › Terminal → karşılama turu
-    /// kapalı. Yeni oyuncuya Classic SORULMAZ (§0.3); kart hiç doğmaz.
-    static func tamamla() {
+    /// Uyanış kökü kurulurken (`AppCoordinator`). Dönen değer h.46a'nın
+    /// girdisidir: oyuncu kabuk sorusunu BAŞLAMADAN önce cevaplamış mıydı.
+    /// Cevapsızsa seçim şimdi SK yazılır (dosya başlığı › ÇIKIŞ). Probe
+    /// (`-skBeat`) yalıtımdır: kalıcı seçim yazmaz.
+    static func basla() -> Bool {
+        let yanitliydi = SKKabukKarti.yanitlandi
+        if !yanitliydi && SKUyanisProbu.baslangic == nil {
+            SKKabukKarti.yanitla(.sk)
+        }
+        return yanitliydi
+    }
+
+    /// "Open the terminal" — uyanışın TEK çıkışı (not §3). Sıra: bitiş
+    /// kaydı (cihaz + hesap) → h.46a çıkışı.
+    static func tamamla(basladigindaYanitliydi: Bool) {
         UserDefaults.standard.set(true, forKey: SKUyanisKapisi.anahtar)
-        SKKabukKarti.yanitla(.sk)
-        SKKabukDurumu.ortak.sec(.terminal, "fun")
-        // Plan Ek B iOS-A: karşılama turu SK kohortunda tetiklenmez. Tur
-        // kodda kalır (eksiltme yok); yalnız bu oyuncu için bekleyen iş söner.
-        UserDefaults.standard.set(false, forKey: "welcomeCarouselPending")
+        SKUyanisHesapKaydi.tamamlaYaz()
+        switch SKUyanisKapiKurali.cikis(basladigindaYanitliydi: basladigindaYanitliydi) {
+        case .skTerminal:
+            SKKabukKarti.yanitla(.sk)
+            SKKabukDurumu.ortak.sec(.terminal, "fun")
+            // Plan Ek B iOS-A: karşılama turu SK kohortunda tetiklenmez. Tur
+            // kodda kalır (eksiltme yok); yalnız bu oyuncu için bekleyen iş söner.
+            UserDefaults.standard.set(false, forKey: "welcomeCarouselPending")
+        case .secimiKoru:
+            break
+        }
         SKUyanisProbu.tuketildi = true
     }
 }
