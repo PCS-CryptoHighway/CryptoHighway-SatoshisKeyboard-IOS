@@ -106,6 +106,60 @@ ile çakışmaz. TR taslaktır, Reader onayına.
 satırı. Strike · leaderboard · cüzdan · arcade sonraki adımlar (sunucu yarısı
 paralel).
 
+### DEVİR — iskeleti yazacak oturuma (not oturumu burada durdu)
+
+**Neden durdu:** bağlam ~%29 (≈290K token; pencere boyutu ÖLÇÜLEMEDİ) ve
+kural "%30'u geçerse DURUM yaz, dur". Ayrıca talimat "not bitince High'a dön"
+diyordu; `set_session_effort` kendi oturumunu REDDEDİYOR ("a session must not
+silently re-price its own turns") — High'a dönmenin tek yolu yeni oturum.
+
+**Okumadan bilinecekler (ölçüldü, dosya:satır):**
+- **Renk nöbetleri — klavye malzemesi:** prototipin `tierPalette.ts`i 8 görünüm
+  × 9 renk + uyanık/flaş renkleri (`#ffb000 #ffd27a #ffc233 #2a2112 #0a0806`,
+  `styles/keyboard.css`). `Color(hex: "…")` ile yazılırsa `rdl_token_guard`
+  (LITERAL mandalı) ve `kanon_disi_hex_guard` (taban **15**, `hex:` satırı
+  tarar) KIRMIZI. Emsal `SKTema.swift`: hex'ler DİZE tablosunda, renk
+  `Color(hex: tablo.alan)` ile kurulur (DINAMIK sınıfı serbest) ve
+  `kanon_hex_guard` onu kanon sayar (`kanon_hex_guard.py:27-32`). Klavye
+  malzemesi aynı yolla ayrı token dosyasına + iki nöbetin kanon listesine +
+  `sk_cekirdek_guard` eşliğine (prototip ↔ Swift) girer, mutasyonla.
+- **Anahtar sınıflaması:** yeni her `UserDefaults` anahtarı
+  `Service/HesapKapsami.swift` listelerinden birinde olmalı, yoksa
+  `hesap_kapsam_guard` KIRMIZI. `sk_uyanis` → `cihazAnahtarlari`
+  (`sk_kabuk_karti` komşusu, satır ~146).
+- **Kök nöbetleri (üçü de liste):** `tools/perf/root_purity_guard.py`
+  `KOKLER` · `tools/numbers/kok_gozlem_guard.py` `KOKLER` (satır ~108) ·
+  `tools/perf/kok_kabuk_normalize_guard.py` `KABUKLAR` (+ taban dosyası
+  defteri). Dördüncü kök `SKUyanisRoot`; mevcut `kok_nobetleri_mutasyon.py`
+  ona genişletilir.
+- **Karşılama turu SK kökünde de var:** `SKKokKatmani.swift:128`
+  `WelcomeCarouselHost()` — `pending && !shown` ise uyanıştan hemen sonra
+  açılırdı; çıkış `welcomeCarouselPending = false` yazar (not §3).
+- **Disclaimer:** `DisclaimerModal` yalnız `@EnvironmentObject disclaimerVM`
+  ister (`View/Disclaimer/DisclaimerModal.swift:18`); SK katmanındaki
+  kullanım `SKKokKatmani.swift:369-370` (`.overlay { if … }`) emsaldir.
+  `fetchDisclaimer()` → `checkFirstLaunch()` açılışta modalı zaten kurar.
+- **Canlı fiyat:** `PriceStore.shared.tickers["BTC"]` (anahtar hem `BTC` hem
+  `BTCUSDT`); soket durumu `realTimeVM.isSocketConnected`; adres yoksa
+  `APIConfig.adres == nil` ⇒ OFFLINE.
+- **Zamanlar:** `TRANSFORM_MS = 900` (StrikeStage), `IDENTITY_MS = 8000`
+  (ConnectStage) `SKUyanisZamanlari`nda yok; üretici (`referans-uret.mjs
+  --bolum vuruslar`) yalnız `Landing.tsx`i okuyor.
+- **M0 şerit metni:** "● Live data · Virtual $" / "Offline · Virtual $" /
+  "Connecting · Virtual $" + ⓘ `landing.prototype`; çip "LIVE DATA ·
+  VIRTUAL $" / "OFFLINE · VIRTUAL $" / "CONNECTING · VIRTUAL $"; canlı veri
+  isteyen öğe LIVE değilken %40 opak + `aria-disabled` (`M0/m0/ch-sk-m0.html`).
+- **Strike sayıları** (`DEMO.firstStrike`: marj 1000, 15 s, ödül 50/25 gold)
+  ekonomi sayısıdır ⇒ sunucudan; h.34 açık.
+- **Kareler:** `karne/*` gitignore'lu (`.gitignore:80`); A4 `karne/skbeat/`e
+  bakar.
+
+**Önerilen alt adımlar (her biri commit + DURUM satırı + 346+ nöbet + Debug +
+Release):** C1 kapı + kayıt + coordinator + boş kök (şerit) + `-skBeat` + üç
+kök nöbeti · C2 yazılan giriş + istem + AI satırı + `SKUyanis.strings` ·
+C3 `SKKlavyeSanati` (standart kademe + uyanma dalgası + flaş) + dokunuş →
+waking/awake + dört kare (`karne/skbeat/`).
+
 ## 2026-09-23 · M1-B BİRLEŞİM + TESTFLIGHT KAPISI (dal `sk`) — KAPANDI; ilk 2.0 TestFlight (2001) YÜKLENDİ (adım 5)
 
 > Reader kararı 2026-09-23: `sk-duzelt` → `sk` birleşir. Aşağıdaki iki başlık (NÖBET HİJYENİ · KÖK) birleşimle aynı dosyaya girdi; ikisi de olduğu gibi, satır silinmedi.
