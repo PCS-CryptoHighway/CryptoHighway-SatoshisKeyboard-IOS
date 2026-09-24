@@ -298,6 +298,29 @@ waking/awake + dört kare (`karne/skbeat/`).
   (wake/heartbeat/click/tick) · strike-offer → strike-live (S1
   `sk-onboarding` sunucu yarısına bağlı) · kalan 9 kare.
 
+### ORKESTRA DENETİMİ SONRASI (2026-09-24) — kapı nöbeti + iki açık hüküm
+
+- **Yeni nöbet `sk_uyanis_kapisi_guard` (346 → 347, `NOBET_TABANI` 347; Debug + Release BUILD SUCCEEDED, `✅ 347 NÖBET, KIRMIZI YOK`):** U1 yeni-oyuncu kaynağı
+  canlı (`RootView` `welcomeCarouselPending = true` yazıyor; Classic
+  Onboarding değişip yazım düşerse uyanış SESSİZCE kimseye çıkmazdı) · U2
+  `SKUyanisKapisi.acik` tek yerden sorulur (`AppCoordinator`) · U3
+  `"sk_uyanis"` yalnız kapı dosyasında + `HesapKapsami`. Mutasyon 3/3.
+- **⏸ Reader · h.51 kapı kuralı:** kapı CİHAZ işaretini okuyor, Server
+  (`@83345d36`) HESAP başına `SkOnboarding` kurdu. Denetçi önerisi: hesap
+  başına karar, cihaz işareti yalnız OFFLINE/bayrak kapalıyken yedek.
+  **Öneri: denetçiye katılıyorum** — iki cihazda aynı hesap aynı hikâyeyi
+  görmesin. Kural bugün TEK noktada (`acik`), değişimi tek yerde olur.
+- **⏸ Reader · h.52 eşik sırası:** not §1 "Splash → AuthOptions/GuestEntry →
+  … → uyanış, disclaimer uyanış kökünde" diyor; §0.3 + Ek B (arşiv:263) + M0
+  (`ch-sk-m0.html`:2225) **Logo + tema/yazı seçici → Disclaimer → Guest**.
+  Bu dal eşik sırasını SABİTLEYEN kod yazmadı: eşik bugünkü CH akışı, 0
+  satır değişti; uyanış kökü yalnız kabul edilmemiş disclaimer'ı üstünde
+  taşıyor (saat onunla bekliyor). Seçici YOK. **Öneri: M0 sırası** (plan
+  KARAR'ı); eşik adımı ayrı alt adım olur.
+- **⚠ 5 Ekim iki nöbeti birden bitiriyor:** `sk_anatomi` A4 (bugün 4/13) ve
+  `kare_uyumu_guard` M1-B5 penceresi (`karne/probe` üç worktree'de de YOK;
+  kareler `-uiProbe` koşusuyla doğar). İkisi de 2026-10-05'ten sonra kırmızı.
+
 ## 2026-09-23 · M1-B BİRLEŞİM + TESTFLIGHT KAPISI (dal `sk`) — KAPANDI; ilk 2.0 TestFlight (2001) YÜKLENDİ (adım 5)
 
 > Reader kararı 2026-09-23: `sk-duzelt` → `sk` birleşir. Aşağıdaki iki başlık (NÖBET HİJYENİ · KÖK) birleşimle aynı dosyaya girdi; ikisi de olduğu gibi, satır silinmedi.

@@ -16,6 +16,13 @@
 //    · ⚠ Sınır (Reader'a): yeni cihazda ESKİ hesabıyla giren de uyanışı
 //      görür — Classic karşılama turunun "cihaz-yeni" kuralının aynısı.
 //
+//  ⚠ AÇIK HÜKÜM (orkestra denetimi 2026-09-24, Reader'da): Server
+//    `@83345d36` HESAP başına `SkOnboarding` kaydı kurdu (`GET /sk/onboarding`);
+//    bu kapı CİHAZ işaretini okuyor. Denetçi önerisi: hesap başına karar,
+//    cihaz işareti yalnız OFFLINE/bayrak kapalıyken yedek. Karar gelene kadar
+//    kural YALNIZ `acik`ta yaşar — `sk_uyanis_kapisi_guard` U2/U3 bunu tutar,
+//    U1 cihaz kaynağının (`RootView` yazımı) canlı olduğunu.
+//
 //  ═══ `yayinda` — BAYRAKLA KAPALI DOĞAR ════════════════════════════════════
 //  Plan §0.1 madde 5: *"kararsız kalan şey bayrakla kapalı doğar."* Uyanış
 //  bugün İSKELETTİR: strike, leaderboard, cüzdan ve arcade vuruşları henüz
