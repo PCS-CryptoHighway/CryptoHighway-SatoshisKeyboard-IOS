@@ -18,7 +18,11 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-KAYNAK = KOK / "CryptoHighway" / "SK" / "Kabuk" / "SKDunya.swift"
+KABUK = KOK / "CryptoHighway" / "SK" / "Kabuk"
+KAYNAK = KABUK / "SKDunya.swift"
+KOK_KABUK = KABUK / "SKKokKabuk.swift"
+UST_BAR = KABUK / "SKUstBar.swift"
+DOSYALAR = (KAYNAK, KOK_KABUK, UST_BAR)
 NOBET = Path(__file__).with_name("sk_kabuk_sozlesme_guard.py")
 
 MUTASYONLAR = [
@@ -33,16 +37,37 @@ MUTASYONLAR = [
     ("M3 pil etiketi değişti (DŌJŌ → DOJO)", "Y2",
      '.init(anahtar: "dojo", etiket: "DŌJŌ")',
      '.init(anahtar: "dojo", etiket: "DOJO")'),
-    ("M4 kendi tuşu her yerde çekmece oldu", "Y3",
-     "        self == .pro ? .coinDongusu : .cekmece",
-     "        .cekmece"),
+    ("M4 kendi tuşu ötekilerde yine çekmece", "Y3",
+     "        self == .pro ? .coinDongusu : .tepeYenile",
+     "        self == .pro ? .coinDongusu : .cekmece"),
     # 🔴 BEŞİNCİ MUTASYON SÖKÜCÜYÜ ÖLÇER, LİSTEYİ DEĞİL: gerçek çipi silip
     #    aynı satırı YORUM olarak geri koyar. Nöbet yorumu kod sayarsa yeşil
     #    kalır ve o gün sahte bir yeşil üretiyor demektir.
     ("M5 çip yoruma taşındı (SEFER)", "Y1",
      '        .init(ad: "SEFER",           hedef: .yol(.sefer)),\n',
      '        // .init(ad: "SEFER",           hedef: .yol(.sefer)),\n'),
+    # ── Reader KARARI 2026-09-23: tekrar basış ÇEKMECE AÇMAZ ──────────────
+    ("M6 enum'a `cekmece` vakası geri döndü", "Y3",
+     "    case tepeYenile\n    case coinDongusu\n",
+     "    case tepeYenile\n    case cekmece\n    case coinDongusu\n"),
+    ("M7 tekrar basış çekmece açar (sayaç yerine)", "Y4",
+     "            hapticFeedback()\n            tekrarBasis[d, default: 0] += 1\n",
+     "            hapticFeedback()\n            cekmeceAcik = true\n", "kok"),
+    ("M8 tekrar basış sayaçla BİRLİKTE çekmece açar", "Y4",
+     "            tekrarBasis[d, default: 0] += 1\n",
+     "            tekrarBasis[d, default: 0] += 1\n            cekmeceAcik = true\n", "kok"),
+    ("M9 sayaç yığına inmiyor", "Y4",
+     "        .environment(\\.skTekrarBasis, tekrar)\n", "", "kok"),
+    ("M10 Pro'nun coin döngüsü düştü", "Y4",
+     "            router.proCoinCycleCounter += 1\n        case .tepeYenile:",
+     "        case .tepeYenile:", "kok"),
+    ("M11 kök çekmece açıcıyı yayınlamıyor", "Y5",
+     "            .environment(\\.skCekmeceAc, { cekmeceAcik = true })\n", "", "kok"),
+    ("M12 üst çubuğun çekmece düğmesi söküldü", "Y5",
+     "                hapticFeedback()\n                cekmeceAc()\n",
+     "                hapticFeedback()\n", "bar"),
 ]
+HEDEF = {"dunya": KAYNAK, "kok": KOK_KABUK, "bar": UST_BAR}
 
 
 def koş():
@@ -51,22 +76,26 @@ def koş():
 
 
 def main() -> int:
-    yedek = KAYNAK.with_suffix(".swift.orijinal")
-    shutil.copy2(KAYNAK, yedek)
+    yedekler = {f: f.with_suffix(".swift.orijinal") for f in DOSYALAR}
+    for f, y in yedekler.items():
+        shutil.copy2(f, y)
     satirlar, geçen = [], 0
     try:
         kod, _ = koş()
         if kod != 0:
             print("🔴 ÖN KOŞUL — nöbet mutasyondan ÖNCE zaten kırmızı; sınav anlamsız.")
             return 1
-        for ad, yasa, eski, yeni in MUTASYONLAR:
+        for m in MUTASYONLAR:
+            ad, yasa, eski, yeni = m[:4]
+            dosya = HEDEF[m[4]] if len(m) > 4 else KAYNAK
+            yedek = yedekler[dosya]
             metin = yedek.read_text(encoding="utf-8")
             if metin.count(eski) != 1:
                 satirlar.append(f"🔴 {ad:52s} → İDDİA TUTMADI "
                                 f"({metin.count(eski)} eşleşme)")
                 continue
-            KAYNAK.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
-            if KAYNAK.read_text(encoding="utf-8") == metin:
+            dosya.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
+            if dosya.read_text(encoding="utf-8") == metin:
                 satirlar.append(f"🔴 {ad:52s} → DOSYA DEĞİŞMEDİ (koşucu hatası)")
                 continue
             kod, çıktı = koş()
@@ -76,14 +105,16 @@ def main() -> int:
                 satirlar.append(f"🟢 {ad:52s} → {yasa} kırıldı  {ilk.strip()[:44]}")
             else:
                 satirlar.append(f"🔴 {ad:52s} → {yasa} KIRILMADI (nöbet kör)")
-            shutil.copy2(yedek, KAYNAK)
-        shutil.copy2(yedek, KAYNAK)
+            shutil.copy2(yedek, dosya)
+        for f, y in yedekler.items():
+            shutil.copy2(y, f)
         kod, son = koş()
         satirlar.append(f"ⓘ  kapanış ölçümü{' ' * 36}→ "
                         f"{'🟢' if kod == 0 else '🔴'} {son.splitlines()[0] if son else ''}")
     finally:
-        shutil.copy2(yedek, KAYNAK)
-        yedek.unlink(missing_ok=True)
+        for f, y in yedekler.items():
+            shutil.copy2(y, f)
+            y.unlink(missing_ok=True)
 
     print("═══ MUTASYON KARNESİ — sk_kabuk_sozlesme_guard ═══\n")
     print("\n".join(satirlar))

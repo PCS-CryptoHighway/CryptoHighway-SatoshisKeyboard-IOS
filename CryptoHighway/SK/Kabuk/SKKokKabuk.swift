@@ -48,6 +48,10 @@ struct SKKokKabuk: View {
     /// TEK bir `@State`, açılış bir `Environment` kapanışı, sayfanın kendisi
     /// `ZStack`in kardeşi. Sebep `SKBilgiSayfasi`nin başlığında yazılı.
     @State private var bilgiIstegi: SKBilgiIstegi?
+    /// Her dünyanın tekrar basış sayacı (Reader KARARI 2026-09-23). Yalnız
+    /// oyuncunun BİLEREK yaptığı dokunuşla artar — build 214'ün yüksek
+    /// frekans dersine girmez.
+    @State private var tekrarBasis: [SKDunya: Int] = [:]
 
     /// ⚠ GÖRÜNÜM `body`DEN ÖNCE KURULUR. İlk denemede çağrı `onAppear`daydı
     ///   ve çubuk AÇIK GRİ kaldı: `UITabBar.appearance()` bir PROXY'dir,
@@ -59,7 +63,7 @@ struct SKKokKabuk: View {
         ZStack {
             TabView(selection: secim) {
                 ForEach(SKDunya.allCases) { d in
-                    SKDunyaSekmesi(dunya: d)
+                    SKDunyaSekmesi(dunya: d, tekrar: tekrarBasis[d, default: 0])
                         .tabItem {
                             Label(d.etiket(mod: durum.mod),
                                   systemImage: d.ikon(mod: durum.mod))
@@ -285,16 +289,25 @@ struct SKKokKabuk: View {
         )
     }
 
-    /// Bulunduğun dünyanın tuşu (plan §0.3 + Reader 2026-09-21 · h.49/h.50).
+    /// Bulunduğun dünyanın tuşu (plan §0.3 · Reader KARARI 2026-09-23).
     ///
-    /// BİRİNCİ KADEME — "önce tepeye" (h.50). B2'de bu YIĞIN düzeyinde
-    /// uygulanır: itilmiş bir ekran varsa köke dönülür. KAYDIRMA düzeyindeki
-    /// "tepeye" bugün CH'de yalnız Pro'da var (`proScrollToTopCounter`) ve
-    /// aşağıda o da gönderilir; SK dünyalarının kendi kökleri doğunca
-    /// (M1-D) genelleşir. Yani kademe VAR ama bugün bir kısmı ölçülemiyor,
-    /// ve bu cümle o eksiğin adıdır.
+    /// 🔴 BU TUŞ ÇEKMECE AÇMAZ. Reader, telefonda 2.0 (2001): *"alt
+    ///   navigatörün HİÇBİR tuşu çekmeceyi açmaz."* Çekmece üst çubuktan
+    ///   açılır (`skCekmeceAc` → `SKUstBar`). Bu fonksiyonda `cekmeceAcik`
+    ///   geçerse `sk_kabuk_sozlesme_guard` Y4 kırmızı yanar.
     ///
-    /// İKİNCİ KADEME — Pro'da coin döngüsü, ötekilerde çekmece.
+    /// BİRİNCİ KADEME — itilmiş ekran varsa köke dönülür (h.50, değişmedi).
+    ///
+    /// İKİNCİ KADEME — kökteyken:
+    ///   · Pro: tepeye + coin döngüsü BTC→ETH→SOL. Classic'in birebir aynısı
+    ///     (`MainTabView` ikisini birlikte gönderir); coin değişimi grafiği
+    ///     yeniden çeker, yani Pro'nun yenilemesi budur.
+    ///   · Öteki dört dünya: o dünyanın sayacı artar (`skTekrarBasis`).
+    ///     Dinleyenler: üst çubuk ($ · gold · streak · zil zorla tazelenir)
+    ///     ve kaydırılabilir kök (bugün `Signal`: tepeye kayar + `refreshView`).
+    ///     Kaydırması ve verisi olmayan kök (bekleyen dünya, LFA oyun
+    ///     ekranı) için "tepe" zaten tepedir; o kökte yenilenen şey üst
+    ///     çubuktur.
     private func kendiTusu(_ d: SKDunya) {
         if !router.activePathFor(d.yigin).isEmpty {
             router.popToRoot()
@@ -302,14 +315,22 @@ struct SKKokKabuk: View {
         }
         switch d.kendiTusu {
         case .coinDongusu:
-            // Classic'in bugünkü davranışının aynısı: önce tepeye, sonra
-            // döngü (`MainTabView` ikisini birlikte gönderiyor).
             router.proScrollToTopCounter += 1
             router.proCoinCycleCounter += 1
-        case .cekmece:
+        case .tepeYenile:
             hapticFeedback()
-            cekmeceAcik = true
+            tekrarBasis[d, default: 0] += 1
         }
+        Self.tekrarBasisProbu(d, sayac: tekrarBasis[d, default: 0])
+    }
+
+    /// DEBUG-ONLY ölçüm satırı: tekrar basışın simülatör kanıtı için. Çekmece
+    /// durumunu da basar — "tekrar basış çekmece açmadı" karede ve konsolda
+    /// aynı anda görülür. Release'te DERLENMEZ.
+    private static func tekrarBasisProbu(_ d: SKDunya, sayac: Int) {
+        #if DEBUG
+        print("[skTekrarBasis] dunya=\(d.rawValue) kademe=\(d.kendiTusu) sayac=\(sayac)")
+        #endif
     }
 
     /// Sekme tinti. Pro'da coin rengi (Classic'in bugünkü sinyali), ötekilerde
@@ -333,6 +354,9 @@ struct SKKokKabuk: View {
 /// kökün gövdesinde tek satır kalıyor.
 private struct SKDunyaSekmesi: View {
     let dunya: SKDunya
+    /// Bu dünyanın tekrar basış sayacı — yığının TAMAMINA iner (kök ekran +
+    /// kabuğun üst çubuğu). Öteki dünyaların sayacı buraya gelmez.
+    let tekrar: Int
 
     @EnvironmentObject private var router: MainFlowRouter
     @ObservedObject private var durum = SKKabukDurumu.ortak
@@ -348,6 +372,7 @@ private struct SKDunyaSekmesi: View {
                 .enableFullSwipeBack()
                 .skKabugu(dunya, etkinCip: dunya.ray(pilDegeri).first?.ad)
         }
+        .environment(\.skTekrarBasis, tekrar)
         .toolbar(.visible, for: .tabBar)
     }
 

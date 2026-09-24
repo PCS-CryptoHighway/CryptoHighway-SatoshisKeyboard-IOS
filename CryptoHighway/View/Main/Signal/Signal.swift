@@ -31,6 +31,12 @@ struct Signal: View {
 
     @State private var applySignalSheet: Bool = false
     @State private var showLeaderboard: Bool = false
+    /// SK kabuğunda Signal dünyasının tuşuna tekrar basış (Reader KARARI
+    /// 2026-09-23: tepeye çık + yenile). Classic bu değeri yazmaz ⇒ 0 kalır,
+    /// `onChange` hiç koşmaz; Classic davranışı birebir aynı.
+    @Environment(\.skTekrarBasis) private var tekrarBasis
+    /// Kaydırma kabının tepe çapası.
+    private static let tepeCapasi = "signal.tepe"
     var body: some View {
         // 🔴 MERGE GÖRÜNMÜYORDU — SEBEP BURADAYDI (2026-09-15).
         //    `GeometryReader`ın içsel boyu yoktur: dikey bir `ScrollView`in
@@ -125,7 +131,26 @@ extension Signal {
         if gomulu {
             VStack { icerik() }          // kaydırma KAPSAYICININ
         } else {
-            ScrollView(showsIndicators: false) { icerik() }
+            // Tekrar basış (SK) → tepeye + `refreshView`. Çapa için içerik
+            // VARSAYILAN boşluklu bir `VStack`e sarılır: `ScrollView`in örtük
+            // dizilimiyle birebir aynı (gömülü dalın yukarıdaki gerekçesi).
+            // `ScrollViewReader`in kapanışı kaçar; `@ViewBuilder` parametresi
+            // kaçamaz ⇒ içerik önce bir değere çözülür.
+            let govde = icerik()
+            ScrollViewReader { proxy in
+                ScrollView(showsIndicators: false) {
+                    VStack { govde }.id(Self.tepeCapasi)
+                }
+                .onChange(of: tekrarBasis) { _, _ in
+                    withAnimation(RDLMotion.honest(.easeInOut(duration: 0.28))) {
+                        proxy.scrollTo(Self.tepeCapasi, anchor: .top)
+                    }
+                    refreshView()
+                    #if DEBUG
+                    print("[skTekrarBasis] signal: tepeye + refreshView sayac=\(tekrarBasis)")
+                    #endif
+                }
+            }
         }
     }
 

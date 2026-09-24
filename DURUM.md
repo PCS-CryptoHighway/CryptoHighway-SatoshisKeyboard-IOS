@@ -2,6 +2,22 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-24 · ALT NAVİGATÖR · TEKRAR BASIŞ = TEPEYE + YENİLE (dal `sk`) — KAPANDI
+
+> Reader KARARI 2026-09-23 (telefonda 2.0 (2001) denedikten sonra; plan §0.3 "Alt navigatör"): alt navigatörün **hiçbir tuşu çekmece açmaz**. Bulunduğun dünyanın tuşuna tekrar basış = sayfa tepeye + yenile; Pro'da ek olarak coin döngüsü BTC→ETH→SOL (Pro bugünkü hâliyle). Çekmece üst çubuktan.
+
+| adım | ne yapıldı | kanıt |
+|---|---|---|
+| 1 · kod | `SKKendiTusu`: `cekmece` vakası **söküldü** → `tepeYenile` · `coinDongusu`. `SKKokKabuk.kendiTusu`: itilmiş ekran → `popToRoot` (değişmedi); kökte Pro = `proScrollToTopCounter` + `proCoinCycleCounter` (değişmedi); öteki dört dünya = o dünyanın `tekrarBasis` sayacı +1 → `.environment(\.skTekrarBasis)` ile yalnız o dünyanın yığınına iner. Dinleyenler: `SKUstBarKoprusu` (cüzdan zorla · zil · seri) ve `Signal` (yalnız gömülü DEĞİLKEN: `ScrollViewReader` → tepe çapası + `refreshView`). Classic değeri hiç yazmaz ⇒ varsayılan 0, `onChange` koşmaz. DEBUG-only ölçüm satırı `[skTekrarBasis]` (Release'te 0) | `MainTabView.swift` · `SKKabukDurumu` · `SKKabukSecimi` diff **0 satır**; varsayılan `.classic` yerinde |
+| 2 · nöbet | `sk_kabuk_sozlesme_guard`: Y3 (tablo `tepeYenile`; enum vakaları yalnız `[tepeYenile, coinDongusu]`) · **Y4** yeni (`SKKokKabuk.kendiTusu` gövdesinde `cekmece` YOK · sayaç artışı · `popToRoot` · Pro döngüsü · sayaç yığına iniyor) · **Y5** yeni (kök `skCekmeceAc`i yayınlıyor + `SKUstBar` düğmesi çağırıyor — çekmece üst çubuktan açılır, eksiltme yok). Nöbet sayısı değişmedi (346) | `sk_kabuk_sozlesme_mutasyon.py` **12/12** kırmızı (yeni 7: M4 ötekilerde yine çekmece · M6 enum'a `cekmece` döndü · **M7 tekrar basış çekmece açar** · **M8 sayaçla BİRLİKTE çekmece açar** · M9 sayaç yığına inmiyor · M10 Pro döngüsü düştü · M11 kök açıcıyı yayınlamıyor · M12 üst çubuk düğmesi söküldü); kaynak baytça geri (md5) · `bash tools/nobetler.sh` → **✅ 346 NÖBET, KIRMIZI YOK (346 · 346 · 346 = 346)** · Debug + Release (simülatör) `** BUILD SUCCEEDED **` |
+| 3 · simülatör (iPhone 18 Pro · iOS 27.0, gerçek dokunuş) | Beş dünyada tekrar basış; kareler `karne/tekrar-basis/` | **Signal:** aşağı kaydırıldı (`signal-1-once-asagida.png`) → tuş → tepede (`signal-2-sonra-tepede.png`), konsol: `dunya=signal kademe=tepeYenile sayac=1` · `ustBar: … tazelendi` · `signal: tepeye + refreshView` · **Fun** (`fun-sonra-cekmece-yok.png`) · **Keyboard** (`keyboard-…`) · **Train·Dōjō** (`train-dojo-…`): çekmece açılmadı, konsolda sayaç + üst çubuk tazeleme · **birinci kademe:** Train'de LFA Hub itildi (`train-3-itilmis-hub.png`) → tuş → köke döndü, ölçüm satırı basılmadı (`train-4-koke-dondu.png`) · **Pro:** BTC → ETH → SOL, tuş rengi coin'e döndü (`pro-1-once.png` · `pro-2-sonra-eth.png` · `pro-3-sonra-sol.png`) · **çekmece üst çubuktan açıldı** (`cekmece-ust-cubuktan-acik.png`) · **Classic** açıldı, LFA \| Activity \| Pro (`classic-acilis.png`) |
+
+⚠ **Ölçülmedi:** yenilemenin AĞ sonucu. Simülatörde oturum açık kullanıcı yok (`NSURLErrorDomain -1013`, "You need to be signed in"); istekler ağa çıkmadan düşüyor. Ölçülen: tazeleme çağrılarının koştuğu (konsol). Sonuç telefonda (TestFlight 2002) görülür.
+⚠ **Kapsam, yazılı:** Fun · Keyboard · Train·Lessons · Signal·SK·AI kökleri bugün "NOT OPEN YET" kartı; Train·Dōjō kökü LFA oyun ekranı — ikisi de kaydırılmaz, "tepe" zaten tepedir; o köklerde yenilenen şey üst çubuktur. Kendi kökleri doğunca (M1-D…) aynı `skTekrarBasis` değerini dinlerler.
+⚠ **Gözlem (değişmedi, Classic'in aynısı):** Pro'nun "tepe"si `CryptoView`in `"top"` çapası; çapa grafik kartında, yani coin başlık satırı kaydırmanın üstünde kalıyor (`pro-2-sonra-eth.png`). Pro "bugünkü hâliyle kalır" kararı gereği dokunulmadı.
+⚠ **Gözlem (M1-E'ye):** Pro fiyat kartında hâlâ **SIMULATED** rozeti var — §0.3 canlı dil ("SIMULATED ailesi bitti" → VIRTUAL $ / IN-GAME) ihlali; bu turun kapsamı dışında.
+⚠ **Orkestra ölçümüne düzeltme:** "Classic zaten böyle" tam doğru değil. Classic'te kökteyken tekrar basış: Terminal → BUY/SELL, LFA → Activity itilir, Pro → tepe + coin. Genel bir "tepeye + yenile" sinyali Classic'te yok (yalnız Pro'nun sayaçları). Karar yalnız SK'yi bağladığı için Classic'e dokunulmadı.
+
 ## 2026-09-23 · M1-B BİRLEŞİM + TESTFLIGHT KAPISI (dal `sk`) — KAPANDI; ilk 2.0 TestFlight (2001) YÜKLENDİ (adım 5)
 
 > Reader kararı 2026-09-23: `sk-duzelt` → `sk` birleşir. Aşağıdaki iki başlık (NÖBET HİJYENİ · KÖK) birleşimle aynı dosyaya girdi; ikisi de olduğu gibi, satır silinmedi.

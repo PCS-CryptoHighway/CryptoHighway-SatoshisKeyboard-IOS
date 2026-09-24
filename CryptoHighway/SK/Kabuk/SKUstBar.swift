@@ -73,6 +73,8 @@ struct SKUstBarKoprusu: ViewModifier {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var authVM: AuthViewModel
     @EnvironmentObject private var signalVM: SignalViewModel
+    /// Bu dünyanın tekrar basış sayacı (Reader KARARI 2026-09-23).
+    @Environment(\.skTekrarBasis) private var tekrarBasis
 
     func body(content: Content) -> some View {
         // Bu gövde üç yayıncının her yayınında yeniden DEĞERLENDİRİLİR; ama
@@ -91,6 +93,20 @@ struct SKUstBarKoprusu: ViewModifier {
         return content
             .onAppear { SKUstBarDeposu.ortak.yaz(ozet) }
             .onChange(of: ozet) { _, yeni in SKUstBarDeposu.ortak.yaz(yeni) }
+            // Tekrar basış = YENİLE: çubuğun gösterdiği sayılar zorla
+            // tazelenir ($ · streak · zil). Her dünyanın çubuğu yalnız KENDİ
+            // sayacını görür, yani bir basış tek bir tazeleme doğurur.
+            // ⚠ gold ZORLANMAZ: `fetchGoldItem` önbellekteki envanteri okur;
+            //   zorlamak 100 satırlık envanter sayfası demek. Gold, cüzdanın
+            //   kendi tazeleme hattında değişir.
+            .onChange(of: tekrarBasis) { _, _ in
+                userVM.getUserWallet(forceRefresh: true)
+                userVM.getUnreadNotificationCount()
+                signalVM.fetchSignalProgress()
+                #if DEBUG
+                print("[skTekrarBasis] ustBar: cüzdan+zil+seri tazelendi sayac=\(tekrarBasis)")
+                #endif
+            }
     }
 }
 

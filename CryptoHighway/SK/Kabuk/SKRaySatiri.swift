@@ -33,6 +33,30 @@ extension EnvironmentValues {
     }
 }
 
+// MARK: - Tekrar basış sayacı (Environment)
+
+/// Bulunduğun dünyanın tuşuna KAÇ KEZ tekrar basıldı (Reader KARARI
+/// 2026-09-23: tekrar basış = tepeye çık + yenile). Değer kökte doğar
+/// (`SKKokKabuk`), her dünyanın KENDİ sayacı yalnız o dünyanın yığınına
+/// iner; dinleyen yüzey değişimde tepeye kayar ve verisini zorla tazeler.
+///
+/// ⚠ NİYE `Environment` VE NİYE `Int`: dinleyenlerin biri bir CH ekranıdır
+///   (`Signal`) ve Classic'te de yaşar. Classic bu değeri HİÇ yazmaz ⇒
+///   varsayılan 0 hiç değişmez ⇒ Classic'te `onChange` hiç koşmaz, davranış
+///   birebir aynı. Sayaç deseni Classic'in kendi deseni
+///   (`proScrollToTopCounter`); yalnız yeri router değil, çünkü router'a bir
+///   yayıncı eklemek Classic kökünü de her basışta yeniden değerlendirirdi.
+private struct SKTekrarBasisKey: EnvironmentKey {
+    static let defaultValue: Int = 0
+}
+
+extension EnvironmentValues {
+    var skTekrarBasis: Int {
+        get { self[SKTekrarBasisKey.self] }
+        set { self[SKTekrarBasisKey.self] = newValue }
+    }
+}
+
 // MARK: - Ray satırı
 
 struct SKRaySatiri: View {

@@ -92,17 +92,25 @@ enum SKDunya: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// Kendi tuşuna basınca ne olur (plan §0.3 + Reader 2026-09-21 · h.49).
+    /// Kendi tuşuna basınca ne olur (plan §0.3 · Reader KARARI 2026-09-23).
     var kendiTusu: SKKendiTusu {
-        self == .pro ? .coinDongusu : .cekmece
+        self == .pro ? .coinDongusu : .tepeYenile
     }
 }
 
 /// Kendi tuşunun İKİNCİ kademesi. Birinci kademe her dünyada aynıdır ve
-/// burada yazmaz: **sayfa tepede değilse önce tepeye gidilir** (Reader
-/// 2026-09-21 · h.50; M0 taslağının `atTop`/`toTop` davranışı).
+/// burada yazmaz: **dünyada itilmiş ekran varsa önce köke dönülür**.
+///
+/// 🔴 READER KARARI 2026-09-23 (telefonda 2.0 (2001) denedikten sonra):
+///   *"alt navigatörün HİÇBİR tuşu çekmeceyi açmaz."* Bulunduğun dünyanın
+///   tuşuna tekrar basış = sayfa tepeye çıkar ve yenilenir; Pro'da ek olarak
+///   coin döngüsü BTC→ETH→SOL (Pro bugünkü hâliyle). Çekmece yalnız üst
+///   çubuktan (`SKUstBar` · `skCekmeceAc`).
+///   *Eski (tarihçe):* Reader 2026-09-21 · h.49 — Fun/Train/Keyboard/Signal'de
+///   ikinci kademe çekmeceydi. O vaka bu enum'dan SÖKÜLDÜ: geri dönmesi
+///   derleyiciyle ve `sk_kabuk_sozlesme_guard` Y3/Y4 ile kırmızı yanar.
 enum SKKendiTusu {
-    case cekmece
+    case tepeYenile
     case coinDongusu
 }
 
