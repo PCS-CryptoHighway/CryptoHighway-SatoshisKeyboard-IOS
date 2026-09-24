@@ -2,6 +2,110 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-24 · M1-C · UYANIŞ (dal `sk-m1c`, worktree `../IOS-m1c`; `sk`ye birleştirme Reader'da)
+
+> Reader "ilerle" dedi (orkestra çipi, 2026-09-24). Aynı anda `sk`de başka
+> oturum yazıyor (SK tekrar dokunma, `SKKokKabuk`); bu dal ona dokunmaz.
+
+### MİMARİ NOTU (kod yazılmadan önce; kaynağa bakılarak)
+
+**Kök cümle:** *Uyanış bir ekran değil, `MainTabView`den ÖNCE kurulan ikinci
+bir köktür; biter bitmez kendini söker ve yerine SK kabuğunu Fun › Terminal'de
+bırakır. Classic'i açan kimse onu görmez.*
+
+**1 · Yer.** Tek karar noktası `AppCoordinator.startMainFlow()`. Başında
+`SKUyanisKapisi.acik` (senkron `UserDefaults` okuması) → açıksa `SKUyanisRoot`
+hosting'i, kapalıysa bugünkü `SKKabukKapisi` yolu **aynen**. İki kök AYNI
+ortamı alır: 28'lik `environmentObject` zinciri tek yardımcıya (`ortakOrtam`)
+taşınır — eksik nesne = çalışma anı çöküşü, yapısal olarak kapanır. Bitişte
+tek kapanış `uyanisBitti()` → `startMainFlow()` yeniden (kapı artık kapalı) →
+mevcut 0,35 sn cross-dissolve. Sürüm duvarı ve çevrimdışı perde guard'ları
+aynı fonksiyonda olduğu için iki yolu da korur. **Eşik değişmez:** Splash →
+AuthOptions/GuestEntry (17+) → `.signedIn` → prefetch → uyanış. Disclaimer
+bugün ana kökün overlay'i; uyanış kökü aynı `DisclaimerModal`ı taşır ve
+**disclaimer kabul edilmeden `intro` saati başlamaz**.
+
+**2 · Kapı (kim görür).** `acik = !uyanisBitti && !SKKabukKarti.yanitlandi &&
+yeniOyuncu`; `yeniOyuncu = welcomeCarouselPending && !welcomeCarouselShown` —
+Classic'in KENDİ "yeni kullanıcı" işareti (`RootView` Onboarding bitişinde
+yazılır; mevcut kullanıcı o yoldan geçmez), yalnız OKUNUR. 1.3'ten gelen hesap
+→ kapı kapalı → bugünkü tek seferlik kart. Yeni anahtar `sk_uyanis` (CİHAZ,
+`HesapKapsami`na satır; `sk_kabuk_karti` ve karşılama turu da CİHAZ). Yarıda
+kalan uyanış sonraki açılışta baştan başlar (prototip: *"a reload starts the
+minute again"*). ⚠ **Sınır, Reader'a:** yeni cihazda ESKİ hesabıyla giren de
+uyanışı görür — Classic'in karşılama turuyla aynı "cihaz-yeni" kuralı.
+
+**3 · Çıkış = yeni oyuncuya Classic sorulmaz (§0.3).** "Open the terminal"
+tek fonksiyon `SKUyanisKaydi.tamamla()`: `sk_uyanis = tamam` →
+`SKKabukKarti.yanitla(.sk)` (kart hiç doğmaz, kabuk SK) →
+`SKKabukDurumu.ortak.sec(.terminal, "fun")` → `welcomeCarouselPending = false`
+(plan Ek B iOS-A: karşılama turu SK kohortunda tetiklenmez; tur kodda kalır) →
+coordinator. SK kökü `.main` = Terminal'de açılır (#43 açılış sabiti).
+
+**4 · 13 vuruş.** Çizelge zaten var ve nöbetli: `SKVurus` + `SKUyanisZamanlari`
+(`sk_anatomi` A1–A3). Yeni `SKUyanisAkisi` (`@MainActor`, `vurus`u yazan TEK
+yer). Zamanlayıcı geçişleri prototipin `advanceIf(from, to)` anlamıyla
+("hâlâ o vuruştaysan ilerle"); oyuncu geçişleri olay fonksiyonları.
+
+| geçiş | tetik (kaynak) |
+|---|---|
+| intro → prompt | 4000 ms `T_PROMPT` |
+| intro/prompt → waking | oyuncunun tuşu |
+| waking → awake | 900 ms `WAKE_MS` |
+| awake → strike-offer | 1000 + n·42 + 900 ms (n = AI satırının harf sayısı, dile göre) |
+| strike-offer → strike-live | LONG/SHORT (yalnız LIVE iken) + 900 ms `TRANSFORM_MS` (StrikeStage) |
+| strike-live → strike-result | strike süresi — **sunucudan** (prototip 15 s, `DEMO`) |
+| strike-result → leaderboard | 1800 ms `RESULT_TO_BOARD_MS` |
+| leaderboard → connect / arcade-call | 5200 ms `BOARD_TO_CONNECT_MS` (bağlıysa arcade-call) |
+| connect → identity / arcade-call | Apple/Google bağlandı / "Not now" |
+| identity → arcade-call | 8000 ms `IDENTITY_MS` (ConnectStage) |
+| arcade-call → arcade-locked | turun kilidi (sunucu saati) |
+| arcade-locked → arcade-result | turun kapanışı (sunucu saati) |
+| arcade-result → çıkış | "Open the terminal" |
+
+⚠ `TRANSFORM_MS` ve `IDENTITY_MS` bugün `SKUyanisZamanlari`nda YOK (üretici
+yalnız `Landing.tsx`i okuyor); o vuruşlar yazılırken A3'e eklenir. Yazı
+animasyonları (satır yazımı, AI 42 ms) `TimelineView(.animation(paused:))`
+yaprağında, saf `yazilan(metin, bas, bit, gecen)` ile — vuruş dışında durur.
+
+**5 · Kök disiplini.** `SKUyanisRoot`un gövdesi ince: `@EnvironmentObject`
+YOK, `@ObservedObject` YOK; akış nesnesi coordinator'dan `let` gelir, onu
+yalnız YAPRAKLAR gözler (sahne, fiyat satırı, disclaimer katmanı).
+`overlayPreferenceValue`/`anchorPreference`/`normalize` kök gövdesinde yok.
+`root_purity_guard` · `kok_gozlem_guard` · `kok_kabuk_normalize_guard` kök
+listelerine **dördüncü kök** `SKUyanisRoot` girer. `PriceStore` (~1 yayın/sn)
+yalnız fiyat satırında okunur.
+
+**6 · Classic'e dokunmama.** `MainTabView.swift` 0 satır · `KabukModu`
+varsayılanı `.classic` · `SKKabukKapisi` 0 satır · kart mantığı aynı
+(`yanitla` mevcut API). Dış dokunuş yalnız: `AppCoordinator` (kapı + ikinci
+kök + ortak ortam), `HesapKapsami` (+1 anahtar), üç kök nöbetinin listesi.
+
+**7 · Canlı BTC / OFFLINE.** Fiyat `PriceStore.shared.tickers["BTC"]` (WS
+`market:price_update`; `realTimeVM.startListening()` bağlar). Durum M0
+taslağındaki üçlü: **LIVE** (soket bağlı + BTC tiki geldi) · **OFFLINE**
+(adres yok ya da soket kopuk) · **CONNECTING**. SIM yok, replay yok. LIVE
+değilken canlı veri isteyen tuşlar %40 opak ve kapalı ("tuşlar bekler").
+Strike/leaderboard/arcade sonuçları ve gold **sunucudan** (S1 `sk-onboarding`,
+Server oturumu); istemcide para matematiği yok; kalabalık gerçek ya da dürüst
+boş. Strike marjı/ödülü h.34'e bağlı (açık).
+
+**8 · `-skBeat <id>` (yalnız DEBUG).** Kapıyı zorla açar, akışı o vuruşta
+başlatır (prototipin `jumpToBeat`ı gibi; vuruşun ihtiyacı gerçek kaynaktan,
+yoksa dürüst OFFLINE). Kareler `karne/skbeat/<id>.png` (A4 oraya bakar).
+⚠ `karne/*` gitignore'lu ⇒ kareler yalnız bu worktree'de kalır ve `sk`deki
+A4 onları GÖRMEZ; 13 kare `.gitignore` istisnasıyla commit edilir
+(`perf-taban` emsali). Release'te argüman kodu derlenmez.
+
+**9 · Metin.** LINE1 · LINE2 · AI satırı · istem · şerit ayrı tablo
+`SKUyanis.strings` (en + tr) — kabuk dili oturumunun `Localizable.strings`i
+ile çakışmaz. TR taslaktır, Reader onayına.
+
+**Bu adımın iskeleti:** `SKUyanisRoot` + `SKUyanisAkisi` + kapı + çıkış +
+`-skBeat` + ilk dört vuruş (intro · prompt · waking · awake), şerit ve fiyat
+satırı. Strike · leaderboard · cüzdan · arcade sonraki adımlar (sunucu yarısı
+paralel).
+
 ## 2026-09-23 · M1-B BİRLEŞİM + TESTFLIGHT KAPISI (dal `sk`) — KAPANDI; ilk 2.0 TestFlight (2001) YÜKLENDİ (adım 5)
 
 > Reader kararı 2026-09-23: `sk-duzelt` → `sk` birleşir. Aşağıdaki iki başlık (NÖBET HİJYENİ · KÖK) birleşimle aynı dosyaya girdi; ikisi de olduğu gibi, satır silinmedi.
