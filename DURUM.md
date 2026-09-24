@@ -511,6 +511,37 @@ kabuk yalnız `.skTerminal` dalında değişir. Mutasyon 14/14.
   `tail -4`e kesildi) ⇒ kararsız bir nöbet var, **hangisi ÖLÇÜLEMEDİ**.
   Sonraki oturum ilk push'ta çıktıyı tam saklasın.
 
+### 1b · CLASSIC PALETİ SABİT — TASARIM NOTU (kod yazılmadan önce, 2026-09-25)
+
+**Kök cümle:** *Temayı oyuncu seçer ama yalnız SK kabuğu giyer; Classic her
+zaman bugünkü görünümü (Pro teması: palet + yazı + ölçü) giyer.*
+
+1. **Bugün:** bütün token'lar (`brandCyan`, `brandGreen`, `rdl…`) her çağrıda
+   `TemaYonetici.palet/yazi/olcu` okur ⇒ seçilen tema iki kabuğu da boyar.
+   Varsayılan `.pro` olduğu için bugün fark görünmüyor; eşik ya da Ayarlar
+   bir tema yazdığı an Classic de değişirdi.
+2. **Tek kaldıraç:** `TemaYonetici` "hangi kabuk giyiyor" bilgisini kendi
+   taşır (`kapsam: KabukModu`) ve üç kestirme `etkin` temadan okur:
+   `kapsam == .classic ? .pro : tema` (yazı seçimi de yalnız SK'de). Oyun
+   kodu yine temayı SORMAZ; tek imleç yine burası.
+3. **Kapsamı kim yazar (üç yer, hepsi kök kurulurken):** açılış =
+   `KabukModu.baslangic` · `SKKabukSecimi.sec` (router sıfırlamasıyla aynı
+   anda, `mod`dan ÖNCE — yeni kök doğru temayla kurulsun) ·
+   `AppCoordinator.startMainFlow` uyanış kökünü kurarken `.sk` (yeni oyuncu
+   uyanışta henüz Classic kaydıyla gezer ama SK görür) · eşik görünümü
+   `.sk` (canlı önizleme). Eşikten "I have an account" ile Classic'e düşen
+   oyuncu için `startMainFlow` kapsamı `SKKabukSecimi.mod`dan yeniden yazar.
+4. **"Kâr mint #2DD4A8" ölçüldü:** bugünkü Classic'te kâr `brandGreen` =
+   Pro `kazanc` **#10B981** (43 çağrı); #2DD4A8 Classic'in VURGU rengidir.
+   Kabul ölçütü "Classic'te piksel farkı 0" ⇒ #10B981 aynen kalır. Plan
+   h.47'deki "Classic mint" yazımı ile kod ayrışıyor → Reader'a soru.
+5. **Kanıt planı:** status bar dondurulmuş simülatör; aynı ekran
+   `-sk_kabuk classic` ile (a) tema argümanı yok, (b) `-sk_tema default` →
+   iki PNG'nin pikselleri eşit (çözülmüş RGBA karşılaştırması). SK tarafı
+   `-sk_tema default` ile farklı olmalı (kapsamın çalıştığının karşı kanıtı).
+6. **Classic'e eklenen satır:** 0 (davranış değişikliği yalnız "seçim artık
+   Classic'e sızmıyor").
+
 ### 1c · SEÇİCİ: ÜÇ TEMA KARARI + GERÇEK FONT ADLARI — BİTTİ (2026-09-25)
 
 - **Reader:** renk listesi üç tema KARARIna uyar (Default · Simple · Focus;
