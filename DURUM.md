@@ -344,6 +344,65 @@ waking/awake + dört kare (`karne/skbeat/`).
   `kare_uyumu_guard` M1-B5 penceresi (`karne/probe` üç worktree'de de YOK;
   kareler `-uiProbe` koşusuyla doğar). İkisi de 2026-10-05'ten sonra kırmızı.
 
+### h.52 · KAPI ↔ SUNUCU TASARIM NOTU (2026-09-24, kod yazılmadan önce)
+
+> Handoff: "tasarım notu anında Max, not biter bitmez High". ⚠ Bu oturum
+> kendi effort'unu değiştiremiyor (C1 DEVİR'de ölçüldü: `set_session_effort`
+> kendi oturumunu reddeder); not tek oturumda yazıldı.
+
+**Kök cümle:** *Kapının cevabı hâlâ tek noktadan (`SKUyanisKapisi.acik`),
+senkron çıkar; değişen şey girdileri: hesabın sunucu kaydı ÖNCE, cihaz işareti
+yalnız sunucu bilinmiyorken.*
+
+**1 · Kural saf bir tabloya iner** (`SK/Cekirdek/SKUyanisKapiKurali.swift`,
+Foundation'sız, nöbette `swiftc` ile koşan fikstür). Girdi: `probe · yayinda ·
+hesap · cihazBitti · kartYanitlandi · yeniOyuncu`. Sıra (ilk tutan kazanır):
+
+| # | koşul | kapı | neden |
+|---|---|---|---|
+| 1 | `-skBeat` (DEBUG, süreçte bir kez) | AÇIK | kare yolu |
+| 2 | `!yayinda` | KAPALI | çıkış yazılana kadar |
+| 3 | hesap = **bitti** | KAPALI | başka cihazda bitirdi — h.52'nin asıl kazancı |
+| 4 | cihaz `sk_uyanis` | KAPALI | bu telefonda anlatıldı; bitiş geri alınmaz |
+| 5 | kabuk kartı cevaplandı | KAPALI | oyuncu kabuğunu zaten seçti |
+| 6 | hesap = **başladı** (satır var, bitmedi) | AÇIK | SK kohortu; yeni cihazda da baştan |
+| 7 | hesap = **yok** / **bilinmiyor** | `yeniOyuncu` | cihaz yedeği = bugünkü kural |
+
+**2 · Önbellek (bootstrap'ta).** `SKUyanisHesapKaydi` — `@MainActor`, BELLEK
+içi, uid'ye bağlı; `UserDefaults`a yazmaz (yeni anahtar yok, `HesapKapsami`
+değişmez). Doldurma: `startPrefetchingData` görev grubuna tek görev,
+`GET /sk/onboarding` (Bearer), **tavan 2 sn** (prefetch'i uzatmasın). Eşleme:
+200 `completed` → bitti · 200 `lastBeat≠nil` → başladı · 200 `lastBeat=nil` →
+yok · **404** (şemsiye `SK_BOOTSTRAP_ENABLED` ya da `SK_ONBOARDING_ENABLED` bu
+hesap için kapalı) · 401 · 409 `ACCOUNT_REQUIRED` · ağ yok · adres yok · tavan
+· çözümleme hatası → **bilinmiyor**. Soru anındaki uid önbelleğinkiyle
+aynı değilse → bilinmiyor (hesap değişimi eski cevabı taşımaz). Sorgu yalnız
+cevap kapıyı değiştirebilecekken atılır: `yayinda && !cihazBitti &&
+!kartYanitlandi` (bugün `yayinda=false` ⇒ ağ isteği 0).
+
+**3 · Yazma (sunucu kaydı olmadan kapı hep "yok" görür).** Akış her vuruşa
+girişte `POST /sk/onboarding/beat` (ateşle-unut; sunucu monoton, geri beat
+düşürmez), `tamamla()` → `POST /sk/onboarding/complete`. Yalnız önbellek
+**bilinmiyor değilse** yazılır (modül bu hesap için açık ve sunucu cevap
+verdi) — bayrak kapalıyken 404 üretilmez, probe (`-skBeat`, oturumsuz,
+prefetch'siz) hiç yazmaz ⇒ atlanmış vuruş sunucuda sahte ilerleme olmaz.
+
+**4 · Sınırlar (Reader'a, açık):** (a) **1.3 hesabı yeni kurulumda** hâlâ
+uyanışı görür: sunucuda satırı yok (= "yok") ve Classic Onboarding cihazda
+`welcomeCarouselPending` yazar. Sunucu "bu hesap SK kohortu mu / 2.0'dan
+önce mi açıldı" demiyor; istemci hesap yaşını tahmin ETMEZ. Öneri: Server
+`GET /sk/onboarding`e `eligible` (hesap 2.0 öncesiyse false) — Server
+oturumuna. (b) Çevrimdışı biten uyanış sunucuya sonradan yazılmaz (strike
+LIVE ister ⇒ pratikte oluşmaz); ölçülmedi.
+
+**5 · Nöbet (`sk_uyanis_kapisi_guard`, denetim D'nin kapı kalemi de burada):**
+U4 kural fikstürü (7 satırın her biri + öncelik çakışmaları, `swiftc` ile
+koşar) · U5 ikinci kapı hesabı YOK (`SKUyanisKapiKurali.karar(`,
+`SKUyanisKapisi.bitti/yeniOyuncu`, `SKUyanisHesapKaydi.durum` yalnız kapı
+dosyasında) · U6 `yayinda` literal ve `true` ise çıkış (`terminaliAc` bir
+görünümden çağrılıyor) + `startMainFlow` yeniden-giriş kilidi şart · U7
+`-skBeat` yalnız `#if DEBUG` içinde.
+
 ## 2026-09-23 · M1-B BİRLEŞİM + TESTFLIGHT KAPISI (dal `sk`) — KAPANDI; ilk 2.0 TestFlight (2001) YÜKLENDİ (adım 5)
 
 > Reader kararı 2026-09-23: `sk-duzelt` → `sk` birleşir. Aşağıdaki iki başlık (NÖBET HİJYENİ · KÖK) birleşimle aynı dosyaya girdi; ikisi de olduğu gibi, satır silinmedi.
