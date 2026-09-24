@@ -44,6 +44,8 @@ Bu yüzden tarama `kodu_ayikla()`dan geçer ve sökücü kendi sınavını taş�
        Y4d Pro yönü ve sırası: `CryptoView`in döngü dinleyicisi
            ["BTC","ETH","SOL"] ve `(idx + 1) % coins.count`; tepe dinleyicisi
            `"top"` çapası.
+       Y4f fren (Reader 2026-09-24): `tekrarBasisFreni` 0,5 sn ve `frenGecer`
+           kararı birebir; yalnız `tepeYenile` dalında (Pro frenlenmez).
        Y4e sayaç doğru yığına: `SKDunyaSekmesi(dunya: d, tekrar: tekrarBasis[d, …])`
            + `.environment(\\.skTekrarBasis, tekrar)`.
   Y5 · ÇEKMECE YALNIZ ÜST ÇUBUKTAN AÇILIR (eksiltme yasak)
@@ -57,7 +59,9 @@ Bu yüzden tarama `kodu_ayikla()`dan geçer ve sökücü kendi sınavını taş�
            `.allowsHitTesting(false)` / `.hidden()` taşımaz.
   Y6 · SAYAÇTAN DİNLEYİCİYE AKIŞ — `SKUstBarKoprusu` sayacı okur ve değişimde
        cüzdan · zil · seri tazeler, köprü çubuğa takılı; `Signal` sayacı okur,
-       değişimde tepe çapasına kayar + `refreshView()`, çapa içerikte.
+       değişimde tepe çapasına kayar + `refreshView(ustBarTazeler: true)`,
+       çapa içerikte. Çift istek yok: tekrar basışta cüzdan ve
+       `/intel/progress` yalnız üst çubuktan; aşağı çekip yenileme hepsini ister.
        Bu dosyalarda `if false` / `false &&` YOK (ölü dal saklama).
 
 ═══ VAKUM ÇAPASI ════════════════════════════════════════════════════════════
@@ -220,9 +224,15 @@ KENDI_TUSU_GOVDESI = (
     "if!router.activePathFor(d.yigin).isEmpty{router.popToRoot()return}"
     "switchd.kendiTusu{"
     "case.coinDongusu:router.proScrollToTopCounter+=1router.proCoinCycleCounter+=1"
-    "case.tepeYenile:hapticFeedback()tekrarBasis[d,default:0]+=1}"
-    "Self.tekrarBasisProbu(d,sayac:tekrarBasis[d,default:0])"
+    "case.tepeYenile:letsimdi=Date()"
+    "guardSelf.frenGecer(simdi:simdi,son:sonTekrarBasis[d])else{"
+    "Self.tekrarBasisProbu(d,sayac:tekrarBasis[d,default:0],frenlendi:true)return}"
+    "sonTekrarBasis[d]=simdihapticFeedback()tekrarBasis[d,default:0]+=1}"
+    "Self.tekrarBasisProbu(d,sayac:tekrarBasis[d,default:0],frenlendi:false)"
 )
+# Y4f — fren (Reader 2026-09-24): süre ve saf karar birebir.
+FREN_SURESI = "staticlettekrarBasisFreni:TimeInterval=0.5"
+FREN_GOVDESI = "guardletsonelse{returntrue}returnsimdi.timeIntervalSince(son)>=tekrarBasisFreni"
 # Y5a — `cekmeceAcik`in izinli beş yeri (boşluksuz).
 CEKMECE_IZINLI = (
     "@StateprivatevarcekmeceAcik=false",
@@ -297,6 +307,13 @@ def davranis_yasalari() -> list[str]:
         h.append("Y4b · `kendiTusu(_:)` gövdesi kilitli gövdeden farklı "
                  "(tekrar basış çekmece açmaz · Pro iki sayaç · ötekiler sayaç):\n"
                  f"        kilit: {KENDI_TUSU_GOVDESI}\n        kod  : {g}")
+
+    # ── Y4f · fren ──────────────────────────────────────────────────────
+    if kk.count(FREN_SURESI) != 1:
+        h.append("Y4f · tekrar basış freni 0,5 sn değil (`tekrarBasisFreni`)")
+    fg = blok(kk, "staticfuncfrenGecer(simdi:Date,son:Date?)->Bool{")
+    if fg != FREN_GOVDESI:
+        h.append(f"Y4f · `frenGecer` kilitli karardan farklı: `{fg}`")
 
     # ── Y4c · tablo birebir ─────────────────────────────────────────────
     tb = blok(dn, "varkendiTusu:SKKendiTusu{")
@@ -377,8 +394,23 @@ def davranis_yasalari() -> list[str]:
         h.append("Y6 · `Signal` sayacı okumuyor ya da tepe çapası/okuyucusu yok")
     so = blok(sg, ".onChange(of:tekrarBasis){")
     if so is None or "proxy.scrollTo(Self.tepeCapasi,anchor:.top)" not in so \
-            or "refreshView()" not in so:
-        h.append("Y6 · `Signal` tekrar basışta tepeye kaymıyor ya da `refreshView()` yapmıyor")
+            or "refreshView(ustBarTazeler:true)" not in so:
+        h.append("Y6 · `Signal` tekrar basışta tepeye kaymıyor ya da "
+                 "`refreshView(ustBarTazeler: true)` yapmıyor")
+    # Y6 · çift istek yok (Reader 2026-09-24): tekrar basışta cüzdan ve
+    # `/intel/progress` YALNIZ üst çubuktan; aşağı çekip yenileme hepsini ister.
+    if so is not None and ("fetchSignalProgress" in so or "getUserWallet" in so
+                           or "refreshView()" in so):
+        h.append("Y6 · `Signal` tekrar basışta cüzdanı/seriyi İKİNCİ kez istiyor "
+                 "(üst çubuk zaten istiyor)")
+    rv = blok(sg, "privatefuncrefreshView(ustBarTazeler:Bool=false){")
+    if rv is None or "if!ustBarTazeler{signalVM.fetchSignalProgress()}" not in rv \
+            or "if!ustBarTazeler{userVM.getUserWallet(forceRefresh:true)}" not in rv \
+            or rv.count("fetchSignalProgress") != 1 or rv.count("getUserWallet") != 1:
+        h.append("Y6 · `Signal.refreshView` cüzdanı/seriyi `ustBarTazeler` ile "
+                 "koşullamıyor — tek basış çift `/intel/progress` doğurur")
+    if "SignalYenileme(acik:!gomulu,eylem:{refreshView()})" not in sg:
+        h.append("Y6 · aşağı çekip yenileme tam `refreshView()` çağırmıyor")
 
     for ad, m in (("SKKokKabuk", kk), ("SKUstBar", ub), ("SKDunya", dn), ("Signal", sg)):
         for o in OLU_DAL:

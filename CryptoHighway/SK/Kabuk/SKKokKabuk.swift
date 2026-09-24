@@ -52,6 +52,8 @@ struct SKKokKabuk: View {
     /// oyuncunun BİLEREK yaptığı dokunuşla artar — build 214'ün yüksek
     /// frekans dersine girmez.
     @State private var tekrarBasis: [SKDunya: Int] = [:]
+    /// Her dünyanın son GEÇEN tekrar basışı — fren için (Reader 2026-09-24).
+    @State private var sonTekrarBasis: [SKDunya: Date] = [:]
 
     /// ⚠ GÖRÜNÜM `body`DEN ÖNCE KURULUR. İlk denemede çağrı `onAppear`daydı
     ///   ve çubuk AÇIK GRİ kaldı: `UITabBar.appearance()` bir PROXY'dir,
@@ -116,6 +118,7 @@ struct SKKokKabuk: View {
             Self.kareArgumaniyla(&bilgiIstegi, dunya: dunya,
                                  pilDegeri: durum.pilDegeri(dunya, proCoin: router.proSelectedCoin))
             Self.yolArgumaniyla(router)
+            Self.tekrarBasisArgumaniyla(secim, dunya: dunya)
         }
     }
 
@@ -184,6 +187,25 @@ struct SKKokKabuk: View {
               let yol = SKYol(rawValue: a[ix + 1]) else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + SKKokKabuk.yolGecikmesi) {
             yol.yurut(router)
+        }
+        #endif
+    }
+
+    /// 🔴 FREN ARGÜMANI — `-sk_tekrar_probe`, DEBUG-ONLY (Reader 2026-09-24).
+    ///
+    /// Frenin kanıtı 0,5 sn içinde İKİ dokunuş ister; simülatör aracının iki
+    /// dokunuşu arası bundan uzun (ölçüldü: üç dokunuş üçü de geçti). Argüman
+    /// sekme bağlamasının GERÇEK `set`ini çağırır — oyuncunun dokunuşunun
+    /// koştuğu kodun ta kendisi: +2 sn'de 150 ms arayla üç basış (ilki geçer,
+    /// ikisi frenlenir), +3,5 sn'de bir basış (geçer).
+    /// ⚠ RELEASE'te bu kod DERLENMEZ.
+    private static func tekrarBasisArgumaniyla(_ secim: Binding<SKDunya>, dunya: SKDunya) {
+        #if DEBUG
+        guard ProcessInfo.processInfo.arguments.contains("-sk_tekrar_probe") else { return }
+        for gecikme in [2.0, 2.15, 2.3, 3.5] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + gecikme) {
+                secim.wrappedValue = dunya
+            }
         }
         #endif
     }
@@ -319,19 +341,41 @@ struct SKKokKabuk: View {
             router.proScrollToTopCounter += 1
             router.proCoinCycleCounter += 1
         case .tepeYenile:
+            let simdi = Date()
+            guard Self.frenGecer(simdi: simdi, son: sonTekrarBasis[d]) else {
+                Self.tekrarBasisProbu(d, sayac: tekrarBasis[d, default: 0], frenlendi: true)
+                return
+            }
+            sonTekrarBasis[d] = simdi
             hapticFeedback()
             tekrarBasis[d, default: 0] += 1
         }
-        Self.tekrarBasisProbu(d, sayac: tekrarBasis[d, default: 0])
+        Self.tekrarBasisProbu(d, sayac: tekrarBasis[d, default: 0], frenlendi: false)
+    }
+
+    /// 🔴 FREN (Reader 2026-09-24): aynı dünyanın tuşuna `tekrarBasisFreni`
+    /// saniye içinde gelen ikinci basış YUTULUR — sayaç artmaz, haptik
+    /// çalmaz, istek doğmaz. Parmak takılınca istek yağmuru olmasın diye.
+    /// Yalnız `tepeYenile` dalında. Pro'nun coin döngüsü frenlenmez: Classic'in
+    /// birebir aynısıdır ve Reader "Pro bugünkü hâliyle kalır" dedi (hızlı
+    /// basış coin'i hızlı döndürür). Birinci kademe (popToRoot) da frenlenmez:
+    /// köke dönüş istek doğurmaz.
+    static let tekrarBasisFreni: TimeInterval = 0.5
+
+    /// Saf karar — `sk_kabuk_sozlesme_guard` Y4f ve mutasyon sınavı okur.
+    static func frenGecer(simdi: Date, son: Date?) -> Bool {
+        guard let son else { return true }
+        return simdi.timeIntervalSince(son) >= tekrarBasisFreni
     }
 
     /// DEBUG-ONLY ölçüm satırı: tekrar basışın simülatör kanıtı için —
     /// dünya, kademe ve o dünyanın sayacı. Çekmecenin açılmadığı konsolda
     /// değil KAREDE görülür (bu satır çekmece durumunu basmaz). Birinci
     /// kademede (popToRoot) basılmaz. Release'te DERLENMEZ.
-    private static func tekrarBasisProbu(_ d: SKDunya, sayac: Int) {
+    private static func tekrarBasisProbu(_ d: SKDunya, sayac: Int, frenlendi: Bool) {
         #if DEBUG
-        print("[skTekrarBasis] dunya=\(d.rawValue) kademe=\(d.kendiTusu) sayac=\(sayac)")
+        print("[skTekrarBasis] dunya=\(d.rawValue) kademe=\(d.kendiTusu) sayac=\(sayac)"
+              + (frenlendi ? " FRENLENDİ" : ""))
         #endif
     }
 

@@ -109,10 +109,9 @@ MUTASYONLAR += [
      "        self == .pro ? .tepeYenile : .coinDongusu"),
     ("X7 Pro sayaçları tepeYenile dalına taşındı", "Y4b",
      "        case .coinDongusu:\n            router.proScrollToTopCounter += 1\n"
-     "            router.proCoinCycleCounter += 1\n        case .tepeYenile:\n            hapticFeedback()\n",
+     "            router.proCoinCycleCounter += 1\n        case .tepeYenile:\n",
      "        case .coinDongusu:\n            break\n        case .tepeYenile:\n"
-     "            router.proScrollToTopCounter += 1\n            router.proCoinCycleCounter += 1\n"
-     "            hapticFeedback()\n", "kok"),
+     "            router.proScrollToTopCounter += 1\n            router.proCoinCycleCounter += 1\n", "kok"),
     ("X8 Pro döngü sırası BTC→SOL→ETH", "Y4d",
      'let coins = ["BTC", "ETH", "SOL"]', 'let coins = ["BTC", "SOL", "ETH"]', "cry"),
     ("X9 üst çubuk yenileme dinleyicisi boşaltıldı", "Y6",
@@ -137,7 +136,7 @@ MUTASYONLAR += [
      '            .accessibilityLabel(AppLocale.t("sk.bar.menu", value: "Menu"))\n'
      '            .allowsHitTesting(false)\n', "bar"),
     ("E4 Signal tekrar basışta yenilemez", "Y6",
-     "                    refreshView()\n                    #if DEBUG\n",
+     "                    refreshView(ustBarTazeler: true)\n                    #if DEBUG\n",
      "                    #if DEBUG\n", "sig"),
     ("E5 Signal tekrar basışta tepeye kaymaz", "Y6",
      "                        proxy.scrollTo(Self.tepeCapasi, anchor: .top)\n", "", "sig"),
@@ -149,6 +148,32 @@ MUTASYONLAR += [
     ("E8 tekrar basış dünyanın değil hep Signal'in sayacını artırır", "Y4b",
      "            tekrarBasis[d, default: 0] += 1\n        }\n",
      "            tekrarBasis[.signal, default: 0] += 1\n        }\n", "kok"),
+    # ── Reader 2026-09-24: fren + çift istek ────────────────────────────
+    ("F1 fren söküldü (guard gitti)", "Y4b",
+     "            guard Self.frenGecer(simdi: simdi, son: sonTekrarBasis[d]) else {\n",
+     "            if false {\n", "kok"),
+    ("F2 fren süresi 0", "Y4f",
+     "static let tekrarBasisFreni: TimeInterval = 0.5",
+     "static let tekrarBasisFreni: TimeInterval = 0", "kok"),
+    ("F3 fren kararı hep geçer", "Y4f",
+     "        return simdi.timeIntervalSince(son) >= tekrarBasisFreni\n",
+     "        return true\n", "kok"),
+    ("F4 fren kararı ters (<)", "Y4f",
+     "simdi.timeIntervalSince(son) >= tekrarBasisFreni",
+     "simdi.timeIntervalSince(son) < tekrarBasisFreni", "kok"),
+    ("F5 fren son basışı kaydetmiyor", "Y4b",
+     "            sonTekrarBasis[d] = simdi\n", "", "kok"),
+    ("F6 Signal tekrar basışta tam refreshView (çift istek geri)", "Y6",
+     "                    refreshView(ustBarTazeler: true)\n",
+     "                    refreshView()\n", "sig"),
+    ("F7 refreshView seriyi koşulsuz ister", "Y6",
+     "            if !ustBarTazeler { signalVM.fetchSignalProgress() }\n",
+     "            signalVM.fetchSignalProgress()\n", "sig"),
+    ("F8 Signal tekrar basışta seriyi doğrudan ister", "Y6",
+     "                    refreshView(ustBarTazeler: true)\n",
+     "                    refreshView(ustBarTazeler: true)\n                    signalVM.fetchSignalProgress()\n", "sig"),
+    ("F9 aşağı çekip yenileme üst çubuk kipine düştü", "Y6",
+     "eylem: { refreshView() }", "eylem: { refreshView(ustBarTazeler: true) }", "sig"),
 ]
 HEDEF = {"dunya": KAYNAK, "kok": KOK_KABUK, "bar": UST_BAR, "cry": CRYPTO, "sig": SIGNAL}
 

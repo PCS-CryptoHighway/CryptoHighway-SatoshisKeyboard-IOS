@@ -71,7 +71,7 @@ struct Signal: View {
             .listenToLiveEquity(using: userVM)
             // Gömülüyken yenileme KAP sayfanındır; iki `refreshable` üst üste
             // binerse hangisinin koştuğu belirsizleşir.
-            .modifier(SignalYenileme(acik: !gomulu, eylem: refreshView))
+            .modifier(SignalYenileme(acik: !gomulu, eylem: { refreshView() }))
             .onAppear(perform: setupView)
             .sheet(isPresented: $applySignalSheet) {
                 ApplySignalSheet(
@@ -145,9 +145,9 @@ extension Signal {
                     withAnimation(RDLMotion.honest(.easeInOut(duration: 0.28))) {
                         proxy.scrollTo(Self.tepeCapasi, anchor: .top)
                     }
-                    refreshView()
+                    refreshView(ustBarTazeler: true)
                     #if DEBUG
-                    print("[skTekrarBasis] signal: tepeye + refreshView sayac=\(tekrarBasis)")
+                    print("[skTekrarBasis] signal: tepeye + refreshView(ustBarTazeler) sayac=\(tekrarBasis)")
                     #endif
                 }
             }
@@ -356,14 +356,19 @@ extension Signal {
         }
     }
 
-    private func refreshView() {
+    /// `ustBarTazeler` — SK'de Signal tuşuna tekrar basış (Reader 2026-09-24).
+    /// O an üst çubuk (`SKUstBarKoprusu`) cüzdanı ve seriyi (`/intel/progress`)
+    /// ZATEN tazeliyor; burada ikinci kez istenirse tek basış iki
+    /// `/intel/progress` doğuruyordu (denetim 2026-09-24). Aşağı çekip yenileme
+    /// (Classic ve SK) varsayılanı kullanır: davranışı birebir aynı.
+    private func refreshView(ustBarTazeler: Bool = false) {
         DispatchQueue.main.async {
-            userVM.getUserWallet(forceRefresh: true)
+            if !ustBarTazeler { userVM.getUserWallet(forceRefresh: true) }
             signalVM.getCurrentSignal(forceRefresh: true) {
                 signalVM.fetchReactions()
             }
             signalVM.fetchSignalPositions(forceRefresh: true)
-            signalVM.fetchSignalProgress()
+            if !ustBarTazeler { signalVM.fetchSignalProgress() }
             signalVM.fetchSignalCards(reset: true)
         }
     }
