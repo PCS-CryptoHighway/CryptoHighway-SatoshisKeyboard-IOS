@@ -154,6 +154,14 @@ silently re-price its own turns") — High'a dönmenin tek yolu yeni oturum.
 - **Kareler:** `karne/*` gitignore'lu (`.gitignore:80`); A4 `karne/skbeat/`e
   bakar.
 
+**KABUL — not adımı (2026-09-24, bu dalda ölçüldü):** `git diff --stat
+sk..sk-m1c` → yalnız `DURUM.md` (kod 0 satır ⇒ `.classic` varsayılanı ve
+`MainTabView` dokunulmadı) · Debug + Release (iOS Simulator) `** BUILD
+SUCCEEDED **` · kancalı push `✅ 346 NÖBET, KIRMIZI YOK (keşfedilen 346 ·
+bağımsız sayım 346 · .kod 346 = koşan 346)`, `sk_anatomi` A1–A3 tutuyor, A4
+ÖLÇÜLMEDİ (istisna, son 2026-10-05) · ⚠ kanca 34 sn (bütçe 30 sn; aynı anda
+başka oturumlar derliyordu — sebebi ölçülmedi).
+
 **Önerilen alt adımlar (her biri commit + DURUM satırı + 346+ nöbet + Debug +
 Release):** C1 kapı + kayıt + coordinator + boş kök (şerit) + `-skBeat` + üç
 kök nöbeti · C2 yazılan giriş + istem + AI satırı + `SKUyanis.strings` ·
