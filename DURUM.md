@@ -316,6 +316,8 @@ waking/awake + dört kare (`karne/skbeat/`).
   `uyanik` eşlik için yerinde (`sk_cekirdek_guard` 4320 alan ≡). `waking` ve
   `awake` kareleri yeniden çekildi; karşılaştırma `karne/m1c/h54-karsilastirma.png`
   (yerel). Kanıt: 347 nöbet kırmızısız · Debug + Release BUILD SUCCEEDED.
+  **Reader teyidi (2026-09-24):** kapsam YALNIZ klavye — ekranın geri kalanı
+  seçili temayı okumaya devam eder.
 
 > **Hüküm numaraları düzeltildi (orkestra, 2026-09-24):** h.49–h.51 eski defterde doluydu; bu dalın üç hükmü **h.52** kapı kuralı · **h.53** eşik sırası · **h.54** uyanık ışık rengi.
 
