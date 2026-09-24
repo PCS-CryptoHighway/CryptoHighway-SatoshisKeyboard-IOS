@@ -10,3 +10,27 @@
 "uyanis.serit.canli" = "Canlı veri";
 "uyanis.serit.cevrimdisi" = "Çevrimdışı";
 "uyanis.serit.sanal" = "Sanal $";
+
+/* EŞİK — h.53, M0 sırası (Logo + görünüm → Disclaimer → Guest) */
+"esik.altbaslik" = "SATOSHI'S KEYBOARD";
+"esik.ayarlar" = "İstediğin zaman Ayarlar'dan değiştirebilirsin.";
+"esik.devam" = "Devam";
+"esik.hesap" = "Hesabım var";
+"esik.marka" = "CRYPTOHIGHWAY";
+"esik.otomatik" = "Otomatik";
+"esik.otomatik.aciklama" = "Tema karar verir";
+"esik.renkler" = "Renkler";
+"esik.secici" = "Görünümünü seç";
+"esik.slogan" = "Canlı Veri · Sanal Para · Gerçek Disiplin";
+"esik.tamam" = "Tamam";
+"esik.tema.default" = "cryptohighway.app — derin lacivert, mint LED, amber";
+"esik.tema.dojo" = "LFA takımı — çivit, camgöbeği, lavanta";
+"esik.tema.highway" = "Gece yolu — daha derin lacivert, amber şerit çizgileri, mint farlar";
+"esik.tema.ledger" = "Mürekkep siyahı, yaldız altın, fildişi — kayıt salonu";
+"esik.tema.phosphor" = "Yeşil CRT — siyah camda P1 fosfor";
+"esik.tema.pro" = "Bugün App Store'daki CryptoHighway";
+"esik.tema.v" = "Satoshi's Keyboard — yerel sürüm";
+"esik.yazi" = "Yazı";
+"esik.yazi.mono" = "Her yerde SF Mono";
+"esik.yazi.sans" = "Inter gövde · mono etiketler";
+"esik.yazi.sansall" = "Her yerde Inter, etiketler de";

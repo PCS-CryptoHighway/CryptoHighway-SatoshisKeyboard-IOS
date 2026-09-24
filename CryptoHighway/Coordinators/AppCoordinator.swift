@@ -83,8 +83,20 @@ final class AppCoordinator: Coordinator {
 
     func start() {
         #if DEBUG
+        // h.53 — `-skEsik`: SK eşiği oturumsuz (yalıtım; faz gözlemcisi yok).
+        // Disclaimer kararı YEREL okumadır (`checkFirstLaunch`), ağ yok.
+        if SKEsikProbu.acik {
+            _ = LanguageManager.shared
+            disclaimerVM.checkFirstLaunch()
+            window?.makeKeyAndVisible()
+            startAuthFlow()
+            return
+        }
         if Self.kabukProbu || SKUyanisProbu.baslangic != nil {
             _ = LanguageManager.shared
+            // Uyanış probe'u da disclaimer'a uyar: kabul edilmemişse modal
+            // gelir ve intro saati bekler (h.53 ölçümü). Kabuk probe'u değişmez.
+            if SKUyanisProbu.baslangic != nil { disclaimerVM.checkFirstLaunch() }
             window?.makeKeyAndVisible()
             // Faz gözlemcisi KURULMAZ: kurulsaydı `.signedOut` gelir ve auth
             // akışı kabuğun üstüne binerdi. Probe bir kısayol değil, bir
@@ -528,6 +540,8 @@ final class AppCoordinator: Coordinator {
 
         let rootView = RootView()
             .environmentObject(router)
+            // h.53 — SK eşiği disclaimer adımını bu nesneyle yürütür.
+            .environmentObject(disclaimerVM)
             .environment(\.locale, LanguageManager.shared.locale)
             .id(LanguageManager.shared.currentLanguage)
         let hosting = UIHostingController(rootView: rootView)

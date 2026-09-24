@@ -82,6 +82,23 @@ struct GuestEntryView: View {
                     .padding(.top, normalizeHeight(12))
                     .padding(.horizontal, normalizeWidth(32))
 
+                // h.53 — SK eşiğinde (M0 GUEST kartı) hesabı olanın kapısı:
+                // bugünkü `AuthOptions` (Register · Sign in). CH eşiğinde bu
+                // ekran zaten `AuthOptions`un üstünde; satır orada çıkmaz.
+                if SKEsikKapisi.acik {
+                    Button {
+                        SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                        router.pushAuthOptions()
+                    } label: {
+                        Text(SKUyanisMetin.t("esik.hesap"))
+                            .font(.interOlcekli(normalize(13), relativeTo: .footnote, weight: .semibold))
+                            .foregroundStyle(Color.brandCyan)
+                            .frame(minHeight: normalize(44))
+                    }
+                    .buttonStyle(ScaleButtonStyle())
+                    .disabled(isSubmitting)
+                }
+
                 Spacer()
 
                 // his:[YOK] — GERİ / KAPATMA. Kapanış animasyonunun kendisi geri bildirimdir

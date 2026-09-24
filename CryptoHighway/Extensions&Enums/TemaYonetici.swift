@@ -49,8 +49,14 @@ final class TemaYonetici: ObservableObject {
 
     @Published private(set) var tema: SKTema
 
+    /// Yazı seçimi (h.53 eşik seçicisi). `nil` = "Auto": temanın preseti.
+    /// Anahtar yoksa bugünkü görünüm aynen (temanın kendi yazısı).
+    static let yaziAnahtari = "sk_yazi"
+    @Published private(set) var yaziSecimi: SKYaziSecimi?
+
     private init() {
         tema = Self.okunanTema()
+        yaziSecimi = UserDefaults.standard.string(forKey: Self.yaziAnahtari).flatMap(SKYaziSecimi.init(rawValue:))
         #if DEBUG
         // ÖLÇÜM İZİ (yalnız DEBUG) — "tema argümanı uygulandı mı" sorusunun
         // tahminle değil KAYITLA cevaplanması için. Bu deponun kayıtlı dersi:
@@ -83,12 +89,23 @@ final class TemaYonetici: ObservableObject {
         tema = yeni
     }
 
+    /// Oyuncunun yazı seçimi; `nil` = Auto (anahtar silinir).
+    func yaziSec(_ yeni: SKYaziSecimi?) {
+        guard yeni != yaziSecimi else { return }
+        if let yeni {
+            UserDefaults.standard.set(yeni.rawValue, forKey: Self.yaziAnahtari)
+        } else {
+            UserDefaults.standard.removeObject(forKey: Self.yaziAnahtari)
+        }
+        yaziSecimi = yeni
+    }
+
     // MARK: - Token'ların okuduğu kestirmeler
     //
     // Statik token'lar (`Color.brandCyan`, `RDLOlcu.aktif`…) her çağrıda
     // buradan okur. Singleton erişimi ucuzdur; ölçülen tek maliyet bir
     // sözlük araması değil, bir `switch`tir.
     static var palet: SKPalet { ortak.tema.palet }
-    static var yazi: SKYaziPreseti { ortak.tema.yazi }
+    static var yazi: SKYaziPreseti { ortak.yaziSecimi?.preset ?? ortak.tema.yazi }
     static var olcu: SKOlcu { ortak.tema.olcu }
 }

@@ -127,6 +127,9 @@ enum HesapKapsami {
         // (Aynı anahtar `-sk_tema <ad>` başlatma argümanıyla da verilir;
         //  argüman alanı UÇUCUdur, kalıcı tercihi bozmaz.)
         "sk_tema",
+        // `sk_yazi` — eşik seçicisinin yazı preseti (h.53). `sk_tema`nın
+        // kardeşi, aynı gerekçe; yoksa "Auto" (temanın yazısı).
+        "sk_yazi",
         // `sk_kabuk` ve `sk_pil_*` — 2.0 kabuğunun KONUMU (M1-B2): hangi kabuk
         // (Classic ↔ SK) ve her dünyanın pili nerede duruyordu. `sk_tema` ile
         // aynı sınıf: bunlar bir KAZANIM değil bir TERCİH/KONUMdur, telefona

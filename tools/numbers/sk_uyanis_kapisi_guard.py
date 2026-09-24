@@ -40,7 +40,8 @@ oyuncunun kabuk seçimini ezmez.
      ile seçilir; `basla()` cevapsız oyuncunun seçimini `!yanitliydi`
      koşulu altında yazar ve coordinator onun sonucunu akışa verir. Kural
      tablosunun kendisi U4'te (tekrar izleyen Classic oyuncusu → seçim korunur).
-  U7 PROBE YALNIZ DEBUG — `"-skBeat"` / `"-skTus"` argüman dizeleri yalnız
+  U7 PROBE YALNIZ DEBUG — `"-skBeat"` / `"-skTus"` / eşiğin `"-skEsik"` ·
+     `"-skEsikAdim"` (h.53) argüman dizeleri yalnız
      `#if DEBUG` dalının İÇİNDE geçer (`#else` dalı sayılmaz).
 
 ⚠ ÖLÇMEDİĞİ: sunucunun gerçekten cevap verdiğini (o bir oturumlu kare işi)
@@ -76,7 +77,7 @@ GIRDILER = [
     (re.compile(r"\bSKUyanisKapisi\.bitti\b"), {KAPI}),
     (re.compile(r"\bSKUyanisHesapKaydi\.durum\b"), {KAPI}),
 ]
-PROBE_ARGLARI = re.compile(r'"-sk(Beat|Tus)"')
+PROBE_ARGLARI = re.compile(r'"-sk(Beat|Tus|Esik|EsikAdim)"')
 
 SORU = re.compile(r"\bSKUyanisKapisi\.acik\b")
 ANAHTAR = re.compile(r'"sk_uyanis"')
@@ -208,7 +209,7 @@ def main() -> int:
     if ikinci_kapi:
         kirmizi.append(f"U5 İKİNCİ KAPI HESABI: kapının girdileri kapı dosyası dışında okunuyor: {ikinci_kapi}")
     if sizan:
-        kirmizi.append(f"U7 PROBE DEBUG DIŞINDA: `-skBeat`/`-skTus` `#if DEBUG` dalı dışında: {sizan}")
+        kirmizi.append(f"U7 PROBE DEBUG DIŞINDA: `-skBeat`/`-skTus`/`-skEsik*` `#if DEBUG` dalı dışında: {sizan}")
     ok, fikstur = fikstur_kos()
     if not ok:
         kirmizi.append(f"U4 KURAL TABLOSU: {fikstur}")

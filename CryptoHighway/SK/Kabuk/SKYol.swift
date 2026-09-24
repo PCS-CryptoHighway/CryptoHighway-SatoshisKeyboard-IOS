@@ -94,6 +94,8 @@ enum SKYol: String, CaseIterable, Hashable {
     case privacyPolicy
     case termsOfUse
     case updatePassword
+    /// h.53 — CH `Onboarding` sayfaları (eşik yayındayken eşikte çıkmaz).
+    case onboarding
 
     @MainActor
     func yurut(_ router: MainFlowRouter) {
@@ -158,6 +160,7 @@ enum SKYol: String, CaseIterable, Hashable {
         case .privacyPolicy:        router.pushPrivacyPolicy()
         case .termsOfUse:           router.pushTermsOfUse()
         case .updatePassword:       router.pushUpdatePassword()
+        case .onboarding:           router.pushOnboarding()
         }
     }
 }

@@ -450,6 +450,61 @@ kabuk yalnız `.skTerminal` dalında değişir. Mutasyon 14/14.
   yok) · h.46a · h.34 düzeltmesi (10.000 $ bağlanınca, aktarım serbest) bu
   adımı etkilemiyor — cüzdan vuruşunda (C4 sonrası) okunacak.
 
+### h.53 · EŞİK M0 SIRASIYLA — BİTTİ (2026-09-24)
+
+- **Sıra:** Logo + CHOOSE YOUR LOOK (COLORS · TYPE, CONTINUE, "Change it any
+  time in Settings.") → Disclaimer (bugünkü `DisclaimerModal`, DEĞİŞMEDİ;
+  kabul edilmişse atlanır) → GUEST (bugünkü `GuestEntryView`, 17+ · SET OUT)
+  + **"I have an account"** → bugünkü `AuthOptions` (Register · Sign in) →
+  oturum → uyanış. Kod: `SK/Esik/SKEsik.swift` · `RootView` (tek `if`) ·
+  `AuthFlowRouter` `.authOptions` · `GuestEntryView` (bağlantı yalnız SK
+  eşiğinde) · `AppCoordinator` (`-skEsik` probu, RootView'a `disclaimerVM`).
+- **Bayrak:** eşik uyanışla aynı bayrakta (`SKEsikKapisi.acik =
+  SKUyanisKapisi.yayinda || -skEsik`). Bugün `yayinda=false` ⇒ CH eşiği
+  (Onboarding → AuthOptions) AYNEN; yeni eşik yalnız DEBUG probuyla.
+- **Seçici:** yalnız koyu temalar — kural, liste değil (`SKTema.acik` =
+  zemin parlaklığı > 0,5): Default · Pro · V · Highway · Phosphor · Dōjō ·
+  Ledger. Yazı: Auto · Mono · Sans · Sans·all (pakette ailesi olanlar;
+  Forge/CRT/Serif/Tech font kararını bekliyor). Yeni anahtar `sk_yazi`
+  (CİHAZ, `HesapKapsami`); `TemaYonetici.yazi` = seçim ?? temanınki —
+  anahtar yoksa görünüm aynen.
+- **Eksiltme 0:** CH `Onboarding` sayfaları silinmedi; çekmecede: SK
+  LOOK · SETTINGS › ONBOARDING, Classic Help › Onboarding (`sideMenu.onboarding`
+  EN/TR) → yeni rota `.onboarding` (bitince geri döner). `AuthOptions`
+  "I have an account"un varışı.
+- **ÖLÇÜLDÜ — saat disclaimer'ı bekliyor:** `-skBeat intro
+  -hasSeenFirstLaunchDisclaimer NO` → modal ekranda, **15 sn'de `saat
+  başladı` satırı YOK** · aynı koşu `YES` ile → `saat başladı vurus=intro`
+  → `vurus=prompt` (log `karne/m1c/saat-kabul*.log`). Uyanış probu artık
+  disclaimer kararını okur (yerel `checkFirstLaunch`, ağ yok; kabuk probu
+  değişmedi). Eşikte: `-skEsikAdim devam` + kabulsüz → `CONTINUE
+  disclaimerAcik=true` ve modal; kabullü → doğrudan GUEST.
+- **ÖLÇÜLEMEDİ:** kabul DOKUNUŞU → GUEST geçişi ve SET OUT → uyanış zinciri
+  (simülatör dokunuş izni gelmedi; SET OUT gerçek Firebase anonim hesabı
+  açar = üretim kimliğine yazma, Reader onayı yok ⇒ denenmedi).
+- **Nöbetler:** ilk koşu 8 KIRMIZI, sekizi de haklı ve düzeltildi (mandal
+  büyütülmedi): hissiz 2 dokunuş · sabit punto 3 · ham animasyon · ritim
+  56/10 + ölçeksiz yarıçap 3 · yeni dolgu · `heavy` ağırlık · rota adı
+  (`.onboardingTour` → `.onboarding`) · cümle-anahtar + model metni.
+  U7 genişledi (`-skEsik`/`-skEsikAdim` yalnız DEBUG), mutasyon M15 →
+  **15/15**.
+- **KABUL:** `✅ 347 NÖBET, KIRMIZI YOK (347 · 347 · 347)` · Debug + Release
+  `** BUILD SUCCEEDED **` (yeni dosyalarda uyarı 0) · `MainTabView` +
+  `SKKabukKapisi` 0 satır · kareler `karne/m1c/` (yerel): `h53-esik-0`
+  (seçici) · `h53-esik-0-renkler` · `h53-esik-0-yazi` · `h53-esik-1-uyari` ·
+  `h53-esik-2-misafir` · `h53-saat-kabulsuz` + M0 eşleri `m0-esik-0/1/2`.
+- **M0 ile fark (kelimeyle):** (1) Disclaimer: M0 kısa kart "Live Data ·
+  Virtual $"; biz bugünkü uzun uyum metni (sunucudan, Ek B "değişmez") —
+  canlı dil başlığı §0.3 KARAR'ı metnin evinde (Server `disclaimer.config.ts`
+  + iOS yedeği) yazılmalı, istemcide yalnız biri değişirse iki gerçek olur.
+  (2) GUEST: M0 sade kart; biz CH ekranı (atmosfer, doktrin, tarih seçici).
+  (3) M0 zemininde üstte turkuaz parıltı + yıldız; bizde düz `rdlZemin`.
+- **⚠ `yayinda=true`dan önce (listeye eklendi):** (3) "Change it any time in
+  Settings." gerçek olmalı — Ayarlar › Look bugün YOK (M1-B4'te
+  bağlanmadı); tema değişimi uygulama geneline canlı değil (statik
+  token'lar, `TemaYonetici` başlığı) · (4) Classic'e bugünkü renkler
+  sabitlenmeden eşik seçimi Classic'i de boyar (§0.3, M1-E).
+
 ### DEVİR — sıradaki oturuma (bağlam %30 sınırında durdu)
 Sıra (handoff): **2 · h.53 eşik** (M0 `ch-sk-m0.html` BEATS 0–2: Logo +
 "CHOOSE YOUR LOOK" [COLORS · TYPE satırları, CONTINUE, "Change it any time in

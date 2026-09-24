@@ -14,7 +14,11 @@ struct RootView: View {
     var body: some View {
         NavigationStack(path: $router.path) {
             Group {
-                if hasSeenOnboarding {
+                // h.53 — SK eşiği (M0 sırası) uyanışla aynı bayrağın arkasında
+                // (`SKEsikKapisi`); kapalıyken bugünkü CH eşiği AYNEN.
+                if SKEsikKapisi.acik {
+                    SKEsikGorunumu()
+                } else if hasSeenOnboarding {
                     AuthOptions()
                 } else {
                     Onboarding(onFinished: {

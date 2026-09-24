@@ -48,6 +48,8 @@ final class AuthFlowRouter: ObservableObject {
         case avatarSelection
         case start
         case guestEntry
+        /// h.53 — SK eşiğinde "I have an account"un varışı (Register · Sign in).
+        case authOptions
     }
 
     var onSignedIn: () -> Void = {}
@@ -69,6 +71,7 @@ final class AuthFlowRouter: ObservableObject {
     func pushAvatarSelection() { path.append(Screen.avatarSelection) }
     func pushStart() { path.append(Screen.start) }
     func pushGuestEntry() { path.append(Screen.guestEntry) }
+    func pushAuthOptions() { path.append(Screen.authOptions) }
 
     // ── T19 (2026-08-17) — SignIn ↔ CreateAccount KARDEŞTİR, İNİŞ DEĞİL.
     //
@@ -154,6 +157,9 @@ final class AuthFlowRouter: ObservableObject {
                 .navigationBarBackButtonHidden()
         case .guestEntry:
             GuestEntryView()
+                .navigationBarBackButtonHidden()
+        case .authOptions:
+            AuthOptions()
                 .navigationBarBackButtonHidden()
         }
     }

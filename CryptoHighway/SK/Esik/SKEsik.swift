@@ -1,0 +1,392 @@
+//
+//  SKEsik.swift
+//  CryptoHighway · Satoshi's Keyboard eşiği (M1-C · h.53)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Uyanıştan önceki eşik, M0 sırasıyla (h.53 KARAR, Reader 2026-09-24):
+//    0 · Logo + "CHOOSE YOUR LOOK" (renk + yazı) → CONTINUE
+//    1 · Disclaimer — bugünkü `DisclaimerModal`, DEĞİŞMEZ (plan Ek B iOS-A:
+//        metin sunucudan, kapatılamaz, tek çıkış kabul) · kabul edilmişse atlanır
+//    2 · Guest — bugünkü `GuestEntryView` (17+ · SET OUT), altında
+//        "I have an account" → bugünkü `AuthOptions` (Register · Sign in)
+//    → oturum `.signedIn` → prefetch → uyanış (`SKUyanisKapisi`).
+//
+//  ═══ EKSİLTME YOK ═════════════════════════════════════════════════════════
+//  Eşik yayındayken CH'nin `Onboarding` sayfaları eşikte çıkmaz; silinmez,
+//  çekmecede yaşar (SK: LOOK · SETTINGS › ONBOARDING · Classic: Help ›
+//  Onboarding). `AuthOptions` "I have an account"un varışıdır.
+//
+//  ═══ BAYRAK ═══════════════════════════════════════════════════════════════
+//  Eşik uyanışla AYNI bayrağın arkasında doğar (`SKUyanisKapisi.yayinda`):
+//  uyanışsız bir SK eşiği Classic'e açılan yarım bir kapı olurdu. Bugün
+//  `yayinda = false` ⇒ eşik yalnız `-skEsik` (DEBUG) ile açılır; bugünkü CH
+//  eşiği (Onboarding → AuthOptions) aynen koşar.
+//
+//  ═══ SAAT ═════════════════════════════════════════════════════════════════
+//  Disclaimer kabul edilmeden intro saati BAŞLAMAZ: eşikte kabul, GUEST'ten
+//  önce istenir; uyanış kökü kabul edilmemiş (ya da politika sürümüyle yeniden
+//  açılmış) disclaimer'ı üstünde taşır ve saati onunla bekletir
+//  (`SKUyanisDisclaimerKatmani`).
+//
+
+import SwiftUI
+
+// MARK: - Kapı
+
+@MainActor
+enum SKEsikKapisi {
+    /// RootView'un TEK sorusu.
+    static var acik: Bool { SKUyanisKapisi.yayinda || SKEsikProbu.acik }
+}
+
+/// `-skEsik` (yalnız DEBUG): eşiği oturumsuz açar (`-kabukProbe` gibi bir
+/// YALITIM — faz gözlemcisi kurulmaz, sahte oturum yok). SET OUT gerçek misafir
+/// kaydıdır; probe onu taklit etmez.
+enum SKEsikProbu {
+    static let acik: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-skEsik")
+        #else
+        return false
+        #endif
+    }()
+
+    /// `-skEsikAdim devam|renkler|yazi` (yalnız DEBUG): görünümde CONTINUE'nun
+    /// ya da satırın AYNI yolunu çağırır (dokunuş izni olmayan kare koşusu için; `-skTus` emsali).
+    /// Disclaimer kabulünü TAKLİT ETMEZ — tek çıkış kabul düğmesidir.
+    static let adim: String? = {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        guard let ix = a.firstIndex(of: "-skEsikAdim"), ix + 1 < a.count else { return nil }
+        return a[ix + 1]
+        #else
+        return nil
+        #endif
+    }()
+}
+
+// MARK: - Metin
+
+enum SKEsikMetin {
+    static func t(_ key: String) -> String { SKUyanisMetin.t(key) }
+}
+
+// MARK: - 0 · Logo + görünüm seçici
+
+struct SKEsikGorunumu: View {
+    @EnvironmentObject private var router: AuthFlowRouter
+    @EnvironmentObject private var disclaimerVM: DisclaimerViewModel
+
+    /// Seçim `@State`te de tutulur: gövde onu okuduğu için seçim değişince
+    /// yeniden değerlendirilir ve rol renkleri (`Color.rdl…`, her çağrıda
+    /// `TemaYonetici`den okunur) yeni temayla çizilir — canlı önizleme.
+    @State private var tema: SKTema = TemaYonetici.ortak.tema
+    @State private var yazi: SKYaziSecimi? = TemaYonetici.ortak.yaziSecimi
+    @State private var sayfa: SKEsikSayfasi?
+    /// CONTINUE'dan sonra kabul bekleniyor (disclaimer adımı).
+    @State private var uyariAdimi = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            marka
+            Spacer(minLength: normalize(24))
+            secici
+        }
+        .padding(.horizontal, normalize(16))
+        .padding(.top, normalize(64))
+        .padding(.bottom, normalize(24))
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.rdlZemin.ignoresSafeArea())
+        .sheet(item: $sayfa) { s in
+            SKEsikSeciciSayfasi(sayfa: s, tema: $tema, yazi: $yazi)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+        // Disclaimer: Classic'in ve uyanış kökünün AYNI yolu — `.overlay { if }`
+        // (`disclaimer_kapanmaz_guard`: sheet/cover yok, tek çıkış kabul).
+        .overlay {
+            if uyariAdimi && disclaimerVM.showFirstLaunchModal {
+                DisclaimerModal()
+                    .transition(.opacity)
+            }
+        }
+        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, acik in
+            guard uyariAdimi, !acik else { return }
+            uyariAdimi = false
+            #if DEBUG
+            print("[skEsik] disclaimer kabul → guest")
+            #endif
+            router.pushGuestEntry()
+        }
+        .onChange(of: tema) { _, yeni in TemaYonetici.ortak.sec(yeni) }
+        .onChange(of: yazi) { _, yeni in TemaYonetici.ortak.yaziSec(yeni) }
+        #if DEBUG
+        .onAppear {
+            print("[skEsik] görünüm tema=\(tema.rawValue) disclaimerAcik=\(disclaimerVM.showFirstLaunchModal)")
+            switch SKEsikProbu.adim {
+            case "devam": DispatchQueue.main.asyncAfter(deadline: .now() + 1) { devam() }
+            case "renkler": sayfa = .renkler
+            case "yazi": sayfa = .yazi
+            default: break
+            }
+        }
+        #endif
+    }
+
+    // M0 BEATS[0]: logo 120 · CRYPTOHIGHWAY (vurgu, parıltı) · SATOSHI'S
+    // KEYBOARD · slogan (soluk, tek satır).
+    private var marka: some View {
+        VStack(spacing: 0) {
+            BrandGateMark(size: normalize(120))
+            Text(SKEsikMetin.t("esik.marka"))
+                .font(.rdlBaslik(normalize(24), relativeTo: .title2, weight: .bold))
+                .tracking(2)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlVurgu)
+                .shadow(color: Color.rdlVurgu.opacity(0.35), radius: 24)
+                .padding(.top, normalize(8))
+            Text(SKEsikMetin.t("esik.altbaslik"))
+                .font(.rdlGovde(normalize(13), relativeTo: .subheadline))
+                .tracking(3)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlMetin)
+                .padding(.top, normalize(2))
+            Text(SKEsikMetin.t("esik.slogan"))
+                .rdlYazi(.etiket)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlSoluk)
+                .padding(.top, normalize(24))
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private var secici: some View {
+        VStack(spacing: 0) {
+            Text(SKEsikMetin.t("esik.secici"))
+                .rdlYazi(.etiket)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlSoluk)
+                .padding(.bottom, normalize(4))
+            SKEsikSeciciSatiri(etiket: SKEsikMetin.t("esik.renkler")) {
+                HStack(spacing: normalize(8)) {
+                    SKEsikRenkOrnegi(tema: tema)
+                    Text(verbatim: tema.ad).rdlYazi(.kartBasligi).skTekSatir()
+                }
+            } eylem: { sayfa = .renkler }
+            .padding(.bottom, normalize(8))
+            SKEsikSeciciSatiri(etiket: SKEsikMetin.t("esik.yazi")) {
+                HStack(spacing: normalize(8)) {
+                    Text(verbatim: "Aa")
+                        .font(.rdlBaslik(normalize(15), relativeTo: .headline, weight: .bold))
+                    // M0 satırı yürürlükteki presetin adını yazar ("Mono");
+                    // "Auto" ayrımı sayfada.
+                    Text(yazi.map { SKEsikSeciciSayfasi.yaziAdi($0, tema: tema) } ?? tema.yaziPresetAdi)
+                        .rdlYazi(.kartBasligi).skTekSatir()
+                }
+            } eylem: { sayfa = .yazi }
+
+            Button(action: devam) {
+                Text(SKEsikMetin.t("esik.devam"))
+                    .rdlYazi(.dugme)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlVurguUstu)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: normalize(44))
+                    .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: RDLOlcu.dugmeKosesi))
+            }
+            .buttonStyle(ScaleButtonStyle())
+            .padding(.top, normalize(16))
+
+            Text(SKEsikMetin.t("esik.ayarlar"))
+                .rdlYazi(.bilgi)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlSoluk)
+                .padding(.top, normalize(8))
+        }
+    }
+
+    /// CONTINUE: disclaimer kabul edilmemişse önce o (sıra h.53), sonra GUEST.
+    private func devam() {
+        hapticFeedback(style: .light)
+        #if DEBUG
+        print("[skEsik] CONTINUE disclaimerAcik=\(disclaimerVM.showFirstLaunchModal)")
+        #endif
+        if disclaimerVM.showFirstLaunchModal {
+            withAnimation(RDLMotion.honest(RDLMotion.reveal)) { uyariAdimi = true }
+        } else {
+            router.pushGuestEntry()
+        }
+    }
+}
+
+// MARK: - Parçalar
+
+enum SKEsikSayfasi: String, Identifiable {
+    case renkler, yazi
+    var id: String { rawValue }
+}
+
+private struct SKEsikSeciciSatiri<Deger: View>: View {
+    let etiket: String
+    @ViewBuilder let deger: () -> Deger
+    let eylem: () -> Void
+
+    var body: some View {
+        Button {
+            hapticFeedback(style: .light)
+            eylem()
+        } label: {
+            HStack(spacing: normalize(8)) {
+                Text(etiket)
+                    .rdlYazi(.etiket)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlSoluk)
+                Spacer(minLength: normalize(8))
+                deger().foregroundStyle(Color.rdlMetin)
+                Image(systemName: "chevron.right")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(Color.rdlSoluk)
+            }
+            .padding(.horizontal, normalize(12))
+            .frame(minHeight: normalize(48))
+            // M0 `.pickrow`: kart zemini + çizgi çerçeve.
+            .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi))
+            .overlay(RoundedRectangle(cornerRadius: RDLOlcu.kartKosesi).stroke(Color.rdlCizgi, lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(ScaleButtonStyle())
+    }
+}
+
+/// Temanın dört rengi (zemin · kart · vurgu · amber) — M0'nun `sws` şeridi.
+/// Renkler temanın kendi paletinden; sabit hex yok.
+struct SKEsikRenkOrnegi: View {
+    let tema: SKTema
+
+    var body: some View {
+        let p = tema.palet
+        HStack(spacing: normalize(4)) {
+            ForEach([p.zemin, p.kart, p.vurgu, p.amber], id: \.self) { hex in
+                Color(hex: hex)
+                    .frame(width: normalize(14), height: normalize(14))
+                    .clipShape(RoundedRectangle(cornerRadius: normalize(4)))
+                    .overlay(RoundedRectangle(cornerRadius: normalize(4)).stroke(Color.rdlCizgi, lineWidth: 1))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Renk / yazı sayfası
+
+struct SKEsikSeciciSayfasi: View {
+    let sayfa: SKEsikSayfasi
+    @Binding var tema: SKTema
+    @Binding var yazi: SKYaziSecimi?
+    @Environment(\.dismiss) private var kapat
+
+    /// Bugün yalnız koyu temalar (açıklar M1-E kontrast kapısında).
+    static var temalar: [SKTema] { SKTema.allCases.filter { !$0.acik } }
+
+    static func yaziAdi(_ s: SKYaziSecimi?, tema: SKTema) -> String {
+        guard let s else { return SKEsikMetin.t("esik.otomatik") + " · " + tema.yaziPresetAdi }
+        switch s {
+        case .mono: return "Mono"
+        case .sans: return "Sans"
+        case .sansall: return "Sans · all"
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(SKEsikMetin.t(sayfa == .renkler ? "esik.renkler" : "esik.yazi"))
+                    .rdlYazi(.kartBasligi)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlMetin)
+                Spacer()
+                Button {
+                    hapticFeedback(style: .light)
+                    kapat()
+                } label: {
+                    Text(SKEsikMetin.t("esik.tamam"))
+                        .rdlYazi(.dugme)
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlMetin)
+                        .padding(.horizontal, normalize(12))
+                        .frame(height: normalize(44))
+                }
+                .buttonStyle(ScaleButtonStyle())
+            }
+            ScrollView {
+                VStack(spacing: 0) {
+                    if sayfa == .renkler {
+                        ForEach(Self.temalar) { t in
+                            satir(secili: tema == t, baslik: t.ad,
+                                  aciklama: SKEsikMetin.t("esik.tema.\(t.rawValue)")) {
+                                SKEsikRenkOrnegi(tema: t)
+                            } eylem: { tema = t }
+                        }
+                    } else {
+                        satir(secili: yazi == nil,
+                              baslik: Self.yaziAdi(nil, tema: tema),
+                              aciklama: SKEsikMetin.t("esik.otomatik.aciklama")) {
+                            aa(tema.yazi)
+                        } eylem: { yazi = nil }
+                        ForEach(SKYaziSecimi.allCases) { s in
+                            satir(secili: yazi == s, baslik: Self.yaziAdi(s, tema: tema),
+                                  aciklama: SKEsikMetin.t("esik.yazi.\(s.rawValue)")) {
+                                aa(s.preset)
+                            } eylem: { yazi = s }
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, normalize(16))
+        .padding(.top, normalize(16))
+        .background(Color.rdlKart.ignoresSafeArea())
+    }
+
+    private func aa(_ p: SKYaziPreseti) -> some View {
+        Text(verbatim: "Aa")
+            .font(.rdlAile(p.baslik, normalize(16), relativeTo: .headline, weight: .bold))
+            .foregroundStyle(Color.rdlMetin)
+            .frame(width: normalize(40))
+    }
+
+    private func satir<Ornek: View>(secili: Bool, baslik: String, aciklama: String,
+                                    @ViewBuilder ornek: () -> Ornek,
+                                    eylem: @escaping () -> Void) -> some View {
+        Button {
+            hapticFeedback(style: .light)
+            eylem()
+        } label: {
+            HStack(spacing: normalize(12)) {
+                ornek()
+                VStack(alignment: .leading, spacing: normalize(2)) {
+                    Text(baslik)
+                        .rdlYazi(.kartBasligi)
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlMetin)
+                    Text(aciklama)
+                        .rdlYazi(.bilgi)
+                        .foregroundStyle(Color.rdlSoluk)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                if secili {
+                    Image(systemName: "checkmark")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(Color.rdlVurgu)
+                }
+            }
+            .padding(.vertical, normalize(8))
+            .frame(minHeight: normalize(44))
+            .overlay(alignment: .bottom) { Rectangle().fill(Color.rdlCizgi).frame(height: 1) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(ScaleButtonStyle())
+        .accessibilityAddTraits(secili ? .isSelected : [])
+    }
+}

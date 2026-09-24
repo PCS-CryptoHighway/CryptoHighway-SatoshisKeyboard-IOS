@@ -163,6 +163,9 @@ final class MainFlowRouter: ObservableObject {
         case cryptoEquipment   // Activity > CryptoHighway slot → push (eski sheet `CryptoMarketEquipSection` yerine)
         case streakHub   // Plan §63 (2026-05-02) — LFA tab artık LFAGame; StreakHubView'a erişim Side-Navigator push'tan
         case tutorials  // Side-Navigator → Help → centralized tutorial hub
+        /// h.53 — CH'nin ilk açılış `Onboarding` sayfaları. SK eşiği yayındayken
+        /// eşikte çıkmazlar; silinmez, çekmeceden (SK + Classic) açılır.
+        case onboarding
         case dailyChallenge   // Side-Navigator → Daily → Plan §16.3 modifier rotator
         case achievements     // Side-Navigator + Profile → milestone wall (client-side computed)
         case subscriptionStatus
@@ -674,6 +677,11 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.tutorials)
     }
 
+    func pushOnboarding() {
+        triggerNavLoading()
+        activePath.append(.onboarding)
+    }
+
     func pushDailyChallenge() {
         triggerNavLoading()
         activePath.append(.dailyChallenge)
@@ -940,6 +948,8 @@ final class MainFlowRouter: ObservableObject {
             case .cryptoEquipment: CryptoEquipmentView()
             case .streakHub: StreakHubView()
             case .tutorials: TutorialHubView()
+            // Bitince (Skip ya da son sayfa) geldiği yere döner.
+            case .onboarding: Onboarding(onFinished: { [weak self] in self?.pop() })
             case .dailyChallenge: DailyChallengeView()
             case .achievements: AchievementsView()
             case .subscriptionStatus: SubscriptionStatus()

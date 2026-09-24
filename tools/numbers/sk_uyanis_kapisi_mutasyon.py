@@ -16,6 +16,7 @@ MUTASYON SINAVI — sk_uyanis_kapisi_guard.py (M1-C, 2026-09-24)
   M12 tekrar izleyen Classic oyuncusu SK'ye düşüyor (h.46a)      → U8 🔴
   M13 çıkış tablosu ters (yanıtlıya SK)                           → U4 🔴
   M14 `basla()` seçimi koşulsuz SK yazıyor                         → U8 🔴
+  M15 eşiğin `-skEsik` okuması `#if DEBUG` dışına çıktı (h.53)     → U7 🔴
 
 Dosyalar geçici bozulur, nöbet koşar, bayt bayt geri yazılır.
 Koşum: python3 tools/numbers/sk_uyanis_kapisi_mutasyon.py
@@ -32,6 +33,7 @@ KURAL = KOK / "CryptoHighway/SK/Cekirdek/SKUyanisKapiKurali.swift"
 KAPI = KOK / "CryptoHighway/SK/Uyanis/SKUyanisKapisi.swift"
 KAYIT = KOK / "CryptoHighway/SK/Uyanis/SKUyanisHesapKaydi.swift"
 KOORD = KOK / "CryptoHighway/Coordinators/AppCoordinator.swift"
+ESIK = KOK / "CryptoHighway/SK/Esik/SKEsik.swift"
 
 MUTASYONLAR = [
     ("M1 prefetch kaydı yüklemiyor", "U1", KOORD,
@@ -74,6 +76,9 @@ MUTASYONLAR = [
     ("M14 basla koşulsuz yazıyor", "U8", KAPI,
      "if !yanitliydi && SKUyanisProbu.baslangic == nil {",
      "if SKUyanisProbu.baslangic == nil {"),
+    ("M15 -skEsik DEBUG dışında", "U7", ESIK,
+     "        #if DEBUG\n        return ProcessInfo.processInfo.arguments.contains(\"-skEsik\")",
+     "        #if !DEBUG\n        return ProcessInfo.processInfo.arguments.contains(\"-skEsik\")"),
 ]
 
 
@@ -83,7 +88,7 @@ def kos():
 
 
 def main() -> int:
-    asil = {p: p.read_bytes() for p in (ROOT, SAHNE, KURAL, KAPI, KAYIT, KOORD)}
+    asil = {p: p.read_bytes() for p in (ROOT, SAHNE, KURAL, KAPI, KAYIT, KOORD, ESIK)}
     if kos()[0] != 0:
         print("🔴 ÖN KOŞUL — nöbet mutasyondan ÖNCE kırmızı; sınav anlamsız.")
         return 1

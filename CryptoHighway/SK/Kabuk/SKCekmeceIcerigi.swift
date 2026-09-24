@@ -98,6 +98,7 @@ enum SKCekmeceIcerigi {
             .init(ad: "PASSWORD",      hedef: .yol(.updatePassword)),
             .init(ad: "PRIVACY",       hedef: .yol(.privacyPolicy)),
             .init(ad: "TERMS",         hedef: .yol(.termsOfUse)),
+            .init(ad: "ONBOARDING",    hedef: .yol(.onboarding)),
         ]),
     ]
 

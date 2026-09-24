@@ -87,6 +87,27 @@ struct SKYaziPreseti {
     let eksikAile: String?
 }
 
+/// Oyuncunun yazı seçimi (h.53 eşik seçicisi · M0 `PRESETS`). `nil` = "Auto":
+/// temanın kendi preseti. Listede YALNIZ pakette ailesi olan presetler var:
+/// Forge · CRT · Serif · Tech eksik fontlarla en yakın aileye düşerdi ve Mono'dan
+/// ayırt edilemezdi — seçicide aynı görünen iki satır yalan olurdu (font kararı
+/// Reader'da, `SKYaziPreseti.eksikAile`).
+enum SKYaziSecimi: String, CaseIterable, Identifiable {
+    case mono
+    case sans
+    case sansall
+
+    var id: String { rawValue }
+
+    var preset: SKYaziPreseti {
+        switch self {
+        case .mono:    return SKYaziPreseti(govde: .sfMono, baslik: .sfMono, etiket: .sfMono, eksikAile: nil)
+        case .sans:    return SKYaziPreseti(govde: .inter, baslik: .inter, etiket: .sfMono, eksikAile: nil)
+        case .sansall: return SKYaziPreseti(govde: .inter, baslik: .inter, etiket: .inter, eksikAile: nil)
+        }
+    }
+}
+
 // MARK: - Palet (renk rolleri · dize)
 
 /// On dört renk rolü. Değerler DİZEDİR; `Color`a çevirme kanon dosyasının
@@ -260,6 +281,28 @@ enum SKTema: String, CaseIterable, Identifiable {
                            kazanc: "FFC24B", veri: "9AD1FF", zarar: "FF6B6B",
                            amber: "F0E6C8", kor: "FF9F43", menekse: "C7B4FF",
                            vurguUstu: "2A1E00")
+        }
+    }
+
+    /// Açık zeminli tema mı (Simple · Focus). Açık temalar M1-E'nin kontrast
+    /// kapısı yeşil olana dek seçicide YOK (ORKESTRA 2026-09-22 ölçümü: koyu
+    /// kart üstünde siyah yazı, 1,00:1). Liste değil kural: zemin parlaklığı.
+    var acik: Bool {
+        guard let n = UInt32(palet.zemin, radix: 16) else { return false }
+        let r = Double((n >> 16) & 0xFF), g = Double((n >> 8) & 0xFF), b = Double(n & 0xFF)
+        return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 > 0.5
+    }
+
+    /// Temanın kendi yazı presetinin M0 adı (seçicide "Auto · Mono").
+    var yaziPresetAdi: String {
+        switch self {
+        case .varsayilan, .highway: return "Mono"
+        case .simple, .focus:       return "Sans · all"
+        case .pro:                  return "Sans"
+        case .v:                    return "Forge"
+        case .phosphor:             return "CRT"
+        case .dojo:                 return "Tech"
+        case .ledger:               return "Serif"
         }
     }
 
