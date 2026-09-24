@@ -207,6 +207,41 @@ waking/awake + dört kare (`karne/skbeat/`).
   (`SKUyanisProbu.tuketildi`), yoksa bitişte kapı yeniden açılıp döngü
   kurardı.
 
+### C2 · YAZILAN GİRİŞ + İSTEM + AI SATIRI — BİTTİ (2026-09-24)
+
+- **Kod:** `SKUyanisSatirlari.swift` — saf `SKUyanisYazim.yazilan` (prototipin
+  `typed`ı birebir) + `aiHarfi`; yapraklar `SKUyanisGirisSatirlari` (LINE1 ·
+  LINE2, 14 px gövde, amber gölge, imleç), `SKUyanisIstemi` ("Tap the
+  keyboard", pulse 1,6 s, etiket rolü soluk), `SKUyanisAISatiri` (SK·AI
+  rozeti + 42 ms'lik harfler, `.periodic` kadansı). Akış: `awake` →
+  `strike-offer` = AI_DELAY + n·42 + OFFER_AFTER_AI (n = o dildeki harf).
+  `SKUyanis.strings` en+tr: satir1 · satir2 · ai · istem (TR taslak, Reader'a).
+- **🔴 İKİ GERÇEK KUSUR KAREDE YAKALANDI (kod "var"dı, ekran boştu):**
+  1. **Boş `ZStack`in `onAppear`i ateşlenmedi** → disclaimer yokken saat
+     hiç başlamadı. Katmana görünmez `Color.clear` zemin kondu.
+  2. **`ObservableObject` + `@ObservedObject` yaprağı yenilemedi:**
+     `objectWillChange` yayınlandı (sink ile görüldü), gövde iki ilk
+     çizimden sonra BİR KEZ BİLE yeniden değerlendirilmedi. Sebep
+     **ÖLÇÜLEMEDİ**. `SKUyanisAkisi` `@Observable`a geçti → ilk denemede
+     çizildi (gerekçe dosya başlığında). ⚠ Aynı desen SK kabuğunda
+     (`SKKabukSecimi`, `SKKabukDurumu`) çalışıyor görünüyor — fark
+     bulunamadı; M1-E'ye izlenecek iz.
+  3. `paused: true` ile doğan `TimelineView(.animation)` kapı açılınca
+     akmadı → yapraklar başlangıç anını `Date` (opsiyonel değil) alır,
+     ebeveyn saat başlamadan yaprağı kurmaz.
+- **Zaman ölçüldü:** `saat başladı` → `vurus=prompt` **4,05 sn** (T_PROMPT
+  4000) — konsol damgası. Kare dizisinde AI satırı yazılıyor ve satır
+  bitince `strike-offer`e geçiliyor (satır sökülüyor).
+- **Nöbet düzeltmeleri:** istem nabzı `TimelineView(.animation)` çıplaktı
+  (`surekli_kare_guard` S1) → tavanlı; istem etiket rengi `rdlSoluk`
+  (`sk_etiket_rengi_guard` E1).
+- **KABUL:** `✅ 346 NÖBET, KIRMIZI YOK` · kök mutasyonu 9/9 · Debug +
+  Release `** BUILD SUCCEEDED **` · `SK/Kabuk`+`View` 0 satır · kareler
+  `karne/m1c/` (yerel, gitignore): `c2-intro` (yazım ortası) · `c2-prompt` ·
+  `c2-awake-ai` + M0 eşleri `m0-intro/prompt/awake`. Fark (kelimeyle): M0
+  satırları sans, bizde tema `default`un mono preseti (§0.3 tema tablosu);
+  M0'da klavye var, bizde C3'te; M0 LIVE, biz OFFLINE (probe oturumsuz).
+
 ## 2026-09-23 · M1-B BİRLEŞİM + TESTFLIGHT KAPISI (dal `sk`) — KAPANDI; ilk 2.0 TestFlight (2001) YÜKLENDİ (adım 5)
 
 > Reader kararı 2026-09-23: `sk-duzelt` → `sk` birleşir. Aşağıdaki iki başlık (NÖBET HİJYENİ · KÖK) birleşimle aynı dosyaya girdi; ikisi de olduğu gibi, satır silinmedi.

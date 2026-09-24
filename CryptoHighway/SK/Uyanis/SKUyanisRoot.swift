@@ -49,7 +49,9 @@ struct SKUyanisRoot: View {
 // MARK: - Sahne (akışı gözleyen yaprak)
 
 private struct SKUyanisSahnesi: View {
-    @ObservedObject var akis: SKUyanisAkisi
+    /// `@Observable`: yaprak yalnız OKUDUĞU alanlara abonedir; kök hiçbirini
+    /// okumaz, yani kök vuruşla yeniden değerlendirilmez.
+    let akis: SKUyanisAkisi
 
     var body: some View {
         // Prototipte şerit `fixed` ve içerik `pt-14` (56 px) başlar; şerit
@@ -57,10 +59,27 @@ private struct SKUyanisSahnesi: View {
         // (`kap_dili_guard` K4) harfi. Şerit bu yüzden üstte, içerik altında.
         VStack(spacing: 0) {
             SKUyanisSeridi()
-            VStack(spacing: normalize(12)) {
-                if akis.vurus.sira >= SKVurus.awake.sira {
-                    SKUyanisFiyatSatiri()
-                        .transition(.opacity.combined(with: .move(edge: .top)))
+            VStack(spacing: normalize(16)) {
+                // Strike'tan itibaren (compact) giriş satırları çekilir.
+                if akis.vurus.sira < SKVurus.strikeLive.sira, let bas = akis.introBaslangic {
+                    SKUyanisGirisSatirlari(introBaslangic: bas,
+                                           introTamam: akis.introTamam,
+                                           uyandi: akis.uyandi,
+                                           introda: akis.vurus == .intro)
+                }
+                VStack(spacing: normalize(12)) {
+                    if akis.vurus.sira >= SKVurus.awake.sira {
+                        SKUyanisFiyatSatiri()
+                            .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
+                }
+                VStack(spacing: normalize(12)) {
+                    if akis.vurus == .prompt {
+                        SKUyanisIstemi()
+                    }
+                    if akis.vurus == .awake, let bas = akis.uyanikBaslangic {
+                        SKUyanisAISatiri(uyanikBaslangic: bas)
+                    }
                 }
                 Spacer(minLength: 0)
             }
@@ -250,6 +269,10 @@ private struct SKUyanisDisclaimerKatmani: View {
 
     var body: some View {
         ZStack {
+            // ⚠ BOŞ ZStack'in `onAppear`i ATEŞLENMEZ (ölçüldü 2026-09-24: modal
+            //   yokken saat hiç başlamadı, intro boş kaldı). Görünmez ve
+            //   dokunulmaz bir zemin yaprağın var olmasını garanti eder.
+            Color.clear.allowsHitTesting(false)
             if disclaimerVM.showFirstLaunchModal {
                 DisclaimerModal()
                     .transition(.opacity)

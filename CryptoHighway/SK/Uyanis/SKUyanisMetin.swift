@@ -17,9 +17,13 @@ enum SKUyanisMetin {
 
     /// EN KANONİK GÖVDE — `en.lproj/SKUyanis.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
+        "uyanis.ai": "I've been asleep since 2009. The market is live. Want to feel it?",
         "uyanis.fiyat.parite": "BTC / USDT",
+        "uyanis.istem": "Tap the keyboard",
         "uyanis.rozet.canli": "LIVE",
         "uyanis.rozet.cevrimdisi": "OFFLINE",
+        "uyanis.satir1": "> 2009. Satoshi wrote Bitcoin on this keyboard.",
+        "uyanis.satir2": "> Then it went dark.",
         "uyanis.serit.baglaniyor": "Connecting",
         "uyanis.serit.canli": "Live data",
         "uyanis.serit.cevrimdisi": "Offline",

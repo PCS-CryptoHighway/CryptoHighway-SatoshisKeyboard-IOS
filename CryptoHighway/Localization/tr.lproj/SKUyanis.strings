@@ -1,7 +1,11 @@
 /* UYANIŞ — Satoshi's Keyboard'un ilk dakikası (M1-C) · TASLAK, Reader onayına */
+"uyanis.ai" = "2009'dan beri uyuyordum. Piyasa canlı. Hissetmek ister misin?";
 "uyanis.fiyat.parite" = "BTC / USDT";
+"uyanis.istem" = "Klavyeye dokun";
 "uyanis.rozet.canli" = "CANLI";
 "uyanis.rozet.cevrimdisi" = "ÇEVRİMDIŞI";
+"uyanis.satir1" = "> 2009. Satoshi Bitcoin'i bu klavyede yazdı.";
+"uyanis.satir2" = "> Sonra karanlığa gömüldü.";
 "uyanis.serit.baglaniyor" = "Bağlanıyor";
 "uyanis.serit.canli" = "Canlı veri";
 "uyanis.serit.cevrimdisi" = "Çevrimdışı";

@@ -17,27 +17,45 @@
 //  Bu nesne kökte `let` durur; onu yalnız YAPRAKLAR gözler. Kök gövdesi
 //  vuruş değişince yeniden değerlendirilmez.
 //
+//  ⚠ NEDEN `@Observable`, `ObservableObject` DEĞİL (ölçüldü 2026-09-24):
+//    ilk yazım `ObservableObject` + `@Published` idi ve yaprak
+//    `@ObservedObject` ile gözlüyordu. `objectWillChange` YAYINLANDI (sink
+//    ile görüldü) ama yaprağın gövdesi BİR KEZ BİLE yeniden değerlendirilmedi
+//    (gövdeye konan iz iki ilk çizimden sonra sustu; iOS 27 simülatör,
+//    `-skBeat intro`). Sebep ÖLÇÜLEMEDİ. `@Observable`a geçince aynı akış
+//    ilk denemede çizildi. Ayrıca doğru olan da bu: yaprak yalnız OKUDUĞU
+//    alana abonedir, kök hiçbirini okumaz.
+//
 //  ═══ BU ADIMDA ════════════════════════════════════════════════════════════
 //  intro → prompt (T_PROMPT) · intro/prompt → waking (tuş) · waking → awake
-//  (WAKE_MS). awake → strike-offer AI satırıyla (C2) gelir; strike ve
-//  sonrası sonraki adımlarda.
+//  (WAKE_MS) · awake → strike-offer (AI_DELAY + n·42 + OFFER_AFTER_AI; n =
+//  AI satırının o dildeki harf sayısı). Strike ve sonrası sonraki adımlarda.
 //
 
 import Foundation
+import Observation
 
 @MainActor
-final class SKUyanisAkisi: ObservableObject {
+@Observable
+final class SKUyanisAkisi {
 
-    @Published private(set) var vurus: SKVurus
+    private(set) var vurus: SKVurus
     /// Klavyeyi uyandıran tuşun kodu (prototipin `origin`i) — uyanma dalgası
     /// oradan yayılır.
-    @Published private(set) var koken: String?
+    private(set) var koken: String?
     /// intro saatinin başladığı an. `nil` = saat henüz başlamadı (disclaimer
     /// kabul edilmeden intro başlamaz — not §1).
-    @Published private(set) var introBaslangic: Date?
+    private(set) var introBaslangic: Date?
+    /// `awake`e girilen an — AI satırının harf saati buradan akar.
+    private(set) var uyanikBaslangic: Date?
 
-    private var bekleyenler: [Task<Void, Never>] = []
-    private let bitis: () -> Void
+    /// AI satırının harf aralığı (ms). Kaynak: `Landing.tsx`
+    /// `setInterval(…, 42)` — adlandırılmış bir sabit değil, satır içi sayı;
+    /// bu yüzden `SKUyanisZamanlari`nda (A3) değil burada.
+    static let aiHarfMs = 42
+
+    @ObservationIgnored private var bekleyenler: [Task<Void, Never>] = []
+    @ObservationIgnored private let bitis: () -> Void
 
     init(baslangic: SKVurus = .intro, bitis: @escaping () -> Void) {
         self.vurus = baslangic
@@ -58,6 +76,9 @@ final class SKUyanisAkisi: ObservableObject {
     func saatiBaslat() {
         guard introBaslangic == nil else { return }
         introBaslangic = Date()
+        #if DEBUG
+        print("[skUyanis] saat başladı vurus=\(vurus.rawValue)")
+        #endif
         vurusaGirildi(vurus)
     }
 
@@ -83,6 +104,9 @@ final class SKUyanisAkisi: ObservableObject {
 
     private func gec(_ yeni: SKVurus) {
         vurus = yeni
+        #if DEBUG
+        print("[skUyanis] vurus=\(yeni.rawValue)")
+        #endif
         vurusaGirildi(yeni)
     }
 
@@ -94,6 +118,11 @@ final class SKUyanisAkisi: ObservableObject {
             sonra(ms: max(0, kalan)) { $0.ilerleEger(.intro, .prompt) }
         case .waking:
             sonra(ms: SKUyanisZamanlari.uyanmaMs) { $0.ilerleEger(.waking, .awake) }
+        case .awake:
+            uyanikBaslangic = Date()
+            sonra(ms: Self.teklifeKalanMs(harf: SKUyanisMetin.t("uyanis.ai").count)) {
+                $0.ilerleEger(.awake, .strikeOffer)
+            }
         default:
             break
         }
@@ -103,6 +132,11 @@ final class SKUyanisAkisi: ObservableObject {
     private func ilerleEger(_ from: SKVurus, _ to: SKVurus) {
         guard vurus == from else { return }
         gec(to)
+    }
+
+    /// awake → strike-offer süresi: AI susar, sonra teklif gelir.
+    static func teklifeKalanMs(harf: Int) -> Int {
+        SKUyanisZamanlari.aiGecikmesiMs + harf * aiHarfMs + SKUyanisZamanlari.teklifAiSonrasiMs
     }
 
     /// intro saatinden bu yana geçen süre (ms); saat başlamadıysa 0.
