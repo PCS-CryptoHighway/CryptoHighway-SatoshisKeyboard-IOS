@@ -3978,6 +3978,32 @@
 "sk.bilgi.canli.durak" = "STOPS ON THIS RAIL";
 "sk.bilgi.canli.acik" = "ALREADY BUILT";
 "sk.bilgi.canli.sonraki" = "NEXT ON PRESS";
+
+/* KAYNAK İZİ (DERSLER KARAR 13) — iz kodu balonu ve ⓘ bölümü */
+"sk.iz.baslik" = "SOURCE TRACE";
+"sk.iz.ipucu" = "TAP AGAIN: SOURCE TRACE";
+"sk.iz.baglaniyor" = "CONNECTING…";
+"sk.iz.offline" = "OFFLINE";
+"sk.iz.kayittaYok" = "NOT IN THE REGISTER";
+"sk.iz.durum.dogrulandi" = "VERIFIED";
+"sk.iz.durum.kural" = "GAME RULE";
+"sk.iz.durum.uyusmuyor" = "MISMATCH";
+"sk.iz.durum.dogrulanamadi" = "UNVERIFIED";
+"sk.iz.etiket.durum" = "STATUS";
+"sk.iz.etiket.kaynak" = "SOURCE";
+"sk.iz.etiket.belge" = "DOCUMENT";
+"sk.iz.etiket.erisim" = "ACCESSED";
+"sk.iz.etiket.olcum" = "MEASURED";
+"sk.iz.etiket.canli" = "LIVE";
+"sk.iz.etiket.gercekte" = "REAL WORLD";
+"sk.iz.etiket.kod" = "TRACE CODE";
+"sk.iz.sonOlcum" = "last measured %@ UTC";
+"sk.iz.kayitlaAyni" = "same as the record";
+"sk.iz.kayittanFarkli" = "differs from the record";
+"sk.iz.a11y.kod" = "Source trace %@";
+"sk.iz.a11y.birinci" = "Explains this value";
+"sk.iz.a11y.ikinci" = "Shows where this comes from";
+"sk.iz.a11y.belge" = "Opens the document in the app";
 /* B4 · Mode, anahtarın iki yakası, tek seferlik kart */
 "sk.kabuk.baslik" = "MODE";
 "sk.kabuk.aciklama" = "Same account, same progress — a different shell.";

@@ -1,4 +1,4 @@
-87
+88
 # 🔴 93 → 85 (2026-09-09, AYNI GÜN) — İLERLEME DEĞİL, ÖLÇÜM DÜZELTMESİ.
 # Nöbet yorumları SOYMUYORDU: bir AÇIKLAMA satırındaki `.onTapGesture` sözü
 # jest sanılıyordu. Kardeş nöbet `tap_a11y_guard` soyuyor ve 60 kumanda
@@ -74,3 +74,11 @@
 #   düğme sanardı — bu nöbetin kendi sınıflaması 'ARKA PLAN / KLAVYE'.
 #   Kör oyuncunun kaçış yolu ayrıca var: `.accessibilityAction(.escape)`.
 #   Emsal aynı desenle bir tur önce geçti: `SKCekmece` (85 → 86).
+
+# ── 2026-09-25 · 87 → 88 (KAYNAK İZİ, DERSLER KARAR 13) ─────────────────
+#   `SKIzBalonKatmani` · iz balonu açıkken sahneyi örten saydam katman. Bir
+#   KUMANDA DEĞİL, ARKA PLAN: `Button` olsaydı VoiceOver ekranın tamamını bir
+#   düğme sanardı. Dokunuşun YERİNE bakar (koda düştüyse kodun 1 → 2 → kapalı
+#   adımı, değilse kapanış) — konum veren tek jest budur. Katman VoiceOver'dan
+#   gizli; kör oyuncu kodun kendi `Button`ıyla ilerler, balondan
+#   `.accessibilityAction(.escape)` ile çıkar. Emsal `SKBilgiSayfasi` (86 → 87).

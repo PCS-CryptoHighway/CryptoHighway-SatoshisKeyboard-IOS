@@ -69,7 +69,7 @@ struct SKBilgiSayfasi: View {
                     .accessibilityHidden(true)
                     .zIndex(1)
 
-                panel(sayfa, istek.canli)
+                panel(sayfa, istek.kimlik, istek.canli)
                     .background(Color.rdlZemin.ignoresSafeArea(edges: .bottom))
                     .overlay(alignment: .top) {
                         Rectangle().fill(Color.rdlCizgi).frame(height: 1)
@@ -89,7 +89,7 @@ struct SKBilgiSayfasi: View {
 
     // ── Panel ────────────────────────────────────────────────────────────
 
-    private func panel(_ s: SKBilgiSayfa, _ canli: [SKCanliDeger]) -> some View {
+    private func panel(_ s: SKBilgiSayfa, _ kimlik: String, _ canli: [SKCanliDeger]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             tutamak
             // ⚠ KISA SAYFA UZUN PANEL AÇMAZ — VE BU İKİ KEZ ÖLÇÜLDÜ.
@@ -103,7 +103,7 @@ struct SKBilgiSayfasi: View {
             //   Kalan yol ÖLÇMEK: gövde kendi boyunu bildirir, panel
             //   `min(boy, tavan)` olur. Bir tahmin değil bir sayı.
             ScrollView(.vertical, showsIndicators: false) {
-                govdeYigini(s, canli)
+                govdeYigini(s, kimlik, canli)
                     .background(
                         GeometryReader { g in
                             Color.clear.preference(key: SKGovdeBoyu.self,
@@ -133,7 +133,7 @@ struct SKBilgiSayfasi: View {
         return govdeBoyu > 0 ? min(govdeBoyu, tavan) : tavan
     }
 
-    private func govdeYigini(_ s: SKBilgiSayfa, _ canli: [SKCanliDeger]) -> some View {
+    private func govdeYigini(_ s: SKBilgiSayfa, _ kimlik: String, _ canli: [SKCanliDeger]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             bolumBasligi("WHAT IT IS", "sk.bilgi.ne", ustBosluk: 0)
             // ⚠ `verbatim:` — bu dize `.strings` KANALINDAN GEÇMEZ ve beyanı
@@ -170,6 +170,17 @@ struct SKBilgiSayfasi: View {
             if !canli.isEmpty {
                 bolumBasligi("LIVE VALUES", "sk.bilgi.canli")
                 ForEach(canli) { d in canliSatir(d) }
+            }
+
+            // KAYNAK İZİ (DERSLER KARAR 13): bu sayfanın anlattığı gerçek-dünya
+            // sayılarının ve oyun kurallarının iz kodları. Tablo kayıttan
+            // ÜRETİLİR (`SKKaynakIziSayfalari`, `kaynak_izi_guard` eşitliği
+            // ölçer); sayfanın kodu yoksa bölüm çizilmez.
+            let izler = SKKaynakIziSayfalari.kodlar(kimlik)
+            if !izler.isEmpty {
+                bolumBasligi("SOURCE TRACE", "sk.iz.baslik")
+                SKIzAkisi(kodlar: izler)
+                    .padding(.top, normalize(8))
             }
 
             kapatDugmesi

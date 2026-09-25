@@ -208,9 +208,14 @@ struct TpSlPosition: View {
                     Spacer(minLength: normalizeWidth(40))
 
                     VStack(alignment: .leading) {
-                        Text(AppLocale.t("Stop Loss"))
-                            .font(.inter(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark)
+                        HStack(spacing: normalizeWidth(6)) {
+                            Text(AppLocale.t("Stop Loss"))
+                                .font(.inter(normalize(12), weight: .medium))
+                                .foregroundStyle(.colorTextMutedDark)
+                            // KAYNAK İZİ — SL bandı, likidasyon ipucu ve dar bant
+                            // eşiği. Kod etiketin yanında; bant satırı sarılır.
+                            SKIzKodu("EKZ5NPQ1")
+                        }
 
                         CustomRoundedTextField(
                             value: $stopLoss,
@@ -306,11 +311,15 @@ struct TpSlPosition: View {
                 // DOLUM DÜRÜSTLÜĞÜ — seviye bir EŞİKTİR, garanti değildir.
                 // Slippage'ı gizleyen bir simülasyon gerçek piyasaya yanlış
                 // hazırlar; bu ürünün varlık sebebine aykırıdır.
-                Text(AppLocale.t("trade.tpsl.triggersNote"))
-                    .font(.inter(normalize(10), weight: .semibold))
-                    .foregroundStyle(.colorTextMutedDark2)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.top, normalizeHeight(12))
+                HStack(spacing: normalizeWidth(6)) {
+                    Text(AppLocale.t("trade.tpsl.triggersNote"))
+                        .font(.inter(normalize(10), weight: .semibold))
+                        .foregroundStyle(.colorTextMutedDark2)
+                    // KAYNAK İZİ — tetik, seviyeyi geçen tick'ten dolar.
+                    SKIzKodu("EKY78QTP")
+                }
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top, normalizeHeight(12))
 
                 Text(
                     "When the market crosses your level, the position closes at the price of the tick that crossed it — which can be past your level, for better or worse."
@@ -344,5 +353,7 @@ struct TpSlPosition: View {
         // Bant + dürüstlük satırları için yükseltilmiş detent.
         .presentationDetents([.height(normalizeHeight(392))])
         .presentationDragIndicator(.visible)
+        // KAYNAK İZİ — sheet'in kendi balon katmanı (yalnız SK kabuğunda).
+        .skIzAltSahnesi("tpsl")
     }
 }

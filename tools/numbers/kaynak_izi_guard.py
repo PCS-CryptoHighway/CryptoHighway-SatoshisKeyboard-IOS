@@ -1,0 +1,196 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+KAYNAK İZİ NÖBETİ — ekrandaki her iz kodu kayıtta çözülür; bağsız kullanım
+yalnız AZALIR (DERSLER KARAR 13 · plan §0.3 KAYNAK İZİ, 2026-09-25)
+
+═══ NE ÖLÇER ═════════════════════════════════════════════════════════════════
+Kayıt Server'dadır (`src/content/sk/kaynak-izi/kayit.json`, orkestra kararı 4);
+yolunu sunucu köprüsü verir (`bash tools/ortak/sunucu_koprusu.sh --yol`;
+paralel sunucu dalında `SK_SUNUCU_WORKTREE=<kardeş klasör>`).
+
+  Y1 KOD ÇÖZÜLÜR   Swift'teki her `SKIzKodu("XXXXXXXX")` ve üretilmiş ⓘ
+                   tablosundaki her kod kayıtta VAR. Olmayan kod, oyuncuya
+                   "bu sayının kaynağı var" deyip boş balon açmaktır.
+  Y2 TABLO TAZE    `SKKaynakIziSayfalari.swift` kayıttan yeniden üretilince
+                   BAYTI BAYTINA aynı (`izler.py --yaz`). Elle düzenlenmiş ya
+                   da bayat tablo kırmızı.
+  Y3 DEFTER DOĞRU  `tools/kaynak-izi/baglar.tsv`nin her satırının kaydı var
+                   (kod + dosya + satır kayıtta aynı kullanım), Swift dosyası o
+                   kodu GERÇEKTEN çiziyor; Swift'te çizilen her kod defterde.
+                   Kodsuz bir `SKIzKodu(` yalnız `SK/KaynakIzi/` içinde olur.
+  Y4 ⓘ BAĞLI       `SKBilgiSayfasi` tabloyu okuyor ve `SKIzAkisi`ni çiziyor;
+                   SK kökü sahneyi kuruyor. Yoksa tablodaki bağlar kağıt
+                   üstündedir — o bağlar SAYILMAZ, kırmızı.
+  Y5 CIRCIR        Oyuncunun gördüğü iOS kullanımlarından (kayıtta `IOS/`,
+                   yeri "görünmez" değil) kodu HİÇBİR yüzeye bağlanmamış
+                   olanların sayısı ≤ TABAN. Liste her koşuda basılır.
+                   Sayı tabanın altına inerse "TABAN SIKILABİLİR" der; taban
+                   yalnız aşağı yazılır.
+
+═══ YEŞİL OLMAYAN HÂLLER ═════════════════════════════════════════════════════
+  · Kayıt bulunamadı / okunamadı → 🔴 ÖLÇÜLEMEDİ (asla yeşil değil).
+  · Swift ağacı boş ya da hiç kod yok → 🔴 VAKUM.
+
+⚠ KAPSAM, YAZILI: nöbet kodun ekranda GÖRÜNDÜĞÜNÜ değil, çağrının kaynakta
+  durduğunu ölçer. Görünürlük karesi karneye aittir (`karne/kaynak-izi/`).
+  Kayıttaki `satir` alanı kaydın ölçüldüğü anki satırdır — kimliktir, canlı
+  satır numarası değil; Y3 onu kayıtla eşler, dosyada aramaz.
+
+Mutasyon sınavı: `python3 tools/kaynak-izi/kaynak_izi_mutasyon.py`
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK / "tools" / "ortak"))
+sys.path.insert(0, str(KOK / "tools" / "kaynak-izi"))
+from kaynak import yorumsuz  # noqa: E402
+import izler  # noqa: E402
+
+TABAN = 32
+IOS = KOK / "CryptoHighway"
+IZ_KLASORU = IOS / "SK" / "KaynakIzi"
+BILGI_SAYFASI = IOS / "SK" / "Bilgi" / "SKBilgiSayfasi.swift"
+KOK_KABUK = IOS / "SK" / "Kabuk" / "SKKokKabuk.swift"
+SWIFT_DIBI = 400
+KOD = re.compile(r'\bSKIzKodu\(\s*"([^"]*)"\s*\)')
+CAGRI = re.compile(r'\bSKIzKodu\(')
+KOD_BICIMI = re.compile(r"^[0-9A-Z]{8}$")
+
+
+def main() -> int:
+    kayit, hata = izler.kayit_oku()
+    if kayit is None:
+        print(f"🔴 ÖLÇÜLEMEDİ: kaynak izi kaydı okunamadı — {hata}. "
+              '"bakamadım" ile "temiz" aynı değildir.')
+        return 1
+    kodlar = {r.get("kod") for r in kayit.get("kayitlar", [])}
+    if len(kodlar) < 50:
+        print(f"🔴 VAKUM: kayıtta yalnız {len(kodlar)} kod (≥50 beklenir).")
+        return 1
+
+    swift = sorted(IOS.rglob("*.swift"))
+    if len(swift) < SWIFT_DIBI:
+        print(f"🔴 VAKUM: {len(swift)} Swift dosyası (≥{SWIFT_DIBI} beklenir).")
+        return 1
+
+    kirmizi: list[str] = []
+
+    # ── Swift'teki kodlar ────────────────────────────────────────────────
+    cizilen: dict[str, set[str]] = {}          # swift yolu (göreli) → kodlar
+    for p in swift:
+        t = yorumsuz(p.read_text(encoding="utf-8", errors="ignore"))
+        if "SKIzKodu(" not in t:
+            continue
+        rel = str(p.relative_to(KOK))
+        bulunan = KOD.findall(t)
+        for k in bulunan:
+            if not KOD_BICIMI.match(k):
+                kirmizi.append(f"Y1 {rel}: '{k}' 8 karakterlik iz kodu değil")
+            elif k not in kodlar:
+                kirmizi.append(f"Y1 {rel}: {k} kayıtta YOK")
+        if bulunan:
+            cizilen.setdefault(rel, set()).update(bulunan)
+        if IZ_KLASORU not in p.parents:
+            serbest = len(CAGRI.findall(t)) - len(bulunan)
+            if serbest > 0:
+                kirmizi.append(f"Y3 {rel}: {serbest} kodsuz SKIzKodu( çağrısı "
+                               "(yalnız SK/KaynakIzi/ içinde olur)")
+    swift_kod_sayisi = sum(len(v) for v in cizilen.values())
+    if swift_kod_sayisi == 0:
+        print("🔴 VAKUM: Swift'te hiç iz kodu yok — yüzey bağları sökülmüş.")
+        return 1
+
+    # ── Y2: tablo tazeliği + Y1 tablo kodları ────────────────────────────
+    beklenen = izler.swift_uret(kayit)
+    try:
+        mevcut = izler.TABLO.read_text(encoding="utf-8")
+    except OSError:
+        mevcut = None
+    tablo, cozulmeyen = izler.sayfa_tablosu(kayit)
+    if mevcut is None:
+        kirmizi.append("Y2 SKKaynakIziSayfalari.swift YOK — `python3 tools/kaynak-izi/izler.py --yaz`")
+    elif mevcut != beklenen:
+        kirmizi.append("Y2 SKKaynakIziSayfalari.swift kayıtla EŞİT DEĞİL (bayat ya da elle "
+                       "düzenlenmiş) — `python3 tools/kaynak-izi/izler.py --yaz`")
+    for s, ks in tablo.items():
+        for k in ks:
+            if k not in kodlar:
+                kirmizi.append(f"Y1 tablo {s}: {k} kayıtta YOK")
+
+    # ── Y4: ⓘ bölümü ve kök sahnesi gerçekten bağlı mı ───────────────────
+    bilgi = yorumsuz(BILGI_SAYFASI.read_text(encoding="utf-8")) if BILGI_SAYFASI.is_file() else ""
+    ibag = "SKKaynakIziSayfalari.kodlar(" in bilgi and "SKIzAkisi(" in bilgi
+    if not ibag:
+        kirmizi.append("Y4 SKBilgiSayfasi SOURCE TRACE bölümünü çizmiyor "
+                       "(SKKaynakIziSayfalari.kodlar + SKIzAkisi) — ⓘ bağları kağıt üstünde")
+    kokt = yorumsuz(KOK_KABUK.read_text(encoding="utf-8")) if KOK_KABUK.is_file() else ""
+    if "SKIzBalonKatmani(sahne:" not in kokt or "skIzSahnesi" not in kokt:
+        kirmizi.append("Y4 SK kökü iz sahnesini kurmuyor (SKIzBalonKatmani + skIzSahnesi) — "
+                       "hiçbir kod çizilmez")
+
+    # ── Y3: bağ defteri ──────────────────────────────────────────────────
+    baglar, bhata = izler.baglar_oku()
+    kirmizi += [f"Y3 {h}" for h in bhata]
+    kullanimlar = {(r["kod"], u.get("dosya"), u.get("satir"))
+                   for r in kayit.get("kayitlar", []) for u in (r.get("kullanim") or [])}
+    defterde: dict[str, set[str]] = {}
+    bagli_swift: set[tuple] = set()
+    for b in baglar:
+        anahtar = (b["kod"], b["dosya"], b["satir"])
+        if anahtar not in kullanimlar:
+            kirmizi.append(f"Y3 baglar.tsv:{b['no']} {b['kod']} @ {b['dosya']}:{b['satir']} "
+                           "kayıtta böyle bir kullanım YOK")
+            continue
+        if b["kod"] not in cizilen.get(b["swift"], set()):
+            kirmizi.append(f"Y3 baglar.tsv:{b['no']} {b['swift']} {b['kod']}'u ÇİZMİYOR")
+            continue
+        defterde.setdefault(b["swift"], set()).add(b["kod"])
+        bagli_swift.add(anahtar)
+    for rel, ks in sorted(cizilen.items()):
+        for k in sorted(ks - defterde.get(rel, set())):
+            if k in kodlar:
+                kirmizi.append(f"Y3 {rel}: {k} çiziliyor ama baglar.tsv'de yok")
+
+    # ── Y5: kapsam cırcırı ───────────────────────────────────────────────
+    gorunen = izler.gorunen_ios(kayit)
+    bagsiz = []
+    ibaglar = 0
+    for u in gorunen:
+        anahtar = (u["kod"], u["dosya"], u["satir"])
+        if u["dosya"].startswith(izler.BILGI_ONEK):
+            s = izler.sayfa_bul(u["dosya"], u["satir"])
+            if ibag and s is not None and u["kod"] in tablo.get(s, []):
+                ibaglar += 1
+                continue
+        elif anahtar in bagli_swift:
+            continue
+        bagsiz.append(u)
+
+    if kirmizi:
+        print(f"🔴 KAYNAK İZİ KIRIK: {len(kirmizi)} ihlal")
+        for s in kirmizi[:40]:
+            print(f"   ✕ {s}")
+        return 1
+
+    print(f"   bağsız görünen iOS kullanımı ({len(bagsiz)}):")
+    for u in bagsiz:
+        print(f"   · {u['kod']} {u['dosya'][4:]}:{u['satir']} — {u['yer'][:70]}")
+    if len(bagsiz) > TABAN:
+        print(f"🔴 CIRCIR: bağsız görünen kullanım {len(bagsiz)} > taban {TABAN} — "
+              "yeni bir gerçek-dünya sayısı kodsuz ekrana çıktı ya da bir bağ söküldü.")
+        return 1
+    if len(bagsiz) < TABAN:
+        print(f"   ⓘ TABAN SIKILABİLİR: {len(bagsiz)} < {TABAN} (tools/numbers/kaynak_izi_guard.py TABAN)")
+    print(f"✅ KAYNAK İZİ: {len(kodlar)} kayıt · Swift {swift_kod_sayisi} kod/{len(bagli_swift)} bağ · "
+          f"ⓘ {len(tablo)} sayfa/{ibaglar} bağ · bağsız {len(bagsiz)} ≤ taban {TABAN} "
+          f"(görünen {len(gorunen)}) · çözülmeyen ⓘ {len(cozulmeyen)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

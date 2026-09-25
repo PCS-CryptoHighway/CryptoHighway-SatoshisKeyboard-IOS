@@ -1,0 +1,188 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+MUTASYON SINAVI — tools/numbers/kaynak_izi_guard.py (KAYNAK İZİ, 2026-09-25)
+
+Her mutasyon nöbeti KIRMIZIYA düşürmek ZORUNDA; düşürmeyen mutasyon nöbetin
+kör noktasıdır ve sınavı kırmızı yapar. Kapanışta mutasyonsuz havuz YEŞİL
+olmalı (yoksa sınav "her şey kırmızı" diye geçerdi).
+
+═══ NİYE KUM HAVUZU ════════════════════════════════════════════════════════
+Kayıt BAŞKA BİR DEPODADIR (Server). O depoya yazmak bu betiğin işi değil.
+Sınav depo düzeninin kopyasını geçici bir klasörde kurar:
+    <tmp>/IOS/tools/numbers/kaynak_izi_guard.py      (bayt bayt aynı)
+    <tmp>/IOS/tools/kaynak-izi/{izler.py,baglar.tsv}
+    <tmp>/IOS/tools/ortak/{kaynak.py,sunucu_koprusu.sh}
+    <tmp>/IOS/CryptoHighway/**/*.swift + SK/Bilgi/icerik/*.json
+    <tmp>/Server/.git/ + src/content/sk/kaynak-izi/kayit.json
+Kayıt, köprünün gösterdiği gerçek sunucudan alınır (`SK_SUNUCU_WORKTREE`
+geçerli). Gerçek ağacın dokunulmadığı `git status` önce = sonra ile ölçülür.
+
+⚠ Bu dosya nöbet DEĞİLDİR: dosya YAZAR; koşucunun keşif deseni bilerek tek
+  parça yazılmaz. Elle koşum:
+      SK_SUNUCU_WORKTREE=Server-kaynak python3 tools/kaynak-izi/kaynak_izi_mutasyon.py
+"""
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import izler  # noqa: E402
+
+NOBET = Path("tools/numbers/kaynak_izi_guard.py")
+KOPYA = [NOBET, Path("tools/kaynak-izi/izler.py"), Path("tools/kaynak-izi/baglar.tsv"),
+         Path("tools/ortak/kaynak.py"), Path("tools/ortak/sunucu_koprusu.sh")]
+TIME = "CryptoHighway/NewComponents/Crypto/TimeSelect.swift"
+COIN = "CryptoHighway/NewComponents/Crypto/CoinValue.swift"
+BILGI = "CryptoHighway/SK/Bilgi/SKBilgiSayfasi.swift"
+KOKK = "CryptoHighway/SK/Kabuk/SKKokKabuk.swift"
+TABLO = "CryptoHighway/SK/KaynakIzi/SKKaynakIziSayfalari.swift"
+KAYIT = Path("Server") / izler.KAYIT_REL
+
+
+def git_durumu() -> str:
+    return subprocess.run(["git", "status", "--porcelain"], cwd=KOK,
+                          capture_output=True, text=True).stdout
+
+
+def havuz_kur(td: Path, kayit_yolu: Path) -> Path:
+    ios = td / "IOS"
+    for rel in KOPYA:
+        (ios / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(KOK / rel, ios / rel)
+    for p in (KOK / "CryptoHighway").rglob("*"):
+        if p.is_file() and (p.suffix == ".swift" or (p.suffix == ".json" and "SK/Bilgi" in str(p))):
+            hedef = ios / p.relative_to(KOK)
+            hedef.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(p, hedef)
+    (td / "Server" / ".git").mkdir(parents=True)
+    (td / KAYIT).parent.mkdir(parents=True)
+    shutil.copy2(kayit_yolu, td / KAYIT)
+    return ios
+
+
+def kos(ios: Path, env_ek: dict | None = None) -> tuple[int, str]:
+    env = {k: v for k, v in os.environ.items() if k != "SK_SUNUCU_WORKTREE"}
+    env.update(env_ek or {})
+    r = subprocess.run([sys.executable, str(ios / NOBET)], capture_output=True, text=True,
+                       cwd=ios, env=env)
+    return r.returncode, r.stdout + r.stderr
+
+
+def degistir(p: Path, eski: str, yeni: str) -> None:
+    t = p.read_text(encoding="utf-8")
+    if eski not in t:
+        raise RuntimeError(f"mutasyon çapası yok: {p.name}: {eski[:50]}")
+    p.write_text(t.replace(eski, yeni, 1), encoding="utf-8")
+
+
+def mutasyonlar(td: Path, ios: Path):
+    """(ad, beklenen alt dizge, uygula, ek ortam)"""
+    def m_yok_kod(): degistir(ios / COIN, 'SKIzKodu("FKEZ4MKK")', 'SKIzKodu("ZZZZ9999")')
+    def m_kayit_yok(): (td / KAYIT).unlink()
+    def m_tablo_bayat():
+        p = ios / TABLO
+        t = p.read_text(encoding="utf-8").splitlines(keepends=True)
+        p.write_text("".join(s for s in t if '"terminal.costs"' not in s), encoding="utf-8")
+    def m_tablo_elle(): degistir(ios / TABLO, '"mf.page": ["ATQH5X13"]', '"mf.page": ["UCT88WB1"]')
+    def m_defter_yalan(): degistir(ios / "tools/kaynak-izi/baglar.tsv",
+                                   f"26\t{TIME}", f"26\t{COIN}")
+    def m_bag_sokuldu(): degistir(ios / TIME, 'SKIzKodu("MAG4JXT2")', "EmptyView()")
+    def m_bag_ve_defter():
+        m_bag_sokuldu()
+        p = ios / "tools/kaynak-izi/baglar.tsv"
+        p.write_text("".join(s for s in p.read_text(encoding="utf-8").splitlines(keepends=True)
+                             if not s.startswith("MAG4JXT2\t")), encoding="utf-8")
+    def m_defterde_yok(): degistir(ios / TIME, 'SKIzKodu("MAG4JXT2")',
+                                   'SKIzKodu("MAG4JXT2")\n            SKIzKodu("UCT88WB1")')
+    def m_ibolum(): degistir(ios / BILGI, "SKIzAkisi(", "EmptyView(); _ = (")
+    def m_kok(): degistir(ios / KOKK, 'SKIzBalonKatmani(sahne: "kok")', "EmptyView()")
+    def m_kayittan_sil():
+        p = td / KAYIT
+        d = json.loads(p.read_text(encoding="utf-8"))
+        d["kayitlar"] = [r for r in d["kayitlar"] if r["kod"] != "KLMKM9Z6"]
+        p.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    def m_kodsuz(): degistir(ios / COIN, 'SKIzKodu("FKEZ4MKK")',
+                             'SKIzKodu("FKEZ4MKK")\n                    SKIzKodu(String(price))')
+    def m_vakum():
+        for p in (ios / "CryptoHighway").rglob("*.swift"):
+            p.unlink()
+    def m_yorum(): degistir(ios / TIME, 'SKIzKodu("MAG4JXT2")', '// SKIzKodu("MAG4JXT2")')
+    def m_bicim(): degistir(ios / TIME, 'SKIzKodu("MAG4JXT2")', 'SKIzKodu("mag4jxt2")')
+    def m_hic(): pass
+    return [
+        ("M1 Swift'te kayıtta olmayan kod", "kayıtta YOK", m_yok_kod, None),
+        ("M2 kayıt dosyası yok", "ÖLÇÜLEMEDİ", m_kayit_yok, None),
+        ("M3 ⓘ tablosu bayat (sayfa düştü)", "EŞİT DEĞİL", m_tablo_bayat, None),
+        ("M4 ⓘ tablosu elle düzenlendi", "EŞİT DEĞİL", m_tablo_elle, None),
+        ("M5 defter başka dosyayı gösteriyor", "ÇİZMİYOR", m_defter_yalan, None),
+        ("M6 yüzeyden kod söküldü", "ÇİZMİYOR", m_bag_sokuldu, None),
+        ("M7 kod + defter satırı birlikte söküldü", "CIRCIR", m_bag_ve_defter, None),
+        ("M8 defterde olmayan kod çiziliyor", "baglar.tsv'de yok", m_defterde_yok, None),
+        ("M9 ⓘ SOURCE TRACE bölümü söküldü", "Y4 SKBilgiSayfasi", m_ibolum, None),
+        ("M10 kök sahnesi söküldü", "Y4 SK kökü", m_kok, None),
+        ("M11 kayıttan kayıt silindi", "kayıtta YOK", m_kayittan_sil, None),
+        ("M12 kodsuz SKIzKodu( dışarıda", "kodsuz SKIzKodu(", m_kodsuz, None),
+        ("M13 Swift ağacı boş", "VAKUM", m_vakum, None),
+        ("M14 köprü adı yanlış", "ÖLÇÜLEMEDİ", m_hic, {"SK_SUNUCU_WORKTREE": "Yok"}),
+        ("M15 kod yoruma alındı", "ÇİZMİYOR", m_yorum, None),
+        ("M16 kod biçimi bozuk", "8 karakterlik", m_bicim, None),
+    ]
+
+
+def main() -> int:
+    kayit, hata = izler.kayit_oku()
+    kok, _ = izler.sunucu_koku()
+    if kayit is None or kok is None:
+        print(f"🔴 ÖLÇÜLEMEDİ: gerçek kayıt yok — {hata}")
+        return 1
+    git_once = git_durumu()
+    satirlar, gecen, toplam = [], 0, 0
+    with tempfile.TemporaryDirectory() as t:
+        td = Path(t)
+        ios = havuz_kur(td, kok / izler.KAYIT_REL)
+        kod, cikti = kos(ios)
+        if kod != 0:
+            print("🔴 HAVUZ KIRMIZI BAŞLADI — sınav anlamsız:\n" + cikti[-800:])
+            return 1
+        for ad, beklenen, uygula, env in mutasyonlar(td, ios):
+            toplam += 1
+            yedek = td.parent / (td.name + ".yedek")
+            shutil.copytree(td, yedek)
+            try:
+                uygula()
+                kod, cikti = kos(ios, env)
+            finally:
+                shutil.rmtree(td)
+                shutil.move(str(yedek), str(td))
+            ilk = next((s.strip() for s in cikti.splitlines() if beklenen in s), "")
+            if kod == 1 and ilk:
+                gecen += 1
+                satirlar.append(f"🟢 {ad:42s} → KIRMIZI  {ilk[:70]}")
+            else:
+                satirlar.append(f"🔴 {ad:42s} → NÖBET KÖR (çıkış {kod}, `{beklenen}` yok)")
+        kod, son = kos(ios)
+        satirlar.append(f"ⓘ  kapanış ölçümü (havuz, mutasyonsuz)       → "
+                        f"{'🟢' if kod == 0 else '🔴'} {son.strip().splitlines()[-1][:70] if son else ''}")
+        if kod != 0:
+            gecen = -1
+    git_temiz = git_durumu() == git_once
+    print("═══ MUTASYON KARNESİ — kaynak_izi_guard ═══\n")
+    print("\n".join(satirlar))
+    print(f"\n{max(gecen, 0)}/{toplam} mutasyon kırmızı yaktı · gerçek ağaç dokunulmadı "
+          f"(git status değişmedi): {'✅' if git_temiz else '🔴'}")
+    return 0 if (gecen == toplam and git_temiz) else 1
+
+
+# ⚠ Koşucunun keşif deseni bilerek tek parça yazılmaz: bu betik dosya YAZAR,
+# paralel süite giremez (emsal tools/sk-bilgi/ayna_mutasyon.py).
+if __name__ == "__main__":
+    _kod = main()
+    sys.exit(_kod)

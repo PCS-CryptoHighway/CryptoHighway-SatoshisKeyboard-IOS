@@ -84,7 +84,14 @@ struct SKKokKabuk: View {
 
             SKCekmece(acik: $cekmeceAcik)
             SKBilgiSayfasi(istek: $bilgiIstegi)
+            // KAYNAK İZİ balon katmanı — ⓘ sayfasının da ÜSTÜNDE (sayfadaki
+            // kodların balonu sayfanın önünde açılır). Yaprak: kendi
+            // yayıncısını kendisi gözler, kökün gövdesine reaktif kaynak girmez.
+            SKIzBalonKatmani(sahne: "kok")
         }
+        // Sahne: bu kökün altındaki her `SKIzKodu` çizilir. Classic bu değeri
+        // hiç yazmaz ⇒ paylaşılan CH ekranlarında Classic'te kod görünmez.
+        .environment(\.skIzSahnesi, "kok")
         // M1-B4 · kare argümanı (DEBUG-only) — Classic çekmecesiyle AYNI
         // kapı, çünkü iki çekmecenin karesi aynı koşuda alınmalı; iki ayrı
         // alet iki ayrı kareyi kıyaslanamaz kılardı. Gerekçe `SKKareProbu`da.

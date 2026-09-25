@@ -28,6 +28,8 @@ struct TimeSelect: View {
         HStack {
             TimeButtons(intervals: $selectedIntervals, selectedTime: $selectedTime)
             Spacer()
+            // KAYNAK İZİ — beş aralık ve "1s"in gerçek dilimi (30 sn).
+            SKIzKodu("MAG4JXT2")
         }
     }
 }

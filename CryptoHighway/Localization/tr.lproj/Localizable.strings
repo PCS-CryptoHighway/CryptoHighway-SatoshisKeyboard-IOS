@@ -3802,6 +3802,32 @@
 "sk.bilgi.canli.durak" = "BU RAYDAKİ DURAKLAR";
 "sk.bilgi.canli.acik" = "AÇIK OLANLAR";
 "sk.bilgi.canli.sonraki" = "BASINCA SIRADAKİ";
+
+/* KAYNAK İZİ (DERSLER KARAR 13) — iz kodu balonu ve ⓘ bölümü */
+"sk.iz.baslik" = "KAYNAK İZİ";
+"sk.iz.ipucu" = "BİR DAHA DOKUN: KAYNAK İZİ";
+"sk.iz.baglaniyor" = "BAĞLANIYOR…";
+"sk.iz.offline" = "ÇEVRİMDIŞI";
+"sk.iz.kayittaYok" = "KAYITTA YOK";
+"sk.iz.durum.dogrulandi" = "DOĞRULANDI";
+"sk.iz.durum.kural" = "OYUN KURALI";
+"sk.iz.durum.uyusmuyor" = "UYUŞMUYOR";
+"sk.iz.durum.dogrulanamadi" = "DOĞRULANAMADI";
+"sk.iz.etiket.durum" = "DURUM";
+"sk.iz.etiket.kaynak" = "KAYNAK";
+"sk.iz.etiket.belge" = "BELGE";
+"sk.iz.etiket.erisim" = "ERİŞİM";
+"sk.iz.etiket.olcum" = "ÖLÇÜLDÜ";
+"sk.iz.etiket.canli" = "CANLI";
+"sk.iz.etiket.gercekte" = "GERÇEKTE";
+"sk.iz.etiket.kod" = "İZ KODU";
+"sk.iz.sonOlcum" = "son ölçüm %@ UTC";
+"sk.iz.kayitlaAyni" = "kayıtla aynı";
+"sk.iz.kayittanFarkli" = "kayıttan farklı";
+"sk.iz.a11y.kod" = "Kaynak izi %@";
+"sk.iz.a11y.birinci" = "Bu değeri açıklar";
+"sk.iz.a11y.ikinci" = "Nereden geldiğini gösterir";
+"sk.iz.a11y.belge" = "Belgeyi uygulamanın içinde açar";
 /* B4 · Mode, anahtarın iki yakası, tek seferlik kart */
 "sk.kabuk.baslik" = "MOD";
 "sk.kabuk.aciklama" = "Aynı hesap, aynı ilerleme — farklı bir kabuk.";
