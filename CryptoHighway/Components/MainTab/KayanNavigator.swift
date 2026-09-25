@@ -21,6 +21,10 @@
 //    · YUKARI kaydırınca hemen GERİ BÜYÜR — yani mesafe değil YÖN okunur
 //    · Tepeye dönünce tam boy
 //    · Eşik altı oynamalar yok sayılır (parmak titremesi çubuğu zıplatmaz)
+//  Reader'ın ekran kaydıyla DOĞRULANDI (2026-09-25, 12 sn, 0,1 sn adımla
+//  ölçüldü): kapsül genişliği ekranın %86'sından %72'sine (oran ≈ 0,85),
+//  beş ikon da kalır, hiçbir şey kaybolmaz; yukarı kaydırınca hemen büyür.
+//  Kanal 2026-09-25'te SK kabuğuna BAĞLANDI: `SKAltNavigator` bu oranı okur.
 //
 //  ⚠ HAREKET KANONDAN: `RDLMotion.state` (140 ms). Yeni süre icat edilmedi.
 //  ⚠ `repeatForever` YOK · her karede animasyon YOK: `kucul` yalnız EŞİK
@@ -51,6 +55,15 @@ final class NavigatorKuculmesi: ObservableObject {
     /// Tepeye bu kadar yaklaşınca çubuk KOŞULSUZ tam boy olur.
     private let tepe: CGFloat = 24
 
+    /// Parmak ekranda mı (`ScrollPhase.interacting`). Yön DEĞİŞİMİ yalnız
+    /// parmakla sayılır: sayfa sonundaki zıplama (bounce) ya da parmak
+    /// kalkarken 12 pt'lik geri sıçrama çubuğu geri büyütmez (ölçüldü:
+    /// Signal kökünde 266 → 240 pt zıplama çubuğu açıp kapattı). Aynı yönde
+    /// süren kayma (flick) parmaksız da sayılır; tepe kuralı her zaman.
+    private var parmakta = false
+
+    func faz(parmakta: Bool) { self.parmakta = parmakta }
+
     func kaydirdi(_ ofset: CGFloat) {
         if ofset <= tepe {
             capa = ofset
@@ -65,6 +78,8 @@ final class NavigatorKuculmesi: ObservableObject {
             capa = ofset
             return
         }
+        // Parmaksız (bounce/kalkış) dönüş sayılmaz; çapa yerinde kalır.
+        guard parmakta else { return }
         guard abs(fark) > esik else { return }
         capa = ofset
         withAnimation(RDLMotion.honest(RDLMotion.state)) { kucul = fark > 0 ? 1 : 0 }
@@ -112,26 +127,6 @@ extension View {
                 )
             }
         )
-    }
-
-    /// iOS 18+ yolu (SK kabuğu, 2026-09-25): içeriğe DOKUNMADAN, bu görünümün
-    /// altındaki ilk `ScrollView`in ofsetini okur. Dünya kökleri paylaşılan CH
-    /// ekranlarıdır (`CryptoView`, `Signal`); onlara `navigatorOfsetiniBildir`
-    /// serpmek Classic'in de dosyasına girmek olurdu.
-    /// Ofset tepeye göre ölçülür (`contentOffset.y + contentInsets.top` → tepede 0).
-    /// ⚠ iOS 17.6 tabanında okuma yok: çubuklar sabit kalır — KAYIP YOK, yalnız
-    ///   kazanç yok (`KuculenSekmeCubugu` ile aynı sürüm doktrini).
-    @ViewBuilder
-    func navigatoreGeometriyleBagla(_ kuculme: NavigatorKuculmesi) -> some View {
-        if #available(iOS 18.0, *) {
-            onScrollGeometryChange(for: CGFloat.self) { g in
-                g.contentOffset.y + g.contentInsets.top
-            } action: { _, ofset in
-                MainActor.assumeIsolated { kuculme.kaydirdi(ofset) }
-            }
-        } else {
-            self
-        }
     }
 
     /// `ScrollView`in KENDİSİNE konur.

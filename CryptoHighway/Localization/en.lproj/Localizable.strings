@@ -3966,6 +3966,8 @@
 "sk.sekme.keyboard" = "Keyboard";
 "sk.sekme.signal" = "Signal";
 "sk.sekme.pro" = "Pro";
+/* 2026-09-25 · SK kapsülünün VoiceOver adı (SKAltNavigator) */
+"sk.sekme.navigator" = "Main navigator";
 /* B3 · ⓘ sayfası kabuk metinleri */
 "sk.bilgi.ac" = "What is this?";
 "sk.bilgi.kapat" = "DONE";

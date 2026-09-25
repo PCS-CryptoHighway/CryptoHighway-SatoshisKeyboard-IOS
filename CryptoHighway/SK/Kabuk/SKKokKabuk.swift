@@ -81,12 +81,17 @@ struct SKKokKabuk: View {
             // iOS 26'nın kendi yüzen sekme çubuğu — M0 taslağının
             // `.tabbar.five` kapsülü (yuvarlak, bulanık, alttan 20) tam olarak
             // BU şeklin taklidiydi. İkinci bir çubuk yazılmaz.
-            // ⚠ `KuculenSekmeCubugu` (`.onScrollDown`, SOLA küçülen kapsül)
-            //   SK'de YOK (Reader 2026-09-15 + 09-25, plan §0.3 "Alt
-            //   navigatör de Instagram gibi"): çubuk AŞAĞI kayıp gizlenir,
-            //   üst camla aynı kuralla — `SKAltCubukKaymasi` (her dünyada).
-            //   Classic kendi `MainTabView`inde `.onScrollDown`u korur.
+            // ⚠ SİSTEM ÇUBUĞU GİZLİ, KAPSÜL SK'NİN (2026-09-25, Reader'ın
+            //   Instagram kaydıyla): `.onScrollDown` sola küçülür, sistem
+            //   çubuğu ölçeklenemez; `SKAltNavigator` aynı yerde aynı boyda
+            //   çizilir (`SKAltKapsul`, içeriğin inset'i) ve kaydırınca %85'e
+            //   KÜÇÜLÜR, kaybolmaz. Her dünyanın yığını `.toolbar(.hidden,
+            //   for: .tabBar)` taşır (aşağıda). Classic native çubuğu korur.
             .tint(tabRengi)
+            // Kapsülün dünyası ve dokunuşu — `SKAltNavigator` içerikte
+            // (`SKAltKapsul`), kökten Environment ile okur.
+            .environment(\.skSeciliDunya, dunya)
+            .environment(\.skSekmeSec, { secim.wrappedValue = $0 })
             .environment(\.skCekmeceAc, { cekmeceAcik = true })
             .environment(\.skBilgiAc, { bilgiIstegi = $0 })
 
@@ -419,18 +424,25 @@ struct SKKokKabuk: View {
     ///   · öteki dünyalar → kuşanılan doktrinin kimlik rengi; yoksa `rdlVurgu`
     ///     (M0 `.tb.sel{color:var(--mint)}`).
     private var tabRengi: Color {
+        Self.tabRengi(dunya, proCoin: router.proSelectedCoin,
+                      buy: router.terminalIsBuyMode, worn: wornAmbienceRaw)
+    }
+
+    /// Saf karar — kök (`.tint`, içeriğin vurgusu) ve `SKAltNavigator`
+    /// (kapsülün seçili tuşu) aynı fonksiyonu okur; iki yerde iki renk olmaz.
+    static func tabRengi(_ dunya: SKDunya, proCoin: String, buy: Bool, worn: String) -> Color {
         switch dunya {
         case .pro:
-            switch router.proSelectedCoin {
+            switch proCoin {
             case "BTC": return .coinBTC
             case "ETH": return .coinETH
             case "SOL": return .coinSOL
             default:    return .rdlVurgu
             }
         case .terminal:
-            return router.terminalIsBuyMode ? .rdlVeri : .rdlZarar
+            return buy ? .rdlVeri : .rdlZarar
         default:
-            return IdentitySet(rawValue: wornAmbienceRaw)?.accent ?? .rdlVurgu
+            return IdentitySet(rawValue: worn)?.accent ?? .rdlVurgu
         }
     }
 }
@@ -462,7 +474,9 @@ private struct SKDunyaSekmesi: View {
                 .skKabugu(dunya, etkinCip: dunya.ray(pilDegeri).first?.ad)
         }
         .environment(\.skTekrarBasis, tekrar)
-        .modifier(SKAltCubukKaymasi())
+        // Sistem sekme çubuğu SK'de çizilmez — kapsül `SKAltKapsul`
+        // (içeriğin inset'i). Classic'in `.toolbar(.visible…)`i orada.
+        .toolbar(.hidden, for: .tabBar)
         // Bir ekran itilince ya da köke dönülünce çubuklar tam boya döner:
         // kaydırma kaynağı yalnız dünyanın kökünde, itilen ekranda gizli
         // kalan bir navigatör geri çağrılamazdı.
@@ -477,23 +491,5 @@ private struct SKDunyaSekmesi: View {
         case .activity: return $router.activityPath
         case .pro:      return $router.proPath
         }
-    }
-}
-
-// MARK: - Alt navigatör: Instagram gibi aşağı kayar
-
-/// Plan §0.3 (Reader 2026-09-15 + 09-25): aşağı kaydırınca sekme çubuğu AŞAĞI
-/// kayıp gizlenir, yukarı kaydırınca geri gelir. Üst camla TEK durum
-/// (`NavigatorKuculmesi.skKabuk` — `SKKabuk.swift` başlığı): aynı yön, aynı
-/// 12 pt eşik, aynı `RDLMotion.state` geçişi.
-/// Yaprak modifier: `kucul` yalnız eşik geçilince yayınlanır (jest başına en
-/// fazla bir); abone olan bu küçük gövdedir, kök ya da sekme gövdesi değil.
-/// Eski hâl `.toolbar(.visible, for: .tabBar)` idi ("çubuk oyunun her yerinde
-/// görünür") — görünürlük artık yalnız kaydırmayla ve geçici olarak kalkar.
-private struct SKAltCubukKaymasi: ViewModifier {
-    @ObservedObject private var kuculme = NavigatorKuculmesi.skKabuk
-
-    func body(content: Content) -> some View {
-        content.toolbar(kuculme.kucul == 0 ? .visible : .hidden, for: .tabBar)
     }
 }
