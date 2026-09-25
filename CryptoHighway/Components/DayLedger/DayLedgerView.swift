@@ -161,10 +161,16 @@ struct DayLedgerView: View {
 
                 // Saat cümlesi bir BEYANDIR, geri sayım değil: ne kadar
                 // kaldığını söylemez, ne zaman döndüğünü söyler.
-                Text(DayLedgerMetin.t(ritim.saatAnahtari))
-                    .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+                    Text(DayLedgerMetin.t(ritim.saatAnahtari))
+                        .font(.interOlcekli(normalize(10), relativeTo: .caption2, weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .fixedSize(horizontal: false, vertical: true)
+                    // KAYNAK İZİ — günlük dönüm 00:00 UTC (kesim takvimi).
+                    if ritim == .gun {
+                        SKIzKodu("SZAYXQBK")
+                    }
+                }
             }
 
             ForEach(Array(satirlar.enumerated()), id: \.element.id) { indeks, cizilecek in

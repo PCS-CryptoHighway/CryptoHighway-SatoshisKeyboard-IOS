@@ -544,6 +544,8 @@ struct CryptoView: View {
                             .foregroundStyle(.colorTextMutedDark)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(24))
+                        // KAYNAK İZİ — "%10 eylem havuzu, %90 korunur" kuralı.
+                        SKIzKodu("MJKS4MHN")
 
                         CustomButton(
                             title: AppLocale.t("trade.barbell.goWallet"),
@@ -560,6 +562,7 @@ struct CryptoView: View {
                     .presentationDetents([.height(normalizeHeight(300))])
                     .presentationDragIndicator(.visible)
                     .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
+                    .skIzAltSahnesi("barbell")
                 }
                 .sheet(
                     isPresented: $showRealizeSheet,
@@ -905,6 +908,8 @@ private struct CryptoCoinSelectSheet: View {
                     .font(.inter(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                 Spacer()
+                // KAYNAK İZİ — listelenen çiftler Binance spot'ta işlem görür.
+                SKIzKodu("FKFSJ7D8")
             }
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(16))
@@ -965,6 +970,7 @@ private struct CryptoCoinSelectSheet: View {
 
             Spacer()
         }
+        .skIzAltSahnesi("coinSec")
     }
 }
 
@@ -992,6 +998,8 @@ private struct SimulationNoticeSheet: View {
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
+            // KAYNAK İZİ — fiyatın kaynağı (Binance kamu verisi); paragrafın izi.
+            SKIzKodu("FKEZ4MKK")
 
             Text(AppLocale.t("pro.simSheet.body2"))
                 .font(.inter(normalize(12), weight: .regular))
@@ -999,6 +1007,8 @@ private struct SimulationNoticeSheet: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
                 .padding(.top, normalizeHeight(6))
+            // KAYNAK İZİ — "gerçek borsayla aynı mekanik" iddiasının izi.
+            SKIzKodu("DGP72582")
 
             Spacer()
 
@@ -1020,5 +1030,6 @@ private struct SimulationNoticeSheet: View {
             .padding(.horizontal, normalizeWidth(20))
             .padding(.bottom, normalizeHeight(24))
         }
+        .skIzAltSahnesi("proSim")
     }
 }

@@ -1,0 +1,53 @@
+# KAYNAK İZİ · oyuncunun dokunarak VARAMADIĞI kodlu ⓘ sayfaları (DERSLER KARAR 16, 2026-09-25)
+# Sütunlar (SEKME ile): ⓘ sayfası · gerekçe (boş olamaz)
+# Yol: yüzeydeki kod → 2. kademe "HOW IT WORKS" → ⓘ sayfası → SOURCE TRACE'teki kodlar → öteki sayfalar.
+# `kaynak_izi_guard` Y9 bu listeyi baglar.tsv + üretilmiş tablodan HESAPLAR ve birebir karşılaştırır:
+# listede olmayan ulaşılmaz sayfa da, artık ulaşılan bir sayfanın bayat gerekçesi de KIRMIZIDIR.
+# Değeri hiçbir Swift ekranında olmayan sayfa bilerek açılmaz: yok olan özelliği anlatan sayfa oyuncuya vaat okutur
+# (SM S9 "çıplak 'yakında' yazılmaz"; SKBilgiSayfasi başlığı). Ekranı Swift'e girip kodu bağlanınca bu satır düşer.
+arcade.page	SK Arcade ekranı Swift'te yok (M3); kodları (EK4RZ0KA · SZ2KPWKQ) başka ulaşılan sayfada yok
+arcade.pool	SK Arcade ekranı Swift'te yok (M3)
+arcade.round	SK Arcade ekranı Swift'te yok (M3)
+arcade.stocks	SK Arcade ekranı Swift'te yok (M3)
+arena.elo	Arena Swift'te yok (M4)
+bar.streak	üst çubuğun streak değeri Swift'te var ama kodu (EPN6QZ4K) hiçbir yüzeye bağlı değil; kodu taşıyan öteki sayfalar da ulaşılmaz
+boards.periods	BOARDS Swift'te yok (M2; çekmecede "henüz yok" satırı)
+craft.fee	CryptoTerminal (Fun/Ranked) Swift'te yok (M1-D)
+craft.lanes	CryptoTerminal (Fun/Ranked) Swift'te yok (M1-D)
+craft.trial	CryptoTerminal (Fun/Ranked) Swift'te yok (M1-D)
+events.contract	Events Swift'te yok (M3)
+events.page	Events Swift'te yok (M3)
+forge.nft	Forge Swift'te yok (M2)
+forge.recipe	Forge Swift'te yok (M2)
+gift.page	INVITE & GIFT Swift'te yok (M3; çekmecede "henüz yok" satırı)
+launch.sniper	TOKEN LAUNCH Swift'te yok (M3); kodu (UCWK1RMT) başka ulaşılan sayfada yok
+launch.vesting	TOKEN LAUNCH Swift'te yok (M3); kodu (SZ4W1VK2) başka ulaşılan sayfada yok
+legend.page	Legend Swift'te yok (M3)
+manip.book	Manipulation Swift'te yok (M3)
+manip.copies	Manipulation Swift'te yok (M3)
+manip.market	Manipulation Swift'te yok (M3)
+manip.position	Manipulation Swift'te yok (M3)
+mf.page	MERGE FALL Swift'te yok (M4)
+mf.speed	MERGE FALL Swift'te yok (M4)
+packs.buyback	Packs Swift'te yok (M2)
+strike.offer	uyanış (strike) bu dalda yok — M1-C `IOS-m1c` dalında
+strike.pnl	uyanış (strike) bu dalda yok — M1-C `IOS-m1c` dalında
+terminal.battery	CryptoTerminal (Fun/Ranked) Swift'te yok (M1-D)
+terminal.chart	CryptoTerminal (Fun/Ranked) Swift'te yok (M1-D)
+terminal.markets	kodu (FKFSJ7D8) yalnız Pro coin seçici sheet'inde (medium); ⓘ sayfası kökte açılır ve sheet'in ARKASINDA kalırdı — alt sahnede satır çizilmez
+terminal.orders	CryptoTerminal (Fun/Ranked) Swift'te yok (M1-D)
+token.card	token karnesi Swift'te yok (M1-D)
+transparency.emission	TRANSPARENCY Swift'te yok (M3; çekmecede "henüz yok" satırı)
+transparency.referral	TRANSPARENCY Swift'te yok (M3; çekmecede "henüz yok" satırı)
+trial.unlock	CryptoTerminal trial kilidi Swift'te yok (M1-D)
+vote.company	SK Vote ekranı Swift'te yok (plan kilometre taşı yazılı değil)
+vote.lock	SK Vote ekranı Swift'te yok (plan kilometre taşı yazılı değil)
+vote.markets	SK Vote ekranı Swift'te yok (plan kilometre taşı yazılı değil)
+vote.weight	SK Vote ekranı Swift'te yok (plan kilometre taşı yazılı değil)
+wallet.keys	SK WALLET Swift'te yok (M2; çekmecede "henüz yok" satırı)
+wallet.nfts	SK WALLET Swift'te yok (M2; çekmecede "henüz yok" satırı)
+wallet.rent	SK WALLET Swift'te yok (M2; çekmecede "henüz yok" satırı)
+wallet.session	SK WALLET Swift'te yok (M2; çekmecede "henüz yok" satırı)
+wallet.sol	SK WALLET Swift'te yok (M2; çekmecede "henüz yok" satırı)
+wallet.starter	SK WALLET Swift'te yok (M2; çekmecede "henüz yok" satırı)
+wallet.value	SK WALLET Swift'te yok (M2; çekmecede "henüz yok" satırı)

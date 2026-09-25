@@ -381,6 +381,8 @@ struct LongShortSheet: View {
                     : (orderVM.createError?.localizedMessage ?? AppLocale.t("trade.error.unknown"))
             )
         }
+        // KAYNAK İZİ — sheet'in kendi balon katmanı (yalnız SK kabuğunda).
+        .skIzAltSahnesi("uzunKisa")
     }
 
     // MARK: - Subviews
@@ -431,6 +433,8 @@ struct LongShortSheet: View {
                             .foregroundStyle(stop.1.nameColor)
                     }
                     Spacer()
+                    // KAYNAK İZİ — kaldıraç durakları (klavye seviyesi + 1).
+                    SKIzKodu("KLMKM9Z6")
                 }
             }
             .padding(.top, normalizeHeight(2))
@@ -776,6 +780,8 @@ struct LongShortSheet: View {
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                 }
+                // KAYNAK İZİ — kaldıraç = klavye seviyesi + 1 (değerin sağında).
+                SKIzKodu("KLMKM9Z6")
             }
 
             // 2026-07-08 minimalizm: "Liq. Price" satırı kaldırıldı — hiçbir

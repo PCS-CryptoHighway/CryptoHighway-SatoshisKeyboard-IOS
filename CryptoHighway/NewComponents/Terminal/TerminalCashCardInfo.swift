@@ -85,6 +85,7 @@ struct TerminalCashCardInfo: View {
         // ADIM-6 [2] — kilit artık SESSİZ değil: görünüm aynen (0.3 opacity +
         // lock.fill), tap sebebini söyler (uyarı haptiği + toast; keyboardMissing
         // guard deseninin kardeşi). Çıkmaz yok: her kilit nedenini isimlendirir.
+        HStack(spacing: 0) {
         Button {
             HapticManager.fire(.warning)
             NotificationCenter.default.post(
@@ -115,6 +116,9 @@ struct TerminalCashCardInfo: View {
         }
         }
         .buttonStyle(.plain)
+        // KAYNAK İZİ — BUY yalnız Market, SELL yalnız Limit (satırın sağı).
+        SKIzKodu("EKZ5NPQ1")
+        }
     }
 
     /// BUY mode için Market Price satırı — tek seçenek olarak.
