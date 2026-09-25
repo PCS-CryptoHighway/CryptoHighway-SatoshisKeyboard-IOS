@@ -572,7 +572,18 @@ KEYBOARD" M0 ölçüsü) · LIVE bayatlık zamanlayıcısı · uyanış ⓘ
 hatası (TRANSFORM_MS yeri, iki geri dönüş) · A4 KISMİ + kanon genişlemesi
 açık istisnalar tablosuna (#10) · 5 Ekim notu (üç nöbet: `sk_anatomi` A4,
 `kare_uyumu`, `nobet_vakum_kapisi` GECICI_YUKSELIS). Sonra **C4**.
-**3 · UYARI EKRANI (orkestra, Reader "olur" 2026-09-25; D + C4'ten SONRA):**
+**SIRA (orkestra 2026-09-25, bu devri günceller):** 1) ölü dokunma alanı
+(kesin liste + tek seferde düzeltme + nöbet) → 2) denetim D kalanı → 3) C4 →
+4) uyarı ekranı.
+**ÖLÜ ALAN KARARI (orkestra 2026-09-25; dayanak: DERSLER KARAR 13 + rol
+kuralı; orkestra "Reader'a sorulmaz" dedi):** kesin liste çıkar, bütün
+satırlar tek seferde düzeltilir, **Classic dahil** — görünüm değişmez,
+satır tam genişlikte dokunulur olur; hata düzeltmesidir, Classic = lite
+kararına aykırı değildir. Ölü alan kalıbı geri gelirse kırmızı yanan bir
+nöbete bağlanır. ⚠ Not: Reader'ın bu dal için kabul ölçütü "Classic'te
+değişiklik 0" idi; bu istisna orkestranın kararıdır, Reader'a raporda
+açıkça yazılır.
+**4 · UYARI EKRANI (orkestra, Reader "olur" 2026-09-25):**
 disclaimer başlığı + metni §0.3 canlı dile ("Live Data · Virtual $", "All
 positions and balances are virtual"), EN+TR. Önce taslak metin + kare
 Reader'a; onaydan sonra sunucu + iOS yedeği BİRLİKTE (Server yazması ayrı
