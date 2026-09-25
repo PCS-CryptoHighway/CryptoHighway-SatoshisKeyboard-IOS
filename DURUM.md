@@ -613,8 +613,10 @@ connected: EYn2…MBW2` (16:59:11 · 17:01:11). `-skBeat strike-offer` artık
 oturumlu: şerit **BAĞLANIYOR** (soket bağlı, BTC tiki yok) · tuşlar "Tuşlar
 canlı fiyatı bekliyor" ile kapalı. Kare `karne/m1c/c4e-oturumlu-teklif.png`.
 **KÖK NEDEN (ölçüldü): yerel sunucuda canlı fiyat HİÇ yok.**
-- `market:ticks:BTC:1s` BOŞ (sunucunun kendi `redisFiyatKaynagi().olc()`
-  çağrısı: `null`) ⇒ strike ucu her açılışta 409 `PRICE_OFFLINE` döner.
+- ~~`market:ticks:BTC:1s` BOŞ~~ — **BU ÖLÇÜM GEÇERSİZDİ (aynı gün
+  düzeltildi):** betik `.env`i yüklemediği için varsayılan Redis'e
+  (`[::1]:6379`) bakmış; sunucunun Redis'i 6380. Kök neden aşağıdaki iki
+  kanıtla duruyor (günlük + dış bağlantı yok), bu satırla değil.
 - Binance akışı yalnız API sürecinde ve `BINANCE_WS_ENABLED === 'true'` iken
   başlar (`Server/src/server.ts:68`). 2026-09-20…25 günlüklerinin HİÇBİRİNDE
   "Starting Binance WebSocket stream" satırı yok; API süreci (pid 69325,
@@ -624,15 +626,49 @@ canlı fiyatı bekliyor" ile kapalı. Kare `karne/m1c/c4e-oturumlu-teklif.png`.
   eski `npm run dev` kopyaları; öldürülmedi (Reader'ın terminali).
 ⇒ strike-live · result · leaderboard kareleri bu yüzden hâlâ YOK.
 
+### C4f · CANLI STRIKE UÇTAN UCA — KARELER (2026-09-25)
+
+Orkestra yerel sunucuyu `BINANCE_WS_ENABLED=true` ile yeniden başlattı
+(`.env`e dokunulmadı; eski 3 worker + 2 server durduruldu). Ölçüldü: API
+süreci Binance'e bağlı (`:9443`) · `market:ticks:BTC:1s` **6380'de 123 tik**.
+
+**Oturumlu koşu (test hesabı, SK-m1c, `-skBeat strike-offer`, TR):**
+şerit CANLI VERİ · tuşlar AÇIK (hesap bazlı kapı çalışıyor) → LONG/SHORT →
+Deneme Paragon 5.0x · canlı PnL · 15 sn halka · gerçek ücret satırı →
+sunucunun sonucu → sıralama.
+| strike | taraf | süre | kapanış | net | gold |
+|---|---|---|---|---|---|
+| 1 | long | 15 sn | strike-timer | −$13.46 | 25 (ilk strike, kayıp) |
+| 2 | short | 15 sn | strike-timer | −$9.98 | 0 (rövanş) |
+Veritabanı satırları ekranla aynı. 2. strike KARAR 10'u gösteriyor: piyasa
+**+$1.02** verdi, maliyet **$11.00**, net **−$9.98**; başa baş %0,220.
+Sıralama: "son 24 saat" · "1 oyuncu çevrimiçi" (gerçek) · dürüst boş.
+
+**🔴 Karede yakalanan kusur (1. koşu):** renk verilmemiş üç `Text` (canlı
+yüzde · tablo satırındaki ad · "Sen") sistem varsayılanına düşüp koyu
+zeminde KOYU çizildi — okunmuyordu. Aynı türden bütün yerler tarandı
+(7 aday; 4'ü rengi kabından alıyor), üçü düzeltildi; 2. koşuda okunuyor.
+Önce/sonra: `karne/m1c/c4e-canli-once.png` · `c4e-sonuc-tablo-once.png`.
+
+**Kareler:** `karne/m1c/c4e-karsilastirma-m0.png` (iOS canlı · M0 canlı ·
+iOS sonuç · M0 sonuç · iOS sıralama · M0 sıralama). Fark, kelimeyle: M0 eski
+kuralda (ücret affı "Costs on us", "this minute", tohumdan 3.000 oyunculuk
+kalabalık); iOS sunucu kuralında. Yerleşim aynı; sıralama paneli M0'da
+sağ-alt köşede, iOS'ta da. `karne/skbeat/` +3 kare (strike-live ·
+strike-result · leaderboard) + strike-offer CANLI hâliyle yenilendi ⇒
+`sk_anatomi` A4 **8/13**.
+**ÖLÇÜLEMEDİ:** ses (kulakla) · kombo (fiyat bu 15 sn'lerde 3 lehte tik
+üst üste vermedi — görülmedi) · zararda buhar görüldü (kareler) ama sayısı
+ölçülmedi · 120 Hz.
+
 ### DEVİR — C4d + U2 sonrası (2026-09-25, `sk-m1c`)
 
 **Bu oturum kapandı.** U2 uyarı yedeği = sunucu policy 5 (`1d9b3807`) · C4d
 strike ucuna bağlandı (bu commit). 350 nöbet, Debug + Release SUCCEEDED.
 **Sıradaki M1-C işi, bağımlılığıyla:**
-1. ~~Test hesabı~~ ✅ (C4e). **Yeni engel — yerel sunucuda canlı fiyat:**
-   `Server/.env` `BINANCE_WS_ENABLED=true` + dev sunucuyu yeniden başlat
-   (Reader terminali; `.env` ajan tarafından okunmaz/yazılmaz). Sonra aynı
-   simülatörde `-skBeat strike-offer` → LONG → canlı · sonuç · sıralama karesi.
+1. ~~Test hesabı~~ ✅ (C4e) · ~~canlı fiyat~~ ✅ · ~~strike kareleri~~ ✅ (C4f).
+   ⚠ Canlı fiyat bayrağı `.env`de DEĞİL, başlatma satırında: sunucu başka
+   komutla yeniden açılırsa fiyat yine kapanır (orkestraya).
 2. **ⓘ doğruluk düzeltmesi (ev Server, ayna):** `strike.costs` ("gifted") ·
    `strike.result` ("this minute", "bots", "costs gifted") ·
    `strike.leaderboard` ("this minute") · `strike.offer` prototip satırı
@@ -640,7 +676,7 @@ strike ucuna bağlandı (bu commit). 350 nöbet, Debug + Release SUCCEEDED.
 3. **iOS:** connect sahnesi (+ leaderboard → connect zamanlayıcısı
    `BOARD_TO_CONNECT_MS`), identity (`IDENTITY_MS` 8000 A3'e), arcade;
    klavye `setHeat`/`pulse`; gold sayacı + uçan gold (bakiye okuma).
-**⚠ 2026-10-05:** `sk_anatomi` A4 5/13 — (1) olmadan kalan 8 kare çekilemez.
+**⚠ 2026-10-05:** `sk_anatomi` A4 **8/13** — kalan 5 (connect · identity · arcade ×3) sahneleri yazılınca.
 
 ### C4d · STRIKE UCUNA BAĞLANDI: STRIKE-LIVE · STRIKE-RESULT · LEADERBOARD (2026-09-25)
 

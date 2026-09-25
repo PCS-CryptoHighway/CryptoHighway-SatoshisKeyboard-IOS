@@ -68,6 +68,10 @@ private func skPnlRengi(_ n: Double?) -> Color {
 }
 
 // MARK: - STRIKE-LIVE
+//
+// ⚠ Her `Text` rengini AÇIKÇA taşır (ya kendisi ya kabı). Ölçüldü (C4e,
+//   canlı kare): renksiz metin sistemin varsayılanına düştü ve koyu zeminde
+//   KOYU çizildi — canlı yüzde ve tablodaki "Sen" okunmuyordu.
 
 struct SKUyanisStrikeCanli: View {
     let akis: SKUyanisAkisi
@@ -160,7 +164,7 @@ private struct SKStrikeCanliKart: View {
                     .contentTransition(.numericText())
                 HStack(spacing: normalize(6)) {
                     if canli, let p = c?.pnlPct {
-                        Text(verbatim: SKStrikeBicim.yuzde(p)).rdlYazi(.satirMetni).monospacedDigit()
+                        Text(verbatim: SKStrikeBicim.yuzde(p)).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(skPnlRengi(p))
                     } else {
                         Text(SKUyanisMetin.t("uyanis.rozet.cevrimdisi")).rdlYazi(.rozet).skTekSatir().foregroundStyle(Color.rdlSoluk)
                     }
@@ -417,7 +421,7 @@ struct SKUyanisSiralama: View {
                 ForEach(Array(alan.top.enumerated()), id: \.offset) { i, r in
                     HStack(spacing: normalize(8)) {
                         Text(verbatim: "#\(i + 1)").foregroundStyle(Color.rdlSoluk).frame(width: normalize(32), alignment: .leading)
-                        Text(verbatim: r.handle).lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(verbatim: r.handle).foregroundStyle(Color.rdlMetin).lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
                         Text(verbatim: SKStrikeBicim.yuzde(r.pnlPct)).foregroundStyle(skPnlRengi(r.pnlPct))
                     }
                     .rdlYazi(.satirMetni)
@@ -435,7 +439,7 @@ struct SKUyanisSiralama: View {
                 }
                 .fontWeight(.bold)
                 .foregroundStyle(Color.rdlVurgu)
-                Text(SKUyanisMetin.t("uyanis.tablo.sen")).fontWeight(.bold).frame(maxWidth: .infinity, alignment: .leading)
+                Text(SKUyanisMetin.t("uyanis.tablo.sen")).fontWeight(.bold).foregroundStyle(Color.rdlMetin).frame(maxWidth: .infinity, alignment: .leading)
                 if let p = sonuc.pnlPct {
                     Text(verbatim: SKStrikeBicim.yuzde(p)).foregroundStyle(skPnlRengi(p))
                 }
