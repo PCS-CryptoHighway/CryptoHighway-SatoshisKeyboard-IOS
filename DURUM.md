@@ -542,6 +542,42 @@ zaman bugünkü görünümü (Pro teması: palet + yazı + ölçü) giyer.*
 6. **Classic'e eklenen satır:** 0 (davranış değişikliği yalnız "seçim artık
    Classic'e sızmıyor").
 
+### 1b · CLASSIC PALETİ SABİT — BİTTİ (2026-09-25)
+
+- **Kod:** `TemaYonetici.kapsam` + `etkinTema` (Classic → `classicTema = .pro`,
+  SK → seçilen tema; yazı seçimi yalnız SK'de). Kapsamı yazanlar: açılış
+  (`KabukModu.baslangic`) · `SKKabukSecimi.sec` (`mod`dan önce) ·
+  `startMainFlow` (uyanış → `.sk`, değilse açık kabuk; `SKUyanisKapisi.acik`
+  TEK okuma — U2) · eşik kökü kurulmadan (`SKEsikKapisi.acik` → `.sk`).
+- **Ölçümle bulunan iki sızıntı, kapatıldı:** (1) `Color.swift` 7 yer
+  temayı doğrudan soruyordu (`ortak.tema == .pro`) → `etkinTema`; ilk kare
+  karşılaştırması Classic başlığında 1.169 pikselde 42 düzeylik fark verdi,
+  düzeltmeden sonra 0. (2) 38 `static let x = Color.<tema token>` ilk
+  okunduğu temada DONUYORDU (kabuk süreç içinde değişince Classic'e SK rengi
+  sızardı) → `static var x: Color { … }` (12 dosya; görünüm bugün aynı).
+  Sabit renkler (`brandGold`, `clear`) `static let` kaldı —
+  `unvan_muhru_guard`/`sefer_icerik_guard` bağlamayı `let` biçiminde okuyor
+  ve haklı: altın temaya bağlı değil.
+- **KANIT (kareler `karne/m1c/1b-*`, araç `karne/m1c/sabitfark.py` +
+  `sabitdetay.py`):** Activity arka planı animasyonlu (ızgara + dönen yay) ⇒
+  düz piksel karşılaştırması aynı ayarda bile milyonlarca piksel farklı.
+  Yöntem: her ayardan 3 kare; yalnız iki grupta da SABİT pikseller
+  karşılaştırılır. Status bar 9:41'e dondurulmuş, `-kabukProbe
+  -seedProbeDefaults`.
+  | çift | sabit piksel | fark | fark türü |
+  |---|---|---|---|
+  | Classic bugün ↔ Classic bugün (gürültü tabanı) | 1.845.025 | 599 | hepsi 1 düzey, alt çubuk camı |
+  | Classic bugün ↔ Classic + `-sk_tema default` | 1.891.976 | **40** | hepsi 1 düzey (cam) — renk farkı **0** |
+  | Classic bugün ↔ SK(Default)'tan süreç içinde Classic'e geçiş | 1.821.038 | 755 | 621 × 1 düzey (cam) + 134 dönen yayın farklı anı (kırpımla bakıldı; renk aynı) |
+  | SK bugün ↔ SK + Default (karşı kanıt) | 3.162.132 | 3.139.711 | tema SK'yi boyuyor |
+  Dürüst not: "piksel farkı 0" katı anlamda ÖLÇÜLEMEZ bu ekranda
+  (animasyon); ölçülen = tema kaynaklı fark 0.
+- **M0 eşi:** M0 taslağında Classic kabuğu yok ⇒ eş kare yok.
+- **Kâr rengi:** Classic kârı `#10B981` (Pro `kazanc`) — aynen kaldı; plan
+  h.47 "Classic mint #2DD4A8" yazımıyla ayrışma Reader'a soru.
+- **KABUL:** `✅ 347 NÖBET, KIRMIZI YOK` · Debug + Release `** BUILD
+  SUCCEEDED **`.
+
 ### 1c · SEÇİCİ: ÜÇ TEMA KARARI + GERÇEK FONT ADLARI — BİTTİ (2026-09-25)
 
 - **Reader:** renk listesi üç tema KARARIna uyar (Default · Simple · Focus;

@@ -23,10 +23,10 @@ struct LFAGame: View {
     // 2026-05-02 — Görsel deneyim LFALaserView ile birebir hizalandı:
     // minimalist hero (concentric rings + scope icon) + bgEnd card'lar +
     // monospaced HUD typography + accent solid PLAY button.
-    private static let accent = Color.brandCyan
-    private static let textBright = Color.textBright
-    private static let textMuted = Color.brandMuted
-    private static let bgEnd = Color.bgDeepEnd
+    private static var accent: Color { Color.brandCyan }
+    private static var textBright: Color { Color.textBright }
+    private static var textMuted: Color { Color.brandMuted }
+    private static var bgEnd: Color { Color.bgDeepEnd }
 
     var body: some View {
         ZStack {

@@ -14,15 +14,15 @@ import SwiftUI
 // MARK: - Palet (LFACore ile uyumlu)
 
 private enum StreakPalette {
-    static let bgDeepStart = Color.deepNavy
-    static let bgDeepEnd   = Color.bgDeepEnd
-    static let laserCyan   = Color.brandCyan
-    static let laserBlue   = Color.brandBlue
-    static let focusHeat   = Color.brandAmber     // amber — canlı streak
-    static let flameRed    = Color.brandRed     // kırık / risk
-    static let flowPurple  = Color.brandPurple
-    static let textBright  = Color.textBright
-    static let textMuted   = Color.brandMuted
+    static var bgDeepStart: Color { Color.deepNavy }
+    static var bgDeepEnd: Color { Color.bgDeepEnd }
+    static var laserCyan: Color { Color.brandCyan }
+    static var laserBlue: Color { Color.brandBlue }
+    static var focusHeat: Color { Color.brandAmber }     // amber — canlı streak
+    static var flameRed: Color { Color.brandRed }     // kırık / risk
+    static var flowPurple: Color { Color.brandPurple }
+    static var textBright: Color { Color.textBright }
+    static var textMuted: Color { Color.brandMuted }
 }
 
 struct StreakHubView: View {

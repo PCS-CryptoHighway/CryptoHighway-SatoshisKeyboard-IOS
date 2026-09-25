@@ -65,6 +65,8 @@ final class SKKabukSecimi: ObservableObject {
         //   eski kabuğun yığınları ve sekmesi artık yoktur (gerekçe:
         //   `MainFlowRouter.kabukDegisimindeSifirla`).
         router?.kabukDegisimindeSifirla()
+        // Tema kapsamı da `mod`dan ÖNCE: yeni kök kendi temasıyla kurulur (1b).
+        TemaYonetici.ortak.kapsamSec(yeni)
         mod = yeni
     }
 }

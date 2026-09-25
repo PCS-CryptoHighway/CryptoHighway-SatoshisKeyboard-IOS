@@ -309,7 +309,7 @@ extension Color {
         //   `reports/M1-B1-token-katmani.md` §4). Yani o 31 piksel koşum
         //   gürültüsüydü, renk yolu değil. Dal yine de kaldı — çürüyen şey
         //   gerekçenin biri, dalın kendisi değil.
-        TemaYonetici.ortak.tema == .pro
+        TemaYonetici.ortak.etkinTema == .pro
             ? Color.colorBlack.opacity(0.2)
             : Color(hex: TemaYonetici.palet.kart).opacity(TemaYonetici.palet.kartOpaklik)
     }
@@ -490,14 +490,14 @@ extension Color {
 extension Color {
     /// Ekranın zemini.
     static var rdlZemin: Color {
-        TemaYonetici.ortak.tema == .pro ? .colorBackgroundDark
+        TemaYonetici.ortak.etkinTema == .pro ? .colorBackgroundDark
                                         : Color(hex: TemaYonetici.palet.zemin)
     }
     /// Kart/panel malzemesi (bkz. `kartZemini` — aynı rol).
     static var rdlKart: Color { kartZemini }
     /// Girdi (input) zemini.
     static var rdlGirdi: Color {
-        TemaYonetici.ortak.tema == .pro ? .colorSurfaceDark
+        TemaYonetici.ortak.etkinTema == .pro ? .colorSurfaceDark
                                         : Color(hex: TemaYonetici.palet.girdi)
     }
     /// Saç teli çizgi. Pro'da vurgu α0,18 = bugünkü `accentBorder()`.
@@ -513,7 +513,7 @@ extension Color {
     //   yol da değer de aynıdır.
     /// Birincil metin.
     static var rdlMetin: Color {
-        TemaYonetici.ortak.tema == .pro ? .colorTextDark
+        TemaYonetici.ortak.etkinTema == .pro ? .colorTextDark
                                         : Color(hex: TemaYonetici.palet.metin)
     }
     /// Soluk metin (= `brandMuted`).
@@ -538,7 +538,7 @@ extension Color {
     static var rdlKazanc: Color { brandGreen }
     /// SK long/yukarı, veri değerleri. Pro'da `lfa-second-blue` (#53EAFD).
     static var rdlVeri: Color {
-        TemaYonetici.ortak.tema == .pro ? .lfaSecondBlue
+        TemaYonetici.ortak.etkinTema == .pro ? .lfaSecondBlue
                                         : Color(hex: TemaYonetici.palet.veri)
     }
     /// Zarar, aşağı mum, SHORT, SL (= `brandRed`).
@@ -571,12 +571,12 @@ extension Color {
     //   palet alanı doğmadı — mevcut `soluk`/`metin` alanları okunuyor.
     /// Soluğun ikinci kademesi (alt satır, ikincil etiket). Pro'da 8E8E8E.
     static var rdlSolukIkincil: Color {
-        TemaYonetici.ortak.tema == .pro ? .colorTextMutedDark2
+        TemaYonetici.ortak.etkinTema == .pro ? .colorTextMutedDark2
                                         : Color(hex: TemaYonetici.palet.soluk)
     }
     /// Metnin yumuşak kademesi (gövde, uzun satır). Pro'da E5E7EB.
     static var rdlMetinYumusak: Color {
-        TemaYonetici.ortak.tema == .pro ? textBright
+        TemaYonetici.ortak.etkinTema == .pro ? textBright
                                         : Color(hex: TemaYonetici.palet.metin)
     }
 }

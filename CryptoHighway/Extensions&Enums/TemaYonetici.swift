@@ -54,8 +54,18 @@ final class TemaYonetici: ObservableObject {
     static let yaziAnahtari = "sk_yazi"
     @Published private(set) var yaziSecimi: SKYaziSecimi?
 
+    /// Hangi kabuk giyiyor (1b · Reader "düzelt", 2026-09-25): tema yalnız
+    /// SK kabuğunu boyar; Classic her zaman bugünkü görünümü (`classicTema`)
+    /// giyer. Kök kurulurken yazılır (`kapsamSec`); oyun kodu okumaz.
+    @Published private(set) var kapsam: KabukModu
+
+    /// Classic'in sabit teması = bugünkü CH (Pro: palet + yazı + ölçü).
+    /// Classic lite; seçim ona sızmaz (plan §0.3 "Classic modu").
+    static let classicTema: SKTema = .pro
+
     private init() {
         tema = Self.okunanTema()
+        kapsam = KabukModu.baslangic
         yaziSecimi = UserDefaults.standard.string(forKey: Self.yaziAnahtari).flatMap(SKYaziSecimi.init(rawValue:))
         #if DEBUG
         // ÖLÇÜM İZİ (yalnız DEBUG) — "tema argümanı uygulandı mı" sorusunun
@@ -64,7 +74,7 @@ final class TemaYonetici: ObservableObject {
         // çünkü cevap her koşuda aynıydı (`scripts/sim-probe.sh` başlığı).
         // Kare karşılaştırması "fark yok" derken iki şeyi ayırt edemez:
         // tema uygulanmadı mı, yoksa o ekranda temaya bağlı token yok mu?
-        print("[tema] yürürlükte=\(tema.rawValue) argüman=\(UserDefaults.standard.string(forKey: Self.anahtar) ?? "—")")
+        print("[tema] yürürlükte=\(tema.rawValue) kapsam=\(kapsam.rawValue) argüman=\(UserDefaults.standard.string(forKey: Self.anahtar) ?? "—")")
         #endif
     }
 
@@ -81,6 +91,17 @@ final class TemaYonetici: ObservableObject {
         }
         return t
     }
+
+    /// Kök kurulurken çağrılır: açılış (`init`) · `SKKabukSecimi.sec` ·
+    /// `AppCoordinator.startMainFlow` · SK eşiği. Kalıcı değildir; kalıcı
+    /// kabuk seçimi `SKKabukSecimi`nin işidir.
+    func kapsamSec(_ yeni: KabukModu) {
+        guard yeni != kapsam else { return }
+        kapsam = yeni
+    }
+
+    /// Ekrana giden tema: SK'de seçilen, Classic'te sabit.
+    var etkinTema: SKTema { kapsam == .classic ? Self.classicTema : tema }
 
     /// Oyuncunun/ayarın seçimi. Kalıcı alana yazar.
     func sec(_ yeni: SKTema) {
@@ -105,7 +126,11 @@ final class TemaYonetici: ObservableObject {
     // Statik token'lar (`Color.brandCyan`, `RDLOlcu.aktif`…) her çağrıda
     // buradan okur. Singleton erişimi ucuzdur; ölçülen tek maliyet bir
     // sözlük araması değil, bir `switch`tir.
-    static var palet: SKPalet { ortak.tema.palet }
-    static var yazi: SKYaziPreseti { ortak.yaziSecimi?.preset ?? ortak.tema.yazi }
-    static var olcu: SKOlcu { ortak.tema.olcu }
+    //
+    // Üçü de `etkinTema`dan okur: Classic'te seçim (tema ve yazı) YOK sayılır.
+    static var palet: SKPalet { ortak.etkinTema.palet }
+    static var yazi: SKYaziPreseti {
+        ortak.kapsam == .classic ? classicTema.yazi : (ortak.yaziSecimi?.preset ?? ortak.tema.yazi)
+    }
+    static var olcu: SKOlcu { ortak.etkinTema.olcu }
 }

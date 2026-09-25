@@ -30,7 +30,7 @@ enum LFASlashTheme: Equatable {
     case mugetsu
 
     static let defaultLine: Color = .brand
-    static let defaultGlow: Color = Color.brand.opacity(0.55)
+    static var defaultGlow: Color { Color.brand.opacity(0.55) }
 
     var hasWhiteFlash: Bool { self == .mugetsu }
 }

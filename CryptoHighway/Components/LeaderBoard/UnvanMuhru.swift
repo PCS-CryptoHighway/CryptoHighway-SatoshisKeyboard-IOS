@@ -69,15 +69,15 @@ enum UnvanMuhruDili {
     /// KAZANILMIŞ — kanıt rozeti. Altın yalnız burada.
     static let kazanilmisDolgu = Color.brandGold
     /// KAZANILMIŞ — altın zeminin üstündeki mürekkep (RDL `inkOnAccent`).
-    static let kazanilmisMurekkep = Color.inkOnAccent
+    static var kazanilmisMurekkep: Color { Color.inkOnAccent }
     /// KAZANILMIŞ — mührün ŞEKLİ. Renkten bağımsız ikinci kanal.
     static let kazanilmisGlif = "checkmark.seal.fill"
 
     /// NÖTR — satın alınmış ya da kökeni bilinmeyen. Dolgu YOK: satın alınan
     /// bir unvan tahtada bir yüzey işgal etmez, yalnız kendini söyler.
     static let notrDolgu = Color.clear
-    static let notrCizgi = Color.brandMuted.opacity(0.55)
-    static let notrMurekkep = Color.brandMuted
+    static var notrCizgi: Color { Color.brandMuted.opacity(0.55) }
+    static var notrMurekkep: Color { Color.brandMuted }
 
     /// Damga kelimesi — EN kanonik doktrin damgası; sunucu tarafındaki
     /// `src/features/user/item/kazanim-muhru.ts#MUHUR_DAMGASI` ile aynı.

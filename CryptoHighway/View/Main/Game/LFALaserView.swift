@@ -22,10 +22,10 @@ struct LFALaserView: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
 
-    private static let accent = Color.brandCyan
-    private static let textBright = Color.textBright
-    private static let textMuted = Color.brandMuted
-    private static let bgEnd = Color.bgDeepEnd
+    private static var accent: Color { Color.brandCyan }
+    private static var textBright: Color { Color.textBright }
+    private static var textMuted: Color { Color.brandMuted }
+    private static var bgEnd: Color { Color.bgDeepEnd }
 
     var body: some View {
         ZStack {

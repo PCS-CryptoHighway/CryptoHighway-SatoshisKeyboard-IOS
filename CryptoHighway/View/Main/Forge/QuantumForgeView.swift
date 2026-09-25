@@ -27,10 +27,10 @@ struct QuantumForgeView: View {
     @State private var didRevealEntry = false
 
     // 2026-05-02 — Görsel deneyim LFALaserView ile birebir hizalandı.
-    private static let accent = Color.brandCyan
-    private static let textBright = Color.textBright
-    private static let textMuted = Color.brandMuted
-    private static let bgEnd = Color.bgDeepEnd
+    private static var accent: Color { Color.brandCyan }
+    private static var textBright: Color { Color.textBright }
+    private static var textMuted: Color { Color.brandMuted }
+    private static var bgEnd: Color { Color.bgDeepEnd }
     /// Kuşanılan doktrin accent'i — YALNIZ giriş chrome'u için (StarfieldBackdrop
     /// + eyebrow başlık + reveal). Forge mekaniği/sayı renkleri Self.accent'te
     /// BİREBİR kalır. Doktrin kuşanılmamışsa mevcut cyan'a düşer (nötr/sessiz).

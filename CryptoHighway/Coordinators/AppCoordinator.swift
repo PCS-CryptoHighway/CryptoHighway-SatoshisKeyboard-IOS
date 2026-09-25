@@ -538,6 +538,9 @@ final class AppCoordinator: Coordinator {
             isInInitialSignupFlow = true
         }
 
+        // 1b: SK eşiği SK'nin kapısıdır — seçici önizlemesi SK kapsamında çizilir
+        // (kök kurulmadan ÖNCE; görünüm gövdesinde yayın yapılmaz).
+        if SKEsikKapisi.acik { TemaYonetici.ortak.kapsamSec(.sk) }
         let rootView = RootView()
             .environmentObject(router)
             // h.53 — SK eşiği disclaimer adımını bu nesneyle yürütür.
@@ -612,7 +615,10 @@ final class AppCoordinator: Coordinator {
         //   kabuğunu Fun › Terminal'de açar. Sürüm duvarı ve çevrimdışı perde
         //   guard'ları aşağıda olduğu için İKİ yolu da korur.
         let hosting: UIViewController
-        if SKUyanisKapisi.acik {
+        let uyanisAcik = SKUyanisKapisi.acik
+        // Tema kapsamı kökle birlikte (1b): uyanış SK'dir; öteki yol açık kabuk.
+        TemaYonetici.ortak.kapsamSec(uyanisAcik ? .sk : SKKabukSecimi.ortak.mod)
+        if uyanisAcik {
             // h.46a: cevapsız oyuncunun kabuk seçimi BAŞLARKEN SK yazılır
             // (yarıda kesilirse Classic'te açılmasın); cevaplıysa korunur.
             let yanitliydi = SKUyanisKaydi.basla()
