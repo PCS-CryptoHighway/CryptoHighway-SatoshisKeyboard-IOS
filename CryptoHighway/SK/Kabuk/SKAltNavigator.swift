@@ -29,8 +29,9 @@
 //  değişen yalnız küçülebilmesi. M0 `.tabbar.five` (62 · 10 · 20) aynı şeklin
 //  taslağıydı; ölçü native'ten alındı çünkü Reader onu gördü.
 //  Cam: iOS 26 `glassEffect` (Liquid Glass); altında `.ultraThinMaterial` +
-//  `rdlCam`. Seçili tuş: `.tb.sel` (M0) — tint rengi + %13 zemin. Yazı rozet
-//  rolü (10 px etiket ailesi), ikon `.title3` (semantik 20 pt).
+//  `rdlCam`. Seçili tuş: `.tb.sel` (M0) — tint rengi + %13 zemin. Yazı satır
+//  metni rolü (gövde 12 px, cümle düzeni — dünya adları büyütülmez), ikon
+//  `.title3` (semantik 20 pt).
 //
 //  ═══ HAREKET ══════════════════════════════════════════════════════════════
 //  Oran `NavigatorKuculmesi.skKabuk.kucul` (0 tam · 1 küçük); geçiş oradan,
@@ -142,11 +143,14 @@ struct SKAltNavigator: View {
                 Image(systemName: d.ikon(mod: mod))
                     .font(.title3)
                     .frame(height: normalize(22))
-                // Rozet rolü (700 · 10 px · 0,15 em · BÜYÜK): M0 `.tb` etiket
-                // ailesi 10 px; seçili tuş `.tb.sel` gibi renklidir — etiket
-                // rolü soluk kalmak zorunda (`sk_etiket_rengi_guard`), rozet değil.
+                // Satır metni rolü (gövde · 400 · 12 px · kasasız) — ray
+                // çipleriyle aynı seçim grameri, aynı renk kuralı (vurgu/soluk).
+                // Büyük harf rolü (rozet) KULLANILMAZ (orkestra 2026-09-25):
+                // dünya adları çevrilmez ve büyütülmez — `.textCase(.uppercase)`
+                // TR yerelde "Signal"i "SİGNAL" yapıyordu; önceki biçim
+                // (Classic ve native çubuk) cümle düzeni: Fun · Train · … · Pro.
                 Text(AppLocale.t(d.dilAnahtari(mod: mod), value: d.etiket(mod: mod)))
-                    .rdlYazi(.rozet)
+                    .rdlYazi(.satirMetni)
                     .skTekSatir()
             }
             .foregroundStyle(secili ? tint : Color.rdlSoluk)
