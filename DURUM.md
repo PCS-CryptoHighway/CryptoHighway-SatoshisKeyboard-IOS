@@ -542,6 +542,41 @@ zaman bugünkü görünümü (Pro teması: palet + yazı + ölçü) giyer.*
 6. **Classic'e eklenen satır:** 0 (davranış değişikliği yalnız "seçim artık
    Classic'e sızmıyor").
 
+### 1d · CLASSIC LITE: ÇEKMECEDEKİ ONBOARDING SATIRI GERİ ALINDI — BİTTİ (2026-09-25)
+
+- h.53'te Classic çekmecesine (`SideMenuView`) eklenen "Onboarding/Tanıtım"
+  satırı ve `sideMenu.onboarding` EN/TR dizeleri söküldü. SK çekmecesinde
+  (LOOK · SETTINGS › ONBOARDING) aynen duruyor; CH Onboarding sayfaları
+  silinmedi (eksiltme 0, ürün düzeyinde SK'de erişilebilir).
+- **Kanıt:** `git diff c191d114 -- SideMenuView.swift en/tr Localizable.strings`
+  → BOŞ (h.53 öncesiyle bayt bayt aynı). Classic'te bu daldaki tek görsel
+  değişiklik budur.
+- **KABUL:** `✅ 347 NÖBET, KIRMIZI YOK` · Debug + Release `** BUILD SUCCEEDED **`.
+
+### 1a · SK AYARLAR › GÖRÜNÜM — BİTTİ (2026-09-25)
+
+- **Önce ölçüldü:** Ayarlar'da tema/yazı seçimi YOKTU (Mode · General ·
+  Feedback · Visuals › Graphics · Account · Legal · About). Ayarlar ekranı
+  iki kabukta ORTAK (`router.pushSettings`).
+- **Kod:** eşiğin seçici parçası `SKGorunumSecici` olarak ayrıldı (aynı
+  liste `SKEsikSeciciSayfasi.temalar`, aynı kayıt `sk_tema`/`sk_yazi`);
+  eşik ve Ayarlar onu çağırır. Ayarlar'da "Mode"un altında **GÖRÜNÜM/LOOK**
+  bölümü — yalnız `SKKabukSecimi.ortak.mod == .sk` iken; Classic Ayarlar'ı
+  değişmedi (lite + 1b). Eşik artık `TemaYonetici`yi gözler (canlı önizleme
+  korunur). Yeni DEBUG senaryosu `-sk_kok_probe ayarlar` (`pushSettings()`).
+- **Kareler (`karne/m1c/`, yerel):** `1a-ayarlar-sk` (GÖRÜNÜM: RENKLER ·
+  YAZI) · `1a-ayarlar-classic` (bölüm yok). M0 eşi: M0'da Ayarlar ekranı
+  yok ⇒ eş kare yok (seçicinin M0 eşi `m0-esik-0`).
+- **⚠ Görülen:** RENKLER satırı "Pro" yazıyor (varsayılan `.pro`; çeviri
+  M1-E'de — 1c notu, `yayinda` şartı 5). GÖRÜNÜM satırları eşiğin kart
+  biçiminde; komşu Ayarlar satırları (Bildirimler…) CH biçiminde → rol
+  sorusu Reader'a (karede).
+- **`yayinda=true` şartı (3) kapandı:** "Change it any time in Settings."
+  SK'de artık doğru. Açık kalan: (4)→1b ile kapandı · (5) açılış teması
+  Default.
+- **KABUL:** `✅ 347 NÖBET, KIRMIZI YOK` · Debug `** BUILD SUCCEEDED **`
+  (Release 1d koşusunda aynı ağaçla).
+
 ### 1b · CLASSIC PALETİ SABİT — BİTTİ (2026-09-25)
 
 - **Kod:** `TemaYonetici.kapsam` + `etkinTema` (Classic → `classicTema = .pro`,

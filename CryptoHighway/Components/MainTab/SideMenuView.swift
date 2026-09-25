@@ -372,10 +372,6 @@ struct SideMenuView: View {
                                     MenuRowButton(icon: "book", title: "Tutorials") {
                                         handleAction { router.pushTutorials() }
                                     }
-                                    // h.53 — ilk açılış sayfaları eşikten çıkınca burada yaşar.
-                                    MenuRowButton(icon: "sparkles", title: "sideMenu.onboarding") {
-                                        handleAction { router.pushOnboarding() }
-                                    }
                                 }
                             }
                             .padding(.top, normalizeHeight(12))
