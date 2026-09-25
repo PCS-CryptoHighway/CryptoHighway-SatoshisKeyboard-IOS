@@ -651,6 +651,11 @@ TR taslak — başlık "Canlı Veri · Sanal $", düğme "Anladım":
   > • Bu uygulama yalnızca eğlence ve disiplin antrenmanı içindir. Burada gösterilen hiçbir şey finansal tavsiye, yatırım önerisi ya da gerçek dünya ticaret sonucu garantisi değildir.
   > • Devam ederek, bunun gerçek dünya parasal değeri olmayan bir oyun olduğunu anladığını ve bu şartları kabul ettiğini onaylarsın.
 
+**KARAR (orkestra 2026-09-25 12:1x; Reader: "kararları AI Automation ve Strategic Marketing derslerinin talimatına bakarak al" — uyarı metni de ders kararı; yasal madde düşmediği için dil kararıdır):** taslak **olur, iki düzeltmeyle**:
+1. **"Fake money / Sahte para" → "Virtual money / Sanal para"** — aynı şeye tek ad, her yüzeyde aynı (SM S8, 35 ders; `icerik/ders-kararlari/strategic-marketing.md` §7) · plan §0.3 slogan "Live Data · Virtual Money · Real Discipline".
+2. **"Trades, PnL, fees and liquidations follow real exchange rules" → "Trades, PnL, fees and liquidations follow the game's published rules, modeled on real exchange rules; each real-world number carries its source code (Source Trace)."** / TR "…oyunun yayımlanmış kurallarını izler; kurallar gerçek borsa kurallarından alınmıştır ve gerçek dünyadan gelen her sayı kaynak kodunu taşır (Kaynak İzi)." — iddianın boyu kanıtın boyunu geçmez (SM S9 §8); kaynak izi kaydında bugün UYUŞMUYOR 26 kalem var (ör. P08 bakım %0,5 ↔ Binance %0,4; CH ücret kodda 0, UCGHJ635) ⇒ "gerçek borsa kurallarını izler" mutlak iddiası bugün kanıtlanamaz.
+Uygulama: Server `disclaimer.config.ts` (EN+TR, `policyVersion` artar) önce, aynı gün iOS `fallback/fallbackTR` — Server strike oturumunun (3). adımı; sonra iOS M1-C oturumu. Metnin geri kalanı taslaktaki gibi.
+
 ### C4c · STRIKE-OFFER + STRIKE SUNUCU SÖZLEŞMESİ (2026-09-25)
 
 - **`SK/Uyanis/SKUyanisStrike.swift`:** iki büyük tuş (LONG `rdlVeri` /
