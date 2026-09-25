@@ -569,6 +569,27 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
 
+### DEVİR — C4 + uyarı taslağı sonrası (2026-09-25, `sk-m1c` @ `00389830`+1, push'lu)
+
+**Bu oturum kapandı; SIRA (C4 → uyarı ekranı) bitti.** C4a parçacık
+(`2c2ebfa6`) · C4b ses (`190ea8f5`) · C4c strike-offer + strike sözleşmesi
+(`b191b3d2`) · U uyarı taslağı (`00389830`, kod 0). Her adımda 348 nöbet
+yeşil, Debug + Release SUCCEEDED, kancalı push yeşil (36–43 sn; bütçe 30 sn
+uyarısı sürüyor).
+**Sıradaki M1-C işi, bağımlılığıyla:**
+1. **Server oturumu:** strike ucu (sözleşme › C4c). Uç gelmeden `strike-live`
+   · `strike-result` · `leaderboard` yazılamaz (not §7: sonuç ve gold sunucudan).
+2. **Reader:** uyarı metni (› U). Olursa Server `disclaimer.config.ts` önce,
+   sonra iOS `fallback/fallbackTR` aynı gün.
+3. **iOS (uç gelince):** `servisVar` → bootstrap bayrağı, strike-live
+   (`TRANSFORM_MS` 900 A3'e), sonuç + "revenge" GERİ dönüşü, leaderboard,
+   connect/identity (`IDENTITY_MS` 8000 A3'e), arcade.
+**⚠ 2026-10-05:** `sk_anatomi` A4 **5/13** (eksik 8 kare) aynı gün kırmızı —
+strike ucu gelmeden kalan kareler çekilemez; orkestraya.
+**ÖLÇÜLEMEYEN:** ses kulakla · fiyat tıkı ve LIVE hâlleri (probe oturumsuz) ·
+parçacık anında 120 Hz · uyarının EN karesi. Uyanış bayrağı KAPALI ·
+Classic kârı #10B981 · rebase YOK.
+
 ### U · UYARI EKRANI (DISCLAIMER) — TASLAK METİN + KARE, READER ONAYINA (2026-09-25)
 
 **Ürün kodu YAZILMADI** (hukuki metin Reader'da, KARAR 16 istisnası). Taslak
@@ -595,7 +616,8 @@ geri alındı (`DisclaimerViewModel.swift` diff 0).
   değil kendi ayarını okuyor; EN metni aşağıda yazılı.
 - **Reader'a (tek karar):** metin olur mu? Olursa aynı gün iki yer lock-step
   yazılır: Server `disclaimer.config.ts` (EN + TR, `policyVersion` artar ⇒
-  kabul yeniden istenir) + iOS `fallback/fallbackTR`. Sıra: Server önce.
+  daha önce kabul etmiş oyuncuya modal yeniden açılır —
+  `DisclaimerViewModel.swift:222-224`) + iOS `fallback/fallbackTR`. Sıra: Server önce.
 
 EN taslak — başlık "Live Data · Virtual $", düğme "I Understand":
   > This is a practice environment. All positions and balances are virtual.
