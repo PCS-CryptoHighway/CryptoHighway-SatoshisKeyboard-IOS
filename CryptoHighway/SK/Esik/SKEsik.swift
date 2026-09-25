@@ -201,12 +201,48 @@ struct SKEsikGorunumu: View {
 /// aynı liste (`SKEsikSeciciSayfasi.temalar`), aynı kayıt (`TemaYonetici.sec` ·
 /// `yaziSec` → `sk_tema` · `sk_yazi`). Eşikteki "Change it any time in
 /// Settings." cümlesinin doğru olmasının tek yolu iki yerin tek parça olması.
+///
+/// Satırın BİÇİMİ yerine göre değişir, işi değişmez (§0.3 rol kuralı: aynı rol
+/// = aynı görünüm). Eşikte satırlar M0 `.pickrow` kartıdır; Ayarlar'da komşu
+/// satırlarla (Bildirimler · Dil · Grafik) AYNI roldedir ⇒ onların bileşeniyle
+/// (`Settings.SettingsSectionCard` + `SettingsSectionRow`) çizilir: başlık
+/// solda, seçili değer "Dil › Türkçe" gibi sağda. Renk şeridi ve "Aa" eşikte
+/// ve açılan sayfada kalır.
 struct SKGorunumSecici: View {
+    enum Bicim { case esik, ayarlar }
+
     @Binding var sayfa: SKEsikSayfasi?
+    var bicim: Bicim = .esik
     @State private var tema: SKTema = TemaYonetici.ortak.tema
     @State private var yazi: SKYaziSecimi? = TemaYonetici.ortak.yaziSecimi
 
     var body: some View {
+        satirlar
+            .sheet(item: $sayfa) { s in
+                SKEsikSeciciSayfasi(sayfa: s, tema: $tema, yazi: $yazi)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+            }
+            .onChange(of: tema) { _, yeni in TemaYonetici.ortak.sec(yeni) }
+            .onChange(of: yazi) { _, yeni in TemaYonetici.ortak.yaziSec(yeni) }
+    }
+
+    @ViewBuilder private var satirlar: some View {
+        switch bicim {
+        case .ayarlar:
+            Settings.SettingsSectionCard {
+                Settings.SettingsSectionRow(title: SKEsikMetin.t("esik.renkler"),
+                                            subtitle: tema.ad) { sayfa = .renkler }
+                Settings.SettingsDivider()
+                Settings.SettingsSectionRow(title: SKEsikMetin.t("esik.yazi"),
+                                            subtitle: SKEsikSeciciSayfasi.yaziAdi(yazi)) { sayfa = .yazi }
+            }
+        case .esik:
+            esikSatirlari
+        }
+    }
+
+    private var esikSatirlari: some View {
         VStack(spacing: 0) {
             SKEsikSeciciSatiri(etiket: SKEsikMetin.t("esik.renkler")) {
                 HStack(spacing: normalize(8)) {
@@ -226,13 +262,6 @@ struct SKGorunumSecici: View {
                 }
             } eylem: { sayfa = .yazi }
         }
-        .sheet(item: $sayfa) { s in
-            SKEsikSeciciSayfasi(sayfa: s, tema: $tema, yazi: $yazi)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-        }
-        .onChange(of: tema) { _, yeni in TemaYonetici.ortak.sec(yeni) }
-        .onChange(of: yazi) { _, yeni in TemaYonetici.ortak.yaziSec(yeni) }
     }
 }
 

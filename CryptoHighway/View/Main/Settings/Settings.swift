@@ -148,10 +148,13 @@ extension Settings {
                 // Eşik seçicisinin AYNISI (`SKGorunumSecici`: aynı liste, aynı
                 // kayıt). Classic lite'tır ve kendi sabit görünümünü giyer
                 // (1b) ⇒ Classic Ayarlar'ına satır EKLENMEZ.
+                // Biçim komşularınki (`.ayarlar`): aynı rol = aynı görünüm —
+                // başlık aralığı ve satır bileşeni General/Visuals'la aynı.
                 if SKKabukSecimi.ortak.mod == .sk {
                     SettingsSectionTitle(title: SKUyanisMetin.t("ayar.gorunum"))
+                        .padding(.top, normalizeHeight(16))
 
-                    SKGorunumSecici(sayfa: $gorunumSayfasi)
+                    SKGorunumSecici(sayfa: $gorunumSayfasi, bicim: .ayarlar)
                 }
 
                 SettingsSectionTitle(title: "General", accent: worn != nil ? Color.brandCyan : nil)

@@ -562,6 +562,32 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
 
+### 0 · ROL KURALI: SK AYARLAR › GÖRÜNÜM SATIRLARI KOMŞU BİÇİMİNDE — BİTTİ (2026-09-25)
+
+- **Reader:** Görünüm satırları komşu Ayarlar satırlarıyla aynı rol → aynı
+  görünüm (açık soru 3 kapandı: komşuların biçimi).
+- **Kod:** `SKGorunumSecici.bicim` (`.esik` varsayılan · `.ayarlar`). Ayarlar
+  biçimi komşuların bileşenini çağırır (`Settings.SettingsSectionCard` +
+  `SettingsSectionRow` + `SettingsDivider`): "Renkler › Pro", "Yazı ›
+  Otomatik" — "Dil › Türkçe" ile aynı. Bölüm başlığına komşuların 16 pt üst
+  aralığı eklendi. Eşik biçimi (M0 `.pickrow`, renk şeridi, "Aa") DEĞİŞMEDİ;
+  şerit ve "Aa" açılan sayfada duruyor. Aynı kayıt, aynı sayfa.
+- **Kareler (`karne/m1c/`, yerel):** `0-ayarlar-once` (kart satırları, aralıklı
+  büyük harf etiket) · `0-ayarlar-sonra` (komşu biçimi) ·
+  `0-ayarlar-sonra-renkler` (dokununca sayfa açılıyor) ·
+  `0-ayarlar-classic-sonra` (Classic: bölüm yok). M0 eşi: M0'da Ayarlar
+  ekranı yok ⇒ eş kare yok.
+- **⚠ Karede bulunan, düzeltilmedi (Reader'a):** `SettingsSectionRow`
+  dokunma alanı yalnız yazı + ok; satırın boş ortası ÖLÜ (`Spacer`,
+  `contentShape` yok). Ölçüldü: "Dil" ve "Renkler" satırının ortasına dokunuş
+  hiçbir şey açmadı, yazının üstüne dokunuş açtı. İki kabukta ortak bileşen
+  ⇒ düzeltme Classic davranışını da değiştirir (görünüm 0) — Reader'da.
+  Eski kart satırında tam alan vardı; Görünüm satırları artık komşularıyla
+  aynı kusuru taşıyor (rol kuralı gereği).
+- **KABUL:** `✅ 347 NÖBET, KIRMIZI YOK` · Debug + Release `** BUILD
+  SUCCEEDED **` · Classic: kod yolu `mod == .sk` koşulunun içinde, kare
+  `0-ayarlar-classic-sonra`.
+
 ### 1d · CLASSIC LITE: ÇEKMECEDEKİ ONBOARDING SATIRI GERİ ALINDI — BİTTİ (2026-09-25)
 
 - h.53'te Classic çekmecesine (`SideMenuView`) eklenen "Onboarding/Tanıtım"
