@@ -173,6 +173,7 @@ struct SKIzKodu: View {
                 if acikMi { balon.cerceve.rect = yeni }
             }
             .onDisappear { if acikMi { balon.kapat() } }
+            .onAppear { Self.kareArgumaniyla(kod: kod, yer: yer, sahne: sahne, kutu: kutu) }
             .accessibilityLabel(String(format: AppLocale.t("sk.iz.a11y.kod", value: "Source trace %@"),
                                        kod.map(String.init).joined(separator: " ")))
             .accessibilityHint(AppLocale.t(balon.acik?.yer == yer && balon.acik?.adim == 1
@@ -181,6 +182,38 @@ struct SKIzKodu: View {
                                            ? "Shows where this comes from"
                                            : "Explains this value"))
         }
+    }
+
+    /// 🔴 KARE ARGÜMANI — `-sk_iz <KOD>:<1|2>`, DEBUG-ONLY (emsal `-sk_bilgi`,
+    /// `-sk_tekrar_probe`). Simülatörde dokunuş izni yokken balonun 1. ve 2.
+    /// kademesinin karesini ölçülebilir kılar.
+    ///
+    /// ⚠ AYRI BİR ÇİZİM YOLU YOK: argüman, dokunuşun çağırdığı
+    ///   `SKIzBalonu.dokun`u AYNI kodla, aynı yer kimliği ve ölçülmüş
+    ///   çerçeveyle 1 ya da 2 kez çağırır — oyuncunun dokunuşunun koştuğu
+    ///   durum makinesinin ta kendisi. Kaydı da o çağrı yükler.
+    /// ⚠ Süreç başına BİR KEZ, ekrandaki ilk eşleşen kodda. Bilinmeyen kod ya
+    ///   da adım sessizce yutulur; uydurma balon doğmaz.
+    /// ⚠ Gecikme: kod ekrana gelip çerçevesi ölçülsün diye (1,5 sn, `-sk_yol`
+    ///   emsalinin ölçülmüş bekleyişi). RELEASE'te bu kod DERLENMEZ.
+    private static var kareArgumaniKullanildi = false
+
+    private static func kareArgumaniyla(kod: String, yer: UUID, sahne: String, kutu: SKIzKutu) {
+        #if DEBUG
+        let a = ProcessInfo.processInfo.arguments
+        guard !kareArgumaniKullanildi,
+              let ix = a.firstIndex(of: "-sk_iz"), ix + 1 < a.count else { return }
+        let parca = a[ix + 1].split(separator: ":").map(String.init)
+        guard parca.count == 2, parca[0] == kod,
+              let adim = Int(parca[1]), (1...2).contains(adim) else { return }
+        kareArgumaniKullanildi = true
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            for _ in 0..<adim {
+                SKIzBalonu.ortak.dokun(kod: kod, yer: yer, sahne: sahne, cerceve: kutu.rect)
+            }
+        }
+        #endif
     }
 
     /// Katmanın "koda mı dokunuldu" sorusunun alanı: görünen çerçeve +
