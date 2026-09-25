@@ -562,6 +562,30 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
 
+### D2 · DENETİM D — TUŞ BIRAKIŞI: 90 ms KALKIŞ + 420 ms SÖNÜŞ (2026-09-25)
+
+- **Önce:** flaş 110 ms sonra tuş ANINDA dinlenme rengine ve yerine
+  dönüyordu (`flasta` ikili). Prototip (`keyboard.css`): `.key` transform
+  `90ms ease-out` · `.keycap/.dish/.legend` `420ms ease` +
+  `transition-delay: var(--d)` (dalga gecikmesi, tuşta KALICI).
+- **Kod:** `SKKlavyeSanati` flaş payı sürekli: `dy` = 3 px × (1 − easeOut),
+  renk = flaş ↔ dinlenme karışımı, sönüş tuşun `--d`si kadar bekler
+  (birebir). Birden çok tuş aynı anda sönebilir (`flaslar` sözlüğü;
+  prototipte tuş başına sayaç). `SKKlavyeMalzemesi.tusKalkisMs = 90`.
+  `SKKlavyeRenk.bezier` genel CSS cubic-bezier (ease + ease-out; `swiftc`
+  ile ölçüldü: ease(0,5) = 0,8024 · ease-out(0,5) = 0,6846 — CSS değerleri).
+  Zaman kapısı: çizelge `110 + max(90, d + 420)` ms sonra `paused`.
+- **DEBUG:** `-skTusGecikme <ms>` (vars. 1200) — klavye görünürken basmak
+  için; Release ikilisinde 0.
+- **Kanıt (video, `simctl recordVideo` → AVFoundation, 50 ms adım):** G
+  tuşu çanak merkezi 7,70 s (212,212,212) → 7,75 flaş (252,194,60) → 7,90
+  (229,196,112) → 8,05 (224,200,149) → 8,20 (212,209,196) → 8,35 (212,212,212).
+  Kırpımlar `karne/m1c/d-tus-7700…8350.png` (yerel). 90 ms kalkış 50 ms
+  adımla ÇÖZÜLEMEDİ (iki kare) — ölçülmedi. M0 eşi: `m0-awake.png`
+  (durağan; süreler `keyboard.css`ten).
+- **KABUL:** `✅ 347 NÖBET, KIRMIZI YOK` · Debug + Release `** BUILD SUCCEEDED **`
+  · Classic'te değişiklik 0 (yalnız `SK/` dosyaları).
+
 ### D1 · DENETİM D — ÜÇ NÖBET KÖRLÜĞÜ KAPANDI (2026-09-25, yalnız `tools/**`)
 
 - **Dolar izni dosyadan SATIRA** (`dolar_isareti_guard` Y2b): kayıt

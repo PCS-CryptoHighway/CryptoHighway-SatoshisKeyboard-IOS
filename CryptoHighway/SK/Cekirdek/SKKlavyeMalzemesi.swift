@@ -138,4 +138,6 @@ public enum SKKlavyeMalzemesi {
     public static let flasKatmaniMs: Int = 900
     /// `.key.flash` basış çökmesi (px, `translate3d(0, 3px, 0)`).
     public static let basisCokmesi: Double = 3
+    /// `.key` transform geçişi — flaş bitince tuşun geri kalkışı (`90ms ease-out`).
+    public static let tusKalkisMs: Int = 90
 }

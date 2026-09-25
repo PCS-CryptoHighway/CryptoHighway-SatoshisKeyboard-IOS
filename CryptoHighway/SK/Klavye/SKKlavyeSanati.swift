@@ -26,7 +26,15 @@
 //
 //  ═══ ZAMAN KAPISI (`surekli_kare_guard` S1) ═══════════════════════════════
 //  Çizelge yalnız bir şey hareket ederken akar: dalga (son tuşun gecikmesi +
-//  420 ms) ya da flaş (110 ms). Bitince `paused` — boşta kare çizilmez.
+//  420 ms) ya da flaş (110 ms) + bırakış. Bitince `paused` — boşta kare çizilmez.
+//
+//  ═══ BIRAKIŞ (keyboard.css `.key` · `.keycap`, denetim D 2026-09-25) ═══════
+//  Flaş sınıfı 110 ms sonra kalkınca iki geçiş başlar: tuş 3 px'ten `90ms
+//  ease-out` ile geri kalkar; kapak/çanak/harf renkleri `420ms ease` ile
+//  dinlenme rengine söner. Renk geçişinin `transition-delay: var(--d)`si
+//  prototipte her tuşta KALICIDIR (dalga gecikmesi) ⇒ sönüş de o kadar
+//  bekler — birebir port, kapalı söz değil. Aynı anda birden çok tuş
+//  sönebilir (prototipte her tuşun kendi sayacı var).
 //
 
 import SwiftUI
@@ -41,7 +49,7 @@ struct SKKlavyeSanati: View {
     let koken: String?
     let basildi: (String) -> Void
 
-    @State private var flas: (kod: String, an: Date)?
+    @State private var flaslar: [String: Date] = [:]
     @State private var canliBitis: Date = .distantPast
     @State private var yenile = 0
 
@@ -96,8 +104,11 @@ struct SKKlavyeSanati: View {
     private func bas(_ nokta: CGPoint, olcek: CGFloat) {
         let kod = olcek > 0 ? Self.tus(nokta: CGPoint(x: nokta.x / olcek, y: nokta.y / olcek)) : "Space"
         let an = Date()
-        flas = (kod, an)
-        uzat(an.addingTimeInterval(Double(SKKlavyeDuzeni.parlamaSuresiMs) / 1000))
+        flaslar[kod] = an
+        let gecikme = SKKlavyeDuzeni.dalgaGecikmeleriMs(kaynak: koken ?? "Space")[kod] ?? 0
+        let bitisMs = SKKlavyeDuzeni.parlamaSuresiMs
+            + max(SKKlavyeMalzemesi.tusKalkisMs, gecikme + SKKlavyeMalzemesi.kapakGecisMs)
+        uzat(an.addingTimeInterval(Double(bitisMs) / 1000))
         basildi(kod)
     }
 
@@ -111,7 +122,10 @@ struct SKKlavyeSanati: View {
         let a = ProcessInfo.processInfo.arguments
         guard let ix = a.firstIndex(of: "-skTus"), ix + 1 < a.count,
               let t = SKKlavyeDuzeni.tusIndeksi[a[ix + 1]] else { return }
-        try? await Task.sleep(for: .milliseconds(1_200))
+        // `-skTusGecikme <ms>`: basış anı (vars. 1200) — klavye görünür olduktan
+        // sonra basıp bırakışı kareye almak için (denetim D).
+        let g = a.firstIndex(of: "-skTusGecikme").flatMap { $0 + 1 < a.count ? Int(a[$0 + 1]) : nil } ?? 1_200
+        try? await Task.sleep(for: .milliseconds(g))
         guard !Task.isCancelled else { return }
         bas(CGPoint(x: t.merkezX, y: t.merkezY))
         #endif
@@ -180,19 +194,25 @@ struct SKKlavyeSanati: View {
         }
 
         // ── Tuşlar ─────────────────────────────────────────────────────────
-        let flasta: String? = flas.flatMap { an.timeIntervalSince($0.an) * 1000 < Double(SKKlavyeDuzeni.parlamaSuresiMs) ? $0.kod : nil }
         for t in SKKlavyeDuzeni.tuslar {
-            let p = ilerleme(gecikmeMs: gecikmeler[t.kod] ?? 0, sureMs: SKKlavyeMalzemesi.kapakGecisMs)
-            let basik = flasta == t.kod
-            let dy = basik ? SKKlavyeMalzemesi.basisCokmesi : 0
-            let kapakRenk = basik ? fl.kapak : bak.kapak
-            let kenarRenk = basik ? SKKlavyeRenk.renk(fl.kapakKenar) : SKKlavyeRenk.karistir(bak.kapakKenar, uy.kapakKenar, p)
-            let canakRenk = basik ? SKKlavyeRenk.renk(fl.canak) : SKKlavyeRenk.karistir(bak.canak, uy.canak, p)
-            let harfRenk = basik ? SKKlavyeRenk.renk(fl.harf) : SKKlavyeRenk.karistir(bak.harf, uy.harf, p)
+            let d = gecikmeler[t.kod] ?? 0
+            let p = ilerleme(gecikmeMs: d, sureMs: SKKlavyeMalzemesi.kapakGecisMs)
+            // Flaş payı: 1 = tam flaş, 0 = dinlenme. `dy` kalkışla, renk sönüşle.
+            var dy = 0.0, renkPayi = 0.0
+            if let f = flaslar[t.kod] {
+                let e = an.timeIntervalSince(f) * 1000 - Double(SKKlavyeDuzeni.parlamaSuresiMs)
+                let kalkis = SKKlavyeRenk.easeOut(e / Double(SKKlavyeMalzemesi.tusKalkisMs))
+                dy = SKKlavyeMalzemesi.basisCokmesi * (e < 0 ? 1 : 1 - kalkis)
+                renkPayi = e < 0 ? 1 : 1 - SKKlavyeRenk.ease((e - Double(d)) / Double(SKKlavyeMalzemesi.kapakGecisMs))
+            }
+            let kapakRenk = SKKlavyeRenk.sonum(fl.kapak, SKKlavyeRenk.rgb(bak.kapak), renkPayi)
+            let kenarRenk = SKKlavyeRenk.sonum(fl.kapakKenar, SKKlavyeRenk.ara(bak.kapakKenar, uy.kapakKenar, p), renkPayi)
+            let canakRenk = SKKlavyeRenk.sonum(fl.canak, SKKlavyeRenk.ara(bak.canak, uy.canak, p), renkPayi)
+            let harfRenk = SKKlavyeRenk.sonum(fl.harf, SKKlavyeRenk.ara(bak.harf, uy.harf, p), renkPayi)
 
             let kapak = Path(roundedRect: CGRect(x: t.x * s, y: (t.y + dy) * s, width: t.genislik * s, height: t.yukseklik * s),
                              cornerRadius: 7 * s)
-            ctx.fill(kapak, with: .color(SKKlavyeRenk.renk(kapakRenk)))
+            ctx.fill(kapak, with: .color(kapakRenk))
             ctx.stroke(kapak, with: .color(kenarRenk), lineWidth: 1.5 * s)
             let canak = Path(roundedRect: CGRect(x: (t.x + 6) * s, y: (t.y + 5 + dy) * s,
                                                  width: (t.genislik - 12) * s, height: (t.yukseklik - 14) * s),
@@ -239,22 +259,41 @@ enum SKKlavyeRenk {
         return Color(.sRGB, red: v.x, green: v.y, blue: v.z)
     }
 
+    /// İki hex arasındaki ara renk (vektör) — `karistir`in rengi çizilmemiş hâli.
+    static func ara(_ a: String, _ b: String, _ t: Double) -> SIMD3<Double> {
+        if t <= 0 { return rgb(a) }
+        if t >= 1 { return rgb(b) }
+        return rgb(a) + (rgb(b) - rgb(a)) * t
+    }
+
+    /// Bırakış: flaş rengi (`pay` = 1) → dinlenme rengi (`pay` = 0).
+    static func sonum(_ flas: String, _ dinlenme: SIMD3<Double>, _ pay: Double) -> Color {
+        let v = pay <= 0 ? dinlenme : pay >= 1 ? rgb(flas) : dinlenme + (rgb(flas) - dinlenme) * pay
+        return Color(.sRGB, red: v.x, green: v.y, blue: v.z)
+    }
+
     /// CSS `ease` = cubic-bezier(0.25, 0.1, 0.25, 1).
-    static func ease(_ x: Double) -> Double {
+    static func ease(_ x: Double) -> Double { bezier(x, 0.25, 0.1, 0.25, 1) }
+
+    /// CSS `ease-out` = cubic-bezier(0, 0, 0.58, 1) — tuşun geri kalkışı.
+    static func easeOut(_ x: Double) -> Double { bezier(x, 0, 0, 0.58, 1) }
+
+    /// CSS `cubic-bezier(x1, y1, x2, y2)`: x(t) = 3(1-t)²t·x1 + 3(1-t)t²·x2 + t³
+    /// → t'yi Newton ile bul, y(t)'yi döndür.
+    static func bezier(_ x: Double, _ x1: Double, _ y1: Double, _ x2: Double, _ y2: Double) -> Double {
         if x <= 0 { return 0 }
         if x >= 1 { return 1 }
-        // x(t) = 3(1-t)²t·0.25 + 3(1-t)t²·0.25 + t³ → t'yi Newton ile bul.
         var t = x
-        for _ in 0..<6 {
+        for _ in 0..<8 {
             let mt = 1 - t
-            let xt = 3 * mt * mt * t * 0.25 + 3 * mt * t * t * 0.25 + t * t * t
-            let dx = 3 * mt * mt * 0.25 + 6 * mt * t * (0.25 - 0.25) + 3 * t * t * (1 - 0.25)
+            let xt = 3 * mt * mt * t * x1 + 3 * mt * t * t * x2 + t * t * t
+            let dx = 3 * mt * mt * x1 + 6 * mt * t * (x2 - x1) + 3 * t * t * (1 - x2)
             if abs(dx) < 1e-6 { break }
             t -= (xt - x) / dx
             t = min(1, max(0, t))
         }
         let mt = 1 - t
-        return 3 * mt * mt * t * 0.1 + 3 * mt * t * t * 1 + t * t * t
+        return 3 * mt * mt * t * y1 + 3 * mt * t * t * y2 + t * t * t
     }
 
     /// Klavye harfi: mono, klavyeyle birlikte ölçeklenir (Dynamic Type ile
