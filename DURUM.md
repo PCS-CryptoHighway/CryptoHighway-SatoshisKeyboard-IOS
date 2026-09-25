@@ -542,6 +542,26 @@ zaman bugünkü görünümü (Pro teması: palet + yazı + ölçü) giyer.*
 6. **Classic'e eklenen satır:** 0 (davranış değişikliği yalnız "seçim artık
    Classic'e sızmıyor").
 
+### DEVİR — madde 1 (a·b·c·d) sonrası (2026-09-25, `sk-m1c` @ a92435f8, push'lu)
+
+Sıra (orkestra mesajı): **2 · denetim D** (`DENETIM-DORT-TESLIMAT-2026-09-24.md`
+› "Düzeltme listeleri · D"; kapı nöbeti kalemi zaten U5/U6/U7; `aiHarfMs`
+uyarısı hâlâ `SKUyanisSatirlari.swift:45`) → **3 · C4** (parçacık host'u +
+`SKSesSentezi` + strike, Server `/sk/onboarding`). Uyanış bayrağı KAPALI
+kalır. `sk-dil` birleşince tek çakışma DURUM.md — rebase YAPMA.
+Araç: kare koşusu `-kabukProbe -seedProbeDefaults -hasSeenFirstLaunchDisclaimer
+YES` + `-sk_kok_probe ayarlar|activity…`; animasyonlu ekranda piksel kanıtı
+`karne/m1c/sabitfark.py` (3'er kare, sabit pikseller). Kancalı push çıktısı
+tam saklanmalı (bu turda üçü de ilk denemede yeşil, 38–46 sn; bütçe 30 sn
+uyarısı sürüyor).
+**Reader'a açık sorular:** (1) Classic kâr rengi: kod #10B981, plan h.47
+"mint #2DD4A8" · (2) açılış teması Default çevrilmeden `yayinda` açılmaz
+(eşik/Ayarlar "Pro" yazıyor) · (3) Ayarlar › Görünüm satırları eşik kartı
+biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçeneği mi
+(Auto SF Pro çizmez; SF Pro yalnız rolü atlayan ≈400 satırda) · (5) yazı
+seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
+≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
+
 ### 1d · CLASSIC LITE: ÇEKMECEDEKİ ONBOARDING SATIRI GERİ ALINDI — BİTTİ (2026-09-25)
 
 - h.53'te Classic çekmecesine (`SideMenuView`) eklenen "Onboarding/Tanıtım"
