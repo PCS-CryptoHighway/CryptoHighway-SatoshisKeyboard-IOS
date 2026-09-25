@@ -67,6 +67,8 @@ final class SKUyanisAkisi {
     /// olduğu için `hareket_dili_guard` H2 (literal süre alfabesi) onu
     /// SAYMAZ — bu bilerek ve yazılı: süre uydurulmadı, prototipten geldi.
     static let klavyeBelirmeMs = 1_400
+    /// AI satırında kaç harfte bir tık (`Landing.tsx` `count % 3`).
+    static let aiTikAdimi = 3
 
     @ObservationIgnored private var bekleyenler: [Task<Void, Never>] = []
     @ObservationIgnored private let bitis: () -> Void
@@ -95,6 +97,7 @@ final class SKUyanisAkisi {
     func saatiBaslat() {
         guard introBaslangic == nil else { return }
         introBaslangic = Date()
+        SKSesCalar.ortak.hazirla()   // kit ilk dokunuştan önce hazır olsun (M1-C4)
         if introTamam { klavyeGorunur = true }
         #if DEBUG
         print("[skUyanis] saat başladı vurus=\(vurus.rawValue)")
@@ -109,6 +112,9 @@ final class SKUyanisAkisi {
     /// doğar (prototip `Landing.tsx` `wake`: `emitAt(el, 'spark', 28, 1.1)` +
     /// `emitAt(el, 'ember', 40, 1.2)`). VoiceOver eyleminde konum yok ⇒ yok.
     func tusaBasildi(_ kod: String, nokta: CGPoint? = nil) {
+        // Prototipte ses vuruş denetiminden ÖNCE çalar: her basış tıklar.
+        SKSesCalar.ortak.cal(.click)
+        SKSesCalar.ortak.cal(.thock, kazanc: 0.7)
         guard introBaslangic != nil else { return }
         guard vurus == .intro || vurus == .prompt else { return }
         koken = kod
@@ -155,10 +161,21 @@ final class SKUyanisAkisi {
         case .waking:
             klavyeGorunur = true
             uyanmaBaslangic = Date()
+            SKSesCalar.ortak.cal(.wake, kazanc: 0.9, perde: 1)
             sonra(ms: SKUyanisZamanlari.uyanmaMs) { $0.ilerleEger(.waking, .awake) }
         case .awake:
             uyanikBaslangic = Date()
-            sonra(ms: Self.teklifeKalanMs(harf: SKUyanisMetin.t("uyanis.ai").count)) {
+            SKSesCalar.ortak.cal(.heartbeat, kazanc: 0.8, perde: 1)
+            let harf = SKUyanisMetin.t("uyanis.ai").count
+            // AI satırı konuşurken her üçüncü harfte hafif tık
+            // (`Landing.tsx`: `if (count % 3 === 0) play('click', { gain: 0.12 })`).
+            for n in stride(from: Self.aiTikAdimi, through: harf, by: Self.aiTikAdimi) {
+                sonra(ms: SKUyanisZamanlari.aiGecikmesiMs + n * Self.aiHarfMs) { a in
+                    guard a.vurus == .awake else { return }
+                    SKSesCalar.ortak.cal(.click, kazanc: 0.12)
+                }
+            }
+            sonra(ms: Self.teklifeKalanMs(harf: harf)) {
                 $0.ilerleEger(.awake, .strikeOffer)
             }
         default:

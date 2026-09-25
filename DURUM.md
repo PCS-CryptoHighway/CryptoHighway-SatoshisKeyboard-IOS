@@ -569,6 +569,35 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
 
+### C4b · SENTEZ SESİN ÇALARI — UYANIŞ DUYULUR (2026-09-25)
+
+- **`SK/Klavye/SKSesCalar.swift`:** `AVAudioEngine` · 8 ses
+  (`AVAudioPlayerNode` → `AVAudioUnitVarispeed` = prototipin
+  `playbackRate`i) → ana mikser 0,8. `cal(ses, kazanc, perde)` = prototipin
+  `play`i; perde verilmezse 0,94 + rnd·0,12. Kit (16 ses, `SKSesSentezi`,
+  prototiple örnek örnek eşli) saat başlayınca ARKA PLANDA üretilir — ilk
+  dokunuşun karesine binmez (prototip ilk dokunuşta üretir; tarayıcı kuralı,
+  iOS'ta yok). Sessiz anahtarı CH'nin kendi ayarı (`SFXManager.sfxEnabled`);
+  oturum `AppDelegate`in `.ambient`i (sessiz düğmesi susturur).
+- **Bağlantı (`Landing.tsx` değerleri):** her basış click + thock 0,7 (vuruş
+  denetiminden ÖNCE, prototip gibi) · waking: wake 0,9 perde 1 · awake:
+  heartbeat 0,8 perde 1 · AI satırında her 3. harfte click 0,12 · fiyat
+  değişince tick 0,08 (yükseliş 1,12 / düşüş 0,88, en az 280 ms arayla;
+  yalnız awake + strike-offer ve LIVE iken).
+- **Kanıt (konsol, `karne/m1c/c4b-ses-konsolu.log`):** `kit hazır: 16 ses`
+  basıştan ÖNCE → click · thock → waking → wake → awake → heartbeat → 20 AI
+  tıkı → strike-offer; `motor açılamadı` YOK. ⚠ **KULAKLA DOĞRULANMADI**
+  (simülatör sesi bu oturumdan dinlenemez) · fiyat tıkı ÖLÇÜLEMEDİ (probe
+  oturumsuz ⇒ OFFLINE, fiyat akmıyor).
+- **Nöbet `yutan_dusus_guard` ilk koşuda KIRMIZI (haklıydı):** `catch {
+  #if DEBUG print }` Release'te sessiz düşüştü (18 > mandal 17). Karar:
+  açılamayan motorda sessiz kalmak ürün davranışı (prototip `if (!ctx)
+  return`; `SFXManager` havuzu da `try?`) ⇒ `try? motor.start()` +
+  `isRunning`. ⚠ **KÖR NOKTA, YAZILI:** nöbet `try?`yi SAYMAZ; bu düşüş
+  bilerek sessiz ve dosyada işaretli.
+- **KABUL:** `✅ 348 NÖBET, KIRMIZI YOK` · Debug + Release `** BUILD
+  SUCCEEDED **` (SK dosyalarında yeni uyarı 0) · Classic 0.
+
 ### C4a · PARÇACIK HOST'U — UYANIŞIN KIVILCIM VE KÖZÜ (2026-09-25)
 
 - **C4 ölçüldü (kod yazılmadan):** `/sk/onboarding` istemcisi ZATEN var

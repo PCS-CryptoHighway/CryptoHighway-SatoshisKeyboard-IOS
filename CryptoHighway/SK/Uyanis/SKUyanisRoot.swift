@@ -73,7 +73,7 @@ private struct SKUyanisSahnesi: View {
                     // Prototipte fiyat satırı gizliyken de YER tutar
                     // (`opacity-0 -translate-y-2`): klavye yerinden oynamaz.
                     let fiyatVar = akis.vurus.sira >= SKVurus.awake.sira
-                    SKUyanisFiyatSatiri()
+                    SKUyanisFiyatSatiri(sesli: akis.vurus == .awake || akis.vurus == .strikeOffer)
                         .opacity(fiyatVar ? 1 : 0)
                         .offset(y: fiyatVar ? 0 : -normalize(8))
                         .allowsHitTesting(fiyatVar)
@@ -221,7 +221,27 @@ private struct SKUyanisSeridi: View {
 
 // MARK: - Fiyat satırı (awake'ten itibaren)
 
+/// Fiyat tıkı (`Landing.tsx`): yükselişte perde 1,12, düşüşte 0,88, kazanç
+/// 0,08; iki tık arası en az 280 ms (canlı akış saniyede birkaç kez gelir).
+@MainActor
+enum SKUyanisFiyatSesi {
+    static let aralikMs = 280
+    private static var son: Date = .distantPast
+
+    static func degisti(_ eski: Double?, _ yeni: Double?) {
+        guard let eski, let yeni, eski != yeni else { return }
+        let an = Date()
+        guard an.timeIntervalSince(son) * 1000 > Double(aralikMs) else { return }
+        son = an
+        SKSesCalar.ortak.cal(.tick, kazanc: 0.08, perde: yeni > eski ? 1.12 : 0.88)
+    }
+}
+
+
 private struct SKUyanisFiyatSatiri: View {
+    /// Oyuncu fiyatı izlerken (awake · strike-offer) her değişimde yumuşak tık.
+    let sesli: Bool
+
     var body: some View {
         SKBeslemeOkuyucu { durum, btc in
             HStack(spacing: normalize(12)) {
@@ -248,6 +268,10 @@ private struct SKUyanisFiyatSatiri: View {
             .padding(.vertical, normalize(8))
             .background(Color.rdlKart, in: RoundedRectangle(cornerRadius: normalize(6)))
             .overlay(RoundedRectangle(cornerRadius: normalize(6)).stroke(Color.rdlCizgi, lineWidth: 1))
+            .onChange(of: btc?.price) { eski, yeni in
+                guard sesli, durum == .canli else { return }
+                SKUyanisFiyatSesi.degisti(eski, yeni)
+            }
         }
     }
 }
