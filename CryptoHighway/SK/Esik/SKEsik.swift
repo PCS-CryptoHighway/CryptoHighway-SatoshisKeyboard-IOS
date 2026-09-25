@@ -13,8 +13,8 @@
 //
 //  ═══ EKSİLTME YOK ═════════════════════════════════════════════════════════
 //  Eşik yayındayken CH'nin `Onboarding` sayfaları eşikte çıkmaz; silinmez,
-//  çekmecede yaşar (SK: LOOK · SETTINGS › ONBOARDING · Classic: Help ›
-//  Onboarding). `AuthOptions` "I have an account"un varışıdır.
+//  SK çekmecesinde yaşar (LOOK · SETTINGS › ONBOARDING). Classic lite'tır:
+//  çekmecesine satır eklenmez (M1-C 1d, plan §0.3 "Classic modu"). `AuthOptions` "I have an account"un varışıdır.
 //
 //  ═══ BAYRAK ═══════════════════════════════════════════════════════════════
 //  Eşik uyanışla AYNI bayrağın arkasında doğar (`SKUyanisKapisi.yayinda`):
@@ -77,11 +77,10 @@ struct SKEsikGorunumu: View {
     @EnvironmentObject private var router: AuthFlowRouter
     @EnvironmentObject private var disclaimerVM: DisclaimerViewModel
 
-    /// Seçim `@State`te de tutulur: gövde onu okuduğu için seçim değişince
-    /// yeniden değerlendirilir ve rol renkleri (`Color.rdl…`, her çağrıda
-    /// `TemaYonetici`den okunur) yeni temayla çizilir — canlı önizleme.
-    @State private var tema: SKTema = TemaYonetici.ortak.tema
-    @State private var yazi: SKYaziSecimi? = TemaYonetici.ortak.yaziSecimi
+    /// Tema yöneticisi gözlenir: seçim değişince gövde yeniden değerlendirilir
+    /// ve rol renkleri (`Color.rdl…`, her çağrıda `TemaYonetici`den okunur)
+    /// yeni temayla çizilir — canlı önizleme. Eşik TabView'ın dışındadır.
+    @ObservedObject private var temaYonetici = TemaYonetici.ortak
     @State private var sayfa: SKEsikSayfasi?
     /// CONTINUE'dan sonra kabul bekleniyor (disclaimer adımı).
     @State private var uyariAdimi = false
@@ -97,11 +96,6 @@ struct SKEsikGorunumu: View {
         .padding(.bottom, normalize(24))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.rdlZemin.ignoresSafeArea())
-        .sheet(item: $sayfa) { s in
-            SKEsikSeciciSayfasi(sayfa: s, tema: $tema, yazi: $yazi)
-                .presentationDetents([.medium, .large])
-                .presentationDragIndicator(.visible)
-        }
         // Disclaimer: Classic'in ve uyanış kökünün AYNI yolu — `.overlay { if }`
         // (`disclaimer_kapanmaz_guard`: sheet/cover yok, tek çıkış kabul).
         .overlay {
@@ -118,11 +112,9 @@ struct SKEsikGorunumu: View {
             #endif
             router.pushGuestEntry()
         }
-        .onChange(of: tema) { _, yeni in TemaYonetici.ortak.sec(yeni) }
-        .onChange(of: yazi) { _, yeni in TemaYonetici.ortak.yaziSec(yeni) }
         #if DEBUG
         .onAppear {
-            print("[skEsik] görünüm tema=\(tema.rawValue) disclaimerAcik=\(disclaimerVM.showFirstLaunchModal)")
+            print("[skEsik] görünüm tema=\(temaYonetici.tema.rawValue) disclaimerAcik=\(disclaimerVM.showFirstLaunchModal)")
             switch SKEsikProbu.adim {
             case "devam": DispatchQueue.main.asyncAfter(deadline: .now() + 1) { devam() }
             case "renkler": sayfa = .renkler
@@ -167,23 +159,7 @@ struct SKEsikGorunumu: View {
                 .skTekSatir()
                 .foregroundStyle(Color.rdlSoluk)
                 .padding(.bottom, normalize(4))
-            SKEsikSeciciSatiri(etiket: SKEsikMetin.t("esik.renkler")) {
-                HStack(spacing: normalize(8)) {
-                    SKEsikRenkOrnegi(tema: tema)
-                    Text(verbatim: tema.ad).rdlYazi(.kartBasligi).skTekSatir()
-                }
-            } eylem: { sayfa = .renkler }
-            .padding(.bottom, normalize(8))
-            SKEsikSeciciSatiri(etiket: SKEsikMetin.t("esik.yazi")) {
-                HStack(spacing: normalize(8)) {
-                    Text(verbatim: "Aa")
-                        .font(.rdlBaslik(normalize(15), relativeTo: .headline, weight: .bold))
-                    // Seçilen seçeneğin gerçek adı (Auto · SF Mono · Inter +
-                    // SF Mono · Inter); "Aa" o an çizilen fontla.
-                    Text(SKEsikSeciciSayfasi.yaziAdi(yazi))
-                        .rdlYazi(.kartBasligi).skTekSatir()
-                }
-            } eylem: { sayfa = .yazi }
+            SKGorunumSecici(sayfa: $sayfa)
 
             Button(action: devam) {
                 Text(SKEsikMetin.t("esik.devam"))
@@ -216,6 +192,47 @@ struct SKEsikGorunumu: View {
         } else {
             router.pushGuestEntry()
         }
+    }
+}
+
+// MARK: - Görünüm seçici (eşik + SK Ayarlar › Look, 1a)
+
+/// Renk + yazı satırları ve sayfası — eşiğin ve SK Ayarlar'ın ORTAK parçası:
+/// aynı liste (`SKEsikSeciciSayfasi.temalar`), aynı kayıt (`TemaYonetici.sec` ·
+/// `yaziSec` → `sk_tema` · `sk_yazi`). Eşikteki "Change it any time in
+/// Settings." cümlesinin doğru olmasının tek yolu iki yerin tek parça olması.
+struct SKGorunumSecici: View {
+    @Binding var sayfa: SKEsikSayfasi?
+    @State private var tema: SKTema = TemaYonetici.ortak.tema
+    @State private var yazi: SKYaziSecimi? = TemaYonetici.ortak.yaziSecimi
+
+    var body: some View {
+        VStack(spacing: 0) {
+            SKEsikSeciciSatiri(etiket: SKEsikMetin.t("esik.renkler")) {
+                HStack(spacing: normalize(8)) {
+                    SKEsikRenkOrnegi(tema: tema)
+                    Text(verbatim: tema.ad).rdlYazi(.kartBasligi).skTekSatir()
+                }
+            } eylem: { sayfa = .renkler }
+            .padding(.bottom, normalize(8))
+            SKEsikSeciciSatiri(etiket: SKEsikMetin.t("esik.yazi")) {
+                HStack(spacing: normalize(8)) {
+                    Text(verbatim: "Aa")
+                        .font(.rdlBaslik(normalize(15), relativeTo: .headline, weight: .bold))
+                    // Seçilen seçeneğin gerçek adı (Auto · SF Mono · Inter +
+                    // SF Mono · Inter); "Aa" o an çizilen fontla.
+                    Text(SKEsikSeciciSayfasi.yaziAdi(yazi))
+                        .rdlYazi(.kartBasligi).skTekSatir()
+                }
+            } eylem: { sayfa = .yazi }
+        }
+        .sheet(item: $sayfa) { s in
+            SKEsikSeciciSayfasi(sayfa: s, tema: $tema, yazi: $yazi)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+        }
+        .onChange(of: tema) { _, yeni in TemaYonetici.ortak.sec(yeni) }
+        .onChange(of: yazi) { _, yeni in TemaYonetici.ortak.yaziSec(yeni) }
     }
 }
 

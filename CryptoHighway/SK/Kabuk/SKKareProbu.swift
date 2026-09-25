@@ -83,6 +83,7 @@ extension View {
 ///   · `sekme`    — bir CH ekranı gibi `selectedBottomTab = .pro` yazar (#42)
 ///   · `terminal` — Pro'dayken `navigateToTerminal` (ITEM TERMINAL çipi, #22)
 ///   · `activity` — `pushActivity()` ("/activity" deep link'i, #42)
+///   · `ayarlar`  — `pushSettings()` (SK Ayarlar › Look karesi, M1-C 1a)
 /// ⚠ RELEASE'te bu kod DERLENMEZ.
 extension View {
     func skKokProbu() -> some View {
@@ -132,6 +133,8 @@ enum SKKokProbu {
             sonra(3) { r.navigateToTerminal(.item); bas("T1 navigateToTerminal(.item)") }
         case "activity":
             sonra(3) { r.pushActivity(); bas("T1 pushActivity()") }
+        case "ayarlar":
+            sonra(3) { r.pushSettings(); bas("T1 pushSettings()") }
         case "coachmark":
             // #21 kalıntısı: CH ekranının coachmark turu SK kökünde törenleri susturuyor mu?
             // Activity turunun "bitti" bayrağı silinir ki tur gerçekten başlamaya kalksın.

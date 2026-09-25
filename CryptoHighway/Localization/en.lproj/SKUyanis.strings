@@ -12,6 +12,7 @@
 "uyanis.serit.sanal" = "Virtual $";
 
 /* EŞİK — h.53, M0 sırası (Logo + görünüm → Disclaimer → Guest) */
+"ayar.gorunum" = "Look";
 "esik.altbaslik" = "SATOSHI'S KEYBOARD";
 "esik.ayarlar" = "Change it any time in Settings.";
 "esik.devam" = "Continue";

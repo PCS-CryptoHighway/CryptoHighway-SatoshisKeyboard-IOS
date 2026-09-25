@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct Settings: View {
+    /// SK Ayarlar › Look sayfası (1a) — yalnız SK kabuğunda çizilir.
+    @State private var gorunumSayfasi: SKEsikSayfasi?
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
@@ -140,6 +142,16 @@ extension Settings {
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSoluk)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                // ═══ LOOK — yalnız SK kabuğunda (M1-C 1a) ═════════════════
+                // Eşik seçicisinin AYNISI (`SKGorunumSecici`: aynı liste, aynı
+                // kayıt). Classic lite'tır ve kendi sabit görünümünü giyer
+                // (1b) ⇒ Classic Ayarlar'ına satır EKLENMEZ.
+                if SKKabukSecimi.ortak.mod == .sk {
+                    SettingsSectionTitle(title: SKUyanisMetin.t("ayar.gorunum"))
+
+                    SKGorunumSecici(sayfa: $gorunumSayfasi)
                 }
 
                 SettingsSectionTitle(title: "General", accent: worn != nil ? Color.brandCyan : nil)

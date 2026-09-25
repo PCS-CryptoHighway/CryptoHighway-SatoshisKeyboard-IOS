@@ -17,6 +17,7 @@ enum SKUyanisMetin {
 
     /// EN KANONİK GÖVDE — `en.lproj/SKUyanis.strings` ile BİREBİR aynıdır.
     static let enYedek: [String: String] = [
+        "ayar.gorunum": "Look",
         "esik.altbaslik": "SATOSHI'S KEYBOARD",
         "esik.ayarlar": "Change it any time in Settings.",
         "esik.devam": "Continue",
