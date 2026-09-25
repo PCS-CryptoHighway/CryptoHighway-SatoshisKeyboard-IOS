@@ -54,6 +54,10 @@ struct SKKokKabuk: View {
     @State private var tekrarBasis: [SKDunya: Int] = [:]
     /// Her dünyanın son GEÇEN tekrar basışı — fren için (Reader 2026-09-24).
     @State private var sonTekrarBasis: [SKDunya: Date] = [:]
+    /// Kuşanılan doktrin — sekme tintinin kimlik dalı. Classic kökü de AYNI
+    /// anahtarı `@AppStorage` ile okur (kök @AppStorage-yalnız kuralı: yeni
+    /// `ObservableObject` aboneliği yok; değer oyuncu kuşanınca değişir).
+    @AppStorage("identityAmbienceLine") private var wornAmbienceRaw: String = ""
 
     /// ⚠ GÖRÜNÜM `body`DEN ÖNCE KURULUR. İlk denemede çağrı `onAppear`daydı
     ///   ve çubuk AÇIK GRİ kaldı: `UITabBar.appearance()` bir PROXY'dir,
@@ -77,7 +81,11 @@ struct SKKokKabuk: View {
             // iOS 26'nın kendi yüzen sekme çubuğu — M0 taslağının
             // `.tabbar.five` kapsülü (yuvarlak, bulanık, alttan 20) tam olarak
             // BU şeklin taklidiydi. İkinci bir çubuk yazılmaz.
-            .modifier(KuculenSekmeCubugu())
+            // ⚠ `KuculenSekmeCubugu` (`.onScrollDown`, SOLA küçülen kapsül)
+            //   SK'de YOK (Reader 2026-09-15 + 09-25, plan §0.3 "Alt
+            //   navigatör de Instagram gibi"): çubuk AŞAĞI kayıp gizlenir,
+            //   üst camla aynı kuralla — `SKAltCubukKaymasi` (her dünyada).
+            //   Classic kendi `MainTabView`inde `.onScrollDown`u korur.
             .tint(tabRengi)
             .environment(\.skCekmeceAc, { cekmeceAcik = true })
             .environment(\.skBilgiAc, { bilgiIstegi = $0 })
@@ -95,6 +103,14 @@ struct SKKokKabuk: View {
         // Sahne: bu kökün altındaki her `SKIzKodu` çizilir. Classic bu değeri
         // hiç yazmaz ⇒ paylaşılan CH ekranlarında Classic'te kod görünmez.
         .environment(\.skIzSahnesi, SKIzBalonu.kokSahnesi)
+        // 🔴 RENK ŞEMASI (2026-09-25, ölçüldü): bu kök şema bildirmiyordu;
+        //   simülatör `light` iken iOS 26 cam sekme çubuğu AÇIK GRİ, üst
+        //   camın malzemesi açık çiziliyordu. Classic `.preferredColorScheme`
+        //   ile `.dark` bildirir (`MainTabView` SEMBOL `selectedColorScheme`).
+        //   SK'de şema TEMANIN zeminini izler (`SKTema.renkSemasi`). Tema
+        //   değişimi bugün yeniden açılışla tam olur (`TemaYonetici` başlığı),
+        //   o yüzden statik okuma; kökte yeni reaktif kaynak yok.
+        .preferredColorScheme(TemaYonetici.ortak.tema.renkSemasi)
         // M1-B4 · kare argümanı (DEBUG-only) — Classic çekmecesiyle AYNI
         // kapı, çünkü iki çekmecenin karesi aynı koşuda alınmalı; iki ayrı
         // alet iki ayrı kareyi kıyaslanamaz kılardı. Gerekçe `SKKareProbu`da.
@@ -276,6 +292,8 @@ struct SKKokKabuk: View {
     /// dünyaların kökü bugün CH ekranı değil ⇒ `.menu`. SK'nin kendi ses
     /// politikası M1-C'de (SKSesSentezi) gelir; o gün bu eşleme değişir.
     private func dunyaYanEtkileri() {
+        // Yeni dünyaya gizli çubuklarla düşülmez (üst cam + alt navigatör).
+        NavigatorKuculmesi.skKabuk.sifirla()
         PriceTickService.shared.setProTabVisible(dunya == .pro)
         AmbienceManager.shared.transition(to: Self.ambiyans(dunya, trainPili: durum.pilDegeri(.train, proCoin: "")))
     }
@@ -390,15 +408,29 @@ struct SKKokKabuk: View {
         #endif
     }
 
-    /// Sekme tinti. Pro'da coin rengi (Classic'in bugünkü sinyali), ötekilerde
-    /// vurgu — M0 taslağının `.tb.sel{color:var(--mint)}` kuralı.
+    /// Sekme tinti — Classic'in DİNAMİK tinti, SK rolleriyle (Reader
+    /// 2026-09-25: *"Classic kadar authentic değil"*; plan §0.3 rol kuralı).
+    /// Classic `MainTabView` SEMBOL `currentTabTint` ile birebir aynı üç dal,
+    /// aynı öncelik (VERİ RENGİ KİMLİĞİ YENER):
+    ///   · Pro → coin rengi (piyasanın kimliği, tema rolü değil — iki kabukta aynı)
+    ///   · Fun/Ranked (Terminal yığını) → aksiyon tuşunun rengi: BUY = SK'nin
+    ///     long/yukarı rolü `rdlVeri` (h.47: SK'de yukarı temanın veri rengi),
+    ///     SELL = `rdlZarar`. Classic'te aynı dal `brandGreen`/`brandRed`.
+    ///   · öteki dünyalar → kuşanılan doktrinin kimlik rengi; yoksa `rdlVurgu`
+    ///     (M0 `.tb.sel{color:var(--mint)}`).
     private var tabRengi: Color {
-        guard dunya == .pro else { return .rdlVurgu }
-        switch router.proSelectedCoin {
-        case "BTC": return .coinBTC
-        case "ETH": return .coinETH
-        case "SOL": return .coinSOL
-        default:    return .rdlVurgu
+        switch dunya {
+        case .pro:
+            switch router.proSelectedCoin {
+            case "BTC": return .coinBTC
+            case "ETH": return .coinETH
+            case "SOL": return .coinSOL
+            default:    return .rdlVurgu
+            }
+        case .terminal:
+            return router.terminalIsBuyMode ? .rdlVeri : .rdlZarar
+        default:
+            return IdentitySet(rawValue: wornAmbienceRaw)?.accent ?? .rdlVurgu
         }
     }
 }
@@ -430,7 +462,11 @@ private struct SKDunyaSekmesi: View {
                 .skKabugu(dunya, etkinCip: dunya.ray(pilDegeri).first?.ad)
         }
         .environment(\.skTekrarBasis, tekrar)
-        .toolbar(.visible, for: .tabBar)
+        .modifier(SKAltCubukKaymasi())
+        // Bir ekran itilince ya da köke dönülünce çubuklar tam boya döner:
+        // kaydırma kaynağı yalnız dünyanın kökünde, itilen ekranda gizli
+        // kalan bir navigatör geri çağrılamazdı.
+        .onChange(of: yol.wrappedValue.count) { _, _ in NavigatorKuculmesi.skKabuk.sifirla() }
     }
 
     private var yol: Binding<[MainFlowRouter.Screen]> {
@@ -441,5 +477,23 @@ private struct SKDunyaSekmesi: View {
         case .activity: return $router.activityPath
         case .pro:      return $router.proPath
         }
+    }
+}
+
+// MARK: - Alt navigatör: Instagram gibi aşağı kayar
+
+/// Plan §0.3 (Reader 2026-09-15 + 09-25): aşağı kaydırınca sekme çubuğu AŞAĞI
+/// kayıp gizlenir, yukarı kaydırınca geri gelir. Üst camla TEK durum
+/// (`NavigatorKuculmesi.skKabuk` — `SKKabuk.swift` başlığı): aynı yön, aynı
+/// 12 pt eşik, aynı `RDLMotion.state` geçişi.
+/// Yaprak modifier: `kucul` yalnız eşik geçilince yayınlanır (jest başına en
+/// fazla bir); abone olan bu küçük gövdedir, kök ya da sekme gövdesi değil.
+/// Eski hâl `.toolbar(.visible, for: .tabBar)` idi ("çubuk oyunun her yerinde
+/// görünür") — görünürlük artık yalnız kaydırmayla ve geçici olarak kalkar.
+private struct SKAltCubukKaymasi: ViewModifier {
+    @ObservedObject private var kuculme = NavigatorKuculmesi.skKabuk
+
+    func body(content: Content) -> some View {
+        content.toolbar(kuculme.kucul == 0 ? .visible : .hidden, for: .tabBar)
     }
 }

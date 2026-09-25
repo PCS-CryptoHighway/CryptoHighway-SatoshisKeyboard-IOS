@@ -11,7 +11,7 @@
 //       kendi `NavigationStack`i olduğu için çubuk İTİLEN ekranların da
 //       üstünde kalırdı.
 //   (B) çubuk dünyanın KÖK ekranına takılır. Beş örnek, ama native TabView
-//       hiç bozulmaz, `KuculenSekmeCubugu` çalışmaya devam eder ve derinlik
+//       hiç bozulmaz (kaydırma davranışı aşağıda: CAM + KAYAN CHROME) ve derinlik
 //       ekranı kendi başlığını taşır — bugünkü CH'nin davranışı (`HeaderView`
 //       `ActivityView`in içindedir, kökün üstünde değil).
 //  (B) seçildi.
@@ -23,8 +23,38 @@
 //    ekranlar M1-E'de SK grameri̇ne göçünce yeniden bakılacak. Fark burada
 //    YAZILI, çünkü karne karesinde görünecek.
 //
+//  ═══ CAM + KAYAN CHROME (hüküm 37 · Reader 2026-09-18 / 09-25) ════════════
+//  Plan §0.3 "Üst chrome": üst çubuk + ray CAMDIR, içerik altından akar;
+//  aşağı kaydırınca yukarı kayıp gizlenir, yukarı kaydırınca geri gelir
+//  (M0 `ch-sk-m0.html` `.chrome` / `.chrome.hide{translateY(-100%);opacity:0}`).
+//  TF 2004'te eksik bulundu: çubuk opak `rdlZemin` ile takılıydı ve kaydırma
+//  okumuyordu.
+//   · Zemin: `.ultraThinMaterial` + `rdlCam` (zemin α0,62) = M0'ın
+//     `color-mix(var(--bg) 62%) + blur` reçetesi. `safeAreaInset` KALIR:
+//     `ScrollView` güvenli alanın altına kayar, yani içerik camın altından
+//     akar; çubuk gizlenince yer değişmez (M0 `.body` üst dolgusu da kalır),
+//     sayfa zıplamaz.
+//   · Kural TEK: `NavigatorKuculmesi` (KayanNavigator.swift) — yön okunur,
+//     12 pt eşik, tepeye 24 pt'de koşulsuz geri, hareket `RDLMotion.state`.
+//     Alt navigatör AYNI nesneyi okur (`SKKokKabuk` › `SKAltCubukKaymasi`):
+//     iki çubuk aynı yön, aynı eşik, aynı anda.
+//   · Durum çubuğunun zemini SABİTTİR; çubuk onun ALTINA kayar (M0'da durum
+//     şeridi chrome'un dışında durur). Yoksa saat içeriğin üstüne binerdi.
+//   · Kaydırma kaynağı dünyanın kökündeki ilk `ScrollView` (iOS 18
+//     `onScrollGeometryChange`); kök ekranlara (paylaşılan CH ekranları)
+//     dokunulmaz. iOS 17.6'da okuma yok ⇒ çubuk sabit, cam yine cam.
+//   · Build 214 dersi: yüksek frekanslı yayın köke girmez. Ofset her karede
+//     bir SINIFA yazılır (yayın yok); `kucul` yalnız eşik geçilince, jest
+//     başına EN FAZLA BİR kez yayınlanır ve onu yalnız iki yaprak okur
+//     (bu dosyadaki `SKUstCam` + sekme çubuğu modifier'ı).
+//
 
 import SwiftUI
+
+extension NavigatorKuculmesi {
+    /// SK kabuğunun TEK kaydırma durumu — üst cam ve alt navigatör birlikte.
+    static let skKabuk = NavigatorKuculmesi()
+}
 
 struct SKKabuk: ViewModifier {
     let dunya: SKDunya
@@ -32,13 +62,46 @@ struct SKKabuk: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .navigatoreGeometriyleBagla(NavigatorKuculmesi.skKabuk)
             .safeAreaInset(edge: .top, spacing: 0) {
-                VStack(spacing: 0) {
-                    SKUstBar(dunya: dunya)
-                    SKRaySatiri(dunya: dunya, etkinCip: etkinCip)
-                }
-                .background(Color.rdlZemin)
+                SKUstCam(dunya: dunya, etkinCip: etkinCip)
             }
+    }
+}
+
+/// Cam zemin: malzeme bulanıklığı + zeminin kimliği (`rdlCam`).
+private struct SKCamZemin: View {
+    var body: some View {
+        Rectangle()
+            .fill(.ultraThinMaterial)
+            .overlay(Color.rdlCam)
+    }
+}
+
+/// Üst çubuk + ray — camda, kaydırmayla kayan yaprak.
+private struct SKUstCam: View {
+    let dunya: SKDunya
+    let etkinCip: String?
+    @ObservedObject private var kuculme = NavigatorKuculmesi.skKabuk
+
+    var body: some View {
+        let k = kuculme.kucul
+        VStack(spacing: 0) {
+            SKUstBar(dunya: dunya)
+            SKRaySatiri(dunya: dunya, etkinCip: etkinCip)
+        }
+        .background(SKCamZemin())
+        // Kendi boyu kadar yukarı (M0 translateY(-100%)); yerleşim değişmez.
+        .visualEffect { v, g in v.offset(y: -g.size.height * k) }
+        .opacity(1 - k)
+        .allowsHitTesting(k == 0)
+        .accessibilityHidden(k != 0)
+        // Durum çubuğu şeridi — kayan çubuğun ÜSTÜNDE, sabit.
+        .overlay(alignment: .top) {
+            Color.clear
+                .frame(height: 0)
+                .background { SKCamZemin().ignoresSafeArea(edges: .top) }
+        }
     }
 }
 

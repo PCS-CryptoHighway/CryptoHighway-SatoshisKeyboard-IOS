@@ -551,6 +551,11 @@ extension Color {
     static var rdlMenekse: Color { brandPurple }
     /// Vurgu zemininin ÜSTÜNDEKİ mürekkep (= `inkOnAccent`).
     static var rdlVurguUstu: Color { inkOnAccent }
+    /// Cam chrome'un tüle rengi: zemin α0,62 — M0 `.chrome` kuralı
+    /// `color-mix(in srgb, var(--bg) 62%, transparent)` + bulanıklık. Malzeme
+    /// (`.ultraThinMaterial`) bulanıklığı verir, bu rol zeminin kimliğini.
+    /// Plan §0.3 "Üst chrome" (hüküm 37).
+    static var rdlCam: Color { rdlZemin.opacity(0.62) }
 
     // ── M1-B5 · İKİ ROL DAHA, VE İKİSİNİN DE SEBEBİ BİR ÖLÇÜM ────────────
     //
