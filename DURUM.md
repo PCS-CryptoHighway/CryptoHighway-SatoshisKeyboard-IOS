@@ -2,6 +2,12 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-25 · ORKESTRA GİRDİLERİ — sonraki taşların iş listesine (kod yok, yalnız defter)
+Kaynak: `../DERSLER.md` › "KAYNAK İZİ · karara aykırı kod" (kayıt `icerik/kaynak-izi/kayit.json`). Taş açılınca ilk iş bu satırlar; kapanan satır `[x]` + commit.
+- **M1-D** · [ ] `BK6RHSEH` P1X teminatı 1:1 USDT, "P1X / USDT = 1 USDT" görünür → plan h.34 (100 P1X = 1 $, ad görünmez) · `P1XSymbol.swift:142`, `Localizable.strings:682`. · [ ] `FK6JTC1W` feed yokken sabit yer tutucu fiyat → OFFLINE (§0.3 Her şey gerçek) · `wallet.icerik.json:146` (Server yarısı Server/DURUM'da). · [ ] `UCGHJ635` h.30 ücret %0,1 — Server yarısı; iOS yalnız ücret satırını gösterir.
+- **M1-E** · [ ] **P1X → virtual $ (Classic dahil, "tek terim her yerde", arşiv Parti 15):** oyuncuya görünen P1X adı kalkar; ölçüm 2026-09-25: `en.lproj/Localizable.strings` 100 satır "P1X" + 17+ Swift dosyası (`P1XSymbol`, `SymbolFormatting`, `TrueScale`, ViewModel'ler, `SKUstBar`); iç tip/kimlik adları kalabilir, görünen metin değişir; nöbet: görünen dizede "P1X" 0. · [ ] `EKAM5E4B` oyuncu metninde simulation/simulated → canlı dil (§0.3) · `Localizable.strings:3166,3284`. · [ ] `EOHH573Y` vendor emir defterine sistem derinliği → h.50 CARAVAN · OFFICIAL (Server yarısıyla).
+- **M3** · [ ] `EP9TJWWG` üretilmiş kalabalık/bot (launch/perps/terminal ⓘ) · [ ] `EKT800A0` sKEYS 1,04 çapası + sentetik defter (h.42) — ikisi de Server kurallarıyla birlikte.
+
 ## 2026-09-25 · KABUK DİLİ → `sk` BİRLEŞİMİ (Reader KARARI "sk'ye birleştirme: olur", orkestra iletti)
 
 | adım | ne yapıldı | kanıt |
