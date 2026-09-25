@@ -248,6 +248,44 @@ def gozlem_baglari(kok: str) -> list[tuple[str, str, str]]:
     return baglar
 
 
+# ── @Observable OKUMASI (orkestra denetimi D, 2026-09-25) ─────────────────
+# Observation çerçevesinde abonelik SARMALAYICISIZ doğar: kök gövdesi
+# `akis.vurus` diye bir @Observable alanını OKURSA o alanın her değişiminde
+# kök yeniden değerlendirilir — `@EnvironmentObject`le aynı bedel, ama yukarıdaki
+# üç desen (EnvironmentObject/ObservedObject/StateObject) bunu GÖRMEZDİ.
+# Tip listesi kaynaktan türetilir (`@Observable` + `class Ad`); kökte o tipte
+# tutulan bir değerin PROPERTY okuması, `Tip.<statik>.<alan>` okuması,
+# `@Environment(Tip.self)` ve `@Bindable` gözlem sayılır.
+OBS_TIP = re.compile(r"@Observable\b[^\n]*\n(?:\s*@\w+[^\n]*\n)*\s*(?:public\s+|internal\s+|final\s+)*class\s+(\w+)")
+OBS_CAPA = "SKUyanisAkisi"
+
+
+def observable_tipler() -> set[str]:
+    tipler: set[str] = set()
+    for f in (IOS_KOK / "CryptoHighway").rglob("*.swift"):
+        metin = f.read_text(encoding="utf-8", errors="replace")
+        if "@Observable" in metin:
+            tipler.update(OBS_TIP.findall(satir_yorumlarini_sok(metin)))
+    return tipler
+
+
+def observable_okumalari(kok: str, tipler: set[str]) -> list[str]:
+    okuma: list[str] = []
+    for tip in sorted(tipler):
+        t = re.escape(tip)
+        for ad in re.findall(rf"\b(?:let|var)\s+(\w+)\s*:\s*{t}\b", kok):
+            ozellik, _ = kullanim_sinifla(kok, ad)
+            okuma += [f"{o} ({tip})" for o in ozellik]
+        for m in re.finditer(rf"\b{t}\s*\.\s*\w+\s*\.\s*(\w+)", kok):
+            if not kok[m.end():].lstrip().startswith("("):
+                okuma.append(f"{m.group(0)} ({tip})")
+        if re.search(rf"@Environment\(\s*{t}\.self", kok):
+            okuma.append(f"@Environment({tip}.self)")
+        if re.search(rf"@Bindable\b[^\n]*:\s*{t}\b", kok):
+            okuma.append(f"@Bindable {tip}")
+    return okuma
+
+
 def kullanim_sinifla(bolge: str, ad: str) -> tuple[list[str], list[str]]:
     """`<ad>.<üye>` kullanımlarını (property okumaları, metot çağrıları)."""
     ozellik: list[str] = []
@@ -281,9 +319,16 @@ def main() -> int:
             print(f"🔴 ÖLÇÜLEMEDİ: {y.name} yok — 'bakamadım' ile 'temiz' aynı değildir.")
             return 1
 
+    obs_tipler = observable_tipler()
+    if OBS_CAPA not in obs_tipler:
+        print(f"🔴 ÖLÇEMEDİM (VAKUM): @Observable tip taraması `{OBS_CAPA}`ı bulamadı "
+              f"(bulunan: {sorted(obs_tipler)}) — desen bozulmuşsa kökteki @Observable "
+              "okumaları görünmez olur.")
+        return 1
+
     ihlaller: list[str] = []
     rapor: list[str] = []
-    olcum: list[str] = []
+    olcum: list[str] = [f"@Observable tipler: {len(obs_tipler)}"]
     dosya_seviyesi = ""
     kok_satir = 0
     bildirim_sayisi = 0
@@ -311,7 +356,13 @@ def main() -> int:
 
         baglar = gozlem_baglari(kok)
         env = [b for b in baglar if b[0] == "@EnvironmentObject"]
+        obs = observable_okumalari(kok, obs_tipler)
         if kok_ad in BAGSIZ_KOKLER:
+            for o in obs:
+                ihlaller.append(
+                    f"İNCE KÖK İHLALİ [{kok_ad}]: @Observable okuması `{o}` — kök "
+                    "gövdesi akışın alanını okursa her değişimde yeniden değerlendirilir; "
+                    "okumayı yaprağa taşı.")
             if not re.search(BAGSIZ_KOKLER[kok_ad], kok):
                 print(f"🔴 ÖLÇEMEDİM (VAKUM): bağsız kök `{kok_ad}` çapasını taşımıyor "
                       f"(`{BAGSIZ_KOKLER[kok_ad]}`) — dilim yanlış yere bakıyor olabilir; "
@@ -321,8 +372,10 @@ def main() -> int:
                 ihlaller.append(
                     f"İNCE KÖK İHLALİ [{kok_ad}]: `{sarmal} var {ad}: {tip}` — bu kök "
                     "gövdesinde gözlem bağı TAŞIMAZ (M1-C not §5); gözlemi yaprağa taşı.")
-            olcum.append(f"{kok_ad}: bağsız kök · çapa var · bağ {len(baglar)}")
+            olcum.append(f"{kok_ad}: bağsız kök · çapa var · bağ {len(baglar)} · @Observable okuma {len(obs)}")
             continue
+        if obs:
+            olcum.append(f"{kok_ad}: @Observable okuma {len(obs)} ({', '.join(obs[:3])})")
         if not baglar or (classic and not env):
             print(f"🔴 ÖLÇEMEDİM (VAKUM): `{kok_ad}` kökünde TEK BİR "
                   f"{'`@EnvironmentObject`' if classic else 'gözlem bağı'} bile bulunamadı. "

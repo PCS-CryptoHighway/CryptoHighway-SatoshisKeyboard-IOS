@@ -118,6 +118,27 @@ def main() -> int:
             satirlar.append(f"🟢 {ad5:44s} → A4 kırıldı  (A4 KARE BOZUK)")
         else:
             satirlar.append(f"🔴 {ad5:44s} → A4 KIRILMADI (nöbet bozuk kareyi saydı)")
+        # M6 (denetim D, 2026-09-25): var olan bir kare eksik bir vuruşun
+        # adına KOPYALANIR → aynı md5 → A4 kırmızı ("13 kare" kopyayla dolmaz).
+        sayilan += 1
+        varolan = sorted(KARE_DIZINI.glob("*.png"))
+        eksik_ad = next((a for a in ("arcade-result", "identity", "connect")
+                         if not (KARE_DIZINI / f"{a}.png").exists()), None)
+        ad6 = "M6 aynı kare iki vuruş adında"
+        if not varolan or eksik_ad is None:
+            satirlar.append(f"🔴 {ad6:44s} → ÖLÇÜLEMEDİ (kopyalanacak kare/boş ad yok)")
+        else:
+            kopya = KARE_DIZINI / f"{eksik_ad}.png"
+            try:
+                shutil.copy2(varolan[0], kopya)
+                kod, çıktı = koş()
+            finally:
+                kopya.unlink(missing_ok=True)
+            if kod == 1 and "aynı kare" in çıktı:
+                geçen += 1
+                satirlar.append(f"🟢 {ad6:44s} → A4 kırıldı  (aynı kare)")
+            else:
+                satirlar.append(f"🔴 {ad6:44s} → A4 KIRILMADI (kopya kare sayıldı)")
         for h, y in yedekler.items():
             shutil.copy2(y, h)
         kod, son = koş()

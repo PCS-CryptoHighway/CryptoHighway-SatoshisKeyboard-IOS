@@ -562,6 +562,27 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
 
+### D1 · DENETİM D — ÜÇ NÖBET KÖRLÜĞÜ KAPANDI (2026-09-25, yalnız `tools/**`)
+
+- **Dolar izni dosyadan SATIRA** (`dolar_isareti_guard` Y2b): kayıt
+  `dosya#imza|gerekçe` ise o dosyada `"$` taşıyan her satır bir imzayı
+  içermeli, her imza tam bir satırda. Üç SK dosyası satır izinli
+  (`SKUyanisRoot` `return "$" + s` · `SKParcacik` glif dizisi · `SKAjanKomut`
+  ayrıştırıcı). Mutasyon **7/7** (yeni MD5: Root'a bakiye `"$` satırı → Y2b ·
+  MD6: izinli satır iki kez → Y2b).
+- **A4 kopya kare** (`sk_anatomi_guard`): geçerli karelerin md5'i; aynı
+  bayt iki vuruş adında → `A4 KARE BOZUK (aynı kare — tekrar sayılmaz)`.
+  Mutasyon **6/6** (yeni M6: var olan kare eksik vuruş adına kopyalanır).
+  Bugünkü 4 kare birbirinden farklı.
+- **`kok_gozlem` @Observable** : tip listesi kaynaktan (`@Observable` +
+  `class`; çapa `SKUyanisAkisi`, yoksa ÖLÇEMEDİM). Kökte o tipte değerin
+  property okuması · `Tip.x.y` okuması · `@Environment(Tip.self)` ·
+  `@Bindable` gözlem sayılır; bağsız kökte (`SKUyanisRoot`) → İNCE KÖK
+  İHLALİ. `kok_nobetleri_mutasyon` **11/11** (yeni M10 `.id(akis.vurus)` ·
+  M11 `@Environment(SKUyanisAkisi.self)`).
+- **KABUL:** nöbet koşusu aşağıda (kanca) · Swift değişmedi ⇒ build
+  `97dad075` ile aynı ağaç (Debug + Release `** BUILD SUCCEEDED **`).
+
 ### 0 · ROL KURALI: SK AYARLAR › GÖRÜNÜM SATIRLARI KOMŞU BİÇİMİNDE — BİTTİ (2026-09-25)
 
 - **Reader:** Görünüm satırları komşu Ayarlar satırlarıyla aynı rol → aynı

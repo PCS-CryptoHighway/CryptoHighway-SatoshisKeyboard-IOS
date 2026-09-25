@@ -17,6 +17,11 @@ TradesCard · LongShortSheet · LiveFeed · CoinStats · ProCoinCard · CaravanC
   Y2  `"$` taşıyan Swift dosyası `dolar_isareti_allow.txt` listesindedir
       (gerekçeli beyaz liste: fiyat/kotasyon bileşenleri); listede olmayan dosyaya
       `"$` giremez. Liste yalnız DARALIR.
+  Y2b SATIR İZNİ (orkestra denetimi D, 2026-09-25): kayıt `dosya#imza|gerekçe`
+      biçimindeyse izin DOSYAYA değil SATIRA verilir — o dosyada `"$` taşıyan
+      her satır bir imzayı içermeli ve her imza TAM BİR satırda bulunmalı.
+      Dosya izni tüm dosyayı kapsıyordu: `SKUyanisRoot`a yazılan bir oyuncu
+      bakiyesi "$" satırı yeşil geçerdi.
   Y3  VAKUM: Swift < 300 dosya ya da beyaz liste boş → ölçüm yok.
 Yorumlar sökülerek ölçülür.
 """
@@ -41,8 +46,9 @@ def yorumsuz(s: str) -> str:
     return re.sub(r"^[^\S\n]*//.*$", "", s, flags=re.M)
 
 
-def allow() -> dict:
-    out = {}
+def allow() -> tuple:
+    """(dosya → gerekçe, dosya → [satır imzası])"""
+    out, imzalar = {}, {}
     if not ALLOW.exists():
         return out
     for satir in ALLOW.read_text(encoding="utf-8").splitlines():
@@ -50,12 +56,16 @@ def allow() -> dict:
         if not s or s.startswith("#"):
             continue
         parca = s.split("|", 1)
-        out[parca[0].strip()] = parca[1].strip() if len(parca) > 1 else ""
-    return out
+        anahtar = parca[0].strip()
+        if "#" in anahtar:
+            anahtar, imza = anahtar.split("#", 1)
+            imzalar.setdefault(anahtar, []).append(imza)
+        out[anahtar] = parca[1].strip() if len(parca) > 1 else ""
+    return out, imzalar
 
 
 def main() -> int:
-    beyaz = allow()
+    beyaz, imzalar = allow()
     if not beyaz:
         print("🔴 VAKUM: dolar_isareti_allow.txt boş/yok"); return 2
     ihlal, tarama, dolarli = [], 0, set()
@@ -71,6 +81,15 @@ def main() -> int:
             dolarli.add(rel)
             if rel not in beyaz:
                 ihlal.append("Y2 %s `\"$` literali — beyaz listede değil (fiyat mı P1X mi?)" % rel)
+            elif rel in imzalar:
+                satirlar = [l for l in s.splitlines() if DOLAR_LIT.search(l)]
+                for l in satirlar:
+                    if not any(i in l for i in imzalar[rel]):
+                        ihlal.append("Y2b %s `%s` — satır izinli değil (izin satıra verildi)" % (rel, l.strip()[:70]))
+                for i in imzalar[rel]:
+                    n = sum(1 for l in satirlar if i in l)
+                    if n != 1:
+                        ihlal.append("Y2b %s imza `%s` %d satırda (tam 1 olmalı)" % (rel, i, n))
     if tarama < 300:
         print("🔴 VAKUM: %d Swift dosyası (< 300)" % tarama); return 2
     for dil, p in TABLOLAR.items():
@@ -83,8 +102,8 @@ def main() -> int:
         for s in ihlal[:20]:
             print("   ✕ %s" % s)
         return 1
-    print("✅ DOLAR İŞARETİ YERİNDE — P1X yanında $ 0 · `\"$` taşıyan %d dosya, hepsi beyaz listede (%d kayıt) · %d dosya"
-          % (len(dolarli), len(beyaz), tarama))
+    print("✅ DOLAR İŞARETİ YERİNDE — P1X yanında $ 0 · `\"$` taşıyan %d dosya, hepsi beyaz listede (%d kayıt, %d satır izinli) · %d dosya"
+          % (len(dolarli), len(beyaz), len(imzalar), tarama))
     return 0
 
 

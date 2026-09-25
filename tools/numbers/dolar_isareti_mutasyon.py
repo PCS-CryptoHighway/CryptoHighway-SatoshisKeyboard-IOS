@@ -6,6 +6,8 @@ DOLAR İŞARETİ — mutasyon koşusu (2026-09-10) · tools/numbers/dolar_isaret
   MD2 · EN'e "$12K P1X" değeri girer                             → Y1
   MD3 · beyaz liste dışı bir View'a `"$"` literali girer          → Y2
   MD4 · beyaz liste boşaltılır                                    → VAKUM (exit 2)
+  MD5 · satır izinli dosyaya (SKUyanisRoot) bakiye "$" satırı girer → Y2b
+  MD6 · izinli satır kopyalanır (imza 2 satırda)                  → Y2b
   KONTROL · yorumda "$ P1X" yazılır                               → YEŞİL
 Yedek DİSKTE (`.orijinal`); SHA karşılaştırması. Kaynağı DEĞİŞTİRİR — nobetler.sh ile eşzamanlı koşulmaz.
 """
@@ -19,10 +21,11 @@ IOS = Path(__file__).resolve().parents[2]
 VIEW = IOS / "CryptoHighway/View/Main/Streak/StreakHubView.swift"
 EN = IOS / "CryptoHighway/Localization/en.lproj/Localizable.strings"
 ALLOW = IOS / "tools/numbers/dolar_isareti_allow.txt"
+ROOT = IOS / "CryptoHighway/SK/Uyanis/SKUyanisRoot.swift"
 NOBET = IOS / "tools/numbers/dolar_isareti_guard.py"
 YEDEK = IOS / "tools/numbers/.mutasyon-dolar-isareti"
 YEDEK.mkdir(parents=True, exist_ok=True)
-HEDEF = {VIEW: YEDEK / "StreakHubView.swift.orijinal", EN: YEDEK / "en.strings.orijinal", ALLOW: YEDEK / "allow.txt.orijinal"}
+HEDEF = {VIEW: YEDEK / "StreakHubView.swift.orijinal", EN: YEDEK / "en.strings.orijinal", ALLOW: YEDEK / "allow.txt.orijinal", ROOT: YEDEK / "SKUyanisRoot.swift.orijinal"}
 
 
 def sha(p):
@@ -70,12 +73,15 @@ def main():
     adim("MD2 · EN '$12K P1X'", 1, "Y1", lambda: degis(EN, '"streak.stat.longest" = "LONGEST";', '"streak.stat.longest" = "LONGEST";\n"mut.p1x" = "You hold $12K P1X";'))
     adim("MD3 · View'a \"$\" literali", 1, "Y2", lambda: degis(VIEW, CAPA, CAPA + '    private let mutDolar = "$"\n'))
     adim("MD4 · beyaz liste boşalır", 2, None, lambda: ALLOW.write_text("# boş\n", encoding="utf-8"))
+    RCAPA = '        return "$" + s\n'
+    adim("MD5 · Root'a bakiye \"$\" satırı", 1, "Y2b", lambda: degis(ROOT, RCAPA, RCAPA.replace('return "$" + s', 'let mutBakiye = "$\\(fiyat)"') + RCAPA))
+    adim("MD6 · izinli satır iki kez", 1, "Y2b", lambda: degis(ROOT, RCAPA, '        _ = { return "$" + s }()\n' + RCAPA))
     adim("KONTROL · yorumda $ P1X", 0, None, lambda: degis(VIEW, CAPA, CAPA + "    // kontrol: $12 P1X yorumda — sayılmaz\n"))
 
     geri()
     kod, _ = nobet()
     ayni = all(sha(c) == ilk[c] for c in HEDEF)
-    print("\nGERİ → M0 exit=%d · üç dosya bire bir: %s" % (kod, ayni))
+    print("\nGERİ → M0 exit=%d · dört dosya bire bir: %s" % (kod, ayni))
     return 0 if all(sonuc) and kod == 0 and ayni else 1
 
 

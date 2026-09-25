@@ -207,6 +207,17 @@ def main() -> int:
             bas = k.read_bytes()[:8]
             if bas != b"\x89PNG\r\n\x1a\n" or k.stat().st_size < 20_000:
                 bozuk.append(f"{k.name} (PNG değil ya da {k.stat().st_size} bayt)")
+        # 🔴 TEKRAR KARE (orkestra denetimi D, 2026-09-25): aynı PNG'yi 13
+        #   ada kopyalamak "13 kare" saydırırdı ve 5 Ekim kabulünü boşaltırdı.
+        #   Her vuruşun karesi bayt olarak FARKLI olmalı (md5).
+        import hashlib
+        ozet = {}
+        for k in kareler:
+            if k.stem in gecerli_ad and k.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n":
+                ozet.setdefault(hashlib.md5(k.read_bytes()).hexdigest(), []).append(k.name)
+        for adlar in ozet.values():
+            if len(adlar) > 1:
+                bozuk.append(f"{' = '.join(adlar)} (aynı kare — tekrar sayılmaz)")
         if bozuk:
             kirmizi.append(f"A4 KARE BOZUK: {bozuk[:5]}")
         eksik = [v for v in sira if not (KARE_DIZINI / f"{v}.png").is_file()]

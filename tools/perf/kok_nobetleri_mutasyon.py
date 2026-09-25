@@ -21,6 +21,10 @@ Dördüncü kök `SKUyanisRoot` (M1-C, 2026-09-24) — üç nöbetin de listesin
       (bağsız kök: TEK bağ bile ince kök ihlalidir)
   M8  SKUyanisRoot gövdesine `normalize(…)`                → kok_kabuk_normalize 🔴
   M9  `let akis: SKUyanisAkisi` çapası bozuldu             → kok_gozlem 🔴 ÖLÇEMEDİM
+  M10 SKUyanisRoot gövdesi `akis.vurus` okur (@Observable, sarmalayıcısız)
+                                                           → kok_gozlem 🔴 (denetim D)
+  M11 SKUyanisRoot gövdesi `@Environment(SKUyanisAkisi.self)` bağlar
+                                                           → kok_gozlem 🔴 (denetim D)
 
 Her mutasyonda çıkış 1 VE çıktıda beklenen iz aranır: başka bir sebepten
 kırmızı yanmak "gördü" sayılmaz.
@@ -111,6 +115,14 @@ def main() -> int:
     def m9():
         degistir(SK_UYANIS, u_metin, CAPA_U_BAG, "struct SKUyanisRoot: View {\n    let akisBOZUK: SKUyanisAkisi\n")
 
+    def m10():
+        degistir(SK_UYANIS, u_metin, CAPA_U_GOVDE, CAPA_U_GOVDE +
+                 "        .id(akis.vurus)\n")
+
+    def m11():
+        degistir(SK_UYANIS, u_metin, CAPA_U_BAG, CAPA_U_BAG +
+                 "    @Environment(SKUyanisAkisi.self) private var akisOrtam\n")
+
     # (ad, mutasyon, [(nöbet, çıktıda beklenen iz)])
     sinavlar = [
         ("M1 overlayPreferenceValue → SKKokKabuk", m1,
@@ -131,6 +143,10 @@ def main() -> int:
          [(NORMALIZE, "SKUyanisRoot")]),
         ("M9 SKUyanisRoot çapası bozuk", m9,
          [(GOZLEM, "ÖLÇEMEDİM")]),
+        ("M10 @Observable okuma → SKUyanisRoot", m10,
+         [(GOZLEM, "@Observable okuması")]),
+        ("M11 @Environment(Tip.self) → SKUyanisRoot", m11,
+         [(GOZLEM, "@Observable okuması")]),
     ]
 
     kor = 0
