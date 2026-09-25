@@ -569,6 +569,30 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
 
+### DEVİR — E1–E2 sonrası (2026-09-25, `sk-m1c` @ `1f7383c7`, bağlam sınırında durdu)
+
+Bu oturum: **E1** ölü dokunma alanı (`c21db22f`, 8 düğme + nöbet, 348) ·
+**E2** denetim D'nin üç defter kalemi (`1f7383c7`). **SIRA sürer:**
+2) denetim D kalanı → 3) C4 → 4) uyarı ekranı (önce taslak + kare).
+**Denetim D kalanı (3 kalem, sırayla):**
+- **ⓘ dili ("prototype/browser/doğrudan Binance") — ÖLÇÜLDÜ, YAZILMADI:**
+  uyanışta dört ⓘ açılıyor: `landing.prototype` (SKUyanisRoot:164) ·
+  `landing.keyboard` (:86) · `landing.price` (:202) · `landing.ai`
+  (SKUyanisSatirlari:157). Hepsi `landing.icerik.json`da; dosya AYNALI
+  (`AYNA.json` › `aynali`, evi **Server** `src/content/sk/info`, §0.3 "iki
+  ev"). Yanlış cümleler `nedir`/`nasil`/`prototip` alanlarında
+  ("presentation prototype", "stored only in this browser", "Your browser
+  connects directly to Binance"); `prototip` alanı oyuncuya **"IN THIS
+  GAME"** başlığıyla çiziliyor (`SKBilgiSayfasi.swift:158`), `urun`
+  çizilmiyor. İş: Server'da (ayrı worktree) EN+TR metni oyunun gerçeğine
+  göre düzelt (fiyat yolu önce ölçülür: iOS → sunucu soketi → Binance mı),
+  `cikar.mjs` yeniden çıkarımının bunu ezip ezmediğine bak, `ayna.py` ile
+  iOS'a eşitle, `sk_tr_parite` yeşil. Kural kaynağı: §0.3 "Her şey gerçek" +
+  canlı dil (Reader'a sorulmaz, KARAR 13).
+- **LIVE bayatlık zamanlayıcısı** (fiyat akışı durunca LIVE → bayat/OFFLINE).
+- **İstem rolü** ("TAP THE KEYBOARD", M0 ölçüsü; simülatör + `m0-prompt.png`).
+Uyanış bayrağı KAPALI · Classic kârı #10B981 · rebase YOK.
+
 ### E2 · DENETİM D — ÜÇ DEFTER KALEMİ (2026-09-25, yalnız DURUM.md)
 
 - **Mimari notu tablosu:** `TRANSFORM_MS` geçişte değil strike-live'ın
