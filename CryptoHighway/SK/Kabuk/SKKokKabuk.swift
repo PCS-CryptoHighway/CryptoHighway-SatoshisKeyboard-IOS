@@ -67,7 +67,8 @@ struct SKKokKabuk: View {
                 ForEach(SKDunya.allCases) { d in
                     SKDunyaSekmesi(dunya: d, tekrar: tekrarBasis[d, default: 0])
                         .tabItem {
-                            Label(d.etiket(mod: durum.mod),
+                            Label(AppLocale.t(d.dilAnahtari(mod: durum.mod),
+                                              value: d.etiket(mod: durum.mod)),
                                   systemImage: d.ikon(mod: durum.mod))
                         }
                         .tag(d)

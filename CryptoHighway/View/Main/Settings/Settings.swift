@@ -124,7 +124,7 @@ extension Settings {
                 // ⚠ ANAHTAR BURADA ÇİZİLMEZ. Çizim `SKKabukAnahtari`dedir —
                 //   üç yerin üçü de aynı bileşeni çağırır (§0.3 rol kuralı:
                 //   aynı rol, aynı görünüm, iki gramerde).
-                SettingsSectionTitle(title: "Mode")
+                SettingsSectionTitle(title: "sk.kabuk.baslik")
 
                 SettingsSectionCard {
                     SKKabukAnahtari(baslikGoster: false)
