@@ -27,8 +27,13 @@ bildirmeyi bırakmasın, hareket kanondan çıkmasın.
        hem dünya kökünde (`SKKabuk`) hem itilen ekranlarda (`skRotaHedefleri`).
   Y4 · KÖK ŞEMA BİLDİRİR — `SKKokKabuk` `.preferredColorScheme(...renkSemasi)`;
        `SKTema.renkSemasi` var.
-  Y5 · ÜST ÇUBUK SOLMAZ, İÇERİKLE KAYAR — `SKUstCam` `visualEffect`le
-       `-min(o, g.size.height)` kayar; gövdesinde `.opacity(` yok.
+  Y5 · ÜST ÇUBUK SOLMAZ, İÇERİKLE KAYAR — ofsetin tek abonesi
+       `SKUstKaymaEfekti` (sk-akici 2026-09-26: gövde kaydırma karesinde
+       koşmasın diye `SKUstCam`dan yaprağa indi) `visualEffect`le
+       `-min(o, g.size.height + g.safeAreaInsets.top)` kaydırır — çubuk saat
+       şeridinin altından geçip ekranı TERK EDER (kendi boyunda park etmez:
+       Reader TF 2005 "içeriksiz koyu şerit"); `SKUstCam` ve efekt gövdesinde
+       `.opacity(` yok; saat şeridi (`SKSaatSeridi`) malzemesiz gradyandır.
   Y6 · HAREKET KANONDAN — `KayanNavigator.swift`te geçişler
        `RDLMotion.honest(RDLMotion.panel)` (videoya en yakın kanon yay);
        eşik `esik: CGFloat = 8` (ölçülen ≤ 9 pt); yön değişimi yalnız parmakla
@@ -116,10 +121,19 @@ def main() -> int:
     if not ust:
         print("🔴 ÖLÇEMEDİM — `SKUstCam` gövdesi dilimlenemedi")
         return 1
-    if "v.offset(y: -min(o, g.size.height))" not in ust:
-        hata.append("Y5 üst çubuk içerikle 1:1 kaymıyor")
-    if ".opacity(" in ust:
+    efekt = govde(kabuk, "SKUstKaymaEfekti")
+    if not efekt:
+        print("🔴 ÖLÇEMEDİM — `SKUstKaymaEfekti` gövdesi dilimlenemedi")
+        return 1
+    if ".modifier(SKUstKaymaEfekti())" not in ust:
+        hata.append("Y5 üst çubuk kayma efektini takmıyor")
+    if "v.offset(y: -min(o, g.size.height + g.safeAreaInsets.top))" not in efekt:
+        hata.append("Y5 üst çubuk içerikle 1:1 kaymıyor ya da saat şeridinin altında park ediyor")
+    if ".opacity(" in ust or ".opacity(" in efekt:
         hata.append("Y5 üst çubuk soluyor — Reader: hiçbir şey yok olmaz")
+    serit = govde(kabuk, "SKSaatSeridi")
+    if not serit or "Material" in serit or "material" in serit:
+        hata.append("Y5 saat şeridi malzemesiz gradyan değil (Reader TF 2005: içeriksiz koyu şerit)")
 
     # Y6
     if kanal.count("RDLMotion.honest(RDLMotion.panel)") < 3 or "RDLMotion.state" in kanal.split("import SwiftUI")[-1]:

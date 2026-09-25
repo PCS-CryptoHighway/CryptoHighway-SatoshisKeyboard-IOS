@@ -2,6 +2,42 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-26 · SK AKICILIK — Reader'ın TF 2005 dört kusuru ölçüldü ve düzeltildi (dal `sk-akici`, worktree `../IOS-akici`, Fable 5.1 · High; `sk`ye birleşme ve TF orkestrada)
+
+> Reader (TF 2005, iPhone): (1) kaydırma "donar gibi" · (2) kaydırınca saatin altında içeriksiz koyu şerit · (3) alt çubukta her sekme aynı renk · (4) kaynak izi yavaş. "Classic'teki gibi olacak." Classic'e dokunulmadı: `MainTabView.swift` diff **0**.
+
+**Ölçüm ortamı (yazıldı):** iPhone 18 Pro simülatörü (iOS 27.0), Debug, Mac işlemcisi. **Instruments "Animation Hitches" ve "Core Animation FPS" simülatörde DESTEKLENMİYOR** (`xctrace`: *"Hitches is not supported on this platform"*), SwiftUI instrument'ı veri vermedi (*"Trace file had no SwiftUI data"*). Ölçülebilen: **Time Profiler** (ana iş parçacığı, kaydırma penceresi 8–45 sn, aynı dört jest: 2 aşağı + 2 yukarı, MCP simülatör sürücüsüyle — simülatörde dokunuş/kaydırma ARTIK VAR, eski "sürücü kapalı" notu geçersiz). Hitch ms/s ve 120 Hz kapısı simülatörde **ÖLÇÜLEMEDİ**; cihaz yarısı aşağıda (Reader adımı). Ham trace'ler `karne/akici/trace/` (gitignore'lu), çözümleyici `karne/akici/bin/tp-analiz.py`.
+
+| ölçü (ana iş parçacığı, kaydırma penceresi ≈33 sn) | 2004 (`1417ed89`) SK Pro | 2005 (`a864b1a7`) SK Pro | Classic Pro (2005 kodu) | **sonra** (`sk-akici`) SK Pro |
+|---|---|---|---|---|
+| RUNNING ms / pencere → meşguliyet | 2716 ms → **%8** | 2027–2774 ms → **%6–8** | 2459 ms → **%7** (sekme geçişi 9,4 sn'de 92 ms/100 ms hariç) | 1398 ms → **%4** |
+| en yoğun 100 ms kovası | 34 ms | 23–33 ms | 22 ms (kaydırma) | 34 ms (tek), sonraki 15 |
+| kova > 50 ms | 0 | 0 | 0 (kaydırmada) | 0 |
+| `CA::Transaction::commit` (inclusive) | — | 821 ms | — | 516 ms |
+| `SKUstCam.body` (inclusive) | yok | 2 ms (her kaydırma karesinde koşuyor) | — | listede yok (yaprağa indi) |
+| `SKKaydirmaOkuyucu` kapanışı + `SKUstKayma.yaz` | yok | 7 + 5 ms | — | 2 + 2 ms |
+
+**Hüküm (dürüst):** simülatörde üç kod da ana iş parçacığını %6–8'de tutuyor; Mac işlemcisi telefonun takılmasını ÜRETMİYOR. Reader'ın "donar gibi"si simülatörde yeniden üretilemedi ⇒ sebep büyük olasılıkla cihazın GPU/arka plan bulanıklığı yükü: 2005 SK'de kaydırma sırasında **üç canlı arka plan katmanı** vardı (üst çubuk `ultraThinMaterial` + ikinci bir saat şeridi `ultraThinMaterial` + Liquid Glass kapsül), 2004 SK ve Classic'te **bir** (yalnız sistem çubuğu camı). Bu sayı koddan sayıldı, cihazda ölçülmedi. Yapılan: katman sayısı 3 → 2 (şerit malzemesi kalktı), kaydırma karesinde koşan gövde kökten yaprağa indi (build 214 kuralı), JSON çözme ana iş parçacığından indi.
+
+**Değişiklikler (yalnız SK dosyaları):**
+1. **(2) Saat şeridi** `SKKabuk.swift` `SKSaatSeridi`: ikinci `.ultraThinMaterial` + `rdlCam` katmanı → malzemesiz **gradyan** (zemin %55 → 0; Instagram kaydında ölçülen "yarı saydam koyu gradyan"). Ayrıca kayma tavanı çubuğun kendi boyundan **çubuk + üst güvenli alan**a çıktı: çubuk saatin altında PARK ETMİYOR, ekranı terk ediyor; içerik saatin altından geçiyor. Kare `karne/akici/kare/ust-serit-once-sonra.png` (üstten: 2005 durgun · sonra durgun · sonra kaydırılmış — saatin altında "Süre 1m 1D 1W" çipleri görünüyor, boş koyu blok yok). Dokunuş kusuru da kapandı: `visualEffect` yalnız çizimi kaydırdığı için görünmez çubuk 240 pt'e kadar altındaki içeriğin dokunuşunu yutuyordu → çubuk yerinden ayrılınca `allowsHitTesting` kapanır.
+2. **(1) Kaydırma karesi** `SKUstKaymaEfekti` (yeni yaprak modifier): ofsetin TEK abonesi; `SKUstCam` gövdesi (çubuk + ray + cam) artık kaydırma karesinde kurulmuyor. Nöbet `sk_chrome_guard` Y5 + mutasyon M9/M9b/M9c yeni yapıyı ölçüyor.
+3. **(3) Sekme rengi** `SKKokKabuk.tabRengi`: Classic'in iki VERİ dalı aynen (Pro → coin; Fun/Ranked → BUY `rdlVeri` / SELL `rdlZarar`); Classic'in üçüncü dalı ("öteki tab'lar → doktrin ya da tek marka rengi") SK'de üç dünyayı aynı renge boyuyordu — kusurun kaynağı. Şimdi rol tablosundan: **Train → `rdlAmber`** (altın) · **Keyboard → `rdlMenekse`** (kimlik rolü; kuşanılan doktrin varsa onun aksanı) · **Signal → `rdlVurgu`** (LIVE). Beş seçili kare yan yana: `karne/akici/kare/bes-sekme-secili.png` (cyan · amber · lavanta · mint · BTC turuncu). Kök `.tint` ve kapsül aynı fonksiyonu okur.
+4. **(4) Kaynak izi** `SKKaynakIziDeposu`: sınıf `@MainActor` olduğu için 90 KB'lık kayıt (152 kod) ve canlı yanıt **ana iş parçacığında çözülüyordu** → `getir`/`adres` `nonisolated`. Kayıt kabuk açılırken bir kez isteniyor (`SKKokKabuk.onAppear`); önce ilk dokunuşta isteniyordu, balon "CONNECTING…" bekliyordu. Ölçüm (`-sk_iz_sure`, DEBUG-only): **dokunuş → içerikli kart 18 ms, kayıt zaten hazır** (`karne/akici/iz-sure.log`; kare `balon-1.png`). Önce: kart + ağ + ana iş parçacığında çözme (yerel sunucu 3–5 ms, cihaz LAN'ı ölçülmedi). Canlı ölçüm (2. kademe, `canli == true` kodlar) yine sunucunun dış ucuna bağlı (5 sn tavan) — tasarım gereği, değişmedi.
+
+| kanıt | durum |
+|---|---|
+| Debug build | ✅ (`karne/akici/build-debug-3.log`) |
+| Release build | ✅ (`karne/akici/build-release-3.log`, iPhone 18 Pro sim) |
+| 348 nöbet | ✅ KIRMIZI YOK (`karne/akici/nobet-2.log`; ilk koşuda 3 kırmızı: 2'si repo içine konan DerivedData'dan — dışarı taşındı — 1'i `sk_chrome_guard` Y5'in eski desene bakması — nöbet ve mutasyonu yeni yapıya güncellendi) |
+| Classic `MainTabView.swift` | diff 0 |
+| Elle simülatör denemesi | ✅ Pro'da kaydırma: çubuk saatin altından geçip çıkıyor, kapsül küçülüyor, geri geliyor; Signal'de aynı; beş sekme dokunuşla dünya değiştiriyor; koda dokunuş balonu içerikle açıyor (MCP sürücüsüyle, kareler `karne/akici/kare/`) |
+| FPS HUD (`CHW_FPS=1`) simülatörde | ❌ bu koşuda HUD çizilmedi — ÖLÇÜLEMEDİ (ayrı pencere; sebebine bakılmadı) |
+
+**Cihaz yarısı — Reader adımı (TF 2005 ile bugün yapılabilir, yeni build gerekmez):** Ayarlar › Grafik › FPS sayacı AÇIK; SK Pro'da 60 sn kaydır, sonra Classic Pro'da 60 sn. HUD açıkken her 30 sn `perf_sample` **yerel sunucuya** (192.168.1.101:3000) düşer (`uiErrorLog`, `message = 'funnel perf_sample'`; bugün 186 örnek var, hepsi `sim=1`, **cihazdan 0**). Orkestra `minFps` · `hitchMsPerSec` · `ekran`ı oradan okur — 2005 tabanı böyle alınır; `sk-akici` TF'ye çıkınca aynı yolla "sonra".
+
+**Açık:** cihazda hitch ölçümü yok (yukarıdaki yol) · HUD simülatörde görünmedi · Liquid Glass kapsülün cihaz maliyeti bilinmiyor (2005'ten beri var; Reader'ın kaydında kapsül var, kaldırılmadı).
+
 ## 2026-09-25 · SK CHROME — Reader'ın Instagram kaydı ölçüldü ve uygulandı (dal `sk-chrome`, worktree `../IOS-chrome`; `sk`ye birleşme orkestrada)
 
 > **Tek kaynak:** `ScreenRecording_09-25-2026 18-07-00_1.MP4` (Reader, iPhone Air, 1260×2736 px = 420×912 pt, 59,98 fps, 12,28 sn, 736 kare; tamamı geçerli — Reader). Her kare `AVAssetReader` ile çıkarıldı, ölçüm başsız Chrome'da piksel taramasıyla (`karne/chrome/instagram-olcum/instagram-kare-olcum.csv` + `instagram-egri.png`; SK simülatör kaydı `sk-kare-olcum.csv` + `sk-egri.png`; üst üste `ig-sk-ustuste.png`; süreler `gecis-sureleri.csv`; beş an `bes-an-instagram-sk.png` / `bes-an-sk.png`; `karne/` gitignore'lu). İlk teslim (`39c1b47d`, orkestra `sk`ye almıştı) YANLIŞTI: üst çubuğu soldurup gizliyor, alt çubuğu kaybediyordu. Düzeltme `383c999a` + bu ölçüm turu.

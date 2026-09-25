@@ -125,8 +125,17 @@ final class SKIzBalonu: ObservableObject {
 
     private init() {}
 
+    #if DEBUG
+    /// `-sk_iz_sure` ölçümü: dokunuşun anı; balon kartı ilk göründüğünde
+    /// farkı basar (`SKIzBalonKarti`). Ürün yolunda yok, RELEASE'te derlenmez.
+    var dokunusAni: CFAbsoluteTime = 0
+    #endif
+
     /// Bir koda dokunuş. Aynı koda: 1 → 2 → kapalı. Başka koda: onun 1'i.
     func dokun(kod: String, yer: UUID, sahne: String, sayfa: String?, cerceve yeni: CGRect) {
+        #if DEBUG
+        dokunusAni = CFAbsoluteTimeGetCurrent()
+        #endif
         cerceve.rect = yeni
         if var a = acik, a.yer == yer {
             if a.adim == 1 {
@@ -374,6 +383,19 @@ private struct SKIzBalonKarti: View {
         .accessibilityElement(children: .contain)
         .accessibilityAction(.escape) { balon.kapat() }
         .task(id: "\(acik.kod)|\(acik.adim)|\(depo.durum == .hazir)") { canliyiBaslat() }
+        .onAppear { sureProbu("kart") }
+        .onChange(of: depo.durum) { _, yeni in if yeni == .hazir { sureProbu("kayit") } }
+    }
+
+    /// DEBUG-ONLY ölçüm satırı (`-sk_iz_sure`): dokunuştan (a) kartın ilk
+    /// görünüşüne, (b) kaydın gelişine geçen ms. Reader TF 2005 kusur 4
+    /// ("kaynak izi yavaş") bununla ölçülür; RELEASE'te derlenmez.
+    private func sureProbu(_ asama: String) {
+        #if DEBUG
+        guard ProcessInfo.processInfo.arguments.contains("-sk_iz_sure"), balon.dokunusAni > 0 else { return }
+        let ms = (CFAbsoluteTimeGetCurrent() - balon.dokunusAni) * 1000
+        print(String(format: "[skIzSure] kod=%@ adim=%d %@=%.0f ms durum=%@", acik.kod, acik.adim, asama, ms, "\(depo.durum)"))
+        #endif
     }
 
     /// Kodu gösteren küçük ok — balonun hangi koda ait olduğunu söyler.

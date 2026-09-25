@@ -110,6 +110,12 @@ enum SKIzDurumu: String {
 
 // MARK: - Depo
 
+/// 🔴 JSON ÇÖZME ANA İŞ PARÇACIĞINDAN İNDİ (sk-akici, 2026-09-26): sınıf
+///   `@MainActor` olduğu için `getir` de ana aktörde koşuyordu — 90 KB'lık
+///   kayıt (152 kod) ve her canlı yanıt ANA İŞ PARÇACIĞINDA çözülüyordu.
+///   `getir`/`adres` artık `nonisolated`: ağ ve çözme dışarıda, yalnız sonuç
+///   ana aktörde yazılır. Kayıt kabuk açılırken bir kez istenir
+///   (`SKKokKabuk.onAppear`). Ölçüm: `-sk_iz_sure` (`SKIzKodu`).
 @MainActor
 final class SKKaynakIziDeposu: ObservableObject {
 
@@ -189,14 +195,14 @@ final class SKKaynakIziDeposu: ObservableObject {
 
     // ── Ağ ───────────────────────────────────────────────────────────────
 
-    private static func adres(_ yol: String) -> URL? {
+    nonisolated private static func adres(_ yol: String) -> URL? {
         APIConfig.adres?.appendingPathComponent(yol)
     }
 
     /// 200 + çözülen gövde → değer. Öteki her şey (ağ hatası, 404, 503
     /// OFFLINE, çözülemeyen yük) HATA olarak çağırana çıkar; çağıran onu
     /// ekrandaki OFFLINE hâline çevirir — düşüş yutulmaz, konuşur.
-    private static func getir<T: Decodable>(_ tip: T.Type, _ url: URL) async throws -> T {
+    nonisolated private static func getir<T: Decodable>(_ tip: T.Type, _ url: URL) async throws -> T {
         var istek = URLRequest(url: url)
         istek.httpMethod = "GET"
         istek.timeoutInterval = zamanAsimi

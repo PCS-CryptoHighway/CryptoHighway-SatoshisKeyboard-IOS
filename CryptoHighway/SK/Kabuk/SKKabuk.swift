@@ -32,7 +32,8 @@
 //     solma, gizlenme animasyonu, "yukarı kaydırınca geri gelme" YOK
 //     (ilk hâl M0 `.chrome.hide` gibi gizliyordu — Reader: "bir şey yok
 //     olmuyor", düzeltildi);
-//   · durum çubuğu şeridi (saat) SABİT camdır, içerik onun altından geçer.
+//   · durum çubuğu şeridi (saat) SABİTTİR ve içerik onun altından geçer;
+//     cam DEĞİL, yarı saydam gradyan (`SKSaatSeridi` — Reader TF 2005 kusur 2).
 //  Neden `safeAreaInset` + kayma, içeriğin içine koymak değil: dünya kökleri
 //  paylaşılan CH ekranları (`CryptoView`, `Signal`, `LFAPlayView`); onların
 //  `ScrollView`ine girmek Classic'in dosyasına girmektir. Çubuk ofseti
@@ -129,27 +130,83 @@ private struct SKCamZemin: View {
 }
 
 /// Üst çubuk + ray — camda, içerikle birlikte kayan yaprak.
+///
+/// 🔴 GÖVDE KAYDIRMA KARESİNDE KOŞMAZ (sk-akici, 2026-09-26 · Reader TF 2005
+///   "donar gibi"): ilk hâl `kayma.ofset`i BU gövdede okuyordu, yani her
+///   kaydırma karesinde çubuk + ray + iki cam yeniden kuruluyordu. Ofseti
+///   yalnız `SKUstKaymaEfekti` gözler; `content` opaktır, bu gövde dünya ya
+///   da çip değişince koşar. Simülatör Time Profiler'ında iki hâl arasında
+///   ana iş parçacığı farkı ÖLÇÜLEMEDİ (Mac işlemcisi ikisini de %6-8'de
+///   tutuyor); değişiklik build 214 kuralıdır (yüksek frekanslı yayın kökten
+///   uzak, yaprakta) — cihaz yarısı HUD ile Reader'da (`DURUM.md`).
 private struct SKUstCam: View {
     let dunya: SKDunya
     let etkinCip: String?
-    @ObservedObject private var kayma = SKUstKayma.skKabuk
 
     var body: some View {
-        let o = kayma.ofset
         VStack(spacing: 0) {
             SKUstBar(dunya: dunya)
             SKRaySatiri(dunya: dunya, etkinCip: etkinCip)
         }
         .background(SKCamZemin())
-        // İçerikle 1:1, en çok kendi boyu kadar; yerleşim değişmez.
-        .visualEffect { v, g in v.offset(y: -min(o, g.size.height)) }
-        .allowsHitTesting(o < SKUstKayma.tavan)
-        // Durum çubuğu şeridi — kayan çubuğun ÜSTÜNDE, sabit; içerik altından geçer.
-        .overlay(alignment: .top) {
-            Color.clear
-                .frame(height: 0)
-                .background { SKCamZemin().ignoresSafeArea(edges: .top) }
-        }
+        .modifier(SKUstKaymaEfekti())
+        // Saat şeridi — kayan çubuğun ÜSTÜNDE, sabit; içerik ve çubuk saatin
+        // altından geçer.
+        .overlay(alignment: .top) { SKSaatSeridi() }
+    }
+}
+
+/// Ofsetin TEK abonesi. İçerikle 1:1; yerleşim değişmez (`visualEffect`).
+///
+/// 🔴 KAYMA TAVANI = ÇUBUK + SAAT ŞERİDİ (Reader TF 2005 kusur 2'nin ikinci
+///   yarısı, karede ölçüldü `karne/akici/kare/ust-serit-once-sonra.png`):
+///   ilk hâl kaymayı çubuğun KENDİ boyunda kesiyordu, yani tam kaydırınca
+///   çubuk saatin altına PARK EDİYOR, camı orada koyu bir şerit olarak
+///   kalıyordu. Instagram'da başlık saatin altından geçip ekranı terk eder;
+///   tavan artık çubuk boyu + üst güvenli alan: çubuk tamamen çıkar, saatin
+///   altından İÇERİK geçer.
+/// ⚠ DOKUNUŞ: `visualEffect` yalnız çizimi kaydırır, dokunma alanı yerleşim
+///   karesinde kalır. Çubuk yerinden ayrıldığı an dokunuş kapanır; yoksa
+///   görünmez çubuk altındaki içeriğin dokunuşunu yutardı (ilk hâlde 240 pt'e
+///   kadar açıktı — kusur).
+private struct SKUstKaymaEfekti: ViewModifier {
+    @ObservedObject private var kayma = SKUstKayma.skKabuk
+
+    func body(content: Content) -> some View {
+        let o = kayma.ofset
+        content
+            .visualEffect { v, g in
+                v.offset(y: -min(o, g.size.height + g.safeAreaInsets.top))
+            }
+            .allowsHitTesting(o <= 0.5)
+    }
+}
+
+/// Durum çubuğu şeridi — SABİT ve MALZEMESİZ.
+///
+/// 🔴 Reader TF 2005 kusur 2: *"kaydırınca üstte içeriksiz koyu bir şerit
+///   bekliyor."* İlk hâl şeridi ikinci bir `.ultraThinMaterial` + `rdlCam`
+///   katmanı olarak çiziyordu; çubuk altından geçince saatin altında boş,
+///   koyu bir blok kalıyordu. Reader'ın Instagram kaydında ölçülen şey
+///   (`IOS/DURUM.md` tablo, "İçerik ↔ saat şeridi") *yarı saydam koyu
+///   GRADYAN*dır — bulanıklık değil. Burada zemin %55 → 0 gradyanı: saat
+///   okunur kalır, içerik altından görünür, cihazda her karede yeniden
+///   örneklenen ikinci bir arka plan bulanıklığı yoktur. Alfa rolün
+///   parçasıdır (`metin_kademesi_guard` ilkesi): `SKSaatSeridi.tepe`.
+private struct SKSaatSeridi: View {
+    /// Gradyanın tepe alfası — Instagram kaydındaki koyu gradyanın ölçüsü
+    /// (bulanıklık videodan ölçülemedi, koyuluk ölçüldü: DURUM tablosu).
+    static let tepe: Double = 0.55
+
+    var body: some View {
+        Color.clear
+            .frame(height: 0)
+            .background {
+                LinearGradient(colors: [Color.rdlZemin.opacity(Self.tepe), .clear],
+                               startPoint: .top, endPoint: .bottom)
+                    .ignoresSafeArea(edges: .top)
+            }
+            .allowsHitTesting(false)
     }
 }
 

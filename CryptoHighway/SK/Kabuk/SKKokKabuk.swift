@@ -147,6 +147,10 @@ struct SKKokKabuk: View {
             //   Sayaç varsayılan KAPALI: oyuncuya hiçbir şey görünmez.
             FPSCounterWindow.sync()
             FrameRatePump.senkronize()
+            // KAYNAK İZİ kaydı kabuk açılırken BİR KEZ istenir (Reader TF 2005
+            // kusur 4: ilk balon "CONNECTING…" bekliyordu — kayıt ilk dokunuşta
+            // isteniyordu). Tek GET, bellekte; OFFLINE ise balon yine dener.
+            SKKaynakIziDeposu.ortak.yukle()
             Self.kareArgumaniyla(&bilgiIstegi, dunya: dunya,
                                  pilDegeri: durum.pilDegeri(dunya, proCoin: router.proSelectedCoin))
             Self.yolArgumaniyla(router)
@@ -413,16 +417,24 @@ struct SKKokKabuk: View {
         #endif
     }
 
-    /// Sekme tinti — Classic'in DİNAMİK tinti, SK rolleriyle (Reader
-    /// 2026-09-25: *"Classic kadar authentic değil"*; plan §0.3 rol kuralı).
-    /// Classic `MainTabView` SEMBOL `currentTabTint` ile birebir aynı üç dal,
-    /// aynı öncelik (VERİ RENGİ KİMLİĞİ YENER):
+    /// Sekme tinti — Classic'in DİNAMİK tinti, SK rolleriyle; her dünya
+    /// KENDİ rengini alır (Reader TF 2005 kusur 3: *"hepsi aynı renk olmuş"*).
+    ///
+    /// Classic `MainTabView` SEMBOL `currentTabTint`in iki VERİ dalı aynen
+    /// (veri rengi kimliği yener):
     ///   · Pro → coin rengi (piyasanın kimliği, tema rolü değil — iki kabukta aynı)
     ///   · Fun/Ranked (Terminal yığını) → aksiyon tuşunun rengi: BUY = SK'nin
-    ///     long/yukarı rolü `rdlVeri` (h.47: SK'de yukarı temanın veri rengi),
-    ///     SELL = `rdlZarar`. Classic'te aynı dal `brandGreen`/`brandRed`.
-    ///   · öteki dünyalar → kuşanılan doktrinin kimlik rengi; yoksa `rdlVurgu`
-    ///     (M0 `.tb.sel{color:var(--mint)}`).
+    ///     long/yukarı rolü `rdlVeri` (h.47), SELL = `rdlZarar`.
+    /// Classic'in üçüncü dalı ("öteki tab'lar → kuşanılan doktrin, yoksa
+    /// tek marka rengi") SK'de ÜÇ dünyayı aynı renge boyuyordu — kusurun
+    /// kaynağı buydu. SK'de o üç dünya rol tablosundan kendi rengini alır
+    /// (roller `Color.swift` `rdl*` belgesinden, yeni renk icat edilmedi):
+    ///   · Train    → `rdlAmber`   (altın: kazanılan ders, TP)
+    ///   · Keyboard → `rdlMenekse` (kimlik rolü: klavye oyuncunun kimliğidir);
+    ///                kuşanılan doktrin varsa onun aksanı — Chrome Dalga 6
+    ///                kazanımı yalnız kimliğin evinde kalır
+    ///   · Signal   → `rdlVurgu`   (LIVE rolü: sinyal canlıdır)
+    /// Beş seçili kare yan yana: `karne/akici/` (DURUM). Classic 0 satır.
     private var tabRengi: Color {
         Self.tabRengi(dunya, proCoin: router.proSelectedCoin,
                       buy: router.terminalIsBuyMode, worn: wornAmbienceRaw)
@@ -441,8 +453,12 @@ struct SKKokKabuk: View {
             }
         case .terminal:
             return buy ? .rdlVeri : .rdlZarar
-        default:
-            return IdentitySet(rawValue: worn)?.accent ?? .rdlVurgu
+        case .train:
+            return .rdlAmber
+        case .keyboard:
+            return IdentitySet(rawValue: worn)?.accent ?? .rdlMenekse
+        case .signal:
+            return .rdlVurgu
         }
     }
 }
