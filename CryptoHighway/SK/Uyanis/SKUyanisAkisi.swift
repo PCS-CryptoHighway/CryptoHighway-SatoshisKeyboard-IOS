@@ -130,6 +130,16 @@ final class SKUyanisAkisi {
     static let uyanisKivilcimi = (sayi: 28, guc: 1.1)
     static let uyanisKozu = (sayi: 40, guc: 1.2)
 
+    /// Strike tuşu (LONG/SHORT). Prototipte basış tıklar ve `beginStrike`e
+    /// gider; strike-live SUNUCUNUN strike ucunu ister ve o uç bugün YOK
+    /// (`SKUyanisStrike.servisVar`, DURUM.md › C4c). Tuş o yüzden kapalı
+    /// çizilir; bu fonksiyon servis yokken hiçbir şey yazmaz.
+    func strikeSec(_ taraf: SKStrikeTarafi) {
+        guard vurus == .strikeOffer, SKUyanisStrike.servisVar else { return }
+        SKSesCalar.ortak.cal(.click)
+        SKSesCalar.ortak.cal(.thock, kazanc: 0.8)
+    }
+
     /// "Open the terminal" — uyanışın tek çıkışı.
     func terminaliAc() {
         bekleyenler.forEach { $0.cancel() }

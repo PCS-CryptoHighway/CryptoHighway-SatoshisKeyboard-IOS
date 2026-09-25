@@ -569,6 +569,60 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
 
+### C4c · STRIKE-OFFER + STRIKE SUNUCU SÖZLEŞMESİ (2026-09-25)
+
+- **`SK/Uyanis/SKUyanisStrike.swift`:** iki büyük tuş (LONG `rdlVeri` /
+  SHORT `rdlZarar`, 144×96, çerçeve 2, zemin `rdlGirdi`, 8 pt katı gölge) +
+  15 sn'lik halka (52 pt, çizgi 3, iz = vurgu %38; 50 ms kadans; her tur
+  başında tick 0,3) + "Virtual money. Real market. No sign-up." + ⓘ
+  `strike.offer`. Sahne: `strike-offer` vuruşunda istem/AI satırının yerinde.
+- **Rol kuralı (prototipten bilerek sapan):** LONG/SHORT `.tus` rolü (15 ·
+  0,20 em · köşe 8; prototip 18 · 0,25 em · köşe 12) · alt satır `.etiket`
+  (büyük harf) · gölge yeni rol **`Color.rdlTusGolgesi`** (M0 `--keyshadow`:
+  koyu temalar kart %55 + siyah · Simple/Focus #C9C9CC · V #2A1F0C ·
+  Ledger #000; §0.3 "Tuş gölgesi tema değişkeni").
+- **Tuşlar kapalı doğdu ve NEDENİNİ söyler:** açık = LIVE **ve**
+  `SKUyanisStrike.servisVar` (bugün `false`). Kapalıyken %40 +
+  "Tuşlar canlı fiyatı bekliyor." (LIVE değil) / "İlk strike henüz açık
+  değil." (LIVE, uç yok). Basış: `medium` haptik + akışta click + thock 0,8.
+  `strikeSec` servis yokken hiçbir şey yazmaz.
+- **Nöbet bulguları (ikisi de haklıydı):** `olu_tap_guard --strict` —
+  `.disabled(!acik)` sebepsizdi → sebep satırı · `dokunus_hissi_guard` —
+  tuşta his yoktu → haptik. **Karede yakalanan:** kapalı tuşta %40 her
+  katmana ayrı uygulanıp gölge tuşun İÇİNDEN görünüyordu →
+  `compositingGroup()`; ok simgesi M0'dan büyüktü → `.title3`.
+- **Kare:** `karne/m1c/c4c-strike-offer.png` · M0 eşiyle yan yana
+  `c4c-karsilastirma-m0.png` (M0 `m0-strike-offer.png`, yerel sunucu,
+  LIVE). Fark, kelimeyle: M0 LIVE ⇒ tuşlar açık; biz OFFLINE (probe
+  oturumsuz) ⇒ %40 + sebep satırı (M0'da sebep satırı yok) · yazı rolü
+  (üstte) · dil TR · klavye h.54. `karne/skbeat/strike-offer.png` eklendi ⇒ `sk_anatomi` A4 **5/13** (son gün 2026-10-05 aynı).
+- ⚠ **Ölçüm notu:** `simctl io screenshot` var olan dosyanın ÜSTÜNE
+  yazmadı (hata vermeden eski kare kaldı; saat damgasıyla yakalandı). Kareler
+  artık önce yeni dosyaya alınıp kopyalanıyor.
+
+**STRIKE SUNUCU SÖZLEŞMESİ (Server oturumuna; iOS bu uca bağlanır):**
+prototip `StrikeStage.tsx` + `demo-params.ts` `firstStrike`. Ekonomi sayısı
+istemcide YOK (not §7).
+- `POST /sk/onboarding/strike` `{ side: long|short }` → sunucu canlı BTC
+  işaret fiyatından pozisyon açar; cevap `{ strikeId, openedAt, endsAt,
+  entryPrice, margin, leverage, side }`. Canlı fiyat yoksa **409
+  PRICE_OFFLINE** (SIM yok). Tekrar ("revenge") aynı uç.
+- `GET /sk/onboarding/strike/:id` → canlı işaret + `pnlNet`/`pnlPct`
+  (istemci yalnız çizer) · süre dolunca sunucu kapatır.
+- `POST /sk/onboarding/strike/:id/close` (manuel kapanış) → sonuç
+  `{ pnlNet, pnlPct, won, gold, field }`; `field` = gerçek oyuncu dağılımı ya
+  da dürüst boş (kalabalık üretilmez).
+- **Sunucunun karar vereceği (derslerden, KARAR 16):** prototip değerleri
+  marj 1000 · Paragon +30 kaldıraç · 15 sn · gold 50 kazanç / 25 kayıp ·
+  ücret `waived: true`. ⚠ Ücret muafiyeti h.30 (tek kural seti, %0,1) ve
+  KARAR 10 (ders yumuşatılmaz) ile çelişiyor — Server oturumu ders
+  kaynağıyla karar verir. Bayrak `SK_ONBOARDING_ENABLED` altında.
+- iOS tarafı uç gelince: `servisVar` → sunucu cevabı (bootstrap bayrağı),
+  `strike-live` + `strike-result` vuruşları, `TRANSFORM_MS` 900 (A3'e).
+- **KABUL:** `✅ 348 NÖBET, KIRMIZI YOK` · Debug + Release `** BUILD
+  SUCCEEDED **` (yeni uyarı 0) · Classic 0 (`Color.swift`e yalnız yeni rol
+  eklendi; Classic çağırmıyor).
+
 ### C4b · SENTEZ SESİN ÇALARI — UYANIŞ DUYULUR (2026-09-25)
 
 - **`SK/Klavye/SKSesCalar.swift`:** `AVAudioEngine` · 8 ses

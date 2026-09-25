@@ -551,6 +551,21 @@ extension Color {
     static var rdlMenekse: Color { brandPurple }
     /// Vurgu zemininin ÜSTÜNDEKİ mürekkep (= `inkOnAccent`).
     static var rdlVurguUstu: Color { inkOnAccent }
+    /// Tuşun altındaki katı gölge (plan §0.3 "Tuş gölgesi tema değişkeni").
+    /// M0 `--keyshadow`: koyu temalarda kart %55 + siyah (`color-mix`),
+    /// Simple/Focus #C9C9CC, V #2A1F0C (prototipin sabit kahverengisi),
+    /// Ledger #000. İlk kullanıcı: uyanışın strike tuşları (M1-C4).
+    static var rdlTusGolgesi: Color {
+        switch TemaYonetici.ortak.etkinTema {
+        case .simple, .focus: return Color(hex: "C9C9CC")
+        case .v: return Color(hex: "2A1F0C")
+        case .ledger: return Color(hex: "000000")
+        default:
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            UIColor(Color(hex: TemaYonetici.palet.kart)).getRed(&r, green: &g, blue: &b, alpha: &a)
+            return Color(red: r * 0.55, green: g * 0.55, blue: b * 0.55)
+        }
+    }
 
     // ── M1-B5 · İKİ ROL DAHA, VE İKİSİNİN DE SEBEBİ BİR ÖLÇÜM ────────────
     //

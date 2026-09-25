@@ -99,6 +99,9 @@ private struct SKUyanisSahnesi: View {
                     if akis.vurus == .awake, let bas = akis.uyanikBaslangic {
                         SKUyanisAISatiri(uyanikBaslangic: bas)
                     }
+                    if akis.vurus == .strikeOffer {
+                        SKUyanisStrikeTeklifi(akis: akis)
+                    }
                 }
                 Spacer(minLength: 0)
             }
@@ -167,7 +170,7 @@ private final class SKBeslemeSaati {
 }
 
 /// Beslemeyi gözleyen yaprakların ortak okuması.
-private struct SKBeslemeOkuyucu<Icerik: View>: View {
+struct SKBeslemeOkuyucu<Icerik: View>: View {
     @ObservedObject private var fiyatlar = PriceStore.shared
     @State private var soket: RealTimeService.State = RealTimeCenter.shared.service.statePublisher.value
     let icerik: (SKBeslemeDurumu, TickerData?) -> Icerik

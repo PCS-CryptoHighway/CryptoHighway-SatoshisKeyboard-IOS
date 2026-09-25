@@ -37,3 +37,10 @@
 "esik.yazi.mono" = "SF Mono everywhere";
 "esik.yazi.sans" = "Inter body · SF Mono labels";
 "esik.yazi.sansall" = "Inter everywhere, labels too";
+"uyanis.strike.alt" = "Virtual money. Real market. No sign-up.";
+"uyanis.strike.long" = "Long";
+"uyanis.strike.long.alt" = "price goes up";
+"uyanis.strike.short" = "Short";
+"uyanis.strike.short.alt" = "price goes down";
+"uyanis.strike.bekler" = "Keys wait for the live price.";
+"uyanis.strike.kapali" = "First strike isn't open yet.";

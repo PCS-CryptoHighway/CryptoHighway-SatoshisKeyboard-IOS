@@ -37,3 +37,10 @@
 "esik.yazi.mono" = "Her yerde SF Mono";
 "esik.yazi.sans" = "Inter gövde · SF Mono etiketler";
 "esik.yazi.sansall" = "Her yerde Inter, etiketler de";
+"uyanis.strike.alt" = "Sanal para. Gerçek piyasa. Kayıt yok.";
+"uyanis.strike.long" = "Long";
+"uyanis.strike.long.alt" = "fiyat yükselir";
+"uyanis.strike.short" = "Short";
+"uyanis.strike.short.alt" = "fiyat düşer";
+"uyanis.strike.bekler" = "Tuşlar canlı fiyatı bekliyor.";
+"uyanis.strike.kapali" = "İlk strike henüz açık değil.";
