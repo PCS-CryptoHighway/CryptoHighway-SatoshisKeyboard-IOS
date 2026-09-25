@@ -53,15 +53,22 @@ yer). Zamanlayıcı geçişleri prototipin `advanceIf(from, to)` anlamıyla
 | intro/prompt → waking | oyuncunun tuşu |
 | waking → awake | 900 ms `WAKE_MS` |
 | awake → strike-offer | 1000 + n·42 + 900 ms (n = AI satırının harf sayısı, dile göre) |
-| strike-offer → strike-live | LONG/SHORT (yalnız LIVE iken) + 900 ms `TRANSFORM_MS` (StrikeStage) |
+| strike-offer → strike-live | LONG/SHORT (yalnız LIVE iken) — ANINDA; `TRANSFORM_MS` 900 ms strike-live'ın İÇİNDE: pozisyon basıştan 900 ms sonra açılır (StrikeStage `beginStrike`; fiyat yoksa 200 ms'de bir yeniden dener) |
 | strike-live → strike-result | strike süresi — **sunucudan** (prototip 15 s, `DEMO`) |
 | strike-result → leaderboard | 1800 ms `RESULT_TO_BOARD_MS` |
+| strike-result → strike-offer (GERİ) | sonuç kartında "revenge" (StrikeStage `ResultCard`) |
 | leaderboard → connect / arcade-call | 5200 ms `BOARD_TO_CONNECT_MS` (bağlıysa arcade-call) |
 | connect → identity / arcade-call | Apple/Google bağlandı / "Not now" |
 | identity → arcade-call | 8000 ms `IDENTITY_MS` (ConnectStage) |
 | arcade-call → arcade-locked | turun kilidi (sunucu saati) |
 | arcade-locked → arcade-result | turun kapanışı (sunucu saati) |
+| arcade-result → arcade-call (GERİ) | "next round" — yeni tur (ArcadeStage) |
 | arcade-result → çıkış | "Open the terminal" |
+
+*Düzeltme (denetim D, 2026-09-25):* tablo `TRANSFORM_MS`i geçişe yazıyordu
+ve iki GERİ dönüşü göstermiyordu; prototipten okundu (`StrikeStage.tsx:32,44,316`
+· `ArcadeStage.tsx:303`). Kodda bugün ikisi de yok — ilgili vuruşlar
+yazılırken (C4+) akışa girer.
 
 ⚠ `TRANSFORM_MS` ve `IDENTITY_MS` bugün `SKUyanisZamanlari`nda YOK (üretici
 yalnız `Landing.tsx`i okuyor); o vuruşlar yazılırken A3'e eklenir. Yazı
@@ -561,6 +568,20 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 (Auto SF Pro çizmez; SF Pro yalnız rolü atlayan ≈400 satırda) · (5) yazı
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
+
+### E2 · DENETİM D — ÜÇ DEFTER KALEMİ (2026-09-25, yalnız DURUM.md)
+
+- **Mimari notu tablosu:** `TRANSFORM_MS` geçişte değil strike-live'ın
+  içinde (pozisyon 900 ms sonra açılır) · iki GERİ dönüş eklendi
+  (strike-result → strike-offer "revenge", arcade-result → arcade-call
+  "next round"); kaynak satırları prototipten. Kodda ikisi de henüz yok (C4+).
+- **Açık istisnalar:** #10'a A4 KISMİ (4/13) · yeni #11 kanon genişlemesi
+  (`SKKlavyeMalzemesi` hex'leri iki hex nöbetinde kanon; `sk_cekirdek`
+  prototip eşlemesine bağlı, M1-E'de kalkar).
+- **5 Ekim uyarısı** tablonun başında: #3 `kare_uyumu` · #8 vakum
+  `GECICI_YUKSELIS` · #10 A4 aynı gün kırmızı.
+- **KABUL:** kod değişmedi (Debug + Release `c21db22f`de SUCCEEDED, ürün
+  kaynağı o commit'ten beri aynı) · nöbet: push kancası.
 
 ### E1 · ÖLÜ DOKUNMA ALANI — KESİN LİSTE + TEK SEFERDE DÜZELTME (2026-09-25)
 
@@ -1982,6 +2003,13 @@ alınmadı (Reader hükmü).
 
 Her biri kendi koşuluyla ölür ve gerekçesi HER KOŞUDA ekrana basılır.
 
+⚠ **5 EKİM 2026 (denetim D):** üç iOS nöbeti o gün koda yazılı tarihle KIRMIZI
+yanar ve push'u durdurur: **#3** `kare_uyumu_guard` (karne kareleri) · **#8**
+`nobet_vakum_kapisi` `GECICI_YUKSELIS` (vakum tabanı 6 → 5; sahibi
+`anayasa_kapi_kaydi_guard`) · **#10** `sk_anatomi_guard` A4 (13 uyanış karesi;
+bugün 4/13). Tarih ertelemek düzeltme değildir: ya koşul sağlanır ya
+istisna Reader'a gerekçesiyle yeniden sunulur.
+
 | # | Nöbet | Neden | Kendiliğinden kapanma koşulu |
 |---|---|---|---|
 | 1 | `anayasa_kapi_kaydi_guard` · GEREK-0697 | Anayasa kaydı esastır; anma `kapi_iddiasi_kapisi.py`nin DOCSTRING'inde, 2026-09-08 düzeltmesinin örneği olarak | GEREK-0697 bir kapının **KODUNA** yazıldığı an düşer (`_kodda_mi()`; yorum/docstring sayılmaz). Mutasyonla kanıtlı. *Düzeltme (denetim M1-B #30, 2026-09-23):* satır yalnız GEREK-0697'yi adlıyordu; koddaki muafiyet altı kimlik taşıyordu. Reader altısını da onayladı (0030 · 0123 · 0697 · 1378 · 2932 · 3691). **Mandal:** en çok 6, onaysız yedinci KIRMIZI (mutasyonla kanıtlı) |
@@ -1993,7 +2021,8 @@ Her biri kendi koşuluyla ölür ve gerekçesi HER KOŞUDA ekrana basılır.
 | 7 | `defter_kapisi` K7 (Server) · tek boş anahtar | `defter-hukumleri.jsonl`in 990 kaydından **249'u eski şemada** (`id` yerine `indeks`); K7 `id` okuduğu için hepsi tek boş anahtara çöküyor. 1.3 defteri arşivdir, düzeltilmez | Kimliği **olan** bir yetim ya da boş anahtarlı kayıt **249'u aşarsa** muafiyet düşer (mutasyonla kanıtlı). Eski ajana bildirilecekler listesinde |
 | 8 | `nobet_vakum_kapisi` · taban 5 → **6** | `anayasa_kapi_kaydi_guard` boş ağaçta 'temiz' diyor: konusu ağaç dışında (`~/.claude/plans/piksel/anayasa.json`). 2026-09-21'de "tam onarım M1-B'de" diye açıldı, tutulmadı (denetim #33) | Nöbetin hükmü iOS ağacına bağlanınca KÖR 5'e iner, taban aynı commit'te 5'e çekilir. **Koda yazılı:** `GECICI_YUKSELIS` — **2026-10-05**'te ya da sahibi körlükten çıkınca KIRMIZI. Mutasyonla kanıtlı (`tools/nobet_vakum_mutasyon.py`, 4/4). Onarım #30 kararına bağlı |
 | 9 | `dizi_nesri_sayimi` · `VERI_HAVUZLARI` (`catlaklar`, `kazima`) | *düzeltme (denetim M1-B #37, 2026-09-22)*: muafiyet yalnız commit mesajındaydı, bu tabloda yoktu. `catlaklar` SVG yol verisi, `kazima` Bitcoin genesis bloğunun alanları (`SKKlavyeDuzeni.swift`); ikisi de çevrilmez | Muafiyet ad + dosya + **içeriğin biçimi** üçünü birden ister ve her koşuda yeniden ölçülür: havuza bir cümle girer ya da havuz dosyası değişirse düşer. Kanıt: `7d6e28f8` mutasyonu (49 → 53 → 49). Reader isterse "istisna değil, düzeltme" satırına taşınabilir |
-| 10 | `sk_anatomi_guard` · A4 (13 uyanış karesi) | Uyanış ekranı M1-C'nin işi; `karne/skbeat` henüz boş. Pencere denetimde bulundu (#32): 2026-12-31'e kadar sessiz yeşildi ve bu tabloda yoktu | 13 kare doğunca kendiliğinden ölçer; doğmazsa **2026-10-05**'ten sonra KIRMIZI (koda yazılı). Mutasyonla kanıtlı (`sk_anatomi_mutasyon.py` M4). M1-C kapanış listesine: *"A4 ✅ 13 kare görülmeden kapanmaz"* |
+| 10 | `sk_anatomi_guard` · A4 (13 uyanış karesi) · **KISMİ** | Uyanış ekranı M1-C'nin işi. *Güncelleme (denetim D, 2026-09-25):* A4 artık KISMİ ölçer — var olan kare vuruş adı + gerçek PNG olmalı (bozuk/yabancı = 🔴, M5), eksikler ADIYLA basılır; bugün `⏸ A4 KISMİ — 4/13` (intro · prompt · waking · awake). Pencere denetimde bulundu (#32): 2026-12-31'e kadar sessiz yeşildi ve bu tabloda yoktu | 13 kare doğunca kendiliğinden ölçer; doğmazsa **2026-10-05**'ten sonra KIRMIZI (koda yazılı). Mutasyonla kanıtlı (`sk_anatomi_mutasyon.py` M4). M1-C kapanış listesine: *"A4 ✅ 13 kare görülmeden kapanmaz"* |
+| 11 | `kanon_hex_guard` + `kanon_disi_hex_guard` · kanon genişlemesi | M1-C3 (`63066a70`): `SK/Cekirdek/SKKlavyeMalzemesi.swift`in DİZE hex tablosu (prototipin `tierPalette.ts` + `keyboard.css` klavye malzemesi) iki hex nöbetinde KANON sayıldı — `SKTema` emsali. Denetimde (#10) bu tabloda yoktu | Kanon kendi başına değil, `sk_cekirdek_guard`ın prototip eşlemesiyle yaşar: tablodaki bir hex prototip referansında (`tools/sk-cekirdek/referans.json`) yoksa `sk_cekirdek` KIRMIZI. M1-E renk göçünde klavye malzemesi tema token'larına taşınınca bu genişleme kalkar |
 
 **Çözülen (istisna değil, düzeltme):** `sirada_test` — kök sebep ortam bağımlıydı: `KOKLER`'deki sunucu kökü eski makinenin `.claude/worktrees/kusak-0` yoluna çiviliydi, 2.0 klonunda yok; kök çözülmeyince `tools/plan/...` bir üst basamaktan **iOS ailesine** yazılıyordu. Kök artık deponun kendisi (worktree varsa ayrıca eklenir, eski makinede davranış aynı). **14/14 sınav geçti.**
 
