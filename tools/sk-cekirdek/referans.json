@@ -3121,7 +3121,31 @@
     "vr": 0.10617581780534237,
     "char": "T"
    }
-  ]
+  ],
+  "boya": {
+   "kozSicak": "FFB000",
+   "kozSoguk": "FF5A1F",
+   "kozGolge": "FF8A00",
+   "kozEsik": 0.5,
+   "kozBulanik": 8,
+   "kozOpaklikTaban": 0.6,
+   "kozOpaklikOynak": 0.4,
+   "kivilcim": "FFD27A",
+   "kivilcimGolge": "FFB000",
+   "kivilcimBulanik": 6,
+   "kivilcimIz": 2,
+   "tusOpaklikCarpani": 1.5,
+   "tusZemin": "1A140C",
+   "tusKenar": "FFB000",
+   "tusKenarKalinlik": 1.5,
+   "tusKose": 3,
+   "tusHarf": "FFB000",
+   "tusHarfOrani": 0.55,
+   "buharOpaklik": 0.18,
+   "buhar": "D9D2C5",
+   "buharTaban": 1.6,
+   "buharCarpan": 0.6
+  }
  },
  "ses": {
   "sampleRate": 48000,

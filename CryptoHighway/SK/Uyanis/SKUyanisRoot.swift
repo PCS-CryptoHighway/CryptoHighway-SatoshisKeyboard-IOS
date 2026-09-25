@@ -41,6 +41,8 @@ struct SKUyanisRoot: View {
             SKUyanisSahnesi(akis: akis)
                 .environment(\.skBilgiAc, { bilgiIstegi = $0 })
             SKBilgiSayfasi(istek: $bilgiIstegi)
+            // Kutlama tuvali (M1-C4) — dokunmayı yutmaz, havuz boşken kare yok.
+            SKParcacikKatmani(havuz: .ortak)
         }
         .overlay { SKUyanisDisclaimerKatmani(akis: akis) }
     }
@@ -81,7 +83,7 @@ private struct SKUyanisSahnesi: View {
                                    uyanik: akis.uyandi,
                                    uyanmaAni: akis.uyanmaBaslangic,
                                    koken: akis.koken,
-                                   basildi: { akis.tusaBasildi($0) })
+                                   basildi: { akis.tusaBasildi($0, nokta: $1) })
                         .overlay(alignment: .bottomTrailing) {
                             SKBilgiDugmesi(kimlik: "landing.keyboard")
                                 .frame(height: RDLOlcu.bilgiCapi)

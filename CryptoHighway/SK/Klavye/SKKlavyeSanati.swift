@@ -47,11 +47,18 @@ struct SKKlavyeSanati: View {
     let uyanmaAni: Date?
     /// Dalganın kaynağı (prototipin `origin`i).
     let koken: String?
-    let basildi: (String) -> Void
+    /// Basılan tuşun kodu + merkezinin KÜRESEL noktası (parçacıkların doğduğu
+    /// yer — prototipin `keyElement(code).getBoundingClientRect()` merkezi).
+    let basildi: (String, CGPoint?) -> Void
 
     @State private var flaslar: [String: Date] = [:]
     @State private var canliBitis: Date = .distantPast
     @State private var yenile = 0
+    /// Klavyenin KÜRESEL sol üst köşesi — basış ANINDA okunur. ⚠ Ölçüldü
+    /// (M1-C4): kapanışa ilk yerleşimde yakalanan konum y=163 pt idi, klavye
+    /// sonra ~66 pt aşağı kaydı ve patlama tuşun üstünde doğdu. Konum bu
+    /// yüzden kapanışta değil, geometri değiştikçe güncellenen durumda.
+    @State private var kuresel: CGPoint = .zero
 
     /// Kapak harfleri (prototipte CSS `text-transform: uppercase`).
     /// ⚠ `yazi_rolu_guard` R5'in kaygısı YEREL: `uppercased()` Türkçede
@@ -85,6 +92,7 @@ struct SKKlavyeSanati: View {
             .task { await Self.tusProbu { bas(CGPoint(x: $0.x * olcek, y: $0.y * olcek), olcek: olcek) } }
         }
         .aspectRatio(Self.g / Self.y, contentMode: .fit)
+        .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { kuresel = $0 }
         .onAppear { dalgayiKur(gecikmeler) }
         .onChange(of: uyanmaAni) { _, _ in dalgayiKur(gecikmeler) }
         .task(id: canliBitis) {
@@ -95,7 +103,7 @@ struct SKKlavyeSanati: View {
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: "Satoshi's Keyboard"))
         .accessibilityAddTraits(.isButton)
-        .accessibilityAction { basildi("Space") }
+        .accessibilityAction { basildi("Space", nil) }   // VoiceOver: konum yok, parçacık yok
     }
 
     // MARK: - Etkileşim
@@ -109,7 +117,10 @@ struct SKKlavyeSanati: View {
         let bitisMs = SKKlavyeDuzeni.parlamaSuresiMs
             + max(SKKlavyeMalzemesi.tusKalkisMs, gecikme + SKKlavyeMalzemesi.kapakGecisMs)
         uzat(an.addingTimeInterval(Double(bitisMs) / 1000))
-        basildi(kod)
+        let merkez = SKKlavyeDuzeni.tusIndeksi[kod].map {
+            CGPoint(x: kuresel.x + CGFloat($0.merkezX) * olcek, y: kuresel.y + CGFloat($0.merkezY) * olcek)
+        } ?? CGPoint(x: kuresel.x + nokta.x, y: kuresel.y + nokta.y)
+        basildi(kod, merkez)
     }
 
     /// 🔴 `-skTus <kod>` — YALNIZ DEBUG karne kancası. Simülatöre dokunuş

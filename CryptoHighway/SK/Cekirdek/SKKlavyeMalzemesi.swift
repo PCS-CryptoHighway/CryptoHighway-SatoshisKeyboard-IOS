@@ -141,3 +141,49 @@ public enum SKKlavyeMalzemesi {
     /// `.key` transform geçişi — flaş bitince tuşun geri kalkışı (`90ms ease-out`).
     public static let tusKalkisMs: Int = 90
 }
+
+// MARK: - Parçacık boyası (M1-C4)
+
+/// Kutlama parçacıklarının BOYASI — prototipin `fx/particles.tsx` kare
+/// döngüsünün çizim yarısı (fizik yarısı `SKParcacikFizigi`nde). Aynı dosyada
+/// durmasının sebebi aynı: hex'ler DİZE tablosunda, iki hex nöbetinin
+/// kanonu, `sk_cekirdek_guard` bölüm `parcacik.boya` ile alan alan eşli.
+/// ⚠ `k` = kalan ömür oranı (`SKParcacikFizigi.kalanOran`).
+public struct SKParcacikBoyasi: Equatable, Sendable {
+    // köz — `k > esik ? sıcak : soğuk`, gölge bulanık, opaklık `k·(taban + rnd·oynak)`
+    public let kozSicak: String
+    public let kozSoguk: String
+    public let kozGolge: String
+    public let kozEsik: Double
+    public let kozBulanik: Double
+    public let kozOpaklikTaban: Double
+    public let kozOpaklikOynak: Double
+    // kıvılcım — hızın tersine `iz` kare boyunca çizgi, kalınlık = boy
+    public let kivilcim: String
+    public let kivilcimGolge: String
+    public let kivilcimBulanik: Double
+    public let kivilcimIz: Double
+    // tuş konfetisi — opaklık `min(1, k·çarpan)`, köşeli kare + harf
+    public let tusOpaklikCarpani: Double
+    public let tusZemin: String
+    public let tusKenar: String
+    public let tusKenarKalinlik: Double
+    public let tusKose: Double
+    public let tusHarf: String
+    public let tusHarfOrani: Double
+    // buhar — opaklık `k·oran`, yarıçap `boy·(taban − k·çarpan)`
+    public let buharOpaklik: Double
+    public let buhar: String
+    public let buharTaban: Double
+    public let buharCarpan: Double
+}
+
+public extension SKParcacikBoyasi {
+    static let prototip = SKParcacikBoyasi(
+        kozSicak: "FFB000", kozSoguk: "FF5A1F", kozGolge: "FF8A00",
+        kozEsik: 0.5, kozBulanik: 8, kozOpaklikTaban: 0.6, kozOpaklikOynak: 0.4,
+        kivilcim: "FFD27A", kivilcimGolge: "FFB000", kivilcimBulanik: 6, kivilcimIz: 2,
+        tusOpaklikCarpani: 1.5, tusZemin: "1A140C", tusKenar: "FFB000",
+        tusKenarKalinlik: 1.5, tusKose: 3, tusHarf: "FFB000", tusHarfOrani: 0.55,
+        buharOpaklik: 0.18, buhar: "D9D2C5", buharTaban: 1.6, buharCarpan: 0.6)
+}

@@ -32,6 +32,7 @@
 //  AI satırının o dildeki harf sayısı). Strike ve sonrası sonraki adımlarda.
 //
 
+import CoreGraphics
 import Foundation
 import Observation
 
@@ -104,12 +105,24 @@ final class SKUyanisAkisi {
     // MARK: - Oyuncu olayları
 
     /// Bir tuşa basıldı (ekran klavyesi ya da donanım klavyesi).
-    func tusaBasildi(_ kod: String) {
+    /// `nokta`: tuşun KÜRESEL merkezi — uyanışın kıvılcım ve közü oradan
+    /// doğar (prototip `Landing.tsx` `wake`: `emitAt(el, 'spark', 28, 1.1)` +
+    /// `emitAt(el, 'ember', 40, 1.2)`). VoiceOver eyleminde konum yok ⇒ yok.
+    func tusaBasildi(_ kod: String, nokta: CGPoint? = nil) {
         guard introBaslangic != nil else { return }
         guard vurus == .intro || vurus == .prompt else { return }
         koken = kod
         gec(.waking)
+        if let nokta {
+            let havuz = SKParcacikHavuzu.ortak
+            havuz.yay(.spark, nokta: nokta, sayi: Self.uyanisKivilcimi.sayi, guc: Self.uyanisKivilcimi.guc)
+            havuz.yay(.ember, nokta: nokta, sayi: Self.uyanisKozu.sayi, guc: Self.uyanisKozu.guc)
+        }
     }
+
+    /// Uyanış patlaması (`Landing.tsx` `wake`) — sayı ve güç prototipten.
+    static let uyanisKivilcimi = (sayi: 28, guc: 1.1)
+    static let uyanisKozu = (sayi: 40, guc: 1.2)
 
     /// "Open the terminal" — uyanışın tek çıkışı.
     func terminaliAc() {

@@ -506,6 +506,20 @@ cikti["parcacik"] = [
          "life": $0.omur, "size": $0.boy, "rot": $0.aci, "vr": $0.aciHizi,
          "char": $0.karakter] as [String: Any]
     },
+    // (M1-C4) çizim yarısı — `SKParcacikBoyasi.prototip`
+    "boya": { () -> [String: Any] in
+        let b = SKParcacikBoyasi.prototip
+        return ["kozSicak": b.kozSicak, "kozSoguk": b.kozSoguk, "kozGolge": b.kozGolge,
+                "kozEsik": b.kozEsik, "kozBulanik": b.kozBulanik,
+                "kozOpaklikTaban": b.kozOpaklikTaban, "kozOpaklikOynak": b.kozOpaklikOynak,
+                "kivilcim": b.kivilcim, "kivilcimGolge": b.kivilcimGolge,
+                "kivilcimBulanik": b.kivilcimBulanik, "kivilcimIz": b.kivilcimIz,
+                "tusOpaklikCarpani": b.tusOpaklikCarpani, "tusZemin": b.tusZemin,
+                "tusKenar": b.tusKenar, "tusKenarKalinlik": b.tusKenarKalinlik,
+                "tusKose": b.tusKose, "tusHarf": b.tusHarf, "tusHarfOrani": b.tusHarfOrani,
+                "buharOpaklik": b.buharOpaklik, "buhar": b.buhar,
+                "buharTaban": b.buharTaban, "buharCarpan": b.buharCarpan]
+    }(),
 ]
 
 // ── (M1-C3) klavye malzemesi ───────────────────────────────────────────────

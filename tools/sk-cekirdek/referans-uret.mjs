@@ -250,7 +250,60 @@ function parcaciklar({ seed = 7 } = {}) {
     Math.random = gercek;
   }
 
-  return { seed, enFazla: m.MAX_PARTICLES, karakterler: [...m.KEYCAP_CHARS], fizik, dogus };
+  return { seed, enFazla: m.MAX_PARTICLES, karakterler: [...m.KEYCAP_CHARS], fizik, dogus,
+           boya: parcacikBoyasi(ham) };
+}
+
+// (M1-C4) Kare döngüsünün ÇİZİM yarısı — dört türün boyası. Bölge
+// `g.clearRect` ile `g.globalAlpha = 1` arası; türler `} else if` ile kesilir.
+// Her değer çıpayla okunur; çıpa kaybolursa üretici DURUR (sessiz varsayılan yok).
+function parcacikBoyasi(ham) {
+  const hx = (s) => s.replace('#', '').toUpperCase();
+  const bas = ham.indexOf('g.clearRect');
+  const son = ham.indexOf('g.globalAlpha = 1\n', bas);
+  if (bas < 0 || son < 0) throw new Error('ÇIPA KAYDI: particles.tsx çizim bölgesi yok');
+  const bolge = ham.slice(bas, son);
+  const kes = (a, b) => {
+    const i = bolge.indexOf(a);
+    const j = b ? bolge.indexOf(b, i + a.length) : bolge.length;
+    if (i < 0 || j < 0) throw new Error(`ÇIPA KAYDI: çizim bölgesinde "${a}" yok`);
+    return bolge.slice(i, j);
+  };
+  const koz = kes("if (p.kind === 'ember') {", "} else if (p.kind === 'spark')");
+  const kiv = kes("} else if (p.kind === 'spark')", "} else if (p.kind === 'keycap')");
+  const tus = kes("} else if (p.kind === 'keycap')", '} else {');
+  const buh = kes('} else {', null);
+  const al = (metin, desen, ad) => {
+    const m = metin.match(desen);
+    if (!m) throw new Error(`ÇIPA KAYDI: parçacık boyası yok: ${ad}`);
+    return m;
+  };
+  const kozRenk = al(koz, /fillStyle = k > ([\d.]+) \? '(#\w+)' : '(#\w+)'/, 'köz rengi');
+  const kozOp = al(koz, /globalAlpha = k \* \(([\d.]+) \+ Math\.random\(\) \* ([\d.]+)\)/, 'köz opaklığı');
+  const tusDolgu = [...tus.matchAll(/fillStyle = '(#\w+)'/g)].map((m) => m[1]);
+  if (tusDolgu.length !== 2) throw new Error('ÇIPA KAYDI: tuş konfetisinde iki dolgu yok');
+  const buhYar = al(buh, /p\.size \* \(([\d.]+) - k \* ([\d.]+)\)/, 'buhar yarıçapı');
+  return {
+    kozSicak: hx(kozRenk[2]), kozSoguk: hx(kozRenk[3]),
+    kozGolge: hx(al(koz, /shadowColor = '(#\w+)'/, 'köz gölgesi')[1]),
+    kozEsik: Number(kozRenk[1]),
+    kozBulanik: Number(al(koz, /shadowBlur = ([\d.]+)/, 'köz bulanıklığı')[1]),
+    kozOpaklikTaban: Number(kozOp[1]), kozOpaklikOynak: Number(kozOp[2]),
+    kivilcim: hx(al(kiv, /strokeStyle = '(#\w+)'/, 'kıvılcım rengi')[1]),
+    kivilcimGolge: hx(al(kiv, /shadowColor = '(#\w+)'/, 'kıvılcım gölgesi')[1]),
+    kivilcimBulanik: Number(al(kiv, /shadowBlur = ([\d.]+)/, 'kıvılcım bulanıklığı')[1]),
+    kivilcimIz: Number(al(kiv, /p\.x - p\.vx \* ([\d.]+)/, 'kıvılcım izi')[1]),
+    tusOpaklikCarpani: Number(al(tus, /globalAlpha = Math\.min\(1, k \* ([\d.]+)\)/, 'tuş opaklığı')[1]),
+    tusZemin: hx(tusDolgu[0]),
+    tusKenar: hx(al(tus, /strokeStyle = '(#\w+)'/, 'tuş kenarı')[1]),
+    tusKenarKalinlik: Number(al(tus, /lineWidth = ([\d.]+)/, 'tuş kenar kalınlığı')[1]),
+    tusKose: Number(al(tus, /roundRect\(-s \/ 2, -s \/ 2, s, s, ([\d.]+)\)/, 'tuş köşesi')[1]),
+    tusHarf: hx(tusDolgu[1]),
+    tusHarfOrani: Number(al(tus, /Math\.round\(s \* ([\d.]+)\)/, 'tuş harf oranı')[1]),
+    buharOpaklik: Number(al(buh, /globalAlpha = k \* ([\d.]+)/, 'buhar opaklığı')[1]),
+    buhar: hx(al(buh, /fillStyle = '(#\w+)'/, 'buhar rengi')[1]),
+    buharTaban: Number(buhYar[1]), buharCarpan: Number(buhYar[2]),
+  };
 }
 
 // ── (B) iOS'un kalan saf çekirdekleri ─────────────────────────────────────

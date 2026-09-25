@@ -569,6 +569,47 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
 
+### C4a · PARÇACIK HOST'U — UYANIŞIN KIVILCIM VE KÖZÜ (2026-09-25)
+
+- **C4 ölçüldü (kod yazılmadan):** `/sk/onboarding` istemcisi ZATEN var
+  (h.52, `SKUyanisHesapKaydi`: beat + complete). Parçacık fiziği
+  (`SKParcacik`) ve ses sentezi (`SKSesSentezi`) çekirdekte saf ve eşli;
+  eksik olan **çizim**, **çalma** ve **strike**. C4 üçe bölündü: C4a
+  parçacık · C4b ses · C4c strike (sunucu yarısı YOK — aşağıda).
+- **Boya çekirdekte, eşli:** `SKParcacikBoyasi.prototip`
+  (`SKKlavyeMalzemesi.swift` sonunda; DİZE tablosu ⇒ iki hex nöbetinin
+  kanonu). `sk_cekirdek_guard` bölüm `parcacik.boya`: üretici
+  `particles.tsx` çizim bölgesini çıpayla okur (22 alan: 6 renk, eşik,
+  bulanıklık, opaklık, iz, köşe, harf oranı, buhar yarıçapı) → **4358 alan
+  prototip ≡ Swift** (taban 4336 → 4358); mutasyon **M9** köz eşiği
+  0,5 → 0,51 kırmızı → **9/9**.
+- **`SK/Klavye/SKParcacikKatmani.swift`:** tek havuz
+  (`SKParcacikHavuzu.ortak`, `@Observable` yalnız `akiyor`; dizi gözlenmez)
+  + tam ekran `Canvas`, `TimelineView(.animation(paused: !akiyor))` — havuz
+  boşken kare YOK (S1). Dokunma yutmaz, VoiceOver'dan gizli, azaltılmış
+  harekette sayı ¼ (çekirdek kararı). Konfeti glifi klavye kapağının
+  yardımcısıyla (`SKKlavyeRenk.harfYazisi`; Dynamic Type dışı — kapağa sığar).
+- **Bağlantı:** `SKKlavyeSanati.basildi(kod, küresel merkez)` →
+  `SKUyanisAkisi.tusaBasildi` → waking'e geçişte kıvılcım 28/1,1 + köz
+  40/1,2 (`Landing.tsx` `wake`). VoiceOver eyleminde konum yok ⇒ parçacık yok.
+- **🔴 Karede yakalanan kusur:** ilk kare patlamayı G tuşunun ~80 pt ÜSTÜNDE
+  doğurdu. Ölçüldü (konsol): klavyenin küresel konumu ilk yerleşimde
+  y=163 pt yakalanıyordu, klavye sonra ~66 pt kaydı. Düzeltme: konum
+  `onGeometryChange` ile durumda, basış ANINDA okunur. İkinci kare doğru.
+- **Kare:** `karne/m1c/c4a-kivilcim-koz.png` · M0 eşiyle yan yana
+  `c4a-karsilastirma-m0.png` (solda biz, sağda `m0-waking`). Fark,
+  kelimeyle: davranış aynı (tuştan kıvılcım çizgileri + yükselen köz
+  kümesi); klavye rengi h.54 (her temada Focus görünümü), dil TR, M0 LIVE /
+  biz OFFLINE (probe oturumsuz, C1 sebebi). `karne/skbeat/waking.png`
+  parçacıklı kareyle yenilendi (A4 hâlâ 4/13).
+- **ÖLÇÜLMEYEN:** 120 Hz kapısı parçacık anında (68 parçacık + gölge
+  filtresi) — perf örneği alınmadı. Köz titremesi prototipte diziyi TERS
+  sırayla gezer, Swift düz; yalnız çizim anı rastgeleliğinin sırası (eşlik
+  ölçümü doğuşu karşılaştırır, etkilenmez).
+- **KABUL:** `✅ 348 NÖBET, KIRMIZI YOK` · çekirdek mutasyonu 9/9 (git
+  status değişmedi ✅) · Debug + Release `** BUILD SUCCEEDED **` (SK
+  dosyalarında yeni uyarı 0) · Classic 0 (`SK/Kabuk`, `View` dokunulmadı).
+
 ### E4 · DENETİM D — İSTEM ROLÜ M0 ÖLÇÜSÜNDE (2026-09-25)
 
 - **M0 ölçüsü** (yerel `ch-sk-m0.html`, prompt vuruşu, hesaplanmış stil):

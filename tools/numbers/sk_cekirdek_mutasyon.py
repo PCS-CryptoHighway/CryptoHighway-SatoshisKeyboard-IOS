@@ -71,6 +71,10 @@ MUTASYONLAR = [
     ("M8 uyanık çanak 2A2112 → 2A2113", C / "SKKlavyeMalzemesi.swift",
      'canak: "2A2112", harf: "FFB000",',
      'canak: "2A2113", harf: "FFB000",', 1),
+    # M1-C4: parçacık boyası — köz sıcak/soğuk eşiği kayarsa.
+    ("M9 köz eşiği 0,5 → 0,51", C / "SKKlavyeMalzemesi.swift",
+     "kozEsik: 0.5, kozBulanik: 8,",
+     "kozEsik: 0.51, kozBulanik: 8,", 1),
 ]
 
 
