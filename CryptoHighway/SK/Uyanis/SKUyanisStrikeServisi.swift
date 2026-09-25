@@ -13,12 +13,12 @@
 //    POST /sk/onboarding/strike/:id/close   → sonuç
 //
 //  ═══ SERVİS VAR MI ════════════════════════════════════════════════════════
-//  Üç şart birden: sunucu adresi var (`APIConfig.adres`) · `/sk/bootstrap`
-//  `SK_ONBOARDING_ENABLED` true · Firebase oturumu var (uçlar kimlikli).
+//  Üç şart birden: sunucu adresi var (`APIConfig.adres`) · Firebase oturumu
+//  var · kimlikli `GET /sk/onboarding` 200 döner (modül bu HESAP için açık).
 //  Biri yoksa tuşlar kapalı ve NEDENİ yazılı (`SKUyanisStrikeTeklifi`).
-//  Bayrak kullanıcı bazlı da açılabilir (`allowUserIds`); bootstrap yalnız
-//  küresel değeri söyler — testçi hesabı küresel kapalıyken tuşu açık
-//  görmez. Bu bilerek: istemci küresel kapalı bir modülü denemez.
+//  ⚠ `/sk/bootstrap` DEĞİL (ölçüldü 2026-09-25): bayrak kullanıcı bazlıdır
+//    (`allowUserIds`, küresel kapalıyken de testçiye açık); bootstrap yalnız
+//    küresel değeri söyler. Modülün kapısını hesap adına soran tek uç bu.
 //
 //  ═══ HATA = DÜRÜST DURUM ══════════════════════════════════════════════════
 //  409 `PRICE_OFFLINE` → fiyat yok (SIM yok) · 409 `STRIKE_OPEN` → açık
@@ -124,10 +124,6 @@ struct SKStrikeCanliDTO: Decodable, Equatable {
     let pnlPct: Double?
 }
 
-struct SKBootstrapDTO: Decodable {
-    let globalFlags: [String: Bool]
-}
-
 private struct SKStrikeAcGovdesi: Encodable {
     let side: String
 }
@@ -167,13 +163,14 @@ enum SKStrikeHatasi: Error, Equatable {
 final class SKStrikeServisi {
     static let ortak = SKStrikeServisi()
 
-    static let bayrak = "SK_ONBOARDING_ENABLED"
     /// Sunucu tik aralığı 500 ms (Server DURUM › strike); yoklama 250 ms'de
     /// bir: faz farkı yüzünden bir tik en çok 250 ms geç görünür.
     static let yoklamaMs = 250
 
     /// `nil` = henüz sorulmadı · `false` = kapalı (bayrak, adres ya da oturum yok).
     private(set) var acik: Bool?
+
+    private struct OnboardingKapisiDTO: Decodable { let completed: Bool }
 
     @ObservationIgnored private let client = APIClient()
     @ObservationIgnored private var soruluyor = false
@@ -192,13 +189,13 @@ final class SKStrikeServisi {
         }
         soruluyor = true
         defer { soruluyor = false }
-        // `try?` BİLEREK: bootstrap okunamazsa servis kapalıdır ve tuş bunu
-        // söyler ("İlk strike henüz açık değil."); düşüş görünür bir hâldir.
-        let b: SKBootstrapDTO? = try? await Self.ilkDeger(
-            client.send(Endpoint(path: "/sk/bootstrap", method: .GET), body: Optional<EmptyRequestBody>.none))
-        acik = b?.globalFlags[Self.bayrak] == true
+        // `try?` BİLEREK: kapı okunamazsa (404 bayrak · ağ) servis kapalıdır ve
+        // tuş bunu söyler ("İlk strike henüz açık değil."); düşüş görünür bir hâldir.
+        let k: OnboardingKapisiDTO? = try? await istek(Endpoint(path: "/sk/onboarding", method: .GET),
+                                                       govde: Optional<EmptyRequestBody>.none)
+        acik = k != nil
         #if DEBUG
-        print("[skStrike] servis=\(acik == true) bootstrap=\(b != nil)")
+        print("[skStrike] servis=\(acik == true) (GET /sk/onboarding)")
         #endif
     }
 

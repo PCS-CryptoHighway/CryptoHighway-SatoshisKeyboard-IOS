@@ -24,7 +24,7 @@ NOBET = KOK / "tools/numbers/sk_strike_sozlesme_guard.py"
 KAYNAK = KOK / "CryptoHighway/SK/Uyanis/SKUyanisStrikeServisi.swift"
 
 MUTASYONLAR = [
-    ("M1 ad", "    let pnlPct: Double?\n}\n\nstruct SKBootstrapDTO", "    let pnlYuzde: Double?\n}\n\nstruct SKBootstrapDTO"),
+    ("M1 ad", "    let pnlPct: Double?\n}\n\nprivate struct SKStrikeAcGovdesi", "    let pnlYuzde: Double?\n}\n\nprivate struct SKStrikeAcGovdesi"),
     ("M2 null percentile", "    let percentile: Int?", "    let percentile: Int"),
     ("M3 null playersLive", "    let playersLive: Int?", "    let playersLive: Int"),
     ("M4 tamsayı windowHours", "    let windowHours: Double", "    let windowHours: Int"),

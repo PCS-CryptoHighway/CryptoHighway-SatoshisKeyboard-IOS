@@ -590,15 +590,49 @@ strike ucu gelmeden kalan kareler çekilemez; orkestraya.
 parçacık anında 120 Hz · uyarının EN karesi. Uyanış bayrağı KAPALI ·
 Classic kârı #10B981 · rebase YOK.
 
+### C4e · OTURUMLU TEST HESABI + CANLI STRIKE KARELERİ (2026-09-25)
+
+**Reader "olur" (2026-09-25, bu oturumda, doğrudan).** Orkestranın ders
+dayanağı: AI Automation › "Building A Customer Profiling Algorithm…"
+02-ALTYAZI [630–720 sn] (gerçek sistemde test hesaplarıyla uçtan uca koşu)
++ "AI Graph Engineering" [5640–5700 sn] (geri alınabilir adım, kayıtla).
+
+**Hesap kaydı (geri alma yolu yazılı):**
+| ne | değer | geri alma |
+|---|---|---|
+| Üretim Firebase (`cyriptohighway`) anonim hesap | UID `EYn2tslupPexOrV2l3d5mzr7MBW2` · 2026-09-25 13:59:10 UTC · simülatör SK-m1c, Classic eşiği › "Misafir olarak gir" › Yola Çık | Firebase konsolu › Authentication › bu UID › sil (**silme Reader'da**) |
+| Yerel DB `cryptohighway_sk` @ 127.0.0.1:5433 `User` satırı | aynı UID, `steel_reader_84` (CH misafir akışı yazdı) | yerel; hesapla birlikte silinebilir |
+| Yerel DB `FeatureFlag` `SK_ONBOARDING_ENABLED` | `enabled` **false kaldı** · `payload` null → `{"allowUserIds":[UID]}` (süreç içi yerel kapı: db + port ölçüldü, değilse çıkış 3) | `payload` → null |
+
+**iOS düzeltmesi (ölçümle):** servis kapısı `/sk/bootstrap` küresel değerini
+okuyordu ⇒ `allowUserIds` testçisi tuşu kapalı görürdü. Artık kimlikli
+`GET /sk/onboarding` (modülün HESAP adına kapısı) — 200 ⇒ açık.
+
+**Oturumlu koşu — ölçüldü:** SET OUT → Classic açıldı, sunucuda `WS
+connected: EYn2…MBW2` (16:59:11 · 17:01:11). `-skBeat strike-offer` artık
+oturumlu: şerit **BAĞLANIYOR** (soket bağlı, BTC tiki yok) · tuşlar "Tuşlar
+canlı fiyatı bekliyor" ile kapalı. Kare `karne/m1c/c4e-oturumlu-teklif.png`.
+**KÖK NEDEN (ölçüldü): yerel sunucuda canlı fiyat HİÇ yok.**
+- `market:ticks:BTC:1s` BOŞ (sunucunun kendi `redisFiyatKaynagi().olc()`
+  çağrısı: `null`) ⇒ strike ucu her açılışta 409 `PRICE_OFFLINE` döner.
+- Binance akışı yalnız API sürecinde ve `BINANCE_WS_ENABLED === 'true'` iken
+  başlar (`Server/src/server.ts:68`). 2026-09-20…25 günlüklerinin HİÇBİRİNDE
+  "Starting Binance WebSocket stream" satırı yok; API süreci (pid 69325,
+  16:54 respawn) dışarıya tek TCP bağlantısı açmamış.
+- `.env` okunmadı (izin kuralı) — değer ÖLÇÜLEMEDİ, davranış ölçüldü.
+- Yan bulgu: 3 ayrı `run-worker.ts` süreci ayakta (10:58 · 12:46 · 16:54) —
+  eski `npm run dev` kopyaları; öldürülmedi (Reader'ın terminali).
+⇒ strike-live · result · leaderboard kareleri bu yüzden hâlâ YOK.
+
 ### DEVİR — C4d + U2 sonrası (2026-09-25, `sk-m1c`)
 
 **Bu oturum kapandı.** U2 uyarı yedeği = sunucu policy 5 (`1d9b3807`) · C4d
 strike ucuna bağlandı (bu commit). 350 nöbet, Debug + Release SUCCEEDED.
 **Sıradaki M1-C işi, bağımlılığıyla:**
-1. **Reader (tek adım, üretim kimliği):** oturumlu kare için bir test
-   hesabı — simülatörde SET OUT (üretim Firebase'ine anonim hesap) + yerel
-   DB'de `SK_ONBOARDING_ENABLED` o hesap için (`allowUserIds`) ya da küresel.
-   Olmadan strike-live/result/leaderboard karesi ve A4'ün 3 karesi YOK.
+1. ~~Test hesabı~~ ✅ (C4e). **Yeni engel — yerel sunucuda canlı fiyat:**
+   `Server/.env` `BINANCE_WS_ENABLED=true` + dev sunucuyu yeniden başlat
+   (Reader terminali; `.env` ajan tarafından okunmaz/yazılmaz). Sonra aynı
+   simülatörde `-skBeat strike-offer` → LONG → canlı · sonuç · sıralama karesi.
 2. **ⓘ doğruluk düzeltmesi (ev Server, ayna):** `strike.costs` ("gifted") ·
    `strike.result` ("this minute", "bots", "costs gifted") ·
    `strike.leaderboard` ("this minute") · `strike.offer` prototip satırı
