@@ -180,6 +180,8 @@ struct SKBilgiSayfasi: View {
             if !izler.isEmpty {
                 bolumBasligi("SOURCE TRACE", "sk.iz.baslik")
                 SKIzAkisi(kodlar: izler)
+                    // Balonun "HOW IT WORKS" satırı bu sayfayı yeniden önermesin.
+                    .environment(\.skIzSayfasi, kimlik)
                     .padding(.top, normalize(8))
             }
 

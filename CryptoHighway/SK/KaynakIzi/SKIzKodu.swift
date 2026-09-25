@@ -10,6 +10,21 @@
 //  2 → 0  üçüncü dokunuş ya da balon dışına dokunuş kapatır.
 //  Aynı anda TEK balon açıktır (`SKIzBalonu.ortak`).
 //
+//  ═══ SÖZ TUTULUR (DERSLER KARAR 16, 2026-09-25) ══════════════════════════
+//  SM: yalnız arkasında durulabilecek söz yazılır, tek tutulmayan söz güveni
+//  kırar (`/Users/Shared/Masters/strategic-marketing/Live-Captions&Screens/
+//  Strategic Marketing/5 - Advanced Persuasion/Writing for Influence/Create
+//  "Effects" In the Mind Of Your Reader/LIVE BEGINNER CALL #13 - ESTABLISH
+//  TRUST AND AUTHORITY/00-ALTYAZI-en-BOLUMLU.txt`). "TAP AGAIN: SOURCE TRACE"
+//  yalnız kayıt ELDEYKEN yazılır; kayıt yoksa (OFFLINE) dürüst satır: iz
+//  bağlantı gelince açılır — ve ikinci dokunuş kaydı yeniden ister.
+//  SM: değerli ama gizli kalan şey fark edilmez (`…/Live Call Recordings
+//  /POWER UP CALLS/POWER UP CALL ARCHIVE/POWER UP #602 - Today we kill a
+//  fear/02-ALTYAZI.md` 1980–2010 sn). 2. kademe, kodu taşıyan ⓘ sayfalarını
+//  (HOW IT WORKS) dokunulur satır olarak verir: değerden ⓘ'ye, ⓘ'nin
+//  SOURCE TRACE bölümüne oyuncunun kendi dokunuşuyla varılır. Sayfalar
+//  pakettedir, ağ istemez ⇒ OFFLINE'da da açılır.
+//
 //  ═══ ROL (plan §0.3 rol kuralları) ═══════════════════════════════════════
 //  Kod ETİKET rolüdür (400 · 10 · 0,22 em · büyük harf · soluk); yeni rol
 //  doğmaz. Balon KART yüzeyidir (köşe 8 · iç boşluk 12 · çizgi), sheet değil:
@@ -39,11 +54,22 @@ private struct SKIzSahnesiKey: EnvironmentKey {
     static let defaultValue: String? = nil
 }
 
+private struct SKIzSayfasiKey: EnvironmentKey {
+    static let defaultValue: String? = nil
+}
+
 extension EnvironmentValues {
     /// Kodun balonunu çizecek katmanın adı. `nil` = sahne yok ⇒ kod çizilmez.
     var skIzSahnesi: String? {
         get { self[SKIzSahnesiKey.self] }
         set { self[SKIzSahnesiKey.self] = newValue }
+    }
+
+    /// Kod bir ⓘ sayfasının SOURCE TRACE bölümündeyse o sayfanın kimliği:
+    /// balon "HOW IT WORKS" satırında açık sayfanın kendisini yeniden önermez.
+    var skIzSayfasi: String? {
+        get { self[SKIzSayfasiKey.self] }
+        set { self[SKIzSayfasiKey.self] = newValue }
     }
 }
 
@@ -77,11 +103,18 @@ final class SKIzBalonu: ObservableObject {
 
     static let ortak = SKIzBalonu()
 
+    /// SK kökünün sahnesi. ⓘ sayfası YALNIZ bu sahnenin üstünde açılabilir
+    /// (sayfa kökün `ZStack` kardeşidir); bir sheet'in alt sahnesinde sayfa
+    /// sheet'in ARKASINDA kalırdı — orada "HOW IT WORKS" satırı çizilmez.
+    static let kokSahnesi = "kok"
+
     struct Acik: Equatable {
         let kod: String
         /// Dokunulan kodun kimliği — aynı kod ekranda iki kez durabilir.
         let yer: UUID
         let sahne: String
+        /// Kod bir ⓘ sayfasının içindeyse o sayfa (`skIzSayfasi`).
+        let sayfa: String?
         var adim: Int
     }
 
@@ -93,26 +126,29 @@ final class SKIzBalonu: ObservableObject {
     private init() {}
 
     /// Bir koda dokunuş. Aynı koda: 1 → 2 → kapalı. Başka koda: onun 1'i.
-    func dokun(kod: String, yer: UUID, sahne: String, cerceve yeni: CGRect) {
+    func dokun(kod: String, yer: UUID, sahne: String, sayfa: String?, cerceve yeni: CGRect) {
         cerceve.rect = yeni
         if var a = acik, a.yer == yer {
             if a.adim == 1 {
                 a.adim = 2
                 acik = a
+                // OFFLINE satırının sözü: bağlantı geldiyse ikinci dokunuş
+                // izi getirir. Kayıt zaten eldeyse bu çağrı hiçbir şey yapmaz.
+                SKKaynakIziDeposu.ortak.yukle()
             } else {
                 kapat()
             }
             return
         }
         if let eski = acik { SKKaynakIziDeposu.ortak.canliUnut(eski.kod) }
-        acik = Acik(kod: kod, yer: yer, sahne: sahne, adim: 1)
+        acik = Acik(kod: kod, yer: yer, sahne: sahne, sayfa: sayfa, adim: 1)
         SKKaynakIziDeposu.ortak.yukle()
     }
 
     /// Açık kodun kendisine yeniden dokunuş (katmandan gelir).
     func yinele() {
         guard let a = acik else { return }
-        dokun(kod: a.kod, yer: a.yer, sahne: a.sahne, cerceve: cerceve.rect)
+        dokun(kod: a.kod, yer: a.yer, sahne: a.sahne, sayfa: a.sayfa, cerceve: cerceve.rect)
     }
 
     func kapat() {
@@ -135,6 +171,7 @@ struct SKIzKodu: View {
     init(_ kod: String) { self.kod = kod }
 
     @Environment(\.skIzSahnesi) private var sahne
+    @Environment(\.skIzSayfasi) private var sayfa
     @ObservedObject private var balon = SKIzBalonu.ortak
     @State private var yer = UUID()
     /// Son ölçülen çerçeve. Kutu, `@State` değer değil: kaydırma sırasında
@@ -150,7 +187,7 @@ struct SKIzKodu: View {
         if let sahne {
             Button {
                 hapticFeedback(style: .light)
-                balon.dokun(kod: kod, yer: yer, sahne: sahne, cerceve: kutu.rect)
+                balon.dokun(kod: kod, yer: yer, sahne: sahne, sayfa: sayfa, cerceve: kutu.rect)
             } label: {
                 // Etiket rolü, soluk — açıkken de (rol kuralı: aynı rol aynı
                 // görünüm). Hangi kodun açık olduğunu balonun oku söyler.
@@ -173,7 +210,7 @@ struct SKIzKodu: View {
                 if acikMi { balon.cerceve.rect = yeni }
             }
             .onDisappear { if acikMi { balon.kapat() } }
-            .onAppear { Self.kareArgumaniyla(kod: kod, yer: yer, sahne: sahne, kutu: kutu) }
+            .onAppear { Self.kareArgumaniyla(kod: kod, yer: yer, sahne: sahne, sayfa: sayfa, kutu: kutu) }
             .accessibilityLabel(String(format: AppLocale.t("sk.iz.a11y.kod", value: "Source trace %@"),
                                        kod.map(String.init).joined(separator: " ")))
             .accessibilityHint(AppLocale.t(balon.acik?.yer == yer && balon.acik?.adim == 1
@@ -199,7 +236,8 @@ struct SKIzKodu: View {
     ///   emsalinin ölçülmüş bekleyişi). RELEASE'te bu kod DERLENMEZ.
     private static var kareArgumaniKullanildi = false
 
-    private static func kareArgumaniyla(kod: String, yer: UUID, sahne: String, kutu: SKIzKutu) {
+    private static func kareArgumaniyla(kod: String, yer: UUID, sahne: String, sayfa: String?,
+                                        kutu: SKIzKutu) {
         #if DEBUG
         let a = ProcessInfo.processInfo.arguments
         guard !kareArgumaniKullanildi,
@@ -216,7 +254,7 @@ struct SKIzKodu: View {
             else { return }
             kareArgumaniKullanildi = true
             for _ in 0..<adim {
-                SKIzBalonu.ortak.dokun(kod: kod, yer: yer, sahne: sahne, cerceve: kutu.rect)
+                SKIzBalonu.ortak.dokun(kod: kod, yer: yer, sahne: sahne, sayfa: sayfa, cerceve: kutu.rect)
             }
         }
         #endif
@@ -308,8 +346,17 @@ private struct SKIzBalonKarti: View {
 
     @ObservedObject private var depo = SKKaynakIziDeposu.ortak
     @ObservedObject private var balon = SKIzBalonu.ortak
+    @Environment(\.skBilgiAc) private var bilgiAc
 
     private var kayit: SKKaynakIziKaydi? { depo.kayit(acik.kod) }
+
+    /// Bu kodu SOURCE TRACE bölümünde taşıyan ⓘ sayfaları — açık sayfanın
+    /// kendisi hariç. Yalnız kök sahnesinde (sayfa orada açılır).
+    private var nasilSayfalari: [String] {
+        guard acik.sahne == SKIzBalonu.kokSahnesi else { return [] }
+        return SKKaynakIziSayfalari.sayfalar(kod: acik.kod)
+            .filter { $0 != acik.sayfa && SKBilgiKatalog.sayfa($0) != nil }
+    }
 
     var body: some View {
         // Kaydırma YOK, bilerek: balon en çok ~12 satırdır ve ekranın
@@ -355,7 +402,11 @@ private struct SKIzBalonKarti: View {
             case .bos, .yukleniyor:
                 durumCumlesi(AppLocale.t("sk.iz.baglaniyor", value: "CONNECTING…"), renk: .rdlSoluk)
             case .offline:
-                durumCumlesi(AppLocale.t("sk.iz.offline", value: "OFFLINE"), renk: .rdlAmber)
+                // Dürüst satır: iz ELDE DEĞİL; bağlantı gelince açılır
+                // (ikinci dokunuş kaydı yeniden ister — `SKIzBalonu.dokun`).
+                durumCumlesi(AppLocale.t("sk.iz.offlineIpucu",
+                                         value: "OFFLINE · SOURCE TRACE WHEN CONNECTED"),
+                             renk: .rdlAmber)
             case .hazir:
                 if let k = kayit {
                     // `verbatim:` — kayıttan gelen iki dilli metin; `.strings`
@@ -371,11 +422,31 @@ private struct SKIzBalonKarti: View {
                 }
             }
             if acik.adim == 1 {
-                Text(AppLocale.t("sk.iz.ipucu", value: "TAP AGAIN: SOURCE TRACE"))
-                    .rdlYazi(.etiket)
-                    .foregroundStyle(Color.rdlSoluk)
-                    .skTekSatir()
+                // Söz yalnız tutulabilirken: kayıt elde VE kod kayıtta.
+                if depo.durum == .hazir, kayit != nil {
+                    Text(AppLocale.t("sk.iz.ipucu", value: "TAP AGAIN: SOURCE TRACE"))
+                        .rdlYazi(.etiket)
+                        .foregroundStyle(Color.rdlSoluk)
+                        .skTekSatir()
+                }
             } else {
+                // Değerden ⓘ'ye: sayfalar pakettedir, kayıt durumundan
+                // bağımsız (OFFLINE'da da açılır).
+                // Etiket üstte, başlıklar altında AKAR (kodların ⓘ'deki akışı
+                // gibi): her başlık ≥ 44 pt dokunma alanı taşır, alt alta
+                // dizilseydi dört sayfa balonu 176 pt uzatırdı (karede ölçüldü).
+                let sayfalar = nasilSayfalari
+                if !sayfalar.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(AppLocale.t("sk.bilgi.nasil", value: "HOW IT WORKS"))
+                            .rdlYazi(.etiket)
+                            .foregroundStyle(Color.rdlSoluk)
+                            .skTekSatir()
+                        SKIzAkisDuzeni(aralik: normalizeWidth(16), satirAraligi: 0) {
+                            ForEach(sayfalar, id: \.self) { bilgiDugmesi($0) }
+                        }
+                    }
+                }
                 satir(AppLocale.t("sk.iz.etiket.kod", value: "TRACE CODE")) {
                     Text(verbatim: acik.kod)
                         .rdlYazi(.etiket)
@@ -511,6 +582,27 @@ private struct SKIzBalonKarti: View {
         }
     }
 
+    /// ⓘ sayfasının başlığı; dokununca balon kapanır, sayfa açılır (SOURCE
+    /// TRACE bölümü sayfanın sonunda). Belge bağıyla aynı rol: satır metni,
+    /// vurgu rengi, ≥ 44 pt.
+    private func bilgiDugmesi(_ kimlik: String) -> some View {
+        Button {
+            hapticFeedback(style: .light)
+            balon.kapat()
+            bilgiAc(SKBilgiIstegi(kimlik: kimlik, canli: []))
+        } label: {
+            Text(verbatim: "ⓘ " + (SKBilgiKatalog.sayfa(kimlik)?.baslik ?? kimlik))
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlVurgu)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: normalize(44))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(AppLocale.t("sk.iz.a11y.bilgi", value: "Opens the explanation page"))
+    }
+
     /// Belge adresi: alan adı + yol. Dokununca UYGULAMA İÇİ tarayıcı
     /// (orkestra kararı 3, SFSafariViewController). Yalnız https açılır.
     @ViewBuilder
@@ -557,6 +649,14 @@ enum SKIzBelgeAcici {
 
 // MARK: - ⓘ sayfasının "SOURCE TRACE" bölümü
 
+extension SKKaynakIziSayfalari {
+    /// Ters yön: bu kodu SOURCE TRACE bölümünde taşıyan sayfalar, sıralı.
+    /// (Üretilmiş tablo elle düzenlenmez; ters arama burada yaşar.)
+    static func sayfalar(kod: String) -> [String] {
+        tablo.filter { $0.value.contains(kod) }.map(\.key).sorted()
+    }
+}
+
 /// Kodları satır satır dizer, sığmayanı alt satıra indirir. Kod KESİLMEZ.
 struct SKIzAkisi: View {
     let kodlar: [String]
@@ -568,6 +668,9 @@ struct SKIzAkisi: View {
     }
 }
 
+/// Akış düzeni: öğe sığmıyorsa alt satıra iner. Öğeye satır genişliği
+/// ÖNERİLİR — kod (`fixedSize`) kendi boyunu korur, uzun bir sayfa başlığı
+/// taşmak yerine sarılır.
 private struct SKIzAkisDuzeni: Layout {
     let aralik: CGFloat
     let satirAraligi: CGFloat
@@ -575,8 +678,9 @@ private struct SKIzAkisDuzeni: Layout {
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let genislik = proposal.width ?? .infinity
         var x: CGFloat = 0, y: CGFloat = 0, satirBoyu: CGFloat = 0, enGenis: CGFloat = 0
+        let oneri = ProposedViewSize(width: genislik.isFinite ? genislik : nil, height: nil)
         for s in subviews {
-            let b = s.sizeThatFits(.unspecified)
+            let b = s.sizeThatFits(oneri)
             if x > 0, x + b.width > genislik {
                 y += satirBoyu + satirAraligi
                 x = 0
@@ -591,8 +695,9 @@ private struct SKIzAkisDuzeni: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var x = bounds.minX, y = bounds.minY, satirBoyu: CGFloat = 0
+        let oneri = ProposedViewSize(width: bounds.width, height: nil)
         for s in subviews {
-            let b = s.sizeThatFits(.unspecified)
+            let b = s.sizeThatFits(oneri)
             if x > bounds.minX, x + b.width > bounds.maxX {
                 y += satirBoyu + satirAraligi
                 x = bounds.minX

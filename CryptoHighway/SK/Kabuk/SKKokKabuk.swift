@@ -87,11 +87,14 @@ struct SKKokKabuk: View {
             // KAYNAK İZİ balon katmanı — ⓘ sayfasının da ÜSTÜNDE (sayfadaki
             // kodların balonu sayfanın önünde açılır). Yaprak: kendi
             // yayıncısını kendisi gözler, kökün gövdesine reaktif kaynak girmez.
-            SKIzBalonKatmani(sahne: "kok")
+            SKIzBalonKatmani(sahne: SKIzBalonu.kokSahnesi)
+                // 2. kademenin "HOW IT WORKS" satırı ⓘ sayfasını buradan açar
+                // (değerden ⓘ'ye; DERSLER KARAR 16). Aynı durum, aynı kapanış.
+                .environment(\.skBilgiAc, { bilgiIstegi = $0 })
         }
         // Sahne: bu kökün altındaki her `SKIzKodu` çizilir. Classic bu değeri
         // hiç yazmaz ⇒ paylaşılan CH ekranlarında Classic'te kod görünmez.
-        .environment(\.skIzSahnesi, "kok")
+        .environment(\.skIzSahnesi, SKIzBalonu.kokSahnesi)
         // M1-B4 · kare argümanı (DEBUG-only) — Classic çekmecesiyle AYNI
         // kapı, çünkü iki çekmecenin karesi aynı koşuda alınmalı; iki ayrı
         // alet iki ayrı kareyi kıyaslanamaz kılardı. Gerekçe `SKKareProbu`da.

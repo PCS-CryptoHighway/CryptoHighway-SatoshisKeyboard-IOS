@@ -3984,6 +3984,7 @@
 "sk.iz.ipucu" = "TAP AGAIN: SOURCE TRACE";
 "sk.iz.baglaniyor" = "CONNECTING…";
 "sk.iz.offline" = "OFFLINE";
+"sk.iz.offlineIpucu" = "OFFLINE · SOURCE TRACE WHEN CONNECTED";
 "sk.iz.kayittaYok" = "NOT IN THE REGISTER";
 "sk.iz.durum.dogrulandi" = "VERIFIED";
 "sk.iz.durum.kural" = "GAME RULE";
@@ -4004,6 +4005,7 @@
 "sk.iz.a11y.birinci" = "Explains this value";
 "sk.iz.a11y.ikinci" = "Shows where this comes from";
 "sk.iz.a11y.belge" = "Opens the document in the app";
+"sk.iz.a11y.bilgi" = "Opens the explanation page";
 /* B4 · Mode, anahtarın iki yakası, tek seferlik kart */
 "sk.kabuk.baslik" = "MODE";
 "sk.kabuk.aciklama" = "Same account, same progress — a different shell.";

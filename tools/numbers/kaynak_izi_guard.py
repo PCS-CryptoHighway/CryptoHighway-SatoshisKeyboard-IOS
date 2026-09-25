@@ -35,6 +35,21 @@ paralel sunucu dalında `SK_SUNUCU_WORKTREE=<kardeş klasör>`).
                    satırlık gerekçesi var (uyarı/toast metni, ölü yüzey, sahne
                    öncesi ekran …). Gerekçesiz bağsız ya da artık bağlanmış /
                    kayıtta olmayan bir satırın gerekçesi (bayat) KIRMIZI.
+  Y8 SÖZ TUTULUR   (DERSLER KARAR 16 · SM "yalnız arkasında durulabilecek söz")
+                   1. kademenin "TAP AGAIN: SOURCE TRACE"i YALNIZ kayıt elde
+                   ve kod kayıttayken çizilir; OFFLINE dalı dürüst satırı
+                   (`sk.iz.offlineIpucu`, EN+TR) basar; ikinci dokunuş kaydı
+                   yeniden ister (`yukle()`), yani "bağlantı gelince" sözü
+                   tutulur. Dize iki dilde de "tap/dokun" vaadi taşımaz.
+  Y9 ⓘ YOLU        (DERSLER KARAR 16 · SM "gizli değer bulunabilir olmalı")
+                   2. kademe kodu taşıyan ⓘ sayfalarını dokunulur satır
+                   olarak verir (kök sahnesinde); kök o satıra ⓘ açıcıyı
+                   veriyor; ⓘ sayfası kendi kimliğini koda geçiriyor. Sonra
+                   yol HESAPLANIR: kök sahnesindeki bağlı kodlardan (baglar.tsv,
+                   alt sahne dosyaları hariç) sayfa → kod → sayfa. Ulaşılamayan
+                   her sayfa `tools/kaynak-izi/ulasilmaz.tsv`de gerekçeli;
+                   liste hesapla BİREBİR (eksik ya da bayat satır kırmızı);
+                   ulaşılan sayfa sayısı ≥ TABAN_ULASILAN (yalnız yukarı).
 
 ═══ YEŞİL OLMAYAN HÂLLER ═════════════════════════════════════════════════════
   · Kayıt bulunamadı / okunamadı → 🔴 ÖLÇÜLEMEDİ (asla yeşil değil).
@@ -63,6 +78,12 @@ import izler  # noqa: E402
 # aralık satırında 'All'/'Tümü'yü kesiyordu (karede ölçüldü); tek satır
 # sözleşmesi bağdan önce gelir, iki kullanım gerekçesiyle bağsıza döndü.
 TABAN = 17
+# Y9: kök sahnesinden dokunuşla varılan kodlu ⓘ sayfası (2026-09-25: 27/73).
+# Yalnız YUKARI yazılır.
+TABAN_ULASILAN = 27
+ULASILMAZ = KOK / "tools" / "kaynak-izi" / "ulasilmaz.tsv"
+DIL = {d: KOK / "CryptoHighway" / "Localization" / f"{d}.lproj" / "Localizable.strings"
+       for d in ("en", "tr")}
 IOS = KOK / "CryptoHighway"
 IZ_KLASORU = IOS / "SK" / "KaynakIzi"
 BILGI_SAYFASI = IOS / "SK" / "Bilgi" / "SKBilgiSayfasi.swift"
@@ -209,6 +230,81 @@ def main() -> int:
     for a in sorted(set(gerekce) - bagsiz_anahtar):
         kirmizi.append(f"Y6 bayat gerekçe (bağlandı ya da kayıtta yok): {a[0]} {a[1]}:{a[2]}")
 
+    # ── Y8: söz tutulur — OFFLINE'da "bir daha dokun" vaadi yok ─────────
+    kodv = iz_kaynak.get("SKIzKodu.swift", "")
+    if kodv.count('"sk.iz.ipucu"') != 1 or not re.search(
+            r'if\s+depo\.durum\s*==\s*\.hazir\s*,\s*kayit\s*!=\s*nil\s*\{\s*'
+            r'Text\(AppLocale\.t\("sk\.iz\.ipucu"', kodv):
+        kirmizi.append('Y8 "TAP AGAIN: SOURCE TRACE" kayıt elde değilken de çiziliyor '
+                       "(koşul `depo.durum == .hazir, kayit != nil` değil)")
+    m = re.search(r"case\s+\.offline\s*:(.*?)case\s+\.hazir\s*:", kodv, re.S)
+    if not m or '"sk.iz.offlineIpucu"' not in m.group(1):
+        kirmizi.append("Y8 OFFLINE dalı dürüst satırı (sk.iz.offlineIpucu) basmıyor")
+    m = re.search(r"a\.adim\s*=\s*2(.*?)\}\s*else\s*\{", kodv, re.S)
+    if not m or "SKKaynakIziDeposu.ortak.yukle()" not in m.group(1):
+        kirmizi.append("Y8 ikinci dokunuş kaydı yeniden istemiyor — 'bağlantı gelince' sözü tutulmaz")
+    for d, yol in DIL.items():
+        t = yol.read_text(encoding="utf-8") if yol.is_file() else ""
+        m = re.search(r'^"sk\.iz\.offlineIpucu"\s*=\s*"([^"]*)";', t, re.M)
+        if not m:
+            kirmizi.append(f"Y8 {d}: sk.iz.offlineIpucu dizesi yok")
+        elif not re.search(r"OFFLINE|ÇEVRİMDIŞI", m.group(1)) or re.search(r"TAP|DOKUN", m.group(1)):
+            kirmizi.append(f"Y8 {d}: sk.iz.offlineIpucu OFFLINE demiyor ya da dokunuş vaat ediyor")
+
+    # ── Y9: değerden ⓘ'ye yol — bağlı mı, ve hesapla kaç sayfaya varılır ──
+    yol_bagli = True
+    if not ("SKKaynakIziSayfalari.sayfalar(kod:" in kodv and "bilgiAc(SKBilgiIstegi(" in kodv
+            and re.search(r"acik\.sahne\s*==\s*SKIzBalonu\.kokSahnesi", kodv)):
+        kirmizi.append("Y9 balonun 2. kademesi ⓘ sayfalarını açmıyor "
+                       "(sayfalar(kod:) + bilgiAc + kök sahnesi koşulu)")
+        yol_bagli = False
+    if not re.search(r"SKIzBalonKatmani\(sahne:[^\n]*\)(?:\s*//[^\n]*)*\s*"
+                     r"\.environment\(\\\.skBilgiAc", KOK_KABUK.read_text(encoding="utf-8")
+                     if KOK_KABUK.is_file() else ""):
+        kirmizi.append("Y9 kök balon katmanına ⓘ açıcıyı (skBilgiAc) vermiyor — satır ölü düğme olur")
+        yol_bagli = False
+    if not re.search(r"SKIzAkisi\([^)]*\)\s*(?://[^\n]*\s*)*\.environment\(\\\.skIzSayfasi,\s*kimlik\)",
+                     bilgi):
+        kirmizi.append("Y9 ⓘ sayfası kendi kimliğini SOURCE TRACE kodlarına geçirmiyor (skIzSayfasi)")
+    ters: dict[str, set[str]] = {}
+    for s_, ks in tablo.items():
+        for k in ks:
+            ters.setdefault(k, set()).add(s_)
+    giris = set()
+    for b in baglar:
+        yol = KOK / b["swift"]
+        if yol.is_file() and ".skIzAltSahnesi(" not in yorumsuz(yol.read_text(encoding="utf-8")):
+            giris.add(b["kod"])
+    ulasilan: set[str] = set()
+    if yol_bagli and ibag:
+        bekleyen, gorulen = set(giris), set()
+        while bekleyen:
+            k = bekleyen.pop()
+            gorulen.add(k)
+            for s_ in ters.get(k, ()):
+                if s_ not in ulasilan:
+                    ulasilan.add(s_)
+                    bekleyen |= set(tablo[s_]) - gorulen
+    ulasilmaz = set(tablo) - ulasilan
+    yazili: dict[str, str] = {}
+    if not ULASILMAZ.is_file():
+        kirmizi.append(f"Y9 defter yok: {ULASILMAZ.relative_to(KOK)}")
+    else:
+        for i, ham in enumerate(ULASILMAZ.read_text(encoding="utf-8").splitlines(), 1):
+            if not ham.strip() or ham.lstrip().startswith("#"):
+                continue
+            p_ = ham.split("\t")
+            if len(p_) < 2 or not p_[1].strip():
+                kirmizi.append(f"Y9 ulasilmaz.tsv:{i} biçim bozuk (gerekçe boş olamaz)")
+                continue
+            yazili[p_[0].strip()] = p_[1].strip()
+    for s_ in sorted(ulasilmaz - set(yazili)):
+        kirmizi.append(f"Y9 dokunuşla varılamayan ⓘ sayfası gerekçesiz: {s_}")
+    for s_ in sorted(set(yazili) - ulasilmaz):
+        kirmizi.append(f"Y9 bayat gerekçe (sayfaya artık varılıyor ya da tabloda yok): {s_}")
+    if len(ulasilan) < TABAN_ULASILAN:
+        kirmizi.append(f"Y9 CIRCIR: dokunuşla varılan ⓘ sayfası {len(ulasilan)} < taban {TABAN_ULASILAN}")
+
     if kirmizi:
         print(f"🔴 KAYNAK İZİ KIRIK: {len(kirmizi)} ihlal")
         for s in kirmizi[:40]:
@@ -227,7 +323,8 @@ def main() -> int:
         print(f"   ⓘ TABAN SIKILABİLİR: {len(bagsiz)} < {TABAN} (tools/numbers/kaynak_izi_guard.py TABAN)")
     print(f"✅ KAYNAK İZİ: {len(kodlar)} kayıt · Swift {swift_kod_sayisi} kod/{len(bagli_swift)} bağ · "
           f"ⓘ {len(tablo)} sayfa/{ibaglar} bağ · bağsız {len(bagsiz)} ≤ taban {TABAN} "
-          f"(görünen {len(gorunen)}) · çözülmeyen ⓘ {len(cozulmeyen)}")
+          f"(görünen {len(gorunen)}) · çözülmeyen ⓘ {len(cozulmeyen)} · "
+          f"dokunuşla varılan ⓘ {len(ulasilan)}/{len(tablo)} (taban {TABAN_ULASILAN})")
     return 0
 
 

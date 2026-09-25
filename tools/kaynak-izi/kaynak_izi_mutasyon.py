@@ -38,7 +38,9 @@ import izler  # noqa: E402
 
 NOBET = Path("tools/numbers/kaynak_izi_guard.py")
 KOPYA = [NOBET, Path("tools/kaynak-izi/izler.py"), Path("tools/kaynak-izi/baglar.tsv"),
-         Path("tools/kaynak-izi/bagsiz.tsv"),
+         Path("tools/kaynak-izi/bagsiz.tsv"), Path("tools/kaynak-izi/ulasilmaz.tsv"),
+         Path("CryptoHighway/Localization/en.lproj/Localizable.strings"),
+         Path("CryptoHighway/Localization/tr.lproj/Localizable.strings"),
          Path("tools/ortak/kaynak.py"), Path("tools/ortak/sunucu_koprusu.sh")]
 TIME = "CryptoHighway/NewComponents/Crypto/TimeSelect.swift"
 COIN = "CryptoHighway/NewComponents/Crypto/CoinValue.swift"
@@ -47,6 +49,10 @@ KOKK = "CryptoHighway/SK/Kabuk/SKKokKabuk.swift"
 TABLO = "CryptoHighway/SK/KaynakIzi/SKKaynakIziSayfalari.swift"
 DEPO = "CryptoHighway/SK/KaynakIzi/SKKaynakIziDeposu.swift"
 KODV = "CryptoHighway/SK/KaynakIzi/SKIzKodu.swift"
+POZ = "CryptoHighway/Components/CryptoMarket/Positions/PositionsCard.swift"
+ULAS = "tools/kaynak-izi/ulasilmaz.tsv"
+TRS = "CryptoHighway/Localization/tr.lproj/Localizable.strings"
+ENS = "CryptoHighway/Localization/en.lproj/Localizable.strings"
 KAYIT = Path("Server") / izler.KAYIT_REL
 
 
@@ -106,7 +112,7 @@ def mutasyonlar(td: Path, ios: Path):
     def m_defterde_yok(): degistir(ios / TIME, 'SKIzKodu("MAG4JXT2")',
                                    'SKIzKodu("MAG4JXT2")\n            SKIzKodu("UCT88WB1")')
     def m_ibolum(): degistir(ios / BILGI, "SKIzAkisi(", "EmptyView(); _ = (")
-    def m_kok(): degistir(ios / KOKK, 'SKIzBalonKatmani(sahne: "kok")', "EmptyView()")
+    def m_kok(): degistir(ios / KOKK, "SKIzBalonKatmani(sahne: SKIzBalonu.kokSahnesi)", "EmptyView()")
     def m_kayittan_sil():
         p = td / KAYIT
         d = json.loads(p.read_text(encoding="utf-8"))
@@ -138,6 +144,42 @@ def mutasyonlar(td: Path, ios: Path):
                                   "    let saat_utc: String\n    let sonuc: String\n}")
     def m_ham_basim(): degistir(ios / KODV, "\\(o.sonuc.yerel)\")", "\\(o.sonuc)\")")
     def m_yerel_sabit(): degistir(ios / DEPO, "AppLocale.code.lowercased().hasPrefix(\"tr\") ? tr : en", "tr")
+    # ── Y8 · söz tutulur ──
+    def m_ipucu_kosulsuz(): degistir(ios / KODV, "if depo.durum == .hazir, kayit != nil {", "if true {")
+    def m_offline_eski(): degistir(ios / KODV, 'AppLocale.t("sk.iz.offlineIpucu",', 'AppLocale.t("sk.iz.offline",')
+    def m_yeniden_istemez(): degistir(ios / KODV, "hiçbir şey yapmaz.\n                SKKaynakIziDeposu.ortak.yukle()",
+                                      "hiçbir şey yapmaz.")
+    def m_tr_vaat(): degistir(ios / TRS, '"sk.iz.offlineIpucu" = "', '"sk.iz.offlineIpucu" = "BİR DAHA DOKUN · ')
+    def m_en_yok():
+        p = ios / ENS
+        p.write_text("".join(s for s in p.read_text(encoding="utf-8").splitlines(keepends=True)
+                             if not s.startswith('"sk.iz.offlineIpucu"')), encoding="utf-8")
+    # ── Y9 · değerden ⓘ'ye yol ──
+    def m_balon_acmaz(): degistir(ios / KODV, "bilgiAc(SKBilgiIstegi(kimlik: kimlik, canli: []))", "_ = kimlik")
+    def m_kok_acici(): degistir(ios / KOKK, "                .environment(\\.skBilgiAc, { bilgiIstegi = $0 })\n        }",
+                                "        }")
+    def m_sayfa_kimligi(): degistir(ios / BILGI, ".environment(\\.skIzSayfasi, kimlik)", "")
+    def m_alt_sahnede_de(): degistir(ios / KODV, "guard acik.sahne == SKIzBalonu.kokSahnesi else", "guard true else")
+    def m_ulas_bayat():
+        p = ios / ULAS
+        p.write_text(p.read_text(encoding="utf-8") + "terminal.side\tvarılan sayfaya yazılmış gerekçe\n",
+                     encoding="utf-8")
+    def m_ulas_sil():
+        p = ios / ULAS
+        p.write_text("".join(s for s in p.read_text(encoding="utf-8").splitlines(keepends=True)
+                             if not s.startswith("wallet.value\t")), encoding="utf-8")
+    def m_giris_alt_sahne():
+        # Pozisyon kartı bir alt sahneye taşınmış gibi: kodları kökten sayılmaz.
+        p = ios / POZ
+        p.write_text(p.read_text(encoding="utf-8")
+                     + "\nprivate let _mutasyon = EmptyView().skIzAltSahnesi(\"poz\")\n", encoding="utf-8")
+    def m_taban_ulas():
+        m_giris_alt_sahne()
+        _, c = kos(ios)
+        kayip = [s.split("gerekçesiz: ", 1)[1].strip() for s in c.splitlines()
+                 if "Y9 dokunuşla varılamayan" in s]
+        p = ios / ULAS
+        p.write_text(p.read_text(encoding="utf-8") + "".join(f"{k}\tx\n" for k in kayip), encoding="utf-8")
     def m_hic(): pass
     return [
         ("M1 Swift'te kayıtta olmayan kod", "kayıtta YOK", m_yok_kod, None),
@@ -162,6 +204,19 @@ def mutasyonlar(td: Path, ios: Path):
         ("M19 ölçüm metni tek dilli (String)", "Y7", m_tek_dil, None),
         ("M20 ölçüm ham basılıyor (.sonuc)", "ham basılıyor", m_ham_basim, None),
         ("M21 dil seçimi AppLocale'den kopuk", "AppLocale'den seçmiyor", m_yerel_sabit, None),
+        ("M22 TAP AGAIN koşulsuz (OFFLINE'da da)", "Y8 \"TAP AGAIN", m_ipucu_kosulsuz, None),
+        ("M23 OFFLINE dalı eski tek sözcük", "Y8 OFFLINE dalı", m_offline_eski, None),
+        ("M24 ikinci dokunuş kaydı istemiyor", "yeniden istemiyor", m_yeniden_istemez, None),
+        ("M25 TR OFFLINE satırı dokunuş vaat ediyor", "Y8 tr:", m_tr_vaat, None),
+        ("M26 EN OFFLINE satırı yok", "Y8 en:", m_en_yok, None),
+        ("M27 balon ⓘ sayfasını açmıyor", "Y9 balonun", m_balon_acmaz, None),
+        ("M28 kök açıcıyı balona vermiyor", "Y9 kök balon", m_kok_acici, None),
+        ("M29 ⓘ sayfası kimliğini geçirmiyor", "Y9 ⓘ sayfası kendi", m_sayfa_kimligi, None),
+        ("M30 alt sahnede de satır (sheet arkası)", "Y9 balonun", m_alt_sahnede_de, None),
+        ("M31 varılan sayfaya bayat gerekçe", "Y9 bayat gerekçe", m_ulas_bayat, None),
+        ("M32 ulaşılmaz sayfanın gerekçesi silindi", "Y9 dokunuşla varılamayan", m_ulas_sil, None),
+        ("M33 giriş kodları alt sahneye kaydı", "Y9 dokunuşla varılamayan", m_giris_alt_sahne, None),
+        ("M34 kayıp sayfalar deftere yazıldı (cırcır)", "Y9 CIRCIR", m_taban_ulas, None),
     ]
 
 
