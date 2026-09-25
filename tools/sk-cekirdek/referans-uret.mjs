@@ -741,6 +741,23 @@ async function malzeme() {
   };
 }
 
+// Besleme tazeliği (denetim D, 2026-09-25): `STALE_MS` + `staleTimer`
+// aralığı prototipten; karar kuralının METNİ çıpadır — kural değişirse
+// (ör. `>` yerine `>=`) üretici durur, tablo sessizce kaymaz.
+function besleme() {
+  const ham = readFileSync(join(KOK, 'src/sim/prices.ts'), 'utf8');
+  const sayi = (s) => Number(s.replace(/_/g, ''));
+  const stale = ham.match(/const STALE_MS = ([\d_]+)/);
+  if (!stale) throw new Error('ÇIPA KAYDI: prices.ts STALE_MS yok');
+  const aralik = ham.match(/this\.staleTimer = setInterval\(\(\) => \{[\s\S]*?\}, ([\d_]+)\)/);
+  if (!aralik) throw new Error('ÇIPA KAYDI: prices.ts staleTimer aralığı yok');
+  if (!ham.includes("this.status === 'live' && Date.now() - this.lastMessage > STALE_MS"))
+    throw new Error('ÇIPA KAYDI: prices.ts bayatlık kuralının metni değişti');
+  const STALE_MS = sayi(stale[1]);
+  const yaslar = [0, 2_000, 14_999, 15_000, 15_001, 17_000, 60_000];
+  return { STALE_MS, CHECK_MS: sayi(aralik[1]), yaslar, bayat: yaslar.map((y) => y > STALE_MS) };
+}
+
 async function main() {
   const bolum = process.argv.includes('--bolum') ? process.argv[process.argv.indexOf('--bolum') + 1] : null;
   const tam = process.argv.includes('--tam-ses');
@@ -760,6 +777,7 @@ async function main() {
     parcacik: parcaciklar(),
     ses: sesOzeti(await sesler()),
     malzeme: await malzeme(),
+    besleme: besleme(),
   };
   const secili = bolum ? { kaynak: rapor.kaynak, [bolum]: rapor[bolum] } : rapor;
   process.stdout.write(JSON.stringify(secili, null, 1));

@@ -119,13 +119,48 @@ enum SKBeslemeDurumu: Equatable {
     case cevrimdisi
     case baglaniyor
 
-    static func hesapla(adresVar: Bool, soket: RealTimeService.State, btcGeldi: Bool) -> SKBeslemeDurumu {
+    /// `sonMesajYasiMs`: son BTC mesajından bu yana geçen süre (`nil` = bu
+    /// oturumda akıştan hiç mesaj gelmedi). Bayat akış OFFLINE'dır
+    /// (`SKBeslemeTazeligi`, prototip `STALE_MS`); SIM yok.
+    static func hesapla(adresVar: Bool, soket: RealTimeService.State, btcGeldi: Bool,
+                        sonMesajYasiMs: Int?) -> SKBeslemeDurumu {
         guard adresVar else { return .cevrimdisi }
         switch soket {
-        case .connected: return btcGeldi ? .canli : .baglaniyor
+        case .connected:
+            guard btcGeldi, let yas = sonMesajYasiMs else { return .baglaniyor }
+            return SKBeslemeTazeligi.bayat(yasMs: yas) ? .cevrimdisi : .canli
         case .connecting: return .baglaniyor
         case .disconnected, .closing, .failed: return .cevrimdisi
         }
+    }
+}
+
+/// Akıştan gelen son BTC mesajının anı — uyanışın TÜM yaprakları aynı saati
+/// okur (şerit ile fiyat satırı aynı anda LIVE/OFFLINE olur). Mesaj başına
+/// yayın ÜRETMEZ: okuma 2 sn'lik denetimde yapılır (prototip `staleTimer`).
+/// `PriceStore`a dokunmaz (Classic'in ortak deposu).
+@MainActor
+private final class SKBeslemeSaati {
+    static let ortak = SKBeslemeSaati()
+    private(set) var sonBtcMesaji: CFTimeInterval?
+    private var abonelik: AnyCancellable?
+
+    private init() {
+        abonelik = RealTimeCenter.shared.service.marketPriceUpdates
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] fiyatlar in
+                let btcVar = fiyatlar.contains { sembol, fiyat in
+                    fiyat > 0 && sembol.uppercased()
+                        .replacingOccurrences(of: "USDT", with: "")
+                        .replacingOccurrences(of: "USD", with: "") == "BTC"
+                }
+                guard btcVar else { return }
+                MainActor.assumeIsolated { self?.sonBtcMesaji = CACurrentMediaTime() }
+            }
+    }
+
+    func yasMs(simdi: CFTimeInterval) -> Int? {
+        sonBtcMesaji.map { Int(((simdi - $0) * 1000).rounded()) }
     }
 }
 
@@ -136,10 +171,13 @@ private struct SKBeslemeOkuyucu<Icerik: View>: View {
     let icerik: (SKBeslemeDurumu, TickerData?) -> Icerik
 
     var body: some View {
-        let btc = fiyatlar.tickers["BTC"] ?? fiyatlar.tickers["BTCUSDT"]
-        let durum = SKBeslemeDurumu.hesapla(adresVar: APIConfig.adres != nil,
-                                            soket: soket, btcGeldi: btc != nil)
-        icerik(durum, btc)
+        TimelineView(.periodic(from: .now, by: Double(SKBeslemeTazeligi.denetimMs) / 1000)) { _ in
+            let btc = fiyatlar.tickers["BTC"] ?? fiyatlar.tickers["BTCUSDT"]
+            let durum = SKBeslemeDurumu.hesapla(
+                adresVar: APIConfig.adres != nil, soket: soket, btcGeldi: btc != nil,
+                sonMesajYasiMs: SKBeslemeSaati.ortak.yasMs(simdi: CACurrentMediaTime()))
+            icerik(durum, btc)
+        }
             .onReceive(RealTimeCenter.shared.service.statePublisher
                 .removeDuplicates()
                 .receive(on: DispatchQueue.main)) { soket = $0 }

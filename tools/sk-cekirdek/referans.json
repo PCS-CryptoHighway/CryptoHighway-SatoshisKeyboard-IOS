@@ -5465,5 +5465,27 @@
    "flashLayerMs": 900,
    "pressPx": 3
   }
+ },
+ "besleme": {
+  "STALE_MS": 15000,
+  "CHECK_MS": 2000,
+  "yaslar": [
+   0,
+   2000,
+   14999,
+   15000,
+   15001,
+   17000,
+   60000
+  ],
+  "bayat": [
+   false,
+   false,
+   false,
+   false,
+   true,
+   true,
+   true
+  ]
  }
 }

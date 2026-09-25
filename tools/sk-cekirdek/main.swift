@@ -533,4 +533,13 @@ cikti["malzeme"] = [
                 "pressPx": SKKlavyeMalzemesi.basisCokmesi],
 ] as [String: Any]
 
+// Besleme tazeliği (denetim D, 2026-09-25) — prototip `sim/prices.ts`.
+let beslemeYaslari = [0, 2_000, 14_999, 15_000, 15_001, 17_000, 60_000]
+cikti["besleme"] = [
+    "STALE_MS": SKBeslemeTazeligi.bayatlikMs,
+    "CHECK_MS": SKBeslemeTazeligi.denetimMs,
+    "yaslar": beslemeYaslari,
+    "bayat": beslemeYaslari.map { SKBeslemeTazeligi.bayat(yasMs: $0) },
+] as [String: Any]
+
 print(j(cikti))

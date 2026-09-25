@@ -569,6 +569,28 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
 
+### E3 · DENETİM D — LIVE BAYATLIK ZAMANLAYICISI (2026-09-25)
+
+- **Önce:** soket açık kalıp mesaj kesilirse uyanış son fiyatı LIVE
+  rozetiyle sonsuza dek gösteriyordu (`btcGeldi` = "bir kez geldi").
+- **Kural (prototip `src/sim/prices.ts`):** son mesajdan `STALE_MS` 15 sn
+  GEÇMİŞSE bayat, denetim 2 sn'de bir, sınır dahil taze (`>`). Prototip
+  bayatı SIM'e düşürür; bizde SIM yok ⇒ **OFFLINE**, mesaj gelince LIVE döner.
+- **Kod:** saf kural `SK/Cekirdek/SKBeslemeTazeligi.swift` · uyanışın tek
+  "son BTC mesajı" saati `SKBeslemeSaati` (`marketPriceUpdates`i dinler,
+  yayın üretmez) · `SKBeslemeOkuyucu` 2 sn'lik `TimelineView(.periodic)`
+  ile yeniden okur · bu oturumda hiç mesaj yoksa CONNECTING. `PriceStore`a
+  dokunulmadı ⇒ Classic 0.
+- **Nöbet:** `sk_cekirdek` yeni `besleme` bölümü — prototipten sabitler +
+  sınır tablosu (0 · 2000 · 14999 · 15000 · 15001 · 17000 · 60000 ms);
+  kural METNİ çıpa. Mutasyon `>` → `>=`: 🔴 `besleme.bayat[3]`. Alan
+  tabanı 4320 → 4336.
+- **Kare:** `karne/m1c/e-besleme-awake-offline.png` (awake, OFFLINE); M0 eşi
+  `m0-awake.png`. ⚠ LIVE → OFFLINE geçişi simülatörde **ölçülemedi**: probe
+  oturumsuz, soket bağlanmıyor (C1'deki sebep).
+- **KABUL:** `✅ 348 NÖBET, KIRMIZI YOK` · Debug + Release `** BUILD
+  SUCCEEDED **` (Debug'da yeni uyarı 0) · Classic 0.
+
 ### DEVİR — E1–E2 sonrası (2026-09-25, `sk-m1c` @ `1f7383c7`, bağlam sınırında durdu)
 
 Bu oturum: **E1** ölü dokunma alanı (`c21db22f`, 8 düğme + nöbet, 348) ·
@@ -589,7 +611,7 @@ Bu oturum: **E1** ölü dokunma alanı (`c21db22f`, 8 düğme + nöbet, 348) ·
   `cikar.mjs` yeniden çıkarımının bunu ezip ezmediğine bak, `ayna.py` ile
   iOS'a eşitle, `sk_tr_parite` yeşil. Kural kaynağı: §0.3 "Her şey gerçek" +
   canlı dil (Reader'a sorulmaz, KARAR 13).
-- **LIVE bayatlık zamanlayıcısı** (fiyat akışı durunca LIVE → bayat/OFFLINE).
+- ✅ **LIVE bayatlık zamanlayıcısı** → E3 (üstte).
 - **İstem rolü** ("TAP THE KEYBOARD", M0 ölçüsü; simülatör + `m0-prompt.png`).
 Uyanış bayrağı KAPALI · Classic kârı #10B981 · rebase YOK.
 
