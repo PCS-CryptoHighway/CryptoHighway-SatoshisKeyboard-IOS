@@ -614,6 +614,7 @@ struct Inventory: View {
                             .foregroundStyle(set.accent.opacity(0.5))
                     }
                     .padding(.top, normalizeHeight(2))
+                    .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
                 }
                 .buttonStyle(LFAPressStyle())
             }

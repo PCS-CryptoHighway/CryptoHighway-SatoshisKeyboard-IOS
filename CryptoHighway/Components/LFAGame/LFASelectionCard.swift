@@ -51,6 +51,7 @@ struct LFASelectionCard<T: Hashable>: View {
                             ? Color.colorPrimary1.opacity(0.15)
                             : Color.clear
                         )
+                        .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
                     }
                     .buttonStyle(ScaleButtonStyle())   // 12.1 · merdiven
                     

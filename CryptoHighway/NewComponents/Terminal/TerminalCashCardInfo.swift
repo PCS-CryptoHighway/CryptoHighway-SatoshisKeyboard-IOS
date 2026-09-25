@@ -113,6 +113,7 @@ struct TerminalCashCardInfo: View {
 
             Spacer()
         }
+        .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
         }
         .buttonStyle(.plain)
     }

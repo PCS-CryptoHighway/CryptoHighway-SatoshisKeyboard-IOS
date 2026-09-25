@@ -224,6 +224,7 @@ struct AccountInfo: View {
                                 .foregroundStyle(.colorTextDark.opacity(0.3))
                         }
                         .padding(.vertical, normalizeHeight(8))
+                        .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
                     }
                     .buttonStyle(LFAPressStyle())
                 }

@@ -697,6 +697,7 @@ struct Wallet: View {
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(Color.brandCyan)
                 }
+                .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
             }
             // 🔴 BASIŞ EKSİKTİ (2026-09-15 · hüküm 21.234) — açaç satırı
             //    dokunulabilir ama basıldığını söylemiyordu.

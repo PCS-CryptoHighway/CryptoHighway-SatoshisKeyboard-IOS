@@ -474,6 +474,7 @@ struct CharacterHeroCard: View {
                     .tracking(1.5)
                     .opacity(loadoutIn ? 1 : 0)
             }
+            .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
         }
         .buttonStyle(ScaleButtonStyle())
         .padding(.top, normalizeHeight(2))

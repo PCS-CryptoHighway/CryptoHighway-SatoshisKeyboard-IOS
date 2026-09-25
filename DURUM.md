@@ -562,6 +562,42 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
 
+### E1 · ÖLÜ DOKUNMA ALANI — KESİN LİSTE + TEK SEFERDE DÜZELTME (2026-09-25)
+
+- **Karar dayanağı:** orkestra 2026-09-25 (DERSLER KARAR 13 + rol kuralı):
+  Classic dahil, görünüm 0. ⚠ Reader'ın "Classic'te değişiklik 0" ölçütüne
+  tek istisna budur — raporda açıkça yazıldı.
+- **Kesin tarayıcı = nöbet** `tools/numbers/olu_dokunma_alani_guard.py`:
+  K1 `Button`/`NavigationLink` ETİKETİ içinde `Spacer(` · K2 `.onTapGesture`
+  alıcısında `Spacer(`; `contentShape` yok VE dış ifadede DOLGULU arka plan
+  (`.background` dolgusu ya da `.cardStyle`) yok ⇒ ölü. Düğmenin DIŞINDAKİ
+  arka plan sayılmaz. Dolgu kararı dolgudan okunur (çizgi rengindeki
+  `.clear` dolguyu bozmaz; `seçili ? renk : .clear` bozar).
+- **Ölçüm:** Spacer taşıyan 79 aday · kaba liste 53 · 31'i dolgulu (ölü
+  değil) · **8 ölü düğme düzeltildi** (etiketin dış kabına
+  `.contentShape(Rectangle())`): Settings `SettingsSectionRow` (**11
+  çağrı**: Classic 9 + SK Görünüm 2) + Contact Us · AccountInfo ad rengi ·
+  Inventory köken satırı · Wallet "Your Items" · CharacterHeroCard loadout ·
+  TerminalCashCardInfo kilit satırı · LFASelectionCard (seçili değilken
+  `.clear`). 2 tam ekran klavye-kapatma jesti (CreateAccount ·
+  ResetPassword) İZİNLİ: çocukta tam ekran `Color.colorTabBar` dokunulur.
+- **Nöbet:** mutasyon (Settings düzeltmesi geri alındı) → 🔴 1 yer, rc=1;
+  vakum alt sınırı 30 aday (boş ağaçta ÖLÇÜLEMEDİ) → `nobet_vakum_kapisi`
+  kör 6 = taban 6. Taban 347 → **348**.
+- **ÖLÇÜLMEYEN:** etiketi ayrı View yapısı olan düğme (`label: { Satir() }`)
+  ve `.frame(maxWidth: .infinity)` ile genişleyen saydam etiket — bu
+  nöbetin kalıbı değil, bakılmadı.
+- **Kanıt:** simülatör (Classic, `-sk_kok_probe ayarlar`) "Bildirimler"
+  satırının BOŞ ortasına (210,385 pt) dokunuş → Bildirimler açıldı
+  (`karne/m1c/e-olu-alan-orta-dokunus-bildirimler.png`; önce yalnız yazı
+  açıyordu, 0'daki bulgu). Görünüm 0: Classic Ayarlar kartları
+  `0-ayarlar-classic-sonra.png` ile piksel farkı **0/0/0** (GENEL · GERİ
+  BİLDİRİM · GÖRSELLER; `e-olu-alan-classic-ayarlar.png`). M0 eşi: M0'da
+  Ayarlar yok ⇒ eş kare yok. Diğer 7 yerin dokunuşu tek tek ölçülmedi
+  (aynı düzeltme, nöbet yapısal).
+- **KABUL:** `✅ 348 NÖBET, KIRMIZI YOK` · Debug `** BUILD SUCCEEDED **` ·
+  Release `** BUILD SUCCEEDED **` · Classic: yalnız 8 düğmenin dokunma şekli (görünüm 0).
+
 ### DEVİR — D1–D3 sonrası (2026-09-25, `sk-m1c`, bağlam %25'te durdu)
 
 Bu oturum: **0** Ayarlar › Görünüm komşu biçiminde (`97dad075`) · **D1** üç
@@ -572,7 +608,7 @@ KEYBOARD" M0 ölçüsü) · LIVE bayatlık zamanlayıcısı · uyanış ⓘ
 hatası (TRANSFORM_MS yeri, iki geri dönüş) · A4 KISMİ + kanon genişlemesi
 açık istisnalar tablosuna (#10) · 5 Ekim notu (üç nöbet: `sk_anatomi` A4,
 `kare_uyumu`, `nobet_vakum_kapisi` GECICI_YUKSELIS). Sonra **C4**.
-**SIRA (orkestra 2026-09-25, bu devri günceller):** 1) ölü dokunma alanı
+**SIRA (orkestra 2026-09-25, bu devri günceller):** 1) ✅ ölü dokunma alanı (E1, üstte)
 (kesin liste + tek seferde düzeltme + nöbet) → 2) denetim D kalanı → 3) C4 →
 4) uyarı ekranı.
 **ÖLÜ ALAN KARARI (orkestra 2026-09-25; dayanak: DERSLER KARAR 13 + rol

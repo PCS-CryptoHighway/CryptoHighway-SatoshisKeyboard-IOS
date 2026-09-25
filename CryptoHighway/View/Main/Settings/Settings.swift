@@ -325,6 +325,7 @@ extension Settings {
                                     .foregroundStyle(.colorTextDark.opacity(0.6))
                             }
                         }
+                        .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
                     }
                     // Plan §54 — Settings inline Contact Us button tactile.
                     .buttonStyle(LFAPressStyle())
@@ -415,6 +416,7 @@ extension Settings {
                         .foregroundStyle(.colorTextDark.opacity(0.6))
 
                 }
+                .contentShape(Rectangle())   // ölü alan: satırın tamamı dokunulur
             }
             // Plan §54 — Settings row tactile feedback (component-level).
             // Tüm Account / Notifications / Legal rows tek edit ile upgrade.
