@@ -77,9 +77,13 @@ struct SKIzBelge: Decodable, Equatable {
     let erisim_tarihi: String?
 }
 
+/// Kayıtlı ölçüm. `sonuc` İKİ DİLLİDİR (API.md 2026-09-25 değişikliği):
+/// tek dilli bir ölçüm metni İngilizce arayüzde Türkçe görünüyordu (ölçüldü,
+/// `karne/kaynak-izi/iz-2-FKEZ4MKK.png`). `kaynak_izi_guard` Y7 bu alanın
+/// `String` olmasını KIRMIZI sayar.
 struct SKIzOlcum: Decodable, Equatable {
     let saat_utc: String
-    let sonuc: String
+    let sonuc: SKIzIkiDil
 }
 
 struct SKIzGercekKarsilik: Decodable, Equatable {

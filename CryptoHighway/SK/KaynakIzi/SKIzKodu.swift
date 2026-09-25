@@ -192,7 +192,8 @@ struct SKIzKodu: View {
     ///   `SKIzBalonu.dokun`u AYNI kodla, aynı yer kimliği ve ölçülmüş
     ///   çerçeveyle 1 ya da 2 kez çağırır — oyuncunun dokunuşunun koştuğu
     ///   durum makinesinin ta kendisi. Kaydı da o çağrı yükler.
-    /// ⚠ Süreç başına BİR KEZ, ekrandaki ilk eşleşen kodda. Bilinmeyen kod ya
+    /// ⚠ Süreç başına BİR KEZ, ekranda GÖRÜNEN ilk eşleşen kodda (aynı kod
+    ///   Pro'da iki yerde durur: fiyat kartı ve sayfa sonundaki dip not). Bilinmeyen kod ya
     ///   da adım sessizce yutulur; uydurma balon doğmaz.
     /// ⚠ Gecikme: kod ekrana gelip çerçevesi ölçülsün diye (1,5 sn, `-sk_yol`
     ///   emsalinin ölçülmüş bekleyişi). RELEASE'te bu kod DERLENMEZ.
@@ -206,9 +207,14 @@ struct SKIzKodu: View {
         let parca = a[ix + 1].split(separator: ":").map(String.init)
         guard parca.count == 2, parca[0] == kod,
               let adim = Int(parca[1]), (1...2).contains(adim) else { return }
-        kareArgumaniKullanildi = true
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
+            // Ekranın DIŞINDA doğan (tembel olmayan yığında aşağıda kalan)
+            // aynı kod argümanı yutmasın: yalnız görünür çerçeve alır.
+            guard !kareArgumaniKullanildi,
+                  UIScreen.main.bounds.contains(CGPoint(x: kutu.rect.midX, y: kutu.rect.midY))
+            else { return }
+            kareArgumaniKullanildi = true
             for _ in 0..<adim {
                 SKIzBalonu.ortak.dokun(kod: kod, yer: yer, sahne: sahne, cerceve: kutu.rect)
             }
@@ -416,7 +422,7 @@ private struct SKIzBalonKarti: View {
 
         if let o = k.olcum {
             satir(AppLocale.t("sk.iz.etiket.olcum", value: "MEASURED")) {
-                deger("\(o.saat_utc) UTC · \(o.sonuc)")
+                deger("\(o.saat_utc) UTC · \(o.sonuc.yerel)")
             }
         }
 
@@ -453,7 +459,7 @@ private struct SKIzBalonKarti: View {
                 deger(AppLocale.t("sk.iz.offline", value: "OFFLINE"), renk: .rdlAmber)
                 if let o = k.olcum {
                     deger(String(format: AppLocale.t("sk.iz.sonOlcum", value: "last measured %@ UTC"),
-                                 o.saat_utc) + " · \(o.sonuc)", renk: .rdlSoluk)
+                                 o.saat_utc) + " · \(o.sonuc.yerel)", renk: .rdlSoluk)
                 }
             }
         }

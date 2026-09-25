@@ -28,13 +28,10 @@ struct TimeSelect: View {
         HStack {
             TimeButtons(intervals: $selectedIntervals, selectedTime: $selectedTime)
             Spacer()
-            // KAYNAK İZİ — beş aralık ve "1s"in gerçek dilimi (30 sn) · sunucunun
-            // tick aralıkları · uzun aralıklarda 365 günlük CoinGecko sınırı.
-            // Üçü aralık satırının sağında; düğmeler ~121 pt, kodlar ~196 pt,
-            // kartın içi ~345 pt (karede ölçüldü).
+            // KAYNAK İZİ — beş aralık ve "1s"in gerçek dilimi (30 sn).
+            // ⚠ Satır TEK kod taşır: üç kodla "All" → "Al", TR "Tümü" → "Tü"
+            //   kesildi (karede ölçüldü, 2026-09-25) — tek satır sözleşmesi.
             SKIzKodu("MAG4JXT2")
-            SKIzKodu("FK24X5TE")
-            SKIzKodu("MADCXY2M")
         }
     }
 }

@@ -27,6 +27,10 @@ paralel sunucu dalında `SK_SUNUCU_WORKTREE=<kardeş klasör>`).
                    olanların sayısı ≤ TABAN. Liste her koşuda basılır.
                    Sayı tabanın altına inerse "TABAN SIKILABİLİR" der; taban
                    yalnız aşağı yazılır.
+  Y7 İKİ DİL       Balonun ölçüm metinleri (`SKIzOlcum.sonuc`,
+                   `SKIzCanliYaniti.sonuc`) `SKIzIkiDil`dir ve ekrana `.yerel`
+                   ile (uygulama dili) basılır; `SK/KaynakIzi/` içinde tek
+                   dilli `sonuc: String` alanı ya da `.sonuc)` ham basımı YOK.
   Y6 GEREKÇE       Her bağsız kullanımın `tools/kaynak-izi/bagsiz.tsv`de tek
                    satırlık gerekçesi var (uyarı/toast metni, ölü yüzey, sahne
                    öncesi ekran …). Gerekçesiz bağsız ya da artık bağlanmış /
@@ -55,7 +59,10 @@ sys.path.insert(0, str(KOK / "tools" / "kaynak-izi"))
 from kaynak import yorumsuz  # noqa: E402
 import izler  # noqa: E402
 
-TABAN = 15
+# TABAN 32 → 15 (14bee2c7) → 17 (DÜZELTME, gerileme değil): 15'in iki bağı
+# aralık satırında 'All'/'Tümü'yü kesiyordu (karede ölçüldü); tek satır
+# sözleşmesi bağdan önce gelir, iki kullanım gerekçesiyle bağsıza döndü.
+TABAN = 17
 IOS = KOK / "CryptoHighway"
 IZ_KLASORU = IOS / "SK" / "KaynakIzi"
 BILGI_SAYFASI = IOS / "SK" / "Bilgi" / "SKBilgiSayfasi.swift"
@@ -174,6 +181,23 @@ def main() -> int:
         elif anahtar in bagli_swift:
             continue
         bagsiz.append(u)
+
+    # ── Y7: ölçüm metni iki dilli, ekrana uygulama diliyle basılır ───────
+    iz_kaynak = {p.name: yorumsuz(p.read_text(encoding="utf-8"))
+                 for p in sorted(IZ_KLASORU.glob("*.swift"))}
+    tumu = "\n".join(iz_kaynak.values())
+    for tip in ("SKIzOlcum", "SKIzCanliYaniti"):
+        m = re.search(r"struct\s+" + tip + r"\b[^{]*\{(.*?)\n\}", tumu, re.S)
+        if not m:
+            kirmizi.append(f"Y7 {tip} bulunamadı")
+        elif not re.search(r"\blet\s+sonuc\s*:\s*SKIzIkiDil\b", m.group(1)):
+            kirmizi.append(f"Y7 {tip}.sonuc iki dilli (SKIzIkiDil) değil — tek dilli ölçüm balona sızar")
+    if re.search(r"\bsonuc\s*:\s*String\b", tumu):
+        kirmizi.append("Y7 SK/KaynakIzi içinde tek dilli `sonuc: String` alanı var")
+    if re.search(r"\.sonuc\)", tumu) or re.search(r"\\\(\s*\w+\.sonuc\s*\)", tumu):
+        kirmizi.append("Y7 ölçüm `.sonuc` ham basılıyor — `.sonuc.yerel` olmalı")
+    if not re.search(r"var\s+yerel\s*:\s*String\s*\{[^}]*AppLocale\.code", tumu, re.S):
+        kirmizi.append("Y7 SKIzIkiDil.yerel dili AppLocale'den seçmiyor")
 
     # ── Y6: her bağsızın gerekçesi var, gerekçeler taze ────────────────
     gerekce, ghata = izler.bagsiz_oku()

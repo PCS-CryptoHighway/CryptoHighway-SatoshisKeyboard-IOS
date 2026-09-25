@@ -25,8 +25,6 @@ FKEZ4MKK	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	3236	Crypto
 FKEZ4MKK	IOS/CryptoHighway/ViewModel/DisclaimerViewModel.swift	261	CryptoHighway/Components/Common/TradingDisclaimerFooter.swift	işlem ekranları dip notunun sağı
 EKZ5NPQ1	IOS/CryptoHighway/NewComponents/Terminal/TerminalCashCardInfo.swift	70	CryptoHighway/NewComponents/Terminal/TerminalCashCardInfo.swift	kilitli Limit/Market satırının sağı
 FK24X5TE	IOS/CryptoHighway/Service/BackendService/MarketService.swift	62	CryptoHighway/NewComponents/Crypto/ProCoinCard.swift	Pro coin kartının sağı (fiyat satırı)
-FK24X5TE	IOS/CryptoHighway/Extensions&Enums/MarketIntervals.swift	47	CryptoHighway/NewComponents/Crypto/TimeSelect.swift	aralık satırı
-MADCXY2M	IOS/CryptoHighway/Extensions&Enums/MarketIntervals.swift	52	CryptoHighway/NewComponents/Crypto/TimeSelect.swift	aralık satırı (ALL = 365 gün)
 FKFSJ7D8	IOS/CryptoHighway/ViewModel/SymbolSearchViewModel.swift	23	CryptoHighway/View/Main/Terminal/CryptoView.swift	coin seçici sayfasının başlığı
 KLMKM9Z6	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	1955	CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	klavyesiz kart: sözleşme cümlesi, kartın yol şeridinin kodu
 KLMKM9Z6	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	1707	CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	klavyesiz kart başlığı, kartın yol şeridinin kodu

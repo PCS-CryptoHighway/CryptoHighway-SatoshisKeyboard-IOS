@@ -16,3 +16,5 @@ KLMKM9Z6	IOS/CryptoHighway/Localization/en.lproj/Kunye.strings	24	Künye bloğu 
 LKJJH18R	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	3283	likidasyon=stop ipucu 152 pt SL sütununda sarılıyor; etiket satırında EKZ5NPQ1 var, ikinci kod sığmıyor
 LKJJH18R	IOS/CryptoHighway/NewComponents/Terminal/LongShortSheet/LongShortSheet.swift	781	kayıt bir YOKLUĞU anlatıyor (Liq. Price satırı kaldırıldı); ekranda değer yok
 UC9FJB6Z	IOS/CryptoHighway/Localization/en.lproj/Localizable.strings	3292	ölü yüzey: Market.swift hasat onayı, rota yok
+FK24X5TE	IOS/CryptoHighway/Extensions&Enums/MarketIntervals.swift	47	aralık satırı tek kod taşır (MAG4JXT2); ikinci kodla 'All/Tümü' kesildi — karede ölçüldü
+MADCXY2M	IOS/CryptoHighway/Extensions&Enums/MarketIntervals.swift	52	aralık satırı tek kod taşır (MAG4JXT2); üçüncü kodla 'All/Tümü' kesildi — karede ölçüldü

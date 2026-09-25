@@ -45,6 +45,8 @@ COIN = "CryptoHighway/NewComponents/Crypto/CoinValue.swift"
 BILGI = "CryptoHighway/SK/Bilgi/SKBilgiSayfasi.swift"
 KOKK = "CryptoHighway/SK/Kabuk/SKKokKabuk.swift"
 TABLO = "CryptoHighway/SK/KaynakIzi/SKKaynakIziSayfalari.swift"
+DEPO = "CryptoHighway/SK/KaynakIzi/SKKaynakIziDeposu.swift"
+KODV = "CryptoHighway/SK/KaynakIzi/SKIzKodu.swift"
 KAYIT = Path("Server") / izler.KAYIT_REL
 
 
@@ -132,6 +134,10 @@ def mutasyonlar(td: Path, ios: Path):
                      + "MAG4JXT2\tIOS/CryptoHighway/NewComponents/Crypto/TimeSelect.swift\t26\tx\n"
                      + "MAG4JXT2\tIOS/CryptoHighway/ViewModel/MarketViewModel.swift\t139\tx\n",
                      encoding="utf-8")
+    def m_tek_dil(): degistir(ios / DEPO, "    let saat_utc: String\n    let sonuc: SKIzIkiDil\n}",
+                                  "    let saat_utc: String\n    let sonuc: String\n}")
+    def m_ham_basim(): degistir(ios / KODV, "\\(o.sonuc.yerel)\")", "\\(o.sonuc)\")")
+    def m_yerel_sabit(): degistir(ios / DEPO, "AppLocale.code.lowercased().hasPrefix(\"tr\") ? tr : en", "tr")
     def m_hic(): pass
     return [
         ("M1 Swift'te kayıtta olmayan kod", "kayıtta YOK", m_yok_kod, None),
@@ -153,6 +159,9 @@ def mutasyonlar(td: Path, ios: Path):
         ("M16 kod biçimi bozuk", "8 karakterlik", m_bicim, None),
         ("M17 bağsızın gerekçesi silindi", "gerekçesiz bağsız", m_gerekce_sil, None),
         ("M18 bağlı satıra bayat gerekçe", "bayat gerekçe", m_gerekce_bayat, None),
+        ("M19 ölçüm metni tek dilli (String)", "Y7", m_tek_dil, None),
+        ("M20 ölçüm ham basılıyor (.sonuc)", "ham basılıyor", m_ham_basim, None),
+        ("M21 dil seçimi AppLocale'den kopuk", "AppLocale'den seçmiyor", m_yerel_sabit, None),
     ]
 
 
