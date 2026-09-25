@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""
+SK CHROME NÖBETİ — Reader'ın Instagram kaydı hükümdür (2026-09-25)
+
+═══ NEDEN DOĞDU ══════════════════════════════════════════════════════════════
+İlk teslim (`39c1b47d`) üst çubuğu soldurup gizliyor, alt çubuğu aşağı kaydırıp
+KAYBEDİYORDU. Reader: *"bir şey yok olmuyor; üstte saatin içinden geçiyor
+içerikler; alt navigatör küçülüyor, kaybolan bir şey yok."* Kayıt kare kare
+ölçüldü (736 kare · 59,98 fps; tablo `IOS/DURUM.md`, eğriler
+`karne/chrome/instagram-olcum/`) ve kural KODA yazıldı. Bu nöbet o kuralın
+sessizce geri kaymasını önler: iOS 26'nın sola küçülen `.onScrollDown`u SK'ye
+dönmesin, kapsül gizlenmesin, iki çubuk ayrı durum okumasın, kök şema
+bildirmeyi bırakmasın, hareket kanondan çıkmasın.
+
+═══ YASALAR ════════════════════════════════════════════════════════════════
+  Y1 · SOLA KÜÇÜLEN KAPSÜL SK'DE YOK — `SK/Kabuk/**`de `.onScrollDown` ve
+       `KuculenSekmeCubugu` geçmez; Classic'te (`MainTabView.swift`) DURUR
+       (Classic'e dokunulmadı).
+  Y2 · İKİ ÇUBUK TEK DURUM — `SKKabuk.swift` ofseti `NavigatorKuculmesi.skKabuk`
+       ve `SKUstKayma.skKabuk`a yazar; `SKAltNavigator` `NavigatorKuculmesi.skKabuk`ı,
+       `SKUstCam` `SKUstKayma.skKabuk`ı gözler. Başka bir `NavigatorKuculmesi()`
+       örneği SK'de doğmaz.
+  Y3 · ALT ÇUBUK KÜÇÜLÜR, GİZLENMEZ — `SKAltNavigator` `.scaleEffect(... kucul,
+       anchor: .center)` taşır; `kucukOran` 0,84 (ölçülen); `kucul` bir
+       `.opacity(`/`.hidden(`/`.toolbar(`/`.offset(`e bağlanmaz. Sistem çubuğu
+       her yığında `.toolbar(.hidden, for: .tabBar)`; kapsül `SKAltKapsul`
+       hem dünya kökünde (`SKKabuk`) hem itilen ekranlarda (`skRotaHedefleri`).
+  Y4 · KÖK ŞEMA BİLDİRİR — `SKKokKabuk` `.preferredColorScheme(...renkSemasi)`;
+       `SKTema.renkSemasi` var.
+  Y5 · ÜST ÇUBUK SOLMAZ, İÇERİKLE KAYAR — `SKUstCam` `visualEffect`le
+       `-min(o, g.size.height)` kayar; gövdesinde `.opacity(` yok.
+  Y6 · HAREKET KANONDAN — `KayanNavigator.swift`te geçişler
+       `RDLMotion.honest(RDLMotion.panel)` (videoya en yakın kanon yay);
+       eşik `esik: CGFloat = 8` (ölçülen ≤ 9 pt); yön değişimi yalnız parmakla
+       (`guard parmakta`); `SKKabuk` `onScrollPhaseChange` ile fazı yazar.
+
+═══ VAKUM ══════════════════════════════════════════════════════════════════
+Dosya yoksa ya da kök gövdesi dilimlenemezse 🔴 (ölçemedim ≠ temiz).
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(KOK / "tools" / "ortak"))
+from kaynak import yorumsuz  # noqa: E402
+
+KABUK = KOK / "CryptoHighway" / "SK" / "Kabuk"
+NAV = KABUK / "SKAltNavigator.swift"
+SKKABUK = KABUK / "SKKabuk.swift"
+KOKF = KABUK / "SKKokKabuk.swift"
+KANAL = KOK / "CryptoHighway" / "Components" / "MainTab" / "KayanNavigator.swift"
+TEMA = KOK / "CryptoHighway" / "Extensions&Enums" / "SKTema.swift"
+CLASSIC = KOK / "CryptoHighway" / "View" / "MainTabView.swift"
+
+
+def govde(metin: str, ad: str) -> str:
+    m = re.search(rf"struct {ad}\b.*?\n\}}\n", metin, flags=re.S)
+    return m.group(0) if m else ""
+
+
+def main() -> int:
+    hata: list[str] = []
+    for f in (NAV, SKKABUK, KOKF, KANAL, TEMA, CLASSIC):
+        if not f.exists():
+            print(f"🔴 VAKUM — kaynak yok: {f.relative_to(KOK)}")
+            return 1
+    nav, kabuk, kok, kanal, tema, classic = (yorumsuz(f.read_text(encoding="utf-8"))
+                                             for f in (NAV, SKKABUK, KOKF, KANAL, TEMA, CLASSIC))
+    sk_hepsi = "\n".join(yorumsuz(f.read_text(encoding="utf-8")) for f in sorted(KABUK.glob("*.swift")))
+
+    # Y1
+    if ".onScrollDown" in sk_hepsi or "KuculenSekmeCubugu" in sk_hepsi:
+        hata.append("Y1 SK kabuğunda sola küçülen sistem kapsülü (`.onScrollDown`/`KuculenSekmeCubugu`) geri geldi")
+    if "KuculenSekmeCubugu()" not in classic:
+        hata.append("Y1 Classic'in `.onScrollDown` kapsülü (`KuculenSekmeCubugu`) gitmiş — Classic'e dokunulmaz")
+
+    # Y2
+    if "NavigatorKuculmesi.skKabuk.kaydirdi(" not in kabuk or "SKUstKayma.skKabuk.yaz(" not in kabuk:
+        hata.append("Y2 `SKKabuk` ofseti iki kanala (`NavigatorKuculmesi.skKabuk` · `SKUstKayma.skKabuk`) yazmıyor")
+    if "@ObservedObject private var kuculme = NavigatorKuculmesi.skKabuk" not in nav:
+        hata.append("Y2 `SKAltNavigator` `NavigatorKuculmesi.skKabuk`ı gözlemiyor")
+    if "@ObservedObject private var kayma = SKUstKayma.skKabuk" not in kabuk:
+        hata.append("Y2 `SKUstCam` `SKUstKayma.skKabuk`ı gözlemiyor")
+    if len(re.findall(r"NavigatorKuculmesi\(\)", sk_hepsi)) != 1:
+        hata.append("Y2 SK'de `NavigatorKuculmesi()` tam bir kez (skKabuk) kurulmalı")
+
+    # Y3
+    nav_govde = govde(nav, "SKAltNavigator")
+    if not nav_govde:
+        print("🔴 ÖLÇEMEDİM — `SKAltNavigator` gövdesi dilimlenemedi")
+        return 1
+    if not re.search(r"\.scaleEffect\(1 - \(1 - Self\.kucukOran\) \* kuculme\.kucul, anchor: \.center\)", nav_govde):
+        hata.append("Y3 kapsül `kucul` ile merkezden ölçeklenmiyor (`scaleEffect(…, anchor: .center)`)")
+    if not re.search(r"static let kucukOran: CGFloat = 0\.84\b", nav_govde):
+        hata.append("Y3 `kucukOran` 0,84 değil (ölçülen: 373 → 313 pt)")
+    for yasak in (".opacity(", ".hidden(", ".toolbar(", ".offset("):
+        for satir in nav_govde.split("\n"):
+            if yasak in satir and "kucul" in satir:
+                hata.append(f"Y3 kapsül `kucul` ile `{yasak}` bağlanmış — küçülür, gizlenmez")
+    if ".toolbar(.hidden, for: .tabBar)" not in kok:
+        hata.append("Y3 sistem sekme çubuğu SK yığınında gizli değil")
+    if kabuk.count(".modifier(SKAltKapsul())") < 2:
+        hata.append("Y3 `SKAltKapsul` hem dünya kökünde hem itilen ekranlarda değil")
+
+    # Y4
+    if ".preferredColorScheme(TemaYonetici.ortak.tema.renkSemasi)" not in kok:
+        hata.append("Y4 SK kökü `preferredColorScheme`i temadan bildirmiyor")
+    if "var renkSemasi: ColorScheme" not in tema:
+        hata.append("Y4 `SKTema.renkSemasi` yok")
+
+    # Y5
+    ust = govde(kabuk, "SKUstCam")
+    if not ust:
+        print("🔴 ÖLÇEMEDİM — `SKUstCam` gövdesi dilimlenemedi")
+        return 1
+    if "v.offset(y: -min(o, g.size.height))" not in ust:
+        hata.append("Y5 üst çubuk içerikle 1:1 kaymıyor")
+    if ".opacity(" in ust:
+        hata.append("Y5 üst çubuk soluyor — Reader: hiçbir şey yok olmaz")
+
+    # Y6
+    if kanal.count("RDLMotion.honest(RDLMotion.panel)") < 3 or "RDLMotion.state" in kanal.split("import SwiftUI")[-1]:
+        hata.append("Y6 kaydırma geçişleri kanon yaydan (`RDLMotion.panel`) değil")
+    if not re.search(r"private let esik: CGFloat = 8\b", kanal):
+        hata.append("Y6 eşik 8 pt değil (ölçülen ≤ 9 pt)")
+    if "guard parmakta else { return }" not in kanal:
+        hata.append("Y6 yön değişimi parmak fazına bağlı değil (bounce çubuğu açar)")
+    if ".onScrollPhaseChange" not in kabuk or "faz(parmakta: yeni == .interacting)" not in kabuk:
+        hata.append("Y6 `SKKabuk` kaydırma fazını kanala yazmıyor")
+
+    if hata:
+        print("🔴 SK CHROME — Reader'ın kaydından sapma:")
+        for h in hata:
+            print(f"   ✕ {h}")
+        return 1
+    dosya_sayisi = len(list(KABUK.glob("*.swift"))) + 3
+    print(f"✅ SK CHROME: 6 yasa · {dosya_sayisi} dosya · sola küçülen kapsül yok · iki çubuk tek durum · "
+          f"kapsül ×0,84 merkezden, gizlenmez · üst çubuk içerikle kayar · kök şema bildirir · "
+          f"hareket `RDLMotion.panel`, eşik 8, faz parmak")
+    return 0
+
+
+sys.exit(main())

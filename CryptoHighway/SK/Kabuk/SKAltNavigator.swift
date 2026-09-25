@@ -7,9 +7,10 @@
 //  KÜÇÜLÜR, kaybolmaz (Reader 2026-09-15 + 2026-09-25, ekran kaydıyla).
 //
 //  ═══ NEDEN SİSTEM ÇUBUĞU DEĞİL (ölçüldü, 2026-09-25) ══════════════════════
-//  Reader'ın Instagram kaydı 0,1 sn adımla okundu: kapsül ekranın %86'sından
-//  %72'sine daralır (oran ≈ 0,85), yüksekliği ve ikonları aynı oranda küçülür,
-//  BEŞ ikon da kalır, yerinden oynamaz; yukarı kaydırınca hemen büyür.
+//  Reader'ın Instagram kaydı kare kare ölçüldü (736 kare, 59,98 fps, iPhone
+//  Air 420×912 pt): kapsül 373 → 313 pt (×0,84), yükseklik 57 → 49, ikon
+//  22 → 18,5 pt — merkezi sabit; BEŞ ikon da kalır; yukarı kaydırmanın ilk
+//  karesinde büyümeye başlar (tepeye varmayı beklemez). Tablo `IOS/DURUM.md`.
 //  iOS 26'nın `tabBarMinimizeBehavior(.onScrollDown)`u bunu YAPMAZ: yalnız
 //  seçili sekmeyi bırakıp SOLA küçülür (Reader 19:0x: "sola değil"). Sistem
 //  çubuğunun boyu UIKit'in elindedir, ölçeklenemez (`KayanNavigator.swift`
@@ -33,8 +34,9 @@
 //
 //  ═══ HAREKET ══════════════════════════════════════════════════════════════
 //  Oran `NavigatorKuculmesi.skKabuk.kucul` (0 tam · 1 küçük); geçiş oradan,
-//  `RDLMotion.state` (140 ms), jest başına en fazla bir. Bu yaprak tek abone.
-//  Ölçek `1 − 0,15·kucul`, çapa alt-orta: kapsül yerinde küçülür.
+//  kanon `RDLMotion.panel` (yay 0,34 — videoya en yakın kanon süre; ölçüm
+//  `KayanNavigator.swift` başlığı), jest başına en fazla bir. Tek abone.
+//  Ölçek `1 − 0,16·kucul`, çapa MERKEZ: kapsül yerinde küçülür.
 //
 
 import SwiftUI
@@ -96,8 +98,10 @@ struct SKAltNavigator: View {
     static let altKenar: CGFloat = 22
     /// Yanlardan uzaklık.
     static let yanKenar: CGFloat = 22
-    /// Küçülmüş hâlin oranı (Instagram ölçümü ≈ 0,85).
-    static let kucukOran: CGFloat = 0.85
+    /// Küçülmüş hâlin oranı — ÖLÇÜLDÜ (Instagram kaydı, 736 kare): genişlik
+    /// 373 → 313 pt (0,839), ikon 22 → 18,5 pt (0,84), ikon aralığı 284 → 238,5
+    /// (0,84); yükseklik 57 → 49 (0,86). Tek oran: 0,84, çapa merkez.
+    static let kucukOran: CGFloat = 0.84
     /// `safeAreaInset(edge: .bottom)` içinde: üstte 8 pt nefes, altta −12 pt
     /// (kapsül güvenli alanın 12 pt içine sarkar ⇒ native'in 22 pt'si:
     /// 34 − 12). Güvenli alanı olmayan cihazda sarkma ekran dışına düşmez:
@@ -115,7 +119,9 @@ struct SKAltNavigator: View {
         .frame(height: normalize(Self.yukseklik))
         .background { cam }
         .padding(.horizontal, normalizeWidth(Self.yanKenar))
-        .scaleEffect(1 - (1 - Self.kucukOran) * kuculme.kucul, anchor: .bottom)
+        // Çapa MERKEZ (ölçüldü: Instagram'da kapsül merkezi sabit — tam 858,5 ↔
+        // küçük 858,75 pt; üst kenar 4 pt iner, alt kenar 4 pt çıkar).
+        .scaleEffect(1 - (1 - Self.kucukOran) * kuculme.kucul, anchor: .center)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(AppLocale.t("sk.sekme.navigator", value: "Main navigator"))
     }

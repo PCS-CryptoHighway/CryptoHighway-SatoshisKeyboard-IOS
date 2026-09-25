@@ -21,12 +21,20 @@
 //    · YUKARI kaydırınca hemen GERİ BÜYÜR — yani mesafe değil YÖN okunur
 //    · Tepeye dönünce tam boy
 //    · Eşik altı oynamalar yok sayılır (parmak titremesi çubuğu zıplatmaz)
-//  Reader'ın ekran kaydıyla DOĞRULANDI (2026-09-25, 12 sn, 0,1 sn adımla
-//  ölçüldü): kapsül genişliği ekranın %86'sından %72'sine (oran ≈ 0,85),
-//  beş ikon da kalır, hiçbir şey kaybolmaz; yukarı kaydırınca hemen büyür.
-//  Kanal 2026-09-25'te SK kabuğuna BAĞLANDI: `SKAltNavigator` bu oranı okur.
+//  Reader'ın ekran kaydıyla ÖLÇÜLDÜ (2026-09-25, 736 kare · 59,98 fps ·
+//  iPhone Air 420×912 pt; tablo `IOS/DURUM.md`, eğri `karne/chrome/
+//  instagram-olcum/`): kapsül 373 → 313 pt (×0,84), 57 → 49 pt (×0,86),
+//  MERKEZİ SABİT (858,5 ↔ 858,75); küçülme kaydırmanın İLK karesinde başlar
+//  (ofset ≤ 9 pt), 0,23 sn'de yolun %93'ü, 0,35 sn'de en küçük (300 pt,
+//  aşım ≈ yolun %20'si), 0,65 sn'de oturur → yay; büyüme yukarı kaydırmanın
+//  ilk karesinde başlar, 0,18 sn'de tam boy — tepeye varmayı BEKLEMEZ.
+//  Beş ikon da kalır, hiçbir şey kaybolmaz. Kanal 2026-09-25'te SK kabuğuna
+//  BAĞLANDI: `SKAltNavigator` bu oranı okur.
 //
-//  ⚠ HAREKET KANONDAN: `RDLMotion.state` (140 ms). Yeni süre icat edilmedi.
+//  ⚠ HAREKET KANONDAN: `RDLMotion.panel` (yay, response 0,34 · damping 0,86)
+//    — videodaki 0,35 sn'lik yaya EN YAKIN kanon değer (`state` 0,14 sn
+//    ölçülen yayın yarısından kısaydı). Yeni süre icat edilmedi.
+//    İlk hâl `state`ti; eşik 12 pt'ten ölçülen ≤ 9 pt'e: `esik` 8.
 //  ⚠ `repeatForever` YOK · her karede animasyon YOK: `kucul` yalnız EŞİK
 //    geçildiğinde değişir, yani jest başına EN FAZLA BİR geçiş.
 //
@@ -51,7 +59,8 @@ final class NavigatorKuculmesi: ObservableObject {
     ///   okunur, 12 pt, tepe 24); değişen yalnız farkın NEREDEN ölçüldüğü.
     private var capa: CGFloat?
     /// Parmak titremesi çubuğu zıplatmasın: bu kadar piksel altı yok sayılır.
-    private let esik: CGFloat = 12
+    /// Ölçüldü (Instagram kaydı): küçülme kaydırmanın ilk karesinde, ofset ≤ 9 pt.
+    private let esik: CGFloat = 8
     /// Tepeye bu kadar yaklaşınca çubuk KOŞULSUZ tam boy olur.
     private let tepe: CGFloat = 24
 
@@ -67,7 +76,7 @@ final class NavigatorKuculmesi: ObservableObject {
     func kaydirdi(_ ofset: CGFloat) {
         if ofset <= tepe {
             capa = ofset
-            if kucul != 0 { withAnimation(RDLMotion.honest(RDLMotion.state)) { kucul = 0 } }
+            if kucul != 0 { withAnimation(RDLMotion.honest(RDLMotion.panel)) { kucul = 0 } }
             return
         }
         guard let c = capa else { capa = ofset; return }
@@ -82,7 +91,7 @@ final class NavigatorKuculmesi: ObservableObject {
         guard parmakta else { return }
         guard abs(fark) > esik else { return }
         capa = ofset
-        withAnimation(RDLMotion.honest(RDLMotion.state)) { kucul = fark > 0 ? 1 : 0 }
+        withAnimation(RDLMotion.honest(RDLMotion.panel)) { kucul = fark > 0 ? 1 : 0 }
     }
 
     /// Koşulsuz tam boy + taban silinir. Dünya değişince ve bir ekran
@@ -90,7 +99,7 @@ final class NavigatorKuculmesi: ObservableObject {
     func sifirla() {
         capa = nil
         guard kucul != 0 else { return }
-        withAnimation(RDLMotion.honest(RDLMotion.state)) { kucul = 0 }
+        withAnimation(RDLMotion.honest(RDLMotion.panel)) { kucul = 0 }
     }
 }
 
