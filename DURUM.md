@@ -572,6 +572,19 @@ KEYBOARD" M0 ölçüsü) · LIVE bayatlık zamanlayıcısı · uyanış ⓘ
 hatası (TRANSFORM_MS yeri, iki geri dönüş) · A4 KISMİ + kanon genişlemesi
 açık istisnalar tablosuna (#10) · 5 Ekim notu (üç nöbet: `sk_anatomi` A4,
 `kare_uyumu`, `nobet_vakum_kapisi` GECICI_YUKSELIS). Sonra **C4**.
+**3 · UYARI EKRANI (orkestra, Reader "olur" 2026-09-25; D + C4'ten SONRA):**
+disclaimer başlığı + metni §0.3 canlı dile ("Live Data · Virtual $", "All
+positions and balances are virtual"), EN+TR. Önce taslak metin + kare
+Reader'a; onaydan sonra sunucu + iOS yedeği BİRLİKTE (Server yazması ayrı
+worktree'de, `Server/DURUM.md`:63).
+**ÖLÜ DOKUNMA ALANI = ROL KURALI (orkestra):** tek yer değil, aynı kalıbın
+her yeri. Ölçülen: `SettingsSectionRow` **11 çağrı** (Settings 9 · SK
+Görünüm 2), hepsi ölü orta. Kaba tarama (dosya düzeyi: `LFAPressStyle` +
+`Spacer()` var, `contentShape` yok) **40+ aday dosya** (GraphicsSettings ·
+NotificationsSettings · SelectPairSheet · PositionsCard · LeaderBoard …) —
+düğme düğme DOĞRULANMADI. İş: kesin tarayıcı (Button etiketi içinde
+`Spacer` + stil + `contentShape` yok) → liste → Reader onayıyla düzeltme
+(Classic davranışı da değişir, görünüm 0) → nöbet.
 Uyanış bayrağı KAPALI · Classic kârı #10B981 · rebase YOK.
 **Araç:** simülatöre dokunuş ÇALIŞIYOR (`mcp` tap) ama `SettingsSectionRow`
 yalnız yazıya dokununca açılıyor (0'daki bulgu). Kare betiği
