@@ -610,7 +610,16 @@ seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inte
 - **KABUL:** `✅ 348 NÖBET, KIRMIZI YOK` · Debug + Release `** BUILD
   SUCCEEDED **` (Debug'da yeni uyarı 0) · Classic 0.
 
-### DEVİR — E1–E2 sonrası (2026-09-25, `sk-m1c` @ `1f7383c7`, bağlam sınırında durdu)
+### DEVİR — E1–E4 sonrası (2026-09-25, `sk-m1c` @ `3d027320`)
+
+**Bu oturum kapandı.** E1 ölü dokunma alanı · E2 defter kalemleri · E3 LIVE
+bayatlık · E4 istem rolü. Denetim D'nin iOS kalemleri BİTTİ. ⓘ dili
+kalemi orkestra kararıyla **Server oturumuna** gitti (TR katalog onayıyla
+birlikte; aşağıdaki ölçüm o oturumun girdisi). **Sıradaki M1-C oturumu:**
+3) **C4** → 4) **uyarı ekranı** (önce taslak metin + kare Reader'a).
+Uyanış bayrağı KAPALI · Classic kârı #10B981 · rebase YOK.
+
+### (eski) DEVİR — E1–E2 sonrası (2026-09-25, `sk-m1c` @ `1f7383c7`)
 
 Bu oturum: **E1** ölü dokunma alanı (`c21db22f`, 8 düğme + nöbet, 348) ·
 **E2** denetim D'nin üç defter kalemi (`1f7383c7`). **SIRA sürer:**
