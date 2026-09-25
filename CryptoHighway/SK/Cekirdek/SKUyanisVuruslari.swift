@@ -116,6 +116,9 @@ public enum SKUyanisZamanlari {
     public static let sonuctanTabloyaMs: Int = 1_800    // RESULT_TO_BOARD_MS
     /// Leaderboard'dan cüzdan bağlama sahnesine geçiş.
     public static let tablodanBaglantiyaMs: Int = 5_200 // BOARD_TO_CONNECT_MS
+    /// LONG/SHORT basışından pozisyonun açılmasına ("TRANSFORMING"): deneme
+    /// klavyesi Paragon'a döner, sonra strike açılır. Kaynak `StrikeStage.tsx`.
+    public static let donusumMs: Int = 900              // TRANSFORM_MS
 }
 
 public enum SKUyanisVuruslari {

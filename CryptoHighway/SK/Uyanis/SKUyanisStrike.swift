@@ -17,19 +17,16 @@
 //    boyu ve rengi; etiket ailesi büyük harf yazar (prototip küçük harf).
 //  · Tuş gölgesi `rdlTusGolgesi` (sabit `#2a1f0c` değil — §0.3).
 //
-//  ═══ STRIKE-LIVE BU ADIMDA YOK — VE SEBEBİ ════════════════════════════
-//  Strike bir işlemdir: deneme klavyesi, pozisyon, 15 sn, ödül gold'u. Not
-//  §7: sonuç ve gold SUNUCUDAN; istemcide para matematiği yok. Server'da
-//  strike ucu bugün YOK (`sk-onboarding` yalnız beat + complete taşır).
-//  ⇒ `servisVar = false`: tuşlar kapalı çizilir (M0'ın LIVE-değil hâliyle
-//  aynı), ölü düğme doğmaz. Sözleşme DURUM.md › C4c'de.
+//  ═══ TUŞ NE ZAMAN AÇIK (M1-C4d) ═══════════════════════════════════════
+//  Strike bir işlemdir: sonuç ve gold SUNUCUDAN (not §7). Tuş açık = LIVE
+//  **ve** `SKStrikeServisi.acik` (adres + bootstrap `SK_ONBOARDING_ENABLED`
+//  + oturum). Kapalıyken NEDENİNİ söyler; bir strike fiyat yokluğundan ya
+//  da ağdan geri döndüyse o sebep de tek satır yazılır.
 //
 
 import SwiftUI
 
 enum SKUyanisStrike {
-    /// Sunucunun strike ucu var mı. Bugün YOK (DURUM.md › C4c sözleşmesi).
-    static let servisVar = false
     /// Teklif halkasının turu (`DEMO.firstStrike.offerRingMs`).
     static let halkaMs = 15_000
     /// Halkanın kadansı (`useClockNow(50)`).
@@ -56,8 +53,16 @@ struct SKUyanisStrikeTeklifi: View {
 
     var body: some View {
         SKBeslemeOkuyucu { durum, _ in
-            let acik = durum == .canli && SKUyanisStrike.servisVar
+            let servis = SKStrikeServisi.ortak.acik == true
+            let acik = durum == .canli && servis
             return VStack(spacing: normalize(12)) {
+                // Önceki deneme neden geri döndü (fiyat yok, ağ yok) — sonuç uydurulmaz.
+                if let not = akis.strikeNotu {
+                    Text(SKUyanisMetin.t(not.metinAnahtari))
+                        .rdlYazi(.satirMetni)
+                        .foregroundStyle(Color.rdlZarar)
+                        .multilineTextAlignment(.center)
+                }
                 HStack(spacing: normalize(12)) {
                     SKStrikeTusu(taraf: .long, acik: acik) { akis.strikeSec($0) }
                     SKTeklifHalkasi(bas: halkaBas)
@@ -66,7 +71,7 @@ struct SKUyanisStrikeTeklifi: View {
                 // Kapalı tuş NEDENİNİ söyler (`olu_tap_guard`): canlı fiyat yok ⇒
                 // tuşlar bekler; canlı ama strike ucu yok ⇒ henüz açık değil.
                 if !acik {
-                    Text(SKUyanisMetin.t(durum == .canli ? "uyanis.strike.kapali" : "uyanis.strike.bekler"))
+                    Text(SKUyanisMetin.t(durum != .canli ? "uyanis.strike.bekler" : "uyanis.strike.kapali"))
                         .rdlYazi(.satirMetni)
                         .foregroundStyle(Color.rdlSoluk)
                         .multilineTextAlignment(.center)

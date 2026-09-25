@@ -150,6 +150,12 @@ async function vuruslar() {
     ['T_LINE1', 'T_LINE1_END', 'T_LINE2_END', 'T_PROMPT', 'WAKE_MS', 'AI_DELAY_MS',
      'OFFER_AFTER_AI_MS', 'RESULT_TO_BOARD_MS', 'BOARD_TO_CONNECT_MS'].map((a) => [a, sabit(a)]),
   );
+  // TRANSFORM_MS `Landing.tsx`te değil `StrikeStage.tsx`te yaşar (strike-live'ın
+  // "TRANSFORMING" anı: basıştan pozisyonun açılmasına). Aynı çıpa kuralı.
+  const strike = readFileSync(join(KOK, 'src/screens/onboarding/StrikeStage.tsx'), 'utf8');
+  const tm = strike.match(/const TRANSFORM_MS = (\d+)\b/);
+  if (!tm) throw new Error('ÇIPA KAYDI: StrikeStage.tsx sabiti yok: TRANSFORM_MS');
+  zamanlar.TRANSFORM_MS = Number(tm[1]);
 
   // Tablo etiketindeki saniye ("9 s …", "1:55 · …") sayıya çevrilir: Swift
   // tarafı da aynı sayıyı taşır ve kayarsa nöbet görür.

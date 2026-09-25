@@ -232,9 +232,14 @@ def catch_govde(g: str, i: int) -> str:
 def tara() -> tuple[list[str], int, int]:
     dosyalar = sorted(AGAC.rglob("*.swift"))
     metin = {p: yorumsuz(p.read_text(encoding="utf-8")) for p in dosyalar}
+    # SK arayüzü (`SK/Uyanis`, `SK/Kabuk` …) 2026-09-21'de doğdu ve bu listeye
+    # hiç girmedi: SK ekranının OKUDUĞU alan "görünmez" sayılıyordu (M1-C4d,
+    # 2026-09-25 — strike'ın teklife dönüş notu kırmızı yandı). `SK/Cekirdek`
+    # saf çekirdektir, görünüm değildir ⇒ dışarıda.
     gorunur = [p for p in dosyalar
                if "/View/" in str(p) or "/Components/" in str(p)
-               or "/NewComponents/" in str(p)]
+               or "/NewComponents/" in str(p)
+               or ("/SK/" in str(p) and "/SK/Cekirdek/" not in str(p))]
 
     onbellek: dict[str, bool] = {}
 

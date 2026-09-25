@@ -142,6 +142,11 @@ enum RDLYaziRolu {
     /// (prototip `Landing.tsx` `text-xs uppercase tracking-[0.3em]`). Etiket
     /// rolünden AYRI: etiket 10 px · 0,22 em · soluktur, istem okunmak için var.
     case istem
+    /// Strike'ın kahraman sayısı — canlı PnL ve sonuç kartı (M1-C4d). M0
+    /// ölçüsü `text-3xl` (30 px) · 700 · gövde · aralık 0. `buyukDeger`den
+    /// AYRI: o kart değeridir (18); bu ekranın tek dev sayısıdır ve iki yerde
+    /// (strike-live · strike-result) aynı görünür.
+    case sonucDegeri
 
     /// Tasarım puntosu (ölçek T1 içinde).
     var punto: CGFloat {
@@ -153,6 +158,7 @@ enum RDLYaziRolu {
         case .tus: return 15
         case .kartBasligi: return 14
         case .buyukDeger: return 18
+        case .sonucDegeri: return 30
         }
     }
 
@@ -167,7 +173,7 @@ enum RDLYaziRolu {
         case .rozet, .dugme: return 0.15 * punto
         case .tus: return 0.20 * punto
         case .kartBasligi: return 0.04 * punto
-        case .buyukDeger, .satirMetni, .bilgi: return 0
+        case .buyukDeger, .sonucDegeri, .satirMetni, .bilgi: return 0
         }
     }
 
@@ -177,7 +183,7 @@ enum RDLYaziRolu {
         switch self {
         case .bolum, .satir, .eylem: return .uppercase
         case .etiket, .rozet, .dugme, .tus, .istem: return .uppercase
-        case .ad, .mantra, .kartBasligi, .buyukDeger, .satirMetni, .bilgi: return nil
+        case .ad, .mantra, .kartBasligi, .buyukDeger, .sonucDegeri, .satirMetni, .bilgi: return nil
         }
     }
 
@@ -187,7 +193,7 @@ enum RDLYaziRolu {
         switch self {
         case .bolum, .satir, .eylem, .ad, .mantra: return .black
         case .etiket, .satirMetni, .bilgi, .istem: return .regular
-        case .rozet, .dugme, .tus, .kartBasligi, .buyukDeger: return .bold
+        case .rozet, .dugme, .tus, .kartBasligi, .buyukDeger, .sonucDegeri: return .bold
         }
     }
 
@@ -203,7 +209,7 @@ enum RDLYaziRolu {
             return TemaYonetici.yazi.baslik
         // ⚠ Sayılar GÖVDE ailesindedir: "başlık ağırlığı sayılara
         //   uygulanmaz" (§0.3) — rakam hizası başlık ailesinde bozulur.
-        case .buyukDeger, .satirMetni, .bilgi:
+        case .buyukDeger, .sonucDegeri, .satirMetni, .bilgi:
             return TemaYonetici.yazi.govde
         }
     }
@@ -213,6 +219,7 @@ enum RDLYaziRolu {
         switch self {
         case .kartBasligi: return .headline
         case .buyukDeger: return .title3
+        case .sonucDegeri: return .largeTitle
         case .satirMetni, .dugme, .tus, .istem: return .footnote
         default: return .caption2
         }

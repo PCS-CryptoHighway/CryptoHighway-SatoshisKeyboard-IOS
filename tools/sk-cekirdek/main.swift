@@ -89,6 +89,7 @@ cikti["vuruslar"] = [
         "OFFER_AFTER_AI_MS": SKUyanisZamanlari.teklifAiSonrasiMs,
         "RESULT_TO_BOARD_MS": SKUyanisZamanlari.sonuctanTabloyaMs,
         "BOARD_TO_CONNECT_MS": SKUyanisZamanlari.tablodanBaglantiyaMs,
+        "TRANSFORM_MS": SKUyanisZamanlari.donusumMs,
     ],
 ]
 

@@ -31,6 +31,16 @@
 //  (WAKE_MS) · awake → strike-offer (AI_DELAY + n·42 + OFFER_AFTER_AI; n =
 //  AI satırının o dildeki harf sayısı). Strike ve sonrası sonraki adımlarda.
 //
+//  ═══ STRIKE (M1-C4d) ══════════════════════════════════════════════════════
+//  strike-offer → (tuş) strike-live: TRANSFORM_MS (A3) boyunca klavye
+//  Paragon'a döner, sonra SUNUCU pozisyonu açar (`SKStrikeServisi`); canlı
+//  işaret 250 ms'de bir yoklanır; süre dolunca sunucu kapatır ve sonuç döner
+//  → strike-result → (RESULT_TO_BOARD_MS, alan varsa) leaderboard. Ekonomi
+//  sayısı istemcide YOK. Hata = dürüst geri dönüş (fiyat yok, ağ yok): teklif
+//  ekranı sebebini tek satırla söyler; sonuç uydurulmaz.
+//  ⚠ leaderboard → connect zamanlayıcısı BAĞLI DEĞİL: connect sahnesi henüz
+//    yazılmadı; boş bir vuruşa düşmek yerine tablo durur (DURUM.md › C4d).
+//
 
 import CoreGraphics
 import Foundation
@@ -70,6 +80,32 @@ final class SKUyanisAkisi {
     /// AI satırında kaç harfte bir tık (`Landing.tsx` `count % 3`).
     static let aiTikAdimi = 3
 
+    // MARK: Strike durumu (sunucudan; istemci yalnız çizer)
+
+    /// Sunucunun açılış cevabı; `nil` = henüz açılmadı ("TRANSFORMING").
+    private(set) var strikeAcilisi: SKStrikeAcilisiDTO?
+    /// Son canlı işaret (`GET …/strike/:id`, OPEN).
+    private(set) var strikeCanli: SKStrikeCanliDTO?
+    /// Yerel bitiş saati: sunucunun `remainingMs`i + okuma anı (saat farkı
+    /// taşınmaz; halka ve saniye buradan akar).
+    private(set) var strikeBitis: Date?
+    /// Sonuç (strike-result ve leaderboard).
+    private(set) var strikeSonucu: SKStrikeSonucuDTO?
+    /// Dürüst durum satırı: teklife neden dönüldü ya da kapanış neden olmadı.
+    private(set) var strikeNotu: SKStrikeHatasi?
+    /// Art arda lehte tik sayısı (prototip `combo`); 3'ten itibaren görünür.
+    private(set) var kombo = 0
+    /// Kapanış isteği yolda (CLOSE NOW ikinci kez basılmaz).
+    private(set) var kapaniyor = false
+    /// Bu süreçte sonuçlanan strike sayısı (klavye Paragon'da kalır).
+    private(set) var strikeSayisi = 0
+    /// Klavyenin küresel çerçevesi — parçacıklar oradan doğar.
+    @ObservationIgnored var klavyeCercevesi: CGRect = .zero
+    @ObservationIgnored private var strikeGorevi: Task<Void, Never>?
+    @ObservationIgnored private var sonFiyat: Double?
+    @ObservationIgnored private var sonTik: Date = .distantPast
+    @ObservationIgnored private var sonNabizSaniye = -1
+
     @ObservationIgnored private var bekleyenler: [Task<Void, Never>] = []
     @ObservationIgnored private let bitis: () -> Void
     /// h.46a'nın girdisi: oyuncu kabuk sorusunu uyanış BAŞLAMADAN önce
@@ -98,6 +134,12 @@ final class SKUyanisAkisi {
         guard introBaslangic == nil else { return }
         introBaslangic = Date()
         SKSesCalar.ortak.hazirla()   // kit ilk dokunuştan önce hazır olsun (M1-C4)
+        Task { await SKStrikeServisi.ortak.yukle() }
+        // `-skBeat` strike'ın içine atlarsa açık strike yok: sonuç uydurulmaz,
+        // teklife dönülür (M0 `jumpToBeat`: "This beat needs live market data").
+        if vurus.sira > SKVurus.strikeOffer.sira, vurus.sira <= SKVurus.leaderboard.sira {
+            vurus = .strikeOffer
+        }
         if introTamam { klavyeGorunur = true }
         #if DEBUG
         print("[skUyanis] saat başladı vurus=\(vurus.rawValue)")
@@ -130,18 +172,176 @@ final class SKUyanisAkisi {
     static let uyanisKivilcimi = (sayi: 28, guc: 1.1)
     static let uyanisKozu = (sayi: 40, guc: 1.2)
 
-    /// Strike tuşu (LONG/SHORT). Prototipte basış tıklar ve `beginStrike`e
-    /// gider; strike-live SUNUCUNUN strike ucunu ister ve o uç bugün YOK
-    /// (`SKUyanisStrike.servisVar`, DURUM.md › C4c). Tuş o yüzden kapalı
-    /// çizilir; bu fonksiyon servis yokken hiçbir şey yazmaz.
+    /// Strike tuşu (LONG/SHORT) — prototipin `pick` + `beginStrike`i. Servis
+    /// yoksa tuş kapalı çizilir ve bu fonksiyon hiçbir şey yazmaz.
     func strikeSec(_ taraf: SKStrikeTarafi) {
-        guard vurus == .strikeOffer, SKUyanisStrike.servisVar else { return }
+        guard vurus == .strikeOffer, SKStrikeServisi.ortak.acik == true, strikeGorevi == nil else { return }
         SKSesCalar.ortak.cal(.click)
         SKSesCalar.ortak.cal(.thock, kazanc: 0.8)
+        strikeAcilisi = nil
+        strikeCanli = nil
+        strikeBitis = nil
+        strikeSonucu = nil
+        strikeNotu = nil
+        kombo = 0
+        sonFiyat = nil
+        sonNabizSaniye = -1
+        gec(.strikeLive)
+        SKSesCalar.ortak.cal(.clang, kazanc: 0.35, perde: 1.5)
+        SKSesCalar.ortak.cal(.chime, kazanc: 0.5)
+        yay(.spark, sayi: 40, guc: 1.3)
+        strikeGorevi = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(SKUyanisZamanlari.donusumMs))
+            await self?.strikeKos(taraf)
+            self?.strikeGorevi = nil
+        }
+    }
+
+    /// CLOSE NOW. Fiyat yoksa sunucu kapatmaz (409): strike açık kalır, süre
+    /// dolunca sunucu kapatır — bunu kart tek satırla söyler.
+    func strikeKapat() {
+        guard vurus == .strikeLive, let id = strikeAcilisi?.strikeId, !kapaniyor else { return }
+        kapaniyor = true
+        SKSesCalar.ortak.cal(.click)
+        Task { [weak self] in
+            do {
+                let s = try await SKStrikeServisi.ortak.kapat(id)
+                self?.sonucaGec(s)
+            } catch {
+                self?.strikeNotu = SKStrikeHatasi.sinifla(error)
+            }
+            self?.kapaniyor = false
+        }
+    }
+
+    /// Kayıptan sonra "Revenge?" / "Again?" — aynı uçla yeni strike (gold yok,
+    /// sunucu yalnız ilk sonucu öder).
+    func rovans() {
+        guard vurus == .strikeResult || vurus == .leaderboard, strikeSonucu?.won != true else { return }
+        SKSesCalar.ortak.cal(.click)
+        SKSesCalar.ortak.cal(.thock, kazanc: 0.7)
+        strikeSonucu = nil
+        strikeNotu = nil
+        gec(.strikeOffer)
+    }
+
+    // MARK: - Strike koşusu
+
+    private func strikeKos(_ taraf: SKStrikeTarafi) async {
+        guard vurus == .strikeLive else { return }
+        let servis = SKStrikeServisi.ortak
+        let acilis: SKStrikeAcilisiDTO
+        do {
+            acilis = try await servis.ac(taraf)
+        } catch {
+            strikeNotu = SKStrikeHatasi.sinifla(error)   // teklif ekranı bu satırı okur
+            teklifeDon()
+            return
+        }
+        guard vurus == .strikeLive else { return }
+        strikeAcilisi = acilis
+        if let a = Self.iso(acilis.openedAt), let b = Self.iso(acilis.endsAt) {
+            strikeBitis = Date().addingTimeInterval(b.timeIntervalSince(a))
+        }
+        #if DEBUG
+        print("[skStrike] açıldı \(acilis.side) giriş=\(acilis.entryPrice) boyut=\(acilis.size)")
+        #endif
+        while !Task.isCancelled, vurus == .strikeLive {
+            do {
+                switch try await servis.durum(acilis.strikeId) {
+                case .acik(let c): canliIsaret(c)
+                case .bitti(let s): sonucaGec(s); return
+                }
+            } catch {
+                // Ağ koptu: strike sunucuda sürer ve süresinde kapanır. Kart
+                // sayı uydurmaz — işaret OFFLINE görünür.
+                if let c = strikeCanli {
+                    strikeCanli = SKStrikeCanliDTO(strikeId: c.strikeId, side: c.side, endsAt: c.endsAt,
+                                                   remainingMs: c.remainingMs, live: false,
+                                                   price: nil, pnlNet: nil, pnlPct: nil)
+                }
+            }
+            try? await Task.sleep(for: .milliseconds(SKStrikeServisi.yoklamaMs))
+        }
+    }
+
+    private func teklifeDon() {
+        guard vurus == .strikeLive else { return }
+        #if DEBUG
+        print("[skStrike] teklife dönüş: \(String(describing: strikeNotu))")
+        #endif
+        gec(.strikeOffer)
+    }
+
+    /// Prototipin `StrikeLive` fiyat efekti: kombo, tık, dönüm noktası kıvılcımı, buhar, son 5 sn nabzı.
+    private func canliIsaret(_ c: SKStrikeCanliDTO) {
+        strikeCanli = c
+        strikeBitis = Date().addingTimeInterval(Double(c.remainingMs) / 1000)
+        let saniye = Int((Double(c.remainingMs) / 1000).rounded(.up))
+        if saniye <= 5, saniye > 0, saniye != sonNabizSaniye {
+            sonNabizSaniye = saniye
+            SKSesCalar.ortak.cal(.heartbeat, kazanc: 0.6, perde: 1 + Double(5 - saniye) * 0.05)
+        }
+        guard c.live, let fiyat = c.price else { return }
+        let onceki = sonFiyat
+        sonFiyat = fiyat
+        guard let onceki, onceki != fiyat else { return }
+        let lehte = c.side == SKStrikeTarafi.long.rawValue ? fiyat > onceki : fiyat < onceki
+        kombo = lehte ? kombo + 1 : 0
+        if lehte, Self.komboDonumleri.contains(kombo) {
+            yay(.spark, sayi: 12 + kombo, guc: 1)
+            SKSesCalar.ortak.cal(.tick, kazanc: 0.3, perde: 1 + Double(kombo) / 20)
+        }
+        let an = Date()
+        if an.timeIntervalSince(sonTik) * 1000 > Double(Self.canliTikAraligiMs) {
+            sonTik = an
+            SKSesCalar.ortak.cal(.tick, kazanc: 0.06, perde: lehte ? 1.15 : 0.85)
+        }
+        if let pct = c.pnlPct, pct < Self.buharEsigiPct, klavyeCercevesi.width > 0 {
+            let r = klavyeCercevesi
+            SKParcacikHavuzu.ortak.yay(.steam, nokta: CGPoint(x: r.minX + .random(in: 0...1) * r.width,
+                                                             y: r.minY + r.height * 0.35), sayi: 1, guc: 1)
+        }
+    }
+
+    private func sonucaGec(_ s: SKStrikeSonucuDTO) {
+        guard vurus == .strikeLive else { return }
+        strikeSonucu = s
+        strikeNotu = nil
+        if s.sonuclandi { strikeSayisi += 1 }
+        gec(.strikeResult)
+        if s.won == true {
+            SKSesCalar.ortak.cal(.chime, kazanc: 0.8)
+            yay(.keycap, sayi: 70, guc: 1.2)
+            yay(.spark, sayi: 40, guc: 1.4)
+        } else {
+            SKSesCalar.ortak.cal(.hiss, kazanc: 0.7)
+            yay(.steam, sayi: 26, guc: 1)
+        }
+    }
+
+    /// Prototip `COMBO_MILESTONES`.
+    static let komboDonumleri: Set<Int> = [3, 5, 8, 13, 21]
+    /// Canlı tık aralığı (`StrikeLive`: `t - lastTick.current > 220`).
+    static let canliTikAraligiMs = 220
+    /// Zararda buhar eşiği (`m.pnlPct < -0.15`, yüzde).
+    static let buharEsigiPct = -0.15
+
+    private func yay(_ tur: SKParcacikTuru, sayi: Int, guc: Double) {
+        let r = klavyeCercevesi
+        guard r.width > 0 else { return }
+        SKParcacikHavuzu.ortak.yay(tur, nokta: CGPoint(x: r.midX, y: r.midY), sayi: sayi, guc: guc)
+    }
+
+    private static func iso(_ s: String) -> Date? {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f.date(from: s)
     }
 
     /// "Open the terminal" — uyanışın tek çıkışı.
     func terminaliAc() {
+        strikeGorevi?.cancel()
         bekleyenler.forEach { $0.cancel() }
         bekleyenler.removeAll()
         SKUyanisKaydi.tamamla(basladigindaYanitliydi: basladigindaYanitliydi)
@@ -188,6 +388,13 @@ final class SKUyanisAkisi {
             sonra(ms: Self.teklifeKalanMs(harf: harf)) {
                 $0.ilerleEger(.awake, .strikeOffer)
             }
+        case .strikeResult:
+            // Alan yoksa (VOID) tablo da yok — prototip `show = field != null`.
+            if strikeSonucu?.field != nil {
+                sonra(ms: SKUyanisZamanlari.sonuctanTabloyaMs) { $0.ilerleEger(.strikeResult, .leaderboard) }
+            }
+        case .leaderboard:
+            SKSesCalar.ortak.cal(.whoosh, kazanc: 0.6)
         default:
             break
         }

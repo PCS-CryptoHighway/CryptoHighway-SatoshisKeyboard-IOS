@@ -569,7 +569,7 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
 
-### DEVİR — C4 + uyarı taslağı sonrası (2026-09-25, `sk-m1c` @ `00389830`+1, push'lu)
+### (eski) DEVİR — C4 + uyarı taslağı sonrası (2026-09-25, `sk-m1c` @ `00389830`+1, push'lu) — yerine › "DEVİR — C4d + U2 sonrası"
 
 **Bu oturum kapandı; SIRA (C4 → uyarı ekranı) bitti.** C4a parçacık
 (`2c2ebfa6`) · C4b ses (`190ea8f5`) · C4c strike-offer + strike sözleşmesi
@@ -589,6 +589,93 @@ strike ucu gelmeden kalan kareler çekilemez; orkestraya.
 **ÖLÇÜLEMEYEN:** ses kulakla · fiyat tıkı ve LIVE hâlleri (probe oturumsuz) ·
 parçacık anında 120 Hz · uyarının EN karesi. Uyanış bayrağı KAPALI ·
 Classic kârı #10B981 · rebase YOK.
+
+### DEVİR — C4d + U2 sonrası (2026-09-25, `sk-m1c`)
+
+**Bu oturum kapandı.** U2 uyarı yedeği = sunucu policy 5 (`1d9b3807`) · C4d
+strike ucuna bağlandı (bu commit). 350 nöbet, Debug + Release SUCCEEDED.
+**Sıradaki M1-C işi, bağımlılığıyla:**
+1. **Reader (tek adım, üretim kimliği):** oturumlu kare için bir test
+   hesabı — simülatörde SET OUT (üretim Firebase'ine anonim hesap) + yerel
+   DB'de `SK_ONBOARDING_ENABLED` o hesap için (`allowUserIds`) ya da küresel.
+   Olmadan strike-live/result/leaderboard karesi ve A4'ün 3 karesi YOK.
+2. **ⓘ doğruluk düzeltmesi (ev Server, ayna):** `strike.costs` ("gifted") ·
+   `strike.result` ("this minute", "bots", "costs gifted") ·
+   `strike.leaderboard` ("this minute") · `strike.offer` prototip satırı
+   ("in-game bots"). Düzelince iOS'ta `strike.costs` ⓘ'si ücret satırına bağlanır.
+3. **iOS:** connect sahnesi (+ leaderboard → connect zamanlayıcısı
+   `BOARD_TO_CONNECT_MS`), identity (`IDENTITY_MS` 8000 A3'e), arcade;
+   klavye `setHeat`/`pulse`; gold sayacı + uçan gold (bakiye okuma).
+**⚠ 2026-10-05:** `sk_anatomi` A4 5/13 — (1) olmadan kalan 8 kare çekilemez.
+
+### C4d · STRIKE UCUNA BAĞLANDI: STRIKE-LIVE · STRIKE-RESULT · LEADERBOARD (2026-09-25)
+
+Server `sk` @ `6bc0dcce` (ücret affı yok · `field.playersLive` gerçek ya da
+null). Uyanış bayrağı KAPALI kalır; `sk`ye birleştirme yok.
+
+- **`SK/Uyanis/SKUyanisStrikeServisi.swift`:** üç uç + DTO'lar alan alan
+  sunucu arayüzü (`StrikeAcilisi` · `StrikeCanli` · `StrikeSonucu` · `Alan`
+  + `playersLive` · `CostBreakdown`). **Servis açık** = adres + `/sk/bootstrap`
+  `SK_ONBOARDING_ENABLED` + Firebase oturumu. Hatalar dürüst durum:
+  409 `PRICE_OFFLINE` · 409 `STRIKE_OPEN` · 404/401/`ACCOUNT_REQUIRED` ·
+  ağ → teklif ekranında tek satır sebep; sonuç uydurulmaz.
+- **Akış (`SKUyanisAkisi`):** tuş → strike-live (click+thock, clang 0,35
+  perde 1,5 + chime 0,5, kıvılcım 40/1,3, klavye Paragon) →
+  **`TRANSFORM_MS` 900 (A3'te, `donusumMs`)** sonra POST → 250 ms yoklama
+  (`live:false` ⇒ OFFLINE, sayı yok) → süre dolunca sunucunun sonucu →
+  strike-result (kazanç: chime + keycap 70 + kıvılcım 40 · kayıp: hiss +
+  buhar 26) → alan varsa `RESULT_TO_BOARD_MS` sonra leaderboard (whoosh).
+  CLOSE NOW = POST close (fiyatsızsa strike açık kalır, kart söyler).
+  Kombo (3·5·8·13·21 kıvılcım+tık), 220 ms fiyat tıkı, son 5 sn nabız,
+  zararda buhar — prototip sayılarıyla. "Revenge?/Again?" aynı uç.
+  `-skBeat` strike-live/result/leaderboard'a açık strike olmadan atlarsa
+  **teklife döner** (M0 `jumpToBeat`: "This beat needs live market data").
+- **Sahneler (`SKUyanisStrikeSahnesi.swift`), prototipten bilerek sapan:**
+  "Costs are on us" YOK → canlı kartta "Gerçek maliyet: her dolumda %0.1 ·
+  açılışta ödenen $x" · sonuç kartında **KARAR 10 dökümü** (piyasanın
+  verdiği · maliyet · net · BTC hareketi · başa baş hareketi) · alan
+  "this minute" değil "son 24 saat" (`windowHours`), kimse yoksa dürüst boş
+  satır · `playersLive` null ⇒ satır YOK · tabloda kademe sütunu ve uydurma
+  sohbet satırı YOK · VOID ⇒ "sonuç yok, gold yok", tablo yok.
+- **Yeni rol `sonucDegeri`** (`RDLYazi`): 30 · 700 · gövde · aralık 0 (M0
+  `text-3xl`); canlı PnL ve sonuç sayısı aynı rol. `buyukDeger` (18) kart
+  değeri olarak kalır.
+- ⚠ **Bilerek bağlanmayan / yapılmayan (yazılı):** ⓘ `strike.costs` (katalog
+  metni hâlâ "costs are gifted" — ev Server; `strike.result` "this minute /
+  bots", `strike.leaderboard` "this minute", `strike.offer` "in-game bots" da
+  YANLIŞ ⇒ ⓘ doğruluk düzeltmesine girdi) · **leaderboard → connect
+  zamanlayıcısı** (connect sahnesi yok; boş vuruşa düşmek yerine tablo
+  durur) · klavye ısısı/nabzı (`setHeat`/`pulse` — `SKKlavyeSanati`'nde API
+  yok) · uçan gold + gold sayacı (bakiye okunmuyor).
+- **Nöbet:** yeni **`sk_strike_sozlesme_guard`** (Swift DTO ↔ Server TS: ad ·
+  null · tamsayı-bölme) **6 DTO · 48 alan** yeşil; mutasyon **5/5**
+  (ad yazımı · `percentile` null · `playersLive` null · `windowHours` Int ·
+  maliyet adı). `sk_cekirdek` **4359 alan** prototip ≡ Swift (taban 4358 →
+  4359, `TRANSFORM_MS` `StrikeStage.tsx`ten çıpayla okunur) · `sk_anatomi`
+  A1–A3 (10 zamanlama) · A4 **5/13** (değişmedi).
+- **Nöbet ilk koşuda 14 KIRMIZI — hepsi haklıydı, hepsi kodda düzeltildi**
+  (mandal büyütülmedi): ham `withAnimation`/yay/`repeatForever` → `RDLMotion`
+  + `honest()` (Hareketi Azalt) · TRANSFORMING nabzı istem kalıbı (tavanlı
+  `TimelineView`) · `"$"` → `SKUyanisFiyat` · ölçeksiz köşe → `normalize` ·
+  tek satır sözleşmesi · CLOSE NOW `.disabled` → "Kapanıyor…" sebebi · tablo
+  boş durumu `emptyState` (glif + başlık + sebep + ⓘ kapısı) · `.uppercased()`
+  → rol kasası · panel gölgesi kalktı (`offscreen_census`) · etiket rengi →
+  düğme rolü. **İki nöbet düzeltmesi (körlük, gerekçeli):** `yazi_rolu`
+  dokunulmaz rollere `sonucDegeri` · `yutan_dusus` "görünür dosya" listesine
+  `SK/` (Cekirdek hariç) — SK ekranının okuduğu alan görünmez sayılıyordu;
+  sayı 17'de kaldı. Taban 348 → **350** (iki yeni nöbet).
+- **Kareler:** `karne/m1c/u2-uyari-karsilastirma.png` (iOS EN · iOS TR · M0
+  eşik 1) — **EN karesi artık ölçüldü** (`-app_language en`; U'daki
+  "ÖLÇÜLEMEDİ" kapandı) · `c4d-karsilastirma-m0.png` (iOS `-skBeat
+  strike-live` oturumsuz → teklife dönüş, OFFLINE sebep satırıyla · M0
+  strike-live · sonuç · leaderboard; M0'da ücret affı ve tohum kalabalık hâlâ
+  var — taslak eski, sunucu ve iOS yeni kuralda).
+- **ÖLÇÜLEMEDİ — oturumlu uçtan uca koşu:** strike ucu kimlikli; simülatörde
+  Firebase oturumu yok (probe) ve gerçek token = üretim Firebase'ine anonim
+  hesap (Reader'da) + yerel DB'de `SK_ONBOARDING_ENABLED` kapalı. Bu yüzden
+  strike-live · strike-result · leaderboard **simülatör karesi YOK**; A4'ün
+  bu üç karesi de yok (son gün 2026-10-05). Sözleşme kaynaktan ölçüldü,
+  ekran oturumla ölçülecek.
 
 ### U2 · UYARI YEDEĞİ = SUNUCU 2.0 METNİ (policyVersion 5) — BİTTİ (2026-09-25)
 

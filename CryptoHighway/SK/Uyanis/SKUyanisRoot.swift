@@ -79,7 +79,9 @@ private struct SKUyanisSahnesi: View {
                         .allowsHitTesting(fiyatVar)
                         .accessibilityHidden(!fiyatVar)
                         .animation(.easeInOut(duration: 0.7), value: fiyatVar)
-                    SKKlavyeSanati(kademe: .standard,
+                    // Strike'tan itibaren deneme Paragon'u (prototip `tier`).
+                    let paragon = akis.vurus.sira >= SKVurus.strikeLive.sira || akis.strikeSayisi > 0
+                    SKKlavyeSanati(kademe: paragon ? .paragon : .standard,
                                    uyanik: akis.uyandi,
                                    uyanmaAni: akis.uyanmaBaslangic,
                                    koken: akis.koken,
@@ -91,6 +93,10 @@ private struct SKUyanisSahnesi: View {
                         .opacity(akis.klavyeGorunur ? 1 : 0)
                         .animation(.easeInOut(duration: Double(SKUyanisAkisi.klavyeBelirmeMs) / 1000),
                                    value: akis.klavyeGorunur)
+                        // Strike'ın parçacıkları klavyeden doğar (küresel çerçeve).
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                            akis.klavyeCercevesi = $0
+                        }
                 }
                 VStack(spacing: normalize(12)) {
                     if akis.vurus == .prompt {
@@ -102,6 +108,13 @@ private struct SKUyanisSahnesi: View {
                     if akis.vurus == .strikeOffer {
                         SKUyanisStrikeTeklifi(akis: akis)
                     }
+                    if akis.vurus == .strikeLive {
+                        SKUyanisStrikeCanli(akis: akis)
+                    }
+                    if akis.vurus == .strikeResult || akis.vurus == .leaderboard, let s = akis.strikeSonucu {
+                        SKUyanisStrikeSonucKarti(akis: akis, sonuc: s)
+                            .id(s.strikeId)
+                    }
                 }
                 Spacer(minLength: 0)
             }
@@ -112,6 +125,14 @@ private struct SKUyanisSahnesi: View {
             // sönüş `waking` karesinde istemi hâlâ gösteriyordu).
         }
         .background(Color.rdlZemin.ignoresSafeArea())
+        // Leaderboard sağdan kayan panel (prototip `fixed bottom-3 right-3`).
+        .overlay(alignment: .bottomTrailing) {
+            if akis.vurus == .leaderboard, let s = akis.strikeSonucu, let alan = s.field {
+                SKUyanisSiralama(sonuc: s, alan: alan)
+                    .padding(normalize(12))
+                    .id(s.strikeId)
+            }
+        }
     }
 }
 

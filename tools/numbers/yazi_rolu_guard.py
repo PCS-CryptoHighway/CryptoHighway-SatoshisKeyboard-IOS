@@ -100,7 +100,8 @@ ROLLER = ("bolum", "satir", "eylem", "ad", "mantra",
           "kartBasligi", "buyukDeger", "satirMetni", "bilgi", "istem")
 # `istem` (2026-09-25, denetim D): uyanış istemi, M0 ölçüsü 12 · 0,3 em · büyük.
 BUYUK_ROLLER = ("bolum", "satir", "eylem", "etiket", "rozet", "dugme", "tus", "istem")
-DOKUNULMAZ_ROLLER = ("ad", "mantra", "kartBasligi", "buyukDeger", "satirMetni", "bilgi")
+# `sonucDegeri` (M1-C4d, 2026-09-25): strike'ın kahraman sayısı — sayı cümle gibi dokunulmazdır.
+DOKUNULMAZ_ROLLER = ("ad", "mantra", "kartBasligi", "buyukDeger", "sonucDegeri", "satirMetni", "bilgi")
 MONO_TABAN = 0          # ÖLÇÜLDÜ 2026-09-14, GENİŞ süpürgeden SONRA
                         # (dar taramada 6 görünüyordu; gerçek kapsam 365'ti)
 UPPERCASED_TABAN = 14   # ÖLÇÜLDÜ 2026-09-14, düzeltmeden SONRA (başta 29):

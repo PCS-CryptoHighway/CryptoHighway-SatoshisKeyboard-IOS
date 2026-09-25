@@ -92,6 +92,7 @@ def main() -> int:
     ios = IOS.read_text(encoding="utf-8")
     srv = SUNUCU.read_text(encoding="utf-8")
     kirmizi: list[str] = []
+    satir_sayisi = 0
     for dil, ios_ad, srv_ad in (("EN", "fallback", "DEFAULT_DISCLAIMERS"),
                                 ("TR", "fallbackTR", "DEFAULT_DISCLAIMERS_TR")):
         i, s = ios_blogu(ios, ios_ad), sunucu_blogu(srv, srv_ad)
@@ -109,13 +110,14 @@ def main() -> int:
                 if a != b:
                     kirmizi.append(f"{dil} body satır {n}: iOS {a[:60]!r}… ≠ sunucu {b[:60]!r}…")
         else:
+            satir_sayisi += len(s["body"])
             print(f"   · {dil}: başlık + {len(s['body'])} satır + düğme + footer/etiket bayt bayt aynı")
     if kirmizi:
         print(f"🔴 DISCLAIMER AYNA: {len(kirmizi)} ayrışma (yedek sunucu metninden saptı)")
         for k in kirmizi[:12]:
             print(f"   ✕ {k}")
         return 1
-    print("✅ DISCLAIMER AYNA: iOS yedeği = sunucu metni (EN + TR)")
+    print(f"✅ DISCLAIMER AYNA: iOS yedeği = sunucu metni · 2 dil · {satir_sayisi} gövde satırı")
     return 0
 
 
