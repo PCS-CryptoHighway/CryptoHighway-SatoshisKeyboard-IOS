@@ -590,6 +590,23 @@ strike ucu gelmeden kalan kareler çekilemez; orkestraya.
 parçacık anında 120 Hz · uyarının EN karesi. Uyanış bayrağı KAPALI ·
 Classic kârı #10B981 · rebase YOK.
 
+### U2 · UYARI YEDEĞİ = SUNUCU 2.0 METNİ (policyVersion 5) — BİTTİ (2026-09-25)
+
+- `DisclaimerViewModel.fallback/fallbackTR` `firstLaunch` = Server
+  `disclaimer.config.ts` (`sk` @ `1b09e0fb`, `POLICY_VERSION` 5) **bayt
+  bayt**, EN + TR: başlık "Live Data · Virtual $" / "Canlı Veri · Sanal $" ·
+  14 satır ("Virtual money" + "published rules… (Source Trace)") · düğme.
+  Metin elle değil sunucu dosyasından programla aktarıldı. `tradingFooter` /
+  `priceTag` / `currency*` iki tarafta da eski dilde ve AYNI (M1-E).
+- **Yeni nöbet `disclaimer_ayna_guard`** (348 → 349): "lock-step" yorumu
+  vardı, ölçen yoktu. Eski dosyada **26 ayrışma** ile kırmızı (kanıt: `git
+  show HEAD:…` kopyasına koşuldu) · yenide yeşil · mutasyon
+  `disclaimer_ayna_mutasyon.py` **5/5 kırmızı** (sahte para · mutlak iddia ·
+  1.3 başlığı · satır silme · düğme harfi), kontrol yeşil; gerçek dosyaya
+  dokunmaz (scratch kopya).
+- `compliance_metin_guard` · `uyum_yuzeyleri_guard` · `policy_notice_guard` yeşil.
+- Debug `** BUILD SUCCEEDED **` (dosyada yeni uyarı 0).
+
 ### U · UYARI EKRANI (DISCLAIMER) — TASLAK METİN + KARE, READER ONAYINA (2026-09-25)
 
 **Ürün kodu YAZILMADI** (hukuki metin Reader'da, KARAR 16 istisnası). Taslak
