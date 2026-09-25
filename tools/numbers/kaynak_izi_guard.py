@@ -27,6 +27,10 @@ paralel sunucu dalında `SK_SUNUCU_WORKTREE=<kardeş klasör>`).
                    olanların sayısı ≤ TABAN. Liste her koşuda basılır.
                    Sayı tabanın altına inerse "TABAN SIKILABİLİR" der; taban
                    yalnız aşağı yazılır.
+  Y6 GEREKÇE       Her bağsız kullanımın `tools/kaynak-izi/bagsiz.tsv`de tek
+                   satırlık gerekçesi var (uyarı/toast metni, ölü yüzey, sahne
+                   öncesi ekran …). Gerekçesiz bağsız ya da artık bağlanmış /
+                   kayıtta olmayan bir satırın gerekçesi (bayat) KIRMIZI.
 
 ═══ YEŞİL OLMAYAN HÂLLER ═════════════════════════════════════════════════════
   · Kayıt bulunamadı / okunamadı → 🔴 ÖLÇÜLEMEDİ (asla yeşil değil).
@@ -51,7 +55,7 @@ sys.path.insert(0, str(KOK / "tools" / "kaynak-izi"))
 from kaynak import yorumsuz  # noqa: E402
 import izler  # noqa: E402
 
-TABAN = 32
+TABAN = 15
 IOS = KOK / "CryptoHighway"
 IZ_KLASORU = IOS / "SK" / "KaynakIzi"
 BILGI_SAYFASI = IOS / "SK" / "Bilgi" / "SKBilgiSayfasi.swift"
@@ -171,6 +175,16 @@ def main() -> int:
             continue
         bagsiz.append(u)
 
+    # ── Y6: her bağsızın gerekçesi var, gerekçeler taze ────────────────
+    gerekce, ghata = izler.bagsiz_oku()
+    kirmizi += [f"Y6 {h}" for h in ghata]
+    bagsiz_anahtar = {(u["kod"], u["dosya"], u["satir"]) for u in bagsiz}
+    for u in bagsiz:
+        if (u["kod"], u["dosya"], u["satir"]) not in gerekce:
+            kirmizi.append(f"Y6 gerekçesiz bağsız: {u['kod']} {u['dosya']}:{u['satir']}")
+    for a in sorted(set(gerekce) - bagsiz_anahtar):
+        kirmizi.append(f"Y6 bayat gerekçe (bağlandı ya da kayıtta yok): {a[0]} {a[1]}:{a[2]}")
+
     if kirmizi:
         print(f"🔴 KAYNAK İZİ KIRIK: {len(kirmizi)} ihlal")
         for s in kirmizi[:40]:
@@ -179,7 +193,8 @@ def main() -> int:
 
     print(f"   bağsız görünen iOS kullanımı ({len(bagsiz)}):")
     for u in bagsiz:
-        print(f"   · {u['kod']} {u['dosya'][4:]}:{u['satir']} — {u['yer'][:70]}")
+        print(f"   · {u['kod']} {u['dosya'][4:]}:{u['satir']} — "
+              f"{gerekce.get((u['kod'], u['dosya'], u['satir']), '')[:90]}")
     if len(bagsiz) > TABAN:
         print(f"🔴 CIRCIR: bağsız görünen kullanım {len(bagsiz)} > taban {TABAN} — "
               "yeni bir gerçek-dünya sayısı kodsuz ekrana çıktı ya da bir bağ söküldü.")

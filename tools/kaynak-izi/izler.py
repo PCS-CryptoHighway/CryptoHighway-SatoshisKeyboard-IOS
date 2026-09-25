@@ -35,6 +35,7 @@ KOPRU = KOK / "tools" / "ortak" / "sunucu_koprusu.sh"
 KAYIT_REL = Path("src/content/sk/kaynak-izi/kayit.json")
 TABLO = KOK / "CryptoHighway" / "SK" / "KaynakIzi" / "SKKaynakIziSayfalari.swift"
 BAGLAR = Path(__file__).with_name("baglar.tsv")
+BAGSIZ = Path(__file__).with_name("bagsiz.tsv")
 BILGI_ONEK = "IOS/CryptoHighway/SK/Bilgi/icerik/"
 SAYFA_BASI = re.compile(r'^  "([^"]+)": \{\s*$')
 GORUNMEZ = "görünmez"
@@ -166,6 +167,23 @@ def baglar_oku() -> tuple[list[dict], list[str]]:
                          "swift": p[3].strip(), "not": p[4].strip() if len(p) > 4 else "",
                          "no": i})
     return satirlar, hatalar
+
+
+def bagsiz_oku() -> tuple[dict, list[str]]:
+    """`bagsiz.tsv`: kod · kayıttaki dosya · kayıttaki satır · gerekçe.
+    ({(kod, dosya, satir): gerekçe}, biçim hataları)."""
+    out, hatalar = {}, []
+    if not BAGSIZ.is_file():
+        return {}, [f"defter yok: {BAGSIZ.relative_to(KOK)}"]
+    for i, ham in enumerate(BAGSIZ.read_text(encoding="utf-8").splitlines(), 1):
+        if not ham.strip() or ham.lstrip().startswith("#"):
+            continue
+        p = ham.split("\t")
+        if len(p) < 4 or not p[2].strip().isdigit() or not p[3].strip():
+            hatalar.append(f"bagsiz.tsv:{i} biçim bozuk (gerekçe boş olamaz)")
+            continue
+        out[(p[0].strip(), p[1].strip(), int(p[2]))] = p[3].strip()
+    return out, hatalar
 
 
 def _yaz() -> int:

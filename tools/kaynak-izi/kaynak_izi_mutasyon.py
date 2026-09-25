@@ -38,6 +38,7 @@ import izler  # noqa: E402
 
 NOBET = Path("tools/numbers/kaynak_izi_guard.py")
 KOPYA = [NOBET, Path("tools/kaynak-izi/izler.py"), Path("tools/kaynak-izi/baglar.tsv"),
+         Path("tools/kaynak-izi/bagsiz.tsv"),
          Path("tools/ortak/kaynak.py"), Path("tools/ortak/sunucu_koprusu.sh")]
 TIME = "CryptoHighway/NewComponents/Crypto/TimeSelect.swift"
 COIN = "CryptoHighway/NewComponents/Crypto/CoinValue.swift"
@@ -116,6 +117,21 @@ def mutasyonlar(td: Path, ios: Path):
             p.unlink()
     def m_yorum(): degistir(ios / TIME, 'SKIzKodu("MAG4JXT2")', '// SKIzKodu("MAG4JXT2")')
     def m_bicim(): degistir(ios / TIME, 'SKIzKodu("MAG4JXT2")', 'SKIzKodu("mag4jxt2")')
+    def m_gerekce_sil():
+        p = ios / "tools/kaynak-izi/bagsiz.tsv"
+        p.write_text("".join(s for s in p.read_text(encoding="utf-8").splitlines(keepends=True)
+                             if not s.startswith("UC9FJB6Z\t")), encoding="utf-8")
+    def m_gerekce_bayat():
+        p = ios / "tools/kaynak-izi/bagsiz.tsv"
+        p.write_text(p.read_text(encoding="utf-8") + "MAG4JXT2\tIOS/CryptoHighway/NewComponents/"
+                     "Crypto/TimeSelect.swift\t26\tbağlı satıra yazılmış gerekçe\n", encoding="utf-8")
+    def m_taban_asildi():
+        m_bag_ve_defter()
+        p = ios / "tools/kaynak-izi/bagsiz.tsv"
+        p.write_text(p.read_text(encoding="utf-8")
+                     + "MAG4JXT2\tIOS/CryptoHighway/NewComponents/Crypto/TimeSelect.swift\t26\tx\n"
+                     + "MAG4JXT2\tIOS/CryptoHighway/ViewModel/MarketViewModel.swift\t139\tx\n",
+                     encoding="utf-8")
     def m_hic(): pass
     return [
         ("M1 Swift'te kayıtta olmayan kod", "kayıtta YOK", m_yok_kod, None),
@@ -124,7 +140,8 @@ def mutasyonlar(td: Path, ios: Path):
         ("M4 ⓘ tablosu elle düzenlendi", "EŞİT DEĞİL", m_tablo_elle, None),
         ("M5 defter başka dosyayı gösteriyor", "ÇİZMİYOR", m_defter_yalan, None),
         ("M6 yüzeyden kod söküldü", "ÇİZMİYOR", m_bag_sokuldu, None),
-        ("M7 kod + defter satırı birlikte söküldü", "CIRCIR", m_bag_ve_defter, None),
+        ("M7 kod + defter satırı birlikte söküldü", "gerekçesiz bağsız", m_bag_ve_defter, None),
+        ("M7b söküldü + gerekçe yazıldı (cırcır)", "CIRCIR", m_taban_asildi, None),
         ("M8 defterde olmayan kod çiziliyor", "baglar.tsv'de yok", m_defterde_yok, None),
         ("M9 ⓘ SOURCE TRACE bölümü söküldü", "Y4 SKBilgiSayfasi", m_ibolum, None),
         ("M10 kök sahnesi söküldü", "Y4 SK kökü", m_kok, None),
@@ -134,6 +151,8 @@ def mutasyonlar(td: Path, ios: Path):
         ("M14 köprü adı yanlış", "ÖLÇÜLEMEDİ", m_hic, {"SK_SUNUCU_WORKTREE": "Yok"}),
         ("M15 kod yoruma alındı", "ÇİZMİYOR", m_yorum, None),
         ("M16 kod biçimi bozuk", "8 karakterlik", m_bicim, None),
+        ("M17 bağsızın gerekçesi silindi", "gerekçesiz bağsız", m_gerekce_sil, None),
+        ("M18 bağlı satıra bayat gerekçe", "bayat gerekçe", m_gerekce_bayat, None),
     ]
 
 

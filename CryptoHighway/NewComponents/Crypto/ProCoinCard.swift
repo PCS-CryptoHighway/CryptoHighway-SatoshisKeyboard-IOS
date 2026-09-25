@@ -118,5 +118,12 @@ struct ProCoinCard: View {
             .cardStyle(cornerRadius: normalize(12))
         }
         .buttonStyle(LFAPressStyle())
+        // KAYNAK İZİ — fiyat oyunun ara sunucusundan (`/market/prices`) gelir.
+        // Kartın sağı boş (`Spacer`); kod kartın düğmesinin DIŞINDA durur ki
+        // dokunuşu coin seçiciye gitmesin.
+        .overlay(alignment: .trailing) {
+            SKIzKodu("FK24X5TE")
+                .padding(.trailing, normalizeWidth(12))
+        }
     }
 }

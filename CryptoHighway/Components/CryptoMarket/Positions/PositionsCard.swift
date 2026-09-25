@@ -173,9 +173,13 @@ struct PositionsCard: View {
 
             HStack {
                 VStack(alignment: .leading) {
-                    Text("Value")
-                        .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                    // KAYNAK İZİ — tutar P1X (1 P1X = 1 USDT) olarak basılır.
+                    HStack(spacing: normalizeWidth(6)) {
+                        Text("Value")
+                            .font(.inter(normalize(10), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                        SKIzKodu("BK6RHSEH")
+                    }
 
                     // PARA İŞARETİ (P1XSymbol.swift) — teminat P1X'tir.
                     Text(P1XSymbol.mark(formattedPrice(marginUsd)))

@@ -37,6 +37,7 @@ struct TradingDisclaimerFooter: View {
         //   çizgisi. Aynı cümle, çeyreği kadar yer. Nöbetin kuralı da bu:
         //   "üslup serbesttir, ÖZ değil."
         if !disclaimerVM.tradingFooterText.isEmpty {
+            HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
             Text(disclaimerVM.tradingFooterText)
                 .rdlYazi(.mantra)
                 // 🔴 UYARI OKUNMUYORSA UYARI DEĞİLDİR (2026-09-15 · 21.237)
@@ -51,9 +52,13 @@ struct TradingDisclaimerFooter: View {
                 //   itirazı KUTUYA'ydı, metnin tamlığına değil. Artık sayfanın
                 //   sonunda, ince mono dilde, TAM hâliyle sarıyor.
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, normalizeWidth(16))
-                .padding(.vertical, normalizeHeight(2))
                 .accessibilityLabel(disclaimerVM.tradingFooterText)
+            // KAYNAK İZİ — dip notun "fiyat verisi kamu akışından (Binance)"
+            // cümlesinin izi. Metin sarılır; kod kendi boyunda kalır.
+            SKIzKodu("FKEZ4MKK")
+            }
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.vertical, normalizeHeight(2))
         }
     }
 }
