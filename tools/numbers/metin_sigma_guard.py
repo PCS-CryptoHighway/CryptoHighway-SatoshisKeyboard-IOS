@@ -50,7 +50,7 @@ SOZLESME = SK / "Bilgi" / "SKIkiKatman.swift"
 
 # Kırılmaması KARAR olan roller (§0.3 rol tablosu).
 KIRILMAZ = ("etiket", "rozet", "buyukDeger", "kartBasligi", "dugme", "tus",
-            "bolum", "ad")
+            "bolum", "ad", "istem")
 ASGARI_ROL = 10
 BEKLENEN_OLCEK = "0.76"
 

@@ -569,6 +569,25 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
 
+### E4 · DENETİM D — İSTEM ROLÜ M0 ÖLÇÜSÜNDE (2026-09-25)
+
+- **M0 ölçüsü** (yerel `ch-sk-m0.html`, prompt vuruşu, hesaplanmış stil):
+  12 px · 400 · aralık 3,6 px (0,3 em) · büyük harf · mono · renk
+  rgb(219,231,238) = tema ANA metni (`DBE7EE`) · 1,6 sn `pulse-amber`.
+- **Önce:** `.etiket` rolü (10 pt · soluk) + elle `tracking(12 × 0,3)` —
+  boy küçük, renk soluk, aralık yanlış puntoya göre.
+- **Kod:** yeni RDL rolü **`.istem`** (12 · regular · 0,30 em · büyük harf ·
+  etiket ailesi · Dynamic Type `.footnote`); istem `.rdlYazi(.istem)` +
+  `rdlMetin`. Nabız aynı (0,55 ↔ 1, amber gölge). `yazi_rolu_guard` rol
+  kaydı + büyük harfli roller, `metin_sigma_guard` kırılmaz rollerine
+  `istem` eklendi. Rol bugün tek yerde (M0'da da tek).
+- **Kare:** `karne/m1c/e-istem-once-sonra-m0.png` — önce (`c2-prompt`) ·
+  sonra (`e-istem-sonra`, EN · default tema) · M0 (`m0-prompt`, masaüstü
+  metni "PRESS ANY KEY…"; telefon dalı "TAP THE KEYBOARD", prototip
+  `coarse`). Boy, renk, aralık eşleşti; nabız fazı kareye göre değişir.
+- **KABUL:** `✅ 348 NÖBET, KIRMIZI YOK` · Debug + Release `** BUILD
+  SUCCEEDED **` (yeni uyarı 0) · Classic 0 (yeni rol Classic'te çağrısız).
+
 ### E3 · DENETİM D — LIVE BAYATLIK ZAMANLAYICISI (2026-09-25)
 
 - **Önce:** soket açık kalıp mesaj kesilirse uyanış son fiyatı LIVE
@@ -612,7 +631,7 @@ Bu oturum: **E1** ölü dokunma alanı (`c21db22f`, 8 düğme + nöbet, 348) ·
   iOS'a eşitle, `sk_tr_parite` yeşil. Kural kaynağı: §0.3 "Her şey gerçek" +
   canlı dil (Reader'a sorulmaz, KARAR 13).
 - ✅ **LIVE bayatlık zamanlayıcısı** → E3 (üstte).
-- **İstem rolü** ("TAP THE KEYBOARD", M0 ölçüsü; simülatör + `m0-prompt.png`).
+- ✅ **İstem rolü** → E4 (üstte).
 Uyanış bayrağı KAPALI · Classic kârı #10B981 · rebase YOK.
 
 ### E2 · DENETİM D — ÜÇ DEFTER KALEMİ (2026-09-25, yalnız DURUM.md)

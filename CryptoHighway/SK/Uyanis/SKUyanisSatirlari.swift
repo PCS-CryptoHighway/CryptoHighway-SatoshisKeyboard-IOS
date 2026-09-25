@@ -113,11 +113,12 @@ struct SKUyanisIstemi: View {
             let faz = baglam.date.timeIntervalSinceReferenceDate
                 .truncatingRemainder(dividingBy: 1.6) / 1.6
             let dalga = 0.5 - 0.5 * cos(2 * .pi * faz)
+            // M0 ölçüsü (denetim D): 12 · 400 · 0,3 em · büyük harf · ANA metin
+            // rengi — etiket rolü (10 · soluk) değil; aralık rolün içinde.
             Text(SKUyanisMetin.t("uyanis.istem"))
-                .rdlYazi(.etiket)
-                .tracking(normalize(12) * 0.3)
+                .rdlYazi(.istem)
                 .skTekSatir()
-                .foregroundStyle(Color.rdlSoluk)
+                .foregroundStyle(Color.rdlMetin)
                 .opacity(0.55 + 0.45 * dalga)
                 .shadow(color: Color.rdlVurgu.opacity(0.55 * dalga), radius: normalize(7))
         }

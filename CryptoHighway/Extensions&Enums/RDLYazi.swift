@@ -137,6 +137,11 @@ enum RDLYaziRolu {
     /// kasasız. Etiket rolü DEĞİLDİR — 2026-09-22'ye kadar `.etiket`ti ve
     /// büyük harf + 2,2 pt aralık glifi daireden kaydırıyordu (denetim #8).
     case bilgi
+    /// Uyanış istemi — `TAP THE KEYBOARD` (denetim D, 2026-09-25). M0 ölçüsü:
+    /// 12 px · 400 · 0,3 em · büyük harf · ana metin rengi, 1,6 sn amber nabız
+    /// (prototip `Landing.tsx` `text-xs uppercase tracking-[0.3em]`). Etiket
+    /// rolünden AYRI: etiket 10 px · 0,22 em · soluktur, istem okunmak için var.
+    case istem
 
     /// Tasarım puntosu (ölçek T1 içinde).
     var punto: CGFloat {
@@ -144,7 +149,7 @@ enum RDLYaziRolu {
         case .bolum, .eylem, .ad: return 10
         case .satir, .mantra: return 9
         case .etiket, .rozet, .bilgi: return 10
-        case .dugme, .satirMetni: return 12
+        case .dugme, .satirMetni, .istem: return 12
         case .tus: return 15
         case .kartBasligi: return 14
         case .buyukDeger: return 18
@@ -158,6 +163,7 @@ enum RDLYaziRolu {
         case .bolum, .satir, .ad: return 1
         case .eylem, .mantra: return 1.5
         case .etiket: return 0.22 * punto
+        case .istem: return 0.30 * punto
         case .rozet, .dugme: return 0.15 * punto
         case .tus: return 0.20 * punto
         case .kartBasligi: return 0.04 * punto
@@ -170,7 +176,7 @@ enum RDLYaziRolu {
     var kasa: Text.Case? {
         switch self {
         case .bolum, .satir, .eylem: return .uppercase
-        case .etiket, .rozet, .dugme, .tus: return .uppercase
+        case .etiket, .rozet, .dugme, .tus, .istem: return .uppercase
         case .ad, .mantra, .kartBasligi, .buyukDeger, .satirMetni, .bilgi: return nil
         }
     }
@@ -180,7 +186,7 @@ enum RDLYaziRolu {
     var agirlik: Font.Weight {
         switch self {
         case .bolum, .satir, .eylem, .ad, .mantra: return .black
-        case .etiket, .satirMetni, .bilgi: return .regular
+        case .etiket, .satirMetni, .bilgi, .istem: return .regular
         case .rozet, .dugme, .tus, .kartBasligi, .buyukDeger: return .bold
         }
     }
@@ -191,7 +197,7 @@ enum RDLYaziRolu {
         switch self {
         // 1.3 rolleri etiket ailesidir (bugünkü mono imza).
         case .bolum, .satir, .eylem, .ad, .mantra,
-             .etiket, .rozet, .dugme, .tus:
+             .etiket, .rozet, .dugme, .tus, .istem:
             return TemaYonetici.yazi.etiket
         case .kartBasligi:
             return TemaYonetici.yazi.baslik
@@ -207,7 +213,7 @@ enum RDLYaziRolu {
         switch self {
         case .kartBasligi: return .headline
         case .buyukDeger: return .title3
-        case .satirMetni, .dugme, .tus: return .footnote
+        case .satirMetni, .dugme, .tus, .istem: return .footnote
         default: return .caption2
         }
     }

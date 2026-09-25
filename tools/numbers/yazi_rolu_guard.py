@@ -97,8 +97,9 @@ CIPA = Path(__file__).resolve().parent / "fikstur/YaziRoluFiksturu.swift.ornek"
 # `bilgi` (2026-09-22, denetim #8): ⓘ glifinin rolü — kasasız, aralıksız.
 ROLLER = ("bolum", "satir", "eylem", "ad", "mantra",
           "etiket", "rozet", "dugme", "tus",
-          "kartBasligi", "buyukDeger", "satirMetni", "bilgi")
-BUYUK_ROLLER = ("bolum", "satir", "eylem", "etiket", "rozet", "dugme", "tus")
+          "kartBasligi", "buyukDeger", "satirMetni", "bilgi", "istem")
+# `istem` (2026-09-25, denetim D): uyanış istemi, M0 ölçüsü 12 · 0,3 em · büyük.
+BUYUK_ROLLER = ("bolum", "satir", "eylem", "etiket", "rozet", "dugme", "tus", "istem")
 DOKUNULMAZ_ROLLER = ("ad", "mantra", "kartBasligi", "buyukDeger", "satirMetni", "bilgi")
 MONO_TABAN = 0          # ÖLÇÜLDÜ 2026-09-14, GENİŞ süpürgeden SONRA
                         # (dar taramada 6 görünüyordu; gerçek kapsam 365'ti)
