@@ -58,7 +58,9 @@ final class SKUyanisAkisi {
     /// AI satırının harf aralığı (ms). Kaynak: `Landing.tsx`
     /// `setInterval(…, 42)` — adlandırılmış bir sabit değil, satır içi sayı;
     /// bu yüzden `SKUyanisZamanlari`nda (A3) değil burada.
-    static let aiHarfMs = 42
+    // `nonisolated`: sabit bir sayı; `SKUyanisSatirlari.aiHarfi` (izolasyonsuz)
+    // okur — ana aktöre bağlı kalınca Swift 6 uyarısı veriyordu (denetim D).
+    nonisolated static let aiHarfMs = 42
     /// Klavyenin belirmesi (ms). Kaynak: `Landing.tsx` klavye kabı
     /// `transition-[opacity,max-width] duration-[1400ms]`. ⚠ Adlı sabit
     /// olduğu için `hareket_dili_guard` H2 (literal süre alfabesi) onu

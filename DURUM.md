@@ -562,6 +562,35 @@ biçiminde, komşuları CH satırı — hangisi · (4) SF Pro ayrı yazı seçen
 seçimi bugün yalnız 533 rol çağrısını değiştirir (1.473 doğrudan Inter +
 ≈487 doğrudan mono dinlemez) — tamamı M1-E göçüyle · (6) Forge/CRT/Serif/Tech.
 
+### DEVİR — D1–D3 sonrası (2026-09-25, `sk-m1c`, bağlam %25'te durdu)
+
+Bu oturum: **0** Ayarlar › Görünüm komşu biçiminde (`97dad075`) · **D1** üç
+nöbet körlüğü (`a15318d6`) · **D2** tuş bırakışı (`57f09ce4`) · **D3**
+`aiHarfMs` uyarısı. **Kalan D kalemleri (sırayla):** istem rolü ("TAP THE
+KEYBOARD" M0 ölçüsü) · LIVE bayatlık zamanlayıcısı · uyanış ⓘ
+"prototype/browser/doğrudan Binance" dili · mimari notu tablosunun iki eski
+hatası (TRANSFORM_MS yeri, iki geri dönüş) · A4 KISMİ + kanon genişlemesi
+açık istisnalar tablosuna (#10) · 5 Ekim notu (üç nöbet: `sk_anatomi` A4,
+`kare_uyumu`, `nobet_vakum_kapisi` GECICI_YUKSELIS). Sonra **C4**.
+Uyanış bayrağı KAPALI · Classic kârı #10B981 · rebase YOK.
+**Araç:** simülatöre dokunuş ÇALIŞIYOR (`mcp` tap) ama `SettingsSectionRow`
+yalnız yazıya dokununca açılıyor (0'daki bulgu). Kare betiği
+`-kabukProbe -seedProbeDefaults -hasSeenFirstLaunchDisclaimer YES -sk_kabuk
+sk|classic -sk_kok_probe ayarlar`. Animasyon kanıtı: `simctl io recordVideo
+--codec=h264` + AVFoundation kare çıkarıcı (swiftc, scratchpad; ffmpeg yok)
++ `-skTus KeyG -skTusGecikme 5000 -skBeat awake`.
+**Reader'a açık:** Ayarlar satırlarının ölü orta alanı (iki kabuk; öneri:
+`SettingsSectionRow`a `contentShape(Rectangle())` — görünüm 0, Classic
+davranışı da düzelir) + önceki devrin (1)(2)(4)(5)(6) soruları.
+
+### D3 · DENETİM D — `aiHarfMs` @MainActor UYARISI (2026-09-25)
+
+- `SKUyanisAkisi` `@MainActor`; sabit `aiHarfMs` izolasyonsuz
+  `SKUyanisSatirlari.aiHarfi`den okunuyordu → Swift 6 uyarısı.
+  `nonisolated static let` — değer aynı (42).
+- **KABUL:** Debug derlemesinde `SKUyanis…warning` 0 · Debug + Release
+  `** BUILD SUCCEEDED **` · `✅ 347 NÖBET, KIRMIZI YOK` · Classic 0.
+
 ### D2 · DENETİM D — TUŞ BIRAKIŞI: 90 ms KALKIŞ + 420 ms SÖNÜŞ (2026-09-25)
 
 - **Önce:** flaş 110 ms sonra tuş ANINDA dinlenme rengine ve yerine
