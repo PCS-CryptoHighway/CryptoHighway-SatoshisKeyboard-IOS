@@ -2,6 +2,9 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de.
 
+## 2026-09-26 · TF 2007 YÜKLENDİ (sk @ `ed0b18d5` = sk-gezinme)
+- Reader'ın TF 2006 gezinme bildirimi (sekme geçişinde tepe, tekrar basış geometrisi, fazla katman) düzeltildi: dünya başına üst kayma, Pro gerçek tepe işareti, dünya girişi tepeden, çift dokunuş penceresi, her kaydırılabilir dünyada iki aşama (kaydırılmışsa tepe, tepedeyse yenile/coin), SK'de tek başlık (HeaderView yok), tur tekrar düğmesi çekmecede, yatay yayın yutuluyor. Orkestra elle doğruladı (ORKESTRA 19:3x). Orkestra yükledi (izin kuralı): 348 nöbet · ARCHIVE/EXPORT SUCCEEDED · SKAPIBase=http://192.168.1.101:3000 · Upload succeeded. Açık: cihaz FPS/hitch (perf_sample), push/pop tek kapsül karesi, yapışkan şerit (M1-E).
+
 ## 2026-09-26 · SK GEZİNME/CHROME ONARIMI — Reader'ın TF 2006 üç şikâyeti (dal `sk-gezinme`, worktree `../IOS-gezinme`, taban `a43186e9`; Fable 5.1 · High; `sk`ye birleşme ve TF orkestrada)
 
 > Kaynak: `DENETIM-GEZINME-2026-09-26.md` (A kusur tablosu · B fazlalık · C kabul). Reader (TF 2006): (1) Pro'da aşağı kaydırıp başka sekmeye geçince (çift dokununca da) sayfa en üstten başlamıyor · (2) aynı sekmeye tekrar basış yanlış içeriği tepeye alıyor · (3) fazladan katman/bileşen var. **Classic'e dokunan üç şey ayrı satırda** (aşağıda), `MainTabView.swift` diff'i **yalnız 7 yorum satırı**.
