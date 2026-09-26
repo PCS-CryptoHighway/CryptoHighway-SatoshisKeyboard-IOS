@@ -794,10 +794,29 @@ BINANCE_WS_ENABLED=true HOST=0.0.0.0 npm run dev`, arka plan; "yeniden başlatma
 kuralı yeniden başlatmayı yasaklıyordu, çalışan süreç yoktu — ayrı satırla
 yazıyorum). Binance WS bağlı, tikler akıyor. Bu oturum kapanınca süreç düşebilir.
 
+### C5g · ORKESTRA DENETİMİ (2026-09-26, `sk-m1c` @ facc7f94 → bu commit) — 8 madde
+
+| # | madde | yapılan | kanıt |
+|---|---|---|---|
+| 8 | `sk` fc8c47ba (build 2007 teslim-log) | birleşti (`21c070d0`), yalnız DURUM çakışması, iki taraf kaldı | `git log` |
+| 1 | ⓘ açıkken akış dursun | `SKUyanisAkisi.bilgiAcik` (kök `bilgiDurumu(acik:)` çağırır, alan okumaz — `kok_gozlem`); `sonra()` 50 ms adımlarla sayar, ⓘ açıkken geçen süre SAYILMAZ, kapanınca kaldığı yerden sürer. Sunucu saatleri (strike/arcade) durmaz, yalnız sahne bekler | strike-live'da ücret ⓘ açıldı; 20:58:46'da (açılıştan 89 sn) günlük `strike-result`te, leaderboard YOK (`karne/m1c/c5g-bilgi-acik-akis-durdu.png`); TAMAM → 10 sn içinde `leaderboard` + `connect` günlüğe düştü (`c5g-bilgi-kapandi.png`) |
+| 2 | kapalı arcade kartında ⓘ vaat okutuyor | `SKArcadeKapaliKarti`'ndan `arcade.round` ⓘ'si kalktı (L238) | `karne/skbeat/arcade-call.png` |
+| 3 | "TERMİNALİ AÇ" Classic'te Activity'ye iniyordu | `tamamla` çıkışı döner; coordinator `cikis == .secimiKoru && mod == .classic` ⇒ yeni kökte `router.navigateToTerminal(.signal)` — etiket = varış (SK: kabuk durumu Terminal çipini seçer, değişmedi) | Classic test hesabı: `karne/m1c/c5g-terminal-classic.png` (NewTerminalView açıldı) · SK hesap karesi ÖLÇÜLEMEDİ (test hesabı Classic; yeni hesap gerek) |
+| 4 | Sign in with Apple özel teal düğme | sheet düğmeleri = CH'nin `OAuthReauthSheet` düğmeleri: Apple siyah (`oauthMurekkep`) + beyaz `applelogo` etiketi, Google açık zemin + mürekkep, `interOlcekli 14 semibold`, köşe 12, `LFAPressStyle`, `.login` sesi | derleme; kare çekilmedi (sheet dokunuşla açılır, önceki kare `c5`) |
+| 5 | gold şeridi | prototip/M0 `data-gold-counter` **sağda, şeridin altında** (`fixed right-3 top-10` — "ortalı" değil; kaynak `Landing.tsx:229`): çerçeveli çip · `bar.gold` ⓘ · yalnız `gold > 0` · tek rol satır metni (docstring = kod). Şerit prototipteki gibi ortalı kaldı. Çip 40 pt'de fiyat kartına değiyordu (ölçüldü) → 32 | `karne/skbeat/*` (tümü) |
+| 6 | 13 karenin 8'i bayat | **11 kare bugünkü build'le yeniden** (TR · Pro · imzalı Debug · oturumlu): intro · prompt · waking (`-skTus KeyG -skTusGecikme 2500`, 3,9 sn) · awake · strike-offer · strike-live/result/leaderboard (gerçek LONG dokunuşu + günlük olayına bağlı kare betiği `strike-kareler.sh`: 21:02:44 / :58 / 21:03:00) · connect · identity (6 sn; 9 sn'de `IDENTITY_MS` geçmiş oluyordu) · arcade-call. **arcade-locked · arcade-result kaldırıldı**: uç yok, DEBUG notlu kare A4'e sayılmaz ⇒ `sk_anatomi` **A4 11/13 KISMİ**, eksik ikisi ÖLÇÜLEMEDİ (son 2026-10-05) | `karne/skbeat/` 11 PNG · yan yana `karne/m1c/c5g-{intro,prompt,awake,strike-offer,strike-live,strike-result,leaderboard,connect,identity,arcade-call}-karsilastirma-m0.png` + `c5g-waking.png` (M0'da waking satırı yok) |
+| 7a | OFFLINE'ken SK·AI "piyasa canlı" | `SKUyanisAISatiri` beslemeyi okur: OFFLINE/BAĞLANIYOR → `uyanis.ai.cevrimdisi` ("…Piyasa şu an çevrimdışı. Benimle bekle.") EN+TR | derleme; OFFLINE karesi çekilmedi |
+| 7b | "−$0.00" | `SKStrikeBicim` önce basamağa yuvarlar, sıfırsa işaret yok (`dolar` · `isaretliDolar` · `yuzde`) | kod |
+| 7c | identity klavye kartı | **sabit metin, sunucudan okunmuyor** ("Satoshi's Keyboard Standard +0 · 1.0x · 10 seviye + dönüşüm"; kaynak prototip `keyboardName/leverageOf`, sunucuda klavye envanteri ucu yok) — yazıldı | — |
+| 7d | Pro zemin ↔ M0 | dokunulmadı (M1-E) | — |
+
+Nöbet ilk koşuda 2 kırmızı (`dinamik_tip`: sabit punto → `interOlcekli` · `kok_gozlem`: kök `akis.bilgiAcik` okuyordu → metot çağrısı), düzeltildi → **✅ 352 NÖBET, KIRMIZI YOK**. Debug + Release (SK-m1c) `** BUILD SUCCEEDED **`. Chrome dosyaları 0 satır. Araç notu: `simctl io screenshot` var olan dosyanın üstüne yazmaz (önce sil) · zsh fonksiyonunda `$2` sözcüklere ayrılmaz (`${=2}`) — ilk tur 8 kare bu yüzden Classic'i çekmişti, fark edildi, yeniden çekildi.
+
 ### DEVİR — C5 sonrası (2026-09-26, `sk-m1c`; öncesi › "DEVİR — C4d + U2 sonrası")
 
 **Bu oturum kapandı.** C5-0 birleşim · C5a ⓘ costs · C5b ısı/nabız + A3 · C5c connect/
-identity/gold · C5d arcade (kapalı hâl) · C5e 13/13 kare · C5f misafir ölçümü.
+identity/gold · C5d arcade (kapalı hâl) · C5e kareler · C5f misafir ölçümü · **C5g orkestra
+denetimi (8 madde)** — A4 **11/13** (arcade-locked/result uç gelince).
 **Sıradaki:** (1) **Server:** arcade uçları (sözleşme C5d tablosu) + h.34 başlangıç
 paketi (bağlanmada 10.000 $) + `SK_WALLET_ENABLED` kararı · (2) iOS: uç gelince
 arcade sahneleri oturumlu kare (`-skBeat arcade-call/locked/result`) + gold uçuşu

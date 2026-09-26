@@ -40,6 +40,8 @@ struct SKUyanisRoot: View {
         ZStack(alignment: .top) {
             SKUyanisSahnesi(akis: akis)
                 .environment(\.skBilgiAc, { bilgiIstegi = $0 })
+                // ⓘ açıkken akışın zamanlayıcıları durur (KARAR 10; SKUyanisAkisi.bilgiAcik).
+                .onChange(of: bilgiIstegi) { _, yeni in akis.bilgiDurumu(acik: yeni != nil) }
             SKBilgiSayfasi(istek: $bilgiIstegi)
             // Kutlama tuvali (M1-C4) — dokunmayı yutmaz, havuz boşken kare yok.
             SKParcacikKatmani(havuz: .ortak)
@@ -143,7 +145,15 @@ private struct SKUyanisSahnesi: View {
             // sönüş `waking` karesinde istemi hâlâ gösteriyordu).
         }
         .background(Color.rdlZemin.ignoresSafeArea())
-        // Uçan gold: sonuç kartındaki rozetten şeritteki sayaca (M1-C5c).
+        // Gold çipi (prototip `data-gold-counter`: `fixed right-3 top-10`, şeridin
+        // altında sağda; yalnız gold > 0). Sunucu bakiyesi; yoksa yok.
+        .overlay(alignment: .topTrailing) {
+            // Şerit ~30 pt; çip 32'de başlar, içerik 30 + 32 = 62'de (ölçüldü: 40'ta fiyat kartına değiyordu).
+            SKUyanisGoldSayaci(depo: .ortak)
+                .padding(.top, normalize(32))
+                .padding(.trailing, normalize(12))
+        }
+        // Uçan gold: sonuç kartındaki rozetten sağ üstteki gold çipine (M1-C5c).
         .overlay { SKUcanGold(depo: .ortak, kalkis: akis.goldRozetCercevesi) }
         // Kilitli turda ESC tuşunun üstünde alev + "Day N" (prototip `FlameOnKey`).
         .overlay {
@@ -253,9 +263,6 @@ private struct SKUyanisSeridi: View {
                 Text(SKUyanisMetin.t("uyanis.serit.sanal"))
                 SKBilgiDugmesi(kimlik: "landing.prototype")
                     .frame(height: RDLOlcu.bilgiCapi)   // 44'lük dokunma alanı taşar, satır ince kalır
-                Spacer(minLength: 0)
-                // Gold sayacı (prototip `data-gold-counter`): sunucu bakiyesi, yoksa yok.
-                SKUyanisGoldSayaci(depo: .ortak)
             }
             .rdlYazi(.etiket)
             .skTekSatir()

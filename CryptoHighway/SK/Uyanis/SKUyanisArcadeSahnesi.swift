@@ -67,11 +67,10 @@ private struct SKArcadeKapaliKarti: View {
 
     var body: some View {
         VStack(spacing: normalize(12)) {
-            HStack(spacing: normalize(6)) {
-                Text(SKUyanisMetin.t("uyanis.arcade.baslik"))
-                    .rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
-                SKBilgiDugmesi(kimlik: "arcade.round").frame(height: RDLOlcu.bilgiCapi)
-            }
+            // ⓘ YOK: `arcade.round` sayfası açık olmayan bir özelliğin vaadini okuturdu
+            // (L238: hazır olmayan sayfa listelenmez; orkestra denetimi 2026-09-26).
+            Text(SKUyanisMetin.t("uyanis.arcade.baslik"))
+                .rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
             Text(SKUyanisMetin.t("uyanis.arcade.kapali"))
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlMetin)

@@ -57,6 +57,9 @@ final class AppCoordinator: Coordinator {
     /// ZAYIF: auth akışı kökü değiştirirse kendiliğinden düşer ve kilit
     /// açılır — ayrı bir sıfırlama yolu unutulamaz.
     private weak var uyanisHost: UIViewController?
+    /// Uyanış "Open the terminal" ile bitti ve oyuncunun seçimi Classic'te kaldı
+    /// (h.46a): etiket = varış — Classic'in Terminal ekranı yeni kökte itilir.
+    private var classicTerminalIstegi = false
 
     init(window: UIWindow?) {
         self.window = window
@@ -600,6 +603,10 @@ final class AppCoordinator: Coordinator {
         let currentLangCode = LanguageManager.shared.currentLanguage
 
         let router = MainFlowRouter()
+        if classicTerminalIstegi {
+            classicTerminalIstegi = false
+            router.navigateToTerminal(.signal)
+        }
         // Kabuk değişimi bu router'ı sıfırlar (denetim #43; gerekçe
         // `MainFlowRouter.kabukDegisimindeSifirla`).
         SKKabukSecimi.ortak.bagla(router)
@@ -623,8 +630,12 @@ final class AppCoordinator: Coordinator {
             // (yarıda kesilirse Classic'te açılmasın); cevaplıysa korunur.
             let yanitliydi = SKUyanisKaydi.basla()
             let akis = SKUyanisAkisi(baslangic: SKUyanisProbu.baslangic ?? .intro,
-                                     basladigindaYanitliydi: yanitliydi) { [weak self] in
+                                     basladigindaYanitliydi: yanitliydi) { [weak self] cikis in
                 self?.uyanisHost = nil
+                // Plan §0.3: "Open the terminal → Fun › Terminal". SK'de kabuk durumu
+                // Terminal çipini seçer; Classic'te (seçim korunur) aynı söz Classic'in
+                // Terminal ekranına gider — düğme ne diyorsa oraya.
+                self?.classicTerminalIstegi = (cikis == .secimiKoru && SKKabukSecimi.ortak.mod == .classic)
                 self?.startMainFlow()
             }
             hosting = UIHostingController(rootView: ortakOrtam(SKUyanisRoot(akis: akis), router: router,

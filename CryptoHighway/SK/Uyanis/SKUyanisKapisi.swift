@@ -87,10 +87,12 @@ enum SKUyanisKaydi {
 
     /// "Open the terminal" — uyanışın TEK çıkışı (not §3). Sıra: bitiş
     /// kaydı (cihaz + hesap) → h.46a çıkışı.
-    static func tamamla(basladigindaYanitliydi: Bool) {
+    @discardableResult
+    static func tamamla(basladigindaYanitliydi: Bool) -> SKUyanisCikis {
         UserDefaults.standard.set(true, forKey: SKUyanisKapisi.anahtar)
         SKUyanisHesapKaydi.tamamlaYaz()
-        switch SKUyanisKapiKurali.cikis(basladigindaYanitliydi: basladigindaYanitliydi) {
+        let cikis = SKUyanisKapiKurali.cikis(basladigindaYanitliydi: basladigindaYanitliydi)
+        switch cikis {
         case .skTerminal:
             SKKabukKarti.yanitla(.sk)
             SKKabukDurumu.ortak.sec(.terminal, "fun")
@@ -101,6 +103,7 @@ enum SKUyanisKaydi {
             break
         }
         SKUyanisProbu.tuketildi = true
+        return cikis
     }
 }
 

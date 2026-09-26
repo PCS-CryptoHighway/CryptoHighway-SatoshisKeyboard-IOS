@@ -132,11 +132,18 @@ private struct SKUyanisCuzdanSheet: View {
                 .rdlYazi(.satirMetni)
                 .foregroundStyle(Color.rdlSoluk)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(spacing: normalize(12)) {
-                kapi(.apple, sistemIkon: "applelogo") {
+            // Rol kuralı: CH'nin kendi Apple/Google düğmeleri (`OAuthReauthSheet`) —
+            // Apple siyah zemin + beyaz yazı (resmi stil; özel renk App Store riski),
+            // Google açık zemin + mürekkep yazı. Aynı yazı, aynı yükseklik, aynı köşe.
+            VStack(spacing: 12) {
+                kapi(.apple, zemin: Color.oauthMurekkep, yazi: .white) {
+                    Label(SKUyanisMetin.t(SKCuzdanSaglayici.apple.metinAnahtari), systemImage: "applelogo")
+                } kimlik: {
                     try await authVM.getAppleCredential()
                 }
-                kapi(.google, sistemIkon: nil) {
+                kapi(.google, zemin: .colorTextDark, yazi: Color.oauthMurekkep) {
+                    Label(SKUyanisMetin.t(SKCuzdanSaglayici.google.metinAnahtari), image: "google")
+                } kimlik: {
                     try await authVM.getGoogleCredential()
                 }
             }
@@ -163,31 +170,22 @@ private struct SKUyanisCuzdanSheet: View {
         .overlay { if akis.kimlikBekleniyor { ProgressView().tint(Color.rdlVurgu) } }
     }
 
-    private func kapi(_ s: SKCuzdanSaglayici, sistemIkon: String?,
-                      kimlik: @escaping () async throws -> AuthCredential) -> some View {
+    private func kapi<E: View>(_ s: SKCuzdanSaglayici, zemin: Color, yazi: Color,
+                               @ViewBuilder etiket: @escaping () -> E,
+                               kimlik: @escaping () async throws -> AuthCredential) -> some View {
         Button {
-            SFXManager.shared.haptic(.medium)
-            SKSesCalar.ortak.cal(.click)
+            SFXManager.shared.playEnhanced(.login, haptic: .medium)
             akis.bagla(s, kimlik: kimlik)
         } label: {
-            HStack(spacing: normalize(8)) {
-                if let sistemIkon {
-                    Image(systemName: sistemIkon).accessibilityHidden(true)
-                } else {
-                    Image("google").resizable().scaledToFit()
-                        .frame(width: normalize(16), height: normalize(16))
-                        .accessibilityHidden(true)
-                }
-                Text(SKUyanisMetin.t(s.metinAnahtari))
-                    .rdlYazi(.dugme)
-                    .skTekSatir()
-            }
-            .foregroundStyle(Color.rdlVurguUstu)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: normalize(6)))
-            .contentShape(Rectangle())
+            etiket()
+                .font(.interOlcekli(normalize(14), relativeTo: .subheadline, weight: .semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, normalizeHeight(12))
+                .background(zemin)
+                .foregroundStyle(yazi)
+                .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LFAPressStyle())
         .disabled(akis.kimlikBekleniyor)
     }
 }

@@ -153,6 +153,7 @@ enum SKUyanisMetin {
         "uyanis.arcade.hata.icinde": "You're already in this round.",
         "uyanis.arcade.hata.gold": "Not enough gold for the entry.",
         "uyanis.arcade.hata.bakiye": "Not enough virtual dollars.",
+        "uyanis.ai.cevrimdisi": "I've been asleep since 2009. The market is offline right now. Wait with me.",
     ]
 
     static func t(_ key: String) -> String {

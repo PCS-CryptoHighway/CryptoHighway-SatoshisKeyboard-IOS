@@ -144,13 +144,22 @@ final class SKUyanisAkisi {
     @ObservationIgnored private var sonNabizSaniye = -1
 
     @ObservationIgnored private var bekleyenler: [Task<Void, Never>] = []
-    @ObservationIgnored private let bitis: () -> Void
+    @ObservationIgnored private let bitis: (SKUyanisCikis) -> Void
+    /// Bir ⓘ sayfası açık mı (kök yazar). Açıkken vuruş zamanlayıcıları DURUR,
+    /// kapanınca kaldıkları yerden sürer — sonuç ekranı dersin kendisidir
+    /// (KARAR 10; orkestra denetimi 2026-09-26: ücret ⓘ açıkken sonuç ve
+    /// leaderboard sheet arkasında geçiyordu). Sunucu saatleri (strike, arcade)
+    /// durmaz: pozisyon sunucuda sürer, yalnız SAHNE bekler.
+    private(set) var bilgiAcik = false
+
+    /// Kök ⓘ sayfasının açılış/kapanışını bildirir (kök alan OKUMAZ, yalnız çağırır).
+    func bilgiDurumu(acik: Bool) { bilgiAcik = acik }
     /// h.46a'nın girdisi: oyuncu kabuk sorusunu uyanış BAŞLAMADAN önce
     /// cevaplamış mıydı (`SKUyanisKaydi.basla()`). Bitişte seçim buna göre
     /// korunur ya da SK › Fun › Terminal'e inilir.
     @ObservationIgnored private let basladigindaYanitliydi: Bool
 
-    init(baslangic: SKVurus = .intro, basladigindaYanitliydi: Bool, bitis: @escaping () -> Void) {
+    init(baslangic: SKVurus = .intro, basladigindaYanitliydi: Bool, bitis: @escaping (SKUyanisCikis) -> Void) {
         self.vurus = baslangic
         self.basladigindaYanitliydi = basladigindaYanitliydi
         self.bitis = bitis
@@ -569,8 +578,8 @@ final class SKUyanisAkisi {
         arcadeGorevi?.cancel()
         bekleyenler.forEach { $0.cancel() }
         bekleyenler.removeAll()
-        SKUyanisKaydi.tamamla(basladigindaYanitliydi: basladigindaYanitliydi)
-        bitis()
+        let cikis = SKUyanisKaydi.tamamla(basladigindaYanitliydi: basladigindaYanitliydi)
+        bitis(cikis)
     }
 
     // MARK: - Geçiş
@@ -666,9 +675,18 @@ final class SKUyanisAkisi {
         return Int(Date().timeIntervalSince(b) * 1000)
     }
 
+    /// Zamanlayıcı adımı: ⓘ açıkken geçen süre SAYILMAZ (duraklat/sürdür).
+    static let zamanlayiciAdimiMs = 50
+
     private func sonra(ms: Int, _ is: @escaping @MainActor (SKUyanisAkisi) -> Void) {
         let t = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(ms))
+            var kalan = ms
+            while kalan > 0 {
+                let adim = min(kalan, Self.zamanlayiciAdimiMs)
+                try? await Task.sleep(for: .milliseconds(adim))
+                guard !Task.isCancelled, let self else { return }
+                if !self.bilgiAcik { kalan -= adim }
+            }
             guard !Task.isCancelled, let self else { return }
             `is`(self)
         }

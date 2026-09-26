@@ -37,18 +37,30 @@ enum SKStrikeBicim {
     /// (`SKUyanisFiyat`, tek yer; `dolar_isareti_guard`).
     static func usdMetin(_ n: Double) -> String { SKUyanisFiyat.metin(abs(n)) }
 
+    /// Basamağa yuvarlanmış değer: "−$0.00" (negatif sıfır) doğmaz.
+    private static func yuvarla(_ n: Double, basamak: Int) -> Double {
+        let k = pow(10.0, Double(basamak))
+        let y = (n * k).rounded() / k
+        return y == 0 ? 0 : y
+    }
+
     /// `fmtUsd`: eksi işaretli, artı işaretsiz.
-    static func dolar(_ n: Double) -> String { n < 0 ? eksi + usdMetin(n) : usdMetin(n) }
+    static func dolar(_ n: Double) -> String {
+        let y = yuvarla(n, basamak: 2)
+        return y < 0 ? eksi + usdMetin(y) : usdMetin(y)
+    }
 
     /// `fmtSignedUsd`.
     static func isaretliDolar(_ n: Double) -> String {
-        n > 0 ? "+" + usdMetin(n) : (n < 0 ? eksi + usdMetin(n) : usdMetin(n))
+        let y = yuvarla(n, basamak: 2)
+        return y > 0 ? "+" + usdMetin(y) : (y < 0 ? eksi + usdMetin(y) : usdMetin(y))
     }
 
     /// `fmtPct(n, 2)`.
     static func yuzde(_ n: Double, basamak: Int = 2) -> String {
-        let s = String(format: "%.\(basamak)f%%", abs(n))
-        return n > 0 ? "+" + s : (n < 0 ? eksi + s : s)
+        let y = yuvarla(n, basamak: basamak)
+        let s = String(format: "%.\(basamak)f%%", abs(y))
+        return y > 0 ? "+" + s : (y < 0 ? eksi + s : s)
     }
 
     /// `fmtLeverage`: "5.0x".

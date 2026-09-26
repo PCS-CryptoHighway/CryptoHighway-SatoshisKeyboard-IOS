@@ -3,7 +3,7 @@
 //  CryptoHighway · Satoshi's Keyboard uyanışı (M1-C5c)
 //
 //  ═══ NE ═══════════════════════════════════════════════════════════════════
-//  Uyanıştaki GOLD: sayaç (şeritte) + uçan gold (sonuç kartından sayaca).
+//  Uyanıştaki GOLD: çip (şeridin altında sağda) + uçan gold (sonuç kartından çipe).
 //  Sayı yalnız SUNUCUDAN okunur: `GET /users/:id/items?itemCode=GOLD`
 //  (`UserRepository.fetchUserItemByCode`, önbelleksiz). İstemci gold
 //  hesaplamaz; strike'ın gold'unu sunucu yazar, biz yeniden OKURUZ.
@@ -62,27 +62,33 @@ final class SKUyanisGoldDeposu {
     func ucusBitti() { ucan = nil }
 }
 
-// MARK: - Sayaç (şeritte)
+// MARK: - Gold çipi
 
-/// Şeridin sağ ucundaki gold çipi — prototip `data-gold-counter`. Rol: etiket
-/// (şeridin kendi rolü), sayı `monospacedDigit` + sayısal geçiş.
+/// Prototip `data-gold-counter` (`Landing.tsx`): şeridin altında sağda, çerçeveli
+/// çip — "N gold ⓘ", yalnız `gold > 0`. Rol: SATIR METNİ (üst çubuğun gold çipiyle
+/// aynı: sayı + birim, ana metin rengi); çerçeve vurgu %60 (`border-amber-dim`).
 struct SKUyanisGoldSayaci: View {
     let depo: SKUyanisGoldDeposu
 
     var body: some View {
-        if let g = depo.gold {
-            // Rol kuralı: üst çubuğun gold çipiyle AYNI görünüm (`SKUstBar.deger`:
-            // satır metni · ana metin rengi · sayı + birim).
-            HStack(spacing: normalize(2)) {
-                Text(verbatim: TrueScale.exact(g))
-                    .monospacedDigit()
-                    .contentTransition(.numericText(value: Double(g)))
-                    .animation(RDLMotion.honest(RDLMotion.ceremony, travel: false), value: g)
-                Text(AppLocale.t("sk.birim.gold", value: "gold"))
+        if let g = depo.gold, g > 0 {
+            HStack(spacing: normalize(6)) {
+                HStack(spacing: normalize(2)) {
+                    Text(verbatim: TrueScale.exact(g))
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: Double(g)))
+                        .animation(RDLMotion.honest(RDLMotion.ceremony, travel: false), value: g)
+                    Text(AppLocale.t("sk.birim.gold", value: "gold"))
+                }
+                .rdlYazi(.satirMetni)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlMetin)
+                SKBilgiDugmesi(kimlik: "bar.gold").frame(height: RDLOlcu.bilgiCapi)
             }
-            .rdlYazi(.satirMetni)
-            .skTekSatir()
-            .foregroundStyle(Color.rdlMetin)
+            .padding(.horizontal, normalize(8))
+            .padding(.vertical, normalize(4))
+            .background(Color.rdlKart.opacity(0.9), in: RoundedRectangle(cornerRadius: normalize(2)))
+            .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlVurgu.opacity(0.6), lineWidth: 1))
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { depo.sayacCercevesi = $0 }
             .accessibilityElement(children: .combine)
         }

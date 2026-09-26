@@ -131,12 +131,18 @@ struct SKUyanisAISatiri: View {
     let uyanikBaslangic: Date
 
     var body: some View {
-        let metin = SKUyanisMetin.t("uyanis.ai")
+        // Her şey gerçek: besleme OFFLINE ise satır "piyasa canlı" demez.
+        SKBeslemeOkuyucu { durum, _ in
+            govde(SKUyanisMetin.t(durum == .canli ? "uyanis.ai" : "uyanis.ai.cevrimdisi"))
+        }
+    }
+
+    private func govde(_ metin: String) -> some View {
         // Kadans harfin kendisi (42 ms, `.periodic`): kare hızında çizmek
         // için sebep yok. Satır `awake` bitince (strike-offer) söküldüğü için
         // çizelgenin ömrü en çok AI_DELAY + n·42 + OFFER_AFTER_AI kadardır.
         let bitisMs = SKUyanisZamanlari.aiGecikmesiMs + metin.count * SKUyanisAkisi.aiHarfMs
-        TimelineView(.periodic(from: uyanikBaslangic, by: Double(SKUyanisAkisi.aiHarfMs) / 1000)) { baglam in
+        return TimelineView(.periodic(from: uyanikBaslangic, by: Double(SKUyanisAkisi.aiHarfMs) / 1000)) { baglam in
             let gecen = min(bitisMs, Int(baglam.date.timeIntervalSince(uyanikBaslangic) * 1000))
             let n = SKUyanisYazim.aiHarfi(gecen: gecen, toplam: metin.count)
             if n > 0 {
