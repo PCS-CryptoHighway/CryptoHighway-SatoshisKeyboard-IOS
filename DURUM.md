@@ -30,7 +30,7 @@
 
 **Build:** Debug (iPhone 18 Pro sim) `** BUILD SUCCEEDED **` (`karne/gezinme/build-debug-6.log`) · Release (generic sim) `** BUILD SUCCEEDED **` (`build-release-2.log`); Release ikilisinde `sk_cift_probe`/`ciftDokunusTepeye`/`degisimdenBeri`/`skTekrarBasis` dizeleri **0**.
 
-**Orkestra turu (2026-09-26 akşam, KARAR 16 ile; commit ORKESTRA_COMMIT):**
+**Orkestra turu (2026-09-26 akşam, KARAR 16 ile; commit c1396049):**
 | hüküm | yapılan | kanıt |
 |---|---|---|
 | (1) SK'de kaydırılabilir HER dünya kökü iki aşamalı (Reader: "tekrar tıklayınca yukarı alma, YUKARIDAYKEN refresh atma") | `kendiTusu`: `tusKademesi(ofset:)` (saf, `tepePayi` 24) her dalda önce koşar — kaydırılmışsa yalnız `tepeye` kanalı (yenileme/fren/haptik yok), tepedeyse ikinci kademe (Pro coin döngüsü · ötekiler sayaç → üst çubuk + kök yenilenir, 0,5 sn fren kalır). Classic dokunulmadı | konsol-3: kaydırılmış basış `kademe=tepeye` (yenileme probu YOK, kare `sonra2-5-signal-basis-1-tepeye.png` tepede) → tepede basış `kademe=tepeYenile sayac=1` + `ustBar … tazelendi` + `signal: tepeye + refreshView` (`sonra2-6…`). Nöbet Y4b kilit + Y4g `tusKademesi`; mutasyon G13/G13b/G14 (69/69) |
