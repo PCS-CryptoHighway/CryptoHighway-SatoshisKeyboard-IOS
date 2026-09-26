@@ -77,3 +77,5 @@
 "uyanis.strike.kapaniyor" = "Closing…";
 "uyanis.tablo.bos.sebep" = "The board fills only with real players' strikes from the last %@ h.";
 "uyanis.tablo.nasil" = "How it works";
+"uyanis.strike.ucret.oran" = "Fee per fill";
+"uyanis.strike.ucret.acilis" = "Opening paid";

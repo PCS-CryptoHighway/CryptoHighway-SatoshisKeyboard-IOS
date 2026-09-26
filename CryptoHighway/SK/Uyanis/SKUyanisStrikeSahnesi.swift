@@ -20,8 +20,10 @@
 //  · "N players live" = `field.playersLive` (WS çevrimiçi kümesi); `nil`
 //    ise satır hiç çizilmez — sayı uydurulmaz.
 //  · Kart sayısı `sonucDegeri` rolü (30, M0 `text-3xl`); iki kartta aynı.
-//  ⚠ ⓘ `strike.costs` bu adımda BAĞLANMADI: katalog metni hâlâ "costs are
-//    gifted" diyor (ev Server, ⓘ doğruluk düzeltmesi sırada — DURUM › C4d).
+//  ⓘ `strike.costs` ücret satırına ve sonuç dökümünün maliyet satırına
+//    BAĞLI (M1-C5a, 2026-09-26): katalog metni Server'da koda uyduruldu
+//    (`sk` 9d55513e, "Real costs", %0,1 her dolumda) ve iOS'a aynalandı;
+//    canlı değerler (oran · açılışta ödenen) sayfanın LIVE VALUES bölümüne gider.
 //
 
 import SwiftUI
@@ -62,6 +64,18 @@ enum SKStrikeBicim {
 }
 
 /// Kazanç/zarar/düz rengi — prototipte sonuç ve PnL aynı üçlüyü okur.
+/// ⓘ `strike.costs` sayfasının LIVE VALUES satırları — sayı yalnız sunucudan.
+enum SKStrikeMaliyetBilgisi {
+    static func canli(acilis a: SKStrikeAcilisiDTO) -> [SKCanliDeger] {
+        [SKCanliDeger(etiket: SKUyanisMetin.t("uyanis.strike.ucret.oran"), deger: SKStrikeBicim.bps(a.feeBps)),
+         SKCanliDeger(etiket: SKUyanisMetin.t("uyanis.strike.ucret.acilis"), deger: SKStrikeBicim.dolar(a.openFee))]
+    }
+
+    static func canli(maliyet c: SKStrikeMaliyetDTO) -> [SKCanliDeger] {
+        [SKCanliDeger(etiket: SKUyanisMetin.t("uyanis.sonuc.maliyet"), deger: SKStrikeBicim.dolar(c.total))]
+    }
+}
+
 private func skPnlRengi(_ n: Double?) -> Color {
     guard let n else { return .rdlSoluk }
     return n >= 0 ? .rdlVeri : .rdlZarar
@@ -97,11 +111,16 @@ struct SKUyanisStrikeCanli: View {
             }
             if let a = akis.strikeAcilisi {
                 SKStrikeCanliKart(akis: akis, acilis: a)
-                Text(verbatim: String(format: SKUyanisMetin.t("uyanis.strike.ucret"),
-                                      SKStrikeBicim.bps(a.feeBps), SKStrikeBicim.dolar(a.openFee)))
-                    .rdlYazi(.satirMetni)
-                    .foregroundStyle(Color.rdlSoluk)
-                    .multilineTextAlignment(.center)
+                // M0: "Costs are on us … ⓘ strike.costs" satırı; bizde gerçek ücret + aynı ⓘ.
+                HStack(spacing: normalize(6)) {
+                    Text(verbatim: String(format: SKUyanisMetin.t("uyanis.strike.ucret"),
+                                          SKStrikeBicim.bps(a.feeBps), SKStrikeBicim.dolar(a.openFee)))
+                        .rdlYazi(.satirMetni)
+                        .foregroundStyle(Color.rdlSoluk)
+                        .multilineTextAlignment(.center)
+                    SKBilgiDugmesi(kimlik: "strike.costs", canli: SKStrikeMaliyetBilgisi.canli(acilis: a))
+                        .frame(height: RDLOlcu.bilgiCapi)
+                }
             } else {
                 SKDonusumYazisi()
             }
@@ -362,7 +381,10 @@ private struct SKStrikeDokumu: View {
     var body: some View {
         VStack(spacing: normalize(4)) {
             if let g = sonuc.gross { satir("uyanis.sonuc.brut", SKStrikeBicim.isaretliDolar(g), skPnlRengi(g)) }
-            if let c = sonuc.costs { satir("uyanis.sonuc.maliyet", SKStrikeBicim.isaretliDolar(-c.total), .rdlZarar) }
+            if let c = sonuc.costs {
+                satir("uyanis.sonuc.maliyet", SKStrikeBicim.isaretliDolar(-c.total), .rdlZarar,
+                      bilgi: "strike.costs", canli: SKStrikeMaliyetBilgisi.canli(maliyet: c))
+            }
             if let n = sonuc.pnlNet { satir("uyanis.sonuc.net", SKStrikeBicim.isaretliDolar(n), skPnlRengi(n)) }
             if let m = sonuc.movePct { satir("uyanis.sonuc.hareket", SKStrikeBicim.yuzde(m, basamak: 3), .rdlMetin) }
             if let b = sonuc.breakEvenMovePct { satir("uyanis.sonuc.basabas", SKStrikeBicim.yuzde(b, basamak: 3).replacingOccurrences(of: "+", with: ""), .rdlMetin) }
@@ -370,9 +392,13 @@ private struct SKStrikeDokumu: View {
         .padding(.top, normalize(4))
     }
 
-    private func satir(_ anahtar: String, _ deger: String, _ renk: Color) -> some View {
+    private func satir(_ anahtar: String, _ deger: String, _ renk: Color,
+                       bilgi: String? = nil, canli: [SKCanliDeger] = []) -> some View {
         HStack {
             Text(SKUyanisMetin.t(anahtar)).rdlYazi(.etiket).skTekSatir().foregroundStyle(Color.rdlSoluk)
+            if let bilgi {
+                SKBilgiDugmesi(kimlik: bilgi, canli: canli).frame(height: RDLOlcu.bilgiCapi)
+            }
             Spacer(minLength: normalize(8))
             Text(verbatim: deger).rdlYazi(.satirMetni).monospacedDigit().foregroundStyle(renk)
         }

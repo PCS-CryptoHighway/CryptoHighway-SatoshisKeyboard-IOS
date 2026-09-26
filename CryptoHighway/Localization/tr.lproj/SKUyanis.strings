@@ -77,3 +77,5 @@
 "uyanis.strike.kapaniyor" = "Kapanıyor…";
 "uyanis.tablo.bos.sebep" = "Tablo yalnız gerçek oyuncuların son %@ saatteki strike'larıyla dolar.";
 "uyanis.tablo.nasil" = "Nasıl işler";
+"uyanis.strike.ucret.oran" = "Dolum başına ücret";
+"uyanis.strike.ucret.acilis" = "Açılışta ödenen";

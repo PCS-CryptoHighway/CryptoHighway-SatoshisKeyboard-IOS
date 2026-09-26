@@ -93,6 +93,7 @@ enum SKUyanisMetin {
         "uyanis.serit.canli": "Live data",
         "uyanis.serit.cevrimdisi": "Offline",
         "uyanis.serit.sanal": "Virtual $",
+        "uyanis.strike.ucret.oran": "Fee per fill",
     ]
 
     static func t(_ key: String) -> String {
