@@ -687,6 +687,122 @@ sabitleri `keyboard.css`ten çıpayla: parlama `+heat·0,45 / −heat·0,25`, k�
 flaşı). Akış: LONG/SHORT → nabız · canlı işaret → `isi = pnlPct / 0,8` · sonuç →
 1.600 ms sonra 0 · teklife dönüş → 0. Debug `** BUILD SUCCEEDED **`.
 
+**C5c · connect + identity + gold sayacı/uçan gold.** Yeni `SKUyanisCuzdanServisi`
+(`GET /sk/wallet` · `POST /sk/wallet/link {provider}` · `POST /sk/wallet/defer`;
+servis kapısı hesap başına, strike deseni) · `SKCuzdanBaglayici`: Firebase
+`link(with:)` (uid korunur) → token zorla tazelenir → sunucu yazımı; hatalar
+dürüst tek satır (iptal · kimlik başka hesabın · kanıt yok · e-posta alınmış ·
+kapalı · ağ). **Sahne:** kart "Gold'unu ve deneme klavyeni koru · 3 saniyede
+bağla · N gold bekliyor" (N sunucudan) · BAĞLA → sheet (**Sign in with Apple ·
+Continue with Google**; kripto cüzdan markaları YOK ve "yakında" yazılmaz — AI
+Automation S9 L238) · ŞİMDİ DEĞİL → `defer` + arcade-call · kapalı tuş nedenini
+yazar. **identity:** etiket hesabın GERÇEK hâli ("MİSAFİR · BAĞLI DEĞİL" /
+"BAĞLI · Apple"), handle sunucudan (`/users/me`, glitch 900 ms), gerçek gold
+satırı, SK·AI satırı (1.200 ms + 38 ms/harf, 8 yükselen tık), kendi klavyesi
+kartı; `IDENTITY_MS` sonra arcade-call. **Akış:** strike-result →
+`RESULT_TO_BOARD_MS` → leaderboard HER ZAMAN (panel yalnız alan varsa; VOID'de
+yol kapanmaz) → `BOARD_TO_CONNECT_MS` → bağlıysa arcade-call, değilse connect.
+**Gold:** `SKUyanisGoldDeposu` (`GET …/items?itemCode=GOLD`, önbelleksiz;
+oturum yoksa sayaç ÇİZİLMEZ) → şeritte "N gold" (üst çubuğun gold çipiyle aynı
+rol) · sonuçta `gold > 0` ⇒ bakiye yeniden okunur, fark "+N gold" rozetinden
+sayaca uçar (700 ms bekle · tören temposu 0,9 sn — prototipin 750 ms'i yerine
+kanon; süre alfabesi büyümez · inişte tık + 16 kıvılcım).
+**Prototipten bilerek sapan (yazılı):** "Starter pack +$10,000 · +300 gold ·
++40 H2O" satırı YOK (sunucu bağlanmada paket vermiyor; h.34 KARAR sunucuya
+yazılınca gelir) · SK·AI "Paragon is mine for 30 minutes" DEMİYOR (30 dk deneme
+sunucuda yok) → "Paragon strike için ödünçtü…" · M0'ın identity'de beliren SK
+app-bar'ı (TRIAL 29:57 · ray) uyanışta yok (kabuk uyanıştan SONRA).
+**Yerel DB (test hesabı, geri alınabilir):** `SK_WALLET_ENABLED.payload` null →
+`{"allowUserIds":[EYn2…MBW2]}` (C4e'nin `SK_ONBOARDING_ENABLED` emsali; `enabled`
+false kaldı). Geri alma: payload → null.
+
+**C5d · arcade ×3 — SÖZLEŞME YAZILDI, UÇ SERVER'DA YOK.** Prototipin arcade'i
+istemcide tur kuruyor, kalabalığı TOHUMDAN üretiyor, uzlaşmayı istemcide
+yapıyordu (`sim/arcade.ts` `crowdPools`) — plan §0.3 "kurgusal piyasa yapıcı
+YOK · istemcide para matematiği yok" ile çelişir. **KARAR (ders):** uç yokken
+sahte tur ÇİZİLMEZ; arcade-call dürüst kapalı kart ("Arcade turları bu sunucuda
+henüz açık değil." + "Terminali aç") — AI Automation S9 · L208 `[00:00:38–
+00:01:18]` (ödeme sistemi yokken üyelik önerisi hiç gösterilmez) · L244
+`[01:12:05–01:14:28]` (çalışmayan şey "henüz çalışmıyor" diye işaretlenir) ·
+L238 `[00:03:27–00:03:55]` (hazır olmayan sayfa listelenmez); tam yol
+`icerik/ders-kararlari/ai-automation.md` › S9. **Uç gelince açılan kod hazır:**
+`SKArcadeServisi` + üç sahne (`SKUyanisArcadeSahnesi`): çağrı kartı (havuz
+çubuğu yalnız GERÇEK girişler · UP/DOWN · miktar çipleri · ödeme katı saf
+`SKArcade` kuralı · 500 ms yoklama · kilit anında sen yoksan "tur sensiz
+kilitlendi") · kilitli kart (kilit · şimdi · sen · canlı iz kıvılcım çizgisi ·
+kazanıyor/kaybediyor · Day N + ESC tuşunda alev) · sonuç kartı (uzlaşma ·
+JACKPOT · "Terminali aç" · "Sonraki tur"); ↑/↓ girişinde klavye ok tuşu flaşlar.
+`-skBeat arcade-locked/result` girişsiz → arcade-call'a döner + DEBUG probe notu
+(M0 `jumpToBeat` "This beat needs live market data" emsali).
+**Server'a sözleşme (sıradaki Server oturumu; bayrak `SK_ONBOARDING_ENABLED`
+altında ya da `SK_ARCADE_ENABLED`):**
+| uç | cevap |
+|---|---|
+| `GET /sk/onboarding/arcade/round` | `{id, market:"BTC", openAt, lockAt, closeAt, roundMs, callLeadMs, entryGold, stakes:[10,50,100,500], defaultStake:100, pools:{up,down} (yalnız gerçek girişler; kimse yoksa 0/0), entries, live, myEntryId\|null}` · 404 modül kapalı |
+| `POST /sk/onboarding/arcade/entry {roundId, side:up\|down, stake}` | 201 `{id, round, side, stake, lockAt, closeAt}` · 409 `ROUND_LOCKED` · `ALREADY_IN` · `NO_GOLD` · `NO_FUNDS` · `PRICE_OFFLINE` |
+| `GET /sk/onboarding/arcade/entry/:id` | `{status: OPEN\|LOCKED\|SETTLED\|VOID, side, stake, lockAt, closeAt, remainingMs, live, lockPrice?, price?, finalPools?, multiple?, outcome?: win\|loss\|refund, winningSide?, payout?, profit?, jackpot?, closePrice?, streakDays?}` |
+Kurallar: kilit/kapanış fiyatı `market:ticks:BTC:1s`ten (strike deseni; ölçülemezse VOID, miktar iade) · giriş gold'u `applyMutationTx` · streak `markStreak` CH geçidiyle · havuz matematiği `arcade.rules.ts` (`withStake`/`payoutMultiple`/`settle`, kalabalık YOK).
+
+**C5e · kanıt.** `karne/skbeat/` **13/13** (connect · identity · arcade-call ·
+arcade-locked · arcade-result eklendi; `sk_anatomi` **A4 13 kare ölçüldü**, A1–A3
+tutuyor, 11 zamanlama) · yan yana `karne/m1c/c5-{connect,identity,arcade-call,
+arcade-locked,arcade-result}-karsilastirma-m0.png` (iOS SK-m1c · M0 taslak
+`gallery`/`#beats` 10–14, puppeteer). **Fark, kelimeyle:** M0 identity'de demo
+handle + starter pack + TRIAL çubuğu ve ray; bizde gerçek handle
+(`steel_reader_84`), gerçek 25 gold, ray yok · M0 arcade-call'da tohum kalabalık
+($7.497 / $6.692); bizde uç yokken dürüst kapalı kart · üç arcade karesi kapalı
+hâl (açık sahneler ÖLÇÜLEMEDİ: uç yok).
+**Elle deneme (SK-m1c, test hesabı, yerel sunucu, `-skBeat strike-offer`, gerçek
+dokunuş):** LONG → nabız + Paragon → canlı kart (zararda parlama söndü, ısı
+görüldü) · ücret satırı ⓘ · 15 sn → sonuç (hiss) → leaderboard (whoosh) → 5,2 sn
+→ connect kartı ("25 gold bekliyor") → BAĞLA → sheet (Apple · Google) · İPTAL →
+ŞİMDİ DEĞİL → **sunucu `POST /sk/wallet/defer 200`** → arcade kapalı kart →
+TERMİNALİ AÇ → kabuk. ⚠ Çıkış **Classic Activity**'ye indi: test hesabı kabuk
+sorusunu C4e'de Classic diye cevaplamıştı ⇒ h.46a "seçim ezilmez" (beklenen);
+yeni oyuncuda SK › Fun › Terminal. Yan bulgu (Classic, kapsam dışı): Activity
+göstergesi "UNKNOWN · İstenen kaynak bulunamadı" (404; M1-E).
+**ÖLÇÜLEMEDİ:** Apple/Google bağlama uçtan uca (kimlik Reader'da) · identity'nin
+"BAĞLI · Apple" hâli · uçan gold (test hesabı ilk strike gold'unu C4f'te almıştı;
+ikinci strike gold vermez — kod yolu yazılı, kare yok) · arcade açık sahneler ·
+ses kulakla · 120 Hz. **Nöbet:** ✅ 352 NÖBET, KIRMIZI YOK (ilk koşularda 4 + 5
+kırmızı, hepsi kodda düzeltildi: ölçeksiz yarıçap · `.kartBasligi`/`.etiket` tek
+satır · sessiz `.disabled` → `kimlikBekleniyor` · etiket rengi soluk · yankılı
+başlık · C13 enterpolasyon · DTO alan adları sunucu sözlüğünden `id`/`round`).
+Debug + Release (SK-m1c) `** BUILD SUCCEEDED **`.
+**enYedek düzeltmesi:** yardımcı betiğim `SKUyanisMetin.enYedek`e yalnız her
+partinin ilk anahtarını yazmıştı (çapa kayması) → sözlük EN `.strings`ten
+yeniden üretildi, **136 = 136** anahtar.
+
+**C5f · misafir girişi "Kapı açılmadı" (orkestra 09-26 gözlemi) — ÖLÇÜLDÜ, KÖK
+NEDEN İKİ ADAY, TEKRAR ÜRETİLEMEDİ.** (1) **Yerel sunucu bu oturumun başında
+KAPALIYDI:** 3000'de dinleyen yok, `curl /sk/time` → 000, son BTC tiki ~3,3 saat
+önce (Redis `market:ticks:BTC:1s` 1790428433 ↔ şimdi 1790440363). Kapalı sunucuda
+misafir kapısı `POST /users/guest`i atamaz → "Kapı açılmadı" ve sunucuda istek
+YOK — gözlemle birebir. (2) Telemetri (yerel `UiErrorLog`, salt okuma): 2026-09-25
+23:46:36 UTC simülatör (`sim=1 dbg=1 build 2005`) `guest_bootstrap → enter`, ardından
+`ok`/`blocked`/`auth_fail` satırı YOK ⇒ o koşuda düşüş sunucu çağrısından ÖNCE
+(`signInAnonymously` ya da token) — `GuestSession.bootstrap` bu iki adımda telemetri
+yazmıyor (kör nokta, kod değişmedi). **Tekrar üretme:** yeni simülatör
+`SK-m1c-misafir` (75BD7E37-…) kuruldu, Debug yüklendi, açılış turu geldi; dokunuş
+izni Reader'dan yanıt almadı → ölçülemedi (Reader panelden izin verirse: Atla →
+Misafir → Yola Çık, konsol `launch --console-pty`). **Yaptığım:** yerel sunucuyu
+Server DURUM'daki satırla açtım (`STORE_PROVIDER_REAL=1 APPLE_IAP=sandbox
+BINANCE_WS_ENABLED=true HOST=0.0.0.0 npm run dev`, arka plan; "yeniden başlatma"
+kuralı yeniden başlatmayı yasaklıyordu, çalışan süreç yoktu — ayrı satırla
+yazıyorum). Binance WS bağlı, tikler akıyor. Bu oturum kapanınca süreç düşebilir.
+
+### DEVİR — C5 sonrası (2026-09-26, `sk-m1c`; öncesi › "DEVİR — C4d + U2 sonrası")
+
+**Bu oturum kapandı.** C5-0 birleşim · C5a ⓘ costs · C5b ısı/nabız + A3 · C5c connect/
+identity/gold · C5d arcade (kapalı hâl) · C5e 13/13 kare · C5f misafir ölçümü.
+**Sıradaki:** (1) **Server:** arcade uçları (sözleşme C5d tablosu) + h.34 başlangıç
+paketi (bağlanmada 10.000 $) + `SK_WALLET_ENABLED` kararı · (2) iOS: uç gelince
+arcade sahneleri oturumlu kare (`-skBeat arcade-call/locked/result`) + gold uçuşu
+karesi (yeni test hesabı gerek) · (3) Reader: Apple/Google bağlama denemesi (kimlik) ·
+misafir sim'ine dokunma izni · (4) `sk`ye birleştirme + TF orkestrada.
+**Chrome dosyalarına dokunulmadı** (SKKabuk · SKKokKabuk · SKAltNavigator · SKUstBar ·
+CryptoView: yalnız `sk` birleşimiyle geldi, bu dalda 0 satır).
+
 ### DEVİR — C4d + U2 sonrası (2026-09-25, `sk-m1c`)
 
 **Bu oturum kapandı.** U2 uyarı yedeği = sunucu policy 5 (`1d9b3807`) · C4d
@@ -702,7 +818,7 @@ strike ucuna bağlandı (bu commit). 350 nöbet, Debug + Release SUCCEEDED.
 3. **iOS:** connect sahnesi (+ leaderboard → connect zamanlayıcısı
    `BOARD_TO_CONNECT_MS`), identity (`IDENTITY_MS` 8000 A3'e), arcade;
    klavye `setHeat`/`pulse`; gold sayacı + uçan gold (bakiye okuma).
-**⚠ 2026-10-05:** `sk_anatomi` A4 **8/13** — kalan 5 (connect · identity · arcade ×3) sahneleri yazılınca.
+**⚠ 2026-10-05:** `sk_anatomi` A4 ~~8/13~~ → **13/13** (C5e, 2026-09-26).
 
 ### C4d · STRIKE UCUNA BAĞLANDI: STRIKE-LIVE · STRIKE-RESULT · LEADERBOARD (2026-09-25)
 

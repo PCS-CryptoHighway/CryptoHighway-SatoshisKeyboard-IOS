@@ -326,6 +326,8 @@ struct SKUyanisStrikeSonucKarti: View {
                         .padding(.horizontal, normalize(8))
                         .frame(height: RDLOlcu.rozetYuksekligi)
                         .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlVurgu, lineWidth: 1))
+                        // Uçan gold buradan kalkar (prototip `data-reward-gold`).
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { akis.goldRozetCercevesi = $0 }
                 }
                 if !won {
                     Button {

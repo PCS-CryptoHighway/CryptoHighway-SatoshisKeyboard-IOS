@@ -43,6 +43,7 @@
 //
 
 import CoreGraphics
+import FirebaseAuth
 import Foundation
 import Observation
 
@@ -99,6 +100,36 @@ final class SKUyanisAkisi {
     private(set) var kapaniyor = false
     /// Bu süreçte sonuçlanan strike sayısı (klavye Paragon'da kalır).
     private(set) var strikeSayisi = 0
+    // MARK: Cüzdan ve kimlik (M1-C5c)
+
+    /// Bağlama neden olmadı — kart ve sheet tek satırla söyler.
+    private(set) var cuzdanNotu: SKCuzdanHatasi?
+    /// Apple/Google penceresi ya da sunucu yazımı yolda (kimlik bekleniyor).
+    private(set) var kimlikBekleniyor = false
+    /// identity vuruşuna girilen an — glitch ve SK·AI saati buradan akar.
+    private(set) var kimlikBaslangic: Date?
+    /// Sonuç kartındaki "+N gold" rozetinin küresel çerçevesi (uçan gold kalkışı).
+    @ObservationIgnored var goldRozetCercevesi: CGRect = .zero
+
+    // MARK: Arcade (M1-C5d) — tur, giriş ve uzlaşma SUNUCUDAN
+
+    private(set) var arcadeTur: SKArcadeTurDTO?
+    private(set) var arcadeGiris: SKArcadeDurumDTO?
+    private(set) var arcadeGirisId: String?
+    private(set) var arcadeNotu: SKArcadeHatasi?
+    /// Tek satırlık bilgi ("tur sensiz kilitlendi") — yeni tur gelince silinir.
+    private(set) var arcadeBilgi: String?
+    private(set) var arcadeMiktar: Double = 0
+    /// Kilitliyken canlı fiyat izi (prototip `points`, son 240).
+    private(set) var arcadeFiyatIzi: [Double] = []
+    /// Yerel kilit/kapanış anları (sunucu saatinden fark taşınmaz; sunucunun kalan süresi okunur).
+    private(set) var arcadeKilitAni: Date?
+    private(set) var arcadeKapanisAni: Date?
+    /// YALNIZ DEBUG probe: atlanan vuruşun neden gösterilemediği (M0 `jumpToBeat` notu).
+    private(set) var probeNotu: String?
+    @ObservationIgnored private var arcadeGorevi: Task<Void, Never>?
+    @ObservationIgnored private var arcadeSonNabiz = -1
+
     /// Klavye ısısı (prototip `setHeat(pnlPct / 0.8)`): kârda parlar, zararda söner.
     private(set) var klavyeIsisi: Double = 0
     /// Klavye nabzı (prototip `pulse()`): strike başlarken bütün klavye flaşlar.
@@ -141,10 +172,21 @@ final class SKUyanisAkisi {
         introBaslangic = Date()
         SKSesCalar.ortak.hazirla()   // kit ilk dokunuştan önce hazır olsun (M1-C4)
         Task { await SKStrikeServisi.ortak.yukle() }
+        Task { await SKCuzdanServisi.ortak.yukle() }
+        Task { await SKArcadeServisi.ortak.yukle() }
+        SKUyanisGoldDeposu.ortak.yukle()
         // `-skBeat` strike'ın içine atlarsa açık strike yok: sonuç uydurulmaz,
         // teklife dönülür (M0 `jumpToBeat`: "This beat needs live market data").
         if vurus.sira > SKVurus.strikeOffer.sira, vurus.sira <= SKVurus.leaderboard.sira {
             vurus = .strikeOffer
+        }
+        // Aynı kural arcade için: kilitli/sonuç vuruşuna girişsiz atlanamaz;
+        // tur çağrısına dönülür ve (DEBUG) neden yazılır (M0 `jumpToBeat` notu).
+        if vurus == .arcadeLocked || vurus == .arcadeResult, arcadeGirisId == nil {
+            #if DEBUG
+            probeNotu = "-skBeat " + vurus.rawValue + ": this beat needs a live arcade round (server)"
+            #endif
+            vurus = .arcadeCall
         }
         if introTamam { klavyeGorunur = true }
         #if DEBUG
@@ -220,6 +262,171 @@ final class SKUyanisAkisi {
             self?.kapaniyor = false
         }
     }
+
+    // MARK: - Cüzdan (connect → identity)
+
+    /// Sheet'teki Apple/Google kapısı. Kimlik penceresi sistemin; sonucu biz yazarız.
+    func bagla(_ s: SKCuzdanSaglayici, kimlik: @escaping () async throws -> AuthCredential) {
+        guard vurus == .connect, !kimlikBekleniyor else { return }
+        kimlikBekleniyor = true
+        cuzdanNotu = nil
+        Task { [weak self] in
+            do {
+                _ = try await SKCuzdanBaglayici.bagla(s, kimlik: kimlik)
+                guard let self, self.vurus == .connect else { return }
+                SKSesCalar.ortak.cal(.chime, kazanc: 0.5)
+                self.gec(.identity)
+            } catch {
+                self?.cuzdanNotu = (error as? SKCuzdanHatasi) ?? SKCuzdanHatasi.sinifla(error)
+            }
+            self?.kimlikBekleniyor = false
+        }
+    }
+
+    /// "Not now": erteleme sunucuya en iyi çabayla; akış arcade'e geçer.
+    func baglantiyiErtele() {
+        guard vurus == .connect, !kimlikBekleniyor else { return }
+        SKSesCalar.ortak.cal(.click)
+        SKCuzdanServisi.ortak.ertele()
+        gec(.arcadeCall)
+    }
+
+    // MARK: - Arcade
+
+    func arcadeMiktarSec(_ m: Double) {
+        guard vurus == .arcadeCall, arcadeGirisId == nil else { return }
+        SKSesCalar.ortak.cal(.click, kazanc: 0.4)
+        arcadeMiktar = m
+    }
+
+    /// UP/DOWN — prototip `pick`: kilitten önce, bir kez. Girişi sunucu yazar.
+    func arcadeSec(_ taraf: SKArcadeTaraf) {
+        guard vurus == .arcadeCall, let tur = arcadeTur, arcadeGirisId == nil, tur.live else { return }
+        arcadeNotu = nil
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let g = try await SKArcadeServisi.ortak.gir(tur: tur.id, taraf: taraf, miktar: self.arcadeMiktar)
+                guard self.vurus == .arcadeCall else { return }
+                self.arcadeGirisId = g.id
+                SKSesCalar.ortak.cal(.click)
+                SKSesCalar.ortak.cal(.thock, kazanc: 0.7)
+                self.klavyeFlasi = SKKlavyeDisFlas(kod: taraf == .up ? "ArrowRight" : "ArrowLeft", an: Date())
+                self.arcadeGiris = try? await SKArcadeServisi.ortak.durum(g.id)
+            } catch {
+                self.arcadeNotu = SKArcadeHatasi.sinifla(error)
+            }
+        }
+    }
+
+    /// Sonuç kartında "Next round": yeni tur, aynı akış.
+    func sonrakiTur() {
+        guard vurus == .arcadeResult else { return }
+        SKSesCalar.ortak.cal(.click)
+        arcadeSifirla()
+        gec(.arcadeCall)
+    }
+
+    private func arcadeSifirla() {
+        arcadeGorevi?.cancel()
+        arcadeGorevi = nil
+        arcadeTur = nil
+        arcadeGiris = nil
+        arcadeGirisId = nil
+        arcadeNotu = nil
+        arcadeBilgi = nil
+        arcadeFiyatIzi = []
+        arcadeKilitAni = nil
+        arcadeKapanisAni = nil
+        arcadeSonNabiz = -1
+    }
+
+    /// arcade-call yoklaması: tur + kendi girişin; kilit anında karar.
+    private func arcadeCagriyiKos() async {
+        let servis = SKArcadeServisi.ortak
+        while !Task.isCancelled, vurus == .arcadeCall {
+            if let t = try? await servis.tur() {
+                if t.id != arcadeTur?.id {
+                    arcadeBilgi = nil
+                    if arcadeMiktar == 0 || !t.stakes.contains(arcadeMiktar) { arcadeMiktar = t.defaultStake }
+                }
+                arcadeTur = t
+                if arcadeGirisId == nil, let id = t.myEntryId { arcadeGirisId = id }
+                if let a = Self.iso(t.lockAt), let b = Self.iso(t.closeAt), let o = Self.iso(t.openAt) {
+                    // Sunucu saati ≠ cihaz saati olabilir: kilit anı "şimdi + (lockAt − openAt) − geçen" yerine
+                    // sunucunun ISO anları arasındaki FARK okunur; tur her yoklamada tazelenir.
+                    let simdi = Date()
+                    let kalanKilit = b.timeIntervalSince(a) > 0 ? a.timeIntervalSince(simdi) : 0
+                    arcadeKilitAni = simdi.addingTimeInterval(max(0, kalanKilit))
+                    arcadeKapanisAni = arcadeKilitAni?.addingTimeInterval(b.timeIntervalSince(a))
+                    _ = o
+                }
+                if let id = arcadeGirisId, let d = try? await servis.durum(id) {
+                    arcadeGiris = d
+                    if d.kilitli || d.bitti {
+                        // Girişin varken kilit: heartbeat + clang (prototip), locked vuruşu.
+                        SKSesCalar.ortak.cal(.heartbeat, kazanc: 0.8)
+                        SKSesCalar.ortak.cal(.clang, kazanc: 0.3, perde: 1.6)
+                        gec(.arcadeLocked)
+                        return
+                    }
+                } else if let kilit = arcadeKilitAni, Date() >= kilit, arcadeGirisId == nil {
+                    // Kilit geçti, sen yoksun: dürüst satır, sunucu yeni turu verir.
+                    arcadeBilgi = String(format: SKUyanisMetin.t("uyanis.arcade.sensiz"),
+                                         SKArcadeBicim.saat(t.callLeadMs))
+                }
+            }
+            try? await Task.sleep(for: .milliseconds(SKArcadeServisi.yoklamaMs))
+        }
+    }
+
+    /// arcade-locked yoklaması: kilit fiyatı, canlı fiyat, son 5 sn nabız, uzlaşma.
+    private func arcadeKilidiKos() async {
+        let servis = SKArcadeServisi.ortak
+        while !Task.isCancelled, vurus == .arcadeLocked, let id = arcadeGirisId {
+            if let d = try? await servis.durum(id) {
+                arcadeGiris = d
+                arcadeKapanisAni = Date().addingTimeInterval(Double(d.remainingMs) / 1000)
+                if d.live, let p = d.price {
+                    arcadeFiyatIzi.append(p)
+                    if arcadeFiyatIzi.count > Self.izTavani { arcadeFiyatIzi.removeFirst(arcadeFiyatIzi.count - Self.izTavani) }
+                }
+                let saniye = Int((Double(d.remainingMs) / 1000).rounded(.up))
+                if saniye <= 5, saniye > 0, saniye != arcadeSonNabiz {
+                    arcadeSonNabiz = saniye
+                    SKSesCalar.ortak.cal(.heartbeat, kazanc: 0.5, perde: 1 + Double(5 - saniye) * 0.05)
+                }
+                if d.bitti {
+                    arcadeSonucaGec(d)
+                    return
+                }
+            }
+            try? await Task.sleep(for: .milliseconds(SKArcadeServisi.yoklamaMs))
+        }
+    }
+
+    /// Prototip `ArcadeResult` efektleri: ikramiye clang+chime+90 tuş+60 kıvılcım · kazanç chime+40 · kayıp hiss.
+    private func arcadeSonucaGec(_ d: SKArcadeDurumDTO) {
+        gec(.arcadeResult)
+        switch (d.outcome, d.jackpot == true) {
+        case ("win", true):
+            SKSesCalar.ortak.cal(.clang, kazanc: 0.6)
+            SKSesCalar.ortak.cal(.chime)
+            yay(.keycap, sayi: 90, guc: 1.4)
+            yay(.spark, sayi: 60, guc: 1.6)
+        case ("win", false):
+            SKSesCalar.ortak.cal(.chime, kazanc: 0.8)
+            yay(.spark, sayi: 40, guc: 1.2)
+        case ("loss", _):
+            SKSesCalar.ortak.cal(.hiss, kazanc: 0.5)
+        default:
+            break
+        }
+        if d.outcome == "win" { SKUyanisGoldDeposu.ortak.yukle() }
+    }
+
+    /// Prototip `points.slice(-239)` + yeni nokta = 240.
+    static let izTavani = 240
 
     /// Kayıptan sonra "Revenge?" / "Again?" — aynı uçla yeni strike (gold yok,
     /// sunucu yalnız ilk sonucu öder).
@@ -321,6 +528,8 @@ final class SKUyanisAkisi {
         gec(.strikeResult)
         // Prototip: `setTimeout(() => setHeat(0), 1_600)` — ısı sonuçtan sonra iner.
         sonra(ms: Self.isiSonumMs) { $0.klavyeIsisi = 0 }
+        // Gold'u sunucu yazdı (aynı işlemde); bakiye yeniden OKUNUR, uçan gold farktan doğar.
+        if s.gold > 0 { SKUyanisGoldDeposu.ortak.yukle() }
         if s.won == true {
             SKSesCalar.ortak.cal(.chime, kazanc: 0.8)
             yay(.keycap, sayi: 70, guc: 1.2)
@@ -357,6 +566,7 @@ final class SKUyanisAkisi {
     /// "Open the terminal" — uyanışın tek çıkışı.
     func terminaliAc() {
         strikeGorevi?.cancel()
+        arcadeGorevi?.cancel()
         bekleyenler.forEach { $0.cancel() }
         bekleyenler.removeAll()
         SKUyanisKaydi.tamamla(basladigindaYanitliydi: basladigindaYanitliydi)
@@ -404,12 +614,36 @@ final class SKUyanisAkisi {
                 $0.ilerleEger(.awake, .strikeOffer)
             }
         case .strikeResult:
-            // Alan yoksa (VOID) tablo da yok — prototip `show = field != null`.
-            if strikeSonucu?.field != nil {
-                sonra(ms: SKUyanisZamanlari.sonuctanTabloyaMs) { $0.ilerleEger(.strikeResult, .leaderboard) }
-            }
+            // Prototip: sonuçtan `RESULT_TO_BOARD_MS` sonra leaderboard vuruşu her
+            // zaman; PANEL yalnız alan varsa çizilir (`show = field != null`).
+            // Alan yoksa (VOID) vuruş yine akar — connect'e yol kapanmasın.
+            sonra(ms: SKUyanisZamanlari.sonuctanTabloyaMs) { $0.ilerleEger(.strikeResult, .leaderboard) }
         case .leaderboard:
-            SKSesCalar.ortak.cal(.whoosh, kazanc: 0.6)
+            if strikeSonucu?.field != nil { SKSesCalar.ortak.cal(.whoosh, kazanc: 0.6) }
+            // Prototip: `wallet ? 'arcade-call' : 'connect'` — bağlıysa cüzdan sorulmaz.
+            sonra(ms: SKUyanisZamanlari.tablodanBaglantiyaMs) { a in
+                let bagli = SKCuzdanServisi.ortak.durum?.connected == true
+                a.ilerleEger(.leaderboard, bagli ? .arcadeCall : .connect)
+            }
+        case .connect:
+            // Tekrar izleyen bağlı oyuncu (`ConnectOffer` useEffect): doğrudan arcade.
+            if SKCuzdanServisi.ortak.durum?.connected == true { gec(.arcadeCall) }
+        case .identity:
+            kimlikBaslangic = Date()
+            sonra(ms: SKUyanisZamanlari.kimlikMs) { $0.ilerleEger(.identity, .arcadeCall) }
+        case .arcadeCall:
+            arcadeGorevi?.cancel()
+            // Servis kapalıysa (uç yok) yoklama yok: sahne dürüst kapalı kartı çizer.
+            arcadeGorevi = Task { [weak self] in
+                while SKArcadeServisi.ortak.acik == nil, !Task.isCancelled {
+                    try? await Task.sleep(for: .milliseconds(SKArcadeServisi.yoklamaMs))
+                }
+                guard SKArcadeServisi.ortak.acik == true else { return }
+                await self?.arcadeCagriyiKos()
+            }
+        case .arcadeLocked:
+            arcadeGorevi?.cancel()
+            arcadeGorevi = Task { [weak self] in await self?.arcadeKilidiKos() }
         default:
             break
         }

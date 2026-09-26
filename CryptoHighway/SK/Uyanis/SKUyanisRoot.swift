@@ -118,6 +118,21 @@ private struct SKUyanisSahnesi: View {
                         SKUyanisStrikeSonucKarti(akis: akis, sonuc: s)
                             .id(s.strikeId)
                     }
+                    if akis.vurus == .connect {
+                        SKUyanisBaglantiKarti(akis: akis)
+                    }
+                    if akis.vurus == .identity {
+                        SKUyanisKimlikSahnesi(akis: akis)
+                    }
+                    if akis.vurus == .arcadeCall {
+                        SKUyanisArcadeCagrisi(akis: akis)
+                    }
+                    if akis.vurus == .arcadeLocked {
+                        SKUyanisArcadeKilitli(akis: akis)
+                    }
+                    if akis.vurus == .arcadeResult {
+                        SKUyanisArcadeSonucu(akis: akis)
+                    }
                 }
                 Spacer(minLength: 0)
             }
@@ -128,6 +143,14 @@ private struct SKUyanisSahnesi: View {
             // sönüş `waking` karesinde istemi hâlâ gösteriyordu).
         }
         .background(Color.rdlZemin.ignoresSafeArea())
+        // Uçan gold: sonuç kartındaki rozetten şeritteki sayaca (M1-C5c).
+        .overlay { SKUcanGold(depo: .ortak, kalkis: akis.goldRozetCercevesi) }
+        // Kilitli turda ESC tuşunun üstünde alev + "Day N" (prototip `FlameOnKey`).
+        .overlay {
+            if akis.vurus == .arcadeLocked, let gun = akis.arcadeGiris?.streakDays {
+                SKArcadeAlev(gun: gun, klavye: akis.klavyeCercevesi)
+            }
+        }
         // Leaderboard sağdan kayan panel (prototip `fixed bottom-3 right-3`).
         .overlay(alignment: .bottomTrailing) {
             if akis.vurus == .leaderboard, let s = akis.strikeSonucu, let alan = s.field {
@@ -230,6 +253,9 @@ private struct SKUyanisSeridi: View {
                 Text(SKUyanisMetin.t("uyanis.serit.sanal"))
                 SKBilgiDugmesi(kimlik: "landing.prototype")
                     .frame(height: RDLOlcu.bilgiCapi)   // 44'lük dokunma alanı taşar, satır ince kalır
+                Spacer(minLength: 0)
+                // Gold sayacı (prototip `data-gold-counter`): sunucu bakiyesi, yoksa yok.
+                SKUyanisGoldSayaci(depo: .ortak)
             }
             .rdlYazi(.etiket)
             .skTekSatir()

@@ -1,0 +1,229 @@
+//
+//  SKUyanisCuzdanServisi.swift
+//  CryptoHighway · Satoshi's Keyboard uyanışı (M1-C5c)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  Cüzdan sheet'inin sunucu köprüsü — connect ve identity vuruşları.
+//  Sözleşme: Server `sk-cuzdan/cuzdan.service.ts` (`sk` @ 2eb6c354).
+//
+//    GET  /sk/wallet          → durum (bağlı mı · sağlayıcı · erteleme · hesap)
+//    POST /sk/wallet/link     → {provider: APPLE|GOOGLE} — Firebase
+//                               `link(with:)` SONRASI; token yeni kimliği taşımalı
+//    POST /sk/wallet/defer    → "Not now" sayısı (kararı istemci verir, §0.3)
+//
+//  ═══ ÜRÜN KARARI (plan §0.3 Uyanış) ═══════════════════════════════════════
+//  Prototipin cüzdan sheet'inde Passkey → **Sign in with Apple**, Social →
+//  **Google**. Kripto cüzdan markaları App Store oyununda YOK (token
+//  stratejisi: kripto yok) — gösterilmez; "yakında" da yazılmaz (AI Automation
+//  S9 · L238: hazır olmayan şey listelenmez).
+//
+//  ═══ SERVİS VAR MI ════════════════════════════════════════════════════════
+//  Strike servisiyle aynı üç şart: adres · Firebase oturumu · kimlikli
+//  `GET /sk/wallet` 200 (modül bu HESAP için açık; `SK_WALLET_ENABLED`
+//  kullanıcı bazlı). Kapalıysa "Connect" tuşu kapalı ve NEDENİ yazılı;
+//  "Not now" her zaman çalışır (sunucuya ertelemeyi en iyi çabayla yazar).
+//
+//  ═══ HATA = DÜRÜST DURUM ══════════════════════════════════════════════════
+//  Firebase `credentialAlreadyInUse` → bu Apple/Google kimliği başka hesabın ·
+//  403 `PROVIDER_PROOF_REQUIRED` / `EMAIL_PROOF_REQUIRED` /
+//  `ACCOUNT_LINK_REQUIRED` · 409 `EMAIL_TAKEN` · 404/401/`ACCOUNT_REQUIRED`
+//  → kapalı · ağ → ulaşılamadı. Hiçbiri "bağlandı" demez.
+//
+
+import Combine
+import FirebaseAuth
+import Foundation
+import Observation
+
+// MARK: - Sözleşme
+
+enum SKCuzdanSaglayici: String, CaseIterable {
+    case apple = "APPLE"
+    case google = "GOOGLE"
+
+    var metinAnahtari: String {
+        switch self {
+        case .apple: return "uyanis.cuzdan.apple"
+        case .google: return "uyanis.cuzdan.google"
+        }
+    }
+}
+
+struct SKCuzdanHesapDTO: Decodable, Equatable {
+    let guest: Bool
+    let linked: Bool
+}
+
+struct SKCuzdanDurumuDTO: Decodable, Equatable {
+    let connected: Bool
+    let provider: String?
+    let connectedAt: String?
+    let deferCount: Int
+    let lastDeferredAt: String?
+    let account: SKCuzdanHesapDTO
+    /// Yalnız `POST /sk/wallet/link` cevabında (201 = ilk yazım).
+    let created: Bool?
+}
+
+private struct SKCuzdanBaglaGovdesi: Encodable {
+    let provider: String
+}
+
+/// Bağlamanın dürüst hataları — sheet tek satırla söyler.
+enum SKCuzdanHatasi: Error, Equatable {
+    case iptal                 // oyuncu Apple/Google penceresini kapattı
+    case kimlikBaskaHesabin    // Firebase credentialAlreadyInUse
+    case kanitYok              // 403 PROVIDER_PROOF_REQUIRED · EMAIL_PROOF_REQUIRED
+    case epostaAlinmis         // 409 EMAIL_TAKEN
+    case modulKapali           // 404 · 401 · 409 ACCOUNT_REQUIRED · 403 ACCOUNT_LINK_REQUIRED
+    case ulasilamadi           // ağ, çözümleme, bilinmeyen
+
+    var metinAnahtari: String {
+        switch self {
+        case .iptal: return "uyanis.cuzdan.hata.iptal"
+        case .kimlikBaskaHesabin: return "uyanis.cuzdan.hata.baska"
+        case .kanitYok: return "uyanis.cuzdan.hata.kanit"
+        case .epostaAlinmis: return "uyanis.cuzdan.hata.eposta"
+        case .modulKapali: return "uyanis.cuzdan.kapali"
+        case .ulasilamadi: return "uyanis.strike.hata.ag"
+        }
+    }
+
+    static func sinifla(_ e: Error) -> SKCuzdanHatasi {
+        if let api = e as? APIError, case .server(let status, _) = api {
+            switch (status, api.backendCode) {
+            case (403, "PROVIDER_PROOF_REQUIRED"), (403, "EMAIL_PROOF_REQUIRED"): return .kanitYok
+            case (409, "EMAIL_TAKEN"): return .epostaAlinmis
+            case (404, _), (401, _), (409, "ACCOUNT_REQUIRED"), (403, "ACCOUNT_LINK_REQUIRED"): return .modulKapali
+            default: return .ulasilamadi
+            }
+        }
+        let ns = e as NSError
+        if ns.domain == AuthErrorDomain {
+            switch AuthErrorCode(rawValue: ns.code) {
+            case .credentialAlreadyInUse, .emailAlreadyInUse, .accountExistsWithDifferentCredential:
+                return .kimlikBaskaHesabin
+            case .webContextCancelled:
+                return .iptal
+            default:
+                return .ulasilamadi
+            }
+        }
+        // ASAuthorizationError.canceled (1001) · GIDSignInError.canceled (-5)
+        if ns.domain == "com.apple.AuthenticationServices.AuthorizationError", ns.code == 1001 { return .iptal }
+        if ns.domain == "com.google.GIDSignIn", ns.code == -5 { return .iptal }
+        if e is CancellationError { return .iptal }
+        return .ulasilamadi
+    }
+}
+
+// MARK: - Servis
+
+@MainActor
+@Observable
+final class SKCuzdanServisi {
+    static let ortak = SKCuzdanServisi()
+
+    /// `nil` = henüz sorulmadı · `false` = kapalı (bayrak, adres ya da oturum yok).
+    private(set) var acik: Bool?
+    /// Son bilinen durum (yükleme, bağlama ya da erteleme cevabı).
+    private(set) var durum: SKCuzdanDurumuDTO?
+
+    @ObservationIgnored private let client = APIClient()
+    @ObservationIgnored private var soruluyor = false
+
+    private init() {}
+
+    /// Uyanış saati başlarken bir kez. Adres ya da oturum yoksa ağa çıkmaz.
+    func yukle() async {
+        guard acik == nil, !soruluyor else { return }
+        guard APIConfig.adres != nil, Auth.auth().currentUser != nil else {
+            acik = false
+            #if DEBUG
+            print("[skCuzdan] servis kapalı: adres=\(APIConfig.adres != nil) oturum=\(Auth.auth().currentUser != nil)")
+            #endif
+            return
+        }
+        soruluyor = true
+        defer { soruluyor = false }
+        // `try?` BİLEREK: kapı okunamazsa (404 bayrak · ağ) servis kapalıdır ve
+        // tuş bunu söyler ("Hesap bağlama henüz açık değil."); düşüş görünür bir hâldir.
+        let d: SKCuzdanDurumuDTO? = try? await istek(Endpoint(path: "/sk/wallet", method: .GET),
+                                                     govde: Optional<EmptyRequestBody>.none)
+        durum = d
+        acik = d != nil
+        #if DEBUG
+        print("[skCuzdan] servis=\(acik == true) bağlı=\(d?.connected ?? false) (GET /sk/wallet)")
+        #endif
+    }
+
+    /// Firebase bağlaması BİTMİŞ hesabın sunucu kaydı. Token zorla tazelenir:
+    /// sunucu `firebase.identities` alanında yeni sağlayıcıyı arar.
+    func bagla(_ s: SKCuzdanSaglayici) async throws -> SKCuzdanDurumuDTO {
+        let d: SKCuzdanDurumuDTO = try await istek(Endpoint(path: "/sk/wallet/link", method: .POST),
+                                                   govde: SKCuzdanBaglaGovdesi(provider: s.rawValue),
+                                                   tazeToken: true)
+        durum = d
+        return d
+    }
+
+    /// "Not now" — en iyi çaba, bilerek sessiz (sayıyı sunucu tutar, kararı istemci verir).
+    func ertele() {
+        guard acik == true else { return }
+        Task {
+            let d: SKCuzdanDurumuDTO? = try? await istek(Endpoint(path: "/sk/wallet/defer", method: .POST),
+                                                         govde: EmptyRequestBody())
+            if let d { durum = d }
+            #if DEBUG
+            if d == nil { print("[skCuzdan] erteleme yazılamadı") }
+            #endif
+        }
+    }
+
+    // MARK: - HTTP (SKStrikeServisi deseni)
+
+    private func istek<B: Encodable, C: Decodable>(_ e: Endpoint, govde: B?, tazeToken: Bool = false) async throws -> C {
+        let token: String
+        if tazeToken, let u = Auth.auth().currentUser {
+            token = try await u.getIDToken(forcingRefresh: true)
+        } else {
+            token = try await Self.ilkDeger(FirebaseAuthService.shared.getTokenAsync())
+        }
+        return try await Self.ilkDeger(client.send(e, body: govde,
+                                                   additionalHeaders: ["Authorization": "Bearer \(token)"]))
+    }
+
+    nonisolated private static func ilkDeger<P: Publisher>(_ p: P) async throws -> P.Output {
+        for try await v in p.values { return v }
+        throw URLError(.cannotParseResponse)
+    }
+}
+
+// MARK: - Firebase bağlama adımı
+
+/// Anonim Firebase oturumuna Apple/Google kimliği bağlar (uid KORUNUR —
+/// `linkEmailCredential` emsali), sonra sunucuya yazdırır. İki kapı, tek sıra.
+@MainActor
+enum SKCuzdanBaglayici {
+    static func bagla(_ s: SKCuzdanSaglayici, kimlik: @escaping () async throws -> AuthCredential) async throws -> SKCuzdanDurumuDTO {
+        guard let user = Auth.auth().currentUser else { throw SKCuzdanHatasi.modulKapali }
+        let credential = try await kimlik()
+        do {
+            _ = try await user.link(with: credential)
+        } catch {
+            let hata = SKCuzdanHatasi.sinifla(error)
+            #if DEBUG
+            print("[skCuzdan] Firebase link düştü: \(hata) — \((error as NSError).domain) \((error as NSError).code)")
+            #endif
+            throw hata
+        }
+        do {
+            let d = try await SKCuzdanServisi.ortak.bagla(s)
+            // Bağlanan oturum artık misafir değil — CH'nin yayını tazelenir.
+            GuestSession.shared.refreshGuestFlag()
+            return d
+        } catch {
+            throw SKCuzdanHatasi.sinifla(error)
+        }
+    }
+}

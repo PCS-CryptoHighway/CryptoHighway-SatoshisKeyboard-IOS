@@ -1,0 +1,339 @@
+//
+//  SKUyanisBaglantiSahnesi.swift
+//  CryptoHighway · Satoshi's Keyboard uyanışı (M1-C5c)
+//
+//  ═══ NE ═══════════════════════════════════════════════════════════════════
+//  İki vuruş: **connect** (cüzdan kartı + sheet) ve **identity** (bağlı
+//  hesabın kimliği). Kaynak: prototip `ConnectStage.tsx` + M0 `connectStage()`;
+//  zamanlar `SKUyanisZamanlari` (A3): leaderboard → connect
+//  `BOARD_TO_CONNECT_MS`, identity → arcade-call `IDENTITY_MS`.
+//
+//  ═══ PROTOTİPTEN BİLEREK SAPAN (yazılı) ═══════════════════════════════════
+//  · Sheet: Passkey → Sign in with Apple · Social → Google (plan §0.3 Uyanış).
+//    Kripto cüzdan markaları YOK ve "yakında" yazılmaz (AI Automation S9 L238).
+//  · "Starter pack: +$10,000 · +300 gold · +40 H2O" satırı YOK: sunucu
+//    bağlanmada paket VERMİYOR (Server `cuzdan.service.ts`; h.34 KARAR sunucuya
+//    henüz yazılmadı). Verilmeyen şey vaat edilmez (S9); yerine GERÇEK bakiye.
+//  · SK·AI satırı "Paragon is mine for 30 minutes" demiyor: 30 dakikalık
+//    deneme sunucuda yok. Cümle strike'ta gerçekten olanı söyler.
+//  · Kimlik etiketi hesabın GERÇEK hâlini yazar: bağlıysa "CONNECTED · Apple",
+//    misafirse "GUEST" (probe'da kartın yalanı olmaz).
+//
+
+import FirebaseAuth
+import SwiftUI
+
+// MARK: - CONNECT
+
+struct SKUyanisBaglantiKarti: View {
+    let akis: SKUyanisAkisi
+    @State private var sheetAcik = false
+
+    var body: some View {
+        let servis = SKCuzdanServisi.ortak
+        let acik = servis.acik == true
+        VStack(spacing: normalize(8)) {
+            Text(SKUyanisMetin.t("uyanis.baglanti.baslik"))
+                .rdlYazi(.kartBasligi)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlMetin)
+            // "Connect in 3 seconds · N gold waiting" — gold sayısı SUNUCUDAN, yoksa satır sayısız.
+            Text(verbatim: altSatir())
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlSoluk)
+                .multilineTextAlignment(.center)
+            if let not = akis.cuzdanNotu {
+                Text(SKUyanisMetin.t(not.metinAnahtari))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlZarar)
+                    .multilineTextAlignment(.center)
+            }
+            HStack(spacing: normalize(12)) {
+                Button {
+                    SFXManager.shared.haptic(.medium)
+                    SKSesCalar.ortak.cal(.click)
+                    sheetAcik = true
+                } label: {
+                    Text(SKUyanisMetin.t("uyanis.baglanti.bagla"))
+                        .rdlYazi(.dugme)
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlVurguUstu)
+                        .padding(.horizontal, normalize(20))
+                        .frame(minHeight: 44)
+                        .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: normalize(6)))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(!acik || akis.kimlikBekleniyor)
+                .compositingGroup()
+                .opacity(acik ? 1 : 0.4)
+                Button {
+                    SFXManager.shared.haptic(.light)
+                    akis.baglantiyiErtele()
+                } label: {
+                    Text(SKUyanisMetin.t("uyanis.baglanti.sonra"))
+                        .rdlYazi(.dugme)
+                        .skTekSatir()
+                        .foregroundStyle(Color.rdlSoluk)
+                        .padding(.horizontal, normalize(12))
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(akis.kimlikBekleniyor)
+                SKBilgiDugmesi(kimlik: "wallet.connect").frame(height: RDLOlcu.bilgiCapi)
+            }
+            // Kapalı tuş NEDENİNİ söyler (`olu_tap_guard`).
+            if !acik {
+                Text(SKUyanisMetin.t("uyanis.cuzdan.kapali"))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlSoluk)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .padding(normalize(16))
+        .frame(maxWidth: .infinity)
+        .background(Color.rdlKart.opacity(0.95), in: RoundedRectangle(cornerRadius: normalize(8)))
+        .overlay(RoundedRectangle(cornerRadius: normalize(8)).stroke(Color.rdlVurgu, lineWidth: 1))
+        .sheet(isPresented: $sheetAcik) {
+            SKUyanisCuzdanSheet(akis: akis) { sheetAcik = false }
+                .presentationDetents([.medium])
+                .presentationDragIndicator(.visible)
+        }
+        // Bağlanınca sheet kapanır; akış identity'ye geçer.
+        .onChange(of: akis.vurus) { _, v in if v != .connect { sheetAcik = false } }
+    }
+
+    private func altSatir() -> String {
+        let bas = SKUyanisMetin.t("uyanis.baglanti.alt")
+        guard let g = SKUyanisGoldDeposu.ortak.gold else { return bas }
+        return bas + " · " + String(format: SKUyanisMetin.t("uyanis.baglanti.gold"), TrueScale.exact(g))
+    }
+}
+
+/// Cüzdan sheet'i: iki gerçek kapı (Apple · Google). Kimlik penceresi
+/// sistemindir; biz yalnız sonucu yazarız.
+private struct SKUyanisCuzdanSheet: View {
+    let akis: SKUyanisAkisi
+    let kapat: () -> Void
+    @EnvironmentObject private var authVM: AuthViewModel
+
+    var body: some View {
+        VStack(spacing: normalize(16)) {
+            HStack {
+                Text(SKUyanisMetin.t("uyanis.cuzdan.baslik"))
+                    .rdlYazi(.kartBasligi)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlMetin)
+                Spacer(minLength: 0)
+                SKBilgiDugmesi(kimlik: "wallet.connect").frame(height: RDLOlcu.bilgiCapi)
+            }
+            Text(SKUyanisMetin.t("uyanis.cuzdan.alt"))
+                .rdlYazi(.satirMetni)
+                .foregroundStyle(Color.rdlSoluk)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(spacing: normalize(12)) {
+                kapi(.apple, sistemIkon: "applelogo") {
+                    try await authVM.getAppleCredential()
+                }
+                kapi(.google, sistemIkon: nil) {
+                    try await authVM.getGoogleCredential()
+                }
+            }
+            if let not = akis.cuzdanNotu {
+                Text(SKUyanisMetin.t(not.metinAnahtari))
+                    .rdlYazi(.satirMetni)
+                    .foregroundStyle(Color.rdlZarar)
+                    .multilineTextAlignment(.center)
+            }
+            Spacer(minLength: 0)
+            Button(action: kapat) {
+                Text(AppLocale.t("common.cancel"))
+                    .rdlYazi(.dugme)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlSoluk)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(akis.kimlikBekleniyor)
+        }
+        .padding(normalize(16))
+        .background(Color.rdlZemin.ignoresSafeArea())
+        .overlay { if akis.kimlikBekleniyor { ProgressView().tint(Color.rdlVurgu) } }
+    }
+
+    private func kapi(_ s: SKCuzdanSaglayici, sistemIkon: String?,
+                      kimlik: @escaping () async throws -> AuthCredential) -> some View {
+        Button {
+            SFXManager.shared.haptic(.medium)
+            SKSesCalar.ortak.cal(.click)
+            akis.bagla(s, kimlik: kimlik)
+        } label: {
+            HStack(spacing: normalize(8)) {
+                if let sistemIkon {
+                    Image(systemName: sistemIkon).accessibilityHidden(true)
+                } else {
+                    Image("google").resizable().scaledToFit()
+                        .frame(width: normalize(16), height: normalize(16))
+                        .accessibilityHidden(true)
+                }
+                Text(SKUyanisMetin.t(s.metinAnahtari))
+                    .rdlYazi(.dugme)
+                    .skTekSatir()
+            }
+            .foregroundStyle(Color.rdlVurguUstu)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(Color.rdlVurgu, in: RoundedRectangle(cornerRadius: normalize(6)))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(akis.kimlikBekleniyor)
+    }
+}
+
+// MARK: - IDENTITY
+
+/// Bağlı hesabın kimliği: etiket (hesabın GERÇEK hâli) · handle (glitch 900 ms)
+/// · gerçek gold · SK·AI satırı (38 ms/harf, 1.200 ms sonra) · kendi klavyesi.
+struct SKUyanisKimlikSahnesi: View {
+    let akis: SKUyanisAkisi
+    @EnvironmentObject private var authVM: AuthViewModel
+
+    /// Prototip `Identity`: sekiz tık (150 + i·90 ms), yazı 1.200 ms sonra, 38 ms/harf, glitch 900 ms.
+    static let tikSayisi = 8
+    static let tikBaslangicMs = 150
+    static let tikAdimiMs = 90
+    static let yaziGecikmesiMs = 1_200
+    static let harfMs = 38
+    static let glitchMs = 900
+
+    var body: some View {
+        let bas = akis.kimlikBaslangic ?? Date()
+        let durum = SKCuzdanServisi.ortak.durum
+        VStack(spacing: normalize(12)) {
+            Text(verbatim: etiket(durum))
+                .rdlYazi(.etiket)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlSoluk)
+            HStack(spacing: normalize(8)) {
+                SKGlitchYazi(metin: authVM.user?.username ?? SKUyanisMetin.t("uyanis.kimlik.adsiz"), bas: bas)
+                SKBilgiDugmesi(kimlik: "wallet.handle").frame(height: RDLOlcu.bilgiCapi)
+            }
+            if let g = SKUyanisGoldDeposu.ortak.gold {
+                HStack(spacing: normalize(6)) {
+                    Text(verbatim: String(format: SKUyanisMetin.t("uyanis.kimlik.gold"), TrueScale.exact(g)))
+                        .rdlYazi(.satirMetni)
+                        .foregroundStyle(Color.rdlSoluk)
+                    SKBilgiDugmesi(kimlik: "bar.gold").frame(height: RDLOlcu.bilgiCapi)
+                }
+                .skTekSatir()
+            }
+            SKKimlikAISatiri(bas: bas)
+            HStack(spacing: normalize(12)) {
+                VStack(alignment: .leading, spacing: normalize(2)) {
+                    Text(SKUyanisMetin.t("uyanis.kimlik.klavye"))
+                        .rdlYazi(.satirMetni).fontWeight(.bold).skTekSatir()
+                        .foregroundStyle(Color.rdlMetin)
+                    Text(SKUyanisMetin.t("uyanis.kimlik.klavye.alt"))
+                        .rdlYazi(.satirMetni).skTekSatir()
+                        .foregroundStyle(Color.rdlSoluk)
+                }
+                Spacer(minLength: 0)
+                SKBilgiDugmesi(kimlik: "bar.standard").frame(height: RDLOlcu.bilgiCapi)
+            }
+            .padding(.horizontal, normalize(12))
+            .padding(.vertical, normalize(8))
+            .background(Color.rdlKart.opacity(0.9), in: RoundedRectangle(cornerRadius: normalize(6)))
+            .overlay(RoundedRectangle(cornerRadius: normalize(6)).stroke(Color.rdlCizgi, lineWidth: 1))
+        }
+        .frame(maxWidth: .infinity)
+        // Handle sunucudan (`/users/me`): probe yolunda profil daha çekilmemiş olabilir.
+        .onAppear { if authVM.user == nil { authVM.getAuthUser() } }
+        .task {
+            // Sekiz yükselen tık (prototip `play('tick', {gain: 0.25, rate: 1 + i*0.06})`).
+            for i in 0..<Self.tikSayisi {
+                try? await Task.sleep(for: .milliseconds(i == 0 ? Self.tikBaslangicMs : Self.tikAdimiMs))
+                guard !Task.isCancelled else { return }
+                SKSesCalar.ortak.cal(.tick, kazanc: 0.25, perde: 1 + Double(i) * 0.06)
+            }
+        }
+    }
+
+    private func etiket(_ d: SKCuzdanDurumuDTO?) -> String {
+        guard let d, d.connected || d.account.linked else { return SKUyanisMetin.t("uyanis.kimlik.misafir") }
+        if let p = d.provider, let s = SKCuzdanSaglayici(rawValue: p) {
+            return SKUyanisMetin.t("uyanis.kimlik.bagli") + " · " + SKUyanisMetin.t(s.metinAnahtari)
+        }
+        return SKUyanisMetin.t("uyanis.kimlik.bagli")
+    }
+}
+
+/// Prototip `GlitchText`: 900 ms boyunca harfler rastgele glifle titrer,
+/// soldan sağa yerine oturur. Kadans harf saati (`.periodic` 38 ms), kare hızı değil.
+private struct SKGlitchYazi: View {
+    let metin: String
+    let bas: Date
+    private static let glifler = Array("#@%&$*+=?!<>/\\|0123456789")
+
+    var body: some View {
+        TimelineView(.periodic(from: bas, by: Double(SKUyanisKimlikSahnesi.harfMs) / 1000)) { baglam in
+            let e = baglam.date.timeIntervalSince(bas) * 1000 / Double(SKUyanisKimlikSahnesi.glitchMs)
+            let oran = min(1, max(0, e))
+            let sabit = Int((Double(metin.count) * oran).rounded(.down))
+            let harfler = Array(metin)
+            let govde = String(harfler.enumerated().map { i, h -> Character in
+                if i < sabit || h == " " { return h }
+                // Deterministik karışıklık: an + konum (saf, `Int.random` yok).
+                let k = Int(baglam.date.timeIntervalSinceReferenceDate * 1000) / SKUyanisKimlikSahnesi.harfMs
+                return Self.glifler[(k * 31 + i * 17) % Self.glifler.count]
+            })
+            Text(verbatim: govde)
+                .rdlYazi(.sonucDegeri)
+                .skTekSatir()
+                .foregroundStyle(Color.rdlMetin)
+                .shadow(color: Color.rdlVurgu.opacity(0.45), radius: normalize(5))
+                .accessibilityLabel(metin)
+        }
+    }
+}
+
+/// SK·AI satırı — yazım `SKUyanisAISatiri` ile aynı biçim, farklı saat (1.200 ms + 38 ms/harf).
+private struct SKKimlikAISatiri: View {
+    let bas: Date
+
+    var body: some View {
+        let metin = SKUyanisMetin.t("uyanis.kimlik.ai")
+        let bitisMs = SKUyanisKimlikSahnesi.yaziGecikmesiMs + metin.count * SKUyanisKimlikSahnesi.harfMs
+        TimelineView(.periodic(from: bas, by: Double(SKUyanisKimlikSahnesi.harfMs) / 1000)) { baglam in
+            let gecen = min(bitisMs, Int(baglam.date.timeIntervalSince(bas) * 1000))
+            let n = max(0, min(metin.count, (gecen - SKUyanisKimlikSahnesi.yaziGecikmesiMs) / SKUyanisKimlikSahnesi.harfMs))
+            HStack(alignment: .firstTextBaseline, spacing: normalize(12)) {
+                Text(verbatim: "SK·AI")
+                    .rdlYazi(.rozet)
+                    .skTekSatir()
+                    .foregroundStyle(Color.rdlVeri.opacity(0.6))
+                    .padding(.horizontal, normalize(6))
+                    .frame(height: RDLOlcu.rozetYuksekligi)
+                    .overlay(RoundedRectangle(cornerRadius: normalize(2)).stroke(Color.rdlVeri.opacity(0.6), lineWidth: 1))
+                HStack(alignment: .firstTextBaseline, spacing: normalize(2)) {
+                    Text(verbatim: String(metin.prefix(n)))
+                        .font(.rdlAile(TemaYonetici.yazi.govde, normalize(14), relativeTo: .subheadline))
+                        .foregroundStyle(Color.rdlVeri)
+                    if n < metin.count { SKUyanisImleci() }
+                }
+                .frame(maxWidth: .infinity, minHeight: normalize(20), alignment: .leading)
+            }
+            .padding(.horizontal, normalize(12))
+            .padding(.vertical, normalize(8))
+            .background(Color.rdlKart.opacity(0.9), in: RoundedRectangle(cornerRadius: normalize(6)))
+            .overlay(RoundedRectangle(cornerRadius: normalize(6)).stroke(Color.rdlCizgi, lineWidth: 1))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(metin)
+            // Her üçüncü harfte hafif tık (prototip `n % 3 === 0 → click 0.1`).
+            .onChange(of: n) { _, yeni in
+                if yeni > 0, yeni % SKUyanisAkisi.aiTikAdimi == 0 { SKSesCalar.ortak.cal(.click, kazanc: 0.1) }
+            }
+        }
+    }
+}
