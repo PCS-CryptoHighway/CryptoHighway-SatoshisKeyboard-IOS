@@ -62,8 +62,21 @@ final class SKUstBarDeposu: ObservableObject {
     /// Kaç kez YAYIN yapıldı. Ölçüm alanı: "dar yayıncı gerçekten dar mı"
     /// sorusunun cevabı bir iddia değil bir sayı olsun (perf raporu okur).
     private(set) var yayinSayaci: UInt64 = 0
+    /// Açılış tazelemesinin son anı — çubuk BELİRİRKEN $ ve gold okunur
+    /// (orkestra denetimi 12, 2026-09-26: çubuk "- · - gold" açılıyor, uyanıştan
+    /// 25 gold ile çıkan oyuncu "- gold" görüyordu). Beş dünyanın çubuğu ve
+    /// sekme geçişleri aynı isteği yağdırmasın diye aralık mandalı.
+    private var sonAcilisTazelemesi: Date?
+    static let acilisTazelemeAraligi: TimeInterval = 30
 
     private init() {}
+
+    /// Çubuk belirdi: bu belirme $ + gold okusun mu (aralık dolduysa evet).
+    func acilistaTazelenir(simdi: Date = Date()) -> Bool {
+        if let son = sonAcilisTazelemesi, simdi.timeIntervalSince(son) < Self.acilisTazelemeAraligi { return false }
+        sonAcilisTazelemesi = simdi
+        return true
+    }
 
     func yaz(_ yeni: SKUstBarOzeti) {
         guard yeni != ozet else { return }
@@ -101,14 +114,22 @@ struct SKUstBarKoprusu: ViewModifier {
             cevrimici: realTimeVM.onlineCount
         )
         return content
-            .onAppear { SKUstBarDeposu.ortak.yaz(ozet) }
+            .onAppear {
+                SKUstBarDeposu.ortak.yaz(ozet)
+                // Açılışta (ve uyanış çıkışında: kök yeniden kurulur, çubuk yeniden
+                // belirir) $ ve gold OKUNUR — çubuk "-" ile açılmaz (orkestra 12).
+                // Gold tek satırlık uçtan (`itemCode=GOLD`), envanter sayfası değil.
+                if SKUstBarDeposu.ortak.acilistaTazelenir() {
+                    userVM.getUserWallet(forceRefresh: true)
+                    userVM.fetchGoldItem(forceRefresh: true)
+                }
+            }
             .onChange(of: ozet) { _, yeni in SKUstBarDeposu.ortak.yaz(yeni) }
             // Tekrar basış = YENİLE: çubuğun gösterdiği sayılar zorla
             // tazelenir ($ · streak · zil). Her dünyanın çubuğu yalnız KENDİ
             // sayacını görür, yani bir basış tek bir tazeleme doğurur.
-            // ⚠ gold ZORLANMAZ: `fetchGoldItem` önbellekteki envanteri okur;
-            //   zorlamak 100 satırlık envanter sayfası demek. Gold, cüzdanın
-            //   kendi tazeleme hattında değişir.
+            // ⚠ gold burada ZORLANMAZ: `fetchGoldItem` önbellekteki envanteri
+            //   okur; açılış tazelemesi (yukarıda) tek satırlık ucu zorlar.
             .onChange(of: tekrarBasis) { _, _ in
                 userVM.getUserWallet(forceRefresh: true)
                 userVM.getUnreadNotificationCount()
@@ -180,9 +201,9 @@ struct SKUstBar: View {
                     deger(depo.ozet.gold, etiket: "sk.birim.gold", renk: .rdlMetin)
                     deger(depo.ozet.h2o, etiket: "sk.birim.h2o", renk: .rdlVeri)
                     seriDugmesi
-                    if sohbetVarMi { simgeDugmesi("bubble.left", etiket: "sk.bar.chat",
-                                                  eylem: { router.pushWorldChat() }) }
-                    zilDugmesi
+                    // Sohbet ve zil ŞERİTTE DEĞİL: eylem tuşları sağda sabit durur
+                    // (aşağıda); şeritte yalnız veri çipleri kayar (orkestra 12:
+                    // baştan çapalı şeritte zil sağ solmanın altında kalıyordu).
                     // Tur tekrar düğmesi BURADA DEĞİL: `HeaderView`den önce
                     // buraya taşınmıştı, 30 pt'lik ⓘ 402 pt'te GUIDE çipini
                     // silinmenin altına itti (tek satır sözleşmesi). Orkestra
@@ -191,19 +212,27 @@ struct SKUstBar: View {
                 }
                 .padding(.vertical, normalize(4))
             }
-            .defaultScrollAnchor(.trailing)
-            // ŞERİT TAŞAR VE KAYAR — taslak da öyle (`overflow-x-auto`).
-            // Ama düz bir kesik "kırıldı" gibi okunur; soldaki silinme
-            // "devamı var" der. Ölçüldü: 402pt genişlikte şerit boş
-            // bakiyelerle bile taşıyor, dolu bakiyelerle çok daha fazla.
+            // ŞERİT TAŞAR VE KAYAR — taslak da öyle (`overflow-x-auto`), ve
+            // taslağın kaydırma kabı BAŞTAN başlar (scrollLeft 0): REHBER hep
+            // görünür, taşan uç sağda. Eski çapa `.trailing`di ve bakiye gelince
+            // REHBER soldan kırpılıyordu (orkestra denetimi 12, ölçüldü:
+            // "EHBER"); şimdi çapa baştan, silinme SAĞDA "devamı var" der.
+            // Ölçüldü: 402pt genişlikte şerit dolu bakiyelerle ~80pt taşıyor —
+            // tuş kutuları 44pt (hedef alanı) olduğu için sıkıştırılamaz.
+            .defaultScrollAnchor(.leading)
             .mask(
                 LinearGradient(
-                    stops: [.init(color: .clear, location: 0),
-                            .init(color: .black, location: 0.08),
-                            .init(color: .black, location: 1)],
+                    stops: [.init(color: .black, location: 0),
+                            .init(color: .black, location: 0.92),
+                            .init(color: .clear, location: 1)],
                     startPoint: .leading, endPoint: .trailing
                 )
             )
+
+            // Eylem tuşları sabit: sohbet (Ranked terminalinde susar) + zil.
+            if sohbetVarMi { simgeDugmesi("bubble.left", etiket: "sk.bar.chat",
+                                          eylem: { router.pushWorldChat() }) }
+            zilDugmesi
         }
         .frame(height: normalize(48))
         // 🔴 KENAR PAYI YOK, VE SEBEBİ ÖLÇÜLDÜ. Her uç düğme 44pt'lik bir

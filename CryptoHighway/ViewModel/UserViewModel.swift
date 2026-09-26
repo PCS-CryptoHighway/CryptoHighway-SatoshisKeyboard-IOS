@@ -279,8 +279,11 @@ final class UserViewModel: ObservableObject {
     ///
     /// Sunucu filtresi zaten vardı (`?query=item.itemCode==GOLD`); eksik olan
     /// tek şey onu SORMAKTI. Kanıt: tests/item/gold-cipi-nobeti.test.ts (5/5).
-    func fetchGoldItem() {
-        if let gold = userItems.first(where: { $0.itemCode == "GOLD" }) {
+    /// `forceRefresh`: önbellekteki envanteri ATLAR, tek satırlık ucu okur
+    /// (`itemCode=GOLD`, önbelleksiz) — SK üst çubuğunun açılış tazelemesi
+    /// (uyanışta kazanılan gold önbellekte yoktu; SKUstBar 2026-09-26).
+    func fetchGoldItem(forceRefresh: Bool = false) {
+        if !forceRefresh, let gold = userItems.first(where: { $0.itemCode == "GOLD" }) {
             goldItem = gold
             return
         }
